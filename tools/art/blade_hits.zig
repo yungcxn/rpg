@@ -37,40 +37,40 @@ pub fn draw(grid: Grid, weapon: looks.Weapon, level: u2, k: u2) void {
     const c = [2]i32{ cell_px / 2, cell_px / 2 };
     const pen: Pen = .{ .grid = grid, .c = c };
     switch (weapon) {
-        .sword => switch (level) {
+        .hedgecutter => switch (level) {
             0 => hook(pen, k),
             1 => slash(pen, k),
             else => saw(pen, k),
         },
-        .great => switch (level) {
+        .bridgebreaker => switch (level) {
             0 => girder(pen, k),
             1 => truss(pen, k),
             else => span(pen, k),
         },
-        .saber => switch (level) {
+        .wren => switch (level) {
             0 => lamp(pen, k, .{ y, b }),
             1 => lamp(pen, k, .{ s, o }),
             else => fire(pen, k),
         },
         .moon => moon(pen, k),
-        .scythe => sap(pen, k, level),
+        .fallow => sap(pen, k, level),
         .dreck => splatter(pen, k, level),
         .shears => switch (level) {
             0 => snip(pen, k),
             1 => cross(pen, k),
             else => deep(pen, k),
         },
-        .spear => switch (level) {
+        .reach => switch (level) {
             0 => parted(pen, k),
             1 => peal(pen, k),
             else => horns(pen, k),
         },
-        .maul => switch (level) {
+        .boulderhead => switch (level) {
             0 => clods(pen, k),
             1 => shock(pen, k),
             else => flour(pen, k),
         },
-        .chain => switch (level) {
+        .wellchain => switch (level) {
             0 => clank(pen, k),
             1 => rakes(pen, k),
             else => pull(pen, k),

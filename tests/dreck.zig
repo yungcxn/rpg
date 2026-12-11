@@ -3,7 +3,7 @@
 const std = @import("std");
 const wolf = @import("wolf.zig");
 
-// the dev start holds the rusty sword; Dreck is the sixth in the right hand's cycle
+// the dev start holds Hedgecutter; Dreck is the sixth in the right hand's cycle
 const draw = "tap swap\nstep 2\ntap swap\nstep 2\ntap swap\nstep 2\ntap swap\nstep 2\n" ++
     "tap swap\nstep 2\n";
 // three shivs, the backhand rip held into the flurry; the twist, then the smear

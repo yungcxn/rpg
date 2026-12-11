@@ -1,8 +1,0 @@
-# shears from daggers_cross_up hand_l marks (`px bladespec`);
-# the off hand cuts on phase 2, its smear there
-size 48 48
-frame hand 23 30 ang -69 style shears
-frame hand 17 32 ang -81 style shears
-frame hand 24 29 ang -124 style shears smear 24 29 14 -81 -124 5
-frame hand 19 31 ang -53 style shears
-frame hand 19 31 ang -53 style shears

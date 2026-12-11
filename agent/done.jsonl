@@ -1,4 +1,3 @@
-{"at":"2026-12-08 15:40","id":"cyborg-game","title":"play the cyborg: morph choice (tap, hold and push), dash","how":"dropped: no play tests (the user 2026-12-08); its missing attacks are next: cyborg-phase-2-moves"}
 {"at":"2026-12-08 16:54","id":"fallow-looks","title":"Fallow looks: 3 blade levels, smear, 5 body motions, sap effects","how":"motions and anim kept, levels too plain (next: fallow-levels-2)"}
 {"at":"2026-12-08 18:00","id":"dreck-ideas","title":"Dreck ideas: crazy debuff, hits, combos, heavy, animations, 3 levels","how":"picked: Gunk, shiv chain + flurry, twist and rip, smear, rust to rot (next: dreck-knife)"}
 {"at":"2026-12-08 20:38","id":"fallow-levels-2","title":"Fallow levels round 2: richer detail by level, a shorter scythe","how":"answered: levels nice, the handle only a bit shorter (next: fallow-snath)"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-11 10:56","id":"cx-scan-agent","title":"scan agent/ docs (kb, playbooks, drafts, review, complaints, workfiles): FIXME.txt","how":"built in main: FIXME.txt in agent, kb, playbooks, drafts, workfiles; next: cx-scan-tree"}
 {"at":"2026-12-11 10:59","id":"cx-scan-tree","title":"scan the folder tree and names as one view: FIXME.txt per folder","how":"built in main: FIXME.txt at the root and in src/game, complexity-points.txt deleted; nothing to build"}
 {"at":"2026-12-11 11:20","id":"cx-st-engine","title":"engine folders: Renderer + Renderer/, shaders/, dev/, audio makers/, math/ with vec","how":"built in main: Renderer.zig + Renderer/ (shaders/), frame.zig, input.zig, dev/, audio/makers/, math/; util/ gone; vk plain names; render passes the real error"}
+{"at":"2026-12-11 12:47","id":"cx-st-weapons","title":"one item stem per weapon: Weapon + tree Class one enum, Game, sounds, blades/<w>/","how":"built in main: Weapon stems everywhere, tree twigs by name (Class, class_of gone), Game/combat/sounds/scene/tests files renamed, blades/<weapon>/<arc>_<facing>.txt; lights.zig tests wired"}

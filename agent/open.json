@@ -179,9 +179,10 @@
         {
           "id": "cx-st-weapons",
           "title": "one item stem per weapon: Weapon + tree Class one enum, Game, sounds, blades/<w>/",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "root + fight FIXME.txt; assets/blades/<weapon>/<move>_<dir>.txt, listen clips too"
+            "root + fight FIXME.txt; assets/blades/<weapon>/<arc>_<facing>.txt",
+            "goldens: only weapon names; sound lines kept (drifted in slack before, same audio)"
           ]
         },
         {
@@ -254,6 +255,14 @@
           "state": "ready",
           "notes": [
             "a cut test names what still covers its behaviour, or why none is needed"
+          ]
+        },
+        {
+          "id": "cx-test-reach",
+          "title": "src files whose tests no test root reaches: find, wire, a gate check that keeps it",
+          "state": "ready",
+          "notes": [
+            "view/scene/lights.zig was one (2026-12-11): its tests had rotted, fixed in cx-st-weapons"
           ]
         },
         {

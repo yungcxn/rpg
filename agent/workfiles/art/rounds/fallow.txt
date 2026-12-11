@@ -20,7 +20,7 @@ round 1 so far:
   honed inner edge; 1 rust iron beaded with lime, 2 sap green edge, 3 sap green glass, longer),
   smear_sap 1-3; tools/art/blade_hits.zig sap(). Compiles, gate green; not yet seen.
 - next: preview the looks with px blade on the reap spec (bladespec <tri> reap_right great,
-  then style scythe), tune; then wire: blade_pack names (scythe, <arc>_scythe), bodies.zig
+  then style fallow), tune; then wire: blade_pack names (fallow/swing, fallow/<arc>), bodies.zig
   weapons + Arc reap..spin + strips (px free; a spec file with only the new lines, never a
   full rasterize: it would wipe the hand fixed cleave and broad sweep frames), Pose.zig,
   combat scythe motions, Player.blade_class off rusty, specs per arc and facing (style

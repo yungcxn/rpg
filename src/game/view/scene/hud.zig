@@ -414,7 +414,7 @@ test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks
     var swap: input.Actions = .empty;
     swap.insert(.swap);
     g.step(swap);
-    try t.expectEqual(combat.Weapon.great, g.player.weapon);
+    try t.expectEqual(combat.Weapon.bridgebreaker, g.player.weapon);
     const want = [_]u32{
         art.weapon_sign[0][1], art.weapon_sign[0][1], art.weapon_sign[0][2],
         art.weapon_sign[1][2], art.weapon_sign[1][1], art.weapon_sign[1][1],

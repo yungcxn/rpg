@@ -5,11 +5,11 @@ const items = @import("../player/items.zig");
 const Decoy = @import("../machines/robots.zig").Decoy;
 const sfx = @import("../audio/sfx.zig");
 const Game = @import("../Game.zig");
-const Reach = @import("Reach.zig");
+const Interact = @import("Interact.zig");
 const Effects = @import("Effects.zig");
 const apple_every_bush = Game.apple_every_bush;
 const apple_every_pot = Game.apple_every_pot;
-const in_tile = Reach.in_tile;
+const in_tile = Interact.in_tile;
 const talk_reach_px = Game.talk_reach_px;
 const tile_index = Game.tile_index;
 
@@ -189,7 +189,7 @@ fn lerp(a: [2]f32, b: [2]f32, t: f32) [2]f32 {
 }
 
 pub fn object_in_reach(self: *const Game) ?usize {
-    const ahead = Reach.feet_and_reach(self)[1];
+    const ahead = Interact.feet_and_reach(self)[1];
     for (self.world.obj_pos, self.world.obj_kind, 0..) |p, k, i| {
         if (self.gone.isSet(i) or !k.liftable()) continue;
         if (in_tile(ahead, p)) return i;
@@ -207,7 +207,7 @@ pub fn throw(self: *Game) void {
     const i = self.carry.?;
     self.carry = null;
     self.hold = .{ .throw = throw_ticks };
-    const at = Reach.feet_and_reach(self);
+    const at = Interact.feet_and_reach(self);
     const dir = [2]f32{
         (at[1][0] - at[0][0]) / talk_reach_px,
         (at[1][1] - at[0][1]) / talk_reach_px,
@@ -272,7 +272,7 @@ pub fn cut_bush(self: *Game, i: usize) void {
 }
 
 pub fn cut_bush_ahead(self: *Game) void {
-    const ahead = Reach.feet_and_reach(self)[1];
+    const ahead = Interact.feet_and_reach(self)[1];
     for (self.world.obj_pos, self.world.obj_kind, 0..) |p, k, i| {
         if (k != .bush or self.gone.isSet(i) or !in_tile(ahead, p)) continue;
         cut_bush(self, i);

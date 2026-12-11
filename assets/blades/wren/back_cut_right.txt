@@ -1,0 +1,9 @@
+# back cut (saber, lane combat-old3): from px bladespec back_cut_right, the smear rising
+# across the front as it steps away
+# put at tile 164,116
+size 48 48
+frame hand 27 30 ang 130 style wren
+frame hand 23 29 ang -53 style wren smear 23 29 15 125 -53 6
+frame hand 23 29 ang -77 style wren smear 23 29 15 40 -77 4
+frame hand 20 28 ang -102 style wren
+frame hand 25 32 ang -74 style wren

@@ -1,0 +1,7 @@
+# shears from shears_back_up hand marks (`px bladespec`)
+size 48 48
+frame hand 28 29 ang -19 style shears
+frame hand 29 31 ang -150 style shears smear 29 31 14 -19 -150 5
+frame hand 26 29 ang -174 style shears
+frame hand 29 31 ang -127 style shears
+frame hand 29 31 ang -127 style shears

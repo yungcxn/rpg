@@ -1,7 +1,7 @@
 FIXME: 54 flat files, the flat tree kb/design.txt forbids: subfolders by part, e.g. weapons/
-(Boulderhead Spear Shears WellChain Fallow Dreck Moon Hedge Knocks), scrolls/ (Fire Thunder
+(Boulderhead Reach Shears Wellchain Fallow Dreck Moon Hedge Knocks), scrolls/ (Fire Thunder
 Zaps), forms/ (Cyborg DashFx Leopard VampireChange Lantern), fight/ (Hits Shots Status Swing
-Annoy Ring Hush Carry), world/ (Clouds Effects HeartPieces Reach Uses Steps Sounds Perks);
+Annoy Ring Hush Carry), world/ (Clouds Effects HeartPieces Interact Uses Steps Sounds Perks);
 layers.zig ranks by the top folder, so the ranks hold
 FIXME: the 16 test_*.zig drive Game.step end to end, which rules.txt puts in tests/; they
 import Game/ internals by path (Hits, Steps, Knocks ...), which tests/ cannot reach through

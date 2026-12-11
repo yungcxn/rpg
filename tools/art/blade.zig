@@ -17,7 +17,7 @@ const Parts = struct {
     hand: ?[2]f64 = null,
     deg: f64 = 0,
     len: ?usize = null,
-    style: Style = .{ .weapon = .sword },
+    style: Style = .{ .weapon = .hedgecutter },
     streak: bool = false,
     smear: ?[6]f32 = null,
     from: f32 = -std.math.inf(f32),
@@ -201,9 +201,9 @@ fn draw_parts(
     const scale = @as(f32, @floatFromInt(parts.len orelse default_len_of(weapon))) / full;
     const reach = (looks.tip(look) - look.start) * scale + look.start;
     if (parts.smear) |p| {
-        const great = looks.long(weapon);
-        const radius: f32 = if (great) great_smear_radius else sword_smear_radius;
-        const thick: f32 = if (great) great_thick else sword_thick;
+        const long = looks.long(weapon);
+        const radius: f32 = if (long) long_smear_radius else sword_smear_radius;
+        const thick: f32 = if (long) long_thick else sword_thick;
         try looks.smear(gpa, grid, look, .{
             .center = .{ p[0], p[1] },
             .tail = p[3],
@@ -228,7 +228,7 @@ fn draw_parts(
 }
 
 pub fn default_len_of(weapon: looks.Weapon) usize {
-    return if (looks.long(weapon)) great_len else default_len;
+    return if (looks.long(weapon)) long_len else default_len;
 }
 
 // a weapon's farthest ink from the hand over its levels at a spec length: the point plus its
@@ -254,13 +254,13 @@ pub fn hilt(weapon: looks.Weapon) f32 {
 // FIXME: six constants in two sets picked by looks.long(weapon) (here, draw_parts and
 // agent/tools/px/blade.zig): per weapon length, smear radius and thickness fields in
 // blade_looks.zig's weapon table (the one weapon table thread) instead of a great or sword fork
-pub const great_len = 14;
+pub const long_len = 14;
 
-pub const great_smear_radius = 18;
+pub const long_smear_radius = 18;
 
 pub const sword_smear_radius = 14;
 
-pub const great_thick = 6;
+pub const long_thick = 6;
 
 pub const sword_thick = 5;
 
@@ -308,8 +308,8 @@ test "the cell's room only adds px: cropped to the frame, every frame draws as w
     const spec =
         \\size 48 48
         \\frame hand 30 31 ang -45 smear 30 31 14 -140 -45 5
-        \\frame hand 23 18 ang 87 len 14 style great streak 4
-        \\frame hand 29 26 ang -86 style saber smear 29 26 18 -108 -64 3
+        \\frame hand 23 18 ang 87 len 14 style bridgebreaker streak 4
+        \\frame hand 29 26 ang -86 style wren smear 29 26 18 -108 -64 3
         \\frame rake 23.4 20.4 25.0 3 35 4 5 2 iWWi glint 38.2 30.9
     ;
     const plain = try blades(arena, spec, .{}, 0);
@@ -328,10 +328,10 @@ test "blade spec: from hides the haft behind it, edge turns the hook over, fists
     const arena = arena_state.allocator();
     const text =
         \\size 48 48
-        \\frame hand 20 24 ang 0 style spear
-        \\frame hand 20 24 ang 0 style spear from 2
-        \\frame hand 20 24 ang 0 style spear edge -1
-        \\frame hand 20 24 ang 0 style spear fist 14 24
+        \\frame hand 20 24 ang 0 style reach
+        \\frame hand 20 24 ang 0 style reach from 2
+        \\frame hand 20 24 ang 0 style reach edge -1
+        \\frame hand 20 24 ang 0 style reach fist 14 24
     ;
     const g = try blades(arena, text, .{}, 0);
     var left: [4]usize = @splat(48);
@@ -348,6 +348,6 @@ test "blade spec: from hides the haft behind it, edge turns the hook over, fists
     try std.testing.expect(g.px[24 * g.w + 13] != skin);
     try std.testing.expectError(error.Usage, blades(arena,
         \\size 48 48
-        \\frame hand 20 24 ang 0 style spear fist 1 1 fist 2 2 fist 3 3
+        \\frame hand 20 24 ang 0 style reach fist 1 1 fist 2 2 fist 3 3
     , .{}, 0));
 }

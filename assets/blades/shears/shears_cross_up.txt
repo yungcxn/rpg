@@ -1,0 +1,7 @@
+# shears from shears_cross_up hand marks (`px bladespec`)
+size 48 48
+frame hand 32 31 ang -143 style shears
+frame hand 24 29 ang -56 style shears smear 24 29 14 -143 -55 5
+frame hand 31 32 ang -99 style shears
+frame hand 29 31 ang -127 style shears
+frame hand 29 31 ang -127 style shears

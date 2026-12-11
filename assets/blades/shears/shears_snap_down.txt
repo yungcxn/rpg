@@ -1,0 +1,8 @@
+# shears, the main hand from the shears_snap_down marks; angles and smears by
+# hand (wide out at the sides, cuts closing down toward the target, lowered after)
+size 48 48
+frame hand 19 26 ang -150 style shears
+frame hand 21 34 ang 60 style shears smear 21 34 14 210 60 5
+frame hand 21 34 ang 55 style shears
+frame hand 21 35 ang 50 style shears
+frame hand 19 33 ang 140 style shears

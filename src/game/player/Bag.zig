@@ -551,7 +551,7 @@ test "the bag: a ring refused on the right row, set down on food goes to the gri
     bag.at = first_right;
     try t.expectEqual(Event.dropped, bag.press(&inv));
     const W = combat.Weapon;
-    const want = [_]W{ .thunder, .rusty, .great, .saber, .moon, .scythe, .dreck };
+    const want = [_]W{ .thunder, .hedgecutter, .bridgebreaker, .wren, .moon, .fallow, .dreck };
     try t.expectEqualSlices(W, &want, inv.right.owned());
 }
 

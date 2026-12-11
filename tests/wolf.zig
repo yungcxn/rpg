@@ -124,7 +124,7 @@ pub fn write_clips(
 }
 
 const solos = [_]Sfx{
-    .wolf_roar,       .wolf_growl,      .swing_saber,     .bolt,            .thwack,
+    .wolf_roar,       .wolf_growl,      .swing_wren,      .bolt,            .thwack,
     .cyborg_charge,   .cyborg_cannon_1, .cyborg_cannon_2, .cyborg_cannon_3, .cyborg_cannon_4,
     .cyborg_cannon_5, .cyborg_punch_1,  .cyborg_punch_2,  .cyborg_punch_3,  .cyborg_punch_4,
     .cyborg_punch_5,  .cyborg_saber_1,  .cyborg_saber_2,  .cyborg_saber_3,

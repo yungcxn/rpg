@@ -21,7 +21,7 @@ const tripod = @import("../machines/tripod.zig");
 const ui_mod = @import("../ui/ui.zig");
 const Game = @import("../Game.zig");
 const Tree = @import("../player/tree.zig");
-const Reach = @import("Reach.zig");
+const Interact = @import("Interact.zig");
 const max_health = Tree.start_health;
 const tile_index = Game.tile_index;
 const nearest = @import("Steps.zig").nearest;
@@ -49,7 +49,7 @@ test "talk to the princess: E opens, finishes the typing, pages on, closes" {
     const pr = g.world.princess;
     g.player.pos = .{ pr[0] - 13, pr[1] };
     g.player.dir = .right;
-    try t.expect(Reach.can_talk(&g));
+    try t.expect(Interact.can_talk(&g));
     g.step(press(.interact));
     try t.expectEqual(@as(u8, 0), g.talk.?.page);
     for (0..ui_mod.open_ticks + 4) |_| g.step(press(.interact));
@@ -70,7 +70,7 @@ test "talk to the princess: E opens, finishes the typing, pages on, closes" {
     g.step(press(.interact));
     try t.expect(g.talk == null);
     g.player.dir = .left;
-    try t.expect(!Reach.can_talk(&g));
+    try t.expect(!Interact.can_talk(&g));
 }
 
 test "talk: a voice blips on the tick its letter types, rests on spaces and pauses" {
@@ -114,10 +114,10 @@ test "pick up the lantern: E takes it into the hand, Left cycles it away and bac
     var g = Game.init_plain(&world_mod.overworld);
     const i = std.mem.indexOfScalar(items.Item, g.world.pickup_item, .lantern).?;
     g.player.place(.{ g.world.pickup_pos[i][0] - 2, g.world.pickup_pos[i][1] - 16 });
-    try t.expectEqual(@as(?usize, i), Reach.pickup_in_reach(&g));
+    try t.expectEqual(@as(?usize, i), Interact.pickup_in_reach(&g));
     g.step(press(.interact));
     try t.expect(g.taken.isSet(i) and g.inventory.held() == .lantern);
-    try t.expectEqual(@as(?usize, null), Reach.pickup_in_reach(&g));
+    try t.expectEqual(@as(?usize, null), Interact.pickup_in_reach(&g));
     g.step(press(.left_hand));
     try t.expectEqual(@as(?items.Item, null), g.inventory.held());
     g.step(.empty);
@@ -258,7 +258,7 @@ test "things: a sign talks, a chest gives apples once, the machine one soda" {
         g.talk = null;
         g.player.place(.{ p[0], foot_y + art.tile_px - 24 });
         g.player.dir = .up;
-        try t.expectEqual(@as(?usize, i), Reach.thing_in_reach(&g));
+        try t.expectEqual(@as(?usize, i), Interact.thing_in_reach(&g));
         g.step(.empty);
         g.step(press(.interact));
         switch (kind) {
@@ -689,15 +689,15 @@ test "health and stamina cap at the tree: pieces bought, hurt, heal, well, apple
         try t.expect(full >= Tree.start_health and full <= Tree.heart_cap);
 
         g.health = 1;
-        Reach.use_thing(&g, well);
+        Interact.use_thing(&g, well);
         try t.expectEqual(full, g.health);
 
         g.health = full - 1;
         _ = g.inventory.add(.apple, 2);
-        Reach.eat(&g, 0);
+        Interact.eat(&g, 0);
         try t.expectEqual(full, g.health);
         const left = g.inventory.count_of(.apple);
-        Reach.eat(&g, 0);
+        Interact.eat(&g, 0);
         try t.expectEqual(left, g.inventory.count_of(.apple));
         try t.expectEqual(full, g.health);
 

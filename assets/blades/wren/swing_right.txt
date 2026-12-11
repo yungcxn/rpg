@@ -1,0 +1,7 @@
+# light saber (glowing relic), right swing (left is the mirror); put at tile 164,104
+size 48 48
+frame hand 22 27 ang -120 style wren
+frame hand 30 31 ang -45 style wren smear 30 31 14 -140 -45 5
+frame hand 30 31 ang 0 style wren
+frame hand 28 32 ang 30 style wren
+frame hand 28 33 ang 60 style wren

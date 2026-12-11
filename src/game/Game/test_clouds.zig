@@ -122,10 +122,10 @@ test "the Hedgecutter through tall plants throws chaff and a whisk; other blades
     const at = tall_tile();
     const box = [4]f32{ at[0] - 4, at[1] - 4, 8, 8 };
     var g = Game.init_plain(&world_mod.overworld);
-    g.player.weapon = .great;
+    g.player.weapon = .bridgebreaker;
     Clouds.cut(&g, box);
     try t.expectEqual(@as(u4, 0), g.drift.density_at(.chaff, at));
-    g.player.weapon = .rusty;
+    g.player.weapon = .hedgecutter;
     Clouds.cut(&g, box);
     try t.expect(g.drift.density_at(.chaff, at) >= Drift.chaffed_at);
     try t.expect(g.sounds.contains(.chaff_whisk));

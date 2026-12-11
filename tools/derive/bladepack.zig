@@ -131,7 +131,7 @@ pub fn pack_blades(
     // FIXME: the chain specs are read from disk a second time here: keep the texts of the first
     // loop and take the grips from them
     var grips: pack.Grips = undefined;
-    inline for (pack.chain_specs, 0..) |name, k| for (0..pack.facings.len) |facing| {
+    inline for (pack.wellchain_specs, 0..) |name, k| for (0..pack.facings.len) |facing| {
         const row: usize = comptime pack.source(name);
         const path = spec_paths[row * pack.facings.len + facing];
         const text = try std.Io.Dir.cwd().readFileAlloc(io, path, arena, .unlimited);
@@ -172,8 +172,8 @@ fn grips_of(text: []const u8) ![pack.max_frames]pack.Grip {
 }
 
 test "grips: each frame's hand and angle, in order" {
-    const g = try grips_of("size 48 48\nframe hand 18 31 ang -125 style chain\n" ++
-        "frame hand 30 31 ang 0 style chain smear 30 31 14 -160 -40 5\n");
+    const g = try grips_of("size 48 48\nframe hand 18 31 ang -125 style wellchain\n" ++
+        "frame hand 30 31 ang 0 style wellchain smear 30 31 14 -160 -40 5\n");
     try std.testing.expectEqual(pack.Grip{ .x = 18, .y = 31, .ang = -125 }, g[0]);
     try std.testing.expectEqual(pack.Grip{ .x = 30, .y = 31, .ang = 0 }, g[1]);
 }

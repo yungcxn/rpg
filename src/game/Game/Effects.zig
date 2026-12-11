@@ -77,22 +77,22 @@ pub fn blade_hit(self: *Game, at: [2]f32, foot: f32, from: [2]f32) void {
     const p = &self.parts;
     const weapon: u4 = @intCast(self.player.blade_class());
     // Shepherd's Reach's heavy rings at every level: the bell is what makes its target annoying
-    const bell = w == .spear and (self.player.move == .heavy or self.player.move == .heavy2);
+    const bell = w == .reach and (self.player.move == .heavy or self.player.move == .heavy2);
     const shown = if (bell) bell_look else look;
     p.blade_hit(ground, z, weapon, shown, self.player.dir == .left);
     const away = dir + std.math.pi;
     // FIXME: weapon content as code: a switch over combat.Weapon with else => {}, so a new
     // weapon silently throws nothing; the sprays are numbers per weapon and look: a table
     // beside each weapon's blade spec, exhaustive over the weapons that own blade art. The
-    // bell test restates the spear's heavies (combat.is_heavy), the meet and ground math
+    // bell test restates Reach's heavies (combat.is_heavy), the meet and ground math
     // above is spark_off's again
     switch (w) {
-        .rusty => switch (look) {
+        .hedgecutter => switch (look) {
             0 => p.spray(.spark, ground, z, 3, away, 0.6, 1.4, 1.2),
             1 => {},
             else => p.spray(.spark, ground, z, 3, std.math.pi / 2.0, 0.5, 0.8, 0.4),
         },
-        .great => switch (look) {
+        .bridgebreaker => switch (look) {
             0 => p.spray(.clod, ground, z, 4, away, 1.0, 1.0, 1.6),
             1 => p.spray(.spark, ground, z, 2, away, 1.2, 1.6, 1.0),
             else => {
@@ -100,9 +100,9 @@ pub fn blade_hit(self: *Game, at: [2]f32, foot: f32, from: [2]f32) void {
                 p.spray(.spark, ground, z, 3, away, 0.8, 1.6, 1.2);
             },
         },
-        .saber => if (look == 2) p.spray(.ember, ground, z, 3, away, 0.8, 0.5, 0.6),
+        .wren => if (look == 2) p.spray(.ember, ground, z, 3, away, 0.8, 0.5, 0.6),
         // Shears: the split half throws steel slivers, the needle and spring shears fleece
-        .daggers => switch (look) {
+        .shears => switch (look) {
             0 => p.spray(.spark, ground, z, 2, away, 0.6, 1.2, 1.0),
             1 => p.spray(.tuft, ground, z, 3, away, 1.0, 0.8, 0.8),
             else => {
@@ -112,7 +112,7 @@ pub fn blade_hit(self: *Game, at: [2]f32, foot: f32, from: [2]f32) void {
         },
         // Shepherd's Reach: the plain crook kicks up dust, the bell's sparks of brass, the leaf
         // blade steel and the ribbon's flecks
-        .spear => switch (look) {
+        .reach => switch (look) {
             0 => p.spray(.dust, ground, z, 3, away, 1.2, 0.8, 0.6),
             1 => p.spray(.spark, ground, z, 3, away, 1.4, 1.0, 1.2),
             else => {
@@ -122,7 +122,7 @@ pub fn blade_hit(self: *Game, at: [2]f32, foot: f32, from: [2]f32) void {
         },
         // Boulderhead: the field stone throws earth, the hoops spark and chip stone, the
         // millstone blows flour
-        .maul => switch (look) {
+        .boulderhead => switch (look) {
             0 => p.spray(.clod, ground, z, 5, away, 1.2, 1.0, 1.6),
             1 => {
                 p.spray(.spark, ground, z, 3, away, 1.0, 1.6, 1.2);
@@ -135,7 +135,7 @@ pub fn blade_hit(self: *Game, at: [2]f32, foot: f32, from: [2]f32) void {
         },
         // Well Chain: the bucket hook splashes well water, the grapnel sheds rust, the magnet
         // sparks
-        .chain => switch (look) {
+        .wellchain => switch (look) {
             0 => p.spray(.drop, ground, z, 4, away, 1.0, 0.8, 1.2),
             1 => p.spray(.scrap, ground, z, 4, away, 1.0, 1.0, 1.2),
             else => p.spray(.spark, ground, z, 3, away, 0.8, 1.4, 1.0),
@@ -144,7 +144,7 @@ pub fn blade_hit(self: *Game, at: [2]f32, foot: f32, from: [2]f32) void {
     }
 }
 
-// the spear level whose hit is the bell's ring rolling out
+// Reach level whose hit is the bell's ring rolling out
 const bell_look = 1;
 
 // the painted span's flakes: its hit stronger than the others (the user 2026-12-07)

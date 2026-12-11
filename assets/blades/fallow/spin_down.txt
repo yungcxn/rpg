@@ -1,0 +1,8 @@
+# the spin (the charged dash): the held out pose seen from each facing in turning order
+# (right, down, left, up); hands from px raster spin_<facing> marks, angles and the ring smear by hand
+size 48 48
+frame hand 21 33 ang 90 len 14 style fallow
+frame hand 19 31 ang -180 len 14 style fallow smear 24 30 18 90 180 6
+frame hand 19 31 ang -160 len 14 style fallow smear 24 30 18 90 200 6
+frame hand 27 31 ang -90 len 14 style fallow smear 24 30 18 130 270 6
+frame hand 29 33 ang 0 len 14 style fallow

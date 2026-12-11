@@ -22,7 +22,7 @@ root z -0.7, not -1.5. Seen in game at tp 40 30 (no herd), all four facings.
 looks round 1 (spear-looks): blade_looks.zig Weapon.spear (before maul) ported from mock4.zig,
 the crook turned to the leading side (it hangs under a levelled spear, hits first in a strike),
 the bell kept on level 3. Hits parted, peal, horns (blade_hits.zig); every heavy shows the peal
-(Effects.bell_look). Specs assets/blades/spear_*_spear_<facing>.txt, written by
+(Effects.bell_look). Specs assets/blades/reach/reach_*_<facing>.txt, written by
 agent/scratch/spear/specs.py over the marks. New spec words: from <u> (a haft pointing at the
 viewer starts at the hands), edge <1|-1> (this frame's leading side), fist <x> <y> (a hand drawn
 on the haft). The stab is a cone of two lines closing on the point (Look.cone).

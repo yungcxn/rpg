@@ -1,7 +1,0 @@
-# Well Chain's cast (heavy, the reel): the head out along the facing; the game moves it live
-size 48 48
-frame hand 20 31 ang -120 style chain
-frame hand 23 33 ang 90 style chain
-frame hand 23 33 ang 90 style chain
-frame hand 23 33 ang 90 style chain
-frame hand 20 30 ang 100 style chain

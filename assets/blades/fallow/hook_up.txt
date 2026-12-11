@@ -1,0 +1,8 @@
+# the hook (light 3), from px bladespec hook_up scythe
+# facing up forward is up the screen: the hook swings over the top and out by hand
+size 48 48
+frame hand 26 27 ang -150 len 14 style fallow
+frame hand 27 28 ang -60 len 14 style fallow smear 27 28 18 -150 -60 6
+frame hand 27 28 ang -75 len 14 style fallow
+frame hand 27 29 ang -110 len 14 style fallow
+frame hand 28 31 ang -90 len 14 style fallow

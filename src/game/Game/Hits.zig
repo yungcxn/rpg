@@ -14,7 +14,7 @@ const Effects = @import("Effects.zig");
 const Fallow = @import("Fallow.zig");
 const Dreck = @import("Dreck.zig");
 const Shears = @import("Shears.zig");
-const Spear = @import("Spear.zig");
+const Reach = @import("Reach.zig");
 const Knocks = @import("Knocks.zig");
 const Fire = @import("Fire.zig");
 const Thunder = @import("Thunder.zig");
@@ -110,7 +110,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         const damage = Shears.damage(honed + combat.classes.get(w).robot_bonus, back);
         const breaks = breaks_guard(w, self.player.move, self.robots.state[i]);
         const poise = guard_break(self, i, breaks, s.poise);
-        const sound = Spear.hit_sound(self) orelse sounds_of(w).hit;
+        const sound = Reach.hit_sound(self) orelse sounds_of(w).hit;
         const blow = Fatigue.blow_of(s.motion, self.player.move);
         const m = self.robots.middle(i);
         Effects.blade_hit(self, m, m[1] + Game.feet_dy(self.robots.kind[i]), from);
@@ -118,13 +118,13 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         if (breaks and self.robots.open(i) and long_collapse(self, w)) collapse(self, i);
         if (taken > 0 and fire_swift(self, w)) Fire.ignite(self, i, fire_swift_stacks);
         gain_mana(self, @floatFromInt(taken));
-        // FIXME: the weapons' own on hit hooks as an if chain on w (and Shears.behind, Spear's
+        // FIXME: the weapons' own on hit hooks as an if chain on w (and Shears.behind, Reach's
         // hit_sound asked for every weapon): each weapon's cut and sound in the weapon table
         // Game.zig's FIXME asks for, one call here
-        if (w == .scythe and taken > 0) Fallow.cut(self, i);
+        if (w == .fallow and taken > 0) Fallow.cut(self, i);
         if (w == .dreck and taken > 0) Dreck.cut(self, i);
-        if (w == .daggers and taken > 0) Shears.cut(self, i, from, back);
-        if (w == .spear and taken > 0) Spear.cut(self, i);
+        if (w == .shears and taken > 0) Shears.cut(self, i, from, back);
+        if (w == .reach and taken > 0) Reach.cut(self, i);
         if (taken > 0) Knocks.struck(self, i, s, from);
     }
     if (!had and (self.swing.landed or self.swing.robots != 0)) {
@@ -285,18 +285,18 @@ fn guard_break(self: *const Game, i: usize, breaks: bool, poise: u8) u8 {
 // per weapon (the weapon table, Game.zig FIXME), and the howl below, the one cast built
 // inline in cast(), joins Ring.zig or a file of its own
 fn hedge_wall(self: *const Game, w: combat.Weapon) bool {
-    return w == .rusty and self.tree.has_class_art(.hedgecutter);
+    return w == .hedgecutter and self.tree.has_class_art(.hedgecutter);
 }
 
 // Long collapse, the Bridgebreaker's level 3 perk (kb/design.txt class perks)
 fn long_collapse(self: *const Game, w: combat.Weapon) bool {
-    return w == .great and self.tree.has_class_art(.bridgebreaker);
+    return w == .bridgebreaker and self.tree.has_class_art(.bridgebreaker);
 }
 
 // Fire swift, Wren's level 3 perk (kb/design.txt class perks): the lunge out of a parry sets
 // what it hits burning
 fn fire_swift(self: *const Game, w: combat.Weapon) bool {
-    return w == .saber and self.edge.lunge_far and self.tree.has_class_art(.wren);
+    return w == .wren and self.edge.lunge_far and self.tree.has_class_art(.wren);
 }
 
 const fire_swift_stacks = 1;
@@ -329,7 +329,7 @@ test "exhaustive: guard break: only a class's heavies into a tuck or brace break
             if (breaks) try std.testing.expect(out >= bar and out >= holds);
         };
     };
-    try std.testing.expect(combat.classes.get(.great).guard_break);
+    try std.testing.expect(combat.classes.get(.bridgebreaker).guard_break);
 }
 
 /// every body within `radius` of `at` takes a blast: the dummy, the machines, the objects; the

@@ -76,7 +76,7 @@ fn feel(self: *Game) void {
 
 // the Hedgecutter through tall plants: chaff over every cut tile and a dry whisk
 pub fn cut(self: *Game, box: [4]f32) void {
-    if (self.player.fighter() != .rusty) return;
+    if (self.player.fighter() != .hedgecutter) return;
     const tile: f32 = Drift.tile_px;
     var cut_any = false;
     var y = @floor(box[1] / tile) * tile;

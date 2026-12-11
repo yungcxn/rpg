@@ -61,7 +61,7 @@ pub const targets = [_]Move{
 fn rows(w: Weapon) []const Row {
     return switch (w) {
         // Hedgecutter: stick tricks on the lights, a late chop, a finisher after a landed heavy
-        .rusty => &.{
+        .hedgecutter => &.{
             .{ .from = .lights, .press = .light, .want = .back, .to = .back_cut },
             .{ .from = .lights, .press = .light, .want = .side, .to = .side_cut, .turn = true },
             .{ .from = .lights, .press = .heavy, .want = .forward, .to = .lunge },
@@ -70,14 +70,14 @@ fn rows(w: Weapon) []const Row {
         },
         // Bridgebreaker: the lunge, a late second heavy, a finisher after any landed blow
         // the moon sword swings the Bridgebreaker's chain, slower
-        .great, .moon => &.{
+        .bridgebreaker, .moon => &.{
             .{ .from = .lights, .press = .heavy, .want = .forward, .to = .lunge },
             .{ .from = .heavies, .press = .light, .hit = true, .to = .finisher },
             .{ .from = .last_light, .press = .heavy, .hit = true, .to = .finisher },
             .{ .from = .heavies, .press = .heavy, .at = 6, .to = .late_heavy },
         },
         // Wren: quick stick tricks on the lights, a late cut, the lunge on light
-        .saber => &.{
+        .wren => &.{
             .{ .from = .lights, .press = .light, .want = .back, .to = .back_cut },
             .{ .from = .lights, .press = .light, .want = .side, .to = .side_cut, .turn = true },
             .{ .from = .early_lights, .press = .light, .want = .forward, .to = .lunge },
@@ -85,11 +85,11 @@ fn rows(w: Weapon) []const Row {
             .{ .from = .early_lights, .press = .light, .at = 4, .to = .late_light },
         },
         .thunder, .fire, .claws, .strikes => &.{},
-        .scythe, .dreck, .spear => &.{},
+        .fallow, .dreck, .reach => &.{},
         .beam_blue, .beam_red, .beam_green, .cannon, .punch => &.{},
-        .daggers => &.{},
-        .maul => &.{},
-        .chain => &.{},
+        .shears => &.{},
+        .boulderhead => &.{},
+        .wellchain => &.{},
     };
 }
 
@@ -190,26 +190,26 @@ test "every row's target is reachable from its sources, in a window with room to
 
 test "a late press comes after the chain window, an early one is the plain chain" {
     const t = std.testing;
-    const at = combat.spec(.rusty, .light1).chain_from;
-    try t.expectEqual(@as(?Branch, null), pick(.rusty, .light1, .light, .none, at, false));
-    const late = pick(.rusty, .light1, .light, .none, at + 4, false).?;
+    const at = combat.spec(.hedgecutter, .light1).chain_from;
+    try t.expectEqual(@as(?Branch, null), pick(.hedgecutter, .light1, .light, .none, at, false));
+    const late = pick(.hedgecutter, .light1, .light, .none, at + 4, false).?;
     try t.expectEqual(Move.late_light, late.to);
-    try t.expectEqual(Move.back_cut, pick(.rusty, .light1, .light, .back, at, false).?.to);
-    try t.expectEqual(Move.side_cut, pick(.rusty, .light1, .light, .side, at, false).?.to);
-    try t.expectEqual(Move.lunge, pick(.rusty, .light2, .heavy, .forward, at, false).?.to);
+    try t.expectEqual(Move.back_cut, pick(.hedgecutter, .light1, .light, .back, at, false).?.to);
+    try t.expectEqual(Move.side_cut, pick(.hedgecutter, .light1, .light, .side, at, false).?.to);
+    try t.expectEqual(Move.lunge, pick(.hedgecutter, .light2, .heavy, .forward, at, false).?.to);
 }
 
 test "a finisher needs a landed blow" {
     const t = std.testing;
-    const at = combat.spec(.rusty, .heavy).chain_from;
-    try t.expectEqual(@as(?Branch, null), pick(.rusty, .heavy, .light, .none, at, false));
-    try t.expectEqual(Move.finisher, pick(.rusty, .heavy, .light, .none, at, true).?.to);
-    const last = combat.last_light(.great);
-    try t.expectEqual(Move.finisher, pick(.great, last, .heavy, .none, 99, true).?.to);
+    const at = combat.spec(.hedgecutter, .heavy).chain_from;
+    try t.expectEqual(@as(?Branch, null), pick(.hedgecutter, .heavy, .light, .none, at, false));
+    try t.expectEqual(Move.finisher, pick(.hedgecutter, .heavy, .light, .none, at, true).?.to);
+    const last = combat.last_light(.bridgebreaker);
+    try t.expectEqual(Move.finisher, pick(.bridgebreaker, last, .heavy, .none, 99, true).?.to);
 }
 
-test "the claws have no rows, the saber's light lunge skips its finisher light" {
+test "the claws have no rows, Wren's light lunge skips its finisher light" {
     for (std.enums.values(Move)) |m| try std.testing.expectEqual(@as(usize, 0), of(.claws, m).len);
-    const last = combat.last_light(.saber);
-    for (of(.saber, last)) |b| try std.testing.expect(b.to != .lunge);
+    const last = combat.last_light(.wren);
+    for (of(.wren, last)) |b| try std.testing.expect(b.to != .lunge);
 }

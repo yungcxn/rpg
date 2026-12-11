@@ -1,0 +1,7 @@
+# light saber (glowing relic), down swing (hands as sword_down.txt); put at tile 164,108
+size 48 48
+frame hand 18 26 ang -125 style wren
+frame hand 21 34 ang 150 style wren smear 21 34 14 235 150 5
+frame hand 21 34 ang 95 len 10 style wren
+frame hand 27 34 ang 35 style wren
+frame hand 22 33 ang 70 len 8 style wren

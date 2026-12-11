@@ -1,7 +1,0 @@
-# maul right, angles set by hand over the hand marks (agent/workfiles/art/rounds/boulderhead.txt)
-size 48 48
-frame hand 18 30 ang -150 len 14 style maul
-frame hand 29 35 ang 40 len 14 style maul smear 29 35 18 -150 40 6
-frame hand 29 35 ang 30 len 14 style maul
-frame hand 28 35 ang 30 len 14 style maul
-frame hand 29 33 ang -30 len 14 style maul

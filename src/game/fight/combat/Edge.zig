@@ -65,20 +65,20 @@ test "a light chain landed whole hones the next landed swing, once; a hurt or a 
     const t = std.testing;
     var e: Edge = .{};
     for (combat.lights[0..3]) |m| {
-        try t.expectEqual(@as(u8, 0), e.bonus(.rusty));
-        e.started(.rusty, m, 0);
-        e.landed(.rusty, m);
+        try t.expectEqual(@as(u8, 0), e.bonus(.hedgecutter));
+        e.started(.hedgecutter, m, 0);
+        e.landed(.hedgecutter, m);
     }
-    try t.expectEqual(@as(u8, 1), e.bonus(.rusty));
-    e.started(.rusty, .light1, 0);
-    e.landed(.rusty, .light1);
-    try t.expectEqual(@as(u8, 0), e.bonus(.rusty));
+    try t.expectEqual(@as(u8, 1), e.bonus(.hedgecutter));
+    e.started(.hedgecutter, .light1, 0);
+    e.landed(.hedgecutter, .light1);
+    try t.expectEqual(@as(u8, 0), e.bonus(.hedgecutter));
     e = .{};
-    e.started(.rusty, .light1, 0);
-    e.landed(.rusty, .light1);
-    e.started(.rusty, .light2, 0);
-    e.started(.rusty, .light3, 0);
-    e.landed(.rusty, .light3);
+    e.started(.hedgecutter, .light1, 0);
+    e.landed(.hedgecutter, .light1);
+    e.started(.hedgecutter, .light2, 0);
+    e.started(.hedgecutter, .light3, 0);
+    e.landed(.hedgecutter, .light3);
     try t.expect(!e.honed);
     e = .{ .honed = true };
     e.hurt();
@@ -88,28 +88,28 @@ test "a light chain landed whole hones the next landed swing, once; a hurt or a 
 test "only a class with a hone hones" {
     var e: Edge = .{};
     for (combat.lights[0..2]) |m| {
-        e.started(.great, m, 0);
-        e.landed(.great, m);
+        e.started(.bridgebreaker, m, 0);
+        e.landed(.bridgebreaker, m);
     }
-    try std.testing.expectEqual(@as(u8, 0), e.bonus(.great));
+    try std.testing.expectEqual(@as(u8, 0), e.bonus(.bridgebreaker));
 }
 
 test "a parry with Wren lets the next lunge inside the window reach further, once" {
     const t = std.testing;
     var e: Edge = .{};
-    e.parried(.saber, 100);
-    e.started(.saber, .light1, 110);
-    try t.expectEqual(@as(f32, 0), e.reach(.saber));
-    e.started(.saber, .lunge, 120);
-    try t.expectEqual(combat.classes.get(.saber).parry_reach, e.reach(.saber));
-    e.started(.saber, .lunge, 130);
-    try t.expectEqual(@as(f32, 0), e.reach(.saber));
-    e.parried(.saber, 100);
-    e.started(.saber, .lunge, 100 + parry_window);
-    try t.expectEqual(@as(f32, 0), e.reach(.saber));
-    e.parried(.rusty, 100);
-    e.started(.rusty, .lunge, 101);
-    try t.expectEqual(@as(f32, 0), e.reach(.rusty));
+    e.parried(.wren, 100);
+    e.started(.wren, .light1, 110);
+    try t.expectEqual(@as(f32, 0), e.reach(.wren));
+    e.started(.wren, .lunge, 120);
+    try t.expectEqual(combat.classes.get(.wren).parry_reach, e.reach(.wren));
+    e.started(.wren, .lunge, 130);
+    try t.expectEqual(@as(f32, 0), e.reach(.wren));
+    e.parried(.wren, 100);
+    e.started(.wren, .lunge, 100 + parry_window);
+    try t.expectEqual(@as(f32, 0), e.reach(.wren));
+    e.parried(.hedgecutter, 100);
+    e.started(.hedgecutter, .lunge, 101);
+    try t.expectEqual(@as(f32, 0), e.reach(.hedgecutter));
 }
 
 // every state the edge reaches per class by every event, at a fixed now (a lapse stands for

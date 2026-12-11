@@ -365,17 +365,23 @@ test "the right order: scrolls join at the end once; a move closes the gap it le
     _ = inv.add(.thunder_scroll, 1);
     _ = inv.add(.fire_scroll, 1);
     const W = combat.Weapon;
-    const found = [_]W{ .rusty, .great, .saber, .moon, .scythe, .dreck, .fire, .thunder };
+    const found = [_]W{
+        .hedgecutter, .bridgebreaker, .wren, .moon, .fallow, .dreck, .fire, .thunder,
+    };
     try t.expectEqualSlices(W, &found, inv.right.owned());
     inv.move_right(7, 1);
-    const moved = [_]W{ .rusty, .thunder, .great, .saber, .moon, .scythe, .dreck, .fire };
+    const moved = [_]W{
+        .hedgecutter, .thunder, .bridgebreaker, .wren, .moon, .fallow, .dreck, .fire,
+    };
     try t.expectEqualSlices(W, &moved, inv.right.owned());
     inv.move_right(0, 7);
-    const rusty_last = [_]W{ .thunder, .great, .saber, .moon, .scythe, .dreck, .fire, .rusty };
-    try t.expectEqualSlices(W, &rusty_last, inv.right.owned());
+    const hedgecutter_last = [_]W{
+        .thunder, .bridgebreaker, .wren, .moon, .fallow, .dreck, .fire, .hedgecutter,
+    };
+    try t.expectEqualSlices(W, &hedgecutter_last, inv.right.owned());
     inv.move_right(2, 2);
-    try t.expectEqualSlices(W, &rusty_last, inv.right.owned());
-    try t.expectEqual(W.great, inv.right.next(.thunder));
+    try t.expectEqualSlices(W, &hedgecutter_last, inv.right.owned());
+    try t.expectEqual(W.bridgebreaker, inv.right.next(.thunder));
 }
 
 test "the right hand: blades always, scrolls once found" {

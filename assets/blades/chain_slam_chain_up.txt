@@ -1,8 +1,0 @@
-# Well Chain's slam (charged): high behind, over the top, down far ahead (moved live to the
-# blow's ring)
-size 48 48
-frame hand 28 30 ang -170 style chain
-frame hand 27 26 ang -130 style chain smear 27 26 14 -170 -90 5
-frame hand 27 26 ang -90 style chain
-frame hand 27 34 ang -90 style chain
-frame hand 28 32 ang 175 style chain

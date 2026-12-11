@@ -1,15 +1,16 @@
 //! the player's moves as data in ticks: wind up, active, recover, chains and weapon classes
 // FIXME: 1627 lines: the move types, Spec, Class and class() plus nine classes' move data
-// inline (archetype for rusty and moon, great, saber, claws, dreck, scythe, two scrolls: ~700),
-// while spear, daggers, maul, chain, cyborg and strikes have files in combat/: by the x/ rule
+// inline (archetype for hedgecutter and moon, bridgebreaker, wren, claws, dreck, fallow, two
+// scrolls: ~700), while reach, shears, boulderhead, wellchain, cyborg and strikes have files in
+// combat/: by the x/ rule
 // combat.zig keeps the types and the table, every class its combat/<class>.zig
 
 const std = @import("std");
 const moves_of = @import("combat/branch_moves.zig");
-pub const spear = @import("combat/spear.zig");
-pub const daggers = @import("combat/daggers.zig");
-pub const maul = @import("combat/maul.zig");
-const chain = @import("combat/chain.zig");
+pub const reach = @import("combat/reach.zig");
+pub const shears = @import("combat/shears.zig");
+pub const boulderhead = @import("combat/boulderhead.zig");
+const wellchain = @import("combat/wellchain.zig");
 
 pub const branches = @import("combat/branches.zig");
 pub const Edge = @import("combat/Edge.zig");
@@ -25,11 +26,11 @@ pub const cyborg = @import("combat/cyborg.zig");
 // switches, items.zig, Bag.zig. A kind field in Class (blade, scroll, form, arm) and an art
 // index of its own derive every list, so a new weapon is one table row
 pub const Weapon = enum(u8) {
-    rusty,
-    great,
-    saber,
+    hedgecutter,
+    bridgebreaker,
+    wren,
     moon,
-    scythe,
+    fallow,
     dreck,
     thunder,
     fire,
@@ -40,15 +41,17 @@ pub const Weapon = enum(u8) {
     beam_green,
     cannon,
     punch,
-    spear,
-    daggers,
-    maul,
-    chain,
+    reach,
+    shears,
+    boulderhead,
+    wellchain,
 };
 pub const blades = 6;
 pub const in_hand = 8;
 pub const Arms = std.EnumSet(Weapon);
-pub const blade_arms: Arms = .initMany(&.{ .rusty, .great, .saber, .moon, .scythe, .dreck });
+pub const blade_arms: Arms = .initMany(&.{
+    .hedgecutter, .bridgebreaker, .wren, .moon, .fallow, .dreck,
+});
 
 pub fn is_scroll(w: Weapon) bool {
     return classes.getPtrConst(w).casts;
@@ -57,7 +60,9 @@ pub fn is_scroll(w: Weapon) bool {
 // the right hand's cycle: the owned in hand classes in the order the bag set, blades first
 // until the player moves them
 pub const Cycle = struct {
-    order: [in_hand]Weapon = .{ .rusty, .great, .saber, .moon, .scythe, .dreck, .thunder, .fire },
+    order: [in_hand]Weapon = .{
+        .hedgecutter, .bridgebreaker, .wren, .moon, .fallow, .dreck, .thunder, .fire,
+    },
     len: u8 = blades,
 
     pub fn owned(self: *const Cycle) []const Weapon {
@@ -79,7 +84,7 @@ pub const Cycle = struct {
 
 pub const all_in_hand: Cycle = .{ .len = in_hand };
 // the classes the bag cannot hold yet: only a test hands them over
-pub const not_in_bag = [_]Weapon{ .spear, .daggers, .maul, .chain };
+pub const not_in_bag = [_]Weapon{ .reach, .shears, .boulderhead, .wellchain };
 
 pub const Move = enum(u8) {
     light1,
@@ -99,11 +104,11 @@ pub const Move = enum(u8) {
     flurry,
     rip,
     // Well Chain's: held light after the chain whirls on; a landed cast reels a small thing
-    // in, or leaps the player to a big one (Game/WellChain.zig)
+    // in, or leaps the player to a big one (Game/Wellchain.zig)
     whirl,
     reel,
     leap,
-    // the spear's: a held light levels it (the stance), then runs on through the herd
+    // Reach's: a held light levels it (the stance), then runs on through the herd
     level,
     ram,
     // only a branch reaches these (branches.zig)
@@ -154,7 +159,7 @@ pub const Cast = enum(u8) {
 };
 
 // the body a move shows (Player.poses): the blade arcs (the second heavy's wide sweep, the
-// saber's fencing stab), a parry and a cast holding their wind up, the beast's claws, pounce
+// Wren's fencing stab), a parry and a cast holding their wind up, the beast's claws, pounce
 // and howl
 pub const Motion = enum(u8) {
     swing,
@@ -173,35 +178,35 @@ pub const Motion = enum(u8) {
     claw,
     pounce,
     howl,
-    // drawn by the class lanes; until then each borrows a rusty pose (player/Player/Pose.zig)
+    // drawn by the class lanes; until then each borrows a Hedgecutter pose (player/Player/Pose.zig)
     back_cut,
     turn,
     long_lunge,
     held,
     brace,
-    spear_jab,
-    spear_thrust,
-    spear_level,
-    spear_hook,
-    spear_rake,
-    daggers_cross,
-    daggers_back,
-    daggers_snap,
-    daggers_shear,
-    daggers_run,
-    maul_swing,
-    maul_back,
-    maul_slam,
-    maul_spin,
-    maul_drop,
-    maul_brace,
-    chain_lash,
-    chain_back,
-    chain_whirl,
-    chain_cast,
-    chain_reel,
-    chain_slam,
-    chain_leap,
+    reach_jab,
+    reach_thrust,
+    reach_level,
+    reach_hook,
+    reach_rake,
+    shears_cross,
+    shears_back,
+    shears_snap,
+    shears_shear,
+    shears_run,
+    boulderhead_swing,
+    boulderhead_back,
+    boulderhead_slam,
+    boulderhead_spin,
+    boulderhead_drop,
+    boulderhead_brace,
+    wellchain_lash,
+    wellchain_back,
+    wellchain_whirl,
+    wellchain_cast,
+    wellchain_reel,
+    wellchain_slam,
+    wellchain_leap,
     // the moon sword's own heavies: a rising two handed cleave, a broad low sweep
     cleave,
     broad_sweep,
@@ -226,7 +231,7 @@ pub const Smear = @import("../art/strip.zig").Smear;
 
 // FIXME: 33 fields every move of every class pays for (19 classes x 31 moves), many a single
 // class's niche: walk and area (Well Chain), stick and held (Dreck), lance (cyborg), hop,
-// let_go and stance (spear), steers: a small side table per class for its niche (rules.txt
+// let_go and stance (Reach), steers: a small side table per class for its niche (rules.txt
 // design), Spec keeps the shared timing and hit fields
 pub const Spec = struct {
     windup: u16,
@@ -259,18 +264,18 @@ pub const Spec = struct {
     cancel_hit: u16 = never,
     // harm passes through the whole move
     invulnerable: bool = false,
-    // a hit while the blade comes and is out does not break the move (greatsword)
+    // a hit while the blade comes and is out does not break the move (Bridgebreaker)
     armor: bool = false,
     // the key held through the wind up turns it into the charge stance
     charges: bool = false,
-    // the stance a held light turns into (the spear levels for its run)
+    // the stance a held light turns into (Reach levels for its run)
     stance: Move = .charge,
     smear: Smear = .baked,
     // px per tick a struck robot is pushed past its own stagger, 0: only the stagger
     knock: f32 = 0,
     // the move a light key still held at `chain_from` goes on into (Dreck's flurry)
     held: ?Move = null,
-    // the move that follows at once when the key held through a move is let go (the spear's run
+    // the move that follows at once when the key held through a move is let go (Reach's run
     // into a thrust)
     let_go: ?Move = null,
     // the stick turns the body while the move runs
@@ -384,10 +389,10 @@ pub fn ease_out(e: Ease, p: f32) f32 {
 }
 
 // the cuts a move lands on each thing in its reach: Shears' snips cut twice
-// FIXME: a daggers special case in the core: the cut count belongs in the move's Spec (or the
-// daggers' side table), so the core names no class
+// FIXME: a Shears special case in the core: the cut count belongs in the move's Spec (or the
+// Shears' side table), so the core names no class
 pub fn cuts(w: Weapon, m: Move) u8 {
-    return if (w == .daggers and daggers.snips(m)) 2 else 1;
+    return if (w == .shears and shears.snips(m)) 2 else 1;
 }
 
 pub fn spec(w: Weapon, m: Move) Spec {
@@ -400,16 +405,16 @@ pub fn last_light(w: Weapon) Move {
 }
 
 pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
-    .rusty = class(.{ .hone = 1 }, .{}),
-    .great = class(.{ .lights = 2, .armor = true, .guard_break = true }, great),
-    .saber = class(.{
+    .hedgecutter = class(.{ .hone = 1 }, .{}),
+    .bridgebreaker = class(.{ .lights = 2, .armor = true, .guard_break = true }, bridgebreaker),
+    .wren = class(.{
         .lights = 4,
         .robot_bonus = 1,
         .parry_refund = 15,
         .parry_reach = 8,
-    }, saber),
-    .moon = moon_heavies(slower(class(.{ .lights = 2 }, great))),
-    .scythe = class(.{}, scythe),
+    }, wren),
+    .moon = moon_heavies(slower(class(.{ .lights = 2 }, bridgebreaker))),
+    .fallow = class(.{}, fallow),
     .dreck = class(.{ .lights = 4 }, dreck),
     .thunder = class(.{ .casts = true }, thunder_spells),
     .fire = class(.{ .lights = 2, .casts = true }, fire_spells),
@@ -420,10 +425,10 @@ pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
     .beam_green = class(cyborg.beam_class, cyborg.beam_green),
     .cannon = class(cyborg.cannon_class, cyborg.cannon),
     .punch = class(cyborg.punch_class, cyborg.punch),
-    .spear = class(spear.class, spear.moves),
-    .daggers = class(daggers.class, daggers.moves),
-    .maul = class(maul.class, maul.moves),
-    .chain = class(chain.class, chain.moves),
+    .reach = class(reach.class, reach.moves),
+    .shears = class(shears.class, shears.moves),
+    .boulderhead = class(boulderhead.class, boulderhead.moves),
+    .wellchain = class(wellchain.class, wellchain.moves),
 });
 
 // a riposte deals this many of the class's heavies
@@ -432,7 +437,7 @@ pub const riposte_heavies = 3;
 // `c` with its `deltas` (per move, the fields that differ) over its moves, its light chain,
 // the riposte's damage, the spell key links and armor on its blade moves; every move in use
 // checked (windows, costs, chain targets, poise), the finisher against the opener
-// the moon sword: the great sword's chain a quarter slower and 2 px shorter (broad, not long),
+// the moon sword: Bridgebreaker's chain a quarter slower and 2 px shorter (broad, not long),
 // no armor and no guard break: its mist slows, not its hits (kb/design.txt moon sword)
 const moon_pace = 1.25;
 const moon_shorter = 2;
@@ -702,7 +707,7 @@ const fire_spells = .{
     },
 };
 
-// the plain sword (the rusty blade): damage, poise and motions every class starts from.
+// the plain sword (Hedgecutter): damage, poise and motions every class starts from.
 // lights chip 1 poise, heavies 4, the charged swing 8; a heavy chains into the second heavy
 // and back
 const archetype = Table.init(.{
@@ -747,7 +752,7 @@ const archetype = Table.init(.{
         .cancel_from = 22,
         .charges = true,
     },
-    // a stab to end a long chain (the saber's)
+    // a stab to end a long chain (Wren's)
     .light4 = .{
         .windup = 6,
         .active = 6,
@@ -907,7 +912,7 @@ const unreleased: Spec = .{ .windup = 0, .active = 0, .recover = 1, .motion = .s
 
 // slow and wide, hits hard and breaks bars (lights 2 poise, heavies 6, charged 12), armored
 // while the blade comes; a chain of two: a sweep, then the backhand finisher
-const great = .{
+const bridgebreaker = .{
     .light1 = .{
         .windup = 10,
         .active = 7,
@@ -1000,9 +1005,9 @@ const great = .{
     },
     .riposte = .{ .windup = 14, .active = 7, .recover = 24, .reach = 24 },
     .parry = .{ .windup = 2, .recover = 22 },
-    .late_heavy = moves_of.great.late_heavy,
-    .lunge = moves_of.great.lunge,
-    .finisher = moves_of.great.finisher,
+    .late_heavy = moves_of.bridgebreaker.late_heavy,
+    .lunge = moves_of.bridgebreaker.lunge,
+    .finisher = moves_of.bridgebreaker.finisher,
 };
 
 // the werewolf: claws (swipe, swipe, maul), a long pounce for heavy and charged (a second
@@ -1106,7 +1111,7 @@ const claws = .{
 // the relic: quick, light and short to recover, little damage and poise (heavies 3, charged
 // 6) but more against robots (`robot_bonus`), it glows; a chain of four: swing, backhand,
 // swing, a stab to finish
-const saber = .{
+const wren = .{
     .light1 = .{
         .windup = 3,
         .active = 5,
@@ -1204,11 +1209,11 @@ const saber = .{
     },
     .riposte = .{ .windup = 8, .recover = 18 },
     .parry = .{ .recover = 16 },
-    .late_light = moves_of.saber.late_light,
-    .lunge = moves_of.saber.lunge,
-    .back_cut = moves_of.saber.back_cut,
-    .side_cut = moves_of.saber.side_cut,
-    .finisher = moves_of.saber.finisher,
+    .late_light = moves_of.wren.late_light,
+    .lunge = moves_of.wren.lunge,
+    .back_cut = moves_of.wren.back_cut,
+    .side_cut = moves_of.wren.side_cut,
+    .finisher = moves_of.wren.finisher,
 };
 
 // a press waits this long for its move to be able to start
@@ -1311,7 +1316,7 @@ const dreck = .{
 // short reach), the hook last (the tip reaches, the drag is Game/Fallow.zig); the heavy is
 // the reaping dash, the whole player carried along the facing with the blade out, the second
 // heavy dashes back, the charged one long and spinning
-const scythe = .{
+const fallow = .{
     .light1 = .{
         .windup = 7,
         .active = 7,
@@ -1438,8 +1443,8 @@ pub fn phase(s: Spec, ticks: u32) u32 {
 }
 
 test "a riposte never needs a cancel, a whiffed parry is punished in full" {
-    try std.testing.expectEqual(@as(?Move, null), spec(.rusty, .parry).chain);
-    try std.testing.expect(spec(.rusty, .riposte).invulnerable);
+    try std.testing.expectEqual(@as(?Move, null), spec(.hedgecutter, .parry).chain);
+    try std.testing.expect(spec(.hedgecutter, .riposte).invulnerable);
     try std.testing.expect(charge_min < charge_full and charge_full < charge_max);
     for (std.enums.values(Weapon)) |w| {
         if (!is_scroll(w)) try std.testing.expect(spec(w, .light1).windup < charge_min);
@@ -1456,21 +1461,21 @@ test "heavier moves wind up and recover longer, hit harder and chip more poise" 
         try std.testing.expect(l.damage <= h.damage and l.poise < h.poise);
         try std.testing.expectEqual(h.poise, spec(w, .heavy2).poise);
         if (!charges(w)) continue;
-        // the spear's held heavy gathers a herd alive instead of felling it
-        try std.testing.expect(h.damage < c.damage or w == .spear);
+        // Reach's held heavy gathers a herd alive instead of felling it
+        try std.testing.expect(h.damage < c.damage or w == .reach);
         try std.testing.expect(h.poise < c.poise);
         try std.testing.expect(h.reach <= @max(c.reach, c.area) and h.stamina < c.stamina);
     }
 }
 
-test "light chains per class: saber 4, sword 3, greatsword 2, the last one starts over" {
+test "light chains per class: Wren 4, sword 3, Bridgebreaker 2, the last one starts over" {
     const t = std.testing;
     const want = std.enums.EnumArray(Weapon, u8).init(.{
-        .rusty = 3,
-        .great = 2,
-        .saber = 4,
+        .hedgecutter = 3,
+        .bridgebreaker = 2,
+        .wren = 4,
         .moon = 2,
-        .scythe = 3,
+        .fallow = 3,
         .dreck = 4,
         .thunder = 3,
         .fire = 2,
@@ -1481,10 +1486,10 @@ test "light chains per class: saber 4, sword 3, greatsword 2, the last one start
         .beam_green = 2,
         .cannon = 3,
         .punch = 3,
-        .spear = 3,
-        .daggers = 4,
-        .maul = 2,
-        .chain = 3,
+        .reach = 3,
+        .shears = 4,
+        .boulderhead = 2,
+        .wellchain = 3,
     });
     for (std.enums.values(Weapon)) |w| {
         const n = want.get(w);
@@ -1519,17 +1524,17 @@ test "a riposte deals three of the class's heavies, untouchable and free" {
         try std.testing.expectEqual(riposte_heavies * spec(w, .heavy).damage, r.damage);
         try std.testing.expect(r.invulnerable and r.stamina == 0 and r.blade());
     }
-    try std.testing.expectEqual(@as(u8, 6), spec(.rusty, .riposte).damage);
-    try std.testing.expectEqual(@as(u8, 9), spec(.great, .riposte).damage);
+    try std.testing.expectEqual(@as(u8, 6), spec(.hedgecutter, .riposte).damage);
+    try std.testing.expectEqual(@as(u8, 9), spec(.bridgebreaker, .riposte).damage);
 }
 
-test "class identity: the saber quickest and lightest, the greatsword slowest and hardest" {
+test "class identity: Wren quickest and lightest, Bridgebreaker slowest and hardest" {
     const t = std.testing;
     const moves = [_]Move{ .light1, .heavy, .heavy2, .charged, .roll_attack, .sprint_attack };
     for (moves) |m| {
-        const r = spec(.rusty, m);
-        const g = spec(.great, m);
-        const s = spec(.saber, m);
+        const r = spec(.hedgecutter, m);
+        const g = spec(.bridgebreaker, m);
+        const s = spec(.wren, m);
         try t.expect(s.total() < r.total() and r.total() < g.total());
         try t.expect(s.recover <= r.recover and r.recover < g.recover);
         try t.expect(s.damage <= r.damage and r.damage < g.damage);
@@ -1539,33 +1544,33 @@ test "class identity: the saber quickest and lightest, the greatsword slowest an
 
 test "the claws: quick, the spell key howls, more stamina for less, a pounce" {
     const w = spec(.claws, .light1);
-    try std.testing.expect(w.total() < spec(.rusty, .light1).total());
+    try std.testing.expect(w.total() < spec(.hedgecutter, .light1).total());
     try std.testing.expectEqual(@as(?Move, .howl), spec(.claws, .light1).spell);
     try std.testing.expectEqual(@as(?Move, .howl), spec(.claws, .light3).spell);
     try std.testing.expectEqual(Cast.howl, spec(.claws, .howl).cast);
-    try std.testing.expect(spec(.claws, .heavy).step > spec(.rusty, .heavy).step);
+    try std.testing.expect(spec(.claws, .heavy).step > spec(.hedgecutter, .heavy).step);
     for ([_]Move{ .heavy, .charge, .charged }) |m| {
         try std.testing.expectEqual(Motion.pounce, spec(.claws, m).motion);
     }
 }
 
-// FIXME: half of this restates the class identity test above (saber quicker, greatsword
+// FIXME: half of this restates the class identity test above (Wren quicker, Bridgebreaker
 // harder): merge the two; both check comptime data, so a comptime block next to class() fails
 // the build like its other checks
-test "weapons: the greatsword slow, wide and armored, the saber quick and good on robots" {
-    const r = spec(.rusty, .light1);
-    const g = spec(.great, .light1);
-    const s = spec(.saber, .light1);
+test "weapons: Bridgebreaker slow, wide and armored, Wren quick and good on robots" {
+    const r = spec(.hedgecutter, .light1);
+    const g = spec(.bridgebreaker, .light1);
+    const s = spec(.wren, .light1);
     try std.testing.expect(g.windup > r.windup and g.reach > r.reach and g.damage > r.damage);
     try std.testing.expect(s.total() < r.total() and s.stamina < r.stamina);
     try std.testing.expect(g.armor and !r.armor and !s.armor);
-    try std.testing.expect(!spec(.great, .parry).armor);
-    try std.testing.expectEqual(@as(u8, 1), classes.get(.saber).robot_bonus);
+    try std.testing.expect(!spec(.bridgebreaker, .parry).armor);
+    try std.testing.expectEqual(@as(u8, 1), classes.get(.wren).robot_bonus);
 }
 
 test "a class takes the archetype where its deltas are silent" {
     const a = archetype.get(.light1);
-    const s = spec(.saber, .light1);
+    const s = spec(.wren, .light1);
     try std.testing.expectEqual(a.sweep, s.sweep);
     try std.testing.expectEqual(a.poise, s.poise);
     try std.testing.expectEqual(a.motion, s.motion);
@@ -1606,22 +1611,22 @@ test "spells only from scrolls: the attack keys cast, blades have no spell link"
 test "the right hand cycles its order, back to the first; a new class from the first" {
     const t = std.testing;
     const blades_only: Cycle = .{};
-    try t.expectEqual(Weapon.great, blades_only.next(.rusty));
-    try t.expectEqual(Weapon.moon, blades_only.next(.saber));
-    try t.expectEqual(Weapon.scythe, blades_only.next(.moon));
-    try t.expectEqual(Weapon.dreck, blades_only.next(.scythe));
-    try t.expectEqual(Weapon.rusty, blades_only.next(.dreck));
-    try t.expectEqual(Weapon.rusty, blades_only.next(.thunder));
+    try t.expectEqual(Weapon.bridgebreaker, blades_only.next(.hedgecutter));
+    try t.expectEqual(Weapon.moon, blades_only.next(.wren));
+    try t.expectEqual(Weapon.fallow, blades_only.next(.moon));
+    try t.expectEqual(Weapon.dreck, blades_only.next(.fallow));
+    try t.expectEqual(Weapon.hedgecutter, blades_only.next(.dreck));
+    try t.expectEqual(Weapon.hedgecutter, blades_only.next(.thunder));
     const moved: Cycle = .{
-        .order = .{ .rusty, .thunder, .great, .saber, .moon, .scythe, .dreck, .fire },
+        .order = .{ .hedgecutter, .thunder, .bridgebreaker, .wren, .moon, .fallow, .dreck, .fire },
         .len = 7,
     };
-    try t.expectEqual(Weapon.thunder, moved.next(.rusty));
-    try t.expectEqual(Weapon.great, moved.next(.thunder));
-    try t.expectEqual(Weapon.moon, moved.next(.saber));
-    try t.expectEqual(Weapon.scythe, moved.next(.moon));
-    try t.expectEqual(Weapon.dreck, moved.next(.scythe));
-    try t.expectEqual(Weapon.rusty, moved.next(.dreck));
+    try t.expectEqual(Weapon.thunder, moved.next(.hedgecutter));
+    try t.expectEqual(Weapon.bridgebreaker, moved.next(.thunder));
+    try t.expectEqual(Weapon.moon, moved.next(.wren));
+    try t.expectEqual(Weapon.fallow, moved.next(.moon));
+    try t.expectEqual(Weapon.dreck, moved.next(.fallow));
+    try t.expectEqual(Weapon.hedgecutter, moved.next(.dreck));
     try t.expect(moved.arms().eql(blade_arms.unionWith(.initOne(.thunder))));
 }
 
@@ -1637,7 +1642,7 @@ test "the classes not in the bag are the ones after the forms' own" {
 }
 
 test "swing phases follow the move's own timing" {
-    const s = spec(.rusty, .light1);
+    const s = spec(.hedgecutter, .light1);
     try std.testing.expectEqual(@as(u32, 0), phase(s, 0));
     try std.testing.expectEqual(@as(u32, 1), phase(s, s.windup));
     try std.testing.expectEqual(@as(u32, 2), phase(s, s.windup + s.active / 2));

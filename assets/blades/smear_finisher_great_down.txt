@@ -1,5 +1,0 @@
-# finisher (great): the widest crescent, held into the contact
-# the blade's slash and contact frames with the move's own smear; put at tile 168,132
-size 48 48
-frame hand 21 34 ang 56 len 14 style great smear 21 34 18 -100 56 9
-frame hand 21 34 ang 66 len 14 style great smear 21 34 18 -20 66 7

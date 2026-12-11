@@ -137,7 +137,7 @@ pub fn footfalls(self: *Game, frame: u32, strode: bool, was_facing: art.Dir) voi
     const moving = self.player.mode == .walk or self.player.mode == .run;
     const now = self.player.frame();
     const contacts = self.player.shape().look.steps;
-    // a striding move's frame 0 is its stance, the run's frames follow it (the spear's run)
+    // a striding move's frame 0 is its stance, the run's frames follow it (Reach's run)
     const striding = self.player.mode == .attack and self.player.pose().strides;
     const stride = if (striding) now -% 1 else now;
     const footfall = ((moving and strode) or striding) and now != frame and

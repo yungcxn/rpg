@@ -1,0 +1,7 @@
+# maul up, set by hand (the marks point the stone down through the body, playbooks/3d-pixel.txt)
+size 48 48
+frame hand 21 31 ang -160 len 14 style boulderhead
+frame hand 29 32 ang -80 len 14 style boulderhead smear 29 32 18 -160 -80 6
+frame hand 29 32 ang -30 len 14 style boulderhead
+frame hand 26 35 ang -15 len 14 style boulderhead
+frame hand 27 32 ang -120 len 14 style boulderhead

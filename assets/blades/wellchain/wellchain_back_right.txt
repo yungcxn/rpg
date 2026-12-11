@@ -1,0 +1,7 @@
+# Well Chain's back lash (light 2): out from across the body, the head lagging, then hanging
+size 48 48
+frame hand 30 30 ang 140 style wellchain
+frame hand 28 31 ang 40 style wellchain smear 28 31 14 140 -30 5
+frame hand 28 31 ang -45 style wellchain
+frame hand 22 33 ang -95 style wellchain
+frame hand 26 33 ang 80 style wellchain

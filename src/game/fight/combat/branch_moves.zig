@@ -113,8 +113,8 @@ pub const finisher: Spec = .{
     .cancel_from = 28,
 };
 
-// the greatsword's: slower, wider, harder
-pub const great = .{
+// Bridgebreaker's: slower, wider, harder
+pub const bridgebreaker = .{
     .late_heavy = tuned(late_heavy, .{
         .smear = .late_heavy,
         .windup = 18,
@@ -155,8 +155,8 @@ pub const great = .{
     }),
 };
 
-// the saber's: quick, short to recover, light on poise
-pub const saber = .{
+// Wren's: quick, short to recover, light on poise
+pub const wren = .{
     .late_light = tuned(late_light, .{
         .windup = 3,
         .active = 5,

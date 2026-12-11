@@ -3,7 +3,7 @@
 const std = @import("std");
 const combat = @import("../fight/combat.zig");
 const Fatigue = @import("../fight/Fatigue.zig");
-const maul = combat.maul;
+const boulderhead = combat.boulderhead;
 const grid = @import("../land/world/grid.zig");
 const Dir = @import("../art/art.zig").Dir;
 const Game = @import("../Game.zig");
@@ -52,7 +52,7 @@ pub const Spike = struct {
 
     /// the ground its foot breaks: what stands there is struck as it rises
     pub fn foot(s: Spike) [4]f32 {
-        const w = maul.spike_widths[s.size];
+        const w = boulderhead.spike_widths[s.size];
         return .{ s.at[0] - w / 2, s.at[1] - 3, w, 6 };
     }
 };
@@ -83,7 +83,7 @@ pub const Roll = struct {
     /// the ground it rolls over
     pub fn box(r: Roll) [4]f32 {
         const m = r.at();
-        const k: f32 = maul.roll_reach;
+        const k: f32 = boulderhead.roll_reach;
         return .{ m[0] - k, m[1] - k / 2, 2 * k, k };
     }
 };
@@ -102,36 +102,39 @@ pub fn step(game: *Game, box: ?[4]f32) void {
     run_crack(game);
     roll_on(game);
     const p = &game.player;
-    if (p.fighter() != .maul or p.mode != .attack) return;
+    if (p.fighter() != .boulderhead or p.mode != .attack) return;
     const s = p.spec();
-    if (maul.pendulum(p.move) and s.out(p.mode_ticks)) {
+    if (boulderhead.pendulum(p.move) and s.out(p.mode_ticks)) {
         const side = swing_side(p.dir, s.motion);
-        const px = maul.drag_px / @as(f32, @floatFromInt(s.active));
+        const px = boulderhead.drag_px / @as(f32, @floatFromInt(s.active));
         p.move_by(.{ side[0] * px, side[1] * px }, &game.solid);
     }
     const b = box orelse return;
     if (game.blade_was_out) return;
     const impact = middle(b);
-    if (s.motion == .maul_slam) {
+    if (s.motion == .boulderhead_slam) {
         crush(game, impact, s);
         ground_blow(game, impact, crush_clods, Game.leap_shake);
-        game.play_at(.maul_crush_land, impact[0]);
+        game.play_at(.boulderhead_crush_land, impact[0]);
     }
     if (p.move == .charged) {
         ground_blow(game, impact, drop_clods, Game.leap_shake_charged);
-        game.play_at(.maul_quake, impact[0]);
+        game.play_at(.boulderhead_quake, impact[0]);
     }
     const way = Game.facing_vec(p.dir);
     if (p.move == .charged and game.tree.has_class_art(.boulderhead)) {
         game.boulder.roll = .{ .from = impact, .way = way, .harm = Knocks.slam_harm(s.damage) };
-        game.play_at(.maul_grind, impact[0]);
+        game.play_at(.boulderhead_grind, impact[0]);
     }
     if (p.move == .charged) game.boulder.crack = .{
-        .at = .{ impact[0] - way[0] * maul.crack_back, impact[1] - way[1] * maul.crack_back },
+        .at = .{
+            impact[0] - way[0] * boulderhead.crack_back,
+            impact[1] - way[1] * boulderhead.crack_back,
+        },
         .way = way,
-        .level = game.blade_gain(.maul),
+        .level = game.blade_gain(.boulderhead),
         .damage = s.damage,
-        .gain = game.edge.bonus(.maul) + game.blade_gain(.maul),
+        .gain = game.edge.bonus(.boulderhead) + game.blade_gain(.boulderhead),
         .poise = s.poise,
         .struck = game.swing.robots,
         .dummy = game.swing.landed,
@@ -142,10 +145,10 @@ pub fn step(game: *Game, box: ?[4]f32) void {
 /// leaning ahead; any other blow straight away from `from`
 pub fn knock_way(game: *const Game, i: usize, from: [2]f32) [2]f32 {
     const p = &game.player;
-    if (p.fighter() == .maul and maul.pendulum(p.move)) {
+    if (p.fighter() == .boulderhead and boulderhead.pendulum(p.move)) {
         const side = swing_side(p.dir, p.spec().motion);
         const ahead = Game.facing_vec(p.dir);
-        const k = maul.knock_ahead;
+        const k = boulderhead.knock_ahead;
         return unit(.{ side[0] + ahead[0] * k, side[1] + ahead[1] * k }, ahead);
     }
     const m = game.robots.middle(i);
@@ -155,7 +158,7 @@ pub fn knock_way(game: *const Game, i: usize, from: [2]f32) [2]f32 {
 // the way a pendulum swing runs: the forehand toward the player's left, the back swing right
 fn swing_side(d: Dir, motion: combat.Motion) [2]f32 {
     const f = Game.facing_vec(d);
-    const sign: f32 = if (motion == .maul_back) -1 else 1;
+    const sign: f32 = if (motion == .boulderhead_back) -1 else 1;
     return .{ f[1] * sign, -f[0] * sign };
 }
 
@@ -167,8 +170,9 @@ fn crush(game: *Game, at: [2]f32, s: combat.Spec) void {
         if (!r.alive(i)) continue;
         const m = r.middle(i);
         const off = [2]f32{ m[0] - at[0], m[1] - at[1] };
-        if (off[0] * off[0] + off[1] * off[1] > maul.crush_radius * maul.crush_radius) continue;
-        Knocks.hurl(game, i, unit(off, ahead), maul.crush_knock, Knocks.slam_harm(s.damage));
+        const radius = boulderhead.crush_radius;
+        if (off[0] * off[0] + off[1] * off[1] > radius * radius) continue;
+        Knocks.hurl(game, i, unit(off, ahead), boulderhead.crush_knock, Knocks.slam_harm(s.damage));
     }
 }
 
@@ -178,14 +182,14 @@ const toppling: Fatigue.Blow = .{ .way = .in, .heavy = true };
 // spots; the rising spikes strike, the crack ends once its last ones are up
 fn run_crack(game: *Game) void {
     const c = &(game.boulder.crack orelse return);
-    defer game.boulder.crack = if (c.run >= maul.crack_px and c.tail == 0) null else c.*;
-    if (c.run >= maul.crack_px) {
+    defer game.boulder.crack = if (c.run >= boulderhead.crack_px and c.tail == 0) null else c.*;
+    if (c.run >= boulderhead.crack_px) {
         c.tail -|= 1;
     } else {
-        const next = @min(c.run + maul.crack_speed, maul.crack_px);
+        const next = @min(c.run + boulderhead.crack_speed, boulderhead.crack_px);
         const front = [2]f32{ c.at[0] + c.way[0] * next, c.at[1] + c.way[1] * next };
         if (grid.first_solid_in(&game.solid, .{ front[0] - 1, front[1] - 1, 2, 2 }) != null) {
-            c.run = maul.crack_px;
+            c.run = boulderhead.crack_px;
         } else {
             lay_crack(game, c.*, next);
             raise_spikes(game, c.*, next);
@@ -198,12 +202,12 @@ fn run_crack(game: *Game) void {
 // a rising spike strikes what stands on its foot: the drop's blow with the whole bar, past any
 // guard, each thing once a drop
 // FIXME: one hit sweep written again (each live machine a box meets, once per struck mask, then
-// the dummy, then the objects): Hits.strike has it, roll_on below, WellChain's aim and
+// the dummy, then the objects): Hits.strike has it, roll_on below, Wellchain's aim and
 // strike_near and Hits.burst_at near copies: one Hits.sweep(game, box, &struck, blow) for all
 fn spike_strike(game: *Game, c: *Crack, s: Spike) void {
     const box = s.foot();
     const r = &game.robots;
-    const sound = Hits.sounds_of(.maul).hit;
+    const sound = Hits.sounds_of(.boulderhead).hit;
     const honed = c.damage + c.gain;
     for (0..r.n) |i| {
         const bit = @as(u16, 1) << @intCast(i);
@@ -230,15 +234,16 @@ fn raise_spikes(game: *Game, c: Crack, to: f32) void {
     const across = [2]f32{ -c.way[1], c.way[0] };
     var k: u32 = 0;
     while (true) : (k += 1) {
-        const d = maul.spike_first + @as(f32, @floatFromInt(k)) * maul.spike_every;
+        const d = boulderhead.spike_first + @as(f32, @floatFromInt(k)) * boulderhead.spike_every;
         if (d > to) break;
         if (d <= c.run) continue;
-        game.play_at(.maul_spike, c.at[0] + c.way[0] * d);
-        const size: u2 = if (d < maul.crack_px / 3) 0 else if (d < maul.crack_px * 2 / 3) 1 else 2;
+        game.play_at(.boulderhead_spike, c.at[0] + c.way[0] * d);
+        const third = boulderhead.crack_px / 3;
+        const size: u2 = if (d < third) 0 else if (d < boulderhead.crack_px * 2 / 3) 1 else 2;
         const on = [2]f32{ c.at[0] + c.way[0] * d, c.at[1] + c.way[1] * d };
         if (k % 3 == 2) {
             for ([_]f32{ -1, 1 }) |side| {
-                const off = side * maul.spike_side;
+                const off = side * boulderhead.spike_side;
                 const at = [2]f32{ on[0] + across[0] * off, on[1] + across[1] * off };
                 raise(game, at, size -| 1, c.level, side > 0);
             }
@@ -274,7 +279,7 @@ fn age_spikes(game: *Game) void {
     for (&game.boulder.spikes) |*s| {
         if (!s.up()) continue;
         s.age += 1;
-        const tip = maul.spike_heights[s.size];
+        const tip = boulderhead.spike_heights[s.size];
         if (s.age == spike_full) game.parts.emit(.glint, s.at, tip, .{ 0, 0, 0 });
         if (s.age == sink_from) game.parts.burst(.dust, s.at, 1, 2, 0.5, 0.2);
         if (s.age == spike_life) game.parts.burst(rubble(s.level), s.at, tip / 2, 4, 0.9, 0.8);
@@ -289,9 +294,9 @@ fn rubble(level: u2) @import("../land/particles.zig").Kind {
     };
 }
 
-/// the maul in hand is bare: its millstone is off the mast, rolling or being reeled in
+/// Boulderhead in hand is bare: its millstone is off the mast, rolling or being reeled in
 pub fn rolling(game: *const Game) bool {
-    return game.boulder.roll != null and game.player.fighter() == .maul;
+    return game.boulder.roll != null and game.player.fighter() == .boulderhead;
 }
 
 // the millstone rolls out a tick, to the crack's length or a wall, throwing aside each machine
@@ -301,19 +306,19 @@ fn roll_on(game: *Game) void {
     const r = &(game.boulder.roll orelse return);
     defer game.boulder.roll = if (r.back and r.out <= 0) null else r.*;
     if (r.back) {
-        r.out = @max(0, r.out - maul.reel_speed);
-        if (r.out == 0) game.play_at(.maul_clink, r.from[0]);
+        r.out = @max(0, r.out - boulderhead.reel_speed);
+        if (r.out == 0) game.play_at(.boulderhead_clink, r.from[0]);
         return;
     }
-    const next = r.out + maul.roll_speed;
+    const next = r.out + boulderhead.roll_speed;
     const ahead = [2]f32{
-        r.from[0] + r.way[0] * (next + maul.roll_reach),
-        r.from[1] + r.way[1] * (next + maul.roll_reach),
+        r.from[0] + r.way[0] * (next + boulderhead.roll_reach),
+        r.from[1] + r.way[1] * (next + boulderhead.roll_reach),
     };
     const walled = grid.first_solid_in(&game.solid, .{ ahead[0] - 1, ahead[1] - 1, 2, 2 }) != null;
-    if (walled or next > maul.crack_px) {
+    if (walled or next > boulderhead.crack_px) {
         r.back = true;
-        game.play_at(.maul_reel, r.at()[0]);
+        game.play_at(.boulderhead_reel, r.at()[0]);
         return;
     }
     r.out = next;
@@ -329,13 +334,13 @@ fn roll_on(game: *Game) void {
         const m = rb.middle(i);
         const off = (m[0] - at[0]) * across[0] + (m[1] - at[1]) * across[1];
         const side: f32 = if (off < 0) -1 else 1;
-        _ = Hits.hit_machine(game, i, .push, r.harm, 0, rb.row(i).poise, at, .maul_hit);
-        const lean = maul.roll_lean;
+        _ = Hits.hit_machine(game, i, .push, r.harm, 0, rb.row(i).poise, at, .boulderhead_hit);
+        const lean = boulderhead.roll_lean;
         const aside = [2]f32{
             across[0] * side + r.way[0] * lean,
             across[1] * side + r.way[1] * lean,
         };
-        Knocks.hurl(game, i, unit(aside, across), maul.roll_knock, r.harm);
+        Knocks.hurl(game, i, unit(aside, across), boulderhead.roll_knock, r.harm);
     }
 }
 
@@ -385,11 +390,11 @@ const world_mod = @import("../land/world.zig");
 const util = @import("test_util.zig");
 const art = @import("../art/art.zig");
 
-// the maul in hand on open ground, machine 0 `dx` px right of the player, facing left at it
-fn maul_at(g: *Game, dx: f32) void {
+// Boulderhead in hand on open ground, machine 0 `dx` px right of the player, facing left at it
+fn boulderhead_at(g: *Game, dx: f32) void {
     g.solid = @splat(false);
     _ = util.robot_target(g, dx);
-    g.player.weapon = .maul;
+    g.player.weapon = .boulderhead;
     g.robots.hp[0] = 200;
     g.robots.face[0] = .{ -1, 0 };
 }
@@ -438,7 +443,7 @@ fn heard(g: *Game, ticks: usize, sound: @import("../audio/sfx.zig").Sfx) bool {
 
 test "boulderhead: the forehand swing throws a machine sideways and drags the player with it" {
     var g = Game.init_plain(&world_mod.overworld);
-    maul_at(&g, 30);
+    boulderhead_at(&g, 30);
     const at = g.robots.middle(0);
     const feet = g.player.feet_middle();
     g.step(util.press(.attack));
@@ -446,14 +451,14 @@ test "boulderhead: the forehand swing throws a machine sideways and drags the pl
     try t.expect(g.robots.hp[0] < 200);
     const moved = [2]f32{ g.robots.middle(0)[0] - at[0], g.robots.middle(0)[1] - at[1] };
     try t.expect(moved[1] < -10 and @abs(moved[1]) > @abs(moved[0]));
-    try t.expect(g.player.feet_middle()[1] < feet[1] - maul.drag_px / 2);
+    try t.expect(g.player.feet_middle()[1] < feet[1] - boulderhead.drag_px / 2);
 }
 
 test "boulderhead: a machine thrown into a wall takes the slam and stands open" {
     var hit_only = Game.init_plain(&world_mod.overworld);
-    maul_at(&hit_only, 30);
+    boulderhead_at(&hit_only, 30);
     var walled = Game.init_plain(&world_mod.overworld);
-    maul_at(&walled, 30);
+    boulderhead_at(&walled, 30);
     wall_above(&walled);
     _ = swing_opens(&hit_only);
     walled.step(util.press(.attack));
@@ -465,7 +470,7 @@ test "boulderhead: a machine thrown into a wall takes the slam and stands open" 
         crunched = crunched or walled.sounds.contains(.wall_slam);
     }
     try t.expect(opened and crunched);
-    const slam = Knocks.slam_harm(combat.spec(.maul, .light1).damage);
+    const slam = Knocks.slam_harm(combat.spec(.boulderhead, .light1).damage);
     try t.expectEqual(hit_only.robots.hp[0] - slam, walled.robots.hp[0]);
 }
 
@@ -473,7 +478,7 @@ test "boulderhead: a machine thrown into a wall takes the slam and stands open" 
 test "knocks: a machine thrown into another: both take the slam, at speed only" {
     for ([_]f32{ 6, 0.5 }, [_]bool{ true, false }) |speed, slams| {
         var g = Game.init_plain(&world_mod.overworld);
-        maul_at(&g, 60);
+        boulderhead_at(&g, 60);
         g.robots.n = 2;
         g.robots.kind[1] = g.robots.kind[0];
         g.robots.pos[1] = .{ g.robots.pos[0][0], g.robots.pos[0][1] - 20 };
@@ -490,38 +495,38 @@ test "knocks: a machine thrown into another: both take the slam, at speed only" 
 
 test "knocks: a plain stagger push into a wall never slams" {
     var g = Game.init_plain(&world_mod.overworld);
-    maul_at(&g, 18);
-    g.player.weapon = .rusty;
+    boulderhead_at(&g, 18);
+    g.player.weapon = .hedgecutter;
     wall_by(&g, .{ 1, 0 }, 1);
     g.step(util.press(.attack));
     run(&g, 40);
-    try t.expectEqual(200 - combat.spec(.rusty, .light1).damage, g.robots.hp[0]);
+    try t.expectEqual(200 - combat.spec(.hedgecutter, .light1).damage, g.robots.hp[0]);
     try t.expectEqual(@as(u16, 0), g.knocks.flying);
 }
 
 test "boulderhead: the crush shoves a machine near its impact outward, unhurt outside the blow" {
     var g = Game.init_plain(&world_mod.overworld);
-    maul_at(&g, 60);
-    const s = combat.spec(.maul, .heavy);
+    boulderhead_at(&g, 60);
+    const s = combat.spec(.boulderhead, .heavy);
     const impact_x = g.player.feet_middle()[0] + s.reach;
-    g.robots.pos[0][0] += impact_x + maul.crush_radius - 4 - g.robots.middle(0)[0];
+    g.robots.pos[0][0] += impact_x + boulderhead.crush_radius - 4 - g.robots.middle(0)[0];
     const at = g.robots.middle(0);
     g.step(util.press(.heavy));
-    try t.expect(heard(&g, s.total() + 10, .maul_crush_land));
+    try t.expect(heard(&g, s.total() + 10, .boulderhead_crush_land));
     try t.expectEqual(@as(u8, 200), g.robots.hp[0]);
     try t.expect(g.robots.middle(0)[0] > at[0] + 8);
 }
 
 test "boulderhead: the drop's crack topples what stands on its line ahead, not beside it" {
     var g = Game.init_plain(&world_mod.overworld);
-    maul_at(&g, 56);
+    boulderhead_at(&g, 56);
     g.robots.n = 2;
     g.robots.pos[1] = .{ g.robots.pos[0][0], g.robots.pos[0][1] + 40 };
     g.robots.state[1] = .recover;
     g.robots.timer[1] = 60_000;
     g.robots.hp[1] = 200;
     for (0..combat.charge_full + 4) |_| g.step(util.press(.attack));
-    try t.expect(heard(&g, 61, .maul_quake));
+    try t.expect(heard(&g, 61, .boulderhead_quake));
     try t.expect(g.robots.hp[0] < 200);
     try t.expect(g.robots.state[0] == .open or g.robots.state[0] == .flipped);
     try t.expectEqual(@as(u8, 200), g.robots.hp[1]);
@@ -531,7 +536,7 @@ test "boulderhead: the drop's crack topples what stands on its line ahead, not b
 
 test "boulderhead: the crack stops at a wall: a machine past it stands" {
     var g = Game.init_plain(&world_mod.overworld);
-    maul_at(&g, 56);
+    boulderhead_at(&g, 56);
     wall_by(&g, .{ -1, 0 }, 1);
     for (0..combat.charge_full + 4) |_| g.step(util.press(.attack));
     g.step(.empty);
@@ -541,7 +546,7 @@ test "boulderhead: the crack stops at a wall: a machine past it stands" {
 
 test "boulderhead: the drop raises spikes along the crack from short of the stone, gone after" {
     var g = Game.init_plain(&world_mod.overworld);
-    maul_at(&g, 90);
+    boulderhead_at(&g, 90);
     g.robots.n = 0;
     for (0..combat.charge_full + 4) |_| g.step(util.press(.attack));
     run(&g, 20);
@@ -551,11 +556,11 @@ test "boulderhead: the drop raises spikes along the crack from short of the ston
     for (g.boulder.spikes) |s| if (s.up()) {
         up += 1;
         nearest = @min(nearest, s.at[0] - feet[0]);
-        try t.expect(@abs(s.at[1] - feet[1]) <= maul.spike_side + 1);
+        try t.expect(@abs(s.at[1] - feet[1]) <= boulderhead.spike_side + 1);
     };
     try t.expect(up >= 9);
-    const s = combat.spec(.maul, .charged);
-    try t.expect(nearest < s.reach - maul.crack_back + maul.spike_first + 1);
+    const s = combat.spec(.boulderhead, .charged);
+    try t.expect(nearest < s.reach - boulderhead.crack_back + boulderhead.spike_first + 1);
     run(&g, spike_life + 1);
     for (g.boulder.spikes) |sp| try t.expect(!sp.up());
 }
@@ -563,7 +568,7 @@ test "boulderhead: the drop raises spikes along the crack from short of the ston
 test "boulderhead: Millstone roll throws a machine on the line aside, then is reeled back" {
     for ([_]u2{ 3, 1 }) |level| {
         var g = Game.init_plain(&world_mod.overworld);
-        maul_at(&g, 70);
+        boulderhead_at(&g, 70);
         g.tree.set_blade_level(.boulderhead, level);
         const at = g.robots.middle(0);
         for (0..combat.charge_full + 4) |_| g.step(util.press(.attack));
@@ -583,14 +588,14 @@ test "boulderhead: Millstone roll throws a machine on the line aside, then is re
 
 test "boulderhead: dying while the millstone rolls leaves no stone or rope behind" {
     var g = Game.init_plain(&world_mod.overworld);
-    maul_at(&g, 90);
+    boulderhead_at(&g, 90);
     g.robots.n = 0;
     g.tree.set_blade_level(.boulderhead, 3);
     for (0..combat.charge_full + 4) |_| g.step(util.press(.attack));
     var ticks: usize = 0;
     while (!rolling(&g) and ticks < 40) : (ticks += 1) g.step(.empty);
     try t.expect(rolling(&g));
-    g.player.weapon = .rusty;
+    g.player.weapon = .hedgecutter;
     try t.expect(!rolling(&g));
     g.hurt(g.health, g.player.feet_middle());
     try t.expect(g.boulder.roll == null);

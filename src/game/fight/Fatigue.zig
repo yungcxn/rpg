@@ -125,14 +125,14 @@ pub fn face_of(away: [2]f32, facing: [2]f32) Face {
 // of the motion's Spec, makes a new motion state its way
 pub fn blow_of(motion: combat.Motion, move: combat.Move) Blow {
     const base: Way = switch (motion) {
-        .swing, .sweep, .maul_swing, .chain_lash, .claw => .left,
-        .back, .back_cut, .maul_back, .chain_back, .turn => .right,
-        .daggers_cross, .daggers_back, .daggers_snap, .daggers_shear => .cross,
-        .chain_whirl, .maul_spin, .spear_rake => .cross,
+        .swing, .sweep, .boulderhead_swing, .wellchain_lash, .claw => .left,
+        .back, .back_cut, .boulderhead_back, .wellchain_back, .turn => .right,
+        .shears_cross, .shears_back, .shears_snap, .shears_shear => .cross,
+        .wellchain_whirl, .boulderhead_spin, .reach_rake => .cross,
         else => .in,
     };
     const alternates = switch (motion) {
-        .claw, .chain_lash => true,
+        .claw, .wellchain_lash => true,
         else => false,
     };
     const even = move == .light2 or move == .light4;
@@ -326,13 +326,13 @@ test "the same way twice hardens a face, and a hard face spends its next reversa
     try t.expectEqual(Mark.cracked, p.hit(.{ .way = .cross }));
 }
 
-test "blows by motion: the rusty chain swaps sides, the wolf's paws alternate, heavies snap" {
+test "blows by motion: the Hedgecutter chain swaps sides, the wolf's paws alternate, heavies snap" {
     const t = std.testing;
     try t.expectEqual(Way.left, blow_of(.swing, .light1).way);
     try t.expectEqual(Way.right, blow_of(.back, .light2).way);
     try t.expectEqual(Way.left, blow_of(.claw, .light1).way);
     try t.expectEqual(Way.right, blow_of(.claw, .light2).way);
-    try t.expectEqual(Way.cross, blow_of(.daggers_cross, .light1).way);
+    try t.expectEqual(Way.cross, blow_of(.shears_cross, .light1).way);
     try t.expect(blow_of(.chop, .heavy).heavy and blow_of(.pounce, .riposte).heavy);
     try t.expect(!blow_of(.thrust, .light3).heavy);
 }

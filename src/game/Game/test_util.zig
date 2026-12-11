@@ -39,4 +39,4 @@ pub fn until_lunge(g: *Game) void {
 
 pub const grazer = robots_mod.creatures.get(.grazer);
 
-pub const light1 = combat.spec(.rusty, .light1);
+pub const light1 = combat.spec(.hedgecutter, .light1);

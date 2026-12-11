@@ -1,0 +1,7 @@
+# Shepherd's Reach base: the jab right: set by hand over the hand marks (agent/workfiles/art/rounds/reach.txt)
+size 48 48
+frame hand 27 32 ang 0 len 14 style reach fist 20 32 fist 28 32
+frame hand 34 32 ang 0 len 14 style reach streak 7 fist 27 32 fist 31 32
+frame hand 34 32 ang 0 len 14 style reach streak 7 fist 27 32 fist 31 32
+frame hand 33 32 ang 0 len 14 style reach fist 26 32 fist 31 32
+frame hand 29 32 ang 0 len 14 style reach fist 24 32 fist 30 32

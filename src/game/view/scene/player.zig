@@ -14,7 +14,7 @@ const held_lantern = Lantern.held_lantern;
 const carry = @import("carry.zig");
 const rewind = @import("rewind.zig");
 const vampire_eyes = @import("vampire_eyes.zig");
-const chain = @import("chain.zig");
+const wellchain = @import("wellchain.zig");
 const Dir = art.Dir;
 
 // the body's 48 px frame in the overlay: its corner from the body cell
@@ -246,11 +246,11 @@ pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
             .behind => true,
         });
         const blade_key = feet_key + if (behind) bias.sword_behind else bias.sword_front;
-        if (game.player.fighter() == .chain and game.player.mode == .attack) {
+        if (game.player.fighter() == .wellchain and game.player.mode == .attack) {
             add_chain(dyn, game, me, blade_key);
         } else if (Game.Boulderhead.rolling(game)) {
             // shortcut: the mast is not drawn while its millstone rolls on the rope (the look is
-            // mast and stone in one), a mast alone look when the maul gets one
+            // mast and stone in one), a mast alone look when Boulderhead gets one
         } else if (sword_sprite(&game.player, game.blade_look(), me)) |sw| {
             dyn.add_keyed(sw, blade_key);
         }
@@ -265,7 +265,7 @@ pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
     return wade;
 }
 
-// Well Chain (view/scene/chain.zig): the links from the hand along the frame's angle to the
+// Well Chain (view/scene/wellchain.zig): the links from the hand along the frame's angle to the
 // head, or to the head the game holds (the cast's line, the catch, the leap's hold, the slam's
 // ring), the contact frame's head moved there; slack hangs most at the ends of a swing
 const head_hook_px = 5;
@@ -284,7 +284,7 @@ fn add_chain(dyn: *Dynamic, game: *const Game, me: art.Sprite, key: f32) void {
     var sag = slack[@min(phase, slack.len - 1)];
     var shift = [2]f32{ 0, 0 };
     var head_phase = phase;
-    if (Game.WellChain.head(game)) |tip| {
+    if (Game.Wellchain.head(game)) |tip| {
         const away = Game.facing_vec(p.dir);
         head = .{ tip[0] - away[0] * head_hook_px, tip[1] - away[1] * head_hook_px };
         head_phase = contact_phase;
@@ -293,7 +293,7 @@ fn add_chain(dyn: *Dynamic, game: *const Game, me: art.Sprite, key: f32) void {
         const drawn = (grip_at(p, me, contact_phase) orelse return).head;
         shift = .{ head[0] - drawn[0], head[1] - drawn[1] };
     }
-    chain.add(dyn, .{ .hand = held.hand, .head = head, .sag = sag }, look, key);
+    wellchain.add(dyn, .{ .hand = held.hand, .head = head, .sag = sag }, look, key);
     const sw = blade_at(p, p.blade_block(), p.smeared(), look, me, head_phase, shift);
     if (sw) |s| dyn.add_keyed(s, key);
 }
@@ -316,7 +316,7 @@ fn grip_at(p: *const Player, me: art.Sprite, frame: u32) ?struct { hand: [2]f32,
     };
     const deg: f32 = @floatFromInt(if (flip) 180 - @as(i32, grip.ang) else grip.ang);
     const rad = deg * std.math.pi / 180;
-    const len = room.chain_len;
+    const len = room.wellchain_len;
     return .{ .hand = hand, .head = .{ hand[0] + @cos(rad) * len, hand[1] + @sin(rad) * len } };
 }
 
@@ -354,9 +354,9 @@ test "a scroll is read aloud: no blade overlay through any phase of a cast" {
     }
 }
 
-test "the spear's rake: its blade turns with the body, the left one's trail its own frame" {
+test "Reach's rake: its blade turns with the body, the left one's trail its own frame" {
     var g = Game.init(&world_mod.overworld);
-    g.player.weapon = .spear;
+    g.player.weapon = .reach;
     g.player.mode = .attack;
     g.player.move = .charged;
     g.player.dir = .right;

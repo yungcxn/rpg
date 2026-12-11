@@ -155,7 +155,7 @@ tools while drawing:
   /tmp/g.txt for stick figure guides at the game's scale (film them; grids of the four
   facings stacked film as rows); its # frame hand .. ang .. lines are a first blade spec
   (forearm angle: tune by eye). kb/mocap.txt has the studied clips.
-- Weapon overlays: a blade spec (assets/blades/sword_*.txt, one line per frame: hand on the
+- Weapon overlays: a blade spec (assets/blades/<weapon>/*.txt, one line per frame: hand on the
   body pose's hand, blade angle, length, optional band smear) and
   zig build px -- blade <spec> > /tmp/o.txt && zig build px -- put <tx> <ty> /tmp/o.txt.
   Tune numbers, not pixels; hand fixes after put are lost on the next regeneration.

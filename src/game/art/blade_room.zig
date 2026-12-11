@@ -16,7 +16,7 @@ pub const cell_px = [2]u32{ frame_px + left + right, frame_px + up + down };
 pub const feet = [2]i32{ left + frame_px / 2, up + frame_px - 8 };
 // Well Chain's head starts this far from the hand along a frame's angle; the links between are
 // drawn live (tools/art/blade_looks.zig chain looks, view/scene/chain.zig)
-pub const chain_len = 21;
+pub const wellchain_len = 21;
 
 comptime {
     for (cell_px) |side| if (side % 16 != 0) @compileError("the cell is whole sheet tiles");

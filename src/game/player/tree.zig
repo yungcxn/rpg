@@ -2,17 +2,17 @@
 
 const std = @import("std");
 const nodes = @import("tree/nodes.zig");
+const Weapon = @import("../fight/combat.zig").Weapon;
 const spots_file = @import("tree/spots.zig");
 const menu_file = @import("tree/menu.zig");
 const words_file = @import("tree/words.zig");
 
 const Tree = @This();
-// FIXME: thirteen re-exports of the tree/ files (Node, Branch, Class, Form, Tool, Track, Info,
+// FIXME: twelve re-exports of the tree/ files (Node, Branch, Form, Tool, Track, Info,
 // info, total_cost, Spot, spots, Menu, words): callers import tree/nodes.zig and the rest
 // directly, or the tree.zig + tree/ split keeps only what Tree itself is
 pub const Node = nodes.Node;
 pub const Branch = nodes.Branch;
-pub const Class = nodes.Class;
 pub const Form = nodes.Form;
 pub const Tool = nodes.Tool;
 pub const Track = nodes.Track;
@@ -132,33 +132,45 @@ pub fn level(self: *const Tree, track: Track) u3 {
     return best;
 }
 
-/// a class's blade level (kb/design.txt blade levels): 1, 2 with its rule node, 3 with its second
-pub fn blade_level(self: *const Tree, class: Class) u2 {
+/// each levelled weapon's twig, its nodes <weapon>_rule (blade level 2) and <weapon>_art (3);
+/// null: no levels (scrolls, the forms' own)
+pub const twigs = blk: {
+    var out: std.EnumArray(Weapon, ?[2]Node) = .initFill(null);
+    var count = 0;
+    for (std.enums.values(Weapon)) |w| {
+        if (!@hasField(Node, @tagName(w) ++ "_rule")) continue;
+        out.set(w, .{ @field(Node, @tagName(w) ++ "_rule"), @field(Node, @tagName(w) ++ "_art") });
+        count += 1;
+    }
+    for (std.enums.values(Node)) |node| {
+        if (info(node).unlocks == .class_rule) count -= 1;
+    }
+    if (count != 0) @compileError("a <name>_rule node whose name is no weapon");
+    break :blk out;
+};
+
+/// a weapon's blade level (kb/design.txt blade levels): 1, 2 with its rule node, 3 with its second;
+/// a weapon without a twig stays 1
+pub fn blade_level(self: *const Tree, class: Weapon) u2 {
     return 1 + @as(u2, @intFromBool(self.has_class_rule(class))) +
         @intFromBool(self.has_class_art(class));
 }
 
 /// own the class's twig up to that blade level, none past it (tests and ctl level)
-pub fn set_blade_level(self: *Tree, class: Class, blade: u2) void {
-    const twig = nodes.twigs.get(class);
+pub fn set_blade_level(self: *Tree, class: Weapon, blade: u2) void {
+    const twig = twigs.get(class) orelse return;
     self.owned.setPresent(twig[0], blade >= 2);
     self.owned.setPresent(twig[1], blade >= 3);
 }
 
-pub fn has_class_rule(self: *const Tree, class: Class) bool {
-    return self.has_unlock(.{ .class_rule = class });
+pub fn has_class_rule(self: *const Tree, class: Weapon) bool {
+    const twig = twigs.get(class) orelse return false;
+    return self.owned.contains(twig[0]);
 }
 
-pub fn has_class_art(self: *const Tree, class: Class) bool {
-    return self.has_unlock(.{ .class_art = class });
-}
-
-fn has_unlock(self: *const Tree, want: nodes.Unlock) bool {
-    var it = self.owned.iterator();
-    while (it.next()) |node| {
-        if (std.meta.eql(info(node).unlocks, want)) return true;
-    }
-    return false;
+pub fn has_class_art(self: *const Tree, class: Weapon) bool {
+    const twig = twigs.get(class) orelse return false;
+    return self.owned.contains(twig[1]);
 }
 
 fn reaches(owned: Owned, node: Node) bool {

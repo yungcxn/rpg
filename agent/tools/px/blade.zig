@@ -16,9 +16,9 @@ const default_len_of = render.default_len_of;
 const reach_at = render.reach_at;
 const hilt = render.hilt;
 const default_len = render.default_len;
-const great_smear_radius = render.great_smear_radius;
+const long_smear_radius = render.long_smear_radius;
 const sword_smear_radius = render.sword_smear_radius;
-const great_thick = render.great_thick;
+const long_thick = render.long_thick;
 const sword_thick = render.sword_thick;
 const overlay_x = overlay.overlay_x;
 const overlay_y = overlay.overlay_y;
@@ -69,8 +69,8 @@ fn blade_spec(
     body: [5]usize,
 ) !void {
     const full = default_len_of(weapon);
-    const smear_radius: u32 = if (looks.long(weapon)) great_smear_radius else sword_smear_radius;
-    const thick: u32 = if (looks.long(weapon)) great_thick else sword_thick;
+    const smear_radius: u32 = if (looks.long(weapon)) long_smear_radius else sword_smear_radius;
+    const thick: u32 = if (looks.long(weapon)) long_thick else sword_thick;
     const aim = unit(hands[1].ang);
     const drive = (hands[1].x - hands[0].x) * aim[0] + (hands[1].y - hands[0].y) * aim[1];
     const stab = @abs(turn(hands[0].ang, hands[1].ang)) < min_smear_deg and
@@ -95,7 +95,7 @@ fn blade_spec(
         while (len > 1 and overflow(.{ x, y }, dir, reach_at(weapon, len)) > 0) len -= 1;
         try out.print("frame hand {d} {d} ang {d}", .{ x, y, ang });
         if (len != default_len) try out.print(" len {d}", .{len});
-        if (weapon != .sword) try out.print(" style {t}", .{weapon});
+        if (weapon != .hedgecutter) try out.print(" style {t}", .{weapon});
         const streak = @round(@min(drive, max_stab_px));
         if (phase == phase_contact and stab) try out.print(" streak {d}", .{streak});
         const swept = turn(hands[0].ang, hand_mark.ang);
@@ -120,13 +120,13 @@ test "bladespec: a stab streaks its extension, holds its angle, stays off the ce
     const hands = [4]raster.Mark{
         mark(4, 21, 85), mark(7, 25, 90), mark(5, 23, 80), mark(4, 25, -90),
     };
-    try blade_spec(&w, hands, .great, phase_body);
+    try blade_spec(&w, hands, .bridgebreaker, phase_body);
     try std.testing.expectEqualStrings(
-        \\frame hand 20 29 ang 85 len 14 style great
-        \\frame hand 23 33 ang 90 len 14 style great streak 4
-        \\frame hand 23 33 ang 90 len 14 style great
-        \\frame hand 21 31 ang 80 len 14 style great
-        \\frame hand 20 33 ang -90 len 14 style great
+        \\frame hand 20 29 ang 85 len 14 style bridgebreaker
+        \\frame hand 23 33 ang 90 len 14 style bridgebreaker streak 4
+        \\frame hand 23 33 ang 90 len 14 style bridgebreaker
+        \\frame hand 21 31 ang 80 len 14 style bridgebreaker
+        \\frame hand 20 33 ang -90 len 14 style bridgebreaker
         \\
     , w.buffered());
 
@@ -136,7 +136,7 @@ test "bladespec: a stab streaks its extension, holds its angle, stays off the ce
     const deep = [4]raster.Mark{
         mark(4, 40, 90), mark(7, 48, 90), mark(24, 25, 0), mark(4, 25, -90),
     };
-    for ([_]looks.Weapon{ .sword, .great, .saber }) |weapon| {
+    for ([_]looks.Weapon{ .hedgecutter, .bridgebreaker, .wren }) |weapon| {
         var spec_buf: [512]u8 = undefined;
         var spec: std.Io.Writer = .fixed(&spec_buf);
         try spec.writeAll("size 48 48\n");

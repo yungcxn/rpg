@@ -1,0 +1,142 @@
+//! Well Chain, the chain (kb/design.txt Well Chain moves): momentum lashes, the whirl, the cast
+
+const Class = @import("../combat.zig").Class;
+
+// stamina each turn of the held whirl
+pub const whirl_stamina = 5;
+// px a tick the cast's hook flies out; the line it flies is the heavy's reach
+pub const cast_speed = 6;
+
+// long sweeping lashes that quicken in a row; light held after the third whirls the chain
+// overhead while the player walks slowly; the heavy casts the hook along a thin line, the
+// second heavy swings a full round, the charged one slams the hook down far ahead
+pub const class: Class = .{ .momentum = true };
+pub const moves = .{
+    .light1 = .{
+        .windup = 6,
+        .active = 7,
+        .recover = 14,
+        .motion = .wellchain_lash,
+        .reach = 30,
+        .sweep = 36,
+        .step = 0.3,
+        .stamina = 22,
+        .chain_from = 13,
+        .cancel_from = 18,
+    },
+    .light2 = .{
+        .windup = 5,
+        .active = 7,
+        .recover = 14,
+        .motion = .wellchain_back,
+        .reach = 30,
+        .sweep = 36,
+        .step = 0.3,
+        .stamina = 22,
+        .chain_from = 12,
+        .cancel_from = 17,
+    },
+    .light3 = .{
+        .windup = 8,
+        .active = 8,
+        .recover = 18,
+        .motion = .wellchain_lash,
+        .poise = 2,
+        .reach = 32,
+        .sweep = 40,
+        .step = 0.4,
+        .stamina = 28,
+        .held = .whirl,
+        .chain_from = 16,
+        .cancel_from = 22,
+        .charges = false,
+    },
+    .whirl = .{
+        .windup = 1,
+        .active = 8,
+        .recover = 3,
+        .motion = .wellchain_whirl,
+        .damage = 1,
+        .poise = 1,
+        .reach = 0,
+        .area = 26,
+        .step = 0,
+        .walk = 0.5,
+        .stamina = whirl_stamina,
+        .held = .whirl,
+        .chain_from = 11,
+        .cancel_from = 11,
+    },
+    .heavy = .{
+        .windup = 12,
+        .active = 8,
+        .recover = 16,
+        .motion = .wellchain_cast,
+        .poise = 4,
+        .reach = cast_speed * 8,
+        .sweep = 8,
+        .step = 0,
+        .stamina = 30,
+        .chain_from = 20,
+        .cancel_from = 24,
+    },
+    // the hook yanked in hand over hand; a heavy out of it swings the round, pressed from the
+    // moment the hook bites
+    .reel = .{
+        .windup = 1,
+        .active = 7,
+        .recover = 14,
+        .motion = .wellchain_reel,
+        .step = 0,
+        .chain = .light1,
+        .chain_heavy = .heavy2,
+        .chain_from = 8,
+        .cancel_from = 8,
+    },
+    // the closing leap rides the chain to the big thing it hooked, a kick at the end
+    .leap = .{
+        .windup = 12,
+        .active = 5,
+        .recover = 14,
+        .motion = .wellchain_leap,
+        .damage = 2,
+        .poise = 4,
+        .reach = 14,
+        .sweep = 20,
+        .step = 0,
+        .knock = 1.2,
+        .chain = .light1,
+        .chain_from = 17,
+        .cancel_from = 22,
+    },
+    .heavy2 = .{
+        .windup = 12,
+        .active = 10,
+        .recover = 20,
+        .motion = .wellchain_whirl,
+        .poise = 4,
+        .reach = 0,
+        .area = 34,
+        .step = 0,
+        .stamina = 35,
+        .knock = 1.0,
+        .chain_from = 22,
+        .cancel_from = 26,
+    },
+    .charge = .{ .motion = .wellchain_slam },
+    .charged = .{
+        .windup = 14,
+        .active = 6,
+        .recover = 24,
+        .motion = .wellchain_slam,
+        .reach = cast_speed * 8,
+        .area = 16,
+        .step = 0,
+        .stamina = 40,
+        .knock = 1.4,
+        .cancel_from = 30,
+    },
+    .roll_attack = .{ .motion = .wellchain_lash, .reach = 24, .sweep = 28 },
+    .sprint_attack = .{ .motion = .wellchain_lash, .reach = 30, .sweep = 32 },
+    .riposte = .{ .motion = .wellchain_lash, .reach = 24 },
+};

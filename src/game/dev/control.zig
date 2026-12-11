@@ -339,8 +339,9 @@ pub const Control = struct {
             return "ok";
         }
         if (eql(cmd, "level")) {
-            const class = std.meta.stringToEnum(Tree.Class, it.next() orelse "") orelse
+            const class = std.meta.stringToEnum(combat.Weapon, it.next() orelse "") orelse
                 return "err no such class";
+            if (Tree.twigs.get(class) == null) return "err no levels";
             const n = std.fmt.parseInt(u2, it.next() orelse "", 10) catch return "err bad level";
             if (n == 0) return "err levels 1 to 3";
             game.tree.set_blade_level(class, n);

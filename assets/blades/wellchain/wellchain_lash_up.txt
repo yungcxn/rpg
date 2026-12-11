@@ -1,0 +1,8 @@
+# Well Chain's lash (lights 1 and 3), hands from the chain bodies (px bladespec): the head
+# hangs back, lags the hand on the slash, whips straight at the contact, overshoots, hangs
+size 48 48
+frame hand 30 31 ang -10 style wellchain
+frame hand 25 30 ang -45 style wellchain smear 25 30 14 -10 -80 5
+frame hand 25 30 ang -100 style wellchain
+frame hand 21 30 ang -150 style wellchain
+frame hand 25 30 ang 175 style wellchain

@@ -1,5 +1,5 @@
-FIXME: 14 of the 22 zig files here are no tests: the listen clips (chain, daggers, dreck,
-fallow, leopard, machines, maul, moon, perks, relics, scrolls, spear, voices, wolf), with
+FIXME: 14 of the 22 zig files here are no tests: the listen clips (wellchain, shears, dreck,
+fallow, leopard, machines, boulderhead, moon, perks, relics, scrolls, reach, voices, wolf), with
 wolf.zig also hosting the shared Clip type and write_clips the other 13 call, and listen.zig
 calling each write() by hand. zig build listen is a tool: tools/listen.zig + tools/listen/
 (the clips, the shared code in listen.zig, a comptime list of clip files), tests/ tests only

@@ -1,0 +1,8 @@
+# great from chop_down hand marks (`px bladespec`)
+# put at tile 184,96
+size 48 48
+frame hand 21 25 ang -67 len 14 style bridgebreaker
+frame hand 21 34 ang 56 len 14 style bridgebreaker smear 21 34 18 -67 56 6
+frame hand 21 34 ang 66 len 14 style bridgebreaker
+frame hand 21 36 ang 76 len 14 style bridgebreaker
+frame hand 20 33 ang -88 len 14 style bridgebreaker

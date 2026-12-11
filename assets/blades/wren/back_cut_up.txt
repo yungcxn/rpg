@@ -1,0 +1,8 @@
+# back cut (saber, lane combat-old3): from px bladespec back_cut_up
+# put at tile 164,124
+size 48 48
+frame hand 21 32 ang 176 style wren
+frame hand 26 26 ang -92 style wren smear 26 26 15 176 268 6
+frame hand 26 26 ang -62 style wren smear 26 26 15 200 298 4
+frame hand 30 29 ang -31 style wren
+frame hand 29 31 ang -105 style wren

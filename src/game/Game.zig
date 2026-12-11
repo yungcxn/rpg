@@ -35,7 +35,7 @@ const Drift = @import("land/Drift.zig");
 pub const Perks = @import("Game/Perks.zig");
 
 const Game = @This();
-pub const Reach = @import("Game/Reach.zig");
+pub const Interact = @import("Game/Interact.zig");
 pub const Bag = @import("player/Bag.zig");
 const Steps = @import("Game/Steps.zig");
 const DashFx = @import("Game/DashFx.zig");
@@ -45,7 +45,7 @@ const Cyborg = @import("Game/Cyborg.zig");
 const Hits = @import("Game/Hits.zig");
 // FIXME: re-exports with one or no outside user turn Game into a namespace: overlap (only
 // Game/Robots), cable_end (only scene/lights), robot_sounds (none), wreck_sound and
-// machine_sound (Hits, tests/machines): the users import the owner; Spear, Talk, Sounds are
+// machine_sound (Hits, tests/machines): the users import the owner; Reach, Talk, Sounds are
 // pub with no user outside Game
 pub const overlap = Hits.overlap;
 const Effects = @import("Game/Effects.zig");
@@ -64,8 +64,8 @@ const Dreck = @import("Game/Dreck.zig");
 const Shears = @import("Game/Shears.zig");
 pub const Boulderhead = @import("Game/Boulderhead.zig");
 const Knocks = @import("Game/Knocks.zig");
-pub const WellChain = @import("Game/WellChain.zig");
-pub const Spear = @import("Game/Spear.zig");
+pub const Wellchain = @import("Game/Wellchain.zig");
+pub const Reach = @import("Game/Reach.zig");
 pub const Clouds = @import("Game/Clouds.zig");
 pub const Hedge = @import("Game/Hedge.zig");
 pub const Zaps = @import("Game/Zaps.zig");
@@ -78,7 +78,7 @@ pub const machine_sound = robot_sound_table.machine_sound;
 
 // FIXME: 31 tuning constants, many of other files, sit in the hub: step_wander, step_quiet,
 // winded_after, winded_ticks (Steps), apple_every_bush, apple_every_pot (Carry), howl_radius
-// (Hits), wet_ground (Effects, Steps), talk_reach_px (Reach), the shake and stop ticks (Hits,
+// (Hits), wet_ground (Effects, Steps), talk_reach_px (Interact), the shake and stop ticks (Hits,
 // Robots): each moves to its owner, Game keeps only what the tick itself uses; well_reach_px
 // and tripod_feet_dy are pub with no outside user
 pub const ticks_per_second = 60;
@@ -165,9 +165,9 @@ mana: f32 = combat.max_mana,
 wolf_time: f32 = wolf_max,
 shots: Shots = .{},
 hedge: Hedge = .{},
-well: WellChain = .{},
-// the machines the spear's rake has caught this round (Game/Spear.zig)
-spear: Spear = .{},
+well: Wellchain = .{},
+// the machines Reach's rake has caught this round (Game/Reach.zig)
+reach: Reach = .{},
 shears: Shears.Run = .{},
 boulder: Boulderhead = .{},
 knocks: Knocks = .{},
@@ -306,7 +306,7 @@ fn step_bag(self: *Game, key: bool, esc: bool, nav: [2]i8, use: bool) void {
             self.ui.cursor.used = 0;
         },
         .refused => self.sounds.insert(.clunk),
-        .use => Reach.eat(self, Bag.food_index(&self.inventory, self.bag.at).?),
+        .use => Interact.eat(self, Bag.food_index(&self.inventory, self.bag.at).?),
         .close => {
             self.bag_open = false;
             self.sounds.insert(.bag_close);
@@ -402,7 +402,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     self.ring.step();
     self.hush.step();
     self.dummy.step();
-    self.princess.step(.princess, self.player.form, Reach.near_princess(self));
+    self.princess.step(.princess, self.player.form, Interact.near_princess(self));
     self.parts.seed(self.tick);
     self.parts.step();
     perf.lap(.particles);
@@ -456,7 +456,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
         if (Carry.object_in_reach(self)) |i| {
             Carry.lift(self, i);
             in = .{};
-        } else if (Reach.pickup_in_reach(self)) |i| {
+        } else if (Interact.pickup_in_reach(self)) |i| {
             const it = self.world.pickup_item[i];
             const about = items.info.get(it);
             if (self.inventory.add(it, 1)) {
@@ -467,11 +467,11 @@ fn step_hands(self: *Game, actions: input.Actions) void {
                 if (about.effect != .none) self.teach(.use);
             }
             in = .{};
-        } else if (Reach.thing_in_reach(self)) |i| {
-            Reach.use_thing(self, i);
+        } else if (Interact.thing_in_reach(self)) |i| {
+            Interact.use_thing(self, i);
             in = .{};
-        } else if (Reach.can_talk(self)) {
-            Reach.talk_to(self, .princess);
+        } else if (Interact.can_talk(self)) {
+            Interact.talk_to(self, .princess);
             self.sounds.insert(.page);
             in = .{};
         } else if (Uses.use_held(self)) {
@@ -558,16 +558,16 @@ fn step_hands(self: *Game, actions: input.Actions) void {
         self.mana -= spec.mana;
         self.swing = .{};
     }
-    // FIXME: each weapon is spread over combat.Weapon, class_of below, a Game/ file, a Game
-    // field, a hand placed step call here, the test list and the respawn reset (which resets
-    // only boulder.roll): a new weapon touches seven places. A comptime table of weapon
+    // FIXME: each weapon is spread over combat.Weapon, a Game/ file, a Game field, a hand
+    // placed step call here, the test list and the respawn reset (which resets only
+    // boulder.roll): a new weapon touches six places. A comptime table of weapon
     // systems (state, step, blade, reset) walked by inline for keeps the order in one place
     Shears.step(self);
-    const blade = WellChain.blade(self, Spear.blade(self, self.player.sword_box()));
+    const blade = Wellchain.blade(self, Reach.blade(self, self.player.sword_box()));
     if (blade) |box| Hits.strike(self, box);
-    WellChain.step(self, blade);
+    Wellchain.step(self, blade);
     Boulderhead.step(self, blade);
-    Spear.step(self);
+    Reach.step(self);
     const moon = self.player.fighter() == .moon;
     if (moon and !self.blade_was_out) if (blade) |box| {
         Moon.leave_mist(self, box);
@@ -790,28 +790,9 @@ pub fn card_context(self: *const Game) Cards.Context {
     };
 }
 
-// the tree class a weapon levels with (kb/design.txt blade levels); scrolls and forms have none
-fn class_of(w: combat.Weapon) ?Tree.Class {
-    return switch (w) {
-        .rusty => .hedgecutter,
-        .great => .bridgebreaker,
-        .saber => .wren,
-        .moon => .moon,
-        .scythe => .fallow,
-        .dreck => .dreck,
-        .spear => .reach,
-        .daggers => .shears,
-        .maul => .boulderhead,
-        .chain => .chain,
-        .thunder, .fire, .claws, .strikes => null,
-        .beam_blue, .beam_red, .beam_green, .cannon, .punch => null,
-    };
-}
-
 /// the levels a weapon has over its first: each +1 damage and its next look
 pub fn blade_gain(self: *const Game, w: combat.Weapon) u2 {
-    const class = class_of(w) orelse return 0;
-    return self.tree.blade_level(class) - 1;
+    return self.tree.blade_level(w) - 1;
 }
 
 /// the look the player's blade shows: its level's, where the weapon swings its own blade art
@@ -969,7 +950,7 @@ pub fn teleport(self: *Game, tx: i32, ty: i32) void {
     self.player.place(.{ @floatFromInt(tx * art.tile_px), @floatFromInt(ty * art.tile_px) });
 }
 
-// FIXME: the list mixes files the tick already reaches (Status, Shots, Moon, Spear ...) with
+// FIXME: the list mixes files the tick already reaches (Status, Shots, Moon, Reach ...) with
 // the test_*.zig files only this list reaches: list only the test files (they move with the
 // Game/ tests, cx-scan-play)
 test {
@@ -992,8 +973,8 @@ test {
     _ = @import("Game/Fallow.zig");
     _ = @import("Game/Dreck.zig");
     _ = @import("Game/Shears.zig");
-    _ = @import("Game/WellChain.zig");
-    _ = Spear;
+    _ = @import("Game/Wellchain.zig");
+    _ = Reach;
     _ = Boulderhead;
     _ = @import("Game/test_robots.zig");
     _ = @import("Game/test_pigeonhole.zig");

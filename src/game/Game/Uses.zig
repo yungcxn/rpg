@@ -7,7 +7,7 @@ const robots_mod = @import("../machines/robots.zig");
 const health_rules = @import("../player/health.zig");
 const Game = @import("../Game.zig");
 const Status = @import("Status.zig");
-const Reach = @import("Reach.zig");
+const Interact = @import("Interact.zig");
 
 const Uses = @This();
 const Kind = robots_mod.Kind;
@@ -89,7 +89,7 @@ pub fn use_held(game: *Game) bool {
 fn landing(game: *const Game) [2]f32 {
     const from = game.player.feet_middle();
     const dir = Game.facing_vec(game.player.dir);
-    var at = Reach.feet_and_reach(game)[1];
+    var at = Interact.feet_and_reach(game)[1];
     var d: f32 = Game.talk_reach_px + toss_step;
     while (d <= toss_px) : (d += toss_step) {
         const next = [2]f32{ from[0] + dir[0] * d, from[1] + dir[1] * d };

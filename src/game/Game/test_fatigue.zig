@@ -25,7 +25,7 @@ fn crack_heard(g: *Game, ticks: usize) bool {
     return heard;
 }
 
-test "the rusty swing then its backhand crack the struck face; the crack ticks, pips show it" {
+test "Hedgecutter's swing then its backhand crack the struck face; the crack ticks, pips show it" {
     var g = Game.init_plain(&world_mod.overworld);
     banger_target(&g);
     g.step(util.press(.attack));

@@ -1,11 +1,11 @@
 blade atlas: the packed store of every blade, claw and smear frame (the user 2026-12-07: one 80 px
 cell for all, stored packed; kb/design.txt blade room). Built 2026-12-07.
 
-- sources: assets/blades/<name>_<facing>.txt specs, listed in src/game/art/blade_pack.zig;
-  never put into sheet.png by hand (its old 64 px band, rows 80-143 cols 104-207, is spare
-  now). A new
-  weapon's specs follow the names (<weapon>, <arc>_<weapon>, smear_<smear>_<weapon>):
-  art/bodies.zig sword finds them by name.
+- sources: assets/blades/<weapon>/<arc>_<facing>.txt specs (a folder per weapon stem, claws/
+  for the wolf), listed in src/game/art/blade_pack.zig; never put into sheet.png by hand (its
+  old 64 px band, rows 80-143 cols 104-207, is spare now). A new weapon's specs follow the
+  names (<weapon>/swing, <weapon>/<arc>, <weapon>/smear_<smear>): art/bodies.zig sword finds
+  them by name.
 - build: tools/derive/bladepack.zig renders each spec in the blade cell (art/blade_room.zig),
   keeps each frame's inked tiles as one box, shelf packs the boxes under sheet.png (rows 160
   on); the derive step appends the pack, tools/sheet.zig bakes colors and material (computed
@@ -33,7 +33,7 @@ cell for all, stored packed; kb/design.txt blade room). Built 2026-12-07.
   fields read by u32 math and @bitCast (layout.zig get_int).
 - the Well Chain packs only its head, chain_len (blade_room.zig) past the hand; the game draws
   the links from each frame's grip (Pack.grips: hand and angle per chain spec frame) and moves
-  the head where it holds the hook (Game/WellChain.zig head). A head 29 px out leaves little
+  the head where it holds the hook (Game/Wellchain.zig head). A head 29 px out leaves little
   room: behind the body angles go steep (left room 10), and the up facing never hangs below the
   feet (a test); fit angles before the tests run.
 Shears' off hand (2026-12-10): a second spec per arc, <arc>_shears_off, packed as any blade;

@@ -3,7 +3,7 @@
 const std = @import("std");
 const wolf = @import("wolf.zig");
 
-// the dev start holds the rusty sword; the thunder scroll comes after the six blades, the fire
+// the dev start holds Hedgecutter; the thunder scroll comes after the six blades, the fire
 // scroll (given) after it
 const draw = "give fire_scroll\nstep 1\n" ++ wolf.times("tap swap\nstep 2\n", 7);
 const draw_thunder = wolf.times("tap swap\nstep 2\n", 6);

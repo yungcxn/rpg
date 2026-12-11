@@ -1,0 +1,7 @@
+# Shepherd's Reach jab down: set by hand over the hand marks (agent/workfiles/art/rounds/reach.txt)
+size 48 48
+frame hand 21 28 ang 84 len 14 style reach from 2
+frame hand 25 33 ang 90 len 14 style reach from -2 streak 7
+frame hand 25 33 ang 90 len 14 style reach from -2 streak 7
+frame hand 25 33 ang 90 len 14 style reach from -2
+frame hand 22 32 ang 84 len 14 style reach from -2

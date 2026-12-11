@@ -1,7 +1,0 @@
-# Shepherd's Reach hook right: set by hand over the hand marks (agent/workfiles/art/rounds/reach.txt)
-size 48 48
-frame hand 20 26 ang -140 len 14 style spear
-frame hand 32 33 ang 25 len 14 style spear smear 24 28 20 -140 25 6 fist 24 29 fist 30 32
-frame hand 31 34 ang 32 len 14 style spear fist 24 30 fist 30 33
-frame hand 30 31 ang -12 len 14 style spear fist 24 32 fist 29 31
-frame hand 30 33 ang 0 len 14 style spear fist 23 33 fist 29 33
