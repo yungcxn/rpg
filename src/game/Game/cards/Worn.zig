@@ -2,8 +2,6 @@
 
 const std = @import("std");
 const card_info = @import("../../player/cards/info.zig");
-const vec = @import("engine").vec;
-const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
 const Cards = @import("../../player/cards.zig");
@@ -39,14 +37,14 @@ down_left: std.EnumArray(Card, u16) = .initFill(0),
 pub const Events = struct {
     // the body as it stood when a roll began now
     rolled: ?art.Sprite = null,
-    at: Vec2 = .{ 0, 0 },
+    at: @Vector(2, f32) = .{ 0, 0 },
     // health lost since the tick before
     hit: bool = false,
 };
 
 pub const Out = struct {
     // Homesick: put the player here
-    home: ?Vec2 = null,
+    home: ?@Vector(2, f32) = null,
 };
 
 // a worn card, face up, live in this world context
@@ -172,7 +170,7 @@ pub fn parried(game: *Game, opened: usize) void {
         if (i == opened) continue;
         const m = r.middle(i);
         const d = m - me;
-        if (vec.len2(d) > clang_reach_px * clang_reach_px) continue;
+        if (@reduce(.Add, d * d) > clang_reach_px * clang_reach_px) continue;
         if (!r.stagger(i, me)) continue;
         Particles.spark_off(game, m, r.foot_y(i), me, stagger_sparks);
     }
@@ -194,7 +192,7 @@ pub fn roll_out(game: *Game, press: combat.Press) void {
 }
 
 // a hit aimed at the player: true when a perk takes it instead
-pub fn soaks(game: *Game, from: Vec2) bool {
+pub fn soaks(game: *Game, from: @Vector(2, f32)) bool {
     const at = game.worn.soul.middle();
     switch (game.worn.take_hit(&game.cards)) {
         .none => return false,

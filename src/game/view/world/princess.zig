@@ -1,6 +1,6 @@
 //! the princess as drawn: facing the player or away
 
-const vec = @import("engine").vec;
+const vecmath = @import("engine").vecmath;
 const art = @import("../../art/art.zig");
 const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
@@ -14,7 +14,7 @@ pub fn add_princess(sorted: *Sorted, game: *const Game) void {
     const player_at = game.player.sprite();
     const toward = [2]f32{ player_at.x - spot[0], player_at.y - spot[1] };
     const to_player = art.facing(toward);
-    const len = @max(vec.len(toward), 1);
+    const len = @max(vecmath.len(toward), 1);
     const back: f32 = @floatFromInt(looker.back);
     const startle = looker.startle_px();
     const x = spot[0] - toward[0] / len * back + startle[0];

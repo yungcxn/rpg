@@ -6,8 +6,6 @@
 const std = @import("std");
 const mob = @import("../../entities/mobs/Mobs.zig");
 const Pool = @import("engine").Pool;
-const vec = @import("engine").vec;
-const Vec2 = @import("engine").vec.Vec2;
 const Game = @import("../../Game.zig");
 const Hits = @import("../fight/Hits.zig");
 const Status = @import("../fight/Status.zig");
@@ -46,7 +44,7 @@ const echo_stray = 6;
 const echo_late = [_]u8{ 1, 3 };
 
 pub const Echo = struct {
-    at: Vec2 = .{ 0, 0 },
+    at: @Vector(2, f32) = .{ 0, 0 },
     left: u8 = 0,
 
     pub fn live(e: Echo) bool {
@@ -55,7 +53,7 @@ pub const Echo = struct {
 };
 
 pub const Strike = struct {
-    at: Vec2 = .{ 0, 0 },
+    at: @Vector(2, f32) = .{ 0, 0 },
     left: u8 = 0,
     // the charge it was called with, 0 to 1: its reach and its width
     charge: f32 = 0,
@@ -70,7 +68,7 @@ pub const Strike = struct {
 strikes: Pool(Strike, max) = .{},
 echoes: Pool(Echo, max * echo_most) = .{},
 // the last strike's spot and the ticks its flash still lights
-flash_at: Vec2 = .{ 0, 0 },
+flash_at: @Vector(2, f32) = .{ 0, 0 },
 flash_left: u8 = 0,
 // the held heavy's charge so far, 0 to 1 (kept through the release for the call)
 held: f32 = 0,
@@ -83,7 +81,7 @@ pub fn fork(game: *Game, jumps: u2) void {
     const target = ahead(game) orelse {
         const d = game.player.dir.ahead();
         const f = game.player.feet_middle();
-        const ground = Vec2{ f[0] + d[0] * fizzle_px, f[1] + d[1] * fizzle_px };
+        const ground = @Vector(2, f32){ f[0] + d[0] * fizzle_px, f[1] + d[1] * fizzle_px };
         Zaps.arc(game, from, ground, false);
         game.parts.burst(.zap, ground, 1, 6, 1.0, 1.2);
         game.play_at(.fork_crackle, ground[0]);
@@ -110,7 +108,7 @@ fn ahead(game: *const Game) ?usize {
         const v = m - f;
         const dist = std.math.hypot(v[0], v[1]);
         if (dist > best_d or dist < 1) continue;
-        if (vec.dot(v, d) / dist < fork_cone) continue;
+        if (@reduce(.Add, v * d) / dist < fork_cone) continue;
         best_d = dist;
         best = i;
     }
@@ -159,7 +157,7 @@ fn lerp(a: f32, b: f32, f: f32) f32 {
 }
 
 /// the spot a strike of charge `f` lands on: further ahead of the feet the longer the hold
-pub fn mark(game: *const Game, f: f32) Vec2 {
+pub fn mark(game: *const Game, f: f32) @Vector(2, f32) {
     const d = game.player.dir.ahead();
     const feet = game.player.feet_middle();
     const px = lerp(reach_least, reach_most, f);
@@ -250,7 +248,7 @@ fn echoes_of(game: *Game, s: Strike) void {
 }
 
 // an echo bolt comes down: its column, sparks, the flash again; no harm
-fn echo(game: *Game, at: Vec2) void {
+fn echo(game: *Game, at: @Vector(2, f32)) void {
     Zaps.arc(game, .{ at[0], at[1] - column_px }, at, true);
     game.parts.burst(.zap, at, 2, 5, 1.2, 1.4);
     game.thunder.flash_at = at;
@@ -280,7 +278,7 @@ fn marking(game: *Game) void {
 }
 
 /// the ring the held heavy shows: where its strike would land and how wide (null: not charging)
-pub fn marker(game: *const Game) ?struct { at: Vec2, radius: f32 } {
+pub fn marker(game: *const Game) ?struct { at: @Vector(2, f32), radius: f32 } {
     const p = &game.player;
     if (p.fighter() != .thunder or p.mode != .attack or p.move != .charge) return null;
     const f = game.thunder.held;

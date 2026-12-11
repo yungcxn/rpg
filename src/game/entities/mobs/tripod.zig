@@ -1,7 +1,6 @@
 //! the survey tripod in play: its beam row, count phases, lens, leg steps and sounds
 
 const std = @import("std");
-const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
 const mob = @import("Mobs.zig");
 const sfx = @import("../../audio/sfx.zig");
@@ -25,13 +24,13 @@ comptime {
 
 pub const seek_swing = 10;
 pub const wander_swing = 17;
-pub const lens_px = std.EnumArray(Dir, [3]?Vec2).init(.{
+pub const lens_px = std.EnumArray(Dir, [3]?@Vector(2, f32)).init(.{
     .down = .{ .{ 24, 11 }, .{ 24, 16 }, .{ 24, 9 } },
     .up = .{ null, null, null },
     .right = .{ .{ 31, 8 }, null, .{ 29, 6 } },
     .left = .{ .{ 16, 8 }, null, .{ 18, 6 } },
 });
-const lens_behind = Vec2{ 23, 5 };
+const lens_behind = @Vector(2, f32){ 23, 5 };
 
 pub const Phase = enum { sight, focus, snow, blink, burst };
 
@@ -44,7 +43,7 @@ pub fn phase(r: *const Mobs, i: usize) ?Phase {
     return if (c >= beam.focus) .focus else .sight;
 }
 
-pub fn lens_at(r: *const Mobs, i: usize) Vec2 {
+pub fn lens_at(r: *const Mobs, i: usize) @Vector(2, f32) {
     const core = lens_px.get(art.facing(r.face[i]))[0] orelse lens_behind;
     return r.pos[i] + core;
 }
@@ -79,7 +78,7 @@ pub fn sound(r: *const Mobs, i: usize, e: ?mob.Event, tick: u32) ?Heard {
     return .{ .s = if (leg == 1) .tripod_step_b else .tripod_step };
 }
 
-pub const feet_px = [3]Vec2{ .{ 0, 3 }, .{ 13, -3 }, .{ -13, -3 } };
+pub const feet_px = [3]@Vector(2, f32){ .{ 0, 3 }, .{ 13, -3 }, .{ -13, -3 } };
 pub fn stepped(r: *const Mobs, i: usize, tick: u32) ?usize {
     if (!r.walked[i] or tick == 0) return null;
     const swing: u32 = if (r.state[i] == .chase) seek_swing else wander_swing;
@@ -92,7 +91,7 @@ const max_pitch = 105;
 pub const Row = struct {
     count: u8 = 0,
     lost: u8 = 0,
-    beam: Vec2 = .{ 0, 0 },
+    beam: @Vector(2, f32) = .{ 0, 0 },
     goal: u16 = 0,
     step: u16 = 0,
     spent: bool = false,

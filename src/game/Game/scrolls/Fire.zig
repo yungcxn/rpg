@@ -4,7 +4,6 @@
 // it lets go the inferno bomb (lobbed, burning as it flies, bursting where it comes down); the
 // heavy lights or puts out a circle of flames turning round the player, drawing mana while it burns
 const std = @import("std");
-const Vec2 = @import("engine").vec.Vec2;
 const Game = @import("../../Game.zig");
 const Player = @import("../../player/Player.zig");
 const Hits = @import("../fight/Hits.zig");
@@ -44,12 +43,15 @@ pub fn twin(game: *Game) void {
     const d = game.player.dir.ahead();
     const mid = game.player.feet_middle();
     const up = Shots.specs.get(.fire_ball).up;
-    const at = Vec2{ mid[0] + d[0] * bomb_out, mid[1] - up + d[1] * bomb_out };
+    const at = @Vector(2, f32){ mid[0] + d[0] * bomb_out, mid[1] - up + d[1] * bomb_out };
     const angle = std.math.atan2(d[1], d[0]);
     for ([_]f32{ -1, 1 }) |side| {
         const off = side * twin_spread;
-        const dir = Vec2{ @cos(angle + off), @sin(angle + off) };
-        const from = Vec2{ at[0] - d[1] * side * twin_apart, at[1] + d[0] * side * twin_apart };
+        const dir = @Vector(2, f32){ @cos(angle + off), @sin(angle + off) };
+        const from: @Vector(2, f32) = .{
+            at[0] - d[1] * side * twin_apart,
+            at[1] + d[0] * side * twin_apart,
+        };
         Shots.shoot(game, .fire_ball, .player, from, dir, game.player.spec().damage);
     }
 }
@@ -59,13 +61,13 @@ pub fn throw(game: *Game) void {
     const d = game.player.dir.ahead();
     const mid = game.player.feet_middle();
     const up = Shots.specs.get(.inferno).up;
-    const at = Vec2{ mid[0] + d[0] * bomb_out, mid[1] - up + d[1] * bomb_out };
+    const at = @Vector(2, f32){ mid[0] + d[0] * bomb_out, mid[1] - up + d[1] * bomb_out };
     Shots.shoot(game, .inferno, .player, at, d, game.player.spec().damage);
 }
 
 /// the bomb comes down at `ground`: a wide blast, every mob left standing in it burning two
 /// stacks, a burning ring, smoke, embers and a heavy jolt
-pub fn blast(game: *Game, ground: Vec2, damage: u8) void {
+pub fn blast(game: *Game, ground: @Vector(2, f32), damage: u8) void {
     const poise = combat.spec(.fire, .charged).poise;
     game.ring.start(ground, .fire);
     game.parts.burst(.flame, ground, 2, 24, 2.0, 2.4);
@@ -105,10 +107,10 @@ pub fn toggle(game: *Game) void {
 }
 
 /// the ring's flames on the ground round the feet this tick, turning slowly
-pub fn flames(game: *const Game) [circle_flames]Vec2 {
+pub fn flames(game: *const Game) [circle_flames]@Vector(2, f32) {
     const mid = game.player.feet_middle();
     const turn: f32 = @floatFromInt(game.fire_circle.turn);
-    var out: [circle_flames]Vec2 = undefined;
+    var out: [circle_flames]@Vector(2, f32) = undefined;
     for (&out, 0..) |*f, k| {
         const a = std.math.tau * (turn / circle_turn + @as(f32, @floatFromInt(k)) / circle_flames);
         f.* = .{ mid[0] + @cos(a) * circle_px, mid[1] + @sin(a) * circle_px_y };
@@ -117,7 +119,7 @@ pub fn flames(game: *const Game) [circle_flames]Vec2 {
 }
 
 // whether a body standing at `feet` is in the ring's burning band round `mid`
-fn in_ring(mid: Vec2, feet: Vec2) bool {
+fn in_ring(mid: @Vector(2, f32), feet: @Vector(2, f32)) bool {
     const x = (feet[0] - mid[0]) / circle_px;
     const y = (feet[1] - mid[1]) / circle_px_y;
     const r = @sqrt(x * x + y * y);
@@ -161,7 +163,10 @@ fn bounces(game: *Game) void {
     const sh = &game.shots;
     for (0..sh.n) |i| {
         if (sh.kind[i] != .fire_ball or sh.age[i] % Shots.hop_ticks != 0) continue;
-        const ground = Vec2{ sh.pos[i][0], sh.pos[i][1] + Shots.specs.get(.fire_ball).up };
+        const ground: @Vector(2, f32) = .{
+            sh.pos[i][0],
+            sh.pos[i][1] + Shots.specs.get(.fire_ball).up,
+        };
         game.parts.burst(.flame, ground, 1, 2, 0.5, 0.6);
     }
 }

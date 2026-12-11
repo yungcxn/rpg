@@ -1,6 +1,5 @@
 //! poison: each stack drains a hp per `px` the carrier moves (its own steps, knocks, pulls)
 const std = @import("std");
-const Vec2 = @import("engine").vec.Vec2;
 const Status = @import("../Status.zig");
 
 const Poison = @This();
@@ -9,12 +8,12 @@ pub const px = 48;
 
 // where each carrier stood last tick, and the poisoned px times stacks not yet drained; a
 // carrier freshly poisoned is unplaced until its next drain notes where it stands
-last: [Status.carriers]Vec2 = @splat(.{ 0, 0 }),
+last: [Status.carriers]@Vector(2, f32) = @splat(.{ 0, 0 }),
 walked: [Status.carriers]f32 = @splat(0),
 unplaced: std.StaticBitSet(Status.carriers) = .empty,
 
 /// the hp carrier k loses moving to `at` with `stacks` of poison
-pub fn drain(self: *Poison, k: usize, stacks: u3, at: Vec2) u8 {
+pub fn drain(self: *Poison, k: usize, stacks: u3, at: @Vector(2, f32)) u8 {
     const from = self.last[k];
     self.last[k] = at;
     const placed = !self.unplaced.isSet(k);
@@ -58,7 +57,7 @@ test "poison fuzz: the drain never loses or invents a px" {
     var s: Status = .{};
     var out: [Status.capacity]Status.Drop = undefined;
     const c = Status.Carrier.mob(4);
-    var at = Vec2{ 200, 200 };
+    var at = @Vector(2, f32){ 200, 200 };
     _ = s.drain(c, at);
     var weighted: f32 = 0;
     var drained: f32 = 0;

@@ -4,7 +4,6 @@
 // each zap leaves a lightning arc the view draws for a few ticks, re-forked as it flickers
 const std = @import("std");
 const Pool = @import("engine").Pool;
-const Vec2 = @import("engine").vec.Vec2;
 const Game = @import("../../Game.zig");
 const Hits = @import("../fight/Hits.zig");
 const Status = @import("../fight/Status.zig");
@@ -17,8 +16,8 @@ const charge_hp = 1;
 const sparks = 6;
 
 pub const Arc = struct {
-    from: Vec2 = .{ 0, 0 },
-    to: Vec2 = .{ 0, 0 },
+    from: @Vector(2, f32) = .{ 0, 0 },
+    to: @Vector(2, f32) = .{ 0, 0 },
     age: u8 = ticks,
     seed: u16 = 0,
     // a strike's column: drawn two px wide
@@ -45,7 +44,7 @@ pub fn step(game: *Game) void {
     }
 }
 
-fn nearest(game: *const Game, i: usize, from: Vec2, reach: f32) ?usize {
+fn nearest(game: *const Game, i: usize, from: @Vector(2, f32), reach: f32) ?usize {
     return game.mobs.nearest(from, reach, i, struct {
         fn self(zapper: usize, j: usize) bool {
             return j == zapper;
@@ -55,14 +54,14 @@ fn nearest(game: *const Game, i: usize, from: Vec2, reach: f32) ?usize {
 
 /// a lightning arc drawn from `from` to `to` for a few ticks (the oldest makes room); bold for a
 /// strike's column
-pub fn arc(game: *Game, from: Vec2, to: Vec2, bold: bool) void {
+pub fn arc(game: *Game, from: @Vector(2, f32), to: @Vector(2, f32), bold: bool) void {
     const z = &game.zaps;
     const seed: u16 = @truncate((game.tick +% z.arcs.next) *% 2654435761);
     z.arcs.take().* = .{ .from = from, .to = to, .age = 0, .seed = seed, .bold = bold };
 }
 
 // the arc lands on mob j: its crackle, sparks off it, a scratch of hp
-fn strike(game: *Game, from: Vec2, j: usize) void {
+fn strike(game: *Game, from: @Vector(2, f32), j: usize) void {
     const to = game.mobs.middle(j);
     arc(game, from, to, false);
     const foot = game.mobs.foot_y(j);

@@ -1,0 +1,19 @@
+#!/bin/sh
+# the zig caches go after a commit once .zig-cache passes 10 GB (the user 2026-12-11; 41 GB had
+# piled up, a partly deleted cache broke builds, so only a whole clear): renamed aside at once so
+# the next build starts clean, deleted in the background; the gate stamps stay. Not
+# .zig-cache-watch (a running watcher owns it).
+cd "$(git rev-parse --show-toplevel)" || exit 1
+cap_kb=$((10 * 1024 * 1024))
+[ -d .zig-cache ] || exit 0
+[ "$(du -sk .zig-cache | cut -f1)" -gt "$cap_kb" ] || exit 0
+trash=".zig-cache-trash-$$"
+mkdir "$trash" || exit 0
+for cache in .zig-cache .zig-cache-decls; do
+	[ -d "$cache" ] && mv "$cache" "$trash/"
+done
+mkdir -p .zig-cache
+for stamp in "$trash"/.zig-cache/agent-gate*; do
+	[ -f "$stamp" ] && cp "$stamp" .zig-cache/
+done
+nohup rm -rf "$trash" >/dev/null 2>&1 &

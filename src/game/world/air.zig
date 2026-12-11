@@ -1,7 +1,7 @@
 //! what the air carries near the player: leaves, seed fluff and motes, picked each tick
 
 const std = @import("std");
-const vec = @import("engine").vec;
+const vecmath = @import("engine").vecmath;
 const wind = @import("engine").wind;
 const art = @import("../art/art.zig");
 const particles = @import("../fx/particles.zig");
@@ -171,7 +171,7 @@ fn crown(pool: *Pool, heard: *Crowns, walk: Walk, top_left: [2]f32, shape: Crown
     if (!close_by(middle, walk.now.at, crown_reach)) return;
 
     const offset = [2]f32{ middle[0] - walk.now.at[0], middle[1] - walk.now.at[1] };
-    const distance = vec.len(offset);
+    const distance = vecmath.len(offset);
     const away = std.math.clamp(1 - distance / heard_px, 0, 1);
     const near = away * away;
     heard.around += near;

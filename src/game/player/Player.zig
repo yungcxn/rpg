@@ -1,7 +1,6 @@
 //! the player: mode, form, weapon, stamina and its per tick movement
 
 const std = @import("std");
-const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../art/art.zig");
 const combat = @import("../fight/combat.zig");
 const overworld = @import("../world/overworld.zig");
@@ -122,20 +121,20 @@ pub const Events = struct {
     morphed: bool = false,
 };
 
-pos: Vec2,
-prev_pos: Vec2,
+pos: @Vector(2, f32),
+prev_pos: @Vector(2, f32),
 dir: Dir = .down,
 mode: Mode = .idle,
 mode_ticks: u32 = 0,
-roll_vel: Vec2 = .{ 0, 0 },
-knock: Vec2 = .{ 0, 0 },
+roll_vel: @Vector(2, f32) = .{ 0, 0 },
+knock: @Vector(2, f32) = .{ 0, 0 },
 ledge_hop: ?Hop = null,
 // held by a mob (Game/fight/Carry.zig Grip): the height it holds the body at; no input acts
 grip: ?f32 = null,
 form: FormId = .human,
 scariness: u3 = 0,
 morph_to: FormId = .human,
-trail: [trail_ticks]Vec2 = @splat(.{ 0, 0 }),
+trail: [trail_ticks]@Vector(2, f32) = @splat(.{ 0, 0 }),
 trail_len: u8 = 0,
 weapon: Weapon = .hedgecutter,
 arms: Arms = .{},
@@ -151,7 +150,7 @@ since_roll: u16 = std.math.maxInt(u16),
 niche: Niche = .{},
 events: Events = .{},
 
-pub fn init(pos: Vec2) Player {
+pub fn init(pos: @Vector(2, f32)) Player {
     return .{ .pos = pos, .prev_pos = pos };
 }
 
@@ -212,7 +211,7 @@ pub fn update(self: *Player, raw_input: Input, solid: *const Solid) void {
 
 // the dash's last trail_ticks positions, newest first, for the afterimages
 fn remember_trail(self: *Player) void {
-    std.mem.copyBackwards(Vec2, self.trail[1..], self.trail[0 .. trail_ticks - 1]);
+    std.mem.copyBackwards(@Vector(2, f32), self.trail[1..], self.trail[0 .. trail_ticks - 1]);
     self.trail[0] = self.pos;
     self.trail_len = @min(self.trail_len + 1, trail_ticks);
 }
@@ -221,9 +220,9 @@ fn remember_trail(self: *Player) void {
 // the drawn body (smooth at any frame rate); as many as the form shows and the dash has run for
 pub fn afterimages(
     self: *const Player,
-    out: *[trail_ticks / trail_gap]Vec2,
+    out: *[trail_ticks / trail_gap]@Vector(2, f32),
     alpha: f32,
-) []Vec2 {
+) []@Vector(2, f32) {
     var n: usize = 0;
     while (n < self.shape().trail.images and (n + 1) * trail_gap + 1 < self.trail_len) : (n += 1) {
         const at = self.trail[(n + 1) * trail_gap];
@@ -646,7 +645,7 @@ pub fn set_mode(self: *Player, next: Mode) void {
     if (!same_strip) self.mode_ticks = 0;
 }
 
-fn direction(x: i2, y: i2, dir: Dir) Vec2 {
+fn direction(x: i2, y: i2, dir: Dir) @Vector(2, f32) {
     if (x == 0 and y == 0) return dir.ahead();
     const fx: f32 = @floatFromInt(x);
     const fy: f32 = @floatFromInt(y);
@@ -664,7 +663,7 @@ fn facing(current: Dir, x: i2, y: i2) Dir {
     return horizontal orelse vertical.?;
 }
 
-pub fn move_by(self: *Player, vel: Vec2, solid: *const Solid) void {
+pub fn move_by(self: *Player, vel: @Vector(2, f32), solid: *const Solid) void {
     inline for (0..2) |axis| {
         if (vel[axis] != 0) {
             self.pos[axis] += vel[axis];
@@ -688,7 +687,7 @@ pub fn feet(self: *const Player) [4]f32 {
     return .{ self.pos[0] + box_x, self.pos[1] + box_y, box_w, box_h };
 }
 
-pub fn feet_middle(self: *const Player) Vec2 {
+pub fn feet_middle(self: *const Player) @Vector(2, f32) {
     const f = self.feet();
     return .{ f[0] + f[2] / 2, f[1] + f[3] / 2 };
 }
@@ -697,14 +696,14 @@ pub fn feet_middle(self: *const Player) Vec2 {
 pub const hands_out = 6;
 pub const hands_up = 10;
 
-pub fn hands(self: *const Player) Vec2 {
+pub fn hands(self: *const Player) @Vector(2, f32) {
     const d = self.dir.ahead();
     const f = self.feet_middle();
     return .{ f[0] + d[0] * hands_out, f[1] - hands_up + d[1] * hands_out };
 }
 
 /// the ground under the casting hands
-pub fn hands_ground(self: *const Player) Vec2 {
+pub fn hands_ground(self: *const Player) @Vector(2, f32) {
     const d = self.dir.ahead();
     const f = self.feet_middle();
     return .{ f[0] + d[0] * hands_out, f[1] + d[1] * hands_out };
@@ -727,10 +726,10 @@ pub fn sword_box(self: *const Player) ?[4]f32 {
 
 pub fn reach_box(self: *const Player, s: combat.Spec) [4]f32 {
     const f = self.feet();
-    const mid = Vec2{ f[0] + f[2] / 2, f[1] + f[3] / 2 };
+    const mid = @Vector(2, f32){ f[0] + f[2] / 2, f[1] + f[3] / 2 };
     if (s.niche.area > 0) {
         const ahead = self.dir.ahead();
-        const at = Vec2{ mid[0] + ahead[0] * s.reach, mid[1] + ahead[1] * s.reach };
+        const at = @Vector(2, f32){ mid[0] + ahead[0] * s.reach, mid[1] + ahead[1] * s.reach };
         return .{ at[0] - s.niche.area, at[1] - s.niche.area, s.niche.area * 2, s.niche.area * 2 };
     }
     const half = s.sweep / 2;
@@ -776,7 +775,7 @@ pub fn hop_lift(self: *const Player) f32 {
     return @sin(progress * std.math.pi) * hop_height;
 }
 
-pub fn place(self: *Player, pos: Vec2) void {
+pub fn place(self: *Player, pos: @Vector(2, f32)) void {
     self.pos = pos;
     self.prev_pos = pos;
 }

@@ -9,7 +9,6 @@ const card_info = @import("../../player/cards/info.zig");
 const CardsMenu = @import("../../ui/cards_menu.zig");
 const TreeMenu = @import("../../ui/tree_menu.zig");
 const menus = @import("../menus.zig");
-const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
 const overworld = @import("../../world/overworld.zig");
 const Player = @import("../../player/Player.zig");
@@ -281,7 +280,7 @@ fn first_object(g: *const Game, kind: overworld.Object) usize {
     return std.mem.indexOfScalar(overworld.Object, g.overworld.obj_kind, kind).?;
 }
 
-fn face_from_below(g: *Game, p: Vec2) void {
+fn face_from_below(g: *Game, p: @Vector(2, f32)) void {
     g.player.place(.{ p[0], p[1] + art.tile_px - 24 + 1 });
     g.player.dir = .up;
 }
@@ -452,7 +451,7 @@ test "the pond is heard from its nearest water tile, nothing without sources" {
     const w0 = overworld.baked.water[0];
     const d = nearest(overworld.baked.water, .{ w0[0] - 30, w0[1] }).?;
     try t.expect(d[0] <= 30 and d[0] > 0);
-    try t.expectEqual(@as(?Vec2, null), nearest(&.{}, .{ 0, 0 }));
+    try t.expectEqual(@as(?@Vector(2, f32), null), nearest(&.{}, .{ 0, 0 }));
 }
 
 test "the ground soaks up in rain and dries slowly after" {
@@ -635,7 +634,7 @@ test "card context: night is the lighting's night, tall plants are the tile unde
         }
     }
     const index = spot orelse return error.NoTallPlantInWorld;
-    const centre = Vec2{
+    const centre = @Vector(2, f32){
         (@as(f32, @floatFromInt(index % overworld.w)) + 0.5) * art.tile_px,
         (@as(f32, @floatFromInt(index / overworld.w)) + 0.5) * art.tile_px,
     };

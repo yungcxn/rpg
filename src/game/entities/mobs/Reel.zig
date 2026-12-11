@@ -1,8 +1,6 @@
 //! the kite's reel: hits turn the drum a notch, the notch sets the kite's height and sweep arc
 
 const std = @import("std");
-const vec = @import("engine").vec;
-const Vec2 = @import("engine").vec.Vec2;
 
 const Hit = @import("types.zig").Hit;
 
@@ -97,7 +95,11 @@ pub fn wire_angle(face: f32, phase: Phase, t: f32) f32 {
 }
 
 /// the kite's shadow on the ground and its height over it, the wire at `angle` from `from`
-pub fn flight(r: Reel, from: Vec2, angle: f32) struct { shadow: Vec2, z: f32 } {
+pub fn flight(
+    r: Reel,
+    from: @Vector(2, f32),
+    angle: f32,
+) struct { shadow: @Vector(2, f32), z: f32 } {
     const len = r.arc();
     return .{
         .shadow = .{ from[0] + @cos(angle) * len, from[1] + @sin(angle) * len },
@@ -106,9 +108,9 @@ pub fn flight(r: Reel, from: Vec2, angle: f32) struct { shadow: Vec2, z: f32 } {
 }
 
 /// the wedge the wire swept from angle `a` to `b` (a <= b), out to its length plus slack
-pub fn swept(r: Reel, from: Vec2, a: f32, b: f32, at: Vec2) bool {
+pub fn swept(r: Reel, from: @Vector(2, f32), a: f32, b: f32, at: @Vector(2, f32)) bool {
     const d = at - from;
-    if (vec.len2(d) > (r.arc() + wire_slack) * (r.arc() + wire_slack)) return false;
+    if (@reduce(.Add, d * d) > (r.arc() + wire_slack) * (r.arc() + wire_slack)) return false;
     const past = std.math.mod(f32, std.math.atan2(d[1], d[0]) - a, 2 * std.math.pi) catch 0;
     return past <= b - a;
 }
@@ -131,7 +133,7 @@ pub fn face_angle(r: anytype, i: usize) f32 {
 
 /// the mobs' hook: the wire, sweeping, meets `at` within the tick's wedge (a tick either side,
 /// so the timer's order in the tick never lets it skip a body)
-pub fn sweeps(r: anytype, i: usize, at: Vec2) bool {
+pub fn sweeps(r: anytype, i: usize, at: @Vector(2, f32)) bool {
     if (r.state[i] != .lunge or r.reels[i].hold != .free) return false;
     const face = face_angle(r, i);
     const n: f32 = @floatFromInt(r.strike(i).active);
@@ -289,8 +291,8 @@ test "a reel mob winds from behind, pays out from the front, opens on a crack" {
     var r = mobs.Mobs.init(&.{.{ 64, 64 }}, &.{.kite});
     r.face[0] = .{ 1, 0 };
     const mid = r.middle(0);
-    const behind = Vec2{ mid[0] - 10, mid[1] };
-    const front = Vec2{ mid[0] + 10, mid[1] };
+    const behind = @Vector(2, f32){ mid[0] - 10, mid[1] };
+    const front = @Vector(2, f32){ mid[0] + 10, mid[1] };
     try std.testing.expectEqual(Hit.wound, r.hit(0, behind, 0, 0));
     try std.testing.expectEqual(start_notch - 1, r.reels[0].notch);
     try std.testing.expectEqual(Hit.wound, r.hit(0, front, 0, 0));
@@ -301,7 +303,7 @@ test "a reel mob winds from behind, pays out from the front, opens on a crack" {
 
 test "the wire trails behind at rest, sweeps the facing's wedge only, and only out to its length" {
     const r: Reel = .{};
-    const at = Vec2{ 100, 100 };
+    const at = @Vector(2, f32){ 100, 100 };
     const rest = r.flight(at, wire_angle(0, .rest, 0));
     try std.testing.expectApproxEqAbs(at[0] - r.arc(), rest.shadow[0], 0.01);
     try std.testing.expectApproxEqAbs(at[1], rest.shadow[1], 0.01);
@@ -327,7 +329,7 @@ test "a kite's sweep meets the player standing in front, not one behind the reel
     r.face[0] = .{ 1, 0 };
     r.state[0] = .lunge;
     const m = r.middle(0);
-    const front = Vec2{ m[0] + 20, m[1] };
+    const front = @Vector(2, f32){ m[0] + 20, m[1] };
     var met = false;
     var t: u16 = r.strike(0).active;
     while (t > 0) : (t -= 1) {

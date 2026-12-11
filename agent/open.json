@@ -51,7 +51,7 @@
       "id": "complexity",
       "title": "repo complexity reduction: fresh eyes write FIXMEs, then fix every one",
       "topic": "dev-loop",
-      "state": "ready",
+      "state": "running",
       "at": "2026-12-11 17:40",
       "after": [],
       "notes": [
@@ -332,7 +332,7 @@
         {
           "id": "cx-cache-clean",
           "title": ".githooks/post-commit deletes .zig-cache and .zig-cache-decls after a green commit",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "picked 2026-12-11 over editing xgit; not .zig-cache-watch; README hooks line too"
           ]
@@ -340,10 +340,10 @@
         {
           "id": "cx-aliases",
           "title": "no top level aliases (const x = y.z), no pub re-exports off module roots",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "rule into rules.txt style now; kept: @This(), file imports, engine/root.zig and sim.zig",
-            "ask names first: 95 stutter forms (vec.Vec2 452, Mobs.Mobs): agent/scratch/alias_scan.py",
+            "done: vectors inline, engine vecmath.zig + Rng.zig (roll merged), math/ gone",
+            "next: one-type files to file structs (Mobs, Control, Strip), set enums .Id",
             "1507 aliases, 395 pub aliases, 148 pub imports; layers check; art.zig facade folds in"
           ]
         },
@@ -416,7 +416,7 @@
           "state": "ready",
           "notes": [
             "view/world/lights.zig was one (2026-12-11): its tests had rotted, fixed in cx-st-weapons",
-            "check src/engine/math/vec.zig's test (passes alone with zig test)"
+            "check src/engine/vecmath.zig's test (passes alone with zig test)"
           ]
         },
         {

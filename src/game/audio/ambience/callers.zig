@@ -6,17 +6,17 @@ pub const calls = @import("calls.zig");
 pub const sfx = @import("../sfx.zig");
 pub const overworld = @import("../../world/overworld.zig");
 pub const ambience = @import("../ambience.zig");
-pub const roll = @import("engine").roll;
+const Rng = @import("engine").Rng;
 
 pub const Heard = ambience.Heard;
 pub const Where = ambience.Where;
 pub const Hours = ambience.Hours;
 pub const closeness = Heard.closeness;
 pub const scatter = Heard.scatter;
-pub const hash = roll.hash;
-pub const poisson = roll.poisson;
-pub const since_slotted = roll.since_slotted;
-pub const ticks_per_second = roll.ticks_per_second;
+pub const hash = Rng.hash;
+pub const poisson = Rng.poisson;
+pub const since_slotted = Rng.since_slotted;
+pub const ticks_per_second = Rng.ticks_per_second;
 
 pub const forest_callers_heard = 16;
 pub const pond_callers_heard = 14;

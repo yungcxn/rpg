@@ -1,7 +1,6 @@
 //! tests: the cyborg form and the morph key with the ring in the left hand
 
 const std = @import("std");
-const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
 const combat = @import("../../fight/combat.zig");
 const Player = @import("../Player.zig");
@@ -99,7 +98,7 @@ test "every mode of every form shows a frame its strip has, the whole dash throu
 
 test "afterimages: three behind the cyborg's dash a stride apart, none for the others or at rest" {
     var p = Player.init(overworld.spawn);
-    var found: [Player.trail_ticks / Player.trail_gap]Vec2 = undefined;
+    var found: [Player.trail_ticks / Player.trail_gap]@Vector(2, f32) = undefined;
     p.form = .cyborg;
     try std.testing.expectEqual(@as(usize, 0), p.afterimages(&found, 1).len);
     p.update(.{ .press = .roll, .x = 1 }, &overworld.solid);

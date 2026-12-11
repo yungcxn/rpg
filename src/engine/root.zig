@@ -18,10 +18,10 @@ pub const call = Mixer.call;
 // import it (a shader's module root is its own folder)
 pub const wind = @import("Renderer/shaders/wind.zig");
 pub const args = @import("args.zig");
-pub const vec = @import("math/vec.zig");
+pub const vecmath = @import("vecmath.zig");
 pub const cell = @import("sheet/cell.zig");
 pub const strip = @import("sheet/strip.zig");
-pub const roll = @import("math/roll.zig");
+pub const Rng = @import("Rng.zig");
 pub const golden = @import("dev/golden.zig");
 pub const exhaustive = @import("dev/exhaustive.zig");
 pub const grid = @import("tiles/grid.zig");
@@ -42,5 +42,4 @@ test {
     _ = @import("Renderer/shaders/sun.zig");
     _ = @import("Renderer/shaders/layout.zig");
     _ = @import("Renderer/mem.zig");
-    _ = @import("math/rng.zig");
 }

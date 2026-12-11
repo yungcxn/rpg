@@ -1,8 +1,6 @@
 //! metal fatigue on a mob: per face a reversal cracks, the same way hardens, a heavy snaps
 
 const std = @import("std");
-const vec = @import("engine").vec;
-const Vec2 = @import("engine").vec.Vec2;
 const combat = @import("../../fight/combat.zig");
 
 const Fatigue = @This();
@@ -113,8 +111,8 @@ pub fn shown(f: Fatigue) ?Face {
 
 /// the face a blow lands on, from the way it travels (`away`, attacker to mob) and the
 /// mob's facing; screen y points down, so a mob facing east has its left to the north
-pub fn face_of(away: Vec2, facing: Vec2) Face {
-    const along = vec.dot(away, facing);
+pub fn face_of(away: @Vector(2, f32), facing: @Vector(2, f32)) Face {
+    const along = @reduce(.Add, away * facing);
     const across = facing[0] * away[1] - facing[1] * away[0];
     if (@abs(along) >= @abs(across)) return if (along > 0) .back else .front;
     return if (across > 0) .left else .right;
@@ -326,7 +324,7 @@ test "the pips show the most cracked plated face, the last struck among equals" 
 
 test "a blow from in front, behind or either side lands on that face" {
     const t = std.testing;
-    const east = Vec2{ 1, 0 };
+    const east = @Vector(2, f32){ 1, 0 };
     try t.expectEqual(Face.front, face_of(.{ -1, 0 }, east));
     try t.expectEqual(Face.back, face_of(.{ 1, 0 }, east));
     try t.expectEqual(Face.left, face_of(.{ 0, 1 }, east));

@@ -7,14 +7,14 @@ const calls = @import("calls.zig");
 const sfx = @import("../sfx.zig");
 const overworld = @import("../../world/overworld.zig");
 const ambience = @import("../ambience.zig");
-const roll = @import("engine").roll;
+const Rng = @import("engine").Rng;
 
 const Heard = ambience.Heard;
 const Where = ambience.Where;
 const Bed = ambience.Bed;
 const sounds = ambience.sounds;
 const far = ambience.far;
-const ticks_per_second = roll.ticks_per_second;
+const ticks_per_second = Rng.ticks_per_second;
 const beds = ambience.beds;
 
 pub fn heard(from: u32, ticks: u32, where: Where) std.enums.EnumArray(sfx.Sfx, u32) {

@@ -1,6 +1,5 @@
 //! helpers the game tests share
 
-const Vec2 = @import("engine").vec.Vec2;
 const controls = @import("../input/controls.zig");
 const combat = @import("../fight/combat.zig");
 const mob = @import("../entities/mobs/Mobs.zig");
@@ -14,7 +13,7 @@ pub fn press(a: controls.Action) controls.Actions {
 
 // FIXME: test_leopard.leopard() and test_vampire.ready() copy one loop (add a ring, cycle the
 // hand until it is held): a hold(g, item) helper here serves both
-pub fn mob_target(g: *Game, dx: f32) Vec2 {
+pub fn mob_target(g: *Game, dx: f32) @Vector(2, f32) {
     g.mobs.n = 1;
     g.mobs.state[0] = .recover;
     g.mobs.timer[0] = 60_000;

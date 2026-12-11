@@ -1,7 +1,6 @@
 //! lifting, throwing and dropping: the carried object, shots in flight, drops, the gripped player
 
-const vec = @import("engine").vec;
-const Vec2 = @import("engine").vec.Vec2;
+const vecmath = @import("engine").vecmath;
 const items = @import("../../player/items.zig");
 const sfx = @import("../../audio/sfx.zig");
 const Game = @import("../../Game.zig");
@@ -15,14 +14,14 @@ const talk_reach_px = Interact.talk_reach_px;
 
 pub const Shot = struct {
     obj: usize,
-    pos: Vec2,
-    vel: Vec2,
+    pos: @Vector(2, f32),
+    vel: @Vector(2, f32),
     z: f32,
     vz: f32,
 };
 
 pub const Drop = struct {
-    pos: Vec2 = .{ 0, 0 },
+    pos: @Vector(2, f32) = .{ 0, 0 },
     item: items.Item = .apple,
     alive: bool = false,
 
@@ -87,7 +86,7 @@ pub fn throw(self: *Game) void {
     self.carry.held = null;
     self.carry.hold = .{ .throw = throw_ticks };
     const at = Interact.feet_and_reach(self);
-    const dir = Vec2{
+    const dir = @Vector(2, f32){
         (at[1][0] - at[0][0]) / talk_reach_px,
         (at[1][1] - at[0][1]) / talk_reach_px,
     };
@@ -104,8 +103,8 @@ pub fn throw(self: *Game) void {
 pub fn collect_drops(self: *Game) void {
     const mid = self.player.feet_middle();
     for (&self.carry.drops.items) |*d| if (d.alive) {
-        const drop_middle = d.pos + @as(Vec2, @splat(8));
-        if (vec.near(drop_middle, mid, drop_reach) and self.inventory.add(d.item, 1)) {
+        const drop_middle = d.pos + @as(@Vector(2, f32), @splat(8));
+        if (vecmath.near(drop_middle, mid, drop_reach) and self.inventory.add(d.item, 1)) {
             d.alive = false;
             self.sounds.insert(.pickup);
         }
@@ -129,12 +128,12 @@ fn step_shot(self: *Game) void {
     self.parts.burst(.dust, s.pos, 1, 3, 0.4, 0.2);
     const landed: sfx.Sfx = if (kind == .rock) .thud else .shatter;
     self.play_at(landed, s.pos[0]);
-    const apple_at = Vec2{ s.pos[0] - 8, s.pos[1] - 8 };
+    const apple_at = @Vector(2, f32){ s.pos[0] - 8, s.pos[1] - 8 };
     if (kind == .pot and s.obj % apple_every_pot == 0) spawn_drop(self, apple_at, .apple);
     self.carry.shot = null;
 }
 
-pub fn spawn_drop(self: *Game, at: Vec2, item: items.Item) void {
+pub fn spawn_drop(self: *Game, at: @Vector(2, f32), item: items.Item) void {
     const d = self.carry.drops.take_free() orelse return;
     d.* = .{ .pos = at, .item = item, .alive = true };
 }

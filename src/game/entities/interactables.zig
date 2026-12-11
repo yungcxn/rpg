@@ -1,5 +1,4 @@
 //! what the use key works on where it stands: signs, chests, vending, wells, dishes, doors
-const Vec2 = @import("engine").vec.Vec2;
 
 const tile_px = @import("engine").frame.tile_px;
 
@@ -41,7 +40,7 @@ pub const Placed = union(Interactable) {
     }
 };
 
-pub fn foot(kind: Interactable, pos: Vec2) [4]f32 {
+pub fn foot(kind: Interactable, pos: @Vector(2, f32)) [4]f32 {
     return switch (kind) {
         .sign, .chest, .door => .{ pos[0], pos[1], tile_px, tile_px },
         .vending => .{ pos[0], pos[1] + tile_px, tile_px, tile_px },

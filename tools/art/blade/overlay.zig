@@ -27,7 +27,7 @@ comptime {
 }
 
 // FIXME: turn and unit are angle math, not overlay geometry: they join the shared vector and
-// angle helpers (mobs/mobs/vec.zig thread) the px tools and the game both reach
+// angle helpers (engine vecmath.zig thread) the px tools and the game both reach
 pub fn turn(from_deg: f32, to_deg: f32) f32 {
     return @mod(to_deg - from_deg + 540, 360) - 180;
 }

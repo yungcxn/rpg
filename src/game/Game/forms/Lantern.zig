@@ -1,22 +1,21 @@
 //! the lantern in the player's hand: where it hangs and where its flame burns
 
 const std = @import("std");
-const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
 const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const Dir = art.Dir;
 
-const hand = std.enums.EnumArray(Dir, Vec2).init(.{
+const hand = std.enums.EnumArray(Dir, @Vector(2, f32)).init(.{
     .down = .{ 12, 17 },
     .up = .{ 1, 15 },
     .right = .{ 9, 17 },
     .left = .{ 1, 17 },
 });
 
-pub const flame_at = Vec2{ 3, 4 };
+pub const flame_at = @Vector(2, f32){ 3, 4 };
 
-pub const Flame = struct { at: Vec2, foot: f32 };
+pub const Flame = struct { at: @Vector(2, f32), foot: f32 };
 
 pub fn flame(game: *const Game) ?Flame {
     const s = held(game, game.player.sprite()) orelse return null;

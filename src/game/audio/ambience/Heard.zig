@@ -1,11 +1,10 @@
 //! what is heard this tick: sounds with gain, pan and pitch from their distance
 
 const std = @import("std");
-const vec = @import("engine").vec;
-const Vec2 = vec.Vec2;
+const vecmath = @import("engine").vecmath;
 const call = @import("engine").call;
 const sfx = @import("../sfx.zig");
-const roll = @import("engine").roll;
+const Rng = @import("engine").Rng;
 const ambience = @import("../ambience.zig");
 
 const Heard = @This();
@@ -13,7 +12,7 @@ const Heard = @This();
 const Levels = ambience.Levels;
 const Room = ambience.Room;
 const Bed = ambience.Bed;
-const mix = roll.mix;
+const mix = Rng.mix;
 
 shots: Shots = .{},
 beds: Levels = .initFill(.{}),
@@ -45,7 +44,7 @@ pub fn put(self: *Heard, s: sfx.Sfx, gain: u8, pan: i8, pitch: i8) void {
 }
 
 pub fn add_at(self: *Heard, s: sfx.Sfx, offset: [2]f32, reach: f32) void {
-    const distance = vec.len(offset);
+    const distance = vecmath.len(offset);
     self.add(s, falloff(distance, reach), sfx.pan_of(offset[0]));
 }
 
@@ -92,9 +91,9 @@ pub fn scatter(bits: u32) i8 {
     return @intCast(@as(i32, @intCast(bits % @as(u32, @intCast(2 * spread + 1)))) - spread);
 }
 
-pub fn within(offset: ?Vec2, reach: f32) ?Vec2 {
+pub fn within(offset: ?@Vector(2, f32), reach: f32) ?@Vector(2, f32) {
     const v = offset orelse return null;
-    return if (vec.len2(v) < reach * reach) v else null;
+    return if (@reduce(.Add, v * v) < reach * reach) v else null;
 }
 
 pub fn falloff(d: f32, reach: f32) u8 {

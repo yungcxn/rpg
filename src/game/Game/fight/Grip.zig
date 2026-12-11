@@ -2,8 +2,7 @@
 // (the mob's grab attack: its Decoy in entities/mobs)
 
 const std = @import("std");
-const vec = @import("engine").vec;
-const Vec2 = @import("engine").vec.Vec2;
+const vecmath = @import("engine").vecmath;
 const Decoy = @import("../../entities/mobs/Decoy.zig");
 const Game = @import("../../Game.zig");
 const Particles = @import("../world/Particles.zig");
@@ -12,8 +11,8 @@ const Grip = @This();
 
 by: u8,
 tick: u8 = 0,
-from: Vec2,
-dir: Vec2,
+from: @Vector(2, f32),
+dir: @Vector(2, f32),
 
 pub const hoist_ticks = 8;
 pub const shake_ticks = 18;
@@ -84,7 +83,7 @@ pub fn step(self: *Game) void {
         g.from = self.player.pos;
     }
     g.tick += 1;
-    const off = Vec2{
+    const off = @Vector(2, f32){
         self.player.pos[0] - self.player.feet_middle()[0],
         self.player.pos[1] - self.player.feet_middle()[1],
     };
@@ -93,7 +92,7 @@ pub fn step(self: *Game) void {
     const at_tongs = tongs + off;
     const t = g.through();
     switch (g.beat()) {
-        .lift => go_to(self, vec.lerp(g.from, at_tongs, t)),
+        .lift => go_to(self, vecmath.lerp(g.from, at_tongs, t)),
         .shake => {
             if (g.tick == Grip.hoist_ticks) {
                 self.hurt(Grip.harm, r.middle(g.by));
@@ -128,10 +127,10 @@ pub fn step(self: *Game) void {
 
 // the held body moves as feet do, under a tile a tick: walls and solid things stop it, never
 // let it jump past them
-fn go_to(self: *Game, to: Vec2) void {
+fn go_to(self: *Game, to: @Vector(2, f32)) void {
     const p = self.player.pos;
     const most = Grip.most_step;
-    const d = Vec2{
+    const d = @Vector(2, f32){
         std.math.clamp(to[0] - p[0], -most, most),
         std.math.clamp(to[1] - p[1], -most, most),
     };
