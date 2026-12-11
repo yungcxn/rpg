@@ -3,7 +3,7 @@
 const std = @import("std");
 const engine = @import("engine");
 const sim = @import("sim");
-const Wav = @import("wav.zig").Wav;
+const wav = @import("wav.zig");
 
 const rate = engine.synth.rate;
 const channels = engine.Mixer.channels;
@@ -31,18 +31,16 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
             from = tick.* + 1;
         }
         for ([_]Side{ .baked, .live }) |side| {
-            var wav: std.Io.Writer.Allocating = .init(gpa);
-            defer wav.deinit();
-            try wav.writer.splatByteAll(0, @sizeOf(Wav));
+            var samples = try wav.begin(gpa);
+            defer samples.deinit();
             var meter: engine.Meter = .init(rate, channels);
             var loud: engine.Meter.Loudness = .init(rate, channels);
             for (ticks) |tick| try play(mixer, s, side, where, tick, .{
-                .pcm = &wav.writer,
+                .pcm = &samples.writer,
                 .meter = &meter,
                 .loud = &loud,
             });
-            const all = wav.written();
-            all[0..@sizeOf(Wav)].* = Wav.header(all.len - @sizeOf(Wav));
+            const all = wav.finish(&samples);
             var name_buf: [64]u8 = undefined;
             const name = try std.fmt.bufPrint(&name_buf, "relic_{t}_{s}_{t}.wav", .{
                 s, spot.name, side,

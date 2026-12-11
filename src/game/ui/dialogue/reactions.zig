@@ -3,8 +3,8 @@
 const std = @import("std");
 const dialogue = @import("../dialogue.zig");
 const speakers = @import("../../audio/speakers.zig");
-const items = @import("../../player/items.zig");
-const FormId = @import("../../player/Player/Form.zig").FormId;
+const items = @import("../../items/info.zig");
+const FormId = @import("../../player/Form.zig").FormId;
 
 const speech = dialogue.speech;
 

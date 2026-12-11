@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const nodes = @import("nodes.zig");
-const text = @import("../../ui/text.zig");
+const text = @import("../ui/text.zig");
 
 const Node = nodes.Node;
 

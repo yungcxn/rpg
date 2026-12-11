@@ -1,20 +1,21 @@
-//! the cards' text on their art: name plates and the about box fit into art.menu_cards at
+//! the cards' text on their art: name plates and the about box fit into art_menu_cards at
 // comptime (rows, lines, breaking and gilding), drawn by binder.zig
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const fit = @import("../../ui/text/fit.zig");
-const card_info = @import("../../player/cards/info.zig");
+const card_info = @import("../../cards.zig");
+const art_font = @import("../../art/font.zig");
+const art_menu_cards = @import("../../art/menu/cards.zig");
 
-const parts = art.menu_cards;
+const parts = art_menu_cards;
 const Card = card_info.Card;
 const info = card_info.info;
 
 pub const max_name_rows = 2;
 pub const about_rows = 8;
 pub const about_pad = 4;
-pub const gold_name_line = art.font.cap + 3;
-pub const name_line = art.font.cap + 4;
+pub const gold_name_line = art_font.cap + 3;
+pub const name_line = art_font.cap + 4;
 
 const card_in_sprite = 2;
 const belt_bottom = parts.belt_at[1] + parts.slot_h;
@@ -138,7 +139,7 @@ pub const about_lines = blk: {
     @setEvalBranchQuota(10_000_000);
     var t: std.EnumArray(Card, []const u8) = .initUndefined();
     const from: u16 = about_pad;
-    const about_y = about_at[1] - about_box.y + 2 * art.font.line;
+    const about_y = about_at[1] - about_box.y + 2 * art_font.line;
     for (std.enums.values(Card)) |card| {
         const i = info(card);
         const body = about_space.wrap(i.about, .{}, from, about_rows);

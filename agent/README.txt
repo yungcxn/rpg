@@ -30,11 +30,13 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   share with the cpu (wind, sun, normals) stays in shaders/, as a shader's module root is its
   own folder.
 - src/game/: content and rules via @import("engine"); src/game/sim.zig is the headless
-  part (module sim) the tests and the overworld tool build on. main.zig, sim.zig and the Game.zig
-  hub stay at the top (a module imports only below its root's folder); every system lives in
-  its folder (kb/design/dev.txt game folders): art at the bottom (sheet cells, palette, Dir),
-  then player fight entities world fx input audio ui (rank 1, agent/tools/layers.zig), the Game
-  hub (its folders mirror the systems), then view (drawing) and dev on top.
+  part (module sim) the tests and the overworld tool build on. main.zig, sim.zig, the Game.zig
+  hub and the x.zig of a top folder (Player, View, items, cards, skilltree) stay at the top (a
+  module imports only below its root's folder); never x/x.zig (layers checks); every system
+  lives in its folder (kb/design/dev.txt game folders): art at the bottom (sheet cells,
+  palette, Dir), then player items cards skilltree fight entities world fx input audio ui (rank
+  1, agent/tools/layers.zig), the Game hub (its folders mirror the systems), then view
+  (drawing) and dev on top.
   A system never imports Game or view; the overworld map imports only leaf kind files.
 - assets/: the game's sources, one place per asset (kb/design/dev.txt game sources): the pngs are
   the drawn art. sheet.png, normals.png, elevation.png, menu.png; tools/derive.zig adds the art
@@ -51,7 +53,7 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   working files behind the pngs (models, recipes, grids; the pngs stay the source).
   menu.png (the skill tree art) is the second atlas: tools/menu.zig bakes it, a Size.menu
   sprite samples it; menu_spots.txt the node spots (tools/spots.zig parses it into a blob
-  src/game/player/tree/spots.zig reads; model: agent/workfiles/blender/tree_menu.py; layout:
+  src/game/skilltree/spots.zig reads; model: agent/workfiles/blender/tree_menu.py; layout:
   src/game/art/menu/tree.zig, a test checks).
   tools/sfx.zig renders src/game/audio/recipes.zig and encodes it adpcm in a build step (only on
   a sound change); the mixer decodes each voice as it plays.

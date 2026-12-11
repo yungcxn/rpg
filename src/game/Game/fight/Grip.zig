@@ -6,6 +6,7 @@ const vecmath = @import("engine").vecmath;
 const Decoy = @import("../../entities/mobs/Decoy.zig");
 const Game = @import("../../Game.zig");
 const Particles = @import("../world/Particles.zig");
+const engine = @import("engine");
 
 const Grip = @This();
 
@@ -26,7 +27,7 @@ pub const land_cool = 30;
 pub const most_step = 4;
 
 comptime {
-    const tile_px = @import("../../art/art.zig").tile_px;
+    const tile_px = engine.frame.tile_px;
     std.debug.assert(throw_px / fly_ticks <= most_step and most_step < tile_px / 2);
 }
 
@@ -34,7 +35,7 @@ pub const Beat = enum { lift, shake, fly };
 
 pub fn beat(g: Grip) Beat {
     const lengths = [_]u32{ hoist_ticks, shake_ticks, fly_ticks };
-    return @import("engine").strip.step_at(Beat, &.{ .lift, .shake, .fly }, &lengths, g.tick);
+    return @import("engine").Strip.step_at(Beat, &.{ .lift, .shake, .fly }, &lengths, g.tick);
 }
 
 /// how far through its beat, 0..1

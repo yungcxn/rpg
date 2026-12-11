@@ -4,7 +4,7 @@
 // and on to charged mobs near it; the held heavy pushes the mark out and widens it as the charge
 // grows, lightning strikes it a beat after the release, wider in rain and wider still in a storm
 const std = @import("std");
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const Pool = @import("engine").Pool;
 const Game = @import("../../Game.zig");
 const Hits = @import("../fight/Hits.zig");
@@ -119,7 +119,7 @@ fn ahead(game: *const Game) ?usize {
 /// struck by it: an arc, the fork's damage, another charge stack
 pub fn jump(game: *Game, from: usize, jumps: u2, damage: u8) void {
     const r = &game.mobs;
-    var struck: mob.Set = .empty;
+    var struck: Mobs.Set = .empty;
     struck.set(from);
     var at = from;
     for (0..jumps) |_| {
@@ -133,8 +133,8 @@ pub fn jump(game: *Game, from: usize, jumps: u2, damage: u8) void {
     }
 }
 
-fn nearest_charged(game: *const Game, from: usize, struck: mob.Set) ?usize {
-    const Seen = struct { game: *const Game, struck: mob.Set };
+fn nearest_charged(game: *const Game, from: usize, struck: Mobs.Set) ?usize {
+    const Seen = struct { game: *const Game, struck: Mobs.Set };
     const seen: Seen = .{ .game = game, .struck = struck };
     return game.mobs.nearest(game.mobs.middle(from), jump_px, seen, struct {
         fn passed(s: Seen, j: usize) bool {

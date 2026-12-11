@@ -1,7 +1,7 @@
 //! the card binder's rules: cards owned, worn slots, face down triggers, what is live
 
 const std = @import("std");
-const info_file = @import("cards/info.zig");
+const info_file = @import("../cards.zig");
 const menu_file = @import("../ui/cards_menu.zig");
 
 const Cards = @This();

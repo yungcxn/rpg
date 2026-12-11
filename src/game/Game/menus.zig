@@ -6,7 +6,7 @@ const Game = @import("../Game.zig");
 const Window = Game.Window;
 const Bag = Game.Bag;
 const controls = @import("../input/controls.zig");
-const items = @import("../player/items.zig");
+const items = @import("../items/info.zig");
 const health_rules = @import("../player/health.zig");
 
 // the tree or the binder up, over the pause menu when it was up

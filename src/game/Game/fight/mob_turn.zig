@@ -3,7 +3,7 @@
 const std = @import("std");
 const vecmath = @import("engine").vecmath;
 const sfx = @import("../../audio/sfx.zig");
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const sounds = @import("../../entities/mobs/cues.zig");
 const tripod = @import("../../entities/mobs/tripod.zig");
 const sight = @import("../../world/overworld/grid.zig").sight;
@@ -25,7 +25,7 @@ pub const banger_mouth_z: f32 = 20;
 pub const banger_dust_speed: f32 = 4.5;
 const banger_front_rings = 3;
 const banger_front_rays = 5;
-pub const banger_blast = mob.kinds.get(.banger).blast.?;
+pub const banger_blast = Mobs.kinds.get(.banger).blast.?;
 const tripod_dust_px = 16;
 const tripod_chest = 12;
 const roll_dust_ticks = 3;
@@ -33,7 +33,7 @@ const roll_glint_ticks = 6;
 const blind_spark_ticks = 12;
 pub const lamp_z: f32 = 10;
 const stray_dots = 12;
-const crab_roll = mob.kinds.get(.crab).freewheel.?;
+const crab_roll = Mobs.kinds.get(.crab).freewheel.?;
 
 /// the mobs' turn: each awake one acts, sounds, sheds its kind's effects, then its blows land
 pub fn step(self: *Game) void {
@@ -42,7 +42,7 @@ pub fn step(self: *Game) void {
     self.mobs.quiet = h < banger_from or h >= banger_until;
     self.mobs.track(me);
     const view = @Vector(2, f32){ max_view[0], max_view[1] };
-    self.mobs.band = .of_view(overworld.camera(me, view), view, mob.band_padding_px);
+    self.mobs.band = .of_view(overworld.camera(me, view), view, Mobs.band_padding_px);
     var fenced: overworld.Solid = undefined;
     const solid = if (self.hedge.holding()) blk: {
         fenced = self.solid;
@@ -74,7 +74,7 @@ pub fn step(self: *Game) void {
 }
 
 // mob i's sound this tick, fading with distance unless its kind rings at full; a bang's blast
-fn voice(self: *Game, i: usize, e: ?mob.Event, me: @Vector(2, f32)) void {
+fn voice(self: *Game, i: usize, e: ?Mobs.Event, me: @Vector(2, f32)) void {
     if (sounds.mob_sound(&self.mobs, i, e, self.tick + 1)) |hd| {
         const m = self.mobs.middle(i);
         const d = m - me;
@@ -177,7 +177,7 @@ const huff_over = 2;
 // mob i's blow under way meets a thing at `at`, `box` its body: a kite's wire sweeping
 // through the point, any other's strike box on the body
 fn meets(self: *const Game, i: usize, at: @Vector(2, f32), box: [4]f32) bool {
-    if (self.mobs.kind[i] == .kite) return mob.Reel.sweeps(&self.mobs, i, at);
+    if (self.mobs.kind[i] == .kite) return Mobs.Reel.sweeps(&self.mobs, i, at);
     return vecmath.overlaps(self.mobs.strike_box(i), box);
 }
 
@@ -225,7 +225,7 @@ fn burn(self: *Game) void {
 
 const crackle_every = 12;
 
-pub fn special_effects(self: *Game, i: usize, e: ?mob.Event) void {
+pub fn special_effects(self: *Game, i: usize, e: ?Mobs.Event) void {
     const r = &self.mobs;
     const m = r.middle(i);
     const foot = r.foot_y(i);
@@ -247,7 +247,7 @@ pub fn special_effects(self: *Game, i: usize, e: ?mob.Event) void {
     }
     if (r.kind[i] == .collie and self.tick % Specials.stray_dot_ticks == 0) {
         if (r.herd.nearest_stray(r, i) == null) return;
-        const ring = mob.kinds.get(.grazer).lawn.?.herd_px;
+        const ring = Mobs.kinds.get(.grazer).lawn.?.herd_px;
         const home = Specials.home_middle(r, i);
         const dot: f32 = @floatFromInt(self.tick / Specials.stray_dot_ticks % stray_dots);
         const angle = dot * std.math.tau / stray_dots;
@@ -264,7 +264,7 @@ pub fn bumped(self: *Game, i: usize, partner: bool) void {
     self.parts.burst(.dust, .{ m[0], foot + 1 }, 1, 6, 1.0, 0.3);
     self.shake = shake_ticks;
     if (r.state[i] == .down) Particles.burst_off(self, .scrap, m, foot, 8, 1.4);
-    if (!partner or r.bump[i] == mob.no_bump) return;
+    if (!partner or r.bump[i] == Mobs.no_bump) return;
     const j = r.bump[i];
     const at = r.middle(j);
     const at_foot = r.foot_y(j);
@@ -313,7 +313,7 @@ pub fn blast(self: *Game, i: usize, ring: bool) void {
     Game.Clouds.bang(self, i);
 }
 
-pub fn tripod_tick(self: *Game, i: usize, e: ?mob.Event) void {
+pub fn tripod_tick(self: *Game, i: usize, e: ?Mobs.Event) void {
     const r = &self.mobs;
     const f = r.feet(i);
     const p = &self.parts;

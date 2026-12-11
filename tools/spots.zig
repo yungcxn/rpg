@@ -4,7 +4,7 @@
 // (its own header and raw columns, no round trip) moves onto it too
 
 // usage: spots <menu_spots.txt> <spots.bin>. A bad line fails this run, so the build. The game
-// reads the blob back at comptime (src/game/player/tree/spots.zig); the round trip is checked
+// reads the blob back at comptime (src/game/skilltree/spots.zig); the round trip is checked
 // first.
 const std = @import("std");
 const blob = @import("blob");

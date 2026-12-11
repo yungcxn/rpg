@@ -2,12 +2,7 @@
 
 const std = @import("std");
 
-const strip_file = @import("engine").strip;
-
-const Dir = strip_file.Dir;
-const Strip = strip_file.Strip;
-const Strips = strip_file.Strips;
-const Look = strip_file.Look;
+const Strip = @import("engine").Strip;
 
 pub const band_col = 104;
 pub const band_row = 144;
@@ -37,9 +32,9 @@ fn first_cell(part: Part) u8 {
 
 pub const facing_cells = first_cell(.hurt_flash) + 1;
 
-fn body(part: Part) Strips {
-    var out: Strips = undefined;
-    for (std.enums.values(Dir)) |d| {
+fn body(part: Part) Strip.Strips {
+    var out: Strip.Strips = undefined;
+    for (std.enums.values(Strip.Dir)) |d| {
         const row: u8 = switch (d) {
             .down => 0,
             .up => 1,
@@ -61,7 +56,7 @@ fn body(part: Part) Strips {
 // bound (it turns as it pushes off), down again, up into the strike stance
 pub const Bound = enum(u8) { gather, first, paws, second, paws_again, stance };
 
-pub const look: Look = .{
+pub const look: Strip.Look = .{
     .idle = body(.idle),
     .move = body(.walk),
     .run = body(.walk),
@@ -83,7 +78,7 @@ test "the leopard's band: cols 104-207, rows 144-159, no strip overlaps, left mi
     var n: usize = 0;
     for (parts) |p| {
         const group = body(p);
-        for ([_]Dir{ .down, .up, .right }) |d| {
+        for ([_]Strip.Dir{ .down, .up, .right }) |d| {
             const s = group.get(d);
             rects[n] = .{ s.tx, s.ty, @as(usize, s.frames) * s.w, s.h };
             n += 1;

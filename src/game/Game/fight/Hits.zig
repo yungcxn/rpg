@@ -25,15 +25,14 @@ pub const Swing = struct {
     landed: bool = false,
     rang: bool = false,
     kicked: bool = false,
-    mobs: mob.Set = .empty,
+    mobs: Mobs.Set = .empty,
 };
 const vecmath = @import("engine").vecmath;
-const art = @import("../../art/art.zig");
-const half_tile = art.tile_px / 2;
+const half_tile = engine.frame.tile_px / 2;
 const overworld = @import("../../world/overworld.zig");
 const sfx = @import("../../audio/sfx.zig");
 const recipes = @import("recipes");
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const combat = @import("../../fight/combat.zig");
 const tripod = @import("../../entities/mobs/tripod.zig");
@@ -47,6 +46,7 @@ const Carry = @import("Carry.zig");
 const Game = @import("../../Game.zig");
 const Dummy = @import("../../entities/Dummy.zig");
 const wreck_sound = @import("../../entities/mobs/cues.zig").wreck_sound;
+const engine = @import("engine");
 const stop_per_hp = 1;
 const shake_per_hp = 2;
 const down_stop = 3;
@@ -141,7 +141,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         if (self.overworld.obj_kind[i] == .rock) {
             if (self.swing.rang) continue;
             self.swing.rang = true;
-            const foot = p[1] + art.tile_px - 1;
+            const foot = p[1] + engine.frame.tile_px - 1;
             const middle = p + @as(@Vector(2, f32), @splat(half_tile));
             Particles.blade_hit(self, middle, foot, self.player.feet_middle());
         }
@@ -157,7 +157,10 @@ pub fn hit_dummy(self: *Game, side: i8, damage: u8, gain: u8) void {
     impact_by(self, damage -| gain, false);
     const at = d + Dummy.hit_at;
     const foot = d[1] + Dummy.foot_dy;
-    const from = @Vector(2, f32){ at[0] - @as(f32, @floatFromInt(side)) * art.tile_px, at[1] };
+    const from = @Vector(2, f32){
+        at[0] - @as(f32, @floatFromInt(side)) * engine.frame.tile_px,
+        at[1],
+    };
     Particles.spray_off(self, .straw, at, foot, from, 4 + 2 * @as(usize, damage));
     Particles.spray_off(self, .chaff, at, foot, from, 3 + @as(usize, damage));
     const pan = sfx.pan_of(at[0] - self.player.feet_middle()[0]);
@@ -276,7 +279,7 @@ fn plate_off(
 }
 
 // `box` reaching `px` further ahead
-fn further(box: [4]f32, dir: art.Dir, px: f32) [4]f32 {
+fn further(box: [4]f32, dir: engine.Strip.Dir, px: f32) [4]f32 {
     return switch (dir) {
         .right => .{ box[0], box[1], box[2] + px, box[3] },
         .left => .{ box[0] - px, box[1], box[2] + px, box[3] },
@@ -286,7 +289,7 @@ fn further(box: [4]f32, dir: art.Dir, px: f32) [4]f32 {
 }
 
 // a guard breaking class's heavy into a tucked or braced mob
-fn breaks_guard(w: combat.Weapon, m: combat.Move, state: mob.State) bool {
+fn breaks_guard(w: combat.Weapon, m: combat.Move, state: Mobs.State) bool {
     const guarded = state == .guard or state == .brace;
     return combat.classes.get(w).guard_break and combat.is_heavy(m) and guarded;
 }
@@ -309,7 +312,7 @@ test "exhaustive: guard break: only a class's heavies into a tuck or brace break
     g.mobs = .init(g.overworld.mob_homes[0..1], &.{.crab});
     const holds = g.mobs.row(0).guard.?.holds;
     for (std.enums.values(combat.Weapon)) |w| for (std.enums.values(combat.Move)) |m| {
-        for (std.enums.values(mob.State)) |state| for (0..13) |poise| for (0..13) |bar| {
+        for (std.enums.values(Mobs.State)) |state| for (0..13) |poise| for (0..13) |bar| {
             const p: u8 = @intCast(poise);
             g.mobs.poise[0] = @intCast(bar);
             const breaks = breaks_guard(w, m, state);
@@ -327,12 +330,12 @@ test "exhaustive: guard break: only a class's heavies into a tuck or brace break
 
 /// every body within `radius` of `at` takes a blast: the dummy, the mobs, the objects; the
 /// mobs still standing after it, as bits
-pub fn burst_at(self: *Game, at: @Vector(2, f32), radius: f32, damage: u8, poise: u8) mob.Set {
+pub fn burst_at(self: *Game, at: @Vector(2, f32), radius: f32, damage: u8, poise: u8) Mobs.Set {
     const b = Dummy.body(self.overworld.dummy);
     if (vecmath.near(.{ b[0] + b[2] / 2, b[1] + b[3] - 4 }, at, radius)) {
         hit_dummy(self, if (b[0] + b[2] / 2 > at[0]) 1 else -1, damage, 0);
     }
-    var standing: mob.Set = .empty;
+    var standing: Mobs.Set = .empty;
     for (0..self.mobs.n) |i| {
         if (!self.mobs.alive(i) or !vecmath.near(self.mobs.middle(i), at, radius)) continue;
         _ = hit_mob(self, i, damage, poise, at, .clank);
@@ -368,14 +371,27 @@ pub fn hit_object(self: *Game, i: usize) bool {
         .bush => Carry.cut_bush(self, i),
         .pot => {
             Carry.remove_object(self, i);
-            const foot = p[1] + art.tile_px - 1;
+            const foot = p[1] + engine.frame.tile_px - 1;
             Particles.burst_off(self, .shard, .{ p[0] + half_tile, p[1] + 10 }, foot, 6, 1);
-            self.parts.burst(.dust, .{ p[0] + half_tile, p[1] + art.tile_px }, 1, 3, 0.4, 0.2);
+            self.parts.burst(
+                .dust,
+                .{ p[0] + half_tile, p[1] + engine.frame.tile_px },
+                1,
+                3,
+                0.4,
+                0.2,
+            );
             self.sounds.insert(.shatter);
         },
         .rock => {
             const at = p + @as(@Vector(2, f32), @splat(half_tile));
-            Particles.spark_off(self, at, p[1] + art.tile_px - 1, self.player.feet_middle(), 8);
+            Particles.spark_off(
+                self,
+                at,
+                p[1] + engine.frame.tile_px - 1,
+                self.player.feet_middle(),
+                8,
+            );
             const pan = sfx.pan_of(p[0] + half_tile - self.player.feet_middle()[0]);
             self.hit_cue(.clink, self.kit().hit.get(.rock), pan);
             self.hit_stop = clink_stop_ticks;

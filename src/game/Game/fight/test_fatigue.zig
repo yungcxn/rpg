@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const overworld = @import("../../world/overworld.zig");
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const Game = @import("../../Game.zig");
 const Hits = @import("Hits.zig");
@@ -75,7 +75,7 @@ test "a mob's own slam leaves its plates alone, a clink never reaches them, rest
 }
 
 test "every mob kind keeps fatigue: a crack from a reversal on each" {
-    for (std.enums.values(mob.Kind)) |k| {
+    for (std.enums.values(Mobs.Kind)) |k| {
         var g = Game.init_plain(&overworld.baked);
         g.mobs = .init(g.overworld.mob_homes[0..1], &.{k});
         g.mobs.hp[0] = 100;

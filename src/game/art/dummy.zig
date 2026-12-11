@@ -1,10 +1,8 @@
 //! sheet cells of the training dummy
 
-const cell_file = @import("engine").cell;
+const engine = @import("engine");
 
-const cell = cell_file.cell;
-
-pub const stand = cell(0, 42);
-pub const lean = cell(1, 42);
-pub const lean_back = cell(2, 42);
-pub const straw = cell(3, 42);
+pub const stand = engine.cell.at(0, 42);
+pub const lean = engine.cell.at(1, 42);
+pub const lean_back = engine.cell.at(2, 42);
+pub const straw = engine.cell.at(3, 42);

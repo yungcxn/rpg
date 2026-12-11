@@ -1,9 +1,16 @@
 //! a strip of animation frames on the sheet, per facing
 
 const std = @import("std");
-const engine_frame = @import("../frame.zig");
+const Strip = @This();
+const frame = @import("../frame.zig");
 
-const Cell = engine_frame.Cell;
+tx: u8,
+ty: u8,
+frames: u8,
+flip: bool = false,
+w: u8 = 1,
+h: u8 = 2,
+glow: bool = false,
 
 pub const Dir = enum(u2) {
     down,
@@ -42,15 +49,6 @@ pub fn facing(v: [2]f32) Dir {
     return if (v[1] > 0) .down else .up;
 }
 
-pub const Strip = struct {
-    tx: u8,
-    ty: u8,
-    frames: u8,
-    flip: bool = false,
-    w: u8 = 1,
-    h: u8 = 2,
-    glow: bool = false,
-};
 pub const Strips = std.enums.EnumArray(Dir, Strip);
 // one held frame of a timed strip: a change whose frames last unevenly or come back
 pub const Beat = struct { frame: u8, ticks: u8 };
@@ -99,7 +97,7 @@ pub const Arc = enum {
 };
 
 // the crescent a move shows: the one baked into its blade's slash frame, or a move's own (the
-// class's slash and contact frames redrawn with it, art.sword.smeared)
+// class's slash and contact frames redrawn with it, art_player.sword.smeared)
 pub const Smear = enum(u8) { baked, late, finisher, late_heavy, lunge };
 
 pub const Look = struct {
@@ -145,7 +143,7 @@ pub fn start_of(beats: []const Beat, index: usize) u32 {
     return ticks_of(beats[0..index]);
 }
 
-pub fn strip_cell(s: Strip, frame: u32) u32 {
-    const f: u8 = @intCast(frame % s.frames);
-    return @bitCast(Cell{ .tx = s.tx + f * s.w, .ty = s.ty, .flip = s.flip, .glow = s.glow });
+pub fn cell(s: Strip, at: u32) u32 {
+    const f: u8 = @intCast(at % s.frames);
+    return @bitCast(frame.Cell{ .tx = s.tx + f * s.w, .ty = s.ty, .flip = s.flip, .glow = s.glow });
 }

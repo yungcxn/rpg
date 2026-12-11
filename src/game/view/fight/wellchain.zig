@@ -3,10 +3,10 @@
 
 const std = @import("std");
 const vecmath = @import("engine").vecmath;
-const art = @import("../../art/art.zig");
 const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
 const Sorted = @import("../Sorted.zig");
+const engine = @import("engine");
 
 const C = palette.Color;
 
@@ -28,12 +28,16 @@ pub const Run = struct { hand: [2]f32, head: [2]f32, sag: f32 };
 
 /// the links of `run` in `look`, at the blade's sort key
 pub fn add(sorted: *Sorted, run: Run, look: u2, key: f32) void {
-    var out: [max_sprites]art.Sprite = undefined;
+    var out: [max_sprites]engine.frame.Sprite = undefined;
     for (sprites(run, look, &out)) |s| sorted.add_keyed(s, key);
 }
 
 /// the sprites, outlines first so no outline covers a link
-pub fn sprites(run: Run, look: u2, out: *[max_sprites]art.Sprite) []const art.Sprite {
+pub fn sprites(
+    run: Run,
+    look: u2,
+    out: *[max_sprites]engine.frame.Sprite,
+) []const engine.frame.Sprite {
     const bend = [2]f32{
         (run.hand[0] + run.head[0]) / 2,
         (run.hand[1] + run.head[1]) / 2 + 2 * run.sag,
@@ -69,9 +73,11 @@ pub fn sprites(run: Run, look: u2, out: *[max_sprites]art.Sprite) []const art.Sp
     return out[0..n];
 }
 
-fn dot(p: [2]f32, cell: u32) art.Sprite {
+fn dot(p: [2]f32, cell: u32) engine.frame.Sprite {
     const o = particles.origin;
-    return art.flat(art.sprite(@floor(p[0]) - o[0], @floor(p[1]) - o[1], cell, 1, 1));
+    return engine.cell.flat(
+        engine.cell.sprite(@floor(p[0]) - o[0], @floor(p[1]) - o[1], cell, 1, 1),
+    );
 }
 
 fn curve(a: [2]f32, b: [2]f32, c: [2]f32, t: f32) [2]f32 {
@@ -110,14 +116,14 @@ fn pixels(p: [2]f32, shape: particles.Shape) [2][2]f32 {
 }
 
 test "chain: links run from the hand to the head, outlines first, a hanging run sags" {
-    var out: [max_sprites]art.Sprite = undefined;
+    var out: [max_sprites]engine.frame.Sprite = undefined;
     const taut = sprites(.{ .hand = .{ 0, 0 }, .head = .{ 20, 0 }, .sag = 0 }, 0, &out);
     try std.testing.expect(taut.len >= 7 * 2);
     const o = particles.origin;
     var lowest: f32 = 0;
     for (taut) |s| lowest = @max(lowest, s.y + o[1]);
     try std.testing.expect(lowest <= 1);
-    var hung: [max_sprites]art.Sprite = undefined;
+    var hung: [max_sprites]engine.frame.Sprite = undefined;
     const sag = sprites(.{ .hand = .{ 0, 0 }, .head = .{ 20, 0 }, .sag = 4 }, 1, &hung);
     lowest = 0;
     for (sag) |s| lowest = @max(lowest, s.y + o[1]);

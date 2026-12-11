@@ -1,5 +1,5 @@
 plan forms: what the open form jobs still need (morph scores, resources, art lessons). The
-user's picks: kb/design/forms.txt; built: player/Player/Form.zig, fight/forms/, audio/kit.zig
+user's picks: kb/design/forms.txt; built: player/Form.zig, fight/forms/, audio/kit.zig
 (the code wins where this differs).
 
 what keeps the forms apart (the concept round 2026-12-04; the user picked along it)

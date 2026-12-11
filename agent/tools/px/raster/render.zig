@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const materials_lib = @import("materials.zig");
-const shot_lib = @import("shot.zig");
+const Shot = @import("Shot.zig");
 const structure = @import("structure.zig");
 const crisp = @import("crisp.zig");
 pub const Crisp = crisp.Crisp;
@@ -13,11 +13,6 @@ const renders_as = materials_lib.renders_as;
 const is_inked = materials_lib.is_inked;
 const ink = materials_lib.ink;
 const snow = materials_lib.snow;
-const Vertex = shot_lib.Vertex;
-const Tri = shot_lib.Tri;
-const Shot = shot_lib.Shot;
-const Mark = shot_lib.Mark;
-const Part = shot_lib.Part;
 const SeamPixel = structure.SeamPixel;
 pub const Problem = structure.Problem;
 pub const Check = structure.Check;
@@ -72,11 +67,11 @@ fn length(v: [3]f32) f32 {
     return @sqrt(dot(v, v));
 }
 
-fn edge(from: Vertex, to: Vertex, x: f32, y: f32) f32 {
+fn edge(from: Shot.Vertex, to: Shot.Vertex, x: f32, y: f32) f32 {
     return (to.x - from.x) * (y - from.y) - (to.y - from.y) * (x - from.x);
 }
 
-pub fn fill(samples: *Samples, tri: Tri) void {
+pub fn fill(samples: *Samples, tri: Shot.Tri) void {
     const verts = tri.v;
     const area = edge(verts[0], verts[1], verts[2].x, verts[2].y);
     if (@abs(area) < min_area) return;
@@ -333,7 +328,7 @@ fn relief(
 
 pub const Lines = struct {
     gpa: std.mem.Allocator,
-    parts: []const Part,
+    parts: []const Shot.Part,
     seams: ?*std.ArrayList(SeamPixel),
 
     fn weld(lines: Lines, part: u16) u64 {
@@ -496,12 +491,12 @@ pub fn outline(color: []u8, pix: []const Pixel, copy: []u8, w: usize, h: usize) 
     };
 }
 
-pub fn square(part: u16, mat: u8, x0: f32, y0: f32, x1: f32, y1: f32, d: f32) [2]Tri {
+pub fn square(part: u16, mat: u8, x0: f32, y0: f32, x1: f32, y1: f32, d: f32) [2]Shot.Tri {
     const n: [3]f32 = .{ 0, -1, 0 };
-    const a: Vertex = .{ .x = x0, .y = y0, .d = d, .n = n };
-    const b: Vertex = .{ .x = x1, .y = y0, .d = d, .n = n };
-    const c: Vertex = .{ .x = x1, .y = y1, .d = d, .n = n };
-    const e: Vertex = .{ .x = x0, .y = y1, .d = d, .n = n };
+    const a: Shot.Vertex = .{ .x = x0, .y = y0, .d = d, .n = n };
+    const b: Shot.Vertex = .{ .x = x1, .y = y0, .d = d, .n = n };
+    const c: Shot.Vertex = .{ .x = x1, .y = y1, .d = d, .n = n };
+    const e: Shot.Vertex = .{ .x = x0, .y = y1, .d = d, .n = n };
     return .{
         .{ .part = part, .mat = mat, .v = .{ a, b, c } },
         .{ .part = part, .mat = mat, .v = .{ a, c, e } },
@@ -515,8 +510,8 @@ test "a square fills its pixels, gets an ink outline outside, nothing else" {
     const gpa = arena.allocator();
     const skin = material_index("skin").?;
     var tris = square(0, skin, 2, 2, 6, 6, 0);
-    var frames = [_][]Tri{&tris};
-    var marks = [_][]Mark{&.{}};
+    var frames = [_][]Shot.Tri{&tris};
+    var marks = [_][]Shot.Mark{&.{}};
     const shot: Shot = .{ .w = 8, .h = 8, .tris = &frames, .marks = &marks };
     const px = try render(gpa, shot, .{});
     for (0..8) |y| for (0..8) |x| {
@@ -537,11 +532,11 @@ test "a bare string grows no outline, the square under it keeps its own" {
     const gpa = arena.allocator();
     const skin = material_index("skin").?;
     const string = material_index("tripod_string").?;
-    var tris: [4]Tri = undefined;
+    var tris: [4]Shot.Tri = undefined;
     tris[0..2].* = square(0, string, 3, 0, 4, 5, 0);
     tris[2..4].* = square(1, skin, 2, 5, 6, 7, 0);
-    var frames = [_][]Tri{&tris};
-    var marks = [_][]Mark{&.{}};
+    var frames = [_][]Shot.Tri{&tris};
+    var marks = [_][]Shot.Mark{&.{}};
     const shot: Shot = .{ .w = 8, .h = 8, .tris = &frames, .marks = &marks };
     const px = try render(gpa, shot, .{});
     for (0..4) |y| {
@@ -560,12 +555,12 @@ test "a pupil shows with a quarter of a pixel, nearer parts win, flash is snow" 
     const gpa = arena.allocator();
     const skin = material_index("skin").?;
     const pupil = material_index("pupil").?;
-    var tris: [6]Tri = undefined;
+    var tris: [6]Shot.Tri = undefined;
     tris[0..2].* = square(0, skin, 1, 1, 7, 7, 0);
     tris[2..4].* = square(1, pupil, 3, 3, 3.5, 3.5, 1);
     tris[4..6].* = square(2, skin, 5, 1, 7, 7, -1);
-    var frames = [_][]Tri{&tris};
-    var marks = [_][]Mark{&.{}};
+    var frames = [_][]Shot.Tri{&tris};
+    var marks = [_][]Shot.Mark{&.{}};
     const shot: Shot = .{ .w = 8, .h = 8, .tris = &frames, .marks = &marks };
     const px = try render(gpa, shot, .{});
     try t.expectEqual(@as(u8, 1), px[3 * 8 + 3]);
@@ -581,8 +576,8 @@ test "pad: a figure past the cell's edge stays whole and outlined, nothing else 
     const gpa = arena.allocator();
     const skin = material_index("skin").?;
     var tris = square(0, skin, -2, 2, 3, 6, 0);
-    var frames = [_][]Tri{&tris};
-    var marks = [_][]Mark{&.{}};
+    var frames = [_][]Shot.Tri{&tris};
+    var marks = [_][]Shot.Mark{&.{}};
     const shot: Shot = .{ .w = 8, .h = 8, .tris = &frames, .marks = &marks };
     const cut = try render(gpa, shot, .{});
     const pad = 4;
@@ -602,11 +597,11 @@ test "house materials sit after the armor schemes; a texture steps only its mate
     const gpa = arena.allocator();
     const stone = material_index("stone").?;
     const skin = material_index("skin").?;
-    var tris: [4]Tri = undefined;
+    var tris: [4]Shot.Tri = undefined;
     tris[0..2].* = square(0, stone, 1, 1, 5, 7, 0);
     tris[2..4].* = square(1, skin, 5, 1, 9, 7, 0);
-    var frames = [_][]Tri{&tris};
-    var marks = [_][]Mark{&.{}};
+    var frames = [_][]Shot.Tri{&tris};
+    var marks = [_][]Shot.Mark{&.{}};
     const shot: Shot = .{ .w = 10, .h = 8, .tris = &frames, .marks = &marks };
     const plain = try render(gpa, shot, .{});
     const step = [_]i8{ 1, -1 };
@@ -626,16 +621,16 @@ test "relief: a front wall rises a px a row from its ground line and faces down"
     const gpa = arena.allocator();
     const stone = material_index("stone").?;
     const n: [3]f32 = .{ 0, -1, 0 };
-    const v = [4]Vertex{
+    const v = [4]Shot.Vertex{
         .{ .x = 1, .y = 8, .d = 0, .n = n }, .{ .x = 5, .y = 8, .d = 0, .n = n },
         .{ .x = 5, .y = 2, .d = 6, .n = n }, .{ .x = 1, .y = 2, .d = 6, .n = n },
     };
-    var tris = [_]Tri{
+    var tris = [_]Shot.Tri{
         .{ .part = 0, .mat = stone, .v = .{ v[0], v[1], v[2] } },
         .{ .part = 0, .mat = stone, .v = .{ v[0], v[2], v[3] } },
     };
-    var frames = [_][]Tri{&tris};
-    var marks = [_][]Mark{&.{}};
+    var frames = [_][]Shot.Tri{&tris};
+    var marks = [_][]Shot.Mark{&.{}};
     const g: [3]f32 = .{ 0, 8, 1 };
     const shot: Shot = .{ .w = 6, .h = 8, .ground = g, .tris = &frames, .marks = &marks };
     const r = try gpa.alloc(Relief, 6 * 8);
@@ -668,8 +663,8 @@ test "the kite and sorter materials sit after the older ones and shade inside th
         for (&tris) |*tri| for (&tri.v, 0..) |*v, j| {
             v.n = .{ -0.9 + 0.6 * @as(f32, @floatFromInt(j)), -0.3, 0.4 };
         };
-        var frames = [_][]Tri{&tris};
-        var marks = [_][]Mark{&.{}};
+        var frames = [_][]Shot.Tri{&tris};
+        var marks = [_][]Shot.Mark{&.{}};
         const shot: Shot = .{ .w = 8, .h = 8, .tris = &frames, .marks = &marks };
         const px = try render(arena.allocator(), shot, .{});
         for (px[2 * 8 + 2 .. 2 * 8 + 6]) |c| {
@@ -686,18 +681,18 @@ test "materials added later leave the older ones' output byte equal (base 19f207
         "skin", "plate", "lamp",  "lamp_hot", "lamp_off", "joint",
         "rust", "shell", "metal", "pupil",    "moss",     "claw",
     };
-    var tris: [names.len]Tri = undefined;
+    var tris: [names.len]Shot.Tri = undefined;
     for (names, &tris, 0..) |n, *tri, i| {
         const x: f32 = @floatFromInt(1 + (i % 6) * 3);
         const y: f32 = @floatFromInt(1 + (i / 6) * 4);
         const nz: f32 = @as(f32, @floatFromInt(i)) / 12.0;
-        const a: Vertex = .{ .x = x, .y = y, .d = nz, .n = .{ -0.5 + nz, -0.6, 0.4 + nz } };
-        const b: Vertex = .{ .x = x + 3.5, .y = y + 0.25, .d = nz, .n = .{ 0.3, -0.2, 0.9 } };
-        const c: Vertex = .{ .x = x + 0.5, .y = y + 3.5, .d = nz, .n = .{ -0.9, 0.1, 0.2 } };
+        const a: Shot.Vertex = .{ .x = x, .y = y, .d = nz, .n = .{ -0.5 + nz, -0.6, 0.4 + nz } };
+        const b: Shot.Vertex = .{ .x = x + 3.5, .y = y + 0.25, .d = nz, .n = .{ 0.3, -0.2, 0.9 } };
+        const c: Shot.Vertex = .{ .x = x + 0.5, .y = y + 3.5, .d = nz, .n = .{ -0.9, 0.1, 0.2 } };
         tri.* = .{ .part = @intCast(i), .mat = material_index(n).?, .v = .{ a, b, c } };
     }
-    var frames = [_][]Tri{&tris};
-    var marks = [_][]Mark{&.{}};
+    var frames = [_][]Shot.Tri{&tris};
+    var marks = [_][]Shot.Mark{&.{}};
     const shot: Shot = .{ .w = 22, .h = 10, .tris = &frames, .marks = &marks };
     const px = try render(arena.allocator(), shot, .{ .check = .off });
     const want = "0111111111111111111000" ++ "1777999fff999333bbb100" ++
@@ -709,9 +704,9 @@ test "materials added later leave the older ones' output byte equal (base 19f207
 
 fn arm_scene(gpa: std.mem.Allocator, plate: []const u8, joint: []const u8) ![]u8 {
     const names = [_][]const u8{ plate, "shell", joint, "moss", plate, "pupil", joint, plate };
-    var frames: [2][]Tri = undefined;
+    var frames: [2][]Shot.Tri = undefined;
     for (&frames, 0..) |*fr, f| {
-        fr.* = try gpa.alloc(Tri, names.len * 2);
+        fr.* = try gpa.alloc(Shot.Tri, names.len * 2);
         const lean: f32 = @floatFromInt(f);
         for (names, 0..) |n, i| {
             const x: f32 = @floatFromInt(1 + i % 4 * 4);
@@ -728,7 +723,7 @@ fn arm_scene(gpa: std.mem.Allocator, plate: []const u8, joint: []const u8) ![]u8
             }
         }
     }
-    var marks = [_][]Mark{ &.{}, &.{} };
+    var marks = [_][]Shot.Mark{ &.{}, &.{} };
     const shot: Shot = .{ .w = 24, .h = 16, .tris = &frames, .marks = &marks };
     return render(gpa, shot, .{});
 }
@@ -760,12 +755,12 @@ test "px the recolored ones enclose or lend their color to go with them" {
     var px: [2][]u8 = undefined;
     const arms = [2][2][]const u8{ .{ "plate", "boots" }, .{ "plate_violet", "joint_violet" } };
     for (arms, &px) |arm, *out| {
-        var tris: [6]Tri = undefined;
+        var tris: [6]Shot.Tri = undefined;
         tris[0..2].* = square(0, material_index(arm[0]).?, 1, 1, 11, 9, 0);
         tris[2..4].* = square(1, material_index("skin").?, 3, 3, 4, 5, 0.1);
         tris[4..6].* = square(2, material_index(arm[1]).?, 7, 4, 8, 5, 0.1);
-        var frames = [_][]Tri{&tris};
-        var marks = [_][]Mark{&.{}};
+        var frames = [_][]Shot.Tri{&tris};
+        var marks = [_][]Shot.Mark{&.{}};
         out.* = try render(gpa, .{ .w = 12, .h = 10, .tris = &frames, .marks = &marks }, .{});
     }
     for ([_]usize{ 3 * 12 + 3, 4 * 12 + 3, 4 * 12 + 7 }) |i| {
@@ -774,12 +769,12 @@ test "px the recolored ones enclose or lend their color to go with them" {
     }
 }
 
-fn slab(part: u16, mat: u8, x0: f32, x1: f32, near_left: f32, near_right: f32) [2]Tri {
+fn slab(part: u16, mat: u8, x0: f32, x1: f32, near_left: f32, near_right: f32) [2]Shot.Tri {
     const n: [3]f32 = .{ 0, -1, 0 };
-    const a: Vertex = .{ .x = x0, .y = 1, .d = near_left, .n = n };
-    const b: Vertex = .{ .x = x1, .y = 1, .d = near_right, .n = n };
-    const c: Vertex = .{ .x = x1, .y = 9, .d = near_right, .n = n };
-    const e: Vertex = .{ .x = x0, .y = 9, .d = near_left, .n = n };
+    const a: Shot.Vertex = .{ .x = x0, .y = 1, .d = near_left, .n = n };
+    const b: Shot.Vertex = .{ .x = x1, .y = 1, .d = near_right, .n = n };
+    const c: Shot.Vertex = .{ .x = x1, .y = 9, .d = near_right, .n = n };
+    const e: Shot.Vertex = .{ .x = x0, .y = 9, .d = near_left, .n = n };
     return .{
         .{ .part = part, .mat = mat, .v = .{ a, b, c } },
         .{ .part = part, .mat = mat, .v = .{ a, c, e } },
@@ -791,13 +786,13 @@ test "structure: a detached part is an island naming its part, unless it is a fr
     var arena = std.heap.ArenaAllocator.init(t.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    const parts = [_]Part{ .{ .name = "body" }, .{ .name = "ball" } };
+    const parts = [_]Shot.Part{ .{ .name = "body" }, .{ .name = "ball" } };
     for ([_][]const u8{ "skin", "puff" }) |ball| {
-        var tris: [4]Tri = undefined;
+        var tris: [4]Shot.Tri = undefined;
         tris[0..2].* = square(0, material_index("skin").?, 1, 1, 8, 9, 0);
         tris[2..4].* = square(1, material_index(ball).?, 11, 3, 14, 6, 0);
-        var frames = [_][]Tri{&tris};
-        var marks = [_][]Mark{&.{}};
+        var frames = [_][]Shot.Tri{&tris};
+        var marks = [_][]Shot.Mark{&.{}};
         const shot: Shot = .{ .w = 16, .h = 10, .tris = &frames, .marks = &marks, .parts = &parts };
         var problems: std.ArrayList(Problem) = .empty;
         _ = try render(gpa, shot, .{ .check = .{ .into = &problems } });
@@ -820,15 +815,15 @@ test "structure: two parts of one material crossing draw a seam; welded they gro
     defer arena.deinit();
     const gpa = arena.allocator();
     const bark = material_index("bark").?;
-    const loose = [_]Part{ .{ .name = "trunk" }, .{ .name = "bough" } };
-    const welded = [_]Part{ .{ .name = "trunk", .weld = 1 }, .{ .name = "bough", .weld = 1 } };
+    const loose = [_]Shot.Part{ .{ .name = "trunk" }, .{ .name = "bough" } };
+    const welded = [_]Shot.Part{ .{ .name = "trunk", .weld = 1 }, .{ .name = "bough", .weld = 1 } };
     const ramp_dark = materials[bark].ramp[0];
-    for ([_][]const Part{ &loose, &welded }) |parts| {
-        var tris: [4]Tri = undefined;
+    for ([_][]const Shot.Part{ &loose, &welded }) |parts| {
+        var tris: [4]Shot.Tri = undefined;
         tris[0..2].* = slab(0, bark, 1, 11, -15, 15);
         tris[2..4].* = square(1, bark, 1, 1, 11, 9, 0);
-        var frames = [_][]Tri{&tris};
-        var marks = [_][]Mark{&.{}};
+        var frames = [_][]Shot.Tri{&tris};
+        var marks = [_][]Shot.Mark{&.{}};
         const shot: Shot = .{ .w = 12, .h = 10, .tris = &frames, .marks = &marks, .parts = parts };
         var problems: std.ArrayList(Problem) = .empty;
         const px = try render(gpa, shot, .{ .check = .{ .into = &problems } });
@@ -854,12 +849,12 @@ test "structure: a welded part in front of another keeps its line, it is a real 
     defer arena.deinit();
     const gpa = arena.allocator();
     const bark = material_index("bark").?;
-    const welded = [_]Part{ .{ .name = "trunk", .weld = 1 }, .{ .name = "bough", .weld = 1 } };
-    var tris: [4]Tri = undefined;
+    const welded = [_]Shot.Part{ .{ .name = "trunk", .weld = 1 }, .{ .name = "bough", .weld = 1 } };
+    var tris: [4]Shot.Tri = undefined;
     tris[0..2].* = square(0, bark, 1, 1, 11, 9, 0);
     tris[2..4].* = slab(1, bark, 4, 8, -1, 12);
-    var frames = [_][]Tri{&tris};
-    var marks = [_][]Mark{&.{}};
+    var frames = [_][]Shot.Tri{&tris};
+    var marks = [_][]Shot.Mark{&.{}};
     const shot: Shot = .{ .w = 12, .h = 10, .tris = &frames, .marks = &marks, .parts = &welded };
     var problems: std.ArrayList(Problem) = .empty;
     const px = try render(gpa, shot, .{ .check = .{ .into = &problems } });

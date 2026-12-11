@@ -1,10 +1,9 @@
 //! the night: fireflies, the lit window glass and the colours of lamps and windows
-
-const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
-const View = @import("../View.zig");
+const View = @import("../../View.zig");
 const lighting = @import("../../world/lighting.zig");
 const cull = @import("engine").cull;
+const engine = @import("engine");
 
 pub const max_fireflies = 8;
 
@@ -50,15 +49,20 @@ pub fn fireflies(game: *const Game, look: View, out: *[max_fireflies][2]f32) [][
     return out[0..n];
 }
 
-pub fn window_glass(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
+pub fn window_glass(
+    out: []engine.frame.Sprite,
+    game: *const Game,
+    cam: [2]f32,
+    view: [2]f32,
+) usize {
     if (lighting.by_night(0xff, game.hour()) < glass_from) return 0;
     var n: usize = 0;
     for (game.overworld.houses) |house| for (house.windows) |win| {
         if (win.tiles == 0) continue;
         const x = house.at[0] + @as(f32, @floatFromInt(win.x));
         const y = house.at[1] + @as(f32, @floatFromInt(win.y));
-        const cell = art.glowing(art.cell(win.tx, win.ty));
-        const s = art.flat(art.sprite(x, y, cell, 1, win.tiles));
+        const cell = engine.cell.glowing(engine.cell.at(win.tx, win.ty));
+        const s = engine.cell.flat(engine.cell.sprite(x, y, cell, 1, win.tiles));
         if (!cull.visible(s, cam, view)) continue;
         if (n == out.len) return n;
         out[n] = s;

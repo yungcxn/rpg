@@ -1,11 +1,10 @@
 //! the leopard on the world: a thump and dust where a bound lands and pushes, its eyes at night
-
-const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
 const overworld = @import("../../world/overworld.zig");
 const lighting = @import("../../world/lighting.zig");
-const Bound = @import("../../player/Player/Bound.zig");
+const Bound = @import("../../player/Bound.zig");
 const Particles = @import("../world/Particles.zig");
+const engine = @import("engine");
 
 // the eyes' light: sand, small, at the head (cell row 19 of 48 is 28 px over the feet)
 const eyes_up = 28;
@@ -25,11 +24,11 @@ pub fn step(game: *Game) void {
     }
 }
 
-pub fn light(game: *const Game, me: art.Sprite) ?art.Light {
+pub fn light(game: *const Game, me: engine.frame.Sprite) ?engine.frame.Light {
     const p = &game.player;
     if (p.form != .leopard or p.mode == .morph) return null;
     return .{
-        .x = me.x + art.tile_px / 2,
+        .x = me.x + engine.frame.tile_px / 2,
         .y = overworld.bottom(me) - 1,
         .radius = eyes_radius,
         .color = lighting.by_night(eyes_color, game.hour()),

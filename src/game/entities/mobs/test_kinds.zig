@@ -2,20 +2,19 @@
 
 const std = @import("std");
 const vecmath = @import("engine").vecmath;
-const mobs = @import("Mobs.zig");
+const Mobs = @import("../Mobs.zig");
 const grid = @import("../../world/overworld/grid.zig");
 
-const Mobs = mobs.Mobs;
-const Kind = mobs.Kind;
-const State = mobs.State;
-const Hit = mobs.Hit;
-const Event = mobs.Event;
-const max = mobs.max;
-const open_ticks = mobs.open_ticks;
-const call_ticks = mobs.call_ticks;
+const Kind = Mobs.Kind;
+const State = Mobs.State;
+const Hit = Mobs.Hit;
+const Event = Mobs.Event;
+const max = Mobs.max;
+const open_ticks = Mobs.open_ticks;
+const call_ticks = Mobs.call_ticks;
 const kind_row = @import("kinds.zig").kind_row;
-const scatter_ticks = mobs.scatter_ticks;
-const kinds = mobs.kinds;
+const scatter_ticks = Mobs.scatter_ticks;
+const kinds = Mobs.kinds;
 const grazer = kinds.get(.grazer);
 
 const open_field: grid.Solid = @splat(false);

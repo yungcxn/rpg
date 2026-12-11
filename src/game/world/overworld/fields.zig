@@ -1,7 +1,6 @@
 //! flora fields, forests, decor and hatch clusters over the builder
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const flora = @import("../flora.zig");
 const grid = @import("grid.zig");
 const Builder = @import("Builder.zig");
@@ -12,6 +11,8 @@ const tile_px = grid.tile_px;
 const forest_band = grid.forest_band;
 const max_props = Builder.max_props;
 const bake = @import("bake.zig");
+const art_ground = @import("../../art/ground.zig");
+const engine = @import("engine");
 
 const patch_h = 2 * tile_px;
 const patch_rows = 18;
@@ -27,7 +28,7 @@ const nudge_span = 7;
 const hatch_radius_salt = 7919;
 const hatch_gap_salt = 104729;
 
-pub fn flower_field(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, m: art.flora.Mix) void {
+pub fn flower_field(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, m: art_ground.flora.Mix) void {
     var ty = y0;
     while (ty <= y1) : (ty += 1) {
         var tx = x0;
@@ -45,15 +46,15 @@ pub fn flower_field(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, m: art.flor
         var x = left - @as(i32, @intCast(row % 2)) * tile_px;
         while (x < right) {
             const r = bake.hash(@bitCast(x), @bitCast(y));
-            const i = r % art.flora.patch_w.len;
-            const pw = @as(i32, art.flora.patch_w[i]) * tile_px;
+            const i = r % art_ground.flora.patch_w.len;
+            const pw = @as(i32, art_ground.flora.patch_w[i]) * tile_px;
             const jx = @as(i32, @intCast(r / 4 % jitter_span)) - jitter_span / 2;
             const jy = @as(i32, @intCast(r / 36 % 5)) - 2;
             const px = std.math.clamp(x + jx, left, right - pw);
             const py = std.math.clamp(y + jy, y0 * tile_px, bottom_px - patch_h);
             if (pw <= right - left) {
-                b.prop(0, 0, art.flora.patch(m, i), @intCast(@divTrunc(pw, tile_px)), 2);
-                b.props[b.n_props - 1] = art.flat(b.props[b.n_props - 1]);
+                b.prop(0, 0, art_ground.flora.patch(m, i), @intCast(@divTrunc(pw, tile_px)), 2);
+                b.props[b.n_props - 1] = engine.cell.flat(b.props[b.n_props - 1]);
                 b.props[b.n_props - 1].x = @floatFromInt(px);
                 b.props[b.n_props - 1].y = @floatFromInt(py);
             }
@@ -62,7 +63,14 @@ pub fn flower_field(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, m: art.flor
     }
 }
 
-pub fn tall_field(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, kind: art.flora.Plant) void {
+pub fn tall_field(
+    b: *Builder,
+    x0: i32,
+    y0: i32,
+    x1: i32,
+    y1: i32,
+    kind: art_ground.flora.Plant,
+) void {
     var y = y0;
     while (y <= y1) : (y += 1) {
         var x = x0;
@@ -70,7 +78,7 @@ pub fn tall_field(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, kind: art.flo
     }
 }
 
-pub fn tall_plant(b: *Builder, x: i32, y: i32, kind: art.flora.Plant) void {
+pub fn tall_plant(b: *Builder, x: i32, y: i32, kind: art_ground.flora.Plant) void {
     b.require_free(x, y);
     b.tall[@intCast(y)][@intCast(x)] = kind;
     if (b.n_props == max_props) Builder.fail("too many props", .{});
@@ -78,8 +86,8 @@ pub fn tall_plant(b: *Builder, x: i32, y: i32, kind: art.flora.Plant) void {
     b.n_props += 1;
 }
 
-pub fn ramp_tree(b: *Builder, x: i32, y: i32, r: art.flora.Ramp) void {
-    rooted(b, x, y, art.flora.trees.get(r), 2, 4);
+pub fn ramp_tree(b: *Builder, x: i32, y: i32, r: art_ground.flora.Ramp) void {
+    rooted(b, x, y, art_ground.flora.trees.get(r), 2, 4);
 }
 
 pub fn rooted(b: *Builder, x: i32, y: i32, c: u32, tw: u8, th: u8) void {
@@ -104,7 +112,7 @@ pub fn forest(b: *Builder) void {
             const edge = x < forest_band or trunk < forest_band or
                 x >= w - forest_band or trunk >= h - forest_band;
             const south = trunk >= h - forest_band and x >= forest_band and x < w - forest_band;
-            if (edge and !south) b.prop(x, y, art.props.forest, 2, 4);
+            if (edge and !south) b.prop(x, y, art_ground.props.forest, 2, 4);
         }
         if (y + 3 >= h - forest_band) south_row(b, y);
     }
@@ -116,18 +124,18 @@ const Group = struct { cell: u32, w: u8, h: u8 };
 // crowns touch (the user 2026-12-06: a forest reads as a mass, no air between the trunks).
 // The row the meadow sees has only crowns that reach low: bare birch stems stand deeper in.
 const edge_groups = [_]Group{
-    .{ .cell = art.props.tree, .w = 2, .h = 4 },
-    .{ .cell = art.flora.pine_pair, .w = 4, .h = 4 },
-    .{ .cell = art.props.tree, .w = 2, .h = 4 },
-    .{ .cell = art.flora.pine_three, .w = 5, .h = 5 },
-    .{ .cell = art.flora.pine, .w = 2, .h = 4 },
-    .{ .cell = art.flora.pine_birch, .w = 5, .h = 5 },
-    .{ .cell = art.props.tree, .w = 2, .h = 4 },
-    .{ .cell = art.flora.pine_pair, .w = 4, .h = 4 },
+    .{ .cell = art_ground.props.tree, .w = 2, .h = 4 },
+    .{ .cell = art_ground.flora.pine_pair, .w = 4, .h = 4 },
+    .{ .cell = art_ground.props.tree, .w = 2, .h = 4 },
+    .{ .cell = art_ground.flora.pine_three, .w = 5, .h = 5 },
+    .{ .cell = art_ground.flora.pine, .w = 2, .h = 4 },
+    .{ .cell = art_ground.flora.pine_birch, .w = 5, .h = 5 },
+    .{ .cell = art_ground.props.tree, .w = 2, .h = 4 },
+    .{ .cell = art_ground.flora.pine_pair, .w = 4, .h = 4 },
 };
 const inner_groups = edge_groups ++ [_]Group{
-    .{ .cell = art.flora.birch_pair, .w = 3, .h = 4 },
-    .{ .cell = art.flora.birch, .w = 2, .h = 4 },
+    .{ .cell = art_ground.flora.birch_pair, .w = 3, .h = 4 },
+    .{ .cell = art_ground.flora.birch, .w = 2, .h = 4 },
 };
 
 // a group steps one column less than its width, so its crown runs into the next one
@@ -164,8 +172,8 @@ pub fn undergrowth(b: *Builder) void {
         if (b.occupied(x, y) or b.solid[@intCast(y)][@intCast(x)]) continue;
         if (wide == 2 and (b.occupied(x + 1, y) or b.solid[@intCast(y)][@intCast(x + 1)])) continue;
         const c = if (r < bramble_pct)
-            art.flora.brambles[r % art.flora.brambles.len]
-        else if (r < stump_pct) art.flora.stump else art.flora.log;
+            art_ground.flora.brambles[r % art_ground.flora.brambles.len]
+        else if (r < stump_pct) art_ground.flora.stump else art_ground.flora.log;
         b.prop(x, y, c, @intCast(wide), 1);
         b.set_solid(x, y);
         if (wide == 2) b.set_solid(x + 1, y);
@@ -176,28 +184,28 @@ pub fn undergrowth(b: *Builder) void {
 pub fn decorate(b: *Builder) void {
     hatch_clusters(b);
     for (0..h) |y| for (0..w) |x| {
-        if (b.kind[y][x] != .grass or b.solid[y][x] or b.over[y][x] != art.empty) continue;
+        if (b.kind[y][x] != .grass or b.solid[y][x] or b.over[y][x] != engine.cell.empty) continue;
         if (b.occupied(@intCast(x), @intCast(y))) continue;
         const r = bake.hash(@intCast(x), @intCast(y)) % 100;
         const c = if (r < hatch_lone)
-            art.decor.tall_grass
+            art_ground.decor.tall_grass
         else if (r < 6)
             continue
         else if (r < 10)
-            art.decor.sprout
+            art_ground.decor.sprout
         else if (r < 13)
-            art.decor.flowers[r % art.decor.flowers.len]
+            art_ground.decor.flowers[r % art_ground.decor.flowers.len]
         else
             continue;
         b.prop(@intCast(x), @intCast(y), c, 1, 1);
-        b.props[b.n_props - 1] = art.flat(b.props[b.n_props - 1]);
+        b.props[b.n_props - 1] = engine.cell.flat(b.props[b.n_props - 1]);
     };
 }
 
 pub fn hatch_clusters(b: *Builder) void {
     var under_patch: [h][w]bool = @splat(@splat(false));
     for (b.props[0..b.n_props]) |s| {
-        const size: art.Size = @bitCast(s.size);
+        const size: engine.frame.Size = @bitCast(s.size);
         if (!size.flat or (size.w == 1 and size.h == 1)) continue;
         const x0: usize = @intFromFloat(@max(0, s.x / tile_px));
         const y0: usize = @intFromFloat(@max(0, s.y / tile_px));
@@ -259,12 +267,12 @@ pub fn hatch_at(b: *Builder, under: *const [h][w]bool, x: i32, y: i32) void {
         if (tx >= w or ty >= h) return;
         const ux: usize = @intCast(tx);
         const uy: usize = @intCast(ty);
-        if (b.kind[uy][ux] != .grass or b.solid[uy][ux] or b.over[uy][ux] != art.empty or
+        if (b.kind[uy][ux] != .grass or b.solid[uy][ux] or b.over[uy][ux] != engine.cell.empty or
             b.tall[uy][ux] != .none or under[uy][ux]) return;
         if (b.occupied(tx, ty)) return;
     };
-    b.prop(0, 0, art.decor.tall_grass, 1, 1);
-    b.props[b.n_props - 1] = art.flat(b.props[b.n_props - 1]);
+    b.prop(0, 0, art_ground.decor.tall_grass, 1, 1);
+    b.props[b.n_props - 1] = engine.cell.flat(b.props[b.n_props - 1]);
     b.props[b.n_props - 1].x = @floatFromInt(x);
     b.props[b.n_props - 1].y = @floatFromInt(y);
 }

@@ -2,13 +2,14 @@
 
 const std = @import("std");
 const t = std.testing;
-const art = @import("../../art/art.zig");
 const overworld = @import("../../world/overworld.zig");
-const Player = @import("../../player/Player.zig");
+const Player = @import("../../Player.zig");
 const Game = @import("../../Game.zig");
 const Sfx = @import("../../audio/sfx.zig").Sfx;
 const VampireChange = @import("VampireChange.zig");
 const util = @import("../test_util.zig");
+const art_vampire = @import("../../art/forms/vampire.zig");
+const engine = @import("engine");
 
 const Seen = struct {
     sounds: std.EnumSet(Sfx) = .empty,
@@ -55,11 +56,11 @@ test "the blood-ring changes into the vampire over the slow flash flare and sink
     try t.expectEqual(Player.FormId.vampire, g.player.morph_to);
     const in = watch(&g);
     try t.expectEqual(Player.FormId.vampire, g.player.form);
-    try t.expectEqual(art.ticks_of(&art.vampire.change_in) - 1, in.ticks);
+    try t.expectEqual(engine.Strip.ticks_of(&art_vampire.change_in) - 1, in.ticks);
     for (VampireChange.in_cues) |c| try t.expect(in.sounds.contains(c.sfx));
     try t.expect(!in.sounds.contains(.morph_in) and !in.sounds.contains(.vamp_out_heart));
     try t.expect(in.flash_lit and in.eyes_lit and in.mist > 0 and in.blood > 0 and in.shook);
-    try t.expectEqual(@as(usize, art.vampire.morph.frames), in.frames.count());
+    try t.expectEqual(@as(usize, art_vampire.morph.frames), in.frames.count());
 
     g.step(util.press(.morph));
     try t.expectEqual(Player.FormId.human, g.player.morph_to);
@@ -69,7 +70,7 @@ test "the blood-ring changes into the vampire over the slow flash flare and sink
     for (VampireChange.out_cues) |c| try t.expect(out.sounds.contains(c.sfx));
     try t.expect(!out.sounds.contains(.morph_out) and !out.sounds.contains(.vamp_in_flare));
     try t.expect(out.flash_lit and !out.eyes_lit and out.mist > 0 and out.blood == 0);
-    try t.expect(!out.frames.isSet(@backingInt(art.vampire.Frame.flare)));
+    try t.expect(!out.frames.isSet(@backingInt(art_vampire.Frame.flare)));
 }
 
 test "the vampire's change is untouchable and the wolf's change keeps its own cues" {

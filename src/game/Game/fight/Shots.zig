@@ -7,7 +7,7 @@ const vecmath = @import("engine").vecmath;
 const sfx = @import("../../audio/sfx.zig");
 const particles = @import("../../fx/particles.zig");
 const overworld = @import("../../world/overworld.zig");
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const combat = @import("../../fight/combat.zig");
 const Game = @import("../../Game.zig");
 const Hits = @import("Hits.zig");
@@ -170,8 +170,8 @@ fn ramp(comptime from: f32, comptime to: f32, comptime ticks: usize) [ticks]f32 
 }
 
 /// the bodies a shot already hit: mob i at bit i, the dummy at `dummy_bit`
-const Struck = std.bit_set.Integer(mob.max + 1);
-const dummy_bit = mob.max;
+const Struck = std.bit_set.Integer(Mobs.max + 1);
+const dummy_bit = Mobs.max;
 
 n: usize = 0,
 kind: [max]Kind = undefined,

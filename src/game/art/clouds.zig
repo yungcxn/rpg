@@ -1,7 +1,8 @@
 //! sheet cells of the clouds: 8 px dither patches (agent/workfiles/art/clouds.txt)
 
+const engine = @import("engine");
+
 const palette = @import("palette");
-const cell = @import("engine").cell.cell;
 
 // the patches' block: each tile holds an 8 px patch in its top left; row k is frame k, the
 // pattern slid 2 px further west
@@ -16,5 +17,5 @@ pub const Look = struct { first: u8, levels: u8, tint: palette.Color };
 
 // the patch of `look` at `level` (1..levels) in frame `frame`
 pub fn patch(look: Look, level: u8, frame: u8) u32 {
-    return cell(col + look.first + level - 1, row + frame);
+    return engine.cell.at(col + look.first + level - 1, row + frame);
 }

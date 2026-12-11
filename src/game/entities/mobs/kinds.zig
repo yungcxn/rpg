@@ -4,7 +4,7 @@ const std = @import("std");
 const status = @import("../../fight/status.zig");
 const sight = @import("../../world/overworld/grid.zig").sight;
 const types = @import("types.zig");
-const band_padding_px = @import("Mobs.zig").band_padding_px;
+const band_padding_px = @import("../Mobs.zig").band_padding_px;
 
 const Kind = types.Kind;
 

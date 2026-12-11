@@ -1,9 +1,11 @@
 //! glyph sprites of text: markup, word wrap, typing, static, glint and wave
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const dialogue = @import("../../ui/dialogue.zig");
 const text = @import("../../ui/text.zig");
+const art_font = @import("../../art/font.zig");
+const art_hud = @import("../../art/hud.zig");
+const engine = @import("engine");
 
 const drop_ticks = 2;
 
@@ -19,8 +21,8 @@ const wave_len = 2;
 pub const wave_every = 16;
 
 pub const Ink = struct {
-    plain: art.font.Face = .plain,
-    bold: art.font.Face = .bold,
+    plain: art_font.Face = .plain,
+    bold: art_font.Face = .bold,
     tick: u32 = 0,
     typing: ?Typing = null,
     scroll: u8 = 0,
@@ -28,7 +30,7 @@ pub const Ink = struct {
 
 pub const Typing = struct { ticks: u32, voice: dialogue.Voice, pace: dialogue.Pace = .{} };
 
-pub fn text_at(out: []art.Sprite, words: []const u8, x: f32, y: f32, setting: Ink) usize {
+pub fn text_at(out: []engine.frame.Sprite, words: []const u8, x: f32, y: f32, setting: Ink) usize {
     var n: usize = 0;
     var style: text.Style = .plain;
     var row: u8 = 0;
@@ -57,12 +59,12 @@ pub fn text_at(out: []art.Sprite, words: []const u8, x: f32, y: f32, setting: In
             style = text.toggle(style, marker);
             continue;
         }
-        const glyph_id = art.glyph_index(ch) orelse continue;
+        const glyph_id = art_font.glyph_index(ch) orelse continue;
         const plain_gild = style == .plain and setting.plain == .gild;
         const width_style: text.Style = if (plain_gild) .bold else style;
         const put = pen.put(text.width(glyph_id, width_style), style);
         const glyph_x = word_x + @as(f32, @floatFromInt(put));
-        const row_px = @as(u32, row) * art.font.line;
+        const row_px = @as(u32, row) * art_font.line;
         const row_y = y + @as(f32, @floatFromInt(row_px)) - @as(f32, @floatFromInt(setting.scroll));
         glyph_count += 1;
         if (setting.scroll > 4 * @as(u32, row) + 2) continue;
@@ -70,8 +72,8 @@ pub fn text_at(out: []art.Sprite, words: []const u8, x: f32, y: f32, setting: In
             if (setting.typing.?.voice != .machine or ahead == static_ahead) break;
             ahead += 1;
             const static_at = setting.tick / static_ticks + @as(u32, @intCast(glyph_count));
-            const static_frame = static_at % art.static.len;
-            out[n] = art.hud(glyph_x, row_y, art.static[static_frame]);
+            const static_frame = static_at % art_hud.static.len;
+            out[n] = engine.cell.hud(glyph_x, row_y, art_hud.static[static_frame]);
             n += 1;
             continue;
         }
@@ -87,14 +89,14 @@ pub fn text_at(out: []art.Sprite, words: []const u8, x: f32, y: f32, setting: In
             },
             .cursive => {
                 face = .cursive;
-                draw_x -= art.font.cursive_lead;
+                draw_x -= art_font.cursive_lead;
                 const wave = @mod(@as(i64, setting.tick / wave_step) - glyph_count, wave_every);
                 if (wave < wave_len) draw_y -= text.wave_rise;
             },
         }
         const person = setting.typing != null and setting.typing.?.voice == .person;
         if (person and age.? < drop_ticks) draw_y += text.drop_px;
-        out[n] = art.hud(draw_x, draw_y, art.glyph(glyph_id, face));
+        out[n] = engine.cell.hud(draw_x, draw_y, art_font.glyph(glyph_id, face));
         n += 1;
     }
 
@@ -103,25 +105,25 @@ pub fn text_at(out: []art.Sprite, words: []const u8, x: f32, y: f32, setting: In
 
 test "text: words where the pen puts them, cursive leaning left, markers drawn as nothing" {
     const t = std.testing;
-    var buf: [16]art.Sprite = undefined;
+    var buf: [16]engine.frame.Sprite = undefined;
     const n = text_at(&buf, "Ab _cd_ e", 10, 20, .{});
     try t.expectEqual(@as(usize, 5), n);
-    const a = art.glyph_index('A').?;
-    const b = art.glyph_index('b').?;
-    const c = art.glyph_index('c').?;
+    const a = art_font.glyph_index('A').?;
+    const b = art_font.glyph_index('b').?;
+    const c = art_font.glyph_index('c').?;
     try t.expectEqual(@as(f32, 10), buf[0].x);
-    try t.expectEqual(10 + @as(f32, @floatFromInt(art.font.upright[a] + text.gap)), buf[1].x);
+    try t.expectEqual(10 + @as(f32, @floatFromInt(art_font.upright[a] + text.gap)), buf[1].x);
     const word2 = 10 + @as(f32, @floatFromInt(text.line_px("Ab") + text.space));
-    try t.expectEqual(word2 - art.font.cursive_lead, buf[2].x);
-    try t.expectEqual(art.glyph(c, .cursive), buf[2].cell);
-    try t.expectEqual(art.glyph(b, .plain), buf[1].cell);
+    try t.expectEqual(word2 - art_font.cursive_lead, buf[2].x);
+    try t.expectEqual(art_font.glyph(c, .cursive), buf[2].cell);
+    try t.expectEqual(art_font.glyph(b, .plain), buf[1].cell);
     const word3 = word2 + @as(f32, @floatFromInt(text.line_px("_cd_") + text.space));
     try t.expectEqual(word3, buf[4].x);
 }
 
 test "text: a person's letters drop in, a mob's static runs ahead, a turn scrolls out" {
     const t = std.testing;
-    var buf: [32]art.Sprite = undefined;
+    var buf: [32]engine.frame.Sprite = undefined;
     const person: Ink = .{ .typing = .{ .ticks = 2 * dialogue.letter_ticks, .voice = .person } };
     const shown = text_at(&buf, "Hello", 0, 0, person);
     try t.expectEqual(@as(usize, 2), shown);
@@ -130,11 +132,11 @@ test "text: a person's letters drop in, a mob's static runs ahead, a turn scroll
     const mob: Ink = .{ .typing = .{ .ticks = dialogue.letter_ticks, .voice = .machine } };
     const n = text_at(&buf, "Clunk sold", 0, 0, mob);
     try t.expectEqual(@as(usize, 1 + static_ahead), n);
-    for (buf[1..n]) |s| try t.expect(std.mem.indexOfScalar(u32, &art.static, s.cell) != null);
+    for (buf[1..n]) |s| try t.expect(std.mem.indexOfScalar(u32, &art_hud.static, s.cell) != null);
     const page = "One\nTwo\nSix";
     try t.expectEqual(@as(usize, 9), text_at(&buf, page, 0, 0, .{ .scroll = 2 }));
     try t.expectEqual(@as(usize, 6), text_at(&buf, page, 0, 0, .{ .scroll = 4 }));
-    try t.expectEqual(@as(f32, art.font.line - 4), buf[0].y);
+    try t.expectEqual(@as(f32, art_font.line - 4), buf[0].y);
 }
 
 test "fit's extent of every look matches the px these sprites draw" {
@@ -143,7 +145,7 @@ test "fit's extent of every look matches the px these sprites draw" {
         "Ag", "Hello, _world_ and *bold*", "Grain\nAgainst", "x _y_z", "*Feather*weight _j_",
     };
     const looks = [_]fit.Look{ .{}, .{ .plain = .gild }, .{ .plain = .dark }, .{ .drop = true } };
-    var buf: [64]art.Sprite = undefined;
+    var buf: [64]engine.frame.Sprite = undefined;
     for (looks) |look| for (samples) |sample| {
         const setting: Ink = .{ .plain = look.plain, .bold = look.bold };
         const n = text_at(&buf, sample, 0, 0, setting);

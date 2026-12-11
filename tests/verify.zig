@@ -35,7 +35,7 @@ fn finite_xy(v: [2]f32) Error!void {
 }
 
 fn map_px() [2]f32 {
-    return .{ sim.overworld.w * sim.art.tile_px, sim.overworld.h * sim.art.tile_px };
+    return .{ sim.overworld.w * engine.frame.tile_px, sim.overworld.h * engine.frame.tile_px };
 }
 
 pub fn on_map(g: *const sim.Game) Error!void {
@@ -78,8 +78,8 @@ pub fn bag(g: *const sim.Game) Error!void {
     try bag_of(&g.inventory);
 }
 
-fn bag_of(inv: *const sim.items.Inventory) Error!void {
-    if (inv.len > sim.items.bag_slots) return error.BadBag;
+fn bag_of(inv: *const sim.Inventory) Error!void {
+    if (inv.len > sim.Inventory.bag_slots) return error.BadBag;
     for (inv.count, 0..) |c, i| {
         const used = i < inv.len;
         if (used and (c == 0 or c > sim.items.info.get(inv.item[i]).stack)) return error.BadBag;
@@ -109,7 +109,7 @@ pub fn mobs(g: *const sim.Game) Error!void {
 }
 
 pub fn lights(g: *const sim.Game) Error!void {
-    var buf: [sim.art.max_lights]sim.art.Light = undefined;
+    var buf: [engine.frame.max_lights]engine.frame.Light = undefined;
     const view = [2]f32{ 320, 180 };
     const f = sim.scene.focus(g, .{});
     const cam = [2]f32{ f[0] - view[0] / 2, f[1] - view[1] / 2 };
@@ -142,7 +142,7 @@ test "a mob pushed into a wall is caught" {
             break;
         }
     }
-    const tile: f32 = sim.art.tile_px;
+    const tile: f32 = engine.frame.tile_px;
     const at = [2]f32{
         @as(f32, @floatFromInt(wall % sim.overworld.w)) * tile,
         @as(f32, @floatFromInt(wall / sim.overworld.w)) * tile,
@@ -160,17 +160,17 @@ test "bag ops: add all or nothing, take one, stacks whole, a quickslot only whil
     for (0..8) |seed| {
         var rng: std.Random.DefaultPrng = .init(seed);
         const random = rng.random();
-        var inv: items.Inventory = .{};
+        var inv: sim.Inventory = .{};
         for (0..4000) |_| {
             const item = consumables[random.uintLessThan(usize, consumables.len)];
             const before = inv.count_of(item);
             const stack = items.info.get(item).stack;
             if (random.uintLessThan(u8, 4) == 0) {
-                inv.put_left_at(item, random.uintLessThan(u8, items.quickslots));
+                inv.put_left_at(item, random.uintLessThan(u8, sim.Inventory.quickslots));
                 try std.testing.expectEqual(before, inv.count_of(item));
             } else if (random.boolean()) {
                 const amount = random.uintLessThan(u8, 2 * stack);
-                var room: u16 = (items.bag_slots - @as(u16, inv.len)) * stack;
+                var room: u16 = (sim.Inventory.bag_slots - @as(u16, inv.len)) * stack;
                 for (inv.item[0..inv.len], inv.count[0..inv.len]) |it, n| {
                     if (it == item) room += stack - n;
                 }
@@ -189,8 +189,8 @@ test "bag ops: add all or nothing, take one, stacks whole, a quickslot only whil
 
 test "flat_rect on the real plates: each card plate and the folio box sit inside their art" {
     const info = sim.cards.info_mod;
-    const face_w = 3 * sim.art.tile_px;
-    const face_h = 4 * sim.art.tile_px;
+    const face_w = 3 * engine.frame.tile_px;
+    const face_h = 4 * engine.frame.tile_px;
     for (std.enums.values(sim.cards.Card)) |card| {
         const plate = info.plates.get(card);
         try std.testing.expect(plate.w > 0 and plate.h > 0);
@@ -198,6 +198,6 @@ test "flat_rect on the real plates: each card plate and the folio box sit inside
     }
     const box = info.about_box;
     try std.testing.expect(box.w > 0 and box.h > 0);
-    try std.testing.expect(box.x + box.w <= sim.art.menu_cards.folio_w);
-    try std.testing.expect(box.y + box.h <= sim.art.menu_cards.folio_h);
+    try std.testing.expect(box.x + box.w <= sim.art_menu_cards.folio_w);
+    try std.testing.expect(box.y + box.h <= sim.art_menu_cards.folio_h);
 }

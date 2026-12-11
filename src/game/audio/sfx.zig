@@ -14,6 +14,8 @@ pub const side = @import("engine").Audio.side;
 // a world px offset this far to the side pans as far as sounds go (`widest`)
 const pan_px = 140.0;
 pub const widest = 0.8;
+// the whole mix together, about 3 db down (the user 2026-12-12: "the game overall is really loud")
+pub const volume = 0.7;
 
 // pan of a source `dx` world px right of the listener
 pub fn pan_of(dx: f32) i8 {

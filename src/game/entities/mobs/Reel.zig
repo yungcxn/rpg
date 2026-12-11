@@ -287,8 +287,8 @@ test "two turns of direction crack and stall the drum, one way peens it after th
 }
 
 test "a reel mob winds from behind, pays out from the front, opens on a crack" {
-    const mobs = @import("Mobs.zig");
-    var r = mobs.Mobs.init(&.{.{ 64, 64 }}, &.{.kite});
+    const Mobs = @import("../Mobs.zig");
+    var r = Mobs.init(&.{.{ 64, 64 }}, &.{.kite});
     r.face[0] = .{ 1, 0 };
     const mid = r.middle(0);
     const behind = @Vector(2, f32){ mid[0] - 10, mid[1] };
@@ -324,8 +324,8 @@ test "the wire trails behind at rest, sweeps the facing's wedge only, and only o
 }
 
 test "a kite's sweep meets the player standing in front, not one behind the reel" {
-    const mobs = @import("Mobs.zig");
-    var r = mobs.Mobs.init(&.{.{ 64, 64 }}, &.{.kite});
+    const Mobs = @import("../Mobs.zig");
+    var r = Mobs.init(&.{.{ 64, 64 }}, &.{.kite});
     r.face[0] = .{ 1, 0 };
     r.state[0] = .lunge;
     const m = r.middle(0);

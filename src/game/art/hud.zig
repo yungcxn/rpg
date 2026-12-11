@@ -1,18 +1,17 @@
 //! sheet cells of the hud: hearts, gauges, hand signs and the menu pieces
 
 const engine = @import("engine");
+const std = @import("std");
+const art_sheet = @import("base/sheet.zig");
+const art_font = @import("font.zig");
 
-const cell_file = @import("engine").cell;
 const ink = @import("base/ink.zig");
 
-const cell = cell_file.cell;
-const glowing = cell_file.glowing;
-const empty = cell_file.empty;
 const Cell = engine.frame.Cell;
 
-pub const heart_full = cell(0, 22);
-pub const heart_half = cell(1, 22);
-pub const heart_empty = cell(2, 22);
+pub const heart_full = engine.cell.at(0, 22);
+pub const heart_half = engine.cell.at(1, 22);
+pub const heart_empty = engine.cell.at(2, 22);
 
 pub const plate = struct {
     pub const top = row3(41);
@@ -33,41 +32,51 @@ pub const plate = struct {
     pub const key_h = 10;
 
     fn row3(tx: u8) [3]u32 {
-        return .{ cell(tx, 45), cell(tx + 1, 45), cell(tx + 2, 45) };
+        return .{ engine.cell.at(tx, 45), engine.cell.at(tx + 1, 45), engine.cell.at(tx + 2, 45) };
     }
 };
-pub const cursor = [4]u32{ cell(71, 45), cell(72, 45), cell(73, 45), cell(74, 45) };
+pub const cursor = [4]u32{
+    engine.cell.at(71, 45),
+    engine.cell.at(72, 45),
+    engine.cell.at(73, 45),
+    engine.cell.at(74, 45),
+};
 pub const cursor_px = 5;
-pub const static = [4]u32{ cell(75, 45), cell(76, 45), cell(77, 45), cell(78, 45) };
-pub const separator = cell(79, 45);
-pub const heart_flash = cell(80, 45);
-pub const heart_chips = [2]u32{ cell(81, 45), cell(82, 45) };
+pub const static = [4]u32{
+    engine.cell.at(75, 45),
+    engine.cell.at(76, 45),
+    engine.cell.at(77, 45),
+    engine.cell.at(78, 45),
+};
+pub const separator = engine.cell.at(79, 45);
+pub const heart_flash = engine.cell.at(80, 45);
+pub const heart_chips = [2]u32{ engine.cell.at(81, 45), engine.cell.at(82, 45) };
 pub const weapon_sign = [8][3]u32{
-    .{ cell(83, 45), cell(84, 45), cell(85, 45) },
-    .{ cell(86, 45), cell(87, 45), cell(88, 45) },
-    .{ cell(89, 45), cell(90, 45), cell(91, 45) },
-    .{ cell(98, 45), cell(99, 45), cell(100, 45) },
-    .{ cell(101, 45), cell(102, 45), cell(103, 45) },
-    .{ cell(104, 45), cell(105, 45), cell(106, 45) },
-    .{ cell(92, 45), cell(93, 45), cell(94, 45) },
-    .{ cell(95, 45), cell(96, 45), cell(97, 45) },
+    .{ engine.cell.at(83, 45), engine.cell.at(84, 45), engine.cell.at(85, 45) },
+    .{ engine.cell.at(86, 45), engine.cell.at(87, 45), engine.cell.at(88, 45) },
+    .{ engine.cell.at(89, 45), engine.cell.at(90, 45), engine.cell.at(91, 45) },
+    .{ engine.cell.at(98, 45), engine.cell.at(99, 45), engine.cell.at(100, 45) },
+    .{ engine.cell.at(101, 45), engine.cell.at(102, 45), engine.cell.at(103, 45) },
+    .{ engine.cell.at(104, 45), engine.cell.at(105, 45), engine.cell.at(106, 45) },
+    .{ engine.cell.at(92, 45), engine.cell.at(93, 45), engine.cell.at(94, 45) },
+    .{ engine.cell.at(95, 45), engine.cell.at(96, 45), engine.cell.at(97, 45) },
 };
 pub const pad = struct {
-    pub const cross = cell(90, 84);
-    pub const circle = cell(91, 84);
-    pub const square = cell(92, 84);
-    pub const triangle = cell(93, 84);
-    pub const l1 = cell(94, 84);
-    pub const r1 = cell(95, 84);
-    pub const l2 = cell(96, 84);
-    pub const r2 = cell(97, 84);
-    pub const share = cell(90, 85);
-    pub const options = cell(91, 85);
-    pub const stick = cell(92, 85);
-    pub const dpad_up = cell(93, 85);
-    pub const dpad_down = cell(94, 85);
-    pub const dpad_left = cell(95, 85);
-    pub const dpad_right = cell(96, 85);
+    pub const cross = engine.cell.at(90, 84);
+    pub const circle = engine.cell.at(91, 84);
+    pub const square = engine.cell.at(92, 84);
+    pub const triangle = engine.cell.at(93, 84);
+    pub const l1 = engine.cell.at(94, 84);
+    pub const r1 = engine.cell.at(95, 84);
+    pub const l2 = engine.cell.at(96, 84);
+    pub const r2 = engine.cell.at(97, 84);
+    pub const share = engine.cell.at(90, 85);
+    pub const options = engine.cell.at(91, 85);
+    pub const stick = engine.cell.at(92, 85);
+    pub const dpad_up = engine.cell.at(93, 85);
+    pub const dpad_down = engine.cell.at(94, 85);
+    pub const dpad_left = engine.cell.at(95, 85);
+    pub const dpad_right = engine.cell.at(96, 85);
 
     pub fn width(c: u32) u8 {
         const at: Cell = @bitCast(c);
@@ -76,11 +85,23 @@ pub const pad = struct {
 };
 
 pub const stamina = struct {
-    pub const box = [3]u32{ cell(5, 42), cell(6, 42), cell(7, 42) };
-    pub const fill = [3]u32{ cell(8, 42), cell(9, 42), cell(10, 42) };
-    pub const mana_fill = [3]u32{ cell(11, 42), cell(12, 42), cell(13, 42) };
-    pub const wolf_box = [3]u32{ cell(18, 42), cell(19, 42), cell(20, 42) };
-    pub const wolf_fill = [3]u32{ cell(21, 42), cell(22, 42), cell(23, 42) };
+    pub const box = [3]u32{ engine.cell.at(5, 42), engine.cell.at(6, 42), engine.cell.at(7, 42) };
+    pub const fill = [3]u32{ engine.cell.at(8, 42), engine.cell.at(9, 42), engine.cell.at(10, 42) };
+    pub const mana_fill = [3]u32{
+        engine.cell.at(11, 42),
+        engine.cell.at(12, 42),
+        engine.cell.at(13, 42),
+    };
+    pub const wolf_box = [3]u32{
+        engine.cell.at(18, 42),
+        engine.cell.at(19, 42),
+        engine.cell.at(20, 42),
+    };
+    pub const wolf_fill = [3]u32{
+        engine.cell.at(21, 42),
+        engine.cell.at(22, 42),
+        engine.cell.at(23, 42),
+    };
     pub const width = [3]u8{ 5, 3, 5 };
     pub const middles = 8;
     pub const pieces = middles + 2;
@@ -88,21 +109,45 @@ pub const stamina = struct {
     pub const fill_in = [3]u8{ 1, 0, 0 };
     pub const fill_total = fill_px[0] + middles * fill_px[1] + fill_px[2];
     pub const fill_cut = cuts(70);
-    pub const trail = [3]u32{ cell(78, 44), cell(79, 44), cell(80, 44) };
+    pub const trail = [3]u32{
+        engine.cell.at(78, 44),
+        engine.cell.at(79, 44),
+        engine.cell.at(80, 44),
+    };
     pub const trail_cut = cuts(81);
-    pub const red_box = [3]u32{ cell(89, 44), cell(90, 44), cell(91, 44) };
+    pub const red_box = [3]u32{
+        engine.cell.at(89, 44),
+        engine.cell.at(90, 44),
+        engine.cell.at(91, 44),
+    };
 
     fn cuts(tx: u8) [3][3]u32 {
-        var out: [3][3]u32 = @splat(@splat(empty));
+        var out: [3][3]u32 = @splat(@splat(engine.cell.empty));
         var at = tx;
         for (&out, fill_px) |*kind, n| for (kind[0 .. n - 1]) |*c| {
-            c.* = cell(at, 44);
+            c.* = engine.cell.at(at, 44);
             at += 1;
         };
         return out;
     }
 };
 
-pub const ground_shadow = [2]u32{ cell(0, 45), cell(1, 45) };
-pub const next_arrow = cell(10, 45);
-pub const talk_bubble = glowing(cell(9, 45));
+pub const ground_shadow = [2]u32{ engine.cell.at(0, 45), engine.cell.at(1, 45) };
+pub const next_arrow = engine.cell.at(10, 45);
+pub const talk_bubble = engine.cell.glowing(engine.cell.at(9, 45));
+
+test "every face draws every glyph, every ui piece is drawn" {
+    @setEvalBranchQuota(1_000_000);
+    for (std.enums.values(art_font.Face)) |f| for (0..art_font.chars.len) |i| {
+        try std.testing.expect(!art_sheet.tile_empty(i, art_font.rows.get(f)));
+    };
+    for (41..92) |tx| try std.testing.expect(!art_sheet.tile_empty(tx, 45));
+    for (70..92) |tx| try std.testing.expect(!art_sheet.tile_empty(tx, 44));
+    inline for (comptime std.meta.declarations(pad)) |d| {
+        const v = @field(pad, d);
+        if (@TypeOf(v) == u32) try std.testing.expect(pad.width(v) >= 9);
+    }
+    for (art_font.upright, art_font.bold) |u, b| {
+        try std.testing.expect(u >= 1 and u <= 5 and b > u and b <= 7);
+    }
+}

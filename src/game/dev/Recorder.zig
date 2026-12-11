@@ -3,7 +3,7 @@
 const std = @import("std");
 const controls = @import("../input/controls.zig");
 const Game = @import("../Game.zig");
-const control = @import("control.zig");
+const Control = @import("Control.zig");
 
 const Recorder = @This();
 
@@ -36,7 +36,7 @@ pub fn tick(self: *Recorder, actions: controls.Actions) !void {
 // a control command as it runs; only the ones that change the sim are kept
 pub fn command(self: *Recorder, line: []const u8) !void {
     const name = std.mem.sliceTo(std.mem.trim(u8, line, " \t\r"), ' ');
-    if (!control.changes_sim(name)) return;
+    if (!Control.changes_sim(name)) return;
     try self.steps();
     try self.out.print("{s}\n", .{std.mem.trim(u8, line, " \t\r")});
 }

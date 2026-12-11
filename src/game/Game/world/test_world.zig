@@ -5,28 +5,28 @@
 // rule's test where the rule lives
 
 const std = @import("std");
-const card_info = @import("../../player/cards/info.zig");
+const card_info = @import("../../cards.zig");
 const CardsMenu = @import("../../ui/cards_menu.zig");
 const TreeMenu = @import("../../ui/tree_menu.zig");
 const menus = @import("../menus.zig");
-const art = @import("../../art/art.zig");
 const overworld = @import("../../world/overworld.zig");
-const Player = @import("../../player/Player.zig");
+const Player = @import("../../Player.zig");
 const controls = @import("../../input/controls.zig");
 const lighting = @import("../../world/lighting.zig");
 const dialogue = @import("../../ui/dialogue.zig");
 const speakers = @import("../../audio/speakers.zig");
-const items = @import("../../player/items.zig");
+const items = @import("../../items/info.zig");
 const sfx = @import("../../audio/sfx.zig");
 const particles = @import("../../fx/particles.zig");
 const motion = @import("../../ui/motion.zig");
 const Game = @import("../../Game.zig");
-const Tree = @import("../../player/tree.zig");
+const Tree = @import("../../skilltree.zig");
 const Interact = @import("Interact.zig");
 const max_health = Tree.start_health;
 const nearest = @import("listener.zig").nearest;
 const hurt = Game.hurt;
 const util = @import("../test_util.zig");
+const engine = @import("engine");
 const press = util.press;
 
 test "roll needs a fresh press" {
@@ -253,10 +253,10 @@ test "interactables: a sign talks, a chest gives apples once, the vending machin
     for ([_]overworld.Interactable{ .sign, .chest, .vending }) |kind| {
         const i = std.mem.indexOfScalar(overworld.Interactable, kinds, kind).?;
         const p = g.overworld.interactable_pos[i];
-        const below: f32 = if (kind == .vending) art.tile_px else 0;
+        const below: f32 = if (kind == .vending) engine.frame.tile_px else 0;
         const foot_y = p[1] + below;
         g.talk = null;
-        g.player.place(.{ p[0], foot_y + art.tile_px - 24 });
+        g.player.place(.{ p[0], foot_y + engine.frame.tile_px - 24 });
         g.player.dir = .up;
         try t.expectEqual(@as(?usize, i), Interact.interactable_in_reach(&g));
         g.step(.empty);
@@ -281,7 +281,7 @@ fn first_object(g: *const Game, kind: overworld.Object) usize {
 }
 
 fn face_from_below(g: *Game, p: @Vector(2, f32)) void {
-    g.player.place(.{ p[0], p[1] + art.tile_px - 24 + 1 });
+    g.player.place(.{ p[0], p[1] + engine.frame.tile_px - 24 + 1 });
     g.player.dir = .up;
 }
 
@@ -323,7 +323,7 @@ test "a throw leaves the hands at mouth height and lands as far out as the head 
     try t.expectApproxEqAbs(flown_its_first_tick, g.carry.shot.?.z, 0.001);
     const mouth_below_sprite_top = 18.5;
     const ink_middle_in_cell = 10.5;
-    const release = g.player.feet_middle()[1] - art.tile_px - Carry.release_height;
+    const release = g.player.feet_middle()[1] - engine.frame.tile_px - Carry.release_height;
     const pot_middle = release + ink_middle_in_cell;
     try t.expectApproxEqAbs(g.player.pos[1] + mouth_below_sprite_top, pot_middle, 1);
     const head_height_throw = airborne_ticks(18, 0.7, Carry.throw_gravity);
@@ -384,8 +384,8 @@ test "a ledge: walking south hops down it, from below it is a wall" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
     const li = std.mem.indexOfScalar(bool, &g.overworld.ledge, true).?;
-    const lx: f32 = @floatFromInt(li % overworld.w * art.tile_px);
-    const ly: f32 = @floatFromInt(li / overworld.w * art.tile_px);
+    const lx: f32 = @floatFromInt(li % overworld.w * engine.frame.tile_px);
+    const ly: f32 = @floatFromInt(li / overworld.w * engine.frame.tile_px);
     g.player.place(.{ lx + 16, ly - 32 });
     var hopped = false;
     for (0..40) |_| {
@@ -394,15 +394,15 @@ test "a ledge: walking south hops down it, from below it is a wall" {
     }
     try t.expect(hopped and g.player.pos[1] > ly);
     for (0..80) |_| g.step(press(.up));
-    try t.expect(g.player.feet()[1] >= ly + art.tile_px - 0.01);
+    try t.expect(g.player.feet()[1] >= ly + engine.frame.tile_px - 0.01);
 }
 
 test "shallow water slows the player down" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
     const si = std.mem.indexOfScalar(bool, &g.overworld.shallow, true).?;
-    const sx: f32 = @floatFromInt(si % overworld.w * art.tile_px);
-    const sy: f32 = @floatFromInt(si / overworld.w * art.tile_px);
+    const sx: f32 = @floatFromInt(si % overworld.w * engine.frame.tile_px);
+    const sy: f32 = @floatFromInt(si / overworld.w * engine.frame.tile_px);
     g.player.place(.{ sx + 16, sy + 16 - 28 });
     const x0 = g.player.pos[0];
     for (0..10) |_| g.step(press(.right));
@@ -419,7 +419,7 @@ test "the well heals fully" {
     const i = std.mem.indexOfScalar(overworld.Interactable, g.overworld.interactable_kind, .well).?;
     const p = g.overworld.interactable_pos[i];
     g.vitals.health = 1;
-    face_from_below(&g, .{ p[0], p[1] + art.tile_px });
+    face_from_below(&g, .{ p[0], p[1] + engine.frame.tile_px });
     g.step(press(.interact));
     try t.expectEqual(@as(u8, max_health), g.vitals.health);
     try t.expect(g.sounds.contains(.bucket));
@@ -635,8 +635,8 @@ test "card context: night is the lighting's night, tall plants are the tile unde
     }
     const index = spot orelse return error.NoTallPlantInWorld;
     const centre = @Vector(2, f32){
-        (@as(f32, @floatFromInt(index % overworld.w)) + 0.5) * art.tile_px,
-        (@as(f32, @floatFromInt(index / overworld.w)) + 0.5) * art.tile_px,
+        (@as(f32, @floatFromInt(index % overworld.w)) + 0.5) * engine.frame.tile_px,
+        (@as(f32, @floatFromInt(index / overworld.w)) + 0.5) * engine.frame.tile_px,
     };
     const offset = g.player.feet_middle();
     g.player.place(.{

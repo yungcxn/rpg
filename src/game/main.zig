@@ -7,13 +7,11 @@ const std = @import("std");
 const stress = @import("dev/stress.zig");
 const engine = @import("engine");
 const sim = @import("sim.zig");
-const art = sim.art;
 const overworld = sim.overworld;
 const Game = sim.Game;
 const scene = sim.scene;
 const input = sim.controls;
 const pad = sim.pad;
-const control = sim.control;
 const Renderer = engine.Renderer;
 const png = @import("png");
 const golden = @import("engine").golden;
@@ -39,12 +37,12 @@ const frames_dir = "tests/golden/frames";
 const replay_tries = 4;
 const idle_ms = 1;
 
-var sprite_buf: [engine.frame.max_sprites]art.Sprite = undefined;
-var light_buf: [engine.frame.max_lights]art.Light = undefined;
-var stress_buf: [engine.frame.max_sprites]art.Sprite = undefined;
-var block_buf: [overworld.max_blocks]art.Sprite = undefined;
+var sprite_buf: [engine.frame.max_sprites]engine.frame.Sprite = undefined;
+var light_buf: [engine.frame.max_lights]engine.frame.Light = undefined;
+var stress_buf: [engine.frame.max_sprites]engine.frame.Sprite = undefined;
+var block_buf: [overworld.max_blocks]engine.frame.Sprite = undefined;
 
-fn remote_view(game: *const Game, look: scene.View, view: [2]f32) control.View {
+fn remote_view(game: *const Game, look: scene.View, view: [2]f32) sim.Control.View {
     return .{ .cam = scene.camera(scene.focus(game, look), view), .view = view };
 }
 
@@ -257,17 +255,22 @@ pub fn main(init: std.process.Init) !void {
         .headless = opts.headless,
         .offscreen = init.environ_map.get("RPG_OFFSCREEN") != null,
         .quiet_window = opts.quiet_window,
-        .sheet = art.sheet,
-        .material = art.material,
+        .sheet = sim.art_sheet.colors,
+        .material = sim.art_sheet.material,
         .map = map,
-        .menu = art.menu,
-        .tints = art.tints,
+        .menu = sim.art_sheet.menu,
+        .tints = sim.art_sheet.tints,
     }) catch |err| crash(err);
-    const assets = engine.capture.assets(art.sheet, art.material, map, art.menu);
+    const assets = engine.capture.assets(
+        sim.art_sheet.colors,
+        sim.art_sheet.material,
+        map,
+        sim.art_sheet.menu,
+    );
     const write: Write = if (opts.bless) .bless else if (opts.capture) .capture else .check;
 
     var audio: engine.Audio = .{};
-    audio.start(&sim.ambience.beds.values);
+    audio.start(&sim.ambience.beds.values, sim.sfx.volume);
     defer audio.stop();
 
     var ctl: ?engine.Ctl = null;
@@ -287,7 +290,7 @@ pub fn main(init: std.process.Init) !void {
     }
     defer if (recording) |*r| r.finish(&game);
     const blocks = overworld.terrain_blocks(&overworld.baked, &block_buf);
-    var remote: control.Control = .{ .paused = opts.paused };
+    var remote: sim.Control = .{ .paused = opts.paused };
     var pad_reader: pad.Reader = .{};
     var reply_buf: [1024]u8 = undefined;
     var last = renderer.seconds();
@@ -342,11 +345,11 @@ pub fn main(init: std.process.Init) !void {
             sim.laps.lap(.ambience);
             if (remote.ticked()) if (ctl) |*c| {
                 const v = remote_view(&game, look, view);
-                c.reply(control.state_line(&game, &remote, v, &reply_buf));
+                c.reply(sim.Control.state_line(&game, &remote, v, &reply_buf));
             };
         }
 
-        look.draw_t = if (remote.paused) 1 else @floatCast(pending / control.tick_seconds);
+        look.draw_t = if (remote.paused) 1 else @floatCast(pending / sim.Control.tick_seconds);
         look.world_t = if (game.worn.rewind.holding()) 0 else look.draw_t;
         if (frame_last) |l| frame_clock.follow(@floatCast((now - l) * 1000));
         frame_last = now;

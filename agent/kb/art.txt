@@ -150,7 +150,7 @@ tools
   upperarm.R near rx -110 flips the rz sign; actions sharing a tick base overwrite each other's
   keys.
 - the blade cell: 80 px since blade_room (src/game/art/base/blade_room.zig); border px stay clear
-  (the cut test in player/Player/test_player.zig).
+  (the cut test in player/test_player.zig).
 - rake marks (claws): three equal marks, stagger, erode; equal angle arcs read as a sound wave,
   vertical parallels as bars, a diverging pair as wings or a crown.
 - the run's lean (spine 12-16) with the cape flared 20-30 past it (more is a flag from the side),

@@ -5,19 +5,14 @@ const Game = @import("../../Game.zig");
 const weather = @import("../../world/weather.zig");
 const Clouds = @import("../../world/Clouds.zig");
 
-const control = @import("../control.zig");
-const Control = control.Control;
-const Args = control.Args;
-const View = control.View;
-const Fx = control.Fx;
-const eql = control.eql;
+const Control = @import("../Control.zig");
 
 pub fn cmd_tp(
     self: *Control,
     cmd: []const u8,
-    it: *Args,
+    it: *Control.Args,
     game: *Game,
-    v: View,
+    v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = self;
@@ -33,9 +28,9 @@ pub fn cmd_tp(
 pub fn cmd_clock(
     self: *Control,
     cmd: []const u8,
-    it: *Args,
+    it: *Control.Args,
     game: *Game,
-    v: View,
+    v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = self;
@@ -50,9 +45,9 @@ pub fn cmd_clock(
 pub fn cmd_weather(
     self: *Control,
     cmd: []const u8,
-    it: *Args,
+    it: *Control.Args,
     game: *Game,
-    v: View,
+    v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = self;
@@ -60,7 +55,7 @@ pub fn cmd_weather(
     _ = v;
     _ = buf;
     const name = it.next() orelse "";
-    if (eql(name, "auto")) {
+    if (Control.eql(name, "auto")) {
         game.weather_forced = null;
         return "ok";
     }
@@ -75,9 +70,9 @@ pub fn cmd_weather(
 pub fn cmd_cloud(
     self: *Control,
     cmd: []const u8,
-    it: *Args,
+    it: *Control.Args,
     game: *Game,
-    v: View,
+    v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = self;
@@ -98,9 +93,9 @@ pub fn cmd_cloud(
 pub fn cmd_stress(
     self: *Control,
     cmd: []const u8,
-    it: *Args,
+    it: *Control.Args,
     game: *Game,
-    v: View,
+    v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = cmd;
@@ -118,9 +113,9 @@ pub fn cmd_stress(
 pub fn cmd_fx(
     self: *Control,
     cmd: []const u8,
-    it: *Args,
+    it: *Control.Args,
     game: *Game,
-    v: View,
+    v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = cmd;
@@ -129,9 +124,9 @@ pub fn cmd_fx(
     _ = buf;
     const what = it.next() orelse "";
     const state_word = it.next() orelse "";
-    const on = eql(state_word, "on");
-    if (!on and !eql(state_word, "off")) return "err fx needs on or off";
-    inline for (comptime std.meta.fieldNames(Fx)) |name| if (eql(what, name)) {
+    const on = Control.eql(state_word, "on");
+    if (!on and !Control.eql(state_word, "off")) return "err fx needs on or off";
+    inline for (comptime std.meta.fieldNames(Control.Fx)) |name| if (Control.eql(what, name)) {
         @field(self.fx, name) = on;
         return "ok";
     };

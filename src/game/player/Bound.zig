@@ -2,14 +2,15 @@
 
 const std = @import("std");
 const vecmath = @import("engine").vecmath;
-const art = @import("../../art/art.zig");
 const Player = @import("../Player.zig");
+const art_leopard = @import("../art/forms/leopard.zig");
+const engine = @import("engine");
 
-const Dir = art.Dir;
-const frames = art.leopard.frames_of(.roll);
+const Dir = engine.Strip.Dir;
+const frames = art_leopard.frames_of(.roll);
 
 // the first tick the strip shows a frame of the roll (Player.frame: ticks * frames / roll_ticks)
-pub fn tick_of(frame: art.leopard.Bound) u32 {
+pub fn tick_of(frame: art_leopard.Bound) u32 {
     const f: u32 = @backingInt(frame);
     return (f * Player.roll_ticks + frames - 1) / frames;
 }

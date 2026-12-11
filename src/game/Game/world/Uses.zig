@@ -3,9 +3,8 @@
 const std = @import("std");
 const Pool = @import("engine").Pool;
 const vecmath = @import("engine").vecmath;
-const items = @import("../../player/items.zig");
+const items = @import("../../items/info.zig");
 const lighting = @import("../../world/lighting.zig");
-const mob = @import("../../entities/mobs/Mobs.zig");
 const health_rules = @import("../../player/health.zig");
 const Game = @import("../../Game.zig");
 const overworld = @import("../../world/overworld.zig");
@@ -49,7 +48,7 @@ flares: Pool(Spot, max_flares) = .{},
 bait: Spot = .{},
 
 // the hands are free to use a thing: standing, walking or running
-fn hands_free(m: @import("../../player/Player.zig").Mode) bool {
+fn hands_free(m: @import("../../Player.zig").Mode) bool {
     return switch (m) {
         .idle, .walk, .run => true,
         .roll, .attack, .morph => false,

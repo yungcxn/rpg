@@ -1,11 +1,7 @@
 //! sheet cells of the crab: walk, jab, clamp, spin and their beats
 
 const std = @import("std");
-const strip_file = @import("engine").strip;
-
-const Dir = strip_file.Dir;
-const Strip = strip_file.Strip;
-const Strips = strip_file.Strips;
+const Strip = @import("engine").Strip;
 
 pub const w = 4;
 pub const feet_up = 7;
@@ -25,9 +21,9 @@ pub fn one(tx: u8, ty: u8, frames: u8) Strip {
     return .{ .tx = tx, .ty = ty, .frames = frames, .w = w, .glow = true };
 }
 
-pub fn strips(at: [3][2]u8, frames: u8) Strips {
-    var out: Strips = undefined;
-    for (std.enums.values(Dir)) |d| {
+pub fn strips(at: [3][2]u8, frames: u8) Strip.Strips {
+    var out: Strip.Strips = undefined;
+    for (std.enums.values(Strip.Dir)) |d| {
         const a = at[@min(@backingInt(d), 2)];
         var s = one(a[0], a[1], frames);
         s.flip = d == .left;

@@ -3,12 +3,11 @@
 const std = @import("std");
 const engine = @import("engine");
 const sim = @import("sim");
-const Wav = @import("wav.zig").Wav;
+const wav = @import("wav.zig");
 
 const rate = engine.synth.rate;
 const channels = engine.Mixer.channels;
 const tps = sim.Game.ticks_per_second;
-const mobs = sim.mobs;
 const Sfx = sim.sfx.Sfx;
 // ticks mixed after the mob stops, so the last sound rings out
 const tail_ticks = tps;
@@ -17,19 +16,19 @@ const tail_ticks = tps;
 const Blow = struct { tick: u32, damage: u8, poise: u8 };
 
 const Move = struct {
-    kind: mobs.Kind,
+    kind: sim.Mobs.Kind,
     name: []const u8,
     // the player's middle this far right of the mob's
     dx: f32,
-    state: mobs.State,
+    state: sim.Mobs.State,
     // ticks left in that state
     timer: u16 = 0,
     ticks: u32,
     blows: []const Blow = &.{},
 };
 
-const crab_hp = mobs.kinds.get(.crab).hp;
-const banger_hp = mobs.kinds.get(.banger).hp;
+const crab_hp = sim.Mobs.kinds.get(.crab).hp;
+const banger_hp = sim.Mobs.kinds.get(.banger).hp;
 const moves = [_]Move{
     // it spots the player 64 px off, skitters near and jabs from range
     .{ .kind = .crab, .name = "approach", .dx = 64, .state = .patrol, .ticks = 150 },
@@ -88,7 +87,7 @@ const moves = [_]Move{
 
 // what played before each kind had its own: the mobs' shared three, the banger's borrowed
 // hiss, thunder and nova, no vent
-fn stand_in(e: mobs.Event) ?Sfx {
+fn stand_in(e: sim.Mobs.Event) ?Sfx {
     return switch (e) {
         .alert => .mob_beep,
         .windup => .mob_whine,
@@ -105,12 +104,10 @@ const Side = enum { today, new };
 
 pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
     for (moves) |move| for ([_]Side{ .today, .new }) |side| {
-        var wav: std.Io.Writer.Allocating = .init(gpa);
-        defer wav.deinit();
-        try wav.writer.splatByteAll(0, @sizeOf(Wav));
-        const r = try play(move, side, &wav.writer);
-        const all = wav.written();
-        all[0..@sizeOf(Wav)].* = Wav.header(all.len - @sizeOf(Wav));
+        var samples = try wav.begin(gpa);
+        defer samples.deinit();
+        const r = try play(move, side, &samples.writer);
+        const all = wav.finish(&samples);
         var name_buf: [64]u8 = undefined;
         const name = try std.fmt.bufPrint(&name_buf, "{t}_{s}_{t}.wav", .{
             move.kind, move.name, side,
@@ -131,7 +128,7 @@ const Result = struct { lufs: f32, sound: engine.Meter.Stretch, played: std.Enum
 
 fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
     const world = &sim.overworld.baked;
-    var r: mobs.Mobs = .init(world.mob_homes[0..1], &.{move.kind});
+    var r: sim.Mobs = .init(world.mob_homes[0..1], &.{move.kind});
     r.state[0] = move.state;
     r.timer[0] = move.timer;
     const m = r.middle(0);

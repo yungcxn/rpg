@@ -3,9 +3,9 @@
 const std = @import("std");
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
-const Player = @import("../../player/Player.zig");
+const Player = @import("../../Player.zig");
 const Game = @import("../../Game.zig");
-const Bound = @import("../../player/Player/Bound.zig");
+const Bound = @import("../../player/Bound.zig");
 const Leopard = @import("Leopard.zig");
 const util = @import("../test_util.zig");
 

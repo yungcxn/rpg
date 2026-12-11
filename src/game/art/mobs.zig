@@ -1,9 +1,6 @@
 //! sheet cells every mob shares: walk, alert, wind up, lunge, stagger, wreck
 
-const cell_file = @import("engine").cell;
-
-const cell = cell_file.cell;
-const glowing = cell_file.glowing;
+const engine = @import("engine");
 
 pub const walk = [4]u32{ at(36, 29), at(39, 29), at(42, 29), at(45, 29) };
 pub const w = 3;
@@ -16,5 +13,5 @@ pub const stagger = at(92, 1);
 pub const wreck = at(95, 1);
 
 fn at(tx: u8, ty: u8) u32 {
-    return glowing(cell(tx, ty));
+    return engine.cell.glowing(engine.cell.at(tx, ty));
 }

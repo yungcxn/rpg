@@ -1,13 +1,14 @@
 //! keycaps and pad glyphs of an action, and their widths
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const text = @import("../../ui/text.zig");
 const controls = @import("../../input/controls.zig");
 const pad = @import("../../input/pad.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
 const fit = @import("../../ui/text/fit.zig");
+const art_hud = @import("../../art/hud.zig");
+const engine = @import("engine");
 
 const key_pad = 2;
 const key_rim = 2;
@@ -15,13 +16,13 @@ pub const key_gap = 2;
 
 const pad_cells = blk: {
     var out: std.enums.EnumArray(pad.Control, u32) = undefined;
-    for (std.enums.values(pad.Control)) |c| out.set(c, @field(art.pad, @tagName(c)));
+    for (std.enums.values(pad.Control)) |c| out.set(c, @field(art_hud.pad, @tagName(c)));
     break :blk out;
 };
 
 const pad_widths = blk: {
     var out: std.enums.EnumArray(pad.Control, u8) = undefined;
-    for (std.enums.values(pad.Control)) |c| out.set(c, art.pad.width(pad_cells.get(c)));
+    for (std.enums.values(pad.Control)) |c| out.set(c, art_hud.pad.width(pad_cells.get(c)));
     break :blk out;
 };
 
@@ -35,7 +36,7 @@ const note_gap = 3;
 comptime {
     for (pad_notes.values) |note| {
         if (note.len == 0) continue;
-        const box: fit.Space = .{ .w = text.line_px(note) + 3, .h = art.plate.key_h + 2 };
+        const box: fit.Space = .{ .w = text.line_px(note) + 3, .h = art_hud.plate.key_h + 2 };
         box.require_at(1, 1, note, .{}, "pad note");
     }
 }
@@ -61,12 +62,12 @@ fn keys_px(keys: []const []const u8) u16 {
 }
 
 fn key_w(name: []const u8) u16 {
-    const P = art.plate;
+    const P = art_hud.plate;
     return @max(2 * P.end_px + P.mid_px, text.line_px(name) + 2 * key_pad);
 }
 
 pub fn caps(
-    out: []art.Sprite,
+    out: []engine.frame.Sprite,
     e: controls.Entry,
     ctx: pad.Context,
     glyphs: bool,
@@ -77,7 +78,7 @@ pub fn caps(
     var n: usize = 0;
     var gx = x;
     for (pad.binds.get(ctx).get(e.act.?)) |c| {
-        out[n] = art.hud(gx, y, pad_cells.get(c));
+        out[n] = engine.cell.hud(gx, y, pad_cells.get(c));
         n += 1;
         gx += @floatFromInt(pad_widths.get(c) + key_gap);
     }
@@ -87,12 +88,12 @@ pub fn caps(
     return n;
 }
 
-fn keycaps(out: []art.Sprite, keys: []const []const u8, x0: f32, y: f32) usize {
+fn keycaps(out: []engine.frame.Sprite, keys: []const []const u8, x0: f32, y: f32) usize {
     var n: usize = 0;
     var x = x0;
     for (keys) |k| {
         const w = key_w(k);
-        n += plate.strip(out[n..], art.plate.key, x, y, w);
+        n += plate.strip(out[n..], art_hud.plate.key, x, y, w);
         const space: fit.Space = .{ .w = w };
         const look: fit.Look = .{ .plain = .dark };
         const in: f32 = @floatFromInt(space.x_of(k, look, .center));

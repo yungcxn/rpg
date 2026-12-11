@@ -1,8 +1,7 @@
 //! heart pieces lying in the world: taken once on touch, with a chime and a glint burst
-
-const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
 const Interact = @import("Interact.zig");
+const engine = @import("engine");
 
 const glints = 8;
 const glint_speed = 0.6;
@@ -15,7 +14,10 @@ pub fn touch(self: *Game) void {
         self.progress.pieces_taken.set(i);
         self.add_heart_piece();
         self.sounds.insert(.heart_piece);
-        const mid = @Vector(2, f32){ p[0] + art.tile_px / 2, p[1] + art.tile_px / 2 };
+        const mid = @Vector(2, f32){
+            p[0] + engine.frame.tile_px / 2,
+            p[1] + engine.frame.tile_px / 2,
+        };
         self.parts.burst(.glint, mid, glint_z, glints, glint_speed, 1.2);
     }
 }
@@ -29,7 +31,7 @@ test "walking onto a piece takes it once: a piece counted, chime, glints, no sec
     const before = g.tree.heart_pieces;
     g.player.place(p);
     const at = g.player.feet_middle();
-    const half = art.tile_px / 2;
+    const half = engine.frame.tile_px / 2;
     g.player.place(.{ p[0] + half - (at[0] - p[0]), p[1] + half - (at[1] - p[1]) });
     touch(&g);
     try std.testing.expect(g.progress.pieces_taken.isSet(0));

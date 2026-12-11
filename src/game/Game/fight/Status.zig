@@ -3,9 +3,9 @@
 // a hit adds a stack, each stack runs its own clock and drops alone, so an effect fades step by
 // step (kb/design/combat.txt statuses); one table for every carrier, sized so it never runs full
 const std = @import("std");
-const mobs = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const status = @import("../../fight/status.zig");
-const mobs_max = mobs.max;
+const mobs_max = Mobs.max;
 
 const Status = @This();
 const Slow = @import("Status/slow.zig");
@@ -77,18 +77,18 @@ charge: Charge = .{},
 stuns: Stun = .{},
 
 /// a mob kind's standing against a status (its kind row)
-pub fn affinity(k: mobs.Kind, kind: Kind) Affinity {
-    return mobs.kinds.get(k).resist.get(kind);
+pub fn affinity(k: Mobs.Kind, kind: Kind) Affinity {
+    return Mobs.kinds.get(k).resist.get(kind);
 }
 
 /// the stacks a mob of kind `k` may take: none immune, one more weak
-pub fn max_for(k: mobs.Kind, kind: Kind) u3 {
+pub fn max_for(k: Mobs.Kind, kind: Kind) u3 {
     return max_of(k, kind, rules.get(kind).max);
 }
 
 /// the stacks a mob of kind `k` may take where a source allows `max` (the moon sword's
 /// level 1 mist one)
-pub fn max_of(k: mobs.Kind, kind: Kind, max: u3) u3 {
+pub fn max_of(k: Mobs.Kind, kind: Kind, max: u3) u3 {
     return switch (affinity(k, kind)) {
         .immune => 0,
         .normal => max,

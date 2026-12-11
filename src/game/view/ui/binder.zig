@@ -2,18 +2,21 @@
 
 const std = @import("std");
 const card_text = @import("card_text.zig");
-const card_info = @import("../../player/cards/info.zig");
+const card_info = @import("../../cards.zig");
 const CardsMenu = @import("../../ui/cards_menu.zig");
-const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
-const Cards = @import("../../player/cards.zig");
+const Cards = @import("../../cards/Binder.zig");
 const text = @import("../../ui/text.zig");
 const lettering = @import("lettering.zig");
 const fit = @import("../../ui/text/fit.zig");
+const art_font = @import("../../art/font.zig");
+const art_hud = @import("../../art/hud.zig");
+const art_menu_cards = @import("../../art/menu/cards.zig");
+const engine = @import("engine");
 
 const Menu = CardsMenu;
 const Card = card_info.Card;
-const parts = art.menu_cards;
+const parts = art_menu_cards;
 
 const lift_px = 4;
 const arc_px = 8;
@@ -52,14 +55,20 @@ pub fn note_line(note: Menu.Note) []const u8 {
     };
 }
 
-fn centered(out: []art.Sprite, line: []const u8, cx: f32, y: f32, setting: lettering.Ink) usize {
+fn centered(
+    out: []engine.frame.Sprite,
+    line: []const u8,
+    cx: f32,
+    y: f32,
+    setting: lettering.Ink,
+) usize {
     const w: f32 = @floatFromInt(text.line_px(line));
     return lettering.text_at(out, line, cx - @floor(w / 2), y, setting);
 }
 
 const about_at = [2]f32{ card_text.about_at[0], card_text.about_at[1] };
 
-fn card_name(out: []art.Sprite, card: Card, x: f32, y: f32) usize {
+fn card_name(out: []engine.frame.Sprite, card: Card, x: f32, y: f32) usize {
     const lines = card_text.name_lines.get(card);
     const plate = card_text.plates.get(card);
     const space: fit.Space = .{ .w = plate.w, .h = plate.h };
@@ -79,23 +88,27 @@ fn card_name(out: []art.Sprite, card: Card, x: f32, y: f32) usize {
     return n;
 }
 
-fn face_with_name(out: []art.Sprite, card: Card, x: f32, y: f32) usize {
+fn face_with_name(out: []engine.frame.Sprite, card: Card, x: f32, y: f32) usize {
     out[0] = parts.face(@backingInt(card), x, y);
     return 1 + card_name(out[1..], card, x, y);
 }
 
-fn corners(out: []art.Sprite, x: f32, y: f32, w: f32, h: f32, breathe: f32) usize {
-    const size: f32 = art.cursor_px;
+fn corners(out: []engine.frame.Sprite, x: f32, y: f32, w: f32, h: f32, breathe: f32) usize {
+    const size: f32 = art_hud.cursor_px;
     const left = x - cursor_pad - breathe;
     const right = x + w + cursor_pad + breathe - size;
     const top = y - cursor_pad - breathe;
     const bottom = y + h + cursor_pad + breathe - size;
     const at = [4][2]f32{ .{ left, top }, .{ right, top }, .{ left, bottom }, .{ right, bottom } };
-    for (art.cursor, at, 0..) |cell, c, i| out[i] = art.hud(@round(c[0]), @round(c[1]), cell);
+    for (art_hud.cursor, at, 0..) |cell, c, i| out[i] = engine.cell.hud(
+        @round(c[0]),
+        @round(c[1]),
+        cell,
+    );
     return 4;
 }
 
-pub fn draw(out: []art.Sprite, game: *const Game, view: [2]f32) usize {
+pub fn draw(out: []engine.frame.Sprite, game: *const Game, view: [2]f32) usize {
     const menu = &game.windows.cards;
     const at = origin(view);
     var n: usize = 0;
@@ -123,7 +136,7 @@ fn pages_line(page: u8) []const u8 {
     return lines[page];
 }
 
-fn band(out: []art.Sprite, game: *const Game, at: [2]f32) usize {
+fn band(out: []engine.frame.Sprite, game: *const Game, at: [2]f32) usize {
     const menu = &game.windows.cards;
     var buf: [32]u8 = undefined;
     const line = if (menu.note) |note|
@@ -135,7 +148,7 @@ fn band(out: []art.Sprite, game: *const Game, at: [2]f32) usize {
     return lettering.text_at(out, line, x, at[1] + band_at[1], .{ .plain = .gild });
 }
 
-fn belt(out: []art.Sprite, game: *const Game, at: [2]f32) usize {
+fn belt(out: []engine.frame.Sprite, game: *const Game, at: [2]f32) usize {
     const menu = &game.windows.cards;
     var n: usize = 0;
     for (0..Cards.slots) |k| {
@@ -154,7 +167,7 @@ fn belt(out: []art.Sprite, game: *const Game, at: [2]f32) usize {
     return n;
 }
 
-fn pockets(out: []art.Sprite, game: *const Game, at: [2]f32) usize {
+fn pockets(out: []engine.frame.Sprite, game: *const Game, at: [2]f32) usize {
     const menu = &game.windows.cards;
     const first = @as(usize, menu.page()) * Menu.per_page;
     var n: usize = 0;
@@ -173,7 +186,7 @@ fn pockets(out: []art.Sprite, game: *const Game, at: [2]f32) usize {
     return n;
 }
 
-fn words(out: []art.Sprite, game: *const Game, at: [2]f32) usize {
+fn words(out: []engine.frame.Sprite, game: *const Game, at: [2]f32) usize {
     const menu = &game.windows.cards;
     const x = at[0] + about_at[0];
     var y = at[1] + about_at[1];
@@ -183,18 +196,18 @@ fn words(out: []art.Sprite, game: *const Game, at: [2]f32) usize {
         var buf: [16]u8 = undefined;
         const line = std.fmt.bufPrint(&buf, "Pocket {d}", .{menu.pocket + 1}) catch unreachable;
         n += lettering.text_at(out[n..], line, x, y, .{ .plain = .gild });
-        n += lettering.text_at(out[n..], "Empty", x, y + art.font.line, .{});
+        n += lettering.text_at(out[n..], "Empty", x, y + art_font.line, .{});
         return n;
     }
     n += lettering.text_at(out[n..], card_info.info(card).name, x, y, .{ .plain = .gild });
-    y += art.font.line;
+    y += art_font.line;
     n += lettering.text_at(out[n..], card_text.kind_lines.get(card), x, y, .{});
-    y += art.font.line;
+    y += art_font.line;
     n += lettering.text_at(out[n..], card_text.about_lines.get(card), x, y, .{});
     return n;
 }
 
-fn flying(out: []art.Sprite, a: Menu.Anim, at: [2]f32) usize {
+fn flying(out: []engine.frame.Sprite, a: Menu.Anim, at: [2]f32) usize {
     const index: usize = @backingInt(a.card);
     const j = index % Menu.per_page;
     const from = pocket_pos(at, j);
@@ -261,7 +274,7 @@ fn eased(t: f32) f32 {
     return t * t * (3 - 2 * t);
 }
 
-fn cursor(out: []art.Sprite, game: *const Game, at: [2]f32) usize {
+fn cursor(out: []engine.frame.Sprite, game: *const Game, at: [2]f32) usize {
     const menu = &game.windows.cards;
     const breathe: f32 = @floatFromInt(menu.ticks / 20 % 2);
     if (menu.picking != null) {
@@ -307,7 +320,7 @@ test "the binder draws every state inside the narrowest view" {
     var g = Game.init(&@import("../../world/overworld.zig").baked);
     g.cards.owned = Cards.full();
     g.windows.top = .cards;
-    var buf: [1024]art.Sprite = undefined;
+    var buf: [1024]engine.frame.Sprite = undefined;
     for (0..card_info.count) |i| {
         g.windows.cards.pocket = @intCast(i);
         const n = draw(&buf, &g, narrowest);
@@ -329,10 +342,10 @@ test "the binder draws every state inside the narrowest view" {
     }
 }
 
-fn glyph_bounds(list: []const art.Sprite) [4]f32 {
+fn glyph_bounds(list: []const engine.frame.Sprite) [4]f32 {
     var all = [4]f32{ 1e9, 1e9, -1e9, -1e9 };
     for (list) |s| {
-        if (!art.is_glyph(s.cell)) continue;
+        if (!art_font.is_glyph(s.cell)) continue;
         const b = fit.px_bounds(s);
         all = .{ @min(all[0], b[0]), @min(all[1], b[1]), @max(all[2], b[2]), @max(all[3], b[3]) };
     }
@@ -341,7 +354,7 @@ fn glyph_bounds(list: []const art.Sprite) [4]f32 {
 
 test "card names keep a px to their plate, every card" {
     const t = std.testing;
-    var buf: [64]art.Sprite = undefined;
+    var buf: [64]engine.frame.Sprite = undefined;
     for (std.enums.values(Card)) |card| {
         const n = card_name(&buf, card, 100, 50);
         const b = glyph_bounds(buf[0..n]);
@@ -359,7 +372,7 @@ test "the card words keep a px to the left page, every card" {
     const t = std.testing;
     var g = Game.init(&@import("../../world/overworld.zig").baked);
     g.cards.owned = Cards.full();
-    var buf: [512]art.Sprite = undefined;
+    var buf: [512]engine.frame.Sprite = undefined;
     const box = card_text.about_box;
     var worst: f32 = 1e9;
     for (std.enums.values(Card)) |card| {

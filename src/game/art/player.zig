@@ -1,225 +1,215 @@
 //! sheet strips of the player and the sword
 
 const std = @import("std");
+const engine = @import("engine");
 
-const cell_file = @import("engine").cell;
 const blade_room = @import("blade_room");
 const blade_pack = @import("base/blade_pack.zig");
+const art_sheet = @import("base/sheet.zig");
 const tile_px = @import("engine").frame.tile_px;
-const strip_file = @import("engine").strip;
+const Strip = @import("engine").Strip;
 
-const cell = cell_file.cell;
-const glowing = cell_file.glowing;
-const Dir = strip_file.Dir;
-const Strip = strip_file.Strip;
-const Strips = strip_file.Strips;
-const Arc = strip_file.Arc;
-const Look = strip_file.Look;
-const Smear = strip_file.Smear;
+pub const idle = std.enums.EnumArray(Strip.Dir, Strip).init(.{
+    .down = .{ .tx = 57, .ty = 0, .frames = 2 },
+    .up = .{ .tx = 59, .ty = 0, .frames = 2 },
+    .right = .{ .tx = 61, .ty = 0, .frames = 2 },
+    .left = .{ .tx = 63, .ty = 0, .frames = 2 },
+});
+pub const move = std.enums.EnumArray(Strip.Dir, Strip).init(.{
+    .down = .{ .tx = 33, .ty = 0, .frames = 6 },
+    .up = .{ .tx = 39, .ty = 0, .frames = 6 },
+    .right = .{ .tx = 45, .ty = 0, .frames = 6 },
+    .left = .{ .tx = 51, .ty = 0, .frames = 6 },
+});
+pub const run = std.enums.EnumArray(Strip.Dir, Strip).init(.{
+    .down = wide(10, 11, 6),
+    .up = wide(28, 11, 6),
+    .right = wide(46, 11, 6),
+    .left = wide(64, 11, 6),
+});
+pub const swing = std.enums.EnumArray(Strip.Dir, Strip).init(.{
+    .down = wide(0, 15, 4),
+    .up = wide(12, 15, 4),
+    .right = wide(24, 15, 4),
+    .left = wide(36, 15, 4),
+});
+pub const hurt = std.enums.EnumArray(Strip.Dir, Strip).init(.{
+    .down = .{ .tx = 65, .ty = 0, .frames = 1 },
+    .up = .{ .tx = 66, .ty = 0, .frames = 1 },
+    .right = .{ .tx = 67, .ty = 0, .frames = 1 },
+    .left = .{ .tx = 68, .ty = 0, .frames = 1 },
+});
+pub const hurt_flash = std.enums.EnumArray(Strip.Dir, Strip).init(.{
+    .down = .{ .tx = 69, .ty = 0, .frames = 1 },
+    .up = .{ .tx = 70, .ty = 0, .frames = 1 },
+    .right = .{ .tx = 71, .ty = 0, .frames = 1 },
+    .left = .{ .tx = 72, .ty = 0, .frames = 1 },
+});
+pub const lift = sideways(carrying(48, 2), 104);
+pub const carry = carrying(50, 6);
+pub const throw = sideways(carrying(56, 2), 110);
+pub const grip = engine.cell.at(88, 15);
+pub const roll = std.enums.EnumArray(Strip.Dir, Strip).init(.{
+    .down = .{ .tx = 9, .ty = 39, .frames = 9 },
+    .up = .{ .tx = 0, .ty = 39, .frames = 9 },
+    .right = .{ .tx = 18, .ty = 39, .frames = 9 },
+    .left = .{ .tx = 18, .ty = 39, .frames = 9, .flip = true },
+});
+pub const arcs = std.enums.EnumArray(Strip.Arc, Strip.Strips).init(.{
+    .swing = swing,
+    .back = .init(.{
+        .down = wide(0, 17, 4),
+        .up = wide(12, 17, 4),
+        .right = row4(41),
+        .left = row4(45),
+    }),
+    .chop = .init(.{
+        .down = row4(49),
+        .up = row4(53),
+        .right = wide(24, 17, 4),
+        .left = wide(36, 17, 4),
+    }),
+    .thrust = .init(.{
+        .down = wide(48, 17, 4),
+        .up = row4(69),
+        .right = wide(60, 17, 4),
+        .left = wide(72, 17, 4),
+    }),
+    .sweep = .init(.{
+        .down = wide(8, 13, 4),
+        .up = wide(20, 13, 4),
+        .right = wide(32, 13, 4),
+        .left = wide(44, 13, 4),
+    }),
+    .stab = .init(.{
+        .down = wide(56, 13, 4),
+        .up = wide(68, 13, 4),
+        .right = wide(80, 13, 4),
+        .left = wide(92, 13, 4),
+    }),
+    .back_cut = .init(.{
+        .down = wide(164, 9, 4),
+        .up = wide(176, 9, 4),
+        .right = wide(188, 9, 4),
+        .left = wide(104, 11, 4),
+    }),
+    .turn = .init(.{
+        .down = wide(104, 9, 5),
+        .up = wide(119, 9, 5),
+        .right = wide(134, 9, 5),
+        .left = wide(149, 9, 5),
+    }),
+    .long_lunge = .init(.{
+        .down = wide(116, 11, 4),
+        .up = wide(128, 11, 4),
+        .right = wide(140, 11, 4),
+        .left = wide(152, 11, 4),
+    }),
+    .cleave = .init(.{
+        .down = wide(116, 13, 4),
+        .up = wide(128, 13, 4),
+        .right = wide(140, 13, 4),
+        .left = wide(152, 13, 4),
+    }),
+    .broad_sweep = .init(.{
+        .down = wide(164, 13, 4),
+        .up = wide(176, 13, 4),
+        .right = wide(188, 13, 4),
+        .left = wide(104, 15, 4),
+    }),
+    // Fallow's own (kb/design/weapons.txt Fallow): the spin's frames are the held out pose of
+    // each facing in turning order
+    .reap = four(104, 17),
+    .back_reap = four(152, 17),
+    .hook = four(104, 19),
+    .dash = four(152, 19),
+    .spin = four(104, 21),
+    // Dreck's own (kb/design/weapons.txt Dreck): one hand, close in
+    .shiv = four(104, 23),
+    .shiv_low = four(152, 23),
+    .rip_back = four(104, 25),
+    .twist = four(152, 25),
+    .drag = four(104, 27),
+    // Well Chain's own (kb/design/weapons.txt Well Chain moves): swung from the shoulder, whole
+    // body
+    .wellchain_lash = four(104, 64),
+    .wellchain_back = four(152, 64),
+    .wellchain_whirl = four(104, 66),
+    .wellchain_cast = four(152, 66),
+    .wellchain_slam = four(104, 68),
+    // Shears' own (kb/design/weapons.txt Shears moves): a blade in each hand, arms wide, low
+    .shears_cross = four(104, 32),
+    .shears_back = four(152, 32),
+    .shears_snap = four(104, 34),
+    .shears_shear = four(152, 34),
+    .shears_run = four(104, 36),
+    // Boulderhead's own (kb/design/weapons.txt Boulderhead moves): both hands on the mast
+    .boulderhead_swing = four(104, 48),
+    .boulderhead_back = four(152, 48),
+    .boulderhead_slam = four(104, 50),
+    .boulderhead_spin = four(152, 50),
+    .boulderhead_drop = four(104, 52),
+    // Shepherd's Reach's own (kb/design/weapons.txt Shepherd's Reach moves): both hands on the
+    // haft; the levelled stance then its run, the strike then its hop and landing
+    .reach_jab = four(104, 38),
+    .reach_thrust = four(152, 38),
+    .reach_level = row(104, 40, 7),
+    .reach_hook = row(104, 42, 5),
+    .reach_rake = four(104, 46),
+});
+// the late chop: a held coil, then the chop's own frames (its blade is the chop's)
+pub const held = std.enums.EnumArray(Strip.Dir, Strip).init(.{
+    .down = wide(164, 11, 4),
+    .up = wide(176, 11, 4),
+    .right = wide(188, 11, 4),
+    .left = wide(104, 13, 4),
+});
 
-pub const player = struct {
-    pub const idle = std.enums.EnumArray(Dir, Strip).init(.{
-        .down = .{ .tx = 57, .ty = 0, .frames = 2 },
-        .up = .{ .tx = 59, .ty = 0, .frames = 2 },
-        .right = .{ .tx = 61, .ty = 0, .frames = 2 },
-        .left = .{ .tx = 63, .ty = 0, .frames = 2 },
-    });
-    pub const move = std.enums.EnumArray(Dir, Strip).init(.{
-        .down = .{ .tx = 33, .ty = 0, .frames = 6 },
-        .up = .{ .tx = 39, .ty = 0, .frames = 6 },
-        .right = .{ .tx = 45, .ty = 0, .frames = 6 },
-        .left = .{ .tx = 51, .ty = 0, .frames = 6 },
-    });
-    pub const run = std.enums.EnumArray(Dir, Strip).init(.{
-        .down = wide(10, 11, 6),
-        .up = wide(28, 11, 6),
-        .right = wide(46, 11, 6),
-        .left = wide(64, 11, 6),
-    });
-    pub const swing = std.enums.EnumArray(Dir, Strip).init(.{
-        .down = wide(0, 15, 4),
-        .up = wide(12, 15, 4),
-        .right = wide(24, 15, 4),
-        .left = wide(36, 15, 4),
-    });
-    pub const hurt = std.enums.EnumArray(Dir, Strip).init(.{
-        .down = .{ .tx = 65, .ty = 0, .frames = 1 },
-        .up = .{ .tx = 66, .ty = 0, .frames = 1 },
-        .right = .{ .tx = 67, .ty = 0, .frames = 1 },
-        .left = .{ .tx = 68, .ty = 0, .frames = 1 },
-    });
-    pub const hurt_flash = std.enums.EnumArray(Dir, Strip).init(.{
-        .down = .{ .tx = 69, .ty = 0, .frames = 1 },
-        .up = .{ .tx = 70, .ty = 0, .frames = 1 },
-        .right = .{ .tx = 71, .ty = 0, .frames = 1 },
-        .left = .{ .tx = 72, .ty = 0, .frames = 1 },
-    });
-    pub const lift = sideways(carrying(48, 2), 104);
-    pub const carry = carrying(50, 6);
-    pub const throw = sideways(carrying(56, 2), 110);
-    pub const grip = cell(88, 15);
-    pub const roll = std.enums.EnumArray(Dir, Strip).init(.{
-        .down = .{ .tx = 9, .ty = 39, .frames = 9 },
-        .up = .{ .tx = 0, .ty = 39, .frames = 9 },
-        .right = .{ .tx = 18, .ty = 39, .frames = 9 },
-        .left = .{ .tx = 18, .ty = 39, .frames = 9, .flip = true },
-    });
-    pub const arcs = std.enums.EnumArray(Arc, Strips).init(.{
-        .swing = swing,
-        .back = .init(.{
-            .down = wide(0, 17, 4),
-            .up = wide(12, 17, 4),
-            .right = row4(41),
-            .left = row4(45),
-        }),
-        .chop = .init(.{
-            .down = row4(49),
-            .up = row4(53),
-            .right = wide(24, 17, 4),
-            .left = wide(36, 17, 4),
-        }),
-        .thrust = .init(.{
-            .down = wide(48, 17, 4),
-            .up = row4(69),
-            .right = wide(60, 17, 4),
-            .left = wide(72, 17, 4),
-        }),
-        .sweep = .init(.{
-            .down = wide(8, 13, 4),
-            .up = wide(20, 13, 4),
-            .right = wide(32, 13, 4),
-            .left = wide(44, 13, 4),
-        }),
-        .stab = .init(.{
-            .down = wide(56, 13, 4),
-            .up = wide(68, 13, 4),
-            .right = wide(80, 13, 4),
-            .left = wide(92, 13, 4),
-        }),
-        .back_cut = .init(.{
-            .down = wide(164, 9, 4),
-            .up = wide(176, 9, 4),
-            .right = wide(188, 9, 4),
-            .left = wide(104, 11, 4),
-        }),
-        .turn = .init(.{
-            .down = wide(104, 9, 5),
-            .up = wide(119, 9, 5),
-            .right = wide(134, 9, 5),
-            .left = wide(149, 9, 5),
-        }),
-        .long_lunge = .init(.{
-            .down = wide(116, 11, 4),
-            .up = wide(128, 11, 4),
-            .right = wide(140, 11, 4),
-            .left = wide(152, 11, 4),
-        }),
-        .cleave = .init(.{
-            .down = wide(116, 13, 4),
-            .up = wide(128, 13, 4),
-            .right = wide(140, 13, 4),
-            .left = wide(152, 13, 4),
-        }),
-        .broad_sweep = .init(.{
-            .down = wide(164, 13, 4),
-            .up = wide(176, 13, 4),
-            .right = wide(188, 13, 4),
-            .left = wide(104, 15, 4),
-        }),
-        // Fallow's own (kb/design/weapons.txt Fallow): the spin's frames are the held out pose of
-        // each facing in turning order
-        .reap = four(104, 17),
-        .back_reap = four(152, 17),
-        .hook = four(104, 19),
-        .dash = four(152, 19),
-        .spin = four(104, 21),
-        // Dreck's own (kb/design/weapons.txt Dreck): one hand, close in
-        .shiv = four(104, 23),
-        .shiv_low = four(152, 23),
-        .rip_back = four(104, 25),
-        .twist = four(152, 25),
-        .drag = four(104, 27),
-        // Well Chain's own (kb/design/weapons.txt Well Chain moves): swung from the shoulder, whole
-        // body
-        .wellchain_lash = four(104, 64),
-        .wellchain_back = four(152, 64),
-        .wellchain_whirl = four(104, 66),
-        .wellchain_cast = four(152, 66),
-        .wellchain_slam = four(104, 68),
-        // Shears' own (kb/design/weapons.txt Shears moves): a blade in each hand, arms wide, low
-        .shears_cross = four(104, 32),
-        .shears_back = four(152, 32),
-        .shears_snap = four(104, 34),
-        .shears_shear = four(152, 34),
-        .shears_run = four(104, 36),
-        // Boulderhead's own (kb/design/weapons.txt Boulderhead moves): both hands on the mast
-        .boulderhead_swing = four(104, 48),
-        .boulderhead_back = four(152, 48),
-        .boulderhead_slam = four(104, 50),
-        .boulderhead_spin = four(152, 50),
-        .boulderhead_drop = four(104, 52),
-        // Shepherd's Reach's own (kb/design/weapons.txt Shepherd's Reach moves): both hands on the
-        // haft; the levelled stance then its run, the strike then its hop and landing
-        .reach_jab = four(104, 38),
-        .reach_thrust = four(152, 38),
-        .reach_level = row(104, 40, 7),
-        .reach_hook = row(104, 42, 5),
-        .reach_rake = four(104, 46),
-    });
-    // the late chop: a held coil, then the chop's own frames (its blade is the chop's)
-    pub const held = std.enums.EnumArray(Dir, Strip).init(.{
-        .down = wide(164, 11, 4),
-        .up = wide(176, 11, 4),
-        .right = wide(188, 11, 4),
-        .left = wide(104, 13, 4),
-    });
+// the scrolls' read aloud (agent/workfiles/art/player/cast.txt): hold, read, flare, flare
+// out, settle; the left its own render (a mirrored lit strip reads dark)
+pub const read_fire = read_at(0, 4);
+pub const read_thunder = read_at(2, 6);
 
-    // the scrolls' read aloud (agent/workfiles/art/player/cast.txt): hold, read, flare, flare
-    // out, settle; the left its own render (a mirrored lit strip reads dark)
-    pub const read_fire = read_at(0, 4);
-    pub const read_thunder = read_at(2, 6);
+fn read_at(ty: u8, left_ty: u8) std.enums.EnumArray(Strip.Dir, Strip) {
+    return .init(.{
+        .down = wide(154, ty, 5),
+        .up = wide(184, ty, 5),
+        .right = wide(169, ty, 5),
+        .left = wide(154, left_ty, 5),
+    });
+}
 
-    fn read_at(ty: u8, left_ty: u8) std.enums.EnumArray(Dir, Strip) {
-        return .init(.{
-            .down = wide(154, ty, 5),
-            .up = wide(184, ty, 5),
-            .right = wide(169, ty, 5),
-            .left = wide(154, left_ty, 5),
-        });
-    }
+fn row4(tx: u8) Strip {
+    return .{ .tx = tx, .ty = 4, .frames = 4 };
+}
 
-    fn row4(tx: u8) Strip {
-        return .{ .tx = tx, .ty = 4, .frames = 4 };
-    }
+// a 4 frame arc's facings side by side: down, up, right, left
+fn four(tx: u8, ty: u8) std.enums.EnumArray(Strip.Dir, Strip) {
+    return row(tx, ty, 4);
+}
 
-    // a 4 frame arc's facings side by side: down, up, right, left
-    fn four(tx: u8, ty: u8) std.enums.EnumArray(Dir, Strip) {
-        return row(tx, ty, 4);
-    }
+fn row(tx: u8, ty: u8, frames: u8) std.enums.EnumArray(Strip.Dir, Strip) {
+    return .init(.{
+        .down = wide(tx, ty, frames),
+        .up = wide(tx + frames * 3, ty, frames),
+        .right = wide(tx + frames * 6, ty, frames),
+        .left = wide(tx + frames * 9, ty, frames),
+    });
+}
 
-    fn row(tx: u8, ty: u8, frames: u8) std.enums.EnumArray(Dir, Strip) {
-        return .init(.{
-            .down = wide(tx, ty, frames),
-            .up = wide(tx + frames * 3, ty, frames),
-            .right = wide(tx + frames * 6, ty, frames),
-            .left = wide(tx + frames * 9, ty, frames),
-        });
-    }
+fn wide(tx: u8, ty: u8, frames: u8) Strip {
+    return .{ .tx = tx, .ty = ty, .frames = frames, .w = 3 };
+}
 
-    fn wide(tx: u8, ty: u8, frames: u8) Strip {
-        return .{ .tx = tx, .ty = ty, .frames = frames, .w = 3 };
-    }
-
-    pub const look: Look = .{
-        .idle = idle,
-        .move = move,
-        .run = run,
-        .roll = roll,
-        .swing = swing,
-        .hurt = hurt,
-        .hurt_flash = hurt_flash,
-        .steps = .{ 1, 4 },
-    };
+pub const look: Strip.Look = .{
+    .idle = idle,
+    .move = move,
+    .run = run,
+    .roll = roll,
+    .swing = swing,
+    .hurt = hurt,
+    .hurt_flash = hurt_flash,
+    .steps = .{ 1, 4 },
 };
 
 pub const sword = struct {
@@ -250,7 +240,7 @@ pub const sword = struct {
         std.debug.assert(std.mem.eql(u8, weapons[reach], "reach"));
         std.debug.assert(std.mem.eql(u8, weapons[shears], "shears"));
     }
-    const Blocks = std.enums.EnumArray(Arc, Source);
+    const Blocks = std.enums.EnumArray(Strip.Arc, Source);
     const classes = blk: {
         @setEvalBranchQuota(100_000);
         var out: [weapons.len + 1]Blocks = undefined;
@@ -264,7 +254,7 @@ pub const sword = struct {
     };
 
     // a class never shows the branch arcs it has no move for: those point at its nearest arc
-    const nearest = std.enums.EnumArray(Arc, Arc).init(.{
+    const nearest = std.enums.EnumArray(Strip.Arc, Strip.Arc).init(.{
         .swing = .swing,
         .back = .swing,
         .chop = .swing,
@@ -310,7 +300,7 @@ pub const sword = struct {
 
     fn blocks_of(comptime weapon: []const u8) Blocks {
         var out = Blocks.initFill(blade_pack.source(weapon ++ "/swing"));
-        for (std.enums.values(Arc)) |a| {
+        for (std.enums.values(Strip.Arc)) |a| {
             const name = weapon ++ "/" ++ @tagName(a);
             const own = blade_pack.has(name);
             out.set(a, if (own) blade_pack.source(name) else out.get(nearest.get(a)));
@@ -321,27 +311,27 @@ pub const sword = struct {
     /// the wolf's claws: the class after the blades
     pub const claws_class = weapons.len;
 
-    pub fn block(class: u8, arc: Arc) Source {
+    pub fn block(class: u8, arc: Strip.Arc) Source {
         return classes[class].get(arc);
     }
 
     // Shears' off hand: its own blade per arc (shears/<arc>_off), none where it holds no cut
     const off_blocks = blk: {
         @setEvalBranchQuota(20_000);
-        var out = std.enums.EnumArray(Arc, ?Source).initFill(null);
-        for (std.enums.values(Arc)) |a| {
+        var out = std.enums.EnumArray(Strip.Arc, ?Source).initFill(null);
+        for (std.enums.values(Strip.Arc)) |a| {
             const name = "shears/" ++ @tagName(a) ++ "_off";
             if (blade_pack.has(name)) out.set(a, blade_pack.source(name));
         }
         break :blk out;
     };
 
-    pub fn off_hand(arc: Arc) ?Source {
+    pub fn off_hand(arc: Strip.Arc) ?Source {
         return off_blocks.get(arc);
     }
 
     test "Shears' off hand: a blade on each of its arcs, none on any other" {
-        for (std.enums.values(Arc)) |a| {
+        for (std.enums.values(Strip.Arc)) |a| {
             const shears_arc = std.mem.startsWith(u8, @tagName(a), "shears_");
             try std.testing.expectEqual(shears_arc, off_hand(a) != null);
         }
@@ -350,13 +340,13 @@ pub const sword = struct {
     // a move's own crescent: the blade's slash and contact frames (phases 1 and 2) redrawn
     // with it
     pub const smeared_phases = [2]u32{ 1, 2 };
-    const Sets = std.enums.EnumArray(Smear, ?Source);
+    const Sets = std.enums.EnumArray(Strip.Smear, ?Source);
     const sets = blk: {
         @setEvalBranchQuota(100_000);
         var out: [weapons.len]Sets = undefined;
         for (weapons, &out) |weapon, *set| {
             set.* = .initFill(null);
-            for (std.enums.values(Smear)) |m| {
+            for (std.enums.values(Strip.Smear)) |m| {
                 const name = weapon ++ "/smear_" ++ @tagName(m);
                 if (blade_pack.has(name)) set.set(m, blade_pack.source(name));
             }
@@ -364,7 +354,7 @@ pub const sword = struct {
         break :blk out;
     };
 
-    pub fn smeared(class: u8, smear: Smear) ?Source {
+    pub fn smeared(class: u8, smear: Strip.Smear) ?Source {
         if (class >= sets.len) return null;
         return sets[class].get(smear);
     }
@@ -374,10 +364,10 @@ pub const sword = struct {
 
     /// a look's hit frame f (tools/art/blade/looks.zig hit): its box and the box's offset in the
     /// hit cell
-    pub fn hit(weapon: u4, look: BladeLook, f: usize) Shown {
-        const p = blade_pack.hit(weapon, look, f);
+    pub fn hit(weapon: u4, blade_look: BladeLook, f: usize) Shown {
+        const p = blade_pack.hit(weapon, blade_look, f);
         return .{
-            .cell = glowing(cell(p.tx, p.ty)),
+            .cell = engine.cell.glowing(engine.cell.at(p.tx, p.ty)),
             .w = p.w,
             .h = p.h,
             .at = .{ @as(u32, p.cell_tx) * tile_px, @as(u32, p.cell_ty) * tile_px },
@@ -390,7 +380,13 @@ pub const sword = struct {
 
     // the blade a phase shows: the block's, or on the slash and contact the move's own
     // smear's; null where nothing is inked
-    pub fn frame(b: Source, own: ?Source, look: BladeLook, dir: Dir, phase: u32) ?Shown {
+    pub fn frame(
+        b: Source,
+        own: ?Source,
+        blade_look: BladeLook,
+        dir: Strip.Dir,
+        phase: u32,
+    ) ?Shown {
         const facing: usize = switch (dir) {
             .right, .left => 0,
             .down => 1,
@@ -402,10 +398,10 @@ pub const sword = struct {
             source = s;
             f = phase - smeared_phases[0];
         };
-        const p = blade_pack.frame(source, look, facing, f);
+        const p = blade_pack.frame(source, blade_look, facing, f);
         if (p.w == 0) return null;
         return .{
-            .cell = glowing(cell(p.tx, p.ty)),
+            .cell = engine.cell.glowing(engine.cell.at(p.tx, p.ty)),
             .w = p.w,
             .h = p.h,
             .at = .{ @as(u32, p.cell_tx) * tile_px, @as(u32, p.cell_ty) * tile_px },
@@ -415,7 +411,7 @@ pub const sword = struct {
 
 // right and left past the 16 px cell (the hands reach 1 px over): wide 3 strips on row 1, the
 // left 12 tiles after the right
-fn sideways(strips: Strips, tx: u8) Strips {
+fn sideways(strips: Strip.Strips, tx: u8) Strip.Strips {
     var out = strips;
     const frames = strips.get(.right).frames;
     out.set(.right, .{ .tx = tx, .ty = 1, .frames = frames, .w = 3 });
@@ -423,7 +419,7 @@ fn sideways(strips: Strips, tx: u8) Strips {
     return out;
 }
 
-fn carrying(tx: u8, frames: u8) Strips {
+fn carrying(tx: u8, frames: u8) Strip.Strips {
     const facing = 10;
     return .init(.{
         .down = .{ .tx = tx, .ty = 15, .frames = frames },
@@ -431,4 +427,34 @@ fn carrying(tx: u8, frames: u8) Strips {
         .right = .{ .tx = tx + 2 * facing, .ty = 15, .frames = frames },
         .left = .{ .tx = tx + 3 * facing, .ty = 15, .frames = frames },
     });
+}
+
+test "every arc has drawn bodies and blades for every facing and weapon" {
+    for (std.enums.values(Strip.Arc)) |a| {
+        for (std.enums.values(Strip.Dir)) |d| {
+            const s = arcs.get(a).get(d);
+            for (0..s.frames) |f| {
+                try std.testing.expect(art_sheet.block_drawn(s.tx + f * s.w, s.ty, s.w, 2));
+            }
+        }
+        for (0..3) |w| for (0..sword.looks) |blade_look| for (std.enums.values(Strip.Dir)) |d| {
+            for (0..sword.frames) |f| {
+                const b = sword.block(@intCast(w), a);
+                const shown = sword.frame(b, null, @intCast(blade_look), d, @intCast(f)) orelse
+                    return error.NoBlade;
+                const c: engine.frame.Cell = @bitCast(shown.cell);
+                try std.testing.expect(art_sheet.block_drawn(c.tx, c.ty, shown.w, shown.h));
+            }
+        };
+    }
+}
+
+test "the wolf's claw blocks: marks on strike, contact and fade, clear on wind up and recover" {
+    const claws = [_]sword.Source{ sword.block(sword.claws_class, .swing), sword.pounce };
+    for (claws) |b| for (std.enums.values(Strip.Dir)) |d| {
+        for (0..sword.frames) |f| {
+            const drawn = sword.frame(b, null, 0, d, @intCast(f)) != null;
+            try std.testing.expectEqual(f > 0 and f < sword.frames - 1, drawn);
+        }
+    };
 }

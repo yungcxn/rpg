@@ -1,13 +1,14 @@
 //! tests: the leopard form: its strike chain, the two bound roll and the turn, its strips
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
-const combat = @import("../../fight/combat.zig");
+const combat = @import("../fight/combat.zig");
 const Player = @import("../Player.zig");
 const Bound = @import("Bound.zig");
+const art_leopard = @import("../art/forms/leopard.zig");
+const engine = @import("engine");
 const Input = Player.Input;
 
-const overworld = &@import("../../world/overworld.zig").baked;
+const overworld = &@import("../world/overworld.zig").baked;
 
 fn leopard() Player {
     var p = Player.init(overworld.spawn);
@@ -29,11 +30,11 @@ test "the animal ring's tap changes into the leopard, who fights with strikes an
 
 test "the strike chain: jab, jab, kick, then a jab again, each its own body" {
     var p = leopard();
-    const want = [_]struct { combat.Move, art.Strips }{
-        .{ .light1, art.leopard.jab },
-        .{ .light2, art.leopard.jab },
-        .{ .light3, art.leopard.kick },
-        .{ .light1, art.leopard.jab },
+    const want = [_]struct { combat.Move, engine.Strip.Strips }{
+        .{ .light1, art_leopard.jab },
+        .{ .light2, art_leopard.jab },
+        .{ .light3, art_leopard.kick },
+        .{ .light1, art_leopard.jab },
     };
     for (want) |w| {
         p.update(.{ .press = .light }, &overworld.solid);
@@ -62,12 +63,12 @@ test "the roll: gather, two bounds, the stance; the strip walks its frames in or
     var last: u32 = 0;
     while (p.mode == .roll) {
         const f = p.frame();
-        try std.testing.expect(f >= last and f < art.leopard.frames_of(.roll));
-        try std.testing.expectEqual(art.leopard.look.roll.get(p.dir).tx, p.strip().tx);
+        try std.testing.expect(f >= last and f < art_leopard.frames_of(.roll));
+        try std.testing.expectEqual(art_leopard.look.roll.get(p.dir).tx, p.strip().tx);
         last = f;
         p.update(.{ .x = 1 }, &overworld.solid);
     }
-    try std.testing.expectEqual(@as(u32, art.leopard.frames_of(.roll) - 1), last);
+    try std.testing.expectEqual(@as(u32, art_leopard.frames_of(.roll) - 1), last);
 }
 
 test "the second bound turns toward the stick, at most 45 degrees, and nowhere else" {

@@ -1,45 +1,57 @@
-//! the wav file header of a clip: s16 at the game's rate and channels
+//! a wav file of a clip: s16 at the game's rate and channels, its header written last
 
 const std = @import("std");
 const builtin = @import("builtin");
 const engine = @import("engine");
 
-const rate = engine.synth.rate;
-const channels = engine.Mixer.channels;
+pub const frame_bytes = engine.Mixer.channels * 2;
+pub const header_bytes = @sizeOf(Header);
+
+const Header = extern struct {
+    riff: [4]u8 = "RIFF".*,
+    riff_size: u32,
+    wave_fmt: [8]u8 = "WAVEfmt ".*,
+    fmt_size: u32 = 16,
+    format: u16 = 1,
+    num_channels: u16 = engine.Mixer.channels,
+    sample_rate: u32 = engine.synth.rate,
+    byte_rate: u32 = engine.synth.rate * frame_bytes,
+    block_align: u16 = frame_bytes,
+    bits_per_sample: u16 = 16,
+    data: [4]u8 = "data".*,
+    data_size: u32,
+};
 
 comptime {
     // the mix is written as it lies in memory and wav is little endian
     std.debug.assert(builtin.cpu.arch.endian() == .little);
 }
 
-pub const Wav = extern struct {
-    riff: [4]u8 = "RIFF".*,
-    riff_size: u32,
-    wave_fmt: [8]u8 = "WAVEfmt ".*,
-    fmt_size: u32 = 16,
-    format: u16 = pcm_format,
-    num_channels: u16 = channels,
-    sample_rate: u32 = rate,
-    byte_rate: u32 = rate * frame_bytes,
-    block_align: u16 = frame_bytes,
-    bits_per_sample: u16 = 16,
-    data: [4]u8 = "data".*,
-    data_size: u32,
+/// a writer for the samples, the header's room held in front
+pub fn begin(gpa: std.mem.Allocator) !std.Io.Writer.Allocating {
+    var out: std.Io.Writer.Allocating = .init(gpa);
+    try out.writer.splatByteAll(0, header_bytes);
+    return out;
+}
 
-    const pcm_format = 1;
-    pub const frame_bytes = channels * 2;
+/// the whole file: the header written over its room
+pub fn finish(out: *std.Io.Writer.Allocating) []u8 {
+    const all = out.written();
+    all[0..header_bytes].* = header(all.len - header_bytes);
+    return all;
+}
 
-    pub fn header(data_size: usize) [@sizeOf(Wav)]u8 {
-        return std.mem.toBytes(Wav{
-            .riff_size = @intCast(@sizeOf(Wav) - 8 + data_size),
-            .data_size = @intCast(data_size),
-        });
-    }
-};
+pub fn header(data_size: usize) [header_bytes]u8 {
+    return std.mem.toBytes(Header{
+        .riff_size = @intCast(header_bytes - 8 + data_size),
+        .data_size = @intCast(data_size),
+    });
+}
 
 test "the wav header: 44 bytes, s16 stereo at the game's rate, its sizes" {
     const t = std.testing;
-    const h = Wav.header(4 * rate);
+    const rate = engine.synth.rate;
+    const h = header(4 * rate);
     try t.expectEqual(44, h.len);
     try t.expectEqualStrings("RIFF", h[0..4]);
     try t.expectEqualStrings("WAVEfmt ", h[8..16]);

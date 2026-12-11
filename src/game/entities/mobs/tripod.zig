@@ -1,15 +1,14 @@
 //! the survey tripod in play: its beam row, count phases, lens, leg steps and sounds
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
-const mob = @import("Mobs.zig");
+const Mobs = @import("../Mobs.zig");
 const sfx = @import("../../audio/sfx.zig");
 const recipes = @import("recipes");
 
 const Slots = @import("engine").Slots;
-const Mobs = mob.Mobs;
-const Dir = art.Dir;
-pub const row = mob.kinds.get(.tripod);
+const engine = @import("engine");
+const Dir = engine.Strip.Dir;
+pub const row = Mobs.kinds.get(.tripod);
 pub const beam = row.beam.?;
 
 comptime {
@@ -44,12 +43,12 @@ pub fn phase(r: *const Mobs, i: usize) ?Phase {
 }
 
 pub fn lens_at(r: *const Mobs, i: usize) @Vector(2, f32) {
-    const core = lens_px.get(art.facing(r.face[i]))[0] orelse lens_behind;
+    const core = lens_px.get(engine.Strip.facing(r.face[i]))[0] orelse lens_behind;
     return r.pos[i] + core;
 }
 
 pub const Heard = struct { s: sfx.Sfx, pitch: i8 = 0 };
-pub fn sound(r: *const Mobs, i: usize, e: ?mob.Event, tick: u32) ?Heard {
+pub fn sound(r: *const Mobs, i: usize, e: ?Mobs.Event, tick: u32) ?Heard {
     if (e) |ev| return .{
         .s = switch (ev) {
             .alert => .tripod_spot,
@@ -99,4 +98,4 @@ pub const Row = struct {
     leg_clock: u8 = 0,
 };
 
-pub const Tripods = Slots(Row, mob.max);
+pub const Tripods = Slots(Row, Mobs.max);

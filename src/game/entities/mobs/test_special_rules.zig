@@ -1,14 +1,13 @@
 //! tests: the mob specialties, each rule on one scene
 
 const std = @import("std");
-const mobs = @import("Mobs.zig");
+const Mobs = @import("../Mobs.zig");
 const grid = @import("../../world/overworld/grid.zig");
 
-const Mobs = mobs.Mobs;
-const Event = mobs.Event;
-const Hit = mobs.Hit;
+const Event = Mobs.Event;
+const Hit = Mobs.Hit;
 const Moves = @import("Specials.zig");
-const kinds = mobs.kinds;
+const kinds = Mobs.kinds;
 const t = std.testing;
 
 const open_field: grid.Solid = @splat(false);
@@ -44,7 +43,7 @@ test "a grazer never leaves its lawn by itself: a lunge at the line brakes and s
         reach = @max(reach, ring_distance(&r, 0));
         if (e != Event.brake) continue;
         brakes += 1;
-        try t.expectEqual(mobs.State.open, r.state[0]);
+        try t.expectEqual(Mobs.State.open, r.state[0]);
         try t.expectEqual(lawn.brake, r.timer[0]);
         try t.expect(r.open(0));
     }
@@ -72,12 +71,12 @@ test "a grazer knocked over the line is blind 60, turns in place, then crawls ba
     for (0..lawn.turn_ticks) |k| _ = r.update(0, far, @intCast(k), &open_field);
     try t.expect(!std.meta.eql(face, r.face[0]));
     for (0..lawn.blind) |k| _ = r.update(0, far, @intCast(k), &open_field);
-    try t.expectEqual(mobs.State.patrol, r.state[0]);
+    try t.expectEqual(Mobs.State.patrol, r.state[0]);
     for (0..1500) |k| _ = r.update(0, far, @intCast(k), &open_field);
     try t.expect(ring_distance(&r, 0) <= lawn.lone_px);
 }
 
-fn tucked_crab(other: ?mobs.Kind) Mobs {
+fn tucked_crab(other: ?Mobs.Kind) Mobs {
     var r = Mobs.init(&.{ .{ 200, 200 }, .{ 200, 262 } }, &.{ .crab, other orelse .grazer });
     r.n = if (other == null) 1 else 2;
     r.state[0] = .guard;
@@ -98,11 +97,11 @@ fn rolled(r: *Mobs, solid: *const grid.Solid) struct { ?Event, u32 } {
 test "a tucked crab: a front hit still clinks, a side hit on the rim stands it on edge" {
     var front = tucked_crab(null);
     try t.expectEqual(Hit.clink, front.hit(0, at_x(&front, 30), 1, 1));
-    try t.expectEqual(mobs.State.guard, front.state[0]);
+    try t.expectEqual(Mobs.State.guard, front.state[0]);
     var side = tucked_crab(null);
     const m = side.middle(0);
     try t.expectEqual(Hit.rolled, side.hit(0, .{ m[0], m[1] - 30 }, 1, 1));
-    try t.expectEqual(mobs.State.roll, side.state[0]);
+    try t.expectEqual(Mobs.State.roll, side.state[0]);
     try t.expectEqual(@as(f32, 0), side.aim[0][0]);
     try t.expectEqual(roll.speed, side.aim[0][1]);
     try t.expectEqual(crab.hp, side.hp[0]);
@@ -116,7 +115,7 @@ test "a rolling crab clinks every hit and takes no harm" {
     _ = r.hit(0, .{ m[0], m[1] - 30 }, 1, 1);
     try t.expectEqual(Hit.clink, r.hit(0, at_x(&r, 30), 3, 3));
     try t.expectEqual(Hit.clink, r.hit(0, at_x(&r, -30), 3, 3));
-    try t.expectEqual(mobs.State.roll, r.state[0]);
+    try t.expectEqual(Mobs.State.roll, r.state[0]);
     try t.expectEqual(crab.hp, r.hp[0]);
 }
 
@@ -129,7 +128,7 @@ test "a bowled crab rolls 2 px a tick along the hit line and runs out after 120 
     try t.expectEqual(@as(?Event, null), end);
     try t.expectEqual(@as(u32, roll.ticks), ticks);
     try t.expectEqual(roll.speed * @as(f32, roll.ticks), r.pos[0][1] - from);
-    try t.expectEqual(mobs.State.recover, r.state[0]);
+    try t.expectEqual(Mobs.State.recover, r.state[0]);
 }
 
 test "a bowled crab into a wall stops flush, both take the slam and it stands open" {
@@ -143,7 +142,7 @@ test "a bowled crab into a wall stops flush, both take the slam and it stands op
     const base = r.base_of(0);
     try t.expectEqual(@as(f32, 15 * 16), base[1] + base[3]);
     try t.expectEqual(crab.hp - roll.slam_harm, r.hp[0]);
-    try t.expectEqual(mobs.State.open, r.state[0]);
+    try t.expectEqual(Mobs.State.open, r.state[0]);
     try t.expectEqual(roll.stun, r.timer[0]);
 }
 
@@ -155,9 +154,9 @@ test "a bowled crab into a mob: both take the slam, the mob breaks open, the cra
     try t.expectEqual(@as(?Event, .bump), end);
     try t.expectEqual(@as(u8, 1), r.bump[0]);
     try t.expectEqual(grazer.hp - roll.slam_harm, r.hp[1]);
-    try t.expectEqual(mobs.State.open, r.state[1]);
+    try t.expectEqual(Mobs.State.open, r.state[1]);
     try t.expectEqual(crab.hp - roll.slam_harm, r.hp[0]);
-    try t.expectEqual(mobs.State.open, r.state[0]);
+    try t.expectEqual(Mobs.State.open, r.state[0]);
 }
 
 const herd_homes = [_][2]f32{ .{ 200, 200 }, .{ 260, 200 }, .{ 170, 260 } };
@@ -185,9 +184,9 @@ test "a collie fetches a stray: out at a gallop, a drive into it, both take dama
     try t.expectEqual(grazer.hp - shed.stray_harm, r.hp[1]);
     try t.expectEqual(collie.hp - shed.self_harm, r.hp[0]);
     try t.expect(!r.herd.is_stray(1));
-    try t.expectEqual(mobs.State.patrol, r.state[1]);
+    try t.expectEqual(Mobs.State.patrol, r.state[1]);
     try t.expect(r.herd.scatter_of(1) > 0);
-    try t.expectEqual(mobs.State.recover, r.state[0]);
+    try t.expectEqual(Mobs.State.recover, r.state[0]);
     try t.expect(r.aim[1][0] < 0);
 }
 
@@ -206,7 +205,7 @@ test "a fetch that never reaches its stray ends after its time, the stray goes l
     var r = with_strays();
     r.pos[1] = .{ 200 + 2000, 200 };
     _ = r.update(0, far, 0, &open_field);
-    try t.expectEqual(mobs.State.fetch, r.state[0]);
+    try t.expectEqual(Mobs.State.fetch, r.state[0]);
     for (1..shed.ticks + 3) |k| _ = r.update(0, far, @intCast(k), &open_field);
     try t.expect(r.state[0] != .fetch);
     try t.expectEqual(@as(?usize, null), r.herd.leader(&r, 1));
@@ -227,7 +226,7 @@ test "a side hit turns a braced banger away from the hitter, a front hit does no
     var east = braced_banger();
     try t.expectEqual(Hit.turned, east.hit(0, side_of_banger(&east, true), 1, 1));
     try t.expectEqual(@as(@Vector(2, f32), .{ -1, 0 }), east.blasters.cone(0));
-    try t.expectEqual(mobs.State.turn, east.state[0]);
+    try t.expectEqual(Mobs.State.turn, east.state[0]);
     var west = braced_banger();
     try t.expectEqual(Hit.turned, west.hit(0, side_of_banger(&west, false), 1, 1));
     try t.expectEqual(@as(@Vector(2, f32), .{ 1, 0 }), west.blasters.cone(0));
@@ -244,7 +243,7 @@ test "a turned banger keeps its new face through the turn and braces again" {
     _ = r.hit(0, side_of_banger(&r, true), 1, 1);
     const turn_ticks = kinds.get(.banger).blast.?.turn;
     for (0..turn_ticks + 2) |k| _ = r.update(0, far, @intCast(k), &open_field);
-    try t.expectEqual(mobs.State.brace, r.state[0]);
+    try t.expectEqual(Mobs.State.brace, r.state[0]);
     try t.expectEqual(@as(@Vector(2, f32), .{ -1, 0 }), r.blasters.cone(0));
 }
 
@@ -263,7 +262,7 @@ test "a tripod knocked off its feet while stepping: one leg slips, a second in 9
     try t.expectEqual(@as(u8, 1), r.tripods.of(0).legs);
     r.walked[0] = true;
     try t.expectEqual(Hit.toppled, r.hit(0, from, 1, 1));
-    try t.expectEqual(mobs.State.flipped, r.state[0]);
+    try t.expectEqual(Mobs.State.flipped, r.state[0]);
     try t.expectEqual(tripod.flip, r.timer[0]);
     try t.expectEqual(@as(u8, 0), r.tripods.of(0).legs);
     var late = walking_tripod();

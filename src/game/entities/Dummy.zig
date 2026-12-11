@@ -1,12 +1,11 @@
 //! the training dummy: its hit box, wobble after a hit and the side it leans to
-
-const art = @import("../art/art.zig");
+const engine = @import("engine");
 
 const Dummy = @This();
 
 pub const wobble_ticks = 18;
 pub const hit_at = @Vector(2, f32){ 8, 14 };
-pub const foot_dy = 2 * art.tile_px - 1;
+pub const foot_dy = 2 * engine.frame.tile_px - 1;
 const inset = @Vector(2, f32){ 3, 4 };
 const size = @Vector(2, f32){ 10, 26 };
 

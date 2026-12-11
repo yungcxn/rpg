@@ -1,14 +1,14 @@
 //! Boulderhead in play (kb/design/weapons.txt): the pendulum's drag and knock, the crush, the crack
 
 const std = @import("std");
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const Pool = @import("engine").Pool;
 const vecmath = @import("engine").vecmath;
 const combat = @import("../../fight/combat.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const boulderhead = combat.boulderhead;
 const grid = @import("../../world/overworld/grid.zig");
-const Dir = @import("../../art/art.zig").Dir;
+const Dir = engine.Strip.Dir;
 const Game = @import("../../Game.zig");
 const Hits = @import("../fight/Hits.zig");
 const Knocks = @import("Knocks.zig");
@@ -27,7 +27,7 @@ pub const Crack = struct {
     damage: u8,
     gain: u8,
     poise: u8,
-    struck: mob.Set,
+    struck: Mobs.Set,
     dummy: bool = false,
     level: u2,
     tail: u8 = spike_hits,
@@ -47,7 +47,8 @@ pub const Spike = struct {
 
     pub const live = up;
 
-    /// its rise frame (art.things.spike), and px it stands lifted (the overshoot as it bursts)
+    /// its rise frame (art_props.things.spike), and px it stands lifted (the overshoot as it
+    /// bursts)
     pub fn frame(s: Spike) struct { u2, f32 } {
         if (s.age < spike_full) return .{ @intCast(s.age), 0 };
         if (s.age < spike_full + 2) return .{ 2, 1 };
@@ -78,7 +79,7 @@ pub const Roll = struct {
     way: @Vector(2, f32),
     out: f32 = 0,
     back: bool = false,
-    struck: mob.Set = .empty,
+    struck: Mobs.Set = .empty,
     harm: u8,
 
     pub fn at(r: Roll) @Vector(2, f32) {
@@ -382,7 +383,7 @@ fn lay_crack(game: *Game, c: Crack, to: f32) void {
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
 const util = @import("../test_util.zig");
-const art = @import("../../art/art.zig");
+const engine = @import("engine");
 
 // Boulderhead in hand on open ground, mob 0 `dx` px right of the player, facing left at it
 fn boulderhead_at(g: *Game, dx: f32) void {
@@ -400,17 +401,17 @@ fn run(g: *Game, ticks: usize) void {
 // a wall tile `tiles` tiles from mob 0's middle along `way`
 fn wall_by(g: *Game, way: @Vector(2, f32), tiles: f32) void {
     const m = g.mobs.middle(0);
-    const px = tiles * art.tile_px;
+    const px = tiles * engine.frame.tile_px;
     g.solid[overworld.tile_index(.{ m[0] + way[0] * px, m[1] + way[1] * px })] = true;
 }
 
 // a row of wall tiles just above mob 0's base, the gap under a tile
 fn wall_above(g: *Game) void {
     const b = g.mobs.base_of(0);
-    const row = @floor(b[1] / art.tile_px) - 1;
+    const row = @floor(b[1] / engine.frame.tile_px) - 1;
     for ([_]f32{ -1, 0, 1, 2 }) |k| {
-        const x = b[0] + k * art.tile_px;
-        g.solid[overworld.tile_index(.{ x, row * art.tile_px })] = true;
+        const x = b[0] + k * engine.frame.tile_px;
+        g.solid[overworld.tile_index(.{ x, row * engine.frame.tile_px })] = true;
     }
 }
 

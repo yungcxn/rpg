@@ -1,10 +1,11 @@
 //! the lantern in the player's hand: where it hangs and where its flame burns
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
-const Dir = art.Dir;
+const art_props = @import("../../art/props.zig");
+const engine = @import("engine");
+const Dir = engine.Strip.Dir;
 
 const hand = std.enums.EnumArray(Dir, @Vector(2, f32)).init(.{
     .down = .{ 12, 17 },
@@ -22,10 +23,10 @@ pub fn flame(game: *const Game) ?Flame {
     return .{ .at = .{ s.x + flame_at[0], s.y + flame_at[1] }, .foot = overworld.bottom(s) };
 }
 
-pub fn held(game: *const Game, me: art.Sprite) ?art.Sprite {
+pub fn held(game: *const Game, me: engine.frame.Sprite) ?engine.frame.Sprite {
     const p = &game.player;
     const hands_free = p.mode != .roll and p.mode != .morph and p.shape().lantern;
     if (game.inventory.held() != .lantern or !hands_free) return null;
     const o = hand.get(game.player.dir);
-    return art.sprite(me.x + o[0], me.y + o[1], art.items.lantern_held, 1, 1);
+    return engine.cell.sprite(me.x + o[0], me.y + o[1], art_props.items.lantern_held, 1, 1);
 }

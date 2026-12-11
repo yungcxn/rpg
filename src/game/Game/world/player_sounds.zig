@@ -2,12 +2,12 @@
 // audio/recipes/player.zig)
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const Particles = @import("Particles.zig");
 const sfx = @import("../../audio/sfx.zig");
 const combat = @import("../../fight/combat.zig");
 const kit = @import("../../audio/kit.zig");
 const Game = @import("../../Game.zig");
+const engine = @import("engine");
 const step_pan = 6;
 const foot_b_pitch = 6;
 const turn_gain = 170;
@@ -86,7 +86,7 @@ pub fn breathe(self: *Game, ran: u16) void {
     if (k.breath[@intFromBool(out)]) |b| self.put(b, sfx.full, 0, 0);
 }
 
-pub fn footfalls(self: *Game, frame: u32, strode: bool, was_facing: art.Dir) void {
+pub fn footfalls(self: *Game, frame: u32, strode: bool, was_facing: engine.Strip.Dir) void {
     const k = self.kit();
     const moving = self.player.mode == .walk or self.player.mode == .run;
     const now = self.player.frame();

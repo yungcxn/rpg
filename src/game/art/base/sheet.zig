@@ -3,6 +3,7 @@
 const std = @import("std");
 const engine = @import("engine");
 const palette = @import("palette");
+const art_ink = @import("ink.zig");
 
 const tile_px = engine.frame.tile_px;
 
@@ -21,7 +22,7 @@ fn image_of(comptime blob: []align(@alignOf(u32)) const u8) engine.frame.Image {
     return .{ .w = w, .h = h, .texels = std.mem.bytesAsSlice(u32, blob[header_bytes..]) };
 }
 
-pub const sheet = image_of(&sheet_blob);
+pub const colors = image_of(&sheet_blob);
 pub const material = image_of(&material_blob);
 pub const menu = image_of(&menu_blob);
 
@@ -103,4 +104,63 @@ fn blob_pixel(blob: []const u8, w_texels: usize, x: usize, y: usize) u8 {
     const offset = header_bytes + (y * w_texels + x / pixels_per_word) * bytes_per_word;
     const word = std.mem.readInt(u32, blob[offset..][0..4], .little);
     return @intCast(word >> @intCast(x % pixels_per_word * bits_per_pixel) & 0xf);
+}
+
+/// a block of tiles has a drawn pixel
+pub fn block_drawn(tx: usize, ty: usize, w: usize, h: usize) bool {
+    for (0..w) |x| for (0..h) |y| if (!tile_empty(tx + x, ty + y)) return true;
+    return false;
+}
+
+test "sheet header and emptiness" {
+    try std.testing.expectEqual(@as(u32, 416), colors.w);
+    // the drawn 2560 rows, then the blade pack's (kb/blade-atlas.txt), in the u8 tile range
+    try std.testing.expect(colors.h > 2560 and colors.h <= 256 * tile_px);
+    try std.testing.expectEqual(@as(u32, 3328 / 2), material.w);
+    try std.testing.expectEqual(colors.h, material.h);
+    comptime {
+        std.debug.assert(!tile_empty(1, 0));
+        std.debug.assert(tile_empty(14, 1));
+        std.debug.assert(!tile_empty(9, 45));
+    }
+}
+
+test "the blob reads match the texels views: every menu pixel, every elevation" {
+    for (0..menu.h) |y| for (0..menu.w * 8) |x| {
+        const word = menu.texels[y * menu.w + x / 8];
+        try std.testing.expectEqual(word >> @intCast(x % 8 * 4) & 0xf, menu_pixel(x, y));
+    };
+    for (0..material.h) |y| for (0..material.w * 2) |x| {
+        const word = material.texels[y * material.w + x / 2];
+        const want = word >> @intCast(x % 2 * 16 + 7) & 0x7f;
+        try std.testing.expectEqual(want, elevation(@intCast(x), @intCast(y)));
+    };
+}
+
+test "the art_ink blob matches a pixel scan: every tile's box and width, every column top" {
+    const tiles_w = colors.w * 8 / tile_px;
+    const tiles_h = colors.h / tile_px;
+    comptime std.debug.assert(art_ink.tile_px == tile_px);
+    for (0..tiles_h) |ty| for (0..tiles_w) |tx| {
+        var want: art_ink.Tile = .{ .x0 = tile_px, .x1 = 0, .y0 = tile_px, .y1 = 0, .bright_w = 0 };
+        for (0..tile_px) |y| for (0..tile_px) |x| {
+            const p = pixel(tx * tile_px + x, ty * tile_px + y);
+            const xb: u8 = @intCast(x);
+            const yb: u8 = @intCast(y);
+            if (p > 1) want.bright_w = @max(want.bright_w, xb + 1);
+            if (p == 0) continue;
+            want.x0 = @min(want.x0, xb);
+            want.x1 = @max(want.x1, xb + 1);
+            want.y0 = @min(want.y0, yb);
+            want.y1 = @max(want.y1, yb + 1);
+        };
+        try std.testing.expectEqual(want, art_ink.tile(tx, ty));
+        for (0..tile_px) |x| {
+            const col = tx * tile_px + x;
+            const top: u8 = for (0..tile_px) |y| {
+                if (pixel(col, ty * tile_px + y) != 0) break @intCast(y);
+            } else art_ink.none;
+            try std.testing.expectEqual(top, art_ink.column_top(col, ty));
+        }
+    };
 }

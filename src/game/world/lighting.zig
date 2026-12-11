@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const vecmath = @import("engine").vecmath;
-const art = @import("../art/art.zig");
 
 // a whole day lasts 6 minutes of play at 60 ticks per second
 pub const ticks_per_hour = 900;
@@ -11,6 +10,7 @@ pub const ticks_per_day = hours_per_day * ticks_per_hour;
 pub const start_hour = 8;
 
 const daylight = @import("engine").daylight;
+const engine = @import("engine");
 const Rgb = daylight.Rgb;
 const dark = daylight.dark;
 const night: Rgb = .{ 0.22, 0.25, 0.45 };
@@ -35,7 +35,7 @@ const sun_path: daylight.SunPath = .{
     .sunrise = 6,
     .sunset = 20,
     .noon_elevation = 55.0 * std.math.rad_per_deg,
-    .max_shadow = art.max_sun_shadow,
+    .max_shadow = engine.frame.max_sun_shadow,
     .north_squash = 0.5,
 };
 

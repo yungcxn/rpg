@@ -8,11 +8,10 @@ const center = walks.center;
 const empty = walks.empty;
 const Fail = walks.Fail;
 
-const mobs = sim.mobs;
 const mob_home = [2]f32{ 40 * 16, 30 * 16 };
 const MobEvent = enum { none, hit, parried, landed, thrown, knocked };
 const mob_busy_max = 400;
-const mob_states = std.EnumArray(mobs.Kind, usize).init(.{
+const mob_states = std.EnumArray(sim.Mobs.Kind, usize).init(.{
     .grazer = 817,
     .crab = 3899,
     .collie = 2839,
@@ -59,7 +58,7 @@ const collie_scenes = blk: {
     break :blk out;
 };
 
-fn scenes_of(k: mobs.Kind) []const Scene {
+fn scenes_of(k: sim.Mobs.Kind) []const Scene {
     return switch (k) {
         .grazer => comptime aired(&grazer_scenes, .grazer),
         .crab => comptime aired(&crab_scenes, .crab),
@@ -69,8 +68,8 @@ fn scenes_of(k: mobs.Kind) []const Scene {
 }
 
 // every scene in each air the kind can tell apart: smoke for all, scent only for a nose
-fn aired(comptime base: []const Scene, comptime k: mobs.Kind) []const Scene {
-    const nose = mobs.kinds.get(k).senses.nose;
+fn aired(comptime base: []const Scene, comptime k: sim.Mobs.Kind) []const Scene {
+    const nose = sim.Mobs.kinds.get(k).senses.nose;
     const airs: []const Air = if (nose) &.{ .clear, .smoked, .tracked } else &.{ .clear, .smoked };
     var out: [base.len * airs.len]Scene = undefined;
     for (airs, 0..) |air, j| for (base, 0..) |s, i| {
@@ -90,28 +89,28 @@ fn air_of(a: Air) sim.Clouds.Air {
 }
 
 // the spot range in the scene's air, and whether a nose there tracks the player
-fn seen_within(c: *const mobs.KindRow, a: Air) f32 {
+fn seen_within(c: *const sim.Mobs.KindRow, a: Air) f32 {
     return if (a == .smoked) c.senses.spot / 2 else c.senses.spot;
 }
 
-fn tracks(c: *const mobs.KindRow, a: Air) bool {
+fn tracks(c: *const sim.Mobs.KindRow, a: Air) bool {
     return a == .tracked and c.senses.nose;
 }
 
-fn start_of(k: mobs.Kind) mobs.Mobs {
+fn start_of(k: sim.Mobs.Kind) sim.Mobs {
     const partner = [2]f32{ mob_home[0] + apart_px, mob_home[1] };
     const herded = [2]f32{ mob_home[0] + 40, mob_home[1] };
     return switch (k) {
-        .crab => mobs.Mobs.init(&.{ mob_home, partner }, &.{ .crab, .grazer }),
-        .collie => mobs.Mobs.init(&.{ mob_home, herded }, &.{ .collie, .grazer }),
-        else => mobs.Mobs.init(&.{mob_home}, &.{k}),
+        .crab => sim.Mobs.init(&.{ mob_home, partner }, &.{ .crab, .grazer }),
+        .collie => sim.Mobs.init(&.{ mob_home, herded }, &.{ .collie, .grazer }),
+        else => sim.Mobs.init(&.{mob_home}, &.{k}),
     };
 }
 
-var last_hit: mobs.Hit = .none;
+var last_hit: sim.Mobs.Hit = .none;
 
 const view = [2]f32{ 420, 240 };
-const sleep_px = view[0] / 2 + mobs.band_padding_px;
+const sleep_px = view[0] / 2 + sim.Mobs.band_padding_px;
 
 const Bands = struct {
     all: [8]f32 = undefined,
@@ -120,7 +119,7 @@ const Bands = struct {
     far: f32,
 };
 
-fn bands(c: *const mobs.KindRow) Bands {
+fn bands(c: *const sim.Mobs.KindRow) Bands {
     const s = c.senses;
     const reset = sleep_px;
     var b: Bands = .{ .away = (s.give_up + reset) / 2, .far = reset * 2 };
@@ -142,8 +141,8 @@ fn bands(c: *const mobs.KindRow) Bands {
 }
 
 const MobKey = struct {
-    kind: mobs.Kind,
-    state: mobs.State,
+    kind: sim.Mobs.Kind,
+    state: sim.Mobs.State,
     timer: u16,
     hp: u8,
     poise: u8,
@@ -154,10 +153,10 @@ const MobKey = struct {
     legs: u8,
     leg_running: bool,
     spun: bool,
-    reel: std.meta.Child(@FieldType(mobs.Mobs, "reels")),
+    reel: std.meta.Child(@FieldType(sim.Mobs, "reels")),
 };
 
-fn mob_key(r: *const mobs.Mobs) MobKey {
+fn mob_key(r: *const sim.Mobs) MobKey {
     const s = r.state[0];
     const attacking = s == .windup or s == .lunge or s == .gap or s == .again;
     return .{
@@ -179,17 +178,17 @@ fn mob_key(r: *const mobs.Mobs) MobKey {
 
 const Blow = struct { damage: u8 = 0, poise: u8 = 0, side: Side = .front };
 
-fn mob_target(r: *const mobs.Mobs, band: f32) [2]f32 {
+fn mob_target(r: *const sim.Mobs, band: f32) [2]f32 {
     var n = r.*;
     n.pos[0] = mob_home;
     const mid = n.middle(0);
     return .{ mid[0] + band, mid[1] };
 }
 
-fn mob_tick(r: mobs.Mobs, at: [2]f32, ex: Scene) mobs.Mobs {
+fn mob_tick(r: sim.Mobs, at: [2]f32, ex: Scene) sim.Mobs {
     var n = r;
     const cam = [2]f32{ at[0] - view[0] / 2, at[1] - view[1] / 2 };
-    n.band = sim.Band.of_view(cam, view, mobs.band_padding_px);
+    n.band = sim.Band.of_view(cam, view, sim.Mobs.band_padding_px);
     n.pos[0] = mob_home;
     switch (ex.place) {
         .inside => {},
@@ -200,7 +199,7 @@ fn mob_tick(r: mobs.Mobs, at: [2]f32, ex: Scene) mobs.Mobs {
     n.air = @splat(air_of(ex.air));
     n.target_air = .{};
     if (n.n == 2) {
-        const grazer = mobs.kinds.get(.grazer);
+        const grazer = sim.Mobs.kinds.get(.grazer);
         n.hp[1] = grazer.hp;
         n.poise[1] = grazer.poise;
         n.poise_rest[1] = 0;
@@ -220,13 +219,13 @@ fn mob_tick(r: mobs.Mobs, at: [2]f32, ex: Scene) mobs.Mobs {
     return n;
 }
 
-fn mob_sees(r: mobs.Mobs, at: [2]f32) bool {
+fn mob_sees(r: sim.Mobs, at: [2]f32) bool {
     var n = r;
     n.pos[0] = mob_home;
     return n.sees(0, at);
 }
 
-fn mob_event(r: mobs.Mobs, at: [2]f32, ev: MobEvent, blow: Blow) mobs.Mobs {
+fn mob_event(r: sim.Mobs, at: [2]f32, ev: MobEvent, blow: Blow) sim.Mobs {
     var n = r;
     last_hit = .none;
     switch (ev) {
@@ -254,17 +253,17 @@ fn mob_event(r: mobs.Mobs, at: [2]f32, ev: MobEvent, blow: Blow) mobs.Mobs {
 }
 
 fn mob_step(
-    r: mobs.Mobs,
+    r: sim.Mobs,
     band: f32,
     ev: MobEvent,
     blow: Blow,
     ex: Scene,
-) mobs.Mobs {
+) sim.Mobs {
     const at = mob_target(&r, band);
     return mob_event(mob_tick(r, at, ex), at, ev, blow);
 }
 
-fn pinned(c: *const mobs.KindRow, r: mobs.Mobs) mobs.Mobs {
+fn pinned(c: *const sim.Mobs.KindRow, r: sim.Mobs) sim.Mobs {
     var n = r;
     if (n.poise_rest[0] > 0) n.poise_rest[0] = c.rest;
     if (n.hp[0] > 0) n.hp[0] = c.hp;
@@ -274,7 +273,7 @@ fn pinned(c: *const mobs.KindRow, r: mobs.Mobs) mobs.Mobs {
     return n;
 }
 
-fn damage_class(c: *const mobs.KindRow, hp: u8, damage: u8) u8 {
+fn damage_class(c: *const sim.Mobs.KindRow, hp: u8, damage: u8) u8 {
     return if (damage >= hp) c.hp else @min(damage, 1);
 }
 
@@ -290,8 +289,8 @@ fn mob_fail(
     return error.Invariant;
 }
 
-fn longest(c: *const mobs.KindRow) u16 {
-    var m: u16 = @max(mobs.open_ticks, c.flip, c.death);
+fn longest(c: *const sim.Mobs.KindRow) u16 {
+    var m: u16 = @max(sim.Mobs.open_ticks, c.flip, c.death);
     if (c.lawn) |l| m = @max(m, l.brake, l.blind);
     if (c.freewheel) |f| m = @max(m, f.ticks, f.stun);
     if (c.shed) |d| m = @max(m, d.ticks, d.recover);
@@ -306,7 +305,7 @@ fn longest(c: *const mobs.KindRow) u16 {
 }
 
 fn check_mob_step(
-    c: *const mobs.KindRow,
+    c: *const sim.Mobs.KindRow,
     a: MobKey,
     seen: bool,
     band: f32,
@@ -374,7 +373,7 @@ fn check_mob_step(
     if (c.beam) |m| try check_beam_step(m, a, seen, band, ev, b);
 }
 
-fn turnable(c: *const mobs.KindRow, a: MobKey, band: f32) bool {
+fn turnable(c: *const sim.Mobs.KindRow, a: MobKey, band: f32) bool {
     const out_of_reach = band >= c.attacks[c.attacks.len - 1].reach;
     const near = band < sleep_px;
     if (!near) return false;
@@ -390,21 +389,26 @@ fn turnable(c: *const mobs.KindRow, a: MobKey, band: f32) bool {
 // met: the state the event meets, after this step's tick
 const Step = struct {
     a: MobKey,
-    met: mobs.State,
+    met: sim.Mobs.State,
     ex: Scene,
     ev: MobEvent,
     blow: Blow,
     band: f32,
 };
 
-fn special_fail(comptime what: []const u8, st: Step, hit: mobs.Hit, b: MobKey) Fail {
+fn special_fail(comptime what: []const u8, st: Step, hit: sim.Mobs.Hit, b: MobKey) Fail {
     const fmt = "specialty: " ++ what ++
         "\n  from {any}\n  band {d} event {s} hit {s}\n  {any}\n  to {any}\n";
     std.debug.print(fmt, .{ st.a, st.band, @tagName(st.ev), @tagName(hit), st.ex, b });
     return error.Invariant;
 }
 
-fn check_special_step(c: *const mobs.KindRow, st: Step, hit: mobs.Hit, b: MobKey) Fail!void {
+fn check_special_step(
+    c: *const sim.Mobs.KindRow,
+    st: Step,
+    hit: sim.Mobs.Hit,
+    b: MobKey,
+) Fail!void {
     const a = st.a;
     const idle = st.ev == .none;
     const hits = st.ev == .hit;
@@ -468,7 +472,7 @@ fn check_special_step(c: *const mobs.KindRow, st: Step, hit: mobs.Hit, b: MobKey
             return special_fail("a roll without a side hit", st, hit, b);
         if (a.state == .roll and idle and near) {
             if (st.ex.walled or st.ex.touching) {
-                const ends: mobs.State = if (st.ex.low) .down else .open;
+                const ends: sim.Mobs.State = if (st.ex.low) .down else .open;
                 if (b.state != ends or (ends == .open and b.timer != f.stun))
                     return special_fail("a roll that ignores a body or a wall", st, hit, b);
             } else if (a.timer > 1 and !(b.state == .roll and b.timer == a.timer - 1)) {
@@ -556,9 +560,9 @@ fn check_beam_step(
         return mob_fail("a kick that keeps its count from it", a, band, ev, b);
 }
 
-fn check_mob_calms(c: *const mobs.KindRow, r: mobs.Mobs) Fail!void {
+fn check_mob_calms(c: *const sim.Mobs.KindRow, r: sim.Mobs) Fail!void {
     const away = bands(c).away;
-    const rest: mobs.State = if (c.blast != null) .brace else .patrol;
+    const rest: sim.Mobs.State = if (c.blast != null) .brace else .patrol;
     var n = r;
     for (0..mob_busy_max) |_| {
         const calm = n.state[0] == rest or n.state[0] == .down;
@@ -570,13 +574,13 @@ fn check_mob_calms(c: *const mobs.KindRow, r: mobs.Mobs) Fail!void {
 }
 
 fn check_twin(
-    c: *const mobs.KindRow,
-    r: mobs.Mobs,
+    c: *const sim.Mobs.KindRow,
+    r: sim.Mobs,
     band: f32,
     ev: MobEvent,
     blow: Blow,
     ex: Scene,
-    n: mobs.Mobs,
+    n: sim.Mobs,
 ) Fail!void {
     var from = pinned(c, r);
     if (r.poise_rest[0] == 1) from.poise_rest[0] = 1;
@@ -589,8 +593,8 @@ fn check_twin(
         return mob_fail("a step the main walk misses", mob_key(&r), band, ev, mob_key(&n));
 }
 
-fn reachable(c: *const mobs.KindRow) std.EnumSet(mobs.State) {
-    var s: std.EnumSet(mobs.State) = .full;
+fn reachable(c: *const sim.Mobs.KindRow) std.EnumSet(sim.Mobs.State) {
+    var s: std.EnumSet(sim.Mobs.State) = .full;
     var snaps = false;
     for (c.attacks) |a| snaps = snaps or a.gap > 0;
     if (c.guard) |g| snaps = snaps or g.then.gap > 0;
@@ -605,20 +609,20 @@ fn reachable(c: *const mobs.KindRow) std.EnumSet(mobs.State) {
     if (c.shed == null) s.remove(.fetch);
     if (c.decoy == null) s.remove(.file);
     if (c.blast == null) {
-        for ([_]mobs.State{ .brace, .hiss, .bang, .vent, .turn }) |b| s.remove(b);
+        for ([_]sim.Mobs.State{ .brace, .hiss, .bang, .vent, .turn }) |b| s.remove(b);
     } else s.remove(.alert);
-    const beams = [_]mobs.State{ .plant, .count, .burst, .cool, .fold };
+    const beams = [_]sim.Mobs.State{ .plant, .count, .burst, .cool, .fold };
     if (c.beam == null) for (beams) |b| s.remove(b);
     return s;
 }
 
 const Walk = enum { main, exact };
 
-fn explore_mob(gpa: std.mem.Allocator, k: mobs.Kind, comptime walk: Walk) !usize {
-    const c = mobs.kinds.getPtrConst(k);
+fn explore_mob(gpa: std.mem.Allocator, k: sim.Mobs.Kind, comptime walk: Walk) !usize {
+    const c = sim.Mobs.kinds.getPtrConst(k);
     var seen: std.AutoHashMapUnmanaged(MobKey, void) = .empty;
     defer seen.deinit(gpa);
-    var queue: std.ArrayList(mobs.Mobs) = .empty;
+    var queue: std.ArrayList(sim.Mobs) = .empty;
     defer queue.deinit(gpa);
     const start = start_of(k);
     try seen.put(gpa, mob_key(&start), {});
@@ -686,7 +690,7 @@ fn explore_mob(gpa: std.mem.Allocator, k: mobs.Kind, comptime walk: Walk) !usize
             }
         };
     }
-    var states: std.EnumSet(mobs.State) = .empty;
+    var states: std.EnumSet(sim.Mobs.State) = .empty;
     var it = seen.keyIterator();
     while (it.next()) |s| states.insert(s.state);
     const want = reachable(c);
@@ -707,7 +711,7 @@ fn explore_mob(gpa: std.mem.Allocator, k: mobs.Kind, comptime walk: Walk) !usize
 
 const Refill = enum { none, rest, legs };
 
-fn bar_rule(c: *const mobs.KindRow, poise: u8, rest: u8, q: u8) [2]u8 {
+fn bar_rule(c: *const sim.Mobs.KindRow, poise: u8, rest: u8, q: u8) [2]u8 {
     const p = if (rest == 1) c.poise else poise;
     if (q >= p) return .{ c.poise, 0 };
     if (q > 0) return .{ p - q, c.rest };
@@ -719,8 +723,8 @@ fn bar_fail(comptime what: []const u8, from: [2]u8, q: usize, to: [2]u8) Fail {
     return error.Invariant;
 }
 
-fn explore_bar(gpa: std.mem.Allocator, k: mobs.Kind) !usize {
-    const c = mobs.kinds.getPtrConst(k);
+fn explore_bar(gpa: std.mem.Allocator, k: sim.Mobs.Kind) !usize {
+    const c = sim.Mobs.kinds.getPtrConst(k);
     const b = bands(c);
     const start = start_of(k);
     var seen: std.AutoHashMapUnmanaged([2]u8, void) = .empty;
@@ -759,7 +763,7 @@ test "mob logic: every reachable state keeps the telegraph, the opening, and cal
     // its own shard (build.zig heavy_walks)
     if (walk_options.skip_heavy) return error.SkipZigTest;
     var wrong = false;
-    for (std.enums.values(mobs.Kind)) |k| {
+    for (std.enums.values(sim.Mobs.Kind)) |k| {
         const reached = try explore_mob(std.testing.allocator, k, .main);
         if (reached == mob_states.get(k)) continue;
         std.debug.print("{t}: {d} states\n", .{ k, reached });
@@ -769,8 +773,8 @@ test "mob logic: every reachable state keeps the telegraph, the opening, and cal
 }
 
 test "mob bar: every pair reached keeps the rules, and every pinned class is reached" {
-    for (std.enums.values(mobs.Kind)) |k| {
-        const c = mobs.kinds.get(k);
+    for (std.enums.values(sim.Mobs.Kind)) |k| {
+        const c = sim.Mobs.kinds.get(k);
         const pairs = 1 + (@as(usize, c.poise) - 1) * c.rest;
         try std.testing.expectEqual(pairs, try explore_bar(std.testing.allocator, k));
     }
@@ -794,7 +798,7 @@ fn legs_rule(f: sim.mob_rows.Footing, p: LegPair, hit: bool) LegPair {
 }
 
 fn explore_legs(gpa: std.mem.Allocator) !usize {
-    const f = mobs.kinds.get(.tripod).footing.?;
+    const f = sim.Mobs.kinds.get(.tripod).footing.?;
     var seen: std.AutoHashMapUnmanaged(LegPair, void) = .empty;
     defer seen.deinit(gpa);
     var queue: std.ArrayList(LegPair) = .empty;
@@ -805,7 +809,7 @@ fn explore_legs(gpa: std.mem.Allocator) !usize {
     while (head < queue.items.len) : (head += 1) {
         const from = queue.items[head];
         for ([_]bool{ false, true }) |hit| {
-            var r = mobs.Mobs.init(&.{mob_home}, &.{.tripod});
+            var r = sim.Mobs.init(&.{mob_home}, &.{.tripod});
             r.tripods.at(0).legs = from[0];
             r.tripods.at(0).leg_clock = from[1];
             if (hit) {
@@ -827,6 +831,6 @@ fn explore_legs(gpa: std.mem.Allocator) !usize {
 }
 
 test "tripod legs: every pair reached keeps the window, the topple and the forgiving" {
-    const f = mobs.kinds.get(.tripod).footing.?;
+    const f = sim.Mobs.kinds.get(.tripod).footing.?;
     try std.testing.expectEqual(@as(usize, 1 + f.window), try explore_legs(std.testing.allocator));
 }

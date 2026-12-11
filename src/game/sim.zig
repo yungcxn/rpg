@@ -3,19 +3,33 @@
 
 const std = @import("std");
 
-pub const art = @import("art/art.zig");
+pub const art_sheet = @import("art/base/sheet.zig");
+pub const art_menu_cards = @import("art/menu/cards.zig");
+pub const art_mobs = @import("art/mobs.zig");
+pub const art_player = @import("art/player.zig");
+pub const art_crab = @import("art/mobs/crab.zig");
+pub const art_collie = @import("art/mobs/collie.zig");
+pub const art_banger = @import("art/mobs/banger.zig");
+pub const art_pigeonhole = @import("art/mobs/pigeonhole.zig");
+pub const art_tripod = @import("art/mobs/tripod.zig");
+pub const art_kite = @import("art/mobs/kite.zig");
+pub const art_wolf = @import("art/forms/wolf.zig");
+pub const art_cyborg = @import("art/forms/cyborg.zig");
+pub const art_vampire = @import("art/forms/vampire.zig");
+pub const art_leopard = @import("art/forms/leopard.zig");
 
-pub const Player = @import("player/Player.zig");
-pub const items = @import("player/items.zig");
+pub const Player = @import("Player.zig");
+pub const items = @import("items/info.zig");
+pub const Inventory = @import("player/Inventory.zig");
 pub const health = @import("player/health.zig");
-pub const tree = @import("player/tree.zig");
-pub const tree_nodes = @import("player/tree/nodes.zig");
-pub const cards = @import("player/cards.zig");
-pub const card_info = @import("player/cards/info.zig");
+pub const tree = @import("skilltree.zig");
+pub const tree_nodes = @import("skilltree/nodes.zig");
+pub const cards = @import("cards/Binder.zig");
+pub const card_info = @import("cards.zig");
 
 pub const combat = @import("fight/combat.zig");
 
-pub const mobs = @import("entities/mobs/Mobs.zig");
+pub const Mobs = @import("entities/Mobs.zig");
 pub const mob_rows = @import("entities/mobs/kinds.zig");
 pub const Knock = @import("entities/mobs/Roll.zig");
 pub const Decoy = @import("entities/mobs/Decoy.zig");
@@ -49,7 +63,7 @@ pub const laps = @import("Game/laps.zig");
 
 pub const scene = @import("view/scene.zig");
 
-pub const control = @import("dev/control.zig");
+pub const Control = @import("dev/Control.zig");
 pub const Recorder = @import("dev/Recorder.zig");
 pub const debug = @import("dev/debug.zig");
 
@@ -57,4 +71,5 @@ pub const Band = @import("engine").Band;
 
 test {
     std.testing.refAllDecls(@This());
+    _ = @import("art/test_catalog.zig");
 }

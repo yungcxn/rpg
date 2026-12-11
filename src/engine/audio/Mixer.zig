@@ -64,6 +64,8 @@ beds: []const Bed = &.{},
 bed_state: [bed.max]BedState = undefined,
 bed_level: [bed.max]Level = @splat(.{}),
 calls: [call.voices]call.Voice = @splat(.{}),
+// the master bus level ahead of the limiter, 1 = as mixed (the game sets its own)
+volume: f32 = 1,
 limiter: Limiter = .{},
 
 pub fn set_beds(self: *Mixer, specs: []const Bed) void {
@@ -196,7 +198,8 @@ fn mix_block(self: *Mixer, out: []i16) void {
         self.echo_write_at = (self.echo_write_at + 1) % echo_cap;
         var pair: [channels]f32 = undefined;
         for (self.lowpass_state, &pair, 0..) |state, *slot, channel| {
-            slot.* = @round(state + room.wet * delayed + beds[frame * channels + channel]);
+            const mixed = state + room.wet * delayed + beds[frame * channels + channel];
+            slot.* = @round(mixed * self.volume);
         }
         self.limiter.frame(&pair);
         for (pair, 0..) |value, channel| {
@@ -329,6 +332,16 @@ test "a quieter voice plays at its gain" {
     var out: [300 * channels]i16 = undefined;
     m.mix(&out);
     try std.testing.expect(@abs(out[200 * channels] - 2048) <= 2);
+}
+
+test "the volume scales the mix" {
+    var m: Mixer = .{ .volume = 0.5 };
+    const steady: [400]i16 = @splat(10240);
+    var data: [adpcm.bytes_of(400)]u8 = undefined;
+    m.play(encoded(&steady, &data), full, 0, 0);
+    var out: [300 * channels]i16 = undefined;
+    m.mix(&out);
+    try std.testing.expect(@abs(out[200 * channels] - 5120) <= 2);
 }
 
 test "pan: a hard side silences the other, halfway keeps the near side full" {

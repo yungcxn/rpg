@@ -1,10 +1,12 @@
 //! tall plants you walk through: the plant of each tile and the stalks parting around the player
 
 const std = @import("std");
-const art = @import("../art/art.zig");
+const art_ground = @import("../art/ground.zig");
+const art_sheet = @import("../art/base/sheet.zig");
+const engine = @import("engine");
 
-const Plant = art.flora.Plant;
-const tile_px = art.tile_px;
+const Plant = art_ground.flora.Plant;
+const tile_px = engine.frame.tile_px;
 
 // a plant stands 1x2 on its tile (its top tile over the row behind), whole px aside so a
 // field breaks its grid (less than half a tile: the tile stays readable from the x)
@@ -29,15 +31,15 @@ fn hash(tile_x: i32, tile_y: i32) u32 {
 }
 
 // the plant's sprite on tile tx, ty as the world places it
-pub fn stand(kind: Plant, tile_x: i32, tile_y: i32) art.Sprite {
-    const cells = art.flora.tall_plants.get(kind).stand;
+pub fn stand(kind: Plant, tile_x: i32, tile_y: i32) engine.frame.Sprite {
+    const cells = art_ground.flora.tall_plants.get(kind).stand;
     const roll = hash(tile_x, tile_y);
     const nudge: i32 = @as(i32, @intCast(roll % (2 * most_nudge + 1))) - most_nudge;
 
     const x: f32 = @floatFromInt(tile_x * tile_px + nudge);
     const y: f32 = @floatFromInt((tile_y - 1) * tile_px);
     const cell = cells[(roll >> variant_shift) % cells.len];
-    return art.sprite(x, y, cell, plant_tiles_wide, plant_tiles_high);
+    return engine.cell.sprite(x, y, cell, plant_tiles_wide, plant_tiles_high);
 }
 
 // someone wading: the tile under their feet and what grows there
@@ -62,13 +64,13 @@ pub fn wade_at(tall: []const Plant, map_width: usize, foot: [2]f32) Wade {
 }
 
 fn is_tall(cell_bits: u32) bool {
-    const cell: art.Cell = @bitCast(cell_bits);
-    const rect = art.flora.tall_rect;
+    const cell: engine.frame.Cell = @bitCast(cell_bits);
+    const rect = art_ground.flora.tall_rect;
     return cell.tx >= rect[0] and cell.tx <= rect[2] and cell.ty >= rect[1] and cell.ty <= rect[3];
 }
 
 // the tile a placed plant stands on (its nudge is under half a tile)
-fn sprite_tile(sprite: art.Sprite) [2]i32 {
+fn sprite_tile(sprite: engine.frame.Sprite) [2]i32 {
     const tile_x: i32 = @intFromFloat(@round(sprite.x / tile_px));
     const tile_y: i32 = @intFromFloat(@round(sprite.y / tile_px) + 1);
     return .{ tile_x, tile_y };
@@ -76,7 +78,7 @@ fn sprite_tile(sprite: art.Sprite) [2]i32 {
 
 // a world prop as drawn while `w` wades: null for the plant they stand in (drawn parted
 // behind them, `parted`), its row neighbors bent away from them, everything else as is
-pub fn shown(prop: art.Sprite, wade: Wade) ?art.Sprite {
+pub fn shown(prop: engine.frame.Sprite, wade: Wade) ?engine.frame.Sprite {
     if (wade.kind == .none or !is_tall(prop.cell)) return prop;
 
     const tile = sprite_tile(prop);
@@ -85,7 +87,7 @@ pub fn shown(prop: art.Sprite, wade: Wade) ?art.Sprite {
     if (@abs(tile[0] - wade.tx) != 1) return prop;
 
     var out = prop;
-    var cell: art.Cell = @bitCast(lean_of(prop.cell));
+    var cell: engine.frame.Cell = @bitCast(lean_of(prop.cell));
     cell.flip = tile[0] < wade.tx;
     out.cell = @bitCast(cell);
     return out;
@@ -94,24 +96,24 @@ pub fn shown(prop: art.Sprite, wade: Wade) ?art.Sprite {
 fn lean_of(cell: u32) u32 {
     for (std.enums.values(Plant)) |kind| {
         if (kind == .none) continue;
-        const plant = art.flora.tall_plants.get(kind);
+        const plant = art_ground.flora.tall_plants.get(kind);
         for (plant.stand) |stand_cell| if (stand_cell == cell) return plant.lean;
     }
     return cell;
 }
 
 // the plant `wade` stands in, bent apart around them
-pub fn parted(wade: Wade) art.Sprite {
+pub fn parted(wade: Wade) engine.frame.Sprite {
     var sprite = stand(wade.kind, wade.tx, wade.ty);
-    sprite.cell = art.flora.tall_plants.get(wade.kind).parted;
+    sprite.cell = art_ground.flora.tall_plants.get(wade.kind).parted;
     return sprite;
 }
 
 // the band of stalks over the legs of a body `tiles` wide whose sprite's left edge is `x`
 // and feet are at `feet_y`, frame `step` of the walk's two steps
-pub fn front(wade: Wade, x: f32, feet_y: f32, step: u1) art.Sprite {
-    const cell = art.flora.tall_plants.get(wade.kind).front[step];
-    return art.sprite(x, feet_y - tile_px, cell, 1, 1);
+pub fn front(wade: Wade, x: f32, feet_y: f32, step: u1) engine.frame.Sprite {
+    const cell = art_ground.flora.tall_plants.get(wade.kind).front[step];
+    return engine.cell.sprite(x, feet_y - tile_px, cell, 1, 1);
 }
 
 test "the plant you stand in parts, its row neighbors lean away, the rest stands" {
@@ -120,9 +122,9 @@ test "the plant you stand in parts, its row neighbors lean away, the rest stands
     try t.expect(shown(stand(.wheat, 10, 7), wade) == null);
     const right = shown(stand(.wheat, 11, 7), wade).?;
     const left = shown(stand(.wheat, 9, 7), wade).?;
-    const lean = art.flora.tall_plants.get(.wheat).lean;
-    var right_cell: art.Cell = @bitCast(right.cell);
-    const left_cell: art.Cell = @bitCast(left.cell);
+    const lean = art_ground.flora.tall_plants.get(.wheat).lean;
+    var right_cell: engine.frame.Cell = @bitCast(right.cell);
+    const left_cell: engine.frame.Cell = @bitCast(left.cell);
     try t.expect(!right_cell.flip and left_cell.flip);
     right_cell.flip = false;
     try t.expectEqual(lean, @as(u32, @bitCast(right_cell)));
@@ -151,12 +153,12 @@ test "every placed plant maps back to its tile, nudged at most 2 px" {
 
 // the lowest tile of a sprite cell `tiles_high` tiles high shows art
 fn drawn(cell_bits: u32, tiles_high: u8) bool {
-    const cell: art.Cell = @bitCast(cell_bits);
-    return !art.tile_empty(cell.tx, cell.ty + tiles_high - 1);
+    const cell: engine.frame.Cell = @bitCast(cell_bits);
+    return !art_sheet.tile_empty(cell.tx, cell.ty + tiles_high - 1);
 }
 
 test "every flora cell shows art" {
-    const flora = art.flora;
+    const flora = art_ground.flora;
     for (flora.trees.values) |cell| try std.testing.expect(drawn(cell, 4));
     for ([_]u32{ flora.short, flora.short_gold }) |cell| try std.testing.expect(drawn(cell, 3));
     for ([_]u32{ flora.tall, flora.broad }) |cell| try std.testing.expect(drawn(cell, 5));

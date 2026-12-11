@@ -2,10 +2,8 @@
 
 const std = @import("std");
 const botany_lib = @import("botany.zig");
-const shot_lib = @import("shot.zig");
+const Shot = @import("Shot.zig");
 const materials_lib = @import("materials.zig");
-const Tri = shot_lib.Tri;
-const Part = shot_lib.Part;
 const materials = materials_lib.materials;
 
 pub const contact_depth = 2.5;
@@ -47,7 +45,13 @@ fn join(parent: []u16, a: u16, b: u16) void {
     if (root_a != root_b) parent[@max(root_a, root_b)] = @min(root_a, root_b);
 }
 
-fn fragments(gpa: std.mem.Allocator, tris: []const Tri, pad: f32, w: usize, h: usize) ![]Fragment {
+fn fragments(
+    gpa: std.mem.Allocator,
+    tris: []const Shot.Tri,
+    pad: f32,
+    w: usize,
+    h: usize,
+) ![]Fragment {
     var out: std.ArrayList(Fragment) = .empty;
     const max_x: f32 = @floatFromInt(w);
     const max_y: f32 = @floatFromInt(h);
@@ -94,7 +98,7 @@ fn fragments(gpa: std.mem.Allocator, tris: []const Tri, pad: f32, w: usize, h: u
 
 pub fn islands(
     gpa: std.mem.Allocator,
-    tris: []const Tri,
+    tris: []const Shot.Tri,
     pad: f32,
     h: usize,
     seen: Seen,
@@ -196,7 +200,7 @@ pub fn islands(
 
 pub fn botany(
     gpa: std.mem.Allocator,
-    tris: []const Tri,
+    tris: []const Shot.Tri,
     pad: f32,
     h: usize,
     seen: Seen,
@@ -209,7 +213,7 @@ pub fn botany(
     const class_of = try gpa.alloc(botany_lib.Class, part_count);
     defer gpa.free(class_of);
     @memset(class_of, .other);
-    var wood_tris: std.ArrayList(Tri) = .empty;
+    var wood_tris: std.ArrayList(Shot.Tri) = .empty;
     defer wood_tris.deinit(gpa);
     for (tris) |tri| {
         const material = materials[tri.mat];
@@ -309,7 +313,7 @@ pub fn seams(
     }
 }
 
-pub fn print(problems: []const Problem, parts: []const Part) void {
+pub fn print(problems: []const Problem, parts: []const Shot.Part) void {
     for (problems) |problem| {
         std.debug.print("structure: {s} frame {d} at {d},{d} to {d},{d} ({d} px):", .{
             @tagName(problem.kind), problem.frame,  problem.box[0], problem.box[1],

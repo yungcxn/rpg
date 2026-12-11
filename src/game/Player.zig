@@ -1,13 +1,12 @@
 //! the player: mode, form, weapon, stamina and its per tick movement
 
 const std = @import("std");
-const art = @import("../art/art.zig");
-const combat = @import("../fight/combat.zig");
-const overworld = @import("../world/overworld.zig");
+const combat = @import("fight/combat.zig");
+const overworld = @import("world/overworld.zig");
 const Solid = overworld.Solid;
 
 const Player = @This();
-const look = @import("Player/look.zig");
+const look = @import("player/look.zig");
 pub const strip = look.strip;
 pub const shown_dir = look.shown_dir;
 pub const pose = look.pose;
@@ -21,17 +20,19 @@ pub const sprite = look.sprite;
 pub const sprite_at = look.sprite_at;
 pub const overhang = look.overhang;
 pub const drawn = look.drawn;
-const Dir = art.Dir;
-const tile_px = art.tile_px;
+const Dir = engine.Strip.Dir;
+const tile_px = engine.frame.tile_px;
 
 pub const Mode = enum { idle, walk, run, roll, attack, morph };
 pub const Move = combat.Move;
 pub const Weapon = combat.Weapon;
 const cyborg = combat.cyborg;
-pub const Form = @import("Player/Form.zig");
+pub const Form = @import("player/Form.zig");
 pub const FormId = Form.FormId;
 pub const forms = Form.forms;
-const Bound = @import("Player/Bound.zig");
+const Bound = @import("player/Bound.zig");
+const art_player = @import("art/player.zig");
+const engine = @import("engine");
 const Press = combat.Press;
 const branches = combat.branches;
 
@@ -43,7 +44,7 @@ pub const morph_out_ticks = 30;
 pub const trail_gap = 5;
 // one tick past the oldest afterimage, which is drawn between it and the tick before
 pub const trail_ticks = 17;
-const roll_frames = art.player.roll.get(.down).frames;
+const roll_frames = art_player.roll.get(.down).frames;
 pub const roll_ticks: u32 = roll_frames * roll_frame_ticks;
 const roll_frame_ticks = 3;
 const invulnerable_from_tick = 3;
@@ -613,11 +614,11 @@ pub fn drawn_form(self: *const Player) *const Form {
 }
 
 pub fn morph_len(self: *const Player) u32 {
-    if (self.change_beats()) |beats| return art.ticks_of(beats);
+    if (self.change_beats()) |beats| return engine.Strip.ticks_of(beats);
     return if (self.morph_to == .human) morph_out_ticks else morph_in_ticks;
 }
 
-pub fn change_beats(self: *const Player) ?[]const art.Beat {
+pub fn change_beats(self: *const Player) ?[]const engine.Strip.Beat {
     const c = self.drawn_form().cells(self.scariness);
     return if (self.morph_to == .human) c.change_out else c.change_in;
 }
@@ -781,8 +782,8 @@ pub fn place(self: *Player, pos: @Vector(2, f32)) void {
 }
 
 test {
-    _ = @import("Player/test_player.zig");
-    _ = @import("Player/test_cyborg_form.zig");
-    _ = @import("Player/test_leopard_form.zig");
+    _ = @import("player/test_player.zig");
+    _ = @import("player/test_cyborg_form.zig");
+    _ = @import("player/test_leopard_form.zig");
     _ = Bound;
 }

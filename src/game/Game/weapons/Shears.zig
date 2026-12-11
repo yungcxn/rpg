@@ -8,7 +8,7 @@ const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const combat = @import("../../fight/combat.zig");
 const shears = combat.shears;
 const Status = @import("../fight/Status.zig");
-const Dir = @import("../../art/art.zig").Dir;
+const Dir = engine.Strip.Dir;
 
 /// the run through under way: px a tick of a plain dash, or the mob it runs past and the px
 /// it may still carry the player
@@ -132,6 +132,7 @@ pub fn cut(game: *Game, i: usize, from: @Vector(2, f32), back: bool) void {
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
 const util = @import("../test_util.zig");
+const engine = @import("engine");
 
 fn shears_at(g: *Game, dx: f32, mob_faces: @Vector(2, f32)) void {
     _ = util.mob_target(g, dx);
@@ -200,7 +201,7 @@ fn beyond(g: *const Game) f32 {
 }
 
 test "shears: the run through ends just past the mob ahead, however wide, and turns round" {
-    for ([_]@import("../../entities/mobs/Mobs.zig").Kind{ .grazer, .crab }) |kind| {
+    for ([_]@import("../../entities/Mobs.zig").Kind{ .grazer, .crab }) |kind| {
         var g = Game.init_plain(&overworld.baked);
         g.mobs.kind[0] = kind;
         shears_at(&g, 30, .{ -1, 0 });

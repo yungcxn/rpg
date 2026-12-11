@@ -1,19 +1,18 @@
 //! the lights of the frame: lantern, lamps, windows, Wren's lamp, flares, shots, cable, eyes, glows
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const scene = @import("../scene.zig");
-const tile_px = art.tile_px;
+const tile_px = engine.frame.tile_px;
 const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
-const View = @import("../View.zig");
+const View = @import("../../View.zig");
 const Lantern = @import("../../Game/forms/Lantern.zig");
 const VampireChange = @import("../../Game/forms/VampireChange.zig");
 const Leopard = @import("../../Game/forms/Leopard.zig");
 const Particles = @import("../../Game/world/Particles.zig");
 const zaps = @import("../fight/zaps.zig");
 const lighting = @import("../../world/lighting.zig");
-const items = @import("../../player/items.zig");
+const items = @import("../../items/info.zig");
 const ambience = @import("../../audio/ambience.zig");
 const tripod = @import("../mobs/tripod.zig");
 const cull = @import("engine").cull;
@@ -21,6 +20,8 @@ const mob = @import("../mobs.zig");
 const player = @import("../player.zig");
 const night = @import("night.zig");
 const Uses = @import("../../Game/world/Uses.zig");
+const art_ground = @import("../../art/ground.zig");
+const engine = @import("engine");
 
 const ShotLight = struct { radius: f32, color: u32 };
 const shot_lights = std.EnumArray(Game.Shots.Kind, ShotLight).init(.{
@@ -65,10 +66,10 @@ fn arc_flash(tick: u32) ?f32 {
 
 // the lights of one frame, dropping any past the room the frame has
 const List = struct {
-    out: []art.Light,
+    out: []engine.frame.Light,
     n: usize = 0,
 
-    fn add(l: *List, light: art.Light) void {
+    fn add(l: *List, light: engine.frame.Light) void {
         if (l.n == l.out.len) return;
         l.out[l.n] = light;
         l.n += 1;
@@ -76,12 +77,12 @@ const List = struct {
 };
 
 pub fn lights(
-    out: []art.Light,
+    out: []engine.frame.Light,
     game: *const Game,
     look: View,
     cam: [2]f32,
     view: [2]f32,
-) []art.Light {
+) []engine.frame.Light {
     var lit: List = .{ .out = out };
     const me = game.player.sprite_at(look.draw_t);
     const lantern = if (game.player.shape().lantern) game.inventory.light() else null;
@@ -222,7 +223,7 @@ pub fn lights(
     }
 
     for (game.overworld.props) |prop| {
-        if (prop.cell != art.props.sunflower or !cull.visible(prop, cam, view)) continue;
+        if (prop.cell != art_ground.props.sunflower or !cull.visible(prop, cam, view)) continue;
         lit.add(.{
             .x = prop.x + tile_px / 2,
             .y = overworld.bottom(prop) - foot_row,
@@ -238,7 +239,7 @@ pub fn lights(
 test "lights: a burning flare lights its spot by night, none once burnt out" {
     var g = Game.init_plain(&overworld.baked);
     g.day_tick = 0;
-    var buf: [art.max_lights]art.Light = undefined;
+    var buf: [engine.frame.max_lights]engine.frame.Light = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = scene.camera(scene.focus(&g, .{}), view);
     const without = lights(&buf, &g, .{}, cam, view).len;
@@ -259,7 +260,7 @@ test "lights: a burning flare lights its spot by night, none once burnt out" {
 
 test "lights: the lantern only while held, first; only visible sunflowers" {
     var g = Game.init(&overworld.baked);
-    var buf: [art.max_lights]art.Light = undefined;
+    var buf: [engine.frame.max_lights]engine.frame.Light = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = scene.camera(scene.focus(&g, .{}), view);
     const without = lights(&buf, &g, .{}, cam, view).len;
@@ -289,7 +290,7 @@ test "lights: the cable's crackle flashes its end, shrinking, then goes out" {
 test "lights: Wren's lamp glows from the player at night, every shot in flight" {
     var g = Game.init(&overworld.baked);
     g.day_tick = 21 * lighting.ticks_per_hour;
-    var buf: [art.max_lights]art.Light = undefined;
+    var buf: [engine.frame.max_lights]engine.frame.Light = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = scene.camera(scene.focus(&g, .{}), view);
     const without = lights(&buf, &g, .{}, cam, view).len;

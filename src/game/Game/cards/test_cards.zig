@@ -1,15 +1,15 @@
 //! tests: the worn cards in play, each through the game's own step
 
 const std = @import("std");
-const card_info = @import("../../player/cards/info.zig");
+const card_info = @import("../../cards.zig");
 const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
-const Player = @import("../../player/Player.zig");
-const Tree = @import("../../player/tree.zig");
+const Player = @import("../../Player.zig");
+const Tree = @import("../../skilltree.zig");
 const controls = @import("../../input/controls.zig");
 const util = @import("../test_util.zig");
 const Worn = @import("Worn.zig");
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const SlowSoul = Worn.SlowSoul;
 const Cards = Game.Cards;
 const press = util.press;
@@ -205,7 +205,7 @@ test "Ring True: a landed parry staggers a mob beside the player, then the card 
         const homes = g.overworld.mob_homes;
         g.mobs = .init(&.{ homes[0], .{ homes[0][0], homes[0][1] + 200 } }, &.{ .grazer, .crab });
         util.until_lunge(&g);
-        try t.expectEqual(mob.State.lunge, g.mobs.state[0]);
+        try t.expectEqual(Mobs.State.lunge, g.mobs.state[0]);
         const me = g.player.feet_middle();
         const m = g.mobs.middle(1);
         g.mobs.pos[1][0] += me[0] + 12 - m[0];
@@ -225,7 +225,7 @@ test "Ring True: a landed parry staggers a mob beside the player, then the card 
 
 test "Ring True's stagger: plain kinds out of a free or attacking stance, chasing again after" {
     const t = std.testing;
-    for (std.enums.values(mob.Kind)) |k| for (std.enums.values(mob.State)) |s| {
+    for (std.enums.values(Mobs.Kind)) |k| for (std.enums.values(Mobs.State)) |s| {
         var g = Game.init_plain(&overworld.baked);
         g.mobs = .init(g.overworld.mob_homes[0..1], &.{k});
         g.player.place(.{ 0, 0 });
@@ -245,7 +245,7 @@ test "Ring True's stagger: plain kinds out of a free or attacking stance, chasin
             continue;
         }
         try t.expect(g.mobs.middle(0)[0] == m[0]);
-        for (0..mob.stagger_ticks + 1) |_| g.step(.empty);
+        for (0..Mobs.stagger_ticks + 1) |_| g.step(.empty);
         const after = g.mobs.state[0];
         try t.expect(after != .stagger and after != .down);
         try t.expect(g.mobs.middle(0)[0] > m[0]);

@@ -3,9 +3,9 @@
 const std = @import("std");
 const vecmath = @import("engine").vecmath;
 const overworld = @import("../../world/overworld.zig");
-const items = @import("../../player/items.zig");
+const items = @import("../../items/info.zig");
 const lighting = @import("../../world/lighting.zig");
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const Status = Game.Status;
 const mend_every = Status.rules.get(.mend).ticks;
 const Game = @import("../../Game.zig");
@@ -117,7 +117,7 @@ test "flares: lit ahead, burn four hours; a fifth takes the one nearest burning 
     for (g.uses.flares.items) |f| try t.expectEqual(@as(u16, 0), f.left);
 }
 
-fn lone(g: *Game, k: mob.Kind) void {
+fn lone(g: *Game, k: Mobs.Kind) void {
     g.mobs = .init(g.overworld.mob_homes[0..1], &.{k});
 }
 
@@ -133,7 +133,7 @@ test "by night a crab chasing you breaks off in a flare's light; by day it keeps
             if (g.mobs.state[0] == .chase) break;
             g.step(.empty);
         }
-        try t.expectEqual(mob.State.chase, g.mobs.state[0]);
+        try t.expectEqual(Mobs.State.chase, g.mobs.state[0]);
         g.uses.flares.items[0] = .{ .at = g.player.feet_middle(), .left = 600 };
         // a lunge under way finishes first; after that a shied crab only wanders
         for (0..150) |_| g.step(.empty);

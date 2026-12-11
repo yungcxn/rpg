@@ -2,16 +2,16 @@
 
 const std = @import("std");
 const overworld = @import("../../world/overworld.zig");
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
-const Tree = @import("../../player/tree.zig");
+const Tree = @import("../../skilltree.zig");
 const sfx = @import("../../audio/sfx.zig");
 const Hits = @import("Hits.zig");
 const max_health = Tree.start_health;
-const kinds = mob.kinds;
+const kinds = Mobs.kinds;
 const t = std.testing;
 
-fn arena(g: *Game, homes: []const [2]f32, kind_list: []const mob.Kind) void {
+fn arena(g: *Game, homes: []const [2]f32, kind_list: []const Mobs.Kind) void {
     g.mobs = .init(homes, kind_list);
     g.mobs.cover = &g.overworld.cover;
 }
@@ -65,7 +65,7 @@ test "a hit that knocks a grazer over its line blinds it: lost signal sound and 
         lost = lost or heard(&g, .grazer_lost);
     }
     try t.expect(lost);
-    try t.expectEqual(mob.State.blind, g.mobs.state[0]);
+    try t.expectEqual(Mobs.State.blind, g.mobs.state[0]);
     try t.expect(g.mobs.open(0));
 }
 
@@ -81,7 +81,7 @@ test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a
     player_at(&g, m, -30, 0);
     g.sounds = .empty;
     _ = Hits.hit_mob(&g, 0, 1, 1, g.player.feet_middle(), .clank);
-    try t.expectEqual(mob.State.roll, g.mobs.state[0]);
+    try t.expectEqual(Mobs.State.roll, g.mobs.state[0]);
     try t.expect(heard(&g, .wheel_roll));
     try t.expect(g.mobs.aim[0][0] > 0 and g.mobs.aim[0][1] == 0);
     player_at(&g, m, 60, 0);
@@ -95,7 +95,7 @@ test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a
     }
     try t.expect(hurt_at != null);
     try t.expectEqual(@as(u8, max_health - roll.hit_harm), g.vitals.health);
-    try t.expectEqual(mob.State.recover, g.mobs.state[0]);
+    try t.expectEqual(Mobs.State.recover, g.mobs.state[0]);
     var r = Game.init_plain(&overworld.baked);
     arena(&r, &.{h}, &.{.crab});
     r.mobs.state[0] = .roll;
@@ -182,11 +182,11 @@ test "a side hit turns a banger and its next bang fires into its own herd" {
     g.sounds = .empty;
     _ = Hits.hit_mob(&g, 0, 1, 1, g.player.feet_middle(), .clank);
     try t.expect(heard(&g, .banger_turn));
-    try t.expectEqual(mob.State.turn, g.mobs.state[0]);
+    try t.expectEqual(Mobs.State.turn, g.mobs.state[0]);
     const turn = kinds.get(.banger).blast.?.turn;
     var waited: u32 = 0;
     while (g.mobs.state[0] == .turn and waited < 4 * turn) : (waited += 1) g.step(.empty);
-    try t.expectEqual(mob.State.brace, g.mobs.state[0]);
+    try t.expectEqual(Mobs.State.brace, g.mobs.state[0]);
     g.mobs.state[0] = .hiss;
     g.mobs.timer[0] = 1;
     const hp = g.mobs.hp[1];
@@ -209,6 +209,6 @@ test "a tripod knocked off its stepping legs slips, then topples on the second k
     g.mobs.walked[0] = true;
     g.sounds = .empty;
     _ = Hits.hit_mob(&g, 0, 1, 1, from, .clank);
-    try t.expectEqual(mob.State.flipped, g.mobs.state[0]);
+    try t.expectEqual(Mobs.State.flipped, g.mobs.state[0]);
     try t.expect(heard(&g, .tripod_slip));
 }

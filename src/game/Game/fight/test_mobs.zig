@@ -1,15 +1,14 @@
 //! tests: the mobs' lunges, parries, crabs, bangers and tripods
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const overworld = @import("../../world/overworld.zig");
-const Player = @import("../../player/Player.zig");
+const Player = @import("../../Player.zig");
 const lighting = @import("../../world/lighting.zig");
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const combat = @import("../../fight/combat.zig");
 const tripod = @import("../../entities/mobs/tripod.zig");
 const Game = @import("../../Game.zig");
-const Tree = @import("../../player/tree.zig");
+const Tree = @import("../../skilltree.zig");
 const listener = @import("../world/listener.zig");
 const Hits = @import("Hits.zig");
 const hit_stop_ticks = Hits.hit_stop_ticks;
@@ -37,7 +36,7 @@ test "a mob's lunge costs a full heart; a roll through it costs nothing" {
     }
     try t.expect(hurt_at != null);
     try t.expectEqual(@as(u8, max_health - grazer.attacks[0].harm), g.vitals.health);
-    try t.expectEqual(mob.State.recover, g.mobs.state[0]);
+    try t.expectEqual(Mobs.State.recover, g.mobs.state[0]);
     try t.expect(g.player.flinching());
     var r = Game.init_plain(&overworld.baked);
     r.player.place(.{ h[0] + 24, h[1] - 14 });
@@ -155,7 +154,7 @@ test "a parry too early is no parry: the lunge lands in its recovery" {
     try std.testing.expect(!g.mobs.open(0));
 }
 
-const crab = mob.kinds.get(.crab);
+const crab = Mobs.kinds.get(.crab);
 
 fn lone_crab(g: *Game) void {
     g.mobs = .init(g.overworld.mob_homes[0..1], &.{.crab});
@@ -179,7 +178,7 @@ test "a crab's first snap parried costs nothing, opens it and the second never c
         g.step(.empty);
     }
     try t.expect(g.mobs.state[0] == .open and g.vitals.health == max_health);
-    for (0..mob.open_ticks) |_| {
+    for (0..Mobs.open_ticks) |_| {
         try t.expect(g.mobs.state[0] != .again);
         g.step(.empty);
     }
@@ -202,7 +201,7 @@ test "the clamp's gap outlasts a roll's untouchable ticks; unparried, a snap hur
         g.step(.empty);
     }
     try t.expectEqual(@as(u8, max_health - crab.attacks[0].harm), g.vitals.health);
-    try t.expectEqual(mob.State.gap, g.mobs.state[0]);
+    try t.expectEqual(Mobs.State.gap, g.mobs.state[0]);
 }
 
 test "a crab's chain: the second hit tucks it, a light clinks off its shell, its hubcap rings" {
@@ -213,7 +212,7 @@ test "a crab's chain: the second hit tucks it, a light clinks off its shell, its
     const from = g.player.feet_middle();
     try t.expectEqual(@as(u8, 1), Hits.hit_mob(&g, 0, 1, 1, from, .clank));
     try t.expectEqual(@as(u8, 1), Hits.hit_mob(&g, 0, 1, 1, from, .clank));
-    try t.expectEqual(mob.State.guard, g.mobs.state[0]);
+    try t.expectEqual(Mobs.State.guard, g.mobs.state[0]);
     g.sounds = .empty;
     try t.expectEqual(@as(u8, 0), Hits.hit_mob(&g, 0, 1, 1, from, .clank));
     try t.expect(g.sounds.contains(.crab_clink) and !g.sounds.contains(.clank));
@@ -223,7 +222,7 @@ test "a crab's chain: the second hit tucks it, a light clinks off its shell, its
     try t.expect(!g.sounds.contains(.scrap));
 }
 
-const banger_harm = mob.kinds.get(.banger).blast.?.harm;
+const banger_harm = Mobs.kinds.get(.banger).blast.?.harm;
 
 fn lone_banger(g: *Game, d: @Vector(2, f32)) void {
     g.mobs = .init(g.overworld.mob_homes[0..1], &.{.banger});
@@ -275,7 +274,7 @@ test "a bang breaks the bar of a mob in its cone and hurts it; the birds keep qu
     bang(&g, false);
     try t.expect(g.mobs.open(1) and g.mobs.hp[1] == hp - banger_harm);
     try t.expect(listener.scared(&g, g.player.feet_middle()));
-    g.hush.age = mob.kinds.get(.banger).blast.?.hush_ticks;
+    g.hush.age = Mobs.kinds.get(.banger).blast.?.hush_ticks;
     try t.expect(!listener.scared(&g, g.player.feet_middle()));
 }
 
@@ -289,7 +288,7 @@ test "at night a banger holds its fire" {
 }
 
 fn lone_tripod(g: *Game, d: @Vector(2, f32)) void {
-    const k = std.mem.indexOfScalar(mob.Kind, g.overworld.mob_kinds, .tripod).?;
+    const k = std.mem.indexOfScalar(Mobs.Kind, g.overworld.mob_kinds, .tripod).?;
     g.mobs = .init(g.overworld.mob_homes[k .. k + 1], &.{.tripod});
     g.mobs.cover = &g.overworld.cover;
     const f = g.mobs.feet(0);

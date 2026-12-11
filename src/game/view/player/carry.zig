@@ -1,10 +1,10 @@
 //! the human's lift, carry and throw: its body frames and the carried object held at the chest
-
-const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
 const Carry = @import("../../Game/fight/Carry.zig");
 const timings = @import("../timings.zig");
 const Sorted = @import("../Sorted.zig");
+const art_player = @import("../../art/player.zig");
+const engine = @import("engine");
 
 const Pose = enum { squat, hold, walk, throw };
 const Frame = struct { pose: Pose, at: u32 };
@@ -35,27 +35,27 @@ fn frame(game: *const Game) ?Frame {
     return .{ .pose = .walk, .at = p.frame() % @as(u32, walk_head_top.len) };
 }
 
-pub fn body(game: *const Game, me: art.Sprite) ?art.Sprite {
+pub fn body(game: *const Game, me: engine.frame.Sprite) ?engine.frame.Sprite {
     const f = frame(game) orelse return null;
     const strips = switch (f.pose) {
-        .squat, .hold => art.player.lift,
-        .walk => art.player.carry,
-        .throw => art.player.throw,
+        .squat, .hold => art_player.lift,
+        .walk => art_player.carry,
+        .throw => art_player.throw,
     };
-    return art.sprite(me.x, me.y, art.strip_cell(strips.get(game.player.dir), f.at), 1, 2);
+    return engine.cell.sprite(me.x, me.y, strips.get(game.player.dir).cell(f.at), 1, 2);
 }
 
 pub fn add_object(
     sorted: *Sorted,
     game: *const Game,
-    me: art.Sprite,
+    me: engine.frame.Sprite,
     feet_key: f32,
     i: usize,
 ) void {
     const key = feet_key + Sorted.key_bias.carried;
     const cell = timings.object_cell(game.overworld.obj_kind[i]);
     const f = frame(game) orelse {
-        sorted.add_keyed(art.sprite(me.x, me.y - float_dy, cell, 1, 1), key);
+        sorted.add_keyed(engine.cell.sprite(me.x, me.y - float_dy, cell, 1, 1), key);
         return;
     };
     const d = game.player.dir;
@@ -67,21 +67,24 @@ pub fn add_object(
     if (f.pose == .squat) {
         const up = d == .up;
         const ground: f32 = if (up) squat_up_ground else squat_ground;
-        const on_ground = art.sprite(me.x + ahead * squat_reach, me.y + ground, cell, 1, 1);
+        const on_ground = engine.cell.sprite(me.x + ahead * squat_reach, me.y + ground, cell, 1, 1);
         sorted.add_keyed(on_ground, if (up) feet_key - 1 else key);
         return;
     }
     const top = if (f.pose == .walk) walk_head_top[f.at] else hold_head_top;
     const y = me.y + top + chest_below_head_top - object_top;
     if (d == .down) {
-        sorted.add_keyed(art.sprite(me.x, y, cell, 1, 1), key);
-        sorted.add_keyed(art.sprite(me.x, y, art.player.grip, 1, 1), key + grip_over_object);
+        sorted.add_keyed(engine.cell.sprite(me.x, y, cell, 1, 1), key);
+        sorted.add_keyed(
+            engine.cell.sprite(me.x, y, art_player.grip, 1, 1),
+            key + grip_over_object,
+        );
         return;
     }
     const behind = feet_key + carried_behind;
     if (d == .up) {
-        sorted.add_keyed(art.sprite(me.x - up_side_peek, y - up_depth, cell, 1, 1), behind);
+        sorted.add_keyed(engine.cell.sprite(me.x - up_side_peek, y - up_depth, cell, 1, 1), behind);
         return;
     }
-    sorted.add_keyed(art.sprite(me.x + ahead * side_reach, y, cell, 1, 1), behind);
+    sorted.add_keyed(engine.cell.sprite(me.x + ahead * side_reach, y, cell, 1, 1), behind);
 }

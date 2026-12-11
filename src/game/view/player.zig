@@ -1,12 +1,11 @@
 //! the player as sprites: body, vampire eyes, sword overlay, held lantern, carried thing, wading
 
 const std = @import("std");
-const art = @import("../art/art.zig");
-const tile_px = art.tile_px;
+const tile_px = engine.frame.tile_px;
 const overworld = @import("../world/overworld.zig");
 const Game = @import("../Game.zig");
-const View = @import("View.zig");
-const Player = @import("../player/Player.zig");
+const View = @import("../View.zig");
+const Player = @import("../Player.zig");
 const flora = @import("../world/flora.zig");
 const Sorted = @import("Sorted.zig");
 const Lantern = @import("../Game/forms/Lantern.zig");
@@ -14,19 +13,30 @@ const carry = @import("player/carry.zig");
 const rewind = @import("fight/rewind.zig");
 const vampire = @import("player/vampire.zig");
 const wellchain = @import("fight/wellchain.zig");
-const Dir = art.Dir;
+const Dir = engine.Strip.Dir;
 
 // the body's 48 px frame in the overlay: its corner from the body cell
 const frame_offset = [2]f32{ -tile_px, -tile_px / 2 };
-const room = art.sword.room;
+const room = art_player.sword.room;
 const cell_feet = room.feet;
 const pack = @import("../art/base/blade_pack.zig");
+const art_cyborg = @import("../art/forms/cyborg.zig");
+const art_ink = @import("../art/base/ink.zig");
+const art_player = @import("../art/player.zig");
+const art_props = @import("../art/props.zig");
+const engine = @import("engine");
 comptime {
-    if (pack.FeetX != @FieldType(art.Size, "feet_x")) @compileError("pack feet x: Size's");
-    if (pack.FeetUp != @FieldType(art.Size, "feet_up")) @compileError("pack feet up: Size's");
+    if (pack.FeetX != @FieldType(engine.frame.Size, "feet_x")) @compileError("pack feet x: Size's");
+    if (pack.FeetUp != @FieldType(engine.frame.Size, "feet_up")) @compileError(
+        "pack feet up: Size's",
+    );
 }
 
-fn sword_sprite(p: *const Player, look: art.sword.BladeLook, me: art.Sprite) ?art.Sprite {
+fn sword_sprite(
+    p: *const Player,
+    look: art_player.sword.BladeLook,
+    me: engine.frame.Sprite,
+) ?engine.frame.Sprite {
     // turning through the facings, the left one's trail comes from below: its frame is the other
     const swung = p.swing_phase();
     const turning = p.mode == .attack and p.pose().round and (swung == 1 or swung == 2);
@@ -35,7 +45,11 @@ fn sword_sprite(p: *const Player, look: art.sword.BladeLook, me: art.Sprite) ?ar
 }
 
 // Shears' off hand blade: the far hand's but facing down
-fn off_sprite(p: *const Player, look: art.sword.BladeLook, me: art.Sprite) ?art.Sprite {
+fn off_sprite(
+    p: *const Player,
+    look: art_player.sword.BladeLook,
+    me: engine.frame.Sprite,
+) ?engine.frame.Sprite {
     const block = p.off_blade() orelse return null;
     return blade_at(p, block, null, look, me, p.swing_phase(), .{ 0, 0 });
 }
@@ -43,17 +57,23 @@ fn off_sprite(p: *const Player, look: art.sword.BladeLook, me: art.Sprite) ?art.
 // the blade's frame of `phase`, moved by `shift` px (a chain head the game holds elsewhere)
 fn blade_at(
     p: *const Player,
-    block: art.sword.Source,
-    own_smear: ?art.sword.Source,
-    look: art.sword.BladeLook,
-    me: art.Sprite,
+    block: art_player.sword.Source,
+    own_smear: ?art_player.sword.Source,
+    look: art_player.sword.BladeLook,
+    me: engine.frame.Sprite,
     phase: u32,
     shift: [2]f32,
-) ?art.Sprite {
+) ?engine.frame.Sprite {
     // a scroll is read aloud, no blade comes out (the body strips hold the roll)
     if (p.mode != .attack or p.fighter() == .strikes or p.shape().arms or p.casts()) return null;
-    const shown = art.sword.frame(block, own_smear, look, p.shown_dir(), phase) orelse return null;
-    var c: art.Cell = @bitCast(shown.cell);
+    const shown = art_player.sword.frame(
+        block,
+        own_smear,
+        look,
+        p.shown_dir(),
+        phase,
+    ) orelse return null;
+    var c: engine.frame.Cell = @bitCast(shown.cell);
     c.flip = p.shown_dir() == .left;
 
     const corner = cell_corner(p, me);
@@ -61,21 +81,21 @@ fn blade_at(
     const box_x = if (c.flip) room.cell_px[0] - shown.at[0] - box_w else shown.at[0];
     const x = corner[0] + @as(f32, @floatFromInt(box_x)) + @round(shift[0]);
     const y = corner[1] + @as(f32, @floatFromInt(shown.at[1])) + @round(shift[1]);
-    const s = art.sprite(x, y, @bitCast(c), shown.w, shown.h);
+    const s = engine.cell.sprite(x, y, @bitCast(c), shown.w, shown.h);
     const feet = box_feet(shown);
     const feet_x: pack.FeetX = @intCast(if (c.flip) -feet[0] else feet[0]);
-    return art.feet_x(art.feet_up(s, @intCast(feet[1])), feet_x);
+    return engine.cell.feet_x(engine.cell.feet_up(s, @intCast(feet[1])), feet_x);
 }
 
 // the blade cell's top left corner, the left facing mirrored about the body's frame
-fn cell_corner(p: *const Player, me: art.Sprite) [2]f32 {
+fn cell_corner(p: *const Player, me: engine.frame.Sprite) [2]f32 {
     const room_before: f32 = if (p.shown_dir() == .left) room.right else room.left;
     const x = me.x + p.overhang() + frame_offset[0] - room_before;
     return .{ x, me.y + frame_offset[1] - room.up };
 }
 
 // the body's feet from a right facing box: px right of its middle, px above its bottom
-fn box_feet(shown: art.sword.Shown) [2]i32 {
+fn box_feet(shown: art_player.sword.Shown) [2]i32 {
     const at = [2]i32{ @intCast(shown.at[0]), @intCast(shown.at[1]) };
     const middle = at[0] + @as(i32, shown.w) * (tile_px / 2);
     const bottom = at[1] + @as(i32, shown.h) * tile_px;
@@ -92,12 +112,12 @@ fn at_phase(p: *Player, f: usize) bool {
 test "the sword overlay stands on the player's feet (its shadow and light count from there)" {
     var g = Game.init(&overworld.baked);
     g.player.mode = .attack;
-    for ([_]Dir{ .right, .left, .down, .up }) |d| for (0..art.sword.frames) |f| {
+    for ([_]Dir{ .right, .left, .down, .up }) |d| for (0..art_player.sword.frames) |f| {
         g.player.dir = d;
         if (!at_phase(&g.player, f)) continue;
         const me = g.player.sprite_at(0);
         const sw = sword_sprite(&g.player, 0, me) orelse continue;
-        const size: art.Size = @bitCast(sw.size);
+        const size: engine.frame.Size = @bitCast(sw.size);
         try std.testing.expect(!size.flat);
         const feet_up: f32 = @floatFromInt(size.feet_up);
         try std.testing.expectEqual(overworld.bottom(me), overworld.bottom(sw) - feet_up);
@@ -111,9 +131,15 @@ test "the sword overlay stands on the player's feet (its shadow and light count 
 test "every packed blade frame's feet fit the sprite's feet fields, either facing" {
     const facings = [_]Dir{ .right, .down, .up };
     for (0..pack.names.len) |source| for (0..pack.looks) |l| for (facings) |d| {
-        for (0..art.sword.frames) |f| {
-            const look: art.sword.BladeLook = @intCast(l);
-            const shown = art.sword.frame(@intCast(source), null, look, d, @intCast(f)) orelse
+        for (0..art_player.sword.frames) |f| {
+            const look: art_player.sword.BladeLook = @intCast(l);
+            const shown = art_player.sword.frame(
+                @intCast(source),
+                null,
+                look,
+                d,
+                @intCast(f),
+            ) orelse
                 continue;
             const feet = box_feet(shown);
             const x_most = std.math.maxInt(pack.FeetX);
@@ -125,14 +151,14 @@ test "every packed blade frame's feet fit the sprite's feet fields, either facin
 }
 
 // the lowest inked px of a frame's box, from the box's top (the sheet's ink per tile)
-fn ink_bottom(shown: art.sword.Shown) ?u32 {
-    const c: art.Cell = @bitCast(shown.cell);
+fn ink_bottom(shown: art_player.sword.Shown) ?u32 {
+    const c: engine.frame.Cell = @bitCast(shown.cell);
     var row: u32 = shown.h;
     while (row > 0) {
         row -= 1;
         var lowest: ?u32 = null;
         for (0..shown.w) |col| {
-            const t = art.ink.tile(c.tx + col, c.ty + row);
+            const t = art_ink.tile(c.tx + col, c.ty + row);
             if (t.y1 > t.y0) lowest = @max(lowest orelse 0, t.y1);
         }
         if (lowest) |y| return row * tile_px + y;
@@ -141,9 +167,9 @@ fn ink_bottom(shown: art.sword.Shown) ?u32 {
 }
 
 test "facing up no blade reaches below the feet: behind the body it reads as through it" {
-    for (0..pack.names.len) |source| for (0..pack.looks) |l| for (0..art.sword.frames) |f| {
-        const look: art.sword.BladeLook = @intCast(l);
-        const shown = art.sword.frame(@intCast(source), null, look, .up, @intCast(f)) orelse
+    for (0..pack.names.len) |source| for (0..pack.looks) |l| for (0..art_player.sword.frames) |f| {
+        const look: art_player.sword.BladeLook = @intCast(l);
+        const shown = art_player.sword.frame(@intCast(source), null, look, .up, @intCast(f)) orelse
             continue;
         const bottom = ink_bottom(shown) orelse continue;
         const under = @as(i32, @intCast(shown.at[1] + bottom)) - cell_feet[1];
@@ -157,7 +183,7 @@ test "facing up no blade reaches below the feet: behind the body it reads as thr
 test "every blade frame's box lies in the blade cell at its place, the left facing mirrored" {
     var g = Game.init(&overworld.baked);
     g.player.mode = .attack;
-    for ([_]Dir{ .right, .left, .down, .up }) |d| for (0..art.sword.frames) |f| {
+    for ([_]Dir{ .right, .left, .down, .up }) |d| for (0..art_player.sword.frames) |f| {
         g.player.dir = d;
         if (!at_phase(&g.player, f)) continue;
         const me = g.player.sprite_at(0);
@@ -167,7 +193,7 @@ test "every blade frame's box lies in the blade cell at its place, the left faci
         try std.testing.expectEqual(frame_left - before, corner[0]);
         try std.testing.expectEqual(me.y + frame_offset[1] - room.up, corner[1]);
         const sw = sword_sprite(&g.player, 0, me) orelse continue;
-        const size: art.Size = @bitCast(sw.size);
+        const size: engine.frame.Size = @bitCast(sw.size);
         const cell_px: [2]f32 = .{ @floatFromInt(room.cell_px[0]), @floatFromInt(room.cell_px[1]) };
         try std.testing.expect(sw.x >= corner[0] and sw.y >= corner[1]);
         const box = [2]f32{ @floatFromInt(size.w * tile_px), @floatFromInt(size.h * tile_px) };
@@ -177,7 +203,7 @@ test "every blade frame's box lies in the blade cell at its place, the left faci
 }
 
 const blink_ticks = 4;
-const Stance = struct { me: art.Sprite, feet_key: f32 };
+const Stance = struct { me: engine.frame.Sprite, feet_key: f32 };
 
 fn stance(game: *const Game, look: View) Stance {
     const on_ground = game.player.sprite_at(look.draw_t);
@@ -194,11 +220,11 @@ fn add_afterimages(sorted: *Sorted, game: *const Game, draw_t: f32, feet_key: f3
     const player = &game.player;
     if (player.form != .cyborg) return;
     var found: [Player.trail_ticks / Player.trail_gap]@Vector(2, f32) = undefined;
-    const w = art.cyborg.afterimage_w;
+    const w = art_cyborg.afterimage_w;
     const centered = @as(f32, @floatFromInt(w - 1)) * tile_px / 2;
     for (player.afterimages(&found, draw_t), 0..) |was, i| {
-        const cell = art.cyborg.afterimage(player.dir, i);
-        const ghost = art.sprite(was[0] - centered, was[1] - tile_px, cell, w, w);
+        const cell = art_cyborg.afterimage(player.dir, i);
+        const ghost = engine.cell.sprite(was[0] - centered, was[1] - tile_px, cell, w, w);
         const age: f32 = @floatFromInt(i + 1);
         const key = feet_key + was[1] - player.pos[1] - behind_player * age;
         sorted.add_keyed(ghost, key);
@@ -217,7 +243,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View) flora.Wade {
 
     if (wade.kind != .none) {
         sorted.add_keyed(flora.parted(wade), feet_key + bias.wade_back);
-        const body: art.Size = @bitCast(me.size);
+        const body: engine.frame.Size = @bitCast(me.size);
         const player = &game.player;
         const stepping = player.mode == .walk or player.mode == .run;
         const half_steps = player.frame() * 2 / player.strip().frames % 2;
@@ -273,7 +299,7 @@ const pull_frame = 4;
 const slack = [_]f32{ 3, 1, 0, 2, 5 };
 const slam_rest_slack = 3;
 
-fn add_chain(sorted: *Sorted, game: *const Game, me: art.Sprite, key: f32) void {
+fn add_chain(sorted: *Sorted, game: *const Game, me: engine.frame.Sprite, key: f32) void {
     const p = &game.player;
     const look = game.blade_look();
     const phase = p.swing_phase();
@@ -298,7 +324,11 @@ fn add_chain(sorted: *Sorted, game: *const Game, me: art.Sprite, key: f32) void 
 }
 
 // a chain frame's hand in the world and where its head starts, the left facing mirrored
-fn grip_at(p: *const Player, me: art.Sprite, frame: u32) ?struct { hand: [2]f32, head: [2]f32 } {
+fn grip_at(
+    p: *const Player,
+    me: engine.frame.Sprite,
+    frame: u32,
+) ?struct { hand: [2]f32, head: [2]f32 } {
     const facing: usize = switch (p.dir) {
         .right, .left => 0,
         .down => 1,
@@ -331,7 +361,7 @@ pub fn add_ripple(sorted: *Sorted, game: *const Game, look: View) void {
     const wading = game.overworld.shallow[feet_tile[1] * overworld.w + feet_tile[0]];
 
     if (wading and game.player.ledge_hop == null) {
-        const ripple = art.sprite(me.x, me.y + tile_px, art.objects.ripple, 1, 1);
+        const ripple = engine.cell.sprite(me.x, me.y + tile_px, art_props.objects.ripple, 1, 1);
         sorted.add_keyed(ripple, stance(game, look).feet_key + bias.ripple);
     }
 }
@@ -366,9 +396,11 @@ test "Reach's rake: its blade turns with the body, the left one's trail its own 
         g.player.mode_ticks = @intCast(k);
         const dir = g.player.shown_dir();
         const frame: u32 = if (dir == .left) 2 else 1;
-        const want: art.Cell = @bitCast(art.sword.frame(rake, null, 0, dir, frame).?.cell);
+        const want: engine.frame.Cell = @bitCast(
+            art_player.sword.frame(rake, null, 0, dir, frame).?.cell,
+        );
         const sw = sword_sprite(&g.player, 0, g.player.sprite_at(0)).?;
-        const got: art.Cell = @bitCast(sw.cell);
+        const got: engine.frame.Cell = @bitCast(sw.cell);
         try std.testing.expectEqual([2]u32{ want.tx, want.ty }, [2]u32{ got.tx, got.ty });
         try std.testing.expectEqual(dir == .left, got.flip);
         if (dir == .left) turned += 1;

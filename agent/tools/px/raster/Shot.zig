@@ -1,7 +1,15 @@
 //! a shot file: vertices, triangles, marks and parts, parsed
 
 const std = @import("std");
+const Shot = @This();
 const materials_lib = @import("materials.zig");
+
+w: usize,
+h: usize,
+ground: ?[3]f32 = null,
+tris: [][]Tri,
+marks: [][]Mark,
+parts: []const Part = &.{},
 const material_index = materials_lib.material_index;
 
 pub const Vertex = struct { x: f32, y: f32, d: f32, n: [3]f32 };
@@ -9,15 +17,6 @@ pub const Tri = struct { part: u16, mat: u8, v: [3]Vertex };
 pub const Mark = struct { key: []const u8, x: f32, y: f32, ang: f32 };
 /// weld: a bit per weld group the part is in; two parts sharing a bit grow together.
 pub const Part = struct { name: []const u8, weld: u64 = 0 };
-
-pub const Shot = struct {
-    w: usize,
-    h: usize,
-    ground: ?[3]f32 = null,
-    tris: [][]Tri,
-    marks: [][]Mark,
-    parts: []const Part = &.{},
-};
 
 fn floats(it: *std.mem.TokenIterator(u8, .scalar), out: []f32) !void {
     for (out) |*value| value.* = try std.fmt.parseFloat(f32, it.next() orelse return error.Short);

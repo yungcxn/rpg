@@ -122,7 +122,8 @@ pub const specs = blk: {
 pub const Source = std.math.IntFittingRange(0, names.len - 1);
 
 /// each look's hit (tools/art/blade/looks.zig hit): frames around the contact at the middle of a
-/// cell, one per weapon look (tools/art/blade/looks.zig Weapon, art.sword's weapons: both check it)
+/// cell, one per weapon look (tools/art/blade/looks.zig Weapon, art_player.sword's weapons: both
+/// check it)
 pub const weapons = 10;
 pub const hit_frames = 3;
 pub const hit_cell_px = 48;

@@ -2,21 +2,22 @@
 
 const std = @import("std");
 const vecmath = @import("engine").vecmath;
-const art = @import("../../art/art.zig");
 const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const tripod = @import("../../entities/mobs/tripod.zig");
 const lighting = @import("../../world/lighting.zig");
 const timings = @import("../timings.zig");
 const Game = @import("../../Game.zig");
+const art_chunk = @import("../../art/base/chunk.zig");
+const art_tripod = @import("../../art/mobs/tripod.zig");
+const engine = @import("engine");
 
-const Mobs = mob.Mobs;
-const Dir = art.Dir;
+const Dir = engine.Strip.Dir;
 const C = palette.Color;
 const Phase = tripod.Phase;
-const look = art.tripod;
-const chunk = art.chunk;
+const look = art_tripod;
+const chunk = art_chunk;
 const row = tripod.row;
 const beam = tripod.beam;
 const phase = tripod.phase;
@@ -41,16 +42,20 @@ const chest = 12;
 const march_ticks = 10;
 pub const max_sprites = 4 * (2 + @as(usize, @intFromFloat(beam.length + beam.lens)) / chunk.len);
 
-pub const Drawn = struct { legs: art.Sprite, head: ?art.Sprite, lens: ?art.Sprite };
+pub const Drawn = struct {
+    legs: engine.frame.Sprite,
+    head: ?engine.frame.Sprite,
+    lens: ?engine.frame.Sprite,
+};
 
 pub fn drawn(game: *const Game, i: usize) Drawn {
     const r = &game.mobs;
     const t = game.tick;
-    const d = art.facing(r.face[i]);
+    const d = engine.Strip.facing(r.face[i]);
     var nod = [2]f32{ 0, 0 };
     var h: ?look.Head = .idle;
     var turn = d;
-    const legs: art.Strip, const f: u32 = switch (r.state[i]) {
+    const legs: engine.Strip, const f: u32 = switch (r.state[i]) {
         .patrol, .chase => if (r.walked[i]) blk: {
             const chase = r.state[i] == .chase;
             const swing: u32 = if (chase) tripod.seek_swing else tripod.wander_swing;
@@ -100,22 +105,24 @@ pub fn drawn(game: *const Game, i: usize) Drawn {
         .blind, .roll, .fetch, .file => unreachable,
     };
     const p = r.pos[i];
-    const legs_sp = cell_at(p, art.strip_cell(legs, f));
+    const legs_sp = cell_at(p, legs.cell(f));
     const frame = h orelse return .{ .legs = legs_sp, .head = null, .lens = null };
     const at = [2]f32{ p[0] + nod[0], p[1] + nod[1] };
-    const head_sp = cell_at(at, art.strip_cell(look.head.get(turn), @backingInt(frame)));
+    const head_sp = cell_at(at, look.head.get(turn).cell(@backingInt(frame)));
     const core = tripod.lens_px.get(turn)[@backingInt(frame)] orelse
         return .{ .legs = legs_sp, .head = head_sp, .lens = null };
     const c = lens_color(r, i);
     const shape: particles.Shape = if (c == .snow) .plus else .dot;
     const o = particles.origin;
     const dot = particles.shape_cell(shape, c, c != .navy);
-    const lens_sp = art.flat(art.sprite(at[0] + core[0] - o[0], at[1] + core[1] - o[1], dot, 1, 1));
+    const lens_sp = engine.cell.flat(
+        engine.cell.sprite(at[0] + core[0] - o[0], at[1] + core[1] - o[1], dot, 1, 1),
+    );
     return .{ .legs = legs_sp, .head = head_sp, .lens = lens_sp };
 }
 
-fn cell_at(p: [2]f32, c: u32) art.Sprite {
-    return art.feet_up(art.sprite(p[0], p[1], c, look.w, 3), look.feet_up);
+fn cell_at(p: [2]f32, c: u32) engine.frame.Sprite {
+    return engine.cell.feet_up(engine.cell.sprite(p[0], p[1], c, look.w, 3), look.feet_up);
 }
 
 fn lens_color(r: *const Mobs, i: usize) C {
@@ -132,14 +139,14 @@ fn pan(tick: u32, i: usize) Dir {
     return @fromBackingInt(@as(u2, @truncate(tick / pan_ticks + i)));
 }
 
-fn mirrored(s: art.Strip, d: Dir) art.Strip {
+fn mirrored(s: engine.Strip, d: Dir) engine.Strip {
     var out = s;
     out.flip = d == .left;
     return out;
 }
 
 pub const Beamed = struct { usize, f32 };
-pub fn beam_sprites(out: []art.Sprite, r: *const Mobs, i: usize, tick: u32) Beamed {
+pub fn beam_sprites(out: []engine.frame.Sprite, r: *const Mobs, i: usize, tick: u32) Beamed {
     const ph = phase(r, i) orelse return .{ 0, 0 };
     if (ph == .blink or (r.tripods.of(i).lost > 0 and tick % 2 == 1)) return .{ 0, 0 };
     const line = r.beam_line(i);
@@ -193,7 +200,15 @@ fn lit(ph: Phase, count: u8, tick: u32, k: u32) bool {
     return (k % period + period - shift) % period < period - 1;
 }
 
-fn run(out: []art.Sprite, a: [2]f32, b: [2]f32, ph: Phase, count: u8, tick: u32, k: *u32) usize {
+fn run(
+    out: []engine.frame.Sprite,
+    a: [2]f32,
+    b: [2]f32,
+    ph: Phase,
+    count: u8,
+    tick: u32,
+    k: *u32,
+) usize {
     const d = [2]f32{ b[0] - a[0], b[1] - a[1] };
     const steep = @abs(d[1]) > @abs(d[0]);
     const major: usize = if (steep) 1 else 0;
@@ -222,14 +237,14 @@ fn run(out: []art.Sprite, a: [2]f32, b: [2]f32, ph: Phase, count: u8, tick: u32,
             if (flip and !steep) at[minor] -= back;
             if (flip and steep) at[minor] -= chunk.len - 1;
             const cell = look.chunk_cell(l.color, r, steep, flip);
-            out[n] = art.flat(art.sprite(at[0], at[1], cell, 1, 1));
+            out[n] = engine.cell.flat(engine.cell.sprite(at[0], at[1], cell, 1, 1));
             n += 1;
         }
     }
     return n;
 }
 
-pub fn marker(r: *const Mobs, i: usize, cam: [2]f32, view: [2]f32, tick: u32) ?art.Sprite {
+pub fn marker(r: *const Mobs, i: usize, cam: [2]f32, view: [2]f32, tick: u32) ?engine.frame.Sprite {
     const ph = phase(r, i) orelse return null;
     if (ph == .blink) return null;
     const lens = lens_at(r, i);
@@ -245,7 +260,11 @@ pub fn marker(r: *const Mobs, i: usize, cam: [2]f32, view: [2]f32, tick: u32) ?a
         else => .snow,
     };
     const o = particles.origin;
-    return art.hud(@round(x - o[0]), @round(y - o[1]), particles.shape_cell(.plus, c, true));
+    return engine.cell.hud(
+        @round(x - o[0]),
+        @round(y - o[1]),
+        particles.shape_cell(.plus, c, true),
+    );
 }
 
 const lens_glow = 0xff3828;
@@ -254,7 +273,7 @@ const flash_glow = 0xf0f8ff;
 const lens_radius = 14;
 const snow_radius = 20;
 const flash_radius = 32;
-pub fn lights(out: []art.Light, r: *const Mobs, i: usize, hour: f32) usize {
+pub fn lights(out: []engine.frame.Light, r: *const Mobs, i: usize, hour: f32) usize {
     const ph = phase(r, i) orelse return 0;
     if (ph == .blink) return 0;
     const lens = lens_at(r, i);
