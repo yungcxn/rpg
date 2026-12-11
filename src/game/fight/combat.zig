@@ -342,7 +342,7 @@ pub const Class = struct {
     mob_bonus: u8 = 0,
     casts: bool = false,
     // FIXME: weight is read nowhere ("once the dodge table lands"): cut it until it does
-    // roll weight steps (kb/combat-plan.txt), read once the dodge table lands
+    // roll weight steps (plans/combat.txt), read once the dodge table lands
     weight: u8 = 0,
     // the specialties `Edge` runs: mob hp a light chain landed whole adds to the next
     // landed swing; heavies open a tucked or braced mob in one blow; stamina a landed parry

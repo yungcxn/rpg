@@ -173,13 +173,13 @@ build px -- <cmd>), sound/ (refsound zig run, loud zig build loud).
   agent/reference/kitframes (ignored).
   churn <strip --cell WxH | frames... | sheet --rect x,y,w,h --frames N | --refs>: changed px per
   frame step of a cycle, min, median, max; pass or over (exit 1) against the median of the
-  reference cycles (kb/churn-refs.txt; numbers kb/art-grading.txt; playbooks/art.txt motion).
+  reference cycles (agent/tools/px/churn-refs.txt; numbers kb/art.txt; playbooks/art.txt motion).
   flora patch | spikes | bend | front: flower patches from the user's heads, tall plant cells,
   as px grids (agent/workfiles/art/flora/patches/recipe.sh builds every flora grid, sheet.txt places
   them).
 - sound/loud (zig build loud -- <file.raw> <rate> <channels> [secs]): rms, peak, silence, lufs,
   clicks. listen (zig build listen [-- <dir>]): tools/listen/scenes/*.txt and the clip files
-  tools/listen/*.zig as wav clips (kb/audio.txt).
+  tools/listen/*.zig as wav clips (kb/sound.txt).
 - same_frame: the offscreen frame equals the window's, pixel for pixel (tests/ctl/
   same_frame.txt, a window once; --driver <icd json> for another vulkan driver).
 - blender: agent/workfiles/blender/export.py + one module per character (playbooks/3d-pixel.txt).
@@ -212,11 +212,12 @@ status (agent/):
 
 playbooks: next (the self-planning loop), art (every visual and sound, the critic role,
 guards), 3d-pixel, pixel-art (sheet facts, normals, elevation), verify (walks, lean, fuzz),
-ctl (driving the live game), review (pages), ideas.
+ctl (driving the live game), review (pages).
 
-kb: lean, design (the user's decisions, hard rules), directions, references (picks per asset from
-agent/reference, its catalog.txt per sheet), decided-against (ideas not picked), art-tools (used and
-outside tools, critique methods, audio tools), art-grading, pixel-craft, 3d-pixel, mocap, morphs,
-creatures, ambience-plan, inspiration, sfx-design, sfx-refs (measured real recordings from
-agent/reference/sounds), audio, particles, ui, pad (glfw gamepad facts and whys), perf, testing,
-debug-view, zig-0.17, zig-spirv.
+kb (knowledge; the decisions in kb/hard-rules.txt, read first, and kb/design/: dev game sound
+combat weapons forms world ui): art (the user's rules, craft, grading, critic lessons, mocap, 3d
+to pixel, tools), sound (checks, the mix, the land, character sound lessons, chip references,
+reference recordings), references (picks per asset from agent/reference, its catalog.txt per
+sheet), decided-against (ideas not picked), blade-atlas, comptime, debug-view, lean, pad (glfw
+gamepad facts and whys), particles, perf, testing, ui, zig-0.17, zig-spirv.
+plans (unbuilt work, cut as it ships): mobs, forms, combat, world, ui, sound, ideas.

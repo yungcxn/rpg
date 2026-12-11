@@ -56,7 +56,7 @@ fn crack(comptime hz: f32, comptime vol: f32) Seg {
 // the user 2026-12-07: the dash still squeaked. Measured (agent/crew/cyborg-3-4): the servo
 // was a thin 12.5% pulse chirping up 940 -> 1310 hz with nothing under 1 khz, and the jet's
 // noise clock swept up 1 -> 3.9 khz in 55 ms. Now no part rises: a crushed thump, the jet's
-// clock only falls, and the servo whirs an octave under the mobs (kb/forms-plan.txt)
+// clock only falls, and the servo whirs an octave under the mobs (plans/forms.txt)
 pub const cyborg_dash: []const Seg = &.{
     crack(170, 0.38),
     .{
@@ -139,7 +139,7 @@ fn throb(comptime s: Seg, comptime n: usize, comptime r: f32, comptime depth: f3
     return out;
 }
 
-// a fifth, an octave and the plate partial (2.76x, kb/sfx-design.txt crab shell) as cents
+// a fifth, an octave and the plate partial (2.76x, kb/sound.txt crab shell) as cents
 const fifth = 702;
 const octave = 1200;
 const plate = 1758;
@@ -286,7 +286,7 @@ pub const cyborg_cannon_4 = cannon(4);
 pub const cyborg_cannon_5 = cannon(5);
 
 // the overdrive punch's release, level 1 to 5: each level its own event, not one sound scaled
-// (the user 2026-12-07); all open on the piston's chunk (kb/forms-plan.txt) and a crushed crack.
+// (the user 2026-12-07); all open on the piston's chunk (plans/forms.txt) and a crushed crack.
 // 1 a dry jab; 2 a hook ringing the armored fist; 3 the rock breaker (rock tier 2): boom,
 // rubble, the plate's ring; 4 the drive: the arm vents, a double ratchet, a shock ring throbs
 // out; 5 the cave in: a draw back, two blows, the lower one a pit deep boom, the ground falling

@@ -1,0 +1,89 @@
+plan ui: the death screen, the right hand's committed use, where pieces, enhancers and cards
+come from, and the tree's open nodes (jobs death-screen, bag-ui, tree-node-effects,
+skill-tree-redo, card-perks-open). The user's picks: kb/design/ui.txt, kb/design/combat.txt
+(hands, tree, cards); built: player/tree.zig, ui/tree_menu.zig, player/cards/.
+
+death screen: still air (the user's pick 2026-12-04; nothing built: at 0 hearts Game respawns at
+world.spawn). The ask: creative and original, not like other games; the game restarts after;
+checkpoints and losses later. Ticks at 60 a second.
+- the blow (t 0-12): today's hurt, the hit sound, hit stop 12, the impact frame if fx impact is on;
+  input drops at t 0; the last heart chips. No text on screen: the picture says what killed you.
+- Game keeps the last harm (a mob kind and its slot, a blast, a hazard; where): 1 byte + an index.
+- at the end of the hit stop the world does not start again: the wind holds (grass stays leaned),
+  leaves, motes and seed fluff hang, water stops, mobs stop mid step, the clock stops, rain hangs
+  as 1 px streaks, a blast cone hangs as a ring of dust. At t 12 every voice stops at its next zero
+  crossing (no click): silence.
+- the read beat (t 12-60, never skipped on the first death of a run): only the player moves, the
+  fall at 8 ticks a frame, the cape settles 2 frames after; only the player's sounds (knees: a dull
+  triangle thud; the cape: soft noise 0.1 s; one breath out: noise low passed 900 hz, 0.4 s
+  falling); no heartbeat. The killer stands frozen in its blow (the claw out, the lunge mid air).
+- t 60-110 stillness. t 110-200 one cicada calls (the min-min, panned to a side); each "min" frees a
+  part: the leaves, the grass, motes and fluff, water and rain, the mobs walk on (the killer turns
+  away, its lamp warm: it does not gloat); the falling "meee" runs the clock, the beds swell back
+  over 40 ticks. t 200-240 a chorus wave rises. t 240-270 a hard cut on the chorus's peak to the
+  spawn, the chorus runs on over the cut, the player gets up (4 frames), the hud slides in.
+- the caller by hour and weather: day the min-min; dusk the abura swell (no higurashi); night the
+  owl's two hoots; rain the first drop's splash, then the hiss returns.
+- per form, what moves in the held world: the human's cape; the wolf's mane settles, its eyes lose
+  their glow; the cyborg's servo runs down (pulse 300 to 60 hz over 1 s), the lens blinks twice and
+  dies; the vampire's coat tails fold in, its dash mist hangs; the leopard's tail moves last.
+- per cause: a machine frozen in its blow; a blast as its ring; a cable spark as a snow zigzag;
+  several mobs all frozen, the killer's lamp hot.
+- skip: the first death since the program started plays in full; from the second any press after
+  the read beat jumps to the restart beat (at most 40 ticks). The death count lives in main.zig.
+- restart: a fresh Game at world.spawn; window, settings and the death count stay; the hud slides
+  out at the read beat (ui close 6), back in with the restart (open 10 + glint 2).
+- art: a fall per form (human 6 frames, wolf 5, cyborg 6, vampire 5) at the facing of death and a
+  get up for the human (4). No flashes beyond the impact frame, no music.
+- cost: a hold flag on the world tick while the player animates, the mixer's mute at zero
+  crossings, the free order tied to the call's syllables; the min-min, owl and abura exist, the
+  thud, cloth and breath are new. Risk: the silence may read as a crash (the fall keeps moving).
+
+the right hand's use (decided 2026-12-04, not built)
+- a committed use of 40 ticks: the effect lands at tick 28 (bite, gulp), the item is taken then;
+  walking at 0.4, no run, no attack; a hit before 28 cancels and keeps the item; a roll cancels
+  only after 28. Apple 28 + 12, soda 20 + 12 (heals less). Buffered like an attack. Full hearts: a
+  huff, nothing taken. Per form as data: the wolf gulps (use x 0.6, a snap and a chew growl), the
+  cyborg as the human, the vampire none (it heals by its drain; its right slot crossed in wine);
+  no use during a change.
+- seen: the body dips the head and bobs (2-3 frames from the idle rig); the item's icon floats 6
+  px over the head and shrinks in 3 steps; crumbs (apple: red and peach bits) or fizz (soda: snow
+  dots rising); the heart fills on the heal tick with the heart flash run backward; sounds per item
+  (crunch crunch swallow, a can hiss, glug, the empty can's clink); a cancelled use drops the icon
+  back into the slot.
+
+finds (placed as regions land; the tree costs 102, the world holds 105 enhancers, a test checks)
+- heart pieces: 4 make a heart, 3 hearts to 8 (20 pieces): secrets 12, chores 4, big creatures 4.
+  Stamina pieces: 4 make a vessel of +25, 100 to 200 (16 pieces), the bar 8 px longer a vessel; at
+  places hard to reach on foot (ledge routes, timed crossings). Pieces combine by themselves (no
+  statue, no trade): a toast with the heart in quarters, the 4th pops a new heart into the row.
+- enhancers (a palm sized old world cell, a capsule with a pulsing pink core, a low hum; a tool,
+  nothing revered; a toast with the count, a sand dot on the tree tab while one is unspent):
+  32 secrets, 14 the first fall of each mob kind (each new kind teaches and pays once), 28 chests
+  deep in ruins, 10 chores (the herd drive, a kite reel), 4 form gains, 8 spare; the leopard's
+  branch needs more.
+- cards: found in dead card vending machines (power them or hit them), as mastery drops (a mob's
+  card the first time it is beaten through its own specialty), from people (some only to the
+  human form) and in secrets.
+
+tree, open: the vampire draft's Mist walk and Wide drain nodes are not in the tree (not asked yet);
+not drafted: ranks on a node, a two digit count past 9, the leopard's twig, the respec screen's
+motion beyond the closing buds. Node names: the user picks (ids in player/tree/nodes.zig are
+placeholders).
+
+generic features (a gap scan 2026-12-04 against the code then; check the code before building;
+job generic-features; the user's answers in kb/design/game.txt: one difficulty, no assists, a
+string table, linux only, no minimap, saving not a target now)
+- pause: resume, settings, quit to title, pause on focus loss (quiet in the background); a quit
+  confirm once saves exist.
+- interaction prompts beyond the princess; a full bag tells the player (pickups and chests fail
+  silently); the world's bushes, pots and apples respawn on death or rest.
+- photosensitivity: lightning flashes the whole sky, shake has no switch, the impact toggle in a
+  menu; colorblind: a cvd check of the 16 colours; a text speed setting.
+- crash handling: a panic handler and crash log; pad glyphs beyond playstation
+  (glfwGetGamepadName); fullscreen, borderless, the window size remembered.
+- title screen and main menu; a settings menu and file (volume per bus: master, effects, ambience,
+  voices; mute; display; accessibility; text speed; bindings); key and pad rebinding (comptime
+  bindings break azerty); run as a toggle.
+- release dressing: a window title and icon, no mouse cursor, F3 only in dev builds; credits and
+  licenses; packaging (.desktop, icon, install layout).

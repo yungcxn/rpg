@@ -1,4 +1,4 @@
-# the kite and reel (kb/enemy-concepts.txt 3.1, direction c): a ground winch flying a kite on
+# the kite and reel (direction c): a ground winch flying a kite on
 # a wire. two sprites in one rig: the reel on the ground (three facings, the game mirrors right
 # for left) and the kite in the air (one view: shot facing right, its nose east to the reel,
 # into the west wind; its cell's ground point is its shadow, its middle KZ px over it). the

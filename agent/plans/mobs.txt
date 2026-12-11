@@ -1,0 +1,190 @@
+plan mobs: concepts for the unbuilt mobs, every number a proposal (jobs creatures-later,
+non-machine-mobs, specialties-rest). Built mobs are in src/game/entities/mobs/kinds.zig; the
+user's picks in kb/design/world.txt; dropped seeds in kb/decided-against.txt.
+
+terms: ticks at 60 a second; w / a / r wind up / active / recover; lock = the wind up tick from
+which the aim stops following (Attack.lock); harm in half hearts; hp and poise in rusty light hits
+(fight/combat.zig). Lamp code: warm calm, hot (orange to red) a parryable wind up, snow roll only,
+dark open or stunned. A machine's old function is only the designer's reason for its behaviour,
+the game never tells it; every device is a tool gone feral or still at its old job.
+
+rules every mob follows (dark souls 3 attack anatomy, rain world ecosystem, retro bad guy
+workshops; the user's picks)
+- five phases, the recover is the reward: pose, signal, attack (2-4 frames), end pose, return.
+  Parryable wind ups 14+ ticks, roll only 20+; every committed attack recovers 20+.
+- a tell is a shape change of 2+ px (or a 2+ px lamp, or particles) plus its own sound; a 1 px
+  colour change is lost at 1x. Sound carries the timing, the shape the direction; every tell
+  must also work with the sound off. Parryable tells are ratchets, whines and hums (pitched,
+  rising), roll only tells clean tones, hisses and whistles.
+- the danger sign sits on the body and names the counter (hot parry, snow roll); no feints;
+  every held wind up has a visible clock. One lamp in view from all three facings.
+- each mob is a question the toolkit answers (parry, roll, poise break, throw, scroll, form,
+  terrain); variety from roles (fodder, bruiser, artillery, controller, support, ambusher,
+  swarm), one to three attacks each. One outsized feature per body says how it moves.
+- creatures live for themselves: a need, an hour, a place, relations to others; wind, sun,
+  rain, dusk and sound decide when each is dangerous; off hours a calm or sleeping form.
+- in a group one mob winds up at a time, the next one's lamp blinks twice first.
+- hitboxes no bigger than the drawn body; area attacks hit every body, machines too.
+- a mimic is fair by one visible wrong thing; a swap row only when behaviour changes too.
+- one specialty each (kb/design/world.txt): one rule shown by the body, the lamp or the ground,
+  its own verb. Never: feed it till it bursts, water on hot, herd buffs, small riders, fill bands.
+- sizes: fodder 16-24 px, bruisers 32, a rare big one a fifth of the screen.
+
+open from the built five (specialties-rest): the drawn lawn patch, the dark lamp blink, the
+edge-on rolling rim, the collie's drawn ring, the tripod's stumble pose (art); the neighbour's
+lawn shove stops at the grazer's own lawn (the user 2026-12-06), a rolling crab clinks hits.
+
+first round (decided: murmuration, lamp heron, burning glass, in that order after the built ones)
+
+murmuration (a group of a wholly other shape): 32-48 drones, 1 px ink or navy specks with a sand
+glint in their turns; a cloud of 16-64 px, dense parts darker. Dusk (18-20) and briefly at dawn
+it swirls over a field or the pond, a scene first; by day they feed spread in the grass (dots that
+lift as you pass); at night they roost in the forest crowns. Walk under it (64 px) or strike it
+and it turns on you. Pour (roll only): the cloud tightens into a ball over you (64 to 16 px),
+stretches into an ellipse along its line (lock 20), every speck flashes snow on tick 26, a whirr
+rises; w 30, a 16 (a ribbon 8 px wide, 48 long, 4 px a tick through the line), r 40; harm 1 a
+pass. hp a head count of 40, no poise: a blade through the ball takes 4 (light) or 8 (heavy),
+through the ribbon 2; an area spell 12 and scatters the rest 60 ticks, the howl scatters all 120;
+at 10 left they fly to roost. Specialty strike the ball: thinned most where tight; a grazer
+knocked through the ball thins it like a hit. Cost: a flock system apart from the mobs, one shape
+(center, radii, phase) plus a hashed offset a speck, no ai per speck, particle dots, a ball or
+capsule hit test, one whirr generator; states feed, swirl, ball, pour, climb, roost; no frames.
+
+lamp heron: standing 16x48 an ink pole with a curved lamp head (sand glass, wine hood) bent
+forward; unfolded 32x48, two long jointed wine legs and the pole a neck. Among the road's four
+streetlamps, lit at night like them; at dusk it wades the ford; by day an unlit lamp with a knee
+in its pole. Fair tell: its light hums and flickers off the real lamps' beat, its pool narrower
+and more orange. It stands; walk into its pool (r 40) and it focuses; out of the light it stalks
+toward light (your lantern); lantern off and it loses you. Focus stab (parryable): its pool
+shrinks from r 40 to r 8 around you (where it lands), sand to red, a rising hum; w 24 (lock 16), a
+5, r 30 head stuck in the ground with sparks; a parry cracks its glass, open 60. Dark sweep (roll
+only): a snow flash, a relay click, the lamp drops to a dim wine ember, exactly 12 ticks later a
+leg sweeps a 24 px half circle; w 20, a 8, r 24. hp 8 poise 4; broken its glass shatters, dark,
+open 75, then it relights. Specialty narrowing pool: it hunts the brightest light, a flare draws
+its stab; knocked while stuck its pole rocks into a real streetlamp. A night elite, built last
+(~70 frames, the costliest art; a light radius per light is new).
+
+burning glass: 32x24 tortoise, its dome a fresnel lens (concentric sky rings on navy, one snow
+glint) tilted to the sun, four sand legs, a periscope neck with a lamp. Open meadows and the
+sunflowers on clear days 9-17 (orange and slow at 7-9 and 17-19); clouds, rain, fog and night it
+dozes, dome down. Its spot lies on a ring of radius 40 px and only on sunlit ground; spotted (96
+px) it keeps you near the ring (0.4 px a tick) and slides the spot to your bearing (3 degrees a
+tick). Dwell burn (step out): a 3x3 spot (snow core, sand ring so it reads on lime); on your feet
+smoke after 8 ticks and a rising sizzle, at 24 a flash, harm 2, the grass scorched 120 ticks.
+Snap focus (roll only) when you stand on the ring: w 20 (lock 14), a 4, harm 2, r 30. Shell shove
+(parryable) when you hug it: w 14 (lock 10), a 6, r 20, harm 1, a 20 px push. hp 8 poise 5;
+broken it rolls onto its back, open 75, belly hits double. Specialty focal ring: inside the ring
+is safe, shade switches it off, it burns grazers too. Cost: a cpu shade test on a 4 px grid that
+must match the drawn shadows to the pixel (check against golden captures before it may hurt).
+Open: does its heat count as fire for the werewolf?
+
+mower (the user reworked the bull: a mower that strips the field's cover during the fight; it
+leads no herd, the collie does): 32x32 on the grazer rig scaled up, a mower deck jaw, a mossy seat
+hump, two headlamps. Charge: paws twice, revs, lamps snow; w 40 (lock 30), 30 ticks at 3 px a
+tick, skid 20, r 40. Deck sweep (parryable): w 16, a 12 all round, r 20. Poise 8, no stagger
+while charging; broken it stalls and smokes 90. hp 14. Specialty stripes: each charge mows one
+straight stripe, the next comes back one deck width over, never a mown stripe twice; each pass
+costs the field its cover (tall grass hides you); light and dark stripes read at 1x; anything in
+a stripe is flung out sideways. Sounds: putter, rising rev (the tell), deck whine, stall sputter.
+Riskiest: the charge facing down; prove it on a review page first.
+
+pond pike: 32x16 navy dart, a hedge trimmer jaw, one lamp eye; under water only ripples and an
+eye glint. Leap: bubbles rise, w 30 (lock 20), a 16 tick arc over 48 px, the bite parryable,
+lands stranded. Edge snap within 16 px of water: w 12, a 4. Stranded: a flop slam every 30 (roll
+only), back in after 3; poise 3 in a snap, 0 stranded. hp 6. Specialty shadow strike: it strikes
+at what darkens the water (your sun shadow, long at evening; the lantern's glow at night): show
+your shadow from the bank, step back, it lands stranded. Open: the vampire casts no shadow, so the
+pike ignores it? ~33 frames on a new rig.
+
+second round (decided 2026-12-03: buzzard, baler, condenser, shrike, stag join after the first
+round; buzzard and stag get 3d looks first, they open the bird rig and the quadruped with a
+signature head; the baler waits for the world's real bale, its mimic must match it)
+
+buzzard (16x24 perched, 40x16 mantling, a 48 px cross shadow aloft): a soaring scavenger drone,
+solar film wings (navy cells, sky grid lines), rust body, sand hook. Clear days 11-16 it circles
+over the fields, seen only as its shadow; dawn and dusk on the dish or a pylon. Specialty carrion:
+it stoops only on the broken: a mob whose poise you broke (it arrives after 45 of the 60 open
+ticks), a snapped plate on the ground, or you on an empty stamina bar (stoop w 45 lock 30, so the
+bar refills at 40 and a roll from 41 escapes); grounded it mantles: front hits clink, the flanks
+open. Tell: its shadow's circle shrinks onto the target (64 to 16 px), a falling mew. Keeps the one
+attacker rule. hp 8 poise 4 (6 front while mantling); stoop a 8 r 36 snow h2; lunge w 16 l 10 a 5
+r 22 hot h2.
+
+baler (a 32x28 round bale; bare 24x12): an old round baler wrapped in hay, a pickup reel mouth
+under the net; late afternoons among the real bales of a mown field, at dusk it rolls a few tiles,
+in rain under a tree. Fair tell: its intake breathes, straw and leaves near it drift east into
+it, against the wind that always blows west. Specialty rebale: hits tear flakes off (its armour
+and poise); bare it runs for loose hay and rebales in 60 ticks: scatter, burn or pull the hay
+away. Its roll (snow) unrolls on solids, a rolling bale is a collision. hp 6 poise 8 baled, 1
+bare; roll w 30 l 20 a up to 40 at 2.5 r 40 h2; reel bite w 14 l 10 a 4 r 20 hot h1. Open:
+Hedgecutter's cut grass is hay, so cutting near it feeds it (keep that or not).
+
+condenser (24x16): a dog sized beetle (the crab's legs), navy shell, copper mandibles, four
+capacitor cans on its back lighting one by one. It clamps onto the ruins' buzzing cables to drink:
+the buzz stops and the lamps on that line dim (a read from afar); a storm fills it at once.
+Specialty nearest metal: each can fires one arc at the nearest conductor within 48 px (lamp post,
+the car, fence wire, a mob, you); the target sparks 16 ticks before; stand so metal is nearer.
+Empty it runs back to its cable; a lightning hit fills a can; knocked into metal it dumps every
+can and runs home. The cyborg is always the nearest metal (its bad matchup); wolf and mist draw
+no arcs. Never two on one cable. hp 8 poise 4 (2 empty); arc w 24 l 16 a 4 r 20 snow h2; snap
+w 14 l 10 a 4 r 20 hot h1.
+
+shrike (12x16 perched, 24x10 diving): a hook billed perch hunter, bolt cutter bill, an ink bandit
+mask, sand breast, rust back; fenced fields by day, a bramble larder hung with dark lumps marks its
+ground (specks and scrap, never gore). Specialty flush: running through long grass lifts specks
+(a 2 px hop arc and a click so they read); it dives on a speck and lands spiking it: your
+opening of ~40 ticks; with no prey up it dives at you. Tell: the tail pumps twice, it tips flat
+2 px, its shadow leaves the post, a harsh two note chatter. hp 4 poise 2; dive w 24 l 16 a 10 r 40
+snow h2; bite w 14 l 10 a 4 r 20 hot h1. Shares the bird rig.
+
+stag (32x32, antlers 28 wide): a buck whose antlers are rooftop yagi aerials (sand rods with
+crossbars; rust and wine coat, never pale: a white stag reads mythic). In rut it roars through
+radio static at dawn and dusk on the plateau meadows, two bucks lock antlers on their own; by day
+the forest edge, at night it beds in long grass. Specialty bind (decided: one new player state):
+parry its antler thrust and the antlers lock on your blade, both stamina bars drain 1.5 a tick,
+the first empty is thrown 32 px (it: riposte; you: huffing); its stamina shows as the lit
+crossbars. The wolf's howl is a challenge it answers. Tell: antlers lowered, static rising in the
+roar, a hoof pawed. hp 12 poise 6, stamina 100; thrust w 18 l 12 a 5 r 24 hot h2; charge w 36
+l 24 a 24 at 3 r 36 snow h3.
+
+next in line (concepts, not picked): woodpecker (the cheapest), scuttle (rides the murmuration's
+specks, comes with the lantern), owl pair, convoy, browser (a rare boss), stubble burner,
+harvestman, ferret, swan boat, fog catcher.
+- convoy: 8-10 line following carts (8x6 each), wire bristles, a lamp on the leader; warm evenings
+  along the hedges from a fibre bag nest. Kill the leader and the rest close into a ring that
+  follows itself (harmless, picked apart); cut the middle and the back half gets a head. A bristle
+  touch itches: stamina refills at half rate for 300 ticks. Segments hp 1; leader lunge w 16 l 10
+  a 4 r 20 hot h1; tail whip w 24 l 16 a 8 r 30 snow h1. Needs a segment ring per convoy (16 slots).
+- owl pair: two night drones whose faces are listening dishes; one hoots, the other answers from
+  its side and swoops 40 ticks later (snow), grounded and open 40 after a miss; the lantern shows
+  their eyes (2 sand px) at the rim of its pool before the swoop. They hunt the scuttle.
+- scuttle: 20-40 specks of 3x2 (ink, a sand glint), scrap cleaners in car wrecks; at night they
+  strip downed machines; they flee every light: inside the lantern's pool they cannot touch you,
+  outside they swarm your feet (h1 every 60, walk 0.6 with 6 clinging); area spells and fire
+  scatter them. Tell: a dark stain flowing round the rim of your light.
+- browser (64x48, a 48 px boom neck): an old tracked excavator gone grazer that crops tree crowns;
+  peaceful unless struck; oxpecker riders lift off 12 ticks before each attack (the tell is another
+  creature); kill the riders and it fights on with no tell. Its bucket cannot be parried.
+- stubble burner (32x24, a 16 px torch boom): burns the dry fields in strips on clear afternoons;
+  fire spreads west through dry grass only (0.5 px a tick), ash greens again in a day (a burn grid,
+  2 bits a tile); a parry snuffs its pilot, open 60; in rain it sputters unlit.
+- fog catcher (24x40): a mesh sail frame on stilts; fog mornings it drinks the haze, a clear wake
+  follows it (the only clear view, handed to the haze shader); heavier by 9 (poise 2 to 10, slam h1
+  to h3); a heavy on the tank bursts it light again.
+- swan boat (32x24): a faded black swan pedal boat guarding its young (sand buoys) in a 48 px ring;
+  step in and the wings rise (a 60 tick clock), stay and it beats twice then lunges; going round
+  it is a full answer; quiet (a hiss, never a honk).
+- harvestman (an 8x6 body 40 px up on eight 1 px legs): hits drop legs (they twitch 200 ticks as
+  decoys for the shrike and owls), each lost leg lowers the body 6 px, at four left it is in reach.
+- ferret (24x8): a pipe crawler fighting from 3-5 pipe mouths; a thrown pot or rock plugs a mouth;
+  tell: a rattle growing toward a mouth, dust puffing out.
+- woodpecker (12x20): drums n beats (1-4) on what it clings to, then strikes n times at that rhythm
+  (one every 15 ticks, each hot): parry each, the last parry opens it; cap 4, the head bob carries
+  the count with the sound off.
+- cheap second rows: shrike to kestrel (hovers into the wind on windy days), condenser to drained
+  (rushes whoever just cast), owl to little owl (by day on a post), convoy to night line (a lamp a
+  segment), woodpecker to green woodpecker (drums on ant hills, strikes low).
+- the web between them: the shrike eats what you flush, the buzzard what is broken; the burner
+  drives the herd and burns the baler's hay; the owls eat the scuttle, the scuttle eats carcasses;
+  the pike takes the swan's young; the condenser dims the road's lamps, which lets the scuttle out
+  and makes the lamp heron's own light plainer.

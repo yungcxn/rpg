@@ -23,7 +23,7 @@ the answers in chat.
    (a later round, a merge), reshoot it the same step or drop the entry and trash it. The
    start hook lists pages no entry names.
 sound: a pane { label, audio: clips/<name>.wav, text: its lufs }, the wavs copied into the
-page dir (zig build listen writes today's ambience and the voices, kb/audio.txt); a voice
+page dir (zig build listen writes today's ambience and the voices, kb/sound.txt); a voice
 pane also sets typing: clips/voice_<name>.typing.json, its text types in time with the
 clip (a page's own helpers must not reuse review.js names: clip, steps, show: a redeclared
 const stops review.js, the page stays empty). One step, at most two

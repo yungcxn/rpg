@@ -17,14 +17,14 @@ design combat: the user's decisions on combat systems, statuses, magic and shots
   the user picks names and stories (no polytheistic content). Named 2026-12-04: Hedgecutter
   (rusty sword), Bridgebreaker (great sword), Wren (saber), Shepherd's Reach (spear),
   Shears (twin daggers), Boulderhead (maul), Well Chain (chain); stories and specialties in
-  kb/combat-plan.txt.
+  plans/combat.txt.
 - combos: branch table per class (delayed press, direction, heavy at a step; finishers need
   a hit), cancels into a roll on hit plus the late cancel; roll with no stick a backstep,
   sprint roll longer, roll weight by class; soft lock assist now, hard lock later;
   knockback and wall slams now, launches and plunges later; guard brace for great and maul;
   no weapon arts (the user 2026-12-06: "i thought heavy is that"): the heavy is a class's
   signature; chargeable or not is a flag per attack type; the tree _art nodes need new perks;
-  about 12 moves a class, at most 5 new body motions (kb/combat-plan.txt).
+  about 12 moves a class, at most 5 new body motions (plans/combat.txt).
 - magic only from scrolls (2026-12-06: "scroll is a weapon like dark souls and attack is then
   mage attack, no mage button anymore"): a scroll is a right hand weapon, the attack keys cast
   its spells; mana by landing blade hits. The saber is an old world relic, quick, more damage
@@ -44,8 +44,8 @@ design combat: the user's decisions on combat systems, statuses, magic and shots
 - affinity (2026-12-04/05): Fatigue in on top of the health math (hp unchanged; cracks build
   per face, a snapped plate leaves the body taking more), shown as 3 pips above the machine
   showing the most cracked face; hit feedback numbers (not hit words); Glut, Quench, Kin
-  Hum, Hitchers out; Drift only as a natural world effect (kb/mob-specialties.txt).
-- cards (2026-12-05, kb/cards.txt): the player wears 3 cards, each a perk; first card Slow
+  Hum, Hitchers out; Drift only as a natural world effect (plans/mobs.txt).
+- cards (2026-12-05, plans/ui.txt): the player wears 3 cards, each a perk; first card Slow
   Soul; a gold card put on a free slot while another gold is worn opens the slot pick to
   swap in place (2026-12-06); card art a solid silhouette, long names on 2 lines.
   Perks in play (the user 2026-12-07, kept as built): Slow Soul's image takes the pose a tick
@@ -61,10 +61,13 @@ design combat: the user's decisions on combat systems, statuses, magic and shots
   branch a root plus 14 class nodes, each a new move or rule, never a bare percent.
   Stamina vessels lengthen the bar (100 to 200); a whole new heart or vessel refills, a lone
   piece does not (2026-12-05).
-- skill tree menu (2026-12-05, round 2 approved, kb/hands-tree.txt): a great old tree
+- skill tree menu (2026-12-05, round 2 approved, plans/ui.txt): a great old tree
   rendered in 3d like the world's trees, boughs themed by whose they are, wooden boards,
   smooth gliding view, bloom; style kept when it grows; a Tree row in the pause menu with an
-  open animation; a satisfying level up sound; blade node twigs clumps, not lollipops.
+  open animation; a satisfying level up sound; blade node twigs clumps, not lollipops. Buds
+  open into flowers (a plain garden tree, never a sacred or world tree): one radial family whose
+  petal count, shape and hub tell the branch, a level adds petal rings, grown like a real double
+  flower (inner petals smaller, overlapping, shaded, cupped), never speckle (page tree-bud).
 - no split into story and side paths: every gate (rocks included) may block the way
   on; players stay locked out until they find out themselves (2026-12-04).
 statuses (the user 2026-12-07, q and a; none built yet):

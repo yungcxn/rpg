@@ -9,7 +9,7 @@ const Ctx = @import("Ctx.zig");
 const args = @import("args.zig");
 const shell = @import("../shell.zig");
 
-pub const manifest_path = "agent/kb/churn-refs.txt";
+pub const manifest_path = "agent/tools/px/churn-refs.txt";
 pub const reference_dir = "agent/reference/";
 pub const ref_shift = 2;
 const min_blob = 30;

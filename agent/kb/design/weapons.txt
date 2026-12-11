@@ -1,5 +1,18 @@
 design weapons: the user's decisions on each weapon, its looks, levels, moves and sounds
 
+- names and stories (the user's picks 2026-12-04; no polytheistic content): Hedgecutter (the
+  rusty sword: a farm's boundary blade, notched from fence wire and brambles, handed down from
+  before the machines; cuts tall plants and brambles in one sweep; a finished 3 hit chain hones
+  it: +1 damage on the next hit until the player is hit). Bridgebreaker (the great sword: a
+  girder of the collapsed old world bridge hammered to an edge; its heavy breaks guards, the
+  crab's tuck and the banger's brace open in one blow). Wren (the saber: a courier's saber of the
+  old post road, so light it flew ahead of the rider; a parry refunds stamina, the lunge reaches
+  further after a parry). Shepherd's Reach (the spear: a herder's crook re-forged with a blade;
+  its sweep pushes enemies apart, breaking herds). Shears (the twin daggers: a sheep shear split
+  in two, ground to points; hits from behind cut twice as deep). Boulderhead (the maul: a field
+  stone bound to a ship's mast; huge knockback, an enemy hurled into a wall or rock takes a wall
+  slam hit). Well Chain (the chain: the village well's chain with its bucket hook; pulls small
+  machines and pickups to the player).
 - combat art (the user 2026-12-06, q and a): the sheet widens to 208 cols for the class bands;
   a motion's body frame count is flexible per strip (4 or 5, its phase map in the table).
 - weapons (the user 2026-12-07, q and a, page weapon-look): blades show only while swinging, no

@@ -2,11 +2,11 @@ design world: the user's decisions on mobs, creatures and the world
 
 - enemies are not all machines (the user 2026-12-08): say enemy or mob, never machine for all;
   non machine mobs get planned after the current jobs (open.json non-machine-mobs).
-- creatures (2026-12-03, kb/creatures.txt): wreck crab, mower bull with its grazer herd,
+- creatures (2026-12-03, plans/mobs.txt): wreck crab, mower bull with its grazer herd,
   pond pike; as data, one struct of arrays with a kind tag, kinds a comptime EnumArray built
   by creature(archetype, deltas) (pick A); a 1 px poise bar over a chipped creature fading
   after 90 ticks; roll only attacks told by lamps turning snow white; three facings.
-- enemies (2026-12-03/04, kb/enemy-concepts.txt): build kite and reel, pigeonhole, collie,
+- enemies (2026-12-03/04, plans/mobs.txt): build kite and reel, pigeonhole, collie,
   banger, murmuration, lamp heron, burning glass; buzzard, baler, condenser, shrike, stag;
   lyre left out; creatures may appear only at their hour or weather, calm or sleeping
   otherwise; area attacks hurt machines too; a creature may add an m1 state; fire may
@@ -14,14 +14,14 @@ design world: the user's decisions on mobs, creatures and the world
 - sight stalker (2026-12-04): a survey tripod, laser locks on and bursts after a few
   seconds, broken line of sight restarts the count; counterplay roll or break sight, no
   parry reflect; machines block only the burst; day only, sleeps folded at night.
-- every mob has its own single fighting specialty (2026-12-05, kb/mob-specialties.txt):
+- every mob has its own single fighting specialty (2026-12-05, plans/mobs.txt):
   grazer Boundary, crab Freewheel, collie Shed, kite Winding, pigeonhole Decoy Parcel,
   banger Turnabout, tripod Footing; planned mobs' are proposals confirmed when built.
 - load band (2026-12-06, src/engine/tiles/Band.zig, padding in mobs/Mobs.zig): one generic band, the
   view plus 14 tiles all round, for mobs now and npcs, events later: outside it nothing simulates
   ("we can make that one big"). A mob has its own aggro radius and does nothing, drawn deactivated,
   before the player enters it, or lives inside the band, sounds and all; no extra logic per mob.
-- world (2026-12-03, kb/world-plan.txt): houses a 3d kit rendered whole in the player's
+- world (2026-12-03, plans/world.txt): houses a 3d kit rendered whole in the player's
   camera through the plateau stamp path, plain renders, the user's pixels only where the
   world has the texture, real meters, solid (no roof fade unless asked); kit c farmhouse, b
   slate cottage, a after its thatch is reworked; ground round 2: today's ground stays,

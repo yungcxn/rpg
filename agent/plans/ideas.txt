@@ -1,0 +1,35 @@
+plan ideas: where the game's world comes from and how a new idea is weighed. The pick:
+direction C, the signal, with A's late summer mood (kb/design/game.txt); no lore or npcs for now.
+
+direction C, the signal (machines as wildlife): nature digested the old world; machines evolved
+into animals: grazing herds of lawn bots, pike bots in the pond, drones nesting in pylons. The
+dish listens to a station still in orbit that drops pods now and then; something in the pods
+changes whatever it touches: the forms are strains of the pod signal (no curse, nothing unholy,
+no worship). Unbuilt seeds: tuning (every machine a frequency, a sound and a colour; a dial on the
+hud; matching it in a fight opens a window like a parry, by ear); a pylon spider stringing live
+cable between poles as a web it rebuilds; the falling station as the final boss, burning in on the
+horizon all game. Look: moss and rust, rust orange against grass green; at night the cables and
+machine eyes glow like deep sea animals; the station a moving star. Moment: a whole herd under a
+pylon at night, all eyes lit, humming one note.
+A's mood (the last summer): the same august for decades, cicadas never stop, fruit never falls;
+noon glare and long gold evenings, heat shimmer, power lines composing every screen, things a
+little too green, too ripe; its moment turned around: the first rain, the cicadas stop one by one.
+
+study (never copy): mina the hollower (2026, the release bar for this genre's pixel art, combat
+and feel); death's door (combat clarity, telegraphs, short loops); crosscode (timing and
+positioning, ui readability); a link to the past (the zelda3 decomp, github.com/snesrev/zelda3);
+dead cells (3d to pixel); elementallis (gba zelda like); mother 1 and 2 (the user 2026-12-04:
+graphics: flat bright fills with few shades, the oblique view of houses and towns, everyday props
+in a strange world, small readable enemies); for casting: chrono trigger techs, breath of fire 2
+spell effects, earthbound.
+
+weighing an idea
+1. what problem in this game does it solve (feel, reading, pacing, world)? No collecting.
+2. study 1-3 games that solved it (frame by frame or source where open, devlogs, talks); write
+   what they do in numbers (ticks, px, counts), not adjectives.
+3. why they chose it, then question it against this game: 16 px tiles, 60 ticks, chip sound,
+   direction C, kb/hard-rules.txt, performance.
+4. propose a better fit, not a copy: the idea, its cost, what it replaces, the risk; bold beats
+   safe when the bar is a release title, name the safe fallback.
+5. the user decides (a q with options and a recommendation): the decision to kb/design/, the work
+   to open.json.

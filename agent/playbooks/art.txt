@@ -39,7 +39,7 @@ agent/workfiles/art/rounds/<asset>.txt
 - one defect, one small fix on that spot, never a whole new round.
 - every strip passes px kinks <strip> <cw>x<ch> before a critic sees it: specks (single ink px
   inside a body, the leopard coat: 0 allowed), notches and steps per frame (the numbers of
-  round 8 are in kb/art-grading.txt, no approved baseline yet); a speck is fixed first.
+  round 8 are in kb/art.txt, no approved baseline yet); a speck is fixed first.
 - hand fixes on a rendered strip are a patch (built 2026-12-06): px patch <tri> <spec> <dir>
   with the export the sheet came from records per spec line the px that differ from the
   render into a grid (? keeps the render); patch <file> on the spec line lays it back on
@@ -53,10 +53,10 @@ agent/workfiles/art/rounds/<asset>.txt
   in ticks (the sim's constants) mapped to phases: anticipation, action (smear), contact
   (held), follow through, recovery. Linger on extremes, rush in betweens.
 - check against kb/hard-rules.txt (hard rules: no polytheistic content, no angels) and the
-  direction (kb/directions.txt C with A's mood, kb/design/game.txt).
-- pick 1-3 release quality references for the problem (kb/inspiration.txt), study what
+  direction (plans/ideas.txt C with A's mood, kb/design/game.txt).
+- pick 1-3 release quality references for the problem (plans/ideas.txt), study what
   makes them read (proportion, silhouette, cluster size, timing), never copy.
-- read taste.txt and the user's rules (kb/pixel-craft.txt top): what the user said about
+- read taste.txt and the user's rules (kb/art.txt top): what the user said about
   similar work.
 - key poses or shapes as words first: line of action, where weight sits, what leads;
   each pose differs in the whole body, not one part.
@@ -76,7 +76,7 @@ agent/workfiles/art/rounds/<asset>.txt
   eyes, glow), never a raw model render (leopard round 6 showed a faceless vampire, the
   user 2026-12-05). Motion: the references' frame count per cycle, still parts pixel still,
   changed px per frame step at most the references' median: px churn <strip> --cell WxH
-  says pass or over against kb/churn-refs.txt, our numbers kb/art-grading.txt (round 6 read as a
+  says pass or over against agent/tools/px/churn-refs.txt, our numbers kb/art.txt (round 6 read as a
   3d render).
 - before any art job (the user 2026-12-05, after the old wolf was polished while a newer pick
   waited): check the asset is the one the game shows and still the latest pick
@@ -84,7 +84,7 @@ agent/workfiles/art/rounds/<asset>.txt
   brief and the page say what the asset is and why it is touched. No tracking files for this.
 2. route:
 - character or creature: playbooks/3d-pixel.txt (blender model -> raster), drawn heads.
-- prop or building: px shape specs (agent/workfiles/art/<name>.txt, kb/art-tools.txt), kitbash
+- prop or building: px shape specs (agent/workfiles/art/<name>.txt, kb/art.txt), kitbash
   from the user's tiles first; redo props only where the user names them.
 - effect (slash, spark, particle): px smear, px blade, px rot, then hand cleanup.
 - tile or sheet edit: playbooks/pixel-art.txt (sheet facts, normals, elevation, grids).
@@ -128,7 +128,7 @@ agent/workfiles/art/rounds/<asset>.txt
   matter, zig build px -- shots <strip.png> <x> <y> <size> 1 <ppm>... for a 1x crop strip
   of the base and of the candidate on the real ground and light; a golden frame when the
   look should hold.
-- critic role, its known bias (kb/art-grading.txt: a critic picks the change every time,
+- critic role, its known bias (kb/art.txt: a critic picks the change every time,
   crab2, cyborg2): it never decides base against candidate. It names defects in each (cut
   outlines, stray px, a part off the body, a kept feature lost), scored per line; grade must
   pass; doubt or a tie keeps the base, the user decides the rest. Its fixes that the user
@@ -154,7 +154,7 @@ tools while drawing:
   <facing> keys <f1,f2,..> (one frame per phase) or <from> <to> <count> [inplace] >
   /tmp/g.txt for stick figure guides at the game's scale (film them; grids of the four
   facings stacked film as rows); its # frame hand .. ang .. lines are a first blade spec
-  (forearm angle: tune by eye). kb/mocap.txt has the studied clips.
+  (forearm angle: tune by eye). kb/art.txt has the studied clips.
 - Weapon overlays: a blade spec (assets/blades/<weapon>/*.txt, one line per frame: hand on the
   body pose's hand, blade angle, length, optional band smear) and
   zig build px -- blade <spec> > /tmp/o.txt && zig build px -- put <tx> <ty> /tmp/o.txt.
@@ -163,7 +163,7 @@ tools while drawing:
   so the film shows what the player will see.
 
 
-sounds (a chip sound effect; the critic role judges by ear on a listen page, kb/sfx-design.txt
+sounds (a chip sound effect; the critic role judges by ear on a listen page, kb/sound.txt
 techniques only):
 1. a name in Sfx (src/game/audio/recipes.zig) and its recipe in audio/recipes/<topic>.zig
    (blocks in recipes/parts.zig): synth segments (pulse duty 0.125/0.25/0.5, triangle, noise;
@@ -176,4 +176,4 @@ techniques only):
    ambience Heard.add (pitch and gain wander); a sound that should never repeat is a bed
    (ambience/beds.zig, its level per tick in set_beds).
 4. hear it without ears first: a sim scene recording (zig build listen, zig build loud for rms,
-   peak, lufs, clicks; kb/audio.txt), then the listen page.
+   peak, lufs, clicks; kb/sound.txt), then the listen page.

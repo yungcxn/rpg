@@ -247,7 +247,7 @@ test "the annoying sounds sit by the hits and the drop they echo" {
     });
 }
 
-// lu against what they ride on or stand in for (kb/morph-detail.txt loudness): a paw layer
+// lu against what they ride on or stand in for (plans/forms.txt loudness): a paw layer
 // about as loud as the step it rides on (heavy: the user 2026-12-04), the roar over a swipe,
 // what stands in for the human's a lu under it, the breath far under a step, the growl under
 // the swipe

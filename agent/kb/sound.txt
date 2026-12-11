@@ -1,0 +1,201 @@
+sound: knowledge for every sound (the method: playbooks/art.txt sounds; the code: engine/audio/,
+game/audio/; zig build listen and loud in README tools; the user's verdicts in taste.txt)
+
+checking without ears
+- record the sink while a scenario plays: parec -d "$(pactl get-default-sink).monitor"
+  --format=s16le --rate=32000 --channels=1 > rec.raw, then zig build loud.
+- zig build listen writes the clips to agent/pages/listen/ (or -- <dir>), each a line in lufs.txt
+  (lufs, peak, clicks, "moved", the sounds played) and parts.txt (ambience alone against the
+  rest); loud reads raw only: tail -c +45 <name>.wav > <name>.raw. Judge balance on 30 s clips
+  (a 6 s tour reads 2.6 lu lower); judge a new sound alone first (the solos), then in its clip.
+- a user word maps to a measure, find it before retuning by ear: a squeak ("quiking") is a narrow
+  tone over 700 hz or a tone rising into 1-2 khz (sfx.zig narrow_tone, low_share under 400 hz);
+  brush, hiss, thin is brightness (sfx.zig brightness: step energy over energy; roar and growl
+  under 0.05, a gas hiss 0.79); buzz under 100 hz reads as clicks (the click meter judges pulse
+  trains down to 100 hz only; a noise snarl clocked at 300 hz read as 3 clicks, 500 hz is clean).
+- every sound gets a click and loudness test line; the decoded crackle the user wants (morph_in,
+  thunder, thunder_near) reads at most its counted clicks.
+
+the mix
+- 32000 hz stereo (the snes rate); synth.Segment.soft stays defined at 22050 hz so old recipes
+  keep their cutoffs. alsa by dlopen of libasound.so.2 (std.DynLib needs libc linked).
+- the beds are the floor, calls a few lu over it (gain 150 near, 85 far, singers no nearer than
+  far 70-80); clear places within 5 lu of each other, rain at most 5 lu over the field (tests).
+- Mixer.ambience_lu = 5.0 (the user 2026-12-04: the foreground overshadowed the ambience): a walk
+  has ambience and steps within 0-1 lu, a fight still ~10 lu above; ambience alone -30 .. -22.5
+  lufs, combined peaks -8.5 dbfs or lower; foreground alone: a grazer fight -17, a night walk -26.
+- the user's rule: a new form sound sits at or under the human sound it replaces (sfx.zig pair
+  test, 1 lu window); the foreground must not grow over the ambience.
+- the limiter (Limiter.zig after the mix): ceiling -1 dbfs, below it gain exactly 1 (bit
+  identical); over it 0.25 ms attack, 120 ms release, a tanh knee; no look ahead (it would shift
+  every sample and change every clip hash: the user's call if the knee sounds rough).
+- sfx are adpcm (682 KB against 2.4 MB pcm, snr median 32.6 db, floor 21; the user heard no fault
+  blind); a voice decodes as it plays (2 blocks a voice, ~1.6 us a voice a tick).
+- new sounds append at the end of the Sfx enum: the ambience one shots' jitter is likely seeded by
+  the enum index (removing 7 sounds moved 6 scenario goldens' sound lines).
+- dc: a pulse at duty d carries a mean of (2d - 1) * vol; kept, removing it lifts the peak against
+  the clamp.
+
+the land (built: ambience/, calls, beds; the proofs a rework must pass: plans/sound.txt)
+- one wind (engine.wind.blow): driven beds follow sqrt(blow / 2) (linear left the calm floor 6 db
+  low), a bed at drive 0 is skipped; the float svf beds cost 40-75 us a tick (debug), an integer
+  rewrite did not earn itself.
+- leaves rustle (integer q15 grains) at level 130, none under blow 0.25; trunk creaks start with the
+  rustle (~0.7 a minute near the forest on a calm day, 3 in a windy spell).
+- a seed is one singer (pitch, tempo, spread, jitter); the draw hash lowbias32 over mix (mix alone
+  bunched rare draws); steady singers (lark, yellowhammer, reed warbler) are slotted so a field is
+  seldom without a lark; chorus(hour) scales day callers 2.4 at dawn, 0.5 midday.
+- crickets by Dolbear's law (7.2 c - 32 chirps a minute, warmth from the hour); a hushed cricket
+  returns after its own 3-30 s, one by one. Field crickets chirp ~4x faster from 12 to 30 c; 5 khz
+  pulses stop chirping; bubbles rise in pitch as they die.
+- cicada (min-min: a 45 hz pulse buzz swelling in, a longer one falling), abura (13 khz noise
+  sizzle, slow rattle), higurashi (ka-na runs, each lower), frogs, woodpecker (7-11 noise knocks),
+  relic ping and creak are live calls: a chorus is one place (its calls each a new seed); far ones
+  duller and wetter; levels matched the old baked clips within 1 lu (cicadas 18, higurashi 17,
+  frogs 26, woodpecker 42, ping 13, creak 16). Live far falls flatter than baked (3-4 lu over 3
+  tiles against 12 db).
+- rooms: open 80 ms fb 0.35 wet 0.3; forest 45 ms damped 0.75; cliff slap 150 ms; relics 190 ms
+  fb 0.5 damp 0.25; blended by closeness, the delay glides (no clicks). Beds: white noise per
+  side through a zero delay svf, a slow random swell sweeping the filter, a cosine flutter out of
+  step per side; rms of a band bed ~ 0.577 * sqrt(bandwidth / nyquist) * level.
+- bird songs on two slots (150 / 230 ticks; a slot sings by chance: dawn 80 %, day 45 %, evening
+  60 %); a bird keeps its pitch (+-14/256) per song, each syllable wanders +-6/256; every ambient
+  one shot wanders pitch +-6/256 and gain 0-25 % by the tick hash (the cable hum exempt).
+
+voices: babble for every person (the user's pick); people 2 ticks a letter, a comma +6, . ! ? +12
+(pokemon gen 1-2 text speeds 5 / 3 / 1 frames a letter, emerald 8 / 4 / 1); a blip is a baked
+sound at a pitch (-12 to +7 semitones). Alone: people -25.2 lufs, dish -27.2, machine -26.8, sign
+-30.8.
+
+character sounds (lessons from the crab, wolf and cyborg passes)
+- the crab: a skitter tap 6 lu under a player step, four in 400 ms hold a step's loudness; the
+  parryable snap 1 lu louder than the first and a minor third up; an 80 hz pulse start read as a
+  click (lone edges under 100 hz): start at 110 hz with a 40 ms attack; a plate's partial at 2.76x
+  (triangle 1180 hz, detune 1758 cents); an euler disk's wobble as tremolo chunks speeding up.
+- a form's kit: steps stay the surface's with a body layer; four paws step 1.5x as often as two
+  feet, so each footfall sits 2 db under the human's and a walk matches the human's walk; footfalls
+  on the strip's contact frames, panned by the foot's side.
+- the howl: an echo 24 ticks later (-8 lu, -1 semitone), birds and crickets hush, at night a far
+  fox answers one howl in 3.
+- an action sound opens on a crushed crack (9 ms low square drowned in noise): the transient
+  carries the punch, the body the weight; noise rides a tone only through breath. Levels of one
+  move differ by parts, not by scale (the punch: 1 a dry jab, 2 the fist rings, 3 breaks rock, 4
+  vents and ratchets before, 5 draws back and strikes twice). Sabers set apart by length,
+  brightness and low share (blue 255 ms bright, red 559 ms a torn cleaver, green 750 ms a smooth
+  110 hz hum).
+- texture variance (the user: the fire like sound "overused"): low clocked noise (150-600 hz)
+  crackles like fire: keep it to fire, thunder and the change; a throat (growl, roar) is tonal, a
+  low triangle or square with a beating second voice and a rattle in its loudness (tremolo 19-32
+  hz); one texture never carries many sounds (grep audio/recipes/ for the same wave and clock range
+  first).
+- a roar: short (a quarter second), explosive (a bright blast first), a fast pitch drop; a slow
+  wobble or long slide reads goofy. A voice needs a mouth: formants (two band passes) and breath
+  (noise share) make vowels, else a throat is a buzz; filter the breath (an unfiltered breath mix
+  made a roar as bright as a hiss).
+- cyborg weapons and charge in the direction of mega man x, x3 and zero (a punchy snes era
+  buster), own sounds, never copies.
+
+chip references (sfxr: jsfxr unlicense, sfxr mit; snes s-dsp and gbatek; techniques only)
+- sfxr units: frequency hz = 3528 * (p^2 + 0.001); an envelope stage ms = p^2 * 2268; punch starts
+  the volume at 1 + 2 * punch; slide ~636 * r^3 octaves a second; arpeggio one jump by 1 / (1 -
+  mod^2 * 0.9) (a fourth x1.335, a fifth x1.5); square duty 0.5 - p * 0.5.
+- recipes: coin pulse 25 % ~1050 hz, x1.33 after ~60 ms, 300 ms, punch 1.5; blip 145-1270 hz
+  20-90 ms; hit noise or pulse falling to ~35 hz in 50-100 ms; power up rising stairs every 20-160
+  ms; footstep 15 bit noise 20-40 ms (dirt low, stone higher), 2 variants +-8 %; whoosh noise
+  clocked up then down 150-250 ms; text blip pulse 12.5/25 % +-2 semitones 20-40 ms; menu open and
+  close a fifth up and down, 30 + 60 ms.
+- snes: 8 voices, 32 khz, gaussian interpolation (soft highs), echo in 16 ms steps up to 240 ms
+  with an 8 tap fir; gba psg: 2 squares (12.5/25/50/75 % duty), a 32 x 4 bit wave channel, noise
+  with a 15 or 7 bit lfsr (7 bit metallic). Not done here: a wavetable voice, 7 bit noise.
+- free to reuse: sfxr, jsfxr, bfxr, bfxr2, jfxr, kenney (cc0); lpc assets per page (cc-by-sa /
+  gpl). Study only: slynyrd, derek yu, saint11, chiptone, every retail game. Tools seen: jsfxr (a
+  cli for parameter search), furnace tracker (gpl).
+
+reference recordings (agent/reference/sounds, manifest agent/reference/sounds.txt; freesound cc0
+previews by agent/tools/sound/refsound.zig, 2026-12-07; never shipped, nobody listened yet).
+Decoded mono 44.1 khz, first 10 s, measured by zig build loud and ffmpeg band rms. Two lines an
+entry: id seconds: what it teaches; then rms pk silent% lufs, loudest band, band rms (lo <200 hz,
+mid1 200-800, mid2 0.8-3k, hi 3-8k, air >8k). lufs under 0.4 s is unreliable. Weak picks: 740144
+and 596514 very quiet, 725875 and 571287 clip.
+186927 0.5s: pneumatic burst: cyborg air puff (dash, joint vent), a low thump body
+    rms -12 pk -0 sil 2% lufs -13.4 main lo bands -13/-23/-23/-25/-32
+875419 1.1s: servo: short arm move, cyborg limb whirr, one rising tone
+    rms -18 pk -1 sil 21% lufs -16.7 main mid2 bands -38/-23/-21/-28/-32
+740239 1.5s: servo: 1.5 s whine sweep, cyborg windup or turn
+    rms -18 pk -0 sil 31% lufs -13.4 main hi bands -53/-44/-24/-21/-27
+881275 3.9s: electric arc: tesla coil arc, cyborg arc attack, buzz bed with crackle
+    rms -25 pk -6 sil 22% lufs -23.5 main mid1 bands -40/-27/-28/-38/-42
+853286 1.4s: electric arc: short zap with sharp clicks, arc hit or shock tick
+    rms -37 pk -9 sil 18% lufs -33.1 main hi bands -84/-64/-44/-39/-46
+396240 4.5s: electric arc: welding sparks, crackle texture for sparks around a limb
+    rms -36 pk -1 sil 27% lufs -32.8 main hi bands -51/-44/-39/-38/-38
+381614 0.7s: metal impact: medium, parry or hit on a cyborg plate, low body plus ring
+    rms -25 pk -5 sil 20% lufs -28.5 main lo bands -25/-33/-42/-45/-44
+381589 0.7s: metal impact: heavy, guard break or big hit, broad mid-hi spread
+    rms -25 pk -1 sil 19% lufs -25.0 main hi bands -29/-34/-29/-28/-36
+588242 1.1s: charge hum: laser charge up 1 s, rising tone for a charged attack
+    rms -23 pk -11 sil 0% lufs -23.0 main mid1 bands -32/-27/-28/-40/-47
+865971 10.0s: charge hum: 60 Hz mains hum, steady low bed under a charge or machine ruin
+    rms -8 pk -3 sil 0% lufs -11.3 main lo bands -9/-22/-31/-43/-60
+119466 2.2s: metal creak: ruin or hatch creak, quiet, slow low groan
+    rms -37 pk -16 sil 5% lufs -36.8 main lo bands -40/-48/-46/-45/-47
+508281 3.6s: metal creak: door hinge squeak, very quiet, a small ambient creak
+    rms -45 pk -30 sil 57% lufs -44.6 main mid1 bands -50/-49/-50/-59/-71
+452371 2.1s: small bell or ping: small bell, bright ring, long tail (relic ping)
+    rms -20 pk -1 sil 59% lufs -13.0 main hi bands -73/-50/-28/-22/-27
+837452 0.8s: small bell or ping: metal ping, short 0.8 s tonal ring, mid-hi
+    rms -23 pk -1 sil 36% lufs -20.6 main mid2 bands -42/-39/-24/-31/-42
+381194 10.5s: wind in grass: gentle rustle in yellow grass, low-heavy, steady
+    rms -21 pk 0 sil 0% lufs -23.0 main lo bands -22/-30/-41/-41/-34
+427547 14.5s: cicadas: dense hi band chirr, bed loop for summer day (first 10 s measured)
+    rms -17 pk -5 sil 12% lufs -13.7 main hi bands -80/-56/-33/-19/-21
+573584 13.1s: frogs: croaking chorus, pond bed at night (first 10 s measured)
+    rms -31 pk -7 sil 2% lufs -28.3 main mid2 bands -42/-35/-30/-42/-55
+342096 4.3s: woodpecker: pecking burst train, short, low knock (first 4 s)
+    rms -14 pk -5 sil 11% lufs -16.4 main lo bands -15/-23/-31/-52/-68
+389304 9.3s: woodpecker: pecking in a forest, softer knocks (first 10 s measured)
+    rms -30 pk -3 sil 11% lufs -26.1 main mid1 bands -35/-34/-34/-45/-60
+429123 1.1s: wolf: short growl, mid band, 1 s
+    rms -32 pk -18 sil 31% lufs -30.3 main mid1 bands -39/-33/-44/-57/-66
+472401 11.2s: wolf: long growling, low, 11 s (first 10 s measured)
+    rms -28 pk -9 sil 0% lufs -29.9 main lo bands -31/-33/-44/-58/-73
+571287 2.7s: big cat growl and roar: jaguar, loud, hot mid band, clips
+    rms -13 pk 0 sil 8% lufs -11.7 main mid2 bands -25/-17/-17/-26/-28
+571288 1.2s: big cat roar: tiger, 1.2 s, mid band
+    rms -16 pk 0 sil 4% lufs -15.4 main mid2 bands -21/-22/-20/-29/-37
+516829 4.0s: big cat growl: lion, low rumble growl, 4 s
+    rms -17 pk -0 sil 61% lufs -13.8 main lo bands -19/-22/-39/-50/-66
+611721 6.5s: big cat roar: lion, long roar with breaths, mid band, quieter
+    rms -32 pk -9 sil 30% lufs -31.4 main mid1 bands -37/-34/-47/-47/-56
+546823 23.5s: bat wings: quiet flutter, mostly silence between flaps (first 10 s measured)
+    rms -48 pk -19 sil 72% lufs -45.5 main lo bands -50/-63/-59/-56/-58
+240476 1.0s: bat wings: fast wing beats, very quiet one second
+    rms -42 pk -19 sil 60% lufs -40.0 main mid1 bands -47/-46/-50/-49/-53
+521587 4.4s: steps on grass: hiking boot, several steps, low thump plus soft rustle
+    rms -30 pk -5 sil 68% lufs -29.3 main lo bands -31/-36/-46/-51/-51
+854618 0.4s: steps on sand: single step, low-heavy soft crunch, 0.4 s
+    rms -18 pk -1 sil 5% lufs -inf main lo bands -20/-28/-27/-28/-30
+725875 8.3s: steps on sand: walking, bright grit in 0.8-8k, clips (peak 0)
+    rms -28 pk -0 sil 9% lufs -25.9 main mid2 bands -53/-36/-32/-33/-39
+517121 0.5s: steps on stone: single step, tick plus low knock, very quiet
+    rms -44 pk -23 sil 86% lufs -43.2 main mid1 bands -48/-46/-55/-64/-65
+521590 3.5s: steps on stone: hiking boot, several steps, mid-low
+    rms -32 pk -4 sil 81% lufs -30.8 main mid1 bands -37/-34/-39/-50/-60
+495390 6.9s: cloth whoosh: jacket swings, low air push, long gaps between
+    rms -29 pk -5 sil 65% lufs -32.8 main lo bands -28/-40/-43/-49/-51
+840715 0.8s: blade swing: sword swish, mid-hi air, 0.8 s
+    rms -33 pk -13 sil 53% lufs -29.0 main mid2 bands -58/-43/-34/-38/-52
+867458 1.1s: splash: water splash 1 s, broad mid-hi, loud
+    rms -23 pk 0 sil 0% lufs -22.3 main mid2 bands -42/-28/-26/-30/-31
+398040 1.9s: swim: swimming strokes, quiet gurgle, mid band
+    rms -36 pk -14 sil 59% lufs -33.2 main mid2 bands -55/-39/-37/-45/-54
+28008 11.1s: old motor: engine bed, hi-heavy, loud (first 10 s measured)
+    rms -20 pk 0 sil 1% lufs -18.5 main hi bands -38/-27/-24/-24/-inf
+378675 10.4s: kite string in wind: rope on a crane in wind, quiet low creak (first 10 s measured)
+    rms -37 pk -18 sil 22% lufs -39.3 main lo bands -32/-45/-54/-49/-51
+740144 3.6s: steps on grass: one step, quiet, soft low thump, very little hiss
+    rms -46 pk -24 sil 78% lufs -49.8 main lo bands -42/-58/-64/-67/-68
+770282 3.2s: kite string in wind: wind whistle, steady low-mid tone
+    rms -27 pk -13 sil 0% lufs -33.8 main lo bands -25/-42/-39/-48/-60
+596514 5.1s: kite string in wind: rope swinging, whoosh low only, quiet
+    rms -36 pk -20 sil 27% lufs -49.1 main lo bands -36/-67/-77/-81/-86

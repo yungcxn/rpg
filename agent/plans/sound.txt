@@ -1,0 +1,15 @@
+plan sound: the unbuilt sound work (jobs small-sounds, sound-tools). The user's picks:
+kb/design/sound.txt; built: src/game/audio/ (ambience, recipes), measurements in kb/sound.txt.
+
+particle sounds (not built; ask first which particles the user wants heard): a leaf shed tick and
+a spark or splash drop each want their own one shot; the mote and leaf events live in the sim
+(fx/particles.zig, Game/world/Particles.zig), so the sound half needs an event list from the sim
+(kind, position) per tick that ambience turns into poisson ticks by kind.
+
+the proofs each ambience step had to pass (keep them for any rework):
+- the listen step: the mix hash unchanged; loud reads -23 lufs for a -23 dbfs sine.
+- one wind: envelope autocorrelation < 0.5 at 2-60 s lags, clicks 0, clear places within 5 lu.
+- rustle and crickets: no grains in calm; no two 5 s windows of 60 correlate over 0.9.
+- bubbles: a goertzel check at 6 khz.
+- coupling: one blow(x, y) for shaders, ambience and particles; leaves shed when |blow| > 0.45
+  (crowns tip a pixel), the same tick the rustle swells.

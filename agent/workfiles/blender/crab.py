@@ -1,4 +1,4 @@
-# the wreck crab (kb/creatures.txt, creature A; direction c, kb/directions.txt): a navy
+# the wreck crab (direction c): a navy
 # crab grown into an old hubcap (orange, a rust lip and inner ring, a navy hub), six navy
 # legs, two sand lamp eyes on stalks, one big fiddler claw on its right, navy with chrome
 # pincers (the lopsided shape shows the facing; the game mirrors right for left). about

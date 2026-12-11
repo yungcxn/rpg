@@ -83,7 +83,7 @@ pub fn rock_tier(level: u3) u2 {
     return if (level >= 5) 3 else if (level >= 3) 2 else if (level >= 1) 1 else 0;
 }
 
-// the saber: the chop is the ribbon, the thrust the lance dash, eased out (forms-plan picks
+// the saber: the chop is the ribbon, the thrust the lance dash, eased out (plans/forms.txt picks
 // of 2026-12-05: 14 px cubic, 22 quartic, 32 expo); quick and good on mobs like the relic.
 // Light chop then thrust; the heavy key thrusts, a second heavy chops; out of a roll, a run
 // and into an open mob the lance; no charge stance (the hold charges only cannon and punch)

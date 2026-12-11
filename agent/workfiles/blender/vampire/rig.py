@@ -1,4 +1,4 @@
-# the vampire (kb/morphs.txt pick A, the night stalker, taken as drafted 2026-12-03): the
+# the vampire (plans/forms.txt pick A, the night stalker, taken as drafted 2026-12-03): the
 # player changed by the pod signal, tall and slim, a high collar, an ink and navy coat with a
 # wine lining (the player's red cape gone dark), snow skin, orange eyes. look concepts only
 # (no sheet cells yet): VAMPIRE=a|b|c|h. the player's rig (bone names, parents, pose and

@@ -1,4 +1,4 @@
-# the banger (kb/enemy-concepts.txt 3.4): a propane bird scarer gone wild. a gas bottle body
+# the banger: a propane bird scarer gone wild. a gas bottle body
 # (rust, flaking orange paint bands) on four stubby iron legs, a long flared brass horn on a
 # turntable on its back, a pilot lamp at the horn's breech (warm calm, snow for the last
 # ticks of the hiss: roll only, dark while it vents). it hisses (steam at the mouth), bangs

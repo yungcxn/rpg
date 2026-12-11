@@ -1,0 +1,174 @@
+art: knowledge for every visual (the method is playbooks/art.txt, 3d to pixel
+  playbooks/3d-pixel.txt;
+the user's verdicts in their words: taste.txt)
+
+the user's rules (distilled from every verdict to 2026-12-08; they outrank the craft rules below)
+- 3d renders of the user's design pass (werewolf, umber wolf, crab B, cyborg A); drawn stamps the
+  size of a body part over a 3d body fail (cyborg2: "extremely fucked"); small drawn stamps on a
+  render pass (the wolf face with 1 px eyes, the side roll's drawn head over a tuck layer).
+- the user's own design and drawn art win over generated, restyled or redrawn versions; edit it
+  only where they asked. A picked look stays until the user names what to change; the critics'
+  weak spots are not the user's (crab2 "old crab is better").
+- colour: a muted base, colour only as accents (the werewolf "way too colored"); colour work is
+  whole ramps redrawn per material, never per pixel swaps (the world reshade "horrible"); a scheme
+  in a colour family the sprite never had reads pasted on.
+- on heads under ~12 px an eye stays 1 px ("eyes are too wide thats ugly"); detail goes to brow,
+  muzzle, nose; bold simple shapes over busy ones.
+- a defect fixed with nothing else changed always passes; a change must show at 1x ("literally no
+  change visible"); motion is judged at game speed.
+
+craft (slynyrd pixelblogs 2, 9, 31, 33, 45, 56; zelda3 decomp; lospec; jasontomlee slashfx;
+powerhoof; budgetpixel)
+- melee: anticipation 1, smear frames, follow through 1 (full extension + 1 px into the target, no
+  smear, held longer), recover 1; slynyrd sword ~6 / 9 / 6 / 3 ticks, alttp 2 / 4 / 4 hold / 4 = 14
+  (9 sword steps per facing, holds 2,1,1,1,1,4,1,1,2, the hit on the held extended step; ~7 body
+  poses for 9 sword positions). Linger on extremes, rush in betweens; the end pose of attack n is
+  the anticipation of n+1; too much anticipation reads as input lag.
+- a slash: one clean crescent, head wide, tail narrow (the narrow end is time passing), no stray
+  px, the full shape lives 1-2 frames along the blade path, then erodes from the tail over 2-3
+  frames (white core, light, mid). Sword smears are angular; one smear frame is often enough.
+- hits: a white flash 2 ticks, hit stop 2-3 ticks for light weapons (alttp cycles enemy palettes
+  29 ticks, knockback 15). Squash and stretch keep the area.
+- enemies: simple distinct shapes, a neutral base and one accent that contrasts the ground, a dark
+  outline; explosions circles thinning to rings, fast then slow, white hot to warm to grey smoke.
+  The references: ~44 % dark px (outline and seams), 9-15 colours a frame; walks 3-4 frames,
+  attacks 3-5 with one held extreme, hurts 1-4, flipped 1 (mmx2 bubble crab walk 4 at 43x30; ct
+  beetle walk 3 a facing; alttp soldier thrust 3-4, moblin walk 2-3).
+- reads at 1x: a claw or eye reads outside the body outline with a light tip (eyes above the
+  shell, on stalks or corners); a quadruped from the front or back at 0.25-0.35 tilt is an upright
+  figure; a straight sand rod with a knob reads as an aerial, an orange one as a cat's tail; spike
+  ears read as a cat, low flaps as a dog; a symmetric tripod stance hides the plumb string (three
+  quarter instead); a round lens ring on a box face reads as one big eye; a tell by size (the
+  collie's beacon 8-11 snow px against the trot's 4-6); a hit needs limbs flung out level; effects
+  as their own shots laid over the body with the outline cleared; 22.5 degree turns read; a pose
+  change smaller than a few px (a rising hiss vs braced) does not.
+- rain: 1 px streaks at 2:1, 4-6 px a frame; a splash 2 px line, a 4 px hollow ring 1 px high, 2
+  dots outward, gone. Leaves: a 2x2 particle at 1 px a frame, its top half cut every other frame.
+- buildings: 3/4 view, one light; wall tops brighter than sides; bricks divide 16 with 1 px grout;
+  pokemon emerald: a 32 px storey, a 16x32 door, the roof 50-60 % of the rows.
+- lines: a straight diagonal repeats one segment length (or two differing by 1); a curve changes
+  segment length monotonically (5,2,2,1,1, never 5,2,1,2,1); no outline where objects touch; no
+  orphans, few key clusters at varied spacing. Rotation: rotsprite (px rot) or cleanEdge.
+- timing at 60: walk and idle 4 frames at 0.2 s; run 6 frames, bob -1, -1, +2.
+- a side tumble from a drawn head: the head stamp turned a quarter per frame (r90 dive, r180, r270,
+  r0 squat) under a hand drawn tuck layer (boots and hands tell the rotation, the cape a small
+  wedge); close a turned head's chin side with an outline pass; hands touching a face read as a
+  beak.
+
+grading (px grade, tools/art/grade.zig; numbers catch technique, not ideas)
+- the user's sprites: orphans 0.5-3.9 per 100 px, specks 3-12 %, edge dark 95-100 %, contrast
+  0.47-0.49 on grass, pillow - lit <= 0.1, colours 5-8, jaggies 0-4 per 16x32, solidity 0.6-0.9;
+  walk frames change 5-60 %, contact holds 5-8 %, roll balls 87-90 %. grade.Limits sit just
+  outside. On the user's hand drawn rolls the grade is no arbiter (their up roll scores 68); a glow
+  grades as pillow (judge beams by eye).
+- churn (px churn: changed px per step of a closed cycle, aligned by the best shift within 2 px,
+  held frames once; the bar a median step): references illusion of gaia hero walks (36 px tall)
+  280 down, 346 up, 272 right, bar 280 (agent/tools/px/churn-refs.txt); for 30-40 px sprites, a
+  smaller one against its own references. Ours: werewolf (32x48) idle 107 / 118 / 177, walk 191 /
+  150 / 255; player (16x32) idle 46 / 28 / 33, walk 55 / 39 / 44; leopard round 7 takes 97-182.
+  Unaligned reads far higher on a bobbing body (297 against 172).
+- kinks (px kinks: notches, steps, specks against the cells' top row ground): leopard round 8 walks
+  ~9-15 notches, ~3-8 steps, 0-3 specks a frame; no limit for notches and steps until measured on
+  the user's player; specks 0 is the rule. It sees noise, not an uncanny face.
+
+critic lessons (the art judge ran 2026-12-03..08, replaced by the critic role 2026-12-09)
+- a critic picks the change every time: it rewards added detail and new parts, scores parts and
+  craft lines, has no prior for keeping the base (free critic 7/12, keep base 0 of 5); judge the
+  whole first, the parts after. When both orders agreed it was right 5 of 6; a tie means the user
+  decides; only a win in both orders counts (small changes win shown second).
+- critic misses: wolf face (praised 2 px eyes on a 10 px head); cyborg2 (six passes rated the drawn
+  arm better on every axis; the user "extremely fucked"); crab2 (fixing the critics' weak spots made
+  it worse twice in a day; the numbers improved too: shell wine px 49 -> 9, luma 0.42 -> 0.53).
+- the user's own pixels swapped for new material, or a ground turned the loudest mass, is a loss no
+  novelty outweighs. A critic that sees the git log or memory cites the picks: its numbers mean
+  nothing. Methods: a calibrated rubric (asset forge), proof of looking before scoring, pairwise in
+  swapped order (arxiv 2602.06013), calibrated against the human (arxiv 2601.07984).
+
+mocap (pose guides only)
+- CMU Graphics Lab database (free for commercial use, not for resale; the user picked it), bvh
+  conversions in ~/Documents/mocap/cmu (sfd158/cmu-mocap); Bandai Namco's set rejected (nc-nd).
+- clips: subject 2 swordplay is a slow two hand mime with a stick (3-5x slower than the game: take
+  poses, turns and shares, not ticks): 02_07 336-460 the overhead chop, 821-932 forehand and
+  1058-1166 backhand diagonals; 02_08 one arm reach, the fastest (147-288, 288-444); 02_09 figure
+  eights (shoulders coil 17 deg past the hips); 02_05 960-1042 the thrust (load 12 ticks, strike
+  30, held 8); 09_01 run ~4 m/s, a 44 tick cycle, trunk 8-17 deg forward.
+- side guides carry thrusts, front guides carry swings (from the front a thrust cancels out); stick
+  figures have real proportions (legs 53 % against the chibi's ~13 %): take lines of action, arcs
+  and timing shares, not limb lengths. At 16x32 root shifts of 0.5-1 px and a blade angle change
+  read; hips turns of 8-20 deg, a draw back of 2 px, a 0.4 px sink do not. A big hips turn
+  edge-ons the cape into a spike: counter turn the cape bone.
+
+tools
+- used: blender 5.2 + export.py + px raster (3d to pixel, deterministic, no gpu; the practitioners'
+  2025-26 consensus: toon ramps, low res render, outlines from depth and normals); px shape for
+  props and buildings from specs (ramps from the user's art; shade by facing); px patch for hand
+  fixes kept across re-exports; aseprite (~/Documents/aseprite, -b --script) for touch ups; the
+  blender normals over laigter and friends.
+- local ai (hard rules: local only, removed when not used regularly; no model on the gpu without
+  ~/Documents/ai/GPU_OK, the gpu crashed once): tested 2026-12-02 and removed. No route gives 16x32
+  sprite pixels (klein 4b edits draw off grid and ignore poses, img2img 0.40-0.45 loses faces and
+  facing, 0.55 redraws; ai turnarounds far worse than the user's design). Diffusion paints at 512+
+  px with fake pixels; the only open route is a lora on the user's own sprites (gpu, the user's
+  file). Sound (stable audio 3 small sfx, cpu): 10 s beds usable after a trim, 60 hz high pass and a
+  1 s crossfade; crickets, swings and grass steps failed 3 of 3. A lock step to the palette: oklab
+  nearest with chroma x1.6, ink at >= 25 % of a block. Licenses for release: the user and a legal
+  check. Lint ideas: palette only, orphans <= 5 %, banding, pillow, outline darkest, the histogram
+  close to the user's per material.
+
+3d to pixel (what held up; the procedure: playbooks/3d-pixel.txt)
+- dead cells (Vasseur, game developer 2018): a drawn model sheet first, very basic models, rendered
+  tiny without antialiasing, cel shading, a normal map per frame; keys first, in betweens before or
+  after keys, never between; flicker between frames they never solved.
+- here: blender only builds and poses; export.py writes posed triangles in sprite px, px raster
+  rasterizes them (deterministic, no gpu): multi sampled coverage keeps 1 px details, the shade
+  band holds from the previous frame (flicker), the root on a whole px; proxy normals shade a mass
+  (hair, cape) as one shape. The hold shading makes a frame depend on the one before: changing
+  frame 0 moves the next one's pixels and grade; compare exports of the same cell size (float
+  coverage ties differ).
+- lines like the user's: an ink outline outside the silhouette (4 neighbours), ink inside only
+  between big masses (head vs body, cape vs tunic), else the farther material's darkest step; never
+  on silhouette px (no double lines).
+- view: characters at tilt 0.25 (screen y = ground - z - y * 0.25; at 0.5 the head ate the face);
+  buildings at tilt 1. ("loc", x, y, z) keys are in the character's axes (z up); export.py turns
+  them by the bone's rest orientation.
+- capes: open shells (a halfcone cut at the front), narrower than the arms at the shoulders and
+  flared at the hem; an open shell seen edge on breaks into fragments.
+- faces: at 10 px a 3d head reads as a mask: drawn heads per facing pasted at the neck mark (px
+  raster ... paste, turn r90|r180|r270|flip, frames <i,..>, up to 8); at 32 px a 3d animal head
+  works (hang it ~16 deg so a snout pointing at the viewer shows as a wedge). Turned drawn heads
+  carry their light from the wrong side; an upside down head hangs 11 px under the neck (lift 7-8).
+  A short armed chibi cannot raise a hand over its head: an overhead swing reads as the arm out at
+  head height.
+- machines: hard surfaces suit the pipeline best; mood by swapping lamp parts at one spot; a warm
+  accent on a near flank reads as a mouth or a stripe: keep it small and on the far side.
+- facing specific attacks: one action from four sides moves mostly in depth from the front, so the
+  rig has _down and _up actions (a HIGH pose at the right shoulder, a LOW one at the left hip);
+  from behind the hand hides and the blade floats. A stab reads by the hand's drive from the wind
+  back (right 7 px, up 6, down 4) plus a streak; from behind it sits at the right shoulder (x 29)
+  so the blade shows beside the head. Blade angle keys from the front or back act oddly (the bone
+  points into the screen): tune rx and ry by printing hand marks (px raster ... | grep mark).
+  upperarm.R near rx -110 flips the rz sign; actions sharing a tick base overwrite each other's
+  keys.
+- the blade cell: 80 px since blade_room (src/game/art/base/blade_room.zig); border px stay clear
+  (the cut test in player/Player/test_player.zig).
+- rake marks (claws): three equal marks, stagger, erode; equal angle arcs read as a sound wave,
+  vertical parallels as bars, a diverging pair as wings or a crown.
+- the run's lean (spine 12-16) with the cape flared 20-30 past it (more is a flag from the side),
+  a 1 px dip at stance, +1.5 in flight. A flat sweep is a high centred arc from the side, a U under
+  the feet from the front, two arcs over the shoulders from behind.
+- poses past the cell: the raster clips at the export's cell, so a hand past it ends flat with no
+  outline (tests/grades.zig counts them): render wide <tiles> (whole tiles, so per tile normals
+  stay); the clip check skips the feet row, keep poses above it.
+- a player frame holds at most 9 colours; a darker leather ramp dropped the roll grades 88 -> 78.
+- houses as terrain: px rasterize ... relief makes a stamp (height per px from the nearest sample,
+  the normal in the view's frame: a roof facing the camera is flat, walls tilt down by half); its
+  CELL is the stamp, its last row the front wall's ground line; Placed.coarse groups 4 columns; a
+  roof shaded itself at noon until world.coarse_profile let heights rise at most 1 px a row
+  northward. A darker thatch needs a base near 0.1-0.2 and then loses its flutes: the user's tall
+  grass strokes as a tex give the straw back; slopes facing sideways need a lighter base (slate_side
+  0.45). A window's night pool is only brightness (a light counts by luma): a true warm pool needs
+  the shader (warm_max or a per light warm share).
+- a weapon drawn from grips (the Well Chain's links) needs the hand where the body shows it in
+  every facing: the left body is the right pose mirrored (player/rig.py mirrored(): L and R swap, y
+  and z turns flip), not the right pose turned round; measure by exporting with an arm hidden, the
+  grip within 1 px of that arm's px.

@@ -1,4 +1,4 @@
-# the cyborg (kb/morphs.txt pick A, the user approved the draft 2026-12-03): the player
+# the cyborg (plans/forms.txt pick A, the user approved the draft 2026-12-03): the player
 # changed by the pod signal: their own body and drawn head (agent/workfiles/art/cyborg/head_*.txt:
 # the player's with a lens over the left eye), one oversized machine arm on the right (dawn
 # metal: CYBORG_ARM), a little machine on the left (CYBORG_TOUCH), the red cape torn; a
