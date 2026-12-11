@@ -145,7 +145,7 @@
         {
           "id": "cx-scan-agent",
           "title": "scan agent/ docs (kb, playbooks, drafts, review, complaints, workfiles): FIXME.txt",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "the user's 2026-12-10 point: stale, unrecognizable text files; plus a rule to stay clean",
             "kb playbooks drafts review complaints: 11k lines; workfiles 162 files: names only"

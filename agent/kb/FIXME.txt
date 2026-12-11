@@ -1,0 +1,25 @@
+FIXME: the README kb index names 25 of the 39 files: blade-atlas cards churn-refs combat-plan
+comptime death-screen enemy-concepts features forms-plan hands-tree mob-specialties
+morph-detail puzzle-tools world-plan are found only by grep; the index lists every file with
+one line on what it holds, and a lint fails on a file it does not list
+FIXME: three kinds of text share the folder: knowledge (perf testing pad lean zig-0.17
+zig-spirv debug-view particles ui audio), decisions (design decided-against taste) and agent
+concepts of unbuilt work (combat-plan forms-plan enemy-concepts mob-specialties puzzle-tools
+hands-tree death-screen world-plan morphs morph-detail creatures features directions
+ambience-plan cards, ~3.4k lines): the concepts are plans, not "what costs time to find
+again" (README): plans/ or the jobs' own notes, cut to what a job still needs once it is built
+FIXME: one subject over several files: unbuilt mobs in enemy-concepts (521 lines), creatures
+and mob-specialties; the forms in forms-plan, morphs and morph-detail (which says the code
+won where they differ); sound in audio, sfx-design, sfx-refs and ambience-plan; art method in
+art-tools, art-grading, pixel-craft, 3d-pixel, mocap, directions and inspiration (and
+playbooks/ideas); combat in combat-plan plus drafts/combat-spec and combat-classes: one file
+per subject, the superseded parts cut
+FIXME: about 20 files carry the provenance of a workflow that no longer exists (crew job, lane,
+worktree, "Plan agent", "opus" as author, "agent drafts 2026-12-03"): rules.txt now says one
+session, no worktrees; a line's source matters only as the user's decision (date and words)
+FIXME: design.txt is 626 lines, every decision ever taken in one file read at every task
+(rules: grep its hard rules first): hard rules at the top as their own short file, the
+decisions per system below or beside the system they decide
+FIXME: 3d-pixel.txt exists here and in playbooks/ (research vs procedure): one name says which
+(3d-pixel-research or fold the kept findings into the playbook); churn-refs.txt is a tool's
+data manifest (; comments, parsed by agent/tools/churn.zig), not knowledge: beside its tool

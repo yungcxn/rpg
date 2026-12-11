@@ -1,0 +1,11 @@
+FIXME: art/flora, art/flora2 and art/flora3 are three generations named by number (small
+patches, big flowers, forest trees), each with its own recipe.txt or sheet.txt: names for
+what each holds (flora/patches, flora/flowers, flora/forest) and one recipe that places all
+FIXME: the recipe.txt files are bash scripts run with bash under a .txt name; art/spikes.py and
+art/millstone_roll.py are python outside blender/ (README: python only for blender): recipes
+as px commands or zig tools, the python into blender/ or gone
+FIXME: art/rounds/ keeps round notes with stale versions in their names (combat-old3.txt,
+weapon-look.txt for a look since built): one file per asset, superseded rounds cut
+FIXME: blender/ pairs one character over up to three scripts (cyborg.py, cyborg_game.py,
+kits_cyborg.py; vampire.py, vampire_game.py, kits_vampire.py) with no name telling rig from
+shots from kits: rig, shots and kits per character in a folder of its own

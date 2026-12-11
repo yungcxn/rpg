@@ -1,0 +1,10 @@
+FIXME: combat-classes.txt is named by no open.json entry, which README says makes a draft go;
+agent-lean-audit, lost-work, combat-spec and combat-classes are raw crew and lane agent
+outputs (result.txt texts, a worktree path) of jobs since closed or reshaped: keep what an open
+job still needs in its notes or the kb, delete the rest
+FIXME: code in drafts: sound-match.zig, time_tests.py (python outside blender, against the
+README's tool rule) and weapon-look-4/*.zig (the blade looks mockups tools/art/blade_looks.zig
+was ported from; its comment names a gone agent/crew path): nothing builds or tests them;
+delete, or move a still used tool to agent/tools
+FIXME: a lint (work lint) that fails on a draft no open.json entry names would keep this
+folder at what open jobs need, as README already asks by hand
