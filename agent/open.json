@@ -154,7 +154,7 @@
         {
           "id": "cx-scan-tree",
           "title": "scan the folder tree and names as one view: FIXME.txt per folder",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "start from the folder sections of complexity-points.txt; delete that file at the end"
           ]

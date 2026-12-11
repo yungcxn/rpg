@@ -1,0 +1,24 @@
+FIXME: one stem names unrelated things in several folders: ink (src/game/art/ink.zig the sheet's
+ink per tile, view/scene/ink.zig text glyphs, tools/ink.zig the bake), world (art/world.zig item
+cells, land/world.zig the overworld map, audio/sounds/world.zig world and ui sounds,
+tools/world.zig), creatures (art/creatures.zig sheet cells, machines/robots/creatures.zig
+rows), perf (src/engine/perf.zig, src/game/dev/perf.zig, agent/tools/perf.zig, tests/perf/), sounds
+(audio/sounds/, Game/Sounds.zig, machines/robots/sounds.zig): rename what is not the same thing
+(targets in src/game/view, machines and land FIXME.txt)
+FIXME: one weapon goes by up to four names over src, tests, assets/blades and tools
+(src/game/fight/FIXME.txt): one stem per weapon everywhere, so one grep finds the whole weapon
+FIXME: the blades span four folders: assets/blades (specs), tools/art/blade*.zig (looks, hits,
+drawing), tools/derive/bladepack.zig (pack) and src/game/art/blade_pack.zig + blade_room.zig
+(reader); bladepack and blade_pack spell one thing two ways: one spelling, tools/art/blade.zig
++ blade/ for the lib (tools/FIXME.txt)
+FIXME: assets/blades is 219 flat files named <move>_<class>_<dir>.txt (plus bare chain_down.txt
+and claws_up.txt): blades/<class>/<move>_<dir>.txt is the tree a reader expects and drops the
+repeated class from every name (tools/derive.zig walks it: move together)
+FIXME: images are handled in four places: tools/png.zig (the codec, at the tools top),
+tools/art/image_file.zig (files around it), agent/tools/gif.zig and the game's ppm shots
+(src/game/main.zig FIXME), with tools/art/palette_rgba.zig and tools/sheet.zig color_index as
+two palette lookups: one image module in tools/art/ (png, gif, files, palette lookup)
+FIXME: three homes for tools (tools/ build steps and the art lib, agent/tools/ dev tools,
+tests/listen.zig a wav renderer among the tests): listen moves to tools/ like sfx and derive
+(tests/FIXME.txt), and the libs at agent/tools top that only px uses go under px
+(agent/tools/FIXME.txt)
