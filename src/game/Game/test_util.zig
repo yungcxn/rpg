@@ -1,13 +1,13 @@
 //! helpers the game tests share
 
 const std = @import("std");
-const input = @import("../player/input.zig");
+const controls = @import("../input/controls.zig");
 const combat = @import("../fight/combat.zig");
 const mobs_mod = @import("../entities/mobs/Mobs.zig");
 const Game = @import("../Game.zig");
 
-pub fn press(a: input.Action) input.Actions {
-    var acts: input.Actions = .empty;
+pub fn press(a: controls.Action) controls.Actions {
+    var acts: controls.Actions = .empty;
     acts.insert(a);
     return acts;
 }

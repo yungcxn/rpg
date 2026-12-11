@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const info_file = @import("cards/info.zig");
-const menu_file = @import("cards/menu.zig");
+const menu_file = @import("../ui/cards_menu.zig");
 
 const Cards = @This();
 // FIXME: twelve re-exports of cards/info.zig, info_mod among them (the whole file again under a

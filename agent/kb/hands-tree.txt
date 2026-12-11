@@ -1,6 +1,6 @@
 hands-tree: left / right hand and the skill tree, concept (agent, 2026-12-04)
 
-The tree is built (src/game/tree.zig, tree/nodes.zig node data, tree/menu.zig). The user's
+The tree is built (src/game/tree.zig, tree/nodes.zig node data, ui/tree_menu.zig). The user's
 picks on every open choice (q1-q9): kb/design.txt 2026-12-04 picks. Numbers are proposals,
 untuned.
 
@@ -102,7 +102,7 @@ levels, the human, development start):
 - blade class twigs: a rule on the class's base specialty, then the second weapon art, superseded
   2026-12-06: no arts, a new perk instead (node ideas: player/tree/words.zig).
 
-the menu: the user's verdicts (2026-12-05; behaviour is in player/tree/menu.zig,
+the menu: the user's verdicts (2026-12-05; behaviour is in ui/tree_menu.zig,
 view/scene/tree_menu.zig)
 - open animation (page tree-open, take b): the view rises from the roots up to the trunk, then
   the tag and board slide in; sound tree_rise: a low noise breath swelling and fading over

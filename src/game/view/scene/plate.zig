@@ -3,7 +3,7 @@
 const art = @import("../../art/art.zig");
 const tile_px = art.tile_px;
 const text = @import("../../ui/text.zig");
-const ui = @import("../../ui/ui.zig");
+const motion = @import("../../ui/motion.zig");
 const ink = @import("ink.zig");
 const fit = @import("../../ui/fit.zig");
 
@@ -24,7 +24,7 @@ pub const rim: Rims = blk: {
     };
 };
 
-pub fn inner(size: ui.Size) fit.Space {
+pub fn inner(size: motion.Size) fit.Space {
     return .{
         .w = @intCast(size.w - rim.left - rim.right),
         .h = @intCast(size.h - rim.top - rim.bottom),
@@ -49,7 +49,13 @@ pub fn even(v: u32) u32 {
 
 pub const Placed = struct { x: f32, y: f32, n: usize };
 
-pub fn window(out: []art.Sprite, w: ui.Window, full: ui.Size, view: [2]f32, mid: f32) Placed {
+pub fn window(
+    out: []art.Sprite,
+    w: motion.Window,
+    full: motion.Size,
+    view: [2]f32,
+    mid: f32,
+) Placed {
     const size = w.shape(full).?;
     const x0 = @floor((view[0] - @as(f32, @floatFromInt(full.w))) / 2);
     const y0 = @floor(mid - @as(f32, @floatFromInt(full.h / 2)));
@@ -59,7 +65,7 @@ pub fn window(out: []art.Sprite, w: ui.Window, full: ui.Size, view: [2]f32, mid:
     return .{ .x = x0, .y = y0, .n = draw(out, x, ly, size, w.glint()) };
 }
 
-pub fn draw(out: []art.Sprite, x: f32, y: f32, size: ui.Size, glint: bool) usize {
+pub fn draw(out: []art.Sprite, x: f32, y: f32, size: motion.Size, glint: bool) usize {
     const P = art.plate;
     const w: f32 = @floatFromInt(size.w);
     if (size.h == 0) return stretch(out, P.line, x, y, w, tile_px, tile_px);

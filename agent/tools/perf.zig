@@ -2,7 +2,7 @@
 
 // perf: for each mode (fast = ReleaseFast, debug) zig build install, then each scene of
 // tests/perf/*.txt through ctl --launch --offscreen (the scene's `perf <frames>` prints one
-// line, avg/max ms per part, src/game/dev/perf.zig), the median of --runs runs, against
+// line, avg/max ms per part, src/game/Game/laps.zig), the median of --runs runs, against
 // tests/perf/baseline.txt: lines `<mode> <scene> part=ms ...` (the averages). A part fails
 // above its limit: base * factor + floor, factors from run to run noise (kb/perf.txt).
 // usage: zig run agent/tools/perf.zig -- check|bless|show [--mode fast|debug] [--runs N]
@@ -14,7 +14,7 @@ const scene_dir = "tests/perf";
 const baseline_path = "tests/perf/baseline.txt";
 const default_runs = 3;
 
-// FIXME: the part names are src/game/dev/perf.zig Part again by hand (a renamed part makes every
+// FIXME: the part names are src/game/Game/laps.zig Part again by hand (a renamed part makes every
 // line "no perf line"), and limit_of picks by string compare: the Part enum plus gpu and cpu, a
 // limit per entry in one table
 pub const metrics = [_][]const u8{

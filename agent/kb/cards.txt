@@ -29,7 +29,7 @@ system (the user's picks):
 - opening (the user 2026-12-05, took the agent's pick): a Cards row in the pause menu like
   Tree; key B, pad R1 in the menu context (square quits there; R1 is attack, idle in a
   window, as triangle stands in for Tree). All 21 silhouettes drawn in the binder lane (part
-  A); perks in play: src/game/Game/Perks.zig (lane card-perks), the open ones as
+  A); worn cards in play: src/game/Game/cards/Worn.zig (lane card-perks), the open ones as
   open.json ideas.
 - binder rules (the user 2026-12-05, took the agent's picks): Lights Out a green field frame,
   face down after it fires; swaps within 40 px of a well, rest points count once built; the

@@ -263,7 +263,7 @@ pub const soul_break: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.18, .freq = 1800, .freq_end = 900, .vol = 0.12, .soft = 0.5 },
 };
 // Homesick's freeze, a tape stop: a hiss cut short, then a hum sinking away as it slows;
-// lasts the freeze's beat (player/cards/Perks.zig checks)
+// lasts the freeze's beat (Game/cards/Worn.zig checks)
 pub const home_freeze: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.03, .freq = 3200, .freq_end = 1800, .vol = 0.14, .vol_end = 0.07 },
     .{
@@ -288,7 +288,7 @@ pub const home_freeze: []const Seg = &.{
     },
 };
 // Homesick's rewind, the tape wound back: a warbling chatter rising as the line speeds home;
-// lasts the trace (player/cards/Perks.zig checks)
+// lasts the trace (Game/cards/Worn.zig checks)
 pub const home_rewind: []const Seg = &.{
     .{
         .wave = .pulse,

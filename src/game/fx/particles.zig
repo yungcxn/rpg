@@ -990,7 +990,7 @@ test "a particle draws as its shape's cell, on whole px, origin pixel on its spo
     try t.expectEqual(shape_cell(.blob, .snow, false), s.cell);
     try t.expect(@as(art.Size, @bitCast(s.size)).flat);
     // every kind draws at every age and pick (cells tumble, lines sway); a blade hit's pick is
-    // its look (Pool.blade_hit, tested in Game/test_particles.zig)
+    // its look (Pool.blade_hit, tested in Game/world/test_particles.zig)
     for (std.enums.values(Kind)) |k| {
         if (k == .blade_hit) continue;
         var q: Pool = .{};

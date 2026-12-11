@@ -10,7 +10,7 @@ const art = @import("../art/art.zig");
 const overworld = @import("../world/overworld.zig");
 const Game = @import("../Game.zig");
 const items = @import("../player/items.zig");
-const input = @import("../player/input.zig");
+const controls = @import("../input/controls.zig");
 const particles = @import("../fx/particles.zig");
 const flora = @import("../world/flora.zig");
 const tripod = @import("scene/tripod.zig");
@@ -52,8 +52,8 @@ pub const stamina_px = hud.stamina_px;
 pub const Ink = ink.Ink;
 pub const lights = lights_mod.lights;
 pub const View = @import("scene/View.zig");
-pub const lantern_flame = @import("../Game/Lantern.zig").lantern_flame;
-pub const Flame = @import("../Game/Lantern.zig").Flame;
+pub const lantern_flame = @import("../Game/forms/Lantern.zig").lantern_flame;
+pub const Flame = @import("../Game/forms/Lantern.zig").Flame;
 
 pub fn windows(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usize {
     return screens.draw(out, game, look, view);
@@ -281,7 +281,7 @@ fn add_hedges(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void 
     }
 }
 
-// the drop's rock spikes, each 1x2 tiles standing on its foot (Game/Boulderhead.zig)
+// the drop's rock spikes, each 1x2 tiles standing on its foot (Game/weapons/Boulderhead.zig)
 fn add_spikes(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (game.boulder.spikes) |s| {
         if (!s.up()) continue;
@@ -637,7 +637,7 @@ test "particles draw with the world, keyed by their ground y, inside the view" {
     var g = Game.init(&overworld.baked);
     g.weather_forced = .{};
     g.teleport(24, 30);
-    var run: input.Actions = .empty;
+    var run: controls.Actions = .empty;
     run.insert(.right);
     run.insert(.run);
     for (0..40) |_| g.step(run);

@@ -2,7 +2,7 @@
 
 const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
-const Carry = @import("../../Game/Carry.zig");
+const Carry = @import("../../Game/fight/Carry.zig");
 const common = @import("frames.zig");
 const Dynamic = @import("dynamic.zig");
 

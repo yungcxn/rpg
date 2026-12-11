@@ -1,11 +1,12 @@
 //! the headless part of the game: simulation, world and control, no window or gpu
 // FIXME: 31 exports in no order, a reader gets no map of the game from it: sort them by folder
-// rank (art, land, mobs, player, fight, audio, Game, view, ui, dev), one block a folder
+// rank (art, player, fight, entities, world, fx, input, audio, ui, Game, view, dev), one block a
+// folder
 
 pub const art = @import("art/art.zig");
 pub const overworld = @import("world/overworld.zig");
-pub const input = @import("player/input.zig");
-pub const pad = @import("player/pad.zig");
+pub const controls = @import("input/controls.zig");
+pub const pad = @import("input/pad.zig");
 pub const Player = @import("player/Player.zig");
 pub const Game = @import("Game.zig");
 pub const scene = @import("view/scene.zig");
@@ -19,14 +20,14 @@ pub const dialogue = @import("ui/dialogue.zig");
 pub const voice = @import("audio/voice.zig");
 pub const text = @import("ui/text.zig");
 pub const fit = @import("ui/fit.zig");
-pub const ui = @import("ui/ui.zig");
+pub const motion = @import("ui/motion.zig");
 pub const weather = @import("world/weather.zig");
 pub const mobs = @import("entities/mobs/Mobs.zig");
 pub const sight = @import("world/overworld/grid.zig").sight;
 pub const particles = @import("fx/particles.zig");
 pub const Recorder = @import("dev/Recorder.zig");
 pub const debug = @import("dev/debug.zig");
-pub const perf = @import("dev/perf.zig");
+pub const laps = @import("Game/laps.zig");
 pub const flora = @import("world/flora.zig");
 pub const kit = @import("audio/kit.zig");
 pub const tree = @import("player/tree.zig");
@@ -40,13 +41,13 @@ test {
     _ = tree;
     _ = art;
     _ = overworld;
-    _ = input;
+    _ = controls;
     _ = pad;
     _ = Player;
     _ = Game;
     _ = scene;
     _ = text;
-    _ = ui;
+    _ = motion;
     _ = control;
     _ = lighting;
     _ = sfx;
@@ -61,7 +62,7 @@ test {
     _ = particles;
     _ = Recorder;
     _ = debug;
-    _ = perf;
+    _ = laps;
     _ = flora;
     _ = kit;
     _ = Clouds;

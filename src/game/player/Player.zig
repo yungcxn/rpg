@@ -117,7 +117,7 @@ mode_ticks: u32 = 0,
 roll_vel: [2]f32 = .{ 0, 0 },
 knock: [2]f32 = .{ 0, 0 },
 hop: ?Hop = null,
-// held by a mob (Game/Carry.zig Grip): the height it holds the body at; no input acts
+// held by a mob (Game/fight/Carry.zig Grip): the height it holds the body at; no input acts
 grip: ?f32 = null,
 form: FormId = .human,
 scariness: u3 = 0,
@@ -898,8 +898,8 @@ pub fn place(self: *Player, pos: [2]f32) void {
 }
 
 test {
-    _ = @import("Player/tests.zig");
-    _ = @import("Player/test_cyborg.zig");
-    _ = @import("Player/test_leopard.zig");
+    _ = @import("Player/test_player.zig");
+    _ = @import("Player/test_cyborg_form.zig");
+    _ = @import("Player/test_leopard_form.zig");
     _ = Bound;
 }

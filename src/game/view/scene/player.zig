@@ -9,7 +9,7 @@ const View = @import("View.zig");
 const Player = @import("../../player/Player.zig");
 const flora = @import("../../world/flora.zig");
 const Dynamic = @import("dynamic.zig");
-const Lantern = @import("../../Game/Lantern.zig");
+const Lantern = @import("../../Game/forms/Lantern.zig");
 const held_lantern = Lantern.held_lantern;
 const carry = @import("carry.zig");
 const rewind = @import("rewind.zig");
@@ -213,7 +213,7 @@ pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
     const feet_key = here.feet_key;
     // the hurt blink stops with the world: the body rides the rewind seen
     const blinked = game.hurt_cool > 0 and game.hurt_cool / blink_ticks % 2 == 1;
-    const shown = !blinked or game.perks.rewind.holding();
+    const shown = !blinked or game.worn.rewind.holding();
     const wade = game.wade();
 
     if (wade.kind != .none) {
@@ -230,8 +230,8 @@ pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
         };
     }
 
-    if (game.perks.soul.shown()) |s| dyn.add_keyed(s, overworld.bottom(s));
-    rewind.add(dyn, &game.perks.rewind, look.draw_t);
+    if (game.worn.soul.shown()) |s| dyn.add_keyed(s, overworld.bottom(s));
+    rewind.add(dyn, &game.worn.rewind, look.draw_t);
     if (shown) {
         add_afterimages(dyn, game, look.draw_t, feet_key);
         const body = carry.body(game, me) orelse game.player.drawn(me);

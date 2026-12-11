@@ -4,7 +4,7 @@ const std = @import("std");
 const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
 const common = @import("frames.zig");
-const Carry = @import("../../Game/Carry.zig");
+const Carry = @import("../../Game/fight/Carry.zig");
 const tile_px = art.tile_px;
 
 const catch_ticks = 6;

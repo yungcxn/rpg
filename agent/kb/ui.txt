@@ -71,7 +71,7 @@ bag and hud as built 2026-12-06
   "Right hand, 4th"). No headings over the grid, no key footer (the user 2026-12-06: the key
   hints in the bag were ugly; the controls menu lists "Bag: lift, drop"). Page
   2026-12-06-ui-bag: a 6 x 3 (18 places, 232 wide) or b 8 x 3 (24, 268 wide), b built.
-  Places and lift and drop: src/game/player/Bag.zig (walked whole in its test).
+  Places and lift and drop: src/game/ui/Bag.zig (walked whole in its test).
   Decisions there: Esc / options in the bag is its back key (put back, else close), so the
   controls menu no longer opens over the bag; a drop is refused only on the wrong row (the grid
   always has room); a lifted thing draws 4 px over the cursor.

@@ -72,8 +72,8 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
 - blade cell room (2026-12-07, lane weapon-clip): the 48 px cells cut 79 blade and smear cells
   (right and bottom); the specs then reached right 6, down 7 past the frame, never left or up;
   the weapon-look concepts up to left 6, right 10, down 14 (facing right). The 64 px cell holds
-  left 6, right 10, down 16; border px stay clear (the cut test in player/Player/tests.zig), so a
-  blade keeps within left 5, right 9, down 15 and the frame's top.
+  left 6, right 10, down 16; border px stay clear (the cut test in player/Player/test_player.zig),
+  so a blade keeps within left 5, right 9, down 15 and the frame's top.
 - wolf claws (2026-12-02): the swipe is the old hand placed rake (claws_*.txt as of 7f3823d,
   no glint); the tuned paw out swipe (marks from the paws, a contact glint) was rejected and
   removed. The pounce keeps its two paw rake from the paws with glints (px rakespec,

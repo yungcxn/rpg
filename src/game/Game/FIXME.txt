@@ -1,12 +1,3 @@
-FIXME: 54 flat files, the flat tree kb/design.txt forbids: subfolders by part, e.g. weapons/
-(Boulderhead Reach Shears Wellchain Fallow Dreck Moon Hedge Knocks), scrolls/ (Fire Thunder
-Zaps), forms/ (Cyborg DashFx Leopard VampireChange Lantern), fight/ (Hits Shots Status Swing
-Annoy Ring Hush Carry), world/ (Clouds Particles HeartPieces Interact Uses Steps Sounds Perks);
-layers.zig ranks by the top folder, so the ranks hold
-FIXME: the 16 test_*.zig drive Game.step end to end, which rules.txt puts in tests/; they
-import Game/ internals by path (Hits, Steps, Knocks ...), which tests/ cannot reach through
-sim. Either sim exports what they need and they move to tests/, or they stay as Game/tests/
-with one naming rule (walk_perks.zig breaks the test_ prefix): a decision to ask
 FIXME: the test files share a copied import header: 39 private imports unused across Game/
 (test_wolf 9, test_fight 7, test_mobs 7, test_particles 6 ...; Game.zig's sight too). An
 unused import check as a gate step (rules.txt: a check done twice becomes a tool) keeps it so

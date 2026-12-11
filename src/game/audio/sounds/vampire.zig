@@ -1,4 +1,4 @@
-//! the vampire's change in and back as layered cues (src/game/Game/VampireChange.zig plays them)
+//! the vampire's change in and back as layered cues (Game/forms/VampireChange.zig plays them)
 
 const recipe = @import("recipe.zig");
 const Seg = recipe.Seg;

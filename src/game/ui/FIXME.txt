@@ -1,9 +1,2 @@
-FIXME: one menu lives in three folders: its state in player/ (Bag.zig, tree/menu.zig,
-cards/menu.zig), its motion here (ui.zig's windows and cursor) and its drawing in view/scene
-(windows, hud, tree_menu, binder): ui/ is where a newcomer looks; the state and motion of
-every window here, view/ draws them (player/FIXME.txt, ui.zig FIXME)
-FIXME: ui/ui.zig stutters and says nothing; it is the ui motion (windows opening, cursors
-gliding, bars lagging): motion.zig. dialogue/ holds one file (reactions.zig) beside a 242
-line dialogue.zig: with Game/Talk.zig moved in (its FIXME) dialogue/ becomes the whole talk
 FIXME: text is split over ui/text.zig (the pen), ui/fit.zig, view/scene/ink.zig (glyph
 sprites) and art/ui.zig (font cells): keep the layering, name the chain so it reads as text

@@ -12,7 +12,7 @@ const particles = @import("../fx/particles.zig");
 const scene = @import("../view/scene.zig");
 const text = @import("../ui/text.zig");
 const sight = @import("../world/overworld/grid.zig").sight;
-const perf = @import("perf.zig");
+const laps = @import("../Game/laps.zig");
 const bend = @import("../entities/mobs/collie_drive.zig");
 const Moves = @import("../entities/mobs/Specials.zig");
 const Decoy = @import("../entities/mobs/Decoy.zig");
@@ -458,7 +458,7 @@ fn corner(cv: *Canvas, game: *const Game, layer: Layer, clock: Clock) void {
     var c: [80]u8 = undefined;
     var d: [80]u8 = undefined;
     var e: [80]u8 = undefined;
-    const costs = perf.rows(&c, &d, &e);
+    const costs = laps.rows(&c, &d, &e);
     for ([_][]const u8{ first, second, costs[0], costs[1], costs[2] }, 0..) |row, k| {
         const w: f32 = @floatFromInt(text.line_px(row));
         const y: f32 = @floatFromInt(margin + k * art.font.line);
@@ -617,7 +617,7 @@ fn tile_of(p: [2]f32) [2]usize {
     return out;
 }
 
-const input = @import("../player/input.zig");
+const controls = @import("../input/controls.zig");
 
 test "the key turns it on and off, shift cycles the layers only while it is on" {
     const t = std.testing;
@@ -686,8 +686,8 @@ test "culled to the view: nothing drawn that does not show, a full buffer stops 
     try std.testing.expectEqual(buf.len, cv.n);
 }
 
-fn fight(k: usize) input.Actions {
-    var acts: input.Actions = .empty;
+fn fight(k: usize) controls.Actions {
+    var acts: controls.Actions = .empty;
     if (k % 37 == 0) acts.insert(.attack);
     if (k % 70 == 20) acts.insert(.parry);
     if (k % 90 == 60) acts.insert(.roll);
@@ -752,14 +752,14 @@ test "the corner lines fit the narrowest view at their longest" {
 }
 
 test "the cost rows fit the narrowest view and use only glyphs the font has" {
-    perf.laps.avg = @splat(99.9);
-    perf.laps.peak = @splat(99.9);
-    perf.gpu_ms = 99.9;
-    defer perf.laps.reset();
+    laps.laps.avg = @splat(99.9);
+    laps.laps.peak = @splat(99.9);
+    laps.gpu_ms = 99.9;
+    defer laps.laps.reset();
     var a: [80]u8 = undefined;
     var b: [80]u8 = undefined;
     var c: [80]u8 = undefined;
-    for (perf.rows(&a, &b, &c)) |s| {
+    for (laps.rows(&a, &b, &c)) |s| {
         try std.testing.expect(text.line_px(s) + 2 * margin <= scene.min_view_w);
         for (s) |ch| try std.testing.expect(ch == ' ' or
             std.mem.indexOfScalar(u8, art.font.chars, ch) != null);

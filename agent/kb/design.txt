@@ -41,9 +41,10 @@ code and agent work:
   necessary"). Every .zig opens with one //! line; a // why line is fine (2026-12-06).
 - game folders (the user 2026-12-07, q and a): src/game is never a flat tree; an x/ folder
   beside x.zig holds x's own parts, and the files group into system folders: art (the base:
-  sheet cells, palette, chunk; 2026-12-07, q and a) player fight entities world fx audio view
-  (drawing only) ui dev; only main.zig, sim.zig and Game.zig stay at the top. The structure
-  is used for better code too (the user: "make use of it"): one way, base to top.
+  sheet cells, palette, chunk; 2026-12-07, q and a) player fight entities world fx input audio
+  ui (state, rank 1), Game, view (drawing only) and dev; only main.zig, sim.zig and Game.zig
+  stay at the top. The structure is used for better code too (the user: "make use of it"): one
+  way, base to top.
 - names (the user 2026-12-11, q and a, job complexity): one name per thing over src, tests,
   assets, tools. Weapons: one stem each, the item name (hedgecutter bridgebreaker wren reach
   shears boulderhead wellchain moon fallow dreck), no class beside it (weapons share none).
@@ -58,7 +59,12 @@ code and agent work:
   object", the common game words): interactables.zig (sign chest vending well dish door: the use
   key) and objects.zig (pot rock bush: lifted or cut); one Target type over them comes in the
   code pass. The particle pool is the whole game's fx: src/game/fx/particles.zig (rank 1, q and
-  a 2026-12-11) until cx-engine-particles takes its pool, its recipes Game/Particles.zig.
+  a 2026-12-11) until cx-engine-particles takes its pool, its recipes Game/world/Particles.zig.
+  Game/ (q and a 2026-12-11, cx-st-game): subfolders mirroring the systems, weapons/ scrolls/
+  forms/ fight/ world/ cards/, each test beside the part it drives, test_util at the top; the
+  worn cards in play are Game/cards/Worn.zig (Cards is the binder). input/ (rank 1) holds the
+  controls and the pad; every menu's state is in ui/ (Bag, tree_menu, cards_menu, motion); the
+  frame laps are Game/laps.zig; the player's form tests are test_<form>_form.zig.
   Ready means the folder and its rule (a new kind is a file there plus its Target arm), never
   empty abstraction code.
 - engine (the user 2026-12-11): src/engine is the reusable base for any 2d top down game, not
@@ -537,7 +543,7 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
 - the tree (G, H) and the card binder (B) open from the world too, not only from the Esc menu
   (the user 2026-12-08: T opened the morph); the pad keeps them in the pause menu (triangle is
   morph in the world). The pickup toast is one slim row, 22 px tall.
-- shots (the user 2026-12-08, q and a): one system for every projectile (Game/Shots.zig), the
+- shots (the user 2026-12-08, q and a): one system for every projectile (Game/fight/Shots.zig), the
   scroll's bolts its first kind; thrown pots stay in Carry and share its target query. A kind
   sets its speed as a curve table (one speed a tick, it ends after the last). Pierce: a count
   of bodies, each hit once, same damage; walls stop every shot. Shots carry a side (player or
@@ -638,7 +644,7 @@ ui (kb/ui.txt, kb/cards.txt):
   edges; ink and tin plates for every window; the pause menu draws over the hud corner.
 - pad (2026-12-03, kb/pad.txt): ps4/5 controller, the dark souls / elden ring playstation
   layout; the agent's picks with whys in kb/pad.txt, the taste test (open.json) decides the
-  run threshold (src/game/player/pad.zig:156).
+  run threshold (src/game/input/pad.zig:156).
 - hud (the user 2026-12-06, page hud-inventory): one row, 1-2 px higher than the option shown
   (less empty screen at the top): hearts, then the stamina bars, then the left and right hand
   side by side, then the card minis; the fps readout stays top right. The view is never under
