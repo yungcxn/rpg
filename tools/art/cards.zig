@@ -9,6 +9,13 @@ const card = @import("cards/card.zig");
 const folio = @import("cards/folio.zig");
 const arts = @import("cards/arts.zig");
 
+// FIXME: the card layout is spelled twice: base_rows 81, cards_rows 30, the face row of 20, the
+// part rows 11 19 23 25 29 and offsets here as literals, first_ty, rows, face_per_row and the
+// part sprites in src/game/art/card_parts.zig (folio.zig's belt and pocket numbers too): the
+// bake imports card_parts as derive.zig imports chunk and stamps, so one edit moves both
+// FIXME: kind_of is the game's per card kind (src/game/player/cards/info.zig Kind, gold) again
+// as 21 bare numbers, and arts.scenes relies on the Card enum's order by index: key the scenes
+// by Card (an EnumArray) and take the look from info(card).look(), so a new card cannot drift
 pub const base_rows = 81;
 pub const cards_rows = 30;
 pub const atlas_w = 960;
@@ -22,6 +29,7 @@ const Atlas = struct {
     fn set(self: Atlas, c: Canvas, tx: usize, ty: usize, dx: usize, dy: usize) void {
         for (0..c.h) |j| for (0..c.w) |i| {
             const v = c.px[j * c.w + i];
+            // FIXME: 16 is tile_px again (Grid.tile_px)
             const x = tx * 16 + dx + i;
             const y = (base_rows + ty) * 16 + dy + j;
             self.img.at(x, y).* = palette_rgba.rgba_of(v);

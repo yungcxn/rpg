@@ -1,4 +1,7 @@
 //! build helper: a C dependency translated to a zig module
+// FIXME: a struct, an option (link_libc, passed its default) and a function for one call in
+// build.zig (vk_glfw.h): eight lines of addTranslateC inline in build.zig say it plainly;
+// the name cdep_transl is an abbreviation a reader decodes
 
 const std = @import("std");
 

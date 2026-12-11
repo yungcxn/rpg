@@ -8,6 +8,8 @@ pub const overlay_y = 8;
 pub const overlay_feet = 40;
 pub const overlay_px = 48;
 
+// FIXME: Room and cell_room copy blade_room's four fields one by one for blade.zig to pass around:
+// use blade_room's values (or one struct it exports) directly
 pub const Room = struct { left: usize = 0, right: usize = 0, up: usize = 0, down: usize = 0 };
 
 // the game's blade cell around the overlay frame (src/game/art/blade_room.zig)
@@ -24,6 +26,8 @@ comptime {
     if (blade_room.left % 2 != 0 or blade_room.up % 2 != 0) @compileError("an odd room shift");
 }
 
+// FIXME: turn and unit are angle math, not overlay geometry: they join the shared vector and
+// angle helpers (machines/robots/vec.zig thread) the px tools and the game both reach
 pub fn turn(from_deg: f32, to_deg: f32) f32 {
     return @mod(to_deg - from_deg + 540, 360) - 180;
 }

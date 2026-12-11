@@ -9,6 +9,9 @@ const overlay_px = overlay.overlay_px;
 const Room = overlay.Room;
 const looks = @import("blade_looks.zig");
 
+// FIXME: the spec text is parsed three times: edge_side scans it for the first smear,
+// blades_as reads it whole, tools/derive/bladepack.zig grips_of reads hand and ang again: one
+// parse into a Spec (size, frames of Parts) that drawing, the edge and the grips read
 // a frame line's parts, drawn when the line ends: smear, thrust band, blade, in that order
 const Parts = struct {
     hand: ?[2]f64 = null,
@@ -142,6 +145,8 @@ pub fn blades_as(
                 const k: usize = @intFromBool(parts.fists[0] != null);
                 if (parts.fists[k] != null) return error.Usage;
                 parts.fists[k] = .{ @intFromFloat(fx), @intFromFloat(fy) };
+                // FIXME: streak's number is read and thrown away, yet every spec writes one
+                // (streak 4, streak 7): drop it from the syntax or give it its meaning
             } else if (std.mem.eql(u8, key, "streak")) {
                 _ = try cli.float(f64, it.next() orelse return error.Usage);
                 parts.streak = true;
@@ -246,6 +251,9 @@ pub fn hilt(weapon: looks.Weapon) f32 {
     return least;
 }
 
+// FIXME: six constants in two sets picked by looks.long(weapon) (here, draw_parts and
+// agent/tools/px/blade.zig): per weapon length, smear radius and thickness fields in
+// blade_looks.zig's weapon table (the one weapon table thread) instead of a great or sword fork
 pub const great_len = 14;
 
 pub const great_smear_radius = 18;

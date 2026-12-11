@@ -5,6 +5,8 @@ const palette = @import("palette");
 const png = @import("png");
 const Grid = @import("Grid.zig");
 
+// FIXME: index_of is tools/sheet.zig color_index again (alpha 0 is 0, else exact palette rgb):
+// one function the sheet bake and the art tools share
 pub fn index_of(p: *const [4]u8) !u8 {
     if (p[3] == 0) return 0;
     const c = @as(u32, p[0]) << 16 | @as(u32, p[1]) << 8 | p[2];
@@ -29,6 +31,7 @@ pub fn grid_of(gpa: std.mem.Allocator, img: png.Rgba, region: [4]usize) !Grid {
     return .{ .w = w, .h = h, .px = px };
 }
 
+// FIXME: one caller (agent/tools/film.zig): a helper of film, not of the palette
 pub fn opaque_of(i: u8) [4]u8 {
     var p = rgba_of(i);
     p[3] = 255;

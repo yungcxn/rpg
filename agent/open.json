@@ -121,7 +121,7 @@
         {
           "id": "cx-scan-bakes",
           "title": "scan tools/ (bakes and the art lib): write its FIXMEs",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "7.3k lines; weigh speed by how often a bake runs"
           ]

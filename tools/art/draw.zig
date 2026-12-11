@@ -1,4 +1,7 @@
 //! drawing operations on pixel grids: scale, rotate, outline, smear and rake
+// FIXME: also holds the cyborg's beam sabers (Blade, Style, the looks table, Body, tip, ~150
+// lines) the //! does not name: they are blade drawing and belong with blade.zig and
+// blade_looks.zig (tools FIXME.txt: blade.zig + blade/)
 
 const std = @import("std");
 const palette = @import("palette");
@@ -125,6 +128,8 @@ test "outline wraps the art, selective lightens the lit side" {
     try std.testing.expectEqual(@as(u8, 1), soft.px[5]);
 }
 
+// FIXME: smear and rake are one sweep twice (atan2, the two angle wrap loops, along, the peak
+// and lead shape, depth bands): one arc band function both call with their own shape
 pub const Smear = struct {
     w: usize,
     h: usize,
@@ -470,6 +475,8 @@ const Body = struct {
     }
 };
 
+// FIXME: in_grid, put and pixel are bounds checked Grid access that Grid.zig and
+// cards/Canvas.zig each have again (Canvas.zig FIXME); ink = 1 above copies palette.Color.ink
 fn in_grid(grid: Grid, point: [2]i32) bool {
     return point[0] >= 0 and point[1] >= 0 and point[0] < grid.w and point[1] < grid.h;
 }

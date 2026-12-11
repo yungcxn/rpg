@@ -7,6 +7,11 @@
 // output: the drawn pngs keep it empty, a drawn px there fails the build.
 // usage: derive <sheet> <normals> <elevation> <menu> <derived.txt> <out sheet> <out normals>
 //   <out elevation> <out menu> <out blade_pack.bin> then the blade specs (blade_pack order)
+// FIXME: argv positions 1..11 must match build.zig's addArg order by hand (a swapped pair
+// writes normals into the sheet): parse the paths once into a struct with named fields
+// FIXME: four derivations inline (beam, flatten, flat_rects, the plateau elevation) while
+// afterimages and bladepack are derive/ files and cards and elevate sit in the art lib: one
+// derive/<region>.zig per derived region, derive.zig only the order and the keep_empty checks
 const std = @import("std");
 const png = @import("png");
 const art = @import("art");
@@ -52,6 +57,8 @@ pub fn main(init: std.process.Init) !void {
         }
     }
 
+    // FIXME: the same inline for over stamps filtered by "plateau" runs twice (keep_empty, then
+    // elevate): one comptime list of the plateau stamps both loops walk
     beam(sheet);
     afterimages.bake(.{ sheet, normals, elevation });
     for (flats) |r| flatten(sheet, normals, r);

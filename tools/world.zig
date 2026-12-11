@@ -1,4 +1,5 @@
 //! build step: the overworld built from src/game/land/world/map.zig, written as a blob
+// FIXME: a near copy of spots.zig (spots.zig FIXME: one blob.bake both call)
 
 // usage: world <overworld.bin>. The map runs natively here, not at comptime (10 s of compile
 // per map edit, kb/perf.txt): its checks (a taken tile, too many props) fail this run, so the

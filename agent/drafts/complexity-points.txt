@@ -34,17 +34,6 @@ code sections are only the start of their files.
   tools/art/image_file.zig (png files for the art tools, wraps it), tools/art/palette_rgba.zig vs
   src/game/art/palette.zig: one image module (png.zig and image_file.zig together in tools/art/)
 
-== folder tools
-- the top mixes build steps (derive ink menu sfx sheet spots world), build.zig helpers
-  (build_spirv, cdep_transl) and libs (blob png): a build/ folder for the two helpers makes the
-  top read as "one file per build step"; cdep_transl is an abbreviation: c_module.zig
-- art/cards.zig + art/cards/ and art/elevate.zig are used only by derive.zig, yet sit in the
-  art lib agent/tools share: move them to derive/ beside afterimages.zig and bladepack.zig
-- art/cli.zig is the agent tools' command line helpers inside the art lib: it is not art;
-  a lib/ beside art/ or the agent tools' own folder
-- png.zig at the top vs art/image_file.zig (png files) vs art/palette_rgba.zig: root FIXME.txt
-- blade.zig, blade_looks.zig (1641 lines), blade_hits.zig: blade.zig + blade/ per the x/ rule
-
 == folder agent/tools
 - 23 top files mix gate and workflow (gate hook work debt decls linecap layers perf
   same_frame), game talk (ctl review), art libs (bvh churn film flora font gif pair kitframes)

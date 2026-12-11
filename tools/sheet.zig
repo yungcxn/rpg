@@ -9,6 +9,15 @@
 // usage: sheet <sheet.png> <normals.png> <elevation.png> <colors.bin> <material.bin>
 // the sheet comes from tools/derive.zig with the blade pack's rows under the drawn ones;
 // normals.png and elevation.png cover the drawn rows alone, the pack's rows are unpainted
+// FIXME: a build step that is also the png to texels lib: menu.zig imports it by file for
+// load, pack_colors and write; the codec half belongs with png.zig in one image module
+// (root FIXME.txt), so sheet.zig and menu.zig are both thin steps over it
+// FIXME: the texel layouts live as magic numbers here (per = 8, per = 2, shifts 5 and 7, the
+// two u32 header) and again in src/game/art/sheet.zig, tools/ink.zig and the scene shader
+// (scene_fragment.zig FIXME): one layout file every side imports; tile_px = 16 is a fourth
+// copy beside ink_layout's
+// FIXME: colors.bin and material.bin carry no layout stamp while every other bake does
+// (blob.zig): a changed bit layout on one side reads garbage instead of failing the build
 const std = @import("std");
 const palette = @import("palette");
 const normals = @import("normals");

@@ -39,6 +39,8 @@ pub fn flag_value(args: []const []const u8, i: *usize) ![]const u8 {
     return args[i.*];
 }
 
+// FIXME: five tests for five one line wrappers of std (parseInt, parseFloat, stringToEnum, a
+// write, an index step): they test std and trivia; keep at most one for the error mapping
 test "number parses or says usage" {
     try std.testing.expectEqual(@as(u8, 42), try number(u8, "42"));
     try std.testing.expectError(error.Usage, number(u8, "x"));

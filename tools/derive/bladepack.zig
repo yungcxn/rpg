@@ -27,6 +27,8 @@ const cell_tiles = [2]usize{ cell_px[0] / tile_px, cell_px[1] / tile_px };
 // tile coordinates are u8: the pack ends at row 255
 const max_tile = 255;
 
+// FIXME: at: [4]usize is a code (a hit is names.len + weapon, facing 0) the placing loop decodes
+// with an if: a union(enum) { blade: spec look facing frame, hit: weapon look frame } says it
 // a frame's inked tiles: where it sits in its cell and in the pack (tiles), its pixels; at: its
 // spec, look, facing and frame (a hit: names.len + its weapon, look, 0, frame)
 const Box = struct {
@@ -70,6 +72,9 @@ pub fn pack_blades(
             }
             const frames = grid.w / cell_px[0];
             if (frames > pack.max_frames) return error.TooManyFrames;
+            // FIXME: inked_box crops px that are dropped here and cropped again after the feet
+            // grow; grow_to_feet only converts lo, w, h to lo, hi for grow_feet: one box in lo,
+            // hi corners, grown first, cropped once, drops crop's first call and the wrapper
             for (0..frames) |f| if (try inked_box(arena, grid, f, cell_tiles)) |box| {
                 var b = box;
                 try grow_to_feet(&b.cell, &b.w, &b.h);
@@ -123,6 +128,8 @@ pub fn pack_blades(
     for (shared, 0..) |spec, s| for (spec, 0..) |look, l| for (look, 0..) |same, facing| {
         if (same) table[s][l][facing] = table[s][0][facing];
     };
+    // FIXME: the chain specs are read from disk a second time here: keep the texts of the first
+    // loop and take the grips from them
     var grips: pack.Grips = undefined;
     inline for (pack.chain_specs, 0..) |name, k| for (0..pack.facings.len) |facing| {
         const row: usize = comptime pack.source(name);

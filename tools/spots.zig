@@ -1,4 +1,7 @@
 //! build step: the skill tree's node spots parsed from assets/menu_spots.txt, written as a blob
+// FIXME: spots.zig and world.zig are one body twice (args, arena, value, with_stamp, the
+// expectEqualDeep round trip, writeFile): one blob.bake(init, value) both call, and ink.zig
+// (its own header and raw columns, no round trip) moves onto it too
 
 // usage: spots <menu_spots.txt> <spots.bin>. A bad line fails this run, so the build. The game
 // reads the blob back at comptime (src/game/player/tree/spots.zig); the round trip is checked

@@ -6,6 +6,9 @@ const arts = @import("arts.zig");
 
 const C = Canvas;
 
+// FIXME: kind is a bare usize, gold is "kind == kinds - 1" in four places (and cards.zig), and
+// kinds = 5 copies the game's Kind enum: take cards.Kind; w, h, the plate and mini sizes are
+// src/game/art/card_parts.zig's numbers again (cards.zig FIXME)
 pub const w = 44;
 pub const h = 60;
 pub const plate_y = 31;
@@ -27,10 +30,12 @@ const looks = [kinds]Look{
     .{ .main = C.sand, .light = C.peach, .dark = C.orange, .ground = C.orange, .plate = C.sand },
 };
 
+// FIXME: look_of has no caller
 pub fn look_of(kind: usize) Look {
     return looks[kind];
 }
 
+// FIXME: folio.zig's hash again with a seed: one hash (engine util/rng.zig FIXME)
 fn hash(x: i32, y: i32, seed: u32) u32 {
     var v: u32 = @bitCast(x *% 73856093 ^ y *% 19349663);
     v ^= seed *% 2654435761;
@@ -217,6 +222,7 @@ pub fn mini(arena: std.mem.Allocator, kind: usize, lit: bool) !Canvas {
     return c;
 }
 
+// FIXME: mini and mini_back clear their four corners by hand: rounded() above does it
 pub fn mini_back(arena: std.mem.Allocator) !Canvas {
     const c = try C.init(arena, 10, 14);
     c.rect(0, 0, 10, 14, C.ink);

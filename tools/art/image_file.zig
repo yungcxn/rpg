@@ -3,6 +3,9 @@
 const std = @import("std");
 const png = @import("png");
 
+// FIXME: not_rgba8 has no reader; read_png is tools/sheet.zig load again (read, decode, log the
+// path): one in the image module (root FIXME.txt); the two tests below are png.zig's round trip
+// through a temp file and a passed through error: they prove nothing png.zig does not, cut them
 pub const not_rgba8 = "png not 8 bit rgba";
 
 pub fn read_png(io: std.Io, gpa: std.mem.Allocator, path: []const u8) !png.Rgba {

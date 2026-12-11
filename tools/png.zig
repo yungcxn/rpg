@@ -210,6 +210,8 @@ test "encode then decode gives the same pixels" {
     try std.testing.expectEqualSlices(u8, &px, back.px);
 }
 
+// FIXME: testPng is encode's deflate and chunk writing a second time with plte and trns: one
+// writer taking the ihdr and the optional chunks serves encode and the test
 fn testPng(
     gpa: std.mem.Allocator,
     ihdr: [13]u8,
