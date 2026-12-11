@@ -17,7 +17,7 @@
     },
     {
       "at": "2026-12-02 00:00",
-      "what": "flake: tests/live/light_fx.txt failed twice on 2026-12-02 (a step's probe diff=0.00 where > 5 or > 0.1 was expected), both beside a parallel agent build; reruns green. Watch: a frame not yet presented when probed under load?",
+      "what": "flake: tests/ctl/light_fx.txt failed twice on 2026-12-02 (a step's probe diff=0.00 where > 5 or > 0.1 was expected), both beside a parallel agent build; reruns green. Watch: a frame not yet presented when probed under load?",
       "note": ""
     },
     {
@@ -74,8 +74,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-11 15:27",
-      "secs": 237.304904017,
+      "at": "2026-12-11 15:43",
+      "secs": 175.439996028,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -110,8 +110,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-11 14:54",
-      "secs": 224.506,
+      "at": "2026-12-11 15:43",
+      "secs": 235.617,
       "budget": 180,
       "cmd": "zig run agent/tools/gate.zig -- --gpu",
       "note": ""

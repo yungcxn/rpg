@@ -4,7 +4,7 @@ const std = @import("std");
 const sim = @import("sim");
 const engine = @import("engine");
 const options = @import("test_options");
-const verify = @import("verify.zig");
+pub const verify = @import("verify.zig");
 
 pub const view = [2]f32{ 320, 180 };
 const trace_every = 60;
@@ -250,7 +250,7 @@ fn frames_in(tick: u64) usize {
 
 fn golden(gpa: std.mem.Allocator, name: []const u8, outcome: Outcome) ![]u8 {
     const sound_stats = outcome.sound;
-    return std.fmt.allocPrint(gpa, "# golden for tests/scenarios/{s}.txt: the state every " ++
+    return std.fmt.allocPrint(gpa, "# golden for tests/sim/{s}.txt: the state every " ++
         "{d} ticks and at the end, then the sound (headless mix)\n# " ++ bless_hint ++
         "\n{s}sound rms_db={d:.1} peak_db={d:.1} silent={d:.2} clipped={d} clicks={d}\n{s}", .{
         name,

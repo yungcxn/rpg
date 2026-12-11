@@ -1,6 +1,6 @@
 #!/bin/sh
-# the full gate before every commit (the user 2026-12-07: every test only here): the explorer
-# shards, the exhaustive walks, the gpu live runs; skips a tree already green in a full run.
+# the full gate before every commit (the user 2026-12-07: every test only here): the walk
+# shards (tests/walks.zig), the exhaustive src tests, the gpu live runs; skips a tree already green in a full run.
 # on: git config core.hooksPath .githooks
 cd "$(git rev-parse --show-toplevel)" || exit 1
 exec zig run agent/tools/gate.zig -- --gpu --full

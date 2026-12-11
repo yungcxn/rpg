@@ -1,0 +1,593 @@
+//! the player's move logic walked whole: every reachable state checked
+
+// every state reachable from the start under every input class, each one checked. A finite
+// abstraction of Player (position, the drawing clock and fields the logic never reads in a
+// state left out, counters clamped where the logic stops telling them apart), so a pass is
+// a proof for the logic, not a sample.
+const std = @import("std");
+const sim = @import("sim");
+const walk_options = @import("walk_options");
+const walks = @import("../walks.zig");
+const center = walks.center;
+const empty = walks.empty;
+const Fail = walks.Fail;
+const Player = sim.Player;
+const combat = sim.combat;
+const Press = combat.Press;
+const cyborg = combat.cyborg;
+
+// the player walk passed 2^20 with the moon sword (2026-12-08): every class walked whole
+const max_states = 1 << 21;
+
+// FIXME: the walk is only a proof if Key holds every Player field the logic reads; a new Player
+// field (Player has 31) left out of Key makes it silently unsound. A comptime check that
+// every Player field is in Key or in a named list of fields left out with their reason; the
+// same for MobKey against Mobs' columns
+const Key = struct {
+    mode: Player.Mode,
+    mode_ticks: u32,
+    move: combat.Move,
+    buffered: Press,
+    buffer_age: u8,
+    hold: bool,
+    hold_heavy: bool,
+    landed: bool,
+    charge_from: combat.Move,
+    since_roll: u16,
+    running: u16,
+    form: Player.FormId,
+    morph_to: Player.FormId,
+    weapon: combat.Weapon,
+    arm: cyborg.Arm,
+    released: u3,
+};
+
+fn key(p: *const Player) Key {
+    const attack = p.mode == .attack;
+    return .{
+        .mode = p.mode,
+        .mode_ticks = if (free(p.mode)) 0 else p.mode_ticks,
+        .move = if (attack) p.move else .light1,
+        .buffered = p.buffered,
+        .buffer_age = if (p.buffered == .none) 0 else @min(p.buffer_age, combat.buffer_ticks + 1),
+        .hold = attack and p.hold,
+        .hold_heavy = attack and p.hold and p.hold_heavy,
+        .landed = attack and p.landed,
+        .charge_from = if (attack and p.move == .charge) p.charge_from else .light1,
+        .since_roll = @min(p.since_roll, combat.roll_attack_grace + 1),
+        .running = if (p.mode == .run) @min(p.running, combat.sprint_min) else 0,
+        .form = p.form,
+        .morph_to = if (p.mode == .morph) p.morph_to else .human,
+        // the dash trail is read by drawing only. The hand's class is read only in the human
+        // form (a form fights with its own, `fighter`, and swaps its own or nothing); a change
+        // back ends idle, a state the hand's swaps reach with any class
+        .weapon = if (p.form == .human) p.weapon else .hedgecutter,
+        // read only in the cyborg form (fighter, the hold, the swap: all through `Form.arms`);
+        // a change into it ends idle, a state its swaps reach with any arm
+        .arm = if (p.form == .cyborg) p.arm else .saber,
+        // read only by the pick of a waiting light press of a class that releases
+        .released = if (p.buffered == .light and p.releases()) p.released else 0,
+    };
+}
+
+fn free(m: Player.Mode) bool {
+    return m == .idle or m == .walk or m == .run;
+}
+
+// the stick as the branch rows read it, against a player always facing down (`step` turns
+// it back: the facing is read only through `Player.stick`, and a diagonal counts by its part
+// along the facing, so these four stand for every stick): none, forward, back, side
+const dirs = [_][2]i2{ .{ 0, 0 }, .{ 0, 1 }, .{ 0, -1 }, .{ 1, 0 } };
+const presses = std.enums.values(Press);
+// the ring is read only with the morph key, so it rides on it: no ring, the wolf's, the
+// cyborg's, the leopard's (a ring that cannot change yet reaches the player as no ring)
+const Extra = enum { none, swap, morph, morph_wolf, morph_cyborg, morph_leopard };
+// the keys held: none, the attack (a blade's or a fire scroll's charge), the heavy (the thunder
+// scroll's charge); both at once reads as the attack's for every class
+const Held = enum { none, attack, heavy };
+const helds = std.enums.values(Held);
+const Bars = struct { tired: bool, mana: f32 };
+const bars = [_]Bars{
+    .{ .tired = false, .mana = 100 },
+    .{ .tired = true, .mana = 100 },
+    .{ .tired = false, .mana = 0 },
+};
+
+fn input_count() usize {
+    return dirs.len * 2 * presses.len * helds.len * bars.len * 2 * std.enums.values(Extra).len * 2;
+}
+
+fn input_at(i: usize) Player.Input {
+    var r = i;
+    const d = dirs[r % dirs.len];
+    r /= dirs.len;
+    const run = r % 2 == 1;
+    r /= 2;
+    const press = presses[r % presses.len];
+    r /= presses.len;
+    const held = helds[r % helds.len];
+    r /= helds.len;
+    const b = bars[r % bars.len];
+    r /= bars.len;
+    const riposte = r % 2 == 1;
+    r /= 2;
+    const extras = std.enums.values(Extra).len;
+    const extra: Extra = @fromBackingInt(@intCast(r % extras));
+    r /= extras;
+    const landed = r % 2 == 1;
+    return .{
+        .landed = landed,
+        .x = d[0],
+        .y = d[1],
+        .run = run,
+        .press = press,
+        .attack_held = held == .attack,
+        .heavy_held = held == .heavy,
+        .tired = b.tired,
+        .mana = b.mana,
+        .riposte_ok = riposte,
+        .swap = extra == .swap,
+        .cycle = combat.all_in_hand,
+        .morph = extra != .none and extra != .swap,
+        .ring = switch (extra) {
+            .morph_wolf => .wolf,
+            .morph_cyborg => .cyborg,
+            .morph_leopard => .leopard,
+            else => null,
+        },
+    };
+}
+
+fn step(p: Player, in: Player.Input) Player {
+    return step_held(p, in, p.charge);
+}
+
+// a step from `p` with the hold at `held` ticks
+fn step_held(p: Player, in: Player.Input, held: u16) Player {
+    var n = p;
+    n.charge = held;
+    n.dir = .down;
+    n.pos = center;
+    n.prev_pos = center;
+    n.update(in, &empty);
+    // the charge is read only as the level a release goes off at: the walk pins it to none
+    // and lets every release go off at any level the arm reaches, from any state
+    // (`releases_at`), a superset of the real holds; the hold itself is walked whole alone
+    n.charge = 0;
+    return n;
+}
+
+// the charges a state is stepped from: none, and for a class that releases, a hold at each
+// level the arm reaches (let go: that level goes off)
+fn releases_at(p: Player, in: Player.Input, out: *[cyborg.charge_levels + 1]u16) []const u16 {
+    out[0] = 0;
+    if (!p.releases() or in.attack_held) return out[0..1];
+    const cap = p.arm_levels.get(p.arm);
+    for (cyborg.charge_at[0..cap], 1..) |at, k| out[k] = at;
+    return out[0 .. @as(usize, cap) + 1];
+}
+
+// inputs a state never reads are walked once: run, swap and morph only matter where a free
+// stance can start (every tick of a free state, the last tick of a move, a roll's end), a
+// landed blade only inside a move
+fn relevant(p: Player, in: Player.Input) bool {
+    const attack = p.mode == .attack;
+    const midway = (attack and (p.move == .charge or p.mode_ticks + 1 < p.spec().total())) or
+        p.mode == .morph;
+    if (midway and (in.run or in.swap or in.morph)) return false;
+    return attack or !in.landed;
+}
+
+fn fail(comptime what: []const u8, p: Player, in: Player.Input, n: Player) Fail {
+    std.debug.print("invariant: " ++ what ++ "\n  from {any}\n  input {any}\n  to {any}\n", .{
+        key(&p), in, key(&n),
+    });
+    return error.Invariant;
+}
+
+fn check_step(p: Player, in: Player.Input, n: Player) Fail!void {
+    const unstarted_spend = n.events.started == null and n.events.spend != 0;
+    if (unstarted_spend) return fail("spend without a start", p, in, n);
+    if (n.events.spend < 0) return fail("negative spend", p, in, n);
+    if (in.tired and n.events.spend > 0) return fail("stamina spent on an empty bar", p, in, n);
+    if (n.buffered != .none and n.buffer_age > combat.buffer_ticks)
+        return fail("a press older than the buffer waits", p, in, n);
+    if (n.mode == .attack) {
+        const s = n.spec();
+        const limit = if (n.move == .charge) combat.charge_max else s.total();
+        if (n.mode_ticks >= limit) return fail("a move past its end", p, in, n);
+        if (n.move == .parry and !n.shape().can_parry)
+            return fail("a form parries that cannot", p, in, n);
+    }
+    if (n.mode == .roll and n.mode_ticks >= Player.roll_ticks)
+        return fail("a roll past its end", p, in, n);
+    try check_forms(p, in, n);
+    if (n.events.started) |m| {
+        const s = combat.spec(n.fighter(), m);
+        const upgrade = p.mode == .attack and p.move == .charge;
+        if (!upgrade and s.mana > in.mana) return fail("a spell without mana", p, in, n);
+        if (!upgrade and in.tired and s.stamina > 0 and m != .riposte)
+            return fail("a paid move on an empty bar", p, in, n);
+    }
+    const freed = free(n.mode) or n.events.started != null or n.mode == .roll;
+    if (n.events.swapped and (p.shape().weapon != null or !freed))
+        return fail("a swap outside a free stance", p, in, n);
+}
+
+// the form rules: a form changes only where a change ends; a tap starts the change into the
+// active ring's form (none: nothing changes, the no ring cue), the human back from any form;
+// a change is never turned or called off; a scroll starts only casts and never charges; a
+// form with no weapon starts no move; the dash trail lives only inside a dash
+fn check_forms(p: Player, in: Player.Input, n: Player) Fail!void {
+    if (n.form != p.form and !(p.mode == .morph and n.events.morphed and n.form == p.morph_to))
+        return fail("a form changed outside the end of a change", p, in, n);
+    if (n.events.morphing) {
+        if (p.mode == .morph) return fail("a change turned mid change", p, in, n);
+        const want: ?Player.FormId = if (p.form == .human) in.ring else .human;
+        if (!in.morph or want == null or n.morph_to != want.?)
+            return fail("a tap changed into the wrong form", p, in, n);
+        if (n.mode != .morph or n.mode_ticks != 1)
+            return fail("a change started wrongly", p, in, n);
+    }
+    if (n.mode == .morph and p.mode != .morph and p.form == .human and in.ring == null)
+        return fail("a change with no ring in the left hand", p, in, n);
+    if (n.events.no_ring and (p.form != .human or in.ring != null or !in.morph))
+        return fail("the no ring cue without its cause", p, in, n);
+    if (p.mode == .morph and n.mode != .morph and !n.events.morphed)
+        return fail("a change called off", p, in, n);
+    if (p.mode == .morph and n.mode == .morph and n.morph_to != p.morph_to)
+        return fail("a change re-aimed", p, in, n);
+    if (n.casts()) {
+        if (n.events.started != null and n.spec().cast == .none)
+            return fail("a scroll started a blade move", p, in, n);
+        const from = combat.spec(n.fighter(), n.charge_from);
+        if (n.mode == .attack and n.move == .charge and !from.charges)
+            return fail("a scroll held into a charge from a move that does not charge", p, in, n);
+    }
+    const same_change = p.mode == .morph and n.mode == .morph and n.morph_to == p.morph_to;
+    if (same_change and n.mode_ticks != p.mode_ticks + 1)
+        return fail("a change skipped a tick", p, in, n);
+    if (!n.armed() and n.events.started != null)
+        return fail("a form with no weapon started a move", p, in, n);
+    try check_arms(p, in, n);
+    if (n.mode != .roll and n.trail_len != 0) return fail("a trail outside a dash", p, in, n);
+    if (n.trail_len > Player.trail_ticks) return fail("a trail longer than its buffer", p, in, n);
+}
+
+// the cyborg's arms: a class that releases starts only its levels' moves, none past the
+// arm's level, and no other class starts one; a swap lands on an owned arm; a hold never
+// counts past its arm's top
+fn check_arms(p: Player, in: Player.Input, n: Player) Fail!void {
+    if (n.events.started) |m| {
+        const level = cyborg.level_of_move(m);
+        if (n.releases()) {
+            if (level == null) return fail("a class that releases started a plain move", p, in, n);
+            if (level.? > n.arm_levels.get(n.arm))
+                return fail("a release past its arm's level", p, in, n);
+        } else if (level != null) return fail("a release from a class that holds none", p, in, n);
+    }
+    if (n.events.swapped and n.shape().arms and n.arm_levels.get(n.arm) == 0)
+        return fail("a swap onto an arm not owned", p, in, n);
+}
+
+const branches = combat.branches;
+const weapons = std.enums.values(combat.Weapon);
+const moves = std.enums.values(combat.Move);
+const Cover = std.StaticBitSet(weapons.len * moves.len * branches.max_per_move);
+
+fn cover_index(w: combat.Weapon, m: combat.Move, row: usize) usize {
+    return (@as(usize, @backingInt(w)) * moves.len + @backingInt(m)) * branches.max_per_move + row;
+}
+
+fn rows_total() usize {
+    var n: usize = 0;
+    for (weapons) |w| for (moves) |m| {
+        n += branches.of(w, m).len;
+    };
+    return n;
+}
+
+// a press inside a move starts the first row that fits it (the stick, the tick, the landed
+// blow), whenever the start is not denied or a riposte; a branch move starts by no other
+// way; each row fires by its own press, which `cover` records
+fn check_branch(p: Player, in: Player.Input, n: Player, cover: *Cover) Fail!void {
+    const branch_start = if (n.events.started) |m|
+        std.mem.indexOfScalar(combat.Move, &branches.targets, m) != null
+    else
+        false;
+    const inside = p.mode == .attack and p.move != .charge;
+    if (!inside) {
+        if (branch_start) return fail("a branch move outside a move", p, in, n);
+        return;
+    }
+    const waiting = p.buffer_age + 1 <= combat.buffer_ticks;
+    const press = if (in.press != .none) in.press else if (waiting) p.buffered else .none;
+    const landed = p.landed or in.landed;
+    const w = p.fighter();
+    const row = for (branches.of(w, p.move), 0..) |b, i| {
+        if (branches.fits(b, press, p.stick(in), p.mode_ticks, landed)) break i;
+    } else null;
+    const started = n.events.started;
+    if (row == null) {
+        if (branch_start) return fail("a branch move with no row that fits", p, in, n);
+        return;
+    }
+    const b = branches.of(w, p.move)[row.?];
+    if (started == null) return;
+    const riposte = in.riposte_ok and press == .light;
+    if (started.? == b.to) {
+        cover.set(cover_index(w, p.move, row.?));
+    } else if (!riposte) {
+        return fail("a fitting row not taken", p, in, n);
+    }
+    if (b.turn and started.? == b.to and n.dir == .down)
+        return fail("a turning row did not turn", p, in, n);
+}
+
+const busy_max = combat.charge_max + 200 + Player.morph_in_ticks + Player.roll_ticks;
+
+const KeySet = std.AutoHashMapUnmanaged(Key, void);
+
+fn check_settles(gpa: std.mem.Allocator, settled: *KeySet, p: Player) !void {
+    var path: [busy_max]Key = undefined;
+    var n = p;
+    for (0..busy_max) |i| {
+        const k = key(&n);
+        if (free(n.mode) or settled.contains(k)) {
+            for (path[0..i]) |done| try settled.put(gpa, done, {});
+            return;
+        }
+        path[i] = k;
+        n = step(n, .{});
+    }
+    return fail("never settles with no input", p, .{}, n);
+}
+
+fn check_free_press(p: Player) Fail!void {
+    if (!free(p.mode)) return;
+    for (presses) |press| {
+        const no_parry = p.casts() or !p.shape().can_parry;
+        if (press == .none or (press == .parry and no_parry)) continue;
+        const no_spell = combat.classes.get(p.fighter()).spell == null;
+        if (press == .spell and no_spell) continue;
+        if (press != .roll and !p.armed()) continue;
+        // the attack keys of a class that releases charge it: the release starts the move
+        if (p.releases() and (press == .light or press == .heavy)) continue;
+        const in: Player.Input = .{ .press = press, .mana = combat.max_mana };
+        const n = step(p, in);
+        if (n.events.started == null and n.mode != .roll)
+            return fail("a press from a free stance dropped", p, in, n);
+    }
+    if (!p.releases()) return;
+    for (1..@as(usize, p.arm_levels.get(p.arm)) + 1) |level| {
+        var held = p;
+        held.charge = cyborg.charge_at[level - 1];
+        const in: Player.Input = .{ .mana = combat.max_mana };
+        const n = step(held, in);
+        if (n.events.started != cyborg.release(@intCast(level)))
+            return fail("a release from a free stance not its level's move", held, in, n);
+    }
+}
+
+const Worker = struct {
+    states: []const Player,
+    seen: *const KeySet,
+    stay: bool,
+    found: std.ArrayList(Player) = .empty,
+    mine: KeySet = .empty,
+    steps: usize = 0,
+    cover: Cover = Cover.empty,
+    err: ?anyerror = null,
+
+    fn run(w: *Worker, gpa: std.mem.Allocator) void {
+        w.walk(gpa) catch |e| {
+            w.err = e;
+        };
+    }
+
+    fn walk(w: *Worker, gpa: std.mem.Allocator) !void {
+        for (w.states) |queued| {
+            var p = queued;
+            p.dir = .down;
+            try check_free_press(p);
+            for (0..input_count()) |i| {
+                const in = input_at(i);
+                if (!relevant(p, in)) continue;
+                if (w.stay and (in.swap or in.morph)) continue;
+                var holds: [cyborg.charge_levels + 1]u16 = undefined;
+                for (releases_at(p, in, &holds)) |held| {
+                    const n = step_held(p, in, held);
+                    w.steps += 1;
+                    try check_step(p, in, n);
+                    try check_branch(p, in, n, &w.cover);
+                    const k = key(&n);
+                    if (w.seen.contains(k)) continue;
+                    const gop = try w.mine.getOrPut(gpa, k);
+                    if (!gop.found_existing) try w.found.append(gpa, n);
+                }
+            }
+        }
+    }
+};
+
+const max_workers = 8;
+
+test "player logic: every reachable state keeps the invariants, settles, takes presses" {
+    // its own shard (build.zig heavy_walks)
+    if (walk_options.skip_heavy) return error.SkipZigTest;
+    var cover: Cover = Cover.empty;
+    var start = Player.init(center);
+    start.arm_levels = cyborg.full;
+    const all = try walk_from(start, false, &cover);
+    std.debug.print("player walk: {d} states, {d} transitions\n", .{ all.states, all.steps });
+    try std.testing.expect(all.states > 100_000 and all.steps > 100_000_000);
+    // a class outside the bag walks without swap and morph: both leave it into the cycle
+    // the first walk covers (`Cycle.next` of a class not in the order is the first)
+    for (combat.not_in_bag) |w| {
+        var p = start;
+        p.weapon = w;
+        const own = try walk_from(p, true, &cover);
+        std.debug.print("{t} walk: {d} states, {d} transitions\n", .{ w, own.states, own.steps });
+    }
+    // the cyborg with no arm owned (none drawn yet in the game: Game/forms/Cyborg.zig)
+    var bare = start;
+    bare.form = .cyborg;
+    bare.arm_levels = .initFill(0);
+    const unarmed = try walk_from(bare, true, &cover);
+    std.debug.print("unarmed cyborg walk: {d} states, {d} transitions\n", .{
+        unarmed.states, unarmed.steps,
+    });
+    // the saber's lower levels: the first walk holds every arm at its top
+    for (1..cyborg.saber_levels) |level| {
+        var p = start;
+        p.form = .cyborg;
+        p.arm_levels.set(.saber, @intCast(level));
+        const own = try walk_from(p, true, &cover);
+        std.debug.print("{t} walk: {d} states, {d} transitions\n", .{
+            p.fighter(), own.states, own.steps,
+        });
+    }
+    try std.testing.expectEqual(rows_total(), cover.count());
+}
+
+// the hold alone, every count of every arm at every level, held or let go, standing, mid
+// dash, mid move and mid change: it counts up to its arm's top and stays there, a level only
+// grows with it, a let go hold goes off at its level once (from a free stance at once) and
+// starts over, a change or a class that holds nothing drops it
+test "the cyborg's hold: every charge of cannon and punch at every arm level, walked whole" {
+    const t = std.testing;
+    var states: usize = 0;
+    for ([_]cyborg.Arm{ .cannon, .punch }) |arm| for (1..cyborg.charge_levels + 1) |cap_n| {
+        const cap: u3 = @intCast(cap_n);
+        const top = cyborg.charge_top(cap);
+        for ([_]Player.Mode{ .idle, .roll, .attack, .morph }) |mode| for (0..top + 1) |c| {
+            var p = Player.init(center);
+            p.form = .cyborg;
+            p.arm = arm;
+            p.arm_levels = cyborg.full;
+            p.arm_levels.set(arm, cap);
+            p.mode = mode;
+            p.move = cyborg.release(1);
+            p.morph_to = .human;
+            p.charge = @intCast(c);
+            const level = cyborg.level_of(p.charge, cap);
+            if (c > 0) try t.expect(level >= 1 and level <= cap);
+            if (c + 1 <= top) try t.expect(cyborg.level_of(@intCast(c + 1), cap) >= level);
+            var held = p;
+            held.update(.{ .attack_held = true }, &empty);
+            states += 2;
+            if (mode == .morph) {
+                try t.expectEqual(@as(u16, 0), held.charge);
+            } else {
+                try t.expectEqual(@min(p.charge + 1, top), held.charge);
+                try t.expect(held.events.started == null or mode != .idle);
+            }
+            var let_go = p;
+            let_go.update(.{}, &empty);
+            try t.expectEqual(@as(u16, 0), let_go.charge);
+            if (c == 0 or mode == .morph) {
+                try t.expect(let_go.buffered == .none and let_go.events.started == null);
+            } else if (mode == .idle) {
+                try t.expectEqual(@as(?combat.Move, cyborg.release(level)), let_go.events.started);
+            } else {
+                try t.expect(let_go.buffered == .light and let_go.released == level);
+            }
+        };
+        // a class that holds nothing drops the count
+        var saber = Player.init(center);
+        saber.form = .cyborg;
+        saber.arm = .saber;
+        saber.charge = top;
+        saber.update(.{ .attack_held = true }, &empty);
+        try t.expectEqual(@as(u16, 0), saber.charge);
+    };
+    std.debug.print("hold walk: {d} states\n", .{states});
+}
+
+const Walked = struct { states: usize, steps: usize };
+
+fn walk_from(start: Player, stay: bool, cover: *Cover) !Walked {
+    const gpa = std.heap.smp_allocator;
+    var seen: KeySet = .empty;
+    defer seen.deinit(gpa);
+    var settled: KeySet = .empty;
+    defer settled.deinit(gpa);
+    var queue: std.ArrayList(Player) = .empty;
+    defer queue.deinit(gpa);
+
+    try seen.put(gpa, key(&start), {});
+    try queue.append(gpa, start);
+    const n_workers = @min(max_workers, std.Thread.getCpuCount() catch 1);
+    var workers: [max_workers]Worker = undefined;
+    var threads: [max_workers]std.Thread = undefined;
+    var level: usize = 0;
+    var steps: usize = 0;
+    while (level < queue.items.len) {
+        const end = queue.items.len;
+        for (queue.items[level..end]) |p| try check_settles(gpa, &settled, p);
+        const share = (end - level + n_workers - 1) / n_workers;
+        for (0..n_workers) |t| {
+            const from = @min(end, level + t * share);
+            const to = @min(end, from + share);
+            workers[t] = .{ .states = queue.items[from..to], .seen = &seen, .stay = stay };
+            threads[t] = try std.Thread.spawn(.{}, Worker.run, .{ &workers[t], gpa });
+        }
+        for (threads[0..n_workers]) |t| t.join();
+        level = end;
+        for (workers[0..n_workers]) |*w| {
+            defer w.found.deinit(gpa);
+            defer w.mine.deinit(gpa);
+            if (w.err) |e| return e;
+            steps += w.steps;
+            cover.setUnion(w.cover);
+            for (w.found.items) |n| {
+                const gop = try seen.getOrPut(gpa, key(&n));
+                if (gop.found_existing) continue;
+                try queue.append(gpa, n);
+            }
+        }
+        if (seen.count() > max_states) {
+            var by_mode = std.EnumArray(Player.Mode, usize).initFill(0);
+            var it = seen.keyIterator();
+            while (it.next()) |k| by_mode.getPtr(k.mode).* += 1;
+            std.debug.print("state space over {d}: {any}\n", .{ max_states, by_mode.values });
+            return error.StateSpaceTooBig;
+        }
+    }
+    return .{ .states = seen.count(), .steps = steps };
+}
+
+// the grip walked whole: its beats run lift, shake, fly once each in their exact ticks, and at
+// every tick of it no input class moves the gripped player, starts a move, or opens it to harm
+fn explore_grip() !usize {
+    const Grip = sim.Game.Grip;
+    var g: Grip = .{ .by = 0, .from = center, .dir = .{ 1, 0 } };
+    var beats: [3]u8 = @splat(0);
+    while (g.tick < Grip.total) : (g.tick += 1) {
+        beats[@backingInt(g.beat())] += 1;
+        if (g.tick > 0 and @backingInt(g.beat()) < @backingInt((Grip{
+            .by = 0,
+            .tick = g.tick - 1,
+            .from = center,
+            .dir = .{ 1, 0 },
+        }).beat())) return error.Invariant;
+        var p = Player.init(center);
+        p.grip = g.height();
+        for (0..input_count()) |k| {
+            const in = input_at(k);
+            const n = step(p, in);
+            if (!std.meta.eql(n.pos, center) or n.mode != .idle) {
+                std.debug.print("grip tick {}: input {} moved the player\n", .{ g.tick, k });
+                return error.Invariant;
+            }
+            if (!n.invulnerable() or n.hop_lift() != g.height()) return error.Invariant;
+        }
+    }
+    const want = [3]u8{ Grip.hoist_ticks, Grip.shake_ticks, Grip.fly_ticks };
+    if (!std.meta.eql(beats, want)) return error.Invariant;
+    return Grip.total;
+}
+
+test "grip: every tick of the pigeonhole's hold keeps the player still, untouchable, in order" {
+    try std.testing.expectEqual(@as(usize, sim.Game.Grip.total), try explore_grip());
+}

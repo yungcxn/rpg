@@ -9,14 +9,14 @@ start (pgrep -ax rpg without --headless) means wait and say so.
 
 0. one command for a whole live run:
 
-  zig run agent/tools/ctl.zig -- --launch --float @tests/scenarios/tour.txt
-  zig run agent/tools/ctl.zig -- --launch --float @tests/live/look.txt
+  zig run agent/tools/ctl.zig -- --launch --float @tests/sim/tour.txt
+  zig run agent/tools/ctl.zig -- --launch --float @tests/ctl/look.txt
 
 Starts the game with its own socket and log, runs the commands, quits, and prints
 live: failed= exit_ok= validation= log=; exit 1 on any problem. Use the manual steps
 below only for interactive sessions.
 
-No window needed: ctl --launch --offscreen @tests/live/look.txt renders on the real gpu into
+No window needed: ctl --launch --offscreen @tests/ctl/look.txt renders on the real gpu into
 the device's own images (no surface, no swap chain, 60 frames a second by timer, no vsync),
 1280x720 or --size, a cpu slot only so runs go in parallel, the same pixels as a window
 (agent/tools/same_frame.zig proves it). Use it for every frame check; golden checks stay on
@@ -62,15 +62,15 @@ frame, binary ppm); never import or screen grabs. --size WxH opens the game at t
   probe), flicker= (% changed and changed back over the last three probes at the same
   world spot: probe 1 tick apart to catch jitter), gpu_ms=. expect checks these too. This is
   how to test the look without
-  screenshots; frame checks live in tests/live/.
+  screenshots; frame checks live in tests/ctl/.
 - debug on (or all, actors, world; debug off) draws the debug view: hit, hurt and collision
   boxes, robot senses and states, walls and zones (kb/debug-view.txt); shot then keeps them.
 - stress <sprites> <lights> adds render load for measuring; --size 2560x1440 on
   --launch --float for a big window. Results go to agent/kb/perf.txt.
 - expect mode=run x>700 checks fields of the state line (= exact text, < > numbers;
   the state prints 0.1 px, so bound numbers with that margin). Replies ok or fail ....
-- Scenario files (tests/scenarios/*.txt) run headless in zig build test and live:
-  zig run agent/tools/ctl.zig -- /tmp/rpg-ctl.sock @tests/scenarios/tour.txt (exit 1 on a
+- Scenario files (tests/sim/*.txt) run headless in zig build test and live:
+  zig run agent/tools/ctl.zig -- /tmp/rpg-ctl.sock @tests/sim/tour.txt (exit 1 on a
   fail). Write a new behavior as a scenario first, then show it live.
 - The keyboard still works while the socket is open; if a state looks off, ask whether the
   user pressed keys.
@@ -88,5 +88,5 @@ headless (no window, no gpu):
 zig run agent/tools/ctl.zig -- --launch --headless @<file> runs the game on lavapipe
 (mesa's cpu vulkan) at 320x180 with 2 threads: light, nothing on screen, works when the
 gpu or window manager is unwell. Frames render only for probes. golden <name> lines
-check frames there (tests/live/golden.txt); shot works the same. Probe numbers can
+check frames there (tests/ctl/golden.txt); shot works the same. Probe numbers can
 differ from the gpu's a little; the live gates are meant for the gpu.

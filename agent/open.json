@@ -231,7 +231,7 @@
         {
           "id": "cx-st-tests",
           "title": "tests/: listen to tools/, golden floors beside grades, runner folder names, walks",
-          "state": "ready",
+          "state": "done",
           "notes": []
         },
         {
@@ -402,7 +402,7 @@
           "title": "cyborg walk right grades 70 (pillow shading on the big arm plate)",
           "state": "idea",
           "notes": [
-            "art.cyborg.look.move.right grades 70 (grades.txt): pillow shading on the arm plate",
+            "art.cyborg.look.move.right grades 70 (floors.txt): pillow shading on the arm plate",
             "from the side the guard arm is a flat slab: arm lower or a darker plate ramp",
             "then rerun blender cyborg_game.py and px rasterize (agent/workfiles/art/cyborg/sheet.txt)"
           ]
@@ -1174,7 +1174,7 @@
           "title": "src comment pass: ~1177 comment lines in 139 files",
           "state": "ready",
           "notes": [
-            "ui.zig 33, tests/wolf.zig 23, tests/voices.zig 13, debug.zig 5",
+            "ui.zig 33, tools/listen/wolf.zig 23, tools/listen/voices.zig 13, debug.zig 5",
             "//! headers done (headers-1); 14 agent/tools keep usage docs under it: trim?",
             "why lines allowed (the user 2026-12-06)"
           ]
@@ -1490,7 +1490,7 @@
           "title": "follow up: open items and questions from the 2026-12-06 lanes",
           "state": "ready",
           "notes": [
-            "tap-queue: replay tests/live/cards.txt step 1 case; px raster crisp word (q1)",
+            "tap-queue: replay tests/ctl/cards.txt step 1 case; px raster crisp word (q1)",
             "lane results noticed and q; verify gaps: Game.hurt, dialogue, weather, worldgen"
           ]
         },
@@ -1582,7 +1582,7 @@
           "state": "idea",
           "notes": [
             "human-round-1: carry frames are human only; forms keep the old float",
-            "also: tests/golden/grades.txt wolf hurt_flash.down stored 90, grades 100 now"
+            "also: tests/grades/floors.txt wolf hurt_flash.down stored 90, grades 100 now"
           ]
         },
         {
@@ -1796,7 +1796,7 @@
           "title": "37 older strips cut by the cell floor (lift, stab, lunge, robot)",
           "state": "ready",
           "notes": [
-            "the clip ratchet counts the floor row since 12-08: tests/golden/clipped.txt lists them",
+            "the clip ratchet counts the floor row since 12-08: tests/grades/clipped.txt lists them",
             "sort real cuts (legs, cloak) from flashes and rolls; fix by hand, lower the counts"
           ]
         },

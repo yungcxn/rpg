@@ -1,2 +1,0 @@
-FIXME: the exhaustive walks live in Game/cards/walk_cards.zig and tests/explore.zig +
-tests/explore/cards.zig: one folder for every walk (tests/FIXME.txt)

@@ -1,0 +1,29 @@
+# frame checks (run: ctl --launch --float @tests/ctl/look.txt)
+# every pixel on the palette, day bright, night dark with the lantern lighting the player,
+# the pond animates, the gpu frame stays cheap
+pause
+clock 12
+step 5
+probe
+expect palette=100.00 luma>0.5 gpu_ms<2
+# the lantern in hand lights the player at night; the 4 tile road crosses both edges here
+# (2026-12-04: edge 0.302, 0.274 with the one tile path)
+give lantern
+clock 0
+step 5
+probe
+expect palette=100.00 luma<0.35 center>0.45 edge<0.32
+tp 47 15
+step 5
+probe
+step 20
+probe
+expect diff>0.2 palette=100.00
+# sprites keep the gbuf coverage under their clear pixels: the princess at the right edge
+# stays dark at night (a lost coverage bit left her quad unlit and bright: edge 0.253)
+tp 37 27
+step 5
+probe
+# a streetlamp left of this view since 2026-11-28 lights the edge too: 0.255 measured since
+# the night ground stopped stippling (2026-11-29), the old bug added ~0.035 on top
+expect edge<0.27

@@ -200,7 +200,7 @@ stress runs, the gate after each)
 L0 spec v2 (alone first, small): Spec and Class fields, Branch, Dodge and Event types,
    the comptime checks, tests; the three classes behave exactly as today (goldens equal).
 L1 branches and cancels (after L0): the branch triggers (late press, direction, hit),
-   cancel_hit, buffer rules, tests/explore.zig walks every branch; no art, placeholder
+   cancel_hit, buffer rules, tests/walks.zig walks every branch; no art, placeholder
    moves reuse today's frames.
 L2 movement a (parallel with L1 after L0): the Dodge rows, backstep, long roll, roll
    weight, strip for the backstep (3 facings), soft lock assist, the walk reversed for

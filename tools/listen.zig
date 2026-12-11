@@ -1,0 +1,144 @@
+//! zig build listen: the still scenes and every clip file's moments as wavs with loudness
+
+// usage: zig build listen [-- <dir>] (dir: where the clips go instead)
+const std = @import("std");
+const engine = @import("engine");
+const runner = @import("runner");
+const Wav = @import("listen/wav.zig").Wav;
+
+const rate = engine.synth.rate;
+const channels = engine.Mixer.channels;
+const tps = @import("sim").Game.ticks_per_second;
+const alike_ms = 5000;
+const scenes_dir = "tools/listen/scenes";
+// relative to the repo root: zig build listen runs there
+const out_dir = "agent/pages/listen";
+
+const clip_files = .{
+    @import("listen/voices.zig"),
+    @import("listen/mobs.zig"),
+    @import("listen/wolf.zig"),
+    @import("listen/relics.zig"),
+    @import("listen/leopard.zig"),
+    @import("listen/moon.zig"),
+    @import("listen/fallow.zig"),
+    @import("listen/dreck.zig"),
+    @import("listen/wellchain.zig"),
+    @import("listen/shears.zig"),
+    @import("listen/boulderhead.zig"),
+    @import("listen/reach.zig"),
+    @import("listen/cards.zig"),
+    @import("listen/scrolls.zig"),
+};
+
+/// a still scene's script, for the tests that hold the scenes to a loudness
+pub fn scene(comptime name: []const u8) []const u8 {
+    return @embedFile("listen/scenes/" ++ name ++ ".txt");
+}
+
+pub fn main(init: std.process.Init) !void {
+    const io = init.io;
+    const gpa = init.gpa;
+    const arena = init.arena.allocator();
+    const args = try init.minimal.args.toSlice(arena);
+    const cwd = std.Io.Dir.cwd();
+    const out_path = try where(args);
+    try cwd.createDirPath(io, out_path);
+    var out = try cwd.openDir(io, out_path, .{});
+    defer out.close(io);
+    var scenes = try cwd.openDir(io, scenes_dir, .{ .iterate = true });
+    defer scenes.close(io);
+
+    var names: std.ArrayList([]const u8) = .empty;
+    var it = scenes.iterate();
+    while (try it.next(io)) |e| {
+        if (e.kind != .file or !std.mem.endsWith(u8, e.name, ".txt")) continue;
+        try names.append(arena, try arena.dupe(u8, e.name[0 .. e.name.len - ".txt".len]));
+    }
+    std.mem.sort([]const u8, names.items, {}, less);
+
+    var lines: std.Io.Writer.Allocating = .init(arena);
+    var parts: std.Io.Writer.Allocating = .init(arena);
+    for (names.items) |name| {
+        const file = try std.fmt.allocPrint(arena, "{s}.txt", .{name});
+        const script = try scenes.readFileAlloc(io, file, arena, .unlimited);
+        var wav: std.Io.Writer.Allocating = .init(gpa);
+        defer wav.deinit();
+        try wav.writer.splatByteAll(0, @sizeOf(Wav));
+        var heard: std.Io.Writer.Allocating = .init(gpa);
+        defer heard.deinit();
+        var split: runner.Split = .{};
+        const sink: runner.Sink = .{
+            .pcm = &wav.writer,
+            .io = io,
+            .calls = &heard.writer,
+            .split = &split,
+        };
+        const o = try runner.run_into(gpa, name, script, sink);
+        const calls_name = try std.fmt.allocPrint(arena, "{s}.calls.txt", .{name});
+        try out.writeFile(io, .{ .sub_path = calls_name, .data = heard.written() });
+        gpa.free(o.trace);
+        defer gpa.free(o.places);
+        const all = wav.written();
+        all[0..@sizeOf(Wav)].* = Wav.header(all.len - @sizeOf(Wav));
+        const pcm: []const i16 = @alignCast(std.mem.bytesAsSlice(i16, all[@sizeOf(Wav)..]));
+        var loudness: engine.Meter.Loudness = .init(rate, channels);
+        loudness.add(pcm);
+        const wav_name = try std.fmt.allocPrint(arena, "{s}.wav", .{name});
+        try out.writeFile(io, .{ .sub_path = wav_name, .data = all });
+        const at = lines.written().len;
+        const ticks = (all.len - @sizeOf(Wav)) / Wav.frame_bytes * tps / rate;
+        const alike = try engine.Meter.likeness(gpa, pcm, rate, channels, alike_ms);
+        const line = "{s} lufs={d:.1} peak_db={d:.1} clicks={d} alike={d:.2} mix_us={d:.1}{s}\n";
+        try lines.writer.print(line, .{
+            wav_name,
+            loudness.integrated() orelse -std.math.inf(f32),
+            o.sound.peak_db,
+            o.sound.clicks,
+            alike,
+            @as(f64, @floatFromInt(o.mix_ns)) / 1000 / @as(f64, @floatFromInt(@max(ticks, 1))),
+            if (o.places.len == 0) " moved" else "",
+        });
+        std.debug.print("{s}", .{lines.written()[at..]});
+        const split_line = "{s} ambience_lufs={d:.1} foreground_lufs={d:.1} " ++
+            "ambience_peak={d:.1} fg_peak={d:.1}\n";
+        try parts.writer.print(split_line, .{
+            name,
+            split.ambience.loudness.integrated() orelse -std.math.inf(f32),
+            split.foreground.loudness.integrated() orelse -std.math.inf(f32),
+            db_of(split.ambience.peak),
+            db_of(split.foreground.peak),
+        });
+    }
+    try out.writeFile(io, .{ .sub_path = "parts.txt", .data = parts.written() });
+    inline for (clip_files) |clips| try clips.write(gpa, io, out, &lines.writer);
+    try out.writeFile(io, .{ .sub_path = "lufs.txt", .data = lines.written() });
+    std.debug.print("listen: {d} clips in {s}\n", .{ names.items.len, out_path });
+}
+
+fn db_of(peak: i32) f32 {
+    if (peak == 0) return -std.math.inf(f32);
+    return 20 * @log10(@as(f32, @floatFromInt(peak)) / 32768);
+}
+
+fn less(_: void, a: []const u8, b: []const u8) bool {
+    return std.mem.lessThan(u8, a, b);
+}
+
+// the clips' dir: the one argument, else agent/pages/listen
+fn where(args: []const []const u8) ![]const u8 {
+    if (args.len > 2) return error.Usage;
+    return if (args.len == 2) args[1] else out_dir;
+}
+
+test "where the clips go: the given dir, else the pages listen dir" {
+    const t = std.testing;
+    try t.expectEqualStrings("/tmp/clips", try where(&.{ "listen", "/tmp/clips" }));
+    try t.expectEqualStrings(out_dir, try where(&.{"listen"}));
+    try t.expectError(error.Usage, where(&.{ "listen", "a", "b" }));
+}
+
+// main is left out of zig build test: it would compile the sim a second time (7 s, 2 gb)
+test {
+    _ = @import("listen/wav.zig");
+}

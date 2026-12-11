@@ -1,4 +1,4 @@
-# golden for tests/scenarios/banger_turn.txt: the state every 60 ticks and at the end, then the sound (headless mix)
+# golden for tests/sim/banger_turn.txt: the state every 60 ticks and at the end, then the sound (headless mix)
 # intended? rewrite the golden files: zig build test -Dbless
 tick=22 hour=12.02 x=1330.2 y=483.3 tile=83,31 dir=left mode=idle move=light1 weapon=hedgecutter mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=1178.2,409.3 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=4 stamina=80.0
 sound rms_db=-13.3 peak_db=-0.8 silent=0.02 clipped=0 clicks=0

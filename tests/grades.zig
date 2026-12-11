@@ -1,4 +1,4 @@
-//! pixel grade per sheet strip, never under the floor in golden/grades.txt
+//! pixel grade per sheet strip, never under the floor in grades/floors.txt
 
 const std = @import("std");
 const sim = @import("sim");
@@ -160,7 +160,7 @@ test "grade ratchet: no strip of the art catalog grades lower than its stored sc
     defer arena.deinit();
     const gpa = arena.allocator();
     const got = try table(gpa);
-    const path = try std.fmt.allocPrint(gpa, "{s}/grades.txt", .{options.golden_dir});
+    const path = try std.fmt.allocPrint(gpa, "{s}/floors.txt", .{options.grades_dir});
     const io = std.testing.io;
     if (options.bless) {
         try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = got });
@@ -197,7 +197,7 @@ test "clip ratchet: no strip has more frames cut by its cell than stored" {
     for (got) |item| {
         if (item.clipped > 0) try text.writer.print("{s} {d}\n", .{ item.path, item.clipped });
     }
-    const path = try std.fmt.allocPrint(gpa, "{s}/clipped.txt", .{options.golden_dir});
+    const path = try std.fmt.allocPrint(gpa, "{s}/clipped.txt", .{options.grades_dir});
     const io = std.testing.io;
     if (options.bless) {
         try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = text.written() });

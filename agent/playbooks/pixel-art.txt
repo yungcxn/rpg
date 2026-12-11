@@ -115,7 +115,7 @@ normals and height (assets/normals.png):
   under max_lift (80, a world test checks). Sprites on a plateau would need a height too.
 - Glow: cells marked glowing in src/game/art/art.zig shine in the colors of
   palette.glowing; light moves colors along palette.ramps.
-- Check with the live tests: tests/live/light_fx.txt and look.txt.
+- Check with the live tests: tests/ctl/light_fx.txt and look.txt.
 
 procedure:
 

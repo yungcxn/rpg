@@ -247,7 +247,7 @@ fn unlisted_page(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !?[]const u8 {
 
 // FIXME: the listen clips are written among the review pages and excused here by name: they
 // move out of agent/pages with the listen tool (tests/FIXME.txt) and the special case goes
-// listen/ is the clip dir zig build listen writes (tests/listen.zig), never a page
+// listen/ is the clip dir zig build listen writes (tools/listen.zig), never a page
 fn listed(open: work.Open, page: []const u8) bool {
     if (std.mem.eql(u8, page, "listen")) return true;
     for (open.jobs) |job| {

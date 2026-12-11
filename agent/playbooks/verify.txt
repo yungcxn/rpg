@@ -1,13 +1,13 @@
 verify: logic the tests can only sample gets checked for all cases
 
-Decided by the user 2026-12-02: zig explorer + lean 4 core (no mathlib), floats by
+Decided by the user 2026-12-02: zig walks (tests/walks/) + lean 4 core (no mathlib), floats by
 property and fuzz tests. Rocq and TLA+: no.
 
 standing rule (the user 2026-12-05, permanent): as much as possible verified in lean wherever
 zig tests do not hold (a test samples cases; a proof covers every input): every logic change
 gets its tier before it counts as done. Lean is
 the default for logic over unbounded input (integer math, wrap and fit, packing, orderings,
-rules over sequences, invariants of a table any content must keep); the zig explorer or a
+rules over sequences, invariants of a table any content must keep); a zig walk or a
 comptime check only where the state space is finite and walked whole; tier 3 only for
 floats. Before done, in the reviewer role: the verify line per logic change, the model or
 walk exists, it bites (a planted bug fails it), the gate runs it. Missing: not done yet.
@@ -17,7 +17,7 @@ when: new or changed logic where a wrong case would ship unnoticed: state machin
 integer math on any input (wrap, packing, raster rules, mixing bounds), save formats.
 Not for: drawing, tuning numbers, code a scenario test already covers in full.
 
-tier 1, finite logic: tests/explore.zig (own test artifact, ReleaseSafe).
+tier 1, finite logic: tests/walks.zig (own test artifact, ReleaseSafe).
 - a Key of the logic state: drop what the logic never reads (position, drawing clocks),
   clamp counters where the logic stops telling them apart, zero fields unused in a mode;
   write each reduction's reason in one line next to it. A wrong reduction hides states:
@@ -25,7 +25,7 @@ tier 1, finite logic: tests/explore.zig (own test artifact, ReleaseSafe).
 - inputs as classes (one direction stands for all when the logic reads only "moving").
 - checks: per transition invariants, settles with no input, presses never dropped from a
   free stance. Add a property for every bug fixed in that logic.
-- done: the player and the robots per kind (tests/explore.zig prints the state counts): the
+- done: the player and the robots per kind (tests/walks.zig prints the state counts): the
   telegraph, the opening after a lunge, the bar never empty and chipped only while it rests, calming
   down whole, per kind guards (a crab's second snap only after its whole gap, roll only attacks only
   out of a whole guard); distance bands as inputs (one under each attack's reach), hits as damage
