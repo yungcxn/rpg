@@ -11,6 +11,7 @@ const turn = overlay.turn;
 const unit = overlay.unit;
 const args = @import("args.zig");
 
+// FIXME: args is imported and never used
 const rake_thick = 4;
 
 const rake_gap = 5;
@@ -101,6 +102,9 @@ fn overlay_mark(frame_marks: []const raster.Mark, key: []const u8, at: [2]f32) !
     return error.NoMark;
 }
 
+// FIXME: the blade spec syntax is printed here (and by px bladespec) and parsed in
+// tools/art/blade.zig: one Spec type with print and parse (blade.zig FIXME) keeps the writer
+// and the reader in step; the [2]f32 math above is the vector helpers thread again
 fn print_rake(out: *std.Io.Writer, arc: RakeArc, from: f32, thick: u32, tail: []const u8) !void {
     try out.print(" rake {d:.1} {d:.1} {d:.1} {d:.0} {d:.0} {d} {d} {d} {s}", .{
         arc.center[0], arc.center[1], arc.radius, from, arc.to, thick, rake_gap, rake_stagger, tail,

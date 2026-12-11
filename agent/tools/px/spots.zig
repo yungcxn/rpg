@@ -6,6 +6,8 @@ const image_file = @import("art").image_file;
 const cli = @import("art").cli;
 const Ctx = @import("Ctx.zig");
 
+// FIXME: a second before | after picture maker beside ../pair.zig (same bg colour, its own zoom
+// and gap): spots become a pair layout, or both share the picture code
 const zoom = 6;
 const gap = 12;
 const bg = [4]u8{ 40, 40, 46, 255 };

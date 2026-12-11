@@ -4,6 +4,9 @@ const std = @import("std");
 
 pub const Class = enum(u8) { sky, wood, leaf, edge, other };
 
+// FIXME: structure.zig Kind has hole, pole, tip again beside island and seam: one enum;
+// distance_to_open is the distance transform of tools/sheet.zig and grade.zig depth_map again,
+// flood one more flood fill (churn.zig FIXME)
 pub const Kind = enum { hole, pole, tip };
 
 pub const Found = struct { kind: Kind, box: [4]usize, px: usize };

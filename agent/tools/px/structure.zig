@@ -8,6 +8,10 @@ const image_file = @import("art").image_file;
 const palette_rgba = @import("art").palette_rgba;
 const Ctx = @import("Ctx.zig");
 
+// FIXME: raster/structure.zig is also "structure" with its own islands (on the render's parts,
+// this one on final px): two files and two islands fns of one name in two folders; one
+// structure module with both inputs, or names that say which (final px vs render parts); the
+// flood fill is churn.zig blobs and grade.zig clusters again
 pub const Island = struct { box: [4]usize, px: usize };
 
 pub fn islands(

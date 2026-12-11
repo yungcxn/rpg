@@ -26,6 +26,11 @@ const tree_bake = @import("px/tree_bake.zig");
 const spots = @import("px/spots.zig");
 const kinks = @import("px/kinks.zig");
 
+// FIXME: 32 commands in one flat table in no order (tree and treebuds first, get and put
+// later, raster last) with ~250 lines of help text here, far from each command's file, and
+// names in four schemes (treebuds, bladespec, rasterize next to raster, rot next to turn):
+// groups (sheet, grid ops, critic, 3d raster, menu, font) whose command files carry their
+// help, and names that say what differs between raster, rasterize, patch and shots
 const Command = struct {
     name: []const u8,
     args: []const u8,
@@ -400,6 +405,8 @@ pub fn main(init: std.process.Init) !void {
     return error.Usage;
 }
 
+// FIXME: a hand kept import list decides which files get tested (page/ has 17 files, four are
+// named): every command file reached through the table, the rest by a refAllDecls walk
 test {
     _ = main;
     _ = @import("film.zig");

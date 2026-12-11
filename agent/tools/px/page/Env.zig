@@ -45,6 +45,7 @@ pub fn canvas(env: Env, seed: usize) !Canvas {
     return Canvas.init_size(env.arena, seed, env.width, env.height);
 }
 
+// FIXME: dummy and put only pass env.arena on to Canvas and Rig: callers call those directly
 pub fn dummy(env: Env, c: Canvas, x: f64, y: f64, how: Canvas.Dummy) !void {
     try c.dummy(env.arena, x, y, how);
 }

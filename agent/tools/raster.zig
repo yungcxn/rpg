@@ -1,5 +1,7 @@
 //! the software rasterizer of the art tools: materials, shots and renders
 
+// FIXME: a facade of 17 aliases (render.zig re-exports Problem and Check once more): callers
+// import raster/shot.zig, render.zig, materials.zig by what they need, the hub goes
 const material_lib = @import("raster/materials.zig");
 const shot = @import("raster/shot.zig");
 const render_lib = @import("raster/render.zig");

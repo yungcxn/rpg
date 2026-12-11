@@ -5,6 +5,8 @@ const cli = @import("art").cli;
 const film_lib = @import("../film.zig");
 const Ctx = @import("Ctx.zig");
 
+// FIXME: grass is palette index 6 by hand (palette.Color.green), and px film takes its ground
+// from sheet tile 1,0 instead: one ground the critic tools share
 const grass = 6;
 
 pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {

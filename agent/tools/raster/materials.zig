@@ -248,6 +248,8 @@ pub const materials = [_]Material{
     .{ .name = "spark_cold", .ramp = &.{ 11, 13, 15 }, .base = 0.7, .free = true },
 };
 
+// FIXME: a linear name search over ~190 materials for every tri parsed: a comptime
+// std.StaticStringMap; ramps are bare palette numbers and ink 1, snow 15 by hand
 pub fn material_index(name: []const u8) ?u8 {
     for (materials, 0..) |m, i| if (std.mem.eql(u8, m.name, name)) return @intCast(i);
     return null;
@@ -260,6 +262,9 @@ pub const renders_as = blk: {
     break :blk r;
 };
 
+// FIXME: five tests (with a pinned list of every name) guard the table order only because
+// raster ties go by the lowest index: a tie rule that does not depend on the index (part order,
+// or an explicit priority field) frees the order and these tests go
 test "new materials sit after every older one: older exports render the same" {
     try std.testing.expectEqual(@as(?u8, 28), material_index("lamp_off"));
     try std.testing.expectEqual(@as(?u8, 29), material_index("armor_night"));

@@ -137,7 +137,7 @@
         {
           "id": "cx-scan-px",
           "title": "scan agent/tools/px/, raster/, px.zig, raster.zig: write its FIXMEs",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "about 10k lines; use: playbooks pixel-art, 3d-pixel"
           ]

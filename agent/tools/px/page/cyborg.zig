@@ -7,6 +7,7 @@ const Canvas = @import("Canvas.zig");
 const ground = Canvas.ground_y;
 const dummy_top = ground - 11;
 
+// FIXME: fx.zig f again (punch.zig and saber.zig import that one)
 fn f(value: anytype) f64 {
     return @floatFromInt(value);
 }

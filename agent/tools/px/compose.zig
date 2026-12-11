@@ -53,6 +53,8 @@ fn compose(ctx: *Ctx, text: []const u8) !Grid {
             };
         }
     }
+    // FIXME: the size and frame spec lines and this side by side join are tools/art/blade.zig
+    // blades_as again: one strip builder both specs use
     if (frames.items.len == 0) return error.Usage;
     const frame_count = frames.items.len;
     const px = try ctx.arena.alloc(u8, w * frame_count * h);

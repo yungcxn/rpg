@@ -153,6 +153,8 @@ fn dust(cv: Canvas, x: f64, kf: f64, ramp: []const u8, n: usize, seed: usize) vo
     }
 }
 
+// FIXME: drive is 286 lines (to impact at ~442) in a 547 line file: its stages (lunge, fist,
+// shatter, dust) as functions a reader can hold
 fn drive(cv: Canvas, lv: usize, k: usize, x: f64, y: f64, back: bool) void {
     const kf = f(k);
     switch (lv) {

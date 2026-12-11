@@ -1,4 +1,7 @@
 //! crisp downscale: a shot rendered at a higher factor and reduced to pixel art by rule
+// FIXME: 528 lines no command reaches: nothing sets render Options.crisp outside this file's
+// tests and no kb or playbook names it (the leopard round 9 try): drop it, or wire it to a
+// command and say where; merge_orphans and count_orphans are the orphan check again
 
 // why: a 3d render shrunk to ~33 px broke into loose ink px (coat spots, eye and muzzle
 // fragments, wedges at necks); these rules make the 1x result pixel art (leopard round 9)

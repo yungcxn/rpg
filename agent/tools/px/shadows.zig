@@ -13,6 +13,9 @@ const tile_px = args.tile_px;
 const read = Sheet.read;
 const write = Sheet.write;
 
+// FIXME: the px command "lint" (orphans, colour use, baked shadows) shares its name with work
+// lint and the line tool's checks; navy = 3 is palette.Color by hand; ground_shadows is one
+// more flood fill (churn.zig FIXME)
 const max_orphans_listed = 24;
 
 const navy = 3;
@@ -116,6 +119,8 @@ test "ground shadows: navy touching clear at the bottom goes, enclosed navy stay
     try std.testing.expect(mask[7 * 6 + 1] and mask[6 * 6]);
 }
 
+// FIXME: 23 unnamed tuples of sheet tile coords and cell sizes that drift as the sheet grows: name
+// each sprite, or take the rects from the game's sheet cells (src/game/art) the sprites use
 const sprite_regions = [_][6]usize{
     .{ 0, 33, 4, 2, 1, 2 },
     .{ 0, 35, 5, 2, 1, 2 },
