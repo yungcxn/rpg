@@ -17,7 +17,7 @@ const Worn = @This();
 const Card = Cards.Card;
 
 // how long a fired trigger lies face down before it stands up again (open question:
-// kb/cards.txt says only "until ready"; one number for every trigger until the user picks)
+// plans/ui.txt says only "until ready"; one number for every trigger until the user picks)
 pub const face_down_ticks = 10 * Game.ticks_per_second;
 pub const clang_reach_px = 24;
 const soak_sparks = 10;

@@ -1,4 +1,4 @@
-# the collie (kb/enemy-concepts.txt 3.5, the drover; it leads the grazer herd): a low long
+# the collie (the drover; it leads the grazer herd): a low long
 # herding machine, black with sand patches, a whip aerial for a tail, a nudge bar snout, one
 # lamp (warm calm, hot before the nip, dark when open). COLLIE=a|b picks a look concept:
 # a, the rough collie: a high head on a long snout, flap ears, a sand ruff, the lamp on its

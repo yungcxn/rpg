@@ -51,3 +51,10 @@ sound checks (meter.zig; the thresholds are what cost time to find)
 - "failed command: .../test" with exit 0 (test-flake-1, 2026-12-06): zig 0.17.1 Run.zig sets the
   failed command before a test binary runs and never clears it on success; Maker prints it for any
   step with stderr (px NotPng, explore walk counts). Not a failure; a real one fails the step.
+- mob walk sizes (ReleaseSafe explorer, tests/walks.zig, 2026-12-03): grazer 73962 states 0.4 s;
+  hp 10 poise 3 rest 90 on its 166 timer states 351k 4.2 s, on 350 timer states 946k 12.6 s (242
+  MB queue): states ~ timers x hp x (1 + (poise - 1) x rest), so rows need the refill abstraction;
+  crab 2759 states 64 ms (rest and hp pinned), collie alone 1039, banger 5459, tripod 42982.
+- mob homes kept out of the listen clips: the tripod at 51,52 (48,45 sat in sight of the cliff
+  listen spot 42,47); the banger at 86,18 (at 62,19 its bangs leaked into the listen clips and the
+  clear places loudness test failed).

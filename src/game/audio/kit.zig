@@ -2,7 +2,7 @@
 
 // every event plays the human's sound through the form's cue, with at most one layer of the
 // form's own on the same tick; `own` stands in where the human has no sound that fits
-// (kb/morph-detail.txt)
+// (plans/forms.txt)
 const std = @import("std");
 const sfx = @import("sfx.zig");
 const combat = @import("../fight/combat.zig");
@@ -135,14 +135,14 @@ pub const wolf: Kit = .{
 };
 const paw_side = 20;
 
-// the cyborg (kb/forms-plan.txt sound signature): the dash a relay clack and a thruster jet
+// the cyborg (plans/forms.txt sound signature): the dash a relay clack and a thruster jet
 // with the servo spinning up on it, the boots coming down small; the rest the human's for now
 pub const cyborg: Kit = .{
     .roll = .{ .own = .cyborg_dash, .gain = under_layer, .layer = .cyborg_servo },
     .dash_land = .{ .own = .cyborg_land },
 };
 // the human step 5 db down (0.56) a semitone lower, with the soft pad under it: the quietest
-// steps of the forms; no claw clicks (kb/morph-detail.txt palette)
+// steps of the forms; no claw clicks (plans/forms.txt palette)
 pub const leopard: Kit = blk: {
     const step_gain = 143;
     const semitone_down = -14;

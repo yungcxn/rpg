@@ -1,0 +1,47 @@
+plan combat: the decided but unbuilt parts of the combat overhaul (kb/design/combat.txt
+movement line, 2026-12-04) with the concept's numbers (proposals), and the bag hooks of the four
+new classes (job classes-bag-tree). Built: fight/combat.zig (classes, branches, cancel_hit),
+Game/weapons/ (specialties).
+
+why (souls, sekiro, hollow knight, hades, death's door, tunic, crosscode, alttp): the same few
+keys mean something new per class (a found weapon is a new rhythm, not a number); the tree is
+moves, not numbers; a small cancel table gives a big combo feel; at 16x32 weapon variety reads
+from silhouette and reach alone: one unmistakable shape per class and a long smear, not more
+frames. Names of moves are plain words (cut, step, break), never another game's.
+
+movement (decided, not built)
+- backstep (the roll key with no stick): a short hop away, i frames ticks 3 to 12, stamina 15,
+  the body keeps facing the target; one strip, 5 frames x 3 facings.
+- sprint roll (run plus roll): the roll strip 1.3x as long and 1.4x as fast, a longer vulnerable
+  end, more stamina; no art (a slide strip only if the user wants the look).
+- roll weight by class: great and maul roll 10 % longer and cost 5 more stamina (no armor load).
+- soft lock assist: an attack turns to the nearest target in a cone of about 50 degrees (alttp).
+  Hard lock later (a key): a small reticle, the body faces the target, walking sideways or back
+  plays the walk strip reversed, rolls and backsteps relative to it; a sidestep (roll key plus a
+  side stick, the roll strip slower) comes with it.
+- launches later: small kinds pop 12 px for about 20 ticks (sprite lifted, shadow stays), a
+  rising move can follow; heavy kinds ignore it (a weight tier per mob); player launches (banger
+  blasts, plunge) the same code reversed.
+- plunge later: an attack during a ledge hop lands a drop strike with a ring (check hop_ticks).
+- guard brace for great and maul: holding past the parry window gives a walking guard (half
+  damage, stamina drain per hit, a guard break); one hold frame per facing per class.
+
+data for it (the concept, not built)
+- a Dodge table: EnumArray(Dodge, Row) for roll, back, side, long roll, slide: ticks, speed,
+  i_from, i_to, stamina, facing kept or turned; Player.begin() picks the row; a Form owns its row
+  set (the wolf's dash is a row), so forms stay data. Class gains weight, guard, a dodge row set.
+- an Event table per move: { tick, kind (sound, spark, dust, smear, shake), id }: a move's
+  sounds, particles and smear fire on a tick compare as it runs, never per frame.
+- hit feel (stop, shake, spark size) derives from damage and poise unless a move overrides it.
+
+bag hooks for the four new classes (combat-bag-hooks; from the class build 2026-12-07)
+- Cycle.order is [in_hand]Weapon with in_hand 5, Bag.right_n = in_hand: room is needed for 9.
+- ui weapon_sign [5][3] and hud.wield(@backingInt(weapon)) index by the Weapon int (6-9 for the
+  new classes): a sign per class (3 tiles) and a table, not the raw int.
+- items: a found item per class that adds it to the Cycle, plus an icon; Bag starts arms at
+  blade_arms, found classes join it; the right ring needs their slots.
+- then drop combat.not_in_bag; the walks reach the four by swap.
+- open from that build: the hone is one swing (as built) or every hit until hurt? Wren's refund
+  15, window 120 ticks, +8 px reach (hit box only, not the drawn blade)? late_heavy counts as the
+  guard breaking heavy? the dummy feeds and spends the hone? Great's light2 wind up 12 equals
+  charge_min, so a held light2 is always a heavy.

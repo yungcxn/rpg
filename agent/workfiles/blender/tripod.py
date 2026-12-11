@@ -1,4 +1,4 @@
-# the survey tripod (sight stalker, kb/enemy-concepts.txt 895-1183): a theodolite gone feral
+# the survey tripod (sight stalker): a theodolite gone feral
 # on three long straight wooden legs. no joints: a leg lifts by telescoping its lower section
 # into the upper one under the sand clamp band, as a survey tripod's legs slide; ink spiked
 # shoes; a brass plumb bob on a bare 1 px ink string hangs from the leg plate to ~6 px over the

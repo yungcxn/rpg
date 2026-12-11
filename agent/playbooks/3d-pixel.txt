@@ -1,6 +1,6 @@
 3d -> pixel: characters and creatures from blender
 
-Research and lessons: kb/3d-pixel.txt. Tools: blender (debian package, 5.2.x, python
+Research and lessons: kb/art.txt. Tools: blender (debian package, 5.2.x, python
 3.14 inside; the cattrs traceback on start is a packaging bug, harmless),
 agent/workfiles/blender/export.py, zig build px -- raster | rasterize | free | view | film | grade.
 
@@ -47,7 +47,7 @@ agent/workfiles/blender/export.py, zig build px -- raster | rasterize | free | v
    specs (agent/workfiles/art/<weapon>_<facing>.txt, five phases on body frames 0 1 1 2 3), then
    px blade + px put at the tile in each spec's header. The pounce: paw and shoulder
    marks into px rakespec (the command heads each assets/blades/claws/pounce_*.txt), then px blade
-   + px put the same way; the claw swipe specs are placed by hand (kb/3d-pixel.txt).
+   + px put the same way; the claw swipe specs are placed by hand (kb/art.txt).
 7. Check: px film and px grade on the strips, the gates, the live tests, the critic role
    on the films (playbooks/art.txt step 4), then the user.
 8. Kit frames for px page (the vampire kits, both looks, the werewolf levels): zig build px --

@@ -1,4 +1,4 @@
-# houses (m6, kb/world-plan.txt section 2): a kit of parts (walls, timber frames, stones,
+# houses (m6, plans/world.txt section 2): a kit of parts (walls, timber frames, stones,
 # roofs, doors, windows, chimneys, old world tech) assembled per house and rendered whole in
 # the world's view, then cut into 16 px tiles. HOUSE=a|b|c|barn picks one:
 #   a: thatch over a timber frame with white plaster, a stone chimney
@@ -535,7 +535,7 @@ def farmhouse_c():
     return (160, 112), (64.0, 111.0)
 
 
-# ---------- the barn: its gable end to the viewer (kb/world-plan.txt 2b) ----------
+# ---------- the barn: its gable end to the viewer (plans/world.txt 2b) ----------
 
 # upright boards from x0 to x1 standing on z0 up to top(x) (a gable's slope: a run never
 # crosses its apex), each a little proud or sunk, a batten on every joint

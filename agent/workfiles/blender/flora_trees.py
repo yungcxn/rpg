@@ -1,4 +1,4 @@
-# forest flora (m6, kb/world-plan.txt 3e): tree species and undergrowth rendered whole in the
+# forest flora (m6, plans/world.txt 3e): tree species and undergrowth rendered whole in the
 # world's view (TILT 1, like house.py) and rasterized into sheet tiles. FLORA picks one:
 #   pine: layered cones on a dark trunk; birch: a slim white trunk with ink dashes and a light
 #   airy crown; willow: a weeping willow on the pond; stump: a cut trunk with roots; log: a

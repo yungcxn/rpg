@@ -27,7 +27,7 @@ plan (look ahead, the user 2026-12-07: "think about upcoming doings and form the
 directly rank them"): at session start after the review pass, after every verdict or decision,
 and when next runs dry.
 1. collect what is coming: new verdicts and decisions (taste.txt, kb/design/), notes naming a
-   next step, kb plans (combat-plan, forms-plan, features, world-plan) and agent/drafts not
+   next step, agent/plans/ and agent/drafts not
    yet in open.json.
 2. form jobs: one feature a job; every part it must reach is a subjob: tree nodes and words,
    ui (bag, hud, icons), sounds, particles, kb, tests, goldens (2026-12-07: the blade levels

@@ -1,4 +1,4 @@
-# the pigeonhole (kb/enemy-concepts.txt 3.2, direction c): an old mail sorter that catches
+# the pigeonhole (direction c): an old mail sorter that catches
 # what is thrown at it and files it, six slots, each slot's lamp lit sand when full; full, it
 # rolls off to its post box. lazy tongs on its top corners (brass scissor arms, rust vanished
 # on the wine wood; 6 px folded, 30 out) reach and grab: their bars cross across the arm, so

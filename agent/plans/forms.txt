@@ -1,0 +1,99 @@
+plan forms: what the open form jobs still need (morph scores, resources, art lessons). The
+user's picks: kb/design/forms.txt; built: player/Player/Form.zig, fight/forms/, audio/kit.zig
+(the code wins where this differs).
+
+what keeps the forms apart (the concept round 2026-12-04; the user picked along it)
+- movement: wolf all fours, fast, a long dash; cyborg a dash that hits; vampire a dash that
+  cannot be hit; leopard a bound that dodges and zig-zags.
+- attack: wolf slow wide claws and a committed pounce; cyborg the saber chain with a parry (the
+  only form that parries); vampire low damage talons and the hand drain; leopard the longest
+  fast chain with a retracted claw finisher.
+- resource, one shared gauge, its own behaviour per form (proposed, not built): wolf a time;
+  cyborg heat, an action budget (thruster 12 %, cannon 15 %, punch 20 %, standing 0.2 a tick,
+  vents 1/3 a tick while it walks; empty locks the arm 3 s with a hiss, no forced change);
+  vampire blood, sustain by hitting (0.6 a tick, each drain and rend restores a chunk, a hit taken
+  stops the refill a moment); leopard focus, sustain by not being hit (~70 s by time, a hit taken
+  costs 10 %, an attack dodged in the bound gives 5 %).
+- pace and sound: cyborg a deliberate machine rhythm (relay clacks, servo whine an octave off the
+  mobs, a piston chunk on every jab; steam off the arm, exhaust puffs, no sparks as the main
+  thing); vampire slippery and patient (breath and cloth, no footfall weight; low pale mist, cloth
+  wisps; no fire, no bats as particles); leopard quick (soft pad thumps, a tail swish, a rare saw
+  rasp, no claw clicks; dust rings at each bound, fur motes); wolf brute.
+- silhouette: the wolf hunched and big, the cyborg the player with a machine arm, the vampire a
+  coat, the leopard tall and lean with a spotted coat and a visible tail.
+- later, as tree nodes: the leopard's stalk (spot range halved, silent steps); the cyborg's hover
+  skim over shallows and ledges.
+
+morphs (the user 2026-12-04: "much better morph effects and morphed sound effects for every least
+small detail"; 2026-12-06: every morph in and back far more detailed, frames, particles, light
+and screen effects, its own extravagant sound per case; the vampire change ~70 ticks so it is
+felt; order vampire, then wolf, cyborg, leopard)
+- settled by the wolf pass: steps stay the surface's with the form's body layered on top (a kit
+  row and a few layers per form); the change is a score of cues (tick, sound, particles, light,
+  shake, hud pulse); new sounds append at the end of the Sfx enum (ambience one shots seed their
+  jitter by enum index); every sound a click and loudness test line; a change light never from
+  above, never a ring of rays; shake stays 1 px; form to form plays out then in, the light
+  carries over (no double flash), the hud sign swaps.
+- not built: the gauge as a per px fill with a lag trail and a flash like stamina; the form's
+  sign in the weapon sign's slot; change strips per facing (blender morph shots, px rasterize,
+  judge; ends the facing snap).
+- loudness (momentary lufs against a human step on grass): wolf step +1, cyborg +1, vampire -3,
+  leopard -5; the change's loudest cue at the howl's level; gauge ticks -12; idle breath -12;
+  every kit layer 3-6 lu under its step.
+- cyborg in, 40 ticks: t0 the arm's plates unlock (3 relay clacks, pulse 12.5 % 1.1 khz 6 ms, 40
+  ms apart), a vent puff; t10 servo spin up (pulse 12.5 % 180 -> 900 hz 0.3 s, tremolo 30 hz, an
+  octave from the mob whines); t20 plates seat (two metal tinks, triangle 1180 hz detune 1758
+  cents, pitched up 3); t28 the lens boots, 3 red blinks (a red point light radius 6 at night, on
+  2 ticks off 3) and a rising blip; t36 a power chord (pulse 25 % 220 + detune 702 cents, 0.2 s), a
+  1 px shake, 4 sparks at the arm; the gauge fill flickers in (2 on, 1 off). Out: servo spin down,
+  the clacks reversed, a vent sigh, the lens dies with a falling blip. Kit: boot plate clank on
+  the armored side (the tink pitched -8, 20 ms), a servo tick on the arm side's step (pulse 12.5 %
+  1.4 khz 8 ms, -14 lu); thruster a jet burst (noise 2 -> 6 khz 0.15 s over an 80 hz hum), 3
+  exhaust puffs, a skid; swings the saber hum -2 over an arm servo whir; jabs a piston chunk
+  (triangle 140 -> 70 hz 30 ms + noise tick); hits given sizzle and a dull clank; parry the clang
+  -2 with a ring tail; hurt a dent (triangle 300 -> 180 hz 50 ms) and the human grunt -2; tired a
+  vent hiss and a steam puff; idle a faint hum every 4 s, a relay click 1 in 8 idles. The lens is
+  its night light (radius 20, red, a 1 tick flicker every few s); rain hisses on the arm 1 in 40
+  ticks. Open: does the lens light replace the lantern?
+- vampire in: t0 the heartbeat, 2 beats and the third missing; t8 the coat rises (cloth flutter,
+  noise 1.2 khz soft 0.3 tremolo 22 hz swelling), mist pools at the feet (sky / snow blobs, slow,
+  low, 24 ticks); t20 a cold inhale reversed (noise 400 -> 1.8 khz then a cut); t30 the eyes light
+  (red unlit dots), the collar flares with a cloth snap (noise 3 khz 15 ms); t36 the mist drains
+  outward; the lantern fades out. Out: the heartbeat returns (1, then 2), a breath out. Kit: steps
+  the human's -3 lu soft 0.6, a coat swish every second step; running coat flaps; the mist step a
+  breathy swell and a cut, no landing; talons a thin high swish (noise 9 -> 12 khz, 50 ms) and a
+  cloth snap; the drain a hum siphon (pulse 12.5 % 220 hz, 6 hz tremolo) rising as it heals; hurt
+  a hiss, never a grunt; tired silent; idle no breath. No breath fog ever; by day faint smoke off
+  the shoulders 1 in 20 ticks; quietest on wood; open: its sun shadow a step lighter (a shadow
+  strength per sprite).
+- leopard in: t0 a crouch and a chuff (noise 600 hz soft 0.25, two puffs); t10 the spots come in
+  with a fur ripple (noise 8 khz tremolo 30 hz); t20 the tail lashes (noise 5 -> 2 khz 40 ms); t28
+  claws slide out (a soft tick pair); t34 the stance: a quiet saw rasp (pulse 12.5 % 95 hz with
+  noise, 3 strokes), eyes light (sand radius 6 at night), a small dust ring. Kit: steps -5 lu pitch
+  -1 soft 0.5, no claw clicks; a pad thump at each bound, a scrabble at the push, a tail swish;
+  a punch thump (noise 400 -> 150 hz 40 ms + triangle 110 hz 30 ms), kicks lower; hurt a cat hiss
+  (noise 4 -> 7 khz, 0.12 s) into a snarl; tired a chuff pair; idle a tail flick, a rasp 1 in 10;
+  paw prints rounder than the wolf's, no claw dots.
+
+art lessons (rounds 2026-12-03..06; study, the user's verdicts in taste.txt)
+- a lining needs its proxy shade center behind it (the shell() helper) or a cape's inside shades
+  dark; a fan collar stands wider than the head and sits back, or it hides the head from behind;
+  black hair on a navy collar merges from behind (a sheen ramp); wing points read as a hood with
+  ears or horns until at ear height tilted out; a flare by arms alone is a t-pose (wings are parts
+  on the upper arms); fangs need 2 px; the player's back hair, spikes and sideburns cross a collar
+  from behind and draw a face, hidden in up shots; collar colours that failed: pink over purple,
+  plain purple (melts into navy at 1x), rust (brown beside the wine).
+- the cyborg arm: soft spheres in orange read as flesh or a belly; flat boxes give a hard light
+  edge per plane; base 0.45 (0.5 gold, 0.4 muddy); from the side a hanging near arm reads as a
+  belly (the side idle holds the fist at the waist). Failed arm colours: green (hollow), crimson
+  (merges with the cape; red and white is Zero's), navy darks, ink or wine sides (melts into the
+  outline), peach tops (a skin fist); a lime lens reads alien; pink lit planes on navy read candy;
+  a chest plate is murky. A glow's px grade reads as pillow (no outline, bright core): judge beams
+  by eye. Next if reopened: a 2x2 saturated lens with a dark ring and a flicker, a saturated blade
+  edge and hilt glow, the hit arc joined to the tip, a drawn cape notch.
+- measured heights: player 22-23 px, wolf 29-31, vampire h 24-26.
+- references (study only): ct caped knight from behind, the cape ~46 % of opaque px, shoulders ~16
+  px flaring to ~40 at the hem, 4 shades + ink; mmx sigma ink 33 %, cape 3 reds 31 %, the lining
+  only in the front opening; ff6 setzer ink 41 %, 11 colours; mmx X idle 481 px, ink 39 %, the
+  darkest blue the largest fill (19 %), white 2.3 %; a plate is 3 shades plus at most one 2-3 px
+  white spec upper left, ink seams every 4-7 px; Zero ~680 px, outline 43 %.

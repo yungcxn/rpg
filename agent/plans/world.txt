@@ -1,0 +1,121 @@
+plan world: how the world grows (style, sizes, composition) and the tools the human uses in
+it (jobs human-tools, puzzle-tools, later-world, night-readability, wind-drift). The user's picks:
+kb/design/world.txt and kb/design/forms.txt (human); the code says the engine facts.
+
+the user's words (2026-12-03): "way more immersion on worldbuilding especially the houses need to
+be not a single sprite but huge and be composed of sprite parts ... no lore or npcs for now, but
+you may add enemies and way more props"; "immersive flower fields and more plant and flower
+variety in my style, also wood and tree variety"; "grass is also a bit chunky, no variety, bigger
+or smaller fields with better fade"; "the roads are way too small and no variety there".
+
+the user's style, measured (what everything new sits beside)
+- tree 4,11: 31x64 px, a crown of 3-4 lobes of 10-14 px, a 1 px ink outline all round and at the
+  crown / trunk joint; foliage ramp navy < green < lime < sand (sand crescents at each lobe's upper
+  left, navy branch lines through the middle), bark ink < wine < rust plus navy (1 px vertical
+  wine grooves); a 32 px root flare. Dense forest 6,11: the same lobes stacked, trunks between.
+- sunflower 0,11: ink on head and stem, orange and sand petals round a wine and rust disk, 3-4 px
+  leaf blobs, a glowing head. Ground flora: no ink, 1-2 colours, 1 px green strokes, a sprout a
+  green v, 3x3 flower heads on 1 px stems 4-6 px tall.
+- the path: a sand base with 2-4 px orange dashes, a 1-2 px rust lip and a 1 px green rim,
+  wobbling inside the tile; the ring cliff rust and wine blocks, ink face shadows, a grass lip.
+- so: standing flora is inked, lobed, 3-4 step ramps, lit upper left; ground flora is uninked
+  strokes and tiny heads; colour stays an accent. What blocks has ink and a shadow, what you walk
+  over has none.
+
+sizes (the oblique view: ground depth and height 1:1; a building rendered at tilt 1 has elevation
+= z; screen height = wall + depth, + chimney, + the gable rise for a gable facing the viewer)
+- real meters beside the player's rig (the player ~1.75 m, doors ~2 m, a storey ~2.7 m).
+- references: alttp kakariko houses 6x5 tiles, 3.3-4.4x link; secret of mana potos houses 3.5-4.5x
+  the hero, a sheared shadow band a tile wide east, every house in dressing (beds, stepping
+  stones, barrels, a fruit tree, split log fences).
+- cottage 6x4 footprint, ~110 px on screen (ridge 72, fits max_lift 80); long farmhouse 10x5 (two
+  storeys need max_lift toward 127); barn gable end on 8x5, 9.5 tiles tall; shed and lean-to 3x3 as
+  parts beside a house; old world: substation hut 5x4, bus shelter 4x2, container 6x2.5, a water
+  tower on 3x3 (top at most 127 px up), a windpump.
+- a cottage fills 60 % of the view's height: one landmark (barn, tower) a region, cottages in twos
+  or threes with gardens, not a town.
+
+composition
+- every view (20x11 tiles) gets one framing mass (forest edge, cliff, water, a house with its
+  garden, a field block) over 25-50 % of it, an open walkable space and 2-4 clusters; the commonest
+  colour under ~45 % of a view (the first world 77 %, alttp median 34 %).
+- clusters in odd counts, one big piece and 2-4 satellites, uneven, off the tile grid; per view 6-12
+  standing props in 2-4 clusters, 30-60 flat decals clustered, one landmark per 4-6 views; trees in
+  overlapping groups, a forest reads as a mass (the user 2026-12-06).
+- paths with wear: wider at doors, gates and junctions, narrowing into footpaths, ruts, frayed
+  edges, puddles in low spots, desire lines; fences along field edges with gaps, a broken rail, a
+  leaning post, a gate where a path crosses; field stone walls in the north.
+- every boundary gets a band: tufts and stones at dirt, reeds at water, undergrowth at the forest,
+  scree at a cliff foot, grass lips on cliff tops.
+- no identical neighbours: 2-4 variants per prop plus flip and whole ramp swaps, picked by hash.
+- history without lore: arrangements that imply events (a car through a fence, a path worn to the
+  vending machine, the lamp line along the old road, a farm the meadow took back, a pylon fallen
+  across a field).
+- immersion: layers each with their own scale of detail (ground < decals < props < crowns and
+  roofs); small motion everywhere (sway in waves, petals on gusts, water shimmer, chimney smoke,
+  birds lifting off wires, insects over flowers); light (prop shadows, warm windows with a pool at
+  night, lamps along the road, dappled shade); sound tied to place (bees, frogs and reeds, a barn
+  creak, the cable hum); a skyline of landmarks so places are found by sight.
+- a map change: scenarios teleport to fixed tiles (tests/sim/*.txt): check them; every golden
+  image changes, one planned bless round; world tests: every road end meets a road, a door or the
+  map edge, places stay reachable, the commonest colour under ~45 %.
+
+human tools (picked 2026-12-04; no traversal: grapple, climb, jump, glide all out)
+- Ram Boots: a charged run shove that breaks wood and thin metal, stuns on a bonk.
+- Pop Caps: timed small blasts that crack brick and concrete and set off fuse lines.
+- fire: lights fuses and torches, burns brambles and webs.
+- the user: the first brainstorm was "lame": elements and puzzle tools each get their own deeper
+  concept round.
+
+puzzle tools (concept 2026-12-04, postponed: the user assesses later). Why: a great tool relabels
+what is already in the room (the hookshot makes every post a target); one rule with a relation
+inside (portal, talos, baba); knowledge can be the tool (outer wilds, tunic); mundane tools react
+to the world's own systems (lethal company). Each ties to a system the game has. Limits: no tool
+moves the human, no tunes, nothing honored; only old world machines obey (wild creatures and
+bosses ignore); combo partners of Ram Boots, Pop Caps and fire.
+- Sign Wrench: unbolts road signs and bolts them onto any post; old machines in reach obey them as
+  law. L1 STOP and arrows, reach 3; L2 NO ENTRY (machines path round) and YIELD (wait while the
+  human is in sight), signs turn; L3 a spray can strikes a sign out and inverts it (a struck NO
+  ENTRY pulls machines in), two signs a post. 6-8 px pictograms, an obeying mob shows a tiny sign.
+- Splice Leads: cables joining a machine's output (a windmill turning, a mob's lamp eye lit while
+  it sees you, a vane, a day lamp, a plate) to an input (doors, lifts, conveyors, lamps, a
+  sleeping mob's wake). L1 one lead 6 tiles; L2 two leads and an inverter; L3 a latch, 12 tiles, a
+  pulse runs visibly. The biggest systems cost: build last.
+- Post Stamp: a courier's franking stamp (Wren's sister); stamped objects ride the old post network
+  (wall tubes, sorting arms, a hook line) to the box with that mark (a stamped lit Pop Cap into a
+  sealed room). L2 three marks, big parcels; L3 stunned or tucked mobs, return to sender. Network
+  art in many places.
+- Storm Kite: flies downwind on a line from the hand, carries a hook, an ember or a Pop Cap over
+  walls and water, ties off to a post; its shadow can draw the tripod's laser. L1 6 tiles, a hook
+  yanks levers; L2 10 tiles, a payload; L3 45 degrees off the wind, catches a storm strike down the
+  line. Indoors needs drafts.
+- Fence Reel: stakes and tape; animals and machines treat the line as a wall, the human steps over.
+  L1 twine (grazers and the herd respect it, mobs trample it); L2 electric tape (machines too, a
+  touch stuns); L3 a ratchet post tightens a closed loop, dragging everything to its middle.
+- Flour Puff: a pale cloud shows the invisible (beams, drafts, wind, footsteps, live current). L1 a
+  2 tile puff, 4 s; L2 a thrown sack, flour keeps prints (patrol routes, a hatch where steps stop);
+  L3 iron filings line up on live current. Flour plus fire is a dust blast. Rooms must hint where.
+- Reel Recorder: records one world sound and plays it back where set down; mobs react as if real
+  (the collie's whistle drives its own herd). L2 a delay, two slots; L3 reverse play does the
+  reverse (an alarm backwards calms a mob to sleep). World sounds only; a visible ring for sound off.
+- Wreck Fob: wakes wrecked cars in range: L1 blink and unlock (caches); L2 alarm (draws mobs 6 s) and
+  lights (a cone that stuns lamp eyed mobs); L3 the starter creeps the car 4 tiles (never riding).
+- Scarecrow: a straw stand-in in the human's old coat that mobs take for the human (plates, sight
+  lines, aggro, across the forms: set up as the human, morph, it keeps working). L2 holds the
+  lantern or a Scare 'em; L3 a wind-up key walks your last 5 s path. A farm tool nobody honors; mobs
+  see through it after a timer.
+- Rubbing Sheets: charcoal rubbings of raised surfaces kept and overlaid (a manhole's town plan
+  laid on the land shows the drain); pictures only, a knowledge gate. Needs overlay ui.
+- Sighting Rods: two striped rods; the line through them runs to the view's edge; where survey lines
+  cross lies a hatch. Shines only with the map screen (later).
+- combos: Sign Wrench + Splice Leads + Scarecrow (a STOP parks the patrol, a lead clips its eye to the
+  vault door, the scarecrow feeds its gaze); kite + flour + leads (flour shows a dead socket's wire,
+  the kite catches a strike, a lead carries it); stamp + recorder + fence (a reversed alarm posted
+  into a fenced pen of mobs).
+- recommended six, in find order: Flour Puff, Fence Reel, Sign Wrench, Storm Kite, Scarecrow,
+  Splice Leads (six verbs: seeing, territory, rules, wind, identity, cause and effect); then Reel
+  Recorder and Post Stamp; then Wreck Fob, Rubbing Sheets, Sighting Rods.
+- risks: 1 px lines (leads, tape, kite line) beside grass hatching need a look test; signs, fences
+  and decoys can trivialize fights (only old machines obey, plus timers); a six tool ring cycles
+  slowly. Open: right hand (human only, so setups outlast a morph) or the left ring? sign law for
+  every old machine or marked kinds only? the tripod's laser tracks the first target or is blocked?

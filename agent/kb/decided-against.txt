@@ -1,7 +1,7 @@
 decided against: ideas looked at and not picked, one why line each (the user 2026-12-06:
 unpicked ideas live here, not open in the kb). Reopen only with a new reason.
 
-enemy seeds (kb/enemy-concepts.txt, 2026-12-03)
+enemy seeds (plans/mobs.txt, 2026-12-03)
 - sower (seed drill, thorn hedges): lasting hedges grief a small map; dynamic solid tiles.
 - repeller (ultrasonic, crickets hush): its tell is sound only; the invisible stalker is a trope.
 - lightning rod: storms are rare, too little play; a rare storm event later.
@@ -28,7 +28,7 @@ enemy seeds (kb/enemy-concepts.txt, 2026-12-03)
 - lyre (records and replays your moves): a mechanic, not a creature living its own life (the
   user's design.txt pick left it out).
 
-death screen concepts (kb/death-screen.txt, 2026-12-04; the user took still air)
+death screen concepts (plans/ui.txt, 2026-12-04; the user took still air)
 - after hours (the day goes on without you): richest, costs the most.
 - last light (night falls where you lie): a fade to black in disguise, eyes in the dark a
   cartoon gag. red on the wind (the cape flies home): journey and flower own cloth on the wind.
@@ -42,12 +42,12 @@ tripod beam drawing (sight stalker spec, 2026-12-04): one sprite a pixel (~200 a
 line primitive (an engine change for one enemy) rejected; chunks of beam cells that start on
 the exact line pixel (error under 1 px, <= 11 sprites a 160 px beam) picked.
 
-morph sound kit (kb/morph-detail.txt, 2026-12-04; the user took kit A)
+morph sound kit (plans/forms.txt, 2026-12-04; the user took kit A)
 - kit B, own sounds per form per event: form x surface x foot = 40+ sounds for steps alone.
 - forced change back costs: B the human stands winded 30 ticks (no stamina regen; stays open
   for a feel test), C stamina to 0.
 
-hands options not picked (kb/hands-tree.txt q1-q7, 2026-12-04; the user took the agent's rec)
+hands options not picked (plans/ui.txt q1-q7, 2026-12-04; the user took the agent's rec)
 - q1 b: the weapon plus a held special both live in the left hand: a sixth hand key, two things
   drawn in one hand; a (one ring, the torch trade at night) picked.
 - q2 b: a ring of up to 4 kinds picked in the bag (souls quick slots): pays only at 6+ kinds.
@@ -59,7 +59,7 @@ hands options not picked (kb/hands-tree.txt q1-q7, 2026-12-04; the user took the
 - q7 a: no respec (punishes trying late forms); c: a rare found item resets a branch (a fourth
   find); b free respec at the well picked: the limit is the enhancer count, not the undo.
 
-mob specialties not picked (kb/mob-specialties.txt, 2026-12-05; the user took the A picks)
+mob specialties not picked (plans/mobs.txt, 2026-12-05; the user took the A picks)
 - grazer Startle (hit from behind or grazing, it bolts along its facing): close to Turnabout.
 - crab Lopsided (the big claw shields a side, slow pivot): overlaps Turnabout.
 - collie The Eye (frozen while faced, drives at your back): Shed picked.
@@ -68,7 +68,7 @@ mob specialties not picked (kb/mob-specialties.txt, 2026-12-05; the user took th
 - pigeonhole Mis-Sort (one kind per slot row, a wrong kind jams it): a 2x2 slot lamp may not tell
   three kinds apart at 1x.
 
-generic features not picked (kb/features.txt, 2026-12-04; answers in that file)
+generic features not picked (plans/ui.txt, 2026-12-04; answers in that file)
 - lock on: a hard lock on a key and R3 (souls) not now; the soft assist picked (a hard lock for
   big creatures stays the agent's later idea).
 - progression: a souls currency from machines buying levels; zelda pieces plus the tree picked.

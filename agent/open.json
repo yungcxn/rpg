@@ -257,8 +257,8 @@
           "state": "running",
           "notes": [
             "decided 2026-12-11 (kb/design/dev.txt agent/ stays lean): plans/, hard-rules, design/",
-            "done: web, spots, drafts, workfiles, playbooks, design split (refs remapped)",
-            "left: plans (+ideas), kb cut tiny, leopard rounds, provenance, README index, lint"
+            "done: web, spots, drafts, workfiles, playbooks, design, plans/, kb art and sound, index",
+            "left: kb/FIXME.txt cuts, workfiles leopard rounds, the docs lint (agent/FIXME.txt)"
           ]
         },
         {
@@ -333,9 +333,9 @@
           "title": "vampire moves in the game: drain, river, shield, bat swarm, levels",
           "state": "ready",
           "notes": [
-            "previews only so far (vampire/kits.py mockups); verdicts kb/forms-plan.txt, taste 12-04/05",
+            "previews only so far (vampire/kits.py mockups); verdicts plans/forms.txt, taste 12-04/05",
             "the form is in (morph-vampire merged); it has no weapon (Form.weapon null)",
-            "the cyborg-3 dash sound kept for its bat or change sounds (sfx-design.txt)"
+            "the cyborg-3 dash sound kept for its bat or change sounds (kb/sound.txt)"
           ]
         },
         {
@@ -370,9 +370,9 @@
           "title": "vampire kb lines that disagree with kb/design/forms.txt",
           "state": "idea",
           "notes": [
-            "forms-plan.txt: no bats; design/forms.txt (later): a bat swarm, and the tree has swarm_2",
-            "faces: red since lane vampire-eyes (2026-12-07), morphs.txt and death-screen.txt too",
-            "morphs.txt: sand or orange eyes, the drain grab latch; the user dropped the latch"
+            "plans/forms.txt: no bats; design/forms.txt (later): a bat swarm, and the tree has swarm_2",
+            "faces: red since lane vampire-eyes (2026-12-07), plans/forms.txt and plans/ui.txt too",
+            "plans/forms.txt: sand or orange eyes, the drain grab latch; the user dropped the latch"
           ]
         }
       ]
@@ -391,7 +391,7 @@
           "title": "cyborg morph in detail, in and back, effects and sounds",
           "state": "ready",
           "notes": [
-            "kb/morphs.txt morph decisions"
+            "plans/forms.txt morph decisions"
           ]
         },
         {
@@ -430,7 +430,7 @@
           "title": "leopard morph in detail, in and back, effects and sounds",
           "state": "ready",
           "notes": [
-            "kb/morphs.txt morph decisions"
+            "plans/forms.txt morph decisions"
           ]
         },
         {
@@ -476,7 +476,7 @@
           "title": "wolf morph in detail, in and back, effects and sounds",
           "state": "ready",
           "notes": [
-            "kb/morphs.txt morph decisions: the vampire round sets the bar"
+            "plans/forms.txt morph decisions: the vampire round sets the bar"
           ]
         },
         {
@@ -682,7 +682,7 @@
       "at": "2026-12-05 00:00",
       "after": [],
       "notes": [
-        "kb/death-screen.txt, kb/hands-tree.txt"
+        "plans/ui.txt, plans/ui.txt"
       ],
       "est": 180
     },
@@ -778,7 +778,7 @@
       "at": "2026-12-07 01:10",
       "after": [],
       "notes": [
-        "kb/mob-specialties.txt 279-305; check what specialties-art drew",
+        "plans/mobs.txt open from the built five; check what specialties-art drew",
         "audit agent/drafts/lost-work.txt"
       ],
       "est": 120
@@ -958,7 +958,7 @@
       "at": "2026-12-07 01:10",
       "after": [],
       "notes": [
-        "decided 2026-12-04 design/forms.txt human; detail in kb/puzzle-tools.txt",
+        "decided 2026-12-04 design/forms.txt human; detail in plans/world.txt",
         "audit agent/drafts/lost-work.txt"
       ],
       "est": 180
@@ -971,7 +971,7 @@
       "at": "2026-12-07 01:10",
       "after": [],
       "notes": [
-        "decided 2026-12-04 kb/features.txt 163-164",
+        "decided 2026-12-04 plans/ui.txt",
         "strips for human, wolf, cyborg, vampire, leopard",
         "audit agent/drafts/lost-work.txt"
       ],
@@ -1106,7 +1106,7 @@
           "title": "particle sounds: leaf shed ticks, spark and splash drops",
           "state": "idea",
           "notes": [
-            "plan in kb/ambience-plan.txt (not built): a sim event list per tick, poisson by kind",
+            "plan in plans/sound.txt (not built): a sim event list per tick, poisson by kind",
             "first ask which particles the user wants heard"
           ]
         }
@@ -1332,7 +1332,7 @@
           "notes": [
             "wolf claw blocks (20,46) and (74,46) 15x9 frames 0, 4 clear; pixel-art.txt free list stale",
             "cyborg-2 and pigeonhole both claimed rows 29-31 cols 0-35 (2026-12-06 merge)",
-            "sheet grew to 126 rows for pigeonhole down; kb/3d-pixel wolf pounce rows 29-31 stale"
+            "sheet grew to 126 rows for pigeonhole down; kb/art.txt wolf pounce rows 29-31 stale"
           ]
         },
         {
@@ -1485,7 +1485,7 @@
         },
         {
           "id": "morph-detail-stale",
-          "title": "kb/morph-detail.txt: plans vs the built cyborg, vampire, leopard kits",
+          "title": "plans/forms.txt: plans vs the built cyborg, vampire, leopard kits",
           "state": "idea",
           "notes": [
             "the plans (2026-12-04) predate the built kits (audio/kit.zig, forms/VampireChange.zig)",
@@ -1637,7 +1637,7 @@
           "title": "health in quarter hearts: Don't Stop and Short Fuse cost 1/4 and 3/4",
           "state": "idea",
           "notes": [
-            "kb/cards.txt: hearts are numbers inside (quarter hearts and less); code counts halves",
+            "plans/ui.txt: hearts are numbers inside (quarter hearts and less); code counts halves",
             "health.zig, hud hearts, lean Health.lean; then both gold perks"
           ]
         },
@@ -1837,7 +1837,7 @@
           "title": "the bag and cycle hold the new classes; drop combat.not_in_bag",
           "state": "ready",
           "notes": [
-            "hooks listed in agent/drafts/combat-spec.txt (Cycle in_hand, Bag arms)",
+            "hooks listed in plans/combat.txt (Cycle in_hand, Bag arms)",
             "held 12-07: the 4 classes draw the rusty blade; bag them with own looks"
           ]
         },
@@ -2018,7 +2018,7 @@
       "at": "2026-12-05 00:00",
       "after": [],
       "notes": [
-        "kb/puzzle-tools.txt"
+        "plans/world.txt"
       ],
       "postponed": "the user assesses later"
     },

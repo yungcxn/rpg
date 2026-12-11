@@ -182,9 +182,9 @@ const commands = [_]Command{
         .args = "<strip --cell WxH | frame.png... | sheet --rect x,y,w,h --frames N | --refs>",
         .help =
         \\changed px per frame step of a cycle (closed; colour or cover differs), min, median, max;
-        \\pass or over (exit 1) against the median of the reference cycles in kb/churn-refs.txt;
-        \\--rect cuts the first N blobs of a sheet region (png or gif) as aligned frames, --blobs
-        \\lists them, --refs re-measures the manifest (agent/tools/px/churn.zig)
+        \\pass or over (exit 1) against the median of the reference cycles in
+        \\agent/tools/px/churn-refs.txt; --rect cuts the first N blobs of a sheet region (png or
+        \\gif) as aligned frames, --blobs lists them, --refs re-measures the manifest
         ,
         .run = churn.command,
     },
