@@ -28,7 +28,7 @@ const crab = @import("scene/crab.zig");
 const collie = @import("scene/collie.zig");
 const banger = @import("scene/banger.zig");
 const kite = @import("scene/kite.zig");
-const robot = @import("scene/robot.zig");
+const mob = @import("scene/mob.zig");
 const fatigue = @import("scene/fatigue.zig");
 const status = @import("scene/status.zig");
 const ink = @import("scene/ink.zig");
@@ -116,7 +116,7 @@ pub fn sprites(
     thunder.add(&dyn, game);
     add_fire_circle(&dyn, game);
     add_dummy(&dyn, game, cam, view);
-    add_robots(&dyn, game, cam, view);
+    add_mobs(&dyn, game, cam, view);
     add_loose(&dyn, game, cam, view);
     add_things(&dyn, game, cam, view);
     add_fireflies(&dyn, game, look);
@@ -348,11 +348,11 @@ fn add_dummy(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
     if (cull.casts_in(sp, cam, view)) dyn.add(sp);
 }
 
-fn add_robots(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
-    for (0..game.robots.n) |i| {
-        if (game.robots.kind[i] == .tripod) {
+fn add_mobs(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+    for (0..game.mobs.n) |i| {
+        if (game.mobs.kind[i] == .tripod) {
             var chunks: [tripod.max_sprites]art.Sprite = undefined;
-            const r = &game.robots;
+            const r = &game.mobs;
             const n_chunks, const beam_key = tripod.beam_sprites(&chunks, r, i, game.tick);
             for (chunks[0..n_chunks]) |s| dyn.add_keyed(s, beam_key);
             const drawn = tripod.drawn(game, i);
@@ -363,18 +363,18 @@ fn add_robots(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void 
                 dyn.add_keyed(status.tinted(game, i, h), key + key_bias.tripod_head);
             }
             if (drawn.lens) |l| dyn.add_keyed(l, key + key_bias.tripod_lens);
-            robot.poise_bar(dyn, &game.robots, i, key);
-            fatigue.add(dyn, &game.robots, i, key, game.tick);
+            mob.poise_bar(dyn, &game.mobs, i, key);
+            fatigue.add(dyn, &game.mobs, i, key, game.tick);
             status.add(dyn, game, i, key);
             continue;
         }
-        const sp = status.tinted(game, i, robot.sprite(game, i));
+        const sp = status.tinted(game, i, mob.sprite(game, i));
         if (!cull.casts_in(sp, cam, view)) continue;
         dyn.add_keyed(sp, cull.feet(sp));
-        robot.poise_bar(dyn, &game.robots, i, cull.feet(sp));
-        fatigue.add(dyn, &game.robots, i, cull.feet(sp), game.tick);
+        mob.poise_bar(dyn, &game.mobs, i, cull.feet(sp));
+        fatigue.add(dyn, &game.mobs, i, cull.feet(sp), game.tick);
         status.add(dyn, game, i, cull.feet(sp));
-        if (game.robots.kind[i] == .kite) kite.add_flight(dyn, game, i);
+        if (game.mobs.kind[i] == .kite) kite.add_flight(dyn, game, i);
     }
 }
 
@@ -550,9 +550,9 @@ fn add_stress(out: []art.Sprite, count: u32, cam: [2]f32, view: [2]f32) usize {
 
 fn add_markers(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
     var n: usize = 0;
-    for (0..game.robots.n) |i| {
-        if (n == out.len or game.robots.kind[i] != .tripod) continue;
-        const s = tripod.marker(&game.robots, i, cam, view, game.tick) orelse continue;
+    for (0..game.mobs.n) |i| {
+        if (n == out.len or game.mobs.kind[i] != .tripod) continue;
+        const s = tripod.marker(&game.mobs, i, cam, view, game.tick) orelse continue;
         out[n] = s;
         n += 1;
     }
@@ -616,8 +616,8 @@ test "sprites: flat ground first, standing back to front, the hud last" {
 test "sprites: a kite in the cast reach keeps its shadow and wire dots in the order" {
     var g = Game.init(&world_mod.overworld);
     g.weather_forced = .{};
-    const kite_at = for (world_mod.overworld.robot_kinds, 0..) |kind, i| {
-        if (kind == .kite) break g.robots.middle(i);
+    const kite_at = for (world_mod.overworld.mob_kinds, 0..) |kind, i| {
+        if (kind == .kite) break g.mobs.middle(i);
     } else return error.NoKite;
     g.player.place(.{ kite_at[0] + 20, kite_at[1] - 26 });
     var buf: [2048]art.Sprite = undefined;
@@ -658,7 +658,7 @@ test {
     _ = clouds;
     _ = tree_menu;
     _ = binder;
-    _ = robot;
+    _ = mob;
     _ = fatigue;
     _ = @import("scene/vampire_eyes.zig");
     _ = @import("scene/wellchain.zig");

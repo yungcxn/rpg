@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const items = @import("../player/items.zig");
-const Decoy = @import("../machines/robots.zig").Decoy;
+const Decoy = @import("../entities/mobs/Mobs.zig").Decoy;
 const sfx = @import("../audio/sfx.zig");
 const Game = @import("../Game.zig");
 const Interact = @import("Interact.zig");
@@ -49,8 +49,8 @@ pub fn step(self: *Game) void {
 }
 
 // FIXME: two concerns: the player's carrying (lift, throw, shots, drops, bush cuts) and the
-// pigeonhole's grip on the player (Grip, grab, step_grip, go_to): the grip is that machine's
-// attack and belongs beside its Decoy (machines/robots) or its own Game/ file; Carry's five
+// pigeonhole's grip on the player (Grip, grab, step_grip, go_to): the grip is that mob's
+// attack and belongs beside its Decoy (mobs/mobs) or its own Game/ file; Carry's five
 // Game fields (carry, shot, grip, hold, drops) then fold into one Carry state
 /// the pigeonhole's post caught the player: lifted to its tongs, shaken, thrown along its facing
 pub const Grip = struct {
@@ -105,7 +105,7 @@ pub const Grip = struct {
 };
 
 pub fn grab(self: *Game, i: usize) void {
-    const r = &self.robots;
+    const r = &self.mobs;
     const g: Grip = .{ .by = @intCast(i), .from = self.player.pos, .dir = r.face[i] };
     r.state[i] = .recover;
     r.timer[i] = Grip.total + r.strike(i).recover;
@@ -122,7 +122,7 @@ pub fn grab(self: *Game, i: usize) void {
 fn step_grip(self: *Game) void {
     if (self.grip == null) return;
     const g = &self.grip.?;
-    const r = &self.robots;
+    const r = &self.mobs;
     const holding = r.alive(g.by) and r.state[g.by] == .recover;
     if (g.beat() != .fly and !holding) {
         g.tick = Grip.hoist_ticks + Grip.shake_ticks;
@@ -240,7 +240,7 @@ fn step_shot(self: *Game) void {
     s.z += s.vz;
     s.vz -= throw_gravity;
     const from = self.player.feet_middle();
-    for (0..self.robots.n) |r| if (Decoy.catches(&self.robots, r, s.pos, from) != null) {
+    for (0..self.mobs.n) |r| if (Decoy.catches(&self.mobs, r, s.pos, from) != null) {
         self.play_at(.pigeon_catch, s.pos[0]);
         self.shot = null;
         return;

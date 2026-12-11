@@ -155,7 +155,7 @@ test "the beats walked whole: held exactly freeze then trace, home once on the l
     var held: u32 = 0;
     var landings: u32 = 0;
     var last_traced: u8 = 0;
-    // every age the machine can reach, one step each, until it is none again
+    // every age the mob can reach, one step each, until it is none again
     while (r.beat() != .none) {
         r.step();
         counts.getPtr(r.beat()).* += 1;

@@ -5,7 +5,7 @@ const Sfx = @import("../sounds.zig").Sfx;
 
 const Seg = recipe.Seg;
 
-// per weapon class (combat.Weapon, by name): its swing, its blow on a robot, the ring of a
+// per weapon class (combat.Weapon, by name): its swing, its blow on a mob, the ring of a
 // blow a guard turns (null: the plain clink, the crab's own), and the swings of its own
 // motions (combat.Motion, by name) where they differ from the plain one
 pub const Pick = struct { swing: Sfx, hit: Sfx, clink: ?Sfx = null, motions: Motions = .{} };

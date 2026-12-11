@@ -2,7 +2,7 @@
 
 const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
-const robots_mod = @import("../../machines/robots.zig");
+const mobs_mod = @import("../../entities/mobs/Mobs.zig");
 const sfx = @import("../../audio/sfx.zig");
 const common = @import("frames.zig");
 const Dir = art.Dir;
@@ -25,17 +25,17 @@ pub const on_feet = common.feet_cells(
 
 pub fn sprite(game: *const Game, i: usize) art.Sprite {
     const banger_art = art.banger;
-    const robots = &game.robots;
-    const dir = art.facing(robots.face[i]);
+    const mobs = &game.mobs;
+    const dir = art.facing(mobs.face[i]);
     const tick = game.tick;
-    const timer = robots.timer[i];
+    const timer = mobs.timer[i];
     const braced = @backingInt(banger_art.Hiss.braced);
     const vent = @backingInt(banger_art.Bang.vent);
-    const hissing = robots.state[i] == .hiss;
+    const hissing = mobs.state[i] == .hiss;
     const snow = hissing and timer <= snow_ticks;
-    const anim: art.Strip, const frame: u32 = switch (robots.state[i]) {
+    const anim: art.Strip, const frame: u32 = switch (mobs.state[i]) {
         .patrol, .alert, .chase => .{ banger_art.walk.get(dir), tick / common.walk_ticks },
-        .brace => if (robots.quiet)
+        .brace => if (mobs.quiet)
             .{ banger_art.bang.get(dir), vent }
         else
             .{ banger_art.hiss.get(dir), braced },
@@ -45,7 +45,7 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
         },
         .bang => .{ banger_art.bang.get(dir), @backingInt(banger_art.Bang.bang) },
         .vent => .{ banger_art.bang.get(dir), vent },
-        .turn => turn(robots.row(i).blast.?.turn, timer, dir),
+        .turn => turn(mobs.row(i).blast.?.turn, timer, dir),
         .windup => .{ banger_art.shove.get(dir), @backingInt(banger_art.Shove.cock) },
         .lunge => .{ banger_art.shove.get(dir), @backingInt(banger_art.Shove.kick) },
         .recover => .{ banger_art.hiss.get(dir), braced },
@@ -59,10 +59,10 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
         .blind, .roll, .fetch, .file => unreachable,
     };
 
-    const pos = robots.pos[i];
+    const pos = mobs.pos[i];
     const shiver = hissing and !snow and tick / shiver_ticks % 2 == 1;
     const nudge: f32 = if (shiver) 1 else 0;
-    const x = pos[0] + robots.row(i).size / 2 - banger_art.w * tile_px / 2 + nudge;
+    const x = pos[0] + mobs.row(i).size / 2 - banger_art.w * tile_px / 2 + nudge;
     const cell = art.strip_cell(anim, frame);
     return art.feet_up(art.sprite(x, pos[1], cell, banger_art.w, 2), banger_art.feet_up);
 }

@@ -4,21 +4,21 @@ const std = @import("std");
 const art = @import("../art/art.zig");
 const combat = @import("../fight/combat.zig");
 const wellchain = @import("../fight/combat/wellchain.zig");
-const robots_mod = @import("../machines/robots.zig");
+const mobs_mod = @import("../entities/mobs/Mobs.zig");
 const Game = @import("../Game.zig");
 const Hits = @import("Hits.zig");
 const Carry = @import("Carry.zig");
-const Dummy = @import("Dummy.zig");
+const Dummy = @import("../entities/Dummy.zig");
 const Effects = @import("Effects.zig");
 
 const Wellchain = @This();
 
 // what a hooked thing does: a small one is reeled to the feet, a big one draws the player in
 pub const Size = enum { small, big };
-// FIXME: each machine's size class lives in a weapon file and Reach.zig reads it from here (as
-// does Uses.shies_light, Robots.step's falls switch): a size field in the creature row
-// (machines/robots), so every kind trait sits where the kind is defined
-pub const sizes = std.enums.EnumArray(robots_mod.Kind, Size).init(.{
+// FIXME: each mob's size class lives in a weapon file and Reach.zig reads it from here (as
+// does Uses.shies_light, Mobs.step's falls switch): a size field in the kind row
+// (mobs/mobs), so every kind trait sits where the kind is defined
+pub const sizes = std.enums.EnumArray(mobs_mod.Kind, Size).init(.{
     .grazer = .small,
     .crab = .big,
     .collie = .small,
@@ -28,11 +28,11 @@ pub const sizes = std.enums.EnumArray(robots_mod.Kind, Size).init(.{
     .pigeonhole = .big,
 });
 
-// FIXME: Shots.zig declares the same union (dummy, robot, object) with other int widths: one
+// FIXME: Shots.zig declares the same union (dummy, mob, object) with other int widths: one
 // hit Target in Hits.zig both use, and held_at's box middles beside it
-pub const Target = union(enum) { robot: u8, object: u16, dummy };
+pub const Target = union(enum) { mob: u8, object: u16, dummy };
 
-// px a reeled machine stops short of the feet, a leap short of what it leaps to (past half
+// px a reeled mob stops short of the feet, a leap short of what it leaps to (past half
 // their bodies), and the ticks a reeled one stays staggered at the feet
 pub const reel_gap = 6;
 pub const leap_gap = 4;
@@ -45,7 +45,7 @@ target: ?Target = null,
 stop: f32 = 0,
 // the hook took hold: the reel or the leap runs on it
 set: bool = false,
-// Wrecking ball (the chain's level 3 perk, kb/design.txt class perks): the machines the swung
+// Wrecking ball (the chain's level 3 perk, kb/design.txt class perks): the mobs the swung
 // catch has struck this round, and the ticks the flung one still flies
 struck: u16 = 0,
 flight: u8 = 0,
@@ -64,14 +64,14 @@ pub fn blade(game: *Game, box: ?[4]f32) ?[4]f32 {
     return p.reach_box(short);
 }
 
-// the nearest robot, the dummy, a pot or a rock the whole line meets; bushes it cuts through
+// the nearest mob, the dummy, a pot or a rock the whole line meets; bushes it cuts through
 fn aim(game: *Game, line: [4]f32) void {
     const w = &game.well;
     w.* = .{ .stop = game.player.spec().reach };
-    for (0..game.robots.n) |i| {
-        const body = game.robots.body_of(i);
-        if (!game.robots.alive(i) or !Hits.overlap(line, body)) continue;
-        nearer(game, .{ .robot = @intCast(i) }, body, 1);
+    for (0..game.mobs.n) |i| {
+        const body = game.mobs.body_of(i);
+        if (!game.mobs.alive(i) or !Hits.overlap(line, body)) continue;
+        nearer(game, .{ .mob = @intCast(i) }, body, 1);
     }
     const dummy = Dummy.body(game.world.dummy);
     if (Hits.overlap(line, dummy)) nearer(game, .dummy, dummy, 1);
@@ -83,7 +83,7 @@ fn aim(game: *Game, line: [4]f32) void {
 }
 
 // `thing` when its near edge is closer along the facing than the stop so far; `into` px past the
-// edge (a machine is struck, an object only touched so the blade never breaks it)
+// edge (a mob is struck, an object only touched so the blade never breaks it)
 fn nearer(game: *Game, thing: Target, box: [4]f32, into: f32) void {
     const px = out_to(game, box) + into;
     if (px >= game.well.stop) return;
@@ -124,7 +124,7 @@ pub fn step(game: *Game, box: ?[4]f32) void {
 }
 
 // px from the feet the catch swings round at, px a tick it is flung, the ticks it flies and
-// the hp each machine it strikes takes (the round's own)
+// the hp each mob it strikes takes (the round's own)
 pub const swing_px = 26;
 pub const fling_px = 4.5;
 pub const fling_ticks = 24;
@@ -137,20 +137,20 @@ fn swinging(game: *const Game) ?u8 {
     if (!game.well.set or !game.tree.has_class_art(.wellchain)) return null;
     const hold = game.well.target orelse return null;
     const i = switch (hold) {
-        .robot => |i| i,
+        .mob => |i| i,
         else => return null,
     };
-    return if (game.robots.alive(i)) i else null;
+    return if (game.mobs.alive(i)) i else null;
 }
 
-// the round carries the catch once round the feet from the facing, striking each machine it
+// the round carries the catch once round the feet from the facing, striking each mob it
 // meets; at the end of its swing it lets the catch fly along the facing
 fn swing_round(game: *Game, i: u8) void {
     const p = &game.player;
     const s = p.spec();
     const ticks = p.mode_ticks;
     const bit = @as(u16, 1) << @intCast(i);
-    game.swing.robots |= bit;
+    game.swing.mobs |= bit;
     const ahead = Game.facing_vec(p.dir);
     const start = std.math.atan2(ahead[1], ahead[0]);
     const share: f32 = if (ticks < s.windup) 0 else @as(f32, @floatFromInt(ticks - s.windup + 1)) /
@@ -158,10 +158,10 @@ fn swing_round(game: *Game, i: u8) void {
     const turn = start + std.math.tau * @min(share, 1);
     const feet = p.feet_middle();
     const to = [2]f32{ feet[0] + @cos(turn) * swing_px, feet[1] + @sin(turn) * swing_px };
-    const r = &game.robots;
+    const r = &game.mobs;
     // FIXME: this stepped reel (steps under half a tile until near) is Reach.zig rake's loop
-    // again (drag_step, drag_steps): one robots reel_to(i, to, step, steps) both call; sq and
-    // the hand distance are machines/robots/vec.zig distance
+    // again (drag_step, drag_steps): one mobs reel_to(i, to, step, steps) both call; sq and
+    // the hand distance are mobs/mobs/vec.zig distance
     // in steps under half a tile, so no wall is passed through
     for (0..swing_steps) |_| {
         const mid = r.middle(i);
@@ -184,24 +184,24 @@ fn fly(game: *Game) void {
     w.flight -= 1;
     const hold = w.target orelse return;
     const i = switch (hold) {
-        .robot => |i| i,
+        .mob => |i| i,
         else => return,
     };
-    if (game.robots.alive(i)) strike_near(game, i, combat.spec(.wellchain, .heavy2).damage);
+    if (game.mobs.alive(i)) strike_near(game, i, combat.spec(.wellchain, .heavy2).damage);
     if (w.flight == 0) w.* = .{};
 }
 
-// every other awake machine the catch's body meets takes a machine blow, once a swing
+// every other awake mob the catch's body meets takes a mob blow, once a swing
 fn strike_near(game: *Game, i: u8, harm: u8) void {
-    const r = &game.robots;
+    const r = &game.mobs;
     const body = r.body_of(i);
     for (0..r.n) |j| {
         const bit = @as(u16, 1) << @intCast(j);
         if (j == i or game.well.struck & bit != 0 or !r.alive(j)) continue;
         if (!Hits.overlap(body, r.body_of(j))) continue;
         game.well.struck |= bit;
-        Hits.machine_blow(game, j, harm, r.middle(i), Hits.crack_sparks);
-        game.play_at(.machine_clash, r.middle(j)[0]);
+        Hits.mob_blow(game, j, harm, r.middle(i), Hits.crack_sparks);
+        game.play_at(.mob_clash, r.middle(j)[0]);
     }
 }
 
@@ -217,10 +217,10 @@ fn take_hold(game: *Game) void {
     if (w.set or flown < w.stop) return;
     const hold = w.target orelse return;
     const into: combat.Move = switch (hold) {
-        .robot => |i| into: {
-            const struck = game.swing.robots & (@as(u16, 1) << @intCast(i)) != 0;
-            if (!struck or !game.robots.alive(i)) return;
-            break :into switch (sizes.get(game.robots.kind[i])) {
+        .mob => |i| into: {
+            const struck = game.swing.mobs & (@as(u16, 1) << @intCast(i)) != 0;
+            if (!struck or !game.mobs.alive(i)) return;
+            break :into switch (sizes.get(game.mobs.kind[i])) {
                 .small => .reel,
                 .big => .leap,
             };
@@ -260,7 +260,7 @@ fn fling_pot(game: *Game, i: u16) bool {
 // the middle of what the hook holds
 fn held_at(game: *const Game, hold: Target) [2]f32 {
     return switch (hold) {
-        .robot => |i| game.robots.middle(i),
+        .mob => |i| game.mobs.middle(i),
         .dummy => middle(Dummy.body(game.world.dummy)),
         .object => |i| middle(Hits.object_box(game.world.obj_pos[i])),
     };
@@ -270,21 +270,21 @@ fn middle(b: [4]f32) [2]f32 {
     return .{ b[0] + b[2] / 2, b[1] + b[3] / 2 };
 }
 
-// over the reel's active part the hooked machine comes in to a step past the feet
+// over the reel's active part the hooked mob comes in to a step past the feet
 fn reel(game: *Game) void {
     const p = &game.player;
     const s = p.spec();
     const hold = game.well.target orelse return;
     const i = switch (hold) {
-        .robot => |i| i,
+        .mob => |i| i,
         else => return,
     };
-    if (!game.robots.alive(i) or !s.out(p.mode_ticks)) return;
+    if (!game.mobs.alive(i) or !s.out(p.mode_ticks)) return;
     const feet = p.feet_middle();
-    const left = out_to(game, game.robots.body_of(i)) - reel_gap;
+    const left = out_to(game, game.mobs.body_of(i)) - reel_gap;
     const ticks_left: f32 = @floatFromInt(s.windup + s.active - p.mode_ticks);
     if (left <= 0) return;
-    game.robots.reel(i, feet, left / ticks_left, reeled_stagger, &game.solid);
+    game.mobs.reel(i, feet, left / ticks_left, reeled_stagger, &game.solid);
 }
 
 // over the leap's wind up the body rides the chain to just short of what it hooked
@@ -294,7 +294,7 @@ fn leap(game: *Game) void {
     if (p.mode_ticks >= s.windup) return;
     const hold = game.well.target orelse return;
     const box = switch (hold) {
-        .robot => |i| if (game.robots.alive(i)) game.robots.body_of(i) else return,
+        .mob => |i| if (game.mobs.alive(i)) game.mobs.body_of(i) else return,
         .dummy => Dummy.body(game.world.dummy),
         .object => |i| Hits.object_box(game.world.obj_pos[i]),
     };
@@ -321,7 +321,7 @@ pub fn head(game: *const Game) ?[2]f32 {
         else
             null,
         .charged => if (ticks >= s.windup) middle(p.reach_box(s)) else null,
-        .heavy2 => if (swinging(game)) |i| game.robots.middle(i) else null,
+        .heavy2 => if (swinging(game)) |i| game.mobs.middle(i) else null,
         else => null,
     };
 }
@@ -343,7 +343,7 @@ fn line_tip(game: *const Game) [2]f32 {
     };
 }
 
-// the reeled catch: a machine where it is dragged, a pot in its flight
+// the reeled catch: a mob where it is dragged, a pot in its flight
 fn caught_at(game: *const Game, hold: Target) [2]f32 {
     return switch (hold) {
         .object => {
@@ -368,10 +368,10 @@ const world_mod = @import("../land/world.zig");
 const util = @import("test_util.zig");
 const Player = @import("../player/Player.zig");
 
-fn wellchain_game(kind: robots_mod.Kind, dx: f32) Game {
+fn wellchain_game(kind: mobs_mod.Kind, dx: f32) Game {
     var g = Game.init_plain(&world_mod.overworld);
-    g.robots.kind[0] = kind;
-    _ = util.robot_target(&g, dx);
+    g.mobs.kind[0] = kind;
+    _ = util.mob_target(&g, dx);
     g.player.weapon = .wellchain;
     return g;
 }
@@ -384,23 +384,23 @@ fn run(g: *Game, ticks: usize) void {
     for (0..ticks) |_| g.step(.empty);
 }
 
-test "wellchain: the cast reels a small machine in to the feet, staggered" {
+test "wellchain: the cast reels a small mob in to the feet, staggered" {
     var g = wellchain_game(.grazer, 44);
-    const before = g.robots.middle(0)[0] - g.player.feet_middle()[0];
+    const before = g.mobs.middle(0)[0] - g.player.feet_middle()[0];
     hold_heavy(&g);
     var reeled = false;
     for (0..60) |_| {
         g.step(.empty);
         if (g.player.move == .reel) reeled = true;
     }
-    const after = g.robots.middle(0)[0] - g.player.feet_middle()[0];
+    const after = g.mobs.middle(0)[0] - g.player.feet_middle()[0];
     try t.expect(reeled);
     try t.expect(after < before - 16);
 }
 
-test "wellchain: the cast draws the player to a big machine, which stays put" {
+test "wellchain: the cast draws the player to a big mob, which stays put" {
     var g = wellchain_game(.banger, 44);
-    const home = g.robots.middle(0);
+    const home = g.mobs.middle(0);
     const from = g.player.feet_middle()[0];
     hold_heavy(&g);
     var leapt = false;
@@ -410,7 +410,7 @@ test "wellchain: the cast draws the player to a big machine, which stays put" {
     }
     try t.expect(leapt);
     try t.expect(g.player.feet_middle()[0] > from + 16);
-    try t.expectApproxEqAbs(home[1], g.robots.middle(0)[1], 4);
+    try t.expectApproxEqAbs(home[1], g.mobs.middle(0)[1], 4);
 }
 
 test "wellchain: a cast that meets nothing takes no hold" {
@@ -450,7 +450,7 @@ test "wellchain: the whirl hits all around the feet, behind too" {
     g.player.mode = .attack;
     g.player.mode_ticks = combat.spec(.wellchain, .whirl).windup;
     const box = g.player.sword_box().?;
-    try t.expect(Hits.overlap(box, g.robots.body_of(0)));
+    try t.expect(Hits.overlap(box, g.mobs.body_of(0)));
 }
 
 test "wellchain: the slam lands far ahead, not at the feet" {
@@ -459,12 +459,12 @@ test "wellchain: the slam lands far ahead, not at the feet" {
     g.player.mode = .attack;
     g.player.mode_ticks = combat.spec(.wellchain, .charged).windup;
     const box = g.player.sword_box().?;
-    try t.expect(!Hits.overlap(box, g.robots.body_of(0)));
+    try t.expect(!Hits.overlap(box, g.mobs.body_of(0)));
     try t.expect(box[0] > g.player.feet()[0] + 20);
 }
 
 fn below(g: *Game, kind: world_mod.Object, tiles: f32) [2]f32 {
-    g.robots.n = 0;
+    g.mobs.n = 0;
     g.player.weapon = .wellchain;
     const i = std.mem.indexOfScalar(world_mod.Object, g.world.obj_kind, kind).?;
     const p = g.world.obj_pos[i];
@@ -532,12 +532,12 @@ test "wellchain: the hook the game holds flies out along the line, then rides th
         g.step(.empty);
     }
     try t.expect(flew and g.player.move == .reel);
-    try t.expectApproxEqAbs(g.robots.middle(0)[0], head(&g).?[0], 0.01);
+    try t.expectApproxEqAbs(g.mobs.middle(0)[0], head(&g).?[0], 0.01);
 }
 
 test "wellchain: its own sounds: the lash and its clank, the hook taking hold, the slam landing" {
     var g = wellchain_game(.grazer, 30);
-    g.robots.hp[0] = 100;
+    g.mobs.hp[0] = 100;
     g.step(util.press(.attack));
     try t.expect(g.sounds.contains(.wellchain_lash));
     var heard = false;
@@ -567,11 +567,11 @@ test "wellchain: its own sounds: the lash and its clank, the hook taking hold, t
 test "wellchain: a catch knocked blind stays blind on the reel, a standing one staggers" {
     var g = wellchain_game(.grazer, 44);
     const feet = g.player.feet_middle();
-    g.robots.reel(0, feet, 2, reeled_stagger, &g.solid);
-    try t.expectEqual(robots_mod.State.stagger, g.robots.state[0]);
-    g.robots.state[0] = .blind;
-    g.robots.reel(0, feet, 2, reeled_stagger, &g.solid);
-    try t.expectEqual(robots_mod.State.blind, g.robots.state[0]);
+    g.mobs.reel(0, feet, 2, reeled_stagger, &g.solid);
+    try t.expectEqual(mobs_mod.State.stagger, g.mobs.state[0]);
+    g.mobs.state[0] = .blind;
+    g.mobs.reel(0, feet, 2, reeled_stagger, &g.solid);
+    try t.expectEqual(mobs_mod.State.blind, g.mobs.state[0]);
 }
 
 // a reeled grazer, then the heavy pressed in the reel: the round
@@ -584,8 +584,8 @@ fn reel_then_round(g: *Game) !void {
     try t.expectEqual(combat.Move.heavy2, g.player.move);
 }
 
-fn second_machine_above(g: *Game) void {
-    const r = &g.robots;
+fn second_mob_above(g: *Game) void {
+    const r = &g.mobs;
     r.n = 2;
     r.kind[1] = .crab;
     r.state[1] = .recover;
@@ -596,47 +596,47 @@ fn second_machine_above(g: *Game) void {
     r.pos[1] = .{ r.pos[1][0] + feet[0] - m[0], r.pos[1][1] + feet[1] - swing_px - m[1] };
 }
 
-test "wrecking ball: the round swings the reeled catch into a machine, then flings it" {
+test "wrecking ball: the round swings the reeled catch into a mob, then flings it" {
     var g = wellchain_game(.grazer, 44);
-    g.robots.hp[0] = 200;
+    g.mobs.hp[0] = 200;
     g.tree.set_blade_level(.wellchain, 3);
     try reel_then_round(&g);
-    second_machine_above(&g);
+    second_mob_above(&g);
     var clashed = false;
     var angles: u32 = 0;
-    var last = g.robots.middle(0);
+    var last = g.mobs.middle(0);
     const round = combat.spec(.wellchain, .heavy2);
     var released: ?f32 = null;
     for (0..60) |_| {
         if (g.player.move != .heavy2 or g.player.mode != .attack) break;
         if (g.player.mode_ticks == round.windup + round.active) {
-            released = g.robots.middle(0)[0] - g.player.feet_middle()[0];
+            released = g.mobs.middle(0)[0] - g.player.feet_middle()[0];
         }
         g.step(.empty);
-        clashed = clashed or g.sounds.contains(.machine_clash);
-        const now = g.robots.middle(0);
+        clashed = clashed or g.sounds.contains(.mob_clash);
+        const now = g.mobs.middle(0);
         if (@abs(now[0] - last[0]) + @abs(now[1] - last[1]) > 4) angles += 1;
         last = now;
     }
     try t.expect(clashed and g.well.struck & 0b10 != 0);
     try t.expect(angles >= 4);
     run(&g, 20);
-    try t.expect(g.robots.middle(0)[0] - g.player.feet_middle()[0] > released.? + 8);
+    try t.expect(g.mobs.middle(0)[0] - g.player.feet_middle()[0] > released.? + 8);
 }
 
 test "wrecking ball: without the perk the round leaves the catch where the reel put it" {
     var g = wellchain_game(.grazer, 44);
-    g.robots.hp[0] = 200;
+    g.mobs.hp[0] = 200;
     try reel_then_round(&g);
-    const at = g.robots.middle(0);
+    const at = g.mobs.middle(0);
     run(&g, 20);
-    const now = g.robots.middle(0);
+    const now = g.mobs.middle(0);
     try t.expect(@abs(now[1] - at[1]) < 6);
 }
 
 test "wellchain: a heavy pressed as the hook bites swings the round after the reel" {
     var g = wellchain_game(.grazer, 44);
-    g.robots.hp[0] = 200;
+    g.mobs.hp[0] = 200;
     hold_heavy(&g);
     for (0..60) |_| if (g.player.move != .reel) g.step(.empty);
     g.step(util.press(.heavy));

@@ -6,7 +6,7 @@ const Game = @import("../Game.zig");
 const particles = @import("../land/particles.zig");
 
 // every body breathes its scent into its tile once a cloud step (the player scent, the
-// creatures with a nose musk)
+// mobs with a nose musk)
 const breath = 1;
 // the vampire's mist step: mist where it passes each tick, and the wind carries the mist body
 // `mist_ride` times as fast as light things, at most half the dash's own speed
@@ -29,7 +29,7 @@ pub fn step(self: *Game) void {
     const beat = self.tick % Drift.step_ticks == 0;
     var bodies: Drift.Bodies = .empty;
     if (Drift.tile_at(me)) |t| bodies.set(t);
-    const r = &self.robots;
+    const r = &self.mobs;
     for (0..r.n) |i| {
         if (!r.alive(i)) continue;
         const f = r.feet(i);
@@ -61,10 +61,10 @@ pub fn mist_carry(self: *const Game) f32 {
     return std.math.clamp(blown * mist_ride, -most, most);
 }
 
-// each body's air for the robots' next turn; a lock counting at the player crackles when
+// each body's air for the mobs' next turn; a lock counting at the player crackles when
 // chaff first scatters it
 fn feel(self: *Game) void {
-    const r = &self.robots;
+    const r = &self.mobs;
     r.target_air = self.drift.air(self.player.feet_middle());
     for (0..r.n) |i| {
         const was = r.chaffed(i);
@@ -95,7 +95,7 @@ pub fn cut(self: *Game, box: [4]f32) void {
 
 // the bang blows its cone clear; its dust front settles at the cone's far edge
 pub fn bang(self: *Game, i: usize) void {
-    const r = &self.robots;
+    const r = &self.mobs;
     const b = r.row(i).blast.?;
     const m = r.middle(i);
     const tile: f32 = Drift.tile_px;

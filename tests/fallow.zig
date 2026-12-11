@@ -15,12 +15,12 @@ const landed = "tap attack\nstep 5\ntap attack\nstep 5\ntap attack\nstep 5\n" ++
     "tap heavy\nstep 8\ntap heavy\nstep 8\ntap heavy\nstep 8\ntap heavy\nstep 60\n";
 const clips = [_]wolf.Clip{
     .{ .name = "swings", .human = true, .script = draw ++ "level fallow 1\n" ++ chain },
-    .{ .name = "hits", .human = true, .at = .{ .machine = 20 }, .script = draw ++
+    .{ .name = "hits", .human = true, .at = .{ .mob = 20 }, .script = draw ++
         "level fallow 1\n" ++ landed },
-    // three stacks, then the machine walks off and the sap drips its hp away
-    .{ .name = "sap", .human = true, .at = .{ .machine = 20 }, .script = draw ++
+    // three stacks, then the mob walks off and the sap drips its hp away
+    .{ .name = "sap", .human = true, .at = .{ .mob = 20 }, .script = draw ++
         "level fallow 3\ntap attack\nstep 40\ntap attack\nstep 40\ntap attack\nstep 20\n" ++
-        "robot 0 recover 1\nstep 200\n" },
+        "mob 0 recover 1\nstep 200\n" },
 };
 
 pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {

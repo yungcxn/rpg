@@ -15,7 +15,7 @@ pub const chaff_whisk: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.06, .freq = 5200, .vol = 0.04, .vol_end = 0, .soft = 0.5 },
 };
 
-// an intake drawing twice through its grille: a machine's sniff, the second draw shorter
+// an intake drawing twice through its grille: a mob's sniff, the second draw shorter
 pub const sniff: []const Seg = &.{
     gust(1900, 0.07, 0.01, 0.1),
     gust(2100, 0.02, 0.1, 0.02),

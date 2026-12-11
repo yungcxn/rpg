@@ -13,7 +13,7 @@ pub const cells_n = w * h;
 pub const tile_px = grid.tile_px;
 
 // smoke, dust and mist hide (Smoked); chaff scatters a lock (Chaffed); scent is the player's,
-// the creatures downwind smell it (Tracked); musk is the creatures', only the wolf smells it
+// the mobs downwind smell it (Tracked); musk is the mobs', only the wolf smells it
 pub const Kind = enum(u3) { smoke, dust, mist, chaff, scent, musk };
 pub const kinds = std.enums.values(Kind).len;
 // a tile holds every kind's density in a nibble of one u32; the free slots stay 0

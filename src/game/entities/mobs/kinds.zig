@@ -1,7 +1,7 @@
-//! the creature rows of the robot kinds, checked at comptime
+//! the rows of the mob kinds, checked at comptime
 
 const std = @import("std");
-const sight = @import("../sight.zig");
+const sight = @import("sight.zig");
 const types = @import("types.zig");
 const Band = @import("../../land/Band.zig");
 
@@ -114,7 +114,7 @@ pub const Decoy = struct {
     knocked: f32,
 };
 
-pub const Creature = struct {
+pub const KindRow = struct {
     hp: u8,
     poise: u8,
     rest: u8,
@@ -139,13 +139,13 @@ pub const Creature = struct {
     winding: bool = false,
     decoy: ?Decoy = null,
 
-    pub fn attack(c: *const Creature, k: u8) *const Attack {
+    pub fn attack(c: *const KindRow, k: u8) *const Attack {
         if (k < c.attacks.len) return &c.attacks[k];
         return &c.guard.?.then;
     }
 };
 
-pub const grazer: Creature = .{
+pub const grazer: KindRow = .{
     .hp = 4,
     .poise = 2,
     .rest = 90,
@@ -223,13 +223,13 @@ const collie_drive: Attack = .{
     .curve = 0.7,
 };
 
-pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
-    .grazer = creature(.{
+pub const kinds = std.enums.EnumArray(Kind, KindRow).init(.{
+    .grazer = kind_row(.{
         .senses = .{ .nose = true },
         .herd = .member,
         .lawn = Lawn{ .lone_px = 56, .herd_px = 96, .brake = 30, .blind = 60, .turn_ticks = 12 },
     }),
-    .crab = creature(.{
+    .crab = kind_row(.{
         .hp = 10,
         .poise = 6,
         .back = 2,
@@ -250,7 +250,7 @@ pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
             .stun = 30,
         },
     }),
-    .collie = creature(.{
+    .collie = kind_row(.{
         .hp = 6,
         .poise = 3,
         .senses = .{ .spot = 88, .give_up = 160, .nose = true },
@@ -271,7 +271,7 @@ pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
             .recover = 30,
         },
     }),
-    .banger = creature(.{
+    .banger = kind_row(.{
         .hp = 10,
         .poise = 8,
         .size = 32,
@@ -283,7 +283,7 @@ pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
         .blast = banger_blast,
         .turnabout = Turnabout{ .side = 0.7 },
     }),
-    .tripod = creature(.{
+    .tripod = kind_row(.{
         .hp = 8,
         .poise = 5,
         .back = 2,
@@ -298,7 +298,7 @@ pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
         .beam = tripod_beam,
         .footing = Footing{ .legs = 2, .window = 90 },
     }),
-    .kite = creature(.{
+    .kite = kind_row(.{
         .hp = 6,
         .poise = 3,
         .senses = .{ .spot = 96, .give_up = 160 },
@@ -309,7 +309,7 @@ pub const creatures = std.enums.EnumArray(Kind, Creature).init(.{
         .run = 0.4,
         .winding = true,
     }),
-    .pigeonhole = creature(.{
+    .pigeonhole = kind_row(.{
         .hp = 9,
         .poise = 4,
         .back = 2,
@@ -419,8 +419,8 @@ const banger_blast: Blast = .{
     .ring_harm = 1,
 };
 
-pub fn creature(comptime deltas: anytype) Creature {
-    const c = over(Creature, grazer, deltas);
+pub fn kind_row(comptime deltas: anytype) KindRow {
+    const c = over(KindRow, grazer, deltas);
     if (c.hp == 0) @compileError("born down: hp 0");
     if (c.poise == 0 or c.rest == 0) @compileError("a poise bar or a rest of 0");
     if (c.back == 0) @compileError("a back that takes no poise");
@@ -526,7 +526,7 @@ fn over(comptime T: type, comptime from: T, comptime deltas: anytype) T {
     return out;
 }
 
-pub fn pick_for(comptime c: Creature, dist: f32) ?u8 {
+pub fn pick_for(comptime c: KindRow, dist: f32) ?u8 {
     inline for (c.attacks, 0..) |a, k| if (dist < a.reach) return k;
     return null;
 }

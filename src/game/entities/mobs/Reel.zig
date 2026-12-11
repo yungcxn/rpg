@@ -111,7 +111,7 @@ pub fn swept(r: Reel, from: [2]f32, a: f32, b: f32, at: [2]f32) bool {
     return past <= b - a;
 }
 
-/// the robot's wire phase and how far through it: the attack's timers drive the sweep
+/// the mob's wire phase and how far through it: the attack's timers drive the sweep
 pub fn phase_of(r: anytype, i: usize) struct { Phase, f32 } {
     const a = r.strike(i);
     const left: f32 = @floatFromInt(r.timer[i]);
@@ -127,7 +127,7 @@ pub fn face_angle(r: anytype, i: usize) f32 {
     return std.math.atan2(r.face[i][1], r.face[i][0]);
 }
 
-/// the robots' hook: the wire, sweeping, meets `at` within the tick's wedge (a tick either side,
+/// the mobs' hook: the wire, sweeping, meets `at` within the tick's wedge (a tick either side,
 /// so the timer's order in the tick never lets it skip a body)
 pub fn sweeps(r: anytype, i: usize, at: [2]f32) bool {
     if (r.state[i] != .lunge or r.reels[i].hold != .free) return false;
@@ -139,7 +139,7 @@ pub fn sweeps(r: anytype, i: usize, at: [2]f32) bool {
     return r.reels[i].swept(r.middle(i), a, b, at);
 }
 
-/// the robots' hook: a hit from behind (the crank's side) winds in, from the front pays out;
+/// the mobs' hook: a hit from behind (the crank's side) winds in, from the front pays out;
 /// a crack or a haul opens the reel for its hold
 pub fn wind(r: anytype, i: usize, behind: bool) ?Hit {
     const out = r.reels[i].hit(if (behind) .crank else .far);
@@ -282,9 +282,9 @@ test "two turns of direction crack and stall the drum, one way peens it after th
     try std.testing.expectEqual(notches - peen_after - 2, p.notch);
 }
 
-test "a reel robot winds from behind, pays out from the front, opens on a crack" {
-    const robots = @import("../robots.zig");
-    var r = robots.Robots.init(&.{.{ 64, 64 }}, &.{.kite});
+test "a reel mob winds from behind, pays out from the front, opens on a crack" {
+    const mobs = @import("Mobs.zig");
+    var r = mobs.Mobs.init(&.{.{ 64, 64 }}, &.{.kite});
     r.face[0] = .{ 1, 0 };
     const mid = r.middle(0);
     const behind = [2]f32{ mid[0] - 10, mid[1] };
@@ -320,8 +320,8 @@ test "the wire trails behind at rest, sweeps the facing's wedge only, and only o
 }
 
 test "a kite's sweep meets the player standing in front, not one behind the reel" {
-    const robots = @import("../robots.zig");
-    var r = robots.Robots.init(&.{.{ 64, 64 }}, &.{.kite});
+    const mobs = @import("Mobs.zig");
+    var r = mobs.Mobs.init(&.{.{ 64, 64 }}, &.{.kite});
     r.face[0] = .{ 1, 0 };
     r.state[0] = .lunge;
     const m = r.middle(0);

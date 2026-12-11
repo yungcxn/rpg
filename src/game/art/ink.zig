@@ -1,6 +1,6 @@
 //! where the sheet has ink, per tile and per pixel column: written by tools/ink.zig, read here
 
-// the robot tops, the glyph boxes and widths were pixel scans at comptime (12 s of every
+// the mob tops, the glyph boxes and widths were pixel scans at comptime (12 s of every
 // compile, kb/perf.txt 2026-12-06); the tool scans once per sheet change
 const std = @import("std");
 const blob = @import("blob");

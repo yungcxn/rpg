@@ -188,9 +188,18 @@
         {
           "id": "cx-st-mobs",
           "title": "machines/ and robots become mobs: folder, tables, rows, tripod, robots/ file names",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "machines FIXME.txt; Slots beside its tables; Fatigue to mobs/; view robot.zig too"
+          ]
+        },
+        {
+          "id": "cx-st-engine-game",
+          "title": "engine or game: move what a 2d top down game base needs into src/engine (short pass)",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-11: engine is the reusable game base, not only platform code; quick",
+            "list game files that hold no content or rule of this game (vec went in cx-st-mobs)"
           ]
         },
         {

@@ -16,7 +16,7 @@ const sfx = @import("../audio/sfx.zig");
 const ambience = @import("../audio/ambience.zig");
 const combat = @import("../fight/combat.zig");
 const particles = @import("../land/particles.zig");
-const tripod = @import("../machines/tripod.zig");
+const tripod = @import("../entities/mobs/tripod.zig");
 const Game = @import("../Game.zig");
 const Tree = @import("../player/tree.zig");
 const stamina_rest_ticks = Game.stamina_rest_ticks;
@@ -28,7 +28,7 @@ const impact_ticks = Game.impact_ticks;
 const util = @import("test_util.zig");
 const light1 = util.light1;
 const press = util.press;
-const robot_target = util.robot_target;
+const mob_target = util.mob_target;
 const until_lunge = util.until_lunge;
 const grazer = util.grazer;
 
@@ -187,10 +187,10 @@ test "the light chain spends stamina per hit; the heavy key swings heavy" {
 
 // FIXME: the arc and the hp half of this test is Thunder.zig's fork test again: keep the key's
 // cast and the mana here, the fork's reach there
-test "a fork leaps from the thunder scroll to a robot ahead at once; it costs mana" {
+test "a fork leaps from the thunder scroll to a mob ahead at once; it costs mana" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
-    _ = robot_target(&g, 40);
+    _ = mob_target(&g, 40);
     g.player.weapon = .thunder;
     g.step(press(.attack));
     try t.expectEqual(combat.Cast.fork, g.player.spec().cast);
@@ -199,23 +199,23 @@ test "a fork leaps from the thunder scroll to a robot ahead at once; it costs ma
     for (0..30) |_| {
         g.step(.empty);
         for (g.zaps.arcs) |a| arced = arced or a.live();
-        if (g.robots.hp[0] < grazer.hp) break;
+        if (g.mobs.hp[0] < grazer.hp) break;
     }
     try t.expect(arced);
-    try t.expectEqual(@as(u8, grazer.hp - 1), g.robots.hp[0]);
+    try t.expectEqual(@as(u8, grazer.hp - 1), g.mobs.hp[0]);
     try t.expectEqual(@as(usize, 0), g.shots.n);
 }
 
-test "blade hits fill mana; Wren takes more from robots" {
+test "blade hits fill mana; Wren takes more from mobs" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
-    _ = robot_target(&g, 26);
+    _ = mob_target(&g, 26);
     g.mana = 0;
     g.player.weapon = .wren;
     g.step(press(.attack));
     for (0..30) |_| g.step(.empty);
-    const dealt = combat.spec(.wren, .light1).damage + combat.classes.get(.wren).robot_bonus;
-    try t.expectEqual(@as(u8, grazer.hp - dealt), g.robots.hp[0]);
+    const dealt = combat.spec(.wren, .light1).damage + combat.classes.get(.wren).mob_bonus;
+    try t.expectEqual(@as(u8, grazer.hp - dealt), g.mobs.hp[0]);
     const dealt_f: f32 = @floatFromInt(dealt);
     try t.expectEqual(dealt_f * combat.mana_per_damage, g.mana);
 }
@@ -223,7 +223,7 @@ test "blade hits fill mana; Wren takes more from robots" {
 test "a blade level deals +1 and shows its next look, on its own class only" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
-    _ = robot_target(&g, 26);
+    _ = mob_target(&g, 26);
     g.tree.owned.insert(.blade_root);
     g.tree.owned.insert(.wren_rule);
     g.tree.owned.insert(.wren_art);
@@ -234,20 +234,20 @@ test "a blade level deals +1 and shows its next look, on its own class only" {
     g.player.weapon = .wren;
     g.step(press(.attack));
     for (0..30) |_| g.step(.empty);
-    const dealt = combat.spec(.wren, .light1).damage + combat.classes.get(.wren).robot_bonus + 2;
-    try t.expectEqual(@as(u8, grazer.hp - dealt), g.robots.hp[0]);
+    const dealt = combat.spec(.wren, .light1).damage + combat.classes.get(.wren).mob_bonus + 2;
+    try t.expectEqual(@as(u8, grazer.hp - dealt), g.mobs.hp[0]);
 }
 
 test "a level's damage is taken, not felt: a light stays a light in stop, shake and flash" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
-    _ = robot_target(&g, 20);
-    g.robots.hp[0] = 100;
-    _ = Hits.hit_robot(&g, 0, 1, 0, .{ 0, 0 }, .clank);
+    _ = mob_target(&g, 20);
+    g.mobs.hp[0] = 100;
+    _ = Hits.hit_mob(&g, 0, 1, 0, .{ 0, 0 }, .clank);
     const light = .{ g.hit_stop, g.shake };
     g.hit_stop = 0;
     g.shake = 0;
-    const taken = Hits.hit_machine(&g, 0, .push, 3, 2, 0, .{ 0, 0 }, .clank);
+    const taken = Hits.hit_mob_plain(&g, 0, .push, 3, 2, 0, .{ 0, 0 }, .clank);
     try t.expectEqual(@as(u8, 3), taken);
     try t.expectEqual(light, .{ g.hit_stop, g.shake });
     try t.expectEqual(@as(u8, 0), g.impact);
@@ -270,31 +270,31 @@ test "hit during a Bridgebreaker swing: hearts lost, the swing goes on; swaps ke
     try t.expectEqual(Player.Weapon.bridgebreaker, g.player.weapon);
 }
 
-test "juice: harder hits hold longer and flash; a robot going down bursts into scrap" {
+test "juice: harder hits hold longer and flash; a mob going down bursts into scrap" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
-    _ = robot_target(&g, 20);
-    g.robots.hp[0] = 100;
-    _ = Hits.hit_robot(&g, 0, 1, 0, .{ 0, 0 }, .clank);
+    _ = mob_target(&g, 20);
+    g.mobs.hp[0] = 100;
+    _ = Hits.hit_mob(&g, 0, 1, 0, .{ 0, 0 }, .clank);
     const light_stop = g.hit_stop;
     try t.expect(g.impact == 0 and g.sounds.contains(.clank));
-    _ = Hits.hit_robot(&g, 0, 3, 0, .{ 0, 0 }, .clank_heavy);
+    _ = Hits.hit_mob(&g, 0, 3, 0, .{ 0, 0 }, .clank_heavy);
     try t.expect(g.hit_stop > light_stop and g.impact == impact_ticks);
     try t.expect(g.sounds.contains(.clank_heavy));
     var oil: usize = 0;
     oil += g.parts.count(.oil);
     try t.expect(oil > 0);
-    g.robots.hp[0] = 1;
+    g.mobs.hp[0] = 1;
     g.impact = 0;
-    _ = Hits.hit_robot(&g, 0, 1, 0, .{ 0, 0 }, .clank);
-    try t.expect(!g.robots.alive(0) and g.impact == impact_ticks);
-    try t.expect(g.sounds.contains(.robot_down) and g.sounds.contains(.scrap));
+    _ = Hits.hit_mob(&g, 0, 1, 0, .{ 0, 0 }, .clank);
+    try t.expect(!g.mobs.alive(0) and g.impact == impact_ticks);
+    try t.expect(g.sounds.contains(.mob_down) and g.sounds.contains(.scrap));
     var scrap: usize = 0;
     scrap += g.parts.count(.scrap);
     try t.expect(scrap >= 6);
 }
 
-test "juice: each weapon swings and hits robots with its own sound" {
+test "juice: each weapon swings and hits mobs with its own sound" {
     const t = std.testing;
     const want = [_][3]sfx.Sfx{
         .{ .swing, .clank, .clank },
@@ -306,8 +306,8 @@ test "juice: each weapon swings and hits robots with its own sound" {
     };
     for (std.enums.values(Player.Weapon)[0..combat.blades], want) |w, snd| {
         var g = Game.init_plain(&world_mod.overworld);
-        _ = robot_target(&g, 22);
-        g.robots.hp[0] = 100;
+        _ = mob_target(&g, 22);
+        g.mobs.hp[0] = 100;
         g.player.weapon = w;
         g.step(press(.attack));
         try t.expect(g.sounds.contains(snd[0]));
@@ -363,7 +363,7 @@ test "juice: a parry clangs and flashes, a fork with nobody ahead crackles into 
         g.step(.empty);
         flashed = flashed or g.impact > 0;
         clang = clang or g.sounds.contains(.parry);
-        if (g.robots.open(0)) break;
+        if (g.mobs.open(0)) break;
     }
     try t.expect(flashed and clang);
     var b = Game.init_plain(&world_mod.overworld);
@@ -389,67 +389,67 @@ test "a tap's roll lands when its release falls in the longest hit stop" {
 }
 
 // FIXME: the still and per px half restates Status.zig's poison drain test (and its fuzz):
-// keep what the game adds (the machine falls, robot_down), cut the rest
-test "poison: a machine standing still keeps its hp, one moved loses it by the px and falls" {
+// keep what the game adds (the mob falls, mob_down), cut the rest
+test "poison: a mob standing still keeps its hp, one moved loses it by the px and falls" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
-    _ = robot_target(&g, 60);
-    const c = Game.Status.Carrier.robot(0);
+    _ = mob_target(&g, 60);
+    const c = Game.Status.Carrier.mob(0);
     for (0..3) |_| g.statuses.add(c, .poison, 60_000, 3);
-    const hp = g.robots.hp[0];
+    const hp = g.mobs.hp[0];
     for (0..30) |_| g.step(.empty);
-    try t.expectEqual(hp, g.robots.hp[0]);
+    try t.expectEqual(hp, g.mobs.hp[0]);
 
     for (0..16) |_| {
-        g.robots.pos[0][0] += 2;
+        g.mobs.pos[0][0] += 2;
         g.step(.empty);
     }
-    try t.expectEqual(hp - 2, g.robots.hp[0]);
+    try t.expectEqual(hp - 2, g.mobs.hp[0]);
 
     var fell = false;
-    while (g.robots.alive(0)) {
-        g.robots.pos[0][0] += 2;
+    while (g.mobs.alive(0)) {
+        g.mobs.pos[0][0] += 2;
         g.step(.empty);
-        fell = g.sounds.contains(.robot_down);
+        fell = g.sounds.contains(.mob_down);
     }
-    try t.expect(fell and g.robots.state[0] == .down);
+    try t.expect(fell and g.mobs.state[0] == .down);
 }
 
-test "poison: a machine left behind rests at home fresh, its stacks gone, the trip not drained" {
+test "poison: a mob left behind rests at home fresh, its stacks gone, the trip not drained" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
-    _ = robot_target(&g, 60);
-    const c = Game.Status.Carrier.robot(0);
+    _ = mob_target(&g, 60);
+    const c = Game.Status.Carrier.mob(0);
     for (0..3) |_| g.statuses.add(c, .poison, 60_000, 3);
     g.step(.empty);
-    g.robots.pos[0][0] += 120;
+    g.mobs.pos[0][0] += 120;
     const far = art.tile_px * @as(f32, @floatFromInt(world_mod.w - 8));
     g.player.place(.{ far, far / 2 });
     g.step(.empty);
-    try t.expect(g.robots.alive(0));
-    try t.expectEqual(g.robots.row(0).hp, g.robots.hp[0]);
+    try t.expect(g.mobs.alive(0));
+    try t.expectEqual(g.mobs.row(0).hp, g.mobs.hp[0]);
     try t.expectEqual(0, g.statuses.stacks(c, .poison));
 }
 
 test "gunk: a gunked mob's lunge misfires, stalls and hurts itself by the stacks it held" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
-    const c = Game.Status.Carrier.robot(0);
+    const c = Game.Status.Carrier.mob(0);
     for (0..2) |_| g.statuses.add(c, .gunk, 1, 3);
-    const hp = g.robots.hp[0];
+    const hp = g.mobs.hp[0];
     const health = g.health;
-    const h = g.world.robot_homes[0];
+    const h = g.world.mob_homes[0];
     g.player.place(.{ h[0] + 24, h[1] - 14 });
     g.player.dir = .left;
     for (0..200) |_| {
-        try t.expect(g.robots.state[0] != .lunge);
+        try t.expect(g.mobs.state[0] != .lunge);
         if (g.statuses.stacks(c, .gunk) < 2) break;
         g.step(.empty);
     }
-    try t.expectEqual(.recover, g.robots.state[0]);
+    try t.expectEqual(.recover, g.mobs.state[0]);
     try t.expectEqual(1, g.statuses.stacks(c, .gunk));
     const harm: f32 = @floatFromInt(grazer.attack(0).harm);
-    try t.expectEqual(hp - @as(u8, @intFromFloat(@round(harm * 0.75))), g.robots.hp[0]);
+    try t.expectEqual(hp - @as(u8, @intFromFloat(@round(harm * 0.75))), g.mobs.hp[0]);
     try t.expect(g.sounds.contains(.gunk_misfire));
     for (0..60) |_| g.step(.empty);
     try t.expectEqual(health, g.health);

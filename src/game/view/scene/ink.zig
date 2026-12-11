@@ -119,7 +119,7 @@ test "text: words where the pen puts them, cursive leaning left, markers drawn a
     try t.expectEqual(word3, buf[4].x);
 }
 
-test "text: a person's letters drop in, a machine's static runs ahead, a turn scrolls out" {
+test "text: a person's letters drop in, a mob's static runs ahead, a turn scrolls out" {
     const t = std.testing;
     var buf: [32]art.Sprite = undefined;
     const person: Ink = .{ .typing = .{ .ticks = 2 * dialogue.letter_ticks, .voice = .person } };
@@ -127,8 +127,8 @@ test "text: a person's letters drop in, a machine's static runs ahead, a turn sc
     try t.expectEqual(@as(usize, 2), shown);
     try t.expectEqual(@as(f32, 0), buf[0].y);
     try t.expectEqual(@as(f32, 1), buf[1].y);
-    const machine: Ink = .{ .typing = .{ .ticks = dialogue.letter_ticks, .voice = .machine } };
-    const n = text_at(&buf, "Clunk sold", 0, 0, machine);
+    const mob: Ink = .{ .typing = .{ .ticks = dialogue.letter_ticks, .voice = .machine } };
+    const n = text_at(&buf, "Clunk sold", 0, 0, mob);
     try t.expectEqual(@as(usize, 1 + static_ahead), n);
     for (buf[1..n]) |s| try t.expect(std.mem.indexOfScalar(u32, &art.static, s.cell) != null);
     const page = "One\nTwo\nSix";

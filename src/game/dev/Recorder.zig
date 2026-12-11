@@ -11,8 +11,8 @@ const Recorder = @This();
 // silently not recorded. A flag per command in control.zig's command table (once it has one,
 // control.zig FIXME), read here
 const sim_commands = [_][]const u8{
-    "tp",    "clock", "weather", "give",  "scariness", "cards",
-    "form",  "fresh", "dev",     "robot", "kind",      "status",
+    "tp",    "clock", "weather", "give", "scariness", "cards",
+    "form",  "fresh", "dev",     "mob",  "kind",      "status",
     "level",
 };
 

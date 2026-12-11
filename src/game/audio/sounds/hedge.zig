@@ -22,7 +22,7 @@ pub const hedge_rise: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.05, .freq = 4000, .freq_end = 2500, .vol = 0.06, .soft = 0.6 },
 };
 
-// thorns rake a machine's shell: a rasp under a tearing hiss
+// thorns rake a mob's shell: a rasp under a tearing hiss
 pub const thorn_snag: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.006, .freq = 10000, .vol = 0.3, .attack = 0.0008 },
     .{

@@ -20,7 +20,7 @@ const shears = @import("sounds/shears.zig");
 const boulderhead = @import("sounds/boulderhead.zig");
 const reach = @import("sounds/reach.zig");
 const wellchain = @import("sounds/wellchain.zig");
-const robots = @import("sounds/robots.zig");
+const mobs = @import("sounds/mobs.zig");
 const fatigue = @import("sounds/fatigue.zig");
 const hedge = @import("sounds/hedge.zig");
 const charge = @import("sounds/charge.zig");
@@ -66,9 +66,9 @@ pub const Sfx = enum {
     thwack,
     clink,
     tired,
-    robot_beep,
-    robot_whine,
-    robot_lunge,
+    mob_beep,
+    mob_whine,
+    mob_lunge,
     clank,
     clank_heavy,
     sizzle_hit,
@@ -103,7 +103,7 @@ pub const Sfx = enum {
     vamp_out_flash,
     vamp_out_sigh,
     vamp_out_heart,
-    robot_down,
+    mob_down,
     plate_crack,
     plate_snap,
     pickup,
@@ -156,7 +156,7 @@ pub const Sfx = enum {
     crab_clack_b,
     crab_whirr,
     crab_clink,
-    machine_clash,
+    mob_clash,
     crab_ring,
     leo_pad,
     leo_bound,
@@ -350,7 +350,7 @@ const families = .{
     voices,
     world,
     weapons,
-    robots,
+    mobs,
     fatigue,
     hedge,
     charge,

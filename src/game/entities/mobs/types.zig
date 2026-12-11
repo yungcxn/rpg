@@ -1,4 +1,4 @@
-//! the robot kinds, states, events and hit results
+//! the mob kinds, states, events and hit results
 
 pub const max = 16;
 pub const State = enum(u8) {

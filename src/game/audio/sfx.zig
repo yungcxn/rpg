@@ -226,23 +226,23 @@ fn pinned(pins: []const Pin) !void {
 // FIXME: from here a dozen tests judge single families' recipes (crab, annoying, wolf, cyborg
 // x7, tripod, collie and banger, voices, level up): each belongs in its sounds/<family>.zig
 // beside the recipe it guards; sfx.zig keeps the set wide tests (length, clicks, codec)
-test "the crab's sounds sit as loud as the robot sounds they stand in for" {
+test "the crab's sounds sit as loud as the mob sounds they stand in for" {
     try pinned(&.{
         .{ .s = .crab_skitter, .like = .step, .over = -6 },
         .{ .s = .crab_skitter_b, .like = .step, .over = -6 },
-        .{ .s = .crab_clack, .like = .robot_lunge },
-        .{ .s = .crab_clack_b, .like = .robot_lunge, .over = 1 },
-        .{ .s = .crab_whirr, .like = .robot_whine },
+        .{ .s = .crab_clack, .like = .mob_lunge },
+        .{ .s = .crab_clack_b, .like = .mob_lunge, .over = 1 },
+        .{ .s = .crab_whirr, .like = .mob_whine },
         .{ .s = .crab_clink, .like = .clink },
         .{ .s = .crab_ring, .like = .scrap, .over = 1 },
     });
 }
 
-// lu by the sounds they echo: two machines clashing as a heavy player blow on one, the swat at
+// lu by the sounds they echo: two mobs clashing as a heavy player blow on one, the swat at
 // the bait under its drop
 test "the annoying sounds sit by the hits and the drop they echo" {
     try pinned(&.{
-        .{ .s = .machine_clash, .like = .clank_heavy },
+        .{ .s = .mob_clash, .like = .clank_heavy },
         .{ .s = .bait_swat, .like = .bait_drop, .over = -3 },
     });
 }
@@ -485,46 +485,46 @@ test "the cyborg's sabers: blue quick and light, red torn and green smooth, both
     try t.expect(brightness(.cyborg_saber_3) < 0.1);
 }
 
-// lu over the robot sound each stands beside: the spot and the stab as loud as the beep and the
+// lu over the mob sound each stands beside: the spot and the stab as loud as the beep and the
 // lunge, the count's beeps (every 15 ticks, then 8) and the kick's ratchet a little under, the
 // feet under the player's steps, the burst well over a lunge, the death over the scrap
-test "the tripod's sounds sit where they should beside the robot sounds" {
+test "the tripod's sounds sit where they should beside the mob sounds" {
     try pinned(&.{
         .{ .s = .tripod_step, .like = .step, .over = -4.5 },
         .{ .s = .tripod_step_b, .like = .step, .over = -4.5 },
-        .{ .s = .tripod_spot, .like = .robot_beep, .over = -1 },
-        .{ .s = .tripod_plant, .like = .robot_lunge, .over = -7 },
-        .{ .s = .tripod_tick, .like = .robot_beep, .over = -5 },
-        .{ .s = .tripod_whine, .like = .robot_whine, .over = 0 },
-        .{ .s = .tripod_crack, .like = .robot_lunge, .over = 6 },
-        .{ .s = .tripod_lost, .like = .robot_beep, .over = -6.5 },
-        .{ .s = .tripod_cool, .like = .robot_whine, .over = -6 },
-        .{ .s = .tripod_cock, .like = .robot_whine, .over = -4 },
-        .{ .s = .tripod_stab, .like = .robot_lunge, .over = 0 },
+        .{ .s = .tripod_spot, .like = .mob_beep, .over = -1 },
+        .{ .s = .tripod_plant, .like = .mob_lunge, .over = -7 },
+        .{ .s = .tripod_tick, .like = .mob_beep, .over = -5 },
+        .{ .s = .tripod_whine, .like = .mob_whine, .over = 0 },
+        .{ .s = .tripod_crack, .like = .mob_lunge, .over = 6 },
+        .{ .s = .tripod_lost, .like = .mob_beep, .over = -6.5 },
+        .{ .s = .tripod_cool, .like = .mob_whine, .over = -6 },
+        .{ .s = .tripod_cock, .like = .mob_whine, .over = -4 },
+        .{ .s = .tripod_stab, .like = .mob_lunge, .over = 0 },
         .{ .s = .tripod_fold, .like = .clink, .over = -4 },
         .{ .s = .tripod_unfold, .like = .clink, .over = -5 },
-        .{ .s = .tripod_wake, .like = .robot_whine, .over = 2 },
+        .{ .s = .tripod_wake, .like = .mob_whine, .over = 2 },
         .{ .s = .tripod_death, .like = .scrap, .over = 4 },
     });
 }
 
-// lu over the robot sound each stands beside: the herd's whistle carries over the beep, the
+// lu over the mob sound each stands beside: the herd's whistle carries over the beep, the
 // nip's snap a parry cue as loud as a lunge, the trot under the player's steps; the bang the
-// loudest machine sound, over the tripod's burst, the hiss a clear tell over a wind up
-test "the collie's and the banger's sounds sit where they should beside the robot sounds" {
+// loudest mob sound, over the tripod's burst, the hiss a clear tell over a wind up
+test "the collie's and the banger's sounds sit where they should beside the mob sounds" {
     try pinned(&.{
-        .{ .s = .collie_whistle, .like = .robot_beep, .over = 1 },
-        .{ .s = .collie_tell, .like = .robot_whine, .over = -4 },
-        .{ .s = .collie_snap, .like = .robot_lunge },
-        .{ .s = .collie_gather, .like = .robot_whine },
-        .{ .s = .collie_gallop, .like = .robot_lunge, .over = -2 },
+        .{ .s = .collie_whistle, .like = .mob_beep, .over = 1 },
+        .{ .s = .collie_tell, .like = .mob_whine, .over = -4 },
+        .{ .s = .collie_snap, .like = .mob_lunge },
+        .{ .s = .collie_gather, .like = .mob_whine },
+        .{ .s = .collie_gallop, .like = .mob_lunge, .over = -2 },
         .{ .s = .collie_trot, .like = .step, .over = -5 },
         .{ .s = .collie_trot_b, .like = .step, .over = -5 },
-        .{ .s = .banger_hiss, .like = .robot_whine, .over = 1 },
+        .{ .s = .banger_hiss, .like = .mob_whine, .over = 1 },
         .{ .s = .banger_bang, .like = .tripod_crack, .over = 1 },
-        .{ .s = .banger_vent, .like = .robot_whine, .over = -3 },
-        .{ .s = .banger_kick, .like = .robot_whine, .over = -3 },
-        .{ .s = .banger_stomp, .like = .robot_lunge, .over = -1 },
+        .{ .s = .banger_vent, .like = .mob_whine, .over = -3 },
+        .{ .s = .banger_kick, .like = .mob_whine, .over = -3 },
+        .{ .s = .banger_stomp, .like = .mob_lunge, .over = -1 },
         .{ .s = .banger_ring, .like = .nova, .over = -1 },
     });
 }

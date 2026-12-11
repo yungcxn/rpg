@@ -1,4 +1,4 @@
-//! 2d float vector helpers and the tick hash of the robots
+//! 2d float vector helpers and a tick hash
 
 pub const min_len = 0.001;
 

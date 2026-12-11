@@ -131,14 +131,14 @@ pub fn build(gpa: std.mem.Allocator) !World {
 
     b.dummy(44, 28);
     for ([_][2]i32{ .{ 20, 24 }, .{ 26, 35 }, .{ 18, 28 }, .{ 29, 24 } }) |r| {
-        b.robot(.grazer, r[0], r[1]);
+        b.mob(.grazer, r[0], r[1]);
     }
-    for ([_][2]i32{ .{ 24, 28 }, .{ 56, 13 }, .{ 56, 17 } }) |r| b.robot(.crab, r[0], r[1]);
-    b.robot(.collie, 22, 25);
-    b.robot(.banger, 86, 30);
-    b.robot(.tripod, 51, 52);
-    b.robot(.pigeonhole, 25, 19);
-    for ([_][2]i32{ .{ 79, 27 }, .{ 26, 8 } }) |r| b.robot(.kite, r[0], r[1]);
+    for ([_][2]i32{ .{ 24, 28 }, .{ 56, 13 }, .{ 56, 17 } }) |r| b.mob(.crab, r[0], r[1]);
+    b.mob(.collie, 22, 25);
+    b.mob(.banger, 86, 30);
+    b.mob(.tripod, 51, 52);
+    b.mob(.pigeonhole, 25, 19);
+    for ([_][2]i32{ .{ 79, 27 }, .{ 26, 8 } }) |r| b.mob(.kite, r[0], r[1]);
 
     b.pickup(37, 30, .lantern);
     b.heart_piece(43, 29);

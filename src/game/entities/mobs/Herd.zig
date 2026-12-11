@@ -1,9 +1,9 @@
-//! the herd table: the grazers that follow a leading robot, a slot each, in robot order
+//! the herd table: the grazers that follow a leading mob, a slot each, in mob order
 
 const std = @import("std");
 const types = @import("types.zig");
 const Slots = @import("Slots.zig").Slots;
-const vec = @import("vec.zig");
+const vec = @import("engine").vec;
 
 const Herd = @This();
 
@@ -19,7 +19,7 @@ pub const bed_behind_px = 34.0;
 pub const watch = [2]f32{ 0, 1 };
 
 const Row = struct {
-    robot: u8 = 0,
+    mob: u8 = 0,
     lead: u8 = 0,
     call: u8 = 0,
     scatter: u8 = 0,
@@ -31,7 +31,7 @@ slots: Slots(Row) = .{},
 
 pub fn join(h: *Herd, i: usize, lead: usize) void {
     h.slots.add(i);
-    h.slots.at(i).* = .{ .robot = @intCast(i), .lead = @intCast(lead) };
+    h.slots.at(i).* = .{ .mob = @intCast(i), .lead = @intCast(lead) };
 }
 
 pub fn call_of(h: *const Herd, i: usize) u8 {
@@ -57,7 +57,7 @@ pub fn tick_scatter(h: *Herd, i: usize) void {
 pub fn reset(h: *Herd, i: usize) void {
     if (!h.slots.has(i)) return;
     const row = h.slots.at(i);
-    row.* = .{ .robot = row.robot, .lead = row.lead };
+    row.* = .{ .mob = row.mob, .lead = row.lead };
 }
 
 pub fn set_stray(h: *Herd, i: usize, on: bool) void {
@@ -82,7 +82,7 @@ pub fn nearest_stray(h: *const Herd, r: anytype, l: usize) ?usize {
     var pick: ?usize = null;
     var near: f32 = std.math.floatMax(f32);
     for (h.slots.used()) |row| {
-        const j = row.robot;
+        const j = row.mob;
         if (row.lead != l or !row.stray or !r.alive(j)) continue;
         const d = vec.distance(r.middle(j), r.middle(l));
         if (d >= near) continue;
@@ -94,7 +94,7 @@ pub fn nearest_stray(h: *const Herd, r: anytype, l: usize) ?usize {
 
 pub fn release_others(h: *Herd, l: usize, keep: usize) void {
     for (h.slots.used()) |row| {
-        if (row.lead == l and row.stray and row.robot != keep) h.release(row.robot);
+        if (row.lead == l and row.stray and row.mob != keep) h.release(row.mob);
     }
 }
 
@@ -105,14 +105,14 @@ pub fn leader(h: *const Herd, r: anytype, i: usize) ?usize {
 }
 
 fn member(r: anytype, row: *const Row, l: usize) bool {
-    return row.lead == l and r.alive(row.robot) and row.scatter == 0 and !row.lone;
+    return row.lead == l and r.alive(row.mob) and row.scatter == 0 and !row.lone;
 }
 
 pub fn busy(h: *const Herd, r: anytype, l: usize) bool {
     for (h.slots.used()) |*row| {
         if (!member(r, row, l)) continue;
         if (row.call > 0) return true;
-        switch (r.state[row.robot]) {
+        switch (r.state[row.mob]) {
             .windup, .lunge, .gap, .again, .recover => return true,
             else => {},
         }
@@ -124,7 +124,7 @@ pub fn spot(h: *const Herd, r: anytype, l: usize, target: [2]f32) ?[2]f32 {
     var sum = [2]f32{ 0, 0 };
     var n: f32 = 0;
     for (h.slots.used()) |*row| if (member(r, row, l)) {
-        const m = r.middle(row.robot);
+        const m = r.middle(row.mob);
         sum = .{ sum[0] + m[0], sum[1] + m[1] };
         n += 1;
     };
@@ -137,7 +137,7 @@ pub fn whistle(h: *Herd, r: anytype, l: usize, target: [2]f32) bool {
     var pick: ?*Row = null;
     var near: f32 = std.math.floatMax(f32);
     for (h.slots.used()) |*row| {
-        const j = row.robot;
+        const j = row.mob;
         if (!member(r, row, l) or (r.state[j] != .patrol and r.state[j] != .chase)) continue;
         const d = vec.distance(r.middle(j), target);
         if (d >= r.spot_px(j) or d >= near) continue;
@@ -154,7 +154,7 @@ pub fn whistle(h: *Herd, r: anytype, l: usize, target: [2]f32) bool {
 pub fn scatter_from(h: *Herd, r: anytype, l: usize) void {
     const from = r.middle(l);
     for (h.slots.used()) |*row| if (member(r, row, l)) {
-        const j = row.robot;
+        const j = row.mob;
         const m = r.middle(j);
         r.state[j] = .patrol;
         row.call = 0;
@@ -172,7 +172,7 @@ pub fn bed(h: *const Herd, r: anytype, i: usize) ?[2]f32 {
     var n: f32 = 0;
     for (h.slots.used()) |row| {
         if (row.lead != l or row.lone) continue;
-        if (row.robot == i) k = n;
+        if (row.mob == i) k = n;
         n += 1;
     }
     const half = r.row(l).size / 2;

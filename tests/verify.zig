@@ -19,7 +19,7 @@ pub fn all(g: *const sim.Game) Error!void {
     try feet_clear(g);
     try stats(g);
     try bag(g);
-    try robots(g);
+    try mobs(g);
     try sounds(g);
     try lights(g);
 }
@@ -88,8 +88,8 @@ fn bag_of(inv: *const sim.items.Inventory) Error!void {
     };
 }
 
-pub fn robots(g: *const sim.Game) Error!void {
-    const r = &g.robots;
+pub fn mobs(g: *const sim.Game) Error!void {
+    const r = &g.mobs;
     for (0..r.n) |i| {
         const whole = r.row(i).poise;
         for (r.pos[i] ++ r.face[i]) |v| if (!std.math.isFinite(v)) return error.NotFinite;
@@ -125,9 +125,9 @@ test "a fresh game holds every invariant" {
     try std.testing.expect(!in(-1, 1) and !in(2, 1) and !in(std.math.nan(f32), 1));
 }
 
-test "a robot pushed into a wall is caught" {
+test "a mob pushed into a wall is caught" {
     var g = sim.Game.init(&sim.world.overworld);
-    try std.testing.expect(g.robots.n > 0);
+    try std.testing.expect(g.mobs.n > 0);
     var wall: usize = 0;
     for (g.solid, 0..) |solid, i| {
         const x = i % sim.world.w;
@@ -142,9 +142,9 @@ test "a robot pushed into a wall is caught" {
         @as(f32, @floatFromInt(wall % sim.world.w)) * tile,
         @as(f32, @floatFromInt(wall / sim.world.w)) * tile,
     };
-    const b = g.robots.base_of(0);
-    g.robots.pos[0] = .{ at[0] - (b[0] - g.robots.pos[0][0]), at[1] - (b[1] - g.robots.pos[0][1]) };
-    try std.testing.expectError(error.FeetInSolid, robots(&g));
+    const b = g.mobs.base_of(0);
+    g.mobs.pos[0] = .{ at[0] - (b[0] - g.mobs.pos[0][0]), at[1] - (b[1] - g.mobs.pos[0][1]) };
+    try std.testing.expectError(error.FeetInSolid, mobs(&g));
 }
 
 // FIXME: this and the flat_rect test below check items.zig and ui/fit.zig, not the invariants

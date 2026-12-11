@@ -1,15 +1,15 @@
-//! what the player's blows, bolts and spells hit: dummy, machines and objects
+//! what the player's blows, bolts and spells hit: dummy, mobs and objects
 
 const std = @import("std");
 const art = @import("../art/art.zig");
 const world_mod = @import("../land/world.zig");
 const sfx = @import("../audio/sfx.zig");
 const sounds = @import("sounds");
-const robots_mod = @import("../machines/robots.zig");
-const Fatigue = @import("../fight/Fatigue.zig");
+const mobs_mod = @import("../entities/mobs/Mobs.zig");
+const Fatigue = @import("../entities/mobs/Fatigue.zig");
 const combat = @import("../fight/combat.zig");
 const Shots = @import("Shots.zig");
-const tripod = @import("../machines/tripod.zig");
+const tripod = @import("../entities/mobs/tripod.zig");
 const Effects = @import("Effects.zig");
 const Fallow = @import("Fallow.zig");
 const Dreck = @import("Dreck.zig");
@@ -20,7 +20,7 @@ const Fire = @import("Fire.zig");
 const Thunder = @import("Thunder.zig");
 const Carry = @import("Carry.zig");
 const Game = @import("../Game.zig");
-const Dummy = @import("Dummy.zig");
+const Dummy = @import("../entities/Dummy.zig");
 const facing_vec = Game.facing_vec;
 const hit_stop_ticks = Game.hit_stop_ticks;
 const howl_radius = Game.howl_radius;
@@ -38,7 +38,7 @@ pub const nova_sparks = 10;
 pub const howl_cost = 5.0 * 60.0;
 pub const object_inset = 2;
 pub const object_size = 12;
-pub const soda_every_robot = 2;
+pub const soda_every_mob = 2;
 pub const crack_sparks = 3;
 pub const snap_scrap = 6;
 pub const collapse_hold = 2;
@@ -79,7 +79,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
     const s = self.player.spec();
     const w = self.player.fighter();
     const box = further(blade, self.player.dir, self.edge.reach(w));
-    const had = self.swing.landed or self.swing.robots != 0;
+    const had = self.swing.landed or self.swing.mobs != 0;
     const gain = self.edge.bonus(w) + self.blade_gain(w);
     const honed = s.damage + gain;
     if (!self.swing.kicked) {
@@ -99,23 +99,23 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         Effects.blade_hit(self, at, d[1] + Dummy.foot_dy, self.player.feet_middle());
         gain_mana(self, 1);
     }
-    for (0..self.robots.n) |i| {
-        comptime std.debug.assert(robots_mod.max <= @bitSizeOf(u16));
+    for (0..self.mobs.n) |i| {
+        comptime std.debug.assert(mobs_mod.max <= @bitSizeOf(u16));
         const bit = @as(u16, 1) << @intCast(i);
-        if (self.swing.robots & bit != 0 or !self.robots.alive(i)) continue;
-        if (!overlap(box, self.robots.body_of(i))) continue;
-        self.swing.robots |= bit;
+        if (self.swing.mobs & bit != 0 or !self.mobs.alive(i)) continue;
+        if (!overlap(box, self.mobs.body_of(i))) continue;
+        self.swing.mobs |= bit;
         const from = self.player.feet_middle();
         const back = Shears.behind(self, i, from);
-        const damage = Shears.damage(honed + combat.classes.get(w).robot_bonus, back);
-        const breaks = breaks_guard(w, self.player.move, self.robots.state[i]);
+        const damage = Shears.damage(honed + combat.classes.get(w).mob_bonus, back);
+        const breaks = breaks_guard(w, self.player.move, self.mobs.state[i]);
         const poise = guard_break(self, i, breaks, s.poise);
         const sound = Reach.hit_sound(self) orelse sounds_of(w).hit;
         const blow = Fatigue.blow_of(s.motion, self.player.move);
-        const m = self.robots.middle(i);
-        Effects.blade_hit(self, m, m[1] + Game.feet_dy(self.robots.kind[i]), from);
-        const taken = hit_machine(self, i, blow, damage, gain, poise, from, sound);
-        if (breaks and self.robots.open(i) and long_collapse(self, w)) collapse(self, i);
+        const m = self.mobs.middle(i);
+        Effects.blade_hit(self, m, m[1] + Game.feet_dy(self.mobs.kind[i]), from);
+        const taken = hit_mob_plain(self, i, blow, damage, gain, poise, from, sound);
+        if (breaks and self.mobs.open(i) and long_collapse(self, w)) collapse(self, i);
         if (taken > 0 and fire_swift(self, w)) Fire.ignite(self, i, fire_swift_stacks);
         gain_mana(self, @floatFromInt(taken));
         // FIXME: the weapons' own on hit hooks as an if chain on w (and Shears.behind, Reach's
@@ -127,7 +127,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         if (w == .reach and taken > 0) Reach.cut(self, i);
         if (taken > 0) Knocks.struck(self, i, s, from);
     }
-    if (!had and (self.swing.landed or self.swing.robots != 0)) {
+    if (!had and (self.swing.landed or self.swing.mobs != 0)) {
         self.edge.landed(w, self.player.move);
         if (self.edge.honed and hedge_wall(self, w)) Game.Hedge.raise(self, box);
     }
@@ -158,11 +158,11 @@ pub fn hit_dummy(self: *Game, side: i8, damage: u8, gain: u8) void {
     self.hit_cue(.thwack, self.kit().hit.get(.dummy), pan);
 }
 
-pub fn hit_robot(self: *Game, i: usize, damage: u8, poise: u8, from: [2]f32, sound: sfx.Sfx) u8 {
-    return hit_machine(self, i, .push, damage, 0, poise, from, sound);
+pub fn hit_mob(self: *Game, i: usize, damage: u8, poise: u8, from: [2]f32, sound: sfx.Sfx) u8 {
+    return hit_mob_plain(self, i, .push, damage, 0, poise, from, sound);
 }
 
-pub fn hit_machine(
+pub fn hit_mob_plain(
     self: *Game,
     i: usize,
     blow: Fatigue.Blow,
@@ -172,14 +172,14 @@ pub fn hit_machine(
     from: [2]f32,
     sound: sfx.Sfx,
 ) u8 {
-    const m = self.robots.middle(i);
-    const before = self.robots.hp[i];
-    const hit = self.robots.hit_by(i, from, damage, poise, blow);
-    const taken = before - self.robots.hp[i];
-    const foot = m[1] + Game.feet_dy(self.robots.kind[i]);
+    const m = self.mobs.middle(i);
+    const before = self.mobs.hp[i];
+    const hit = self.mobs.hit_by(i, from, damage, poise, blow);
+    const taken = before - self.mobs.hp[i];
+    const foot = m[1] + Game.feet_dy(self.mobs.kind[i]);
     if (hit == .clink) {
         const own = sounds_of(self.player.fighter()).clink;
-        const clink: sfx.Sfx = own orelse if (self.robots.kind[i] == .crab) .crab_clink else .clink;
+        const clink: sfx.Sfx = own orelse if (self.mobs.kind[i] == .crab) .crab_clink else .clink;
         Effects.spark_off(self, m, foot, from, 8);
         self.play_at(clink, m[0]);
         self.hit_stop = clink_stop_ticks;
@@ -198,47 +198,47 @@ pub fn hit_machine(
         return 0;
     }
     const down = hit == .down;
-    const plates = self.robots.fatigue[i];
+    const plates = self.mobs.fatigue[i];
     if (plates.ago == 0) plate_off(self, plates.news, m, foot, from);
     impact_by(self, taken -| gain, down or hit == .broke);
     Effects.spark_off(self, m, foot, from, 5 + taken);
     Effects.spray_off(self, .oil, m, foot, from, 2 + @as(usize, taken));
     const pan = sfx.pan_of(m[0] - self.player.feet_middle()[0]);
     if (!down) {
-        self.hit_cue(sound, self.kit().hit.get(.robot), pan);
+        self.hit_cue(sound, self.kit().hit.get(.mob), pan);
         return taken;
     }
     wreck(self, i);
     return taken;
 }
 
-/// machine j struck by another's blow, blast or beam from `from`: a full hit through its poise;
+/// mob j struck by another's blow, blast or beam from `from`: a full hit through its poise;
 /// felled it falls as a player's blow would fell it
-pub fn machine_blow(self: *Game, j: usize, harm: u8, from: [2]f32, sparks: usize) void {
-    const r = &self.robots;
+pub fn mob_blow(self: *Game, j: usize, harm: u8, from: [2]f32, sparks: usize) void {
+    const r = &self.mobs;
     if (!r.alive(j)) return;
     const at = r.middle(j);
     Effects.spark_off(self, at, at[1] + Game.feet_dy(r.kind[j]), from, sparks);
     if (r.hit(j, from, harm, r.row(j).poise) == .down) wreck(self, j);
 }
 
-/// machine i falls: the down sound, scrap and oil burst off, its wreck sound, maybe a soda
+/// mob i falls: the down sound, scrap and oil burst off, its wreck sound, maybe a soda
 pub fn wreck(self: *Game, i: usize) void {
-    const m = self.robots.middle(i);
-    const foot = m[1] + Game.feet_dy(self.robots.kind[i]);
+    const m = self.mobs.middle(i);
+    const foot = m[1] + Game.feet_dy(self.mobs.kind[i]);
     const pan = sfx.pan_of(m[0] - self.player.feet_middle()[0]);
-    self.put(.robot_down, sfx.full, pan, 0);
+    self.put(.mob_down, sfx.full, pan, 0);
     Effects.burst_off(self, .scrap, m, foot, 8, 1.4);
     Effects.burst_off(self, .oil, m, foot, 4, 1.1);
     self.parts.burst(.spark, .{ m[0], foot + 1 }, foot - m[1], 10, 1.4, 1.6);
-    const sound = wreck_sound(self.robots.kind[i]);
-    if (self.robots.kind[i] == .tripod) {
-        const lens = tripod.lens_at(&self.robots, i);
-        const ground = self.robots.feet(i);
+    const sound = wreck_sound(self.mobs.kind[i]);
+    if (self.mobs.kind[i] == .tripod) {
+        const lens = tripod.lens_at(&self.mobs, i);
+        const ground = self.mobs.feet(i);
         self.parts.burst(.fleck, ground, ground[1] - lens[1], 9, 1.3, 1.2);
     }
     self.play_at(sound, m[0]);
-    if (i % soda_every_robot == 0) Carry.spawn_drop(self, .{ m[0] - 8, m[1] - 8 }, .soda);
+    if (i % soda_every_mob == 0) Carry.spawn_drop(self, .{ m[0] - 8, m[1] - 8 }, .soda);
 }
 
 // a crack ticks and sheds a few sparks, a snap cracks loud and throws the plate's scrap
@@ -266,17 +266,17 @@ fn further(box: [4]f32, dir: art.Dir, px: f32) [4]f32 {
     };
 }
 
-// a guard breaking class's heavy into a tucked or braced robot
-fn breaks_guard(w: combat.Weapon, m: combat.Move, state: robots_mod.State) bool {
+// a guard breaking class's heavy into a tucked or braced mob
+fn breaks_guard(w: combat.Weapon, m: combat.Move, state: mobs_mod.State) bool {
     const guarded = state == .guard or state == .brace;
     return combat.classes.get(w).guard_break and combat.is_heavy(m) and guarded;
 }
 
-// a breaking blow takes the robot's whole bar and more than its guard holds
+// a breaking blow takes the mob's whole bar and more than its guard holds
 fn guard_break(self: *const Game, i: usize, breaks: bool, poise: u8) u8 {
     if (!breaks) return poise;
-    const holds = if (self.robots.row(i).guard) |g| g.holds else 0;
-    return @max(poise, self.robots.poise[i], holds);
+    const holds = if (self.mobs.row(i).guard) |g| g.holds else 0;
+    return @max(poise, self.mobs.poise[i], holds);
 }
 
 // Hedge wall, the Hedgecutter's level 3 perk (kb/design.txt class perks)
@@ -301,11 +301,11 @@ fn fire_swift(self: *const Game, w: combat.Weapon) bool {
 
 const fire_swift_stacks = 1;
 
-// the broken guard stays open twice as long; the machine sags in a groan and its dust
+// the broken guard stays open twice as long; the mob sags in a groan and its dust
 fn collapse(self: *Game, i: usize) void {
-    self.robots.timer[i] *|= collapse_hold;
-    const m = self.robots.middle(i);
-    const foot = m[1] + Game.feet_dy(self.robots.kind[i]);
+    self.mobs.timer[i] *|= collapse_hold;
+    const m = self.mobs.middle(i);
+    const foot = m[1] + Game.feet_dy(self.mobs.kind[i]);
     self.parts.burst(.dust, .{ m[0], foot + 1 }, 1, collapse_dust, 1.2, 0.3);
     self.play_at(.long_collapse, m[0]);
 }
@@ -313,12 +313,12 @@ fn collapse(self: *Game, i: usize) void {
 test "exhaustive: guard break: only a class's heavies into a tuck or brace break the bar" {
     try @import("../dev/exhaustive.zig").optimized_only();
     var g = Game.init_plain(&world_mod.overworld);
-    g.robots = .init(g.world.robot_homes[0..1], &.{.crab});
-    const holds = g.robots.row(0).guard.?.holds;
+    g.mobs = .init(g.world.mob_homes[0..1], &.{.crab});
+    const holds = g.mobs.row(0).guard.?.holds;
     for (std.enums.values(combat.Weapon)) |w| for (std.enums.values(combat.Move)) |m| {
-        for (std.enums.values(robots_mod.State)) |state| for (0..13) |poise| for (0..13) |bar| {
+        for (std.enums.values(mobs_mod.State)) |state| for (0..13) |poise| for (0..13) |bar| {
             const p: u8 = @intCast(poise);
-            g.robots.poise[0] = @intCast(bar);
+            g.mobs.poise[0] = @intCast(bar);
             const breaks = breaks_guard(w, m, state);
             const out = guard_break(&g, 0, breaks, p);
             const guarded = state == .guard or state == .brace;
@@ -332,8 +332,8 @@ test "exhaustive: guard break: only a class's heavies into a tuck or brace break
     try std.testing.expect(combat.classes.get(.bridgebreaker).guard_break);
 }
 
-/// every body within `radius` of `at` takes a blast: the dummy, the machines, the objects; the
-/// machines still standing after it, as bits
+/// every body within `radius` of `at` takes a blast: the dummy, the mobs, the objects; the
+/// mobs still standing after it, as bits
 pub fn burst_at(self: *Game, at: [2]f32, radius: f32, damage: u8, poise: u8) u16 {
     const near = struct {
         fn in(a: [2]f32, b: [2]f32, r: f32) bool {
@@ -347,10 +347,10 @@ pub fn burst_at(self: *Game, at: [2]f32, radius: f32, damage: u8, poise: u8) u16
         hit_dummy(self, if (b[0] + b[2] / 2 > at[0]) 1 else -1, damage, 0);
     }
     var standing: u16 = 0;
-    for (0..self.robots.n) |i| {
-        if (!self.robots.alive(i) or !near(self.robots.middle(i), at, radius)) continue;
-        _ = hit_robot(self, i, damage, poise, at, .clank);
-        if (self.robots.alive(i)) standing |= @as(u16, 1) << @intCast(i);
+    for (0..self.mobs.n) |i| {
+        if (!self.mobs.alive(i) or !near(self.mobs.middle(i), at, radius)) continue;
+        _ = hit_mob(self, i, damage, poise, at, .clank);
+        if (self.mobs.alive(i)) standing |= @as(u16, 1) << @intCast(i);
     }
     for (self.world.obj_pos, 0..) |p, i| {
         if (self.gone.isSet(i) or !near(.{ p[0] + 8, p[1] + 10 }, at, radius)) continue;
@@ -421,12 +421,12 @@ pub fn cast(self: *Game, c: combat.Cast) void {
             self.shake = shake_ticks;
             self.wolf_time = @max(0, self.wolf_time - howl_cost);
             const r2 = howl_radius * howl_radius;
-            for (0..self.robots.n) |i| {
-                const m = self.robots.middle(i);
+            for (0..self.mobs.n) |i| {
+                const m = self.mobs.middle(i);
                 const dx = m[0] - mid[0];
                 const dy = m[1] - mid[1];
-                if (!self.robots.alive(i) or dx * dx + dy * dy >= r2) continue;
-                _ = self.robots.hit(i, mid, 0, s.poise);
+                if (!self.mobs.alive(i) or dx * dx + dy * dy >= r2) continue;
+                _ = self.mobs.hit(i, mid, 0, s.poise);
             }
         },
     }
@@ -436,7 +436,7 @@ pub fn object_box(p: [2]f32) [4]f32 {
     return .{ p[0] + object_inset, p[1] + object_inset, object_size, object_size };
 }
 
-// FIXME: machines/robots/vec.zig overlaps is the same fn: one, in the shared vector helpers
+// FIXME: mobs/mobs/vec.zig overlaps is the same fn: one, in the shared vector helpers
 // (Game/FIXME.txt)
 pub fn overlap(a: [4]f32, b: [4]f32) bool {
     return a[0] < b[0] + b[2] and a[0] + a[2] > b[0] and a[1] < b[1] + b[3] and a[1] + a[3] > b[1];
@@ -444,8 +444,8 @@ pub fn overlap(a: [4]f32, b: [4]f32) bool {
 
 pub fn riposte_target(self: *const Game) ?usize {
     const box = self.player.reach_box(combat.spec(self.player.fighter(), .riposte));
-    for (0..self.robots.n) |i| {
-        if (self.robots.open(i) and overlap(box, self.robots.body_of(i))) return i;
+    for (0..self.mobs.n) |i| {
+        if (self.mobs.open(i) and overlap(box, self.mobs.body_of(i))) return i;
     }
     return null;
 }

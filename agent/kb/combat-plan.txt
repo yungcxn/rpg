@@ -218,8 +218,8 @@ L6 arts (after L4 and L5): the hold on the spell key, the art per class (three o
    first, then spear and daggers), mana cost, its smear and sound.
 L7 tree combat nodes (needs the tree lane from hands-tree.txt, which is not built yet): the
    Blade branch and the class twigs, Build flags and the move deltas, the tree screen row.
-L8 launches, knockback by class and plunge, guard brace (touches robots.zig; waits for the
-   code style pass on robots.zig and for the creatures' weight field).
+L8 launches, knockback by class and plunge, guard brace (touches entities/mobs/Mobs.zig; waits
+   for the code style pass on it and for the kind rows' weight field).
 L9 maul and chain (after L6; like L4).
 L10 hard lock and forms: the lock with strafing, then each form (wolf, cyborg, vampire,
    leopard) gets the new rows with its own values as its move set lands.

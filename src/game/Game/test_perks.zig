@@ -8,7 +8,7 @@ const Tree = @import("../player/tree.zig");
 const input = @import("../player/input.zig");
 const util = @import("test_util.zig");
 const Perks = @import("Perks.zig");
-const robots_mod = @import("../machines/robots.zig");
+const mobs_mod = @import("../entities/mobs/Mobs.zig");
 const SlowSoul = Perks.SlowSoul;
 const Cards = Game.Cards;
 const press = util.press;
@@ -41,15 +41,15 @@ test "Slow Soul: a roll leaves the image where it began; it takes one hit, then 
     if (Perks.image_pose == .roll) try t.expect(start.cell != image.cell);
     for (0..Player.roll_ticks + SlowSoul.stays_ticks - 2) |_| g.step(.empty);
     try t.expect(g.perks.soul.image != null and g.player.mode != .roll);
-    g.machine_hit(2, .{ 0, 0 });
+    g.mob_hit(2, .{ 0, 0 });
     try t.expectEqual(@as(u8, max_health), g.health);
     try t.expect(g.sounds.contains(.soul_break));
     try t.expect(g.cards.is_down(.slow_soul) and g.perks.soul.image == null);
     try t.expectEqual(Cards.Mini.down, g.cards.mini_of(0, g.card_context()));
-    g.machine_hit(2, .{ 0, 0 });
+    g.mob_hit(2, .{ 0, 0 });
     try t.expectEqual(@as(u8, max_health), g.health);
     for (0..SlowSoul.spared_ticks) |_| g.step(.empty);
-    g.machine_hit(2, .{ 0, 0 });
+    g.mob_hit(2, .{ 0, 0 });
     try t.expectEqual(@as(u8, max_health - 2), g.health);
     for (0..Game.hurt_ticks) |_| g.step(.empty);
     g.step(press(.roll));
@@ -68,7 +68,7 @@ test "Slow Soul: the image fades 40 ticks after the roll; unworn, a roll leaves 
         g.step(.empty);
     }
     try t.expect(g.perks.soul.image == null);
-    g.machine_hit(2, .{ 0, 0 });
+    g.mob_hit(2, .{ 0, 0 });
     try t.expectEqual(@as(u8, max_health - 2), g.health);
     var bare = Game.init_plain(&world_mod.overworld);
     bare.step(press(.roll));
@@ -79,13 +79,13 @@ test "Slow Soul: the image fades 40 ticks after the roll; unworn, a roll leaves 
 test "Slow Soul in a fight: a grazer's lunge just after a roll hits the image, not the player" {
     const t = std.testing;
     var g = wearing(.slow_soul);
-    const h = g.world.robot_homes[0];
+    const h = g.world.mob_homes[0];
     const spot = [2]f32{ h[0] + 24, h[1] - 14 };
     g.player.place(spot);
     var rolled = false;
     var back = false;
     for (0..300) |_| {
-        if (!rolled and g.robots.state[0] == .windup) {
+        if (!rolled and g.mobs.state[0] == .windup) {
             g.step(held(.roll, .up));
             rolled = true;
             continue;
@@ -155,7 +155,7 @@ test "Homesick's rewind: the world holds still, the player rides the bent trail 
     const tick = g.tick;
     const day_tick = g.day_tick;
     const parts = g.parts;
-    const robots = g.robots;
+    const mobs = g.mobs;
     try t.expect(parts.n > 0);
     for (0..Rewind.held_ticks) |k| {
         g.step(.empty);
@@ -164,7 +164,7 @@ test "Homesick's rewind: the world holds still, the player rides the bent trail 
         try t.expectEqual(@as(u8, 0), g.shake);
         for (g.beds.values) |bed| try t.expectEqual(@as(u8, 0), bed.gain);
         for (0..parts.n) |i| try t.expectEqual(parts.ground(i), g.parts.ground(i));
-        for (0..robots.n) |i| try t.expectEqual(robots.pos[i], g.robots.pos[i]);
+        for (0..mobs.n) |i| try t.expectEqual(mobs.pos[i], g.mobs.pos[i]);
         const traced = k + 1 -| Rewind.freeze_ticks;
         const want = if (traced == 0) stood else g.perks.rewind.head(@intCast(traced));
         try t.expectEqual(want, g.player.pos);
@@ -198,26 +198,26 @@ test "Homesick: a roll past the 20 ticks, or with the card off, is a plain roll"
     try t.expectEqual(@as(u8, max_health - 2), bare.health);
 }
 
-test "Ring True: a landed parry staggers a machine beside the player, then the card lies down" {
+test "Ring True: a landed parry staggers a mob beside the player, then the card lies down" {
     const t = std.testing;
     for ([_]?Cards.Card{ .ring_true, null }) |card| {
         var g = if (card) |c| wearing(c) else Game.init_plain(&world_mod.overworld);
-        const homes = g.world.robot_homes;
-        g.robots = .init(&.{ homes[0], .{ homes[0][0], homes[0][1] + 200 } }, &.{ .grazer, .crab });
+        const homes = g.world.mob_homes;
+        g.mobs = .init(&.{ homes[0], .{ homes[0][0], homes[0][1] + 200 } }, &.{ .grazer, .crab });
         util.until_lunge(&g);
-        try t.expectEqual(robots_mod.State.lunge, g.robots.state[0]);
+        try t.expectEqual(mobs_mod.State.lunge, g.mobs.state[0]);
         const me = g.player.feet_middle();
-        const m = g.robots.middle(1);
-        g.robots.pos[1][0] += me[0] + 12 - m[0];
-        g.robots.pos[1][1] += me[1] - m[1];
-        g.robots.state[1] = .chase;
+        const m = g.mobs.middle(1);
+        g.mobs.pos[1][0] += me[0] + 12 - m[0];
+        g.mobs.pos[1][1] += me[1] - m[1];
+        g.mobs.state[1] = .chase;
         g.step(press(.parry));
         for (0..20) |_| {
-            if (g.robots.open(0)) break;
+            if (g.mobs.open(0)) break;
             g.step(.empty);
         }
-        try t.expect(g.robots.open(0));
-        const staggered = g.robots.state[1] == .stagger;
+        try t.expect(g.mobs.open(0));
+        const staggered = g.mobs.state[1] == .stagger;
         try t.expectEqual(card != null, staggered);
         try t.expectEqual(card != null, g.cards.is_down(.ring_true));
     }
@@ -225,30 +225,30 @@ test "Ring True: a landed parry staggers a machine beside the player, then the c
 
 test "Ring True's stagger: plain kinds out of a free or attacking stance, chasing again after" {
     const t = std.testing;
-    for (std.enums.values(robots_mod.Kind)) |k| for (std.enums.values(robots_mod.State)) |s| {
+    for (std.enums.values(mobs_mod.Kind)) |k| for (std.enums.values(mobs_mod.State)) |s| {
         var g = Game.init_plain(&world_mod.overworld);
-        g.robots = .init(g.world.robot_homes[0..1], &.{k});
+        g.mobs = .init(g.world.mob_homes[0..1], &.{k});
         g.player.place(.{ 0, 0 });
-        g.robots.state[0] = s;
-        g.robots.timer[0] = 5;
-        const row = g.robots.row(0);
+        g.mobs.state[0] = s;
+        g.mobs.timer[0] = 5;
+        const row = g.mobs.row(0);
         const plain = row.blast == null and row.beam == null and row.decoy == null and
             !row.winding;
         const free = switch (s) {
             .patrol, .alert, .chase, .windup, .lunge, .recover => true,
             else => false,
         };
-        const m = g.robots.middle(0);
-        try t.expectEqual(plain and free, g.robots.stagger(0, .{ m[0] - 10, m[1] }));
+        const m = g.mobs.middle(0);
+        try t.expectEqual(plain and free, g.mobs.stagger(0, .{ m[0] - 10, m[1] }));
         if (!(plain and free)) {
-            try t.expectEqual(s, g.robots.state[0]);
+            try t.expectEqual(s, g.mobs.state[0]);
             continue;
         }
-        try t.expect(g.robots.middle(0)[0] == m[0]);
-        for (0..robots_mod.stagger_ticks + 1) |_| g.step(.empty);
-        const after = g.robots.state[0];
+        try t.expect(g.mobs.middle(0)[0] == m[0]);
+        for (0..mobs_mod.stagger_ticks + 1) |_| g.step(.empty);
+        const after = g.mobs.state[0];
         try t.expect(after != .stagger and after != .down);
-        try t.expect(g.robots.middle(0)[0] > m[0]);
+        try t.expect(g.mobs.middle(0)[0] > m[0]);
     };
 }
 

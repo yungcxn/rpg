@@ -1,16 +1,16 @@
 //! tests: the collie's drive curve and the herd's night bedding
 
 const std = @import("std");
-const robots = @import("../robots.zig");
+const mobs = @import("Mobs.zig");
 const grid = @import("../../land/world/grid.zig");
 const Herd = @import("Herd.zig");
-const bend = @import("bend.zig");
+const bend = @import("collie_drive.zig");
 
-const Robots = robots.Robots;
+const Mobs = mobs.Mobs;
 const t = std.testing;
 const open_field: grid.Solid = @splat(false);
 const far = [2]f32{ 2000, 2000 };
-const drive = robots.creatures.get(.collie).attacks[1];
+const drive = mobs.kinds.get(.collie).attacks[1];
 const home = [2]f32{ 300, 300 };
 
 fn cross(a: [2]f32, b: [2]f32) f32 {
@@ -20,14 +20,14 @@ fn cross(a: [2]f32, b: [2]f32) f32 {
 const Run = struct { end: [2]f32, bulge: f32, length: f32, ticks: usize };
 
 fn drive_run(chord: [2]f32, drift: [2]f32) !Run {
-    var r = Robots.init(&.{home}, &.{.collie});
+    var r = Mobs.init(&.{home}, &.{.collie});
     r.state[0] = .windup;
     r.timer[0] = 1;
     r.pick[0] = 1;
     r.aim[0] = chord;
     r.drift = drift;
     const from = r.pos[0];
-    try t.expectEqual(robots.Event.lunge, r.update(0, far, 0, &open_field).?);
+    try t.expectEqual(mobs.Event.lunge, r.update(0, far, 0, &open_field).?);
     var run: Run = .{ .end = from, .bulge = 0, .length = 0, .ticks = 0 };
     while (r.state[0] == .lunge) : (run.ticks += 1) {
         const was = r.pos[0];
@@ -63,17 +63,17 @@ test "a still player gets a fixed side per collie; a straight attack never bends
     try t.expectEqual(@as(f32, 1), bend.side(chord, .{ 0, 0 }, 0));
     try t.expectEqual(@as(f32, -1), bend.side(chord, .{ 0, 0 }, 1));
     try t.expectEqual(@as(f32, 1), bend.side(chord, .{ 3, 0 }, 0));
-    for (std.enums.values(robots.Kind)) |kind| {
-        for (robots.creatures.get(kind).attacks, 0..) |a, k| {
+    for (std.enums.values(mobs.Kind)) |kind| {
+        for (mobs.kinds.get(kind).attacks, 0..) |a, k| {
             const bends = kind == .collie and k == 1;
             try t.expectEqual(bends, a.curve != 0);
         }
     }
 }
 
-fn herd_of(n: usize) Robots {
-    var homes: [robots.max][2]f32 = undefined;
-    var kinds: [robots.max]robots.Kind = undefined;
+fn herd_of(n: usize) Mobs {
+    var homes: [mobs.max][2]f32 = undefined;
+    var kinds: [mobs.max]mobs.Kind = undefined;
     homes[0] = home;
     kinds[0] = .collie;
     for (1..n + 1) |k| {
@@ -82,11 +82,11 @@ fn herd_of(n: usize) Robots {
         homes[k] = .{ home[0] - 36 + dx, home[1] + 40 + dy };
         kinds[k] = .grazer;
     }
-    return Robots.init(homes[0 .. n + 1], kinds[0 .. n + 1]);
+    return Mobs.init(homes[0 .. n + 1], kinds[0 .. n + 1]);
 }
 
 test "every herd size gets its own beds on a ring behind the collie, clear of its body" {
-    for (1..robots.max) |n| {
+    for (1..mobs.max) |n| {
         var r = herd_of(n);
         r.quiet = true;
         try t.expectEqual(home, r.herd.bed(&r, 0).?);
@@ -117,11 +117,11 @@ test "at night the herd beds down, the collie lies at home watching; day wakes t
     for (0..r.n) |i| {
         const b = r.herd.bed(&r, i).?;
         try t.expect(std.math.hypot(r.pos[i][0] - b[0], r.pos[i][1] - b[1]) < 0.5);
-        try t.expectEqual(robots.State.patrol, r.state[i]);
+        try t.expectEqual(mobs.State.patrol, r.state[i]);
         try t.expect(!r.walked[i]);
     }
     const near = [2]f32{ r.middle(0)[0], r.middle(0)[1] + 60 };
-    try t.expectEqual(robots.Event.alert, r.update(0, near, 600, &open_field).?);
+    try t.expectEqual(mobs.Event.alert, r.update(0, near, 600, &open_field).?);
     try t.expectEqual(@as(?[2]f32, null), r.herd.bed(&r, 1));
     r = herd_of(4);
     r.quiet = true;
@@ -138,7 +138,7 @@ test "at night the herd beds down, the collie lies at home watching; day wakes t
 }
 
 test "a grazer with no leader never beds; a lone one or a scattered herd wanders on" {
-    var r = Robots.init(&.{home}, &.{.grazer});
+    var r = Mobs.init(&.{home}, &.{.grazer});
     r.quiet = true;
     try t.expectEqual(@as(?[2]f32, null), r.herd.bed(&r, 0));
     var h = herd_of(2);

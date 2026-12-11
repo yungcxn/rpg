@@ -17,7 +17,7 @@ const sfx = @import("../audio/sfx.zig");
 const ambience = @import("../audio/ambience.zig");
 const combat = @import("../fight/combat.zig");
 const particles = @import("../land/particles.zig");
-const tripod = @import("../machines/tripod.zig");
+const tripod = @import("../entities/mobs/tripod.zig");
 const ui_mod = @import("../ui/ui.zig");
 const Game = @import("../Game.zig");
 const Tree = @import("../player/tree.zig");
@@ -246,7 +246,7 @@ test "falling to 0 hearts: back at the start, full health" {
     try t.expect(g.sounds.contains(.respawn));
 }
 
-test "things: a sign talks, a chest gives apples once, the machine one soda" {
+test "things: a sign talks, a chest gives apples once, the mob one soda" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
     const kinds = g.world.thing_kind;

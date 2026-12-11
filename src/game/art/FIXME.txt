@@ -1,5 +1,5 @@
 FIXME: mixed granularity: one file per actor (cyborg, kite, leopard, vampire, wolf, drift)
-beside creatures.zig (the princess, the dummy, the robots and the rest) and bodies.zig (the
+beside entities.zig (the princess, the dummy, the mobs and the rest) and bodies.zig (the
 player and the sword): one rule (a file per actor, player.zig for bodies.zig), so a sprite is
 found by its name
 FIXME: names shared with other folders: world.zig is weather, item and object cells (land,

@@ -204,7 +204,7 @@ pub const reach_pierce: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.06, .freq = 2500, .freq_end = 800, .vol = 0.05, .soft = 0.4 },
 };
 
-// the run's haft shoulders a machine out of the way: wood on plate, the plate scraping aside
+// the run's haft shoulders a mob out of the way: wood on plate, the plate scraping aside
 pub const reach_shove: []const Seg = &.{
     .{
         .wave = .triangle,
@@ -219,7 +219,7 @@ pub const reach_shove: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.08, .freq = 4000, .freq_end = 1500, .vol = 0.1, .soft = 0.45 },
 };
 
-// the crook's bell struck on a machine, by blade level: what turns it annoying (1 the plain
+// the crook's bell struck on a mob, by blade level: what turns it annoying (1 the plain
 // crook's iron sheep bell, a dull clonk; 2 the brass bell, a bright ring; 3 brass over the
 // leaf blade's steel, a long peal beating as it fades)
 pub const reach_bell_1: []const Seg = &.{
@@ -276,7 +276,7 @@ pub const reach_bell_3: []const Seg = &([_]Seg{
     .detune = 1516,
 }, 7, 0.35));
 
-// the crook catches a machine in the rake: a hooked scrape, rising as it drags
+// the crook catches a mob in the rake: a hooked scrape, rising as it drags
 pub const reach_catch: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.03, .freq = 6000, .freq_end = 3000, .vol = 0.14, .soft = 0.5 },
     .{

@@ -4,7 +4,7 @@ const std = @import("std");
 const combat = @import("../fight/combat.zig");
 const reach = combat.reach;
 const Dir = @import("../art/strip.zig").Dir;
-const robots_mod = @import("../machines/robots.zig");
+const mobs_mod = @import("../entities/mobs/Mobs.zig");
 const Game = @import("../Game.zig");
 const Effects = @import("Effects.zig");
 const Knocks = @import("Knocks.zig");
@@ -15,9 +15,9 @@ const Wellchain = @import("Wellchain.zig");
 
 const Reach = @This();
 
-// FIXME: the header says "the machines Reach's rake has caught" twice (here and on Game's
-// field); the rake's drag loop computes a distance by hand (machines/robots/vec.zig distance)
-// the light machines the rake has caught this round
+// FIXME: the header says "the mobs Reach's rake has caught" twice (here and on Game's
+// field); the rake's drag loop computes a distance by hand (mobs/mobs/vec.zig distance)
+// the light mobs the rake has caught this round
 caught: u16 = 0,
 
 /// the rake strikes by the slice it passes this tick, as wide as the blade level's ring; every
@@ -47,16 +47,16 @@ fn rake_angle(game: *const Game, n: u32) f32 {
     return Game.facing_angle(game.player.dir) + std.math.tau * share;
 }
 
-/// a Reach blow landed on machine i: a thrust holds a light one off at the point, the run throws
+/// a Reach blow landed on mob i: a thrust holds a light one off at the point, the run throws
 /// it aside, the bell makes it annoying, the rake catches it; a heavy one is only struck
 pub fn cut(game: *Game, i: usize) void {
-    const light = Wellchain.sizes.get(game.robots.kind[i]) == .small;
+    const light = Wellchain.sizes.get(game.mobs.kind[i]) == .small;
     switch (game.player.move) {
         .light1, .light2, .light3, .roll_attack, .sprint_attack => if (light) hold_off(game, i),
         .ram => if (light) aside(game, i),
         .heavy, .heavy2 => draw_onto(game, i, stacks(game)),
         .charged => {
-            // one full stop and flash a round, not one a machine
+            // one full stop and flash a round, not one a mob
             if (game.reach.caught != 0) {
                 game.hit_stop = @min(game.hit_stop, later_stop);
                 game.impact = @min(game.impact, later_stop);
@@ -69,7 +69,7 @@ pub fn cut(game: *Game, i: usize) void {
 
 const later_stop = 1;
 
-/// what a Reach blow sounds on a machine: the thrust drives the point in, the run shoulders with
+/// what a Reach blow sounds on a mob: the thrust drives the point in, the run shoulders with
 /// the haft, the heavies ring the crook's bell by blade level, the rake's crook catches; null
 /// for the jabs (the class's own hit) and every other class
 pub fn hit_sound(game: *const Game) ?sfx.Sfx {
@@ -89,12 +89,12 @@ fn stacks(game: *const Game) u3 {
     return @as(u3, game.blade_gain(.reach)) + 1;
 }
 
-/// machine i draws the others onto it: `n` stacks, dropping one every stack's time
+/// mob i draws the others onto it: `n` stacks, dropping one every stack's time
 fn draw_onto(game: *Game, i: usize, n: u3) void {
-    if (!game.robots.alive(i)) return;
+    if (!game.mobs.alive(i)) return;
     const each = Status.rules.get(.annoying).ticks;
     for (1..@as(usize, n) + 1) |k| {
-        game.statuses.add(.robot(i), .annoying, each * @as(u16, @intCast(k)), n);
+        game.statuses.add(.mob(i), .annoying, each * @as(u16, @intCast(k)), n);
     }
 }
 
@@ -102,9 +102,9 @@ fn draw_onto(game: *Game, i: usize, n: u3) void {
 fn hold_off(game: *Game, i: usize) void {
     const way = Game.facing_vec(game.player.dir);
     const want = game.player.spec().reach - reach.bay_short;
-    const px = want - Wellchain.out_to(game, game.robots.body_of(i));
+    const px = want - Wellchain.out_to(game, game.mobs.body_of(i));
     if (px <= 0) return;
-    Knocks.hurl(game, i, way, robots_mod.push_for(px), harm_of(game));
+    Knocks.hurl(game, i, way, mobs_mod.push_for(px), harm_of(game));
 }
 
 // out of the run's way to the side it stands on, leaning ahead; with Black sheep (the level 3
@@ -112,7 +112,7 @@ fn hold_off(game: *Game, i: usize) void {
 fn aside(game: *Game, i: usize) void {
     const ahead = Game.facing_vec(game.player.dir);
     const feet = game.player.feet_middle();
-    const m = game.robots.middle(i);
+    const m = game.mobs.middle(i);
     const across = ahead[0] * (m[1] - feet[1]) - ahead[1] * (m[0] - feet[0]);
     const side: f32 = if (across >= 0) 1 else -1;
     const k = reach.aside_ahead;
@@ -152,7 +152,7 @@ fn land(game: *Game) void {
 
 const landing_dust = 3;
 
-// px a step a caught machine is dragged at most (under half a tile: never past a wall), and the
+// px a step a caught mob is dragged at most (under half a tile: never past a wall), and the
 // steps a tick
 const drag_step = 7;
 const drag_steps = 4;
@@ -163,7 +163,7 @@ fn rake(game: *Game, passed: u32) void {
     const a = rake_angle(game, passed);
     const out = [2]f32{ @cos(a), @sin(a) };
     const feet = game.player.feet_middle();
-    const r = &game.robots;
+    const r = &game.mobs;
     // the ground torn up where the point passes, the ring as wide as the blade level strikes
     const wide = reach.rake_reach[game.blade_gain(.reach)];
     const tip = [2]f32{ feet[0] + out[0] * wide, feet[1] + out[1] * wide };
@@ -188,7 +188,7 @@ fn rake(game: *Game, passed: u32) void {
         }
     }
     if (passed < game.player.spec().active) return;
-    for (0..r.n) |i| if (game.swing.robots & bit_of(i) != 0) draw_onto(game, i, stacks(game));
+    for (0..r.n) |i| if (game.swing.mobs & bit_of(i) != 0) draw_onto(game, i, stacks(game));
 }
 
 fn bit_of(i: usize) u16 {
@@ -199,19 +199,19 @@ const t = std.testing;
 const world_mod = @import("../land/world.zig");
 const util = @import("test_util.zig");
 
-fn reach_at(kind: robots_mod.Kind, dx: f32, level: u2) Game {
+fn reach_at(kind: mobs_mod.Kind, dx: f32, level: u2) Game {
     var g = Game.init_plain(&world_mod.overworld);
-    g.robots.kind[0] = kind;
-    _ = util.robot_target(&g, dx);
-    g.robots.hp[0] = 200;
-    g.robots.poise[0] = 200;
+    g.mobs.kind[0] = kind;
+    _ = util.mob_target(&g, dx);
+    g.mobs.hp[0] = 200;
+    g.mobs.poise[0] = 200;
     g.player.weapon = .reach;
     g.tree.set_blade_level(.reach, level);
     return g;
 }
 
 fn annoying(g: *const Game, i: usize) u3 {
-    return g.statuses.stacks(.robot(i), .annoying);
+    return g.statuses.stacks(.mob(i), .annoying);
 }
 
 // the key held `held` ticks, then let go for `after`
@@ -220,18 +220,18 @@ fn hold(g: *Game, key: @import("../player/input.zig").Action, held: usize, after
     for (0..after) |_| g.step(.empty);
 }
 
-test "reach: a jab holds a light machine off at the point, a heavy one stays" {
+test "reach: a jab holds a light mob off at the point, a heavy one stays" {
     var g = reach_at(.grazer, 22, 1);
     hold(&g, .attack, 1, 30);
     const jab_reach = combat.spec(.reach, .light1).reach;
-    try t.expect(g.robots.hp[0] < 200);
-    const gap = Wellchain.out_to(&g, g.robots.body_of(0));
+    try t.expect(g.mobs.hp[0] < 200);
+    const gap = Wellchain.out_to(&g, g.mobs.body_of(0));
     try t.expectApproxEqAbs(jab_reach - reach.bay_short, gap, 3);
     var big = reach_at(.banger, 22, 1);
-    const home = big.robots.middle(0);
+    const home = big.mobs.middle(0);
     hold(&big, .attack, 1, 30);
-    try t.expect(big.robots.hp[0] < 200);
-    try t.expectApproxEqAbs(home[0], big.robots.middle(0)[0], 3);
+    try t.expect(big.mobs.hp[0] < 200);
+    try t.expectApproxEqAbs(home[0], big.mobs.middle(0)[0], 3);
 }
 
 test "reach: a tap jabs, light held levels and runs while stamina lasts, let go it thrusts" {
@@ -256,16 +256,16 @@ test "reach: a tap jabs, light held levels and runs while stamina lasts, let go 
     try t.expect(ticks > 120 and g.stamina <= 0);
 }
 
-test "reach: the run throws a light machine aside and passes, a heavy one is only struck" {
-    for ([_]robots_mod.Kind{ .grazer, .banger }, [_]bool{ true, false }) |kind, thrown| {
+test "reach: the run throws a light mob aside and passes, a heavy one is only struck" {
+    for ([_]mobs_mod.Kind{ .grazer, .banger }, [_]bool{ true, false }) |kind, thrown| {
         for ([_]u2{ 1, 3 }) |level| {
             var g = reach_at(kind, 40, level);
-            const home = g.robots.middle(0);
+            const home = g.mobs.middle(0);
             var keys = util.press(.attack);
             keys.insert(.right);
             for (0..50) |_| g.step(keys);
-            try t.expect(g.robots.hp[0] < 200);
-            const off = @abs(g.robots.middle(0)[1] - home[1]);
+            try t.expect(g.mobs.hp[0] < 200);
+            const off = @abs(g.mobs.middle(0)[1] - home[1]);
             try t.expectEqual(thrown, off > 8);
             try t.expectEqual(thrown and level == 3, annoying(&g, 0) > 0);
         }
@@ -282,22 +282,22 @@ test "reach: the heavy makes its target annoying by blade level and hops back ou
     }
 }
 
-// three light machines round the player and one heavy, all awake and standing
+// three light mobs round the player and one heavy, all awake and standing
 fn ring(level: u2) Game {
     var g = reach_at(.grazer, 0, level);
-    const at = g.robots.middle(0);
+    const at = g.mobs.middle(0);
     const places = [_][2]f32{ .{ -28, 0 }, .{ 0, -26 }, .{ 4, 28 }, .{ -20, -20 } };
-    const kinds = [_]robots_mod.Kind{ .grazer, .collie, .grazer, .banger };
+    const kinds = [_]mobs_mod.Kind{ .grazer, .collie, .grazer, .banger };
     var homes: [places.len][2]f32 = undefined;
     for (places, &homes) |p, *h| h.* = .{ at[0] + p[0], at[1] + p[1] };
-    g.robots = .init(&homes, &kinds);
+    g.mobs = .init(&homes, &kinds);
     for (0..places.len) |i| {
-        const m = g.robots.middle(i);
-        g.robots.pos[i][0] += homes[i][0] - m[0];
-        g.robots.pos[i][1] += homes[i][1] - m[1];
-        g.robots.state[i] = .recover;
-        g.robots.timer[i] = 60_000;
-        g.robots.hp[i] = 200;
+        const m = g.mobs.middle(i);
+        g.mobs.pos[i][0] += homes[i][0] - m[0];
+        g.mobs.pos[i][1] += homes[i][1] - m[1];
+        g.mobs.state[i] = .recover;
+        g.mobs.timer[i] = 60_000;
+        g.mobs.hp[i] = 200;
     }
     g.player.place(.{ at[0] - 8, at[1] - 28 });
     g.player.dir = .right;
@@ -316,11 +316,11 @@ test "reach: the held heavy rakes the light ones round into one annoying heap ah
         try t.expect(g.player.move == .charged and ticks < 200);
     }
     for (0..3) |i| {
-        const m = g.robots.middle(i);
+        const m = g.mobs.middle(i);
         try t.expect(m[0] > feet[0] + 12 and @abs(m[1] - feet[1]) < 22);
         try t.expectEqual(@as(u3, 2), annoying(&g, i));
     }
-    try t.expect(g.robots.middle(3)[0] < feet[0] and annoying(&g, 3) == 2);
+    try t.expect(g.mobs.middle(3)[0] < feet[0] and annoying(&g, 3) == 2);
     for (0..combat.hop_wait + combat.hop_ticks + 2) |_| g.step(.empty);
     try t.expect(g.player.feet_middle()[0] < feet[0] - 18);
 }
@@ -367,20 +367,20 @@ test "reach: the levelled run strides through its six frames and stands on the f
 test "reach: the rake leaves a fresh light herd alive at every level" {
     for ([_]u2{ 1, 2, 3 }) |level| {
         var g = ring(level);
-        for (0..3) |i| g.robots.hp[i] = g.robots.row(i).hp;
+        for (0..3) |i| g.mobs.hp[i] = g.mobs.row(i).hp;
         hold(&g, .heavy, combat.charge_full + 4, 30);
-        for (0..3) |i| try t.expect(g.robots.alive(i) and annoying(&g, i) > 0);
+        for (0..3) |i| try t.expect(g.mobs.alive(i) and annoying(&g, i) > 0);
     }
 }
 
-test "reach: annoying machines heaped together go for each other, a lone one for the player" {
+test "reach: annoying mobs heaped together go for each other, a lone one for the player" {
     var g = ring(1);
-    g.statuses.add(.robot(0), .annoying, 600, 1);
+    g.statuses.add(.mob(0), .annoying, 600, 1);
     const me = g.player.feet_middle();
     try t.expectEqual(Game.Annoy.Aim.player, Game.Annoy.gather(&g).aim(&g, 0, me));
-    g.statuses.add(.robot(3), .annoying, 600, 1);
+    g.statuses.add(.mob(3), .annoying, 600, 1);
     const got = Game.Annoy.gather(&g).aim(&g, 0, me);
-    try t.expectEqual(Game.Annoy.Aim{ .machine = 3 }, got);
+    try t.expectEqual(Game.Annoy.Aim{ .mob = 3 }, got);
 }
 
 // the ticks out of the next `ticks` that play `sound`

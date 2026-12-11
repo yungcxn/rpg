@@ -1,6 +1,6 @@
 creatures: plans for the unbuilt mobs and art lessons (2026-12-03/04)
 
-Built (robots/creatures.zig holds hp, poise, attacks): grazer, crab, collie, banger, tripod.
+Built (entities/mobs/kinds.zig holds hp, poise, attacks): grazer, crab, collie, banger, tripod.
 Unbuilt plans below: the mower bull (the user reworked it: a mower that strips the field's
 cover during the fight, kb/design.txt) and the pond pike. Ticks at 60 a second.
 
@@ -28,7 +28,7 @@ measured (ReleaseSafe explorer, tests/explore.zig): grazer 73962 states 0.4 s; h
 rest 90 on its 166 timer states 351k 4.2 s, on 350 timer states 946k 12.6 s (242 MB queue):
 states ~ timers x hp x (1 + (poise - 1) x rest), so rows need the refill abstraction (built
 2026-12-03); crab 2759 states 64 ms (rest and hp pinned), collie alone 1039 (the herd branch
-in the robots.zig tests), banger 5459, tripod 42982 (count and lost counted exactly).
+in the entities/mobs/Mobs.zig tests), banger 5459, tripod 42982 (count and lost counted exactly).
 
 built against the spec (agreed vs built, 2026-12-03/04): the collie's push is the game's knock
 away from the robot's middle, not the spec's 24 px; skipped: the night bedding, the drive's

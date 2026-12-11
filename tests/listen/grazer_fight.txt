@@ -1,4 +1,4 @@
-# a grazer robot at the west wrecks at noon, 12 s: the player stands beside it; it spots
+# a grazer mob at the west wrecks at noon, 12 s: the player stands beside it; it spots
 # the player, winds up and lunges, again and again
 clock 12
 weather clear

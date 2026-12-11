@@ -10,7 +10,7 @@ const ranks = [_]struct { []const u8, u8 }{
     .{ "art", 0 },
     .{ "player", 1 },
     .{ "fight", 1 },
-    .{ "machines", 1 },
+    .{ "entities", 1 },
     .{ "land", 1 },
     .{ "audio", 1 },
     .{ "ui", 1 },

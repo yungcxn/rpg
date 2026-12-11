@@ -1,4 +1,4 @@
-# stalker (src/game/machines/robots.zig, tripod.zig): the survey tripod in the south meadow spots the
+# stalker (src/game/mobs/mobs.zig, tripod.zig): the survey tripod in the south meadow spots the
 # player 96 px west of its feet, plants, counts 150 seen ticks and bursts: 3 half hearts
 pause
 clock 12

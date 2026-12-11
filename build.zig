@@ -428,7 +428,7 @@ pub fn build(b: *std.Build) void {
     }
     // exhaustive state exploration (tests/explore.zig): optimized, safety checks kept, in three
     // shards side by side: the two longest walks alone, the rest (they skip there) in the third
-    const heavy_walks = [_][]const u8{ "player logic: ", "robot logic: " };
+    const heavy_walks = [_][]const u8{ "player logic: ", "mob logic: " };
     for ([_]?[]const u8{ null, heavy_walks[0], heavy_walks[1] }) |walk| {
         const explore_options = b.addOptions();
         // FIXME: heavy_apart is true in the shard that skips the heavy walks: skip_heavy says it

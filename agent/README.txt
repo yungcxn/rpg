@@ -25,7 +25,7 @@ layout (the code says the rest; each .zig opens with one //! line, linecap check
   part (module sim) the tests and the world tool build on. main.zig, sim.zig and the Game.zig
   hub stay at the top (a module imports only below its root's folder); every system lives in
   its folder (kb/design.txt game folders): art at the bottom (sheet cells, palette, Dir),
-  then player fight machines land audio, the Game hub, then view (drawing) ui dev on top.
+  then player fight entities land audio, the Game hub, then view (drawing) ui dev on top.
   A system never imports Game or view; the world map imports only leaf kind files.
 - assets/: the game's sources, one place per asset (kb/design.txt game sources): the pngs are
   the drawn art. sheet.png, normals.png, elevation.png, menu.png; tools/derive.zig adds the art
@@ -44,7 +44,7 @@ layout (the code says the rest; each .zig opens with one //! line, linecap check
   tools/sfx.zig renders src/game/audio/sounds.zig and encodes it adpcm in a build step (only on a
   sound change); the mixer decodes each voice as it plays.
   Comptime data as blobs (tools/blob.zig: a layout stamp in the header the game checks):
-  tools/ink.zig writes the sheet's ink per tile and pixel column (robot tops, glyph boxes and
+  tools/ink.zig writes the sheet's ink per tile and pixel column (mob tops, glyph boxes and
   widths, key widths read it, src/game/art/ink.zig); tools/world.zig runs land/world/map.zig at
   run time (map checks fail its run, so the build) and writes the overworld the game reads
   at comptime (world.zig). A map edit costs about 1 s of tool compile.
@@ -100,7 +100,7 @@ gates (all green before done): zig run agent/tools/gate.zig
   golden run while an edit is rebuilding). A game compile of many minutes is a regression:
   time it alone with -fno-emit-bin.
 - --gpu after render changes: also the gpu live tests: look, day_fx, motion, light_fx,
-  weather, sword, robot, particles, menu, cards, all ctl --offscreen on the real gpu (no
+  weather, sword, mob, particles, menu, cards, all ctl --offscreen on the real gpu (no
   window, 1280x720) in parallel. If the gpu is unwell, run them with
   --headless and say so. A window run (--float) only for the user's eyes; same_frame (a
   window once, then offscreen) proves both draw the same pixels.

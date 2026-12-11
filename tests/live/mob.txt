@@ -1,4 +1,4 @@
-# rogue robots (live): standing near the wrecks, a robot spots the player, winds up (its eye
+# rogue mobs (live): standing near the wrecks, a mob spots the player, winds up (its eye
 # lights the ground), lunges and costs a full heart; the frame stays on the palette
 pause
 clock 12

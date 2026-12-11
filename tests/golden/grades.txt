@@ -572,10 +572,10 @@ art.leopard.kick.up 100
 art.leopard.kick.right 94
 art.leopard.kick.left 94
 art.leopard.morph 90
-art.robot.walk 100
-art.robot.alert 100
-art.robot.windup 100
-art.robot.lunge 100
-art.robot.recover 100
-art.robot.stagger 100
-art.robot.wreck 100
+art.mob.walk 100
+art.mob.alert 100
+art.mob.windup 100
+art.mob.lunge 100
+art.mob.recover 100
+art.mob.stagger 100
+art.mob.wreck 100

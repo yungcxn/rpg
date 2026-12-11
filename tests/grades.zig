@@ -112,14 +112,14 @@ fn clipped(img: grade.Grid) bool {
 }
 
 const Shot = struct { name: []const u8, strip: art.Strip };
-const robot_shots = [_]Shot{
-    .{ .name = "walk", .strip = .{ .tx = 36, .ty = 29, .frames = 4, .w = art.robot.w, .h = 1 } },
-    .{ .name = "alert", .strip = .{ .tx = 77, .ty = 1, .frames = 1, .w = art.robot.w, .h = 1 } },
-    .{ .name = "windup", .strip = .{ .tx = 80, .ty = 1, .frames = 2, .w = art.robot.w, .h = 1 } },
-    .{ .name = "lunge", .strip = .{ .tx = 86, .ty = 1, .frames = 1, .w = art.robot.w, .h = 1 } },
-    .{ .name = "recover", .strip = .{ .tx = 89, .ty = 1, .frames = 1, .w = art.robot.w, .h = 1 } },
-    .{ .name = "stagger", .strip = .{ .tx = 92, .ty = 1, .frames = 1, .w = art.robot.w, .h = 1 } },
-    .{ .name = "wreck", .strip = .{ .tx = 95, .ty = 1, .frames = 1, .w = art.robot.w, .h = 1 } },
+const mob_shots = [_]Shot{
+    .{ .name = "walk", .strip = .{ .tx = 36, .ty = 29, .frames = 4, .w = art.mob.w, .h = 1 } },
+    .{ .name = "alert", .strip = .{ .tx = 77, .ty = 1, .frames = 1, .w = art.mob.w, .h = 1 } },
+    .{ .name = "windup", .strip = .{ .tx = 80, .ty = 1, .frames = 2, .w = art.mob.w, .h = 1 } },
+    .{ .name = "lunge", .strip = .{ .tx = 86, .ty = 1, .frames = 1, .w = art.mob.w, .h = 1 } },
+    .{ .name = "recover", .strip = .{ .tx = 89, .ty = 1, .frames = 1, .w = art.mob.w, .h = 1 } },
+    .{ .name = "stagger", .strip = .{ .tx = 92, .ty = 1, .frames = 1, .w = art.mob.w, .h = 1 } },
+    .{ .name = "wreck", .strip = .{ .tx = 95, .ty = 1, .frames = 1, .w = art.mob.w, .h = 1 } },
 };
 
 var memo: ?[]Graded = null;
@@ -129,8 +129,8 @@ fn graded(_: std.mem.Allocator) ![]Graded {
     const gpa = std.heap.page_allocator;
     var out: std.ArrayList(Graded) = .empty;
     try walk(gpa, &out, art, "art");
-    for (robot_shots) |shot| {
-        const path = try std.fmt.allocPrint(gpa, "art.robot.{s}", .{shot.name});
+    for (mob_shots) |shot| {
+        const path = try std.fmt.allocPrint(gpa, "art.mob.{s}", .{shot.name});
         try out.append(gpa, try entry(gpa, path, shot.strip));
     }
     memo = out.items;

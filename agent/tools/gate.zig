@@ -43,7 +43,7 @@ const perf_check = "zig run agent/tools/perf.zig -- check";
 const lake = "~/.elan/bin/lake -d proofs build";
 const vectors = "proofs/.lake/build/bin/vectors check tests/vectors";
 const gpu_live = [_][]const u8{
-    "look", "day_fx", "motion", "light_fx", "weather", "sword", "robot", "particles",
+    "look", "day_fx", "motion", "light_fx", "weather", "sword", "mob", "particles",
     "menu", "cards",
 };
 

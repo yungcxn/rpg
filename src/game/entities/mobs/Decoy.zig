@@ -1,10 +1,10 @@
 //! Decoy Parcel: a thing thrown into the pigeonhole's open V is caught and filed, back turned
 
-const cre = @import("creatures.zig");
+const rows = @import("kinds.zig");
 const types = @import("types.zig");
-const vec = @import("vec.zig");
+const vec = @import("engine").vec;
 
-pub fn mouth(r: anytype, i: usize, d: cre.Decoy) [2]f32 {
+pub fn mouth(r: anytype, i: usize, d: rows.Decoy) [2]f32 {
     const m = r.middle(i);
     return .{ m[0] + r.face[i][0] * d.mouth_out, m[1] + r.face[i][1] * d.mouth_out };
 }
@@ -21,7 +21,7 @@ pub fn catches(r: anytype, i: usize, at: [2]f32, from: [2]f32) ?types.Event {
 }
 
 // the rule: filing for its whole time, the back to the thrower, standing still
-pub fn file(r: anytype, i: usize, d: cre.Decoy, from: [2]f32) types.Event {
+pub fn file(r: anytype, i: usize, d: rows.Decoy, from: [2]f32) types.Event {
     const m = r.middle(i);
     const away = vec.unit(.{ m[0] - from[0], m[1] - from[1] });
     r.state[i] = .file;
@@ -36,8 +36,8 @@ pub fn filing(r: anytype, i: usize) ?types.Event {
     return null;
 }
 
-// a knocked machine flying into the V is too big to file: it jams the tongs
-pub fn flying_in(r: anytype, i: usize, d: cre.Decoy) ?usize {
+// a knocked mob flying into the V is too big to file: it jams the tongs
+pub fn flying_in(r: anytype, i: usize, d: rows.Decoy) ?usize {
     for (0..r.n) |j| {
         if (j == i or !r.alive(j) or r.row(j).decoy != null) continue;
         const knocked = switch (r.state[j]) {
@@ -50,7 +50,7 @@ pub fn flying_in(r: anytype, i: usize, d: cre.Decoy) ?usize {
     return null;
 }
 
-pub fn jam(r: anytype, i: usize, d: cre.Decoy) types.Event {
+pub fn jam(r: anytype, i: usize, d: rows.Decoy) types.Event {
     r.state[i] = .open;
     r.timer[i] = d.jam;
     r.aim[i] = .{ 0, 0 };

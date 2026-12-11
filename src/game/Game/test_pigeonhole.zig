@@ -2,20 +2,20 @@
 
 const std = @import("std");
 const world_mod = @import("../land/world.zig");
-const robots_mod = @import("../machines/robots.zig");
+const mobs_mod = @import("../entities/mobs/Mobs.zig");
 const Game = @import("../Game.zig");
-const Decoy = robots_mod.Decoy;
-const decoy = robots_mod.creatures.get(.pigeonhole).decoy.?;
-const post = robots_mod.creatures.get(.pigeonhole).attacks[0];
+const Decoy = mobs_mod.Decoy;
+const decoy = mobs_mod.kinds.get(.pigeonhole).decoy.?;
+const post = mobs_mod.kinds.get(.pigeonhole).attacks[0];
 
 fn winding(g: *Game) void {
-    g.robots = .init(g.world.robot_homes[0..1], &.{.pigeonhole});
-    const m = g.robots.middle(0);
+    g.mobs = .init(g.world.mob_homes[0..1], &.{.pigeonhole});
+    const m = g.mobs.middle(0);
     g.player.place(.{ m[0] - 8, m[1] + 24 });
-    g.robots.face[0] = .{ 0, 1 };
-    g.robots.state[0] = .windup;
-    g.robots.pick[0] = 0;
-    g.robots.timer[0] = post.windup;
+    g.mobs.face[0] = .{ 0, 1 };
+    g.mobs.state[0] = .windup;
+    g.mobs.pick[0] = 0;
+    g.mobs.timer[0] = post.windup;
 }
 
 fn first_pot(g: *const Game) usize {
@@ -37,35 +37,35 @@ test "a pot thrown into the open V is caught and filed, back turned, the slot gr
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
     winding(&g);
-    throw_at(&g, Decoy.mouth(&g.robots, 0, decoy));
+    throw_at(&g, Decoy.mouth(&g.mobs, 0, decoy));
     for (0..12) |_| {
         g.step(.empty);
-        if (g.robots.state[0] == .file) break;
+        if (g.mobs.state[0] == .file) break;
     }
-    try t.expectEqual(robots_mod.State.file, g.robots.state[0]);
+    try t.expectEqual(mobs_mod.State.file, g.mobs.state[0]);
     try t.expect(g.shot == null);
-    try t.expect(g.robots.face[0][1] < 0);
-    const full = robots_mod.creatures.get(.pigeonhole).poise;
+    try t.expect(g.mobs.face[0][1] < 0);
+    const full = mobs_mod.kinds.get(.pigeonhole).poise;
     try t.expectEqual(full, 1 * 2 * decoy.weak);
-    try t.expectEqual(robots_mod.Hit.broke, g.robots.hit(0, g.player.feet_middle(), 0, 1));
+    try t.expectEqual(mobs_mod.Hit.broke, g.mobs.hit(0, g.player.feet_middle(), 0, 1));
     for (0..decoy.file) |_| g.step(.empty);
-    try t.expect(g.robots.state[0] != .file);
+    try t.expect(g.mobs.state[0] != .file);
 }
 
 test "the V shut: a pot thrown at a rolling pigeonhole is not caught" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
     winding(&g);
-    g.robots.state[0] = .chase;
-    try t.expect(Decoy.catches(&g.robots, 0, Decoy.mouth(&g.robots, 0, decoy), .{ 0, 0 }) == null);
-    try t.expectEqual(robots_mod.State.chase, g.robots.state[0]);
+    g.mobs.state[0] = .chase;
+    try t.expect(Decoy.catches(&g.mobs, 0, Decoy.mouth(&g.mobs, 0, decoy), .{ 0, 0 }) == null);
+    try t.expectEqual(mobs_mod.State.chase, g.mobs.state[0]);
 }
 
-// FIXME: this test needs no Game, only machines/robots (Robots.init, update): it belongs
-// with the robots' own tests, as does the Decoy check in the test above
+// FIXME: this test needs no Game, only mobs/mobs (Mobs.init, update): it belongs
+// with the mobs' own tests, as does the Decoy check in the test above
 test "a knocked grazer flying into the V jams the tongs: open for the jam's time" {
     const t = std.testing;
-    var r = robots_mod.Robots.init(&.{ .{ 100, 100 }, .{ 100, 140 } }, &.{ .pigeonhole, .grazer });
+    var r = mobs_mod.Mobs.init(&.{ .{ 100, 100 }, .{ 100, 140 } }, &.{ .pigeonhole, .grazer });
     r.face[0] = .{ 0, 1 };
     r.state[0] = .windup;
     r.timer[0] = post.windup;
@@ -75,8 +75,8 @@ test "a knocked grazer flying into the V jams the tongs: open for the jam's time
     r.state[1] = .stagger;
     r.timer[1] = 10;
     r.aim[1] = .{ 0, -1.8 };
-    try t.expectEqual(robots_mod.Event.jammed, r.update(0, .{ 100, 200 }, 0, &@splat(false)).?);
-    try t.expectEqual(robots_mod.State.open, r.state[0]);
+    try t.expectEqual(mobs_mod.Event.jammed, r.update(0, .{ 100, 200 }, 0, &@splat(false)).?);
+    try t.expectEqual(mobs_mod.State.open, r.state[0]);
     try t.expectEqual(decoy.jam, r.timer[0]);
 }
 
@@ -85,9 +85,9 @@ test "a knocked grazer flying into the V jams the tongs: open for the jam's time
 fn posting(g: *Game) void {
     winding(g);
     g.solid = @splat(false);
-    g.robots.state[0] = .lunge;
-    g.robots.timer[0] = post.active;
-    const mouth = Decoy.mouth(&g.robots, 0, decoy);
+    g.mobs.state[0] = .lunge;
+    g.mobs.timer[0] = post.active;
+    const mouth = Decoy.mouth(&g.mobs, 0, decoy);
     const off = [2]f32{
         g.player.pos[0] - g.player.feet_middle()[0],
         g.player.pos[1] - g.player.feet_middle()[1],
@@ -130,8 +130,8 @@ test "a rolling player slips the post; a post knocked out of its hold drops the 
     try t.expect(g.grip != null);
     for (0..Game.Grip.hoist_ticks + 4) |_| g.step(.empty);
     const held = g.player.pos;
-    g.robots.state[0] = .open;
-    g.robots.timer[0] = decoy.jam;
+    g.mobs.state[0] = .open;
+    g.mobs.timer[0] = decoy.jam;
     while (g.grip != null) g.step(.empty);
     try t.expectApproxEqAbs(held[1], g.player.pos[1], 1.01);
 }
@@ -144,17 +144,17 @@ test "a player standing just inside the post's reach, any side, is gripped by it
     };
     for (sides) |side| {
         var g = Game.init_plain(&world_mod.overworld);
-        g.robots = .init(g.world.robot_homes[0..1], &.{.pigeonhole});
+        g.mobs = .init(g.world.mob_homes[0..1], &.{.pigeonhole});
         g.solid = @splat(false);
-        const m = g.robots.middle(0);
+        const m = g.mobs.middle(0);
         const off = [2]f32{
             g.player.pos[0] - g.player.feet_middle()[0],
             g.player.pos[1] - g.player.feet_middle()[1],
         };
         const d = post.reach - 0.5;
         g.player.place(.{ m[0] + side[0] * d + off[0], m[1] + side[1] * d + off[1] });
-        g.robots.state[0] = .chase;
-        g.robots.face[0] = side;
+        g.mobs.state[0] = .chase;
+        g.mobs.face[0] = side;
         var ticks: u32 = 0;
         while (g.grip == null and ticks < post.windup + post.lock + post.active + 4) : (ticks += 1)
             g.step(.empty);
@@ -190,12 +190,12 @@ test "fuzz: thrown at walls from beside them, the gripped feet never stand in so
         g.player.place(.{ feet[0] + off[0], feet[1] + off[1] });
         if (world_mod.first_solid_in(&g.solid, g.player.feet()) != null) continue;
         cases += 1;
-        g.robots = .init(g.world.robot_homes[0..1], &.{.pigeonhole});
+        g.mobs = .init(g.world.mob_homes[0..1], &.{.pigeonhole});
         const face = [2]f32{ @cos(turn), @sin(turn) };
-        const m = g.robots.middle(0);
-        g.robots.pos[0][0] += feet[0] - face[0] * decoy.mouth_out - m[0];
-        g.robots.pos[0][1] += feet[1] - face[1] * decoy.mouth_out - m[1];
-        g.robots.face[0] = face;
+        const m = g.mobs.middle(0);
+        g.mobs.pos[0][0] += feet[0] - face[0] * decoy.mouth_out - m[0];
+        g.mobs.pos[0][1] += feet[1] - face[1] * decoy.mouth_out - m[1];
+        g.mobs.face[0] = face;
         Carry.grab(&g, 0);
         while (g.grip != null) {
             g.step(.empty);

@@ -9,7 +9,7 @@ const Hits = @import("Hits.zig");
 const Shots = @import("Shots.zig");
 const Status = @import("Status.zig");
 const combat = @import("../fight/combat.zig");
-const robots_mod = @import("../machines/robots.zig");
+const mobs_mod = @import("../entities/mobs/Mobs.zig");
 
 pub const bomb_radius = 40;
 pub const bomb_stacks = 2;
@@ -23,7 +23,7 @@ pub const twin_spread = 0.12;
 const twin_apart = 2;
 // the fire circle: a ring of flames on the ground round the feet (its reach across and down,
 // the band a body burns in), a slow turn's ticks, the mana a second it draws, ticks before the
-// ring catches the same machine again
+// ring catches the same mob again
 pub const circle_flames = 12;
 pub const circle_px = 24;
 pub const circle_px_y = 14;
@@ -32,11 +32,11 @@ pub const circle_turn = 240;
 pub const circle_mana_s = 12;
 pub const circle_again = 40;
 
-/// the fire circle's state: lit or not, how far it has turned, when each machine last caught
+/// the fire circle's state: lit or not, how far it has turned, when each mob last caught
 pub const Circle = struct {
     on: bool = false,
     turn: u16 = 0,
-    caught: [robots_mod.max]u32 = @splat(0),
+    caught: [mobs_mod.max]u32 = @splat(0),
 };
 
 /// the attack key: two small fireballs out of the hands in a narrow V the way the player faces
@@ -63,7 +63,7 @@ pub fn throw(game: *Game) void {
     Shots.shoot(game, .inferno, .player, at, d, game.player.spec().damage);
 }
 
-/// the bomb comes down at `ground`: a wide blast, every machine left standing in it burning two
+/// the bomb comes down at `ground`: a wide blast, every mob left standing in it burning two
 /// stacks, a burning ring, smoke, embers and a heavy jolt
 pub fn blast(game: *Game, ground: [2]f32, damage: u8) void {
     const poise = combat.spec(.fire, .charged).poise;
@@ -80,19 +80,19 @@ pub fn blast(game: *Game, ground: [2]f32, damage: u8) void {
 }
 
 fn ignite_all(game: *Game, standing: u16, stacks: u3) void {
-    for (0..game.robots.n) |i| {
+    for (0..game.mobs.n) |i| {
         if (standing & (@as(u16, 1) << @intCast(i)) != 0) ignite(game, i, stacks);
     }
 }
 
-/// `stacks` burn stacks on machine i (none on an immune one), with the catch of the flames
+/// `stacks` burn stacks on mob i (none on an immune one), with the catch of the flames
 pub fn ignite(game: *Game, i: usize, stacks: u3) void {
-    if (!game.robots.alive(i)) return;
-    const most = Status.max_for(game.robots.kind[i], .burn);
+    if (!game.mobs.alive(i)) return;
+    const most = Status.max_for(game.mobs.kind[i], .burn);
     if (most == 0) return;
-    const c = Status.Carrier.robot(i);
+    const c = Status.Carrier.mob(i);
     for (0..stacks) |_| game.statuses.add(c, .burn, Status.rules.get(.burn).ticks, most);
-    const m = game.robots.middle(i);
+    const m = game.mobs.middle(i);
     game.parts.burst(.flame, m, 4, 6, 0.8, 1.2);
     game.play_at(.ignite, m[0]);
 }
@@ -149,11 +149,11 @@ pub fn step(game: *Game) void {
         game.parts.emit(.flame, f, 6, .{ 0, 0, 0.3 });
     }
     const s = combat.spec(.fire, .heavy);
-    for (0..game.robots.n) |i| {
-        if (!game.robots.alive(i) or game.tick < c.caught[i]) continue;
-        if (!in_ring(mid, game.robots.feet(i))) continue;
+    for (0..game.mobs.n) |i| {
+        if (!game.mobs.alive(i) or game.tick < c.caught[i]) continue;
+        if (!in_ring(mid, game.mobs.feet(i))) continue;
         c.caught[i] = game.tick + circle_again;
-        _ = Hits.hit_robot(game, i, s.damage, s.poise, mid, .clank);
+        _ = Hits.hit_mob(game, i, s.damage, s.poise, mid, .clank);
         ignite(game, i, 1);
     }
 }
@@ -200,19 +200,19 @@ const t = std.testing;
 const world_mod = @import("../land/world.zig");
 const util = @import("test_util.zig");
 
-// the fire scroll in hand, a machine `dx` px to the right, mana full
-fn scroll_at(dx: f32, kind: robots_mod.Kind) Game {
+// the fire scroll in hand, a mob `dx` px to the right, mana full
+fn scroll_at(dx: f32, kind: mobs_mod.Kind) Game {
     var g = Game.init_plain(&world_mod.overworld);
-    g.robots = .init(g.world.robot_homes[0..1], &.{kind});
-    _ = util.robot_target(&g, dx);
-    g.robots.hp[0] = 100;
+    g.mobs = .init(g.world.mob_homes[0..1], &.{kind});
+    _ = util.mob_target(&g, dx);
+    g.mobs.hp[0] = 100;
     g.player.weapon = .fire;
     g.mana = combat.max_mana;
     return g;
 }
 
 fn burn_of(g: *const Game) u3 {
-    return g.statuses.stacks(Status.Carrier.robot(0), .burn);
+    return g.statuses.stacks(Status.Carrier.mob(0), .burn);
 }
 
 fn count(g: *const Game, kind: Shots.Kind) usize {
@@ -231,7 +231,7 @@ test "fire: a tap throws two small fireballs at once; they set what they hit bur
     }
     try t.expectEqual(2, most);
     try t.expect(burn_of(&g) >= 1);
-    try t.expect(g.robots.hp[0] < 100);
+    try t.expect(g.mobs.hp[0] < 100);
 }
 
 // the attack key held `held` ticks from its press, then let go, then 120 ticks
@@ -262,7 +262,7 @@ test "fire: held past a full charge the attack throws the bomb; it bursts, two b
     try t.expect(mid.balls and !mid.bomb and !half.fire_circle.on);
 }
 
-test "fire: the heavy lights the ring; it draws mana, catches a machine in it, goes out" {
+test "fire: the heavy lights the ring; it draws mana, catches a mob in it, goes out" {
     var g = scroll_at(24, .grazer);
     g.step(util.press(.heavy));
     for (0..30) |_| g.step(.empty);
@@ -270,7 +270,7 @@ test "fire: the heavy lights the ring; it draws mana, catches a machine in it, g
     const before = g.mana;
     for (0..60) |_| g.step(.empty);
     try t.expect(g.mana < before);
-    try t.expect(burn_of(&g) >= 1 and g.robots.hp[0] < 100);
+    try t.expect(burn_of(&g) >= 1 and g.mobs.hp[0] < 100);
     g.step(util.press(.heavy));
     for (0..30) |_| g.step(.empty);
     try t.expect(!g.fire_circle.on);
@@ -283,11 +283,11 @@ test "fire: the heavy lights the ring; it draws mana, catches a machine in it, g
 
 test "fire: the bomb's blast spares what stands outside it; a banger never burns" {
     var far = scroll_at(30, .grazer);
-    blast(&far, .{ far.robots.middle(0)[0] + bomb_radius + 4, far.robots.middle(0)[1] }, 4);
+    blast(&far, .{ far.mobs.middle(0)[0] + bomb_radius + 4, far.mobs.middle(0)[1] }, 4);
     try t.expectEqual(0, burn_of(&far));
-    try t.expectEqual(@as(u8, 100), far.robots.hp[0]);
+    try t.expectEqual(@as(u8, 100), far.mobs.hp[0]);
     var boiler = scroll_at(30, .banger);
-    blast(&boiler, boiler.robots.middle(0), 4);
+    blast(&boiler, boiler.mobs.middle(0), 4);
     try t.expectEqual(0, burn_of(&boiler));
 }
 

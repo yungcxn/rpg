@@ -10,10 +10,10 @@ const swings = "tap attack\nstep 30\ntap attack\nstep 70\ntap heavy\nstep 40\nta
     "step 70\nhold attack\nstep 70\nrelease\nstep 80\n";
 // a crab that stands for each press: the stone's hit, the crush on it, then one thrown into
 // the wall behind it
-const still = "robot 0 recover 60000\n";
+const still = "mob 0 recover 60000\n";
 const clips = [_]wolf.Clip{
     .{ .name = "swings", .human = true, .script = draw ++ swings },
-    .{ .name = "hits", .human = true, .at = .{ .machine = 22 }, .script = draw ++
+    .{ .name = "hits", .human = true, .at = .{ .mob = 22 }, .script = draw ++
         "kind 0 crab 250\n" ++ still ++ "tap attack\nstep 50\n" ++ still ++
         "tap heavy\nstep 70\n" },
 };

@@ -164,11 +164,11 @@ fn seconds(sound: sounds.Sfx) f32 {
     return sum;
 }
 
-// after a landed parry opened machine `opened`: Ring True staggers the machines near
+// after a landed parry opened mob `opened`: Ring True staggers the mobs near
 pub fn parried(game: *Game, opened: usize) void {
     if (!game.perks.clang(&game.cards, game.card_context())) return;
     const me = game.player.feet_middle();
-    const r = &game.robots;
+    const r = &game.mobs;
     for (0..r.n) |i| {
         if (i == opened) continue;
         const m = r.middle(i);

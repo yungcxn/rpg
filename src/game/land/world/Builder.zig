@@ -3,8 +3,8 @@
 const std = @import("std");
 const art = @import("../../art/art.zig");
 const items = @import("../../player/items/item.zig");
-const robot_types = @import("../../machines/robots/types.zig");
-const creatures = @import("../../machines/robots/creatures.zig").creatures;
+const mob_types = @import("../../entities/mobs/types.zig");
+const kinds = @import("../../entities/mobs/kinds.zig").kinds;
 const grid = @import("grid.zig");
 const types = @import("types.zig");
 
@@ -26,7 +26,7 @@ const max_objects = types.max_objects;
 
 pub const max_props = 2048;
 const max_stamps = 32;
-const max_robots = robot_types.max;
+const max_mobs = mob_types.max;
 const max_lamps = 16;
 const max_buzz = 8;
 const hazard_pad = 2;
@@ -45,9 +45,9 @@ n_stamps: usize = 0,
 houses: [max_houses]PlacedHouse = undefined,
 n_houses: usize = 0,
 dummy_at: [2]i32 = .{ 0, 0 },
-robot_at: [max_robots][2]f32 = undefined,
-robot_kind: [max_robots]robot_types.Kind = undefined,
-n_robots: usize = 0,
+mob_at: [max_mobs][2]f32 = undefined,
+mob_kind: [max_mobs]mob_types.Kind = undefined,
+n_mobs: usize = 0,
 obj_pos: [max_objects][2]f32 = undefined,
 obj_kind: [max_objects]Object = undefined,
 n_objs: usize = 0,
@@ -242,15 +242,15 @@ pub fn hazard_tile(b: *Builder, x: i32, y: i32) void {
     b.n_hazards += 1;
 }
 
-pub fn robot(b: *Builder, kind: robot_types.Kind, x: i32, y: i32) void {
-    if (b.n_robots == max_robots) fail("too many robots", .{});
-    const tiles: usize = @intFromFloat(creatures.get(kind).size / tile_px);
+pub fn mob(b: *Builder, kind: mob_types.Kind, x: i32, y: i32) void {
+    if (b.n_mobs == max_mobs) fail("too many mobs", .{});
+    const tiles: usize = @intFromFloat(kinds.get(kind).size / tile_px);
     for (0..tiles) |j| for (0..tiles) |i| {
         b.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
     };
-    b.robot_at[b.n_robots] = .{ tile_pos(x), tile_pos(y) };
-    b.robot_kind[b.n_robots] = kind;
-    b.n_robots += 1;
+    b.mob_at[b.n_mobs] = .{ tile_pos(x), tile_pos(y) };
+    b.mob_kind[b.n_mobs] = kind;
+    b.n_mobs += 1;
 }
 
 pub fn dummy(b: *Builder, x: i32, y: i32) void {

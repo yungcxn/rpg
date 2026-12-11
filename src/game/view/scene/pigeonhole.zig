@@ -34,27 +34,27 @@ fn body_rows(strips: art.Strips) art.Strips {
 
 pub fn sprite(game: *const Game, i: usize) art.Sprite {
     const p = art.pigeonhole;
-    const robots = &game.robots;
-    const dir = art.facing(robots.face[i]);
+    const mobs = &game.mobs;
+    const dir = art.facing(mobs.face[i]);
     const tick = game.tick;
-    const timer = robots.timer[i];
-    const anim: art.Strip, const frame: u32 = switch (robots.state[i]) {
+    const timer = mobs.timer[i];
+    const anim: art.Strip, const frame: u32 = switch (mobs.state[i]) {
         .patrol, .alert, .chase => .{ p.roll.get(dir), tick / common.walk_ticks },
         .windup => .{ p.spread.get(dir), 0 },
         .lunge => .{ p.catch_.get(dir), 0 },
         .recover => gripping(game, i, dir),
-        .file => filing(robots.row(i).decoy.?.file, timer, dir),
+        .file => filing(mobs.row(i).decoy.?.file, timer, dir),
         .open, .stagger => .{ p.jam.get(dir), 0 },
         .down => .{ p.shut, 0 },
         .gap, .again, .guard, .flipped, .brace, .hiss, .bang, .vent, .turn => unreachable,
         .plant, .count, .burst, .cool, .fold, .blind, .roll, .fetch => unreachable,
     };
-    const shaking = robots.state[i] == .open and tick / shake_ticks % 2 == 1;
+    const shaking = mobs.state[i] == .open and tick / shake_ticks % 2 == 1;
     const nudge: f32 = if (shaking) 1 else 0;
     const tiles_w: f32 = @floatFromInt(anim.w);
     const tiles_h: f32 = @floatFromInt(anim.h);
-    const x = robots.pos[i][0] + robots.row(i).size / 2 - tiles_w * tile_px / 2 + nudge;
-    const y = robots.pos[i][1] + robots.row(i).size - tiles_h * tile_px;
+    const x = mobs.pos[i][0] + mobs.row(i).size / 2 - tiles_w * tile_px / 2 + nudge;
+    const y = mobs.pos[i][1] + mobs.row(i).size - tiles_h * tile_px;
     const cell = art.strip_cell(anim, frame);
     return art.feet_up(art.sprite(x, y, cell, anim.w, anim.h), p.feet_up);
 }

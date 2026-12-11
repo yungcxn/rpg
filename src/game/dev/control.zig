@@ -1,6 +1,6 @@
 //! scripted play over the control socket: the command set, one reply line each
 
-//   state                 one line of game state, the nearest awake robot's fields last
+//   state                 one line of game state, the nearest awake mob's fields last
 //   hold <action..>       keep actions pressed (up down left right run roll interact attack
 //                         heavy parry spell swap morph item bag)
 //   release [action..]    let go of the given actions, or all
@@ -24,7 +24,7 @@
 //   cards <all|none|name..>  own every card, none (worn ones come off), or add the named
 //                         ones (slow_soul short_fuse ..: the Card tags)
 //   wear <card> [slot]    own and wear that card in slot 0..2 (0 by default), anywhere
-//   hit <half_hearts> [dx dy]  a machine's hit on the player from dx, dy px off its feet
+//   hit <half_hearts> [dx dy]  a mob's hit on the player from dx, dy px off its feet
 //                         (8 0 by default), as a lunge lands it: worn perks may take it
 //   level <class> <1-3>  a class's blade level: owns its twig's nodes up to it, none past
 //   weapon <class>        the right hand holds that class now, one the bag cannot hold yet too
@@ -35,10 +35,10 @@
 //   fresh                 a new game as a player starts it: no dev items, no rings or scrolls
 //   dev                   a new game as zig build run starts it (Game.init: the dev start);
 //                         a recording opens with it so the replay starts where the play did
-//   robot <i> <state> <ticks> [attack]  put robot i into a state for that many ticks, in
-//                         its attack k (robots.Creature.attack), down: no hp left; it goes
+//   mob <i> <state> <ticks> [attack]  put mob i into a state for that many ticks, in
+//                         its attack k (mobs.KindRow.attack), down: no hp left; it goes
 //                         on by its own rules (review pages, frame tests)
-//   kind <i> <kind> [hp]   robot i becomes that kind where it stands (review captures of a
+//   kind <i> <kind> [hp]   mob i becomes that kind where it stands (review captures of a
 //                         kind no world places yet), with its row's hp or the given
 //   cloud <kind> <tx> <ty> [amount]  more of a cloud kind (Drift.Kind: smoke dust mist chaff
 //                         scent musk) on a tile, 15 by default (review captures, tests)
@@ -83,7 +83,7 @@ const Drift = @import("../land/Drift.zig");
 
 pub const help = "cmds: state hold release tap pad step pause resume tp clock weather stress fx " ++
     "debug probe perf " ++
-    "give scariness node cards wear hit status level weapon form cloud fresh dev robot kind " ++
+    "give scariness node cards wear hit status level weapon form cloud fresh dev mob kind " ++
     "shot " ++
     "golden replay " ++
     "expect " ++
@@ -329,7 +329,7 @@ pub const Control = struct {
             const dx = std.fmt.parseFloat(f32, it.next() orelse "8") catch return "err bad dx";
             const dy = std.fmt.parseFloat(f32, it.next() orelse "0") catch return "err bad dy";
             const f = game.player.feet_middle();
-            game.machine_hit(n, .{ f[0] + dx, f[1] + dy });
+            game.mob_hit(n, .{ f[0] + dx, f[1] + dy });
             return "ok";
         }
         if (eql(cmd, "weapon")) {
@@ -348,13 +348,13 @@ pub const Control = struct {
             return "ok";
         }
         if (eql(cmd, "status")) {
-            const i = std.fmt.parseInt(usize, it.next() orelse "", 10) catch return "err bad robot";
-            if (i >= game.robots.n) return "err no such robot";
+            const i = std.fmt.parseInt(usize, it.next() orelse "", 10) catch return "err bad mob";
+            if (i >= game.mobs.n) return "err no such mob";
             const kind = std.meta.stringToEnum(Game.Status.Kind, it.next() orelse "") orelse
                 return "err no such status";
             const n = std.fmt.parseInt(u8, it.next() orelse "1", 10) catch return "err bad count";
-            const c = Game.Status.Carrier.robot(i);
-            const max = Game.Status.max_for(game.robots.kind[i], kind);
+            const c = Game.Status.Carrier.mob(i);
+            const max = Game.Status.max_for(game.mobs.kind[i], kind);
             for (0..n) |_| game.statuses.add(c, kind, Game.Status.rules.get(kind).ticks, max);
             return "ok";
         }
@@ -372,10 +372,10 @@ pub const Control = struct {
             game.* = Game.init(game.world);
             return "ok";
         }
-        if (eql(cmd, "robot")) {
-            const r = &game.robots;
-            const i = std.fmt.parseInt(usize, it.next() orelse "", 10) catch return "err bad robot";
-            if (i >= r.n) return "err no such robot";
+        if (eql(cmd, "mob")) {
+            const r = &game.mobs;
+            const i = std.fmt.parseInt(usize, it.next() orelse "", 10) catch return "err bad mob";
+            if (i >= r.n) return "err no such mob";
             const s = std.meta.stringToEnum(@TypeOf(r.state[0]), it.next() orelse "") orelse
                 return "err bad state";
             const ticks = std.fmt.parseInt(u16, it.next() orelse "", 10) catch
@@ -403,9 +403,9 @@ pub const Control = struct {
             return "ok";
         }
         if (eql(cmd, "kind")) {
-            const r = &game.robots;
-            const i = std.fmt.parseInt(usize, it.next() orelse "", 10) catch return "err bad robot";
-            if (i >= r.n) return "err no such robot";
+            const r = &game.mobs;
+            const i = std.fmt.parseInt(usize, it.next() orelse "", 10) catch return "err bad mob";
+            if (i >= r.n) return "err no such mob";
             const k = std.meta.stringToEnum(@TypeOf(r.kind[0]), it.next() orelse "") orelse
                 return "err bad kind";
             r.kind[i] = k;
@@ -534,26 +534,26 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
     });
 }
 
-// the state line plus the nearest awake robot's fields (the runner's traces keep `state` alone)
+// the state line plus the nearest awake mob's fields (the runner's traces keep `state` alone)
 pub fn state_line(game: *const Game, c: *const Control, v: View, buf: []u8) []const u8 {
     const line = state(game, c, v, buf);
     if (line.ptr != buf.ptr) return line;
-    const i = nearest_awake_robot(game) orelse return line;
-    const r = &game.robots;
-    const robot_format = " robot={t}:{d} rstate={t} rtimer={d} rhp={d} rpoise={d}";
-    const fields = std.fmt.bufPrint(buf[line.len..], robot_format, .{
+    const i = nearest_awake_mob(game) orelse return line;
+    const r = &game.mobs;
+    const mob_format = " mob={t}:{d} rstate={t} rtimer={d} rhp={d} rpoise={d}";
+    const fields = std.fmt.bufPrint(buf[line.len..], mob_format, .{
         r.kind[i], i, r.state[i], r.timer[i], r.hp[i], r.poise[i],
     }) catch return line;
     return buf[0 .. line.len + fields.len];
 }
 
-fn nearest_awake_robot(game: *const Game) ?usize {
+fn nearest_awake_mob(game: *const Game) ?usize {
     const me = game.player.feet_middle();
     var best: ?usize = null;
     var best_d: f32 = std.math.inf(f32);
-    for (0..game.robots.n) |i| {
-        if (game.robots.asleep(i)) continue;
-        const m = game.robots.middle(i);
+    for (0..game.mobs.n) |i| {
+        if (game.mobs.asleep(i)) continue;
+        const m = game.mobs.middle(i);
         const d = (m[0] - me[0]) * (m[0] - me[0]) + (m[1] - me[1]) * (m[1] - me[1]);
         if (d < best_d) {
             best = i;
@@ -638,7 +638,7 @@ fn wear_card(cards: *Game.Cards, it: *std.mem.TokenIterator(u8, .scalar)) []cons
     };
 }
 
-test "wear puts a card on a slot anywhere, hit lands a machine's hit; bad words change nothing" {
+test "wear puts a card on a slot anywhere, hit lands a mob's hit; bad words change nothing" {
     const t = std.testing;
     const world = @import("../land/world.zig");
     var g = Game.init(&world.overworld);
@@ -720,11 +720,11 @@ test "kind turns a mob into a blaster or a tripod with its side table row; it ac
     var buf: [512]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
     try t.expectEqualStrings("ok", c.command("kind 0 banger", &g, v, &buf).?);
-    try t.expect(g.robots.blasters.has(0));
+    try t.expect(g.mobs.blasters.has(0));
     try t.expectEqualStrings("ok", c.command("kind 1 tripod 200", &g, v, &buf).?);
-    try t.expect(g.robots.tripods.has(1) and g.robots.hp[1] == 200);
+    try t.expect(g.mobs.tripods.has(1) and g.mobs.hp[1] == 200);
     try t.expectEqualStrings("ok", c.command("kind 0 banger", &g, v, &buf).?);
-    _ = c.command("robot 0 windup 4", &g, v, &buf);
+    _ = c.command("mob 0 windup 4", &g, v, &buf);
     for (0..200) |_| g.step(.empty);
 }
 
@@ -807,35 +807,35 @@ test "pad plugs in a fake pad holding the named buttons and axes, off pulls it o
     try t.expect(c.pad == null);
 }
 
-test "robot puts a robot into a state, its attack checked against its row" {
+test "mob puts a mob into a state, its attack checked against its row" {
     const t = std.testing;
     const world = @import("../land/world.zig");
     var g = Game.init(&world.overworld);
     var c: Control = .{};
     var buf: [512]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
-    try t.expectEqualStrings("ok", c.command("robot 0 windup 9", &g, v, &buf).?);
-    try t.expect(g.robots.state[0] == .windup and g.robots.timer[0] == 9);
-    try t.expect(std.mem.startsWith(u8, c.command("robot 0 windup 9 1", &g, v, &buf).?, "err"));
-    try t.expect(std.mem.startsWith(u8, c.command("robot 0 nap 9", &g, v, &buf).?, "err"));
-    try t.expectEqualStrings("ok", c.command("robot 0 down 0", &g, v, &buf).?);
-    try t.expect(!g.robots.alive(0) and g.robots.hp[0] == 0);
+    try t.expectEqualStrings("ok", c.command("mob 0 windup 9", &g, v, &buf).?);
+    try t.expect(g.mobs.state[0] == .windup and g.mobs.timer[0] == 9);
+    try t.expect(std.mem.startsWith(u8, c.command("mob 0 windup 9 1", &g, v, &buf).?, "err"));
+    try t.expect(std.mem.startsWith(u8, c.command("mob 0 nap 9", &g, v, &buf).?, "err"));
+    try t.expectEqualStrings("ok", c.command("mob 0 down 0", &g, v, &buf).?);
+    try t.expect(!g.mobs.alive(0) and g.mobs.hp[0] == 0);
 }
 
-test "the state line names the nearest awake robot's kind, state, timer, hp and poise" {
+test "the state line names the nearest awake mob's kind, state, timer, hp and poise" {
     const t = std.testing;
     var g = Game.init(&@import("../land/world.zig").overworld);
     var c: Control = .{};
     var buf: [max_state]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
-    g.player.pos = g.robots.pos[0];
+    g.player.pos = g.mobs.pos[0];
     g.step(c.actions());
-    const i = nearest_awake_robot(&g).?;
+    const i = nearest_awake_mob(&g).?;
     var cmd_buf: [32]u8 = undefined;
-    const put = try std.fmt.bufPrint(&cmd_buf, "robot {d} open 30", .{i});
+    const put = try std.fmt.bufPrint(&cmd_buf, "mob {d} open 30", .{i});
     try t.expectEqualStrings("ok", c.command(put, &g, v, &buf).?);
     try t.expectEqualStrings("ok", c.command("expect rstate=open rtimer=30", &g, v, &buf).?);
-    try t.expect(std.mem.indexOf(u8, state_line(&g, &c, v, &buf), " robot=") != null);
+    try t.expect(std.mem.indexOf(u8, state_line(&g, &c, v, &buf), " mob=") != null);
 }
 
 test "taps run one per tick in order, a release tick between taps sharing an action" {

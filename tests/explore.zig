@@ -4,8 +4,8 @@
 // abstraction of Player (position, the drawing clock and fields the logic never reads in a
 // state left out, counters clamped where the logic stops telling them apart), so a pass is
 // a proof for the logic, not a sample.
-// FIXME: 1415 lines, two walks: the player's (to ~line 560) and the robots' (the rest), while
-// explore/ already holds cards.zig: explore/player.zig and explore/robots.zig, explore.zig
+// FIXME: 1415 lines, two walks: the player's (to ~line 560) and the mobs' (the rest), while
+// explore/ already holds cards.zig: explore/player.zig and explore/mobs.zig, explore.zig
 // only the shared walk and options
 const std = @import("std");
 const sim = @import("sim");
@@ -23,7 +23,7 @@ const max_states = 1 << 21;
 // FIXME: the walk is only a proof if Key holds every Player field the logic reads; a new Player
 // field (Player has 31) left out of Key makes it silently unsound. A comptime check that
 // every Player field is in Key or in a named list of fields left out with their reason; the
-// same for RobotKey against Robots' columns
+// same for MobKey against Mobs' columns
 const Key = struct {
     mode: Player.Mode,
     mode_ticks: u32,
@@ -560,11 +560,11 @@ fn walk_from(start: Player, stay: bool, cover: *Cover) !Walked {
     return .{ .states = seen.count(), .steps = steps };
 }
 
-const robots = sim.robots;
-const robot_home = [2]f32{ 40 * 16, 30 * 16 };
-const RobotEvent = enum { none, hit, parried, landed, thrown, knocked };
-const robot_busy_max = 400;
-const robot_states = std.EnumArray(robots.Kind, usize).init(.{
+const mobs = sim.mobs;
+const mob_home = [2]f32{ 40 * 16, 30 * 16 };
+const MobEvent = enum { none, hit, parried, landed, thrown, knocked };
+const mob_busy_max = 400;
+const mob_states = std.EnumArray(mobs.Kind, usize).init(.{
     .grazer = 817,
     .crab = 3899,
     .collie = 2839,
@@ -611,7 +611,7 @@ const collie_scenes = blk: {
     break :blk out;
 };
 
-fn scenes_of(k: robots.Kind) []const Scene {
+fn scenes_of(k: mobs.Kind) []const Scene {
     return switch (k) {
         .grazer => comptime aired(&grazer_scenes, .grazer),
         .crab => comptime aired(&crab_scenes, .crab),
@@ -621,8 +621,8 @@ fn scenes_of(k: robots.Kind) []const Scene {
 }
 
 // every scene in each air the kind can tell apart: smoke for all, scent only for a nose
-fn aired(comptime base: []const Scene, comptime k: robots.Kind) []const Scene {
-    const nose = robots.creatures.get(k).senses.nose;
+fn aired(comptime base: []const Scene, comptime k: mobs.Kind) []const Scene {
+    const nose = mobs.kinds.get(k).senses.nose;
     const airs: []const Air = if (nose) &.{ .clear, .smoked, .tracked } else &.{ .clear, .smoked };
     var out: [base.len * airs.len]Scene = undefined;
     for (airs, 0..) |air, j| for (base, 0..) |s, i| {
@@ -642,28 +642,28 @@ fn air_of(a: Air) sim.Drift.Air {
 }
 
 // the spot range in the scene's air, and whether a nose there tracks the player
-fn seen_within(c: *const robots.Creature, a: Air) f32 {
+fn seen_within(c: *const mobs.KindRow, a: Air) f32 {
     return if (a == .smoked) c.senses.spot / 2 else c.senses.spot;
 }
 
-fn tracks(c: *const robots.Creature, a: Air) bool {
+fn tracks(c: *const mobs.KindRow, a: Air) bool {
     return a == .tracked and c.senses.nose;
 }
 
-fn start_of(k: robots.Kind) robots.Robots {
-    const partner = [2]f32{ robot_home[0] + apart_px, robot_home[1] };
-    const herded = [2]f32{ robot_home[0] + 40, robot_home[1] };
+fn start_of(k: mobs.Kind) mobs.Mobs {
+    const partner = [2]f32{ mob_home[0] + apart_px, mob_home[1] };
+    const herded = [2]f32{ mob_home[0] + 40, mob_home[1] };
     return switch (k) {
-        .crab => robots.Robots.init(&.{ robot_home, partner }, &.{ .crab, .grazer }),
-        .collie => robots.Robots.init(&.{ robot_home, herded }, &.{ .collie, .grazer }),
-        else => robots.Robots.init(&.{robot_home}, &.{k}),
+        .crab => mobs.Mobs.init(&.{ mob_home, partner }, &.{ .crab, .grazer }),
+        .collie => mobs.Mobs.init(&.{ mob_home, herded }, &.{ .collie, .grazer }),
+        else => mobs.Mobs.init(&.{mob_home}, &.{k}),
     };
 }
 
-var last_hit: robots.Hit = .none;
+var last_hit: mobs.Hit = .none;
 
 const view = [2]f32{ 420, 240 };
-const sleep_px = view[0] / 2 + robots.Band.padding_px;
+const sleep_px = view[0] / 2 + mobs.Band.padding_px;
 
 const Bands = struct {
     all: [8]f32 = undefined,
@@ -672,7 +672,7 @@ const Bands = struct {
     far: f32,
 };
 
-fn bands(c: *const robots.Creature) Bands {
+fn bands(c: *const mobs.KindRow) Bands {
     const s = c.senses;
     const reset = sleep_px;
     var b: Bands = .{ .away = (s.give_up + reset) / 2, .far = reset * 2 };
@@ -693,9 +693,9 @@ fn bands(c: *const robots.Creature) Bands {
     return b;
 }
 
-const RobotKey = struct {
-    kind: robots.Kind,
-    state: robots.State,
+const MobKey = struct {
+    kind: mobs.Kind,
+    state: mobs.State,
     timer: u16,
     hp: u8,
     poise: u8,
@@ -706,10 +706,10 @@ const RobotKey = struct {
     legs: u8,
     leg_running: bool,
     spun: bool,
-    reel: std.meta.Child(@FieldType(robots.Robots, "reels")),
+    reel: std.meta.Child(@FieldType(mobs.Mobs, "reels")),
 };
 
-fn robot_key(r: *const robots.Robots) RobotKey {
+fn mob_key(r: *const mobs.Mobs) MobKey {
     const s = r.state[0];
     const attacking = s == .windup or s == .lunge or s == .gap or s == .again;
     return .{
@@ -731,17 +731,17 @@ fn robot_key(r: *const robots.Robots) RobotKey {
 
 const Blow = struct { damage: u8 = 0, poise: u8 = 0, side: Side = .front };
 
-fn robot_target(r: *const robots.Robots, band: f32) [2]f32 {
+fn mob_target(r: *const mobs.Mobs, band: f32) [2]f32 {
     var n = r.*;
-    n.pos[0] = robot_home;
+    n.pos[0] = mob_home;
     const mid = n.middle(0);
     return .{ mid[0] + band, mid[1] };
 }
 
-fn robot_tick(r: robots.Robots, at: [2]f32, ex: Scene) robots.Robots {
+fn mob_tick(r: mobs.Mobs, at: [2]f32, ex: Scene) mobs.Mobs {
     var n = r;
-    n.band = robots.Band.of_view(.{ at[0] - view[0] / 2, at[1] - view[1] / 2 }, view);
-    n.pos[0] = robot_home;
+    n.band = mobs.Band.of_view(.{ at[0] - view[0] / 2, at[1] - view[1] / 2 }, view);
+    n.pos[0] = mob_home;
     switch (ex.place) {
         .inside => {},
         .edge => n.pos[0][0] += edge_px,
@@ -751,7 +751,7 @@ fn robot_tick(r: robots.Robots, at: [2]f32, ex: Scene) robots.Robots {
     n.air = @splat(air_of(ex.air));
     n.target_air = .{};
     if (n.n == 2) {
-        const grazer = robots.creatures.get(.grazer);
+        const grazer = mobs.kinds.get(.grazer);
         n.hp[1] = grazer.hp;
         n.poise[1] = grazer.poise;
         n.poise_rest[1] = 0;
@@ -763,21 +763,21 @@ fn robot_tick(r: robots.Robots, at: [2]f32, ex: Scene) robots.Robots {
         const touch = (r.kind[0] == .crab and ex.touching) or
             (r.kind[0] == .collie and ex.stray == .near);
         n.pos[1] = if (touch)
-            .{ robot_home[0] + touch_px, robot_home[1] + touch_px }
+            .{ mob_home[0] + touch_px, mob_home[1] + touch_px }
         else
-            .{ robot_home[0] + apart_px, robot_home[1] };
+            .{ mob_home[0] + apart_px, mob_home[1] };
     }
     _ = n.update(0, at, 0, if (ex.walled) &walled_ground else &empty);
     return n;
 }
 
-fn robot_sees(r: robots.Robots, at: [2]f32) bool {
+fn mob_sees(r: mobs.Mobs, at: [2]f32) bool {
     var n = r;
-    n.pos[0] = robot_home;
+    n.pos[0] = mob_home;
     return n.sees(0, at);
 }
 
-fn robot_event(r: robots.Robots, at: [2]f32, ev: RobotEvent, blow: Blow) robots.Robots {
+fn mob_event(r: mobs.Mobs, at: [2]f32, ev: MobEvent, blow: Blow) mobs.Mobs {
     var n = r;
     last_hit = .none;
     switch (ev) {
@@ -795,27 +795,27 @@ fn robot_event(r: robots.Robots, at: [2]f32, ev: RobotEvent, blow: Blow) robots.
         .parried => if (n.lunging(0) and n.strike(0).parry) n.parried(0, at),
         .landed => if (n.lunging(0)) n.landed(0),
         .thrown => if (n.row(0).decoy != null) {
-            _ = robots.Decoy.catches(&n, 0, robots.Decoy.mouth(&n, 0, n.row(0).decoy.?), at);
+            _ = mobs.Decoy.catches(&n, 0, mobs.Decoy.mouth(&n, 0, n.row(0).decoy.?), at);
         },
         .knocked => if (n.row(0).decoy) |d| if (n.state[0] == .windup) {
-            _ = robots.Decoy.jam(&n, 0, d);
+            _ = mobs.Decoy.jam(&n, 0, d);
         },
     }
     return n;
 }
 
-fn robot_step(
-    r: robots.Robots,
+fn mob_step(
+    r: mobs.Mobs,
     band: f32,
-    ev: RobotEvent,
+    ev: MobEvent,
     blow: Blow,
     ex: Scene,
-) robots.Robots {
-    const at = robot_target(&r, band);
-    return robot_event(robot_tick(r, at, ex), at, ev, blow);
+) mobs.Mobs {
+    const at = mob_target(&r, band);
+    return mob_event(mob_tick(r, at, ex), at, ev, blow);
 }
 
-fn pinned(c: *const robots.Creature, r: robots.Robots) robots.Robots {
+fn pinned(c: *const mobs.KindRow, r: mobs.Mobs) mobs.Mobs {
     var n = r;
     if (n.poise_rest[0] > 0) n.poise_rest[0] = c.rest;
     if (n.hp[0] > 0) n.hp[0] = c.hp;
@@ -825,24 +825,24 @@ fn pinned(c: *const robots.Creature, r: robots.Robots) robots.Robots {
     return n;
 }
 
-fn damage_class(c: *const robots.Creature, hp: u8, damage: u8) u8 {
+fn damage_class(c: *const mobs.KindRow, hp: u8, damage: u8) u8 {
     return if (damage >= hp) c.hp else @min(damage, 1);
 }
 
-fn robot_fail(
+fn mob_fail(
     comptime what: []const u8,
-    a: RobotKey,
+    a: MobKey,
     band: f32,
-    ev: RobotEvent,
-    b: RobotKey,
+    ev: MobEvent,
+    b: MobKey,
 ) Fail {
-    const fmt = "robot invariant: " ++ what ++ "\n  from {any}\n  band {d} event {s}\n  to {any}\n";
+    const fmt = "mob invariant: " ++ what ++ "\n  from {any}\n  band {d} event {s}\n  to {any}\n";
     std.debug.print(fmt, .{ a, band, @tagName(ev), b });
     return error.Invariant;
 }
 
-fn longest(c: *const robots.Creature) u16 {
-    var m: u16 = @max(robots.open_ticks, c.flip, c.death);
+fn longest(c: *const mobs.KindRow) u16 {
+    var m: u16 = @max(mobs.open_ticks, c.flip, c.death);
     if (c.lawn) |l| m = @max(m, l.brake, l.blind);
     if (c.freewheel) |f| m = @max(m, f.ticks, f.stun);
     if (c.shed) |d| m = @max(m, d.ticks, d.recover);
@@ -856,43 +856,43 @@ fn longest(c: *const robots.Creature) u16 {
     return m;
 }
 
-fn check_robot_step(
-    c: *const robots.Creature,
-    a: RobotKey,
+fn check_mob_step(
+    c: *const mobs.KindRow,
+    a: MobKey,
     seen: bool,
     band: f32,
-    ev: RobotEvent,
+    ev: MobEvent,
     blow: Blow,
-    b: RobotKey,
+    b: MobKey,
 ) Fail!void {
-    if (b.hp > c.hp) return robot_fail("hp over max", a, band, ev, b);
+    if (b.hp > c.hp) return mob_fail("hp over max", a, band, ev, b);
     if ((b.state == .down) != (b.hp == 0))
-        return robot_fail("down and hp disagree", a, band, ev, b);
+        return mob_fail("down and hp disagree", a, band, ev, b);
     if (b.poise == 0 or b.poise > c.poise)
-        return robot_fail("poise out of its bar", a, band, ev, b);
+        return mob_fail("poise out of its bar", a, band, ev, b);
     if ((b.poise < c.poise) != (b.rest > 0))
-        return robot_fail("a chipped bar without its rest", a, band, ev, b);
-    if (b.rest > c.rest) return robot_fail("a rest too long", a, band, ev, b);
-    if (b.timer > longest(c)) return robot_fail("a timer past the longest wait", a, band, ev, b);
+        return mob_fail("a chipped bar without its rest", a, band, ev, b);
+    if (b.rest > c.rest) return mob_fail("a rest too long", a, band, ev, b);
+    if (b.timer > longest(c)) return mob_fail("a timer past the longest wait", a, band, ev, b);
     if (band >= sleep_px) {
         const whole = b.state == .patrol and b.hp == c.hp and b.poise == c.poise;
-        if (ev == .none and !whole) return robot_fail("a sleeper not at rest", a, band, ev, b);
+        if (ev == .none and !whole) return mob_fail("a sleeper not at rest", a, band, ev, b);
         return;
     }
     const at = c.attack(b.pick);
     if (b.state == .windup and a.state != .windup and b.timer != at.windup)
-        return robot_fail("a wind up cut short at its start", a, band, ev, b);
+        return mob_fail("a wind up cut short at its start", a, band, ev, b);
     const told = a.state == .windup and a.timer <= 1;
     if (b.state == .lunge and a.state != .lunge and !told)
-        return robot_fail("a lunge without its full telegraph", a, band, ev, b);
+        return mob_fail("a lunge without its full telegraph", a, band, ev, b);
     if (b.state == .gap and a.state != .gap and a.state != .lunge and !told)
-        return robot_fail("a gap without a first snap", a, band, ev, b);
+        return mob_fail("a gap without a first snap", a, band, ev, b);
     if (b.state == .again and a.state != .again and !(a.state == .gap and a.timer <= 1))
-        return robot_fail("a second snap without its whole gap", a, band, ev, b);
+        return mob_fail("a second snap without its whole gap", a, band, ev, b);
     const guards = b.pick >= c.attacks.len;
     if (b.state == .windup and a.state != .windup and !at.parry and guards and
         !(a.state == .guard and a.timer <= 1))
-        return robot_fail("a roll only attack without its guard", a, band, ev, b);
+        return mob_fail("a roll only attack without its guard", a, band, ev, b);
     const struck = a.state == .lunge or a.state == .again;
     const goes_on = b.state == .lunge or b.state == .gap or b.state == .again;
     const opening = switch (b.state) {
@@ -902,30 +902,30 @@ fn check_robot_step(
     };
     const slept = band >= sleep_px;
     if (struck and !goes_on and !opening and !slept)
-        return robot_fail("a lunge not followed by an opening", a, band, ev, b);
+        return mob_fail("a lunge not followed by an opening", a, band, ev, b);
     if (b.state == .guard and a.state != .guard and (ev != .hit or a.rest == 0))
-        return robot_fail("a guard without a chain", a, band, ev, b);
+        return mob_fail("a guard without a chain", a, band, ev, b);
     if (a.state == .guard and b.state == .guard and ev == .hit and blow.side == .front and
         blow.poise < c.guard.?.holds and b.hp != a.hp)
-        return robot_fail("a guard that lets a light through", a, band, ev, b);
+        return mob_fail("a guard that lets a light through", a, band, ev, b);
     if (b.state == .flipped and a.state != .flipped and
         !(ev == .hit and b.poise == c.poise and b.rest == 0))
-        return robot_fail("on its back without a break", a, band, ev, b);
+        return mob_fail("on its back without a break", a, band, ev, b);
     if (b.state == .hiss and a.state != .hiss and !(a.state == .brace and a.timer <= 1))
-        return robot_fail("a hiss before its wait ran out", a, band, ev, b);
+        return mob_fail("a hiss before its wait ran out", a, band, ev, b);
     if (b.state == .bang and a.state != .bang and !(a.state == .hiss and a.timer <= 1))
-        return robot_fail("a bang without its whole hiss", a, band, ev, b);
+        return mob_fail("a bang without its whole hiss", a, band, ev, b);
     const off_brace = b.state == .flipped or b.state == .stagger or b.state == .down;
     if (a.state == .bang and b.state != .bang and b.state != .vent and !off_brace)
-        return robot_fail("a bang not followed by its vent", a, band, ev, b);
+        return mob_fail("a bang not followed by its vent", a, band, ev, b);
     const turned_by_hit = ev == .hit and blow.side == .flank and turnable(c, a, band);
     if (b.state == .turn and a.state != .turn and !turned_by_hit and
         !(a.state == .vent and a.timer <= 1))
-        return robot_fail("a turn without its whole vent", a, band, ev, b);
+        return mob_fail("a turn without its whole vent", a, band, ev, b);
     if (c.beam) |m| try check_beam_step(m, a, seen, band, ev, b);
 }
 
-fn turnable(c: *const robots.Creature, a: RobotKey, band: f32) bool {
+fn turnable(c: *const mobs.KindRow, a: MobKey, band: f32) bool {
     const out_of_reach = band >= c.attacks[c.attacks.len - 1].reach;
     const near = band < sleep_px;
     if (!near) return false;
@@ -940,28 +940,28 @@ fn turnable(c: *const robots.Creature, a: RobotKey, band: f32) bool {
 
 // met: the state the event meets, after this step's tick
 const Step = struct {
-    a: RobotKey,
-    met: robots.State,
+    a: MobKey,
+    met: mobs.State,
     ex: Scene,
-    ev: RobotEvent,
+    ev: MobEvent,
     blow: Blow,
     band: f32,
 };
 
-fn special_fail(comptime what: []const u8, st: Step, hit: robots.Hit, b: RobotKey) Fail {
+fn special_fail(comptime what: []const u8, st: Step, hit: mobs.Hit, b: MobKey) Fail {
     const fmt = "specialty: " ++ what ++
         "\n  from {any}\n  band {d} event {s} hit {s}\n  {any}\n  to {any}\n";
     std.debug.print(fmt, .{ st.a, st.band, @tagName(st.ev), @tagName(hit), st.ex, b });
     return error.Invariant;
 }
 
-fn check_special_step(c: *const robots.Creature, st: Step, hit: robots.Hit, b: RobotKey) Fail!void {
+fn check_special_step(c: *const mobs.KindRow, st: Step, hit: mobs.Hit, b: MobKey) Fail!void {
     const a = st.a;
     const idle = st.ev == .none;
     const hits = st.ev == .hit;
     const near = st.band < sleep_px;
     const tracked = tracks(c, st.ex.air);
-    // the target's distance: the band less how far the place moved the robot toward it
+    // the target's distance: the band less how far the place moved the mob toward it
     const moved: f32 = switch (st.ex.place) {
         .inside => 0,
         .edge => edge_px,
@@ -1003,7 +1003,7 @@ fn check_special_step(c: *const robots.Creature, st: Step, hit: robots.Hit, b: R
         if (st.ev == .thrown and st.met != .windup and b.state == .file and a.state != .file)
             return special_fail("a catch with the V shut", st, hit, b);
         if (st.ev == .knocked and st.met == .windup and !(b.state == .open and b.timer == d.jam))
-            return special_fail("a knocked machine in the V that does not jam", st, hit, b);
+            return special_fail("a knocked mob in the V that does not jam", st, hit, b);
         if (a.state == .file and idle and near) {
             const done = a.timer <= 1;
             if (done and b.state != .chase) return special_fail("filing past its time", st, hit, b);
@@ -1019,7 +1019,7 @@ fn check_special_step(c: *const robots.Creature, st: Step, hit: robots.Hit, b: R
             return special_fail("a roll without a side hit", st, hit, b);
         if (a.state == .roll and idle and near) {
             if (st.ex.walled or st.ex.touching) {
-                const ends: robots.State = if (st.ex.low) .down else .open;
+                const ends: mobs.State = if (st.ex.low) .down else .open;
                 if (b.state != ends or (ends == .open and b.timer != f.stun))
                     return special_fail("a roll that ignores a body or a wall", st, hit, b);
             } else if (a.timer > 1 and !(b.state == .roll and b.timer == a.timer - 1)) {
@@ -1075,73 +1075,73 @@ fn check_special_step(c: *const robots.Creature, st: Step, hit: robots.Hit, b: R
 }
 
 fn check_beam_step(
-    m: robots.Beam,
-    a: RobotKey,
+    m: mobs.Beam,
+    a: MobKey,
     seen: bool,
     band: f32,
-    ev: RobotEvent,
-    b: RobotKey,
+    ev: MobEvent,
+    b: MobKey,
 ) Fail!void {
     const in_count = a.state == .count and b.state == .count;
     if (b.count > a.count and !(a.state == .count and seen and b.count == a.count + 1))
-        return robot_fail("a count that grows unseen or by leaps", a, band, ev, b);
+        return mob_fail("a count that grows unseen or by leaps", a, band, ev, b);
     if (in_count and !seen and b.count > m.snow)
-        return robot_fail("a count past the snow with the player unseen", a, band, ev, b);
+        return mob_fail("a count past the snow with the player unseen", a, band, ev, b);
     if (b.lost > m.grace or (b.lost > 0 and b.state != .count))
-        return robot_fail("a lost count past its grace", a, band, ev, b);
+        return mob_fail("a lost count past its grace", a, band, ev, b);
     if (b.state == .count and a.state != .count and
         !(a.state == .plant and b.count == 0) and !(a.state == .chase and b.count == a.count))
-        return robot_fail("a count without its plant", a, band, ev, b);
+        return mob_fail("a count without its plant", a, band, ev, b);
     if (b.state == .burst and a.state != .burst and !(a.state == .count and b.count == m.count))
-        return robot_fail("a burst without its whole count", a, band, ev, b);
+        return mob_fail("a burst without its whole count", a, band, ev, b);
     const off = b.state == .stagger or b.state == .flipped or b.state == .down;
     if (a.state == .burst and b.state != .burst and b.state != .cool and !off)
-        return robot_fail("a burst not followed by its cool", a, band, ev, b);
+        return mob_fail("a burst not followed by its cool", a, band, ev, b);
     const kept = switch (b.state) {
         .count, .burst, .windup, .lunge, .recover => true,
         .chase => a.state == .recover,
         else => false,
     };
-    if (b.count > 0 and !kept) return robot_fail("a count kept outside its kick", a, band, ev, b);
+    if (b.count > 0 and !kept) return mob_fail("a count kept outside its kick", a, band, ev, b);
     if (a.state == .chase and a.count > 0 and b.state != .count and b.count != 0)
-        return robot_fail("a kick that keeps its count from it", a, band, ev, b);
+        return mob_fail("a kick that keeps its count from it", a, band, ev, b);
 }
 
-fn check_robot_calms(c: *const robots.Creature, r: robots.Robots) Fail!void {
+fn check_mob_calms(c: *const mobs.KindRow, r: mobs.Mobs) Fail!void {
     const away = bands(c).away;
-    const rest: robots.State = if (c.blast != null) .brace else .patrol;
+    const rest: mobs.State = if (c.blast != null) .brace else .patrol;
     var n = r;
-    for (0..robot_busy_max) |_| {
+    for (0..mob_busy_max) |_| {
         const calm = n.state[0] == rest or n.state[0] == .down;
         if (calm and n.poise[0] == c.poise) return;
-        n = robot_step(n, away, .none, .{}, .{});
+        n = mob_step(n, away, .none, .{}, .{});
     }
     const what = "never calms with the player away";
-    return robot_fail(what, robot_key(&r), away, .none, robot_key(&n));
+    return mob_fail(what, mob_key(&r), away, .none, mob_key(&n));
 }
 
 fn check_twin(
-    c: *const robots.Creature,
-    r: robots.Robots,
+    c: *const mobs.KindRow,
+    r: mobs.Mobs,
     band: f32,
-    ev: RobotEvent,
+    ev: MobEvent,
     blow: Blow,
     ex: Scene,
-    n: robots.Robots,
+    n: mobs.Mobs,
 ) Fail!void {
     var from = pinned(c, r);
     if (r.poise_rest[0] == 1) from.poise_rest[0] = 1;
-    const at = robot_target(&r, band);
+    const at = mob_target(&r, band);
     var b = blow;
-    b.damage = damage_class(c, robot_tick(r, at, ex).hp[0], blow.damage);
-    const twin = pinned(c, robot_step(from, band, ev, b, ex));
+    b.damage = damage_class(c, mob_tick(r, at, ex).hp[0], blow.damage);
+    const twin = pinned(c, mob_step(from, band, ev, b, ex));
     const end = pinned(c, n);
-    if (!std.meta.eql(robot_key(&twin), robot_key(&end)))
-        return robot_fail("a step the main walk misses", robot_key(&r), band, ev, robot_key(&n));
+    if (!std.meta.eql(mob_key(&twin), mob_key(&end)))
+        return mob_fail("a step the main walk misses", mob_key(&r), band, ev, mob_key(&n));
 }
 
-fn reachable(c: *const robots.Creature) std.EnumSet(robots.State) {
-    var s: std.EnumSet(robots.State) = .full;
+fn reachable(c: *const mobs.KindRow) std.EnumSet(mobs.State) {
+    var s: std.EnumSet(mobs.State) = .full;
     var snaps = false;
     for (c.attacks) |a| snaps = snaps or a.gap > 0;
     if (c.guard) |g| snaps = snaps or g.then.gap > 0;
@@ -1156,23 +1156,23 @@ fn reachable(c: *const robots.Creature) std.EnumSet(robots.State) {
     if (c.shed == null) s.remove(.fetch);
     if (c.decoy == null) s.remove(.file);
     if (c.blast == null) {
-        for ([_]robots.State{ .brace, .hiss, .bang, .vent, .turn }) |b| s.remove(b);
+        for ([_]mobs.State{ .brace, .hiss, .bang, .vent, .turn }) |b| s.remove(b);
     } else s.remove(.alert);
-    const beams = [_]robots.State{ .plant, .count, .burst, .cool, .fold };
+    const beams = [_]mobs.State{ .plant, .count, .burst, .cool, .fold };
     if (c.beam == null) for (beams) |b| s.remove(b);
     return s;
 }
 
 const Walk = enum { main, exact };
 
-fn explore_robot(gpa: std.mem.Allocator, k: robots.Kind, comptime walk: Walk) !usize {
-    const c = robots.creatures.getPtrConst(k);
-    var seen: std.AutoHashMapUnmanaged(RobotKey, void) = .empty;
+fn explore_mob(gpa: std.mem.Allocator, k: mobs.Kind, comptime walk: Walk) !usize {
+    const c = mobs.kinds.getPtrConst(k);
+    var seen: std.AutoHashMapUnmanaged(MobKey, void) = .empty;
     defer seen.deinit(gpa);
-    var queue: std.ArrayList(robots.Robots) = .empty;
+    var queue: std.ArrayList(mobs.Mobs) = .empty;
     defer queue.deinit(gpa);
     const start = start_of(k);
-    try seen.put(gpa, robot_key(&start), {});
+    try seen.put(gpa, mob_key(&start), {});
     try queue.append(gpa, start);
     const bnd = bands(c);
     const flanks = c.freewheel != null or c.turnabout != null;
@@ -1184,7 +1184,7 @@ fn explore_robot(gpa: std.mem.Allocator, k: robots.Kind, comptime walk: Walk) !u
     var head: usize = 0;
     while (head < queue.items.len) : (head += 1) {
         const r = queue.items[head];
-        if (walk == .main) try check_robot_calms(c, r);
+        if (walk == .main) try check_mob_calms(c, r);
         var refills: [3]Refill = .{ .none, .none, .none };
         var n_refills: usize = 1;
         if (walk == .main and r.poise_rest[0] > 0) {
@@ -1205,21 +1205,21 @@ fn explore_robot(gpa: std.mem.Allocator, k: robots.Kind, comptime walk: Walk) !u
                     .legs => from.tripods.at(0).leg_clock = 1,
                 }
                 from.quiet = night == 1;
-                const at = robot_target(&r, band);
-                const sighted = robot_sees(from, at);
-                const ticked = robot_tick(from, at, ex);
-                for (std.enums.values(RobotEvent)) |ev| for (0..if (ev == .hit) blows else 1) |x| {
+                const at = mob_target(&r, band);
+                const sighted = mob_sees(from, at);
+                const ticked = mob_tick(from, at, ex);
+                for (std.enums.values(MobEvent)) |ev| for (0..if (ev == .hit) blows else 1) |x| {
                     const d: u8 = @intCast(x / sides / bar);
                     const blow: Blow = .{
                         .damage = if (walk == .main) ([3]u8{ 0, 1, c.hp })[d] else d,
                         .poise = @intCast(x / sides % bar),
                         .side = @fromBackingInt(@intCast(x % sides)),
                     };
-                    const n = robot_event(ticked, at, ev, blow);
+                    const n = mob_event(ticked, at, ev, blow);
                     const hit = last_hit;
                     if (walk == .exact) try check_twin(c, r, band, ev, blow, ex, n);
-                    const a = robot_key(&r);
-                    try check_robot_step(c, a, sighted, band, ev, blow, robot_key(&n));
+                    const a = mob_key(&r);
+                    try check_mob_step(c, a, sighted, band, ev, blow, mob_key(&n));
                     const stepped: Step = .{
                         .a = a,
                         .met = ticked.state[0],
@@ -1228,16 +1228,16 @@ fn explore_robot(gpa: std.mem.Allocator, k: robots.Kind, comptime walk: Walk) !u
                         .blow = blow,
                         .band = band,
                     };
-                    try check_special_step(c, stepped, hit, robot_key(&n));
+                    try check_special_step(c, stepped, hit, mob_key(&n));
                     var kept = if (walk == .main) pinned(c, n) else n;
                     kept.quiet = false;
-                    const gop = try seen.getOrPut(gpa, robot_key(&kept));
+                    const gop = try seen.getOrPut(gpa, mob_key(&kept));
                     if (!gop.found_existing) try queue.append(gpa, kept);
                 };
             }
         };
     }
-    var states: std.EnumSet(robots.State) = .empty;
+    var states: std.EnumSet(mobs.State) = .empty;
     var it = seen.keyIterator();
     while (it.next()) |s| states.insert(s.state);
     const want = reachable(c);
@@ -1258,7 +1258,7 @@ fn explore_robot(gpa: std.mem.Allocator, k: robots.Kind, comptime walk: Walk) !u
 
 const Refill = enum { none, rest, legs };
 
-fn bar_rule(c: *const robots.Creature, poise: u8, rest: u8, q: u8) [2]u8 {
+fn bar_rule(c: *const mobs.KindRow, poise: u8, rest: u8, q: u8) [2]u8 {
     const p = if (rest == 1) c.poise else poise;
     if (q >= p) return .{ c.poise, 0 };
     if (q > 0) return .{ p - q, c.rest };
@@ -1270,8 +1270,8 @@ fn bar_fail(comptime what: []const u8, from: [2]u8, q: usize, to: [2]u8) Fail {
     return error.Invariant;
 }
 
-fn explore_bar(gpa: std.mem.Allocator, k: robots.Kind) !usize {
-    const c = robots.creatures.getPtrConst(k);
+fn explore_bar(gpa: std.mem.Allocator, k: mobs.Kind) !usize {
+    const c = mobs.kinds.getPtrConst(k);
     const b = bands(c);
     const start = start_of(k);
     var seen: std.AutoHashMapUnmanaged([2]u8, void) = .empty;
@@ -1289,9 +1289,9 @@ fn explore_bar(gpa: std.mem.Allocator, k: robots.Kind) !usize {
         for (0..@as(usize, c.poise) + 2) |q| {
             const reset = q > c.poise;
             const n = if (reset)
-                robot_step(r, b.far, .none, .{}, .{})
+                mob_step(r, b.far, .none, .{}, .{})
             else
-                robot_step(r, b.away, .hit, .{ .poise = @intCast(q) }, .{});
+                mob_step(r, b.away, .hit, .{ .poise = @intCast(q) }, .{});
             const to = [2]u8{ n.poise[0], n.poise_rest[0] };
             const want: [2]u8 =
                 if (reset) .{ c.poise, 0 } else bar_rule(c, from[0], from[1], @intCast(q));
@@ -1306,35 +1306,35 @@ fn explore_bar(gpa: std.mem.Allocator, k: robots.Kind) !usize {
     return queue.items.len;
 }
 
-test "robot logic: every reachable state keeps the telegraph, the opening, and calms down" {
+test "mob logic: every reachable state keeps the telegraph, the opening, and calms down" {
     // its own shard (build.zig heavy_walks)
     if (explore_options.heavy_apart) return error.SkipZigTest;
     var wrong = false;
-    for (std.enums.values(robots.Kind)) |k| {
-        const reached = try explore_robot(std.testing.allocator, k, .main);
-        if (reached == robot_states.get(k)) continue;
+    for (std.enums.values(mobs.Kind)) |k| {
+        const reached = try explore_mob(std.testing.allocator, k, .main);
+        if (reached == mob_states.get(k)) continue;
         std.debug.print("{t}: {d} states\n", .{ k, reached });
         wrong = true;
     }
     try std.testing.expect(!wrong);
 }
 
-test "robot bar: every pair reached keeps the rules, and every pinned class is reached" {
-    for (std.enums.values(robots.Kind)) |k| {
-        const c = robots.creatures.get(k);
+test "mob bar: every pair reached keeps the rules, and every pinned class is reached" {
+    for (std.enums.values(mobs.Kind)) |k| {
+        const c = mobs.kinds.get(k);
         const pairs = 1 + (@as(usize, c.poise) - 1) * c.rest;
         try std.testing.expectEqual(pairs, try explore_bar(std.testing.allocator, k));
     }
 }
 
-test "robot abstraction: every concrete step of the grazer has its twin in the main walk" {
-    const reached = try explore_robot(std.testing.allocator, .grazer, .exact);
+test "mob abstraction: every concrete step of the grazer has its twin in the main walk" {
+    const reached = try explore_mob(std.testing.allocator, .grazer, .exact);
     try std.testing.expectEqual(grazer_exact_states, reached);
 }
 
 const LegPair = [2]u8;
 
-fn legs_rule(f: robots.Footing, p: LegPair, hit: bool) LegPair {
+fn legs_rule(f: mobs.Footing, p: LegPair, hit: bool) LegPair {
     if (hit) {
         if (p[0] + 1 >= f.legs) return .{ 0, 0 };
         return .{ p[0] + 1, f.window };
@@ -1345,7 +1345,7 @@ fn legs_rule(f: robots.Footing, p: LegPair, hit: bool) LegPair {
 }
 
 fn explore_legs(gpa: std.mem.Allocator) !usize {
-    const f = robots.creatures.get(.tripod).footing.?;
+    const f = mobs.kinds.get(.tripod).footing.?;
     var seen: std.AutoHashMapUnmanaged(LegPair, void) = .empty;
     defer seen.deinit(gpa);
     var queue: std.ArrayList(LegPair) = .empty;
@@ -1356,13 +1356,13 @@ fn explore_legs(gpa: std.mem.Allocator) !usize {
     while (head < queue.items.len) : (head += 1) {
         const from = queue.items[head];
         for ([_]bool{ false, true }) |hit| {
-            var r = robots.Robots.init(&.{robot_home}, &.{.tripod});
+            var r = mobs.Mobs.init(&.{mob_home}, &.{.tripod});
             r.tripods.at(0).legs = from[0];
             r.tripods.at(0).leg_clock = from[1];
             if (hit) {
                 r.walked[0] = true;
-                _ = r.hit(0, .{ robot_home[0] + hitter_px, robot_home[1] }, 0, 0);
-            } else robots.Moves.tick_legs(&r, 0);
+                _ = r.hit(0, .{ mob_home[0] + hitter_px, mob_home[1] }, 0, 0);
+            } else mobs.Moves.tick_legs(&r, 0);
             const to = LegPair{ r.tripods.of(0).legs, r.tripods.of(0).leg_clock };
             if (!std.meta.eql(to, legs_rule(f, from, hit))) {
                 std.debug.print("legs: {any} hit {} gave {any}\n", .{ from, hit, to });
@@ -1378,7 +1378,7 @@ fn explore_legs(gpa: std.mem.Allocator) !usize {
 }
 
 test "tripod legs: every pair reached keeps the window, the topple and the forgiving" {
-    const f = robots.creatures.get(.tripod).footing.?;
+    const f = mobs.kinds.get(.tripod).footing.?;
     try std.testing.expectEqual(@as(usize, 1 + f.window), try explore_legs(std.testing.allocator));
 }
 

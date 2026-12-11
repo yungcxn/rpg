@@ -9,17 +9,17 @@ const draw = "weapon wellchain\nstep 2\n";
 const swings = "tap attack\nstep 13\ntap attack\nstep 12\nhold attack\nstep 60\nrelease\n" ++
     "step 40\ntap heavy\nstep 50\nhold attack\nstep 70\nrelease\nstep 60\n";
 // the chain landing on a crab that stands for each press
-const still = "robot 0 recover 60000\n";
+const still = "mob 0 recover 60000\n";
 const lashes = "tap attack\nstep 13\n" ++ still ++ "tap attack\nstep 12\n" ++ still ++
     "tap attack\nstep 40\n";
 const clips = [_]wolf.Clip{
     .{ .name = "swings", .human = true, .script = draw ++ swings },
-    .{ .name = "hits", .human = true, .at = .{ .machine = 26 }, .script = draw ++
+    .{ .name = "hits", .human = true, .at = .{ .mob = 26 }, .script = draw ++
         "kind 0 crab 250\n" ++ still ++ lashes },
     // a grazer hooked and reeled in, then a crab the cast leaps the player to
-    .{ .name = "hook", .human = true, .at = .{ .machine = 40 }, .script = draw ++
+    .{ .name = "hook", .human = true, .at = .{ .mob = 40 }, .script = draw ++
         "kind 0 grazer 250\n" ++ still ++ "tap heavy\nstep 60\n" },
-    .{ .name = "leap", .human = true, .at = .{ .machine = 40 }, .script = draw ++
+    .{ .name = "leap", .human = true, .at = .{ .mob = 40 }, .script = draw ++
         "kind 0 crab 250\n" ++ still ++ "tap heavy\nstep 70\n" },
 };
 

@@ -41,7 +41,7 @@ code and agent work:
   necessary"). Every .zig opens with one //! line; a // why line is fine (2026-12-06).
 - game folders (the user 2026-12-07, q and a): src/game is never a flat tree; an x/ folder
   beside x.zig holds x's own parts, and the files group into system folders: art (the base:
-  sheet cells, palette, chunk; 2026-12-07, q and a) player fight machines land audio view
+  sheet cells, palette, chunk; 2026-12-07, q and a) player fight entities land audio view
   (drawing only) ui dev; only main.zig, sim.zig and Game.zig stay at the top. The structure
   is used for better code too (the user: "make use of it"): one way, base to top.
 - names (the user 2026-12-11, q and a, job complexity): one name per thing over src, tests,
@@ -49,7 +49,16 @@ code and agent work:
   shears boulderhead wellchain moon fallow dreck), no class beside it (weapons share none).
   Enemies are mobs (machines/, robots, creatures go). Clouds (not drift), cards (not perks).
   land/ becomes world/, its map overworld (world/overworld/map.zig). The fix runs folders first,
-  then code region by region; a region's job may change files outside it.
+  then code region by region; a region's job may change files outside it. Mobs (q and a,
+  2026-12-11): every identifier, file, type, test name and comment says mob; player visible
+  text keeps its lore words (the old world's machines); vec.zig goes to engine/math/. Entities
+  (q and a, 2026-12-11, extensibility): living and non living things share src/game/entities/
+  (rank 1): mobs/ (Mobs.zig the live table, its parts beside), Dummy.zig, Onlooker.zig; the
+  world's objects join with the world move; one Target type over them comes in the code pass.
+  Ready means the folder and its rule (a new kind is a file there plus its Target arm), never
+  empty abstraction code.
+- engine (the user 2026-12-11): src/engine is the reusable base for any 2d top down game, not
+  only platform code: what holds no content or rule of this game belongs there.
 - tests that drive Game.step through its internals stay in src: test_<topic>.zig beside the
   part they drive, names unique game wide; tests/ holds what sim's public api reaches (the user
   2026-12-11, keeps sim's surface small). Positions become @Vector(2, f32) (the user
