@@ -4,8 +4,7 @@ const std = @import("std");
 const synth = @import("engine").synth;
 const recipes = @import("recipes");
 
-pub const Sfx = recipes.Sfx;
-pub const Set = std.EnumSet(Sfx);
+pub const Set = std.EnumSet(recipes.Id);
 // a sound's volume as rendered (far sources are quieter)
 pub const full = @import("engine").Audio.full_gain;
 // pan runs -`side` hard left to `side` hard right; pitch in 1/`pitch_unit` of the speed
@@ -71,7 +70,7 @@ comptime {
     if (data.len != starts[starts.len - 1]) @compileError("sfx_adpcm is stale: rebuild");
 }
 
-pub fn clip(s: Sfx) Clip {
+pub fn clip(s: recipes.Id) Clip {
     const i = @backingInt(s);
     const len: u32 = @intCast(recipes.offsets[i + 1] - recipes.offsets[i]);
     return .init(data[starts[i]..starts[i + 1]], len);
@@ -81,8 +80,8 @@ pub fn clip(s: Sfx) Clip {
 var all_decoded: [recipes.total]i16 = undefined;
 var decoded_yet = false;
 
-pub fn decoded(s: Sfx) []const i16 {
-    if (!decoded_yet) for (std.enums.values(Sfx)) |each| {
+pub fn decoded(s: recipes.Id) []const i16 {
+    if (!decoded_yet) for (std.enums.values(recipes.Id)) |each| {
         const i = @backingInt(each);
         adpcm.decode_all(clip(each).data, all_decoded[recipes.offsets[i]..recipes.offsets[i + 1]]);
     };
@@ -92,7 +91,7 @@ pub fn decoded(s: Sfx) []const i16 {
 }
 
 test "every sound has samples, all short but thunder and the tripod's wake" {
-    for (std.enums.values(Sfx)) |s| {
+    for (std.enums.values(recipes.Id)) |s| {
         const n = decoded(s).len;
         const long = switch (s) {
             .thunder, .thunder_near, .tripod_wake, .lightning_strike => true,
@@ -139,7 +138,7 @@ fn pitch_margin(part: []const i16, hz: f64) f64 {
 }
 
 test "held notes play at their pitch: goertzel power beats a semitone either side" {
-    const Note = struct { s: Sfx, from: f32, to: f32, hz: f32 };
+    const Note = struct { s: recipes.Id, from: f32, to: f32, hz: f32 };
     const notes = [_]Note{
         .{ .s = .pickup, .from = 0.06, .to = 0.3, .hz = c6 * 1.335 },
         .{ .s = .bag_open, .from = 0, .to = 0.04, .hz = a5 },
@@ -170,7 +169,7 @@ test "held notes play at their pitch: goertzel power beats a semitone either sid
 test "every sound is click free by the meter, its tail into silence too, the crackle capped" {
     const Meter = @import("engine").Meter;
     const silence: [synth.rate / 50]i16 = @splat(0);
-    for (std.enums.values(Sfx)) |s| {
+    for (std.enums.values(recipes.Id)) |s| {
         // low clocked noise steps (the change, rumble) read as clicks to the meter: lone steps,
         // not pulses; the user wants the crackle (2026-12-03), so those read at most its count
         // as decoded (2026-12-06) and one more click there fails like anywhere else
@@ -192,7 +191,7 @@ test "every sound is click free by the meter, its tail into silence too, the cra
 
 // how loud a sound is alone: lufs over its 400 ms blocks, a shorter one padded with silence
 // to one block (its momentary loudness)
-fn lufs_of(s: Sfx) f32 {
+fn lufs_of(s: recipes.Id) f32 {
     const Meter = @import("engine").Meter;
     const block = synth.rate * 2 / 5;
     const x = decoded(s);
@@ -204,7 +203,7 @@ fn lufs_of(s: Sfx) f32 {
 }
 
 // a sound pinned `over` lu above the sound it sits beside, within 1 lu
-const Pin = struct { s: Sfx, like: Sfx, over: f32 = 0 };
+const Pin = struct { s: recipes.Id, like: recipes.Id, over: f32 = 0 };
 fn pinned(pins: []const Pin) !void {
     var bad = false;
     for (pins) |p| {
@@ -281,7 +280,7 @@ test "the cyborg's sounds sit by the human's they stand in for" {
 }
 
 // share of a sound's energy under `hz` (its dc taken out first: a pulse's mean is no body)
-fn low_share(s: Sfx, hz: f32) f32 {
+fn low_share(s: recipes.Id, hz: f32) f32 {
     const x = decoded(s);
     const dc_pole = 1 - @exp(-std.math.tau * 30 / @as(f32, synth.rate));
     const pole = 1 - @exp(-std.math.tau * hz / @as(f32, synth.rate));
@@ -305,7 +304,7 @@ fn low_share(s: Sfx, hz: f32) f32 {
 // body under 400 hz (dash 0.28, servo 0.01, charge 0.05). The charge ships an octave up (the
 // user's pick of round 4): 0.13 under 400 hz, its weight is a narrow tone cap (below)
 test "the cyborg's dash, its servo and the charge carry their weight under 400 hz" {
-    const floors = [_]struct { s: Sfx, least: f32 }{
+    const floors = [_]struct { s: recipes.Id, least: f32 }{
         .{ .s = .cyborg_dash, .least = 0.34 },
         .{ .s = .cyborg_servo, .least = 0.5 },
         .{ .s = .cyborg_charge, .least = 0.1 },
@@ -319,7 +318,7 @@ test "the cyborg's dash, its servo and the charge carry their weight under 400 h
 
 // the share of a sound's energy in one narrow tone over 700 hz, frame by frame (1024 samples,
 // hann, half overlap): what the user heard as a squeak (round 3's charge ping 0.51)
-fn narrow_tone(s: Sfx) f32 {
+fn narrow_tone(s: recipes.Id) f32 {
     const n = 1024;
     const x = decoded(s);
     var re: [n]f32 = undefined;
@@ -393,7 +392,7 @@ test "the cyborg's charge holds no narrow high tone" {
 // the crushed cracks a sound strikes (5 ms frames of step energy over half the loudest, apart
 // by a fall under a fifth of it) and when the first one lands, in seconds
 const Strikes = struct { n: usize, first: f32 };
-fn strikes(s: Sfx) Strikes {
+fn strikes(s: recipes.Id) Strikes {
     const frame = synth.rate / 200;
     const x = decoded(s);
     var steps: [synth.rate * 11 / 10 / frame]f32 = undefined;
@@ -424,7 +423,10 @@ fn strikes(s: Sfx) Strikes {
 // (built 1.4 to 2), level 1 at most a few lu over the human's bolt and blow
 test "the cyborg's cannon and punch grow louder each level" {
     const t = std.testing;
-    for ([2][5]Sfx{ cannon_levels, punch_levels }, [2]Sfx{ .bolt, .thwack }) |levels, like| {
+    for ([2][5]recipes.Id{
+        cannon_levels,
+        punch_levels,
+    }, [2]recipes.Id{ .bolt, .thwack }) |levels, like| {
         const over = lufs_of(levels[0]) - lufs_of(like);
         try t.expect(over > -4 and over < 7);
         for (levels[0..4], levels[1..]) |a, b| {
@@ -433,10 +435,10 @@ test "the cyborg's cannon and punch grow louder each level" {
         }
     }
 }
-const cannon_levels = [5]Sfx{
+const cannon_levels = [5]recipes.Id{
     .cyborg_cannon_1, .cyborg_cannon_2, .cyborg_cannon_3, .cyborg_cannon_4, .cyborg_cannon_5,
 };
-const punch_levels = [5]Sfx{
+const punch_levels = [5]recipes.Id{
     .cyborg_punch_1, .cyborg_punch_2, .cyborg_punch_3, .cyborg_punch_4, .cyborg_punch_5,
 };
 
@@ -467,7 +469,7 @@ test "the cyborg's sabers: blue quick and light, red torn and green smooth, both
     const t = std.testing;
     try t.expect(@abs(lufs_of(.cyborg_saber_1) - lufs_of(.swing_wren)) < 1);
     try t.expect(decoded(.cyborg_saber_1).len < synth.rate * 3 / 10);
-    for ([_]Sfx{ .cyborg_saber_2, .cyborg_saber_3 }) |s| {
+    for ([_]recipes.Id{ .cyborg_saber_2, .cyborg_saber_3 }) |s| {
         const over = lufs_of(s) - lufs_of(.cyborg_saber_1);
         const longer = decoded(s).len > decoded(.cyborg_saber_1).len + synth.rate / 5;
         const sub = low_share(s, 150) > 3 * low_share(.cyborg_saber_1, 150);
@@ -530,7 +532,7 @@ const voice_brightness = 0.05;
 
 // how bright a sound is: the energy of its sample to sample steps over its energy (a low
 // tone near 0, white noise near 2): hiss under a voice shows here, not in its loudness
-fn brightness(s: Sfx) f32 {
+fn brightness(s: recipes.Id) f32 {
     const x = decoded(s);
     var steps: f64 = 0;
     var energy: f64 = 0;
@@ -543,7 +545,7 @@ fn brightness(s: Sfx) f32 {
 }
 
 test "a voice carries no hiss: the roar and the growl stay dark" {
-    for ([_]Sfx{ .wolf_roar, .wolf_growl }) |s| {
+    for ([_]recipes.Id{ .wolf_roar, .wolf_growl }) |s| {
         if (brightness(s) < voice_brightness) continue;
         std.debug.print("{t}: brightness {d:.3}\n", .{ s, brightness(s) });
         return error.TestUnexpectedResult;
@@ -557,7 +559,7 @@ test "level up: a second long, nearly as loud as a pickup, no clipping, the knoc
     for (x) |v| peak = @max(peak, @abs(v));
     try std.testing.expect(peak < 30000);
     try pinned(&.{.{ .s = .level_up, .like = .pickup, .over = -1.5 }});
-    try std.testing.expect(lufs_of(.tree_knock) < lufs_of(.level_up) - 6);
+    try std.testing.expect(lufs_of(.skilltree_knock) < lufs_of(.level_up) - 6);
 }
 
 // the codec's floor over every sound as rendered: the worst, banger_vent, read 22.1 db
@@ -567,7 +569,7 @@ const snr_floor_db = 21.0;
 test "every sound survives the codec: snr against its render above the floor" {
     const gpa = std.testing.allocator;
     var worst: f64 = std.math.inf(f64);
-    for (std.enums.values(Sfx)) |s| {
+    for (std.enums.values(recipes.Id)) |s| {
         const segs = recipes.segments.get(s);
         const pcm = try gpa.alloc(i16, synth.samples_of(segs));
         defer gpa.free(pcm);

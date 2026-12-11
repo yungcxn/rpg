@@ -131,7 +131,7 @@ pub fn step(game: *Game, box: ?[4]f32) void {
         game.play_at(.boulderhead_quake, impact[0]);
     }
     const way = p.dir.ahead();
-    if (p.move == .charged and game.tree.has_class_art(.boulderhead)) {
+    if (p.move == .charged and game.skilltree.has_class_art(.boulderhead)) {
         game.boulder.roll = .{ .from = impact, .way = way, .harm = Knocks.slam_harm(s.damage) };
         game.play_at(.boulderhead_grind, impact[0]);
     }
@@ -384,6 +384,7 @@ const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
 const util = @import("../test_util.zig");
 const engine = @import("engine");
+const recipes = @import("recipes");
 
 // Boulderhead in hand on open ground, mob 0 `dx` px right of the player, facing left at it
 fn boulderhead_at(g: *Game, dx: f32) void {
@@ -427,7 +428,7 @@ fn swing_opens(g: *Game) bool {
 }
 
 // steps `ticks` empty ticks; true when `sound` played on one of them
-fn heard(g: *Game, ticks: usize, sound: @import("../../audio/sfx.zig").Sfx) bool {
+fn heard(g: *Game, ticks: usize, sound: recipes.Id) bool {
     var played = false;
     for (0..ticks) |_| {
         g.step(.empty);
@@ -564,7 +565,7 @@ test "boulderhead: Millstone roll throws a mob on the line aside, then is reeled
     for ([_]u2{ 3, 1 }) |level| {
         var g = Game.init_plain(&overworld.baked);
         boulderhead_at(&g, 70);
-        g.tree.set_blade_level(.boulderhead, level);
+        g.skilltree.set_blade_level(.boulderhead, level);
         const at = g.mobs.middle(0);
         for (0..combat.charge_full + 4) |_| g.step(util.press(.attack));
         g.step(.empty);
@@ -585,7 +586,7 @@ test "boulderhead: dying while the millstone rolls leaves no stone or rope behin
     var g = Game.init_plain(&overworld.baked);
     boulderhead_at(&g, 90);
     g.mobs.n = 0;
-    g.tree.set_blade_level(.boulderhead, 3);
+    g.skilltree.set_blade_level(.boulderhead, 3);
     for (0..combat.charge_full + 4) |_| g.step(util.press(.attack));
     var ticks: usize = 0;
     while (!rolling(&g) and ticks < 40) : (ticks += 1) g.step(.empty);

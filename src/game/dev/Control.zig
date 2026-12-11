@@ -3,12 +3,12 @@
 const std = @import("std");
 const Control = @This();
 const stress_load = @import("stress.zig");
-const card_info = @import("../cards.zig");
+const cards = @import("../cards.zig");
+const Binder = @import("../cards/Binder.zig");
 const controls = @import("../input/controls.zig");
 const Game = @import("../Game.zig");
 const combat = @import("../fight/combat.zig");
 const scene = @import("../view/scene.zig");
-const items = @import("../items/info.zig");
 const weather = @import("../world/weather.zig");
 const engine_input = @import("engine").input;
 const laps = @import("../Game/laps.zig");
@@ -254,30 +254,30 @@ pub fn eql(a: []const u8, b: []const u8) bool {
     return std.mem.eql(u8, a, b);
 }
 
-pub fn own_cards(cards: *Game.Cards, it: *std.mem.TokenIterator(u8, .scalar)) []const u8 {
+pub fn own_cards(binder: *Binder, it: *std.mem.TokenIterator(u8, .scalar)) []const u8 {
     const first = it.peek() orelse return "err cards all, none or card names";
     if (eql(first, "all")) {
-        cards.owned = Game.Cards.full();
+        binder.owned = Binder.full();
         return "ok";
     }
     if (eql(first, "none")) {
-        cards.* = .{};
+        binder.* = .{};
         return "ok";
     }
-    var named: Game.Cards.Set = .empty;
+    var named: Binder.Set = .empty;
     while (it.next()) |name| {
-        named.insert(std.meta.stringToEnum(card_info.Card, name) orelse return "err no such card");
+        named.insert(std.meta.stringToEnum(cards.Id, name) orelse return "err no such card");
     }
-    cards.owned.setUnion(named);
+    binder.owned.setUnion(named);
     return "ok";
 }
 
-pub fn wear_card(cards: *Game.Cards, it: *std.mem.TokenIterator(u8, .scalar)) []const u8 {
+pub fn wear_card(binder: *Binder, it: *std.mem.TokenIterator(u8, .scalar)) []const u8 {
     const name = it.next() orelse return "err wear <card> [slot]";
-    const card = std.meta.stringToEnum(card_info.Card, name) orelse return "err no such card";
+    const card = std.meta.stringToEnum(cards.Id, name) orelse return "err no such card";
     const slot = std.fmt.parseInt(u8, it.next() orelse "0", 10) catch return "err slot 0..2";
-    cards.owned.insert(card);
-    return switch (cards.wear(card, slot, true)) {
+    binder.owned.insert(card);
+    return switch (binder.wear(card, slot, true)) {
         .worn, .already => "ok",
         .gold_taken => "err a gold card is worn",
         else => "err slot 0..2",
@@ -292,9 +292,9 @@ test "wear puts a card on a slot anywhere, hit lands a mob's hit; bad words chan
     var buf: [512]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
     try t.expectEqualStrings("ok", c.command("wear ring_true 2", &g, v, &buf).?);
-    try t.expectEqual(@as(?card_info.Card, .ring_true), g.cards.worn[2]);
+    try t.expectEqual(@as(?cards.Id, .ring_true), g.cards.worn[2]);
     try t.expectEqualStrings("ok", c.command("wear slow_soul", &g, v, &buf).?);
-    try t.expectEqual(@as(?card_info.Card, .slow_soul), g.cards.worn[0]);
+    try t.expectEqual(@as(?cards.Id, .slow_soul), g.cards.worn[0]);
     try t.expect(std.mem.startsWith(u8, c.command("wear joker", &g, v, &buf).?, "err"));
     try t.expect(std.mem.startsWith(u8, c.command("wear haki 3", &g, v, &buf).?, "err"));
     try t.expectEqual(@as(u8, 2), g.cards.worn_count());
@@ -337,14 +337,14 @@ test "cards owns every card, none, or the named ones; a bad name changes nothing
     _ = g.cards.wear(.short_fuse, 0, true);
     g.cards.fire(.short_fuse);
     try t.expectEqualStrings("ok", c.command("cards all", &g, v, &buf).?);
-    try t.expectEqual(card_info.count, g.cards.owned.count());
-    try t.expectEqual(@as(?card_info.Card, .short_fuse), g.cards.worn[0]);
+    try t.expectEqual(cards.count, g.cards.owned.count());
+    try t.expectEqual(@as(?cards.Id, .short_fuse), g.cards.worn[0]);
     try t.expectEqualStrings("ok", c.command("cards none", &g, v, &buf).?);
     try t.expectEqual(@as(u8, 0), g.cards.worn_count());
     try t.expectEqual(@as(usize, 0), g.cards.down.count());
 }
 
-test "node owns a tree node, off drops it, a bad name is an error" {
+test "node owns a skill tree node, off drops it, a bad name is an error" {
     const t = std.testing;
     const overworld = @import("../world/overworld.zig");
     var g = Game.init(&overworld.baked);
@@ -352,9 +352,9 @@ test "node owns a tree node, off drops it, a bad name is an error" {
     var buf: [512]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
     try t.expectEqualStrings("ok", c.command("node red_eyes", &g, v, &buf).?);
-    try t.expectEqual(@as(u3, 1), g.tree.level(.eyes));
+    try t.expectEqual(@as(u3, 1), g.skilltree.level(.eyes));
     try t.expectEqualStrings("ok", c.command("node red_eyes off", &g, v, &buf).?);
-    try t.expectEqual(@as(u3, 0), g.tree.level(.eyes));
+    try t.expectEqual(@as(u3, 0), g.skilltree.level(.eyes));
     try t.expect(std.mem.startsWith(u8, c.command("node blue_eyes", &g, v, &buf).?, "err"));
 }
 
@@ -674,7 +674,7 @@ pub const commands = [_]Command{
     },
     .{
         .name = "node",
-        .usage = "node <name> [off] own a skill tree node (red_eyes ..: tree.Node tags), off " ++
+        .usage = "node <name> [off] own a skill tree node (red_eyes ..: nodes.Id tags), off " ++
             "drops it",
         .run = player_cmds.cmd_node,
     },

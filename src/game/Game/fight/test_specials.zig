@@ -4,10 +4,11 @@ const std = @import("std");
 const overworld = @import("../../world/overworld.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
-const Tree = @import("../../skilltree.zig");
+const Skilltree = @import("../../skilltree.zig");
 const sfx = @import("../../audio/sfx.zig");
 const Hits = @import("Hits.zig");
-const max_health = Tree.start_health;
+const recipes = @import("recipes");
+const max_health = Skilltree.start_health;
 const kinds = Mobs.kinds;
 const t = std.testing;
 
@@ -22,7 +23,7 @@ fn player_at(g: *Game, m: @Vector(2, f32), dx: f32, dy: f32) void {
     g.player.place(.{ 2 * m[0] - e[0] + dx, 2 * m[1] - e[1] + dy });
 }
 
-fn heard(g: *const Game, s: sfx.Sfx) bool {
+fn heard(g: *const Game, s: recipes.Id) bool {
     return g.sounds.contains(s);
 }
 

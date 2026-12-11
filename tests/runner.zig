@@ -52,12 +52,12 @@ const Part = struct {
     mixer: *engine.Mixer,
     ambient: bool,
 
-    const ambient_sounds = [_]sim.sfx.Sfx{
+    const ambient_sounds = [_]sim.recipes.Id{
         .water, .buzz, .spark, .ping, .creak, .drip, .thunder, .thunder_near,
     };
 
-    fn is_ambient(s: sim.sfx.Sfx) bool {
-        return std.mem.indexOfScalar(sim.sfx.Sfx, &ambient_sounds, s) != null;
+    fn is_ambient(s: sim.recipes.Id) bool {
+        return std.mem.indexOfScalar(sim.recipes.Id, &ambient_sounds, s) != null;
     }
 
     fn hear(self: Part, game: *const sim.Game) void {

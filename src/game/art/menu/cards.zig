@@ -3,7 +3,7 @@
 const std = @import("std");
 const engine = @import("engine");
 const sheet = @import("../base/sheet.zig");
-const tree = @import("tree.zig");
+const skilltree = @import("skilltree.zig");
 
 const Sprite = engine.frame.Sprite;
 
@@ -34,7 +34,7 @@ pub const plate_size = [2]f32{ 38, 23 };
 const face_per_row = 20;
 
 fn part(x: f32, y: f32, tx: usize, ty: usize, w: u8, h: u8) Sprite {
-    return tree.part(x, y, @intCast(tx), @intCast(first_ty + ty), w, h);
+    return skilltree.part(x, y, @intCast(tx), @intCast(first_ty + ty), w, h);
 }
 
 pub fn folio(x: f32, y: f32) Sprite {
@@ -99,7 +99,7 @@ test "the atlas holds every card piece where the layout says, and is as tall as 
     const t = std.testing;
     const img = sheet.menu;
     try t.expectEqual(@as(u32, (first_ty + rows) * 16), img.h);
-    try t.expect(first_ty >= tree.base_ty + 12);
+    try t.expect(first_ty >= skilltree.base_ty + 12);
     try t.expect(area_filled(0, 0, folio_w / 16, folio_h / 16));
     for (0..21) |i| {
         try t.expect(area_any(i % face_per_row * 3, 11 + i / face_per_row * 4, 3, 4));

@@ -19,6 +19,7 @@ const call_gap_ticks = ambience.call_gap_ticks;
 const crickets = @import("beds.zig").crickets;
 const call = engine.call;
 const Rng = @import("engine").Rng;
+const recipes = @import("recipes");
 
 const Heard = ambience.Heard;
 const Where = ambience.Where;
@@ -291,7 +292,7 @@ fn live(s: RelicSound) *const call.Call {
     };
 }
 
-fn baked(s: RelicSound) sfx.Sfx {
+fn baked(s: RelicSound) recipes.Id {
     return switch (s) {
         .ping => .ping,
         .creak => .creak,

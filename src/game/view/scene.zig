@@ -7,7 +7,6 @@ const lighting = @import("../world/lighting.zig");
 const weather_light = @import("../world/weather.zig");
 const overworld = @import("../world/overworld.zig");
 const Game = @import("../Game.zig");
-const items = @import("../items/info.zig");
 const controls = @import("../input/controls.zig");
 const particles = @import("../fx/particles.zig");
 const flora = @import("../world/flora.zig");
@@ -26,7 +25,7 @@ const status = @import("fight/status.zig");
 const lettering = @import("ui/lettering.zig");
 const hud = @import("ui/hud.zig");
 const windows = @import("ui/windows.zig");
-const tree_menu = @import("ui/tree_menu.zig");
+const skilltree_menu = @import("ui/skilltree_menu.zig");
 const binder = @import("ui/binder.zig");
 const player_sprites = @import("player.zig");
 const night = @import("world/night.zig");
@@ -72,7 +71,7 @@ pub fn sprites(
     // sprites a dev tool lays over the world, before the hud (dev/stress.zig)
     extra: []const engine.frame.Sprite,
 ) []engine.frame.Sprite {
-    if (game.open(.tree)) return out[0..tree_menu.draw(out, game, view)];
+    if (game.open(.skilltree)) return out[0..skilltree_menu.draw(out, game, view)];
     if (game.open(.cards)) return out[0..binder.draw(out, game, view)];
     var sorted: Sorted = .{};
     const wade = player_sprites.add(&sorted, game, look);
@@ -293,8 +292,10 @@ test "sprites: flat ground first, standing back to front, the hud last" {
     const list = sprites(&buf, &g, .{}, camera(focus(&g, .{}), view), view, &.{}, &.{});
     const order = try expect_flat_first(list);
     const flats, const world_part = .{ order.flats, order.world_part };
-    const hearts = g.tree.max_health / 2;
-    const hud_count = hearts + 2 * hud.bar_pieces(g.tree.stamina_max) + 4 * art_hud.stamina.pieces +
+    const hearts = g.skilltree.max_health / 2;
+    const hud_count = hearts + 2 * hud.bar_pieces(
+        g.skilltree.stamina_max,
+    ) + 4 * art_hud.stamina.pieces +
         4 + art_props.items.pips.len;
     try std.testing.expectEqual(list.len - hud_count, world_part);
     for (flats + 1..world_part) |i|
@@ -344,7 +345,7 @@ test "particles draw with the world, keyed by their ground y, inside the view" {
 
 test {
     _ = clouds;
-    _ = tree_menu;
+    _ = skilltree_menu;
     _ = binder;
     _ = mob;
     _ = fatigue;

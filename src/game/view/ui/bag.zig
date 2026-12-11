@@ -6,7 +6,7 @@ const Game = @import("../../Game.zig");
 const text = @import("../../ui/text.zig");
 const motion = @import("../../ui/motion.zig");
 const Bag = @import("../../ui/Bag.zig");
-const items = @import("../../items/info.zig");
+const catalog = @import("../../items/catalog.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
 const hud = @import("hud.zig");
@@ -139,7 +139,7 @@ pub fn thing_px(
 pub fn line_of(thing: Bag.Thing) Line {
     return switch (thing) {
         .item => |it| item_lines.get(it),
-        .weapon => |w| if (items.scroll_of(w)) |it|
+        .weapon => |w| if (catalog.scroll_of(w)) |it|
             item_lines.get(it)
         else
             .{ .name = blade_names[@backingInt(w)] },

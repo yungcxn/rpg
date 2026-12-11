@@ -19,13 +19,14 @@ pub const art_vampire = @import("art/forms/vampire.zig");
 pub const art_leopard = @import("art/forms/leopard.zig");
 
 pub const Player = @import("Player.zig");
-pub const items = @import("items/info.zig");
+pub const items = @import("items.zig");
+pub const catalog = @import("items/catalog.zig");
 pub const Inventory = @import("player/Inventory.zig");
 pub const health = @import("player/health.zig");
-pub const tree = @import("skilltree.zig");
-pub const tree_nodes = @import("skilltree/nodes.zig");
-pub const cards = @import("cards/Binder.zig");
-pub const card_info = @import("cards.zig");
+pub const skilltree = @import("skilltree.zig");
+pub const nodes = @import("skilltree/nodes.zig");
+pub const cards = @import("cards.zig");
+pub const Binder = @import("cards/Binder.zig");
 
 pub const combat = @import("fight/combat.zig");
 
@@ -48,6 +49,7 @@ pub const controls = @import("input/controls.zig");
 pub const pad = @import("input/pad.zig");
 
 pub const sfx = @import("audio/sfx.zig");
+pub const recipes = @import("recipes");
 pub const ambience = @import("audio/ambience.zig");
 pub const speakers = @import("audio/speakers.zig");
 pub const kit = @import("audio/kit.zig");

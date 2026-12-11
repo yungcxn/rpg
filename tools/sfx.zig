@@ -13,7 +13,7 @@ pub fn main(init: std.process.Init) !void {
     const gpa = init.arena.allocator();
     var size: usize = 0;
     var longest: usize = 0;
-    for (std.enums.values(recipes.Sfx)) |s| {
+    for (std.enums.values(recipes.Id)) |s| {
         const n = synth.samples_of(recipes.segments.get(s));
         size += adpcm.bytes_of(n);
         longest = @max(longest, n);
@@ -21,7 +21,7 @@ pub fn main(init: std.process.Init) !void {
     const out = try gpa.alloc(u8, size);
     const pcm = try gpa.alloc(i16, longest);
     var at: usize = 0;
-    for (std.enums.values(recipes.Sfx)) |s| {
+    for (std.enums.values(recipes.Id)) |s| {
         const segs = recipes.segments.get(s);
         const n = synth.samples_of(segs);
         synth.render(segs, pcm[0..n]);

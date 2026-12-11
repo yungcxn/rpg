@@ -1,4 +1,4 @@
-//! chip recipes of the interface: pages, the bag, a refused use, hearts, level ups, the tree, cards
+//! chip recipes of the interface: pages, the bag, refusals, hearts, level ups, skill tree, cards
 
 const recipe = @import("parts.zig");
 
@@ -83,11 +83,11 @@ pub const level_up: []const Seg = &.{
     },
     .{ .wave = .pulse, .duty = 0.125, .dur = 0.18, .freq = 3136, .vol = 0.16 },
 };
-pub const tree_knock: []const Seg = &.{
+pub const skilltree_knock: []const Seg = &.{
     .{ .wave = .triangle, .dur = 0.05, .freq = 170, .freq_end = 110, .vol = 0.45 },
     .{ .wave = .noise, .dur = 0.03, .freq = 1400, .vol = 0.3, .soft = 0.5 },
 };
-pub const tree_rise: []const Seg = &.{
+pub const skilltree_rise: []const Seg = &.{
     .{
         .wave = .triangle,
         .dur = 0.4,
@@ -99,7 +99,7 @@ pub const tree_rise: []const Seg = &.{
     },
     .{ .wave = .pulse, .duty = 0.25, .dur = 0.1, .freq = 523, .vol = 0.11 },
 };
-pub const tree_breath: []const Seg = &.{
+pub const skilltree_breath: []const Seg = &.{
     .{
         .wave = .noise,
         .dur = 0.2,

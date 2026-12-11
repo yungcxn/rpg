@@ -93,8 +93,8 @@ const back_hop_height = 7.0;
 
 const Hop = struct { ticks: u8, from: f32, to: f32 };
 
-/// the cyborg's arms: the one in hand and the level of each (the tree's, set by the game; 0: not
-/// owned), the ticks the attack key has charged the cannon or punch, the release waiting
+/// the cyborg's arms: the one in hand and the level of each (the skill tree's, set by the game; 0:
+//not / owned), the ticks the attack key has charged the cannon or punch, the release waiting
 pub const Arms = struct {
     held: cyborg.Arm = .saber,
     levels: cyborg.Levels = cyborg.base,

@@ -10,7 +10,7 @@ step 2
 probe
 tap menu
 step 12
-tap tree
+tap skilltree
 step 8
 probe
 expect diff>25 palette=100.00

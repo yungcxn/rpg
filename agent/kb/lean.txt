@@ -16,9 +16,9 @@ lean: knowledge, lean 4 here (2026-12-02)
 
 
 models (2026-12-05; proofs/Proofs/*.lean and the vectors replay hold the theorems)
-- TreeBuy is generic over any table; the real table rides in the first line of tests/vectors/
-  tree.txt and vectors.zig compares it with info(), so a changed table fails the replay until
-  Vectors.lean's tableSpec is updated. linter.unusedSimpArgs is off in TreeBuy.lean.
+- SkilltreeBuy is generic over any table; the real table rides in the first line of tests/vectors/
+  skilltree.txt and vectors.zig compares it with info(), so a changed table fails the replay until
+  Vectors.lean's tableSpec is updated. linter.unusedSimpArgs is off in SkilltreeBuy.lean.
 - the cards' rules are walked, not proven (tests/walks/cards.zig): the deck is 21 cards,
   three slots, a finite small state space.
 - Fit and Flat: out of the model are the extent itself (font sheet, comptime checked) and

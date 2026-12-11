@@ -1,4 +1,4 @@
-/-! tree.add_heart_piece and add_stamina_piece: `per` pieces make one step of the value, the
+/-! skilltree.add_heart_piece and add_stamina_piece: `per` pieces make one step of the value, the
 value stops at `cap`. Heart: step 2 half hearts, cap 16, start 6; stamina: step 25, cap 200,
 start 100. Both over unbounded counts of pieces. -/
 

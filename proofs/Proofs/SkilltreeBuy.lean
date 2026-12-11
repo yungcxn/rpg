@@ -1,10 +1,10 @@
-/-! tree.buy over any node table that passes the comptime checks of tree/nodes.zig (parents
-and alts before their children, an alt only with a parent, no free node). Nodes are indices
-into the table; the real table is replayed against the zig Tree by tests/vectors.zig. -/
+/-! skilltree.buy over any node table that passes the comptime checks of skilltree/nodes.zig
+(parents and alts before their children, an alt only with a parent, no free node). Nodes are
+indices into the table; tests/vectors.zig replays the real table against the zig Skilltree. -/
 
 set_option linter.unusedSimpArgs false
 
-namespace TreeBuy
+namespace SkilltreeBuy
 
 structure Entry where
   parent : Option Nat
@@ -239,7 +239,7 @@ theorem buy_next (t : Table) (hwf : WF t) (e0 k : Nat) (hk : k < t.length)
   omega
 
 /-- with enough enhancers, buying the nodes in table order buys every one of them -/
-theorem whole_tree (t : Table) (hwf : WF t) (e0 : Nat) (hE : prefixCost t t.length ≤ e0) :
+theorem whole_skilltree (t : Table) (hwf : WF t) (e0 : Nat) (hE : prefixCost t t.length ≤ e0) :
     run t ⟨[], e0⟩ (List.range t.length) =
       ⟨List.range t.length, e0 - prefixCost t t.length⟩ := by
   suffices ∀ k, k ≤ t.length → run t ⟨[], e0⟩ (List.range k) =
@@ -255,4 +255,4 @@ theorem whole_tree (t : Table) (hwf : WF t) (e0 : Nat) (hE : prefixCost t t.leng
     simp only [run]
     rw [buy_next t hwf e0 k (by omega) (by omega)]
 
-end TreeBuy
+end SkilltreeBuy

@@ -5,7 +5,7 @@ const combat = @import("../fight/combat.zig");
 const nodes = @import("../skilltree/nodes.zig");
 const FormId = @import("../player/Form.zig").FormId;
 
-pub const Item = @import("../items.zig").Item;
+const items = @import("../items.zig");
 const art_props = @import("../art/props.zig");
 
 pub const Kind = enum { key, consumable };
@@ -14,7 +14,7 @@ pub const Kind = enum { key, consumable };
 // cycle (scrolls beside the blades), or neither
 pub const Hand = enum { none, left, right };
 
-// a ring worn in the active left quickslot: the tree branch it opens and the form it allows
+// a ring worn in the active left quickslot: the skill tree branch it opens and the form it allows
 // (none: the form does not exist in play yet, the morph key says so)
 pub const Ring = struct { strain: nodes.Form, form: ?FormId };
 
@@ -42,7 +42,7 @@ pub const Info = struct {
     effect: Effect = .none,
 };
 
-pub const info = std.enums.EnumArray(Item, Info).init(.{
+pub const table = std.enums.EnumArray(items.Id, Info).init(.{
     .lantern = .{
         .name = "Lantern",
         .about = "Lights the dark.",
@@ -139,14 +139,14 @@ fn scroll(name: []const u8, about: []const u8, w: combat.Weapon) Info {
 // the ring item of a tree strain
 /// the ring of each strain, from the items' table (every strain has one: the build fails
 /// otherwise)
-pub fn ring_of(strain: nodes.Form) Item {
+pub fn ring_of(strain: nodes.Form) items.Id {
     return rings.get(strain);
 }
 
 const rings = blk: {
-    var t: std.EnumArray(nodes.Form, Item) = .initUndefined();
+    var t: std.EnumArray(nodes.Form, items.Id) = .initUndefined();
     var seen: std.EnumSet(nodes.Form) = .empty;
-    for (std.enums.values(Item)) |it| if (info.get(it).ring) |r| {
+    for (std.enums.values(items.Id)) |it| if (table.get(it).ring) |r| {
         t.set(r.strain, it);
         seen.insert(r.strain);
     };
@@ -155,19 +155,19 @@ const rings = blk: {
 };
 
 /// the scroll item of a scroll weapon, null for every other weapon
-pub fn scroll_of(w: combat.Weapon) ?Item {
+pub fn scroll_of(w: combat.Weapon) ?items.Id {
     return scrolls.get(w);
 }
 
 const scrolls = blk: {
-    var t: std.EnumArray(combat.Weapon, ?Item) = .initFill(null);
-    for (std.enums.values(Item)) |it| if (info.get(it).scroll) |w| t.set(w, it);
+    var t: std.EnumArray(combat.Weapon, ?items.Id) = .initFill(null);
+    for (std.enums.values(items.Id)) |it| if (table.get(it).scroll) |w| t.set(w, it);
     break :blk t;
 };
 
 comptime {
-    for (std.enums.values(Item)) |it| {
-        const i = info.get(it);
+    for (std.enums.values(items.Id)) |it| {
+        const i = table.get(it);
         if ((i.ring != null or i.scroll != null) and i.kind != .key)
             @compileError(@tagName(it) ++ ": a ring or scroll is a key item");
         if (i.ring != null and i.hand != .left) @compileError(@tagName(it) ++ ": a ring not left");

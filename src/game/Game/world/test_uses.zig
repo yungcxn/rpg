@@ -3,7 +3,6 @@
 const std = @import("std");
 const vecmath = @import("engine").vecmath;
 const overworld = @import("../../world/overworld.zig");
-const items = @import("../../items/info.zig");
 const lighting = @import("../../world/lighting.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const Status = Game.Status;
@@ -11,6 +10,7 @@ const mend_every = Status.rules.get(.mend).ticks;
 const Game = @import("../../Game.zig");
 const Interact = @import("Interact.zig");
 const press = @import("../test_util.zig").press;
+const items = @import("../../items.zig");
 const Uses = Game.Uses;
 
 const noon = 12 * lighting.ticks_per_hour;
@@ -22,10 +22,10 @@ fn quiet_game() Game {
     return g;
 }
 
-fn holding(g: *Game, it: items.Item, n: u8) !void {
+fn holding(g: *Game, it: items.Id, n: u8) !void {
     try std.testing.expect(g.inventory.add(it, n));
     g.inventory.put_left(it);
-    try std.testing.expectEqual(@as(?items.Item, it), g.inventory.held());
+    try std.testing.expectEqual(@as(?items.Id, it), g.inventory.held());
 }
 
 fn use(g: *Game) void {
@@ -72,7 +72,7 @@ test "the last one used leaves its quickslot empty; nothing held, E does nothing
     try holding(&g, .ragebait, 1);
     use(&g);
     try t.expectEqual(@as(u8, 0), g.inventory.count_of(.ragebait));
-    try t.expectEqual(@as(?items.Item, null), g.inventory.held());
+    try t.expectEqual(@as(?items.Id, null), g.inventory.held());
     try t.expect(g.uses.bait.left > 0 and g.sounds.contains(.bait_drop));
     const at = g.uses.bait.at;
     use(&g);

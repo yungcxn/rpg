@@ -165,7 +165,7 @@ tools while drawing:
 
 sounds (a chip sound effect; the critic role judges by ear on a listen page, kb/sound.txt
 techniques only):
-1. a name in Sfx (src/game/audio/recipes.zig) and its recipe in audio/recipes/<topic>.zig
+1. a name in recipes.Id (src/game/audio/recipes.zig) and its recipe in audio/recipes/<topic>.zig
    (blocks in recipes/parts.zig): synth segments (pulse duty 0.125/0.25/0.5, triangle, noise;
    pitch and volume slide linearly per segment); tools/sfx.zig renders them at build. Every
    sound reads 0 clicks (meter), held notes hit their pitch.

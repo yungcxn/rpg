@@ -114,7 +114,7 @@ fn play(
             var old: ambience.Heard = .{ .tick = tick };
             const tiles = where.near[@backingInt(sim.overworld.Place.relic)];
             const gain = ambience.Heard.falloff(@floatFromInt(tiles), ambience.relic_heard);
-            const sound: sim.sfx.Sfx = switch (s) {
+            const sound: sim.recipes.Id = switch (s) {
                 .ping => .ping,
                 .creak => .creak,
             };

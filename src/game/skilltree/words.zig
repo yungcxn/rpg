@@ -4,15 +4,13 @@ const std = @import("std");
 const nodes = @import("nodes.zig");
 const text = @import("../ui/text.zig");
 
-const Node = nodes.Node;
-
 pub const Words = struct { name: []const u8, about: []const u8 };
 
 pub const max_about_px = 210;
 pub const max_name_px = 110;
 
 pub const table = blk: {
-    var t: std.EnumArray(Node, Words) = .initUndefined();
+    var t: std.EnumArray(nodes.Id, Words) = .initUndefined();
     const rows = .{
         .{ .blade_root, "Sharper blade", "A charge is full at 32 ticks, not 45." },
         .{
@@ -112,7 +110,7 @@ pub const table = blk: {
     break :blk t;
 };
 
-pub fn name_of(node: Node) []const u8 {
+pub fn name_of(node: nodes.Id) []const u8 {
     return table.get(node).name;
 }
 
@@ -128,7 +126,7 @@ pub fn tool_name(tool: nodes.Tool) []const u8 {
 
 comptime {
     @setEvalBranchQuota(1_000_000);
-    for (std.enums.values(Node)) |node| {
+    for (std.enums.values(nodes.Id)) |node| {
         const w = table.get(node);
         if (w.name.len == 0 or w.about.len == 0) @compileError(@tagName(node) ++ " has no words");
         text.check(w.name);
@@ -136,7 +134,7 @@ comptime {
         if (text.bold_px(w.name) > max_name_px) @compileError("name too wide: " ++ w.name);
         if (text.line_px(w.about) > max_about_px) @compileError("about too wide: " ++ w.about);
         const i = nodes.info(node);
-        for ([_]?Node{ i.parent, i.alt }) |link| {
+        for ([_]?nodes.Id{ i.parent, i.alt }) |link| {
             if (link) |p| {
                 const need = "Needs " ++ name_of(p) ++ " first";
                 text.check(need);

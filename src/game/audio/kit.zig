@@ -7,7 +7,7 @@ const std = @import("std");
 const sfx = @import("sfx.zig");
 const combat = @import("../fight/combat.zig");
 const overworld = @import("../world/overworld.zig");
-const Sfx = sfx.Sfx;
+const recipes = @import("recipes");
 
 pub const Cue = struct {
     // speed in 1/`sfx.pitch_unit` (the layer keeps its own pitch)
@@ -16,8 +16,8 @@ pub const Cue = struct {
     gain: u8 = sfx.full,
     // toward the body's right side; the game turns it to the screen by the facing
     pan: i8 = 0,
-    own: ?Sfx = null,
-    layer: ?Sfx = null,
+    own: ?recipes.Id = null,
+    layer: ?recipes.Id = null,
 };
 
 // what is under the feet: the surface, or wet ground after rain, or shallow water
@@ -42,24 +42,24 @@ pub const Kit = struct {
     hit: std.enums.EnumArray(Target, Cue) = .initFill(.{}),
     hurt: Cue = .{},
     // the layer of a hit that leaves the last heart
-    hurt_last: ?Sfx = null,
+    hurt_last: ?recipes.Id = null,
     tired: Cue = .{},
     // the charge held (rising each time), the idle's rare growl
-    growl: ?Sfx = null,
+    growl: ?recipes.Id = null,
     // at rest, on the idle's frame swaps: in, out
-    breath: [2]?Sfx = .{ null, null },
+    breath: [2]?recipes.Id = .{ null, null },
     // after a long run it stands panting its tired sound
     pants: bool = false,
     // the change back when the gauge ran dry, in place of the form's change sound
-    torn: ?Sfx = null,
+    torn: ?recipes.Id = null,
     // over the turn's footfall: the claws digging in
-    pivot: ?Sfx = null,
+    pivot: ?recipes.Id = null,
     // on the charged leap
-    roar: ?Sfx = null,
+    roar: ?recipes.Id = null,
 };
 
 // the human's footfalls by ground, the two feet
-pub const steps = std.enums.EnumArray(Ground, [2]Sfx).init(.{
+pub const steps = std.enums.EnumArray(Ground, [2]recipes.Id).init(.{
     .grass = .{ .step, .step_b },
     .path = .{ .step_path, .step_path_b },
     .sand = .{ .step_sand, .step_sand_b },
@@ -182,7 +182,7 @@ const under_layer = 180;
 // heavy: the step under the paws at full (the user 2026-12-04 wants it hard)
 const paw_step = sfx.full;
 
-fn paws(layer: Sfx) Cue {
+fn paws(layer: recipes.Id) Cue {
     return .{ .pitch = semis(-5), .gain = paw_step, .layer = layer };
 }
 

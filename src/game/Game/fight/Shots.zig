@@ -56,8 +56,8 @@ pub const Spec = struct {
     blast: bool = false,
     // it hops along the ground as it flies (the view lifts it, `hop`), a puff at each landing
     bounce: bool = false,
-    launch: ?sfx.Sfx = null,
-    hit: ?sfx.Sfx = null,
+    launch: ?recipes.Id = null,
+    hit: ?recipes.Id = null,
     trail: particles.Kind,
     shards: particles.Kind,
     glow_z: f32,
@@ -438,6 +438,7 @@ test "shots: no kind moves further than its own box in a tick: none skips a thin
 }
 
 const util = @import("../test_util.zig");
+const recipes = @import("recipes");
 
 fn two_grazers(g: *Game) @Vector(2, f32) {
     const m = util.mob_target(g, 70);

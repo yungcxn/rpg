@@ -3,13 +3,11 @@
 
 const std = @import("std");
 const fit = @import("../../ui/text/fit.zig");
-const card_info = @import("../../cards.zig");
+const cards = @import("../../cards.zig");
 const art_font = @import("../../art/font.zig");
 const art_menu_cards = @import("../../art/menu/cards.zig");
 
 const parts = art_menu_cards;
-const Card = card_info.Card;
-const info = card_info.info;
 
 pub const max_name_rows = 2;
 pub const about_rows = 8;
@@ -33,8 +31,8 @@ pub const about_space: fit.Space = .{ .w = about_box.w, .h = about_box.h };
 pub const about_at = [2]u16{ about_box.x + about_pad, about_box.y + 1 };
 
 pub const plates = blk: {
-    var t: std.EnumArray(Card, fit.Rect) = .initUndefined();
-    for (std.enums.values(Card)) |card| {
+    var t: std.EnumArray(cards.Id, fit.Rect) = .initUndefined();
+    for (std.enums.values(cards.Id)) |card| {
         const cell = parts.face(@backingInt(card), 0, 0).cell;
         var rect = fit.flat_rect(.menu, cell, plate_seed[0], plate_seed[1]);
         rect.x -= card_in_sprite;
@@ -53,9 +51,9 @@ pub fn name_look(gold: bool) fit.Look {
 
 pub const name_gild = blk: {
     @setEvalBranchQuota(1_000_000);
-    var t: std.EnumArray(Card, bool) = .initUndefined();
-    for (std.enums.values(Card)) |card| {
-        const i = info(card);
+    var t: std.EnumArray(cards.Id, bool) = .initUndefined();
+    for (std.enums.values(cards.Id)) |card| {
+        const i = cards.info(card);
         t.set(card, i.gold);
     }
     break :blk t;
@@ -63,10 +61,10 @@ pub const name_gild = blk: {
 
 pub const name_lines = blk: {
     @setEvalBranchQuota(10_000_000);
-    var t: std.EnumArray(Card, []const u8) = .initUndefined();
+    var t: std.EnumArray(cards.Id, []const u8) = .initUndefined();
     var bad: []const u8 = "";
-    for (std.enums.values(Card)) |card| {
-        const i = info(card);
+    for (std.enums.values(cards.Id)) |card| {
+        const i = cards.info(card);
         const plate = plates.get(card);
         const look = name_look(i.gold);
         const strict: fit.Space = .{ .w = plate.w, .h = plate.h };
@@ -111,9 +109,9 @@ fn break_name(
 
 pub const kind_lines = blk: {
     @setEvalBranchQuota(1_000_000);
-    var t: std.EnumArray(Card, []const u8) = .initUndefined();
-    for (std.enums.values(Card)) |card| {
-        const i = info(card);
+    var t: std.EnumArray(cards.Id, []const u8) = .initUndefined();
+    for (std.enums.values(cards.Id)) |card| {
+        const i = cards.info(card);
         const head = switch (i.kind) {
             .trigger => [2][]const u8{ "Trigger", "trigger" },
             .constant => [2][]const u8{ "Constant", "constant" },
@@ -137,11 +135,11 @@ pub const kind_lines = blk: {
 
 pub const about_lines = blk: {
     @setEvalBranchQuota(10_000_000);
-    var t: std.EnumArray(Card, []const u8) = .initUndefined();
+    var t: std.EnumArray(cards.Id, []const u8) = .initUndefined();
     const from: u16 = about_pad;
     const about_y = about_at[1] - about_box.y + 2 * art_font.line;
-    for (std.enums.values(Card)) |card| {
-        const i = info(card);
+    for (std.enums.values(cards.Id)) |card| {
+        const i = cards.info(card);
         const body = about_space.wrap(i.about, .{}, from, about_rows);
         const full = if (i.gold)
             body ++ "\n" ++ about_space.wrap(i.catch_line, .{}, from, about_rows)
@@ -162,12 +160,12 @@ test "a hyphen stopgap goes once the plate holds the hyphenated name with its ma
     const needs = fit.extent(hyphen, look).width() + 2 * fit.margin;
     errdefer std.debug.print("featherweight with its hyphen needs a plate {d} px wide\n", .{needs});
     try std.testing.expect(!space.fits(hyphen, look, .center));
-    try std.testing.expect(space.fits(info(.featherweight).name_break, look, .center));
+    try std.testing.expect(space.fits(cards.info(.featherweight).name_break, look, .center));
 }
 
 comptime {
-    for (std.enums.values(Card)) |card| {
-        const i = info(card);
+    for (std.enums.values(cards.Id)) |card| {
+        const i = cards.info(card);
         if (i.name.len == 0 or i.about.len == 0) @compileError(@tagName(card) ++ " has no words");
         if (i.gold != (i.catch_line.len > 0)) @compileError(@tagName(card) ++ ": gold/catch");
         if (name_lines.get(card).len == 0) @compileError(@tagName(card) ++ " has no name lines");

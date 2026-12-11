@@ -28,7 +28,7 @@ test "walking onto a piece takes it once: a piece counted, chime, glints, no sec
     var g = Game.init_plain(&overworld.baked);
     try std.testing.expect(g.overworld.heart_piece_pos.len > 0);
     const p = g.overworld.heart_piece_pos[0];
-    const before = g.tree.heart_pieces;
+    const before = g.skilltree.heart_pieces;
     g.player.place(p);
     const at = g.player.feet_middle();
     const half = engine.frame.tile_px / 2;
@@ -37,7 +37,7 @@ test "walking onto a piece takes it once: a piece counted, chime, glints, no sec
     try std.testing.expect(g.progress.pieces_taken.isSet(0));
     try std.testing.expect(g.sounds.contains(.heart_piece));
     try std.testing.expect(g.parts.count(.glint) > 0);
-    try std.testing.expectEqual(before + 1, g.tree.heart_pieces);
+    try std.testing.expectEqual(before + 1, g.skilltree.heart_pieces);
     touch(&g);
-    try std.testing.expectEqual(before + 1, g.tree.heart_pieces);
+    try std.testing.expectEqual(before + 1, g.skilltree.heart_pieces);
 }

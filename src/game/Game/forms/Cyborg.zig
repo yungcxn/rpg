@@ -1,9 +1,10 @@
-//! the cyborg's arms in the game: their levels from the tree, the hold's sound, each release's
+//! the cyborg's arms in the game: their skill tree levels, the hold's sound, each release's
 
 const std = @import("std");
 const sfx = @import("../../audio/sfx.zig");
 const combat = @import("../../fight/combat.zig");
 const Game = @import("../../Game.zig");
+const recipes = @import("recipes");
 
 const cyborg = combat.cyborg;
 
@@ -12,10 +13,10 @@ const cyborg = combat.cyborg;
 // (cyborg-phase-2-moves: the saber, then the cannon, then the punch)
 pub const drawn: std.EnumSet(cyborg.Arm) = .empty;
 
-// the tree's levels: the saber and the punch only with their tools, the cannon comes with the
+// the skill tree's levels: the saber and the punch only with their tools, the cannon comes with the
 // form; an arm not drawn yet is not owned
 pub fn levels(self: *const Game) cyborg.Levels {
-    const t = &self.tree;
+    const t = &self.skilltree;
     var out: cyborg.Levels = .init(.{
         .saber = if (t.tools.contains(.beam_saber)) t.level(.saber) else 0,
         .cannon = t.level(.cannon),
@@ -25,15 +26,15 @@ pub fn levels(self: *const Game) cyborg.Levels {
     return out;
 }
 
-const cannon_sounds = [cyborg.charge_levels]sfx.Sfx{
+const cannon_sounds = [cyborg.charge_levels]recipes.Id{
     .cyborg_cannon_1, .cyborg_cannon_2, .cyborg_cannon_3, .cyborg_cannon_4, .cyborg_cannon_5,
 };
-const punch_sounds = [cyborg.charge_levels]sfx.Sfx{
+const punch_sounds = [cyborg.charge_levels]recipes.Id{
     .cyborg_punch_1, .cyborg_punch_2, .cyborg_punch_3, .cyborg_punch_4, .cyborg_punch_5,
 };
 
 // a release's own sound by its level (the user 2026-12-07: each punch level its own event)
-pub fn release_sound(w: combat.Weapon, m: combat.Move) ?sfx.Sfx {
+pub fn release_sound(w: combat.Weapon, m: combat.Move) ?recipes.Id {
     const level = cyborg.level_of_move(m) orelse return null;
     return switch (w) {
         .cannon => cannon_sounds[level - 1],
@@ -56,7 +57,7 @@ pub fn hold(self: *Game) void {
 }
 
 test "every release has its level's own sound, cannon and punch apart" {
-    var seen: std.EnumSet(sfx.Sfx) = .empty;
+    var seen: std.EnumSet(recipes.Id) = .empty;
     for (1..cyborg.charge_levels + 1) |k| {
         const m = cyborg.release(@intCast(k));
         for ([_]combat.Weapon{ .cannon, .punch }) |w| {
@@ -64,9 +65,9 @@ test "every release has its level's own sound, cannon and punch apart" {
             try std.testing.expect(!seen.contains(s));
             seen.insert(s);
         }
-        try std.testing.expectEqual(@as(?sfx.Sfx, null), release_sound(.beam_blue, m));
+        try std.testing.expectEqual(@as(?recipes.Id, null), release_sound(.beam_blue, m));
     }
-    try std.testing.expectEqual(@as(?sfx.Sfx, null), release_sound(.punch, .light1));
+    try std.testing.expectEqual(@as(?recipes.Id, null), release_sound(.punch, .light1));
 }
 
 pub const ring_count = 28;

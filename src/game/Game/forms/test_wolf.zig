@@ -25,6 +25,7 @@ const ticks_per_second = Game.ticks_per_second;
 const step_quiet = player_sounds.step_quiet;
 const hit_wander = Game.hit_wander;
 const util = @import("../test_util.zig");
+const recipes = @import("recipes");
 const light1 = util.light1;
 const press = util.press;
 const mob_target = util.mob_target;
@@ -57,8 +58,8 @@ test "wolf time: a change needs a quarter, drains as a wolf, forces the change b
     try t.expect(g.vitals.wolf_time > low);
 }
 
-fn heard_over(g: *Game, a: controls.Actions, ticks: usize) std.enums.EnumArray(sfx.Sfx, u32) {
-    var n: std.enums.EnumArray(sfx.Sfx, u32) = .initFill(0);
+fn heard_over(g: *Game, a: controls.Actions, ticks: usize) std.enums.EnumArray(recipes.Id, u32) {
+    var n: std.enums.EnumArray(recipes.Id, u32) = .initFill(0);
     for (0..ticks) |_| {
         g.step(a);
         var it = g.sounds.iterator();
@@ -143,7 +144,7 @@ test "the wolf's kit: the pounce growls, rushes and lands; the charge growls ris
     try t.expectEqual(@as(u32, 1), pounce.get(.roll));
     try t.expectEqual(@as(u32, 1), pounce.get(.thud));
     var paws: u32 = 0;
-    for ([_]sfx.Sfx{ .wolf_paw_grass, .wolf_paw_path, .wolf_paw_sand, .wolf_paw_wood }) |s|
+    for ([_]recipes.Id{ .wolf_paw_grass, .wolf_paw_path, .wolf_paw_sand, .wolf_paw_wood }) |s|
         paws += pounce.get(s);
     try t.expect(paws >= 1);
     var c = Game.init_plain(&overworld.baked);

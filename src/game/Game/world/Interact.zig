@@ -80,7 +80,7 @@ pub fn use_interactable(self: *Game, i: usize) void {
             self.sounds.insert(.pickup);
         },
         .well => |text| {
-            self.vitals.health = self.tree.max_health;
+            self.vitals.health = self.skilltree.max_health;
             self.talk = .{ .speech = dialogue.signs.getPtrConst(text) };
             self.sounds.insert(.bucket);
         },

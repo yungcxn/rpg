@@ -1,5 +1,5 @@
 comptime: knowledge, where zig metaprogramming removes code or time (settled 2026-12-06).
-The code already derives most tables (Sfx recipes by @hasDecl, key codes, pad binds, input
+The code already derives most tables (the sound recipes by @hasDecl, key codes, pad binds, input
 labels, creature rows, text fit asserts). Every candidate below was measured or read; do not
 re-scan, change a line only with a new number.
 

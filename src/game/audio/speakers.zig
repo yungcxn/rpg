@@ -3,7 +3,7 @@
 const std = @import("std");
 const text = @import("../ui/text.zig");
 const sfx = @import("sfx.zig");
-const Sfx = sfx.Sfx;
+const recipes = @import("recipes");
 
 // ticks a letter types, ticks more after a comma and after . ! ? (the old timing as default)
 pub const Pace = struct { letter: u8 = 2, comma: u8 = 6, stop: u8 = 12 };
@@ -15,10 +15,10 @@ pub const Row = struct {
     pace: Pace,
     on: On,
     // the blips of the vowels a e i o u, then of the consonants that stop, hiss and hum
-    vowels: [5]Sfx,
-    stop: Sfx,
-    hiss: Sfx,
-    hum: Sfx,
+    vowels: [5]recipes.Id,
+    stop: recipes.Id,
+    hiss: recipes.Id,
+    hum: recipes.Id,
     // semitones over the sounds as rendered
     semis: f32 = 0,
     // semitones a word moves by its hash and a sentence falls over its length
@@ -29,7 +29,7 @@ pub const Row = struct {
     steps: ?[4]f32 = null,
     gain: u8,
 
-    fn of(row: Row, c: Class) Sfx {
+    fn of(row: Row, c: Class) recipes.Id {
         return switch (c) {
             .a, .e, .i, .o, .u => row.vowels[@backingInt(c)],
             .stop => row.stop,
@@ -97,12 +97,12 @@ pub const sounds: sfx.Set = blk: {
     var s: sfx.Set = .empty;
     for (rows) |r| {
         for (r.vowels) |v| s.insert(v);
-        for ([_]Sfx{ r.stop, r.hiss, r.hum }) |c| s.insert(c);
+        for ([_]recipes.Id{ r.stop, r.hiss, r.hum }) |c| s.insert(c);
     }
     break :blk s;
 };
 
-pub const Blip = struct { sound: Sfx, gain: u8, pitch: i8 };
+pub const Blip = struct { sound: recipes.Id, gain: u8, pitch: i8 };
 
 // the blip of letter `i` of `page` (the one that just typed), null when it rests
 pub fn blip(row: *const Row, page: []const u8, i: usize) ?Blip {
@@ -239,16 +239,16 @@ test "letters speak, spaces and punctuation rest" {
     for (page, 0..) |ch, i| {
         if (std.ascii.isAlphabetic(ch)) try t.expect(blip(&person, page, i) != null);
     }
-    try t.expectEqual(Sfx.voice_e, blip(&person, page, 1).?.sound);
-    try t.expectEqual(Sfx.voice_hiss, blip(&person, page, 0).?.sound);
-    try t.expectEqual(Sfx.voice_hum, blip(&person, page, 14).?.sound);
+    try t.expectEqual(recipes.Id.voice_e, blip(&person, page, 1).?.sound);
+    try t.expectEqual(recipes.Id.voice_hiss, blip(&person, page, 0).?.sound);
+    try t.expectEqual(recipes.Id.voice_hum, blip(&person, page, 14).?.sound);
 }
 
 test "a sign reads a tick a word, on its first letter" {
     const page = "*East:* the old road.";
     var n: usize = 0;
     for (page, 0..) |_, i| if (blip(&sign, page, i)) |b| {
-        try t.expectEqual(Sfx.read, b.sound);
+        try t.expectEqual(recipes.Id.read, b.sound);
         try t.expect(i == 1 or page[i - 1] == ' ');
         n += 1;
     };
@@ -300,8 +300,8 @@ test "pitch steps: an octave down is half speed, up clamps at the mixer's limit"
 test "a person's vowels sing at e5 (i and u a little higher), a chirp at a6, a dish at c6" {
     const engine = @import("engine");
     const rate = engine.synth.rate;
-    const e5 = @import("recipes").voice_hz;
-    const Note = struct { s: Sfx, hz: f64 };
+    const e5 = recipes.voice_hz;
+    const Note = struct { s: recipes.Id, hz: f64 };
     const notes = [_]Note{
         .{ .s = .voice_a, .hz = e5 * 0.985 }, .{ .s = .voice_e, .hz = e5 * 1.015 },
         .{ .s = .voice_i, .hz = e5 * 1.103 }, .{ .s = .voice_u, .hz = e5 * 1.044 },

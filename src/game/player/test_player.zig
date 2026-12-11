@@ -761,7 +761,7 @@ test "a light held into the charge never shows its blade" {
     try testing.expectEqual(Move.charge, p.move);
 }
 
-test "the wolf draws the cells of the tree's scariness level in every action" {
+test "the wolf draws the cells of the skill tree's scariness level in every action" {
     inline for (0..8) |scariness| {
         const cells = art_wolf.at(scariness);
         var p = Player.init(overworld.spawn);

@@ -58,8 +58,8 @@ pub fn feet_clear(g: *const sim.Game) Error!void {
 }
 
 pub fn stats(g: *const sim.Game) Error!void {
-    const ok = g.vitals.health <= g.tree.max_health and
-        in(g.vitals.stamina, @floatFromInt(g.tree.stamina_max)) and
+    const ok = g.vitals.health <= g.skilltree.max_health and
+        in(g.vitals.stamina, @floatFromInt(g.skilltree.stamina_max)) and
         in(g.vitals.mana, sim.combat.max_mana) and
         in(g.vitals.wolf_time, sim.Game.wolf_max);
     if (!ok) {
@@ -82,12 +82,12 @@ fn bag_of(inv: *const sim.Inventory) Error!void {
     if (inv.len > sim.Inventory.bag_slots) return error.BadBag;
     for (inv.count, 0..) |c, i| {
         const used = i < inv.len;
-        if (used and (c == 0 or c > sim.items.info.get(inv.item[i]).stack)) return error.BadBag;
+        if (used and (c == 0 or c > sim.catalog.table.get(inv.item[i]).stack)) return error.BadBag;
         if (!used and c != 0) return error.BadBag;
     }
     for (inv.left, 0..) |slot, k| if (slot) |it| {
         if (!inv.has(it)) return error.BadBag;
-        if (std.mem.indexOfScalar(?sim.items.Item, inv.left[k + 1 ..], it) != null)
+        if (std.mem.indexOfScalar(?sim.items.Id, inv.left[k + 1 ..], it) != null)
             return error.BadBag;
     };
 }
@@ -155,8 +155,7 @@ test "a mob pushed into a wall is caught" {
 // FIXME: this and the flat_rect test below check items.zig and ui/text/fit.zig, not the invariants
 // this file holds: each beside the code it tests (items.zig already tests add and take)
 test "bag ops: add all or nothing, take one, stacks whole, a quickslot only while owned" {
-    const items = sim.items;
-    const consumables = [_]items.Item{ .apple, .soda, .scare_em, .slowheal, .ragebait };
+    const consumables = [_]sim.items.Id{ .apple, .soda, .scare_em, .slowheal, .ragebait };
     for (0..8) |seed| {
         var rng: std.Random.DefaultPrng = .init(seed);
         const random = rng.random();
@@ -164,7 +163,7 @@ test "bag ops: add all or nothing, take one, stacks whole, a quickslot only whil
         for (0..4000) |_| {
             const item = consumables[random.uintLessThan(usize, consumables.len)];
             const before = inv.count_of(item);
-            const stack = items.info.get(item).stack;
+            const stack = sim.catalog.table.get(item).stack;
             if (random.uintLessThan(u8, 4) == 0) {
                 inv.put_left_at(item, random.uintLessThan(u8, sim.Inventory.quickslots));
                 try std.testing.expectEqual(before, inv.count_of(item));
@@ -191,7 +190,7 @@ test "flat_rect on the real plates: each card plate and the folio box sit inside
     const info = sim.cards.info_mod;
     const face_w = 3 * engine.frame.tile_px;
     const face_h = 4 * engine.frame.tile_px;
-    for (std.enums.values(sim.cards.Card)) |card| {
+    for (std.enums.values(sim.cards.Id)) |card| {
         const plate = info.plates.get(card);
         try std.testing.expect(plate.w > 0 and plate.h > 0);
         try std.testing.expect(plate.x + plate.w <= face_w and plate.y + plate.h <= face_h);

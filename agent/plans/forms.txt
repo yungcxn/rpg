@@ -30,7 +30,7 @@ and screen effects, its own extravagant sound per case; the vampire change ~70 t
 felt; order vampire, then wolf, cyborg, leopard)
 - settled by the wolf pass: steps stay the surface's with the form's body layered on top (a kit
   row and a few layers per form); the change is a score of cues (tick, sound, particles, light,
-  shake, hud pulse); new sounds append at the end of the Sfx enum (ambience one shots seed their
+  shake, hud pulse); new sounds append at the end of recipes.Id (ambience one shots seed their
   jitter by enum index); every sound a click and loudness test line; a change light never from
   above, never a ring of rays; shake stays 1 px; form to form plays out then in, the light
   carries over (no double flash), the hud sign swaps.

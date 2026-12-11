@@ -2,23 +2,19 @@
 
 const std = @import("std");
 const sim = @import("sim");
-const card_info = sim.card_info;
 const CardsMenu = sim.CardsMenu;
-const Cards = sim.cards;
-const Card = card_info.Card;
-const Wear = Cards.Wear;
 
-const all_cards = std.enums.values(Card);
-const slot_inputs = Cards.slots + 1;
+const all_cards = std.enums.values(sim.cards.Id);
+const slot_inputs = sim.Binder.slots + 1;
 const wear_inputs = all_cards.len * slot_inputs * 2;
 const take_inputs = slot_inputs * 2;
 const input_total = wear_inputs + take_inputs + 2 * all_cards.len;
 
 const Input = union(enum) {
-    wear: struct { card: Card, slot: u8, may: bool },
+    wear: struct { card: sim.cards.Id, slot: u8, may: bool },
     take_off: struct { slot: u8, may: bool },
-    fire: Card,
-    ready: Card,
+    fire: sim.cards.Id,
+    ready: sim.cards.Id,
 };
 
 const Fail = error{Invariant};
@@ -38,26 +34,26 @@ fn input_at(i: usize) Input {
     return .{ .ready = all_cards[k - all_cards.len] };
 }
 
-fn fail(comptime what: []const u8, a: Cards, in: Input, b: Cards) Fail {
+fn fail(comptime what: []const u8, a: sim.Binder, in: Input, b: sim.Binder) Fail {
     const fmt = "cards invariant: " ++ what ++ "\n  from {any}\n  input {any}\n  to {any}\n";
     std.debug.print(fmt, .{ a.worn, in, b.worn });
     return error.Invariant;
 }
 
-fn worn_at(c: Cards, card: Card) bool {
+fn worn_at(c: sim.Binder, card: sim.cards.Id) bool {
     for (c.worn) |w| if (w == card) return true;
     return false;
 }
 
-fn gold_count(c: Cards) usize {
+fn gold_count(c: sim.Binder) usize {
     var n: usize = 0;
     for (c.worn) |w| if (w) |card| {
-        n += @intFromBool(card_info.info(card).gold);
+        n += @intFromBool(sim.cards.info(card).gold);
     };
     return n;
 }
 
-fn check_state(a: Cards, in: Input, b: Cards) Fail!void {
+fn check_state(a: sim.Binder, in: Input, b: sim.Binder) Fail!void {
     for (b.worn, 0..) |w, i| if (w) |card| {
         if (!b.owned.contains(card)) return fail("a worn card not owned", a, in, b);
         for (b.worn[i + 1 ..]) |other| {
@@ -67,23 +63,23 @@ fn check_state(a: Cards, in: Input, b: Cards) Fail!void {
     if (gold_count(b) > 1) return fail("two gold cards worn", a, in, b);
     for (all_cards) |card| if (b.down.contains(card)) {
         if (!worn_at(b, card)) return fail("a face down card not worn", a, in, b);
-        const turns = card_info.info(card).face_down;
+        const turns = sim.cards.info(card).face_down;
         if (!turns) return fail("a face down card that never turns", a, in, b);
     };
 }
 
-fn spec_wear(a: Cards, card: Card, slot: u8, may: bool) Wear {
-    if (slot >= Cards.slots) return .no_slot;
+fn spec_wear(a: sim.Binder, card: sim.cards.Id, slot: u8, may: bool) sim.Binder.Wear {
+    if (slot >= sim.Binder.slots) return .no_slot;
     if (!a.owned.contains(card)) return .not_owned;
     if (!may) return .not_here;
     if (worn_at(a, card)) return .already;
-    if (card_info.info(card).gold) for (a.worn, 0..) |w, i| if (w) |other| {
-        if (i != slot and card_info.info(other).gold) return .gold_taken;
+    if (sim.cards.info(card).gold) for (a.worn, 0..) |w, i| if (w) |other| {
+        if (i != slot and sim.cards.info(other).gold) return .gold_taken;
     };
     return .worn;
 }
 
-fn check_step(a: Cards, in: Input, b: Cards, got: ?Wear) Fail!void {
+fn check_step(a: sim.Binder, in: Input, b: sim.Binder, got: ?sim.Binder.Wear) Fail!void {
     try check_state(a, in, b);
     switch (in) {
         .wear => |w| {
@@ -99,8 +95,8 @@ fn check_step(a: Cards, in: Input, b: Cards, got: ?Wear) Fail!void {
         },
         .take_off => |t| {
             var next = a;
-            var want: Wear = .worn;
-            if (t.slot >= Cards.slots) {
+            var want: sim.Binder.Wear = .worn;
+            if (t.slot >= sim.Binder.slots) {
                 want = .no_slot;
             } else if (!t.may) {
                 want = .not_here;
@@ -113,7 +109,7 @@ fn check_step(a: Cards, in: Input, b: Cards, got: ?Wear) Fail!void {
         },
         .fire => |card| {
             var next = a;
-            if (worn_at(a, card) and card_info.info(card).face_down) next.down.insert(card);
+            if (worn_at(a, card) and sim.cards.info(card).face_down) next.down.insert(card);
             if (!std.meta.eql(next, b)) return fail("a fire off the spec", a, in, b);
         },
         .ready => |card| {
@@ -124,9 +120,9 @@ fn check_step(a: Cards, in: Input, b: Cards, got: ?Wear) Fail!void {
     }
 }
 
-fn apply(a: Cards, in: Input) struct { Cards, ?Wear } {
+fn apply(a: sim.Binder, in: Input) struct { sim.Binder, ?sim.Binder.Wear } {
     var b = a;
-    const got: ?Wear = switch (in) {
+    const got: ?sim.Binder.Wear = switch (in) {
         .wear => |w| b.wear(w.card, w.slot, w.may),
         .take_off => |t| b.take_off(t.slot, t.may),
         .fire => |card| blk: {
@@ -141,15 +137,15 @@ fn apply(a: Cards, in: Input) struct { Cards, ?Wear } {
     return .{ b, got };
 }
 
-const flag_names = @typeInfo(Cards.Context).@"struct".field_names;
+const flag_names = @typeInfo(sim.Binder.Context).@"struct".field_names;
 
 const contexts = blk: {
-    var list: [2 + flag_names.len]Cards.Context = undefined;
+    var list: [2 + flag_names.len]sim.Binder.Context = undefined;
     list[0] = .{};
-    var all: Cards.Context = .{};
+    var all: sim.Binder.Context = .{};
     for (flag_names, 0..) |name, i| {
         @field(all, name) = true;
-        var one: Cards.Context = .{};
+        var one: sim.Binder.Context = .{};
         @field(one, name) = true;
         list[2 + i] = one;
     }
@@ -157,11 +153,11 @@ const contexts = blk: {
     break :blk list;
 };
 
-fn check_minis(c: Cards) Fail!void {
-    for (contexts) |ctx| for (0..Cards.slots) |slot| {
+fn check_minis(c: sim.Binder) Fail!void {
+    for (contexts) |ctx| for (0..sim.Binder.slots) |slot| {
         const got = c.mini_of(@intCast(slot), ctx);
-        const want: Cards.Mini = if (c.worn[slot]) |card|
-            (if (c.down.contains(card)) .down else if (Cards.live(card, ctx)) .lit else .dim)
+        const want: sim.Binder.Mini = if (c.worn[slot]) |card|
+            (if (c.down.contains(card)) .down else if (sim.Binder.live(card, ctx)) .lit else .dim)
         else
             .empty;
         if (got != want) return fail("a mini state off the spec", c, .{ .ready = all_cards[0] }, c);
@@ -170,12 +166,12 @@ fn check_minis(c: Cards) Fail!void {
 
 const Walked = struct { states: usize, transitions: usize, golds: usize, downs: usize };
 
-fn walk(gpa: std.mem.Allocator, owned: Cards.Set) !Walked {
-    var seen: std.AutoHashMapUnmanaged(Cards, void) = .empty;
+fn walk(gpa: std.mem.Allocator, owned: sim.Binder.Set) !Walked {
+    var seen: std.AutoHashMapUnmanaged(sim.Binder, void) = .empty;
     defer seen.deinit(gpa);
-    var queue: std.ArrayList(Cards) = .empty;
+    var queue: std.ArrayList(sim.Binder) = .empty;
     defer queue.deinit(gpa);
-    const start: Cards = .{ .owned = owned };
+    const start: sim.Binder = .{ .owned = owned };
     try seen.put(gpa, start, {});
     try queue.append(gpa, start);
     var out: Walked = .{ .states = 0, .transitions = 0, .golds = 0, .downs = 0 };
@@ -198,15 +194,15 @@ fn walk(gpa: std.mem.Allocator, owned: Cards.Set) !Walked {
     return out;
 }
 
-fn owned_sets() [5]Cards.Set {
-    var even: Cards.Set = .empty;
-    var odd: Cards.Set = .empty;
-    var golds: Cards.Set = .empty;
+fn owned_sets() [5]sim.Binder.Set {
+    var even: sim.Binder.Set = .empty;
+    var odd: sim.Binder.Set = .empty;
+    var golds: sim.Binder.Set = .empty;
     for (all_cards, 0..) |card, i| {
         if (i % 2 == 0) even.insert(card) else odd.insert(card);
-        if (card_info.info(card).gold) golds.insert(card);
+        if (sim.cards.info(card).gold) golds.insert(card);
     }
-    return .{ Cards.full(), even, odd, golds, .empty };
+    return .{ sim.Binder.full(), even, odd, golds, .empty };
 }
 
 test "card binder: every reachable state keeps the rules, every step matches the spec" {
@@ -227,12 +223,12 @@ test "card binder: every reachable state keeps the rules, every step matches the
 test "live: every card in all 128 world contexts reads exactly its own flag" {
     var ctx_bits: u7 = 0;
     while (true) : (ctx_bits += 1) {
-        var ctx: Cards.Context = .{};
+        var ctx: sim.Binder.Context = .{};
         inline for (flag_names, 0..) |name, i| {
             @field(ctx, name) = (ctx_bits >> i) & 1 == 1;
         }
         for (all_cards) |card| {
-            const want = switch (card_info.info(card).rule) {
+            const want = switch (sim.cards.info(card).rule) {
                 .always, .fires => true,
                 .field => |flag| switch (flag) {
                     inline else => |tag| @field(ctx, @tagName(tag)),
@@ -241,7 +237,7 @@ test "live: every card in all 128 world contexts reads exactly its own flag" {
                     inline else => |tag| @field(ctx, @tagName(tag)),
                 },
             };
-            try std.testing.expectEqual(want, Cards.live(card, ctx));
+            try std.testing.expectEqual(want, sim.Binder.live(card, ctx));
         }
         if (ctx_bits == std.math.maxInt(u7)) break;
     }
@@ -250,9 +246,9 @@ test "live: every card in all 128 world contexts reads exactly its own flag" {
 const Menu = CardsMenu;
 
 const MenuKey = struct {
-    cards: Cards,
+    cards: sim.Binder,
     pocket: u8,
-    picking: ?Card,
+    picking: ?sim.cards.Id,
     slot: u8,
     anim: ?Menu.Anim,
 };
@@ -278,7 +274,7 @@ fn menu_of(key: MenuKey) Menu {
     return .{ .pocket = key.pocket, .picking = key.picking, .slot = key.slot, .anim = key.anim };
 }
 
-fn key_of(cards: Cards, m: Menu) MenuKey {
+fn key_of(cards: sim.Binder, m: Menu) MenuKey {
     return .{
         .cards = cards,
         .pocket = m.pocket,
@@ -321,17 +317,17 @@ fn check_places(k: MenuKey) Fail!void {
     }
 }
 
-fn free_slot_of(c: Cards) ?u8 {
+fn free_slot_of(c: sim.Binder) ?u8 {
     for (c.worn, 0..) |w, i| if (w == null) return @intCast(i);
     return null;
 }
 
-fn gold_slot_of(c: Cards) ?u8 {
-    for (c.worn, 0..) |w, i| if (w) |card| if (card_info.info(card).gold) return @intCast(i);
+fn gold_slot_of(c: sim.Binder) ?u8 {
+    for (c.worn, 0..) |w, i| if (w) |card| if (sim.cards.info(card).gold) return @intCast(i);
     return null;
 }
 
-fn check_put_on(a: MenuKey, card: Card, b: MenuKey) Fail!void {
+fn check_put_on(a: MenuKey, card: sim.cards.Id, b: MenuKey) Fail!void {
     const free = free_slot_of(a.cards) orelse {
         if (b.picking != card or b.slot != 0 or b.anim != null) {
             return menu_fail("a full belt must open the pick on slot 0", a, b, true);
@@ -425,7 +421,7 @@ fn check_menu_step(a: MenuKey, in: Menu.Input, may: bool, b: MenuKey) Fail!void 
 
 const MenuWalked = struct { states: usize, offs: usize, golds_opened: usize };
 
-fn walk_menu(gpa: std.mem.Allocator, owned: Cards.Set) !MenuWalked {
+fn walk_menu(gpa: std.mem.Allocator, owned: sim.Binder.Set) !MenuWalked {
     var seen: std.AutoHashMapUnmanaged(MenuKey, void) = .empty;
     defer seen.deinit(gpa);
     var queue: std.ArrayList(MenuKey) = .empty;
@@ -457,10 +453,10 @@ fn walk_menu(gpa: std.mem.Allocator, owned: Cards.Set) !MenuWalked {
 
 test "card menu: a card is never in two places or lost, belt and binder agree at every tick" {
     const gpa = std.testing.allocator;
-    const sets = [_]Cards.Set{
+    const sets = [_]sim.Binder.Set{
         .initMany(&.{ .slow_soul, .homesick, .short_fuse, .haki }),
         .initMany(&.{ .homesick, .dont_stop, .short_fuse, .slow_soul }),
-        Cards.start().owned,
+        sim.Binder.start().owned,
     };
     for (sets, 0..) |owned, which| {
         const walked = try walk_menu(gpa, owned);
@@ -468,7 +464,7 @@ test "card menu: a card is never in two places or lost, belt and binder agree at
         try std.testing.expect(walked.states > 1000 and walked.offs > 0);
         var golds: usize = 0;
         for (all_cards) |card| {
-            golds += @intFromBool(owned.contains(card) and card_info.info(card).gold);
+            golds += @intFromBool(owned.contains(card) and sim.cards.info(card).gold);
         }
         try std.testing.expectEqual(golds >= 2, walked.golds_opened > 0);
     }

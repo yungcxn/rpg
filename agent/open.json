@@ -395,7 +395,7 @@
         {
           "id": "cx-sets",
           "title": "set enums .Id: recipes.Id, cards.Id, nodes.Id, items.Id; particle kinds with engine move",
-          "state": "running",
+          "state": "done",
           "notes": [
             "Card->cards.Id, Cards->cards/Binder.zig (locals binder, g.cards stays)",
             "items/info.zig -> items/catalog.zig (table), items.Id; recipes.Id; nodes.Id"
@@ -404,7 +404,7 @@
         {
           "id": "cx-skilltree",
           "title": "the word tree for the skill tree says skilltree: files, types, fields, ui, art, docs",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "botany and the drawn tree in menu.png keep tree (a real tree)"
           ]
@@ -444,7 +444,8 @@
           "title": "engine particle pool generic over kinds; game keeps kinds, cells, blade hit picks",
           "state": "ready",
           "notes": [
-            "~4 h (q and a 2026-12-11); goldens must not move"
+            "~4 h (q and a 2026-12-11); goldens must not move",
+            "particles/kinds.zig Kind becomes kinds.Id in the move (cx-sets)"
           ]
         },
         {
@@ -478,7 +479,8 @@
           "state": "ready",
           "notes": [
             "view/world/lights.zig was one (2026-12-11): its tests had rotted, fixed in cx-st-weapons",
-            "check src/engine/vecmath.zig's test (passes alone with zig test)"
+            "check src/engine/vecmath.zig's test (passes alone with zig test)",
+            "tests/verify.zig cards flat_rect test: no root reaches it (sim.cards.info_mod)"
           ]
         },
         {

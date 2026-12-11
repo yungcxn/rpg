@@ -52,7 +52,7 @@ test "fallow: a landed cut poisons up to its level: level 1 one stack, level 2 t
     try t.expectEqual(1, poisoned(&g));
     cut_once(&g);
     try t.expectEqual(1, poisoned(&g));
-    g.tree.set_blade_level(.fallow, 2);
+    g.skilltree.set_blade_level(.fallow, 2);
     cut_once(&g);
     try t.expectEqual(2, poisoned(&g));
 }
@@ -88,7 +88,7 @@ test "fallow: at level 3 one heavy press dashes there and straight back, cutting
     var g = Game.init_plain(&overworld.baked);
     _ = util.mob_target(&g, 24);
     g.player.weapon = .fallow;
-    g.tree.set_blade_level(.fallow, 3);
+    g.skilltree.set_blade_level(.fallow, 3);
     g.mobs.hp[0] = 200;
     const x = g.player.pos[0];
     g.step(util.press(.heavy));

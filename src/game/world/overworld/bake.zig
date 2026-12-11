@@ -6,7 +6,7 @@ const types = @import("types.zig");
 const Interactable = @import("../../entities/interactables.zig").Interactable;
 const Object = @import("../../entities/objects.zig").Object;
 const Builder = @import("Builder.zig");
-const item_kind = @import("../../items.zig");
+const items = @import("../../items.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 
 const w = grid.w;
@@ -121,7 +121,7 @@ pub fn finish(b: *Builder, gpa: std.mem.Allocator, spawn: [2]i32, princess: [2]i
     };
     out.water = try gpa.dupe([2]f32, water[0..n_water]);
     out.pickup_pos = try tile_positions(gpa, b.pickup_tile[0..b.n_pickups]);
-    out.pickup_item = try gpa.dupe(item_kind.Item, b.pickup_item[0..b.n_pickups]);
+    out.pickup_item = try gpa.dupe(items.Id, b.pickup_item[0..b.n_pickups]);
     out.heart_piece_pos = try tile_positions(gpa, b.heart_piece_tile[0..b.n_heart_pieces]);
     for (0..h) |y| for (0..w) |x| {
         out.cells[y * w + x] = .{ roads.ground_cell(b, @intCast(x), @intCast(y)), b.over[y][x] };

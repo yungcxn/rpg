@@ -7,6 +7,7 @@ const Game = @import("../Game.zig");
 const particles = @import("../fx/particles.zig");
 const Mobs = @import("../entities/Mobs.zig");
 const sfx = @import("../audio/sfx.zig");
+const recipes = @import("recipes");
 const tripod = @import("mobs/tripod.zig");
 const palette = @import("palette");
 const cues = @import("../entities/mobs/cues.zig");
@@ -268,8 +269,8 @@ test "a chipped mob shows its poise bar over it, dimming at the end, gone when w
     try t.expectEqual(0, bar_dots(scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{}), row, .ink));
 }
 
-fn crab_heard(r: *Mobs, at: [2]f32, until: Mobs.State) [200]?sfx.Sfx {
-    var out: [200]?sfx.Sfx = @splat(null);
+fn crab_heard(r: *Mobs, at: [2]f32, until: Mobs.State) [200]?recipes.Id {
+    var out: [200]?recipes.Id = @splat(null);
     for (&out, 0..) |*o, n| {
         if (n > 0 and r.state[0] == until) break;
         const tick: u32 = @intCast(n);
@@ -286,7 +287,7 @@ test "the crab's sounds: a skitter a chase step, the clamp's two clacks, the spi
     const m = r.middle(0);
     r.state[0] = .chase;
     var heard = crab_heard(&r, .{ m[0] + 60, m[1] }, .windup);
-    for (heard[0..24], 0..) |h, n| try t.expectEqual(@as(?sfx.Sfx, switch (n) {
+    for (heard[0..24], 0..) |h, n| try t.expectEqual(@as(?recipes.Id, switch (n) {
         0, 12 => .crab_skitter,
         6, 18 => .crab_skitter_b,
         else => null,
@@ -297,7 +298,7 @@ test "the crab's sounds: a skitter a chase step, the clamp's two clacks, the spi
     const clamp = Mobs.kinds.get(.crab).attacks[0];
     const second = clamp.windup + clamp.active + clamp.gap;
     for (heard, 0..) |h, n| {
-        var want: ?sfx.Sfx = null;
+        var want: ?recipes.Id = null;
         if (n == 0) want = cues.mob_sounds.get(.windup);
         if (n == clamp.windup) want = .crab_clack;
         if (n == second) want = .crab_clack_b;
@@ -307,13 +308,12 @@ test "the crab's sounds: a skitter a chase step, the clamp's two clacks, the spi
     r.state[0] = .guard;
     r.timer[0] = 1;
     heard = crab_heard(&r, .{ m[0] + 12, m[1] }, .recover);
-    try t.expectEqual(@as(?sfx.Sfx, .crab_whirr), heard[0]);
-    for (heard[1..]) |h| try t.expectEqual(@as(?sfx.Sfx, null), h);
+    try t.expectEqual(@as(?recipes.Id, .crab_whirr), heard[0]);
+    for (heard[1..]) |h| try t.expectEqual(@as(?recipes.Id, null), h);
 }
 
 test "the whirr spans the spin's wind up and turn, the hubcap lands on the death's last frame" {
     const t = std.testing;
-    const recipes = @import("recipes");
     const tps: f32 = Game.ticks_per_second;
     const row = Mobs.kinds.get(.crab);
     const spin = row.guard.?.then;

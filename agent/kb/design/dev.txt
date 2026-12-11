@@ -43,7 +43,7 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   Game/ (q and a 2026-12-11, cx-st-game): subfolders mirroring the systems, weapons/ scrolls/
   forms/ fight/ world/ cards/, each test beside the part it drives, test_util at the top; the
   worn cards in play are Game/cards/Worn.zig (Binder is the binder). input/ (rank 1) holds the
-  controls and the pad; every menu's state is in ui/ (Bag, tree_menu, cards_menu, motion); the
+  controls and the pad; every menu's state is in ui/ (Bag, skilltree_menu, cards_menu, motion); the
   frame laps are Game/laps.zig; the player's form tests are test_<form>_form.zig.
   art, audio, view, fight (q and a 2026-12-11, cx-st-art, confirmed): art/ a file per actor
   (player.zig, forms/, mobs.zig + mobs/, onlooker, dummy, fx), props, hud + font, menu/, and

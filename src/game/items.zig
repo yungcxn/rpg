@@ -1,6 +1,6 @@
 //! the item enum alone: the world places items without the item table
 
-pub const Item = enum(u8) {
+pub const Id = enum(u8) {
     lantern,
     apple,
     soda,

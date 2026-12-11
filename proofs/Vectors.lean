@@ -1,5 +1,5 @@
 import Proofs.Wrap
-import Proofs.TreeBuy
+import Proofs.SkilltreeBuy
 import Proofs.Pieces
 import Proofs.Health
 import Proofs.Fit
@@ -116,7 +116,7 @@ def boxFile (b : String × Nat × Nat) : String × String :=
   (b.1, header b.2.1 b.2.2 ++ "\n" ++
     "\n".intercalate (((List.range 200).map (randomCase b.2.1)).map (render b.2.1 b.2.2)) ++ "\n")
 
-/-! tree.txt: `# table` with every node as `parent,alt,cost` (-1 for none) in enum order, then
+/-! skilltree.txt: `# table` with every node as `parent,alt,cost` (-1 for none) in enum order, then
 one buy sequence per line: `enhancers n,n,... => <code><enhancers left>,... / owned`, the codes
 b bought, o owned, l locked, d too dear. pieces.txt: the state after n heart and stamina pieces.
 health.txt: `hit h d => left died`, `heal h a full => value`, `bar max => middles` and
@@ -128,23 +128,23 @@ def tableSpec : String :=
 
 def optNat (s : String) : Option Nat := if s == "-1" then none else s.toNat?
 
-def parseEntry (tok : String) : TreeBuy.Entry :=
+def parseEntry (tok : String) : SkilltreeBuy.Entry :=
   match tok.splitOn "," with
   | [p, a, c] => { parent := optNat p, alt := optNat a, cost := c.toNat! }
   | _ => { parent := none, alt := none, cost := 1 }
 
-def realTable : TreeBuy.Table := (tableSpec.splitOn " ").map parseEntry
+def realTable : SkilltreeBuy.Table := (tableSpec.splitOn " ").map parseEntry
 
-def codeChar : TreeBuy.Buy → String
+def codeChar : SkilltreeBuy.Buy → String
   | .bought => "b" | .owned => "o" | .locked => "l" | .tooDear => "d"
 
 def commas (xs : List Nat) : String := if xs.isEmpty then "-" else ",".intercalate (xs.map toString)
 
-def treeLine (enh : Nat) (ns : List Nat) : String := Id.run do
-  let mut s : TreeBuy.State := ⟨[], enh⟩
+def skilltreeLine (enh : Nat) (ns : List Nat) : String := Id.run do
+  let mut s : SkilltreeBuy.State := ⟨[], enh⟩
   let mut steps : List String := []
   for n in ns do
-    let (s', r) := TreeBuy.buy realTable s n
+    let (s', r) := SkilltreeBuy.buy realTable s n
     s := s'
     steps := steps ++ [codeChar r ++ toString s.enhancers]
   s!"{enh} {commas ns} => {",".intercalate steps} / {commas s.owned}"
@@ -169,7 +169,7 @@ def randomBuys (seed : Nat) : Nat × List Nat := Id.run do
       | _ => (i * 3 + a % 4) % nodeCount]
   return (enh, ns)
 
-def treeCases : List (Nat × List Nat) :=
+def skilltreeCases : List (Nat × List Nat) :=
   let all := List.range nodeCount
   [(105, all), (102, all), (101, all), (105, all.reverse), (20, [27, 30, 32]), (20, [27, 28, 32]),
    (20, [27, 32, 27, 32]), (6, [21, 22, 23, 24, 25, 26]), (0, [0]), (1, [0, 0, 1]),
@@ -412,8 +412,8 @@ def flatText : String := Id.run do
 def files : List (String × String) :=
   ("wrap.txt", header cols perPage ++ "\n" ++
     "\n".intercalate (cases.map (render cols perPage)) ++ "\n") :: boxes.map boxFile ++
-  [("tree.txt", "# table " ++ tableSpec ++ "\n" ++
-     "\n".intercalate (treeCases.map fun (e, ns) => treeLine e ns) ++ "\n"),
+  [("skilltree.txt", "# table " ++ tableSpec ++ "\n" ++
+     "\n".intercalate (skilltreeCases.map fun (e, ns) => skilltreeLine e ns) ++ "\n"),
    ("pieces.txt", piecesText), ("health.txt", healthText), ("fit.txt", fitText),
    ("flat.txt", flatText)]
 

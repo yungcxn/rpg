@@ -1,6 +1,5 @@
 //! Hedgecutter's wall of brambles as drawn
 const Game = @import("../../Game.zig");
-const items = @import("../../items/info.zig");
 const Sorted = @import("../Sorted.zig");
 const cull = @import("engine").cull;
 const engine = @import("engine");

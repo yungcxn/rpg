@@ -12,7 +12,7 @@ pub const window_h = 26;
 
 const Scene = *const fn (std.mem.Allocator, Canvas) anyerror!void;
 
-// FIXME: a function pointer list matched to the game's Card enum by position only (cards.zig
+// FIXME: a function pointer list matched to cards.Id by position only (cards.zig
 // FIXME): an EnumArray(Card, Scene) or a decl per card name breaks the build on a new card
 pub const scenes = [_]Scene{
     slow_soul, homesick,      still_frame, hush_before, field_mouse, billardo,

@@ -22,6 +22,7 @@ pub const Room = beds_file.Room;
 pub const beds = beds_file.beds;
 
 pub const Heard = @import("ambience/Heard.zig");
+const recipes = @import("recipes");
 pub const Calls = Heard.Calls;
 const water_every = 2;
 const buzz_ticks = 24;
@@ -303,7 +304,7 @@ pub fn sounds(where: Where) Heard {
         out.add(.drip, Heard.gain_of(rain), around);
 
     if (weather.thunder(where.weather, tick)) |near| {
-        const s: sfx.Sfx = if (near > near_strike) .thunder_near else .thunder;
+        const s: recipes.Id = if (near > near_strike) .thunder_near else .thunder;
         const pan = Heard.scatter(Rng.mix(tick, @backingInt(Salt.thunder_pan)));
         out.add(s, Heard.gain_of(0.5 + near * 0.5), pan);
     }

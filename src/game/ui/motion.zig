@@ -1,7 +1,7 @@
 //! ui motion state stepped once a tick: windows opening, cursors gliding, bars lagging
 
 const std = @import("std");
-const item_kind = @import("../items.zig");
+const items = @import("../items.zig");
 
 pub const line_ticks = 4;
 pub const unroll_ticks = 6;
@@ -116,7 +116,7 @@ pub const flip_ticks = 6;
 pub const Pose = enum(u2) { full, half, edge };
 
 pub const Hud = struct {
-    counts: std.enums.EnumArray(item_kind.Item, u8) = .initFill(0),
+    counts: std.enums.EnumArray(items.Id, u8) = .initFill(0),
     fill: u8 = unseen,
     trail: u8 = 0,
     bar_max: u16 = 0,
@@ -171,7 +171,7 @@ pub const Hud = struct {
         self.health = health;
     }
 
-    pub fn stock(self: *Hud, item: item_kind.Item, n: u8) void {
+    pub fn stock(self: *Hud, item: items.Id, n: u8) void {
         const was = self.counts.get(item);
         if (n > was) self.got(@backingInt(item), n - was);
         self.counts.set(item, n);
@@ -224,8 +224,8 @@ pub const Hud = struct {
     }
 };
 
-// the plain windows' motion (talk, bag, menu); the tree rises and the binder pulls cards by their
-// own (ui/tree_menu.zig, ui/cards_menu.zig)
+// the plain windows' motion (talk, bag, menu); the skill tree rises and the binder pulls cards by
+// their own (ui/skilltree_menu.zig, ui/cards_menu.zig)
 pub const State = struct {
     talk: Window = .{},
     bag: Window = .{},

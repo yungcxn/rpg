@@ -1,9 +1,9 @@
 //! the worn cards in play: each card's state, stepped and asked at its trigger site in the game
 
 const std = @import("std");
-const card_info = @import("../../cards.zig");
+const cards = @import("../../cards.zig");
 const Game = @import("../../Game.zig");
-const Cards = @import("../../cards/Binder.zig");
+const Binder = @import("../../cards/Binder.zig");
 const Player = @import("../../Player.zig");
 const health_rules = @import("../../player/health.zig");
 const combat = @import("../../fight/combat.zig");
@@ -15,7 +15,6 @@ pub const Rewind = @import("../../cards/Homesick/Rewind.zig");
 const engine = @import("engine");
 
 const Worn = @This();
-const Card = card_info.Card;
 
 // how long a fired trigger lies face down before it stands up again (open question:
 // plans/ui.txt says only "until ready"; one number for every trigger until the user picks)
@@ -31,7 +30,7 @@ rewind: Rewind = .{},
 // the body as drawn the tick before, where a roll's image may take its pose from
 stood: ?engine.frame.Sprite = null,
 health_was: u8 = 0,
-down_left: std.EnumArray(Card, u16) = .initFill(0),
+down_left: std.EnumArray(cards.Id, u16) = .initFill(0),
 
 // what happened to the player this tick, as the worn cards read it
 pub const Events = struct {
@@ -48,49 +47,49 @@ pub const Out = struct {
 };
 
 // a worn card, face up, live in this world context
-pub fn armed(cards: *const Cards, card: Card, ctx: Cards.Context) bool {
-    if (cards.slot_of(card) == null or cards.is_down(card)) return false;
-    return Cards.live(card, ctx);
+pub fn armed(binder: *const Binder, card: cards.Id, ctx: Binder.Context) bool {
+    if (binder.slot_of(card) == null or binder.is_down(card)) return false;
+    return Binder.live(card, ctx);
 }
 
-pub fn fire(self: *Worn, cards: *Cards, card: Card) void {
-    cards.fire(card);
-    if (cards.is_down(card)) self.down_left.set(card, face_down_ticks);
+pub fn fire(self: *Worn, binder: *Binder, card: cards.Id) void {
+    binder.fire(card);
+    if (binder.is_down(card)) self.down_left.set(card, face_down_ticks);
 }
 
 // one tick of the worn cards: fired triggers stand up in time, then each card reads the tick
-pub fn tick(self: *Worn, cards: *Cards, ctx: Cards.Context, ev: Events) Out {
-    for (std.enums.values(Card)) |card| {
+pub fn tick(self: *Worn, binder: *Binder, ctx: Binder.Context, ev: Events) Out {
+    for (std.enums.values(cards.Id)) |card| {
         const left = self.down_left.getPtr(card);
         if (left.* == 0) continue;
         left.* -= 1;
-        if (left.* == 0) cards.ready(card);
+        if (left.* == 0) binder.ready(card);
     }
     var out: Out = .{};
     self.soul.step();
-    if (cards.slot_of(.slow_soul) == null) self.soul = .{};
-    if (ev.rolled) |image| if (armed(cards, .slow_soul, ctx)) {
+    if (binder.slot_of(.slow_soul) == null) self.soul = .{};
+    if (ev.rolled) |image| if (armed(binder, .slow_soul, ctx)) {
         self.soul.leave(image, Player.roll_ticks);
     };
     self.home.step(ev.at, ev.hit);
-    if (ev.rolled != null and armed(cards, .homesick, ctx) and self.home.open()) {
+    if (ev.rolled != null and armed(binder, .homesick, ctx) and self.home.open()) {
         out.home = self.home.back();
         self.home.spend();
-        self.fire(cards, .homesick);
+        self.fire(binder, .homesick);
     }
     return out;
 }
 
 // a landed parry's clang: true when Ring True rings with it
-pub fn clang(self: *Worn, cards: *Cards, ctx: Cards.Context) bool {
-    if (!armed(cards, .ring_true, ctx)) return false;
-    self.fire(cards, .ring_true);
+pub fn clang(self: *Worn, binder: *Binder, ctx: Binder.Context) bool {
+    if (!armed(binder, .ring_true, ctx)) return false;
+    self.fire(binder, .ring_true);
     return true;
 }
 
-pub fn take_hit(self: *Worn, cards: *Cards) SlowSoul.Soak {
+pub fn take_hit(self: *Worn, binder: *Binder) SlowSoul.Soak {
     const got = self.soul.soak();
-    if (got == .took) self.fire(cards, .slow_soul);
+    if (got == .took) self.fire(binder, .slow_soul);
     return got;
 }
 
@@ -137,7 +136,7 @@ pub fn rewinding(game: *Game) bool {
     }
     if (r.landed()) {
         p.set_mode(.idle);
-        const full = game.tree.max_health;
+        const full = game.skilltree.max_health;
         const back = Homesick.returns_half_hearts;
         game.vitals.health = health_rules.heal(game.vitals.health, back, full);
         game.vitals.stamina = 0;
@@ -155,7 +154,7 @@ comptime {
     if (off > 1e-4) @compileError("Homesick's freeze and rewind sounds no longer last their beats");
 }
 
-fn seconds(sound: recipes.Sfx) f32 {
+fn seconds(sound: recipes.Id) f32 {
     var sum: f32 = 0;
     for (recipes.segments.get(sound)) |seg| sum += seg.dur;
     return sum;

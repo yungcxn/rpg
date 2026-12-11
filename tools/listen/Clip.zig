@@ -11,7 +11,6 @@ const channels = engine.Mixer.channels;
 const tps = sim.Game.ticks_per_second;
 const Game = sim.Game;
 const overworld = sim.overworld;
-const Sfx = sim.sfx.Sfx;
 const tail_ticks = tps;
 const view = [2]f32{ 320, 180 };
 
@@ -36,7 +35,7 @@ pub fn times(comptime s: []const u8, comptime n: usize) []const u8 {
     return out;
 }
 
-const ambient: std.EnumSet(Sfx) = .initMany(&.{
+const ambient: std.EnumSet(sim.recipes.Id) = .initMany(&.{
     .spark, .water, .creak, .ping, .drip, .thunder, .thunder_near, .buzz,
 });
 

@@ -8,12 +8,12 @@ const Mobs = @import("../../entities/Mobs.zig");
 const combat = @import("../../fight/combat.zig");
 const tripod = @import("../../entities/mobs/tripod.zig");
 const Game = @import("../../Game.zig");
-const Tree = @import("../../skilltree.zig");
+const Skilltree = @import("../../skilltree.zig");
 const listener = @import("../world/listener.zig");
 const Hits = @import("Hits.zig");
 const hit_stop_ticks = Hits.hit_stop_ticks;
-const max_health = Tree.start_health;
-const max_stamina: f32 = Tree.start_stamina;
+const max_health = Skilltree.start_health;
+const max_stamina: f32 = Skilltree.start_stamina;
 const util = @import("../test_util.zig");
 const light1 = util.light1;
 const press = util.press;
@@ -374,7 +374,7 @@ fn broken_open_ticks(blade: u2) !struct { u16, bool } {
     g.mobs.state[0] = .guard;
     g.mobs.face[0] = .{ -1, 0 };
     g.player.weapon = .bridgebreaker;
-    g.tree.set_blade_level(.bridgebreaker, blade);
+    g.skilltree.set_blade_level(.bridgebreaker, blade);
     g.step(press(.heavy));
     for (0..120) |_| {
         g.step(.empty);
@@ -399,7 +399,7 @@ fn swift_burn(far: bool, bought: bool) u3 {
     g.mobs.hp[0] = 100;
     g.player.weapon = .wren;
     g.player.move = .lunge;
-    g.tree.set_blade_level(.wren, if (bought) 3 else 2);
+    g.skilltree.set_blade_level(.wren, if (bought) 3 else 2);
     g.edge.lunge_far = far;
     Hits.strike(&g, g.mobs.body_of(0));
     return g.statuses.stacks(Game.Status.Carrier.mob(0), .burn);
