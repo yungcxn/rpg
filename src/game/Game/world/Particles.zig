@@ -1,7 +1,9 @@
 //! particle recipes: sprays and bursts off bodies, ground, cables and trees
 
 const std = @import("std");
+const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
+const half_tile = art.tile_px / 2;
 const ambience = @import("../../audio/ambience.zig");
 const particles = @import("../../fx/particles.zig");
 const Lantern = @import("../forms/Lantern.zig");
@@ -12,7 +14,7 @@ const wet_ground = Game.wet_ground;
 // FIXME: fourteen pub constants with no user outside this file (zap_extra only in a test,
 // cable_end through Game's re-export): private; and dusk_hour and dawn_hour make a second
 // night beside lighting.is_night (the sun's own dark): the lantern's embers ask lighting
-pub const drip_reach = [2]f32{ 240, 140 };
+pub const drip_reach = Vec2{ 240, 140 };
 pub const drip_rate = 0.08;
 pub const crown_bottom = 31;
 pub const ember_every = 30;
@@ -25,17 +27,17 @@ pub const zap_extra = 4;
 pub const arc_z = 5;
 pub const contact_px = 6;
 pub const heel_px = 3;
-pub const crown_rim_left = [2]f32{ 1, 8 };
-pub const crown_rim_right = [2]f32{ 25, 31 };
-pub const crown_drip_rows = [2]f32{ 56, 66 };
+pub const crown_rim_left = Vec2{ 1, 8 };
+pub const crown_rim_right = Vec2{ 25, 31 };
+pub const crown_drip_rows = Vec2{ 56, 66 };
 pub const dusk_hour = 19.5;
 pub const dawn_hour = 5.5;
-pub const cable_end = [2]f32{ 5, 4 };
+pub const cable_end = Vec2{ 5, 4 };
 
 pub fn burst_off(
     self: *Game,
     kind: particles.Kind,
-    at: [2]f32,
+    at: Vec2,
     foot: f32,
     n: usize,
     speed: f32,
@@ -46,19 +48,19 @@ pub fn burst_off(
 pub fn spray_off(
     self: *Game,
     kind: particles.Kind,
-    at: [2]f32,
+    at: Vec2,
     foot: f32,
-    from: [2]f32,
+    from: Vec2,
     n: usize,
 ) void {
     const dir = std.math.atan2(at[1] - from[1], at[0] - from[0]);
     self.parts.spray(kind, .{ at[0], foot + 1 }, foot - at[1], n, dir, 0.9, 1.1, 1.2);
 }
 
-pub fn spark_off(self: *Game, at: [2]f32, foot: f32, from: [2]f32, n: usize) void {
+pub fn spark_off(self: *Game, at: Vec2, foot: f32, from: Vec2, n: usize) void {
     const dir = std.math.atan2(from[1] - at[1], from[0] - at[0]);
-    const meet = [2]f32{ at[0] + @cos(dir) * contact_px, at[1] + @sin(dir) * contact_px / 2 };
-    const ground = [2]f32{ meet[0], foot + 3 };
+    const meet = Vec2{ at[0] + @cos(dir) * contact_px, at[1] + @sin(dir) * contact_px / 2 };
+    const ground = Vec2{ meet[0], foot + 3 };
     self.parts.emit(.glint, ground, foot - meet[1], .{ 0, 0, 0 });
     self.parts.spray(.spark, ground, foot - meet[1], n, dir + std.math.pi, 1.3, 1.5, 1.7);
 }
@@ -66,13 +68,13 @@ pub fn spark_off(self: *Game, at: [2]f32, foot: f32, from: [2]f32, n: usize) voi
 // a blade look's hit where the blade meets a target at `at` (its feet at `foot`), struck from
 // `from`, with the bits its look throws (kb/design/weapons.txt blade levels); weapons without their
 // own blade art show none
-pub fn blade_hit(self: *Game, at: [2]f32, foot: f32, from: [2]f32) void {
+pub fn blade_hit(self: *Game, at: Vec2, foot: f32, from: Vec2) void {
     const w = self.player.fighter();
     if (!self.player.own_blade()) return;
     const look = self.blade_look();
     const dir = std.math.atan2(from[1] - at[1], from[0] - at[0]);
-    const meet = [2]f32{ at[0] + @cos(dir) * contact_px, at[1] + @sin(dir) * contact_px / 2 };
-    const ground = [2]f32{ meet[0], foot + 3 };
+    const meet = Vec2{ at[0] + @cos(dir) * contact_px, at[1] + @sin(dir) * contact_px / 2 };
+    const ground = Vec2{ meet[0], foot + 3 };
     const z = foot - meet[1];
     const p = &self.parts;
     const weapon: u4 = @intCast(self.player.blade_class());
@@ -150,10 +152,10 @@ const bell_look = 1;
 // the painted span's flakes: its hit stronger than the others (the user 2026-12-07)
 const span_flakes = 8;
 
-pub fn kick_up_ground(self: *Game, at: [2]f32, dir: f32, spread: f32, n: usize) void {
+pub fn kick_up_ground(self: *Game, at: Vec2, dir: f32, spread: f32, n: usize) void {
     const t = tile_index(at);
     const p = &self.parts;
-    const heel = [2]f32{ at[0] + @cos(dir) * heel_px, at[1] + @sin(dir) * heel_px / 2 };
+    const heel = Vec2{ at[0] + @cos(dir) * heel_px, at[1] + @sin(dir) * heel_px / 2 };
     if (self.world.shallow[t]) return p.spray(.drop, heel, 1, n + 4, dir, spread + 0.9, 0.7, 1.8);
     const under = self.world.surface[t];
     if (under == .wood) return;
@@ -177,7 +179,7 @@ pub fn behind_roll(self: *const Game) f32 {
 }
 
 pub fn graze(self: *Game, box: [4]f32) void {
-    const at = [2]f32{ box[0] + box[2] / 2, box[1] + box[3] / 2 };
+    const at = Vec2{ box[0] + box[2] / 2, box[1] + box[3] / 2 };
     const t = tile_index(at);
     if (self.solid[t] or self.world.shallow[t]) return;
     const out = facing_angle(self.player.dir);
@@ -190,10 +192,10 @@ pub fn graze(self: *Game, box: [4]f32) void {
     self.parts.spray(.blade, at, 2, 3, out, 1.2, 0.5, 1.1);
 }
 
-pub fn bush_bits(self: *Game, p: [2]f32) void {
+pub fn bush_bits(self: *Game, p: Vec2) void {
     const foot = p[1] + art.tile_px - 1;
-    burst_off(self, .leaf, .{ p[0] + 8, p[1] + 9 }, foot, 6, 1);
-    burst_off(self, .blade, .{ p[0] + 8, p[1] + 9 }, foot, 4, 0.7);
+    burst_off(self, .leaf, .{ p[0] + half_tile, p[1] + 9 }, foot, 6, 1);
+    burst_off(self, .blade, .{ p[0] + half_tile, p[1] + 9 }, foot, 4, 0.7);
 }
 
 pub fn spawn_cable_sparks(self: *Game) void {
@@ -202,7 +204,7 @@ pub fn spawn_cable_sparks(self: *Game) void {
     if (!ambience.cable_spark(self.tick)) return;
     for (self.world.buzz) |b| {
         if (!close_by(b, me, drip_reach)) continue;
-        const end = [2]f32{ b[0] + cable_end[0], b[1] + cable_end[1] };
+        const end = b + cable_end;
         p.emit(.arc, end, arc_z, .{ 0, 0, 0 });
         p.burst(.zap, end, arc_z, 4 + p.rand() % (zap_extra + 1), 1, 2.3);
         Game.Clouds.puff(self, .smoke, end, Game.Clouds.arc_smoke);
@@ -219,7 +221,7 @@ pub fn spawn_drips(self: *Game) void {
         if (p.range(0, 1) > wet * drip_rate) continue;
         const rim = if (p.chance(2)) crown_rim_left else crown_rim_right;
         const edge = p.range(rim[0], rim[1]);
-        const at = [2]f32{ t[0] + edge, t[1] + p.range(crown_drip_rows[0], crown_drip_rows[1]) };
+        const at = Vec2{ t[0] + edge, t[1] + p.range(crown_drip_rows[0], crown_drip_rows[1]) };
         p.emit(.drip, at, at[1] - t[1] - crown_bottom, .{ 0, 0, 0 });
     }
 }
@@ -250,30 +252,30 @@ pub fn spawn_status_parts(self: *Game) void {
         const b = r.body_of(i);
         const slow: u32 = self.statuses.stacks(c, .slow);
         if (slow > 0 and (self.tick + i * 3) % (status_mist_every / slow) == 0) {
-            const at = [2]f32{ b[0] + p.range(0, b[2]), b[1] + b[3] };
+            const at = Vec2{ b[0] + p.range(0, b[2]), b[1] + b[3] };
             const v = [3]f32{ p.range(-0.08, 0.08), 0, -p.range(0.04, 0.1) };
             p.emit(.mist, at, p.range(b[3] * 0.4, b[3]), v);
         }
         const sap: u32 = self.statuses.stacks(c, .poison);
         if (sap > 0 and (self.tick + i * 5) % (status_sap_every / sap) == 0) {
-            const at = [2]f32{ b[0] + p.range(1, b[2] - 1), b[1] + b[3] };
+            const at = Vec2{ b[0] + p.range(1, b[2] - 1), b[1] + b[3] };
             const v = [3]f32{ p.range(-0.05, 0.05), 0, 0 };
             p.emit(.sap, at, p.range(b[3] * 0.3, b[3] * 0.7), v);
         }
         const fire: u32 = self.statuses.stacks(c, .burn);
         if (fire > 0 and (self.tick + i * 2) % (status_ember_every / fire) == 0) {
-            const at = [2]f32{ b[0] + p.range(1, b[2] - 1), b[1] + b[3] };
+            const at = Vec2{ b[0] + p.range(1, b[2] - 1), b[1] + b[3] };
             const v = [3]f32{ p.range(-0.06, 0.06), 0, p.range(0.25, 0.5) };
             p.emit(.ember, at, p.range(b[3] * 0.4, b[3] * 0.9), v);
         }
         const charged: u32 = self.statuses.stacks(c, .charge);
         if (charged > 0 and (self.tick + i * 7) % (status_spark_every / charged) == 0) {
-            const at = [2]f32{ b[0] + p.range(0, b[2]), b[1] + b[3] };
+            const at = Vec2{ b[0] + p.range(0, b[2]), b[1] + b[3] };
             p.burst(.zap, at, p.range(b[3] * 0.3, b[3]), 2, 0.6, 1.0);
         }
     }
 }
 
-fn close_by(a: [2]f32, b: [2]f32, box: [2]f32) bool {
+fn close_by(a: Vec2, b: Vec2, box: Vec2) bool {
     return @abs(a[0] - b[0]) < box[0] and @abs(a[1] - b[1]) < box[1];
 }

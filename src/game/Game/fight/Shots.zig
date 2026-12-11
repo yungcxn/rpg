@@ -3,6 +3,8 @@
 // a kind says how its shots fly and what a hit does; a shot runs its kind's speed curve, one
 // speed a tick, and is spent after the last (kb/design/combat.txt shots)
 const std = @import("std");
+const vec = @import("engine").vec;
+const Vec2 = @import("engine").vec.Vec2;
 const sfx = @import("../../audio/sfx.zig");
 const particles = @import("../../fx/particles.zig");
 const overworld = @import("../../world/overworld.zig");
@@ -175,8 +177,8 @@ pub const dummy_bit = mobs_mod.max;
 n: usize = 0,
 kind: [max]Kind = undefined,
 side: [max]Side = undefined,
-pos: [max][2]f32 = undefined,
-dir: [max][2]f32 = undefined,
+pos: [max]Vec2 = undefined,
+dir: [max]Vec2 = undefined,
 age: [max]u16 = undefined,
 // the player's in damage, a mob's in half hearts
 damage: [max]u8 = undefined,
@@ -185,7 +187,7 @@ struck: [max]Struck = undefined,
 
 /// a new shot from `at` (its middle in the air) going `dir` (a unit vector); the oldest makes
 /// room
-pub fn spawn(s: *Shots, kind: Kind, side: Side, at: [2]f32, dir: [2]f32, damage: u8) void {
+pub fn spawn(s: *Shots, kind: Kind, side: Side, at: Vec2, dir: Vec2, damage: u8) void {
     if (s.n == max) s.kill(0);
 
     s.kind[s.n] = kind;
@@ -237,13 +239,13 @@ pub fn box(s: *const Shots, i: usize) [4]f32 {
 }
 
 /// where the shot came from this tick: hits push away from it
-fn back(s: *const Shots, i: usize) [2]f32 {
+fn back(s: *const Shots, i: usize) Vec2 {
     const speed = specs.get(s.kind[i]).speeds[s.age[i]];
     return .{ s.pos[i][0] - s.dir[i][0] * speed, s.pos[i][1] - s.dir[i][1] * speed };
 }
 
 /// a shot from the player or a mob, with its launch sound
-pub fn shoot(game: *Game, kind: Kind, side: Side, at: [2]f32, dir: [2]f32, damage: u8) void {
+pub fn shoot(game: *Game, kind: Kind, side: Side, at: Vec2, dir: Vec2, damage: u8) void {
     game.shots.spawn(kind, side, at, dir, damage);
     const launch = specs.get(kind).launch orelse return;
     switch (side) {
@@ -273,7 +275,7 @@ pub fn step(game: *Game) void {
         }
         const spec = specs.get(s.kind[i]);
         const at = s.pos[i];
-        const ground = [2]f32{ at[0], at[1] + spec.up };
+        const ground = Vec2{ at[0], at[1] + spec.up };
         if (spec.blast) {
             const damage = s.damage[i];
             s.kill(i);
@@ -332,8 +334,8 @@ fn strike_player(game: *Game, i: usize, spec: Spec) bool {
     const s = &game.shots;
     const b = s.box(i);
     const ground = [4]f32{ b[0], b[1] + spec.up, b[2], b[3] };
-    if (!Hits.overlap(ground, game.player.feet())) return false;
-    if (game.hurt_cool > 0 or game.player.invulnerable()) return false;
+    if (!vec.overlaps(ground, game.player.feet())) return false;
+    if (!game.hurtable()) return false;
 
     game.mob_hit(s.damage[i], s.back(i));
     if (spec.status) |status| game.statuses.add(.player, status.kind, status.ticks, status.max);
@@ -356,7 +358,7 @@ fn settle(game: *Game, i: usize, spec: Spec) void {
     const area = s.box(i);
     for (0..game.mobs.n) |r| {
         if (s.struck[i].isSet(r) or !game.mobs.alive(r)) continue;
-        if (!Hits.overlap(area, game.mobs.body_of(r))) continue;
+        if (!vec.overlaps(area, game.mobs.body_of(r))) continue;
         s.struck[i].set(r);
         if (!inflict(game, r, spec)) continue;
         if (spec.hit) |sound| game.play_at(sound, game.mobs.middle(r)[0]);
@@ -367,15 +369,15 @@ pub const Target = union(enum) { dummy, mob: usize, object: usize };
 
 /// the first body in `area` the shot has not hit yet: the dummy, a mob, a standing object
 pub fn target(game: *const Game, area: [4]f32, struck: Struck) ?Target {
-    if (!struck.isSet(dummy_bit) and Hits.overlap(area, Dummy.body(game.world.dummy))) {
+    if (!struck.isSet(dummy_bit) and vec.overlaps(area, Dummy.body(game.world.dummy))) {
         return .dummy;
     }
     for (0..game.mobs.n) |r| {
         if (struck.isSet(r) or !game.mobs.alive(r)) continue;
-        if (Hits.overlap(area, game.mobs.body_of(r))) return .{ .mob = r };
+        if (vec.overlaps(area, game.mobs.body_of(r))) return .{ .mob = r };
     }
     for (game.world.obj_pos, 0..) |p, o| {
-        if (!game.gone.isSet(o) and Hits.overlap(area, Hits.object_box(p))) return .{ .object = o };
+        if (!game.gone.isSet(o) and vec.overlaps(area, Hits.object_box(p))) return .{ .object = o };
     }
     return null;
 }
@@ -387,7 +389,7 @@ test "shots: a steady one flies straight and runs out, the oldest makes room" {
     s.spawn(.fire_ball, .player, .{ 10, 10 }, .{ 1, 0 }, 1);
     s.fly();
     const speed = specs.get(.fire_ball).speeds[1];
-    try t.expectEqual([2]f32{ 10 + speed, 10 }, s.pos[0]);
+    try t.expectEqual(Vec2{ 10 + speed, 10 }, s.pos[0]);
     for (0..specs.get(.fire_ball).speeds.len) |_| s.fly();
     try t.expectEqual(@as(usize, 0), s.n);
 
@@ -423,7 +425,7 @@ test "shots: no kind moves further than its own box in a tick: none skips a thin
 
 const util = @import("../test_util.zig");
 
-fn two_grazers(g: *Game) [2]f32 {
+fn two_grazers(g: *Game) Vec2 {
     const m = util.mob_target(g, 70);
     g.mobs.n = 2;
     g.mobs.kind[1] = g.mobs.kind[0];
@@ -509,7 +511,7 @@ test "shots: fuzz, a live shot's bodies hit and its pierce left always sum to it
     for (0..400) |tick| {
         if (tick % 3 == 0) {
             const angle = random.float(f32) * std.math.tau;
-            const at = [2]f32{ around[0] + random.float(f32) * 40 - 20, around[1] - 10 };
+            const at = Vec2{ around[0] + random.float(f32) * 40 - 20, around[1] - 10 };
             const kind = kinds[random.uintLessThan(usize, kinds.len)];
             g.shots.spawn(kind, .player, at, .{ @cos(angle), @sin(angle) }, 1);
         }

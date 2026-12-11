@@ -4,6 +4,7 @@
 // it lets go the inferno bomb (lobbed, burning as it flies, bursting where it comes down); the
 // heavy lights or puts out a circle of flames turning round the player, drawing mana while it burns
 const std = @import("std");
+const Vec2 = @import("engine").vec.Vec2;
 const Game = @import("../../Game.zig");
 const Hits = @import("../fight/Hits.zig");
 const Shots = @import("../fight/Shots.zig");
@@ -44,12 +45,12 @@ pub fn twin(game: *Game) void {
     const d = Game.facing_vec(game.player.dir);
     const mid = game.player.feet_middle();
     const up = Shots.specs.get(.fire_ball).up;
-    const at = [2]f32{ mid[0] + d[0] * bomb_out, mid[1] - up + d[1] * bomb_out };
+    const at = Vec2{ mid[0] + d[0] * bomb_out, mid[1] - up + d[1] * bomb_out };
     const angle = std.math.atan2(d[1], d[0]);
     for ([_]f32{ -1, 1 }) |side| {
         const off = side * twin_spread;
-        const dir = [2]f32{ @cos(angle + off), @sin(angle + off) };
-        const from = [2]f32{ at[0] - d[1] * side * twin_apart, at[1] + d[0] * side * twin_apart };
+        const dir = Vec2{ @cos(angle + off), @sin(angle + off) };
+        const from = Vec2{ at[0] - d[1] * side * twin_apart, at[1] + d[0] * side * twin_apart };
         Shots.shoot(game, .fire_ball, .player, from, dir, game.player.spec().damage);
     }
 }
@@ -59,13 +60,13 @@ pub fn throw(game: *Game) void {
     const d = Game.facing_vec(game.player.dir);
     const mid = game.player.feet_middle();
     const up = Shots.specs.get(.inferno).up;
-    const at = [2]f32{ mid[0] + d[0] * bomb_out, mid[1] - up + d[1] * bomb_out };
+    const at = Vec2{ mid[0] + d[0] * bomb_out, mid[1] - up + d[1] * bomb_out };
     Shots.shoot(game, .inferno, .player, at, d, game.player.spec().damage);
 }
 
 /// the bomb comes down at `ground`: a wide blast, every mob left standing in it burning two
 /// stacks, a burning ring, smoke, embers and a heavy jolt
-pub fn blast(game: *Game, ground: [2]f32, damage: u8) void {
+pub fn blast(game: *Game, ground: Vec2, damage: u8) void {
     const poise = combat.spec(.fire, .charged).poise;
     game.ring.start_fire(ground);
     game.parts.burst(.flame, ground, 2, 24, 2.0, 2.4);
@@ -107,10 +108,10 @@ pub fn toggle(game: *Game) void {
 }
 
 /// the ring's flames on the ground round the feet this tick, turning slowly
-pub fn flames(game: *const Game) [circle_flames][2]f32 {
+pub fn flames(game: *const Game) [circle_flames]Vec2 {
     const mid = game.player.feet_middle();
     const turn: f32 = @floatFromInt(game.fire_circle.turn);
-    var out: [circle_flames][2]f32 = undefined;
+    var out: [circle_flames]Vec2 = undefined;
     for (&out, 0..) |*f, k| {
         const a = std.math.tau * (turn / circle_turn + @as(f32, @floatFromInt(k)) / circle_flames);
         f.* = .{ mid[0] + @cos(a) * circle_px, mid[1] + @sin(a) * circle_px_y };
@@ -119,7 +120,7 @@ pub fn flames(game: *const Game) [circle_flames][2]f32 {
 }
 
 // whether a body standing at `feet` is in the ring's burning band round `mid`
-fn in_ring(mid: [2]f32, feet: [2]f32) bool {
+fn in_ring(mid: Vec2, feet: Vec2) bool {
     const x = (feet[0] - mid[0]) / circle_px;
     const y = (feet[1] - mid[1]) / circle_px_y;
     const r = @sqrt(x * x + y * y);
@@ -163,7 +164,7 @@ fn bounces(game: *Game) void {
     const sh = &game.shots;
     for (0..sh.n) |i| {
         if (sh.kind[i] != .fire_ball or sh.age[i] % Shots.hop_ticks != 0) continue;
-        const ground = [2]f32{ sh.pos[i][0], sh.pos[i][1] + Shots.specs.get(.fire_ball).up };
+        const ground = Vec2{ sh.pos[i][0], sh.pos[i][1] + Shots.specs.get(.fire_ball).up };
         game.parts.burst(.flame, ground, 1, 2, 0.5, 0.6);
     }
 }
@@ -173,7 +174,7 @@ fn charging(game: *Game) void {
     if (p.fighter() != .fire or p.mode != .attack or p.move != .charge) return;
     const d = Game.facing_vec(p.dir);
     const feet = p.feet_middle();
-    const hands = [2]f32{ feet[0] + d[0] * hands_out, feet[1] + d[1] * hands_out };
+    const hands = Vec2{ feet[0] + d[0] * hands_out, feet[1] + d[1] * hands_out };
     if (p.mode_ticks == combat.charge_full) {
         game.parts.burst(.flame, hands, hands_up, 12, 1.4, 1.8);
         game.play_at(.inferno_ready, hands[0]);

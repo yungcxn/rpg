@@ -1,6 +1,4 @@
 FIXME: the progression has two folders and two file shapes: tree.zig + tree/ (nodes, spots,
 words) and cards.zig + cards/ (info, two card files, Homesick/), both with a root file of
 re-exports; one pattern for both: the root file is the type, its parts import each other
-FIXME: the vector helpers are copied here too (Rewind distance and lerp, Bound's turn math):
-the shared helpers of Game/FIXME.txt
 FIXME: Inventory.shelf keeps the bag's grid places while ui/Bag.zig computes them: one owner

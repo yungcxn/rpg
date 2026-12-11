@@ -198,7 +198,7 @@ test "a fork leaps from the thunder scroll to a mob ahead at once; it costs mana
     var arced = false;
     for (0..30) |_| {
         g.step(.empty);
-        for (g.zaps.arcs) |a| arced = arced or a.live();
+        for (g.zaps.arcs.items) |a| arced = arced or a.live();
         if (g.mobs.hp[0] < grazer.hp) break;
     }
     try t.expect(arced);

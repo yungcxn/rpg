@@ -1,6 +1,7 @@
 //! the sound of the land as the sim fires it: beds, calls and the room, by place and hour
 
 const std = @import("std");
+const vec = @import("engine").vec;
 const engine = @import("engine");
 const wind = engine.wind;
 const call = engine.call;
@@ -90,8 +91,8 @@ pub const fog_muffle = 0.4;
 pub const Where = struct {
     tick: u32,
     hour: f32,
-    water: ?[2]f32 = null,
-    buzz: ?[2]f32 = null,
+    water: ?vec.Vec2 = null,
+    buzz: ?vec.Vec2 = null,
     near: overworld.Near = @splat(far),
     forest_pan: i8 = 0,
     weather: weather.State = .{},
@@ -227,7 +228,7 @@ pub fn sounds(where: Where) Heard {
         const frogs = evening_on or hushed;
         const every: u32 = if (hushed) 1 else frog_every;
         if (frogs and chance(tick, @backingInt(Salt.frog), every)) {
-            const distance = @sqrt(offset[0] * offset[0] + offset[1] * offset[1]);
+            const distance = vec.len(offset);
             const away: u8 = @intFromFloat(distance / water_heard * frog_far);
             const kind = if (tick / 11 % 3 == 0) &calls.frog_trill else &calls.frog;
             const seed = hash(tick, @backingInt(Salt.frog_call));
@@ -237,7 +238,7 @@ pub fn sounds(where: Where) Heard {
 
     if (within(where.water, bubbles_heard)) |offset| {
         if (poisson(tick, @backingInt(Salt.bubbles), bubbles_per_minute)) {
-            const distance = @sqrt(offset[0] * offset[0] + offset[1] * offset[1]);
+            const distance = vec.len(offset);
             const away = distance / bubbles_heard * bubbles_far;
             const seed = hash(tick, @backingInt(Salt.bubbles_call));
             out.call_from(&calls.bubbles, seed, sfx.pan_of(offset[0]), @intFromFloat(away), 0);
@@ -246,7 +247,7 @@ pub fn sounds(where: Where) Heard {
 
     if (within(where.buzz, buzz_heard)) |offset| {
         if (tick % buzz_ticks == 0) {
-            const g = falloff(@sqrt(offset[0] * offset[0] + offset[1] * offset[1]), buzz_heard);
+            const g = falloff(vec.len(offset), buzz_heard);
             out.put(.buzz, g, sfx.pan_of(offset[0]), 0);
         }
 

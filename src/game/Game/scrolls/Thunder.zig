@@ -4,6 +4,9 @@
 // and on to charged mobs near it; the held heavy pushes the mark out and widens it as the charge
 // grows, lightning strikes it a beat after the release, wider in rain and wider still in a storm
 const std = @import("std");
+const Pool = @import("engine").Pool;
+const vec = @import("engine").vec;
+const Vec2 = @import("engine").vec.Vec2;
 const Game = @import("../../Game.zig");
 const Hits = @import("../fight/Hits.zig");
 const Status = @import("../fight/Status.zig");
@@ -43,28 +46,39 @@ pub const echo_most = 2;
 pub const echo_stray = 6;
 pub const echo_late = [_]u8{ 1, 3 };
 
-pub const Echo = struct { at: [2]f32 = .{ 0, 0 }, left: u8 = 0 };
+pub const Echo = struct {
+    at: Vec2 = .{ 0, 0 },
+    left: u8 = 0,
+
+    pub fn live(e: Echo) bool {
+        return e.left != 0;
+    }
+};
 
 pub const Strike = struct {
-    at: [2]f32 = .{ 0, 0 },
+    at: Vec2 = .{ 0, 0 },
     left: u8 = 0,
     // the charge it was called with, 0 to 1: its reach and its width
     charge: f32 = 0,
     damage: u8 = 0,
     poise: u8 = 0,
+
+    pub fn live(s: Strike) bool {
+        return s.left != 0;
+    }
 };
 
-strikes: [max]Strike = @splat(.{}),
-echoes: [max * echo_most]Echo = @splat(.{}),
+strikes: Pool(Strike, max) = .{},
+echoes: Pool(Echo, max * echo_most) = .{},
 // the last strike's spot and the ticks its flash still lights
-flash_at: [2]f32 = .{ 0, 0 },
+flash_at: Vec2 = .{ 0, 0 },
 flash_left: u8 = 0,
 // the held heavy's charge so far, 0 to 1 (kept through the release for the call)
 held: f32 = 0,
 
 // FIXME: the hands' point (hands_out, hands_up off the feet along the facing) is declared here
 // and again in Fire.zig, which also builds it by hand in twin and throw: one Player.hands()
-fn hands(game: *const Game) [2]f32 {
+fn hands(game: *const Game) Vec2 {
     const d = Game.facing_vec(game.player.dir);
     const f = game.player.feet_middle();
     return .{ f[0] + d[0] * hands_out, f[1] - hands_up + d[1] * hands_out };
@@ -78,7 +92,7 @@ pub fn fork(game: *Game, jumps: u2) void {
     const target = ahead(game) orelse {
         const d = Game.facing_vec(game.player.dir);
         const f = game.player.feet_middle();
-        const ground = [2]f32{ f[0] + d[0] * fizzle_px, f[1] + d[1] * fizzle_px };
+        const ground = Vec2{ f[0] + d[0] * fizzle_px, f[1] + d[1] * fizzle_px };
         Zaps.arc(game, from, ground, false);
         game.parts.burst(.zap, ground, 1, 6, 1.0, 1.2);
         game.play_at(.fork_crackle, ground[0]);
@@ -102,10 +116,10 @@ fn ahead(game: *const Game) ?usize {
     for (0..r.n) |i| {
         if (!r.alive(i)) continue;
         const m = r.feet(i);
-        const v = [2]f32{ m[0] - f[0], m[1] - f[1] };
+        const v = m - f;
         const dist = std.math.hypot(v[0], v[1]);
         if (dist > best_d or dist < 1) continue;
-        if ((v[0] * d[0] + v[1] * d[1]) / dist < fork_cone) continue;
+        if (vec.dot(v, d) / dist < fork_cone) continue;
         best_d = dist;
         best = i;
     }
@@ -159,7 +173,7 @@ fn lerp(a: f32, b: f32, f: f32) f32 {
 }
 
 /// the spot a strike of charge `f` lands on: further ahead of the feet the longer the hold
-pub fn mark(game: *const Game, f: f32) [2]f32 {
+pub fn mark(game: *const Game, f: f32) Vec2 {
     const d = Game.facing_vec(game.player.dir);
     const feet = game.player.feet_middle();
     const px = lerp(reach_least, reach_most, f);
@@ -177,14 +191,9 @@ pub fn radius(game: *const Game, f: f32) f32 {
 pub fn call(game: *Game) void {
     const s = game.player.spec();
     const th = &game.thunder;
-    var slot: usize = 0;
-    for (th.strikes, 0..) |st, k| if (st.left == 0) {
-        slot = k;
-        break;
-    };
     const f = th.held;
     const at = mark(game, f);
-    th.strikes[slot] = .{
+    th.strikes.take().* = .{
         .at = at,
         .left = delay,
         .charge = f,
@@ -201,12 +210,12 @@ pub fn step(game: *Game) void {
     const th = &game.thunder;
     th.flash_left -|= 1;
     // the echoes count first: one a strike queues this tick comes down at the earliest the next
-    for (&th.echoes) |*e| {
+    for (&th.echoes.items) |*e| {
         if (e.left == 0) continue;
         e.left -= 1;
         if (e.left == 0) echo(game, e.at);
     }
-    for (&th.strikes) |*s| {
+    for (&th.strikes.items) |*s| {
         if (s.left == 0) continue;
         s.left -= 1;
         if (s.left == 0) land(game, s.*);
@@ -243,20 +252,17 @@ fn land(game: *Game, s: Strike) void {
 // spot by a hash and coming a few ticks later
 fn echoes_of(game: *Game, s: Strike) void {
     const n: usize = @intFromFloat(@round(s.charge * echo_most));
-    var placed: usize = 0;
-    for (&game.thunder.echoes) |*e| {
-        if (placed == n) return;
-        if (e.left != 0) continue;
+    for (0..n) |placed| {
+        const e = game.thunder.echoes.take();
         const h = std.hash.int(game.tick *% 31 +% @as(u32, @intCast(placed)));
         const dx = @as(f32, @floatFromInt(h % (2 * echo_stray + 1))) - echo_stray;
         const dy = @as(f32, @floatFromInt((h >> 8) % (echo_stray + 1))) - echo_stray / 2;
         e.* = .{ .at = .{ s.at[0] + dx, s.at[1] + dy }, .left = echo_late[placed] };
-        placed += 1;
     }
 }
 
 // an echo bolt comes down: its column, sparks, the flash again; no harm
-fn echo(game: *Game, at: [2]f32) void {
+fn echo(game: *Game, at: Vec2) void {
     Zaps.arc(game, .{ at[0], at[1] - column_px }, at, true);
     game.parts.burst(.zap, at, 2, 5, 1.2, 1.4);
     game.thunder.flash_at = at;
@@ -286,7 +292,7 @@ fn marking(game: *Game) void {
 }
 
 /// the ring the held heavy shows: where its strike would land and how wide (null: not charging)
-pub fn marker(game: *const Game) ?struct { at: [2]f32, radius: f32 } {
+pub fn marker(game: *const Game) ?struct { at: Vec2, radius: f32 } {
     const p = &game.player;
     if (p.fighter() != .thunder or p.mode != .attack or p.move != .charge) return null;
     const f = game.thunder.held;
@@ -389,7 +395,7 @@ test "thunder: a full charge brings two echo bolts a little apart and later, a t
     call(&g);
     for (0..delay) |_| step(&g);
     var queued: usize = 0;
-    for (g.thunder.echoes) |e| if (e.left != 0) {
+    for (g.thunder.echoes.items) |e| if (e.left != 0) {
         queued += 1;
         const spot = mark(&g, 1);
         try t.expect(@abs(e.at[0] - spot[0]) <= echo_stray);
@@ -399,9 +405,9 @@ test "thunder: a full charge brings two echo bolts a little apart and later, a t
     const hp = g.mobs.hp[0];
     for (0..echo_late[1]) |_| step(&g);
     try t.expectEqual(hp, g.mobs.hp[0]);
-    for (g.thunder.echoes) |e| try t.expectEqual(@as(u8, 0), e.left);
+    for (g.thunder.echoes.items) |e| try t.expectEqual(@as(u8, 0), e.left);
     var tap = scroll_with(reach_most, 0);
     call(&tap);
     for (0..delay) |_| step(&tap);
-    for (tap.thunder.echoes) |e| try t.expectEqual(@as(u8, 0), e.left);
+    for (tap.thunder.echoes.items) |e| try t.expectEqual(@as(u8, 0), e.left);
 }

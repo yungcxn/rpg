@@ -1,6 +1,7 @@
 //! time of day and the light it casts: ambient color keyframes over 24 hours, light sources
 
 const std = @import("std");
+const vec = @import("engine").vec;
 const art = @import("../art/art.zig");
 
 // a whole day lasts 6 minutes of play at 60 ticks per second
@@ -101,7 +102,7 @@ test "shadows turn with the sun and shrink toward noon" {
     try t.expect(@abs(noon[0]) < 0.1 and noon[1] < 0);
     const length = struct {
         fn of(offset: [2]f32) f32 {
-            return @sqrt(offset[0] * offset[0] + offset[1] * offset[1]);
+            return vec.len(offset);
         }
     }.of;
     try t.expect(length(noon) < 0.5 and length(morning) > length(noon));

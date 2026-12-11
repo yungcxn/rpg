@@ -1,6 +1,7 @@
 //! tests: the mob specialties, each rule on one scene
 
 const std = @import("std");
+const Vec2 = @import("engine").vec.Vec2;
 const mobs = @import("Mobs.zig");
 const grid = @import("../../world/overworld/grid.zig");
 
@@ -12,7 +13,7 @@ const kinds = mobs.kinds;
 const t = std.testing;
 
 const open_field: grid.Solid = @splat(false);
-const far = [2]f32{ 400, 400 };
+const far = Vec2{ 400, 400 };
 const grazer = kinds.get(.grazer);
 const crab = kinds.get(.crab);
 const collie = kinds.get(.collie);
@@ -20,7 +21,7 @@ const lawn = grazer.lawn.?;
 const roll = crab.freewheel.?;
 const shed = collie.shed.?;
 
-fn at_x(r: *const Mobs, dx: f32) [2]f32 {
+fn at_x(r: *const Mobs, dx: f32) Vec2 {
     const m = r.middle(0);
     return .{ m[0] + dx, m[1] };
 }
@@ -212,7 +213,7 @@ test "a fetch that never reaches its stray ends after its time, the stray goes l
     try t.expectEqual(@as(?usize, null), r.herd.leader(&r, 1));
 }
 
-fn side_of_banger(r: *const Mobs, from_east: bool) [2]f32 {
+fn side_of_banger(r: *const Mobs, from_east: bool) Vec2 {
     const m = r.middle(0);
     return .{ m[0] + if (from_east) @as(f32, 30) else -30, m[1] };
 }
@@ -226,11 +227,11 @@ fn braced_banger() Mobs {
 test "a side hit turns a braced banger away from the hitter, a front hit does not" {
     var east = braced_banger();
     try t.expectEqual(Hit.turned, east.hit(0, side_of_banger(&east, true), 1, 1));
-    try t.expectEqual(@as([2]f32, .{ -1, 0 }), east.blasters.cone(0));
+    try t.expectEqual(@as(Vec2, .{ -1, 0 }), east.blasters.cone(0));
     try t.expectEqual(mobs.State.turn, east.state[0]);
     var west = braced_banger();
     try t.expectEqual(Hit.turned, west.hit(0, side_of_banger(&west, false), 1, 1));
-    try t.expectEqual(@as([2]f32, .{ 1, 0 }), west.blasters.cone(0));
+    try t.expectEqual(@as(Vec2, .{ 1, 0 }), west.blasters.cone(0));
     var front = braced_banger();
     const m = front.middle(0);
     try t.expectEqual(Hit.chip, front.hit(0, .{ m[0], m[1] + 30 }, 1, 1));
@@ -245,7 +246,7 @@ test "a turned banger keeps its new face through the turn and braces again" {
     const turn_ticks = kinds.get(.banger).blast.?.turn;
     for (0..turn_ticks + 2) |k| _ = r.update(0, far, @intCast(k), &open_field);
     try t.expectEqual(mobs.State.brace, r.state[0]);
-    try t.expectEqual(@as([2]f32, .{ -1, 0 }), r.blasters.cone(0));
+    try t.expectEqual(@as(Vec2, .{ -1, 0 }), r.blasters.cone(0));
 }
 
 fn walking_tripod() Mobs {

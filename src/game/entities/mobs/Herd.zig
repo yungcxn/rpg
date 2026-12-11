@@ -4,6 +4,7 @@ const std = @import("std");
 const types = @import("types.zig");
 const Slots = @import("engine").Slots;
 const vec = @import("engine").vec;
+const Vec2 = @import("engine").vec.Vec2;
 
 const Herd = @This();
 
@@ -16,7 +17,7 @@ pub const circle_ticks = 90;
 pub const scatter_ticks = 180;
 pub const bed_ring_px = 20.0;
 pub const bed_behind_px = 34.0;
-pub const watch = [2]f32{ 0, 1 };
+pub const watch = Vec2{ 0, 1 };
 
 const Row = struct {
     mob: u8 = 0,
@@ -120,12 +121,12 @@ pub fn busy(h: *const Herd, r: anytype, l: usize) bool {
     return false;
 }
 
-pub fn spot(h: *const Herd, r: anytype, l: usize, target: [2]f32) ?[2]f32 {
-    var sum = [2]f32{ 0, 0 };
+pub fn spot(h: *const Herd, r: anytype, l: usize, target: Vec2) ?Vec2 {
+    var sum = Vec2{ 0, 0 };
     var n: f32 = 0;
     for (h.slots.used()) |*row| if (member(r, row, l)) {
         const m = r.middle(row.mob);
-        sum = .{ sum[0] + m[0], sum[1] + m[1] };
+        sum = sum + m;
         n += 1;
     };
     if (n == 0) return null;
@@ -133,7 +134,7 @@ pub fn spot(h: *const Herd, r: anytype, l: usize, target: [2]f32) ?[2]f32 {
     return .{ target[0] + away[0] * circle_px, target[1] + away[1] * circle_px };
 }
 
-pub fn whistle(h: *Herd, r: anytype, l: usize, target: [2]f32) bool {
+pub fn whistle(h: *Herd, r: anytype, l: usize, target: Vec2) bool {
     var pick: ?*Row = null;
     var near: f32 = std.math.floatMax(f32);
     for (h.slots.used()) |*row| {
@@ -159,12 +160,12 @@ pub fn scatter_from(h: *Herd, r: anytype, l: usize) void {
         r.state[j] = .patrol;
         row.call = 0;
         row.scatter = scatter_ticks;
-        r.aim[j] = vec.unit(.{ m[0] - from[0], m[1] - from[1] });
+        r.aim[j] = vec.unit(m - from);
     };
 }
 
 // the night: the herd beds in a ring behind its leader's home, the leader at the edge watching
-pub fn bed(h: *const Herd, r: anytype, i: usize) ?[2]f32 {
+pub fn bed(h: *const Herd, r: anytype, i: usize) ?Vec2 {
     if (r.row(i).herd == .leader) return r.home[i];
     const l = h.leader(r, i) orelse return null;
     if (r.state[l] != .patrol) return null;
@@ -176,7 +177,7 @@ pub fn bed(h: *const Herd, r: anytype, i: usize) ?[2]f32 {
         n += 1;
     }
     const half = r.row(l).size / 2;
-    const ring = [2]f32{
+    const ring = Vec2{
         r.home[l][0] + half - watch[0] * bed_behind_px,
         r.home[l][1] + half - watch[1] * bed_behind_px,
     };

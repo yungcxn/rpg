@@ -1,21 +1,22 @@
 //! the lantern in the player's hand: where it hangs and where its flame burns
 
 const std = @import("std");
+const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
 const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const Dir = art.Dir;
 
-const hand = std.enums.EnumArray(Dir, [2]f32).init(.{
+const hand = std.enums.EnumArray(Dir, Vec2).init(.{
     .down = .{ 12, 17 },
     .up = .{ 1, 15 },
     .right = .{ 9, 17 },
     .left = .{ 1, 17 },
 });
 
-pub const flame = [2]f32{ 3, 4 };
+pub const flame = Vec2{ 3, 4 };
 
-pub const Flame = struct { at: [2]f32, foot: f32 };
+pub const Flame = struct { at: Vec2, foot: f32 };
 
 // FIXME: Lantern.lantern_flame and Lantern.held_lantern stutter, and scene.zig re-exports
 // lantern_flame and Flame for no gain: flame() and held(), callers import Lantern

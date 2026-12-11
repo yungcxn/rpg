@@ -1,6 +1,7 @@
 //! the survey tripod drawn: legs, head, lens, the beam in chunks, the edge marker and lights
 
 const std = @import("std");
+const vec = @import("engine").vec;
 const art = @import("../../art/art.zig");
 const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
@@ -145,8 +146,8 @@ pub fn beam_sprites(out: []art.Sprite, r: *const Mobs, i: usize, tick: u32) Beam
     const feet = line[0];
     const lens = lens_at(r, i);
     const lift = feet[1] - lens[1];
-    const reach = distance(feet, r.tripods.of(i).beam);
-    const far = distance(feet, line[1]);
+    const reach = vec.distance(feet, r.tripods.of(i).beam);
+    const far = vec.distance(feet, line[1]);
     const end_h = if (reach < 1) chest else lift + (chest - lift) * far / reach;
     const on_end = [2]f32{ r.tripods.of(i).beam[0], r.tripods.of(i).beam[1] - chest };
     const lands = if (end_h < 0) lift * reach / (lift - chest) / far else 1;
@@ -275,8 +276,4 @@ pub fn lights(out: []art.Light, r: *const Mobs, i: usize, hour: f32) usize {
     const end = r.beam_line(i)[1];
     out[1] = .{ .x = end[0], .y = end[1], .radius = flash_radius, .color = color, .height = chest };
     return 2;
-}
-
-fn distance(a: [2]f32, b: [2]f32) f32 {
-    return @sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]));
 }

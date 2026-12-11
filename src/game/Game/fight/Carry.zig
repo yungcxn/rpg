@@ -1,6 +1,8 @@
 //! lifting, throwing and dropping: the carried object, shots in flight, drops, the gripped player
 
 const std = @import("std");
+const vec = @import("engine").vec;
+const Vec2 = @import("engine").vec.Vec2;
 const items = @import("../../player/items.zig");
 const Decoy = @import("../../entities/mobs/Mobs.zig").Decoy;
 const sfx = @import("../../audio/sfx.zig");
@@ -15,13 +17,21 @@ const tile_index = Game.tile_index;
 
 pub const Shot = struct {
     obj: usize,
-    pos: [2]f32,
-    vel: [2]f32,
+    pos: Vec2,
+    vel: Vec2,
     z: f32,
     vz: f32,
 };
 
-pub const Drop = struct { pos: [2]f32 = .{ 0, 0 }, item: items.Item = .apple, alive: bool = false };
+pub const Drop = struct {
+    pos: Vec2 = .{ 0, 0 },
+    item: items.Item = .apple,
+    alive: bool = false,
+
+    pub fn live(d: Drop) bool {
+        return d.alive;
+    }
+};
 pub const max_drops = 8;
 pub const throw_speed = 3.2;
 // a release at the mouth starts low: the steeper lift keeps the old 77 px range
@@ -56,8 +66,8 @@ pub fn step(self: *Game) void {
 pub const Grip = struct {
     by: u8,
     tick: u8 = 0,
-    from: [2]f32,
-    dir: [2]f32,
+    from: Vec2,
+    dir: Vec2,
 
     pub const hoist_ticks = 8;
     pub const shake_ticks = 18;
@@ -130,16 +140,16 @@ fn step_grip(self: *Game) void {
         g.from = self.player.pos;
     }
     g.tick += 1;
-    const off = [2]f32{
+    const off = Vec2{
         self.player.pos[0] - self.player.feet_middle()[0],
         self.player.pos[1] - self.player.feet_middle()[1],
     };
     const d = r.row(g.by).decoy.?;
     const tongs = Decoy.mouth(r, g.by, d);
-    const at_tongs = [2]f32{ tongs[0] + off[0], tongs[1] + off[1] };
+    const at_tongs = tongs + off;
     const t = g.through();
     switch (g.beat()) {
-        .lift => go_to(self, lerp(g.from, at_tongs, t)),
+        .lift => go_to(self, vec.lerp(g.from, at_tongs, t)),
         .shake => {
             if (g.tick == Grip.hoist_ticks) {
                 self.hurt(Grip.harm, r.middle(g.by));
@@ -174,18 +184,14 @@ fn step_grip(self: *Game) void {
 
 // the held body moves as feet do, under a tile a tick: walls and solid things stop it, never
 // let it jump past them
-fn go_to(self: *Game, to: [2]f32) void {
+fn go_to(self: *Game, to: Vec2) void {
     const p = self.player.pos;
     const most = Grip.most_step;
-    const d = [2]f32{
+    const d = Vec2{
         std.math.clamp(to[0] - p[0], -most, most),
         std.math.clamp(to[1] - p[1], -most, most),
     };
     self.player.move_by(d, &self.solid);
-}
-
-fn lerp(a: [2]f32, b: [2]f32, t: f32) [2]f32 {
-    return .{ a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t };
 }
 
 pub fn object_in_reach(self: *const Game) ?usize {
@@ -208,7 +214,7 @@ pub fn throw(self: *Game) void {
     self.carry = null;
     self.hold = .{ .throw = throw_ticks };
     const at = Interact.feet_and_reach(self);
-    const dir = [2]f32{
+    const dir = Vec2{
         (at[1][0] - at[0][0]) / talk_reach_px,
         (at[1][1] - at[0][1]) / talk_reach_px,
     };
@@ -224,10 +230,9 @@ pub fn throw(self: *Game) void {
 
 pub fn collect_drops(self: *Game) void {
     const mid = self.player.feet_middle();
-    for (&self.drops) |*d| if (d.alive) {
-        const dx = d.pos[0] + 8 - mid[0];
-        const dy = d.pos[1] + 8 - mid[1];
-        if (dx * dx + dy * dy < drop_reach * drop_reach and self.inventory.add(d.item, 1)) {
+    for (&self.drops.items) |*d| if (d.alive) {
+        const drop_middle = d.pos + @as(Vec2, @splat(8));
+        if (vec.near(drop_middle, mid, drop_reach) and self.inventory.add(d.item, 1)) {
             d.alive = false;
             self.sounds.insert(.pickup);
         }
@@ -236,7 +241,7 @@ pub fn collect_drops(self: *Game) void {
 
 fn step_shot(self: *Game) void {
     var s = &(self.shot orelse return);
-    s.pos = .{ s.pos[0] + s.vel[0], s.pos[1] + s.vel[1] };
+    s.pos = s.pos + s.vel;
     s.z += s.vz;
     s.vz -= throw_gravity;
     const from = self.player.feet_middle();
@@ -251,16 +256,13 @@ fn step_shot(self: *Game) void {
     self.parts.burst(.dust, s.pos, 1, 3, 0.4, 0.2);
     const landed: sfx.Sfx = if (kind == .rock) .thud else .shatter;
     self.play_at(landed, s.pos[0]);
-    const apple_at = [2]f32{ s.pos[0] - 8, s.pos[1] - 8 };
+    const apple_at = Vec2{ s.pos[0] - 8, s.pos[1] - 8 };
     if (kind == .pot and s.obj % apple_every_pot == 0) spawn_drop(self, apple_at, .apple);
     self.shot = null;
 }
 
-pub fn spawn_drop(self: *Game, at: [2]f32, item: items.Item) void {
-    for (&self.drops) |*d| if (!d.alive) {
-        d.* = .{ .pos = at, .item = item, .alive = true };
-        return;
-    };
+pub fn spawn_drop(self: *Game, at: Vec2, item: items.Item) void {
+    self.drops.take().* = .{ .pos = at, .item = item, .alive = true };
 }
 
 pub fn cut_bush(self: *Game, i: usize) void {

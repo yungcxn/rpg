@@ -5,6 +5,8 @@
 // beside the ambience call in Game, dust_at with Particles
 
 const std = @import("std");
+const vec = @import("engine").vec;
+const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
 const overworld = @import("../../world/overworld.zig");
 const Particles = @import("Particles.zig");
@@ -94,19 +96,17 @@ pub fn breathe(self: *Game, ran: u16) void {
     if (k.breath[@intFromBool(out)]) |b| self.put(b, sfx.full, 0, 0);
 }
 
-pub fn scared(self: *const Game, at: [2]f32) bool {
-    const dx = at[0] - self.hush.at[0];
-    const dy = at[1] - self.hush.at[1];
-    const r = Mobs.banger_blast.hush_px;
-    return self.hush.age < Mobs.banger_blast.hush_ticks and dx * dx + dy * dy < r * r;
+pub fn scared(self: *const Game, at: Vec2) bool {
+    const blast = Mobs.banger_blast;
+    return self.hush.age < blast.hush_ticks and vec.near(at, self.hush.at, blast.hush_px);
 }
 
-pub fn nearest(points: []const [2]f32, from: [2]f32) ?[2]f32 {
-    var best: ?[2]f32 = null;
+pub fn nearest(points: []const [2]f32, from: Vec2) ?Vec2 {
+    var best: ?Vec2 = null;
     var best_d: f32 = std.math.floatMax(f32);
     for (points) |p| {
-        const d = [2]f32{ p[0] - from[0], p[1] - from[1] };
-        const dd = d[0] * d[0] + d[1] * d[1];
+        const d = p - from;
+        const dd = vec.len2(d);
         if (dd < best_d) {
             best_d = dd;
             best = d;
@@ -122,7 +122,7 @@ pub fn forest_side(tx: usize, ty: usize) i8 {
     return sfx.pan_of(if (tx < overworld.w / 2) -1000 else 1000);
 }
 
-pub fn dust_at(f2: [4]f32, middle: [2]f32, dir: art.Dir, second: bool) [2]f32 {
+pub fn dust_at(f2: [4]f32, middle: Vec2, dir: art.Dir, second: bool) Vec2 {
     var side: f32 = if (second) 2 else -2;
     if (dir == .down) side = -side;
     const across = dir == .up or dir == .down;
@@ -162,7 +162,7 @@ pub fn footfalls(self: *Game, frame: u32, strode: bool, was_facing: art.Dir) voi
 
 test "step dust kicks from the side the foot is on, mirrored for walking down" {
     const f = [4]f32{ 0, 0, 4, 4 };
-    const m = [2]f32{ 10, 2 };
+    const m = Vec2{ 10, 2 };
     try std.testing.expectEqual(@as(f32, 8), dust_at(f, m, .up, false)[0]);
     try std.testing.expectEqual(@as(f32, 12), dust_at(f, m, .up, true)[0]);
     try std.testing.expectEqual(@as(f32, 12), dust_at(f, m, .down, false)[0]);

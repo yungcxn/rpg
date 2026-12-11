@@ -25,7 +25,7 @@ const light_radius = 28;
 const light_color = 0xa8d8ff;
 
 pub fn add(sorted: *Sorted, game: *const Game) void {
-    for (game.zaps.arcs) |a| {
+    for (game.zaps.arcs.items) |a| {
         if (!a.live() or !lit[a.age]) continue;
         var joints: [most_joints + 1][2]f32 = undefined;
         const n = path(a, &joints);

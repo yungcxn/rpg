@@ -1,6 +1,7 @@
 //! tests: metal fatigue in play: the blade's ways crack a face, a heavy snaps it, rest forgets
 
 const std = @import("std");
+const Vec2 = @import("engine").vec.Vec2;
 const overworld = @import("../../world/overworld.zig");
 const mobs_mod = @import("../../entities/mobs/Mobs.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
@@ -82,7 +83,7 @@ test "every mob kind keeps fatigue: a crack from a reversal on each" {
         g.mobs.state[0] = .recover;
         g.mobs.timer[0] = 60_000;
         const m = g.mobs.middle(0);
-        const from = [2]f32{ m[0], m[1] + 20 };
+        const from = Vec2{ m[0], m[1] + 20 };
         g.mobs.face[0] = .{ 0, 1 };
         g.sounds = .empty;
         _ = Hits.hit_mob_plain(&g, 0, .{ .way = .left }, 1, 0, 0, from, .clank);

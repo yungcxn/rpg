@@ -3,6 +3,8 @@
 // kb/design/combat.txt magic: the stacks set how often and how far, only the zapped mob is hurt;
 // each zap leaves a lightning arc the view draws for a few ticks, re-forked as it flickers
 const std = @import("std");
+const Pool = @import("engine").Pool;
+const Vec2 = @import("engine").vec.Vec2;
 const Game = @import("../../Game.zig");
 const Hits = @import("../fight/Hits.zig");
 const Status = @import("../fight/Status.zig");
@@ -15,8 +17,8 @@ pub const charge_hp = 1;
 const sparks = 6;
 
 pub const Arc = struct {
-    from: [2]f32 = .{ 0, 0 },
-    to: [2]f32 = .{ 0, 0 },
+    from: Vec2 = .{ 0, 0 },
+    to: Vec2 = .{ 0, 0 },
     age: u8 = ticks,
     seed: u16 = 0,
     // a strike's column: drawn two px wide
@@ -27,13 +29,12 @@ pub const Arc = struct {
     }
 };
 
-arcs: [max]Arc = @splat(.{}),
-next: u8 = 0,
+arcs: Pool(Arc, max) = .{},
 
 /// each tick: the arcs age; every charged mob whose zap comes due strikes the nearest other
 /// living mob within its reach
 pub fn step(game: *Game) void {
-    for (&game.zaps.arcs) |*a| a.age +|= 1;
+    for (&game.zaps.arcs.items) |*a| a.age +|= 1;
     const r = &game.mobs;
     for (0..r.n) |i| {
         if (!r.alive(i)) continue;
@@ -47,7 +48,7 @@ pub fn step(game: *Game) void {
 // FIXME: the nearest live mob to a point is searched by hand here, in Thunder.zig
 // nearest_charged and dev/control.zig nearest_awake_mob: one mobs.nearest(from, reach,
 // skip) the three filter
-fn nearest(game: *const Game, i: usize, from: [2]f32, reach: f32) ?usize {
+fn nearest(game: *const Game, i: usize, from: Vec2, reach: f32) ?usize {
     const r = &game.mobs;
     var best: ?usize = null;
     var best_d = reach;
@@ -64,15 +65,14 @@ fn nearest(game: *const Game, i: usize, from: [2]f32, reach: f32) ?usize {
 
 /// a lightning arc drawn from `from` to `to` for a few ticks (the oldest makes room); bold for a
 /// strike's column
-pub fn arc(game: *Game, from: [2]f32, to: [2]f32, bold: bool) void {
+pub fn arc(game: *Game, from: Vec2, to: Vec2, bold: bool) void {
     const z = &game.zaps;
-    const seed: u16 = @truncate((game.tick +% z.next) *% 2654435761);
-    z.arcs[z.next] = .{ .from = from, .to = to, .age = 0, .seed = seed, .bold = bold };
-    z.next = (z.next + 1) % max;
+    const seed: u16 = @truncate((game.tick +% z.arcs.next) *% 2654435761);
+    z.arcs.take().* = .{ .from = from, .to = to, .age = 0, .seed = seed, .bold = bold };
 }
 
 // the arc lands on mob j: its crackle, sparks off it, a scratch of hp
-fn strike(game: *Game, from: [2]f32, j: usize) void {
+fn strike(game: *Game, from: Vec2, j: usize) void {
     const to = game.mobs.middle(j);
     arc(game, from, to, false);
     const foot = to[1] + Game.feet_dy(game.mobs.kind[j]);
@@ -109,7 +109,7 @@ test "zaps: one charge stack zaps the mob 30 px off once a second, never itself,
     try t.expectEqual(@as(u8, 100), g.mobs.hp[0]);
     try t.expect(g.sounds.contains(.charge_zap));
     var live: usize = 0;
-    for (g.zaps.arcs) |a| live += @intFromBool(a.live());
+    for (g.zaps.arcs.items) |a| live += @intFromBool(a.live());
     try t.expectEqual(1, live);
     for (0..60) |_| step(&g);
     try t.expectEqual(@as(u8, 100 - 2 * charge_hp), g.mobs.hp[1]);

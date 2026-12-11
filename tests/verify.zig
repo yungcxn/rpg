@@ -25,9 +25,13 @@ pub fn all(g: *const sim.Game) Error!void {
 }
 
 pub fn finite(g: *const sim.Game) Error!void {
-    for (g.player.pos) |v| if (!std.math.isFinite(v)) return error.NotFinite;
-    for (sim.scene.focus(g, .{})) |v| if (!std.math.isFinite(v)) return error.NotFinite;
-    for (g.drops) |d| for (d.pos) |v| if (!std.math.isFinite(v)) return error.NotFinite;
+    try finite_xy(g.player.pos);
+    try finite_xy(sim.scene.focus(g, .{}));
+    for (g.drops.items) |d| try finite_xy(d.pos);
+}
+
+fn finite_xy(v: [2]f32) Error!void {
+    if (!std.math.isFinite(v[0]) or !std.math.isFinite(v[1])) return error.NotFinite;
 }
 
 fn map_px() [2]f32 {
@@ -92,7 +96,8 @@ pub fn mobs(g: *const sim.Game) Error!void {
     const r = &g.mobs;
     for (0..r.n) |i| {
         const whole = r.row(i).poise;
-        for (r.pos[i] ++ r.face[i]) |v| if (!std.math.isFinite(v)) return error.NotFinite;
+        try finite_xy(r.pos[i]);
+        try finite_xy(r.face[i]);
         const guarded = @intFromBool(r.row(i).guard != null);
         if (r.pick[i] >= r.row(i).attacks.len + guarded) return error.OutOfRange;
         if (!inside(r.body_of(i))) return error.OffMap;

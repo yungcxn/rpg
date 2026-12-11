@@ -1,6 +1,7 @@
 //! tests: the mobs' lunges, parries, crabs, bangers and tripods
 
 const std = @import("std");
+const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
 const overworld = @import("../../world/overworld.zig");
 const Player = @import("../../player/Player.zig");
@@ -232,7 +233,7 @@ test "a crab's chain: the second hit tucks it, a light clinks off its shell, its
 
 const banger_harm = mobs_mod.kinds.get(.banger).blast.?.harm;
 
-fn lone_banger(g: *Game, d: [2]f32) void {
+fn lone_banger(g: *Game, d: Vec2) void {
     g.mobs = .init(g.world.mob_homes[0..1], &.{.banger});
     const m = g.mobs.middle(0);
     g.player.place(m);
@@ -295,7 +296,7 @@ test "at night a banger holds its fire" {
     try t.expect(g.mobs.state[0] == .brace and g.health == max_health);
 }
 
-fn lone_tripod(g: *Game, d: [2]f32) void {
+fn lone_tripod(g: *Game, d: Vec2) void {
     const k = std.mem.indexOfScalar(mobs_mod.Kind, g.world.mob_kinds, .tripod).?;
     g.mobs = .init(g.world.mob_homes[k .. k + 1], &.{.tripod});
     g.mobs.cover = &g.world.cover;

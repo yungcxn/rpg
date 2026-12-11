@@ -15,7 +15,7 @@ pub const max_sprites = (Thunder.max + 1) * ring_dots;
 const flicker_ticks = 3;
 
 pub fn add(sorted: *Sorted, game: *const Game) void {
-    for (game.thunder.strikes) |s| {
+    for (game.thunder.strikes.items) |s| {
         if (s.left == 0) continue;
         // let go, the ring goes on from where and how wide the charge left it, then tightens
         // toward the beat, flickering faster as it closes

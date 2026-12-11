@@ -1,6 +1,8 @@
 //! knock slams (kb/design/weapons.txt): a mob a knock hurls into a wall, rock or mob is slammed
 
 const std = @import("std");
+const vec = @import("engine").vec;
+const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
 const combat = @import("../../fight/combat.zig");
 const mobs_mod = @import("../../entities/mobs/Mobs.zig");
@@ -21,14 +23,14 @@ harm: [mobs_mod.max]u8 = @splat(0),
 
 /// mob i struck from `from` by the player's move `s`: its knock hurls it straight away from
 /// the blow, or along Boulderhead's pendulum swing
-pub fn struck(game: *Game, i: usize, s: combat.Spec, from: [2]f32) void {
+pub fn struck(game: *Game, i: usize, s: combat.Spec, from: Vec2) void {
     if (s.knock == 0) return;
     hurl(game, i, Boulderhead.knock_way(game, i, from), s.knock, slam_harm(s.damage));
 }
 
 /// mob i thrown along the unit `way` at `speed` px a tick; what it meets in flight takes
 /// `harm`
-pub fn hurl(game: *Game, i: usize, way: [2]f32, speed: f32, harm: u8) void {
+pub fn hurl(game: *Game, i: usize, way: Vec2, speed: f32, harm: u8) void {
     if (!game.mobs.hurl(i, .{ way[0] * speed, way[1] * speed })) return;
     game.knocks.flying |= bit_of(i);
     game.knocks.harm[i] = harm;
@@ -48,7 +50,7 @@ pub fn step(game: *Game) void {
     while (left != 0) : (left &= left - 1) {
         const i: usize = @ctz(left);
         const v = r.aim[i];
-        if (!in_flight(r, i) or @sqrt(v[0] * v[0] + v[1] * v[1]) < slam_speed) {
+        if (!in_flight(r, i) or vec.len(v) < slam_speed) {
             k.flying &= ~bit_of(i);
             continue;
         }
@@ -83,14 +85,14 @@ fn into_mob(r: *const mobs_mod.Mobs, i: usize) ?usize {
     const next = [4]f32{ b[0] + v[0], b[1] + v[1], b[2], b[3] };
     for (0..r.n) |j| {
         if (j == i or !r.alive(j)) continue;
-        if (Hits.overlap(b, r.body_of(j))) continue;
-        if (Hits.overlap(next, r.body_of(j))) return j;
+        if (vec.overlaps(b, r.body_of(j))) continue;
+        if (vec.overlaps(next, r.body_of(j))) return j;
     }
     return null;
 }
 
 // where mob i's base meets a wall or rock on this tick's flight, on either axis
-fn into_wall(game: *const Game, i: usize) ?[2]f32 {
+fn into_wall(game: *const Game, i: usize) ?Vec2 {
     const r = &game.mobs;
     const v = r.aim[i];
     const m = r.middle(i);

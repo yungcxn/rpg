@@ -1,6 +1,7 @@
 //! tests: the collie's drive curve and the herd's night bedding
 
 const std = @import("std");
+const Vec2 = @import("engine").vec.Vec2;
 const mobs = @import("Mobs.zig");
 const grid = @import("../../world/overworld/grid.zig");
 const Herd = @import("Herd.zig");
@@ -9,17 +10,17 @@ const bend = @import("collie_drive.zig");
 const Mobs = mobs.Mobs;
 const t = std.testing;
 const open_field: grid.Solid = @splat(false);
-const far = [2]f32{ 2000, 2000 };
+const far = Vec2{ 2000, 2000 };
 const drive = mobs.kinds.get(.collie).attacks[1];
-const home = [2]f32{ 300, 300 };
+const home = Vec2{ 300, 300 };
 
-fn cross(a: [2]f32, b: [2]f32) f32 {
+fn cross(a: Vec2, b: Vec2) f32 {
     return a[0] * b[1] - a[1] * b[0];
 }
 
-const Run = struct { end: [2]f32, bulge: f32, length: f32, ticks: usize };
+const Run = struct { end: Vec2, bulge: f32, length: f32, ticks: usize };
 
-fn drive_run(chord: [2]f32, drift: [2]f32) !Run {
+fn drive_run(chord: Vec2, drift: Vec2) !Run {
     var r = Mobs.init(&.{home}, &.{.collie});
     r.state[0] = .windup;
     r.timer[0] = 1;
@@ -32,11 +33,11 @@ fn drive_run(chord: [2]f32, drift: [2]f32) !Run {
     while (r.state[0] == .lunge) : (run.ticks += 1) {
         const was = r.pos[0];
         _ = r.update(0, far, 0, &open_field);
-        const off = cross(chord, .{ r.pos[0][0] - from[0], r.pos[0][1] - from[1] });
+        const off = cross(chord, r.pos[0] - from);
         if (@abs(off) > @abs(run.bulge)) run.bulge = off;
         run.length += std.math.hypot(r.pos[0][0] - was[0], r.pos[0][1] - was[1]);
     }
-    run.end = .{ r.pos[0][0] - from[0], r.pos[0][1] - from[1] };
+    run.end = r.pos[0] - from;
     return run;
 }
 
@@ -44,9 +45,9 @@ test "the drive curves out to the side the player heads for and ends on its lock
     const steps = 16;
     for (0..steps) |a| for (0..steps) |d| {
         const ang = 2 * std.math.pi * @as(f32, @floatFromInt(a)) / steps;
-        const chord = [2]f32{ @cos(ang), @sin(ang) };
+        const chord = Vec2{ @cos(ang), @sin(ang) };
         const heads = bend.turn(chord, 2 * std.math.pi * @as(f32, @floatFromInt(d)) / steps);
-        const drift = [2]f32{ heads[0] * 1.2, heads[1] * 1.2 };
+        const drift = Vec2{ heads[0] * 1.2, heads[1] * 1.2 };
         const run = try drive_run(chord, drift);
         try t.expectEqual(@as(usize, drive.active), run.ticks);
         try t.expectApproxEqAbs(drive.speed * drive.active, run.length, 0.01);
@@ -59,7 +60,7 @@ test "the drive curves out to the side the player heads for and ends on its lock
 }
 
 test "a still player gets a fixed side per collie; a straight attack never bends" {
-    const chord = [2]f32{ 1, 0 };
+    const chord = Vec2{ 1, 0 };
     try t.expectEqual(@as(f32, 1), bend.side(chord, .{ 0, 0 }, 0));
     try t.expectEqual(@as(f32, -1), bend.side(chord, .{ 0, 0 }, 1));
     try t.expectEqual(@as(f32, 1), bend.side(chord, .{ 3, 0 }, 0));
@@ -94,7 +95,7 @@ test "every herd size gets its own beds on a ring behind the collie, clear of it
         for (1..n + 1) |i| {
             const b = r.herd.bed(&r, i).?;
             const half = r.row(i).size / 2;
-            const ring = [2]f32{ home[0] + 16, home[1] + 16 - Herd.bed_behind_px };
+            const ring = Vec2{ home[0] + 16, home[1] + 16 - Herd.bed_behind_px };
             const d = std.math.hypot(b[0] + half - ring[0], b[1] + half - ring[1]);
             try t.expectApproxEqAbs(Herd.bed_ring_px, d, 0.01);
             try t.expect(b[1] + r.row(i).body[1] + r.row(i).body[3] < body[1] + body[3]);
@@ -120,9 +121,9 @@ test "at night the herd beds down, the collie lies at home watching; day wakes t
         try t.expectEqual(mobs.State.patrol, r.state[i]);
         try t.expect(!r.walked[i]);
     }
-    const near = [2]f32{ r.middle(0)[0], r.middle(0)[1] + 60 };
+    const near = Vec2{ r.middle(0)[0], r.middle(0)[1] + 60 };
     try t.expectEqual(mobs.Event.alert, r.update(0, near, 600, &open_field).?);
-    try t.expectEqual(@as(?[2]f32, null), r.herd.bed(&r, 1));
+    try t.expectEqual(@as(?Vec2, null), r.herd.bed(&r, 1));
     r = herd_of(4);
     r.quiet = true;
     for (0..600) |k| for (0..r.n) |i| {
@@ -140,9 +141,9 @@ test "at night the herd beds down, the collie lies at home watching; day wakes t
 test "a grazer with no leader never beds; a lone one or a scattered herd wanders on" {
     var r = Mobs.init(&.{home}, &.{.grazer});
     r.quiet = true;
-    try t.expectEqual(@as(?[2]f32, null), r.herd.bed(&r, 0));
+    try t.expectEqual(@as(?Vec2, null), r.herd.bed(&r, 0));
     var h = herd_of(2);
     h.quiet = true;
     h.state[0] = .down;
-    try t.expectEqual(@as(?[2]f32, null), h.herd.bed(&h, 1));
+    try t.expectEqual(@as(?Vec2, null), h.herd.bed(&h, 1));
 }

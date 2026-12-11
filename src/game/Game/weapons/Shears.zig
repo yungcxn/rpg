@@ -2,6 +2,8 @@
 // kb/design/weapons.txt Shears moves
 
 const std = @import("std");
+const vec = @import("engine").vec;
+const Vec2 = @import("engine").vec.Vec2;
 const Game = @import("../../Game.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const combat = @import("../../fight/combat.zig");
@@ -49,7 +51,7 @@ fn axis_of(d: Dir) struct { a: usize, sign: f32 } {
 }
 
 // along the facing: a box's edge nearest and farthest ahead, as px along the run
-fn span(box: [4]f32, a: usize, sign: f32) [2]f32 {
+fn span(box: [4]f32, a: usize, sign: f32) Vec2 {
     const lo = box[a] * sign;
     const hi = (box[a] + box[a + 2]) * sign;
     return .{ @min(lo, hi), @max(lo, hi) };
@@ -72,7 +74,7 @@ fn plan(game: *const Game, ticks: u16) Run {
     const across = 1 - ax.a;
     const feet = p.feet();
     const me = span(feet, ax.a, ax.sign);
-    const lane = [2]f32{ feet[across], feet[across] + feet[across + 2] };
+    const lane = Vec2{ feet[across], feet[across] + feet[across + 2] };
     var best: ?u8 = null;
     var best_gap = std.math.floatMax(f32);
     for (0..game.mobs.n) |i| {
@@ -97,10 +99,10 @@ fn passed(game: *const Game, i: usize) bool {
 }
 
 /// a Shears blow from `from` lands in mob i's back (before the blow turns it round)
-pub fn behind(game: *const Game, i: usize, from: [2]f32) bool {
+pub fn behind(game: *const Game, i: usize, from: Vec2) bool {
     if (game.player.fighter() != .shears) return false;
     const m = game.mobs.middle(i);
-    const away = unit(.{ m[0] - from[0], m[1] - from[1] });
+    const away = vec.unit_or(m - from, .{ 0, 0 });
     return Fatigue.face_of(away, game.mobs.face[i]) == .back;
 }
 
@@ -112,7 +114,7 @@ pub fn damage(base: u8, back: bool) u8 {
 /// a cut landed on mob i: a back cut bites with its own sound, and with Snap shut (the
 /// level 3 node) puts its lamp out, a stun stack; the scissor snap grips what it caught, it
 /// stands where it is
-pub fn cut(game: *Game, i: usize, from: [2]f32, back: bool) void {
+pub fn cut(game: *Game, i: usize, from: Vec2, back: bool) void {
     const at = game.mobs.middle(i)[0];
     if (back) game.play_at(.shears_back, at);
     if (back and game.tree.has_class_art(.shears)) {
@@ -136,17 +138,11 @@ fn turned(d: Dir) Dir {
     };
 }
 
-// FIXME: a copy of mobs/mobs/vec.zig unit (Boulderhead.zig has a third): use the one
-fn unit(v: [2]f32) [2]f32 {
-    const l = @sqrt(v[0] * v[0] + v[1] * v[1]);
-    return if (l == 0) .{ 0, 0 } else .{ v[0] / l, v[1] / l };
-}
-
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
 const util = @import("../test_util.zig");
 
-fn shears_at(g: *Game, dx: f32, mob_faces: [2]f32) void {
+fn shears_at(g: *Game, dx: f32, mob_faces: Vec2) void {
     _ = util.mob_target(g, dx);
     g.player.weapon = .shears;
     g.mobs.hp[0] = 200;
@@ -236,7 +232,7 @@ test "shears: with no mob in reach the run through is a plain dash, no turn" {
 
 test "shears: with Snap shut a back cut stuns the mob, lamp out; a front cut or level 1 none" {
     const levels = [_]u2{ 3, 3, 1 };
-    const faces = [_][2]f32{ .{ 1, 0 }, .{ -1, 0 }, .{ 1, 0 } };
+    const faces = [_]Vec2{ .{ 1, 0 }, .{ -1, 0 }, .{ 1, 0 } };
     const stuns = [_]bool{ true, false, false };
     for (levels, faces, stuns) |level, face, want| {
         var g = Game.init_plain(&overworld.baked);

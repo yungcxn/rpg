@@ -1,6 +1,7 @@
 //! the rows of the mob kinds, checked at comptime
 
 const std = @import("std");
+const Vec2 = @import("engine").vec.Vec2;
 const sight = @import("../../world/overworld/grid.zig").sight;
 const types = @import("types.zig");
 const band_padding_px = @import("Mobs.zig").band_padding_px;
@@ -50,7 +51,7 @@ pub const Beam = struct {
     range: f32,
     near: f32,
     prefer: f32,
-    view: [2]f32,
+    view: Vec2,
     lens: f32,
     plant: u16,
     count: u8,

@@ -2,6 +2,7 @@
 // kb/design/weapons.txt Well Chain moves
 
 const std = @import("std");
+const vec = @import("engine").vec;
 const art = @import("../../art/art.zig");
 const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
@@ -38,7 +39,7 @@ pub fn sprites(run: Run, look: u2, out: *[max_sprites]art.Sprite) []const art.Sp
         (run.hand[1] + run.head[1]) / 2 + 2 * run.sag,
     };
     const along = [2]f32{ run.head[0] - run.hand[0], run.head[1] - run.hand[1] };
-    const len = @sqrt(along[0] * along[0] + along[1] * along[1]) + run.sag;
+    const len = vec.len(along) + run.sag;
     const links: usize = @min(@as(usize, @intFromFloat(len / link_gap)), max_links);
     if (links < 2) return out[0..0];
     var at: [max_links][2]f32 = undefined;
