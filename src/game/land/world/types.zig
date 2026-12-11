@@ -97,7 +97,7 @@ pub const World = struct {
     pickup_item: []const items.Item,
     heart_piece_pos: []const [2]f32,
 
-    pub fn map_image(self: *const World) engine.Renderer.Image {
+    pub fn map_image(self: *const World) engine.frame.Image {
         const flat: [*]const u32 = @ptrCast(&self.cells);
         return .{ .w = w, .h = h, .texels = flat[0 .. w * h * 2] };
     }

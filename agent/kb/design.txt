@@ -44,6 +44,20 @@ code and agent work:
   sheet cells, palette, chunk; 2026-12-07, q and a) player fight machines land audio view
   (drawing only) ui dev; only main.zig, sim.zig and Game.zig stay at the top. The structure
   is used for better code too (the user: "make use of it"): one way, base to top.
+- names (the user 2026-12-11, q and a, job complexity): one name per thing over src, tests,
+  assets, tools. Weapons: one stem each, the item name (hedgecutter bridgebreaker wren reach
+  shears boulderhead wellchain moon fallow dreck), no class beside it (weapons share none).
+  Enemies are mobs (machines/, robots, creatures go). Clouds (not drift), cards (not perks).
+  land/ becomes world/, its map overworld (world/overworld/map.zig). The fix runs folders first,
+  then code region by region; a region's job may change files outside it.
+- tests that drive Game.step through its internals stay in src: test_<topic>.zig beside the
+  part they drive, names unique game wide; tests/ holds what sim's public api reaches (the user
+  2026-12-11, keeps sim's surface small). Positions become @Vector(2, f32) (the user
+  2026-12-11): one vec base file for the math, no hand copies.
+- agent/ stays lean (the user 2026-12-11): one web/ folder (board, page assets) beside pages/,
+  the user's art words in taste.txt, work lint keeps it (every doc in README's index, a kb file
+  says knowledge, decision or plan, a draft named by an open job). A txt grown huge or used as
+  a history is cut, made concise, its purpose rethought.
 - snake_case functions stay; metaprogramming is kept ("zig is really advanced wrt that"):
   comptime reflection where it removes code (2026-12-04).
 - constraints are performance (the user 2026-12-02: "i want design constraints in sound and

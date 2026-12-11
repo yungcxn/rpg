@@ -14,7 +14,7 @@ built (lane comptime; compile 104 s before, 93 to 97 s after: noise, under the 5
   top-ink scan.
 - tests restating data became comptime asserts (fail every compile, not only the gate): Form
   (levels, own pick, morph strip), tree words, card info (words, gold matches catch line).
-- VkRenderer key codes test (36 hand typed rows) removed: the derivation already fails the
+- Renderer key codes test (36 hand typed rows) removed: the derivation already fails the
   compile on a missing GLFW_KEY_<NAME>.
 
 not built (measured 2026-12-06 unless noted):
@@ -45,7 +45,7 @@ not built (measured 2026-12-06 unless noted):
   per-kind allowed set drops about 12 lines but adds a set to keep.
 - art/wolf.zig and art/cyborg.zig frame count tests as comptime asserts: the tests cost 0
   in the gate; an assert makes every compile pay for it.
-- pad_buttons in VkRenderer: names are not mechanical (l1 is LEFT_BUMPER), keep the table.
+- pad_buttons in Renderer.zig: names are not mechanical (l1 is LEFT_BUMPER), keep the table.
 - sfx recipes: already a build step (tools/sfx.zig); the 36 s note in README and the sfx.zig
   header is history, only the recipe table sums run at comptime (small).
 - three tile_empty copies (art/sheet.zig, card_parts.zig, tree_parts.zig): unmeasured, about 20

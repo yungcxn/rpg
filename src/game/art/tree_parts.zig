@@ -3,11 +3,10 @@
 const std = @import("std");
 const engine = @import("engine");
 const sheet = @import("sheet.zig");
-const Renderer = engine.Renderer;
 
-const Sprite = Renderer.Sprite;
-const Cell = Renderer.Cell;
-const Size = Renderer.Size;
+const Sprite = engine.frame.Sprite;
+const Cell = engine.frame.Cell;
+const Size = engine.frame.Size;
 
 pub const tree_rows = 45;
 pub const branches = 8;

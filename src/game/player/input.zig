@@ -4,7 +4,7 @@
 // both, so player/ holds the body, its items, tree and cards
 
 const std = @import("std");
-const Key = @import("engine").Renderer.Key;
+const Key = @import("engine").input.Key;
 
 pub const Action = enum {
     up,

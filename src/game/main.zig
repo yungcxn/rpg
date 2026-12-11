@@ -14,7 +14,7 @@ const scene = sim.scene;
 const input = sim.input;
 const pad = sim.pad;
 const control = sim.control;
-const R = engine.Renderer;
+const Renderer = engine.Renderer;
 const png = @import("png");
 const golden = @import("dev/golden.zig");
 
@@ -39,8 +39,8 @@ const frames_dir = "tests/golden/frames";
 const replay_tries = 4;
 const idle_ms = 1;
 
-var sprite_buf: [R.max_sprites]art.Sprite = undefined;
-var light_buf: [R.max_lights]art.Light = undefined;
+var sprite_buf: [engine.frame.max_sprites]art.Sprite = undefined;
+var light_buf: [engine.frame.max_lights]art.Light = undefined;
 var block_buf: [world.max_blocks]art.Sprite = undefined;
 
 fn remote_view(game: *const Game, look: scene.View, view: [2]f32) control.View {
@@ -49,7 +49,7 @@ fn remote_view(game: *const Game, look: scene.View, view: [2]f32) control.View {
 
 // FIXME: shots are ppm while goldens are png with an encoder at hand: one image format (png),
 // same_frame.zig then reads png and drops its own read_ppm
-fn write_ppm(io: std.Io, path: []const u8, frame: R.FramePixels) !void {
+fn write_ppm(io: std.Io, path: []const u8, frame: engine.frame.FramePixels) !void {
     const file = try std.Io.Dir.cwd().createFile(io, path, .{});
     defer file.close(io);
     var buffer: [64 * 1024]u8 = undefined;
@@ -75,8 +75,8 @@ const Setup = struct { view: [2]f32, assets: [4]u64 };
 fn check_golden(
     io: std.Io,
     name: []const u8,
-    f: R.FramePixels,
-    frame: R.Frame,
+    f: engine.frame.FramePixels,
+    frame: engine.frame.Frame,
     setup: Setup,
     write: Write,
     buf: []u8,
@@ -92,8 +92,8 @@ fn golden_reply(
     io: std.Io,
     arena: std.mem.Allocator,
     name: []const u8,
-    f: R.FramePixels,
-    frame: R.Frame,
+    f: engine.frame.FramePixels,
+    frame: engine.frame.Frame,
     setup: Setup,
     write: Write,
     buf: []u8,
@@ -143,7 +143,7 @@ fn image_check(
     io: std.Io,
     arena: std.mem.Allocator,
     name: []const u8,
-    f: R.FramePixels,
+    f: engine.frame.FramePixels,
 ) !?[]const u8 {
     const cwd = std.Io.Dir.cwd();
     const path = try std.fmt.allocPrint(arena, golden_dir ++ "/{s}.png", .{name});
@@ -181,7 +181,7 @@ fn image_check(
     });
 }
 
-fn replay(io: std.Io, renderer: *R, setup: Setup, buf: []u8) []const u8 {
+fn replay(io: std.Io, renderer: *Renderer, setup: Setup, buf: []u8) []const u8 {
     var arena_state: std.heap.ArenaAllocator = .init(std.heap.page_allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
@@ -192,7 +192,7 @@ fn replay(io: std.Io, renderer: *R, setup: Setup, buf: []u8) []const u8 {
     return buf[0..n];
 }
 
-fn replay_all(io: std.Io, arena: std.mem.Allocator, renderer: *R, setup: Setup) ![]const u8 {
+fn replay_all(io: std.Io, arena: std.mem.Allocator, renderer: *Renderer, setup: Setup) ![]const u8 {
     var dir = try std.Io.Dir.cwd().openDir(io, frames_dir, .{ .iterate = true });
     defer dir.close(io);
     var names: std.ArrayList([]const u8) = .empty;
@@ -219,7 +219,7 @@ fn replay_all(io: std.Io, arena: std.mem.Allocator, renderer: *R, setup: Setup) 
 fn replay_one(
     io: std.Io,
     arena: std.mem.Allocator,
-    renderer: *R,
+    renderer: *Renderer,
     setup: Setup,
     dir: std.Io.Dir,
     name: []const u8,
@@ -231,7 +231,7 @@ fn replay_one(
     if (!std.meta.eql(cap.head.assets, setup.assets)) return "assets changed since the capture";
     for (0..replay_tries) |_| {
         renderer.request_probe();
-        _ = try renderer.render(cap.frame());
+        try renderer.render(cap.frame());
         if (renderer.take_probe()) |_| return image_check(io, arena, name, renderer.last_frame());
     }
     return "no frame";
@@ -247,8 +247,6 @@ fn crash(err: anyerror) noreturn {
 }
 
 pub fn main(init: std.process.Init) !void {
-    engine.env.init(init.environ_map);
-    engine.io.init(init.io);
     const arena = init.arena.allocator();
 
     const argv = try init.minimal.args.toSlice(arena);
@@ -258,10 +256,12 @@ pub fn main(init: std.process.Init) !void {
     };
 
     const map = world.overworld.map_image();
-    var renderer = R.init(.{
+    var renderer = Renderer.init(.{
         .title = try arena.dupeSentinel(u8, opts.title, 0),
+        .io = init.io,
         .window = .{ opts.width, opts.height },
         .headless = opts.headless,
+        .offscreen = init.environ_map.get("RPG_OFFSCREEN") != null,
         .quiet_window = opts.quiet_window,
         .sheet = art.sheet,
         .material = art.material,
@@ -375,7 +375,7 @@ pub fn main(init: std.process.Init) !void {
         }
         if (remote.probe_pending) renderer.request_probe();
         // FIXME: building the frame (camera, shake, weather light, sprites, lights, the fx
-        // toggles: down to the R.Frame literal) is the scene's job inline in main: a
+        // toggles: down to the engine.frame.Frame literal) is the scene's job inline in main: a
         // scene.frame(game, look, view, fx) leaves main the loop and lets a test build a frame
         const still = scene.camera(scene.focus(&game, look), view);
         const jolt = scene.shake(&game);
@@ -397,7 +397,7 @@ pub fn main(init: std.process.Init) !void {
         // scene.lights below runs inside the frame literal and lands in .submit: lap once
         // after the frame is built
         sim.perf.lap(.scene);
-        const frame: R.Frame = .{
+        const frame: engine.frame.Frame = .{
             .cam = cam,
             .time = game.tick,
             .palette = &palette.rgb,
@@ -418,7 +418,7 @@ pub fn main(init: std.process.Init) !void {
             .fog = wx.of(.fog),
             .gust = wx.gusts(),
         };
-        _ = renderer.render(frame) catch |err| crash(err);
+        renderer.render(frame) catch |err| crash(err);
         sim.perf.lap(.submit);
         sim.perf.end_frame(renderer.gpu_frame_ms());
         if (measuring) {

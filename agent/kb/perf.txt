@@ -128,7 +128,7 @@ Server.Message.TimeReport, then per decl name, file u32, count u32, sema, codege
 cost per system, 2026-12-06 (rtx 3070 ti, offscreen 1280x720, machine load average 4 to 7: other
 lanes' builds ran; not alone, so read the numbers as an upper bound):
 
-how: ctl perf <frames> (src/game/dev/perf.zig, engine/perf.zig laps: one clock read per lap, a
+how: ctl perf <frames> (src/game/dev/perf.zig, engine/dev/perf.zig laps: one clock read per lap, a
 rolling average 1/16 and the max of the last 120 to 240 frames per part); the F3 view shows the
 same in three rows; tests/perf/*.txt are the gate's scenes, tools/perf.zig the check (gate
 --perf), tests/perf/baseline.txt the numbers. wait = the renderer sat in the offscreen 60 hz

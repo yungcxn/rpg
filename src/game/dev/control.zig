@@ -74,7 +74,7 @@ const art = @import("../art/art.zig");
 const scene = @import("../view/scene.zig");
 const items = @import("../player/items.zig");
 const weather = @import("../land/weather.zig");
-const R = @import("engine").Renderer;
+const engine_input = @import("engine").input;
 const debug = @import("debug.zig");
 const perf = @import("perf.zig");
 const Player = @import("../player/Player.zig");
@@ -129,7 +129,7 @@ pub const Control = struct {
     // what the last tick pressed by tap: the next tap sharing an action waits a release tick
     tapped: input.Actions = .empty,
     // `pad`: a fake pad standing in for a real one (tests: the headless game has none)
-    pad: ?R.Pad = null,
+    pad: ?engine_input.Pad = null,
     quit: bool = false,
     probe_pending: bool = false,
     // `perf <frames>`: frames left to run unpaced with scene and render, one tick each
@@ -239,14 +239,14 @@ pub const Control = struct {
             return "ok";
         }
         if (eql(cmd, "pad")) {
-            var p: R.Pad = .{};
+            var p: engine_input.Pad = .{};
             while (it.next()) |word| {
                 if (eql(word, "off")) {
                     self.pad = null;
                     return "ok";
                 }
                 if (std.mem.indexOfScalar(u8, word, '=')) |at| {
-                    const axis = std.meta.stringToEnum(R.PadAxis, word[0..at]) orelse
+                    const axis = std.meta.stringToEnum(engine_input.PadAxis, word[0..at]) orelse
                         return fmt(buf, "err unknown axis {s}", .{word[0..at]});
                     const val = std.fmt.parseFloat(f32, word[at + 1 ..]) catch
                         return "err bad axis value";
@@ -254,7 +254,7 @@ pub const Control = struct {
                     const lo: f32 = if (axis == .l2 or axis == .r2) 0 else -1;
                     p.axes.set(axis, std.math.clamp(val, lo, 1));
                 } else {
-                    const b = std.meta.stringToEnum(R.PadButton, word) orelse
+                    const b = std.meta.stringToEnum(engine_input.PadButton, word) orelse
                         return fmt(buf, "err unknown pad button {s}", .{word});
                     p.buttons.insert(b);
                 }

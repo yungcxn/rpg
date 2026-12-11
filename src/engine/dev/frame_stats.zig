@@ -102,7 +102,7 @@ pub fn compute(
     };
 }
 
-// FIXME: the same weights as spirv/layout.zig luma_of: one luma, the other calls it
+// FIXME: the same weights as shaders/layout.zig luma_of: one luma, the other calls it
 fn luma(bgra: *const [4]u8) f64 {
     const r: f64 = @floatFromInt(bgra[2]);
     const g: f64 = @floatFromInt(bgra[1]);

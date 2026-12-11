@@ -3,9 +3,9 @@
 const std = @import("std");
 const c = @import("c_vk_glfw");
 const Base = @import("Base.zig");
-const util = @import("util.zig");
-const require_success = util.require_success;
-const ZVkError = util.ZVkError;
+const vk_result = @import("result.zig");
+const require_success = vk_result.require_success;
+const Error = vk_result.Error;
 const QueueFamilyIds = @import("QueueFamilyIds.zig");
 const mem = @import("mem.zig");
 
@@ -18,7 +18,7 @@ pub const SupportDetails = struct {
         alloc: std.mem.Allocator,
         physdevice: c.VkPhysicalDevice,
         surface: c.VkSurfaceKHR,
-    ) ZVkError!@This() {
+    ) Error!@This() {
         var details = @This(){
             .capabilities = undefined,
         };
@@ -30,27 +30,27 @@ pub const SupportDetails = struct {
                 &details.capabilities,
             ),
         );
-        var formatc: u32 = 0;
+        var format_count: u32 = 0;
 
         try require_success(
             c.vkGetPhysicalDeviceSurfaceFormatsKHR(
                 physdevice,
                 surface,
-                &formatc,
+                &format_count,
                 null,
             ),
         );
 
-        if (formatc != 0) {
-            details.formats = alloc.alloc(c.VkSurfaceFormatKHR, formatc) catch
-                return ZVkError.ErrorOutOfHostMemory;
+        if (format_count != 0) {
+            details.formats = alloc.alloc(c.VkSurfaceFormatKHR, format_count) catch
+                return Error.ErrorOutOfHostMemory;
             errdefer alloc.free(details.formats.?);
 
             try require_success(
                 c.vkGetPhysicalDeviceSurfaceFormatsKHR(
                     physdevice,
                     surface,
-                    &formatc,
+                    &format_count,
                     details.formats.?.ptr,
                 ),
             );
@@ -70,7 +70,7 @@ pub const SupportDetails = struct {
             details.present_modes = alloc.alloc(
                 c.VkPresentModeKHR,
                 present_modec,
-            ) catch return ZVkError.ErrorOutOfHostMemory;
+            ) catch return Error.ErrorOutOfHostMemory;
             errdefer alloc.free(details.present_modes.?);
             try require_success(
                 c.vkGetPhysicalDeviceSurfacePresentModesKHR(
@@ -105,7 +105,7 @@ pub const SupportDetails = struct {
 const offscreen_format = c.VK_FORMAT_B8G8R8A8_UNORM;
 
 // FIXME: Data is two things behind a len check: a real swap chain and the offscreen images
-// (owned), each branch in deinit; and it copies device, phys_device, qf_ids, surface, window
+// (owned), each branch in deinit; and it copies device, phys_device, family_ids, surface, window
 // from Base (offscreen even stores Base's undefined capabilities). The file is the swap chain
 // type (zig rules), offscreen targets their own small type, both take *const Base
 pub const Data = struct {
@@ -119,7 +119,7 @@ pub const Data = struct {
     support_details: SupportDetails,
     window: ?*c.GLFWwindow = null,
     surface: c.VkSurfaceKHR,
-    qf_ids: QueueFamilyIds,
+    family_ids: QueueFamilyIds,
     phys_device: c.VkPhysicalDevice,
     owned: []mem.Image = &.{},
 
@@ -128,9 +128,9 @@ pub const Data = struct {
         imgs: []c.VkImage,
         img_format: c.VkFormat,
         device: c.VkDevice,
-    ) ZVkError![]c.VkImageView {
+    ) Error![]c.VkImageView {
         var img_views = alloc.alloc(c.VkImageView, imgs.len) catch
-            return ZVkError.ErrorOutOfHostMemory;
+            return Error.ErrorOutOfHostMemory;
 
         for (imgs, 0..) |img, i| {
             const img_v_ci = c.VkImageViewCreateInfo{
@@ -171,13 +171,13 @@ pub const Data = struct {
         return img_views;
     }
 
-    pub fn init(alloc: std.mem.Allocator, base: *const Base) ZVkError!@This() {
+    pub fn init(alloc: std.mem.Allocator, base: *const Base) Error!@This() {
         return create(
             alloc,
-            base.sc_sup,
+            base.swap_support,
             base.window,
             base.surface,
-            base.qf_ids,
+            base.family_ids,
             base.device,
             base.phys_device,
         );
@@ -188,12 +188,12 @@ pub const Data = struct {
         base: *const Base,
         size: [2]u32,
         count: u32,
-    ) ZVkError!@This() {
+    ) Error!@This() {
         const usage = c.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | c.VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
-        const owned = alloc.alloc(mem.Image, count) catch return ZVkError.ErrorOutOfHostMemory;
-        const imgs = alloc.alloc(c.VkImage, count) catch return ZVkError.ErrorOutOfHostMemory;
+        const owned = alloc.alloc(mem.Image, count) catch return Error.ErrorOutOfHostMemory;
+        const imgs = alloc.alloc(c.VkImage, count) catch return Error.ErrorOutOfHostMemory;
         const img_views = alloc.alloc(c.VkImageView, count) catch
-            return ZVkError.ErrorOutOfHostMemory;
+            return Error.ErrorOutOfHostMemory;
         for (owned, imgs, img_views) |*image, *img, *img_view| {
             image.* = try mem.Image.init(
                 base.device,
@@ -214,9 +214,9 @@ pub const Data = struct {
             .readable = true,
             .img_views = img_views,
             .device = base.device,
-            .support_details = base.sc_sup,
+            .support_details = base.swap_support,
             .surface = null,
-            .qf_ids = base.qf_ids,
+            .family_ids = base.family_ids,
             .phys_device = base.phys_device,
             .owned = owned,
         };
@@ -227,10 +227,10 @@ pub const Data = struct {
         support_details: SupportDetails,
         window: ?*c.GLFWwindow,
         surface: c.VkSurfaceKHR,
-        qf_ids: QueueFamilyIds,
+        family_ids: QueueFamilyIds,
         device: c.VkDevice,
         physdevice: c.VkPhysicalDevice,
-    ) ZVkError!@This() {
+    ) Error!@This() {
         const surface_format: c.VkSurfaceFormatKHR = choose_swap_surface_format(
             support_details.formats.?,
         );
@@ -242,11 +242,11 @@ pub const Data = struct {
             window,
         );
 
-        var imgc: u32 = support_details.capabilities.minImageCount + 1;
+        var image_count: u32 = support_details.capabilities.minImageCount + 1;
         if (support_details.capabilities.maxImageCount > 0 and
-            imgc > support_details.capabilities.maxImageCount)
+            image_count > support_details.capabilities.maxImageCount)
         {
-            imgc = support_details.capabilities.maxImageCount;
+            image_count = support_details.capabilities.maxImageCount;
         }
 
         const caps = support_details.capabilities;
@@ -257,7 +257,7 @@ pub const Data = struct {
         var swap_chain_ci = c.VkSwapchainCreateInfoKHR{
             .sType = c.VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
             .surface = surface,
-            .minImageCount = imgc,
+            .minImageCount = image_count,
             .imageFormat = surface_format.format,
             .imageColorSpace = surface_format.colorSpace,
             .imageExtent = extent,
@@ -265,12 +265,12 @@ pub const Data = struct {
             .imageUsage = usage,
         };
 
-        if (qf_ids.graphics != qf_ids.present) {
+        if (family_ids.graphics != family_ids.present) {
             swap_chain_ci.imageSharingMode = c.VK_SHARING_MODE_CONCURRENT;
             swap_chain_ci.queueFamilyIndexCount = 2;
             swap_chain_ci.pQueueFamilyIndices = &[2]u32{
-                qf_ids.graphics.?,
-                qf_ids.present.?,
+                family_ids.graphics.?,
+                family_ids.present.?,
             };
         } else {
             swap_chain_ci.imageSharingMode = c.VK_SHARING_MODE_EXCLUSIVE;
@@ -290,13 +290,13 @@ pub const Data = struct {
         );
 
         try require_success(
-            c.vkGetSwapchainImagesKHR(device, swap_chain, &imgc, null),
+            c.vkGetSwapchainImagesKHR(device, swap_chain, &image_count, null),
         );
 
-        const imgs = alloc.alloc(c.VkImage, imgc) catch return ZVkError.ErrorOutOfHostMemory;
+        const imgs = alloc.alloc(c.VkImage, image_count) catch return Error.ErrorOutOfHostMemory;
         errdefer alloc.free(imgs);
         try require_success(
-            c.vkGetSwapchainImagesKHR(device, swap_chain, &imgc, imgs.ptr),
+            c.vkGetSwapchainImagesKHR(device, swap_chain, &image_count, imgs.ptr),
         );
 
         const img_views = try init_image_views(
@@ -317,7 +317,7 @@ pub const Data = struct {
             .support_details = support_details,
             .window = window,
             .surface = surface,
-            .qf_ids = qf_ids,
+            .family_ids = family_ids,
             .phys_device = physdevice,
         };
     }
@@ -326,7 +326,7 @@ pub const Data = struct {
         self: *@This(),
         alloc: std.mem.Allocator,
         window: ?*c.GLFWwindow,
-    ) ZVkError!void {
+    ) Error!void {
         while (true) {
             const wh = Base.framebuffer_size(window);
             if (wh[0] != 0 and wh[1] != 0) break;
@@ -349,7 +349,7 @@ pub const Data = struct {
             self.support_details,
             self.window,
             self.surface,
-            self.qf_ids,
+            self.family_ids,
             self.device,
             self.phys_device,
         );
@@ -424,16 +424,16 @@ fn choose_swap_extent(
     if (caps.currentExtent.width != std.math.maxInt(u32)) {
         return caps.currentExtent;
     } else {
-        const u_wh = Base.framebuffer_size(window);
+        const framebuffer = Base.framebuffer_size(window);
 
         const actual_extent2d = c.VkExtent2D{
             .width = std.math.clamp(
-                u_wh[0],
+                framebuffer[0],
                 caps.minImageExtent.width,
                 caps.maxImageExtent.width,
             ),
             .height = std.math.clamp(
-                u_wh[1],
+                framebuffer[1],
                 caps.minImageExtent.height,
                 caps.maxImageExtent.height,
             ),

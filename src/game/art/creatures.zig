@@ -12,7 +12,7 @@ const glowing = cell_file.glowing;
 const Dir = strip_file.Dir;
 const Strip = strip_file.Strip;
 const Strips = strip_file.Strips;
-const Cell = engine.Renderer.Cell;
+const Cell = engine.frame.Cell;
 
 pub const princess = std.enums.EnumArray(Dir, u32).init(.{
     .down = cell(0, 33),

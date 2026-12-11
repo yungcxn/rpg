@@ -2,10 +2,10 @@
 
 const std = @import("std");
 const synth = @import("synth");
-const Rng = @import("../util/rng.zig");
+const Rng = @import("../../math/rng.zig");
 
 const rate = synth.rate;
-const pan_split = @import("pan.zig");
+const pan_split = @import("../pan.zig");
 const side = pan_split.side;
 pub const grains = 6;
 // a grain rises over `attack` samples, then falls to 0 at its end (against clicks)
@@ -185,7 +185,7 @@ test "a spike of drive swells the rustle for a moment, then it dies away" {
 }
 
 test "click free and bounded, even with every grain at the band's top" {
-    const Meter = @import("meter.zig");
+    const Meter = @import("../../dev/meter.zig");
     var st: State = .init(5);
     const seconds = 20;
     const pcm = try std.testing.allocator.alloc(i32, seconds * rate * 2);

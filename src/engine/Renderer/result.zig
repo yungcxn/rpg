@@ -1,12 +1,9 @@
 //! vulkan result codes as a zig error set
-// FIXME: util.zig holds only the vulkan result codes and two checks: name it result.zig (and
-// ZVkError, ZVkResult, to_zvkresult_or_error plain: Error, Result, from), as a reader looks
-// for helpers in a util file
 
 const c = @import("c_vk_glfw");
 const std = @import("std");
 
-pub const ZVkResult = enum(c_int) {
+pub const Result = enum(c_int) {
     Success = c.VK_SUCCESS,
     NotReady = c.VK_NOT_READY,
     Timeout = c.VK_TIMEOUT,
@@ -23,7 +20,7 @@ pub const ZVkResult = enum(c_int) {
     PipelineBinaryMissingKHR = c.VK_PIPELINE_BINARY_MISSING_KHR,
 };
 
-pub const ZVkError = error{
+pub const Error = error{
     ErrorOutOfHostMemory,
     ErrorOutOfDeviceMemory,
     ErrorInitializationFailed,
@@ -63,7 +60,7 @@ pub const ZVkError = error{
     Unhandled,
 };
 
-pub fn to_zvkresult_or_error(result: c.VkResult) ZVkError!ZVkResult {
+pub fn result_of(result: c.VkResult) Error!Result {
     return switch (result) {
         c.VK_SUCCESS => .Success,
         c.VK_NOT_READY => .NotReady,
@@ -126,8 +123,8 @@ pub fn to_zvkresult_or_error(result: c.VkResult) ZVkError!ZVkResult {
     };
 }
 
-pub fn check(result: c.VkResult) ZVkError!ZVkResult {
-    const zvkres = to_zvkresult_or_error(result) catch |err| {
+pub fn check(result: c.VkResult) Error!Result {
+    const zvkres = result_of(result) catch |err| {
         // out of date swapchains are expected on resize and handled by the callers
         if (err != error.ErrorOutOfDateKHR) std.log.err("Vulkan error: {}", .{err});
         return err;
@@ -135,9 +132,9 @@ pub fn check(result: c.VkResult) ZVkError!ZVkResult {
     return zvkres;
 }
 
-pub fn require_success(result: c.VkResult) ZVkError!void {
+pub fn require_success(result: c.VkResult) Error!void {
     const zvkres = try check(result);
-    if (zvkres != ZVkResult.Success) {
+    if (zvkres != Result.Success) {
         std.log.warn(
             "Vulkan returned non-success result: {} - proceeding",
             .{zvkres},

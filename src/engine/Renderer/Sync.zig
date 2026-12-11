@@ -2,39 +2,39 @@
 
 const std = @import("std");
 const c = @import("c_vk_glfw");
-const util = @import("util.zig");
-const require_success = util.require_success;
-const ZVkError = util.ZVkError;
+const vk_result = @import("result.zig");
+const require_success = vk_result.require_success;
+const Error = vk_result.Error;
 
 const max_flightframes = @import("Command.zig").max_flightframes;
 
 present_complete_sems: [max_flightframes]c.VkSemaphore,
 render_finished_sems: []c.VkSemaphore,
-fences_d: [max_flightframes]c.VkFence,
+draw_fences: [max_flightframes]c.VkFence,
 device: c.VkDevice, // not needed inherently, but for helpers
-swap_chain_imgc: u32,
+swap_chain_image_count: u32,
 
-pub fn draw_fence_wait(self: @This(), frame_idx: u32) ZVkError!void {
+pub fn draw_fence_wait(self: @This(), frame_idx: u32) Error!void {
     try require_success(
         c.vkWaitForFences(
             self.device,
             1,
-            &self.fences_d[frame_idx],
+            &self.draw_fences[frame_idx],
             c.VK_TRUE, // wait \forall
             std.math.maxInt(u64), // inf timeout
         ),
     );
 }
 
-pub fn draw_fence_reset(self: @This(), frame_idx: u32) ZVkError!void {
-    try require_success(c.vkResetFences(self.device, 1, &self.fences_d[frame_idx]));
+pub fn draw_fence_reset(self: @This(), frame_idx: u32) Error!void {
+    try require_success(c.vkResetFences(self.device, 1, &self.draw_fences[frame_idx]));
 }
 
 pub fn init(
     alloc: std.mem.Allocator,
     device: c.VkDevice,
-    swap_chain_imgc: u32,
-) ZVkError!@This() {
+    swap_chain_image_count: u32,
+) Error!@This() {
     const sem_info = c.VkSemaphoreCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
     };
@@ -44,20 +44,20 @@ pub fn init(
     };
 
     var present_complete_sems: [max_flightframes]c.VkSemaphore = undefined;
-    var fences_d: [max_flightframes]c.VkFence = undefined;
+    var draw_fences: [max_flightframes]c.VkFence = undefined;
     var render_finished_sems: []c.VkSemaphore = alloc.alloc(
         c.VkSemaphore,
-        swap_chain_imgc,
-    ) catch return ZVkError.ErrorOutOfHostMemory;
+        swap_chain_image_count,
+    ) catch return Error.ErrorOutOfHostMemory;
 
     for (0..max_flightframes) |i| {
         try require_success(
             c.vkCreateSemaphore(device, &sem_info, null, &present_complete_sems[i]),
         );
-        try require_success(c.vkCreateFence(device, &fence_info, null, &fences_d[i]));
+        try require_success(c.vkCreateFence(device, &fence_info, null, &draw_fences[i]));
     }
 
-    for (0..swap_chain_imgc) |i| {
+    for (0..swap_chain_image_count) |i| {
         try require_success(
             c.vkCreateSemaphore(device, &sem_info, null, &render_finished_sems[i]),
         );
@@ -66,27 +66,27 @@ pub fn init(
     return @This(){
         .present_complete_sems = present_complete_sems,
         .render_finished_sems = render_finished_sems,
-        .fences_d = fences_d,
+        .draw_fences = draw_fences,
         .device = device,
-        .swap_chain_imgc = swap_chain_imgc,
+        .swap_chain_image_count = swap_chain_image_count,
     };
 }
 
 // fresh objects after a swapchain recreation: the image count may change, and a present
 // that failed out of date may leave its semaphore signaled. call with the device idle.
-pub fn reinit(self: *@This(), alloc: std.mem.Allocator, swap_chain_imgc: u32) ZVkError!void {
+pub fn reinit(self: *@This(), alloc: std.mem.Allocator, swap_chain_image_count: u32) Error!void {
     self.deinit(alloc);
-    self.* = try init(alloc, self.device, swap_chain_imgc);
+    self.* = try init(alloc, self.device, swap_chain_image_count);
 }
 
 pub fn deinit(self: @This(), alloc: std.mem.Allocator) void {
-    for (0..self.swap_chain_imgc) |i| {
+    for (0..self.swap_chain_image_count) |i| {
         c.vkDestroySemaphore(self.device, self.render_finished_sems[i], null);
     }
     alloc.free(self.render_finished_sems);
 
     for (0..max_flightframes) |i| {
-        c.vkDestroyFence(self.device, self.fences_d[i], null);
+        c.vkDestroyFence(self.device, self.draw_fences[i], null);
         c.vkDestroySemaphore(self.device, self.present_complete_sems[i], null);
     }
 }

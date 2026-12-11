@@ -1,12 +1,12 @@
 //! the gamepad as the same actions the keyboard gives, sampled once a tick
 
 const std = @import("std");
-const R = @import("engine").Renderer;
+const engine_input = @import("engine").input;
 const input = @import("input.zig");
 const Action = input.Action;
 const Actions = input.Actions;
 
-pub const Pad = R.Pad;
+pub const Pad = engine_input.Pad;
 
 pub const Control = enum {
     cross,
@@ -28,8 +28,9 @@ pub const Control = enum {
 pub const Controls = std.enums.EnumSet(Control);
 const button_of = blk: {
     @setEvalBranchQuota(10_000);
-    var out: std.enums.EnumArray(Control, ?R.PadButton) = undefined;
-    for (std.enums.values(Control)) |c| out.set(c, std.meta.stringToEnum(R.PadButton, @tagName(c)));
+    var out: std.enums.EnumArray(Control, ?engine_input.PadButton) = undefined;
+    for (std.enums.values(Control)) |c|
+        out.set(c, std.meta.stringToEnum(engine_input.PadButton, @tagName(c)));
     break :blk out;
 };
 
@@ -305,7 +306,7 @@ pub fn Circle(comptime hold: u16, comptime pulse: u16) type {
 
 const testing = std.testing;
 
-pub fn pad_of(buttons: []const R.PadButton) Pad {
+pub fn pad_of(buttons: []const engine_input.PadButton) Pad {
     var p: Pad = .{};
     for (buttons) |b| p.buttons.insert(b);
     return p;
@@ -325,7 +326,7 @@ pub fn plugged(ctx: Context) Reader {
 }
 
 test "the layout: each control's action in the world, the d-pad and circle in windows" {
-    const cases = [_]struct { R.PadButton, Context, ?Action }{
+    const cases = [_]struct { engine_input.PadButton, Context, ?Action }{
         .{ .r1, .world, .attack },           .{ .l1, .world, .parry },
         .{ .cross, .world, .interact },      .{ .cross, .bag, .interact },
         .{ .square, .world, .quit },         .{ .square, .menu, .quit },

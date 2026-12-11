@@ -1,277 +1,537 @@
-//! the renderer front: shared sprite, light, frame, config and input key types
+//! the vulkan renderer: window, device, swap chain and the draw of one frame
 
+const c = @import("c_vk_glfw");
 const std = @import("std");
-const layout = @import("renderers/vk/spirv/layout.zig");
-const frame_stats = @import("frame_stats.zig");
-const env = @import("util/env.zig");
+const types = @import("frame.zig");
+const input = @import("input.zig");
+const alloc = std.heap.page_allocator;
+const vk_result = @import("Renderer/result.zig");
+const Base = @import("Renderer/Base.zig");
+const Queue = @import("Renderer/Queue.zig");
+const SwapChain = @import("Renderer/SwapChain.zig");
+const Pipeline = @import("Renderer/Pipeline.zig");
+const Sync = @import("Renderer/Sync.zig");
+const Command = @import("Renderer/Command.zig");
+const Resources = @import("Renderer/Resources.zig");
+const layout = @import("Renderer/shaders/layout.zig");
+const Probe = @import("Renderer/Probe.zig");
+const frame_stats = @import("dev/frame_stats.zig");
+const perf = @import("dev/perf.zig");
+const require_success = vk_result.require_success;
 
-pub const Stats = frame_stats.Stats;
+pub const Error = vk_result.Error;
 
-// FIXME: a front over one backend: 12 one line forwarders (poll, render, view, key_down, pad,
-// seconds ...) and a Backend alias with no second backend in sight. Keep this file as the
-// shared types (Sprite, Frame, Config, Fit) and let the vulkan file be the Renderer itself
-const Backend = @import("renderers/VkRenderer.zig");
-const BackendError = Backend.Error;
+const channel_max = 255;
+const rgb_mask = 0xffffff;
+const ns_per_ms = 1e6;
+const timestamps_per_frame = 2;
+const gpu_keep = 0.9;
+const gpu_blend = 0.1;
+const offscreen_frame_s = 1.0 / 60.0;
 
-pub const tile_px = layout.tile_px;
-pub const max_sprites = layout.max_sprites;
-pub const Cell = layout.Cell;
-pub const Size = layout.Size;
-pub const Block = layout.Block;
-pub const Sprite = layout.Sprite;
-pub const Light = layout.Light;
-pub const Ramp = layout.Ramp;
-pub const max_lights = layout.max_lights;
-pub const cast_reach = layout.cast_reach;
-pub const max_lift = layout.max_lift;
-pub const max_sprite_tiles = layout.max_sprite_tiles;
-pub const max_sun_shadow = layout.max_sun_shadow;
+const scene_vert align(@alignOf(u32)) = @embedFile("scene_vertex_shader").*;
+const scene_frag align(@alignOf(u32)) = @embedFile("scene_fragment_shader").*;
+const light_vert align(@alignOf(u32)) = @embedFile("light_vertex_shader").*;
+const light_frag align(@alignOf(u32)) = @embedFile("light_fragment_shader").*;
+const shadow_vert align(@alignOf(u32)) = @embedFile("shadow_vertex_shader").*;
+const shadow_frag align(@alignOf(u32)) = @embedFile("shadow_fragment_shader").*;
 
-pub const Image = struct {
-    w: u32,
-    h: u32,
-    texels: []const u32,
-};
+base: Base,
+queue: Queue,
+swap_chain_data: SwapChain.Data,
+shadow_pipeline: Pipeline,
+scene_pipeline: Pipeline,
+light_pipeline: Pipeline,
+command: Command,
+sync: Sync,
+resources: Resources,
+frame_counter: u32 = 0,
+resized: bool = false,
+next_frame_s: f64 = 0,
+timestamp_pool: c.VkQueryPool,
+ms_per_timestamp_tick: f32,
+gpu_ms: f32 = 0,
+probe: Probe = .{},
+tints: [layout.tints_max][16]u4,
+io: std.Io,
 
-pub const Config = struct {
-    title: [:0]const u8,
-    sheet: Image,
-    material: Image,
-    map: Image,
-    menu: Image,
-    window: [2]u32 = .{ 1280, 720 },
-    headless: bool = false,
-    offscreen: bool = false,
-    quiet_window: bool = false,
-    // each palette index's counterpart under each status tint (Cell.tint): the game's maps
-    tints: [layout.tints_max][16]u4 = @splat(std.simd.iota(u4, 16)),
-};
-
-pub const Frame = struct {
-    cam: [2]f32,
-    time: u32,
-    palette: *const [16]u32,
-    ramps: *const [16]Ramp,
-    glow: u16 = 0,
-    warm: *const [16]u4,
-    clear_color: u4,
-    sprites: []const Sprite,
-    ambient: [3]f32 = .{ 1, 1, 1 },
-    sun: [3]f32 = .{ 0, 0, 0 },
-    sun_shadow: [2]f32 = .{ 0, 0 },
-    lights: []const Light = &.{},
-    shadows: bool = true,
-    normals: bool = true,
-    clouds: bool = true,
-    wind: bool = true,
-    impact: bool = false,
-    fog: f32 = 0,
-    gust: f32 = 1,
-};
-
-// FIXME: keys, the pad, poll and the clock are the window's, not the renderer's: a platform
-// file (glfw window, input, seconds) beside the renderer, which then only draws; main and
-// player/input.zig ask the platform for keys
-pub const Key = enum {
-    w,
-    a,
-    s,
-    d,
-    up,
-    down,
-    left,
-    right,
-    left_control,
-    right_control,
-    left_shift,
-    right_shift,
-    f3,
-    space,
-    escape,
-    e,
-    enter,
-    q,
-    i,
-    tab,
-    f,
-    j,
-    r,
-    k,
-    c,
-    l,
-    g,
-    h,
-    v,
-    n,
-    t,
-    u,
-    b,
-};
-
-pub const PadButton = enum {
-    cross,
-    circle,
-    square,
-    triangle,
-    l1,
-    r1,
-    share,
-    options,
-    ps,
-    l3,
-    r3,
-    dpad_up,
-    dpad_right,
-    dpad_down,
-    dpad_left,
-};
-pub const PadAxis = enum { lx, ly, rx, ry, l2, r2 };
-pub const Pad = struct {
-    buttons: std.EnumSet(PadButton) = .empty,
-    axes: std.EnumArray(PadAxis, f32) = .initFill(0),
-};
-
-backend: Backend,
-
-// FIXME: ShouldClose is never returned and GenericError swallows the vulkan error (device lost
-// arrives as GenericError, so main's crash log cannot name it): render returns Error!void
-pub const RenderReturn = error{
-    GenericError,
-}!enum {
-    Success,
-    ShouldClose,
-};
-
-pub const offscreen_env = "RPG_OFFSCREEN";
-
-pub fn init(config: Config) !@This() {
-    var chosen = config;
-    chosen.offscreen = config.offscreen or env.get(offscreen_env) != null;
-    return @This(){ .backend = try Backend.init(chosen) };
+comptime {
+    if (!std.meta.eql(types.max_view, layout.max_view)) @compileError("shadow map not the view");
 }
 
-pub fn deinit(self: *@This()) BackendError!void {
-    try self.backend.deinit();
-}
+pub fn init(config: types.Config) Error!@This() {
+    const base = try Base.init(
+        alloc,
+        config.title,
+        config.window,
+        Base.Mode.choose(config.headless, config.offscreen),
+        config.quiet_window,
+    );
+    const queue = try Queue.init(&base);
 
-pub fn poll(self: *@This()) bool {
-    return self.backend.poll();
-}
-
-pub fn render(self: *@This(), frame: Frame) RenderReturn {
-    return self.backend.render(frame);
-}
-
-pub fn view(self: *const @This()) [2]f32 {
-    return self.backend.view();
-}
-
-pub fn key_down(self: *const @This(), key: Key) bool {
-    return self.backend.key_down(key);
-}
-
-pub fn pad(self: *const @This()) ?Pad {
-    return self.backend.pad();
-}
-
-pub fn windowless(self: *const @This()) bool {
-    return self.backend.windowless();
-}
-
-pub fn seconds(self: *const @This()) f64 {
-    return self.backend.seconds();
-}
-
-pub fn request_probe(self: *@This()) void {
-    self.backend.request_probe();
-}
-
-pub fn take_probe(self: *@This()) ?Stats {
-    return self.backend.take_probe();
-}
-
-pub const FramePixels = struct { bgra: []const u8, w: u32, h: u32 };
-
-pub fn last_frame(self: *const @This()) FramePixels {
-    return self.backend.last_frame();
-}
-
-pub fn gpu_frame_ms(self: *const @This()) f32 {
-    return self.backend.gpu_frame_ms();
-}
-
-pub const Fit = struct {
-    scale: f32,
-    view: [2]f32,
-    viewport: [4]f32,
-};
-
-pub const base_view = [2]u32{ 320, 180 };
-pub const max_view = [2]u32{ 420, 240 };
-pub const min_view_h = 160;
-
-pub fn fit(extent: [2]u32) Fit {
-    const width = extent[0];
-    const height = @max(extent[1], 1);
-
-    const scale_to_fill = (height + base_view[1] - 1) / base_view[1];
-    var scale = if (height / scale_to_fill >= min_view_h)
-        scale_to_fill
+    const swap_chain_data = if (base.mode == .offscreen)
+        try SwapChain.Data.init_offscreen(alloc, &base, config.window, Command.max_flightframes)
     else
-        @max(height / base_view[1], 1);
-    var rows_max = base_view[1];
-    if (width / scale < base_view[0]) {
-        scale = @max(width / base_view[0], 1);
-        rows_max = max_view[1];
-    }
+        try SwapChain.Data.init(alloc, &base);
 
-    const view_w = std.math.clamp(width / scale, base_view[0], max_view[0]);
-    const view_h = std.math.clamp(height / scale, min_view_h, rows_max);
-    const bar_x = @divFloor(@as(i64, width) - view_w * scale, 2);
-    const bar_y = @divFloor(@as(i64, height) - view_h * scale, 2);
-    return .{
-        .scale = @floatFromInt(scale),
-        .view = .{ @floatFromInt(view_w), @floatFromInt(view_h) },
-        .viewport = .{
-            @floatFromInt(bar_x),
-            @floatFromInt(bar_y),
-            @floatFromInt(view_w * scale),
-            @floatFromInt(view_h * scale),
-        },
+    const command = try Command.init(base.device, base.family_ids);
+    const resources = try Resources.init(
+        &base,
+        queue.graphics,
+        command,
+        config.sheet,
+        config.material,
+        config.map,
+        config.menu,
+        swap_chain_data.extent,
+    );
+
+    const shadow_pipeline = try Pipeline.init(
+        base.device,
+        &.{Resources.shadow_format},
+        resources.set_layout,
+        &shadow_vert,
+        &shadow_frag,
+        .max,
+    );
+    const scene_formats = [_]c.VkFormat{Resources.gbuf_format};
+    const scene_pipeline = try Pipeline.init(
+        base.device,
+        &scene_formats,
+        resources.set_layout,
+        &scene_vert,
+        &scene_frag,
+        .premultiplied,
+    );
+    const light_pipeline = try Pipeline.init(
+        base.device,
+        &.{swap_chain_data.img_format},
+        resources.set_layout,
+        &light_vert,
+        &light_frag,
+        .none,
+    );
+
+    const sync = try Sync.init(
+        alloc,
+        base.device,
+        @intCast(swap_chain_data.imgs.len),
+    );
+    const timestamp_pool = try init_timestamp_pool(base.device, command, queue.graphics);
+    var props: c.VkPhysicalDeviceProperties = undefined;
+    c.vkGetPhysicalDeviceProperties(base.phys_device, &props);
+
+    return @This(){
+        .base = base,
+        .queue = queue,
+        .swap_chain_data = swap_chain_data,
+        .shadow_pipeline = shadow_pipeline,
+        .scene_pipeline = scene_pipeline,
+        .light_pipeline = light_pipeline,
+        .command = command,
+        .sync = sync,
+        .resources = resources,
+        .timestamp_pool = timestamp_pool,
+        .ms_per_timestamp_tick = props.limits.timestampPeriod / ns_per_ms,
+        .tints = config.tints,
+        .io = config.io,
     };
 }
 
-test "fit: whole pixel scale, 320 wide at least, taller on narrow screens, bars around" {
-    const t = std.testing;
-    const a = fit(.{ 1920, 1080 });
-    try t.expectEqual(@as(f32, 6), a.scale);
-    try t.expectEqual([2]f32{ 320, 180 }, a.view);
-    try t.expectEqual([4]f32{ 0, 0, 1920, 1080 }, a.viewport);
-    const b = fit(.{ 1366, 768 });
-    try t.expectEqual(@as(f32, 4), b.scale);
-    try t.expectEqual([2]f32{ 341, 180 }, b.view);
-    try t.expectEqual(@as(f32, 24), b.viewport[1]);
-    const ultra = fit(.{ 5120, 1440 });
-    try t.expectEqual([2]f32{ 420, 180 }, ultra.view);
-    try t.expectEqual(@as(f32, (5120 - 3360) / 2), ultra.viewport[0]);
-    const four_three = fit(.{ 1600, 1200 });
-    try t.expectEqual(@as(f32, 5), four_three.scale);
-    try t.expectEqual([2]f32{ 320, 240 }, four_three.view);
-    const sixteen_ten = fit(.{ 1920, 1200 });
-    try t.expectEqual(@as(f32, 6), sixteen_ten.scale);
-    try t.expectEqual([2]f32{ 320, 200 }, sixteen_ten.view);
-    const small_four_three = fit(.{ 1024, 768 });
-    try t.expectEqual(@as(f32, 3), small_four_three.scale);
-    try t.expectEqual([2]f32{ 341, 240 }, small_four_three.view);
-    try t.expectEqual(@as(f32, 24), small_four_three.viewport[1]);
-    const titled = fit(.{ 1276, 698 });
-    try t.expectEqual(@as(f32, 3), titled.scale);
-    try t.expectEqual([2]f32{ 420, 232 }, titled.view);
-    const tall = fit(.{ 1280, 1440 });
-    try t.expectEqual(@as(f32, 4), tall.scale);
-    try t.expectEqual([2]f32{ 320, 240 }, tall.view);
-    try t.expectEqual(@as(f32, (1440 - 960) / 2), tall.viewport[1]);
-    const tiny = fit(.{ 300, 100 });
-    try t.expectEqual([2]f32{ 320, 160 }, tiny.view);
-    try t.expectEqual([2]f32{ -10, -30 }, .{ tiny.viewport[0], tiny.viewport[1] });
+pub fn deinit(self: *@This()) Error!void {
+    try require_success(c.vkDeviceWaitIdle(self.base.device));
+
+    self.probe.deinit(self.base.device);
+    c.vkDestroyQueryPool(self.base.device, self.timestamp_pool, null);
+    self.sync.deinit(alloc);
+    self.command.deinit();
+    self.light_pipeline.deinit();
+    self.scene_pipeline.deinit();
+    self.shadow_pipeline.deinit();
+    self.resources.deinit();
+    self.swap_chain_data.destroy(alloc);
+    self.base.deinit();
+}
+
+fn init_timestamp_pool(device: c.VkDevice, command: Command, queue: c.VkQueue) Error!c.VkQueryPool {
+    const create_info = c.VkQueryPoolCreateInfo{
+        .sType = c.VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO,
+        .queryType = c.VK_QUERY_TYPE_TIMESTAMP,
+        .queryCount = timestamps_per_frame * Command.max_flightframes,
+    };
+    var pool: c.VkQueryPool = null;
+    try require_success(c.vkCreateQueryPool(device, &create_info, null, &pool));
+    errdefer c.vkDestroyQueryPool(device, pool, null);
+    const cmd = try command.begin_one_shot();
+    c.vkCmdResetQueryPool(cmd, pool, 0, create_info.queryCount);
+    try command.end_one_shot(cmd, queue);
+    return pool;
+}
+
+fn read_queries(self: *@This()) void {
+    for (0..Command.max_flightframes) |slot| {
+        var stamps: [4]u64 = undefined;
+        const flags = c.VK_QUERY_RESULT_64_BIT | c.VK_QUERY_RESULT_WITH_AVAILABILITY_BIT;
+        const first: u32 = @intCast(slot * timestamps_per_frame);
+        const result = c.vkGetQueryPoolResults(
+            self.base.device,
+            self.timestamp_pool,
+            first,
+            timestamps_per_frame,
+            @sizeOf(@TypeOf(stamps)),
+            &stamps,
+            timestamps_per_frame * @sizeOf(u64),
+            flags,
+        );
+        if (result != c.VK_SUCCESS or stamps[1] == 0 or stamps[3] == 0) continue;
+        if (stamps[2] < stamps[0]) continue;
+
+        const ms = @as(f32, @floatFromInt(stamps[2] - stamps[0])) * self.ms_per_timestamp_tick;
+        self.gpu_ms = if (self.gpu_ms == 0) ms else self.gpu_ms * gpu_keep + ms * gpu_blend;
+    }
+}
+
+pub fn request_probe(self: *@This()) void {
+    self.probe.request();
+}
+
+pub fn take_probe(self: *@This()) ?frame_stats.Stats {
+    return self.probe.take();
+}
+
+pub fn last_frame(self: *const @This()) types.FramePixels {
+    return self.probe.last_frame();
+}
+
+pub fn gpu_frame_ms(self: *const @This()) f32 {
+    return self.gpu_ms;
+}
+
+pub fn poll(self: *@This()) bool {
+    if (self.base.window == null) return false;
+    c.glfwPollEvents();
+    return c.glfwWindowShouldClose(self.base.window) != 0;
+}
+
+fn extent(self: *const @This()) [2]u32 {
+    const swap_extent = self.swap_chain_data.extent;
+    return .{ swap_extent.width, swap_extent.height };
+}
+
+fn fit(self: *const @This()) types.Fit {
+    return types.fit(self.extent());
+}
+
+pub fn view(self: *const @This()) [2]f32 {
+    return self.fit().view;
+}
+
+const key_codes = blk: {
+    var codes = std.enums.EnumArray(input.Key, c_int).initUndefined();
+    for (std.enums.values(input.Key)) |key| {
+        const name = @tagName(key);
+        var upper: [name.len]u8 = undefined;
+        for (&upper, name) |*out, char| out.* = std.ascii.toUpper(char);
+        codes.set(key, @field(c, "GLFW_KEY_" ++ upper));
+    }
+    break :blk codes;
+};
+
+pub fn key_down(self: *const @This(), key: input.Key) bool {
+    if (self.base.window == null) return false;
+    return c.glfwGetKey(self.base.window, key_codes.get(key)) == c.GLFW_PRESS;
+}
+
+const pad_buttons = std.enums.EnumArray(input.PadButton, c_int).init(.{
+    .cross = c.GLFW_GAMEPAD_BUTTON_CROSS,
+    .circle = c.GLFW_GAMEPAD_BUTTON_CIRCLE,
+    .square = c.GLFW_GAMEPAD_BUTTON_SQUARE,
+    .triangle = c.GLFW_GAMEPAD_BUTTON_TRIANGLE,
+    .l1 = c.GLFW_GAMEPAD_BUTTON_LEFT_BUMPER,
+    .r1 = c.GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER,
+    .share = c.GLFW_GAMEPAD_BUTTON_BACK,
+    .options = c.GLFW_GAMEPAD_BUTTON_START,
+    .ps = c.GLFW_GAMEPAD_BUTTON_GUIDE,
+    .l3 = c.GLFW_GAMEPAD_BUTTON_LEFT_THUMB,
+    .r3 = c.GLFW_GAMEPAD_BUTTON_RIGHT_THUMB,
+    .dpad_up = c.GLFW_GAMEPAD_BUTTON_DPAD_UP,
+    .dpad_right = c.GLFW_GAMEPAD_BUTTON_DPAD_RIGHT,
+    .dpad_down = c.GLFW_GAMEPAD_BUTTON_DPAD_DOWN,
+    .dpad_left = c.GLFW_GAMEPAD_BUTTON_DPAD_LEFT,
+});
+const pad_axes = std.enums.EnumArray(input.PadAxis, c_int).init(.{
+    .lx = c.GLFW_GAMEPAD_AXIS_LEFT_X,
+    .ly = c.GLFW_GAMEPAD_AXIS_LEFT_Y,
+    .rx = c.GLFW_GAMEPAD_AXIS_RIGHT_X,
+    .ry = c.GLFW_GAMEPAD_AXIS_RIGHT_Y,
+    .l2 = c.GLFW_GAMEPAD_AXIS_LEFT_TRIGGER,
+    .r2 = c.GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER,
+});
+
+pub fn pad(self: *const @This()) ?input.Pad {
+    if (self.base.window == null) return null;
+    var st: c.GLFWgamepadstate = undefined;
+    for (c.GLFW_JOYSTICK_1..c.GLFW_JOYSTICK_LAST + 1) |jid| {
+        if (c.glfwGetGamepadState(@intCast(jid), &st) != c.GLFW_TRUE) continue;
+        var p: input.Pad = .{};
+        for (std.enums.values(input.PadButton)) |b| {
+            p.buttons.setPresent(b, st.buttons[@intCast(pad_buttons.get(b))] == c.GLFW_PRESS);
+        }
+        for (std.enums.values(input.PadAxis)) |a| {
+            const v = st.axes[@intCast(pad_axes.get(a))];
+            p.axes.set(a, if (a == .l2 or a == .r2) (v + 1) / 2 else v);
+        }
+        return p;
+    }
+    return null;
+}
+
+pub fn windowless(self: *const @This()) bool {
+    return self.base.window == null;
+}
+
+pub fn seconds(self: *const @This()) f64 {
+    if (self.base.window != null) return c.glfwGetTime();
+    const ns = std.Io.Clock.awake.now(self.io).nanoseconds;
+    return @as(f64, @floatFromInt(ns)) / std.time.ns_per_s;
+}
+
+fn rgb_word(rgb: [3]f32) u32 {
+    var word: u32 = 0;
+    for (rgb) |channel| {
+        const level_255: u32 = @intFromFloat(@round(std.math.clamp(channel, 0, 1) * channel_max));
+        word = word << 8 | level_255;
+    }
+    return word;
+}
+
+fn draw_frame(
+    self: *@This(),
+    push: *layout.Push,
+    sprites: []const layout.Sprite,
+    lights: []const layout.Light,
+    remaps: layout.Remaps,
+    viewport: [4]f32,
+    clear: [4]f32,
+    readback: ?c.VkBuffer,
+) Error!bool {
+    const frame_idx = self.frame_counter;
+    const fence_from = perf.now();
+    try self.sync.draw_fence_wait(frame_idx);
+    perf.waited_since(fence_from);
+
+    const offscreen = self.base.mode == .offscreen;
+    var img_idx: u32 = 0;
+    const acquire_from = perf.now();
+    if (offscreen) {
+        img_idx = frame_idx;
+    } else if (vk_result.check(c.vkAcquireNextImageKHR(
+        self.sync.device,
+        self.swap_chain_data.swap_chain,
+        std.math.maxInt(u64),
+        self.sync.present_complete_sems[frame_idx],
+        null,
+        &img_idx,
+    ))) |ok| switch (ok) {
+        .Success, .SuboptimalKHR => {},
+        else => return Error.Unhandled,
+    } else |err| switch (err) {
+        Error.ErrorOutOfDateKHR => {
+            std.log.debug("Swap chain out of date or surface lost - recreating", .{});
+            try self.recreate_swap_chain();
+            return false;
+        },
+        else => return err,
+    }
+
+    perf.waited_since(acquire_from);
+    try self.sync.draw_fence_reset(frame_idx);
+
+    const resources = &self.resources;
+    const sprite_slot = resources.sprites.write(frame_idx, layout.Sprite, sprites);
+    var packed_lights: [layout.max_lights]layout.PackedLight = undefined;
+    const capped = packed_lights[0..@min(lights.len, layout.max_lights)];
+    for (capped, lights[0..capped.len]) |*packed_light, light| packed_light.* = .of(light);
+    const light_slot = resources.lights.write(frame_idx, layout.PackedLight, capped);
+    const at = @offsetOf(layout.Lights, "remaps");
+    resources.lights.write_at(frame_idx, at, std.mem.asBytes(&remaps));
+    push.light_count = light_slot[1];
+
+    try self.command.record_command_buffer(
+        frame_idx,
+        self.swap_chain_data.imgs[img_idx],
+        self.swap_chain_data.img_views[img_idx],
+        self.swap_chain_data.extent,
+        .{
+            .shadow = self.shadow_pipeline.pass(),
+            .scene = self.scene_pipeline.pass(),
+            .light = self.light_pipeline.pass(),
+            .set = resources.set,
+            .ubo_offsets = .{ sprite_slot[0], light_slot[0] },
+            .instances = 1 + sprite_slot[1],
+            .push = push,
+            .viewport = viewport,
+            .clear = clear,
+            .queries = self.timestamp_pool,
+            .query_first = frame_idx * timestamps_per_frame,
+            .readback = readback,
+            .present = !offscreen,
+            .targets = resources.targets,
+            .shadow_img = resources.shadow_map.img,
+            .shadow_view = resources.shadow_map.view,
+        },
+    );
+
+    const wait_mask: c.VkPipelineStageFlags = c.VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+    const submit_info = c.VkSubmitInfo{
+        .sType = c.VK_STRUCTURE_TYPE_SUBMIT_INFO,
+        .waitSemaphoreCount = @intFromBool(!offscreen),
+        .pWaitSemaphores = &self.sync.present_complete_sems[frame_idx],
+        .pWaitDstStageMask = &wait_mask,
+        .commandBufferCount = 1,
+        .pCommandBuffers = &self.command.cmd_bufs[frame_idx],
+        .signalSemaphoreCount = @intFromBool(!offscreen),
+        .pSignalSemaphores = &self.sync.render_finished_sems[img_idx],
+    };
+    try vk_result.require_success(
+        c.vkQueueSubmit(self.queue.graphics, 1, &submit_info, self.sync.draw_fences[frame_idx]),
+    );
+    if (offscreen) {
+        self.frame_counter = (frame_idx + 1) % Command.max_flightframes;
+        return true;
+    }
+
+    const present_info = c.VkPresentInfoKHR{
+        .sType = c.VK_STRUCTURE_TYPE_PRESENT_INFO_KHR,
+        .waitSemaphoreCount = 1,
+        .pWaitSemaphores = &self.sync.render_finished_sems[img_idx],
+        .swapchainCount = 1,
+        .pSwapchains = &self.swap_chain_data.swap_chain,
+        .pImageIndices = &img_idx,
+    };
+
+    var resize = self.resized;
+    const present_from = perf.now();
+    const presented = vk_result.check(c.vkQueuePresentKHR(self.queue.present, &present_info));
+    perf.waited_since(present_from);
+    if (presented) |ok| switch (ok) {
+        .SuboptimalKHR => {
+            std.log.debug("Swap chain suboptimal - recreating", .{});
+            resize = true;
+        },
+        .Success => {},
+        else => return Error.Unhandled,
+    } else |err| switch (err) {
+        Error.ErrorOutOfDateKHR => {
+            std.log.debug("Swap chain out of date or surface lost - recreating", .{});
+            resize = true;
+        },
+        else => return err,
+    }
+
+    if (resize) {
+        self.resized = false;
+        try self.recreate_swap_chain();
+    }
+
+    self.frame_counter = (frame_idx + 1) % Command.max_flightframes;
+    return true;
+}
+
+fn recreate_swap_chain(self: *@This()) Error!void {
+    try self.swap_chain_data.reinit(alloc, self.base.window);
+    try self.sync.reinit(alloc, @intCast(self.swap_chain_data.imgs.len));
+    try self.resources.resize_targets(self.swap_chain_data.extent);
+}
+
+fn pace_offscreen(self: *@This()) void {
+    const now = self.seconds();
+    if (now < self.next_frame_s) {
+        const wait_ns: u64 = @intFromFloat((self.next_frame_s - now) * std.time.ns_per_s);
+        const from = perf.now();
+        self.io.sleep(.fromNanoseconds(wait_ns), .awake) catch {};
+        perf.waited_since(from);
+    }
+    self.next_frame_s = @max(self.next_frame_s + offscreen_frame_s, now);
+}
+
+// FIXME: self.fit() is computed twice
+pub fn render(self: *@This(), frame: types.Frame) Error!void {
+    defer if (self.base.mode == .offscreen) self.pace_offscreen();
+    const framebuffer = Base.framebuffer_size(self.base.window);
+    const swap_extent = self.extent();
+    if (framebuffer[0] != swap_extent[0] or framebuffer[1] != swap_extent[1]) self.resized = true;
+
+    self.read_queries();
+    const fit_now = self.fit();
+    const probing = self.probe.wanted and self.swap_chain_data.readable;
+    const readback: ?c.VkBuffer = if (probing)
+        try self.probe.target(
+            self.base.device,
+            self.base.phys_device,
+            @as(usize, swap_extent[0]) * swap_extent[1] * 4,
+        )
+    else
+        null;
+    var palette: [16]u32 = undefined;
+    for (&palette, frame.palette, frame.ramps) |*entry, rgb, ramp| {
+        entry.* = rgb & rgb_mask | @as(u32, @as(u8, @bitCast(ramp))) << layout.ramp_shift;
+    }
+    var push = layout.Push{
+        .palette = palette,
+        .cam = frame.cam,
+        .view = fit_now.view,
+        .map_size = self.resources.map_size,
+        .time = frame.time,
+        .scale = fit_now.scale,
+        .ambient = layout.luma_of(rgb_word(frame.ambient)),
+        .sun = layout.luma_of(rgb_word(frame.sun)),
+        .sun_shadow = frame.sun_shadow,
+        .light_count = 0,
+        .flags = @as(u32, frame.glow) << layout.glow_mask_shift |
+            @as(u32, frame.clear_color) << layout.clear_shift |
+            level(frame.fog, layout.fog_levels) << layout.fog_shift |
+            level(frame.gust - 1, layout.gust_levels) << layout.gust_shift |
+            (if (frame.shadows) 0 else layout.flag_no_shadows) |
+            (if (frame.normals) 0 else layout.flag_no_normals) |
+            (if (frame.clouds) 0 else layout.flag_no_clouds) |
+            (if (frame.wind) 0 else layout.flag_no_wind) |
+            (if (frame.impact) layout.flag_impact else 0),
+        .viewport_x = fit_now.viewport[0],
+        .viewport_y = fit_now.viewport[1],
+    };
+
+    const background = frame.palette[frame.clear_color];
+    const clear = [4]f32{
+        @as(f32, @floatFromInt(background >> 16 & channel_max)) / channel_max,
+        @as(f32, @floatFromInt(background >> 8 & channel_max)) / channel_max,
+        @as(f32, @floatFromInt(background & channel_max)) / channel_max,
+        1.0,
+    };
+    const submitted = try self.draw_frame(
+        &push,
+        frame.sprites,
+        frame.lights,
+        layout.Remaps.of(frame.warm, &self.tints),
+        fit_now.viewport,
+        clear,
+        readback,
+    );
+    if (probing and submitted)
+        try self.probe.finish(
+            self.base.device,
+            swap_extent,
+            frame.palette,
+            frame.cam,
+            self.fit().scale,
+        );
+}
+
+test "rgb word" {
+    try std.testing.expectEqual(@as(u32, 0xff8000), rgb_word(.{ 1, 0.502, 0 }));
+    try std.testing.expectEqual(@as(u32, 0x0000ff), rgb_word(.{ -1, 0, 7 }));
+}
+
+fn level(share: f32, comptime most: u32) u32 {
+    return @intFromFloat(@round(std.math.clamp(share, 0, 1) * most));
 }

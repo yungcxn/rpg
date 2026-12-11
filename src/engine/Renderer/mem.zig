@@ -2,22 +2,22 @@
 
 const std = @import("std");
 const c = @import("c_vk_glfw");
-const util = @import("util.zig");
-const require_success = util.require_success;
-const ZVkError = util.ZVkError;
+const vk_result = @import("result.zig");
+const require_success = vk_result.require_success;
+const Error = vk_result.Error;
 
 pub fn find_type(
     phys: c.VkPhysicalDevice,
     type_bits: u32,
     props: c.VkMemoryPropertyFlags,
-) ZVkError!u32 {
+) Error!u32 {
     var mp: c.VkPhysicalDeviceMemoryProperties = undefined;
     c.vkGetPhysicalDeviceMemoryProperties(phys, &mp);
     for (0..mp.memoryTypeCount) |i| {
         const fits = type_bits & (@as(u32, 1) << @intCast(i)) != 0;
         if (fits and mp.memoryTypes[i].propertyFlags & props == props) return @intCast(i);
     }
-    return ZVkError.ErrorOutOfDeviceMemory;
+    return Error.ErrorOutOfDeviceMemory;
 }
 
 fn alloc_mem(
@@ -25,14 +25,14 @@ fn alloc_mem(
     phys: c.VkPhysicalDevice,
     req: c.VkMemoryRequirements,
     props: c.VkMemoryPropertyFlags,
-) ZVkError!c.VkDeviceMemory {
-    const ai = c.VkMemoryAllocateInfo{
+) Error!c.VkDeviceMemory {
+    const alloc_info = c.VkMemoryAllocateInfo{
         .sType = c.VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
         .allocationSize = req.size,
         .memoryTypeIndex = try find_type(phys, req.memoryTypeBits, props),
     };
     var mem: c.VkDeviceMemory = null;
-    try require_success(c.vkAllocateMemory(device, &ai, null, &mem));
+    try require_success(c.vkAllocateMemory(device, &alloc_info, null, &mem));
     return mem;
 }
 
@@ -46,15 +46,15 @@ pub const Buffer = struct {
         size: u64,
         usage: c.VkBufferUsageFlags,
         props: c.VkMemoryPropertyFlags,
-    ) ZVkError!Buffer {
-        const ci = c.VkBufferCreateInfo{
+    ) Error!Buffer {
+        const create_info = c.VkBufferCreateInfo{
             .sType = c.VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
             .size = size,
             .usage = usage,
             .sharingMode = c.VK_SHARING_MODE_EXCLUSIVE,
         };
         var buf: c.VkBuffer = null;
-        try require_success(c.vkCreateBuffer(device, &ci, null, &buf));
+        try require_success(c.vkCreateBuffer(device, &create_info, null, &buf));
         errdefer c.vkDestroyBuffer(device, buf, null);
         var req: c.VkMemoryRequirements = undefined;
         c.vkGetBufferMemoryRequirements(device, buf, &req);
@@ -64,7 +64,7 @@ pub const Buffer = struct {
         return .{ .buf = buf, .mem = mem };
     }
 
-    pub fn map(self: Buffer, device: c.VkDevice) ZVkError![*]u8 {
+    pub fn map(self: Buffer, device: c.VkDevice) Error![*]u8 {
         var p: ?*anyopaque = null;
         try require_success(c.vkMapMemory(device, self.mem, 0, c.VK_WHOLE_SIZE, 0, &p));
         return @ptrCast(p.?);
@@ -88,8 +88,8 @@ pub const Image = struct {
         w: u32,
         h: u32,
         usage: c.VkImageUsageFlags,
-    ) ZVkError!Image {
-        const ci = c.VkImageCreateInfo{
+    ) Error!Image {
+        const create_info = c.VkImageCreateInfo{
             .sType = c.VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
             .imageType = c.VK_IMAGE_TYPE_2D,
             .format = format,
@@ -103,7 +103,7 @@ pub const Image = struct {
             .initialLayout = c.VK_IMAGE_LAYOUT_UNDEFINED,
         };
         var img: c.VkImage = null;
-        try require_success(c.vkCreateImage(device, &ci, null, &img));
+        try require_success(c.vkCreateImage(device, &create_info, null, &img));
         errdefer c.vkDestroyImage(device, img, null);
         var req: c.VkMemoryRequirements = undefined;
         c.vkGetImageMemoryRequirements(device, img, &req);
@@ -147,7 +147,7 @@ pub const FrameUbo = struct {
         phys: c.VkPhysicalDevice,
         size: u32,
         frames: u32,
-    ) ZVkError!FrameUbo {
+    ) Error!FrameUbo {
         var props: c.VkPhysicalDeviceProperties = undefined;
         c.vkGetPhysicalDeviceProperties(phys, &props);
         const slot_bytes = aligned_up(size, @intCast(props.limits.minUniformBufferOffsetAlignment));

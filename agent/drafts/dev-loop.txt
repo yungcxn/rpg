@@ -37,7 +37,7 @@ live-testing (step 3): adjust the session's testing setup to fully use the new p
 (ctl, live tests, playbooks/play-test.txt and verify.txt, rules).
 
 for the Q&A (the session's open points, not yet the user's):
-- what exists: the Recorder, captures (engine/capture.zig), determinism snapshots
+- what exists: the Recorder, captures (engine/dev/capture.zig), determinism snapshots
   (kb/testing.txt 2026-12-01), the explorer's state walk: reuse before new code.
 - coverage check shape: a comptime walk of every state type's fields against a per type
   rule (plain copy, skip with a named reason, custom), so a missed field fails the build.

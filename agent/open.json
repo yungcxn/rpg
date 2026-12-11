@@ -51,7 +51,7 @@
       "id": "complexity",
       "title": "repo complexity reduction: fresh eyes write FIXMEs, then fix every one",
       "topic": "dev-loop",
-      "state": "ready",
+      "state": "running",
       "at": "2026-12-10 20:00",
       "after": [],
       "notes": [
@@ -162,9 +162,82 @@
         {
           "id": "cx-structure",
           "title": "fix folder and file FIXMEs first: moves, renames, splits, merges, FIXME.txt",
+          "state": "running",
+          "notes": [
+            "names and test homes decided 2026-12-11 (kb/design.txt names); split in cx-st-*",
+            "layers tool, kb/design.txt game folders and README layout follow the new tree"
+          ]
+        },
+        {
+          "id": "cx-st-engine",
+          "title": "engine folders: Renderer + Renderer/, shaders/, dev/, audio makers/, math/ with vec",
+          "state": "done",
+          "notes": [
+            "src/engine FIXME.txt + vk FIXME.txt; vec.zig lands in math/ for every game rank"
+          ]
+        },
+        {
+          "id": "cx-st-weapons",
+          "title": "one item stem per weapon: Weapon + tree Class one enum, Game, sounds, blades/<w>/",
           "state": "ready",
           "notes": [
-            "layers tool, kb/design.txt game folders and README layout follow the new tree"
+            "root + fight FIXME.txt; assets/blades/<weapon>/<move>_<dir>.txt, listen clips too"
+          ]
+        },
+        {
+          "id": "cx-st-mobs",
+          "title": "machines/ and robots become mobs: folder, tables, rows, tripod, robots/ file names",
+          "state": "ready",
+          "notes": [
+            "machines FIXME.txt; Slots beside its tables; Fatigue to mobs/; view robot.zig too"
+          ]
+        },
+        {
+          "id": "cx-st-world",
+          "title": "land/ to world/, map to overworld, Drift to Clouds, one fx home, Band",
+          "state": "ready",
+          "notes": [
+            "land FIXME.txt + root stems (ink, world, creatures, perf, sounds)"
+          ]
+        },
+        {
+          "id": "cx-st-game",
+          "title": "Game/ subfolders + tests beside, perks to cards, player input/ menus to ui/, dev",
+          "state": "ready",
+          "notes": [
+            "Game, player, ui, dev and src/game FIXME.txt; layers.zig + README follow"
+          ]
+        },
+        {
+          "id": "cx-st-art",
+          "title": "art/, audio/ and view/ regrouped and renamed by their FIXME.txt",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "cx-st-tests",
+          "title": "tests/: listen to tools/, golden floors beside grades, runner folder names, walks",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "cx-st-tools",
+          "title": "tools/: build/ helpers, derive-only parts, blade/ lib, one Grid, one image module",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "cx-st-agent-tools",
+          "title": "agent/tools in gate/ art/ sound/ folders, px libs inside px, shared args lib",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "cx-st-docs",
+          "title": "agent docs: web/, kb one file per subject, design split, drafts, workfiles, lint",
+          "state": "ready",
+          "notes": [
+            "huge or history-like txt: cut, made concise, purpose rethought (the user 2026-12-11)"
           ]
         },
         {
