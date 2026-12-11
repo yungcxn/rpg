@@ -1,5 +1,5 @@
 # builds a character from a module (parts on an armature, actions as keyed poses) and
-# writes every shot's posed triangles in sprite pixels for `px raster` (agent/tools/raster.zig).
+# writes every shot's posed triangles in sprite pixels for `px raster` (agent/tools/px/raster.zig).
 # run: blender -b --factory-startup -P agent/workfiles/blender/export.py -- <character.py> <out.tri>
 #      [--blend <file.blend>]   also saves the scene, to open and inspect in blender
 #

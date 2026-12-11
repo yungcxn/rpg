@@ -2,15 +2,15 @@
 
 const std = @import("std");
 const Ctx = @import("Ctx.zig");
-const Env = @import("page/Env.zig");
-const Canvas = @import("page/Canvas.zig");
-const cyborg = @import("page/cyborg.zig");
-const vampire = @import("page/vampire.zig");
-const cannon = @import("page/cannon.zig");
-const punch = @import("page/punch.zig");
-const saber = @import("page/saber.zig");
-const werewolf = @import("page/werewolf.zig");
-const vampire_night = @import("page/vampire_night.zig");
+const Env = @import("forms/Env.zig");
+const Canvas = @import("forms/Canvas.zig");
+const cyborg = @import("forms/cyborg.zig");
+const vampire = @import("forms/vampire.zig");
+const cannon = @import("forms/cannon.zig");
+const punch = @import("forms/punch.zig");
+const saber = @import("forms/saber.zig");
+const werewolf = @import("forms/werewolf.zig");
+const vampire_night = @import("forms/vampire_night.zig");
 
 const Strip = struct {
     name: []const u8,

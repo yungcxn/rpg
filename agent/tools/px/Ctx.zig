@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const png = @import("png");
-const font = @import("../font.zig");
+const font = @import("font.zig");
 const Grid = @import("art").Grid;
 const image_file = @import("image").file;
 const Sheet = @import("Sheet.zig");
@@ -12,6 +12,7 @@ const Ctx = @This();
 
 io: std.Io,
 arena: std.mem.Allocator,
+environ: *const std.process.Environ.Map,
 img: ?png.Rgba = null,
 sheet_path: []const u8 = Sheet.sheet_path,
 
@@ -59,7 +60,8 @@ test "save_sheet writes the chosen sheet, the real one is never touched" {
     const path = try std.fmt.allocPrint(gpa, ".zig-cache/tmp/{s}/s.png", .{tmp.sub_path});
     const px = try gpa.alloc(u8, 4);
     @memset(px, 7);
-    var ctx: Ctx = .{ .io = io, .arena = gpa, .sheet_path = path };
+    var environ: std.process.Environ.Map = .init(gpa);
+    var ctx: Ctx = .{ .io = io, .arena = gpa, .environ = &environ, .sheet_path = path };
     ctx.img = .{ .w = 1, .h = 1, .px = px };
     try ctx.save_sheet();
     const back = try image_file.read_png(io, gpa, path);

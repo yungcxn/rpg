@@ -351,7 +351,7 @@ forms (the user 2026-12-04, kb/forms-plan.txt):
 - picks of 2026-12-05 (the user, settled): the saber chop is the ribbon (a tapering
   crescent), the thrust the lance dash (ease out: level 1 14 px cubic, 2 22 px quartic, 3
   32 px expo) with a rounded tip (1 px at levels 1 and 2, 2 px at level 3; built in
-  agent/tools/px/page/saber.zig, the other takes cut). The werewolf levels: dusk with more
+  agent/tools/px/forms/saber.zig, the other takes cut). The werewolf levels: dusk with more
   brown (round 6 take b: wide wine shadow, two rust bands, rust muzzle and paws). The
   vampire is drawn unlit (full color at night) and changes by the slow blend (round 6
   take a, a dither from cold noble to violet dusk as night falls).

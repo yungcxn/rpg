@@ -121,7 +121,7 @@ pub fn build(b: *std.Build) void {
 
     // comptime data as blobs (tools/blob.zig, the module above): a host tool writes, the game reads
     // FIXME: test modules are made two ways: a twin module (sheet, art, blob, derive at line
-    // ~399) or the exe's own module (menu, ink, px, flora, loud, listen: test only imports like
+    // ~399) or the exe's own module (menu, ink, px, loud, listen: test only imports like
     // menu_png land in the exe module): one rule, e.g. a test_twin helper
     const blob_tests_mod = b.createModule(.{
         .root_source_file = b.path("tools/blob.zig"),
@@ -361,15 +361,7 @@ pub fn build(b: *std.Build) void {
         },
     });
     scenario_tests_mod.addImport("test_options", test_options_mod);
-    // FIXME: four copies of one on demand tool step (listen, px, flora, loud): exe, install,
-    // run, setCwd, addPassthruArgs, step; one helper (name, root, imports, help text)
-    const listen = b.addExecutable(.{ .name = "listen", .root_module = listen_mod });
-    b.installArtifact(listen);
-    const run_listen = b.addRunArtifact(listen);
-    run_listen.setCwd(b.path("."));
-    run_listen.addPassthruArgs();
-    run_listen.has_side_effects = true;
-    b.step("listen", "Ambience clips as wav, see tools/listen.zig").dependOn(&run_listen.step);
+    tool_step(b, "listen", listen_mod, "Ambience clips as wav, see tools/listen.zig");
     // where each blade frame went in the pack (tools/derive/blade_pack.zig, kb/blade-atlas.txt)
     for ([_]*std.Build.Module{ sim_host, game, sim }) |m| {
         m.addAnonymousImport("blade_pack", .{ .root_source_file = pack_bin });
@@ -389,44 +381,17 @@ pub fn build(b: *std.Build) void {
         },
     });
     px_mod.addAnonymousImport("sheet_png", .{ .root_source_file = sheet_png });
-    const px = b.addExecutable(.{ .name = "px", .root_module = px_mod });
-    // installed so zig build install compiles it: a tool only run on demand broke unseen
-    b.installArtifact(px);
-    const run_px = b.addRunArtifact(px);
-    run_px.setCwd(b.path("."));
-    run_px.addPassthruArgs();
-    run_px.has_side_effects = true;
-    b.step("px", "Pixel art tool, see agent/tools/px.zig").dependOn(&run_px.step);
-
-    // flower patches and plant cells as px grids: zig build flora -- <cmd> (agent/tools/flora.zig)
-    const flora_mod = b.createModule(.{
-        .root_source_file = b.path("agent/tools/flora.zig"),
-        .target = b.graph.host,
-        .optimize = .ReleaseFast,
-        .imports = &.{.{ .name = "art", .module = art }},
-    });
-    const flora = b.addExecutable(.{ .name = "flora", .root_module = flora_mod });
-    b.installArtifact(flora);
-    const run_flora = b.addRunArtifact(flora);
-    run_flora.setCwd(b.path("."));
-    run_flora.addPassthruArgs();
-    b.step("flora", "Flora grids, see agent/tools/flora.zig").dependOn(&run_flora.step);
+    tool_step(b, "px", px_mod, "Pixel art tool, see agent/tools/px.zig");
 
     // how loud a raw recording is: zig build loud -- <file.raw> <rate> <channels> [secs]
     const meter = b.createModule(.{ .root_source_file = b.path("src/engine/dev/meter.zig") });
     const loud_mod = b.createModule(.{
-        .root_source_file = b.path("agent/tools/loud.zig"),
+        .root_source_file = b.path("agent/tools/sound/loud.zig"),
         .target = b.graph.host,
         .optimize = .ReleaseFast,
         .imports = &.{.{ .name = "meter", .module = meter }},
     });
-    const loud = b.addExecutable(.{ .name = "loud", .root_module = loud_mod });
-    b.installArtifact(loud);
-    const run_loud = b.addRunArtifact(loud);
-    run_loud.setCwd(b.path("."));
-    run_loud.addPassthruArgs();
-    const loud_step = b.step("loud", "Loudness of a raw recording, see agent/tools/loud.zig");
-    loud_step.dependOn(&run_loud.step);
+    tool_step(b, "loud", loud_mod, "Loudness of a raw recording, see agent/tools/sound/loud.zig");
 
     // the gate runs test-quick; the full set (test-quick, the walk shards, the exhaustive
     // walks optimized) runs in the commit hook through gate --full (the user 2026-12-07)
@@ -464,7 +429,6 @@ pub fn build(b: *std.Build) void {
             .optimize = optimize,
             .imports = &derive_imports,
         }),
-        flora_mod,
         loud_mod,
     };
     for (test_mods) |mod| {
@@ -501,4 +465,16 @@ pub fn build(b: *std.Build) void {
     }
     const walks = b.addTest(.{ .root_module = sim_safe, .filters = &.{"exhaustive: "} });
     test_step.dependOn(&b.addRunArtifact(walks).step);
+}
+
+// an on demand tool: installed so zig build install compiles it (a tool only run on demand broke
+// unseen), run from the repo root with the args after --
+fn tool_step(b: *std.Build, tool: []const u8, root: *std.Build.Module, help: []const u8) void {
+    const exe = b.addExecutable(.{ .name = tool, .root_module = root });
+    b.installArtifact(exe);
+    const run = b.addRunArtifact(exe);
+    run.setCwd(b.path("."));
+    run.addPassthruArgs();
+    run.has_side_effects = true;
+    b.step(tool, help).dependOn(&run.step);
 }

@@ -1,7 +1,7 @@
 //! px structure: islands on a final image, botany checks with wood colors named
 
 const std = @import("std");
-const botany = @import("../raster/botany.zig");
+const botany = @import("raster/botany.zig");
 const cli = @import("art").cli;
 const Grid = @import("art").Grid;
 const image_file = @import("image").file;

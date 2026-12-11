@@ -1,8 +1,8 @@
 //! the cannon's top shot frames: rings and moon
 
 const std = @import("std");
-const Canvas = @import("Canvas.zig");
-const fx = @import("fx.zig");
+const Canvas = @import("../Canvas.zig");
+const fx = @import("../fx.zig");
 
 const f = fx.f;
 const noise = fx.noise;

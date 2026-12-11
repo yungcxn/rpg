@@ -1,9 +1,7 @@
 //! debt: slow runtimes noted as tech debt against per command budgets
 
-// FIXME: the comment's first sentence repeats the //! line
-// debt: slow runtimes as tech debt. Budgets per command prefix in agent/budgets.json; a run
-// over its budget updates its entry in agent/debt.json (work.zig types) in place. Used by
-// gate.zig and hook.zig.
+// budgets per command prefix in agent/budgets.json; a run over its budget updates its entry in
+// agent/debt.json (work.zig types) in place. Used by gate.zig and hook.zig.
 // usage: zig run agent/tools/debt.zig -- <seconds> <command...>
 const std = @import("std");
 const Io = std.Io;

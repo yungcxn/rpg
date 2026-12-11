@@ -8,6 +8,7 @@ const png = @import("png");
 const image_file = @import("image").file;
 const cli = @import("art").cli;
 const Ctx = @import("Ctx.zig");
+const shell = @import("../shell.zig");
 
 const dark_luma = 0.3;
 
@@ -156,9 +157,7 @@ pub fn frame(
 pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     if (words.len < 2 or words.len > 3) return error.Usage;
     const strip = try image_file.read_png(ctx.io, ctx.arena, words[0]);
-    var size = std.mem.splitScalar(u8, words[1], 'x');
-    const cw = try cli.number(usize, size.next() orelse return error.Usage);
-    const ch = try cli.number(usize, size.next() orelse return error.Usage);
+    const cw, const ch = shell.size(usize, words[1]) catch return error.Usage;
     const max_specks = if (words.len == 3) try cli.number(usize, words[2]) else 0;
     const ground = try ground_of(ctx.arena, strip, cw);
     var worst: usize = 0;

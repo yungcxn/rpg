@@ -1,4 +1,4 @@
-; reference cycles for px churn (agent/tools/churn.zig): name, sheet under agent/reference,
+; reference cycles for px churn (agent/tools/px/churn.zig): name, sheet under agent/reference,
 ; rect x y w h, frames, median changed px per step (px churn --refs re-measures it). The bar is
 ; the median of these. Sprites of the player size (30 to 40 px tall) only: the 2 frame zelda3
 ; npc walks (23 px tall, 36 to 59 px) would pull it down.

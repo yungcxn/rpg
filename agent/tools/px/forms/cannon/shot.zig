@@ -3,7 +3,7 @@
 const std = @import("std");
 const Canvas = @import("../Canvas.zig");
 const fx = @import("../fx.zig");
-const top_shot = @import("../top_shot.zig");
+const top_shot = @import("top_shot.zig");
 const open = @import("open.zig");
 const hit_part = @import("hit.zig");
 

@@ -11,7 +11,7 @@ the answers in chat.
    after), more are all the options of one slot side by side, lettered a b c (the user
    2026-12-04: compare all on one page); the flip cycles them in one spot (f); tabs per
    facing. No form on the page: the user answers in chat ("1 b", "1 a c", "2 right").
-3. show: the review server (review.zig on agent/, 127.0.0.1:47320, started by the
+3. show: the review server (board.zig on agent/, 127.0.0.1:47320, started by the
    SessionStart hook) serves every page at /pages/<dir>/; a review entry in open.json names
    the page dir in its page field (the dir name alone) and the board links it. Never open
    firefox for the user (the user 2026-12-04: links on the board instead); in chat a line

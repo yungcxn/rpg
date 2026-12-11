@@ -19,8 +19,8 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
 
 - blender only builds and poses (debian's 5.2.3 has only eevee, which wants a gpu and
   anti aliases); agent/workfiles/blender/export.py writes posed triangles in sprite px, zig
-  rasterizes them (agent/tools/raster.zig): deterministic, no gpu, tested.
-- the raster (agent/tools/raster.zig has the consts): multi sampled coverage so 1 px details
+  rasterizes them (agent/tools/px/raster.zig): deterministic, no gpu, tested.
+- the raster (agent/tools/px/raster.zig has the consts): multi sampled coverage so 1 px details
   survive; the shade band holds from the previous frame (flicker), the root sits on a whole
   pixel; proxy normals shade a whole mass as one shape (without them every tuft got its own
   highlight).

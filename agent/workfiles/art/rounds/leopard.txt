@@ -186,7 +186,7 @@ mistakes: run 1 did not re-open agent/reference or catalog, faces from notes onl
   head not diffed across all frames in run 1; "bugged" output: cause unknown (sources silent).
 
 == round 9 (2026-12-06, opus, 7.52 usd, lane rpg-lanes/leopard9) ==
-- method (the user: "2 and 3"): A raster crisp option (agent/tools/raster/crisp.zig, off by
+- method (the user: "2 and 3"): A raster crisp option (agent/tools/px/raster/crisp.zig, off by
   default: factor 3, 3 tones per material, marks layer clusters, no orphans, closed outline);
   B round 7 swagger and boxer re-rastered (orphans 25 and 66 to 0, single px ink islands 16
   and 58 to 0, grade 100 but take 4 walk right 90, churn 120 to 173); C heads: 1, 2 showman 3d

@@ -72,7 +72,7 @@ every task:
    ! bash -ic 'cd ~/Documents/rpg && xgit "<terse message>"' 2>&1 | tail -3
    "proceed all" means take the stated recommendations and work to running code without stops.
 
-the agent folder: plain .txt, no markdown, 100 cols (linecap), only what costs time to find
+the agent folder: plain .txt, no markdown, 100 cols (textlint), only what costs time to find
 again. Lean files (hard rule): everything a session reads stays lean; old, done or superseded
 lines are deleted without fear (git keeps history); one fact in one place. Never cut what
 quality needs (decisions, verdicts, measurements, procedures). The code is the first source

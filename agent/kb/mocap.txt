@@ -10,7 +10,7 @@ Source and license (2026-11-29):
 - Downloads go to their own empty dir (untrusted data), never into the repo: bvh files in
   ~/Documents/mocap/cmu (the user keeps project data under ~/Documents, 2026-12-02).
 
-BVH (what agent/tools/bvh.zig relies on):
+BVH (what agent/tools/px/bvh.zig relies on):
 - HIERARCHY of ROOT / JOINT / End Site blocks with OFFSET and CHANNELS, then MOTION
   Frames: Frame Time: and one line of channel values per frame (cmu: 120 fps, y up,
   root has 6 channels, joints Zrotation Xrotation Yrotation).

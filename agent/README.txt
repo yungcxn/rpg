@@ -7,7 +7,7 @@ project:
 - dependencies: vulkan, glfw, libc. Nothing else.
 - tool language for agent/tools: zig std only. Exceptions (the user): python for blender
   only (agent/workfiles/blender/, 2026-11-30); lean 4 core for proofs (proofs/, 2026-12-02).
-- agent docs are plain .txt: no headings, bold, tables or backticks, 100 cols (linecap
+- agent docs are plain .txt: no headings, bold, tables or backticks, 100 cols (textlint
   checks). Only what costs time to find again; no history (that is the log).
 - the code is the first source of truth (the user 2026-12-05, permanent): what the code can
   say (structure, names, numbers, mechanics) it says, made clear by its names and layout;
@@ -15,7 +15,7 @@ project:
   procedures, plans), concise. A doc line restating code is cut, or the code is fixed so
   it explains itself.
 
-layout (the code says the rest; each .zig opens with one //! line, linecap checks):
+layout (the code says the rest; each .zig opens with one //! line, textlint checks):
 - src/engine/: the reusable base for any 2d top down game (module engine, kb/design.txt
   engine): the vulkan Renderer (Renderer/, its shaders/), frame.zig and input.zig (what the game
   hands it, what the window reports), cull.zig and daylight.zig, sheet/ (cells, strips),
@@ -89,7 +89,7 @@ always plays zig build run -Doptimize=ReleaseFast (kb/perf.txt build time decisi
 gates (all green before done): zig run agent/tools/gate.zig
 - runs in parallel, each step only when its inputs changed: zig build install test-quick (no
   check: install does the same analysis) when compiled files changed, zig fmt --check,
-  linecap, work lint, layers, the tests of changed agent tools, lake build only on proofs/ or
+  textlint, work lint, layers, the tests of changed agent tools, lake build only on proofs/ or
   tests/vectors/, px structure only on menu.png or px; then the lean vectors check, the
   headless golden run and its replay when src, assets or tests changed.
 - every test only in the commit hook (the user 2026-12-07): .githooks/pre-commit runs gate
@@ -124,28 +124,29 @@ Stop sends the agent back once per tree state when code changed and the gate has
 passed on it, and while a review page in agent/pages has no open.json entry (the user
 2026-12-05, pages were forgotten).
 
-tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.zig):
+tools (kb/design.txt agent/tools): the dev loop at the top (zig run agent/tools/<tool>.zig --
+..., test: zig test agent/tools/<tool>.zig; shell.zig the lib they share), the art in px/ (zig
+build px -- <cmd>), sound/ (refsound zig run, loud zig build loud).
 - decls: [--max-ms n] [--top n]: the rpg compile alone with --time-report (its own cache
   .zig-cache-decls), the slowest decls; exit 1 when one passes 2000 ms (a gate step, run alone
   after the parallel steps: beside them it measured their load).
 - perf: check|bless|show [--mode fast|debug] [--runs N]: builds both modes, runs the
   tests/perf scenes (ctl perf), compares to tests/perf/baseline.txt; gate --perf runs it.
 - gate: above. debt: <secs> <cmd>, notes a slow run by hand.
-- review: <dir> [port]: serves a dir on 127.0.0.1 (a path ending in / lists its subdirs; a
-  post to <path>/answer appends to <path>/answers.txt); the hook runs it for agent/ on 47320:
-  the board and every review page (agent/pages/<dir>/, git ignored; playbooks/review.txt).
-- board: agent/board/index.html (127.0.0.1:47320/board/index.html): open.json top to bottom
+- board: <dir>: serves a dir on 127.0.0.1:47320 (a path ending in / lists its subdirs; a
+  post to <path>/answer appends to <path>/answers.txt); the hook runs it for agent/: the
+  board and every review page (agent/pages/<dir>/, git ignored; playbooks/review.txt).
+  agent/board/index.html (127.0.0.1:47320/board/index.html): open.json top to bottom
   in its file order as next, future work, postponed (a card per job with its subs, a color
   per state, review pages as links), then done.jsonl's newest lines; it only reads them. The
   SessionStart hook opens it once when it was down.
 - work: lint | fmt | tree [--short] | done <id> <how> (a judged entry names "next: <id>" or
   "nothing to build") | now: the worklog (status below).
-- refsound: search <words> | fetch: real cc0 recordings to study (freesound api, the
+- sound/refsound: search <words> | fetch: real cc0 recordings to study (freesound api, the
   user's token in ~/.config/rpg/freesound.token, never printed); manifest
   agent/reference/sounds.txt (committed), files agent/reference/sounds/ (ignored).
-- kitframes: [names...]: the blender kit frames px page reads (r_<name>.txt, vampire looks,
-  werewolf levels) into agent/reference/kitframes (ignored).
-- linecap: lines over 100 cols, markdown in agent docs; exit 1 on hits.
+- textlint: lines over 100 cols, markdown in agent docs, merge markers, the //! line of every
+  .zig file; exit 1 on hits.
 - layers: src/game imports run one way by folder rank (kb/design.txt game folders); a gate
   step, exit 1 on an import above its rank.
 - ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless]
@@ -156,23 +157,26 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   view (F3 in game; boxes, senses, states) for shots with boxes on (kb/debug-view.txt).
 - px (zig build px -- <cmd>): pixel art on assets/sheet.png: get put view lint turn
   shape synth elevate film grade compose smear blade pose rot outline grow bladespec font
-  rakespec raster rasterize free shots pair diff churn page structure (playbooks/pixel-art.txt,
-  art.txt, 3d-pixel.txt). structure: islands and seams of a png region; naming wood colors adds
-  the botany checks (hole, pole, tip: agent/tools/raster/botany.zig, also in every px raster
-  render with bark); the gate runs it on the tree (assets/menu.png rows 0 to 470).
+  rakespec raster rasterize free shots pair diff churn page structure kitframes flora
+  (playbooks/pixel-art.txt, art.txt, 3d-pixel.txt). structure: islands and seams of a png
+  region; naming wood colors adds the botany checks (hole, pole, tip:
+  agent/tools/px/raster/botany.zig, also in every px raster render with bark); the gate runs
+  it on the tree (assets/menu.png rows 0 to 470).
   page <grid dir> <out dir> [name ...]: the review strips s_<name>.txt of the forms kits from
-  the blender kit frames r_<name>.txt (px view makes the png).
+  the blender kit frames r_<name>.txt (px view makes the png; drawn by px/forms/); kitframes
+  [names...] renders those r_<name>.txt (vampire looks, werewolf levels) into
+  agent/reference/kitframes (ignored).
   churn <strip --cell WxH | frames... | sheet --rect x,y,w,h --frames N | --refs>: changed px per
   frame step of a cycle, min, median, max; pass or over (exit 1) against the median of the
   reference cycles (kb/churn-refs.txt; numbers kb/art-grading.txt; playbooks/art.txt motion).
-- loud (zig build loud -- <file.raw> <rate> <channels> [secs]): rms, peak, silence, lufs,
+  flora patch | spikes | bend | front: flower patches from the user's heads, tall plant cells,
+  as px grids (agent/workfiles/art/flora/recipe.txt builds every flora grid, sheet.txt places
+  them).
+- sound/loud (zig build loud -- <file.raw> <rate> <channels> [secs]): rms, peak, silence, lufs,
   clicks. listen (zig build listen [-- <dir>]): tools/listen/scenes/*.txt and the clip files
   tools/listen/*.zig as wav clips (kb/audio.txt).
 - same_frame: the offscreen frame equals the window's, pixel for pixel (tests/ctl/
   same_frame.txt, a window once; --driver <icd json> for another vulkan driver).
-- flora (zig build flora -- <cmd>): patch | spikes | bend | front: flower patches from the
-  user's heads, tall plant cells, as px grids (agent/workfiles/art/flora/recipe.txt builds every
-  flora grid, sheet.txt places them).
 - blender: agent/workfiles/blender/export.py + one module per character (playbooks/3d-pixel.txt).
 
 status (agent/):
@@ -198,7 +202,7 @@ status (agent/):
   in tooling; a run beside a build shares the cpu: confirm a new slow entry alone).
 - taste.txt: the user's verdicts in their words (text: quotes).
 - json files are pretty printed, one field a line, so diffs stay small.
-- drafts/: raw outputs of old jobs that open entries point at (linecap skips them).
+- drafts/: raw outputs of old jobs that open entries point at (textlint skips them).
 - scratch/ (temporary files), pages/ (review pages) and handoff.txt (rules.txt) are git ignored.
 
 playbooks: next (the self-planning loop), art (every visual, the critic role, guards),

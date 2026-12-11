@@ -1,36 +1,29 @@
-//! review: a local page server for the user's visual choices
-// FIXME: named review, it serves the board and every page (the hook and README call it the
-// board): a name for what it is (pages or board_server); the comment's first sentence repeats
-// the //! line
+//! board: the local server of the board and the review pages (playbooks/review.txt)
 
-// review: a local server for the board and the review pages (playbooks/review.txt). Serves
-// one dir on 127.0.0.1 only (a path ending in / lists its subdirs); a post to <path>/answer
-// appends its body as one line to <path>/answers.txt for the agent to read.
-// usage: zig run agent/tools/review.zig -- <dir> [port]
+// serves one dir on 127.0.0.1 only (a path ending in / lists its subdirs); a post to
+// <path>/answer appends its body as one line to <path>/answers.txt for the agent to read.
+// usage: zig run agent/tools/board.zig -- <dir> (the hook starts it on agent/)
 const std = @import("std");
 const Io = std.Io;
 
-// FIXME: every caller passes 47320 (hook.zig board_port): the default is a second port no one
-// uses; one port constant the hook imports
-const default_port = 47321;
+pub const port = 47320;
 const max_body = 4096;
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
-    if (args.len < 2) fail("usage: review <page dir> [port]", .{});
-    const port = if (args.len > 2) try std.fmt.parseInt(u16, args[2], 10) else default_port;
+    if (args.len != 2) fail("usage: board <dir>", .{});
     var dir = Io.Dir.cwd().openDir(io, args[1], .{}) catch fail("no dir {s}", .{args[1]});
     defer dir.close(io);
 
     const addr = try Io.net.IpAddress.parseIp4("127.0.0.1", port);
     var server = try addr.listen(io, .{ .reuse_address = true });
-    std.debug.print("review: http://127.0.0.1:{d}/ serving {s}\n", .{ port, args[1] });
+    std.debug.print("board: http://127.0.0.1:{d}/ serving {s}\n", .{ port, args[1] });
     while (true) {
         const stream = try server.accept(io);
         defer stream.close(io);
-        serve(io, dir, stream) catch |err| std.debug.print("review: {s}\n", .{@errorName(err)});
+        serve(io, dir, stream) catch |err| std.debug.print("board: {s}\n", .{@errorName(err)});
     }
 }
 
@@ -70,7 +63,7 @@ fn serve(io: Io, dir: Io.Dir, stream: Io.net.Stream) !void {
         });
         defer sub.close(io);
         try append_answer(io, sub, body);
-        std.debug.print("review: answer {s}\n", .{body});
+        std.debug.print("board: answer {s}\n", .{body});
         return req.respond("ok", close);
     }
     if (req.head.method != .GET) return req.respond("", .{
@@ -244,7 +237,7 @@ fn mime(path: []const u8) []const u8 {
 }
 
 fn fail(comptime fmt: []const u8, args: anytype) noreturn {
-    std.debug.print("review: " ++ fmt ++ "\n", args);
+    std.debug.print("board: " ++ fmt ++ "\n", args);
     std.process.exit(2);
 }
 

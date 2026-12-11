@@ -98,7 +98,7 @@ load 8-14 on 20 cpus, one heavy slot, seconds from the shell clock):
   36 frames ok. The replay alone takes 1.0 s.
 
 lanes and the zig cache, 2026-12-06: a lane pointed at main's .zig-cache (ZIG_LOCAL_CACHE_DIR)
-missed on an identical file (linecap.zig 10.9 s against 0.005 s in its own cache): the key holds
+missed on an identical file (textlint.zig 10.9 s against 0.005 s in its own cache): the key holds
 the absolute path, so worktrees cannot share; every lane builds cold once.
 - fixed 2026-12-06: tile_empty reads the blob bytes again (sheet.blob_tile_empty, both atlases).
 

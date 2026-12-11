@@ -8,6 +8,7 @@
 // usage: zig run agent/tools/perf.zig -- check|bless|show [--mode fast|debug] [--runs N]
 //   check: exit 1 on a regression, bless: rewrites the lines of the modes run, show: numbers
 const std = @import("std");
+const shell = @import("shell.zig");
 const Io = std.Io;
 
 const scene_dir = "tests/perf";
@@ -61,8 +62,7 @@ pub fn median(runs: []const Numbers) Numbers {
     for (&out, 0..) |*o, i| {
         var col: [16]f32 = undefined;
         for (runs, 0..) |r, k| col[k] = r[i];
-        std.mem.sort(f32, col[0..runs.len], {}, std.sort.asc(f32));
-        o.* = col[runs.len / 2];
+        o.* = shell.median(f32, col[0..runs.len]);
     }
     return out;
 }
@@ -92,22 +92,6 @@ pub fn parse_baseline_line(line: []const u8) ?BaseLine {
     var fake: [256]u8 = undefined;
     const body = std.fmt.bufPrint(&fake, "perf {s}", .{it.rest()}) catch return null;
     return .{ .mode = mode, .scene = scene, .n = parse_line(body) orelse return null };
-}
-
-const Ran = struct { ok: bool, text: []const u8 };
-
-// FIXME: split a command string on spaces, run, join stdout and stderr: gate.zig run, decls.zig
-// and same_frame.zig run_ctl do it again: one runner the tools share
-fn run_text(io: Io, gpa: std.mem.Allocator, cmd: []const u8) !Ran {
-    var argv: std.ArrayList([]const u8) = .empty;
-    var it = std.mem.tokenizeScalar(u8, cmd, ' ');
-    while (it.next()) |a| try argv.append(gpa, a);
-    const r = try std.process.run(gpa, io, .{
-        .argv = argv.items,
-        .stdout_limit = .limited(1 << 22),
-    });
-    const ok = r.term == .exited and r.term.exited == 0;
-    return .{ .ok = ok, .text = try std.mem.concat(gpa, u8, &.{ r.stdout, r.stderr }) };
 }
 
 fn scenes(io: Io, gpa: std.mem.Allocator) ![]const []const u8 {
@@ -159,9 +143,9 @@ pub fn main(init: std.process.Init) !void {
     const names = try scenes(io, gpa);
     for (modes) |mode| {
         if (only) |o| if (!std.mem.eql(u8, o, mode.name)) continue;
-        const built = try run_text(io, gpa, mode.build);
+        const built = try shell.run(io, gpa, mode.build);
         if (!built.ok) {
-            try out.print("FAIL build {s}\n{s}\n", .{ mode.name, built.text });
+            try out.print("FAIL build {s}\n{s}\n", .{ mode.name, built.out });
             std.process.exit(1);
         }
         for (names) |scene| {
@@ -172,13 +156,13 @@ pub fn main(init: std.process.Init) !void {
                     "zig run agent/tools/ctl.zig -- --launch --offscreen @{s}/{s}.txt",
                     .{ scene_dir, scene },
                 );
-                const r = try run_text(io, gpa, cmd);
-                var lines = std.mem.splitScalar(u8, r.text, '\n');
+                const r = try shell.run(io, gpa, cmd);
+                var lines = std.mem.splitScalar(u8, r.out, '\n');
                 got_runs[k] = while (lines.next()) |l| {
                     if (parse_line(l)) |n| break n;
                 } else {
                     try out.print("FAIL {s} {s}: no perf line\n{s}\n", .{
-                        mode.name, scene, r.text,
+                        mode.name, scene, r.out,
                     });
                     std.process.exit(1);
                 };

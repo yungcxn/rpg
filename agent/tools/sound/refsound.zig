@@ -1,13 +1,13 @@
 //! refsound: real recordings to study beside the synth sounds
 
-// refsound: real recordings to study beside the synth sounds (never shipped), by the
-// freesound api with the user's token (~/.config/rpg/freesound.token, never printed).
+// never shipped; by the freesound api with the user's token (~/.config/rpg/freesound.token, never
+// printed).
 //   search <words...>: cc0 sounds for the words (id, seconds, author, name)
 //   fetch: every line of agent/reference/sounds.txt as agent/reference/sounds/<id>.ogg (the
 //   hq ogg preview); a line's sha256 "-" is filled in on the first fetch, later fetches
 //   must match it
 // manifest line: <id> <sha256 or -> <license> <author> <name...>
-// usage: zig run agent/tools/refsound.zig -- search|fetch ...
+// usage: zig run agent/tools/sound/refsound.zig -- search|fetch ...
 const std = @import("std");
 const Io = std.Io;
 
