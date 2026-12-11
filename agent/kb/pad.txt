@@ -24,7 +24,7 @@ whys
 - the newest press wins the device (glyphs); only drawing reads it, so the sim, recordings
   and goldens are the same with either device.
 - testing without a pad: ctl pad [off|<button|axis=v>..] injects a fake pad;
-  tests/live/golden.txt ends with a pad block (controls_pad golden, a tap roll, a held run).
+  tests/ctl/golden.txt ends with a pad block (controls_pad golden, a tap roll, a held run).
 
 decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
 pad (the user 2026-12-03: "ps4/5 controller support ... use a setup that is most intuitive

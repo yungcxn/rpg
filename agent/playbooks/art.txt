@@ -116,7 +116,7 @@ agent/workfiles/art/rounds/<asset>.txt
 - zig build px -- grade <area|grid> <cw> <ch> [ground] 90 [props]: must pass 90 (catches
   technique: outline, noise, pillow, lumps, volume drift, stiff frames; not ideas).
   zig build test holds every catalog strip at or over its score in
-  tests/golden/grades.txt (-Dbless after a look).
+  tests/grades/floors.txt (-Dbless after a look).
 - self critique, a score 1-5 each, fix anything under 4: reads at 1x on grass; poses
   intentional and distinct; arcs and spacing; weight and volume; clean pixels; style
   match next to the user's art.

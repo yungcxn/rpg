@@ -308,6 +308,33 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
         .imports = &art_imports,
     });
+    // -Dbless: the scenario and grade tests rewrite their golden files and floors instead
+    const test_options = b.addOptions();
+    const bless = b.option(bool, "bless", "Rewrite tests/golden from this run") orelse false;
+    test_options.addOption(bool, "bless", bless);
+    test_options.addOptionPathUntracked("golden_dir", b.path("tests/golden"));
+    test_options.addOptionPathUntracked("grades_dir", b.path("tests/grades"));
+    // the headless scenario runner (tests/runner.zig): the scenario tests and zig build listen
+    const runner = b.createModule(.{
+        .root_source_file = b.path("tests/runner.zig"),
+        .imports = &.{
+            .{ .name = "sim", .module = sim },
+            .{ .name = "engine", .module = engine },
+        },
+    });
+    const test_options_mod = test_options.createModule();
+    runner.addImport("test_options", test_options_mod);
+    // today's ambience as wav clips to listen to: zig build listen [-- <dir>] (tools/listen.zig)
+    const listen_mod = b.createModule(.{
+        .root_source_file = b.path("tools/listen.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{
+            .{ .name = "sim", .module = sim },
+            .{ .name = "engine", .module = engine },
+            .{ .name = "runner", .module = runner },
+        },
+    });
     const scenario_tests_mod = b.createModule(.{
         .root_source_file = b.path("tests/root.zig"),
         .target = target,
@@ -316,24 +343,11 @@ pub fn build(b: *std.Build) void {
             .{ .name = "sim", .module = sim },
             .{ .name = "engine", .module = engine },
             .{ .name = "art", .module = art },
+            .{ .name = "runner", .module = runner },
+            .{ .name = "listen", .module = listen_mod },
         },
     });
-    // -Dbless: the scenario tests rewrite their golden files instead of checking them
-    const test_options = b.addOptions();
-    const bless = b.option(bool, "bless", "Rewrite tests/golden from this run") orelse false;
-    test_options.addOption(bool, "bless", bless);
-    test_options.addOptionPathUntracked("golden_dir", b.path("tests/golden"));
-    scenario_tests_mod.addOptions("test_options", test_options);
-    // today's ambience as wav clips to listen to: zig build listen [-- <dir>] (tests/listen.zig)
-    const listen_mod = b.createModule(.{
-        .root_source_file = b.path("tests/listen.zig"),
-        .target = target,
-        .optimize = optimize,
-        .imports = &.{
-            .{ .name = "sim", .module = sim },
-            .{ .name = "engine", .module = engine },
-        },
-    });
+    scenario_tests_mod.addImport("test_options", test_options_mod);
     // FIXME: four copies of one on demand tool step (listen, px, flora, loud): exe, install,
     // run, setCwd, addPassthruArgs, step; one helper (name, root, imports, help text)
     const listen = b.addExecutable(.{ .name = "listen", .root_module = listen_mod });
@@ -342,7 +356,7 @@ pub fn build(b: *std.Build) void {
     run_listen.setCwd(b.path("."));
     run_listen.addPassthruArgs();
     run_listen.has_side_effects = true;
-    b.step("listen", "Ambience clips as wav, see tests/listen.zig").dependOn(&run_listen.step);
+    b.step("listen", "Ambience clips as wav, see tools/listen.zig").dependOn(&run_listen.step);
     // where each blade frame went in the pack (tools/derive/bladepack.zig, kb/blade-atlas.txt)
     for ([_]*std.Build.Module{ sim_host, game, sim }) |m| {
         m.addAnonymousImport("blade_pack", .{ .root_source_file = pack_bin });
@@ -400,7 +414,7 @@ pub fn build(b: *std.Build) void {
     const loud_step = b.step("loud", "Loudness of a raw recording, see agent/tools/loud.zig");
     loud_step.dependOn(&run_loud.step);
 
-    // the gate runs test-quick; the full set (test-quick, the explorer shards, the exhaustive
+    // the gate runs test-quick; the full set (test-quick, the walk shards, the exhaustive
     // walks optimized) runs in the commit hook through gate --full (the user 2026-12-07)
     const test_step = b.step("test", "Run all tests (the commit hook's gate --full)");
     const quick_step = b.step("test-quick", "The gate's tests: all but the exhaustive walks");
@@ -429,23 +443,22 @@ pub fn build(b: *std.Build) void {
         const t = b.addTest(.{ .root_module = mod });
         quick_step.dependOn(&b.addRunArtifact(t).step);
     }
-    // exhaustive state exploration (tests/explore.zig): optimized, safety checks kept, in three
-    // shards side by side: the two longest walks alone, the rest (they skip there) in the third
+    // the exhaustive walks (tests/walks.zig): optimized, safety checks kept, in three shards
+    // side by side: the two longest walks alone, the rest (they skip there) in the third
     const heavy_walks = [_][]const u8{ "player logic: ", "mob logic: " };
     for ([_]?[]const u8{ null, heavy_walks[0], heavy_walks[1] }) |walk| {
-        const explore_options = b.addOptions();
-        // FIXME: heavy_apart is true in the shard that skips the heavy walks: skip_heavy says it
-        explore_options.addOption(bool, "heavy_apart", walk == null);
-        const explore_mod = b.createModule(.{
-            .root_source_file = b.path("tests/explore.zig"),
+        const walk_options = b.addOptions();
+        walk_options.addOption(bool, "skip_heavy", walk == null);
+        const walks_mod = b.createModule(.{
+            .root_source_file = b.path("tests/walks.zig"),
             .target = target,
             .optimize = .ReleaseSafe,
             .imports = &.{.{ .name = "sim", .module = sim }},
         });
-        explore_mod.addOptions("explore_options", explore_options);
+        walks_mod.addOptions("walk_options", walk_options);
         const filters: []const []const u8 = if (walk) |w| &.{w} else &.{};
-        const explore = b.addTest(.{ .root_module = explore_mod, .filters = filters });
-        test_step.dependOn(&b.addRunArtifact(explore).step);
+        const walk_tests = b.addTest(.{ .root_module = walks_mod, .filters = filters });
+        test_step.dependOn(&b.addRunArtifact(walk_tests).step);
     }
     // the exhaustive walks (src/engine/dev/exhaustive.zig, tests named "exhaustive: ") in release
     // safe beside the debug build: minutes in debug, seconds optimized; filtered, as llvm

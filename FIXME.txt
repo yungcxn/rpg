@@ -6,7 +6,4 @@ FIXME: images are handled in four places: tools/png.zig (the codec, at the tools
 tools/art/image_file.zig (files around it), agent/tools/gif.zig and the game's ppm shots
 (src/game/main.zig FIXME), with tools/art/palette_rgba.zig and tools/sheet.zig color_index as
 two palette lookups: one image module in tools/art/ (png, gif, files, palette lookup)
-FIXME: three homes for tools (tools/ build steps and the art lib, agent/tools/ dev tools,
-tests/listen.zig a wav renderer among the tests): listen moves to tools/ like sfx and derive
-(tests/FIXME.txt), and the libs at agent/tools top that only px uses go under px
-(agent/tools/FIXME.txt)
+FIXME: the libs at agent/tools top that only px uses go under px (agent/tools/FIXME.txt)

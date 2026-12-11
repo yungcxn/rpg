@@ -71,6 +71,10 @@ code and agent work:
   mobs forms world; the engine keeps Sounds), speakers.zig and speech.zig, calls in ambience/;
   view/ flat (no scene/), grouped player/ mobs/ ui/ world/ fight/; fight/ flat, its per
   weapon files in fight/weapons/; the text chain art/font, ui/text, view/ui/text.
+  tests/ (q and a 2026-12-11, cx-st-tests, confirmed): only tests; scene folders named for
+  their runner (sim/ ctl/ perf/); zig build listen is a tool: tools/listen.zig, the clip files
+  and scenes in tools/listen/; the grade floors in tests/grades/; every walk sim reaches in
+  tests/walks/ (walk is the word, not explore).
   Ready means the folder and its rule (a new kind is a file there plus its Target arm), never
   empty abstraction code.
 - engine (the user 2026-12-11): src/engine is the reusable base for any 2d top down game, not
@@ -188,7 +192,7 @@ combat:
 
 - a full modern soulslike overhaul, stamina, i frames on rolls, hit stop and shake kept
   subtle ("dont exaggerate"), rich but readable juice (2026-11-29); numbers live in the
-  comptime table, src/game/fight/combat.zig (stamina, ticks, mana, hit stop), and tests/explore.zig.
+  comptime table, src/game/fight/combat.zig (stamina, ticks, mana, hit stop), and tests/walks.zig.
 - moves are a comptime table, a weapon class its deltas on a shared archetype flattened at
   comptime, a Form (human, wolf, cyborg, vampire, leopard) is data (m1 architecture B,
   2026-12-03); all classes get full move sets from the start; classes: rusty sword,

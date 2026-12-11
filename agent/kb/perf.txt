@@ -91,7 +91,7 @@ load 8-14 on 20 cpus, one heavy slot, seconds from the shell clock):
 - test binaries: zig build install test builds ten test artifacts plus rpg and listen in
   parallel (debug compile: the game test 1 m, scenarios 19 s, explore 14 s, the rest 0.5-23 s);
   the wall of 109 s is the game compile. One root test binary would save cpu, not wall: kept.
-- golden: ctl --launch --headless @tests/live/golden.txt took 28 s (1617 script steps paced at
+- golden: ctl --launch --headless @tests/ctl/golden.txt took 28 s (1617 script steps paced at
   60 ticks a second; the frames are cheap). Control.due_ticks (src/game/dev/control.zig) now runs
   a paused step's ticks at once in a windowless run (headless, offscreen); a window keeps
   real time. 2026-12-06, alone: 28 s down to 1.4 s, 36 images and captures unchanged, replay

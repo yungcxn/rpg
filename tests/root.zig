@@ -3,15 +3,16 @@
 const std = @import("std");
 const sim = @import("sim");
 const engine = @import("engine");
-const runner = @import("runner.zig");
-const verify = @import("verify.zig");
+const runner = @import("runner");
+const verify = runner.verify;
+const listen = @import("listen");
 
 fn scenario(comptime name: []const u8) !void {
-    const script = @embedFile("scenarios/" ++ name ++ ".txt");
+    const script = @embedFile("sim/" ++ name ++ ".txt");
     try runner.check(name, script, @embedFile("golden/" ++ name ++ ".txt"));
 }
 
-// FIXME: 19 hand written three line tests, one per scenarios/*.txt: a new scenario file is
+// FIXME: 19 hand written three line tests, one per sim/*.txt: a new scenario file is
 // silently untested until a test is added. One comptime list of names walked by inline for
 // (or the build handing the folder's listing in), and a check that every file is listed
 test "scenario walk_run" {
@@ -99,7 +100,7 @@ test "clear places sit within 5 lu of each other" {
     var quietest: f32 = 0;
     var loudest: f32 = -100;
     inline for (clips) |name| {
-        const outcome = try runner.run(gpa, name, @embedFile("listen/" ++ name ++ ".txt"));
+        const outcome = try runner.run(gpa, name, listen.scene(name));
         defer gpa.free(outcome.trace);
         defer gpa.free(outcome.places);
         const key = "lufs=";

@@ -116,7 +116,7 @@ the werewolf's kit (lane wolf-sound, 2026-12-04; src/game/audio/kit.zig, kb/morp
 - wolf: steps 3 semitones down at gain 150 under a paw layer (pad 110 -> 70 hz triangle,
   what the ground adds, the rear paw 12 ms later at 0.65 and 0.88x): four paws step 1.5x as
   often as two feet, so each footfall sits 2 db under the human's and a walk matches the
-  human's walk (grass -28.7 vs -28.4, path -25.9 vs -25.9 lufs, tests/wolf.zig clips).
+  human's walk (grass -28.7 vs -28.4, path -25.9 vs -25.9 lufs, tools/listen/wolf.zig clips).
   a sound with a layer plays at gain 180 (dash, maul, dummy, bush); leap (roll -7
   semitones) and landing (thud) at 70; the crouch growl 160, the charge growl 200 every 30
   ticks +10/256 up to +40.
@@ -163,7 +163,7 @@ texture variance (the user 2026-12-04: the fire like sound "overused, i hear it 
 - a voice (roar, growl, a creature's call) needs a mouth: the synth's formants (two band
   passes, hz and formant_q) and breath (noise share) make vowels; without them a throat is
   a buzz and reads as a whoosh under other sounds (round 5, 2026-12-04). Judge a new sound
-  alone first (tests/wolf.zig solos), then in its clip.
+  alone first (tools/listen/wolf.zig solos), then in its clip.
 - hiss hides from the meters (the roar, 2026-12-04, after rounds 3-6 the user still heard
   "a brush like sound"): synth.zig's chest passed the breath mix (white noise at the
   sample rate) unfiltered beside the mouth; the roar measured brightness 0.73, as bright

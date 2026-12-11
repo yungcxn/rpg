@@ -146,7 +146,7 @@ at character scale: not measured.
   so places are found by sight.
 
 
-procedure for a map change: scenarios teleport to fixed tiles (tests/scenarios/*.txt, e.g.
+procedure for a map change: scenarios teleport to fixed tiles (tests/sim/*.txt, e.g.
 ambience tp 40 30, tp 48 14): check them; every golden image changes: one planned bless round;
 world tests: every road end meets a road, a door or the map edge, the places stay reachable,
 the commonest color under about 45 % of a view.

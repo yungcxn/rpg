@@ -1,4 +1,4 @@
-# golden for tests/scenarios/night.txt: the state every 60 ticks and at the end, then the sound (headless mix)
+# golden for tests/sim/night.txt: the state every 60 ticks and at the end, then the sound (headless mix)
 # intended? rewrite the golden files: zig build test -Dbless
 tick=60 hour=18.57 x=580.0 y=432.0 tile=36,28 dir=left mode=walk move=light1 weapon=hedgecutter mana=100.0 wolf=0 wolf_time=2400 frame=1 cam=428.0,358.0 view=320.0,180.0 paused=1 held=4 talk=-1 hand=- bag=0 hp=6 stamina=100.0
 tick=120 hour=18.63 x=520.0 y=432.0 tile=33,28 dir=left mode=walk move=light1 weapon=hedgecutter mana=100.0 wolf=0 wolf_time=2400 frame=3 cam=368.0,358.0 view=320.0,180.0 paused=1 held=4 talk=-1 hand=- bag=0 hp=6 stamina=100.0

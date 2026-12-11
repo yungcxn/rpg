@@ -214,5 +214,4 @@ test {
     _ = Homesick;
     _ = Rewind;
     _ = @import("test_cards.zig");
-    _ = @import("walk_cards.zig");
 }

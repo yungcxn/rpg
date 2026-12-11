@@ -52,12 +52,14 @@ layout (the code says the rest; each .zig opens with one //! line, linecap check
   src/game/world/overworld/map.zig at run time (map checks fail its run, so the build) and
   writes the overworld the game reads at comptime (overworld.zig). A map edit costs about 1 s
   of tool compile.
-- tests/: each file's header says it; scenarios/*.txt, live/*.txt (frame checks; golden.txt on
-  lavapipe: golden/img/<name>.png plus the frame's render input golden/frames/<name>.bin; ctl
-  --launch --headless replay renders those captures alone against the images).
+- tests/: only tests, each file's header says it; a scene folder per runner: sim/ (runner.zig,
+  headless, goldens in golden/), ctl/ (the live game; golden.txt on lavapipe: golden/img/
+  <name>.png plus the frame's render input golden/frames/<name>.bin; ctl --launch --headless
+  replay renders those captures alone against the images), perf/ (agent/tools/perf.zig);
+  grades/ the ratchet floors of grades.zig; walks/ every exhaustive walk sim reaches.
 - proofs/: lean 4 models and theorems, Vectors.lean writes tests/vectors/ (verify.txt).
 - goldens: zig build test -Dbless rewrites tests/golden/*.txt; ctl --launch --headless
-  --arg --bless @tests/live/golden.txt rewrites the images and captures (--arg --capture:
+  --arg --bless @tests/ctl/golden.txt rewrites the images and captures (--arg --capture:
   only captures whose image still matches). Look at the diff first. Image red with the
   capture same is a renderer change, a capture diff (fields named) a game change.
 
@@ -76,7 +78,7 @@ format. Measure first: zig build --time-report (webui on loopback).
 
 verify (the user 2026-12-05, permanent): every logic change is verified per
 playbooks/verify.txt before it counts as done: lean wherever zig tests do not hold (unbounded
-input), the explorer or comptime only for finite logic walked whole.
+input), a walk (tests/walks/) or comptime only for finite logic walked whole.
 
 play: zig build run is a debug build (vulkan validation layers on, safety checks); the user
 always plays zig build run -Doptimize=ReleaseFast (kb/perf.txt build time decisions).
@@ -88,7 +90,7 @@ gates (all green before done): zig run agent/tools/gate.zig
   tests/vectors/, px structure only on menu.png or px; then the lean vectors check, the
   headless golden run and its replay when src, assets or tests changed.
 - every test only in the commit hook (the user 2026-12-07): .githooks/pre-commit runs gate
-  --gpu --full (zig build test: test-quick plus the explorer in three shards and the
+  --gpu --full (zig build test: test-quick plus tests/walks.zig in three shards and the
   exhaustive walks optimized), skipped when the tree is unchanged since a full green; on with
   git config core.hooksPath .githooks. A test walking every state calls
   src/engine/dev/exhaustive.zig optimized_only() and its name starts "exhaustive: " (kb/perf.txt
@@ -110,7 +112,7 @@ gates (all green before done): zig run agent/tools/gate.zig
   window once, then offscreen) proves both draw the same pixels.
 - prints one line per step and the tail of a failure; green writes the stamp the Stop
   hook checks. Over budget (budgets.json): a debt entry by itself.
-- never run tests/live/stress.txt or big stress loads unless the user asks (a heavy run
+- never run tests/ctl/stress.txt or big stress loads unless the user asks (a heavy run
   crashed the user's system, 2026-11-28).
 
 hooks (.claude/settings.json, agent/tools/hook.zig): SessionStart prints work tree --short,
@@ -160,8 +162,9 @@ tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.
   frame step of a cycle, min, median, max; pass or over (exit 1) against the median of the
   reference cycles (kb/churn-refs.txt; numbers kb/art-grading.txt; playbooks/art.txt motion).
 - loud (zig build loud -- <file.raw> <rate> <channels> [secs]): rms, peak, silence, lufs,
-  clicks. listen (zig build listen [-- <dir>]): tests/listen/*.txt as wav clips (kb/audio.txt).
-- same_frame: the offscreen frame equals the window's, pixel for pixel (tests/live/
+  clicks. listen (zig build listen [-- <dir>]): tools/listen/scenes/*.txt and the clip files
+  tools/listen/*.zig as wav clips (kb/audio.txt).
+- same_frame: the offscreen frame equals the window's, pixel for pixel (tests/ctl/
   same_frame.txt, a window once; --driver <icd json> for another vulkan driver).
 - flora (zig build flora -- <cmd>): patch | spikes | bend | front: flower patches from the
   user's heads, tall plant cells, as px grids (agent/workfiles/art/flora/recipe.txt builds every
@@ -195,7 +198,7 @@ status (agent/):
 - scratch/ (temporary files), pages/ (review pages) and handoff.txt (rules.txt) are git ignored.
 
 playbooks: next (the self-planning loop), art (every visual, the critic role, guards),
-3d-pixel, pixel-art (sheet facts, normals, elevation), sound, verify (explorer, lean,
+3d-pixel, pixel-art (sheet facts, normals, elevation), sound, verify (walks, lean,
 fuzz), ideas, play-test, zig-upgrade.
 
 kb: lean, design (the user's decisions, hard rules), directions, references (picks per asset from

@@ -1,0 +1,54 @@
+# the day's effects change the frame (run: ctl --launch --offscreen @tests/ctl/day_fx.txt). morning near the sunflowers and the tree:
+# sun shadows and cloud shadows must darken the frame, wind must move pixels. measured
+# 2026-11-28: shadows 8.0% changed, luma 0.628 -> 0.614; clouds 17.3%, luma -> 0.584
+pause
+clock 8
+tp 38 27
+fx clouds off
+fx wind off
+fx shadows off
+step 2
+probe
+fx shadows on
+step 2
+probe
+# 1280x720 offscreen: 0.641 -> 0.624; the old window, 1276x698, read 0.614 (2026-12-05)
+expect diff>5 luma<0.63
+fx clouds on
+step 2
+probe
+expect diff>10 luma<0.6
+# wind: the same paused tick without and with wind, only the wind moves pixels (0.65%)
+fx clouds off
+fx wind off
+step 2
+probe
+fx wind on
+probe
+expect diff>0.1
+# a tree just left of the view still throws its evening shadow in (it reached in only partly
+# while shadows were found on screen): the side strips darken, 0.616 -> 0.581 (2026-11-28),
+# -> 0.598 since flat shadow light stopped stippling (2026-11-29)
+clock 18.5
+tp 56 24
+fx shadows off
+step 2
+probe
+fx shadows on
+step 1
+probe
+expect diff>5 edge<0.607
+# terrain: the slate cottage (a stamp with heights from its render, its plateau moved
+# east in 2026-12-03) throws its morning shadow west over the sand (assets/elevation.png).
+# shadows on change 9.9% here, 2.6% without the house's blocks (2026-12-03; the plateau
+# spot was 17.3% and 8.3%, 2026-11-29)
+clock 9
+fx clouds off
+tp 21 13
+fx shadows off
+step 2
+probe
+fx shadows on
+step 1
+probe
+expect diff>6

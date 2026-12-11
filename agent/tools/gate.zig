@@ -22,7 +22,7 @@ const full_stamp_path = ".zig-cache/agent-gate-full";
 const tail_lines = 40;
 
 // every gate runs test-quick; --full (the commit hook, .githooks/pre-commit) runs test: the
-// explorer shards and the exhaustive walks too (the user 2026-12-07)
+// walk shards (tests/walks.zig) and the exhaustive src tests too (the user 2026-12-07)
 const build = "zig build install test-quick";
 const full_build = "zig build install test";
 // one comptime decl past 2 s fails the gate (agent/tools/decls.zig)
@@ -38,7 +38,7 @@ const structure = [_][]const u8{
     "zig build px -- structure assets/menu.png 0 0 960 720 13 15",
     "zig build px -- structure assets/menu.png 0 0 960 470 13 15 wood 2 5 leaf 6 8 9 edge 1 3",
 };
-const golden = "zig run agent/tools/ctl.zig -- --launch --headless @tests/live/golden.txt";
+const golden = "zig run agent/tools/ctl.zig -- --launch --headless @tests/ctl/golden.txt";
 const replay = "zig run agent/tools/ctl.zig -- --launch --headless replay";
 const perf_check = "zig run agent/tools/perf.zig -- check";
 const lake = "~/.elan/bin/lake -d proofs build";
@@ -187,7 +187,7 @@ fn plan(
     const second = cmds.items.len;
     if (o.gpu) for (gpu_live) |name| try cmds.append(arena, try std.fmt.allocPrint(
         arena,
-        "zig run agent/tools/ctl.zig -- --launch --offscreen @tests/live/{s}.txt",
+        "zig run agent/tools/ctl.zig -- --launch --offscreen @tests/ctl/{s}.txt",
         .{name},
     ));
     return .{ .cmds = cmds, .parallel = parallel, .second = second };

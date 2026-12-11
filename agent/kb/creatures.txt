@@ -24,7 +24,7 @@ art: three facings each (a charge toward the camera barely moves side only): bul
 frames (robot.py), pike ~33 (new rig). Riskiest: the bull's charge facing down (roll timing
 reads from it): prove it on a review page first.
 
-measured (ReleaseSafe explorer, tests/explore.zig): grazer 73962 states 0.4 s; hp 10 poise 3
+measured (ReleaseSafe explorer, tests/walks.zig): grazer 73962 states 0.4 s; hp 10 poise 3
 rest 90 on its 166 timer states 351k 4.2 s, on 350 timer states 946k 12.6 s (242 MB queue):
 states ~ timers x hp x (1 + (poise - 1) x rest), so rows need the refill abstraction (built
 2026-12-03); crab 2759 states 64 ms (rest and hp pinned), collie alone 1039 (the herd branch
