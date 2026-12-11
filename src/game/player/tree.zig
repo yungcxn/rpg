@@ -149,8 +149,8 @@ pub const twigs = blk: {
     break :blk out;
 };
 
-/// a weapon's blade level (kb/design.txt blade levels): 1, 2 with its rule node, 3 with its second;
-/// a weapon without a twig stays 1
+/// a weapon's blade level (kb/design/weapons.txt blade levels): 1, 2 with its rule node, 3 with its
+//second; / a weapon without a twig stays 1
 pub fn blade_level(self: *const Tree, class: Weapon) u2 {
     return 1 + @as(u2, @intFromBool(self.has_class_rule(class))) +
         @intFromBool(self.has_class_art(class));

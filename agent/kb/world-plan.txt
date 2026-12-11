@@ -136,7 +136,7 @@ at character scale: not measured.
   its own scale of detail, so the eye never meets a flat plane.
 - motion everywhere and small: sway rolling in waves, petals and fluff on gusts, water
   shimmer, smoke from a chimney, birds lifting off wires, insects over flowers (love in the
-  detail: kb/design.txt).
+  detail: kb/design/world.txt).
 - light: the sun shadows of many props give texture; windows warm at night with a light
   pool on the ground; lamps along the road; dappled shade under crowns.
 - sound tied to place: bees near flowers, frogs and reeds at the pond, a creak at the barn,

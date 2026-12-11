@@ -1,7 +1,7 @@
 //! shots in flight: every projectile of the player and the mobs, one kind table
 
 // a kind says how its shots fly and what a hit does; a shot runs its kind's speed curve, one
-// speed a tick, and is spent after the last (kb/design.txt shots)
+// speed a tick, and is spent after the last (kb/design/combat.txt shots)
 const std = @import("std");
 const sfx = @import("../../audio/sfx.zig");
 const particles = @import("../../fx/particles.zig");
@@ -22,7 +22,8 @@ pub const Side = enum(u1) { player, mob };
 pub const Kind = enum(u8) {
     // the moon sword's level 3 heavy: a slow wide slash slowing every body it passes
     moon,
-    // the mist a moon sword swing leaves (kb/design.txt moon sword): level 1 thin, then full
+    // the mist a moon sword swing leaves (kb/design/weapons.txt moon sword): level 1 thin, then
+    // full
     mist_thin,
     mist,
     // Back To Ashes' inferno bomb: lobbed a short way, it bursts where it comes down

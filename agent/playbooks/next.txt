@@ -4,8 +4,8 @@ session start (the hook prints work tree --short, debt, the last done lines):
 1. review subjobs are what the user looks at: offer them when the user can judge; a stale
    one (its subject changed) is reshot or dropped.
 2. a decision is asked at once in chat (each self contained with options and a
-   recommendation; grep kb/design.txt hard rules first); until answered it is a waits
-   entry; the answer goes to kb/design.txt (decision, date, why), then work done on it.
+   recommendation; kb/hard-rules.txt first); until answered it is a waits entry; the answer
+   goes to kb/design/<system>.txt (decision, date, why), then work done on it.
 
 jobs and subjobs (the user 2026-12-09: bigger jobs, fewer and less scattered; "end what has
 been started"): a job is one feature with everything it must reach (code, art, sounds, tree,
@@ -26,7 +26,7 @@ needs first); its design decisions asked at once as above, then work.
 plan (look ahead, the user 2026-12-07: "think about upcoming doings and form them into jobs,
 directly rank them"): at session start after the review pass, after every verdict or decision,
 and when next runs dry.
-1. collect what is coming: new verdicts and decisions (taste.txt, design.txt), notes naming a
+1. collect what is coming: new verdicts and decisions (taste.txt, kb/design/), notes naming a
    next step, kb plans (combat-plan, forms-plan, features, world-plan) and agent/drafts not
    yet in open.json.
 2. form jobs: one feature a job; every part it must reach is a subjob: tree nodes and words,
@@ -42,8 +42,8 @@ session; a begun job is finished whole before another starts (begun sorts it fir
 0. sync the worklog first, before starting a job (mandatory, the user 2026-12-07/09: quick and
    clean, minutes not a project): drop jobs or subjobs already done or out of scope (work done
    <id> dropped), merge duplicates into one job, move strays into their feature's job, settle
-   conflicting ones (the newer decision wins, kb/design.txt), fix wrong after lists; anything
-   unclear is one question, never a stop.
+   conflicting ones (the newer decision wins, kb/design/<system>.txt), fix wrong after lists;
+   anything unclear is one question, never a stop.
 After every step the subjob's state and notes are updated (running while the session works
 on it); a finished one is ticked by work done <id> <how>.
 1. plan in the planner role, a few lines; matching playbook (art, sound, verify, 3d-pixel).

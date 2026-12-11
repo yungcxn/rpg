@@ -143,7 +143,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
     }
 }
 
-// gain: the damage the hone and the blade level add, taken but never felt (kb/design.txt hit
+// gain: the damage the hone and the blade level add, taken but never felt (kb/design/combat.txt hit
 // feel): stop, shake and flash read the move's own
 pub fn hit_dummy(self: *Game, side: i8, damage: u8, gain: u8) void {
     const d = self.world.dummy;
@@ -279,7 +279,7 @@ fn guard_break(self: *const Game, i: usize, breaks: bool, poise: u8) u8 {
     return @max(poise, self.mobs.poise[i], holds);
 }
 
-// Hedge wall, the Hedgecutter's level 3 perk (kb/design.txt class perks)
+// Hedge wall, the Hedgecutter's level 3 perk (kb/design/weapons.txt class perks)
 // FIXME: the level 3 class perks are spread: Hedge wall has Hedge.zig, Long collapse and Fire
 // swift live here as tests on w plus collapse(), the rest in their weapon files: one place
 // per weapon (the weapon table, Game.zig FIXME), and the howl below, the one cast built
@@ -288,13 +288,13 @@ fn hedge_wall(self: *const Game, w: combat.Weapon) bool {
     return w == .hedgecutter and self.tree.has_class_art(.hedgecutter);
 }
 
-// Long collapse, the Bridgebreaker's level 3 perk (kb/design.txt class perks)
+// Long collapse, the Bridgebreaker's level 3 perk (kb/design/weapons.txt class perks)
 fn long_collapse(self: *const Game, w: combat.Weapon) bool {
     return w == .bridgebreaker and self.tree.has_class_art(.bridgebreaker);
 }
 
-// Fire swift, Wren's level 3 perk (kb/design.txt class perks): the lunge out of a parry sets
-// what it hits burning
+// Fire swift, Wren's level 3 perk (kb/design/weapons.txt class perks): the lunge out of a parry
+// sets what it hits burning
 fn fire_swift(self: *const Game, w: combat.Weapon) bool {
     return w == .wren and self.edge.lunge_far and self.tree.has_class_art(.wren);
 }

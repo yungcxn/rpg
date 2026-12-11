@@ -1,0 +1,40 @@
+design game: the user's decisions on what the game is and how it looks
+
+- 2d top down action adventure, snes zelda like base, souls-like combat, genre mixup (old
+  world tech ruins in a pastoral land: wrecked cars, vending machines, power poles, a
+  crashed satellite dish), not strict fantasy (2026-11-28).
+- a released title: characters and creatures are made 3d to pixel in blender (modelled,
+  rigged, mocap or keyed, rendered at sprite size with the palette ramps, normals and
+  outline, then hand cleanup); blender is tooling only, python only for it (2026-11-30,
+  "proceed all": direction C the signal with A's late summer mood, kb/directions.txt). The
+  player stays 16x32, the user's own design (2026-12-02: "my design is way better").
+- the player 3d stays the base for m1's moves (one blender pipeline, move sets per weapon
+  class cheap, 2026-12-03). Generic raster improvement for every 3d sprite (the user
+  2026-12-06): a bigger render with a fixed downscale, flat 3 tones, no loose px, spots as
+  placed clusters; hand pixeled keys (heads) built over reference sprites.
+- one difficulty, no assists; tutorial by signs in the world only; linux only; a string
+  table for everything visible, english default; no minimap, a full map screen later,
+  unplanned (2026-12-04, kb/features.txt).
+- saving is not a target now (2026-12-04). Death: a death screen, creative and original;
+  "still air" picked (2026-12-04, kb/death-screen.txt): the world freezes and goes silent,
+  only the player falls, one cicada call starts the summer again, cut to the spawn.
+- while in development the normal start puts the upgrade items (enhancers, heart and
+  stamina pieces) in the inventory so every level can be checked; out before release
+  (2026-12-04, no debug mode).
+- frames uncapped, no vsync (2026-12-06: "open end fps ... physics in ticks ... like 60"):
+  present mode mailbox, else immediate, fifo only as a fallback; the sim fixed at 60 ticks.
+- the user's own pixel style and 16 color palette; every pixel stays on the palette, palette
+  lock lighting only, freeblend removed as ugly (2026-11-28).
+- whole number scale, bars outside 4:3..21:9, the view keeps its 320 px width and 4:3 and
+  16:10 get a taller view instead of a narrower one (2026-12-05, kb/ui.txt).
+- light: day/night (6 min per day), sun shadows from standing sprites, clouds, wind;
+  dithered light bands at night; lights shine from their ground point and height; warm
+  lantern light as a dithered reddish yellow blend, only while held.
+- grass, flowers and similar lie flat: never in front of the player. No painted ground
+  shadows in sprites: the engine throws them; effect shadows better, not gone.
+- player: traveler with a red hooded cape, boots, satchel strap.
+- weather (2026-11-29): rain, thunderstorms, fog, windy spells, random per game day, a
+  spell 2-6 game hours fading in and out, fog in the mornings; look and sound only; rain
+  keeps the sky one ramp step darker, fog dithered haze thick toward the edges.
+- narrow screen and menu art: a second atlas (menu.png) for big menu images, loaded once
+  (2026-12-05).

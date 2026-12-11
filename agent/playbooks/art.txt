@@ -32,10 +32,10 @@ agent/workfiles/art/rounds/<asset>.txt
 - real references first: agent/reference holds many games' sheets (complete, kb/references.txt);
   every brief finds its candidates by file name (game/section/sheet), picks with a reason, and
   analyses the picked sheets before building on them.
-- every spot the user named is a check: a complaint list per asset (agent/complaints/<asset>.txt:
-  spot, strip, cell, frame, rect, date, the user's words; every new verdict adds its lines
-  at once); each spot before | after at 6x (px spots <list> <before dir> <after dir> <out
-  dir>), opened and looked at before a page; a named spot not fixed is not done.
+- every spot the user named is a check: spot lines per asset in taste.txt (asset, name, strip,
+  cell, frame, rect, date, the user's words; every new verdict adds its lines at once); each
+  spot before | after at 6x (px spots <asset> <before dir> <after dir> <out dir>), opened and
+  looked at before a page; a named spot not fixed is not done.
 - one defect, one small fix on that spot, never a whole new round.
 - every strip passes px kinks <strip> <cw>x<ch> before a critic sees it: specks (single ink px
   inside a body, the leopard coat: 0 allowed), notches and steps per frame (the numbers of
@@ -52,8 +52,8 @@ agent/workfiles/art/rounds/<asset>.txt
 - what it must say in play, its size, the cells it sits next to; for motion its timing
   in ticks (the sim's constants) mapped to phases: anticipation, action (smear), contact
   (held), follow through, recovery. Linger on extremes, rush in betweens.
-- check against kb/design.txt (hard rules: no polytheistic content, no angels) and the
-  direction (kb/directions.txt C with A's mood, design.txt).
+- check against kb/hard-rules.txt (hard rules: no polytheistic content, no angels) and the
+  direction (kb/directions.txt C with A's mood, kb/design/game.txt).
 - pick 1-3 release quality references for the problem (kb/inspiration.txt), study what
   makes them read (proportion, silhouette, cluster size, timing), never copy.
 - read taste.txt and the user's rules (kb/pixel-craft.txt top): what the user said about
@@ -79,9 +79,9 @@ agent/workfiles/art/rounds/<asset>.txt
   says pass or over against kb/churn-refs.txt, our numbers kb/art-grading.txt (round 6 read as a
   3d render).
 - before any art job (the user 2026-12-05, after the old wolf was polished while a newer pick
-  waited): check the asset is the one the game shows and still the latest pick (kb/design.txt,
-  taste.txt, the sheet); a pick not yet in the game is ported first; the brief and the page
-  say what the asset is and why it is touched. No tracking files for this.
+  waited): check the asset is the one the game shows and still the latest pick
+  (kb/design/<system>.txt, taste.txt, the sheet); a pick not yet in the game is ported first; the
+  brief and the page say what the asset is and why it is touched. No tracking files for this.
 2. route:
 - character or creature: playbooks/3d-pixel.txt (blender model -> raster), drawn heads.
 - prop or building: px shape specs (agent/workfiles/art/<name>.txt, kb/art-tools.txt), kitbash
@@ -162,3 +162,18 @@ tools while drawing:
 - Composition as in the game: a compose spec (body + blade + effect at their offsets)
   so the film shows what the player will see.
 
+
+sounds (a chip sound effect; the critic role judges by ear on a listen page, kb/sfx-design.txt
+techniques only):
+1. a name in Sfx (src/game/audio/recipes.zig) and its recipe in audio/recipes/<topic>.zig
+   (blocks in recipes/parts.zig): synth segments (pulse duty 0.125/0.25/0.5, triangle, noise;
+   pitch and volume slide linearly per segment); tools/sfx.zig renders them at build. Every
+   sound reads 0 clicks (meter), held notes hit their pitch.
+2. punch: a short first segment louder than the next; arpeggio: a second segment at a pitch
+   factor (fourth x1.335, fifth x1.5); swell: rising volume first. Under 0.5 s; repeats in 2
+   variants a few % apart; each segment vol <= 0.45 so 3-4 at once stay below clipping.
+3. fire it where the event happens (Game.sounds.insert); ambient one shots through
+   ambience Heard.add (pitch and gain wander); a sound that should never repeat is a bed
+   (ambience/beds.zig, its level per tick in set_beds).
+4. hear it without ears first: a sim scene recording (zig build listen, zig build loud for rms,
+   peak, lufs, clicks; kb/audio.txt), then the listen page.

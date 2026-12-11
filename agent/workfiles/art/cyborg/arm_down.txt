@@ -1,6 +1,6 @@
 # the cyborg's machine arm facing down (lane cyborg2), drawn over the 3d body at the arm
 # mark (the right shoulder): paste arm <this> 14 5, after the beam, before the head; body
-# cols -4..13, rows 32..47. Roles (cyborg.py schemes recolor them): k ink, n the base, p the
+# cols -4..13, rows 32..47. Roles (cyborg/rig.py schemes recolor them): k ink, n the base, p the
 # lit planes, W snow speculars, i the energy accent (lens, joints, beam edge)
 ..................
 .........kkkkkk...

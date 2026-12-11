@@ -126,39 +126,40 @@ pub const player = struct {
             .right = wide(188, 13, 4),
             .left = wide(104, 15, 4),
         }),
-        // Fallow's own (kb/design.txt Fallow): the spin's frames are the held out pose of each
-        // facing in turning order
+        // Fallow's own (kb/design/weapons.txt Fallow): the spin's frames are the held out pose of
+        // each facing in turning order
         .reap = four(104, 17),
         .back_reap = four(152, 17),
         .hook = four(104, 19),
         .dash = four(152, 19),
         .spin = four(104, 21),
-        // Dreck's own (kb/design.txt Dreck): one hand, close in
+        // Dreck's own (kb/design/weapons.txt Dreck): one hand, close in
         .shiv = four(104, 23),
         .shiv_low = four(152, 23),
         .rip_back = four(104, 25),
         .twist = four(152, 25),
         .drag = four(104, 27),
-        // Well Chain's own (kb/design.txt Well Chain moves): swung from the shoulder, whole body
+        // Well Chain's own (kb/design/weapons.txt Well Chain moves): swung from the shoulder, whole
+        // body
         .wellchain_lash = four(104, 64),
         .wellchain_back = four(152, 64),
         .wellchain_whirl = four(104, 66),
         .wellchain_cast = four(152, 66),
         .wellchain_slam = four(104, 68),
-        // Shears' own (kb/design.txt Shears moves): a blade in each hand, arms wide, low
+        // Shears' own (kb/design/weapons.txt Shears moves): a blade in each hand, arms wide, low
         .shears_cross = four(104, 32),
         .shears_back = four(152, 32),
         .shears_snap = four(104, 34),
         .shears_shear = four(152, 34),
         .shears_run = four(104, 36),
-        // Boulderhead's own (kb/design.txt Boulderhead moves): both hands on the mast
+        // Boulderhead's own (kb/design/weapons.txt Boulderhead moves): both hands on the mast
         .boulderhead_swing = four(104, 48),
         .boulderhead_back = four(152, 48),
         .boulderhead_slam = four(104, 50),
         .boulderhead_spin = four(152, 50),
         .boulderhead_drop = four(104, 52),
-        // Shepherd's Reach's own (kb/design.txt Shepherd's Reach moves): both hands on the haft;
-        // the levelled stance then its run, the strike then its hop and landing
+        // Shepherd's Reach's own (kb/design/weapons.txt Shepherd's Reach moves): both hands on the
+        // haft; the levelled stance then its run, the strike then its hop and landing
         .reach_jab = four(104, 38),
         .reach_thrust = four(152, 38),
         .reach_level = row(104, 40, 7),

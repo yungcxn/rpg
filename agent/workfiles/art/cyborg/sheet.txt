@@ -1,4 +1,4 @@
-# the cyborg's frames on the sheet: export agent/workfiles/blender/cyborg_game.py, then zig build px --
+# the cyborg's frames on the sheet: export agent/workfiles/blender/cyborg/game.py, then zig build px --
 # rasterize <scratch>/cyborg_game.tri agent/workfiles/art/cyborg/sheet.txt. One band, rows 26..28, 32
 # tiles per facing (down 0, up 32, right 64; left mirrors right, src/game/art/forms/cyborg.zig):
 # idle 2 frames at 0, walk 6 at 4 (also the run), the dash 4 frames 3 tiles wide at 16, hurt

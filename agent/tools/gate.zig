@@ -291,7 +291,7 @@ fn is_status(p: []const u8) bool {
 
 pub fn counts(p: []const u8) bool {
     if (is_status(p)) return false;
-    if (std.mem.startsWith(u8, p, "agent/review/")) return false;
+    if (std.mem.startsWith(u8, p, "agent/web/")) return false;
     if (std.mem.startsWith(u8, p, "agent/workfiles/blender/")) return false;
     if (std.mem.startsWith(u8, p, "agent/") and std.mem.endsWith(u8, p, ".txt")) return false;
     const agent_top = std.mem.startsWith(u8, p, "agent/") and
@@ -303,9 +303,9 @@ test "only code counts for the gate" {
     try std.testing.expect(counts("src/game/Game.zig"));
     try std.testing.expect(counts("agent/tools/gate.zig"));
     try std.testing.expect(!counts("agent/open.json"));
-    try std.testing.expect(!counts("agent/kb/design.txt"));
-    try std.testing.expect(!counts("agent/workfiles/blender/kits_wolf.py"));
-    try std.testing.expect(!counts("agent/review/review.js"));
+    try std.testing.expect(!counts("agent/kb/design/combat.txt"));
+    try std.testing.expect(!counts("agent/workfiles/blender/wolf/kits.py"));
+    try std.testing.expect(!counts("agent/web/review.js"));
 }
 
 test "each step runs only when its inputs changed, --full runs every step" {

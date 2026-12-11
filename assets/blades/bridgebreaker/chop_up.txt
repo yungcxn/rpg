@@ -1,4 +1,4 @@
-# great chop facing up: hands from chop_up's marks, the arc picked 2026-12-07 (kb/design.txt)
+# great chop facing up: hands from chop_up's marks, the arc picked 2026-12-07 (kb/design/weapons.txt)
 # put at tile 184,100
 size 48 48
 frame hand 27 27 ang -55 len 14 style bridgebreaker

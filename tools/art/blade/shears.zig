@@ -13,7 +13,7 @@ const hash = paint.hash;
 
 pub const looks = [levels]Look{ shear_look(0), shear_look(1), shear_look(2) };
 
-// Shears (kb/design.txt blade levels, agent/drafts/weapon-look-4): half a sheep shear, the
+// Shears (kb/design/weapons.txt blade levels): half a sheep shear, the
 // spring bow's half curled back behind the hand as its guard. 1 the split half, a flat
 // triangle; 2 ground to a needle, red thread on the grip, a fleece tuft in the bow; 3 the needle
 // grown long and broad, both edges live, the bow ground into a hooked second edge, a gleam

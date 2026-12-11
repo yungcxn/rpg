@@ -1,6 +1,7 @@
 //! the weapon balance model: each blade class's light chain against the balance rules
 
-// damage, time, stamina and ground covered per class, held against kb/design.txt weapon balance
+// damage, time, stamina and ground covered per class, held against kb/design/weapons.txt weapon
+// balance
 const std = @import("std");
 const combat = @import("combat.zig");
 
@@ -57,7 +58,7 @@ pub const rows = blk: {
     break :blk out;
 };
 
-// the band every class's chain damage per second keeps around the sword's (kb/design.txt)
+// the band every class's chain damage per second keeps around the sword's (kb/design/weapons.txt)
 pub const band = 0.15;
 
 fn sword() Row {

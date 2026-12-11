@@ -9,7 +9,7 @@ terms: ticks at 60 a second; w / a / r wind up / active / recover; lock = the wi
 from which the aim stops following (Attack.lock); harm in half hearts (the player has 6); hp
 and poise in rusty light hits (a heavy 2 / 4, a charged 3 / 8, a riposte 6; combat.zig).
 lamp code: warm calm, hot (orange to red) a parryable wind up, snow roll only, dark open or
-stunned. Hard rules checked on every concept (kb/design.txt): no gods, worship, shrines,
+stunned. Hard rules checked on every concept (kb/hard-rules.txt): no gods, worship, shrines,
 idols, revered machines, no angels; no lore and no npcs. A machine's old function is only the
 designer's reason for its behaviour, the game never tells it; every device is a tool gone feral
 or still at its old job.
@@ -230,7 +230,7 @@ critique kept (2026-12-03, a hostile designer per concept; the fixes are part of
   art: a night elite, built last; the light pool strike is the fresh part.
 - banger (built): shorten the hiss to 45 once the cone reads.
 
-questions asked (2026-12-03, answers in kb/design.txt "m3 / m6 enemies")
+questions asked (2026-12-03, answers in kb/design/world.txt "m3 / m6 enemies")
 1. the herd's leader: the bull, the collie or both? (agent: the collie leads; the bull later
    as a lone field elite that mows its arena)
 2. area attacks hurt machines too? (agent: yes, one rule for every body)
@@ -496,7 +496,7 @@ crab.py's legs, the safest of the six.
   constants are full); a mesh frame may read as a ghost or a fence.
 - swan boat: keep it black, faded and quiet (a hiss, never a honk); waits for m6's shore; a
   fight with nothing to gain (its page must say so).
-- stag: the bind is a new m1 state (yes, kb/design.txt 2026-12-04); keep it rust, never pale
+- stag: the bind is a new m1 state (yes, kb/design/world.txt 2026-12-04); keep it rust, never pale
   (the white stag reads mythic); antlers stay sand rods (the collie aerial lesson).
 - ferret: a pipe network of 3-5 mouths (m6); sound off: dust puffs only; a thrown pot plugs a
   mouth.

@@ -5,7 +5,7 @@ const Io = std.Io;
 
 const root = "src/game";
 
-// kb/design.txt game folders: a file imports only its own rank or below
+// kb/design/dev.txt game folders: a file imports only its own rank or below
 const ranks = [_]struct { []const u8, u8 }{
     .{ "art", 0 },
     .{ "player", 1 },

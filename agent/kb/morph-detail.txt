@@ -13,7 +13,7 @@ hard rules); shake stays 1 px (the user: subtle).
 Not built yet: the gauge as a per px fill with a lag trail and a flash like stamina, the
 form's sign on the hud in the weapon sign's slot, change strips per facing (blender morph
 shots, px rasterize, judge; ends the facing snap).
-Skipped: rumble (glfw has none, kb/design.txt pad), a reshade or extra colors for the change
+Skipped: rumble (glfw has none, kb/design/ui.txt pad), a reshade or extra colors for the change
 (the 16 colors are final), full screen tints (the user: hit stop and shake subtle).
 
 the cyborg (after its sheet cells and move set; kb/morphs.txt dawn a)

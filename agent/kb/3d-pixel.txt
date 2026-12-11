@@ -52,7 +52,7 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
 - still weak (2026-11-30, agent's judgement): the front body is murky (sleeves over the
   torso), the shapes are primitive spheres.
 - facing specific attacks (2026-12-02): one action seen from four sides moves mostly in
-  depth from the front, so the hand barely travels. player.py has swing / back / thrust
+  depth from the front, so the hand barely travels. player/rig.py has swing / back / thrust
   _down and _up actions (own tick bases, helpers front_swing / front_back / front_thrust
   from a HIGH pose at the right shoulder and a LOW one at the left hip, spine 50 deg);
   SHOTS take <arc>_<facing> when it exists. The 16 px cell caps the wind up width. From
@@ -96,7 +96,7 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   across the shins), a U under the feet from the front, two arcs over the shoulders from
   behind (the head hides the top).
 - props and buildings stay the user's style; redo only what the user names (art plan
-  2026-11-30, "proceed all"; houses since by the m6 decisions in kb/design.txt).
+  2026-11-30, "proceed all"; houses since by the m6 decisions in kb/design/game.txt).
 - player colors: a frame holds at most 9 (grade max_colors); a darker leather ramp on
   boots or tunic dropped the roll grades 88 -> 78 (pillow on the upside down dive frames)
   in a 32 color trial (log 2026-12-02-40; 16 colors are final since 2026-12-03).
@@ -122,7 +122,7 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   (px grade per strip after every try).
 - the roll (2026-12-02, the user: "the roll is extremely ugly", then "right is nice" for
   the dive roll A, review 2026-12-02-roll): the old tuck ball read as a red ball because
-  the 3d head hid while tumbling. Now player.py "roll" is the dive: launch crouch, a dive
+  the 3d head hid while tumbling. Now player/rig.py "roll" is the dive: launch crouch, a dive
   head first (airborne, root z 7), over the shoulder upside down (root z 7.2), a landing
   crouch, rising; 5 poses in row 19 (wide 3: down 0, up 15, right 30, left 45), held per
   3 tick slot 0 1 1 2 2 3 3 4 4 (gone 2026-12-03: the user's drawn roll is back); Player.rolled
@@ -138,7 +138,7 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   of the neck) keeps it one mass; the root shifts back / forward against the head's
   orbit (tuck back arg). An upside down drawn head hangs 11 px under the neck: lift 7-8
   px. Turned heads carry their light from the wrong side (grade lit < 0, pillow -10).
-  Dip check: export a copy of player.py with CELL (16, 40) and look for pixels in rows
+  Dip check: export a copy of player/rig.py with CELL (16, 40) and look for pixels in rows
   32+ (px raster with the same pastes). Grades (scratch sheet, px grade 48 32): current
   86 76 76 72 (down up right left), A dive 94 94 88 88, B dash 86 100 86 96, C tuck 94 94
   82 72; 5 key poses grade -4 per frame pop (change 0.94), that is the style, not a flaw.
@@ -169,7 +169,7 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
 - a weapon drawn from grips (the Well Chain's live links, Pack.grips) needs the hand where the
   body shows it in every facing (the user 2026-12-10: "the ärmel is visible while the hand is
   somewhere else"): the game mirrors the right facing's grips for the left, so the left body
-  must be the right pose mirrored (player.py mirrored(): L and R bones swap, y and z turns and
+  must be the right pose mirrored (player/rig.py mirrored(): L and R bones swap, y and z turns and
   sideways moves flip), not the right pose turned round (that puts the free arm near). Measure:
   export shots with an arm hidden (hidden parts upperarm/forearm/hand .R or .L), the px that
   differ are that arm's; the grip should lie within 1 px of the chain arm's px.

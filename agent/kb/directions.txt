@@ -3,7 +3,7 @@ creative directions (agent proposals, 2026-11-30)
 Three different directions for the user to pick or mix. Each keeps what exists (old world
 tech in a pastoral land, robots, the dish, the live cable, the werewolf, cicada summers,
 no music) and gives it a reason. Status: proposed, nothing decided.
-Hard rule (the user, 2026-11-30): no polytheistic content at all (kb/design.txt).
+Hard rule (the user, 2026-11-30): no polytheistic content at all (kb/hard-rules.txt).
 
 A. the last summer (elegy):
 

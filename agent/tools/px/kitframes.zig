@@ -30,7 +30,7 @@ const Job = struct {
 
 const face = "paste face " ++ vampire_face;
 const jobs = [_]Job{
-    .{ .name = "vampire", .script = "kits_vampire.py", .shots = &.{
+    .{ .name = "vampire", .script = "vampire/kits.py", .shots = &.{
         .{ .shot = "kit_shadow_r", .file = "shadow_r", .options = face },
         .{ .shot = "kit_shadow_l", .file = "shadow_l", .options = face ++ " turn flip" },
         .{ .shot = "kit_latch", .file = "latch", .options = face },
@@ -46,7 +46,7 @@ const jobs = [_]Job{
 fn look_job(comptime look: []const u8) Job {
     return .{
         .name = "vampire_" ++ look,
-        .script = "kits_vampire.py",
+        .script = "vampire/kits.py",
         .env_key = "KITS_VLOOK",
         .env_value = look,
         .shots = &.{
@@ -62,7 +62,7 @@ fn wolf_job(comptime lv: usize) Job {
     const paste = "cell 32 48 paste face " ++ wolf_face ++ wolf_jaw;
     return .{
         .name = "werewolf_" ++ n,
-        .script = "kits_wolf.py",
+        .script = "wolf/kits.py",
         .env_key = "KITS_LV",
         .env_value = n,
         .shots = &.{

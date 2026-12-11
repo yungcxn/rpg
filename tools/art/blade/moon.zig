@@ -23,8 +23,8 @@ fn basalt_look(comptime level: u2) Look {
     };
 }
 
-// Moon sword, dark basalt (kb/design.txt moon sword, page moon-sword take b): the moon's dark
-// maria stone flecked with pale highland, a snow crescent along the edge (the lit limb); 2 px
+// Moon sword, dark basalt (kb/design/weapons.txt moon sword, page moon-sword take b): the moon's
+// dark maria stone flecked with pale highland, a snow crescent along the edge (the lit limb); 2 px
 // broader a level, level 3 a little less (wider, its up facing sweep reaches under the feet)
 const basalt_half = [levels]f32{ 2.2, 3.2, 3.9 };
 

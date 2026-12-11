@@ -1,5 +1,5 @@
-leopard round log (written 2026-12-06 from crew results, taste.txt, kb/design.txt; no kb/morphs.txt
-leopard line exists). Wish (design.txt, user 2026-12-04): leopard morph "like the one piece
+leopard round log (written 2026-12-06 from crew results, taste.txt, kb/design/forms.txt; no kb/morphs.txt
+leopard line exists). Wish (kb/design/forms.txt, user 2026-12-04): leopard morph "like the one piece
 character (rob lucci) in his hybrid form", inspiration only; upright striker, tall, lean, muscular,
 long tail; roll on all fours, 1-2 bounds. Build order cyborg, vampire, leopard.
 Lane of rounds 4-8: /home/can/Documents/rpg-lanes/leopard4 (scratch under agent/crew/scratch-
@@ -116,7 +116,7 @@ critic's verdict: 5 sealed passes; last: male leopard 3/5 for all six; funny-not
   4:4 5:4 6:3; walk 1:3 2:2 3:2 4:3 5:3 6:3 (2, 3 read as hopping); variety 2/5 every pass.
   Rosettes read as black blotches at 1x. Verdicts swing (loafer 2, 4, 4, 4).
 user's verdict: "where tf is my vampire face? why is it away in the preview of leo" (vampire pane
-  used raw vampire.py, no eyes); "the leos are way nicer. keep them adjust them only a little. 1:
+  used raw vampire/rig.py, no eyes); "the leos are way nicer. keep them adjust them only a little. 1:
   make them lesser tall. then, dont make so many movement frame in one type of movement its not
   fitting to the style really. then: moving changes way too much pixels it looks to much like a
   3d render ... the rest is nice. only for wagger sneak showman and boxer i like those 4."
@@ -257,11 +257,11 @@ mistakes: run 1 did not re-open agent/reference or catalog, faces from notes onl
   head, torso, tail pixel-still, 1 px shoulder roll (round 7 values; round 8 walk right takes
   2 and 4 now 34 px).
 - user in round 7 on the face page: "probably drop that old one" (the hand drawn / 3d face page).
-- face stamp question: user said "yes and no suggest both" (design.txt): 3d face and hand drawn
+- face stamp question: user said "yes and no suggest both" (kb/design/forms.txt): 3d face and hand drawn
   stamp side by side after body pick. Round 8's drawn head was judged uncanny by the user.
 - unknown: whether the user wants round 8 take 1-4 anything; they gave no pick.
 
-== round 10 (2026-12-06, main session, the method of kb/design.txt round 10) ==
+== round 10 (2026-12-06, main session, the method of kb/design/forms.txt round 10) ==
 - step 1 facing down: round 8 takes 1, 2 lock frames (round 7 swagger and boxer bodies with the
   showman head) untouched; a face patch 8 wide from the eye row (old white eyes, cheek, nose
   cleared to gold, outline never painted): a brow over lime eyes and a small muzzle; b 2x2

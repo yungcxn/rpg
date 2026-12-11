@@ -1,5 +1,5 @@
 combat-plan: the combat overhaul concept (crew job combat-concept, 2026-12-04; memory
-research, numbers proposals; q.s as waits entries). The user's picks: kb/design.txt combat.
+research, numbers proposals; q.s as waits entries). The user's picks: kb/design/combat.txt combat.
 
 research (memory, unverified; the why is what I trust): souls, elden ring, sekiro, hollow
 knight, hades, death's door, tunic, crosscode, alttp: the same few keys mean something new
@@ -12,7 +12,7 @@ table is a design surface; tree nodes that add a branch or rewrite a rule beat p
 readability at 16x32 needs a silhouette per class and a long smear overlay, not more frames.
 
 
-Hard rules and current state that shape the options (checked in kb/design.txt):
+Hard rules and current state that shape the options (checked in kb/hard-rules.txt):
 - no music, no gods, worship, idols or shrines in names or looks; no angels. Names of arts
   must be plain words (cut, step, break), never a game's art names.
 - stamina only gates a start (any stamina above 0); the charge, roll and parry rules stay
@@ -101,7 +101,7 @@ plunge (attack during a ledge hop):
 - b) a jump key: too big (no jump in the design).
 - Recommendation: a, late; check the hop length first (hop_ticks).
 guard walk:
-- a) none: parry stays pure (as built, kb/design.txt pad).
+- a) none: parry stays pure (as built, kb/design/ui.txt pad).
 - b) hold guard for every class: contradicts the deflect design.
 - c) class brace: a hold past the parry window gives a walking guard for great and maul
   only (half damage, stamina drain, a guard break); other classes parry only.

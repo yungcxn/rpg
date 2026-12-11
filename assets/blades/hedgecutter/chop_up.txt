@@ -1,4 +1,4 @@
-# sword chop facing up: hands from chop_up's marks, the arc picked 2026-12-07 (kb/design.txt)
+# sword chop facing up: hands from chop_up's marks, the arc picked 2026-12-07 (kb/design/weapons.txt)
 # put at tile 144,88
 size 48 48
 frame hand 27 27 ang -55

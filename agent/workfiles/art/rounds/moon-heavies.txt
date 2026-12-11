@@ -1,7 +1,7 @@
 moon heavies (2026-12-08, entry moon-heavy-motions, page ../rpg-review/2026-12-08-moon-heavies)
 
 round 1: refs CT Frog's Weapons (hop with the blade raised, tall slam crescent, lands crouched).
-- cleave: player.py ACTIONS cleave (rise 2.4 high, slam crouched -2.8, planted, straighten);
+- cleave: player/rig.py ACTIONS cleave (rise 2.4 high, slam crouched -2.8, planted, straighten);
   blades from px bladespec, the slam smear forced over the top (right, down); up hand tuned like
   bridgebreaker/chop_up (the marks face the camera), kept above the feet (player.zig up test).
 - broad_sweep: wound far back (spine yaw -55), a wide low stance, ends wound the other way;
@@ -20,5 +20,5 @@ round 2 (the user: 'no big difference', a bigger difference and a slower hit):
 cleanup (2026-12-08, after the user's 'moon sword got nice'): the cleave and broad sweep poses
 sink the feet under the cell's floor (the root lowered, legs not bent): the cleave's slam frames
 got planted boots by hand, the broad sweep's frames 0-2 a closed floor row. A re-raster from
-player.py cuts them again: bend the legs in the pose first. Grades: cleave right 96, down 90,
+player/rig.py cuts them again: bend the legs in the pose first. Grades: cleave right 96, down 90,
 broad sweep down 92. tests/grades.zig now counts the floor row as a cut (clipped.txt ratchet).

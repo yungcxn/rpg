@@ -1,0 +1,53 @@
+# the vampire's in-game shots on vampire/kits.py's rig (look h, the red collar): idle, walk and
+# the flare per facing (vampire/rig.py's poses), the hunch facing down for the change, in the
+# look KITS_VLOOK names (cold: the unlit noble, dusk: the violet layer the night dithers over
+# it). export:
+#   KITS_VLOOK=cold blender -b --factory-startup -P agent/workfiles/blender/export.py --
+#   agent/workfiles/blender/vampire/game.py <scratch>/vampire_cold.tri
+
+import importlib.util
+import os
+
+_here = os.path.dirname(os.path.abspath(__file__))
+_spec = importlib.util.spec_from_file_location("kits_vampire",
+                                               os.path.join(_here, "kits.py"))
+K = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(K)
+V = K.V
+
+CELL, GROUND, TILT, BONES, PARTS = K.CELL, K.GROUND, K.TILT, K.BONES, K.PARTS
+MARKS = {"face": "face"}
+ACTIONS = dict(K.ACTIONS)
+
+SHOTS = list(V.SHOTS)
+SHOTS.append(("vamp_hunch_down", "sig", "down", [V.SIG], V.HIDDEN + V.WINGS))
+
+# the change in as picked (C flash flare, slowed): curled under the coat, curled deeper, risen
+# with the arms half out, the flare thrown wide, its billow at the top, settling, standing; the
+# flash shots are the white silhouettes of the deep curl, the rise and the flare
+CHANGE, HURT, STEP = 3000, 3500, 6
+CURL = dict(K.HUNCH, root=("loc", 0, 0, -0.4), spine=(8, 0, 0), neck=(-4, 0, 0), cape=(6, 0, 0))
+DEEP = dict(K.HUNCH, root=("loc", 0, 0, -1.3), spine=(22, 0, 0), neck=(-12, 0, 0),
+            upperarm_L=(-40, 0, -12), upperarm_R=(-40, 0, 12), forearm_L=(-80, 0, 0),
+            forearm_R=(-80, 0, 0), cape=(18, 0, 0))
+RISEN = K.D(root=("loc", 0, 0, 0.9), spine=(-2, 0, 0), neck=(-4, 0, 0),
+            upperarm_L=(0, 0, -50), upperarm_R=(0, 0, 50), forearm_L=(0, 0, -40),
+            forearm_R=(0, 0, 40), cape=(-12, 0, 0), drape=("scale", 1.04))
+BILLOW = dict(K.FLARE, root=("loc", 0, 0, 2.6), spine=(-11, 0, 0), upperarm_L=(0, 0, -104),
+              upperarm_R=(0, 0, 104), cape=(-34, 0, 0), drape=("scale", 1.12))
+CHANGE_POSES = [CURL, DEEP, RISEN, K.FLARE, BILLOW, K.SETTLE, K.STAND]
+WINGED = [False, False, True, True, True, True, False]
+ACTIONS["change"] = [(CHANGE + STEP * i, V.pose(**p)) for i, p in enumerate(CHANGE_POSES)]
+change_ticks = [CHANGE + STEP * i for i in range(len(CHANGE_POSES))]
+SHOTS.append(("vamp_change_down", "change", "down", change_ticks,
+              [[] if w else V.HIDDEN + V.WINGS for w in WINGED]))
+SHOTS.append(("vamp_change_flash_down", "change", "down", change_ticks[1:4],
+              [V.HIDDEN + V.WINGS, [], []]))
+
+# struck: thrown back off the heels, the head snapped up, the coat lagging forward
+RECOIL = K.D(root=("loc", 0, 0, -0.3), spine=(-12, 0, 0), neck=(10, 0, 0), cape=(14, 0, 0),
+             cape_low=(8, 0, 0))
+ACTIONS["hurt"] = [(HURT, V.pose(**RECOIL)), (HURT + STEP, V.pose(**RECOIL))]
+for f in ("down", "up", "right"):
+    back = V.BACK if f == "up" else []
+    SHOTS.append((f"vamp_hurt_{f}", "hurt", f, [HURT], V.HIDDEN + V.WINGS + back))

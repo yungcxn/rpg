@@ -1,4 +1,5 @@
-//! Well Chain (kb/design.txt Well Chain moves): the cast's hook, the reel, the leap, the slam
+//! Well Chain: the cast's hook, the reel, the leap, the slam
+// kb/design/weapons.txt Well Chain moves
 
 const std = @import("std");
 const art = @import("../../art/art.zig");
@@ -45,7 +46,7 @@ target: ?Target = null,
 stop: f32 = 0,
 // the hook took hold: the reel or the leap runs on it
 set: bool = false,
-// Wrecking ball (the chain's level 3 perk, kb/design.txt class perks): the mobs the swung
+// Wrecking ball (the chain's level 3 perk, kb/design/weapons.txt class perks): the mobs the swung
 // catch has struck this round, and the ticks the flung one still flies
 struck: u16 = 0,
 flight: u8 = 0,

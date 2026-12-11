@@ -295,7 +295,7 @@ fn add_spikes(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) voi
     }
 }
 
-// px from a spike cell's top down to its foot (agent/workfiles/art/spikes.py draws it at 30)
+// px from a spike cell's top down to its foot (the drawn cells stand on it)
 const spike_foot = 30;
 
 // Millstone roll: the stone rolling on the ground, its rope from the hands to its eye

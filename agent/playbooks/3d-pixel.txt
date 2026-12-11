@@ -4,7 +4,7 @@ Research and lessons: kb/3d-pixel.txt. Tools: blender (debian package, 5.2.x, py
 3.14 inside; the cattrs traceback on start is a packaging bug, harmless),
 agent/workfiles/blender/export.py, zig build px -- raster | rasterize | free | view | film | grade.
 
-1. A character module in agent/workfiles/blender/<name>.py (see player.py): CELL, GROUND, TILT,
+1. A character module in agent/workfiles/blender/<name>.py (see player/rig.py): CELL, GROUND, TILT,
    BONES (rest, px units, z up, facing -y, its left is +x), PARTS (primitives on bones,
    materials from raster.zig materials, proxy shade centers per mass), ACTIONS (poses
    keyed in game ticks, 60 fps; rotation (deg, bone local: rx + leans a bone pointing up
@@ -31,7 +31,7 @@ agent/workfiles/blender/export.py, zig build px -- raster | rasterize | free | v
    cell cut per strip with cell <w> <h> (same ground point, agent/workfiles/art/wolf/sheet.txt).
    An outline touching the cell edge is no cut (2026-12-08: a strict edge rule flagged 91
    frames, 87 fit exactly): px raster the shot wide 5 tall 4 and look for ink past the cell.
-5a. The png is the source (kb/design.txt game sources): before a rerun over drawn tiles, px
+5a. The png is the source (kb/design/dev.txt game sources): before a rerun over drawn tiles, px
    patch records the hand edits against a fresh render; lay them back (patch on the line).
 5b. Regenerate after a model or export change (all shots and the 27 arc blades; the swing
    blades are hand tuned specs in assets/blades/<weapon>/swing_<facing>.txt, the sweep and

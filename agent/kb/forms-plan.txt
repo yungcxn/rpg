@@ -1,5 +1,5 @@
 forms-plan: cyborg, vampire, leopard specialties (crew job forms-concept, 2026-12-04; frame
-and code costs estimates, not tuned; q.s as waits entries). The user's picks: kb/design.txt.
+and code costs estimates, not tuned; q.s as waits entries). The user's picks: kb/design/forms.txt.
 Facts used: Form data holds weapon class, speeds, dash, dash_cost, drain, can_parry, digs
 (player/Player/Form.zig); moves: a comptime Spec table, Motion tags (fight/combat.zig); cells
 32x48, 3 facings, about 4 frames a move strip, 2 to 3 a dash; area attacks hurt machines too.

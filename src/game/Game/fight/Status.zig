@@ -1,7 +1,7 @@
 //! statuses: buffs and debuffs on the player and the mobs, stacks each on its own timer
 
 // a hit adds a stack, each stack runs its own clock and drops alone, so an effect fades step by
-// step (kb/design.txt statuses); one table for every carrier, sized so it never runs full
+// step (kb/design/combat.txt statuses); one table for every carrier, sized so it never runs full
 const std = @import("std");
 const mobs = @import("../../entities/mobs/Mobs.zig");
 const mobs_max = mobs.max;

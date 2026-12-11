@@ -111,7 +111,7 @@ the werewolf's kit (lane wolf-sound, 2026-12-04; src/game/audio/kit.zig, kb/morp
   the body's side, own in place of the human's, one layer on the tick); Game.cue plays it,
   no form ifs. Ground {grass path sand wood wet shallow} picks the human's step pair and the
   form's paw layer; footfalls on art.Look.steps (human 1 4: the "down" frames after each
-  contact; wolf 0 2: the lope's low frames, wolf.py bob -0.6), pitch wander +-5/256 by the
+  contact; wolf 0 2: the lope's low frames, wolf/rig.py bob -0.6), pitch wander +-5/256 by the
   tick hash, pan +-6 by the foot's body side (body_pan: mirrored facing down, 0 side on).
 - wolf: steps 3 semitones down at gain 150 under a paw layer (pad 110 -> 70 hz triangle,
   what the ground adds, the rear paw 12 ms later at 0.65 and 0.88x): four paws step 1.5x as

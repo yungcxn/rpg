@@ -1,4 +1,4 @@
-//! px spots: the user's named complaint spots of an asset, cropped before | after at 6x
+//! px spots: the user's named spots of an asset (agent/taste.txt), cropped before | after at 6x
 
 const std = @import("std");
 const png = @import("png");
@@ -13,6 +13,7 @@ const shell = @import("../shell.zig");
 const zoom = 6;
 const gap = 12;
 const bg = [4]u8{ 40, 40, 46, 255 };
+const taste_path = "agent/taste.txt";
 
 pub const Spot = struct {
     name: []const u8,
@@ -28,15 +29,25 @@ pub const Spot = struct {
     words: []const u8,
 };
 
-/// Spots from a complaints file: `spot <name> <strip> <cw>x<ch> <frame> <x>,<y>,<w>,<h> <date>
-/// <the user's words>`; rect in cell px; other lines (asset, notes) are for people.
-pub fn parse(gpa: std.mem.Allocator, text: []const u8) ![]Spot {
+/// An asset's spots: `spot <asset> <name> <strip> <cw>x<ch> <frame> <x>,<y>,<w>,<h> <date>
+/// <the user's words>`, the words going on over lines indented by two spaces; rect in cell px;
+/// every other line is for people.
+pub fn parse(gpa: std.mem.Allocator, text: []const u8, asset: []const u8) ![]Spot {
     var list: std.ArrayList(Spot) = .empty;
     var lines = std.mem.splitScalar(u8, text, '\n');
+    var words: std.ArrayList(u8) = .empty;
     while (lines.next()) |raw| {
-        const line = std.mem.trim(u8, raw, " \r");
+        const line = std.mem.trimEnd(u8, raw, " \r");
+        if (list.items.len > 0 and words.items.len > 0 and std.mem.startsWith(u8, line, "  ")) {
+            try words.append(gpa, ' ');
+            try words.appendSlice(gpa, std.mem.trim(u8, line, " "));
+            list.items[list.items.len - 1].words = words.items;
+            continue;
+        }
+        words = .empty;
         if (!std.mem.startsWith(u8, line, "spot ")) continue;
         var it = std.mem.tokenizeScalar(u8, line["spot ".len..], ' ');
+        if (!std.mem.eql(u8, it.next() orelse return error.Spot, asset)) continue;
         const name = it.next() orelse return error.Spot;
         const strip = it.next() orelse return error.Spot;
         const cw, const ch = try shell.size(usize, it.next() orelse return error.Spot);
@@ -56,6 +67,7 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8) ![]Spot {
             .date = date,
             .words = std.mem.trim(u8, it.rest(), " "),
         });
+        try words.appendSlice(gpa, list.items[list.items.len - 1].words);
     }
     return list.items;
 }
@@ -84,8 +96,9 @@ pub fn side_by_side(gpa: std.mem.Allocator, before: png.Rgba, after: png.Rgba, s
 
 pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     if (words.len != 4) return error.Usage;
-    const text = try std.Io.Dir.cwd().readFileAlloc(ctx.io, words[0], ctx.arena, .unlimited);
-    const spots = try parse(ctx.arena, text);
+    const text = try std.Io.Dir.cwd().readFileAlloc(ctx.io, taste_path, ctx.arena, .unlimited);
+    const spots = try parse(ctx.arena, text, words[0]);
+    if (spots.len == 0) return error.NoSpots;
     try std.Io.Dir.cwd().createDirPath(ctx.io, words[3]);
     for (spots) |s| {
         const before = try strip_png(ctx, words[1], s.strip);
@@ -106,8 +119,13 @@ test "a spot line is parsed with the user's words, a crop outside the cell fails
     var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    const line = "spot head idle_right 64x41 2 10,4,20,16 2026-12-06 it is screwed up\n";
-    const list = try parse(gpa, line);
+    const text =
+        \\spot leo head idle_right 64x41 2 10,4,20,16 2026-12-06 it is screwed
+        \\  up
+        \\spot wolf tail idle_right 64x41 2 10,4,20,16 2026-12-06 not this one
+        \\
+    ;
+    const list = try parse(gpa, text, "leo");
     try std.testing.expectEqual(@as(usize, 1), list.len);
     try std.testing.expectEqualStrings("it is screwed up", list[0].words);
     try std.testing.expectEqual(@as(usize, 20), list[0].w);

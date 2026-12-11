@@ -2,6 +2,35 @@ taste: the user's verdicts on look, sound and feel, newest last. The critic read
 before scoring (playbooks/art.txt); patterns here outrank the agent's own rubric.
 <date> <yes|no|mixed> <what> <file or how seen>: <the user's reason, their words>
 
+spots: the user's named spots per asset, each a check until fixed (px spots <asset> <before
+dir> <after dir> <out dir>): spot <asset> <name> <strip key> <cw>x<ch> <frame> <x,y,w,h in cell
+px> <date> <the user's words>. leopard: round 8 strips are gone (a crew dir, 2026-12-09); a new
+round's strips need the same keys.
+spot leopard side-head-1 face_1_right 260x64 0 50,0,60,40 2026-12-06 the head from the side is
+  screwed (leo 1)
+spot leopard side-head-1-big face_1_right 260x64 0 170,0,70,40 2026-12-06 the head from the side is
+  screwed (leo 1)
+spot leopard side-head-2 face_2_right 260x64 0 50,0,60,40 2026-12-06 the head from the side is
+  screwed (leo 2)
+spot leopard side-head-2-big face_2_right 260x64 0 170,0,70,40 2026-12-06 the head from the side is
+  screwed (leo 2)
+spot leopard face-3-front face_3_down 260x64 0 50,0,60,40 2026-12-06 extremely uncanny what is this
+  (leo 3)
+spot leopard face-3-front-big face_3_down 260x64 0 170,0,70,40 2026-12-06 extremely uncanny what is
+  this (leo 3)
+spot leopard face-4-front face_4_down 260x64 0 50,0,60,40 2026-12-06 extremely uncanny what is this
+  (leo 4)
+spot leopard face-4-front-big face_4_down 260x64 0 170,0,70,40 2026-12-06 extremely uncanny what is
+  this (leo 4)
+spot leopard coat-noise w_3_right 64x41 0 0,0,64,41 2026-12-06 it became bugged somehow, the visual
+  output quality (coat noise, leo 3)
+spot leopard roll-down roll_down 64x56 1 8,20,48,36 2026-12-07 the roll is fully fucked (down: a
+  potato with a face)
+spot leopard roll-up roll_up 64x56 1 8,20,48,36 2026-12-07 the roll is fully fucked (up: an orange
+  shirt)
+spot leopard roll-right roll_right 64x56 2 8,20,48,36 2026-12-07 the roll is fully fucked (side: a
+  camel bend)
+
 2026-11-28 no props drawn by the agent on grids: amateur next to the user's own art
 2026-11-29 no the agent's animation batch (head shifted 1 px, generated arcs, ellipse
   robots): horrible; script derived poses read stiff

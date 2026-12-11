@@ -1,4 +1,4 @@
-# the scrolls' read aloud casting strips (agent/workfiles/blender/kits_cast.py, one export per
+# the scrolls' read aloud casting strips (agent/workfiles/blender/player/kits.py, one export per
 # scroll: CAST_SCROLL=fire|thunder): <shot> <tx> <ty> [options]; the drawn heads pasted at the neck;
 # Back To Ashes here (rows 0 and 1, its left on 4 and 5), A Billion Volt in cast_thunder.txt
 # after a rerender: the cape's pink highlight on the up strips' last two frames is painted red by hand

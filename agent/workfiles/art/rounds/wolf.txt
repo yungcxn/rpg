@@ -1,14 +1,14 @@
 wolf round log (art.txt step 0), open while werewolf-polish waits on its page
 
 round 1 (2026-12-06, lane werewolf-polish, page 2026-12-06-werewolf-polish):
-- up attack: own key poses for the up facing (wolf.py claws_up, ticks 8000+): the right paw
+- up attack: own key poses for the up facing (wolf/rig.py claws_up, ticks 8000+): the right paw
   winds up over the shoulder and rakes forward over the head, under the up claw marks; the old
   shared claws swept the paw low past the left hip, away from the marks and the hit box.
   Grade swing up 88 -> 92 on all levels, kinks specks 0.
 - eyes: render eye ramps l1 red,orange -> orange,sand; dusk red,snow -> sand,snow
   (raster/materials.zig); side face grids face_2, face_3 red -> sand. Follows the user's C
   verdict (no red in the eye) on pounce, howl, side and the change.
-- elbow tufts (levels 2, 3): kits_wolf.py had them at x 0.6 (body centre), now 7.6 (elbow).
+- elbow tufts (levels 2, 3): wolf/kits.py had them at x 0.6 (body centre), now 7.6 (elbow).
 - the export reproduces the sheet exactly (px patch over all 27 spec lines: only the blank's
   recorded 492 px), so every change went through the render; no hand px, no new patch.
 kept: front face C, umber fur, dusk levels, down and side claws pixel for pixel.

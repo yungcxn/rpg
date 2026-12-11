@@ -1,11 +1,11 @@
-review: visual choices for the user (kb/design.txt 2026-12-02): a local page to look at,
+review: visual choices for the user (kb/design/dev.txt 2026-12-02): a local page to look at,
 the answers in chat.
 
 1. page dir agent/pages/<date>-<topic>/ (git ignored: pages never enter history): index.html sets
    title and questions (id, title, look, why, cell, frames, names, ms, hold, tabs: name,
    cell + panes: label, src, text (its caption);
    review.js heads the schema), review.css and review.js
-   copied from agent/review/, 1x frame strips in strips/ (frames cells of cell px on
+   copied from agent/web/, 1x frame strips in strips/ (frames cells of cell px on
    grass, one strip per pane).
 2. one numbered step on screen, its panes playing in sync: two are LEFT | RIGHT (before |
    after), more are all the options of one slot side by side, lettered a b c (the user
@@ -17,7 +17,7 @@ the answers in chat.
    firefox for the user (the user 2026-12-04: links on the board instead); in chat a line
    starting with an orange dot (🟠 waits on you: ...) says a new page is up. In the reply:
    the steps in one line each (number, what left and right are). Record the chat answers
-   (taste.txt / kb/design.txt) and work done the entry.
+   (taste.txt / kb/design/<system>.txt) and work done the entry.
    A page lives only while its review entry waits (the user 2026-12-04: "old reviews should
    not be kept"): answered, its dir goes to the trash (gio trash); when its subject changes
    (a later round, a merge), reshoot it the same step or drop the entry and trash it. The

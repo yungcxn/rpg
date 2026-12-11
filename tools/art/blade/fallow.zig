@@ -14,7 +14,7 @@ const hash = paint.hash;
 
 pub const looks = [levels]Look{ fallow_look(0), fallow_look(1), fallow_look(2) };
 
-// Fallow (kb/design.txt Fallow): the scythe of a field left to rest that never woke up, its
+// Fallow (kb/design/weapons.txt Fallow): the scythe of a field left to rest that never woke up, its
 // blade sweating a green sap; a dark snath with a knob, a side grip peg and wraps, a collar, a
 // blade hooking out to the edge side. 1 nicked rust iron beaded with sap in twine wraps, 2 sap
 // in a vein and on the edge, green cord, a drip off the collar, 3 sap green glass with a thorned

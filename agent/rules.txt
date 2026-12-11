@@ -55,7 +55,8 @@ every task:
 1. read the task and the code it touches; list every place the change must reach (callers,
    build files, tests, exports, tree nodes, ui, sounds, kb, goldens).
 2. decisions are asked at once, never parked: options, trade-offs, a recommendation; the
-   answer goes to kb/design.txt (grep its hard rules first: options breaking one are left out).
+   answer goes to kb/design/<system>.txt (kb/hard-rules.txt first: options breaking one are
+   left out).
 3. build; verify per playbooks/verify.txt when logic changed.
 4. gate (README); red: fix it, never hand back. Before ending any turn with code changes.
 5. open.json updated after every step (state, at, notes), never batched to the end: a session
@@ -90,7 +91,7 @@ autonomy: the user drops wishes, answers questions and judges taste; the rest is
   once; never fixed silently, never dropped.
 - architecture and design are the user's: options, a recommendation, ask, build the pick.
 - game mechanics (the user 2026-12-07): discuss every new mechanic against the rules already
-  set (kb/design.txt; kb/mechanics.txt the one page map once written): levels, statuses,
+  set (kb/design/; kb/mechanics.txt the one page map once written): levels, statuses,
   progression, defeat; keep the picture clear, intuitive, never exaggerated.
 
 art (the game is a commercial release; art quality is the top priority):

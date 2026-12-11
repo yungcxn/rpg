@@ -1,4 +1,5 @@
-//! Shears, the twin daggers (kb/design.txt Shears moves): snip pairs, the scissor snap, the run
+//! Shears, the twin daggers: snip pairs, the scissor snap, the run
+// kb/design/weapons.txt Shears moves
 
 const combat = @import("../combat.zig");
 const Class = combat.Class;

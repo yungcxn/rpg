@@ -1,0 +1,29 @@
+design ui: the user's decisions on the hud, menus, bag, controls and text
+
+- the tree (G, H) and the card binder (B) open from the world too, not only from the Esc menu
+  (the user 2026-12-08: T opened the morph); the pad keeps them in the pause menu (triangle is
+  morph in the world). The pickup toast is one slim row, 22 px tall.
+- m5 (2026-12-03): font b only for everything (variable width, cap 7 x-height 5, T V Y
+  narrowed, word space 2, line 10), plus an animated cursive and an animated bold for
+  emphasis; the plate frame with a label on its top edge, keycaps in the controls menu,
+  the bag grid with a cursor and item line; motion (open 10+2, close 6, cursor glide 5,
+  page turn 2+6); hud with stamina lag trail, hearts flash; dialogue letters drop in.
+- hud (2026-12-05, round 2): bare on the world with ink ground shadows, two rows (hearts
+  11x10 and thinner bars; weapon, held item with count, worn card minis); the weapon sign
+  flips on a class swap; the talk window 316 wide, 2 px from the left, right and bottom
+  edges; ink and tin plates for every window; the pause menu draws over the hud corner.
+- pad (2026-12-03, kb/pad.txt): ps4/5 controller, the dark souls / elden ring playstation
+  layout; the agent's picks with whys in kb/pad.txt, the taste test (open.json) decides the
+  run threshold (src/game/input/pad.zig:156).
+- hud (the user 2026-12-06, page hud-inventory): one row, 1-2 px higher than the option shown
+  (less empty screen at the top): hearts, then the stamina bars, then the left and right hand
+  side by side, then the card minis; the fps readout stays top right. The view is never under
+  320 wide, so the row's width check uses 320.
+- bag (the user 2026-12-06, page hud-inventory, asked as q and a): lift and drop: a hands row on
+  top (left hand 3 slots, right hand weapons in their cycle order), E / cross lifts an item, it
+  rides the cursor, E / cross drops it on a slot (the old item goes back), Esc / circle puts it
+  back; the right row orders the cycle the same way.
+- carry and throw (the user 2026-12-06, q and a): the pot held at the chest; a throw leaves the
+  hands at about mouth height; the release arms hand-drawn (the render's head hides them).
+  bag items (the user 2026-12-06, page ui-bag): no split of food and other items: one concise
+  grid, tighter, more slots; no helper key hints in the bag.

@@ -5,12 +5,12 @@ streaks run only past the point; the levelled walk is two poses with the spear s
 
 sets round 1 (spear-sets, page 2026-12-10-spear-sets): 4 sets x 4 moves as moving mocks,
 agent/scratch/spear (mock.py the engine: sheet sprites on game grass, the spear from
-drafts/weapon-look-4; clips.py the scripts; make.py, page.py). Sets: 1 the charge (the user's),
+tools/art/blade/reach.zig; clips.py the scripts; make.py, page.py). Sets: 1 the charge (the user's),
 2 the flock (call, rake together), 3 the pen (a live wire), 4 the goad (shield, ride).
 measured there: the haft at the hip is 10-11 px over the feet (at 14+ it covers the face); sliding
 it 18 px through the hands carries the point ~62 px from the feet, plus the body's 18 px step.
 
-bodies round 1 (spear-bodies, player.py SPEAR_*, sheet cols 104-207 rows 38-43 and 46-47): jab,
+bodies round 1 (spear-bodies, player/rig.py SPEAR_*, sheet cols 104-207 rows 38-43 and 46-47): jab,
 thrust, level (stance + 6 strides), hook (wind up, strike, contact, hop, landing), rake (wound
 back, held out, hop, landing; the code turns the facing, Player.shown_dir). Grades 92-100.
 measured: upperarm_R 34 / forearm_R -96 behind, upperarm_L -46 / forearm_L -44 ahead put both

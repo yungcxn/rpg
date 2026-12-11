@@ -1,7 +1,7 @@
 hands-tree: left / right hand and the skill tree, concept (agent, 2026-12-04)
 
 The tree is built (src/game/tree.zig, tree/nodes.zig node data, ui/tree_menu.zig). The user's
-picks on every open choice (q1-q9): kb/design.txt 2026-12-04 picks. Numbers are proposals,
+picks on every open choice (q1-q9): kb/design/combat.txt 2026-12-04 picks. Numbers are proposals,
 untuned.
 
 research (memory, unverified), the why of each source:
@@ -46,7 +46,7 @@ hands, for the player (the 2026-12-04 concept; the keys and slots as built 2026-
 - inputs, keyboard (rec, q4): Q use (the right hand), X next in the right hand, V / N next in
   the left hand (as swap today); the two hand key sets get O (use) and M (next). Pad: square
   use, d-pad down next in the right hand, d-pad right next in the left hand (souls slots as
-  built: kb/design.txt pad). Menu labels: Left, Right, Item (interact keeps Use). The menu's
+  built: kb/design/ui.txt pad). Menu labels: Left, Right, Item (interact keeps Use). The menu's
   quit stays on the use key (input.zig:129).
 - hud (top left, beside the hearts): two slots, left then right, where the held slot is
   today (scene.zig:1054). Left: the weapon sign as built (flip on change, cells 83-91) or the

@@ -13,7 +13,7 @@ const hash = paint.hash;
 
 pub const looks = [levels]Look{ wellchain_look(0), wellchain_look(1), wellchain_look(2) };
 
-// Well Chain (kb/design.txt blade levels, the four; agent/drafts/weapon-look-4): only the head
+// Well Chain (kb/design/weapons.txt blade levels, the four): only the head
 // at the chain's end is drawn here, `wellchain_len` out from the hand along the frame's angle; the
 // links run live from the hand to it (view/fight/wellchain.zig). 1 the well's plain iron J hook,
 // 2 the bucket's hoop hammered into a grapnel, rust bright at the barbs, 3 an old world crane

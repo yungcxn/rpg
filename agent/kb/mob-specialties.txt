@@ -1,5 +1,5 @@
 mob specialties: crew mob-specialties concept (opus, 2026-12-05). The user picked the built
-five (kb/design.txt); the planned ones are proposals, confirmed when each mob is built.
+five (kb/design/world.txt); the planned ones are proposals, confirmed when each mob is built.
 
 Mob specialties concept, 2026-12-05. I only read files and wrote nothing. I picked these names;
   the user picks the final ones.

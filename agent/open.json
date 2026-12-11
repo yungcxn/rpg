@@ -52,7 +52,7 @@
       "title": "repo complexity reduction: fresh eyes write FIXMEs, then fix every one",
       "topic": "dev-loop",
       "state": "running",
-      "at": "2026-12-11 17:10",
+      "at": "2026-12-11 17:40",
       "after": [],
       "notes": [
         "the wish and answers: agent/drafts/complexity.txt; how to scan: complexity-brief.txt",
@@ -164,8 +164,8 @@
           "title": "fix folder and file FIXMEs first: moves, renames, splits, merges, FIXME.txt",
           "state": "running",
           "notes": [
-            "names and test homes decided 2026-12-11 (kb/design.txt names); split in cx-st-*",
-            "layers tool, kb/design.txt game folders and README layout follow the new tree"
+            "names and test homes decided 2026-12-11 (kb/design/dev.txt names); split in cx-st-*",
+            "layers tool, kb/design/dev.txt game folders and README layout follow the new tree"
           ]
         },
         {
@@ -217,7 +217,7 @@
           "title": "Game/ subfolders + tests beside, perks to cards, player input/ menus to ui/, dev",
           "state": "done",
           "notes": [
-            "decided 2026-12-11 (kb/design.txt Game/): subfolders, input/, menus to ui/, laps"
+            "decided 2026-12-11 (kb/design/dev.txt Game/): subfolders, input/, menus to ui/, laps"
           ]
         },
         {
@@ -225,7 +225,7 @@
           "title": "art/, audio/, view/ and fight/ regrouped and renamed by their FIXME.txt",
           "state": "done",
           "notes": [
-            "decided 2026-12-11 (kb/design.txt art, audio, view, fight): all four as recommended"
+            "decided 2026-12-11 (kb/design/dev.txt art, audio, view, fight): all four as recommended"
           ]
         },
         {
@@ -239,7 +239,7 @@
           "title": "tools/: build/ helpers, derive-only parts, blade/ lib, one Grid, one image module",
           "state": "done",
           "notes": [
-            "picks 2026-12-11 in kb/design.txt names (tools/ line); canvas and ink box dedup: cx-code"
+            "picks 2026-12-11 in kb/design/dev.txt (tools/ line); canvas and ink box dedup: cx-code"
           ]
         },
         {
@@ -247,16 +247,18 @@
           "title": "agent/tools in gate/ art/ sound/ folders, px libs inside px, shared args lib",
           "state": "done",
           "notes": [
-            "decided 2026-12-11 (kb/design.txt agent/tools): top dev loop, px/ art, sound/",
+            "decided 2026-12-11 (kb/design/dev.txt agent/tools): top dev loop, px/ art, sound/",
             "shared lib agent/tools/shell.zig; flora, kitframes px commands; one build helper"
           ]
         },
         {
           "id": "cx-st-docs",
           "title": "agent docs: web/, kb one file per subject, design split, drafts, workfiles, lint",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "huge or history-like txt: cut, made concise, purpose rethought (the user 2026-12-11)"
+            "decided 2026-12-11 (kb/design/dev.txt agent/ stays lean): plans/, hard-rules, design/",
+            "done: web, spots, drafts, workfiles, playbooks, design split (refs remapped)",
+            "left: plans (+ideas), kb cut tiny, leopard rounds, provenance, README index, lint"
           ]
         },
         {
@@ -331,7 +333,7 @@
           "title": "vampire moves in the game: drain, river, shield, bat swarm, levels",
           "state": "ready",
           "notes": [
-            "previews only so far (kits_vampire.py mockups); verdicts kb/forms-plan.txt, taste 12-04/05",
+            "previews only so far (vampire/kits.py mockups); verdicts kb/forms-plan.txt, taste 12-04/05",
             "the form is in (morph-vampire merged); it has no weapon (Form.weapon null)",
             "the cyborg-3 dash sound kept for its bat or change sounds (sfx-design.txt)"
           ]
@@ -365,10 +367,10 @@
         },
         {
           "id": "vampire-kb-drift",
-          "title": "vampire kb lines that disagree with kb/design.txt",
+          "title": "vampire kb lines that disagree with kb/design/forms.txt",
           "state": "idea",
           "notes": [
-            "forms-plan.txt: no bats; design.txt (later): a bat swarm, and the tree has swarm_2",
+            "forms-plan.txt: no bats; design/forms.txt (later): a bat swarm, and the tree has swarm_2",
             "faces: red since lane vampire-eyes (2026-12-07), morphs.txt and death-screen.txt too",
             "morphs.txt: sand or orange eyes, the drain grab latch; the user dropped the latch"
           ]
@@ -409,7 +411,7 @@
           "notes": [
             "art.cyborg.look.move.right grades 70 (floors.txt): pillow shading on the arm plate",
             "from the side the guard arm is a flat slab: arm lower or a darker plate ramp",
-            "then rerun blender cyborg_game.py and px rasterize (agent/workfiles/art/cyborg/sheet.txt)"
+            "then rerun blender cyborg/game.py and px rasterize (agent/workfiles/art/cyborg/sheet.txt)"
           ]
         }
       ]
@@ -527,7 +529,7 @@
       "at": "2026-12-07 01:10",
       "after": [],
       "notes": [
-        "design.txt form gates 2026-12-04; rock-tiers is the cyborg gate",
+        "design/forms.txt form gates 2026-12-04; rock-tiers is the cyborg gate",
         "audit agent/drafts/lost-work.txt"
       ]
     },
@@ -618,7 +620,7 @@
           "state": "ready",
           "notes": [
             "taste 2026-12-05 affinity: \"numbers, but not soo huge for the bigger ones\"",
-            "design.txt affinity line",
+            "design/combat.txt affinity line",
             "audit agent/drafts/lost-work.txt"
           ]
         },
@@ -795,7 +797,7 @@
           "title": "any knocked body hurts what it hits; knocked into you deals extra",
           "state": "ready",
           "notes": [
-            "design.txt combat 2026-12-05; Ballast: weight sets knockback and wind push",
+            "design/combat.txt 2026-12-05; Ballast: weight sets knockback and wind push",
             "audit agent/drafts/lost-work.txt",
             "12-10: Game/weapons/Knocks.zig slams what a Spec.knock hurls; left: into you, Billardo"
           ]
@@ -806,7 +808,7 @@
           "state": "idea",
           "notes": [
             "Carry.step_shot lands on solid or ground only; no machine is hit by a throw yet",
-            "Shots.target(game, box, struck) is the shared query (kb/design.txt shots)"
+            "Shots.target(game, box, struck) is the shared query (kb/design/combat.txt shots)"
           ]
         },
         {
@@ -956,7 +958,7 @@
       "at": "2026-12-07 01:10",
       "after": [],
       "notes": [
-        "decided 2026-12-04 design.txt human; detail in kb/puzzle-tools.txt",
+        "decided 2026-12-04 design/forms.txt human; detail in kb/puzzle-tools.txt",
         "audit agent/drafts/lost-work.txt"
       ],
       "est": 180
@@ -1531,7 +1533,7 @@
           "state": "ready",
           "notes": [
             "a ram dump, not a save game: everything running, gui too (agent/drafts/dev-loop.txt)",
-            "answers to kb/design.txt; reuse Recorder, captures, explorer state first"
+            "answers to kb/design/dev.txt; reuse Recorder, captures, explorer state first"
           ]
         },
         {
@@ -1625,7 +1627,7 @@
           "title": "hp scale x4: every damage and mob hp times 4, a level +1 a hit",
           "state": "ready",
           "notes": [
-            "kb/design.txt weapon balance 2026-12-09; place list agent/scratch/hp-scale.txt",
+            "kb/design/weapons.txt weapon balance 2026-12-09; place list agent/scratch/hp-scale.txt",
             "hit feel reads damage: impact thresholds x4; mana per hp /4; poison px per hp /4",
             "explorer states grow with hp: measure before and after (verify.txt)"
           ]
@@ -1644,7 +1646,7 @@
           "title": "weapon balance: retune the classes into the band (model balance.zig)",
           "state": "ready",
           "notes": [
-            "rules kb/design.txt 2026-12-09: chain dps within 15% of the sword, st/hp by area",
+            "rules kb/design/weapons.txt 2026-12-09: chain dps within 15% of the sword, st/hp by area",
             "ratchet balance.zig: off_band saber dreck daggers (snips count twice), off_reach 4",
             "Wren's bonus to its finisher and lunge; placeholders get targets in their entries"
           ]
@@ -1681,7 +1683,7 @@
           "state": "ready",
           "notes": [
             "what game-debug may do that players cannot; what else belongs to dev mode",
-            "answers to kb/design.txt (agent/drafts/dev-loop.txt)"
+            "answers to kb/design/dev.txt (agent/drafts/dev-loop.txt)"
           ]
         },
         {
@@ -1728,7 +1730,7 @@
         "hot-reload"
       ],
       "notes": [
-        "ctl, live tests, playbooks play-test and verify, rules: use reload and F1/F2",
+        "ctl, live tests, playbooks ctl and verify, rules: use reload and F1/F2",
         "the user's wish in full: agent/drafts/dev-loop.txt"
       ],
       "est": 240
@@ -1862,7 +1864,7 @@
       ],
       "notes": [
         "the user 12-07: \"really nice and fitting and satisfying sounds\" for the weapon levels",
-        "7 classes x 3 levels, from the picked looks (agent/drafts/weapon-look-4); sound playbook",
+        "7 classes x 3 levels, from the picked looks (tools/art/blade/<weapon>.zig); sound playbook",
         "a listen page before | after; wire with weapon-levels and weapon-levels-4"
       ],
       "est": 180
@@ -1906,8 +1908,8 @@
         "combat-fix"
       ],
       "notes": [
-        "kb/design.txt Dreck round 2: slip and shank Gunk max, no x2 (Shears owns it)",
-        "each move: player.py action, sheet strip, bodies arc, Pose, 3 blade specs, sounds, tests",
+        "kb/design/weapons.txt Dreck round 2: slip and shank Gunk max, no x2 (Shears owns it)",
+        "each move: player rig action, sheet strip, bodies arc, Pose, 3 blade specs, sounds, tests",
         "one review page in game (moves by level); then ebur-bow"
       ],
       "est": 240

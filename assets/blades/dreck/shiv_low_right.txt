@@ -1,4 +1,4 @@
-# hand tuned (not px bladespec), hands from the shiv_low_right marks (blender player.py)
+# hand tuned (not px bladespec), hands from the shiv_low_right marks (blender player/rig.py)
 # Dreck's low shiv (light 2): crouched, the jab at the belly
 size 48 48
 frame hand 26 34 ang 18 style dreck
