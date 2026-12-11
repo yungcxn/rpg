@@ -1,9 +1,9 @@
 //! work: the worklog as json, jobs and their subs, sections, done history and debt
 // FIXME: 936 lines of four things: the worklog model (types, derived, sorted, levels), its
 // commands (tree, fmt, done), lint (~180 lines) and ~280 lines of tests; per the x/ rule
-// work.zig + work/ (lint.zig at least); the comment's first words repeat the //! line
+// work.zig + work/ (lint.zig at least)
 
-// work: the worklog as json. open.json holds the topics (their order the priority) and the
+// open.json holds the topics (their order the priority) and the
 // jobs (id, topic, state, after, notes, subs) in three sections: next (after empty), future
 // work (waits on another job), postponed; fmt keeps the file in board order, so the board only
 // groups it. done.jsonl is the finished history

@@ -52,7 +52,7 @@
       "title": "repo complexity reduction: fresh eyes write FIXMEs, then fix every one",
       "topic": "dev-loop",
       "state": "running",
-      "at": "2026-12-11 15:30",
+      "at": "2026-12-11 17:10",
       "after": [],
       "notes": [
         "the wish and answers: agent/drafts/complexity.txt; how to scan: complexity-brief.txt",
@@ -245,8 +245,11 @@
         {
           "id": "cx-st-agent-tools",
           "title": "agent/tools in gate/ art/ sound/ folders, px libs inside px, shared args lib",
-          "state": "ready",
-          "notes": []
+          "state": "done",
+          "notes": [
+            "decided 2026-12-11 (kb/design.txt agent/tools): top dev loop, px/ art, sound/",
+            "shared lib agent/tools/shell.zig; flora, kitframes px commands; one build helper"
+          ]
         },
         {
           "id": "cx-st-docs",
@@ -348,7 +351,7 @@
           "state": "idea",
           "notes": [
             "px raster kit_mist KITS_VLOOK=dusk: seam at 28,30 to 29,32 (collar hair_back), 2 frames",
-            "kitframes.zig keeps the grid with a warning; fix the model or accept the seam"
+            "px kitframes keeps the grid with a warning; fix the model or accept the seam"
           ]
         },
         {
@@ -560,7 +563,7 @@
       "at": "2026-12-09 02:05",
       "after": [],
       "notes": [
-        "kit punch cells, loading fx per level (px/page/punch.zig); .punch into drawn",
+        "kit punch cells, loading fx per level (px/forms/punch.zig); .punch into drawn",
         "rock tiers in world types, Hits breaks tier when cyborg.rock_tier(level) >= tier",
         "merged rock-tiers; page beside cyborg-levels-4 and saber-6 mockups (rebuilt)"
       ],
@@ -575,7 +578,7 @@
       "after": [],
       "notes": [
         "bodies from kits_cyborg sab_chop/sab_thrust into free rows; beams via px bladespec",
-        "ribbon, lance, ghosts 2/3/5, ignite, sparks, hit stop (px/page/saber.zig); .saber to drawn",
+        "ribbon, lance, ghosts 2/3/5, ignite, sparks, hit stop (px/forms/saber.zig); .saber drawn",
         "accepted pages lost (trash emptied): rebuild mockups with px page tools as the bar"
       ],
       "est": 300

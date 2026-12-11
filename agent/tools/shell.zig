@@ -1,0 +1,80 @@
+//! shell: what the dev loop tools share: command lines, their joined output, tails, medians
+
+const std = @import("std");
+
+pub const Ran = struct { ok: bool, out: []const u8 };
+
+/// A command line split on spaces (no quoting: the tools' own command lines need none).
+pub fn argv(gpa: std.mem.Allocator, line: []const u8) ![]const []const u8 {
+    var words: std.ArrayList([]const u8) = .empty;
+    var it = std.mem.tokenizeScalar(u8, line, ' ');
+    while (it.next()) |word| try words.append(gpa, word);
+    return words.items;
+}
+
+/// Runs a command line; out is its stdout then its stderr.
+pub fn run(io: std.Io, gpa: std.mem.Allocator, line: []const u8) !Ran {
+    const r = try std.process.run(gpa, io, .{ .argv = try argv(gpa, line) });
+    const ok = r.term == .exited and r.term.exited == 0;
+    return .{ .ok = ok, .out = try std.mem.concat(gpa, u8, &.{ r.stdout, r.stderr }) };
+}
+
+/// The last n lines of a text, without its final newline.
+pub fn tail(text: []const u8, n: usize) []const u8 {
+    const t = std.mem.trimEnd(u8, text, "\n");
+    var seen: usize = 0;
+    var i = t.len;
+    while (i > 0) : (i -= 1) if (t[i - 1] == '\n') {
+        seen += 1;
+        if (seen == n) return t[i..];
+    };
+    return t;
+}
+
+/// The middle value, sorting values; an even count takes the mean of the two middles (ints
+/// rounded half up).
+pub fn median(comptime T: type, values: []T) T {
+    std.mem.sort(T, values, {}, std.sort.asc(T));
+    const mid = values.len / 2;
+    if (values.len % 2 == 1) return values[mid];
+    return switch (@typeInfo(T)) {
+        .float => (values[mid - 1] + values[mid]) / 2,
+        else => (values[mid - 1] + values[mid] + 1) / 2,
+    };
+}
+
+/// A size written WxH, as in 1280x720.
+pub fn size(comptime T: type, text: []const u8) ![2]T {
+    const x = std.mem.indexOfScalar(u8, text, 'x') orelse return error.BadSize;
+    return .{
+        try std.fmt.parseInt(T, text[0..x], 10),
+        try std.fmt.parseInt(T, text[x + 1 ..], 10),
+    };
+}
+
+test "argv splits on runs of spaces" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const words = try argv(arena.allocator(), "zig  build px");
+    try std.testing.expectEqual(3, words.len);
+    try std.testing.expectEqualStrings("px", words[2]);
+}
+
+test "tail keeps the last lines without the final newline" {
+    try std.testing.expectEqualStrings("c\nd", tail("a\nb\nc\nd\n", 2));
+    try std.testing.expectEqualStrings("a\nb", tail("a\nb", 5));
+}
+
+test "median: the middle, or the mean of the two middles" {
+    var odd = [_]u32{ 9, 1, 5 };
+    try std.testing.expectEqual(5, median(u32, &odd));
+    var even = [_]u32{ 1, 3, 4, 10 };
+    try std.testing.expectEqual(4, median(u32, &even));
+    var floats = [_]f32{ 2, 1, 4, 3 };
+    try std.testing.expectEqual(2.5, median(f32, &floats));
+}
+
+test "size reads WxH" {
+    try std.testing.expectEqual([2]u32{ 1280, 720 }, try size(u32, "1280x720"));
+    try std.testing.expectError(error.BadSize, size(u32, "1280"));
+}

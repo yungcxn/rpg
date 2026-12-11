@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const cli = @import("art").cli;
-const film_lib = @import("../film.zig");
+const film_lib = @import("film.zig");
 const Ctx = @import("Ctx.zig");
 
 // FIXME: grass is palette index 6 by hand (palette.Color.green), and px film takes its ground

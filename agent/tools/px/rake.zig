@@ -1,7 +1,7 @@
 //! px rakespec: a claws spec from a shot's paw and shoulder marks
 
 const std = @import("std");
-const raster = @import("../raster.zig");
+const raster = @import("raster.zig");
 const cli = @import("art").cli;
 const Ctx = @import("Ctx.zig");
 const overlay = @import("art").blade.overlay;

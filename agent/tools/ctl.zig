@@ -21,6 +21,7 @@
 //       checks stay off (they hold on lavapipe only). VK_DRIVER_FILES in the environment
 //       still picks the driver.
 const std = @import("std");
+const shell = @import("shell.zig");
 const Io = std.Io;
 
 const connect_tries = 100;
@@ -28,7 +29,7 @@ const retry_ms = 50;
 const game_exe = "./rpg";
 const test_title = "rpg-test";
 const i3_mark = "mark --add rpg-prev";
-const i3_place = "[title=\"^" ++ test_title ++ "$\"] floating enable, resize set {s}, {s}";
+const i3_place = "[title=\"^" ++ test_title ++ "$\"] floating enable, resize set {d} {d}, {s}";
 const i3_center = "move position center";
 const i3_refocus = "[con_mark=\"rpg-prev\"] focus; unmark rpg-prev";
 const lavapipe_icd = "/usr/share/vulkan/icd.d/lvp_icd.json";
@@ -64,9 +65,7 @@ pub fn main(init: std.process.Init) !void {
 
     var float = false;
     var env: ?std.process.Environ.Map = null;
-    // FIXME: the size is kept as the text "1280 720" (x swapped for a space) and parsed back by
-    // size_part: a [2]i32 parsed once, formatted where i3 wants text
-    var size: []const u8 = "1280 720";
+    var size: [2]i32 = .{ 1280, 720 };
     var game_args: std.ArrayList([]const u8) = .empty;
     var i: usize = 2;
     while (i < argv.len) : (i += 1) {
@@ -84,8 +83,8 @@ pub fn main(init: std.process.Init) !void {
             env = e;
         } else if (std.mem.eql(u8, argv[i], "--size") and i + 1 < argv.len) {
             i += 1;
-            size = try std.mem.replaceOwned(u8, arena, argv[i], "x", " ");
-            const x = std.mem.indexOfScalar(u8, argv[i], 'x') orelse return error.BadSize;
+            size = try shell.size(i32, argv[i]);
+            const x = std.mem.indexOfScalar(u8, argv[i], 'x').?;
             try game_args.appendSlice(arena, &.{ "--width", argv[i][0..x] });
             try game_args.appendSlice(arena, &.{ "--height", argv[i][x + 1 ..] });
         } else if (std.mem.eql(u8, argv[i], "--arg") and i + 1 < argv.len) {
@@ -97,13 +96,13 @@ pub fn main(init: std.process.Init) !void {
     if (float) try game_args.append(arena, "--quiet-window");
     const where = if (leftmost(io, arena)) |m|
         try std.fmt.allocPrint(arena, "move position {d} px {d} px", .{
-            m[0] + @divTrunc(m[2] - try size_part(size, 0), 2),
-            m[1] + @divTrunc(m[3] - try size_part(size, 1), 2),
+            m[0] + @divTrunc(m[2] - size[0], 2),
+            m[1] + @divTrunc(m[3] - size[1], 2),
         })
     else
         i3_center;
     const float_cmd: ?[]const u8 =
-        if (float) try std.fmt.allocPrint(arena, i3_place, .{ size, where }) else null;
+        if (float) try std.fmt.allocPrint(arena, i3_place, .{ size[0], size[1], where }) else null;
     const env_ptr: ?*const std.process.Environ.Map = if (env) |*e| e else null;
     const ok = try launch(io, arena, float_cmd, env_ptr, game_args.items, cmds, out);
     try out.flush();
@@ -152,12 +151,6 @@ fn parse_geometry(w: []const u8) ?[4]i32 {
     const x = std.fmt.parseInt(i32, w[plus + 1 .. plus2], 10) catch return null;
     const y = std.fmt.parseInt(i32, w[plus2 + 1 ..], 10) catch return null;
     return .{ x, y, width, height };
-}
-
-fn size_part(size: []const u8, i: usize) !i32 {
-    var it = std.mem.tokenizeScalar(u8, size, ' ');
-    if (i == 1) _ = it.next();
-    return std.fmt.parseInt(i32, it.next() orelse return error.BadSize, 10);
 }
 
 test "the leftmost monitor from xrandr" {

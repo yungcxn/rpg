@@ -1,9 +1,10 @@
 sfx-refs: the real recordings in agent/reference/sounds (manifest sounds.txt), measured
 
-Source: freesound cc0 previews (hq ogg), fetched by tools/refsound.zig, 2026-12-07. Never shipped:
-study material beside the synth sounds. Decoded mono 44.1 kHz, first 10 s only, by ffmpeg, then
-zig build loud (rms and peak in db, silent %, lufs bs.1770) and ffmpeg bandpass rms per band.
-Notes come from title and numbers; nobody listened yet (verdicts go to taste.txt after a listen).
+Source: freesound cc0 previews (hq ogg), fetched by agent/tools/sound/refsound.zig, 2026-12-07.
+Never shipped: study material beside the synth sounds. Decoded mono 44.1 kHz, first 10 s only, by
+ffmpeg, then zig build loud (rms and peak in db, silent %, lufs bs.1770) and ffmpeg bandpass rms
+per band. Notes come from title and numbers; nobody listened yet (verdicts go to taste.txt after a
+listen).
 
 entry, two lines: id seconds: game sound taught; then rms pk silent% lufs, loudest band, band rms.
 bands: lo <200 Hz, mid1 200-800, mid2 0.8-3k, hi 3-8k, air >8k (rms db per band; widths differ).

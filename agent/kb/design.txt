@@ -81,6 +81,14 @@ code and agent work:
   draw ops in agent/tools/px); blades: blade.zig + blade/<weapon>.zig (look, blades, smears,
   hit), blade/paint.zig, blade/saber.zig, one spelling blade_pack; images one module image
   (tools/image.zig + image/: png gif file palette lookup) the game, bakes and px import.
+  agent/tools (q and a 2026-12-11, cx-st-agent-tools): the top holds the dev loop tools (gate
+  hook work debt decls textlint layers board ctl perf same_frame) and shell.zig, the lib they
+  share (argv, run joined, tail, median; a zig run tool imports only at or below its folder);
+  all art under px/ (a lib lives in its px command file, raster/, kitframes and flora are px
+  commands); sound/ (loud refsound). Two ways to run, one rule: std only tools zig run, a tool
+  needing a build module one zig build step made by one build.zig helper (px loud listen).
+  linecap is textlint (it checks columns, markdown, merge markers, //! lines), review is board
+  (it serves the board and the pages; q and a 2026-12-11).
   Ready means the folder and its rule (a new kind is a file there plus its Target arm), never
   empty abstraction code.
 - engine (the user 2026-12-11): src/engine is the reusable base for any 2d top down game, not
@@ -106,7 +114,7 @@ code and agent work:
   system packs to the constraint, never a loose 8.
 - the constraints audit goes in order light pass on luma, shadow map rg16, gbuf 32 bit,
   each with gate --gpu; sound packing waits on the ear (2026-12-03, kb/perf.txt).
-- visual choices go to a local review page (agent/tools/review.zig), not text questions
+- visual choices go to a local review page (agent/tools/board.zig), not text questions
   (2026-12-02). Love in the detail (2026-12-02): small things (particles, hit reactions,
   ambient life, idle moves) get as much care as the big ones.
 - art judge is advice, not a gate (2026-12-04): its verdict shows in each review step, a tie

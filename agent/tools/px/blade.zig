@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const art = @import("art");
-const raster = @import("../raster.zig");
+const raster = @import("raster.zig");
 const Ctx = @import("Ctx.zig");
 const cli = art.cli;
 const Grid = art.Grid;

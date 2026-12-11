@@ -25,7 +25,7 @@
       "secs": 10
     },
     {
-      "prefix": "zig run -O ReleaseFast agent/tools/linecap.zig",
+      "prefix": "zig run -O ReleaseFast agent/tools/textlint.zig",
       "secs": 10
     },
     {

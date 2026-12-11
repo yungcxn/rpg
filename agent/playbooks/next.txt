@@ -66,4 +66,4 @@ done by hand twice becomes a tool or a gate line; a slow tool gets a debt line b
 (budgets.json).
 
 agent/drafts: raw outputs of old work that open jobs point at (audits, plans, mock code;
-linecap skips them); a draft goes when no entry names it any more.
+textlint skips them); a draft goes when no entry names it any more.

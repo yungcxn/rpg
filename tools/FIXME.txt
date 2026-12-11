@@ -1,4 +1,5 @@
 FIXME: an inked box (min and max of the non clear px) is computed four times: ink.zig bake,
 derive/afterimages.zig ink_box, derive/blade_pack.zig inked_box (by tiles), art/grade.zig frame;
 and a bounds checked pixel canvas five times (Grid put and pixel, derive/cards/Canvas, blade/
-paint set and get, blade/Pen, agent/tools/px/page/Canvas): one Grid with its drawing ops (cx-code)
+paint set and get, blade/Pen, agent/tools/px/forms/Canvas, and in px film, pair and flora): one
+Grid with its drawing ops (cx-code)

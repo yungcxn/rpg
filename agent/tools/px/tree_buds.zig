@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const png = @import("png");
-const raster = @import("../raster.zig");
+const raster = @import("raster.zig");
 const Ctx = @import("Ctx.zig");
 const image_file = @import("image").file;
 const palette_rgba = @import("image").palette;

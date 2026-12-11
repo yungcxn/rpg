@@ -5,6 +5,8 @@ const png = @import("png");
 const image_file = @import("image").file;
 const cli = @import("art").cli;
 const Ctx = @import("Ctx.zig");
+const args = @import("args.zig");
+const shell = @import("../shell.zig");
 
 // FIXME: a second before | after picture maker beside ../pair.zig (same bg colour, its own zoom
 // and gap): spots become a pair layout, or both share the picture code
@@ -37,13 +39,9 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8) ![]Spot {
         var it = std.mem.tokenizeScalar(u8, line["spot ".len..], ' ');
         const name = it.next() orelse return error.Spot;
         const strip = it.next() orelse return error.Spot;
-        var size = std.mem.splitScalar(u8, it.next() orelse return error.Spot, 'x');
-        const cw = try cli.number(usize, size.next() orelse return error.Spot);
-        const ch = try cli.number(usize, size.next() orelse return error.Spot);
+        const cw, const ch = try shell.size(usize, it.next() orelse return error.Spot);
         const frame = try cli.number(usize, it.next() orelse return error.Spot);
-        var r = std.mem.splitScalar(u8, it.next() orelse return error.Spot, ',');
-        var v: [4]usize = undefined;
-        for (&v) |*n| n.* = try cli.number(usize, r.next() orelse return error.Spot);
+        const v = try args.comma_rect(usize, it.next() orelse return error.Spot);
         const date = it.next() orelse return error.Spot;
         try list.append(gpa, .{
             .name = name,

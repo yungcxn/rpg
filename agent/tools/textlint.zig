@@ -1,6 +1,4 @@
-//! checks line lengths, markdown in docs, merge markers and the //! line of every .zig file
-// FIXME: the name says line length, the tool checks four things (columns, markdown in docs,
-// merge markers, the //! line): a name for what it is (lint, beside work lint, or textlint)
+//! textlint: line lengths, markdown in docs, merge markers and the //! line of every .zig file
 
 const std = @import("std");
 const Io = std.Io;

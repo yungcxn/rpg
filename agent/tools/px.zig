@@ -25,6 +25,8 @@ const tree_buds = @import("px/tree_buds.zig");
 const tree_bake = @import("px/tree_bake.zig");
 const spots = @import("px/spots.zig");
 const kinks = @import("px/kinks.zig");
+const kitframes = @import("px/kitframes.zig");
+const flora = @import("px/flora.zig");
 
 // FIXME: 32 commands in one flat table in no order (tree and treebuds first, get and put
 // later, raster last) with ~250 lines of help text here, far from each command's file, and
@@ -144,7 +146,7 @@ const commands = [_]Command{
         .help =
         \\critic pictures from png strips (any png): per line `<out.png> <left|right|none>
         \\<cw>x<ch>:<l.png>[+<r.png>] ...`: one picture of every tab, both sides, key frames at
-        \\2x or more, base gold, a diff row (agent/tools/pair.zig)
+        \\2x or more, base gold, a diff row (agent/tools/px/pair.zig)
         ,
         .run = pair.pair_command,
     },
@@ -182,7 +184,7 @@ const commands = [_]Command{
         \\changed px per frame step of a cycle (closed; colour or cover differs), min, median, max;
         \\pass or over (exit 1) against the median of the reference cycles in kb/churn-refs.txt;
         \\--rect cuts the first N blobs of a sheet region (png or gif) as aligned frames, --blobs
-        \\lists them, --refs re-measures the manifest (agent/tools/churn.zig)
+        \\lists them, --refs re-measures the manifest (agent/tools/px/churn.zig)
         ,
         .run = churn.command,
     },
@@ -286,7 +288,7 @@ const commands = [_]Command{
         .name = "font",
         .args = "<font.txt> <style> [redrawn.txt]",
         .help =
-        \\print a letter grid font as cells, one per glyph in file order (agent/tools/font.zig:
+        \\print a letter grid font as cells, one per glyph in file order (agent/tools/px/font.zig:
         \\plain bold gild cursive dark); redrawn: glyphs that replace the style's computed shape
         \\(hand fixed bold)
         ,
@@ -346,19 +348,38 @@ const commands = [_]Command{
             "[frames <i,..>]]...",
         .help =
         \\print a shot's frames side by side, rendered from posed triangles
-        \\(agent/workfiles/blender/export.py, see agent/tools/raster.zig); `# mark` lines give the
-        \\marks
-        \\per frame in sword overlay px (body + 16, 8); paste: a drawn part (a head) over every
-        \\frame with the mark (or the listed ones), its px ax,ay on it, turned as px turn does;
-        \\up to 8; wide: a cell <tiles> wide, the figure in its middle (a pose past the export's
-        \\cell keeps its outline); tall: the cell <tiles> high, the room added on top (the figure
-        \\stays on its ground); cell: frames cut to a smaller cell on the same ground point
-        \\(a big export), not with wide; [tex <material> <grid>]...: the grid (the user's
-        \\pixels) laid over the material in screen space, its colors as steps on the rendered
-        \\band (up to 8); [relief]: with rasterize also each px's height and normal into the
-        \\elevation and normal maps (a house stamp)
+        \\(agent/workfiles/blender/export.py, see agent/tools/px/raster.zig); `# mark` lines give
+        \\the marks per frame in sword overlay px (body + 16, 8); paste: a drawn part (a head) over
+        \\every frame with the mark (or the listed ones), its px ax,ay on it, turned as px turn
+        \\does; up to 8; wide: a cell <tiles> wide, the figure in its middle (a pose past the
+        \\export's cell keeps its outline); tall: the cell <tiles> high, the room added on top (the
+        \\figure stays on its ground); cell: frames cut to a smaller cell on the same ground point
+        \\(a big export), not with wide; [tex <material> <grid>]...: the grid (the user's pixels)
+        \\laid over the material in screen space, its colors as steps on the rendered band (up to
+        \\8); [relief]: with rasterize also each px's height and normal into the elevation and
+        \\normal maps (a house stamp)
         ,
         .run = shot.raster_command,
+    },
+    .{
+        .name = "kitframes",
+        .args = "[name ...]",
+        .help =
+        \\the forms' blender kits rendered to agent/reference/kitframes/r_<name>.txt for px page:
+        \\vampire, vampire_cold, vampire_dusk, werewolf_1..3 (default: all)
+        ,
+        .run = kitframes.command,
+    },
+    .{
+        .name = "flora",
+        .args = "patch <w> <h> <seed> <meadow|poppy|buttercup|lavender> | spikes <w> <h> <seed> " ++
+            "<foxglove|cattail> <count> | bend <grid> <parted|lean> <px> | front <grid> <rows> " ++
+            "<frame>",
+        .help =
+        \\flower patches and tall plant cells as glyph grids from the user's heads
+        \\(agent/workfiles/art/flora/recipe.txt builds every flora grid)
+        ,
+        .run = flora.command,
     },
 };
 
@@ -387,7 +408,7 @@ pub fn main(init: std.process.Init) !void {
         return error.Usage;
     }
     const chosen = try Ctx.split_sheet(argv, init.environ_map.get("RPG_SHEET"));
-    var ctx: Ctx = .{ .io = init.io, .arena = arena };
+    var ctx: Ctx = .{ .io = init.io, .arena = arena, .environ = init.environ_map };
     if (chosen.sheet_path) |path| ctx.sheet_path = path;
     if (chosen.rest.len == 0) {
         try print_usage(out, null);
@@ -409,12 +430,9 @@ pub fn main(init: std.process.Init) !void {
 // named): every command file reached through the table, the rest by a refAllDecls walk
 test {
     _ = main;
-    _ = @import("film.zig");
-    _ = @import("font.zig");
-    _ = @import("raster.zig");
-    _ = @import("pair.zig");
-    _ = @import("churn.zig");
+    _ = @import("px/raster.zig");
     _ = Ctx;
+    _ = @import("px/raster.zig");
     _ = Sheet;
     _ = @import("px/args.zig");
     _ = shot;
@@ -431,10 +449,10 @@ test {
     _ = shadows;
     _ = view;
     _ = structure;
-    _ = @import("px/page/saber.zig");
-    _ = @import("px/page/slash.zig");
-    _ = @import("px/page/top_shot.zig");
-    _ = @import("px/page/vampire_night.zig");
+    _ = @import("px/forms/saber.zig");
+    _ = @import("px/forms/slash.zig");
+    _ = @import("px/forms/cannon/top_shot.zig");
+    _ = @import("px/forms/vampire_night.zig");
     _ = film;
     _ = grade;
     _ = pair;
@@ -442,4 +460,6 @@ test {
     _ = smear;
     _ = grid_ops;
     _ = font;
+    _ = kitframes;
+    _ = flora;
 }

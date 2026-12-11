@@ -1,6 +1,4 @@
-//! draws seeded flower and grass patches as glyph grids
-// FIXME: a grid tool with its own main and build step (zig build flora) beside px, which holds
-// every other grid command in one table: patch, spikes, bend and front become px commands
+//! px flora: seeded flower and grass patches, tall plant cells, bent and front grids
 // FIXME: Grid.px holds glyph indices everywhere else, here glyph letters: read_grid is
 // Grid.parse again with letters kept, set() one more canvas, Rng one more hand rolled
 // generator (the one hash thread): use Grid.parse, Grid.print and the shared ones
@@ -9,6 +7,7 @@ const std = @import("std");
 
 const Grid = @import("art").Grid;
 const cli = @import("art").cli;
+const Ctx = @import("Ctx.zig");
 
 const glyphs = Grid.glyphs[0 .. Grid.glyphs.len - 1];
 const clear = '.';
@@ -287,23 +286,17 @@ fn read_grid(gpa: std.mem.Allocator, text: []const u8) !Grid {
     return .{ .w = width, .h = height, .px = try px.toOwnedSlice(gpa) };
 }
 
-pub fn main(init: std.process.Init) !void {
-    const io = init.io;
-    const arena = init.arena.allocator();
-    const argv = try init.minimal.args.toSlice(arena);
-    var write_buf: [4096]u8 = undefined;
-    var stdout_writer = std.Io.File.stdout().writer(io, &write_buf);
-    const out = &stdout_writer.interface;
-    const words = argv[1..];
-    if (words.len < 3) return usage(out);
-    const command = words[0];
-    const grid = if (std.mem.eql(u8, command, "patch") and words.len == 5) try patch(
+pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
+    const arena = ctx.arena;
+    if (words.len < 3) return error.Usage;
+    const kind = words[0];
+    const grid = if (std.mem.eql(u8, kind, "patch") and words.len == 5) try patch(
         arena,
         try cli.number(usize, words[1]),
         try cli.number(usize, words[2]),
         try cli.number(u64, words[3]),
         try cli.choice(Mix, words[4]),
-    ) else if (std.mem.eql(u8, command, "spikes") and words.len == 6) try spikes(
+    ) else if (std.mem.eql(u8, kind, "spikes") and words.len == 6) try spikes(
         arena,
         try cli.number(usize, words[1]),
         try cli.number(usize, words[2]),
@@ -311,35 +304,22 @@ pub fn main(init: std.process.Init) !void {
         try cli.choice(Spike, words[4]),
         try cli.number(u32, words[5]),
     ) else blk: {
-        const text = try std.Io.Dir.cwd().readFileAlloc(io, words[1], arena, .limited(1 << 20));
+        const text = try std.Io.Dir.cwd().readFileAlloc(ctx.io, words[1], arena, .limited(1 << 20));
         const src = try read_grid(arena, text);
-        if (std.mem.eql(u8, command, "bend") and words.len == 4) {
+        if (std.mem.eql(u8, kind, "bend") and words.len == 4) {
             const how = try cli.choice(Bend, words[2]);
             break :blk try bend(arena, src, how, try cli.number(i32, words[3]));
         }
-        if (std.mem.eql(u8, command, "front") and words.len == 4) {
+        if (std.mem.eql(u8, kind, "front") and words.len == 4) {
             const rows = try cli.number(usize, words[2]);
             break :blk try front(arena, src, rows, try cli.number(u32, words[3]));
         }
-        return usage(out);
+        return error.Usage;
     };
     try out.writeAll("# flora");
     for (words) |word| try out.print(" {s}", .{word});
     try out.writeAll("\n");
     try print_rows(grid, out);
-    try out.flush();
-}
-
-fn usage(out: *std.Io.Writer) !void {
-    try out.writeAll(
-        \\usage: flora patch <w> <h> <seed> <meadow|poppy|buttercup|lavender>
-        \\       flora spikes <w> <h> <seed> <foxglove|cattail> <count>
-        \\       flora bend <grid> <parted|lean> <px>
-        \\       flora front <grid> <rows> <frame>
-        \\
-    );
-    try out.flush();
-    std.process.exit(2);
 }
 
 test "a patch: palette glyphs only, heads whole, the rim emptier than the middle" {

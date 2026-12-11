@@ -1,10 +1,3 @@
-FIXME: page/ is the forms' review strips (cannon cyborg punch saber vampire werewolf), not a
-page: name it forms/ or strips/; top_shot.zig is the cannon's and belongs in page/cannon/
-beside shot.zig; fx.zig and slash.zig are the strips' drawing helpers beside the form files
-FIXME: libs at agent/tools top (churn film font pair bvh gif) each wrapped by a px command file
-of the same name here (agent/tools/FIXME.txt): one file per command, the lib inside it
-FIXME: a WxH cell and an x,y,w,h rect are parsed by hand in churn, kinks, pair, spots and ctl:
-one arg parser for each in args.zig
 FIXME: palette colours are written as numbers (grade grass 6, shadows navy 3, tree_bake 13
-and 15, tree_buds sand 9, shape ramps) or letters ('g', 'l', 'W' in page/): palette.Color
+and 15, tree_buds sand 9, shape ramps) or letters ('g', 'l', 'W' in forms/): palette.Color
 names everywhere, letters only where a grid is printed

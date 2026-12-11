@@ -1,11 +1,8 @@
 //! gate: every gate of agent/README.txt in parallel, one line per step
 
-// FIXME: the comment below repeats the //! line in its first sentence: start it at "the fail
-// lines"
-// gate: every gate of agent/README.txt in parallel, one line per step, the fail lines and
-// the tail of a failing step's output, slow steps noted as debt (debt.zig). Each step runs
-// only when its inputs changed: the build when compiled files did, the live golden run when
-// src, assets or tests did, a changed agent tool runs its tests; --gpu adds the gpu live tests
+// the fail lines and the tail of a failing step's output, slow steps noted as debt (debt.zig). Each
+// step runs only when its inputs changed: the build when compiled files did, the live golden run
+// when src, assets or tests did, a changed agent tool runs its tests; --gpu adds the gpu live tests
 // offscreen on the real gpu (after render changes). All green: the tree's fingerprint goes to
 // stamp_path, the Stop hook (hook.zig) compares against it.
 // --perf adds the perf check (tools/perf.zig: both builds, the tests/perf scenes, against
@@ -15,6 +12,7 @@
 const std = @import("std");
 const Io = std.Io;
 const debt = @import("debt.zig");
+const shell = @import("shell.zig");
 
 pub const stamp_path = ".zig-cache/agent-gate";
 // the tree's fingerprint after a green gate --full --gpu: the commit hook skips an unchanged tree
@@ -29,8 +27,7 @@ const full_build = "zig build install test";
 const decls = "zig run agent/tools/decls.zig";
 const docs = [_][]const u8{
     "zig fmt --check src tools build.zig agent tests",
-    "zig run -O ReleaseFast agent/tools/linecap.zig -- src tools build.zig agent cdeps tests" ++
-        " FIXME.txt",
+    "zig run -O ReleaseFast agent/tools/textlint.zig -- src tools build.zig agent cdeps tests",
     "zig run agent/tools/work.zig -- lint",
     "zig run agent/tools/layers.zig",
 };
@@ -122,7 +119,7 @@ pub fn main(init: std.process.Init) !void {
         green = green and s.ok;
         try out.print("{s} {d:>6.1}s {s}\n", .{ if (s.ok) "ok  " else "FAIL", s.secs, s.cmd });
         if (!s.ok) {
-            const t = tail(s.out, tail_lines);
+            const t = shell.tail(s.out, tail_lines);
             try print_fail_lines(out, s.out, t);
             try out.print("{s}\n", .{t});
         }
@@ -167,7 +164,7 @@ fn plan(
         compiled = compiled or !(tool_test or starts(p, &.{"proofs/"}) or
             (starts(p, &.{"agent/"}) and !starts(p, &.{"agent/tools/"})));
         menu_art = menu_art or std.mem.eql(u8, p, "assets/menu.png") or
-            starts(p, &.{ "agent/tools/px", "agent/tools/raster/" });
+            starts(p, &.{"agent/tools/px"});
         lean = lean or starts(p, &.{ "proofs/", "tests/vectors/" });
     }
 
@@ -208,32 +205,31 @@ fn out_line(io: Io, line: []const u8) !void {
 }
 
 fn run(io: Io, s: *Step) void {
-    const gpa = std.heap.smp_allocator;
-    var argv: std.ArrayList([]const u8) = .empty;
-    var it = std.mem.tokenizeScalar(u8, s.cmd, ' ');
-    while (it.next()) |a| argv.append(gpa, a) catch return;
     const start = Io.Clock.awake.now(io);
-    const r = std.process.run(gpa, io, .{ .argv = argv.items }) catch |e| {
+    const r = shell.run(io, std.heap.smp_allocator, s.cmd) catch |e| {
         s.out = @errorName(e);
         return;
     };
     s.secs = @as(f64, @floatFromInt(start.untilNow(io, .awake).nanoseconds)) / std.time.ns_per_s;
-    s.ok = r.term == .exited and r.term.exited == 0;
-    s.out = std.mem.concat(gpa, u8, &.{ r.stdout, r.stderr }) catch "";
+    s.ok = r.ok;
+    s.out = r.out;
 }
 
-// FIXME: a hand kept list of build modules decides whether a tool tests alone: a tool importing
-// a new module turns the gate red until someone extends the list; ask the build (a tools test
-// step) or name the module tools once in build.zig
+// zig test runs a tool alone unless a zig build step makes it: px.zig with px/, or a tool that
+// imports a build module by name (meter); zig build install test-quick tests those
 fn standalone(io: Io, gpa: std.mem.Allocator, root: Io.Dir, path: []const u8) bool {
+    if (std.mem.startsWith(u8, path, "agent/tools/px")) return false;
     const src = root.readFileAlloc(io, path, gpa, .unlimited) catch return false;
-    const modules = [_][]const u8{ "palette", "png", "meter", "art" };
-    for (modules) |m| {
-        const import = std.fmt.allocPrint(gpa, "@import(\"{s}\")", .{m}) catch return false;
-        if (std.mem.indexOf(u8, src, import) != null) return false;
+    const import = "@import(\"";
+    var rest = src;
+    while (std.mem.indexOf(u8, rest, import)) |at| {
+        rest = rest[at + import.len ..];
+        const name = rest[0 .. std.mem.indexOfScalar(u8, rest, '"') orelse return false];
+        const file = std.mem.endsWith(u8, name, ".zig");
+        if (!file and !std.mem.eql(u8, name, "std") and !std.mem.eql(u8, name, "builtin"))
+            return false;
     }
-    return !std.mem.eql(u8, path, "agent/tools/px.zig") and
-        !std.mem.startsWith(u8, path, "agent/tools/px/");
+    return true;
 }
 
 fn print_fail_lines(out: *Io.Writer, text: []const u8, shown: []const u8) !void {
@@ -244,17 +240,6 @@ fn print_fail_lines(out: *Io.Writer, text: []const u8, shown: []const u8) !void 
         if (std.mem.indexOf(u8, shown, line) != null) continue;
         try out.print("{s}\n", .{line});
     }
-}
-
-fn tail(text: []const u8, n: usize) []const u8 {
-    const t = std.mem.trimEnd(u8, text, "\n");
-    var seen: usize = 0;
-    var i = t.len;
-    while (i > 0) : (i -= 1) if (t[i - 1] == '\n') {
-        seen += 1;
-        if (seen == n) return t[i..];
-    };
-    return t;
 }
 
 pub fn changed_paths(io: Io, gpa: std.mem.Allocator) ![]const []const u8 {
@@ -368,11 +353,6 @@ test "--perf adds the perf check to the lone steps, before the gpu tests" {
     for (plain.cmds.items) |c| try std.testing.expect(!std.mem.eql(u8, c, perf_check));
 }
 
-test "tail keeps the last lines" {
-    try std.testing.expectEqualStrings("c\nd", tail("a\nb\nc\nd\n", 2));
-    try std.testing.expectEqualStrings("a\nb", tail("a\nb", 5));
-}
-
 test "every fail line is printed, not only the tail's" {
     var buf: [256]u8 = undefined;
     var w: Io.Writer = .fixed(&buf);
@@ -388,6 +368,18 @@ test "status files do not count as code" {
     try std.testing.expect(is_status("agent/done.jsonl"));
     try std.testing.expect(is_status("agent/open.json"));
     try std.testing.expect(!is_status("agent/tools/gate.zig"));
+}
+
+test "a tool tests alone unless a build step makes it" {
+    const io = std.testing.io;
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const root = Io.Dir.cwd();
+    try std.testing.expect(standalone(io, arena, root, "agent/tools/gate.zig"));
+    try std.testing.expect(standalone(io, arena, root, "agent/tools/sound/refsound.zig"));
+    try std.testing.expect(!standalone(io, arena, root, "agent/tools/sound/loud.zig"));
+    try std.testing.expect(!standalone(io, arena, root, "agent/tools/px/flora.zig"));
 }
 
 test {

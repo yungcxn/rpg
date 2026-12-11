@@ -6,6 +6,7 @@
 // line from zig build check --verbose and runs it again alone: fresh cache dir (a cache hit
 // reports nothing), no binary, --time-report over --listen=-.
 const std = @import("std");
+const shell = @import("shell.zig");
 const Io = std.Io;
 const Server = std.zig.Server;
 
@@ -48,8 +49,7 @@ pub fn main(init: std.process.Init) !void {
     try cwd.writeFile(io, .{ .sub_path = msg_path, .data = &update_exit });
     var argv: std.ArrayList([]const u8) = .empty;
     try argv.appendSlice(gpa, &.{ "sh", "-c", "exec \"$@\" < " ++ msg_path, "sh" });
-    var it = std.mem.tokenizeScalar(u8, cmd, ' ');
-    while (it.next()) |a| try argv.append(gpa, a);
+    try argv.appendSlice(gpa, try shell.argv(gpa, cmd));
     const r = try std.process.run(gpa, io, .{
         .argv = argv.items,
         .stdout_limit = .limited(64 << 20),

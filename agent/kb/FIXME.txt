@@ -22,4 +22,4 @@ FIXME: design.txt is 626 lines, every decision ever taken in one file read at ev
 decisions per system below or beside the system they decide
 FIXME: 3d-pixel.txt exists here and in playbooks/ (research vs procedure): one name says which
 (3d-pixel-research or fold the kept findings into the playbook); churn-refs.txt is a tool's
-data manifest (; comments, parsed by agent/tools/churn.zig), not knowledge: beside its tool
+data manifest (; comments, parsed by agent/tools/px/churn.zig), not knowledge: beside its tool

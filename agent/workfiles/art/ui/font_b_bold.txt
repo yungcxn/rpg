@@ -1,5 +1,5 @@
 # font b bold, redrawn glyphs (lane ui-build, lane font2 2026-12-03): the computed bold (the
-# shape or'ed with its copy 1 px right, agent/tools/font.zig) closes 1 px counters; these
+# shape or'ed with its copy 1 px right, agent/tools/px/font.zig) closes 1 px counters; these
 # replace it. Stems 2 px, diagonals and middle strokes 1 px. Any width; the game reads the
 # widths from the sheet. Same rows as font_b.txt: 0-6 caps, 2-6 x-height, 7-8 descenders.
 glyph M

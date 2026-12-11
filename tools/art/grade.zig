@@ -359,7 +359,7 @@ pub fn frame(grid: Grid) Frame {
     return result;
 }
 
-// FIXME: change (a changed px ratio between frames) measures what agent/tools/churn.zig
+// FIXME: change (a changed px ratio between frames) measures what agent/tools/px/churn.zig
 // measures per cycle step: one changed px measure
 pub const Change = struct { ratio: f32 = 0, thirds: [3]f32 = @splat(0) };
 

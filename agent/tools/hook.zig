@@ -1,8 +1,8 @@
 //! hook: the claude code hooks of this project
 
 //   start: the status as short context (work tree --short, debt one line an entry, the last
-//          done lines; the files hold the rest); brings up review.zig serving agent/ on
-//          board_port (the board and the review pages under agent/pages), and opens the board
+//          done lines; the files hold the rest); brings up board.zig serving agent/ on
+//          its port (the board and the review pages under agent/pages), and opens the board
 //          once when it was down
 //   post:  a Bash call over its budget becomes debt (debt.zig), from the hook's duration_ms;
 //          not while another build, blender or the game runs (shared cpu)
@@ -11,16 +11,16 @@
 // usage: zig run agent/tools/hook.zig -- start|post|stop < hook json
 const std = @import("std");
 const Io = std.Io;
+const board_server = @import("board.zig");
 const debt = @import("debt.zig");
 const gate = @import("gate.zig");
+const shell = @import("shell.zig");
 const work = @import("work.zig");
 
 const nagged_path = ".zig-cache/agent-gate-nagged";
 const done_tail = 5;
-const board_port = 47320;
-// FIXME: the port is written three times (board_port, inside board_url, in the server argv):
-// format both from board_port
-const board_url = "http://127.0.0.1:47320/board/index.html";
+const board_port = board_server.port;
+const board_url = std.fmt.comptimePrint("http://127.0.0.1:{d}/board/index.html", .{board_port});
 // the board's server compiles on a cold cache: wait this long for it before giving up
 const board_wait_ms = 20_000;
 const board_poll_ms = 100;
@@ -155,7 +155,7 @@ fn board(io: Io) !void {
     if (up(io, board_port)) return;
     var server = quiet;
     server.argv = &.{
-        "zig", "run", "-O", "ReleaseFast", "agent/tools/review.zig", "--", "agent", "47320",
+        "zig", "run", "-O", "ReleaseFast", "agent/tools/board.zig", "--", "agent",
     };
     _ = try std.process.spawn(io, server);
     var waited: u32 = 0;
@@ -184,7 +184,7 @@ fn start(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !void {
     try stale_pages(io, gpa, root, out);
     const done = root.readFileAlloc(io, work.done_path, gpa, .unlimited) catch return;
     try out.print("== {s} (last {d})\n", .{ work.done_path, done_tail });
-    var lines = std.mem.tokenizeScalar(u8, tail(done, done_tail), '\n');
+    var lines = std.mem.tokenizeScalar(u8, shell.tail(done, done_tail), '\n');
     while (lines.next()) |l| {
         const d = std.json.parseFromSliceLeaky(work.Done, gpa, l, .{}) catch continue;
         try out.print("{s} {s} ({s})\n", .{ d.at, d.title, d.how });
@@ -197,23 +197,6 @@ fn clip(text: []const u8, n: usize) []const u8 {
     var end = n;
     while (end > 0 and (text[end] & 0xc0) == 0x80) end -= 1;
     return text[0..end];
-}
-
-// FIXME: gate.zig tail again (that one trims the final newline): one tail both import
-// the last n lines of a text that ends in a newline
-fn tail(text: []const u8, n: usize) []const u8 {
-    var seen: usize = 0;
-    var i = std.mem.trimEnd(u8, text, "\n").len;
-    while (i > 0) : (i -= 1) if (text[i - 1] == '\n') {
-        seen += 1;
-        if (seen == n) break;
-    };
-    return text[i..];
-}
-
-test "tail keeps the last lines" {
-    try std.testing.expectEqualStrings("c\nd\n", tail("a\nb\nc\nd\n", 2));
-    try std.testing.expectEqualStrings("a\nb\n", tail("a\nb\n", 5));
 }
 
 // FIXME: stale_pages and unlisted_page walk the same dir with the same filter: one function

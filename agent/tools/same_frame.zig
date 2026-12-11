@@ -1,9 +1,8 @@
 //! checks the offscreen frame equals the window's frame, pixel for pixel
 
-// FIXME: the first sentence repeats the //! line; parse_ppm is the second ppm reader (px/shot.zig
-// ppm_crop): src/game/main.zig FIXME, shots as png, drops both
-// same_frame: the offscreen frame equals the window's frame, pixel for pixel. Runs
-// tests/ctl/same_frame.txt once in a window (ctl --float, on the real gpu) and once
+// FIXME: parse_ppm is the second ppm reader (px/shot.zig ppm_crop): src/game/main.zig FIXME,
+// shots as png, drops both
+// runs tests/ctl/same_frame.txt once in a window (ctl --float, on the real gpu) and once
 // offscreen at the size the window really got, compares both ppm files, exit 1 on a
 // difference. Needs a display: run it by hand after render path changes, not in the gate.
 // usage: zig run agent/tools/same_frame.zig -- [--driver <icd json>]
