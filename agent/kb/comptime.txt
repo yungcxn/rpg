@@ -1,62 +1,29 @@
-comptime: where zig metaprogramming removes code or time; settled 2026-12-06 (lane comptime-settle).
-Verdict: the code already derives most tables (Sfx recipes by @hasDecl, key codes, pad binds,
-input labels, creature rows, text fit asserts). Every remaining candidate was measured or read;
-none is worth building. Do not re-scan: change a line below only with a new number.
+comptime: knowledge, where zig metaprogramming removes code or time (settled 2026-12-06).
+The code already derives most tables (Sfx recipes by @hasDecl, key codes, pad binds, input
+labels, creature rows, text fit asserts). Every candidate below was measured or read; do not
+re-scan, change a line only with a new number.
 
-measuring: zig build check (analysis only, -fno-emit-bin, one heavy slot, machine shared, noise
-about 5 s). 2026-12-06: cold 102 s, one line edit 94 s, map.zig edit 94 s. A stub that removed
-a thing and still compiled gives its share by subtraction.
+rules:
+- never read an embedded blob through a comptime slice view (std.mem.bytesAsSlice): readInt on
+  the bytes, or one @bitCast of a copied byte array per plain array (the texels trap, perf.txt).
+- a comptime cost is its eval count times its data: measure by stubbing the thing out (decls.zig
+  or zig build check), never guess from the quota size (the 1e8 map quota was 11 s).
+- a slow comptime table moves to a host tool running the same zig source, its output a cached
+  build step file (tools/blob.zig), never a new format.
+- a comptime assert that fails the compile is worth it when the data is finite and the check
+  cheap (text fit, tree words, card info); a check on unbounded input stays a test or a lean
+  proof (verify.txt). A test the gate runs for free (frame counts in art/forms) stays a test.
 
-built (lane comptime; compile 104 s before, 93 to 97 s after: noise, under the 5 % bar):
-- engine data/Slots.zig: Slots(Row, capacity) generic sparse side table (n, rows, slot, add, has,
-  at, of, used) for Herd (six parallel arrays became one Row) and Tripods. Blasters keeps its own.
-- view/timings.zig feet_cells: one comptime helper for the four on_feet blocks of the sprite
-  top-ink scan.
-- tests restating data became comptime asserts (fail every compile, not only the gate): Form
-  (levels, own pick, morph strip), tree words, card info (words, gold matches catch line).
-- Renderer key codes test (36 hand typed rows) removed: the derivation already fails the
-  compile on a missing GLFW_KEY_<NAME>.
-
-not built (measured 2026-12-06 unless noted):
-- overworld map (world.zig map.build, quota 1e8) as a host build step: stubbing it to a zeroed
-  World gave 83 s against 94 s, so the whole map eval is 11 s, 11 to 12 % of a one line edit or
-  of a map edit, under the 15 % bar. A map edit would still recompile the game (embedded
-  table), so the step saves the same 11 s only. World holds slices of art.Sprite and others
-  (not extern): a host step needs a serializer and a stale check, 80 to 150 lines, to save 11 s.
-  The watcher (-fincremental --watch) already rebuilds a map edit in 2 s. Dropped.
-- fit.zig inked pixel scan, text fit asserts (fit require, windows.zig, cards/info): stubbed the
-  scan and every require to a trivial table: 91 s against 94 s, so 3 s, noise. A glyph table
-  baked by tools/sheet.zig would add a file and a build output for nothing. Asserts stay: they
-  fail the compile on a text that does not fit, the reason they exist. Dropped.
-- reflection for the ctl state line (control.zig state) and the debug rows (debug.zig): both
-  print computed values (tile, feet, bit masks, optionals, formats), not struct fields, and
-  expect keys are a protocol the scripts use. Reflecting Game or Player would print dumps and
-  change that protocol; a key/value tuple helper moves the same 25 expressions and saves no
-  line. Dropped.
-- robots hot arrays as MultiArrayList: they already are struct of arrays, fixed at max 16
-  (entities/mobs/types.zig), no allocator. MultiArrayList is dynamic and spells r.hp[i] as
-  r.list.items(.hp)[i] at 394 sites for the same memory layout. robots cost 0.017 ms of 0.456
-  ms cpu in the field_noon perf scene (tests/perf/baseline.txt), so no scene could show a gain.
-  Dropped.
-- Blasters onto Slots (row {quarter, spun}): about 8 lines, the cone methods stay as wrappers.
-- view/mobs.zig sprite(): the four if returns over kind as a switch: the grazer body would
-  need a function of its own, a logic edit in drawing for no line or compile gain.
-- State and Event unreachable lists (entities/mobs/cues.zig, view/mobs/crab, collie, banger): a
-  per-kind allowed set drops about 12 lines but adds a set to keep.
-- art/forms/wolf.zig and art/forms/cyborg.zig frame count tests as comptime asserts: the tests
-  cost 0 in the gate; an assert makes every compile pay for it.
-- pad_buttons in Renderer.zig: names are not mechanical (l1 is LEFT_BUMPER), keep the table.
-- sfx recipes: already a build step (tools/sfx.zig); the 36 s note in README and the sfx.zig
-  header is history, only the recipe table sums run at comptime (small).
-- three tile_empty copies (art/base/sheet.zig, art/menu/cards.zig, art/menu/tree.zig): unmeasured,
-  about 20 lines, not diffed; do it when those files are next touched (idea, not a comptime matter).
-
-rules learned:
-- never read an embedded blob through a comptime slice view (std.mem.bytesAsSlice): 03eb82b did
-  and a compile went from 94 s to 597 s (perf.txt). Read it with readInt per pixel.
-- a comptime cost is its eval count times its pixels: measure by stubbing the thing out and
-  compiling with zig build check, never guess from the quota size (the 1e8 map quota is 11 s).
-- a slow comptime table moves to a host tool only when it saves 15 % of an edit; the host tool
-  runs the same zig source, the output is a cached build step file, never a new format.
-- a comptime assert that fails the compile is worth its cost when the data is finite and the
-  check is cheap; a check on unbounded input stays a test or a lean proof (verify.txt).
+not built, and why:
+- reflection for the ctl state line (dev/control.zig) and debug rows: they print computed values,
+  not fields, and the keys are a protocol the scripts use; a dump would change it.
+- mob hot arrays as MultiArrayList: already struct of arrays at types.max 16, no allocator;
+  MultiArrayList spells r.hp[i] as r.list.items(.hp)[i] at ~400 sites for the same layout, and
+  mobs cost 0.017 ms a frame.
+- Blasters onto engine data/Slots.zig (Herd and tripod use it): ~8 lines, the cone methods stay.
+- view/mobs.zig sprite() as one switch: the grazer body needs its own function, no gain.
+- per kind allowed State and Event sets instead of the unreachable lists (entities/mobs/cues.zig,
+  view/mobs/): ~12 lines less but a set to keep.
+- pad_buttons in engine/Renderer.zig: the names are not mechanical (l1 is LEFT_BUMPER).
+- the tile_empty wrappers in art/menu/cards.zig and tree.zig over sheet.blob_tile_empty: fold
+  them when those files are next touched.

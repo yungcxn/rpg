@@ -1,234 +1,66 @@
-perf: measurements (rtx 3070 ti, nvidia 550.163; gpu_ms = ctl probe timestamps, smoothed)
+perf: knowledge, measurements (rtx 3070 ti, nvidia 550.163; gpu_ms = ctl probe timestamps)
 
-frame cost, 2026-11-28 (window ~1276x698, map + ~40 sprites + up to 6 lights)
-- release fast: palette lock 0.16-0.20 ms noon, 0.21-0.27 midnight; freeblend 0.15 / 0.15-0.18.
-  Debug 0.11-0.12 / 0.11-0.29 (lock): at this load the gpu stays in a low clock state, so
-  debug vs release is clock noise. The whole frame is under 2 % of a 60 hz frame.
-- stress (sunflower sprites on an 8 px grid, about 8 layers of overdraw, plus 32 lights),
-  gpu_ms at midnight, lock: 1280x720: base 0.19, 2000 sprites 1.9, 4000 3.6; 2560x1440: 0.50,
-  6.8, 13.3 (freeblend 0.34, 4.7, 9.0). At 2560x1440 4000 sprites without lights 8.0 ms, 32
-  lights without sprites 0.67 ms. Cost scales with overdraw (lighting and the palette snap run
-  per fragment). Zig debug shaders cost nothing extra (release 12.76 vs debug 12.8 ms).
-- deferred (scene pass, then the light pass once per screen pixel), same 2560x1440 load: lock
-  3.27 ms (was 13.3), freeblend 5.50 (was 9.0; freeblend samples 4 texels per layer, lock 1).
-  1280x720 normal scene 0.05-0.12 ms.
-- sun shadows (1280x720): the 64 step march 0.30-0.37 ms by day against 0.17 off; the shadow
-  map instead 0.08-0.10 ms. Soft shadows (9 taps, 9 more in penumbras): 0.11-0.48 ms by the
-  plateaus (0.11-0.15 with one tap). Cheaper if it matters: the light pass per art pixel (a
-  4x4 block of screen pixels shares one).
-- no stress run any more: a heavy one crashed the user's system; measure plain scenes only.
-  Plain loads stay at low clocks, so small gpu_ms gains are unmeasurable; a load that would
-  show them is a stress run and needs the user's OK.
-- the 16 color palette snap search per pixel is the visible extra in lock mode.
-- light pass on luma (2026-12-03): light_fx 0.116-0.142 -> 0.083-0.112 ms; day_fx unchanged
-  within noise; gbuf and shadow map halved to rg16 (formats: Resources.zig): light_fx
-  0.088-0.115, day_fx 0.09-0.22 after (noise).
-- particles (2026-12-02): a 16x32 sprite costs 0.85 us gpu at 1280x720 (from the stress
-  table), so a full pool of 160 stays under 0.1 ms (estimate); typical scenes hold 5-40.
+how: ctl perf <frames> (Game/laps.zig, engine/dev/perf.zig) per part, the F3 view the same;
+tests/perf/ scenes, agent/tools/perf.zig the check (gate --perf). wait (offscreen pace, vsync,
+fence) is not cost. No stress run (a heavy one crashed the user's system): plain scenes only;
+they keep the gpu at low clocks, so small gpu_ms gains are unmeasurable without the user's OK.
 
-findings
-- gbuf seams (2026-12-03): the plain 4+4 bit offset seamed (headless shots at scale 6 and 8,
-  14 frames: 4 with 12-16 lone screen px, an art pixel row or column lit as its neighbour);
-  back bits (the scene pass computes the light pass's cell and flags the off by one) left 0
-  lone px and removed seams the old rgba16 gbuf had at scale 6 (302 lone px in a frame: float
-  noise between passes at art pixel edges). Goldens: 6 px in wolf_claws / wolf_pounce_down
-  now lit by their own art pixel.
-- menu atlas (2026-12-05): a second image (binding 7, 4 bit indices like the sheet) picked
-  over a texture array or a sheet taller than 4096 px: one more descriptor, no layer index in
-  the Cell (it has no free bit), no new vertex data; Size.menu rides the existing Quad word,
-  the fragment shaders pick the image by an if on a flat per quad value; menu sprites skip
-  the material fetch. Capture hash and Cell / Sprite layout unchanged.
-- offscreen vs window (2026-12-05): same_frame state probe 0.148 ms in a 1276x698 window and
-  0.148 offscreen at 1280x720; the frames are pixel identical at equal size. Offscreen paces
-  by timer at 60 a second, no vsync wait.
-- compile loop (2026-12-05, zig 0.17.1, one heavy slot, debug): zig build install cold 101 s;
-  a one line game edit 93 s (rpg exe 1 m, listen 13 s, rest cached). install -fincremental
-  --watch: first build 2 m, then a runtime constant edit 16 ms, a map.zig road edit 11 s (the
-  comptime map reruns), a whitespace edit 3 ms. (The claim that the rest is codegen was wrong:
-  2026-12-06 below, the compile is analysis.)
-- unmeasured ideas: material in one 16 bit texel (one fetch). sfx adpcm: done (lane sfx-adpcm,
-  below); the i16 echo ring and q15 bus dropped (no gain).
+frame (2026-12-06, offscreen 1280x720): field noon with mobs: tick parts 0.01-0.02 each, scene
+build 0.085, submit 0.28, gpu 0.15, cpu 0.4 ms (audio thread mix 0.09 on top); night, dash
+afterimages, tree menu the same within 0.01. The game is 2.5 % of a 60 hz frame on cpu, 1 % on
+gpu. A tick costs 0.06 ms in debug and release alike: debug is slow by its validation layers.
+- noise: the cpu sum of 3 run medians moves +-15 % between invocations, single parts up to 40 %
+  (they are 10-100 us): perf.zig limits sit above that, a smaller regression is not seen.
+- a window shared with builds (load 4-9) misses vsync (27 ms frames) while cpu stays 0.4 ms:
+  the machine, not the game.
+- offscreen and window draw identical frames at equal size and cost the same (0.148 ms).
 
-2026-12-06 lane perf-material (tests/ab.zig, removed with the int bus in lane sfx-adpcm):
-- sfx 2426276 bytes pcm -> 682416 adpcm (brr style, 16 samples in 9 bytes, 28.1 %), snr
-  22.9..58.2 db (median 32.6) through the mixer, clicks equal on both sides; an adpcm voice
-  ~1.2 us a tick more than a pcm one (8.10 vs 9.27 us, one voice plus the bus)
-- int bus (q15 low pass, i16 echo ring, integer limiter): 6.87 vs float 6.86 us a tick, at
-  most 1 lsb apart in 3 scenes; only the ring halves (32 -> 16 KB once the f32 path goes)
-- material: an r32 texture, 16 bit a px two to a word, 6.55 MB; 8 bit saves 3.27 MB vram
-  and no fetch (elevation would move to the map): not built
-2026-12-06 lane sfx-adpcm (ReleaseFast; mixer bench: the 16 longest sounds, best of 30 seconds):
-- game binary 19090976 -> 17276064 bytes; sfx data 2506276 pcm -> 704916 adpcm
-- mixer us a tick, pcm -> adpcm voices: bus alone 5.99 -> 4.65 (int switch gone), 1 voice
-  7.37 -> 8.21, 4 voices 11.9 -> 18.9, 16 voices 26.4 -> 51.6, 16 restarts a tick 31.2 -> 65.8
-  (about 1.6 us a voice a tick more: under 0.3 % of a core at 16 voices; kept, see audio.txt)
-- sfx bake (debug tool): 48 ms pcm -> 1.8 s adpcm with every shift tried -> 0.5 s with the
-  shifts next to the fitting one (same size, same worst snr)
+gpu (2026-11-28 stress at 2560x1440, 8 layers of overdraw, 32 lights, palette lock): forward
+4000 sprites 13.3 ms; deferred (scene pass, then the light pass once per screen px) 3.27 ms.
+Cost scales with overdraw; the 16 color snap per pixel is the visible extra of lock mode; zig
+debug shaders cost nothing. A 16x32 sprite ~0.85 us at 1280x720 (a full particle pool of 160
+under 0.1 ms).
+- sun: the shadow map 0.08-0.10 ms against the 64 step march 0.30-0.37; soft shadows (9 taps, 9
+  more in penumbras) 0.11-0.48 ms by the plateaus. Cheaper if needed: the light pass per art
+  pixel (a 4x4 screen block shares one).
+- light pass on luma and rg16 gbuf and shadow map (2026-12-03): light_fx 0.12-0.14 -> 0.09-0.11.
+- gbuf seams: a plain 4+4 bit offset lit an art pixel row as its neighbour (12-16 lone px in 4
+  of 14 frames at scale 6 and 8); back bits (the scene pass computes the light pass's cell and
+  flags the off by one) leave 0.
+- menu atlas: a second image (binding 7, 4 bit indices) over a texture array or a sheet taller
+  than 4096: no layer index in the Cell (no free bit), no new vertex data, Size.menu picks it.
+- clouds (2026-12-07, a worst case of 12 per view tile): particles 0.009 -> 0.016 ms avg, max
+  0.133 on a wind step tick; gpu 0.15 -> 0.32 (flat patch overdraw).
+- unbuilt: material as 8 bit (saves 3.27 MB vram and a fetch; elevation would move to the map).
 
-compile loop, 2026-12-06 (gate-speed lane; zig 0.17.1, debug; machine shared with other lanes,
-load 8-14 on 20 cpus, one heavy slot, seconds from the shell clock):
-- what a build spends: the game compile with -fno-emit-bin (analysis only, no codegen, no
-  link) 597 s at 03eb82b; the same emitting with the default backend 589 s, with -fllvm 598 s.
-  So analysis (comptime and sema) is the whole cost, codegen about 0 to 5 s, and the backend
-  (zig's own x86_64 or llvm) does not matter: keep the default (fixed tree: 99 s and 105 s).
-- the cause: 03eb82b made art.tile_empty read img.texels, a comptime u32 view over the
-  embedded blob (std.mem.bytesAsSlice); world/overworld/Builder.zig calls it at comptime for the
-  map.
-  Analysis: 725c5ce 94 s, 03eb82b 597 s, 03eb82b with the old readInt on the blob body 98 s.
-  The patch was the world sheet only (in main since 2026-12-06; the menu
-  atlas helpers in art/menu/cards.zig and tree.zig have the same form, not measured). Rule: comptime
-  code reads embedded files with readInt on the bytes, never through a reinterpreted slice.
-- with the patch (a copy of 03eb82b, debug): zig build install cold 105 s, a one line game
-  edit 104 s, a map.zig edit 98 s, no edit 0.03 s; zig build install test 109 s (the long
-  pole is the game's own compile, about 1 m in rpg and in the game test, in parallel).
-  Without it: cold 654 s, one line edit 691 s, map edit 660 s.
-- -fincremental without --watch saves nothing: the state lives in the compiler process, the
-  next zig build -fincremental recompiles all (no edit 651 s, one line edit 691 s). It needs
-  the watcher: zig build install -fincremental --watch (patched copy: first build 163 s with
-  the tools, a constant edit 0.2 s, a road edit in map.zig 1.6 s; the same with its own
-  --cache-dir .zig-cache-watch: 151 s, 0.2 s, 1.6 s). The gate stays one plain
-  full build, nothing in it is incremental.
-- test binaries: zig build install test builds ten test artifacts plus rpg and listen in
-  parallel (debug compile: the game test 1 m, scenarios 19 s, explore 14 s, the rest 0.5-23 s);
-  the wall of 109 s is the game compile. One root test binary would save cpu, not wall: kept.
-- golden: ctl --launch --headless @tests/ctl/golden.txt took 28 s (1617 script steps paced at
-  60 ticks a second; the frames are cheap). Control.due_ticks (src/game/dev/control.zig) now runs
-  a paused step's ticks at once in a windowless run (headless, offscreen); a window keeps
-  real time. 2026-12-06, alone: 28 s down to 1.4 s, 36 images and captures unchanged, replay
-  36 frames ok. The replay alone takes 1.0 s.
+audio (2026-12-06, ReleaseFast mixer bench, the 16 longest sounds): sfx 2.5 MB pcm -> 0.7 MB
+adpcm (brr style, 16 samples in 9 bytes), snr 23-58 db (median 33), clicks equal. A voice costs
+~1.6 us a tick more than pcm (16 voices 26 -> 52 us: under 0.3 % of a core): kept. An integer
+bus (q15 low pass, i16 echo ring, int limiter) ran the same as float: dropped. The bake tries
+only the shifts next to the fitting one (1.8 s -> 0.5 s, same size and snr).
 
-lanes and the zig cache, 2026-12-06: a lane pointed at main's .zig-cache (ZIG_LOCAL_CACHE_DIR)
-missed on an identical file (textlint.zig 10.9 s against 0.005 s in its own cache): the key holds
-the absolute path, so worktrees cannot share; every lane builds cold once.
-- fixed 2026-12-06: tile_empty reads the blob bytes again (sheet.blob_tile_empty, both atlases).
+compile loop (zig 0.17.1, 20 cpus; numbers under load, +-10 %):
+- analysis (comptime and sema) is the whole cost, codegen ~0-5 s; the backend (self hosted or
+  llvm) does not matter. The texels trap: comptime reads of an embedded blob through a u32 view
+  (bytesAsSlice) took analysis 94 s -> 597 s, card plates alone 59 s; a byte per pixel index
+  was ~5x slower than readInt of 4 bytes. Element-wise readInt of the World blob 4.8 s, one
+  @bitCast of a copied byte array per plain array 0.37 s (bool arrays: compare each byte).
+- after the host tool blobs (2026-12-06): whole sema 2.4 s; a one line edit: debug 3 s, release
+  fast ~21 s (the llvm floor; llvm re-emits the whole module); a map edit ~1 s more (the world
+  tool's debug compile, map.build runs natively in 16 ms). Measure decls: agent/tools/decls.zig.
+- -fincremental helps only inside one running watcher (the state lives in the compiler
+  process); release fast --watch works too: sema incremental, llvm 20 s, 13 compiler processes.
+- the zig cache key holds the absolute path: two checkouts never share it.
+- items.zig reaches sfx.zig (FormId), so the world tool recompiles on a sound, kit or form edit.
+- hooks run debug: -O ReleaseFast hook.zig recompiled through llvm on every tool edit (74 s
+  wall at load 30); debug 2.2 s cold, 0.01 s warm.
 
-compile loop, 2026-12-06 build-time (lane at 0d9a01c; load average beside each number, 20 cpus):
-how: the compiler's own report without the webui: the rpg build-exe line from zig build
---verbose, run with --listen=- --time-report -fno-emit-bin and a fresh --cache-dir, stdin
-gets update then exit (two 8 byte headers, tags 1 and 0); the time_report message body is
-Server.Message.TimeReport, then per decl name, file u32, count u32, sema, codegen, link u64
-(lib/build-web/time_report.zig). Decl times are exclusive: they sum to the sema total.
-- 0d9a01c debug: cold install 103 s (load 3); analysis 93 s (load 3.5): player/cards/info.zig plates
-  59.0 s and about_box 9.7 s, world overworld 10.3, scene/robot tops 6.6, fit inked 2.8,
-  art/sheet material 1.2, art/ui upright+bold+cursive 1.3, tree/spots 0.6, keycaps 0.2; all
-  other decls together 0.7 s. Comptime data is 99 percent of the analysis.
-- cause: fit.atlas_pixel read art.menu.texels (the u32 view, the 03eb82b trap); plates runs
-  flat_rect on the menu atlas per card. Reading the blob with readInt (sheet.menu_pixel):
-  plates 0.16 s; analysis 26 s (load 5, again 26 s at 14); debug install one line edit
-  26 s (load 12).
-- reading a byte per pixel (blob[i] >> shift) instead of readInt of 4 bytes: 69 s, tops 31 s,
-  inked 17 s: element indexing of a big comptime array is ~5x slower; keep readInt.
-- what is left (patched, load 5): overworld 10.6, tops 7.1, inked 3.0, material 1.2, ui 1.4,
-  spots 0.6, the rest under 1 s together. Under load 28 the same overworld took 19.6 s.
-- ReleaseFast (patched): install cold 45 s, one line edit 44 s (load 13); report: sema 28.5 s,
-  llvm emit 19.6 s, codegen 0.3 (load 17). zig build install -Doptimize=ReleaseFast
-  -fincremental --watch works in 0.17.1: first build 137 s (load 36), a comment edit 20.7 s
-  (load 29): sema is incremental, llvm re-emits the whole module each update. It keeps 13
-  compiler processes alive (one per artifact).
+build time decisions (the user 2026-12-06): the user plays ReleaseFast, so the target is the
+release fast edit to play time. Comptime data lives as host tool blobs in .zig-cache
+(tools/blob.zig), nothing derived committed; decls.zig fails the gate past 2 s for one decl.
 
-cost per system, 2026-12-06 (rtx 3070 ti, offscreen 1280x720, machine load average 4 to 7: other
-lanes' builds ran; not alone, so read the numbers as an upper bound):
-
-how: ctl perf <frames> (src/game/Game/laps.zig, engine/dev/perf.zig laps: one clock read per lap, a
-rolling average 1/16 and the max of the last 120 to 240 frames per part); the F3 view shows the
-same in three rows; tests/perf/*.txt are the gate's scenes, tools/perf.zig the check (gate
---perf), tests/perf/baseline.txt the numbers. wait = the renderer sat in the offscreen 60 hz
-pace, vsync or the gpu fence: not cost, so submit does not show it.
-
-scene (avg ms per frame, fast and debug the same within noise); cpu = tick + scene + submit:
-- field noon with robots: player 0.009, robots 0.016, particles 0.022, ambience 0.009, world
-  0.007, scene build 0.085, submit 0.28, gpu 0.15, cpu 0.4 (audio thread mix 0.09 on top)
-- night with lantern: the same within 0.01; cyborg dash with afterimages: the same, player max
-  0.05; tree menu: tick parts 0, scene 0.06, cpu 0.35
-- a frame is 16.7 ms: the game costs 2.5 percent of it on cpu and 1 percent on gpu
-
-noise (what the margins come from): the cpu sum of the median of 3 runs moved 0.34 to 0.46
-over 6 invocations of the same scenes (plus or minus 15 percent), single parts up to 40
-percent (they are 10 to 100 microseconds). Limits in perf.zig: cpu base * 1.3 + 0.05 ms,
-a part base * 1.6 + 0.03 ms, gpu base * 2 + 0.1 ms. A regression below them is not seen.
-
-debug vs release: a tick costs the same (0.06 ms), so the sim is not what the debug build
-slows. The debug build loads the vulkan validation layers (Base.zig enable_validation_layers
-is builtin.mode == .debug) and zig build run is debug.
-
-bisect, real time offscreen, debug builds, 700 frames, tick (sim step + hear) / scene build
-(avg ms per frame, two runs each):
-commit; field noon tick; scene; night tick; scene
-74e54ee; 0.049 0.059; 0.089 0.096; 0.048 0.045; 0.099 0.087
-c86b0ab; 0.057 0.053; 0.113 0.089; 0.045 0.047; 0.086 0.086
-current tree (ctl perf, debug): 0.06; 0.085; 0.06; 0.086
-8caf16e: no number (its unpaced steps render no frames in the same script; the step from
-c86b0ab to the current tree adds at most 0.01 ms per tick)
-none of the three commits or today's work (live ambience calls, cyborg afterimages, load
-band, house3 lights) costs a measurable part of a frame in these scenes.
-
-window (ctl --float, release build, 1280x720, same load): wait avg 4.6 to 4.9 ms with max
-27 ms, submit max 16 to 25 ms: frames in a window miss vsync (a 27 ms frame is a dropped
-frame) while the cpu work stays at 0.4 ms. That is the machine being busy (a window sharing
-it with builds and test runs, load 4 to 9), not the game's own frame cost. A debug build adds
-the validation layers on top (not measured in a window).
-
-build time decisions (the user 2026-12-06, from the build-time measurements):
-- the user always playtests ReleaseFast (sessions may use debug or a watcher, the user never):
-  the target is the ReleaseFast edit to play time (44 s with menu_pixel; the llvm floor ~20 s).
-- comptime data (overworld, robot tops, fit inked, ui faces, key widths, material, spots) moves
-  to binary representations: tools/<x>.zig host steps write a blob into .zig-cache (zig keys it
-  on the tool source and every input, so it never goes stale; nothing derived is committed); a
-  layout struct shared by tool and game, a layout stamp in the blob header the game checks at
-  comptime (catches writer and reader drift). A gate guard fails when one decl's analysis
-  passes ~2 s.
-- next (the user 2026-12-06, q and a): map-native (map.build runs natively in tools/overworld.zig,
-  a map edit ~2 s of tool time) and the tree spots as a blob too, one lane. Done: the block
-  compile loop, 2026-12-06 map-native.
-
-compile loop, 2026-12-06 bin-reps (zig 0.17.1, 0d9a01c + the menu_pixel fix, load 3.5-5):
-- comptime data moved to host tool blobs (tools/blob.zig codec, a layout stamp per blob):
-  tools/ink.zig (the sheet's ink per tile and pixel column, from colors.bin) feeds robot tops,
-  fit inked, the font widths and the key widths; tools/overworld.zig runs map.build() at its own
-  comptime and writes the World; the game reads it back at comptime.
-- sema per decl (agent/tools/decls.zig): overworld 10.1 s -> 0.37, tops 7.1 -> 0.36, inked
-  3.0 -> 0, font widths 1.4 -> 0, sheet/material/menu image headers 1.8 -> 0 (the header and
-  its assert went through the u32 view; readInt now). Whole sema 26 s -> 2.5 s. Left: spots
-  0.56 s, cards plates 0.16, about_lines 0.13.
-- reading the World blob element by element with readInt at comptime cost 4.8 s; one
-  @bitCast of a copied byte array per plain array (ints, byte enums, arrays of them) 0.37 s.
-  zig refuses to bitcast bytes to bool: bool arrays copy the bytes and compare each.
-- the user's loop, zig build install after a one line game edit (the run step builds the same):
-  release fast 42.2 s -> 20.4 s (the llvm floor), debug 25.3 s -> 2.9 s. A map.zig edit:
-  release fast 42.1 s -> 31.3 s, debug 13.6 s: the world tool's compile runs the map at
-  comptime (about 10 s) before the game compile. A cold release fast install 52 s -> 31 s.
-- the gate's zig build check test in the lane: 58 s at load 4-7 (perf.txt had 65 s at load 27
-  with the fix alone; not comparable loads).
-- guard: gate step zig run agent/tools/decls.zig (16 s in the lane gate, a sema-only compile
-  in .zig-cache-decls) fails when one decl's sema passes 2000 ms.
-
-compile loop, 2026-12-06 map-native (zig 0.17.1, a7b4b8f, 20 cpus, other lanes running):
-- tools/overworld.zig runs map.build() natively (debug tool: the run takes 16 ms); the map checks
-  are Builder.fail (message on stderr, exit 1: the run step fails, so the build). tools/spots.zig
-  parses assets/menu_spots.txt natively into a blob the game reads at comptime.
-- zig build install after a one line edit, before (load 4.3-8.8) -> after (load 11-16):
-  map.zig release fast 32.9 s -> 22.4-22.9 s, debug 14.0 s -> 3.0-3.2 s; art.zig release fast
-  33.6 s -> 22.3 s, debug 14.0 s -> 3.0 s. A game only edit at the same load: release fast
-  21.5 s, debug 3.1 s: a map edit now costs about 1 s over a game edit (the world tool's debug
-  compile), the rest is the llvm floor.
-- sema per decl (agent/tools/decls.zig, load 17): whole sema 2.35 s; spots 0.56 s -> under
-  24 ms (out of the top 12); overworld read 0.40 s, tops 0.65 s (load 17; 0.37 and 0.36 at
-  load 4). A slice of plain elements now decodes with one @bitCast too (tools/blob.zig).
-- items.zig reaches sfx.zig (FormId: player/Player/Form.zig, kit.zig), so the world tool still
-  embeds sfx.pcm and recompiles on a sound, kit or form edit (about 1 s in debug).
-- hooks run debug (2026-12-07): zig run -O ReleaseFast hook.zig recompiled through llvm on every
-  tool edit (11 s cpu, 74 s wall at load 30, each post hook); debug: 2.2 s cold, 0.01 s warm.
-
-gate, 2026-12-07 (main, 20 cpus, quiet): zig build install test took 575-707 s since the weapon
-classes went 3 -> 7: the run of the game's 584 debug tests was 716 s, of it 665 s one test (the
-bag's right row walked through every order, 9! with two scrolls) and 18 s its consumables walk.
-Exhaustive walks now skip in debug (src/engine/dev/exhaustive.zig) and run in a release safe build
-filtered to tests named "exhaustive: " (14 s; an unfiltered optimized sim test build crashes
-llvm with SEGV, safe and fast alike). After: build + tests 66 s (the explorer's 52 s run the
-long pole), the whole gate --gpu 127 s (cards.txt 55 s the slowest live run). Time a test
-binary's tests one by one: agent/drafts/time_tests.py <binary> <cwd> (entry test-time-guard).
-- drift clouds (2026-12-07, release fast offscreen 320x180, windy noon, ctl perf 300): the
-  view's 27x16 tiles holding all six kinds at 12 (a worst case, natural sources fill a few):
-  particles lap (air + clouds) 0.009 -> 0.016 ms avg, 0.025 -> 0.133 ms max (a wind step
-  tick); scene 0.031 -> 0.029; gpu 0.15 -> 0.32 ms (flat patch overdraw). The step skips
-  empty tiles; all 6144 busy would be about 14x the step.
+gate (2026-12-07): one debug test walking the bag's right row through every order (9!) took
+665 s of a 716 s test run: exhaustive walks skip in debug and run filtered ("exhaustive: ") in
+a release safe build (14 s); an unfiltered optimized sim test build crashes llvm (SEGV). Time a
+binary's tests one by one: agent/drafts/time_tests.py <binary> <cwd>. golden.txt runs a paused
+step's ticks at once when windowless (dev/control.zig due_ticks): 28 s -> 1.4 s.

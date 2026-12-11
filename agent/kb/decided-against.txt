@@ -1,5 +1,5 @@
-decided against: ideas looked at and not picked, one why line each (the user 2026-12-06:
-unpicked ideas live here, not open in the kb). Reopen only with a new reason.
+decided-against: decisions, ideas looked at and not picked, one why each (the user 2026-12-06).
+Reopen only with a new reason.
 
 enemy seeds (plans/mobs.txt, 2026-12-03)
 - sower (seed drill, thorn hedges): lasting hedges grief a small map; dynamic solid tiles.
@@ -26,7 +26,7 @@ enemy seeds (plans/mobs.txt, 2026-12-03)
   wholly other shape.
 - icebox (freezer croc, shade as water): the shade idea went to the pike's shadow strike.
 - lyre (records and replays your moves): a mechanic, not a creature living its own life (the
-  user's design.txt pick left it out).
+  user left it out).
 
 death screen concepts (plans/ui.txt, 2026-12-04; the user took still air)
 - after hours (the day goes on without you): richest, costs the most.
@@ -47,7 +47,7 @@ morph sound kit (plans/forms.txt, 2026-12-04; the user took kit A)
 - forced change back costs: B the human stands winded 30 ticks (no stamina regen; stays open
   for a feel test), C stamina to 0.
 
-hands options not picked (plans/ui.txt q1-q7, 2026-12-04; the user took the agent's rec)
+hands options not picked (2026-12-04; the user took the agent's rec)
 - q1 b: the weapon plus a held special both live in the left hand: a sixth hand key, two things
   drawn in one hand; a (one ring, the torch trade at night) picked.
 - q2 b: a ring of up to 4 kinds picked in the bag (souls quick slots): pays only at 6+ kinds.
@@ -68,7 +68,7 @@ mob specialties not picked (plans/mobs.txt, 2026-12-05; the user took the A pick
 - pigeonhole Mis-Sort (one kind per slot row, a wrong kind jams it): a 2x2 slot lamp may not tell
   three kinds apart at 1x.
 
-generic features not picked (plans/ui.txt, 2026-12-04; answers in that file)
+generic features not picked (2026-12-04; the picks: design/game.txt)
 - lock on: a hard lock on a key and R3 (souls) not now; the soft assist picked (a hard lock for
   big creatures stays the agent's later idea).
 - progression: a souls currency from machines buying levels; zelda pieces plus the tree picked.

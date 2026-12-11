@@ -1,4 +1,0 @@
-FIXME: a rule to stay clean, checked by a tool: every agent doc is listed in README's index
-with one line, a kb file says in its first line whether it is knowledge, a decision or a plan,
-a draft is named by an open job, and a superseded file or section is deleted in the same
-change that supersedes it (git keeps history); work lint or textlint fails otherwise

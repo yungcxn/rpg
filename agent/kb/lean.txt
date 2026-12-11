@@ -1,4 +1,4 @@
-lean 4 here (2026-12-02)
+lean: knowledge, lean 4 here (2026-12-02)
 - install: elan in ~/.elan, not on PATH (--no-modify-path); stable v4.36.0 (2026-11-16), pinned
   in proofs/lean-toolchain. 3.1 GB on disk with one toolchain, no mathlib (estimate was 0.5-1
   GB). Core has omega, decide, bv_decide, grind, fun_induction; lean-beam (cli + mcp for

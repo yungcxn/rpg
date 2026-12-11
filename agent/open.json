@@ -51,7 +51,7 @@
       "id": "complexity",
       "title": "repo complexity reduction: fresh eyes write FIXMEs, then fix every one",
       "topic": "dev-loop",
-      "state": "running",
+      "state": "ready",
       "at": "2026-12-11 17:40",
       "after": [],
       "notes": [
@@ -162,10 +162,11 @@
         {
           "id": "cx-structure",
           "title": "fix folder and file FIXMEs first: moves, renames, splits, merges, FIXME.txt",
-          "state": "running",
+          "state": "done",
           "notes": [
             "names and test homes decided 2026-12-11 (kb/design/dev.txt names); split in cx-st-*",
-            "layers tool, kb/design/dev.txt game folders and README layout follow the new tree"
+            "layers tool, kb/design/dev.txt game folders and README layout follow the new tree",
+            "left FIXME.txt (tools px player dev Game) are code items: cx-code, cx-engine-main"
           ]
         },
         {
@@ -254,11 +255,11 @@
         {
           "id": "cx-st-docs",
           "title": "agent docs: web/, kb one file per subject, design split, drafts, workfiles, lint",
-          "state": "running",
+          "state": "done",
           "notes": [
             "decided 2026-12-11 (kb/design/dev.txt agent/ stays lean): plans/, hard-rules, design/",
             "done: web, spots, drafts, workfiles, playbooks, design, plans/, kb art and sound, index",
-            "left: kb/FIXME.txt cuts, workfiles leopard rounds, the docs lint (agent/FIXME.txt)"
+            "kb cut (perf comptime testing ui references pad spirv), leopard rounds 457 -> 60 lines"
           ]
         },
         {
@@ -267,7 +268,8 @@
           "state": "ready",
           "notes": [
             "after the scan split into region subs of ~300 min each by the FIXME count",
-            "names left by cx-st-art: lettering.zig Ink (a text style), combat tag strikes (leopard)"
+            "names left by cx-st-art: lettering.zig Ink (a text style), combat tag strikes (leopard)",
+            "FIXMEs 2026-12-11: agent/tools 90, Game/ 71, engine 40, tools/ 52, player 27, rest ~70"
           ]
         },
         {

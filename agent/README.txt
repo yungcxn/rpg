@@ -146,7 +146,8 @@ build px -- <cmd>), sound/ (refsound zig run, loud zig build loud).
   per state, review pages as links), then done.jsonl's newest lines; it only reads them. The
   SessionStart hook opens it once when it was down.
 - work: lint | fmt | tree [--short] | done <id> <how> (a judged entry names "next: <id>" or
-  "nothing to build") | now: the worklog (status below).
+  "nothing to build") | now: the worklog (status below). lint also holds the agent docs
+  (work/docs.zig): every doc in this index, a kb file's kind in its first line, drafts named.
 - sound/refsound: search <words> | fetch: real cc0 recordings to study (freesound api, the
   user's token in ~/.config/rpg/freesound.token, never printed); manifest
   agent/reference/sounds.txt (committed), files agent/reference/sounds/ (ignored).
@@ -205,7 +206,8 @@ status (agent/):
 - debt.json: slow runtimes (written by debt.zig) and shortcuts. budgets.json: seconds per
   command prefix before it is debt (first match wins; tight on purpose: slow is debt, also
   in tooling; a run beside a build shares the cpu: confirm a new slow entry alone).
-- taste.txt: the user's verdicts in their words (text: quotes).
+- taste.txt: the user's verdicts in their words (text: quotes). LICENSE-ponytail.txt: rules.txt's
+  source license.
 - json files are pretty printed, one field a line, so diffs stay small.
 - drafts/: raw outputs of old jobs that open entries point at (textlint skips them).
 - scratch/ (temporary files), pages/ (review pages) and handoff.txt (rules.txt) are git ignored.

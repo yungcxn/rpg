@@ -1,56 +1,32 @@
-zig 0.17.1 spir-v backend: what works for shaders
-
-Source: compiler src/codegen/spirv/CodeGen.zig (local clone 31f157d8) and runs against the
-khronos validation layer on an rtx 3070 ti, 2026-11-28.
+zig-spirv: knowledge, what the zig 0.17.1 spir-v backend does for shaders (CodeGen.zig and the
+khronos validation layer, 2026-11-28; src/engine/Renderer/shaders/ shows the working forms)
 
 works:
+- push constants: @extern(*addrspace(.push_constant) T, .{ .name = .. }) with an extern struct.
+  Declare it once (shaders/push.zig) and import it: passing the pointer into a function emits a
+  mistyped OpFunctionCall argument.
+- ubo: @extern(*addrspace(.uniform) T, .{ .decoration = .{ .descriptor = .{ .set, .binding } } }),
+  offsets from the extern layout, ArrayStride = elem size: use 16 byte elements for std140. An
+  array member must start at a 16 byte offset: pad with scalar fields, not _: [3]f32.
+- images: @SpirvType(.{ .image = ... .sampled = u32, .format = .unknown }) in
+  addrspace(.constant) with a descriptor decoration, fetched with inline asm OpImageFetch
+  (shaders/fetch.zig); descriptor type SAMPLED_IMAGE, no sampler.
+- flat inputs: .decoration = .{ .flat = <location> }. @sin lowers to GLSL.std.450.
+- shaders build with the project's optimize mode, so debug safety checks land in them.
 
-- @extern(*addrspace(.push_constant) T, .{ .name = .. }) with an extern struct: gets Block.
-- @extern(*addrspace(.uniform) T, .{ .decoration = .{ .descriptor = .{ .set, .binding } } }):
-  ubo with Block; member offsets from the extern layout, arrays get ArrayStride = elem size,
-  so use 16 byte elements for std140 (extern struct of four 32 bit fields).
-- Images: @SpirvType(.{ .image = .{ .usage = .{ .sampled = u32 }, .format = .unknown,
-  .dim = .@"2d", .depth = .not_depth, .access = .unknown, .arrayed = false,
-  .multisampled = false } }) in addrspace(.constant) with a descriptor decoration.
-  Fetch with inline asm OpLoad + OpImageFetch %R %img %p Lod %lod (see
-  src/engine/Renderer/shaders/fetch.zig). Descriptor type SAMPLED_IMAGE, no sampler.
-- Flat inputs: .decoration = .{ .flat = <location> }.
+fails (spirv-val or the backend):
+- addrspace(.storage_buffer) structs get no Block decoration: use images or ubos.
+- packed structs: no field access ("TODO (SPIR-V)"), and building one from runtime values emits
+  a mistyped OpStore: decode and build words with shifts (layout.get, layout.put).
+- i32 >> 4 emits a same width OpSConvert: use @divFloor(x, 16).
+- no discard (OpKill is a terminator, inline asm cannot end a block): alpha 0 with blending.
+- mistyped OpStore family: @intCast between i32 and u32 (its safety branch; @bitCast once the
+  range is checked, count in the unsigned @abs result); @bitCast of an i32 picked by if with a
+  comptime 0 arm (write var r: u32 = 0; if (...) r = @bitCast(a - b)); @max(0, @min(x, w - 1))
+  on an i32 var (clamp with plain ifs).
+- find a mistyped OpStore without spirv-val: parse the .spv words (OpTypePointer 32, OpVariable
+  59, OpStore 62) and compare the pointee type with the stored value's type.
 
-does not work:
-
-- addrspace(.storage_buffer) structs get no Block decoration -> invalid for vulkan.
-  Use images or ubos instead.
-- Field access on packed structs: "TODO (SPIR-V): implement field access for packed
-  structs". Decode with shifts (layout.get uses @bitOffsetOf/@bitSizeOf at comptime).
-- i32 >> 4 emits OpSConvert %i32 %u32_4 (same width) -> spirv-val error. Use
-  @divFloor(x, 16).
-- No discard (OpKill is a terminator, inline asm cannot end a block). Output alpha 0 with
-  blending instead.
-- Building a packed struct from runtime values (@bitCast(Quad{ .flip = runtime_bool }))
-  emits a mistyped OpStore ... Aligned 1. Build the word with shifts (layout.put).
-- @intCast between i32 and u32 (debug safety check branch) emits a mistyped
-  OpStore ... Aligned 4. Use @bitCast once the range is checked. Same for
-  @intCast(@abs(i)) to a signed type: count in the unsigned @abs result instead.
-- const r: i32 = if (c) 0 else @max(a - b, 0) then @bitCast(r) to u32 emits an
-  OpBitwiseOr typed u32 stored into the i32 variable (spirv-val: OpStore type mismatch).
-  Write var r: u32 = 0; if (!c and b < a) r = @bitCast(a - b); (2026-11-28).
-- Same family: x = @max(0, @min(x, w - 1)) on an i32 var emits a mistyped OpStore
-  (the comptime 0 narrows the type). Clamp with plain ifs (2026-11-28).
-- Find a mistyped OpStore without spirv-val: parse the .spv words (OpTypePointer 32,
-  OpVariable 59, OpStore 62) and compare the pointee type with the stored value's type;
-  the bad value's defining op and its operands point at the source expression.
-- Uniform blocks (std140): an array member must start at a 16 byte offset, so padding as
-  _: [3]f32 after a scalar fails spirv-val ("member n at offset 20 is not aligned to
-  16"). Pad with plain scalar fields instead (hit twice, 2026-11-28).
-- Returned [2]u32 arrays were replaced by a packed u32 while hunting the above; not
-  confirmed to be broken.
-- Passing the push constant pointer into a function emits a mistyped OpFunctionCall
-  argument. Declare pc once (spirv/push.zig) and import it where it is read.
-- Shaders build with the project's optimize mode, so debug safety checks land in them.
-- @sin works (lowers to GLSL.std.450).
-
-checking:
-
-No local spirv-val. The validation layer runs it on vkCreateShaderModule in debug builds:
-run the game and grep 'spirv-val' log. Compile a shader alone:
-zig build-obj -target spirv32-vulkan -mcpu vulkan_v1_2 -fno-llvm -fno-lld <file>.zig.
+checking: no local spirv-val; the validation layer runs it on vkCreateShaderModule in debug
+builds (grep the log for spirv-val). One shader alone: zig build-obj -target spirv32-vulkan
+-mcpu vulkan_v1_2 -fno-llvm -fno-lld <file>.zig.

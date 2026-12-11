@@ -1,4 +1,0 @@
-FIXME: the single subject files are not cut to the tiniest yet (the user 2026-12-11: "the
-tiniest solution without losing usable data"): perf 234 lines, references 180, ui 127, testing,
-comptime, zig-spirv, pad, decided-against: history (before -> after tables, lane and crew names,
-"Plan agent", "I read") cut, what the code says cut, the measurements and whys kept

@@ -12,6 +12,7 @@
 // usage: zig run agent/tools/work.zig -- lint | fmt | tree [--short] | done <id> <how> | now
 const std = @import("std");
 const Io = std.Io;
+const docs = @import("work/docs.zig");
 
 pub const open_path = "agent/open.json";
 pub const done_path = "agent/done.jsonl";
@@ -506,6 +507,7 @@ pub fn lint(
     hits += try lint_file(Debt, io, gpa, root, debt_path, out);
     hits += try lint_file(Budgets, io, gpa, root, budgets_path, out);
     hits += try lint_done(io, gpa, root, out);
+    hits += try docs.lint(gpa, io, root, out);
     return hits;
 }
 

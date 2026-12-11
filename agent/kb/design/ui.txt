@@ -7,14 +7,14 @@ design ui: the user's decisions on the hud, menus, bag, controls and text
   narrowed, word space 2, line 10), plus an animated cursive and an animated bold for
   emphasis; the plate frame with a label on its top edge, keycaps in the controls menu,
   the bag grid with a cursor and item line; motion (open 10+2, close 6, cursor glide 5,
-  page turn 2+6); hud with stamina lag trail, hearts flash; dialogue letters drop in.
+  page turn 2+6); hud with stamina lag trail, empty flash, hearts flash and chip; dialogue
+  letters drop in, machine static resolves, punctuation pauses.
 - hud (2026-12-05, round 2): bare on the world with ink ground shadows, two rows (hearts
   11x10 and thinner bars; weapon, held item with count, worn card minis); the weapon sign
   flips on a class swap; the talk window 316 wide, 2 px from the left, right and bottom
   edges; ink and tin plates for every window; the pause menu draws over the hud corner.
 - pad (2026-12-03, kb/pad.txt): ps4/5 controller, the dark souls / elden ring playstation
-  layout; the agent's picks with whys in kb/pad.txt, the taste test (open.json) decides the
-  run threshold (src/game/input/pad.zig:156).
+  layout; the agent's picks with whys in kb/pad.txt.
 - hud (the user 2026-12-06, page hud-inventory): one row, 1-2 px higher than the option shown
   (less empty screen at the top): hearts, then the stamina bars, then the left and right hand
   side by side, then the card minis; the fps readout stays top right. The view is never under
@@ -27,3 +27,15 @@ design ui: the user's decisions on the hud, menus, bag, controls and text
   hands at about mouth height; the release arms hand-drawn (the render's head hides them).
   bag items (the user 2026-12-06, page ui-bag): no split of food and other items: one concise
   grid, tighter, more slots; no helper key hints in the bag.
+- bag back key (2026-12-06): Esc / options in the bag puts back, else closes, so the
+  controls menu never opens over it; a drop is refused only on the wrong row; a lifted thing
+  draws 4 px over the cursor. The bag hint lives in the controls menu ("Bag: lift, drop").
+- hands hud (2026-12-06): the left hand's active item at the old held item spot with three 4 px
+  marks (empty, filled, active); the right hand's sign only in a form that holds it; a hint plate
+  under the pickup toast: first ring, first scroll, first left cycle once each; the morph key
+  without a working ring every time (the slot blinks 16 ticks).
+- cards (the user 2026-12-05): the name plate 2 px wider, the gold name plate 1 px taller (2 px
+  between two rows); gold names always gild; the constant kind's edge navy (the minis' rim
+  follows); the gold card whole bright gold with sparkle pixels. Taking one off: the reverse tug
+  (out, a beat, back to its pocket in a small arc with one flip, ~14 ticks, crinkle then
+  card_snap).
