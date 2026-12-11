@@ -33,6 +33,6 @@ text fit (ui/text/fit.zig is the one routine):
   measured inner edges (art/menu/tree.zig, plate.rim), never a guessed inset or a hard coded
   glyph width, so a new face rebakes every limit.
 - an overflow is a compile error (fit.require); edge = 1 px between any drawn px (shadow
-  included) and the box; player/cards/info.zig margin_waivers names the exceptions, a test
-  checks each still needs it. Every plate screen has a golden; a test pins the widest line.
+  included) and the box (the cards' text: view/ui/card_text.zig). Every plate screen has a
+  golden; a test pins the widest line.
 - not routed yet: the tree menu's boxes (art/menu/tree.zig).

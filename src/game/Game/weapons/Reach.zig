@@ -7,20 +7,19 @@ const Vec2 = @import("engine").vec.Vec2;
 const combat = @import("../../fight/combat.zig");
 const reach = combat.reach;
 const Dir = @import("engine").strip.Dir;
-const mobs_mod = @import("../../entities/mobs/Mobs.zig");
+const mob = @import("../../entities/mobs/Mobs.zig");
 const Game = @import("../../Game.zig");
 const Particles = @import("../world/Particles.zig");
 const Knocks = @import("Knocks.zig");
 const Status = @import("../fight/Status.zig");
-const Steps = @import("../world/Steps.zig");
+const player_sounds = @import("../world/player_sounds.zig");
 const sfx = @import("../../audio/sfx.zig");
 const Wellchain = @import("Wellchain.zig");
 
 const Reach = @This();
 
-// FIXME: the header says "the mobs Reach's rake has caught" twice (here and on Game's field)
 // the light mobs the rake has caught this round
-caught: u16 = 0,
+caught: mob.Set = .empty,
 
 /// the rake strikes by the slice it passes this tick, as wide as the blade level's ring; every
 /// other blow keeps its box
@@ -28,7 +27,7 @@ pub fn blade(game: *Game, box: ?[4]f32) ?[4]f32 {
     const p = &game.player;
     if (box == null or p.fighter() != .reach or p.move != .charged) return box;
     const passed = p.mode_ticks - p.spec().windup;
-    if (passed == 0) game.reach.caught = 0;
+    if (passed == 0) game.reach.caught = .empty;
     const r = reach.rake_reach[game.blade_gain(.reach)];
     const mid = p.feet_middle();
     var lo = mid;
@@ -44,24 +43,26 @@ pub fn blade(game: *Game, box: ?[4]f32) ?[4]f32 {
 // the rake's angle `n` ticks into its round: once about the feet, from the facing back to it
 fn rake_angle(game: *const Game, n: u32) f32 {
     const share = @as(f32, @floatFromInt(n)) / @as(f32, @floatFromInt(game.player.spec().active));
-    return Game.facing_angle(game.player.dir) + std.math.tau * share;
+    return game.player.dir.angle() + std.math.tau * share;
 }
 
 /// a Reach blow landed on mob i: a thrust holds a light one off at the point, the run throws
 /// it aside, the bell makes it annoying, the rake catches it; a heavy one is only struck
-pub fn cut(game: *Game, i: usize) void {
-    const light = Wellchain.sizes.get(game.mobs.kind[i]) == .small;
+pub const weapon: combat.Weapon = .reach;
+
+pub fn cut(game: *Game, i: usize, _: Vec2, _: bool) void {
+    const light = game.mobs.row(i).heft == .small;
     switch (game.player.move) {
         .light1, .light2, .light3, .roll_attack, .sprint_attack => if (light) hold_off(game, i),
         .ram => if (light) aside(game, i),
         .heavy, .heavy2 => draw_onto(game, i, stacks(game)),
         .charged => {
             // one full stop and flash a round, not one a mob
-            if (game.reach.caught != 0) {
+            if (game.reach.caught.count() != 0) {
                 game.hit_stop = @min(game.hit_stop, later_stop);
                 game.impact = @min(game.impact, later_stop);
             }
-            if (light) game.reach.caught |= bit_of(i);
+            if (light) game.reach.caught.set(i);
         },
         else => {},
     }
@@ -100,17 +101,17 @@ fn draw_onto(game: *Game, i: usize, n: u3) void {
 
 // thrown straight back until its near side stands at the point's end
 fn hold_off(game: *Game, i: usize) void {
-    const way = Game.facing_vec(game.player.dir);
+    const way = game.player.dir.ahead();
     const want = game.player.spec().reach - reach.bay_short;
     const px = want - Wellchain.out_to(game, game.mobs.body_of(i));
     if (px <= 0) return;
-    Knocks.hurl(game, i, way, mobs_mod.push_for(px), harm_of(game));
+    Knocks.hurl(game, i, way, mob.push_for(px), harm_of(game));
 }
 
 // out of the run's way to the side it stands on, leaning ahead; with Black sheep (the level 3
 // node) the herd turns on it behind the player
 fn aside(game: *Game, i: usize) void {
-    const ahead = Game.facing_vec(game.player.dir);
+    const ahead = game.player.dir.ahead();
     const feet = game.player.feet_middle();
     const m = game.mobs.middle(i);
     const across = ahead[0] * (m[1] - feet[1]) - ahead[1] * (m[0] - feet[0]);
@@ -129,23 +130,23 @@ fn harm_of(game: *const Game) u8 {
 
 /// after the blade's hits: the rake carries its catch round into one heap ahead and makes all it
 /// struck annoying, then every heavy hops back out of reach
-pub fn step(game: *Game) void {
+pub fn step(game: *Game, _: ?[4]f32) void {
     const p = &game.player;
     if (p.fighter() != .reach or p.mode != .attack) return;
     const s = p.spec();
     if (p.move == .charged and s.out(p.mode_ticks)) rake(game, p.mode_ticks - s.windup + 1);
     const hop = s.hopped(p.mode_ticks) orelse return;
     if (hop == 0) game.sounds.insert(.reach_hop);
-    if (hop + 1 == combat.hop_ticks) land(game);
+    if (hop + 1 == combat.back_hop_ticks) land(game);
     // a leap's even pace through the air under the lift's arc (Player.hop_lift)
-    const px = s.hop / combat.hop_ticks;
-    const ahead = Game.facing_vec(p.dir);
+    const px = s.niche.back_hop / combat.back_hop_ticks;
+    const ahead = p.dir.ahead();
     p.move_by(.{ -ahead[0] * px, -ahead[1] * px }, &game.solid);
 }
 
 // both feet come down together out of the hop, a puff of dust round them
 fn land(game: *Game) void {
-    Steps.step_sound(game, 0, sfx.full);
+    player_sounds.step_sound(game, 0, sfx.full);
     game.sounds.insert(.reach_land);
     Particles.kick_up_ground(game, game.player.feet_middle(), 0, std.math.pi, landing_dust);
 }
@@ -168,10 +169,9 @@ fn rake(game: *Game, passed: u32) void {
     const wide = reach.rake_reach[game.blade_gain(.reach)];
     const tip = Vec2{ feet[0] + out[0] * wide, feet[1] + out[1] * wide };
     Particles.kick_up_ground(game, tip, a - std.math.pi / 2.0, 0.6, 2);
-    var left = game.reach.caught;
+    var left = game.reach.caught.iterator(.{});
     var place: u8 = 0;
-    while (left != 0) : (left &= left - 1) {
-        const i: usize = @ctz(left);
+    while (left.next()) |i| {
         if (!r.alive(i)) continue;
         const across = (@as(f32, @floatFromInt(place % 3)) - 1) * reach.heap_across;
         const deep = reach.heap_px + @as(f32, @floatFromInt(place / 3)) * reach.heap_behind;
@@ -180,26 +180,17 @@ fn rake(game: *Game, passed: u32) void {
             feet[0] + out[0] * deep - out[1] * across,
             feet[1] + out[1] * deep + out[0] * across,
         };
-        for (0..drag_steps) |_| {
-            const m = r.middle(i);
-            const far = vec.distance(to, m);
-            if (far < 0.5) break;
-            r.reel(i, to, @min(far, drag_step), heap_stagger, &game.solid);
-        }
+        r.reel_to(i, to, drag_step, drag_steps, heap_stagger, &game.solid);
     }
     if (passed < game.player.spec().active) return;
-    for (0..r.n) |i| if (game.swing.mobs & bit_of(i) != 0) draw_onto(game, i, stacks(game));
-}
-
-fn bit_of(i: usize) u16 {
-    return @as(u16, 1) << @intCast(i);
+    for (0..r.n) |i| if (game.swing.mobs.isSet(i)) draw_onto(game, i, stacks(game));
 }
 
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
 const util = @import("../test_util.zig");
 
-fn reach_at(kind: mobs_mod.Kind, dx: f32, level: u2) Game {
+fn reach_at(kind: mob.Kind, dx: f32, level: u2) Game {
     var g = Game.init_plain(&overworld.baked);
     g.mobs.kind[0] = kind;
     _ = util.mob_target(&g, dx);
@@ -253,11 +244,11 @@ test "reach: a tap jabs, light held levels and runs while stamina lasts, let go 
         g.step(util.press(.attack));
         try t.expect(ticks < 2000);
     }
-    try t.expect(ticks > 120 and g.stamina <= 0);
+    try t.expect(ticks > 120 and g.vitals.stamina <= 0);
 }
 
 test "reach: the run throws a light mob aside and passes, a heavy one is only struck" {
-    for ([_]mobs_mod.Kind{ .grazer, .banger }, [_]bool{ true, false }) |kind, thrown| {
+    for ([_]mob.Kind{ .grazer, .banger }, [_]bool{ true, false }) |kind, thrown| {
         for ([_]u2{ 1, 3 }) |level| {
             var g = reach_at(kind, 40, level);
             const home = g.mobs.middle(0);
@@ -287,7 +278,7 @@ fn ring(level: u2) Game {
     var g = reach_at(.grazer, 0, level);
     const at = g.mobs.middle(0);
     const places = [_]Vec2{ .{ -28, 0 }, .{ 0, -26 }, .{ 4, 28 }, .{ -20, -20 } };
-    const kinds = [_]mobs_mod.Kind{ .grazer, .collie, .grazer, .banger };
+    const kinds = [_]mob.Kind{ .grazer, .collie, .grazer, .banger };
     var homes: [places.len][2]f32 = undefined;
     for (places, &homes) |p, *h| h.* = at + p;
     g.mobs = .init(&homes, &kinds);
@@ -321,7 +312,7 @@ test "reach: the held heavy rakes the light ones round into one annoying heap ah
         try t.expectEqual(@as(u3, 2), annoying(&g, i));
     }
     try t.expect(g.mobs.middle(3)[0] < feet[0] and annoying(&g, 3) == 2);
-    for (0..combat.hop_wait + combat.hop_ticks + 2) |_| g.step(.empty);
+    for (0..combat.hop_wait + combat.back_hop_ticks + 2) |_| g.step(.empty);
     try t.expect(g.player.feet_middle()[0] < feet[0] - 18);
 }
 
@@ -438,7 +429,7 @@ test "reach: the heavy hops back with a scuff and lands on both feet" {
     const s = combat.spec(.reach, .heavy);
     while (g.player.mode_ticks + 1 < s.windup + s.active + combat.hop_wait) g.step(.empty);
     try t.expectEqual(@as(u32, 1), heard(&g, .empty, 1, .reach_hop));
-    try t.expectEqual(@as(u32, 0), heard(&g, .empty, combat.hop_ticks - 2, .reach_land));
+    try t.expectEqual(@as(u32, 0), heard(&g, .empty, combat.back_hop_ticks - 2, .reach_land));
     const last = g.stepped_at;
     try t.expectEqual(@as(u32, 1), heard(&g, .empty, 1, .reach_land));
     try t.expect(g.stepped_at != last);

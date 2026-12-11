@@ -12,18 +12,7 @@ pub const left_n = items.quickslots;
 pub const right_n = combat.in_hand;
 pub const first_right = left_n;
 pub const first_grid = first_right + right_n;
-// one grid place per left key item and per food stack (a left hand consumable is a food stack
-// too), so taking any left item out of the hand always finds room; the kept left items come
-// first, the food stacks after them
-pub const kept_n = blk: {
-    var n: comptime_int = 0;
-    for (std.enums.values(items.Item)) |it| {
-        const about = items.info.get(it);
-        n += @intFromBool(about.hand == .left and about.kind == .key);
-    }
-    break :blk n;
-};
-pub const grid_n = kept_n + items.bag_slots;
+pub const grid_n = items.grid_n;
 pub const cols = 8;
 pub const grid_rows = grid_n / cols;
 pub const places = first_grid + grid_n;
@@ -74,36 +63,12 @@ pub fn px_of(p: u8) [2]i16 {
     };
 }
 
-fn kept(inv: *const Inventory, it: items.Item) bool {
-    return items.info.get(it).hand == .left and inv.keys.contains(it) and !inv.slotted(it);
-}
-
-// the left items outside the quickslots at their grid places: where the bag set each down,
-// the others in the first free places in item order
-fn cells(inv: *const Inventory) [grid_n]?items.Item {
-    var out: [grid_n]?items.Item = @splat(null);
-    for (std.enums.values(items.Item)) |it| {
-        const g = inv.shelf.get(it);
-        if (kept(inv, it) and g < grid_n and out[g] == null) out[g] = it;
-    }
-    for (std.enums.values(items.Item)) |it| {
-        if (!kept(inv, it) or std.mem.indexOfScalar(?items.Item, &out, it) != null) continue;
-        out[std.mem.indexOfScalar(?items.Item, &out, null).?] = it;
-    }
-    return out;
-}
-
-// the kept left item at grid place g
-pub fn kept_item(inv: *const Inventory, g: u8) ?items.Item {
-    return cells(inv)[g];
-}
-
 // the food stack shown at a place, its index in the inventory: food fills the grid places
 // the kept items leave free, in order
 pub fn food_index(inv: *const Inventory, p: u8) ?u8 {
     if (row_of(p) != .grid) return null;
     const g = index_in_row(p);
-    const held = cells(inv);
+    const held = inv.grid();
     if (held[g] != null) return null;
     const before = std.mem.count(?items.Item, held[0..g], &.{null});
     return if (before < inv.len) @intCast(before) else null;
@@ -114,7 +79,7 @@ pub fn thing_at(inv: *const Inventory, p: u8) ?Thing {
     return switch (row_of(p)) {
         .left => if (inv.left[k]) |it| .{ .item = it } else null,
         .right => if (k < inv.right.len) .{ .weapon = inv.right.order[k] } else null,
-        .grid => if (kept_item(inv, k)) |it|
+        .grid => if (inv.kept_at(k)) |it|
             .{ .item = it }
         else if (food_index(inv, p)) |f|
             .{ .item = inv.item[f] }
@@ -196,7 +161,7 @@ pub fn press(self: *Bag, inv: *Inventory) Event {
                 const out = inv.left[to];
                 after.put_left_at(it, to);
                 if (out) |other| if (row_of(from) == .grid) {
-                    after.shelf.set(other, index_in_row(from));
+                    after.set_place(other, index_in_row(from));
                 };
             },
             // a stack stays where the food goes; set down in the grid it leaves the hand
@@ -204,10 +169,10 @@ pub fn press(self: *Bag, inv: *Inventory) Event {
                 const slot = std.mem.indexOfScalar(?items.Item, &inv.left, it);
                 if (slot) |k| after.unslot(@intCast(k));
             } else {
-                const there = kept_item(inv, to);
+                const there = inv.kept_at(to);
                 if (row_of(from) == .left) after.unslot(index_in_row(from));
-                after.shelf.set(it, to);
-                if (there) |other| after.shelf.set(other, if (row_of(from) == .grid)
+                after.set_place(it, to);
+                if (there) |other| after.set_place(other, if (row_of(from) == .grid)
                     index_in_row(from)
                 else
                     items.no_place);
@@ -399,7 +364,7 @@ const Walk = struct {
     fn legal_lefts(owned: usize) usize {
         var n: usize = 0;
         for (0..left_n + 1) |filled| {
-            if (filled > owned or owned - filled > kept_n) continue;
+            if (filled > owned or owned - filled > items.kept_n) continue;
             var ways: usize = 1;
             for (0..filled) |i| ways *= owned - i;
             var slots: usize = 1;
@@ -438,7 +403,7 @@ test "exhaustive: the bag: every lift and drop keeps each thing once, reaches ev
 }
 
 // quickslot fillings of n distinct items, each in one slot at most (k key items fit the grid
-// whenever k <= kept_n, so no filling is cut)
+// whenever k <= items.kept_n, so no filling is cut)
 fn fillings(n: usize) usize {
     var total: usize = 0;
     const most: usize = @min(n, left_n);
@@ -482,7 +447,7 @@ test "the bag: lift a kept ring onto a filled slot, its ring goes back; Esc puts
     try t.expectEqual(Event.moved, bag.nav(.{ 1, 0 }, &inv));
     try t.expectEqual(Event.dropped, bag.press(&inv));
     try t.expectEqual([3]?items.Item{ .lantern, .blood_ring, .plated_ring }, inv.left);
-    try t.expectEqual(@as(?items.Item, .moon_ring), kept_item(&inv, 0));
+    try t.expectEqual(@as(?items.Item, .moon_ring), inv.kept_at(0));
     try t.expectEqual(Event.lifted, bag.press(&inv));
     try t.expectEqual(Event.put_back, bag.back());
     try t.expectEqual(Event.close, bag.back());
@@ -500,8 +465,8 @@ test "the bag: every left item out of the hand at once, all five in the grid, fo
         try t.expectEqual(Event.dropped, bag.press(&inv));
     }
     try t.expectEqual([left_n]?items.Item{ null, null, null }, inv.left);
-    for (0..kept_n) |k| try t.expect(kept_item(&inv, @intCast(k)) != null);
-    try t.expectEqual(@as(?u8, 0), food_index(&inv, first_grid + kept_n));
+    for (0..items.kept_n) |k| try t.expect(inv.kept_at(@intCast(k)) != null);
+    try t.expectEqual(@as(?u8, 0), food_index(&inv, first_grid + items.kept_n));
     try t.expectEqual(@as(?u8, items.bag_slots - 1), food_index(&inv, places - 1));
 }
 
@@ -512,8 +477,8 @@ test "the bag: a left item set down in the grid stays at that place, food shifts
     try t.expectEqual(Event.lifted, bag.press(&inv));
     bag.at = first_grid + 11;
     try t.expectEqual(Event.dropped, bag.press(&inv));
-    try t.expectEqual(@as(?items.Item, .blood_ring), kept_item(&inv, 11));
-    try t.expectEqual(@as(?items.Item, null), kept_item(&inv, 0));
+    try t.expectEqual(@as(?items.Item, .blood_ring), inv.kept_at(11));
+    try t.expectEqual(@as(?items.Item, null), inv.kept_at(0));
     try t.expectEqual(@as(?u8, 0), food_index(&inv, first_grid));
     try t.expectEqual(@as(?u8, 1), food_index(&inv, first_grid + 1));
     try t.expectEqual(@as(?u8, null), food_index(&inv, first_grid + 11));
@@ -521,13 +486,13 @@ test "the bag: a left item set down in the grid stays at that place, food shifts
     try t.expectEqual(Event.lifted, bag.press(&inv));
     bag.at = first_grid + 11;
     try t.expectEqual(Event.dropped, bag.press(&inv));
-    try t.expectEqual(@as(?items.Item, .lantern), kept_item(&inv, 11));
-    try t.expectEqual(@as(?items.Item, .blood_ring), kept_item(&inv, 0));
+    try t.expectEqual(@as(?items.Item, .lantern), inv.kept_at(11));
+    try t.expectEqual(@as(?items.Item, .blood_ring), inv.kept_at(0));
     bag.at = first_grid;
     try t.expectEqual(Event.lifted, bag.press(&inv));
     bag.at = 1;
     try t.expectEqual(Event.dropped, bag.press(&inv));
-    try t.expectEqual(@as(?items.Item, .moon_ring), kept_item(&inv, 0));
+    try t.expectEqual(@as(?items.Item, .moon_ring), inv.kept_at(0));
     try t.expectEqual(@as(?items.Item, .blood_ring), inv.left[1]);
 }
 
@@ -540,7 +505,7 @@ test "the bag: a ring refused on the right row, set down on food goes to the gri
     try t.expectEqual(Event.refused, bag.press(&inv));
     bag.at = first_grid;
     try t.expectEqual(Event.dropped, bag.press(&inv));
-    try t.expectEqual(@as(?items.Item, .moon_ring), kept_item(&inv, 0));
+    try t.expectEqual(@as(?items.Item, .moon_ring), inv.kept_at(0));
     bag.at = first_grid + 1;
     try t.expectEqual(Event.use, bag.press(&inv));
     try t.expectEqual(@as(?u8, 0), food_index(&inv, bag.at));

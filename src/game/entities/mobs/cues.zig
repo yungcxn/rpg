@@ -1,16 +1,16 @@
 //! what the mobs sound like: one sound per event, by kind and move
 
 const std = @import("std");
-const mobs_mod = @import("Mobs.zig");
+const CrabMove = @import("kinds.zig").CrabMove;
+const CollieMove = @import("kinds.zig").CollieMove;
+const mob = @import("Mobs.zig");
 const sfx = @import("../../audio/sfx.zig");
 const tripod = @import("tripod.zig");
 
 pub const crab_chase_ticks = 6;
-pub const CrabMove = enum(u8) { clamp, jab, spin };
 pub const collie_run_ticks = 4;
-pub const CollieMove = enum(u8) { nip, drive };
 
-pub const mob_sounds = std.EnumArray(mobs_mod.Event, sfx.Sfx).init(.{
+pub const mob_sounds = std.EnumArray(mob.Event, sfx.Sfx).init(.{
     .alert = .mob_beep,
     .windup = .mob_whine,
     .lunge = .mob_lunge,
@@ -34,7 +34,7 @@ pub const mob_sounds = std.EnumArray(mobs_mod.Event, sfx.Sfx).init(.{
     .scent = .sniff,
 });
 
-pub fn wreck_sound(kind: mobs_mod.Kind) sfx.Sfx {
+pub fn wreck_sound(kind: mob.Kind) sfx.Sfx {
     return switch (kind) {
         .crab => .crab_ring,
         .tripod => .tripod_death,
@@ -43,9 +43,9 @@ pub fn wreck_sound(kind: mobs_mod.Kind) sfx.Sfx {
 }
 
 pub fn crab_sound(
-    mobs: *const mobs_mod.Mobs,
+    mobs: *const mob.Mobs,
     i: usize,
-    e: ?mobs_mod.Event,
+    e: ?mob.Event,
     tick: u32,
 ) ?sfx.Sfx {
     const move: CrabMove = @fromBackingInt(@intCast(mobs.pick[i]));
@@ -69,9 +69,9 @@ pub fn crab_sound(
 }
 
 pub fn collie_sound(
-    mobs: *const mobs_mod.Mobs,
+    mobs: *const mob.Mobs,
     i: usize,
-    e: ?mobs_mod.Event,
+    e: ?mob.Event,
     tick: u32,
 ) ?sfx.Sfx {
     const move: CollieMove = @fromBackingInt(@intCast(mobs.pick[i]));
@@ -92,7 +92,7 @@ pub fn collie_sound(
     };
 }
 
-pub fn banger_sound(e: ?mobs_mod.Event) ?sfx.Sfx {
+pub fn banger_sound(e: ?mob.Event) ?sfx.Sfx {
     const event = e orelse return null;
     return switch (event) {
         .windup => .banger_kick,
@@ -102,16 +102,16 @@ pub fn banger_sound(e: ?mobs_mod.Event) ?sfx.Sfx {
 }
 
 // the filing shuffle sounds halfway through the filing, when the thing goes into its slot
-pub fn pigeon_sound(r: *const mobs_mod.Mobs, i: usize, e: ?mobs_mod.Event) ?sfx.Sfx {
+pub fn pigeon_sound(r: *const mob.Mobs, i: usize, e: ?mob.Event) ?sfx.Sfx {
     if (e) |ev| return mob_sounds.get(ev);
     const filed_at = r.row(i).decoy.?.file / 2;
     return if (r.state[i] == .file and r.timer[i] == filed_at) .pigeon_file else null;
 }
 
 pub fn mob_sound(
-    r: *const mobs_mod.Mobs,
+    r: *const mob.Mobs,
     i: usize,
-    e: ?mobs_mod.Event,
+    e: ?mob.Event,
     tick: u32,
 ) ?tripod.Heard {
     const s = switch (r.kind[i]) {

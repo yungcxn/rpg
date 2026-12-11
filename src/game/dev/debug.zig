@@ -7,8 +7,10 @@ const vec = @import("engine").vec;
 const palette = @import("palette");
 const art = @import("../art/art.zig");
 const Game = @import("../Game.zig");
+const Blast = @import("../entities/mobs/kinds.zig").Blast;
+const Beam = @import("../entities/mobs/kinds.zig").Beam;
 const overworld = @import("../world/overworld.zig");
-const mobs_mod = @import("../entities/mobs/Mobs.zig");
+const mob = @import("../entities/mobs/Mobs.zig");
 const particles = @import("../fx/particles.zig");
 const scene = @import("../view/scene.zig");
 const text = @import("../ui/text.zig");
@@ -100,9 +102,9 @@ pub fn overlay(
     var cv: Canvas = .{ .out = out, .cam = cam, .view = view };
     if (layer != .actors) the_world(&cv, game);
     if (layer != .world) {
-        cv.rect(Game.Dummy.body(game.world.dummy), hurt);
+        cv.rect(Game.Dummy.body(game.overworld.dummy), hurt);
         for (0..game.shots.n) |i| cv.bold(game.shots.box(i), striking);
-        for (0..game.mobs.n) |i| mob(&cv, game, i);
+        for (0..game.mobs.n) |i| mob_boxes(&cv, game, i);
         the_player(&cv, game, look);
     }
     corner(&cv, game, layer, clock);
@@ -110,7 +112,7 @@ pub fn overlay(
 }
 
 fn the_world(cv: *Canvas, game: *const Game) void {
-    const w = game.world;
+    const w = game.overworld;
     cv.edges(&game.solid, wall);
     var under: overworld.Solid = undefined;
     for (&under, game.solid, w.cover) |*u, s, c| u.* = s and !c;
@@ -123,7 +125,7 @@ fn the_world(cv: *Canvas, game: *const Game) void {
     for (w.interactable_pos, w.interactable_kind) |p, k| {
         cv.rect(overworld.interactable_foot(k, p), reach);
     }
-    for (w.pickup_pos, 0..) |p, i| if (!game.taken.isSet(i)) cv.rect(tile(p), reach);
+    for (w.pickup_pos, 0..) |p, i| if (!game.progress.taken.isSet(i)) cv.rect(tile(p), reach);
     cv.rect(tile(.{ w.princess[0], w.princess[1] + tile_px }), reach);
 }
 
@@ -179,7 +181,7 @@ fn scrolls_view(cv: *Canvas, game: *const Game, i: usize, more: *Extra) void {
         burn,
         game.statuses.burning(c),
         charge,
-        game.statuses.zap_in[@backingInt(c)],
+        game.statuses.charge.zap_in[@backingInt(c)],
     });
 }
 
@@ -201,7 +203,7 @@ const cloud_colors = std.EnumArray(Clouds.Kind, C).init(.{
     .musk = .pink,
 });
 
-fn mob(cv: *Canvas, game: *const Game, i: usize) void {
+fn mob_boxes(cv: *Canvas, game: *const Game, i: usize) void {
     const r = &game.mobs;
     const mid = r.middle(i);
     const head = [2]f32{ mid[0], r.body_of(i)[1] - 1 };
@@ -213,7 +215,7 @@ fn mob(cv: *Canvas, game: *const Game, i: usize) void {
     const off = [2]f32{ mid[0] - r.pos[i][0], mid[1] - r.pos[i][1] };
     const home = [2]f32{ r.home[i][0] + off[0], r.home[i][1] + off[1] };
     cv.plus(home, homes);
-    cv.circle(home, mobs_mod.patrol_radius, homes);
+    cv.circle(home, @import("../entities/mobs/act.zig").patrol_radius, homes);
     const senses = r.row(i).senses;
     if (state == .patrol) {
         cv.circle(mid, r.spot_px(i), spots);
@@ -281,7 +283,7 @@ fn kind_view(cv: *Canvas, game: *const Game, i: usize, more: *Extra) void {
     }
 }
 
-fn grazer_view(cv: *Canvas, r: *const mobs_mod.Mobs, i: usize, more: *Extra) void {
+fn grazer_view(cv: *Canvas, r: *const mob.Mobs, i: usize, more: *Extra) void {
     const ring = Moves.lawn(r, i);
     cv.circle(ring.center, ring.radius, lawn_ring);
     const h = &r.herd;
@@ -292,7 +294,7 @@ fn grazer_view(cv: *Canvas, r: *const mobs_mod.Mobs, i: usize, more: *Extra) voi
     });
 }
 
-fn crab_view(cv: *Canvas, r: *const mobs_mod.Mobs, i: usize, more: *Extra) void {
+fn crab_view(cv: *Canvas, r: *const mob.Mobs, i: usize, more: *Extra) void {
     const mid = r.middle(i);
     switch (r.state[i]) {
         .roll => {
@@ -306,7 +308,7 @@ fn crab_view(cv: *Canvas, r: *const mobs_mod.Mobs, i: usize, more: *Extra) void 
     }
 }
 
-fn collie_view(cv: *Canvas, r: *const mobs_mod.Mobs, i: usize, more: *Extra) void {
+fn collie_view(cv: *Canvas, r: *const mob.Mobs, i: usize, more: *Extra) void {
     var members: usize = 0;
     var strays: usize = 0;
     for (r.herd.slots.used()) |row| {
@@ -330,7 +332,7 @@ fn tripod_view(cv: *Canvas, game: *const Game, i: usize, more: *Extra) void {
     more.add("legs {d}", .{t.legs});
 }
 
-fn kite_view(r: *const mobs_mod.Mobs, i: usize, more: *Extra) void {
+fn kite_view(r: *const mob.Mobs, i: usize, more: *Extra) void {
     const reel = r.reels[i];
     more.add("reel {d} of {d} {s}", .{
         reel.notch,
@@ -345,14 +347,14 @@ fn kite_view(r: *const mobs_mod.Mobs, i: usize, more: *Extra) void {
     });
 }
 
-fn pigeonhole_view(cv: *Canvas, r: *const mobs_mod.Mobs, i: usize, more: *Extra) void {
+fn pigeonhole_view(cv: *Canvas, r: *const mob.Mobs, i: usize, more: *Extra) void {
     const d = r.row(i).decoy.?;
     const open = r.state[i] == .windup;
     cv.circle(Decoy.mouth(r, i, d), d.mouth_px, if (open) open_mouth else shut_mouth);
     more.add("V {s}", .{if (open) "open" else if (r.state[i] == .file) "filing" else "shut"});
 }
 
-fn blast_area(cv: *Canvas, r: *const mobs_mod.Mobs, i: usize, b: mobs_mod.Blast) void {
+fn blast_area(cv: *Canvas, r: *const mob.Mobs, i: usize, b: Blast) void {
     const mid = r.middle(i);
     const c: C = switch (r.state[i]) {
         .down => return if (b.ring_harm > 0 and r.timer[i] > 0) cv.circle(mid, b.ring, winding),
@@ -375,7 +377,7 @@ fn blast_area(cv: *Canvas, r: *const mobs_mod.Mobs, i: usize, b: mobs_mod.Blast)
     }
 }
 
-fn beam_kind(cv: *Canvas, game: *const Game, i: usize, b: mobs_mod.Beam) void {
+fn beam_kind(cv: *Canvas, game: *const Game, i: usize, b: Beam) void {
     const r = &game.mobs;
     const f = r.feet(i);
     const me = ear(game);
@@ -395,12 +397,12 @@ fn beam_kind(cv: *Canvas, game: *const Game, i: usize, b: mobs_mod.Beam) void {
             var rated: sight.Scores = .{};
             _ = r.plan(i, me, &game.solid, &rated);
             for (rated.tile[0..rated.n], rated.score[0..rated.n]) |t, v| {
-                if (v <= mobs_mod.Lookout.closing / 2) continue;
-                const m = mobs_mod.tile_mid(t);
+                if (v <= mob.Lookout.closing / 2) continue;
+                const m = mob.tile_mid(t);
                 cv.dot(m, if (sight.clear(r.cover, m, me)) sees else spots);
             }
-            const goal_tile = mobs_mod.tile_xy(r.tripods.of(i).goal);
-            cv.rect(tile_around(mobs_mod.tile_mid(goal_tile)), goal);
+            const goal_tile = mob.tile_xy(r.tripods.of(i).goal);
+            cv.rect(tile_around(mob.tile_mid(goal_tile)), goal);
             cv.plus(r.lookout(i, me).ahead, ahead);
         },
         else => {},
@@ -523,7 +525,7 @@ const Canvas = struct {
         while (k < len) : (k += tile_px) {
             const x = at[0] - cv.cam[0] + if (down) 0 else @min(k, len - tile_px);
             const y = at[1] - cv.cam[1] + if (down) @min(k, len - tile_px) else 0;
-            if (cv.shows(x, y, long[0], long[1])) cv.put(x, y, art.debug_line(c, down));
+            if (cv.shows(x, y, long[0], long[1])) cv.put(x, y, debug_line(c, down));
         }
     }
 
@@ -644,10 +646,10 @@ fn covered(list: []const art.Sprite, c: C) [64][64]bool {
     for (list) |s| {
         const x: i32 = @intFromFloat(s.x);
         const y: i32 = @intFromFloat(s.y);
-        const down = s.cell == art.debug_line(c, true);
+        const down = s.cell == debug_line(c, true);
         if (s.cell == particles.shape_cell(.dot, c, false)) {
             mark(&px, x + @as(i32, @intFromFloat(o[0])), y + @as(i32, @intFromFloat(o[1])));
-        } else if (down or s.cell == art.debug_line(c, false)) for (0..tile_px) |k| {
+        } else if (down or s.cell == debug_line(c, false)) for (0..tile_px) |k| {
             const d: i32 = @intCast(k);
             if (down) mark(&px, x, y + d) else mark(&px, x + d, y);
         };
@@ -729,7 +731,7 @@ test "layers: walls only in world and all, the mobs' boxes only in actors and al
     var buf: [4096]art.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
     const cam = scene.camera(scene.focus(&g, .{}), view);
-    const walls = [_]u32{ art.debug_line(wall, false), art.debug_line(wall, true) };
+    const walls = [_]u32{ debug_line(wall, false), debug_line(wall, true) };
     const bodies = [_]u32{particles.shape_cell(.dot, hurt, false)};
     for (std.enums.values(Layer)) |l| {
         const list = buf[0..overlay(&buf, &g, .{}, cam, view, l, .{})];
@@ -771,16 +773,16 @@ test "every kind in every state, burning and charged, draws its view and changes
     const t = std.testing;
     var buf: [4096]art.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
-    for (std.enums.values(mobs_mod.Kind)) |k| {
+    for (std.enums.values(mob.Kind)) |k| {
         var g = Game.init_plain(&overworld.baked);
-        g.mobs = .init(g.world.mob_homes[0..1], &.{k});
+        g.mobs = .init(g.overworld.mob_homes[0..1], &.{k});
         const m = g.mobs.middle(0);
         g.player.place(.{ m[0] - 8, m[1] + 24 });
         const cam = scene.camera(scene.focus(&g, .{}), view);
         for ([_]Game.Status.Kind{ .burn, .charge }) |kind| {
             g.statuses.add(Game.Status.Carrier.mob(0), kind, 600, 3);
         }
-        for (std.enums.values(mobs_mod.State)) |s| {
+        for (std.enums.values(mob.State)) |s| {
             g.mobs.state[0] = s;
             g.mobs.timer[0] = 5;
             const twin = g;
@@ -795,12 +797,12 @@ test "the pigeonhole's V is drawn in its own color while open" {
     var buf: [4096]art.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
     var g = Game.init_plain(&overworld.baked);
-    g.mobs = .init(g.world.mob_homes[0..1], &.{.pigeonhole});
+    g.mobs = .init(g.overworld.mob_homes[0..1], &.{.pigeonhole});
     g.player.place(g.mobs.middle(0));
     const cam = scene.camera(scene.focus(&g, .{}), view);
     const open_dot = particles.shape_cell(.dot, open_mouth, false);
     var seen: [2]usize = undefined;
-    for ([2]mobs_mod.State{ .patrol, .windup }, &seen) |s, *n| {
+    for ([2]mob.State{ .patrol, .windup }, &seen) |s, *n| {
         g.mobs.state[0] = s;
         n.* = 0;
         for (buf[0..overlay(&buf, &g, .{}, cam, view, .actors, .{})]) |sp| {
@@ -808,4 +810,22 @@ test "the pigeonhole's V is drawn in its own color while open" {
         }
     }
     try t.expect(seen[0] == 0 and seen[1] > 0);
+}
+
+// the debug view's line cells: a row of one color a palette entry, flat or down
+fn debug_line(c: @import("palette").Color, down: bool) u32 {
+    const first: u8 = if (down) 80 else 64;
+    return art.cell(first + @backingInt(c), 2);
+}
+
+test "the debug lines: 16 px of one color along the cell's top or left, the rest clear" {
+    for (1..16) |c| for ([_]bool{ false, true }) |down| {
+        const at: art.Cell = @bitCast(debug_line(@fromBackingInt(@as(u4, @intCast(c))), down));
+        for (0..tile_px) |y| for (0..tile_px) |x| {
+            const on = if (down) x == 0 else y == 0;
+            const tx = @as(usize, at.tx) * tile_px;
+            const px = art.pixel(tx + x, @as(usize, at.ty) * tile_px + y);
+            try std.testing.expectEqual(if (on) c else 0, px);
+        };
+    };
 }

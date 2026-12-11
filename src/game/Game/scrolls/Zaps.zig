@@ -13,7 +13,7 @@ const Zaps = @This();
 
 pub const max = 8;
 pub const ticks = 8;
-pub const charge_hp = 1;
+const charge_hp = 1;
 const sparks = 6;
 
 pub const Arc = struct {
@@ -45,22 +45,12 @@ pub fn step(game: *Game) void {
     }
 }
 
-// FIXME: the nearest live mob to a point is searched by hand here, in Thunder.zig
-// nearest_charged and dev/control.zig nearest_awake_mob: one mobs.nearest(from, reach,
-// skip) the three filter
 fn nearest(game: *const Game, i: usize, from: Vec2, reach: f32) ?usize {
-    const r = &game.mobs;
-    var best: ?usize = null;
-    var best_d = reach;
-    for (0..r.n) |j| {
-        if (j == i or !r.alive(j)) continue;
-        const m = r.middle(j);
-        const d = std.math.hypot(m[0] - from[0], m[1] - from[1]);
-        if (d > best_d) continue;
-        best_d = d;
-        best = j;
-    }
-    return best;
+    return game.mobs.nearest(from, reach, i, struct {
+        fn self(zapper: usize, j: usize) bool {
+            return j == zapper;
+        }
+    }.self);
 }
 
 /// a lightning arc drawn from `from` to `to` for a few ticks (the oldest makes room); bold for a
@@ -75,7 +65,7 @@ pub fn arc(game: *Game, from: Vec2, to: Vec2, bold: bool) void {
 fn strike(game: *Game, from: Vec2, j: usize) void {
     const to = game.mobs.middle(j);
     arc(game, from, to, false);
-    const foot = to[1] + Game.feet_dy(game.mobs.kind[j]);
+    const foot = game.mobs.foot_y(j);
     game.parts.burst(.zap, .{ to[0], foot }, foot - to[1], sparks, 1.2, 1.8);
     game.parts.emit(.arc, .{ to[0], foot }, foot - to[1], .{ 0, 0, 0 });
     game.play_at(.charge_zap, to[0]);
@@ -87,7 +77,7 @@ const overworld = @import("../../world/overworld.zig");
 
 fn two_mobs(gap: f32) Game {
     var g = Game.init_plain(&overworld.baked);
-    g.mobs = .init(g.world.mob_homes[0..2], &.{ .grazer, .grazer });
+    g.mobs = .init(g.overworld.mob_homes[0..2], &.{ .grazer, .grazer });
     const m0 = g.mobs.middle(0);
     const m1 = g.mobs.middle(1);
     g.mobs.pos[1][0] += m0[0] + gap - m1[0];

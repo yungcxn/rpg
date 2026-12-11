@@ -1,0 +1,63 @@
+//! Back To Ashes, the fire scroll's moves: fireballs, the inferno bomb, the fire circle
+// (kb/design/combat.txt magic round 2)
+
+const combat = @import("../combat.zig");
+const Spec = combat.Spec;
+const charge_max = combat.charge_max;
+
+// Back To Ashes, the fire scroll: the attack key throws two small fireballs, held past
+// `charge_full` the inferno bomb; the heavy lights or puts out the fire circle round the player,
+// its mana drawn while it burns (kb/design/combat.txt magic round 2)
+pub const moves = .{
+    .light1 = Spec{
+        .windup = 8,
+        .active = 2,
+        .recover = 14,
+        .motion = .read_fire,
+        .damage = 1,
+        .poise = 1,
+        .mana = 15,
+        .cast = .twin_balls,
+        .charges = true,
+        .chain_from = 10,
+        .cancel_from = 14,
+    },
+    .light2 = Spec{
+        .windup = 8,
+        .active = 2,
+        .recover = 18,
+        .motion = .read_fire,
+        .damage = 2,
+        .poise = 1,
+        .mana = 15,
+        .cast = .twin_balls,
+        .charges = true,
+        .chain_from = 12,
+        .cancel_from = 16,
+    },
+    .heavy = Spec{
+        .windup = 10,
+        .active = 2,
+        .recover = 14,
+        .motion = .read_fire,
+        .damage = 1,
+        .poise = 1,
+        .mana = 10,
+        .cast = .fire_circle,
+        .chain_from = 14,
+        .cancel_from = 18,
+    },
+    .charge = Spec{ .windup = charge_max, .active = 0, .recover = 0, .motion = .read_fire_hold },
+    .charged = Spec{
+        .windup = 8,
+        .active = 2,
+        .recover = 24,
+        .motion = .read_fire,
+        .damage = 4,
+        .poise = 6,
+        .mana = 30,
+        .cast = .inferno,
+        .chain_from = 26,
+        .cancel_from = 28,
+    },
+};

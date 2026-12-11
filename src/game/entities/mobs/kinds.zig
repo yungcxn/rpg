@@ -1,6 +1,7 @@
 //! the rows of the mob kinds, checked at comptime
 
 const std = @import("std");
+const status = @import("../../fight/status.zig");
 const Vec2 = @import("engine").vec.Vec2;
 const sight = @import("../../world/overworld/grid.zig").sight;
 const types = @import("types.zig");
@@ -115,6 +116,11 @@ pub const Decoy = struct {
     knocked: f32,
 };
 
+pub const Heft = enum { small, big };
+
+pub const CrabMove = enum(u8) { clamp, jab, spin };
+pub const CollieMove = enum(u8) { nip, drive };
+
 pub const KindRow = struct {
     hp: u8,
     poise: u8,
@@ -124,6 +130,16 @@ pub const KindRow = struct {
     size: f32 = 16,
     body: [4]f32,
     base: [4]f32,
+    // px below the body's middle where its hits spark and its dust lands (not the base's middle)
+    feet_dy: f32 = 8,
+    // small ones Reach's rake drags and the Well Chain reels in; big ones the chain pulls you to
+    heft: Heft = .small,
+    // backs off a burning flare at night
+    shies_light: bool = false,
+    // its sounds fade with distance; grazer and crab ring at full
+    sound_falls_off: bool = true,
+    // how it stands against each status: weak takes a stack more, immune none
+    resist: status.Resist = status.resist(.{}),
     attacks: []const Attack,
     guard: ?Guard = null,
     flip: u16 = 0,
@@ -147,6 +163,8 @@ pub const KindRow = struct {
 };
 
 pub const grazer: KindRow = .{
+    .shies_light = true,
+    .sound_falls_off = false,
     .hp = 4,
     .poise = 2,
     .rest = 90,
@@ -231,6 +249,15 @@ pub const kinds = std.enums.EnumArray(Kind, KindRow).init(.{
         .lawn = Lawn{ .lone_px = 56, .herd_px = 96, .brake = 30, .blind = 60, .turn_ticks = 12 },
     }),
     .crab = kind_row(.{
+        .resist = status.resist(.{
+            // many little sprung legs: the cold mist stiffens the springs
+            .slow = .weak,
+            // the shell seals the cuts: the sap never gets in
+            .poison = .immune,
+            // one whole metal shell: the charge runs all over it
+            .charge = .weak,
+        }),
+        .heft = .big,
         .hp = 10,
         .poise = 6,
         .back = 2,
@@ -252,6 +279,9 @@ pub const kinds = std.enums.EnumArray(Kind, KindRow).init(.{
         },
     }),
     .collie = kind_row(.{
+        // a lean runner: its lines run hot and carry the sap fast
+        .resist = status.resist(.{ .poison = .weak }),
+        .sound_falls_off = true,
         .hp = 6,
         .poise = 3,
         .senses = .{ .spot = 88, .give_up = 160, .nose = true },
@@ -273,6 +303,11 @@ pub const kinds = std.enums.EnumArray(Kind, KindRow).init(.{
         },
     }),
     .banger = kind_row(.{
+        // a boiler built to hold fire inside it
+        .resist = status.resist(.{ .burn = .immune }),
+        .heft = .big,
+        .shies_light = false,
+        .sound_falls_off = true,
         .hp = 10,
         .poise = 8,
         .size = 32,
@@ -285,6 +320,11 @@ pub const kinds = std.enums.EnumArray(Kind, KindRow).init(.{
         .turnabout = Turnabout{ .side = 0.7 },
     }),
     .tripod = kind_row(.{
+        // three long jointed legs: the mist stiffens them, the grime clogs every knee
+        .resist = status.resist(.{ .slow = .weak, .gunk = .weak }),
+        .heft = .big,
+        .shies_light = false,
+        .sound_falls_off = true,
         .hp = 8,
         .poise = 5,
         .back = 2,
@@ -292,6 +332,7 @@ pub const kinds = std.enums.EnumArray(Kind, KindRow).init(.{
         .size = 48,
         .body = .{ 16, 6, 16, 38 },
         .base = .{ 17, 39, 14, 6 },
+        .feet_dy = 17,
         .attacks = &[_]Attack{tripod_kick},
         .flip = 75,
         .death = 45,
@@ -300,6 +341,16 @@ pub const kinds = std.enums.EnumArray(Kind, KindRow).init(.{
         .footing = Footing{ .legs = 2, .window = 90 },
     }),
     .kite = kind_row(.{
+        // it rides the wind on its reel line: the mist sinks below it, no joints to foul, a cloth
+        // sail catches fire at once, the line runs the charge to the ground
+        .resist = status.resist(.{
+            .slow = .immune,
+            .gunk = .immune,
+            .burn = .weak,
+            .charge = .immune,
+        }),
+        .shies_light = false,
+        .sound_falls_off = true,
         .hp = 6,
         .poise = 3,
         .senses = .{ .spot = 96, .give_up = 160 },
@@ -311,6 +362,9 @@ pub const kinds = std.enums.EnumArray(Kind, KindRow).init(.{
         .winding = true,
     }),
     .pigeonhole = kind_row(.{
+        .heft = .big,
+        .shies_light = false,
+        .sound_falls_off = true,
         .hp = 9,
         .poise = 4,
         .back = 2,

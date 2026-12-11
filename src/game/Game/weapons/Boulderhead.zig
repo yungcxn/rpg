@@ -1,6 +1,7 @@
 //! Boulderhead in play (kb/design/weapons.txt): the pendulum's drag and knock, the crush, the crack
 
 const std = @import("std");
+const mob = @import("../../entities/mobs/Mobs.zig");
 const Pool = @import("engine").Pool;
 const vec = @import("engine").vec;
 const Vec2 = @import("engine").vec.Vec2;
@@ -27,7 +28,7 @@ pub const Crack = struct {
     damage: u8,
     gain: u8,
     poise: u8,
-    struck: u16,
+    struck: mob.Set,
     dummy: bool = false,
     level: u2,
     tail: u8 = spike_hits,
@@ -64,11 +65,11 @@ pub const Spike = struct {
 
 // a spike's life: it bursts up over `spike_full` ticks (striking what stands on it while it
 // rises), holds, sinks from `sink_from` in two frames and crumbles
-pub const spike_full = 2;
-pub const spike_hits = 3;
-pub const sink_from = 30;
-pub const spike_life = sink_from + 4;
-pub const max_spikes = 24;
+const spike_full = 2;
+const spike_hits = 3;
+const sink_from = 30;
+const spike_life = sink_from + 4;
+const max_spikes = 24;
 
 /// Millstone roll (the class's level 3 perk, kb/design/weapons.txt class perks): the drop lets the
 /// stone off the mast on its rope; it rolls the crack's run like a wheel, throwing aside what
@@ -78,7 +79,7 @@ pub const Roll = struct {
     way: Vec2,
     out: f32 = 0,
     back: bool = false,
-    struck: u16 = 0,
+    struck: mob.Set = .empty,
     harm: u8,
 
     pub fn at(r: Roll) Vec2 {
@@ -100,6 +101,11 @@ spikes: Pool(Spike, max_spikes) = .{},
 /// the stone's weight carries the player along a pendulum swing; the crush's first tick shoves
 /// all around its impact outward, the drop's lets the crack run; the crack runs on after the
 /// move
+/// a respawn stops a rolling boulder
+pub fn reset(game: *Game) void {
+    game.boulder.roll = null;
+}
+
 pub fn step(game: *Game, box: ?[4]f32) void {
     age_spikes(game);
     run_crack(game);
@@ -124,7 +130,7 @@ pub fn step(game: *Game, box: ?[4]f32) void {
         ground_blow(game, impact, drop_clods, Game.leap_shake_charged);
         game.play_at(.boulderhead_quake, impact[0]);
     }
-    const way = Game.facing_vec(p.dir);
+    const way = p.dir.ahead();
     if (p.move == .charged and game.tree.has_class_art(.boulderhead)) {
         game.boulder.roll = .{ .from = impact, .way = way, .harm = Knocks.slam_harm(s.damage) };
         game.play_at(.boulderhead_grind, impact[0]);
@@ -150,17 +156,17 @@ pub fn knock_way(game: *const Game, i: usize, from: Vec2) Vec2 {
     const p = &game.player;
     if (p.fighter() == .boulderhead and boulderhead.pendulum(p.move)) {
         const side = swing_side(p.dir, p.spec().motion);
-        const ahead = Game.facing_vec(p.dir);
+        const ahead = p.dir.ahead();
         const k = boulderhead.knock_ahead;
         return vec.unit_or(.{ side[0] + ahead[0] * k, side[1] + ahead[1] * k }, ahead);
     }
     const m = game.mobs.middle(i);
-    return vec.unit_or(m - from, Game.facing_vec(p.dir));
+    return vec.unit_or(m - from, p.dir.ahead());
 }
 
 // the way a pendulum swing runs: the forehand toward the player's left, the back swing right
 fn swing_side(d: Dir, motion: combat.Motion) Vec2 {
-    const f = Game.facing_vec(d);
+    const f = d.ahead();
     const sign: f32 = if (motion == .boulderhead_back) -1 else 1;
     return .{ f[1] * sign, -f[0] * sign };
 }
@@ -168,7 +174,7 @@ fn swing_side(d: Dir, motion: combat.Motion) Vec2 {
 // every mob within the crush's radius of its impact thrown outward from it
 fn crush(game: *Game, at: Vec2, s: combat.Spec) void {
     const r = &game.mobs;
-    const ahead = Game.facing_vec(game.player.dir);
+    const ahead = game.player.dir.ahead();
     for (0..r.n) |i| {
         if (!r.alive(i)) continue;
         const m = r.middle(i);
@@ -205,28 +211,23 @@ fn run_crack(game: *Game) void {
 
 // a rising spike strikes what stands on its foot: the drop's blow with the whole bar, past any
 // guard, each thing once a drop
-// FIXME: one hit sweep written again (each live mob a box meets, once per struck mask, then
-// the dummy, then the objects): Hits.strike has it, roll_on below, Wellchain's aim and
-// strike_near and Hits.burst_at near copies: one Hits.sweep(game, box, &struck, blow) for all
 fn spike_strike(game: *Game, c: *Crack, s: Spike) void {
     const box = s.foot();
     const r = &game.mobs;
     const sound = Hits.sounds_of(.boulderhead).hit;
     const honed = c.damage + c.gain;
-    for (0..r.n) |i| {
-        const bit = @as(u16, 1) << @intCast(i);
-        if (c.struck & bit != 0 or !r.alive(i) or !vec.overlaps(box, r.base_of(i))) continue;
-        c.struck |= bit;
+    var met = r.meet(box, .base, &c.struck);
+    while (met.next()) |i| {
         const holds = if (r.row(i).guard) |g| g.holds else 0;
         const topple = @max(c.poise, r.poise[i], holds);
         _ = Hits.hit_mob_plain(game, i, toppling, honed, c.gain, topple, s.at, sound);
     }
-    if (!c.dummy and vec.overlaps(box, Dummy.body(game.world.dummy))) {
+    if (!c.dummy and vec.overlaps(box, Dummy.body(game.overworld.dummy))) {
         c.dummy = true;
         Hits.hit_dummy(game, if (c.way[0] < 0) -1 else 1, honed, c.gain);
     }
-    for (game.world.obj_pos, 0..) |o, i| {
-        if (game.gone.isSet(i) or !vec.overlaps(box, Hits.object_box(o))) continue;
+    for (game.overworld.obj_pos, 0..) |o, i| {
+        if (game.progress.gone.isSet(i) or !vec.overlaps(box, Hits.object_box(o))) continue;
         _ = Hits.hit_object(game, i);
     }
 }
@@ -330,10 +331,8 @@ fn roll_on(game: *Game) void {
     const box = r.box();
     const across = Vec2{ -r.way[1], r.way[0] };
     const rb = &game.mobs;
-    for (0..rb.n) |i| {
-        const bit = @as(u16, 1) << @intCast(i);
-        if (r.struck & bit != 0 or !rb.alive(i) or !vec.overlaps(box, rb.base_of(i))) continue;
-        r.struck |= bit;
+    var met = rb.meet(box, .base, &r.struck);
+    while (met.next()) |i| {
         const m = rb.middle(i);
         const off = (m[0] - at[0]) * across[0] + (m[1] - at[1]) * across[1];
         const side: f32 = if (off < 0) -1 else 1;
@@ -400,7 +399,7 @@ fn run(g: *Game, ticks: usize) void {
 fn wall_by(g: *Game, way: Vec2, tiles: f32) void {
     const m = g.mobs.middle(0);
     const px = tiles * art.tile_px;
-    g.solid[Game.tile_index(.{ m[0] + way[0] * px, m[1] + way[1] * px })] = true;
+    g.solid[overworld.tile_index(.{ m[0] + way[0] * px, m[1] + way[1] * px })] = true;
 }
 
 // a row of wall tiles just above mob 0's base, the gap under a tile
@@ -409,7 +408,7 @@ fn wall_above(g: *Game) void {
     const row = @floor(b[1] / art.tile_px) - 1;
     for ([_]f32{ -1, 0, 1, 2 }) |k| {
         const x = b[0] + k * art.tile_px;
-        g.solid[Game.tile_index(.{ x, row * art.tile_px })] = true;
+        g.solid[overworld.tile_index(.{ x, row * art.tile_px })] = true;
     }
 }
 
@@ -494,7 +493,7 @@ test "knocks: a plain stagger push into a wall never slams" {
     g.step(util.press(.attack));
     run(&g, 40);
     try t.expectEqual(200 - combat.spec(.hedgecutter, .light1).damage, g.mobs.hp[0]);
-    try t.expectEqual(@as(u16, 0), g.knocks.flying);
+    try t.expectEqual(0, g.knocks.flying.count());
 }
 
 test "boulderhead: the crush shoves a mob near its impact outward, unhurt outside the blow" {
@@ -590,6 +589,6 @@ test "boulderhead: dying while the millstone rolls leaves no stone or rope behin
     try t.expect(rolling(&g));
     g.player.weapon = .hedgecutter;
     try t.expect(!rolling(&g));
-    g.hurt(g.health, g.player.feet_middle());
+    g.hurt(g.vitals.health, g.player.feet_middle());
     try t.expect(g.boulder.roll == null);
 }

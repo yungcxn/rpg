@@ -4,6 +4,7 @@
 // and on to charged mobs near it; the held heavy pushes the mark out and widens it as the charge
 // grows, lightning strikes it a beat after the release, wider in rain and wider still in a storm
 const std = @import("std");
+const mob = @import("../../entities/mobs/Mobs.zig");
 const Pool = @import("engine").Pool;
 const vec = @import("engine").vec;
 const Vec2 = @import("engine").vec.Vec2;
@@ -17,34 +18,32 @@ const Thunder = @This();
 
 pub const max = 4;
 // a fork's reach from the hands and how wide ahead it looks (the cosine of its half angle)
-pub const fork_px = 72;
-pub const fork_cone = 0.55;
+const fork_px = 72;
+const fork_cone = 0.55;
 // with nobody ahead it crackles into the ground this far out
-pub const fizzle_px = 40;
+const fizzle_px = 40;
 // the strike: how far ahead and how wide, from a tap to a full hold (`full_hold` ticks)
-pub const reach_least = 24;
-pub const reach_most = 88;
-pub const radius_least = 12;
-pub const radius_most = 32;
-pub const full_hold = 90;
+const reach_least = 24;
+const reach_most = 88;
+const radius_least = 12;
+const radius_most = 32;
+const full_hold = 90;
 pub const delay = 18;
 // px a bolt's jump reaches from the mob it hit
-pub const jump_px = 56;
+const jump_px = 56;
 // px over the ground the strike's column starts
-pub const column_px = 120;
-pub const flash_ticks = 5;
+const column_px = 120;
+const flash_ticks = 5;
 // the screen holds this many ticks as a strike lands (the user: "freeze the screen a bit")
 pub const freeze = 8;
-pub const freeze_big = 12;
+const freeze_big = 12;
 const mark_every = 5;
-const hands_out = 6;
-const hands_up = 10;
 
 // a charged strike's echoes: more bolts on the spot, a little apart in place and time (none for
 // a tap, two at a full charge); they hurt nothing
-pub const echo_most = 2;
-pub const echo_stray = 6;
-pub const echo_late = [_]u8{ 1, 3 };
+const echo_most = 2;
+const echo_stray = 6;
+const echo_late = [_]u8{ 1, 3 };
 
 pub const Echo = struct {
     at: Vec2 = .{ 0, 0 },
@@ -76,21 +75,13 @@ flash_left: u8 = 0,
 // the held heavy's charge so far, 0 to 1 (kept through the release for the call)
 held: f32 = 0,
 
-// FIXME: the hands' point (hands_out, hands_up off the feet along the facing) is declared here
-// and again in Fire.zig, which also builds it by hand in twin and throw: one Player.hands()
-fn hands(game: *const Game) Vec2 {
-    const d = Game.facing_vec(game.player.dir);
-    const f = game.player.feet_middle();
-    return .{ f[0] + d[0] * hands_out, f[1] - hands_up + d[1] * hands_out };
-}
-
 /// a fork: lightning leaps from the hands to the nearest mob ahead in reach, then jumps on to
 /// charged mobs near it (`jumps` times); with nobody ahead it crackles into the ground
 pub fn fork(game: *Game, jumps: u2) void {
-    const from = hands(game);
+    const from = game.player.hands();
     const s = game.player.spec();
     const target = ahead(game) orelse {
-        const d = Game.facing_vec(game.player.dir);
+        const d = game.player.dir.ahead();
         const f = game.player.feet_middle();
         const ground = Vec2{ f[0] + d[0] * fizzle_px, f[1] + d[1] * fizzle_px };
         Zaps.arc(game, from, ground, false);
@@ -108,7 +99,7 @@ pub fn fork(game: *Game, jumps: u2) void {
 
 // the nearest living mob in the fork's cone and reach
 fn ahead(game: *const Game) ?usize {
-    const d = Game.facing_vec(game.player.dir);
+    const d = game.player.dir.ahead();
     const f = game.player.feet_middle();
     const r = &game.mobs;
     var best: ?usize = null;
@@ -130,34 +121,29 @@ fn ahead(game: *const Game) ?usize {
 /// struck by it: an arc, the fork's damage, another charge stack
 pub fn jump(game: *Game, from: usize, jumps: u2, damage: u8) void {
     const r = &game.mobs;
-    var struck: u16 = @as(u16, 1) << @intCast(from);
+    var struck: mob.Set = .empty;
+    struck.set(from);
     var at = from;
     for (0..jumps) |_| {
         const to = nearest_charged(game, at, struck) orelse return;
-        struck |= @as(u16, 1) << @intCast(to);
+        struck.set(to);
         const a = r.middle(at);
         Zaps.arc(game, a, r.middle(to), false);
-        _ = Hits.hit_mob(game, to, damage, combat.bolt_poise, a, .charge_zap);
+        _ = Hits.hit_mob(game, to, damage, combat.thunder.bolt_poise, a, .charge_zap);
         charge(game, to, 1);
         at = to;
     }
 }
 
-fn nearest_charged(game: *const Game, from: usize, struck: u16) ?usize {
-    const r = &game.mobs;
-    const m = r.middle(from);
-    var best: ?usize = null;
-    var best_d: f32 = jump_px;
-    for (0..r.n) |j| {
-        if (struck & (@as(u16, 1) << @intCast(j)) != 0 or !r.alive(j)) continue;
-        if (game.statuses.stacks(Status.Carrier.mob(j), .charge) == 0) continue;
-        const o = r.middle(j);
-        const d = std.math.hypot(o[0] - m[0], o[1] - m[1]);
-        if (d > best_d) continue;
-        best_d = d;
-        best = j;
-    }
-    return best;
+fn nearest_charged(game: *const Game, from: usize, struck: mob.Set) ?usize {
+    const Seen = struct { game: *const Game, struck: mob.Set };
+    const seen: Seen = .{ .game = game, .struck = struck };
+    return game.mobs.nearest(game.mobs.middle(from), jump_px, seen, struct {
+        fn passed(s: Seen, j: usize) bool {
+            if (s.struck.isSet(j)) return true;
+            return s.game.statuses.stacks(Status.Carrier.mob(j), .charge) == 0;
+        }
+    }.passed);
 }
 
 /// `stacks` charge stacks on mob i (none on an immune one)
@@ -174,7 +160,7 @@ fn lerp(a: f32, b: f32, f: f32) f32 {
 
 /// the spot a strike of charge `f` lands on: further ahead of the feet the longer the hold
 pub fn mark(game: *const Game, f: f32) Vec2 {
-    const d = Game.facing_vec(game.player.dir);
+    const d = game.player.dir.ahead();
     const feet = game.player.feet_middle();
     const px = lerp(reach_least, reach_most, f);
     return .{ feet[0] + d[0] * px, feet[1] + d[1] * px };
@@ -193,7 +179,9 @@ pub fn call(game: *Game) void {
     const th = &game.thunder;
     const f = th.held;
     const at = mark(game, f);
-    th.strikes.take().* = .{
+    // all called: the first slot gives way
+    const slot = th.strikes.take_free() orelse &th.strikes.items[0];
+    slot.* = .{
         .at = at,
         .left = delay,
         .charge = f,
@@ -206,7 +194,7 @@ pub fn call(game: *Game) void {
 
 /// each tick: the called strikes count down and land; the heavy held, its charge grows, the
 /// mark crackles and the charge full snaps ready
-pub fn step(game: *Game) void {
+pub fn step(game: *Game, _: ?[4]f32) void {
     const th = &game.thunder;
     th.flash_left -|= 1;
     // the echoes count first: one a strike queues this tick comes down at the earliest the next
@@ -237,14 +225,14 @@ fn land(game: *Game, s: Strike) void {
     game.play_at(.lightning_strike, s.at[0]);
     const jolt: u8 = if (big) Game.leap_shake_charged else Game.leap_shake;
     game.shake = @max(game.shake, jolt);
-    game.impact = Game.impact_ticks;
+    game.impact = Hits.impact_ticks;
     const hold: u8 = if (big) freeze_big else freeze;
     game.hit_stop = @max(game.hit_stop, hold);
     echoes_of(game, s);
     const standing = Hits.burst_at(game, s.at, r, s.damage, s.poise);
     const stacks: u3 = if (big) 2 else 1;
     for (0..game.mobs.n) |i| {
-        if (standing & (@as(u16, 1) << @intCast(i)) != 0) charge(game, i, stacks);
+        if (standing.isSet(i)) charge(game, i, stacks);
     }
 }
 
@@ -253,7 +241,7 @@ fn land(game: *Game, s: Strike) void {
 fn echoes_of(game: *Game, s: Strike) void {
     const n: usize = @intFromFloat(@round(s.charge * echo_most));
     for (0..n) |placed| {
-        const e = game.thunder.echoes.take();
+        const e = game.thunder.echoes.take_free() orelse return;
         const h = std.hash.int(game.tick *% 31 +% @as(u32, @intCast(placed)));
         const dx = @as(f32, @floatFromInt(h % (2 * echo_stray + 1))) - echo_stray;
         const dy = @as(f32, @floatFromInt((h >> 8) % (echo_stray + 1))) - echo_stray / 2;
@@ -308,7 +296,7 @@ const util = @import("../test_util.zig");
 fn scroll_with(dx: f32, gap: f32) Game {
     var g = Game.init_plain(&overworld.baked);
     const two = gap > 0;
-    g.mobs = .init(g.world.mob_homes[0..2], &.{ .grazer, .grazer });
+    g.mobs = .init(g.overworld.mob_homes[0..2], &.{ .grazer, .grazer });
     g.mobs.n = if (two) 2 else 1;
     g.player.dir = .right;
     const f = g.player.feet_middle();
@@ -322,7 +310,7 @@ fn scroll_with(dx: f32, gap: f32) Game {
         g.mobs.timer[i] = 60_000;
     }
     g.player.weapon = .thunder;
-    g.mana = combat.max_mana;
+    g.vitals.mana = combat.max_mana;
     return g;
 }
 
@@ -350,16 +338,16 @@ test "thunder: the charge pushes the mark out and widens it; the strike lands af
     try t.expect(radius(&g, 0) < radius(&g, 1));
     g.thunder.held = 1;
     call(&g);
-    for (0..delay - 1) |_| step(&g);
+    for (0..delay - 1) |_| step(&g, null);
     try t.expectEqual(@as(u8, 100), g.mobs.hp[0]);
     g.sounds = .empty;
-    step(&g);
+    step(&g, null);
     try t.expect(g.mobs.hp[0] < 100 and g.sounds.contains(.lightning_strike));
     try t.expectEqual(2, charge_of_mob(&g, 0));
     var tap = scroll_with(reach_most, 0);
     tap.thunder.held = 0;
     call(&tap);
-    for (0..delay) |_| step(&tap);
+    for (0..delay) |_| step(&tap, null);
     try t.expectEqual(@as(u8, 100), tap.mobs.hp[0]);
 }
 
@@ -393,7 +381,7 @@ test "thunder: a full charge brings two echo bolts a little apart and later, a t
     var g = scroll_with(reach_most, 0);
     g.thunder.held = 1;
     call(&g);
-    for (0..delay) |_| step(&g);
+    for (0..delay) |_| step(&g, null);
     var queued: usize = 0;
     for (g.thunder.echoes.items) |e| if (e.left != 0) {
         queued += 1;
@@ -403,11 +391,11 @@ test "thunder: a full charge brings two echo bolts a little apart and later, a t
     };
     try t.expectEqual(echo_most, queued);
     const hp = g.mobs.hp[0];
-    for (0..echo_late[1]) |_| step(&g);
+    for (0..echo_late[1]) |_| step(&g, null);
     try t.expectEqual(hp, g.mobs.hp[0]);
     for (g.thunder.echoes.items) |e| try t.expectEqual(@as(u8, 0), e.left);
     var tap = scroll_with(reach_most, 0);
     call(&tap);
-    for (0..delay) |_| step(&tap);
+    for (0..delay) |_| step(&tap, null);
     for (tap.thunder.echoes.items) |e| try t.expectEqual(@as(u8, 0), e.left);
 }

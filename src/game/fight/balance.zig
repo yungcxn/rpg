@@ -38,7 +38,7 @@ pub fn row(comptime w: Weapon) Row {
         const s = c.moves.get(m);
         const last = k == c.lights - 1;
         // a light goes on at its chain point; the finisher plays out whole
-        out.chain_damage += f((s.damage + c.mob_bonus) * combat.cuts(w, m));
+        out.chain_damage += f((s.damage + c.mob_bonus) * cuts(w, m));
         out.chain_ticks += if (last) f(s.total()) else f(s.chain_from);
         out.chain_stamina += s.stamina;
         out.chain_area += s.reach * s.sweep / f(c.lights);
@@ -47,12 +47,7 @@ pub fn row(comptime w: Weapon) Row {
 }
 
 pub const rows = blk: {
-    // FIXME: the blade list by hand: a new blade class escapes the balance check unless added
-    // here; derive it from the class kind (combat.zig Weapon FIXME)
-    const blades = [_]Weapon{
-        .hedgecutter, .bridgebreaker, .wren,   .moon,        .fallow,
-        .dreck,       .reach,         .shears, .boulderhead, .wellchain,
-    };
+    const blades = combat.all_blades;
     var out: [blades.len]Row = undefined;
     for (blades, 0..) |w, i| out[i] = row(w);
     break :blk out;
@@ -92,4 +87,9 @@ fn off(comptime rule: fn (Row) bool) []const Weapon {
 test "balance: the classes off the band and off the reach rule are the known ones" {
     try std.testing.expectEqualSlices(Weapon, &off_band, comptime off(in_band));
     try std.testing.expectEqualSlices(Weapon, &off_reach, comptime off(pays_for_reach));
+}
+
+// the cuts a move lands on each thing in its reach: Shears' snips cut twice
+fn cuts(w: combat.Weapon, m: combat.Move) u8 {
+    return if (w == .shears and @import("weapons/shears.zig").snips(m)) 2 else 1;
 }

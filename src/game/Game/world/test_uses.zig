@@ -6,10 +6,11 @@ const Vec2 = @import("engine").vec.Vec2;
 const overworld = @import("../../world/overworld.zig");
 const items = @import("../../player/items.zig");
 const lighting = @import("../../world/lighting.zig");
-const mobs_mod = @import("../../entities/mobs/Mobs.zig");
+const mob = @import("../../entities/mobs/Mobs.zig");
 const Status = Game.Status;
 const mend_every = Status.rules.get(.mend).ticks;
 const Game = @import("../../Game.zig");
+const Interact = @import("Interact.zig");
 const press = @import("../test_util.zig").press;
 const Uses = Game.Uses;
 
@@ -39,7 +40,7 @@ test "slowheal: refused at full health; then a half heart a second, six, through
     try holding(&g, .slowheal, 2);
     use(&g);
     try t.expect(!Uses.mending(&g) and g.inventory.count_of(.slowheal) == 2);
-    g.health = 1;
+    g.vitals.health = 1;
     use(&g);
     try t.expect(Uses.mending(&g) and g.sounds.contains(.slowheal));
     try t.expectEqual(@as(u8, 1), g.inventory.count_of(.slowheal));
@@ -47,21 +48,21 @@ test "slowheal: refused at full health; then a half heart a second, six, through
     try t.expectEqual(@as(u8, 1), g.inventory.count_of(.slowheal));
     var gained_at: [Uses.mend_halves]u32 = undefined;
     var n: usize = 0;
-    var was = g.health;
+    var was = g.vitals.health;
     // the start tick and the second press's two ran the clock three times
     var since: u32 = 3;
     while (since < Uses.mend_halves * mend_every + 30) : (since += 1) {
         if (since == 150) g.mob_hit(1, g.player.feet_middle());
-        g.hurt_cool = 0;
+        g.vitals.hurt_cool = 0;
         g.step(.empty);
-        if (g.health > was) {
+        if (g.vitals.health > was) {
             gained_at[n] = since + 1;
             n += 1;
         }
-        was = g.health;
+        was = g.vitals.health;
     }
     try t.expectEqual(@as(usize, 6), n);
-    try t.expectEqual(@as(u8, 6), g.health);
+    try t.expectEqual(@as(u8, 6), g.vitals.health);
     for (gained_at[0..n], 1..) |at, k| try t.expectEqual(@as(u32, @intCast(k * mend_every)), at);
     try t.expect(!Uses.mending(&g));
 }
@@ -87,17 +88,17 @@ test "a toss lands toss_px ahead on open ground, short of a wall on the way" {
     try holding(&g, .ragebait, 2);
     for (0..Uses.toss_px + 1) |d| {
         const p = Vec2{ feet[0], feet[1] + @as(f32, @floatFromInt(d)) };
-        g.solid[Game.tile_index(p)] = false;
+        g.solid[overworld.tile_index(p)] = false;
     }
     use(&g);
     try t.expectEqual(@as(f32, Uses.toss_px), vec.distance(g.uses.bait.at, feet));
     // a tile apart from the reach point (toss_px - 12 = 16 px past it)
     const wall = Vec2{ feet[0], feet[1] + Uses.toss_px };
-    g.solid[Game.tile_index(wall)] = true;
+    g.solid[overworld.tile_index(wall)] = true;
     use(&g);
     const d = vec.distance(g.uses.bait.at, feet);
-    try t.expect(d >= Game.talk_reach_px and d < Uses.toss_px);
-    try t.expect(!g.solid[Game.tile_index(g.uses.bait.at)]);
+    try t.expect(d >= Interact.talk_reach_px and d < Uses.toss_px);
+    try t.expect(!g.solid[overworld.tile_index(g.uses.bait.at)]);
 }
 
 test "flares: lit ahead, burn four hours; a fifth takes the one nearest burning out" {
@@ -117,8 +118,8 @@ test "flares: lit ahead, burn four hours; a fifth takes the one nearest burning 
     for (g.uses.flares.items) |f| try t.expectEqual(@as(u16, 0), f.left);
 }
 
-fn lone(g: *Game, k: mobs_mod.Kind) void {
-    g.mobs = .init(g.world.mob_homes[0..1], &.{k});
+fn lone(g: *Game, k: mob.Kind) void {
+    g.mobs = .init(g.overworld.mob_homes[0..1], &.{k});
 }
 
 test "by night a crab chasing you breaks off in a flare's light; by day it keeps on" {
@@ -133,19 +134,19 @@ test "by night a crab chasing you breaks off in a flare's light; by day it keeps
             if (g.mobs.state[0] == .chase) break;
             g.step(.empty);
         }
-        try t.expectEqual(mobs_mod.State.chase, g.mobs.state[0]);
+        try t.expectEqual(mob.State.chase, g.mobs.state[0]);
         g.uses.flares.items[0] = .{ .at = g.player.feet_middle(), .left = 600 };
         // a lunge under way finishes first; after that a shied crab only wanders
         for (0..150) |_| g.step(.empty);
         var after: usize = 0;
-        const health = g.health;
+        const health = g.vitals.health;
         for (0..150) |_| {
-            g.hurt_cool = 0;
+            g.vitals.hurt_cool = 0;
             g.step(.empty);
             after += @intFromBool(g.mobs.state[0] != .patrol);
         }
         try t.expectEqual(night, after == 0);
-        if (night) try t.expectEqual(health, g.health);
+        if (night) try t.expectEqual(health, g.vitals.health);
     }
 }
 
@@ -191,7 +192,7 @@ test "the bait's stacks drop on the status clock, its reach with them" {
 test "the bait reaching the collie draws its whole herd, a member far from it too" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
-    const home = g.world.mob_homes[0];
+    const home = g.overworld.mob_homes[0];
     const far = Vec2{ home[0] + 140, home[1] };
     g.mobs = .init(&.{ home, far }, &.{ .collie, .grazer });
     try t.expectEqual(@as(?usize, 0), g.mobs.herd.leader(&g.mobs, 1));
@@ -208,7 +209,7 @@ test "mobs near an annoying one swing at it, full hits; it takes them and keeps 
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
     g.day_tick = noon;
-    const home = g.world.mob_homes[0];
+    const home = g.overworld.mob_homes[0];
     g.mobs = .init(&.{ home, .{ home[0] + 30, home[1] } }, &.{ .grazer, .grazer });
     const m = g.mobs.middle(0);
     g.player.place(.{ m[0] - 50, m[1] + 20 });
@@ -223,7 +224,7 @@ test "mobs near an annoying one swing at it, full hits; it takes them and keeps 
         try t.expectEqual(Game.Annoy.Aim.player, aim_of(&g, 0, me));
         if (g.mobs.alive(0)) try t.expectEqual(Game.Annoy.Aim{ .mob = 0 }, aim_of(&g, 1, me));
         g.step(.empty);
-        g.hurt_cool = 0;
+        g.vitals.hurt_cool = 0;
         opened = opened or g.mobs.state[0] == .open;
         clashed = clashed or g.sounds.contains(.mob_clash);
         huffed = huffed or g.parts.count(.huff) > 0;

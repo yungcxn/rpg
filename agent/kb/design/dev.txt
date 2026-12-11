@@ -81,6 +81,29 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   ui/Bag.zig reads and draws them; small fixed pools are one engine/data Pool(T, n) that hands
   a free slot else the oldest; one Grid in tools/art with the drawing ops and the inked box for
   bakes, derive and px (bake output byte identical).
+- Game windows and names (q and a 2026-12-11, cx-game-hub): one window: ?Window (bag, menu,
+  tree, cards) plus menu_under, so the tree or binder opened from the pause menu returns to it;
+  Game/fight/Mobs.zig becomes Game/fight/mob_turn.zig (functions over Game, not a type).
+- Game fields (q and a 2026-12-11): the state nests as g.vitals (health, stamina, mana, wolf
+  time, wetness, hurt and winded timers), g.progress (gone, taken, pieces, used, gifts) and
+  g.windows (top, menu_under, bag, tree, cards, quit); the tick's sound out (sounds, beds, room,
+  calls) stays flat (rebuilt each tick, not state); the rest sorted into blocks.
+- the complexity job never changes game mechanics (the user 2026-12-11: "dont change game
+  mechanics"): a FIXME whose fix would (Moon's late heavy crescent) keeps the behaviour and names
+  why. Weapons (q and a 2026-12-11): Game/weapons.zig, a comptime tuple of the weapon files in
+  step order, each with step(game, blade) and optional on_hit / reset (@hasDecl), inline for.
+- statuses (q and a 2026-12-11): the status Kind and Affinity enums live in fight/status.zig
+  (rank 1) so each mob kind row holds its resist; Status.zig keeps the stack table and each status's
+  arrays and rules go to Status/<kind>.zig with their tests (a new status: one file, one enum line).
+- player region (q and a 2026-12-11): one dev start in dev/ behind the build option -Ddev-start,
+  on by default in every build (a player release flips it); the wolf form is wolf everywhere in
+  code (tree Form too); form move files by form (fight/forms/<form>.zig); every player string into
+  one string table is its own job (string-table), not the cleanup.
+- combat.Spec (the user 2026-12-11: "bring them somewhere under"): the fields only some classes
+  use (held, area, walk, back_hop, stance, let_go, steers, stick, lance, ease) live in Spec.niche,
+  a nested struct with defaults; class() merges a niche delta field by field.
+- the baked map (q and a 2026-12-11): type overworld.Overworld (was World), Game field
+  game.overworld (was game.world); inside Game.zig the module import is overworld_file.
 - agent/ stays lean (the user 2026-12-11): one web/ folder (board, page assets) beside pages/,
   the user's art words in taste.txt, work lint keeps it (every doc in README's index, a kb file
   says knowledge, decision or plan, a draft named by an open job). A txt grown huge or used as
@@ -127,3 +150,9 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   able to shoot": the cyborg's arms first), 3 the magic overhaul (scrolls, hands).
 - no play tests (the user 2026-12-08: "i dont like playtests"): the session checks feel itself
   with ctl runs; the user judges looks and sounds on review pages only.
+- imports (the user 2026-12-11): no top level alias (const x = y.z; or @import("f").X) and no pub
+  re-export outside a module root: they hide where a name comes from. Use sites write the
+  qualified path, named without stutter (zig style: no vec.Vec2); the names are asked before the
+  sweep (cx-aliases). Kept: const X = @This(), file and module imports named after the file, the
+  module roots engine/root.zig and sim.zig. The zig cache goes after every green commit
+  (.githooks/post-commit, cx-cache-clean).

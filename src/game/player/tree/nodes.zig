@@ -2,10 +2,9 @@
 
 const std = @import("std");
 
-pub const Branch = enum(u4) { blade, body, signal, hands, forms, cyborg, vampire, werewolf };
+pub const Branch = enum(u4) { blade, body, signal, hands, forms, cyborg, vampire, wolf };
 
-// FIXME: Form says werewolf where Player.FormId says wolf: one name per form, one enum
-pub const Form = enum(u2) { cyborg, vampire, werewolf, leopard };
+pub const Form = enum(u2) { cyborg, vampire, wolf, leopard };
 pub const Tool = enum(u3) { overdrive_punch, beam_saber, bat_swarm, blood_shield, howl };
 
 pub const Track = enum(u4) {
@@ -188,14 +187,14 @@ pub const table = blk: {
     t.set(.shield_2, level(.shield, 2, .vampire, null, 2, .{ .tool = .blood_shield }));
     t.set(.vampire_drain, level(.drain, 2, .vampire, null, 2, .{ .form = .vampire }));
 
-    const wolf: Needs = .{ .form = .werewolf };
+    const wolf: Needs = .{ .form = .wolf };
     const howl: Needs = .{ .tool = .howl };
-    t.set(.scariness_2, level(.scariness, 2, .werewolf, null, 1, wolf));
-    t.set(.scariness_3, level(.scariness, 3, .werewolf, .scariness_2, 3, wolf));
-    t.set(.howl_2, level(.howl, 2, .werewolf, null, 1, howl));
-    t.set(.howl_3, level(.howl, 3, .werewolf, .howl_2, 3, howl));
-    t.set(.claws_1, level(.claws, 1, .werewolf, null, 1, wolf));
-    t.set(.claws_2, level(.claws, 2, .werewolf, .claws_1, 3, wolf));
+    t.set(.scariness_2, level(.scariness, 2, .wolf, null, 1, wolf));
+    t.set(.scariness_3, level(.scariness, 3, .wolf, .scariness_2, 3, wolf));
+    t.set(.howl_2, level(.howl, 2, .wolf, null, 1, howl));
+    t.set(.howl_3, level(.howl, 3, .wolf, .howl_2, 3, howl));
+    t.set(.claws_1, level(.claws, 1, .wolf, null, 1, wolf));
+    t.set(.claws_2, level(.claws, 2, .wolf, .claws_1, 3, wolf));
     break :blk t;
 };
 

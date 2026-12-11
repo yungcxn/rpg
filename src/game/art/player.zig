@@ -229,7 +229,7 @@ pub const sword = struct {
     pub const BladeLook = blade_pack.Look;
     pub const looks = blade_pack.looks;
     // per class its weapon's spec names (blade_pack.zig names); the wolf claws every arc
-    const weapons = [_][]const u8{
+    pub const weapons = [_][]const u8{
         "hedgecutter", "bridgebreaker", "wren",  "moon",        "fallow",
         "dreck",       "shears",        "reach", "boulderhead", "wellchain",
     };

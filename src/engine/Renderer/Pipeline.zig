@@ -1,6 +1,5 @@
 //! one graphics pipeline built from spirv shader modules
 
-const std = @import("std");
 const c = @import("c_vk_glfw");
 const vk_result = @import("result.zig");
 const require_success = vk_result.require_success;

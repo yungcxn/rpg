@@ -4,7 +4,7 @@ const std = @import("std");
 const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
 const timings = @import("../timings.zig");
-const Carry = @import("../../Game/fight/Carry.zig");
+const Grip = @import("../../Game/fight/Grip.zig");
 const tile_px = art.tile_px;
 
 const catch_ticks = 6;
@@ -80,7 +80,7 @@ fn gripping(game: *const Game, i: usize, dir: art.Dir) struct { art.Strip, u32 }
     return switch (g.beat()) {
         .lift => .{ p.catch_.get(dir), 1 },
         .shake => .{ p.catch_.get(dir), g.tick / grip_shake_ticks % 2 },
-        .fly => if (g.tick - Carry.Grip.hoist_ticks - Carry.Grip.shake_ticks < release_ticks)
+        .fly => if (g.tick - Grip.hoist_ticks - Grip.shake_ticks < release_ticks)
             .{ p.spread.get(dir), 0 }
         else
             .{ p.catch_.get(dir), 1 },

@@ -55,7 +55,7 @@ fn key(p: *const Player) Key {
         .landed = attack and p.landed,
         .charge_from = if (attack and p.move == .charge) p.charge_from else .light1,
         .since_roll = @min(p.since_roll, combat.roll_attack_grace + 1),
-        .running = if (p.mode == .run) @min(p.running, combat.sprint_min) else 0,
+        .running = if (p.mode == .run) @min(p.niche.running, combat.sprint_min) else 0,
         .form = p.form,
         .morph_to = if (p.mode == .morph) p.morph_to else .human,
         // the dash trail is read by drawing only. The hand's class is read only in the human
@@ -64,9 +64,9 @@ fn key(p: *const Player) Key {
         .weapon = if (p.form == .human) p.weapon else .hedgecutter,
         // read only in the cyborg form (fighter, the hold, the swap: all through `Form.arms`);
         // a change into it ends idle, a state its swaps reach with any arm
-        .arm = if (p.form == .cyborg) p.arm else .saber,
+        .arm = if (p.form == .cyborg) p.arms.held else .saber,
         // read only by the pick of a waiting light press of a class that releases
-        .released = if (p.buffered == .light and p.releases()) p.released else 0,
+        .released = if (p.buffered == .light and p.releases()) p.arms.release_level else 0,
     };
 }
 
@@ -139,13 +139,13 @@ fn input_at(i: usize) Player.Input {
 }
 
 fn step(p: Player, in: Player.Input) Player {
-    return step_held(p, in, p.charge);
+    return step_held(p, in, p.arms.charge);
 }
 
 // a step from `p` with the hold at `held` ticks
 fn step_held(p: Player, in: Player.Input, held: u16) Player {
     var n = p;
-    n.charge = held;
+    n.arms.charge = held;
     n.dir = .down;
     n.pos = center;
     n.prev_pos = center;
@@ -153,7 +153,7 @@ fn step_held(p: Player, in: Player.Input, held: u16) Player {
     // the charge is read only as the level a release goes off at: the walk pins it to none
     // and lets every release go off at any level the arm reaches, from any state
     // (`releases_at`), a superset of the real holds; the hold itself is walked whole alone
-    n.charge = 0;
+    n.arms.charge = 0;
     return n;
 }
 
@@ -162,7 +162,7 @@ fn step_held(p: Player, in: Player.Input, held: u16) Player {
 fn releases_at(p: Player, in: Player.Input, out: *[cyborg.charge_levels + 1]u16) []const u16 {
     out[0] = 0;
     if (!p.releases() or in.attack_held) return out[0..1];
-    const cap = p.arm_levels.get(p.arm);
+    const cap = p.arms.levels.get(p.arms.held);
     for (cyborg.charge_at[0..cap], 1..) |at, k| out[k] = at;
     return out[0 .. @as(usize, cap) + 1];
 }
@@ -262,11 +262,11 @@ fn check_arms(p: Player, in: Player.Input, n: Player) Fail!void {
         const level = cyborg.level_of_move(m);
         if (n.releases()) {
             if (level == null) return fail("a class that releases started a plain move", p, in, n);
-            if (level.? > n.arm_levels.get(n.arm))
+            if (level.? > n.arms.levels.get(n.arms.held))
                 return fail("a release past its arm's level", p, in, n);
         } else if (level != null) return fail("a release from a class that holds none", p, in, n);
     }
-    if (n.events.swapped and n.shape().arms and n.arm_levels.get(n.arm) == 0)
+    if (n.events.swapped and n.shape().arms and n.arms.levels.get(n.arms.held) == 0)
         return fail("a swap onto an arm not owned", p, in, n);
 }
 
@@ -359,9 +359,9 @@ fn check_free_press(p: Player) Fail!void {
             return fail("a press from a free stance dropped", p, in, n);
     }
     if (!p.releases()) return;
-    for (1..@as(usize, p.arm_levels.get(p.arm)) + 1) |level| {
+    for (1..@as(usize, p.arms.levels.get(p.arms.held)) + 1) |level| {
         var held = p;
-        held.charge = cyborg.charge_at[level - 1];
+        held.arms.charge = cyborg.charge_at[level - 1];
         const in: Player.Input = .{ .mana = combat.max_mana };
         const n = step(held, in);
         if (n.events.started != cyborg.release(@intCast(level)))
@@ -417,7 +417,7 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
     if (walk_options.skip_heavy) return error.SkipZigTest;
     var cover: Cover = Cover.empty;
     var start = Player.init(center);
-    start.arm_levels = cyborg.full;
+    start.arms.levels = cyborg.full;
     const all = try walk_from(start, false, &cover);
     std.debug.print("player walk: {d} states, {d} transitions\n", .{ all.states, all.steps });
     try std.testing.expect(all.states > 100_000 and all.steps > 100_000_000);
@@ -432,7 +432,7 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
     // the cyborg with no arm owned (none drawn yet in the game: Game/forms/Cyborg.zig)
     var bare = start;
     bare.form = .cyborg;
-    bare.arm_levels = .initFill(0);
+    bare.arms.levels = .initFill(0);
     const unarmed = try walk_from(bare, true, &cover);
     std.debug.print("unarmed cyborg walk: {d} states, {d} transitions\n", .{
         unarmed.states, unarmed.steps,
@@ -441,7 +441,7 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
     for (1..cyborg.saber_levels) |level| {
         var p = start;
         p.form = .cyborg;
-        p.arm_levels.set(.saber, @intCast(level));
+        p.arms.levels.set(.saber, @intCast(level));
         const own = try walk_from(p, true, &cover);
         std.debug.print("{t} walk: {d} states, {d} transitions\n", .{
             p.fighter(), own.states, own.steps,
@@ -463,43 +463,43 @@ test "the cyborg's hold: every charge of cannon and punch at every arm level, wa
         for ([_]Player.Mode{ .idle, .roll, .attack, .morph }) |mode| for (0..top + 1) |c| {
             var p = Player.init(center);
             p.form = .cyborg;
-            p.arm = arm;
-            p.arm_levels = cyborg.full;
-            p.arm_levels.set(arm, cap);
+            p.arms.held = arm;
+            p.arms.levels = cyborg.full;
+            p.arms.levels.set(arm, cap);
             p.mode = mode;
             p.move = cyborg.release(1);
             p.morph_to = .human;
-            p.charge = @intCast(c);
-            const level = cyborg.level_of(p.charge, cap);
+            p.arms.charge = @intCast(c);
+            const level = cyborg.level_of(p.arms.charge, cap);
             if (c > 0) try t.expect(level >= 1 and level <= cap);
             if (c + 1 <= top) try t.expect(cyborg.level_of(@intCast(c + 1), cap) >= level);
             var held = p;
             held.update(.{ .attack_held = true }, &empty);
             states += 2;
             if (mode == .morph) {
-                try t.expectEqual(@as(u16, 0), held.charge);
+                try t.expectEqual(@as(u16, 0), held.arms.charge);
             } else {
-                try t.expectEqual(@min(p.charge + 1, top), held.charge);
+                try t.expectEqual(@min(p.arms.charge + 1, top), held.arms.charge);
                 try t.expect(held.events.started == null or mode != .idle);
             }
             var let_go = p;
             let_go.update(.{}, &empty);
-            try t.expectEqual(@as(u16, 0), let_go.charge);
+            try t.expectEqual(@as(u16, 0), let_go.arms.charge);
             if (c == 0 or mode == .morph) {
                 try t.expect(let_go.buffered == .none and let_go.events.started == null);
             } else if (mode == .idle) {
                 try t.expectEqual(@as(?combat.Move, cyborg.release(level)), let_go.events.started);
             } else {
-                try t.expect(let_go.buffered == .light and let_go.released == level);
+                try t.expect(let_go.buffered == .light and let_go.arms.release_level == level);
             }
         };
         // a class that holds nothing drops the count
         var saber = Player.init(center);
         saber.form = .cyborg;
-        saber.arm = .saber;
-        saber.charge = top;
+        saber.arms.held = .saber;
+        saber.arms.charge = top;
         saber.update(.{ .attack_held = true }, &empty);
-        try t.expectEqual(@as(u16, 0), saber.charge);
+        try t.expectEqual(@as(u16, 0), saber.arms.charge);
     };
     std.debug.print("hold walk: {d} states\n", .{states});
 }

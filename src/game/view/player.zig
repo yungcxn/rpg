@@ -10,7 +10,6 @@ const Player = @import("../player/Player.zig");
 const flora = @import("../world/flora.zig");
 const Sorted = @import("Sorted.zig");
 const Lantern = @import("../Game/forms/Lantern.zig");
-const held_lantern = Lantern.held_lantern;
 const carry = @import("player/carry.zig");
 const rewind = @import("fight/rewind.zig");
 const vampire = @import("player/vampire.zig");
@@ -212,7 +211,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View) flora.Wade {
     const me = here.me;
     const feet_key = here.feet_key;
     // the hurt blink stops with the world: the body rides the rewind seen
-    const blinked = game.hurt_cool > 0 and game.hurt_cool / blink_ticks % 2 == 1;
+    const blinked = game.vitals.hurt_cool > 0 and game.vitals.hurt_cool / blink_ticks % 2 == 1;
     const shown = !blinked or game.worn.rewind.holding();
     const wade = game.wade();
 
@@ -258,8 +257,8 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View) flora.Wade {
             const far = game.player.dir != .down;
             sorted.add_keyed(sw, feet_key + if (far) bias.sword_behind else bias.sword_front);
         }
-        if (held_lantern(game, me)) |s| sorted.add(s);
-        if (game.carry) |i| carry.add_object(sorted, game, me, feet_key, i);
+        if (Lantern.held(game, me)) |s| sorted.add(s);
+        if (game.carry.held) |i| carry.add_object(sorted, game, me, feet_key, i);
     }
 
     return wade;
@@ -285,7 +284,7 @@ fn add_chain(sorted: *Sorted, game: *const Game, me: art.Sprite, key: f32) void 
     var shift = [2]f32{ 0, 0 };
     var head_phase = phase;
     if (Game.Wellchain.head(game)) |tip| {
-        const away = Game.facing_vec(p.dir);
+        const away = p.dir.ahead();
         head = .{ tip[0] - away[0] * head_hook_px, tip[1] - away[1] * head_hook_px };
         head_phase = contact_phase;
         const resting = p.move == .charged and phase > contact_phase;
@@ -329,9 +328,9 @@ pub fn add_ripple(sorted: *Sorted, game: *const Game, look: View) void {
         @intFromFloat(std.math.clamp((feet_box[0] + feet_box[2] / 2) / tile_px, 0, max_tile[0])),
         @intFromFloat(std.math.clamp((feet_box[1] + feet_box[3] / 2) / tile_px, 0, max_tile[1])),
     };
-    const wading = game.world.shallow[feet_tile[1] * overworld.w + feet_tile[0]];
+    const wading = game.overworld.shallow[feet_tile[1] * overworld.w + feet_tile[0]];
 
-    if (wading and game.player.hop == null) {
+    if (wading and game.player.ledge_hop == null) {
         const ripple = art.sprite(me.x, me.y + tile_px, art.objects.ripple, 1, 1);
         sorted.add_keyed(ripple, stance(game, look).feet_key + bias.ripple);
     }

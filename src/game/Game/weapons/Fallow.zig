@@ -2,27 +2,28 @@
 // kb/design/weapons.txt Fallow
 
 const std = @import("std");
+const Vec2 = @import("engine").vec.Vec2;
 const Game = @import("../../Game.zig");
 const Status = @import("../fight/Status.zig");
 const combat = @import("../../fight/combat.zig");
 
 // px the hook drags a struck mob toward the player
-pub const hook_px = 10;
+const hook_px = 10;
 
 /// a cut landed on mob i: a poison stack up to the level (one more on a weak mob, none on
 /// an immune one); the hook also drags it in
-pub fn cut(game: *Game, i: usize) void {
+pub const weapon: combat.Weapon = .fallow;
+
+pub fn cut(game: *Game, i: usize, _: Vec2, _: bool) void {
     if (!game.mobs.alive(i)) return;
     const level = 1 + @as(u3, game.blade_gain(.fallow));
-    const rule = Status.rules.get(.poison);
     const most = Status.max_of(game.mobs.kind[i], .poison, level);
-    game.statuses.add(.mob(i), .poison, rule.ticks, most);
-    if (most > 0) game.play_at(.sap_hiss, game.mobs.middle(i)[0]);
+    if (game.statuses.inflict(i, .poison, most, 1)) game.play_at(.sap_hiss, game.mobs.middle(i)[0]);
     if (game.player.move == .light3) game.mobs.pull(i, game.player.feet_middle(), hook_px);
 }
 
 /// level 3: the heavy's own press carries on into the dash back as its chain opens
-pub fn step(game: *Game) void {
+pub fn step(game: *Game, _: ?[4]f32) void {
     const p = &game.player;
     if (p.fighter() != .fallow or game.blade_gain(.fallow) < 2) return;
     if (p.mode != .attack or p.move != .heavy or p.mode_ticks != p.spec().chain_from) return;
@@ -65,7 +66,7 @@ test "fallow: the hook drags a staggered mob its px toward the player" {
     const me = g.player.feet_middle();
     try t.expect(g.mobs.stagger(0, me));
     const before = @abs(g.mobs.middle(0)[0] - me[0]);
-    cut(&g, 0);
+    cut(&g, 0, .{ 0, 0 }, false);
     for (0..@import("../../entities/mobs/Mobs.zig").stagger_ticks) |_| g.step(.empty);
     const after = @abs(g.mobs.middle(0)[0] - g.player.feet_middle()[0]);
     try t.expect(before - after > hook_px - 2 and before - after < hook_px + 2);
@@ -79,7 +80,7 @@ test "fallow: the heavy dashes the player through a mob, cutting it once" {
     const x = g.player.pos[0];
     g.step(util.press(.heavy));
     for (0..80) |_| g.step(.empty);
-    try t.expectApproxEqAbs(x + combat.dash_px, g.player.pos[0], 1);
+    try t.expectApproxEqAbs(x + combat.fallow.dash_px, g.player.pos[0], 1);
     try t.expectEqual(200 - combat.spec(.fallow, .heavy).damage, g.mobs.hp[0]);
     try t.expectEqual(1, poisoned(&g));
 }
@@ -97,7 +98,7 @@ test "fallow: at level 3 one heavy press dashes there and straight back, cutting
         g.step(.empty);
         went = @max(went, g.player.pos[0] - x);
     }
-    try t.expectApproxEqAbs(combat.dash_px, went, 1);
+    try t.expectApproxEqAbs(combat.fallow.dash_px, went, 1);
     try t.expectApproxEqAbs(x, g.player.pos[0], 1);
     try t.expectEqual(2, poisoned(&g));
 }

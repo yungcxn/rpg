@@ -8,7 +8,7 @@ const Vec2 = @import("engine").vec.Vec2;
 const sfx = @import("../../audio/sfx.zig");
 const particles = @import("../../fx/particles.zig");
 const overworld = @import("../../world/overworld.zig");
-const mobs_mod = @import("../../entities/mobs/Mobs.zig");
+const mob = @import("../../entities/mobs/Mobs.zig");
 const combat = @import("../../fight/combat.zig");
 const Game = @import("../../Game.zig");
 const Hits = @import("Hits.zig");
@@ -115,7 +115,7 @@ pub fn lob(age: u16, life: usize) f32 {
     return lob_px * @sin(std.math.pi * f);
 }
 
-pub const lob_px = 12;
+const lob_px = 12;
 
 /// a bouncing shot's height over the ground: hops of `hop_ticks`, each a little lower
 pub fn hop(age: u16, life: usize) f32 {
@@ -125,7 +125,7 @@ pub fn hop(age: u16, life: usize) f32 {
 }
 
 pub const hop_ticks = 10;
-pub const hop_px = 7;
+const hop_px = 7;
 
 // `ticks` speeds covering `px` slow at the start and the end, fastest halfway: a heavy throw
 fn eased(comptime px: f32, comptime ticks: usize) [ticks]f32 {
@@ -171,8 +171,8 @@ fn ramp(comptime from: f32, comptime to: f32, comptime ticks: usize) [ticks]f32 
 }
 
 /// the bodies a shot already hit: mob i at bit i, the dummy at `dummy_bit`
-pub const Struck = std.bit_set.Integer(mobs_mod.max + 1);
-pub const dummy_bit = mobs_mod.max;
+const Struck = std.bit_set.Integer(mob.max + 1);
+const dummy_bit = mob.max;
 
 n: usize = 0,
 kind: [max]Kind = undefined,
@@ -365,19 +365,20 @@ fn settle(game: *Game, i: usize, spec: Spec) void {
     }
 }
 
-pub const Target = union(enum) { dummy, mob: usize, object: usize };
+pub const Target = Hits.Target;
 
 /// the first body in `area` the shot has not hit yet: the dummy, a mob, a standing object
 pub fn target(game: *const Game, area: [4]f32, struck: Struck) ?Target {
-    if (!struck.isSet(dummy_bit) and vec.overlaps(area, Dummy.body(game.world.dummy))) {
+    if (!struck.isSet(dummy_bit) and vec.overlaps(area, Dummy.body(game.overworld.dummy))) {
         return .dummy;
     }
     for (0..game.mobs.n) |r| {
         if (struck.isSet(r) or !game.mobs.alive(r)) continue;
-        if (vec.overlaps(area, game.mobs.body_of(r))) return .{ .mob = r };
+        if (vec.overlaps(area, game.mobs.body_of(r))) return .{ .mob = @intCast(r) };
     }
-    for (game.world.obj_pos, 0..) |p, o| {
-        if (!game.gone.isSet(o) and vec.overlaps(area, Hits.object_box(p))) return .{ .object = o };
+    for (game.overworld.obj_pos, 0..) |p, o| {
+        if (game.progress.gone.isSet(o)) continue;
+        if (vec.overlaps(area, Hits.object_box(p))) return .{ .object = @intCast(o) };
     }
     return null;
 }
@@ -479,18 +480,18 @@ test "shots: a mob's shot hurts the player, not while the player is spared" {
     var g = Game.init_plain(&overworld.baked);
     const feet = g.player.feet_middle();
     const up = specs.get(.fire_ball).up;
-    const health = g.health;
-    g.hurt_cool = 60_000;
+    const health = g.vitals.health;
+    g.vitals.hurt_cool = 60_000;
     g.shots.spawn(.fire_ball, .mob, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 2);
     for (0..12) |_| step(&g);
-    try t.expectEqual(health, g.health);
+    try t.expectEqual(health, g.vitals.health);
     try t.expectEqual(@as(usize, 1), g.shots.n);
 
-    g.hurt_cool = 0;
+    g.vitals.hurt_cool = 0;
     g.shots.n = 0;
     g.shots.spawn(.fire_ball, .mob, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 2);
     for (0..12) |_| step(&g);
-    try t.expectEqual(health - 2, g.health);
+    try t.expectEqual(health - 2, g.vitals.health);
     try t.expectEqual(@as(usize, 0), g.shots.n);
 }
 

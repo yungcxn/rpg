@@ -189,7 +189,7 @@ fn mob_target(r: *const mobs.Mobs, band: f32) [2]f32 {
 fn mob_tick(r: mobs.Mobs, at: [2]f32, ex: Scene) mobs.Mobs {
     var n = r;
     const cam = [2]f32{ at[0] - view[0] / 2, at[1] - view[1] / 2 };
-    n.band = mobs.Band.of_view(cam, view, mobs.band_padding_px);
+    n.band = sim.Band.of_view(cam, view, mobs.band_padding_px);
     n.pos[0] = mob_home;
     switch (ex.place) {
         .inside => {},
@@ -244,10 +244,10 @@ fn mob_event(r: mobs.Mobs, at: [2]f32, ev: MobEvent, blow: Blow) mobs.Mobs {
         .parried => if (n.lunging(0) and n.strike(0).parry) n.parried(0, at),
         .landed => if (n.lunging(0)) n.landed(0),
         .thrown => if (n.row(0).decoy != null) {
-            _ = mobs.Decoy.catches(&n, 0, mobs.Decoy.mouth(&n, 0, n.row(0).decoy.?), at);
+            _ = sim.Decoy.catches(&n, 0, sim.Decoy.mouth(&n, 0, n.row(0).decoy.?), at);
         },
         .knocked => if (n.row(0).decoy) |d| if (n.state[0] == .windup) {
-            _ = mobs.Decoy.jam(&n, 0, d);
+            _ = sim.Decoy.jam(&n, 0, d);
         },
     }
     return n;
@@ -524,7 +524,7 @@ fn check_special_step(c: *const mobs.KindRow, st: Step, hit: mobs.Hit, b: MobKey
 }
 
 fn check_beam_step(
-    m: mobs.Beam,
+    m: sim.mob_rows.Beam,
     a: MobKey,
     seen: bool,
     band: f32,
@@ -783,7 +783,7 @@ test "mob abstraction: every concrete step of the grazer has its twin in the mai
 
 const LegPair = [2]u8;
 
-fn legs_rule(f: mobs.Footing, p: LegPair, hit: bool) LegPair {
+fn legs_rule(f: sim.mob_rows.Footing, p: LegPair, hit: bool) LegPair {
     if (hit) {
         if (p[0] + 1 >= f.legs) return .{ 0, 0 };
         return .{ p[0] + 1, f.window };
@@ -811,7 +811,7 @@ fn explore_legs(gpa: std.mem.Allocator) !usize {
             if (hit) {
                 r.walked[0] = true;
                 _ = r.hit(0, .{ mob_home[0] + hitter_px, mob_home[1] }, 0, 0);
-            } else mobs.Moves.tick_legs(&r, 0);
+            } else sim.Specials.tick_legs(&r, 0);
             const to = LegPair{ r.tripods.of(0).legs, r.tripods.of(0).leg_clock };
             if (!std.meta.eql(to, legs_rule(f, from, hit))) {
                 std.debug.print("legs: {any} hit {} gave {any}\n", .{ from, hit, to });

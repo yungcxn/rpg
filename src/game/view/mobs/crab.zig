@@ -1,13 +1,11 @@
-//! the crab as a sprite: its frames by what it does, and its sounds
+//! the crab as a sprite: its frames by what it does
 
 const std = @import("std");
 const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
-const mobs_mod = @import("../../entities/mobs/Mobs.zig");
-const sfx = @import("../../audio/sfx.zig");
+const mob = @import("../../entities/mobs/Mobs.zig");
 const timings = @import("../timings.zig");
 const sounds = @import("../../entities/mobs/cues.zig");
-const crab = @import("crab.zig");
 const Dir = art.Dir;
 const tile_px = art.tile_px;
 
@@ -18,14 +16,14 @@ const sway_ticks = 15;
 pub const kick_ticks = 8;
 
 comptime {
-    const row = mobs_mod.kinds.get(.crab);
+    const row = mob.kinds.get(.crab);
     const a = row.attacks;
     if (a.len != 2 or a[0].again == 0 or a[1].again != 0 or row.guard.?.then.parry) {
         @compileError("Move no longer matches the crab row's attacks");
     }
 }
 
-const Move = sounds.CrabMove;
+const Move = @import("../../entities/mobs/kinds.zig").CrabMove;
 
 const guard_frame = std.EnumArray(Dir, u32).init(.{
     .down = 0,

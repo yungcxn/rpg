@@ -8,7 +8,7 @@ const grid = @import("../../world/overworld/grid.zig");
 const Mobs = mobs.Mobs;
 const Event = mobs.Event;
 const Hit = mobs.Hit;
-const Moves = mobs.Moves;
+const Moves = @import("Specials.zig");
 const kinds = mobs.kinds;
 const t = std.testing;
 

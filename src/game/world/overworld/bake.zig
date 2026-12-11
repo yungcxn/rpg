@@ -15,7 +15,7 @@ const h = grid.h;
 const tile_px = grid.tile_px;
 const tile_pos = grid.tile_pos;
 const forest_band = grid.forest_band;
-const World = types.World;
+const Overworld = types.Overworld;
 const far = types.far;
 const sort_by_bottom = @import("terrain.zig").sort_by_bottom;
 const places = types.places;
@@ -36,9 +36,9 @@ const firefly_spots = [_][2]f32{
     .{ tile_pos(44), tile_pos(34) },
 };
 
-pub fn finish(b: *Builder, gpa: std.mem.Allocator, spawn: [2]i32, princess: [2]i32) !World {
+pub fn finish(b: *Builder, gpa: std.mem.Allocator, spawn: [2]i32, princess: [2]i32) !Overworld {
     fields.decorate(b);
-    var out: World = .{
+    var out: Overworld = .{
         .cells = undefined,
         .solid = undefined,
         .cover = undefined,

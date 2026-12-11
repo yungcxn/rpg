@@ -11,7 +11,6 @@ const Object = @import("../../entities/objects.zig").Object;
 
 const w = grid.w;
 const h = grid.h;
-const tile_px = grid.tile_px;
 const Solid = grid.Solid;
 const first_solid_in = grid.first_solid_in;
 const is_solid_in = grid.is_solid_in;
@@ -37,9 +36,7 @@ pub const Near = [places]u8;
 
 pub const far = 255;
 
-// FIXME: World is the baked overworld while world/ is the environment folder: Overworld, and
-// Game.world with it, so one name says one thing
-pub const World = struct {
+pub const Overworld = struct {
     cells: [w * h][2]u32,
     solid: Solid,
     cover: Solid,
@@ -73,21 +70,21 @@ pub const World = struct {
     pickup_item: []const item_kind.Item,
     heart_piece_pos: []const [2]f32,
 
-    pub fn map_image(self: *const World) engine.frame.Image {
+    pub fn map_image(self: *const Overworld) engine.frame.Image {
         const flat: [*]const u32 = @ptrCast(&self.cells);
         return .{ .w = w, .h = h, .texels = flat[0 .. w * h * 2] };
     }
 
-    pub fn coarse(self: *const World, stamp: usize) bool {
+    pub fn coarse(self: *const Overworld, stamp: usize) bool {
         for (self.houses) |house| if (house.stamp == stamp) return true;
         return false;
     }
 
-    pub fn first_solid(self: *const World, box: [4]f32) ?[2]i32 {
+    pub fn first_solid(self: *const Overworld, box: [4]f32) ?[2]i32 {
         return first_solid_in(&self.solid, box);
     }
 
-    pub fn is_solid(self: *const World, tx: i32, ty: i32) bool {
+    pub fn is_solid(self: *const Overworld, tx: i32, ty: i32) bool {
         return is_solid_in(&self.solid, tx, ty);
     }
 };

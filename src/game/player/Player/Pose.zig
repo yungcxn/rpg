@@ -35,94 +35,107 @@ pub const pull = [combat.phases]u8{ 2, 3, 3, 3, 3 };
 pub const snips = [combat.phases]u8{ 0, 1, 2, 3, 3 };
 
 const arcs = art.player.arcs;
-// FIXME: 36 of the 56 rows are { .body = arcs.get(.m), .arc = .m } for the motion m
-// itself: build those by name at comptime and list only the rows that differ, so a new motion
-// with its own arc needs no line here
-pub const poses = std.enums.EnumArray(combat.Motion, Pose).init(.{
-    .swing = .{ .body = arcs.get(.swing) },
-    .back = .{ .body = arcs.get(.back), .arc = .back },
-    .chop = .{ .body = arcs.get(.chop), .arc = .chop },
-    .thrust = .{ .body = arcs.get(.thrust), .arc = .thrust },
-    .sweep = .{ .body = arcs.get(.sweep), .arc = .sweep },
-    .stab = .{ .body = arcs.get(.stab), .arc = .stab },
-    .guard = .{ .body = arcs.get(.swing), .frames = still, .held = true },
-    .read_fire = .{ .body = art.player.read_fire, .frames = read },
-    .read_thunder = .{ .body = art.player.read_thunder, .frames = read },
-    .read_fire_hold = .{ .body = art.player.read_fire, .frames = reading, .held = true },
-    .read_thunder_hold = .{ .body = art.player.read_thunder, .frames = reading, .held = true },
-    .claw = .{ .body = art.wolf.level_1.look.swing },
-    .pounce = .{ .body = art.wolf.level_1.pounce, .frames = .{ 0, 1, 1, 2, 2 } },
-    .howl = .{ .body = art.wolf.level_1.howl, .frames = .{ 0, 1, 1, 1, 1 }, .held = true },
-    .back_cut = .{ .body = arcs.get(.back_cut), .arc = .back_cut },
-    .turn = .{ .body = arcs.get(.turn), .frames = five, .arc = .turn },
-    .long_lunge = .{ .body = arcs.get(.long_lunge), .arc = .long_lunge },
-    .held = .{ .body = art.player.held, .arc = .chop },
-    .brace = .{ .body = arcs.get(.swing), .frames = still, .held = true },
-    .reach_jab = .{ .body = arcs.get(.reach_jab), .arc = .reach_jab, .wound = .before },
-    .reach_thrust = .{
+// a motion with an arc of its own name draws that arc's body and smear (built here by name);
+// only the motions that draw otherwise are listed
+const others = struct {
+    pub const guard: Pose = .{ .body = arcs.get(.swing), .frames = still, .held = true };
+    pub const read_fire: Pose = .{ .body = art.player.read_fire, .frames = read };
+    pub const read_thunder: Pose = .{ .body = art.player.read_thunder, .frames = read };
+    pub const read_fire_hold: Pose = .{
+        .body = art.player.read_fire,
+        .frames = reading,
+        .held = true,
+    };
+    pub const read_thunder_hold: Pose = .{
+        .body = art.player.read_thunder,
+        .frames = reading,
+        .held = true,
+    };
+    pub const claw: Pose = .{ .body = art.wolf.level_1.look.swing };
+    pub const pounce: Pose = .{ .body = art.wolf.level_1.pounce, .frames = .{ 0, 1, 1, 2, 2 } };
+    pub const howl: Pose = .{
+        .body = art.wolf.level_1.howl,
+        .frames = .{ 0, 1, 1, 1, 1 },
+        .held = true,
+    };
+    pub const turn: Pose = .{ .body = arcs.get(.turn), .frames = five, .arc = .turn };
+    pub const held: Pose = .{ .body = art.player.held, .arc = .chop };
+    pub const brace: Pose = .{ .body = arcs.get(.swing), .frames = still, .held = true };
+    pub const reach_jab: Pose = .{
+        .body = arcs.get(.reach_jab),
+        .arc = .reach_jab,
+        .wound = .before,
+    };
+    pub const reach_thrust: Pose = .{
         .body = arcs.get(.reach_thrust),
         .arc = .reach_thrust,
         .wound = .before,
-    },
-    .reach_level = .{
+    };
+    pub const reach_level: Pose = .{
         .body = arcs.get(.reach_level),
         .arc = .reach_level,
         .strides = true,
         .wound = .before,
-    },
-    .reach_hook = .{
+    };
+    pub const reach_hook: Pose = .{
         .body = arcs.get(.reach_hook),
         .frames = five,
         .arc = .reach_hook,
         .wound = .behind,
-    },
-    .reach_rake = .{
+    };
+    pub const reach_rake: Pose = .{
         .body = arcs.get(.reach_rake),
         .frames = hauled,
         .arc = .reach_rake,
         .round = true,
         .wound = .behind,
-    },
-    .shears_cross = .{ .body = arcs.get(.shears_cross), .frames = snips, .arc = .shears_cross },
-    .shears_back = .{ .body = arcs.get(.shears_back), .frames = snips, .arc = .shears_back },
-    .shears_snap = .{ .body = arcs.get(.shears_snap), .arc = .shears_snap },
-    .shears_shear = .{ .body = arcs.get(.shears_shear), .arc = .shears_shear },
-    .shears_run = .{ .body = arcs.get(.shears_run), .arc = .shears_run },
-    .boulderhead_swing = .{ .body = arcs.get(.boulderhead_swing), .arc = .boulderhead_swing },
-    .boulderhead_back = .{ .body = arcs.get(.boulderhead_back), .arc = .boulderhead_back },
-    .boulderhead_slam = .{ .body = arcs.get(.boulderhead_slam), .arc = .boulderhead_slam },
-    .boulderhead_spin = .{ .body = arcs.get(.boulderhead_spin), .arc = .boulderhead_spin },
-    .boulderhead_drop = .{ .body = arcs.get(.boulderhead_drop), .arc = .boulderhead_drop },
-    .boulderhead_brace = .{ .body = arcs.get(.swing), .frames = still, .held = true },
-    .wellchain_lash = .{ .body = arcs.get(.wellchain_lash), .arc = .wellchain_lash },
-    .wellchain_back = .{ .body = arcs.get(.wellchain_back), .arc = .wellchain_back },
-    .wellchain_whirl = .{ .body = arcs.get(.wellchain_whirl), .arc = .wellchain_whirl },
-    .wellchain_cast = .{ .body = arcs.get(.wellchain_cast), .arc = .wellchain_cast },
+    };
+    pub const shears_cross: Pose = .{
+        .body = arcs.get(.shears_cross),
+        .frames = snips,
+        .arc = .shears_cross,
+    };
+    pub const shears_back: Pose = .{
+        .body = arcs.get(.shears_back),
+        .frames = snips,
+        .arc = .shears_back,
+    };
+    pub const boulderhead_brace: Pose = .{
+        .body = arcs.get(.swing),
+        .frames = still,
+        .held = true,
+    };
     // the reel holds the cast's pull, hand to chest; the leap rides the long lunge, the chain
     // out of its forward hand as on the cast
-    .wellchain_reel = .{
+    pub const wellchain_reel: Pose = .{
         .body = arcs.get(.wellchain_cast),
         .frames = pull,
         .arc = .wellchain_cast,
-    },
-    .wellchain_slam = .{ .body = arcs.get(.wellchain_slam), .arc = .wellchain_slam },
-    .wellchain_leap = .{ .body = arcs.get(.long_lunge), .arc = .wellchain_cast },
-    .cleave = .{ .body = arcs.get(.cleave), .arc = .cleave },
-    .broad_sweep = .{ .body = arcs.get(.broad_sweep), .arc = .broad_sweep },
-    .reap = .{ .body = arcs.get(.reap), .arc = .reap },
-    .back_reap = .{ .body = arcs.get(.back_reap), .arc = .back_reap },
-    .hook = .{ .body = arcs.get(.hook), .arc = .hook },
-    .dash = .{ .body = arcs.get(.dash), .arc = .dash },
-    .spin = .{ .body = arcs.get(.spin), .arc = .spin },
-    .shiv = .{ .body = arcs.get(.shiv), .arc = .shiv },
-    .shiv_low = .{ .body = arcs.get(.shiv_low), .arc = .shiv_low },
-    .rip_back = .{ .body = arcs.get(.rip_back), .arc = .rip_back },
-    .twist = .{ .body = arcs.get(.twist), .arc = .twist },
-    .drag = .{ .body = arcs.get(.drag), .arc = .drag },
+    };
+    pub const wellchain_leap: Pose = .{ .body = arcs.get(.long_lunge), .arc = .wellchain_cast };
     // the cyborg draws its own (Form.Cells.bodies); no human body reaches them
-    .shoot = .{ .body = arcs.get(.thrust), .frames = still, .arc = .thrust, .held = true },
-    .punch = .{ .body = arcs.get(.thrust), .arc = .thrust },
-});
+    pub const shoot: Pose = .{
+        .body = arcs.get(.thrust),
+        .frames = still,
+        .arc = .thrust,
+        .held = true,
+    };
+    pub const punch: Pose = .{ .body = arcs.get(.thrust), .arc = .thrust };
+};
+
+pub const poses = blk: {
+    var t: std.EnumArray(combat.Motion, Pose) = .initUndefined();
+    for (std.enums.values(combat.Motion)) |m| {
+        const name = @tagName(m);
+        if (@hasDecl(others, name)) {
+            t.set(m, @field(others, name));
+        } else if (@hasField(art.Arc, name)) {
+            const a = @field(art.Arc, name);
+            t.set(m, .{ .body = arcs.get(a), .arc = a });
+        } else @compileError(name ++ ": no arc of its name and no row in others");
+    }
+    break :blk t;
+};
 
 // every phase shows a frame its strip has, in order, so a strip of 4 or 5 needs no code
 comptime {

@@ -283,34 +283,77 @@
           ]
         },
         {
-          "id": "cx-code-game",
-          "title": "src/game/Game/ and Game.zig FIXMEs (~70 less shared), pub by default, test imports",
-          "state": "ready",
+          "id": "cx-game-hub",
+          "title": "Game.zig FIXMEs: tick split, fields grouped, re-exports, constants, sounds, respawn",
+          "state": "done",
           "notes": [
-            "Game/FIXME.txt: unused imports as a gate check, pub only with a reader",
-            "Mobs.foot_y(i) + feet_dy in the kind table (Game/FIXME.txt, Game.zig FIXME)"
+            "Dir methods (facing_vec, opposite), open flags, _mod names, Mobs.foot_y + feet_dy in kinds",
+            "done: mob_turn, names, constants, re-exports, foot_y, Dir, respawn, sound.zig, window"
+          ]
+        },
+        {
+          "id": "cx-game-weapons",
+          "title": "weapon spread in Game/: one weapon table and hooks, shared reel, sweep, mob set type",
+          "state": "done",
+          "notes": [
+            "Game.zig:564, Hits.zig hooks and perks, Particles weapon switch, Wellchain/Shots union",
+            "Knocks u16 mob sets, Boulderhead sweep, Dreck/Fallow cut, Moon is_heavy, Shears opposite"
+          ]
+        },
+        {
+          "id": "cx-game-files",
+          "title": "Game/ files: pub only with a reader, Steps, Carry split, Status, Ring, small files",
+          "state": "done",
+          "notes": [
+            "done: Ring kind, DashFx in Cyborg, Lantern, eat, nearest, hands, Worn, pub, unused gate",
+            "left: Particles status table, Steps split, Grip file + Carry state, mob_turn loop, Status"
           ]
         },
         {
           "id": "cx-code-player",
           "title": "player/ fight/ entities/ FIXMEs; tree and cards roots as types; Inventory owns places",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "player/FIXME.txt; decided 2026-12-11 (kb/design/dev.txt shared code)"
+            "decisions 2026-12-11: kb/design/dev.txt player region",
+            "done: wolf, hops, re-exports, -Ddev-start, places, poses, Fatigue, Placed, look, next_move",
+            "left: Player fields, Weapon kind + art row, combat split, Spec niches, Mobs act"
           ]
         },
         {
           "id": "cx-code-view",
           "title": "view/ ui/ audio/ art/ world/ input/ fx/ dev/ main.zig sim.zig FIXMEs (~40)",
+          "state": "done",
+          "notes": [
+            "done: night kept, sfx tables, poise, grazer, collie, debug_line, controls, pad ctx",
+            "done: sim, scroll/ring, recipes, sign Text, lights add, step_at, ambience, Overworld",
+            "art.zig facade kept: the user revisits it with a step after the halt (2026-12-11)"
+          ]
+        },
+        {
+          "id": "cx-cache-clean",
+          "title": ".githooks/post-commit deletes .zig-cache and .zig-cache-decls after a green commit",
           "state": "ready",
           "notes": [
-            "names left by cx-st-art: lettering.zig Ink (a text style), combat tag strikes (leopard)"
+            "picked 2026-12-11 over editing xgit; not .zig-cache-watch; README hooks line too"
+          ]
+        },
+        {
+          "id": "cx-aliases",
+          "title": "no top level aliases (const x = y.z), no pub re-exports off module roots",
+          "state": "ready",
+          "notes": [
+            "rule into rules.txt style now; kept: @This(), file imports, engine/root.zig and sim.zig",
+            "ask names first: 95 stutter forms (vec.Vec2 452, Mobs.Mobs): agent/scratch/alias_scan.py",
+            "1507 aliases, 395 pub aliases, 148 pub imports; layers check; art.zig facade folds in"
           ]
         },
         {
           "id": "cx-code-engine",
           "title": "src/engine FIXMEs (~40, Renderer 26)",
-          "state": "ready"
+          "state": "ready",
+          "notes": [
+            "with the rng hash: Dreck.zig and the five other tick rolls (its FIXME)"
+          ]
         },
         {
           "id": "cx-code-tools",
@@ -325,7 +368,8 @@
           "title": "agent/tools/px FIXMEs (~55): palette.Color names, Grid in px, forms Canvas gone",
           "state": "ready",
           "notes": [
-            "px/FIXME.txt"
+            "px/FIXME.txt",
+            "forms/werewolf.zig and its names become wolf (decided 2026-12-11)"
           ]
         },
         {
@@ -354,7 +398,8 @@
           "title": "engine loop scaffold (window, frame, replay, golden, ctl wiring) out of main.zig",
           "state": "ready",
           "notes": [
-            "~2 h: main() is 200 lines of window, replay, golden and ctl wiring"
+            "~2 h: main() is 200 lines of window, replay, golden and ctl wiring",
+            "also main.zig's golden FIXMEs (ppm shots, /tmp) and control's probe request pairs"
           ]
         },
         {
@@ -981,7 +1026,7 @@
           "title": "Still Frame: only you move in your hit stop; do hits there add stop?",
           "state": "idea",
           "notes": [
-            "hit stop freezes the whole tick (Game.step_hands); a blade hit inside it would chain",
+            "hit stop freezes the whole tick (Game.step_tick); a blade hit inside it would chain",
             "build: the player's update alone during own hit stop"
           ]
         },
@@ -1632,6 +1677,20 @@
             "F3 stays the debug view; a ctl command for the same so tests drive it"
           ]
         }
+      ]
+    },
+    {
+      "id": "string-table",
+      "title": "every player string in one table under ui/text/, English the default",
+      "topic": "dev-loop",
+      "state": "idea",
+      "at": "2026-12-11 20:12",
+      "after": [
+        "complexity"
+      ],
+      "notes": [
+        "tree words, cards/info, item names and about, dialogue signs, speeches; fit checks too",
+        "decided 2026-12-11 (kb/design/dev.txt player region; game.txt picked the table)"
       ]
     },
     {

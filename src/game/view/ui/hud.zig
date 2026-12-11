@@ -1,6 +1,7 @@
 //! the hud in one row: hearts, gauges, the left and right hand, card minis; toast and hints
 
 const std = @import("std");
+const card_info = @import("../../player/cards/info.zig");
 const art = @import("../../art/art.zig");
 const tile_px = art.tile_px;
 const overworld = @import("../../world/overworld.zig");
@@ -106,7 +107,7 @@ pub fn draw(out: []art.Sprite, game: *const Game, glyphs: bool, view_h: f32) usi
         var y: f32 = hearts_y;
         const hit = i == h.heart and h.heart_t < motion.heart_flash + motion.heart_chips;
         if (hit and h.heart_t == motion.heart_flash) y += 1;
-        const left = @as(i32, game.health) - @as(i32, @intCast(i * 2));
+        const left = @as(i32, game.vitals.health) - @as(i32, @intCast(i * 2));
         if (left == 1) {
             out[n] = art.hud(x, y, art.heart_empty);
             n += 1;
@@ -138,10 +139,10 @@ pub fn draw(out: []art.Sprite, game: *const Game, glyphs: bool, view_h: f32) usi
 
     const bars_x = bars_x_for(hearts);
     n += stamina_bar(out[n..], bars_x, row_y, game);
-    const mana_share = game.mana / combat.max_mana;
+    const mana_share = game.vitals.mana / combat.max_mana;
     const mana_y = row_y + bar_pitch;
     n += gauge_in(out[n..], bars_x, mana_y, mana_share, art.stamina.box, art.stamina.mana_fill);
-    const wolf_share = game.wolf_time / Game.wolf_max;
+    const wolf_share = game.vitals.wolf_time / Game.wolf_max;
     const wolf_y = row_y + 2 * bar_pitch;
     const wolf_box = art.stamina.wolf_box;
     n += gauge_in(out[n..], bars_x, wolf_y, wolf_share, wolf_box, art.stamina.wolf_fill);
@@ -244,7 +245,7 @@ fn minis(out: []art.Sprite, game: *const Game, x0: f32) usize {
             out[k] = art.menu_cards.mini_empty(x, y);
             continue;
         };
-        const frame: usize = @backingInt(Cards.info(card).frame());
+        const frame: usize = @backingInt(card_info.info(card).frame());
         out[k] = switch (game.cards.mini_of(@intCast(k), ctx)) {
             .empty => art.menu_cards.mini_empty(x, y),
             .down => art.menu_cards.mini_back(x, y),
@@ -255,13 +256,13 @@ fn minis(out: []art.Sprite, game: *const Game, x0: f32) usize {
     return Cards.slots;
 }
 
-pub const stamina_px = Game.stamina_px;
+pub const stamina_px = health_rules.stamina_px;
 
 fn stamina_bar(out: []art.Sprite, bars_x: i32, y: f32, game: *const Game) usize {
     const S = art.stamina;
     const h = &game.ui.hud;
     const pieces = bar_pieces(game.tree.stamina_max);
-    const fill = stamina_px(game.stamina, game.tree.stamina_max);
+    const fill = stamina_px(game.vitals.stamina, game.tree.stamina_max);
     const box = if (h.red > 0) S.red_box else S.box;
     const x0: f32 = @floatFromInt(bars_x + @as(i32, h.shake()));
     var n: usize = 0;
@@ -355,7 +356,8 @@ comptime {
             if (minis_x < hearts_end) @compileError("the card minis over the hearts");
             const edge = minis_x + Cards.slots * mini_pitch + hud_margin;
             if (edge > scene.min_view_w) @compileError("the hud row off the narrowest view");
-            if (Game.bar_fill_total(vessel) > std.math.maxInt(u8)) @compileError("fill over u8");
+            const fill = health_rules.bar_fill_total(vessel);
+            if (fill > std.math.maxInt(u8)) @compileError("fill over u8");
         }
     }
     const digit_space: fit.Space = .{ .w = count_w, .h = tile_px };
@@ -447,7 +449,7 @@ test "stamina px: every vessel, whole bar at full, monotone, never past the bar"
     const t = std.testing;
     var vessel: u16 = Tree.start_stamina;
     while (vessel <= Tree.vessel_cap) : (vessel += Tree.vessel_step) {
-        const total = Game.bar_fill_total(vessel);
+        const total = health_rules.bar_fill_total(vessel);
         try t.expectEqual(total, stamina_px(@floatFromInt(vessel), vessel));
         try t.expectEqual(@as(u8, 0), stamina_px(0, vessel));
         try t.expectEqual(total, stamina_px(@floatFromInt(vessel + 50), vessel));
@@ -470,8 +472,8 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
             var g = Game.init_plain(&overworld.baked);
             g.tree.max_health = health_max;
             g.tree.stamina_max = vessel;
-            g.health = health_max;
-            g.stamina = @floatFromInt(vessel);
+            g.vitals.health = health_max;
+            g.vitals.stamina = @floatFromInt(vessel);
             g.step(.empty);
             const pieces = bar_pieces(vessel);
 
@@ -487,7 +489,7 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
             try t.expect(fills >= pieces);
 
             g.hurt(1, .{ 0, 0 });
-            g.stamina = @as(f32, @floatFromInt(vessel)) / 2;
+            g.vitals.stamina = @as(f32, @floatFromInt(vessel)) / 2;
             g.step(.empty);
             g.ui.hud.red = 3;
             const part = buf[0..draw(&buf, &g, false, scene.view_h)];
@@ -519,8 +521,8 @@ test "the card minis: three worn stay right of the hearts and hands at every hea
     while (health_max <= Tree.heart_cap) : (health_max += 2) {
         var g = Game.init_plain(&overworld.baked);
         g.tree.max_health = health_max;
-        g.health = health_max;
-        for (&g.cards.worn, 0..) |*w, k| w.* = std.enums.values(Cards.Card)[k];
+        g.vitals.health = health_max;
+        for (&g.cards.worn, 0..) |*w, k| w.* = std.enums.values(card_info.Card)[k];
         const hearts = health_max / 2;
         const all = buf[0..draw(&buf, &g, false, scene.view_h)];
         var last_heart: f32 = 0;

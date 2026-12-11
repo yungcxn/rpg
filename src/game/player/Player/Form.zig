@@ -19,10 +19,8 @@ pub const Cells = struct {
     bodies: std.enums.EnumArray(combat.Motion, ?art.Strips) = .initFill(null),
 };
 
-// what a dash leaves behind: afterimages of the body, a line on the ground, a ring at landing
-// FIXME: line is set by no form and ring only by the cyborg (Game/forms/DashFx.zig FIXME): cut
-// line, and the ring goes with the cyborg's own dash code
-pub const Trail = struct { images: u8 = 0, line: bool = false, ring: bool = false };
+// what a dash leaves behind: afterimages of the body (the cyborg's landing ring: Game/forms/Cyborg)
+pub const Trail = struct { images: u8 = 0 };
 
 weapon: ?combat.Weapon,
 armed: bool = true,
@@ -123,7 +121,7 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
         .run = 2.0,
         .dash = 3.0,
         .dash_cost = 20,
-        .trail = .{ .images = 3, .ring = true },
+        .trail = .{ .images = 3 },
         .idle_ticks = Player.idle_frame_ticks,
         .drain = 1,
         .can_parry = false,

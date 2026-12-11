@@ -1,4 +1,7 @@
-//! the player's health in half hearts: hits, death and healing
+//! the player's health in half hearts: hits, death and healing; the stamina bar's size
+
+const std = @import("std");
+const art = @import("../art/art.zig");
 
 // proofs/Proofs/Health.lean models it
 pub const Hit = struct { left: u8, died: bool };
@@ -12,10 +15,19 @@ pub fn heal(health: u8, amount: u8, full: u8) u8 {
     return @min(full, health +| amount);
 }
 
-// FIXME: the stamina bar's tile count is hud layout, not a health rule: with Game's
-// bar_fill_total and stamina_px in the hud (Game.zig FIXME)
+// the stamina bar: its middle tiles grow with the stamina max (the hud draws it, Game fills it)
 pub const bar_middles_per_hundred = 8;
 
 pub fn bar_middles(stamina_max: u16) u8 {
     return @intCast(@as(u32, stamina_max) * bar_middles_per_hundred / 100);
+}
+
+pub fn bar_fill_total(stamina_max: u16) u8 {
+    const middles = bar_middles(stamina_max);
+    return art.stamina.fill_px[0] + art.stamina.fill_px[2] + middles * art.stamina.fill_px[1];
+}
+
+pub fn stamina_px(stamina: f32, stamina_max: u16) u8 {
+    const share = std.math.clamp(stamina / @as(f32, @floatFromInt(stamina_max)), 0, 1);
+    return @intFromFloat(@round(share * @as(f32, @floatFromInt(bar_fill_total(stamina_max)))));
 }

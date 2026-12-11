@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const sim = @import("sim");
+const tree_nodes = sim.tree_nodes;
 
 const wrap_files = [_][]const u8{
     @embedFile("vectors/wrap.txt"),
@@ -83,10 +84,9 @@ fn replay(cases: []const u8) !usize {
 }
 
 fn table_header(buf: []u8) ![]const u8 {
-    const Tree = sim.tree;
     var len = (try std.fmt.bufPrint(buf, "# table", .{})).len;
-    for (std.enums.values(Tree.Node)) |node| {
-        const i = Tree.info(node);
+    for (std.enums.values(tree_nodes.Node)) |node| {
+        const i = tree_nodes.info(node);
         const parent: i32 = if (i.parent) |p| @intCast(@backingInt(p)) else -1;
         const alt: i32 = if (i.alt) |a| @intCast(@backingInt(a)) else -1;
         len += (try std.fmt.bufPrint(buf[len..], " {d},{d},{d}", .{ parent, alt, i.cost })).len;
@@ -121,7 +121,7 @@ test "tree.buy matches the proven lean model: codes, enhancers and owned set per
             var nodes = std.mem.splitScalar(u8, buys, ',');
             while (nodes.next()) |token| {
                 const index = try std.fmt.parseInt(u8, token, 10);
-                const node: Tree.Node = @fromBackingInt(@intCast(index));
+                const node: tree_nodes.Node = @fromBackingInt(@intCast(index));
                 const result = tree.buy(node);
                 const step = steps.next().?;
                 try std.testing.expectEqual(step[0], buy_code(result));
@@ -221,14 +221,14 @@ fn replay_game(events: []const u8, want: *std.mem.TokenIterator(u8, .any)) !void
         const amount = if (e.len > 1) try std.fmt.parseInt(u8, e[1..], 10) else 0;
         switch (e[0]) {
             'h' => g.hurt(amount, .{ 0, 0 }),
-            'a' => g.health = sim.health.heal(g.health, amount, g.tree.max_health),
+            'a' => g.vitals.health = sim.health.heal(g.vitals.health, amount, g.tree.max_health),
             'p' => g.add_heart_piece(),
             else => return error.UnknownEvent,
         }
     }
     const t = std.testing;
     try t.expectEqual(try std.fmt.parseInt(u8, want.next().?, 10), g.tree.max_health);
-    try t.expectEqual(try std.fmt.parseInt(u8, want.next().?, 10), g.health);
+    try t.expectEqual(try std.fmt.parseInt(u8, want.next().?, 10), g.vitals.health);
     try t.expectEqual(try std.fmt.parseInt(u8, want.next().?, 10), g.tree.heart_pieces);
 }
 
@@ -354,7 +354,7 @@ test "fit.runs_around matches the proven lean walks on every grid" {
 }
 
 test "Knock.step, travelled and slam_tick match the proven lean model of the roll" {
-    const knock = sim.mobs.Knock;
+    const knock = sim.Knock;
     var lines = std.mem.splitScalar(u8, roll_cases, '\n');
     _ = lines.next().?;
     var n: usize = 0;

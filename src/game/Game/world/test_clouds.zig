@@ -4,26 +4,26 @@ const std = @import("std");
 const Vec2 = @import("engine").vec.Vec2;
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
-const mobs_mod = @import("../../entities/mobs/Mobs.zig");
+const mob = @import("../../entities/mobs/Mobs.zig");
 const clouds_mod = @import("../../world/Clouds.zig");
 const Game = @import("../../Game.zig");
 const Clouds = @import("Clouds.zig");
 const util = @import("../test_util.zig");
 
-const Mobs = mobs_mod.Mobs;
+const Mobs = mob.Mobs;
 const home = Vec2{ 400, 400 };
 const open_ground: overworld.Solid = @splat(false);
 
-fn lone(kind: mobs_mod.Kind) Mobs {
+fn lone(kind: mob.Kind) Mobs {
     var r = Mobs.init(&.{home}, &.{kind});
     r.cover = &open_ground;
     return r;
 }
 
 // one patrol tick with the target `dx` px east of the mob's middle, in the given air
-fn patrol_once(kind: mobs_mod.Kind, dx: f32, own: clouds_mod.Air, target: clouds_mod.Air) struct {
-    state: mobs_mod.State,
-    event: ?mobs_mod.Event,
+fn patrol_once(kind: mob.Kind, dx: f32, own: clouds_mod.Air, target: clouds_mod.Air) struct {
+    state: mob.State,
+    event: ?mob.Event,
 } {
     var r = lone(kind);
     r.air[0] = own;
@@ -40,29 +40,29 @@ const tracked: clouds_mod.Air = .{ .tracked = true };
 // Mobs in given air and never touch Game: they are the mobs' senses tests and belong
 // with mobs/mobs; this file keeps the Clouds.zig ones (cut, breath, mist step, bang)
 test "smoke round either body halves the spot range, past it the mob stays on patrol" {
-    for ([_]mobs_mod.Kind{ .grazer, .crab, .kite, .pigeonhole }) |kind| {
-        const spot = mobs_mod.kinds.get(kind).senses.spot;
+    for ([_]mob.Kind{ .grazer, .crab, .kite, .pigeonhole }) |kind| {
+        const spot = mob.kinds.get(kind).senses.spot;
         const between = spot * 0.75;
-        try t.expectEqual(mobs_mod.State.alert, patrol_once(kind, between, .{}, .{}).state);
-        try t.expectEqual(mobs_mod.State.patrol, patrol_once(kind, between, smoked, .{}).state);
-        try t.expectEqual(mobs_mod.State.patrol, patrol_once(kind, between, .{}, smoked).state);
+        try t.expectEqual(mob.State.alert, patrol_once(kind, between, .{}, .{}).state);
+        try t.expectEqual(mob.State.patrol, patrol_once(kind, between, smoked, .{}).state);
+        try t.expectEqual(mob.State.patrol, patrol_once(kind, between, .{}, smoked).state);
         const near = spot * 0.45;
-        try t.expectEqual(mobs_mod.State.alert, patrol_once(kind, near, smoked, smoked).state);
+        try t.expectEqual(mob.State.alert, patrol_once(kind, near, smoked, smoked).state);
     }
 }
 
 test "a nose in the player's scent knows where they are, far past its spot; no nose, no smell" {
-    const far = mobs_mod.kinds.get(.grazer).senses.give_up * 1.5;
+    const far = mob.kinds.get(.grazer).senses.give_up * 1.5;
     const sniffed = patrol_once(.grazer, far, tracked, .{});
-    try t.expectEqual(mobs_mod.State.alert, sniffed.state);
-    try t.expectEqual(@as(?mobs_mod.Event, .scent), sniffed.event);
-    try t.expectEqual(mobs_mod.State.patrol, patrol_once(.grazer, far, .{}, .{}).state);
-    try t.expectEqual(mobs_mod.State.patrol, patrol_once(.grazer, far, .{}, tracked).state);
-    for ([_]mobs_mod.Kind{ .crab, .kite, .pigeonhole }) |kind| {
-        try t.expect(!mobs_mod.kinds.get(kind).senses.nose);
-        try t.expectEqual(mobs_mod.State.patrol, patrol_once(kind, far, tracked, .{}).state);
+    try t.expectEqual(mob.State.alert, sniffed.state);
+    try t.expectEqual(@as(?mob.Event, .scent), sniffed.event);
+    try t.expectEqual(mob.State.patrol, patrol_once(.grazer, far, .{}, .{}).state);
+    try t.expectEqual(mob.State.patrol, patrol_once(.grazer, far, .{}, tracked).state);
+    for ([_]mob.Kind{ .crab, .kite, .pigeonhole }) |kind| {
+        try t.expect(!mob.kinds.get(kind).senses.nose);
+        try t.expectEqual(mob.State.patrol, patrol_once(kind, far, tracked, .{}).state);
     }
-    try t.expect(mobs_mod.kinds.get(.collie).senses.nose);
+    try t.expect(mob.kinds.get(.collie).senses.nose);
 }
 
 test "a tracked nose keeps the chase past its give up; out of the scent it lets go" {
@@ -70,12 +70,12 @@ test "a tracked nose keeps the chase past its give up; out of the scent it lets 
     r.state[0] = .chase;
     r.air[0] = tracked;
     const m = r.middle(0);
-    const far = Vec2{ m[0] + mobs_mod.kinds.get(.grazer).senses.give_up * 2, m[1] };
+    const far = Vec2{ m[0] + mob.kinds.get(.grazer).senses.give_up * 2, m[1] };
     _ = r.update(0, far, 0, &open_ground);
-    try t.expectEqual(mobs_mod.State.chase, r.state[0]);
+    try t.expectEqual(mob.State.chase, r.state[0]);
     r.air[0] = .{};
     _ = r.update(0, far, 1, &open_ground);
-    try t.expectEqual(mobs_mod.State.patrol, r.state[0]);
+    try t.expectEqual(mob.State.patrol, r.state[0]);
 }
 
 // a counting tripod's beam over `ticks` with the target still: how far it ends from it

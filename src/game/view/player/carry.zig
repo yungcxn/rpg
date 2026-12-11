@@ -27,11 +27,10 @@ fn frame(game: *const Game) ?Frame {
     const p = &game.player;
     if (p.form != .human or p.flinching()) return null;
     if (p.mode != .idle and p.mode != .walk and p.mode != .run) return null;
-    if (game.hold.throw > 0) {
-        return .{ .pose = .throw, .at = @intFromBool(game.hold.throw <= Carry.throw_ticks / 2) };
-    }
-    if (game.carry == null) return null;
-    if (game.hold.lift > Carry.lift_ticks / 2) return .{ .pose = .squat, .at = 0 };
+    const throw = game.carry.hold.throw;
+    if (throw > 0) return .{ .pose = .throw, .at = @intFromBool(throw <= Carry.throw_ticks / 2) };
+    if (game.carry.held == null) return null;
+    if (game.carry.hold.lift > Carry.lift_ticks / 2) return .{ .pose = .squat, .at = 0 };
     if (p.mode == .idle) return .{ .pose = .hold, .at = 1 };
     return .{ .pose = .walk, .at = p.frame() % @as(u32, walk_head_top.len) };
 }
@@ -54,7 +53,7 @@ pub fn add_object(
     i: usize,
 ) void {
     const key = feet_key + Sorted.key_bias.carried;
-    const cell = timings.object_cell(game.world.obj_kind[i]);
+    const cell = timings.object_cell(game.overworld.obj_kind[i]);
     const f = frame(game) orelse {
         sorted.add_keyed(art.sprite(me.x, me.y - float_dy, cell, 1, 1), key);
         return;

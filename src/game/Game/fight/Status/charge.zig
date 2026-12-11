@@ -1,0 +1,68 @@
+//! charge: the carrier zaps the nearest other mob, the stacks set how often and how far
+const std = @import("std");
+const Status = @import("../Status.zig");
+
+const Charge = @This();
+
+/// a charged carrier's zaps by its stacks: ticks between and reach in px; the 4th a weak mob's
+pub const every = [_]u16{ 0, 60, 30, 20, 15 };
+pub const reach = [_]f32{ 0, 32, 48, 64, 80 };
+
+// ticks until a charged carrier's next zap
+zap_in: [Status.carriers]u16 = @splat(0),
+
+/// carrier k zaps this tick with `stacks` held: the reach, null between zaps; a fresh charge
+/// zaps on its first tick
+pub fn zap(self: *Charge, k: usize, stacks: u3) ?f32 {
+    if (stacks == 0) {
+        self.zap_in[k] = 0;
+        return null;
+    }
+    if (self.zap_in[k] > 1) {
+        self.zap_in[k] = @min(self.zap_in[k] - 1, every[stacks] - 1);
+        return null;
+    }
+    self.zap_in[k] = every[stacks];
+    return reach[stacks];
+}
+
+const t = std.testing;
+
+test "charge zaps on its first tick, then once, twice, three times a second, further each stack" {
+    var s: Status = .{};
+    const c = Status.Carrier.mob(5);
+    try t.expectEqual(null, s.zap(c));
+    for (1..4) |n| {
+        s.clear(c);
+        for (0..n) |_| s.add(c, .charge, 6000, 3);
+        var zaps: usize = 0;
+        var far: f32 = 0;
+        for (0..60) |_| if (s.zap(c)) |r| {
+            zaps += 1;
+            far = r;
+        };
+        try t.expectEqual(n, zaps);
+        try t.expectEqual(reach[n], far);
+    }
+    s.clear(c);
+    try t.expectEqual(null, s.zap(c));
+    try t.expectEqual(4, Status.max_for(.crab, .charge));
+    for (0..4) |_| s.add(c, .charge, 6000, Status.max_for(.crab, .charge));
+    var zaps: usize = 0;
+    for (0..60) |_| zaps += @intFromBool(s.zap(c) != null);
+    try t.expectEqual(4, zaps);
+    try t.expectEqual(0, Status.max_for(.kite, .charge));
+}
+
+test "a charge gaining a stack between zaps zaps no later than the faster rhythm allows" {
+    var s: Status = .{};
+    const c = Status.Carrier.mob(0);
+    s.add(c, .charge, 6000, 3);
+    try t.expect(s.zap(c) != null);
+    for (0..5) |_| try t.expectEqual(null, s.zap(c));
+    s.add(c, .charge, 6000, 3);
+    s.add(c, .charge, 6000, 3);
+    var waited: usize = 0;
+    while (s.zap(c) == null) waited += 1;
+    try t.expect(waited < every[3]);
+}

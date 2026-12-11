@@ -3,7 +3,7 @@
 const std = @import("std");
 const Vec2 = @import("engine").vec.Vec2;
 const overworld = @import("../../world/overworld.zig");
-const mobs_mod = @import("../../entities/mobs/Mobs.zig");
+const mob = @import("../../entities/mobs/Mobs.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const Game = @import("../../Game.zig");
 const Hits = @import("Hits.zig");
@@ -11,8 +11,8 @@ const util = @import("../test_util.zig");
 const t = std.testing;
 
 fn banger_target(g: *Game) void {
-    g.mobs = .init(g.world.mob_homes[0..1], &.{.banger});
-    g.mobs.cover = &g.world.cover;
+    g.mobs = .init(g.overworld.mob_homes[0..1], &.{.banger});
+    g.mobs.cover = &g.overworld.cover;
     _ = util.mob_target(g, 22);
     g.mobs.hp[0] = 100;
 }
@@ -76,9 +76,9 @@ test "a mob's own slam leaves its plates alone, a clink never reaches them, rest
 }
 
 test "every mob kind keeps fatigue: a crack from a reversal on each" {
-    for (std.enums.values(mobs_mod.Kind)) |k| {
+    for (std.enums.values(mob.Kind)) |k| {
         var g = Game.init_plain(&overworld.baked);
-        g.mobs = .init(g.world.mob_homes[0..1], &.{k});
+        g.mobs = .init(g.overworld.mob_homes[0..1], &.{k});
         g.mobs.hp[0] = 100;
         g.mobs.state[0] = .recover;
         g.mobs.timer[0] = 60_000;

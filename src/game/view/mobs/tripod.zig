@@ -5,13 +5,13 @@ const vec = @import("engine").vec;
 const art = @import("../../art/art.zig");
 const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
-const mobs_mod = @import("../../entities/mobs/Mobs.zig");
+const mob = @import("../../entities/mobs/Mobs.zig");
 const tripod = @import("../../entities/mobs/tripod.zig");
 const lighting = @import("../../world/lighting.zig");
 const timings = @import("../timings.zig");
 const Game = @import("../../Game.zig");
 
-const Mobs = mobs_mod.Mobs;
+const Mobs = mob.Mobs;
 const Dir = art.Dir;
 const C = palette.Color;
 const Phase = tripod.Phase;

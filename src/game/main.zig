@@ -4,8 +4,8 @@
 // half (to_rgba, compare, diff): move it all there, main keeps the loop and the ctl dispatch
 
 const std = @import("std");
+const stress = @import("dev/stress.zig");
 const engine = @import("engine");
-const palette = @import("palette");
 const sim = @import("sim.zig");
 const art = sim.art;
 const overworld = sim.overworld;
@@ -41,6 +41,7 @@ const idle_ms = 1;
 
 var sprite_buf: [engine.frame.max_sprites]art.Sprite = undefined;
 var light_buf: [engine.frame.max_lights]art.Light = undefined;
+var stress_buf: [engine.frame.max_sprites]art.Sprite = undefined;
 var block_buf: [overworld.max_blocks]art.Sprite = undefined;
 
 fn remote_view(game: *const Game, look: scene.View, view: [2]f32) control.View {
@@ -61,13 +62,6 @@ fn write_ppm(io: std.Io, path: []const u8, frame: engine.frame.FramePixels) !voi
         try writer.interface.writeAll(&.{ pixel[2], pixel[1], pixel[0] });
     }
     try writer.interface.flush();
-}
-
-fn record(rec: *?sim.Recorder, err: anyerror!void) void {
-    err catch |e| {
-        std.log.err("record: {s}, recording stopped", .{@errorName(e)});
-        rec.* = null;
-    };
 }
 
 const Setup = struct { view: [2]f32, assets: [4]u64 };
@@ -285,23 +279,13 @@ pub fn main(init: std.process.Init) !void {
 
     var game = Game.init(&overworld.baked);
     var look: scene.View = .{};
-    // FIXME: the recording is four locals (rec_buf, rec_file, rec_writer, rec) plus record()
-    // and a defer: a Recorder that owns its file (open, tick, command, finish) is one value
-    var rec_buf: [4096]u8 = undefined;
-    var rec_file: ?std.Io.File = null;
-    var rec_writer: std.Io.File.Writer = undefined;
-    var rec: ?sim.Recorder = null;
+    var recording: ?sim.Recorder.ToFile = null;
     if (opts.record.len > 0) {
         const file = std.Io.Dir.cwd().createFile(init.io, opts.record, .{}) catch |err| crash(err);
-        rec_file = file;
-        rec_writer = file.writer(init.io, &rec_buf);
-        rec = .{ .out = &rec_writer.interface };
-        record(&rec, rec.?.start());
+        recording = .{ .io = init.io, .file = file };
+        recording.?.start();
     }
-    defer if (rec_file) |f| {
-        if (rec) |*r| record(&rec, r.finish(&game));
-        f.close(init.io);
-    };
+    defer if (recording) |*r| r.finish(&game);
     const blocks = overworld.terrain_blocks(&overworld.baked, &block_buf);
     var remote: control.Control = .{ .paused = opts.paused };
     var pad_reader: pad.Reader = .{};
@@ -312,7 +296,7 @@ pub fn main(init: std.process.Init) !void {
     var frame_clock: sim.debug.Clock = .{};
     var frame_last: ?f64 = null;
 
-    while (!renderer.poll() and !remote.quit and !game.quit) {
+    while (!renderer.poll() and !remote.quit and !game.windows.quit) {
         const view = renderer.view();
         const debug_key = renderer.key_down(input.debug_key);
         if (debug_key and !debug_key_was) {
@@ -329,7 +313,7 @@ pub fn main(init: std.process.Init) !void {
                 continue;
             }
             const v = remote_view(&game, look, view);
-            if (rec) |*r| record(&rec, r.command(line));
+            if (recording) |*r| r.command(line);
             if (remote.command(line, &game, v, &reply_buf)) |reply| c.reply(reply);
         };
 
@@ -348,11 +332,11 @@ pub fn main(init: std.process.Init) !void {
                 break;
             }
             const keys = input.sample(&renderer);
-            const ctx = pad.context(game.menu_open, game.bag_open, game.tree_open, game.cards_open);
+            const ctx = game.pad_context();
             const pads = pad_reader.sample(remote.pad orelse renderer.pad(), ctx, keys);
             look.pad_glyphs = pad_reader.device == .pad;
             const actions = keys.unionWith(pads).unionWith(remote.actions());
-            if (rec) |*r| record(&rec, r.tick(actions));
+            if (recording) |*r| r.tick(actions);
             game.step(actions);
             game.hear(&audio);
             sim.laps.lap(.ambience);
@@ -374,18 +358,11 @@ pub fn main(init: std.process.Init) !void {
             continue;
         }
         if (remote.probe_pending) renderer.request_probe();
-        // FIXME: building the frame (camera, shake, weather light, sprites, lights, the fx
-        // toggles: down to the engine.frame.Frame literal) is the scene's job inline in main: a
-        // scene.frame(game, look, view, fx) leaves main the loop and lets a test build a frame
-        const still = scene.camera(scene.focus(&game, look), view);
-        const jolt = scene.shake(&game);
-        const cam: [2]f32 = .{ still[0] + jolt[0], still[1] + jolt[1] };
-        const wx = game.weather();
-        const day = .{ sim.lighting.ambient(game.hour()), sim.lighting.sun(game.hour()) };
-        const lit = sim.weather.light(wx, game.tick, day[0], day[1]);
-        var sprites = scene.sprites(&sprite_buf, &game, look, cam, view, blocks, remote.stress);
-        sim.laps.lap(.scene);
+        const cam = scene.frame_cam(&game, look, view);
+        const load = stress.sprites(&stress_buf, remote.stress.sprites, cam, view);
+        var sprites = scene.sprites(&sprite_buf, &game, look, cam, view, blocks, load);
         if (remote.debug.on) {
+            sim.laps.lap(.scene);
             const paused: sim.debug.Clock = .{ .frame_ms = null };
             const clock = if (remote.paused) paused else frame_clock;
             const over = sprite_buf[sprites.len..];
@@ -393,31 +370,10 @@ pub fn main(init: std.process.Init) !void {
             sprites = sprite_buf[0 .. sprites.len + n];
             sim.laps.lap(.overlay);
         }
-        // FIXME: a second .scene lap right after the overlay's times nothing, while
-        // scene.lights below runs inside the frame literal and lands in .submit: lap once
-        // after the frame is built
+        const own = scene.lights(&light_buf, &game, look, cam, view);
+        const more = stress.lights(light_buf[own.len..], remote.stress.lights, cam, view);
+        const frame = scene.frame(&game, cam, sprites, light_buf[0 .. own.len + more], remote.fx);
         sim.laps.lap(.scene);
-        const frame: engine.frame.Frame = .{
-            .cam = cam,
-            .time = game.tick,
-            .palette = &palette.rgb,
-            .ramps = &art.ramps,
-            .glow = art.glow_mask,
-            .warm = &art.warm,
-            .clear_color = @backingInt(palette.Color.ink),
-            .sprites = sprites,
-            .ambient = lit.sky,
-            .sun = if (remote.fx.sun) lit.sun else .{ 0, 0, 0 },
-            .sun_shadow = sim.lighting.sun_shadow(game.hour()),
-            .lights = scene.lights(&light_buf, &game, look, cam, view, remote.stress),
-            .shadows = remote.fx.shadows,
-            .normals = remote.fx.normals,
-            .clouds = remote.fx.clouds,
-            .wind = remote.fx.wind,
-            .impact = remote.fx.impact and game.impact > 0,
-            .fog = wx.of(.fog),
-            .gust = wx.gusts(),
-        };
         renderer.render(frame) catch |err| crash(err);
         sim.laps.lap(.submit);
         sim.laps.end_frame(renderer.gpu_frame_ms());

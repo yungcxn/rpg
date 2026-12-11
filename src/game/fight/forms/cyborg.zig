@@ -65,8 +65,15 @@ pub fn charge_top(cap: u3) u16 {
     return charge_at[@max(cap, 1) - 1];
 }
 
-// FIXME: release and level_of_move count on level1..level5 standing in a row in Move by enum
-// arithmetic: a comptime assert beside them fails the build if a reorder breaks that
+// release and level_of_move count on level1..level5 standing in a row in Move
+comptime {
+    for (1..charge_levels + 1) |k| {
+        const name = std.fmt.comptimePrint("level{d}", .{k});
+        const at = @backingInt(@field(Move, name));
+        if (at != @backingInt(Move.level1) + k - 1) @compileError(name ++ " out of its row");
+    }
+}
+
 pub fn release(level: u3) Move {
     const k: u8 = std.math.clamp(level, 1, charge_levels) - 1;
     return @fromBackingInt(@intCast(@backingInt(Move.level1) + k));
@@ -87,7 +94,7 @@ pub fn rock_tier(level: u3) u2 {
 // of 2026-12-05: 14 px cubic, 22 quartic, 32 expo); quick and good on mobs like the relic.
 // Light chop then thrust; the heavy key thrusts, a second heavy chops; out of a roll, a run
 // and into an open mob the lance; no charge stance (the hold charges only cannon and punch)
-pub const beam_class: combat.Class = .{ .lights = 2, .mob_bonus = 1 };
+pub const beam_class: combat.Class = .{ .kind = .arm, .lights = 2, .mob_bonus = 1 };
 
 const Beam = struct {
     windup: u16,
@@ -174,11 +181,10 @@ fn thrust(b: Beam, more: u8) Spec {
         .reach = b.reach + 2,
         .sweep = 16,
         .step = 0,
-        .lance = b.lance * (1 + 0.25 * @as(f32, @floatFromInt(more))),
-        .ease = b.ease,
         .stamina = b.stamina + 6 + @as(f32, @floatFromInt(more)) * 12,
         .chain_from = windup + active + 2,
         .cancel_from = windup + active + 5,
+        .niche = .{ .lance = b.lance * (1 + 0.25 * @as(f32, @floatFromInt(more))), .ease = b.ease },
     };
 }
 
@@ -200,7 +206,7 @@ fn beam_moves(comptime b: Beam) struct {
     var roll = thrust(b, 0);
     roll.chain = .light1;
     var sprint = thrust(b, 0);
-    sprint.lance += 6;
+    sprint.niche.lance += 6;
     sprint.chain = .light1;
     var riposte = thrust(b, 1);
     riposte.invulnerable = true;
@@ -221,7 +227,7 @@ fn beam_moves(comptime b: Beam) struct {
 // the cannon: the shot leaves as the muzzle has opened (the page's open frames at 50 ms:
 // 2, 2, 3, 3, 4), the recoil holds longer each level; free (no stamina, no mana), it
 // costs the form's gauge only by time
-pub const cannon_class: combat.Class = .{ .released = true };
+pub const cannon_class: combat.Class = .{ .kind = .arm, .released = true };
 pub const cannon = blk: {
     var out: struct {
         level1: Spec,
@@ -251,7 +257,7 @@ pub const cannon = blk: {
 
 // the punch: a wind up, then the fist lunges `lance` px (the page's lunge 10 to 54 px over 2
 // to 6 frames at 50 ms), eased out; it hits harder and reaches further each level
-pub const punch_class: combat.Class = .{ .released = true };
+pub const punch_class: combat.Class = .{ .kind = .arm, .released = true };
 pub const punch = blk: {
     var out: @TypeOf(cannon) = undefined;
     const lunge = [charge_levels]f32{ 10, 18, 28, 40, 54 };
@@ -272,10 +278,9 @@ pub const punch = blk: {
             .reach = 16 + 2 * @as(f32, @floatFromInt(k)),
             .sweep = 18 + 2 * @as(f32, @floatFromInt(k)),
             .step = 0,
-            .lance = lunge[k],
-            .ease = .quart,
             .stamina = stamina[k],
             .cancel_from = windup[k] + lunge_ticks[k] + recover[k] / 2,
+            .niche = .{ .lance = lunge[k], .ease = .quart },
         };
     }
     break :blk out;
@@ -355,7 +360,7 @@ test "the saber's level picks its blade; levels differ in far more than color" {
             const hi = combat.spec(b, m);
             try t.expect(hi.damage > lo.damage and hi.poise > lo.poise and hi.reach > lo.reach);
         }
-        try t.expect(combat.spec(b, .light2).lance > combat.spec(a, .light2).lance);
+        try t.expect(combat.spec(b, .light2).niche.lance > combat.spec(a, .light2).niche.lance);
     }
 }
 
@@ -368,7 +373,7 @@ test "cannon and punch: each level hits harder; the punch lunges, the cannon rec
             try t.expect(combat.spec(w, hi).damage > combat.spec(w, lo).damage);
             try t.expect(combat.spec(w, hi).poise > combat.spec(w, lo).poise);
         }
-        try t.expect(combat.spec(.punch, hi).lance > combat.spec(.punch, lo).lance);
+        try t.expect(combat.spec(.punch, hi).niche.lance > combat.spec(.punch, lo).niche.lance);
         try t.expect(combat.spec(.cannon, hi).recover > combat.spec(.cannon, lo).recover);
     }
     for (1..6) |k| {

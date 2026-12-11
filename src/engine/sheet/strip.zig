@@ -5,7 +5,36 @@ const engine_frame = @import("../frame.zig");
 
 const Cell = engine_frame.Cell;
 
-pub const Dir = enum(u2) { down, up, right, left };
+pub const Dir = enum(u2) {
+    down,
+    up,
+    right,
+    left,
+
+    /// a unit step the way it faces
+    pub fn ahead(d: Dir) @Vector(2, f32) {
+        return switch (d) {
+            .down => .{ 0, 1 },
+            .up => .{ 0, -1 },
+            .right => .{ 1, 0 },
+            .left => .{ -1, 0 },
+        };
+    }
+
+    pub fn angle(d: Dir) f32 {
+        const v = d.ahead();
+        return std.math.atan2(v[1], v[0]);
+    }
+
+    pub fn opposite(d: Dir) Dir {
+        return switch (d) {
+            .down => .up,
+            .up => .down,
+            .right => .left,
+            .left => .right,
+        };
+    }
+};
 
 /// the facing a direction vector shows: its larger axis
 pub fn facing(v: [2]f32) Dir {
@@ -98,6 +127,17 @@ pub fn beat_at(beats: []const Beat, tick: u32) usize {
         if (tick < end) return i;
     }
     return beats.len - 1;
+}
+
+/// the step of a chain of timed steps a tick falls in, each `lengths[k]` ticks long; the last
+/// holds past the end
+pub fn step_at(comptime Step: type, steps: []const Step, lengths: []const u32, tick: u32) Step {
+    var end: u32 = 0;
+    for (steps[0 .. steps.len - 1], lengths[0 .. steps.len - 1]) |s, n| {
+        end += n;
+        if (tick < end) return s;
+    }
+    return steps[steps.len - 1];
 }
 
 // the tick a beat starts on

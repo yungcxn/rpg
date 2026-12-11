@@ -1,37 +1,30 @@
-//! the collie as a sprite: its frames by what it does, and its sounds
-// FIXME: stale since the sounds moved to mobs/mobs/sounds.zig: collie, crab and banger say
-// "and its sounds" in their headers, import sfx unused, and collie and crab import themselves;
-// and the CollieMove and CrabMove enums (what mobs.pick means) live in that sounds file,
-// where the mob rows should own them
+//! the collie as a sprite: its frames by what it does
 
 const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
-const mobs_mod = @import("../../entities/mobs/Mobs.zig");
-const sfx = @import("../../audio/sfx.zig");
+const mob = @import("../../entities/mobs/Mobs.zig");
 const timings = @import("../timings.zig");
 const sounds = @import("../../entities/mobs/cues.zig");
-const collie = @import("collie.zig");
-const Dir = art.Dir;
 const tile_px = art.tile_px;
 
 const run_ticks = sounds.collie_run_ticks;
 const gallop_ticks = 3;
 
 comptime {
-    const a = mobs_mod.kinds.get(.collie).attacks;
+    const a = mob.kinds.get(.collie).attacks;
     if (a.len != 2 or !a[0].parry or a[1].parry) {
         @compileError("Move no longer matches the collie row's attacks");
     }
 }
 
-pub const Move = sounds.CollieMove;
+pub const Move = @import("../../entities/mobs/kinds.zig").CollieMove;
 
 pub const on_feet = timings.feet_cells(&.{}, &.{
     art.collie.trot,    art.collie.crouch, art.collie.nip, art.collie.drive, art.collie.hurt,
     art.collie.whistle,
 });
 
-pub fn lamp_open(mobs: *const mobs_mod.Mobs, i: usize) bool {
+pub fn lamp_open(mobs: *const mob.Mobs, i: usize) bool {
     return mobs.kind[i] == .collie and mobs.quiet and mobs.state[i] == .patrol;
 }
 
@@ -41,7 +34,7 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
     const dir = art.facing(mobs.face[i]);
     const tick = game.tick;
     const move: Move = @fromBackingInt(@intCast(mobs.pick[i]));
-    const blink = (mobs_mod.call_ticks -| mobs.timer[i]) / timings.call_blink_ticks % 2;
+    const blink = (mob.call_ticks -| mobs.timer[i]) / timings.call_blink_ticks % 2;
     const gallop = tick / gallop_ticks % 2;
     const anim: art.Strip, const frame: u32 = switch (mobs.state[i]) {
         .patrol => if (lamp_open(mobs, i) and !mobs.walked[i])

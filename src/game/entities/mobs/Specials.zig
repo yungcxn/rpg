@@ -1,6 +1,5 @@
 //! the mobs' specialties over the mob table: lawn, roll, fetch, turn and tripod legs
 
-const std = @import("std");
 const grid = @import("../../world/overworld/grid.zig");
 const vec = @import("engine").vec;
 const Vec2 = @import("engine").vec.Vec2;

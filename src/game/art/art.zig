@@ -140,12 +140,6 @@ pub const props = ground_file.props;
 pub const flora = ground_file.flora;
 pub const blooms = ground_file.blooms;
 
-// FIXME: the debug view's line cells are dev/debug.zig's own: there, beside its other cells
-pub fn debug_line(c: palette.Color, down: bool) u32 {
-    const first: u8 = if (down) 80 else 64;
-    return cell(first + @backingInt(c), 2);
-}
-
 test "sheet header and emptiness" {
     try std.testing.expectEqual(@as(u32, 416), sheet.w);
     // the drawn 2560 rows, then the blade pack's (kb/blade-atlas.txt), in the u8 tile range
@@ -213,17 +207,6 @@ test "every face draws every glyph, every ui piece is drawn" {
     for (font.upright, font.bold) |u, b| {
         try std.testing.expect(u >= 1 and u <= 5 and b > u and b <= 7);
     }
-}
-
-test "the debug lines: 16 px of one color along the cell's top or left, the rest clear" {
-    for (1..16) |c| for ([_]bool{ false, true }) |down| {
-        const at: Cell = @bitCast(debug_line(@fromBackingInt(@as(u4, @intCast(c))), down));
-        for (0..tile_px) |y| for (0..tile_px) |x| {
-            const on = if (down) x == 0 else y == 0;
-            const px = pixel(@as(usize, at.tx) * tile_px + x, @as(usize, at.ty) * tile_px + y);
-            try std.testing.expectEqual(if (on) c else 0, px);
-        };
-    };
 }
 
 test "the beam chunks: px k of a chunk rising r at its offset, the rest clear" {

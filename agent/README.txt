@@ -89,7 +89,9 @@ playbooks/verify.txt before it counts as done: lean wherever zig tests do not ho
 input), a walk (tests/walks/) or comptime only for finite logic walked whole.
 
 play: zig build run is a debug build (vulkan validation layers on, safety checks); the user
-always plays zig build run -Doptimize=ReleaseFast (kb/perf.txt build time decisions).
+always plays zig build run -Doptimize=ReleaseFast (kb/perf.txt build time decisions). The
+default starts with every item, enhancer, heart and form; -Ddev-start=false starts bare (a
+player release).
 
 gates (all green before done): zig run agent/tools/gate.zig
 - runs in parallel, each step only when its inputs changed: zig build install test-quick (no
@@ -153,8 +155,8 @@ build px -- <cmd>), sound/ (refsound zig run, loud zig build loud).
   agent/reference/sounds.txt (committed), files agent/reference/sounds/ (ignored).
 - textlint: lines over 100 cols, markdown in agent docs, merge markers, the //! line of every
   .zig file; exit 1 on hits.
-- layers: src/game imports run one way by folder rank (kb/design/dev.txt game folders); a gate
-  step, exit 1 on an import above its rank.
+- layers: src/game imports run one way by folder rank (kb/design/dev.txt game folders), and no
+  file in src keeps an unused top level alias; a gate step, exit 1 on either.
 - ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless]
   [--offscreen] [--size WxH] [--arg x] builds (zig build install), starts the game paused,
   checks exit and validation log (playbooks/ctl.txt). --offscreen: the real gpu, no

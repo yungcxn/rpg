@@ -1,72 +1,8 @@
 //! scripted play over the control socket: the command set, one reply line each
-
-//   state                 one line of game state, the nearest awake mob's fields last
-//   hold <action..>       keep actions pressed (up down left right run roll interact attack
-//                         heavy parry spell swap morph item bag)
-//   release [action..]    let go of the given actions, or all
-//   tap <action..>        press for one tick, queued: taps run in order, a release tick between
-//                         two taps that share an action
-//   pad [off|<button|axis=v>..]  plug in a fake pad holding these buttons (cross circle
-//                         square triangle l1 r1 share options ps l3 r3 dpad_up dpad_right
-//                         dpad_down dpad_left), the rest up, axes at v (lx ly rx ry -1..1,
-//                         l2 r2 0..1) or rest; `pad off` pulls it out (a real one counts again)
-//   step <n>              advance n ticks (real time in a window, at once without), then reply
-//                         with state
-//   pause | resume        stop or continue free running ticks
-//   tp <tx> <ty>          move the player to a tile
-//   clock <hour>          set the time of day, 0 to 24
-//   weather <clear|rain|storm|fog|windy> [strength 0..1] | weather auto
-//                         force the weather (full strength by default) or give it back to
-//                         the day's own
-//   give <item> [n]       put an item into the inventory (lantern apple), left items in hand
-//   scariness <1..3>      own the werewolf's scariness upgrades up to that level (the look)
-//   node <name> [off]     own a skill tree node (red_eyes ..: tree.Node tags), off drops it
-//   cards <all|none|name..>  own every card, none (worn ones come off), or add the named
-//                         ones (slow_soul short_fuse ..: the Card tags)
-//   wear <card> [slot]    own and wear that card in slot 0..2 (0 by default), anywhere
-//   hit <half_hearts> [dx dy]  a mob's hit on the player from dx, dy px off its feet
-//                         (8 0 by default), as a lunge lands it: worn cards may take it
-//   level <class> <1-3>  a class's blade level: owns its twig's nodes up to it, none past
-//   weapon <class>        the right hand holds that class now, one the bag cannot hold yet too
-//                         (combat.Weapon tags: review captures of a class before its bag slot)
-//   form <human|wolf|cyborg|vampire>  the player is that form at once (the morph key changes
-//                         by the rules, with the gauge and the change; this is for play and
-//                         tests)
-//   fresh                 a new game as a player starts it: no dev items, no rings or scrolls
-//   dev                   a new game as zig build run starts it (Game.init: the dev start);
-//                         a recording opens with it so the replay starts where the play did
-//   mob <i> <state> <ticks> [attack]  put mob i into a state for that many ticks, in
-//                         its attack k (mobs.KindRow.attack), down: no hp left; it goes
-//                         on by its own rules (review pages, frame tests)
-//   kind <i> <kind> [hp]   mob i becomes that kind where it stands (review captures of a
-//                         kind no world places yet), with its row's hp or the given
-//   cloud <kind> <tx> <ty> [amount]  more of a cloud kind (Clouds.Kind: smoke dust mist chaff
-//                         scent musk) on a tile, 15 by default (review captures, tests)
-//   perf [frames|off]  cost per system: frames runs that many unpaced frames (a tick, scene and
-//                      render each) then replies one line avg/max ms per part; none: the line now
-//   stress <sprites> <lights>  extra render load spread over the view (perf tests)
-//   fx <shadows|normals|sun|clouds|wind|impact> <on|off>  switch an effect, for comparing
-//                         frames
-//   debug [on|off|all|actors|world]  the debug view (F3, debug.zig): on (the last layer,
-//                         `debug` alone too), off, or on with that layer
-//   probe                 stats of the next rendered frame (live game only): palette %,
-//                         brightness overall, center, sides, % changed, center change
-//                         since the last probe, gpu ms
-//   shot <path>           probe, and write the frame as a ppm image (works with the window
-//                         hidden: the game copies it, not the window manager)
-//   golden <name>         probe, and hold the frame against tests/golden/img/<name>.png
-//                         and its render input against tests/golden/frames/<name>.bin
-//                         (headless runs on lavapipe only, `rpg --bless` rewrites both)
-//   replay                every capture in tests/golden/frames rendered alone against its
-//                         golden image (headless only; main.zig runs it, not `command`)
-//   expect <k=v|k<n|k>n..> check fields of the state line or the last probe, ok or fail
-//   quit                  close the game
-// FIXME: the command set is kept four times: this header, the help string, the 280 line
-// if eql chain in command() and Recorder.sim_commands (a test keeps two of them in step). One
-// comptime table of (name, usage, changes the sim, handler fn) gives the help, this text and
-// the recorder's list, and command() becomes a lookup; the file (922 lines) then splits by
-// command group
+// the commands, their usage and which change the sim: `commands` below; `help` lists them
 const std = @import("std");
+const stress_load = @import("stress.zig");
+const card_info = @import("../player/cards/info.zig");
 const controls = @import("../input/controls.zig");
 const Game = @import("../Game.zig");
 const combat = @import("../fight/combat.zig");
@@ -77,19 +13,12 @@ const weather = @import("../world/weather.zig");
 const engine_input = @import("engine").input;
 const debug = @import("debug.zig");
 const laps = @import("../Game/laps.zig");
-const Player = @import("../player/Player.zig");
-const Tree = @import("../player/tree.zig");
 const Clouds = @import("../world/Clouds.zig");
-
-pub const help = "cmds: state hold release tap pad step pause resume tp clock weather stress fx " ++
-    "debug probe perf " ++
-    "give scariness node cards wear hit status level weapon form cloud fresh dev mob kind " ++
-    "shot " ++
-    "golden replay " ++
-    "expect " ++
-    "quit; " ++
-    "actions: up down left right run roll interact attack heavy parry spell swap morph " ++
-    "item bag";
+const input_cmds = @import("control/input.zig");
+const world_cmds = @import("control/world.zig");
+const player_cmds = @import("control/player.zig");
+const mobs_cmds = @import("control/mobs.zig");
+const frames_cmds = @import("control/frames.zig");
 
 pub const max_taps = 16;
 
@@ -106,16 +35,7 @@ pub fn script_command(raw: []const u8) ?[]const u8 {
     return line;
 }
 
-// light and scene effects, all on in normal play
-pub const Fx = struct {
-    shadows: bool = true,
-    normals: bool = true,
-    sun: bool = true,
-    clouds: bool = true,
-    wind: bool = true,
-    // impact frames on big hits (off for photosensitive players and frame tests)
-    impact: bool = true,
-};
+pub const Fx = scene.Fx;
 
 pub const tick_seconds = 1.0 / @as(f64, Game.ticks_per_second);
 pub const max_catchup_ticks = 5;
@@ -143,7 +63,7 @@ pub const Control = struct {
     // `golden`: hold the probed frame against this golden image once it arrives
     golden_name: [64]u8 = undefined,
     golden_len: usize = 0,
-    stress: scene.Stress = .{},
+    stress: stress_load.Stress = .{},
     fx: Fx = .{},
     debug: debug.Toggle = .{},
     probe_buf: [max_state]u8 = undefined,
@@ -218,284 +138,12 @@ pub const Control = struct {
     pub fn command(self: *Control, line: []const u8, game: *Game, v: View, buf: []u8) ?[]const u8 {
         var it = std.mem.tokenizeScalar(u8, line, ' ');
         const cmd = it.next() orelse return "err empty";
-        if (eql(cmd, "state")) return state_line(game, self, v, buf);
-        if (eql(cmd, "hold") or eql(cmd, "tap") or eql(cmd, "release")) {
-            const is_tap = eql(cmd, "tap");
-            const set: ?*controls.Actions = if (eql(cmd, "hold")) &self.held else null;
-            var tap: controls.Actions = .empty;
-            var any = false;
-            while (it.next()) |name| {
-                any = true;
-                const a = controls.parse(name) orelse
-                    return fmt(buf, "err unknown action {s}", .{name});
-                if (is_tap) tap.insert(a) else if (set) |s| s.insert(a) else self.held.remove(a);
-            }
-            if (is_tap and any) {
-                if (self.taps_len == max_taps) return "err tap queue full";
-                self.taps[self.taps_len] = tap;
-                self.taps_len += 1;
-            }
-            if (set == null and !any) self.held = .empty;
-            return "ok";
-        }
-        if (eql(cmd, "pad")) {
-            var p: engine_input.Pad = .{};
-            while (it.next()) |word| {
-                if (eql(word, "off")) {
-                    self.pad = null;
-                    return "ok";
-                }
-                if (std.mem.indexOfScalar(u8, word, '=')) |at| {
-                    const axis = std.meta.stringToEnum(engine_input.PadAxis, word[0..at]) orelse
-                        return fmt(buf, "err unknown axis {s}", .{word[0..at]});
-                    const val = std.fmt.parseFloat(f32, word[at + 1 ..]) catch
-                        return "err bad axis value";
-                    if (std.math.isNan(val)) return "err bad axis value";
-                    const lo: f32 = if (axis == .l2 or axis == .r2) 0 else -1;
-                    p.axes.set(axis, std.math.clamp(val, lo, 1));
-                } else {
-                    const b = std.meta.stringToEnum(engine_input.PadButton, word) orelse
-                        return fmt(buf, "err unknown pad button {s}", .{word});
-                    p.buttons.insert(b);
-                }
-            }
-            self.pad = p;
-            return "ok";
-        }
-        if (eql(cmd, "step")) {
-            const n = std.fmt.parseInt(u32, it.next() orelse "1", 10) catch return "err bad count";
-            if (n == 0) return state_line(game, self, v, buf);
-            self.steps_left = n;
-            return null;
-        }
-        if (eql(cmd, "pause")) {
-            self.paused = true;
-            return "ok";
-        }
-        if (eql(cmd, "resume")) {
-            self.paused = false;
-            return "ok";
-        }
-        if (eql(cmd, "tp")) {
-            const x = std.fmt.parseInt(i32, it.next() orelse "", 10) catch return "err bad x";
-            const y = std.fmt.parseInt(i32, it.next() orelse "", 10) catch return "err bad y";
-            game.teleport(x, y);
-            return "ok";
-        }
-        if (eql(cmd, "clock")) {
-            const h = std.fmt.parseFloat(f32, it.next() orelse "") catch return "err bad hour";
-            game.set_hour(h);
-            return "ok";
-        }
-        if (eql(cmd, "weather")) {
-            const name = it.next() orelse "";
-            if (eql(name, "auto")) {
-                game.weather_forced = null;
-                return "ok";
-            }
-            const kind = std.meta.stringToEnum(weather.Kind, name) orelse
-                return "err weather clear rain storm fog windy auto";
-            const s = std.fmt.parseFloat(f32, it.next() orelse "1") catch
-                return "err bad strength";
-            game.weather_forced = .{ .kind = kind, .strength = std.math.clamp(s, 0, 1) };
-            return "ok";
-        }
-        if (eql(cmd, "give")) {
-            const name = it.next() orelse "";
-            const item = std.meta.stringToEnum(items.Item, name) orelse return "err no such item";
-            const n = std.fmt.parseInt(u8, it.next() orelse "1", 10) catch return "err bad count";
-            if (!game.inventory.add(item, n)) return "err the bag is full";
-            if (game.inventory.held() != item) game.inventory.put_left(item);
-            return "ok";
-        }
-        if (eql(cmd, "scariness")) {
-            const n = std.fmt.parseInt(u8, it.next() orelse "", 10) catch return "err bad level";
-            if (n < 1 or n > 3) return "err level 1 to 3";
-            game.tree.owned.setPresent(.scariness_2, n >= 2);
-            game.tree.owned.setPresent(.scariness_3, n >= 3);
-            return "ok";
-        }
-        if (eql(cmd, "node")) {
-            const node = std.meta.stringToEnum(Tree.Node, it.next() orelse "") orelse
-                return "err no such node";
-            const off = std.mem.eql(u8, it.next() orelse "", "off");
-            game.tree.owned.setPresent(node, !off);
-            return "ok";
-        }
-        if (eql(cmd, "cards")) return own_cards(&game.cards, &it);
-        if (eql(cmd, "wear")) return wear_card(&game.cards, &it);
-        if (eql(cmd, "hit")) {
-            const n = std.fmt.parseInt(u8, it.next() orelse "", 10) catch return "err bad hit";
-            const dx = std.fmt.parseFloat(f32, it.next() orelse "8") catch return "err bad dx";
-            const dy = std.fmt.parseFloat(f32, it.next() orelse "0") catch return "err bad dy";
-            const f = game.player.feet_middle();
-            game.mob_hit(n, .{ f[0] + dx, f[1] + dy });
-            return "ok";
-        }
-        if (eql(cmd, "weapon")) {
-            const w = std.meta.stringToEnum(combat.Weapon, it.next() orelse "") orelse
-                return "err no such class";
-            game.player.weapon = w;
-            return "ok";
-        }
-        if (eql(cmd, "level")) {
-            const class = std.meta.stringToEnum(combat.Weapon, it.next() orelse "") orelse
-                return "err no such class";
-            if (Tree.twigs.get(class) == null) return "err no levels";
-            const n = std.fmt.parseInt(u2, it.next() orelse "", 10) catch return "err bad level";
-            if (n == 0) return "err levels 1 to 3";
-            game.tree.set_blade_level(class, n);
-            return "ok";
-        }
-        if (eql(cmd, "status")) {
-            const i = std.fmt.parseInt(usize, it.next() orelse "", 10) catch return "err bad mob";
-            if (i >= game.mobs.n) return "err no such mob";
-            const kind = std.meta.stringToEnum(Game.Status.Kind, it.next() orelse "") orelse
-                return "err no such status";
-            const n = std.fmt.parseInt(u8, it.next() orelse "1", 10) catch return "err bad count";
-            const c = Game.Status.Carrier.mob(i);
-            const max = Game.Status.max_for(game.mobs.kind[i], kind);
-            for (0..n) |_| game.statuses.add(c, kind, Game.Status.rules.get(kind).ticks, max);
-            return "ok";
-        }
-        if (eql(cmd, "form")) {
-            const form = std.meta.stringToEnum(Player.FormId, it.next() orelse "") orelse
-                return "err no such form";
-            game.player.form = form;
-            return "ok";
-        }
-        if (eql(cmd, "fresh")) {
-            game.* = Game.init_plain(game.world);
-            return "ok";
-        }
-        if (eql(cmd, "dev")) {
-            game.* = Game.init(game.world);
-            return "ok";
-        }
-        if (eql(cmd, "mob")) {
-            const r = &game.mobs;
-            const i = std.fmt.parseInt(usize, it.next() orelse "", 10) catch return "err bad mob";
-            if (i >= r.n) return "err no such mob";
-            const s = std.meta.stringToEnum(@TypeOf(r.state[0]), it.next() orelse "") orelse
-                return "err bad state";
-            const ticks = std.fmt.parseInt(u16, it.next() orelse "", 10) catch
-                return "err bad ticks";
-            const k = std.fmt.parseInt(u8, it.next() orelse "0", 10) catch
-                return "err bad attack";
-            const row = r.row(i);
-            if (k >= row.attacks.len + @intFromBool(row.guard != null)) return "err no such attack";
-            r.state[i] = s;
-            r.timer[i] = ticks;
-            r.pick[i] = k;
-            r.aim[i] = .{ 0, 0 };
-            r.hp[i] = if (s == .down) 0 else @max(r.hp[i], 1);
-            return "ok";
-        }
-        if (eql(cmd, "cloud")) {
-            const kind = std.meta.stringToEnum(Clouds.Kind, it.next() orelse "") orelse
-                return "err bad cloud kind";
-            const tx = std.fmt.parseInt(i32, it.next() orelse "", 10) catch return "err bad tx";
-            const ty = std.fmt.parseInt(i32, it.next() orelse "", 10) catch return "err bad ty";
-            const amount = std.fmt.parseInt(u4, it.next() orelse "15", 10) catch
-                return "err bad amount";
-            const mid = [2]f32{ @floatFromInt(tx * 16 + 8), @floatFromInt(ty * 16 + 8) };
-            game.clouds.add(&game.world.cover, kind, mid, amount);
-            return "ok";
-        }
-        if (eql(cmd, "kind")) {
-            const r = &game.mobs;
-            const i = std.fmt.parseInt(usize, it.next() orelse "", 10) catch return "err bad mob";
-            if (i >= r.n) return "err no such mob";
-            const k = std.meta.stringToEnum(@TypeOf(r.kind[0]), it.next() orelse "") orelse
-                return "err bad kind";
-            r.kind[i] = k;
-            r.join_tables(i);
-            r.hp[i] = if (it.next()) |hp| std.fmt.parseInt(u8, hp, 10) catch
-                return "err bad hp" else r.row(i).hp;
-            r.poise[i] = r.row(i).poise;
-            r.state[i] = .patrol;
-            r.timer[i] = 0;
-            return "ok";
-        }
-        if (eql(cmd, "stress")) {
-            const sprites = std.fmt.parseInt(u32, it.next() orelse "", 10) catch
-                return "err bad sprite count";
-            const lights = std.fmt.parseInt(u32, it.next() orelse "0", 10) catch
-                return "err bad light count";
-            self.stress = .{ .sprites = sprites, .lights = lights };
-            return "ok";
-        }
-        if (eql(cmd, "fx")) {
-            const what = it.next() orelse "";
-            const state_word = it.next() orelse "";
-            const on = eql(state_word, "on");
-            if (!on and !eql(state_word, "off")) return "err fx needs on or off";
-            inline for (comptime std.meta.fieldNames(Fx)) |name| if (eql(what, name)) {
-                @field(self.fx, name) = on;
-                return "ok";
-            };
-            return "err fx shadows normals sun clouds wind impact";
-        }
-        if (eql(cmd, "debug")) {
-            const word = it.next() orelse "on";
-            if (eql(word, "on") or eql(word, "off")) {
-                self.debug.on = eql(word, "on");
-                return "ok";
-            }
-            const layer = std.meta.stringToEnum(debug.Layer, word) orelse
-                return "err debug on off all actors world";
-            self.debug = .{ .on = true, .layer = layer };
-            return "ok";
-        }
-        if (eql(cmd, "perf")) {
-            const word = it.next() orelse return laps.line(&self.perf_buf);
-            if (eql(word, "off")) {
-                self.perf_on = false;
-                return "ok";
-            }
-            self.perf_left = std.fmt.parseInt(u32, word, 10) catch return "err perf frames|off";
-            if (self.perf_left == 0) return "err perf frames|off";
-            self.perf_on = true;
-            laps.laps.reset();
-            return null;
-        }
-        if (eql(cmd, "probe")) {
-            self.probe_pending = true;
-            return null;
-        }
-        if (eql(cmd, "shot")) {
-            const path = it.next() orelse return "err shot needs a path";
-            if (path.len > self.shot_path.len) return "err path too long";
-            @memcpy(self.shot_path[0..path.len], path);
-            self.shot_len = path.len;
-            self.probe_pending = true;
-            return null;
-        }
-        if (eql(cmd, "golden")) {
-            const name = it.next() orelse return "err golden needs a name";
-            if (name.len > self.golden_name.len) return "err name too long";
-            for (name) |ch| if (!std.ascii.isAlphanumeric(ch) and ch != '_')
-                return "err golden names are letters, digits and _";
-            @memcpy(self.golden_name[0..name.len], name);
-            self.golden_len = name.len;
-            self.probe_pending = true;
-            return null;
-        }
-        if (eql(cmd, "expect")) {
-            var state_buf: [max_state]u8 = undefined;
-            const probe_line = self.probe_buf[0..self.probe_len];
-            return expect(&it, state_line(game, self, v, &state_buf), probe_line, buf);
-        }
-        if (eql(cmd, "quit")) {
-            self.quit = true;
-            return "bye";
-        }
-        if (eql(cmd, "help")) return help;
+        for (commands) |c| if (eql(c.name, cmd)) return c.run(self, cmd, &it, game, v, buf);
         return fmt(buf, "err unknown command {s}; {s}", .{ cmd, help });
     }
 };
 
-const max_state = 384;
+pub const max_state = 384;
 
 // space separated key=value fields, the keys `expect` can check
 pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u8 {
@@ -516,9 +164,9 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
         p.mode,
         p.move,
         p.weapon,
-        game.mana,
+        game.vitals.mana,
         @intFromBool(p.form == .wolf),
-        game.wolf_time,
+        game.vitals.wolf_time,
         p.frame(),
         v.cam[0],
         v.cam[1],
@@ -529,8 +177,8 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
         if (game.talk) |t| @as(i32, t.page) else -1,
         if (game.inventory.held()) |h| @tagName(h) else "-",
         game.inventory.len,
-        game.health,
-        game.stamina,
+        game.vitals.health,
+        game.vitals.stamina,
     });
 }
 
@@ -564,7 +212,7 @@ fn nearest_awake_mob(game: *const Game) ?usize {
 }
 
 // each wanted field is `key=text` (exact), `key<number` or `key>number`
-fn expect(
+pub fn expect(
     wants: *std.mem.TokenIterator(u8, .scalar),
     st: []const u8,
     probe_line: []const u8,
@@ -600,15 +248,15 @@ fn field(st: []const u8, key: []const u8) ?[]const u8 {
     return null;
 }
 
-fn fmt(buf: []u8, comptime format: []const u8, args: anytype) []const u8 {
+pub fn fmt(buf: []u8, comptime format: []const u8, args: anytype) []const u8 {
     return std.fmt.bufPrint(buf, format, args) catch "err reply too long";
 }
 
-fn eql(a: []const u8, b: []const u8) bool {
+pub fn eql(a: []const u8, b: []const u8) bool {
     return std.mem.eql(u8, a, b);
 }
 
-fn own_cards(cards: *Game.Cards, it: *std.mem.TokenIterator(u8, .scalar)) []const u8 {
+pub fn own_cards(cards: *Game.Cards, it: *std.mem.TokenIterator(u8, .scalar)) []const u8 {
     const first = it.peek() orelse return "err cards all, none or card names";
     if (eql(first, "all")) {
         cards.owned = Game.Cards.full();
@@ -620,15 +268,15 @@ fn own_cards(cards: *Game.Cards, it: *std.mem.TokenIterator(u8, .scalar)) []cons
     }
     var named: Game.Cards.Set = .empty;
     while (it.next()) |name| {
-        named.insert(std.meta.stringToEnum(Game.Cards.Card, name) orelse return "err no such card");
+        named.insert(std.meta.stringToEnum(card_info.Card, name) orelse return "err no such card");
     }
     cards.owned.setUnion(named);
     return "ok";
 }
 
-fn wear_card(cards: *Game.Cards, it: *std.mem.TokenIterator(u8, .scalar)) []const u8 {
+pub fn wear_card(cards: *Game.Cards, it: *std.mem.TokenIterator(u8, .scalar)) []const u8 {
     const name = it.next() orelse return "err wear <card> [slot]";
-    const card = std.meta.stringToEnum(Game.Cards.Card, name) orelse return "err no such card";
+    const card = std.meta.stringToEnum(card_info.Card, name) orelse return "err no such card";
     const slot = std.fmt.parseInt(u8, it.next() orelse "0", 10) catch return "err slot 0..2";
     cards.owned.insert(card);
     return switch (cards.wear(card, slot, true)) {
@@ -646,15 +294,15 @@ test "wear puts a card on a slot anywhere, hit lands a mob's hit; bad words chan
     var buf: [512]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
     try t.expectEqualStrings("ok", c.command("wear ring_true 2", &g, v, &buf).?);
-    try t.expectEqual(@as(?Game.Cards.Card, .ring_true), g.cards.worn[2]);
+    try t.expectEqual(@as(?card_info.Card, .ring_true), g.cards.worn[2]);
     try t.expectEqualStrings("ok", c.command("wear slow_soul", &g, v, &buf).?);
-    try t.expectEqual(@as(?Game.Cards.Card, .slow_soul), g.cards.worn[0]);
+    try t.expectEqual(@as(?card_info.Card, .slow_soul), g.cards.worn[0]);
     try t.expect(std.mem.startsWith(u8, c.command("wear joker", &g, v, &buf).?, "err"));
     try t.expect(std.mem.startsWith(u8, c.command("wear haki 3", &g, v, &buf).?, "err"));
     try t.expectEqual(@as(u8, 2), g.cards.worn_count());
-    const hp = g.health;
+    const hp = g.vitals.health;
     try t.expectEqualStrings("ok", c.command("hit 2 -10 0", &g, v, &buf).?);
-    try t.expectEqual(hp - 2, g.health);
+    try t.expectEqual(hp - 2, g.vitals.health);
     try t.expect(g.player.knock[0] > 0);
     try t.expect(std.mem.startsWith(u8, c.command("hit x", &g, v, &buf).?, "err"));
 }
@@ -691,8 +339,8 @@ test "cards owns every card, none, or the named ones; a bad name changes nothing
     _ = g.cards.wear(.short_fuse, 0, true);
     g.cards.fire(.short_fuse);
     try t.expectEqualStrings("ok", c.command("cards all", &g, v, &buf).?);
-    try t.expectEqual(Game.Cards.count, g.cards.owned.count());
-    try t.expectEqual(@as(?Game.Cards.Card, .short_fuse), g.cards.worn[0]);
+    try t.expectEqual(card_info.count, g.cards.owned.count());
+    try t.expectEqual(@as(?card_info.Card, .short_fuse), g.cards.worn[0]);
     try t.expectEqualStrings("ok", c.command("cards none", &g, v, &buf).?);
     try t.expectEqual(@as(u8, 0), g.cards.worn_count());
     try t.expectEqual(@as(usize, 0), g.cards.down.count());
@@ -927,4 +575,268 @@ test "a window keeps real time: ticks follow the elapsed seconds, capped" {
     try t.expectEqual(@as(u32, max_catchup_ticks), c.due_ticks(&pending, 10, false));
     c.paused = false;
     try t.expectEqual(@as(u32, 0), c.due_ticks(&pending, 0, true));
+}
+
+pub const Args = std.mem.TokenIterator(u8, .scalar);
+const Handler = *const fn (*Control, []const u8, *Args, *Game, View, []u8) ?[]const u8;
+
+/// a ctl command: its name, its usage line, whether it changes the sim (a recording keeps those)
+pub const Command = struct {
+    name: []const u8,
+    usage: []const u8,
+    sim: bool = false,
+    // it moves the player to another place or hour (a runner's loudness stretch ends)
+    scene: bool = false,
+    run: Handler,
+};
+
+/// every command, the one place they are listed (help, the recorder, the lookup)
+pub const commands = [_]Command{
+    .{
+        .name = "state",
+        .usage = "state one line of game state, the nearest awake mob's fields last",
+        .run = input_cmds.cmd_state,
+    },
+    .{
+        .name = "hold",
+        .usage = "hold <action..> keep actions pressed (up down left right run roll interact " ++
+            "attack heavy parry spell swap morph item bag)",
+        .run = input_cmds.cmd_hold,
+    },
+    .{
+        .name = "tap",
+        .usage = "tap <action..> press for one tick, queued: taps run in order, a release tick " ++
+            "between two taps that share an action",
+        .run = input_cmds.cmd_hold,
+    },
+    .{
+        .name = "release",
+        .usage = "release [action..] let go of the given actions, or all",
+        .run = input_cmds.cmd_hold,
+    },
+    .{
+        .name = "pad",
+        .usage = "pad [off|<button|axis=v>..] plug in a fake pad holding these buttons (cross " ++
+            "circle square triangle l1 r1 share options ps l3 r3 dpad_up dpad_right " ++
+            "dpad_down dpad_left), the rest up, axes at v (lx ly rx ry -1..1, l2 r2 0..1) " ++
+            "or rest; `pad off` pulls it out (a real one counts again)",
+        .run = input_cmds.cmd_pad,
+    },
+    .{
+        .name = "step",
+        .usage = "step <n> advance n ticks (real time in a window, at once without), then reply " ++
+            "with state",
+        .run = input_cmds.cmd_step,
+    },
+    .{
+        .name = "pause",
+        .usage = "pause | resume stop or continue free running ticks",
+        .run = input_cmds.cmd_pause,
+    },
+    .{
+        .name = "resume",
+        .usage = "pause | resume stop or continue free running ticks",
+        .run = input_cmds.cmd_resume,
+    },
+    .{
+        .name = "tp",
+        .scene = true,
+        .usage = "tp <tx> <ty> move the player to a tile",
+        .sim = true,
+        .run = world_cmds.cmd_tp,
+    },
+    .{
+        .name = "clock",
+        .scene = true,
+        .usage = "clock <hour> set the time of day, 0 to 24",
+        .sim = true,
+        .run = world_cmds.cmd_clock,
+    },
+    .{
+        .name = "weather",
+        .scene = true,
+        .usage = "weather <clear|rain|storm|fog|windy> [strength 0..1] | weather auto force the " ++
+            "weather (full strength by default) or give it back to the day's own",
+        .sim = true,
+        .run = world_cmds.cmd_weather,
+    },
+    .{
+        .name = "give",
+        .usage = "give <item> [n] put an item into the inventory (lantern apple), left items in " ++
+            "hand",
+        .sim = true,
+        .run = player_cmds.cmd_give,
+    },
+    .{
+        .name = "scariness",
+        .usage = "scariness <1..3> own the werewolf's scariness upgrades up to that level (the " ++
+            "look)",
+        .sim = true,
+        .run = player_cmds.cmd_scariness,
+    },
+    .{
+        .name = "node",
+        .usage = "node <name> [off] own a skill tree node (red_eyes ..: tree.Node tags), off " ++
+            "drops it",
+        .run = player_cmds.cmd_node,
+    },
+    .{
+        .name = "cards",
+        .usage = "cards <all|none|name..> own every card, none (worn ones come off), or add the " ++
+            "named ones (slow_soul short_fuse ..: the Card tags)",
+        .sim = true,
+        .run = player_cmds.cmd_cards,
+    },
+    .{
+        .name = "wear",
+        .usage = "wear <card> [slot] own and wear that card in slot 0..2 (0 by default), " ++
+            "anywhere",
+        .run = player_cmds.cmd_wear,
+    },
+    .{
+        .name = "hit",
+        .usage = "hit <half_hearts> [dx dy] a mob's hit on the player from dx, dy px off its " ++
+            "feet (8 0 by default), as a lunge lands it: worn cards may take it",
+        .run = player_cmds.cmd_hit,
+    },
+    .{
+        .name = "weapon",
+        .usage = "weapon <class> the right hand holds that class now, one the bag cannot hold " ++
+            "yet too (combat.Weapon tags: review captures of a class before its bag slot)",
+        .run = player_cmds.cmd_weapon,
+    },
+    .{
+        .name = "level",
+        .usage = "level <class> <1-3> a class's blade level: owns its twig's nodes up to it, " ++
+            "none past",
+        .sim = true,
+        .run = player_cmds.cmd_level,
+    },
+    .{
+        .name = "status",
+        .usage = "status",
+        .sim = true,
+        .run = player_cmds.cmd_status,
+    },
+    .{
+        .name = "form",
+        .usage = "form <human|wolf|cyborg|vampire> the player is that form at once (the morph " ++
+            "key changes by the rules, with the gauge and the change; this is for play and " ++
+            "tests)",
+        .sim = true,
+        .run = player_cmds.cmd_form,
+    },
+    .{
+        .name = "fresh",
+        .usage = "fresh a new game as a player starts it: no dev items, no rings or scrolls",
+        .sim = true,
+        .run = player_cmds.cmd_fresh,
+    },
+    .{
+        .name = "dev",
+        .usage = "dev a new game as zig build run starts it (Game.init: the dev start); a " ++
+            "recording opens with it so the replay starts where the play did",
+        .sim = true,
+        .run = player_cmds.cmd_dev,
+    },
+    .{
+        .name = "mob",
+        .usage = "mob <i> <state> <ticks> [attack] put mob i into a state for that many ticks, " ++
+            "in its attack k (mobs.KindRow.attack), down: no hp left; it goes on by its " ++
+            "own rules (review pages, frame tests)",
+        .sim = true,
+        .run = mobs_cmds.cmd_mob,
+    },
+    .{
+        .name = "cloud",
+        .usage = "cloud <kind> <tx> <ty> [amount] more of a cloud kind (Clouds.Kind: smoke dust " ++
+            "mist chaff scent musk) on a tile, 15 by default (review captures, tests)",
+        .run = world_cmds.cmd_cloud,
+    },
+    .{
+        .name = "kind",
+        .usage = "kind <i> <kind> [hp] mob i becomes that kind where it stands (review captures " ++
+            "of a kind no world places yet), with its row's hp or the given",
+        .sim = true,
+        .run = mobs_cmds.cmd_kind,
+    },
+    .{
+        .name = "stress",
+        .usage = "stress <sprites> <lights> extra render load spread over the view (perf tests)",
+        .run = world_cmds.cmd_stress,
+    },
+    .{
+        .name = "fx",
+        .usage = "fx <shadows|normals|sun|clouds|wind|impact> <on|off> switch an effect, for " ++
+            "comparing frames",
+        .run = world_cmds.cmd_fx,
+    },
+    .{
+        .name = "debug",
+        .usage = "debug [on|off|all|actors|world] the debug view (F3, debug.zig): on (the last " ++
+            "layer, `debug` alone too), off, or on with that layer",
+        .run = frames_cmds.cmd_debug,
+    },
+    .{
+        .name = "perf",
+        .usage = "perf [frames|off] cost per system: frames runs that many unpaced frames (a " ++
+            "tick, scene and render each) then replies one line avg/max ms per part; none: " ++
+            "the line now",
+        .run = frames_cmds.cmd_perf,
+    },
+    .{
+        .name = "probe",
+        .usage = "probe stats of the next rendered frame (live game only): palette %, " ++
+            "brightness overall, center, sides, % changed, center change since the last " ++
+            "probe, gpu ms",
+        .run = frames_cmds.cmd_probe,
+    },
+    .{
+        .name = "shot",
+        .usage = "shot <path> probe, and write the frame as a ppm image (works with the window " ++
+            "hidden: the game copies it, not the window manager)",
+        .run = frames_cmds.cmd_shot,
+    },
+    .{
+        .name = "golden",
+        .usage = "golden <name> probe, and hold the frame against tests/golden/img/<name>.png " ++
+            "and its render input against tests/golden/frames/<name>.bin (headless runs on " ++
+            "lavapipe only, `rpg --bless` rewrites both)",
+        .run = frames_cmds.cmd_golden,
+    },
+    .{
+        .name = "expect",
+        .usage = "expect <k=v|k<n|k>n..> check fields of the state line or the last probe, ok " ++
+            "or fail",
+        .run = frames_cmds.cmd_expect,
+    },
+    .{
+        .name = "quit",
+        .usage = "quit close the game",
+        .run = frames_cmds.cmd_quit,
+    },
+    .{
+        .name = "help",
+        .usage = "help",
+        .run = frames_cmds.cmd_help,
+    },
+};
+
+pub const help = blk: {
+    var h: []const u8 = "cmds:";
+    for (commands) |c| h = h ++ " " ++ c.name;
+    break :blk h ++ "; actions: up down left right run roll interact attack heavy parry spell " ++
+        "swap morph item bag";
+};
+
+/// a command that moves the player to another place or hour
+pub fn changes_scene(name: []const u8) bool {
+    for (commands) |c| if (eql(c.name, name)) return c.scene;
+    return false;
+}
+
+/// a sim changing command (a recording writes it)
+pub fn changes_sim(name: []const u8) bool {
+    for (commands) |c| if (eql(c.name, name)) return c.sim;
+    return false;
 }

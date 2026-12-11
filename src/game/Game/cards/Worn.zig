@@ -1,6 +1,7 @@
 //! the worn cards in play: each card's state, stepped and asked at its trigger site in the game
 
 const std = @import("std");
+const card_info = @import("../../player/cards/info.zig");
 const vec = @import("engine").vec;
 const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
@@ -16,12 +17,12 @@ pub const Homesick = @import("../../player/cards/Homesick.zig");
 pub const Rewind = @import("../../player/cards/Homesick/Rewind.zig");
 
 const Worn = @This();
-const Card = Cards.Card;
+const Card = card_info.Card;
 
 // how long a fired trigger lies face down before it stands up again (open question:
 // plans/ui.txt says only "until ready"; one number for every trigger until the user picks)
 pub const face_down_ticks = 10 * Game.ticks_per_second;
-pub const clang_reach_px = 24;
+const clang_reach_px = 24;
 const soak_sparks = 10;
 const stagger_sparks = 6;
 const snap_dust = 8;
@@ -95,22 +96,17 @@ pub fn take_hit(self: *Worn, cards: *Cards) SlowSoul.Soak {
     return got;
 }
 
-// the image's pose: the roll's first frame, or the step before it (review 2026-12-07-card-perks)
-// FIXME: an option frozen to .before, its .roll branch dead in moved(): if the review page
-// is settled, cut the enum and the branch (rules: no option for later)
-pub const ImagePose = enum { roll, before };
-pub const image_pose: ImagePose = .before;
-
 // after the player's update
 pub fn moved(game: *Game) void {
     const self = &game.worn;
     const p = &game.player;
     const first = p.drawn(p.sprite_at(0));
-    const pose = if (image_pose == .before) self.stood orelse first else first;
+    // the image takes the step before the roll, not its first frame (the user's pick, 2026-12-07)
+    const pose = self.stood orelse first;
     const out = self.tick(&game.cards, game.card_context(), .{
         .rolled = if (p.events.rolled) pose else null,
         .at = p.pos,
-        .hit = game.health < self.health_was,
+        .hit = game.vitals.health < self.health_was,
     });
     if (out.home != null) {
         Particles.burst_off(game, .dust, p.feet_middle(), p.feet_middle()[1], snap_dust, 0.6);
@@ -120,7 +116,7 @@ pub fn moved(game: *Game) void {
         game.shake = 0;
         game.sounds.insert(.home_freeze);
     }
-    self.health_was = game.health;
+    self.health_was = game.vitals.health;
     self.stood = p.drawn(p.sprite());
 }
 
@@ -144,8 +140,9 @@ pub fn rewinding(game: *Game) bool {
     if (r.landed()) {
         p.set_mode(.idle);
         const full = game.tree.max_health;
-        game.health = health_rules.heal(game.health, Homesick.returns_half_hearts, full);
-        game.stamina = 0;
+        const back = Homesick.returns_half_hearts;
+        game.vitals.health = health_rules.heal(game.vitals.health, back, full);
+        game.vitals.stamina = 0;
         Particles.burst_off(game, .dust, p.feet_middle(), p.feet_middle()[1], snap_dust, 0.6);
         game.sounds.insert(.home_snap);
     }
@@ -177,7 +174,7 @@ pub fn parried(game: *Game, opened: usize) void {
         const d = m - me;
         if (vec.len2(d) > clang_reach_px * clang_reach_px) continue;
         if (!r.stagger(i, me)) continue;
-        Particles.spark_off(game, m, m[1] + Game.feet_dy(r.kind[i]), me, stagger_sparks);
+        Particles.spark_off(game, m, r.foot_y(i), me, stagger_sparks);
     }
 }
 

@@ -11,10 +11,6 @@ pub const Words = struct { name: []const u8, about: []const u8 };
 pub const max_about_px = 210;
 pub const max_name_px = 110;
 
-// FIXME: player facing text lives in four kinds of places beside the rules: this table,
-// cards/info.zig, the name and about fields of items.zig, ui/dialogue (signs, speeches): one
-// text home (ui/text/) for every string the player reads, ready for a translation pass (if a
-// translation is planned at all: ask)
 pub const table = blk: {
     var t: std.EnumArray(Node, Words) = .initUndefined();
     const rows = .{

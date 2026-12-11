@@ -183,13 +183,14 @@ test "the menu lists every action with its bound keys" {
     try t.expectEqual(@as(usize, 1), menu_groups[0].entries[1].keys.len);
 }
 
-// FIXME: the bindings are comptime data: this check as a comptime block fails the build at the
-// table instead of the gate
-test "no key does two actions" {
+// no key does two actions: the build fails at the table
+comptime {
+    @setEvalBranchQuota(100_000);
     for (std.enums.values(Action)) |a| for (std.enums.values(Action)) |b| {
         if (@backingInt(a) >= @backingInt(b)) continue;
         for (bindings.get(a)) |key| {
-            try std.testing.expect(std.mem.indexOfScalar(Key, bindings.get(b), key) == null);
+            if (std.mem.indexOfScalar(Key, bindings.get(b), key) != null)
+                @compileError(@tagName(key) ++ " does two actions");
         }
     };
 }

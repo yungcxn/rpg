@@ -9,7 +9,7 @@ const Interact = @import("Interact.zig");
 const press = @import("../test_util.zig").press;
 
 fn beside_princess(g: *Game) void {
-    const pr = g.world.princess;
+    const pr = g.overworld.princess;
     g.player.pos = .{ pr[0] - 13, pr[1] };
     g.player.dir = .right;
 }
@@ -38,7 +38,7 @@ test "stance: near in the form she steps back, startles and turns as the table s
     var g = Game.init_plain(&overworld.baked);
     for ([_]FormId{ .human, .wolf, .vampire, .leopard }) |form| {
         g.player.form = form;
-        g.player.pos = .{ g.world.princess[0] + 6 * 16, g.world.princess[1] };
+        g.player.pos = .{ g.overworld.princess[0] + 6 * 16, g.overworld.princess[1] };
         for (0..30) |_| g.step(.empty);
         try t.expect(!Interact.near_princess(&g));
         try t.expectEqual(@as(u8, 0), g.princess.back);

@@ -5,6 +5,10 @@
 // rule's test where the rule lives
 
 const std = @import("std");
+const card_info = @import("../../player/cards/info.zig");
+const CardsMenu = @import("../../ui/cards_menu.zig");
+const TreeMenu = @import("../../ui/tree_menu.zig");
+const menus = @import("../menus.zig");
 const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
 const overworld = @import("../../world/overworld.zig");
@@ -15,17 +19,13 @@ const dialogue = @import("../../ui/dialogue.zig");
 const speakers = @import("../../audio/speakers.zig");
 const items = @import("../../player/items.zig");
 const sfx = @import("../../audio/sfx.zig");
-const ambience = @import("../../audio/ambience.zig");
-const combat = @import("../../fight/combat.zig");
 const particles = @import("../../fx/particles.zig");
-const tripod = @import("../../entities/mobs/tripod.zig");
 const motion = @import("../../ui/motion.zig");
 const Game = @import("../../Game.zig");
 const Tree = @import("../../player/tree.zig");
 const Interact = @import("Interact.zig");
 const max_health = Tree.start_health;
-const tile_index = Game.tile_index;
-const nearest = @import("Steps.zig").nearest;
+const nearest = @import("listener.zig").nearest;
 const hurt = Game.hurt;
 const util = @import("../test_util.zig");
 const press = util.press;
@@ -47,7 +47,7 @@ test "talk to the princess: E opens, finishes the typing, pages on, closes" {
     g.step(press(.interact));
     try t.expect(g.talk == null);
     g.step(.empty);
-    const pr = g.world.princess;
+    const pr = g.overworld.princess;
     g.player.pos = .{ pr[0] - 13, pr[1] };
     g.player.dir = .right;
     try t.expect(Interact.can_talk(&g));
@@ -77,8 +77,8 @@ test "talk to the princess: E opens, finishes the typing, pages on, closes" {
 test "talk: a voice blips on the tick its letter types, rests on spaces and pauses" {
     const t = std.testing;
     const all = [_]*const dialogue.Speech{
-        &dialogue.princess, &dialogue.signs[0], &dialogue.signs[1],
-        &dialogue.signs[3], &dialogue.signs[5], &dialogue.vending_empty,
+        &dialogue.princess,        &dialogue.signs.values[0], &dialogue.signs.values[1],
+        &dialogue.signs.values[3], &dialogue.signs.values[5], &dialogue.vending_empty,
     };
     for (all) |line| {
         var g = Game.init_plain(&overworld.baked);
@@ -100,7 +100,7 @@ test "talk: a voice blips on the tick its letter types, rests on spaces and paus
         try t.expect(blips > 0);
     }
     var g = Game.init_plain(&overworld.baked);
-    g.talk = .{ .speech = &dialogue.signs[0], .wait = 0 };
+    g.talk = .{ .speech = &dialogue.signs.values[0], .wait = 0 };
     for (0..10) |_| g.step(.empty);
     g.step(press(.interact));
     try t.expect(g.talk.?.done());
@@ -113,11 +113,11 @@ test "talk: a voice blips on the tick its letter types, rests on spaces and paus
 test "pick up the lantern: E takes it into the hand, Left cycles it away and back" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
-    const i = std.mem.indexOfScalar(items.Item, g.world.pickup_item, .lantern).?;
-    g.player.place(.{ g.world.pickup_pos[i][0] - 2, g.world.pickup_pos[i][1] - 16 });
+    const i = std.mem.indexOfScalar(items.Item, g.overworld.pickup_item, .lantern).?;
+    g.player.place(.{ g.overworld.pickup_pos[i][0] - 2, g.overworld.pickup_pos[i][1] - 16 });
     try t.expectEqual(@as(?usize, i), Interact.pickup_in_reach(&g));
     g.step(press(.interact));
-    try t.expect(g.taken.isSet(i) and g.inventory.held() == .lantern);
+    try t.expect(g.progress.taken.isSet(i) and g.inventory.held() == .lantern);
     try t.expectEqual(@as(?usize, null), Interact.pickup_in_reach(&g));
     g.step(press(.left_hand));
     try t.expectEqual(@as(?items.Item, null), g.inventory.held());
@@ -132,7 +132,7 @@ test "the bag opens and closes with I, the world waits meanwhile" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
     g.step(press(.bag));
-    try t.expect(g.bag_open);
+    try t.expect(g.open(.bag));
     const before = g.player.pos;
     var walk = press(.right);
     walk.insert(.bag);
@@ -140,7 +140,7 @@ test "the bag opens and closes with I, the world waits meanwhile" {
     try t.expectEqual(before, g.player.pos);
     g.step(.empty);
     g.step(press(.bag));
-    try t.expect(!g.bag_open);
+    try t.expect(!g.open(.bag));
 }
 
 test "the bag: opens on the first grid thing, E lifts it onto a slot, food is eaten, Esc closes" {
@@ -149,13 +149,13 @@ test "the bag: opens on the first grid thing, E lifts it onto a slot, food is ea
     _ = g.inventory.add(.lantern, 1);
     _ = g.inventory.add(.apple, 2);
     g.inventory.left = @splat(null);
-    g.health = 1;
+    g.vitals.health = 1;
     g.step(press(.bag));
-    try t.expectEqual(@as(u8, Game.Bag.first_grid), g.bag.at);
+    try t.expectEqual(@as(u8, Game.Bag.first_grid), g.windows.bag.at);
     try t.expectEqual(@as(u8, 2), g.ui.hud.toast_n);
     g.step(.empty);
     g.step(press(.interact));
-    try t.expectEqual(@as(?u8, Game.Bag.first_grid), g.bag.lift);
+    try t.expectEqual(@as(?u8, Game.Bag.first_grid), g.windows.bag.lift);
     g.step(.empty);
     g.step(press(.up));
     try t.expect(g.ui.cursor.dy != 0);
@@ -164,11 +164,11 @@ test "the bag: opens on the first grid thing, E lifts it onto a slot, food is ea
     try t.expectEqual([3]?items.Item{ .lantern, null, null }, g.inventory.left);
     g.step(.empty);
     g.step(press(.down));
-    try t.expectEqual(@as(u8, Game.Bag.first_grid), g.bag.at);
+    try t.expectEqual(@as(u8, Game.Bag.first_grid), g.windows.bag.at);
     g.step(.empty);
     g.step(press(.interact));
     try t.expect(g.sounds.contains(.eat) and g.ui.cursor.used == 1);
-    try t.expectEqual(@as(u8, 3), g.health);
+    try t.expectEqual(@as(u8, 3), g.vitals.health);
     try t.expectEqual(@as(u8, 1), g.inventory.count_of(.apple));
     g.step(press(.right));
     g.step(.empty);
@@ -176,7 +176,7 @@ test "the bag: opens on the first grid thing, E lifts it onto a slot, food is ea
     try t.expect(!g.sounds.contains(.eat) and g.inventory.count_of(.apple) == 1);
     g.step(.empty);
     g.step(press(.menu));
-    try t.expect(!g.bag_open and !g.menu_open and g.sounds.contains(.bag_close));
+    try t.expect(!g.open(.bag) and !g.open(.menu) and g.sounds.contains(.bag_close));
 }
 
 test "sounds: steps while walking, roll, pickup, bag, item switch" {
@@ -199,8 +199,8 @@ test "sounds: steps while walking, roll, pickup, bag, item switch" {
     _ = g.inventory.add(.lantern, 1);
     g.step(press(.left_hand));
     try t.expect(g.sounds.contains(.switch_item));
-    const i = std.mem.indexOfScalar(items.Item, g.world.pickup_item, .apple).?;
-    g.player.place(.{ g.world.pickup_pos[i][0] - 2, g.world.pickup_pos[i][1] - 16 });
+    const i = std.mem.indexOfScalar(items.Item, g.overworld.pickup_item, .apple).?;
+    g.player.place(.{ g.overworld.pickup_pos[i][0] - 2, g.overworld.pickup_pos[i][1] - 16 });
     g.step(press(.interact));
     try t.expect(g.sounds.contains(.pickup));
 }
@@ -208,11 +208,11 @@ test "sounds: steps while walking, roll, pickup, bag, item switch" {
 test "thorns hurt: half a heart, knockback, blink, then hurt again; apples heal" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
-    const r = g.world.hazards[0];
+    const r = g.overworld.hazards[0];
     g.player.place(.{ r[0] + r[2] / 2 - 8, r[1] + r[3] - 24 - 3 });
     g.step(.empty);
-    try t.expectEqual(@as(u8, max_health - 1), g.health);
-    try t.expect(g.sounds.contains(.hurt) and g.hurt_cool > 0);
+    try t.expectEqual(@as(u8, max_health - 1), g.vitals.health);
+    try t.expect(g.sounds.contains(.hurt) and g.vitals.hurt_cool > 0);
     const before = g.player.pos;
     g.step(.empty);
     try t.expect(g.player.pos[1] > before[1]);
@@ -220,7 +220,7 @@ test "thorns hurt: half a heart, knockback, blink, then hurt again; apples heal"
     g.step(press(.bag));
     g.step(.empty);
     g.step(press(.interact));
-    try t.expectEqual(@as(u8, max_health), g.health);
+    try t.expectEqual(@as(u8, max_health), g.vitals.health);
     try t.expect(g.sounds.contains(.eat));
 }
 
@@ -238,22 +238,22 @@ test "a hit breaks a swing and the player flinches, then stands again" {
 test "falling to 0 hearts: back at the start, full health" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
-    const r = g.world.hazards[0];
-    g.health = 1;
+    const r = g.overworld.hazards[0];
+    g.vitals.health = 1;
     g.player.place(.{ r[0] + r[2] / 2 - 8, r[1] + r[3] - 24 - 3 });
     g.step(.empty);
-    try t.expectEqual(@as(u8, max_health), g.health);
-    try t.expectEqual(g.world.spawn, g.player.pos);
+    try t.expectEqual(@as(u8, max_health), g.vitals.health);
+    try t.expectEqual(g.overworld.spawn, g.player.pos);
     try t.expect(g.sounds.contains(.respawn));
 }
 
 test "interactables: a sign talks, a chest gives apples once, the vending machine one soda" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
-    const kinds = g.world.interactable_kind;
+    const kinds = g.overworld.interactable_kind;
     for ([_]overworld.Interactable{ .sign, .chest, .vending }) |kind| {
         const i = std.mem.indexOfScalar(overworld.Interactable, kinds, kind).?;
-        const p = g.world.interactable_pos[i];
+        const p = g.overworld.interactable_pos[i];
         const below: f32 = if (kind == .vending) art.tile_px else 0;
         const foot_y = p[1] + below;
         g.talk = null;
@@ -265,20 +265,20 @@ test "interactables: a sign talks, a chest gives apples once, the vending machin
         switch (kind) {
             .sign => try t.expect(g.talk != null),
             .chest => {
-                try t.expect(g.used.isSet(i) and g.inventory.has(.apple));
+                try t.expect(g.progress.used.isSet(i) and g.inventory.has(.apple));
                 const apples = g.inventory.count[0];
                 g.step(.empty);
                 g.step(press(.interact));
                 try t.expectEqual(apples, g.inventory.count[0]);
             },
-            .vending => try t.expect(g.used.isSet(i) and g.inventory.has(.soda)),
+            .vending => try t.expect(g.progress.used.isSet(i) and g.inventory.has(.soda)),
             else => unreachable,
         }
     }
 }
 
 fn first_object(g: *const Game, kind: overworld.Object) usize {
-    return std.mem.indexOfScalar(overworld.Object, g.world.obj_kind, kind).?;
+    return std.mem.indexOfScalar(overworld.Object, g.overworld.obj_kind, kind).?;
 }
 
 fn face_from_below(g: *Game, p: Vec2) void {
@@ -290,38 +290,38 @@ test "lift a pot: its tile opens; throw it: it flies, shatters, the sound plays"
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
     const i = first_object(&g, .pot);
-    const p = g.world.obj_pos[i];
-    try t.expect(g.solid[tile_index(p)]);
+    const p = g.overworld.obj_pos[i];
+    try t.expect(g.solid[overworld.tile_index(p)]);
     face_from_below(&g, p);
     g.step(press(.interact));
-    try t.expectEqual(@as(?usize, i), g.carry);
-    try t.expect(!g.solid[tile_index(p)] and g.sounds.contains(.lift));
+    try t.expectEqual(@as(?usize, i), g.carry.held);
+    try t.expect(!g.solid[overworld.tile_index(p)] and g.sounds.contains(.lift));
     g.step(.empty);
     g.step(press(.roll));
     try t.expect(g.player.mode != .roll);
     g.step(.empty);
     g.step(press(.interact));
-    try t.expect(g.carry == null and g.shot != null);
+    try t.expect(g.carry.held == null and g.carry.shot != null);
     var broke = false;
     for (0..60) |_| {
         g.step(.empty);
         if (g.sounds.contains(.shatter)) broke = true;
     }
-    try t.expect(broke and g.shot == null);
+    try t.expect(broke and g.carry.shot == null);
 }
 
 test "a throw leaves the hands at mouth height and lands as far out as the head height throw" {
     const t = std.testing;
     const Carry = @import("../fight/Carry.zig");
     var g = Game.init_plain(&overworld.baked);
-    const p = g.world.obj_pos[first_object(&g, .pot)];
+    const p = g.overworld.obj_pos[first_object(&g, .pot)];
     face_from_below(&g, p);
     g.step(press(.interact));
     g.step(.empty);
     g.player.dir = .right;
     g.step(press(.interact));
     const flown_its_first_tick = Carry.release_height + Carry.throw_lift;
-    try t.expectApproxEqAbs(flown_its_first_tick, g.shot.?.z, 0.001);
+    try t.expectApproxEqAbs(flown_its_first_tick, g.carry.shot.?.z, 0.001);
     const mouth_below_sprite_top = 18.5;
     const ink_middle_in_cell = 10.5;
     const release = g.player.feet_middle()[1] - art.tile_px - Carry.release_height;
@@ -348,29 +348,29 @@ test "a lift holds the player still, then the carry walks; a throw plays its fra
     const t = std.testing;
     const Carry = @import("../fight/Carry.zig");
     var g = Game.init_plain(&overworld.baked);
-    const p = g.world.obj_pos[first_object(&g, .pot)];
+    const p = g.overworld.obj_pos[first_object(&g, .pot)];
     face_from_below(&g, p);
     g.step(press(.interact));
-    try t.expectEqual(Carry.lift_ticks - 1, g.hold.lift);
+    try t.expectEqual(Carry.lift_ticks - 1, g.carry.hold.lift);
     var walk: controls.Actions = .empty;
     walk.insert(.down);
     const still = g.player.pos;
     for (0..Carry.lift_ticks - 1) |_| g.step(walk);
-    try t.expect(g.hold.lift == 0 and g.player.pos[1] == still[1]);
+    try t.expect(g.carry.hold.lift == 0 and g.player.pos[1] == still[1]);
     for (0..4) |_| g.step(walk);
-    try t.expect(g.player.pos[1] > still[1] and g.carry != null);
+    try t.expect(g.player.pos[1] > still[1] and g.carry.held != null);
     g.step(.empty);
     g.step(press(.interact));
-    try t.expect(g.carry == null and g.hold.throw == Carry.throw_ticks - 1);
+    try t.expect(g.carry.held == null and g.carry.hold.throw == Carry.throw_ticks - 1);
     for (0..Carry.throw_ticks) |_| g.step(.empty);
-    try t.expectEqual(0, g.hold.throw);
+    try t.expectEqual(0, g.carry.hold.throw);
 }
 
 test "rolling into a bush cuts it, leaves fly, the way opens" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
     const i = first_object(&g, .bush);
-    const p = g.world.obj_pos[i];
+    const p = g.overworld.obj_pos[i];
     face_from_below(&g, p);
     g.step(press(.roll));
     var cut = false;
@@ -378,13 +378,13 @@ test "rolling into a bush cuts it, leaves fly, the way opens" {
         g.step(.empty);
         if (g.sounds.contains(.rustle)) cut = true;
     }
-    try t.expect(cut and g.gone.isSet(i) and !g.solid[tile_index(p)]);
+    try t.expect(cut and g.progress.gone.isSet(i) and !g.solid[overworld.tile_index(p)]);
 }
 
 test "a ledge: walking south hops down it, from below it is a wall" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
-    const li = std.mem.indexOfScalar(bool, &g.world.ledge, true).?;
+    const li = std.mem.indexOfScalar(bool, &g.overworld.ledge, true).?;
     const lx: f32 = @floatFromInt(li % overworld.w * art.tile_px);
     const ly: f32 = @floatFromInt(li / overworld.w * art.tile_px);
     g.player.place(.{ lx + 16, ly - 32 });
@@ -401,14 +401,14 @@ test "a ledge: walking south hops down it, from below it is a wall" {
 test "shallow water slows the player down" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
-    const si = std.mem.indexOfScalar(bool, &g.world.shallow, true).?;
+    const si = std.mem.indexOfScalar(bool, &g.overworld.shallow, true).?;
     const sx: f32 = @floatFromInt(si % overworld.w * art.tile_px);
     const sy: f32 = @floatFromInt(si / overworld.w * art.tile_px);
     g.player.place(.{ sx + 16, sy + 16 - 28 });
     const x0 = g.player.pos[0];
     for (0..10) |_| g.step(press(.right));
     const in_water = g.player.pos[0] - x0;
-    g.player.place(g.world.spawn);
+    g.player.place(g.overworld.spawn);
     const x1 = g.player.pos[0];
     for (0..10) |_| g.step(press(.right));
     try t.expect(in_water < g.player.pos[0] - x1);
@@ -417,12 +417,12 @@ test "shallow water slows the player down" {
 test "the well heals fully" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
-    const i = std.mem.indexOfScalar(overworld.Interactable, g.world.interactable_kind, .well).?;
-    const p = g.world.interactable_pos[i];
-    g.health = 1;
+    const i = std.mem.indexOfScalar(overworld.Interactable, g.overworld.interactable_kind, .well).?;
+    const p = g.overworld.interactable_pos[i];
+    g.vitals.health = 1;
     face_from_below(&g, .{ p[0], p[1] + art.tile_px });
     g.step(press(.interact));
-    try t.expectEqual(@as(u8, max_health), g.health);
+    try t.expectEqual(@as(u8, max_health), g.vitals.health);
     try t.expect(g.sounds.contains(.bucket));
 }
 
@@ -460,12 +460,12 @@ test "the ground soaks up in rain and dries slowly after" {
     var g = Game.init_plain(&overworld.baked);
     g.weather_forced = .{ .kind = .rain, .strength = 1 };
     for (0..700) |_| g.step(.empty);
-    try t.expect(g.wetness > 0.95);
+    try t.expect(g.vitals.wetness > 0.95);
     g.weather_forced = .{};
     for (0..lighting.ticks_per_hour) |_| g.step(.empty);
-    try t.expect(g.wetness > 0.3 and g.wetness < 0.7);
+    try t.expect(g.vitals.wetness > 0.3 and g.vitals.wetness < 0.7);
     for (0..2 * lighting.ticks_per_hour) |_| g.step(.empty);
-    try t.expectEqual(@as(f32, 0), g.wetness);
+    try t.expectEqual(@as(f32, 0), g.vitals.wetness);
 }
 
 fn tap(g: *Game, a: controls.Action) void {
@@ -485,28 +485,28 @@ test "the tree opens from the world and the controls menu, walks, refuses, buys 
     const t = std.testing;
     var g = Game.init(&overworld.baked);
     tap(&g, .tree);
-    try t.expect(g.tree_open and !g.menu_open);
+    try t.expect(g.open(.tree) and !g.open(.menu));
     try t.expectEqual(Player.Mode.idle, g.player.mode);
     tap(&g, .tree);
-    try t.expect(!g.tree_open and !g.menu_open);
+    try t.expect(!g.open(.tree) and !g.open(.menu));
     tap(&g, .menu);
-    try t.expect(g.menu_open and !g.tree_open);
+    try t.expect(g.open(.menu) and !g.open(.tree));
     const tick = g.tick;
     g.step(.initOne(.tree));
-    try t.expect(g.tree_open and g.menu_open and g.tree_menu.rising());
+    try t.expect(g.open(.tree) and g.open(.menu) and g.windows.tree.rising());
     try t.expect(g.sounds.contains(.tree_rise) and g.sounds.contains(.tree_breath));
     g.step(.empty);
     tap(&g, .right);
-    try t.expect(!g.tree_menu.rising());
-    try t.expect(g.tree_menu.node != .blade_root);
-    g.tree_menu.node = .hedgecutter_rule;
+    try t.expect(!g.windows.tree.rising());
+    try t.expect(g.windows.tree.node != .blade_root);
+    g.windows.tree.node = .hedgecutter_rule;
     g.step(.initOne(.interact));
     try t.expect(g.sounds.contains(.tree_knock));
-    try t.expectEqual(@as(?Tree.Menu.Status, .locked), g.tree_menu.note);
+    try t.expectEqual(@as(?TreeMenu.Status, .locked), g.windows.tree.note);
     g.step(.empty);
-    g.tree_menu.node = .blade_root;
+    g.windows.tree.node = .blade_root;
     const before = g.tree.enhancers;
-    for (0..Tree.Menu.hold_ticks - 1) |_| g.step(.initOne(.interact));
+    for (0..TreeMenu.hold_ticks - 1) |_| g.step(.initOne(.interact));
     try t.expectEqual(before, g.tree.enhancers);
     g.step(.initOne(.interact));
     try t.expect(g.sounds.contains(.level_up));
@@ -514,9 +514,9 @@ test "the tree opens from the world and the controls menu, walks, refuses, buys 
     try t.expect(g.tree.owned.contains(.blade_root));
     g.step(.empty);
     tap(&g, .menu);
-    try t.expect(!g.tree_open and g.menu_open);
+    try t.expect(!g.open(.tree) and g.open(.menu));
     tap(&g, .menu);
-    try t.expect(!g.menu_open);
+    try t.expect(!g.open(.menu));
     try t.expectEqual(tick + 1, g.tick);
 }
 
@@ -526,7 +526,7 @@ test "the controls menu holds the world, closes on its key, quits on the item ke
     const esc = controls.Actions.initOne(.menu);
     const right = controls.Actions.initOne(.right);
     g.step(esc);
-    try t.expect(g.menu_open and g.sounds.contains(.bag_open));
+    try t.expect(g.open(.menu) and g.sounds.contains(.bag_open));
     const tick = g.tick;
     const at = g.player.pos;
     for (0..30) |_| g.step(right);
@@ -534,17 +534,17 @@ test "the controls menu holds the world, closes on its key, quits on the item ke
     try t.expectEqual(at, g.player.pos);
     g.step(.empty);
     g.step(esc);
-    try t.expect(!g.menu_open);
+    try t.expect(!g.open(.menu));
     for (0..30) |_| g.step(right);
     try t.expect(g.tick > tick and g.player.pos[0] > at[0]);
-    try t.expect(!g.quit);
+    try t.expect(!g.windows.quit);
     g.step(esc);
     g.step(.empty);
     g.step(controls.Actions.initOne(.quit));
-    try t.expect(g.quit);
+    try t.expect(g.windows.quit);
     var h = Game.init_plain(&overworld.baked);
     h.step(controls.Actions.initOne(.quit));
-    try t.expect(!h.quit);
+    try t.expect(!h.windows.quit);
 }
 
 test "the controls menu lists a Cards row bound to the cards action" {
@@ -560,30 +560,30 @@ test "the binder opens from the world or the pause menu, wears a card at the wel
     var g = Game.init_plain(&overworld.baked);
     g.weather_forced = .{};
     tap(&g, .cards);
-    try t.expect(g.cards_open and !g.menu_open);
+    try t.expect(g.open(.cards) and !g.open(.menu));
     tap(&g, .cards);
-    try t.expect(!g.cards_open and !g.menu_open);
+    try t.expect(!g.open(.cards) and !g.open(.menu));
     g.teleport(20, 21);
     try t.expect(g.near_well());
     tap(&g, .menu);
     tap(&g, .cards);
-    try t.expect(g.cards_open and g.menu_open);
+    try t.expect(g.open(.cards) and g.open(.menu));
     try t.expectEqual(@as(u8, 0), g.cards.worn_count());
     g.step(.initOne(.interact));
     try t.expect(g.sounds.contains(.sleeve_crinkle));
     g.step(.empty);
     var snapped = false;
-    for (0..Game.Cards.Menu.anim_ticks) |_| {
+    for (0..CardsMenu.anim_ticks) |_| {
         g.step(.empty);
         snapped = snapped or g.sounds.contains(.card_snap);
     }
     try t.expect(snapped);
-    try t.expectEqual(@as(?Game.Cards.Card, .slow_soul), g.cards.worn[0]);
+    try t.expectEqual(@as(?card_info.Card, .slow_soul), g.cards.worn[0]);
     try t.expectEqual(Game.Cards.Mini.lit, g.cards.mini_of(0, g.card_context()));
     tap(&g, .menu);
-    try t.expect(!g.cards_open and g.menu_open);
+    try t.expect(!g.open(.cards) and g.open(.menu));
     tap(&g, .menu);
-    try t.expect(!g.menu_open);
+    try t.expect(!g.open(.menu));
 }
 
 test "away from the well the binder refuses a swap" {
@@ -596,7 +596,7 @@ test "away from the well the binder refuses a swap" {
     g.step(.initOne(.interact));
     try t.expect(g.sounds.contains(.tree_knock));
     try t.expectEqual(@as(u8, 0), g.cards.worn_count());
-    try t.expectEqual(@as(?Game.Cards.Menu.Note, .not_here), g.cards_menu.note);
+    try t.expectEqual(@as(?CardsMenu.Note, .not_here), g.windows.cards.note);
 }
 
 test "two cards worn one after the other through the game" {
@@ -606,14 +606,14 @@ test "two cards worn one after the other through the game" {
     tap(&g, .menu);
     tap(&g, .cards);
     tap(&g, .interact);
-    for (0..Game.Cards.Menu.anim_ticks + 10) |_| g.step(.empty);
-    try t.expectEqual(@as(?Game.Cards.Card, .slow_soul), g.cards.worn[0]);
+    for (0..CardsMenu.anim_ticks + 10) |_| g.step(.empty);
+    try t.expectEqual(@as(?card_info.Card, .slow_soul), g.cards.worn[0]);
     tap(&g, .right);
-    try t.expectEqual(@as(u8, 1), g.cards_menu.pocket);
+    try t.expectEqual(@as(u8, 1), g.windows.cards.pocket);
     tap(&g, .interact);
-    try t.expect(g.cards_menu.anim != null);
-    for (0..Game.Cards.Menu.anim_ticks + 10) |_| g.step(.empty);
-    try t.expectEqual(@as(?Game.Cards.Card, .homesick), g.cards.worn[1]);
+    try t.expect(g.windows.cards.anim != null);
+    for (0..CardsMenu.anim_ticks + 10) |_| g.step(.empty);
+    try t.expectEqual(@as(?card_info.Card, .homesick), g.cards.worn[1]);
 }
 
 test "card context: night is the lighting's night, tall plants are the tile under the feet" {
@@ -628,7 +628,7 @@ test "card context: night is the lighting's night, tall plants are the tile unde
     try t.expect(!g.card_context().night);
 
     var spot: ?usize = null;
-    for (g.world.tall, 0..) |plant, i| {
+    for (g.overworld.tall, 0..) |plant, i| {
         if (plant != .none) {
             spot = i;
             break;
@@ -652,25 +652,25 @@ test "card context: night is the lighting's night, tall plants are the tile unde
 test "a whole new heart or vessel refills to the new max; a lone piece does not" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
-    g.health = 1;
-    g.stamina = 10;
+    g.vitals.health = 1;
+    g.vitals.stamina = 10;
     for (0..Tree.pieces_per - 1) |_| {
         g.add_heart_piece();
         g.add_stamina_piece();
     }
-    try t.expectEqual(@as(u8, 1), g.health);
-    try t.expectEqual(@as(f32, 10), g.stamina);
+    try t.expectEqual(@as(u8, 1), g.vitals.health);
+    try t.expectEqual(@as(f32, 10), g.vitals.stamina);
     g.add_heart_piece();
-    try t.expectEqual(g.tree.max_health, g.health);
-    try t.expectEqual(@as(f32, 10), g.stamina);
+    try t.expectEqual(g.tree.max_health, g.vitals.health);
+    try t.expectEqual(@as(f32, 10), g.vitals.stamina);
     g.add_stamina_piece();
-    try t.expectEqual(@as(f32, @floatFromInt(g.tree.stamina_max)), g.stamina);
+    try t.expectEqual(@as(f32, @floatFromInt(g.tree.stamina_max)), g.vitals.stamina);
     try t.expect(g.tree.max_health > Tree.start_health);
 
     g.tree.max_health = Tree.heart_cap;
-    g.health = 1;
+    g.vitals.health = 1;
     for (0..Tree.pieces_per) |_| g.add_heart_piece();
-    try t.expectEqual(@as(u8, 1), g.health);
+    try t.expectEqual(@as(u8, 1), g.vitals.health);
 }
 
 test "health and stamina cap at the tree: pieces bought, hurt, heal, well, apple, regen" {
@@ -689,28 +689,28 @@ test "health and stamina cap at the tree: pieces bought, hurt, heal, well, apple
         const vessel: f32 = @floatFromInt(g.tree.stamina_max);
         try t.expect(full >= Tree.start_health and full <= Tree.heart_cap);
 
-        g.health = 1;
+        g.vitals.health = 1;
         Interact.use_interactable(&g, well);
-        try t.expectEqual(full, g.health);
+        try t.expectEqual(full, g.vitals.health);
 
-        g.health = full - 1;
+        g.vitals.health = full - 1;
         _ = g.inventory.add(.apple, 2);
-        Interact.eat(&g, 0);
-        try t.expectEqual(full, g.health);
+        menus.eat(&g, 0);
+        try t.expectEqual(full, g.vitals.health);
         const left = g.inventory.count_of(.apple);
-        Interact.eat(&g, 0);
+        menus.eat(&g, 0);
         try t.expectEqual(left, g.inventory.count_of(.apple));
-        try t.expectEqual(full, g.health);
+        try t.expectEqual(full, g.vitals.health);
 
         g.hurt(full, .{ 0, 0 });
-        try t.expectEqual(full, g.health);
+        try t.expectEqual(full, g.vitals.health);
 
-        g.stamina = 0;
-        g.stamina_rest = 0;
+        g.vitals.stamina = 0;
+        g.vitals.stamina_rest = 0;
         for (0..400) |_| {
             g.step(.empty);
-            try t.expect(g.stamina <= vessel);
+            try t.expect(g.vitals.stamina <= vessel);
         }
-        try t.expectEqual(vessel, g.stamina);
+        try t.expectEqual(vessel, g.vitals.stamina);
     }
 }

@@ -211,10 +211,10 @@ test "voices: click free, under clipping, never piling up, the same every time" 
     const reactions = dialogue.reactions;
     const forms = std.enums.values(sim.Player.FormId);
     const cells = std.enums.values(reactions.Person).len * forms.len;
-    var all: [dialogue.signs.len + 6 + cells]dialogue.Speech = undefined;
+    var all: [dialogue.signs.values.len + 6 + cells]dialogue.Speech = undefined;
     const named = [_]dialogue.Speech{ dialogue.princess, dialogue.vending_empty };
-    for (dialogue.signs ++ named, 0..) |sign, index| all[index] = sign;
-    var count: usize = dialogue.signs.len + 2;
+    for (dialogue.signs.values ++ named, 0..) |sign, index| all[index] = sign;
+    var count: usize = dialogue.signs.values.len + 2;
     for (std.enums.values(reactions.Person)) |who| for (forms) |form| {
         if (form == .human or reactions.table.get(who).get(form) == .same) continue;
         all[count] = reactions.reaction(who, form).says;
@@ -224,7 +224,7 @@ test "voices: click free, under clipping, never piling up, the same every time" 
     people[0].semis = -7;
     people[1].semis = 4;
     for (&people) |*who| {
-        for (dialogue.signs[0..2]) |sign| {
+        for (dialogue.signs.values[0..2]) |sign| {
             all[count] = sign;
             all[count].speaker = who;
             count += 1;

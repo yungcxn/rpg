@@ -6,43 +6,42 @@
 const std = @import("std");
 const Vec2 = @import("engine").vec.Vec2;
 const Game = @import("../../Game.zig");
+const Player = @import("../../player/Player.zig");
 const Hits = @import("../fight/Hits.zig");
 const Shots = @import("../fight/Shots.zig");
 const Status = @import("../fight/Status.zig");
 const combat = @import("../../fight/combat.zig");
-const mobs_mod = @import("../../entities/mobs/Mobs.zig");
+const mob = @import("../../entities/mobs/Mobs.zig");
 
-pub const bomb_radius = 40;
-pub const bomb_stacks = 2;
+const bomb_radius = 40;
+const bomb_stacks = 2;
 const bomb_embers = 8;
 const bomb_out = 8;
 const gather_every = 4;
-const hands_up = 10;
-const hands_out = 6;
 // the twin balls leave this far apart in angle and px across, from the hands
-pub const twin_spread = 0.12;
+const twin_spread = 0.12;
 const twin_apart = 2;
 // the fire circle: a ring of flames on the ground round the feet (its reach across and down,
 // the band a body burns in), a slow turn's ticks, the mana a second it draws, ticks before the
 // ring catches the same mob again
-pub const circle_flames = 12;
+const circle_flames = 12;
 pub const circle_px = 24;
-pub const circle_px_y = 14;
-pub const circle_band = 0.35;
-pub const circle_turn = 240;
-pub const circle_mana_s = 12;
-pub const circle_again = 40;
+const circle_px_y = 14;
+const circle_band = 0.35;
+const circle_turn = 240;
+const circle_mana_s = 12;
+const circle_again = 40;
 
 /// the fire circle's state: lit or not, how far it has turned, when each mob last caught
 pub const Circle = struct {
     on: bool = false,
     turn: u16 = 0,
-    caught: [mobs_mod.max]u32 = @splat(0),
+    caught: [mob.max]u32 = @splat(0),
 };
 
 /// the attack key: two small fireballs out of the hands in a narrow V the way the player faces
 pub fn twin(game: *Game) void {
-    const d = Game.facing_vec(game.player.dir);
+    const d = game.player.dir.ahead();
     const mid = game.player.feet_middle();
     const up = Shots.specs.get(.fire_ball).up;
     const at = Vec2{ mid[0] + d[0] * bomb_out, mid[1] - up + d[1] * bomb_out };
@@ -57,7 +56,7 @@ pub fn twin(game: *Game) void {
 
 /// held past a full charge and let go: the inferno bomb leaves the hands the way they face
 pub fn throw(game: *Game) void {
-    const d = Game.facing_vec(game.player.dir);
+    const d = game.player.dir.ahead();
     const mid = game.player.feet_middle();
     const up = Shots.specs.get(.inferno).up;
     const at = Vec2{ mid[0] + d[0] * bomb_out, mid[1] - up + d[1] * bomb_out };
@@ -68,7 +67,7 @@ pub fn throw(game: *Game) void {
 /// stacks, a burning ring, smoke, embers and a heavy jolt
 pub fn blast(game: *Game, ground: Vec2, damage: u8) void {
     const poise = combat.spec(.fire, .charged).poise;
-    game.ring.start_fire(ground);
+    game.ring.start(ground, .fire);
     game.parts.burst(.flame, ground, 2, 24, 2.0, 2.4);
     game.parts.burst(.ember, ground, 2, bomb_embers, 1.2, 1.2);
     game.parts.burst(.spark, ground, 2, 12, 2.0, 1.6);
@@ -76,13 +75,13 @@ pub fn blast(game: *Game, ground: Vec2, damage: u8) void {
     Game.Clouds.puff(game, .smoke, ground, Game.Clouds.arc_smoke * 3);
     game.play_at(.inferno_blast, ground[0]);
     game.shake = @max(game.shake, Game.leap_shake_charged + 3);
-    game.impact = Game.impact_ticks;
+    game.impact = Hits.impact_ticks;
     ignite_all(game, Hits.burst_at(game, ground, bomb_radius, damage, poise), bomb_stacks);
 }
 
-fn ignite_all(game: *Game, standing: u16, stacks: u3) void {
+fn ignite_all(game: *Game, standing: mob.Set, stacks: u3) void {
     for (0..game.mobs.n) |i| {
-        if (standing & (@as(u16, 1) << @intCast(i)) != 0) ignite(game, i, stacks);
+        if (standing.isSet(i)) ignite(game, i, stacks);
     }
 }
 
@@ -90,9 +89,7 @@ fn ignite_all(game: *Game, standing: u16, stacks: u3) void {
 pub fn ignite(game: *Game, i: usize, stacks: u3) void {
     if (!game.mobs.alive(i)) return;
     const most = Status.max_for(game.mobs.kind[i], .burn);
-    if (most == 0) return;
-    const c = Status.Carrier.mob(i);
-    for (0..stacks) |_| game.statuses.add(c, .burn, Status.rules.get(.burn).ticks, most);
+    if (!game.statuses.inflict(i, .burn, most, stacks)) return;
     const m = game.mobs.middle(i);
     game.parts.burst(.flame, m, 4, 6, 0.8, 1.2);
     game.play_at(.ignite, m[0]);
@@ -130,18 +127,18 @@ fn in_ring(mid: Vec2, feet: Vec2) bool {
 /// each tick: the held charge draws embers into the hands and snaps ready when full; the lit
 /// circle turns, draws its mana (out when the scroll leaves the hand or the mana runs dry),
 /// sheds flames and catches what it passes; the bomb in flight burns
-pub fn step(game: *Game) void {
+pub fn step(game: *Game, _: ?[4]f32) void {
     charging(game);
     trail(game);
     bounces(game);
     const c = &game.fire_circle;
     if (!c.on) return;
     const draw: f32 = @as(f32, circle_mana_s) / Game.ticks_per_second;
-    if (game.player.fighter() != .fire or game.mana < draw) {
+    if (game.player.fighter() != .fire or game.vitals.mana < draw) {
         toggle(game);
         return;
     }
-    game.mana -= draw;
+    game.vitals.mana -= draw;
     c.turn = (c.turn + 1) % circle_turn;
     if (game.tick % 20 == 0) game.play_at(.circle_burn, game.player.feet_middle()[0]);
     const mid = game.player.feet_middle();
@@ -172,15 +169,13 @@ fn bounces(game: *Game) void {
 fn charging(game: *Game) void {
     const p = &game.player;
     if (p.fighter() != .fire or p.mode != .attack or p.move != .charge) return;
-    const d = Game.facing_vec(p.dir);
-    const feet = p.feet_middle();
-    const hands = Vec2{ feet[0] + d[0] * hands_out, feet[1] + d[1] * hands_out };
+    const hands = p.hands_ground();
     if (p.mode_ticks == combat.charge_full) {
-        game.parts.burst(.flame, hands, hands_up, 12, 1.4, 1.8);
+        game.parts.burst(.flame, hands, Player.hands_up, 12, 1.4, 1.8);
         game.play_at(.inferno_ready, hands[0]);
     } else if (p.mode_ticks % gather_every == 0) {
         const n: usize = if (p.mode_ticks > combat.charge_full) 3 else 1;
-        game.parts.burst(.ember, hands, hands_up, n, 0.5, 0.6);
+        game.parts.burst(.ember, hands, Player.hands_up, n, 0.5, 0.6);
     }
 }
 
@@ -202,13 +197,13 @@ const overworld = @import("../../world/overworld.zig");
 const util = @import("../test_util.zig");
 
 // the fire scroll in hand, a mob `dx` px to the right, mana full
-fn scroll_at(dx: f32, kind: mobs_mod.Kind) Game {
+fn scroll_at(dx: f32, kind: mob.Kind) Game {
     var g = Game.init_plain(&overworld.baked);
-    g.mobs = .init(g.world.mob_homes[0..1], &.{kind});
+    g.mobs = .init(g.overworld.mob_homes[0..1], &.{kind});
     _ = util.mob_target(&g, dx);
     g.mobs.hp[0] = 100;
     g.player.weapon = .fire;
-    g.mana = combat.max_mana;
+    g.vitals.mana = combat.max_mana;
     return g;
 }
 
@@ -268,16 +263,16 @@ test "fire: the heavy lights the ring; it draws mana, catches a mob in it, goes 
     g.step(util.press(.heavy));
     for (0..30) |_| g.step(.empty);
     try t.expect(g.fire_circle.on);
-    const before = g.mana;
+    const before = g.vitals.mana;
     for (0..60) |_| g.step(.empty);
-    try t.expect(g.mana < before);
+    try t.expect(g.vitals.mana < before);
     try t.expect(burn_of(&g) >= 1 and g.mobs.hp[0] < 100);
     g.step(util.press(.heavy));
     for (0..30) |_| g.step(.empty);
     try t.expect(!g.fire_circle.on);
     g.step(util.press(.heavy));
     for (0..30) |_| g.step(.empty);
-    g.mana = 0.1;
+    g.vitals.mana = 0.1;
     g.step(.empty);
     try t.expect(!g.fire_circle.on);
 }

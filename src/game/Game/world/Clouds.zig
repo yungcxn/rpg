@@ -12,8 +12,8 @@ const breath = 1;
 // the vampire's mist step: mist where it passes each tick, and the wind carries the mist body
 // `mist_ride` times as fast as light things, at most half the dash's own speed
 const mist_trail = 2;
-pub const mist_ride = 3.0;
-pub const mist_ride_most = 0.5;
+const mist_ride = 3.0;
+const mist_ride_most = 0.5;
 // the Hedgecutter's swing through tall plants throws chaff over the tiles it cuts
 const chaff_cut = 7;
 // the banger's steam, the tripod's smoking lens, a cable's arc, the bang's dust front
@@ -25,7 +25,7 @@ const bang_rays = 5;
 
 pub fn step(self: *Game) void {
     const d = &self.clouds;
-    const cover = &self.world.cover;
+    const cover = &self.overworld.cover;
     const me = self.player.feet_middle();
     const beat = self.tick % clouds_mod.step_ticks == 0;
     var bodies: clouds_mod.Bodies = .empty;
@@ -86,8 +86,8 @@ pub fn cut(self: *Game, box: [4]f32) void {
         while (x < box[0] + box[2]) : (x += tile) {
             const mid = Vec2{ x + tile / 2, y + tile / 2 };
             const t = clouds_mod.tile_at(mid) orelse continue;
-            if (self.world.tall[t] == .none) continue;
-            self.clouds.add(&self.world.cover, .chaff, mid, chaff_cut);
+            if (self.overworld.tall[t] == .none) continue;
+            self.clouds.add(&self.overworld.cover, .chaff, mid, chaff_cut);
             cut_any = true;
         }
     }
@@ -117,10 +117,10 @@ pub fn bang(self: *Game, i: usize) void {
         const a = dir + spread * half_cone;
         const reach = b.depth + tile / 2;
         const at = Vec2{ m[0] + @cos(a) * reach, m[1] + @sin(a) * reach };
-        self.clouds.add(&self.world.cover, .dust, at, bang_dust);
+        self.clouds.add(&self.overworld.cover, .dust, at, bang_dust);
     }
 }
 
 pub fn puff(self: *Game, kind: clouds_mod.Kind, at: Vec2, amount: u4) void {
-    self.clouds.add(&self.world.cover, kind, at, amount);
+    self.clouds.add(&self.overworld.cover, kind, at, amount);
 }

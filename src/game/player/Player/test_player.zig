@@ -4,7 +4,6 @@ const std = @import("std");
 const art = @import("../../art/art.zig");
 const combat = @import("../../fight/combat.zig");
 const Player = @import("../Player.zig");
-const inv_sqrt2 = Player.inv_sqrt2;
 const FormId = Player.FormId;
 const run_speed = Player.run_speed;
 const Dir = art.Dir;
@@ -48,7 +47,7 @@ test "walk, run and diagonal speed" {
     p.dir = .up;
     run_ticks(&p, .{ .x = 1, .y = -1 }, 4);
     try testing.expectEqual(Dir.up, p.dir);
-    try testing.expectApproxEqAbs(overworld.spawn[1] - 4 * inv_sqrt2, p.pos[1], 0.001);
+    try testing.expectApproxEqAbs(overworld.spawn[1] - 4 * std.math.sqrt1_2, p.pos[1], 0.001);
 }
 
 test "roll runs its full animation, then idles" {
@@ -93,7 +92,7 @@ test "collision stops at the forest edge" {
 
 // FIXME: from here to the wolf's overlays (about 14 tests) the file tests the drawn body
 // (frames, strips, poses, crescents, overlay cells), the rest its rules: the drawn ones go
-// with Player/look.zig (Player.zig FIXME), so each half's tests sit by their code
+// with Player/look.zig, so each half's tests sit by their code
 test "walk animation cycles six frames" {
     var p = Player.init(overworld.spawn);
     var seen: [6]bool = @splat(false);
