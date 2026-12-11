@@ -18,8 +18,8 @@ const default_runs = 3;
 // line "no perf line"), and limit_of picks by string compare: the Part enum plus gpu and cpu, a
 // limit per entry in one table
 pub const metrics = [_][]const u8{
-    "player", "robots", "particles", "ambience", "world", "scene", "overlay", "submit",
-    "audio",  "gpu",    "cpu",
+    "player", "mobs", "particles", "ambience", "world", "scene", "overlay", "submit",
+    "audio",  "gpu",  "cpu",
 };
 pub const Numbers = [metrics.len]f32;
 
@@ -237,7 +237,7 @@ pub fn main(init: std.process.Init) !void {
 }
 
 test "a perf reply line parses to the averages, any other line is null" {
-    const line = "perf player=0.009/0.012 robots=0.016/0.020 particles=0.021/0.034 " ++
+    const line = "perf player=0.009/0.012 mobs=0.016/0.020 particles=0.021/0.034 " ++
         "ambience=0.009/0.012 world=0.007/0.009 scene=0.080/0.117 overlay=0.000/0.000 " ++
         "submit=0.275/0.391 audio=0.091/0.192 wait=16.245/16.373 gpu=0.120 cpu=0.415 frames=300";
     const n = parse_line(line).?;

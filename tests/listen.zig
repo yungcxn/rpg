@@ -120,7 +120,7 @@ pub fn main(init: std.process.Init) !void {
     }
     try out.writeFile(io, .{ .sub_path = "parts.txt", .data = parts.written() });
     try @import("voices.zig").write(gpa, io, out, &lines.writer);
-    try @import("machines.zig").write(gpa, io, out, &lines.writer);
+    try @import("mobs.zig").write(gpa, io, out, &lines.writer);
     try @import("wolf.zig").write(gpa, io, out, &lines.writer);
     try @import("relics.zig").write(gpa, io, out, &lines.writer);
     try @import("leopard.zig").write(gpa, io, out, &lines.writer);

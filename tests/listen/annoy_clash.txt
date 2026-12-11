@@ -1,5 +1,5 @@
 # an annoying grazer by the collie at noon, held at 3 stacks for 6 s: the herd swings at it, the
-# clashes of machine on machine, its fuming huffs
+# clashes of mob on mob, its fuming huffs
 clock 12
 weather clear
 tp 21 25

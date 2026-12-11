@@ -1,7 +1,7 @@
 enemies: concept specs for the unbuilt mobs (agent drafts 2026-12-03, every number a proposal)
 The user's wish (2026-12-03): "you may add enemies ... enemies need extremely original and
 creative thinking before for design and attack behaviour". Built: grazer, crab, collie, banger,
-tripod (code: src/game/machines/robots/creatures.zig). The user's picks and the build order:
+tripod (code: src/game/entities/mobs/kinds.zig). The user's picks and the build order:
 kb/creatures.txt decisions (m3 / m6 enemies, round 2, sight stalker). Dropped seeds:
 kb/decided-against.txt.
 

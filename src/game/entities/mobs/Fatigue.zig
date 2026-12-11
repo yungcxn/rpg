@@ -1,14 +1,14 @@
-//! metal fatigue on a machine: per face a reversal cracks, the same way hardens, a heavy snaps
+//! metal fatigue on a mob: per face a reversal cracks, the same way hardens, a heavy snaps
 
 const std = @import("std");
-const combat = @import("combat.zig");
+const combat = @import("../../fight/combat.zig");
 
 const Fatigue = @This();
 
 pub const Face = enum(u2) { front, back, left, right };
 
 /// the way a blow runs across the face it lands on: in from the face's left or right, straight
-/// in, or both at once (two blades crossing); none leaves the metal alone (a machine's own slam)
+/// in, or both at once (two blades crossing); none leaves the metal alone (a mob's own slam)
 pub const Way = enum(u3) { none, left, right, in, cross };
 
 pub const Blow = struct {
@@ -109,8 +109,8 @@ pub fn shown(f: Fatigue) ?Face {
     return best;
 }
 
-/// the face a blow lands on, from the way it travels (`away`, attacker to machine) and the
-/// machine's facing; screen y points down, so a machine facing east has its left to the north
+/// the face a blow lands on, from the way it travels (`away`, attacker to mob) and the
+/// mob's facing; screen y points down, so a mob facing east has its left to the north
 pub fn face_of(away: [2]f32, facing: [2]f32) Face {
     const along = away[0] * facing[0] + away[1] * facing[1];
     const across = facing[0] * away[1] - facing[1] * away[0];

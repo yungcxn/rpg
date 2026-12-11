@@ -7,7 +7,7 @@ const Status = Game.Status;
 const Dynamic = @import("dynamic.zig");
 const fatigue = @import("fatigue.zig");
 const poise = @import("poise.zig");
-const robot = @import("robot.zig");
+const mob = @import("mob.zig");
 const palette = @import("palette");
 const particles = @import("../../land/particles.zig");
 
@@ -51,12 +51,12 @@ fn tint_of(kind: Status.Kind) art.Tint {
     };
 }
 
-// a machine under several tinting statuses shows each in turn, this many ticks a tint
+// a mob under several tinting statuses shows each in turn, this many ticks a tint
 pub const tint_ticks = 30;
 
-/// machine i's status tint: its statuses' tints in turn, none without one
+/// mob i's status tint: its statuses' tints in turn, none without one
 pub fn tint(game: *const Game, i: usize) art.Tint {
-    const c = Status.Carrier.robot(i);
+    const c = Status.Carrier.mob(i);
     if (game.statuses.is_stunned(c)) return .dark;
     var shown: [std.enums.values(Status.Kind).len]art.Tint = undefined;
     var n: usize = 0;
@@ -69,7 +69,7 @@ pub fn tint(game: *const Game, i: usize) art.Tint {
     return shown[game.tick / tint_ticks % n];
 }
 
-/// machine i's sprite in its status tint
+/// mob i's sprite in its status tint
 pub fn tinted(game: *const Game, i: usize, s: art.Sprite) art.Sprite {
     const t = tint(game, i);
     if (t == .none) return s;
@@ -83,15 +83,15 @@ pub fn tinted(game: *const Game, i: usize, s: art.Sprite) art.Sprite {
 // a burning mob's hp: a thin bar the row under the poise bar's, its end draining smoothly (a
 // part burnt off shows the end px darker)
 fn hp_bar(dyn: *Dynamic, game: *const Game, i: usize, key: f32) void {
-    const robots = &game.robots;
-    const c = Status.Carrier.robot(i);
+    const mobs = &game.mobs;
+    const c = Status.Carrier.mob(i);
     if (game.statuses.stacks(c, .burn) == 0) return;
-    const hp = @as(f32, @floatFromInt(robots.hp[i])) - game.statuses.burning(c);
-    const most: f32 = @floatFromInt(robots.row(i).hp);
+    const hp = @as(f32, @floatFromInt(mobs.hp[i])) - game.statuses.burning(c);
+    const most: f32 = @floatFromInt(mobs.row(i).hp);
     const fill = @min(poise.bar_w * hp / most, poise.bar_w);
-    const pos = robots.pos[i];
-    const left = pos[0] + (robots.row(i).size - poise.bar_w) / 2 - particles.origin[0];
-    const top = pos[1] + robot.tops.get(robots.kind[i]) - poise.bar_dy + 1 - particles.origin[1];
+    const pos = mobs.pos[i];
+    const left = pos[0] + (mobs.row(i).size - poise.bar_w) / 2 - particles.origin[0];
+    const top = pos[1] + mob.tops.get(mobs.kind[i]) - poise.bar_dy + 1 - particles.origin[1];
     for (0..poise.bar_w) |x| {
         const at: f32 = @floatFromInt(x);
         const color: palette.Color = if (at + 1 <= fill) .red else if (at < fill) .wine else .ink;
@@ -104,9 +104,9 @@ fn hp_bar(dyn: *Dynamic, game: *const Game, i: usize, key: f32) void {
 // a burning mob's flames: a flame a stack standing on its body, spread over it, flickering
 // out of step, drawn over it
 fn flames(dyn: *Dynamic, game: *const Game, i: usize, key: f32) void {
-    const n = game.statuses.stacks(Status.Carrier.robot(i), .burn);
+    const n = game.statuses.stacks(Status.Carrier.mob(i), .burn);
     if (n == 0) return;
-    const b = game.robots.body_of(i);
+    const b = game.mobs.body_of(i);
     for (0..n) |k| {
         const share = (@as(f32, @floatFromInt(k)) + 0.5) / @as(f32, @floatFromInt(n));
         const x = b[0] + b[2] * share - 8;
@@ -123,20 +123,20 @@ const flame_over = 2;
 const flame_frame_ticks = 5;
 
 pub fn add(dyn: *Dynamic, game: *const Game, i: usize, key: f32) void {
-    const robots = &game.robots;
-    if (!robots.alive(i)) return;
+    const mobs = &game.mobs;
+    if (!mobs.alive(i)) return;
     hp_bar(dyn, game, i, key);
     flames(dyn, game, i, key);
     const mid = [2]f32{
-        robots.pos[i][0] + robots.row(i).size / 2,
-        robots.pos[i][1] + robot.tops.get(robots.kind[i]) - poise.bar_dy - fatigue.lift_px,
+        mobs.pos[i][0] + mobs.row(i).size / 2,
+        mobs.pos[i][1] + mob.tops.get(mobs.kind[i]) - poise.bar_dy - fatigue.lift_px,
     };
-    const c = Status.Carrier.robot(i);
+    const c = Status.Carrier.mob(i);
     var count: f32 = 0;
     for (std.enums.values(Status.Kind)) |kind| {
         if (cell_of(kind) != null) count += @floatFromInt(game.statuses.stacks(c, kind));
     }
-    const f = robots.fatigue[i];
+    const f = mobs.fatigue[i];
     const beside = f.marked() and f.shown() != null;
     const left = if (beside) mid[0] + first_dx else mid[0] - (count - 1) * gap_px / 2;
     var n: f32 = 0;
@@ -160,11 +160,11 @@ test "a pip per stack, slow, annoying and poison, none for the player's mend" {
     try t.expectEqual(null, cell_of(.mend));
 }
 
-test "a machine's tint: cold slowed, sap poisoned, both in turn, none annoying" {
+test "a mob's tint: cold slowed, sap poisoned, both in turn, none annoying" {
     const t = std.testing;
     const world_mod = @import("../../land/world.zig");
     var g = Game.init_plain(&world_mod.overworld);
-    const c = Status.Carrier.robot(0);
+    const c = Status.Carrier.mob(0);
     try t.expectEqual(art.Tint.none, tint(&g, 0));
     g.statuses.add(c, .annoying, 60, 1);
     try t.expectEqual(art.Tint.none, tint(&g, 0));
@@ -178,7 +178,7 @@ test "a machine's tint: cold slowed, sap poisoned, both in turn, none annoying" 
         seen.insert(tint(&g, 0));
     }
     try t.expect(seen.eql(.initMany(&.{ .cold, .sap })));
-    const cell: art.Cell = @bitCast(tinted(&g, 0, robot.sprite(&g, 0)).cell);
+    const cell: art.Cell = @bitCast(tinted(&g, 0, mob.sprite(&g, 0)).cell);
     try t.expect(cell.tint != 0);
 }
 
@@ -186,13 +186,13 @@ test "a burning mob's hp bar: red to its hp, the burning px darker, none unburnt
     const t = std.testing;
     const world_mod = @import("../../land/world.zig");
     var g = Game.init_plain(&world_mod.overworld);
-    const c = Status.Carrier.robot(0);
+    const c = Status.Carrier.mob(0);
     var dyn: Dynamic = .{};
     hp_bar(&dyn, &g, 0, 0);
     try t.expectEqual(0, dyn.n);
     g.statuses.add(c, .burn, 600, 3);
-    const most = g.robots.row(0).hp;
-    g.robots.hp[0] = most / 2;
+    const most = g.mobs.row(0).hp;
+    g.mobs.hp[0] = most / 2;
     for (0..30) |_| _ = g.statuses.burn(c);
     hp_bar(&dyn, &g, 0, 0);
     try t.expectEqual(poise.bar_w, dyn.n);

@@ -1,6 +1,6 @@
 //! the headless part of the game: simulation, world and control, no window or gpu
 // FIXME: 31 exports in no order, a reader gets no map of the game from it: sort them by folder
-// rank (art, land, machines, player, fight, audio, Game, view, ui, dev), one block a folder
+// rank (art, land, mobs, player, fight, audio, Game, view, ui, dev), one block a folder
 
 pub const art = @import("art/art.zig");
 pub const world = @import("land/world.zig");
@@ -21,8 +21,8 @@ pub const text = @import("ui/text.zig");
 pub const fit = @import("ui/fit.zig");
 pub const ui = @import("ui/ui.zig");
 pub const weather = @import("land/weather.zig");
-pub const robots = @import("machines/robots.zig");
-pub const sight = @import("machines/sight.zig");
+pub const mobs = @import("entities/mobs/Mobs.zig");
+pub const sight = @import("entities/mobs/sight.zig");
 pub const particles = @import("land/particles.zig");
 pub const Recorder = @import("dev/Recorder.zig");
 pub const debug = @import("dev/debug.zig");
@@ -56,7 +56,7 @@ test {
     _ = dialogue;
     _ = voice;
     _ = weather;
-    _ = robots;
+    _ = mobs;
     _ = sight;
     _ = particles;
     _ = Recorder;

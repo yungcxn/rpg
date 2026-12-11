@@ -6,9 +6,9 @@ const Move = combat.Move;
 
 // ticks into a snip's active part the off hand's blade cuts again
 pub const second_cut = 4;
-// ticks a machine the scissor snap caught stays gripped, standing where it is
+// ticks a mob the scissor snap caught stays gripped, standing where it is
 pub const grip_ticks = 20;
-// the run through (Game/Shears.zig Run): a machine whose near edge lies within `run_reach` px
+// the run through (Game/Shears.zig Run): a mob whose near edge lies within `run_reach` px
 // ahead in the run's lane is run past, the player ending `run_past` px beyond its far edge (at
 // most `run_most`); with none it is a plain dash of `run_px`
 pub const run_px = 48.0;
@@ -26,7 +26,7 @@ pub fn snips(m: Move) bool {
 
 // quick snip pairs, three of them, then the snap finisher closing both blades on the target as
 // an X; the heavy spreads them wide and snaps them shut, gripping what it caught, the second
-// heavy snaps again; the charged heavy runs through the machine in front and turns round
+// heavy snaps again; the charged heavy runs through the mob in front and turns round
 // behind it
 pub const class: Class = .{ .lights = 4 };
 pub const moves = .{

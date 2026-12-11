@@ -1,4 +1,4 @@
-# collie Shed (src/game/machines/robots/Moves.zig): the grazer at (29,24) stands outside the herd circle;
+# collie Shed (src/game/mobs/mobs/Moves.zig): the grazer at (29,24) stands outside the herd circle;
 # two light hits break its bar there, it goes blind, a stray, and the collie breaks off to fetch it
 pause
 clock 12

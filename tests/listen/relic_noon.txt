@@ -1,4 +1,4 @@
-# by the relics at noon (the vending machine, the snapped cable), 30 s: the hum, the
+# by the relics at noon (the vending mob, the snapped cable), 30 s: the hum, the
 # cable's buzz and sparks, pings and creaks of old metal, the long ringing room
 clock 12
 weather clear

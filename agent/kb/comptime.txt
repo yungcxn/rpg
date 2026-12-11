@@ -8,7 +8,7 @@ about 5 s). 2026-12-06: cold 102 s, one line edit 94 s, map.zig edit 94 s. A stu
 a thing and still compiled gives its share by subtraction.
 
 built (lane comptime; compile 104 s before, 93 to 97 s after: noise, under the 5 % bar):
-- machines/robots/Slots.zig: Slots(Row) generic sparse side table (n, rows, slot, add, has, at, of,
+- entities/mobs/Slots.zig: Slots(Row) generic sparse side table (n, rows, slot, add, has, at, of,
   used) for Herd (six parallel arrays became one Row) and Tripods. Blasters keeps its own.
 - view/scene/frames.zig feet_cells: one comptime helper for the four on_feet blocks of the sprite
   top-ink scan.
@@ -34,14 +34,14 @@ not built (measured 2026-12-06 unless noted):
   change that protocol; a key/value tuple helper moves the same 25 expressions and saves no
   line. Dropped.
 - robots hot arrays as MultiArrayList: they already are struct of arrays, fixed at max 16
-  (machines/robots/types.zig), no allocator. MultiArrayList is dynamic and spells r.hp[i] as
+  (entities/mobs/types.zig), no allocator. MultiArrayList is dynamic and spells r.hp[i] as
   r.list.items(.hp)[i] at 394 sites for the same memory layout. robots cost 0.017 ms of 0.456
   ms cpu in the field_noon perf scene (tests/perf/baseline.txt), so no scene could show a gain.
   Dropped.
 - Blasters onto Slots (row {quarter, spun}): about 8 lines, the cone methods stay as wrappers.
-- view/scene/robot.zig sprite(): the four if returns over kind as a switch: the grazer body would
+- view/scene/mob.zig sprite(): the four if returns over kind as a switch: the grazer body would
   need a function of its own, a logic edit in drawing for no line or compile gain.
-- State and Event unreachable lists (machines/robots/sounds.zig, scene/crab, collie, banger): a
+- State and Event unreachable lists (entities/mobs/cues.zig, scene/crab, collie, banger): a
   per-kind allowed set drops about 12 lines but adds a set to keep.
 - art/wolf.zig and art/cyborg.zig frame count tests as comptime asserts: the tests cost 0
   in the gate; an assert makes every compile pay for it.

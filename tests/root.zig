@@ -143,9 +143,9 @@ test "a recorded session replays headless to the same tick and place" {
 test "every sim command a live session uses replays to the same state" {
     const gpa = std.testing.allocator;
     const commands = [_][]const u8{
-        "dev",              "fresh",              "tp 30 24",    "clock 5",
-        "weather rain 0.5", "give lantern",       "scariness 2", "cards all",
-        "form wolf",        "robot 0 stagger 30", "kind 0 crab", "form human",
+        "dev",              "fresh",            "tp 30 24",    "clock 5",
+        "weather rain 0.5", "give lantern",     "scariness 2", "cards all",
+        "form wolf",        "mob 0 stagger 30", "kind 0 crab", "form human",
     };
     var out: std.Io.Writer.Allocating = .init(gpa);
     defer out.deinit();

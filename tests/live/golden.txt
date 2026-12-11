@@ -140,8 +140,8 @@ give lantern
 tp 40 30
 step 60
 golden particles_embers
-# the poise bar (src/game/view/scene.zig): a light hit chips the first robot, a 1 px sand bar
-# over ink shows over it while it winds up (far away first: the robots wait at home)
+# the poise bar (src/game/view/scene.zig): a light hit chips the first mob, a 1 px sand bar
+# over ink shows over it while it winds up (far away first: the mobs wait at home)
 clock 12
 tp 60 30
 step 2
@@ -206,7 +206,7 @@ expect mode=run
 pad off
 step 2
 expect mode=idle
-# the debug view (src/game/dev/debug.zig, F3; kb/debug-view.txt), all layers: a robot chasing
+# the debug view (src/game/dev/debug.zig, F3; kb/debug-view.txt), all layers: a mob chasing
 # the player mid swing (the line to the player, its senses, home, boxes and label), the
 # blade out bold, walls, water, hazards, what E reaches, the corner lines
 expect talk=-1

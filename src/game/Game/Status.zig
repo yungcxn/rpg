@@ -3,8 +3,8 @@
 // a hit adds a stack, each stack runs its own clock and drops alone, so an effect fades step by
 // step (kb/design.txt statuses); one table for every carrier, sized so it never runs full
 const std = @import("std");
-const robots = @import("../machines/robots.zig");
-const robots_max = robots.max;
+const mobs = @import("../entities/mobs/Mobs.zig");
+const mobs_max = mobs.max;
 
 const Status = @This();
 
@@ -13,7 +13,7 @@ pub const Kind = enum(u3) {
     slow,
     // Slowheal: a half heart as each stack runs out
     mend,
-    // a spear's hook or the bait: the machines in reach swing at the carrier, not the player
+    // a spear's hook or the bait: the mobs in reach swing at the carrier, not the player
     annoying,
     // Fallow's sap: each stack drains hp by the distance the carrier moves
     poison,
@@ -58,7 +58,7 @@ pub const burn_unit = 60;
 /// a weak mob's
 pub const zap_every = [_]u16{ 0, 60, 30, 20, 15 };
 pub const zap_reach = [_]f32{ 0, 32, 48, 64, 80 };
-/// how near a machine must be to turn on an annoying source, by its stacks
+/// how near a mob must be to turn on an annoying source, by its stacks
 pub const annoy_reach = [_]f32{ 0, 32, 48, 64 };
 comptime {
     std.debug.assert(zap_every.len == rules.get(.charge).max + 2);
@@ -66,12 +66,12 @@ comptime {
 }
 pub const max_stacks = 6;
 
-/// who carries it: the player, or machine i as robot(i)
+/// who carries it: the player, or mob i as mob(i)
 pub const Carrier = enum(u8) {
     player = 0,
     _,
 
-    pub fn robot(i: usize) Carrier {
+    pub fn mob(i: usize) Carrier {
         return @fromBackingInt(@intCast(i + 1));
     }
 };
@@ -83,7 +83,7 @@ const Entry = struct {
     timers: [max_stacks]u16 = @splat(0),
 };
 
-pub const capacity = (robots_max + 1) * std.enums.values(Kind).len;
+pub const capacity = (mobs_max + 1) * std.enums.values(Kind).len;
 
 /// stacks that ran out on a tick
 pub const Drop = struct { carrier: Carrier, kind: Kind, n: u3 };
@@ -94,25 +94,25 @@ entries: [capacity]Entry = @splat(.{}),
 // 593 line file: Status.zig keeps the table, each status's mechanics go to Status/<kind>.zig,
 // so a new status is one file and one enum line
 // the ticks a slowed carrier still owes: it acts when a whole one has gathered
-owed: [robots_max + 1]f32 = @splat(0),
+owed: [mobs_max + 1]f32 = @splat(0),
 // where each carrier stood last tick, and the poisoned px times stacks not yet drained; a
 // carrier freshly poisoned is unplaced until its next drain notes where it stands
-last: [robots_max + 1][2]f32 = @splat(.{ 0, 0 }),
-walked: [robots_max + 1]f32 = @splat(0),
-unplaced: std.StaticBitSet(robots_max + 1) = .empty,
+last: [mobs_max + 1][2]f32 = @splat(.{ 0, 0 }),
+walked: [mobs_max + 1]f32 = @splat(0),
+unplaced: std.StaticBitSet(mobs_max + 1) = .empty,
 // the burnt share of a hp not yet taken (in burn_unit parts), per carrier: the hp bar shows it
 // drain smoothly
-burnt: [robots_max + 1]u16 = @splat(0),
+burnt: [mobs_max + 1]u16 = @splat(0),
 // ticks until a charged carrier's next zap
-zap_in: [robots_max + 1]u16 = @splat(0),
+zap_in: [mobs_max + 1]u16 = @splat(0),
 // ticks a stunned carrier still stands
-stunned: [robots_max + 1]u16 = @splat(0),
+stunned: [mobs_max + 1]u16 = @splat(0),
 
-/// a machine kind's standing against a status: from what it is
-// FIXME: every machine kind's resistances are a switch here, far from the creature rows: the
-// third kind trait kept outside machines/ (with Wellchain.sizes and Uses.shies_light). A row
-// field needs the status enum below machines/ (layers): decide where the enum lives first
-pub fn affinity(k: robots.Kind, kind: Kind) Affinity {
+/// a mob kind's standing against a status: from what it is
+// FIXME: every mob kind's resistances are a switch here, far from the kind rows: the
+// third kind trait kept outside mobs/ (with Wellchain.sizes and Uses.shies_light). A row
+// field needs the status enum below mobs/ (layers): decide where the enum lives first
+pub fn affinity(k: mobs.Kind, kind: Kind) Affinity {
     return switch (kind) {
         .slow => switch (k) {
             // many little sprung legs: the cold mist stiffens the springs
@@ -156,14 +156,14 @@ pub fn affinity(k: robots.Kind, kind: Kind) Affinity {
     };
 }
 
-/// the stacks a machine of kind `k` may take: none immune, one more weak
-pub fn max_for(k: robots.Kind, kind: Kind) u3 {
+/// the stacks a mob of kind `k` may take: none immune, one more weak
+pub fn max_for(k: mobs.Kind, kind: Kind) u3 {
     return max_of(k, kind, rules.get(kind).max);
 }
 
-/// the stacks a machine of kind `k` may take where a source allows `max` (the moon sword's
+/// the stacks a mob of kind `k` may take where a source allows `max` (the moon sword's
 /// level 1 mist one)
-pub fn max_of(k: robots.Kind, kind: Kind, max: u3) u3 {
+pub fn max_of(k: mobs.Kind, kind: Kind, max: u3) u3 {
     return switch (affinity(k, kind)) {
         .immune => 0,
         .normal => max,
@@ -182,8 +182,8 @@ pub fn acts(s: *Status, c: Carrier) bool {
     return true;
 }
 
-// FIXME: perf and shape: the table is sized exactly (machines + 1) x kinds, yet every stacks()
-// call scans all of it (136 entries; several queries per machine per tick from acts, drain,
+// FIXME: perf and shape: the table is sized exactly (mobs + 1) x kinds, yet every stacks()
+// call scans all of it (136 entries; several queries per mob per tick from acts, drain,
 // burn, zap, Annoy, Effects): index entries[carrier][kind] directly and find, the free slot
 // search and the Entry's carrier and kind fields go
 fn find(s: *const Status, c: Carrier, kind: Kind) ?usize {
@@ -219,7 +219,7 @@ pub fn add(s: *Status, c: Carrier, kind: Kind, ticks: u16, max: u3) void {
     e.timers[shortest] = @max(e.timers[shortest], ticks);
 }
 
-/// every stack of a carrier gone (a respawned machine, the player's death)
+/// every stack of a carrier gone (a respawned mob, the player's death)
 pub fn clear(s: *Status, c: Carrier) void {
     for (&s.entries) |*e| if (e.carrier == c) {
         e.stacks = 0;
@@ -341,7 +341,7 @@ const t = std.testing;
 test "a hit adds a stack, each drops on its own clock, past the max the shortest starts over" {
     var s: Status = .{};
     var out: [capacity]Drop = undefined;
-    const c = Carrier.robot(3);
+    const c = Carrier.mob(3);
     s.add(c, .slow, 4, 2);
     for (0..2) |_| _ = s.tick(&out);
     s.add(c, .slow, 4, 2);
@@ -357,9 +357,9 @@ test "a hit adds a stack, each drops on its own clock, past the max the shortest
     try t.expectEqual(1, s.pace(c));
 }
 
-test "a slowed machine acts on 3 of 4 ticks with one stack, 2 of 4 with two; weak and immune" {
+test "a slowed mob acts on 3 of 4 ticks with one stack, 2 of 4 with two; weak and immune" {
     var s: Status = .{};
-    const c = Carrier.robot(2);
+    const c = Carrier.mob(2);
     var n: usize = 0;
     for (0..4) |_| n += @intFromBool(s.acts(c));
     try t.expectEqual(4, n);
@@ -378,7 +378,7 @@ test "a slowed machine acts on 3 of 4 ticks with one stack, 2 of 4 with two; wea
 
 test "poison drains a hp per 48 px a stack, nothing standing still; collie weak, crab immune" {
     var s: Status = .{};
-    const c = Carrier.robot(1);
+    const c = Carrier.mob(1);
     try t.expectEqual(0, s.drain(c, .{ 100, 100 }));
     s.add(c, .poison, 600, 3);
     try t.expectEqual(0, s.drain(c, .{ 900, 900 }));
@@ -403,7 +403,7 @@ test "poison fuzz: the drain never loses or invents a px" {
     const random = prng.random();
     var s: Status = .{};
     var out: [capacity]Drop = undefined;
-    const c = Carrier.robot(4);
+    const c = Carrier.mob(4);
     var at = [2]f32{ 200, 200 };
     _ = s.drain(c, at);
     var weighted: f32 = 0;
@@ -430,22 +430,22 @@ test "poison fuzz: the drain never loses or invents a px" {
 test "carriers and kinds keep apart; a cleared carrier keeps nothing; immune takes no stack" {
     var s: Status = .{};
     s.add(.player, .mend, 60, 6);
-    s.add(Carrier.robot(0), .slow, 60, 2);
-    s.add(Carrier.robot(1), .slow, 60, 0);
+    s.add(Carrier.mob(0), .slow, 60, 2);
+    s.add(Carrier.mob(1), .slow, 60, 0);
     try t.expectEqual(1, s.stacks(.player, .mend));
     try t.expectEqual(0, s.stacks(.player, .slow));
-    try t.expectEqual(0, s.stacks(Carrier.robot(1), .slow));
-    s.clear(Carrier.robot(0));
-    try t.expectEqual(0, s.stacks(Carrier.robot(0), .slow));
+    try t.expectEqual(0, s.stacks(Carrier.mob(1), .slow));
+    s.clear(Carrier.mob(0));
+    try t.expectEqual(0, s.stacks(Carrier.mob(0), .slow));
     try t.expectEqual(1, s.stacks(.player, .mend));
 }
 
 test "the table holds every kind on every carrier at once" {
     var s: Status = .{};
-    for (0..robots_max + 1) |c| for (std.enums.values(Kind)) |kind| {
+    for (0..mobs_max + 1) |c| for (std.enums.values(Kind)) |kind| {
         s.add(@fromBackingInt(@intCast(c)), kind, 9, rules.get(kind).max);
     };
-    for (0..robots_max + 1) |c| for (std.enums.values(Kind)) |kind| {
+    for (0..mobs_max + 1) |c| for (std.enums.values(Kind)) |kind| {
         try t.expectEqual(1, s.stacks(@fromBackingInt(@intCast(c)), kind));
     };
 }
@@ -458,7 +458,7 @@ test "a status entry walked whole: stacks in range, drops exactly at their end" 
     defer seen.deinit(t.allocator);
     var todo: std.ArrayList(Status) = .empty;
     defer todo.deinit(t.allocator);
-    const c = Carrier.robot(0);
+    const c = Carrier.mob(0);
     try todo.append(t.allocator, .{});
     var out: [capacity]Drop = undefined;
     while (todo.pop()) |state| {
@@ -489,7 +489,7 @@ test "a status entry walked whole: stacks in range, drops exactly at their end" 
 test "gunk keeps no clock: the carrier's attacks spend it, a stack each, held counts first" {
     var s: Status = .{};
     var out: [capacity]Drop = undefined;
-    const c = Carrier.robot(1);
+    const c = Carrier.mob(1);
     for (0..3) |_| s.add(c, .gunk, rules.get(.gunk).ticks, 3);
     for (0..600) |_| try t.expectEqual(0, s.tick(&out).len);
     try t.expectEqual(3, s.stacks(c, .gunk));
@@ -502,7 +502,7 @@ test "gunk keeps no clock: the carrier's attacks spend it, a stack each, held co
 
 test "burn takes a hp a second a stack, every tick a share; the meter clears with the burn" {
     var s: Status = .{};
-    const c = Carrier.robot(2);
+    const c = Carrier.mob(2);
     var hp: u32 = 0;
     for (0..120) |_| hp += s.burn(c);
     try t.expectEqual(0, hp);
@@ -527,7 +527,7 @@ test "burn takes a hp a second a stack, every tick a share; the meter clears wit
 
 test "charge zaps on its first tick, then once, twice, three times a second, further each stack" {
     var s: Status = .{};
-    const c = Carrier.robot(5);
+    const c = Carrier.mob(5);
     try t.expectEqual(null, s.zap(c));
     for (1..4) |n| {
         s.clear(c);
@@ -553,7 +553,7 @@ test "charge zaps on its first tick, then once, twice, three times a second, fur
 
 test "a charge gaining a stack between zaps zaps no later than the faster rhythm allows" {
     var s: Status = .{};
-    const c = Carrier.robot(0);
+    const c = Carrier.mob(0);
     s.add(c, .charge, 6000, 3);
     try t.expect(s.zap(c) != null);
     for (0..5) |_| try t.expectEqual(null, s.zap(c));
@@ -573,7 +573,7 @@ test "gunk: the tripod stacks one more, the kite none" {
 test "a stun stack stands its carrier still half a second a stack held, none added while stunned" {
     var s: Status = .{};
     var out: [capacity]Drop = undefined;
-    const c = Carrier.robot(2);
+    const c = Carrier.mob(2);
     try t.expect(s.stun(c, 3));
     try t.expect(!s.acts(c));
     try t.expect(!s.stun(c, 3));

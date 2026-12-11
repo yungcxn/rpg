@@ -30,7 +30,7 @@ const demos = [_]Demo{
     .{ .name = "people", .said = &.{ &princess, &other } },
     .{ .name = "sign", .said = &.{&d.signs[0]} },
     .{ .name = "dish", .said = &.{&d.signs[3]} },
-    .{ .name = "machine", .said = &.{&d.vending_empty} },
+    .{ .name = "mob", .said = &.{&d.vending_empty} },
 };
 
 pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {

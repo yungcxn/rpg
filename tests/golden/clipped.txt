@@ -34,5 +34,5 @@ art.vampire.look.hurt_flash.left 1
 art.leopard.look.hurt_flash.down 1
 art.leopard.look.hurt_flash.right 1
 art.leopard.look.hurt_flash.left 1
-art.robot.windup 2
-art.robot.recover 1
+art.mob.windup 2
+art.mob.recover 1

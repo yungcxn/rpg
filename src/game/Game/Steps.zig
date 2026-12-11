@@ -11,7 +11,7 @@ const Effects = @import("Effects.zig");
 const sfx = @import("../audio/sfx.zig");
 const combat = @import("../fight/combat.zig");
 const kit_mod = @import("../audio/kit.zig");
-const Robots = @import("Robots.zig");
+const Mobs = @import("Mobs.zig");
 const Game = @import("../Game.zig");
 const step_wander = Game.step_wander;
 const step_quiet = Game.step_quiet;
@@ -97,8 +97,8 @@ pub fn breathe(self: *Game, ran: u16) void {
 pub fn scared(self: *const Game, at: [2]f32) bool {
     const dx = at[0] - self.hush.at[0];
     const dy = at[1] - self.hush.at[1];
-    const r = Robots.banger_blast.hush_px;
-    return self.hush.age < Robots.banger_blast.hush_ticks and dx * dx + dy * dy < r * r;
+    const r = Mobs.banger_blast.hush_px;
+    return self.hush.age < Mobs.banger_blast.hush_ticks and dx * dx + dy * dy < r * r;
 }
 
 pub fn nearest(points: []const [2]f32, from: [2]f32) ?[2]f32 {

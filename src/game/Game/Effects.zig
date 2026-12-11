@@ -16,7 +16,7 @@ pub const drip_reach = [2]f32{ 240, 140 };
 pub const drip_rate = 0.08;
 pub const crown_bottom = 31;
 pub const ember_every = 30;
-// a slowed machine's mist: one wisp this many ticks apart, halved with two stacks
+// a slowed mob's mist: one wisp this many ticks apart, halved with two stacks
 const status_mist_every = 12;
 const status_sap_every = 18;
 const status_ember_every = 9;
@@ -234,7 +234,7 @@ pub fn spawn_embers(self: *Game) void {
     p.emit(.ember, .{ fl.at[0] + p.range(-1, 1), fl.foot }, fl.foot - fl.at[1], v);
 }
 
-// a machine under a status sheds its own particles, more a stack: the moon's cold mist
+// a mob under a status sheds its own particles, more a stack: the moon's cold mist
 // sinking off its body, Fallow's sap dripping from it, embers off a burning one (its flames are
 // drawn, view/scene/status.zig), sparks
 // crawling on a charged one
@@ -243,10 +243,10 @@ pub fn spawn_embers(self: *Game) void {
 // particles by a table line
 pub fn spawn_status_parts(self: *Game) void {
     const p = &self.parts;
-    const r = &self.robots;
+    const r = &self.mobs;
     for (0..r.n) |i| {
         if (!r.alive(i)) continue;
-        const c = Game.Status.Carrier.robot(i);
+        const c = Game.Status.Carrier.mob(i);
         const b = r.body_of(i);
         const slow: u32 = self.statuses.stacks(c, .slow);
         if (slow > 0 and (self.tick + i * 3) % (status_mist_every / slow) == 0) {

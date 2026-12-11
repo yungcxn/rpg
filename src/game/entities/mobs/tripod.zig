@@ -1,14 +1,15 @@
 //! the survey tripod in play: its beam row, count phases, lens, leg steps and sounds
 
 const std = @import("std");
-const art = @import("../art/art.zig");
-const robots_mod = @import("robots.zig");
-const sfx = @import("../audio/sfx.zig");
+const art = @import("../../art/art.zig");
+const mobs_mod = @import("Mobs.zig");
+const sfx = @import("../../audio/sfx.zig");
 const sounds = @import("sounds");
 
-const Robots = robots_mod.Robots;
+const Slots = @import("Slots.zig").Slots;
+const Mobs = mobs_mod.Mobs;
 const Dir = art.Dir;
-pub const row = robots_mod.creatures.get(.tripod);
+pub const row = mobs_mod.kinds.get(.tripod);
 pub const beam = row.beam.?;
 
 comptime {
@@ -33,7 +34,7 @@ const lens_behind = [2]f32{ 23, 5 };
 
 pub const Phase = enum { sight, focus, snow, blink, burst };
 
-pub fn phase(r: *const Robots, i: usize) ?Phase {
+pub fn phase(r: *const Mobs, i: usize) ?Phase {
     if (r.state[i] == .burst) return .burst;
     if (r.state[i] != .count or r.tripods.of(i).count == 0) return null;
     const c = r.tripods.of(i).count;
@@ -42,13 +43,13 @@ pub fn phase(r: *const Robots, i: usize) ?Phase {
     return if (c >= beam.focus) .focus else .sight;
 }
 
-pub fn lens_at(r: *const Robots, i: usize) [2]f32 {
+pub fn lens_at(r: *const Mobs, i: usize) [2]f32 {
     const core = lens_px.get(art.facing(r.face[i]))[0] orelse lens_behind;
     return .{ r.pos[i][0] + core[0], r.pos[i][1] + core[1] };
 }
 
 pub const Heard = struct { s: sfx.Sfx, pitch: i8 = 0 };
-pub fn sound(r: *const Robots, i: usize, e: ?robots_mod.Event, tick: u32) ?Heard {
+pub fn sound(r: *const Mobs, i: usize, e: ?mobs_mod.Event, tick: u32) ?Heard {
     if (e) |ev| return .{
         .s = switch (ev) {
             .alert => .tripod_spot,
@@ -78,10 +79,24 @@ pub fn sound(r: *const Robots, i: usize, e: ?robots_mod.Event, tick: u32) ?Heard
 }
 
 pub const feet_px = [3][2]f32{ .{ 0, 3 }, .{ 13, -3 }, .{ -13, -3 } };
-pub fn stepped(r: *const Robots, i: usize, tick: u32) ?usize {
+pub fn stepped(r: *const Mobs, i: usize, tick: u32) ?usize {
     if (!r.walked[i] or tick == 0) return null;
     const swing: u32 = if (r.state[i] == .chase) seek_swing else wander_swing;
     if (tick % swing != 0) return null;
     return (tick / swing + 2) % 3;
 }
 const max_pitch = 105;
+
+// the beam state, one row each: seen ticks, beam end, seek tile, burst and leg knocks
+pub const Row = struct {
+    count: u8 = 0,
+    lost: u8 = 0,
+    beam: [2]f32 = .{ 0, 0 },
+    goal: u16 = 0,
+    step: u16 = 0,
+    spent: bool = false,
+    legs: u8 = 0,
+    leg_clock: u8 = 0,
+};
+
+pub const Tripods = Slots(Row);

@@ -13,7 +13,7 @@ const sfx = @import("../audio/sfx.zig");
 const ambience = @import("../audio/ambience.zig");
 const combat = @import("../fight/combat.zig");
 const particles = @import("../land/particles.zig");
-const tripod = @import("../machines/tripod.zig");
+const tripod = @import("../entities/mobs/tripod.zig");
 const Game = @import("../Game.zig");
 const zap_extra = @import("Effects.zig").zap_extra;
 const util = @import("test_util.zig");
@@ -104,7 +104,7 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
     var c = Game.init(&world_mod.overworld);
     c.weather_forced = .{};
     c.teleport(61, 29);
-    c.robots.n = 0;
+    c.mobs.n = 0;
     while (!ambience.cable_spark(c.tick)) c.step(.empty);
     c.step(.empty);
     try t.expect(c.sounds.contains(.spark));

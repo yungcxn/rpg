@@ -1,4 +1,4 @@
-//! sheet cells of the princess, the dummy, the robots and the other creatures
+//! sheet cells of the entities: the princess, the dummy and the mobs
 
 const std = @import("std");
 const chunk = @import("chunk.zig");
@@ -27,7 +27,7 @@ pub const dummy = struct {
     pub const lean_back = cell(2, 42);
     pub const straw = cell(3, 42);
 };
-pub const robot = struct {
+pub const mob = struct {
     pub const walk = [4]u32{ at(36, 29), at(39, 29), at(42, 29), at(45, 29) };
     pub const w = 3;
     pub const alert = at(77, 1);

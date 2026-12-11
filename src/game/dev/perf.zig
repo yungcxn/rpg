@@ -5,7 +5,7 @@ const engine = @import("engine");
 
 pub const Part = enum {
     player,
-    robots,
+    mobs,
     particles,
     ambience,
     world,

@@ -130,7 +130,7 @@ pub const boulderhead_quake: []const Seg = &(thump(90, 0.4, 0.05) ++ tremolo(.{
     .soft = 0.2,
 }, 26, 0.7));
 
-// the stone into a machine: a dull heavy clonk of rock on plate, the plate ringing low
+// the stone into a mob: a dull heavy clonk of rock on plate, the plate ringing low
 pub const boulderhead_hit: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.02, .freq = 3000, .freq_end = 1000, .vol = 0.26, .soft = 0.4 },
     .{
@@ -170,7 +170,7 @@ pub const boulderhead_clink: []const Seg = &.{
     },
 };
 
-// a hurled machine meets a wall or rock (any move's knock): a crunch of plate on stone and a
+// a hurled mob meets a wall or rock (any move's knock): a crunch of plate on stone and a
 // rattle of bits falling off
 pub const wall_slam: []const Seg = &([_]Seg{
     .{ .wave = .noise, .dur = 0.03, .freq = 5000, .freq_end = 1500, .vol = 0.3, .soft = 0.45 },

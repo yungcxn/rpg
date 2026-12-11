@@ -59,7 +59,7 @@ pub const info = std.enums.EnumArray(Item, Info).init(.{
         .stack = 9,
         .heals = 2,
     },
-    // from the old vending machine, still fizzy
+    // from the old vending mob, still fizzy
     .soda = .{
         .name = "Soda",
         .about = "Heals half a heart.",

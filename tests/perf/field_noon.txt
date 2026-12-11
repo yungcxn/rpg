@@ -1,4 +1,4 @@
-# perf scene: noon on the field with robots awake around the player (ctl perf, perf.txt)
+# perf scene: noon on the field with mobs awake around the player (ctl perf, perf.txt)
 pause
 fx impact off
 weather clear

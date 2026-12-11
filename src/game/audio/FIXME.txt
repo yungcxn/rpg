@@ -1,8 +1,8 @@
-FIXME: sounds/ (30 family files) mixes weapons (by their stems), machines one by one (banger,
-collie, crab, pigeonhole, tripod) beside robots.zig, forms (wolf, cyborg, vampire, leopard) and
+FIXME: sounds/ (30 family files) mixes weapons (by their stems), mobs one by one (banger,
+collie, crab, pigeonhole, tripod) beside mobs/Mobs.zig, forms (wolf, cyborg, vampire, leopard) and
 topics whose names miss what they hold (charge.zig is the burn's crackle too, places.zig the
 storm's thunder beside the scroll's thunder.zig, specials.zig the mobs' specialties, world.zig
-the ui sounds): group weapons/, machines/, forms/, world/
+the ui sounds): group weapons/, mobs/, forms/, world/
 FIXME: kit/ holds one file (leopard.zig, 48 lines) while four kits sit in kit.zig (kit.zig
 FIXME); calls.zig (872 lines of the land's calls as data) sits at audio/ top though only the
 ambience plays calls: into ambience/ beside callers.zig

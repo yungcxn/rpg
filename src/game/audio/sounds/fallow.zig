@@ -73,7 +73,7 @@ pub const fallow_dash: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.1, .freq = 1400, .freq_end = 500, .vol = 0.1, .soft = 0.3 },
 };
 
-// old iron biting a machine: a dull crack, a wet give, the sap in the cut
+// old iron biting a mob: a dull crack, a wet give, the sap in the cut
 pub const fallow_hit: []const Seg = &.{
     .{
         .wave = .noise,

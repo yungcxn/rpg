@@ -1,7 +1,5 @@
-FIXME: fight/ holds combat.zig with its combat/ folder and Fatigue.zig: the folder and its main
-file are two words for one thing, and Fatigue is the machines' plate state that blows mark.
-One name (combat/ with combat.zig beside it, by the x/ rule) and Fatigue beside the machines
-it lives on (machines/), or named for what fight/ is meant to hold
+FIXME: fight/ holds only combat.zig with its combat/ folder: the folder and its main file are
+two words for one thing; one name (combat/ with combat.zig beside it, by the x/ rule)
 FIXME: combat/ mixes one file per class (reach, shears, boulderhead, wellchain, cyborg,
 strikes) with
 shared parts (Edge.zig, branches.zig, branch_moves.zig, balance.zig) while five classes stay

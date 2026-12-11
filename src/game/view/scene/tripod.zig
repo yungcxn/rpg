@@ -4,13 +4,13 @@ const std = @import("std");
 const art = @import("../../art/art.zig");
 const palette = @import("palette");
 const particles = @import("../../land/particles.zig");
-const robots_mod = @import("../../machines/robots.zig");
-const tripod = @import("../../machines/tripod.zig");
+const mobs_mod = @import("../../entities/mobs/Mobs.zig");
+const tripod = @import("../../entities/mobs/tripod.zig");
 const lighting = @import("../../land/lighting.zig");
 const frames = @import("frames.zig");
 const Game = @import("../../Game.zig");
 
-const Robots = robots_mod.Robots;
+const Mobs = mobs_mod.Mobs;
 const Dir = art.Dir;
 const C = palette.Color;
 const Phase = tripod.Phase;
@@ -43,7 +43,7 @@ pub const max_sprites = 4 * (2 + @as(usize, @intFromFloat(beam.length + beam.len
 pub const Drawn = struct { legs: art.Sprite, head: ?art.Sprite, lens: ?art.Sprite };
 
 pub fn drawn(game: *const Game, i: usize) Drawn {
-    const r = &game.robots;
+    const r = &game.mobs;
     const t = game.tick;
     const d = art.facing(r.face[i]);
     var nod = [2]f32{ 0, 0 };
@@ -117,7 +117,7 @@ fn cell_at(p: [2]f32, c: u32) art.Sprite {
     return art.feet_up(art.sprite(p[0], p[1], c, look.w, 3), look.feet_up);
 }
 
-fn lens_color(r: *const Robots, i: usize) C {
+fn lens_color(r: *const Mobs, i: usize) C {
     if (r.state[i] == .cool) return .navy;
     const ph = phase(r, i) orelse return if (r.state[i] == .count) .red else .sand;
     return switch (ph) {
@@ -138,7 +138,7 @@ fn mirrored(s: art.Strip, d: Dir) art.Strip {
 }
 
 pub const Beamed = struct { usize, f32 };
-pub fn beam_sprites(out: []art.Sprite, r: *const Robots, i: usize, tick: u32) Beamed {
+pub fn beam_sprites(out: []art.Sprite, r: *const Mobs, i: usize, tick: u32) Beamed {
     const ph = phase(r, i) orelse return .{ 0, 0 };
     if (ph == .blink or (r.tripods.of(i).lost > 0 and tick % 2 == 1)) return .{ 0, 0 };
     const line = r.beam_line(i);
@@ -228,7 +228,7 @@ fn run(out: []art.Sprite, a: [2]f32, b: [2]f32, ph: Phase, count: u8, tick: u32,
     return n;
 }
 
-pub fn marker(r: *const Robots, i: usize, cam: [2]f32, view: [2]f32, tick: u32) ?art.Sprite {
+pub fn marker(r: *const Mobs, i: usize, cam: [2]f32, view: [2]f32, tick: u32) ?art.Sprite {
     const ph = phase(r, i) orelse return null;
     if (ph == .blink) return null;
     const lens = lens_at(r, i);
@@ -253,7 +253,7 @@ const flash_glow = 0xf0f8ff;
 const lens_radius = 14;
 const snow_radius = 20;
 const flash_radius = 32;
-pub fn lights(out: []art.Light, r: *const Robots, i: usize, hour: f32) usize {
+pub fn lights(out: []art.Light, r: *const Mobs, i: usize, hour: f32) usize {
     const ph = phase(r, i) orelse return 0;
     if (ph == .blink) return 0;
     const lens = lens_at(r, i);

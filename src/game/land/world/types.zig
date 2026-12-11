@@ -4,7 +4,7 @@ const std = @import("std");
 const engine = @import("engine");
 const art = @import("../../art/art.zig");
 const items = @import("../../player/items/item.zig");
-const robot_types = @import("../../machines/robots/types.zig");
+const mob_types = @import("../../entities/mobs/types.zig");
 const grid = @import("grid.zig");
 
 const w = grid.w;
@@ -88,8 +88,8 @@ pub const World = struct {
     tall: [w * h]art.flora.Plant,
     hazards: []const [4]f32,
     dummy: [2]f32,
-    robot_homes: []const [2]f32,
-    robot_kinds: []const robot_types.Kind,
+    mob_homes: []const [2]f32,
+    mob_kinds: []const mob_types.Kind,
     water: []const [2]f32,
     puddle_pos: []const [2]f32,
     puddle_fill: []const f32,

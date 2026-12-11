@@ -1,13 +1,13 @@
-//! the fatigue pips over a machine: its most cracked face as three diamonds, the snap's split
+//! the fatigue pips over a mob: its most cracked face as three diamonds, the snap's split
 
 const std = @import("std");
 const art = @import("../../art/art.zig");
 const particles = @import("../../land/particles.zig");
-const robots_mod = @import("../../machines/robots.zig");
-const Fatigue = @import("../../fight/Fatigue.zig");
+const mobs_mod = @import("../../entities/mobs/Mobs.zig");
+const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const Dynamic = @import("dynamic.zig");
 const poise = @import("poise.zig");
-const robot = @import("robot.zig");
+const mob = @import("mob.zig");
 
 pub const cells = struct {
     pub const empty = art.cell(12, 48);
@@ -34,12 +34,12 @@ pub const chip_ticks = 24;
 const chip_gravity = 0.04;
 pub const sprites_most = cells.split.len + pips * chips_per_pip;
 
-pub fn add(dyn: *Dynamic, robots: *const robots_mod.Robots, i: usize, key: f32, tick: u32) void {
-    if (!robots.alive(i)) return;
-    const f = robots.fatigue[i];
+pub fn add(dyn: *Dynamic, mobs: *const mobs_mod.Mobs, i: usize, key: f32, tick: u32) void {
+    if (!mobs.alive(i)) return;
+    const f = mobs.fatigue[i];
     const mid = [2]f32{
-        robots.pos[i][0] + robots.row(i).size / 2,
-        robots.pos[i][1] + robot.tops.get(robots.kind[i]) - poise.bar_dy - lift_px,
+        mobs.pos[i][0] + mobs.row(i).size / 2,
+        mobs.pos[i][1] + mob.tops.get(mobs.kind[i]) - poise.bar_dy - lift_px,
     };
     const k = key + Dynamic.key_bias.poise_bar;
     if (f.news == .snapped and f.ago < split_ticks) return split(dyn, f.ago, mid, k);
@@ -110,9 +110,9 @@ test "the pips fill per crack, blink crazed, pop on the fresh crack and glint on
     try t.expect(lit != cell_of(f, .front, 2, blink_ticks));
 }
 
-test "the pips stand over a hit machine only, the split plate and its chips after a snap" {
+test "the pips stand over a hit mob only, the split plate and its chips after a snap" {
     const t = std.testing;
-    var r = robots_mod.Robots.init(&.{.{ 64, 64 }}, &.{.banger});
+    var r = mobs_mod.Mobs.init(&.{.{ 64, 64 }}, &.{.banger});
     var dyn: Dynamic = .{};
     add(&dyn, &r, 0, 0, 0);
     try t.expectEqual(@as(usize, 0), dyn.n);

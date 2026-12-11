@@ -4,7 +4,7 @@ const std = @import("std");
 const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
 const particles = @import("../../land/particles.zig");
-const Reel = @import("../../machines/robots.zig").Reel;
+const Reel = @import("../../entities/mobs/Mobs.zig").Reel;
 const common = @import("frames.zig");
 const Dynamic = @import("dynamic.zig");
 const tile_px = art.tile_px;
@@ -19,20 +19,20 @@ pub const on_feet = common.feet_cells(
 );
 
 pub fn sprite(game: *const Game, i: usize) art.Sprite {
-    const robots = &game.robots;
-    const dir = art.facing(robots.face[i]);
+    const mobs = &game.mobs;
+    const dir = art.facing(mobs.face[i]);
     const tick = game.tick;
-    const anim: art.Strip, const frame: u32 = switch (robots.state[i]) {
+    const anim: art.Strip, const frame: u32 = switch (mobs.state[i]) {
         .windup, .lunge, .recover => .{ kite_art.wind.get(dir), tick / wind_ticks },
-        .open, .stagger => if (robots.reels[i].hold == .tangled)
+        .open, .stagger => if (mobs.reels[i].hold == .tangled)
             .{ kite_art.haul.get(dir), 0 }
         else
             .{ kite_art.stall.get(dir), 0 },
         .down => .{ kite_art.stall.get(dir), 0 },
         else => .{ kite_art.crawl.get(dir), tick / common.walk_ticks },
     };
-    const pos = robots.pos[i];
-    const x = pos[0] + robots.row(i).size / 2 - kite_art.w * tile_px / 2;
+    const pos = mobs.pos[i];
+    const x = pos[0] + mobs.row(i).size / 2 - kite_art.w * tile_px / 2;
     const cell = art.strip_cell(anim, frame);
     return art.feet_up(art.sprite(x, pos[1], cell, kite_art.w, 2), kite_art.feet_up);
 }
@@ -48,7 +48,7 @@ pub const max_wire_dots = 48;
 /// the flying kite (the gust pose only), its shadow under it and the taut wire to the reel;
 /// tangled on the drum or wrecked it is the reel's own frame
 pub fn add_flight(dyn: *Dynamic, game: *const Game, i: usize) void {
-    const r = &game.robots;
+    const r = &game.mobs;
     const reel = r.reels[i];
     if (!r.alive(i) or reel.hold == .tangled) return;
     const phase, const t = Reel.phase_of(r, i);

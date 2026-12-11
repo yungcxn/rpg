@@ -20,7 +20,7 @@ pub const high_jet_dash: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.08, .freq = 5200, .freq_end = 3600, .vol = 0.35, .soft = 0.5 },
     .{ .wave = .noise, .dur = 0.16, .freq = 3600, .freq_end = 1200, .vol = 0.2, .soft = 0.4 },
 };
-// the servo that rode the high jet, an octave over the robots' whine
+// the servo that rode the high jet, an octave over the mobs' whine
 pub const high_jet_servo: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.012, .freq = 1000, .vol = 0 },
     .{
@@ -56,7 +56,7 @@ fn crack(comptime hz: f32, comptime vol: f32) Seg {
 // the user 2026-12-07: the dash still squeaked. Measured (agent/crew/cyborg-3-4): the servo
 // was a thin 12.5% pulse chirping up 940 -> 1310 hz with nothing under 1 khz, and the jet's
 // noise clock swept up 1 -> 3.9 khz in 55 ms. Now no part rises: a crushed thump, the jet's
-// clock only falls, and the servo whirs an octave under the robots (kb/forms-plan.txt)
+// clock only falls, and the servo whirs an octave under the mobs (kb/forms-plan.txt)
 pub const cyborg_dash: []const Seg = &.{
     crack(170, 0.38),
     .{

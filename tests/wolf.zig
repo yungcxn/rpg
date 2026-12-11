@@ -16,8 +16,8 @@ const tail_ticks = tps;
 const view = [2]f32{ 320, 180 };
 
 const Ground = enum { grass, path, sand, wood, wet, shallow };
-// machine: a still machine that many px ahead of the player (hits land, nothing answers)
-const Place = union(enum) { ground: Ground, thing: world.Object, dummy, hazard, machine: f32 };
+// mob: a still mob that many px ahead of the player (hits land, nothing answers)
+const Place = union(enum) { ground: Ground, thing: world.Object, dummy, hazard, mob: f32 };
 
 // FIXME: the shared clip type and write_clips (below) live in the wolf's clip file, and the 13
 // other clip files import wolf.zig for them: into listen.zig (tests/FIXME.txt)
@@ -171,7 +171,7 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
     if (clip.answered) while (sim.ambience.fox_answer(game.tick + howl_in) == null) {
         game.tick += 1;
     };
-    game.robots.n = 0;
+    game.mobs.n = 0;
     game.wolf_time = clip.gauge;
     if (clip.stamina) |s| game.stamina = s;
     if (clip.health) |h| game.health = h;
@@ -252,10 +252,10 @@ fn place(game: *Game, at: Place) void {
             const ty: usize = @intFromFloat(wd.dummy[1] / tile);
             stand(game, tx - 1, ty + 1);
         },
-        .machine => |dx| {
+        .mob => |dx| {
             const s = stretch(game, .grass);
             stand(game, s[0], s[1]);
-            const r = &game.robots;
+            const r = &game.mobs;
             r.n = 1;
             r.state[0] = .recover;
             r.timer[0] = 60_000;

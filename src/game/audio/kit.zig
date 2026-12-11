@@ -23,7 +23,7 @@ pub const Cue = struct {
 // what is under the feet: the surface, or wet ground after rain, or shallow water
 pub const Ground = enum { grass, path, sand, wood, wet, shallow };
 // what a strike meets
-pub const Target = enum { robot, rock, dummy, bush };
+pub const Target = enum { mob, rock, dummy, bush };
 
 pub const Kit = struct {
     // a footfall on each ground (the human's pair below)
@@ -120,7 +120,7 @@ pub const wolf: Kit = .{
     .leap = .{ .own = .roll, .pitch = semis(-7), .gain = 70 },
     .landing = .{ .own = .thud, .gain = 70 },
     .hit = .init(.{
-        .robot = .{},
+        .mob = .{},
         .rock = .{ .own = .wolf_scrape },
         .dummy = .{ .gain = under_layer, .layer = .wolf_rip },
         .bush = .{ .gain = under_layer, .layer = .wolf_rip },

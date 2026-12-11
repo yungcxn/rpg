@@ -1,4 +1,4 @@
-//! the debug view: hit and hurt boxes, robot senses, walls, water, ledges and numbers
+//! the debug view: hit and hurt boxes, mob senses, walls, water, ledges and numbers
 
 // read from the game, never written to it: off, the frame is the one without it to the byte
 // (kb/debug-view.txt)
@@ -7,16 +7,16 @@ const palette = @import("palette");
 const art = @import("../art/art.zig");
 const Game = @import("../Game.zig");
 const world_mod = @import("../land/world.zig");
-const robots_mod = @import("../machines/robots.zig");
+const mobs_mod = @import("../entities/mobs/Mobs.zig");
 const particles = @import("../land/particles.zig");
 const scene = @import("../view/scene.zig");
 const text = @import("../ui/text.zig");
-const sight = @import("../machines/sight.zig");
+const sight = @import("../entities/mobs/sight.zig");
 const perf = @import("perf.zig");
-const bend = @import("../machines/robots/bend.zig");
-const Moves = @import("../machines/robots/Moves.zig");
-const Decoy = @import("../machines/robots/Decoy.zig");
-const Reel = @import("../machines/robots/Reel.zig");
+const bend = @import("../entities/mobs/collie_drive.zig");
+const Moves = @import("../entities/mobs/Specials.zig");
+const Decoy = @import("../entities/mobs/Decoy.zig");
+const Reel = @import("../entities/mobs/Reel.zig");
 const Drift = @import("../land/Drift.zig");
 
 const C = palette.Color;
@@ -101,7 +101,7 @@ pub fn overlay(
     if (layer != .world) {
         cv.rect(Game.Dummy.body(game.world.dummy), hurt);
         for (0..game.shots.n) |i| cv.bold(game.shots.box(i), striking);
-        for (0..game.robots.n) |i| robot(&cv, game, i);
+        for (0..game.mobs.n) |i| mob(&cv, game, i);
         the_player(&cv, game, look);
     }
     corner(&cv, game, layer, clock);
@@ -124,7 +124,7 @@ fn the_world(cv: *Canvas, game: *const Game) void {
     cv.rect(tile(.{ w.princess[0], w.princess[1] + tile_px }), reach);
 }
 
-// the Hedgecutter's brambles: bold while they hold machines, thin at the stubs, a waiting tile
+// the Hedgecutter's brambles: bold while they hold mobs, thin at the stubs, a waiting tile
 // in sand, the ticks the wall still stands over its middle
 fn hedges(cv: *Canvas, h: *const Game.Hedge) void {
     for (h.walls) |w| {
@@ -167,10 +167,10 @@ fn clouds(cv: *Canvas, d: *const Drift) void {
 // the scrolls' statuses: a charged mob's zap reach and the ticks to its next zap, a burning
 // mob's stacks and the share of a hp burning off
 fn scrolls_view(cv: *Canvas, game: *const Game, i: usize, more: *Extra) void {
-    const c = Game.Status.Carrier.robot(i);
+    const c = Game.Status.Carrier.mob(i);
     const burn = game.statuses.stacks(c, .burn);
     const charge = game.statuses.stacks(c, .charge);
-    if (charge > 0) cv.circle(game.robots.middle(i), Game.Status.zap_reach[charge], zap_ring);
+    if (charge > 0) cv.circle(game.mobs.middle(i), Game.Status.zap_reach[charge], zap_ring);
     if (burn == 0 and charge == 0) return;
     more.add("burn {d} {d:.2} charge {d} zap {d}", .{
         burn,
@@ -198,8 +198,8 @@ const cloud_colors = std.EnumArray(Drift.Kind, C).init(.{
     .musk = .pink,
 });
 
-fn robot(cv: *Canvas, game: *const Game, i: usize) void {
-    const r = &game.robots;
+fn mob(cv: *Canvas, game: *const Game, i: usize) void {
+    const r = &game.mobs;
     const mid = r.middle(i);
     const head = [2]f32{ mid[0], r.body_of(i)[1] - 1 };
     const state = r.state[i];
@@ -210,7 +210,7 @@ fn robot(cv: *Canvas, game: *const Game, i: usize) void {
     const off = [2]f32{ mid[0] - r.pos[i][0], mid[1] - r.pos[i][1] };
     const home = [2]f32{ r.home[i][0] + off[0], r.home[i][1] + off[1] };
     cv.plus(home, homes);
-    cv.circle(home, robots_mod.patrol_radius, homes);
+    cv.circle(home, mobs_mod.patrol_radius, homes);
     const senses = r.row(i).senses;
     if (state == .patrol) {
         cv.circle(mid, r.spot_px(i), spots);
@@ -261,10 +261,10 @@ const Extra = struct {
     }
 };
 
-// no else: a new creature kind fails to compile here until its hidden state has a view
+// no else: a new mob kind fails to compile here until its hidden state has a view
 // (kb/debug-view.txt, F3 coverage)
 fn kind_view(cv: *Canvas, game: *const Game, i: usize, more: *Extra) void {
-    const r = &game.robots;
+    const r = &game.mobs;
     if (r.row(i).blast) |b| blast_area(cv, r, i, b);
     if (!r.alive(i)) return;
     switch (r.kind[i]) {
@@ -278,7 +278,7 @@ fn kind_view(cv: *Canvas, game: *const Game, i: usize, more: *Extra) void {
     }
 }
 
-fn grazer_view(cv: *Canvas, r: *const robots_mod.Robots, i: usize, more: *Extra) void {
+fn grazer_view(cv: *Canvas, r: *const mobs_mod.Mobs, i: usize, more: *Extra) void {
     const ring = Moves.lawn(r, i);
     cv.circle(ring.center, ring.radius, lawn_ring);
     const h = &r.herd;
@@ -289,7 +289,7 @@ fn grazer_view(cv: *Canvas, r: *const robots_mod.Robots, i: usize, more: *Extra)
     });
 }
 
-fn crab_view(cv: *Canvas, r: *const robots_mod.Robots, i: usize, more: *Extra) void {
+fn crab_view(cv: *Canvas, r: *const mobs_mod.Mobs, i: usize, more: *Extra) void {
     const mid = r.middle(i);
     switch (r.state[i]) {
         .roll => {
@@ -303,11 +303,11 @@ fn crab_view(cv: *Canvas, r: *const robots_mod.Robots, i: usize, more: *Extra) v
     }
 }
 
-fn collie_view(cv: *Canvas, r: *const robots_mod.Robots, i: usize, more: *Extra) void {
+fn collie_view(cv: *Canvas, r: *const mobs_mod.Mobs, i: usize, more: *Extra) void {
     var members: usize = 0;
     var strays: usize = 0;
     for (r.herd.slots.used()) |row| {
-        if (row.lead != i or !r.alive(row.robot)) continue;
+        if (row.lead != i or !r.alive(row.mob)) continue;
         members += 1;
         strays += @intFromBool(row.stray);
     }
@@ -319,7 +319,7 @@ fn collie_view(cv: *Canvas, r: *const robots_mod.Robots, i: usize, more: *Extra)
 }
 
 fn tripod_view(cv: *Canvas, game: *const Game, i: usize, more: *Extra) void {
-    const r = &game.robots;
+    const r = &game.mobs;
     const b = r.row(i).beam.?;
     beam_kind(cv, game, i, b);
     const t = r.tripods.of(i);
@@ -327,7 +327,7 @@ fn tripod_view(cv: *Canvas, game: *const Game, i: usize, more: *Extra) void {
     more.add("legs {d}", .{t.legs});
 }
 
-fn kite_view(r: *const robots_mod.Robots, i: usize, more: *Extra) void {
+fn kite_view(r: *const mobs_mod.Mobs, i: usize, more: *Extra) void {
     const reel = r.reels[i];
     more.add("reel {d} of {d} {s}", .{
         reel.notch,
@@ -342,14 +342,14 @@ fn kite_view(r: *const robots_mod.Robots, i: usize, more: *Extra) void {
     });
 }
 
-fn pigeonhole_view(cv: *Canvas, r: *const robots_mod.Robots, i: usize, more: *Extra) void {
+fn pigeonhole_view(cv: *Canvas, r: *const mobs_mod.Mobs, i: usize, more: *Extra) void {
     const d = r.row(i).decoy.?;
     const open = r.state[i] == .windup;
     cv.circle(Decoy.mouth(r, i, d), d.mouth_px, if (open) open_mouth else shut_mouth);
     more.add("V {s}", .{if (open) "open" else if (r.state[i] == .file) "filing" else "shut"});
 }
 
-fn blast_area(cv: *Canvas, r: *const robots_mod.Robots, i: usize, b: robots_mod.Blast) void {
+fn blast_area(cv: *Canvas, r: *const mobs_mod.Mobs, i: usize, b: mobs_mod.Blast) void {
     const mid = r.middle(i);
     const c: C = switch (r.state[i]) {
         .down => return if (b.ring_harm > 0 and r.timer[i] > 0) cv.circle(mid, b.ring, winding),
@@ -372,8 +372,8 @@ fn blast_area(cv: *Canvas, r: *const robots_mod.Robots, i: usize, b: robots_mod.
     }
 }
 
-fn beam_kind(cv: *Canvas, game: *const Game, i: usize, b: robots_mod.Beam) void {
-    const r = &game.robots;
+fn beam_kind(cv: *Canvas, game: *const Game, i: usize, b: mobs_mod.Beam) void {
+    const r = &game.mobs;
     const f = r.feet(i);
     const me = ear(game);
     const d = [2]f32{ me[0] - f[0], me[1] - f[1] };
@@ -392,12 +392,12 @@ fn beam_kind(cv: *Canvas, game: *const Game, i: usize, b: robots_mod.Beam) void 
             var rated: sight.Scores = .{};
             _ = r.plan(i, me, &game.solid, &rated);
             for (rated.tile[0..rated.n], rated.score[0..rated.n]) |t, v| {
-                if (v <= robots_mod.Lookout.closing / 2) continue;
-                const m = robots_mod.tile_mid(t);
+                if (v <= mobs_mod.Lookout.closing / 2) continue;
+                const m = mobs_mod.tile_mid(t);
                 cv.dot(m, if (sight.clear(r.cover, m, me)) sees else spots);
             }
-            const goal_tile = robots_mod.tile_xy(r.tripods.of(i).goal);
-            cv.rect(tile_around(robots_mod.tile_mid(goal_tile)), goal);
+            const goal_tile = mobs_mod.tile_xy(r.tripods.of(i).goal);
+            cv.rect(tile_around(mobs_mod.tile_mid(goal_tile)), goal);
             cv.plus(r.lookout(i, me).ahead, ahead);
         },
         else => {},
@@ -433,7 +433,7 @@ fn the_player(cv: *Canvas, game: *const Game, look: scene.View) void {
 
 fn corner(cv: *Canvas, game: *const Game, layer: Layer, clock: Clock) void {
     var up: usize = 0;
-    for (0..game.robots.n) |i| up += @intFromBool(game.robots.alive(i));
+    for (0..game.mobs.n) |i| up += @intFromBool(game.mobs.alive(i));
     const gust = particles.wind_at(game.tick, ear(game), game.weather().gusts());
     var rate_buf: [24]u8 = undefined;
     const ms = clock.frame_ms orelse 0;
@@ -449,7 +449,7 @@ fn corner(cv: *Canvas, game: *const Game, layer: Layer, clock: Clock) void {
     const first = std.fmt.bufPrint(&a, "{s}, tick {d}, {s}", .{ tag, game.tick, rate }) catch tag;
     const second = std.fmt.bufPrint(&b, "bots {d} of {d}, parts {d}, wind {d:.2}", .{
         up,
-        game.robots.n,
+        game.mobs.n,
         game.parts.n,
         gust,
     }) catch "";
@@ -713,13 +713,13 @@ test "drawn every tick in every layer, the overlay changes nothing in the game" 
         for (std.enums.values(Layer)) |l| {
             most = @max(most, overlay(&buf, &drawn, .{}, cam, view, l, .{ .frame_ms = 16 }));
         }
-        for (0..drawn.robots.n) |i| lunges += @intFromBool(drawn.robots.lunging(i));
+        for (0..drawn.mobs.n) |i| lunges += @intFromBool(drawn.mobs.lunging(i));
     }
     try t.expect(lunges > 0 and most > 100);
     try t.expectEqual(plain, drawn);
 }
 
-test "layers: walls only in world and all, the robots' boxes only in actors and all" {
+test "layers: walls only in world and all, the mobs' boxes only in actors and all" {
     const t = std.testing;
     var g = Game.init(&world_mod.overworld);
     g.teleport(21, 23);
@@ -768,18 +768,18 @@ test "every kind in every state, burning and charged, draws its view and changes
     const t = std.testing;
     var buf: [4096]art.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
-    for (std.enums.values(robots_mod.Kind)) |k| {
+    for (std.enums.values(mobs_mod.Kind)) |k| {
         var g = Game.init_plain(&world_mod.overworld);
-        g.robots = .init(g.world.robot_homes[0..1], &.{k});
-        const m = g.robots.middle(0);
+        g.mobs = .init(g.world.mob_homes[0..1], &.{k});
+        const m = g.mobs.middle(0);
         g.player.place(.{ m[0] - 8, m[1] + 24 });
         const cam = scene.camera(scene.focus(&g, .{}), view);
         for ([_]Game.Status.Kind{ .burn, .charge }) |kind| {
-            g.statuses.add(Game.Status.Carrier.robot(0), kind, 600, 3);
+            g.statuses.add(Game.Status.Carrier.mob(0), kind, 600, 3);
         }
-        for (std.enums.values(robots_mod.State)) |s| {
-            g.robots.state[0] = s;
-            g.robots.timer[0] = 5;
+        for (std.enums.values(mobs_mod.State)) |s| {
+            g.mobs.state[0] = s;
+            g.mobs.timer[0] = 5;
             const twin = g;
             try t.expect(overlay(&buf, &g, .{}, cam, view, .actors, .{}) > 0);
             try t.expectEqual(twin, g);
@@ -792,13 +792,13 @@ test "the pigeonhole's V is drawn in its own color while open" {
     var buf: [4096]art.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
     var g = Game.init_plain(&world_mod.overworld);
-    g.robots = .init(g.world.robot_homes[0..1], &.{.pigeonhole});
-    g.player.place(g.robots.middle(0));
+    g.mobs = .init(g.world.mob_homes[0..1], &.{.pigeonhole});
+    g.player.place(g.mobs.middle(0));
     const cam = scene.camera(scene.focus(&g, .{}), view);
     const open_dot = particles.shape_cell(.dot, open_mouth, false);
     var seen: [2]usize = undefined;
-    for ([2]robots_mod.State{ .patrol, .windup }, &seen) |s, *n| {
-        g.robots.state[0] = s;
+    for ([2]mobs_mod.State{ .patrol, .windup }, &seen) |s, *n| {
+        g.mobs.state[0] = s;
         n.* = 0;
         for (buf[0..overlay(&buf, &g, .{}, cam, view, .actors, .{})]) |sp| {
             n.* += @intFromBool(sp.cell == open_dot);

@@ -1,12 +1,12 @@
-//! the whole game state of one run: player, world, machines, menus and the tick that steps them
+//! the whole game state of one run: player, world, mobs, menus and the tick that steps them
 // FIXME: a hub of 962 lines that also holds what other files own: the tick, the menus, the
 // sound helpers, weapon tables, hud math, tile math, respawn; each FIXME below moves one out,
 // so Game keeps its state and the phase order of the tick
 
 const std = @import("std");
 const art = @import("art/art.zig");
-// FIXME: five _mod suffixes (world_mod, weather_mod, robots_mod, ui_mod, kit_mod) because a
-// field or method took the module's name; and Game/Robots.zig beside machines/robots.zig: two
+// FIXME: five _mod suffixes (world_mod, weather_mod, mobs_mod, ui_mod, kit_mod) because a
+// field or method took the module's name; and Game/Mobs.zig beside mobs/mobs.zig: two
 // files, one name. Plain module names, the fields and Game/ files named for what they hold
 const world_mod = @import("land/world.zig");
 const Player = @import("player/Player.zig");
@@ -18,12 +18,12 @@ const items = @import("player/items.zig");
 const sfx = @import("audio/sfx.zig");
 const ambience = @import("audio/ambience.zig");
 const weather_mod = @import("land/weather.zig");
-const robots_mod = @import("machines/robots.zig");
+const mobs_mod = @import("entities/mobs/Mobs.zig");
 const combat = @import("fight/combat.zig");
 const particles = @import("land/particles.zig");
 const air = @import("land/air.zig");
-const tripod = @import("machines/tripod.zig");
-const sight = @import("machines/sight.zig");
+const tripod = @import("entities/mobs/tripod.zig");
+const sight = @import("entities/mobs/sight.zig");
 const ui_mod = @import("ui/ui.zig");
 const kit_mod = @import("audio/kit.zig");
 const Tree = @import("player/tree.zig");
@@ -44,8 +44,8 @@ const Leopard = @import("Game/Leopard.zig");
 const Cyborg = @import("Game/Cyborg.zig");
 const Hits = @import("Game/Hits.zig");
 // FIXME: re-exports with one or no outside user turn Game into a namespace: overlap (only
-// Game/Robots), cable_end (only scene/lights), robot_sounds (none), wreck_sound and
-// machine_sound (Hits, tests/machines): the users import the owner; Reach, Talk, Sounds are
+// Game/Mobs), cable_end (only scene/lights), mob_sounds (none), wreck_sound and
+// mob_sound (Hits, tests/mobs): the users import the owner; Reach, Talk, Sounds are
 // pub with no user outside Game
 pub const overlap = Hits.overlap;
 const Effects = @import("Game/Effects.zig");
@@ -53,7 +53,7 @@ pub const cable_end = Effects.cable_end;
 const Carry = @import("Game/Carry.zig");
 pub const Grip = Carry.Grip;
 const HeartPieces = @import("Game/HeartPieces.zig");
-const Robots = @import("Game/Robots.zig");
+const Mobs = @import("Game/Mobs.zig");
 pub const Uses = @import("Game/Uses.zig");
 pub const Annoy = @import("Game/Annoy.zig");
 pub const Status = @import("Game/Status.zig");
@@ -71,15 +71,15 @@ pub const Hedge = @import("Game/Hedge.zig");
 pub const Zaps = @import("Game/Zaps.zig");
 pub const Fire = @import("Game/Fire.zig");
 pub const Thunder = @import("Game/Thunder.zig");
-const robot_sound_table = @import("machines/robots/sounds.zig");
-pub const robot_sounds = robot_sound_table.robot_sounds;
-pub const wreck_sound = robot_sound_table.wreck_sound;
-pub const machine_sound = robot_sound_table.machine_sound;
+const cues = @import("entities/mobs/cues.zig");
+pub const mob_sounds = cues.mob_sounds;
+pub const wreck_sound = cues.wreck_sound;
+pub const mob_sound = cues.mob_sound;
 
 // FIXME: 31 tuning constants, many of other files, sit in the hub: step_wander, step_quiet,
 // winded_after, winded_ticks (Steps), apple_every_bush, apple_every_pot (Carry), howl_radius
 // (Hits), wet_ground (Effects, Steps), talk_reach_px (Interact), the shake and stop ticks (Hits,
-// Robots): each moves to its owner, Game keeps only what the tick itself uses; well_reach_px
+// Mobs): each moves to its owner, Game keeps only what the tick itself uses; well_reach_px
 // and tripod_feet_dy are pub with no outside user
 pub const ticks_per_second = 60;
 const last_heart = 2;
@@ -118,17 +118,17 @@ pub const Sounds = @import("Game/Sounds.zig");
 const Swing = @import("Game/Swing.zig");
 pub const Ring = @import("Game/Ring.zig");
 const Hush = @import("Game/Hush.zig");
-pub const Dummy = @import("Game/Dummy.zig");
-pub const Onlooker = @import("Game/Onlooker.zig");
+pub const Dummy = @import("entities/Dummy.zig");
+pub const Onlooker = @import("entities/Onlooker.zig");
 
-// FIXME: imports resume after the constants (Talk, Sounds, Swing ...) and machine body data
-// (feet_dy, read by Hits, Robots, Perks, Zaps, Hedge) lives here: feet_dy belongs to the
-// robot kind table in machines/, the imports in one block at the top
-pub const robot_feet_dy = 8;
+// FIXME: imports resume after the constants (Talk, Sounds, Swing ...) and mob body data
+// (feet_dy, read by Hits, Mobs, Perks, Zaps, Hedge) lives here: feet_dy belongs to the
+// mob kind table in mobs/, the imports in one block at the top
+pub const mob_feet_dy = 8;
 pub const tripod_feet_dy = 17;
 
-pub fn feet_dy(kind: robots_mod.Kind) f32 {
-    return if (kind == .tripod) tripod_feet_dy else robot_feet_dy;
+pub fn feet_dy(kind: mobs_mod.Kind) f32 {
+    return if (kind == .tripod) tripod_feet_dy else mob_feet_dy;
 }
 comptime {
     const follow = tripod.beam.follow;
@@ -166,7 +166,7 @@ wolf_time: f32 = wolf_max,
 shots: Shots = .{},
 hedge: Hedge = .{},
 well: Wellchain = .{},
-// the machines Reach's rake has caught this round (Game/Reach.zig)
+// the mobs Reach's rake has caught this round (Game/Reach.zig)
 reach: Reach = .{},
 shears: Shears.Run = .{},
 boulder: Boulderhead = .{},
@@ -174,7 +174,7 @@ knocks: Knocks = .{},
 zaps: Zaps = .{},
 thunder: Thunder = .{},
 fire_circle: Fire.Circle = .{},
-robots: robots_mod.Robots = .{},
+mobs: mobs_mod.Mobs = .{},
 hit_stop: u8 = 0,
 // a combat press tapped while the hit stop froze the hands: it goes in as the stop ends
 stop_press: combat.Press = .none,
@@ -321,13 +321,13 @@ pub fn init_plain(world: *const world_mod.World) Game {
 fn init_with(world: *const world_mod.World, tree: Tree) Game {
     var solid = world.solid;
     for (world.obj_pos) |p| solid[tile_index(p)] = true;
-    var robots: robots_mod.Robots = .init(world.robot_homes, world.robot_kinds);
-    robots.cover = &world.cover;
+    var mobs: mobs_mod.Mobs = .init(world.mob_homes, world.mob_kinds);
+    mobs.cover = &world.cover;
     return .{
         .world = world,
         .player = .init(world.spawn),
         .solid = solid,
-        .robots = robots,
+        .mobs = mobs,
         .tree = tree,
         .health = tree.max_health,
         .stamina = @floatFromInt(tree.stamina_max),
@@ -380,7 +380,7 @@ pub fn hear(self: *const Game, sink: anytype) void {
 }
 
 // FIXME: step_hands is the whole tick (280 lines: menus, hit stop, input edges, hands, the
-// player, nine weapon systems, machines, particles, sound, clock, wetness), not the hands:
+// player, nine weapon systems, mobs, particles, sound, clock, wetness), not the hands:
 // name it tick and split it into its phases, one fn each with its perf lap; the clear of
 // sounds and calls is written three times (here, hit stop, menu): once at the tick start
 fn step_hands(self: *Game, actions: input.Actions) void {
@@ -604,10 +604,10 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     Uses.step(self);
     perf.lap(.world);
     Knocks.step(self);
-    Robots.step(self);
+    Mobs.step(self);
     Hedge.step(self);
     Zaps.step(self);
-    perf.lap(.robots);
+    perf.lap(.mobs);
     Clouds.step(self);
     perf.lap(.particles);
     self.regen_stamina();
@@ -873,8 +873,8 @@ fn hazards(self: *Game) void {
     }
 }
 
-// a machine's hit aimed at the player: a worn perk may take it instead
-pub fn machine_hit(self: *Game, half_hearts: u8, from: [2]f32) void {
+// a mob's hit aimed at the player: a worn perk may take it instead
+pub fn mob_hit(self: *Game, half_hearts: u8, from: [2]f32) void {
     if (Perks.soaks(self, from)) return;
     self.hurt(half_hearts, from);
 }
@@ -976,7 +976,7 @@ test {
     _ = @import("Game/Wellchain.zig");
     _ = Reach;
     _ = Boulderhead;
-    _ = @import("Game/test_robots.zig");
+    _ = @import("Game/test_mobs.zig");
     _ = @import("Game/test_pigeonhole.zig");
     _ = @import("Game/test_specials.zig");
     _ = @import("Game/test_fatigue.zig");

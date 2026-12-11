@@ -1,11 +1,11 @@
-//! the mobs' specialties over the robot table: lawn, roll, fetch, turn and tripod legs
+//! the mobs' specialties over the mob table: lawn, roll, fetch, turn and tripod legs
 
 const std = @import("std");
 const grid = @import("../../land/world/grid.zig");
-const vec = @import("vec.zig");
+const vec = @import("engine").vec;
 const types = @import("types.zig");
-const cre = @import("creatures.zig");
-const Knock = @import("Knock.zig");
+const rows = @import("kinds.zig");
+const Knock = @import("Roll.zig");
 
 const unit = vec.unit;
 const scale = vec.scale;
@@ -43,14 +43,14 @@ pub fn lawn_blocks(r: anytype, i: usize, v: [2]f32) bool {
     return next > ring.radius and next > distance(m, ring.center);
 }
 
-pub fn brake(r: anytype, i: usize, l: cre.Lawn) types.Event {
+pub fn brake(r: anytype, i: usize, l: rows.Lawn) types.Event {
     r.state[i] = .open;
     r.timer[i] = l.brake;
     r.aim[i] = .{ 0, 0 };
     return .brake;
 }
 
-pub fn knocked_out(r: anytype, i: usize, l: cre.Lawn) ?types.Event {
+pub fn knocked_out(r: anytype, i: usize, l: rows.Lawn) ?types.Event {
     if (!outside(r, i)) return null;
     r.state[i] = .blind;
     r.timer[i] = l.blind;
@@ -58,7 +58,7 @@ pub fn knocked_out(r: anytype, i: usize, l: cre.Lawn) ?types.Event {
     return .blind;
 }
 
-pub fn blind(r: anytype, i: usize, l: cre.Lawn, solid: *const grid.Solid) void {
+pub fn blind(r: anytype, i: usize, l: rows.Lawn, solid: *const grid.Solid) void {
     r.move(i, r.aim[i], solid);
     r.aim[i] = scale(r.aim[i], push_fade);
     if (r.timer[i] % l.turn_ticks == 0) r.face[i] = .{ -r.face[i][1], r.face[i][0] };
@@ -69,7 +69,7 @@ pub fn homecoming(r: anytype, i: usize) void {
     if (r.herd.is_stray(i) and !outside(r, i)) r.herd.set_stray(i, false);
 }
 
-pub fn fetch_start(r: anytype, i: usize, d: cre.Shed, stray: usize) types.Event {
+pub fn fetch_start(r: anytype, i: usize, d: rows.Shed, stray: usize) types.Event {
     r.herd.release_others(i, stray);
     r.state[i] = .fetch;
     r.timer[i] = d.ticks;
@@ -80,7 +80,7 @@ pub fn fetch_start(r: anytype, i: usize, d: cre.Shed, stray: usize) types.Event 
 pub fn fetching(
     r: anytype,
     i: usize,
-    d: cre.Shed,
+    d: rows.Shed,
     solid: *const grid.Solid,
 ) ?types.Event {
     const stray = r.herd.nearest_stray(r, i) orelse {
@@ -137,7 +137,7 @@ pub fn gap_ahead(
     return 0;
 }
 
-pub fn roll_start(r: anytype, i: usize, f: cre.Freewheel, away: [2]f32) void {
+pub fn roll_start(r: anytype, i: usize, f: rows.Freewheel, away: [2]f32) void {
     const axis: usize = if (@abs(away[0]) >= @abs(away[1])) 0 else 1;
     var dir = [2]f32{ 0, 0 };
     dir[axis] = if (away[axis] >= 0) f.speed else -f.speed;
@@ -149,7 +149,7 @@ pub fn roll_start(r: anytype, i: usize, f: cre.Freewheel, away: [2]f32) void {
 pub fn rolling(
     r: anytype,
     i: usize,
-    f: cre.Freewheel,
+    f: rows.Freewheel,
     recover: u16,
     solid: *const grid.Solid,
 ) ?types.Event {
@@ -175,7 +175,14 @@ pub fn rolling(
     return null;
 }
 
-fn stop(r: anytype, i: usize, f: cre.Freewheel, m: [2]f32, ticks: u16, e: types.Event) types.Event {
+fn stop(
+    r: anytype,
+    i: usize,
+    f: rows.Freewheel,
+    m: [2]f32,
+    ticks: u16,
+    e: types.Event,
+) types.Event {
     r.state[i] = .open;
     if (r.hit(i, m, f.slam_harm, 0) != .down) {
         r.state[i] = .open;
@@ -195,7 +202,7 @@ pub fn side_of(away: [2]f32, face: [2]f32, limit: f32) bool {
     return @abs(away[0] * face[0] + away[1] * face[1]) <= limit;
 }
 
-pub fn turnabout(r: anytype, i: usize, t: cre.Turnabout, b: cre.Blast, away: [2]f32) bool {
+pub fn turnabout(r: anytype, i: usize, t: rows.Turnabout, b: rows.Blast, away: [2]f32) bool {
     if (r.state[i] != .brace and r.state[i] != .hiss) return false;
     const cone = r.blasters.cone(i);
     if (!side_of(away, cone, t.side)) return false;
@@ -213,8 +220,8 @@ pub fn turnabout(r: anytype, i: usize, t: cre.Turnabout, b: cre.Blast, away: [2]
 pub fn footing(
     r: anytype,
     i: usize,
-    f: cre.Footing,
-    c: *const cre.Creature,
+    f: rows.Footing,
+    c: *const rows.KindRow,
     away: [2]f32,
 ) ?types.Hit {
     if (!r.walked[i]) return null;

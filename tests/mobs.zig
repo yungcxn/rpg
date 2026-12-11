@@ -1,4 +1,4 @@
-//! the machines' moves as clips for zig build listen, today's and new sounds
+//! the mobs' moves as clips for zig build listen, today's and new sounds
 
 const std = @import("std");
 const engine = @import("engine");
@@ -8,28 +8,28 @@ const listen = @import("listen.zig");
 const rate = engine.synth.rate;
 const channels = engine.Mixer.channels;
 const tps = sim.Game.ticks_per_second;
-const robots = sim.robots;
+const mobs = sim.mobs;
 const Sfx = sim.sfx.Sfx;
-// ticks mixed after the machine stops, so the last sound rings out
+// ticks mixed after the mob stops, so the last sound rings out
 const tail_ticks = tps;
 
 // a hit at `tick` from the player: hp and poise it takes
 const Blow = struct { tick: u32, damage: u8, poise: u8 };
 
 const Move = struct {
-    kind: robots.Kind,
+    kind: mobs.Kind,
     name: []const u8,
-    // the player's middle this far right of the machine's
+    // the player's middle this far right of the mob's
     dx: f32,
-    state: robots.State,
+    state: mobs.State,
     // ticks left in that state
     timer: u16 = 0,
     ticks: u32,
     blows: []const Blow = &.{},
 };
 
-const crab_hp = robots.creatures.get(.crab).hp;
-const banger_hp = robots.creatures.get(.banger).hp;
+const crab_hp = mobs.kinds.get(.crab).hp;
+const banger_hp = mobs.kinds.get(.banger).hp;
 const moves = [_]Move{
     // it spots the player 64 px off, skitters near and jabs from range
     .{ .kind = .crab, .name = "approach", .dx = 64, .state = .patrol, .ticks = 150 },
@@ -86,13 +86,13 @@ const moves = [_]Move{
     },
 };
 
-// what played before each kind had its own: the robots' shared three, the banger's borrowed
+// what played before each kind had its own: the mobs' shared three, the banger's borrowed
 // hiss, thunder and nova, no vent
-fn stand_in(e: robots.Event) ?Sfx {
+fn stand_in(e: mobs.Event) ?Sfx {
     return switch (e) {
-        .alert => .robot_beep,
-        .windup => .robot_whine,
-        .lunge => .robot_lunge,
+        .alert => .mob_beep,
+        .windup => .mob_whine,
+        .lunge => .mob_lunge,
         .hiss => .dish_hiss,
         .bang => .thunder_near,
         .ring => .nova,
@@ -131,7 +131,7 @@ const Result = struct { lufs: f32, sound: engine.Meter.Stretch, played: std.Enum
 
 fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
     const world = &sim.world.overworld;
-    var r: robots.Robots = .init(world.robot_homes[0..1], &.{move.kind});
+    var r: mobs.Mobs = .init(world.mob_homes[0..1], &.{move.kind});
     r.state[0] = move.state;
     r.timer[0] = move.timer;
     const m = r.middle(0);
@@ -152,7 +152,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
                     else
                         .clink),
                     .down => {
-                        heard.insert(.robot_down);
+                        heard.insert(.mob_down);
                         heard.insert(if (side == .new) sim.Game.wreck_sound(move.kind) else .scrap);
                     },
                     .chip, .broke => heard.insert(.clank),
@@ -161,7 +161,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
             };
             const e = r.update(0, at, tick, &world.solid);
             const s = switch (side) {
-                .new => if (sim.Game.machine_sound(&r, 0, e, tick + 1)) |h| h.s else null,
+                .new => if (sim.Game.mob_sound(&r, 0, e, tick + 1)) |h| h.s else null,
                 .today => if (e) |ev| stand_in(ev) else null,
             };
             if (s) |x| heard.insert(x);

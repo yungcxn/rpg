@@ -1,11 +1,11 @@
-//! the machines' turn: their sounds, steam, bangs and tripod beams over the game state
+//! the mobs' turn: their sounds, steam, bangs and tripod beams over the game state
 
 const std = @import("std");
 const sfx = @import("../audio/sfx.zig");
-const robots_mod = @import("../machines/robots.zig");
-const sounds = @import("../machines/robots/sounds.zig");
-const tripod = @import("../machines/tripod.zig");
-const sight = @import("../machines/sight.zig");
+const mobs_mod = @import("../entities/mobs/Mobs.zig");
+const sounds = @import("../entities/mobs/cues.zig");
+const tripod = @import("../entities/mobs/tripod.zig");
+const sight = @import("../entities/mobs/sight.zig");
 const world_mod = @import("../land/world.zig");
 const Game = @import("../Game.zig");
 const max_view = @import("engine").frame.max_view;
@@ -17,10 +17,10 @@ const Uses = @import("Uses.zig");
 const impact_ticks = Game.impact_ticks;
 const overlap = Game.overlap;
 const parry_stop_ticks = Game.parry_stop_ticks;
-const robot_feet_dy = Game.robot_feet_dy;
+const mob_feet_dy = Game.mob_feet_dy;
 const shake_ticks = Game.shake_ticks;
 // FIXME: sixteen pub constants, fourteen with no user outside (only banger_blast and crab_roll
-// are read elsewhere): private; banger_from and banger_until (its quiet hours) are creature
+// are read elsewhere): private; banger_from and banger_until (its quiet hours) are kind row
 // data and belong in the banger's row
 pub const banger_from = 6;
 pub const banger_until = 20;
@@ -29,7 +29,7 @@ pub const banger_mouth_z: f32 = 20;
 pub const banger_dust_speed: f32 = 4.5;
 pub const banger_front_rings = 3;
 pub const banger_front_rays = 5;
-pub const banger_blast = robots_mod.creatures.get(.banger).blast.?;
+pub const banger_blast = mobs_mod.kinds.get(.banger).blast.?;
 pub const tripod_dust_px = 16;
 pub const tripod_chest = 12;
 pub const roll_dust_ticks = 3;
@@ -37,20 +37,20 @@ pub const roll_glint_ticks = 6;
 pub const blind_spark_ticks = 12;
 pub const lamp_z: f32 = 10;
 pub const stray_dots = 12;
-pub const crab_roll = robots_mod.creatures.get(.crab).freewheel.?;
+pub const crab_roll = mobs_mod.kinds.get(.crab).freewheel.?;
 
-// FIXME: one 120 line loop over every machine mixing the shared turn with kind specials (the
+// FIXME: one 120 line loop over every mob mixing the shared turn with kind specials (the
 // falls switch on kind, the crab's roll into the player, the banger's blast, tripod_tick, the
 // kite's reel in meets, the collie's dots): a new kind edits this loop in four places. The
-// traits as fields of the creature row (falls off, quiet hours) and the specials as per kind
+// traits as fields of the kind row (falls off, quiet hours) and the specials as per kind
 // fns the loop calls through one switch on kind
 pub fn step(self: *Game) void {
     const me = self.player.feet_middle();
     const h = self.hour();
-    self.robots.quiet = h < banger_from or h >= banger_until;
-    self.robots.track(me);
+    self.mobs.quiet = h < banger_from or h >= banger_until;
+    self.mobs.track(me);
     const view = [2]f32{ max_view[0], max_view[1] };
-    self.robots.band = robots_mod.Band.of_view(world_mod.camera(me, view), view);
+    self.mobs.band = mobs_mod.Band.of_view(world_mod.camera(me, view), view);
     var fenced: world_mod.Solid = undefined;
     const solid = if (self.hedge.holding()) blk: {
         fenced = self.solid;
@@ -58,22 +58,22 @@ pub fn step(self: *Game) void {
         break :blk &fenced;
     } else &self.solid;
     const annoy = Annoy.gather(self);
-    for (0..self.robots.n) |i| {
-        if (self.robots.asleep(i)) {
-            self.robots.rest(i);
-            self.statuses.clear(Game.Status.Carrier.robot(i));
+    for (0..self.mobs.n) |i| {
+        if (self.mobs.asleep(i)) {
+            self.mobs.rest(i);
+            self.statuses.clear(Game.Status.Carrier.mob(i));
             continue;
         }
-        if (!self.statuses.acts(Game.Status.Carrier.robot(i))) continue;
+        if (!self.statuses.acts(Game.Status.Carrier.mob(i))) continue;
         const aim = annoy.aim(self, i, me);
-        const raw = self.robots.update(i, Annoy.point(self, aim, me), self.tick, solid);
+        const raw = self.mobs.update(i, Annoy.point(self, aim, me), self.tick, solid);
         const attacks = if (raw) |ev| ev == .lunge or ev == .bang else false;
         if (attacks and misfire(self, i)) continue;
         const e = raw;
-        if (sounds.machine_sound(&self.robots, i, e, self.tick + 1)) |hd| {
-            const m = self.robots.middle(i);
+        if (sounds.mob_sound(&self.mobs, i, e, self.tick + 1)) |hd| {
+            const m = self.mobs.middle(i);
             const d = [2]f32{ m[0] - me[0], m[1] - me[1] };
-            const falls = switch (self.robots.kind[i]) {
+            const falls = switch (self.mobs.kind[i]) {
                 .tripod, .collie, .banger, .kite, .pigeonhole => true,
                 .grazer, .crab => false,
             };
@@ -86,47 +86,47 @@ pub fn step(self: *Game) void {
         steam(self, i);
         huff(self, i);
         special_effects(self, i, e);
-        if (self.robots.kind[i] == .tripod) tripod_tick(self, i, e);
-        if (self.robots.state[i] == .roll) {
-            if (!overlap(self.robots.body_of(i), self.player.feet())) continue;
+        if (self.mobs.kind[i] == .tripod) tripod_tick(self, i, e);
+        if (self.mobs.state[i] == .roll) {
+            if (!overlap(self.mobs.body_of(i), self.player.feet())) continue;
             if (self.hurt_cool > 0 or self.player.invulnerable()) continue;
-            self.machine_hit(crab_roll.hit_harm, self.robots.middle(i));
-            const recover = self.robots.row(i).guard.?.then.recover;
-            robots_mod.Moves.rolled_into(&self.robots, i, recover);
+            self.mob_hit(crab_roll.hit_harm, self.mobs.middle(i));
+            const recover = self.mobs.row(i).guard.?.then.recover;
+            mobs_mod.Moves.rolled_into(&self.mobs, i, recover);
             continue;
         }
-        if (self.robots.state[i] == .bang and self.robots.in_blast(i, me)) {
+        if (self.mobs.state[i] == .bang and self.mobs.in_blast(i, me)) {
             if (self.hurt_cool > 0 or self.player.invulnerable()) continue;
-            self.machine_hit(self.robots.row(i).blast.?.harm, self.robots.middle(i));
+            self.mob_hit(self.mobs.row(i).blast.?.harm, self.mobs.middle(i));
             continue;
         }
-        if (!self.robots.lunging(i)) continue;
+        if (!self.mobs.lunging(i)) continue;
         switch (aim) {
-            .machine => |j| {
-                if (!meets(self, i, self.robots.middle(j), self.robots.body_of(j))) continue;
-                const harm = self.robots.strike(i).harm;
-                Hits.machine_blow(self, j, harm, self.robots.middle(i), machine_blow_sparks);
-                self.play_at(.machine_clash, self.robots.middle(j)[0]);
-                self.robots.landed(i);
+            .mob => |j| {
+                if (!meets(self, i, self.mobs.middle(j), self.mobs.body_of(j))) continue;
+                const harm = self.mobs.strike(i).harm;
+                Hits.mob_blow(self, j, harm, self.mobs.middle(i), mob_blow_sparks);
+                self.play_at(.mob_clash, self.mobs.middle(j)[0]);
+                self.mobs.landed(i);
                 continue;
             },
             .bait => {
                 const u = &self.uses;
                 if (!meets(self, i, u.bait.at, Uses.bait_box(u))) continue;
                 Uses.swatted(self);
-                self.robots.landed(i);
+                self.mobs.landed(i);
                 continue;
             },
             .player, .away => {},
         }
         if (!meets(self, i, self.player.feet_middle(), self.player.feet())) continue;
-        if (self.player.parrying() and self.robots.strike(i).parry) {
-            const m = self.robots.middle(i);
-            self.robots.parried(i, self.player.feet_middle());
+        if (self.player.parrying() and self.mobs.strike(i).parry) {
+            const m = self.mobs.middle(i);
+            self.mobs.parried(i, self.player.feet_middle());
             Hits.parried(self);
             Game.Perks.parried(self, i);
             self.player.set_mode(.idle);
-            const dy = Game.feet_dy(self.robots.kind[i]);
+            const dy = Game.feet_dy(self.mobs.kind[i]);
             self.parts.burst(.spark, .{ m[0], m[1] + dy + 1 }, dy, 12, 1.8, 1.4);
             self.play_at(.parry, m[0]);
             self.hit_stop = parry_stop_ticks;
@@ -135,25 +135,25 @@ pub fn step(self: *Game) void {
             continue;
         }
         if (self.hurt_cool > 0 or self.player.invulnerable()) continue;
-        if (self.robots.row(i).decoy != null) {
+        if (self.mobs.row(i).decoy != null) {
             Carry.grab(self, i);
             continue;
         }
-        self.machine_hit(self.robots.strike(i).harm, self.robots.middle(i));
-        self.robots.landed(i);
+        self.mob_hit(self.mobs.strike(i).harm, self.mobs.middle(i));
+        self.mobs.landed(i);
     }
     poison(self);
     burn(self);
 }
 
-const machine_blow_sparks = 6;
+const mob_blow_sparks = 6;
 
-// an annoying machine fumes: a pair of steam puffs blown up and out of its top, the more often
+// an annoying mob fumes: a pair of steam puffs blown up and out of its top, the more often
 // the more stacks it holds
 fn huff(self: *Game, i: usize) void {
-    const stacks = self.statuses.stacks(Game.Status.Carrier.robot(i), .annoying);
+    const stacks = self.statuses.stacks(Game.Status.Carrier.mob(i), .annoying);
     if (stacks == 0 or self.tick % huff_every[stacks] != 0) return;
-    const r = &self.robots;
+    const r = &self.mobs;
     const m = r.middle(i);
     const feet = [2]f32{ m[0], m[1] + Game.feet_dy(r.kind[i]) };
     const top = r.row(i).body[3] + huff_over;
@@ -170,59 +170,59 @@ const huff_apart = 3;
 const huff_puffs = 3;
 const huff_over = 2;
 
-// machine i's blow under way meets a thing at `at`, `box` its body: a kite's wire sweeping
+// mob i's blow under way meets a thing at `at`, `box` its body: a kite's wire sweeping
 // through the point, any other's strike box on the body
 fn meets(self: *const Game, i: usize, at: [2]f32, box: [4]f32) bool {
-    if (self.robots.kind[i] == .kite) return robots_mod.Reel.sweeps(&self.robots, i, at);
-    return overlap(self.robots.strike_box(i), box);
+    if (self.mobs.kind[i] == .kite) return mobs_mod.Reel.sweeps(&self.mobs, i, at);
+    return overlap(self.mobs.strike_box(i), box);
 }
 
 // a gunked mob's attack misfires as it starts: it stalls in sparks and its own blow lands on
 // itself, a share by the stacks it held (Status.misfire_share); one stack spent
 fn misfire(self: *Game, i: usize) bool {
-    const held = self.statuses.spend(Game.Status.Carrier.robot(i));
+    const held = self.statuses.spend(Game.Status.Carrier.mob(i));
     if (held == 0) return false;
     const shares = Game.Status.misfire_share;
     const share = shares[@min(held, shares.len - 1)];
-    const harm: f32 = @floatFromInt(self.robots.strike(i).harm);
-    self.robots.stall(i);
-    const m = self.robots.middle(i);
-    const dy = Game.feet_dy(self.robots.kind[i]);
+    const harm: f32 = @floatFromInt(self.mobs.strike(i).harm);
+    self.mobs.stall(i);
+    const m = self.mobs.middle(i);
+    const dy = Game.feet_dy(self.mobs.kind[i]);
     self.parts.burst(.spark, .{ m[0], m[1] + dy }, dy, 8, 1.4, 1.2);
     self.play_at(.gunk_misfire, m[0]);
-    if (self.robots.drain(i, @intFromFloat(@round(harm * share)))) Hits.wreck(self, i);
+    if (self.mobs.drain(i, @intFromFloat(@round(harm * share)))) Hits.wreck(self, i);
     return true;
 }
 
-// the sap drains each machine by how far it moved this tick, steps and knocks alike; one
+// the sap drains each mob by how far it moved this tick, steps and knocks alike; one
 // drained to nothing falls as a blow would fell it
 fn poison(self: *Game) void {
-    for (0..self.robots.n) |i| {
-        const at = self.robots.middle(i);
-        const hp = self.statuses.drain(Game.Status.Carrier.robot(i), at);
+    for (0..self.mobs.n) |i| {
+        const at = self.mobs.middle(i);
+        const hp = self.statuses.drain(Game.Status.Carrier.mob(i), at);
         if (hp > 0) self.play_at(.sap_drip, at[0]);
-        if (self.robots.drain(i, hp)) Hits.wreck(self, i);
+        if (self.mobs.drain(i, hp)) Hits.wreck(self, i);
     }
 }
 
-// the flames eat each burning machine's hp every tick, a crackle at no fixed beat; one burnt to
+// the flames eat each burning mob's hp every tick, a crackle at no fixed beat; one burnt to
 // nothing falls as a blow would fell it
 fn burn(self: *Game) void {
-    for (0..self.robots.n) |i| {
-        const c = Game.Status.Carrier.robot(i);
+    for (0..self.mobs.n) |i| {
+        const c = Game.Status.Carrier.mob(i);
         const hp = self.statuses.burn(c);
-        if (self.statuses.stacks(c, .burn) == 0 or !self.robots.alive(i)) continue;
+        if (self.statuses.stacks(c, .burn) == 0 or !self.mobs.alive(i)) continue;
         if (std.hash.int(self.tick *% 16 +% @as(u32, @intCast(i))) % crackle_every == 0) {
-            self.play_at(.burn_crackle, self.robots.middle(i)[0]);
+            self.play_at(.burn_crackle, self.mobs.middle(i)[0]);
         }
-        if (self.robots.drain(i, hp)) Hits.wreck(self, i);
+        if (self.mobs.drain(i, hp)) Hits.wreck(self, i);
     }
 }
 
 const crackle_every = 12;
 
-pub fn special_effects(self: *Game, i: usize, e: ?robots_mod.Event) void {
-    const r = &self.robots;
+pub fn special_effects(self: *Game, i: usize, e: ?mobs_mod.Event) void {
+    const r = &self.mobs;
     const m = r.middle(i);
     const foot = m[1] + Game.feet_dy(r.kind[i]);
     const p = &self.parts;
@@ -241,11 +241,11 @@ pub fn special_effects(self: *Game, i: usize, e: ?robots_mod.Event) void {
         if (self.tick % roll_dust_ticks == 0) p.emit(.dust, .{ m[0], foot }, 1, trail);
         if (self.tick % roll_glint_ticks == 0) p.emit(.glint, .{ m[0], foot }, 8, .{ 0, 0, 0 });
     }
-    if (r.kind[i] == .collie and self.tick % robots_mod.Moves.stray_dot_ticks == 0) {
+    if (r.kind[i] == .collie and self.tick % mobs_mod.Moves.stray_dot_ticks == 0) {
         if (r.herd.nearest_stray(r, i) == null) return;
-        const ring = robots_mod.creatures.get(.grazer).lawn.?.herd_px;
-        const home = robots_mod.Moves.home_middle(r, i);
-        const dot: f32 = @floatFromInt(self.tick / robots_mod.Moves.stray_dot_ticks % stray_dots);
+        const ring = mobs_mod.kinds.get(.grazer).lawn.?.herd_px;
+        const home = mobs_mod.Moves.home_middle(r, i);
+        const dot: f32 = @floatFromInt(self.tick / mobs_mod.Moves.stray_dot_ticks % stray_dots);
         const angle = dot * std.math.tau / stray_dots;
         const at = [2]f32{ home[0] + @cos(angle) * ring, home[1] + @sin(angle) * ring };
         p.emit(.speck, at, 1, .{ 0, 0, 0 });
@@ -253,26 +253,26 @@ pub fn special_effects(self: *Game, i: usize, e: ?robots_mod.Event) void {
 }
 
 pub fn bumped(self: *Game, i: usize, partner: bool) void {
-    const r = &self.robots;
+    const r = &self.mobs;
     const m = r.middle(i);
     const foot = m[1] + Game.feet_dy(r.kind[i]);
     Effects.spark_off(self, m, foot, m, 6);
     self.parts.burst(.dust, .{ m[0], foot + 1 }, 1, 6, 1.0, 0.3);
     self.shake = shake_ticks;
     if (r.state[i] == .down) Effects.burst_off(self, .scrap, m, foot, 8, 1.4);
-    if (!partner or r.bump[i] == robots_mod.no_bump) return;
+    if (!partner or r.bump[i] == mobs_mod.no_bump) return;
     const j = r.bump[i];
     const at = r.middle(j);
     const at_foot = at[1] + Game.feet_dy(r.kind[j]);
     Effects.spark_off(self, at, at_foot, m, 6);
     if (r.state[j] == .down) {
         Effects.burst_off(self, .scrap, at, at_foot, 8, 1.4);
-        self.play_at(.robot_down, at[0]);
+        self.play_at(.mob_down, at[0]);
     }
 }
 
 pub fn blast(self: *Game, i: usize, ring: bool) void {
-    const r = &self.robots;
+    const r = &self.mobs;
     const b = r.row(i).blast.?;
     const m = r.middle(i);
     const harm = if (ring) b.ring_harm else b.harm;
@@ -280,15 +280,15 @@ pub fn blast(self: *Game, i: usize, ring: bool) void {
         if (j == i or !r.alive(j)) continue;
         const at = r.middle(j);
         if (!(if (ring) r.in_ring(i, at) else r.in_blast(i, at))) continue;
-        Hits.machine_blow(self, j, harm, m, machine_blow_sparks);
+        Hits.mob_blow(self, j, harm, m, mob_blow_sparks);
     }
-    const foot = m[1] + robot_feet_dy;
+    const foot = m[1] + mob_feet_dy;
     self.shake = shake_ticks;
     if (ring) {
         self.parts.burst(.dust, .{ m[0], foot }, 1, 18, banger_dust_speed / 2, 0.3);
         self.parts.burst(.zap, .{ m[0], foot }, banger_mouth_z / 2, 10, 1.6, 1.4);
         const open = self.hurt_cool == 0 and !self.player.invulnerable();
-        if (open and r.in_ring(i, self.player.feet_middle())) self.machine_hit(harm, m);
+        if (open and r.in_ring(i, self.player.feet_middle())) self.mob_hit(harm, m);
         return;
     }
     const c = r.blasters.cone(i);
@@ -309,8 +309,8 @@ pub fn blast(self: *Game, i: usize, ring: bool) void {
     Game.Clouds.bang(self, i);
 }
 
-pub fn tripod_tick(self: *Game, i: usize, e: ?robots_mod.Event) void {
-    const r = &self.robots;
+pub fn tripod_tick(self: *Game, i: usize, e: ?mobs_mod.Event) void {
+    const r = &self.mobs;
     const f = r.feet(i);
     const p = &self.parts;
     if (e == .plant) for (tripod.feet_px) |o| {
@@ -344,24 +344,24 @@ pub fn tripod_tick(self: *Game, i: usize, e: ?robots_mod.Event) void {
 }
 
 pub fn tripod_hit(self: *Game, i: usize) void {
-    const r = &self.robots;
+    const r = &self.mobs;
     const f = r.feet(i);
     const line = r.beam_line(i);
     var first: f32 = 2;
-    var machine: ?usize = null;
+    var mob: ?usize = null;
     for (0..r.n) |j| {
         if (j == i or !r.alive(j)) continue;
         const s = sight.enters(line[0], line[1], r.body_of(j)) orelse continue;
         if (s >= first) continue;
         first = s;
-        machine = j;
+        mob = j;
     }
     const feet = self.player.feet();
     const open = self.hurt_cool == 0 and !self.player.invulnerable();
     const grown = [4]f32{ feet[0] - 2, feet[1] - 2, feet[2] + 4, feet[3] + 4 };
     const on_player = if (open) sight.enters(line[0], line[1], grown) else null;
     const player = if (on_player) |s| s < first else false;
-    if (!player and machine == null) return;
+    if (!player and mob == null) return;
     const d = [2]f32{ line[1][0] - line[0][0], line[1][1] - line[0][1] };
     const at_s = if (player) on_player.? else first;
     r.tripods.at(i).beam = .{ line[0][0] + d[0] * at_s, line[0][1] + d[1] * at_s };
@@ -370,16 +370,16 @@ pub fn tripod_hit(self: *Game, i: usize) void {
         const me = self.player.feet_middle();
         const u = 1 / @max(@sqrt(d[0] * d[0] + d[1] * d[1]), 0.01);
         self.parts.burst(.spark, me, tripod_chest, 8, 1.4, 1);
-        self.machine_hit(tripod.beam.harm, .{ me[0] - d[0] * u, me[1] - d[1] * u });
+        self.mob_hit(tripod.beam.harm, .{ me[0] - d[0] * u, me[1] - d[1] * u });
         return;
     }
-    Hits.machine_blow(self, machine.?, tripod.beam.harm, f, beam_sparks);
+    Hits.mob_blow(self, mob.?, tripod.beam.harm, f, beam_sparks);
 }
 
 const beam_sparks = 8;
 
 pub fn steam(self: *Game, i: usize) void {
-    const r = &self.robots;
+    const r = &self.mobs;
     const b = r.row(i).blast orelse return;
     const every: u32 = switch (r.state[i]) {
         .hiss => if (r.timer[i] <= b.hiss / 3) 3 else 8,
@@ -392,7 +392,7 @@ pub fn steam(self: *Game, i: usize) void {
     const face = r.blasters.cone(i);
     const c = if (r.state[i] == .vent) [2]f32{ -face[0], -face[1] } else face;
     const out: f32 = if (r.state[i] == .down) 0 else banger_mouth_px;
-    const at = [2]f32{ m[0] + c[0] * out, m[1] + robot_feet_dy + c[1] * out };
+    const at = [2]f32{ m[0] + c[0] * out, m[1] + mob_feet_dy + c[1] * out };
     const p = &self.parts;
     const v = [3]f32{ c[0] * 0.4 + p.range(-0.2, 0.2), c[1] * 0.3, p.range(0.1, 0.3) };
     p.emit(.dust, at, banger_mouth_z, v);

@@ -238,8 +238,8 @@ pub const Spec = struct {
     active: u16,
     recover: u16,
     motion: Motion,
-    // robot hp a hit takes (the blade, or the cast), 0: no hit (charge, parry); poise it
-    // chips off the robot's bar
+    // mob hp a hit takes (the blade, or the cast), 0: no hit (charge, parry); poise it
+    // chips off the mob's bar
     damage: u8 = 0,
     poise: u8 = 0,
     // how far past the feet box the blade reaches and how wide it sweeps, px
@@ -271,7 +271,7 @@ pub const Spec = struct {
     // the stance a held light turns into (Reach levels for its run)
     stance: Move = .charge,
     smear: Smear = .baked,
-    // px per tick a struck robot is pushed past its own stagger, 0: only the stagger
+    // px per tick a struck mob is pushed past its own stagger, 0: only the stagger
     knock: f32 = 0,
     // the move a light key still held at `chain_from` goes on into (Dreck's flurry)
     held: ?Move = null,
@@ -331,7 +331,7 @@ const Table = std.enums.EnumArray(Move, Spec);
 
 // a weapon class: its moves, how many lights its chain has, the spell press's move from a
 // free stance or after a blade move (`finale` after a finisher; only the claws' howl), armor
-// while its blade comes, extra robot hp a blade hit takes; a scroll casts its spells on the
+// while its blade comes, extra mob hp a blade hit takes; a scroll casts its spells on the
 // attack keys and has no parry, riposte, charge or branch
 pub const Class = struct {
     moves: Table = archetype,
@@ -339,13 +339,13 @@ pub const Class = struct {
     spell: ?Move = null,
     finale: ?Move = null,
     armor: bool = false,
-    robot_bonus: u8 = 0,
+    mob_bonus: u8 = 0,
     casts: bool = false,
     // FIXME: weight is read nowhere ("once the dodge table lands"): cut it until it does
     // roll weight steps (kb/combat-plan.txt), read once the dodge table lands
     weight: u8 = 0,
-    // the specialties `Edge` runs: robot hp a light chain landed whole adds to the next
-    // landed swing; heavies open a tucked or braced robot in one blow; stamina a landed parry
+    // the specialties `Edge` runs: mob hp a light chain landed whole adds to the next
+    // landed swing; heavies open a tucked or braced mob in one blow; stamina a landed parry
     // gives back and px the lunge reaches further soon after it
     hone: u8 = 0,
     guard_break: bool = false,
@@ -409,7 +409,7 @@ pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
     .bridgebreaker = class(.{ .lights = 2, .armor = true, .guard_break = true }, bridgebreaker),
     .wren = class(.{
         .lights = 4,
-        .robot_bonus = 1,
+        .mob_bonus = 1,
         .parry_refund = 15,
         .parry_reach = 8,
     }, wren),
@@ -591,7 +591,7 @@ const fork2: Spec = .{
     .chain_from = 7,
     .cancel_from = 12,
 };
-// the werewolf's howl: robots around it stagger (it breaks a grazer's bar); it costs wolf
+// the werewolf's howl: mobs around it stagger (it breaks a grazer's bar); it costs wolf
 // time, no mana
 const howl: Spec = .{
     .windup = 10,
@@ -847,7 +847,7 @@ const archetype = Table.init(.{
         .chain_from = 14,
         .cancel_from = 20,
     },
-    // into an open robot (parried or its bar broken): untouchable, `riposte_heavies` heavies
+    // into an open mob (parried or its bar broken): untouchable, `riposte_heavies` heavies
     .riposte = .{
         .windup = 10,
         .active = 6,
@@ -1109,7 +1109,7 @@ const claws = .{
 };
 
 // the relic: quick, light and short to recover, little damage and poise (heavies 3, charged
-// 6) but more against robots (`robot_bonus`), it glows; a chain of four: swing, backhand,
+// 6) but more against mobs (`mob_bonus`), it glows; a chain of four: swing, backhand,
 // swing, a stab to finish
 const wren = .{
     .light1 = .{
@@ -1420,7 +1420,7 @@ pub const sprint_min = 20;
 
 pub const Press = enum(u8) { none, light, heavy, roll, parry, spell };
 pub const max_mana = 100.0;
-// mana a landed blade hit gives per robot hp it takes (the dummy counts as one)
+// mana a landed blade hit gives per mob hp it takes (the dummy counts as one)
 pub const mana_per_damage = 10.0;
 
 // the frame of a swing: wind up, slash (first half of the blade out), contact (second
@@ -1557,7 +1557,7 @@ test "the claws: quick, the spell key howls, more stamina for less, a pounce" {
 // FIXME: half of this restates the class identity test above (Wren quicker, Bridgebreaker
 // harder): merge the two; both check comptime data, so a comptime block next to class() fails
 // the build like its other checks
-test "weapons: Bridgebreaker slow, wide and armored, Wren quick and good on robots" {
+test "weapons: Bridgebreaker slow, wide and armored, Wren quick and good on mobs" {
     const r = spec(.hedgecutter, .light1);
     const g = spec(.bridgebreaker, .light1);
     const s = spec(.wren, .light1);
@@ -1565,7 +1565,7 @@ test "weapons: Bridgebreaker slow, wide and armored, Wren quick and good on robo
     try std.testing.expect(s.total() < r.total() and s.stamina < r.stamina);
     try std.testing.expect(g.armor and !r.armor and !s.armor);
     try std.testing.expect(!spec(.bridgebreaker, .parry).armor);
-    try std.testing.expectEqual(@as(u8, 1), classes.get(.wren).robot_bonus);
+    try std.testing.expectEqual(@as(u8, 1), classes.get(.wren).mob_bonus);
 }
 
 test "a class takes the archetype where its deltas are silent" {

@@ -7,7 +7,7 @@ const Move = @import("../combat.zig").Move;
 pub const drag_px = 6.0;
 // how far the pendulum's knock leans ahead against its sideways run (1: as much ahead)
 pub const knock_ahead = 0.5;
-// px from the crush's impact every machine is shoved outward
+// px from the crush's impact every mob is shoved outward
 pub const crush_radius = 26.0;
 // px a tick the crush throws what stands around its impact
 pub const crush_knock = 5.0;

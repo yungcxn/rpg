@@ -44,7 +44,7 @@ pub fn parried(e: *Edge, w: Weapon, now: u32) void {
     if (combat.classes.get(w).parry_reach > 0) e.parry_until = now + parry_window;
 }
 
-// robot hp the next landed swing adds
+// mob hp the next landed swing adds
 pub fn bonus(e: Edge, w: Weapon) u8 {
     return if (e.honed) combat.classes.get(w).hone else 0;
 }

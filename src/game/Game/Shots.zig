@@ -1,4 +1,4 @@
-//! shots in flight: every projectile of the player and the machines, one kind table
+//! shots in flight: every projectile of the player and the mobs, one kind table
 
 // a kind says how its shots fly and what a hit does; a shot runs its kind's speed curve, one
 // speed a tick, and is spent after the last (kb/design.txt shots)
@@ -6,18 +6,18 @@ const std = @import("std");
 const sfx = @import("../audio/sfx.zig");
 const particles = @import("../land/particles.zig");
 const world_mod = @import("../land/world.zig");
-const robots_mod = @import("../machines/robots.zig");
+const mobs_mod = @import("../entities/mobs/Mobs.zig");
 const combat = @import("../fight/combat.zig");
 const Game = @import("../Game.zig");
 const Hits = @import("Hits.zig");
-const Dummy = @import("Dummy.zig");
+const Dummy = @import("../entities/Dummy.zig");
 const Status = @import("Status.zig");
 
 const Shots = @This();
 
 pub const max = 16;
 
-pub const Side = enum(u1) { player, machine };
+pub const Side = enum(u1) { player, mob };
 
 pub const Kind = enum(u8) {
     // the moon sword's level 3 heavy: a slow wide slash slowing every body it passes
@@ -167,9 +167,9 @@ fn ramp(comptime from: f32, comptime to: f32, comptime ticks: usize) [ticks]f32 
     return out;
 }
 
-/// the bodies a shot already hit: machine i at bit i, the dummy at `dummy_bit`
-pub const Struck = std.bit_set.Integer(robots_mod.max + 1);
-pub const dummy_bit = robots_mod.max;
+/// the bodies a shot already hit: mob i at bit i, the dummy at `dummy_bit`
+pub const Struck = std.bit_set.Integer(mobs_mod.max + 1);
+pub const dummy_bit = mobs_mod.max;
 
 n: usize = 0,
 kind: [max]Kind = undefined,
@@ -177,7 +177,7 @@ side: [max]Side = undefined,
 pos: [max][2]f32 = undefined,
 dir: [max][2]f32 = undefined,
 age: [max]u16 = undefined,
-// the player's in damage, a machine's in half hearts
+// the player's in damage, a mob's in half hearts
 damage: [max]u8 = undefined,
 pierce: [max]u4 = undefined,
 struck: [max]Struck = undefined,
@@ -241,13 +241,13 @@ fn back(s: *const Shots, i: usize) [2]f32 {
     return .{ s.pos[i][0] - s.dir[i][0] * speed, s.pos[i][1] - s.dir[i][1] * speed };
 }
 
-/// a shot from the player or a machine, with its launch sound
+/// a shot from the player or a mob, with its launch sound
 pub fn shoot(game: *Game, kind: Kind, side: Side, at: [2]f32, dir: [2]f32, damage: u8) void {
     game.shots.spawn(kind, side, at, dir, damage);
     const launch = specs.get(kind).launch orelse return;
     switch (side) {
         .player => game.sounds.insert(launch),
-        .machine => game.play_at(launch, at[0]),
+        .mob => game.play_at(launch, at[0]),
     }
 }
 
@@ -301,7 +301,7 @@ fn strike(game: *Game, i: usize) bool {
             target(game, b, s.struck[i]) != null;
     }
     if (world_mod.first_solid_in(&game.solid, b) != null) return true;
-    if (s.side[i] == .machine) return strike_player(game, i, spec);
+    if (s.side[i] == .mob) return strike_player(game, i, spec);
 
     while (target(game, b, s.struck[i])) |body| {
         switch (body) {
@@ -314,8 +314,8 @@ fn strike(game: *Game, i: usize) bool {
                 Hits.hit_dummy(game, side, s.damage[i], 0);
                 s.struck[i].set(dummy_bit);
             },
-            .robot => |r| {
-                _ = Hits.hit_robot(game, r, s.damage[i], spec.poise, s.back(i), spec.hit.?);
+            .mob => |r| {
+                _ = Hits.hit_mob(game, r, s.damage[i], spec.poise, s.back(i), spec.hit.?);
                 _ = inflict(game, r, spec);
                 s.struck[i].set(r);
             },
@@ -326,7 +326,7 @@ fn strike(game: *Game, i: usize) bool {
     return false;
 }
 
-// a machine's shot hits the player's feet under it; a roll lets it pass
+// a mob's shot hits the player's feet under it; a roll lets it pass
 fn strike_player(game: *Game, i: usize, spec: Spec) bool {
     const s = &game.shots;
     const b = s.box(i);
@@ -334,44 +334,44 @@ fn strike_player(game: *Game, i: usize, spec: Spec) bool {
     if (!Hits.overlap(ground, game.player.feet())) return false;
     if (game.hurt_cool > 0 or game.player.invulnerable()) return false;
 
-    game.machine_hit(s.damage[i], s.back(i));
+    game.mob_hit(s.damage[i], s.back(i));
     if (spec.status) |status| game.statuses.add(.player, status.kind, status.ticks, status.max);
     return true;
 }
 
-/// whether the machine took the status (an immune one does not)
+/// whether the mob took the status (an immune one does not)
 fn inflict(game: *Game, r: usize, spec: Spec) bool {
     const status = spec.status orelse return false;
-    if (!game.robots.alive(r)) return false;
-    const most = Status.max_of(game.robots.kind[r], status.kind, status.max);
-    game.statuses.add(.robot(r), status.kind, status.ticks, most);
+    if (!game.mobs.alive(r)) return false;
+    const most = Status.max_of(game.mobs.kind[r], status.kind, status.max);
+    game.statuses.add(.mob(r), status.kind, status.ticks, most);
     return most > 0;
 }
 
-// a cloud over machines: each takes its status once, heard as it settles; the dummy and
+// a cloud over mobs: each takes its status once, heard as it settles; the dummy and
 // objects are passed by
 fn settle(game: *Game, i: usize, spec: Spec) void {
     const s = &game.shots;
     const area = s.box(i);
-    for (0..game.robots.n) |r| {
-        if (s.struck[i].isSet(r) or !game.robots.alive(r)) continue;
-        if (!Hits.overlap(area, game.robots.body_of(r))) continue;
+    for (0..game.mobs.n) |r| {
+        if (s.struck[i].isSet(r) or !game.mobs.alive(r)) continue;
+        if (!Hits.overlap(area, game.mobs.body_of(r))) continue;
         s.struck[i].set(r);
         if (!inflict(game, r, spec)) continue;
-        if (spec.hit) |sound| game.play_at(sound, game.robots.middle(r)[0]);
+        if (spec.hit) |sound| game.play_at(sound, game.mobs.middle(r)[0]);
     }
 }
 
-pub const Target = union(enum) { dummy, robot: usize, object: usize };
+pub const Target = union(enum) { dummy, mob: usize, object: usize };
 
-/// the first body in `area` the shot has not hit yet: the dummy, a machine, a standing object
+/// the first body in `area` the shot has not hit yet: the dummy, a mob, a standing object
 pub fn target(game: *const Game, area: [4]f32, struck: Struck) ?Target {
     if (!struck.isSet(dummy_bit) and Hits.overlap(area, Dummy.body(game.world.dummy))) {
         return .dummy;
     }
-    for (0..game.robots.n) |r| {
-        if (struck.isSet(r) or !game.robots.alive(r)) continue;
-        if (Hits.overlap(area, game.robots.body_of(r))) return .{ .robot = r };
+    for (0..game.mobs.n) |r| {
+        if (struck.isSet(r) or !game.mobs.alive(r)) continue;
+        if (Hits.overlap(area, game.mobs.body_of(r))) return .{ .mob = r };
     }
     for (game.world.obj_pos, 0..) |p, o| {
         if (!game.gone.isSet(o) and Hits.overlap(area, Hits.object_box(p))) return .{ .object = o };
@@ -423,69 +423,69 @@ test "shots: no kind moves further than its own box in a tick: none skips a thin
 const util = @import("test_util.zig");
 
 fn two_grazers(g: *Game) [2]f32 {
-    const m = util.robot_target(g, 70);
-    g.robots.n = 2;
-    g.robots.kind[1] = g.robots.kind[0];
-    g.robots.hp[1] = g.robots.hp[0];
-    g.robots.state[1] = .recover;
-    g.robots.timer[1] = 60_000;
-    g.robots.pos[1] = .{ g.robots.pos[0][0] + 24, g.robots.pos[0][1] };
+    const m = util.mob_target(g, 70);
+    g.mobs.n = 2;
+    g.mobs.kind[1] = g.mobs.kind[0];
+    g.mobs.hp[1] = g.mobs.hp[0];
+    g.mobs.state[1] = .recover;
+    g.mobs.timer[1] = 60_000;
+    g.mobs.pos[1] = .{ g.mobs.pos[0][0] + 24, g.mobs.pos[0][1] };
     return m;
 }
 
-test "shots: the moon slash passes two machines, hits each once and slows them" {
+test "shots: the moon slash passes two mobs, hits each once and slows them" {
     var g = Game.init_plain(&world_mod.overworld);
     const m = two_grazers(&g);
-    const hp = g.robots.hp[0];
+    const hp = g.mobs.hp[0];
     g.shots.spawn(.moon, .player, .{ m[0] - 40, m[1] }, .{ 1, 0 }, 1);
     for (0..specs.get(.moon).speeds.len) |_| step(&g);
     for (0..2) |r| {
-        try t.expectEqual(hp - 1, g.robots.hp[r]);
-        const most = Status.max_for(g.robots.kind[r], .slow);
-        try t.expectEqual(@min(most, 1), g.statuses.stacks(.robot(r), .slow));
+        try t.expectEqual(hp - 1, g.mobs.hp[r]);
+        const most = Status.max_for(g.mobs.kind[r], .slow);
+        try t.expectEqual(@min(most, 1), g.statuses.stacks(.mob(r), .slow));
     }
 }
 
-test "shots: the mist hisses as it slows a machine, never over one immune to it" {
+test "shots: the mist hisses as it slows a mob, never over one immune to it" {
     var g = Game.init_plain(&world_mod.overworld);
     const m = two_grazers(&g);
-    g.robots.kind[1] = .kite;
+    g.mobs.kind[1] = .kite;
     try t.expectEqual(0, Status.max_for(.kite, .slow));
-    g.shots.spawn(.mist, .player, g.robots.middle(1), .{ 1, 0 }, 0);
+    g.shots.spawn(.mist, .player, g.mobs.middle(1), .{ 1, 0 }, 0);
     step(&g);
     try t.expect(!g.sounds.contains(.mist_hiss));
 
     g.shots.spawn(.mist, .player, m, .{ 1, 0 }, 0);
     step(&g);
     try t.expect(g.sounds.contains(.mist_hiss));
-    try t.expectEqual(1, g.statuses.stacks(.robot(0), .slow));
+    try t.expectEqual(1, g.statuses.stacks(.mob(0), .slow));
 }
 
-test "shots: a fireball stops at the first machine" {
+test "shots: a fireball stops at the first mob" {
     var g = Game.init_plain(&world_mod.overworld);
     const m = two_grazers(&g);
-    const hp = g.robots.hp[0];
+    const hp = g.mobs.hp[0];
     g.shots.spawn(.fire_ball, .player, .{ m[0] - 40, m[1] }, .{ 1, 0 }, 1);
     for (0..specs.get(.fire_ball).speeds.len) |_| step(&g);
-    try t.expectEqual(hp - 1, g.robots.hp[0]);
-    try t.expectEqual(hp, g.robots.hp[1]);
+    try t.expectEqual(hp - 1, g.mobs.hp[0]);
+    try t.expectEqual(hp, g.mobs.hp[1]);
     try t.expectEqual(@as(usize, 0), g.shots.n);
 }
 
-test "shots: a machine's shot hurts the player, not while the player is spared" {
+test "shots: a mob's shot hurts the player, not while the player is spared" {
     var g = Game.init_plain(&world_mod.overworld);
     const feet = g.player.feet_middle();
     const up = specs.get(.fire_ball).up;
     const health = g.health;
     g.hurt_cool = 60_000;
-    g.shots.spawn(.fire_ball, .machine, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 2);
+    g.shots.spawn(.fire_ball, .mob, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 2);
     for (0..12) |_| step(&g);
     try t.expectEqual(health, g.health);
     try t.expectEqual(@as(usize, 1), g.shots.n);
 
     g.hurt_cool = 0;
     g.shots.n = 0;
-    g.shots.spawn(.fire_ball, .machine, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 2);
+    g.shots.spawn(.fire_ball, .mob, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 2);
     for (0..12) |_| step(&g);
     try t.expectEqual(health - 2, g.health);
     try t.expectEqual(@as(usize, 0), g.shots.n);
@@ -496,12 +496,12 @@ test "shots: fuzz, a live shot's bodies hit and its pierce left always sum to it
     var prng = std.Random.DefaultPrng.init(0x5407);
     const random = prng.random();
     const around = g.player.feet_middle();
-    for (0..g.robots.n) |r| {
-        g.robots.state[r] = .recover;
-        g.robots.timer[r] = 60_000;
+    for (0..g.mobs.n) |r| {
+        g.mobs.state[r] = .recover;
+        g.mobs.timer[r] = 60_000;
         const dx = random.float(f32) * 120 - 60;
         const dy = random.float(f32) * 80 - 40;
-        g.robots.pos[r] = .{ around[0] + dx, around[1] + dy };
+        g.mobs.pos[r] = .{ around[0] + dx, around[1] + dy };
     }
 
     const kinds = std.enums.values(Kind);

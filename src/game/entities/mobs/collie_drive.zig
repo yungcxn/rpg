@@ -1,6 +1,6 @@
 //! a curved run (the collie's drive): it sets off toward the player's way out and turns back
 
-const vec = @import("vec.zig");
+const vec = @import("engine").vec;
 
 pub fn turn(v: [2]f32, angle: f32) [2]f32 {
     const c = @cos(angle);

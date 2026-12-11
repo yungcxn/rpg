@@ -354,7 +354,7 @@ test "fit.runs_around matches the proven lean walks on every grid" {
 }
 
 test "Knock.step, travelled and slam_tick match the proven lean model of the roll" {
-    const knock = sim.robots.Knock;
+    const knock = sim.mobs.Knock;
     var lines = std.mem.splitScalar(u8, roll_cases, '\n');
     _ = lines.next().?;
     var n: usize = 0;

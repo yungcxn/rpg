@@ -101,12 +101,12 @@ pub const shears_run: []const Seg = &.{
     },
 };
 
-// a blade into a machine: a thin slice and a small tink of steel on plate
+// a blade into a mob: a thin slice and a small tink of steel on plate
 pub const shears_hit: []const Seg = &([_]Seg{
     .{ .wave = .noise, .dur = 0.03, .freq = 7000, .freq_end = 3000, .vol = 0.2, .soft = 0.55 },
 } ++ snick(2900, 0.14));
 
-// a cut into a machine's back, twice as deep: the slice bites low, then the steel rings
+// a cut into a mob's back, twice as deep: the slice bites low, then the steel rings
 pub const shears_back: []const Seg = &([_]Seg{
     .{ .wave = .noise, .dur = 0.025, .freq = 6000, .freq_end = 1800, .vol = 0.24, .soft = 0.45 },
     .{
@@ -152,7 +152,7 @@ pub const shears_clink: []const Seg = &.{
     },
 };
 
-// Snap shut: the machine's lamp goes out, a power down falling away under a short buzz
+// Snap shut: the mob's lamp goes out, a power down falling away under a short buzz
 pub const shears_stun: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.01, .freq = 6000, .vol = 0.14, .soft = 0.6 },
     .{

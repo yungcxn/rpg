@@ -4,9 +4,9 @@ const combat = @import("../combat.zig");
 const Class = combat.Class;
 const charge_min = combat.charge_min;
 
-// px short of its full reach a thrust's point holds a light machine off at
+// px short of its full reach a thrust's point holds a light mob off at
 pub const bay_short = 4.0;
-// px a tick the levelled run throws a light machine aside, and how far that throw leans ahead
+// px a tick the levelled run throws a light mob aside, and how far that throw leans ahead
 // (1: as much ahead as aside)
 pub const aside_knock = 4.0;
 pub const aside_ahead = 0.4;
@@ -21,7 +21,7 @@ pub const heap_behind = 8.0;
 // stamina each stride of the held run
 pub const ram_stamina = 5;
 
-// long and narrow: two jabs and a stepping thrust, the point holding light machines off at its
+// long and narrow: two jabs and a stepping thrust, the point holding light mobs off at its
 // end; light held levels Reach for a run through the herd while stamina lasts, let go into a
 // thrust; the heavy strikes one with the bell, the held heavy rakes a full round into one heap,
 // both hopping back out

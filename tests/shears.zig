@@ -9,12 +9,12 @@ const draw = "weapon shears\nstep 2\n";
 const swings = "tap attack\nstep 12\ntap attack\nstep 12\ntap attack\nstep 12\ntap attack\n" ++
     "step 50\ntap heavy\nstep 50\nhold attack\nstep 70\nrelease\nstep 60\n";
 // a crab that stands for each press, faced away for the back cuts
-const still = "robot 0 recover 60000\n";
+const still = "mob 0 recover 60000\n";
 const snips = "tap attack\nstep 12\n" ++ still ++ "tap attack\nstep 12\n" ++ still ++
     "tap attack\nstep 40\n";
 const clips = [_]wolf.Clip{
     .{ .name = "swings", .human = true, .script = draw ++ swings },
-    .{ .name = "hits", .human = true, .at = .{ .machine = 22 }, .script = draw ++
+    .{ .name = "hits", .human = true, .at = .{ .mob = 22 }, .script = draw ++
         "kind 0 crab 250\n" ++ still ++ snips ++ "tap heavy\nstep 50\n" },
 };
 

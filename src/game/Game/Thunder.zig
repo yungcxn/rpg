@@ -84,10 +84,10 @@ pub fn fork(game: *Game, jumps: u2) void {
         game.play_at(.fork_crackle, ground[0]);
         return;
     };
-    const to = game.robots.middle(target);
+    const to = game.mobs.middle(target);
     Zaps.arc(game, from, to, false);
     game.play_at(.fork_crackle, to[0]);
-    _ = Hits.hit_robot(game, target, s.damage, s.poise, from, .bolt_hit);
+    _ = Hits.hit_mob(game, target, s.damage, s.poise, from, .bolt_hit);
     charge(game, target, 1);
     jump(game, target, jumps, s.damage);
 }
@@ -96,7 +96,7 @@ pub fn fork(game: *Game, jumps: u2) void {
 fn ahead(game: *const Game) ?usize {
     const d = Game.facing_vec(game.player.dir);
     const f = game.player.feet_middle();
-    const r = &game.robots;
+    const r = &game.mobs;
     var best: ?usize = null;
     var best_d: f32 = fork_px;
     for (0..r.n) |i| {
@@ -115,7 +115,7 @@ fn ahead(game: *const Game) ?usize {
 /// from mob `from` it jumps `jumps` times, each to the nearest charged mob in reach not yet
 /// struck by it: an arc, the fork's damage, another charge stack
 pub fn jump(game: *Game, from: usize, jumps: u2, damage: u8) void {
-    const r = &game.robots;
+    const r = &game.mobs;
     var struck: u16 = @as(u16, 1) << @intCast(from);
     var at = from;
     for (0..jumps) |_| {
@@ -123,20 +123,20 @@ pub fn jump(game: *Game, from: usize, jumps: u2, damage: u8) void {
         struck |= @as(u16, 1) << @intCast(to);
         const a = r.middle(at);
         Zaps.arc(game, a, r.middle(to), false);
-        _ = Hits.hit_robot(game, to, damage, combat.bolt_poise, a, .charge_zap);
+        _ = Hits.hit_mob(game, to, damage, combat.bolt_poise, a, .charge_zap);
         charge(game, to, 1);
         at = to;
     }
 }
 
 fn nearest_charged(game: *const Game, from: usize, struck: u16) ?usize {
-    const r = &game.robots;
+    const r = &game.mobs;
     const m = r.middle(from);
     var best: ?usize = null;
     var best_d: f32 = jump_px;
     for (0..r.n) |j| {
         if (struck & (@as(u16, 1) << @intCast(j)) != 0 or !r.alive(j)) continue;
-        if (game.statuses.stacks(Status.Carrier.robot(j), .charge) == 0) continue;
+        if (game.statuses.stacks(Status.Carrier.mob(j), .charge) == 0) continue;
         const o = r.middle(j);
         const d = std.math.hypot(o[0] - m[0], o[1] - m[1]);
         if (d > best_d) continue;
@@ -146,11 +146,11 @@ fn nearest_charged(game: *const Game, from: usize, struck: u16) ?usize {
     return best;
 }
 
-/// `stacks` charge stacks on machine i (none on an immune one)
+/// `stacks` charge stacks on mob i (none on an immune one)
 pub fn charge(game: *Game, i: usize, stacks: u3) void {
-    if (!game.robots.alive(i)) return;
-    const most = Status.max_for(game.robots.kind[i], .charge);
-    const c = Status.Carrier.robot(i);
+    if (!game.mobs.alive(i)) return;
+    const most = Status.max_for(game.mobs.kind[i], .charge);
+    const c = Status.Carrier.mob(i);
     for (0..stacks) |_| game.statuses.add(c, .charge, Status.rules.get(.charge).ticks, most);
 }
 
@@ -234,7 +234,7 @@ fn land(game: *Game, s: Strike) void {
     echoes_of(game, s);
     const standing = Hits.burst_at(game, s.at, r, s.damage, s.poise);
     const stacks: u3 = if (big) 2 else 1;
-    for (0..game.robots.n) |i| {
+    for (0..game.mobs.n) |i| {
         if (standing & (@as(u16, 1) << @intCast(i)) != 0) charge(game, i, stacks);
     }
 }
@@ -302,18 +302,18 @@ const util = @import("test_util.zig");
 fn scroll_with(dx: f32, gap: f32) Game {
     var g = Game.init_plain(&world_mod.overworld);
     const two = gap > 0;
-    g.robots = .init(g.world.robot_homes[0..2], &.{ .grazer, .grazer });
-    g.robots.n = if (two) 2 else 1;
+    g.mobs = .init(g.world.mob_homes[0..2], &.{ .grazer, .grazer });
+    g.mobs.n = if (two) 2 else 1;
     g.player.dir = .right;
     const f = g.player.feet_middle();
-    for (0..g.robots.n) |i| {
-        const m = g.robots.feet(i);
+    for (0..g.mobs.n) |i| {
+        const m = g.mobs.feet(i);
         const x = f[0] + dx + @as(f32, @floatFromInt(i)) * gap;
-        g.robots.pos[i][0] += x - m[0];
-        g.robots.pos[i][1] += f[1] - m[1];
-        g.robots.hp[i] = 100;
-        g.robots.state[i] = .recover;
-        g.robots.timer[i] = 60_000;
+        g.mobs.pos[i][0] += x - m[0];
+        g.mobs.pos[i][1] += f[1] - m[1];
+        g.mobs.hp[i] = 100;
+        g.mobs.state[i] = .recover;
+        g.mobs.timer[i] = 60_000;
     }
     g.player.weapon = .thunder;
     g.mana = combat.max_mana;
@@ -321,21 +321,21 @@ fn scroll_with(dx: f32, gap: f32) Game {
 }
 
 fn charge_of_mob(g: *const Game, i: usize) u3 {
-    return g.statuses.stacks(Status.Carrier.robot(i), .charge);
+    return g.statuses.stacks(Status.Carrier.mob(i), .charge);
 }
 
 test "thunder: a fork leaps at once to the mob ahead, charges it, jumps on to a charged one" {
     var g = scroll_with(40, 40);
     charge(&g, 1, 1);
     fork(&g, 1);
-    try t.expect(g.robots.hp[0] < 100 and charge_of_mob(&g, 0) >= 1);
-    try t.expect(g.robots.hp[1] < 100);
+    try t.expect(g.mobs.hp[0] < 100 and charge_of_mob(&g, 0) >= 1);
+    try t.expect(g.mobs.hp[1] < 100);
     var lone = scroll_with(40, 40);
     fork(&lone, 1);
-    try t.expectEqual(@as(u8, 100), lone.robots.hp[1]);
+    try t.expectEqual(@as(u8, 100), lone.mobs.hp[1]);
     var behind = scroll_with(-40, 0);
     fork(&behind, 1);
-    try t.expectEqual(@as(u8, 100), behind.robots.hp[0]);
+    try t.expectEqual(@as(u8, 100), behind.mobs.hp[0]);
 }
 
 test "thunder: the charge pushes the mark out and widens it; the strike lands after its beat" {
@@ -345,16 +345,16 @@ test "thunder: the charge pushes the mark out and widens it; the strike lands af
     g.thunder.held = 1;
     call(&g);
     for (0..delay - 1) |_| step(&g);
-    try t.expectEqual(@as(u8, 100), g.robots.hp[0]);
+    try t.expectEqual(@as(u8, 100), g.mobs.hp[0]);
     g.sounds = .empty;
     step(&g);
-    try t.expect(g.robots.hp[0] < 100 and g.sounds.contains(.lightning_strike));
+    try t.expect(g.mobs.hp[0] < 100 and g.sounds.contains(.lightning_strike));
     try t.expectEqual(2, charge_of_mob(&g, 0));
     var tap = scroll_with(reach_most, 0);
     tap.thunder.held = 0;
     call(&tap);
     for (0..delay) |_| step(&tap);
-    try t.expectEqual(@as(u8, 100), tap.robots.hp[0]);
+    try t.expectEqual(@as(u8, 100), tap.mobs.hp[0]);
 }
 
 test "thunder: the held heavy's charge grows with the hold and reaches full at full_hold" {
@@ -368,7 +368,7 @@ test "thunder: the held heavy's charge grows with the hold and reaches full at f
         g.step(.empty);
         called = called or g.sounds.contains(.strike_call);
     }
-    try t.expect(called and g.robots.hp[0] < 100);
+    try t.expect(called and g.mobs.hp[0] < 100);
 }
 
 test "thunder: the strike reaches wider in rain, wider still in a storm" {
@@ -396,9 +396,9 @@ test "thunder: a full charge brings two echo bolts a little apart and later, a t
         try t.expect(@abs(e.at[1] - spot[1]) <= echo_stray);
     };
     try t.expectEqual(echo_most, queued);
-    const hp = g.robots.hp[0];
+    const hp = g.mobs.hp[0];
     for (0..echo_late[1]) |_| step(&g);
-    try t.expectEqual(hp, g.robots.hp[0]);
+    try t.expectEqual(hp, g.mobs.hp[0]);
     for (g.thunder.echoes) |e| try t.expectEqual(@as(u8, 0), e.left);
     var tap = scroll_with(reach_most, 0);
     call(&tap);

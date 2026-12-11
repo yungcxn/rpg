@@ -1,4 +1,4 @@
-//! a sparse side table for the few robots of one kind: a row each, found by robot index
+//! a sparse side table for the few mobs of one kind: a row each, found by mob index
 
 const types = @import("types.zig");
 

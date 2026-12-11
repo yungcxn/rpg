@@ -5,4 +5,4 @@
 landed: bool = false,
 rang: bool = false,
 kicked: bool = false,
-robots: u16 = 0,
+mobs: u16 = 0,

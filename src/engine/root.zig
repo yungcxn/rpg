@@ -18,6 +18,7 @@ pub const call = Mixer.call;
 // import it (a shader's module root is its own folder)
 pub const wind = @import("Renderer/shaders/wind.zig");
 pub const args = @import("args.zig");
+pub const vec = @import("math/vec.zig");
 
 test {
     std.testing.refAllDecls(@This());

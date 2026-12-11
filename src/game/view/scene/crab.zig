@@ -3,10 +3,10 @@
 const std = @import("std");
 const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
-const robots_mod = @import("../../machines/robots.zig");
+const mobs_mod = @import("../../entities/mobs/Mobs.zig");
 const sfx = @import("../../audio/sfx.zig");
 const common = @import("frames.zig");
-const sounds = @import("../../machines/robots/sounds.zig");
+const sounds = @import("../../entities/mobs/cues.zig");
 const crab = @import("crab.zig");
 const Dir = art.Dir;
 const tile_px = art.tile_px;
@@ -18,7 +18,7 @@ const sway_ticks = 15;
 pub const kick_ticks = 8;
 
 comptime {
-    const row = robots_mod.creatures.get(.crab);
+    const row = mobs_mod.kinds.get(.crab);
     const a = row.attacks;
     if (a.len != 2 or a[0].again == 0 or a[1].again != 0 or row.guard.?.then.parry) {
         @compileError("Move no longer matches the crab row's attacks");
@@ -40,12 +40,12 @@ pub const on_feet = common.feet_cells(&.{art.crab.spin}, &.{
 
 pub fn sprite(game: *const Game, i: usize) art.Sprite {
     const crab_art = art.crab;
-    const robots = &game.robots;
-    const dir = art.facing(robots.face[i]);
+    const mobs = &game.mobs;
+    const dir = art.facing(mobs.face[i]);
     const tick = game.tick;
-    const move: Move = @fromBackingInt(@intCast(robots.pick[i]));
+    const move: Move = @fromBackingInt(@intCast(mobs.pick[i]));
     const shiver = tick / common.shiver_ticks % 2;
-    const anim: art.Strip, const frame: u32 = switch (robots.state[i]) {
+    const anim: art.Strip, const frame: u32 = switch (mobs.state[i]) {
         .patrol => .{ crab_art.walk.get(dir), tick / common.walk_ticks },
         .chase => .{ crab_art.walk.get(dir), tick / chase_ticks },
         .alert => .{ crab_art.idle.get(dir), tick / idle_ticks },
@@ -74,17 +74,17 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
         .flipped => .{ common.mirrored(crab_art.back, dir), tick / kick_ticks },
         .down => .{
             common.mirrored(crab_art.death, dir),
-            common.death_frame(robots.row(i).death, robots.timer[i], crab_art.death.frames),
+            common.death_frame(mobs.row(i).death, mobs.timer[i], crab_art.death.frames),
         },
         .brace, .hiss, .bang, .vent, .turn, .plant, .count, .burst, .cool, .fold => unreachable,
         .blind, .fetch, .file => unreachable,
     };
 
-    const pos = robots.pos[i];
-    const spin_tell = robots.state[i] == .windup and move == .spin;
+    const pos = mobs.pos[i];
+    const spin_tell = mobs.state[i] == .windup and move == .spin;
     const side: f32 = if (shiver == 0) -spin_shiver_px else spin_shiver_px;
     const dx: f32 = if (spin_tell) side else 0;
-    const x = pos[0] + robots.row(i).size / 2 - crab_art.w * tile_px / 2 + dx;
+    const x = pos[0] + mobs.row(i).size / 2 - crab_art.w * tile_px / 2 + dx;
     const cell = art.strip_cell(anim, frame);
     return art.feet_up(art.sprite(x, pos[1], cell, crab_art.w, 2), crab_art.feet_up);
 }

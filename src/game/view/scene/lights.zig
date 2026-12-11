@@ -16,7 +16,7 @@ const items = @import("../../player/items.zig");
 const ambience = @import("../../audio/ambience.zig");
 const tripod = @import("tripod.zig");
 const cull = @import("cull.zig");
-const robot = @import("robot.zig");
+const mob = @import("mob.zig");
 const hud = @import("hud.zig");
 const player = @import("player.zig");
 const night = @import("night.zig");
@@ -222,13 +222,13 @@ pub fn lights(
         n += 1;
     };
 
-    for (0..game.robots.n) |i| {
+    for (0..game.mobs.n) |i| {
         if (n == out.len) break;
-        const robots = &game.robots;
-        const lit = !game.statuses.is_stunned(.robot(i));
-        if (robots.kind[i] == .tripod and lit) n += tripod.lights(out[n..], robots, i, game.hour());
+        const mobs = &game.mobs;
+        const lit = !game.statuses.is_stunned(.mob(i));
+        if (mobs.kind[i] == .tripod and lit) n += tripod.lights(out[n..], mobs, i, game.hour());
         if (n == out.len) break;
-        out[n] = robot.eye_light(game, i) orelse continue;
+        out[n] = mob.eye_light(game, i) orelse continue;
         n += 1;
     }
 

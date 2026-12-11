@@ -54,12 +54,12 @@ fn swing(g: *Game) void {
 }
 
 fn slowed(g: *const Game) u3 {
-    return g.statuses.stacks(Status.Carrier.robot(0), .slow);
+    return g.statuses.stacks(Status.Carrier.mob(0), .slow);
 }
 
 test "moon: a level 1 swing leaves thin mist: one stack, once a swing, however long it hangs" {
     var g = Game.init_plain(&world_mod.overworld);
-    _ = util.robot_target(&g, 22);
+    _ = util.mob_target(&g, 22);
     g.player.weapon = .moon;
     g.step(util.press(.attack));
     var most: u3 = 0;
@@ -75,10 +75,10 @@ test "moon: a level 1 swing leaves thin mist: one stack, once a swing, however l
 
 test "moon: from level 2 the mist stacks twice, a swing each" {
     var g = Game.init_plain(&world_mod.overworld);
-    _ = util.robot_target(&g, 22);
+    _ = util.mob_target(&g, 22);
     g.player.weapon = .moon;
     g.tree.set_blade_level(.moon, 2);
-    g.robots.hp[0] = 100;
+    g.mobs.hp[0] = 100;
     swing(&g);
     try t.expectEqual(@as(u3, 1), slowed(&g));
     swing(&g);
@@ -87,7 +87,7 @@ test "moon: from level 2 the mist stacks twice, a swing each" {
 
 test "moon: at level 3 the heavy shoots the crescent, a light does not" {
     var g = Game.init_plain(&world_mod.overworld);
-    _ = util.robot_target(&g, 60);
+    _ = util.mob_target(&g, 60);
     g.player.weapon = .moon;
     g.tree.set_blade_level(.moon, 3);
     var crescents: usize = 0;
@@ -97,21 +97,21 @@ test "moon: at level 3 the heavy shoots the crescent, a light does not" {
         for (g.shots.kind[0..g.shots.n]) |k| crescents += @intFromBool(k == .moon);
     }
     try t.expectEqual(@as(usize, 0), crescents);
-    const hp = g.robots.hp[0];
+    const hp = g.mobs.hp[0];
     g.step(util.press(.heavy));
     for (0..90) |_| {
         g.step(.empty);
         for (g.shots.kind[0..g.shots.n]) |k| crescents += @intFromBool(k == .moon);
     }
     try t.expect(crescents > 0);
-    try t.expect(g.robots.hp[0] < hp);
+    try t.expect(g.mobs.hp[0] < hp);
     try t.expect(slowed(&g) > 0);
 }
 
 test "moon: the mist harms nothing, drifts forward slowing down and fades out" {
     var g = Game.init_plain(&world_mod.overworld);
-    const m = util.robot_target(&g, 22);
-    const hp = g.robots.hp[0];
+    const m = util.mob_target(&g, 22);
+    const hp = g.mobs.hp[0];
     g.shots.spawn(.mist, .player, .{ m[0] - 20, m[1] }, .{ 1, 0 }, 9);
     const life = Shots.specs.get(.mist).speeds.len;
     var x = g.shots.pos[0][0];
@@ -124,8 +124,8 @@ test "moon: the mist harms nothing, drifts forward slowing down and fades out" {
         x = g.shots.pos[0][0];
     }
     for (0..life) |_| Shots.step(&g);
-    try t.expectEqual(hp, g.robots.hp[0]);
-    try t.expectEqual(@as(u3, 2), Status.max_of(g.robots.kind[0], .slow, 2));
+    try t.expectEqual(hp, g.mobs.hp[0]);
+    try t.expectEqual(@as(u3, 2), Status.max_of(g.mobs.kind[0], .slow, 2));
     try t.expectEqual(@as(u3, 1), slowed(&g));
     try t.expectEqual(@as(usize, 0), g.shots.n);
 }

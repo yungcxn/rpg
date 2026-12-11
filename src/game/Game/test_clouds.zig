@@ -3,26 +3,26 @@
 const std = @import("std");
 const t = std.testing;
 const world_mod = @import("../land/world.zig");
-const robots_mod = @import("../machines/robots.zig");
+const mobs_mod = @import("../entities/mobs/Mobs.zig");
 const Drift = @import("../land/Drift.zig");
 const Game = @import("../Game.zig");
 const Clouds = @import("Clouds.zig");
 const util = @import("test_util.zig");
 
-const Robots = robots_mod.Robots;
+const Mobs = mobs_mod.Mobs;
 const home = [2]f32{ 400, 400 };
 const open_ground: world_mod.Solid = @splat(false);
 
-fn lone(kind: robots_mod.Kind) Robots {
-    var r = Robots.init(&.{home}, &.{kind});
+fn lone(kind: mobs_mod.Kind) Mobs {
+    var r = Mobs.init(&.{home}, &.{kind});
     r.cover = &open_ground;
     return r;
 }
 
-// one patrol tick with the target `dx` px east of the robot's middle, in the given air
-fn patrol_once(kind: robots_mod.Kind, dx: f32, own: Drift.Air, target: Drift.Air) struct {
-    state: robots_mod.State,
-    event: ?robots_mod.Event,
+// one patrol tick with the target `dx` px east of the mob's middle, in the given air
+fn patrol_once(kind: mobs_mod.Kind, dx: f32, own: Drift.Air, target: Drift.Air) struct {
+    state: mobs_mod.State,
+    event: ?mobs_mod.Event,
 } {
     var r = lone(kind);
     r.air[0] = own;
@@ -36,32 +36,32 @@ const smoked: Drift.Air = .{ .smoked = true };
 const tracked: Drift.Air = .{ .tracked = true };
 
 // FIXME: the first four tests (smoke, scent, tracked chase, chaff on a lock) drive a lone
-// Robots in given air and never touch Game: they are the machines' senses tests and belong
-// with machines/robots; this file keeps the Clouds.zig ones (cut, breath, mist step, bang)
-test "smoke round either body halves the spot range, past it the robot stays on patrol" {
-    for ([_]robots_mod.Kind{ .grazer, .crab, .kite, .pigeonhole }) |kind| {
-        const spot = robots_mod.creatures.get(kind).senses.spot;
+// Mobs in given air and never touch Game: they are the mobs' senses tests and belong
+// with mobs/mobs; this file keeps the Clouds.zig ones (cut, breath, mist step, bang)
+test "smoke round either body halves the spot range, past it the mob stays on patrol" {
+    for ([_]mobs_mod.Kind{ .grazer, .crab, .kite, .pigeonhole }) |kind| {
+        const spot = mobs_mod.kinds.get(kind).senses.spot;
         const between = spot * 0.75;
-        try t.expectEqual(robots_mod.State.alert, patrol_once(kind, between, .{}, .{}).state);
-        try t.expectEqual(robots_mod.State.patrol, patrol_once(kind, between, smoked, .{}).state);
-        try t.expectEqual(robots_mod.State.patrol, patrol_once(kind, between, .{}, smoked).state);
+        try t.expectEqual(mobs_mod.State.alert, patrol_once(kind, between, .{}, .{}).state);
+        try t.expectEqual(mobs_mod.State.patrol, patrol_once(kind, between, smoked, .{}).state);
+        try t.expectEqual(mobs_mod.State.patrol, patrol_once(kind, between, .{}, smoked).state);
         const near = spot * 0.45;
-        try t.expectEqual(robots_mod.State.alert, patrol_once(kind, near, smoked, smoked).state);
+        try t.expectEqual(mobs_mod.State.alert, patrol_once(kind, near, smoked, smoked).state);
     }
 }
 
 test "a nose in the player's scent knows where they are, far past its spot; no nose, no smell" {
-    const far = robots_mod.creatures.get(.grazer).senses.give_up * 1.5;
+    const far = mobs_mod.kinds.get(.grazer).senses.give_up * 1.5;
     const sniffed = patrol_once(.grazer, far, tracked, .{});
-    try t.expectEqual(robots_mod.State.alert, sniffed.state);
-    try t.expectEqual(@as(?robots_mod.Event, .scent), sniffed.event);
-    try t.expectEqual(robots_mod.State.patrol, patrol_once(.grazer, far, .{}, .{}).state);
-    try t.expectEqual(robots_mod.State.patrol, patrol_once(.grazer, far, .{}, tracked).state);
-    for ([_]robots_mod.Kind{ .crab, .kite, .pigeonhole }) |kind| {
-        try t.expect(!robots_mod.creatures.get(kind).senses.nose);
-        try t.expectEqual(robots_mod.State.patrol, patrol_once(kind, far, tracked, .{}).state);
+    try t.expectEqual(mobs_mod.State.alert, sniffed.state);
+    try t.expectEqual(@as(?mobs_mod.Event, .scent), sniffed.event);
+    try t.expectEqual(mobs_mod.State.patrol, patrol_once(.grazer, far, .{}, .{}).state);
+    try t.expectEqual(mobs_mod.State.patrol, patrol_once(.grazer, far, .{}, tracked).state);
+    for ([_]mobs_mod.Kind{ .crab, .kite, .pigeonhole }) |kind| {
+        try t.expect(!mobs_mod.kinds.get(kind).senses.nose);
+        try t.expectEqual(mobs_mod.State.patrol, patrol_once(kind, far, tracked, .{}).state);
     }
-    try t.expect(robots_mod.creatures.get(.collie).senses.nose);
+    try t.expect(mobs_mod.kinds.get(.collie).senses.nose);
 }
 
 test "a tracked nose keeps the chase past its give up; out of the scent it lets go" {
@@ -69,12 +69,12 @@ test "a tracked nose keeps the chase past its give up; out of the scent it lets 
     r.state[0] = .chase;
     r.air[0] = tracked;
     const m = r.middle(0);
-    const far = [2]f32{ m[0] + robots_mod.creatures.get(.grazer).senses.give_up * 2, m[1] };
+    const far = [2]f32{ m[0] + mobs_mod.kinds.get(.grazer).senses.give_up * 2, m[1] };
     _ = r.update(0, far, 0, &open_ground);
-    try t.expectEqual(robots_mod.State.chase, r.state[0]);
+    try t.expectEqual(mobs_mod.State.chase, r.state[0]);
     r.air[0] = .{};
     _ = r.update(0, far, 1, &open_ground);
-    try t.expectEqual(robots_mod.State.patrol, r.state[0]);
+    try t.expectEqual(mobs_mod.State.patrol, r.state[0]);
 }
 
 // a counting tripod's beam over `ticks` with the target still: how far it ends from it
@@ -131,15 +131,15 @@ test "the Hedgecutter through tall plants throws chaff and a whisk; other blades
     try t.expect(g.sounds.contains(.chaff_whisk));
 }
 
-test "every body breathes: scent under the player, musk under a nose, none under a machine" {
+test "every body breathes: scent under the player, musk under a nose, none under a mob" {
     var g = Game.init_plain(&world_mod.overworld);
     g.weather_forced = .{};
     for (0..Drift.step_ticks * 4) |_| g.step(.empty);
     try t.expect(g.drift.density_at(.scent, g.player.feet_middle()) > 0);
     var nosed: usize = 0;
-    for (0..g.robots.n) |i| {
-        const nose = g.robots.row(i).senses.nose;
-        const musk = g.drift.density_at(.musk, g.robots.feet(i));
+    for (0..g.mobs.n) |i| {
+        const nose = g.mobs.row(i).senses.nose;
+        const musk = g.drift.density_at(.musk, g.mobs.feet(i));
         if (nose) nosed += @intFromBool(musk > 0) else try t.expectEqual(@as(u4, 0), musk);
     }
     try t.expect(nosed > 0);
@@ -197,17 +197,17 @@ test "the mist step rides the wind: far downwind (west), short upwind, and leave
 
 test "the bang blows its cone clear and leaves a dust front at its far edge" {
     var g = Game.init_plain(&world_mod.overworld);
-    const i = for (0..g.robots.n) |k| {
-        if (g.robots.kind[k] == .banger) break k;
+    const i = for (0..g.mobs.n) |k| {
+        if (g.mobs.kind[k] == .banger) break k;
     } else return error.NoBanger;
-    const m = g.robots.middle(i);
-    const c = g.robots.blasters.cone(i);
+    const m = g.mobs.middle(i);
+    const c = g.mobs.blasters.cone(i);
     const inside = [2]f32{ m[0] + c[0] * 32, m[1] + c[1] * 32 };
     Clouds.puff(&g, .smoke, inside, Drift.most);
     try t.expect(g.drift.density_at(.smoke, inside) > 0);
     Clouds.bang(&g, i);
     try t.expectEqual(@as(u4, 0), g.drift.density_at(.smoke, inside));
-    const depth = g.robots.row(i).blast.?.depth;
+    const depth = g.mobs.row(i).blast.?.depth;
     const front = [2]f32{ m[0] + c[0] * (depth + 8), m[1] + c[1] * (depth + 8) };
     try t.expect(g.drift.density_at(.dust, front) > 0);
 }

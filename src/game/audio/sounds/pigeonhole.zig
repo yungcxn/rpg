@@ -66,7 +66,7 @@ pub const pigeon_file: []const Seg = &.{
     },
 };
 
-// the tongs wrenched on a machine too big to file: a crunch, then a sprung rattle
+// the tongs wrenched on a mob too big to file: a crunch, then a sprung rattle
 pub const pigeon_jam: []const Seg = &.{
     gust(1400, 0.1, 0.5, 0.12),
     gust(3200, 0.12, 0.15, 0.02),

@@ -80,7 +80,7 @@ pub const moon_clink: []const Seg = &.{
     },
 };
 
-// the mist settles on a machine and slows it: a cold hiss swelling and sinking into a
+// the mist settles on a mob and slows it: a cold hiss swelling and sinking into a
 // drowsy falling third (purple: sleep)
 pub const mist_hiss: []const Seg = &.{
     .{

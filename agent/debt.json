@@ -43,8 +43,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-11 11:34",
-      "secs": 205.586799625,
+      "at": "2026-12-11 13:40",
+      "secs": 98.384196085,
       "budget": 90,
       "cmd": "zig run agent/tools/ctl.zig -- --launch",
       "note": ""
@@ -74,8 +74,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-11 12:47",
-      "secs": 216.216026068,
+      "at": "2026-12-11 13:40",
+      "secs": 248.826775068,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -143,6 +143,13 @@
     {
       "at": "2026-12-10 16:35",
       "what": "shortcut: the mast is not drawn while the millstone rolls (view/scene/player.zig, Boulderhead.rolling); a mast alone look when the maul gets one",
+      "note": ""
+    },
+    {
+      "at": "2026-12-11 13:24",
+      "secs": 24.228,
+      "budget": 20,
+      "cmd": "zig build check",
       "note": ""
     }
   ]

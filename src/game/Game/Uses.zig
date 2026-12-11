@@ -3,14 +3,14 @@
 const std = @import("std");
 const items = @import("../player/items.zig");
 const lighting = @import("../land/lighting.zig");
-const robots_mod = @import("../machines/robots.zig");
+const mobs_mod = @import("../entities/mobs/Mobs.zig");
 const health_rules = @import("../player/health.zig");
 const Game = @import("../Game.zig");
 const Status = @import("Status.zig");
 const Interact = @import("Interact.zig");
 
 const Uses = @This();
-const Kind = robots_mod.Kind;
+const Kind = mobs_mod.Kind;
 
 pub const max_flares = 4;
 // four hours of the clock: most of a night lit, the place marked from afar
@@ -29,7 +29,7 @@ const spark_every = 9;
 const ember_every = 4;
 const scent_every = 6;
 const shimmer_every = 3;
-// a machine shied off by the light goes for a point this far past its give up range
+// a mob shied off by the light goes for a point this far past its give up range
 const shy_past_px = 16;
 
 pub const Spot = struct { at: [2]f32 = .{ 0, 0 }, left: u16 = 0 };
@@ -84,7 +84,7 @@ pub fn use_held(game: *Game) bool {
     return true;
 }
 
-// where a flare or the bait lands: a short toss ahead, kept off the hands so the machines it
+// where a flare or the bait lands: a short toss ahead, kept off the hands so the mobs it
 // draws are not on you; short of the first wall on the way
 fn landing(game: *const Game) [2]f32 {
     const from = game.player.feet_middle();
@@ -158,17 +158,17 @@ pub fn bait_box(u: *const Uses) [4]f32 {
     return .{ u.bait.at[0] - half, u.bait.at[1] - half, bait_box_px, bait_box_px };
 }
 
-// a machine's blow lands on the bait: it does nothing to it, only shakes the scent loose
+// a mob's blow lands on the bait: it does nothing to it, only shakes the scent loose
 pub fn swatted(game: *Game) void {
     game.parts.burst(.scent, game.uses.bait.at, 2, swat_wisps, 0.6, 0.5);
     game.play_at(.bait_swat, game.uses.bait.at[0]);
 }
 
-// the field machines that shy from a flare at night: the grazers, the crabs and the collie
+// the field mobs that shy from a flare at night: the grazers, the crabs and the collie
 // (the tripod has lamps of its own, the banger sits at home, the kites and the pigeonhole
 // sleep or wait)
-// FIXME: a trait of each machine kind kept here, not in its creature row (machines/robots
-// creatures, beside senses): a field there, so a new kind sets it where it is defined
+// FIXME: a trait of each mob kind kept here, not in its kind row (mobs/kinds.zig,
+// beside senses): a field there, so a new kind sets it where it is defined
 fn shies_light(k: Kind) bool {
     return switch (k) {
         .grazer, .crab, .collie => true,
@@ -182,7 +182,7 @@ fn near(a: [2]f32, b: [2]f32, r: f32) bool {
     return dx * dx + dy * dy < r * r;
 }
 
-// the burning flare lighting machine i or the player, if any
+// the burning flare lighting mob i or the player, if any
 fn lighting_flare(u: *const Uses, mid: [2]f32, me: [2]f32) ?[2]f32 {
     for (u.flares) |f| if (f.left > 0) {
         if (near(f.at, mid, flare_light.radius) or near(f.at, me, flare_light.radius)) return f.at;
@@ -190,10 +190,10 @@ fn lighting_flare(u: *const Uses, mid: [2]f32, me: [2]f32) ?[2]f32 {
     return null;
 }
 
-/// by night a burning flare lighting machine i or the player `me` scares a shy one off: the
+/// by night a burning flare lighting mob i or the player `me` scares a shy one off: the
 /// point it flees to
 pub fn shied(game: *const Game, i: usize, me: [2]f32) ?[2]f32 {
-    const r = &game.robots;
+    const r = &game.mobs;
     if (!shies_light(r.kind[i]) or !lighting.is_night(game.hour())) return null;
     const mid = r.middle(i);
     const flare = lighting_flare(&game.uses, mid, me) orelse return null;
@@ -209,7 +209,7 @@ fn away_from(give_up: f32, mid: [2]f32, light: [2]f32) [2]f32 {
     return .{ mid[0] + dir[0] * far, mid[1] + dir[1] * far };
 }
 
-test "away: past the give up range from where the machine stands, away from the light" {
+test "away: past the give up range from where the mob stands, away from the light" {
     const t = std.testing;
     const a = away_from(150, .{ 100, 100 }, .{ 90, 100 });
     try t.expect(a[0] - 100 > 150 and a[1] == 100);

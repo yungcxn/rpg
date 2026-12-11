@@ -84,10 +84,10 @@ pub fn rock_tier(level: u3) u2 {
 }
 
 // the saber: the chop is the ribbon, the thrust the lance dash, eased out (forms-plan picks
-// of 2026-12-05: 14 px cubic, 22 quartic, 32 expo); quick and good on robots like the relic.
+// of 2026-12-05: 14 px cubic, 22 quartic, 32 expo); quick and good on mobs like the relic.
 // Light chop then thrust; the heavy key thrusts, a second heavy chops; out of a roll, a run
-// and into an open robot the lance; no charge stance (the hold charges only cannon and punch)
-pub const beam_class: combat.Class = .{ .lights = 2, .robot_bonus = 1 };
+// and into an open mob the lance; no charge stance (the hold charges only cannon and punch)
+pub const beam_class: combat.Class = .{ .lights = 2, .mob_bonus = 1 };
 
 const Beam = struct {
     windup: u16,

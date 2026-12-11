@@ -37,7 +37,7 @@ pub fn row(comptime w: Weapon) Row {
         const s = c.moves.get(m);
         const last = k == c.lights - 1;
         // a light goes on at its chain point; the finisher plays out whole
-        out.chain_damage += f((s.damage + c.robot_bonus) * combat.cuts(w, m));
+        out.chain_damage += f((s.damage + c.mob_bonus) * combat.cuts(w, m));
         out.chain_ticks += if (last) f(s.total()) else f(s.chain_from);
         out.chain_stamina += s.stamina;
         out.chain_area += s.reach * s.sweep / f(c.lights);

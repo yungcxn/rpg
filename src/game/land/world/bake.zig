@@ -6,7 +6,7 @@ const grid = @import("grid.zig");
 const types = @import("types.zig");
 const Builder = @import("Builder.zig");
 const items = @import("../../player/items/item.zig");
-const robot_types = @import("../../machines/robots/types.zig");
+const mob_types = @import("../../entities/mobs/types.zig");
 
 const w = grid.w;
 const h = grid.h;
@@ -50,8 +50,8 @@ pub fn finish(b: *Builder, gpa: std.mem.Allocator, spawn: [2]i32, princess: [2]i
         .heart_piece_pos = undefined,
         .water = undefined,
         .dummy = .{ tile_pos(b.dummy_at[0]), tile_pos(b.dummy_at[1]) },
-        .robot_homes = undefined,
-        .robot_kinds = undefined,
+        .mob_homes = undefined,
+        .mob_kinds = undefined,
         .puddle_pos = undefined,
         .puddle_fill = undefined,
         .hazards = undefined,
@@ -93,8 +93,8 @@ pub fn finish(b: *Builder, gpa: std.mem.Allocator, spawn: [2]i32, princess: [2]i
     };
     out.puddle_pos = try gpa.dupe([2]f32, puddle_pos[0..n_puddles]);
     out.puddle_fill = try gpa.dupe(f32, puddle_fill[0..n_puddles]);
-    out.robot_homes = try gpa.dupe([2]f32, b.robot_at[0..b.n_robots]);
-    out.robot_kinds = try gpa.dupe(robot_types.Kind, b.robot_kind[0..b.n_robots]);
+    out.mob_homes = try gpa.dupe([2]f32, b.mob_at[0..b.n_mobs]);
+    out.mob_kinds = try gpa.dupe(mob_types.Kind, b.mob_kind[0..b.n_mobs]);
     out.obj_pos = try gpa.dupe([2]f32, b.obj_pos[0..b.n_objs]);
     out.obj_kind = try gpa.dupe(types.Object, b.obj_kind[0..b.n_objs]);
     for (0..h) |y| for (0..w) |x| {
