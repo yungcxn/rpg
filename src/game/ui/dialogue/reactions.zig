@@ -3,8 +3,8 @@
 const std = @import("std");
 const dialogue = @import("../dialogue.zig");
 const speakers = @import("../../audio/speakers.zig");
-const items = @import("../../items/info.zig");
 const FormId = @import("../../player/Form.zig").FormId;
+const items = @import("../../items.zig");
 
 const speech = dialogue.speech;
 
@@ -27,7 +27,7 @@ pub const Reaction = struct {
     says: dialogue.Speech,
     stance: Stance = .{},
     // handed over once, at the first talk in the form
-    gift: ?items.Item = null,
+    gift: ?items.Id = null,
 };
 
 pub const Mistake = struct {

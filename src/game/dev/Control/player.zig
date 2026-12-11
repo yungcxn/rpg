@@ -1,14 +1,14 @@
 //! ctl commands that set the player: items, upgrades, cards, hits, statuses, class and form
 
 const std = @import("std");
-const tree_nodes = @import("../../skilltree/nodes.zig");
+const nodes = @import("../../skilltree/nodes.zig");
 const Game = @import("../../Game.zig");
 const combat = @import("../../fight/combat.zig");
-const items = @import("../../items/info.zig");
 const Player = @import("../../Player.zig");
-const Tree = @import("../../skilltree.zig");
+const Skilltree = @import("../../skilltree.zig");
 
 const Control = @import("../Control.zig");
+const items = @import("../../items.zig");
 
 pub fn cmd_give(
     self: *Control,
@@ -23,7 +23,7 @@ pub fn cmd_give(
     _ = v;
     _ = buf;
     const name = it.next() orelse "";
-    const item = std.meta.stringToEnum(items.Item, name) orelse return "err no such item";
+    const item = std.meta.stringToEnum(items.Id, name) orelse return "err no such item";
     const n = std.fmt.parseInt(u8, it.next() orelse "1", 10) catch return "err bad count";
     if (!game.inventory.add(item, n)) return "err the bag is full";
     if (game.inventory.held() != item) game.inventory.put_left(item);
@@ -44,8 +44,8 @@ pub fn cmd_scariness(
     _ = buf;
     const n = std.fmt.parseInt(u8, it.next() orelse "", 10) catch return "err bad level";
     if (n < 1 or n > 3) return "err level 1 to 3";
-    game.tree.owned.setPresent(.scariness_2, n >= 2);
-    game.tree.owned.setPresent(.scariness_3, n >= 3);
+    game.skilltree.owned.setPresent(.scariness_2, n >= 2);
+    game.skilltree.owned.setPresent(.scariness_3, n >= 3);
     return "ok";
 }
 
@@ -61,10 +61,10 @@ pub fn cmd_node(
     _ = cmd;
     _ = v;
     _ = buf;
-    const node = std.meta.stringToEnum(tree_nodes.Node, it.next() orelse "") orelse
+    const node = std.meta.stringToEnum(nodes.Id, it.next() orelse "") orelse
         return "err no such node";
     const off = std.mem.eql(u8, it.next() orelse "", "off");
-    game.tree.owned.setPresent(node, !off);
+    game.skilltree.owned.setPresent(node, !off);
     return "ok";
 }
 
@@ -155,10 +155,10 @@ pub fn cmd_level(
     _ = buf;
     const class = std.meta.stringToEnum(combat.Weapon, it.next() orelse "") orelse
         return "err no such class";
-    if (Tree.twigs.get(class) == null) return "err no levels";
+    if (Skilltree.twigs.get(class) == null) return "err no levels";
     const n = std.fmt.parseInt(u2, it.next() orelse "", 10) catch return "err bad level";
     if (n == 0) return "err levels 1 to 3";
-    game.tree.set_blade_level(class, n);
+    game.skilltree.set_blade_level(class, n);
     return "ok";
 }
 

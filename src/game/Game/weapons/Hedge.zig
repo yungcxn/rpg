@@ -194,7 +194,7 @@ const engine = @import("engine");
 fn chain_at_dummy(blade: u2) Game {
     var g = Game.init_plain(&overworld.baked);
     g.mobs.n = 0;
-    g.tree.set_blade_level(.hedgecutter, blade);
+    g.skilltree.set_blade_level(.hedgecutter, blade);
     const d = g.overworld.dummy;
     g.player.place(.{ d[0] - 18, d[1] });
     g.player.dir = .right;

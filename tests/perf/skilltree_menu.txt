@@ -7,7 +7,7 @@ tp 40 30
 step 2
 tap menu
 step 12
-tap tree
+tap skilltree
 step 60
 perf 300
 quit

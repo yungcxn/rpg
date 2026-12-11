@@ -1,41 +1,46 @@
 //! chip recipes of the weapons: swings, hits, bolts, nova and parry
 
 const recipe = @import("parts.zig");
-const Sfx = @import("../recipes.zig").Sfx;
+const recipes = @import("../recipes.zig");
 
 const Seg = recipe.Seg;
 
 // per weapon class (combat.Weapon, by name): its swing, its blow on a mob, the ring of a
 // blow a guard turns (null: the plain clink, the crab's own), and the swings of its own
 // motions (combat.Motion, by name) where they differ from the plain one
-pub const Pick = struct { swing: Sfx, hit: Sfx, clink: ?Sfx = null, motions: Motions = .{} };
+pub const Pick = struct {
+    swing: recipes.Id,
+    hit: recipes.Id,
+    clink: ?recipes.Id = null,
+    motions: Motions = .{},
+};
 pub const Motions = struct {
-    back: ?Sfx = null,
-    chop: ?Sfx = null,
-    thrust: ?Sfx = null,
-    back_cut: ?Sfx = null,
-    turn: ?Sfx = null,
-    long_lunge: ?Sfx = null,
-    held: ?Sfx = null,
-    shiv_low: ?Sfx = null,
-    rip_back: ?Sfx = null,
-    twist: ?Sfx = null,
-    drag: ?Sfx = null,
-    shears_snap: ?Sfx = null,
-    shears_shear: ?Sfx = null,
-    shears_run: ?Sfx = null,
-    reach_thrust: ?Sfx = null,
-    reach_level: ?Sfx = null,
-    reach_hook: ?Sfx = null,
-    reach_rake: ?Sfx = null,
-    boulderhead_back: ?Sfx = null,
-    boulderhead_slam: ?Sfx = null,
-    boulderhead_spin: ?Sfx = null,
-    boulderhead_drop: ?Sfx = null,
-    wellchain_back: ?Sfx = null,
-    wellchain_whirl: ?Sfx = null,
-    wellchain_cast: ?Sfx = null,
-    wellchain_slam: ?Sfx = null,
+    back: ?recipes.Id = null,
+    chop: ?recipes.Id = null,
+    thrust: ?recipes.Id = null,
+    back_cut: ?recipes.Id = null,
+    turn: ?recipes.Id = null,
+    long_lunge: ?recipes.Id = null,
+    held: ?recipes.Id = null,
+    shiv_low: ?recipes.Id = null,
+    rip_back: ?recipes.Id = null,
+    twist: ?recipes.Id = null,
+    drag: ?recipes.Id = null,
+    shears_snap: ?recipes.Id = null,
+    shears_shear: ?recipes.Id = null,
+    shears_run: ?recipes.Id = null,
+    reach_thrust: ?recipes.Id = null,
+    reach_level: ?recipes.Id = null,
+    reach_hook: ?recipes.Id = null,
+    reach_rake: ?recipes.Id = null,
+    boulderhead_back: ?recipes.Id = null,
+    boulderhead_slam: ?recipes.Id = null,
+    boulderhead_spin: ?recipes.Id = null,
+    boulderhead_drop: ?recipes.Id = null,
+    wellchain_back: ?recipes.Id = null,
+    wellchain_whirl: ?recipes.Id = null,
+    wellchain_cast: ?recipes.Id = null,
+    wellchain_slam: ?recipes.Id = null,
 };
 pub const picks = .{
     .hedgecutter = Pick{ .swing = .swing, .hit = .clank, .motions = .{

@@ -3,8 +3,6 @@
 const std = @import("std");
 const sim = @import("sim");
 const engine = @import("engine");
-const card_info = sim.card_info;
-const Cards = sim.cards;
 const Player = sim.Player;
 const Worn = sim.Game.Worn;
 const SlowSoul = Worn.SlowSoul;
@@ -57,13 +55,15 @@ const Input = enum {
     other_on_ring,
 };
 
-const Overworld = struct { cards: Cards, worn: Worn, pending: bool };
-const others = [3]card_info.Card{ .haki, .still_frame, .billardo };
+const Overworld = struct { cards: sim.Binder, worn: Worn, pending: bool };
+const others = [3]sim.cards.Id{ .haki, .still_frame, .billardo };
 
 const image_stub = engine.cell.sprite(0, 0, 0, 1, 2);
 
 fn world_of(k: Key) Overworld {
-    var cards: Cards = .{ .owned = .initMany(&(.{ .slow_soul, .homesick, .ring_true } ++ others)) };
+    var cards: sim.Binder = .{
+        .owned = .initMany(&(.{ .slow_soul, .homesick, .ring_true } ++ others)),
+    };
     cards.worn[0] = switch (k.soul_slot) {
         .empty => null,
         .soul => .slow_soul,

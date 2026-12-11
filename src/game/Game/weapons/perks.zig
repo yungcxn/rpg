@@ -8,18 +8,18 @@ pub const collapse_hold = 2;
 const collapse_dust = 10;
 
 pub fn hedge_wall(self: *const Game, w: combat.Weapon) bool {
-    return w == .hedgecutter and self.tree.has_class_art(.hedgecutter);
+    return w == .hedgecutter and self.skilltree.has_class_art(.hedgecutter);
 }
 
 // Long collapse, the Bridgebreaker's level 3 perk (kb/design/weapons.txt class perks)
 pub fn long_collapse(self: *const Game, w: combat.Weapon) bool {
-    return w == .bridgebreaker and self.tree.has_class_art(.bridgebreaker);
+    return w == .bridgebreaker and self.skilltree.has_class_art(.bridgebreaker);
 }
 
 // Fire swift, Wren's level 3 perk (kb/design/weapons.txt class perks): the lunge out of a parry
 // sets what it hits burning
 pub fn fire_swift(self: *const Game, w: combat.Weapon) bool {
-    return w == .wren and self.edge.lunge_far and self.tree.has_class_art(.wren);
+    return w == .wren and self.edge.lunge_far and self.skilltree.has_class_art(.wren);
 }
 
 pub const fire_swift_stacks = 1;

@@ -2,10 +2,10 @@
 
 const std = @import("std");
 const card_text = @import("card_text.zig");
-const card_info = @import("../../cards.zig");
+const cards = @import("../../cards.zig");
 const CardsMenu = @import("../../ui/cards_menu.zig");
 const Game = @import("../../Game.zig");
-const Cards = @import("../../cards/Binder.zig");
+const Binder = @import("../../cards/Binder.zig");
 const text = @import("../../ui/text.zig");
 const lettering = @import("lettering.zig");
 const fit = @import("../../ui/text/fit.zig");
@@ -15,7 +15,6 @@ const art_menu_cards = @import("../../art/menu/cards.zig");
 const engine = @import("engine");
 
 const Menu = CardsMenu;
-const Card = card_info.Card;
 const parts = art_menu_cards;
 
 const lift_px = 4;
@@ -68,11 +67,11 @@ fn centered(
 
 const about_at = [2]f32{ card_text.about_at[0], card_text.about_at[1] };
 
-fn card_name(out: []engine.frame.Sprite, card: Card, x: f32, y: f32) usize {
+fn card_name(out: []engine.frame.Sprite, card: cards.Id, x: f32, y: f32) usize {
     const lines = card_text.name_lines.get(card);
     const plate = card_text.plates.get(card);
     const space: fit.Space = .{ .w = plate.w, .h = plate.h };
-    const look = card_text.name_look(card_info.info(card).gold);
+    const look = card_text.name_look(cards.info(card).gold);
     const dy: f32 = @floatFromInt(plate.y + space.y_of(lines, look));
     const top = y + dy;
     const pitch: f32 = @floatFromInt(look.line);
@@ -88,7 +87,7 @@ fn card_name(out: []engine.frame.Sprite, card: Card, x: f32, y: f32) usize {
     return n;
 }
 
-fn face_with_name(out: []engine.frame.Sprite, card: Card, x: f32, y: f32) usize {
+fn face_with_name(out: []engine.frame.Sprite, card: cards.Id, x: f32, y: f32) usize {
     out[0] = parts.face(@backingInt(card), x, y);
     return 1 + card_name(out[1..], card, x, y);
 }
@@ -142,7 +141,7 @@ fn band(out: []engine.frame.Sprite, game: *const Game, at: [2]f32) usize {
     const line = if (menu.note) |note|
         note_line(note)
     else
-        std.fmt.bufPrint(&buf, "Worn {d} of {d}", .{ game.cards.worn_count(), Cards.slots }) catch
+        std.fmt.bufPrint(&buf, "Worn {d} of {d}", .{ game.cards.worn_count(), Binder.slots }) catch
             unreachable;
     const x = at[0] + band_at[0];
     return lettering.text_at(out, line, x, at[1] + band_at[1], .{ .plain = .gild });
@@ -151,7 +150,7 @@ fn band(out: []engine.frame.Sprite, game: *const Game, at: [2]f32) usize {
 fn belt(out: []engine.frame.Sprite, game: *const Game, at: [2]f32) usize {
     const menu = &game.windows.cards;
     var n: usize = 0;
-    for (0..Cards.slots) |k| {
+    for (0..Binder.slots) |k| {
         const p = slot_pos(at, k);
         const card = game.cards.worn[k] orelse continue;
         out[n] = parts.thumb(@backingInt(card), p[0] + 1, p[1] + 1);
@@ -160,7 +159,7 @@ fn belt(out: []engine.frame.Sprite, game: *const Game, at: [2]f32) usize {
     if (menu.anim) |a| {
         if (a.way == .wear and a.phase() == .snap and a.t < Menu.anim_ticks - 2) {
             const p = slot_pos(at, a.slot);
-            out[n] = parts.edge(@backingInt(card_info.info(a.card).frame()), p[0] + 10, p[1] + 1);
+            out[n] = parts.edge(@backingInt(cards.info(a.card).frame()), p[0] + 10, p[1] + 1);
             n += 1;
         }
     }
@@ -199,7 +198,7 @@ fn words(out: []engine.frame.Sprite, game: *const Game, at: [2]f32) usize {
         n += lettering.text_at(out[n..], "Empty", x, y + art_font.line, .{});
         return n;
     }
-    n += lettering.text_at(out[n..], card_info.info(card).name, x, y, .{ .plain = .gild });
+    n += lettering.text_at(out[n..], cards.info(card).name, x, y, .{ .plain = .gild });
     y += art_font.line;
     n += lettering.text_at(out[n..], card_text.kind_lines.get(card), x, y, .{});
     y += art_font.line;
@@ -226,7 +225,7 @@ fn flying(out: []engine.frame.Sprite, a: Menu.Anim, at: [2]f32) usize {
             switch (u) {
                 0, 1 => return face_with_name(out, a.card, sx, y),
                 2, 3 => out[0] = parts.half(code, sx + 11, y),
-                4 => out[0] = parts.edge(@backingInt(card_info.info(a.card).frame()), sx + 20, y),
+                4 => out[0] = parts.edge(@backingInt(cards.info(a.card).frame()), sx + 20, y),
                 5, 6 => out[0] = parts.back_half(sx + 11, y),
                 else => out[0] = parts.back_thumb(sx + 11, y + 15),
             }
@@ -262,7 +261,7 @@ fn flying(out: []engine.frame.Sprite, a: Menu.Anim, at: [2]f32) usize {
         .flip => {
             const u = a.t - Menu.pull_ticks - Menu.beat_ticks - Menu.fly_ticks;
             out[0] = if (u == 0)
-                parts.edge(@backingInt(card_info.info(a.card).frame()), sx + 20, sy - 2)
+                parts.edge(@backingInt(cards.info(a.card).frame()), sx + 20, sy - 2)
             else
                 parts.half(code, sx + 11, sy - 2);
             return 1;
@@ -292,9 +291,9 @@ test "every note, band line and card line fits its page" {
         try t.expect(text.line_px(note_line(note)) <= band_px);
     }
     try t.expect(text.line_px("Worn 3 of 3") <= band_px);
-    for (std.enums.values(Card)) |card| {
+    for (std.enums.values(cards.Id)) |card| {
         try t.expect(text.line_px(card_text.kind_lines.get(card)) <= card_text.about_space.w);
-        try t.expect(text.bold_px(card_info.info(card).name) <= band_px);
+        try t.expect(text.bold_px(cards.info(card).name) <= band_px);
     }
 }
 
@@ -309,7 +308,7 @@ test "the folio fits the narrowest view and the pockets sit inside it" {
         try t.expect(p[0] + parts.pocket_w <= at[0] + parts.folio_w);
         try t.expect(p[1] + parts.pocket_h <= at[1] + parts.folio_h);
     }
-    for (0..Cards.slots) |k| {
+    for (0..Binder.slots) |k| {
         const p = slot_pos(at, k);
         try t.expect(p[0] + parts.slot_w <= at[0] + 116);
     }
@@ -318,10 +317,10 @@ test "the folio fits the narrowest view and the pockets sit inside it" {
 test "the binder draws every state inside the narrowest view" {
     const t = std.testing;
     var g = Game.init(&@import("../../world/overworld.zig").baked);
-    g.cards.owned = Cards.full();
+    g.cards.owned = Binder.full();
     g.windows.top = .cards;
     var buf: [1024]engine.frame.Sprite = undefined;
-    for (0..card_info.count) |i| {
+    for (0..cards.count) |i| {
         g.windows.cards.pocket = @intCast(i);
         const n = draw(&buf, &g, narrowest);
         try t.expect(n > 10 and n < 700);
@@ -355,7 +354,7 @@ fn glyph_bounds(list: []const engine.frame.Sprite) [4]f32 {
 test "card names keep a px to their plate, every card" {
     const t = std.testing;
     var buf: [64]engine.frame.Sprite = undefined;
-    for (std.enums.values(Card)) |card| {
+    for (std.enums.values(cards.Id)) |card| {
         const n = card_name(&buf, card, 100, 50);
         const b = glyph_bounds(buf[0..n]);
         const plate = card_text.plates.get(card);
@@ -371,11 +370,11 @@ test "card names keep a px to their plate, every card" {
 test "the card words keep a px to the left page, every card" {
     const t = std.testing;
     var g = Game.init(&@import("../../world/overworld.zig").baked);
-    g.cards.owned = Cards.full();
+    g.cards.owned = Binder.full();
     var buf: [512]engine.frame.Sprite = undefined;
     const box = card_text.about_box;
     var worst: f32 = 1e9;
-    for (std.enums.values(Card)) |card| {
+    for (std.enums.values(cards.Id)) |card| {
         g.windows.cards.pocket = @intCast(@backingInt(card));
         const n = words(&buf, &g, .{ 0, 0 });
         const b = glyph_bounds(buf[0..n]);

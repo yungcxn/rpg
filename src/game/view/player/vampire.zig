@@ -122,7 +122,7 @@ fn kind_of(face: Face) Kind {
 }
 
 fn glows(game: *const Game) bool {
-    return game.tree.level(.eyes) >= 1;
+    return game.skilltree.level(.eyes) >= 1;
 }
 
 // a 1 px dot at a px of the body's cell (mirrored with the body), unlit
@@ -238,7 +238,7 @@ test "every form, node and hour: the face on any vampire, its glows with red_eye
             var counts: [2]usize = undefined;
             for ([_]f32{ 12, 23 }, &counts) |hour, *n| {
                 g.player.form = form;
-                g.tree.owned.setPresent(.red_eyes, owned);
+                g.skilltree.owned.setPresent(.red_eyes, owned);
                 g.set_hour(hour);
                 var sorted: Sorted = .{};
                 add(&sorted, &g, g.player.drawn(g.player.sprite_at(0)), 0);

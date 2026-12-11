@@ -119,7 +119,7 @@ const swing_steps = 4;
 
 /// Wrecking ball: the reeled catch the round carries, when the perk is owned
 fn swinging(game: *const Game) ?u8 {
-    if (!game.well.set or !game.tree.has_class_art(.wellchain)) return null;
+    if (!game.well.set or !game.skilltree.has_class_art(.wellchain)) return null;
     const hold = game.well.target orelse return null;
     const i = switch (hold) {
         .mob => |i| i,
@@ -558,7 +558,7 @@ fn second_mob_above(g: *Game) void {
 test "wrecking ball: the round swings the reeled catch into a mob, then flings it" {
     var g = wellchain_game(.grazer, 44);
     g.mobs.hp[0] = 200;
-    g.tree.set_blade_level(.wellchain, 3);
+    g.skilltree.set_blade_level(.wellchain, 3);
     try reel_then_round(&g);
     second_mob_above(&g);
     var clashed = false;

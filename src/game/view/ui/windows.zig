@@ -14,7 +14,7 @@ const motion = @import("../../ui/motion.zig");
 const Bag = @import("../../ui/Bag.zig");
 const Inventory = @import("../../player/Inventory.zig");
 const combat = @import("../../fight/combat.zig");
-const items = @import("../../items/info.zig");
+const catalog = @import("../../items/catalog.zig");
 const controls = @import("../../input/controls.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
@@ -39,6 +39,7 @@ const art_font = @import("../../art/font.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_sheet = @import("../../art/base/sheet.zig");
 const engine = @import("engine");
+const items = @import("../../items.zig");
 const tab_overhang = art_hud.plate.tab_h;
 
 const talk_text_h = (dialogue.rows - 1) * art_font.line + art_font.cap + art_font.descender;
@@ -67,10 +68,10 @@ pub const Line = struct { name: []const u8, about: []const u8 = "" };
 
 pub const item_lines = blk: {
     @setEvalBranchQuota(1_000_000);
-    var out: std.enums.EnumArray(items.Item, Line) = undefined;
+    var out: std.enums.EnumArray(items.Id, Line) = undefined;
     const space: fit.Space = .{ .w = Bag.line_w, .edge = 0 };
-    for (std.enums.values(items.Item)) |it| {
-        const i = items.info.get(it);
+    for (std.enums.values(items.Id)) |it| {
+        const i = catalog.table.get(it);
         out.set(it, .{ .name = i.name, .about = space.wrap(i.about, .{}, null, bag_about_rows) });
     }
     break :blk out;
@@ -230,10 +231,10 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
     g.ui.talk = .{};
     _ = g.inventory.add(.lantern, 1);
     while (g.inventory.add(.apple, 9) and g.inventory.add(.soda, 9)) {}
-    for ([_]items.Item{ .moon_ring, .plated_ring, .blood_ring, .animal_ring }) |it| {
+    for ([_]items.Id{ .moon_ring, .plated_ring, .blood_ring, .animal_ring }) |it| {
         _ = g.inventory.add(it, 1);
     }
-    for ([_]items.Item{ .thunder_scroll, .fire_scroll }) |it| _ = g.inventory.add(it, 1);
+    for ([_]items.Id{ .thunder_scroll, .fire_scroll }) |it| _ = g.inventory.add(it, 1);
     g.ui.bag = .{ .open = true };
     for ([_]bool{ false, true }) |glyphs| for (0..Bag.places) |p| {
         look = .{ .pad_glyphs = glyphs };
@@ -252,7 +253,7 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
     }
     g.ui.hud.toast_t = motion.toast_in;
     g.ui.hud.toast_n = 9;
-    for (std.enums.values(items.Item)) |it| {
+    for (std.enums.values(items.Id)) |it| {
         g.ui.hud.toast_item = @backingInt(it);
         try text_inside(buf[0..hud.toast(&buf, &g, scene.view_h)], &inks);
     }

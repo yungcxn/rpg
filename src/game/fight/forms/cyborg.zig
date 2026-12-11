@@ -8,7 +8,7 @@ const Weapon = combat.Weapon;
 
 // the swap key cycles them in this order (kb/design/forms.txt cyborg 2026-12-04)
 pub const Arm = enum(u8) { saber, cannon, punch };
-// the level each arm is at (the tree's saber, cannon and punch tracks), 0: not owned
+// the level each arm is at (the skill tree's saber, cannon and punch tracks), 0: not owned
 pub const Levels = std.enums.EnumArray(Arm, u3);
 pub const full: Levels = .init(.{
     .saber = saber_levels,

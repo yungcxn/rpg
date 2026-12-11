@@ -6,11 +6,12 @@ const CollieMove = @import("kinds.zig").CollieMove;
 const Mobs = @import("../Mobs.zig");
 const sfx = @import("../../audio/sfx.zig");
 const tripod = @import("tripod.zig");
+const recipes = @import("recipes");
 
 pub const crab_chase_ticks = 6;
 pub const collie_run_ticks = 4;
 
-pub const mob_sounds = std.EnumArray(Mobs.Event, sfx.Sfx).init(.{
+pub const mob_sounds = std.EnumArray(Mobs.Event, recipes.Id).init(.{
     .alert = .mob_beep,
     .windup = .mob_whine,
     .lunge = .mob_lunge,
@@ -34,7 +35,7 @@ pub const mob_sounds = std.EnumArray(Mobs.Event, sfx.Sfx).init(.{
     .scent = .sniff,
 });
 
-pub fn wreck_sound(kind: Mobs.Kind) sfx.Sfx {
+pub fn wreck_sound(kind: Mobs.Kind) recipes.Id {
     return switch (kind) {
         .crab => .crab_ring,
         .tripod => .tripod_death,
@@ -47,7 +48,7 @@ pub fn crab_sound(
     i: usize,
     e: ?Mobs.Event,
     tick: u32,
-) ?sfx.Sfx {
+) ?recipes.Id {
     const move: CrabMove = @fromBackingInt(@intCast(mobs.pick[i]));
     const event = e orelse {
         if (mobs.state[i] != .chase or tick % crab_chase_ticks != 0) return null;
@@ -73,7 +74,7 @@ pub fn collie_sound(
     i: usize,
     e: ?Mobs.Event,
     tick: u32,
-) ?sfx.Sfx {
+) ?recipes.Id {
     const move: CollieMove = @fromBackingInt(@intCast(mobs.pick[i]));
     const foot_ticks = 2 * collie_run_ticks;
     const event = e orelse {
@@ -92,7 +93,7 @@ pub fn collie_sound(
     };
 }
 
-pub fn banger_sound(e: ?Mobs.Event) ?sfx.Sfx {
+pub fn banger_sound(e: ?Mobs.Event) ?recipes.Id {
     const event = e orelse return null;
     return switch (event) {
         .windup => .banger_kick,
@@ -102,7 +103,7 @@ pub fn banger_sound(e: ?Mobs.Event) ?sfx.Sfx {
 }
 
 // the filing shuffle sounds halfway through the filing, when the thing goes into its slot
-pub fn pigeon_sound(r: *const Mobs, i: usize, e: ?Mobs.Event) ?sfx.Sfx {
+pub fn pigeon_sound(r: *const Mobs, i: usize, e: ?Mobs.Event) ?recipes.Id {
     if (e) |ev| return mob_sounds.get(ev);
     const filed_at = r.row(i).decoy.?.file / 2;
     return if (r.state[i] == .file and r.timer[i] == filed_at) .pigeon_file else null;

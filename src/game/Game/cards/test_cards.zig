@@ -1,23 +1,23 @@
 //! tests: the worn cards in play, each through the game's own step
 
 const std = @import("std");
-const card_info = @import("../../cards.zig");
+const cards = @import("../../cards.zig");
 const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const Player = @import("../../Player.zig");
-const Tree = @import("../../skilltree.zig");
+const Skilltree = @import("../../skilltree.zig");
 const controls = @import("../../input/controls.zig");
 const util = @import("../test_util.zig");
 const Worn = @import("Worn.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const SlowSoul = Worn.SlowSoul;
-const Cards = Game.Cards;
+const Binder = @import("../../cards/Binder.zig");
 const press = util.press;
-const max_health = Tree.start_health;
+const max_health = Skilltree.start_health;
 
-fn wearing(card: card_info.Card) Game {
+fn wearing(card: cards.Id) Game {
     var g = Game.init_plain(&overworld.baked);
-    g.cards.owned = Cards.full();
+    g.cards.owned = Binder.full();
     _ = g.cards.wear(card, 0, true);
     return g;
 }
@@ -45,7 +45,7 @@ test "Slow Soul: a roll leaves the image where it began; it takes one hit, then 
     try t.expectEqual(@as(u8, max_health), g.vitals.health);
     try t.expect(g.sounds.contains(.soul_break));
     try t.expect(g.cards.is_down(.slow_soul) and g.worn.soul.image == null);
-    try t.expectEqual(Cards.Mini.down, g.cards.mini_of(0, g.card_context()));
+    try t.expectEqual(Binder.Mini.down, g.cards.mini_of(0, g.card_context()));
     g.mob_hit(2, .{ 0, 0 });
     try t.expectEqual(@as(u8, max_health), g.vitals.health);
     for (0..SlowSoul.spared_ticks) |_| g.step(.empty);
@@ -56,7 +56,7 @@ test "Slow Soul: a roll leaves the image where it began; it takes one hit, then 
     try t.expect(g.player.mode == .roll and g.worn.soul.image == null);
     for (0..Worn.face_down_ticks) |_| g.step(.empty);
     try t.expect(!g.cards.is_down(.slow_soul));
-    try t.expectEqual(Cards.Mini.lit, g.cards.mini_of(0, g.card_context()));
+    try t.expectEqual(Binder.Mini.lit, g.cards.mini_of(0, g.card_context()));
 }
 
 test "Slow Soul: the image fades 40 ticks after the roll; unworn, a roll leaves none" {
@@ -200,7 +200,7 @@ test "Homesick: a roll past the 20 ticks, or with the card off, is a plain roll"
 
 test "Ring True: a landed parry staggers a mob beside the player, then the card lies down" {
     const t = std.testing;
-    for ([_]?card_info.Card{ .ring_true, null }) |card| {
+    for ([_]?cards.Id{ .ring_true, null }) |card| {
         var g = if (card) |c| wearing(c) else Game.init_plain(&overworld.baked);
         const homes = g.overworld.mob_homes;
         g.mobs = .init(&.{ homes[0], .{ homes[0][0], homes[0][1] + 200 } }, &.{ .grazer, .crab });

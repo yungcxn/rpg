@@ -2,14 +2,13 @@
 
 const std = @import("std");
 const sim = @import("sim");
-const tree_nodes = sim.tree_nodes;
 
 const wrap_files = [_][]const u8{
     @embedFile("vectors/wrap.txt"),
     @embedFile("vectors/wrap_about.txt"),
     @embedFile("vectors/wrap_name.txt"),
 };
-const tree_cases = @embedFile("vectors/tree.txt");
+const skilltree_cases = @embedFile("vectors/skilltree.txt");
 const pieces_cases = @embedFile("vectors/pieces.txt");
 const health_cases = @embedFile("vectors/health.txt");
 const fit_cases = @embedFile("vectors/fit.txt");
@@ -85,8 +84,8 @@ fn replay(cases: []const u8) !usize {
 
 fn table_header(buf: []u8) ![]const u8 {
     var len = (try std.fmt.bufPrint(buf, "# table", .{})).len;
-    for (std.enums.values(tree_nodes.Node)) |node| {
-        const i = tree_nodes.info(node);
+    for (std.enums.values(sim.nodes.Id)) |node| {
+        const i = sim.nodes.info(node);
         const parent: i32 = if (i.parent) |p| @intCast(@backingInt(p)) else -1;
         const alt: i32 = if (i.alt) |a| @intCast(@backingInt(a)) else -1;
         len += (try std.fmt.bufPrint(buf[len..], " {d},{d},{d}", .{ parent, alt, i.cost })).len;
@@ -94,7 +93,7 @@ fn table_header(buf: []u8) ![]const u8 {
     return buf[0..len];
 }
 
-fn buy_code(result: sim.tree.Buy) u8 {
+fn buy_code(result: sim.skilltree.Buy) u8 {
     return switch (result) {
         .bought => 'b',
         .owned => 'o',
@@ -103,9 +102,9 @@ fn buy_code(result: sim.tree.Buy) u8 {
     };
 }
 
-test "tree.buy matches the proven lean model: codes, enhancers and owned set per step" {
-    const Tree = sim.tree;
-    var lines = std.mem.splitScalar(u8, tree_cases, '\n');
+test "skilltree.buy matches the proven lean model: codes, enhancers and owned set per step" {
+    const Skilltree = sim.skilltree;
+    var lines = std.mem.splitScalar(u8, skilltree_cases, '\n');
     var header_buf: [2048]u8 = undefined;
     try std.testing.expectEqualStrings(try table_header(&header_buf), lines.next().?);
     var n: usize = 0;
@@ -114,23 +113,23 @@ test "tree.buy matches the proven lean model: codes, enhancers and owned set per
         const arrow = std.mem.find(u8, line, " => ").?;
         const slash = std.mem.find(u8, line, " / ").?;
         var head = std.mem.tokenizeScalar(u8, line[0..arrow], ' ');
-        var tree: Tree = .{ .enhancers = try std.fmt.parseInt(u16, head.next().?, 10) };
+        var skilltree: Skilltree = .{ .enhancers = try std.fmt.parseInt(u16, head.next().?, 10) };
         const buys = head.next().?;
         var steps = std.mem.tokenizeScalar(u8, line[arrow + 4 .. slash], ',');
         if (buys[0] != '-') {
             var nodes = std.mem.splitScalar(u8, buys, ',');
             while (nodes.next()) |token| {
                 const index = try std.fmt.parseInt(u8, token, 10);
-                const node: tree_nodes.Node = @fromBackingInt(@intCast(index));
-                const result = tree.buy(node);
+                const node: sim.nodes.Id = @fromBackingInt(@intCast(index));
+                const result = skilltree.buy(node);
                 const step = steps.next().?;
                 try std.testing.expectEqual(step[0], buy_code(result));
                 const left = try std.fmt.parseInt(u16, step[1..], 10);
-                try std.testing.expectEqual(left, tree.enhancers);
+                try std.testing.expectEqual(left, skilltree.enhancers);
             }
             try std.testing.expect(steps.next() == null);
         }
-        var want: Tree.Owned = .empty;
+        var want: Skilltree.Owned = .empty;
         const owned = line[slash + 3 ..];
         if (owned[0] != '-') {
             var tokens = std.mem.splitScalar(u8, owned, ',');
@@ -138,39 +137,42 @@ test "tree.buy matches the proven lean model: codes, enhancers and owned set per
                 want.insert(@fromBackingInt(@intCast(try std.fmt.parseInt(u8, token, 10))));
             }
         }
-        try std.testing.expect(want.eql(tree.owned));
+        try std.testing.expect(want.eql(skilltree.owned));
         n += 1;
     }
     try std.testing.expect(n >= 200);
 }
 
 test "heart and stamina pieces match the proven lean model after every piece" {
-    const Tree = sim.tree;
+    const Skilltree = sim.skilltree;
     var lines = std.mem.splitScalar(u8, pieces_cases, '\n');
     var header_buf: [128]u8 = undefined;
     const header = try std.fmt.bufPrint(
         &header_buf,
         "# per={d} heart cap={d} step=2 start=6 stamina cap={d} step={d} start=100",
-        .{ Tree.pieces_per, Tree.heart_cap, Tree.vessel_cap, Tree.vessel_step },
+        .{ Skilltree.pieces_per, Skilltree.heart_cap, Skilltree.vessel_cap, Skilltree.vessel_step },
     );
     try std.testing.expectEqualStrings(header, lines.next().?);
-    var tree: Tree = .{};
+    var skilltree: Skilltree = .{};
     var n: usize = 0;
     while (lines.next()) |line| {
         if (line.len == 0) continue;
         var fields = std.mem.tokenizeAny(u8, line, " =>");
         try std.testing.expectEqual(n, try std.fmt.parseInt(usize, fields.next().?, 10));
-        try std.testing.expectEqual(try std.fmt.parseInt(u8, fields.next().?, 10), tree.max_health);
-        const heart_pieces = try std.fmt.parseInt(u8, fields.next().?, 10);
-        try std.testing.expectEqual(heart_pieces, tree.heart_pieces);
-        const stamina_max = try std.fmt.parseInt(u16, fields.next().?, 10);
-        try std.testing.expectEqual(stamina_max, tree.stamina_max);
         try std.testing.expectEqual(
             try std.fmt.parseInt(u8, fields.next().?, 10),
-            tree.stamina_pieces,
+            skilltree.max_health,
         );
-        tree.add_heart_piece();
-        tree.add_stamina_piece();
+        const heart_pieces = try std.fmt.parseInt(u8, fields.next().?, 10);
+        try std.testing.expectEqual(heart_pieces, skilltree.heart_pieces);
+        const stamina_max = try std.fmt.parseInt(u16, fields.next().?, 10);
+        try std.testing.expectEqual(stamina_max, skilltree.stamina_max);
+        try std.testing.expectEqual(
+            try std.fmt.parseInt(u8, fields.next().?, 10),
+            skilltree.stamina_pieces,
+        );
+        skilltree.add_heart_piece();
+        skilltree.add_stamina_piece();
         n += 1;
     }
     try std.testing.expect(n >= 60);
@@ -221,15 +223,19 @@ fn replay_game(events: []const u8, want: *std.mem.TokenIterator(u8, .any)) !void
         const amount = if (e.len > 1) try std.fmt.parseInt(u8, e[1..], 10) else 0;
         switch (e[0]) {
             'h' => g.hurt(amount, .{ 0, 0 }),
-            'a' => g.vitals.health = sim.health.heal(g.vitals.health, amount, g.tree.max_health),
+            'a' => g.vitals.health = sim.health.heal(
+                g.vitals.health,
+                amount,
+                g.skilltree.max_health,
+            ),
             'p' => g.add_heart_piece(),
             else => return error.UnknownEvent,
         }
     }
     const t = std.testing;
-    try t.expectEqual(try std.fmt.parseInt(u8, want.next().?, 10), g.tree.max_health);
+    try t.expectEqual(try std.fmt.parseInt(u8, want.next().?, 10), g.skilltree.max_health);
     try t.expectEqual(try std.fmt.parseInt(u8, want.next().?, 10), g.vitals.health);
-    try t.expectEqual(try std.fmt.parseInt(u8, want.next().?, 10), g.tree.heart_pieces);
+    try t.expectEqual(try std.fmt.parseInt(u8, want.next().?, 10), g.skilltree.heart_pieces);
 }
 
 fn parse_ints(comptime count: usize, text: []const u8) ![count]i32 {

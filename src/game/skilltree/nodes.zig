@@ -1,4 +1,4 @@
-//! the tree's branches and nodes as a comptime table with costs
+//! the skill tree's branches and nodes as a comptime table with costs
 
 const std = @import("std");
 
@@ -29,7 +29,7 @@ pub const Unlock = union(enum) {
     level: struct { track: Track, at: u3 },
 };
 
-pub const Node = enum(u8) {
+pub const Id = enum(u8) {
     blade_root,
     hedgecutter_rule,
     hedgecutter_art,
@@ -95,8 +95,8 @@ pub const Node = enum(u8) {
 
 pub const Info = struct {
     branch: Branch,
-    parent: ?Node = null,
-    alt: ?Node = null,
+    parent: ?Id = null,
+    alt: ?Id = null,
     cost: u2,
     needs: Needs = .none,
     unlocks: Unlock = .rule,
@@ -115,17 +115,18 @@ pub const base_level = std.enums.EnumArray(Track, u3).init(.{
     .drain = 1,
 });
 
-// a weapon's twig (tree.zig twigs): <weapon>_rule (blade level 2) off the root, then <weapon>_art
-fn twig_info(node: Node) ?Info {
+// a weapon's twig (skilltree.zig twigs): <weapon>_rule (blade level 2) off the root, then
+// <weapon>_art
+fn twig_info(node: Id) ?Info {
     const name = @tagName(node);
     if (std.mem.endsWith(u8, name, "_rule"))
         return .{ .branch = .blade, .parent = .blade_root, .cost = 1, .unlocks = .class_rule };
     if (!std.mem.endsWith(u8, name, "_art")) return null;
-    const rule = @field(Node, name[0 .. name.len - "art".len] ++ "rule");
+    const rule = @field(Id, name[0 .. name.len - "art".len] ++ "rule");
     return .{ .branch = .blade, .parent = rule, .cost = 2, .unlocks = .class_art };
 }
 
-fn level(track: Track, at: u3, branch: Branch, parent: ?Node, cost: u2, needs: Needs) Info {
+fn level(track: Track, at: u3, branch: Branch, parent: ?Id, cost: u2, needs: Needs) Info {
     return .{
         .branch = branch,
         .parent = parent,
@@ -135,7 +136,7 @@ fn level(track: Track, at: u3, branch: Branch, parent: ?Node, cost: u2, needs: N
     };
 }
 
-fn trunk(branch: Branch, root: Node, a1: Node, b1: Node) [6]Info {
+fn trunk(branch: Branch, root: Id, a1: Id, b1: Id) [6]Info {
     return .{
         .{ .branch = branch, .cost = 1 },
         .{ .branch = branch, .parent = root, .cost = 1 },
@@ -147,10 +148,10 @@ fn trunk(branch: Branch, root: Node, a1: Node, b1: Node) [6]Info {
 }
 
 pub const table = blk: {
-    var t: std.enums.EnumArray(Node, Info) = .initUndefined();
+    var t: std.enums.EnumArray(Id, Info) = .initUndefined();
     t.set(.blade_root, .{ .branch = .blade, .cost = 1 });
-    for (std.enums.values(Node)) |node| if (twig_info(node)) |one| t.set(node, one);
-    const trunks = [_]struct { Branch, [3]Node }{
+    for (std.enums.values(Id)) |node| if (twig_info(node)) |one| t.set(node, one);
+    const trunks = [_]struct { Branch, [3]Id }{
         .{ .body, .{ .body_root, .body_a1, .body_b1 } },
         .{ .signal, .{ .signal_root, .signal_a1, .signal_b1 } },
         .{ .hands, .{ .hands_root, .hands_a1, .hands_b1 } },
@@ -198,20 +199,20 @@ pub const table = blk: {
     break :blk t;
 };
 
-pub fn info(node: Node) Info {
+pub fn info(node: Id) Info {
     return table.get(node);
 }
 
 pub const total_cost = blk: {
     var sum: u32 = 0;
-    for (std.enums.values(Node)) |node| sum += table.get(node).cost;
+    for (std.enums.values(Id)) |node| sum += table.get(node).cost;
     break :blk sum;
 };
 
 comptime {
-    for (std.enums.values(Node)) |node| {
+    for (std.enums.values(Id)) |node| {
         const i = table.get(node);
-        for ([_]?Node{ i.parent, i.alt }) |link| {
+        for ([_]?Id{ i.parent, i.alt }) |link| {
             if (link) |p| {
                 if (@backingInt(p) >= @backingInt(node)) @compileError("parent after child");
                 if (table.get(p).branch != i.branch) @compileError("parent in another branch");

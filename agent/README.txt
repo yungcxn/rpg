@@ -54,7 +54,7 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   menu.png (the skill tree art) is the second atlas: tools/menu.zig bakes it, a Size.menu
   sprite samples it; menu_spots.txt the node spots (tools/spots.zig parses it into a blob
   src/game/skilltree/spots.zig reads; model: agent/workfiles/blender/tree_menu.py; layout:
-  src/game/art/menu/tree.zig, a test checks).
+  src/game/art/menu/skilltree.zig, a test checks).
   tools/sfx.zig renders src/game/audio/recipes.zig and encodes it adpcm in a build step (only on
   a sound change); the mixer decodes each voice as it plays.
   Comptime data as blobs (tools/blob.zig: a layout stamp in the header the game checks):

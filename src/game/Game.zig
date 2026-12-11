@@ -2,8 +2,8 @@
 
 const std = @import("std");
 const CardsMenu = @import("ui/cards_menu.zig");
-const tree_nodes = @import("skilltree/nodes.zig");
-const TreeMenu = @import("ui/tree_menu.zig");
+const nodes = @import("skilltree/nodes.zig");
+const SkilltreeMenu = @import("ui/skilltree_menu.zig");
 const vecmath = @import("engine").vecmath;
 const overworld_file = @import("world/overworld.zig");
 const Player = @import("Player.zig");
@@ -12,7 +12,7 @@ const pad = @import("input/pad.zig");
 const lighting = @import("world/lighting.zig");
 const dialogue = @import("ui/dialogue.zig");
 const speakers = @import("audio/speakers.zig");
-const items = @import("items/info.zig");
+const catalog = @import("items/catalog.zig");
 const Inventory = @import("player/Inventory.zig");
 const sfx = @import("audio/sfx.zig");
 const ambience = @import("audio/ambience.zig");
@@ -24,11 +24,11 @@ const particles = @import("fx/particles.zig");
 const air = @import("world/air.zig");
 const tripod = @import("entities/mobs/tripod.zig");
 const motion = @import("ui/motion.zig");
-const Tree = @import("skilltree.zig");
+const Skilltree = @import("skilltree.zig");
 const health_rules = @import("player/health.zig");
 const flora = @import("world/flora.zig");
 const laps = @import("Game/laps.zig");
-pub const Cards = @import("cards/Binder.zig");
+const Binder = @import("cards/Binder.zig");
 const clouds_mod = @import("world/Clouds.zig");
 pub const Worn = @import("Game/cards/Worn.zig");
 
@@ -67,13 +67,15 @@ const cues = @import("entities/mobs/cues.zig");
 pub const wreck_sound = cues.wreck_sound;
 pub const mob_sound = cues.mob_sound;
 const Talk = @import("ui/dialogue/Talk.zig");
-const Sounds = @import("engine").Sounds(sfx.Sfx);
+const Sounds = @import("engine").Sounds(recipes.Id);
 pub const Ring = @import("Game/fight/Ring.zig");
 const Hush = @import("Game/fight/Hush.zig");
 pub const Dummy = @import("entities/Dummy.zig");
 pub const Onlooker = @import("entities/Onlooker.zig");
 const art_player = @import("art/player.zig");
 const engine = @import("engine");
+const recipes = @import("recipes");
+const items = @import("items.zig");
 
 pub const ticks_per_second = 60;
 const last_heart = 2;
@@ -101,12 +103,12 @@ comptime {
 }
 const roll_kick_ticks = 4;
 
-pub const Window = enum { bag, menu, tree, cards };
+pub const Window = enum { bag, menu, skilltree, cards };
 
 pub const Vitals = struct {
-    health: u8 = Tree.start_health,
+    health: u8 = Skilltree.start_health,
     hurt_cool: u16 = 0,
-    stamina: f32 = Tree.start_stamina,
+    stamina: f32 = Skilltree.start_stamina,
     stamina_rest: u32 = 0,
     mana: f32 = combat.max_mana,
     wolf_time: f32 = wolf_max,
@@ -125,10 +127,10 @@ pub const Progress = struct {
 pub const Windows = struct {
     /// the window on top, null in the world (kb/design/dev.txt Game windows)
     top: ?Window = null,
-    /// the pause menu waits under the tree or the binder opened from it
+    /// the pause menu waits under the skill tree or the binder opened from it
     menu_under: bool = false,
     bag: Bag = .{},
-    tree: TreeMenu = .{},
+    skilltree: SkilltreeMenu = .{},
     cards: CardsMenu = .{},
     quit: bool = false,
 };
@@ -144,8 +146,8 @@ player: Player,
 vitals: Vitals = .{},
 prev: controls.Actions = .empty,
 inventory: Inventory = .{},
-tree: Tree = .start(),
-cards: Cards = .start(),
+skilltree: Skilltree = .start(),
+cards: Binder = .start(),
 worn: Worn = .{},
 progress: Progress = .{},
 
@@ -206,26 +208,26 @@ pub fn pad_context(self: *const Game) pad.Context {
     return switch (top) {
         .bag => .bag,
         .menu => .menu,
-        .tree => .tree,
+        .skilltree => .skilltree,
         .cards => .cards,
     };
 }
 
-/// the window is up, or for the menu also waiting under the tree or the binder
+/// the window is up, or for the menu also waiting under the skill tree or the binder
 pub fn open(self: *const Game, w: Window) bool {
     return self.windows.top == w or (w == .menu and self.windows.menu_under);
 }
 
 pub fn init(world: *const overworld_file.Overworld) Game {
     var game = init_with(world, .start());
-    if (Tree.dev_start) game.dev_items();
+    if (Skilltree.dev_start) game.dev_items();
     return game;
 }
 
 // every hand thing for play and tests: the lantern, all rings (three in the quickslots, the
 // rest in the bag) and the scrolls, no toast for them
 fn dev_items(self: *Game) void {
-    const all = [_]items.Item{
+    const all = [_]items.Id{
         .moon_ring,   .plated_ring,    .lantern,     .blood_ring,
         .animal_ring, .thunder_scroll, .fire_scroll,
     };
@@ -234,10 +236,10 @@ fn dev_items(self: *Game) void {
     for (all) |it| self.ui.hud.counts.set(it, 1);
 }
 
-// the tree opens a form's branch once its ring is owned
+// the skill tree opens a form's branch once its ring is owned
 pub fn sync_strains(self: *Game) void {
-    for (std.enums.values(tree_nodes.Form)) |strain| {
-        self.tree.strains.setPresent(strain, self.inventory.has(items.ring_of(strain)));
+    for (std.enums.values(nodes.Form)) |strain| {
+        self.skilltree.strains.setPresent(strain, self.inventory.has(catalog.ring_of(strain)));
     }
 }
 
@@ -254,12 +256,12 @@ pub fn step(self: *Game, raw: controls.Actions) void {
 }
 
 /// back at the spawn after a death: a fresh player keeping the weapon in hand, full vitals, no
-/// statuses on the player, no boulder rolling; progress (tree, bag, cards, world) stays
+/// statuses on the player, no boulder rolling; progress (skill tree, bag, cards, world) stays
 pub fn respawn(self: *Game) void {
     const w = self.player.weapon;
     self.player = .init(self.overworld.spawn);
     self.player.weapon = w;
-    self.vitals.health = self.tree.max_health;
+    self.vitals.health = self.skilltree.max_health;
     self.vitals.mana = combat.max_mana;
     self.vitals.wolf_time = wolf_max;
     self.statuses.clear(.player);
@@ -271,7 +273,7 @@ pub fn init_plain(world: *const overworld_file.Overworld) Game {
     return init_with(world, .{});
 }
 
-fn init_with(world: *const overworld_file.Overworld, tree: Tree) Game {
+fn init_with(world: *const overworld_file.Overworld, skilltree: Skilltree) Game {
     var solid = world.solid;
     for (world.obj_pos) |p| solid[overworld_file.tile_index(p)] = true;
     var mobs: Mobs = .init(world.mob_homes, world.mob_kinds);
@@ -281,21 +283,26 @@ fn init_with(world: *const overworld_file.Overworld, tree: Tree) Game {
         .player = .init(world.spawn),
         .solid = solid,
         .mobs = mobs,
-        .tree = tree,
-        .vitals = .{ .health = tree.max_health, .stamina = @floatFromInt(tree.stamina_max) },
+        .skilltree = skilltree,
+        .vitals = .{
+            .health = skilltree.max_health,
+            .stamina = @floatFromInt(skilltree.stamina_max),
+        },
     };
 }
 
 pub fn add_heart_piece(self: *Game) void {
-    const was = self.tree.max_health;
-    self.tree.add_heart_piece();
-    if (self.tree.max_health > was) self.vitals.health = self.tree.max_health;
+    const was = self.skilltree.max_health;
+    self.skilltree.add_heart_piece();
+    if (self.skilltree.max_health > was) self.vitals.health = self.skilltree.max_health;
 }
 
 pub fn add_stamina_piece(self: *Game) void {
-    const was = self.tree.stamina_max;
-    self.tree.add_stamina_piece();
-    if (self.tree.stamina_max > was) self.vitals.stamina = @floatFromInt(self.tree.stamina_max);
+    const was = self.skilltree.stamina_max;
+    self.skilltree.add_stamina_piece();
+    if (self.skilltree.stamina_max > was) self.vitals.stamina = @floatFromInt(
+        self.skilltree.stamina_max,
+    );
 }
 
 pub fn tile_under_feet(self: *const Game) usize {
@@ -403,7 +410,7 @@ fn hands(self: *Game, actions: controls.Actions) Player.Input {
             in = .{};
         } else if (Interact.pickup_in_reach(self)) |i| {
             const it = self.overworld.pickup_item[i];
-            const about = items.info.get(it);
+            const about = catalog.table.get(it);
             if (self.inventory.add(it, 1)) {
                 self.progress.taken.set(i);
                 self.sounds.insert(.pickup);
@@ -459,7 +466,7 @@ fn step_player(self: *Game, input: Player.Input) Stride {
         self.player.move
     else
         null;
-    self.player.scariness = self.tree.level(.scariness);
+    self.player.scariness = self.skilltree.level(.scariness);
     self.player.arms.levels = Cyborg.levels(self);
     Worn.roll_out(self, in.press);
     self.player.update(in, &self.solid);
@@ -487,7 +494,7 @@ fn step_player(self: *Game, input: Player.Input) Stride {
         Particles.kick_up_ground(self, feet, Particles.behind_roll(self), 0.5, 1);
     }
     if (self.player.events.morphing and !VampireChange.active(self)) {
-        const change: sfx.Sfx = if (self.player.morph_to == .human) .morph_out else .morph_in;
+        const change: recipes.Id = if (self.player.morph_to == .human) .morph_out else .morph_in;
         self.sounds.insert((if (forced) k.torn else null) orelse change);
         const me = self.player.sprite();
         const mid = @Vector(2, f32){ me.x + engine.frame.tile_px / 2, me.y + engine.frame.tile_px };
@@ -633,7 +640,7 @@ fn regen_stamina(self: *Game) void {
         self.vitals.stamina_rest -= 1;
         return;
     }
-    const full: f32 = @floatFromInt(self.tree.stamina_max);
+    const full: f32 = @floatFromInt(self.skilltree.stamina_max);
     self.vitals.stamina = @min(full, self.vitals.stamina + stamina_regen);
 }
 
@@ -654,7 +661,7 @@ pub fn wade(self: *const Game) flora.Wade {
     return flora.wade_at(&self.overworld.tall, overworld_file.w, self.player.feet_middle());
 }
 
-pub fn card_context(self: *const Game) Cards.Context {
+pub fn card_context(self: *const Game) Binder.Context {
     return .{
         .night = lighting.is_night(self.hour()),
         .tall_plants = self.wade().kind != .none,
@@ -668,7 +675,7 @@ pub fn card_context(self: *const Game) Cards.Context {
 
 /// the levels a weapon has over its first: each +1 damage and its next look
 pub fn blade_gain(self: *const Game, w: combat.Weapon) u2 {
-    return self.tree.blade_level(w) - 1;
+    return self.skilltree.blade_level(w) - 1;
 }
 
 /// the look the player's blade shows: its level's, where the weapon swings its own blade art

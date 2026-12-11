@@ -3,7 +3,7 @@
 const recipe = @import("../parts.zig");
 const Seg = recipe.Seg;
 
-/// recipes kept unwired (no Sfx names them; recipes.zig checks every family's own)
+/// recipes kept unwired (no Id names them; recipes.zig checks every family's own)
 pub const spare = struct {
     // the first cyborg dash, before the user had it pitched down (2026-12-06); kept unwired for the
     // vampire's bat or change: relay clack, a low kick, then the jet swelling to a hiss

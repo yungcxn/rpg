@@ -72,7 +72,7 @@ pub fn sounds_of(w: combat.Weapon) recipes.WeaponSounds {
 
 // the swing a class's move starts with: its motion's own (a row field by the motion's name),
 // else the class's plain swing
-const Swings = std.enums.EnumArray(combat.Motion, recipes.Sfx);
+const Swings = std.enums.EnumArray(combat.Motion, recipes.Id);
 const swings = blk: {
     var t: std.enums.EnumArray(combat.Weapon, Swings) = undefined;
     for (std.enums.values(combat.Weapon)) |w| {
@@ -86,7 +86,7 @@ const swings = blk: {
     break :blk t;
 };
 
-pub fn swing_of(w: combat.Weapon, m: combat.Motion) recipes.Sfx {
+pub fn swing_of(w: combat.Weapon, m: combat.Motion) recipes.Id {
     return swings.get(w).get(m);
 }
 
@@ -173,7 +173,7 @@ pub fn hit_mob(
     damage: u8,
     poise: u8,
     from: @Vector(2, f32),
-    sound: sfx.Sfx,
+    sound: recipes.Id,
 ) u8 {
     return hit_mob_plain(self, i, .push, damage, 0, poise, from, sound);
 }
@@ -186,7 +186,7 @@ pub fn hit_mob_plain(
     gain: u8,
     poise: u8,
     from: @Vector(2, f32),
-    sound: sfx.Sfx,
+    sound: recipes.Id,
 ) u8 {
     const m = self.mobs.middle(i);
     const before = self.mobs.hp[i];
@@ -195,13 +195,14 @@ pub fn hit_mob_plain(
     const foot = self.mobs.foot_y(i);
     if (hit == .clink) {
         const own = sounds_of(self.player.fighter()).clink;
-        const clink: sfx.Sfx = own orelse if (self.mobs.kind[i] == .crab) .crab_clink else .clink;
+        const mob_clink: recipes.Id = if (self.mobs.kind[i] == .crab) .crab_clink else .clink;
+        const clink = own orelse mob_clink;
         Particles.spark_off(self, m, foot, from, 8);
         self.play_at(clink, m[0]);
         self.hit_stop = clink_stop_ticks;
         return 0;
     }
-    const heard: ?sfx.Sfx = switch (hit) {
+    const heard: ?recipes.Id = switch (hit) {
         .rolled => .wheel_roll,
         .turned => .banger_turn,
         .slipped, .toppled => .tripod_slip,
@@ -352,7 +353,7 @@ pub fn burst_at(self: *Game, at: @Vector(2, f32), radius: f32, damage: u8, poise
 // a landed parry: the class's stamina back, its lunge reaching further for a while
 pub fn parried(self: *Game) void {
     const w = self.player.fighter();
-    const full: f32 = @floatFromInt(self.tree.stamina_max);
+    const full: f32 = @floatFromInt(self.skilltree.stamina_max);
     self.vitals.stamina = @min(full, self.vitals.stamina + combat.classes.get(w).parry_refund);
     self.edge.parried(w, self.tick);
 }

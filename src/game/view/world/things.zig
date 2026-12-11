@@ -2,7 +2,7 @@
 // heart pieces and the dummy
 const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
-const items = @import("../../items/info.zig");
+const catalog = @import("../../items/catalog.zig");
 const Sorted = @import("../Sorted.zig");
 const key_bias = Sorted.key_bias;
 const cull = @import("engine").cull;
@@ -40,7 +40,7 @@ pub fn add_loose(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) 
     }
 
     for (game.carry.drops.items) |dropped| if (dropped.alive) {
-        const icon = items.info.get(dropped.item).icon;
+        const icon = catalog.table.get(dropped.item).icon;
         sorted.add(engine.cell.sprite(dropped.pos[0], dropped.pos[1], icon, 1, 1));
     };
 }
@@ -64,7 +64,7 @@ pub fn add_interactables(sorted: *Sorted, game: *const Game, cam: [2]f32, view: 
 pub fn add_pickups(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (game.overworld.pickup_pos, game.overworld.pickup_item, 0..) |pos, it, i| {
         if (game.progress.taken.isSet(i)) continue;
-        const s = engine.cell.sprite(pos[0], pos[1], items.info.get(it).icon, 1, 1);
+        const s = engine.cell.sprite(pos[0], pos[1], catalog.table.get(it).icon, 1, 1);
         if (!cull.casts_in(s, cam, view)) continue;
         sorted.add(s);
     }

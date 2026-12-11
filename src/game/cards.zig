@@ -2,7 +2,7 @@
 
 const std = @import("std");
 
-pub const Card = enum(u8) {
+pub const Id = enum(u8) {
     slow_soul,
     homesick,
     still_frame,
@@ -26,7 +26,7 @@ pub const Card = enum(u8) {
     afterclap,
 };
 
-pub const count = std.enums.values(Card).len;
+pub const count = std.enums.values(Id).len;
 
 pub const Kind = enum(u8) { trigger, constant, field, bound, gold };
 pub const kinds = std.enums.values(Kind).len;
@@ -56,7 +56,7 @@ pub const Info = struct {
     }
 };
 
-pub fn info(card: Card) Info {
+pub fn info(card: Id) Info {
     return table.get(card);
 }
 
@@ -68,7 +68,7 @@ pub const kind_names = std.enums.EnumArray(Kind, []const u8).init(.{
     .gold = "Gold",
 });
 
-const rows = [_]struct { Card, Info }{
+const rows = [_]struct { Id, Info }{
     .{ .slow_soul, .{
         .name = "Slow Soul",
         .kind = .trigger,
@@ -218,8 +218,8 @@ const rows = [_]struct { Card, Info }{
 };
 
 pub const table = blk: {
-    var t: std.EnumArray(Card, Info) = .initUndefined();
-    var seen: std.EnumSet(Card) = .empty;
+    var t: std.EnumArray(Id, Info) = .initUndefined();
+    var seen: std.EnumSet(Id) = .empty;
     for (rows) |row| {
         if (seen.contains(row[0])) @compileError("a card twice: " ++ row[1].name);
         seen.insert(row[0]);
@@ -232,7 +232,7 @@ pub const table = blk: {
 test "the deck: 21 cards, 3 gold, kinds and bounds as the kb says" {
     var gold: usize = 0;
     var per_kind: [kinds]usize = @splat(0);
-    for (std.enums.values(Card)) |card| {
+    for (std.enums.values(Id)) |card| {
         const i = info(card);
         gold += @intFromBool(i.gold);
         per_kind[@backingInt(i.kind)] += 1;

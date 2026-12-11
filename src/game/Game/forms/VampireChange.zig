@@ -4,12 +4,12 @@ const std = @import("std");
 const Game = @import("../../Game.zig");
 const overworld = @import("../../world/overworld.zig");
 const lighting = @import("../../world/lighting.zig");
-const Sfx = @import("../../audio/sfx.zig").Sfx;
 const art_vampire = @import("../../art/forms/vampire.zig");
 const engine = @import("engine");
+const recipes = @import("recipes");
 
 const Frame = art_vampire.Frame;
-const Cue = struct { tick: u32, sfx: Sfx };
+const Cue = struct { tick: u32, sfx: recipes.Id };
 
 // on the beats of art_vampire.change_in: heart and breath from the first curl, the creak in the
 // deep one, the shimmer on the first white, the coat's snap and swell at the flare

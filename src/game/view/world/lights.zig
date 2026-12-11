@@ -12,7 +12,7 @@ const Leopard = @import("../../Game/forms/Leopard.zig");
 const Particles = @import("../../Game/world/Particles.zig");
 const zaps = @import("../fight/zaps.zig");
 const lighting = @import("../../world/lighting.zig");
-const items = @import("../../items/info.zig");
+const catalog = @import("../../items/catalog.zig");
 const ambience = @import("../../audio/ambience.zig");
 const tripod = @import("../mobs/tripod.zig");
 const cull = @import("engine").cull;
@@ -268,7 +268,7 @@ test "lights: the lantern only while held, first; only visible sunflowers" {
     g.inventory.put_left(.lantern);
     const ls = lights(&buf, &g, .{}, cam, view);
     try std.testing.expectEqual(without + 1, ls.len);
-    try std.testing.expectEqual(items.info.get(.lantern).light.?.radius, ls[0].radius);
+    try std.testing.expectEqual(catalog.table.get(.lantern).light.?.radius, ls[0].radius);
     try std.testing.expect(ls.len >= 4);
     for (ls[1..]) |l| {
         const on_screen = l.x > cam[0] - tile_px and l.x < cam[0] + view[0] + tile_px;

@@ -70,7 +70,7 @@ const later_stop = 1;
 /// what a Reach blow sounds on a mob: the thrust drives the point in, the run shoulders with
 /// the haft, the heavies ring the crook's bell by blade level, the rake's crook catches; null
 /// for the jabs (the class's own hit) and every other class
-pub fn hit_sound(game: *const Game) ?sfx.Sfx {
+pub fn hit_sound(game: *const Game) ?recipes.Id {
     if (game.player.fighter() != .reach) return null;
     return switch (game.player.move) {
         .light3, .sprint_attack, .riposte => .reach_pierce,
@@ -81,7 +81,7 @@ pub fn hit_sound(game: *const Game) ?sfx.Sfx {
     };
 }
 
-const bells = [3]sfx.Sfx{ .reach_bell_1, .reach_bell_2, .reach_bell_3 };
+const bells = [3]recipes.Id{ .reach_bell_1, .reach_bell_2, .reach_bell_3 };
 
 fn stacks(game: *const Game) u3 {
     return @as(u3, game.blade_gain(.reach)) + 1;
@@ -118,7 +118,7 @@ fn aside(game: *Game, i: usize) void {
     const len = @sqrt(1 + k * k);
     const unit = @Vector(2, f32){ way[0] / len, way[1] / len };
     Knocks.hurl(game, i, unit, reach.aside_knock, harm_of(game));
-    if (game.tree.has_class_art(.reach)) draw_onto(game, i, 1);
+    if (game.skilltree.has_class_art(.reach)) draw_onto(game, i, 1);
 }
 
 fn harm_of(game: *const Game) u8 {
@@ -186,6 +186,7 @@ fn rake(game: *Game, passed: u32) void {
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
 const util = @import("../test_util.zig");
+const recipes = @import("recipes");
 
 fn reach_at(kind: Mobs.Kind, dx: f32, level: u2) Game {
     var g = Game.init_plain(&overworld.baked);
@@ -194,7 +195,7 @@ fn reach_at(kind: Mobs.Kind, dx: f32, level: u2) Game {
     g.mobs.hp[0] = 200;
     g.mobs.poise[0] = 200;
     g.player.weapon = .reach;
-    g.tree.set_blade_level(.reach, level);
+    g.skilltree.set_blade_level(.reach, level);
     return g;
 }
 
@@ -377,7 +378,7 @@ fn heard(
     g: *Game,
     keys: @import("../../input/controls.zig").Actions,
     ticks: usize,
-    sound: sfx.Sfx,
+    sound: recipes.Id,
 ) u32 {
     var n: u32 = 0;
     for (0..ticks) |_| {
@@ -391,7 +392,7 @@ test "reach: a jab stabs, the thrust pierces, the heavy rings the bell of its bl
     var jab = reach_at(.grazer, 22, 1);
     jab.step(util.press(.attack));
     try t.expect(heard(&jab, .empty, 30, .reach_stab) == 1);
-    const bells_of = [_]sfx.Sfx{ .reach_bell_1, .reach_bell_2, .reach_bell_3 };
+    const bells_of = [_]recipes.Id{ .reach_bell_1, .reach_bell_2, .reach_bell_3 };
     for ([_]u2{ 1, 2, 3 }) |level| {
         var g = reach_at(.banger, 30, level);
         g.step(util.press(.heavy));

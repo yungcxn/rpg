@@ -1,7 +1,6 @@
 //! lifting, throwing and dropping: the carried object, shots in flight, drops, the gripped player
 
 const vecmath = @import("engine").vecmath;
-const items = @import("../../items/info.zig");
 const sfx = @import("../../audio/sfx.zig");
 const Game = @import("../../Game.zig");
 const overworld = @import("../../world/overworld.zig");
@@ -9,6 +8,8 @@ const Interact = @import("../world/Interact.zig");
 const Particles = @import("../world/Particles.zig");
 const Grip = @import("Grip.zig");
 const Decoy = @import("../../entities/mobs/Decoy.zig");
+const recipes = @import("recipes");
+const items = @import("../../items.zig");
 const in_tile = Interact.in_tile;
 const talk_reach_px = Interact.talk_reach_px;
 
@@ -22,7 +23,7 @@ pub const Shot = struct {
 
 pub const Drop = struct {
     pos: @Vector(2, f32) = .{ 0, 0 },
-    item: items.Item = .apple,
+    item: items.Id = .apple,
     alive: bool = false,
 
     pub fn live(d: Drop) bool {
@@ -126,14 +127,14 @@ fn step_shot(self: *Game) void {
     const kind = self.overworld.obj_kind[s.obj];
     self.parts.burst(.shard, s.pos, 1, 6, 1, 1.2);
     self.parts.burst(.dust, s.pos, 1, 3, 0.4, 0.2);
-    const landed: sfx.Sfx = if (kind == .rock) .thud else .shatter;
+    const landed: recipes.Id = if (kind == .rock) .thud else .shatter;
     self.play_at(landed, s.pos[0]);
     const apple_at = @Vector(2, f32){ s.pos[0] - 8, s.pos[1] - 8 };
     if (kind == .pot and s.obj % apple_every_pot == 0) spawn_drop(self, apple_at, .apple);
     self.carry.shot = null;
 }
 
-pub fn spawn_drop(self: *Game, at: @Vector(2, f32), item: items.Item) void {
+pub fn spawn_drop(self: *Game, at: @Vector(2, f32), item: items.Id) void {
     const d = self.carry.drops.take_free() orelse return;
     d.* = .{ .pos = at, .item = item, .alive = true };
 }

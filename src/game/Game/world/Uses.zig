@@ -3,7 +3,7 @@
 const std = @import("std");
 const Pool = @import("engine").Pool;
 const vecmath = @import("engine").vecmath;
-const items = @import("../../items/info.zig");
+const catalog = @import("../../items/catalog.zig");
 const lighting = @import("../../world/lighting.zig");
 const health_rules = @import("../../player/health.zig");
 const Game = @import("../../Game.zig");
@@ -16,7 +16,7 @@ const Uses = @This();
 const max_flares = 4;
 // four hours of the clock: most of a night lit, the place marked from afar
 pub const flare_ticks = 4 * lighting.ticks_per_hour;
-pub const flare_light: items.Light = .{ .radius = 80, .color = 0xff3820 };
+pub const flare_light: catalog.Light = .{ .radius = 80, .color = 0xff3820 };
 pub const toss_px = 28;
 const toss_step = 4;
 pub const flare_height = 5;
@@ -59,10 +59,10 @@ fn hands_free(m: @import("../../Player.zig").Mode) bool {
 // slow heal while one runs or at full health is refused (the tired sound, nothing taken)
 pub fn use_held(game: *Game) bool {
     const it = game.inventory.held() orelse return false;
-    const effect = items.info.get(it).effect;
+    const effect = catalog.table.get(it).effect;
     if (effect == .none or !hands_free(game.player.mode)) return false;
     const u = &game.uses;
-    if (effect == .mend and (mending(game) or game.vitals.health >= game.tree.max_health)) {
+    if (effect == .mend and (mending(game) or game.vitals.health >= game.skilltree.max_health)) {
         game.cue(.tired, game.kit().tired, 0);
         return true;
     }
@@ -143,7 +143,7 @@ pub fn mending(game: *const Game) bool {
 // stacks that ran out this tick: each of Slowheal's gives its half heart
 pub fn dropped(game: *Game, d: Status.Drop) void {
     if (d.kind != .mend or d.carrier != .player) return;
-    game.vitals.health = health_rules.heal(game.vitals.health, d.n, game.tree.max_health);
+    game.vitals.health = health_rules.heal(game.vitals.health, d.n, game.skilltree.max_health);
     game.parts.burst(.balm, game.player.feet_middle(), 10, 4, 0.5, 0.5);
 }
 

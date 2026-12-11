@@ -7,29 +7,30 @@ const sfx = @import("../audio/sfx.zig");
 const player_sounds = @import("world/player_sounds.zig");
 const Kit = @import("../audio/kit.zig").Kit;
 const Cue = @import("../audio/kit.zig").Cue;
+const recipes = @import("recipes");
 
 pub fn kit(self: *const Game) *const Kit {
     return self.player.shape().kit;
 }
 
-pub fn play_at(self: *Game, s: sfx.Sfx, x: f32) void {
+pub fn play_at(self: *Game, s: recipes.Id, x: f32) void {
     self.sounds.insert(s);
     self.sounds.set_pan(s, sfx.pan_of(x - self.player.feet_middle()[0]));
 }
 
-pub fn put(self: *Game, s: sfx.Sfx, gain: u8, pan: i8, pitch: i8) void {
+pub fn put(self: *Game, s: recipes.Id, gain: u8, pan: i8, pitch: i8) void {
     self.sounds.put(s, gain, pan, pitch);
 }
 
-pub fn cue(self: *Game, base: sfx.Sfx, c: Cue, pan: i8) void {
+pub fn cue(self: *Game, base: recipes.Id, c: Cue, pan: i8) void {
     cue_off(self, base, c, pan, 0);
 }
 
-pub fn hit_cue(self: *Game, base: sfx.Sfx, c: Cue, pan: i8) void {
+pub fn hit_cue(self: *Game, base: recipes.Id, c: Cue, pan: i8) void {
     cue_off(self, base, c, pan, player_sounds.wander(self, Game.hit_wander));
 }
 
-fn cue_off(self: *Game, base: sfx.Sfx, c: Cue, pan: i8, off: i8) void {
+fn cue_off(self: *Game, base: recipes.Id, c: Cue, pan: i8, off: i8) void {
     const side = @as(i16, pan) + player_sounds.body_pan(self, c.pan);
     const p: i8 = @intCast(std.math.clamp(side, -sfx.side, sfx.side));
     const pitch: i8 = @intCast(std.math.clamp(@as(i16, c.pitch) + off, -127, 127));

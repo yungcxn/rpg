@@ -6,6 +6,7 @@ const call = @import("engine").call;
 const sfx = @import("../sfx.zig");
 const Rng = @import("engine").Rng;
 const ambience = @import("../ambience.zig");
+const recipes = @import("recipes");
 
 const Heard = @This();
 
@@ -20,11 +21,11 @@ room: Room = .{},
 calls: Calls = .{},
 tick: u32 = 0,
 
-pub fn add(self: *Heard, s: sfx.Sfx, gain: u8, pan: i8) void {
+pub fn add(self: *Heard, s: recipes.Id, gain: u8, pan: i8) void {
     self.add_pitched(s, gain, pan, 0);
 }
 
-pub fn add_pitched(self: *Heard, s: sfx.Sfx, gain: u8, pan: i8, pitch: i32) void {
+pub fn add_pitched(self: *Heard, s: recipes.Id, gain: u8, pan: i8, pitch: i32) void {
     const bits = mix(self.tick, @as(u32, @backingInt(s)) + 100);
     const off: i32 = @as(i32, @intCast(bits % (2 * pitch_jitter + 1))) - pitch_jitter;
     const down = @as(f32, @floatFromInt(bits >> 8 & 255)) / 255 * gain_jitter;
@@ -32,7 +33,7 @@ pub fn add_pitched(self: *Heard, s: sfx.Sfx, gain: u8, pan: i8, pitch: i32) void
     self.put(s, g, pan, @intCast(std.math.clamp(pitch + off, -127, 127)));
 }
 
-pub fn put(self: *Heard, s: sfx.Sfx, gain: u8, pan: i8, pitch: i8) void {
+pub fn put(self: *Heard, s: recipes.Id, gain: u8, pan: i8, pitch: i8) void {
     const shot: Shot = .{ .sound = s, .gain = gain, .pan = pan, .pitch = pitch };
     for (self.shots.items[0..self.shots.len]) |*held| if (held.sound == s) {
         held.* = shot;
@@ -43,7 +44,7 @@ pub fn put(self: *Heard, s: sfx.Sfx, gain: u8, pan: i8, pitch: i8) void {
     self.shots.len += 1;
 }
 
-pub fn add_at(self: *Heard, s: sfx.Sfx, offset: [2]f32, reach: f32) void {
+pub fn add_at(self: *Heard, s: recipes.Id, offset: [2]f32, reach: f32) void {
     const distance = vecmath.len(offset);
     self.add(s, falloff(distance, reach), sfx.pan_of(offset[0]));
 }
@@ -107,7 +108,7 @@ pub fn closeness(tiles: u8, reach: f32) f32 {
 
 pub const shots_most = 16;
 
-pub const Shot = struct { sound: sfx.Sfx, gain: u8, pan: i8, pitch: i8 };
+pub const Shot = struct { sound: recipes.Id, gain: u8, pan: i8, pitch: i8 };
 
 pub const Shots = struct {
     items: [shots_most]Shot = undefined,
@@ -117,7 +118,7 @@ pub const Shots = struct {
         return self.items[0..self.len];
     }
 
-    pub fn of(self: *const Shots, s: sfx.Sfx) ?Shot {
+    pub fn of(self: *const Shots, s: recipes.Id) ?Shot {
         for (self.slice()) |shot| if (shot.sound == s) return shot;
         return null;
     }

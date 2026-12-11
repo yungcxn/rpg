@@ -1,6 +1,5 @@
 //! Boulderhead's spikes and its rolling stone as drawn
 const Game = @import("../../Game.zig");
-const items = @import("../../items/info.zig");
 const wellchain = @import("wellchain.zig");
 const Sorted = @import("../Sorted.zig");
 const cull = @import("engine").cull;

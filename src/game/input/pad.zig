@@ -34,7 +34,7 @@ const button_of = blk: {
     break :blk out;
 };
 
-pub const Context = enum { world, bag, menu, tree, cards };
+pub const Context = enum { world, bag, menu, skilltree, cards };
 
 pub const Binds = std.enums.EnumArray(Action, []const Control);
 
@@ -60,8 +60,8 @@ const world: Binds = .initDefault(@as([]const Control, &.{}), .{
 pub const binds = std.enums.EnumArray(Context, Binds).init(.{
     .world = world,
     .bag = in_window(back_of(.bag)),
-    .menu = with_cards(with_tree(in_window(back_of(.menu)))),
-    .tree = with_tree(in_window(back_of(.tree))),
+    .menu = with_cards(with_skilltree(in_window(back_of(.menu)))),
+    .skilltree = with_skilltree(in_window(back_of(.skilltree))),
     .cards = with_cards(in_window(back_of(.cards))),
 });
 
@@ -76,14 +76,14 @@ fn with_cards(window: Binds) Binds {
     return out;
 }
 
-fn with_tree(window: Binds) Binds {
+fn with_skilltree(window: Binds) Binds {
     var out = window;
     var kept: []const Control = &.{};
     for (window.get(.morph)) |control| {
         if (control != .triangle) kept = kept ++ .{control};
     }
     out.set(.morph, kept);
-    out.set(.tree, &.{.triangle});
+    out.set(.skilltree, &.{.triangle});
     return out;
 }
 
@@ -91,7 +91,7 @@ fn back_of(ctx: Context) Action {
     return switch (ctx) {
         .world => unreachable,
         .bag => .bag,
-        .menu, .tree, .cards => .menu,
+        .menu, .skilltree, .cards => .menu,
     };
 }
 
@@ -304,7 +304,7 @@ test "the layout: each control's action in the world, the d-pad and circle in wi
         .{ .cross, .world, .interact },      .{ .cross, .bag, .interact },
         .{ .square, .world, .quit },         .{ .square, .menu, .quit },
         .{ .dpad_down, .world, null },       .{ .dpad_down, .bag, .down },
-        .{ .dpad_left, .world, .left_hand }, .{ .dpad_left, .tree, .left },
+        .{ .dpad_left, .world, .left_hand }, .{ .dpad_left, .skilltree, .left },
         .{ .dpad_right, .world, .swap },     .{ .dpad_right, .menu, .right },
         .{ .dpad_up, .world, null },         .{ .dpad_up, .bag, .up },
         .{ .triangle, .world, .morph },      .{ .share, .world, .bag },

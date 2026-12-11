@@ -5,14 +5,14 @@ const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
 const Player = @import("../../Player.zig");
 const Game = @import("../../Game.zig");
-const Sfx = @import("../../audio/sfx.zig").Sfx;
 const VampireChange = @import("VampireChange.zig");
 const util = @import("../test_util.zig");
 const art_vampire = @import("../../art/forms/vampire.zig");
 const engine = @import("engine");
+const recipes = @import("recipes");
 
 const Seen = struct {
-    sounds: std.EnumSet(Sfx) = .empty,
+    sounds: std.EnumSet(recipes.Id) = .empty,
     ticks: u32 = 0,
     flash_lit: bool = false,
     eyes_lit: bool = false,

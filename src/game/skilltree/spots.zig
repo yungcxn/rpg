@@ -4,15 +4,13 @@ const std = @import("std");
 const blob = @import("blob");
 const nodes = @import("nodes.zig");
 
-const Node = nodes.Node;
-
 pub const Spot = struct {
     x: u16,
     y: u16,
     twig: []const [2]u16,
 };
 
-pub const Spots = std.EnumArray(Node, Spot);
+pub const Spots = std.EnumArray(nodes.Id, Spot);
 
 pub const spots: Spots = blk: {
     @setEvalBranchQuota(100_000);
@@ -23,12 +21,12 @@ pub const spots: Spots = blk: {
 /// tools/spots.zig runs it natively (at comptime it cost 0.56 s of every game compile)
 pub fn parse(gpa: std.mem.Allocator, text: []const u8) !Spots {
     var out: Spots = .initUndefined();
-    var seen: std.EnumSet(Node) = .empty;
+    var seen: std.EnumSet(nodes.Id) = .empty;
     var lines = std.mem.tokenizeScalar(u8, text, '\n');
     while (lines.next()) |line| {
         var words = std.mem.tokenizeScalar(u8, line, ' ');
         const name = words.next() orelse fail("{s}", .{line});
-        const node = std.meta.stringToEnum(Node, name) orelse fail("{s}", .{line});
+        const node = std.meta.stringToEnum(nodes.Id, name) orelse fail("{s}", .{line});
         _ = words.next() orelse fail("{s}", .{line});
         const x = number(words.next() orelse fail("{s}", .{line}), line);
         const y = number(words.next() orelse fail("{s}", .{line}), line);
@@ -42,7 +40,7 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8) !Spots {
         seen.insert(node);
         out.set(node, .{ .x = x, .y = y, .twig = twig.items });
     }
-    if (seen.count() != std.enums.values(Node).len) fail("a node has no spot", .{});
+    if (seen.count() != std.enums.values(nodes.Id).len) fail("a node has no spot", .{});
     return out;
 }
 

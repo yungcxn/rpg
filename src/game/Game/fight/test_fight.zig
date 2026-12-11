@@ -9,21 +9,21 @@ const Player = @import("../../Player.zig");
 const controls = @import("../../input/controls.zig");
 const dialogue = @import("../../ui/dialogue.zig");
 const speakers = @import("../../audio/speakers.zig");
-const items = @import("../../items/info.zig");
 const sfx = @import("../../audio/sfx.zig");
 const ambience = @import("../../audio/ambience.zig");
 const combat = @import("../../fight/combat.zig");
 const Game = @import("../../Game.zig");
-const Tree = @import("../../skilltree.zig");
+const Skilltree = @import("../../skilltree.zig");
 const stamina_rest_ticks = Game.stamina_rest_ticks;
 const Hits = @import("Hits.zig");
 const hit_stop_ticks = Hits.hit_stop_ticks;
-const max_health = Tree.start_health;
-const max_stamina: f32 = Tree.start_stamina;
+const max_health = Skilltree.start_health;
+const max_stamina: f32 = Skilltree.start_stamina;
 const impact_ticks = Hits.impact_ticks;
 const util = @import("../test_util.zig");
 const art_player = @import("../../art/player.zig");
 const engine = @import("engine");
+const recipes = @import("recipes");
 const light1 = util.light1;
 const press = util.press;
 const mob_target = util.mob_target;
@@ -224,9 +224,9 @@ test "a blade level deals +1 and shows its next look, on its own class only" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
     _ = mob_target(&g, 26);
-    g.tree.owned.insert(.blade_root);
-    g.tree.owned.insert(.wren_rule);
-    g.tree.owned.insert(.wren_art);
+    g.skilltree.owned.insert(.blade_root);
+    g.skilltree.owned.insert(.wren_rule);
+    g.skilltree.owned.insert(.wren_art);
     g.player.weapon = .wren;
     try t.expectEqual(@as(art_player.sword.BladeLook, 2), g.blade_look());
     g.player.weapon = .hedgecutter;
@@ -296,7 +296,7 @@ test "juice: harder hits hold longer and flash; a mob going down bursts into scr
 
 test "juice: each weapon swings and hits mobs with its own sound" {
     const t = std.testing;
-    const want = [_][3]sfx.Sfx{
+    const want = [_][3]recipes.Id{
         .{ .swing, .clank, .clank },
         .{ .swing_bridgebreaker, .clank_heavy, .clank_heavy },
         .{ .swing_wren, .sizzle_hit, .sizzle_hit },
@@ -327,7 +327,7 @@ test "juice: the old blades' branch moves start with their own swings" {
         key: controls.Action = .attack,
         stick: ?controls.Action = null,
         late: u16 = 0,
-        want: sfx.Sfx,
+        want: recipes.Id,
     };
     const cases = [_]Case{
         .{ .w = .hedgecutter, .stick = .up, .want = .swing_flick },

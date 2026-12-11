@@ -6,6 +6,7 @@ const overworld = @import("../../world/overworld.zig");
 const Player = @import("../../Player.zig");
 const Game = @import("../../Game.zig");
 const util = @import("../test_util.zig");
+const items = @import("../../items.zig");
 
 // no line on the ground, the circle only on landing (the user 2026-12-04)
 test "the cyborg dash leaves no line while it runs and rings the ground where it lands" {
@@ -61,8 +62,7 @@ test "the plated-ring in the active left slot: a tap changes into the cyborg, ga
     _ = g.inventory.add(.moon_ring, 1);
     _ = g.inventory.add(.plated_ring, 1);
     g.step(util.press(.left_hand));
-    const Item = @import("../../items/info.zig").Item;
-    try t.expectEqual(@as(?Item, .plated_ring), g.inventory.held());
+    try t.expectEqual(@as(?items.Id, .plated_ring), g.inventory.held());
     try t.expectEqual(Game.Hint.cycle, g.hint);
     g.step(.empty);
     g.step(util.press(.morph));
@@ -94,16 +94,16 @@ test "dev start: every ring and scroll, the moon-ring active; a fresh start owns
     const t = std.testing;
     const g = Game.init(&overworld.baked);
     if (!@import("../../skilltree.zig").dev_start) return;
-    try t.expectEqual(@as(?@import("../../items/info.zig").Item, .moon_ring), g.inventory.held());
+    try t.expectEqual(@as(?items.Id, .moon_ring), g.inventory.held());
     try t.expect(g.inventory.arms().contains(.thunder) and g.inventory.arms().contains(.fire));
-    try t.expect(g.tree.branch_open(.vampire));
+    try t.expect(g.skilltree.branch_open(.vampire));
     var f = Game.init_plain(&overworld.baked);
     f.step(.empty);
-    try t.expect(f.inventory.ring() == null and !f.tree.branch_open(.wolf));
-    try t.expect(f.tree.branch_open(.blade));
+    try t.expect(f.inventory.ring() == null and !f.skilltree.branch_open(.wolf));
+    try t.expect(f.skilltree.branch_open(.blade));
 }
 
-test "the tree's arm levels reach the cyborg only for arms already drawn" {
+test "the skill tree's arm levels reach the cyborg only for arms already drawn" {
     const t = std.testing;
     const cyborg = @import("../../fight/combat.zig").cyborg;
     var g = Game.init(&overworld.baked);

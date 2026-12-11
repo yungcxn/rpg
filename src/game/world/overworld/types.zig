@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const engine = @import("engine");
-const item_kind = @import("../../items.zig");
+const items = @import("../../items.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const grid = @import("grid.zig");
 const Interactable = @import("../../entities/interactables.zig").Interactable;
@@ -68,7 +68,7 @@ pub const Overworld = struct {
     puddle_pos: []const [2]f32,
     puddle_fill: []const f32,
     pickup_pos: []const [2]f32,
-    pickup_item: []const item_kind.Item,
+    pickup_item: []const items.Id,
     heart_piece_pos: []const [2]f32,
 
     pub fn map_image(self: *const Overworld) engine.frame.Image {

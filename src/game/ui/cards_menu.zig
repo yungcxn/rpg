@@ -2,15 +2,14 @@
 
 const std = @import("std");
 const Strip = @import("engine").Strip;
-const info_file = @import("../cards.zig");
-const Cards = @import("../cards/Binder.zig");
+const cards = @import("../cards.zig");
+const Binder = @import("../cards/Binder.zig");
 
 const Menu = @This();
-const Card = info_file.Card;
 
 pub const per_page = 4;
 pub const cols = 2;
-pub const pages = (info_file.count + per_page - 1) / per_page;
+pub const pages = (cards.count + per_page - 1) / per_page;
 
 pub const lift_ticks = 6;
 pub const turn_ticks = 8;
@@ -29,7 +28,7 @@ pub const Phase = enum { lift, turn, slide, snap, pull, beat, fly, flip };
 pub const Way = enum { wear, off };
 
 pub const Anim = struct {
-    card: Card,
+    card: cards.Id,
     slot: u8,
     t: u8 = 0,
     way: Way = .wear,
@@ -50,7 +49,7 @@ pub const Anim = struct {
 pub const Note = enum { not_here, gold_taken, pick_slot };
 
 pocket: u8 = 0,
-picking: ?Card = null,
+picking: ?cards.Id = null,
 slot: u8 = 0,
 anim: ?Anim = null,
 note: ?Note = null,
@@ -77,8 +76,8 @@ pub fn page(self: *const Menu) u8 {
     return self.pocket / per_page;
 }
 
-pub fn card_at(pocket: u8) ?Card {
-    if (pocket >= info_file.count) return null;
+pub fn card_at(pocket: u8) ?cards.Id {
+    if (pocket >= cards.count) return null;
     return @fromBackingInt(@intCast(pocket));
 }
 
@@ -89,7 +88,7 @@ pub fn open(self: *Menu) void {
 }
 
 fn move_pocket(from: u8, dir: [2]i8) u8 {
-    const last: i16 = info_file.count - 1;
+    const last: i16 = cards.count - 1;
     const delta: i16 = dir[0] + dir[1] * cols;
     return @intCast(std.math.clamp(@as(i16, from) + delta, 0, last));
 }
@@ -100,7 +99,7 @@ fn refuse(self: *Menu, note: Note, ev: *Events) void {
     ev.refused = true;
 }
 
-pub fn step(self: *Menu, cards: *Cards, may_swap: bool, in: Input) Events {
+pub fn step(self: *Menu, binder: *Binder, may_swap: bool, in: Input) Events {
     var ev: Events = .{};
     self.ticks +%= 1;
     self.note_t +|= 1;
@@ -111,7 +110,7 @@ pub fn step(self: *Menu, cards: *Cards, may_swap: bool, in: Input) Events {
     if (self.anim) |*a| {
         a.t += 1;
         if (a.way == .wear and a.t == lift_ticks + turn_ticks + slide_ticks) {
-            _ = cards.wear(a.card, a.slot, true);
+            _ = binder.wear(a.card, a.slot, true);
             ev.snapped = true;
         }
         if (a.way == .off and a.t == off_ticks) ev.snapped = true;
@@ -119,7 +118,7 @@ pub fn step(self: *Menu, cards: *Cards, may_swap: bool, in: Input) Events {
         return ev;
     }
     if (self.picking) |card| {
-        self.step_pick(cards, may_swap, card, in, &ev);
+        self.step_pick(binder, may_swap, card, in, &ev);
         return ev;
     }
     if (in.dir[0] != 0 or in.dir[1] != 0) {
@@ -132,9 +131,9 @@ pub fn step(self: *Menu, cards: *Cards, may_swap: bool, in: Input) Events {
     }
     if (!in.confirm) return ev;
     const card = card_at(self.pocket) orelse return ev;
-    if (!cards.owned.contains(card)) return ev;
-    if (cards.slot_of(card)) |worn_at| {
-        switch (cards.take_off(worn_at, may_swap)) {
+    if (!binder.owned.contains(card)) return ev;
+    if (binder.slot_of(card)) |worn_at| {
+        switch (binder.take_off(worn_at, may_swap)) {
             .worn => {
                 self.anim = .{ .card = card, .slot = worn_at, .way = .off };
                 ev.took_off = true;
@@ -147,10 +146,10 @@ pub fn step(self: *Menu, cards: *Cards, may_swap: bool, in: Input) Events {
         self.refuse(.not_here, &ev);
         return ev;
     }
-    if (cards.free_slot()) |free| {
-        switch (cards.can_wear(card, free, may_swap)) {
+    if (binder.free_slot()) |free| {
+        switch (binder.can_wear(card, free, may_swap)) {
             .worn => self.begin(card, free, &ev),
-            .gold_taken => self.begin_pick(card, cards.gold_slot().?),
+            .gold_taken => self.begin_pick(card, binder.gold_slot().?),
             else => self.refuse(.not_here, &ev),
         }
         return ev;
@@ -159,13 +158,20 @@ pub fn step(self: *Menu, cards: *Cards, may_swap: bool, in: Input) Events {
     return ev;
 }
 
-fn begin_pick(self: *Menu, card: Card, slot: u8) void {
+fn begin_pick(self: *Menu, card: cards.Id, slot: u8) void {
     self.picking = card;
     self.slot = slot;
     self.note = .pick_slot;
 }
 
-fn step_pick(self: *Menu, cards: *Cards, may_swap: bool, card: Card, in: Input, ev: *Events) void {
+fn step_pick(
+    self: *Menu,
+    binder: *Binder,
+    may_swap: bool,
+    card: cards.Id,
+    in: Input,
+    ev: *Events,
+) void {
     if (in.back) {
         self.picking = null;
         self.note = null;
@@ -173,13 +179,13 @@ fn step_pick(self: *Menu, cards: *Cards, may_swap: bool, card: Card, in: Input, 
         return;
     }
     if (in.dir[0] != 0) {
-        const next = std.math.clamp(@as(i16, self.slot) + in.dir[0], 0, Cards.slots - 1);
+        const next = std.math.clamp(@as(i16, self.slot) + in.dir[0], 0, Binder.slots - 1);
         ev.moved = next != self.slot;
         self.slot = @intCast(next);
         return;
     }
     if (!in.confirm) return;
-    switch (cards.can_wear(card, self.slot, may_swap)) {
+    switch (binder.can_wear(card, self.slot, may_swap)) {
         .worn => {
             self.picking = null;
             self.note = null;
@@ -190,121 +196,121 @@ fn step_pick(self: *Menu, cards: *Cards, may_swap: bool, card: Card, in: Input, 
     }
 }
 
-fn begin(self: *Menu, card: Card, slot: u8, ev: *Events) void {
+fn begin(self: *Menu, card: cards.Id, slot: u8, ev: *Events) void {
     self.anim = .{ .card = card, .slot = slot };
     ev.lifted = true;
 }
 
-fn press(m: *Menu, cards: *Cards, may_swap: bool, in: Input) Events {
-    return m.step(cards, may_swap, in);
+fn press(m: *Menu, binder: *Binder, may_swap: bool, in: Input) Events {
+    return m.step(binder, may_swap, in);
 }
 
-fn settle(m: *Menu, cards: *Cards) void {
-    for (0..anim_ticks) |_| _ = m.step(cards, true, .{});
+fn settle(m: *Menu, binder: *Binder) void {
+    for (0..anim_ticks) |_| _ = m.step(binder, true, .{});
 }
 
 test "the cursor walks the pockets, 2 across, a page of 4, and stops at the ends" {
     const t = std.testing;
-    var cards: Cards = .{};
+    var binder: Binder = .{};
     var m: Menu = .{};
     try t.expectEqual(@as(u8, 0), m.page());
-    _ = press(&m, &cards, true, .{ .dir = .{ 0, -1 } });
+    _ = press(&m, &binder, true, .{ .dir = .{ 0, -1 } });
     try t.expectEqual(@as(u8, 0), m.pocket);
-    const ev = press(&m, &cards, true, .{ .dir = .{ 1, 0 } });
+    const ev = press(&m, &binder, true, .{ .dir = .{ 1, 0 } });
     try t.expect(ev.moved and !ev.page_turned);
     try t.expectEqual(@as(u8, 1), m.pocket);
-    _ = press(&m, &cards, true, .{ .dir = .{ 0, 1 } });
+    _ = press(&m, &binder, true, .{ .dir = .{ 0, 1 } });
     try t.expectEqual(@as(u8, 3), m.pocket);
-    const turn = press(&m, &cards, true, .{ .dir = .{ 1, 0 } });
+    const turn = press(&m, &binder, true, .{ .dir = .{ 1, 0 } });
     try t.expect(turn.page_turned);
     try t.expectEqual(@as(u8, 1), m.page());
-    for (0..40) |_| _ = press(&m, &cards, true, .{ .dir = .{ 1, 0 } });
-    try t.expectEqual(@as(u8, info_file.count - 1), m.pocket);
+    for (0..40) |_| _ = press(&m, &binder, true, .{ .dir = .{ 1, 0 } });
+    try t.expectEqual(@as(u8, cards.count - 1), m.pocket);
     try t.expectEqual(@as(u8, pages - 1), m.page());
 }
 
 test "every pocket is reachable and every page number is in range" {
     const t = std.testing;
-    var cards: Cards = .{};
+    var binder: Binder = .{};
     var m: Menu = .{};
-    var seen: [info_file.count]bool = @splat(false);
-    for (0..info_file.count) |_| {
+    var seen: [cards.count]bool = @splat(false);
+    for (0..cards.count) |_| {
         seen[m.pocket] = true;
         try t.expect(m.page() < pages);
-        _ = press(&m, &cards, true, .{ .dir = .{ 1, 0 } });
+        _ = press(&m, &binder, true, .{ .dir = .{ 1, 0 } });
     }
     for (seen) |s| try t.expect(s);
 }
 
 test "an empty pocket does nothing and shows no hint" {
     const t = std.testing;
-    var cards: Cards = .{};
+    var binder: Binder = .{};
     var m: Menu = .{};
-    const ev = press(&m, &cards, true, .{ .confirm = true });
+    const ev = press(&m, &binder, true, .{ .confirm = true });
     try t.expect(!ev.lifted and !ev.refused);
     try t.expect(m.anim == null and m.note == null);
 }
 
 test "wearing: lift, turn and slide, the card sits in the slot when it lands, not before" {
     const t = std.testing;
-    var cards: Cards = .{ .owned = .initOne(.slow_soul) };
+    var binder: Binder = .{ .owned = .initOne(.slow_soul) };
     var m: Menu = .{};
-    const ev = press(&m, &cards, true, .{ .confirm = true });
+    const ev = press(&m, &binder, true, .{ .confirm = true });
     try t.expect(ev.lifted);
     try t.expectEqual(Phase.lift, m.anim.?.phase());
     var landed = false;
     var snaps: u8 = 0;
     var last: Phase = .lift;
     while (m.anim != null) {
-        const e = m.step(&cards, true, .{ .confirm = true });
+        const e = m.step(&binder, true, .{ .confirm = true });
         if (e.snapped) {
             snaps += 1;
             landed = true;
-            try t.expectEqual(@as(?Card, .slow_soul), cards.worn[0]);
+            try t.expectEqual(@as(?cards.Id, .slow_soul), binder.worn[0]);
         } else if (m.anim) |a| {
             try t.expect(@backingInt(a.phase()) >= @backingInt(last));
             last = a.phase();
-            if (!landed) try t.expectEqual(@as(?Card, null), cards.worn[0]);
+            if (!landed) try t.expectEqual(@as(?cards.Id, null), binder.worn[0]);
         }
     }
     try t.expectEqual(@as(u8, 1), snaps);
-    try t.expectEqual(@as(?u8, 0), cards.slot_of(.slow_soul));
+    try t.expectEqual(@as(?u8, 0), binder.slot_of(.slow_soul));
 }
 
 test "away from a well the card stays in its pocket and the note says why" {
     const t = std.testing;
-    var cards: Cards = .{ .owned = .initOne(.haki) };
-    var m: Menu = .{ .pocket = @backingInt(Card.haki) };
-    const ev = press(&m, &cards, false, .{ .confirm = true });
+    var binder: Binder = .{ .owned = .initOne(.haki) };
+    var m: Menu = .{ .pocket = @backingInt(cards.Id.haki) };
+    const ev = press(&m, &binder, false, .{ .confirm = true });
     try t.expect(ev.refused and !ev.lifted);
     try t.expectEqual(@as(?Note, .not_here), m.note);
-    try t.expectEqual(@as(u8, 0), cards.worn_count());
-    _ = press(&m, &cards, false, .{ .dir = .{ -1, 0 } });
+    try t.expectEqual(@as(u8, 0), binder.worn_count());
+    _ = press(&m, &binder, false, .{ .dir = .{ -1, 0 } });
     try t.expectEqual(@as(?Note, null), m.note);
 }
 
 test "a worn card's pocket takes it off at a well only" {
     const t = std.testing;
-    var cards: Cards = .{ .owned = .initOne(.slow_soul) };
+    var binder: Binder = .{ .owned = .initOne(.slow_soul) };
     var m: Menu = .{};
-    _ = press(&m, &cards, true, .{ .confirm = true });
-    settle(&m, &cards);
-    try t.expect(cards.slot_of(.slow_soul) != null);
-    const away = press(&m, &cards, false, .{ .confirm = true });
+    _ = press(&m, &binder, true, .{ .confirm = true });
+    settle(&m, &binder);
+    try t.expect(binder.slot_of(.slow_soul) != null);
+    const away = press(&m, &binder, false, .{ .confirm = true });
     try t.expect(away.refused and !away.took_off);
-    try t.expect(cards.slot_of(.slow_soul) != null);
-    const ev = press(&m, &cards, true, .{ .confirm = true });
+    try t.expect(binder.slot_of(.slow_soul) != null);
+    const ev = press(&m, &binder, true, .{ .confirm = true });
     try t.expect(ev.took_off);
-    try t.expectEqual(@as(u8, 0), cards.worn_count());
+    try t.expectEqual(@as(u8, 0), binder.worn_count());
 }
 
 test "taking off: pull, beat, fly, flip in 14 ticks, one landing, input ignored meanwhile" {
     const t = std.testing;
-    var cards: Cards = .{ .owned = .initOne(.slow_soul) };
+    var binder: Binder = .{ .owned = .initOne(.slow_soul) };
     var m: Menu = .{};
-    _ = press(&m, &cards, true, .{ .confirm = true });
-    settle(&m, &cards);
-    const ev = press(&m, &cards, true, .{ .confirm = true });
+    _ = press(&m, &binder, true, .{ .confirm = true });
+    settle(&m, &binder);
+    const ev = press(&m, &binder, true, .{ .confirm = true });
     try t.expect(ev.took_off and !ev.snapped);
     try t.expectEqual(Phase.pull, m.anim.?.phase());
     var landed: u8 = 0;
@@ -313,8 +319,8 @@ test "taking off: pull, beat, fly, flip in 14 ticks, one landing, input ignored 
     while (m.anim != null) : (ticks += 1) {
         try t.expect(@backingInt(m.anim.?.phase()) >= @backingInt(last));
         last = m.anim.?.phase();
-        try t.expectEqual(@as(?Card, null), cards.worn[0]);
-        const e = m.step(&cards, true, .{ .confirm = true, .dir = .{ 1, 0 } });
+        try t.expectEqual(@as(?cards.Id, null), binder.worn[0]);
+        const e = m.step(&binder, true, .{ .confirm = true, .dir = .{ 1, 0 } });
         landed += @intFromBool(e.snapped);
         try t.expectEqual(@as(u8, 0), m.pocket);
     }
@@ -325,36 +331,36 @@ test "taking off: pull, beat, fly, flip in 14 ticks, one landing, input ignored 
 
 test "three worn: the next card asks which slot, back cancels, a gold clash is refused" {
     const t = std.testing;
-    var cards: Cards = .{ .owned = Cards.full() };
+    var binder: Binder = .{ .owned = Binder.full() };
     var m: Menu = .{};
-    for ([_]Card{ .slow_soul, .still_frame, .hush_before }) |c| {
+    for ([_]cards.Id{ .slow_soul, .still_frame, .hush_before }) |c| {
         m.pocket = @backingInt(c);
-        _ = press(&m, &cards, true, .{ .confirm = true });
-        settle(&m, &cards);
+        _ = press(&m, &binder, true, .{ .confirm = true });
+        settle(&m, &binder);
     }
-    try t.expectEqual(@as(u8, 3), cards.worn_count());
-    m.pocket = @backingInt(Card.haki);
-    _ = press(&m, &cards, true, .{ .confirm = true });
-    try t.expectEqual(@as(?Card, .haki), m.picking);
+    try t.expectEqual(@as(u8, 3), binder.worn_count());
+    m.pocket = @backingInt(cards.Id.haki);
+    _ = press(&m, &binder, true, .{ .confirm = true });
+    try t.expectEqual(@as(?cards.Id, .haki), m.picking);
     try t.expectEqual(@as(?Note, .pick_slot), m.note);
-    const gone = press(&m, &cards, true, .{ .back = true });
+    const gone = press(&m, &binder, true, .{ .back = true });
     try t.expect(gone.left_pick and m.picking == null and m.note == null);
-    _ = press(&m, &cards, true, .{ .confirm = true });
-    _ = press(&m, &cards, true, .{ .dir = .{ 1, 0 } });
+    _ = press(&m, &binder, true, .{ .confirm = true });
+    _ = press(&m, &binder, true, .{ .dir = .{ 1, 0 } });
     try t.expectEqual(@as(u8, 1), m.slot);
-    _ = press(&m, &cards, true, .{ .confirm = true });
-    settle(&m, &cards);
-    try t.expectEqual(@as(?Card, .haki), cards.worn[1]);
-    try t.expectEqual(@as(?u8, null), cards.slot_of(.still_frame));
-    m.pocket = @backingInt(Card.homesick);
-    _ = press(&m, &cards, true, .{ .confirm = true });
-    _ = press(&m, &cards, true, .{ .confirm = true });
-    settle(&m, &cards);
-    try t.expectEqual(@as(?Card, .homesick), cards.worn[0]);
-    m.pocket = @backingInt(Card.short_fuse);
-    _ = press(&m, &cards, true, .{ .confirm = true });
-    _ = press(&m, &cards, true, .{ .dir = .{ 1, 0 } });
-    const clash = press(&m, &cards, true, .{ .confirm = true });
+    _ = press(&m, &binder, true, .{ .confirm = true });
+    settle(&m, &binder);
+    try t.expectEqual(@as(?cards.Id, .haki), binder.worn[1]);
+    try t.expectEqual(@as(?u8, null), binder.slot_of(.still_frame));
+    m.pocket = @backingInt(cards.Id.homesick);
+    _ = press(&m, &binder, true, .{ .confirm = true });
+    _ = press(&m, &binder, true, .{ .confirm = true });
+    settle(&m, &binder);
+    try t.expectEqual(@as(?cards.Id, .homesick), binder.worn[0]);
+    m.pocket = @backingInt(cards.Id.short_fuse);
+    _ = press(&m, &binder, true, .{ .confirm = true });
+    _ = press(&m, &binder, true, .{ .dir = .{ 1, 0 } });
+    const clash = press(&m, &binder, true, .{ .confirm = true });
     try t.expect(clash.refused);
     try t.expectEqual(@as(?Note, .gold_taken), m.note);
     try t.expect(m.anim == null and m.picking != null);
@@ -362,47 +368,47 @@ test "three worn: the next card asks which slot, back cancels, a gold clash is r
 
 test "a gold card on a free slot with another gold worn opens the pick on the gold's slot" {
     const t = std.testing;
-    var cards: Cards = .{ .owned = .initMany(&.{ .homesick, .short_fuse, .haki }) };
-    cards.worn[1] = .homesick;
-    var m: Menu = .{ .pocket = @backingInt(Card.short_fuse) };
-    const ev = press(&m, &cards, true, .{ .confirm = true });
+    var binder: Binder = .{ .owned = .initMany(&.{ .homesick, .short_fuse, .haki }) };
+    binder.worn[1] = .homesick;
+    var m: Menu = .{ .pocket = @backingInt(cards.Id.short_fuse) };
+    const ev = press(&m, &binder, true, .{ .confirm = true });
     try t.expect(!ev.refused and !ev.lifted);
-    try t.expectEqual(@as(?Card, .short_fuse), m.picking);
+    try t.expectEqual(@as(?cards.Id, .short_fuse), m.picking);
     try t.expectEqual(@as(u8, 1), m.slot);
     try t.expectEqual(@as(?Note, .pick_slot), m.note);
-    try t.expect(m.anim == null and cards.worn[0] == null and cards.worn[2] == null);
-    _ = press(&m, &cards, true, .{ .dir = .{ 1, 0 } });
-    const clash = press(&m, &cards, true, .{ .confirm = true });
+    try t.expect(m.anim == null and binder.worn[0] == null and binder.worn[2] == null);
+    _ = press(&m, &binder, true, .{ .dir = .{ 1, 0 } });
+    const clash = press(&m, &binder, true, .{ .confirm = true });
     try t.expect(clash.refused and m.picking != null and m.anim == null);
     try t.expectEqual(@as(?Note, .gold_taken), m.note);
-    for (0..note_ticks) |_| _ = press(&m, &cards, true, .{});
+    for (0..note_ticks) |_| _ = press(&m, &binder, true, .{});
     try t.expectEqual(@as(?Note, .pick_slot), m.note);
-    _ = press(&m, &cards, true, .{ .dir = .{ -1, 0 } });
-    const go = press(&m, &cards, true, .{ .confirm = true });
+    _ = press(&m, &binder, true, .{ .dir = .{ -1, 0 } });
+    const go = press(&m, &binder, true, .{ .confirm = true });
     try t.expect(go.lifted and m.picking == null);
-    settle(&m, &cards);
-    try t.expectEqual(@as(?Card, .short_fuse), cards.worn[1]);
-    try t.expectEqual(@as(?u8, null), cards.slot_of(.homesick));
-    try t.expectEqual(@as(u8, 1), cards.worn_count());
+    settle(&m, &binder);
+    try t.expectEqual(@as(?cards.Id, .short_fuse), binder.worn[1]);
+    try t.expectEqual(@as(?u8, null), binder.slot_of(.homesick));
+    try t.expectEqual(@as(u8, 1), binder.worn_count());
 }
 
 test "a gold card away from a well still says not here, the pick never opens" {
     const t = std.testing;
-    var cards: Cards = .{ .owned = .initMany(&.{ .homesick, .short_fuse }) };
-    cards.worn[0] = .homesick;
-    var m: Menu = .{ .pocket = @backingInt(Card.short_fuse) };
-    const ev = press(&m, &cards, false, .{ .confirm = true });
+    var binder: Binder = .{ .owned = .initMany(&.{ .homesick, .short_fuse }) };
+    binder.worn[0] = .homesick;
+    var m: Menu = .{ .pocket = @backingInt(cards.Id.short_fuse) };
+    const ev = press(&m, &binder, false, .{ .confirm = true });
     try t.expect(ev.refused and m.picking == null);
     try t.expectEqual(@as(?Note, .not_here), m.note);
 }
 
 test "input is ignored while a card is in flight" {
     const t = std.testing;
-    var cards: Cards = .{ .owned = Cards.full() };
+    var binder: Binder = .{ .owned = Binder.full() };
     var m: Menu = .{};
-    _ = press(&m, &cards, true, .{ .confirm = true });
+    _ = press(&m, &binder, true, .{ .confirm = true });
     const at = m.pocket;
-    _ = press(&m, &cards, true, .{ .dir = .{ 1, 0 } });
+    _ = press(&m, &binder, true, .{ .dir = .{ 1, 0 } });
     try t.expectEqual(at, m.pocket);
     try t.expect(m.anim != null);
 }

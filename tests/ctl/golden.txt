@@ -223,15 +223,15 @@ step 7
 debug on
 golden debug_view
 debug off
-# the skill tree menu settled (ui/tree_menu.zig, view/ui/tree_menu.zig): the branch tag top left,
-# the cursor on a node, the board with name, cost capsules, have and about; the texts sit
-# inside their plates
+# the skill tree menu settled (ui/skilltree_menu.zig, view/ui/skilltree_menu.zig): the branch
+# tag top left, the cursor on a node, the board with name, cost capsules, have and about; the
+# texts sit inside their plates
 tap menu
 step 12
-tap tree
+tap skilltree
 step 60
-golden tree_menu
-tap tree
+golden skilltree_menu
+tap skilltree
 step 4
 tap menu
 step 12

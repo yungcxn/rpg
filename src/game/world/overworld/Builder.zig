@@ -1,7 +1,7 @@
 //! the overworld under construction: a stamp board of tiles, props and interactables
 
 const std = @import("std");
-const item_kind = @import("../../items.zig");
+const items = @import("../../items.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const kinds = @import("../../entities/mobs/kinds.zig").kinds;
 const grid = @import("grid.zig");
@@ -70,7 +70,7 @@ n_buzz: usize = 0,
 hazard: [max_hazards][4]f32 = undefined,
 n_hazards: usize = 0,
 pickup_tile: [max_pickups][2]i32 = undefined,
-pickup_item: [max_pickups]item_kind.Item = undefined,
+pickup_item: [max_pickups]items.Id = undefined,
 n_pickups: usize = 0,
 heart_piece_tile: [max_heart_pieces][2]i32 = undefined,
 n_heart_pieces: usize = 0,
@@ -158,7 +158,7 @@ pub fn flower(b: *Builder, x: i32, y: i32, cell: u32) void {
     b.prop(x, y, cell, 1, 2);
 }
 
-pub fn pickup(b: *Builder, x: i32, y: i32, it: item_kind.Item) void {
+pub fn pickup(b: *Builder, x: i32, y: i32, it: items.Id) void {
     if (b.n_pickups == max_pickups) fail("too many pickups", .{});
     b.require_free(x, y);
     b.pickup_tile[b.n_pickups] = .{ x, y };

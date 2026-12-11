@@ -54,12 +54,12 @@ theorem bar_mono (m n : Nat) (h : m ≤ n) : barMiddles m ≤ barMiddles n := by
 
 theorem bar_start : barMiddles 100 = 8 := by decide
 
-/-- a heal at any full of the tree's range lands at or under that full, and a full health
+/-- a heal at any full of the skill tree's range lands at or under that full, and a full health
 stays put -/
 theorem heal_full_stays (full a : Nat) : heal full a full = full := by simp [heal]
 
-/-! health follows the tree: the game's health and the tree's heart pieces (Game.hurt,
-Game.add_heart_piece, Game.heal). `full` is the tree's max health, a parameter. -/
+/-! health follows the skill tree: the game's health and the skill tree's heart pieces (Game.hurt,
+Game.add_heart_piece, Game.heal). `full` is the skill tree's max health, a parameter. -/
 
 structure G where
   full : Nat
@@ -72,7 +72,7 @@ inductive Ev where
   | heal (amount : Nat)
   | piece
 
-/-- a heart piece: the tree adds (Pieces.add, step 2, cap 16) and a risen max refills -/
+/-- a heart piece: the skill tree adds (Pieces.add, step 2, cap 16) and a risen max refills -/
 def step (per cap : Nat) (g : G) : Ev → G
   | .hurt d => { g with health := after g.full g.health d }
   | .heal a => { g with health := heal g.health a g.full }
@@ -85,7 +85,7 @@ def run (per cap : Nat) (g : G) : List Ev → G
   | [] => g
   | e :: es => run per cap (step per cap g e) es
 
-/-- alive and within the max, with the tree's own invariant -/
+/-- alive and within the max, with the skill tree's own invariant -/
 def Inv (per cap : Nat) (g : G) : Prop :=
   0 < g.health ∧ g.health ≤ g.full ∧ g.full ≤ cap ∧ 0 < g.full ∧ g.pieces < per
 

@@ -1,20 +1,18 @@
 //! the card binder's rules: cards owned, worn slots, face down triggers, what is live
 
 const std = @import("std");
-const info_file = @import("../cards.zig");
+const cards = @import("../cards.zig");
 const menu_file = @import("../ui/cards_menu.zig");
 
-const Cards = @This();
-const Card = info_file.Card;
-const info = info_file.info;
+const Binder = @This();
 
 pub const slots = 3;
 const dev_start = @import("build_options").dev_start;
 
-pub const Set = std.EnumSet(Card);
+pub const Set = std.EnumSet(cards.Id);
 
 pub fn full() Set {
-    return .initMany(std.enums.values(Card));
+    return .initMany(std.enums.values(cards.Id));
 }
 
 pub const Wear = enum { worn, not_owned, not_here, already, gold_taken, no_slot };
@@ -30,56 +28,56 @@ pub const Context = struct {
 };
 
 owned: Set = .empty,
-worn: [slots]?Card = @splat(null),
+worn: [slots]?cards.Id = @splat(null),
 down: Set = .empty,
 
-pub fn start() Cards {
-    var cards: Cards = .{};
+pub fn start() Binder {
+    var binder: Binder = .{};
     if (dev_start) {
-        cards.owned = .initMany(&.{ .slow_soul, .homesick, .haki, .hand_me_down, .field_mouse });
+        binder.owned = .initMany(&.{ .slow_soul, .homesick, .haki, .hand_me_down, .field_mouse });
     }
-    return cards;
+    return binder;
 }
 
-pub fn gold_worn(self: *const Cards, except: ?u8) bool {
+pub fn gold_worn(self: *const Binder, except: ?u8) bool {
     for (self.worn, 0..) |w, i| {
         if (except != null and except.? == i) continue;
-        if (w) |card| if (info(card).gold) return true;
+        if (w) |card| if (cards.info(card).gold) return true;
     }
     return false;
 }
 
-pub fn gold_slot(self: *const Cards) ?u8 {
-    for (self.worn, 0..) |w, i| if (w) |card| if (info(card).gold) return @intCast(i);
+pub fn gold_slot(self: *const Binder) ?u8 {
+    for (self.worn, 0..) |w, i| if (w) |card| if (cards.info(card).gold) return @intCast(i);
     return null;
 }
 
-pub fn slot_of(self: *const Cards, card: Card) ?u8 {
+pub fn slot_of(self: *const Binder, card: cards.Id) ?u8 {
     for (self.worn, 0..) |w, i| if (w == card) return @intCast(i);
     return null;
 }
 
-pub fn worn_count(self: *const Cards) u8 {
+pub fn worn_count(self: *const Binder) u8 {
     var n: u8 = 0;
     for (self.worn) |w| n += @intFromBool(w != null);
     return n;
 }
 
-pub fn free_slot(self: *const Cards) ?u8 {
+pub fn free_slot(self: *const Binder) ?u8 {
     for (self.worn, 0..) |w, i| if (w == null) return @intCast(i);
     return null;
 }
 
-pub fn can_wear(self: *const Cards, card: Card, slot: u8, may_swap: bool) Wear {
+pub fn can_wear(self: *const Binder, card: cards.Id, slot: u8, may_swap: bool) Wear {
     if (slot >= slots) return .no_slot;
     if (!self.owned.contains(card)) return .not_owned;
     if (!may_swap) return .not_here;
     if (self.slot_of(card) != null) return .already;
-    if (info(card).gold and self.gold_worn(slot)) return .gold_taken;
+    if (cards.info(card).gold and self.gold_worn(slot)) return .gold_taken;
     return .worn;
 }
 
-pub fn wear(self: *Cards, card: Card, slot: u8, may_swap: bool) Wear {
+pub fn wear(self: *Binder, card: cards.Id, slot: u8, may_swap: bool) Wear {
     const result = self.can_wear(card, slot, may_swap);
     if (result != .worn) return result;
     if (self.worn[slot]) |old| self.down.remove(old);
@@ -88,7 +86,7 @@ pub fn wear(self: *Cards, card: Card, slot: u8, may_swap: bool) Wear {
     return .worn;
 }
 
-pub fn take_off(self: *Cards, slot: u8, may_swap: bool) Wear {
+pub fn take_off(self: *Binder, slot: u8, may_swap: bool) Wear {
     if (slot >= slots) return .no_slot;
     if (!may_swap) return .not_here;
     const card = self.worn[slot] orelse return .no_slot;
@@ -97,21 +95,21 @@ pub fn take_off(self: *Cards, slot: u8, may_swap: bool) Wear {
     return .worn;
 }
 
-pub fn fire(self: *Cards, card: Card) void {
+pub fn fire(self: *Binder, card: cards.Id) void {
     if (self.slot_of(card) == null) return;
-    if (info(card).face_down) self.down.insert(card);
+    if (cards.info(card).face_down) self.down.insert(card);
 }
 
-pub fn ready(self: *Cards, card: Card) void {
+pub fn ready(self: *Binder, card: cards.Id) void {
     self.down.remove(card);
 }
 
-pub fn is_down(self: *const Cards, card: Card) bool {
+pub fn is_down(self: *const Binder, card: cards.Id) bool {
     return self.down.contains(card);
 }
 
-pub fn live(card: Card, ctx: Context) bool {
-    return switch (info(card).rule) {
+pub fn live(card: cards.Id, ctx: Context) bool {
+    return switch (cards.info(card).rule) {
         .always, .fires => true,
         .field => |f| switch (f) {
             .tall_plants => ctx.tall_plants,
@@ -129,7 +127,7 @@ pub fn live(card: Card, ctx: Context) bool {
 
 pub const Mini = enum { empty, lit, dim, down };
 
-pub fn mini_of(self: *const Cards, slot: u8, ctx: Context) Mini {
+pub fn mini_of(self: *const Binder, slot: u8, ctx: Context) Mini {
     const card = self.worn[slot] orelse return .empty;
     if (self.is_down(card)) return .down;
     return if (live(card, ctx)) .lit else .dim;
@@ -137,7 +135,7 @@ pub fn mini_of(self: *const Cards, slot: u8, ctx: Context) Mini {
 
 test "wearing fills a slot, a worn card cannot be worn twice, an unowned one not at all" {
     const t = std.testing;
-    var c: Cards = .{ .owned = .initMany(&.{ .haki, .still_frame }) };
+    var c: Binder = .{ .owned = .initMany(&.{ .haki, .still_frame }) };
     try t.expectEqual(Wear.worn, c.wear(.haki, 0, true));
     try t.expectEqual(Wear.already, c.wear(.haki, 1, true));
     try t.expectEqual(Wear.not_owned, c.wear(.afterclap, 1, true));
@@ -150,21 +148,21 @@ test "wearing fills a slot, a worn card cannot be worn twice, an unowned one not
 
 test "a swap only where the player may: nothing changes elsewhere" {
     const t = std.testing;
-    var c: Cards = .{ .owned = .initMany(&.{ .haki, .still_frame }) };
+    var c: Binder = .{ .owned = .initMany(&.{ .haki, .still_frame }) };
     try t.expectEqual(Wear.not_here, c.wear(.haki, 0, false));
     try t.expectEqual(@as(u8, 0), c.worn_count());
     _ = c.wear(.haki, 0, true);
     try t.expectEqual(Wear.not_here, c.take_off(0, false));
     try t.expectEqual(Wear.not_here, c.wear(.still_frame, 0, false));
-    try t.expectEqual(@as(?Card, .haki), c.worn[0]);
+    try t.expectEqual(@as(?cards.Id, .haki), c.worn[0]);
     try t.expectEqual(Wear.worn, c.take_off(0, true));
-    try t.expectEqual(@as(?Card, null), c.worn[0]);
+    try t.expectEqual(@as(?cards.Id, null), c.worn[0]);
     try t.expectEqual(Wear.no_slot, c.take_off(0, true));
 }
 
 test "wearing into a taken slot swaps the old card out" {
     const t = std.testing;
-    var c: Cards = .{ .owned = .initMany(&.{ .haki, .still_frame }) };
+    var c: Binder = .{ .owned = .initMany(&.{ .haki, .still_frame }) };
     _ = c.wear(.haki, 0, true);
     try t.expectEqual(Wear.worn, c.wear(.still_frame, 0, true));
     try t.expectEqual(@as(?u8, null), c.slot_of(.haki));
@@ -174,15 +172,15 @@ test "wearing into a taken slot swaps the old card out" {
 test "one gold card at a time, every pair of golds and every slot" {
     const t = std.testing;
     const golds = comptime blk: {
-        var out: []const Card = &.{};
-        for (std.enums.values(Card)) |card| if (info(card).gold) {
+        var out: []const cards.Id = &.{};
+        for (std.enums.values(cards.Id)) |card| if (cards.info(card).gold) {
             out = out ++ .{card};
         };
         break :blk out;
     };
     for (golds) |a| for (golds) |b| {
         for (0..slots) |sa| for (0..slots) |sb| {
-            var c: Cards = .{ .owned = full() };
+            var c: Binder = .{ .owned = full() };
             try t.expectEqual(Wear.worn, c.wear(a, @intCast(sa), true));
             const got = c.wear(b, @intCast(sb), true);
             if (a == b) {
@@ -196,7 +194,7 @@ test "one gold card at a time, every pair of golds and every slot" {
             }
             var gold: usize = 0;
             for (c.worn) |w| if (w) |card| {
-                gold += @intFromBool(info(card).gold);
+                gold += @intFromBool(cards.info(card).gold);
             };
             try t.expect(gold <= 1);
         };
@@ -205,13 +203,13 @@ test "one gold card at a time, every pair of golds and every slot" {
 
 test "at most 3 worn however the full deck is thrown at the slots" {
     const t = std.testing;
-    var c: Cards = .{ .owned = full() };
-    for (std.enums.values(Card)) |card| {
+    var c: Binder = .{ .owned = full() };
+    for (std.enums.values(cards.Id)) |card| {
         for (0..slots) |s| _ = c.wear(card, @intCast(s), true);
         try t.expect(c.worn_count() <= slots);
         var gold: usize = 0;
         for (c.worn) |w| if (w) |worn| {
-            gold += @intFromBool(info(worn).gold);
+            gold += @intFromBool(cards.info(worn).gold);
         };
         try t.expect(gold <= 1);
     }
@@ -224,7 +222,7 @@ test "at most 3 worn however the full deck is thrown at the slots" {
 
 test "only a worn trigger lies down after it fires, and a swap stands it up" {
     const t = std.testing;
-    var c: Cards = .{ .owned = full() };
+    var c: Binder = .{ .owned = full() };
     c.fire(.slow_soul);
     try t.expect(!c.is_down(.slow_soul));
     _ = c.wear(.slow_soul, 0, true);
@@ -242,7 +240,7 @@ test "only a worn trigger lies down after it fires, and a swap stands it up" {
 
 test "live: every card in every world condition, constants always, bound by form" {
     const t = std.testing;
-    for (std.enums.values(Card)) |card| {
+    for (std.enums.values(cards.Id)) |card| {
         const on: Context = .{
             .night = true,
             .tall_plants = true,
@@ -253,7 +251,7 @@ test "live: every card in every world condition, constants always, bound by form
             .lantern = true,
         };
         try t.expect(live(card, on));
-        const i = info(card);
+        const i = cards.info(card);
         const alive = live(card, .{});
         try t.expectEqual(i.rule == .always or i.rule == .fires, alive);
     }
@@ -263,7 +261,7 @@ test "live: every card in every world condition, constants always, bound by form
 
 test "mini states: empty, lit, dim out of its field, down" {
     const t = std.testing;
-    var c: Cards = .{ .owned = full() };
+    var c: Binder = .{ .owned = full() };
     try t.expectEqual(Mini.empty, c.mini_of(0, .{}));
     _ = c.wear(.hackles, 0, true);
     try t.expectEqual(Mini.dim, c.mini_of(0, .{}));

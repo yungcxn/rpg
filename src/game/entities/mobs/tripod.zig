@@ -47,7 +47,7 @@ pub fn lens_at(r: *const Mobs, i: usize) @Vector(2, f32) {
     return r.pos[i] + core;
 }
 
-pub const Heard = struct { s: sfx.Sfx, pitch: i8 = 0 };
+pub const Heard = struct { s: recipes.Id, pitch: i8 = 0 };
 pub fn sound(r: *const Mobs, i: usize, e: ?Mobs.Event, tick: u32) ?Heard {
     if (e) |ev| return .{
         .s = switch (ev) {

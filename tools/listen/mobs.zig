@@ -8,7 +8,6 @@ const wav = @import("wav.zig");
 const rate = engine.synth.rate;
 const channels = engine.Mixer.channels;
 const tps = sim.Game.ticks_per_second;
-const Sfx = sim.sfx.Sfx;
 // ticks mixed after the mob stops, so the last sound rings out
 const tail_ticks = tps;
 
@@ -87,7 +86,7 @@ const moves = [_]Move{
 
 // what played before each kind had its own: the mobs' shared three, the banger's borrowed
 // hiss, thunder and nova, no vent
-fn stand_in(e: sim.Mobs.Event) ?Sfx {
+fn stand_in(e: sim.Mobs.Event) ?sim.recipes.Id {
     return switch (e) {
         .alert => .mob_beep,
         .windup => .mob_whine,
@@ -124,7 +123,11 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
     };
 }
 
-const Result = struct { lufs: f32, sound: engine.Meter.Stretch, played: std.EnumSet(Sfx) };
+const Result = struct {
+    lufs: f32,
+    sound: engine.Meter.Stretch,
+    played: std.EnumSet(sim.recipes.Id),
+};
 
 fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
     const world = &sim.overworld.baked;
@@ -137,10 +140,10 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
     var meter: engine.Meter = .init(rate, channels);
     var loud: engine.Meter.Loudness = .init(rate, channels);
     var pcm: [(rate / tps + 1) * channels]i16 = undefined;
-    var played: std.EnumSet(Sfx) = .empty;
+    var played: std.EnumSet(sim.recipes.Id) = .empty;
     var tick: u32 = 0;
     while (tick < move.ticks + tail_ticks) : (tick += 1) {
-        var heard: std.EnumSet(Sfx) = .empty;
+        var heard: std.EnumSet(sim.recipes.Id) = .empty;
         if (tick < move.ticks) {
             for (move.blows) |b| if (b.tick == tick) {
                 switch (r.hit(0, at, b.damage, b.poise)) {

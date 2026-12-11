@@ -147,7 +147,7 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
 test "a blade hit shows its level's look at the contact, three frames, mirrored facing left" {
     const t = std.testing;
     const Particles = @import("Particles.zig");
-    const twigs = [3][2]@import("../../skilltree/nodes.zig").Node{
+    const twigs = [3][2]@import("../../skilltree/nodes.zig").Id{
         .{ .hedgecutter_rule, .hedgecutter_art },
         .{ .bridgebreaker_rule, .bridgebreaker_art },
         .{ .wren_rule, .wren_art },
@@ -157,7 +157,7 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
         var g = Game.init_plain(&overworld.baked);
         g.player.weapon = w;
         g.player.dir = if (level == 1) .left else .right;
-        for (twig[0..level]) |node| g.tree.owned.insert(node);
+        for (twig[0..level]) |node| g.skilltree.owned.insert(node);
         Particles.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
         try t.expectEqual(@as(usize, 1), g.parts.count(.blade_hit));
         try t.expectEqual(w == .bridgebreaker and level == 2, g.parts.count(.paint) > 0);
@@ -188,7 +188,7 @@ test "Reach's heavies ring the bell's hit at every level, its jabs hit as their 
         g.player.weapon = .reach;
         g.player.move = move;
         g.player.dir = .right;
-        g.tree.set_blade_level(.reach, @intCast(level + 1));
+        g.skilltree.set_blade_level(.reach, @intCast(level + 1));
         Particles.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
         var i: usize = 0;
         while (g.parts.kind[i] != .blade_hit) i += 1;

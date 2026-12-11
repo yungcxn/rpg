@@ -8,6 +8,7 @@ const sfx = @import("../sfx.zig");
 const overworld = @import("../../world/overworld.zig");
 const ambience = @import("../ambience.zig");
 const Rng = @import("engine").Rng;
+const recipes = @import("recipes");
 
 const Heard = ambience.Heard;
 const Where = ambience.Where;
@@ -17,8 +18,8 @@ const far = ambience.far;
 const ticks_per_second = Rng.ticks_per_second;
 const beds = ambience.beds;
 
-pub fn heard(from: u32, ticks: u32, where: Where) std.enums.EnumArray(sfx.Sfx, u32) {
-    var n = std.enums.EnumArray(sfx.Sfx, u32).initFill(0);
+pub fn heard(from: u32, ticks: u32, where: Where) std.enums.EnumArray(recipes.Id, u32) {
+    var n = std.enums.EnumArray(recipes.Id, u32).initFill(0);
     var w = where;
     for (from..from + ticks) |t| {
         w.tick = @intCast(t);

@@ -118,7 +118,7 @@ pub const weapon: combat.Weapon = .shears;
 pub fn cut(game: *Game, i: usize, from: @Vector(2, f32), back: bool) void {
     const at = game.mobs.middle(i)[0];
     if (back) game.play_at(.shears_back, at);
-    if (back and game.tree.has_class_art(.shears)) {
+    if (back and game.skilltree.has_class_art(.shears)) {
         const max = Status.max_for(game.mobs.kind[i], .stun);
         if (game.statuses.stun(.mob(i), max)) game.play_at(.shears_stun, at);
     }
@@ -229,7 +229,7 @@ test "shears: with Snap shut a back cut stuns the mob, lamp out; a front cut or 
     for (levels, faces, stuns) |level, face, want| {
         var g = Game.init_plain(&overworld.baked);
         shears_at(&g, 18, face);
-        g.tree.set_blade_level(.shears, level);
+        g.skilltree.set_blade_level(.shears, level);
         g.step(util.press(.attack));
         var stunned = false;
         var heard = false;

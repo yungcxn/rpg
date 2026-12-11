@@ -31,7 +31,7 @@ the mix
   every sample and change every clip hash: the user's call if the knee sounds rough).
 - sfx are adpcm (682 KB against 2.4 MB pcm, snr median 32.6 db, floor 21; the user heard no fault
   blind); a voice decodes as it plays (2 blocks a voice, ~1.6 us a voice a tick).
-- new sounds append at the end of the Sfx enum: the ambience one shots' jitter is likely seeded by
+- new sounds append at the end of recipes.Id: the ambience one shots' jitter is likely seeded by
   the enum index (removing 7 sounds moved 6 scenario goldens' sound lines).
 - dc: a pulse at duty d carries a mean of (2d - 1) * vol; kept, removing it lifts the peak against
   the clamp.

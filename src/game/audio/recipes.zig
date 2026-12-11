@@ -52,8 +52,8 @@ pub const WeaponSounds = weapons.Pick;
 pub const weapon_sounds = weapons.picks;
 
 // every sound by name; its recipe is a decl of that name in one family file (segments checks
-// both ways). Kept by hand: the ambience's jitter seeds by an Sfx's index (kb sound)
-pub const Sfx = enum {
+// both ways). Kept by hand: the ambience's jitter seeds by an Id's index (kb sound)
+pub const Id = enum {
     step,
     step_b,
     step_path,
@@ -213,9 +213,9 @@ pub const Sfx = enum {
     banger_ring,
     level_up,
     heart_piece,
-    tree_knock,
-    tree_rise,
-    tree_breath,
+    skilltree_knock,
+    skilltree_rise,
+    skilltree_breath,
     sleeve_crinkle,
     card_snap,
     soul_break,
@@ -383,8 +383,8 @@ const families = .{
 
 pub const segments = blk: {
     @setEvalBranchQuota(100_000);
-    var table = std.enums.EnumArray(Sfx, []const Seg).initUndefined();
-    for (std.enums.values(Sfx)) |sfx| {
+    var table = std.enums.EnumArray(Id, []const Seg).initUndefined();
+    for (std.enums.values(Id)) |sfx| {
         var found = 0;
         for (families) |family| {
             if (@hasDecl(family, @tagName(sfx))) {
@@ -397,20 +397,20 @@ pub const segments = blk: {
     break :blk table;
 };
 
-// a recipe no Sfx names would never be built
+// a recipe no Id names would never be built
 comptime {
     @setEvalBranchQuota(100_000);
     for (families) |family| for (std.meta.declarations(family)) |name| {
         if (@TypeOf(@field(family, name)) != []const Seg) continue;
-        if (!@hasField(Sfx, name)) @compileError(name ++ ": a recipe no Sfx names");
+        if (!@hasField(Id, name)) @compileError(name ++ ": a recipe no Id names");
     };
 }
 
 pub const offsets = blk: {
     @setEvalBranchQuota(100_000);
-    var o: [std.enums.values(Sfx).len + 1]usize = undefined;
+    var o: [std.enums.values(Id).len + 1]usize = undefined;
     o[0] = 0;
-    for (std.enums.values(Sfx), 0..) |s, i| o[i + 1] = o[i] + synth.samples_of(segments.get(s));
+    for (std.enums.values(Id), 0..) |s, i| o[i + 1] = o[i] + synth.samples_of(segments.get(s));
     break :blk o;
 };
 pub const total = offsets[offsets.len - 1];

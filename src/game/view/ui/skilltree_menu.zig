@@ -1,22 +1,21 @@
 //! the skill tree menu: the atlas as a view through the tree, nodes, bloom, cursor, board
 
 const std = @import("std");
-const tree_words = @import("../../skilltree/words.zig");
-const tree_spots = @import("../../skilltree/spots.zig");
-const tree_nodes = @import("../../skilltree/nodes.zig");
-const TreeMenu = @import("../../ui/tree_menu.zig");
+const skilltree_words = @import("../../skilltree/words.zig");
+const skilltree_spots = @import("../../skilltree/spots.zig");
+const nodes = @import("../../skilltree/nodes.zig");
+const SkilltreeMenu = @import("../../ui/skilltree_menu.zig");
 const Game = @import("../../Game.zig");
-const Tree = @import("../../skilltree.zig");
-const Menu = TreeMenu;
+const Skilltree = @import("../../skilltree.zig");
+const Menu = SkilltreeMenu;
 const fit = @import("../../ui/text/fit.zig");
-const words = tree_words;
+const words = skilltree_words;
 const lettering = @import("lettering.zig");
 const art_hud = @import("../../art/hud.zig");
-const art_menu_tree = @import("../../art/menu/tree.zig");
+const art_menu_skilltree = @import("../../art/menu/skilltree.zig");
 const engine = @import("engine");
 
-const parts = art_menu_tree;
-const Node = tree_nodes.Node;
+const parts = art_menu_skilltree;
 
 pub const atlas_w = 960;
 pub const atlas_h = 720;
@@ -47,13 +46,13 @@ pub fn camera(menu: *const Menu, view: [2]f32) [2]f32 {
 }
 
 const ring_table = blk: {
-    var rings = std.EnumArray(Node, u8).initFill(0);
-    var tops = std.EnumArray(tree_nodes.Track, u8).initFill(0);
-    for (std.enums.values(Node)) |node| switch (tree_nodes.info(node).unlocks) {
+    var rings = std.EnumArray(nodes.Id, u8).initFill(0);
+    var tops = std.EnumArray(nodes.Track, u8).initFill(0);
+    for (std.enums.values(nodes.Id)) |node| switch (nodes.info(node).unlocks) {
         .level => |l| tops.set(l.track, @max(tops.get(l.track), l.at)),
         else => {},
     };
-    for (std.enums.values(Node)) |node| switch (tree_nodes.info(node).unlocks) {
+    for (std.enums.values(nodes.Id)) |node| switch (nodes.info(node).unlocks) {
         .level => |l| {
             const count = tops.get(l.track);
             const step: u8 = if (count <= 3) 2 else 1;
@@ -64,21 +63,21 @@ const ring_table = blk: {
     break :blk rings;
 };
 
-pub fn ring_of(node: Node) u8 {
+pub fn ring_of(node: nodes.Id) u8 {
     return ring_table.get(node);
 }
 
-fn branch_of(node: Node) u8 {
-    return @intCast(@backingInt(tree_nodes.info(node).branch));
+fn branch_of(node: nodes.Id) u8 {
+    return @intCast(@backingInt(nodes.info(node).branch));
 }
 
-fn owned_in(tree: *const Tree, branch: tree_nodes.Branch) [2]u32 {
+fn owned_in(skilltree: *const Skilltree, branch: nodes.Branch) [2]u32 {
     var have: u32 = 0;
     var all: u32 = 0;
-    for (std.enums.values(Node)) |node| {
-        if (tree_nodes.info(node).branch != branch) continue;
+    for (std.enums.values(nodes.Id)) |node| {
+        if (nodes.info(node).branch != branch) continue;
         all += 1;
-        have += @intFromBool(tree.owned.contains(node));
+        have += @intFromBool(skilltree.owned.contains(node));
     }
     return .{ have, all };
 }
@@ -114,35 +113,40 @@ fn lead_at(lead: []const [2]u16, along: f32) [2]f32 {
 }
 
 pub fn draw(out: []engine.frame.Sprite, game: *const Game, view: [2]f32) usize {
-    const menu = &game.windows.tree;
-    const tree = &game.tree;
+    const menu = &game.windows.skilltree;
+    const skilltree = &game.skilltree;
     const cam = camera(menu, view);
     var n: usize = 0;
     out[n] = engine.cell.menu_atlas(-cam[0], -cam[1], atlas_w, atlas_h);
     n += 1;
-    n += nodes(out[n..], game, cam, view);
+    n += buds(out[n..], game, cam, view);
     if (menu.anim) |a| n += bloom(out[n..], a, cam);
     n += hold_ring(out[n..], game, cam);
     if (!menu.rising()) n += cursor(out[n..], game, cam);
     const slide = menu.slide_of();
     if (slide > 0) {
-        n += tag(out[n..], tree, menu.node, @round((slide - 1) * (parts.tag_size[1] + tag_at[1])));
+        n += tag(
+            out[n..],
+            skilltree,
+            menu.node,
+            @round((slide - 1) * (parts.tag_size[1] + tag_at[1])),
+        );
         n += board(out[n..], game, view, @round((1 - slide) * (parts.board_size[1] + board_gap)));
     }
     return n;
 }
 
-fn nodes(out: []engine.frame.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
-    const menu = &game.windows.tree;
+fn buds(out: []engine.frame.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
+    const menu = &game.windows.skilltree;
     const breathe = menu.ticks / 15 % 2 == 0;
     var n: usize = 0;
-    for (std.enums.values(Node)) |node| {
+    for (std.enums.values(nodes.Id)) |node| {
         const at = Menu.spot_of(node);
         const sx = at[0] - cam[0];
         const sy = at[1] + bud_dy - cam[1];
         if (sx < -20 or sy < -30 or sx > view[0] + 20 or sy > view[1] + 20) continue;
         const branch = branch_of(node);
-        if (Menu.status(&game.tree, node) == .dark) continue;
+        if (Menu.status(&game.skilltree, node) == .dark) continue;
         const slot: u8 = blk: {
             const ring = ring_of(node);
             const settled = if (ring == 0)
@@ -153,7 +157,7 @@ fn nodes(out: []engine.frame.Sprite, game: *const Game, cam: [2]f32, view: [2]f3
                 const stage = Menu.stage_of(a) orelse 0;
                 break :blk if (stage == Menu.stages - 1) settled else parts.stage_slot(stage);
             };
-            break :blk switch (Menu.status(&game.tree, node)) {
+            break :blk switch (Menu.status(&game.skilltree, node)) {
                 .owned => settled,
                 .dark, .locked, .no_tool => parts.slot_locked,
                 .too_dear => parts.slot_dear,
@@ -173,7 +177,7 @@ fn bloom(out: []engine.frame.Sprite, a: Menu.Anim, cam: [2]f32) usize {
     const cx = at[0] - cam[0];
     const cy = at[1] + bud_dy - cam[1] - bloom_dy;
     if (Menu.light_of(a)) |t| {
-        const lead = tree_spots.spots.get(a.node).twig;
+        const lead = skilltree_spots.spots.get(a.node).twig;
         const head = Menu.eased(t) * lead_len(lead);
         for (trail) |k| {
             const along = head - @as(f32, @floatFromInt(k)) * twig_step;
@@ -215,7 +219,7 @@ fn bloom(out: []engine.frame.Sprite, a: Menu.Anim, cam: [2]f32) usize {
             }
         }
     }
-    for (std.enums.values(Node)) |child| {
+    for (std.enums.values(nodes.Id)) |child| {
         const t = Menu.waking(a, child) orelse continue;
         const spot = Menu.spot_of(child);
         const r: u8 = @intFromFloat(@round(6 + t * 10));
@@ -226,7 +230,7 @@ fn bloom(out: []engine.frame.Sprite, a: Menu.Anim, cam: [2]f32) usize {
 }
 
 fn hold_ring(out: []engine.frame.Sprite, game: *const Game, cam: [2]f32) usize {
-    const menu = &game.windows.tree;
+    const menu = &game.windows.skilltree;
     if (menu.hold == 0) return 0;
     const at = Menu.spot_of(menu.node);
     const step = @min(menu.hold, parts.arc_frames);
@@ -235,7 +239,7 @@ fn hold_ring(out: []engine.frame.Sprite, game: *const Game, cam: [2]f32) usize {
 }
 
 fn cursor(out: []engine.frame.Sprite, game: *const Game, cam: [2]f32) usize {
-    const menu = &game.windows.tree;
+    const menu = &game.windows.skilltree;
     const breathe: f32 = @floatFromInt(menu.ticks / 20 % 2);
     const cx = menu.cursor[0] - cam[0];
     const cy = menu.cursor[1] + bud_dy - cam[1] - cursor_dy;
@@ -263,7 +267,7 @@ const tag_look: fit.Look = .{ .plain = .gild };
 const tag_middles = blk: {
     @setEvalBranchQuota(200_000);
     var widest: u32 = 0;
-    for (std.enums.values(tree_nodes.Branch)) |branch| {
+    for (std.enums.values(nodes.Branch)) |branch| {
         const all = owned_in(&.{}, branch)[1];
         const name = branch_names[@backingInt(branch)];
         const line = std.fmt.comptimePrint("{s} {d} of {d}", .{ name, all, all });
@@ -283,8 +287,8 @@ const unknown = "Unknown";
 
 const tag_space: fit.Space = .{ .w = tag_w, .edge = parts.tag_text_inset };
 
-fn tag(out: []engine.frame.Sprite, tree: *const Tree, node: Node, dy: f32) usize {
-    const branch = tree_nodes.info(node).branch;
+fn tag(out: []engine.frame.Sprite, skilltree: *const Skilltree, node: nodes.Id, dy: f32) usize {
+    const branch = nodes.info(node).branch;
     const y = tag_at[1] + dy;
     out[0] = parts.tag_piece(tag_at[0], y, 0, 1);
     for (0..tag_middles) |k| {
@@ -295,10 +299,10 @@ fn tag(out: []engine.frame.Sprite, tree: *const Tree, node: Node, dy: f32) usize
     out[1 + tag_middles] = parts.tag_piece(end_x, y, 1 + parts.tag_middles, 3);
     var n: usize = 2 + tag_middles;
 
-    const count = owned_in(tree, branch);
+    const count = owned_in(skilltree, branch);
     var buf: [40]u8 = undefined;
     const named = "{s} {d} of {d}";
-    const line = if (!tree.branch_open(branch)) unknown else std.fmt.bufPrint(&buf, named, .{
+    const line = if (!skilltree.branch_open(branch)) unknown else std.fmt.bufPrint(&buf, named, .{
         branch_names[@backingInt(branch)],
         count[0],
         count[1],
@@ -309,15 +313,15 @@ fn tag(out: []engine.frame.Sprite, tree: *const Tree, node: Node, dy: f32) usize
 }
 
 fn board(out: []engine.frame.Sprite, game: *const Game, view: [2]f32, dy: f32) usize {
-    const menu = &game.windows.tree;
-    const tree = &game.tree;
+    const menu = &game.windows.skilltree;
+    const skilltree = &game.skilltree;
     const bx = @floor((view[0] - parts.board_size[0]) / 2);
     const by = view[1] - parts.board_size[1] - board_gap + dy;
     out[0] = parts.board(bx, by);
     var n: usize = 1;
     const node = menu.node;
     const w = words.table.get(node);
-    const state = Menu.status(tree, node);
+    const state = Menu.status(skilltree, node);
     const x0 = bx + parts.board_text_x[0];
     const y1 = by + parts.board_name_y;
     const y2 = by + parts.board_about_y;
@@ -325,17 +329,17 @@ fn board(out: []engine.frame.Sprite, game: *const Game, view: [2]f32, dy: f32) u
     const name = if (dark) unknown else w.name;
     n += lettering.text_at(out[n..], name, x0, y1, .{ .plain = board_name_look.plain });
     var have_buf: [16]u8 = undefined;
-    const have = std.fmt.bufPrint(&have_buf, "{d} x", .{tree.enhancers}) catch unreachable;
+    const have = std.fmt.bufPrint(&have_buf, "{d} x", .{skilltree.enhancers}) catch unreachable;
     const have_x = x0 + @as(f32, @floatFromInt(count_space.x_of(have, .{}, .right)));
     const have_left = have_x + @as(f32, @floatFromInt(fit.extent(have, .{}).left));
     n += lettering.text_at(out[n..], have, have_x, y1, .{});
     out[n] = parts.small(.capsule_pink, x0 + @as(f32, @floatFromInt(plank.w)) - 2, y1 + 5);
     n += 1;
     if (state != .owned) {
-        const cost = tree_nodes.info(node).cost;
+        const cost = nodes.info(node).cost;
         const first = have_left - 8 - @as(f32, @floatFromInt(@as(u32, cost) * capsule_pitch));
         for (0..cost) |k| {
-            const short = state == .too_dear and k >= tree.enhancers;
+            const short = state == .too_dear and k >= skilltree.enhancers;
             const which: parts.Small = if (short) .capsule_red else .capsule_pink;
             const kx: f32 = @floatFromInt(k * capsule_pitch);
             out[n] = parts.small(which, first + kx + 3, y1 + 5);
@@ -344,14 +348,19 @@ fn board(out: []engine.frame.Sprite, game: *const Game, view: [2]f32, dy: f32) u
     }
     var note_buf: [64]u8 = undefined;
     const about = if (menu.note) |why|
-        refusal(&note_buf, tree, node, why)
-    else if (dark) refusal(&note_buf, tree, node, .dark) else w.about;
+        refusal(&note_buf, skilltree, node, why)
+    else if (dark) refusal(&note_buf, skilltree, node, .dark) else w.about;
     n += lettering.text_at(out[n..], about, x0, y2, .{});
     return n;
 }
 
-pub fn refusal(buf: []u8, tree: *const Tree, node: Node, why: Menu.Status) []const u8 {
-    const i = tree_nodes.info(node);
+pub fn refusal(
+    buf: []u8,
+    skilltree: *const Skilltree,
+    node: nodes.Id,
+    why: Menu.Status,
+) []const u8 {
+    const i = nodes.info(node);
     return switch (why) {
         .locked => if (i.alt) |alt|
             std.fmt.bufPrint(buf, "Needs {s} or {s} first", .{
@@ -371,7 +380,7 @@ pub fn refusal(buf: []u8, tree: *const Tree, node: Node, why: Menu.Status) []con
             else => "Not yet",
         },
         .too_dear => blk: {
-            const short = i.cost - @min(i.cost, tree.enhancers);
+            const short = i.cost - @min(i.cost, skilltree.enhancers);
             break :blk std.fmt.bufPrint(buf, "Needs {d} more enhancer{s}", .{
                 short,
                 if (short == 1) "" else "s",
@@ -395,11 +404,11 @@ test "the camera follows the focus and stays inside the atlas" {
 
 test "every refusal names what is missing and fits the board" {
     var buf: [64]u8 = undefined;
-    for (std.enums.values(Node)) |node| {
-        var tree: Tree = .{ .enhancers = 0 };
-        const why = Menu.status(&tree, node);
+    for (std.enums.values(nodes.Id)) |node| {
+        var skilltree: Skilltree = .{ .enhancers = 0 };
+        const why = Menu.status(&skilltree, node);
         if (why == .owned or why == .buyable) continue;
-        const line = refusal(&buf, &tree, node, why);
+        const line = refusal(&buf, &skilltree, node, why);
         try std.testing.expect(line.len > 0);
         try std.testing.expect(plank.fits(line, .{}, .left));
     }
@@ -407,7 +416,7 @@ test "every refusal names what is missing and fits the board" {
 
 test "the tag's line fits between its nails at every branch's full count" {
     var buf: [40]u8 = undefined;
-    for (std.enums.values(tree_nodes.Branch)) |branch| {
+    for (std.enums.values(nodes.Branch)) |branch| {
         const all = owned_in(&.{}, branch)[1];
         const line = try std.fmt.bufPrint(&buf, "{s} {d} of {d}", .{
             branch_names[@backingInt(branch)], all, all,
@@ -420,8 +429,8 @@ test "the board's lines stay on the planks: about inside, the name clear of the 
     try std.testing.expect(words.max_about_px <= plank.w);
     var have_buf: [16]u8 = undefined;
     const have = try std.fmt.bufPrint(&have_buf, "{d} x", .{999});
-    for (std.enums.values(Node)) |node| {
-        const cost: i32 = tree_nodes.info(node).cost;
+    for (std.enums.values(nodes.Id)) |node| {
+        const cost: i32 = nodes.info(node).cost;
         const have_left = count_space.x_of(have, .{}, .right) + fit.extent(have, .{}).left;
         const room = have_left - 8 - cost * capsule_pitch - 4;
         const name_space: fit.Space = .{ .w = @intCast(room), .edge = 0 };
@@ -441,19 +450,19 @@ test "a chain's top level shows the full look and the lower ones spread evenly" 
     try t.expectEqual(@as(u8, 5), ring_of(.claws_2));
     try t.expectEqual(@as(u8, 5), ring_of(.red_eyes));
     try t.expectEqual(@as(u8, 0), ring_of(.blade_root));
-    for (std.enums.values(Node)) |node| try t.expect(ring_of(node) <= parts.level_rings);
+    for (std.enums.values(nodes.Id)) |node| try t.expect(ring_of(node) <= parts.level_rings);
 }
 
 test "the rise moves the camera every tick in a tall view too and lands where it settles" {
     for ([_][2]f32{ .{ 320, 180 }, .{ 420, 360 }, .{ 640, 600 } }) |view| {
-        var tree: Tree = .{};
+        var skilltree: Skilltree = .{};
         var m: Menu = .{ .node = .punch_2 };
         m.open();
         const start = camera(&m, view);
         var last = start;
         var stills: usize = 0;
         for (0..Menu.rise_ticks) |_| {
-            _ = m.step(&tree, .{});
+            _ = m.step(&skilltree, .{});
             const cam = camera(&m, view);
             try std.testing.expect(cam[1] <= last[1]);
             if (cam[1] == last[1]) stills += 1;

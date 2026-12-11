@@ -8,7 +8,6 @@ const wav = @import("wav.zig");
 
 const channels = engine.Mixer.channels;
 const times = Clip.times;
-const Sfx = sim.sfx.Sfx;
 
 fn walk(comptime leg: u32) []const u8 {
     const way = std.fmt.comptimePrint("step {d}\nrelease\n", .{leg});
@@ -57,7 +56,7 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
     try write_solos(gpa, io, out);
 }
 
-const solos = [_]Sfx{
+const solos = [_]sim.recipes.Id{
     .wolf_roar,       .wolf_growl,      .swing_wren,      .bolt,            .thwack,
     .cyborg_charge,   .cyborg_cannon_1, .cyborg_cannon_2, .cyborg_cannon_3, .cyborg_cannon_4,
     .cyborg_cannon_5, .cyborg_punch_1,  .cyborg_punch_2,  .cyborg_punch_3,  .cyborg_punch_4,

@@ -20,7 +20,7 @@ pub const Action = enum {
     left_hand,
     morph,
     menu,
-    tree,
+    skilltree,
     cards,
     browse_up,
     browse_down,
@@ -44,7 +44,7 @@ pub const bindings = std.enums.EnumArray(Action, []const Key).init(.{
     .left_hand = &.{.left},
     .morph = &.{ .t, .u },
     .menu = &.{.escape},
-    .tree = &.{ .g, .h },
+    .skilltree = &.{ .g, .h },
     .cards = &.{.b},
     .browse_up = &.{.up},
     .browse_down = &.{.down},
@@ -67,7 +67,7 @@ pub const labels = std.enums.EnumArray(Action, []const u8).init(.{
     .left_hand = "Left hand",
     .morph = "Change form",
     .menu = "Close",
-    .tree = "Tree",
+    .skilltree = "Tree",
     .cards = "Cards",
     .browse_up = "Browse",
     .browse_down = "Browse",
@@ -125,7 +125,7 @@ pub const menu_groups = [_]Group{
     .{
         .title = "Move",
         .entries = entries(&.{ .up, .run, .roll, .interact, .bag }) ++ &[_]Entry{bag_lift} ++
-            entries(&.{.tree}) ++ &[_]Entry{.{
+            entries(&.{.skilltree}) ++ &[_]Entry{.{
             .label = labels.get(.browse_up),
             .keys = &.{ key_name(.up), key_name(.down) },
         }},
