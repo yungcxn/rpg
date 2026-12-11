@@ -1,7 +1,6 @@
 //! the moon sword's own: the mist its swings leave, the crescent its level 3 heavies shoot
 
 const std = @import("std");
-const Vec2 = @import("engine").vec.Vec2;
 const Game = @import("../../Game.zig");
 const Shots = @import("../fight/Shots.zig");
 const Status = @import("../fight/Status.zig");
@@ -20,7 +19,7 @@ pub fn step(game: *Game, blade: ?[4]f32) void {
 pub fn leave_mist(game: *Game, reach: [4]f32) void {
     const kind: Shots.Kind = if (game.blade_gain(.moon) == 0) .mist_thin else .mist;
     const up = Shots.specs.get(kind).up;
-    const at = Vec2{ reach[0] + reach[2] / 2, reach[1] + reach[3] / 2 - up };
+    const at = @Vector(2, f32){ reach[0] + reach[2] / 2, reach[1] + reach[3] / 2 - up };
     const dir = game.player.dir.ahead();
     game.shots.spawn(kind, .player, at, dir, 0);
 
@@ -32,7 +31,10 @@ pub fn leave_mist(game: *Game, reach: [4]f32) void {
     if (!heavy or game.blade_gain(.moon) < 2) return;
     const feet = game.player.feet_middle();
     const lift = Shots.specs.get(.moon).up;
-    const from = Vec2{ feet[0] + dir[0] * crescent_out, feet[1] - lift + dir[1] * crescent_out };
+    const from: @Vector(2, f32) = .{
+        feet[0] + dir[0] * crescent_out,
+        feet[1] - lift + dir[1] * crescent_out,
+    };
     const damage = game.player.spec().damage + game.blade_gain(.moon);
     Shots.shoot(game, .moon, .player, from, dir, damage);
 }
@@ -41,7 +43,7 @@ pub fn leave_mist(game: *Game, reach: [4]f32) void {
 pub fn slam(game: *Game, reach: [4]f32) void {
     if (game.player.spec().motion != .cleave) return;
     const dir = game.player.dir.ahead();
-    const at = Vec2{ reach[0] + reach[2] / 2, reach[1] + reach[3] / 2 };
+    const at = @Vector(2, f32){ reach[0] + reach[2] / 2, reach[1] + reach[3] / 2 };
     Particles.kick_up_ground(game, at, std.math.atan2(dir[1], dir[0]), std.math.pi, 6);
     game.parts.burst(.clod, at, 1, 6, 1.4, 1.4);
     game.play_at(.slam, at[0]);

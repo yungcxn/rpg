@@ -18,13 +18,13 @@ const cicada = ambience.cicada;
 const call_gap_ticks = ambience.call_gap_ticks;
 const crickets = @import("beds.zig").crickets;
 const call = engine.call;
-const roll = @import("engine").roll;
+const Rng = @import("engine").Rng;
 
 const Heard = ambience.Heard;
 const Where = ambience.Where;
 const sounds = ambience.sounds;
 const far = ambience.far;
-const ticks_per_second = roll.ticks_per_second;
+const ticks_per_second = Rng.ticks_per_second;
 const falloff = Heard.falloff;
 const at_hour = probe.at_hour;
 const near_to = probe.near_to;
@@ -370,9 +370,9 @@ fn takes_lufs(s: RelicSound, tiles: u8, is_live: bool) !f32 {
         mixer.* = .{};
         mixer.set_room(room);
         var h: Heard = .{ .tick = tick };
-        const pan = Heard.scatter(roll.mix(tick, 2));
+        const pan = Heard.scatter(Rng.mix(tick, 2));
         if (is_live) {
-            h.call_from(live(s), roll.hash(tick, 1), pan, relic_away(s, tiles), 0);
+            h.call_from(live(s), Rng.hash(tick, 1), pan, relic_away(s, tiles), 0);
             mixer.play_call(h.calls.items[0]);
         } else {
             h.add(baked(s), Heard.falloff(@floatFromInt(tiles), relic_heard), pan);

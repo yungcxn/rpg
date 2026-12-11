@@ -2,8 +2,6 @@
 // audio/recipes/player.zig)
 
 const std = @import("std");
-const vec = @import("engine").vec;
-const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
 const Particles = @import("Particles.zig");
 const sfx = @import("../../audio/sfx.zig");
@@ -118,7 +116,7 @@ pub fn footfalls(self: *Game, frame: u32, strode: bool, was_facing: art.Dir) voi
 
 test "step dust kicks from the side the foot is on, mirrored for walking down" {
     const f = [4]f32{ 0, 0, 4, 4 };
-    const m = Vec2{ 10, 2 };
+    const m = @Vector(2, f32){ 10, 2 };
     try std.testing.expectEqual(@as(f32, 8), Particles.dust_at(f, m, .up, false)[0]);
     try std.testing.expectEqual(@as(f32, 12), Particles.dust_at(f, m, .up, true)[0]);
     try std.testing.expectEqual(@as(f32, 12), Particles.dust_at(f, m, .down, false)[0]);

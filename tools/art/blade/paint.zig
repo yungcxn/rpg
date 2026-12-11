@@ -76,7 +76,7 @@ pub fn blink(tick: u32) bool {
     return pattern[tick % pattern.len] == 1;
 }
 
-// FIXME: another hand rolled hash (engine math/rng.zig FIXME: the one hash)
+// FIXME: another hand rolled hash (engine Rng.zig FIXME: the one hash)
 pub fn hash(x: i32, yy: i32) u32 {
     var h: u32 = @bitCast(x *% 73856093 ^ yy *% 19349663);
     h ^= h >> 13;

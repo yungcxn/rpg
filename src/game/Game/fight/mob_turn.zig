@@ -1,8 +1,7 @@
 //! the mobs' turn: their sounds, steam, bangs and tripod beams over the game state
 
 const std = @import("std");
-const vec = @import("engine").vec;
-const Vec2 = @import("engine").vec.Vec2;
+const vecmath = @import("engine").vecmath;
 const sfx = @import("../../audio/sfx.zig");
 const mob = @import("../../entities/mobs/Mobs.zig");
 const sounds = @import("../../entities/mobs/cues.zig");
@@ -42,7 +41,7 @@ pub fn step(self: *Game) void {
     const h = self.hour();
     self.mobs.quiet = h < banger_from or h >= banger_until;
     self.mobs.track(me);
-    const view = Vec2{ max_view[0], max_view[1] };
+    const view = @Vector(2, f32){ max_view[0], max_view[1] };
     self.mobs.band = .of_view(overworld.camera(me, view), view, mob.band_padding_px);
     var fenced: overworld.Solid = undefined;
     const solid = if (self.hedge.holding()) blk: {
@@ -75,12 +74,12 @@ pub fn step(self: *Game) void {
 }
 
 // mob i's sound this tick, fading with distance unless its kind rings at full; a bang's blast
-fn voice(self: *Game, i: usize, e: ?mob.Event, me: Vec2) void {
+fn voice(self: *Game, i: usize, e: ?mob.Event, me: @Vector(2, f32)) void {
     if (sounds.mob_sound(&self.mobs, i, e, self.tick + 1)) |hd| {
         const m = self.mobs.middle(i);
         const d = m - me;
         const falls = self.mobs.row(i).sound_falls_off;
-        const gain = if (falls) sfx.gain_of(vec.len(d)) else sfx.full;
+        const gain = if (falls) sfx.gain_of(vecmath.len(d)) else sfx.full;
         if (gain > 0) {
             self.sounds.put(hd.s, gain, sfx.pan_of(d[0]), hd.pitch);
         }
@@ -89,9 +88,9 @@ fn voice(self: *Game, i: usize, e: ?mob.Event, me: Vec2) void {
 }
 
 // a crab rolling into the player or a banger's bang over it: true when its turn ends here
-fn body_blows(self: *Game, i: usize, me: Vec2) bool {
+fn body_blows(self: *Game, i: usize, me: @Vector(2, f32)) bool {
     if (self.mobs.state[i] == .roll) {
-        if (!vec.overlaps(self.mobs.body_of(i), self.player.feet())) return true;
+        if (!vecmath.overlaps(self.mobs.body_of(i), self.player.feet())) return true;
         if (!self.hurtable()) return true;
         self.mob_hit(crab_roll.hit_harm, self.mobs.middle(i));
         const recover = self.mobs.row(i).guard.?.then.recover;
@@ -160,11 +159,11 @@ fn huff(self: *Game, i: usize) void {
     if (stacks == 0 or self.tick % huff_every[stacks] != 0) return;
     const r = &self.mobs;
     const m = r.middle(i);
-    const feet = Vec2{ m[0], r.foot_y(i) };
+    const feet = @Vector(2, f32){ m[0], r.foot_y(i) };
     const top = r.row(i).body[3] + huff_over;
     const p = &self.parts;
     for ([_]f32{ -1, 1 }) |side| for (0..huff_puffs) |_| {
-        const at = Vec2{ feet[0] + side * huff_apart + p.range(-1, 1), feet[1] };
+        const at = @Vector(2, f32){ feet[0] + side * huff_apart + p.range(-1, 1), feet[1] };
         const v = [3]f32{ side * p.range(0.25, 0.5), p.range(-0.05, 0.05), p.range(0.4, 0.65) };
         p.emit(.huff, at, top + p.range(-1, 1), v);
     };
@@ -177,9 +176,9 @@ const huff_over = 2;
 
 // mob i's blow under way meets a thing at `at`, `box` its body: a kite's wire sweeping
 // through the point, any other's strike box on the body
-fn meets(self: *const Game, i: usize, at: Vec2, box: [4]f32) bool {
+fn meets(self: *const Game, i: usize, at: @Vector(2, f32), box: [4]f32) bool {
     if (self.mobs.kind[i] == .kite) return mob.Reel.sweeps(&self.mobs, i, at);
-    return vec.overlaps(self.mobs.strike_box(i), box);
+    return vecmath.overlaps(self.mobs.strike_box(i), box);
 }
 
 // a gunked mob's attack misfires as it starts: it stalls in sparks and its own blow lands on
@@ -241,7 +240,7 @@ pub fn special_effects(self: *Game, i: usize, e: ?mob.Event) void {
         p.burst(.spark, .{ m[0], foot }, lamp_z, 2, 0.8, 0.6);
     }
     if (r.state[i] == .roll) {
-        const back = Vec2{ -r.aim[i][0] * 0.2, -r.aim[i][1] * 0.15 };
+        const back = @Vector(2, f32){ -r.aim[i][0] * 0.2, -r.aim[i][1] * 0.15 };
         const trail = [3]f32{ back[0], back[1], 0.1 };
         if (self.tick % roll_dust_ticks == 0) p.emit(.dust, .{ m[0], foot }, 1, trail);
         if (self.tick % roll_glint_ticks == 0) p.emit(.glint, .{ m[0], foot }, 8, .{ 0, 0, 0 });
@@ -252,7 +251,7 @@ pub fn special_effects(self: *Game, i: usize, e: ?mob.Event) void {
         const home = Specials.home_middle(r, i);
         const dot: f32 = @floatFromInt(self.tick / Specials.stray_dot_ticks % stray_dots);
         const angle = dot * std.math.tau / stray_dots;
-        const at = Vec2{ home[0] + @cos(angle) * ring, home[1] + @sin(angle) * ring };
+        const at = @Vector(2, f32){ home[0] + @cos(angle) * ring, home[1] + @sin(angle) * ring };
         p.emit(.speck, at, 1, .{ 0, 0, 0 });
     }
 }
@@ -299,13 +298,13 @@ pub fn blast(self: *Game, i: usize, ring: bool) void {
     const c = r.blasters.cone(i);
     const dir = std.math.atan2(c[1], c[0]);
     const half_cone_angle: f32 = std.math.pi / 4.0;
-    const mouth = Vec2{ m[0] + c[0] * banger_mouth_px, foot + c[1] * banger_mouth_px };
+    const mouth = @Vector(2, f32){ m[0] + c[0] * banger_mouth_px, foot + c[1] * banger_mouth_px };
     self.parts.spray(.dust, mouth, 1, 8, dir, half_cone_angle, banger_dust_speed, 0.2);
     for (1..banger_front_rings + 1) |k| for (0..banger_front_rays) |j| {
         const out = b.depth * @as(f32, @floatFromInt(k)) / banger_front_rings;
         const spread = @as(f32, @floatFromInt(j)) / (banger_front_rays - 1) * 2 - 1;
         const a = dir + spread * half_cone_angle;
-        const at = Vec2{ m[0] + @cos(a) * out, foot + @sin(a) * out * 0.6 };
+        const at = @Vector(2, f32){ m[0] + @cos(a) * out, foot + @sin(a) * out * 0.6 };
         self.parts.emit(.dust, at, 1, .{ @cos(a) * 0.8, @sin(a) * 0.5, 0.15 });
     };
     self.parts.spray(.zap, mouth, banger_mouth_z, 10, dir, half_cone_angle * 0.5, 2.4, 0.6);
@@ -337,10 +336,10 @@ pub fn tripod_tick(self: *Game, i: usize, e: ?mob.Event) void {
     if (e != .burst) return;
     const line = r.beam_line(i);
     const d = line[1] - line[0];
-    const len = vec.len(d);
+    const len = vecmath.len(d);
     var s: f32 = tripod_dust_px;
     while (s < len) : (s += tripod_dust_px) {
-        const at = Vec2{ line[0][0] + d[0] * s / len, line[0][1] + d[1] * s / len };
+        const at = @Vector(2, f32){ line[0][0] + d[0] * s / len, line[0][1] + d[1] * s / len };
         p.emit(.dust, at, 1, .{ d[0] / len * 0.3, d[1] / len * 0.2, 0.12 });
     }
     p.burst(.spark, line[1], 2, 10, 1.6, 1.2);
@@ -373,7 +372,7 @@ pub fn tripod_hit(self: *Game, i: usize) void {
     r.tripods.at(i).spent = true;
     if (player) {
         const me = self.player.feet_middle();
-        const u = 1 / @max(vec.len(d), 0.01);
+        const u = 1 / @max(vecmath.len(d), 0.01);
         self.parts.burst(.spark, me, tripod_chest, 8, 1.4, 1);
         self.mob_hit(tripod.beam.harm, .{ me[0] - d[0] * u, me[1] - d[1] * u });
         return;
@@ -396,9 +395,9 @@ pub fn steam(self: *Game, i: usize) void {
     if (self.tick % every != 0) return;
     const m = r.middle(i);
     const face = r.blasters.cone(i);
-    const c = if (r.state[i] == .vent) Vec2{ -face[0], -face[1] } else face;
+    const c = if (r.state[i] == .vent) @Vector(2, f32){ -face[0], -face[1] } else face;
     const out: f32 = if (r.state[i] == .down) 0 else banger_mouth_px;
-    const at = Vec2{ m[0] + c[0] * out, m[1] + r.row(i).feet_dy + c[1] * out };
+    const at = @Vector(2, f32){ m[0] + c[0] * out, m[1] + r.row(i).feet_dy + c[1] * out };
     const p = &self.parts;
     const v = [3]f32{ c[0] * 0.4 + p.range(-0.2, 0.2), c[1] * 0.3, p.range(0.1, 0.3) };
     p.emit(.dust, at, banger_mouth_z, v);

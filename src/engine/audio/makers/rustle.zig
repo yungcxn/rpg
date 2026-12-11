@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const synth = @import("synth");
-const Rng = @import("../../math/rng.zig");
+const Rng = @import("../../Rng.zig");
 
 const rate = synth.rate;
 const pan_split = @import("../pan.zig");

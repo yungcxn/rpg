@@ -26,7 +26,7 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   land/ becomes world/, its map overworld (world/overworld/map.zig). The fix runs folders first,
   then code region by region; a region's job may change files outside it. Mobs (q and a,
   2026-12-11): every identifier, file, type, test name and comment says mob; player visible
-  text keeps its lore words (the old world's machines); vec.zig goes to engine/math/. Entities
+  text keeps its lore words (the old world's machines); vectors per imports below. Entities
   (q and a, 2026-12-11, extensibility): living and non living things share src/game/entities/
   (rank 1): mobs/ (Mobs.zig the live table, its parts beside), Dummy.zig, Onlooker.zig; the
   world's objects join with the world move (q and a, 2026-12-11: "split by interactable and
@@ -154,5 +154,15 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   re-export outside a module root: they hide where a name comes from. Use sites write the
   qualified path, named without stutter (zig style: no vec.Vec2); the names are asked before the
   sweep (cx-aliases). Kept: const X = @This(), file and module imports named after the file, the
-  module roots engine/root.zig and sim.zig. The zig cache goes after every green commit
-  (.githooks/post-commit, cx-cache-clean).
+  module roots engine/root.zig and sim.zig, std namespaces (const testing = std.testing).
+  Names (the user 2026-12-11): an enum naming each single thing of a set is <set>.Id (sfx.Id,
+  cards.Id, nodes.Id, items.Id), a category enum is Kind in a file not named kind; plural file
+  names so locals (card, item, node) never shadow the import. A file whose main content is one
+  struct is that struct (file struct: Mobs.zig, Control.zig, Strip.zig; "its really shocking
+  that you did these mistakes before"); its side decls become its members or go to their owner.
+  Vectors (the user 2026-12-11): no type name, @Vector(2, f32) at every site (std has no vector
+  math and no named type); engine/vecmath.zig holds only the ops with logic (unit, toward,
+  near, distance, len, scale, lerp) and the [4]f32 box ops (overlaps, middle); one line @reduce
+  forms are written inline. No math/ folder: vecmath.zig and Rng.zig (the xorshift state plus
+  the hash rolls, roll.zig merged in) at the engine top. The zig cache goes whole after a commit
+  once it passes 10 GB (the user 2026-12-11: no other check; .githooks/post-commit).

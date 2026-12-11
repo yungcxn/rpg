@@ -154,4 +154,6 @@ style: readable without comments: full descriptive names (single letters only in
 and math), named constants, blank lines between a function's steps. A function exists for
 several callers or a responsibility of its own. No comments unless a why the code cannot show:
 lower case, no full stop, one line; required: // shortcut: <the limit>, <when to upgrade>.
-100 columns hard cap; formatter clean.
+100 columns hard cap; formatter clean. No top level alias (const x = y.z) and no pub re-export
+outside a module root; names read without stutter; a file of one struct is that struct
+(kb/design/dev.txt imports).

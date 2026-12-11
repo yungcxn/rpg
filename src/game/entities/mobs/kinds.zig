@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const status = @import("../../fight/status.zig");
-const Vec2 = @import("engine").vec.Vec2;
 const sight = @import("../../world/overworld/grid.zig").sight;
 const types = @import("types.zig");
 const band_padding_px = @import("Mobs.zig").band_padding_px;
@@ -52,7 +51,7 @@ pub const Beam = struct {
     range: f32,
     near: f32,
     prefer: f32,
-    view: Vec2,
+    view: @Vector(2, f32),
     lens: f32,
     plant: u16,
     count: u8,

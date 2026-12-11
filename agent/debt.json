@@ -6,11 +6,6 @@
       "note": ""
     },
     {
-      "at": "2026-12-02 00:00",
-      "what": ".zig-cache grows without pruning: 22 GB cleared 2026-12-02 (disk at 88%); a cold gate then took 73 s for the build step. Clear it when the disk runs short.",
-      "note": ""
-    },
-    {
       "at": "2026-12-05 00:00",
       "what": "shortcut: the charge, the parry and casts hold their arc's wind up (Player.swing_phase), a parried robot its stagger frame; the swing arc's greatsword and saber overlays are px blade output with no hand pass",
       "note": ""
@@ -43,8 +38,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-11 16:59",
-      "secs": 97.773498792,
+      "at": "2026-12-11 23:01",
+      "secs": 111.863909658,
       "budget": 90,
       "cmd": "zig run agent/tools/ctl.zig -- --launch",
       "note": ""
@@ -57,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-11 18:01",
-      "secs": 23.817265622,
+      "at": "2026-12-11 23:19",
+      "secs": 62.845389984,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -69,8 +64,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-11 22:48",
-      "secs": 197.218055477,
+      "at": "2026-12-11 23:23",
+      "secs": 134.553612368,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -129,8 +124,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-11 22:43",
-      "secs": 65.733,
+      "at": "2026-12-11 23:19",
+      "secs": 83.505,
       "budget": 60,
       "cmd": "zig run agent/tools/gate.zig",
       "note": ""
@@ -141,8 +136,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-11 13:24",
-      "secs": 24.228,
+      "at": "2026-12-11 23:16",
+      "secs": 46.773,
       "budget": 20,
       "cmd": "zig build check",
       "note": ""

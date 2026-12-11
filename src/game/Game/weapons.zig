@@ -6,7 +6,6 @@
 const Game = @import("../Game.zig");
 const combat = @import("../fight/combat.zig");
 const Hits = @import("fight/Hits.zig");
-const Vec2 = @import("engine").vec.Vec2;
 
 const systems = .{
     @import("weapons/Shears.zig"),
@@ -33,7 +32,7 @@ pub fn step(game: *Game) ?[4]f32 {
 }
 
 /// mob i took a landed blow of weapon w: that weapon's own cut
-pub fn cut(game: *Game, w: combat.Weapon, i: usize, from: Vec2, back: bool) void {
+pub fn cut(game: *Game, w: combat.Weapon, i: usize, from: @Vector(2, f32), back: bool) void {
     inline for (systems) |S| if (@hasDecl(S, "cut")) {
         if (S.weapon == w) S.cut(game, i, from, back);
     };

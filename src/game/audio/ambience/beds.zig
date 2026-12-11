@@ -6,7 +6,7 @@ pub const air = @import("../../world/air.zig");
 pub const sfx = @import("../sfx.zig");
 pub const overworld = @import("../../world/overworld.zig");
 pub const ambience = @import("../ambience.zig");
-pub const roll = @import("engine").roll;
+const Rng = @import("engine").Rng;
 
 pub const Heard = ambience.Heard;
 pub const Where = ambience.Where;
@@ -14,8 +14,8 @@ pub const Hours = ambience.Hours;
 pub const gain_of = Heard.gain_of;
 pub const scatter = Heard.scatter;
 pub const closeness = Heard.closeness;
-pub const hash = roll.hash;
-pub const ticks_per_second = roll.ticks_per_second;
+pub const hash = Rng.hash;
+pub const ticks_per_second = Rng.ticks_per_second;
 
 pub const gust_full = 2.0;
 pub const whistle_from = 0.9;

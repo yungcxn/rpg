@@ -1,7 +1,6 @@
 //! the clouds' turn: what breathes, smokes and steams into the air, the wind, what bodies feel
 
 const std = @import("std");
-const Vec2 = @import("engine").vec.Vec2;
 const clouds_mod = @import("../../world/Clouds.zig");
 const Game = @import("../../Game.zig");
 const particles = @import("../../fx/particles.zig");
@@ -84,7 +83,7 @@ pub fn cut(self: *Game, box: [4]f32) void {
     while (y < box[1] + box[3]) : (y += tile) {
         var x = @floor(box[0] / tile) * tile;
         while (x < box[0] + box[2]) : (x += tile) {
-            const mid = Vec2{ x + tile / 2, y + tile / 2 };
+            const mid = @Vector(2, f32){ x + tile / 2, y + tile / 2 };
             const t = clouds_mod.tile_at(mid) orelse continue;
             if (self.overworld.tall[t] == .none) continue;
             self.clouds.add(&self.overworld.cover, .chaff, mid, chaff_cut);
@@ -104,7 +103,7 @@ pub fn bang(self: *Game, i: usize) void {
     while (y <= m[1] + b.depth) : (y += tile) {
         var x = @floor((m[0] - b.depth) / tile) * tile;
         while (x <= m[0] + b.depth) : (x += tile) {
-            const mid = Vec2{ x + tile / 2, y + tile / 2 };
+            const mid = @Vector(2, f32){ x + tile / 2, y + tile / 2 };
             if (!r.in_blast(i, mid)) continue;
             if (clouds_mod.tile_at(mid)) |t| self.clouds.clear_tile(t);
         }
@@ -116,11 +115,11 @@ pub fn bang(self: *Game, i: usize) void {
         const spread = @as(f32, @floatFromInt(k)) / (bang_rays - 1) * 2 - 1;
         const a = dir + spread * half_cone;
         const reach = b.depth + tile / 2;
-        const at = Vec2{ m[0] + @cos(a) * reach, m[1] + @sin(a) * reach };
+        const at = @Vector(2, f32){ m[0] + @cos(a) * reach, m[1] + @sin(a) * reach };
         self.clouds.add(&self.overworld.cover, .dust, at, bang_dust);
     }
 }
 
-pub fn puff(self: *Game, kind: clouds_mod.Kind, at: Vec2, amount: u4) void {
+pub fn puff(self: *Game, kind: clouds_mod.Kind, at: @Vector(2, f32), amount: u4) void {
     self.clouds.add(&self.overworld.cover, kind, at, amount);
 }

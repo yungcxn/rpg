@@ -5,8 +5,7 @@
 const std = @import("std");
 const mob = @import("../../entities/mobs/Mobs.zig");
 const Pool = @import("engine").Pool;
-const vec = @import("engine").vec;
-const Vec2 = @import("engine").vec.Vec2;
+const vecmath = @import("engine").vecmath;
 const art = @import("../../art/art.zig");
 const half_tile = art.tile_px / 2;
 const overworld = @import("../../world/overworld.zig");
@@ -69,7 +68,7 @@ pub fn fence(h: *const Hedge, solid: *overworld.Solid) void {
 /// a honing finisher's blade `box` lays the line across the way the player faces, on the free
 /// tiles; a bramble whose tile has a mob on it snags it and rises once it is knocked clear
 pub fn raise(game: *Game, box: [4]f32) void {
-    const mid = Vec2{ box[0] + box[2] / 2, box[1] + box[3] / 2 };
+    const mid = @Vector(2, f32){ box[0] + box[2] / 2, box[1] + box[3] / 2 };
     const center = [2]i32{ overworld.tile_of(mid[0]), overworld.tile_of(mid[1]) };
     const across: [2]i32 = switch (game.player.dir) {
         .left, .right => .{ 0, 1 },
@@ -123,7 +122,7 @@ fn rise_clear(game: *Game, w: *Wall) void {
 fn mob_on(game: *Game, w: *Wall, box: [4]f32) bool {
     var found = false;
     for (0..game.mobs.n) |i| {
-        if (!game.mobs.alive(i) or !vec.overlaps(box, game.mobs.base_of(i))) continue;
+        if (!game.mobs.alive(i) or !vecmath.overlaps(box, game.mobs.base_of(i))) continue;
         found = true;
         if (w.snagged.isSet(i)) continue;
         w.snagged.set(i);
@@ -133,7 +132,7 @@ fn mob_on(game: *Game, w: *Wall, box: [4]f32) bool {
 }
 
 // the thorns catch it: a scratch of hp, torn bramble bits, a stagger back off the line
-fn snag(game: *Game, i: usize, from: Vec2) void {
+fn snag(game: *Game, i: usize, from: @Vector(2, f32)) void {
     const m = game.mobs.middle(i);
     const foot = game.mobs.foot_y(i);
     game.parts.burst(.leaf_rust, .{ m[0], foot }, foot - m[1], snag_bits, 1.1, 1.2);

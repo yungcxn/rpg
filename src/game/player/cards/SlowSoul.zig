@@ -1,7 +1,6 @@
 //! Slow Soul: the roll's afterimage stays behind and takes the next hit aimed at the player
 
 const std = @import("std");
-const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
 const palette = @import("palette");
 const overworld = @import("../../world/overworld.zig");
@@ -41,7 +40,7 @@ pub fn soak(self: *SlowSoul) Soak {
     return .took;
 }
 
-pub fn middle(self: *const SlowSoul) ?Vec2 {
+pub fn middle(self: *const SlowSoul) ?@Vector(2, f32) {
     const s = self.image orelse return null;
     const size: art.Size = @bitCast(s.size);
     const w: f32 = @floatFromInt(@as(u32, size.w) * art.tile_px);

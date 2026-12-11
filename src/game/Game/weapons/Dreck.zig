@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const mob = @import("../../entities/mobs/Mobs.zig");
-const Vec2 = @import("engine").vec.Vec2;
 const Game = @import("../../Game.zig");
 const Status = @import("../fight/Status.zig");
 const combat = @import("../../fight/combat.zig");
@@ -26,7 +25,7 @@ fn percent_of(m: combat.Move) u32 {
 /// on an immune one); the smear rolls twice, the rip out of the twist fills it
 pub const weapon: combat.Weapon = .dreck;
 
-pub fn cut(game: *Game, i: usize, _: Vec2, _: bool) void {
+pub fn cut(game: *Game, i: usize, _: @Vector(2, f32), _: bool) void {
     if (!game.mobs.alive(i)) return;
     const level = 1 + @as(u3, game.blade_gain(.dreck));
     const most = Status.max_of(game.mobs.kind[i], .gunk, level);
@@ -37,7 +36,7 @@ pub fn cut(game: *Game, i: usize, _: Vec2, _: bool) void {
     for (0..rolls) |k| {
         // FIXME: one of six tick seeded rolls, each mixed its own way (here, Thunder.zig,
         // Mobs.zig, Zaps.zig, player_sounds.zig twice): one roll(tick, salt) on the shared hash
-        // (engine math/rng.zig FIXME)
+        // (engine Rng.zig FIXME)
         const roll = std.hash.int(game.tick *% 2654435761 +% @as(u32, @intCast(i * 7 + k)));
         if (move != .rip and roll % 100 >= percent_of(move)) continue;
         took = game.statuses.inflict(i, .gunk, most, 1);

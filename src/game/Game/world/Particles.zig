@@ -1,7 +1,6 @@
 //! particle recipes: sprays and bursts off bodies, ground, cables and trees
 
 const std = @import("std");
-const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
 const half_tile = art.tile_px / 2;
 const ambience = @import("../../audio/ambience.zig");
@@ -12,7 +11,7 @@ const Game = @import("../../Game.zig");
 const overworld = @import("../../world/overworld.zig");
 const player_sounds = @import("player_sounds.zig");
 const wet_ground = player_sounds.wet_ground;
-const drip_reach = Vec2{ 240, 140 };
+const drip_reach = @Vector(2, f32){ 240, 140 };
 const drip_rate = 0.08;
 const crown_bottom = 31;
 const ember_every = 30;
@@ -25,18 +24,18 @@ pub const zap_extra = 4;
 const arc_z = 5;
 const contact_px = 6;
 const heel_px = 3;
-const crown_rim_left = Vec2{ 1, 8 };
-const crown_rim_right = Vec2{ 25, 31 };
-const crown_drip_rows = Vec2{ 56, 66 };
+const crown_rim_left = @Vector(2, f32){ 1, 8 };
+const crown_rim_right = @Vector(2, f32){ 25, 31 };
+const crown_drip_rows = @Vector(2, f32){ 56, 66 };
 // the lantern's embers keep their own night, wider than the sun's dark (lighting.is_night)
 const dusk_hour = 19.5;
 const dawn_hour = 5.5;
-pub const cable_end = Vec2{ 5, 4 };
+pub const cable_end = @Vector(2, f32){ 5, 4 };
 
 pub fn burst_off(
     self: *Game,
     kind: particles.Kind,
-    at: Vec2,
+    at: @Vector(2, f32),
     foot: f32,
     n: usize,
     speed: f32,
@@ -47,16 +46,22 @@ pub fn burst_off(
 pub fn spray_off(
     self: *Game,
     kind: particles.Kind,
-    at: Vec2,
+    at: @Vector(2, f32),
     foot: f32,
-    from: Vec2,
+    from: @Vector(2, f32),
     n: usize,
 ) void {
     const dir = std.math.atan2(at[1] - from[1], at[0] - from[0]);
     self.parts.spray(kind, .{ at[0], foot + 1 }, foot - at[1], n, dir, 0.9, 1.1, 1.2);
 }
 
-pub fn spark_off(self: *Game, at: Vec2, foot: f32, from: Vec2, n: usize) void {
+pub fn spark_off(
+    self: *Game,
+    at: @Vector(2, f32),
+    foot: f32,
+    from: @Vector(2, f32),
+    n: usize,
+) void {
     const c = contact(at, foot, from);
     self.parts.emit(.glint, c.ground, c.z, .{ 0, 0, 0 });
     self.parts.spray(.spark, c.ground, c.z, n, c.dir + std.math.pi, 1.3, 1.5, 1.7);
@@ -64,18 +69,21 @@ pub fn spark_off(self: *Game, at: Vec2, foot: f32, from: Vec2, n: usize) void {
 
 // where a blow from `from` meets a body at `at` with its feet at `foot`: the ground under the
 // meeting point, its height over it and the blow's angle
-const Contact = struct { ground: Vec2, z: f32, dir: f32 };
+const Contact = struct { ground: @Vector(2, f32), z: f32, dir: f32 };
 
-fn contact(at: Vec2, foot: f32, from: Vec2) Contact {
+fn contact(at: @Vector(2, f32), foot: f32, from: @Vector(2, f32)) Contact {
     const dir = std.math.atan2(from[1] - at[1], from[0] - at[0]);
-    const meet = Vec2{ at[0] + @cos(dir) * contact_px, at[1] + @sin(dir) * contact_px / 2 };
+    const meet: @Vector(2, f32) = .{
+        at[0] + @cos(dir) * contact_px,
+        at[1] + @sin(dir) * contact_px / 2,
+    };
     return .{ .ground = .{ meet[0], foot + 3 }, .z = foot - meet[1], .dir = dir };
 }
 
 // a blade look's hit where the blade meets a target at `at` (its feet at `foot`), struck from
 // `from`, with the bits its look throws (kb/design/weapons.txt blade levels); weapons without their
 // own blade art show none
-pub fn blade_hit(self: *Game, at: Vec2, foot: f32, from: Vec2) void {
+pub fn blade_hit(self: *Game, at: @Vector(2, f32), foot: f32, from: @Vector(2, f32)) void {
     const w = self.player.fighter();
     if (!self.player.own_blade()) return;
     const look = self.blade_look();
@@ -171,10 +179,10 @@ const bell_look = 1;
 // the painted span's flakes: its hit stronger than the others (the user 2026-12-07)
 const span_flakes = 8;
 
-pub fn kick_up_ground(self: *Game, at: Vec2, dir: f32, spread: f32, n: usize) void {
+pub fn kick_up_ground(self: *Game, at: @Vector(2, f32), dir: f32, spread: f32, n: usize) void {
     const t = overworld.tile_index(at);
     const p = &self.parts;
-    const heel = Vec2{ at[0] + @cos(dir) * heel_px, at[1] + @sin(dir) * heel_px / 2 };
+    const heel = @Vector(2, f32){ at[0] + @cos(dir) * heel_px, at[1] + @sin(dir) * heel_px / 2 };
     if (self.overworld.shallow[t]) {
         return p.spray(.drop, heel, 1, n + 4, dir, spread + 0.9, 0.7, 1.8);
     }
@@ -200,7 +208,7 @@ pub fn behind_roll(self: *const Game) f32 {
 }
 
 pub fn graze(self: *Game, box: [4]f32) void {
-    const at = Vec2{ box[0] + box[2] / 2, box[1] + box[3] / 2 };
+    const at = @Vector(2, f32){ box[0] + box[2] / 2, box[1] + box[3] / 2 };
     const t = overworld.tile_index(at);
     if (self.solid[t] or self.overworld.shallow[t]) return;
     const out = self.player.dir.angle();
@@ -213,7 +221,7 @@ pub fn graze(self: *Game, box: [4]f32) void {
     self.parts.spray(.blade, at, 2, 3, out, 1.2, 0.5, 1.1);
 }
 
-pub fn bush_bits(self: *Game, p: Vec2) void {
+pub fn bush_bits(self: *Game, p: @Vector(2, f32)) void {
     const foot = p[1] + art.tile_px - 1;
     burst_off(self, .leaf, .{ p[0] + half_tile, p[1] + 9 }, foot, 6, 1);
     burst_off(self, .blade, .{ p[0] + half_tile, p[1] + 9 }, foot, 4, 0.7);
@@ -242,7 +250,10 @@ pub fn spawn_drips(self: *Game) void {
         if (p.range(0, 1) > wet * drip_rate) continue;
         const rim = if (p.chance(2)) crown_rim_left else crown_rim_right;
         const edge = p.range(rim[0], rim[1]);
-        const at = Vec2{ t[0] + edge, t[1] + p.range(crown_drip_rows[0], crown_drip_rows[1]) };
+        const at: @Vector(2, f32) = .{
+            t[0] + edge,
+            t[1] + p.range(crown_drip_rows[0], crown_drip_rows[1]),
+        };
         p.emit(.drip, at, at[1] - t[1] - crown_bottom, .{ 0, 0, 0 });
     }
 }
@@ -327,7 +338,7 @@ pub fn spawn_status_parts(self: *Game) void {
         for (status_parts) |s| {
             const stacks: u32 = self.statuses.stacks(c, s.status);
             if (stacks == 0 or (self.tick + i * s.phase) % (s.every / stacks) != 0) continue;
-            const at = Vec2{ b[0] + p.range(s.inset, b[2] - s.inset), b[1] + b[3] };
+            const at = @Vector(2, f32){ b[0] + p.range(s.inset, b[2] - s.inset), b[1] + b[3] };
             if (s.burst) {
                 p.burst(s.part, at, p.range(b[3] * s.z[0], b[3] * s.z[1]), 2, 0.6, 1.0);
                 continue;
@@ -340,12 +351,12 @@ pub fn spawn_status_parts(self: *Game) void {
     }
 }
 
-fn close_by(a: Vec2, b: Vec2, box: Vec2) bool {
+fn close_by(a: @Vector(2, f32), b: @Vector(2, f32), box: @Vector(2, f32)) bool {
     return @abs(a[0] - b[0]) < box[0] and @abs(a[1] - b[1]) < box[1];
 }
 
 /// where a footfall's dust kicks up: beside the foot that lands, mirrored walking down
-pub fn dust_at(f2: [4]f32, middle: Vec2, dir: art.Dir, second: bool) Vec2 {
+pub fn dust_at(f2: [4]f32, middle: @Vector(2, f32), dir: art.Dir, second: bool) @Vector(2, f32) {
     var side: f32 = if (second) 2 else -2;
     if (dir == .down) side = -side;
     const across = dir == .up or dir == .down;

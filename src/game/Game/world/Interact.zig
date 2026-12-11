@@ -1,7 +1,5 @@
 //! what is in the player's reach: interactables, pickups and their use
 
-const vec = @import("engine").vec;
-const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
 const overworld = @import("../../world/overworld.zig");
 const dialogue = @import("../../ui/dialogue.zig");
@@ -9,13 +7,13 @@ const Game = @import("../../Game.zig");
 const Placed = @import("../../entities/interactables.zig").Placed;
 pub const talk_reach_px = 12;
 
-pub fn feet_and_reach(self: *const Game) [2]Vec2 {
+pub fn feet_and_reach(self: *const Game) [2]@Vector(2, f32) {
     const dir = self.player.dir.ahead();
     const mid = self.player.feet_middle();
     return .{ mid, .{ mid[0] + dir[0] * talk_reach_px, mid[1] + dir[1] * talk_reach_px } };
 }
 
-pub fn in_tile(p: Vec2, top_left: Vec2) bool {
+pub fn in_tile(p: @Vector(2, f32), top_left: @Vector(2, f32)) bool {
     return p[0] >= top_left[0] and p[0] < top_left[0] + art.tile_px and
         p[1] >= top_left[1] and p[1] < top_left[1] + art.tile_px;
 }
@@ -26,7 +24,7 @@ pub fn can_talk(self: *const Game) bool {
 }
 
 // the princess's body tile, the middle of her lower half
-fn princess_middle(self: *const Game) Vec2 {
+fn princess_middle(self: *const Game) @Vector(2, f32) {
     const pr = self.overworld.princess;
     return .{ pr[0] + art.tile_px / 2, pr[1] + art.tile_px * 3 / 2 };
 }
@@ -35,7 +33,7 @@ pub fn near_princess(self: *const Game) bool {
     const mid = princess_middle(self);
     const feet = self.player.feet_middle();
     const d = feet - mid;
-    return vec.len2(d) < Game.Onlooker.near_px * Game.Onlooker.near_px;
+    return @reduce(.Add, d * d) < Game.Onlooker.near_px * Game.Onlooker.near_px;
 }
 
 // one path for every speaker: the words for the player's form, a gift handed over once

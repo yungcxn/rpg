@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const card_info = @import("../../player/cards/info.zig");
-const Vec2 = @import("engine").vec.Vec2;
 const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const Player = @import("../../player/Player.zig");
@@ -81,7 +80,7 @@ test "Slow Soul in a fight: a grazer's lunge just after a roll hits the image, n
     const t = std.testing;
     var g = wearing(.slow_soul);
     const h = g.overworld.mob_homes[0];
-    const spot = Vec2{ h[0] + 24, h[1] - 14 };
+    const spot = @Vector(2, f32){ h[0] + 24, h[1] - 14 };
     g.player.place(spot);
     var rolled = false;
     var back = false;
@@ -104,7 +103,7 @@ test "Slow Soul in a fight: a grazer's lunge just after a roll hits the image, n
     try t.expect(g.sounds.contains(.soul_break));
 }
 
-fn walked_right(g: *Game, ticks: usize, trail: *[200]Vec2) void {
+fn walked_right(g: *Game, ticks: usize, trail: *[200]@Vector(2, f32)) void {
     for (0..ticks) |k| {
         g.step(press(.right));
         trail[k] = g.player.pos;
@@ -115,7 +114,7 @@ test "Homesick: a roll within 20 ticks of a hit snaps back a second, a half hear
     const t = std.testing;
     const Homesick = Worn.Homesick;
     var g = wearing(.homesick);
-    var trail: [200]Vec2 = undefined;
+    var trail: [200]@Vector(2, f32) = undefined;
     walked_right(&g, 80, &trail);
     g.hurt(2, .{ g.player.pos[0] + 20, g.player.pos[1] });
     try t.expectEqual(@as(u8, max_health - 2), g.vitals.health);
@@ -143,7 +142,7 @@ test "Homesick's rewind: the world holds still, the player rides the bent trail 
     const t = std.testing;
     const Rewind = Worn.Rewind;
     var g = wearing(.homesick);
-    var trail: [200]Vec2 = undefined;
+    var trail: [200]@Vector(2, f32) = undefined;
     walked_right(&g, 70, &trail);
     g.hurt(1, .{ g.player.pos[0] + 20, g.player.pos[1] });
     for (70..80) |k| {
@@ -183,7 +182,7 @@ test "Homesick's rewind: the world holds still, the player rides the bent trail 
 test "Homesick: a roll past the 20 ticks, or with the card off, is a plain roll" {
     const t = std.testing;
     var g = wearing(.homesick);
-    var trail: [200]Vec2 = undefined;
+    var trail: [200]@Vector(2, f32) = undefined;
     walked_right(&g, 80, &trail);
     g.hurt(2, .{ 0, 0 });
     for (0..Worn.Homesick.window_ticks + 1) |_| g.step(.empty);

@@ -1,5 +1,4 @@
 //! the wolf's howl: the ring, a hush, the shake, its cost in wolf time and a stagger near it
-const vec = @import("engine").vec;
 const Game = @import("../../Game.zig");
 const Hits = @import("../fight/Hits.zig");
 
@@ -16,7 +15,9 @@ pub fn cast(self: *Game) void {
     self.vitals.wolf_time = @max(0, self.vitals.wolf_time - cost);
     const r2 = radius * radius;
     for (0..self.mobs.n) |i| {
-        if (!self.mobs.alive(i) or vec.dist2(self.mobs.middle(i), mid) >= r2) continue;
+        if (!self.mobs.alive(i)) continue;
+        const off = self.mobs.middle(i) - mid;
+        if (@reduce(.Add, off * off) >= r2) continue;
         _ = self.mobs.hit(i, mid, 0, s.poise);
     }
 }

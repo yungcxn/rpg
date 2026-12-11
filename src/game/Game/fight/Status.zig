@@ -3,7 +3,6 @@
 // a hit adds a stack, each stack runs its own clock and drops alone, so an effect fades step by
 // step (kb/design/combat.txt statuses); one table for every carrier, sized so it never runs full
 const std = @import("std");
-const Vec2 = @import("engine").vec.Vec2;
 const mobs = @import("../../entities/mobs/Mobs.zig");
 const status = @import("../../fight/status.zig");
 const mobs_max = mobs.max;
@@ -161,7 +160,7 @@ pub fn clear(s: *Status, c: Carrier) void {
 /// the hp poison drains as the carrier moves to `at` (every px alike: its own steps, knocks,
 /// pulls); called every tick for every carrier; a fresh poison counts from where its first
 /// drain finds the carrier
-pub fn drain(s: *Status, c: Carrier, at: Vec2) u8 {
+pub fn drain(s: *Status, c: Carrier, at: @Vector(2, f32)) u8 {
     return s.poison.drain(@backingInt(c), s.stacks(c, .poison), at);
 }
 

@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const synth = @import("synth");
-const Rng = @import("../../math/rng.zig");
+const Rng = @import("../../Rng.zig");
 
 const rate = synth.rate;
 const block_frames = @import("../Mixer.zig").block_frames;

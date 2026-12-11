@@ -1,21 +1,16 @@
 //! the mobs' specialties over the mob table: lawn, roll, fetch, turn and tripod legs
 
 const grid = @import("../../world/overworld/grid.zig");
-const vec = @import("engine").vec;
-const Vec2 = @import("engine").vec.Vec2;
+const vecmath = @import("engine").vecmath;
 const types = @import("types.zig");
 const rows = @import("kinds.zig");
 const Knock = @import("Roll.zig");
-
-const unit = vec.unit;
-const scale = vec.scale;
-const distance = vec.distance;
 
 pub const push_fade = 0.82;
 pub const home_margin = 6;
 pub const stray_dot_ticks = 3;
 
-pub const Ring = struct { center: Vec2, radius: f32 };
+pub const Ring = struct { center: @Vector(2, f32), radius: f32 };
 
 pub fn lawn(r: anytype, i: usize) Ring {
     const l = r.row(i).lawn.?;
@@ -26,21 +21,21 @@ pub fn lawn(r: anytype, i: usize) Ring {
     return .{ .center = home_middle(r, lead), .radius = l.herd_px };
 }
 
-pub fn home_middle(r: anytype, i: usize) Vec2 {
+pub fn home_middle(r: anytype, i: usize) @Vector(2, f32) {
     const half = r.row(i).size / 2;
     return .{ r.home[i][0] + half, r.home[i][1] + half };
 }
 
 pub fn outside(r: anytype, i: usize) bool {
     const ring = lawn(r, i);
-    return distance(r.middle(i), ring.center) > ring.radius;
+    return vecmath.distance(r.middle(i), ring.center) > ring.radius;
 }
 
-pub fn lawn_blocks(r: anytype, i: usize, v: Vec2) bool {
+pub fn lawn_blocks(r: anytype, i: usize, v: @Vector(2, f32)) bool {
     const ring = lawn(r, i);
     const m = r.middle(i);
-    const next = distance(m + v, ring.center);
-    return next > ring.radius and next > distance(m, ring.center);
+    const next = vecmath.distance(m + v, ring.center);
+    return next > ring.radius and next > vecmath.distance(m, ring.center);
 }
 
 pub fn brake(r: anytype, i: usize, l: rows.Lawn) types.Event {
@@ -60,7 +55,7 @@ pub fn knocked_out(r: anytype, i: usize, l: rows.Lawn) ?types.Event {
 
 pub fn blind(r: anytype, i: usize, l: rows.Lawn, solid: *const grid.Solid) void {
     r.move(i, r.aim[i], solid);
-    r.aim[i] = scale(r.aim[i], push_fade);
+    r.aim[i] = vecmath.scale(r.aim[i], push_fade);
     if (r.timer[i] % l.turn_ticks == 0) r.face[i] = .{ -r.face[i][1], r.face[i][0] };
     if (r.timer[i] == 0) r.state[i] = .patrol;
 }
@@ -89,14 +84,14 @@ pub fn fetching(
     };
     const m = r.middle(i);
     const sm = r.middle(stray);
-    r.face[i] = unit(sm - m);
-    if (distance(m, sm) > d.reach) {
+    r.face[i] = vecmath.unit(sm - m);
+    if (vecmath.distance(m, sm) > d.reach) {
         if (r.timer[i] == 0) {
             r.herd.release(stray);
             r.state[i] = .chase;
             return null;
         }
-        r.move(i, scale(r.face[i], d.speed), solid);
+        r.move(i, vecmath.scale(r.face[i], d.speed), solid);
         return null;
     }
     const ring = lawn(r, stray);
@@ -104,11 +99,11 @@ pub fn fetching(
     _ = r.hit(stray, m, d.stray_harm, 0);
     if (r.alive(stray)) {
         r.herd.set_stray(stray, false);
-        const over = distance(sm, ring.center) - ring.radius + home_margin;
+        const over = vecmath.distance(sm, ring.center) - ring.radius + home_margin;
         const run = r.row(stray).run;
         r.state[stray] = .patrol;
         r.timer[stray] = 0;
-        r.aim[stray] = unit(ring.center - sm);
+        r.aim[stray] = vecmath.unit(ring.center - sm);
         r.herd.drive(stray, @intFromFloat(@min(255, @ceil(@max(over, 0) / run))));
     }
     if (r.hit(i, sm, d.self_harm, 0) != .down) {
@@ -137,7 +132,7 @@ pub fn gap_ahead(
     return 0;
 }
 
-pub fn roll_start(r: anytype, i: usize, f: rows.Freewheel, away: Vec2) void {
+pub fn roll_start(r: anytype, i: usize, f: rows.Freewheel, away: @Vector(2, f32)) void {
     const axis: usize = if (@abs(away[0]) >= @abs(away[1])) 0 else 1;
     const ahead: [2]f32 = away;
     var dir = [2]f32{ 0, 0 };
@@ -164,7 +159,7 @@ pub fn rolling(
     r.walked[i] = s.moved > 0;
     const m = r.middle(i);
     for (0..r.n) |j| {
-        if (j == i or !r.alive(j) or !vec.overlaps(r.body_of(i), r.body_of(j))) continue;
+        if (j == i or !r.alive(j) or !vecmath.overlaps(r.body_of(i), r.body_of(j))) continue;
         r.bump[i] = @intCast(j);
         _ = r.hit(j, m, f.slam_harm, f.slam_poise);
         return stop(r, i, f, m, f.stun, .bump);
@@ -182,7 +177,7 @@ fn stop(
     r: anytype,
     i: usize,
     f: rows.Freewheel,
-    m: Vec2,
+    m: @Vector(2, f32),
     ticks: u16,
     e: types.Event,
 ) types.Event {
@@ -201,18 +196,24 @@ pub fn rolled_into(r: anytype, i: usize, recover: u16) void {
     r.aim[i] = .{ 0, 0 };
 }
 
-pub fn side_of(away: Vec2, face: Vec2, limit: f32) bool {
-    return @abs(vec.dot(away, face)) <= limit;
+pub fn side_of(away: @Vector(2, f32), face: @Vector(2, f32), limit: f32) bool {
+    return @abs(@reduce(.Add, away * face)) <= limit;
 }
 
-pub fn turnabout(r: anytype, i: usize, t: rows.Turnabout, b: rows.Blast, away: Vec2) bool {
+pub fn turnabout(
+    r: anytype,
+    i: usize,
+    t: rows.Turnabout,
+    b: rows.Blast,
+    away: @Vector(2, f32),
+) bool {
     if (r.state[i] != .brace and r.state[i] != .hiss) return false;
     const cone = r.blasters.cone(i);
     if (!side_of(away, cone, t.side)) return false;
-    const from = Vec2{ -away[0], -away[1] };
-    const turn_left = Vec2{ -cone[1], cone[0] };
-    const dot = vec.dot(turn_left, from);
-    const to = if (dot < 0) turn_left else Vec2{ cone[1], -cone[0] };
+    const from = @Vector(2, f32){ -away[0], -away[1] };
+    const turn_left = @Vector(2, f32){ -cone[1], cone[0] };
+    const dot = @reduce(.Add, turn_left * from);
+    const to = if (dot < 0) turn_left else @Vector(2, f32){ cone[1], -cone[0] };
     r.blasters.face_toward(i, to);
     r.face[i] = to;
     r.state[i] = .turn;
@@ -225,7 +226,7 @@ pub fn footing(
     i: usize,
     f: rows.Footing,
     c: *const rows.KindRow,
-    away: Vec2,
+    away: @Vector(2, f32),
 ) ?types.Hit {
     if (!r.walked[i]) return null;
     const row = r.tripods.at(i);
@@ -238,7 +239,7 @@ pub fn footing(
     r.timer[i] = c.flip;
     r.poise[i] = c.poise;
     r.poise_rest[i] = 0;
-    r.aim[i] = scale(away, 1.8);
+    r.aim[i] = vecmath.scale(away, 1.8);
     r.drop_count(i);
     return .toppled;
 }

@@ -1,8 +1,7 @@
 //! tests: the pigeonhole's Decoy Parcel, a throw into the open V caught and filed, the jam
 
 const std = @import("std");
-const vec = @import("engine").vec;
-const Vec2 = @import("engine").vec.Vec2;
+const vecmath = @import("engine").vecmath;
 const overworld = @import("../../world/overworld.zig");
 const mob = @import("../../entities/mobs/Mobs.zig");
 const Game = @import("../../Game.zig");
@@ -26,13 +25,13 @@ fn first_pot(g: *const Game) usize {
     unreachable;
 }
 
-fn throw_at(g: *Game, to: Vec2) void {
+fn throw_at(g: *Game, to: @Vector(2, f32)) void {
     const from = g.player.feet_middle();
     const v = to - from;
-    const n = vec.len(v);
-    const d = Vec2{ v[0] / n, v[1] / n };
+    const n = vecmath.len(v);
+    const d = @Vector(2, f32){ v[0] / n, v[1] / n };
     const speed = 3.2;
-    const vel = Vec2{ d[0] * speed, d[1] * speed };
+    const vel = @Vector(2, f32){ d[0] * speed, d[1] * speed };
     g.carry.shot = .{ .obj = first_pot(g), .pos = from, .vel = vel, .z = 18, .vz = 0 };
 }
 
@@ -91,7 +90,7 @@ fn posting(g: *Game) void {
     g.mobs.state[0] = .lunge;
     g.mobs.timer[0] = post.active;
     const mouth = Decoy.mouth(&g.mobs, 0, decoy);
-    const off = Vec2{
+    const off = @Vector(2, f32){
         g.player.pos[0] - g.player.feet_middle()[0],
         g.player.pos[1] - g.player.feet_middle()[1],
     };
@@ -105,7 +104,7 @@ test "the post grips the player, shakes it for its harm once, throws it 64 px, l
     const health = g.vitals.health;
     g.step(.empty);
     try t.expect(g.grip != null and g.player.grip != null and g.player.invulnerable());
-    var at_throw: Vec2 = undefined;
+    var at_throw: @Vector(2, f32) = undefined;
     while (g.grip) |grip| {
         if (grip.tick == Grip.hoist_ticks + Grip.shake_ticks) at_throw = g.player.pos;
         g.step(.empty);
@@ -140,7 +139,7 @@ test "a rolling player slips the post; a post knocked out of its hold drops the 
 
 test "a player standing just inside the post's reach, any side, is gripped by its lunge" {
     const t = std.testing;
-    const sides = [_]Vec2{
+    const sides = [_]@Vector(2, f32){
         .{ 1, 0 },           .{ -1, 0 },           .{ 0, 1 },            .{ 0, -1 },
         .{ 0.7071, 0.7071 }, .{ -0.7071, 0.7071 }, .{ 0.7071, -0.7071 }, .{ -0.7071, -0.7071 },
     };
@@ -149,7 +148,7 @@ test "a player standing just inside the post's reach, any side, is gripped by it
         g.mobs = .init(g.overworld.mob_homes[0..1], &.{.pigeonhole});
         g.solid = @splat(false);
         const m = g.mobs.middle(0);
-        const off = Vec2{
+        const off = @Vector(2, f32){
             g.player.pos[0] - g.player.feet_middle()[0],
             g.player.pos[1] - g.player.feet_middle()[1],
         };
@@ -177,14 +176,17 @@ test "fuzz: thrown at walls from beside them, the gripped feet never stand in so
         var g = Game.init_plain(&overworld.baked);
         const wall = rand.uintLessThan(usize, overworld.w * overworld.h);
         if (!g.solid[wall]) continue;
-        const wall_at = Vec2{
+        const wall_at = @Vector(2, f32){
             @as(f32, @floatFromInt(wall % overworld.w)) * tile + tile / 2,
             @as(f32, @floatFromInt(wall / overworld.w)) * tile + tile / 2,
         };
         const turn = rand.float(f32) * 2 * std.math.pi;
         const near = tile * (0.6 + rand.float(f32) * 1.5);
-        const feet = Vec2{ wall_at[0] - @cos(turn) * near, wall_at[1] - @sin(turn) * near };
-        const off = Vec2{
+        const feet: @Vector(2, f32) = .{
+            wall_at[0] - @cos(turn) * near,
+            wall_at[1] - @sin(turn) * near,
+        };
+        const off = @Vector(2, f32){
             g.player.pos[0] - g.player.feet_middle()[0],
             g.player.pos[1] - g.player.feet_middle()[1],
         };
@@ -192,7 +194,7 @@ test "fuzz: thrown at walls from beside them, the gripped feet never stand in so
         if (overworld.first_solid_in(&g.solid, g.player.feet()) != null) continue;
         cases += 1;
         g.mobs = .init(g.overworld.mob_homes[0..1], &.{.pigeonhole});
-        const face = Vec2{ @cos(turn), @sin(turn) };
+        const face = @Vector(2, f32){ @cos(turn), @sin(turn) };
         const m = g.mobs.middle(0);
         g.mobs.pos[0][0] += feet[0] - face[0] * decoy.mouth_out - m[0];
         g.mobs.pos[0][1] += feet[1] - face[1] * decoy.mouth_out - m[1];

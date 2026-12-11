@@ -1,8 +1,7 @@
 //! Homesick's rewind: the world held still a beat, then the trail traced home with the player on it
 
 const std = @import("std");
-const vec = @import("engine").vec;
-const Vec2 = @import("engine").vec.Vec2;
+const vecmath = @import("engine").vecmath;
 const Homesick = @import("../Homesick.zig");
 
 const Rewind = @This();
@@ -14,19 +13,19 @@ pub const fade_ticks = 18;
 pub const held_ticks = freeze_ticks + trace_ticks;
 const last_tick = held_ticks + fade_ticks;
 
-pub const Line = [Homesick.back_ticks + 2]Vec2;
+pub const Line = [Homesick.back_ticks + 2]@Vector(2, f32);
 
 // where the player stood each tick, from where the rewind began back to home
-path: [Homesick.back_ticks]Vec2 = undefined,
+path: [Homesick.back_ticks]@Vector(2, f32) = undefined,
 len: u8 = 0,
 // the feet's middle off the player's position, where the line lies
-feet: Vec2 = .{ 0, 0 },
+feet: @Vector(2, f32) = .{ 0, 0 },
 // ticks since it began; null while none runs
 age: ?u8 = null,
 
 pub const Beat = enum { none, freeze, trace, fade };
 
-pub fn begin(self: *Rewind, trail: *const Homesick, feet: Vec2) void {
+pub fn begin(self: *Rewind, trail: *const Homesick, feet: @Vector(2, f32)) void {
     std.debug.assert(trail.len > 0);
     self.len = @intCast(trail.path(&self.path).len);
     self.feet = feet;
@@ -66,7 +65,7 @@ pub fn faded(self: *const Rewind) u8 {
     return a -| held_ticks;
 }
 
-pub fn home(self: *const Rewind) Vec2 {
+pub fn home(self: *const Rewind) @Vector(2, f32) {
     return self.path[self.len - 1];
 }
 
@@ -78,25 +77,25 @@ pub fn share(k: u8) f32 {
 }
 
 // the player's position after `k` trace ticks
-pub fn head(self: *const Rewind, k: u8) Vec2 {
+pub fn head(self: *const Rewind, k: u8) @Vector(2, f32) {
     return self.along(share(k));
 }
 
 pub fn length(self: *const Rewind) f32 {
     var sum: f32 = 0;
-    for (self.path[0 .. self.len - 1], self.path[1..self.len]) |a, b| sum += vec.distance(a, b);
+    for (self.path[0 .. self.len - 1], self.path[1..self.len]) |a, b| sum += vecmath.distance(a, b);
     return sum;
 }
 
 // the point `s` of the trail's length from where the rewind began; home exactly at 1
-pub fn along(self: *const Rewind, s: f32) Vec2 {
+pub fn along(self: *const Rewind, s: f32) @Vector(2, f32) {
     var out: Line = undefined;
     const drawn = self.upto(s, &out);
     return drawn[drawn.len - 1];
 }
 
 // the trail from where the rewind began to the point `s` of its length, corners kept
-fn upto(self: *const Rewind, s: f32, out: *Line) []const Vec2 {
+fn upto(self: *const Rewind, s: f32, out: *Line) []const @Vector(2, f32) {
     const pts = self.path[0..self.len];
     out[0] = pts[0];
     if (s >= 1) {
@@ -107,9 +106,9 @@ fn upto(self: *const Rewind, s: f32, out: *Line) []const Vec2 {
     var n: usize = 1;
     for (pts[0 .. pts.len - 1], pts[1..]) |a, b| {
         if (left <= 0) break;
-        const d = vec.distance(a, b);
+        const d = vecmath.distance(a, b);
         if (left < d) {
-            out[n] = vec.lerp(a, b, left / d);
+            out[n] = vecmath.lerp(a, b, left / d);
             return out[0 .. n + 1];
         }
         left -= d;
@@ -121,7 +120,7 @@ fn upto(self: *const Rewind, s: f32, out: *Line) []const Vec2 {
 
 // the line as drawn between ticks, at the player's own blend: the trail to the last tick's
 // head, then straight to where the player is drawn (the feet are added by the caller)
-pub fn line(self: *const Rewind, out: *Line, draw_t: f32) []const Vec2 {
+pub fn line(self: *const Rewind, out: *Line, draw_t: f32) []const @Vector(2, f32) {
     switch (self.beat()) {
         .none, .freeze => return out[0..0],
         .fade => return self.upto(1, out),
@@ -129,11 +128,11 @@ pub fn line(self: *const Rewind, out: *Line, draw_t: f32) []const Vec2 {
     }
     const k = self.traced();
     const drawn = self.upto(share(k - 1), out);
-    out[drawn.len] = vec.lerp(self.head(k - 1), self.head(k), draw_t);
+    out[drawn.len] = vecmath.lerp(self.head(k - 1), self.head(k), draw_t);
     return out[0 .. drawn.len + 1];
 }
 
-fn begun(trail: []const Vec2) Rewind {
+fn begun(trail: []const @Vector(2, f32)) Rewind {
     var h: Homesick = .{};
     for (trail) |p| h.step(p, false);
     var r: Rewind = .{};
@@ -185,23 +184,25 @@ test "the head: where the player stands at 0, home exactly at the end, faster ea
         pace = d;
     }
     const r = begun(&.{ .{ 4, 4 }, .{ 4, 4 }, .{ 10, 4 }, .{ 10, 12 }, .{ 10, 12 } });
-    try t.expectEqual(Vec2{ 10, 12 }, r.head(0));
-    try t.expectEqual(Vec2{ 4, 4 }, r.head(trace_ticks));
+    try t.expectEqual(@Vector(2, f32){ 10, 12 }, r.head(0));
+    try t.expectEqual(@Vector(2, f32){ 4, 4 }, r.head(trace_ticks));
     try t.expectEqual(r.home(), r.head(trace_ticks));
-    try t.expect(vec.distance(.{ 10, 8 }, r.along(4.0 / 14.0)) < 1e-5);
+    try t.expect(vecmath.distance(.{ 10, 8 }, r.along(4.0 / 14.0)) < 1e-5);
     const still = begun(&.{.{ 3, 3 }});
-    for (0..trace_ticks + 1) |k| try t.expectEqual(Vec2{ 3, 3 }, still.head(@intCast(k)));
+    for (0..trace_ticks + 1) |k| {
+        try t.expectEqual(@Vector(2, f32){ 3, 3 }, still.head(@intCast(k)));
+    }
 }
 
-fn on_trail(r: *const Rewind, p: Vec2) bool {
+fn on_trail(r: *const Rewind, p: @Vector(2, f32)) bool {
     for (r.path[0 .. r.len - 1], r.path[1..r.len]) |a, b| {
         const ab = b - a;
         const ap = p - a;
-        const ll = vec.len2(ab);
-        const f = if (ll == 0) 0 else std.math.clamp(vec.dot(ap, ab) / ll, 0, 1);
-        if (vec.distance(vec.lerp(a, b, f), p) < 1e-3) return true;
+        const ll = @reduce(.Add, ab * ab);
+        const f = if (ll == 0) 0 else std.math.clamp(@reduce(.Add, ap * ab) / ll, 0, 1);
+        if (vecmath.distance(vecmath.lerp(a, b, f), p) < 1e-3) return true;
     }
-    return vec.distance(r.path[0], p) < 1e-3;
+    return vecmath.distance(r.path[0], p) < 1e-3;
 }
 
 test "random trails: every head lies on the trail, the line ends where the player is drawn" {
@@ -209,9 +210,9 @@ test "random trails: every head lies on the trail, the line ends where the playe
     var prng: std.Random.DefaultPrng = .init(0x5e7ba11);
     const rand = prng.random();
     for (0..300) |_| {
-        var trail: [Homesick.back_ticks]Vec2 = undefined;
+        var trail: [Homesick.back_ticks]@Vector(2, f32) = undefined;
         const n = rand.intRangeAtMost(usize, 1, Homesick.back_ticks);
-        var at = Vec2{ 200, 200 };
+        var at = @Vector(2, f32){ 200, 200 };
         for (trail[0..n]) |*p| {
             // stands, walks, runs, rolls or is knocked: 0 to 6 px a tick, a still tick often
             if (rand.boolean()) {
@@ -233,8 +234,8 @@ test "random trails: every head lies on the trail, the line ends where the playe
                     try t.expectEqual(@as(usize, 0), drawn.len);
                     continue;
                 }
-                const want = vec.lerp(r.head(k - 1), r.head(k), draw_t);
-                try t.expect(vec.distance(want, drawn[drawn.len - 1]) < 1e-4);
+                const want = vecmath.lerp(r.head(k - 1), r.head(k), draw_t);
+                try t.expect(vecmath.distance(want, drawn[drawn.len - 1]) < 1e-4);
                 try t.expectEqual(trail[n - 1], drawn[0]);
                 for (drawn[0 .. drawn.len - 1]) |p| try t.expect(on_trail(&r, p));
             }

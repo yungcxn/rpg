@@ -23,14 +23,14 @@ const day_birds = probe.day_birds;
 const meadow_room = @import("beds.zig").meadow_room;
 const warmth = @import("beds.zig").warmth;
 const call = engine.call;
-const roll = @import("engine").roll;
+const Rng = @import("engine").Rng;
 
 const Heard = ambience.Heard;
 const Where = ambience.Where;
 const Bed = ambience.Bed;
 const sounds = ambience.sounds;
 const far = ambience.far;
-const ticks_per_second = roll.ticks_per_second;
+const ticks_per_second = Rng.ticks_per_second;
 const at_hour = probe.at_hour;
 const near_to = probe.near_to;
 const bed_gain = probe.bed_gain;

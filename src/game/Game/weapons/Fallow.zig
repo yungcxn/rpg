@@ -2,7 +2,6 @@
 // kb/design/weapons.txt Fallow
 
 const std = @import("std");
-const Vec2 = @import("engine").vec.Vec2;
 const Game = @import("../../Game.zig");
 const Status = @import("../fight/Status.zig");
 const combat = @import("../../fight/combat.zig");
@@ -14,7 +13,7 @@ const hook_px = 10;
 /// an immune one); the hook also drags it in
 pub const weapon: combat.Weapon = .fallow;
 
-pub fn cut(game: *Game, i: usize, _: Vec2, _: bool) void {
+pub fn cut(game: *Game, i: usize, _: @Vector(2, f32), _: bool) void {
     if (!game.mobs.alive(i)) return;
     const level = 1 + @as(u3, game.blade_gain(.fallow));
     const most = Status.max_of(game.mobs.kind[i], .poison, level);

@@ -1,8 +1,7 @@
 //! the leopard's roll as two bounds on all fours: the second turns up to 45 degrees as it pushes
 
 const std = @import("std");
-const vec = @import("engine").vec;
-const Vec2 = @import("engine").vec.Vec2;
+const vecmath = @import("engine").vecmath;
 const art = @import("../../art/art.zig");
 const Player = @import("../Player.zig");
 
@@ -20,9 +19,9 @@ pub const first_landing = tick_of(.paws);
 const max_turn = std.math.pi / 4.0;
 
 // the stick at the second push turns the bound toward it, at most 45 degrees; none: straight on
-pub fn turn(vel: Vec2, x: i2, y: i2) Vec2 {
+pub fn turn(vel: @Vector(2, f32), x: i2, y: i2) @Vector(2, f32) {
     if (x == 0 and y == 0) return vel;
-    const speed = vec.len(vel);
+    const speed = vecmath.len(vel);
     if (speed == 0) return vel;
     const have = std.math.atan2(vel[1], vel[0]);
     const want = std.math.atan2(@as(f32, @floatFromInt(y)), @as(f32, @floatFromInt(x)));
@@ -34,7 +33,7 @@ pub fn turn(vel: Vec2, x: i2, y: i2) Vec2 {
 }
 
 // the facing the bound's way shows (the longer axis wins, a tie keeps the old one)
-pub fn facing_of(vel: Vec2, current: Dir) Dir {
+pub fn facing_of(vel: @Vector(2, f32), current: Dir) Dir {
     const ax = @abs(vel[0]);
     const ay = @abs(vel[1]);
     if (@abs(ax - ay) < 0.001) return current;
@@ -54,17 +53,23 @@ test "the second push comes after the first landing and inside the roll" {
 }
 
 test "every stick against every bound way: the turn keeps the speed and stays within 45 degrees" {
-    const ways = [_]Vec2{ .{ 2.6, 0 }, .{ -2.6, 0 }, .{ 0, 2.6 }, .{ 0, -2.6 }, .{ 1.8, 1.8 } };
+    const ways = [_]@Vector(2, f32){
+        .{ 2.6, 0 },
+        .{ -2.6, 0 },
+        .{ 0, 2.6 },
+        .{ 0, -2.6 },
+        .{ 1.8, 1.8 },
+    };
     for (ways) |v| {
         var x: i3 = -1;
         while (x <= 1) : (x += 1) {
             var y: i3 = -1;
             while (y <= 1) : (y += 1) {
                 const out = turn(v, @intCast(x), @intCast(y));
-                const before = vec.len(v);
-                const after = vec.len(out);
+                const before = vecmath.len(v);
+                const after = vecmath.len(out);
                 try std.testing.expectApproxEqAbs(before, after, 0.001);
-                const cos = vec.dot(v, out) / (before * after);
+                const cos = @reduce(.Add, v * out) / (before * after);
                 try std.testing.expect(cos >= @cos(max_turn) - 0.001);
                 if (x == 0 and y == 0) try std.testing.expectEqual(v, out);
             }

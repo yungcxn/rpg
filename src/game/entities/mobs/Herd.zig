@@ -3,8 +3,7 @@
 const std = @import("std");
 const types = @import("types.zig");
 const Slots = @import("engine").Slots;
-const vec = @import("engine").vec;
-const Vec2 = @import("engine").vec.Vec2;
+const vecmath = @import("engine").vecmath;
 
 const Herd = @This();
 
@@ -17,7 +16,7 @@ pub const circle_ticks = 90;
 pub const scatter_ticks = 180;
 pub const bed_ring_px = 20.0;
 pub const bed_behind_px = 34.0;
-pub const watch = Vec2{ 0, 1 };
+pub const watch = @Vector(2, f32){ 0, 1 };
 
 const Row = struct {
     mob: u8 = 0,
@@ -85,7 +84,7 @@ pub fn nearest_stray(h: *const Herd, r: anytype, l: usize) ?usize {
     for (h.slots.used()) |row| {
         const j = row.mob;
         if (row.lead != l or !row.stray or !r.alive(j)) continue;
-        const d = vec.distance(r.middle(j), r.middle(l));
+        const d = vecmath.distance(r.middle(j), r.middle(l));
         if (d >= near) continue;
         near = d;
         pick = j;
@@ -121,8 +120,8 @@ pub fn busy(h: *const Herd, r: anytype, l: usize) bool {
     return false;
 }
 
-pub fn spot(h: *const Herd, r: anytype, l: usize, target: Vec2) ?Vec2 {
-    var sum = Vec2{ 0, 0 };
+pub fn spot(h: *const Herd, r: anytype, l: usize, target: @Vector(2, f32)) ?@Vector(2, f32) {
+    var sum = @Vector(2, f32){ 0, 0 };
     var n: f32 = 0;
     for (h.slots.used()) |*row| if (member(r, row, l)) {
         const m = r.middle(row.mob);
@@ -130,17 +129,17 @@ pub fn spot(h: *const Herd, r: anytype, l: usize, target: Vec2) ?Vec2 {
         n += 1;
     };
     if (n == 0) return null;
-    const away = vec.unit(.{ target[0] - sum[0] / n, target[1] - sum[1] / n });
+    const away = vecmath.unit(.{ target[0] - sum[0] / n, target[1] - sum[1] / n });
     return .{ target[0] + away[0] * circle_px, target[1] + away[1] * circle_px };
 }
 
-pub fn whistle(h: *Herd, r: anytype, l: usize, target: Vec2) bool {
+pub fn whistle(h: *Herd, r: anytype, l: usize, target: @Vector(2, f32)) bool {
     var pick: ?*Row = null;
     var near: f32 = std.math.floatMax(f32);
     for (h.slots.used()) |*row| {
         const j = row.mob;
         if (!member(r, row, l) or (r.state[j] != .patrol and r.state[j] != .chase)) continue;
-        const d = vec.distance(r.middle(j), target);
+        const d = vecmath.distance(r.middle(j), target);
         if (d >= r.spot_px(j) or d >= near) continue;
         near = d;
         pick = row;
@@ -160,12 +159,12 @@ pub fn scatter_from(h: *Herd, r: anytype, l: usize) void {
         r.state[j] = .patrol;
         row.call = 0;
         row.scatter = scatter_ticks;
-        r.aim[j] = vec.unit(m - from);
+        r.aim[j] = vecmath.unit(m - from);
     };
 }
 
 // the night: the herd beds in a ring behind its leader's home, the leader at the edge watching
-pub fn bed(h: *const Herd, r: anytype, i: usize) ?Vec2 {
+pub fn bed(h: *const Herd, r: anytype, i: usize) ?@Vector(2, f32) {
     if (r.row(i).herd == .leader) return r.home[i];
     const l = h.leader(r, i) orelse return null;
     if (r.state[l] != .patrol) return null;
@@ -177,7 +176,7 @@ pub fn bed(h: *const Herd, r: anytype, i: usize) ?Vec2 {
         n += 1;
     }
     const half = r.row(l).size / 2;
-    const ring = Vec2{
+    const ring = @Vector(2, f32){
         r.home[l][0] + half - watch[0] * bed_behind_px,
         r.home[l][1] + half - watch[1] * bed_behind_px,
     };

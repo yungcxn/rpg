@@ -4,8 +4,7 @@ const std = @import("std");
 const CardsMenu = @import("ui/cards_menu.zig");
 const tree_nodes = @import("player/tree/nodes.zig");
 const TreeMenu = @import("ui/tree_menu.zig");
-const vec = @import("engine").vec;
-const Vec2 = @import("engine").vec.Vec2;
+const vecmath = @import("engine").vecmath;
 const art = @import("art/art.zig");
 const overworld_file = @import("world/overworld.zig");
 const Player = @import("player/Player.zig");
@@ -489,7 +488,7 @@ fn step_player(self: *Game, input: Player.Input) Stride {
         const change: sfx.Sfx = if (self.player.morph_to == .human) .morph_out else .morph_in;
         self.sounds.insert((if (forced) k.torn else null) orelse change);
         const me = self.player.sprite();
-        const mid = Vec2{ me.x + art.tile_px / 2, me.y + art.tile_px };
+        const mid = @Vector(2, f32){ me.x + art.tile_px / 2, me.y + art.tile_px };
         Particles.burst_off(self, .tuft, mid, overworld_file.bottom(me), 10, 0.8);
     }
     if (self.player.mode != .morph) {
@@ -529,7 +528,7 @@ fn step_weapons(self: *Game) void {
     const charging = self.player.move == .charge;
     if (self.blade_was_out and blade == null and pounce and !charging) {
         const f = self.player.feet();
-        const paws = Vec2{ f[0] + f[2] / 2, f[1] + f[3] + 1 };
+        const paws = @Vector(2, f32){ f[0] + f[2] / 2, f[1] + f[3] + 1 };
         Particles.kick_up_ground(self, paws, 0, std.math.pi, 4);
         self.parts.burst(.clod, paws, 1, 5, 1.3, 1.3);
         if (k.landing) |c| self.cue(.thud, c, 0);
@@ -637,7 +636,8 @@ pub fn near_well(self: *const Game) bool {
     for (self.overworld.interactable_pos, self.overworld.interactable_kind) |p, k| {
         if (k != .well) continue;
         const r = overworld_file.interactable_foot(k, p);
-        if (vec.dist2(feet, vec.middle(r)) <= well_reach_px * well_reach_px) return true;
+        const to_well = feet - vecmath.middle(r);
+        if (@reduce(.Add, to_well * to_well) <= well_reach_px * well_reach_px) return true;
     }
     return false;
 }
@@ -674,7 +674,7 @@ pub fn blade_look(self: *const Game) art.sword.BladeLook {
 
 fn ledge_hop(self: *Game) void {
     const f = self.player.feet();
-    const below = Vec2{ f[0] + f[2] / 2, f[1] + f[3] + 1 };
+    const below = @Vector(2, f32){ f[0] + f[2] / 2, f[1] + f[3] + 1 };
     const i = overworld_file.tile_index(below);
     if (!self.overworld.ledge[i]) return;
     const ty: f32 = @floatFromInt(i / overworld_file.w);
@@ -702,19 +702,19 @@ fn hazards(self: *Game) void {
     if (self.player.invulnerable()) return;
     const f = self.player.feet();
     for (self.overworld.hazards) |r| {
-        if (!vec.overlaps(f, r)) continue;
+        if (!vecmath.overlaps(f, r)) continue;
         self.hurt(1, .{ r[0] + r[2] / 2, r[1] + r[3] / 2 });
         return;
     }
 }
 
 // a mob's hit aimed at the player: a worn perk may take it instead
-pub fn mob_hit(self: *Game, half_hearts: u8, from: Vec2) void {
+pub fn mob_hit(self: *Game, half_hearts: u8, from: @Vector(2, f32)) void {
     if (Worn.soaks(self, from)) return;
     self.hurt(half_hearts, from);
 }
 
-pub fn hurt(self: *Game, half_hearts: u8, from: Vec2) void {
+pub fn hurt(self: *Game, half_hearts: u8, from: @Vector(2, f32)) void {
     const middle = self.player.feet_middle();
     const struck = health_rules.hit(self.vitals.health, half_hearts);
     self.vitals.health = struck.left;
@@ -725,8 +725,8 @@ pub fn hurt(self: *Game, half_hearts: u8, from: Vec2) void {
     const last = self.vitals.health > 0 and self.vitals.health <= last_heart;
     if (last) if (k.hurt_last) |l| self.put(l, sfx.full, 0, 0);
     const away = middle - from;
-    const len: Vec2 = @splat(@max(vec.len(away), 0.01));
-    self.player.knock = vec.scale(away / len, hurt_knock_speed);
+    const len: @Vector(2, f32) = @splat(@max(vecmath.len(away), 0.01));
+    self.player.knock = vecmath.scale(away / len, hurt_knock_speed);
     Worn.knocked(self);
     if (self.player.armored()) {
         self.player.knock = .{ 0, 0 };

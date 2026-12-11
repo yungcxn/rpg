@@ -193,7 +193,7 @@ const behind_player = 0.01;
 fn add_afterimages(sorted: *Sorted, game: *const Game, draw_t: f32, feet_key: f32) void {
     const player = &game.player;
     if (player.form != .cyborg) return;
-    var found: [Player.trail_ticks / Player.trail_gap]@import("engine").vec.Vec2 = undefined;
+    var found: [Player.trail_ticks / Player.trail_gap]@Vector(2, f32) = undefined;
     const w = art.cyborg.afterimage_w;
     const centered = @as(f32, @floatFromInt(w - 1)) * tile_px / 2;
     for (player.afterimages(&found, draw_t), 0..) |was, i| {

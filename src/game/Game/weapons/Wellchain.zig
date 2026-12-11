@@ -2,8 +2,7 @@
 // kb/design/weapons.txt Well Chain moves
 
 const std = @import("std");
-const vec = @import("engine").vec;
-const Vec2 = @import("engine").vec.Vec2;
+const vecmath = @import("engine").vecmath;
 const art = @import("../../art/art.zig");
 const combat = @import("../../fight/combat.zig");
 const wellchain = @import("../../fight/weapons/wellchain.zig");
@@ -57,15 +56,15 @@ fn aim(game: *Game, line: [4]f32) void {
     w.* = .{ .stop = game.player.spec().reach };
     for (0..game.mobs.n) |i| {
         const body = game.mobs.body_of(i);
-        if (!game.mobs.alive(i) or !vec.overlaps(line, body)) continue;
+        if (!game.mobs.alive(i) or !vecmath.overlaps(line, body)) continue;
         nearer(game, .{ .mob = @intCast(i) }, body, 1);
     }
     const dummy = Dummy.body(game.overworld.dummy);
-    if (vec.overlaps(line, dummy)) nearer(game, .dummy, dummy, 1);
+    if (vecmath.overlaps(line, dummy)) nearer(game, .dummy, dummy, 1);
     for (game.overworld.obj_pos, game.overworld.obj_kind, 0..) |at, kind, i| {
         if (kind == .bush or game.progress.gone.isSet(i)) continue;
         const box = Hits.object_box(at);
-        if (vec.overlaps(line, box)) nearer(game, .{ .object = @intCast(i) }, box, -1);
+        if (vecmath.overlaps(line, box)) nearer(game, .{ .object = @intCast(i) }, box, -1);
     }
 }
 
@@ -143,7 +142,7 @@ fn swing_round(game: *Game, i: u8) void {
         @as(f32, @floatFromInt(s.active));
     const turn = start + std.math.tau * @min(share, 1);
     const feet = p.feet_middle();
-    const to = Vec2{ feet[0] + @cos(turn) * swing_px, feet[1] + @sin(turn) * swing_px };
+    const to = @Vector(2, f32){ feet[0] + @cos(turn) * swing_px, feet[1] + @sin(turn) * swing_px };
     const r = &game.mobs;
     r.reel_to(i, to, most_step, swing_steps, reeled_stagger, &game.solid);
     strike_near(game, i, s.damage);
@@ -174,7 +173,7 @@ fn strike_near(game: *Game, i: u8, harm: u8) void {
     const body = r.body_of(i);
     for (0..r.n) |j| {
         if (j == i or game.well.struck.isSet(j) or !r.alive(j)) continue;
-        if (!vec.overlaps(body, r.body_of(j))) continue;
+        if (!vecmath.overlaps(body, r.body_of(j))) continue;
         game.well.struck.set(j);
         Hits.mob_blow(game, j, harm, r.middle(i), Hits.crack_sparks);
         game.play_at(.mob_clash, r.middle(j)[0]);
@@ -268,7 +267,7 @@ fn leap(game: *Game) void {
 
 /// where the game holds the hook, past the move's own frames: the cast's line tip as it flies,
 /// the reeled catch, the big thing the leap rides to, the slam's ring; null: the frame's own
-pub fn head(game: *const Game) ?Vec2 {
+pub fn head(game: *const Game) ?@Vector(2, f32) {
     const p = &game.player;
     if (p.fighter() != .wellchain or p.mode != .attack) return null;
     const s = p.spec();
@@ -280,21 +279,21 @@ pub fn head(game: *const Game) ?Vec2 {
             hold.middle(game)
         else
             null,
-        .charged => if (ticks >= s.windup) vec.middle(p.reach_box(s)) else null,
+        .charged => if (ticks >= s.windup) vecmath.middle(p.reach_box(s)) else null,
         .heavy2 => if (swinging(game)) |i| game.mobs.middle(i) else null,
         else => null,
     };
 }
 
 // the far end of the cast's line this tick, across its middle
-fn line_tip(game: *const Game) Vec2 {
+fn line_tip(game: *const Game) @Vector(2, f32) {
     const p = &game.player;
     const s = p.spec();
     const flown: f32 = @floatFromInt((p.mode_ticks - s.windup + 1) * wellchain.cast_speed);
     var short = s;
     short.reach = @min(flown, game.well.stop);
     const b = p.reach_box(short);
-    const mid = vec.middle(b);
+    const mid = vecmath.middle(b);
     return switch (p.dir) {
         .right => .{ b[0] + b[2], mid[1] },
         .left => .{ b[0], mid[1] },
@@ -304,7 +303,7 @@ fn line_tip(game: *const Game) Vec2 {
 }
 
 // the reeled catch: a mob where it is dragged, a pot in its flight
-fn caught_at(game: *const Game, hold: Target) Vec2 {
+fn caught_at(game: *const Game, hold: Target) @Vector(2, f32) {
     return switch (hold) {
         .object => {
             const shot = game.carry.shot orelse return game.player.feet_middle();
@@ -316,7 +315,7 @@ fn caught_at(game: *const Game, hold: Target) Vec2 {
 
 // the hook lands far ahead: the ground kicks up in a ring, clods, a jolt
 fn slam(game: *Game, box: [4]f32) void {
-    const at = vec.middle(box);
+    const at = vecmath.middle(box);
     Particles.kick_up_ground(game, at, 0, std.math.pi * 2, 10);
     game.parts.burst(.clod, at, 1, 8, 1.6, 1.4);
     game.play_at(.wellchain_slam_land, at[0]);
@@ -410,7 +409,7 @@ test "wellchain: the whirl hits all around the feet, behind too" {
     g.player.mode = .attack;
     g.player.mode_ticks = combat.spec(.wellchain, .whirl).windup;
     const box = g.player.sword_box().?;
-    try t.expect(vec.overlaps(box, g.mobs.body_of(0)));
+    try t.expect(vecmath.overlaps(box, g.mobs.body_of(0)));
 }
 
 test "wellchain: the slam lands far ahead, not at the feet" {
@@ -419,11 +418,11 @@ test "wellchain: the slam lands far ahead, not at the feet" {
     g.player.mode = .attack;
     g.player.mode_ticks = combat.spec(.wellchain, .charged).windup;
     const box = g.player.sword_box().?;
-    try t.expect(!vec.overlaps(box, g.mobs.body_of(0)));
+    try t.expect(!vecmath.overlaps(box, g.mobs.body_of(0)));
     try t.expect(box[0] > g.player.feet()[0] + 20);
 }
 
-fn below(g: *Game, kind: overworld.Object, tiles: f32) Vec2 {
+fn below(g: *Game, kind: overworld.Object, tiles: f32) @Vector(2, f32) {
     g.mobs.n = 0;
     g.player.weapon = .wellchain;
     const i = std.mem.indexOfScalar(overworld.Object, g.overworld.obj_kind, kind).?;
@@ -479,7 +478,7 @@ test "wellchain: light held after the third whirls on, the stick walks it, stami
 
 test "wellchain: the hook the game holds flies out along the line, then rides the catch in" {
     var g = wellchain_game(.grazer, 44);
-    try t.expectEqual(@as(?Vec2, null), head(&g));
+    try t.expectEqual(@as(?@Vector(2, f32), null), head(&g));
     hold_heavy(&g);
     var last: f32 = g.player.feet_middle()[0];
     var flew = false;
