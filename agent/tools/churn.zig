@@ -12,6 +12,9 @@ const min_blob = 30;
 
 pub const Rect = struct { x: u32, y: u32, w: u32, h: u32 };
 
+// FIXME: Frame (rgba packed into u32) is one more image type beside png.Rgba and Grid, crop is a
+// copy of the art tools' region cut, median of perf.zig's, and blobs is a flood fill like
+// tools/art/grade.zig clusters and raster/structure.zig islands: one of each the tools share
 pub const Frame = struct {
     w: u32,
     h: u32,

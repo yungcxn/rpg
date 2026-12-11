@@ -14,6 +14,9 @@ const scene_dir = "tests/perf";
 const baseline_path = "tests/perf/baseline.txt";
 const default_runs = 3;
 
+// FIXME: the part names are src/game/dev/perf.zig Part again by hand (a renamed part makes every
+// line "no perf line"), and limit_of picks by string compare: the Part enum plus gpu and cpu, a
+// limit per entry in one table
 pub const metrics = [_][]const u8{
     "player", "robots", "particles", "ambience", "world", "scene", "overlay", "submit",
     "audio",  "gpu",    "cpu",
@@ -80,6 +83,8 @@ pub fn format_numbers(w: *Io.Writer, n: Numbers) !void {
 
 const BaseLine = struct { mode: []const u8, scene: []const u8, n: Numbers };
 
+// FIXME: prints "perf " + rest into a 256 byte buffer to reuse parse_line (a long line silently
+// fails): parse_line takes the pairs text, both callers pass it
 pub fn parse_baseline_line(line: []const u8) ?BaseLine {
     var it = std.mem.tokenizeScalar(u8, line, ' ');
     const mode = it.next() orelse return null;
@@ -91,6 +96,8 @@ pub fn parse_baseline_line(line: []const u8) ?BaseLine {
 
 const Ran = struct { ok: bool, text: []const u8 };
 
+// FIXME: split a command string on spaces, run, join stdout and stderr: gate.zig run, decls.zig
+// and same_frame.zig run_ctl do it again: one runner the tools share
 fn run_text(io: Io, gpa: std.mem.Allocator, cmd: []const u8) !Ran {
     var argv: std.ArrayList([]const u8) = .empty;
     var it = std.mem.tokenizeScalar(u8, cmd, ' ');
@@ -121,6 +128,8 @@ fn scenes(io: Io, gpa: std.mem.Allocator) ![]const []const u8 {
     return names.items;
 }
 
+// FIXME: main is 100 lines holding the arg loop, the runs, check and bless inline: a function per
+// verb reads as the usage line does
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const gpa = init.arena.allocator();

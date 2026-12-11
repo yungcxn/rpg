@@ -1,4 +1,6 @@
 //! film strips of animation frames: onion skin and the frames on grass at 2x and 1x
+// FIXME: two things: the film strip render (px film) and the grade report (px grade only): the
+// report goes to px/grade.zig, which already calls it
 
 const std = @import("std");
 const png = @import("png");
@@ -27,6 +29,9 @@ fn cell(
     return px;
 }
 
+// FIXME: a seventh canvas (tools/FIXME.txt: one Grid with its drawing ops); blit takes nine
+// args with two optional layers as modes, and cell() copies the previous frame again for
+// every column: cut each cell once per row
 const Canvas = struct {
     img: png.Rgba,
 

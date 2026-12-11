@@ -1,4 +1,6 @@
 //! First frame of a gif as rgba (the reference sheets are gifs); a transparent index is alpha 0.
+// FIXME: a codec in agent/tools while png.zig sits in tools/: both into the one image module
+// (root FIXME.txt) with churn.zig read_image's pick by extension
 const std = @import("std");
 const png = @import("png");
 

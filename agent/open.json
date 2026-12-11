@@ -129,7 +129,7 @@
         {
           "id": "cx-scan-tools",
           "title": "scan agent/tools/ without px and raster: write its FIXMEs",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "weigh speed by how often a tool runs"
           ]

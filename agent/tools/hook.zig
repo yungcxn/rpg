@@ -18,6 +18,8 @@ const work = @import("work.zig");
 const nagged_path = ".zig-cache/agent-gate-nagged";
 const done_tail = 5;
 const board_port = 47320;
+// FIXME: the port is written three times (board_port, inside board_url, in the server argv):
+// format both from board_port
 const board_url = "http://127.0.0.1:47320/board/index.html";
 // the board's server compiles on a cold cache: wait this long for it before giving up
 const board_wait_ms = 20_000;
@@ -60,6 +62,8 @@ pub fn main(init: std.process.Init) !void {
     const input = try std.json.parseFromSliceLeaky(Input, arena, raw, .{
         .ignore_unknown_fields = true,
     });
+    // FIXME: start is a function, post and stop are 30 lines inline in main: one function each,
+    // main only dispatches
     if (std.mem.eql(u8, args[1], "post")) {
         const ms = input.duration_ms orelse return;
         if (input.tool_input.run_in_background or input.tool_input.command.len == 0) return;
@@ -77,6 +81,7 @@ pub fn main(init: std.process.Init) !void {
             std.process.exit(2);
         }
         if (!try code_changed(io, arena)) return;
+        // FIXME: gate.zig hex_fingerprint again: make that one pub
         const fp = try gate.fingerprint(io, arena, root);
         var hex: [16]u8 = undefined;
         _ = try std.fmt.bufPrint(&hex, "{x:0>16}", .{fp});
@@ -118,6 +123,8 @@ fn is_heavy(name: []const u8) bool {
     return false;
 }
 
+// FIXME: this test and "hook input parses the fields" (std.json with ignore_unknown_fields)
+// check a list membership and std: they prove nothing the hook's runs do not, cut both
 test "builds, blender and the game share the cpu, the shell does not" {
     try std.testing.expect(is_heavy("zig") and is_heavy("blender") and is_heavy("rpg"));
     try std.testing.expect(!is_heavy("bash") and !is_heavy("hook"));
@@ -192,6 +199,7 @@ fn clip(text: []const u8, n: usize) []const u8 {
     return text[0..end];
 }
 
+// FIXME: gate.zig tail again (that one trims the final newline): one tail both import
 // the last n lines of a text that ends in a newline
 fn tail(text: []const u8, n: usize) []const u8 {
     var seen: usize = 0;
@@ -208,6 +216,8 @@ test "tail keeps the last lines" {
     try std.testing.expectEqualStrings("a\nb\n", tail("a\nb\n", 5));
 }
 
+// FIXME: stale_pages and unlisted_page walk the same dir with the same filter: one function
+// returning the unlisted pages, start prints them all, stop takes the first
 // review pages no open.json entry names: answered or stale, they go (playbooks/review.txt)
 fn stale_pages(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !void {
     const open = work.load(work.Open, io, gpa, root, work.open_path) catch return;
@@ -235,6 +245,8 @@ fn unlisted_page(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !?[]const u8 {
     return null;
 }
 
+// FIXME: the listen clips are written among the review pages and excused here by name: they
+// move out of agent/pages with the listen tool (tests/FIXME.txt) and the special case goes
 // listen/ is the clip dir zig build listen writes (tests/listen.zig), never a page
 fn listed(open: work.Open, page: []const u8) bool {
     if (std.mem.eql(u8, page, "listen")) return true;

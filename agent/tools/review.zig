@@ -1,4 +1,7 @@
 //! review: a local page server for the user's visual choices
+// FIXME: named review, it serves the board and every page (the hook and README call it the
+// board): a name for what it is (pages or board_server); the comment's first sentence repeats
+// the //! line
 
 // review: a local server for the board and the review pages (playbooks/review.txt). Serves
 // one dir on 127.0.0.1 only (a path ending in / lists its subdirs); a post to <path>/answer
@@ -7,6 +10,8 @@
 const std = @import("std");
 const Io = std.Io;
 
+// FIXME: every caller passes 47320 (hook.zig board_port): the default is a second port no one
+// uses; one port constant the hook imports
 const default_port = 47321;
 const max_body = 4096;
 
@@ -29,6 +34,8 @@ pub fn main(init: std.process.Init) !void {
     }
 }
 
+// FIXME: a refusal (status plus .keep_alive = false) is spelled out ten times here and
+// in send_file and list: one refuse(req, status)
 fn serve(io: Io, dir: Io.Dir, stream: Io.net.Stream) !void {
     var in_buf: [8192]u8 = undefined;
     var out_buf: [8192]u8 = undefined;
@@ -251,6 +258,7 @@ test "only files inside the page dir" {
     try t.expect(page_path("x") == null);
 }
 
+// FIXME: a lookup table tested entry by entry: proves the table, cut
 test "mime by extension" {
     try std.testing.expectEqualStrings("image/png", mime("a/b.png"));
     try std.testing.expectEqualStrings("application/octet-stream", mime("a"));

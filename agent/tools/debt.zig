@@ -1,5 +1,6 @@
 //! debt: slow runtimes noted as tech debt against per command budgets
 
+// FIXME: the comment's first sentence repeats the //! line
 // debt: slow runtimes as tech debt. Budgets per command prefix in agent/budgets.json; a run
 // over its budget updates its entry in agent/debt.json (work.zig types) in place. Used by
 // gate.zig and hook.zig.
@@ -9,6 +10,7 @@ const Io = std.Io;
 const work = @import("work.zig");
 
 const BudgetLine = work.BudgetLine;
+// FIXME: a second fallback beside budgets.json's "*" line (also 30): one place says the default
 const default_budget = 30.0;
 
 pub fn main(init: std.process.Init) !void {
@@ -65,6 +67,8 @@ pub fn budget_for_compound(budgets: []const BudgetLine, cmd: []const u8) Budget 
     return b;
 }
 
+// FIXME: looped walks lines, splits on &;| and unwraps exactly as budget_for_compound does: one
+// part iterator both use
 /// A shell loop runs its body many times on purpose, flock waits on a lock: either total is no
 /// single runtime.
 fn looped(cmd: []const u8) bool {
@@ -103,6 +107,8 @@ fn first_words(s: []const u8, n: usize) []const u8 {
     return s;
 }
 
+// FIXME: core has no caller but a test (budget_for_compound already skips cd parts): cut it
+// and the test line
 /// Drops leading `cd <dir> &&` parts so the command itself is matched.
 pub fn core(cmd: []const u8) []const u8 {
     var c = std.mem.trim(u8, cmd, " \n");

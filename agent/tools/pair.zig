@@ -4,6 +4,8 @@ const std = @import("std");
 const png = @import("png");
 const image_file = @import("art").image_file;
 
+// FIXME: a strip of equal cells is modelled three times: Strip here, churn.zig grid_frames and
+// film.zig cell(); Rect is churn.zig's Rect again: one strip and rect type the art tools share
 pub const Strip = struct {
     img: png.Rgba,
     cw: u32,
@@ -197,6 +199,8 @@ pub fn pair(gpa: std.mem.Allocator, tabs: []const Tab, base: Base) !png.Rgba {
     return img;
 }
 
+// FIXME: the diff (Rect, Change, changes, run_diff) is a second command inside the pair file:
+// its own file, or name the file for both (critic pictures and diffs)
 pub const Rect = struct { x: u32, y: u32, w: u32, h: u32 };
 
 pub const Change = struct { changed: u32 = 0, outside: u32 = 0, box: ?Rect = null };

@@ -1,4 +1,9 @@
 //! draws seeded flower and grass patches as glyph grids
+// FIXME: a grid tool with its own main and build step (zig build flora) beside px, which holds
+// every other grid command in one table: patch, spikes, bend and front become px commands
+// FIXME: Grid.px holds glyph indices everywhere else, here glyph letters: read_grid is
+// Grid.parse again with letters kept, set() one more canvas, Rng one more hand rolled
+// generator (the one hash thread): use Grid.parse, Grid.print and the shared ones
 
 const std = @import("std");
 
