@@ -1,5 +1,5 @@
-debug view (src/game/dev/debug.zig; F3, shift+F3 cycles the layers, ctl debug
-[on|off|all|actors|world]; the code says the layers, colors and cost)
+debug-view: knowledge, the debug view (src/game/dev/debug.zig; F3, shift+F3 cycles the layers,
+ctl debug [on|off|all|actors|world]; the code says the layers, colors and cost)
 
 The user (2026-12-03): "a debug key where boxes and whatnot are drawn for me and you to know
 e.g. field of detection of certain enemies or state". Details were left to the agent.

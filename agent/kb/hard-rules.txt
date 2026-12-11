@@ -1,4 +1,5 @@
-hard rules: read first at every task; a decision, idea or option breaking one is left out.
+hard-rules: decisions, read first at every task; a decision, idea or option breaking one is
+left out.
 The decisions per system are in kb/design/<system>.txt (dev game sound combat weapons forms world
 ui): the user's decisions that still hold, dated, in their words where they matter; the code says
 the rest. A later decision replaces the one it overrides, never both. Challenge suggestions that

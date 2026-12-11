@@ -1,3 +1,0 @@
-FIXME: rounds/leopard.txt is a 457 line history of nine rounds (lane dirs, sizes, gone scratch):
-cut to what the next leopard round needs (what was tried and why it failed, the verdicts live in
-taste.txt)

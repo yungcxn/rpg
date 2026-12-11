@@ -1,127 +1,38 @@
-ui: verdicts, measurements and rules behind the ui (the code says the cells, windows, motion
-and wrap: art/font.zig, ui/text.zig, ui/text/fit.zig, view/ui/lettering.zig, audio/speakers.zig;
-proofs/Proofs/Wrap.lean)
+ui: knowledge, the measurements and rules behind the ui (decisions: design/ui.txt; the code says
+the cells, windows, motion and wrap: art/font.zig, ui/text.zig, ui/text/fit.zig, ui/Bag.zig,
+view/ui/, audio/speakers.zig; proofs/Proofs/Wrap.lean)
 
-sources
-- agent/reference holds sprite sheets only, no ui rips (checked 2026-12-03); the snes rpg
-  recollections (8x8 borders, 2-3 color dialogue fonts, ff6 window colors) are memory,
-  unverified. Concept pages: 2026-12-03-ui (picked: font b, the plate, the motion).
-- art sources agent/workfiles/art/ui: font_b.txt, font_b_bold.txt (bold glyphs redrawn where the
-  computed bold closed counters). The window, cursor, pad and hud cells live in
-  assets/sheet.png only (the txt cell sources were deleted 2026-12-06, nothing read them); the
-  font metrics are art/hud.zig's. zig build px -- font bakes a face as cells; every face
-  rebakes to its sheet row bit for bit.
+sources: agent/reference has no ui rips (2026-12-03); snes rpg recollections (8x8 borders, 2-3
+color dialogue fonts) are memory, unverified. Font art: agent/workfiles/art/ui font_b.txt and
+font_b_bold.txt (bold redrawn where the computed bold closed counters); zig build px -- font
+bakes a face to its sheet row bit for bit. Window, cursor, pad and hud cells live in the sheet.
 
-our frame
-- Renderer.fit: view 320x180 at 1920x1080 (scale 6), never under 320 wide, up to 420x180 and
-  240 rows. 180 rows / snes 224 = 0.80: an 8 px snes text row is 6.4 px here.
-- ui = screen sprites: whole 16x16 sheet cells at any px position, no clip rect, no alpha,
-  no recolor. So every style and color of a glyph is its own cell, fades are checker dither or
-  palette steps, a window of any size is overlapping pieces.
-- 16 colors, no alpha: transitions are geometry (unroll, slide, glide), palette swaps (glint,
-  flash) and checker dither, never fades.
-- ui sprites (scene.max_ui 960; 929 measured 2026-12-07 with the dish's 3 full row page): 2026-12-03
-  at 768 on the trial merge of lane font2: 751 with keys, 648 with pad glyphs; 2026-12-06 the bag
-  alone drew 351 with the hud 119 at 240 wide (the one grid not re-measured, its test holds it);
-  talk and menu together stay the most (the bag excludes both).
+our frame:
+- view 320x180 at scale 6, never under 320 wide, up to 420x180 (240 rows); 180 / snes 224 =
+  0.80: an 8 px snes text row is 6.4 px here.
+- ui = screen sprites: whole 16x16 cells anywhere, no clip, no alpha, no recolor: every style
+  and color of a glyph is its own cell, a window of any size is overlapping pieces, and
+  transitions are geometry (unroll, slide, glide), palette swaps and checker dither, never fades.
+- the ui sprite budget (scene.max_ui) is set by talk and menu together (929 measured 2026-12-07
+  with the dish's 3 row page); the bag excludes both; windows.zig tests hold it.
 
-the font (the user's verdicts, lane font2, 2026-12-03)
-- the user on the built ui: the font "not readable", too "eingequetscht"; four candidates
-  (A spacing, B wider, C taller, D both), the user: "c: taller letters": cap 7, x-height 5,
-  line 12 then 10 after round 2 (12 left 2 px between a descender's shadow and the next row's
-  cap, 11 leaves 1), word gap 3 to 4, bold redrawn, cursive its own shear line (at most 2 px past
-  the box so the wrap model's slant holds).
-- x-height 4 cannot hold three horizontal strokes with gaps (stroke gap stroke gap stroke is
-  5 rows): e a s g z ran together; x-height 5 can. m5x7 (managore.itch.io/m5x7) has x-height
-  5, ascender 7, descender 2. One more px of x-height turns a 10 px font from barely
-  decodable to fairly readable; light px on dark look bigger than dark on light (compuphase.
-  com/scrnfont.htm).
-- a 1 px letter gap with the ink shadow down right: the shadow fills the gap on light ground;
-  on the navy plate it holds. Gild text (bold shapes) must be set at the bold widths or every
-  letter touches the next.
-- at scale 4-6 a 7 px cap is 28-42 screen px: legibility is shape distinctness at 1 art px.
-  A 4 px cap was rejected on paper: E F P R B 8 and S 5 collide in 4 rows.
-- dialogue speed: the preview's 3, +9, +18 ticks was too slow for the user (2026-12-03);
-  people 2, +6, +12 (30 letters a second), common range 30-60 a second.
-- pad glyph colors: purple for the square (pink had no contrast on sky).
-- round 2 (2026-12-05): ink plates with a tin rim and wine hairline, talk 316 wide; the hud
-  without plates, ink ground shadows under weapon and item (two rows; one row since 2026-12-06,
-  below).
+the font (cap 7, x-height 5, line 10, the user's verdicts in taste.txt):
+- x-height 4 cannot hold three horizontal strokes with gaps (5 rows): e a s g z ran together. A
+  4 px cap collides E F P R B 8 and S 5. One more px of x-height turns a 10 px font from barely
+  decodable to readable; light on dark looks bigger (compuphase.com/scrnfont.htm). m5x7 has
+  x-height 5, ascender 7, descender 2.
+- line 12 left 2 px between a descender's shadow and the next cap, 11 leaves 1, 10 picked.
+  Cursive leans at most 2 px past its box so the wrap model's slant holds.
+- a 1 px letter gap with the shadow down right: the shadow fills the gap on light ground, holds
+  on the navy plate. Bold text is set at the bold widths or every letter touches the next.
+- dialogue speed 2, +6, +12 ticks (30 letters a second; common range 30-60); 3 was too slow.
+- pad glyph square in purple (pink had no contrast on sky).
 
-text fit rules (lane text-fit, 2026-12-05; src/game/ui/text/fit.zig is the one routine)
-- measure text in the face it draws in (plain gild draws bold widths: text.bold_px); never a
-  guessed inset: place it from the art's measured inner edges (art/menu/tree.zig board_text_x,
-  board_name_y, plate.rim); no glyph width is hard coded, so a new face rebakes every limit.
-- an overflow is a compile error (fit.require); edge = 1 px margin between any drawn px
-  (shadow included) and the box edge; player/cards/info.zig margin_waivers lists the names that
-  cannot keep it, a test checks each still needs it.
-- every plate screen has a golden image; a test pins the widest possible line inside.
-- also routed (lane ui-2b): the hud toast and stack digits, tab labels (hud.zig, windows.zig
-  comptime blocks). Card plate and folio seeds derive from art/menu/cards.zig (belt, pocket,
-  plate sizes); the plate rims seed from tile_px. Featherweight's name breaks without a hyphen (the
-  hyphenated line is 1-2 px wider than its plate, a test pins it): a debt line.
-- not routed yet: the tree menu's boxes and art/menu/tree.zig (lane tree-bud).
-
-bag and hud as built 2026-12-06
-- bag (lane hud-bag 2026-12-06, lift and drop; lane ui-bag one grid): 268x108; a hands row on
-  top (Left hand 3 slots, Right hand the owned classes in cycle order, marks under them:
-  empty, filled, in hand), a rule, one item grid 8 x 3 under it (the kept left items, then the
-  food stacks: a place per left item and per food stack, items.bag_slots 19), slots 2 px apart
-  (pitch 18), a stack's digit in its slot's lower right corner over the icon; the item line
-  beside the grid (name gild, about wrapped at comptime to 98 px, where: "Left hand, slot 2",
-  "Right hand, 4th"). No headings over the grid, no key footer (the user 2026-12-06: the key
-  hints in the bag were ugly; the controls menu lists "Bag: lift, drop"). Page
-  2026-12-06-ui-bag: a 6 x 3 (18 places, 232 wide) or b 8 x 3 (24, 268 wide), b built.
-  Places and lift and drop: src/game/ui/Bag.zig (walked whole in its test).
-  Decisions there: Esc / options in the bag is its back key (put back, else close), so the
-  controls menu no longer opens over the bag; a drop is refused only on the wrong row (the grid
-  always has room); a lifted thing draws 4 px over the cursor.
-- hud (one row since 2026-12-06, lane hud-bag): hearts pitch 13, bars 3 px after, the left
-  hand, the right hand's sign (only in a form that holds the right hand: not the wolf, not the
-  cyborg), the card minis (a comptime check keeps them right of the hearts); the row top 2 px
-  above the margin, toast and hint under it at y 24. Comptime checks: the row at 8 hearts and the
-  200 vessel inside 320, windows inside 320x160, the talk window on every width 320-420 (ui
-  sprites: "our frame" above).
-
-decisions moved from design.txt (2026-12-06 cut), dated, verbatim:
-- m5 ui picks (the user 2026-12-03, review 2026-12-03-ui: "font b, and proposal is nice"):
-  font b (mixed case, caps 6 px, lowercase 4 px, variable width) for text, font a (caps 5
-  px) for labels, keys and counts; the plate frame with a label on its top edge, keycaps
-  in the controls menu, the bag grid with a cursor and an item line; motion (open 10+2
-  ticks, close 6, cursor glide 5, page turn 2+6); hud (stamina lag trail, empty flash,
-  hearts flash and chip); dialogue (letters drop in, machine static resolves, punctuation
-  pauses). Taken with it: use acts on the bag's selected item, talk timing changes.
-- m5 font, corrected (the user 2026-12-03): font b only, for everything (text, labels,
-  keys, counts), no font a; plus an animated cursive style and an animated bold of font b
-  for emphasis (markup in the strings). Overrides the font a part of "m5 ui picks".
-- hud weapon sign (the user 2026-12-03, asked in chat, agent pick): a small weapon icon by
-  the hearts and stamina, a short flip when the class swaps; lane ui-build builds it.
-- ui round 1 verdicts (the user 2026-12-05, page ui-look; the three window looks rejected):
-  the hearts keep their design, a bit smaller; the bars a bit thinner (not much) and on no
-  plate or widget; the weapon and held item part a new design; the talk window much wider
-  and a bit lower, never touching the screen's left, right or bottom edge; the text a middle
-  way between font b (cap 7) and face f (cap 6): font b's letters (the agent's reading of
-  "the font of above") restyled to fit better, the line gaps a bit tighter. Cards: the
-  images fit; Homesick breaks (Home- sick); Running on Fumes renamed Don't Stop; the
-  constant kind's blue edge is dull: other colors offered. Gold names always gild (a fix).
-- ui round 2 picks (the user 2026-12-05, page ui-look-2): the hud b (stacked, bare on the
-  world, ink ground shadows) laid out as two rows: the hearts and the bars beside them in one
-  row, the weapon, the held item (with its count) and the worn card minis in the next (the
-  agent's reading of "sword and card"); the hearts the step smaller (11x10, same design: the
-  user's earlier "scale down a bit"); the bars 1 px thinner, no plate. The face take 2: font
-  b at cap 7, x-height 5, T V Y narrowed 5 to 3, word space 2, line 10. The talk window 316
-  wide, 2 px from the left, right and bottom edges, ink and tin plates (round 1's b) for
-  every window. The constant cards' edge navy (navy, wine, ink); the minis' rim follows.
-- ui and cards answers (the user 2026-12-05, chat): the card name plate 2 px wider (the
-  margin waivers go); the pause menu draws over the hud corner (no problem); the gold name
-  plate 1 px taller (2 px between two name rows); taking a card off: the reverse tug (pulls
-  out, a beat, flies back to its pocket in a small arc with one flip, about 14 ticks, crinkle
-  then card_snap); the gold card whole bright gold with sparkle pixels (cards round 2), its
-  effect still in the art; stamina vessels make the bar longer (100 to 200), and the hud
-  follows max health and max stamina from the tree. A whole new heart or vessel refills health
-  or stamina to the new max; a lone piece does not (the user 2026-12-05, Game.add_heart_piece).
-
-hands hud (2026-12-06): the right hand's sign as before; the left hand's active item at the
-old held item spot with three 4 px marks under it (empty, filled, active); a hint plate under
-the pickup toast (keycap or pad glyph plus a line): first ring, first scroll, first left
-cycle once each; the morph key without a working ring every time (the slot blinks 16 ticks).
+text fit (ui/text/fit.zig is the one routine):
+- measure in the face it draws in (gild draws bold widths: text.bold_px); place from the art's
+  measured inner edges (art/menu/tree.zig, plate.rim), never a guessed inset or a hard coded
+  glyph width, so a new face rebakes every limit.
+- an overflow is a compile error (fit.require); edge = 1 px between any drawn px (shadow
+  included) and the box; player/cards/info.zig margin_waivers names the exceptions, a test
+  checks each still needs it. Every plate screen has a golden; a test pins the widest line.
+- not routed yet: the tree menu's boxes (art/menu/tree.zig).

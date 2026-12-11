@@ -1,17 +1,12 @@
-the folder is complete (the user 2026-12-10, ~28,000 files: 52 games by site section, terraria
-and calamity by asset prefix): no full scan now; find candidates by file name (find
-agent/reference -ipath '*whip*'; game/section/sheet names say the subject), analyse only the
-picked sheets; a deep analysis of the whole folder comes later (job reference, ref-rescan).
-The catalog below covers only the 269 sheets of 2026-12-05.
-
-references: which reference sheets to study per asset (2026-12-05, crew refs-catalog-1, sonnet;
-reviewed by the main session). Study only, never copied (agent/reference/README.txt). The whole
-catalog, one line per sheet with measured size, colors, sprite box, traits and a grade A to C:
-agent/reference/catalog.txt (grep a game or a grade). 269 sheets: A 29, B 82, C 158.
+references: knowledge, which reference sheets to study per asset (study only, never copy:
+agent/reference/README.txt). The folder is complete (the user 2026-12-10, ~28,000 files: 52 games
+by site section, terraria and calamity by asset prefix): find candidates by file name (find
+agent/reference -ipath '*whip*'), analyse only the picked sheets; the deep pass is job
+ref-rescan. agent/reference/catalog.txt grades the 269 sheets of 2026-12-05 (A to C, the agent's
+judgement against taste.txt; grep a game or a grade).
 Measured: snes sprites use 7 to 20 colors each, the genre's sprites are 16 to 35 px tall (our
 player 16x32 sits in it); KI, DKC, Metal Warriors and Brutal Paws are 40 to 170 px: study their
-shading, not their size. Traits are read from 2x to 4x crops (about 30 sheets) or contact views
-(the rest). Grades are the job's judgement against taste.txt, not the user's.
+shading, not their size.
 
 picks by asset (the best 3 to 5 sheets, one reason each: what to study, never what to copy)
 
@@ -44,7 +39,7 @@ vampire (scary)
   still turns in 4 views.
 - NosferatuSheet1: pale human body in dark clothes in a 150 frame set: walk, strike, hurt, death.
 - SuperGhoulsNGhostsSheet7: 17 colors, violet beast, 6 views: few colors on a scary winged body.
-- (weak set: no real vampire sheet exists in the folder, see gaps.)
+- (2026-12-05 set: no real vampire sheet; search the full folder by name.)
 
 cyborg
 - MegaManXSheet15 (Zero): hair as a 3 frame loop, plates on a 30x40 body, dash streak, 16 colors;
@@ -89,7 +84,7 @@ old world machines as mobs
   kite: DiddyKongQuestSheet16 (wing flap rows), MegaManX3Sheet3 (rotor in 4 views),
     ChronoTriggerSheet7 and 11 (flap frames), MegaManXSheet14 (wing dive).
   pigeonhole: the same bird sheets (DiddyKongQuestSheet16, ChronoTriggerSheet11,
-    KirbySuperStarSheet10); I do not know the pigeonhole's design, so these are only for the flap.
+    KirbySuperStarSheet10), for the flap only.
 
 houses
 - Zelda3Sheet3: plank roofs as 2 tone rows, arched doors, small windows, dark outline; the user
@@ -100,8 +95,9 @@ houses
 - ChronoTriggerSheet1: tiny town roofs from far (the only town view): roof mass and blue shade.
 
 trees and flora
-- none good (see gaps). Nearest: CT 21 (flower faced plants, B), EarthBoundSheet4 (a round green
-  bush monster, 3 step leaf shading), MegaManX2Sheet2 (vines, C), SuperMetroidSheet7 (plants, B).
+- none in the 2026-12-05 set; search the full folder. Nearest: CT 21 (flower faced plants, B),
+  EarthBoundSheet4 (a round green bush monster, 3 step leaf shading), MegaManX2Sheet2 (vines, C),
+  SuperMetroidSheet7 (plants, B).
 
 Shears (the user 2026-12-10, all four): seiken-densetsu-3/playable-characters/Hawkeye.png (quick
 dagger slashes, both arms on a small three quarter body in 4 facings), secret-of-mana/enemies/
@@ -145,36 +141,3 @@ effects (slashes, particles, light)
 - TerranigmaSheet4: long blue slash streaks and flame columns on a 3/4 hero.
 - ZombiesAteMyNeighborsSheet1: smoke puffs in 3 sizes and a hot core burst; also
   ChronoTriggerSheet47, 48, 79 for white crescent arcs, MegaManX3Sheet5 for a pink fan.
-
-gaps (no sheet serves well; the fetcher reads nes-snes-sprites.com; page names below are my guesses
-from fetch.py's naming, not checked, no network in this job)
-- ui: windows, hud, cards, fonts. The site gives sprites, not menus. Better: manual saves (like
-  earthbound) of menus from chrono trigger, secret of mana (ring menu), final fantasy 6, super mario
-  rpg.
-- terrain and tilesets: grass, sand road, pond, cliffs, tree tiles. Sprite rips skip tilesets.
-  Candidates on the site: Soul Blazer (SoulBlazer.html, top down action rpg, towns, fields), Secret
-  of Mana map tiles (not on a sprite page), Link to the Past tiles (not on a sprite page); the
-  user's own tiles stay the base.
-- trees and flora as props (not monsters): same sources; a painted forest at 16 colors from a game
-  with a big tree (secret of mana's mana tree art, terranigma title) would serve the skill tree
-  menu.
-- skill tree menu: one painted tree with a sky. No sheet. Source idea: terranigma and secret of
-  mana tree and world map art, a manual save.
-- vampire: no real vampire sheet. Super Castlevania IV (SuperCastlevaniaIV.html), Castlevania
-  Dracula X (CastlevaniaDraculaX.html), Castlevania Bloodlines is Genesis (not on the site).
-- werewolf second source: Castlevania games (the werewolf in Super Castlevania IV and Dracula X),
-  Zombies Ate My Neighbors has werewolf enemies in other sheets than the one fetched (the page may
-  list more sheets than Sheet1).
-- collie and other dogs, wolves: Secret of Evermore (SecretofEvermore.html, a dog form), Soul
-  Blazer.
-- ruins and old tech at top down scale: Secret of Evermore (future city), Shadowrun SNES
-  (Shadowrun.html), Chrono Trigger future tiles (not sprite pages). Chrono sheets 25 and 26 are the
-  only close ones.
-- houses with interiors at 16 colors: only Zelda3Sheet3; Earthbound sheets 1 and 6 partly. Soul
-  Blazer and Illusion of Gaia towns would add more.
-- empty folders: seiken-densetsu-3, zelda-links-awakening-dx, zelda-minish-cap; fetch.py has no
-  entry for them (they were made by hand). The site is NES and SNES: Seiken Densetsu 3 is a SNES
-  game (SeikenDensetsu3.html is my guess; a Japanese only title, may be listed as Secret of Mana 2
-  or Trials of Mana), Link's Awakening DX is Game Boy Color and Minish Cap is GBA, probably not on
-  the site.
-

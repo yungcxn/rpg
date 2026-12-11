@@ -1,60 +1,39 @@
-testing: findings and measurements (research 2026-12-01; the setup is built: tests/, README)
+testing: knowledge, findings and measurements behind the test setup (tests/, README)
 
-findings
-- motion.txt flake (solved 2026-12-02): no gpu sync hazard (sync validation on). The script's
-  pause landed after 0-3 ticks, so the first standing probe sometimes caught a small robot's
-  walk cycle, which brings pixels back like a flicker. Fix: rpg --paused (ctl --launch passes
-  it, a script starts at tick 0); the standing spot moved to 38,34 with no creature in view.
-- lavapipe (mesa 26.0.5) with VK_EXT_headless_surface renders with no window, gpu or focus:
-  VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json.
-- validation layers 1.4.341: sync validation and gpu-av are there.
-- zig 0.17.1 fuzzer: std.testing.fuzz; zig build test runs only corpus + empty input (free);
-  zig build test --fuzz=200K is a bounded run. Compile bugs were reported on 0.16 (codeberg
-  ziglang/zig issue 35303): try once before relying on it.
+setup facts:
+- lavapipe (mesa 26.0.5) with VK_EXT_headless_surface renders with no window, gpu or focus
+  (VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json); two runs give equal frames, so goldens
+  match exactly (as skia gold and mesa ci on llvmpipe); LP_NUM_THREADS=2 keeps the load low.
+- validation layers 1.4.341 have sync validation and gpu-av.
+- zig 0.17.1 fuzzer: std.testing.fuzz; zig build test runs corpus + empty input only, --fuzz=200K
+  a bounded run. Compile bugs were reported on 0.16 (codeberg ziglang/zig 35303): try first.
 - Mixer.mix(out) is pure and beds are seeded: the mix renders offline, no alsa.
+- "failed command: .../test" with exit 0: zig 0.17.1 Run.zig sets it before a test binary runs
+  and never clears it; printed for any step with stderr. Not a failure.
+- rpg --paused (ctl --launch passes it) starts a script at tick 0: a late pause let a standing
+  probe catch a mob's walk cycle (the motion.txt flake).
+- captures (engine/dev/capture.zig): 7-11 kb each, uncompressed (git zlibs them); replay ~1 s.
+  An image red with the capture same is a renderer change (cloud_cover 0.66 -> 0.6: 16 image
+  fails, replay red), a capture diff a game change (run_speed: capture differs, replay green).
+  The window fit and the Config images come from the build (view and asset hashes), not replay.
 
-sound checks (meter.zig; the thresholds are what cost time to find)
-- click = 1 ms block max |first diff| > 300 and > 3x the max of blocks +-5 ms (a median
-  fails: pulses under 250 hz edge under half the blocks; buzz edges hit 2.3x, real cuts
-  3-44x); goertzel note / semitone >= 8 (talk 30 ms: 18, the rest 128+).
-- pulse pairs: a block whose largest rise and fall are within 2/3 of each other and >= 2
-  frames apart is a narrow pulse, held against +-10 blocks (trains down to 100 hz); a lone
-  pulse, a 1 sample spike and a bipolar train cut mid pulse still click. creak went 5 clicks to
-  0 and joined the sfx test; morph_in 5, thunder 4, thunder_near 20 unchanged (lone noise
-  steps, not pairs).
-- lufs (bs.1770, tech.ebu.ch tech3341): k weighting from the analog prototype as libebur128
-  (at 48 khz the itu table to 1e-8, a unit test); 400 ms blocks per 100 ms, 0.1 lu bins,
-  relative gate resolved to a bin. At 32 khz: shelf b 1.5111778995687646 -2.464889413360141
-  1.0416332735222955, a -1.5390450962506403 0.626966855981559; high pass b 1 -2 1, a
-  -1.9850896689886883 0.9851453206695515. A 1 khz stereo sine at -23 / -33 dbfs reads
-  -22.98 / -32.98.
-- runner.zig writes "loudness place= hour= weather= lufs=" per stretch where the player
-  stood still >= 3 s, +-0.5 lu; cost: the scenario test binary 1.8 to 2.0 s (debug), zig build
-  test wall 13.7 to 13.8 s. No scenario clips; the ambience tour mixes at -32.5 db rms, -13.0
-  db peak (+-1 db feature goldens).
-- bed balance (ambience tour, 2026-12-02): noon field -32.3, forest -27.8, pond -29.9,
-  cliff -30.3, relics -28.5, night field -29.6, night rain -23.9 lufs (later passes: audio.txt).
-- built 2026-12-01 on the user's "proceed" (the agent's ranked picks 3, 2, then 1: record, snapshots
-  and determinism, then offline audio checks, then headless goldens). Exact image match (chromium
-  skia gold's default; mesa ci compares exact checksums on llvmpipe): two lavapipe runs gave equal
-  frames, all seven live tests passed headless, validation clean; LP_NUM_THREADS=2 keeps the load
-  low.
-- captures (engine/dev/capture.zig): 18 goldens 6.9 to 10.8 kb, 139 kb raw (gzip 2.1 kb each, git
-  stores zlib): no compression in the format. Replay 1.0 to 1.4 s with the ctl build check.
-  Proofs: light_fragment cloud_cover 0.66 to 0.6 gave 16 image fails, all capture same, replay
-  16 of 18 red; Player run_speed 1.75 to 1.8 gave 3 image fails with capture differs (cam,
-  sprites, lights) and replay green. Limits: the window fit and the Config images come from
-  the build (checked by the view and asset hashes), not replayed.
-- tiers: test (seconds), test-golden (lavapipe images + hashes, < 1 min), live (real gpu,
-  smoke only), fuzz and syncval opt-in and bounded. Flakes: report without gating, an owner
-  line in open.json, dump seed, commit, scenario and frame on failure.
-- "failed command: .../test" with exit 0 (test-flake-1, 2026-12-06): zig 0.17.1 Run.zig sets the
-  failed command before a test binary runs and never clears it on success; Maker prints it for any
-  step with stderr (px NotPng, explore walk counts). Not a failure; a real one fails the step.
-- mob walk sizes (ReleaseSafe explorer, tests/walks.zig, 2026-12-03): grazer 73962 states 0.4 s;
-  hp 10 poise 3 rest 90 on its 166 timer states 351k 4.2 s, on 350 timer states 946k 12.6 s (242
-  MB queue): states ~ timers x hp x (1 + (poise - 1) x rest), so rows need the refill abstraction;
-  crab 2759 states 64 ms (rest and hp pinned), collie alone 1039, banger 5459, tripod 42982.
-- mob homes kept out of the listen clips: the tripod at 51,52 (48,45 sat in sight of the cliff
-  listen spot 42,47); the banger at 86,18 (at 62,19 its bangs leaked into the listen clips and the
-  clear places loudness test failed).
+sound checks (engine/dev/meter.zig; the thresholds cost time to find):
+- click = a 1 ms block's max |first diff| > 300 and > 3x the max of the blocks +-5 ms (a median
+  fails: pulses under 250 hz edge under half the blocks; buzz edges hit 2.3x, real cuts 3-44x).
+  goertzel note / semitone >= 8 (talk 30 ms: 18, the rest 128+).
+- pulse pairs: a block whose largest rise and fall are within 2/3 of each other and >= 2 frames
+  apart is a narrow pulse, held against +-10 blocks (trains down to 100 hz); a lone pulse, a 1
+  sample spike and a train cut mid pulse still click.
+- lufs (bs.1770, tech3341): k weighting from the analog prototype as libebur128 (48 khz matches
+  the itu table to 1e-8); 400 ms blocks per 100 ms, 0.1 lu bins, relative gate to a bin. At 32
+  khz: shelf b 1.5111778995687646 -2.464889413360141 1.0416332735222955, a -1.5390450962506403
+  0.626966855981559; high pass b 1 -2 1, a -1.9850896689886883 0.9851453206695515. A 1 khz
+  stereo sine at -23 / -33 dbfs reads -22.98 / -32.98.
+- the sim runner writes "loudness place= hour= weather= lufs=" per stretch the player stood
+  still >= 3 s, +-0.5 lu (bed levels: sound.txt).
+
+walks (ReleaseSafe explorer, 2026-12-03): states ~ timers x hp x (1 + (poise - 1) x rest), so
+rows need the refill abstraction (hp 10 poise 3 rest 90: 351k states 4.2 s on 166 timer states,
+946k 12.6 s and 242 MB on 350); grazer 74k 0.4 s, crab 2.8k, collie 1k, banger 5.5k, tripod 43k.
+mob homes stay out of the listen spots' sight: the tripod at 51,52, the banger at 86,18 (nearer
+ones leaked into the clips and failed the clear places loudness test).
