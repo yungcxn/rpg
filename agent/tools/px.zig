@@ -225,11 +225,11 @@ const commands = [_]Command{
         \\frame `frame hand <x> <y> ang <deg> [len <px>] [style <weapon>|beam1-3] [smear
         \\<cx> <cy> <r> <from> <to> <thick>] [streak <px>]
         \\[from <u>] [edge <1|-1>] [fist <x> <y>] x2`: a weapon draws in its level's look
-        \\(art/blade_looks.zig: blade, its smear along the tip's arc, a stab's band), a beam row by
-        \\row (`draw.blade`); a frame without a hand has no blade; `rake <cx> <cy> <r> <from> <to>
-        \\<thick> <gap> <stagger> <glyphs> [erode]`: three claw marks (`draw.rake`, the wolf's
+        \\(art/blade/looks.zig: blade, its smear along the tip's arc, a stab's band), a beam row by
+        \\row (`saber.blade`); a frame without a hand has no blade; `rake <cx> <cy> <r> <from> <to>
+        \\<thick> <gap> <stagger> <glyphs> [erode]`: three claw marks (`paint.rake`, the wolf's
         \\claws; erode: the share gone from each mark's tail, for the fading frame); `glint <x>
-        \\<y>`: a hit glint (`draw.glint`), after the rakes
+        \\<y>`: a hit glint (`paint.glint`), after the rakes
         ,
         .run = blade.blade_command,
     },
@@ -414,7 +414,6 @@ test {
     _ = @import("raster.zig");
     _ = @import("pair.zig");
     _ = @import("churn.zig");
-    _ = @import("gif.zig");
     _ = Ctx;
     _ = Sheet;
     _ = @import("px/args.zig");

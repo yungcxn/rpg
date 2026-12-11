@@ -3,12 +3,13 @@
 // usage: menu <menu.png> <menu.bin>
 const std = @import("std");
 const sheet = @import("sheet.zig");
+const image = @import("image");
 
 pub fn main(init: std.process.Init) !void {
     const argv = try init.minimal.args.toSlice(init.arena.allocator());
     if (argv.len != 3) return error.Usage;
     const gpa = init.gpa;
-    const img = try sheet.load(init.io, gpa, argv[1]);
+    const img = try image.file.read_png(init.io, gpa, argv[1]);
     defer gpa.free(img.px);
     const colors = sheet.pack_colors(gpa, img) catch |err| {
         std.log.err("{s}: {s}", .{ argv[1], @errorName(err) });
@@ -21,7 +22,7 @@ pub fn main(init: std.process.Init) !void {
 test "the menu atlas is in the palette and fits a sprite" {
     const gpa = std.testing.allocator;
     const bytes = @embedFile("menu_png");
-    const img = try @import("png.zig").decode(gpa, bytes);
+    const img = try image.png.decode(gpa, bytes);
     defer gpa.free(img.px);
     const colors = try sheet.pack_colors(gpa, img);
     defer gpa.free(colors.texels);

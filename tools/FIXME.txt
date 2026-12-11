@@ -1,17 +1,4 @@
-FIXME: the top mixes build steps (derive ink menu sfx sheet spots world), build.zig helpers
-(build_spirv, cdep_transl) and libs (blob png): a build/ folder for the two helpers makes the top
-read as one file per build step; cdep_transl is an abbreviation (cdep_transl.zig FIXME)
-FIXME: art/cards.zig + art/cards/ and art/elevate.zig are used only by derive.zig, yet sit in the
-art lib agent/tools share: move them to derive/ beside afterimages.zig and bladepack.zig
-FIXME: the art lib also holds what no bake uses: grade.zig (px and tests/grades.zig only),
-draw.zig rotate, smear and outline (px commands only): the lib is what bakes and px share, the
-rest moves to agent/tools/px; cli.zig (command line helpers, also the blade spec parser's) is
-not art either
-FIXME: blade.zig, blade_looks.zig (1641 lines), blade_hits.zig and draw.zig's beam sabers are
-one subject over four files: blade.zig + blade/ per the x/ rule (blade_looks.zig FIXME)
-FIXME: tile_px = 16 is written in Grid.zig, sheet.zig, derive/afterimages.zig (tile), cards.zig
-(bare 16) and src/game/art: one constant every tool imports
 FIXME: an inked box (min and max of the non clear px) is computed four times: ink.zig bake,
-derive/afterimages.zig ink_box, derive/bladepack.zig inked_box (by tiles), art/grade.zig frame;
-and a bounds checked pixel canvas six times (Grid, cards/Canvas, draw put, blade_looks set,
-blade_hits Pen, agent/tools/px/page/Canvas): one Grid with its drawing ops
+derive/afterimages.zig ink_box, derive/blade_pack.zig inked_box (by tiles), art/grade.zig frame;
+and a bounds checked pixel canvas five times (Grid put and pixel, derive/cards/Canvas, blade/
+paint set and get, blade/Pen, agent/tools/px/page/Canvas): one Grid with its drawing ops (cx-code)

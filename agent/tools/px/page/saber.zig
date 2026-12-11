@@ -1,7 +1,7 @@
 //! Wren form's strip frames
 
 const std = @import("std");
-const draw = @import("art").draw;
+const saber = @import("art").blade.saber;
 const Grid = @import("art").Grid;
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
@@ -32,7 +32,7 @@ pub fn ease_out(ease: Ease, p: f64) f64 {
 }
 
 const Level = struct {
-    style: draw.Style,
+    style: saber.Style,
     len: usize,
     stop: usize,
     ignite: usize,
@@ -161,7 +161,7 @@ fn timeline(lv: Level, move: Move) [frames]Pose {
 
 const Phase = struct { hand: [2]f64, deg: f64 };
 
-// FIXME: tools/art/overlay.zig turn again
+// FIXME: tools/art/blade/overlay.zig turn again
 fn turn(from: f64, to: f64) f64 {
     return @mod(to - from + 540, 360) - 180;
 }
@@ -186,7 +186,7 @@ fn phases(rig: Rig, cx: f64) [5]Phase {
 }
 
 fn reach(lv: Level, len: usize) f64 {
-    return draw.tip(.{ .hand = .{ 0, 0 }, .deg = 0, .len = len, .style = lv.style }) + 1;
+    return saber.tip(.{ .hand = .{ 0, 0 }, .deg = 0, .len = len, .style = lv.style }) + 1;
 }
 
 fn floored(hand: [2]f64, deg_in: f64, length: f64) f64 {
@@ -208,7 +208,7 @@ fn beam(env: Env, cv: Canvas, lv: Level, hand: [2]f64, deg: f64, len: usize) !vo
     const px = try env.arena.alloc(u8, cv.w * cv.h);
     @memset(px, 0);
     const grid: Grid = .{ .w = cv.w, .h = cv.h, .px = px };
-    draw.blade(grid, .{ .hand = hand, .deg = deg, .len = len, .style = lv.style });
+    saber.blade(grid, .{ .hand = hand, .deg = deg, .len = len, .style = lv.style });
     for (0..cv.h) |y| for (0..cv.w) |x| {
         const v = px[y * cv.w + x];
         if (f(y) > floor) continue;

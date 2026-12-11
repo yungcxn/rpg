@@ -7,15 +7,14 @@ const blade_room = @import("blade_room");
 const png = @import("png");
 const art = @import("art");
 const blade = art.blade;
-const blade_hits = art.blade_hits;
-const looks = art.blade_looks;
+const looks = art.blade.looks;
 
 comptime {
     std.debug.assert(pack.weapons == std.enums.values(looks.Weapon).len);
 }
-const overlay = art.overlay;
+const overlay = art.blade.overlay;
 const Grid = art.Grid;
-const palette_rgba = art.palette_rgba;
+const palette_rgba = @import("image").palette;
 
 const tile_px = Grid.tile_px;
 const room = overlay.cell_room;
@@ -89,7 +88,7 @@ pub fn pack_blades(
         const px = try arena.alloc(u8, pack.hit_cell_px * pack.hit_cell_px);
         @memset(px, 0);
         const grid: Grid = .{ .w = pack.hit_cell_px, .h = pack.hit_cell_px, .px = px };
-        blade_hits.draw(grid, @fromBackingInt(@intCast(weapon)), @intCast(look), @intCast(f));
+        looks.hit(grid, @fromBackingInt(@intCast(weapon)), @intCast(look), @intCast(f));
         var b = (try inked_box(arena, grid, 0, .{ hit_tiles, hit_tiles })) orelse
             return error.EmptyHit;
         b.at = .{ pack.names.len + weapon, look, 0, f };

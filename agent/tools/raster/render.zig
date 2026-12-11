@@ -37,7 +37,7 @@ const weld_depth = 5.0;
 // FIXME: 872 lines, 370 of them tests, and four of those test the material table ("house
 // materials sit after...", kite and sorter, "added later leave the older output byte equal")
 // and three the structure checks: move them beside materials.zig and structure.zig; dot,
-// length and outline below are the vector helpers and tools/art/draw.zig outline again
+// length and outline below are the vector helpers and px/grid_ops.zig outline again
 const light = [3]f32{ -0.5, -0.6, 0.75 };
 
 pub const Samples = struct {

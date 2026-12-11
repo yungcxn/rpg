@@ -4,8 +4,8 @@ const std = @import("std");
 const botany = @import("../raster/botany.zig");
 const cli = @import("art").cli;
 const Grid = @import("art").Grid;
-const image_file = @import("art").image_file;
-const palette_rgba = @import("art").palette_rgba;
+const image_file = @import("image").file;
+const palette_rgba = @import("image").palette;
 const Ctx = @import("Ctx.zig");
 
 // FIXME: raster/structure.zig is also "structure" with its own islands (on the render's parts,

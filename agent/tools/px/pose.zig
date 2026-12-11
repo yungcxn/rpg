@@ -1,16 +1,14 @@
 //! px pose: mocap pose guides from a bvh file
 
 const std = @import("std");
-const draw = @import("art").draw;
 const bvh = @import("../bvh.zig");
 const cli = @import("art").cli;
 const Grid = @import("art").Grid;
 const Ctx = @import("Ctx.zig");
-const args = @import("args.zig");
-const overlay = @import("art").overlay;
+const overlay = @import("art").blade.overlay;
 
-// FIXME: draw and args are imported and never used; the frames joined side by side below are
-// the strip join of compose.zig and tools/art/blade.zig again
+// FIXME: the frames joined side by side below are the strip join of compose.zig and
+// tools/art/blade.zig again
 const pose_height = 29;
 
 const default_min_speed = 0.8;

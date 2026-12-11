@@ -75,6 +75,12 @@ code and agent work:
   their runner (sim/ ctl/ perf/); zig build listen is a tool: tools/listen.zig, the clip files
   and scenes in tools/listen/; the grade floors in tests/grades/; every walk sim reaches in
   tests/walks/ (walk is the word, not explore).
+  tools/ (q and a 2026-12-11, cx-st-tools, confirmed): the top one file per build step
+  (cdep_transl inlined in build.zig, build_spirv is shaders.zig); the art lib is what bakes,
+  px and tests share (grade and cli stay; derive-only cards and elevate in derive/, px-only
+  draw ops in agent/tools/px); blades: blade.zig + blade/<weapon>.zig (look, blades, smears,
+  hit), blade/paint.zig, blade/saber.zig, one spelling blade_pack; images one module image
+  (tools/image.zig + image/: png gif file palette lookup) the game, bakes and px import.
   Ready means the folder and its rule (a new kind is a file there plus its Target arm), never
   empty abstraction code.
 - engine (the user 2026-12-11): src/engine is the reusable base for any 2d top down game, not
@@ -222,7 +228,7 @@ combat:
   Wren round 2026-12-08 (the user: "nice"): glow blades shaded by a darker rim on the side away
   from the light, a white hot root fading to the tint, an edge glint sliding per frame, a tip
   sparkle on contact; the fire swift's tongues rise up the screen (fire rises), its smear a
-  sickle wing of fire with teeth licking back (tools/art/blade_looks.zig).
+  sickle wing of fire with teeth licking back (tools/art/blade/wren.zig).
   The four new classes too (the user 2026-12-07, page weapon-look-4), levels a b c as drawn
   (agent/drafts/weapon-look-4): Shepherd's Reach crook, bell crook, reach; Shears split, needle,
   spring shear; Boulderhead field stone, hooped stone, millstone; Well Chain bucket hook,

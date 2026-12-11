@@ -5,8 +5,8 @@ const png = @import("png");
 const palette = @import("palette");
 const raster = @import("../raster.zig");
 const Grid = @import("art").Grid;
-const image_file = @import("art").image_file;
-const palette_rgba = @import("art").palette_rgba;
+const image_file = @import("image").file;
+const palette_rgba = @import("image").palette;
 const cli = @import("art").cli;
 const Ctx = @import("Ctx.zig");
 const args = @import("args.zig");
@@ -21,7 +21,7 @@ pub const elevation_path = "assets/elevation.png";
 pub const normals_path = "assets/normals.png";
 
 pub fn read(gpa: std.mem.Allocator, img: png.Rgba, rect: Rect) !Grid {
-    return palette_rgba.grid_of(gpa, img, .{ rect.x, rect.y, rect.w, rect.h });
+    return Grid.of_image(gpa, img, .{ rect.x, rect.y, rect.w, rect.h });
 }
 
 pub fn write(img: png.Rgba, x0: usize, y0: usize, grid: Grid) !void {

@@ -1,6 +1,7 @@
 //! a glyph grid of sheet pixels: parse, print, wrap and orphan checks
 
 const std = @import("std");
+const image = @import("image");
 
 const Grid = @This();
 
@@ -20,6 +21,42 @@ pub fn wrap(g: Grid, x: isize, y: isize) u8 {
     const wx: usize = @intCast(@mod(x, @as(isize, @intCast(g.w))));
     const wy: usize = @intCast(@mod(y, @as(isize, @intCast(g.h))));
     return g.px[wy * g.w + wx];
+}
+
+fn holds(g: Grid, point: [2]i32) bool {
+    return point[0] >= 0 and point[1] >= 0 and point[0] < g.w and point[1] < g.h;
+}
+
+/// a png region (px x, y, w, h) as palette indices
+pub fn of_image(gpa: std.mem.Allocator, img: image.Rgba, region: [4]usize) !Grid {
+    const x0, const y0, const w, const h = region;
+    if (x0 + w > img.w or y0 + h > img.h) return error.OutsideSheet;
+    const px = try gpa.alloc(u8, w * h);
+    for (0..h) |y| for (0..w) |x| {
+        px[y * w + x] = try image.palette.index_of(img.at(x0 + x, y0 + y));
+    };
+    return .{ .w = w, .h = h, .px = px };
+}
+
+/// sets a px; a point off the grid is dropped
+pub fn put(g: Grid, point: [2]i32, value: u8) void {
+    if (!g.holds(point)) return;
+    const row: usize = @intCast(point[1]);
+    const column: usize = @intCast(point[0]);
+    g.px[row * g.w + column] = value;
+}
+
+/// a px; a point off the grid reads as 255
+pub fn pixel(g: Grid, point: [2]i32) u8 {
+    if (!g.holds(point)) return std.math.maxInt(u8);
+    return g.px[@as(usize, @intCast(point[1])) * g.w + @as(usize, @intCast(point[0]))];
+}
+
+/// a coordinate to its px: halves to the even neighbour, so a mirrored shape stays mirrored
+pub fn half_even(value: f64) i32 {
+    const rounded = @round(value);
+    const even = if (@abs(value - @trunc(value)) == 0.5) 2 * @round(value / 2) else rounded;
+    return @intFromFloat(even);
 }
 
 pub fn glyph_index(c: u8) ?u8 {
@@ -144,4 +181,11 @@ test "turn: quarter turns compose, flip mirrors" {
     const f = try turned(gpa, g, .flip);
     defer gpa.free(f.px);
     try std.testing.expectEqual(@as(u8, 1), f.at(2, 0));
+}
+
+test "half_even: halves go to the even neighbour, the rest to the nearest" {
+    const want = [_][2]f64{ .{ 2.5, 2 }, .{ 3.5, 4 }, .{ -1.5, -2 }, .{ -2.5, -2 }, .{ 2.4, 2 } };
+    for (want) |case| {
+        try std.testing.expectEqual(@as(i32, @intFromFloat(case[1])), half_even(case[0]));
+    }
 }

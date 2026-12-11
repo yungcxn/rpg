@@ -371,7 +371,8 @@ pub const sword = struct {
     pub const hit_frames = blade_pack.hit_frames;
     pub const hit_cell_px = blade_pack.hit_cell_px;
 
-    /// a look's hit frame f (art/blade_hits.zig): its box and the box's offset in the hit cell
+    /// a look's hit frame f (tools/art/blade/looks.zig hit): its box and the box's offset in the
+    /// hit cell
     pub fn hit(weapon: u4, look: BladeLook, f: usize) Shown {
         const p = blade_pack.hit(weapon, look, f);
         return .{

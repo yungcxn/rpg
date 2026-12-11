@@ -2,15 +2,16 @@
 
 // beam chunks (src/game/art/base/chunk.zig), the cyborg's afterimages (derive/afterimages.zig),
 // flat normals under the rects of assets/derived.txt, the plateau stamps' elevation
-// (src/game/art/base/stamps.zig), the card binder (art/cards.zig) under the menu's drawn rows and
-// the blade pack (derive/bladepack.zig, assets/blades) under the sheet's. Each region is build
+// (src/game/art/base/stamps.zig), the card binder (derive/cards.zig) under the menu's drawn rows
+// and
+// the blade pack (derive/blade_pack.zig, assets/blades) under the sheet's. Each region is build
 // output: the drawn pngs keep it empty, a drawn px there fails the build.
 // usage: derive <sheet> <normals> <elevation> <menu> <derived.txt> <out sheet> <out normals>
 //   <out elevation> <out menu> <out blade_pack.bin> then the blade specs (blade_pack order)
 // FIXME: argv positions 1..11 must match build.zig's addArg order by hand (a swapped pair
 // writes normals into the sheet): parse the paths once into a struct with named fields
 // FIXME: four derivations inline (beam, flatten, flat_rects, the plateau elevation) while
-// afterimages and bladepack are derive/ files and cards and elevate sit in the art lib: one
+// afterimages, blade_pack, cards and elevate are derive/ files: one
 // derive/<region>.zig per derived region, derive.zig only the order and the keep_empty checks
 const std = @import("std");
 const png = @import("png");
@@ -18,10 +19,12 @@ const art = @import("art");
 const chunk = @import("chunk");
 const stamps = @import("stamps").stamps;
 const afterimages = @import("derive/afterimages.zig");
-const bladepack = @import("derive/bladepack.zig");
+const blade_pack = @import("derive/blade_pack.zig");
+const binder = @import("derive/cards.zig");
+const plateau = @import("derive/elevate.zig");
 
 const tile_px = art.Grid.tile_px;
-const palette_rgba = art.palette_rgba;
+const palette_rgba = @import("image").palette;
 const flat_normal = [4]u8{ 128, 128, 255, 1 };
 
 const Rect = struct { x: usize, y: usize, w: usize, h: usize };
@@ -67,9 +70,9 @@ pub fn main(init: std.process.Init) !void {
             try elevate(arena, sheet, elevation, stamp_rect(@field(stamps, name)));
         }
     }
-    const cards = try art.cards.draw(arena, menu);
-    const blades = try bladepack.pack_blades(arena, io, sheet.w, sheet.h, argv[11..]);
-    const full = try bladepack.under(arena, sheet, blades.img);
+    const cards = try binder.draw(arena, menu);
+    const blades = try blade_pack.pack_blades(arena, io, sheet.w, sheet.h, argv[11..]);
+    const full = try blade_pack.under(arena, sheet, blades.img);
 
     try cwd.writeFile(io, .{ .sub_path = argv[10], .data = blades.bin });
     for ([_]png.Rgba{ full, normals, elevation, cards }, argv[6..10]) |img, path| {
@@ -133,8 +136,8 @@ fn flatten(sheet: png.Rgba, normals: png.Rgba, r: Rect) void {
 }
 
 fn elevate(arena: std.mem.Allocator, sheet: png.Rgba, map: png.Rgba, r: Rect) !void {
-    const grid = try palette_rgba.grid_of(arena, sheet, .{ r.x, r.y, r.w, r.h });
-    const result = try art.elevate.elevate(arena, grid);
+    const grid = try art.Grid.of_image(arena, sheet, .{ r.x, r.y, r.w, r.h });
+    const result = try plateau.elevate(arena, grid);
     for (0..r.h) |y| for (0..r.w) |x| {
         const v = result.lift[y * r.w + x];
         map.at(r.x + x, r.y + y).* = if (v == 0) .{ 0, 0, 0, 0 } else .{ v, 0, 0, 255 };
@@ -182,5 +185,5 @@ test "flat normals only under drawn px; a drawn px in a derived region is refuse
 
 test {
     _ = afterimages;
-    _ = bladepack;
+    _ = blade_pack;
 }

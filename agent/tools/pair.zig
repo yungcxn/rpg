@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const png = @import("png");
-const image_file = @import("art").image_file;
+const image_file = @import("image").file;
 
 // FIXME: a strip of equal cells is modelled three times: Strip here, churn.zig grid_frames and
 // film.zig cell(); Rect is churn.zig's Rect again: one strip and rect type the art tools share

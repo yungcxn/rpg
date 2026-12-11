@@ -1,7 +1,7 @@
 //! the vampire night strip with its blend frames
 
 const std = @import("std");
-const draw = @import("art").draw;
+const Grid = @import("art").Grid;
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
 const Rig = @import("Rig.zig");
@@ -38,8 +38,8 @@ pub fn dusk_shows(x: f64, y: f64, night: f64) bool {
 }
 
 fn eye_at(rig: Rig, frame: usize, cx: f64) [2]f64 {
-    const ox: f64 = @floatFromInt(draw.half_even(cx - rig.spec.center));
-    const oy: f64 = @floatFromInt(draw.half_even(ground - rig.spec.ground));
+    const ox: f64 = @floatFromInt(Grid.half_even(cx - rig.spec.center));
+    const oy: f64 = @floatFromInt(Grid.half_even(ground - rig.spec.ground));
     for (rig.frames[frame], 0..) |row, y| for (row, 0..) |glyph, x| {
         if (glyph == 'o') return .{ ox + f(x), oy + f(y) };
     };

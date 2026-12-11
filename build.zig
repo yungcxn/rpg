@@ -2,10 +2,8 @@
 
 const std = @import("std");
 
-const build_spirv = @import("tools/build_spirv.zig");
-const cdep_transl = @import("tools/cdep_transl.zig");
+const shaders = @import("tools/shaders.zig");
 const blade_pack = @import("src/game/art/base/blade_pack.zig");
-const CDependency = cdep_transl.CDependency;
 
 // FIXME: one 430 line build fn: split it into a few fns by area (art bakes, blobs, engine and
 // game modules, tool steps, tests) that return their outputs, so a step is found by name
@@ -18,8 +16,16 @@ pub fn build(b: *std.Build) void {
     const palette = b.createModule(.{
         .root_source_file = b.path("src/game/art/base/palette.zig"),
     });
-    // golden frames are png files (tools/png.zig, also the sheet and px tools' codec)
-    const png = b.createModule(.{ .root_source_file = b.path("tools/png.zig") });
+    // the png codec (golden frames, the sheet, every art tool), its own module so the game
+    // imports it without the palette; tools/image.zig adds gif, files and palette lookups
+    const png = b.createModule(.{ .root_source_file = b.path("tools/image/png.zig") });
+    const image = b.createModule(.{
+        .root_source_file = b.path("tools/image.zig"),
+        .imports = &.{
+            .{ .name = "png", .module = png },
+            .{ .name = "palette", .module = palette },
+        },
+    });
     // the blade overlay cell's room: the game's sword overlay and the blade pack share it
     const blade_room = b.createModule(.{
         .root_source_file = b.path("src/game/art/base/blade_room.zig"),
@@ -27,6 +33,7 @@ pub fn build(b: *std.Build) void {
     // the art libs (tools/art.zig) the build's bakes and the agent's tools share
     const art_imports = [_]std.Build.Module.Import{
         .{ .name = "png", .module = png },
+        .{ .name = "image", .module = image },
         .{ .name = "palette", .module = palette },
         .{ .name = "blade_room", .module = blade_room },
     };
@@ -45,6 +52,7 @@ pub fn build(b: *std.Build) void {
             .imports = &.{.{ .name = "blob", .module = blob }},
         }) },
         .{ .name = "png", .module = png },
+        .{ .name = "image", .module = image },
         .{ .name = "palette", .module = palette },
         .{ .name = "art", .module = art },
         .{ .name = "chunk", .module = chunk },
@@ -78,8 +86,10 @@ pub fn build(b: *std.Build) void {
     const normals = b.createModule(.{
         .root_source_file = b.path("src/engine/Renderer/shaders/normals.zig"),
     });
-    // FIXME: tool_imports serves only the sheet and menu bakes: name it bake_imports
-    const tool_imports = [_]std.Build.Module.Import{
+    const bake_imports = [_]std.Build.Module.Import{
+        .{ .name = "png", .module = png },
+        .{ .name = "image", .module = image },
+        .{ .name = "art", .module = art },
         .{ .name = "palette", .module = palette },
         .{ .name = "normals", .module = normals },
     };
@@ -88,7 +98,7 @@ pub fn build(b: *std.Build) void {
         .root_source_file = b.path("tools/sheet.zig"),
         .target = b.graph.host,
         .optimize = .fast,
-        .imports = &tool_imports,
+        .imports = &bake_imports,
     });
     const sheet_tool = b.addExecutable(.{ .name = "sheet", .root_module = sheet_tool_mod });
     const run_sheet = b.addRunArtifact(sheet_tool);
@@ -102,7 +112,7 @@ pub fn build(b: *std.Build) void {
         .root_source_file = b.path("tools/menu.zig"),
         .target = b.graph.host,
         .optimize = .fast,
-        .imports = &tool_imports,
+        .imports = &bake_imports,
     });
     const menu_tool = b.addExecutable(.{ .name = "menu", .root_module = menu_tool_mod });
     const run_menu = b.addRunArtifact(menu_tool);
@@ -165,13 +175,16 @@ pub fn build(b: *std.Build) void {
     const sfx_tool = b.addExecutable(.{ .name = "sfx", .root_module = sfx_tool_mod });
     const run_sfx = b.addRunArtifact(sfx_tool);
     const sfx_adpcm = run_sfx.addOutputFileArg("sfx.adpcm");
-    cdep_transl.add_cdep(b, engine, CDependency{
-        .path = "cdeps/vk_glfw.h",
-        .import_name = "c_vk_glfw",
-        .libs_to_link = &.{ "vulkan", "glfw" },
-        .link_libc = true,
-    }, target, optimize);
-    build_spirv.build(b, engine, optimize);
+    // vulkan and glfw's C headers as the engine's c_vk_glfw import
+    const vk_glfw = b.addTranslateC(.{
+        .root_source_file = b.path("cdeps/vk_glfw.h"),
+        .target = target,
+        .optimize = optimize,
+    });
+    vk_glfw.linkSystemLibrary("vulkan", .{ .needed = true });
+    vk_glfw.linkSystemLibrary("glfw", .{ .needed = true });
+    engine.addImport("c_vk_glfw", vk_glfw.createModule());
+    shaders.build(b, engine, optimize);
 
     // the skill tree's node spots: this tool parses menu_spots.txt, the game embeds its blob
     const spots_layout = b.createModule(.{
@@ -297,7 +310,7 @@ pub fn build(b: *std.Build) void {
         .root_source_file = b.path("tools/sheet.zig"),
         .target = b.graph.host,
         .optimize = optimize,
-        .imports = &tool_imports,
+        .imports = &bake_imports,
     });
     tool_tests_mod.addAnonymousImport("sheet_png", .{ .root_source_file = sheet_png });
     menu_tool_mod.addAnonymousImport("menu_png", .{ .root_source_file = menu_png });
@@ -357,7 +370,7 @@ pub fn build(b: *std.Build) void {
     run_listen.addPassthruArgs();
     run_listen.has_side_effects = true;
     b.step("listen", "Ambience clips as wav, see tools/listen.zig").dependOn(&run_listen.step);
-    // where each blade frame went in the pack (tools/derive/bladepack.zig, kb/blade-atlas.txt)
+    // where each blade frame went in the pack (tools/derive/blade_pack.zig, kb/blade-atlas.txt)
     for ([_]*std.Build.Module{ sim_host, game, sim }) |m| {
         m.addAnonymousImport("blade_pack", .{ .root_source_file = pack_bin });
     }
@@ -370,6 +383,7 @@ pub fn build(b: *std.Build) void {
         .optimize = .ReleaseFast,
         .imports = &.{
             .{ .name = "png", .module = png },
+            .{ .name = "image", .module = image },
             .{ .name = "palette", .module = palette },
             .{ .name = "art", .module = art },
         },
@@ -422,6 +436,20 @@ pub fn build(b: *std.Build) void {
     const test_mods = [_]*std.Build.Module{
         engine,
         game,
+        b.createModule(.{
+            .root_source_file = b.path("tools/image/png.zig"),
+            .target = b.graph.host,
+            .optimize = optimize,
+        }),
+        b.createModule(.{
+            .root_source_file = b.path("tools/image.zig"),
+            .target = b.graph.host,
+            .optimize = optimize,
+            .imports = &.{
+                .{ .name = "png", .module = png },
+                .{ .name = "palette", .module = palette },
+            },
+        }),
         tool_tests_mod,
         menu_tool_mod,
         blob_tests_mod,

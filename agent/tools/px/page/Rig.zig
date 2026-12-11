@@ -1,7 +1,7 @@
 //! a posed rig loaded from a spec, with its marks
 
 const std = @import("std");
-const draw = @import("art").draw;
+const Grid = @import("art").Grid;
 const Canvas = @import("Canvas.zig");
 
 const Rig = @This();
@@ -86,8 +86,8 @@ pub fn put(
         }
         rows = flipped;
     }
-    const origin_x: f64 = @floatFromInt(draw.half_even(cx - rig.spec.center));
-    const origin_y: f64 = @floatFromInt(draw.half_even(gy - rig.spec.ground));
+    const origin_x: f64 = @floatFromInt(Grid.half_even(cx - rig.spec.center));
+    const origin_y: f64 = @floatFromInt(Grid.half_even(gy - rig.spec.ground));
     canvas.sprite(rows, origin_x, origin_y, how.keep, how.recolor);
 }
 

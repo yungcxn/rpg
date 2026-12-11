@@ -1,5 +1,6 @@
 //! px churn command: parses strips, frames, sheet rects or --refs and prints pass or over
 const std = @import("std");
+const image_file = @import("image").file;
 const cli = @import("art").cli;
 const lib = @import("../churn.zig");
 const Ctx = @import("Ctx.zig");
@@ -61,7 +62,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     var frames: []const lib.Frame = undefined;
     if (rect != null and cell == null) {
         const r = rect.?;
-        const img = try lib.read_image(ctx.io, ctx.arena, files.items[0]);
+        const img = try image_file.read(ctx.io, ctx.arena, files.items[0]);
         if (list_blobs) {
             for (try lib.blobs(ctx.arena, img, r), 0..) |b, k| try out.print(
                 "blob {d}: {d},{d} {d}x{d} {d} px\n",
@@ -76,14 +77,14 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
         const x = std.mem.indexOfScalar(u8, c, 'x') orelse return error.Usage;
         const cw = try cli.number(u32, c[0..x]);
         const ch = try cli.number(u32, c[x + 1 ..]);
-        var img = try lib.read_image(ctx.io, ctx.arena, files.items[0]);
+        var img = try image_file.read(ctx.io, ctx.arena, files.items[0]);
         if (rect) |r| img = try lib.crop(ctx.arena, img, r);
         frames = try lib.grid_frames(ctx.arena, img, cw, ch);
     } else {
         const list = try ctx.arena.alloc(lib.Frame, files.items.len);
         for (list, files.items) |*f, p| f.* = try lib.whole_frame(
             ctx.arena,
-            try lib.read_image(ctx.io, ctx.arena, p),
+            try image_file.read(ctx.io, ctx.arena, p),
         );
         frames = list;
     }

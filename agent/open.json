@@ -237,8 +237,10 @@
         {
           "id": "cx-st-tools",
           "title": "tools/: build/ helpers, derive-only parts, blade/ lib, one Grid, one image module",
-          "state": "ready",
-          "notes": []
+          "state": "done",
+          "notes": [
+            "picks 2026-12-11 in kb/design.txt names (tools/ line); canvas and ink box dedup: cx-code"
+          ]
         },
         {
           "id": "cx-st-agent-tools",

@@ -6,8 +6,9 @@ const raster = @import("../raster.zig");
 const Ctx = @import("Ctx.zig");
 const cli = art.cli;
 const Grid = art.Grid;
-const overlay = art.overlay;
-const looks = art.blade_looks;
+const overlay = art.blade.overlay;
+const looks = art.blade.looks;
+const paint = art.blade.paint;
 const render = art.blade;
 // FIXME: thirteen local aliases of render.* and overlay.*: call them qualified, the body says
 // where each comes from (the same point as audio/ambience.zig's aliases)

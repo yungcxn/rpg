@@ -1,7 +1,7 @@
 //! a plateau stamp's terrain elevation from its drawn tiles (the build's derive step)
 
 const std = @import("std");
-const Grid = @import("Grid.zig");
+const Grid = @import("art").Grid;
 
 pub const Elevation = struct { lift: []u8, face: usize };
 

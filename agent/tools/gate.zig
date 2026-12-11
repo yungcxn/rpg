@@ -173,7 +173,7 @@ fn plan(
 
     var cmds: std.ArrayList([]const u8) = .empty;
     if (o.full or compiled)
-        try cmds.appendSlice(arena, &.{ if (o.full) full_build else build, decls });
+        try cmds.append(arena, if (o.full) full_build else build);
     try cmds.appendSlice(arena, &docs);
     if (o.full or menu_art) try cmds.appendSlice(arena, &structure);
     for (tool_tests) |t|
@@ -181,6 +181,8 @@ fn plan(
     const with_lean = o.proofs and (o.full or lean);
     if (with_lean) try cmds.append(arena, lake);
     const parallel = cmds.items.len;
+    // a compile time budget is measured alone: beside other steps it measured their load
+    if (o.full or compiled) try cmds.append(arena, decls);
     if (with_lean) try cmds.append(arena, vectors);
     if (app) try cmds.appendSlice(arena, &.{ golden, replay });
     if (o.perf) try cmds.append(arena, perf_check);
@@ -338,9 +340,9 @@ test "each step runs only when its inputs changed, --full runs every step" {
     const game = [_][]const u8{ "src/game/Game.zig", "agent/tools/work.zig" };
     const g = try plan(arena, &game, &.{"agent/tools/work.zig"}, o);
     try std.testing.expectEqualStrings(build, g.cmds.items[0]);
-    try std.testing.expectEqualStrings(decls, g.cmds.items[1]);
-    try std.testing.expectEqual(2 + docs.len + 1, g.parallel);
-    try std.testing.expectEqualStrings(golden, g.cmds.items[g.parallel]);
+    try std.testing.expectEqual(1 + docs.len + 1, g.parallel);
+    try std.testing.expectEqualStrings(decls, g.cmds.items[g.parallel]);
+    try std.testing.expectEqualStrings(golden, g.cmds.items[g.parallel + 1]);
 
     const art = [_][]const u8{ "assets/menu.png", "proofs/Proofs/Health.lean" };
     const a = try plan(arena, &art, &.{}, o);

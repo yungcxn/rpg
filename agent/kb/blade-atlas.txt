@@ -6,7 +6,7 @@ cell for all, stored packed; kb/design.txt blade room). Built 2026-12-07.
   old 64 px band, rows 80-143 cols 104-207, is spare now). A new weapon's specs follow the
   names (<weapon>/swing, <weapon>/<arc>, <weapon>/smear_<smear>): art/player.zig sword finds
   them by name.
-- build: tools/derive/bladepack.zig renders each spec in the blade cell (art/base/blade_room.zig),
+- build: tools/derive/blade_pack.zig renders each spec in the blade cell (art/base/blade_room.zig),
   keeps each frame's inked tiles as one box, shelf packs the boxes under sheet.png (rows 160
   on); the derive step appends the pack, tools/sheet.zig bakes colors and material (computed
   bevels; normals.png and elevation.png cover the drawn rows only). The frame table is a blob
@@ -17,13 +17,13 @@ cell for all, stored packed; kb/design.txt blade room). Built 2026-12-07.
   where the 64 px band took 6240; at 80 px the same 9 rows. Golden images pixel same through
   both steps (64 px packed, then 80 px). With 3 level looks a blade (weapon-levels 2026-12-07):
   1062 frames in 27 rows, rows 160 to 186 of 255; a look drawn the same as the first shares it.
-- levels: the pack renders every spec once a level (tools/art/blade_looks.zig: the looks ported
+- levels: the pack renders every spec once a level (tools/art/blade/<weapon>.zig: the looks ported
   from the weapon-look-1 mock; a spec's len shortens past the guard, a smear's radius
   follows the look's tip, its thick scales the depth); the game picks the look by
   Game.blade_look (the tree class's level, only on the weapon's own blade art).
-- hits: each look's 3 hit frames (tools/art/blade_hits.zig, the mockup's drawHit, span stronger) are
-  packed with the blades (Pack.hits, a 48 px cell around the contact); the game shows one
-  particle (particles.zig blade_hit, look and facing in its pick) at the meet point
+- hits: each look's 3 hit frames (tools/art/blade/<weapon>.zig hit, the mockup's drawHit, span
+  stronger) are packed with the blades (Pack.hits, a 48 px cell around the contact); the game
+  shows one particle (particles.zig blade_hit, look and facing in its pick) at the meet point
   (Particles.blade_hit, on dummy and robot hits) plus its look's bits (sparks, clods, paint,
   embers). A flipbook particle keeps the drawn hits the user picked; pure 1-2 px particles lose
   the tear, zigzag, teeth, crack and cross.
