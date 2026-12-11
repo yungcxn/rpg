@@ -8,7 +8,7 @@ const engine = @import("engine");
 const palette = @import("palette");
 const sim = @import("sim.zig");
 const art = sim.art;
-const world = sim.world;
+const overworld = sim.overworld;
 const Game = sim.Game;
 const scene = sim.scene;
 const input = sim.input;
@@ -41,7 +41,7 @@ const idle_ms = 1;
 
 var sprite_buf: [engine.frame.max_sprites]art.Sprite = undefined;
 var light_buf: [engine.frame.max_lights]art.Light = undefined;
-var block_buf: [world.max_blocks]art.Sprite = undefined;
+var block_buf: [overworld.max_blocks]art.Sprite = undefined;
 
 fn remote_view(game: *const Game, look: scene.View, view: [2]f32) control.View {
     return .{ .cam = scene.camera(scene.focus(game, look), view), .view = view };
@@ -255,7 +255,7 @@ pub fn main(init: std.process.Init) !void {
         std.process.exit(2);
     };
 
-    const map = world.overworld.map_image();
+    const map = overworld.baked.map_image();
     var renderer = Renderer.init(.{
         .title = try arena.dupeSentinel(u8, opts.title, 0),
         .io = init.io,
@@ -283,7 +283,7 @@ pub fn main(init: std.process.Init) !void {
     }
     defer if (ctl) |*c| c.deinit();
 
-    var game = Game.init(&world.overworld);
+    var game = Game.init(&overworld.baked);
     var look: scene.View = .{};
     // FIXME: the recording is four locals (rec_buf, rec_file, rec_writer, rec) plus record()
     // and a defer: a Recorder that owns its file (open, tick, command, finish) is one value
@@ -302,7 +302,7 @@ pub fn main(init: std.process.Init) !void {
         if (rec) |*r| record(&rec, r.finish(&game));
         f.close(init.io);
     };
-    const blocks = world.terrain_blocks(&world.overworld, &block_buf);
+    const blocks = overworld.terrain_blocks(&overworld.baked, &block_buf);
     var remote: control.Control = .{ .paused = opts.paused };
     var pad_reader: pad.Reader = .{};
     var reply_buf: [1024]u8 = undefined;

@@ -2,12 +2,12 @@
 
 const std = @import("std");
 const art = @import("../../art/art.zig");
-const cells = @import("../../art/drift.zig");
-const Drift = @import("../../land/Drift.zig");
+const cells = @import("../../art/clouds.zig");
+const Clouds = @import("../../world/Clouds.zig");
 const Game = @import("../../Game.zig");
 
 // each kind's patches: smoke and mist share the haze patches; scent shows to nobody
-const looks = std.EnumArray(Drift.Kind, ?cells.Look).init(.{
+const looks = std.EnumArray(Clouds.Kind, ?cells.Look).init(.{
     .smoke = .{ .first = 0, .levels = 4, .tint = .snow },
     .dust = .{ .first = 4, .levels = 3, .tint = .sand },
     .mist = .{ .first = 0, .levels = 4, .tint = .sky },
@@ -20,7 +20,7 @@ const looks = std.EnumArray(Drift.Kind, ?cells.Look).init(.{
 const faint = 1.0;
 
 pub fn draw(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
-    const d = &game.drift;
+    const d = &game.clouds;
     const frame: u8 = @intFromFloat(@floor(d.slide / cells.slide_px));
     const wolf = game.player.form == .wolf;
     const p: f32 = cells.patch_px;
@@ -31,7 +31,7 @@ pub fn draw(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usi
         while (x < cam[0] + view[0]) : (x += p) {
             const mid = [2]f32{ x + p / 2, y + p / 2 };
             if (!d.any_near(mid)) continue;
-            for (std.enums.values(Drift.Kind)) |kind| {
+            for (std.enums.values(Clouds.Kind)) |kind| {
                 const look = looks.get(kind) orelse continue;
                 if (kind == .musk and !wolf) continue;
                 const v = d.sample(kind, mid);
@@ -48,7 +48,7 @@ pub fn draw(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usi
 }
 
 fn level_of(v: f32, levels: u8) u8 {
-    const l: u8 = @intFromFloat(@ceil(v * @as(f32, @floatFromInt(levels)) / Drift.most));
+    const l: u8 = @intFromFloat(@ceil(v * @as(f32, @floatFromInt(levels)) / Clouds.most));
     return std.math.clamp(l, 1, levels);
 }
 
@@ -60,7 +60,7 @@ fn tinted(s: art.Sprite, color: @import("palette").Color) art.Sprite {
     return out;
 }
 
-const world_mod = @import("../../land/world.zig");
+const overworld = @import("../../world/overworld.zig");
 
 fn drawn(g: *const Game, buf: []art.Sprite) []art.Sprite {
     const at = g.player.feet_middle();
@@ -76,14 +76,14 @@ fn count_tint(list: []const art.Sprite, color: @import("palette").Color) usize {
 
 test "each cloud kind draws flat patches in its own tint; scent never, musk only to the wolf" {
     const t = std.testing;
-    var g = Game.init_plain(&world_mod.overworld);
-    g.drift = .{};
+    var g = Game.init_plain(&overworld.baked);
+    g.clouds = .{};
     const me = g.player.feet_middle();
-    const open: world_mod.Solid = @splat(false);
+    const open: overworld.Solid = @splat(false);
     var buf: [1024]art.Sprite = undefined;
-    for (std.enums.values(Drift.Kind)) |kind| {
-        g.drift = .{};
-        g.drift.add(&open, kind, .{ me[0] + 32, me[1] }, Drift.most);
+    for (std.enums.values(Clouds.Kind)) |kind| {
+        g.clouds = .{};
+        g.clouds.add(&open, kind, .{ me[0] + 32, me[1] }, Clouds.most);
         g.player.form = .human;
         const list = drawn(&g, &buf);
         const look = looks.get(kind) orelse {
@@ -103,16 +103,16 @@ test "each cloud kind draws flat patches in its own tint; scent never, musk only
 
 test "a thick cloud draws its thickest patch at the middle, thinner ones at the rim" {
     const t = std.testing;
-    try t.expectEqual(@as(u8, 4), level_of(Drift.most, 4));
+    try t.expectEqual(@as(u8, 4), level_of(Clouds.most, 4));
     try t.expectEqual(@as(u8, 1), level_of(faint, 4));
-    try t.expectEqual(@as(u8, 2), level_of(Drift.smoked_at, 4));
-    try t.expectEqual(@as(u8, 3), level_of(Drift.most, 3));
+    try t.expectEqual(@as(u8, 2), level_of(Clouds.smoked_at, 4));
+    try t.expectEqual(@as(u8, 3), level_of(Clouds.most, 3));
 }
 
-const Source = struct { kind: Drift.Kind, amount: u4, ticks: u32, most: usize };
+const Source = struct { kind: Clouds.Kind, amount: u4, ticks: u32, most: usize };
 
 // drawn 8 px patches of a kind round `at` (the view's rule: the sampled density at least faint)
-fn footprint(d: *const Drift, kind: Drift.Kind, at: [2]f32) usize {
+fn footprint(d: *const Clouds, kind: Clouds.Kind, at: [2]f32) usize {
     const p: f32 = cells.patch_px;
     var n: usize = 0;
     var y = @floor((at[1] - 160) / p) * p;
@@ -128,8 +128,8 @@ fn footprint(d: *const Drift, kind: Drift.Kind, at: [2]f32) usize {
 // the user 2026-12-09: "smaller ... less ground but dont reduce too much"; measured before the
 // cut (patches at most): cut chaff 16, arc smoke 7, bang dust 12, a mist step's trail 49
 test "a single source's cloud covers little ground, calm or windy, and still shows" {
-    const open: world_mod.Solid = @splat(false);
-    const bodies: Drift.Bodies = .empty;
+    const open: overworld.Solid = @splat(false);
+    const bodies: Clouds.Bodies = .empty;
     const at = [2]f32{ 40 * 16 + 8, 30 * 16 + 8 };
     const sources = [_]Source{
         .{ .kind = .chaff, .amount = 7, .ticks = 1, .most = 12 },
@@ -139,7 +139,7 @@ test "a single source's cloud covers little ground, calm or windy, and still sho
         .{ .kind = .mist, .amount = 2, .ticks = 12, .most = 32 },
     };
     for (sources) |s| for ([_]f32{ 1, 2 }) |strength| {
-        var d: Drift = .{};
+        var d: Clouds = .{};
         var most: usize = 0;
         for (1..481) |tick| {
             const trail = [2]f32{ at[0] - @as(f32, @floatFromInt(tick)) * 3, at[1] };

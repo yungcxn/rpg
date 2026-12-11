@@ -1,4 +1,4 @@
-//! sheet cells of the clouds: 8 px dither patches (agent/workfiles/art/drift/clouds.txt)
+//! sheet cells of the clouds: 8 px dither patches (agent/workfiles/art/clouds.txt)
 
 const palette = @import("palette");
 const cell = @import("engine").cell.cell;

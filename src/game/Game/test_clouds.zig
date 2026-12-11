@@ -2,16 +2,16 @@
 
 const std = @import("std");
 const t = std.testing;
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const mobs_mod = @import("../entities/mobs/Mobs.zig");
-const Drift = @import("../land/Drift.zig");
+const clouds_mod = @import("../world/Clouds.zig");
 const Game = @import("../Game.zig");
 const Clouds = @import("Clouds.zig");
 const util = @import("test_util.zig");
 
 const Mobs = mobs_mod.Mobs;
 const home = [2]f32{ 400, 400 };
-const open_ground: world_mod.Solid = @splat(false);
+const open_ground: overworld.Solid = @splat(false);
 
 fn lone(kind: mobs_mod.Kind) Mobs {
     var r = Mobs.init(&.{home}, &.{kind});
@@ -20,7 +20,7 @@ fn lone(kind: mobs_mod.Kind) Mobs {
 }
 
 // one patrol tick with the target `dx` px east of the mob's middle, in the given air
-fn patrol_once(kind: mobs_mod.Kind, dx: f32, own: Drift.Air, target: Drift.Air) struct {
+fn patrol_once(kind: mobs_mod.Kind, dx: f32, own: clouds_mod.Air, target: clouds_mod.Air) struct {
     state: mobs_mod.State,
     event: ?mobs_mod.Event,
 } {
@@ -32,8 +32,8 @@ fn patrol_once(kind: mobs_mod.Kind, dx: f32, own: Drift.Air, target: Drift.Air) 
     return .{ .state = r.state[0], .event = e };
 }
 
-const smoked: Drift.Air = .{ .smoked = true };
-const tracked: Drift.Air = .{ .tracked = true };
+const smoked: clouds_mod.Air = .{ .smoked = true };
+const tracked: clouds_mod.Air = .{ .tracked = true };
 
 // FIXME: the first four tests (smoke, scent, tracked chase, chaff on a lock) drive a lone
 // Mobs in given air and never touch Game: they are the mobs' senses tests and belong
@@ -98,21 +98,21 @@ fn lock_miss(chaff: u4, ticks: u32) f32 {
 
 test "chaff scatters a counting tripod's lock round the target; clear air holds it on" {
     try t.expectEqual(@as(f32, 0), lock_miss(0, 60));
-    try t.expectEqual(@as(f32, 0), lock_miss(Drift.chaffed_at - 1, 60));
-    const thick = lock_miss(Drift.most, 60);
+    try t.expectEqual(@as(f32, 0), lock_miss(clouds_mod.chaffed_at - 1, 60));
+    const thick = lock_miss(clouds_mod.most, 60);
     try t.expect(thick > 8);
-    try t.expect(thick <= Drift.most * 2 * 2);
+    try t.expect(thick <= clouds_mod.most * 2 * 2);
     var r = lone(.grazer);
-    r.air[0] = .{ .chaff = Drift.most };
+    r.air[0] = .{ .chaff = clouds_mod.most };
     try t.expect(!r.chaffed(0));
 }
 
 // a tile of tall plants with open ground round it
 fn tall_tile() [2]f32 {
-    const world = &world_mod.overworld;
+    const world = &overworld.baked;
     for (world.tall, 0..) |plant, i| if (plant != .none and !world.cover[i]) {
-        const tx: f32 = @floatFromInt(i % world_mod.w);
-        const ty: f32 = @floatFromInt(i / world_mod.w);
+        const tx: f32 = @floatFromInt(i % overworld.w);
+        const ty: f32 = @floatFromInt(i / overworld.w);
         return .{ tx * 16 + 8, ty * 16 + 8 };
     };
     unreachable;
@@ -121,25 +121,25 @@ fn tall_tile() [2]f32 {
 test "the Hedgecutter through tall plants throws chaff and a whisk; other blades do not" {
     const at = tall_tile();
     const box = [4]f32{ at[0] - 4, at[1] - 4, 8, 8 };
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     g.player.weapon = .bridgebreaker;
     Clouds.cut(&g, box);
-    try t.expectEqual(@as(u4, 0), g.drift.density_at(.chaff, at));
+    try t.expectEqual(@as(u4, 0), g.clouds.density_at(.chaff, at));
     g.player.weapon = .hedgecutter;
     Clouds.cut(&g, box);
-    try t.expect(g.drift.density_at(.chaff, at) >= Drift.chaffed_at);
+    try t.expect(g.clouds.density_at(.chaff, at) >= clouds_mod.chaffed_at);
     try t.expect(g.sounds.contains(.chaff_whisk));
 }
 
 test "every body breathes: scent under the player, musk under a nose, none under a mob" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     g.weather_forced = .{};
-    for (0..Drift.step_ticks * 4) |_| g.step(.empty);
-    try t.expect(g.drift.density_at(.scent, g.player.feet_middle()) > 0);
+    for (0..clouds_mod.step_ticks * 4) |_| g.step(.empty);
+    try t.expect(g.clouds.density_at(.scent, g.player.feet_middle()) > 0);
     var nosed: usize = 0;
     for (0..g.mobs.n) |i| {
         const nose = g.mobs.row(i).senses.nose;
-        const musk = g.drift.density_at(.musk, g.mobs.feet(i));
+        const musk = g.clouds.density_at(.musk, g.mobs.feet(i));
         if (nose) nosed += @intFromBool(musk > 0) else try t.expectEqual(@as(u4, 0), musk);
     }
     try t.expect(nosed > 0);
@@ -150,7 +150,7 @@ const Step = struct { reach: f32, mist: u4 };
 // how far a vampire's mist step carries it with the stick `dir` in a windy spell, the mist
 // it leaves
 fn mist_step(dir: input_dir, start: u32) Step {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     g.weather_forced = .{ .kind = .windy, .strength = 1 };
     g.player.form = .vampire;
     g.tick = start;
@@ -161,7 +161,7 @@ fn mist_step(dir: input_dir, start: u32) Step {
     g.step(acts);
     var mist: u4 = 0;
     while (g.player.mode == .roll) {
-        mist = @max(mist, g.drift.density_at(.mist, g.player.feet_middle()));
+        mist = @max(mist, g.clouds.density_at(.mist, g.player.feet_middle()));
         g.step(util.press(dir));
     }
     return .{ .reach = @abs(g.player.feet_middle()[0] - was[0]), .mist = mist };
@@ -170,11 +170,11 @@ const input_dir = @import("../player/input.zig").Action;
 
 // the middle of a run of 16 open tiles in a row
 fn open_spot() [2]f32 {
-    const world = &world_mod.overworld;
-    for (8..world_mod.h - 8) |ty| {
+    const world = &overworld.baked;
+    for (8..overworld.h - 8) |ty| {
         var run: usize = 0;
-        for (8..world_mod.w - 8) |tx| {
-            run = if (world.solid[ty * world_mod.w + tx]) 0 else run + 1;
+        for (8..overworld.w - 8) |tx| {
+            run = if (world.solid[ty * overworld.w + tx]) 0 else run + 1;
             if (run == 16) return .{ @floatFromInt((tx - 8) * 16), @floatFromInt(ty * 16) };
         }
     }
@@ -196,18 +196,18 @@ test "the mist step rides the wind: far downwind (west), short upwind, and leave
 }
 
 test "the bang blows its cone clear and leaves a dust front at its far edge" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     const i = for (0..g.mobs.n) |k| {
         if (g.mobs.kind[k] == .banger) break k;
     } else return error.NoBanger;
     const m = g.mobs.middle(i);
     const c = g.mobs.blasters.cone(i);
     const inside = [2]f32{ m[0] + c[0] * 32, m[1] + c[1] * 32 };
-    Clouds.puff(&g, .smoke, inside, Drift.most);
-    try t.expect(g.drift.density_at(.smoke, inside) > 0);
+    Clouds.puff(&g, .smoke, inside, clouds_mod.most);
+    try t.expect(g.clouds.density_at(.smoke, inside) > 0);
     Clouds.bang(&g, i);
-    try t.expectEqual(@as(u4, 0), g.drift.density_at(.smoke, inside));
+    try t.expectEqual(@as(u4, 0), g.clouds.density_at(.smoke, inside));
     const depth = g.mobs.row(i).blast.?.depth;
     const front = [2]f32{ m[0] + c[0] * (depth + 8), m[1] + c[1] * (depth + 8) };
-    try t.expect(g.drift.density_at(.dust, front) > 0);
+    try t.expect(g.clouds.density_at(.dust, front) > 0);
 }

@@ -1,7 +1,7 @@
 //! tests: the cyborg's dash on the world (landing ring, its sounds) and its morph key
 
 const std = @import("std");
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const input = @import("../player/input.zig");
 const Player = @import("../player/Player.zig");
 const Game = @import("../Game.zig");
@@ -11,7 +11,7 @@ const util = @import("test_util.zig");
 // no line on the ground, the circle only on landing (the user 2026-12-04)
 test "the cyborg dash leaves no line while it runs and rings the ground where it lands" {
     const t = std.testing;
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     g.player.form = .cyborg;
     g.step(util.press(.roll));
     try t.expect(g.player.mode == .roll);
@@ -24,7 +24,7 @@ test "the cyborg dash leaves no line while it runs and rings the ground where it
 
 test "the cyborg dash: the jet and its servo at the start, the small landing once at the end" {
     const t = std.testing;
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     g.player.form = .cyborg;
     g.step(util.press(.roll));
     try t.expect(g.sounds.contains(.cyborg_dash) and g.sounds.contains(.cyborg_servo));
@@ -39,7 +39,7 @@ test "the cyborg dash: the jet and its servo at the start, the small landing onc
         lands += @intFromBool(g.sounds.contains(.cyborg_land));
     }
     try t.expectEqual(@as(usize, 1), lands);
-    var h = Game.init_plain(&world_mod.overworld);
+    var h = Game.init_plain(&overworld.baked);
     h.step(util.press(.roll));
     while (h.player.mode == .roll) h.step(.empty);
     try t.expect(!h.sounds.contains(.cyborg_land));
@@ -48,7 +48,7 @@ test "the cyborg dash: the jet and its servo at the start, the small landing onc
 test "the human roll and the wolf dash leave no line and no ring" {
     const t = std.testing;
     for ([_]Player.FormId{ .human, .wolf }) |form| {
-        var g = Game.init_plain(&world_mod.overworld);
+        var g = Game.init_plain(&overworld.baked);
         g.player.form = form;
         g.step(util.press(.roll));
         while (g.player.mode == .roll) g.step(.empty);
@@ -58,7 +58,7 @@ test "the human roll and the wolf dash leave no line and no ring" {
 
 test "the plated-ring in the active left slot: a tap changes into the cyborg, gauge shared" {
     const t = std.testing;
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     _ = g.inventory.add(.moon_ring, 1);
     _ = g.inventory.add(.plated_ring, 1);
     g.step(util.press(.left_hand));
@@ -78,7 +78,7 @@ test "the plated-ring in the active left slot: a tap changes into the cyborg, ga
 // returns early, testing nothing, whenever dev_start is off
 test "no ring in hand: the morph key huffs, the left slot blinks, a hint says why" {
     const t = std.testing;
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     _ = g.inventory.add(.lantern, 1);
     g.step(util.press(.morph));
     try t.expect(g.player.mode != .morph and g.player.form == .human);
@@ -92,12 +92,12 @@ test "no ring in hand: the morph key huffs, the left slot blinks, a hint says wh
 
 test "dev start: every ring and scroll, the moon-ring active; a fresh start owns none" {
     const t = std.testing;
-    const g = Game.init(&world_mod.overworld);
+    const g = Game.init(&overworld.baked);
     if (!@import("../player/tree.zig").dev_start) return;
     try t.expectEqual(@as(?@import("../player/items.zig").Item, .moon_ring), g.inventory.held());
     try t.expect(g.inventory.arms().contains(.thunder) and g.inventory.arms().contains(.fire));
     try t.expect(g.tree.branch_open(.vampire));
-    var f = Game.init_plain(&world_mod.overworld);
+    var f = Game.init_plain(&overworld.baked);
     f.step(.empty);
     try t.expect(f.inventory.ring() == null and !f.tree.branch_open(.werewolf));
     try t.expect(f.tree.branch_open(.blade));
@@ -107,7 +107,7 @@ test "the tree's arm levels reach the cyborg only for arms already drawn" {
     const t = std.testing;
     const Cyborg = @import("Cyborg.zig");
     const cyborg = @import("../fight/combat.zig").cyborg;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.player.form = .cyborg;
     g.step(.empty);
     for (std.enums.values(cyborg.Arm)) |a| {

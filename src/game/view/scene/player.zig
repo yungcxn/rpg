@@ -3,11 +3,11 @@
 const std = @import("std");
 const art = @import("../../art/art.zig");
 const tile_px = art.tile_px;
-const world_mod = @import("../../land/world.zig");
+const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const View = @import("View.zig");
 const Player = @import("../../player/Player.zig");
-const flora = @import("../../land/flora.zig");
+const flora = @import("../../world/flora.zig");
 const Dynamic = @import("dynamic.zig");
 const Lantern = @import("../../Game/Lantern.zig");
 const held_lantern = Lantern.held_lantern;
@@ -91,7 +91,7 @@ fn at_phase(p: *Player, f: usize) bool {
 }
 
 test "the sword overlay stands on the player's feet (its shadow and light count from there)" {
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.player.mode = .attack;
     for ([_]Dir{ .right, .left, .down, .up }) |d| for (0..art.sword.frames) |f| {
         g.player.dir = d;
@@ -101,7 +101,7 @@ test "the sword overlay stands on the player's feet (its shadow and light count 
         const size: art.Size = @bitCast(sw.size);
         try std.testing.expect(!size.flat);
         const feet_up: f32 = @floatFromInt(size.feet_up);
-        try std.testing.expectEqual(world_mod.bottom(me), world_mod.bottom(sw) - feet_up);
+        try std.testing.expectEqual(overworld.bottom(me), overworld.bottom(sw) - feet_up);
         if (d == .down or d == .up) continue;
         const middle = sw.x + @as(f32, @floatFromInt(size.w)) * tile_px / 2;
         const feet_x: f32 = @floatFromInt(size.feet_x);
@@ -156,7 +156,7 @@ test "facing up no blade reaches below the feet: behind the body it reads as thr
 }
 
 test "every blade frame's box lies in the blade cell at its place, the left facing mirrored" {
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.player.mode = .attack;
     for ([_]Dir{ .right, .left, .down, .up }) |d| for (0..art.sword.frames) |f| {
         g.player.dir = d;
@@ -184,7 +184,7 @@ fn stance(game: *const Game, look: View) Stance {
     const on_ground = game.player.sprite_at(look.draw_t);
     var me = on_ground;
     me.y -= game.player.hop_lift();
-    return .{ .me = me, .feet_key = world_mod.bottom(on_ground) };
+    return .{ .me = me, .feet_key = overworld.bottom(on_ground) };
 }
 
 const behind_player = 0.01;
@@ -230,7 +230,7 @@ pub fn add(dyn: *Dynamic, game: *const Game, look: View) flora.Wade {
         };
     }
 
-    if (game.perks.soul.shown()) |s| dyn.add_keyed(s, world_mod.bottom(s));
+    if (game.perks.soul.shown()) |s| dyn.add_keyed(s, overworld.bottom(s));
     rewind.add(dyn, &game.perks.rewind, look.draw_t);
     if (shown) {
         add_afterimages(dyn, game, look.draw_t, feet_key);
@@ -324,12 +324,12 @@ pub fn add_ripple(dyn: *Dynamic, game: *const Game, look: View) void {
     const bias = Dynamic.key_bias;
     const me = stance(game, look).me;
     const feet_box = game.player.feet();
-    const max_tile = [2]f32{ world_mod.w - 1, world_mod.h - 1 };
+    const max_tile = [2]f32{ overworld.w - 1, overworld.h - 1 };
     const feet_tile = [2]usize{
         @intFromFloat(std.math.clamp((feet_box[0] + feet_box[2] / 2) / tile_px, 0, max_tile[0])),
         @intFromFloat(std.math.clamp((feet_box[1] + feet_box[3] / 2) / tile_px, 0, max_tile[1])),
     };
-    const wading = game.world.shallow[feet_tile[1] * world_mod.w + feet_tile[0]];
+    const wading = game.world.shallow[feet_tile[1] * overworld.w + feet_tile[0]];
 
     if (wading and game.player.hop == null) {
         const ripple = art.sprite(me.x, me.y + tile_px, art.objects.ripple, 1, 1);
@@ -342,7 +342,7 @@ test {
 }
 
 test "a scroll is read aloud: no blade overlay through any phase of a cast" {
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.player.mode = .attack;
     for ([_]@import("../../fight/combat.zig").Weapon{ .fire, .thunder }) |w| {
         g.player.weapon = w;
@@ -355,7 +355,7 @@ test "a scroll is read aloud: no blade overlay through any phase of a cast" {
 }
 
 test "Reach's rake: its blade turns with the body, the left one's trail its own frame" {
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.player.weapon = .reach;
     g.player.mode = .attack;
     g.player.move = .charged;

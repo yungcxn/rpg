@@ -2,10 +2,10 @@
 
 const std = @import("std");
 const wind = @import("engine").wind;
-const grid = @import("world/grid.zig");
-const particles = @import("particles.zig");
+const grid = @import("overworld/grid.zig");
+const particles = @import("../fx/particles.zig");
 
-const Drift = @This();
+const Clouds = @This();
 
 pub const w = grid.w;
 pub const h = grid.h;
@@ -88,13 +88,13 @@ pub fn tile_at(at: [2]f32) ?usize {
     return index_of(tx, ty);
 }
 
-pub fn density_at(self: *const Drift, kind: Kind, spot: [2]f32) u4 {
+pub fn density_at(self: *const Clouds, kind: Kind, spot: [2]f32) u4 {
     const t = tile_at(spot) orelse return 0;
     return density(self.cells[t], kind);
 }
 
 // a source: `amount` more of `kind` at the tile under `spot` (none into cover or off the map)
-pub fn add(self: *Drift, cover: *const grid.Solid, kind: Kind, spot: [2]f32, amount: u4) void {
+pub fn add(self: *Clouds, cover: *const grid.Solid, kind: Kind, spot: [2]f32, amount: u4) void {
     const t = tile_at(spot) orelse return;
     if (cover[t]) return;
     const more = @as(u32, amount) << @as(u5, @backingInt(kind)) * 4;
@@ -103,7 +103,7 @@ pub fn add(self: *Drift, cover: *const grid.Solid, kind: Kind, spot: [2]f32, amo
 
 // a kind's density at a world px, bilinear between the tile middles (none off the map): what
 // the clouds' patches are drawn by
-pub fn sample(self: *const Drift, kind: Kind, spot: [2]f32) f32 {
+pub fn sample(self: *const Clouds, kind: Kind, spot: [2]f32) f32 {
     const u = spot[0] / tile_px - 0.5;
     const v = spot[1] / tile_px - 0.5;
     const tx: i32 = @intFromFloat(@floor(u));
@@ -116,19 +116,19 @@ pub fn sample(self: *const Drift, kind: Kind, spot: [2]f32) f32 {
 }
 
 // any cloud in the four tiles round a world px
-pub fn any_near(self: *const Drift, spot: [2]f32) bool {
+pub fn any_near(self: *const Clouds, spot: [2]f32) bool {
     const tx: i32 = @intFromFloat(@floor(spot[0] / tile_px - 0.5));
     const ty: i32 = @intFromFloat(@floor(spot[1] / tile_px - 0.5));
     return self.cell_at(tx, ty) | self.cell_at(tx + 1, ty) | self.cell_at(tx, ty + 1) |
         self.cell_at(tx + 1, ty + 1) != 0;
 }
 
-fn cell_at(self: *const Drift, tx: i32, ty: i32) u32 {
+fn cell_at(self: *const Clouds, tx: i32, ty: i32) u32 {
     if (tx < 0 or ty < 0 or tx >= w or ty >= h) return 0;
     return self.cells[index_of(@intCast(tx), @intCast(ty))];
 }
 
-fn corner(self: *const Drift, kind: Kind, tx: i32, ty: i32) f32 {
+fn corner(self: *const Clouds, kind: Kind, tx: i32, ty: i32) f32 {
     return @floatFromInt(density(self.cell_at(tx, ty), kind));
 }
 
@@ -136,11 +136,11 @@ fn lerp(a: f32, b: f32, t: f32) f32 {
     return a + (b - a) * t;
 }
 
-pub fn clear_tile(self: *Drift, t: usize) void {
+pub fn clear_tile(self: *Clouds, t: usize) void {
     self.cells[t] = 0;
 }
 
-pub fn air(self: *const Drift, spot: [2]f32) Air {
+pub fn air(self: *const Clouds, spot: [2]f32) Air {
     const t = tile_at(spot) orelse return .{};
     const d = unpack(self.cells[t]);
     const haze = @max(
@@ -207,7 +207,7 @@ pub const Now = struct {
     bodies: *const Bodies,
 };
 
-pub fn step(self: *Drift, now: Now) void {
+pub fn step(self: *Clouds, now: Now) void {
     const blown_here = particles.blown(now.tick, now.at, now.strength);
     self.slide = @mod(self.slide - @min(0, blown_here + hold_px), slide_period);
     if (now.tick % step_ticks != 0) return;
@@ -271,5 +271,5 @@ pub fn total(cells: *const Cells) [slots]u32 {
 }
 
 test {
-    _ = @import("Drift/tests.zig");
+    _ = @import("test_cloud_grid.zig");
 }

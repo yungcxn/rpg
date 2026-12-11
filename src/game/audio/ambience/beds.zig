@@ -2,9 +2,9 @@
 
 pub const std = @import("std");
 pub const engine = @import("engine");
-pub const air = @import("../../land/air.zig");
+pub const air = @import("../../world/air.zig");
 pub const sfx = @import("../sfx.zig");
-pub const world = @import("../../land/world.zig");
+pub const overworld = @import("../../world/overworld.zig");
 pub const ambience = @import("../ambience.zig");
 pub const roll = @import("engine").roll;
 
@@ -135,11 +135,11 @@ pub fn nightness(hour: f32) f32 {
     return 0;
 }
 
-pub fn room_of(near: world.Near) Room {
+pub fn room_of(near: overworld.Near) Room {
     const parts = [_]struct { Room, f32 }{
-        .{ forest_room, closeness(near[@backingInt(world.Place.forest)], forest_room_heard) },
-        .{ cliff_room, closeness(near[@backingInt(world.Place.cliff)], cliff_room_heard) },
-        .{ relic_room, closeness(near[@backingInt(world.Place.relic)], relic_room_heard) },
+        .{ forest_room, closeness(near[@backingInt(overworld.Place.forest)], forest_room_heard) },
+        .{ cliff_room, closeness(near[@backingInt(overworld.Place.cliff)], cliff_room_heard) },
+        .{ relic_room, closeness(near[@backingInt(overworld.Place.relic)], relic_room_heard) },
     };
     var sum: f32 = 0;
     for (parts) |p| sum += p[1];
@@ -164,9 +164,9 @@ pub fn room_of(near: world.Near) Room {
 pub fn set_beds(out: *Heard, where: Where, blow: f32) void {
     const rain = where.weather.rain();
     const near = where.near;
-    const water = closeness(near[@backingInt(world.Place.water)], water_bed_heard);
-    const cliff = closeness(near[@backingInt(world.Place.cliff)], cliff_heard);
-    const relic = closeness(near[@backingInt(world.Place.relic)], hum_heard);
+    const water = closeness(near[@backingInt(overworld.Place.water)], water_bed_heard);
+    const cliff = closeness(near[@backingInt(overworld.Place.cliff)], cliff_heard);
+    const relic = closeness(near[@backingInt(overworld.Place.relic)], hum_heard);
     const water_pan = if (where.water) |d| sfx.pan_of(d[0]) else 0;
     const dry = 1 - std.math.clamp(rain / quiet_in_rain, 0, 1);
     const drive = wind_drive(blow);
@@ -206,7 +206,7 @@ pub fn dolbear(celsius: f32) u8 {
 pub fn set_crickets(out: *Heard, where: Where, snapped: bool) void {
     const rain = where.weather.rain();
     const dry = 1 - std.math.clamp(rain / quiet_in_rain, 0, 1);
-    const pond = closeness(where.near[@backingInt(world.Place.water)], water_bed_heard);
+    const pond = closeness(where.near[@backingInt(overworld.Place.water)], water_bed_heard);
     const sing = nightness(where.hour) * dry * (1 - 0.5 * pond);
     const drive = dolbear(warmth(where.hour, rain));
     const epoch = where.tick / cricket_epoch;

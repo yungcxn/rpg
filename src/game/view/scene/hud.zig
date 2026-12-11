@@ -3,7 +3,7 @@
 const std = @import("std");
 const art = @import("../../art/art.zig");
 const tile_px = art.tile_px;
-const world_mod = @import("../../land/world.zig");
+const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const Cards = @import("../../player/cards.zig");
 const text = @import("../../ui/text.zig");
@@ -399,7 +399,7 @@ pub fn toast(out: []art.Sprite, game: *const Game, view_h: f32) usize {
 
 test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.step(.empty);
     var buf: [128]art.Sprite = undefined;
     const at: f32 = @floatFromInt(sign_x_for(g.tree.max_health / 2, g.tree.stamina_max));
@@ -467,7 +467,7 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
     while (health_max <= Tree.heart_cap) : (health_max += 2) {
         var vessel: u16 = Tree.start_stamina;
         while (vessel <= Tree.vessel_cap) : (vessel += Tree.vessel_step) {
-            var g = Game.init_plain(&world_mod.overworld);
+            var g = Game.init_plain(&overworld.baked);
             g.tree.max_health = health_max;
             g.tree.stamina_max = vessel;
             g.health = health_max;
@@ -517,7 +517,7 @@ test "the card minis: three worn stay right of the hearts and hands at every hea
     var buf: [256]art.Sprite = undefined;
     var health_max: u8 = Tree.start_health;
     while (health_max <= Tree.heart_cap) : (health_max += 2) {
-        var g = Game.init_plain(&world_mod.overworld);
+        var g = Game.init_plain(&overworld.baked);
         g.tree.max_health = health_max;
         g.health = health_max;
         for (&g.cards.worn, 0..) |*w, k| w.* = std.enums.values(Cards.Card)[k];

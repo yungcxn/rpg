@@ -3,7 +3,7 @@
 const std = @import("std");
 const art = @import("../../art/art.zig");
 const tile_px = art.tile_px;
-const world_mod = @import("../../land/world.zig");
+const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const cull = @import("engine").cull;
 const scene = @import("../scene.zig");
@@ -127,7 +127,7 @@ pub fn leaves(out: []art.Sprite, windy: f32, t: f32, cam: [2]f32, view: [2]f32) 
 
 test "rain falls as drops over the view and splashes on the ground, none when clear" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     var buf: [2048]art.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = scene.camera(scene.focus(&g, .{}), view);
@@ -164,7 +164,7 @@ test "rain falls as drops over the view and splashes on the ground, none when cl
 
 test "puddles fill with the wet, leaves fly only in a windy spell" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.weather_forced = .{};
     var buf: [2432]art.Sprite = undefined;
     const view = [2]f32{ 4000, 4000 };
@@ -184,7 +184,7 @@ test "puddles fill with the wet, leaves fly only in a windy spell" {
     const some = count(scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{}));
     g.wetness = 1;
     const all = count(scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{}));
-    try t.expect(some > 0 and some < all and all == world_mod.overworld.puddle_pos.len);
+    try t.expect(some > 0 and some < all and all == overworld.baked.puddle_pos.len);
     var leaves_seen: usize = 0;
     for (scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{})) |s| {
         const c: art.Cell = @bitCast(s.cell);

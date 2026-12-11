@@ -4,6 +4,8 @@ const std = @import("std");
 const art = @import("../../art/art.zig");
 const grid = @import("grid.zig");
 const types = @import("types.zig");
+const Interactable = @import("../../entities/interactables.zig").Interactable;
+const Object = @import("../../entities/objects.zig").Object;
 const Builder = @import("Builder.zig");
 const items = @import("../../player/items/item.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
@@ -55,9 +57,9 @@ pub fn finish(b: *Builder, gpa: std.mem.Allocator, spawn: [2]i32, princess: [2]i
         .puddle_pos = undefined,
         .puddle_fill = undefined,
         .hazards = undefined,
-        .thing_pos = undefined,
-        .thing_kind = undefined,
-        .thing_arg = undefined,
+        .interactable_pos = undefined,
+        .interactable_kind = undefined,
+        .interactable_arg = undefined,
         .lamps = undefined,
         .buzz = undefined,
         .fireflies = &firefly_spots,
@@ -96,16 +98,16 @@ pub fn finish(b: *Builder, gpa: std.mem.Allocator, spawn: [2]i32, princess: [2]i
     out.mob_homes = try gpa.dupe([2]f32, b.mob_at[0..b.n_mobs]);
     out.mob_kinds = try gpa.dupe(mob_types.Kind, b.mob_kind[0..b.n_mobs]);
     out.obj_pos = try gpa.dupe([2]f32, b.obj_pos[0..b.n_objs]);
-    out.obj_kind = try gpa.dupe(types.Object, b.obj_kind[0..b.n_objs]);
+    out.obj_kind = try gpa.dupe(Object, b.obj_kind[0..b.n_objs]);
     for (0..h) |y| for (0..w) |x| {
         out.ledge[y * w + x] = b.ledge[y][x];
         out.shallow[y * w + x] = b.shallow[y][x];
         out.tall[y * w + x] = b.tall[y][x];
     };
     out.hazards = try gpa.dupe([4]f32, b.hazard[0..b.n_hazards]);
-    out.thing_pos = try gpa.dupe([2]f32, b.thing_pos[0..b.n_things]);
-    out.thing_kind = try gpa.dupe(types.Thing, b.thing_kind[0..b.n_things]);
-    out.thing_arg = try gpa.dupe(u8, b.thing_arg[0..b.n_things]);
+    out.interactable_pos = try gpa.dupe([2]f32, b.interactable_pos[0..b.n_interactables]);
+    out.interactable_kind = try gpa.dupe(Interactable, b.interactable_kind[0..b.n_interactables]);
+    out.interactable_arg = try gpa.dupe(u8, b.interactable_arg[0..b.n_interactables]);
     out.lamps = try gpa.dupe([2]f32, b.lamp[0..b.n_lamps]);
     out.buzz = try gpa.dupe([2]f32, b.buzz[0..b.n_buzz]);
     var n_water: usize = 0;

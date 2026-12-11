@@ -142,7 +142,7 @@ fn unit(v: [2]f32) [2]f32 {
 }
 
 const t = std.testing;
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const util = @import("test_util.zig");
 
 fn shears_at(g: *Game, dx: f32, mob_faces: [2]f32) void {
@@ -158,16 +158,16 @@ fn swing(g: *Game, key: @import("../player/input.zig").Action, ticks: usize) voi
 }
 
 test "shears: a snip cuts twice, one blade then the other" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     shears_at(&g, 18, .{ -1, 0 });
     swing(&g, .attack, 40);
     try t.expectEqual(200 - 2 * combat.spec(.shears, .light1).damage, g.mobs.hp[0]);
 }
 
 test "shears: a blow into a mob's back cuts twice as deep, its front as plain" {
-    var front = Game.init_plain(&world_mod.overworld);
+    var front = Game.init_plain(&overworld.baked);
     shears_at(&front, 18, .{ -1, 0 });
-    var back = Game.init_plain(&world_mod.overworld);
+    var back = Game.init_plain(&overworld.baked);
     shears_at(&back, 18, .{ 1, 0 });
     swing(&front, .attack, 40);
     swing(&back, .attack, 40);
@@ -175,7 +175,7 @@ test "shears: a blow into a mob's back cuts twice as deep, its front as plain" {
 }
 
 test "shears: the scissor snap grips a mob: it stands still for the grip" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     shears_at(&g, 18, .{ -1, 0 });
     g.mobs.state[0] = .chase;
     const s = combat.spec(.shears, .heavy);
@@ -213,7 +213,7 @@ fn beyond(g: *const Game) f32 {
 
 test "shears: the run through ends just past the mob ahead, however wide, and turns round" {
     for ([_]@import("../entities/mobs/Mobs.zig").Kind{ .grazer, .crab }) |kind| {
-        var g = Game.init_plain(&world_mod.overworld);
+        var g = Game.init_plain(&overworld.baked);
         g.mobs.kind[0] = kind;
         shears_at(&g, 30, .{ -1, 0 });
         charged_run(&g);
@@ -224,7 +224,7 @@ test "shears: the run through ends just past the mob ahead, however wide, and tu
 }
 
 test "shears: with no mob in reach the run through is a plain dash, no turn" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     shears_at(&g, 30, .{ -1, 0 });
     g.mobs.n = 0;
     const x = g.player.pos[0];
@@ -238,7 +238,7 @@ test "shears: with Snap shut a back cut stuns the mob, lamp out; a front cut or 
     const faces = [_][2]f32{ .{ 1, 0 }, .{ -1, 0 }, .{ 1, 0 } };
     const stuns = [_]bool{ true, false, false };
     for (levels, faces, stuns) |level, face, want| {
-        var g = Game.init_plain(&world_mod.overworld);
+        var g = Game.init_plain(&overworld.baked);
         shears_at(&g, 18, face);
         g.tree.set_blade_level(.shears, level);
         g.step(util.press(.attack));

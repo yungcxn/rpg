@@ -1,9 +1,9 @@
 FIXME: one stem names unrelated things in several folders: ink (src/game/art/ink.zig the sheet's
-ink per tile, view/scene/ink.zig text glyphs, tools/ink.zig the bake), world (art/world.zig item
-cells, land/world.zig the overworld map, audio/sounds/world.zig world and ui sounds,
-tools/world.zig), perf (src/engine/dev/perf.zig, src/game/dev/perf.zig, agent/tools/perf.zig,
-tests/perf/), sounds (audio/sounds/, engine audio/Sounds.zig): rename what is not the same thing
-(targets in src/game/view and land FIXME.txt)
+ink per tile, view/scene/ink.zig text glyphs, tools/ink.zig the bake), world (the world/
+folder beside art/world.zig item cells and audio/sounds/world.zig world and ui sounds), perf
+(src/engine/dev/perf.zig, src/game/dev/perf.zig, agent/tools/perf.zig, tests/perf/), sounds
+(audio/sounds/, engine audio/Sounds.zig): rename what is not the same thing
+(targets in src/game/view, art and audio FIXME.txt)
 FIXME: the blades span four folders: assets/blades (specs), tools/art/blade*.zig (looks, hits,
 drawing), tools/derive/bladepack.zig (pack) and src/game/art/blade_pack.zig + blade_room.zig
 (reader); bladepack and blade_pack spell one thing two ways: one spelling, tools/art/blade.zig

@@ -7,8 +7,8 @@
 const std = @import("std");
 const art = @import("../art/art.zig");
 const combat = @import("../fight/combat.zig");
-const world_mod = @import("../land/world.zig");
-const Solid = world_mod.Solid;
+const overworld = @import("../world/overworld.zig");
+const Solid = overworld.Solid;
 
 const Player = @This();
 const Dir = art.Dir;
@@ -675,7 +675,7 @@ pub fn move_by(self: *Player, vel: [2]f32, solid: *const Solid) void {
 }
 
 fn resolve(self: *Player, comptime axis: usize, vel: f32, solid: *const Solid) void {
-    const hit = world_mod.first_solid_in(solid, self.feet()) orelse return;
+    const hit = overworld.first_solid_in(solid, self.feet()) orelse return;
     const hit_tile: f32 = @floatFromInt(hit[axis]);
     const box_offset: f32 = if (axis == 0) box_x else box_y;
     const box_len: f32 = if (axis == 0) box_w else box_h;

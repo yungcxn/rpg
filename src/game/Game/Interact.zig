@@ -1,9 +1,9 @@
-//! what is in the player's reach: things, pickups, the bag and the use of both
+//! what is in the player's reach: interactables, pickups, the bag and the use of both
 // FIXME: eat (eating from the bag) goes beside step_bag, its only caller in play
 
 const std = @import("std");
 const art = @import("../art/art.zig");
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const dialogue = @import("../ui/dialogue.zig");
 const items = @import("../player/items.zig");
 const Game = @import("../Game.zig");
@@ -59,10 +59,10 @@ pub fn pickup_in_reach(self: *const Game) ?usize {
     return null;
 }
 
-pub fn thing_in_reach(self: *const Game) ?usize {
+pub fn interactable_in_reach(self: *const Game) ?usize {
     const ahead = feet_and_reach(self)[1];
-    for (self.world.thing_pos, self.world.thing_kind, 0..) |p, k, i| {
-        const r = world_mod.thing_foot(k, p);
+    for (self.world.interactable_pos, self.world.interactable_kind, 0..) |p, k, i| {
+        const r = overworld.interactable_foot(k, p);
         const inside = ahead[0] >= r[0] and ahead[0] < r[0] + r[2] and
             ahead[1] >= r[1] and ahead[1] < r[1] + r[3];
         if (inside) return i;
@@ -70,9 +70,9 @@ pub fn thing_in_reach(self: *const Game) ?usize {
     return null;
 }
 
-pub fn use_thing(self: *Game, i: usize) void {
-    const arg = self.world.thing_arg[i];
-    switch (self.world.thing_kind[i]) {
+pub fn use_interactable(self: *Game, i: usize) void {
+    const arg = self.world.interactable_arg[i];
+    switch (self.world.interactable_kind[i]) {
         .sign => {
             self.talk = .{ .speech = &dialogue.signs[arg] };
             self.sounds.insert(.page);

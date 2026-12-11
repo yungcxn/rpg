@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const items = @import("../player/items.zig");
-const lighting = @import("../land/lighting.zig");
+const lighting = @import("../world/lighting.zig");
 const mobs_mod = @import("../entities/mobs/Mobs.zig");
 const health_rules = @import("../player/health.zig");
 const Game = @import("../Game.zig");

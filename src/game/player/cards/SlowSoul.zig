@@ -3,7 +3,7 @@
 const std = @import("std");
 const art = @import("../../art/art.zig");
 const palette = @import("palette");
-const world_mod = @import("../../land/world.zig");
+const overworld = @import("../../world/overworld.zig");
 
 const SlowSoul = @This();
 
@@ -44,7 +44,7 @@ pub fn middle(self: *const SlowSoul) ?[2]f32 {
     const s = self.image orelse return null;
     const size: art.Size = @bitCast(s.size);
     const w: f32 = @floatFromInt(@as(u32, size.w) * art.tile_px);
-    return .{ s.x + w / 2, world_mod.bottom(s) - art.tile_px / 2 };
+    return .{ s.x + w / 2, overworld.bottom(s) - art.tile_px / 2 };
 }
 
 // the image in the card's color, blinking out over its last ticks

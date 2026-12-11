@@ -91,7 +91,7 @@ pub fn run_into(
     script: []const u8,
     sink: ?Sink,
 ) !Outcome {
-    var game = sim.Game.init_plain(&sim.world.overworld);
+    var game = sim.Game.init_plain(&sim.overworld.baked);
     var control: sim.control.Control = .{};
     var reply_buf: [512]u8 = undefined;
     var trace: std.Io.Writer.Allocating = .init(gpa);
@@ -228,7 +228,7 @@ fn place_name(game: *const sim.Game) []const u8 {
         if (distance <= place_tiles and (best == null or distance < near[best.?])) best = index;
     }
     const place_index = best orelse return "field";
-    return @tagName(@as(sim.world.Place, @fromBackingInt(@intCast(place_index))));
+    return @tagName(@as(sim.overworld.Place, @fromBackingInt(@intCast(place_index))));
 }
 
 fn trace_line(

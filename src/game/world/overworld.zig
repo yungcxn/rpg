@@ -1,12 +1,14 @@
-//! the overworld (baked by tools/world.zig): gpu map cells, collision grid and y sorted props
+//! the overworld (baked by tools/overworld.zig): gpu map cells, collision grid and y sorted props
 
 const std = @import("std");
-const grid = @import("world/grid.zig");
-const types = @import("world/types.zig");
-const terrain = @import("world/terrain.zig");
-const bake = @import("world/bake.zig");
-const map = @import("world/map.zig");
+const grid = @import("overworld/grid.zig");
+const types = @import("overworld/types.zig");
+const terrain = @import("overworld/terrain.zig");
+const bake = @import("overworld/bake.zig");
+const map = @import("overworld/map.zig");
 const blob = @import("blob");
+const interactables = @import("../entities/interactables.zig");
+const objects = @import("../entities/objects.zig");
 pub const first_fill = bake.first_fill;
 
 pub const w = grid.w;
@@ -19,20 +21,20 @@ pub const tile_of = grid.tile_of;
 pub const World = types.World;
 pub const Placed = types.Placed;
 pub const PlacedHouse = types.PlacedHouse;
-pub const Thing = types.Thing;
+pub const Interactable = interactables.Interactable;
 pub const Surface = types.Surface;
 pub const Place = types.Place;
-pub const Object = types.Object;
+pub const Object = objects.Object;
 pub const Near = types.Near;
 pub const places = types.places;
 pub const far = types.far;
 pub const max_pickups = types.max_pickups;
 pub const max_heart_pieces = types.max_heart_pieces;
-pub const max_things = types.max_things;
-pub const max_objects = types.max_objects;
+pub const max_interactables = interactables.max;
+pub const max_objects = objects.max;
 pub const lamp_height = types.lamp_height;
 pub const max_houses = types.max_houses;
-pub const thing_foot = types.thing_foot;
+pub const interactable_foot = interactables.foot;
 pub const max_blocks = terrain.max_blocks;
 pub const terrain_blocks = terrain.terrain_blocks;
 pub const bottom = terrain.bottom;
@@ -51,13 +53,13 @@ pub fn camera(target: [2]f32, view: [2]f32) [2]f32 {
     return cam;
 }
 
-/// tools/world.zig runs it natively: the map at comptime cost 10 s of every game compile
+/// tools/overworld.zig runs it natively: the map at comptime cost 10 s of every game compile
 pub const build = map.build;
 
-pub const overworld: World = blk: {
+pub const baked: World = blk: {
     @setEvalBranchQuota(10_000_000);
     break :blk blob.read(World, @embedFile("overworld"), null) catch |e|
-        @compileError("overworld.bin: " ++ @errorName(e) ++ ", rebuild tools/world.zig");
+        @compileError("overworld.bin: " ++ @errorName(e) ++ ", rebuild tools/overworld.zig");
 };
 
 test "the overworld read at comptime equals the blob read at run time, every field" {
@@ -65,9 +67,9 @@ test "the overworld read at comptime equals the blob read at run time, every fie
     defer arena.deinit();
     var bytes: []const u8 = @embedFile("overworld");
     _ = &bytes;
-    try std.testing.expectEqualDeep(overworld, try blob.read(World, bytes, arena.allocator()));
+    try std.testing.expectEqualDeep(baked, try blob.read(World, bytes, arena.allocator()));
 }
 
 test {
-    _ = @import("world/tests.zig");
+    _ = @import("overworld/test_overworld.zig");
 }

@@ -5,7 +5,7 @@
 const std = @import("std");
 const art = @import("../../art/art.zig");
 const tile_px = art.tile_px;
-const world_mod = @import("../../land/world.zig");
+const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const View = @import("View.zig");
 const dialogue = @import("../../ui/dialogue.zig");
@@ -351,7 +351,7 @@ fn arrow(out: []art.Sprite, at: plate.Placed, width: u32, dip: u1) usize {
 }
 
 test "talking: every glyph of the page and the label inside the 320 view" {
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.talk = .{ .speech = &dialogue.princess, .ticks = 10_000, .wait = 0 };
     g.ui.talk = .{ .open = true };
     var buf: [2048]art.Sprite = undefined;
@@ -382,7 +382,7 @@ test "windows: the ones ready at once stay under scene.max_ui, inside the narrow
 }
 
 fn all_windows(glyphs: bool, open: ui.State) !void {
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     const look: View = .{ .pad_glyphs = glyphs };
     _ = g.inventory.add(.lantern, 1);
     for (0..items.bag_slots) |_| _ = g.inventory.add(.apple, 9);
@@ -412,7 +412,7 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
     var buf: [scene.max_ui]art.Sprite = undefined;
     var look: View = .{};
     const view = [2]f32{ talk_w + 2 * talk_edge, scene.view_h };
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     const tall = comptime blk: {
         const y_advance = art.font.upright[art.glyph_index('y').?] + text.gap;
         const row: [@as(u16, dialogue.width) / y_advance]u8 =
@@ -470,7 +470,7 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
 
 test "the toast with the bag out sits below the bag's slots, clear of the whole bag at 180" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.ui.hud.toast_t = ui.toast_in;
     g.ui.hud.toast_n = 9;
     g.ui.bag = .{ .open = true };

@@ -1,7 +1,7 @@
 //! tests: metal fatigue in play: the blade's ways crack a face, a heavy snaps it, rest forgets
 
 const std = @import("std");
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const mobs_mod = @import("../entities/mobs/Mobs.zig");
 const Fatigue = @import("../entities/mobs/Fatigue.zig");
 const Game = @import("../Game.zig");
@@ -26,7 +26,7 @@ fn crack_heard(g: *Game, ticks: usize) bool {
 }
 
 test "Hedgecutter's swing then its backhand crack the struck face; the crack ticks, pips show it" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     banger_target(&g);
     g.step(util.press(.attack));
     for (0..util.light1.chain_from - 1) |_| g.step(.empty);
@@ -40,7 +40,7 @@ test "Hedgecutter's swing then its backhand crack the struck face; the crack tic
 }
 
 test "a heavy into a crazed face snaps the plate loud, and the bare face takes one hp more" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     banger_target(&g);
     g.mobs.fatigue[0].plates = .initFill(.{ .cracks = Fatigue.crazed_at });
     g.step(util.press(.heavy));
@@ -59,7 +59,7 @@ test "a heavy into a crazed face snaps the plate loud, and the bare face takes o
 }
 
 test "a mob's own slam leaves its plates alone, a clink never reaches them, rest forgets" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     banger_target(&g);
     const from = g.player.feet_middle();
     _ = g.mobs.hit(0, from, 1, 0);
@@ -76,7 +76,7 @@ test "a mob's own slam leaves its plates alone, a clink never reaches them, rest
 
 test "every mob kind keeps fatigue: a crack from a reversal on each" {
     for (std.enums.values(mobs_mod.Kind)) |k| {
-        var g = Game.init_plain(&world_mod.overworld);
+        var g = Game.init_plain(&overworld.baked);
         g.mobs = .init(g.world.mob_homes[0..1], &.{k});
         g.mobs.hp[0] = 100;
         g.mobs.state[0] = .recover;

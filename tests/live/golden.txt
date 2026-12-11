@@ -115,7 +115,7 @@ step 1
 tap roll
 step 11
 golden roll_right
-# particles (src/game/land/particles.zig): sparks and a glint off a rock,
+# particles (src/game/fx/particles.zig): sparks and a glint off a rock,
 # sand kicked up by a run, embers rising from the lantern after dark
 step 34
 fx impact off

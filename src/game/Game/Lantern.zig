@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const art = @import("../art/art.zig");
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const Game = @import("../Game.zig");
 const Dir = art.Dir;
 
@@ -21,7 +21,7 @@ pub const Flame = struct { at: [2]f32, foot: f32 };
 // lantern_flame and Flame for no gain: flame() and held(), callers import Lantern
 pub fn lantern_flame(game: *const Game) ?Flame {
     const s = held_lantern(game, game.player.sprite()) orelse return null;
-    return .{ .at = .{ s.x + flame[0], s.y + flame[1] }, .foot = world_mod.bottom(s) };
+    return .{ .at = .{ s.x + flame[0], s.y + flame[1] }, .foot = overworld.bottom(s) };
 }
 
 pub fn held_lantern(game: *const Game, me: art.Sprite) ?art.Sprite {

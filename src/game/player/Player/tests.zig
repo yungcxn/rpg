@@ -25,7 +25,7 @@ const morph_in_ticks = Player.morph_in_ticks;
 const roll_ticks = Player.roll_ticks;
 const walk_speed = Player.walk_speed;
 
-const overworld = &@import("../../land/world.zig").overworld;
+const overworld = &@import("../../world/overworld.zig").baked;
 
 fn run_ticks(p: *Player, input: Input, n: usize) void {
     for (0..n) |_| p.update(input, &overworld.solid);

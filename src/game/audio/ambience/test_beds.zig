@@ -2,12 +2,12 @@
 
 const std = @import("std");
 const engine = @import("engine");
-const air = @import("../../land/air.zig");
+const air = @import("../../world/air.zig");
 const calls = @import("../calls.zig");
-const particles = @import("../../land/particles.zig");
+const particles = @import("../../fx/particles.zig");
 const sfx = @import("../sfx.zig");
-const weather = @import("../../land/weather.zig");
-const world = @import("../../land/world.zig");
+const weather = @import("../../world/weather.zig");
+const overworld = @import("../../world/overworld.zig");
 const ambience = @import("../ambience.zig");
 const probe = @import("probe.zig");
 const twig_hush = ambience.twig_hush;
@@ -254,7 +254,7 @@ test "leaves rustle only near crowns, never in still air, swelling the tick a cr
             p.step();
             const kept = p.n;
             const now: air.Now = .{ .tick = w.tick, .at = w.at, .hour = 12, .weather = w.weather };
-            w.crowns = air.spawn(&p, &world.overworld, now);
+            w.crowns = air.spawn(&p, &overworld.baked, now);
             if (crown_leaves(p.kind[kept..p.n]) == 0) continue;
             shed += 1;
             var wind_alone = w;

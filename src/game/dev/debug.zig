@@ -6,18 +6,18 @@ const std = @import("std");
 const palette = @import("palette");
 const art = @import("../art/art.zig");
 const Game = @import("../Game.zig");
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const mobs_mod = @import("../entities/mobs/Mobs.zig");
-const particles = @import("../land/particles.zig");
+const particles = @import("../fx/particles.zig");
 const scene = @import("../view/scene.zig");
 const text = @import("../ui/text.zig");
-const sight = @import("../land/world/grid.zig").sight;
+const sight = @import("../world/overworld/grid.zig").sight;
 const perf = @import("perf.zig");
 const bend = @import("../entities/mobs/collie_drive.zig");
 const Moves = @import("../entities/mobs/Specials.zig");
 const Decoy = @import("../entities/mobs/Decoy.zig");
 const Reel = @import("../entities/mobs/Reel.zig");
-const Drift = @import("../land/Drift.zig");
+const Clouds = @import("../world/Clouds.zig");
 
 const C = palette.Color;
 const Box = [4]f32;
@@ -111,15 +111,17 @@ pub fn overlay(
 fn the_world(cv: *Canvas, game: *const Game) void {
     const w = game.world;
     cv.edges(&game.solid, wall);
-    var under: world_mod.Solid = undefined;
+    var under: overworld.Solid = undefined;
     for (&under, game.solid, w.cover) |*u, s, c| u.* = s and !c;
     cv.edges(&under, low);
     cv.edges(&w.shallow, water);
     cv.edges(&w.ledge, ledge);
     for (w.hazards) |r| cv.rect(r, hazard);
-    clouds(cv, &game.drift);
+    clouds(cv, &game.clouds);
     hedges(cv, &game.hedge);
-    for (w.thing_pos, w.thing_kind) |p, k| cv.rect(world_mod.thing_foot(k, p), reach);
+    for (w.interactable_pos, w.interactable_kind) |p, k| {
+        cv.rect(overworld.interactable_foot(k, p), reach);
+    }
     for (w.pickup_pos, 0..) |p, i| if (!game.taken.isSet(i)) cv.rect(tile(p), reach);
     cv.rect(tile(.{ w.princess[0], w.princess[1] + tile_px }), reach);
 }
@@ -147,19 +149,19 @@ fn hedges(cv: *Canvas, h: *const Game.Hedge) void {
 // every clouded tile in the color of its thickest kind, scent too (nobody sees it): a plus
 // where the air does something to a body, a dot where it is thinner (the overlay shares the
 // sprite budget: a plus on every tile pushed the corner's lines out)
-fn clouds(cv: *Canvas, d: *const Drift) void {
+fn clouds(cv: *Canvas, d: *const Clouds) void {
     for (d.cells, 0..) |cell, t| {
         if (cell == 0) continue;
-        var thickest: Drift.Kind = .smoke;
-        for (std.enums.values(Drift.Kind)) |k| {
-            if (Drift.density(cell, k) > Drift.density(cell, thickest)) thickest = k;
+        var thickest: Clouds.Kind = .smoke;
+        for (std.enums.values(Clouds.Kind)) |k| {
+            if (Clouds.density(cell, k) > Clouds.density(cell, thickest)) thickest = k;
         }
         const mid = [2]f32{
-            @as(f32, @floatFromInt(t % Drift.w)) * tile_px + tile_px / 2,
-            @as(f32, @floatFromInt(t / Drift.w)) * tile_px + tile_px / 2,
+            @as(f32, @floatFromInt(t % Clouds.w)) * tile_px + tile_px / 2,
+            @as(f32, @floatFromInt(t / Clouds.w)) * tile_px + tile_px / 2,
         };
         const color = cloud_colors.get(thickest);
-        const felt = Drift.density(cell, thickest) >= felt_at.get(thickest);
+        const felt = Clouds.density(cell, thickest) >= felt_at.get(thickest);
         if (felt) cv.plus(mid, color) else cv.dot(mid, color);
     }
 }
@@ -180,16 +182,16 @@ fn scrolls_view(cv: *Canvas, game: *const Game, i: usize, more: *Extra) void {
     });
 }
 
-const felt_at = std.EnumArray(Drift.Kind, u4).init(.{
-    .smoke = Drift.smoked_at,
-    .dust = Drift.smoked_at,
-    .mist = Drift.smoked_at,
-    .chaff = Drift.chaffed_at,
-    .scent = Drift.tracked_at,
-    .musk = Drift.tracked_at,
+const felt_at = std.EnumArray(Clouds.Kind, u4).init(.{
+    .smoke = Clouds.smoked_at,
+    .dust = Clouds.smoked_at,
+    .mist = Clouds.smoked_at,
+    .chaff = Clouds.chaffed_at,
+    .scent = Clouds.tracked_at,
+    .musk = Clouds.tracked_at,
 });
 
-const cloud_colors = std.EnumArray(Drift.Kind, C).init(.{
+const cloud_colors = std.EnumArray(Clouds.Kind, C).init(.{
     .smoke = .snow,
     .dust = .sand,
     .mist = .sky,
@@ -570,8 +572,8 @@ const Canvas = struct {
         }
     }
 
-    fn edges(cv: *Canvas, mask: *const [world_mod.w * world_mod.h]bool, c: C) void {
-        const W = world_mod.w;
+    fn edges(cv: *Canvas, mask: *const [overworld.w * overworld.h]bool, c: C) void {
+        const W = overworld.w;
         const first = tile_of(cv.cam);
         const last = tile_of(.{ cv.cam[0] + cv.view[0] - 1, cv.cam[1] + cv.view[1] - 1 });
         for (first[1]..last[1] + 1) |ty| for (first[0]..last[0] + 1) |tx| {
@@ -580,7 +582,7 @@ const Canvas = struct {
             const y: f32 = @floatFromInt(ty * tile_px);
             const edge = tile_px - 1;
             if (ty > 0 and !mask[(ty - 1) * W + tx]) cv.run(.{ x, y }, tile_px, false, c);
-            if (ty + 1 < world_mod.h and !mask[(ty + 1) * W + tx]) {
+            if (ty + 1 < overworld.h and !mask[(ty + 1) * W + tx]) {
                 cv.run(.{ x, y + edge }, tile_px, false, c);
             }
             if (tx > 0 and !mask[ty * W + tx - 1]) cv.run(.{ x, y }, tile_px, true, c);
@@ -608,7 +610,7 @@ const Canvas = struct {
 
 fn tile_of(p: [2]f32) [2]usize {
     var out: [2]usize = undefined;
-    const size = [2]f32{ world_mod.w, world_mod.h };
+    const size = [2]f32{ overworld.w, overworld.h };
     inline for (0..2) |i| {
         out[i] = @intFromFloat(std.math.clamp(@floor(p[i] / tile_px), 0, size[i] - 1));
     }
@@ -695,7 +697,7 @@ fn fight(k: usize) input.Actions {
 
 test "drawn every tick in every layer, the overlay changes nothing in the game" {
     const t = std.testing;
-    var drawn = Game.init(&world_mod.overworld);
+    var drawn = Game.init(&overworld.baked);
     drawn.teleport(21, 23);
     var hedge: Game.Hedge.Wall = .{ .age = 0, .at = .{ .{ 23, 22 }, .{ 23, 23 }, .{ 23, 24 } } };
     hedge.up.set(0);
@@ -721,7 +723,7 @@ test "drawn every tick in every layer, the overlay changes nothing in the game" 
 
 test "layers: walls only in world and all, the mobs' boxes only in actors and all" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.teleport(21, 23);
     var buf: [4096]art.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
@@ -769,7 +771,7 @@ test "every kind in every state, burning and charged, draws its view and changes
     var buf: [4096]art.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
     for (std.enums.values(mobs_mod.Kind)) |k| {
-        var g = Game.init_plain(&world_mod.overworld);
+        var g = Game.init_plain(&overworld.baked);
         g.mobs = .init(g.world.mob_homes[0..1], &.{k});
         const m = g.mobs.middle(0);
         g.player.place(.{ m[0] - 8, m[1] + 24 });
@@ -791,7 +793,7 @@ test "the pigeonhole's V is drawn in its own color while open" {
     const t = std.testing;
     var buf: [4096]art.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     g.mobs = .init(g.world.mob_homes[0..1], &.{.pigeonhole});
     g.player.place(g.mobs.middle(0));
     const cam = scene.camera(scene.focus(&g, .{}), view);

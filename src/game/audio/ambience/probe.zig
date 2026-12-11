@@ -5,7 +5,7 @@ const engine = @import("engine");
 const call = engine.call;
 const calls = @import("../calls.zig");
 const sfx = @import("../sfx.zig");
-const world = @import("../../land/world.zig");
+const overworld = @import("../../world/overworld.zig");
 const ambience = @import("../ambience.zig");
 const roll = @import("engine").roll;
 
@@ -87,13 +87,13 @@ pub fn render(gpa: std.mem.Allocator, where: Where, seconds: u32) ![]i16 {
     return out;
 }
 
-pub fn near_to(p: world.Place, tiles: u8) world.Near {
-    var n: world.Near = @splat(far);
+pub fn near_to(p: overworld.Place, tiles: u8) overworld.Near {
+    var n: overworld.Near = @splat(far);
     n[@backingInt(p)] = tiles;
     return n;
 }
 
-pub fn at_hour(hour: f32, near: world.Near) Where {
+pub fn at_hour(hour: f32, near: overworld.Near) Where {
     return .{ .tick = 0, .hour = hour, .near = near, .at = @splat(0) };
 }
 

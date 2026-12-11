@@ -1,5 +1,5 @@
-particles: what costs time to find again (the consts are in land/particles.zig,
-land/air.zig and the engine's Renderer/shaders/wind.zig)
+particles: what costs time to find again (the consts are in fx/particles.zig,
+world/air.zig and the engine's Renderer/shaders/wind.zig)
 
 - light (2026-12-03): particles are flat, lit like the ground under the drawn pixel; shade is
   one ramp step down. Peach goes down to pink: pale dust in tree or cloud shade read pink; the

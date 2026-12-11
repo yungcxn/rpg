@@ -1,7 +1,7 @@
 //! tests: the mob specialties across the game: sounds, particles and the player's hurt
 
 const std = @import("std");
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const mobs_mod = @import("../entities/mobs/Mobs.zig");
 const Game = @import("../Game.zig");
 const Tree = @import("../player/tree.zig");
@@ -28,7 +28,7 @@ fn heard(g: *const Game, s: sfx.Sfx) bool {
 }
 
 test "a grazer on its lawn skids at the line and never crosses it; the player stays unhurt" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     const h = g.world.mob_homes[0];
     arena(&g, &.{h}, &.{.grazer});
     const lawn = kinds.get(.grazer).lawn.?;
@@ -49,7 +49,7 @@ test "a grazer on its lawn skids at the line and never crosses it; the player st
 }
 
 test "a hit that knocks a grazer over its line blinds it: lost signal sound and a spark" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     const h = g.world.mob_homes[0];
     arena(&g, &.{h}, &.{.grazer});
     const lawn = kinds.get(.grazer).lawn.?;
@@ -71,7 +71,7 @@ test "a hit that knocks a grazer over its line blinds it: lost signal sound and 
 }
 
 test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a roll passes it" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     const h = g.world.mob_homes[0];
     arena(&g, &.{h}, &.{.crab});
     const roll = kinds.get(.crab).freewheel.?;
@@ -97,7 +97,7 @@ test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a
     try t.expect(hurt_at != null);
     try t.expectEqual(@as(u8, max_health - roll.hit_harm), g.health);
     try t.expectEqual(mobs_mod.State.recover, g.mobs.state[0]);
-    var r = Game.init_plain(&world_mod.overworld);
+    var r = Game.init_plain(&overworld.baked);
     arena(&r, &.{h}, &.{.crab});
     r.mobs.state[0] = .roll;
     r.mobs.timer[0] = roll.ticks;
@@ -109,7 +109,7 @@ test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a
 }
 
 test "a bowled crab into a grazer: both hurt, sparks and the slam sound" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     const h = g.world.mob_homes[0];
     arena(&g, &.{ h, .{ h[0] + 40, h[1] } }, &.{ .crab, .grazer });
     const roll = kinds.get(.crab).freewheel.?;
@@ -136,7 +136,7 @@ test "a bowled crab into a grazer: both hurt, sparks and the slam sound" {
 }
 
 test "a collie breaks off for a stray, drives into it, and the stray goes home" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     const h = g.world.mob_homes[0];
     arena(&g, &.{ h, .{ h[0] + 60, h[1] } }, &.{ .collie, .grazer });
     const lawn = kinds.get(.grazer).lawn.?;
@@ -171,7 +171,7 @@ test "a collie breaks off for a stray, drives into it, and the stray goes home" 
 }
 
 test "a side hit turns a banger and its next bang fires into its own herd" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     const h = g.world.mob_homes[0];
     arena(&g, &.{ h, .{ h[0] - 44, h[1] } }, &.{ .banger, .grazer });
     g.mobs.state[0] = .brace;
@@ -196,7 +196,7 @@ test "a side hit turns a banger and its next bang fires into its own herd" {
 }
 
 test "a tripod knocked off its stepping legs slips, then topples on the second knock" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     const h = g.world.mob_homes[0];
     arena(&g, &.{h}, &.{.tripod});
     const m = g.mobs.middle(0);

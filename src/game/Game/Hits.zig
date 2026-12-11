@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const art = @import("../art/art.zig");
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const sfx = @import("../audio/sfx.zig");
 const sounds = @import("sounds");
 const mobs_mod = @import("../entities/mobs/Mobs.zig");
@@ -10,7 +10,7 @@ const Fatigue = @import("../entities/mobs/Fatigue.zig");
 const combat = @import("../fight/combat.zig");
 const Shots = @import("Shots.zig");
 const tripod = @import("../entities/mobs/tripod.zig");
-const Effects = @import("Effects.zig");
+const Particles = @import("Particles.zig");
 const Fallow = @import("Fallow.zig");
 const Dreck = @import("Dreck.zig");
 const Shears = @import("Shears.zig");
@@ -84,7 +84,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
     const honed = s.damage + gain;
     if (!self.swing.kicked) {
         self.swing.kicked = true;
-        Effects.graze(self, box);
+        Particles.graze(self, box);
         Game.Clouds.cut(self, box);
     }
     if (!self.swing.landed and overlap(box, Dummy.body(self.world.dummy))) {
@@ -96,7 +96,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         }, honed, gain);
         const d = self.world.dummy;
         const at = [2]f32{ d[0] + Dummy.hit_at[0], d[1] + Dummy.hit_at[1] };
-        Effects.blade_hit(self, at, d[1] + Dummy.foot_dy, self.player.feet_middle());
+        Particles.blade_hit(self, at, d[1] + Dummy.foot_dy, self.player.feet_middle());
         gain_mana(self, 1);
     }
     for (0..self.mobs.n) |i| {
@@ -113,7 +113,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         const sound = Reach.hit_sound(self) orelse sounds_of(w).hit;
         const blow = Fatigue.blow_of(s.motion, self.player.move);
         const m = self.mobs.middle(i);
-        Effects.blade_hit(self, m, m[1] + Game.feet_dy(self.mobs.kind[i]), from);
+        Particles.blade_hit(self, m, m[1] + Game.feet_dy(self.mobs.kind[i]), from);
         const taken = hit_mob_plain(self, i, blow, damage, gain, poise, from, sound);
         if (breaks and self.mobs.open(i) and long_collapse(self, w)) collapse(self, i);
         if (taken > 0 and fire_swift(self, w)) Fire.ignite(self, i, fire_swift_stacks);
@@ -137,7 +137,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
             if (self.swing.rang) continue;
             self.swing.rang = true;
             const foot = p[1] + art.tile_px - 1;
-            Effects.blade_hit(self, .{ p[0] + 8, p[1] + 8 }, foot, self.player.feet_middle());
+            Particles.blade_hit(self, .{ p[0] + 8, p[1] + 8 }, foot, self.player.feet_middle());
         }
         _ = hit_object(self, i);
     }
@@ -152,8 +152,8 @@ pub fn hit_dummy(self: *Game, side: i8, damage: u8, gain: u8) void {
     const at = [2]f32{ d[0] + Dummy.hit_at[0], d[1] + Dummy.hit_at[1] };
     const foot = d[1] + Dummy.foot_dy;
     const from = [2]f32{ at[0] - @as(f32, @floatFromInt(side)) * art.tile_px, at[1] };
-    Effects.spray_off(self, .straw, at, foot, from, 4 + 2 * @as(usize, damage));
-    Effects.spray_off(self, .chaff, at, foot, from, 3 + @as(usize, damage));
+    Particles.spray_off(self, .straw, at, foot, from, 4 + 2 * @as(usize, damage));
+    Particles.spray_off(self, .chaff, at, foot, from, 3 + @as(usize, damage));
     const pan = sfx.pan_of(at[0] - self.player.feet_middle()[0]);
     self.hit_cue(.thwack, self.kit().hit.get(.dummy), pan);
 }
@@ -180,7 +180,7 @@ pub fn hit_mob_plain(
     if (hit == .clink) {
         const own = sounds_of(self.player.fighter()).clink;
         const clink: sfx.Sfx = own orelse if (self.mobs.kind[i] == .crab) .crab_clink else .clink;
-        Effects.spark_off(self, m, foot, from, 8);
+        Particles.spark_off(self, m, foot, from, 8);
         self.play_at(clink, m[0]);
         self.hit_stop = clink_stop_ticks;
         return 0;
@@ -201,8 +201,8 @@ pub fn hit_mob_plain(
     const plates = self.mobs.fatigue[i];
     if (plates.ago == 0) plate_off(self, plates.news, m, foot, from);
     impact_by(self, taken -| gain, down or hit == .broke);
-    Effects.spark_off(self, m, foot, from, 5 + taken);
-    Effects.spray_off(self, .oil, m, foot, from, 2 + @as(usize, taken));
+    Particles.spark_off(self, m, foot, from, 5 + taken);
+    Particles.spray_off(self, .oil, m, foot, from, 2 + @as(usize, taken));
     const pan = sfx.pan_of(m[0] - self.player.feet_middle()[0]);
     if (!down) {
         self.hit_cue(sound, self.kit().hit.get(.mob), pan);
@@ -218,7 +218,7 @@ pub fn mob_blow(self: *Game, j: usize, harm: u8, from: [2]f32, sparks: usize) vo
     const r = &self.mobs;
     if (!r.alive(j)) return;
     const at = r.middle(j);
-    Effects.spark_off(self, at, at[1] + Game.feet_dy(r.kind[j]), from, sparks);
+    Particles.spark_off(self, at, at[1] + Game.feet_dy(r.kind[j]), from, sparks);
     if (r.hit(j, from, harm, r.row(j).poise) == .down) wreck(self, j);
 }
 
@@ -228,8 +228,8 @@ pub fn wreck(self: *Game, i: usize) void {
     const foot = m[1] + Game.feet_dy(self.mobs.kind[i]);
     const pan = sfx.pan_of(m[0] - self.player.feet_middle()[0]);
     self.put(.mob_down, sfx.full, pan, 0);
-    Effects.burst_off(self, .scrap, m, foot, 8, 1.4);
-    Effects.burst_off(self, .oil, m, foot, 4, 1.1);
+    Particles.burst_off(self, .scrap, m, foot, 8, 1.4);
+    Particles.burst_off(self, .oil, m, foot, 4, 1.1);
     self.parts.burst(.spark, .{ m[0], foot + 1 }, foot - m[1], 10, 1.4, 1.6);
     const sound = wreck_sound(self.mobs.kind[i]);
     if (self.mobs.kind[i] == .tripod) {
@@ -246,11 +246,11 @@ fn plate_off(self: *Game, news: Fatigue.Mark, m: [2]f32, foot: f32, from: [2]f32
     switch (news) {
         .cracked, .crazed => {
             self.play_at(.plate_crack, m[0]);
-            Effects.spark_off(self, m, foot, from, crack_sparks);
+            Particles.spark_off(self, m, foot, from, crack_sparks);
         },
         .snapped => {
             self.play_at(.plate_snap, m[0]);
-            Effects.burst_off(self, .scrap, m, foot, snap_scrap, 1.3);
+            Particles.burst_off(self, .scrap, m, foot, snap_scrap, 1.3);
         },
         else => {},
     }
@@ -312,7 +312,7 @@ fn collapse(self: *Game, i: usize) void {
 
 test "exhaustive: guard break: only a class's heavies into a tuck or brace break the bar" {
     try @import("engine").exhaustive.optimized_only();
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     g.mobs = .init(g.world.mob_homes[0..1], &.{.crab});
     const holds = g.mobs.row(0).guard.?.holds;
     for (std.enums.values(combat.Weapon)) |w| for (std.enums.values(combat.Move)) |m| {
@@ -381,13 +381,14 @@ pub fn hit_object(self: *Game, i: usize) bool {
         .bush => Carry.cut_bush(self, i),
         .pot => {
             Carry.remove_object(self, i);
-            Effects.burst_off(self, .shard, .{ p[0] + 8, p[1] + 10 }, p[1] + art.tile_px - 1, 6, 1);
+            const foot = p[1] + art.tile_px - 1;
+            Particles.burst_off(self, .shard, .{ p[0] + 8, p[1] + 10 }, foot, 6, 1);
             self.parts.burst(.dust, .{ p[0] + 8, p[1] + art.tile_px }, 1, 3, 0.4, 0.2);
             self.sounds.insert(.shatter);
         },
         .rock => {
             const at = [2]f32{ p[0] + 8, p[1] + 8 };
-            Effects.spark_off(self, at, p[1] + art.tile_px - 1, self.player.feet_middle(), 8);
+            Particles.spark_off(self, at, p[1] + art.tile_px - 1, self.player.feet_middle(), 8);
             const pan = sfx.pan_of(p[0] + 8 - self.player.feet_middle()[0]);
             self.hit_cue(.clink, self.kit().hit.get(.rock), pan);
             self.hit_stop = clink_stop_ticks;

@@ -24,7 +24,7 @@ looks round 1 (maul-looks): tools/art/blade_looks.zig Weapon.maul (before chain)
 mock4.zig: field stone, hooped stone, millstone on a mast from 6 px behind the hand (long():
 the great sword's length and smear radius); smears clods, slab, mill; hits clods, shock (its
 last frame the near half ring: the first frame must be the fullest), flour (blade_hits.zig);
-hit bits earth clods, sparks and chips, flour tufts (Effects.blade_hit). The hit's weapon field
+hit bits earth clods, sparks and chips, flour tufts (Particles.blade_hit). The hit's weapon field
 went u3 -> u4 (9 looks). Specs assets/blades/boulderhead/boulderhead_*_<facing>.txt: px bladespec, then every
 angle set by hand over the marks (the marks put the pendulum's wind up overhead, the crush's
 smear under the body, the up facing's stone through the feet): right, forward 0: the pendulum

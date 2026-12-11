@@ -52,7 +52,7 @@
       "title": "repo complexity reduction: fresh eyes write FIXMEs, then fix every one",
       "topic": "dev-loop",
       "state": "running",
-      "at": "2026-12-10 20:00",
+      "at": "2026-12-11 15:00",
       "after": [],
       "notes": [
         "the wish and answers: agent/drafts/complexity.txt; how to scan: complexity-brief.txt",
@@ -205,9 +205,11 @@
         {
           "id": "cx-st-world",
           "title": "land/ to world/, map to overworld, Drift to Clouds, one fx home, Band",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "land FIXME.txt + root stems (ink, world, creatures, perf, sounds)"
+            "built: world/ (overworld/, Clouds, test_cloud_grid), fx/particles, Game/Particles",
+            "entities/interactables.zig + objects.zig (Thing gone), tools/overworld.zig",
+            "art world.zig, ink, perf, sounds stems stay with cx-st-art, cx-st-game, cx-st-tools"
           ]
         },
         {

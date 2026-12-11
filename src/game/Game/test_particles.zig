@@ -2,20 +2,20 @@
 
 const std = @import("std");
 const art = @import("../art/art.zig");
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const Player = @import("../player/Player.zig");
 const input = @import("../player/input.zig");
-const lighting = @import("../land/lighting.zig");
+const lighting = @import("../world/lighting.zig");
 const dialogue = @import("../ui/dialogue.zig");
 const voice = @import("../audio/voice.zig");
 const items = @import("../player/items.zig");
 const sfx = @import("../audio/sfx.zig");
 const ambience = @import("../audio/ambience.zig");
 const combat = @import("../fight/combat.zig");
-const particles = @import("../land/particles.zig");
+const particles = @import("../fx/particles.zig");
 const tripod = @import("../entities/mobs/tripod.zig");
 const Game = @import("../Game.zig");
-const zap_extra = @import("Effects.zig").zap_extra;
+const zap_extra = @import("Particles.zig").zap_extra;
 const util = @import("test_util.zig");
 const press = util.press;
 
@@ -31,7 +31,7 @@ test "particles: a run kicks up the ground behind the feet, by what it is made o
         .{ .tile = .{ 40, 26 }, .kind = .blade },
         .{ .tile = .{ 32, 17 }, .kind = .drop },
     }) |c| {
-        var g = Game.init(&world_mod.overworld);
+        var g = Game.init(&overworld.baked);
         g.weather_forced = .{};
         g.teleport(c.tile[0], c.tile[1]);
         var run = press(.right);
@@ -50,15 +50,15 @@ test "particles: a run kicks up the ground behind the feet, by what it is made o
         try t.expect(seen > 0);
         try t.expect(behind);
     }
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.teleport(26, 30);
     g.step(press(.roll));
     try t.expect(g.parts.count(.dust) >= 2);
 }
 
 test "particles: the same inputs give the same particles (replays, golden frames)" {
-    var a = Game.init(&world_mod.overworld);
-    var b = Game.init(&world_mod.overworld);
+    var a = Game.init(&overworld.baked);
+    var b = Game.init(&overworld.baked);
     for ([_]*Game{ &a, &b }) |g| {
         g.teleport(26, 30);
         g.day_tick = 22 * lighting.ticks_per_hour;
@@ -79,7 +79,7 @@ test "particles: the same inputs give the same particles (replays, golden frames
 
 test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks with its crackle" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.weather_forced = .{};
     g.teleport(40, 26);
     g.player.form = .wolf;
@@ -91,7 +91,7 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
         clods = @max(clods, g.parts.count(.clod));
     }
     try t.expect(clods >= 4);
-    var h = Game.init(&world_mod.overworld);
+    var h = Game.init(&overworld.baked);
     h.weather_forced = .{};
     h.teleport(40, 26);
     h.step(press(.attack));
@@ -101,7 +101,7 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
         blades = @max(blades, h.parts.count(.blade));
     }
     try t.expect(blades >= 2);
-    var c = Game.init(&world_mod.overworld);
+    var c = Game.init(&overworld.baked);
     c.weather_forced = .{};
     c.teleport(61, 29);
     c.mobs.n = 0;
@@ -114,7 +114,7 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
 
 test "particles: wet crowns drip after rain, the lantern spits embers after dark" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.weather_forced = .{ .kind = .rain, .strength = 1 };
     g.teleport(47, 24);
     for (0..480) |_| g.step(.empty);
@@ -137,7 +137,7 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
         embers = @max(embers, g.parts.count(.ember));
     }
     try t.expect(embers > 0);
-    var m = Game.init(&world_mod.overworld);
+    var m = Game.init(&overworld.baked);
     m.weather_forced = .{};
     m.teleport(37, 29);
     m.day_tick = 9 * lighting.ticks_per_hour;
@@ -150,7 +150,7 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
 
 test "a blade hit shows its level's look at the contact, three frames, mirrored facing left" {
     const t = std.testing;
-    const Effects = @import("Effects.zig");
+    const Particles = @import("Particles.zig");
     const twigs = [3][2]@import("../player/tree.zig").Node{
         .{ .hedgecutter_rule, .hedgecutter_art },
         .{ .bridgebreaker_rule, .bridgebreaker_art },
@@ -158,11 +158,11 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
     };
     const blades = [_]combat.Weapon{ .hedgecutter, .bridgebreaker, .wren };
     for (blades, twigs) |w, twig| for (0..3) |level| {
-        var g = Game.init_plain(&world_mod.overworld);
+        var g = Game.init_plain(&overworld.baked);
         g.player.weapon = w;
         g.player.dir = if (level == 1) .left else .right;
         for (twig[0..level]) |node| g.tree.owned.insert(node);
-        Effects.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
+        Particles.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
         try t.expectEqual(@as(usize, 1), g.parts.count(.blade_hit));
         try t.expectEqual(w == .bridgebreaker and level == 2, g.parts.count(.paint) > 0);
         var i: usize = 0;
@@ -176,22 +176,22 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
         }
         try t.expect(cells[0] != cells[1] and cells[1] != cells[2]);
     };
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     g.player.weapon = .fire;
-    Effects.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
+    Particles.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
     try t.expectEqual(@as(usize, 0), g.parts.count(.blade_hit));
 }
 
 test "Reach's heavies ring the bell's hit at every level, its jabs hit as their level" {
     const t = std.testing;
-    const Effects = @import("Effects.zig");
+    const Particles = @import("Particles.zig");
     for (0..art.sword.looks) |level| for ([_]combat.Move{ .light1, .heavy, .heavy2 }) |move| {
-        var g = Game.init_plain(&world_mod.overworld);
+        var g = Game.init_plain(&overworld.baked);
         g.player.weapon = .reach;
         g.player.move = move;
         g.player.dir = .right;
         g.tree.set_blade_level(.reach, @intCast(level + 1));
-        Effects.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
+        Particles.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
         var i: usize = 0;
         while (g.parts.kind[i] != .blade_hit) i += 1;
         const want: art.sword.BladeLook = if (move == .light1) @intCast(level) else 1;

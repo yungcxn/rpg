@@ -6,7 +6,7 @@
 const std = @import("std");
 const sfx = @import("sfx.zig");
 const combat = @import("../fight/combat.zig");
-const world = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const Sfx = sfx.Sfx;
 
 pub const Cue = struct {
@@ -68,7 +68,7 @@ pub const steps = std.enums.EnumArray(Ground, [2]Sfx).init(.{
     .shallow = .{ .splash, .splash },
 });
 
-pub fn ground_of(surface: world.Surface, wet: bool, shallow: bool) Ground {
+pub fn ground_of(surface: overworld.Surface, wet: bool, shallow: bool) Ground {
     if (shallow) return .shallow;
     if (wet and surface != .wood) return .wet;
     return switch (surface) {

@@ -24,7 +24,7 @@ cell for all, stored packed; kb/design.txt blade room). Built 2026-12-07.
 - hits: each look's 3 hit frames (tools/art/blade_hits.zig, the mockup's drawHit, span stronger) are
   packed with the blades (Pack.hits, a 48 px cell around the contact); the game shows one
   particle (particles.zig blade_hit, look and facing in its pick) at the meet point
-  (Effects.blade_hit, on dummy and robot hits) plus its look's bits (sparks, clods, paint,
+  (Particles.blade_hit, on dummy and robot hits) plus its look's bits (sparks, clods, paint,
   embers). A flipbook particle keeps the drawn hits the user picked; pure 1-2 px particles lose
   the tear, zigzag, teeth, crack and cross.
 - room split: up 12, down 20 (was 0 and 32): level 3 up facing swings reach 2 px over the frame,

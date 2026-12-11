@@ -1,7 +1,7 @@
 //! tests: the pigeonhole's Decoy Parcel, a throw into the open V caught and filed, the jam
 
 const std = @import("std");
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const mobs_mod = @import("../entities/mobs/Mobs.zig");
 const Game = @import("../Game.zig");
 const Decoy = mobs_mod.Decoy;
@@ -35,7 +35,7 @@ fn throw_at(g: *Game, to: [2]f32) void {
 
 test "a pot thrown into the open V is caught and filed, back turned, the slot grid weak" {
     const t = std.testing;
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     winding(&g);
     throw_at(&g, Decoy.mouth(&g.mobs, 0, decoy));
     for (0..12) |_| {
@@ -54,7 +54,7 @@ test "a pot thrown into the open V is caught and filed, back turned, the slot gr
 
 test "the V shut: a pot thrown at a rolling pigeonhole is not caught" {
     const t = std.testing;
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     winding(&g);
     g.mobs.state[0] = .chase;
     try t.expect(Decoy.catches(&g.mobs, 0, Decoy.mouth(&g.mobs, 0, decoy), .{ 0, 0 }) == null);
@@ -98,7 +98,7 @@ fn posting(g: *Game) void {
 test "the post grips the player, shakes it for its harm once, throws it 64 px, lands untouchable" {
     const t = std.testing;
     const Grip = Game.Grip;
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     posting(&g);
     const health = g.health;
     g.step(.empty);
@@ -117,7 +117,7 @@ test "the post grips the player, shakes it for its harm once, throws it 64 px, l
 
 test "a rolling player slips the post; a post knocked out of its hold drops the player" {
     const t = std.testing;
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     posting(&g);
     g.player.set_mode(.roll);
     g.player.mode_ticks = 5;
@@ -143,7 +143,7 @@ test "a player standing just inside the post's reach, any side, is gripped by it
         .{ 0.7071, 0.7071 }, .{ -0.7071, 0.7071 }, .{ 0.7071, -0.7071 }, .{ -0.7071, -0.7071 },
     };
     for (sides) |side| {
-        var g = Game.init_plain(&world_mod.overworld);
+        var g = Game.init_plain(&overworld.baked);
         g.mobs = .init(g.world.mob_homes[0..1], &.{.pigeonhole});
         g.solid = @splat(false);
         const m = g.mobs.middle(0);
@@ -173,12 +173,12 @@ test "fuzz: thrown at walls from beside them, the gripped feet never stand in so
     const rand = prng.random();
     var cases: u32 = 0;
     while (cases < 200) {
-        var g = Game.init_plain(&world_mod.overworld);
-        const wall = rand.uintLessThan(usize, world_mod.w * world_mod.h);
+        var g = Game.init_plain(&overworld.baked);
+        const wall = rand.uintLessThan(usize, overworld.w * overworld.h);
         if (!g.solid[wall]) continue;
         const wall_at = [2]f32{
-            @as(f32, @floatFromInt(wall % world_mod.w)) * tile + tile / 2,
-            @as(f32, @floatFromInt(wall / world_mod.w)) * tile + tile / 2,
+            @as(f32, @floatFromInt(wall % overworld.w)) * tile + tile / 2,
+            @as(f32, @floatFromInt(wall / overworld.w)) * tile + tile / 2,
         };
         const turn = rand.float(f32) * 2 * std.math.pi;
         const near = tile * (0.6 + rand.float(f32) * 1.5);
@@ -188,7 +188,7 @@ test "fuzz: thrown at walls from beside them, the gripped feet never stand in so
             g.player.pos[1] - g.player.feet_middle()[1],
         };
         g.player.place(.{ feet[0] + off[0], feet[1] + off[1] });
-        if (world_mod.first_solid_in(&g.solid, g.player.feet()) != null) continue;
+        if (overworld.first_solid_in(&g.solid, g.player.feet()) != null) continue;
         cases += 1;
         g.mobs = .init(g.world.mob_homes[0..1], &.{.pigeonhole});
         const face = [2]f32{ @cos(turn), @sin(turn) };
@@ -199,7 +199,7 @@ test "fuzz: thrown at walls from beside them, the gripped feet never stand in so
         Carry.grab(&g, 0);
         while (g.grip != null) {
             g.step(.empty);
-            try t.expectEqual(null, world_mod.first_solid_in(&g.solid, g.player.feet()));
+            try t.expectEqual(null, overworld.first_solid_in(&g.solid, g.player.feet()));
         }
     }
 }

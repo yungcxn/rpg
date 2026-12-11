@@ -301,7 +301,7 @@ test "the folio fits the narrowest view and the pockets sit inside it" {
 
 test "the binder draws every state inside the narrowest view" {
     const t = std.testing;
-    var g = Game.init(&@import("../../land/world.zig").overworld);
+    var g = Game.init(&@import("../../world/overworld.zig").baked);
     g.cards.owned = Cards.full();
     g.cards_open = true;
     var buf: [1024]art.Sprite = undefined;
@@ -354,7 +354,7 @@ test "card names keep a px to their plate, every card" {
 
 test "the card words keep a px to the left page, every card" {
     const t = std.testing;
-    var g = Game.init(&@import("../../land/world.zig").overworld);
+    var g = Game.init(&@import("../../world/overworld.zig").baked);
     g.cards.owned = Cards.full();
     var buf: [512]art.Sprite = undefined;
     const box = info_file.about_box;

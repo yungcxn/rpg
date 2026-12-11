@@ -2,11 +2,11 @@
 // FIXME: 1042 lines: the Mobs table, its queries, the state machine (act 177 lines, stalk 107)
 // and hit, move and circle: Mobs.zig keeps the table and the queries, the state machine
 // moves to act.zig beside it with one fn per state; the 20 re-exports below
-// (types, kinds, Band from land/) go with the facade pattern
+// (types, kinds, Band from the engine) go with the facade pattern
 
 const std = @import("std");
-const grid = @import("../../land/world/grid.zig");
-const sight = @import("../../land/world/grid.zig").sight;
+const grid = @import("../../world/overworld/grid.zig");
+const sight = @import("../../world/overworld/grid.zig").sight;
 const vec = @import("engine").vec;
 const Herd = @import("Herd.zig");
 const Blasters = @import("Blasters.zig");
@@ -17,7 +17,7 @@ pub const Moves = @import("Specials.zig");
 const types = @import("types.zig");
 const rows = @import("kinds.zig");
 const bend = @import("collie_drive.zig");
-const Drift = @import("../../land/Drift.zig");
+const Clouds = @import("../../world/Clouds.zig");
 
 pub const max = types.max;
 pub const State = types.State;
@@ -105,8 +105,8 @@ pub const Mobs = struct {
     drift: [2]f32 = .{ 0, 0 },
     was: ?[2]f32 = null,
     // the clouds each body stands in and the target's (Game/Clouds.zig sets them each tick)
-    air: [max]Drift.Air = @splat(.{}),
-    target_air: Drift.Air = .{},
+    air: [max]Clouds.Air = @splat(.{}),
+    target_air: Clouds.Air = .{},
 
     pub fn init(homes: []const [2]f32, kind_list: []const Kind) Mobs {
         var r: Mobs = .{ .n = @min(homes.len, max) };
@@ -154,7 +154,7 @@ pub const Mobs = struct {
 
     pub fn chaffed(r: *const Mobs, i: usize) bool {
         const chaff = @max(r.air[i].chaff, r.target_air.chaff);
-        return r.row(i).beam != null and chaff >= Drift.chaffed_at;
+        return r.row(i).beam != null and chaff >= Clouds.chaffed_at;
     }
 
     // the point a lock follows: the target, or in chaff a point scattered round it

@@ -2,12 +2,12 @@
 // FIXME: named Steps but a grab bag: the player's sounds (footfalls, growls, breath), the
 // listener's inputs for the ambience (scared, nearest, forest_side) and step dust (dust_at): the
 // sounds as PlayerSounds.zig (audio/sounds/steps.zig keeps the recipes), the listener's three
-// beside the ambience call in Game, dust_at with Effects
+// beside the ambience call in Game, dust_at with Particles
 
 const std = @import("std");
 const art = @import("../art/art.zig");
-const world_mod = @import("../land/world.zig");
-const Effects = @import("Effects.zig");
+const overworld = @import("../world/overworld.zig");
+const Particles = @import("Particles.zig");
 const sfx = @import("../audio/sfx.zig");
 const combat = @import("../fight/combat.zig");
 const kit_mod = @import("../audio/kit.zig");
@@ -116,10 +116,10 @@ pub fn nearest(points: []const [2]f32, from: [2]f32) ?[2]f32 {
 }
 
 pub fn forest_side(tx: usize, ty: usize) i8 {
-    const to_side = @min(tx, world_mod.w - 1 - tx);
-    const to_end = @min(ty, world_mod.h - 1 - ty);
+    const to_side = @min(tx, overworld.w - 1 - tx);
+    const to_end = @min(ty, overworld.h - 1 - ty);
     if (to_end <= to_side) return 0;
-    return sfx.pan_of(if (tx < world_mod.w / 2) -1000 else 1000);
+    return sfx.pan_of(if (tx < overworld.w / 2) -1000 else 1000);
 }
 
 pub fn dust_at(f2: [4]f32, middle: [2]f32, dir: art.Dir, second: bool) [2]f32 {
@@ -156,7 +156,7 @@ pub fn footfalls(self: *Game, frame: u32, strode: bool, was_facing: art.Dir) voi
         const foot = dust_at(pl.feet(), pl.feet_middle(), pl.dir, second);
         const back = facing_angle(self.player.dir) + std.math.pi;
         const n: usize = if (self.player.mode == .walk) 1 else 2;
-        Effects.kick_up_ground(self, foot, back, 0.6, n);
+        Particles.kick_up_ground(self, foot, back, 0.6, n);
     }
 }
 

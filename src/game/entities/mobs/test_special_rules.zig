@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const mobs = @import("Mobs.zig");
-const grid = @import("../../land/world/grid.zig");
+const grid = @import("../../world/overworld/grid.zig");
 
 const Mobs = mobs.Mobs;
 const Event = mobs.Event;

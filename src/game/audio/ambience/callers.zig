@@ -4,7 +4,7 @@ pub const std = @import("std");
 pub const call = @import("engine").call;
 pub const calls = @import("../calls.zig");
 pub const sfx = @import("../sfx.zig");
-pub const world = @import("../../land/world.zig");
+pub const overworld = @import("../../world/overworld.zig");
 pub const ambience = @import("../ambience.zig");
 pub const roll = @import("engine").roll;
 
@@ -135,8 +135,8 @@ pub const night_callers = [_]Caller{
 };
 
 pub fn habitats(where: Where) std.enums.EnumArray(Habitat, f32) {
-    const forest = closeness(where.near[@backingInt(world.Place.forest)], forest_callers_heard);
-    const pond = closeness(where.near[@backingInt(world.Place.water)], pond_callers_heard);
+    const forest = closeness(where.near[@backingInt(overworld.Place.forest)], forest_callers_heard);
+    const pond = closeness(where.near[@backingInt(overworld.Place.water)], pond_callers_heard);
     return .init(.{ .field = 1 - @max(forest, pond), .forest = forest, .pond = pond, .any = 1 });
 }
 

@@ -191,10 +191,11 @@ pub fn build(b: *std.Build) void {
     const spots_bin = run_spots.addOutputFileArg("spots.bin");
 
     // the overworld: map.zig runs natively in this tool, the game embeds its blob
-    // FIXME: the world tool roots a whole second sim (sim.zig, every system) only to reach
-    // land/world, so it must be handed blobs the map never reads: at least sfx_adpcm (the
-    // comment below: sim's items.zig reaches sfx). A world module rooted at land/world.zig
-    // with only what the map imports (art and its sheet blobs, engine_host) drops them
+    // FIXME: the overworld tool roots a whole second sim (sim.zig, every system) only to reach
+    // world/overworld, so it must be handed blobs the map never reads: at least sfx_adpcm (the
+    // comment below: sim's items.zig reaches sfx). An overworld module rooted at
+    // world/overworld.zig with only what the map imports (art and its sheet blobs, engine_host)
+    // drops them
     const engine_host = b.createModule(.{
         .root_source_file = b.path("src/engine/root.zig"),
         .target = b.graph.host,
@@ -221,7 +222,7 @@ pub fn build(b: *std.Build) void {
     // items.zig reaches sfx.zig (FormId: player/Player/Form.zig, kit.zig): it embeds the sounds
     sim_host.addAnonymousImport("sfx_adpcm", .{ .root_source_file = sfx_adpcm });
     const world_tool_mod = b.createModule(.{
-        .root_source_file = b.path("tools/world.zig"),
+        .root_source_file = b.path("tools/overworld.zig"),
         .target = b.graph.host,
         .optimize = .debug,
         .imports = &.{
@@ -229,7 +230,7 @@ pub fn build(b: *std.Build) void {
             .{ .name = "sim", .module = sim_host },
         },
     });
-    const world_tool = b.addExecutable(.{ .name = "world", .root_module = world_tool_mod });
+    const world_tool = b.addExecutable(.{ .name = "overworld", .root_module = world_tool_mod });
     const run_world = b.addRunArtifact(world_tool);
     const overworld_bin = run_world.addOutputFileArg("overworld.bin");
 

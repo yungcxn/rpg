@@ -31,7 +31,7 @@ pub fn finite(g: *const sim.Game) Error!void {
 }
 
 fn map_px() [2]f32 {
-    return .{ sim.world.w * sim.art.tile_px, sim.world.h * sim.art.tile_px };
+    return .{ sim.overworld.w * sim.art.tile_px, sim.overworld.h * sim.art.tile_px };
 }
 
 pub fn on_map(g: *const sim.Game) Error!void {
@@ -45,7 +45,7 @@ fn inside(r: [4]f32) bool {
 
 pub fn feet_clear(g: *const sim.Game) Error!void {
     if (g.player.hop != null) return;
-    if (sim.world.first_solid_in(&g.solid, g.player.feet())) |t| {
+    if (sim.overworld.first_solid_in(&g.solid, g.player.feet())) |t| {
         std.log.err("tick {d}: feet {any} overlap solid tile {d},{d}", .{
             g.tick, g.player.feet(), t[0], t[1],
         });
@@ -99,7 +99,7 @@ pub fn mobs(g: *const sim.Game) Error!void {
         if (r.hp[i] > r.row(i).hp) return error.OutOfRange;
         if (r.poise[i] == 0 or r.poise[i] > whole) return error.OutOfRange;
         if ((r.poise[i] < whole) != (r.poise_rest[i] > 0)) return error.OutOfRange;
-        if (sim.world.first_solid_in(&g.solid, r.base_of(i)) != null) return error.FeetInSolid;
+        if (sim.overworld.first_solid_in(&g.solid, r.base_of(i)) != null) return error.FeetInSolid;
     }
 }
 
@@ -120,27 +120,27 @@ pub fn sounds(g: *const sim.Game) Error!void {
 }
 
 test "a fresh game holds every invariant" {
-    var g = sim.Game.init(&sim.world.overworld);
+    var g = sim.Game.init(&sim.overworld.baked);
     try all(&g);
     try std.testing.expect(!in(-1, 1) and !in(2, 1) and !in(std.math.nan(f32), 1));
 }
 
 test "a mob pushed into a wall is caught" {
-    var g = sim.Game.init(&sim.world.overworld);
+    var g = sim.Game.init(&sim.overworld.baked);
     try std.testing.expect(g.mobs.n > 0);
     var wall: usize = 0;
     for (g.solid, 0..) |solid, i| {
-        const x = i % sim.world.w;
-        const y = i / sim.world.w;
-        if (solid and x > 2 and y > 2 and x + 3 < sim.world.w and y + 3 < sim.world.h) {
+        const x = i % sim.overworld.w;
+        const y = i / sim.overworld.w;
+        if (solid and x > 2 and y > 2 and x + 3 < sim.overworld.w and y + 3 < sim.overworld.h) {
             wall = i;
             break;
         }
     }
     const tile: f32 = sim.art.tile_px;
     const at = [2]f32{
-        @as(f32, @floatFromInt(wall % sim.world.w)) * tile,
-        @as(f32, @floatFromInt(wall / sim.world.w)) * tile,
+        @as(f32, @floatFromInt(wall % sim.overworld.w)) * tile,
+        @as(f32, @floatFromInt(wall / sim.overworld.w)) * tile,
     };
     const b = g.mobs.base_of(0);
     g.mobs.pos[0] = .{ at[0] - (b[0] - g.mobs.pos[0][0]), at[1] - (b[1] - g.mobs.pos[0][1]) };

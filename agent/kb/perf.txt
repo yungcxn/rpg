@@ -72,7 +72,8 @@ load 8-14 on 20 cpus, one heavy slot, seconds from the shell clock):
   So analysis (comptime and sema) is the whole cost, codegen about 0 to 5 s, and the backend
   (zig's own x86_64 or llvm) does not matter: keep the default (fixed tree: 99 s and 105 s).
 - the cause: 03eb82b made art.tile_empty read img.texels, a comptime u32 view over the
-  embedded blob (std.mem.bytesAsSlice); land/world/Builder.zig calls it at comptime for the map.
+  embedded blob (std.mem.bytesAsSlice); world/overworld/Builder.zig calls it at comptime for the
+  map.
   Analysis: 725c5ce 94 s, 03eb82b 597 s, 03eb82b with the old readInt on the blob body 98 s.
   The patch was the world sheet only (in main since 2026-12-06; the menu
   atlas helpers in card_parts and tree_parts have the same form, not measured). Rule: comptime
@@ -176,14 +177,14 @@ build time decisions (the user 2026-12-06, from the build-time measurements):
   layout struct shared by tool and game, a layout stamp in the blob header the game checks at
   comptime (catches writer and reader drift). A gate guard fails when one decl's analysis
   passes ~2 s.
-- next (the user 2026-12-06, q and a): map-native (map.build runs natively in tools/world.zig,
+- next (the user 2026-12-06, q and a): map-native (map.build runs natively in tools/overworld.zig,
   a map edit ~2 s of tool time) and the tree spots as a blob too, one lane. Done: the block
   compile loop, 2026-12-06 map-native.
 
 compile loop, 2026-12-06 bin-reps (zig 0.17.1, 0d9a01c + the menu_pixel fix, load 3.5-5):
 - comptime data moved to host tool blobs (tools/blob.zig codec, a layout stamp per blob):
   tools/ink.zig (the sheet's ink per tile and pixel column, from colors.bin) feeds robot tops,
-  fit inked, the font widths and the key widths; tools/world.zig runs map.build() at its own
+  fit inked, the font widths and the key widths; tools/overworld.zig runs map.build() at its own
   comptime and writes the World; the game reads it back at comptime.
 - sema per decl (agent/tools/decls.zig): overworld 10.1 s -> 0.37, tops 7.1 -> 0.36, inked
   3.0 -> 0, font widths 1.4 -> 0, sheet/material/menu image headers 1.8 -> 0 (the header and
@@ -202,7 +203,7 @@ compile loop, 2026-12-06 bin-reps (zig 0.17.1, 0d9a01c + the menu_pixel fix, loa
   in .zig-cache-decls) fails when one decl's sema passes 2000 ms.
 
 compile loop, 2026-12-06 map-native (zig 0.17.1, a7b4b8f, 20 cpus, other lanes running):
-- tools/world.zig runs map.build() natively (debug tool: the run takes 16 ms); the map checks
+- tools/overworld.zig runs map.build() natively (debug tool: the run takes 16 ms); the map checks
   are Builder.fail (message on stderr, exit 1: the run step fails, so the build). tools/spots.zig
   parses assets/menu_spots.txt natively into a blob the game reads at comptime.
 - zig build install after a one line edit, before (load 4.3-8.8) -> after (load 11-16):
