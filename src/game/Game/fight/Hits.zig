@@ -1,6 +1,32 @@
 //! what the player's blows, bolts and spells hit: dummy, mobs and objects
 
 const std = @import("std");
+const weapons = @import("../weapons.zig");
+const perks = @import("../weapons/perks.zig");
+const Howl = @import("../forms/Howl.zig");
+
+/// a thing a blow, a chain or a shot can hit
+pub const Target = union(enum) {
+    dummy,
+    mob: u8,
+    object: u16,
+
+    pub fn middle(t: Target, game: *const Game) Vec2 {
+        return switch (t) {
+            .mob => |i| game.mobs.middle(i),
+            .dummy => vec.middle(Dummy.body(game.overworld.dummy)),
+            .object => |i| vec.middle(object_box(game.overworld.obj_pos[i])),
+        };
+    }
+};
+
+/// what the current swing has already hit, so a blade out for many ticks hits each thing once
+pub const Swing = struct {
+    landed: bool = false,
+    rang: bool = false,
+    kicked: bool = false,
+    mobs: mob.Set = .empty,
+};
 const vec = @import("engine").vec;
 const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
@@ -8,14 +34,11 @@ const half_tile = art.tile_px / 2;
 const overworld = @import("../../world/overworld.zig");
 const sfx = @import("../../audio/sfx.zig");
 const recipes = @import("recipes");
-const mobs_mod = @import("../../entities/mobs/Mobs.zig");
+const mob = @import("../../entities/mobs/Mobs.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const combat = @import("../../fight/combat.zig");
-const Shots = @import("Shots.zig");
 const tripod = @import("../../entities/mobs/tripod.zig");
 const Particles = @import("../world/Particles.zig");
-const Fallow = @import("../weapons/Fallow.zig");
-const Dreck = @import("../weapons/Dreck.zig");
 const Shears = @import("../weapons/Shears.zig");
 const Reach = @import("../weapons/Reach.zig");
 const Knocks = @import("../weapons/Knocks.zig");
@@ -24,28 +47,18 @@ const Thunder = @import("../scrolls/Thunder.zig");
 const Carry = @import("Carry.zig");
 const Game = @import("../../Game.zig");
 const Dummy = @import("../../entities/Dummy.zig");
-const facing_vec = Game.facing_vec;
-const hit_stop_ticks = Game.hit_stop_ticks;
-const howl_radius = Game.howl_radius;
-const impact_ticks = Game.impact_ticks;
-const shake_ticks = Game.shake_ticks;
-const wreck_sound = Game.wreck_sound;
-pub const stop_per_hp = 1;
-pub const shake_per_hp = 2;
-pub const down_stop = 3;
-pub const impact_damage = 3;
-pub const clink_stop_ticks = 2;
+const wreck_sound = @import("../../entities/mobs/cues.zig").wreck_sound;
+const stop_per_hp = 1;
+const shake_per_hp = 2;
+const down_stop = 3;
+const impact_damage = 3;
+const clink_stop_ticks = 2;
 // the nova reaches this far from the caster's feet
-pub const nova_radius = 34.0;
-pub const nova_sparks = 10;
-pub const howl_cost = 5.0 * 60.0;
-pub const object_inset = 2;
-pub const object_size = 12;
-pub const soda_every_mob = 2;
+const object_inset = 2;
+const object_size = 12;
+const soda_every_mob = 2;
 pub const crack_sparks = 3;
-pub const snap_scrap = 6;
-pub const collapse_hold = 2;
-pub const collapse_dust = 10;
+const snap_scrap = 6;
 
 // the sounds of each weapon class (audio/recipes/weapons.zig, a row by the class's name)
 const weapon_sounds = blk: {
@@ -82,7 +95,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
     const s = self.player.spec();
     const w = self.player.fighter();
     const box = further(blade, self.player.dir, self.edge.reach(w));
-    const had = self.swing.landed or self.swing.mobs != 0;
+    const had = self.swing.landed or self.swing.mobs.count() != 0;
     const gain = self.edge.bonus(w) + self.blade_gain(w);
     const honed = s.damage + gain;
     if (!self.swing.kicked) {
@@ -90,24 +103,20 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         Particles.graze(self, box);
         Game.Clouds.cut(self, box);
     }
-    if (!self.swing.landed and vec.overlaps(box, Dummy.body(self.world.dummy))) {
+    if (!self.swing.landed and vec.overlaps(box, Dummy.body(self.overworld.dummy))) {
         self.swing.landed = true;
         hit_dummy(self, switch (self.player.dir) {
             .left => -1,
             .right => 1,
             else => if (self.dummy.hits % 2 == 0) -1 else 1,
         }, honed, gain);
-        const d = self.world.dummy;
+        const d = self.overworld.dummy;
         const at = d + Dummy.hit_at;
         Particles.blade_hit(self, at, d[1] + Dummy.foot_dy, self.player.feet_middle());
         gain_mana(self, 1);
     }
-    for (0..self.mobs.n) |i| {
-        comptime std.debug.assert(mobs_mod.max <= @bitSizeOf(u16));
-        const bit = @as(u16, 1) << @intCast(i);
-        if (self.swing.mobs & bit != 0 or !self.mobs.alive(i)) continue;
-        if (!vec.overlaps(box, self.mobs.body_of(i))) continue;
-        self.swing.mobs |= bit;
+    var met = self.mobs.meet(box, .body, &self.swing.mobs);
+    while (met.next()) |i| {
         const from = self.player.feet_middle();
         const back = Shears.behind(self, i, from);
         const damage = Shears.damage(honed + combat.classes.get(w).mob_bonus, back);
@@ -116,27 +125,21 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         const sound = Reach.hit_sound(self) orelse sounds_of(w).hit;
         const blow = Fatigue.blow_of(s.motion, self.player.move);
         const m = self.mobs.middle(i);
-        Particles.blade_hit(self, m, m[1] + Game.feet_dy(self.mobs.kind[i]), from);
+        Particles.blade_hit(self, m, self.mobs.foot_y(i), from);
         const taken = hit_mob_plain(self, i, blow, damage, gain, poise, from, sound);
-        if (breaks and self.mobs.open(i) and long_collapse(self, w)) collapse(self, i);
-        if (taken > 0 and fire_swift(self, w)) Fire.ignite(self, i, fire_swift_stacks);
+        if (breaks and self.mobs.open(i) and perks.long_collapse(self, w)) perks.collapse(self, i);
+        if (taken > 0 and perks.fire_swift(self, w)) Fire.ignite(self, i, perks.fire_swift_stacks);
         gain_mana(self, @floatFromInt(taken));
-        // FIXME: the weapons' own on hit hooks as an if chain on w (and Shears.behind, Reach's
-        // hit_sound asked for every weapon): each weapon's cut and sound in the weapon table
-        // Game.zig's FIXME asks for, one call here
-        if (w == .fallow and taken > 0) Fallow.cut(self, i);
-        if (w == .dreck and taken > 0) Dreck.cut(self, i);
-        if (w == .shears and taken > 0) Shears.cut(self, i, from, back);
-        if (w == .reach and taken > 0) Reach.cut(self, i);
+        if (taken > 0) weapons.cut(self, w, i, from, back);
         if (taken > 0) Knocks.struck(self, i, s, from);
     }
-    if (!had and (self.swing.landed or self.swing.mobs != 0)) {
+    if (!had and (self.swing.landed or self.swing.mobs.count() != 0)) {
         self.edge.landed(w, self.player.move);
-        if (self.edge.honed and hedge_wall(self, w)) Game.Hedge.raise(self, box);
+        if (self.edge.honed and perks.hedge_wall(self, w)) Game.Hedge.raise(self, box);
     }
-    for (self.world.obj_pos, 0..) |p, i| {
-        if (self.gone.isSet(i) or !vec.overlaps(box, object_box(p))) continue;
-        if (self.world.obj_kind[i] == .rock) {
+    for (self.overworld.obj_pos, 0..) |p, i| {
+        if (self.progress.gone.isSet(i) or !vec.overlaps(box, object_box(p))) continue;
+        if (self.overworld.obj_kind[i] == .rock) {
             if (self.swing.rang) continue;
             self.swing.rang = true;
             const foot = p[1] + art.tile_px - 1;
@@ -150,7 +153,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
 // gain: the damage the hone and the blade level add, taken but never felt (kb/design/combat.txt hit
 // feel): stop, shake and flash read the move's own
 pub fn hit_dummy(self: *Game, side: i8, damage: u8, gain: u8) void {
-    const d = self.world.dummy;
+    const d = self.overworld.dummy;
     self.dummy.hit(side);
     impact_by(self, damage -| gain, false);
     const at = d + Dummy.hit_at;
@@ -180,7 +183,7 @@ pub fn hit_mob_plain(
     const before = self.mobs.hp[i];
     const hit = self.mobs.hit_by(i, from, damage, poise, blow);
     const taken = before - self.mobs.hp[i];
-    const foot = m[1] + Game.feet_dy(self.mobs.kind[i]);
+    const foot = self.mobs.foot_y(i);
     if (hit == .clink) {
         const own = sounds_of(self.player.fighter()).clink;
         const clink: sfx.Sfx = own orelse if (self.mobs.kind[i] == .crab) .crab_clink else .clink;
@@ -222,14 +225,14 @@ pub fn mob_blow(self: *Game, j: usize, harm: u8, from: Vec2, sparks: usize) void
     const r = &self.mobs;
     if (!r.alive(j)) return;
     const at = r.middle(j);
-    Particles.spark_off(self, at, at[1] + Game.feet_dy(r.kind[j]), from, sparks);
+    Particles.spark_off(self, at, r.foot_y(j), from, sparks);
     if (r.hit(j, from, harm, r.row(j).poise) == .down) wreck(self, j);
 }
 
 /// mob i falls: the down sound, scrap and oil burst off, its wreck sound, maybe a soda
 pub fn wreck(self: *Game, i: usize) void {
     const m = self.mobs.middle(i);
-    const foot = m[1] + Game.feet_dy(self.mobs.kind[i]);
+    const foot = self.mobs.foot_y(i);
     const pan = sfx.pan_of(m[0] - self.player.feet_middle()[0]);
     self.put(.mob_down, sfx.full, pan, 0);
     Particles.burst_off(self, .scrap, m, foot, 8, 1.4);
@@ -271,7 +274,7 @@ fn further(box: [4]f32, dir: art.Dir, px: f32) [4]f32 {
 }
 
 // a guard breaking class's heavy into a tucked or braced mob
-fn breaks_guard(w: combat.Weapon, m: combat.Move, state: mobs_mod.State) bool {
+fn breaks_guard(w: combat.Weapon, m: combat.Move, state: mob.State) bool {
     const guarded = state == .guard or state == .brace;
     return combat.classes.get(w).guard_break and combat.is_heavy(m) and guarded;
 }
@@ -284,43 +287,17 @@ fn guard_break(self: *const Game, i: usize, breaks: bool, poise: u8) u8 {
 }
 
 // Hedge wall, the Hedgecutter's level 3 perk (kb/design/weapons.txt class perks)
-// FIXME: the level 3 class perks are spread: Hedge wall has Hedge.zig, Long collapse and Fire
-// swift live here as tests on w plus collapse(), the rest in their weapon files: one place
-// per weapon (the weapon table, Game.zig FIXME), and the howl below, the one cast built
-// inline in cast(), joins Ring.zig or a file of its own
-fn hedge_wall(self: *const Game, w: combat.Weapon) bool {
-    return w == .hedgecutter and self.tree.has_class_art(.hedgecutter);
-}
-
-// Long collapse, the Bridgebreaker's level 3 perk (kb/design/weapons.txt class perks)
-fn long_collapse(self: *const Game, w: combat.Weapon) bool {
-    return w == .bridgebreaker and self.tree.has_class_art(.bridgebreaker);
-}
-
-// Fire swift, Wren's level 3 perk (kb/design/weapons.txt class perks): the lunge out of a parry
-// sets what it hits burning
-fn fire_swift(self: *const Game, w: combat.Weapon) bool {
-    return w == .wren and self.edge.lunge_far and self.tree.has_class_art(.wren);
-}
-
-const fire_swift_stacks = 1;
-
-// the broken guard stays open twice as long; the mob sags in a groan and its dust
-fn collapse(self: *Game, i: usize) void {
-    self.mobs.timer[i] *|= collapse_hold;
-    const m = self.mobs.middle(i);
-    const foot = m[1] + Game.feet_dy(self.mobs.kind[i]);
-    self.parts.burst(.dust, .{ m[0], foot + 1 }, 1, collapse_dust, 1.2, 0.3);
-    self.play_at(.long_collapse, m[0]);
-}
+pub const hit_stop_ticks = 3;
+pub const impact_ticks = 2;
+pub const shake_ticks = 6;
 
 test "exhaustive: guard break: only a class's heavies into a tuck or brace break the bar" {
     try @import("engine").exhaustive.optimized_only();
     var g = Game.init_plain(&overworld.baked);
-    g.mobs = .init(g.world.mob_homes[0..1], &.{.crab});
+    g.mobs = .init(g.overworld.mob_homes[0..1], &.{.crab});
     const holds = g.mobs.row(0).guard.?.holds;
     for (std.enums.values(combat.Weapon)) |w| for (std.enums.values(combat.Move)) |m| {
-        for (std.enums.values(mobs_mod.State)) |state| for (0..13) |poise| for (0..13) |bar| {
+        for (std.enums.values(mob.State)) |state| for (0..13) |poise| for (0..13) |bar| {
             const p: u8 = @intCast(poise);
             g.mobs.poise[0] = @intCast(bar);
             const breaks = breaks_guard(w, m, state);
@@ -338,19 +315,20 @@ test "exhaustive: guard break: only a class's heavies into a tuck or brace break
 
 /// every body within `radius` of `at` takes a blast: the dummy, the mobs, the objects; the
 /// mobs still standing after it, as bits
-pub fn burst_at(self: *Game, at: Vec2, radius: f32, damage: u8, poise: u8) u16 {
-    const b = Dummy.body(self.world.dummy);
+pub fn burst_at(self: *Game, at: Vec2, radius: f32, damage: u8, poise: u8) mob.Set {
+    const b = Dummy.body(self.overworld.dummy);
     if (vec.near(.{ b[0] + b[2] / 2, b[1] + b[3] - 4 }, at, radius)) {
         hit_dummy(self, if (b[0] + b[2] / 2 > at[0]) 1 else -1, damage, 0);
     }
-    var standing: u16 = 0;
+    var standing: mob.Set = .empty;
     for (0..self.mobs.n) |i| {
         if (!self.mobs.alive(i) or !vec.near(self.mobs.middle(i), at, radius)) continue;
         _ = hit_mob(self, i, damage, poise, at, .clank);
-        if (self.mobs.alive(i)) standing |= @as(u16, 1) << @intCast(i);
+        if (self.mobs.alive(i)) standing.set(i);
     }
-    for (self.world.obj_pos, 0..) |p, i| {
-        if (self.gone.isSet(i) or !vec.near(.{ p[0] + half_tile, p[1] + 10 }, at, radius)) continue;
+    for (self.overworld.obj_pos, 0..) |p, i| {
+        const middle = Vec2{ p[0] + half_tile, p[1] + 10 };
+        if (self.progress.gone.isSet(i) or !vec.near(middle, at, radius)) continue;
         _ = hit_object(self, i);
     }
     return standing;
@@ -360,7 +338,7 @@ pub fn burst_at(self: *Game, at: Vec2, radius: f32, damage: u8, poise: u8) u16 {
 pub fn parried(self: *Game) void {
     const w = self.player.fighter();
     const full: f32 = @floatFromInt(self.tree.stamina_max);
-    self.stamina = @min(full, self.stamina + combat.classes.get(w).parry_refund);
+    self.vitals.stamina = @min(full, self.vitals.stamina + combat.classes.get(w).parry_refund);
     self.edge.parried(w, self.tick);
 }
 
@@ -373,8 +351,8 @@ pub fn impact_by(self: *Game, damage: u8, felled: bool) void {
 }
 
 pub fn hit_object(self: *Game, i: usize) bool {
-    const p = self.world.obj_pos[i];
-    switch (self.world.obj_kind[i]) {
+    const p = self.overworld.obj_pos[i];
+    switch (self.overworld.obj_kind[i]) {
         .bush => Carry.cut_bush(self, i),
         .pot => {
             Carry.remove_object(self, i);
@@ -397,12 +375,10 @@ pub fn hit_object(self: *Game, i: usize) bool {
 
 pub fn gain_mana(self: *Game, damage: f32) void {
     self.player.landed = true;
-    self.mana = @min(combat.max_mana, self.mana + damage * combat.mana_per_damage);
+    self.vitals.mana = @min(combat.max_mana, self.vitals.mana + damage * combat.mana_per_damage);
 }
 
 pub fn cast(self: *Game, c: combat.Cast) void {
-    const s = self.player.spec();
-    const mid = self.player.feet_middle();
     switch (c) {
         // the cannon's shot flies with its art (forms/Cyborg.zig drawn); until then no arm casts it
         .none, .shot => {},
@@ -412,18 +388,7 @@ pub fn cast(self: *Game, c: combat.Cast) void {
         .twin_balls => Fire.twin(self),
         .fire_circle => Fire.toggle(self),
         .inferno => Fire.throw(self),
-        .howl => {
-            self.ring.start(mid, true);
-            self.sounds.insert(.howl);
-            self.hush.start(mid);
-            self.shake = shake_ticks;
-            self.wolf_time = @max(0, self.wolf_time - howl_cost);
-            const r2 = howl_radius * howl_radius;
-            for (0..self.mobs.n) |i| {
-                if (!self.mobs.alive(i) or vec.dist2(self.mobs.middle(i), mid) >= r2) continue;
-                _ = self.mobs.hit(i, mid, 0, s.poise);
-            }
-        },
+        .howl => Howl.cast(self),
     }
 }
 

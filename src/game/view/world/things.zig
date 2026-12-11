@@ -1,0 +1,106 @@
+//! the things lying in the world: objects, loose drops, interactables, pickups, laid items,
+// heart pieces and the dummy
+
+const art = @import("../../art/art.zig");
+const overworld = @import("../../world/overworld.zig");
+const Game = @import("../../Game.zig");
+const items = @import("../../player/items.zig");
+const Sorted = @import("../Sorted.zig");
+const key_bias = Sorted.key_bias;
+const cull = @import("engine").cull;
+const timings = @import("../timings.zig");
+
+const tile_px = art.tile_px;
+const dummy_back_from = 11;
+const dummy_still_from = 4;
+const laid_foot = [2]f32{ art.tile_px / 2, 13 };
+
+pub fn add_objects(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
+    for (game.overworld.obj_pos, game.overworld.obj_kind, 0..) |pos, kind, i| {
+        if (game.progress.gone.isSet(i)) continue;
+        const sp = art.sprite(pos[0], pos[1], timings.object_cell(kind), 1, 1);
+        if (cull.casts_in(sp, cam, view)) sorted.add(sp);
+    }
+
+    if (game.carry.shot) |shot| {
+        const cell = timings.object_cell(game.overworld.obj_kind[shot.obj]);
+        const at = [2]f32{ shot.pos[0] - tile_px / 2, shot.pos[1] - tile_px - shot.z };
+        const sp = art.sprite(at[0], at[1], cell, 1, 1);
+        sorted.add_keyed(sp, shot.pos[1] + key_bias.shot);
+    }
+}
+
+pub fn add_loose(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
+    const parts = &game.parts;
+    for (0..parts.n) |i| {
+        const s = parts.sprite(i);
+        if (cull.visible(s, cam, view)) sorted.add_keyed(s, parts.ground(i)[1]);
+    }
+
+    for (game.carry.drops.items) |dropped| if (dropped.alive) {
+        const icon = items.info.get(dropped.item).icon;
+        sorted.add(art.sprite(dropped.pos[0], dropped.pos[1], icon, 1, 1));
+    };
+}
+
+pub fn add_interactables(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
+    for (game.overworld.interactable_pos, game.overworld.interactable_kind, 0..) |pos, kind, i| {
+        const s = switch (kind) {
+            .sign => art.sprite(pos[0], pos[1], art.things.sign, 1, 1),
+            .chest => art.sprite(pos[0], pos[1], if (game.progress.used.isSet(i))
+                art.things.chest_open
+            else
+                art.things.chest, 1, 1),
+            .vending => art.sprite(pos[0], pos[1], art.things.vending, 1, 2),
+            .well, .dish, .door => continue,
+        };
+        if (!cull.casts_in(s, cam, view)) continue;
+        sorted.add(s);
+    }
+}
+
+pub fn add_pickups(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
+    for (game.overworld.pickup_pos, game.overworld.pickup_item, 0..) |pos, it, i| {
+        if (game.progress.taken.isSet(i)) continue;
+        const s = art.sprite(pos[0], pos[1], items.info.get(it).icon, 1, 1);
+        if (!cull.casts_in(s, cam, view)) continue;
+        sorted.add(s);
+    }
+}
+
+// the burning flares and the bait lie on the ground as their icons, the icon's foot at the spot
+pub fn add_laid(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
+    const u = &game.uses;
+    for (u.flares.items) |f| {
+        if (f.live()) add_laid_one(sorted, f.at, art.items.scare_em, cam, view);
+    }
+    if (u.bait.left > 0) add_laid_one(sorted, u.bait.at, art.items.ragebait, cam, view);
+}
+
+pub fn add_laid_one(sorted: *Sorted, at: [2]f32, icon: u32, cam: [2]f32, view: [2]f32) void {
+    const s = art.sprite(at[0] - laid_foot[0], at[1] - laid_foot[1], icon, 1, 1);
+    if (cull.casts_in(s, cam, view)) sorted.add(s);
+}
+
+pub fn add_heart_pieces(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
+    for (game.overworld.heart_piece_pos, 0..) |pos, i| {
+        if (game.progress.pieces_taken.isSet(i)) continue;
+        const s = art.sprite(pos[0], pos[1], art.heart_full, 1, 1);
+        if (!cull.casts_in(s, cam, view)) continue;
+        sorted.add(s);
+    }
+}
+
+pub fn add_dummy(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
+    const dummy_at = game.overworld.dummy;
+    var cell: art.Cell = @bitCast(art.dummy.stand);
+    if (game.dummy.wobble >= dummy_back_from) {
+        cell = @bitCast(art.dummy.lean);
+        cell.flip = game.dummy.side < 0;
+    } else if (game.dummy.wobble >= dummy_still_from) {
+        cell = @bitCast(art.dummy.lean_back);
+        cell.flip = game.dummy.side < 0;
+    }
+    const sp = art.sprite(dummy_at[0], dummy_at[1], @bitCast(cell), 1, 2);
+    if (cull.casts_in(sp, cam, view)) sorted.add(sp);
+}

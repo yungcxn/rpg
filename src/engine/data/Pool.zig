@@ -12,16 +12,21 @@ pub fn Pool(comptime T: type, comptime n: usize) type {
 
         /// the first free slot from the ring's next on, else the oldest
         pub fn take(p: *Self) *T {
-            var at: usize = p.next;
+            return p.take_free() orelse p.hand_out(p.next);
+        }
+
+        /// the first free slot from the ring's next on, null when every slot is live
+        pub fn take_free(p: *Self) ?*T {
             for (0..n) |k| {
                 const i = (p.next + k) % n;
-                if (!p.items[i].live()) {
-                    at = i;
-                    break;
-                }
+                if (!p.items[i].live()) return p.hand_out(i);
             }
-            p.next = @intCast((at + 1) % n);
-            return &p.items[at];
+            return null;
+        }
+
+        fn hand_out(p: *Self, i: usize) *T {
+            p.next = @intCast((i + 1) % n);
+            return &p.items[i];
         }
     };
 }
@@ -44,4 +49,5 @@ test "Pool: a free slot first, else the oldest; the ring goes on after the taken
     free.left = 9;
     try t.expectEqual(&p.items[0], p.take());
     try t.expectEqual(&p.items[1], p.take());
+    try t.expectEqual(null, p.take_free());
 }

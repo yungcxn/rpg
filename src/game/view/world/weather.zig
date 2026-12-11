@@ -90,10 +90,10 @@ pub fn splashes(out: []art.Sprite, rain: f32, tick: u32, cam: [2]f32, view: [2]f
 
 pub fn puddles(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
     var n: usize = 0;
-    const w = game.world;
+    const w = game.overworld;
     for (w.puddle_pos, w.puddle_fill, 0..) |p, fill, i| {
         if (n == out.len) break;
-        if (game.wetness < fill) continue;
+        if (game.vitals.wetness < fill) continue;
         const c = art.weather.puddle[i % art.weather.puddle.len];
         const s = art.flat(art.sprite(p[0], p[1], c, 1, 1));
         if (!cull.visible(s, cam, view)) continue;
@@ -139,10 +139,10 @@ test "rain falls as drops over the view and splashes on the ground, none when cl
         }
     }.f;
     g.weather_forced = .{};
-    const dry = scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{});
+    const dry = scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{});
     try t.expectEqual(@as(usize, 0), count(dry, art.weather.drop));
     g.weather_forced = .{ .kind = .rain, .strength = 1 };
-    const wet = scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{});
+    const wet = scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{});
     try t.expectEqual(@as(usize, max_drops), count(wet, art.weather.drop));
     var splashed: usize = 0;
     for (art.weather.splash) |c| splashed += count(wet, c);
@@ -178,15 +178,15 @@ test "puddles fill with the wet, leaves fly only in a windy spell" {
             return n;
         }
     }.f;
-    const dry = scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{});
+    const dry = scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{});
     try t.expectEqual(@as(usize, 0), count(dry));
-    g.wetness = 0.5;
-    const some = count(scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{}));
-    g.wetness = 1;
-    const all = count(scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{}));
+    g.vitals.wetness = 0.5;
+    const some = count(scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{}));
+    g.vitals.wetness = 1;
+    const all = count(scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{}));
     try t.expect(some > 0 and some < all and all == overworld.baked.puddle_pos.len);
     var leaves_seen: usize = 0;
-    for (scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{})) |s| {
+    for (scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{})) |s| {
         const c: art.Cell = @bitCast(s.cell);
         leaves_seen += @intFromBool(c.ty == art.weather.leaf_ty and c.tx >= art.weather.leaf[0] and
             c.tx < art.weather.leaf[1] + art.weather.leaf_frames);
@@ -194,7 +194,7 @@ test "puddles fill with the wet, leaves fly only in a windy spell" {
     try t.expectEqual(@as(usize, 0), leaves_seen);
     g.weather_forced = .{ .kind = .windy, .strength = 1 };
     leaves_seen = 0;
-    for (scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{})) |s| {
+    for (scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{})) |s| {
         const c: art.Cell = @bitCast(s.cell);
         leaves_seen += @intFromBool(c.ty == art.weather.leaf_ty and c.tx >= art.weather.leaf[0] and
             c.tx < art.weather.leaf[1] + art.weather.leaf_frames);

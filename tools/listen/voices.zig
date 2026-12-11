@@ -24,12 +24,12 @@ const low: v.Row = blk: {
     r.semis = -7;
     break :blk r;
 };
-const princess = person(d.princess.pages ++ d.signs[1].pages, &v.person);
-const other = person(d.signs[2].pages ++ d.signs[3].pages, &low);
+const princess = person(d.princess.pages ++ d.signs.values[1].pages, &v.person);
+const other = person(d.signs.values[2].pages ++ d.signs.values[3].pages, &low);
 const demos = [_]Demo{
     .{ .name = "people", .said = &.{ &princess, &other } },
-    .{ .name = "sign", .said = &.{&d.signs[0]} },
-    .{ .name = "dish", .said = &.{&d.signs[3]} },
+    .{ .name = "sign", .said = &.{&d.signs.values[0]} },
+    .{ .name = "dish", .said = &.{&d.signs.values[3]} },
     .{ .name = "mob", .said = &.{&d.vending_empty} },
 };
 
@@ -68,7 +68,7 @@ fn play(said: []const *const d.Speech, pcm_out: *std.Io.Writer, typing: *std.Io.
     var g = sim.Game.init(&sim.overworld.baked);
     g.set_hour(12);
     g.weather_forced = .{ .kind = .clear, .strength = 1 };
-    const pr = g.world.princess;
+    const pr = g.overworld.princess;
     g.player.pos = .{ pr[0] - 13, pr[1] };
     g.player.dir = .right;
     var mixer: engine.Mixer = .{};

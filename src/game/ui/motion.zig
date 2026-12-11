@@ -224,9 +224,8 @@ pub const Hud = struct {
     }
 };
 
-// FIXME: the motion of three windows lives here (talk, bag, menu: Window), the tree's and the
-// binder's in their own menus (ui/tree_menu.zig rise_t, ui/cards_menu.zig anim): one place for all
-// window motion, keyed by the window enum (pad.Context FIXME), the menus keep their content
+// the plain windows' motion (talk, bag, menu); the tree rises and the binder pulls cards by their
+// own (ui/tree_menu.zig, ui/cards_menu.zig)
 pub const State = struct {
     talk: Window = .{},
     bag: Window = .{},

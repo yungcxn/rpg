@@ -8,23 +8,20 @@ const art = @import("../../art/art.zig");
 const overworld = @import("../../world/overworld.zig");
 const Player = @import("../../player/Player.zig");
 const controls = @import("../../input/controls.zig");
-const lighting = @import("../../world/lighting.zig");
 const dialogue = @import("../../ui/dialogue.zig");
 const speakers = @import("../../audio/speakers.zig");
 const items = @import("../../player/items.zig");
 const sfx = @import("../../audio/sfx.zig");
 const ambience = @import("../../audio/ambience.zig");
 const combat = @import("../../fight/combat.zig");
-const particles = @import("../../fx/particles.zig");
-const tripod = @import("../../entities/mobs/tripod.zig");
 const Game = @import("../../Game.zig");
 const Tree = @import("../../player/tree.zig");
 const stamina_rest_ticks = Game.stamina_rest_ticks;
 const Hits = @import("Hits.zig");
-const hit_stop_ticks = Game.hit_stop_ticks;
+const hit_stop_ticks = Hits.hit_stop_ticks;
 const max_health = Tree.start_health;
 const max_stamina: f32 = Tree.start_stamina;
-const impact_ticks = Game.impact_ticks;
+const impact_ticks = Hits.impact_ticks;
 const util = @import("../test_util.zig");
 const light1 = util.light1;
 const press = util.press;
@@ -58,11 +55,11 @@ test "stamina: swings and rolls spend it, an empty bar starts nothing, rest refi
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
     g.step(press(.attack));
-    try t.expectEqual(@as(f32, max_stamina - light1.stamina), g.stamina);
+    try t.expectEqual(@as(f32, max_stamina - light1.stamina), g.vitals.stamina);
     for (0..light1.total()) |_| g.step(.empty);
-    g.stamina = 10;
+    g.vitals.stamina = 10;
     g.step(press(.attack));
-    try t.expectEqual(@as(f32, 0), g.stamina);
+    try t.expectEqual(@as(f32, 0), g.vitals.stamina);
     for (0..light1.total()) |_| g.step(.empty);
     g.step(press(.attack));
     try t.expect(g.player.mode != .attack);
@@ -71,27 +68,27 @@ test "stamina: swings and rolls spend it, an empty bar starts nothing, rest refi
     g.step(press(.roll));
     try t.expect(g.player.mode != .roll);
     for (0..stamina_rest_ticks + 100) |_| g.step(.empty);
-    try t.expectEqual(@as(f32, max_stamina), g.stamina);
+    try t.expectEqual(@as(f32, max_stamina), g.vitals.stamina);
     g.step(press(.roll));
-    try t.expectEqual(@as(f32, max_stamina - Player.forms.get(.human).dash_cost), g.stamina);
+    try t.expectEqual(@as(f32, max_stamina - Player.forms.get(.human).dash_cost), g.vitals.stamina);
 }
 
 test "rolling through thorns: the middle of the roll takes no harm" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
-    const r = g.world.hazards[0];
+    const r = g.overworld.hazards[0];
     g.player.place(.{ r[0] + r[2] / 2 - 8, r[1] + r[3] - 24 - 3 });
     g.player.mode = .roll;
     g.player.mode_ticks = 5;
     g.player.roll_vel = .{ 0, 0 };
     g.step(.empty);
-    try t.expectEqual(@as(u8, max_health), g.health);
+    try t.expectEqual(@as(u8, max_health), g.vitals.health);
 }
 
 test "the sword hits the dummy once a swing: it leans, sheds straw, the world holds a moment" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
-    const d = g.world.dummy;
+    const d = g.overworld.dummy;
     g.player.place(.{ d[0] - 18, d[1] });
     g.player.dir = .right;
     g.step(press(.attack));
@@ -119,22 +116,22 @@ test "the sword cuts bushes and breaks pots in its sweep" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
     for ([_]overworld.Object{ .bush, .pot }) |kind| {
-        const i = std.mem.indexOfScalar(overworld.Object, g.world.obj_kind, kind).?;
-        const p = g.world.obj_pos[i];
+        const i = std.mem.indexOfScalar(overworld.Object, g.overworld.obj_kind, kind).?;
+        const p = g.overworld.obj_pos[i];
         g.player.place(.{ p[0] - 16, p[1] - 24 + 4 });
         g.player.dir = .right;
         g.step(.empty);
         g.step(press(.attack));
         for (0..light1.total() + hit_stop_ticks) |_| g.step(.empty);
-        try t.expect(g.gone.isSet(i));
+        try t.expect(g.progress.gone.isSet(i));
     }
 }
 
 test "the sword rings off a rock: sparks, a clink and the look's hit, once a swing" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
-    const i = std.mem.indexOfScalar(overworld.Object, g.world.obj_kind, .rock).?;
-    const p = g.world.obj_pos[i];
+    const i = std.mem.indexOfScalar(overworld.Object, g.overworld.obj_kind, .rock).?;
+    const p = g.overworld.obj_pos[i];
     g.player.place(.{ p[0] - 16, p[1] - 24 + 4 });
     g.player.dir = .right;
     g.step(press(.attack));
@@ -149,15 +146,15 @@ test "the sword rings off a rock: sparks, a clink and the look's hit, once a swi
     }
     try t.expectEqual(@as(u32, 1), clinks);
     try t.expectEqual(@as(u32, 1), looks);
-    try t.expect(!g.gone.isSet(i));
+    try t.expect(!g.progress.gone.isSet(i));
     try t.expect(sparks > 0);
 }
 
 test "a bush is cut with no look's hit: soft things keep their own" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
-    const i = std.mem.indexOfScalar(overworld.Object, g.world.obj_kind, .bush).?;
-    const p = g.world.obj_pos[i];
+    const i = std.mem.indexOfScalar(overworld.Object, g.overworld.obj_kind, .bush).?;
+    const p = g.overworld.obj_pos[i];
     g.player.place(.{ p[0] - 16, p[1] - 24 + 4 });
     g.player.dir = .right;
     g.step(press(.attack));
@@ -165,7 +162,7 @@ test "a bush is cut with no look's hit: soft things keep their own" {
         g.step(.empty);
         try t.expectEqual(@as(usize, 0), g.parts.count(.blade_hit));
     }
-    try t.expect(g.gone.isSet(i));
+    try t.expect(g.progress.gone.isSet(i));
 }
 
 test "the light chain spends stamina per hit; the heavy key swings heavy" {
@@ -178,11 +175,12 @@ test "the light chain spends stamina per hit; the heavy key swings heavy" {
     try t.expectEqual(Player.Move.light2, g.player.move);
     try t.expect(g.sounds.contains(.swing));
     const l2 = combat.spec(.hedgecutter, .light2).stamina;
-    try t.expectEqual(@as(f32, max_stamina - light1.stamina - l2), g.stamina);
+    try t.expectEqual(@as(f32, max_stamina - light1.stamina - l2), g.vitals.stamina);
     var h = Game.init_plain(&overworld.baked);
     h.step(press(.heavy));
     try t.expectEqual(Player.Move.heavy, h.player.move);
-    try t.expectEqual(@as(f32, max_stamina - combat.spec(.hedgecutter, .heavy).stamina), h.stamina);
+    const heavy = combat.spec(.hedgecutter, .heavy).stamina;
+    try t.expectEqual(@as(f32, max_stamina - heavy), h.vitals.stamina);
 }
 
 // FIXME: the arc and the hp half of this test is Thunder.zig's fork test again: keep the key's
@@ -194,7 +192,8 @@ test "a fork leaps from the thunder scroll to a mob ahead at once; it costs mana
     g.player.weapon = .thunder;
     g.step(press(.attack));
     try t.expectEqual(combat.Cast.fork, g.player.spec().cast);
-    try t.expectEqual(@as(f32, combat.max_mana - combat.spec(.thunder, .light1).mana), g.mana);
+    const cast = combat.spec(.thunder, .light1).mana;
+    try t.expectEqual(@as(f32, combat.max_mana - cast), g.vitals.mana);
     var arced = false;
     for (0..30) |_| {
         g.step(.empty);
@@ -210,14 +209,14 @@ test "blade hits fill mana; Wren takes more from mobs" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
     _ = mob_target(&g, 26);
-    g.mana = 0;
+    g.vitals.mana = 0;
     g.player.weapon = .wren;
     g.step(press(.attack));
     for (0..30) |_| g.step(.empty);
     const dealt = combat.spec(.wren, .light1).damage + combat.classes.get(.wren).mob_bonus;
     try t.expectEqual(@as(u8, grazer.hp - dealt), g.mobs.hp[0]);
     const dealt_f: f32 = @floatFromInt(dealt);
-    try t.expectEqual(dealt_f * combat.mana_per_damage, g.mana);
+    try t.expectEqual(dealt_f * combat.mana_per_damage, g.vitals.mana);
 }
 
 test "a blade level deals +1 and shows its next look, on its own class only" {
@@ -264,7 +263,7 @@ test "hit during a Bridgebreaker swing: hearts lost, the swing goes on; swaps ke
     g.step(.empty);
     g.step(press(.attack));
     g.hurt(1, .{ g.player.pos[0] + 8, g.player.pos[1] + 40 });
-    try t.expectEqual(@as(u8, max_health - 1), g.health);
+    try t.expectEqual(@as(u8, max_health - 1), g.vitals.health);
     try t.expect(g.player.mode == .attack and !g.player.flinching());
     g.hurt(max_health, .{ 0, 0 });
     try t.expectEqual(Player.Weapon.bridgebreaker, g.player.weapon);
@@ -437,8 +436,8 @@ test "gunk: a gunked mob's lunge misfires, stalls and hurts itself by the stacks
     const c = Game.Status.Carrier.mob(0);
     for (0..2) |_| g.statuses.add(c, .gunk, 1, 3);
     const hp = g.mobs.hp[0];
-    const health = g.health;
-    const h = g.world.mob_homes[0];
+    const health = g.vitals.health;
+    const h = g.overworld.mob_homes[0];
     g.player.place(.{ h[0] + 24, h[1] - 14 });
     g.player.dir = .left;
     for (0..200) |_| {
@@ -452,7 +451,7 @@ test "gunk: a gunked mob's lunge misfires, stalls and hurts itself by the stacks
     try t.expectEqual(hp - @as(u8, @intFromFloat(@round(harm * 0.75))), g.mobs.hp[0]);
     try t.expect(g.sounds.contains(.gunk_misfire));
     for (0..60) |_| g.step(.empty);
-    try t.expectEqual(health, g.health);
+    try t.expectEqual(health, g.vitals.health);
 }
 
 test "a press tapped in the hit stop starts its move as the stop ends" {

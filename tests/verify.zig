@@ -27,7 +27,7 @@ pub fn all(g: *const sim.Game) Error!void {
 pub fn finite(g: *const sim.Game) Error!void {
     try finite_xy(g.player.pos);
     try finite_xy(sim.scene.focus(g, .{}));
-    for (g.drops.items) |d| try finite_xy(d.pos);
+    for (g.carry.drops.items) |d| try finite_xy(d.pos);
 }
 
 fn finite_xy(v: [2]f32) Error!void {
@@ -48,7 +48,7 @@ fn inside(r: [4]f32) bool {
 }
 
 pub fn feet_clear(g: *const sim.Game) Error!void {
-    if (g.player.hop != null) return;
+    if (g.player.ledge_hop != null) return;
     if (sim.overworld.first_solid_in(&g.solid, g.player.feet())) |t| {
         std.log.err("tick {d}: feet {any} overlap solid tile {d},{d}", .{
             g.tick, g.player.feet(), t[0], t[1],
@@ -58,13 +58,13 @@ pub fn feet_clear(g: *const sim.Game) Error!void {
 }
 
 pub fn stats(g: *const sim.Game) Error!void {
-    const ok = g.health <= g.tree.max_health and
-        in(g.stamina, @floatFromInt(g.tree.stamina_max)) and
-        in(g.mana, sim.combat.max_mana) and
-        in(g.wolf_time, sim.Game.wolf_max);
+    const ok = g.vitals.health <= g.tree.max_health and
+        in(g.vitals.stamina, @floatFromInt(g.tree.stamina_max)) and
+        in(g.vitals.mana, sim.combat.max_mana) and
+        in(g.vitals.wolf_time, sim.Game.wolf_max);
     if (!ok) {
         std.log.err("tick {d}: hp {d} stamina {d} mana {d} wolf {d}", .{
-            g.tick, g.health, g.stamina, g.mana, g.wolf_time,
+            g.tick, g.vitals.health, g.vitals.stamina, g.vitals.mana, g.vitals.wolf_time,
         });
         return error.OutOfRange;
     }
@@ -113,7 +113,7 @@ pub fn lights(g: *const sim.Game) Error!void {
     const view = [2]f32{ 320, 180 };
     const f = sim.scene.focus(g, .{});
     const cam = [2]f32{ f[0] - view[0] / 2, f[1] - view[1] / 2 };
-    for (sim.scene.lights(&buf, g, .{}, cam, view, .{})) |l| {
+    for (sim.scene.lights(&buf, g, .{}, cam, view)) |l| {
         const ok = std.math.isFinite(l.x) and std.math.isFinite(l.y) and
             std.math.isFinite(l.height) and std.math.isFinite(l.radius) and l.radius > 0;
         if (!ok) return error.NotFinite;

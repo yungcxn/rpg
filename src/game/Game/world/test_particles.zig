@@ -3,17 +3,11 @@
 const std = @import("std");
 const art = @import("../../art/art.zig");
 const overworld = @import("../../world/overworld.zig");
-const Player = @import("../../player/Player.zig");
 const controls = @import("../../input/controls.zig");
 const lighting = @import("../../world/lighting.zig");
-const dialogue = @import("../../ui/dialogue.zig");
-const speakers = @import("../../audio/speakers.zig");
-const items = @import("../../player/items.zig");
-const sfx = @import("../../audio/sfx.zig");
 const ambience = @import("../../audio/ambience.zig");
 const combat = @import("../../fight/combat.zig");
 const particles = @import("../../fx/particles.zig");
-const tripod = @import("../../entities/mobs/tripod.zig");
 const Game = @import("../../Game.zig");
 const zap_extra = @import("Particles.zig").zap_extra;
 const util = @import("../test_util.zig");
@@ -126,7 +120,7 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
         drips += g.parts.count(.drip);
     }
     try t.expect(drips > 0);
-    g.wetness = 0;
+    g.vitals.wetness = 0;
     g.day_tick = 23 * lighting.ticks_per_hour;
     for (0..60) |_| g.step(.empty);
     try t.expectEqual(@as(usize, 0), g.parts.count(.ember));
@@ -152,7 +146,7 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
 test "a blade hit shows its level's look at the contact, three frames, mirrored facing left" {
     const t = std.testing;
     const Particles = @import("Particles.zig");
-    const twigs = [3][2]@import("../../player/tree.zig").Node{
+    const twigs = [3][2]@import("../../player/tree/nodes.zig").Node{
         .{ .hedgecutter_rule, .hedgecutter_art },
         .{ .bridgebreaker_rule, .bridgebreaker_art },
         .{ .wren_rule, .wren_art },

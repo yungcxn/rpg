@@ -1,12 +1,15 @@
 //! the player's moves as data in ticks: wind up, active, recover, chains and weapon classes
-// FIXME: 1627 lines: the move types, Spec, Class and class() plus nine classes' move data
-// inline (archetype for hedgecutter and moon, bridgebreaker, wren, claws, dreck, fallow, two
-// scrolls: ~700), while reach, shears, boulderhead and wellchain have files in weapons/,
-// cyborg and leopard in forms/: combat.zig keeps the types and the table, every weapon its
-// weapons/<weapon>.zig, every form its forms/<form>.zig
 
 const std = @import("std");
-const moves_of = @import("branch_moves.zig");
+pub const moves_of = @import("branch_moves.zig");
+pub const hedgecutter = @import("weapons/hedgecutter.zig");
+pub const bridgebreaker = @import("weapons/bridgebreaker.zig");
+pub const wren = @import("weapons/wren.zig");
+pub const dreck = @import("weapons/dreck.zig");
+pub const fallow = @import("weapons/fallow.zig");
+pub const thunder = @import("weapons/thunder.zig");
+pub const fire = @import("weapons/fire.zig");
+pub const wolf = @import("forms/wolf.zig");
 pub const reach = @import("weapons/reach.zig");
 pub const shears = @import("weapons/shears.zig");
 pub const boulderhead = @import("weapons/boulderhead.zig");
@@ -20,11 +23,8 @@ pub const cyborg = @import("forms/cyborg.zig");
 // the classes the human's right hand cycles: the blades (the first `blades`, always owned),
 // the scrolls (found, `in_hand` in all), then the forms' own, then the found classes not yet
 // in the bag (after the others so no index the bag, the hud or the blade art keep shifts)
-// FIXME: the enum order is frozen history (art rows, the hud and the bag index by it, so the
-// four newer blades sit after the cyborg arms) and the kinds are hand lists: blades = 6,
-// blade_arms, Cycle.order, not_in_bag, balance.zig's ten blades, Player.zig's two blade
-// switches, items.zig, Bag.zig. A kind field in Class (blade, scroll, form, arm) and an art
-// index of its own derive every list, so a new weapon is one table row
+// the classes in order; a class's kind and whether the bag holds it (Class) derive every list
+// below, and its blade art row comes by name (view: Player/look.zig)
 pub const Weapon = enum(u8) {
     hedgecutter,
     bridgebreaker,
@@ -46,23 +46,40 @@ pub const Weapon = enum(u8) {
     boulderhead,
     wellchain,
 };
-pub const blades = 6;
-pub const in_hand = 8;
 pub const Arms = std.EnumSet(Weapon);
-pub const blade_arms: Arms = .initMany(&.{
-    .hedgecutter, .bridgebreaker, .wren, .moon, .fallow, .dreck,
-});
+
+/// what a class is in the hands: a blade with its own art, a scroll that casts, a form's own
+/// (the claws, the strikes), a cyborg arm
+pub const Kind = enum { blade, scroll, form, arm };
+
+// the classes of a kind, the bag's or not, in enum order
+fn listed(comptime kind: ?Kind, comptime in_bag: ?bool) []const Weapon {
+    var out: []const Weapon = &.{};
+    for (std.enums.values(Weapon)) |w| {
+        const c = classes.get(w);
+        if (kind) |k| if (c.kind != k) continue;
+        if (in_bag) |b| if (c.bag != b) continue;
+        out = out ++ .{w};
+    }
+    return out;
+}
+
+/// the blades the bag holds, first in the right hand's order
+pub const blades: comptime_int = listed(.blade, true).len;
+/// every class the right hand can hold through the bag
+pub const in_hand: comptime_int = listed(null, true).len;
+pub const blade_arms: Arms = .initMany(listed(.blade, true));
+/// every blade, the bag's or not (balance.zig checks them all)
+pub const all_blades = listed(.blade, null);
 
 pub fn is_scroll(w: Weapon) bool {
-    return classes.getPtrConst(w).casts;
+    return classes.getPtrConst(w).kind == .scroll;
 }
 
 // the right hand's cycle: the owned in hand classes in the order the bag set, blades first
 // until the player moves them
 pub const Cycle = struct {
-    order: [in_hand]Weapon = .{
-        .hedgecutter, .bridgebreaker, .wren, .moon, .fallow, .dreck, .thunder, .fire,
-    },
+    order: [in_hand]Weapon = listed(null, true)[0..in_hand].*,
     len: u8 = blades,
 
     pub fn owned(self: *const Cycle) []const Weapon {
@@ -84,7 +101,7 @@ pub const Cycle = struct {
 
 pub const all_in_hand: Cycle = .{ .len = in_hand };
 // the classes the bag cannot hold yet: only a test hands them over
-pub const not_in_bag = [_]Weapon{ .reach, .shears, .boulderhead, .wellchain };
+pub const not_in_bag = listed(.blade, false)[0..4].*;
 
 pub const Move = enum(u8) {
     light1,
@@ -229,10 +246,35 @@ pub const Motion = enum(u8) {
 
 pub const Smear = @import("engine").strip.Smear;
 
-// FIXME: 33 fields every move of every class pays for (19 classes x 31 moves), many a single
-// class's niche: walk and area (Well Chain), stick and held (Dreck), lance (cyborg), hop,
-// let_go and stance (Reach), steers: a small side table per class for its niche (rules.txt
-// design), Spec keeps the shared timing and hit fields
+/// the move fields only some classes use: Dreck's and Reach's held and stuck moves, Reach's
+/// stance, run, let go and hop back, the shock rings, the cyborg's lance
+pub const Niche = struct {
+    // px per tick the stick walks the body while the move runs (Well Chain's whirl)
+    walk: f32 = 0,
+    // px half a side of a blow that lands only around the reach's end (the slam's shock ring);
+    // with no reach it lands all around the feet (the whirl); 0: the plain reach box
+    area: f32 = 0,
+    // the stance a held light turns into (Reach levels for its run)
+    stance: Move = .charge,
+    // the move a light key still held at `chain_from` goes on into (Dreck's flurry)
+    held: ?Move = null,
+    // the move that follows at once when the key held through a move is let go (Reach's run
+    // into a thrust)
+    let_go: ?Move = null,
+    // the stick turns the body while the move runs
+    steers: bool = false,
+    // ticks a landed blade stays stuck in the mob at its end, waiting for the heavy press that
+    // rips it out (`.rip`, Dreck's twist and rip); 0: it never sticks
+    stick: u16 = 0,
+    // px the body dashes ahead over the active part, fast first, slowing by `ease` (the
+    // cyborg's lance and punch)
+    lance: f32 = 0,
+    // px the body hops back out of reach once the blade is done (the spear's heavies), over
+    // `hop_ticks` from `hop_wait` after its end
+    back_hop: f32 = 0,
+    ease: Ease = .cubic,
+};
+
 pub const Spec = struct {
     windup: u16,
     active: u16,
@@ -247,11 +289,6 @@ pub const Spec = struct {
     sweep: f32 = 26,
     // px per tick the player steps forward while the blade is out
     step: f32 = 0.5,
-    // px per tick the stick walks the body while the move runs (Well Chain's whirl)
-    walk: f32 = 0,
-    // px half a side of a blow that lands only around the reach's end (the slam's shock ring);
-    // with no reach it lands all around the feet (the whirl); 0: the plain reach box
-    area: f32 = 0,
     stamina: f32 = 0,
     mana: f32 = 0,
     cast: Cast = .none,
@@ -268,28 +305,11 @@ pub const Spec = struct {
     armor: bool = false,
     // the key held through the wind up turns it into the charge stance
     charges: bool = false,
-    // the stance a held light turns into (Reach levels for its run)
-    stance: Move = .charge,
     smear: Smear = .baked,
     // px per tick a struck mob is pushed past its own stagger, 0: only the stagger
     knock: f32 = 0,
-    // the move a light key still held at `chain_from` goes on into (Dreck's flurry)
-    held: ?Move = null,
-    // the move that follows at once when the key held through a move is let go (Reach's run
-    // into a thrust)
-    let_go: ?Move = null,
-    // the stick turns the body while the move runs
-    steers: bool = false,
-    // ticks a landed blade stays stuck in the mob at its end, waiting for the heavy press that
-    // rips it out (`.rip`, Dreck's twist and rip); 0: it never sticks
-    stick: u16 = 0,
-    // px the body dashes ahead over the active part, fast first, slowing by `ease` (the
-    // cyborg's lance and punch)
-    lance: f32 = 0,
-    // px the body hops back out of reach once the blade is done (the spear's heavies), over
-    // `hop_ticks` from `hop_wait` after its end
-    hop: f32 = 0,
-    ease: Ease = .cubic,
+    // what only some classes use (Spec.niche)
+    niche: Niche = .{},
 
     pub fn total(s: Spec) u16 {
         return s.windup + s.active + s.recover;
@@ -307,7 +327,8 @@ pub const Spec = struct {
     // ticks into its hop back, null while it stands
     pub fn hopped(s: Spec, ticks: u32) ?u32 {
         const from = s.windup + s.active + hop_wait;
-        return if (s.hop > 0 and ticks >= from and ticks < from + hop_ticks) ticks - from else null;
+        if (s.niche.back_hop == 0 or ticks < from or ticks >= from + back_hop_ticks) return null;
+        return ticks - from;
     }
 
     pub fn blade(s: Spec) bool {
@@ -316,34 +337,35 @@ pub const Spec = struct {
 
     // px the lance carries the body from tick `ticks` of the move to the next
     pub fn lance_step(s: Spec, ticks: u32) f32 {
-        if (s.lance == 0 or !s.out(ticks)) return 0;
+        if (s.niche.lance == 0 or !s.out(ticks)) return 0;
         const k: f32 = @floatFromInt(ticks - s.windup);
         const n: f32 = @floatFromInt(s.active);
-        return s.lance * (ease_out(s.ease, (k + 1) / n) - ease_out(s.ease, k / n));
+        const e = s.niche.ease;
+        return s.niche.lance * (ease_out(e, (k + 1) / n) - ease_out(e, k / n));
     }
 };
 
 pub const hop_wait = 4;
-pub const hop_ticks = 12;
+pub const back_hop_ticks = 12;
 
 const never = std.math.maxInt(u16);
-const Table = std.enums.EnumArray(Move, Spec);
+pub const Table = std.enums.EnumArray(Move, Spec);
 
 // a weapon class: its moves, how many lights its chain has, the spell press's move from a
 // free stance or after a blade move (`finale` after a finisher; only the claws' howl), armor
 // while its blade comes, extra mob hp a blade hit takes; a scroll casts its spells on the
 // attack keys and has no parry, riposte, charge or branch
 pub const Class = struct {
-    moves: Table = archetype,
+    kind: Kind = .blade,
+    // the bag holds it (the first six blades and the scrolls; the newer blades only by a test)
+    bag: bool = false,
+    moves: Table = hedgecutter.moves,
     lights: u8 = 3,
     spell: ?Move = null,
     finale: ?Move = null,
     armor: bool = false,
     mob_bonus: u8 = 0,
     casts: bool = false,
-    // FIXME: weight is read nowhere ("once the dodge table lands"): cut it until it does
-    // roll weight steps (plans/combat.txt), read once the dodge table lands
-    weight: u8 = 0,
     // the specialties `Edge` runs: mob hp a light chain landed whole adds to the next
     // landed swing; heavies open a tucked or braced mob in one blow; stamina a landed parry
     // gives back and px the lunge reaches further soon after it
@@ -388,13 +410,6 @@ pub fn ease_out(e: Ease, p: f32) f32 {
     };
 }
 
-// the cuts a move lands on each thing in its reach: Shears' snips cut twice
-// FIXME: a Shears special case in the core: the cut count belongs in the move's Spec (or the
-// Shears' side table), so the core names no class
-pub fn cuts(w: Weapon, m: Move) u8 {
-    return if (w == .shears and shears.snips(m)) 2 else 1;
-}
-
 pub fn spec(w: Weapon, m: Move) Spec {
     return classes.getPtrConst(w).moves.get(m);
 }
@@ -405,21 +420,25 @@ pub fn last_light(w: Weapon) Move {
 }
 
 pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
-    .hedgecutter = class(.{ .hone = 1 }, .{}),
-    .bridgebreaker = class(.{ .lights = 2, .armor = true, .guard_break = true }, bridgebreaker),
+    .hedgecutter = class(.{ .hone = 1, .bag = true }, .{}),
+    .bridgebreaker = class(
+        .{ .lights = 2, .armor = true, .guard_break = true, .bag = true },
+        bridgebreaker.moves,
+    ),
     .wren = class(.{
+        .bag = true,
         .lights = 4,
         .mob_bonus = 1,
         .parry_refund = 15,
         .parry_reach = 8,
-    }, wren),
-    .moon = moon_heavies(slower(class(.{ .lights = 2 }, bridgebreaker))),
-    .fallow = class(.{}, fallow),
-    .dreck = class(.{ .lights = 4 }, dreck),
-    .thunder = class(.{ .casts = true }, thunder_spells),
-    .fire = class(.{ .lights = 2, .casts = true }, fire_spells),
-    .claws = class(.{ .spell = .howl, .finale = .howl }, claws),
-    .strikes = class(.{}, leopard.moves),
+    }, wren.moves),
+    .moon = moon_heavies(slower(class(.{ .lights = 2, .bag = true }, bridgebreaker.moves))),
+    .fallow = class(.{ .bag = true }, fallow.moves),
+    .dreck = class(.{ .lights = 4, .bag = true }, dreck.moves),
+    .thunder = class(.{ .casts = true, .kind = .scroll, .bag = true }, thunder.moves),
+    .fire = class(.{ .lights = 2, .casts = true, .kind = .scroll, .bag = true }, fire.moves),
+    .claws = class(.{ .spell = .howl, .finale = .howl, .kind = .form }, wolf.moves),
+    .strikes = class(.{ .kind = .form }, leopard.moves),
     .beam_blue = class(cyborg.beam_class, cyborg.beam_blue),
     .beam_red = class(cyborg.beam_class, cyborg.beam_red),
     .beam_green = class(cyborg.beam_class, cyborg.beam_green),
@@ -496,7 +515,13 @@ fn class(comptime c: Class, comptime deltas: anytype) Class {
     for (std.meta.fieldNames(@TypeOf(deltas))) |move| {
         const d = @field(deltas, move);
         const s = out.moves.getPtr(@field(Move, move));
-        for (std.meta.fieldNames(@TypeOf(d))) |field| @field(s, field) = @field(d, field);
+        for (std.meta.fieldNames(@TypeOf(d))) |field| {
+            if (comptime std.mem.eql(u8, field, "niche")) {
+                for (std.meta.fieldNames(@TypeOf(d.niche))) |n| {
+                    @field(s.niche, n) = @field(d.niche, n);
+                }
+            } else @field(s, field) = @field(d, field);
+        }
     }
     const own = lights[0..c.lights];
     for (own, 0..) |m, k| out.moves.getPtr(m).chain = own[(k + 1) % own.len];
@@ -565,847 +590,10 @@ fn after_blade(s: Spec, tick: u16) bool {
     return tick >= s.windup + s.active and tick < s.total();
 }
 
-// A Billion Volt's forks: a bolt chips `bolt_poise` where it lands
-pub const bolt_poise = 1;
-const fork1: Spec = .{
-    .windup = 6,
-    .active = 2,
-    .recover = 14,
-    .motion = .read_thunder,
-    .damage = 1,
-    .poise = bolt_poise,
-    .mana = 20,
-    .cast = .fork,
-    .chain_from = 8,
-    .cancel_from = 12,
-};
-const fork2: Spec = .{
-    .windup = 5,
-    .active = 2,
-    .recover = 14,
-    .motion = .read_thunder,
-    .damage = 1,
-    .poise = bolt_poise,
-    .mana = 20,
-    .cast = .fork,
-    .chain_from = 7,
-    .cancel_from = 12,
-};
-// the werewolf's howl: mobs around it stagger (it breaks a grazer's bar); it costs wolf
-// time, no mana
-const howl: Spec = .{
-    .windup = 10,
-    .active = 4,
-    .recover = 24,
-    .motion = .howl,
-    .poise = 2,
-    .cast = .howl,
-    .chain = .light1,
-    .chain_from = 14,
-    .cancel_from = 20,
-};
-
-// A Billion Volt, the thunder scroll: two forked bolts and a bigger one that jumps twice on the
-// attack key; heavy a called strike a beat after, held past `charge_full` the big strike
-// (kb/design/combat.txt magic)
-const thunder_spells = .{
-    .light1 = fork1,
-    .light2 = fork2,
-    .light3 = Spec{
-        .windup = 9,
-        .active = 2,
-        .recover = 18,
-        .motion = .read_thunder,
-        .damage = 2,
-        .poise = 2,
-        .mana = 30,
-        .cast = .fork_big,
-        .chain_from = 12,
-        .cancel_from = 16,
-    },
-    .heavy = Spec{
-        .windup = 12,
-        .active = 2,
-        .recover = 20,
-        .motion = .read_thunder,
-        .damage = 2,
-        .poise = 3,
-        .mana = 40,
-        .cast = .strike,
-        .charges = true,
-        .chain_from = 18,
-        .cancel_from = 22,
-    },
-    .charge = Spec{ .windup = charge_max, .active = 0, .recover = 0, .motion = .read_thunder_hold },
-    .charged = Spec{
-        .windup = 6,
-        .active = 2,
-        .recover = 24,
-        .motion = .read_thunder,
-        .damage = 4,
-        .poise = 6,
-        .mana = 20,
-        .cast = .strike_big,
-        .chain_from = 24,
-        .cancel_from = 26,
-    },
-};
-// Back To Ashes, the fire scroll: the attack key throws two small fireballs, held past
-// `charge_full` the inferno bomb; the heavy lights or puts out the fire circle round the player,
-// its mana drawn while it burns (kb/design/combat.txt magic round 2)
-const fire_spells = .{
-    .light1 = Spec{
-        .windup = 8,
-        .active = 2,
-        .recover = 14,
-        .motion = .read_fire,
-        .damage = 1,
-        .poise = 1,
-        .mana = 15,
-        .cast = .twin_balls,
-        .charges = true,
-        .chain_from = 10,
-        .cancel_from = 14,
-    },
-    .light2 = Spec{
-        .windup = 8,
-        .active = 2,
-        .recover = 18,
-        .motion = .read_fire,
-        .damage = 2,
-        .poise = 1,
-        .mana = 15,
-        .cast = .twin_balls,
-        .charges = true,
-        .chain_from = 12,
-        .cancel_from = 16,
-    },
-    .heavy = Spec{
-        .windup = 10,
-        .active = 2,
-        .recover = 14,
-        .motion = .read_fire,
-        .damage = 1,
-        .poise = 1,
-        .mana = 10,
-        .cast = .fire_circle,
-        .chain_from = 14,
-        .cancel_from = 18,
-    },
-    .charge = Spec{ .windup = charge_max, .active = 0, .recover = 0, .motion = .read_fire_hold },
-    .charged = Spec{
-        .windup = 8,
-        .active = 2,
-        .recover = 24,
-        .motion = .read_fire,
-        .damage = 4,
-        .poise = 6,
-        .mana = 30,
-        .cast = .inferno,
-        .chain_from = 26,
-        .cancel_from = 28,
-    },
-};
-
-// the plain sword (Hedgecutter): damage, poise and motions every class starts from.
-// lights chip 1 poise, heavies 4, the charged swing 8; a heavy chains into the second heavy
-// and back
-const archetype = Table.init(.{
-    .light1 = .{
-        .windup = 5,
-        .active = 6,
-        .recover = 12,
-        .motion = .swing,
-        .damage = 1,
-        .poise = 1,
-        .stamina = 20,
-        .chain_from = 11,
-        .cancel_from = 15,
-        .charges = true,
-    },
-    // a backhand, a little quicker
-    .light2 = .{
-        .windup = 4,
-        .active = 6,
-        .recover = 12,
-        .motion = .back,
-        .damage = 1,
-        .poise = 1,
-        .stamina = 20,
-        .chain_from = 10,
-        .cancel_from = 14,
-        .charges = true,
-    },
-    // the sword's finisher: bigger, steps further, recovers longer, then the chain starts over
-    .light3 = .{
-        .windup = 8,
-        .active = 7,
-        .recover = 18,
-        .motion = .chop,
-        .damage = 2,
-        .poise = 1,
-        .reach = 22,
-        .sweep = 30,
-        .step = 1.0,
-        .stamina = 25,
-        .chain_from = 15,
-        .cancel_from = 22,
-        .charges = true,
-    },
-    // a stab to end a long chain (Wren's)
-    .light4 = .{
-        .windup = 6,
-        .active = 6,
-        .recover = 16,
-        .motion = .thrust,
-        .damage = 2,
-        .poise = 1,
-        .reach = 24,
-        .sweep = 20,
-        .step = 1.2,
-        .stamina = 25,
-        .chain_from = 12,
-        .cancel_from = 20,
-        .charges = true,
-    },
-    .heavy = .{
-        .windup = 14,
-        .active = 7,
-        .recover = 20,
-        .motion = .chop,
-        .damage = 2,
-        .poise = 4,
-        .reach = 22,
-        .sweep = 32,
-        .step = 0.8,
-        .stamina = 30,
-        .chain = .light1,
-        .chain_heavy = .heavy2,
-        .chain_from = 24,
-        .cancel_from = 26,
-    },
-    // the heavy after a heavy: a wide sweep, the chop carried on, a little sooner
-    .heavy2 = .{
-        .windup = 12,
-        .active = 7,
-        .recover = 22,
-        .motion = .sweep,
-        .damage = 2,
-        .poise = 4,
-        .reach = 22,
-        .sweep = 36,
-        .step = 1.0,
-        .stamina = 30,
-        .chain = .light1,
-        .chain_from = 23,
-        .cancel_from = 26,
-    },
-    // held attack: the stance while it charges; it ends by release (`charge_full`)
-    .charge = .{ .windup = charge_max, .active = 0, .recover = 0, .motion = .chop },
-    .charged = .{
-        .windup = 14,
-        .active = 8,
-        .recover = 22,
-        .motion = .chop,
-        .damage = 3,
-        .poise = 8,
-        .reach = 26,
-        .sweep = 36,
-        .step = 1.4,
-        .stamina = 40,
-        .cancel_from = 30,
-    },
-    // out of a roll: a quick thrust, narrow
-    .roll_attack = .{
-        .windup = 3,
-        .active = 6,
-        .recover = 14,
-        .motion = .back,
-        .damage = 1,
-        .poise = 1,
-        .reach = 20,
-        .sweep = 18,
-        .step = 1.5,
-        .stamina = 20,
-        .chain = .light2,
-        .chain_from = 9,
-        .cancel_from = 16,
-    },
-    // out of a sprint: a lunge that carries the run
-    .sprint_attack = .{
-        .windup = 6,
-        .active = 8,
-        .recover = 16,
-        .motion = .thrust,
-        .damage = 2,
-        .poise = 2,
-        .reach = 22,
-        .sweep = 24,
-        .step = 2.0,
-        .stamina = 30,
-        .chain = .light2,
-        .chain_from = 14,
-        .cancel_from = 20,
-    },
-    // into an open mob (parried or its bar broken): untouchable, `riposte_heavies` heavies
-    .riposte = .{
-        .windup = 10,
-        .active = 6,
-        .recover = 20,
-        .motion = .thrust,
-        .reach = 20,
-        .step = 0.3,
-        .invulnerable = true,
-    },
-    // the parry window is the active part; a missed parry recovers in full (no cancel)
-    .parry = .{ .windup = 1, .active = 8, .recover = 18, .motion = .guard, .stamina = 15 },
-    .howl = howl,
-    .flurry = .{
-        .windup = 1,
-        .active = 3,
-        .recover = 2,
-        .motion = .shiv,
-        .damage = 1,
-        .poise = 1,
-        .reach = 14,
-        .sweep = 16,
-        .step = 0.2,
-        .stamina = flurry_stamina,
-        .held = .flurry,
-        .chain_from = 5,
-        .cancel_from = 5,
-    },
-    .rip = .{
-        .windup = 2,
-        .active = 5,
-        .recover = 16,
-        .motion = .rip_back,
-        .damage = 4,
-        .poise = 4,
-        .reach = 14,
-        .sweep = 24,
-        .stamina = 10,
-        .chain = .light1,
-        .chain_from = 12,
-        .cancel_from = 16,
-    },
-    .late_light = moves_of.late_light,
-    .late_heavy = moves_of.late_heavy,
-    .lunge = moves_of.lunge,
-    .back_cut = moves_of.back_cut,
-    .side_cut = moves_of.side_cut,
-    .finisher = moves_of.finisher,
-    .whirl = unreleased,
-    .reel = unreleased,
-    .leap = unreleased,
-    .level = unreleased,
-    .ram = unreleased,
-    .level1 = unreleased,
-    .level2 = unreleased,
-    .level3 = unreleased,
-    .level4 = unreleased,
-    .level5 = unreleased,
-});
-
 // a move the class never starts: a release with no arm, another class's own
-const unreleased: Spec = .{ .windup = 0, .active = 0, .recover = 1, .motion = .shoot };
-
-// slow and wide, hits hard and breaks bars (lights 2 poise, heavies 6, charged 12), armored
-// while the blade comes; a chain of two: a sweep, then the backhand finisher
-const bridgebreaker = .{
-    .light1 = .{
-        .windup = 10,
-        .active = 7,
-        .recover = 18,
-        .damage = 2,
-        .poise = 2,
-        .reach = 26,
-        .sweep = 36,
-        .step = 0.8,
-        .stamina = 30,
-        .chain_from = 17,
-        .cancel_from = 24,
-    },
-    .light2 = .{
-        .windup = 12,
-        .active = 8,
-        .recover = 24,
-        .damage = 3,
-        .poise = 2,
-        .reach = 28,
-        .sweep = 40,
-        .step = 1.2,
-        .stamina = 35,
-        .chain_from = 20,
-        .cancel_from = 30,
-    },
-    .heavy = .{
-        .windup = 22,
-        .active = 8,
-        .recover = 26,
-        .damage = 3,
-        .poise = 6,
-        .reach = 28,
-        .sweep = 40,
-        .step = 1.0,
-        .stamina = 40,
-        .chain_from = 30,
-        .cancel_from = 36,
-    },
-    .heavy2 = .{
-        .windup = 18,
-        .active = 8,
-        .recover = 28,
-        .damage = 3,
-        .poise = 6,
-        .reach = 30,
-        .sweep = 44,
-        .step = 1.2,
-        .stamina = 40,
-        .chain_from = 28,
-        .cancel_from = 36,
-    },
-    .charged = .{
-        .windup = 22,
-        .active = 9,
-        .recover = 30,
-        .damage = 4,
-        .poise = 12,
-        .reach = 32,
-        .sweep = 44,
-        .step = 1.8,
-        .stamina = 50,
-        .cancel_from = 40,
-    },
-    .roll_attack = .{
-        .windup = 6,
-        .active = 7,
-        .recover = 20,
-        .damage = 2,
-        .poise = 2,
-        .reach = 24,
-        .sweep = 24,
-        .step = 1.6,
-        .stamina = 30,
-        .chain_from = 13,
-        .cancel_from = 22,
-    },
-    .sprint_attack = .{
-        .windup = 10,
-        .active = 9,
-        .recover = 22,
-        .damage = 3,
-        .poise = 4,
-        .reach = 26,
-        .sweep = 30,
-        .step = 2.2,
-        .stamina = 40,
-        .chain_from = 19,
-        .cancel_from = 28,
-    },
-    .riposte = .{ .windup = 14, .active = 7, .recover = 24, .reach = 24 },
-    .parry = .{ .windup = 2, .recover = 22 },
-    .late_heavy = moves_of.bridgebreaker.late_heavy,
-    .lunge = moves_of.bridgebreaker.lunge,
-    .finisher = moves_of.bridgebreaker.finisher,
-};
-
-// the werewolf: claws (swipe, swipe, maul), a long pounce for heavy and charged (a second
-// pounce after the first; its weight costs: 35, charged 45), the claws quick and cheap; no
-// parry (its form cannot) and no mana spells, the howl instead
-const claws = .{
-    .light1 = .{
-        .windup = 3,
-        .active = 5,
-        .recover = 8,
-        .motion = .claw,
-        .sweep = 28,
-        .step = 1.0,
-        .stamina = 12,
-        .chain_from = 8,
-        .cancel_from = 10,
-    },
-    .light2 = .{
-        .windup = 3,
-        .active = 5,
-        .recover = 8,
-        .motion = .claw,
-        .sweep = 28,
-        .step = 1.0,
-        .stamina = 12,
-        .chain_from = 8,
-        .cancel_from = 10,
-    },
-    .light3 = .{
-        .windup = 6,
-        .active = 6,
-        .recover = 14,
-        .motion = .claw,
-        .reach = 20,
-        .sweep = 32,
-        .step = 1.4,
-        .stamina = 18,
-        .chain_from = 12,
-        .cancel_from = 16,
-    },
-    .heavy = .{
-        .windup = 10,
-        .active = 10,
-        .recover = 16,
-        .motion = .pounce,
-        .reach = 20,
-        .sweep = 28,
-        .step = 3.0,
-        .stamina = 35,
-        .chain_from = 20,
-        .cancel_from = 24,
-    },
-    .heavy2 = .{
-        .windup = 8,
-        .active = 10,
-        .recover = 16,
-        .motion = .pounce,
-        .reach = 20,
-        .sweep = 28,
-        .step = 3.0,
-        .stamina = 35,
-        .chain_from = 18,
-        .cancel_from = 24,
-    },
-    .charge = .{ .motion = .pounce },
-    .charged = .{
-        .windup = 10,
-        .active = 12,
-        .recover = 18,
-        .motion = .pounce,
-        .reach = 24,
-        .sweep = 32,
-        .step = 3.6,
-        .stamina = 45,
-    },
-    .roll_attack = .{
-        .windup = 2,
-        .active = 5,
-        .recover = 10,
-        .motion = .claw,
-        .sweep = 22,
-        .step = 1.8,
-        .stamina = 12,
-        .chain_from = 7,
-        .cancel_from = 11,
-    },
-    .sprint_attack = .{
-        .windup = 4,
-        .active = 8,
-        .recover = 12,
-        .motion = .claw,
-        .sweep = 26,
-        .step = 2.8,
-        .stamina = 18,
-        .chain_from = 12,
-        .cancel_from = 16,
-    },
-    .riposte = .{ .windup = 8, .active = 6, .recover = 16, .motion = .claw, .reach = 18 },
-};
-
-// the relic: quick, light and short to recover, little damage and poise (heavies 3, charged
-// 6) but more against mobs (`mob_bonus`), it glows; a chain of four: swing, backhand,
-// swing, a stab to finish
-const wren = .{
-    .light1 = .{
-        .windup = 3,
-        .active = 5,
-        .recover = 9,
-        .reach = 20,
-        .step = 0.6,
-        .stamina = 15,
-        .chain_from = 8,
-        .cancel_from = 11,
-    },
-    .light2 = .{
-        .windup = 3,
-        .active = 5,
-        .recover = 9,
-        .reach = 20,
-        .step = 0.6,
-        .stamina = 15,
-        .chain_from = 8,
-        .cancel_from = 11,
-    },
-    .light3 = .{
-        .windup = 3,
-        .active = 5,
-        .recover = 10,
-        .motion = .swing,
-        .damage = 1,
-        .reach = 20,
-        .sweep = 26,
-        .step = 0.6,
-        .stamina = 15,
-        .chain_from = 8,
-        .cancel_from = 12,
-    },
-    .light4 = .{
-        .windup = 5,
-        .active = 6,
-        .recover = 14,
-        .motion = .stab,
-        .stamina = 20,
-        .chain_from = 11,
-        .cancel_from = 16,
-    },
-    .heavy = .{
-        .windup = 10,
-        .active = 6,
-        .recover = 16,
-        .poise = 3,
-        .reach = 24,
-        .stamina = 25,
-        .chain_from = 16,
-        .cancel_from = 20,
-    },
-    .heavy2 = .{
-        .windup = 9,
-        .active = 6,
-        .recover = 16,
-        .motion = .stab,
-        .poise = 3,
-        .reach = 26,
-        .sweep = 20,
-        .step = 1.4,
-        .stamina = 25,
-        .chain_from = 15,
-        .cancel_from = 20,
-    },
-    .charged = .{
-        .windup = 10,
-        .active = 7,
-        .recover = 18,
-        .poise = 6,
-        .reach = 28,
-        .stamina = 35,
-        .cancel_from = 24,
-    },
-    .roll_attack = .{
-        .windup = 2,
-        .active = 5,
-        .recover = 12,
-        .reach = 22,
-        .step = 1.6,
-        .stamina = 15,
-        .chain_from = 7,
-        .cancel_from = 13,
-    },
-    .sprint_attack = .{
-        .windup = 4,
-        .active = 7,
-        .recover = 14,
-        .poise = 1,
-        .reach = 24,
-        .step = 2.2,
-        .stamina = 25,
-        .chain_from = 11,
-        .cancel_from = 17,
-    },
-    .riposte = .{ .windup = 8, .recover = 18 },
-    .parry = .{ .recover = 16 },
-    .late_light = moves_of.wren.late_light,
-    .lunge = moves_of.wren.lunge,
-    .back_cut = moves_of.wren.back_cut,
-    .side_cut = moves_of.wren.side_cut,
-    .finisher = moves_of.wren.finisher,
-};
+pub const unreleased: Spec = .{ .windup = 0, .active = 0, .recover = 1, .motion = .shoot };
 
 // a press waits this long for its move to be able to start
-// Dreck, the never washed knife (kb/design/weapons.txt Dreck): the fastest lights and the shortest
-// reach. Three quick stabs and a backhand rip; light still held after the rip keeps stabbing
-// (a stab every 6 ticks, `flurry_stamina` each) until the bar runs dry; the heavy stab sticks
-// in a struck mob up to `rip_window` ticks, a heavy press rips it out; the second heavy drags
-// the blade across the whole body (the gunk is Game/weapons/Dreck.zig)
-pub const flurry_stamina = 4;
-pub const rip_window = 40;
-const dreck = .{
-    .light1 = .{
-        .windup = 3,
-        .active = 4,
-        .recover = 9,
-        .motion = .shiv,
-        .reach = 14,
-        .sweep = 18,
-        .step = 0.8,
-        .stamina = 12,
-        .chain_from = 8,
-        .cancel_from = 10,
-        .charges = false,
-    },
-    .light2 = .{
-        .windup = 3,
-        .active = 4,
-        .recover = 9,
-        .motion = .shiv_low,
-        .reach = 14,
-        .sweep = 18,
-        .step = 0.8,
-        .stamina = 12,
-        .chain_from = 8,
-        .cancel_from = 10,
-        .charges = false,
-    },
-    .light3 = .{
-        .windup = 3,
-        .active = 4,
-        .recover = 9,
-        .motion = .shiv,
-        .damage = 1,
-        .reach = 14,
-        .sweep = 18,
-        .step = 0.8,
-        .stamina = 12,
-        .chain_from = 8,
-        .cancel_from = 10,
-        .charges = false,
-    },
-    .light4 = .{
-        .windup = 6,
-        .active = 5,
-        .recover = 16,
-        .motion = .rip_back,
-        .damage = 2,
-        .poise = 2,
-        .reach = 14,
-        .sweep = 30,
-        .step = 0.4,
-        .stamina = 18,
-        .held = .flurry,
-        .chain_from = 13,
-        .cancel_from = 18,
-        .charges = false,
-    },
-    .heavy = .{
-        .windup = 8,
-        .active = 4,
-        .recover = 18,
-        .motion = .twist,
-        .damage = 2,
-        .poise = 3,
-        .reach = 14,
-        .sweep = 18,
-        .step = 1.0,
-        .stamina = 25,
-        .stick = rip_window,
-        .chain_from = 12,
-        .cancel_from = 22,
-    },
-    .heavy2 = .{
-        .windup = 10,
-        .active = 8,
-        .recover = 18,
-        .motion = .drag,
-        .damage = 2,
-        .poise = 3,
-        .reach = 15,
-        .sweep = 40,
-        .step = 0.4,
-        .stamina = 30,
-        .chain_from = 20,
-        .cancel_from = 24,
-    },
-};
-
-// Fallow, the scythe (kb/design/weapons.txt Fallow): the reaper. Low wide reaps (the widest sweep,
-// short reach), the hook last (the tip reaches, the drag is Game/weapons/Fallow.zig); the heavy is
-// the reaping dash, the whole player carried along the facing with the blade out, the second
-// heavy dashes back, the charged one long and spinning
-const fallow = .{
-    .light1 = .{
-        .windup = 7,
-        .active = 7,
-        .recover = 14,
-        .motion = .reap,
-        .reach = 16,
-        .sweep = 46,
-        .step = 0.6,
-        .stamina = 22,
-        .chain_from = 14,
-        .cancel_from = 18,
-    },
-    .light2 = .{
-        .windup = 6,
-        .active = 7,
-        .recover = 14,
-        .motion = .back_reap,
-        .reach = 16,
-        .sweep = 44,
-        .step = 0.6,
-        .stamina = 22,
-        .chain_from = 13,
-        .cancel_from = 17,
-    },
-    .light3 = .{
-        .windup = 9,
-        .active = 6,
-        .recover = 20,
-        .motion = .hook,
-        .damage = 2,
-        .poise = 2,
-        .reach = 24,
-        .sweep = 22,
-        .step = 0,
-        .stamina = 26,
-        .chain_from = 16,
-        .cancel_from = 22,
-    },
-    .heavy = .{
-        .windup = 12,
-        .active = 12,
-        .recover = 18,
-        .motion = .dash,
-        .reach = 14,
-        .sweep = 30,
-        .step = dash_px / 12,
-        .stamina = 35,
-        .chain_from = 24,
-        .cancel_from = 28,
-    },
-    .heavy2 = .{
-        .windup = 6,
-        .active = 12,
-        .recover = 20,
-        .motion = .dash,
-        .poise = 4,
-        .reach = 14,
-        .sweep = 30,
-        .step = -dash_px / 12,
-        .stamina = 35,
-        .chain_from = 20,
-        .cancel_from = 26,
-    },
-    .charged = .{
-        .windup = 12,
-        .active = 18,
-        .recover = 22,
-        .motion = .spin,
-        .reach = 16,
-        .sweep = 32,
-        .step = 80.0 / 18.0,
-        .stamina = 45,
-        .cancel_from = 36,
-    },
-    .roll_attack = .{ .motion = .reap, .reach = 16, .sweep = 40, .step = 1.2, .stamina = 22 },
-    .sprint_attack = .{
-        .windup = 6,
-        .active = 8,
-        .recover = 16,
-        .motion = .reap,
-        .reach = 16,
-        .sweep = 44,
-        .step = 2.2,
-        .stamina = 30,
-    },
-};
-// px the reaping dash carries the player
-pub const dash_px = 48.0;
-
 pub const buffer_ticks = 10;
 // a held light attack turns into the charge stance at the end of its wind up; let go before
 // `charge_min` ticks of holding: the light slash, before `charge_full`: a heavy, after: the
@@ -1435,7 +623,7 @@ pub fn phase(s: Spec, ticks: u32) u32 {
     if (ticks < s.windup) return 0;
     if (ticks < slash_end) return 1;
     if (ticks < out_end) return 2;
-    if (s.hop > 0) return if (ticks < out_end + hop_wait)
+    if (s.niche.back_hop > 0) return if (ticks < out_end + hop_wait)
         2
     else if (s.hopped(ticks) != null) 3 else 4;
     if (ticks < out_end + follow_ticks) return 3;
@@ -1464,7 +652,7 @@ test "heavier moves wind up and recover longer, hit harder and chip more poise" 
         // Reach's held heavy gathers a herd alive instead of felling it
         try std.testing.expect(h.damage < c.damage or w == .reach);
         try std.testing.expect(h.poise < c.poise);
-        try std.testing.expect(h.reach <= @max(c.reach, c.area) and h.stamina < c.stamina);
+        try std.testing.expect(h.reach <= @max(c.reach, c.niche.area) and h.stamina < c.stamina);
     }
 }
 
@@ -1568,8 +756,8 @@ test "weapons: Bridgebreaker slow, wide and armored, Wren quick and good on mobs
     try std.testing.expectEqual(@as(u8, 1), classes.get(.wren).mob_bonus);
 }
 
-test "a class takes the archetype where its deltas are silent" {
-    const a = archetype.get(.light1);
+test "a class takes the hedgecutter.moves where its deltas are silent" {
+    const a = hedgecutter.moves.get(.light1);
     const s = spec(.wren, .light1);
     try std.testing.expectEqual(a.sweep, s.sweep);
     try std.testing.expectEqual(a.poise, s.poise);
@@ -1605,7 +793,7 @@ test "spells only from scrolls: the attack keys cast, blades have no spell link"
         }
         try t.expect(spec(w, .heavy).cast == .strike or spec(w, .heavy).cast == .fire_circle);
     }
-    try t.expectEqual(bolt_poise, spec(.thunder, .light2).poise);
+    try t.expectEqual(thunder.bolt_poise, spec(.thunder, .light2).poise);
 }
 
 test "the right hand cycles its order, back to the first; a new class from the first" {

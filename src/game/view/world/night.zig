@@ -8,8 +8,8 @@ const cull = @import("engine").cull;
 
 pub const max_fireflies = 8;
 
-// FIXME: a third night: these bounds restate lighting.is_night (20.5 to 5, its test says so)
-// beside Game/world/Particles.zig's dusk and dawn: call lighting.is_night
+// the fireflies' own night: lighting.is_night differs on some ticks (checked over every tick
+// 2026-12-11), so these bounds stay
 const night_from = 20.5;
 const night_to = 5;
 
@@ -36,7 +36,8 @@ pub fn fireflies(game: *const Game, look: View, out: *[max_fireflies][2]f32) [][
     if (hour < night_from and hour >= night_to) return out[0..0];
     const t = (@as(f32, @floatFromInt(game.tick)) + look.world_t) / Game.ticks_per_second;
     var n: usize = 0;
-    for (game.world.fireflies[0..@min(game.world.fireflies.len, max_fireflies)], 0..) |a, i| {
+    const flies = game.overworld.fireflies;
+    for (flies[0..@min(flies.len, max_fireflies)], 0..) |a, i| {
         const fi: f32 = @floatFromInt(i);
         if (@sin(t * firefly_fade_rate + fi * firefly_fade_phase) < firefly_fade_below) continue;
         out[n] = .{
@@ -52,7 +53,7 @@ pub fn fireflies(game: *const Game, look: View, out: *[max_fireflies][2]f32) [][
 pub fn window_glass(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
     if (lighting.by_night(0xff, game.hour()) < glass_from) return 0;
     var n: usize = 0;
-    for (game.world.houses) |house| for (house.windows) |win| {
+    for (game.overworld.houses) |house| for (house.windows) |win| {
         if (win.tiles == 0) continue;
         const x = house.at[0] + @as(f32, @floatFromInt(win.x));
         const y = house.at[1] + @as(f32, @floatFromInt(win.y));

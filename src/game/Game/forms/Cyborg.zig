@@ -50,7 +50,7 @@ const level_step = 31;
 pub fn hold(self: *Game) void {
     const p = &self.player;
     const level = p.charge_level();
-    if (level < 2 or p.charge != cyborg.charge_at[level - 1]) return;
+    if (level < 2 or p.arms.charge != cyborg.charge_at[level - 1]) return;
     const pitch: i8 = @intCast(@as(i16, level - 2) * level_step);
     self.put(.cyborg_charge, sfx.full, 0, pitch);
 }
@@ -67,4 +67,26 @@ test "every release has its level's own sound, cannon and punch apart" {
         try std.testing.expectEqual(@as(?sfx.Sfx, null), release_sound(.beam_blue, m));
     }
     try std.testing.expectEqual(@as(?sfx.Sfx, null), release_sound(.punch, .light1));
+}
+
+pub const ring_count = 28;
+const ring_speed = 2.2;
+const ground_squash = 0.5;
+
+/// after the player's update (`was_rolling` the mode before it): the cyborg's dash lands in a
+/// ring of light on the ground
+pub fn landing_ring(game: *Game, was_rolling: bool) void {
+    const player = &game.player;
+    const landed = was_rolling and (player.mode != .roll or player.events.rolled);
+    if (player.form != .cyborg or !landed) return;
+    const at = player.feet_middle();
+    for (0..ring_count) |i| {
+        const turn = std.math.tau * @as(f32, @floatFromInt(i)) / ring_count;
+        const vel = [3]f32{
+            @cos(turn) * ring_speed,
+            @sin(turn) * ring_speed * ground_squash,
+            0,
+        };
+        game.parts.emit(.trail, at, 0, vel);
+    }
 }

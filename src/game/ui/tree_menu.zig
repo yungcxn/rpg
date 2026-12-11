@@ -1,6 +1,7 @@
 //! the skill tree menu's state: cursor, view glide, confirm hold, bloom and info line
 
 const std = @import("std");
+const tree_nodes = @import("../player/tree/nodes.zig");
 const nodes = @import("../player/tree/nodes.zig");
 const spots_file = @import("../player/tree/spots.zig");
 const Tree = @import("../player/tree.zig");
@@ -330,12 +331,12 @@ test "buying: letting go resets the hold, moving too" {
 
 test "a form's branch stays dark until its ring is owned; any ring opens the forms nodes" {
     const t = std.testing;
-    var tree: Tree = .{ .enhancers = 200, .tools = .initMany(std.enums.values(Tree.Tool)) };
+    var tree: Tree = .{ .enhancers = 200, .tools = .initMany(std.enums.values(tree_nodes.Tool)) };
     try t.expectEqual(Status.dark, status(&tree, .claws_1));
     try t.expectEqual(Status.dark, status(&tree, .red_eyes));
     try t.expectEqual(Status.no_tool, status(&tree, .change_fast));
     try t.expectEqual(Status.buyable, status(&tree, .blade_root));
-    tree.strains.insert(.werewolf);
+    tree.strains.insert(.wolf);
     try t.expectEqual(Status.buyable, status(&tree, .claws_1));
     try t.expectEqual(Status.dark, status(&tree, .red_eyes));
     try t.expect(status(&tree, .change_fast) != .no_tool);
@@ -349,7 +350,7 @@ test "refusals name what is missing, once per press, for every node and state" {
     for (std.enums.values(Node)) |node| {
         var tree: Tree = .{
             .enhancers = 0,
-            .tools = .initMany(std.enums.values(Tree.Tool)),
+            .tools = .initMany(std.enums.values(tree_nodes.Tool)),
             .strains = .full,
         };
         var m: Menu = .{ .node = node };
@@ -368,7 +369,7 @@ test "status: every node in every reachable state of its chain" {
     const t = std.testing;
     var tree: Tree = .{
         .enhancers = 200,
-        .tools = .initMany(std.enums.values(Tree.Tool)),
+        .tools = .initMany(std.enums.values(tree_nodes.Tool)),
         .strains = .full,
     };
     for (std.enums.values(Node)) |node| {

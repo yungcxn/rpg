@@ -18,7 +18,7 @@ pub const Solid = grid.Solid;
 pub const first_solid_in = grid.first_solid_in;
 pub const is_solid_in = grid.is_solid_in;
 pub const tile_of = grid.tile_of;
-pub const World = types.World;
+pub const Overworld = types.Overworld;
 pub const Placed = types.Placed;
 pub const PlacedHouse = types.PlacedHouse;
 pub const Interactable = interactables.Interactable;
@@ -56,9 +56,9 @@ pub fn camera(target: [2]f32, view: [2]f32) [2]f32 {
 /// tools/overworld.zig runs it natively: the map at comptime cost 10 s of every game compile
 pub const build = map.build;
 
-pub const baked: World = blk: {
+pub const baked: Overworld = blk: {
     @setEvalBranchQuota(10_000_000);
-    break :blk blob.read(World, @embedFile("overworld"), null) catch |e|
+    break :blk blob.read(Overworld, @embedFile("overworld"), null) catch |e|
         @compileError("overworld.bin: " ++ @errorName(e) ++ ", rebuild tools/overworld.zig");
 };
 
@@ -67,9 +67,18 @@ test "the overworld read at comptime equals the blob read at run time, every fie
     defer arena.deinit();
     var bytes: []const u8 = @embedFile("overworld");
     _ = &bytes;
-    try std.testing.expectEqualDeep(baked, try blob.read(World, bytes, arena.allocator()));
+    try std.testing.expectEqualDeep(baked, try blob.read(Overworld, bytes, arena.allocator()));
 }
 
 test {
     _ = @import("overworld/test_overworld.zig");
+}
+
+/// the map tile under a world point, clamped onto the map
+pub fn tile_index(p: [2]f32) usize {
+    const tx: usize = @intFromFloat(@max(p[0], 0) / grid.tile_px);
+    const ty: usize = @intFromFloat(@max(p[1], 0) / grid.tile_px);
+    const row: usize = @min(ty, h - 1);
+    const col: usize = @min(tx, w - 1);
+    return row * w + col;
 }

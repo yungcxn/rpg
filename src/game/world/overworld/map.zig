@@ -8,9 +8,9 @@ const roads = @import("roads.zig");
 const fields = @import("fields.zig");
 const bake = @import("bake.zig");
 
-const World = types.World;
+const Overworld = types.Overworld;
 
-pub fn build(gpa: std.mem.Allocator) !World {
+pub fn build(gpa: std.mem.Allocator) !Overworld {
     var b: Builder = .{};
     const st = art.stamps;
 
@@ -92,32 +92,32 @@ pub fn build(gpa: std.mem.Allocator) !World {
     b.set_low(princess[0], princess[1] + 1);
 
     for ([_]i32{ 16, 29, 52, 64 }) |x| b.lamp_at(x, 34);
-    b.low_interactable(43, 34, .sign, 0);
+    b.low_interactable(43, 34, .{ .sign = .east_road });
     b.vending(58, 34);
     b.pole_with_cable(61, 27);
-    b.low_interactable(60, 29, .sign, 1);
+    b.low_interactable(60, 29, .{ .sign = .live_cable });
     b.car(24, 26);
-    b.low_interactable(15, 22, .chest, 3);
+    b.low_interactable(15, 22, .{ .chest = 3 });
     b.thorns(14, 22);
     b.thorns(16, 22);
     b.thorns(14, 23);
     b.thorns(16, 23);
-    b.low_interactable(15, 24, .sign, 2);
+    b.low_interactable(15, 24, .{ .sign = .thorns });
     b.mushrooms(37, 13);
     b.mushrooms(21, 24);
     b.mushrooms(60, 23);
     b.mushrooms(55, 19);
 
-    b.house(art.houses.b, 25, 17, 4);
-    b.house(art.houses.c, 85, 24, 4);
-    b.house(art.houses.a, 33, 16, 4);
-    b.house(art.houses.barn, 66, 19, 4);
+    b.house(art.houses.b, 25, 17, .locked_door);
+    b.house(art.houses.c, 85, 24, .locked_door);
+    b.house(art.houses.a, 33, 16, .locked_door);
+    b.house(art.houses.barn, 66, 19, .locked_door);
     b.fence(20, 22, 18);
     b.fence(28, 30, 18);
     b.object(21, 16, .pot);
     b.object(29, 17, .pot);
     b.object(30, 17, .pot);
-    b.used_2x2(19, 19, art.objects.well, .well, 5);
+    b.used_2x2(19, 19, art.objects.well, .{ .well = .well });
     const bushes = [_][2]i32{
         .{ 12, 26 }, .{ 13, 26 }, .{ 12, 27 }, .{ 20, 29 }, .{ 33, 26 }, .{ 48, 26 },
     };
@@ -127,7 +127,7 @@ pub fn build(gpa: std.mem.Allocator) !World {
     b.ledge_row(60, 66, 36);
     b.puddle(33, 18);
     b.bridge(50, 15);
-    b.used_2x2(74, 20, art.objects.dish, .dish, 3);
+    b.used_2x2(74, 20, art.objects.dish, .{ .dish = .dish });
 
     b.dummy(44, 28);
     for ([_][2]i32{ .{ 20, 24 }, .{ 26, 35 }, .{ 18, 28 }, .{ 29, 24 } }) |r| {

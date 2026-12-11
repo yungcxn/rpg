@@ -1,11 +1,8 @@
 //! the graphics and present queues of the device
 
-const std = @import("std");
 const c = @import("c_vk_glfw");
 const Base = @import("Base.zig");
-const QueueFamilyIds = @import("QueueFamilyIds.zig");
 const vk_result = @import("result.zig");
-const require_success = vk_result.require_success;
 const Error = vk_result.Error;
 
 present: c.VkQueue,

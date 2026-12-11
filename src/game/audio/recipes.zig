@@ -51,10 +51,8 @@ pub const crab_cap_lands = crab.crab_cap_lands;
 pub const WeaponSounds = weapons.Pick;
 pub const weapon_sounds = weapons.picks;
 
-// FIXME: ~290 names restated by hand: each is a recipe decl in one family file, and segments
-// only checks one way (an Sfx without a recipe fails, a recipe no Sfx names is silently never
-// built). Build Sfx at comptime from the families' recipe decls ([]const Seg), so a new sound
-// is its one recipe line; or at least check the other way too
+// every sound by name; its recipe is a decl of that name in one family file (segments checks
+// both ways). Kept by hand: the ambience's jitter seeds by an Sfx's index (kb sound)
 pub const Sfx = enum {
     step,
     step_b,
@@ -398,6 +396,15 @@ pub const segments = blk: {
     }
     break :blk table;
 };
+
+// a recipe no Sfx names would never be built
+comptime {
+    @setEvalBranchQuota(100_000);
+    for (families) |family| for (std.meta.declarations(family)) |name| {
+        if (@TypeOf(@field(family, name)) != []const Seg) continue;
+        if (!@hasField(Sfx, name)) @compileError(name ++ ": a recipe no Sfx names");
+    };
+}
 
 pub const offsets = blk: {
     @setEvalBranchQuota(100_000);

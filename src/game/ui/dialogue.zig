@@ -1,6 +1,7 @@
 //! what people and machines say: marked up sentences wrapped at compile time into pages
 
 const std = @import("std");
+const Text = @import("../entities/interactables.zig").Text;
 const text = @import("text.zig");
 const speakers = @import("../audio/speakers.zig");
 
@@ -24,30 +25,28 @@ pub const Speech = struct {
 
 pub const princess = speech("Princess", .person, &speakers.person, .{"Hey, how are _you_?"});
 
-// FIXME: the map picks these by index (map.zig: low_interactable(43, 34, .sign, 0), the dish, door
-// and well by theirs), so a reorder here silently swaps what the world's signs say: a Sign
-// enum keyed table the map names (.east_road, .live_cable ...), checked at comptime
-pub const signs = [_]Speech{
-    speech("Sign", .machine, &speakers.sign, .{
+/// what each of the world's texts says (interactables.Text names them)
+pub const signs = std.EnumArray(Text, Speech).init(.{
+    .east_road = speech("Sign", .machine, &speakers.sign, .{
         "*East:* the old road and the pond. *West:* wrecks from the old days.",
     }),
-    speech("Sign", .machine, &speakers.sign, .{
+    .live_cable = speech("Sign", .machine, &speakers.sign, .{
         "*Danger!* Live cable. The power came back, the linemen did _not._",
     }),
-    speech("Sign", .machine, &speakers.sign, .{
+    .thorns = speech("Sign", .machine, &speakers.sign, .{
         "The thorns guard what the farmer hid. _Mind your step._",
     }),
-    speech("Dish", .machine, &speakers.dish, .{
+    .dish = speech("Dish", .machine, &speakers.dish, .{
         "A dish fell from the sky long ago. At night it still listens to _something_ up there. " ++
             "The engineers called it the big ear. They aimed it at the dark and waited for an " ++
             "answer. Nobody wrote down what came back, and the last of them left the lights on " ++
             "and never returned.",
     }),
-    speech("Door", .machine, &speakers.sign, .{
+    .locked_door = speech("Door", .machine, &speakers.sign, .{
         "Locked. A note: _Gone to the city. Feed the crows._",
     }),
-    speech("Well", .machine, &speakers.sign, .{"Cool water. You feel better."}),
-};
+    .well = speech("Well", .machine, &speakers.sign, .{"Cool water. You feel better."}),
+});
 pub const vending_empty = speech("Machine", .machine, &speakers.machine, .{"*Clunk...* sold out."});
 
 pub const Pace = speakers.Pace;
@@ -204,7 +203,7 @@ test "wrap: rows fit the width, words stay whole and in order, pages hold three 
 }
 
 test "the dish speaks long enough to turn a page, each page within the rows" {
-    const dish = signs[3];
+    const dish = signs.values[3];
     try std.testing.expect(dish.pages.len >= 2);
     for (dish.pages) |page| {
         try std.testing.expect(std.mem.count(u8, page, "\n") < rows);
@@ -241,7 +240,7 @@ test "the hard rule: a forbidden word is found in any case and style, others pas
     try std.testing.expectEqualStrings("gods", banned("_GODS_ above").?);
     try std.testing.expect(banned("Goodness, a godly rod. Honest folk don't pray-") != null);
     try std.testing.expect(banned("Goodness, a godly rod.") == null);
-    for (signs ++ [_]Speech{ princess, vending_empty }) |s| {
+    for (signs.values ++ [_]Speech{ princess, vending_empty }) |s| {
         for (s.pages) |page| try std.testing.expect(banned(page) == null);
     }
 }

@@ -5,11 +5,41 @@ const tile_px = @import("engine").frame.tile_px;
 
 pub const max = 32;
 
-// FIXME: each interactable carries one untyped u8 arg meaning another thing per kind (a sign's
-// text index, a chest's apple count, the well's and door's text, a house's text): a union of
-// the kind with its own typed field (sign: Sign, chest: apples), so the map cannot hand a sign
-// a count (ui/dialogue.zig signs FIXME)
 pub const Interactable = enum(u8) { sign, chest, vending, well, dish, door };
+
+/// the texts the world's signs, dish, well and doors say (ui/dialogue.zig signs, by name);
+/// the order is the byte the baked world keeps
+pub const Text = enum(u8) { east_road, live_cable, thorns, dish, locked_door, well };
+
+/// an interactable as the map places it, with what it holds: a sign, well, dish or door says
+/// its text, a chest gives apples; the world keeps the kind and one byte
+pub const Placed = union(Interactable) {
+    sign: Text,
+    chest: u8,
+    vending,
+    well: Text,
+    dish: Text,
+    door: Text,
+
+    pub fn arg(p: Placed) u8 {
+        return switch (p) {
+            .vending => 0,
+            .chest => |apples| apples,
+            .sign, .well, .dish, .door => |text| @backingInt(text),
+        };
+    }
+
+    pub fn of(kind: Interactable, held: u8) Placed {
+        return switch (kind) {
+            .vending => .vending,
+            .chest => .{ .chest = held },
+            inline .sign, .well, .dish, .door => |k| {
+                const text: Text = @fromBackingInt(held);
+                return @unionInit(Placed, @tagName(k), text);
+            },
+        };
+    }
+};
 
 pub fn foot(kind: Interactable, pos: Vec2) [4]f32 {
     return switch (kind) {

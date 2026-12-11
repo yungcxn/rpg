@@ -3,14 +3,14 @@
 const std = @import("std");
 const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
-const mobs_mod = @import("Mobs.zig");
+const mob = @import("Mobs.zig");
 const sfx = @import("../../audio/sfx.zig");
 const recipes = @import("recipes");
 
 const Slots = @import("engine").Slots;
-const Mobs = mobs_mod.Mobs;
+const Mobs = mob.Mobs;
 const Dir = art.Dir;
-pub const row = mobs_mod.kinds.get(.tripod);
+pub const row = mob.kinds.get(.tripod);
 pub const beam = row.beam.?;
 
 comptime {
@@ -50,7 +50,7 @@ pub fn lens_at(r: *const Mobs, i: usize) Vec2 {
 }
 
 pub const Heard = struct { s: sfx.Sfx, pitch: i8 = 0 };
-pub fn sound(r: *const Mobs, i: usize, e: ?mobs_mod.Event, tick: u32) ?Heard {
+pub fn sound(r: *const Mobs, i: usize, e: ?mob.Event, tick: u32) ?Heard {
     if (e) |ev| return .{
         .s = switch (ev) {
             .alert => .tripod_spot,
@@ -100,4 +100,4 @@ pub const Row = struct {
     leg_clock: u8 = 0,
 };
 
-pub const Tripods = Slots(Row, mobs_mod.max);
+pub const Tripods = Slots(Row, mob.max);

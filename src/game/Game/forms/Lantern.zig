@@ -14,18 +14,16 @@ const hand = std.enums.EnumArray(Dir, Vec2).init(.{
     .left = .{ 1, 17 },
 });
 
-pub const flame = Vec2{ 3, 4 };
+pub const flame_at = Vec2{ 3, 4 };
 
 pub const Flame = struct { at: Vec2, foot: f32 };
 
-// FIXME: Lantern.lantern_flame and Lantern.held_lantern stutter, and scene.zig re-exports
-// lantern_flame and Flame for no gain: flame() and held(), callers import Lantern
-pub fn lantern_flame(game: *const Game) ?Flame {
-    const s = held_lantern(game, game.player.sprite()) orelse return null;
-    return .{ .at = .{ s.x + flame[0], s.y + flame[1] }, .foot = overworld.bottom(s) };
+pub fn flame(game: *const Game) ?Flame {
+    const s = held(game, game.player.sprite()) orelse return null;
+    return .{ .at = .{ s.x + flame_at[0], s.y + flame_at[1] }, .foot = overworld.bottom(s) };
 }
 
-pub fn held_lantern(game: *const Game, me: art.Sprite) ?art.Sprite {
+pub fn held(game: *const Game, me: art.Sprite) ?art.Sprite {
     const p = &game.player;
     const hands_free = p.mode != .roll and p.mode != .morph and p.shape().lantern;
     if (game.inventory.held() != .lantern or !hands_free) return null;

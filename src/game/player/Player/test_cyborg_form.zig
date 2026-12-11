@@ -162,7 +162,7 @@ test "the saber's level is its blade: blue, red, green" {
     var p = Player.init(overworld.spawn);
     p.form = .cyborg;
     for (combat.cyborg.beams, 1..) |w, level| {
-        p.arm_levels.set(.saber, @intCast(level));
+        p.arms.levels.set(.saber, @intCast(level));
         try std.testing.expectEqual(w, p.fighter());
     }
 }
@@ -172,7 +172,7 @@ test "the lance: the body eases ahead its distance over the blade's time, fast f
         var p = Player.init(.{ 30 * 16, 30 * 16 });
         p.form = .cyborg;
         p.dir = .right;
-        p.arm_levels.set(.saber, @intCast(level));
+        p.arms.levels.set(.saber, @intCast(level));
         try std.testing.expectEqual(w, p.fighter());
         p.mode = .attack;
         p.move = .light2;
@@ -189,7 +189,7 @@ test "the lance: the body eases ahead its distance over the blade's time, fast f
                 n += 1;
             }
         }
-        try std.testing.expectApproxEqAbs(s.lance, p.pos[0] - x0, 0.01);
+        try std.testing.expectApproxEqAbs(s.niche.lance, p.pos[0] - x0, 0.01);
         try std.testing.expect(steps[0] > 3 * steps[n - 1]);
         for (steps[1..n], steps[0 .. n - 1]) |b, a| try std.testing.expect(b <= a + 0.001);
     }
@@ -198,16 +198,16 @@ test "the lance: the body eases ahead its distance over the blade's time, fast f
 test "cannon and punch: the attack key held charges in any mode, the release goes off" {
     var p = Player.init(overworld.spawn);
     p.form = .cyborg;
-    p.arm_levels = combat.cyborg.full;
+    p.arms.levels = combat.cyborg.full;
     run(&p, .{ .swap = true }, 1);
     try std.testing.expectEqual(combat.Weapon.cannon, p.fighter());
     p.update(.{ .press = .light, .attack_held = true }, &overworld.solid);
-    try std.testing.expect(p.mode == .idle and p.events.started == null and p.charge == 1);
+    try std.testing.expect(p.mode == .idle and p.events.started == null and p.arms.charge == 1);
     run(&p, .{ .attack_held = true, .x = 1, .run = true }, combat.cyborg.charge_at[2]);
     try std.testing.expect(p.mode == .run and p.charge_level() == 3);
     p.update(.{ .x = 1, .run = true }, &overworld.solid);
     try std.testing.expectEqual(@as(?combat.Move, combat.cyborg.release(3)), p.events.started);
-    try std.testing.expectEqual(@as(u16, 0), p.charge);
+    try std.testing.expectEqual(@as(u16, 0), p.arms.charge);
     while (p.mode == .attack) p.update(.{}, &overworld.solid);
     // a tap is level 1; the heavy key does nothing
     p.update(.{ .press = .heavy }, &overworld.solid);
@@ -220,8 +220,8 @@ test "cannon and punch: the attack key held charges in any mode, the release goe
 test "a hold let go mid dash goes off as the dash ends" {
     var p = Player.init(overworld.spawn);
     p.form = .cyborg;
-    p.arm = .punch;
-    p.arm_levels = combat.cyborg.full;
+    p.arms.held = .punch;
+    p.arms.levels = combat.cyborg.full;
     run(&p, .{ .attack_held = true }, combat.cyborg.charge_at[1]);
     p.update(.{ .press = .roll, .x = 1, .attack_held = true }, &overworld.solid);
     try std.testing.expect(p.mode == .roll and p.charge_level() == 2);
@@ -234,8 +234,8 @@ test "a hold let go mid dash goes off as the dash ends" {
 test "a hold never goes past the arm's level" {
     var p = Player.init(overworld.spawn);
     p.form = .cyborg;
-    p.arm = .cannon;
-    p.arm_levels.set(.cannon, 2);
+    p.arms.held = .cannon;
+    p.arms.levels.set(.cannon, 2);
     run(&p, .{ .attack_held = true }, 1000);
     try std.testing.expectEqual(@as(u3, 2), p.charge_level());
     p.update(.{}, &overworld.solid);
@@ -246,15 +246,15 @@ test "the swap key cycles the cyborg's owned arms, never the human's; the human 
     var p = Player.init(overworld.spawn);
     change_into(&p, .cyborg);
     const kept = p.weapon;
-    try std.testing.expect(p.armed() and p.arm == .saber);
+    try std.testing.expect(p.armed() and p.arms.held == .saber);
     for ([_]combat.cyborg.Arm{ .cannon, .punch, .saber }) |want| {
         run(&p, .{ .swap = true }, 1);
-        try std.testing.expect(p.events.swapped and p.arm == want);
+        try std.testing.expect(p.events.swapped and p.arms.held == want);
     }
-    p.arm_levels.set(.punch, 0);
+    p.arms.levels.set(.punch, 0);
     run(&p, .{ .swap = true }, 1);
     run(&p, .{ .swap = true }, 1);
-    try std.testing.expectEqual(combat.cyborg.Arm.saber, p.arm);
+    try std.testing.expectEqual(combat.cyborg.Arm.saber, p.arms.held);
     try std.testing.expectEqual(kept, p.weapon);
 
     change_into(&p, .human);

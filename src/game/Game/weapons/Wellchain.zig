@@ -7,7 +7,7 @@ const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
 const combat = @import("../../fight/combat.zig");
 const wellchain = @import("../../fight/weapons/wellchain.zig");
-const mobs_mod = @import("../../entities/mobs/Mobs.zig");
+const mob = @import("../../entities/mobs/Mobs.zig");
 const Game = @import("../../Game.zig");
 const Hits = @import("../fight/Hits.zig");
 const Carry = @import("../fight/Carry.zig");
@@ -17,31 +17,15 @@ const Particles = @import("../world/Particles.zig");
 const Wellchain = @This();
 
 // what a hooked thing does: a small one is reeled to the feet, a big one draws the player in
-pub const Size = enum { small, big };
-// FIXME: each mob's size class lives in a weapon file and Reach.zig reads it from here (as
-// does Uses.shies_light, Mobs.step's falls switch): a size field in the kind row
-// (mobs/mobs), so every kind trait sits where the kind is defined
-pub const sizes = std.enums.EnumArray(mobs_mod.Kind, Size).init(.{
-    .grazer = .small,
-    .crab = .big,
-    .collie = .small,
-    .banger = .big,
-    .tripod = .big,
-    .kite = .small,
-    .pigeonhole = .big,
-});
-
-// FIXME: Shots.zig declares the same union (dummy, mob, object) with other int widths: one
-// hit Target in Hits.zig both use, and held_at's box middles beside it
-pub const Target = union(enum) { mob: u8, object: u16, dummy };
+const Target = Hits.Target;
 
 // px a reeled mob stops short of the feet, a leap short of what it leaps to (past half
 // their bodies), and the ticks a reeled one stays staggered at the feet
-pub const reel_gap = 6;
-pub const leap_gap = 4;
-pub const reeled_stagger = 24;
+const reel_gap = 6;
+const leap_gap = 4;
+const reeled_stagger = 24;
 // px a tick the leap carries the body at most (under half a tile: never past a wall)
-pub const leap_step = 5;
+const leap_step = 5;
 
 // the line's first thing, px out from the feet's front edge where the hook meets it
 target: ?Target = null,
@@ -50,7 +34,7 @@ stop: f32 = 0,
 set: bool = false,
 // Wrecking ball (the chain's level 3 perk, kb/design/weapons.txt class perks): the mobs the swung
 // catch has struck this round, and the ticks the flung one still flies
-struck: u16 = 0,
+struck: mob.Set = .empty,
 flight: u8 = 0,
 
 /// the cast's line out to where the hook flies this tick, stopped at the first thing on it;
@@ -76,10 +60,10 @@ fn aim(game: *Game, line: [4]f32) void {
         if (!game.mobs.alive(i) or !vec.overlaps(line, body)) continue;
         nearer(game, .{ .mob = @intCast(i) }, body, 1);
     }
-    const dummy = Dummy.body(game.world.dummy);
+    const dummy = Dummy.body(game.overworld.dummy);
     if (vec.overlaps(line, dummy)) nearer(game, .dummy, dummy, 1);
-    for (game.world.obj_pos, game.world.obj_kind, 0..) |at, kind, i| {
-        if (kind == .bush or game.gone.isSet(i)) continue;
+    for (game.overworld.obj_pos, game.overworld.obj_kind, 0..) |at, kind, i| {
+        if (kind == .bush or game.progress.gone.isSet(i)) continue;
         const box = Hits.object_box(at);
         if (vec.overlaps(line, box)) nearer(game, .{ .object = @intCast(i) }, box, -1);
     }
@@ -128,9 +112,9 @@ pub fn step(game: *Game, box: ?[4]f32) void {
 
 // px from the feet the catch swings round at, px a tick it is flung, the ticks it flies and
 // the hp each mob it strikes takes (the round's own)
-pub const swing_px = 26;
-pub const fling_px = 4.5;
-pub const fling_ticks = 24;
+const swing_px = 26;
+const fling_px = 4.5;
+const fling_ticks = 24;
 const fling_stagger = 40;
 const most_step = 7;
 const swing_steps = 4;
@@ -152,9 +136,8 @@ fn swing_round(game: *Game, i: u8) void {
     const p = &game.player;
     const s = p.spec();
     const ticks = p.mode_ticks;
-    const bit = @as(u16, 1) << @intCast(i);
-    game.swing.mobs |= bit;
-    const ahead = Game.facing_vec(p.dir);
+    game.swing.mobs.set(i);
+    const ahead = p.dir.ahead();
     const start = std.math.atan2(ahead[1], ahead[0]);
     const share: f32 = if (ticks < s.windup) 0 else @as(f32, @floatFromInt(ticks - s.windup + 1)) /
         @as(f32, @floatFromInt(s.active));
@@ -162,15 +145,7 @@ fn swing_round(game: *Game, i: u8) void {
     const feet = p.feet_middle();
     const to = Vec2{ feet[0] + @cos(turn) * swing_px, feet[1] + @sin(turn) * swing_px };
     const r = &game.mobs;
-    // FIXME: this stepped reel (steps under half a tile until near) is Reach.zig rake's loop
-    // again (drag_step, drag_steps): one mobs reel_to(i, to, step, steps) both call
-    // in steps under half a tile, so no wall is passed through
-    for (0..swing_steps) |_| {
-        const mid = r.middle(i);
-        const left = vec.distance(to, mid);
-        if (left < 0.5) break;
-        r.reel(i, to, @min(left, most_step), reeled_stagger, &game.solid);
-    }
+    r.reel_to(i, to, most_step, swing_steps, reeled_stagger, &game.solid);
     strike_near(game, i, s.damage);
     const mid = r.middle(i);
     if (ticks + 1 != s.windup + s.active) return;
@@ -198,10 +173,9 @@ fn strike_near(game: *Game, i: u8, harm: u8) void {
     const r = &game.mobs;
     const body = r.body_of(i);
     for (0..r.n) |j| {
-        const bit = @as(u16, 1) << @intCast(j);
-        if (j == i or game.well.struck & bit != 0 or !r.alive(j)) continue;
+        if (j == i or game.well.struck.isSet(j) or !r.alive(j)) continue;
         if (!vec.overlaps(body, r.body_of(j))) continue;
-        game.well.struck |= bit;
+        game.well.struck.set(j);
         Hits.mob_blow(game, j, harm, r.middle(i), Hits.crack_sparks);
         game.play_at(.mob_clash, r.middle(j)[0]);
     }
@@ -216,15 +190,15 @@ fn take_hold(game: *Game) void {
     const hold = w.target orelse return;
     const into: combat.Move = switch (hold) {
         .mob => |i| into: {
-            const struck = game.swing.mobs & (@as(u16, 1) << @intCast(i)) != 0;
+            const struck = game.swing.mobs.isSet(i);
             if (!struck or !game.mobs.alive(i)) return;
-            break :into switch (sizes.get(game.mobs.kind[i])) {
+            break :into switch (game.mobs.row(i).heft) {
                 .small => .reel,
                 .big => .leap,
             };
         },
         .dummy => if (game.swing.landed) .leap else return,
-        .object => |i| if (game.world.obj_kind[i] == .rock) .leap else into: {
+        .object => |i| if (game.overworld.obj_kind[i] == .rock) .leap else into: {
             if (!fling_pot(game, i)) return;
             break :into .reel;
         },
@@ -232,20 +206,20 @@ fn take_hold(game: *Game) void {
     w.set = true;
     p.follow(into);
     game.swing = .{};
-    game.play_at(.wellchain_hook, held_at(game, hold)[0]);
+    game.play_at(.wellchain_hook, hold.middle(game)[0]);
     const feet_x = game.player.feet_middle()[0];
     game.play_at(if (into == .reel) .wellchain_reel else .wellchain_leap, feet_x);
 }
 
 // the hooked pot flies off its tile to break at the feet over the reel
 fn fling_pot(game: *Game, i: u16) bool {
-    if (game.shot != null) return false;
-    const at = held_at(game, .{ .object = i });
+    if (game.carry.shot != null) return false;
+    const at = (Target{ .object = i }).middle(game);
     Carry.remove_object(game, i);
     const to = game.player.feet_middle();
     const ticks: f32 = @floatFromInt(combat.spec(.wellchain, .reel).active);
     const z = Carry.release_height;
-    game.shot = .{
+    game.carry.shot = .{
         .obj = i,
         .pos = at,
         .vel = .{ (to[0] - at[0]) / ticks, (to[1] - at[1]) / ticks },
@@ -256,14 +230,6 @@ fn fling_pot(game: *Game, i: u16) bool {
 }
 
 // the middle of what the hook holds
-fn held_at(game: *const Game, hold: Target) Vec2 {
-    return switch (hold) {
-        .mob => |i| game.mobs.middle(i),
-        .dummy => vec.middle(Dummy.body(game.world.dummy)),
-        .object => |i| vec.middle(Hits.object_box(game.world.obj_pos[i])),
-    };
-}
-
 // over the reel's active part the hooked mob comes in to a step past the feet
 fn reel(game: *Game) void {
     const p = &game.player;
@@ -289,14 +255,14 @@ fn leap(game: *Game) void {
     const hold = game.well.target orelse return;
     const box = switch (hold) {
         .mob => |i| if (game.mobs.alive(i)) game.mobs.body_of(i) else return,
-        .dummy => Dummy.body(game.world.dummy),
-        .object => |i| Hits.object_box(game.world.obj_pos[i]),
+        .dummy => Dummy.body(game.overworld.dummy),
+        .object => |i| Hits.object_box(game.overworld.obj_pos[i]),
     };
     const left = out_to(game, box) - leap_gap;
     if (left <= 0) return;
     const ticks_left: f32 = @floatFromInt(s.windup - p.mode_ticks);
     const px = @min(left / ticks_left, leap_step);
-    const dir = Game.facing_vec(p.dir);
+    const dir = p.dir.ahead();
     p.move_by(.{ dir[0] * px, dir[1] * px }, &game.solid);
 }
 
@@ -311,7 +277,7 @@ pub fn head(game: *const Game) ?Vec2 {
         .heavy => if (s.out(ticks)) line_tip(game) else null,
         .reel => if (game.well.target) |hold| caught_at(game, hold) else null,
         .leap => if (ticks >= s.windup + s.active) null else if (game.well.target) |hold|
-            held_at(game, hold)
+            hold.middle(game)
         else
             null,
         .charged => if (ticks >= s.windup) vec.middle(p.reach_box(s)) else null,
@@ -341,10 +307,10 @@ fn line_tip(game: *const Game) Vec2 {
 fn caught_at(game: *const Game, hold: Target) Vec2 {
     return switch (hold) {
         .object => {
-            const shot = game.shot orelse return game.player.feet_middle();
+            const shot = game.carry.shot orelse return game.player.feet_middle();
             return .{ shot.pos[0], shot.pos[1] - shot.z };
         },
-        else => held_at(game, hold),
+        else => hold.middle(game),
     };
 }
 
@@ -362,7 +328,7 @@ const overworld = @import("../../world/overworld.zig");
 const util = @import("../test_util.zig");
 const Player = @import("../../player/Player.zig");
 
-fn wellchain_game(kind: mobs_mod.Kind, dx: f32) Game {
+fn wellchain_game(kind: mob.Kind, dx: f32) Game {
     var g = Game.init_plain(&overworld.baked);
     g.mobs.kind[0] = kind;
     _ = util.mob_target(&g, dx);
@@ -419,7 +385,7 @@ test "wellchain: a cast that meets nothing takes no hold" {
 test "wellchain: lights in a row quicken, a pause drops the momentum" {
     var g = wellchain_game(.grazer, 200);
     g.step(util.press(.attack));
-    try t.expectEqual(@as(u2, 0), g.player.momentum);
+    try t.expectEqual(@as(u2, 0), g.player.niche.momentum);
     var steps: [3]u2 = undefined;
     for (&steps) |*m| {
         const at = g.player.move;
@@ -427,14 +393,14 @@ test "wellchain: lights in a row quicken, a pause drops the momentum" {
             g.step(if (k % 2 == 0) util.press(.attack) else .empty);
             if (g.player.move != at) break;
         }
-        m.* = g.player.momentum;
+        m.* = g.player.niche.momentum;
     }
     try t.expectEqualSlices(u2, &.{ 1, 2, 3 }, &steps);
     try t.expect(g.player.spec().windup < combat.spec(.wellchain, g.player.move).windup);
     run(&g, 90);
     g.step(util.press(.attack));
     g.step(.empty);
-    try t.expectEqual(@as(u2, 0), g.player.momentum);
+    try t.expectEqual(@as(u2, 0), g.player.niche.momentum);
 }
 
 test "wellchain: the whirl hits all around the feet, behind too" {
@@ -460,8 +426,8 @@ test "wellchain: the slam lands far ahead, not at the feet" {
 fn below(g: *Game, kind: overworld.Object, tiles: f32) Vec2 {
     g.mobs.n = 0;
     g.player.weapon = .wellchain;
-    const i = std.mem.indexOfScalar(overworld.Object, g.world.obj_kind, kind).?;
-    const p = g.world.obj_pos[i];
+    const i = std.mem.indexOfScalar(overworld.Object, g.overworld.obj_kind, kind).?;
+    const p = g.overworld.obj_pos[i];
     g.player.place(.{ p[0], p[1] + art.tile_px * (1 + tiles) - Player.box_y });
     g.player.dir = .up;
     return p;
@@ -475,10 +441,10 @@ test "wellchain: a hooked pot flies off its tile and breaks at the feet" {
     var broke = false;
     for (0..60) |_| {
         g.step(.empty);
-        if (g.shot != null) flew = true;
+        if (g.carry.shot != null) flew = true;
         if (g.sounds.contains(.shatter)) broke = true;
     }
-    try t.expect(flew and broke and !g.solid[Game.tile_index(p)]);
+    try t.expect(flew and broke and !g.solid[overworld.tile_index(p)]);
 }
 
 test "wellchain: a hooked rock draws the player to it" {
@@ -562,10 +528,10 @@ test "wellchain: a catch knocked blind stays blind on the reel, a standing one s
     var g = wellchain_game(.grazer, 44);
     const feet = g.player.feet_middle();
     g.mobs.reel(0, feet, 2, reeled_stagger, &g.solid);
-    try t.expectEqual(mobs_mod.State.stagger, g.mobs.state[0]);
+    try t.expectEqual(mob.State.stagger, g.mobs.state[0]);
     g.mobs.state[0] = .blind;
     g.mobs.reel(0, feet, 2, reeled_stagger, &g.solid);
-    try t.expectEqual(mobs_mod.State.blind, g.mobs.state[0]);
+    try t.expectEqual(mob.State.blind, g.mobs.state[0]);
 }
 
 // a reeled grazer, then the heavy pressed in the reel: the round
@@ -612,7 +578,7 @@ test "wrecking ball: the round swings the reeled catch into a mob, then flings i
         if (@abs(now[0] - last[0]) + @abs(now[1] - last[1]) > 4) angles += 1;
         last = now;
     }
-    try t.expect(clashed and g.well.struck & 0b10 != 0);
+    try t.expect(clashed and g.well.struck.isSet(1));
     try t.expect(angles >= 4);
     run(&g, 20);
     try t.expect(g.mobs.middle(0)[0] - g.player.feet_middle()[0] > released.? + 8);

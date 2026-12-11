@@ -6,7 +6,7 @@ const grid = @import("grid.zig");
 const types = @import("types.zig");
 
 const tile_px = grid.tile_px;
-const World = types.World;
+const Overworld = types.Overworld;
 
 pub const max_blocks = 1024;
 
@@ -23,7 +23,7 @@ pub fn coarse_profile(col: []u8) void {
     for (col) |*c| c.* = c.* / coarse_step * coarse_step;
 }
 
-pub fn terrain_blocks(world: *const World, out: *[max_blocks]art.Sprite) []art.Sprite {
+pub fn terrain_blocks(world: *const Overworld, out: *[max_blocks]art.Sprite) []art.Sprite {
     var n: usize = 0;
     for (world.stamps, 0..) |p, index| {
         const coarse = world.coarse(index);

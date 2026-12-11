@@ -69,7 +69,7 @@ pub const info = std.enums.EnumArray(Item, Info).init(.{
         .heals = 1,
     },
     .moon_ring = ring("Moon-ring", "Worn: change into the wolf.", art.items.moon_ring, .{
-        .strain = .werewolf,
+        .strain = .wolf,
         .form = .wolf,
     }),
     .plated_ring = ring("Plated-ring", "Worn: change into the cyborg.", art.items.plated_ring, .{
@@ -133,15 +133,35 @@ fn scroll(name: []const u8, about: []const u8, w: combat.Weapon) Info {
 pub const quickslots = 3;
 
 // the ring item of a tree strain
+/// the ring of each strain, from the items' table (every strain has one: the build fails
+/// otherwise)
 pub fn ring_of(strain: nodes.Form) Item {
-    for (std.enums.values(Item)) |it| {
-        if (info.get(it).ring) |r| if (r.strain == strain) return it;
-    }
-    unreachable;
+    return rings.get(strain);
 }
 
+const rings = blk: {
+    var t: std.EnumArray(nodes.Form, Item) = .initUndefined();
+    var seen: std.EnumSet(nodes.Form) = .empty;
+    for (std.enums.values(Item)) |it| if (info.get(it).ring) |r| {
+        t.set(r.strain, it);
+        seen.insert(r.strain);
+    };
+    if (seen.count() != std.enums.values(nodes.Form).len) @compileError("a strain without a ring");
+    break :blk t;
+};
+
+/// the scroll item of a scroll weapon, null for every other weapon
+pub fn scroll_of(w: combat.Weapon) ?Item {
+    return scrolls.get(w);
+}
+
+const scrolls = blk: {
+    var t: std.EnumArray(combat.Weapon, ?Item) = .initFill(null);
+    for (std.enums.values(Item)) |it| if (info.get(it).scroll) |w| t.set(w, it);
+    break :blk t;
+};
+
 comptime {
-    for (std.enums.values(nodes.Form)) |strain| _ = ring_of(strain);
     for (std.enums.values(Item)) |it| {
         const i = info.get(it);
         if ((i.ring != null or i.scroll != null) and i.kind != .key)
@@ -155,6 +175,18 @@ comptime {
 }
 
 pub const bag_slots = 19;
+// one grid place per left key item and per food stack (a left hand consumable is a food stack
+// too), so taking any left item out of the hand always finds room; the kept left items come
+// first, the food stacks after them
+pub const kept_n = blk: {
+    var n: comptime_int = 0;
+    for (std.enums.values(Item)) |it| {
+        const about = info.get(it);
+        n += @intFromBool(about.hand == .left and about.kind == .key);
+    }
+    break :blk n;
+};
+pub const grid_n = kept_n + bag_slots;
 
 pub const no_place = 255;
 
@@ -172,6 +204,36 @@ pub const Inventory = struct {
     item: [bag_slots]Item = undefined,
     count: [bag_slots]u8 = @splat(0),
     len: u8 = 0,
+
+    /// a left item kept in the bag grid (owned, outside the quickslots)
+    fn kept(self: *const Inventory, it: Item) bool {
+        return info.get(it).hand == .left and self.keys.contains(it) and !self.slotted(it);
+    }
+
+    /// the kept left items at their grid places: where the bag set each down, the others in the
+    /// first free places in item order
+    pub fn grid(self: *const Inventory) [grid_n]?Item {
+        var out: [grid_n]?Item = @splat(null);
+        for (std.enums.values(Item)) |it| {
+            const g = self.shelf.get(it);
+            if (self.kept(it) and g < grid_n and out[g] == null) out[g] = it;
+        }
+        for (std.enums.values(Item)) |it| {
+            if (!self.kept(it) or std.mem.indexOfScalar(?Item, &out, it) != null) continue;
+            out[std.mem.indexOfScalar(?Item, &out, null).?] = it;
+        }
+        return out;
+    }
+
+    /// the kept left item at grid place g
+    pub fn kept_at(self: *const Inventory, g: u8) ?Item {
+        return self.grid()[g];
+    }
+
+    /// the bag sets a left item down at grid place g (no_place: the first free place)
+    pub fn set_place(self: *Inventory, it: Item, g: u8) void {
+        self.shelf.set(it, g);
+    }
 
     // all or nothing: false (and no change) when the bag has no room for all of amount
     pub fn add(self: *Inventory, item: Item, amount: u8) bool {

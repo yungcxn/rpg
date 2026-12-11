@@ -6,15 +6,9 @@ const recipes = @import("recipes");
 
 pub const Sfx = recipes.Sfx;
 pub const Set = std.EnumSet(Sfx);
-// per sound volume this tick, `full` = as rendered (far sources are quieter)
-// FIXME: Gains, Pans and Pitches are used nowhere (engine audio/Sounds.zig keeps each sound's
-// gain, pan and pitch in its entries): delete them
-pub const Gains = std.enums.EnumArray(Sfx, u8);
+// a sound's volume as rendered (far sources are quieter)
 pub const full = @import("engine").Audio.full_gain;
-// per sound pan this tick: -`side` hard left, 0 middle, `side` hard right
-pub const Pans = std.enums.EnumArray(Sfx, i8);
-// per sound pitch this tick, in 1/`pitch_unit` of the speed (0 = as rendered)
-pub const Pitches = std.enums.EnumArray(Sfx, i8);
+// pan runs -`side` hard left to `side` hard right; pitch in 1/`pitch_unit` of the speed
 pub const pitch_unit = @import("engine").Audio.pitch_unit;
 pub const side = @import("engine").Audio.side;
 // a world px offset this far to the side pans as far as sounds go (`widest`)

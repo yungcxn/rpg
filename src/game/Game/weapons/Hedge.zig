@@ -3,6 +3,7 @@
 // kb/design/weapons.txt class perks: the brambles stand 5 s, mobs cannot pass them and snag on them
 // for thorn damage once a wall; the player walks through (the agent's pick, 2026-12-09)
 const std = @import("std");
+const mob = @import("../../entities/mobs/Mobs.zig");
 const Pool = @import("engine").Pool;
 const vec = @import("engine").vec;
 const Vec2 = @import("engine").vec.Vec2;
@@ -18,12 +19,12 @@ pub const max = 4;
 pub const tiles = 3;
 pub const ticks = 5 * Game.ticks_per_second;
 // the look by age: two rise frames, the bramble, then it dries, sags and leaves stubs
-pub const rise_frame = 4;
-pub const dry_from = ticks - 60;
-pub const sag_from = ticks - 24;
+const rise_frame = 4;
+const dry_from = ticks - 60;
+const sag_from = ticks - 24;
 // the stubs no longer hold a mob
-pub const stubs_from = ticks - 10;
-pub const thorn_hp = 1;
+const stubs_from = ticks - 10;
+const thorn_hp = 1;
 const rise_clods = 4;
 const snag_bits = 6;
 const wither_bits = 3;
@@ -36,7 +37,7 @@ pub const Wall = struct {
     // the wall's age as each bramble rose
     rose: [tiles]u16 = @splat(0),
     age: u16 = ticks,
-    snagged: u16 = 0,
+    snagged: mob.Set = .empty,
 
     pub fn stands(w: Wall) bool {
         return w.age < ticks;
@@ -84,7 +85,7 @@ pub fn raise(game: *Game, box: [4]f32) void {
         const at = [2]u8{ @intCast(tile[0]), @intCast(tile[1]) };
         wall.at[k] = at;
         const i = tile_index(at);
-        if (!game.solid[i] and !game.world.shallow[i]) wall.waiting.set(k);
+        if (!game.solid[i] and !game.overworld.shallow[i]) wall.waiting.set(k);
     }
     if (wall.waiting.count() == 0) return;
     rise_clear(game, &wall);
@@ -124,9 +125,8 @@ fn mob_on(game: *Game, w: *Wall, box: [4]f32) bool {
     for (0..game.mobs.n) |i| {
         if (!game.mobs.alive(i) or !vec.overlaps(box, game.mobs.base_of(i))) continue;
         found = true;
-        const bit = @as(u16, 1) << @intCast(i);
-        if (w.snagged & bit != 0) continue;
-        w.snagged |= bit;
+        if (w.snagged.isSet(i)) continue;
+        w.snagged.set(i);
         snag(game, i, .{ box[0] + box[2] / 2, box[1] + box[3] / 2 });
     }
     return found;
@@ -135,7 +135,7 @@ fn mob_on(game: *Game, w: *Wall, box: [4]f32) bool {
 // the thorns catch it: a scratch of hp, torn bramble bits, a stagger back off the line
 fn snag(game: *Game, i: usize, from: Vec2) void {
     const m = game.mobs.middle(i);
-    const foot = m[1] + Game.feet_dy(game.mobs.kind[i]);
+    const foot = game.mobs.foot_y(i);
     game.parts.burst(.leaf_rust, .{ m[0], foot }, foot - m[1], snag_bits, 1.1, 1.2);
     game.play_at(.thorn_snag, m[0]);
     if (game.mobs.drain(i, thorn_hp)) return Hits.wreck(game, i);
@@ -194,7 +194,7 @@ fn chain_at_dummy(blade: u2) Game {
     var g = Game.init_plain(&overworld.baked);
     g.mobs.n = 0;
     g.tree.set_blade_level(.hedgecutter, blade);
-    const d = g.world.dummy;
+    const d = g.overworld.dummy;
     g.player.place(.{ d[0] - 18, d[1] });
     g.player.dir = .right;
     for (0..240) |k| {
@@ -222,7 +222,7 @@ fn oldest_standing(h: *const Hedge) usize {
 
 // one grazer and a wall of one bramble the tile right of its feet
 fn grazer_by_wall(g: *Game) void {
-    g.mobs = .init(g.world.mob_homes[0..1], &.{.grazer});
+    g.mobs = .init(g.overworld.mob_homes[0..1], &.{.grazer});
     g.mobs.hp[0] = 100;
     const b = g.mobs.base_of(0);
     const at = [2]u8{
@@ -275,7 +275,7 @@ const flip_bit: u32 = @bitCast(art.Cell{ .tx = 0, .ty = 0, .present = false, .fl
 test "hedge wall: the player walks through the brambles" {
     var g = Game.init_plain(&overworld.baked);
     g.mobs.n = 0;
-    const d = g.world.dummy;
+    const d = g.overworld.dummy;
     g.player.place(.{ d[0] - 64, d[1] + 24 });
     const f = g.player.feet();
     var w: Wall = .{ .age = 2 * rise_frame };

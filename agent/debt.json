@@ -65,12 +65,12 @@
     },
     {
       "at": "2026-12-06 00:00",
-      "what": "shortcut: Featherweight's card name breaks as Feather/weight without a hyphen (player/cards/info.zig name_break): the hyphenated line is wider than its plate by the margin; a wider plate or a narrower hyphen in the font clears it (a test in info.zig pins it)",
+      "what": "shortcut: Featherweight's card name breaks as Feather/weight without a hyphen (player/cards/info.zig name_break): the hyphenated line is wider than its plate by the margin; a wider plate or a narrower hyphen in the font clears it (a test in view/ui/card_text.zig pins it)",
       "note": ""
     },
     {
-      "at": "2026-12-11 18:35",
-      "secs": 120.974476519,
+      "at": "2026-12-11 22:48",
+      "secs": 197.218055477,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -88,8 +88,8 @@
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-11 15:10",
-      "secs": 42.672,
+      "at": "2026-12-11 21:13",
+      "secs": 24.981,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -105,8 +105,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-11 16:56",
-      "secs": 343.214,
+      "at": "2026-12-11 22:48",
+      "secs": 258.872,
       "budget": 180,
       "cmd": "zig run agent/tools/gate.zig -- --gpu",
       "note": ""
@@ -129,8 +129,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-11 15:16",
-      "secs": 90.605,
+      "at": "2026-12-11 22:43",
+      "secs": 65.733,
       "budget": 60,
       "cmd": "zig run agent/tools/gate.zig",
       "note": ""
@@ -145,6 +145,11 @@
       "secs": 24.228,
       "budget": 20,
       "cmd": "zig build check",
+      "note": ""
+    },
+    {
+      "at": "2026-12-11 20:40",
+      "what": "flake: the zig cache (41 GB) lost output files it still listed as built (vk_glfw.zig, test binaries, ink.bin): every build failed with checking cache failed FileNotFound until .zig-cache was cleared; a cold build took 49 s. Cause unknown (no prune ran in the session).",
       "note": ""
     }
   ]

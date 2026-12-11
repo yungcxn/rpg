@@ -2,11 +2,11 @@
 
 const art = @import("../art/art.zig");
 const overworld = @import("../world/overworld.zig");
-const mobs_mod = @import("../entities/mobs/Mobs.zig");
+const mob = @import("../entities/mobs/Mobs.zig");
 const Dir = art.Dir;
 pub const walk_ticks = 8;
 pub const shiver_ticks = 3;
-pub const call_blink_ticks = mobs_mod.call_ticks / 4;
+pub const call_blink_ticks = mob.call_ticks / 4;
 
 const feet_dirs = [_]Dir{ .down, .up, .right };
 

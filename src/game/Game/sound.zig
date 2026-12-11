@@ -1,0 +1,38 @@
+//! the tick's sound out: a sound placed where it happens, a form's cue with its pan and pitch
+// Game's methods kit, play_at, put, cue and hit_cue
+
+const std = @import("std");
+const Game = @import("../Game.zig");
+const sfx = @import("../audio/sfx.zig");
+const player_sounds = @import("world/player_sounds.zig");
+const Kit = @import("../audio/kit.zig").Kit;
+const Cue = @import("../audio/kit.zig").Cue;
+
+pub fn kit(self: *const Game) *const Kit {
+    return self.player.shape().kit;
+}
+
+pub fn play_at(self: *Game, s: sfx.Sfx, x: f32) void {
+    self.sounds.insert(s);
+    self.sounds.set_pan(s, sfx.pan_of(x - self.player.feet_middle()[0]));
+}
+
+pub fn put(self: *Game, s: sfx.Sfx, gain: u8, pan: i8, pitch: i8) void {
+    self.sounds.put(s, gain, pan, pitch);
+}
+
+pub fn cue(self: *Game, base: sfx.Sfx, c: Cue, pan: i8) void {
+    cue_off(self, base, c, pan, 0);
+}
+
+pub fn hit_cue(self: *Game, base: sfx.Sfx, c: Cue, pan: i8) void {
+    cue_off(self, base, c, pan, player_sounds.wander(self, Game.hit_wander));
+}
+
+fn cue_off(self: *Game, base: sfx.Sfx, c: Cue, pan: i8, off: i8) void {
+    const side = @as(i16, pan) + player_sounds.body_pan(self, c.pan);
+    const p: i8 = @intCast(std.math.clamp(side, -sfx.side, sfx.side));
+    const pitch: i8 = @intCast(std.math.clamp(@as(i16, c.pitch) + off, -127, 127));
+    if (c.gain > 0) put(self, c.own orelse base, c.gain, p, pitch);
+    if (c.layer) |l| put(self, l, sfx.full, p, off);
+}

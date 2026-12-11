@@ -211,6 +211,12 @@ pub fn build(b: *std.Build) void {
     // comment below: sim's items.zig reaches sfx). An overworld module rooted at
     // world/overworld.zig with only what the map imports (art and its sheet blobs, engine_host)
     // drops them
+    // the dev start: every item, enhancer, heart and form from the first tick; on unless a player
+    // release turns it off (kb/design/dev.txt player region)
+    const dev_flags = b.addOptions();
+    const dev_start = b.option(bool, "dev-start", "Start with everything (default on)") orelse true;
+    dev_flags.addOption(bool, "dev_start", dev_start);
+    const dev_options = dev_flags.createModule();
     const engine_host = b.createModule(.{
         .root_source_file = b.path("src/engine/root.zig"),
         .target = b.graph.host,
@@ -223,6 +229,7 @@ pub fn build(b: *std.Build) void {
     const sim_host = b.createModule(.{
         .root_source_file = b.path("src/game/sim.zig"),
         .imports = &.{
+            .{ .name = "build_options", .module = dev_options },
             .{ .name = "engine", .module = engine_host },
             .{ .name = "palette", .module = palette },
             .{ .name = "blade_room", .module = blade_room },
@@ -252,6 +259,7 @@ pub fn build(b: *std.Build) void {
     // the game binary roots at main.zig, the headless tests at sim.zig (sim, no window)
     const game_imports = [_]std.Build.Module.Import{
         .{ .name = "engine", .module = engine },
+        .{ .name = "build_options", .module = dev_options },
         .{ .name = "palette", .module = palette },
         .{ .name = "blade_room", .module = blade_room },
         .{ .name = "recipes", .module = recipes },

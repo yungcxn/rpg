@@ -1,6 +1,5 @@
 //! shadow pass fragment shader: writes the key and nearness of a thrown sprite pixel
 
-const std = @import("std");
 const L = @import("layout.zig");
 const sprite = @import("sprite.zig");
 const sun = @import("sun.zig");

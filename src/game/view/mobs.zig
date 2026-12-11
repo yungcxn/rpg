@@ -6,12 +6,13 @@ const lighting = @import("../world/lighting.zig");
 const overworld = @import("../world/overworld.zig");
 const Game = @import("../Game.zig");
 const particles = @import("../fx/particles.zig");
-const mobs_mod = @import("../entities/mobs/Mobs.zig");
+const mob = @import("../entities/mobs/Mobs.zig");
 const sfx = @import("../audio/sfx.zig");
 const tripod = @import("mobs/tripod.zig");
 const palette = @import("palette");
 const cues = @import("../entities/mobs/cues.zig");
 const timings = @import("timings.zig");
+const grazer = @import("mobs/grazer.zig");
 const cull = @import("engine").cull;
 const crab = @import("mobs/crab.zig");
 const collie = @import("mobs/collie.zig");
@@ -19,16 +20,14 @@ const banger = @import("mobs/banger.zig");
 const kite = @import("mobs/kite.zig");
 const pigeonhole = @import("mobs/pigeonhole.zig");
 const Sorted = @import("Sorted.zig");
-const poise = @import("fight/poise.zig");
 const scene = @import("scene.zig");
-const Dir = art.Dir;
 const tile_px = art.tile_px;
 pub const eye_radius = 18;
 pub const eye_color = 0xff7040;
 
 pub const snow_color = 0xd8ecff;
 
-pub const eye = std.EnumArray(mobs_mod.Kind, [3]f32).init(.{
+pub const eye = std.EnumArray(mob.Kind, [3]f32).init(.{
     .grazer = .{ 8, 15, 8 },
     .crab = .{ 16, 25, 15 },
     .collie = .{ 16, 25, 8 },
@@ -38,7 +37,7 @@ pub const eye = std.EnumArray(mobs_mod.Kind, [3]f32).init(.{
     .pigeonhole = .{ 16, 28, 33 },
 });
 
-pub const tops = std.EnumArray(mobs_mod.Kind, f32).init(.{
+pub const tops = std.EnumArray(mob.Kind, f32).init(.{
     .grazer = top_of(.grazer, &(art.mob.walk ++ [_]u32{
         art.mob.alert,   art.mob.windup[0], art.mob.windup[1],
         art.mob.recover, art.mob.stagger,
@@ -51,9 +50,9 @@ pub const tops = std.EnumArray(mobs_mod.Kind, f32).init(.{
     .pigeonhole = top_of(.pigeonhole, &pigeonhole.on_feet, art.pigeonhole.w, art.pigeonhole.h),
 });
 
-fn top_of(comptime k: mobs_mod.Kind, comptime frames: []const u32, w: usize, h: usize) f32 {
+fn top_of(comptime k: mob.Kind, comptime frames: []const u32, w: usize, h: usize) f32 {
     @setEvalBranchQuota(100_000);
-    const size: usize = @intFromFloat(mobs_mod.kinds.get(k).size);
+    const size: usize = @intFromFloat(mob.kinds.get(k).size);
     var top: usize = h * tile_px;
     for (frames) |f| {
         const c: art.Cell = @bitCast(f);
@@ -64,9 +63,11 @@ fn top_of(comptime k: mobs_mod.Kind, comptime frames: []const u32, w: usize, h: 
     return @floatFromInt(top);
 }
 
-// FIXME: the grazer is drawn inline in the kinds' dispatcher while every other kind has its file
-// (crab, collie, banger, kite, pigeonhole, tripod): grazer.zig, and this file only dispatches
-// and draws the shared poise bar and eyes
+/// the poise bar over a chipped mob: its size, its lift and its fade
+pub const bar_w = 10;
+pub const bar_dy = 2;
+pub const fade_ticks = 16;
+
 pub fn sprite(game: *const Game, i: usize) art.Sprite {
     const mobs = &game.mobs;
     if (mobs.kind[i] == .crab) return crab.sprite(game, i);
@@ -79,39 +80,7 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
 
     if (mobs.kind[i] == .tripod) return tripod.drawn(game, i).legs;
     if (mobs.kind[i] == .kite) return kite.sprite(game, i);
-    const pos = mobs.pos[i];
-    const me = game.player.feet();
-    const lunge_left = mobs.aim[i][0] < 0;
-    const turning = game.tick / mobs.row(i).lawn.?.turn_ticks % 2 == 0;
-    const left = if (mobs.state[i] == .lunge)
-        lunge_left
-    else if (mobs.state[i] == .blind)
-        turning
-    else
-        me[0] + me[2] / 2 < pos[0] + grazer_center;
-    const step = game.tick / timings.walk_ticks % art.mob.walk.len;
-    const shiver = game.tick / timings.shiver_ticks % art.mob.windup.len;
-    var cell: art.Cell = @bitCast(switch (mobs.state[i]) {
-        .patrol, .chase => if (called_lit(mobs, i))
-            art.mob.windup[0]
-        else if (mobs.quiet and !mobs.walked[i])
-            art.mob.walk[0]
-        else
-            art.mob.walk[step],
-        .alert => art.mob.alert,
-        .blind => if (lamp_lost_dark(game.tick)) art.mob.alert_dark else art.mob.alert,
-        .windup => art.mob.windup[shiver],
-        .lunge => art.mob.lunge,
-        .recover => art.mob.recover,
-        .stagger, .open => art.mob.stagger,
-        .down => art.mob.wreck,
-        .gap, .again, .guard, .flipped, .brace, .hiss, .bang, .vent, .turn => unreachable,
-        .plant, .count, .burst, .cool, .fold, .roll, .fetch, .file => unreachable,
-    });
-
-    cell.flip = left;
-    const width = art.mob.w;
-    return art.sprite(pos[0] - (width - 1) * tile_px / 2, pos[1], @bitCast(cell), width, 1);
+    return grazer.sprite(game, i);
 }
 
 // lost its wire's signal, the lamp only catches a short flicker of every blink
@@ -122,23 +91,23 @@ pub fn lamp_lost_dark(tick: u32) bool {
     return tick % lost_blink_ticks >= lost_lit_ticks;
 }
 
-pub fn called_lit(mobs: *const mobs_mod.Mobs, i: usize) bool {
+pub fn called_lit(mobs: *const mob.Mobs, i: usize) bool {
     const left = mobs.herd.call_of(i);
-    return left > 1 and (mobs_mod.call_ticks + 1 - left) / timings.call_blink_ticks % 2 == 0;
+    return left > 1 and (mob.call_ticks + 1 - left) / timings.call_blink_ticks % 2 == 0;
 }
 
-pub fn poise_bar(sorted: *Sorted, mobs: *const mobs_mod.Mobs, i: usize, key: f32) void {
+pub fn poise_bar(sorted: *Sorted, mobs: *const mob.Mobs, i: usize, key: f32) void {
     const rest = mobs.poise_rest[i];
     if (rest == 0 or !mobs.alive(i)) return;
-    const fill = poise.bar_w * @as(u32, mobs.poise[i]) / mobs.row(i).poise;
-    const half = poise.fade_ticks / 2;
-    const color: palette.Color = if (rest > poise.fade_ticks)
+    const fill = bar_w * @as(u32, mobs.poise[i]) / mobs.row(i).poise;
+    const half = fade_ticks / 2;
+    const color: palette.Color = if (rest > fade_ticks)
         .sand
     else if (rest > half) .orange else .rust;
     const pos = mobs.pos[i];
-    const left = pos[0] + (mobs.row(i).size - poise.bar_w) / 2 - particles.origin[0];
-    const top = pos[1] + tops.get(mobs.kind[i]) - poise.bar_dy - particles.origin[1];
-    for (0..poise.bar_w) |x| {
+    const left = pos[0] + (mobs.row(i).size - bar_w) / 2 - particles.origin[0];
+    const top = pos[1] + tops.get(mobs.kind[i]) - bar_dy - particles.origin[1];
+    for (0..bar_w) |x| {
         const lit = x < fill;
         const cell = particles.shape_cell(.dot, if (lit) color else .ink, lit);
         const at = left + @as(f32, @floatFromInt(x));
@@ -159,7 +128,7 @@ fn bar_dots(list: []const art.Sprite, row: f32, c: palette.Color) usize {
 test "a grazer out of its lawn blinks its lamp dark, lit only a short flicker of each blink" {
     const t = std.testing;
     var g = Game.init(&overworld.baked);
-    g.mobs = .init(&.{g.world.mob_homes[0]}, &.{.grazer});
+    g.mobs = .init(&.{g.overworld.mob_homes[0]}, &.{.grazer});
     g.mobs.state[0] = .blind;
     var lit: u32 = 0;
     for (0..lost_blink_ticks) |k| {
@@ -177,7 +146,7 @@ test "a crab shows its move's frame on its feet, left mirroring right, its death
     const t = std.testing;
     const c = art.crab;
     var g = Game.init(&overworld.baked);
-    g.mobs = .init(g.world.mob_homes[0..1], &.{.crab});
+    g.mobs = .init(g.overworld.mob_homes[0..1], &.{.crab});
     const r = &g.mobs;
     r.state[0] = .guard;
     r.face[0] = .{ -1, 0.5 };
@@ -204,7 +173,7 @@ test "a collie shows its move's frame on its feet; its whistle blinks with the c
     const t = std.testing;
     const c = art.collie;
     var g = Game.init(&overworld.baked);
-    const h = g.world.mob_homes[0];
+    const h = g.overworld.mob_homes[0];
     g.mobs = .init(&.{ h, .{ h[0] + 40, h[1] } }, &.{ .collie, .grazer });
     const r = &g.mobs;
     try t.expectEqual(@as(?usize, 0), r.herd.leader(r, 1));
@@ -218,11 +187,11 @@ test "a collie shows its move's frame on its feet; its whistle blinks with the c
     try t.expectEqual(art.strip_cell(c.drive.get(.left), 0), sprite(&g, 0).cell);
     r.state[0] = .alert;
     r.face[0] = .{ 0, 1 };
-    r.herd.set_call(1, mobs_mod.call_ticks + 1);
+    r.herd.set_call(1, mob.call_ticks + 1);
     for ([_]u8{ 0, 1, 0, 1 }, 0..) |want, k| {
         const gone: u16 = @intCast(k * timings.call_blink_ticks);
-        r.timer[0] = mobs_mod.call_ticks - gone;
-        r.herd.set_call(1, @intCast(mobs_mod.call_ticks + 1 - gone));
+        r.timer[0] = mob.call_ticks - gone;
+        r.herd.set_call(1, @intCast(mob.call_ticks + 1 - gone));
         try t.expectEqual(art.strip_cell(c.whistle.get(.down), want), sprite(&g, 0).cell);
         var cell: art.Cell = @bitCast(sprite(&g, 1).cell);
         cell.flip = false;
@@ -237,7 +206,7 @@ test "a banger shows its state's frame on its feet: the snow lamp, asleep, the t
     const t = std.testing;
     const c = art.banger;
     var g = Game.init(&overworld.baked);
-    g.mobs = .init(g.world.mob_homes[0..1], &.{.banger});
+    g.mobs = .init(g.overworld.mob_homes[0..1], &.{.banger});
     const r = &g.mobs;
     r.state[0] = .hiss;
     r.timer[0] = banger.snow_ticks;
@@ -274,23 +243,23 @@ test "a chipped mob shows its poise bar over it, dimming at the end, gone when w
     const view = [2]f32{ 320, 180 };
     const cam = [2]f32{ p[0] - view[0] / 2, p[1] - view[1] / 2 };
     var buf: [2048]art.Sprite = undefined;
-    const row = p[1] + tops.get(g.mobs.kind[0]) - poise.bar_dy;
-    try t.expectEqual(0, bar_dots(scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{}), row, .ink));
+    const row = p[1] + tops.get(g.mobs.kind[0]) - bar_dy;
+    try t.expectEqual(0, bar_dots(scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{}), row, .ink));
     _ = g.mobs.hit(0, .{ p[0] - 20, p[1] }, 0, 1);
     const whole: usize = g.mobs.row(0).poise;
-    const fill = poise.bar_w * (whole - 1) / whole;
-    var list = scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{});
+    const fill = bar_w * (whole - 1) / whole;
+    var list = scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{});
     try t.expectEqual(fill, bar_dots(list, row, .sand));
-    try t.expectEqual(poise.bar_w - fill, bar_dots(list, row, .ink));
-    g.mobs.poise_rest[0] = poise.fade_ticks / 2;
-    list = scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{});
+    try t.expectEqual(bar_w - fill, bar_dots(list, row, .ink));
+    g.mobs.poise_rest[0] = fade_ticks / 2;
+    list = scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{});
     try t.expectEqual(fill, bar_dots(list, row, .rust));
     g.mobs.poise_rest[0] = 0;
     g.mobs.poise[0] = g.mobs.row(0).poise;
-    try t.expectEqual(0, bar_dots(scene.sprites(&buf, &g, .{}, cam, view, &.{}, .{}), row, .ink));
+    try t.expectEqual(0, bar_dots(scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{}), row, .ink));
 }
 
-fn crab_heard(r: *mobs_mod.Mobs, at: [2]f32, until: mobs_mod.State) [200]?sfx.Sfx {
+fn crab_heard(r: *mob.Mobs, at: [2]f32, until: mob.State) [200]?sfx.Sfx {
     var out: [200]?sfx.Sfx = @splat(null);
     for (&out, 0..) |*o, n| {
         if (n > 0 and r.state[0] == until) break;
@@ -304,7 +273,7 @@ fn crab_heard(r: *mobs_mod.Mobs, at: [2]f32, until: mobs_mod.State) [200]?sfx.Sf
 test "the crab's sounds: a skitter a chase step, the clamp's two clacks, the spin's whirr" {
     const t = std.testing;
     const home = overworld.baked.mob_homes[0..1];
-    var r: mobs_mod.Mobs = .init(home, &.{.crab});
+    var r: mob.Mobs = .init(home, &.{.crab});
     const m = r.middle(0);
     r.state[0] = .chase;
     var heard = crab_heard(&r, .{ m[0] + 60, m[1] }, .windup);
@@ -316,7 +285,7 @@ test "the crab's sounds: a skitter a chase step, the clamp's two clacks, the spi
     r = .init(home, &.{.crab});
     r.state[0] = .chase;
     heard = crab_heard(&r, .{ m[0] + 12, m[1] }, .chase);
-    const clamp = mobs_mod.kinds.get(.crab).attacks[0];
+    const clamp = mob.kinds.get(.crab).attacks[0];
     const second = clamp.windup + clamp.active + clamp.gap;
     for (heard, 0..) |h, n| {
         var want: ?sfx.Sfx = null;
@@ -337,7 +306,7 @@ test "the whirr spans the spin's wind up and turn, the hubcap lands on the death
     const t = std.testing;
     const recipes = @import("recipes");
     const tps: f32 = Game.ticks_per_second;
-    const row = mobs_mod.kinds.get(.crab);
+    const row = mob.kinds.get(.crab);
     const spin = row.guard.?.then;
     try t.expectEqual(@as(f32, @floatFromInt(spin.windup)) / tps, recipes.crab_spin_windup);
     try t.expectEqual(@as(f32, @floatFromInt(spin.active)) / tps, recipes.crab_spin_active);
@@ -350,8 +319,6 @@ test "the whirr spans the spin's wind up and turn, the hubcap lands on the death
     try t.expectEqual(last, timings.death_frame(row.death, row.death - lands, death_frames));
     try t.expect(timings.death_frame(row.death, row.death - lands + 1, death_frames) < last);
 }
-
-const grazer_center = 8;
 
 pub fn eye_light(game: *const Game, i: usize) ?art.Light {
     if (game.statuses.is_stunned(.mob(i))) return null;
@@ -382,7 +349,7 @@ pub fn eye_light(game: *const Game, i: usize) ?art.Light {
 }
 
 test "the mob tops from the ink blob match a scan of every frame's pixels" {
-    const Row = struct { k: mobs_mod.Kind, frames: []const u32, w: usize, h: usize };
+    const Row = struct { k: mob.Kind, frames: []const u32, w: usize, h: usize };
     const rows = comptime [_]Row{
         .{ .k = .grazer, .frames = &(art.mob.walk ++ [_]u32{
             art.mob.alert,   art.mob.windup[0], art.mob.windup[1],
@@ -399,7 +366,7 @@ test "the mob tops from the ink blob match a scan of every frame's pixels" {
         },
     };
     for (rows) |r| {
-        const size: usize = @intFromFloat(mobs_mod.kinds.get(r.k).size);
+        const size: usize = @intFromFloat(mob.kinds.get(r.k).size);
         var top: usize = r.h * tile_px;
         for (r.frames) |f| {
             const c: art.Cell = @bitCast(f);

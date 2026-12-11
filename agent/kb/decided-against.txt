@@ -78,3 +78,16 @@ generic features not picked (2026-12-04; the picks: design/game.txt)
 - platforms: windows (an audio backend, no os.linux calls); the user: linux only.
 - localisation: english strings left in code; a string table picked, english the default.
 - minimap: a corner minimap (no room in 320x180); a full map screen later.
+
+code shapes not picked (cx-code 2026-12-11; the job never changes mechanics)
+- Status's stack table indexed [carrier][kind] instead of scanned: the scan of 136 entries sits in
+  the mobs lap (0.016 ms a frame, perf.txt), and direct slots would reorder the drops a tick hands
+  to Uses.dropped.
+- dev/control.zig nearest_awake_mob on Mobs.nearest: its own rule (asleep, squared distance, the
+  earlier one on a tie) is what the ctl scripts pin.
+- one ring of positions for Homesick and the dash afterimages: Homesick keeps 60 ticks for a worn
+  card, the trail 17 ticks of a dash reset at each dash; the 17 entry shift costs nothing seen.
+- a pdq or grouped sort for view/Sorted.zig: the scene build it runs in measured 0.085 ms a frame
+  in field noon (perf.txt), so no sort change can show.
+- one motion table for every window: the tree's rise and the binder's card pulls are their own
+  animations, not window unrolls; one table would carry three shapes for a visible risk.

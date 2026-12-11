@@ -3,39 +3,49 @@
 const recipe = @import("../parts.zig");
 const Seg = recipe.Seg;
 
-// the first cyborg dash, before the user had it pitched down (2026-12-06); kept unwired for the
-// vampire's bat or change: relay clack, a low kick, then the jet swelling to a hiss
-pub const high_jet_dash: []const Seg = &.{
-    .{ .wave = .noise, .dur = 0.006, .freq = 9000, .vol = 0.2, .soft = 0.8, .attack = 0.001 },
-    .{ .wave = .triangle, .dur = 0.035, .freq = 150, .freq_end = 70, .vol = 0.38 },
-    .{
-        .wave = .noise,
-        .dur = 0.05,
-        .freq = 1400,
-        .freq_end = 5200,
-        .vol = 0.08,
-        .vol_end = 0.35,
-        .soft = 0.45,
-    },
-    .{ .wave = .noise, .dur = 0.08, .freq = 5200, .freq_end = 3600, .vol = 0.35, .soft = 0.5 },
-    .{ .wave = .noise, .dur = 0.16, .freq = 3600, .freq_end = 1200, .vol = 0.2, .soft = 0.4 },
-};
-// the servo that rode the high jet, an octave over the mobs' whine
-pub const high_jet_servo: []const Seg = &.{
-    .{ .wave = .noise, .dur = 0.012, .freq = 1000, .vol = 0 },
-    .{
-        .wave = .pulse,
-        .duty = 0.125,
-        .dur = 0.09,
-        .freq = 1180,
-        .freq_end = 1760,
-        .vol = 0.032,
-        .vol_end = 0.11,
-        .detune = 14,
-        .vibrato_hz = 40,
-        .vibrato = 0.006,
-    },
-    .{ .wave = .pulse, .duty = 0.125, .dur = 0.12, .freq = 1760, .freq_end = 1640, .vol = 0.11 },
+/// recipes kept unwired (no Sfx names them; recipes.zig checks every family's own)
+pub const spare = struct {
+    // the first cyborg dash, before the user had it pitched down (2026-12-06); kept unwired for the
+    // vampire's bat or change: relay clack, a low kick, then the jet swelling to a hiss
+    pub const high_jet_dash: []const Seg = &.{
+        .{ .wave = .noise, .dur = 0.006, .freq = 9000, .vol = 0.2, .soft = 0.8, .attack = 0.001 },
+        .{ .wave = .triangle, .dur = 0.035, .freq = 150, .freq_end = 70, .vol = 0.38 },
+        .{
+            .wave = .noise,
+            .dur = 0.05,
+            .freq = 1400,
+            .freq_end = 5200,
+            .vol = 0.08,
+            .vol_end = 0.35,
+            .soft = 0.45,
+        },
+        .{ .wave = .noise, .dur = 0.08, .freq = 5200, .freq_end = 3600, .vol = 0.35, .soft = 0.5 },
+        .{ .wave = .noise, .dur = 0.16, .freq = 3600, .freq_end = 1200, .vol = 0.2, .soft = 0.4 },
+    };
+    // the servo that rode the high jet, an octave over the mobs' whine
+    pub const high_jet_servo: []const Seg = &.{
+        .{ .wave = .noise, .dur = 0.012, .freq = 1000, .vol = 0 },
+        .{
+            .wave = .pulse,
+            .duty = 0.125,
+            .dur = 0.09,
+            .freq = 1180,
+            .freq_end = 1760,
+            .vol = 0.032,
+            .vol_end = 0.11,
+            .detune = 14,
+            .vibrato_hz = 40,
+            .vibrato = 0.006,
+        },
+        .{
+            .wave = .pulse,
+            .duty = 0.125,
+            .dur = 0.12,
+            .freq = 1760,
+            .freq_end = 1640,
+            .vol = 0.11,
+        },
+    };
 };
 
 // a crushed attack: a few ms of low square drowned in white noise, the hard edge an action

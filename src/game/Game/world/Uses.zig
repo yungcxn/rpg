@@ -6,16 +6,16 @@ const vec = @import("engine").vec;
 const Vec2 = @import("engine").vec.Vec2;
 const items = @import("../../player/items.zig");
 const lighting = @import("../../world/lighting.zig");
-const mobs_mod = @import("../../entities/mobs/Mobs.zig");
+const mob = @import("../../entities/mobs/Mobs.zig");
 const health_rules = @import("../../player/health.zig");
 const Game = @import("../../Game.zig");
+const overworld = @import("../../world/overworld.zig");
 const Status = @import("../fight/Status.zig");
 const Interact = @import("Interact.zig");
 
 const Uses = @This();
-const Kind = mobs_mod.Kind;
 
-pub const max_flares = 4;
+const max_flares = 4;
 // four hours of the clock: most of a night lit, the place marked from afar
 pub const flare_ticks = 4 * lighting.ticks_per_hour;
 pub const flare_light: items.Light = .{ .radius = 80, .color = 0xff3820 };
@@ -64,7 +64,7 @@ pub fn use_held(game: *Game) bool {
     const effect = items.info.get(it).effect;
     if (effect == .none or !hands_free(game.player.mode)) return false;
     const u = &game.uses;
-    if (effect == .mend and (mending(game) or game.health >= game.tree.max_health)) {
+    if (effect == .mend and (mending(game) or game.vitals.health >= game.tree.max_health)) {
         game.cue(.tired, game.kit().tired, 0);
         return true;
     }
@@ -98,12 +98,12 @@ pub fn use_held(game: *Game) bool {
 // draws are not on you; short of the first wall on the way
 fn landing(game: *const Game) Vec2 {
     const from = game.player.feet_middle();
-    const dir = Game.facing_vec(game.player.dir);
+    const dir = game.player.dir.ahead();
     var at = Interact.feet_and_reach(game)[1];
-    var d: f32 = Game.talk_reach_px + toss_step;
+    var d: f32 = Interact.talk_reach_px + toss_step;
     while (d <= toss_px) : (d += toss_step) {
         const next = Vec2{ from[0] + dir[0] * d, from[1] + dir[1] * d };
-        if (game.solid[Game.tile_index(next)]) break;
+        if (game.solid[overworld.tile_index(next)]) break;
         at = next;
     }
     return at;
@@ -145,7 +145,7 @@ pub fn mending(game: *const Game) bool {
 // stacks that ran out this tick: each of Slowheal's gives its half heart
 pub fn dropped(game: *Game, d: Status.Drop) void {
     if (d.kind != .mend or d.carrier != .player) return;
-    game.health = health_rules.heal(game.health, d.n, game.tree.max_health);
+    game.vitals.health = health_rules.heal(game.vitals.health, d.n, game.tree.max_health);
     game.parts.burst(.balm, game.player.feet_middle(), 10, 4, 0.5, 0.5);
 }
 
@@ -165,18 +165,6 @@ pub fn swatted(game: *Game) void {
     game.play_at(.bait_swat, game.uses.bait.at[0]);
 }
 
-// the field mobs that shy from a flare at night: the grazers, the crabs and the collie
-// (the tripod has lamps of its own, the banger sits at home, the kites and the pigeonhole
-// sleep or wait)
-// FIXME: a trait of each mob kind kept here, not in its kind row (mobs/kinds.zig,
-// beside senses): a field there, so a new kind sets it where it is defined
-fn shies_light(k: Kind) bool {
-    return switch (k) {
-        .grazer, .crab, .collie => true,
-        .banger, .tripod, .kite, .pigeonhole => false,
-    };
-}
-
 // the burning flare lighting mob i or the player, if any
 fn lighting_flare(u: *const Uses, mid: Vec2, me: Vec2) ?Vec2 {
     for (u.flares.items) |f| if (f.left > 0) {
@@ -190,7 +178,7 @@ fn lighting_flare(u: *const Uses, mid: Vec2, me: Vec2) ?Vec2 {
 /// point it flees to
 pub fn shied(game: *const Game, i: usize, me: Vec2) ?Vec2 {
     const r = &game.mobs;
-    if (!shies_light(r.kind[i]) or !lighting.is_night(game.hour())) return null;
+    if (!r.row(i).shies_light or !lighting.is_night(game.hour())) return null;
     const mid = r.middle(i);
     const flare = lighting_flare(&game.uses, mid, me) orelse return null;
     return away_from(r.row(i).senses.give_up, mid, flare);

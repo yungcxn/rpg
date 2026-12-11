@@ -1,0 +1,43 @@
+//! slow: 25% of the carrier's speed a stack; it owes ticks and acts once a whole one gathers
+const std = @import("std");
+const Status = @import("../Status.zig");
+
+const Slow = @This();
+
+// the ticks a slowed carrier still owes
+owed: [Status.carriers]f32 = @splat(0),
+
+/// the share of speed left: 1 with no slow, 25% less a stack
+pub fn pace(stacks: u3) f32 {
+    return 1 - 0.25 * @as(f32, @floatFromInt(stacks));
+}
+
+/// whether carrier k acts this tick at `share` of its speed
+pub fn acts(self: *Slow, k: usize, share: f32) bool {
+    const owed = &self.owed[k];
+    owed.* += share;
+    if (owed.* < 1) return false;
+    owed.* -= 1;
+    return true;
+}
+
+const t = std.testing;
+
+test "a slowed mob acts on 3 of 4 ticks with one stack, 2 of 4 with two; weak and immune" {
+    var s: Status = .{};
+    const c = Status.Carrier.mob(2);
+    var n: usize = 0;
+    for (0..4) |_| n += @intFromBool(s.acts(c));
+    try t.expectEqual(4, n);
+    s.add(c, .slow, 900, 2);
+    n = 0;
+    for (0..8) |_| n += @intFromBool(s.acts(c));
+    try t.expectEqual(6, n);
+    s.add(c, .slow, 900, 2);
+    n = 0;
+    for (0..8) |_| n += @intFromBool(s.acts(c));
+    try t.expectEqual(4, n);
+    try t.expectEqual(3, Status.max_for(.crab, .slow));
+    try t.expectEqual(0, Status.max_for(.kite, .slow));
+    try t.expectEqual(2, Status.max_for(.grazer, .slow));
+}

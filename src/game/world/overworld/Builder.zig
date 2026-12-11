@@ -170,25 +170,25 @@ pub fn heart_piece(b: *Builder, x: i32, y: i32) void {
     b.n_heart_pieces += 1;
 }
 
-pub fn interactable(b: *Builder, x: i32, y: i32, kind: Interactable, arg: u8) void {
+pub fn interactable(b: *Builder, x: i32, y: i32, placed: interactables.Placed) void {
     if (b.n_interactables == max_interactables) fail("too many interactables", .{});
     b.interactable_pos[b.n_interactables] = .{ tile_pos(x), tile_pos(y) };
-    b.interactable_kind[b.n_interactables] = kind;
-    b.interactable_arg[b.n_interactables] = arg;
+    b.interactable_kind[b.n_interactables] = placed;
+    b.interactable_arg[b.n_interactables] = placed.arg();
     b.n_interactables += 1;
 }
 
-pub fn low_interactable(b: *Builder, x: i32, y: i32, kind: Interactable, arg: u8) void {
+pub fn low_interactable(b: *Builder, x: i32, y: i32, placed: interactables.Placed) void {
     b.require_free(x, y);
     b.set_low(x, y);
-    b.interactable(x, y, kind, arg);
+    b.interactable(x, y, placed);
 }
 
 pub fn vending(b: *Builder, x: i32, foot: i32) void {
     b.require_free(x, foot);
     b.set_solid(x, foot);
     b.mark_relic(x, foot);
-    b.interactable(x, foot - 1, .vending, 0);
+    b.interactable(x, foot - 1, .vending);
 }
 
 pub fn lamp_at(b: *Builder, x: i32, foot: i32) void {
@@ -302,18 +302,18 @@ pub fn bridge(b: *Builder, x0: i32, y: i32) void {
     }
 }
 
-pub fn used_2x2(b: *Builder, x: i32, y: i32, c: u32, kind: Interactable, text: u8) void {
+pub fn used_2x2(b: *Builder, x: i32, y: i32, c: u32, placed: interactables.Placed) void {
     for (0..2) |i| for (0..2) |j| {
         b.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
     };
     b.prop(x, y, c, 2, 2);
     b.set_solid(x, y + 1);
     b.set_solid(x + 1, y + 1);
-    if (kind == .dish) b.mark_relic(x, y + 1);
-    b.interactable(x, y, kind, text);
+    if (placed == .dish) b.mark_relic(x, y + 1);
+    b.interactable(x, y, placed);
 }
 
-pub fn house(b: *Builder, comptime s: art.House, x: i32, y: i32, text: u8) void {
+pub fn house(b: *Builder, comptime s: art.House, x: i32, y: i32, text: interactables.Text) void {
     const x0 = x - s.door;
     const y0 = y - (s.stamp.h - 1);
     b.stamp(s.stamp, x0, y0);
@@ -329,7 +329,7 @@ pub fn house(b: *Builder, comptime s: art.House, x: i32, y: i32, text: u8) void 
         const my: usize = @intCast(y0 + @as(i32, @intCast(j)));
         b.cliff[my][mx] = false;
     };
-    b.interactable(x, y, .door, text);
+    b.interactable(x, y, .{ .door = text });
 }
 
 pub fn fence(b: *Builder, x0: i32, x1: i32, y: i32) void {

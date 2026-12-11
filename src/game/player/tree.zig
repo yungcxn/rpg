@@ -8,29 +8,20 @@ const menu_file = @import("../ui/tree_menu.zig");
 const words_file = @import("tree/words.zig");
 
 const Tree = @This();
-// FIXME: twelve re-exports of the tree/ files (Node, Branch, Form, Tool, Track, Info,
-// info, total_cost, Spot, spots, Menu, words): callers import tree/nodes.zig and the rest
-// directly, or the tree.zig + tree/ split keeps only what Tree itself is
-pub const Node = nodes.Node;
-pub const Branch = nodes.Branch;
-pub const Form = nodes.Form;
-pub const Tool = nodes.Tool;
-pub const Track = nodes.Track;
-pub const Info = nodes.Info;
-pub const info = nodes.info;
-pub const total_cost = nodes.total_cost;
-pub const Spot = spots_file.Spot;
-pub const spots = spots_file.spots;
-pub const Menu = menu_file;
-pub const words = words_file;
+const Node = nodes.Node;
+const Branch = nodes.Branch;
+const Form = nodes.Form;
+const Tool = nodes.Tool;
+const Track = nodes.Track;
+const info = nodes.info;
+const total_cost = nodes.total_cost;
+const spots = spots_file.spots;
+const words = words_file;
 
 pub const Owned = std.EnumSet(Node);
 
-// FIXME: a dev switch hard coded on in the rules, so every build starts with all items,
-// enhancers, hearts and forms; there are three (this, cards.zig dev_start, Game.dev_items) and
-// a test below asserts it stays on: one dev start in dev/, set by a build option or the ctl,
-// off by default in a release build
-pub const dev_start = true;
+/// the dev start (zig build -Ddev-start, on by default)
+pub const dev_start = @import("build_options").dev_start;
 pub const world_enhancers = 105;
 pub const pieces_per = 4;
 pub const heart_cap = 16;
@@ -71,7 +62,7 @@ pub fn branch_open(self: *const Tree, branch: Branch) bool {
     const strain: Form = switch (branch) {
         .cyborg => .cyborg,
         .vampire => .vampire,
-        .werewolf => .werewolf,
+        .wolf => .wolf,
         else => return true,
     };
     return self.strains.contains(strain);
@@ -245,8 +236,8 @@ test "pieces combine: 4 a heart, 4 a vessel, with caps" {
 
 test "the development start holds every upgrade item" {
     const t = std.testing;
+    if (!dev_start) return error.SkipZigTest;
     const tree = start();
-    try t.expect(dev_start);
     try t.expectEqual(@as(u16, world_enhancers), tree.enhancers);
     try t.expectEqual(@as(u8, 16), tree.max_health);
     try t.expectEqual(@as(u16, vessel_cap), tree.stamina_max);

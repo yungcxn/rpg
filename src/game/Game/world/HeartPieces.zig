@@ -11,9 +11,9 @@ const glint_z = 6;
 
 pub fn touch(self: *Game) void {
     const feet = self.player.feet_middle();
-    for (self.world.heart_piece_pos, 0..) |p, i| {
-        if (self.pieces_taken.isSet(i) or !Interact.in_tile(feet, p)) continue;
-        self.pieces_taken.set(i);
+    for (self.overworld.heart_piece_pos, 0..) |p, i| {
+        if (self.progress.pieces_taken.isSet(i) or !Interact.in_tile(feet, p)) continue;
+        self.progress.pieces_taken.set(i);
         self.add_heart_piece();
         self.sounds.insert(.heart_piece);
         const mid = Vec2{ p[0] + art.tile_px / 2, p[1] + art.tile_px / 2 };
@@ -25,15 +25,15 @@ test "walking onto a piece takes it once: a piece counted, chime, glints, no sec
     const std = @import("std");
     const overworld = @import("../../world/overworld.zig");
     var g = Game.init_plain(&overworld.baked);
-    try std.testing.expect(g.world.heart_piece_pos.len > 0);
-    const p = g.world.heart_piece_pos[0];
+    try std.testing.expect(g.overworld.heart_piece_pos.len > 0);
+    const p = g.overworld.heart_piece_pos[0];
     const before = g.tree.heart_pieces;
     g.player.place(p);
     const at = g.player.feet_middle();
     const half = art.tile_px / 2;
     g.player.place(.{ p[0] + half - (at[0] - p[0]), p[1] + half - (at[1] - p[1]) });
     touch(&g);
-    try std.testing.expect(g.pieces_taken.isSet(0));
+    try std.testing.expect(g.progress.pieces_taken.isSet(0));
     try std.testing.expect(g.sounds.contains(.heart_piece));
     try std.testing.expect(g.parts.count(.glint) > 0);
     try std.testing.expectEqual(before + 1, g.tree.heart_pieces);

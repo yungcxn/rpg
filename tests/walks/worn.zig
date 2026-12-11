@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const sim = @import("sim");
+const card_info = sim.card_info;
 const art = sim.art;
 const Cards = sim.cards;
 const Player = sim.Player;
@@ -56,12 +57,12 @@ const Input = enum {
     other_on_ring,
 };
 
-const World = struct { cards: Cards, worn: Worn, pending: bool };
-const others = [3]Cards.Card{ .haki, .still_frame, .billardo };
+const Overworld = struct { cards: Cards, worn: Worn, pending: bool };
+const others = [3]card_info.Card{ .haki, .still_frame, .billardo };
 
 const image_stub = art.sprite(0, 0, 0, 1, 2);
 
-fn world_of(k: Key) World {
+fn world_of(k: Key) Overworld {
     var cards: Cards = .{ .owned = .initMany(&(.{ .slow_soul, .homesick, .ring_true } ++ others)) };
     cards.worn[0] = switch (k.soul_slot) {
         .empty => null,
@@ -91,7 +92,7 @@ fn world_of(k: Key) World {
     return .{ .cards = cards, .worn = worn, .pending = k.pending };
 }
 
-fn key_of(w: World) Key {
+fn key_of(w: Overworld) Key {
     const soul_slot: SoulSlot = if (w.cards.worn[0]) |c|
         (if (c == .slow_soul) .soul else .other)
     else
@@ -132,7 +133,7 @@ fn ticks(in: Input) bool {
     };
 }
 
-fn apply(w: *World, in: Input) Step {
+fn apply(w: *Overworld, in: Input) Step {
     const c = &w.cards;
     switch (in) {
         .wear_soul => _ = c.wear(.slow_soul, 0, true),

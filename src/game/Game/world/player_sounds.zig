@@ -1,54 +1,46 @@
-//! the player's own sounds: footfalls, growls, breath, and where the world is heard from
-// FIXME: named Steps but a grab bag: the player's sounds (footfalls, growls, breath), the
-// listener's inputs for the ambience (scared, nearest, forest_side) and step dust (dust_at): the
-// sounds as PlayerSounds.zig (audio/recipes/player.zig keeps the recipes), the listener's three
-// beside the ambience call in Game, dust_at with Particles
+//! the player's own body sounds: footfalls, turns, growls and breath (the recipes:
+// audio/recipes/player.zig)
 
 const std = @import("std");
 const vec = @import("engine").vec;
 const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
-const overworld = @import("../../world/overworld.zig");
 const Particles = @import("Particles.zig");
 const sfx = @import("../../audio/sfx.zig");
 const combat = @import("../../fight/combat.zig");
-const kit_mod = @import("../../audio/kit.zig");
-const Mobs = @import("../fight/Mobs.zig");
+const kit = @import("../../audio/kit.zig");
 const Game = @import("../../Game.zig");
-const step_wander = Game.step_wander;
-const step_quiet = Game.step_quiet;
-const facing_angle = Game.facing_angle;
-const wet_ground = Game.wet_ground;
-const winded_after = Game.winded_after;
-const winded_ticks = Game.winded_ticks;
-// FIXME: thirteen pub tuning constants with no user outside this file (growl_top only in
-// tests): private, and the six Game aliases above move here as Game.zig's FIXME says
-pub const step_pan = 6;
-pub const foot_b_pitch = 6;
-pub const turn_gain = 170;
-pub const settle_gain = 140;
-pub const pivot_gain = 90;
-pub const growl_every = 30;
-pub const growl_rise = 10;
+const step_pan = 6;
+const foot_b_pitch = 6;
+const turn_gain = 170;
+const settle_gain = 140;
+const pivot_gain = 90;
+const growl_every = 30;
+const growl_rise = 10;
 pub const growl_top = 40;
-pub const growl_gain = 200;
-pub const idle_growl_odds = 6;
-pub const idle_growl_gain = 110;
-pub const idle_growl_pitch = -20;
-pub const pant_every = 18;
+const growl_gain = 200;
+const idle_growl_odds = 6;
+const idle_growl_gain = 110;
+const idle_growl_pitch = -20;
+const pant_every = 18;
+pub const step_wander = 5;
+pub const step_quiet = 6;
+pub const wet_ground = 0.3;
+pub const winded_ticks = 3 * Game.ticks_per_second;
+pub const winded_after = 3 * Game.ticks_per_second;
 
 pub fn step_sound(self: *Game, foot: u1, scale: u8) void {
     self.stepped_at = self.tick;
     self.foot_next = ~foot;
     const t = self.tile_under_feet();
-    const wet = self.wetness > wet_ground;
-    const g = kit_mod.ground_of(self.world.surface[t], wet, self.world.shallow[t]);
+    const wet = self.vitals.wetness > wet_ground;
+    const g = kit.ground_of(self.overworld.surface[t], wet, self.overworld.shallow[t]);
     const c = self.kit().step.get(g);
     const off: i16 = wander(self, step_wander);
     const pan = body_pan(self, if (foot == 0) -step_pan else step_pan);
     const pitch: i8 = @intCast(std.math.clamp(c.pitch + off, -127, 127));
     const gain: u8 = @intCast(@as(u16, c.gain) * scale / sfx.full);
-    if (gain > 0) self.put(c.own orelse kit_mod.steps.get(g)[foot], gain, pan, pitch);
+    if (gain > 0) self.put(c.own orelse kit.steps.get(g)[foot], gain, pan, pitch);
     const low = @as(i16, foot) * foot_b_pitch;
     if (c.layer) |l| self.put(l, scale, pan, @intCast(off - low));
 }
@@ -78,13 +70,13 @@ pub fn charge_growl(self: *Game) void {
 pub fn breathe(self: *Game, ran: u16) void {
     const k = self.kit();
     if (self.player.mode != .idle) {
-        self.winded = 0;
+        self.vitals.winded = 0;
         return;
     }
-    if (k.pants and ran >= winded_after) self.winded = winded_ticks;
-    if (self.winded > 0) {
-        self.winded -= 1;
-        if (self.winded % pant_every == 0) self.cue(.tired, k.tired, 0);
+    if (k.pants and ran >= winded_after) self.vitals.winded = winded_ticks;
+    if (self.vitals.winded > 0) {
+        self.vitals.winded -= 1;
+        if (self.vitals.winded % pant_every == 0) self.cue(.tired, k.tired, 0);
         return;
     }
     const t = self.player.mode_ticks;
@@ -94,42 +86,6 @@ pub fn breathe(self: *Game, ran: u16) void {
     if (!out and std.hash.int(self.tick) % idle_growl_odds == 0) if (k.growl) |g|
         return self.put(g, idle_growl_gain, 0, idle_growl_pitch);
     if (k.breath[@intFromBool(out)]) |b| self.put(b, sfx.full, 0, 0);
-}
-
-pub fn scared(self: *const Game, at: Vec2) bool {
-    const blast = Mobs.banger_blast;
-    return self.hush.age < blast.hush_ticks and vec.near(at, self.hush.at, blast.hush_px);
-}
-
-pub fn nearest(points: []const [2]f32, from: Vec2) ?Vec2 {
-    var best: ?Vec2 = null;
-    var best_d: f32 = std.math.floatMax(f32);
-    for (points) |p| {
-        const d = p - from;
-        const dd = vec.len2(d);
-        if (dd < best_d) {
-            best_d = dd;
-            best = d;
-        }
-    }
-    return best;
-}
-
-pub fn forest_side(tx: usize, ty: usize) i8 {
-    const to_side = @min(tx, overworld.w - 1 - tx);
-    const to_end = @min(ty, overworld.h - 1 - ty);
-    if (to_end <= to_side) return 0;
-    return sfx.pan_of(if (tx < overworld.w / 2) -1000 else 1000);
-}
-
-pub fn dust_at(f2: [4]f32, middle: Vec2, dir: art.Dir, second: bool) Vec2 {
-    var side: f32 = if (second) 2 else -2;
-    if (dir == .down) side = -side;
-    const across = dir == .up or dir == .down;
-    return .{
-        middle[0] + (if (across) side else 0),
-        f2[1] + f2[3] - 1 + (if (across) 0 else side / 2),
-    };
 }
 
 pub fn footfalls(self: *Game, frame: u32, strode: bool, was_facing: art.Dir) void {
@@ -145,7 +101,7 @@ pub fn footfalls(self: *Game, frame: u32, strode: bool, was_facing: art.Dir) voi
     const quiet = self.tick -% self.stepped_at >= step_quiet;
     if (!footfall and quiet and moving and strode and self.player.dir != was_facing) {
         step_sound(self, self.foot_next, turn_gain);
-        if (k.pivot) |p| self.put(p, pivot_gain, body_pan(self, 0), wander(self, Game.step_wander));
+        if (k.pivot) |p| self.put(p, pivot_gain, body_pan(self, 0), wander(self, step_wander));
     }
     if (!footfall and quiet and strode and !moving and self.player.mode == .idle)
         step_sound(self, self.foot_next, settle_gain);
@@ -153,8 +109,8 @@ pub fn footfalls(self: *Game, frame: u32, strode: bool, was_facing: art.Dir) voi
         const second = stride == contacts[1];
         step_sound(self, @intFromBool(second), sfx.full);
         const pl = &self.player;
-        const foot = dust_at(pl.feet(), pl.feet_middle(), pl.dir, second);
-        const back = facing_angle(self.player.dir) + std.math.pi;
+        const foot = Particles.dust_at(pl.feet(), pl.feet_middle(), pl.dir, second);
+        const back = self.player.dir.angle() + std.math.pi;
         const n: usize = if (self.player.mode == .walk) 1 else 2;
         Particles.kick_up_ground(self, foot, back, 0.6, n);
     }
@@ -163,8 +119,8 @@ pub fn footfalls(self: *Game, frame: u32, strode: bool, was_facing: art.Dir) voi
 test "step dust kicks from the side the foot is on, mirrored for walking down" {
     const f = [4]f32{ 0, 0, 4, 4 };
     const m = Vec2{ 10, 2 };
-    try std.testing.expectEqual(@as(f32, 8), dust_at(f, m, .up, false)[0]);
-    try std.testing.expectEqual(@as(f32, 12), dust_at(f, m, .up, true)[0]);
-    try std.testing.expectEqual(@as(f32, 12), dust_at(f, m, .down, false)[0]);
-    try std.testing.expectEqual(@as(f32, 8), dust_at(f, m, .down, true)[0]);
+    try std.testing.expectEqual(@as(f32, 8), Particles.dust_at(f, m, .up, false)[0]);
+    try std.testing.expectEqual(@as(f32, 12), Particles.dust_at(f, m, .up, true)[0]);
+    try std.testing.expectEqual(@as(f32, 12), Particles.dust_at(f, m, .down, false)[0]);
+    try std.testing.expectEqual(@as(f32, 8), Particles.dust_at(f, m, .down, true)[0]);
 }

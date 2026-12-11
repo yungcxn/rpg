@@ -2,8 +2,10 @@
 
 const std = @import("std");
 const sim = @import("sim");
+const card_info = sim.card_info;
+const CardsMenu = sim.CardsMenu;
 const Cards = sim.cards;
-const Card = Cards.Card;
+const Card = card_info.Card;
 const Wear = Cards.Wear;
 
 const all_cards = std.enums.values(Card);
@@ -50,7 +52,7 @@ fn worn_at(c: Cards, card: Card) bool {
 fn gold_count(c: Cards) usize {
     var n: usize = 0;
     for (c.worn) |w| if (w) |card| {
-        n += @intFromBool(Cards.info(card).gold);
+        n += @intFromBool(card_info.info(card).gold);
     };
     return n;
 }
@@ -65,7 +67,8 @@ fn check_state(a: Cards, in: Input, b: Cards) Fail!void {
     if (gold_count(b) > 1) return fail("two gold cards worn", a, in, b);
     for (all_cards) |card| if (b.down.contains(card)) {
         if (!worn_at(b, card)) return fail("a face down card not worn", a, in, b);
-        if (!Cards.info(card).face_down) return fail("a face down card that never turns", a, in, b);
+        const turns = card_info.info(card).face_down;
+        if (!turns) return fail("a face down card that never turns", a, in, b);
     };
 }
 
@@ -74,8 +77,8 @@ fn spec_wear(a: Cards, card: Card, slot: u8, may: bool) Wear {
     if (!a.owned.contains(card)) return .not_owned;
     if (!may) return .not_here;
     if (worn_at(a, card)) return .already;
-    if (Cards.info(card).gold) for (a.worn, 0..) |w, i| if (w) |other| {
-        if (i != slot and Cards.info(other).gold) return .gold_taken;
+    if (card_info.info(card).gold) for (a.worn, 0..) |w, i| if (w) |other| {
+        if (i != slot and card_info.info(other).gold) return .gold_taken;
     };
     return .worn;
 }
@@ -110,7 +113,7 @@ fn check_step(a: Cards, in: Input, b: Cards, got: ?Wear) Fail!void {
         },
         .fire => |card| {
             var next = a;
-            if (worn_at(a, card) and Cards.info(card).face_down) next.down.insert(card);
+            if (worn_at(a, card) and card_info.info(card).face_down) next.down.insert(card);
             if (!std.meta.eql(next, b)) return fail("a fire off the spec", a, in, b);
         },
         .ready => |card| {
@@ -201,7 +204,7 @@ fn owned_sets() [5]Cards.Set {
     var golds: Cards.Set = .empty;
     for (all_cards, 0..) |card, i| {
         if (i % 2 == 0) even.insert(card) else odd.insert(card);
-        if (Cards.info(card).gold) golds.insert(card);
+        if (card_info.info(card).gold) golds.insert(card);
     }
     return .{ Cards.full(), even, odd, golds, .empty };
 }
@@ -229,7 +232,7 @@ test "live: every card in all 128 world contexts reads exactly its own flag" {
             @field(ctx, name) = (ctx_bits >> i) & 1 == 1;
         }
         for (all_cards) |card| {
-            const want = switch (Cards.info(card).rule) {
+            const want = switch (card_info.info(card).rule) {
                 .always, .fires => true,
                 .field => |flag| switch (flag) {
                     inline else => |tag| @field(ctx, @tagName(tag)),
@@ -244,7 +247,7 @@ test "live: every card in all 128 world contexts reads exactly its own flag" {
     }
 }
 
-const Menu = Cards.Menu;
+const Menu = CardsMenu;
 
 const MenuKey = struct {
     cards: Cards,
@@ -324,7 +327,7 @@ fn free_slot_of(c: Cards) ?u8 {
 }
 
 fn gold_slot_of(c: Cards) ?u8 {
-    for (c.worn, 0..) |w, i| if (w) |card| if (Cards.info(card).gold) return @intCast(i);
+    for (c.worn, 0..) |w, i| if (w) |card| if (card_info.info(card).gold) return @intCast(i);
     return null;
 }
 
@@ -465,7 +468,7 @@ test "card menu: a card is never in two places or lost, belt and binder agree at
         try std.testing.expect(walked.states > 1000 and walked.offs > 0);
         var golds: usize = 0;
         for (all_cards) |card| {
-            golds += @intFromBool(owned.contains(card) and Cards.info(card).gold);
+            golds += @intFromBool(owned.contains(card) and card_info.info(card).gold);
         }
         try std.testing.expectEqual(golds >= 2, walked.golds_opened > 0);
     }

@@ -3,11 +3,11 @@
 const std = @import("std");
 const art = @import("../../art/art.zig");
 const particles = @import("../../fx/particles.zig");
-const mobs_mod = @import("../../entities/mobs/Mobs.zig");
+const mob = @import("../../entities/mobs/Mobs.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const Sorted = @import("../Sorted.zig");
-const poise = @import("poise.zig");
-const mob = @import("../mobs.zig");
+const poise = @import("../mobs.zig");
+const mob_view = @import("../mobs.zig");
 
 pub const cells = struct {
     pub const empty = art.cell(12, 48);
@@ -34,12 +34,12 @@ pub const chip_ticks = 24;
 const chip_gravity = 0.04;
 pub const sprites_most = cells.split.len + pips * chips_per_pip;
 
-pub fn add(sorted: *Sorted, mobs: *const mobs_mod.Mobs, i: usize, key: f32, tick: u32) void {
+pub fn add(sorted: *Sorted, mobs: *const mob.Mobs, i: usize, key: f32, tick: u32) void {
     if (!mobs.alive(i)) return;
     const f = mobs.fatigue[i];
     const mid = [2]f32{
         mobs.pos[i][0] + mobs.row(i).size / 2,
-        mobs.pos[i][1] + mob.tops.get(mobs.kind[i]) - poise.bar_dy - lift_px,
+        mobs.pos[i][1] + mob_view.tops.get(mobs.kind[i]) - poise.bar_dy - lift_px,
     };
     const k = key + Sorted.key_bias.poise_bar;
     if (f.news == .snapped and f.ago < split_ticks) return split(sorted, f.ago, mid, k);
@@ -112,7 +112,7 @@ test "the pips fill per crack, blink crazed, pop on the fresh crack and glint on
 
 test "the pips stand over a hit mob only, the split plate and its chips after a snap" {
     const t = std.testing;
-    var r = mobs_mod.Mobs.init(&.{.{ 64, 64 }}, &.{.banger});
+    var r = mob.Mobs.init(&.{.{ 64, 64 }}, &.{.banger});
     var sorted: Sorted = .{};
     add(&sorted, &r, 0, 0, 0);
     try t.expectEqual(@as(usize, 0), sorted.n);

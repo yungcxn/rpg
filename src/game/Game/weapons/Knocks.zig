@@ -5,21 +5,21 @@ const vec = @import("engine").vec;
 const Vec2 = @import("engine").vec.Vec2;
 const art = @import("../../art/art.zig");
 const combat = @import("../../fight/combat.zig");
-const mobs_mod = @import("../../entities/mobs/Mobs.zig");
+const mob = @import("../../entities/mobs/Mobs.zig");
 const grid = @import("../../world/overworld/grid.zig");
 const Game = @import("../../Game.zig");
 const Hits = @import("../fight/Hits.zig");
-const Mobs = @import("../fight/Mobs.zig");
+const mob_turn = @import("../fight/mob_turn.zig");
 const Boulderhead = @import("Boulderhead.zig");
 
 const Knocks = @This();
 
 // px a tick a hurled mob must still fly at for what it meets to slam it
-pub const slam_speed = 1.0;
+const slam_speed = 1.0;
 
 // the mobs in flight and the hp the slam each one meets takes
-flying: u16 = 0,
-harm: [mobs_mod.max]u8 = @splat(0),
+flying: mob.Set = .empty,
+harm: [mob.max]u8 = @splat(0),
 
 /// mob i struck from `from` by the player's move `s`: its knock hurls it straight away from
 /// the blow, or along Boulderhead's pendulum swing
@@ -32,7 +32,7 @@ pub fn struck(game: *Game, i: usize, s: combat.Spec, from: Vec2) void {
 /// `harm`
 pub fn hurl(game: *Game, i: usize, way: Vec2, speed: f32, harm: u8) void {
     if (!game.mobs.hurl(i, .{ way[0] * speed, way[1] * speed })) return;
-    game.knocks.flying |= bit_of(i);
+    game.knocks.flying.set(i);
     game.knocks.harm[i] = harm;
 }
 
@@ -46,31 +46,30 @@ pub fn slam_harm(damage: u8) u8 {
 pub fn step(game: *Game) void {
     const k = &game.knocks;
     const r = &game.mobs;
-    var left = k.flying;
-    while (left != 0) : (left &= left - 1) {
-        const i: usize = @ctz(left);
+    var left = k.flying.iterator(.{});
+    while (left.next()) |i| {
         const v = r.aim[i];
         if (!in_flight(r, i) or vec.len(v) < slam_speed) {
-            k.flying &= ~bit_of(i);
+            k.flying.unset(i);
             continue;
         }
         if (into_mob(r, i)) |j| {
-            k.flying &= ~bit_of(i);
+            k.flying.unset(i);
             const at = r.middle(i);
             Hits.mob_blow(game, j, k.harm[i], at, 0);
             Hits.mob_blow(game, i, k.harm[i], r.middle(j), 0);
-            Mobs.bumped(game, i, false);
+            mob_turn.bumped(game, i, false);
             game.play_at(.mob_clash, at[0]);
         } else if (into_wall(game, i)) |wall| {
-            k.flying &= ~bit_of(i);
+            k.flying.unset(i);
             Hits.mob_blow(game, i, k.harm[i], wall, 0);
-            Mobs.bumped(game, i, false);
+            mob_turn.bumped(game, i, false);
             game.play_at(.wall_slam, wall[0]);
         }
     }
 }
 
-fn in_flight(r: *const mobs_mod.Mobs, i: usize) bool {
+fn in_flight(r: *const mob.Mobs, i: usize) bool {
     if (!r.alive(i)) return false;
     return switch (r.state[i]) {
         .stagger, .open, .flipped => true,
@@ -79,7 +78,7 @@ fn in_flight(r: *const mobs_mod.Mobs, i: usize) bool {
 }
 
 // the first other live mob mob i's body meets on this tick's flight
-fn into_mob(r: *const mobs_mod.Mobs, i: usize) ?usize {
+fn into_mob(r: *const mob.Mobs, i: usize) ?usize {
     const v = r.aim[i];
     const b = r.body_of(i);
     const next = [4]f32{ b[0] + v[0], b[1] + v[1], b[2], b[3] };
@@ -108,12 +107,4 @@ fn into_wall(game: *const Game, i: usize) ?Vec2 {
         }
     }
     return null;
-}
-
-// FIXME: a set of mobs is hand rolled as a u16 with 1 << i at 16 sites in 9 files (here,
-// Reach, Hits, Fire, Thunder, Dreck, Hedge, Wellchain, Boulderhead) and Swing.mobs: one
-// mobs_mod.Set = std.StaticBitSet(mobs_mod.max), the bound then checked by its type
-fn bit_of(i: usize) u16 {
-    comptime std.debug.assert(mobs_mod.max <= @bitSizeOf(u16));
-    return @as(u16, 1) << @intCast(i);
 }

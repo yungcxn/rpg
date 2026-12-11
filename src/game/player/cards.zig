@@ -5,23 +5,11 @@ const info_file = @import("cards/info.zig");
 const menu_file = @import("../ui/cards_menu.zig");
 
 const Cards = @This();
-// FIXME: twelve re-exports of cards/info.zig, info_mod among them (the whole file again under a
-// second name): one way in, callers import cards/info.zig for its table (as tree.zig's FIXME)
-pub const Card = info_file.Card;
-pub const Kind = info_file.Kind;
-pub const Info = info_file.Info;
-pub const Rule = info_file.Rule;
-pub const info = info_file.info;
-pub const count = info_file.count;
-pub const kinds = info_file.kinds;
-pub const kind_names = info_file.kind_names;
-pub const name_lines = info_file.name_lines;
-pub const about_lines = info_file.about_lines;
-pub const Menu = menu_file;
-pub const info_mod = info_file;
+const Card = info_file.Card;
+const info = info_file.info;
 
 pub const slots = 3;
-pub const dev_start = true;
+const dev_start = @import("build_options").dev_start;
 
 pub const Set = std.EnumSet(Card);
 

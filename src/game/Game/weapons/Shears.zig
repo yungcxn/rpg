@@ -18,7 +18,7 @@ pub const Run = struct { px: f32 = 0, past: ?u8 = null, left: f32 = 0 };
 /// the off hand's blade on a snip and the run through: a snip's second blade cuts again what the
 /// first one cut; the run measures the mob ahead as its blades come out, carries the player
 /// past it and turns round behind it (with none in reach a plain dash, no turn)
-pub fn step(game: *Game) void {
+pub fn lead(game: *Game) void {
     const p = &game.player;
     if (p.fighter() != .shears or p.mode != .attack) return;
     const s = p.spec();
@@ -31,13 +31,13 @@ pub fn step(game: *Game) void {
     if (s.out(p.mode_ticks)) {
         const ticks_left: f32 = @floatFromInt(s.windup + s.active - p.mode_ticks);
         const px = if (game.shears.past) |i| to_past(game, i) / ticks_left else game.shears.px;
-        const ahead = Game.facing_vec(p.dir);
+        const ahead = p.dir.ahead();
         game.shears.left -= px;
         p.move_by(.{ ahead[0] * px, ahead[1] * px }, &game.solid);
     }
     if (p.mode_ticks != s.windup + s.active) return;
     const i = game.shears.past orelse return;
-    if (passed(game, i)) p.dir = turned(p.dir);
+    if (passed(game, i)) p.dir = p.dir.opposite();
 }
 
 // the axis of the facing (0 across the screen, 1 down it) and its sign
@@ -114,6 +114,8 @@ pub fn damage(base: u8, back: bool) u8 {
 /// a cut landed on mob i: a back cut bites with its own sound, and with Snap shut (the
 /// level 3 node) puts its lamp out, a stun stack; the scissor snap grips what it caught, it
 /// stands where it is
+pub const weapon: combat.Weapon = .shears;
+
 pub fn cut(game: *Game, i: usize, from: Vec2, back: bool) void {
     const at = game.mobs.middle(i)[0];
     if (back) game.play_at(.shears_back, at);
@@ -126,16 +128,6 @@ pub fn cut(game: *Game, i: usize, from: Vec2, back: bool) void {
     _ = game.mobs.stagger(i, from);
     game.mobs.pin(i, shears.grip_ticks);
     game.play_at(.shears_grip, at);
-}
-
-// FIXME: Dir's opposite, written again in view/scene.zig: a Dir method in engine sheet/strip.zig
-fn turned(d: Dir) Dir {
-    return switch (d) {
-        .down => .up,
-        .up => .down,
-        .right => .left,
-        .left => .right,
-    };
 }
 
 const t = std.testing;

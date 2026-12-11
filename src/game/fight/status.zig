@@ -1,0 +1,40 @@
+//! the statuses a hit can leave and how a mob kind stands against each (the rules and the
+// stacks: Game/fight/Status.zig)
+
+const std = @import("std");
+
+pub const Kind = enum(u3) {
+    // the moon sword's mist: 25% of move and attack speed a stack
+    slow,
+    // Slowheal: a half heart as each stack runs out
+    mend,
+    // a spear's hook or the bait: the mobs in reach swing at the carrier, not the player
+    annoying,
+    // Fallow's sap: each stack drains hp by the distance the carrier moves
+    poison,
+    // Dreck's gunk in the joints: no clock, the carrier's next attacks spend it, each misfiring
+    gunk,
+    // the fire scroll's flames: hp drains every tick, the faster the more stacks
+    burn,
+    // the thunder scroll's charge: the carrier zaps the nearest other mob, the stacks set how
+    // often and how far
+    charge,
+    // Shears' Snap shut: a back cut puts the lamp out, the carrier stands still `stun_ticks` a
+    // stack held; no stack is added while it stands stunned
+    stun,
+};
+
+/// a mob's standing against a status, from what it is
+pub const Affinity = enum { immune, normal, weak };
+
+pub const Resist = std.EnumArray(Kind, Affinity);
+
+/// normal to every status but mend (the player's own), with the given ones changed
+pub fn resist(comptime changed: anytype) Resist {
+    var r: Resist = .initFill(.normal);
+    r.set(.mend, .immune);
+    for (std.meta.fieldNames(@TypeOf(changed))) |name| {
+        r.set(@field(Kind, name), @field(changed, name));
+    }
+    return r;
+}

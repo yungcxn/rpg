@@ -9,15 +9,22 @@ const Particles = @import("../world/Particles.zig");
 
 /// the blade came out: a cloud of mist over its reach, drifting the way the swing faced; only
 /// the mist slows, level 1 a thin one
+/// as a blow of the moon first comes out: its mist and its slam
+pub fn step(game: *Game, blade: ?[4]f32) void {
+    if (game.player.fighter() != .moon or game.blade_was_out) return;
+    const box = blade orelse return;
+    leave_mist(game, box);
+    slam(game, box);
+}
+
 pub fn leave_mist(game: *Game, reach: [4]f32) void {
     const kind: Shots.Kind = if (game.blade_gain(.moon) == 0) .mist_thin else .mist;
     const up = Shots.specs.get(kind).up;
     const at = Vec2{ reach[0] + reach[2] / 2, reach[1] + reach[3] / 2 - up };
-    const dir = Game.facing_vec(game.player.dir);
+    const dir = game.player.dir.ahead();
     game.shots.spawn(kind, .player, at, dir, 0);
 
-    // FIXME: a copy of combat.is_heavy short of .late_heavy: call it, or name why a late heavy
-    // shoots no crescent
+    // the late heavy (a chain's finisher) shoots no crescent: not combat.is_heavy
     const heavy = switch (game.player.move) {
         .heavy, .heavy2, .charged => true,
         else => false,
@@ -33,7 +40,7 @@ pub fn leave_mist(game: *Game, reach: [4]f32) void {
 /// the cleave lands: the stone bites the ground ahead, clods fly, the screen jolts
 pub fn slam(game: *Game, reach: [4]f32) void {
     if (game.player.spec().motion != .cleave) return;
-    const dir = Game.facing_vec(game.player.dir);
+    const dir = game.player.dir.ahead();
     const at = Vec2{ reach[0] + reach[2] / 2, reach[1] + reach[3] / 2 };
     Particles.kick_up_ground(game, at, std.math.atan2(dir[1], dir[0]), std.math.pi, 6);
     game.parts.burst(.clod, at, 1, 6, 1.4, 1.4);

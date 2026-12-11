@@ -1,10 +1,9 @@
 //! helpers the game tests share
 
-const std = @import("std");
 const Vec2 = @import("engine").vec.Vec2;
 const controls = @import("../input/controls.zig");
 const combat = @import("../fight/combat.zig");
-const mobs_mod = @import("../entities/mobs/Mobs.zig");
+const mob = @import("../entities/mobs/Mobs.zig");
 const Game = @import("../Game.zig");
 
 pub fn press(a: controls.Action) controls.Actions {
@@ -29,7 +28,7 @@ pub fn mob_target(g: *Game, dx: f32) Vec2 {
 // timer in varying parts: test_specials arena, test_fatigue banger_target, Zaps two_mobs ...;
 // some skip cover): one arena(g, kinds, at) helper here, so every test stands in the same world
 pub fn until_lunge(g: *Game) void {
-    const h = g.world.mob_homes[0];
+    const h = g.overworld.mob_homes[0];
     g.player.place(.{ h[0] + 24, h[1] - 14 });
     g.player.dir = .left;
     for (0..200) |_| {
@@ -38,6 +37,6 @@ pub fn until_lunge(g: *Game) void {
     }
 }
 
-pub const grazer = mobs_mod.kinds.get(.grazer);
+pub const grazer = mob.kinds.get(.grazer);
 
 pub const light1 = combat.spec(.hedgecutter, .light1);

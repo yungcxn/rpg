@@ -1,6 +1,7 @@
 //! the card binder menu's state: cursor, slot pick, card lift and flight, refusal note
 
 const std = @import("std");
+const strip = @import("engine").strip;
 const info_file = @import("../player/cards/info.zig");
 const Cards = @import("../player/cards.zig");
 
@@ -37,21 +38,13 @@ pub const Anim = struct {
         return if (a.way == .off) off_ticks else anim_ticks;
     }
 
-    // FIXME: a phase from a run of durations, by a chain of sums: the same shape as
-    // Carry.Grip.beat, Rewind.beat and Hedge.cell; art.beat_at already maps a tick into a
-    // beat table: one durations table per animation and that lookup
     pub fn phase(a: Anim) Phase {
-        if (a.way == .off) {
-            if (a.t < pull_ticks) return .pull;
-            if (a.t < pull_ticks + beat_ticks) return .beat;
-            if (a.t < pull_ticks + beat_ticks + fly_ticks) return .fly;
-            return .flip;
-        }
-        if (a.t < lift_ticks) return .lift;
-        if (a.t < lift_ticks + turn_ticks) return .turn;
-        if (a.t < lift_ticks + turn_ticks + slide_ticks) return .slide;
-        return .snap;
+        if (a.way == .off) return strip.step_at(Phase, &.{ .pull, .beat, .fly, .flip }, &off, a.t);
+        return strip.step_at(Phase, &.{ .lift, .turn, .slide, .snap }, &on, a.t);
     }
+
+    const on = [_]u32{ lift_ticks, turn_ticks, slide_ticks, snap_ticks };
+    const off = [_]u32{ pull_ticks, beat_ticks, fly_ticks, flip_ticks };
 };
 
 pub const Note = enum { not_here, gold_taken, pick_slot };

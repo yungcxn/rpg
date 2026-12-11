@@ -3,18 +3,9 @@
 const std = @import("std");
 const controls = @import("../input/controls.zig");
 const Game = @import("../Game.zig");
+const control = @import("control.zig");
 
 const Recorder = @This();
-
-// commands that change the sim (the rest only read it or drive the window)
-// FIXME: a hand list that must track control.zig's commands: a new sim changing command is
-// silently not recorded. A flag per command in control.zig's command table (once it has one,
-// control.zig FIXME), read here
-const sim_commands = [_][]const u8{
-    "tp",    "clock", "weather", "give", "scariness", "cards",
-    "form",  "fresh", "dev",     "mob",  "kind",      "status",
-    "level",
-};
 
 out: *std.Io.Writer,
 held: controls.Actions = .empty,
@@ -45,11 +36,9 @@ pub fn tick(self: *Recorder, actions: controls.Actions) !void {
 // a control command as it runs; only the ones that change the sim are kept
 pub fn command(self: *Recorder, line: []const u8) !void {
     const name = std.mem.sliceTo(std.mem.trim(u8, line, " \t\r"), ' ');
-    for (sim_commands) |sim_command| if (std.mem.eql(u8, sim_command, name)) {
-        try self.steps();
-        try self.out.print("{s}\n", .{std.mem.trim(u8, line, " \t\r")});
-        return;
-    };
+    if (!control.changes_sim(name)) return;
+    try self.steps();
+    try self.out.print("{s}\n", .{std.mem.trim(u8, line, " \t\r")});
 }
 
 pub fn finish(self: *Recorder, game: *const Game) !void {
@@ -86,3 +75,40 @@ test "held actions become hold, release and step lines; sim commands are kept" {
         writer.buffered(),
     );
 }
+
+/// a recording into a file: the file, its writer and the recorder; it stops at the first error
+/// (logged) and the game runs on
+pub const ToFile = struct {
+    io: std.Io,
+    file: std.Io.File,
+    buf: [4096]u8 = undefined,
+    writer: std.Io.File.Writer = undefined,
+    rec: ?Recorder = null,
+
+    /// call in place: the writer points into buf
+    pub fn start(self: *ToFile) void {
+        self.writer = self.file.writer(self.io, &self.buf);
+        self.rec = .{ .out = &self.writer.interface };
+        self.check(self.rec.?.start());
+    }
+
+    pub fn tick(self: *ToFile, actions: controls.Actions) void {
+        if (self.rec) |*r| self.check(r.tick(actions));
+    }
+
+    pub fn command(self: *ToFile, line: []const u8) void {
+        if (self.rec) |*r| self.check(r.command(line));
+    }
+
+    pub fn finish(self: *ToFile, game: *const Game) void {
+        if (self.rec) |*r| self.check(r.finish(game));
+        self.file.close(self.io);
+    }
+
+    fn check(self: *ToFile, err: anyerror!void) void {
+        err catch |e| {
+            std.log.err("record: {s}, recording stopped", .{@errorName(e)});
+            self.rec = null;
+        };
+    }
+};

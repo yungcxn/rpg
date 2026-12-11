@@ -177,15 +177,9 @@ pub fn run_into(
     };
 }
 
-// FIXME: a third hand list of control commands (beside Recorder.sim_commands and control.zig's
-// help): a flag in control.zig's command table (its FIXME), read here
 fn scene_change(line: []const u8) bool {
     var tokens = std.mem.tokenizeScalar(u8, line, ' ');
-    const command = tokens.next() orelse return false;
-    for ([_][]const u8{ "tp", "clock", "weather" }) |name| {
-        if (std.mem.eql(u8, command, name)) return true;
-    }
-    return false;
+    return sim.control.changes_scene(tokens.next() orelse return false);
 }
 
 const Place = struct {
@@ -222,7 +216,7 @@ const Place = struct {
 
 fn place_name(game: *const sim.Game) []const u8 {
     const feet = game.player.feet();
-    const near = game.world.near[sim.Game.tile_index(.{ feet[0], feet[1] })];
+    const near = game.overworld.near[sim.overworld.tile_index(.{ feet[0], feet[1] })];
     var best: ?usize = null;
     for (near, 0..) |distance, index| {
         if (distance <= place_tiles and (best == null or distance < near[best.?])) best = index;

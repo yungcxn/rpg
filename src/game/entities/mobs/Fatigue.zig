@@ -122,16 +122,53 @@ pub fn face_of(away: Vec2, facing: Vec2) Face {
 
 /// the blow a player's move strikes: its body motion sets the way, chains of one motion swap
 /// sides on their even steps (paw, paw), the heavy key's moves and the riposte are heavy
-// FIXME: a switch over the 56 member Motion with else => .in: every new motion (each class adds
-// several) is silently a straight blow; the way as an exhaustive table over Motion, or a field
-// of the motion's Spec, makes a new motion state its way
+// every motion names its way: a new one fails the build until it is listed
 pub fn blow_of(motion: combat.Motion, move: combat.Move) Blow {
     const base: Way = switch (motion) {
         .swing, .sweep, .boulderhead_swing, .wellchain_lash, .claw => .left,
         .back, .back_cut, .boulderhead_back, .wellchain_back, .turn => .right,
         .shears_cross, .shears_back, .shears_snap, .shears_shear => .cross,
         .wellchain_whirl, .boulderhead_spin, .reach_rake => .cross,
-        else => .in,
+        .chop,
+        .thrust,
+        .stab,
+        .guard,
+        .read_fire,
+        .read_thunder,
+        .read_fire_hold,
+        .read_thunder_hold,
+        .pounce,
+        .howl,
+        .long_lunge,
+        .held,
+        .brace,
+        .reach_jab,
+        .reach_thrust,
+        .reach_level,
+        .reach_hook,
+        .shears_run,
+        .boulderhead_slam,
+        .boulderhead_drop,
+        .boulderhead_brace,
+        .wellchain_cast,
+        .wellchain_reel,
+        .wellchain_slam,
+        .wellchain_leap,
+        .cleave,
+        .broad_sweep,
+        .reap,
+        .back_reap,
+        .hook,
+        .dash,
+        .spin,
+        .shiv,
+        .shiv_low,
+        .rip_back,
+        .twist,
+        .drag,
+        .shoot,
+        .punch,
+        => .in,
     };
     const alternates = switch (motion) {
         .claw, .wellchain_lash => true,

@@ -43,7 +43,7 @@ compile loop (zig 0.17.1, 20 cpus; numbers under load, +-10 %):
 - analysis (comptime and sema) is the whole cost, codegen ~0-5 s; the backend (self hosted or
   llvm) does not matter. The texels trap: comptime reads of an embedded blob through a u32 view
   (bytesAsSlice) took analysis 94 s -> 597 s, card plates alone 59 s; a byte per pixel index
-  was ~5x slower than readInt of 4 bytes. Element-wise readInt of the World blob 4.8 s, one
+  was ~5x slower than readInt of 4 bytes. Element-wise readInt of the Overworld blob 4.8 s, one
   @bitCast of a copied byte array per plain array 0.37 s (bool arrays: compare each byte).
 - after the host tool blobs (2026-12-06): whole sema 2.4 s; a one line edit: debug 3 s, release
   fast ~21 s (the llvm floor; llvm re-emits the whole module); a map edit ~1 s more (the world

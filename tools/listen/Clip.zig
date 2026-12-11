@@ -96,10 +96,10 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
         game.tick += 1;
     };
     game.mobs.n = 0;
-    game.wolf_time = clip.gauge;
-    if (clip.stamina) |s| game.stamina = s;
-    if (clip.health) |h| game.health = h;
-    if (clip.at == .ground and clip.at.ground == .wet) game.wetness = 1;
+    game.vitals.wolf_time = clip.gauge;
+    if (clip.stamina) |s| game.vitals.stamina = s;
+    if (clip.health) |h| game.vitals.health = h;
+    if (clip.at == .ground and clip.at.ground == .wet) game.vitals.wetness = 1;
     place(&game, clip.at);
     var ctl: sim.control.Control = .{};
     var buf: [512]u8 = undefined;
@@ -158,7 +158,7 @@ fn stand(game: *Game, tx: usize, ty: usize) void {
 }
 
 fn place(game: *Game, at: Place) void {
-    const wd = game.world;
+    const wd = game.overworld;
     switch (at) {
         .ground => |g| {
             const s = stretch(game, g);
@@ -200,7 +200,7 @@ fn place(game: *Game, at: Place) void {
 }
 
 fn stretch(game: *const Game, g: Ground) [2]usize {
-    const wd = game.world;
+    const wd = game.overworld;
     var best = [3]usize{ 0, 0, 0 };
     for (0..overworld.h) |ty| {
         var run: usize = 0;

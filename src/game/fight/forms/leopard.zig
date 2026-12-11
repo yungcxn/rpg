@@ -1,6 +1,4 @@
 //! the leopard's strike chain: jab, jab, kick; a big kick for heavy and charged, the bound's kick
-// FIXME: the leopard's moves named after its class tag (strikes) while the cyborg's file is
-// named for the form: name the files one way (by class, or by form)
 
 const combat = @import("../combat.zig");
 const Spec = combat.Spec;
