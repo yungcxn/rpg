@@ -30,7 +30,7 @@ const unit = overlay.unit;
 // FIXME: the swing phases to body frames are src/game/player Pose.zig's again by hand (the
 // comment below names it): import the game's table so a changed swing reaches the specs
 const phase_body = [5]usize{ 0, 1, 1, 2, 3 };
-// Shears' snips: the off hand's cut on its own body frame (Player/Pose.zig snips)
+// Shears' snips: the off hand's cut on its own body frame (player/Pose.zig snips)
 const snips_body = [5]usize{ 0, 1, 2, 3, 3 };
 
 const min_smear_deg = 40;

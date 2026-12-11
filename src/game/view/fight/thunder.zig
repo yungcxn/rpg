@@ -3,11 +3,11 @@
 // a called strike's ring closes in from wider as its beat runs out; the held heavy's ring
 // pulses on the mark, wider once the charge is full
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
 const Game = @import("../../Game.zig");
 const Sorted = @import("../Sorted.zig");
+const engine = @import("engine");
 const Thunder = Game.Thunder;
 
 const ring_dots = 24;
@@ -41,6 +41,6 @@ fn ring(sorted: *Sorted, at: [2]f32, r: f32, color: palette.Color) void {
         const a = std.math.tau * @as(f32, @floatFromInt(k)) / ring_dots;
         const x = @round(at[0] + @cos(a) * r) - particles.origin[0];
         const y = @round(at[1] + @sin(a) * r * 0.6) - particles.origin[1];
-        sorted.add_ground(art.flat(art.sprite(x, y, cell, 1, 1)));
+        sorted.add_ground(engine.cell.flat(engine.cell.sprite(x, y, cell, 1, 1)));
     }
 }

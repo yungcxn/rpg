@@ -1,16 +1,18 @@
 //! one body pose per combat motion: strips, frames and the blade's arc
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
-const combat = @import("../../fight/combat.zig");
+const combat = @import("../fight/combat.zig");
+const art_player = @import("../art/player.zig");
+const art_wolf = @import("../art/forms/wolf.zig");
+const engine = @import("engine");
 
 const Pose = @This();
 
-body: art.Strips,
+body: engine.Strip.Strips,
 // the strip frame per swing phase: a 4 frame strip holds its slash through the contact, a 5
 // frame strip draws each phase
 frames: [combat.phases]u8 = four,
-arc: art.Arc = .swing,
+arc: engine.Strip.Arc = .swing,
 held: bool = false,
 // the strip's first frame stands, the rest run while the stick moves the body (Reach's run)
 strides: bool = false,
@@ -34,32 +36,32 @@ pub const pull = [combat.phases]u8{ 2, 3, 3, 3, 3 };
 // half way through the active part, combat.phase)
 pub const snips = [combat.phases]u8{ 0, 1, 2, 3, 3 };
 
-const arcs = art.player.arcs;
+const arcs = art_player.arcs;
 // a motion with an arc of its own name draws that arc's body and smear (built here by name);
 // only the motions that draw otherwise are listed
 const others = struct {
     pub const guard: Pose = .{ .body = arcs.get(.swing), .frames = still, .held = true };
-    pub const read_fire: Pose = .{ .body = art.player.read_fire, .frames = read };
-    pub const read_thunder: Pose = .{ .body = art.player.read_thunder, .frames = read };
+    pub const read_fire: Pose = .{ .body = art_player.read_fire, .frames = read };
+    pub const read_thunder: Pose = .{ .body = art_player.read_thunder, .frames = read };
     pub const read_fire_hold: Pose = .{
-        .body = art.player.read_fire,
+        .body = art_player.read_fire,
         .frames = reading,
         .held = true,
     };
     pub const read_thunder_hold: Pose = .{
-        .body = art.player.read_thunder,
+        .body = art_player.read_thunder,
         .frames = reading,
         .held = true,
     };
-    pub const claw: Pose = .{ .body = art.wolf.level_1.look.swing };
-    pub const pounce: Pose = .{ .body = art.wolf.level_1.pounce, .frames = .{ 0, 1, 1, 2, 2 } };
+    pub const claw: Pose = .{ .body = art_wolf.level_1.look.swing };
+    pub const pounce: Pose = .{ .body = art_wolf.level_1.pounce, .frames = .{ 0, 1, 1, 2, 2 } };
     pub const howl: Pose = .{
-        .body = art.wolf.level_1.howl,
+        .body = art_wolf.level_1.howl,
         .frames = .{ 0, 1, 1, 1, 1 },
         .held = true,
     };
     pub const turn: Pose = .{ .body = arcs.get(.turn), .frames = five, .arc = .turn };
-    pub const held: Pose = .{ .body = art.player.held, .arc = .chop };
+    pub const held: Pose = .{ .body = art_player.held, .arc = .chop };
     pub const brace: Pose = .{ .body = arcs.get(.swing), .frames = still, .held = true };
     pub const reach_jab: Pose = .{
         .body = arcs.get(.reach_jab),
@@ -129,8 +131,8 @@ pub const poses = blk: {
         const name = @tagName(m);
         if (@hasDecl(others, name)) {
             t.set(m, @field(others, name));
-        } else if (@hasField(art.Arc, name)) {
-            const a = @field(art.Arc, name);
+        } else if (@hasField(engine.Strip.Arc, name)) {
+            const a = @field(engine.Strip.Arc, name);
             t.set(m, .{ .body = arcs.get(a), .arc = a });
         } else @compileError(name ++ ": no arc of its name and no row in others");
     }

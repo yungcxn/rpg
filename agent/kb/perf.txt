@@ -63,4 +63,4 @@ gate (2026-12-07): one debug test walking the bag's right row through every orde
 665 s of a 716 s test run: exhaustive walks skip in debug and run filtered ("exhaustive: ") in
 a release safe build (14 s); an unfiltered optimized sim test build crashes llvm (SEGV). Time a
 binary's tests one by one: agent/drafts/time_tests.py <binary> <cwd>. golden.txt runs a paused
-step's ticks at once when windowless (dev/control.zig due_ticks): 28 s -> 1.4 s.
+step's ticks at once when windowless (dev/Control.zig due_ticks): 28 s -> 1.4 s.

@@ -1,18 +1,19 @@
 //! the overworld's map: every stamp, road, field, house and interactable placed, then baked
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const types = @import("types.zig");
 const Builder = @import("Builder.zig");
 const roads = @import("roads.zig");
 const fields = @import("fields.zig");
 const bake = @import("bake.zig");
+const art_ground = @import("../../art/ground.zig");
+const art_props = @import("../../art/props.zig");
 
 const Overworld = types.Overworld;
 
 pub fn build(gpa: std.mem.Allocator) !Overworld {
     var b: Builder = .{};
-    const st = art.stamps;
+    const st = art_ground.stamps;
 
     fields.forest(&b);
 
@@ -44,17 +45,17 @@ pub fn build(gpa: std.mem.Allocator) !Overworld {
     fields.ramp_tree(&b, 62, 6, .dark);
     fields.ramp_tree(&b, 89, 28, .gold);
     fields.ramp_tree(&b, 74, 54, .autumn);
-    fields.rooted(&b, 58, 23, art.flora.tall, 2, 5);
-    fields.rooted(&b, 14, 25, art.flora.short, 2, 3);
-    fields.rooted(&b, 19, 53, art.flora.broad, 3, 5);
-    fields.rooted(&b, 6, 16, art.flora.broad, 3, 5);
-    fields.rooted(&b, 46, 11, art.flora.willow, 3, 4);
+    fields.rooted(&b, 58, 23, art_ground.flora.tall, 2, 5);
+    fields.rooted(&b, 14, 25, art_ground.flora.short, 2, 3);
+    fields.rooted(&b, 19, 53, art_ground.flora.broad, 3, 5);
+    fields.rooted(&b, 6, 16, art_ground.flora.broad, 3, 5);
+    fields.rooted(&b, 46, 11, art_ground.flora.willow, 3, 4);
     b.tree(9, 19);
     fields.ramp_tree(&b, 4, 22, .dark);
-    fields.rooted(&b, 10, 24, art.flora.short_gold, 2, 3);
+    fields.rooted(&b, 10, 24, art_ground.flora.short_gold, 2, 3);
     fields.ramp_tree(&b, 88, 13, .dark);
     b.tree(80, 15);
-    fields.rooted(&b, 86, 30, art.flora.short_gold, 2, 3);
+    fields.rooted(&b, 86, 30, art_ground.flora.short_gold, 2, 3);
     fields.flower_field(&b, 32, 34, 39, 37, .meadow);
     fields.flower_field(&b, 54, 7, 60, 10, .meadow);
     fields.flower_field(&b, 38, 54, 47, 57, .meadow);
@@ -74,9 +75,9 @@ pub fn build(gpa: std.mem.Allocator) !Overworld {
     for ([_][2]i32{
         .{ 36, 26 }, .{ 37, 27 }, .{ 38, 26 }, .{ 56, 34 }, .{ 57, 35 }, .{ 63, 20 },
         .{ 64, 20 }, .{ 68, 20 }, .{ 18, 34 }, .{ 19, 35 }, .{ 48, 56 }, .{ 49, 57 },
-    }) |f| b.flower(f[0], f[1], art.props.sunflower);
+    }) |f| b.flower(f[0], f[1], art_ground.props.sunflower);
 
-    for ([_]struct { i32, i32, art.blooms.Kind }{
+    for ([_]struct { i32, i32, art_ground.blooms.Kind }{
         .{ 40, 34, .hollyhock },  .{ 41, 35, .foxglove },   .{ 40, 36, .hollyhock },
         .{ 55, 5, .lupin },       .{ 56, 6, .lupin },       .{ 54, 6, .allium },
         .{ 54, 11, .iris },       .{ 55, 12, .iris },       .{ 36, 54, .allium },
@@ -85,7 +86,7 @@ pub fn build(gpa: std.mem.Allocator) !Overworld {
         .{ 44, 17, .marguerite }, .{ 43, 18, .coneflower }, .{ 23, 18, .hollyhock },
         .{ 27, 18, .hollyhock },  .{ 31, 19, .coneflower }, .{ 32, 20, .coneflower },
         .{ 79, 21, .marguerite }, .{ 80, 22, .coneflower },
-    }) |f| b.flower(f[0], f[1], art.blooms.of(f[2]));
+    }) |f| b.flower(f[0], f[1], art_ground.blooms.of(f[2]));
 
     const princess = [2]i32{ 46, 28 };
     b.require_free(princess[0], princess[1] + 1);
@@ -108,16 +109,16 @@ pub fn build(gpa: std.mem.Allocator) !Overworld {
     b.mushrooms(60, 23);
     b.mushrooms(55, 19);
 
-    b.house(art.houses.b, 25, 17, .locked_door);
-    b.house(art.houses.c, 85, 24, .locked_door);
-    b.house(art.houses.a, 33, 16, .locked_door);
-    b.house(art.houses.barn, 66, 19, .locked_door);
+    b.house(art_props.houses.b, 25, 17, .locked_door);
+    b.house(art_props.houses.c, 85, 24, .locked_door);
+    b.house(art_props.houses.a, 33, 16, .locked_door);
+    b.house(art_props.houses.barn, 66, 19, .locked_door);
     b.fence(20, 22, 18);
     b.fence(28, 30, 18);
     b.object(21, 16, .pot);
     b.object(29, 17, .pot);
     b.object(30, 17, .pot);
-    b.used_2x2(19, 19, art.objects.well, .{ .well = .well });
+    b.used_2x2(19, 19, art_props.objects.well, .{ .well = .well });
     const bushes = [_][2]i32{
         .{ 12, 26 }, .{ 13, 26 }, .{ 12, 27 }, .{ 20, 29 }, .{ 33, 26 }, .{ 48, 26 },
     };
@@ -127,7 +128,7 @@ pub fn build(gpa: std.mem.Allocator) !Overworld {
     b.ledge_row(60, 66, 36);
     b.puddle(33, 18);
     b.bridge(50, 15);
-    b.used_2x2(74, 20, art.objects.dish, .{ .dish = .dish });
+    b.used_2x2(74, 20, art_props.objects.dish, .{ .dish = .dish });
 
     b.dummy(44, 28);
     for ([_][2]i32{ .{ 20, 24 }, .{ 26, 35 }, .{ 18, 28 }, .{ 29, 24 } }) |r| {

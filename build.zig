@@ -188,7 +188,7 @@ pub fn build(b: *std.Build) void {
 
     // the skill tree's node spots: this tool parses menu_spots.txt, the game embeds its blob
     const spots_layout = b.createModule(.{
-        .root_source_file = b.path("src/game/player/tree/spots.zig"),
+        .root_source_file = b.path("src/game/skilltree/spots.zig"),
         .imports = &.{.{ .name = "blob", .module = blob }},
     });
     const spots_tool_mod = b.createModule(.{
@@ -241,7 +241,7 @@ pub fn build(b: *std.Build) void {
     sim_host.addAnonymousImport("material", .{ .root_source_file = material_bin });
     sim_host.addAnonymousImport("menu", .{ .root_source_file = menu_bin });
     sim_host.addAnonymousImport("ink", .{ .root_source_file = ink_bin });
-    // items.zig reaches sfx.zig (FormId: player/Player/Form.zig, kit.zig): it embeds the sounds
+    // items.zig reaches sfx.zig (FormId: player/Form.zig, kit.zig): it embeds the sounds
     sim_host.addAnonymousImport("sfx_adpcm", .{ .root_source_file = sfx_adpcm });
     const world_tool_mod = b.createModule(.{
         .root_source_file = b.path("tools/overworld.zig"),
@@ -453,7 +453,10 @@ pub fn build(b: *std.Build) void {
             .root_source_file = b.path("tests/walks.zig"),
             .target = target,
             .optimize = .ReleaseSafe,
-            .imports = &.{.{ .name = "sim", .module = sim }},
+            .imports = &.{
+                .{ .name = "sim", .module = sim },
+                .{ .name = "engine", .module = engine },
+            },
         });
         walks_mod.addOptions("walk_options", walk_options);
         const filters: []const []const u8 = if (walk) |w| &.{w} else &.{};

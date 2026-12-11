@@ -3,11 +3,11 @@
 // re-forked every other tick and dark on some ticks, so it flickers; snow while fresh, sky as
 // it fades
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
 const Game = @import("../../Game.zig");
 const Sorted = @import("../Sorted.zig");
+const engine = @import("engine");
 const Zaps = Game.Zaps;
 
 pub const most_dots = 300;
@@ -63,7 +63,7 @@ fn line(sorted: *Sorted, p: [2]f32, q: [2]f32, cell: u32, key: f32, dots: *usize
         const f = @as(f32, @floatFromInt(s)) / @as(f32, @floatFromInt(steps));
         const x = @round(p[0] + (q[0] - p[0]) * f) - particles.origin[0];
         const y = @round(p[1] + (q[1] - p[1]) * f) - particles.origin[1];
-        sorted.add_keyed(art.sprite(x, y, cell, 1, 1), key);
+        sorted.add_keyed(engine.cell.sprite(x, y, cell, 1, 1), key);
         dots.* += 1;
     }
 }
@@ -81,7 +81,7 @@ fn branch(a: Zaps.Arc, from: [2]f32) [2]f32 {
 }
 
 /// the light a fresh arc throws where it lands, none once it fades
-pub fn light(a: Zaps.Arc) ?art.Light {
+pub fn light(a: Zaps.Arc) ?engine.frame.Light {
     if (!a.live() or a.age >= fresh_ticks) return null;
     return .{ .x = a.to[0], .y = a.to[1], .radius = light_radius, .color = light_color };
 }

@@ -1,24 +1,24 @@
 //! scripted play over the control socket: the command set, one reply line each
 // the commands, their usage and which change the sim: `commands` below; `help` lists them
 const std = @import("std");
+const Control = @This();
 const stress_load = @import("stress.zig");
-const card_info = @import("../player/cards/info.zig");
+const card_info = @import("../cards.zig");
 const controls = @import("../input/controls.zig");
 const Game = @import("../Game.zig");
 const combat = @import("../fight/combat.zig");
-const art = @import("../art/art.zig");
 const scene = @import("../view/scene.zig");
-const items = @import("../player/items.zig");
+const items = @import("../items/info.zig");
 const weather = @import("../world/weather.zig");
 const engine_input = @import("engine").input;
-const debug = @import("debug.zig");
 const laps = @import("../Game/laps.zig");
 const Clouds = @import("../world/Clouds.zig");
-const input_cmds = @import("control/input.zig");
-const world_cmds = @import("control/world.zig");
-const player_cmds = @import("control/player.zig");
-const mobs_cmds = @import("control/mobs.zig");
-const frames_cmds = @import("control/frames.zig");
+const input_cmds = @import("Control/input.zig");
+const world_cmds = @import("Control/world.zig");
+const player_cmds = @import("Control/player.zig");
+const mobs_cmds = @import("Control/mobs.zig");
+const frames_cmds = @import("Control/frames.zig");
+const engine = @import("engine");
 
 pub const max_taps = 16;
 
@@ -40,108 +40,106 @@ pub const Fx = scene.Fx;
 pub const tick_seconds = 1.0 / @as(f64, Game.ticks_per_second);
 pub const max_catchup_ticks = 5;
 
-pub const Control = struct {
-    paused: bool = false,
-    steps_left: u32 = 0,
-    held: controls.Actions = .empty,
-    taps: [max_taps]controls.Actions = undefined,
-    taps_len: u8 = 0,
-    // what the last tick pressed by tap: the next tap sharing an action waits a release tick
-    tapped: controls.Actions = .empty,
-    // `pad`: a fake pad standing in for a real one (tests: the headless game has none)
-    pad: ?engine_input.Pad = null,
-    quit: bool = false,
-    probe_pending: bool = false,
-    // `perf <frames>`: frames left to run unpaced with scene and render, one tick each
-    perf_left: u32 = 0,
-    perf_on: bool = false,
-    // `shot`: write the probed frame here once it arrives
-    // FIXME: two hand kept (buffer, len) pairs (shot_path, golden_name) that main.zig reads and
-    // clears by hand: one pending probe request, ?union { shot: path, golden: name }
-    shot_path: [256]u8 = undefined,
-    shot_len: usize = 0,
-    // `golden`: hold the probed frame against this golden image once it arrives
-    golden_name: [64]u8 = undefined,
-    golden_len: usize = 0,
-    stress: stress_load.Stress = .{},
-    fx: Fx = .{},
-    debug: debug.Toggle = .{},
-    probe_buf: [max_state]u8 = undefined,
-    perf_buf: [laps.max_line]u8 = undefined,
-    probe_len: usize = 0,
-    last_center: ?f32 = null,
+paused: bool = false,
+steps_left: u32 = 0,
+held: controls.Actions = .empty,
+taps: [max_taps]controls.Actions = undefined,
+taps_len: u8 = 0,
+// what the last tick pressed by tap: the next tap sharing an action waits a release tick
+tapped: controls.Actions = .empty,
+// `pad`: a fake pad standing in for a real one (tests: the headless game has none)
+pad: ?engine_input.Pad = null,
+quit: bool = false,
+probe_pending: bool = false,
+// `perf <frames>`: frames left to run unpaced with scene and render, one tick each
+perf_left: u32 = 0,
+perf_on: bool = false,
+// `shot`: write the probed frame here once it arrives
+// FIXME: two hand kept (buffer, len) pairs (shot_path, golden_name) that main.zig reads and
+// clears by hand: one pending probe request, ?union { shot: path, golden: name }
+shot_path: [256]u8 = undefined,
+shot_len: usize = 0,
+// `golden`: hold the probed frame against this golden image once it arrives
+golden_name: [64]u8 = undefined,
+golden_len: usize = 0,
+stress: stress_load.Stress = .{},
+fx: Fx = .{},
+debug: @import("debug.zig").Toggle = .{},
+probe_buf: [max_state]u8 = undefined,
+perf_buf: [laps.max_line]u8 = undefined,
+probe_len: usize = 0,
+last_center: ?f32 = null,
 
-    pub fn may_tick(self: *const Control) bool {
-        return !self.paused or self.steps_left > 0;
-    }
+pub fn may_tick(self: *const Control) bool {
+    return !self.paused or self.steps_left > 0;
+}
 
-    // ticks to run now. A paused windowless run (headless, offscreen) runs a step's ticks at once:
-    // nothing watches the wall clock there. Otherwise real time (`pending`, capped) decides.
-    pub fn due_ticks(self: *const Control, pending: *f64, elapsed: f64, windowless: bool) u32 {
-        if (windowless and self.paused) {
-            pending.* = 0;
-            return self.steps_left;
-        }
-        pending.* = @min(pending.* + elapsed, max_catchup_ticks * tick_seconds);
-        var due: u32 = 0;
-        while (pending.* >= tick_seconds) : (pending.* -= tick_seconds) due += 1;
-        return due;
+// ticks to run now. A paused windowless run (headless, offscreen) runs a step's ticks at once:
+// nothing watches the wall clock there. Otherwise real time (`pending`, capped) decides.
+pub fn due_ticks(self: *const Control, pending: *f64, elapsed: f64, windowless: bool) u32 {
+    if (windowless and self.paused) {
+        pending.* = 0;
+        return self.steps_left;
     }
+    pending.* = @min(pending.* + elapsed, max_catchup_ticks * tick_seconds);
+    var due: u32 = 0;
+    while (pending.* >= tick_seconds) : (pending.* -= tick_seconds) due += 1;
+    return due;
+}
 
-    // a step or probe command is running, its reply is pending
-    pub fn busy(self: *const Control) bool {
-        return self.steps_left > 0 or self.probe_pending or self.perf_left > 0;
-    }
+// a step or probe command is running, its reply is pending
+pub fn busy(self: *const Control) bool {
+    return self.steps_left > 0 or self.probe_pending or self.perf_left > 0;
+}
 
-    // keeps the probe result for `expect` and returns it as the reply
-    pub fn probed(self: *Control, stats: anytype, gpu_ms: f32) []const u8 {
-        self.probe_pending = false;
-        const center: f32 = stats.center;
-        const dcenter = if (self.last_center) |last| center - last else 0;
-        self.last_center = center;
-        const line = fmt(&self.probe_buf, "probe palette={d:.2} luma={d:.3} center={d:.3} " ++
-            "edge={d:.3} diff={d:.2} flicker={d:.3} dcenter={d:.3} gpu_ms={d:.3}", .{
-            stats.palette,
-            stats.luma,
-            center,
-            stats.edge,
-            stats.diff,
-            stats.flicker,
-            dcenter,
-            gpu_ms,
-        });
-        self.probe_len = line.len;
-        return line;
-    }
+// keeps the probe result for `expect` and returns it as the reply
+pub fn probed(self: *Control, stats: anytype, gpu_ms: f32) []const u8 {
+    self.probe_pending = false;
+    const center: f32 = stats.center;
+    const dcenter = if (self.last_center) |last| center - last else 0;
+    self.last_center = center;
+    const line = fmt(&self.probe_buf, "probe palette={d:.2} luma={d:.3} center={d:.3} " ++
+        "edge={d:.3} diff={d:.2} flicker={d:.3} dcenter={d:.3} gpu_ms={d:.3}", .{
+        stats.palette,
+        stats.luma,
+        center,
+        stats.edge,
+        stats.diff,
+        stats.flicker,
+        dcenter,
+        gpu_ms,
+    });
+    self.probe_len = line.len;
+    return line;
+}
 
-    // actions for the next tick, consumes taps
-    pub fn actions(self: *Control) controls.Actions {
-        var tap: controls.Actions = .empty;
-        if (self.taps_len > 0 and !shares(self.taps[0], self.tapped)) {
-            tap = self.taps[0];
-            const rest = self.taps[1..self.taps_len];
-            std.mem.copyForwards(controls.Actions, self.taps[0..rest.len], rest);
-            self.taps_len -= 1;
-        }
-        self.tapped = tap;
-        return self.held.unionWith(tap);
+// actions for the next tick, consumes taps
+pub fn actions(self: *Control) controls.Actions {
+    var tap: controls.Actions = .empty;
+    if (self.taps_len > 0 and !shares(self.taps[0], self.tapped)) {
+        tap = self.taps[0];
+        const rest = self.taps[1..self.taps_len];
+        std.mem.copyForwards(controls.Actions, self.taps[0..rest.len], rest);
+        self.taps_len -= 1;
     }
+    self.tapped = tap;
+    return self.held.unionWith(tap);
+}
 
-    // call after each tick; true when a step just finished and its reply is due
-    pub fn ticked(self: *Control) bool {
-        if (self.steps_left == 0) return false;
-        self.steps_left -= 1;
-        return self.steps_left == 0;
-    }
+// call after each tick; true when a step just finished and its reply is due
+pub fn ticked(self: *Control) bool {
+    if (self.steps_left == 0) return false;
+    self.steps_left -= 1;
+    return self.steps_left == 0;
+}
 
-    // runs one command line, returns the reply or null when the reply comes later
-    pub fn command(self: *Control, line: []const u8, game: *Game, v: View, buf: []u8) ?[]const u8 {
-        var it = std.mem.tokenizeScalar(u8, line, ' ');
-        const cmd = it.next() orelse return "err empty";
-        for (commands) |c| if (eql(c.name, cmd)) return c.run(self, cmd, &it, game, v, buf);
-        return fmt(buf, "err unknown command {s}; {s}", .{ cmd, help });
-    }
-};
+// runs one command line, returns the reply or null when the reply comes later
+pub fn command(self: *Control, line: []const u8, game: *Game, v: View, buf: []u8) ?[]const u8 {
+    var it = std.mem.tokenizeScalar(u8, line, ' ');
+    const cmd = it.next() orelse return "err empty";
+    for (commands) |c| if (eql(c.name, cmd)) return c.run(self, cmd, &it, game, v, buf);
+    return fmt(buf, "err unknown command {s}; {s}", .{ cmd, help });
+}
 
 pub const max_state = 384;
 
@@ -149,7 +147,7 @@ pub const max_state = 384;
 pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u8 {
     const p = &game.player;
     const s = p.sprite();
-    const feet = [2]f32{ s.x + art.tile_px / 2, s.y + art.tile_px * 1.5 };
+    const feet = [2]f32{ s.x + engine.frame.tile_px / 2, s.y + engine.frame.tile_px * 1.5 };
     return fmt(buf, "tick={d} hour={d:.2} x={d:.1} y={d:.1} tile={d},{d} dir={t} mode={t} " ++
         "move={t} weapon={t} mana={d:.1} wolf={d} wolf_time={d:.0} " ++
         "frame={d} cam={d:.1},{d:.1} view={d:.1},{d:.1} paused={d} held={d} talk={d} " ++
@@ -158,8 +156,8 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
         game.hour(),
         p.pos[0],
         p.pos[1],
-        @floor(feet[0] / art.tile_px),
-        @floor(feet[1] / art.tile_px),
+        @floor(feet[0] / engine.frame.tile_px),
+        @floor(feet[1] / engine.frame.tile_px),
         p.dir,
         p.mode,
         p.move,
@@ -308,7 +306,7 @@ test "wear puts a card on a slot anywhere, hit lands a mob's hit; bad words chan
 }
 
 test "help names every command the header lists" {
-    var lines = std.mem.splitScalar(u8, @embedFile("control.zig"), '\n');
+    var lines = std.mem.splitScalar(u8, @embedFile("Control.zig"), '\n');
     while (lines.next()) |line| {
         if (std.mem.startsWith(u8, line, "const ")) break;
         if (!std.mem.startsWith(u8, line, "//   ") or line[5] == ' ') continue;

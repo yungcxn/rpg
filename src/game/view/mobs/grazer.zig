@@ -1,14 +1,14 @@
 //! the grazer as a sprite: its frames by what it does, facing the player or its lunge
-
-const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
 const timings = @import("../timings.zig");
 const shared = @import("../mobs.zig");
+const art_mobs = @import("../../art/mobs.zig");
+const engine = @import("engine");
 
-const tile_px = art.tile_px;
+const tile_px = engine.frame.tile_px;
 const grazer_center = 8;
 
-pub fn sprite(game: *const Game, i: usize) art.Sprite {
+pub fn sprite(game: *const Game, i: usize) engine.frame.Sprite {
     const mobs = &game.mobs;
     const pos = mobs.pos[i];
     const me = game.player.feet();
@@ -20,27 +20,27 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
         turning
     else
         me[0] + me[2] / 2 < pos[0] + grazer_center;
-    const step = game.tick / timings.walk_ticks % art.mob.walk.len;
-    const shiver = game.tick / timings.shiver_ticks % art.mob.windup.len;
-    var cell: art.Cell = @bitCast(switch (mobs.state[i]) {
+    const step = game.tick / timings.walk_ticks % art_mobs.walk.len;
+    const shiver = game.tick / timings.shiver_ticks % art_mobs.windup.len;
+    var cell: engine.frame.Cell = @bitCast(switch (mobs.state[i]) {
         .patrol, .chase => if (shared.called_lit(mobs, i))
-            art.mob.windup[0]
+            art_mobs.windup[0]
         else if (mobs.quiet and !mobs.walked[i])
-            art.mob.walk[0]
+            art_mobs.walk[0]
         else
-            art.mob.walk[step],
-        .alert => art.mob.alert,
-        .blind => if (shared.lamp_lost_dark(game.tick)) art.mob.alert_dark else art.mob.alert,
-        .windup => art.mob.windup[shiver],
-        .lunge => art.mob.lunge,
-        .recover => art.mob.recover,
-        .stagger, .open => art.mob.stagger,
-        .down => art.mob.wreck,
+            art_mobs.walk[step],
+        .alert => art_mobs.alert,
+        .blind => if (shared.lamp_lost_dark(game.tick)) art_mobs.alert_dark else art_mobs.alert,
+        .windup => art_mobs.windup[shiver],
+        .lunge => art_mobs.lunge,
+        .recover => art_mobs.recover,
+        .stagger, .open => art_mobs.stagger,
+        .down => art_mobs.wreck,
         .gap, .again, .guard, .flipped, .brace, .hiss, .bang, .vent, .turn => unreachable,
         .plant, .count, .burst, .cool, .fold, .roll, .fetch, .file => unreachable,
     });
 
     cell.flip = left;
-    const width = art.mob.w;
-    return art.sprite(pos[0] - (width - 1) * tile_px / 2, pos[1], @bitCast(cell), width, 1);
+    const width = art_mobs.w;
+    return engine.cell.sprite(pos[0] - (width - 1) * tile_px / 2, pos[1], @bitCast(cell), width, 1);
 }

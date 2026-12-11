@@ -48,6 +48,42 @@
       ]
     },
     {
+      "id": "small-sounds",
+      "title": "missing small sounds: the princess's startle, particle sounds",
+      "topic": "audio",
+      "state": "idea",
+      "at": "2026-12-09 02:36",
+      "after": [],
+      "notes": [],
+      "est": 160,
+      "begun": "2026-12-09 02:36",
+      "subs": [
+        {
+          "id": "princess-startle-sound",
+          "title": "the princess's startle and step back have no sound",
+          "state": "idea",
+          "notes": [
+            "Onlooker flinch (vampire, leopard) is silent: a small gasp or a skid step",
+            "seen porting npc-form-react"
+          ]
+        },
+        {
+          "id": "particle-sounds",
+          "title": "particle sounds: leaf shed ticks, spark and splash drops",
+          "state": "idea",
+          "notes": [
+            "plan in plans/sound.txt (not built): a sim event list per tick, poisson by kind",
+            "first ask which particles the user wants heard"
+          ]
+        },
+        {
+          "id": "master-volume",
+          "title": "the whole game quieter: a master volume on the bus ahead of the limiter",
+          "state": "done"
+        }
+      ]
+    },
+    {
       "id": "complexity",
       "title": "repo complexity reduction: fresh eyes write FIXMEs, then fix every one",
       "topic": "dev-loop",
@@ -342,9 +378,35 @@
           "title": "no top level aliases (const x = y.z), no pub re-exports off module roots",
           "state": "running",
           "notes": [
-            "done: vectors inline, engine vecmath.zig + Rng.zig (roll merged), math/ gone",
-            "next: one-type files to file structs (Mobs, Control, Strip), set enums .Id",
-            "1507 aliases, 395 pub aliases, 148 pub imports; layers check; art.zig facade folds in"
+            "done: vectors, Mobs/Control/Strip/Shot file structs, wav begin/finish, art facade",
+            "next after cx-sets, cx-skilltree: every other alias and pub re-export",
+            "agent/scratch/dealias.py (code only), art_fold.py, wrap.py (long lines)"
+          ]
+        },
+        {
+          "id": "cx-folders",
+          "title": "no x/x.zig (Mobs Player View Audio up a level); items, cards, skilltree out of player/",
+          "state": "done",
+          "notes": [
+            "Inventory to player/, Binder in cards/; layers checks x/x.zig (kb dev.txt game folders)",
+            "items.zig the Id leaf the map reads, items/ the table; layers ranks for top files"
+          ]
+        },
+        {
+          "id": "cx-sets",
+          "title": "set enums .Id: recipes.Id, cards.Id, nodes.Id, items.Id; particle kinds with engine move",
+          "state": "running",
+          "notes": [
+            "Card->cards.Id, Cards->cards/Binder.zig (locals binder, g.cards stays)",
+            "items/info.zig -> items/catalog.zig (table), items.Id; recipes.Id; nodes.Id"
+          ]
+        },
+        {
+          "id": "cx-skilltree",
+          "title": "the word tree for the skill tree says skilltree: files, types, fields, ui, art, docs",
+          "state": "ready",
+          "notes": [
+            "botany and the drawn tree in menu.png keep tree (a real tree)"
           ]
         },
         {
@@ -624,7 +686,7 @@
           "title": "tree words: cannon 5 says a beam crosses the view, against no laser",
           "state": "idea",
           "notes": [
-            "src/game/player/tree/words.zig cannon_5; verdict 2026-12-04 round 2 no laser",
+            "src/game/skilltree/words.zig cannon_5; verdict 2026-12-04 round 2 no laser",
             "seen by lane cyborg-3"
           ]
         }
@@ -1187,36 +1249,6 @@
           "notes": [
             "show() takes qtabs[0].panes for audio, later tabs never show (cyborg-sounds-1)",
             "cyborg-sounds put levels in a row in one clip instead"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "small-sounds",
-      "title": "missing small sounds: the princess's startle, particle sounds",
-      "topic": "audio",
-      "state": "idea",
-      "at": "2026-12-09 02:36",
-      "after": [],
-      "notes": [],
-      "est": 160,
-      "subs": [
-        {
-          "id": "princess-startle-sound",
-          "title": "the princess's startle and step back have no sound",
-          "state": "idea",
-          "notes": [
-            "Onlooker flinch (vampire, leopard) is silent: a small gasp or a skid step",
-            "seen porting npc-form-react"
-          ]
-        },
-        {
-          "id": "particle-sounds",
-          "title": "particle sounds: leaf shed ticks, spark and splash drops",
-          "state": "idea",
-          "notes": [
-            "plan in plans/sound.txt (not built): a sim event list per tick, poisson by kind",
-            "first ask which particles the user wants heard"
           ]
         }
       ]

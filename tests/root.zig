@@ -158,7 +158,7 @@ test "every sim command a live session uses replays to the same state" {
     var rec: sim.Recorder = .{ .out = &out.writer };
     try rec.start();
     var game = sim.Game.init(&sim.overworld.baked);
-    var control: sim.control.Control = .{};
+    var control: sim.Control = .{};
     var reply_buf: [512]u8 = undefined;
     const right: sim.controls.Actions = .initMany(&.{.right});
     _ = control.command("hold right", &game, view_of(&game), &reply_buf);
@@ -172,7 +172,7 @@ test "every sim command a live session uses replays to the same state" {
         }
     }
     try rec.finish(&game);
-    const live = sim.control.state(&game, &control, view_of(&game), &reply_buf);
+    const live = sim.Control.state(&game, &control, view_of(&game), &reply_buf);
     const replay = try runner.run(gpa, "recorded commands", out.written());
     defer gpa.free(replay.trace);
     const last = std.mem.lastIndexOfScalar(u8, replay.trace[0 .. replay.trace.len - 1], '\n');
@@ -180,7 +180,7 @@ test "every sim command a live session uses replays to the same state" {
     try std.testing.expectEqualStrings(live, replayed);
 }
 
-fn view_of(game: *const sim.Game) sim.control.View {
+fn view_of(game: *const sim.Game) sim.Control.View {
     const view = runner.view;
     return .{ .cam = sim.scene.camera(sim.scene.focus(game, .{}), view), .view = view };
 }
@@ -314,10 +314,10 @@ test "fuzz: control lines never crash" {
     try std.testing.fuzz({}, struct {
         fn one(_: void, smith: *std.testing.Smith) !void {
             var game = sim.Game.init(&sim.overworld.baked);
-            var ctl: sim.control.Control = .{};
+            var ctl: sim.Control = .{};
             var line: [96]u8 = undefined;
             var reply: [512]u8 = undefined;
-            const view: sim.control.View = .{ .cam = .{ 0, 0 }, .view = runner.view };
+            const view: sim.Control.View = .{ .cam = .{ 0, 0 }, .view = runner.view };
             while (!smith.eosWeightedSimple(7, 1)) {
                 const len = smith.slice(&line);
                 _ = ctl.command(line[0..len], &game, view, &reply);

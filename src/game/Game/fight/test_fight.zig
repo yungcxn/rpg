@@ -4,18 +4,17 @@
 // weapon files; seven imports unused (dialogue, speakers, items, ambience ...): split by topic
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const overworld = @import("../../world/overworld.zig");
-const Player = @import("../../player/Player.zig");
+const Player = @import("../../Player.zig");
 const controls = @import("../../input/controls.zig");
 const dialogue = @import("../../ui/dialogue.zig");
 const speakers = @import("../../audio/speakers.zig");
-const items = @import("../../player/items.zig");
+const items = @import("../../items/info.zig");
 const sfx = @import("../../audio/sfx.zig");
 const ambience = @import("../../audio/ambience.zig");
 const combat = @import("../../fight/combat.zig");
 const Game = @import("../../Game.zig");
-const Tree = @import("../../player/tree.zig");
+const Tree = @import("../../skilltree.zig");
 const stamina_rest_ticks = Game.stamina_rest_ticks;
 const Hits = @import("Hits.zig");
 const hit_stop_ticks = Hits.hit_stop_ticks;
@@ -23,6 +22,8 @@ const max_health = Tree.start_health;
 const max_stamina: f32 = Tree.start_stamina;
 const impact_ticks = Hits.impact_ticks;
 const util = @import("../test_util.zig");
+const art_player = @import("../../art/player.zig");
+const engine = @import("engine");
 const light1 = util.light1;
 const press = util.press;
 const mob_target = util.mob_target;
@@ -227,9 +228,9 @@ test "a blade level deals +1 and shows its next look, on its own class only" {
     g.tree.owned.insert(.wren_rule);
     g.tree.owned.insert(.wren_art);
     g.player.weapon = .wren;
-    try t.expectEqual(@as(art.sword.BladeLook, 2), g.blade_look());
+    try t.expectEqual(@as(art_player.sword.BladeLook, 2), g.blade_look());
     g.player.weapon = .hedgecutter;
-    try t.expectEqual(@as(art.sword.BladeLook, 0), g.blade_look());
+    try t.expectEqual(@as(art_player.sword.BladeLook, 0), g.blade_look());
     g.player.weapon = .wren;
     g.step(press(.attack));
     for (0..30) |_| g.step(.empty);
@@ -422,7 +423,7 @@ test "poison: a mob left behind rests at home fresh, its stacks gone, the trip n
     for (0..3) |_| g.statuses.add(c, .poison, 60_000, 3);
     g.step(.empty);
     g.mobs.pos[0][0] += 120;
-    const far = art.tile_px * @as(f32, @floatFromInt(overworld.w - 8));
+    const far = engine.frame.tile_px * @as(f32, @floatFromInt(overworld.w - 8));
     g.player.place(.{ far, far / 2 });
     g.step(.empty);
     try t.expect(g.mobs.alive(0));

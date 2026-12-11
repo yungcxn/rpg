@@ -16,9 +16,15 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
 - game folders (the user 2026-12-07, q and a): src/game is never a flat tree; an x/ folder
   beside x.zig holds x's own parts, and the files group into system folders: art (the base:
   sheet cells, palette, chunk; 2026-12-07, q and a) player fight entities world fx input audio
-  ui (state, rank 1), Game, view (drawing only) and dev; only main.zig, sim.zig and Game.zig
-  stay at the top. The structure is used for better code too (the user: "make use of it"): one
-  way, base to top.
+  ui (state, rank 1), Game, view (drawing only) and dev. The structure is used for better code
+  too (the user: "make use of it"): one way, base to top. Never x/x.zig (a hard rule, the user
+  2026-12-11: "its horrible"; layers checks it): x.zig sits beside x/, one level up (Mobs.zig in
+  entities/, Player.zig, View.zig, items.zig, cards.zig, skilltree.zig at the src/game top,
+  Audio.zig in engine/). Systems of their own, not the player's (q and a 2026-12-11): items
+  (items.zig the Id leaf the map reads, items/ the table), cards (cards.zig Id and table,
+  cards/Binder.zig the binder), skilltree (skilltree.zig, skilltree/ nodes spots words; the word
+  tree alone is ambiguous: skilltree everywhere). The inventory is the player's
+  (player/Inventory.zig).
 - names (the user 2026-12-11, q and a, job complexity): one name per thing over src, tests,
   assets, tools. Weapons: one stem each, the item name (hedgecutter bridgebreaker wren reach
   shears boulderhead wellchain moon fallow dreck), no class beside it (weapons share none).
@@ -28,7 +34,7 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   2026-12-11): every identifier, file, type, test name and comment says mob; player visible
   text keeps its lore words (the old world's machines); vectors per imports below. Entities
   (q and a, 2026-12-11, extensibility): living and non living things share src/game/entities/
-  (rank 1): mobs/ (Mobs.zig the live table, its parts beside), Dummy.zig, Onlooker.zig; the
+  (rank 1): Mobs.zig the live table, mobs/ its parts, Dummy.zig, Onlooker.zig; the
   world's objects join with the world move (q and a, 2026-12-11: "split by interactable and
   object", the common game words): interactables.zig (sign chest vending well dish door: the use
   key) and objects.zig (pot rock bush: lifted or cut); one Target type over them comes in the
@@ -36,7 +42,7 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   a 2026-12-11) until cx-engine-particles takes its pool, its recipes Game/world/Particles.zig.
   Game/ (q and a 2026-12-11, cx-st-game): subfolders mirroring the systems, weapons/ scrolls/
   forms/ fight/ world/ cards/, each test beside the part it drives, test_util at the top; the
-  worn cards in play are Game/cards/Worn.zig (Cards is the binder). input/ (rank 1) holds the
+  worn cards in play are Game/cards/Worn.zig (Binder is the binder). input/ (rank 1) holds the
   controls and the pad; every menu's state is in ui/ (Bag, tree_menu, cards_menu, motion); the
   frame laps are Game/laps.zig; the player's form tests are test_<form>_form.zig.
   art, audio, view, fight (q and a 2026-12-11, cx-st-art, confirmed): art/ a file per actor
@@ -155,11 +161,18 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   qualified path, named without stutter (zig style: no vec.Vec2); the names are asked before the
   sweep (cx-aliases). Kept: const X = @This(), file and module imports named after the file, the
   module roots engine/root.zig and sim.zig, std namespaces (const testing = std.testing).
-  Names (the user 2026-12-11): an enum naming each single thing of a set is <set>.Id (sfx.Id,
-  cards.Id, nodes.Id, items.Id), a category enum is Kind in a file not named kind; plural file
-  names so locals (card, item, node) never shadow the import. A file whose main content is one
-  struct is that struct (file struct: Mobs.zig, Control.zig, Strip.zig; "its really shocking
-  that you did these mistakes before"); its side decls become its members or go to their owner.
+  Names (the user 2026-12-11): an enum naming each single thing of a set is <set>.Id (recipes.Id:
+  the sound enum stays in the recipes module root, q and a 2026-12-11; cards.Id, nodes.Id,
+  items.Id), a category enum is Kind in a file not named kind; plural file names so locals
+  (card, item, node) never shadow the import. A file whose main content is one struct is that
+  struct (file struct: Mobs.zig, Control.zig, Strip.zig; "its really shocking that you did
+  these mistakes before"); its side decls become its members or go to their owner. An extern
+  struct cannot be a file: wav.zig keeps a private Header. Helper names (q and a 2026-12-11):
+  cell.at, fx.float, materials.table, overlay.px x y feet. Art (the user 2026-12-11:
+  "think about the dev perspective"): no art facade; a caller imports the art file it draws,
+  named art_<file> (const art_player = @import("../art/player.zig")), so art_player never reads
+  as the player; engine parts through engine. (engine.cell.at, engine.frame.Cell,
+  engine.Strip.Dir); a file's nested namespace struct flattens into the file.
   Vectors (the user 2026-12-11): no type name, @Vector(2, f32) at every site (std has no vector
   math and no named type); engine/vecmath.zig holds only the ops with logic (unit, toward,
   near, distance, len, scale, lerp) and the [4]f32 box ops (overlaps, middle); one line @reduce

@@ -3,12 +3,12 @@
 const std = @import("std");
 const vecmath = @import("engine").vecmath;
 const overworld = @import("../../world/overworld.zig");
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
 const Grip = @import("Grip.zig");
 const Decoy = @import("../../entities/mobs/Decoy.zig");
-const decoy = mob.kinds.get(.pigeonhole).decoy.?;
-const post = mob.kinds.get(.pigeonhole).attacks[0];
+const decoy = Mobs.kinds.get(.pigeonhole).decoy.?;
+const post = Mobs.kinds.get(.pigeonhole).attacks[0];
 
 fn winding(g: *Game) void {
     g.mobs = .init(g.overworld.mob_homes[0..1], &.{.pigeonhole});
@@ -44,12 +44,12 @@ test "a pot thrown into the open V is caught and filed, back turned, the slot gr
         g.step(.empty);
         if (g.mobs.state[0] == .file) break;
     }
-    try t.expectEqual(mob.State.file, g.mobs.state[0]);
+    try t.expectEqual(Mobs.State.file, g.mobs.state[0]);
     try t.expect(g.carry.shot == null);
     try t.expect(g.mobs.face[0][1] < 0);
-    const full = mob.kinds.get(.pigeonhole).poise;
+    const full = Mobs.kinds.get(.pigeonhole).poise;
     try t.expectEqual(full, 1 * 2 * decoy.weak);
-    try t.expectEqual(mob.Hit.broke, g.mobs.hit(0, g.player.feet_middle(), 0, 1));
+    try t.expectEqual(Mobs.Hit.broke, g.mobs.hit(0, g.player.feet_middle(), 0, 1));
     for (0..decoy.file) |_| g.step(.empty);
     try t.expect(g.mobs.state[0] != .file);
 }
@@ -60,14 +60,14 @@ test "the V shut: a pot thrown at a rolling pigeonhole is not caught" {
     winding(&g);
     g.mobs.state[0] = .chase;
     try t.expect(Decoy.catches(&g.mobs, 0, Decoy.mouth(&g.mobs, 0, decoy), .{ 0, 0 }) == null);
-    try t.expectEqual(mob.State.chase, g.mobs.state[0]);
+    try t.expectEqual(Mobs.State.chase, g.mobs.state[0]);
 }
 
 // FIXME: this test needs no Game, only mobs/mobs (Mobs.init, update): it belongs
 // with the mobs' own tests, as does the Decoy check in the test above
 test "a knocked grazer flying into the V jams the tongs: open for the jam's time" {
     const t = std.testing;
-    var r = mob.Mobs.init(&.{ .{ 100, 100 }, .{ 100, 140 } }, &.{ .pigeonhole, .grazer });
+    var r = Mobs.init(&.{ .{ 100, 100 }, .{ 100, 140 } }, &.{ .pigeonhole, .grazer });
     r.face[0] = .{ 0, 1 };
     r.state[0] = .windup;
     r.timer[0] = post.windup;
@@ -77,8 +77,8 @@ test "a knocked grazer flying into the V jams the tongs: open for the jam's time
     r.state[1] = .stagger;
     r.timer[1] = 10;
     r.aim[1] = .{ 0, -1.8 };
-    try t.expectEqual(mob.Event.jammed, r.update(0, .{ 100, 200 }, 0, &@splat(false)).?);
-    try t.expectEqual(mob.State.open, r.state[0]);
+    try t.expectEqual(Mobs.Event.jammed, r.update(0, .{ 100, 200 }, 0, &@splat(false)).?);
+    try t.expectEqual(Mobs.State.open, r.state[0]);
     try t.expectEqual(decoy.jam, r.timer[0]);
 }
 
@@ -168,7 +168,7 @@ test "a player standing just inside the post's reach, any side, is gripped by it
 
 test "fuzz: thrown at walls from beside them, the gripped feet never stand in solid" {
     const t = std.testing;
-    const tile: f32 = @floatFromInt(@import("../../art/art.zig").tile_px);
+    const tile: f32 = @floatFromInt(@import("engine").frame.tile_px);
     var prng = std.Random.DefaultPrng.init(31);
     const rand = prng.random();
     var cases: u32 = 0;

@@ -3,11 +3,10 @@
 // kb/design/weapons.txt class perks: the brambles stand 5 s, mobs cannot pass them and snag on them
 // for thorn damage once a wall; the player walks through (the agent's pick, 2026-12-09)
 const std = @import("std");
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const Pool = @import("engine").Pool;
 const vecmath = @import("engine").vecmath;
-const art = @import("../../art/art.zig");
-const half_tile = art.tile_px / 2;
+const half_tile = engine.frame.tile_px / 2;
 const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const Hits = @import("../fight/Hits.zig");
@@ -36,7 +35,7 @@ pub const Wall = struct {
     // the wall's age as each bramble rose
     rose: [tiles]u16 = @splat(0),
     age: u16 = ticks,
-    snagged: mob.Set = .empty,
+    snagged: Mobs.Set = .empty,
 
     pub fn stands(w: Wall) bool {
         return w.age < ticks;
@@ -156,24 +155,24 @@ fn wither(game: *Game, w: *const Wall) void {
 pub fn cell(w: Wall, k: usize) u32 {
     const since_rose = w.age - w.rose[k];
     const c: u32 = if (since_rose < rise_frame)
-        art.things.hedge_rise[0]
+        art_props.things.hedge_rise[0]
     else if (since_rose < 2 * rise_frame)
-        art.things.hedge_rise[1]
+        art_props.things.hedge_rise[1]
     else if (w.age < dry_from)
-        art.flora.brambles[0]
+        art_ground.flora.brambles[0]
     else if (w.age < sag_from)
-        art.things.hedge_dry
+        art_props.things.hedge_dry
     else if (w.age < stubs_from)
-        art.things.hedge_sag
+        art_props.things.hedge_sag
     else
-        art.things.hedge_stubs;
-    var out: art.Cell = @bitCast(c);
+        art_props.things.hedge_stubs;
+    var out: engine.frame.Cell = @bitCast(c);
     out.flip = k == tiles / 2;
     return @bitCast(out);
 }
 
 pub fn tile_box(at: [2]u8) [4]f32 {
-    const px: f32 = art.tile_px;
+    const px: f32 = engine.frame.tile_px;
     return .{ @as(f32, @floatFromInt(at[0])) * px, @as(f32, @floatFromInt(at[1])) * px, px, px };
 }
 
@@ -187,6 +186,9 @@ fn tile_index(at: [2]u8) usize {
 
 const t = std.testing;
 const util = @import("../test_util.zig");
+const art_ground = @import("../../art/ground.zig");
+const art_props = @import("../../art/props.zig");
+const engine = @import("engine");
 
 // Hedgecutter's light chain swung at the dummy, pressed every other tick
 fn chain_at_dummy(blade: u2) Game {
@@ -262,14 +264,16 @@ test "hedge wall: a bramble on a mob waits, snagging it, and rises once the tile
     step(&g);
     try t.expect(!g.hedge.walls.items[0].up.isSet(0));
     try t.expectEqual(@as(u8, 100 - thorn_hp), g.mobs.hp[0]);
-    g.mobs.pos[0][1] += 3 * art.tile_px;
+    g.mobs.pos[0][1] += 3 * engine.frame.tile_px;
     g.sounds = .empty;
     step(&g);
     try t.expect(g.hedge.walls.items[0].up.isSet(0) and g.sounds.contains(.hedge_rise));
-    try t.expectEqual(art.things.hedge_rise[0], cell(g.hedge.walls.items[0], 0) & ~flip_bit);
+    try t.expectEqual(art_props.things.hedge_rise[0], cell(g.hedge.walls.items[0], 0) & ~flip_bit);
 }
 
-const flip_bit: u32 = @bitCast(art.Cell{ .tx = 0, .ty = 0, .present = false, .flip = true });
+const flip_bit: u32 = @bitCast(
+    engine.frame.Cell{ .tx = 0, .ty = 0, .present = false, .flip = true },
+);
 
 test "hedge wall: the player walks through the brambles" {
     var g = Game.init_plain(&overworld.baked);
@@ -281,7 +285,7 @@ test "hedge wall: the player walks through the brambles" {
     w.at[1] = .{ @intCast(overworld.tile_of(f[0] + f[2]) + 1), @intCast(overworld.tile_of(f[1])) };
     w.up.set(1);
     g.hedge.walls.items[0] = w;
-    const beyond = tile_box(w.at[1])[0] + art.tile_px;
+    const beyond = tile_box(w.at[1])[0] + engine.frame.tile_px;
     for (0..60) |_| g.step(util.press(.right));
     try t.expect(g.player.feet()[0] > beyond);
 }
@@ -300,7 +304,7 @@ test "hedge wall: the brambles dry, sag, stop holding at the stubs and are gone 
         const age = k + 1;
         try t.expectEqual(age < stubs_from, g.hedge.holding());
         const look = cell(g.hedge.walls.items[0], 1) & ~flip_bit;
-        if (age == sag_from) try t.expectEqual(art.things.hedge_sag, look);
+        if (age == sag_from) try t.expectEqual(art_props.things.hedge_sag, look);
     }
     try t.expect(heard_dry and !g.hedge.walls.items[0].stands());
 }

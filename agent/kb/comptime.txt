@@ -15,7 +15,7 @@ rules:
   proof (verify.txt). A test the gate runs for free (frame counts in art/forms) stays a test.
 
 not built, and why:
-- reflection for the ctl state line (dev/control.zig) and debug rows: they print computed values,
+- reflection for the ctl state line (dev/Control.zig) and debug rows: they print computed values,
   not fields, and the keys are a protocol the scripts use; a dump would change it.
 - mob hot arrays as MultiArrayList: already struct of arrays at types.max 16, no allocator;
   MultiArrayList spells r.hp[i] as r.list.items(.hp)[i] at ~400 sites for the same layout, and

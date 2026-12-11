@@ -2,12 +2,13 @@
 
 const std = @import("std");
 const engine = @import("engine");
-const art = @import("../../art/art.zig");
-const item_kind = @import("../../player/item_kind.zig");
+const item_kind = @import("../../items.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const grid = @import("grid.zig");
 const Interactable = @import("../../entities/interactables.zig").Interactable;
 const Object = @import("../../entities/objects.zig").Object;
+const art_ground = @import("../../art/ground.zig");
+const art_props = @import("../../art/props.zig");
 
 const w = grid.w;
 const h = grid.h;
@@ -15,9 +16,9 @@ const Solid = grid.Solid;
 const first_solid_in = grid.first_solid_in;
 const is_solid_in = grid.is_solid_in;
 
-pub const Placed = struct { stamp: art.Stamp, x: i32, y: i32 };
+pub const Placed = struct { stamp: art_ground.Stamp, x: i32, y: i32 };
 
-pub const PlacedHouse = struct { at: [2]f32, windows: []const art.Window, stamp: u8 };
+pub const PlacedHouse = struct { at: [2]f32, windows: []const art_props.Window, stamp: u8 };
 
 pub const max_houses = 8;
 
@@ -40,7 +41,7 @@ pub const Overworld = struct {
     cells: [w * h][2]u32,
     solid: Solid,
     cover: Solid,
-    props: []const art.Sprite,
+    props: []const engine.frame.Sprite,
     stamps: []const Placed,
     houses: []const PlacedHouse,
     spawn: [2]f32,
@@ -58,7 +59,7 @@ pub const Overworld = struct {
     buzz: []const [2]f32,
     fireflies: []const [2]f32,
     trees: []const [2]f32,
-    tall: [w * h]art.flora.Plant,
+    tall: [w * h]art_ground.flora.Plant,
     hazards: []const [4]f32,
     dummy: [2]f32,
     mob_homes: []const [2]f32,

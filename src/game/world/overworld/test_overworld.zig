@@ -1,7 +1,6 @@
 //! tests: the overworld's map, sight cover, places, terrain blocks, houses and puddles
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const overworld = @import("../overworld.zig");
 const grid = @import("grid.zig");
 const terrain = @import("terrain.zig");
@@ -16,6 +15,9 @@ const Place = overworld.Place;
 const first_fill = bake.first_fill;
 const places = overworld.places;
 const engine = @import("engine");
+const art_ground = @import("../../art/ground.zig");
+const art_props = @import("../../art/props.zig");
+const art_sheet = @import("../../art/base/sheet.zig");
 const bottom = terrain.bottom;
 const forest_band = grid.forest_band;
 const max_blocks = terrain.max_blocks;
@@ -28,17 +30,17 @@ test "map invariants" {
     try t.expect(o.is_solid(0, 0) and o.is_solid(-1, 5) and o.is_solid(w, 5));
     try t.expect(!o.is_solid(40, 30));
     for (o.cells) |c| {
-        const g: art.Cell = @bitCast(c[0]);
+        const g: engine.frame.Cell = @bitCast(c[0]);
         try t.expect(g.present);
     }
     for (1..o.props.len) |i| try t.expect(bottom(o.props[i - 1]) <= bottom(o.props[i]));
-    try t.expectEqual(art.cell(64, 33), o.cells[31 * w + 40][0]);
-    try t.expectEqual(art.cell(69, 33), o.cells[33 * w + 72][0]);
-    try t.expectEqual(art.cell(72, 33), o.cells[30 * w + 69][0]);
-    try t.expectEqual(art.cell(66, 33), o.cells[40 * w + 30][0]);
+    try t.expectEqual(engine.cell.at(64, 33), o.cells[31 * w + 40][0]);
+    try t.expectEqual(engine.cell.at(69, 33), o.cells[33 * w + 72][0]);
+    try t.expectEqual(engine.cell.at(72, 33), o.cells[30 * w + 69][0]);
+    try t.expectEqual(engine.cell.at(66, 33), o.cells[40 * w + 30][0]);
     const middle = o.cells[32 * w + 40][0];
-    try t.expect(std.mem.indexOfScalar(u32, &art.way.middle_x, middle) != null);
-    try t.expectEqual(art.ground.water, o.cells[13 * w + 51][1]);
+    try t.expect(std.mem.indexOfScalar(u32, &art_ground.way.middle_x, middle) != null);
+    try t.expectEqual(art_ground.water, o.cells[13 * w + 51][1]);
 }
 
 test "cover: trunks, houses, cliffs and the forest block sight; low solid tiles do not" {
@@ -49,7 +51,7 @@ test "cover: trunks, houses, cliffs and the forest block sight; low solid tiles 
         try t.expect(o.cover[p[1] * w + p[0]]);
     }
     var plateau: usize = 0;
-    for (o.stamps) |p| if (std.meta.eql(p.stamp, art.stamps.plateau_1)) {
+    for (o.stamps) |p| if (std.meta.eql(p.stamp, art_ground.stamps.plateau_1)) {
         for (0..p.stamp.h) |j| for (0..p.stamp.w) |i| {
             const k = (@as(usize, @intCast(p.y)) + j) * w + @as(usize, @intCast(p.x)) + i;
             plateau += @intFromBool(o.cover[k]);
@@ -82,7 +84,7 @@ test "places: forest 0 in the edge band and growing inward, every place somewher
 const lowest_face = 11;
 
 test "terrain blocks: the plateaus stand on the map, each face on one feet row" {
-    var buf: [max_blocks]art.Sprite = undefined;
+    var buf: [max_blocks]engine.frame.Sprite = undefined;
     const blocks = terrain_blocks(&baked, &buf);
     try std.testing.expect(blocks.len > baked.stamps.len and blocks.len < max_blocks);
     const map_w: f32 = w * tile_px;
@@ -91,7 +93,7 @@ test "terrain blocks: the plateaus stand on the map, each face on one feet row" 
     var faces: usize = 0;
     var ramp_rows: usize = 0;
     for (blocks) |b| {
-        const k: art.Block = @bitCast(b.cell);
+        const k: engine.frame.Block = @bitCast(b.cell);
         try std.testing.expect(k.top > 0 and k.w > 0 and k.h > 0);
         try std.testing.expect(k.top <= engine.frame.max_lift);
         try std.testing.expect(b.x >= 0 and b.x + @as(f32, @floatFromInt(k.w)) <= map_w);
@@ -112,7 +114,7 @@ test "terrain blocks: the plateaus stand on the map, each face on one feet row" 
     try std.testing.expect(distinct <= 4 * baked.stamps.len);
 }
 
-fn in_coarse(b: art.Sprite) bool {
+fn in_coarse(b: engine.frame.Sprite) bool {
     for (baked.stamps, 0..) |p, k| {
         if (!baked.coarse(k)) continue;
         const x0 = tile_pos(p.x);
@@ -123,12 +125,12 @@ fn in_coarse(b: art.Sprite) bool {
     return false;
 }
 
-fn stamp_top(s: art.Stamp) u32 {
+fn stamp_top(s: art_ground.Stamp) u32 {
     var top: u32 = 0;
     const x0 = @as(u32, s.tx) * tile_px;
     const y0 = @as(u32, s.ty) * tile_px;
     for (y0..y0 + @as(u32, s.h) * tile_px) |y| for (x0..x0 + @as(u32, s.w) * tile_px) |x| {
-        top = @max(top, art.elevation(@intCast(x), @intCast(y)));
+        top = @max(top, art_sheet.elevation(@intCast(x), @intCast(y)));
     };
     return top;
 }
@@ -136,11 +138,11 @@ fn stamp_top(s: art.Stamp) u32 {
 test "houses: the door is used from the tile below, no prop inside, blocks under the top" {
     const t = std.testing;
     const o = &baked;
-    var buf: [max_blocks]art.Sprite = undefined;
+    var buf: [max_blocks]engine.frame.Sprite = undefined;
     const blocks = terrain_blocks(o, &buf);
     var placed: usize = 0;
-    inline for (comptime std.meta.declarations(art.houses)) |name| {
-        const house: art.House = @field(art.houses, name);
+    inline for (comptime std.meta.declarations(art_props.houses)) |name| {
+        const house: art_props.House = @field(art_props.houses, name);
         const s = house.stamp;
         for (o.stamps) |p| if (std.meta.eql(p.stamp, s)) {
             placed += 1;
@@ -157,7 +159,7 @@ test "houses: the door is used from the tile below, no prop inside, blocks under
             const y0 = tile_pos(p.y);
             const y1 = tile_pos(door[1] + 1);
             for (o.props) |sp| {
-                const size: art.Size = @bitCast(sp.size);
+                const size: engine.frame.Size = @bitCast(sp.size);
                 const in_x = sp.x >= x0 and sp.x < x1;
                 const inside = in_x and bottom(sp) > y0 and bottom(sp) <= y1;
                 try t.expect(size.flat or !inside);
@@ -165,7 +167,7 @@ test "houses: the door is used from the tile below, no prop inside, blocks under
             const top = stamp_top(s);
             var highest: u32 = 0;
             for (blocks) |b| {
-                const k: art.Block = @bitCast(b.cell);
+                const k: engine.frame.Block = @bitCast(b.cell);
                 const inside = b.x >= x0 and b.x < x1 and b.y >= y0 and b.y < y1;
                 if (inside) highest = @max(highest, k.top);
             }
@@ -206,10 +208,10 @@ test "forest floor: no meadow grass under the south band, the meadow edge row ab
     const floor_top = h - grid.forest_band;
     for (0..h) |y| for (0..w) |x| {
         const c = baked.cells[y * w + x][0];
-        const floor = std.mem.indexOfScalar(u32, &art.ground.floor, c) != null;
-        const edge = c == art.ground.floor_edge;
-        if (y >= floor_top) try t.expect(c != art.ground.grass and !edge);
-        if (y == floor_top - 1) try t.expect(c != art.ground.grass and !floor);
+        const floor = std.mem.indexOfScalar(u32, &art_ground.floor, c) != null;
+        const edge = c == art_ground.floor_edge;
+        if (y >= floor_top) try t.expect(c != art_ground.grass and !edge);
+        if (y == floor_top - 1) try t.expect(c != art_ground.grass and !floor);
         if (y < floor_top - 1) try t.expect(!floor and !edge);
     };
 }

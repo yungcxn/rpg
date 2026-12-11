@@ -1,7 +1,7 @@
 //! lifting, throwing and dropping: the carried object, shots in flight, drops, the gripped player
 
 const vecmath = @import("engine").vecmath;
-const items = @import("../../player/items.zig");
+const items = @import("../../items/info.zig");
 const sfx = @import("../../audio/sfx.zig");
 const Game = @import("../../Game.zig");
 const overworld = @import("../../world/overworld.zig");

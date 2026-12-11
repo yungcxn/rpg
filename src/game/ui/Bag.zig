@@ -2,22 +2,22 @@
 
 const std = @import("std");
 const exhaustive = @import("engine").exhaustive;
-const items = @import("../player/items.zig");
+const items = @import("../items/info.zig");
 const combat = @import("../fight/combat.zig");
-const Inventory = items.Inventory;
+const Inventory = @import("../player/Inventory.zig");
 
 const Bag = @This();
 
-pub const left_n = items.quickslots;
 pub const right_n = combat.in_hand;
-pub const first_right = left_n;
+pub const first_right = Inventory.quickslots;
 pub const first_grid = first_right + right_n;
-pub const grid_n = items.grid_n;
 pub const cols = 8;
-pub const grid_rows = grid_n / cols;
-pub const places = first_grid + grid_n;
+pub const grid_rows = Inventory.grid_n / cols;
+pub const places = first_grid + Inventory.grid_n;
 comptime {
-    if (grid_rows * cols != grid_n) @compileError("the item grid is not a full rectangle");
+    if (grid_rows * cols != Inventory.grid_n) @compileError(
+        "the item grid is not a full rectangle",
+    );
 }
 
 // where each slot sits from the window's inner corner; up and down between the hands row
@@ -175,7 +175,7 @@ pub fn press(self: *Bag, inv: *Inventory) Event {
                 if (there) |other| after.set_place(other, if (row_of(from) == .grid)
                     index_in_row(from)
                 else
-                    items.no_place);
+                    Inventory.no_place);
             },
             .right => return .refused,
         },
@@ -245,7 +245,7 @@ const Walk = struct {
             }
             try t.expectEqual(@as(usize, @intFromBool(inv.keys.contains(it))), n);
         }
-        var stacks: [items.bag_slots]u8 = @splat(0);
+        var stacks: [Inventory.bag_slots]u8 = @splat(0);
         for (first_grid..places) |p| if (food_index(inv, @intCast(p))) |f| {
             stacks[f] += 1;
             try t.expectEqual(inv.item[f], thing_at(inv, @intCast(p)).?.item);
@@ -317,7 +317,7 @@ const Walk = struct {
         const gpa = std.testing.allocator;
         var seen: std.AutoHashMapUnmanaged(u64, void) = .empty;
         defer seen.deinit(gpa);
-        var lefts: std.AutoHashMapUnmanaged([left_n]?items.Item, void) = .empty;
+        var lefts: std.AutoHashMapUnmanaged([Inventory.quickslots]?items.Item, void) = .empty;
         defer lefts.deinit(gpa);
         var orders: std.AutoHashMapUnmanaged([right_n]combat.Weapon, void) = .empty;
         defer orders.deinit(gpa);
@@ -363,12 +363,12 @@ const Walk = struct {
     // quickslot fillings with every owned left item once at most and the rest in the grid
     fn legal_lefts(owned: usize) usize {
         var n: usize = 0;
-        for (0..left_n + 1) |filled| {
-            if (filled > owned or owned - filled > items.kept_n) continue;
+        for (0..Inventory.quickslots + 1) |filled| {
+            if (filled > owned or owned - filled > Inventory.kept_n) continue;
             var ways: usize = 1;
             for (0..filled) |i| ways *= owned - i;
             var slots: usize = 1;
-            for (0..filled) |i| slots *= left_n - i;
+            for (0..filled) |i| slots *= Inventory.quickslots - i;
             for (1..filled + 1) |i| slots /= i;
             n += ways * slots;
         }
@@ -382,7 +382,7 @@ test "exhaustive: the bag: every lift and drop keeps each thing once, reaches ev
     try exhaustive.optimized_only();
     const t = std.testing;
     const scrolls = [_]items.Item{ .thunder_scroll, .fire_scroll };
-    for ([_]u8{ 0, 1, items.bag_slots }) |stacks| for (0..all_left.len + 1) |owned| {
+    for ([_]u8{ 0, 1, Inventory.bag_slots }) |stacks| for (0..all_left.len + 1) |owned| {
         const left = try Walk.run(Walk.owning(all_left[0..owned], stacks), .left);
         try t.expectEqual(Walk.legal_lefts(owned), left.lefts);
         try t.expectEqual(@as(usize, stacks), left.eaten);
@@ -403,15 +403,15 @@ test "exhaustive: the bag: every lift and drop keeps each thing once, reaches ev
 }
 
 // quickslot fillings of n distinct items, each in one slot at most (k key items fit the grid
-// whenever k <= items.kept_n, so no filling is cut)
+// whenever k <= Inventory.kept_n, so no filling is cut)
 fn fillings(n: usize) usize {
     var total: usize = 0;
-    const most: usize = @min(n, left_n);
+    const most: usize = @min(n, Inventory.quickslots);
     for (0..most + 1) |filled| {
         var ways: usize = 1;
         for (0..filled) |i| ways *= n - i;
         var slots: usize = 1;
-        for (0..filled) |i| slots *= left_n - i;
+        for (0..filled) |i| slots *= Inventory.quickslots - i;
         for (1..filled + 1) |i| slots /= i;
         total += ways * slots;
     }
@@ -456,18 +456,18 @@ test "the bag: lift a kept ring onto a filled slot, its ring goes back; Esc puts
 
 test "the bag: every left item out of the hand at once, all five in the grid, food after" {
     const t = std.testing;
-    var inv = Walk.owning(&all_left, items.bag_slots);
+    var inv = Walk.owning(&all_left, Inventory.bag_slots);
     var bag: Bag = .{};
-    for (0..left_n) |k| {
+    for (0..Inventory.quickslots) |k| {
         bag.at = @intCast(k);
         try t.expectEqual(Event.lifted, bag.press(&inv));
         bag.at = first_grid + @as(u8, @intCast(k));
         try t.expectEqual(Event.dropped, bag.press(&inv));
     }
-    try t.expectEqual([left_n]?items.Item{ null, null, null }, inv.left);
-    for (0..items.kept_n) |k| try t.expect(inv.kept_at(@intCast(k)) != null);
-    try t.expectEqual(@as(?u8, 0), food_index(&inv, first_grid + items.kept_n));
-    try t.expectEqual(@as(?u8, items.bag_slots - 1), food_index(&inv, places - 1));
+    try t.expectEqual([Inventory.quickslots]?items.Item{ null, null, null }, inv.left);
+    for (0..Inventory.kept_n) |k| try t.expect(inv.kept_at(@intCast(k)) != null);
+    try t.expectEqual(@as(?u8, 0), food_index(&inv, first_grid + Inventory.kept_n));
+    try t.expectEqual(@as(?u8, Inventory.bag_slots - 1), food_index(&inv, places - 1));
 }
 
 test "the bag: a left item set down in the grid stays at that place, food shifts" {
@@ -531,7 +531,7 @@ test "the arrows: the hands row as one line, up and down to the nearest slot by 
     _ = bag.nav(.{ -1, 0 }, &inv);
     try t.expectEqual(@as(u8, first_right - 1), bag.at);
     _ = bag.nav(.{ 0, 1 }, &inv);
-    try t.expectEqual(@as(u8, first_grid + left_n - 1), bag.at);
+    try t.expectEqual(@as(u8, first_grid + Inventory.quickslots - 1), bag.at);
     bag.at = first_right + combat.blades - 1;
     _ = bag.nav(.{ 0, 1 }, &inv);
     try t.expectEqual(@as(u8, first_grid + cols - 1), bag.at);

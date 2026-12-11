@@ -3,10 +3,9 @@
 
 const std = @import("std");
 const vecmath = @import("engine").vecmath;
-const art = @import("../../art/art.zig");
 const combat = @import("../../fight/combat.zig");
 const wellchain = @import("../../fight/weapons/wellchain.zig");
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
 const Hits = @import("../fight/Hits.zig");
 const Carry = @import("../fight/Carry.zig");
@@ -33,7 +32,7 @@ stop: f32 = 0,
 set: bool = false,
 // Wrecking ball (the chain's level 3 perk, kb/design/weapons.txt class perks): the mobs the swung
 // catch has struck this round, and the ticks the flung one still flies
-struck: mob.Set = .empty,
+struck: Mobs.Set = .empty,
 flight: u8 = 0,
 
 /// the cast's line out to where the hook flies this tick, stopped at the first thing on it;
@@ -325,9 +324,10 @@ fn slam(game: *Game, box: [4]f32) void {
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
 const util = @import("../test_util.zig");
-const Player = @import("../../player/Player.zig");
+const Player = @import("../../Player.zig");
+const engine = @import("engine");
 
-fn wellchain_game(kind: mob.Kind, dx: f32) Game {
+fn wellchain_game(kind: Mobs.Kind, dx: f32) Game {
     var g = Game.init_plain(&overworld.baked);
     g.mobs.kind[0] = kind;
     _ = util.mob_target(&g, dx);
@@ -427,7 +427,7 @@ fn below(g: *Game, kind: overworld.Object, tiles: f32) @Vector(2, f32) {
     g.player.weapon = .wellchain;
     const i = std.mem.indexOfScalar(overworld.Object, g.overworld.obj_kind, kind).?;
     const p = g.overworld.obj_pos[i];
-    g.player.place(.{ p[0], p[1] + art.tile_px * (1 + tiles) - Player.box_y });
+    g.player.place(.{ p[0], p[1] + engine.frame.tile_px * (1 + tiles) - Player.box_y });
     g.player.dir = .up;
     return p;
 }
@@ -527,10 +527,10 @@ test "wellchain: a catch knocked blind stays blind on the reel, a standing one s
     var g = wellchain_game(.grazer, 44);
     const feet = g.player.feet_middle();
     g.mobs.reel(0, feet, 2, reeled_stagger, &g.solid);
-    try t.expectEqual(mob.State.stagger, g.mobs.state[0]);
+    try t.expectEqual(Mobs.State.stagger, g.mobs.state[0]);
     g.mobs.state[0] = .blind;
     g.mobs.reel(0, feet, 2, reeled_stagger, &g.solid);
-    try t.expectEqual(mob.State.blind, g.mobs.state[0]);
+    try t.expectEqual(Mobs.State.blind, g.mobs.state[0]);
 }
 
 // a reeled grazer, then the heavy pressed in the reel: the round

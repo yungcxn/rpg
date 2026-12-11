@@ -1,7 +1,6 @@
 //! status pips over a mob: a pip per stack, beside the fatigue pips or centred alone
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
 const Status = Game.Status;
 const Sorted = @import("../Sorted.zig");
@@ -10,15 +9,17 @@ const poise = @import("../mobs.zig");
 const mob = @import("../mobs.zig");
 const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
+const art_fx = @import("../../art/fx.zig");
+const engine = @import("engine");
 
 pub const cells = struct {
-    pub const slow = art.cell(20, 48);
-    pub const annoying = art.cell(21, 48);
-    pub const poison = art.cell(22, 48);
-    pub const gunk = art.cell(23, 48);
-    pub const burn = art.cell(24, 48);
-    pub const charge = art.cell(25, 48);
-    pub const stun = art.cell(33, 48);
+    pub const slow = engine.cell.at(20, 48);
+    pub const annoying = engine.cell.at(21, 48);
+    pub const poison = engine.cell.at(22, 48);
+    pub const gunk = engine.cell.at(23, 48);
+    pub const burn = engine.cell.at(24, 48);
+    pub const charge = engine.cell.at(25, 48);
+    pub const stun = engine.cell.at(33, 48);
 };
 
 // the first pip sits a fatigue gap right of the three fatigue pips, each next one a pip on
@@ -39,7 +40,7 @@ fn cell_of(kind: Status.Kind) ?u32 {
     };
 }
 
-fn tint_of(kind: Status.Kind) art.Tint {
+fn tint_of(kind: Status.Kind) palette.Tint {
     return switch (kind) {
         .slow => .cold,
         .poison => .sap,
@@ -55,10 +56,10 @@ fn tint_of(kind: Status.Kind) art.Tint {
 pub const tint_ticks = 30;
 
 /// mob i's status tint: its statuses' tints in turn, none without one
-pub fn tint(game: *const Game, i: usize) art.Tint {
+pub fn tint(game: *const Game, i: usize) palette.Tint {
     const c = Status.Carrier.mob(i);
     if (game.statuses.is_stunned(c)) return .dark;
-    var shown: [std.enums.values(Status.Kind).len]art.Tint = undefined;
+    var shown: [std.enums.values(Status.Kind).len]palette.Tint = undefined;
     var n: usize = 0;
     for (std.enums.values(Status.Kind)) |kind| {
         if (tint_of(kind) == .none or game.statuses.stacks(c, kind) == 0) continue;
@@ -70,11 +71,11 @@ pub fn tint(game: *const Game, i: usize) art.Tint {
 }
 
 /// mob i's sprite in its status tint
-pub fn tinted(game: *const Game, i: usize, s: art.Sprite) art.Sprite {
+pub fn tinted(game: *const Game, i: usize, s: engine.frame.Sprite) engine.frame.Sprite {
     const t = tint(game, i);
     if (t == .none) return s;
     var out = s;
-    var cell: art.Cell = @bitCast(s.cell);
+    var cell: engine.frame.Cell = @bitCast(s.cell);
     cell.tint = @backingInt(t);
     out.cell = @bitCast(cell);
     return out;
@@ -96,7 +97,7 @@ fn hp_bar(sorted: *Sorted, game: *const Game, i: usize, key: f32) void {
         const at: f32 = @floatFromInt(x);
         const color: palette.Color = if (at + 1 <= fill) .red else if (at < fill) .wine else .ink;
         const cell = particles.shape_cell(.dot, color, color != .ink);
-        const dot = art.flat(art.sprite(left + at, top, cell, 1, 1));
+        const dot = engine.cell.flat(engine.cell.sprite(left + at, top, cell, 1, 1));
         sorted.add_keyed(dot, key + Sorted.key_bias.poise_bar);
     }
 }
@@ -112,8 +113,8 @@ fn flames(sorted: *Sorted, game: *const Game, i: usize, key: f32) void {
         const x = b[0] + b[2] * share - 8;
         const sway: f32 = if ((game.tick / 6 + k) % 2 == 0) 0 else 1;
         const y = b[1] + b[3] * flame_on_body - 14 - sway;
-        const frame = art.flame[(game.tick / flame_frame_ticks + k * 2 + i) % art.flame.len];
-        sorted.add_keyed(art.sprite(@round(x), @round(y), frame, 1, 1), key + flame_over);
+        const frame = art_fx.flame[(game.tick / flame_frame_ticks + k * 2 + i) % art_fx.flame.len];
+        sorted.add_keyed(engine.cell.sprite(@round(x), @round(y), frame, 1, 1), key + flame_over);
     }
 }
 
@@ -146,7 +147,7 @@ pub fn add(sorted: *Sorted, game: *const Game, i: usize, key: f32) void {
             const x = @round(left + n * gap_px) - fatigue.mid_px;
             const y = @round(mid[1]) - fatigue.mid_px;
             const k = key + Sorted.key_bias.poise_bar;
-            sorted.add_keyed(art.flat(art.sprite(x, y, cell, 1, 1)), k);
+            sorted.add_keyed(engine.cell.flat(engine.cell.sprite(x, y, cell, 1, 1)), k);
             n += 1;
         }
     }
@@ -165,20 +166,20 @@ test "a mob's tint: cold slowed, sap poisoned, both in turn, none annoying" {
     const overworld = @import("../../world/overworld.zig");
     var g = Game.init_plain(&overworld.baked);
     const c = Status.Carrier.mob(0);
-    try t.expectEqual(art.Tint.none, tint(&g, 0));
+    try t.expectEqual(palette.Tint.none, tint(&g, 0));
     g.statuses.add(c, .annoying, 60, 1);
-    try t.expectEqual(art.Tint.none, tint(&g, 0));
+    try t.expectEqual(palette.Tint.none, tint(&g, 0));
     g.statuses.clear(c);
     g.statuses.add(c, .slow, 60, 1);
-    try t.expectEqual(art.Tint.cold, tint(&g, 0));
+    try t.expectEqual(palette.Tint.cold, tint(&g, 0));
     g.statuses.add(c, .poison, 60, 1);
-    var seen: std.EnumSet(art.Tint) = .empty;
+    var seen: std.EnumSet(palette.Tint) = .empty;
     for (0..2 * tint_ticks) |k| {
         g.tick = @intCast(k);
         seen.insert(tint(&g, 0));
     }
     try t.expect(seen.eql(.initMany(&.{ .cold, .sap })));
-    const cell: art.Cell = @bitCast(tinted(&g, 0, mob.sprite(&g, 0)).cell);
+    const cell: engine.frame.Cell = @bitCast(tinted(&g, 0, mob.sprite(&g, 0)).cell);
     try t.expect(cell.tint != 0);
 }
 

@@ -1,7 +1,7 @@
 //! ui motion state stepped once a tick: windows opening, cursors gliding, bars lagging
 
 const std = @import("std");
-const item_kind = @import("../player/item_kind.zig");
+const item_kind = @import("../items.zig");
 
 pub const line_ticks = 4;
 pub const unroll_ticks = 6;

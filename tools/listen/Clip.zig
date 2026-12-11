@@ -3,7 +3,7 @@
 const std = @import("std");
 const engine = @import("engine");
 const sim = @import("sim");
-const Wav = @import("wav.zig").Wav;
+const wav = @import("wav.zig");
 const Clip = @This();
 
 const rate = engine.synth.rate;
@@ -12,7 +12,6 @@ const tps = sim.Game.ticks_per_second;
 const Game = sim.Game;
 const overworld = sim.overworld;
 const Sfx = sim.sfx.Sfx;
-const tile = sim.art.tile_px;
 const tail_ticks = tps;
 const view = [2]f32{ 320, 180 };
 
@@ -51,14 +50,12 @@ pub fn write_clips(
     set: []const Clip,
 ) !void {
     for (set) |clip| {
-        var wav: std.Io.Writer.Allocating = .init(gpa);
-        defer wav.deinit();
-        try wav.writer.splatByteAll(0, @sizeOf(Wav));
+        var samples = try wav.begin(gpa);
+        defer samples.deinit();
         var events: std.Io.Writer.Allocating = .init(gpa);
         defer events.deinit();
-        const r = try play(clip, &wav.writer, &events.writer);
-        const all = wav.written();
-        all[0..@sizeOf(Wav)].* = Wav.header(all.len - @sizeOf(Wav));
+        const r = try play(clip, &samples.writer, &events.writer);
+        const all = wav.finish(&samples);
         var name_buf: [64]u8 = undefined;
         const name = try std.fmt.bufPrint(&name_buf, "{s}_{s}.wav", .{ prefix, clip.name });
         try out.writeFile(io, .{ .sub_path = name, .data = all });
@@ -101,7 +98,7 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
     if (clip.health) |h| game.vitals.health = h;
     if (clip.at == .ground and clip.at.ground == .wet) game.vitals.wetness = 1;
     place(&game, clip.at);
-    var ctl: sim.control.Control = .{};
+    var ctl: sim.Control = .{};
     var buf: [512]u8 = undefined;
     var mixer: engine.Mixer = .{};
     var meter: engine.Meter = .init(rate, channels);
@@ -110,8 +107,8 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
     for ([_][]const u8{ clip.script, "release\nstep " ++ tail }) |part| {
         var lines = std.mem.splitScalar(u8, part, '\n');
         while (lines.next()) |raw| {
-            const line = sim.control.script_command(raw) orelse continue;
-            const v: sim.control.View = .{
+            const line = sim.Control.script_command(raw) orelse continue;
+            const v: sim.Control.View = .{
                 .cam = sim.scene.camera(sim.scene.focus(&game, .{}), view),
                 .view = view,
             };
@@ -151,9 +148,9 @@ const howl_in = 10;
 const tail = std.fmt.comptimePrint("{d}", .{tail_ticks});
 
 fn stand(game: *Game, tx: usize, ty: usize) void {
-    const x: f32 = @floatFromInt(tx * tile);
-    const y: f32 = @floatFromInt(ty * tile);
-    game.player.place(.{ x, y - 2 * tile + 8 });
+    const x: f32 = @floatFromInt(tx * engine.frame.tile_px);
+    const y: f32 = @floatFromInt(ty * engine.frame.tile_px);
+    game.player.place(.{ x, y - 2 * engine.frame.tile_px + 8 });
     game.player.dir = .right;
 }
 
@@ -166,14 +163,14 @@ fn place(game: *Game, at: Place) void {
         },
         .thing => |kind| for (wd.obj_pos, wd.obj_kind) |p, k| {
             if (k != kind) continue;
-            const tx: usize = @intFromFloat(p[0] / tile);
-            const ty: usize = @intFromFloat(p[1] / tile);
+            const tx: usize = @intFromFloat(p[0] / engine.frame.tile_px);
+            const ty: usize = @intFromFloat(p[1] / engine.frame.tile_px);
             if (tx == 0 or game.solid[ty * overworld.w + tx - 1]) continue;
             return stand(game, tx - 1, ty);
         },
         .dummy => {
-            const tx: usize = @intFromFloat(wd.dummy[0] / tile);
-            const ty: usize = @intFromFloat(wd.dummy[1] / tile);
+            const tx: usize = @intFromFloat(wd.dummy[0] / engine.frame.tile_px);
+            const ty: usize = @intFromFloat(wd.dummy[1] / engine.frame.tile_px);
             stand(game, tx - 1, ty + 1);
         },
         .mob => |dx| {
@@ -191,8 +188,8 @@ fn place(game: *Game, at: Place) void {
             r.home[0] = r.pos[0];
         },
         .hazard => for (wd.hazards) |r| {
-            const tx: usize = @intFromFloat((r[0] + r[2] / 2) / tile);
-            const ty: usize = @intFromFloat((r[1] + r[3] / 2) / tile);
+            const tx: usize = @intFromFloat((r[0] + r[2] / 2) / engine.frame.tile_px);
+            const ty: usize = @intFromFloat((r[1] + r[3] / 2) / engine.frame.tile_px);
             if (tx == 0 or game.solid[ty * overworld.w + tx - 1]) continue;
             return stand(game, tx - 1, ty);
         },

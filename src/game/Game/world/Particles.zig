@@ -1,8 +1,7 @@
 //! particle recipes: sprays and bursts off bodies, ground, cables and trees
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
-const half_tile = art.tile_px / 2;
+const half_tile = engine.frame.tile_px / 2;
 const ambience = @import("../../audio/ambience.zig");
 const particles = @import("../../fx/particles.zig");
 const combat = @import("../../fight/combat.zig");
@@ -10,6 +9,7 @@ const Lantern = @import("../forms/Lantern.zig");
 const Game = @import("../../Game.zig");
 const overworld = @import("../../world/overworld.zig");
 const player_sounds = @import("player_sounds.zig");
+const engine = @import("engine");
 const wet_ground = player_sounds.wet_ground;
 const drip_reach = @Vector(2, f32){ 240, 140 };
 const drip_rate = 0.08;
@@ -222,7 +222,7 @@ pub fn graze(self: *Game, box: [4]f32) void {
 }
 
 pub fn bush_bits(self: *Game, p: @Vector(2, f32)) void {
-    const foot = p[1] + art.tile_px - 1;
+    const foot = p[1] + engine.frame.tile_px - 1;
     burst_off(self, .leaf, .{ p[0] + half_tile, p[1] + 9 }, foot, 6, 1);
     burst_off(self, .blade, .{ p[0] + half_tile, p[1] + 9 }, foot, 4, 0.7);
 }
@@ -246,7 +246,11 @@ pub fn spawn_drips(self: *Game) void {
     const wet = @max(self.weather().rain(), self.vitals.wetness);
     if (wet <= 0) return;
     for (self.overworld.trees) |t| {
-        if (!close_by(.{ t[0] + art.tile_px, t[1] + 3 * art.tile_px }, me, drip_reach)) continue;
+        if (!close_by(
+            .{ t[0] + engine.frame.tile_px, t[1] + 3 * engine.frame.tile_px },
+            me,
+            drip_reach,
+        )) continue;
         if (p.range(0, 1) > wet * drip_rate) continue;
         const rim = if (p.chance(2)) crown_rim_left else crown_rim_right;
         const edge = p.range(rim[0], rim[1]);
@@ -356,7 +360,12 @@ fn close_by(a: @Vector(2, f32), b: @Vector(2, f32), box: @Vector(2, f32)) bool {
 }
 
 /// where a footfall's dust kicks up: beside the foot that lands, mirrored walking down
-pub fn dust_at(f2: [4]f32, middle: @Vector(2, f32), dir: art.Dir, second: bool) @Vector(2, f32) {
+pub fn dust_at(
+    f2: [4]f32,
+    middle: @Vector(2, f32),
+    dir: engine.Strip.Dir,
+    second: bool,
+) @Vector(2, f32) {
     var side: f32 = if (second) 2 else -2;
     if (dir == .down) side = -side;
     const across = dir == .up or dir == .down;

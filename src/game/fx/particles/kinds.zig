@@ -2,9 +2,12 @@
 // pool in fx/particles.zig steps and draws them
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const palette = @import("palette");
 const particles = @import("../particles.zig");
+const art_dummy = @import("../../art/dummy.zig");
+const art_fx = @import("../../art/fx.zig");
+const art_props = @import("../../art/props.zig");
+const engine = @import("engine");
 
 const Color = palette.Color;
 const Shape = particles.Shape;
@@ -66,7 +69,7 @@ pub fn look(color: Color, shape: Shape) Step {
 // (fastest through the swing's middle, rising a little at its ends), turning with the swing
 pub const Spec = struct {
     steps: []const Step = &.{},
-    cell: u32 = art.empty,
+    cell: u32 = engine.cell.empty,
     life: [2]u8,
     gravity: f32 = 0.16,
     drag: f32 = 1,
@@ -301,7 +304,7 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
         .sway = 1,
     },
     .leaf = .{
-        .cell = art.objects.leaf,
+        .cell = art_props.objects.leaf,
         .life = .{ 26, 34 },
         .gravity = 0.08,
         .drag = 0.92,
@@ -311,17 +314,17 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
     .leaf_sand = leaf(.sand),
     .leaf_orange = leaf(.orange),
     .leaf_rust = leaf(.rust),
-    .shard = .{ .cell = art.objects.shard, .life = .{ 26, 34 }, .bounce = 0.3, .grip = 0.4 },
+    .shard = .{ .cell = art_props.objects.shard, .life = .{ 26, 34 }, .bounce = 0.3, .grip = 0.4 },
     .straw = .{
-        .cell = art.dummy.straw,
+        .cell = art_dummy.straw,
         .life = .{ 26, 34 },
         .gravity = 0.1,
         .drag = 0.94,
         .tumble = true,
     },
-    .oil = .{ .cell = art.oil, .life = .{ 26, 34 }, .grip = 0.2 },
+    .oil = .{ .cell = art_fx.oil, .life = .{ 26, 34 }, .grip = 0.2 },
     .scrap = .{
-        .cell = art.scrap,
+        .cell = art_fx.scrap,
         .life = .{ 30, 40 },
         .bounce = 0.35,
         .grip = 0.4,

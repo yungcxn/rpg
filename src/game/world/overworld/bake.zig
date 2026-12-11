@@ -1,13 +1,12 @@
 //! the builder's last step: the baked world, its distance fields and the tile hash
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const grid = @import("grid.zig");
 const types = @import("types.zig");
 const Interactable = @import("../../entities/interactables.zig").Interactable;
 const Object = @import("../../entities/objects.zig").Object;
 const Builder = @import("Builder.zig");
-const item_kind = @import("../../player/item_kind.zig");
+const item_kind = @import("../../items.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 
 const w = grid.w;
@@ -22,6 +21,8 @@ const places = types.places;
 const Place = types.Place;
 const roads = @import("roads.zig");
 const fields = @import("fields.zig");
+const art_ground = @import("../../art/ground.zig");
+const engine = @import("engine");
 
 const puddle_every = 9;
 pub const first_fill = 0.25;
@@ -85,7 +86,7 @@ pub fn finish(b: *Builder, gpa: std.mem.Allocator, spawn: [2]i32, princess: [2]i
     var puddle_fill: [w * h]f32 = undefined;
     for (0..h) |y| for (0..w) |x| {
         const free = b.kind[y][x] == .path and !b.solid[y][x] and !b.wood[y][x] and
-            b.over[y][x] == art.empty;
+            b.over[y][x] == engine.cell.empty;
         const r = hash(@intCast(x), @as(u32, @intCast(y)) +% 991);
         if (!free or r % puddle_every != 0) continue;
         puddle_pos[n_puddles] = .{ tile_pos(@intCast(x)), tile_pos(@intCast(y)) };
@@ -113,7 +114,7 @@ pub fn finish(b: *Builder, gpa: std.mem.Allocator, spawn: [2]i32, princess: [2]i
     var n_water: usize = 0;
     var water: [w * h][2]f32 = undefined;
     for (0..h) |y| for (0..w) |x| {
-        if (b.over[y][x] != art.ground.water) continue;
+        if (b.over[y][x] != art_ground.water) continue;
         const half = tile_px / 2;
         water[n_water] = .{ tile_pos(@intCast(x)) + half, tile_pos(@intCast(y)) + half };
         n_water += 1;
@@ -125,16 +126,16 @@ pub fn finish(b: *Builder, gpa: std.mem.Allocator, spawn: [2]i32, princess: [2]i
     for (0..h) |y| for (0..w) |x| {
         out.cells[y * w + x] = .{ roads.ground_cell(b, @intCast(x), @intCast(y)), b.over[y][x] };
         out.solid[y * w + x] = b.solid[y][x];
-        const pond = b.over[y][x] == art.ground.water;
+        const pond = b.over[y][x] == art_ground.water;
         out.cover[y * w + x] = b.solid[y][x] and !b.low[y][x] and !pond;
     };
-    const sorted = try gpa.dupe(art.Sprite, b.props[0..b.n_props]);
+    const sorted = try gpa.dupe(engine.frame.Sprite, b.props[0..b.n_props]);
     sort_by_bottom(sorted);
     out.props = sorted;
     // a tree group counts as one 2x4 tree per two columns, standing on the group's foot row
     var trees: std.ArrayList([2]f32) = .empty;
-    for (sorted) |s| if (s.cell == art.props.tree or is_ramp_tree(s.cell)) {
-        const size: art.Size = @bitCast(s.size);
+    for (sorted) |s| if (s.cell == art_ground.props.tree or is_ramp_tree(s.cell)) {
+        const size: engine.frame.Size = @bitCast(s.size);
         const foot = @as(f32, @floatFromInt(@as(i32, size.h) - 4)) * tile_px;
         for (0..@max(1, size.w / 2)) |i| {
             try trees.append(gpa, .{ s.x + @as(f32, @floatFromInt(2 * i)) * tile_px, s.y + foot });
@@ -147,7 +148,7 @@ pub fn finish(b: *Builder, gpa: std.mem.Allocator, spawn: [2]i32, princess: [2]i
     for (0..h) |y| for (0..w) |x| {
         const edge = @min(@min(x, y), @min(w - 1 - x, h - 1 - y));
         seeds[@backingInt(Place.forest)][y][x] = edge < forest_band;
-        seeds[@backingInt(Place.water)][y][x] = b.over[y][x] == art.ground.water or
+        seeds[@backingInt(Place.water)][y][x] = b.over[y][x] == art_ground.water or
             b.shallow[y][x];
     };
     seeds[@backingInt(Place.cliff)] = b.cliff;
@@ -211,7 +212,7 @@ pub fn hash(x: u32, y: u32) u32 {
 }
 
 fn is_ramp_tree(c: u32) bool {
-    for (art.flora.trees.values) |t| if (t == c) return true;
-    for (art.flora.forest_trees) |t| if (t == c) return true;
+    for (art_ground.flora.trees.values) |t| if (t == c) return true;
+    for (art_ground.flora.forest_trees) |t| if (t == c) return true;
     return false;
 }

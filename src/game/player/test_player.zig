@@ -1,14 +1,18 @@
 //! tests: the player's speeds, roll, swing poses, collision, hits and forms
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
-const combat = @import("../../fight/combat.zig");
+const combat = @import("../fight/combat.zig");
 const Player = @import("../Player.zig");
 const FormId = Player.FormId;
 const run_speed = Player.run_speed;
-const Dir = art.Dir;
+const Dir = engine.Strip.Dir;
 const forms = Player.forms;
 const poses = @import("Pose.zig").poses;
+const art_ink = @import("../art/base/ink.zig");
+const art_player = @import("../art/player.zig");
+const art_sheet = @import("../art/base/sheet.zig");
+const art_wolf = @import("../art/forms/wolf.zig");
+const engine = @import("engine");
 const roll_speed = Player.roll_speed;
 const run_frame_ticks = Player.run_frame_ticks;
 const Input = Player.Input;
@@ -16,7 +20,7 @@ const Mode = Player.Mode;
 const Move = Player.Move;
 const Weapon = Player.Weapon;
 const Press = combat.Press;
-const tile_px = art.tile_px;
+const tile_px = engine.frame.tile_px;
 const box_y = Player.box_y;
 const idle_frame_ticks = Player.idle_frame_ticks;
 const walk_frame_ticks = Player.walk_frame_ticks;
@@ -24,7 +28,7 @@ const morph_in_ticks = Player.morph_in_ticks;
 const roll_ticks = Player.roll_ticks;
 const walk_speed = Player.walk_speed;
 
-const overworld = &@import("../../world/overworld.zig").baked;
+const overworld = &@import("../world/overworld.zig").baked;
 
 fn run_ticks(p: *Player, input: Input, n: usize) void {
     for (0..n) |_| p.update(input, &overworld.solid);
@@ -57,7 +61,7 @@ test "roll runs its full animation, then idles" {
     try testing.expectEqual(Mode.roll, p.mode);
     run_ticks(&p, .{ .x = -1 }, roll_ticks - 2);
     try testing.expectEqual(Mode.roll, p.mode);
-    try testing.expectEqual(@as(u32, art.player.roll.get(.down).frames - 1), p.frame());
+    try testing.expectEqual(@as(u32, art_player.roll.get(.down).frames - 1), p.frame());
     p.update(.{}, &overworld.solid);
     try testing.expectEqual(Mode.idle, p.mode);
     const rolled: f32 = @as(f32, @floatFromInt(roll_ticks)) * roll_speed;
@@ -78,7 +82,7 @@ test "the roll shows each pose of its strip in order and signals its start once"
         last = f;
         if (p.mode_ticks > 1) try testing.expect(!p.events.rolled);
     }
-    try testing.expectEqual(@as(u32, art.player.roll.get(.down).frames), seen);
+    try testing.expectEqual(@as(u32, art_player.roll.get(.down).frames), seen);
 }
 
 test "collision stops at the forest edge" {
@@ -92,7 +96,7 @@ test "collision stops at the forest edge" {
 
 // FIXME: from here to the wolf's overlays (about 14 tests) the file tests the drawn body
 // (frames, strips, poses, crescents, overlay cells), the rest its rules: the drawn ones go
-// with Player/look.zig, so each half's tests sit by their code
+// with player/look.zig, so each half's tests sit by their code
 test "walk animation cycles six frames" {
     var p = Player.init(overworld.spawn);
     var seen: [6]bool = @splat(false);
@@ -108,7 +112,7 @@ test "the run shows its own strip, six frames at five ticks, the walk its own" {
     var p = Player.init(overworld.spawn);
     p.update(.{ .x = 1, .run = true }, &overworld.solid);
     try testing.expectEqual(Mode.run, p.mode);
-    try testing.expectEqual(art.player.run.get(.right), p.strip());
+    try testing.expectEqual(art_player.run.get(.right), p.strip());
     var seen: [6]bool = @splat(false);
     for (0..6 * run_frame_ticks) |_| {
         p.update(.{ .x = 1, .run = true }, &overworld.solid);
@@ -116,10 +120,10 @@ test "the run shows its own strip, six frames at five ticks, the walk its own" {
     }
     for (seen) |s| try testing.expect(s);
     p.update(.{ .x = 1 }, &overworld.solid);
-    try testing.expectEqual(art.player.move.get(.right), p.strip());
+    try testing.expectEqual(art_player.move.get(.right), p.strip());
     p.form = .wolf;
     p.update(.{ .x = 1, .run = true }, &overworld.solid);
-    try testing.expectEqual(art.wolf.level_1.look.run.get(.right), p.strip());
+    try testing.expectEqual(art_wolf.level_1.look.run.get(.right), p.strip());
 }
 
 test "the wolf idles slower than the traveler" {
@@ -154,9 +158,9 @@ test "drawn between ticks: even steps on a 180 hz display, no blend across a jum
 test "a hit flashes white for its first ticks, then the flinch pose shows" {
     var p = Player.init(.{ 100, 100 });
     p.knock = .{ 3, 0 };
-    try std.testing.expectEqual(art.player.hurt_flash.get(.down).tx, p.strip().tx);
+    try std.testing.expectEqual(art_player.hurt_flash.get(.down).tx, p.strip().tx);
     p.knock = .{ 1, 0 };
-    try std.testing.expectEqual(art.player.hurt.get(.down).tx, p.strip().tx);
+    try std.testing.expectEqual(art_player.hurt.get(.down).tx, p.strip().tx);
     p.knock = .{ 0.1, 0 };
     try std.testing.expect(!p.flinching());
 }
@@ -183,8 +187,8 @@ test "a wide or tall strip's body grows around the same feet and center" {
     p.dir = .right;
     const s = p.sprite();
     const b = p.drawn(s);
-    const w = @as(art.Size, @bitCast(b.size)).w;
-    try testing.expectEqual(art.player.swing.get(.right).w, w);
+    const w = @as(engine.frame.Size, @bitCast(b.size)).w;
+    try testing.expectEqual(art_player.swing.get(.right).w, w);
     try testing.expect(w > 1);
     const wf: f32 = @floatFromInt(w);
     try testing.expectEqual(s.x + tile_px / 2, b.x + wf * tile_px / 2);
@@ -194,7 +198,7 @@ test "a wide or tall strip's body grows around the same feet and center" {
     p.form = .wolf;
     const ws = p.sprite();
     const wb = p.drawn(ws);
-    const size: art.Size = @bitCast(wb.size);
+    const size: engine.frame.Size = @bitCast(wb.size);
     try testing.expectEqual(p.strip().h, size.h);
     try testing.expectEqual(ws.y + 2 * tile_px, wb.y + @as(f32, @floatFromInt(size.h)) * tile_px);
     try testing.expectEqual(ws.x + tile_px, wb.x + @as(f32, @floatFromInt(size.w)) * tile_px / 2);
@@ -205,14 +209,14 @@ test "the chain shows its own arcs: swing, backhand, chop; the wolf keeps its cl
     var p = Player.init(.{ 100, 100 });
     p.mode = .attack;
     p.dir = .right;
-    const shown = [_]art.Arc{ .swing, .back, .chop, .thrust };
+    const shown = [_]engine.Strip.Arc{ .swing, .back, .chop, .thrust };
     for ([_]Move{ .light1, .light2, .light3, .sprint_attack }, shown) |m, a| {
         p.move = m;
-        try testing.expectEqual(art.player.arcs.get(a).get(.right), p.strip());
-        try testing.expectEqual(art.sword.block(@backingInt(p.weapon), a), p.blade_block());
+        try testing.expectEqual(art_player.arcs.get(a).get(.right), p.strip());
+        try testing.expectEqual(art_player.sword.block(@backingInt(p.weapon), a), p.blade_block());
     }
     p.form = .wolf;
-    try testing.expectEqual(art.wolf.level_1.look.swing.get(.right), p.strip());
+    try testing.expectEqual(art_wolf.level_1.look.swing.get(.right), p.strip());
 }
 
 test "own frames: the second heavy sweeps wide, Wren's stab lunges" {
@@ -220,7 +224,7 @@ test "own frames: the second heavy sweeps wide, Wren's stab lunges" {
     var p = Player.init(.{ 100, 100 });
     p.mode = .attack;
     p.dir = .up;
-    const cases = [_]struct { w: Weapon, m: Move, a: art.Arc }{
+    const cases = [_]struct { w: Weapon, m: Move, a: engine.Strip.Arc }{
         .{ .w = .hedgecutter, .m = .heavy2, .a = .sweep },
         .{ .w = .bridgebreaker, .m = .heavy2, .a = .sweep },
         .{ .w = .wren, .m = .light4, .a = .stab },
@@ -231,17 +235,19 @@ test "own frames: the second heavy sweeps wide, Wren's stab lunges" {
     for (cases) |c| {
         p.weapon = c.w;
         p.move = c.m;
-        try testing.expectEqual(art.player.arcs.get(c.a).get(.up), p.strip());
-        try testing.expectEqual(art.sword.block(@backingInt(c.w), c.a), p.blade_block());
+        try testing.expectEqual(art_player.arcs.get(c.a).get(.up), p.strip());
+        try testing.expectEqual(art_player.sword.block(@backingInt(c.w), c.a), p.blade_block());
     }
-    const sweep = art.sword.block(@backingInt(Weapon.hedgecutter), .sweep);
-    const wide = art.sword.block(@backingInt(Weapon.bridgebreaker), .sweep);
+    const sweep = art_player.sword.block(@backingInt(Weapon.hedgecutter), .sweep);
+    const wide = art_player.sword.block(@backingInt(Weapon.bridgebreaker), .sweep);
     try testing.expect(!std.meta.eql(sweep, wide));
-    for ([_]art.Arc{ .swing, .back, .chop, .thrust }) |a| {
-        const plain = art.sword.block(@backingInt(Weapon.hedgecutter), a);
+    for ([_]engine.Strip.Arc{ .swing, .back, .chop, .thrust }) |a| {
+        const plain = art_player.sword.block(@backingInt(Weapon.hedgecutter), a);
         try testing.expect(!std.meta.eql(sweep, plain));
-        const stab = art.sword.block(@backingInt(Weapon.wren), .stab);
-        try testing.expect(!std.meta.eql(stab, art.sword.block(@backingInt(Weapon.wren), a)));
+        const stab = art_player.sword.block(@backingInt(Weapon.wren), .stab);
+        try testing.expect(
+            !std.meta.eql(stab, art_player.sword.block(@backingInt(Weapon.wren), a)),
+        );
     }
 }
 
@@ -249,35 +255,39 @@ test "the old blades' branch moves: their own bodies, blades and crescents" {
     const testing = std.testing;
     var p = Player.init(.{ 100, 100 });
     p.mode = .attack;
-    const cases = [_]struct { w: Weapon, m: Move, body: art.Strips, a: art.Arc }{
+    const cases = [_]struct { w: Weapon, m: Move, body: engine.Strip.Strips, a: engine.Strip.Arc }{
         .{
             .w = .hedgecutter,
             .m = .back_cut,
-            .body = art.player.arcs.get(.back_cut),
+            .body = art_player.arcs.get(.back_cut),
             .a = .back_cut,
         },
-        .{ .w = .wren, .m = .back_cut, .body = art.player.arcs.get(.back_cut), .a = .back_cut },
-        .{ .w = .hedgecutter, .m = .side_cut, .body = art.player.arcs.get(.turn), .a = .turn },
-        .{ .w = .wren, .m = .side_cut, .body = art.player.arcs.get(.turn), .a = .turn },
+        .{ .w = .wren, .m = .back_cut, .body = art_player.arcs.get(.back_cut), .a = .back_cut },
+        .{ .w = .hedgecutter, .m = .side_cut, .body = art_player.arcs.get(.turn), .a = .turn },
+        .{ .w = .wren, .m = .side_cut, .body = art_player.arcs.get(.turn), .a = .turn },
         .{
             .w = .bridgebreaker,
             .m = .lunge,
-            .body = art.player.arcs.get(.long_lunge),
+            .body = art_player.arcs.get(.long_lunge),
             .a = .long_lunge,
         },
-        .{ .w = .hedgecutter, .m = .late_light, .body = art.player.held, .a = .chop },
-        .{ .w = .wren, .m = .late_light, .body = art.player.held, .a = .chop },
+        .{ .w = .hedgecutter, .m = .late_light, .body = art_player.held, .a = .chop },
+        .{ .w = .wren, .m = .late_light, .body = art_player.held, .a = .chop },
     };
     for (cases) |c| for (std.enums.values(Dir)) |d| {
         p.weapon = c.w;
         p.move = c.m;
         p.dir = d;
         try testing.expectEqual(c.body.get(d), p.strip());
-        try testing.expectEqual(art.sword.block(@backingInt(c.w), c.a), p.blade_block());
+        try testing.expectEqual(art_player.sword.block(@backingInt(c.w), c.a), p.blade_block());
     };
-    for ([_]art.Arc{ .back_cut, .turn }) |a| {
-        try testing.expect(!std.meta.eql(art.sword.block(0, a), art.sword.block(2, a)));
-        try testing.expect(!std.meta.eql(art.sword.block(0, a), art.sword.block(0, .back)));
+    for ([_]engine.Strip.Arc{ .back_cut, .turn }) |a| {
+        try testing.expect(
+            !std.meta.eql(art_player.sword.block(0, a), art_player.sword.block(2, a)),
+        );
+        try testing.expect(
+            !std.meta.eql(art_player.sword.block(0, a), art_player.sword.block(0, .back)),
+        );
     }
 }
 
@@ -296,22 +306,25 @@ test "every own crescent a reachable blade move shows is drawn, on the slash and
         while (it.next()) |m| {
             const s = combat.spec(w, m);
             if (s.smear == .baked or !s.blade()) continue;
-            const own = art.sword.smeared(@backingInt(w), s.smear) orelse return error.NoSmear;
-            const b = art.sword.block(@backingInt(w), poses.get(s.motion).arc);
-            for (0..art.sword.looks) |l| for (std.enums.values(Dir)) |d| {
-                for (0..art.sword.frames) |f| {
+            const own = art_player.sword.smeared(
+                @backingInt(w),
+                s.smear,
+            ) orelse return error.NoSmear;
+            const b = art_player.sword.block(@backingInt(w), poses.get(s.motion).arc);
+            for (0..art_player.sword.looks) |l| for (std.enums.values(Dir)) |d| {
+                for (0..art_player.sword.frames) |f| {
                     const phase: u32 = @intCast(f);
-                    const look: art.sword.BladeLook = @intCast(l);
-                    const shown = art.sword.frame(b, own, look, d, phase) orelse
+                    const look: art_player.sword.BladeLook = @intCast(l);
+                    const shown = art_player.sword.frame(b, own, look, d, phase) orelse
                         return error.NoBlade;
-                    const plain = art.sword.frame(b, null, look, d, phase) orelse
+                    const plain = art_player.sword.frame(b, null, look, d, phase) orelse
                         return error.NoBlade;
                     const smeared = phase >= 1 and phase <= 2;
                     try testing.expectEqual(smeared, shown.cell != plain.cell);
-                    const cell: art.Cell = @bitCast(shown.cell);
+                    const cell: engine.frame.Cell = @bitCast(shown.cell);
                     var drawn: u8 = 0;
                     for (0..shown.w) |x| for (0..shown.h) |y| {
-                        if (!art.tile_empty(cell.tx + x, cell.ty + y)) drawn += 1;
+                        if (!art_sheet.tile_empty(cell.tx + x, cell.ty + y)) drawn += 1;
                     };
                     try testing.expect(drawn > 0);
                 }
@@ -336,16 +349,16 @@ test "every move of every form and class shows frames its body strip has" {
 
 // a blade or smear inked on its blade cell's outer px row or column was cut there when drawn:
 // its packed box at its place in the cell, the tiles on the cell's border checked
-fn cut_sides(shown: art.sword.Shown) [4]bool {
-    const cell: art.Cell = @bitCast(shown.cell);
+fn cut_sides(shown: art_player.sword.Shown) [4]bool {
+    const cell: engine.frame.Cell = @bitCast(shown.cell);
     const at = [2]usize{ shown.at[0] / tile_px, shown.at[1] / tile_px };
     const cell_tiles = [2]usize{
-        art.sword.room.cell_px[0] / tile_px,
-        art.sword.room.cell_px[1] / tile_px,
+        art_player.sword.room.cell_px[0] / tile_px,
+        art_player.sword.room.cell_px[1] / tile_px,
     };
     var sides = [4]bool{ false, false, false, false };
     for (0..shown.w) |x| for (0..shown.h) |y| {
-        const t = art.ink.tile(cell.tx + x, cell.ty + y);
+        const t = art_ink.tile(cell.tx + x, cell.ty + y);
         if (t.x1 == 0) continue;
         if (at[0] + x == 0 and t.x0 == 0) sides[0] = true;
         if (at[0] + x == cell_tiles[0] - 1 and t.x1 == tile_px) sides[1] = true;
@@ -367,14 +380,14 @@ test "no blade or smear any form or class shows is cut at its overlay cell's edg
         var it = reached(p.fighter()).iterator();
         while (it.next()) |m| {
             p.move = m;
-            for (0..art.sword.looks) |l| for (std.enums.values(Dir)) |d| {
-                for (0..art.sword.frames) |f| {
+            for (0..art_player.sword.looks) |l| for (std.enums.values(Dir)) |d| {
+                for (0..art_player.sword.frames) |f| {
                     const phase: u32 = @intCast(f);
-                    const look: art.sword.BladeLook = @intCast(l);
+                    const look: art_player.sword.BladeLook = @intCast(l);
                     const blade = p.blade_block();
-                    const shown = art.sword.frame(blade, p.smeared(), look, d, phase) orelse
+                    const shown = art_player.sword.frame(blade, p.smeared(), look, d, phase) orelse
                         continue;
-                    const cell: art.Cell = @bitCast(shown.cell);
+                    const cell: engine.frame.Cell = @bitCast(shown.cell);
                     const sides = cut_sides(shown);
                     if (std.mem.allEqual(bool, &sides, false)) continue;
                     hits += 1;
@@ -415,7 +428,7 @@ test "a parry holds the overlay's wind up; a cast reads, flares; the howl rears,
     p.mode_ticks = p.spec().windup;
     try testing.expectEqual(@as(u32, 0), p.swing_phase());
     try testing.expectEqual(@as(u32, 1), p.frame());
-    try testing.expectEqual(art.wolf.level_1.howl.get(.down), p.strip());
+    try testing.expectEqual(art_wolf.level_1.howl.get(.down), p.strip());
 }
 
 test "the wolf's overlays: claws for its claws and howl, a two paw rake for the pounce" {
@@ -425,16 +438,16 @@ test "the wolf's overlays: claws for its claws and howl, a two paw rake for the 
     p.form = .wolf;
     for ([_]Move{ .light1, .light2, .light3, .howl }) |m| {
         p.move = m;
-        const claws = art.sword.block(art.sword.claws, .swing);
+        const claws = art_player.sword.block(art_player.sword.claws, .swing);
         try testing.expectEqual(claws, p.blade_block());
     }
     for ([_]Move{ .heavy, .charge, .charged }) |m| {
         p.move = m;
-        try testing.expectEqual(art.sword.pounce, p.blade_block());
+        try testing.expectEqual(art_player.sword.pounce, p.blade_block());
     }
     p.form = .human;
     p.move = .heavy;
-    try testing.expectEqual(art.sword.block(@backingInt(p.weapon), .chop), p.blade_block());
+    try testing.expectEqual(art_player.sword.block(@backingInt(p.weapon), .chop), p.blade_block());
 }
 
 fn until_free(p: *Player, input: Input, limit: usize) usize {
@@ -709,7 +722,7 @@ test "morph: the change plays out untouchable, then the wolf fights with its own
     p.update(.{ .press = .light }, &overworld.solid);
     try testing.expectEqual(Move.light1, p.move);
     try testing.expectEqual(combat.spec(.claws, .light1).windup, p.spec().windup);
-    try testing.expectEqual(@as(u8, 2), @as(art.Size, @bitCast(p.sprite().size)).w);
+    try testing.expectEqual(@as(u8, 2), @as(engine.frame.Size, @bitCast(p.sprite().size)).w);
 }
 
 test "the wolf: no parry, heavy howls standing and pounces in a run, no swap, quicker" {
@@ -750,7 +763,7 @@ test "a light held into the charge never shows its blade" {
 
 test "the wolf draws the cells of the tree's scariness level in every action" {
     inline for (0..8) |scariness| {
-        const cells = art.wolf.at(scariness);
+        const cells = art_wolf.at(scariness);
         var p = Player.init(overworld.spawn);
         p.form = .wolf;
         p.scariness = scariness;

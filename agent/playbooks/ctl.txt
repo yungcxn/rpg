@@ -2,7 +2,7 @@ ctl: drive the running game, read state on demand
 
 The game listens on a unix socket when started with --ctl <path>. Every command gets
 exactly one reply line, so you pull only the data you ask for, when you ask. No screenshots.
-Protocol reference: header of src/game/dev/control.zig.
+Protocol reference: header of src/game/dev/Control.zig.
 
 No build, gate, blender or game run while the user plays: a game window the session did not
 start (pgrep -ax rpg without --headless) means wait and say so.
@@ -49,7 +49,7 @@ frame, binary ppm); never import or screen grabs. --size WxH opens the game at t
   union into the same next tick, and the same action tapped twice is one press. Press then
   release is two ticks: tap x, step 1 (the release tick), then the next tap. Scripts that
   combine actions on purpose write one line (tap left attack). A rule, not a queue in
-  control.zig (outside the cards lane; no script has back to back taps, so a queue would
+  Control.zig (outside the cards lane; no script has back to back taps, so a queue would
   also need a release gap tick per tap: a design call, 2026-12-05).
 - tap roll presses for exactly one tick. tp tx ty moves the player to a tile.
   pad circle lx=1 plugs in a fake pad holding those (pad: the buttons up, pad off: out);

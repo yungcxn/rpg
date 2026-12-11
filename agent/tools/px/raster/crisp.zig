@@ -10,14 +10,13 @@ const std = @import("std");
 const render_lib = @import("render.zig");
 const materials_lib = @import("materials.zig");
 const structure = @import("structure.zig");
-const shot_lib = @import("shot.zig");
+const Shot = @import("Shot.zig");
 const materials = materials_lib.materials;
 const renders_as = materials_lib.renders_as;
 const ink = materials_lib.ink;
 const Pixel = render_lib.Pixel;
 const Samples = render_lib.Samples;
 const none = render_lib.none;
-const Shot = shot_lib.Shot;
 
 pub const Crisp = struct {
     // render at factor x, one 1x px per factor x factor block (majority, half covered)
@@ -509,11 +508,11 @@ test "crisp render: a square keeps a closed one px outline, a spot on it is a cl
     const gpa = arena.allocator();
     const skin = materials_lib.material_index("skin").?;
     const pupil = materials_lib.material_index("pupil").?;
-    var tris: [4]shot_lib.Tri = undefined;
+    var tris: [4]Shot.Tri = undefined;
     tris[0..2].* = render_lib.square(0, skin, 2, 2, 10, 10, 0);
     tris[2..4].* = render_lib.square(1, pupil, 5.1, 5.2, 5.9, 5.9, 0.05);
-    var frames = [_][]shot_lib.Tri{&tris};
-    var marks = [_][]shot_lib.Mark{&.{}};
+    var frames = [_][]Shot.Tri{&tris};
+    var marks = [_][]Shot.Mark{&.{}};
     const shot: Shot = .{ .w = 12, .h = 12, .tris = &frames, .marks = &marks };
     const px = try render_lib.render(gpa, shot, .{ .crisp = .{}, .check = .off });
     var spot: usize = 0;

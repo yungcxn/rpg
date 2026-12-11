@@ -3,7 +3,7 @@
 const std = @import("std");
 const engine = @import("engine");
 const sim = @import("sim");
-const Wav = @import("wav.zig").Wav;
+const wav = @import("wav.zig");
 
 const d = sim.dialogue;
 const v = sim.speakers;
@@ -35,14 +35,12 @@ const demos = [_]Demo{
 
 pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
     for (&demos) |*demo| {
-        var wav: std.Io.Writer.Allocating = .init(gpa);
-        defer wav.deinit();
-        try wav.writer.splatByteAll(0, @sizeOf(Wav));
+        var samples = try wav.begin(gpa);
+        defer samples.deinit();
         var typing: std.Io.Writer.Allocating = .init(gpa);
         defer typing.deinit();
-        const r = try play(demo.said, &wav.writer, &typing.writer);
-        const all = wav.written();
-        all[0..@sizeOf(Wav)].* = Wav.header(all.len - @sizeOf(Wav));
+        const r = try play(demo.said, &samples.writer, &typing.writer);
+        const all = wav.finish(&samples);
         var name_buf: [64]u8 = undefined;
         const wav_name = try std.fmt.bufPrint(&name_buf, "voice_{s}.wav", .{demo.name});
         try out.writeFile(io, .{ .sub_path = wav_name, .data = all });

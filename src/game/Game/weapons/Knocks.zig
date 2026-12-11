@@ -2,14 +2,14 @@
 
 const std = @import("std");
 const vecmath = @import("engine").vecmath;
-const art = @import("../../art/art.zig");
 const combat = @import("../../fight/combat.zig");
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const grid = @import("../../world/overworld/grid.zig");
 const Game = @import("../../Game.zig");
 const Hits = @import("../fight/Hits.zig");
 const mob_turn = @import("../fight/mob_turn.zig");
 const Boulderhead = @import("Boulderhead.zig");
+const engine = @import("engine");
 
 const Knocks = @This();
 
@@ -17,8 +17,8 @@ const Knocks = @This();
 const slam_speed = 1.0;
 
 // the mobs in flight and the hp the slam each one meets takes
-flying: mob.Set = .empty,
-harm: [mob.max]u8 = @splat(0),
+flying: Mobs.Set = .empty,
+harm: [Mobs.max]u8 = @splat(0),
 
 /// mob i struck from `from` by the player's move `s`: its knock hurls it straight away from
 /// the blow, or along Boulderhead's pendulum swing
@@ -68,7 +68,7 @@ pub fn step(game: *Game) void {
     }
 }
 
-fn in_flight(r: *const mob.Mobs, i: usize) bool {
+fn in_flight(r: *const Mobs, i: usize) bool {
     if (!r.alive(i)) return false;
     return switch (r.state[i]) {
         .stagger, .open, .flipped => true,
@@ -77,7 +77,7 @@ fn in_flight(r: *const mob.Mobs, i: usize) bool {
 }
 
 // the first other live mob mob i's body meets on this tick's flight
-fn into_mob(r: *const mob.Mobs, i: usize) ?usize {
+fn into_mob(r: *const Mobs, i: usize) ?usize {
     const v = r.aim[i];
     const b = r.body_of(i);
     const next = [4]f32{ b[0] + v[0], b[1] + v[1], b[2], b[3] };
@@ -100,7 +100,7 @@ fn into_wall(game: *const Game, i: usize) ?@Vector(2, f32) {
             b[axis] += v[axis];
             if (grid.first_solid_in(&game.solid, b) != null) {
                 var at = m;
-                at[axis] += std.math.sign(v[axis]) * @as(f32, art.tile_px) / 2;
+                at[axis] += std.math.sign(v[axis]) * @as(f32, engine.frame.tile_px) / 2;
                 return at;
             }
         }

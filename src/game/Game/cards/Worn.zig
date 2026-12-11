@@ -1,18 +1,18 @@
 //! the worn cards in play: each card's state, stepped and asked at its trigger site in the game
 
 const std = @import("std");
-const card_info = @import("../../player/cards/info.zig");
-const art = @import("../../art/art.zig");
+const card_info = @import("../../cards.zig");
 const Game = @import("../../Game.zig");
-const Cards = @import("../../player/cards.zig");
-const Player = @import("../../player/Player.zig");
+const Cards = @import("../../cards/Binder.zig");
+const Player = @import("../../Player.zig");
 const health_rules = @import("../../player/health.zig");
 const combat = @import("../../fight/combat.zig");
 const Particles = @import("../world/Particles.zig");
 const recipes = @import("recipes");
-pub const SlowSoul = @import("../../player/cards/SlowSoul.zig");
-pub const Homesick = @import("../../player/cards/Homesick.zig");
-pub const Rewind = @import("../../player/cards/Homesick/Rewind.zig");
+pub const SlowSoul = @import("../../cards/SlowSoul.zig");
+pub const Homesick = @import("../../cards/Homesick.zig");
+pub const Rewind = @import("../../cards/Homesick/Rewind.zig");
+const engine = @import("engine");
 
 const Worn = @This();
 const Card = card_info.Card;
@@ -29,14 +29,14 @@ soul: SlowSoul = .{},
 home: Homesick = .{},
 rewind: Rewind = .{},
 // the body as drawn the tick before, where a roll's image may take its pose from
-stood: ?art.Sprite = null,
+stood: ?engine.frame.Sprite = null,
 health_was: u8 = 0,
 down_left: std.EnumArray(Card, u16) = .initFill(0),
 
 // what happened to the player this tick, as the worn cards read it
 pub const Events = struct {
     // the body as it stood when a roll began now
-    rolled: ?art.Sprite = null,
+    rolled: ?engine.frame.Sprite = null,
     at: @Vector(2, f32) = .{ 0, 0 },
     // health lost since the tick before
     hit: bool = false,

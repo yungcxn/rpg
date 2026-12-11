@@ -5,22 +5,14 @@ const Game = @import("../../Game.zig");
 const debug = @import("../debug.zig");
 const laps = @import("../../Game/laps.zig");
 
-const control = @import("../control.zig");
-const Control = control.Control;
-const Args = control.Args;
-const View = control.View;
-const state_line = control.state_line;
-const expect = control.expect;
-const max_state = control.max_state;
-const help = control.help;
-const eql = control.eql;
+const Control = @import("../Control.zig");
 
 pub fn cmd_debug(
     self: *Control,
     cmd: []const u8,
-    it: *Args,
+    it: *Control.Args,
     game: *Game,
-    v: View,
+    v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = cmd;
@@ -28,8 +20,8 @@ pub fn cmd_debug(
     _ = v;
     _ = buf;
     const word = it.next() orelse "on";
-    if (eql(word, "on") or eql(word, "off")) {
-        self.debug.on = eql(word, "on");
+    if (Control.eql(word, "on") or Control.eql(word, "off")) {
+        self.debug.on = Control.eql(word, "on");
         return "ok";
     }
     const layer = std.meta.stringToEnum(debug.Layer, word) orelse
@@ -41,9 +33,9 @@ pub fn cmd_debug(
 pub fn cmd_probe(
     self: *Control,
     cmd: []const u8,
-    it: *Args,
+    it: *Control.Args,
     game: *Game,
-    v: View,
+    v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = cmd;
@@ -58,9 +50,9 @@ pub fn cmd_probe(
 pub fn cmd_perf(
     self: *Control,
     cmd: []const u8,
-    it: *Args,
+    it: *Control.Args,
     game: *Game,
-    v: View,
+    v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = cmd;
@@ -68,7 +60,7 @@ pub fn cmd_perf(
     _ = v;
     _ = buf;
     const word = it.next() orelse return laps.line(&self.perf_buf);
-    if (eql(word, "off")) {
+    if (Control.eql(word, "off")) {
         self.perf_on = false;
         return "ok";
     }
@@ -82,9 +74,9 @@ pub fn cmd_perf(
 pub fn cmd_shot(
     self: *Control,
     cmd: []const u8,
-    it: *Args,
+    it: *Control.Args,
     game: *Game,
-    v: View,
+    v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = cmd;
@@ -102,9 +94,9 @@ pub fn cmd_shot(
 pub fn cmd_golden(
     self: *Control,
     cmd: []const u8,
-    it: *Args,
+    it: *Control.Args,
     game: *Game,
-    v: View,
+    v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = cmd;
@@ -124,23 +116,23 @@ pub fn cmd_golden(
 pub fn cmd_expect(
     self: *Control,
     cmd: []const u8,
-    it: *Args,
+    it: *Control.Args,
     game: *Game,
-    v: View,
+    v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = cmd;
-    var state_buf: [max_state]u8 = undefined;
+    var state_buf: [Control.max_state]u8 = undefined;
     const probe_line = self.probe_buf[0..self.probe_len];
-    return expect(it, state_line(game, self, v, &state_buf), probe_line, buf);
+    return Control.expect(it, Control.state_line(game, self, v, &state_buf), probe_line, buf);
 }
 
 pub fn cmd_quit(
     self: *Control,
     cmd: []const u8,
-    it: *Args,
+    it: *Control.Args,
     game: *Game,
-    v: View,
+    v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = cmd;
@@ -155,9 +147,9 @@ pub fn cmd_quit(
 pub fn cmd_help(
     self: *Control,
     cmd: []const u8,
-    it: *Args,
+    it: *Control.Args,
     game: *Game,
-    v: View,
+    v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = self;
@@ -166,5 +158,5 @@ pub fn cmd_help(
     _ = game;
     _ = v;
     _ = buf;
-    return help;
+    return Control.help;
 }

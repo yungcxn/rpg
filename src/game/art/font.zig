@@ -3,10 +3,8 @@
 const std = @import("std");
 const engine = @import("engine");
 
-const cell_file = @import("engine").cell;
 const ink = @import("base/ink.zig");
 
-const cell = cell_file.cell;
 const Cell = engine.frame.Cell;
 
 pub const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'-:+";
@@ -39,7 +37,7 @@ pub fn glyph_index(ch: u8) ?u8 {
 }
 
 pub fn glyph(i: u8, face: Face) u32 {
-    return cell(i, rows.get(face));
+    return engine.cell.at(i, rows.get(face));
 }
 
 pub fn is_glyph(c: u32) bool {

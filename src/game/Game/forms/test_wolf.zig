@@ -2,8 +2,8 @@
 
 const std = @import("std");
 const overworld = @import("../../world/overworld.zig");
-const mob = @import("../../entities/mobs/Mobs.zig");
-const Player = @import("../../player/Player.zig");
+const Mobs = @import("../../entities/Mobs.zig");
+const Player = @import("../../Player.zig");
 const controls = @import("../../input/controls.zig");
 const calls = @import("../../audio/ambience/calls.zig");
 const sfx = @import("../../audio/sfx.zig");
@@ -331,7 +331,7 @@ test "claws that glance off a guard scrape, they do not ring like the sword" {
     const from = g.player.feet_middle();
     _ = Hits.hit_mob(&g, 0, 1, 1, from, .rake);
     _ = Hits.hit_mob(&g, 0, 1, 1, from, .rake);
-    try t.expectEqual(mob.State.guard, g.mobs.state[0]);
+    try t.expectEqual(Mobs.State.guard, g.mobs.state[0]);
     g.sounds = .empty;
     try t.expectEqual(@as(u8, 0), Hits.hit_mob(&g, 0, 1, 1, from, .rake));
     try t.expect(g.sounds.contains(.wolf_scrape));

@@ -1,42 +1,42 @@
 //! the collie as a sprite: its frames by what it does
-
-const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const timings = @import("../timings.zig");
 const sounds = @import("../../entities/mobs/cues.zig");
-const tile_px = art.tile_px;
+const tile_px = engine.frame.tile_px;
 
 const run_ticks = sounds.collie_run_ticks;
 const gallop_ticks = 3;
 
 comptime {
-    const a = mob.kinds.get(.collie).attacks;
+    const a = Mobs.kinds.get(.collie).attacks;
     if (a.len != 2 or !a[0].parry or a[1].parry) {
         @compileError("Move no longer matches the collie row's attacks");
     }
 }
 
 pub const Move = @import("../../entities/mobs/kinds.zig").CollieMove;
+const art_collie = @import("../../art/mobs/collie.zig");
+const engine = @import("engine");
 
 pub const on_feet = timings.feet_cells(&.{}, &.{
-    art.collie.trot,    art.collie.crouch, art.collie.nip, art.collie.drive, art.collie.hurt,
-    art.collie.whistle,
+    art_collie.trot,    art_collie.crouch, art_collie.nip, art_collie.drive, art_collie.hurt,
+    art_collie.whistle,
 });
 
-pub fn lamp_open(mobs: *const mob.Mobs, i: usize) bool {
+pub fn lamp_open(mobs: *const Mobs, i: usize) bool {
     return mobs.kind[i] == .collie and mobs.quiet and mobs.state[i] == .patrol;
 }
 
-pub fn sprite(game: *const Game, i: usize) art.Sprite {
-    const collie_art = art.collie;
+pub fn sprite(game: *const Game, i: usize) engine.frame.Sprite {
+    const collie_art = art_collie;
     const mobs = &game.mobs;
-    const dir = art.facing(mobs.face[i]);
+    const dir = engine.Strip.facing(mobs.face[i]);
     const tick = game.tick;
     const move: Move = @fromBackingInt(@intCast(mobs.pick[i]));
-    const blink = (mob.call_ticks -| mobs.timer[i]) / timings.call_blink_ticks % 2;
+    const blink = (Mobs.call_ticks -| mobs.timer[i]) / timings.call_blink_ticks % 2;
     const gallop = tick / gallop_ticks % 2;
-    const anim: art.Strip, const frame: u32 = switch (mobs.state[i]) {
+    const anim: engine.Strip, const frame: u32 = switch (mobs.state[i]) {
         .patrol => if (lamp_open(mobs, i) and !mobs.walked[i])
             .{ collie_art.crouch.get(dir), 0 }
         else
@@ -64,7 +64,10 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
     };
 
     const x = mobs.pos[i][0] + mobs.row(i).size / 2 - collie_art.w * tile_px / 2;
-    const cell = art.strip_cell(anim, frame);
+    const cell = anim.cell(frame);
     const at = mobs.pos[i][1];
-    return art.feet_up(art.sprite(x, at, cell, collie_art.w, 2), collie_art.feet_up);
+    return engine.cell.feet_up(
+        engine.cell.sprite(x, at, cell, collie_art.w, 2),
+        collie_art.feet_up,
+    );
 }

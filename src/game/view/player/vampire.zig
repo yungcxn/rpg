@@ -2,16 +2,18 @@
 
 const std = @import("std");
 const palette = @import("palette");
-const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
-const Player = @import("../../player/Player.zig");
+const Player = @import("../../Player.zig");
 const overworld = @import("../../world/overworld.zig");
 const lighting = @import("../../world/lighting.zig");
 const particles = @import("../../fx/particles.zig");
 const Sorted = @import("../Sorted.zig");
+const art_sheet = @import("../../art/base/sheet.zig");
+const art_vampire = @import("../../art/forms/vampire.zig");
+const engine = @import("engine");
 
 const Color = palette.Color;
-const Face = art.vampire.Face;
+const Face = art_vampire.Face;
 
 // its share of the dynamic sprites (a test walks every frame, pulse and facing)
 pub const max_sprites = 112;
@@ -124,24 +126,24 @@ fn glows(game: *const Game) bool {
 }
 
 // a 1 px dot at a px of the body's cell (mirrored with the body), unlit
-fn dot(body: art.Sprite, at: [2]i32, color: Color) art.Sprite {
-    const c: art.Cell = @bitCast(body.cell);
-    const w: i32 = art.vampire.cell_px[0];
+fn dot(body: engine.frame.Sprite, at: [2]i32, color: Color) engine.frame.Sprite {
+    const c: engine.frame.Cell = @bitCast(body.cell);
+    const w: i32 = art_vampire.cell_px[0];
     const x: f32 = @floatFromInt(if (c.flip) w - 1 - at[0] else at[0]);
     const y: f32 = @floatFromInt(at[1]);
     const cell = particles.shape_cell(.dot, color, false);
     const o = particles.origin;
-    return art.unlit(art.sprite(body.x + x - o[0], body.y + y - o[1], cell, 1, 1));
+    return engine.cell.unlit(engine.cell.sprite(body.x + x - o[0], body.y + y - o[1], cell, 1, 1));
 }
 
 // the body's own pixel there in unmirrored cell px; null where it has none
 fn body_px(cell_bits: u32, at: [2]i32) ?Color {
-    const c: art.Cell = @bitCast(cell_bits);
-    const size = art.vampire.cell_px;
+    const c: engine.frame.Cell = @bitCast(cell_bits);
+    const size = art_vampire.cell_px;
     if (at[0] < 0 or at[1] < 0 or at[0] >= size[0] or at[1] >= size[1]) return null;
-    const x = @as(usize, c.tx) * art.tile_px + @as(usize, @intCast(at[0]));
-    const y = @as(usize, c.ty) * art.tile_px + @as(usize, @intCast(at[1]));
-    const index = art.pixel(x, y);
+    const x = @as(usize, c.tx) * engine.frame.tile_px + @as(usize, @intCast(at[0]));
+    const y = @as(usize, c.ty) * engine.frame.tile_px + @as(usize, @intCast(at[1]));
+    const index = art_sheet.pixel(x, y);
     return if (index == 0) null else @fromBackingInt(@intCast(index));
 }
 
@@ -204,9 +206,9 @@ fn put(out: []Placed, n: usize, p: Placed) usize {
     return n + 1;
 }
 
-pub fn add(sorted: *Sorted, game: *const Game, body: art.Sprite, feet_key: f32) void {
+pub fn add(sorted: *Sorted, game: *const Game, body: engine.frame.Sprite, feet_key: f32) void {
     if (game.player.form != .vampire) return;
-    const face = art.vampire.face_of(body.cell) orelse return;
+    const face = art_vampire.face_of(body.cell) orelse return;
     const night = lighting.is_night(game.hour());
     var buf: [max_sprites]Placed = undefined;
     const n = place(face, body.cell, glows(game), night, pulse_step(game.tick), &buf);
@@ -218,7 +220,9 @@ pub fn add(sorted: *Sorted, game: *const Game, body: art.Sprite, feet_key: f32) 
 
 fn count_unlit(sorted: *const Sorted) usize {
     var n: usize = 0;
-    for (sorted.items[0..sorted.n]) |k| n += @intFromBool(@as(art.Size, @bitCast(k.s.size)).unlit);
+    for (sorted.items[0..sorted.n]) |k| n += @intFromBool(
+        @as(engine.frame.Size, @bitCast(k.s.size)).unlit,
+    );
     return n;
 }
 
@@ -228,7 +232,7 @@ test "every form, node and hour: the face on any vampire, its glows with red_eye
     g.player.form = .vampire;
     const body = g.player.drawn(g.player.sprite_at(0));
     var buf: [max_sprites]Placed = undefined;
-    const face_px = place(art.vampire.face_of(body.cell).?, body.cell, false, false, 0, &buf);
+    const face_px = place(art_vampire.face_of(body.cell).?, body.cell, false, false, 0, &buf);
     for (std.enums.values(Player.FormId)) |form| {
         for ([_]bool{ false, true }) |owned| {
             var counts: [2]usize = undefined;
@@ -253,17 +257,17 @@ test "every form, node and hour: the face on any vampire, its glows with red_eye
 
 test "a face dot lands on its pixel, mirrored with the body facing left" {
     const t = std.testing;
-    const face = art.vampire.face_of(art.cell(64, 136)).?;
+    const face = art_vampire.face_of(engine.cell.at(64, 136)).?;
     const e = face.eyes[0];
-    const right = art.sprite(100, 200, art.cell(64, 136), 2, 3);
-    var flipped: art.Cell = @bitCast(art.cell(64, 136));
+    const right = engine.cell.sprite(100, 200, engine.cell.at(64, 136), 2, 3);
+    var flipped: engine.frame.Cell = @bitCast(engine.cell.at(64, 136));
     flipped.flip = true;
-    const left = art.sprite(100, 200, @bitCast(flipped), 2, 3);
+    const left = engine.cell.sprite(100, 200, @bitCast(flipped), 2, 3);
     const o = particles.origin;
     const at_right = dot(right, .{ e[0], e[1] }, .red);
     const at_left = dot(left, .{ e[0], e[1] }, .red);
     try t.expectEqual(right.x + @as(f32, @floatFromInt(e[0])), at_right.x + o[0]);
-    const w: f32 = @floatFromInt(art.vampire.cell_px[0]);
+    const w: f32 = @floatFromInt(art_vampire.cell_px[0]);
     try t.expectEqual(left.x + w - 1 - @as(f32, @floatFromInt(e[0])), at_left.x + o[0]);
     try t.expectEqual(right.y + @as(f32, @floatFromInt(e[1])), at_right.y + o[1]);
 }
@@ -271,17 +275,17 @@ test "a face dot lands on its pixel, mirrored with the body facing left" {
 test "a dot cell's pixel is its color, for every color a face or glow draws" {
     const o = particles.origin;
     for ([_]Color{ .ink, .wine, .navy, .red, .pink, .sky, .snow }) |color| {
-        const c: art.Cell = @bitCast(particles.shape_cell(.dot, color, false));
-        const x = @as(usize, c.tx) * art.tile_px + @as(usize, @intFromFloat(o[0]));
-        const y = @as(usize, c.ty) * art.tile_px + @as(usize, @intFromFloat(o[1]));
-        try std.testing.expectEqual(@as(u8, @backingInt(color)), art.pixel(x, y));
+        const c: engine.frame.Cell = @bitCast(particles.shape_cell(.dot, color, false));
+        const x = @as(usize, c.tx) * engine.frame.tile_px + @as(usize, @intFromFloat(o[0]));
+        const y = @as(usize, c.ty) * engine.frame.tile_px + @as(usize, @intFromFloat(o[1]));
+        try std.testing.expectEqual(@as(u8, @backingInt(color)), art_sheet.pixel(x, y));
     }
 }
 
 test "the anchors: half a px between the eyes facing down or up, on the eye sideways" {
     for (0..3 * 32) |tx| {
-        const cell = art.cell(@intCast(tx), 136);
-        const face = art.vampire.face_of(cell) orelse continue;
+        const cell = engine.cell.at(@intCast(tx), 136);
+        const face = art_vampire.face_of(cell) orelse continue;
         const right = tx >= 64;
         try std.testing.expectEqual(right, kind_of(face) == .side);
     }
@@ -289,9 +293,9 @@ test "the anchors: half a px between the eyes facing down or up, on the eye side
 
 // every look cell of the band (facing down, up and sideways; idle, walk, hurt and its flash)
 fn look_cell(tx: usize, flip: bool) ?struct { bits: u32, face: Face } {
-    var c: art.Cell = @bitCast(art.cell(@intCast(tx), 136));
+    var c: engine.frame.Cell = @bitCast(engine.cell.at(@intCast(tx), 136));
     c.flip = flip;
-    const face = art.vampire.face_of(@bitCast(c)) orelse return null;
+    const face = art_vampire.face_of(@bitCast(c)) orelse return null;
     return .{ .bits = @bitCast(c), .face = face };
 }
 

@@ -1,7 +1,6 @@
 //! the raised pixels of the placed stamps as terrain blocks, and the y sort of the props
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const grid = @import("grid.zig");
 const types = @import("types.zig");
 
@@ -23,7 +22,10 @@ pub fn coarse_profile(col: []u8) void {
     for (col) |*c| c.* = c.* / coarse_step * coarse_step;
 }
 
-pub fn terrain_blocks(world: *const Overworld, out: *[max_blocks]art.Sprite) []art.Sprite {
+pub fn terrain_blocks(
+    world: *const Overworld,
+    out: *[max_blocks]engine.frame.Sprite,
+) []engine.frame.Sprite {
     var n: usize = 0;
     for (world.stamps, 0..) |p, index| {
         const coarse = world.coarse(index);
@@ -69,7 +71,7 @@ const max_stamp_rows = 256;
 fn column_heights(heights: []u8, sx: u32, sy: u32) void {
     for (0..heights.len) |row| {
         const j: u32 = @intCast(row);
-        const e = art.elevation(sx, sy + j);
+        const e = art_sheet.elevation(sx, sy + j);
         if (e == 0 or j + e >= heights.len) continue;
         heights[j + e] = @max(heights[j + e], @as(u8, @intCast(e)));
     }
@@ -81,7 +83,7 @@ fn column_heights(heights: []u8, sx: u32, sy: u32) void {
     }
 }
 
-fn emit_column(out: []art.Sprite, heights: []const u8, x0: i32, y0: i32, cols: u32) usize {
+fn emit_column(out: []engine.frame.Sprite, heights: []const u8, x0: i32, y0: i32, cols: u32) usize {
     var n: usize = 0;
     var r: usize = 0;
     while (r < heights.len and n < out.len) {
@@ -91,7 +93,7 @@ fn emit_column(out: []art.Sprite, heights: []const u8, x0: i32, y0: i32, cols: u
         if (top > 0) {
             const y = y0 + @as(i32, @intCast(r));
             const size = .{ @as(u12, @intCast(cols)), @as(u12, @intCast(end - r)) };
-            out[n] = art.block(@floatFromInt(x0), @floatFromInt(y), size[0], size[1], top);
+            out[n] = engine.cell.block(@floatFromInt(x0), @floatFromInt(y), size[0], size[1], top);
             n += 1;
         }
         r = end;
@@ -101,3 +103,5 @@ fn emit_column(out: []art.Sprite, heights: []const u8, x0: i32, y0: i32, cols: u
 
 pub const bottom = @import("engine").cull.bottom;
 pub const sort_by_bottom = @import("engine").cull.sort_by_bottom;
+const art_sheet = @import("../../art/base/sheet.zig");
+const engine = @import("engine");

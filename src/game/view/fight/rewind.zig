@@ -1,13 +1,14 @@
 //! Homesick's rewind line: the trail traced home in bright pixels on the ground, then fading
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
-const Rewind = @import("../../player/cards/Homesick/Rewind.zig");
-const Homesick = @import("../../player/cards/Homesick.zig");
+const Rewind = @import("../../cards/Homesick/Rewind.zig");
+const Homesick = @import("../../cards/Homesick.zig");
 const Sorted = @import("../Sorted.zig");
 const kite = @import("../mobs/kite.zig");
+const art_sheet = @import("../../art/base/sheet.zig");
+const engine = @import("engine");
 
 const C = palette.Color;
 const Shape = particles.Shape;
@@ -26,7 +27,7 @@ comptime {
 }
 
 pub fn add(sorted: *Sorted, r: *const Rewind, draw_t: f32) void {
-    var out: [max_sprites]art.Sprite = undefined;
+    var out: [max_sprites]engine.frame.Sprite = undefined;
     for (sprites(r, draw_t, &out)) |s| sorted.add_ground(s);
 }
 
@@ -34,7 +35,11 @@ const Tone = struct { core: C, glow: ?C };
 
 // the core one px wide, its glow beside it (under a flat run, right of a steep one), drawn
 // first so the core lies over it
-fn sprites(r: *const Rewind, draw_t: f32, out: *[max_sprites]art.Sprite) []const art.Sprite {
+fn sprites(
+    r: *const Rewind,
+    draw_t: f32,
+    out: *[max_sprites]engine.frame.Sprite,
+) []const engine.frame.Sprite {
     var points: Rewind.Line = undefined;
     const line = r.line(&points, draw_t);
     if (line.len == 0) return out[0..0];
@@ -133,11 +138,11 @@ fn cover(pair: []const Px) Cover {
     return .{ .shape = shape, .origin = .{ @min(a[0], b[0]), @max(a[1], b[1]) } };
 }
 
-fn at(p: Px, cell: u32) art.Sprite {
+fn at(p: Px, cell: u32) engine.frame.Sprite {
     const o = particles.origin;
     const x = @as(f32, @floatFromInt(p[0])) - o[0];
     const y = @as(f32, @floatFromInt(p[1])) - o[1];
-    return art.flat(art.sprite(x, y, cell, 1, 1));
+    return engine.cell.flat(engine.cell.sprite(x, y, cell, 1, 1));
 }
 
 // the px each 2 px shape draws, off its origin px
@@ -188,12 +193,12 @@ test "a trail longer than the budget keeps the px nearest the head" {
 test "the sheet draws each 2 px shape's px where covers says, nothing else" {
     const t = std.testing;
     for (covers) |c| {
-        const cell: art.Cell = @bitCast(particles.shape_cell(c[0], .snow, false));
-        const x0 = @as(usize, cell.tx) * art.tile_px;
-        const y0 = @as(usize, cell.ty) * art.tile_px;
+        const cell: engine.frame.Cell = @bitCast(particles.shape_cell(c[0], .snow, false));
+        const x0 = @as(usize, cell.tx) * engine.frame.tile_px;
+        const y0 = @as(usize, cell.ty) * engine.frame.tile_px;
         var lit: usize = 0;
-        for (0..art.tile_px) |y| for (0..art.tile_px) |x| {
-            if (art.pixel(x0 + x, y0 + y) == 0) continue;
+        for (0..engine.frame.tile_px) |y| for (0..engine.frame.tile_px) |x| {
+            if (art_sheet.pixel(x0 + x, y0 + y) == 0) continue;
             lit += 1;
             const ox: i32 = @intFromFloat(particles.origin[0]);
             const oy: i32 = @intFromFloat(particles.origin[1]);
@@ -224,7 +229,7 @@ test "every neighbor pair gets the shape that draws exactly those two px" {
 test "the sprites: a shape a pair and its glow, the head's star while tracing, gone once faded" {
     const t = std.testing;
     var r = begun(&.{ .{ 0, 0 }, .{ 40, 0 } });
-    var out: [max_sprites]art.Sprite = undefined;
+    var out: [max_sprites]engine.frame.Sprite = undefined;
     try t.expectEqual(@as(usize, 0), sprites(&r, 1, &out).len);
     // 41 px from 40 back to 0
     const pairs = (41 + 1) / 2;
@@ -245,6 +250,6 @@ test "the most px make no more sprites than the budget" {
     const t = std.testing;
     var r = begun(&.{ .{ 0, 0 }, .{ 37, 300 } });
     while (!r.landed()) r.step();
-    var out: [max_sprites]art.Sprite = undefined;
+    var out: [max_sprites]engine.frame.Sprite = undefined;
     try t.expectEqual(@as(usize, max_sprites), sprites(&r, 1, &out).len + 2);
 }

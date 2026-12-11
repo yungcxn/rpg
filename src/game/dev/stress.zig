@@ -1,7 +1,8 @@
 //! the stress load (ctl stress): extra sprites and lights spread over the view, for perf runs
 
 const std = @import("std");
-const art = @import("../art/art.zig");
+const art_ground = @import("../art/ground.zig");
+const engine = @import("engine");
 
 pub const Stress = struct {
     sprites: u32 = 0,
@@ -14,7 +15,12 @@ const light_color = 0x604830;
 const walk = [2]f32{ 97, 61 };
 
 /// `count` sunflowers on an 8 px grid over the view
-pub fn sprites(out: []art.Sprite, count: u32, cam: [2]f32, view: [2]f32) []art.Sprite {
+pub fn sprites(
+    out: []engine.frame.Sprite,
+    count: u32,
+    cam: [2]f32,
+    view: [2]f32,
+) []engine.frame.Sprite {
     var n: usize = 0;
     const cols: u32 = @max(1, @as(u32, @intFromFloat(view[0])) / spacing);
     for (0..count) |i| {
@@ -22,14 +28,20 @@ pub fn sprites(out: []art.Sprite, count: u32, cam: [2]f32, view: [2]f32) []art.S
         const index: u32 = @intCast(i);
         const x: f32 = @floatFromInt(index % cols * spacing);
         const y: f32 = @floatFromInt(index / cols * spacing);
-        out[n] = art.sprite(cam[0] + x, cam[1] + @mod(y, view[1]), art.props.sunflower, 1, 2);
+        out[n] = engine.cell.sprite(
+            cam[0] + x,
+            cam[1] + @mod(y, view[1]),
+            art_ground.props.sunflower,
+            1,
+            2,
+        );
         n += 1;
     }
     return out[0..n];
 }
 
 /// `count` lights walked over the view after the frame's own, up to the cap
-pub fn lights(out: []art.Light, count: u32, cam: [2]f32, view: [2]f32) usize {
+pub fn lights(out: []engine.frame.Light, count: u32, cam: [2]f32, view: [2]f32) usize {
     var n: usize = 0;
     for (0..count) |i| {
         if (n == out.len) break;
@@ -52,16 +64,16 @@ test "stress sprites go before the hud, stress lights fill up to the cap" {
     const g = Game.init(&overworld.baked);
     const view = [2]f32{ 427, 180 };
     const cam = scene.camera(scene.focus(&g, .{}), view);
-    var sbuf: [2048]art.Sprite = undefined;
-    var load_buf: [100]art.Sprite = undefined;
+    var sbuf: [2048]engine.frame.Sprite = undefined;
+    var load_buf: [100]engine.frame.Sprite = undefined;
     const plain = scene.sprites(&sbuf, &g, .{}, cam, view, &.{}, &.{}).len;
     const load = sprites(&load_buf, 100, cam, view);
     const loaded = scene.sprites(&sbuf, &g, .{}, cam, view, &.{}, load);
     try std.testing.expectEqual(plain + 100, loaded.len);
-    const last: art.Size = @bitCast(loaded[loaded.len - 1].size);
+    const last: engine.frame.Size = @bitCast(loaded[loaded.len - 1].size);
     try std.testing.expect(last.screen);
-    var lbuf: [art.max_lights]art.Light = undefined;
+    var lbuf: [engine.frame.max_lights]engine.frame.Light = undefined;
     const own = scene.lights(&lbuf, &g, .{}, cam, view);
     const more = lights(lbuf[own.len..], 99, cam, view);
-    try std.testing.expectEqual(art.max_lights, own.len + more);
+    try std.testing.expectEqual(engine.frame.max_lights, own.len + more);
 }

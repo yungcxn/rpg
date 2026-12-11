@@ -31,7 +31,8 @@ facts of this sheet:
   plus alpha 0. Alpha is 0 or 255, nothing else. The build fails on any other color.
 - Characters: 1x2 tiles, rows of frames, direction order down, up, right, left. Left side
   rolls are the mirrored right roll (flip bit), so side art must be symmetric enough.
-- Catalog of what is used where: src/game/art/art.zig. New art is only live once listed there.
+- Catalog of what is used where: the files of src/game/art/ (a file per actor, props, hud,
+  ground); new art is live once a file names it (art/test_catalog.zig checks each frame).
 - No painted ground shadows: the sun and lights throw them. px lint reports baked ones,
   px unshadow clears them, a px test guards the sprite regions (sprite_regions).
 - Thin art (grass blades, small items) gets flat normal overrides in assets/normals.png,
@@ -113,7 +114,7 @@ normals and height (assets/normals.png):
   Placed stamps then throw block shadows (world.terrain_blocks: per column the height of
   each footprint row) and their tops and faces are lit at their height. Cliffs stay at or
   under max_lift (80, a world test checks). Sprites on a plateau would need a height too.
-- Glow: cells marked glowing in src/game/art/art.zig shine in the colors of
+- Glow: cells marked glowing (engine.cell.glowing) in the art files shine in the colors of
   palette.glowing; light moves colors along palette.ramps.
 - Check with the live tests: tests/ctl/light_fx.txt and look.txt.
 

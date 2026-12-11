@@ -3,7 +3,7 @@
 // the pen and the row breaks over its widths are proven in proofs/Proofs/Wrap.lean
 // (tests/vectors.zig ties the model to this code).
 const std = @import("std");
-const art = @import("../art/art.zig");
+const art_font = @import("../art/font.zig");
 
 pub const Style = enum { plain, bold, cursive };
 pub const gap = 1;
@@ -11,11 +11,11 @@ pub const slant = 2;
 pub const kern = 1;
 pub const wave_rise = 1;
 pub const drop_px = 1;
-pub const space = gap + art.font.space;
+pub const space = gap + art_font.space;
 
 comptime {
-    for (art.font.cursive, art.font.upright) |cursive, upright| {
-        if (cursive > upright + slant + art.font.cursive_lead) {
+    for (art_font.cursive, art_font.upright) |cursive, upright| {
+        if (cursive > upright + slant + art_font.cursive_lead) {
             @compileError("a cursive glyph past slant");
         }
     }
@@ -50,7 +50,7 @@ pub fn toggle(current: Style, marked: Style) Style {
 }
 
 pub fn width(glyph: u8, style: Style) u8 {
-    return if (style == .bold) art.font.bold[glyph] else art.font.upright[glyph];
+    return if (style == .bold) art_font.bold[glyph] else art_font.upright[glyph];
 }
 
 pub fn word_px(word: []const u8, style: *Style) u16 {
@@ -61,7 +61,7 @@ pub fn word_px(word: []const u8, style: *Style) u16 {
             continue;
         }
 
-        const glyph = art.glyph_index(ch) orelse continue;
+        const glyph = art_font.glyph_index(ch) orelse continue;
         _ = pen.put(width(glyph, style.*), style.*);
     }
     return pen.right;
@@ -96,7 +96,7 @@ pub fn check(comptime text: []const u8) void {
                 @compileError("a style run inside another in: " ++ text);
             }
             style = toggle(style, marked);
-        } else if (ch != ' ' and ch != '\n' and art.glyph_index(ch) == null) {
+        } else if (ch != ' ' and ch != '\n' and art_font.glyph_index(ch) == null) {
             @compileError("no glyph for '" ++ [_]u8{ch} ++ "' in: " ++ text);
         }
     }
@@ -115,12 +115,12 @@ test "pen: gaps between glyphs, the cursive lean at a run's end" {
 
 test "words: markers take no px, styles carry over to the next word" {
     var s: Style = .plain;
-    const a = art.glyph_index('a').?;
-    try std.testing.expectEqual(@as(u16, art.font.upright[a]), word_px("a", &s));
-    try std.testing.expectEqual(@as(u16, art.font.bold[a]), word_px("*a", &s));
+    const a = art_font.glyph_index('a').?;
+    try std.testing.expectEqual(@as(u16, art_font.upright[a]), word_px("a", &s));
+    try std.testing.expectEqual(@as(u16, art_font.bold[a]), word_px("*a", &s));
     try std.testing.expectEqual(Style.bold, s);
-    try std.testing.expectEqual(@as(u16, art.font.bold[a]), word_px("a*", &s));
+    try std.testing.expectEqual(@as(u16, art_font.bold[a]), word_px("a*", &s));
     try std.testing.expectEqual(Style.plain, s);
-    const two = 2 * @as(u16, art.font.upright[a]) + space;
+    const two = 2 * @as(u16, art_font.upright[a]) + space;
     try std.testing.expectEqual(two, line_px("a a"));
 }

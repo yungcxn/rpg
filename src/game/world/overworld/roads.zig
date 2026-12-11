@@ -1,7 +1,6 @@
 //! roads and paths over the builder's tiles: the way brush and road lookups
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const grid = @import("grid.zig");
 const Builder = @import("Builder.zig");
 
@@ -10,6 +9,7 @@ const h = grid.h;
 const forest_band = grid.forest_band;
 const Kind = Builder.Kind;
 const bake = @import("bake.zig");
+const art_ground = @import("../../art/ground.zig");
 
 pub fn way(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32) void {
     var y = y0;
@@ -36,7 +36,7 @@ pub fn wide(b: *const Builder, x: i32, y: i32) bool {
     return across_y and across_x;
 }
 
-pub fn quad(b: *const Builder, x: i32, y: i32, dx: i32, dy: i32) art.way.Quad {
+pub fn quad(b: *const Builder, x: i32, y: i32, dx: i32, dy: i32) art_ground.way.Quad {
     const vertical = road_at(b, x, y + dy);
     const horizontal = road_at(b, x + dx, y);
     if (!vertical and !horizontal) return .convex;
@@ -58,16 +58,16 @@ pub fn run(b: *const Builder, x: i32, y: i32, dx: i32, dy: i32) i32 {
 }
 
 pub fn way_cell(b: *const Builder, x: i32, y: i32) u32 {
-    const q = [4]art.way.Quad{
+    const q = [4]art_ground.way.Quad{
         quad(b, x, y, -1, -1), quad(b, x, y, 1, -1), quad(b, x, y, -1, 1), quad(b, x, y, 1, 1),
     };
-    if (std.mem.allEqual(art.way.Quad, &q, .inside)) {
+    if (std.mem.allEqual(art_ground.way.Quad, &q, .inside)) {
         const along_x = run(b, x, y, -1, 0) + run(b, x, y, 1, 0) >=
             run(b, x, y, 0, -1) + run(b, x, y, 0, 1);
-        const middle = if (along_x) &art.way.middle_x else &art.way.middle_y;
+        const middle = if (along_x) &art_ground.way.middle_x else &art_ground.way.middle_y;
         return middle[bake.hash(@intCast(x), @intCast(y)) % middle.len];
     }
-    for (art.way.tiles) |t| if (std.mem.eql(art.way.Quad, &t[0], &q)) return t[1];
+    for (art_ground.way.tiles) |t| if (std.mem.eql(art_ground.way.Quad, &t[0], &q)) return t[1];
     Builder.fail("no way tile for {d},{d}: {any}", .{ x, y, q });
 }
 
@@ -80,12 +80,12 @@ pub fn ground_cell(b: *const Builder, x: i32, y: i32) u32 {
             if (is(b, x + 1, y, .path)) sides |= 2;
             if (is(b, x, y + 1, .path)) sides |= 4;
             if (is(b, x - 1, y, .path)) sides |= 8;
-            return art.path_by_sides[sides];
+            return art_ground.path_by_sides[sides];
         },
         .sand => {
             const row = slice_index(is(b, x, y - 1, .sand), is(b, x, y + 1, .sand));
             const col = slice_index(is(b, x - 1, y, .sand), is(b, x + 1, y, .sand));
-            return art.sand[row][col];
+            return art_ground.sand[row][col];
         },
         .grass => return grass_cell(x, y),
     }
@@ -95,10 +95,10 @@ pub fn ground_cell(b: *const Builder, x: i32, y: i32) u32 {
 // edge, so no meadow grass shows between the trunks
 fn grass_cell(x: i32, y: i32) u32 {
     const floor_top = h - forest_band;
-    if (y == floor_top - 1) return art.ground.floor_edge;
-    if (y < floor_top) return art.ground.grass;
-    const pick = bake.hash(@intCast(x), @intCast(y)) % art.ground.floor.len;
-    return art.ground.floor[pick];
+    if (y == floor_top - 1) return art_ground.floor_edge;
+    if (y < floor_top) return art_ground.grass;
+    const pick = bake.hash(@intCast(x), @intCast(y)) % art_ground.floor.len;
+    return art_ground.floor[pick];
 }
 
 pub fn is(b: *const Builder, x: i32, y: i32, k: Kind) bool {

@@ -1,7 +1,7 @@
 //! Dreck, the never washed knife (kb/design/weapons.txt Dreck): gunk on its cuts, the stuck twist
 
 const std = @import("std");
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
 const Status = @import("../fight/Status.zig");
 const combat = @import("../../fight/combat.zig");

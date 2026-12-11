@@ -1,15 +1,16 @@
 //! tests: the cyborg form and the morph key with the ring in the left hand
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
-const combat = @import("../../fight/combat.zig");
+const combat = @import("../fight/combat.zig");
 const Player = @import("../Player.zig");
+const art_cyborg = @import("../art/forms/cyborg.zig");
+const engine = @import("engine");
 const FormId = Player.FormId;
 const Input = Player.Input;
 const forms = Player.forms;
 
-const overworld = &@import("../../world/overworld.zig").baked;
-const empty: @import("../../world/overworld.zig").Solid = @splat(false);
+const overworld = &@import("../world/overworld.zig").baked;
+const empty: @import("../world/overworld.zig").Solid = @splat(false);
 
 fn run(p: *Player, input: Input, n: usize) void {
     for (0..n) |_| p.update(input, &overworld.solid);
@@ -60,23 +61,23 @@ test "a ring changed mid change, or a push, never turns the change" {
 test "the cyborg draws its own cells in every mode and keeps the morph strip of its change" {
     var p = Player.init(overworld.spawn);
     p.form = .cyborg;
-    for (std.enums.values(art.Dir)) |d| {
+    for (std.enums.values(engine.Strip.Dir)) |d| {
         p.dir = d;
         p.mode = .idle;
-        try std.testing.expectEqual(art.cyborg.look.idle.get(d), p.strip());
+        try std.testing.expectEqual(art_cyborg.look.idle.get(d), p.strip());
         p.mode = .walk;
-        try std.testing.expectEqual(art.cyborg.look.move.get(d), p.strip());
+        try std.testing.expectEqual(art_cyborg.look.move.get(d), p.strip());
         p.mode = .run;
-        try std.testing.expectEqual(art.cyborg.look.run.get(d), p.strip());
+        try std.testing.expectEqual(art_cyborg.look.run.get(d), p.strip());
         p.mode = .roll;
-        try std.testing.expectEqual(art.cyborg.look.roll.get(d), p.strip());
+        try std.testing.expectEqual(art_cyborg.look.roll.get(d), p.strip());
     }
     p.mode = .morph;
     p.morph_to = .human;
-    try std.testing.expectEqual(art.cyborg.morph, p.strip());
+    try std.testing.expectEqual(art_cyborg.morph, p.strip());
     p.form = .human;
     p.morph_to = .cyborg;
-    try std.testing.expectEqual(art.cyborg.morph, p.strip());
+    try std.testing.expectEqual(art_cyborg.morph, p.strip());
 }
 
 test "every mode of every form shows a frame its strip has, the whole dash through" {
@@ -133,7 +134,7 @@ test "afterimages: three behind the cyborg's dash a stride apart, none for the o
 test "the cyborg stands as one tile wide and is drawn on its own 2 by 3 tile cell" {
     var p = Player.init(overworld.spawn);
     p.form = .cyborg;
-    const size: art.Size = @bitCast(p.drawn(p.sprite()).size);
+    const size: engine.frame.Size = @bitCast(p.drawn(p.sprite()).size);
     try std.testing.expectEqual(@as(u8, 2), size.w);
     try std.testing.expectEqual(@as(u8, 3), size.h);
     try std.testing.expectEqual(@as(f32, 0), p.overhang());

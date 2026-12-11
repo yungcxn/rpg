@@ -1,10 +1,10 @@
 //! the banger as a sprite: its frames by what it does, its lamp and flash
-
-const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
 const timings = @import("../timings.zig");
-const Dir = art.Dir;
-const tile_px = art.tile_px;
+const art_banger = @import("../../art/mobs/banger.zig");
+const engine = @import("engine");
+const Dir = engine.Strip.Dir;
+const tile_px = engine.frame.tile_px;
 
 pub const snow_ticks = 20;
 pub const snow_color = 0xd8e8ff;
@@ -17,21 +17,21 @@ const kick_ticks = 8;
 const flicker_ticks = 4;
 
 pub const on_feet = timings.feet_cells(
-    &.{ art.banger.turn_down_right, art.banger.turn_right_up },
-    &.{ art.banger.walk, art.banger.hiss, art.banger.bang, art.banger.shove, art.banger.hurt },
+    &.{ art_banger.turn_down_right, art_banger.turn_right_up },
+    &.{ art_banger.walk, art_banger.hiss, art_banger.bang, art_banger.shove, art_banger.hurt },
 );
 
-pub fn sprite(game: *const Game, i: usize) art.Sprite {
-    const banger_art = art.banger;
+pub fn sprite(game: *const Game, i: usize) engine.frame.Sprite {
+    const banger_art = art_banger;
     const mobs = &game.mobs;
-    const dir = art.facing(mobs.face[i]);
+    const dir = engine.Strip.facing(mobs.face[i]);
     const tick = game.tick;
     const timer = mobs.timer[i];
     const braced = @backingInt(banger_art.Hiss.braced);
     const vent = @backingInt(banger_art.Bang.vent);
     const hissing = mobs.state[i] == .hiss;
     const snow = hissing and timer <= snow_ticks;
-    const anim: art.Strip, const frame: u32 = switch (mobs.state[i]) {
+    const anim: engine.Strip, const frame: u32 = switch (mobs.state[i]) {
         .patrol, .alert, .chase => .{ banger_art.walk.get(dir), tick / timings.walk_ticks },
         .brace => if (mobs.quiet)
             .{ banger_art.bang.get(dir), vent }
@@ -61,12 +61,15 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
     const shiver = hissing and !snow and tick / shiver_ticks % 2 == 1;
     const nudge: f32 = if (shiver) 1 else 0;
     const x = pos[0] + mobs.row(i).size / 2 - banger_art.w * tile_px / 2 + nudge;
-    const cell = art.strip_cell(anim, frame);
-    return art.feet_up(art.sprite(x, pos[1], cell, banger_art.w, 2), banger_art.feet_up);
+    const cell = anim.cell(frame);
+    return engine.cell.feet_up(
+        engine.cell.sprite(x, pos[1], cell, banger_art.w, 2),
+        banger_art.feet_up,
+    );
 }
 
-fn turn(ticks: u16, timer: u16, dir: Dir) struct { art.Strip, u32 } {
-    const banger_art = art.banger;
+fn turn(ticks: u16, timer: u16, dir: Dir) struct { engine.Strip, u32 } {
+    const banger_art = art_banger;
     const step = @min(turn_frames, @as(u32, ticks - timer) * (turn_frames + 1) / ticks);
     if (step == 0) return .{ banger_art.hiss.get(dir), @backingInt(banger_art.Hiss.braced) };
     const frame = step - 1;

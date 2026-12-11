@@ -1,7 +1,6 @@
 //! the clouds over the world: each kind's dithered 8 px patches, musk only to the wolf's nose
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const cells = @import("../../art/clouds.zig");
 const Clouds = @import("../../world/Clouds.zig");
 const Game = @import("../../Game.zig");
@@ -19,7 +18,7 @@ const looks = std.EnumArray(Clouds.Kind, ?cells.Look).init(.{
 // a patch shows from this density on, so a cloud's rim thins out instead of ending square
 const faint = 1.0;
 
-pub fn draw(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
+pub fn draw(out: []engine.frame.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
     const d = &game.clouds;
     const frame: u8 = @intFromFloat(@floor(d.slide / cells.slide_px));
     const wolf = game.player.form == .wolf;
@@ -38,8 +37,8 @@ pub fn draw(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usi
                 if (v < faint) continue;
                 if (n == out.len) return n;
                 const c = cells.patch(look, level_of(v, look.levels), frame);
-                const s = art.sprite(x, y, c, 1, 1);
-                out[n] = tinted(art.flat(s), look.tint);
+                const s = engine.cell.sprite(x, y, c, 1, 1);
+                out[n] = tinted(engine.cell.flat(s), look.tint);
                 n += 1;
             }
         }
@@ -52,25 +51,28 @@ fn level_of(v: f32, levels: u8) u8 {
     return std.math.clamp(l, 1, levels);
 }
 
-fn tinted(s: art.Sprite, color: @import("palette").Color) art.Sprite {
+fn tinted(s: engine.frame.Sprite, color: @import("palette").Color) engine.frame.Sprite {
     var out = s;
-    var size: art.Size = @bitCast(s.size);
+    var size: engine.frame.Size = @bitCast(s.size);
     size.tint = @backingInt(color);
     out.size = @bitCast(size);
     return out;
 }
 
 const overworld = @import("../../world/overworld.zig");
+const engine = @import("engine");
 
-fn drawn(g: *const Game, buf: []art.Sprite) []art.Sprite {
+fn drawn(g: *const Game, buf: []engine.frame.Sprite) []engine.frame.Sprite {
     const at = g.player.feet_middle();
     const view = [2]f32{ 320, 180 };
     return buf[0..draw(buf, g, .{ at[0] - 160, at[1] - 90 }, view)];
 }
 
-fn count_tint(list: []const art.Sprite, color: @import("palette").Color) usize {
+fn count_tint(list: []const engine.frame.Sprite, color: @import("palette").Color) usize {
     var n: usize = 0;
-    for (list) |s| n += @intFromBool(@as(art.Size, @bitCast(s.size)).tint == @backingInt(color));
+    for (list) |s| n += @intFromBool(
+        @as(engine.frame.Size, @bitCast(s.size)).tint == @backingInt(color),
+    );
     return n;
 }
 
@@ -80,7 +82,7 @@ test "each cloud kind draws flat patches in its own tint; scent never, musk only
     g.clouds = .{};
     const me = g.player.feet_middle();
     const open: overworld.Solid = @splat(false);
-    var buf: [1024]art.Sprite = undefined;
+    var buf: [1024]engine.frame.Sprite = undefined;
     for (std.enums.values(Clouds.Kind)) |kind| {
         g.clouds = .{};
         g.clouds.add(&open, kind, .{ me[0] + 32, me[1] }, Clouds.most);
@@ -97,7 +99,7 @@ test "each cloud kind draws flat patches in its own tint; scent never, musk only
         const shown = drawn(&g, &buf);
         try t.expect(shown.len >= 4);
         try t.expectEqual(shown.len, count_tint(shown, look.tint));
-        for (shown) |s| try t.expect(@as(art.Size, @bitCast(s.size)).flat);
+        for (shown) |s| try t.expect(@as(engine.frame.Size, @bitCast(s.size)).flat);
     }
 }
 

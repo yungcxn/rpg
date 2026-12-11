@@ -4,8 +4,7 @@
 const std = @import("std");
 const combat = @import("../../fight/combat.zig");
 const reach = combat.reach;
-const Dir = @import("engine").strip.Dir;
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
 const Particles = @import("../world/Particles.zig");
 const Knocks = @import("Knocks.zig");
@@ -17,7 +16,7 @@ const Wellchain = @import("Wellchain.zig");
 const Reach = @This();
 
 // the light mobs the rake has caught this round
-caught: mob.Set = .empty,
+caught: Mobs.Set = .empty,
 
 /// the rake strikes by the slice it passes this tick, as wide as the blade level's ring; every
 /// other blow keeps its box
@@ -103,7 +102,7 @@ fn hold_off(game: *Game, i: usize) void {
     const want = game.player.spec().reach - reach.bay_short;
     const px = want - Wellchain.out_to(game, game.mobs.body_of(i));
     if (px <= 0) return;
-    Knocks.hurl(game, i, way, mob.push_for(px), harm_of(game));
+    Knocks.hurl(game, i, way, Mobs.push_for(px), harm_of(game));
 }
 
 // out of the run's way to the side it stands on, leaning ahead; with Black sheep (the level 3
@@ -188,7 +187,7 @@ const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
 const util = @import("../test_util.zig");
 
-fn reach_at(kind: mob.Kind, dx: f32, level: u2) Game {
+fn reach_at(kind: Mobs.Kind, dx: f32, level: u2) Game {
     var g = Game.init_plain(&overworld.baked);
     g.mobs.kind[0] = kind;
     _ = util.mob_target(&g, dx);
@@ -246,7 +245,7 @@ test "reach: a tap jabs, light held levels and runs while stamina lasts, let go 
 }
 
 test "reach: the run throws a light mob aside and passes, a heavy one is only struck" {
-    for ([_]mob.Kind{ .grazer, .banger }, [_]bool{ true, false }) |kind, thrown| {
+    for ([_]Mobs.Kind{ .grazer, .banger }, [_]bool{ true, false }) |kind, thrown| {
         for ([_]u2{ 1, 3 }) |level| {
             var g = reach_at(kind, 40, level);
             const home = g.mobs.middle(0);
@@ -276,7 +275,7 @@ fn ring(level: u2) Game {
     var g = reach_at(.grazer, 0, level);
     const at = g.mobs.middle(0);
     const places = [_]@Vector(2, f32){ .{ -28, 0 }, .{ 0, -26 }, .{ 4, 28 }, .{ -20, -20 } };
-    const kinds = [_]mob.Kind{ .grazer, .collie, .grazer, .banger };
+    const kinds = [_]Mobs.Kind{ .grazer, .collie, .grazer, .banger };
     var homes: [places.len][2]f32 = undefined;
     for (places, &homes) |p, *h| h.* = at + p;
     g.mobs = .init(&homes, &kinds);
@@ -319,6 +318,7 @@ test "reach: the raking body turns through every facing once, then hops up and l
     hold(&g, .heavy, combat.charge_full + 4, 1);
     const s = combat.spec(.reach, .charged);
     while (g.player.mode_ticks < s.windup) g.step(.empty);
+    const Dir = @import("engine").Strip.Dir;
     var seen: [5]Dir = undefined;
     var turns: usize = 0;
     var highest: f32 = 0;

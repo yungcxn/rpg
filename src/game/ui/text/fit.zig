@@ -1,32 +1,36 @@
 //! the one fit and align routine every text box goes through; an overflow is a compile error
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const text = @import("../text.zig");
 const dialogue = @import("../dialogue.zig");
+const art_font = @import("../../art/font.zig");
+const art_hud = @import("../../art/hud.zig");
+const art_ink = @import("../../art/base/ink.zig");
+const art_sheet = @import("../../art/base/sheet.zig");
+const engine = @import("engine");
 
-const tile_px = art.tile_px;
-const glyph_count = art.font.chars.len;
+const tile_px = engine.frame.tile_px;
+const glyph_count = art_font.chars.len;
 
 pub const margin = 1;
 pub const Align = enum { left, center, right };
 
 pub const Look = struct {
-    plain: art.font.Face = .plain,
-    bold: art.font.Face = .bold,
+    plain: art_font.Face = .plain,
+    bold: art_font.Face = .bold,
     drop: bool = false,
-    line: u8 = art.font.line,
+    line: u8 = art_font.line,
 };
 
 const Inked = struct { x0: u8, x1: u8, y0: u8, y1: u8 };
 
 const inked = blk: {
     @setEvalBranchQuota(100_000);
-    var table: std.EnumArray(art.font.Face, [glyph_count]Inked) = .initUndefined();
-    for (std.enums.values(art.font.Face)) |face| {
+    var table: std.EnumArray(art_font.Face, [glyph_count]Inked) = .initUndefined();
+    for (std.enums.values(art_font.Face)) |face| {
         var row: [glyph_count]Inked = undefined;
         for (&row, 0..) |*box, i| {
-            const t = art.ink.tile(i, art.font.rows.get(face));
+            const t = art_ink.tile(i, art_font.rows.get(face));
             box.* = .{ .x0 = t.x0, .x1 = t.x1, .y0 = t.y0, .y1 = t.y1 };
         }
         table.set(face, row);
@@ -60,7 +64,7 @@ pub const Extent = struct {
     }
 };
 
-fn faces_of(style: text.Style, look: Look) [2]?art.font.Face {
+fn faces_of(style: text.Style, look: Look) [2]?art_font.Face {
     return switch (style) {
         .plain => .{ look.plain, null },
         .bold => .{ look.bold, if (look.bold == .bold) .gild else null },
@@ -89,10 +93,10 @@ pub fn extent(block: []const u8, look: Look) Extent {
             continue;
         }
 
-        const glyph = art.glyph_index(ch) orelse continue;
+        const glyph = art_font.glyph_index(ch) orelse continue;
         const plain_gild = style == .plain and look.plain == .gild;
         const put = pen.put(text.width(glyph, if (plain_gild) .bold else style), style);
-        const lead: i32 = if (style == .cursive) art.font.cursive_lead else 0;
+        const lead: i32 = if (style == .cursive) art_font.cursive_lead else 0;
         const x = word_x + put - lead;
         const y = row * look.line;
         const rise: i32 = if (style == .cursive) text.wave_rise else 0;
@@ -113,7 +117,7 @@ fn bleed(look: Look, used: std.EnumSet(text.Style)) struct { left: i32, right: i
     var right: i32 = 0;
     for (std.enums.values(text.Style)) |style| {
         if (!used.contains(style)) continue;
-        const lead: i32 = if (style == .cursive) art.font.cursive_lead else 0;
+        const lead: i32 = if (style == .cursive) art_font.cursive_lead else 0;
         const lean: i32 = if (style == .cursive) text.slant else 0;
         const plain_gild = style == .plain and look.plain == .gild;
         for (0..glyph_count) |glyph| {
@@ -303,8 +307,8 @@ pub const Rect = struct { x: u16, y: u16, w: u16, h: u16 };
 pub const Atlas = enum { sheet, menu };
 
 fn atlas_pixel(comptime atlas: Atlas, x: usize, y: usize) u8 {
-    if (atlas == .sheet) return art.pixel(x, y);
-    return art.menu_pixel(x, y);
+    if (atlas == .sheet) return art_sheet.pixel(x, y);
+    return art_sheet.menu_pixel(x, y);
 }
 
 pub fn runs_around(pixels: anytype, seed_x: usize, seed_y: usize) Rect {
@@ -336,7 +340,7 @@ pub fn flat_rect(
     comptime seed_y: u16,
 ) Rect {
     @setEvalBranchQuota(1_000_000);
-    const origin: art.Cell = @bitCast(cell);
+    const origin: engine.frame.Cell = @bitCast(cell);
     const Pixels = struct {
         left: usize,
         top: usize,
@@ -352,13 +356,13 @@ pub fn flat_rect(
     return runs_around(pixels, seed_x, seed_y);
 }
 
-pub fn px_bounds(s: art.Sprite) [4]f32 {
-    const at: art.Cell = @bitCast(s.cell);
+pub fn px_bounds(s: engine.frame.Sprite) [4]f32 {
+    const at: engine.frame.Cell = @bitCast(s.cell);
     var b = [4]f32{ tile_px, tile_px, 0, 0 };
     for (0..tile_px) |y| for (0..tile_px) |x| {
         const left = @as(usize, at.tx) * tile_px;
         const top = @as(usize, at.ty) * tile_px;
-        if (art.pixel(left + x, top + y) == 0) continue;
+        if (art_sheet.pixel(left + x, top + y) == 0) continue;
         const fx: f32 = @floatFromInt(x);
         const fy: f32 = @floatFromInt(y);
         b = .{ @min(b[0], fx), @min(b[1], fy), @max(b[2], fx + 1), @max(b[3], fy + 1) };
@@ -367,7 +371,7 @@ pub fn px_bounds(s: art.Sprite) [4]f32 {
 }
 
 test "extent: a shadow face reaches one px past the pen, a dark one does not" {
-    const a = art.glyph_index('A').?;
+    const a = art_font.glyph_index('A').?;
     const pen: i32 = text.width(a, .plain);
     try std.testing.expectEqual(pen + 1, extent("A", .{}).right);
     try std.testing.expectEqual(pen, extent("A", .{ .plain = .dark }).right);
@@ -430,7 +434,7 @@ test "wrap: rows within the box by the proven rows, a long word or too many rows
 }
 
 test "flat_rect: the run of one color around a seed, in sprite px" {
-    const P = art.plate;
+    const P = art_hud.plate;
     const left = comptime flat_rect(.sheet, P.middle[0][0], 15, 8);
     try std.testing.expectEqual(@as(u16, 5), left.x);
 }

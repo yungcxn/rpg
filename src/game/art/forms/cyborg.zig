@@ -2,12 +2,8 @@
 
 const std = @import("std");
 
-const strip_file = @import("engine").strip;
+const Strip = @import("engine").Strip;
 
-const Dir = strip_file.Dir;
-const Strip = strip_file.Strip;
-const Strips = strip_file.Strips;
-const Look = strip_file.Look;
 const Cell = @import("engine").frame.Cell;
 
 pub const dash_frames = 4;
@@ -29,10 +25,10 @@ fn part_at(part: Part) struct { tx: u8, frames: u8, w: u8 } {
     };
 }
 
-fn body(part: Part) Strips {
+fn body(part: Part) Strip.Strips {
     const at = part_at(part);
-    var out: Strips = undefined;
-    for (std.enums.values(Dir)) |d| {
+    var out: Strip.Strips = undefined;
+    for (std.enums.values(Strip.Dir)) |d| {
         const block: u8 = switch (d) {
             .down => 0,
             .up => 1,
@@ -50,7 +46,7 @@ fn body(part: Part) Strips {
     return out;
 }
 
-pub const look: Look = .{
+pub const look: Strip.Look = .{
     .idle = body(.idle),
     .move = body(.move),
     .run = body(.move),
@@ -69,7 +65,7 @@ pub const afterimage_w = dash_w;
 const afterimage_row = band_row + cell_h;
 const afterimage_ages = 3;
 
-pub fn afterimage(d: Dir, age: usize) u32 {
+pub fn afterimage(d: Strip.Dir, age: usize) u32 {
     const block: u8 = switch (d) {
         .down => 0,
         .up => 1,
@@ -82,7 +78,7 @@ pub fn afterimage(d: Dir, age: usize) u32 {
 
 test "afterimages: each age and facing has its own cell under the band, left mirrors right" {
     var seen: [afterimage_ages * 3]bool = @splat(false);
-    for (0..afterimage_ages) |age| for ([_]Dir{ .down, .up, .right }) |d| {
+    for (0..afterimage_ages) |age| for ([_]Strip.Dir{ .down, .up, .right }) |d| {
         const c: Cell = @bitCast(afterimage(d, age));
         const end = afterimage_ages * 3 * afterimage_w;
         try std.testing.expect(c.ty == afterimage_row and c.tx + afterimage_w <= end);
@@ -95,10 +91,10 @@ test "afterimages: each age and facing has its own cell under the band, left mir
 }
 
 test "the cyborg's band stays inside the sheet's free rows and no strip overlaps another" {
-    const strips = [_]Strips{ look.idle, look.move, look.roll, look.hurt, look.hurt_flash };
+    const strips = [_]Strip.Strips{ look.idle, look.move, look.roll, look.hurt, look.hurt_flash };
     var rects: [strips.len * 3 + 1][4]usize = undefined;
     var n: usize = 0;
-    for (strips) |group| for ([_]Dir{ .down, .up, .right }) |d| {
+    for (strips) |group| for ([_]Strip.Dir{ .down, .up, .right }) |d| {
         const s = group.get(d);
         rects[n] = .{ s.tx, s.ty, s.frames * s.w, s.h };
         n += 1;

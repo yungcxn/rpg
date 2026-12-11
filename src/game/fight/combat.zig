@@ -24,7 +24,7 @@ pub const cyborg = @import("forms/cyborg.zig");
 // the scrolls (found, `in_hand` in all), then the forms' own, then the found classes not yet
 // in the bag (after the others so no index the bag, the hud or the blade art keep shifts)
 // the classes in order; a class's kind and whether the bag holds it (Class) derive every list
-// below, and its blade art row comes by name (view: Player/look.zig)
+// below, and its blade art row comes by name (view: player/look.zig)
 pub const Weapon = enum(u8) {
     hedgecutter,
     bridgebreaker,
@@ -195,7 +195,7 @@ pub const Motion = enum(u8) {
     claw,
     pounce,
     howl,
-    // drawn by the class lanes; until then each borrows a Hedgecutter pose (player/Player/Pose.zig)
+    // drawn by the class lanes; until then each borrows a Hedgecutter pose (player/Pose.zig)
     back_cut,
     turn,
     long_lunge,
@@ -244,7 +244,7 @@ pub const Motion = enum(u8) {
     punch,
 };
 
-pub const Smear = @import("engine").strip.Smear;
+pub const Smear = @import("engine").Strip.Smear;
 
 /// the move fields only some classes use: Dreck's and Reach's held and stuck moves, Reach's
 /// stance, run, let go and hop back, the shock rings, the cyborg's lance

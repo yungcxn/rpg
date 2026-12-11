@@ -1,14 +1,17 @@
 //! the overworld under construction: a stamp board of tiles, props and interactables
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
-const item_kind = @import("../../player/item_kind.zig");
+const item_kind = @import("../../items.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const kinds = @import("../../entities/mobs/kinds.zig").kinds;
 const grid = @import("grid.zig");
 const types = @import("types.zig");
 const interactables = @import("../../entities/interactables.zig");
 const objects = @import("../../entities/objects.zig");
+const art_ground = @import("../../art/ground.zig");
+const art_props = @import("../../art/props.zig");
+const art_sheet = @import("../../art/base/sheet.zig");
+const engine = @import("engine");
 const Interactable = interactables.Interactable;
 const Object = objects.Object;
 
@@ -37,10 +40,10 @@ const max_hazards = 64;
 pub const Kind = enum(u8) { grass, path, sand };
 
 kind: [h][w]Kind = @splat(@splat(.grass)),
-over: [h][w]u32 = @splat(@splat(art.empty)),
+over: [h][w]u32 = @splat(@splat(engine.cell.empty)),
 solid: [h][w]bool = @splat(@splat(false)),
 low: [h][w]bool = @splat(@splat(false)),
-props: [max_props]art.Sprite = undefined,
+props: [max_props]engine.frame.Sprite = undefined,
 n_props: usize = 0,
 stamps: [max_stamps]Placed = undefined,
 n_stamps: usize = 0,
@@ -73,7 +76,7 @@ heart_piece_tile: [max_heart_pieces][2]i32 = undefined,
 n_heart_pieces: usize = 0,
 cliff: [h][w]bool = @splat(@splat(false)),
 relic: [h][w]bool = @splat(@splat(false)),
-tall: [h][w]art.flora.Plant = @splat(@splat(.none)),
+tall: [h][w]art_ground.flora.Plant = @splat(@splat(.none)),
 
 /// a broken map: the world tool's run fails with the message, so the build does
 pub fn fail(comptime fmt: []const u8, args: anytype) noreturn {
@@ -89,7 +92,7 @@ pub fn require_free(b: *Builder, x: i32, y: i32) void {
     if (x < 0 or y < 0 or x >= w or y >= h) return;
     const ux: usize = @intCast(x);
     const uy: usize = @intCast(y);
-    if (b.kind[uy][ux] != .grass or b.solid[uy][ux] or b.over[uy][ux] != art.empty)
+    if (b.kind[uy][ux] != .grass or b.solid[uy][ux] or b.over[uy][ux] != engine.cell.empty)
         fail("tile {d},{d} is taken", .{ x, y });
 }
 
@@ -114,20 +117,20 @@ pub fn area(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, k: Kind) void {
     }
 }
 
-pub fn stamp(b: *Builder, comptime s: art.Stamp, x: i32, y: i32) void {
+pub fn stamp(b: *Builder, comptime s: art_ground.Stamp, x: i32, y: i32) void {
     for (0..s.h) |j| for (0..s.w) |i| {
         const tx = s.tx + i;
         const ty = s.ty + j;
-        if (art.tile_empty(tx, ty)) continue;
+        if (art_sheet.tile_empty(tx, ty)) continue;
         const mx = x + @as(i32, @intCast(i));
         const my = y + @as(i32, @intCast(j));
         b.require_free(mx, my);
-        const pond_water = s.tx == art.stamps.pond.tx and tx == art.pond_water.tx and
-            ty >= art.pond_water.ty_first and ty <= art.pond_water.ty_last;
-        const c = if (pond_water) art.ground.water else art.cell(@intCast(tx), @intCast(ty));
+        const pond_water = s.tx == art_ground.stamps.pond.tx and tx == art_ground.pond_water.tx and
+            ty >= art_ground.pond_water.ty_first and ty <= art_ground.pond_water.ty_last;
+        const c = if (pond_water) art_ground.water else engine.cell.at(@intCast(tx), @intCast(ty));
         b.over[@intCast(my)][@intCast(mx)] = c;
         b.set_solid(mx, my);
-        b.cliff[@intCast(my)][@intCast(mx)] = s.tx != art.stamps.pond.tx;
+        b.cliff[@intCast(my)][@intCast(mx)] = s.tx != art_ground.stamps.pond.tx;
     };
     if (b.n_stamps == max_stamps) fail("too many stamps", .{});
     b.stamps[b.n_stamps] = .{ .stamp = s, .x = x, .y = y };
@@ -136,7 +139,7 @@ pub fn stamp(b: *Builder, comptime s: art.Stamp, x: i32, y: i32) void {
 
 pub fn prop(b: *Builder, x: i32, y: i32, c: u32, sw: u8, sh: u8) void {
     if (b.n_props == max_props) fail("too many props", .{});
-    b.props[b.n_props] = art.sprite(tile_pos(x), tile_pos(y), c, sw, sh);
+    b.props[b.n_props] = engine.cell.sprite(tile_pos(x), tile_pos(y), c, sw, sh);
     b.n_props += 1;
 }
 
@@ -144,7 +147,7 @@ pub fn tree(b: *Builder, x: i32, y: i32) void {
     for (0..2) |i| for (0..4) |j| {
         b.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
     };
-    b.prop(x, y, art.props.tree, 2, 4);
+    b.prop(x, y, art_ground.props.tree, 2, 4);
     b.set_solid(x, y + 3);
     b.set_solid(x + 1, y + 3);
 }
@@ -195,7 +198,7 @@ pub fn lamp_at(b: *Builder, x: i32, foot: i32) void {
     if (b.n_lamps == max_lamps) fail("too many lamps", .{});
     b.require_free(x, foot);
     b.set_low(x, foot);
-    b.prop(x, foot - 2, art.things.lamp, 1, 3);
+    b.prop(x, foot - 2, art_props.things.lamp, 1, 3);
     b.mark_relic(x, foot);
     b.lamp[b.n_lamps] = .{ tile_pos(x) + 8, tile_pos(foot) + tile_px - 1 };
     b.n_lamps += 1;
@@ -205,11 +208,11 @@ pub fn pole_with_cable(b: *Builder, x: i32, foot: i32) void {
     if (b.n_buzz == max_buzz) fail("too many cables", .{});
     b.require_free(x, foot);
     b.set_low(x, foot);
-    b.prop(x, foot - 3, art.things.pole, 1, 4);
+    b.prop(x, foot - 3, art_props.things.pole, 1, 4);
     b.mark_relic(x, foot);
     b.require_free(x + 1, foot);
-    b.prop(x + 1, foot, art.things.cable, 1, 1);
-    b.props[b.n_props - 1] = art.flat(b.props[b.n_props - 1]);
+    b.prop(x + 1, foot, art_props.things.cable, 1, 1);
+    b.props[b.n_props - 1] = engine.cell.flat(b.props[b.n_props - 1]);
     b.hazard_tile(x + 1, foot);
     b.buzz[b.n_buzz] = .{ tile_pos(x + 1) + 8, tile_pos(foot) + 8 };
     b.n_buzz += 1;
@@ -219,7 +222,7 @@ pub fn car(b: *Builder, x: i32, y: i32) void {
     for (0..3) |i| for (0..2) |j| {
         b.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
     };
-    b.prop(x, y, art.things.car, 3, 2);
+    b.prop(x, y, art_props.things.car, 3, 2);
     b.mark_relic(x + 1, y + 1);
     for (0..3) |i| b.set_solid(x + @as(i32, @intCast(i)), y + 1);
 }
@@ -227,14 +230,14 @@ pub fn car(b: *Builder, x: i32, y: i32) void {
 pub fn thorns(b: *Builder, x: i32, y: i32) void {
     b.require_free(x, y);
     b.set_low(x, y);
-    b.prop(x, y, art.things.thorns, 1, 1);
+    b.prop(x, y, art_props.things.thorns, 1, 1);
     b.hazard_tile(x, y);
 }
 
 pub fn mushrooms(b: *Builder, x: i32, y: i32) void {
     b.require_free(x, y);
-    b.prop(x, y, art.things.mushrooms, 1, 1);
-    b.props[b.n_props - 1] = art.flat(b.props[b.n_props - 1]);
+    b.prop(x, y, art_props.things.mushrooms, 1, 1);
+    b.props[b.n_props - 1] = engine.cell.flat(b.props[b.n_props - 1]);
 }
 
 pub fn hazard_tile(b: *Builder, x: i32, y: i32) void {
@@ -275,20 +278,20 @@ pub fn ledge_row(b: *Builder, x0: i32, x1: i32, y: i32) void {
     while (x <= x1) : (x += 1) {
         b.require_free(x, y);
         const piece: usize = if (x == x0) 0 else if (x == x1) 2 else 1;
-        b.over[@intCast(y)][@intCast(x)] = art.objects.ledge[piece];
+        b.over[@intCast(y)][@intCast(x)] = art_props.objects.ledge[piece];
         b.set_low(x, y);
         b.ledge[@intCast(y)][@intCast(x)] = true;
     }
 }
 
 pub fn puddle(b: *Builder, x: i32, y: i32) void {
-    const s = art.stamps.puddle;
+    const s = art_ground.stamps.puddle;
     for (0..s.h) |j| for (0..s.w) |i| {
         const mx = x + @as(i32, @intCast(i));
         const my = y + @as(i32, @intCast(j));
         b.require_free(mx, my);
-        const c = art.cell(@intCast(s.tx + i), @intCast(s.ty + j));
-        b.over[@intCast(my)][@intCast(mx)] = art.shimmering(c);
+        const c = engine.cell.at(@intCast(s.tx + i), @intCast(s.ty + j));
+        b.over[@intCast(my)][@intCast(mx)] = engine.cell.shimmering(c);
         b.shallow[@intCast(my)][@intCast(mx)] = true;
     };
 }
@@ -296,7 +299,7 @@ pub fn puddle(b: *Builder, x: i32, y: i32) void {
 pub fn bridge(b: *Builder, x0: i32, y: i32) void {
     for (0..3) |i| {
         const x = x0 + @as(i32, @intCast(i));
-        b.over[@intCast(y)][@intCast(x)] = art.objects.bridge[i];
+        b.over[@intCast(y)][@intCast(x)] = art_props.objects.bridge[i];
         b.solid[@intCast(y)][@intCast(x)] = false;
         b.wood[@intCast(y)][@intCast(x)] = true;
     }
@@ -313,7 +316,13 @@ pub fn used_2x2(b: *Builder, x: i32, y: i32, c: u32, placed: interactables.Place
     b.interactable(x, y, placed);
 }
 
-pub fn house(b: *Builder, comptime s: art.House, x: i32, y: i32, text: interactables.Text) void {
+pub fn house(
+    b: *Builder,
+    comptime s: art_props.House,
+    x: i32,
+    y: i32,
+    text: interactables.Text,
+) void {
     const x0 = x - s.door;
     const y0 = y - (s.stamp.h - 1);
     b.stamp(s.stamp, x0, y0);
@@ -338,7 +347,7 @@ pub fn fence(b: *Builder, x0: i32, x1: i32, y: i32) void {
         b.require_free(x, y);
         b.set_low(x, y);
         const piece: usize = if (x == x0) 0 else if (x == x1) 2 else 1;
-        b.prop(x, y, art.objects.fence[piece], 1, 1);
+        b.prop(x, y, art_props.objects.fence[piece], 1, 1);
     }
 }
 

@@ -2,14 +2,14 @@
 
 const std = @import("std");
 
-const strip_file = @import("engine").strip;
+const Strip = @import("engine").Strip;
 
-const Dir = strip_file.Dir;
-const Strip = strip_file.Strip;
-const Strips = strip_file.Strips;
-const Look = strip_file.Look;
-
-pub const Cells = struct { look: Look, pounce: Strips, howl: Strips, morph: Strip };
+pub const Cells = struct {
+    look: Strip.Look,
+    pounce: Strip.Strips,
+    howl: Strip.Strips,
+    morph: Strip,
+};
 
 pub const level_count = 3;
 pub const dash_frames = 2;
@@ -51,9 +51,9 @@ fn strip_at(f: Facing, row: u8, part: Part, frames: u8, flip: bool) Strip {
     };
 }
 
-fn body(row: u8, part: Part, frames: u8) Strips {
-    var out: Strips = undefined;
-    for (std.enums.values(Dir)) |d| {
+fn body(row: u8, part: Part, frames: u8) Strip.Strips {
+    var out: Strip.Strips = undefined;
+    for (std.enums.values(Strip.Dir)) |d| {
         const f = switch (d) {
             .down => facings[0],
             .up => facings[1],
@@ -64,9 +64,9 @@ fn body(row: u8, part: Part, frames: u8) Strips {
     return out;
 }
 
-fn pounce_strips(row: u8) Strips {
-    var out: Strips = undefined;
-    for (std.enums.values(Dir)) |d| {
+fn pounce_strips(row: u8) Strip.Strips {
+    var out: Strip.Strips = undefined;
+    for (std.enums.values(Strip.Dir)) |d| {
         const tx: u8 = switch (d) {
             .down => 0,
             .up => 12,
@@ -139,11 +139,12 @@ fn overlaps(a: Rect, b: Rect) bool {
 }
 
 fn all_strips(cells: *const Cells, out: *std.ArrayList(Strip), gpa: std.mem.Allocator) !void {
-    const looks = [_]Strips{
+    const looks = [_]Strip.Strips{
         cells.look.idle, cells.look.move,       cells.look.swing, cells.look.roll,
         cells.look.hurt, cells.look.hurt_flash, cells.pounce,     cells.howl,
     };
-    for (looks) |group| for ([_]Dir{ .down, .up, .right }) |d| try out.append(gpa, group.get(d));
+    const sides = [_]Strip.Dir{ .down, .up, .right };
+    for (looks) |group| for (sides) |d| try out.append(gpa, group.get(d));
     try out.append(gpa, cells.morph);
 }
 
@@ -160,7 +161,7 @@ test "the pick: scariness 0 and 1 are level 1, 2 and 3 their own, nothing above 
 
 test "every level has every action with the same frame counts" {
     const first = levels[0];
-    for (levels) |cells| for (std.enums.values(Dir)) |d| {
+    for (levels) |cells| for (std.enums.values(Strip.Dir)) |d| {
         inline for (.{ "idle", "move", "run", "swing", "roll", "hurt", "hurt_flash" }) |action| {
             const mine = @field(cells.look, action).get(d);
             const base = @field(first.look, action).get(d);

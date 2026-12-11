@@ -4,13 +4,13 @@ const std = @import("std");
 const sim = @import("sim");
 const grade = @import("art").grade;
 const options = @import("test_options");
-const art = sim.art;
-const tile = art.tile_px;
-const sheet_rows = art.sheet.h / tile;
+const engine = @import("engine");
+const tile = engine.frame.tile_px;
+const sheet_rows = sim.art_sheet.colors.h / tile;
 
 const Graded = struct { path: []const u8, score: u8, clipped: u8 };
 
-fn entry(gpa: std.mem.Allocator, path: []const u8, strip: art.Strip) !Graded {
+fn entry(gpa: std.mem.Allocator, path: []const u8, strip: engine.Strip) !Graded {
     return .{
         .path = path,
         .score = try score(gpa, strip),
@@ -18,7 +18,7 @@ fn entry(gpa: std.mem.Allocator, path: []const u8, strip: art.Strip) !Graded {
     };
 }
 
-fn frame_image(gpa: std.mem.Allocator, strip: art.Strip, frame_index: usize) !grade.Grid {
+fn frame_image(gpa: std.mem.Allocator, strip: engine.Strip, frame_index: usize) !grade.Grid {
     const origin_x = (strip.tx + frame_index * strip.w) * tile;
     const origin_y = @as(usize, strip.ty) * tile;
     const width = @as(usize, strip.w) * tile;
@@ -27,12 +27,12 @@ fn frame_image(gpa: std.mem.Allocator, strip: art.Strip, frame_index: usize) !gr
     const height = tiles_high * tile;
     const px = try gpa.alloc(u8, width * height);
     for (0..height) |y| for (0..width) |x| {
-        px[y * width + x] = art.pixel(origin_x + x, origin_y + y);
+        px[y * width + x] = sim.art_sheet.pixel(origin_x + x, origin_y + y);
     };
     return .{ .w = width, .h = height, .px = px };
 }
 
-fn score(gpa: std.mem.Allocator, strip: art.Strip) !u8 {
+fn score(gpa: std.mem.Allocator, strip: engine.Strip) !u8 {
     var issues: std.ArrayList(grade.Issue) = .empty;
     var frames: std.ArrayList(grade.Frame) = .empty;
     var changes: std.ArrayList(grade.Change) = .empty;
@@ -62,34 +62,40 @@ fn walk(
         const v = @field(T, name);
         const V = @TypeOf(v);
         const at = path ++ "." ++ name;
-        if (V == art.Look) {
-            inline for (comptime std.meta.fieldNames(art.Look)) |field| {
-                if (@TypeOf(@field(v, field)) != art.Strips) continue;
-                for (std.enums.values(art.Dir)) |dir| {
+        if (V == engine.Strip.Look) {
+            inline for (comptime std.meta.fieldNames(engine.Strip.Look)) |field| {
+                if (@TypeOf(@field(v, field)) != engine.Strip.Strips) continue;
+                for (std.enums.values(engine.Strip.Dir)) |dir| {
                     const format = at ++ "." ++ field ++ ".{t}";
                     const full_path = try std.fmt.allocPrint(gpa, format, .{dir});
                     try out.append(gpa, try entry(gpa, full_path, @field(v, field).get(dir)));
                 }
             }
-        } else if (V == art.Strip) {
+        } else if (V == engine.Strip) {
             try out.append(gpa, try entry(gpa, at, v));
-        } else if (V == art.Strips) {
-            for (std.enums.values(art.Dir)) |dir| {
+        } else if (V == engine.Strip.Strips) {
+            for (std.enums.values(engine.Strip.Dir)) |dir| {
                 const full_path = try std.fmt.allocPrint(gpa, at ++ ".{t}", .{dir});
                 try out.append(gpa, try entry(gpa, full_path, v.get(dir)));
             }
-        } else if (V == std.enums.EnumArray(art.Arc, art.Strips)) {
-            for (std.enums.values(art.Arc)) |arc| for (std.enums.values(art.Dir)) |dir| {
+        } else if (V == std.enums.EnumArray(engine.Strip.Arc, engine.Strip.Strips)) {
+            for (
+                std.enums.values(
+                    engine.Strip.Arc,
+                ),
+            ) |arc| for (std.enums.values(engine.Strip.Dir)) |dir| {
                 const full_path = try std.fmt.allocPrint(gpa, at ++ ".{t}.{t}", .{ arc, dir });
                 try out.append(gpa, try entry(gpa, full_path, v.get(arc).get(dir)));
             };
-        } else if (V == type and @typeInfo(v) == .@"struct" and v != art.Strip and v != art.Cell) {
+        } else if (V == type and @typeInfo(v) == .@"struct" and v != engine.Strip and
+            v != engine.frame.Cell)
+        {
             try walk(gpa, out, v, at);
         }
     }
 }
 
-fn clipped_frames(gpa: std.mem.Allocator, strip: art.Strip) !u8 {
+fn clipped_frames(gpa: std.mem.Allocator, strip: engine.Strip) !u8 {
     var count: u8 = 0;
     for (0..strip.frames) |frame_index| {
         const img = try frame_image(gpa, strip, frame_index);
@@ -111,15 +117,24 @@ fn clipped(img: grade.Grid) bool {
     return false;
 }
 
-const Shot = struct { name: []const u8, strip: art.Strip };
+const Shot = struct { name: []const u8, strip: engine.Strip };
 const mob_shots = [_]Shot{
-    .{ .name = "walk", .strip = .{ .tx = 36, .ty = 29, .frames = 4, .w = art.mob.w, .h = 1 } },
-    .{ .name = "alert", .strip = .{ .tx = 77, .ty = 1, .frames = 1, .w = art.mob.w, .h = 1 } },
-    .{ .name = "windup", .strip = .{ .tx = 80, .ty = 1, .frames = 2, .w = art.mob.w, .h = 1 } },
-    .{ .name = "lunge", .strip = .{ .tx = 86, .ty = 1, .frames = 1, .w = art.mob.w, .h = 1 } },
-    .{ .name = "recover", .strip = .{ .tx = 89, .ty = 1, .frames = 1, .w = art.mob.w, .h = 1 } },
-    .{ .name = "stagger", .strip = .{ .tx = 92, .ty = 1, .frames = 1, .w = art.mob.w, .h = 1 } },
-    .{ .name = "wreck", .strip = .{ .tx = 95, .ty = 1, .frames = 1, .w = art.mob.w, .h = 1 } },
+    .{ .name = "walk", .strip = .{ .tx = 36, .ty = 29, .frames = 4, .w = sim.art_mobs.w, .h = 1 } },
+    .{ .name = "alert", .strip = .{ .tx = 77, .ty = 1, .frames = 1, .w = sim.art_mobs.w, .h = 1 } },
+    .{
+        .name = "windup",
+        .strip = .{ .tx = 80, .ty = 1, .frames = 2, .w = sim.art_mobs.w, .h = 1 },
+    },
+    .{ .name = "lunge", .strip = .{ .tx = 86, .ty = 1, .frames = 1, .w = sim.art_mobs.w, .h = 1 } },
+    .{
+        .name = "recover",
+        .strip = .{ .tx = 89, .ty = 1, .frames = 1, .w = sim.art_mobs.w, .h = 1 },
+    },
+    .{
+        .name = "stagger",
+        .strip = .{ .tx = 92, .ty = 1, .frames = 1, .w = sim.art_mobs.w, .h = 1 },
+    },
+    .{ .name = "wreck", .strip = .{ .tx = 95, .ty = 1, .frames = 1, .w = sim.art_mobs.w, .h = 1 } },
 };
 
 var memo: ?[]Graded = null;
@@ -128,7 +143,15 @@ fn graded(_: std.mem.Allocator) ![]Graded {
     if (memo) |cached| return cached;
     const gpa = std.heap.page_allocator;
     var out: std.ArrayList(Graded) = .empty;
-    try walk(gpa, &out, art, "art");
+    const files = .{
+        .{ "mob", sim.art_mobs },              .{ "crab", sim.art_crab },
+        .{ "collie", sim.art_collie },         .{ "banger", sim.art_banger },
+        .{ "pigeonhole", sim.art_pigeonhole }, .{ "tripod", sim.art_tripod },
+        .{ "kite", sim.art_kite },             .{ "player", sim.art_player },
+        .{ "wolf", sim.art_wolf },             .{ "cyborg", sim.art_cyborg },
+        .{ "vampire", sim.art_vampire },       .{ "leopard", sim.art_leopard },
+    };
+    inline for (files) |file| try walk(gpa, &out, file[1], "art." ++ file[0]);
     for (mob_shots) |shot| {
         const path = try std.fmt.allocPrint(gpa, "art.mob.{s}", .{shot.name});
         try out.append(gpa, try entry(gpa, path, shot.strip));

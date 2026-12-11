@@ -5,12 +5,12 @@
 // heavy lights or puts out a circle of flames turning round the player, drawing mana while it burns
 const std = @import("std");
 const Game = @import("../../Game.zig");
-const Player = @import("../../player/Player.zig");
+const Player = @import("../../Player.zig");
 const Hits = @import("../fight/Hits.zig");
 const Shots = @import("../fight/Shots.zig");
 const Status = @import("../fight/Status.zig");
 const combat = @import("../../fight/combat.zig");
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 
 const bomb_radius = 40;
 const bomb_stacks = 2;
@@ -35,7 +35,7 @@ const circle_again = 40;
 pub const Circle = struct {
     on: bool = false,
     turn: u16 = 0,
-    caught: [mob.max]u32 = @splat(0),
+    caught: [Mobs.max]u32 = @splat(0),
 };
 
 /// the attack key: two small fireballs out of the hands in a narrow V the way the player faces
@@ -81,7 +81,7 @@ pub fn blast(game: *Game, ground: @Vector(2, f32), damage: u8) void {
     ignite_all(game, Hits.burst_at(game, ground, bomb_radius, damage, poise), bomb_stacks);
 }
 
-fn ignite_all(game: *Game, standing: mob.Set, stacks: u3) void {
+fn ignite_all(game: *Game, standing: Mobs.Set, stacks: u3) void {
     for (0..game.mobs.n) |i| {
         if (standing.isSet(i)) ignite(game, i, stacks);
     }
@@ -202,7 +202,7 @@ const overworld = @import("../../world/overworld.zig");
 const util = @import("../test_util.zig");
 
 // the fire scroll in hand, a mob `dx` px to the right, mana full
-fn scroll_at(dx: f32, kind: mob.Kind) Game {
+fn scroll_at(dx: f32, kind: Mobs.Kind) Game {
     var g = Game.init_plain(&overworld.baked);
     g.mobs = .init(g.overworld.mob_homes[0..1], &.{kind});
     _ = util.mob_target(&g, dx);

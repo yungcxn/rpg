@@ -92,7 +92,7 @@ pub fn run_into(
     sink: ?Sink,
 ) !Outcome {
     var game = sim.Game.init_plain(&sim.overworld.baked);
-    var control: sim.control.Control = .{};
+    var control: sim.Control = .{};
     var reply_buf: [512]u8 = undefined;
     var trace: std.Io.Writer.Allocating = .init(gpa);
     errdefer trace.deinit();
@@ -114,7 +114,7 @@ pub fn run_into(
     var line_no: usize = 0;
     while (lines.next()) |raw| {
         line_no += 1;
-        const line = sim.control.script_command(raw) orelse continue;
+        const line = sim.Control.script_command(raw) orelse continue;
         if (scene_change(line)) try place.close(&places.writer);
         if (control.command(line, &game, view_of(&game), &reply_buf)) |reply| {
             if (std.mem.startsWith(u8, reply, "fail") or std.mem.startsWith(u8, reply, "err")) {
@@ -179,7 +179,7 @@ pub fn run_into(
 
 fn scene_change(line: []const u8) bool {
     var tokens = std.mem.tokenizeScalar(u8, line, ' ');
-    return sim.control.changes_scene(tokens.next() orelse return false);
+    return sim.Control.changes_scene(tokens.next() orelse return false);
 }
 
 const Place = struct {
@@ -228,13 +228,13 @@ fn place_name(game: *const sim.Game) []const u8 {
 fn trace_line(
     writer: *std.Io.Writer,
     game: *const sim.Game,
-    control: *const sim.control.Control,
+    control: *const sim.Control,
     reply_buf: []u8,
 ) !void {
-    try writer.print("{s}\n", .{sim.control.state(game, control, view_of(game), reply_buf)});
+    try writer.print("{s}\n", .{sim.Control.state(game, control, view_of(game), reply_buf)});
 }
 
-fn view_of(game: *const sim.Game) sim.control.View {
+fn view_of(game: *const sim.Game) sim.Control.View {
     return .{ .cam = sim.scene.camera(sim.scene.focus(game, .{}), view), .view = view };
 }
 

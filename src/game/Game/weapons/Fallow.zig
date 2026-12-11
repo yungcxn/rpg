@@ -66,7 +66,7 @@ test "fallow: the hook drags a staggered mob its px toward the player" {
     try t.expect(g.mobs.stagger(0, me));
     const before = @abs(g.mobs.middle(0)[0] - me[0]);
     cut(&g, 0, .{ 0, 0 }, false);
-    for (0..@import("../../entities/mobs/Mobs.zig").stagger_ticks) |_| g.step(.empty);
+    for (0..@import("../../entities/Mobs.zig").stagger_ticks) |_| g.step(.empty);
     const after = @abs(g.mobs.middle(0)[0] - g.player.feet_middle()[0]);
     try t.expect(before - after > hook_px - 2 and before - after < hook_px + 2);
 }

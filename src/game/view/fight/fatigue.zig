@@ -1,21 +1,21 @@
 //! the fatigue pips over a mob: its most cracked face as three diamonds, the snap's split
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const particles = @import("../../fx/particles.zig");
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const Sorted = @import("../Sorted.zig");
 const poise = @import("../mobs.zig");
 const mob_view = @import("../mobs.zig");
+const engine = @import("engine");
 
 pub const cells = struct {
-    pub const empty = art.cell(12, 48);
-    pub const hard = art.cell(13, 48);
-    pub const cracked = art.cell(14, 48);
-    pub const crazed = [2]u32{ art.cell(15, 48), art.cell(16, 48) };
-    pub const pop = art.cell(17, 48);
-    pub const split = [2]u32{ art.cell(18, 48), art.cell(19, 48) };
+    pub const empty = engine.cell.at(12, 48);
+    pub const hard = engine.cell.at(13, 48);
+    pub const cracked = engine.cell.at(14, 48);
+    pub const crazed = [2]u32{ engine.cell.at(15, 48), engine.cell.at(16, 48) };
+    pub const pop = engine.cell.at(17, 48);
+    pub const split = [2]u32{ engine.cell.at(18, 48), engine.cell.at(19, 48) };
 };
 
 pub const pips = Fatigue.crazed_at;
@@ -34,7 +34,7 @@ pub const chip_ticks = 24;
 const chip_gravity = 0.04;
 pub const sprites_most = cells.split.len + pips * chips_per_pip;
 
-pub fn add(sorted: *Sorted, mobs: *const mob.Mobs, i: usize, key: f32, tick: u32) void {
+pub fn add(sorted: *Sorted, mobs: *const Mobs, i: usize, key: f32, tick: u32) void {
     if (!mobs.alive(i)) return;
     const f = mobs.fatigue[i];
     const mid = [2]f32{
@@ -54,9 +54,9 @@ pub fn add(sorted: *Sorted, mobs: *const mob.Mobs, i: usize, key: f32, tick: u32
 pub fn cell_of(f: Fatigue, face: Fatigue.Face, n: usize, tick: u32) u32 {
     const p = f.plates.get(face);
     if (n >= p.cracks) return if (p.hard) cells.hard else cells.empty;
-    if (p.crazed()) return art.glowing(cells.crazed[tick / blink_ticks % 2]);
+    if (p.crazed()) return engine.cell.glowing(cells.crazed[tick / blink_ticks % 2]);
     const fresh = f.news == .cracked and face == f.last_face and f.ago < pop_ticks;
-    return art.glowing(if (fresh and n + 1 == p.cracks) cells.pop else cells.cracked);
+    return engine.cell.glowing(if (fresh and n + 1 == p.cracks) cells.pop else cells.cracked);
 }
 
 // the two halves of a plate drift apart and blink out; each pip bursts into snow chips
@@ -76,14 +76,14 @@ fn split(sorted: *Sorted, ago: u8, mid: [2]f32, k: f32) void {
         const rise = 0.5 + @as(f32, @floatFromInt(j)) * 0.1;
         const y = mid[1] - rise * t + chip_gravity * t * t / 2;
         const at = [2]f32{ @round(x) - particles.origin[0], @round(y) - particles.origin[1] };
-        sorted.add_keyed(art.flat(art.sprite(at[0], at[1], chip, 1, 1)), k);
+        sorted.add_keyed(engine.cell.flat(engine.cell.sprite(at[0], at[1], chip, 1, 1)), k);
     };
 }
 
 fn put(sorted: *Sorted, cell: u32, at: [2]f32, k: f32) void {
     const x = @round(at[0]) - mid_px;
     const y = @round(at[1]) - mid_px;
-    sorted.add_keyed(art.flat(art.sprite(x, y, cell, 1, 1)), k);
+    sorted.add_keyed(engine.cell.flat(engine.cell.sprite(x, y, cell, 1, 1)), k);
 }
 
 test "the pips fill per crack, blink crazed, pop on the fresh crack and glint on a hard face" {
@@ -97,22 +97,22 @@ test "the pips fill per crack, blink crazed, pop on the fresh crack and glint on
     _ = f.land(.front, .{ .way = .right }, 1);
     _ = f.land(.front, .{ .way = .left }, 1);
     _ = f.land(.front, .{ .way = .right }, 1);
-    try t.expectEqual(art.glowing(cells.pop), cell_of(f, .front, 0, 0));
+    try t.expectEqual(engine.cell.glowing(cells.pop), cell_of(f, .front, 0, 0));
     try t.expectEqual(cells.empty, cell_of(f, .front, 1, 0));
     for (0..pop_ticks) |_| f.tick();
-    try t.expectEqual(art.glowing(cells.cracked), cell_of(f, .front, 0, 0));
+    try t.expectEqual(engine.cell.glowing(cells.cracked), cell_of(f, .front, 0, 0));
     for (0..Fatigue.crazed_at - 1) |_| {
         _ = f.land(.front, .{ .way = .left }, 1);
         _ = f.land(.front, .{ .way = .right }, 1);
     }
     const lit = cell_of(f, .front, 2, 0);
-    try t.expectEqual(art.glowing(cells.crazed[0]), lit);
+    try t.expectEqual(engine.cell.glowing(cells.crazed[0]), lit);
     try t.expect(lit != cell_of(f, .front, 2, blink_ticks));
 }
 
 test "the pips stand over a hit mob only, the split plate and its chips after a snap" {
     const t = std.testing;
-    var r = mob.Mobs.init(&.{.{ 64, 64 }}, &.{.banger});
+    var r = Mobs.init(&.{.{ 64, 64 }}, &.{.banger});
     var sorted: Sorted = .{};
     add(&sorted, &r, 0, 0, 0);
     try t.expectEqual(@as(usize, 0), sorted.n);

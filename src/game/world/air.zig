@@ -3,14 +3,14 @@
 const std = @import("std");
 const vecmath = @import("engine").vecmath;
 const wind = @import("engine").wind;
-const art = @import("../art/art.zig");
 const particles = @import("../fx/particles.zig");
 const weather = @import("weather.zig");
 const overworld = @import("overworld.zig");
+const engine = @import("engine");
 
 const Pool = particles.Pool;
 const Kind = particles.Kind;
-const tile_px = art.tile_px;
+const tile_px = engine.frame.tile_px;
 
 // the air leaves this much of the pool to what steps and hits throw
 const room = particles.max - 64;

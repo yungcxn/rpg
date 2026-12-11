@@ -1,10 +1,9 @@
 //! what is in the player's reach: interactables, pickups and their use
-
-const art = @import("../../art/art.zig");
 const overworld = @import("../../world/overworld.zig");
 const dialogue = @import("../../ui/dialogue.zig");
 const Game = @import("../../Game.zig");
 const Placed = @import("../../entities/interactables.zig").Placed;
+const engine = @import("engine");
 pub const talk_reach_px = 12;
 
 pub fn feet_and_reach(self: *const Game) [2]@Vector(2, f32) {
@@ -14,19 +13,19 @@ pub fn feet_and_reach(self: *const Game) [2]@Vector(2, f32) {
 }
 
 pub fn in_tile(p: @Vector(2, f32), top_left: @Vector(2, f32)) bool {
-    return p[0] >= top_left[0] and p[0] < top_left[0] + art.tile_px and
-        p[1] >= top_left[1] and p[1] < top_left[1] + art.tile_px;
+    return p[0] >= top_left[0] and p[0] < top_left[0] + engine.frame.tile_px and
+        p[1] >= top_left[1] and p[1] < top_left[1] + engine.frame.tile_px;
 }
 
 pub fn can_talk(self: *const Game) bool {
     const pr = self.overworld.princess;
-    return in_tile(feet_and_reach(self)[1], .{ pr[0], pr[1] + art.tile_px });
+    return in_tile(feet_and_reach(self)[1], .{ pr[0], pr[1] + engine.frame.tile_px });
 }
 
 // the princess's body tile, the middle of her lower half
 fn princess_middle(self: *const Game) @Vector(2, f32) {
     const pr = self.overworld.princess;
-    return .{ pr[0] + art.tile_px / 2, pr[1] + art.tile_px * 3 / 2 };
+    return .{ pr[0] + engine.frame.tile_px / 2, pr[1] + engine.frame.tile_px * 3 / 2 };
 }
 
 pub fn near_princess(self: *const Game) bool {

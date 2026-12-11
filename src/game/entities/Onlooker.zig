@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const reactions = @import("../ui/dialogue/reactions.zig");
-const FormId = @import("../player/Player/Form.zig").FormId;
+const FormId = @import("../player/Form.zig").FormId;
 
 const Onlooker = @This();
 const Person = reactions.Person;

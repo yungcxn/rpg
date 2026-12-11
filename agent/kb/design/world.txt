@@ -17,7 +17,7 @@ design world: the user's decisions on mobs, creatures and the world
 - every mob has its own single fighting specialty (2026-12-05, plans/mobs.txt):
   grazer Boundary, crab Freewheel, collie Shed, kite Winding, pigeonhole Decoy Parcel,
   banger Turnabout, tripod Footing; planned mobs' are proposals confirmed when built.
-- load band (2026-12-06, src/engine/tiles/Band.zig, padding in mobs/Mobs.zig): one generic band, the
+- load band (2026-12-06, src/engine/tiles/Band.zig, padding in Mobs.zig): one generic band, the
   view plus 14 tiles all round, for mobs now and npcs, events later: outside it nothing simulates
   ("we can make that one big"). A mob has its own aggro radius and does nothing, drawn deactivated,
   before the player enters it, or lives inside the band, sounds and all; no extra logic per mob.

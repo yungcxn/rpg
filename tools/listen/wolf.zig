@@ -4,7 +4,7 @@ const std = @import("std");
 const engine = @import("engine");
 const sim = @import("sim");
 const Clip = @import("Clip.zig");
-const Wav = @import("wav.zig").Wav;
+const wav = @import("wav.zig");
 
 const channels = engine.Mixer.channels;
 const times = Clip.times;
@@ -77,7 +77,7 @@ fn write_solos(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir) !void {
         defer file.close(io);
         var buf: [4096]u8 = undefined;
         var w = file.writer(io, &buf);
-        try w.interface.writeAll(&Wav.header(bytes.len));
+        try w.interface.writeAll(&wav.header(bytes.len));
         try w.interface.writeAll(bytes);
         try w.interface.flush();
     }

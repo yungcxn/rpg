@@ -1,11 +1,11 @@
 //! the skill tree: nodes, branches, costs and what the player has bought
 
 const std = @import("std");
-const nodes = @import("tree/nodes.zig");
-const Weapon = @import("../fight/combat.zig").Weapon;
-const spots_file = @import("tree/spots.zig");
-const menu_file = @import("../ui/tree_menu.zig");
-const words_file = @import("tree/words.zig");
+const nodes = @import("skilltree/nodes.zig");
+const Weapon = @import("fight/combat.zig").Weapon;
+const spots_file = @import("skilltree/spots.zig");
+const menu_file = @import("ui/tree_menu.zig");
+const words_file = @import("skilltree/words.zig");
 
 const Tree = @This();
 const Node = nodes.Node;
@@ -22,6 +22,7 @@ pub const Owned = std.EnumSet(Node);
 
 /// the dev start (zig build -Ddev-start, on by default)
 pub const dev_start = @import("build_options").dev_start;
+const art_sheet = @import("art/base/sheet.zig");
 pub const world_enhancers = 105;
 pub const pieces_per = 4;
 pub const heart_cap = 16;
@@ -278,10 +279,9 @@ test "the table: blade is a root plus 14, chains are contiguous, costs sum" {
 }
 
 test "every node has a spot inside the atlas, on its twig's end" {
-    const art = @import("../art/art.zig");
     for (std.enums.values(Node)) |node| {
         const s = spots_file.spots.get(node);
-        try std.testing.expect(s.x < art.menu.w * 8 and s.y < art.menu.h);
+        try std.testing.expect(s.x < art_sheet.menu.w * 8 and s.y < art_sheet.menu.h);
         try std.testing.expect(s.twig.len >= 2);
         const end = s.twig[s.twig.len - 1];
         try std.testing.expectEqual([2]u16{ s.x, s.y }, end);

@@ -1,15 +1,16 @@
 //! the kite and its reel: the reel crawling, winding, hauled or stalled; the kite in its gust
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
 const particles = @import("../../fx/particles.zig");
-const Reel = @import("../../entities/mobs/Mobs.zig").Reel;
+const Reel = @import("../../entities/Mobs.zig").Reel;
 const timings = @import("../timings.zig");
 const Sorted = @import("../Sorted.zig");
-const tile_px = art.tile_px;
+const art_kite = @import("../../art/mobs/kite.zig");
+const engine = @import("engine");
+const tile_px = engine.frame.tile_px;
 
-const kite_art = art.kite;
+const kite_art = art_kite;
 
 pub const wind_ticks = 6;
 
@@ -18,11 +19,11 @@ pub const on_feet = timings.feet_cells(
     &.{ kite_art.crawl, kite_art.wind, kite_art.haul, kite_art.stall },
 );
 
-pub fn sprite(game: *const Game, i: usize) art.Sprite {
+pub fn sprite(game: *const Game, i: usize) engine.frame.Sprite {
     const mobs = &game.mobs;
-    const dir = art.facing(mobs.face[i]);
+    const dir = engine.Strip.facing(mobs.face[i]);
     const tick = game.tick;
-    const anim: art.Strip, const frame: u32 = switch (mobs.state[i]) {
+    const anim: engine.Strip, const frame: u32 = switch (mobs.state[i]) {
         .windup, .lunge, .recover => .{ kite_art.wind.get(dir), tick / wind_ticks },
         .open, .stagger => if (mobs.reels[i].hold == .tangled)
             .{ kite_art.haul.get(dir), 0 }
@@ -33,8 +34,11 @@ pub fn sprite(game: *const Game, i: usize) art.Sprite {
     };
     const pos = mobs.pos[i];
     const x = pos[0] + mobs.row(i).size / 2 - kite_art.w * tile_px / 2;
-    const cell = art.strip_cell(anim, frame);
-    return art.feet_up(art.sprite(x, pos[1], cell, kite_art.w, 2), kite_art.feet_up);
+    const cell = anim.cell(frame);
+    return engine.cell.feet_up(
+        engine.cell.sprite(x, pos[1], cell, kite_art.w, 2),
+        kite_art.feet_up,
+    );
 }
 
 const gust_frame_ticks = 5;
@@ -58,13 +62,15 @@ pub fn add_flight(sorted: *Sorted, game: *const Game, i: usize) void {
     const still = reel.hold == .stalled;
     const z = fl.z + if (still) 0 else @sin(tick * gust_rate) * gust_bob;
     const frame = if (still) 0 else game.tick / gust_frame_ticks;
-    const cell = art.strip_cell(art.kite.gust, frame);
+    const cell = art_kite.gust.cell(frame);
     const top = [2]f32{ fl.shadow[0] - kite_root[0], fl.shadow[1] - z - kite_root[1] };
-    const kite = art.sprite(top[0], top[1], cell, 2, 2);
+    const kite = engine.cell.sprite(top[0], top[1], cell, 2, 2);
     sorted.add_keyed(kite, fl.shadow[1] + z);
     const o = particles.origin;
     const shade = particles.shape_cell(.blob, .ink, false);
-    sorted.add_ground(art.flat(art.sprite(fl.shadow[0] - o[0], fl.shadow[1] - o[1], shade, 1, 1)));
+    sorted.add_ground(
+        engine.cell.flat(engine.cell.sprite(fl.shadow[0] - o[0], fl.shadow[1] - o[1], shade, 1, 1)),
+    );
     const a = [2]f32{ from[0], from[1] - reel_top };
     const b = [2]f32{ fl.shadow[0], fl.shadow[1] - z };
     const len = @sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]));
@@ -73,7 +79,7 @@ pub fn add_flight(sorted: *Sorted, game: *const Game, i: usize) void {
     for (1..dots) |k| {
         const f = @as(f32, @floatFromInt(k)) / @as(f32, @floatFromInt(dots));
         const p = [2]f32{ a[0] + (b[0] - a[0]) * f - o[0], a[1] + (b[1] - a[1]) * f - o[1] };
-        sorted.add_ground(art.flat(art.sprite(p[0], p[1], taut, 1, 1)));
+        sorted.add_ground(engine.cell.flat(engine.cell.sprite(p[0], p[1], taut, 1, 1)));
     }
 }
 

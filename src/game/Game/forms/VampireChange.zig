@@ -1,16 +1,17 @@
 //! the vampire's change in and back on the world: its cues on their ticks, mist, red, light, shake
 
 const std = @import("std");
-const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
 const overworld = @import("../../world/overworld.zig");
 const lighting = @import("../../world/lighting.zig");
 const Sfx = @import("../../audio/sfx.zig").Sfx;
+const art_vampire = @import("../../art/forms/vampire.zig");
+const engine = @import("engine");
 
-const Frame = art.vampire.Frame;
+const Frame = art_vampire.Frame;
 const Cue = struct { tick: u32, sfx: Sfx };
 
-// on the beats of art.vampire.change_in: heart and breath from the first curl, the creak in the
+// on the beats of art_vampire.change_in: heart and breath from the first curl, the creak in the
 // deep one, the shimmer on the first white, the coat's snap and swell at the flare
 pub const in_cues = [_]Cue{
     .{ .tick = 0, .sfx = .vamp_in_heart },
@@ -58,7 +59,7 @@ fn tick(game: *const Game) u32 {
 
 fn frame(game: *const Game) Frame {
     const beats = game.player.change_beats().?;
-    return @fromBackingInt(@intCast(beats[art.beat_at(beats, tick(game))].frame));
+    return @fromBackingInt(@intCast(beats[engine.Strip.beat_at(beats, tick(game))].frame));
 }
 
 fn flashing(f: Frame) bool {
@@ -87,9 +88,9 @@ pub fn step(game: *Game) void {
 }
 
 // the change's light: white on the flashes, the eyes' red from the flare on (into the form)
-pub fn light(game: *const Game, me: art.Sprite) ?art.Light {
+pub fn light(game: *const Game, me: engine.frame.Sprite) ?engine.frame.Light {
     if (!active(game)) return null;
-    const ground = @Vector(2, f32){ me.x + art.tile_px / 2, overworld.bottom(me) - 1 };
+    const ground = @Vector(2, f32){ me.x + engine.frame.tile_px / 2, overworld.bottom(me) - 1 };
     const f = frame(game);
     if (flashing(f)) return .{
         .x = ground[0],
@@ -113,8 +114,8 @@ pub fn light(game: *const Game, me: art.Sprite) ?art.Light {
 // build instead of the gate; flare_tick restates in_cues' 40, and step reads out_cues[1] by
 // index: name those cue ticks once
 test "the cues sit inside their change and each sound plays once" {
-    const in_len = art.ticks_of(&art.vampire.change_in);
-    const out_len = art.ticks_of(&art.vampire.change_out);
+    const in_len = engine.Strip.ticks_of(&art_vampire.change_in);
+    const out_len = engine.Strip.ticks_of(&art_vampire.change_out);
     for (in_cues) |c| try std.testing.expect(c.tick < in_len);
     for (out_cues) |c| try std.testing.expect(c.tick < out_len);
     const all = in_cues ++ out_cues;
@@ -122,8 +123,8 @@ test "the cues sit inside their change and each sound plays once" {
 }
 
 test "the flare's cues land on the first tick of the flare frame" {
-    const beats = &art.vampire.change_in;
-    const at = art.beat_at(beats, flare_tick);
-    try std.testing.expectEqual(Frame.flare, art.vampire.frame_of(beats[at]));
-    try std.testing.expectEqual(@as(u32, flare_tick), art.start_of(beats, at));
+    const beats = &art_vampire.change_in;
+    const at = engine.Strip.beat_at(beats, flare_tick);
+    try std.testing.expectEqual(Frame.flare, art_vampire.frame_of(beats[at]));
+    try std.testing.expectEqual(@as(u32, flare_tick), engine.Strip.start_of(beats, at));
 }

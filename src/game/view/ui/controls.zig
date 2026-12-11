@@ -1,8 +1,6 @@
 //! the controls menu: every action with its keys or pad glyphs, the footer
-
-const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
-const View = @import("../View.zig");
+const View = @import("../../View.zig");
 const text = @import("../../ui/text.zig");
 const controls = @import("../../input/controls.zig");
 const lettering = @import("lettering.zig");
@@ -10,6 +8,7 @@ const plate = @import("plate.zig");
 const keycaps = @import("keycaps.zig");
 const pad = @import("../../input/pad.zig");
 const windows = @import("windows.zig");
+const engine = @import("engine");
 const menu_footer_dy = windows.menu_footer_dy;
 const menu_rule_dy = windows.menu_rule_dy;
 const rule_inset = windows.rule_inset;
@@ -24,7 +23,12 @@ const footer_item_gap = windows.footer_item_gap;
 const menu_size = windows.menu_size;
 const footer_label_gap = windows.footer_label_gap;
 
-pub fn controls_menu(out: []art.Sprite, game: *const Game, look: View, view: [2]f32) usize {
+pub fn controls_menu(
+    out: []engine.frame.Sprite,
+    game: *const Game,
+    look: View,
+    view: [2]f32,
+) usize {
     const w = &game.ui.menu;
     const at = plate.window(out, w.*, menu_size, view, @floor(view[1] / 2));
     var n = at.n;
@@ -49,7 +53,7 @@ pub fn controls_menu(out: []art.Sprite, game: *const Game, look: View, view: [2]
 }
 
 pub fn footer(
-    out: []art.Sprite,
+    out: []engine.frame.Sprite,
     entries: []const controls.Entry,
     ctx: pad.Context,
     glyphs: bool,

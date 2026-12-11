@@ -7,7 +7,7 @@ const Cell = engine_frame.Cell;
 const Size = engine_frame.Size;
 const Sprite = engine_frame.Sprite;
 
-pub fn cell(tx: u8, ty: u8) u32 {
+pub fn at(tx: u8, ty: u8) u32 {
     return @bitCast(Cell{ .tx = tx, .ty = ty });
 }
 

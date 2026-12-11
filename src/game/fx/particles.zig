@@ -2,9 +2,11 @@
 
 const std = @import("std");
 const wind = @import("engine").wind;
-const art = @import("../art/art.zig");
 const palette = @import("palette");
 const kinds = @import("particles/kinds.zig");
+const art_player = @import("../art/player.zig");
+const art_sheet = @import("../art/base/sheet.zig");
+const engine = @import("engine");
 pub const Kind = kinds.Kind;
 const specs = kinds.specs;
 
@@ -22,8 +24,8 @@ pub const origin = [2]f32{ 2, 13 };
 pub fn shape_cell(shape: Shape, color: Color, glow: bool) u32 {
     const index: u8 = @backingInt(shape);
     const column = index / 8 * 32 + index % 2 * 16 + @backingInt(color);
-    const cell = art.cell(@intCast(column), @intCast(first_row + index % 8 / 2));
-    return if (glow) art.glowing(cell) else cell;
+    const cell = engine.cell.at(@intCast(column), @intCast(first_row + index % 8 / 2));
+    return if (glow) engine.cell.glowing(cell) else cell;
 }
 
 // the one wind at a world spot (`engine.wind.blow`: what the grass and crowns sway in and
@@ -378,7 +380,7 @@ pub const Pool = struct {
     }
 
     // particle i as a flat sprite on whole art px (its key: the ground y)
-    pub fn sprite(self: *const Pool, i: usize) art.Sprite {
+    pub fn sprite(self: *const Pool, i: usize) engine.frame.Sprite {
         const spec = specs.get(self.kind[i]);
         const age: f32 = @floatFromInt(self.age[i]);
         const phase: f32 = @floatFromInt(self.vary[i]);
@@ -388,10 +390,10 @@ pub const Pool = struct {
         const y = @floor(ground_xy[1] - self.height(i));
         if (self.kind[i] == .blade_hit) return hit_sprite_at(self, i, .{ x, y });
         if (spec.steps.len == 0) {
-            var cell: art.Cell = @bitCast(spec.cell);
+            var cell: engine.frame.Cell = @bitCast(spec.cell);
             cell.flip = spec.tumble and (self.age[i] / tumble_ticks +% self.vary[i]) % 2 == 0;
-            const half = art.tile_px / 2;
-            return art.flat(art.sprite(x - half, y - half, @bitCast(cell), 1, 1));
+            const half = engine.frame.tile_px / 2;
+            return engine.cell.flat(engine.cell.sprite(x - half, y - half, @bitCast(cell), 1, 1));
         }
         const at = @as(usize, self.age[i]) * spec.steps.len / self.life[i];
         var now = spec.steps[@min(at, spec.steps.len - 1)];
@@ -405,29 +407,36 @@ pub const Pool = struct {
         }
         const velocity = [3]i32{ self.vx[i], self.vy[i], self.vz[i] };
         const shape = if (spec.streak) streak(velocity) orelse now.shape else now.shape;
-        var cell: art.Cell = @bitCast(shape_cell(shape, now.color, spec.glow));
+        var cell: engine.frame.Cell = @bitCast(shape_cell(shape, now.color, spec.glow));
         cell.flip = flip and spec.flutter > 0;
         // a mirrored cell puts the origin pixel at the far side
-        const origin_x = if (cell.flip) art.tile_px - 1 - origin[0] else origin[0];
-        return art.flat(art.sprite(x - origin_x, y - origin[1], @bitCast(cell), 1, 1));
+        const origin_x = if (cell.flip) engine.frame.tile_px - 1 - origin[0] else origin[0];
+        return engine.cell.flat(
+            engine.cell.sprite(x - origin_x, y - origin[1], @bitCast(cell), 1, 1),
+        );
     }
 };
 
 const HitPick = packed struct(u8) { weapon: u4, level: u2, mirrored: bool, rest: u1 = 0 };
 
 // a blade hit's frame now, its cell's middle on the particle
-fn hit_sprite_at(self: *const Pool, i: usize, at: [2]f32) art.Sprite {
+fn hit_sprite_at(self: *const Pool, i: usize, at: [2]f32) engine.frame.Sprite {
     const pick: HitPick = @bitCast(self.vary[i]);
-    const f = @as(usize, self.age[i]) * art.sword.hit_frames / self.life[i];
-    const shown = art.sword.hit(pick.weapon, pick.level, @min(f, art.sword.hit_frames - 1));
-    var cell: art.Cell = @bitCast(shown.cell);
+    const f = @as(usize, self.age[i]) * art_player.sword.hit_frames / self.life[i];
+    const shown = art_player.sword.hit(
+        pick.weapon,
+        pick.level,
+        @min(f, art_player.sword.hit_frames - 1),
+    );
+    var cell: engine.frame.Cell = @bitCast(shown.cell);
     cell.flip = pick.mirrored;
-    const half = art.sword.hit_cell_px / 2;
-    const box_w = @as(u32, shown.w) * art.tile_px;
-    const box_x = if (pick.mirrored) art.sword.hit_cell_px - shown.at[0] - box_w else shown.at[0];
+    const half = art_player.sword.hit_cell_px / 2;
+    const box_w = @as(u32, shown.w) * engine.frame.tile_px;
+    const cell_px = art_player.sword.hit_cell_px;
+    const box_x = if (pick.mirrored) cell_px - shown.at[0] - box_w else shown.at[0];
     const x = at[0] - half + @as(f32, @floatFromInt(box_x));
     const y = at[1] - half + @as(f32, @floatFromInt(shown.at[1]));
-    return art.flat(art.sprite(x, y, @bitCast(cell), shown.w, shown.h));
+    return engine.cell.flat(engine.cell.sprite(x, y, @bitCast(cell), shown.w, shown.h));
 }
 
 // the 2 px shape along a fast motion on screen (z up is screen y up), null when slow
@@ -481,7 +490,7 @@ test "the pool: no more than max, same seed same particles, the dead leave in or
 
 test "a leaf swings side to side as it sinks, turning; it lands, lies a while, then fades" {
     const t = std.testing;
-    const edge: art.Cell = @bitCast(shape_cell(.edge, .sand, false));
+    const edge: engine.frame.Cell = @bitCast(shape_cell(.edge, .sand, false));
     for ([_]u8{ 0, 1 }) |tumbler| {
         var p: Pool = .{};
         // still air: only its own swing moves it
@@ -499,7 +508,7 @@ test "a leaf swings side to side as it sinks, turning; it lands, lies a while, t
         while (p.n == 1) {
             const z = p.height(0);
             const s = p.sprite(0);
-            const c: art.Cell = @bitCast(s.cell);
+            const c: engine.frame.Cell = @bitCast(s.cell);
             if (z > 0) {
                 flips[@intFromBool(c.flip)] = true;
                 edges += @intFromBool(c.tx == edge.tx and c.ty == edge.ty);
@@ -522,9 +531,9 @@ test "a leaf swings side to side as it sinks, turning; it lands, lies a while, t
     // lying, then darker and smaller at the end
     var q: Pool = .{};
     q.emit(.leaf_lime, .{ 50, 50 }, 0, .{ 0, 0, 0 });
-    const first: art.Cell = @bitCast(q.sprite(0).cell);
+    const first: engine.frame.Cell = @bitCast(q.sprite(0).cell);
     q.age[0] = q.life[0] - 1;
-    const last: art.Cell = @bitCast(q.sprite(0).cell);
+    const last: engine.frame.Cell = @bitCast(q.sprite(0).cell);
     try t.expectEqual(@as(u8, @backingInt(Color.lime)), first.tx % 16);
     try t.expectEqual(@as(u8, @backingInt(Color.green)), last.tx % 16);
 }
@@ -587,7 +596,7 @@ test "a particle draws as its shape's cell, on whole px, origin pixel on its spo
     try t.expectEqual(@as(f32, 10 - origin[0]), s.x);
     try t.expectEqual(@as(f32, 16 - origin[1]), s.y);
     try t.expectEqual(shape_cell(.blob, .snow, false), s.cell);
-    try t.expect(@as(art.Size, @bitCast(s.size)).flat);
+    try t.expect(@as(engine.frame.Size, @bitCast(s.size)).flat);
     // every kind draws at every age and pick (cells tumble, lines sway); a blade hit's pick is
     // its look (Pool.blade_hit, tested in Game/world/test_particles.zig)
     for (std.enums.values(Kind)) |k| {
@@ -627,9 +636,9 @@ test "every shape cell holds its shape, every color in the palette's place" {
     });
     for (std.enums.values(Shape)) |s| for (1..16) |ci| {
         const color: Color = @fromBackingInt(@intCast(ci));
-        const c: art.Cell = @bitCast(shape_cell(s, color, false));
-        const left = @as(usize, c.tx) * art.tile_px;
-        const top = @as(usize, c.ty) * art.tile_px;
+        const c: engine.frame.Cell = @bitCast(shape_cell(s, color, false));
+        const left = @as(usize, c.tx) * engine.frame.tile_px;
+        const top = @as(usize, c.ty) * engine.frame.tile_px;
         // a seed's side pixel is the color's warm neighbor, a leaf's shade its step down
         const second: u8 = switch (s) {
             .seed => @backingInt(palette.warm[ci]),
@@ -637,8 +646,8 @@ test "every shape cell holds its shape, every color in the palette's place" {
             else => @intCast(ci),
         };
         var n: u8 = 0;
-        for (0..art.tile_px) |y| for (0..art.tile_px) |x| {
-            const v = art.pixel(left + x, top + y);
+        for (0..engine.frame.tile_px) |y| for (0..engine.frame.tile_px) |x| {
+            const v = art_sheet.pixel(left + x, top + y);
             if (v == 0) continue;
             if (v != ci) try std.testing.expectEqual(second, v);
             n += 1;
@@ -646,7 +655,7 @@ test "every shape cell holds its shape, every color in the palette's place" {
         try std.testing.expectEqual(pixels.get(s), n);
         const ox: usize = @intFromFloat(origin[0]);
         const oy: usize = @intFromFloat(origin[1]);
-        const o = art.pixel(left + ox, top + oy);
+        const o = art_sheet.pixel(left + ox, top + oy);
         if (s != .slash) try std.testing.expectEqual(ci, o);
     };
 }

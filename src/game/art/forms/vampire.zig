@@ -4,17 +4,8 @@ const std = @import("std");
 const engine = @import("engine");
 const palette = @import("palette");
 
-const strip_file = @import("engine").strip;
+const Strip = @import("engine").Strip;
 const sheet = @import("../base/sheet.zig");
-
-const Dir = strip_file.Dir;
-const Strip = strip_file.Strip;
-const Strips = strip_file.Strips;
-const Look = strip_file.Look;
-const Beat = strip_file.Beat;
-const ticks_of = strip_file.ticks_of;
-const beat_at = strip_file.beat_at;
-const start_of = strip_file.start_of;
 
 const band_row = 136;
 const change_row = band_row + cell_h;
@@ -34,10 +25,10 @@ fn part_at(part: Part) struct { tx: u8, frames: u8 } {
     };
 }
 
-fn body(part: Part) Strips {
+fn body(part: Part) Strip.Strips {
     const at = part_at(part);
-    var out: Strips = undefined;
-    for (std.enums.values(Dir)) |d| {
+    var out: Strip.Strips = undefined;
+    for (std.enums.values(Strip.Dir)) |d| {
         const block: u8 = switch (d) {
             .down => 0,
             .up => 1,
@@ -55,7 +46,7 @@ fn body(part: Part) Strips {
     return out;
 }
 
-pub const look: Look = .{
+pub const look: Strip.Look = .{
     .idle = body(.idle),
     .move = body(.move),
     .run = body(.move),
@@ -150,18 +141,18 @@ pub const morph: Strip = .{
     .h = cell_h,
 };
 
-pub fn frame_of(b: Beat) Frame {
+pub fn frame_of(b: Strip.Beat) Frame {
     return @fromBackingInt(@intCast(b.frame));
 }
 
-fn beat(f: Frame, ticks: u8) Beat {
+fn beat(f: Frame, ticks: u8) Strip.Beat {
     return .{ .frame = @backingInt(f), .ticks = ticks };
 }
 
 // the user's pick C flash flare, slowed to be felt (2026-12-06): curled under the coat, a
 // stutter of white, the white body rising into the flare, the coat held wide at its billow,
 // folding back through the rise to stand
-pub const change_in = [_]Beat{
+pub const change_in = [_]Strip.Beat{
     beat(.curl, 12),       beat(.deep, 12),      beat(.deep_flash, 3),
     beat(.deep, 2),        beat(.deep_flash, 3), beat(.risen_flash, 4),
     beat(.flare_flash, 4), beat(.flare, 8),      beat(.billow, 10),
@@ -170,13 +161,13 @@ pub const change_in = [_]Beat{
 };
 
 // pick A sink: standing, it curls down into the coat through one flash, then the human
-pub const change_out = [_]Beat{
+pub const change_out = [_]Strip.Beat{
     beat(.stand, 8), beat(.curl, 6), beat(.deep_flash, 4), beat(.deep, 12), beat(.curl, 6),
 };
 
 test "the change in lasts about 70 ticks and the sink back stays shorter" {
-    try std.testing.expectEqual(@as(u32, 70), ticks_of(&change_in));
-    try std.testing.expect(ticks_of(&change_out) < ticks_of(&change_in));
+    try std.testing.expectEqual(@as(u32, 70), Strip.ticks_of(&change_in));
+    try std.testing.expect(Strip.ticks_of(&change_out) < Strip.ticks_of(&change_in));
     for (change_in ++ change_out) |b| {
         try std.testing.expect(b.frame < morph.frames and b.ticks > 0);
     }
@@ -193,22 +184,22 @@ test "the sink never flares: back is curl and flash only, ending curled" {
 
 test "beat_at walks the beats tick by tick and holds the last past the end" {
     var i: usize = 0;
-    for (0..ticks_of(&change_in)) |t| {
-        const at = beat_at(&change_in, @intCast(t));
+    for (0..Strip.ticks_of(&change_in)) |t| {
+        const at = Strip.beat_at(&change_in, @intCast(t));
         try std.testing.expect(at == i or at == i + 1);
         const starts: u32 = @intCast(t);
-        if (at == i + 1) try std.testing.expectEqual(starts, start_of(&change_in, at));
+        if (at == i + 1) try std.testing.expectEqual(starts, Strip.start_of(&change_in, at));
         i = at;
     }
-    try std.testing.expectEqual(change_in.len - 1, beat_at(&change_in, 500));
+    try std.testing.expectEqual(change_in.len - 1, Strip.beat_at(&change_in, 500));
 }
 
 test "the vampire's band stays in rows 136-141, no strip overlaps another, left mirrors right" {
-    const strips = [_]Strips{ look.idle, look.move, look.hurt, look.hurt_flash };
+    const strips = [_]Strip.Strips{ look.idle, look.move, look.hurt, look.hurt_flash };
     var rects: [strips.len * 3][4]usize = undefined;
     var n: usize = 0;
     for (strips) |group| {
-        for ([_]Dir{ .down, .up, .right }) |d| {
+        for ([_]Strip.Dir{ .down, .up, .right }) |d| {
             const s = group.get(d);
             rects[n] = .{ s.tx, s.ty, s.frames * s.w, s.h };
             n += 1;
@@ -227,8 +218,9 @@ test "the vampire's band stays in rows 136-141, no strip overlaps another, left 
 
 test "every look frame facing down or sideways has its pink eyes, the flash none" {
     const t = std.testing;
-    const cell = strip_file.strip_cell;
-    for ([_]Strips{ look.idle, look.move, look.hurt }) |group| for ([_]Dir{ .down, .right }) |d| {
+    const cell = Strip.cell;
+    const groups = [_]Strip.Strips{ look.idle, look.move, look.hurt };
+    for (groups) |group| for ([_]Strip.Dir{ .down, .right }) |d| {
         const s = group.get(d);
         for (0..s.frames) |f| {
             const face = face_of(cell(s, @intCast(f))).?;
@@ -242,7 +234,7 @@ test "every look frame facing down or sideways has its pink eyes, the flash none
     const up = face_of(cell(look.idle.get(.up), 1)).?;
     try t.expectEqual(face_of(cell(look.idle.get(.down), 1)).?.mid, up.mid);
     try t.expectEqual(@as(u2, 0), up.eye_count);
-    try t.expectEqual(@as(?Face, null), face_of(strip_file.strip_cell(morph, 0)));
+    try t.expectEqual(@as(?Face, null), face_of(morph.cell(0)));
     const Cell = engine.frame.Cell;
     try t.expectEqual(@as(?Face, null), face_of(@bitCast(Cell{ .tx = 0, .ty = band_row + 1 })));
     try t.expectEqual(@as(?Face, null), face_of(@bitCast(Cell{ .tx = 22, .ty = band_row })));

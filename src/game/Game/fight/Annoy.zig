@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const vecmath = @import("engine").vecmath;
-const mob = @import("../../entities/mobs/Mobs.zig");
+const Mobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
 const Status = @import("Status.zig");
 const Uses = @import("../world/Uses.zig");
@@ -13,7 +13,7 @@ const Annoy = @This();
 /// or an annoying mob
 pub const Aim = union(enum) { player, away: @Vector(2, f32), bait, mob: usize };
 
-const max_sources = mob.max + 1;
+const max_sources = Mobs.max + 1;
 const bait_source = std.math.maxInt(u8);
 
 // the sources this tick: where each is, how far it reaches, which mob (or the bait)
@@ -111,11 +111,11 @@ test "nearest, fuzzed: in reach, not itself, none closer; null only when none qu
         const n = rand.uintAtMost(usize, max_sources);
         for (0..n) |k| {
             const at = @Vector(2, f32){ rand.float(f32) * 200, rand.float(f32) * 200 };
-            const who: u8 = if (rand.boolean()) bait_source else @intCast(k % mob.max);
+            const who: u8 = if (rand.boolean()) bait_source else @intCast(k % Mobs.max);
             a.put(at, rand.intRangeAtMost(u3, 1, 3), who);
         }
         const from = @Vector(2, f32){ rand.float(f32) * 200, rand.float(f32) * 200 };
-        const self = rand.uintLessThan(usize, mob.max);
+        const self = rand.uintLessThan(usize, Mobs.max);
         const got = a.nearest(from, self);
         for (0..a.n) |k| {
             const d = vecmath.distance(a.at[k], from);

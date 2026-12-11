@@ -1,10 +1,10 @@
 //! sound out through alsa loaded at run time: a mixing thread fed lock free by the game
 
 const std = @import("std");
-const Mixer = @import("Mixer.zig");
-const perf = @import("../dev/perf.zig");
+const Mixer = @import("audio/Mixer.zig");
+const perf = @import("dev/perf.zig");
 const synth = @import("synth");
-const bed = @import("makers/bed.zig");
+const bed = @import("audio/makers/bed.zig");
 
 const Audio = @This();
 
@@ -55,9 +55,10 @@ call_head: std.atomic.Value(u32) = .init(0),
 call_tail: std.atomic.Value(u32) = .init(0),
 mixer: Mixer = .{},
 
-pub fn start(self: *Audio, beds: []const Bed) void {
+pub fn start(self: *Audio, beds: []const Bed, volume: f32) void {
     self.* = .{};
     self.mixer.set_beds(beds);
+    self.mixer.volume = volume;
     var lib = std.DynLib.open("libasound.so.2") catch {
         std.log.info("audio: no libasound.so.2, sound off", .{});
         return;

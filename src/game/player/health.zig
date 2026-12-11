@@ -1,7 +1,7 @@
 //! the player's health in half hearts: hits, death and healing; the stamina bar's size
 
 const std = @import("std");
-const art = @import("../art/art.zig");
+const art_hud = @import("../art/hud.zig");
 
 // proofs/Proofs/Health.lean models it
 pub const Hit = struct { left: u8, died: bool };
@@ -24,7 +24,8 @@ pub fn bar_middles(stamina_max: u16) u8 {
 
 pub fn bar_fill_total(stamina_max: u16) u8 {
     const middles = bar_middles(stamina_max);
-    return art.stamina.fill_px[0] + art.stamina.fill_px[2] + middles * art.stamina.fill_px[1];
+    const fill = art_hud.stamina.fill_px;
+    return fill[0] + fill[2] + middles * fill[1];
 }
 
 pub fn stamina_px(stamina: f32, stamina_max: u16) u8 {

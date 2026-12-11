@@ -4,7 +4,7 @@
 const std = @import("std");
 const engine = @import("engine");
 const runner = @import("runner");
-const Wav = @import("listen/wav.zig").Wav;
+const wav = @import("listen/wav.zig");
 
 const rate = engine.synth.rate;
 const channels = engine.Mixer.channels;
@@ -62,14 +62,13 @@ pub fn main(init: std.process.Init) !void {
     for (names.items) |name| {
         const file = try std.fmt.allocPrint(arena, "{s}.txt", .{name});
         const script = try scenes.readFileAlloc(io, file, arena, .unlimited);
-        var wav: std.Io.Writer.Allocating = .init(gpa);
-        defer wav.deinit();
-        try wav.writer.splatByteAll(0, @sizeOf(Wav));
+        var samples = try wav.begin(gpa);
+        defer samples.deinit();
         var heard: std.Io.Writer.Allocating = .init(gpa);
         defer heard.deinit();
         var split: runner.Split = .{};
         const sink: runner.Sink = .{
-            .pcm = &wav.writer,
+            .pcm = &samples.writer,
             .io = io,
             .calls = &heard.writer,
             .split = &split,
@@ -79,15 +78,14 @@ pub fn main(init: std.process.Init) !void {
         try out.writeFile(io, .{ .sub_path = calls_name, .data = heard.written() });
         gpa.free(o.trace);
         defer gpa.free(o.places);
-        const all = wav.written();
-        all[0..@sizeOf(Wav)].* = Wav.header(all.len - @sizeOf(Wav));
-        const pcm: []const i16 = @alignCast(std.mem.bytesAsSlice(i16, all[@sizeOf(Wav)..]));
+        const all = wav.finish(&samples);
+        const pcm: []const i16 = @alignCast(std.mem.bytesAsSlice(i16, all[wav.header_bytes..]));
         var loudness: engine.Meter.Loudness = .init(rate, channels);
         loudness.add(pcm);
         const wav_name = try std.fmt.allocPrint(arena, "{s}.wav", .{name});
         try out.writeFile(io, .{ .sub_path = wav_name, .data = all });
         const at = lines.written().len;
-        const ticks = (all.len - @sizeOf(Wav)) / Wav.frame_bytes * tps / rate;
+        const ticks = (all.len - wav.header_bytes) / wav.frame_bytes * tps / rate;
         const alike = try engine.Meter.likeness(gpa, pcm, rate, channels, alike_ms);
         const line = "{s} lufs={d:.1} peak_db={d:.1} clicks={d} alike={d:.2} mix_us={d:.1}{s}\n";
         try lines.writer.print(line, .{

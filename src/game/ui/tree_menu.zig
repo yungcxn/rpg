@@ -1,10 +1,10 @@
 //! the skill tree menu's state: cursor, view glide, confirm hold, bloom and info line
 
 const std = @import("std");
-const tree_nodes = @import("../player/tree/nodes.zig");
-const nodes = @import("../player/tree/nodes.zig");
-const spots_file = @import("../player/tree/spots.zig");
-const Tree = @import("../player/tree.zig");
+const tree_nodes = @import("../skilltree/nodes.zig");
+const nodes = @import("../skilltree/nodes.zig");
+const spots_file = @import("../skilltree/spots.zig");
+const Tree = @import("../skilltree.zig");
 
 const Menu = @This();
 const Node = nodes.Node;

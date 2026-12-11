@@ -2,33 +2,33 @@
 
 const std = @import("std");
 const CardsMenu = @import("ui/cards_menu.zig");
-const tree_nodes = @import("player/tree/nodes.zig");
+const tree_nodes = @import("skilltree/nodes.zig");
 const TreeMenu = @import("ui/tree_menu.zig");
 const vecmath = @import("engine").vecmath;
-const art = @import("art/art.zig");
 const overworld_file = @import("world/overworld.zig");
-const Player = @import("player/Player.zig");
+const Player = @import("Player.zig");
 const controls = @import("input/controls.zig");
 const pad = @import("input/pad.zig");
 const lighting = @import("world/lighting.zig");
 const dialogue = @import("ui/dialogue.zig");
 const speakers = @import("audio/speakers.zig");
-const items = @import("player/items.zig");
+const items = @import("items/info.zig");
+const Inventory = @import("player/Inventory.zig");
 const sfx = @import("audio/sfx.zig");
 const ambience = @import("audio/ambience.zig");
 const Weather = @import("world/weather.zig").State;
 const weather_at = @import("world/weather.zig").at;
-const mob = @import("entities/mobs/Mobs.zig");
+const Mobs = @import("entities/Mobs.zig");
 const combat = @import("fight/combat.zig");
 const particles = @import("fx/particles.zig");
 const air = @import("world/air.zig");
 const tripod = @import("entities/mobs/tripod.zig");
 const motion = @import("ui/motion.zig");
-const Tree = @import("player/tree.zig");
+const Tree = @import("skilltree.zig");
 const health_rules = @import("player/health.zig");
 const flora = @import("world/flora.zig");
 const laps = @import("Game/laps.zig");
-pub const Cards = @import("player/cards.zig");
+pub const Cards = @import("cards/Binder.zig");
 const clouds_mod = @import("world/Clouds.zig");
 pub const Worn = @import("Game/cards/Worn.zig");
 
@@ -72,6 +72,8 @@ pub const Ring = @import("Game/fight/Ring.zig");
 const Hush = @import("Game/fight/Hush.zig");
 pub const Dummy = @import("entities/Dummy.zig");
 pub const Onlooker = @import("entities/Onlooker.zig");
+const art_player = @import("art/player.zig");
+const engine = @import("engine");
 
 pub const ticks_per_second = 60;
 const last_heart = 2;
@@ -141,7 +143,7 @@ weather_forced: ?Weather = null,
 player: Player,
 vitals: Vitals = .{},
 prev: controls.Actions = .empty,
-inventory: items.Inventory = .{},
+inventory: Inventory = .{},
 tree: Tree = .start(),
 cards: Cards = .start(),
 worn: Worn = .{},
@@ -176,7 +178,7 @@ fire_circle: Fire.Circle = .{},
 ring: Ring = .{},
 hush: Hush = .{},
 
-mobs: mob.Mobs = .{},
+mobs: Mobs = .{},
 dummy: Dummy = .{},
 princess: Onlooker = .{},
 parts: particles.Pool = .{},
@@ -272,7 +274,7 @@ pub fn init_plain(world: *const overworld_file.Overworld) Game {
 fn init_with(world: *const overworld_file.Overworld, tree: Tree) Game {
     var solid = world.solid;
     for (world.obj_pos) |p| solid[overworld_file.tile_index(p)] = true;
-    var mobs: mob.Mobs = .init(world.mob_homes, world.mob_kinds);
+    var mobs: Mobs = .init(world.mob_homes, world.mob_kinds);
     mobs.cover = &world.cover;
     return .{
         .overworld = world,
@@ -431,7 +433,7 @@ fn hands(self: *Game, actions: controls.Actions) Player.Input {
 }
 
 // the stride before the step, for the footfalls after it
-const Stride = struct { frame: u32, strode: bool, was_facing: art.Dir, ran: u16 };
+const Stride = struct { frame: u32, strode: bool, was_facing: engine.Strip.Dir, ran: u16 };
 
 // the player steps (morph gates first), then its moves sound, spend and kick up dust
 fn step_player(self: *Game, input: Player.Input) Stride {
@@ -488,7 +490,7 @@ fn step_player(self: *Game, input: Player.Input) Stride {
         const change: sfx.Sfx = if (self.player.morph_to == .human) .morph_out else .morph_in;
         self.sounds.insert((if (forced) k.torn else null) orelse change);
         const me = self.player.sprite();
-        const mid = @Vector(2, f32){ me.x + art.tile_px / 2, me.y + art.tile_px };
+        const mid = @Vector(2, f32){ me.x + engine.frame.tile_px / 2, me.y + engine.frame.tile_px };
         Particles.burst_off(self, .tuft, mid, overworld_file.bottom(me), 10, 0.8);
     }
     if (self.player.mode != .morph) {
@@ -580,8 +582,12 @@ fn step_body(self: *Game, stride: Stride) air.Crowns {
 
 fn step_ambience(self: *Game, crowns: air.Crowns) void {
     const f = self.player.feet();
-    const tx: usize = @intFromFloat(std.math.clamp(f[0] / art.tile_px, 0, overworld_file.w - 1));
-    const ty: usize = @intFromFloat(std.math.clamp(f[1] / art.tile_px, 0, overworld_file.h - 1));
+    const tx: usize = @intFromFloat(
+        std.math.clamp(f[0] / engine.frame.tile_px, 0, overworld_file.w - 1),
+    );
+    const ty: usize = @intFromFloat(
+        std.math.clamp(f[1] / engine.frame.tile_px, 0, overworld_file.h - 1),
+    );
     const ear = self.player.feet_middle();
     if (self.ring.kind == .howl and self.ring.age == echo_ticks)
         self.put(.howl, echo_gain, listener.forest_side(tx, ty), echo_pitch);
@@ -666,7 +672,7 @@ pub fn blade_gain(self: *const Game, w: combat.Weapon) u2 {
 }
 
 /// the look the player's blade shows: its level's, where the weapon swings its own blade art
-pub fn blade_look(self: *const Game) art.sword.BladeLook {
+pub fn blade_look(self: *const Game) art_player.sword.BladeLook {
     const w = self.player.fighter();
     if (!self.player.own_blade()) return 0;
     return self.blade_gain(w);
@@ -678,7 +684,7 @@ fn ledge_hop(self: *Game) void {
     const i = overworld_file.tile_index(below);
     if (!self.overworld.ledge[i]) return;
     const ty: f32 = @floatFromInt(i / overworld_file.w);
-    const land_feet_top = (ty + 1) * art.tile_px + 1;
+    const land_feet_top = (ty + 1) * engine.frame.tile_px + 1;
     self.player.start_hop(land_feet_top - hop_height);
     self.cue(.hop, self.kit().hop, 0);
 }
@@ -774,7 +780,9 @@ pub fn set_hour(self: *Game, h: f32) void {
 }
 
 pub fn teleport(self: *Game, tx: i32, ty: i32) void {
-    self.player.place(.{ @floatFromInt(tx * art.tile_px), @floatFromInt(ty * art.tile_px) });
+    self.player.place(
+        .{ @floatFromInt(tx * engine.frame.tile_px), @floatFromInt(ty * engine.frame.tile_px) },
+    );
 }
 
 // the Game/ tests no tick code reaches; the rest come with the files the tick uses
