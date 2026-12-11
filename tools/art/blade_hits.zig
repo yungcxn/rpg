@@ -1,4 +1,7 @@
 //! the blade level hits (kb/design.txt blade levels): each look's 3 frames at the contact
+// FIXME: a weapon level's hit lives here behind a 10 by 3 switch while its blade and smear sit
+// in blade_looks.zig's table: a hit fn in Look puts all three in one row (and in the per weapon
+// files of the blade_looks.zig FIXME); the same colour aliases and stale mock path as there
 
 // ported from the weapon-look mockups the user picked (agent/crew/weapon-look-1/mock.zig
 // drawHit), drawn for a right facing swing around the hit cell's middle; the game shows them
@@ -23,6 +26,8 @@ const pu = Color.purple;
 const gn = Color.green;
 const li = Color.lime;
 
+// FIXME: frames and cell_px have no reader outside this file: bladepack.zig uses blade_pack.zig
+// hit_frames and hit_cell_px, the same numbers: import those
 pub const frames = 3;
 /// the hit cell, px a side; its middle is the contact
 pub const cell_px = 48;
@@ -73,6 +78,8 @@ pub fn draw(grid: Grid, weapon: looks.Weapon, level: u2, k: u2) void {
     }
 }
 
+// FIXME: Pen is a sixth bounds checked canvas (set, a bresenham seg, ring, box) beside Grid,
+// cards/Canvas.zig (line, arc, rect) and draw.zig: its shapes join the one Grid drawing lib
 // lines and boxes around the contact c
 const Pen = struct {
     grid: Grid,

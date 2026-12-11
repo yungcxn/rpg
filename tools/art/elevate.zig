@@ -5,6 +5,8 @@ const Grid = @import("Grid.zig");
 
 pub const Elevation = struct { lift: []u8, face: usize };
 
+// FIXME: rock colours named by glyph letters ("kwuor" looked up in Grid.glyphs per pixel): a
+// third spelling of the palette beside palette.Color and Canvas.zig's constants: a Color set
 const rock_glyphs = "kwuor";
 
 const max_ramp_gap = 40;

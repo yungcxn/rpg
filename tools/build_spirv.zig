@@ -2,6 +2,10 @@
 
 const std = @import("std");
 
+// FIXME: a build.zig helper beside the build steps (tools FIXME.txt: a build/ folder); the shader
+// list must be kept by hand beside the files and its two comments restate the code below
+// (the dir const, "to be used by main build.zig"): list the spirv/ dir or let each shader's
+// name come from one table the renderer also uses, and cut the comments
 // shaders in src/engine/renderers/vk/spirv/, each becomes the import "<name>_shader"
 const shaders = [_][]const u8{
     "scene_vertex",

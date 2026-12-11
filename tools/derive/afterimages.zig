@@ -10,6 +10,11 @@ const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");
 
+// FIXME: the afterimage cells are placed twice: src_row, dst_row, dash_tx, ages and cell here
+// and band_row, afterimage_row, afterimage_ages in src/game/art/cyborg.zig (it imports engine):
+// a leaf file of those numbers both import, as chunk.zig is for the beam, so one edit moves both
+// FIXME: tile = 16 is another tile_px copy, rgba() another palette_rgba.rgba_of, and bayer the
+// fourth 4x4 bayer table (view/scene/vampire_eyes.zig twice, light_fragment.zig): one each
 const tile = 16;
 pub const cell = 3;
 const side = cell * tile;

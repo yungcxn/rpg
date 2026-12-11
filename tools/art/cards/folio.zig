@@ -15,6 +15,8 @@ pub const pocket_pitch_x = 52;
 pub const pocket_y = 18;
 pub const pocket_pitch_y = 76;
 
+// FIXME: another hand rolled hash (the one hash thread: engine util/rng.zig FIXME); w, h, belt_*
+// and pocket_* are src/game/art/card_parts.zig's folio numbers again (cards.zig FIXME)
 fn hash(x: i32, y: i32) u32 {
     var v: u32 = @bitCast(x *% 73856093 ^ y *% 19349663);
     v ^= v >> 13;

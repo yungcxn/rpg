@@ -1,4 +1,10 @@
 //! the blade level looks (kb/design.txt blade levels): each class's 3 looks, its smears and thrust
+// FIXME: 1641 lines of two things: ten weapons' recipes (looks, blade and smear shape fns) and
+// the drawing engine (Pose, blade, paint_stroke, smear, thrust, tidy, outline from line ~1264);
+// a weapon's parts lie far apart (the sword's look at the top, hook at ~929, smear_hook at
+// ~1163): blade_looks/<weapon>.zig with each weapon's look, blades and smears together, the
+// engine its own file (tools FIXME.txt blade.zig + blade/)
+// FIXME: the source named below (agent/crew/weapon-look-1/mock.zig) no longer exists
 
 // ported from the weapon-look mockups the user picked (agent/crew/weapon-look-1/mock.zig): a
 // blade is a shape function in blade space (u along it from the hand, v across, +v the edge
@@ -8,6 +14,8 @@ const palette = @import("palette");
 const Grid = @import("Grid.zig");
 
 const Color = palette.Color;
+// FIXME: fourteen one and two letter colour aliases (K, w, n, r, u_, y, e, ...) file wide, and
+// the code then names its own vars yy and uu to dodge them: write Color's names (.ink, .wine)
 const K = Color.ink;
 const w = Color.wine;
 const n = Color.navy;
@@ -24,6 +32,10 @@ const gn = Color.green;
 const li = Color.lime;
 const none = Color.clear;
 
+// FIXME: the comments call the weapons Hedgecutter, Bridgebreaker, Wren, Fallow, Dreck,
+// Shepherd's Reach, Boulderhead while the enum says sword, great, saber, scythe, ...: one name
+// per weapon (the weapon spread thread: one weapon table); arcs_of and long are weapon traits
+// as hard coded lists that belong in that table
 pub const Weapon = enum { sword, great, saber, moon, scythe, dreck, shears, spear, maul, chain };
 
 /// the weapon whose arcs (hand marks, lengths, smear radii) a weapon swings: the moon sword the
@@ -88,10 +100,13 @@ const Look = struct {
     cone: ?[2]Color = null,
 };
 
+// FIXME: level is u2 while levels = 3 (look(.., 3) indexes past the end), and the same count is
+// looks / Look in src/game/art/blade_pack.zig: one Level type, one name
 pub fn look(weapon: Weapon, level: u2) *const Look {
     return &all[@backingInt(weapon)][level];
 }
 
+// FIXME: [10] and the row order must match Weapon by hand: std.enums.EnumArray(Weapon, ...)
 const all = [10][levels]Look{
     .{
         .{ .blade = hook, .start = 4, .smear = smear_hook },
@@ -1138,6 +1153,7 @@ fn fire_hilt(uu: f32, v: f32, _: Shade) Color {
     return if (v >= -2.5 and v <= 1.5) u_ else none;
 }
 
+// FIXME: another hand rolled hash (engine util/rng.zig FIXME: the one hash)
 fn hash(x: i32, yy: i32) u32 {
     var h: u32 = @bitCast(x *% 73856093 ^ yy *% 19349663);
     h ^= h >> 13;
@@ -1413,6 +1429,9 @@ pub fn tip(l: *const Look) f32 {
 /// tip's path `radius` out; depths scaled by `thick` (1 the look's own)
 pub const Arc = struct { center: [2]f32, tail: f32, head: f32, radius: f32, thick: f32 = 1 };
 
+// FIXME: the blades' smear here and draw.zig smear (only px smear calls it) are two smear
+// renderers: px previews a smear the bake never draws; arc_share is the third copy of the
+// angle wrap (draw.zig smear and rake FIXME); outline below is draw.zig outline again
 pub fn smear(gpa: std.mem.Allocator, grid: Grid, l: *const Look, arc: Arc) !void {
     var tmp = try layer(gpa, grid);
     const sweep = arc.head - arc.tail;
@@ -1498,6 +1517,8 @@ fn layer(gpa: std.mem.Allocator, grid: Grid) !Grid {
     return .{ .w = grid.w, .h = grid.h, .px = px };
 }
 
+// FIXME: set and get are bounds checked Grid access a fifth time (draw.zig, Grid.zig,
+// cards/Canvas.zig): on Grid once
 fn set(grid: Grid, at: [2]i32, c: Color) void {
     if (at[0] < 0 or at[1] < 0 or at[0] >= grid.w or at[1] >= grid.h) return;
     grid.px[@as(usize, @intCast(at[1])) * grid.w + @as(usize, @intCast(at[0]))] = @backingInt(c);

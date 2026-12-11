@@ -1,4 +1,6 @@
 //! pixel grades of an art strip: numbers, issues and a score
+// FIXME: no bake uses the grader (only agent/tools/px and tests/grades.zig): a dev tool inside
+// the build's art lib (tools FIXME.txt)
 
 const std = @import("std");
 const palette = @import("palette");
@@ -108,6 +110,8 @@ fn corr(count: f32, sum_a: f32, sum_b: f32, sum_aa: f32, sum_bb: f32, sum_ab: f3
     return covariance / @sqrt(variance_a * variance_b);
 }
 
+// FIXME: a brute force square search per pixel for the chebyshev distance tools/sheet.zig
+// tile_material computes in two passes: one distance transform both use
 fn depth_map(grid: Grid, depth: []u8) void {
     for (0..grid.h) |y| for (0..grid.w) |x| {
         if (!solid(grid, @intCast(x), @intCast(y))) {
@@ -131,6 +135,7 @@ fn depth_map(grid: Grid, depth: []u8) void {
     };
 }
 
+// FIXME: Grid.zig orphans (positions, 8 neighbours) and this count are two orphan checks: one
 pub fn orphans(grid: Grid) usize {
     var count: usize = 0;
     for (0..grid.h) |y| for (0..grid.w) |x| {
@@ -354,6 +359,8 @@ pub fn frame(grid: Grid) Frame {
     return result;
 }
 
+// FIXME: change (a changed px ratio between frames) measures what agent/tools/churn.zig
+// measures per cycle step: one changed px measure
 pub const Change = struct { ratio: f32 = 0, thirds: [3]f32 = @splat(0) };
 
 pub fn change(previous: Grid, current: Grid) Change {

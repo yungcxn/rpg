@@ -1,4 +1,3 @@
-{"at":"2026-12-08 15:31","id":"moon-slam-cleanup","title":"hand cleanup of the moon cleave's slam frames (cut legs, shading)","how":"built in main: slam frames planted boots, broad sweep floor closed; cleave right 96, down 90; floor in the clip ratchet"}
 {"at":"2026-12-08 15:40","id":"play-pad","title":"play the pad (ps4/5): roll, run, buttons, replug","how":"dropped: no play tests (the user 2026-12-08); feel checked by the session's ctl runs; nothing to build"}
 {"at":"2026-12-08 15:40","id":"play-tree-menu","title":"play the skill tree menu: open, walk, buy, the locked knock","how":"dropped: no play tests (the user 2026-12-08); feel checked by the session's ctl runs; nothing to build"}
 {"at":"2026-12-08 15:40","id":"vampire-ring-up","title":"play the vampire at night facing up: the red ring over the hood","how":"dropped: no play tests (the user 2026-12-08); feel checked by the session's ctl runs; nothing to build"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-11 00:35","id":"cx-scan-sound","title":"scan src/game/audio/ and src/game/art/: write its FIXMEs","how":"built in main: 8 FIXMEs, 2 FIXME.txt; next: cx-scan-land"}
 {"at":"2026-12-11 00:38","id":"cx-scan-land","title":"scan src/game/land/ and src/game/machines/: write its FIXMEs","how":"built in main: 9 FIXMEs, 2 FIXME.txt; next: cx-scan-tests"}
 {"at":"2026-12-11 00:39","id":"cx-scan-tests","title":"scan tests/: write its FIXMEs","how":"built in main: 8 FIXMEs, tests/FIXME.txt; next: cx-scan-bakes"}
+{"at":"2026-12-11 10:37","id":"cx-scan-bakes","title":"scan tools/ (bakes and the art lib): write its FIXMEs","how":"built in main: 135 FIXME lines in 25 files, tools/FIXME.txt; next: cx-scan-tools"}
