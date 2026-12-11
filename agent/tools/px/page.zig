@@ -21,6 +21,9 @@ const Strip = struct {
     h: usize = Canvas.height,
 };
 
+// FIXME: six near copies (cannon_at, punch_at, saber_at, werewolf_at, vampire_look,
+// vampire_blend) each wrap one call in a closure struct with its name, frames and size: each
+// form file exports its own []const Strip, this file only concatenates and writes them
 fn cannon_at(comptime lv: usize) Strip {
     const make = struct {
         fn make(env: Env) anyerror![]Canvas {

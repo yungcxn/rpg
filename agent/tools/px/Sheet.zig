@@ -32,6 +32,9 @@ pub fn write(img: png.Rgba, x0: usize, y0: usize, grid: Grid) !void {
     };
 }
 
+// FIXME: encodes normals as (v + 1) / 2 * 255 while tools/sheet.zig painted() decodes them as
+// b / 127.5 - 1: one side of the normal map format each; the texel layout file (tools/sheet.zig
+// FIXME) holds both directions
 pub fn write_relief(
     maps: [2]png.Rgba,
     x0: usize,
@@ -73,6 +76,7 @@ pub fn print_legend(out: *std.Io.Writer) !void {
     try out.writeAll(" ?=hole\n");
 }
 
+// FIXME: a test of Grid.zig's glyph table living in Sheet.zig: beside the table
 test "glyphs cover the palette once each, then the hole" {
     try std.testing.expectEqual(palette.rgb.len + 1, Grid.glyphs.len);
     for (Grid.glyphs, 0..) |glyph, i| {
@@ -153,6 +157,7 @@ pub fn free_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !
     var found: usize = 0;
     for (0..tiles_h) |ty| for (0..tiles_w) |tx| {
         if (found == max_free_listed) break;
+        // FIXME: both numbers are parsed again for every tile: parse once before the loop
         const need_w = try cli.number(usize, words[0]);
         const need_h = try cli.number(usize, words[1]);
         if (!rect_clear(clear, tiles_w, tiles_h, .{ tx, ty, need_w, need_h })) continue;

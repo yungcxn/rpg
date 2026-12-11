@@ -1,5 +1,6 @@
 //! the vampire form's strip frames: shadow step, latch and heal
 
+// FIXME: std is imported and never used
 const std = @import("std");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
@@ -7,6 +8,7 @@ const Canvas = @import("Canvas.zig");
 const ground = Canvas.ground_y;
 const dummy_top = ground - 11;
 
+// FIXME: fx.zig f again (punch.zig and saber.zig import that one)
 fn f(value: anytype) f64 {
     return @floatFromInt(value);
 }

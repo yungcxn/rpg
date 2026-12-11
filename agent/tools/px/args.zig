@@ -5,6 +5,8 @@ const cli = @import("art").cli;
 
 pub const tile_px = Grid.tile_px;
 
+// FIXME: Rect and tiles() are tools/derive.zig's Rect and tiles again (and churn, pair have
+// theirs): one rect the art tools share
 pub const Rect = struct { x: usize, y: usize, w: usize, h: usize };
 
 pub fn tiles(tx: usize, ty: usize, w: usize, h: usize) Rect {

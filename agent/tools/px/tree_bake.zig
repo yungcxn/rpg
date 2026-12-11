@@ -7,6 +7,8 @@ const Ctx = @import("Ctx.zig");
 const image_file = @import("art").image_file;
 const palette_rgba = @import("art").palette_rgba;
 
+// FIXME: 960 is the menu atlas width again (tools/art/cards.zig atlas_w, the gate's structure
+// line), sky 13 and mist 15 palette.Color by hand: import them
 const tree_w = 960;
 const tree_h = 720;
 const sky = 13;

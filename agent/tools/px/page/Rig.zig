@@ -6,6 +6,9 @@ const Canvas = @import("Canvas.zig");
 
 const Rig = @This();
 
+// FIXME: raster.zig's Mark (key, x, y, ang) again as (x, y, angle), and the "# mark" lines px
+// raster prints are parsed here by hand: one Mark with the writer and the reader side by side;
+// a hash map of hash maps holds a handful of marks: a flat list searched by name and frame
 pub const Mark = struct { x: f64, y: f64, angle: f64 };
 
 pub const Spec = struct {

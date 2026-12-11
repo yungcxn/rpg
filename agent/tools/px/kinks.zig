@@ -1,4 +1,7 @@
 //! px kinks: outline kinks (notches, spurs, one px steps) and orphan ink specks per frame
+// FIXME: a second grader beside tools/art/grade.zig: its specks, steps and luma measure what
+// grade's specks, jaggies and luma table measure, on rgba strips instead of grids: one grader
+// with both inputs, one set of names for the same faults
 
 const std = @import("std");
 const png = @import("png");

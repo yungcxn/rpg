@@ -101,6 +101,9 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8, shot: []const u8) !Shot {
     };
 }
 
+// FIXME: parse walks the whole .tri text to keep one shot: px treebuds calls it 26 times on one
+// file (two shots plus three per branch) and kitframes once per shot: parse every shot in one
+// pass and look them up by name
 test "parse picks one shot's frames and marks, the part names and weld groups" {
     const t = std.testing;
     var arena = std.heap.ArenaAllocator.init(t.allocator);

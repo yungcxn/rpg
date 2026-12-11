@@ -37,6 +37,7 @@ const beats = [frames]Beat{
     .{ .claw = true, .frame = 3 },  .{ .claw = false, .frame = 0 },
 };
 
+// FIXME: fx.zig f again (punch.zig and saber.zig import that one)
 fn f(value: anytype) f64 {
     return @floatFromInt(value);
 }

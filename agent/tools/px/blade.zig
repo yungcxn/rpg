@@ -9,6 +9,8 @@ const Grid = art.Grid;
 const overlay = art.overlay;
 const looks = art.blade_looks;
 const render = art.blade;
+// FIXME: thirteen local aliases of render.* and overlay.*: call them qualified, the body says
+// where each comes from (the same point as audio/ambience.zig's aliases)
 const blades = render.blades;
 const default_len_of = render.default_len_of;
 const reach_at = render.reach_at;
@@ -24,6 +26,8 @@ const overlay_px = overlay.overlay_px;
 const turn = overlay.turn;
 const unit = overlay.unit;
 
+// FIXME: the swing phases to body frames are src/game/player Pose.zig's again by hand (the
+// comment below names it): import the game's table so a changed swing reaches the specs
 const phase_body = [5]usize{ 0, 1, 1, 2, 3 };
 // Shears' snips: the off hand's cut on its own body frame (Player/Pose.zig snips)
 const snips_body = [5]usize{ 0, 1, 2, 3, 3 };

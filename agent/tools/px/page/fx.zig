@@ -10,6 +10,8 @@ pub fn f(v: anytype) f64 {
     return @floatFromInt(v);
 }
 
+// FIXME: one more murmur style hash (the one hash thread); put below only forwards to c.put;
+// rank ranks letters by brightness what grade.zig luma does by colour
 pub fn noise(a: usize, b: usize) f64 {
     var h: u32 = @truncate(a *% 2654435761 +% b *% 40503 +% 12345);
     h ^= h >> 13;

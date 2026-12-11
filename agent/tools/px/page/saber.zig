@@ -161,6 +161,7 @@ fn timeline(lv: Level, move: Move) [frames]Pose {
 
 const Phase = struct { hand: [2]f64, deg: f64 };
 
+// FIXME: tools/art/overlay.zig turn again
 fn turn(from: f64, to: f64) f64 {
     return @mod(to - from + 540, 360) - 180;
 }
@@ -201,6 +202,8 @@ fn tip_of(hand: [2]f64, deg: f64, length: f64) [2]f64 {
     return .{ hand[0] + @cos(deg * rad) * length, hand[1] + @sin(deg * rad) * length };
 }
 
+// FIXME: draws into a palette index Grid the size of the whole canvas, then copies every px
+// into the letter Canvas: the two canvas kinds force a full copy per beam (one Grid lib)
 fn beam(env: Env, cv: Canvas, lv: Level, hand: [2]f64, deg: f64, len: usize) !void {
     const px = try env.arena.alloc(u8, cv.w * cv.h);
     @memset(px, 0);

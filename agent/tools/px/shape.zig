@@ -5,8 +5,13 @@ const Grid = @import("art").Grid;
 const Ctx = @import("Ctx.zig");
 const args = @import("args.zig");
 
+// FIXME: a second material system beside raster/materials.zig (ramps as bare palette indices
+// here, named ramps there), a second light ({-0.55,-0.65,0.53} vs render.zig {-0.5,-0.6,0.75})
+// and one more hash (cell_hash): the 2d shape tool and the 3d raster shade from one table and
+// one light; is px shape still used beside the blender raster? if not, cut it
 pub const Material = enum { plaster, roof, wood, stone, leaf, metal, glass, earth, brass, ink };
 
+// FIXME: args is imported and never used
 const ramps = std.enums.EnumArray(Material, []const u8).init(.{
     .plaster = &.{ 5, 7, 14, 15 },
     .roof = &.{ 2, 4, 12, 14 },
