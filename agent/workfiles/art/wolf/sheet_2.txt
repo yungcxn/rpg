@@ -1,6 +1,6 @@
 # the werewolf level 2 on the sheet (agent/workfiles/blender/kits_wolf.py, KITS_LV=2): export it, then
 # zig build px -- rasterize <tri> agent/workfiles/art/wolf/sheet_2.txt and morph_2.txt (player export) beside it.
-# The 64x48 export is cut per strip (src/game/art/wolf.zig): 32x48 cells in rows 105..107 per
+# The 64x48 export is cut per strip (src/game/art/forms/wolf.zig): 32x48 cells in rows 105..107 per
 # facing block (down from tile 0, up 34, right 66; left mirrors right; the howl facing down and
 # the dash facing right are 3 tiles wide), the pounce 64x48 in rows 108..110 (down 0, up 12,
 # right 24), the change 32x48 from tile 0 in rows 111..113. Drawn faces go on at the jaw mark

@@ -62,7 +62,7 @@ what this project does about it (measured on the player, 16x32, ~22 px tall):
   px, up 6, down 4) plus a px streak (afterimage behind the hand, two speed lines by the
   blade's front, stepped like the blade or near vertical lines jog into hooks), phase 2
   is the clean hold, body frame 2 pulls the arm back (front_thrust pull). Limits: the
-  64 px blade cell (2026-12-07, src/game/art/blade_room.zig) ends 24 px below the feet and
+  64 px blade cell (2026-12-07, src/game/art/base/blade_room.zig) ends 24 px below the feet and
   26 px right of the body, its border px kept clear; past that bladespec slides the hand
   along the grip, then shortens (the 48 px cell before cut the great down stab to 11 px).
   From behind the stab sits at the right shoulder

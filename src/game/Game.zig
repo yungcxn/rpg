@@ -13,7 +13,7 @@ const Player = @import("player/Player.zig");
 const controls = @import("input/controls.zig");
 const lighting = @import("world/lighting.zig");
 const dialogue = @import("ui/dialogue.zig");
-const voice = @import("audio/voice.zig");
+const speakers = @import("audio/speakers.zig");
 const items = @import("player/items.zig");
 const sfx = @import("audio/sfx.zig");
 const ambience = @import("audio/ambience.zig");
@@ -436,7 +436,7 @@ fn step_hands(self: *Game, actions: controls.Actions) void {
     }
     if (self.talk) |*t| {
         in = .{};
-        if (t.step()) |i| if (voice.blip(t.speech.speaker, t.full_text(), i)) |b| {
+        if (t.step()) |i| if (speakers.blip(t.speech.speaker, t.full_text(), i)) |b| {
             self.sounds.insert(b.sound);
             self.sounds.set_gain(b.sound, b.gain);
             self.sounds.set_pitch(b.sound, b.pitch);
@@ -662,7 +662,7 @@ fn step_hands(self: *Game, actions: controls.Actions) void {
 
 // FIXME: helpers of other types: facing_vec and facing_angle are art.Dir methods (11 and 3
 // users), tile_index is the world's (8 users), bar_fill_total and stamina_px are the hud's
-// (view/scene/hud.zig and step_ui below): move each to its type
+// (view/ui/hud.zig and step_ui below): move each to its type
 pub fn facing_vec(d: art.Dir) [2]f32 {
     return switch (d) {
         .down => .{ 0, 1 },

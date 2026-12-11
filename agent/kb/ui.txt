@@ -1,5 +1,6 @@
 ui: verdicts, measurements and rules behind the ui (the code says the cells, windows, motion
-and wrap: art/ui.zig, ui.zig, scene.zig, text.zig, fit.zig, voice.zig; proofs/Proofs/Wrap.lean)
+and wrap: art/font.zig, ui/text.zig, ui/text/fit.zig, view/ui/lettering.zig, audio/speakers.zig;
+proofs/Proofs/Wrap.lean)
 
 sources
 - agent/reference holds sprite sheets only, no ui rips (checked 2026-12-03); the snes rpg
@@ -8,7 +9,7 @@ sources
 - art sources agent/workfiles/art/ui: font_b.txt, font_b_bold.txt (bold glyphs redrawn where the
   computed bold closed counters). The window, cursor, pad and hud cells live in
   assets/sheet.png only (the txt cell sources were deleted 2026-12-06, nothing read them); the
-  font metrics are art/ui.zig's. zig build px -- font bakes a face as cells; every face
+  font metrics are art/hud.zig's. zig build px -- font bakes a face as cells; every face
   rebakes to its sheet row bit for bit.
 
 our frame
@@ -47,19 +48,19 @@ the font (the user's verdicts, lane font2, 2026-12-03)
   without plates, ink ground shadows under weapon and item (two rows; one row since 2026-12-06,
   below).
 
-text fit rules (lane text-fit, 2026-12-05; src/game/ui/fit.zig is the one routine)
+text fit rules (lane text-fit, 2026-12-05; src/game/ui/text/fit.zig is the one routine)
 - measure text in the face it draws in (plain gild draws bold widths: text.bold_px); never a
-  guessed inset: place it from the art's measured inner edges (tree_parts board_text_x,
+  guessed inset: place it from the art's measured inner edges (art/menu/tree.zig board_text_x,
   board_name_y, plate.rim); no glyph width is hard coded, so a new face rebakes every limit.
 - an overflow is a compile error (fit.require); edge = 1 px margin between any drawn px
   (shadow included) and the box edge; player/cards/info.zig margin_waivers lists the names that
   cannot keep it, a test checks each still needs it.
 - every plate screen has a golden image; a test pins the widest possible line inside.
 - also routed (lane ui-2b): the hud toast and stack digits, tab labels (hud.zig, windows.zig
-  comptime blocks). Card plate and folio seeds derive from art/card_parts.zig (belt, pocket,
+  comptime blocks). Card plate and folio seeds derive from art/menu/cards.zig (belt, pocket,
   plate sizes); the plate rims seed from tile_px. Featherweight's name breaks without a hyphen (the
   hyphenated line is 1-2 px wider than its plate, a test pins it): a debt line.
-- not routed yet: the tree menu's boxes and tree_parts (lane tree-bud).
+- not routed yet: the tree menu's boxes and art/menu/tree.zig (lane tree-bud).
 
 bag and hud as built 2026-12-06
 - bag (lane hud-bag 2026-12-06, lift and drop; lane ui-bag one grid): 268x108; a hands row on

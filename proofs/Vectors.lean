@@ -250,7 +250,7 @@ def healthText : String := Id.run do
     out := out ++ [gameLine es]
   return "\n".intercalate out ++ "\n"
 
-/-! fit.txt (proofs/Proofs/Fit.lean, src/game/ui/fit.zig Space.x_at, y_at, across, Stack):
+/-! fit.txt (proofs/Proofs/Fit.lean, src/game/ui/text/fit.zig Space.x_at, y_at, across, Stack):
 `x w edge how l r => x across` (how 0 left, 1 center, 2 right), `y h edge t b => y inside`,
 `across w edge x l r => 0 or 1`, `stack w h edge line how rows => 0 or 1` (rows
 `l,r,t,b` joined by `;`, `-` a blank row). flat.txt (Flat.lean, fit.zig runs_around):

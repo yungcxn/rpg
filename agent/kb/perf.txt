@@ -76,7 +76,7 @@ load 8-14 on 20 cpus, one heavy slot, seconds from the shell clock):
   map.
   Analysis: 725c5ce 94 s, 03eb82b 597 s, 03eb82b with the old readInt on the blob body 98 s.
   The patch was the world sheet only (in main since 2026-12-06; the menu
-  atlas helpers in card_parts and tree_parts have the same form, not measured). Rule: comptime
+  atlas helpers in art/menu/cards.zig and tree.zig have the same form, not measured). Rule: comptime
   code reads embedded files with readInt on the bytes, never through a reinterpreted slice.
 - with the patch (a copy of 03eb82b, debug): zig build install cold 105 s, a one line game
   edit 104 s, a map.zig edit 98 s, no edit 0.03 s; zig build install test 109 s (the long

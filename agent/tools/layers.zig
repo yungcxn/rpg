@@ -89,5 +89,5 @@ test "ranks: a system may import art and its peers, never Game or view" {
     try t.expectEqual(@as(usize, 1), try check(t.allocator, &w.writer, "input/pad.zig", dev));
     try t.expectEqual(@as(usize, 0), try check(t.allocator, &w.writer, "Game/laps.zig", ok));
     const base = "const c = @import(\"../fight/combat.zig\");";
-    try t.expectEqual(@as(usize, 1), try check(t.allocator, &w.writer, "art/bodies.zig", base));
+    try t.expectEqual(@as(usize, 1), try check(t.allocator, &w.writer, "art/player.zig", base));
 }

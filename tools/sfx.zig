@@ -5,7 +5,7 @@
 const std = @import("std");
 const synth = @import("synth");
 const adpcm = @import("adpcm");
-const sounds = @import("sounds");
+const recipes = @import("recipes");
 
 pub fn main(init: std.process.Init) !void {
     const argv = try init.minimal.args.toSlice(init.arena.allocator());
@@ -13,16 +13,16 @@ pub fn main(init: std.process.Init) !void {
     const gpa = init.arena.allocator();
     var size: usize = 0;
     var longest: usize = 0;
-    for (std.enums.values(sounds.Sfx)) |s| {
-        const n = synth.samples_of(sounds.segments.get(s));
+    for (std.enums.values(recipes.Sfx)) |s| {
+        const n = synth.samples_of(recipes.segments.get(s));
         size += adpcm.bytes_of(n);
         longest = @max(longest, n);
     }
     const out = try gpa.alloc(u8, size);
     const pcm = try gpa.alloc(i16, longest);
     var at: usize = 0;
-    for (std.enums.values(sounds.Sfx)) |s| {
-        const segs = sounds.segments.get(s);
+    for (std.enums.values(recipes.Sfx)) |s| {
+        const segs = recipes.segments.get(s);
         const n = synth.samples_of(segs);
         synth.render(segs, pcm[0..n]);
         const bytes = adpcm.bytes_of(n);

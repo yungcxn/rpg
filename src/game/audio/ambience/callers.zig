@@ -2,7 +2,7 @@
 
 pub const std = @import("std");
 pub const call = @import("engine").call;
-pub const calls = @import("../calls.zig");
+pub const calls = @import("calls.zig");
 pub const sfx = @import("../sfx.zig");
 pub const overworld = @import("../../world/overworld.zig");
 pub const ambience = @import("../ambience.zig");

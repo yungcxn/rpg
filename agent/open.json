@@ -222,9 +222,11 @@
         },
         {
           "id": "cx-st-art",
-          "title": "art/, audio/ and view/ regrouped and renamed by their FIXME.txt",
-          "state": "ready",
-          "notes": []
+          "title": "art/, audio/, view/ and fight/ regrouped and renamed by their FIXME.txt",
+          "state": "done",
+          "notes": [
+            "decided 2026-12-11 (kb/design.txt art, audio, view, fight): all four as recommended"
+          ]
         },
         {
           "id": "cx-st-tests",
@@ -257,7 +259,8 @@
           "title": "fix in-file FIXMEs: names, dead fields, helpers, roles, SoA, perf, comptime",
           "state": "ready",
           "notes": [
-            "after the scan split into region subs of ~300 min each by the FIXME count"
+            "after the scan split into region subs of ~300 min each by the FIXME count",
+            "names left by cx-st-art: lettering.zig Ink (a text style), combat tag strikes (leopard)"
           ]
         },
         {
@@ -273,7 +276,7 @@
           "title": "engine text layout and fit over a font type; game keeps the font blob and markup styles",
           "state": "ready",
           "notes": [
-            "~3 h: ui/text.zig, ui/fit.zig, view/scene/ink.zig"
+            "~3 h: ui/text.zig, ui/text/fit.zig, view/ui/lettering.zig"
           ]
         },
         {
@@ -297,7 +300,7 @@
           "title": "src files whose tests no test root reaches: find, wire, a gate check that keeps it",
           "state": "ready",
           "notes": [
-            "view/scene/lights.zig was one (2026-12-11): its tests had rotted, fixed in cx-st-weapons"
+            "view/world/lights.zig was one (2026-12-11): its tests had rotted, fixed in cx-st-weapons"
           ]
         },
         {
@@ -334,7 +337,7 @@
           "state": "idea",
           "notes": [
             "VampireChange.light: eyes light only flare..stand, then none; read in code, not seen",
-            "the red_eyes glow (view/scene/vampire_eyes.zig) has no light: page b's spill not picked"
+            "the red_eyes glow (view/player/vampire.zig) has no light: page b's spill not picked"
           ]
         },
         {
@@ -391,7 +394,7 @@
           "notes": [
             "picked page: sky, blue, purple afterimages; Cell has glow and (status) a cold bit",
             "a recolor table like palette.cold (sky, blue, purple) on a Cell bit, or baked strips",
-            "now plain glowing copies: view/scene/player.zig add_afterimages"
+            "now plain glowing copies: view/player.zig add_afterimages"
           ]
         },
         {

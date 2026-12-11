@@ -1,7 +1,7 @@
 # the vampire's face facing down, pasted over the 3d head at the face mark (anchor 5 1.4):
 # take c's eye seen from the front (review 2026-12-04-vamp-wolf-2 has only the side): each
 # eye a pink px with its red px on the outer side, under ink brows; sky hollows, wine lips;
-# the box spans the face's width, the game draws it unlit (view/scene/vampire_eyes.zig); . keeps
+# the box spans the face's width, the game draws it unlit (view/player/vampire.zig); . keeps
 # the 3d pixels
 ..kk..kk..
 ..ri..ir..

@@ -1,9 +1,9 @@
 //! build step: the art derived from the drawn pngs and from code, before anything reads them
 
-// beam chunks (src/game/art/chunk.zig), the cyborg's afterimages (derive/afterimages.zig), flat
-// normals under the rects of assets/derived.txt, the plateau stamps' elevation
-// (src/game/art/stamps.zig), the card binder (art/cards.zig) under the menu's drawn rows and the
-// blade pack (derive/bladepack.zig, assets/blades) under the sheet's. Each region is build
+// beam chunks (src/game/art/base/chunk.zig), the cyborg's afterimages (derive/afterimages.zig),
+// flat normals under the rects of assets/derived.txt, the plateau stamps' elevation
+// (src/game/art/base/stamps.zig), the card binder (art/cards.zig) under the menu's drawn rows and
+// the blade pack (derive/bladepack.zig, assets/blades) under the sheet's. Each region is build
 // output: the drawn pngs keep it empty, a drawn px there fails the build.
 // usage: derive <sheet> <normals> <elevation> <menu> <derived.txt> <out sheet> <out normals>
 //   <out elevation> <out menu> <out blade_pack.bin> then the blade specs (blade_pack order)

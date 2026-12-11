@@ -1,0 +1,65 @@
+//! chip recipes of places: sparks, water, creaks, drips, thunder
+
+const recipe = @import("../parts.zig");
+
+const tremolo = recipe.tremolo;
+const with = recipe.with;
+const Seg = recipe.Seg;
+
+pub const spark: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.03, .freq = 12000, .vol = 0.16 },
+    .{ .wave = .noise, .dur = 0.02, .freq = 9000, .vol = 0 },
+    .{ .wave = .noise, .dur = 0.04, .freq = 11000, .vol = 0.12 },
+};
+pub const water: []const Seg = &.{
+    .{
+        .wave = .noise,
+        .dur = 0.18,
+        .freq = 900,
+        .freq_end = 500,
+        .vol = 0.02,
+        .vol_end = 0.07,
+        .soft = 0.08,
+        .attack = 0.05,
+    },
+    .{ .wave = .triangle, .dur = 0.08, .freq = 260, .freq_end = 180, .vol = 0.06, .soft = 0.5 },
+    .{ .wave = .noise, .dur = 0.2, .freq = 500, .freq_end = 300, .vol = 0.05, .soft = 0.06 },
+};
+
+pub const creak: []const Seg = &.{
+    .{
+        .wave = .pulse,
+        .duty = 0.125,
+        .dur = 0.45,
+        .freq = 190,
+        .freq_end = 150,
+        .vol = 0.05,
+        .vol_end = 0.02,
+        .vibrato_hz = 9,
+        .vibrato = 0.05,
+        .soft = 0.35,
+        .attack = 0.06,
+    },
+};
+pub const ping: []const Seg = &.{
+    .{ .wave = .noise, .dur = 0.008, .freq = 9000, .vol = 0.06 },
+    .{ .wave = .triangle, .dur = 0.12, .freq = 2350, .freq_end = 2300, .vol = 0.05 },
+};
+
+pub const drip: []const Seg = &.{
+    .{ .wave = .triangle, .dur = 0.03, .freq = 2600, .freq_end = 1800, .vol = 0.06 },
+    .{ .wave = .triangle, .dur = 0.02, .freq = 3000, .vol = 0.03 },
+};
+const rumble: Seg = .{
+    .wave = .noise,
+    .dur = 2.2,
+    .freq = 400,
+    .freq_end = 80,
+    .vol = 0.22,
+    .soft = 0.1,
+    .attack = 0.15,
+};
+pub const thunder: []const Seg = &tremolo(with(rumble, .{ .vol = 0.16, .soft = 0.07 }), 4, 0.5);
+pub const thunder_near: []const Seg = &([_]Seg{
+    .{ .wave = .noise, .dur = 0.08, .freq = 3000, .freq_end = 1200, .vol = 0.3, .soft = 0.5 },
+} ++ tremolo(rumble, 5, 0.5));

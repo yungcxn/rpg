@@ -43,12 +43,12 @@ layout (the code says the rest; each .zig opens with one //! line, linecap check
   menu.png (the skill tree art) is the second atlas: tools/menu.zig bakes it, a Size.menu
   sprite samples it; menu_spots.txt the node spots (tools/spots.zig parses it into a blob
   src/game/player/tree/spots.zig reads; model: agent/workfiles/blender/tree_menu.py; layout:
-  src/game/art/tree_parts.zig, a test checks).
-  tools/sfx.zig renders src/game/audio/sounds.zig and encodes it adpcm in a build step (only on a
-  sound change); the mixer decodes each voice as it plays.
+  src/game/art/menu/tree.zig, a test checks).
+  tools/sfx.zig renders src/game/audio/recipes.zig and encodes it adpcm in a build step (only on
+  a sound change); the mixer decodes each voice as it plays.
   Comptime data as blobs (tools/blob.zig: a layout stamp in the header the game checks):
   tools/ink.zig writes the sheet's ink per tile and pixel column (mob tops, glyph boxes and
-  widths, key widths read it, src/game/art/ink.zig); tools/overworld.zig runs
+  widths, key widths read it, src/game/art/base/ink.zig); tools/overworld.zig runs
   src/game/world/overworld/map.zig at run time (map checks fail its run, so the build) and
   writes the overworld the game reads at comptime (overworld.zig). A map edit costs about 1 s
   of tool compile.
@@ -71,7 +71,7 @@ never replace them with a lower form for build speed, never commit or hand sync 
 form. A derived form exists only as a zig build run step output in .zig-cache (as
 colors.bin, menu.bin, sfx.adpcm: addFileArg inputs, addDepFileOutputArg for files a tool
 finds itself), rebuilt by the cache on change. A slow comptime moves to a host tool that
-runs the same zig source natively (sounds module shared by tools/sfx.zig), never to a new
+runs the same zig source natively (recipes module shared by tools/sfx.zig), never to a new
 format. Measure first: zig build --time-report (webui on loopback).
 
 verify (the user 2026-12-05, permanent): every logic change is verified per

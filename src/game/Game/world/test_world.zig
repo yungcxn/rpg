@@ -11,7 +11,7 @@ const Player = @import("../../player/Player.zig");
 const controls = @import("../../input/controls.zig");
 const lighting = @import("../../world/lighting.zig");
 const dialogue = @import("../../ui/dialogue.zig");
-const voice = @import("../../audio/voice.zig");
+const speakers = @import("../../audio/speakers.zig");
 const items = @import("../../player/items.zig");
 const sfx = @import("../../audio/sfx.zig");
 const ambience = @import("../../audio/ambience.zig");
@@ -88,7 +88,7 @@ test "talk: a voice blips on the tick its letter types, rests on spaces and paus
             const before = g.talk.?.text().len;
             g.step(.empty);
             const now = g.talk.?.text();
-            const said = g.sounds.as_set().intersectWith(voice.sounds).count();
+            const said = g.sounds.as_set().intersectWith(speakers.sounds).count();
             try t.expect(said <= 1);
             const typed = now.len > before;
             const letter = typed and std.ascii.isAlphabetic(now[before]);
@@ -105,7 +105,7 @@ test "talk: a voice blips on the tick its letter types, rests on spaces and paus
     try t.expect(g.talk.?.done());
     for (0..30) |_| {
         g.step(.empty);
-        try t.expectEqual(@as(usize, 0), g.sounds.as_set().intersectWith(voice.sounds).count());
+        try t.expectEqual(@as(usize, 0), g.sounds.as_set().intersectWith(speakers.sounds).count());
     }
 }
 

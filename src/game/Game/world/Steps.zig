@@ -1,7 +1,7 @@
 //! the player's own sounds: footfalls, growls, breath, and where the world is heard from
 // FIXME: named Steps but a grab bag: the player's sounds (footfalls, growls, breath), the
 // listener's inputs for the ambience (scared, nearest, forest_side) and step dust (dust_at): the
-// sounds as PlayerSounds.zig (audio/sounds/steps.zig keeps the recipes), the listener's three
+// sounds as PlayerSounds.zig (audio/recipes/player.zig keeps the recipes), the listener's three
 // beside the ambience call in Game, dust_at with Particles
 
 const std = @import("std");

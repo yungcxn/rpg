@@ -197,7 +197,7 @@ pike)? does the burning glass's heat count as fire for the werewolf?
 BUILT (lane specialties, crew specialties-1, 2026-12-05): code in
 src/game/entities/mobs/Specials.zig (the rules), Knock.zig (the roll's integer step),
 entities/mobs/kinds.zig rows (lawn, freewheel, shed, footing, turnabout, comptime checked),
-Game/fight/Mobs.zig and Hits.zig (effects and sounds), audio/sounds/specials.zig.
+Game/fight/Mobs.zig and Hits.zig (effects and sounds), audio/recipes/mobs/specials.zig.
 Kite and pigeonhole are not built in code: not done. Tuning numbers, as built:
 - grazer Boundary: lawn = a circle around its home mid: 56 px alone, 96 px (the herd circle) around
   a living collie's home. Its own steps (chase) never go outward past the line; a lunge whose next

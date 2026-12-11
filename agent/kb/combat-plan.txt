@@ -208,7 +208,7 @@ L2 movement a (parallel with L1 after L0): the Dodge rows, backstep, long roll, 
    Player.zig begin() and attack_tick: expect a text merge, so merge L1 first.
 L3 hit feel and events (parallel with L1 and L2 after L0): the Event table fires sounds,
    sparks, smears and shake per move, a per class hit feel table; sounds are plain chip
-   sounds (no music). Touches Game.zig, sounds.zig and sfx.zig, like the wolf lanes: order
+   sounds (no music). Touches Game.zig, recipes.zig and sfx.zig, like the wolf lanes: order
    after wolf-sound and tripod merge.
 L4 spear and L5 twin daggers (parallel with each other after L1; art lanes in blender, one
    module per class): each: moves, motions, blades, smears, sounds, art, a page for the

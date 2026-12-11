@@ -1,6 +1,0 @@
-FIXME: fight/ holds only combat.zig with its combat/ folder: the folder and its main file are
-two words for one thing; one name (combat/ with combat.zig beside it, by the x/ rule)
-FIXME: combat/ mixes one file per class (reach, shears, boulderhead, wellchain, cyborg,
-strikes) with
-shared parts (Edge.zig, branches.zig, branch_moves.zig, balance.zig) while five classes stay
-inline in combat.zig: the classes in combat/classes/ (or all inline), the shared parts beside

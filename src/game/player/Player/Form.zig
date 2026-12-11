@@ -4,7 +4,6 @@ const std = @import("std");
 const art = @import("../../art/art.zig");
 const combat = @import("../../fight/combat.zig");
 const kits = @import("../../audio/kit.zig");
-const leopard_kit = @import("../../audio/kit/leopard.zig").kit;
 const Player = @import("../Player.zig");
 
 const Form = @This();
@@ -27,7 +26,7 @@ pub const Trail = struct { images: u8 = 0, line: bool = false, ring: bool = fals
 
 weapon: ?combat.Weapon,
 armed: bool = true,
-// the swap key cycles the cyborg's own arms (combat/cyborg.zig), not the right hand's
+// the swap key cycles the cyborg's own arms (fight/forms/cyborg.zig), not the right hand's
 arms: bool = false,
 look: art.Look,
 levels: []const Cells,
@@ -164,7 +163,7 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
         .can_parry = false,
         .lantern = false,
         .digs = false,
-        .kit = &leopard_kit,
+        .kit = &kits.leopard,
     },
 });
 

@@ -9,7 +9,7 @@ wide): tall, slim, high collar, ink / navy coat with a wine lining, snow skin, r
 (design.txt; red is no glow color: Size.unlit dots); coat tails spread like wings in the dash
 and heavy. Faces: agent/workfiles/art/vampire/face_down.txt and face_right.txt, take c of
 vamp-wolf-2 px for px (a pink eye px with red beside it, sky skin, snow cheek, wine lips),
-drawn unlit at any hour (view/scene/vampire_eyes.zig); none from behind.
+drawn unlit at any hour (view/player/vampire.zig); none from behind.
 Moves: talon, talon, rend; heavy a gliding thrust; charged a drain grab (new: a latch move);
 dash a mist step (invulnerable); spell the drain bolt (costs half a heart, a hit returns it);
 passive half a heart per 4 robot hp. Risk: the face (3d faces read as masks at 10 px): a drawn

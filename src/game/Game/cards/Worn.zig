@@ -8,7 +8,7 @@ const Player = @import("../../player/Player.zig");
 const health_rules = @import("../../player/health.zig");
 const combat = @import("../../fight/combat.zig");
 const Particles = @import("../world/Particles.zig");
-const sounds = @import("sounds");
+const recipes = @import("recipes");
 pub const SlowSoul = @import("../../player/cards/SlowSoul.zig");
 pub const Homesick = @import("../../player/cards/Homesick.zig");
 pub const Rewind = @import("../../player/cards/Homesick/Rewind.zig");
@@ -158,9 +158,9 @@ comptime {
     if (off > 1e-4) @compileError("Homesick's freeze and rewind sounds no longer last their beats");
 }
 
-fn seconds(sound: sounds.Sfx) f32 {
+fn seconds(sound: recipes.Sfx) f32 {
     var sum: f32 = 0;
-    for (sounds.segments.get(sound)) |seg| sum += seg.dur;
+    for (recipes.segments.get(sound)) |seg| sum += seg.dur;
     return sum;
 }
 

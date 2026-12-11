@@ -4,7 +4,7 @@ const std = @import("std");
 const art = @import("../../art/art.zig");
 const overworld = @import("../../world/overworld.zig");
 const sfx = @import("../../audio/sfx.zig");
-const sounds = @import("sounds");
+const recipes = @import("recipes");
 const mobs_mod = @import("../../entities/mobs/Mobs.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const combat = @import("../../fight/combat.zig");
@@ -44,20 +44,20 @@ pub const snap_scrap = 6;
 pub const collapse_hold = 2;
 pub const collapse_dust = 10;
 
-// the sounds of each weapon class (audio/sounds/weapons.zig, a row by the class's name)
+// the sounds of each weapon class (audio/recipes/weapons.zig, a row by the class's name)
 const weapon_sounds = blk: {
-    var t: std.enums.EnumArray(combat.Weapon, sounds.WeaponSounds) = undefined;
-    for (std.enums.values(combat.Weapon)) |w| t.set(w, @field(sounds.weapon_sounds, @tagName(w)));
+    var t: std.enums.EnumArray(combat.Weapon, recipes.WeaponSounds) = undefined;
+    for (std.enums.values(combat.Weapon)) |w| t.set(w, @field(recipes.weapon_sounds, @tagName(w)));
     break :blk t;
 };
 
-pub fn sounds_of(w: combat.Weapon) sounds.WeaponSounds {
+pub fn sounds_of(w: combat.Weapon) recipes.WeaponSounds {
     return weapon_sounds.get(w);
 }
 
 // the swing a class's move starts with: its motion's own (a row field by the motion's name),
 // else the class's plain swing
-const Swings = std.enums.EnumArray(combat.Motion, sounds.Sfx);
+const Swings = std.enums.EnumArray(combat.Motion, recipes.Sfx);
 const swings = blk: {
     var t: std.enums.EnumArray(combat.Weapon, Swings) = undefined;
     for (std.enums.values(combat.Weapon)) |w| {
@@ -71,7 +71,7 @@ const swings = blk: {
     break :blk t;
 };
 
-pub fn swing_of(w: combat.Weapon, m: combat.Motion) sounds.Sfx {
+pub fn swing_of(w: combat.Weapon, m: combat.Motion) recipes.Sfx {
     return swings.get(w).get(m);
 }
 

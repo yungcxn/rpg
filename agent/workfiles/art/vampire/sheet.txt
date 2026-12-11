@@ -1,6 +1,6 @@
 # the vampire's frames on the sheet: export agent/workfiles/blender/vampire_game.py with KITS_VLOOK=cold,
 # then zig build px -- rasterize <scratch>/vampire_morph.tri agent/workfiles/art/vampire/sheet.txt. Band
-# rows 136..141 (src/game/art/vampire.zig): rows 136-138 32 tiles per facing (down 0, up 32,
+# rows 136..141 (src/game/art/forms/vampire.zig): rows 136-138 32 tiles per facing (down 0, up 32,
 # right 64; left mirrors right): idle 2 frames at 0, walk 6 at 4 (also the run), hurt at 16 and
 # its flash at 18; rows 139-141 the change facing down, 48x48: curl, deep curl, risen, flare,
 # billow, settle, stand at 0, then the flashes of the deep curl, the rise and the flare at 21;

@@ -3,7 +3,7 @@
 # gap, space 2, line 10 (take 2, the user 2026-12-05: T V Y 3 wide). rows 0-6 caps (row 6 the
 # baseline row), x-height rows 2-6,
 # descenders rows 7-8. W = glyph px; the shadow or outline is added when drawn.
-# metrics (cap, line, space) are art/ui.zig's: the baker reads only glyph rows and shear
+# metrics (cap, line, space) are art/hud.zig's: the baker reads only glyph rows and shear
 # cursive: caps lean 2 px over 7 rows (as over 6 before), x-height letters 1 (1 px per 2
 # rows would lean them 2 and break n m o into steps), descenders 1 back
 shear 3 3 2 2 2 1 1 0 0

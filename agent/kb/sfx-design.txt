@@ -87,7 +87,7 @@ beds, rooms, songs (own design, 2026-11-30):
   -0.10, growl -0.05); kept: removing it lifts the peak to (2 - 2d) * vol (+3.5 db at 25%)
   against the mixer's hard clamp; no clicks (attack, 3 ms release), energy under 5 hz.
 
-the wreck crab (lane crabsound, 2026-12-03, sounds.zig crab_*, scene.crab_sound):
+the wreck crab (lane crabsound, 2026-12-03, recipes.zig crab_*, scene.crab_sound):
 - skitter: two steel taps a chase step (noise 6 ms at 9 / 8.3 khz, soft 0.7, a 3 khz ping
   in the first), every 6 ticks with the walk frame, a / b by frame; one is 6 lu under a
   player step (-37.8 vs -31.7 momentary), four in 400 ms hold a step's loudness; the
@@ -131,7 +131,7 @@ the werewolf's kit (lane wolf-sound, 2026-12-04; src/game/audio/kit.zig, kb/morp
   banger's bang), crickets hush while howled < 255 ticks; at night a far fox (far 200-240)
   answers one howl in 3 after 90-190 ticks (ambience.fox_answer by the howl's tick).
 
-the cyborg's sounds (lane cyborg-3, rounds 1-4, 2026-12-06/07; audio/sounds/cyborg.zig)
+the cyborg's sounds (lane cyborg-3, rounds 1-4, 2026-12-06/07; audio/recipes/forms/cyborg.zig)
 - verdict, round 4 (the user 2026-12-07): "really nice sounds", the charge an octave up, the
   rest as is; then the sabers further apart with red and green mightier, each punch level its
   own sound. Shipped without a preview, as asked.
@@ -155,7 +155,7 @@ texture variance (the user 2026-12-04: the fire like sound "overused, i hear it 
   growl, the change and thunder. Keep it to fire, thunder and the change; a throat (growl,
   roar) is tonal: a low triangle or square with a beating second voice and a rattle in its
   loudness (tremolo 19 to 32 hz).
-- one texture never carries many sounds: before a new sound, grep sounds.zig for sounds that
+- one texture never carries many sounds: before a new sound, grep audio/recipes/ for sounds that
   use the same wave and clock range; pick another texture if two already do.
 - the click meter judges pulse trains down to 100 hz only: a buzz under that reads as clicks.
 - a beast's roar (the user, rounds 3 and 4): short (a quarter second), explosive (a bright

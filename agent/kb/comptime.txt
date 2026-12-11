@@ -10,7 +10,7 @@ a thing and still compiled gives its share by subtraction.
 built (lane comptime; compile 104 s before, 93 to 97 s after: noise, under the 5 % bar):
 - engine data/Slots.zig: Slots(Row, capacity) generic sparse side table (n, rows, slot, add, has,
   at, of, used) for Herd (six parallel arrays became one Row) and Tripods. Blasters keeps its own.
-- view/scene/frames.zig feet_cells: one comptime helper for the four on_feet blocks of the sprite
+- view/timings.zig feet_cells: one comptime helper for the four on_feet blocks of the sprite
   top-ink scan.
 - tests restating data became comptime asserts (fail every compile, not only the gate): Form
   (levels, own pick, morph strip), tree words, card info (words, gold matches catch line).
@@ -39,17 +39,17 @@ not built (measured 2026-12-06 unless noted):
   ms cpu in the field_noon perf scene (tests/perf/baseline.txt), so no scene could show a gain.
   Dropped.
 - Blasters onto Slots (row {quarter, spun}): about 8 lines, the cone methods stay as wrappers.
-- view/scene/mob.zig sprite(): the four if returns over kind as a switch: the grazer body would
+- view/mobs.zig sprite(): the four if returns over kind as a switch: the grazer body would
   need a function of its own, a logic edit in drawing for no line or compile gain.
-- State and Event unreachable lists (entities/mobs/cues.zig, scene/crab, collie, banger): a
+- State and Event unreachable lists (entities/mobs/cues.zig, view/mobs/crab, collie, banger): a
   per-kind allowed set drops about 12 lines but adds a set to keep.
-- art/wolf.zig and art/cyborg.zig frame count tests as comptime asserts: the tests cost 0
-  in the gate; an assert makes every compile pay for it.
+- art/forms/wolf.zig and art/forms/cyborg.zig frame count tests as comptime asserts: the tests
+  cost 0 in the gate; an assert makes every compile pay for it.
 - pad_buttons in Renderer.zig: names are not mechanical (l1 is LEFT_BUMPER), keep the table.
 - sfx recipes: already a build step (tools/sfx.zig); the 36 s note in README and the sfx.zig
   header is history, only the recipe table sums run at comptime (small).
-- three tile_empty copies (art/sheet.zig, card_parts.zig, tree_parts.zig): unmeasured, about 20
-  lines, not diffed; do it when those files are next touched (idea, not a comptime matter).
+- three tile_empty copies (art/base/sheet.zig, art/menu/cards.zig, art/menu/tree.zig): unmeasured,
+  about 20 lines, not diffed; do it when those files are next touched (idea, not a comptime matter).
 
 rules learned:
 - never read an embedded blob through a comptime slice view (std.mem.bytesAsSlice): 03eb82b did

@@ -2,9 +2,9 @@
 
 const std = @import("std");
 const synth = @import("engine").synth;
-const sounds = @import("sounds");
+const recipes = @import("recipes");
 
-pub const Sfx = sounds.Sfx;
+pub const Sfx = recipes.Sfx;
 pub const Set = std.EnumSet(Sfx);
 // per sound volume this tick, `full` = as rendered (far sources are quieter)
 // FIXME: Gains, Pans and Pitches are used nowhere (engine audio/Sounds.zig keeps each sound's
@@ -51,11 +51,11 @@ test "pan: middle at the listener, sides grow with the offset, capped" {
     try std.testing.expectEqual(@as(i8, @intFromFloat(@round(widest * side))), pan_of(1000));
 }
 
-const Seg = sounds.Seg;
-const a5 = sounds.a5;
-const c6 = sounds.c6;
-const e6 = sounds.e6;
-const tremolo = sounds.tremolo;
+const Seg = recipes.Seg;
+const a5 = recipes.a5;
+const c6 = recipes.c6;
+const e6 = recipes.e6;
+const tremolo = recipes.tremolo;
 
 const adpcm = @import("engine").Mixer.adpcm;
 pub const Clip = adpcm.Clip;
@@ -64,9 +64,9 @@ const data = @embedFile("sfx_adpcm");
 // where each sound's bytes start in `data`, one past the end last
 const starts = blk: {
     @setEvalBranchQuota(10_000);
-    var o: [sounds.offsets.len]usize = undefined;
+    var o: [recipes.offsets.len]usize = undefined;
     o[0] = 0;
-    for (o[1..], sounds.offsets[0 .. o.len - 1], sounds.offsets[1..], 0..) |*next, a, b, i| {
+    for (o[1..], recipes.offsets[0 .. o.len - 1], recipes.offsets[1..], 0..) |*next, a, b, i| {
         next.* = o[i] + adpcm.bytes_of(b - a);
     }
     break :blk o;
@@ -77,22 +77,22 @@ comptime {
 
 pub fn clip(s: Sfx) Clip {
     const i = @backingInt(s);
-    const len: u32 = @intCast(sounds.offsets[i + 1] - sounds.offsets[i]);
+    const len: u32 = @intCast(recipes.offsets[i + 1] - recipes.offsets[i]);
     return .init(data[starts[i]..starts[i + 1]], len);
 }
 
 // every sound decoded once, on the first call, for the tests and tools that read samples
-var all_decoded: [sounds.total]i16 = undefined;
+var all_decoded: [recipes.total]i16 = undefined;
 var decoded_yet = false;
 
 pub fn decoded(s: Sfx) []const i16 {
     if (!decoded_yet) for (std.enums.values(Sfx)) |each| {
         const i = @backingInt(each);
-        adpcm.decode_all(clip(each).data, all_decoded[sounds.offsets[i]..sounds.offsets[i + 1]]);
+        adpcm.decode_all(clip(each).data, all_decoded[recipes.offsets[i]..recipes.offsets[i + 1]]);
     };
     decoded_yet = true;
     const i = @backingInt(s);
-    return all_decoded[sounds.offsets[i]..sounds.offsets[i + 1]];
+    return all_decoded[recipes.offsets[i]..recipes.offsets[i + 1]];
 }
 
 test "every sound has samples, all short but thunder and the tripod's wake" {
@@ -572,7 +572,7 @@ test "every sound survives the codec: snr against its render above the floor" {
     const gpa = std.testing.allocator;
     var worst: f64 = std.math.inf(f64);
     for (std.enums.values(Sfx)) |s| {
-        const segs = sounds.segments.get(s);
+        const segs = recipes.segments.get(s);
         const pcm = try gpa.alloc(i16, synth.samples_of(segs));
         defer gpa.free(pcm);
         synth.render(segs, pcm);

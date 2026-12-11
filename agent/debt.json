@@ -43,8 +43,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-11 13:40",
-      "secs": 98.384196085,
+      "at": "2026-12-11 15:27",
+      "secs": 104.236987009,
       "budget": 90,
       "cmd": "zig run agent/tools/ctl.zig -- --launch",
       "note": ""
@@ -57,8 +57,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-11 12:41",
-      "secs": 47.635095694,
+      "at": "2026-12-11 15:20",
+      "secs": 87.734127625,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -74,15 +74,15 @@
       "note": ""
     },
     {
-      "at": "2026-12-11 14:54",
-      "secs": 157.10689896,
+      "at": "2026-12-11 15:27",
+      "secs": 237.304904017,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
     },
     {
-      "at": "2026-12-11 12:41",
-      "secs": 41.880602703,
+      "at": "2026-12-11 15:20",
+      "secs": 69.713985484,
       "budget": 30,
       "cmd": "zig run agent/tools/decls.zig",
       "note": ""
@@ -90,11 +90,11 @@
     {
       "at": "2026-12-07 19:25",
       "what": "flake: the px test binary (test-quick) failed once on 2026-12-07 with no failing test kept in the output; it passed 3 times alone and in the next test-quick. Again 2026-12-08: two test binaries, output cut by a grep; next 3 runs green. Keep the full output next time.",
-      "note": "again 2026-12-08: two test binaries red, no test named, green on rerun"
+      "note": "again 2026-12-08 and 2026-12-11 (output cut by a grep again: tee it to agent/scratch)"
     },
     {
-      "at": "2026-12-11 12:37",
-      "secs": 24.218,
+      "at": "2026-12-11 15:10",
+      "secs": 42.672,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -130,19 +130,19 @@
     },
     {
       "at": "2026-12-10 01:30",
-      "what": "shortcut: the hud shows no hand sign for spear, daggers, maul and chain (view/scene/hud.zig, art.weapon_sign has 8); drawn in combat-bag-hooks",
+      "what": "shortcut: the hud shows no hand sign for spear, daggers, maul and chain (view/ui/hud.zig, art.weapon_sign has 8); drawn in combat-bag-hooks",
       "note": ""
     },
     {
-      "at": "2026-12-11 12:41",
-      "secs": 63.271,
+      "at": "2026-12-11 15:16",
+      "secs": 90.605,
       "budget": 60,
       "cmd": "zig run agent/tools/gate.zig",
       "note": ""
     },
     {
       "at": "2026-12-10 16:35",
-      "what": "shortcut: the mast is not drawn while the millstone rolls (view/scene/player.zig, Boulderhead.rolling); a mast alone look when the maul gets one",
+      "what": "shortcut: the mast is not drawn while the millstone rolls (view/player.zig, Boulderhead.rolling); a mast alone look when the maul gets one",
       "note": ""
     },
     {

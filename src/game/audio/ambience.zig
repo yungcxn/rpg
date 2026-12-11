@@ -5,7 +5,7 @@ const engine = @import("engine");
 const wind = engine.wind;
 const call = engine.call;
 const air = @import("../world/air.zig");
-pub const calls = @import("calls.zig");
+pub const calls = @import("ambience/calls.zig");
 const sfx = @import("sfx.zig");
 const weather = @import("../world/weather.zig");
 const overworld = @import("../world/overworld.zig");
@@ -344,5 +344,4 @@ test {
     _ = calls;
     _ = @import("ambience/test_calls.zig");
     _ = @import("ambience/test_beds.zig");
-    _ = @import("ambience/test_relics.zig");
 }

@@ -12,7 +12,7 @@ pub const overlay_px = 48;
 // use blade_room's values (or one struct it exports) directly
 pub const Room = struct { left: usize = 0, right: usize = 0, up: usize = 0, down: usize = 0 };
 
-// the game's blade cell around the overlay frame (src/game/art/blade_room.zig)
+// the game's blade cell around the overlay frame (src/game/art/base/blade_room.zig)
 pub const cell_room: Room = .{
     .left = blade_room.left,
     .right = blade_room.right,
