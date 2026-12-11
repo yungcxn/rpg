@@ -1,18 +1,18 @@
 //! what the renderer sees each frame: camera and the y sorted sprite list
 // FIXME: half the drawn systems have their own scene/ file (zaps, thunder, wellchain, tripod, kite,
 // the menus) while the other half are inline here (shots, crescents, clouds of mist, nova,
-// objects, the fire circle, hedges, Boulderhead's spikes and roll, the dummy, things, pickups,
-// laid items, heart pieces, the princess): one file a drawn system, scene.zig only orders the
-// passes; opposite() is Dir's opposite again (Shears.zig FIXME)
+// objects, the fire circle, hedges, Boulderhead's spikes and roll, the dummy, interactables,
+// pickups, laid items, heart pieces, the princess): one file a drawn system, scene.zig only
+// orders the passes; opposite() is Dir's opposite again (Shears.zig FIXME)
 
 const std = @import("std");
 const art = @import("../art/art.zig");
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const Game = @import("../Game.zig");
 const items = @import("../player/items.zig");
 const input = @import("../player/input.zig");
-const particles = @import("../land/particles.zig");
-const flora = @import("../land/flora.zig");
+const particles = @import("../fx/particles.zig");
+const flora = @import("../world/flora.zig");
 const tripod = @import("scene/tripod.zig");
 const zaps = @import("scene/zaps.zig");
 const wellchain = @import("scene/wellchain.zig");
@@ -39,12 +39,12 @@ const binder = @import("scene/binder.zig");
 const player_sprites = @import("scene/player.zig");
 const night = @import("scene/night.zig");
 const lights_mod = @import("scene/lights.zig");
-const clouds = @import("scene/drift.zig");
+const clouds = @import("scene/clouds.zig");
 
 // FIXME: a dead facade: death_frame, stamina_px, Ink, lantern_flame, Flame, nova_lift and
 // shot_frame_ticks have no user through scene, and windows() below has no caller at all
 // (sprites draws the windows itself): cut them. The imports are named unlike their files
-// (common = frames.zig, screens = windows.zig, clouds = drift.zig) and palette, crab, collie,
+// (common = frames.zig, screens = windows.zig, clouds = clouds.zig) and palette, crab, collie,
 // banger are unused
 pub const death_frame = common.death_frame;
 pub const text_at = ink.text_at;
@@ -79,7 +79,7 @@ pub const Stress = struct {
 };
 const stress_spacing = 8;
 
-pub const camera = world_mod.camera;
+pub const camera = overworld.camera;
 
 pub fn shake(game: *const Game) [2]f32 {
     if (game.shake == 0) return .{ 0, 0 };
@@ -118,7 +118,7 @@ pub fn sprites(
     add_dummy(&dyn, game, cam, view);
     add_mobs(&dyn, game, cam, view);
     add_loose(&dyn, game, cam, view);
-    add_things(&dyn, game, cam, view);
+    add_interactables(&dyn, game, cam, view);
     add_fireflies(&dyn, game, look);
     add_pickups(&dyn, game, cam, view);
     add_laid(&dyn, game, cam, view);
@@ -391,8 +391,8 @@ fn add_loose(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
     };
 }
 
-fn add_things(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
-    for (game.world.thing_pos, game.world.thing_kind, 0..) |pos, kind, i| {
+fn add_interactables(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+    for (game.world.interactable_pos, game.world.interactable_kind, 0..) |pos, kind, i| {
         const s = switch (kind) {
             .sign => art.sprite(pos[0], pos[1], art.things.sign, 1, 1),
             .chest => art.sprite(pos[0], pos[1], if (game.used.isSet(i))
@@ -505,7 +505,7 @@ fn merge_world(
         if (cull.is_flat(prop) or !cull.casts_in(prop, cam, view)) continue;
         const drawn = flora.shown(prop, wade) orelse continue;
         while (dyn_next < dyn.n and n < out.len and
-            dyn.items[dyn_next].key <= world_mod.bottom(prop))
+            dyn.items[dyn_next].key <= overworld.bottom(prop))
         {
             out[n] = dyn.items[dyn_next].s;
             n += 1;
@@ -560,7 +560,7 @@ fn add_markers(out: []art.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) 
 }
 
 test "props just outside the view stay in the list for their sun shadows" {
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.teleport(56, 24);
     var buf: [2048]art.Sprite = undefined;
     const view = [2]f32{ 329, 180 };
@@ -576,7 +576,7 @@ test "props just outside the view stay in the list for their sun shadows" {
 
 test "camera clamps and centers" {
     const t = std.testing;
-    const map_w: f32 = world_mod.w * tile_px;
+    const map_w: f32 = overworld.w * tile_px;
     try t.expectEqual([2]f32{ 0, 0 }, camera(.{ 10, 10 }, .{ 320, 180 }));
     try t.expectEqual([2]f32{ map_w - 320, 0 }, camera(.{ map_w, 0 }, .{ 320, 180 }));
     try t.expectEqual([2]f32{ 500.5 - 160, 400 - 90 }, camera(.{ 500.5, 400 }, .{ 320, 180 }));
@@ -598,7 +598,7 @@ fn expect_flat_first(list: []const art.Sprite) !struct { flats: usize, world_par
 }
 
 test "sprites: flat ground first, standing back to front, the hud last" {
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.weather_forced = .{};
     var buf: [2048]art.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
@@ -610,13 +610,13 @@ test "sprites: flat ground first, standing back to front, the hud last" {
         4 + art.items.pips.len;
     try std.testing.expectEqual(list.len - hud_count, world_part);
     for (flats + 1..world_part) |i|
-        try std.testing.expect(world_mod.bottom(list[i - 1]) <= world_mod.bottom(list[i]));
+        try std.testing.expect(overworld.bottom(list[i - 1]) <= overworld.bottom(list[i]));
 }
 
 test "sprites: a kite in the cast reach keeps its shadow and wire dots in the order" {
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.weather_forced = .{};
-    const kite_at = for (world_mod.overworld.mob_kinds, 0..) |kind, i| {
+    const kite_at = for (overworld.baked.mob_kinds, 0..) |kind, i| {
         if (kind == .kite) break g.mobs.middle(i);
     } else return error.NoKite;
     g.player.place(.{ kite_at[0] + 20, kite_at[1] - 26 });
@@ -634,7 +634,7 @@ test "sprites: a kite in the cast reach keeps its shadow and wire dots in the or
 }
 
 test "particles draw with the world, keyed by their ground y, inside the view" {
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.weather_forced = .{};
     g.teleport(24, 30);
     var run: input.Actions = .empty;

@@ -5,9 +5,9 @@ const palette = @import("palette");
 const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
 const Player = @import("../../player/Player.zig");
-const world_mod = @import("../../land/world.zig");
-const lighting = @import("../../land/lighting.zig");
-const particles = @import("../../land/particles.zig");
+const overworld = @import("../../world/overworld.zig");
+const lighting = @import("../../world/lighting.zig");
+const particles = @import("../../fx/particles.zig");
 const Dynamic = @import("dynamic.zig");
 
 const Color = palette.Color;
@@ -224,7 +224,7 @@ fn count_unlit(dyn: *const Dynamic) usize {
 
 test "every form, node and hour: the face on any vampire, its glows with red_eyes" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.player.form = .vampire;
     const body = g.player.drawn(g.player.sprite_at(0));
     var buf: [max_sprites]Placed = undefined;

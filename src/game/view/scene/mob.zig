@@ -2,10 +2,10 @@
 
 const std = @import("std");
 const art = @import("../../art/art.zig");
-const lighting = @import("../../land/lighting.zig");
-const world_mod = @import("../../land/world.zig");
+const lighting = @import("../../world/lighting.zig");
+const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
-const particles = @import("../../land/particles.zig");
+const particles = @import("../../fx/particles.zig");
 const mobs_mod = @import("../../entities/mobs/Mobs.zig");
 const sfx = @import("../../audio/sfx.zig");
 const tripod = @import("tripod.zig");
@@ -157,7 +157,7 @@ fn bar_dots(list: []const art.Sprite, row: f32, c: palette.Color) usize {
 
 test "a grazer out of its lawn blinks its lamp dark, lit only a short flicker of each blink" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.mobs = .init(&.{g.world.mob_homes[0]}, &.{.grazer});
     g.mobs.state[0] = .blind;
     var lit: u32 = 0;
@@ -175,7 +175,7 @@ test "a grazer out of its lawn blinks its lamp dark, lit only a short flicker of
 test "a crab shows its move's frame on its feet, left mirroring right, its death held" {
     const t = std.testing;
     const c = art.crab;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.mobs = .init(g.world.mob_homes[0..1], &.{.crab});
     const r = &g.mobs;
     r.state[0] = .guard;
@@ -202,7 +202,7 @@ test "a crab shows its move's frame on its feet, left mirroring right, its death
 test "a collie shows its move's frame on its feet; its whistle blinks with the called lamp" {
     const t = std.testing;
     const c = art.collie;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     const h = g.world.mob_homes[0];
     g.mobs = .init(&.{ h, .{ h[0] + 40, h[1] } }, &.{ .collie, .grazer });
     const r = &g.mobs;
@@ -235,7 +235,7 @@ test "a collie shows its move's frame on its feet; its whistle blinks with the c
 test "a banger shows its state's frame on its feet: the snow lamp, asleep, the turn, the wreck" {
     const t = std.testing;
     const c = art.banger;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.mobs = .init(g.world.mob_homes[0..1], &.{.banger});
     const r = &g.mobs;
     r.state[0] = .hiss;
@@ -267,7 +267,7 @@ test "a banger shows its state's frame on its feet: the snow lamp, asleep, the t
 
 test "a chipped mob shows its poise bar over it, dimming at the end, gone when whole" {
     const t = std.testing;
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.mobs.n = 1;
     const p = g.mobs.pos[0];
     const view = [2]f32{ 320, 180 };
@@ -294,7 +294,7 @@ fn crab_heard(r: *mobs_mod.Mobs, at: [2]f32, until: mobs_mod.State) [200]?sfx.Sf
     for (&out, 0..) |*o, n| {
         if (n > 0 and r.state[0] == until) break;
         const tick: u32 = @intCast(n);
-        const event = r.update(0, at, tick, &world_mod.overworld.solid);
+        const event = r.update(0, at, tick, &overworld.baked.solid);
         o.* = cues.crab_sound(r, 0, event, tick);
     }
     return out;
@@ -302,7 +302,7 @@ fn crab_heard(r: *mobs_mod.Mobs, at: [2]f32, until: mobs_mod.State) [200]?sfx.Sf
 
 test "the crab's sounds: a skitter a chase step, the clamp's two clacks, the spin's whirr" {
     const t = std.testing;
-    const home = world_mod.overworld.mob_homes[0..1];
+    const home = overworld.baked.mob_homes[0..1];
     var r: mobs_mod.Mobs = .init(home, &.{.crab});
     const m = r.middle(0);
     r.state[0] = .chase;

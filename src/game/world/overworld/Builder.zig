@@ -1,4 +1,4 @@
-//! the overworld under construction: a stamp board of tiles, props and things (tools/world.zig)
+//! the overworld under construction: a stamp board of tiles, props and interactables
 
 const std = @import("std");
 const art = @import("../../art/art.zig");
@@ -7,6 +7,10 @@ const mob_types = @import("../../entities/mobs/types.zig");
 const kinds = @import("../../entities/mobs/kinds.zig").kinds;
 const grid = @import("grid.zig");
 const types = @import("types.zig");
+const interactables = @import("../../entities/interactables.zig");
+const objects = @import("../../entities/objects.zig");
+const Interactable = interactables.Interactable;
+const Object = objects.Object;
 
 const Builder = @This();
 
@@ -16,13 +20,11 @@ const tile_px = grid.tile_px;
 const tile_pos = grid.tile_pos;
 const Placed = types.Placed;
 const PlacedHouse = types.PlacedHouse;
-const Thing = types.Thing;
-const Object = types.Object;
 const max_houses = types.max_houses;
 const max_pickups = types.max_pickups;
 const max_heart_pieces = types.max_heart_pieces;
-const max_things = types.max_things;
-const max_objects = types.max_objects;
+const max_interactables = interactables.max;
+const max_objects = objects.max;
 
 pub const max_props = 2048;
 const max_stamps = 32;
@@ -54,10 +56,10 @@ n_objs: usize = 0,
 ledge: [h][w]bool = @splat(@splat(false)),
 shallow: [h][w]bool = @splat(@splat(false)),
 wood: [h][w]bool = @splat(@splat(false)),
-thing_pos: [max_things][2]f32 = undefined,
-thing_kind: [max_things]Thing = undefined,
-thing_arg: [max_things]u8 = undefined,
-n_things: usize = 0,
+interactable_pos: [max_interactables][2]f32 = undefined,
+interactable_kind: [max_interactables]Interactable = undefined,
+interactable_arg: [max_interactables]u8 = undefined,
+n_interactables: usize = 0,
 lamp: [max_lamps][2]f32 = undefined,
 n_lamps: usize = 0,
 buzz: [max_buzz][2]f32 = undefined,
@@ -168,25 +170,25 @@ pub fn heart_piece(b: *Builder, x: i32, y: i32) void {
     b.n_heart_pieces += 1;
 }
 
-pub fn thing(b: *Builder, x: i32, y: i32, kind: Thing, arg: u8) void {
-    if (b.n_things == max_things) fail("too many things", .{});
-    b.thing_pos[b.n_things] = .{ tile_pos(x), tile_pos(y) };
-    b.thing_kind[b.n_things] = kind;
-    b.thing_arg[b.n_things] = arg;
-    b.n_things += 1;
+pub fn interactable(b: *Builder, x: i32, y: i32, kind: Interactable, arg: u8) void {
+    if (b.n_interactables == max_interactables) fail("too many interactables", .{});
+    b.interactable_pos[b.n_interactables] = .{ tile_pos(x), tile_pos(y) };
+    b.interactable_kind[b.n_interactables] = kind;
+    b.interactable_arg[b.n_interactables] = arg;
+    b.n_interactables += 1;
 }
 
-pub fn low_thing(b: *Builder, x: i32, y: i32, kind: Thing, arg: u8) void {
+pub fn low_interactable(b: *Builder, x: i32, y: i32, kind: Interactable, arg: u8) void {
     b.require_free(x, y);
     b.set_low(x, y);
-    b.thing(x, y, kind, arg);
+    b.interactable(x, y, kind, arg);
 }
 
 pub fn vending(b: *Builder, x: i32, foot: i32) void {
     b.require_free(x, foot);
     b.set_solid(x, foot);
     b.mark_relic(x, foot);
-    b.thing(x, foot - 1, .vending, 0);
+    b.interactable(x, foot - 1, .vending, 0);
 }
 
 pub fn lamp_at(b: *Builder, x: i32, foot: i32) void {
@@ -300,7 +302,7 @@ pub fn bridge(b: *Builder, x0: i32, y: i32) void {
     }
 }
 
-pub fn used_2x2(b: *Builder, x: i32, y: i32, c: u32, kind: Thing, text: u8) void {
+pub fn used_2x2(b: *Builder, x: i32, y: i32, c: u32, kind: Interactable, text: u8) void {
     for (0..2) |i| for (0..2) |j| {
         b.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
     };
@@ -308,7 +310,7 @@ pub fn used_2x2(b: *Builder, x: i32, y: i32, c: u32, kind: Thing, text: u8) void
     b.set_solid(x, y + 1);
     b.set_solid(x + 1, y + 1);
     if (kind == .dish) b.mark_relic(x, y + 1);
-    b.thing(x, y, kind, text);
+    b.interactable(x, y, kind, text);
 }
 
 pub fn house(b: *Builder, comptime s: art.House, x: i32, y: i32, text: u8) void {
@@ -327,7 +329,7 @@ pub fn house(b: *Builder, comptime s: art.House, x: i32, y: i32, text: u8) void 
         const my: usize = @intCast(y0 + @as(i32, @intCast(j)));
         b.cliff[my][mx] = false;
     };
-    b.thing(x, y, .door, text);
+    b.interactable(x, y, .door, text);
 }
 
 pub fn fence(b: *Builder, x0: i32, x1: i32, y: i32) void {
@@ -343,7 +345,8 @@ pub fn fence(b: *Builder, x0: i32, x1: i32, y: i32) void {
 pub fn occupied(b: *const Builder, x: i32, y: i32) bool {
     for (b.pickup_tile[0..b.n_pickups]) |t| if (t[0] == x and t[1] == y) return true;
     for (b.heart_piece_tile[0..b.n_heart_pieces]) |t| if (t[0] == x and t[1] == y) return true;
-    for (b.thing_pos[0..b.n_things], b.thing_kind[0..b.n_things]) |p, k| {
+    const n = b.n_interactables;
+    for (b.interactable_pos[0..n], b.interactable_kind[0..n]) |p, k| {
         const below: f32 = if (k == .vending) tile_px else 0;
         const foot = p[1] + below;
         if (p[0] == tile_pos(x) and (foot == tile_pos(y) or p[1] == tile_pos(y))) return true;

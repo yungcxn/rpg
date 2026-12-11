@@ -65,7 +65,7 @@ fn play(said: []const *const d.Speech, pcm_out: *std.Io.Writer, typing: *std.Io.
     var all_pages: usize = 0;
     for (said) |sp| all_pages += sp.pages.len;
     std.debug.assert(all_pages <= max_pages);
-    var g = sim.Game.init(&sim.world.overworld);
+    var g = sim.Game.init(&sim.overworld.baked);
     g.set_hour(12);
     g.weather_forced = .{ .kind = .clear, .strength = 1 };
     const pr = g.world.princess;

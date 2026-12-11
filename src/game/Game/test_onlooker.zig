@@ -1,7 +1,7 @@
 //! tests: the princess takes the player by form: the table's line, the leopard's apple, her stance
 
 const std = @import("std");
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const reactions = @import("../ui/dialogue/reactions.zig");
 const FormId = @import("../player/Player.zig").FormId;
 const Game = @import("../Game.zig");
@@ -16,7 +16,7 @@ fn beside_princess(g: *Game) void {
 
 test "talk: the princess says the table's line for the form, the apple comes once" {
     const t = std.testing;
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     beside_princess(&g);
     const apples = g.inventory.count_of(.apple);
     for (std.enums.values(FormId)) |form| {
@@ -35,7 +35,7 @@ test "talk: the princess says the table's line for the form, the apple comes onc
 
 test "stance: near in the form she steps back, startles and turns as the table says" {
     const t = std.testing;
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     for ([_]FormId{ .human, .wolf, .vampire, .leopard }) |form| {
         g.player.form = form;
         g.player.pos = .{ g.world.princess[0] + 6 * 16, g.world.princess[1] };

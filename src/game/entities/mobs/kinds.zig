@@ -1,7 +1,7 @@
 //! the rows of the mob kinds, checked at comptime
 
 const std = @import("std");
-const sight = @import("../../land/world/grid.zig").sight;
+const sight = @import("../../world/overworld/grid.zig").sight;
 const types = @import("types.zig");
 const band_padding_px = @import("Mobs.zig").band_padding_px;
 
@@ -24,7 +24,7 @@ pub const Attack = struct {
     curve: f32 = 0,
 };
 
-// a nose smells the player's scent downwind (Drift.zig: Tracked)
+// a nose smells the player's scent downwind (Clouds.zig: Tracked)
 pub const Senses = struct { spot: f32, give_up: f32, nose: bool = false };
 
 pub const Guard = struct { ticks: u16, holds: u8, then: Attack };

@@ -3,10 +3,10 @@
 const std = @import("std");
 const art = @import("../../art/art.zig");
 const palette = @import("palette");
-const particles = @import("../../land/particles.zig");
+const particles = @import("../../fx/particles.zig");
 const mobs_mod = @import("../../entities/mobs/Mobs.zig");
 const tripod = @import("../../entities/mobs/tripod.zig");
-const lighting = @import("../../land/lighting.zig");
+const lighting = @import("../../world/lighting.zig");
 const frames = @import("frames.zig");
 const Game = @import("../../Game.zig");
 

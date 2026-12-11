@@ -2,8 +2,8 @@
 
 const std = @import("std");
 const art = @import("../../art/art.zig");
-const world_mod = @import("../../land/world.zig");
-const particles = @import("../../land/particles.zig");
+const overworld = @import("../../world/overworld.zig");
+const particles = @import("../../fx/particles.zig");
 const mobs_mod = @import("../../entities/mobs/Mobs.zig");
 const tripod = @import("tripod.zig");
 const poise = @import("poise.zig");
@@ -37,7 +37,7 @@ pub fn add_ground(d: *Dynamic, s: art.Sprite) void {
 }
 
 pub fn add(d: *Dynamic, s: art.Sprite) void {
-    d.add_keyed(s, world_mod.bottom(s));
+    d.add_keyed(s, overworld.bottom(s));
 }
 
 pub fn add_keyed(d: *Dynamic, s: art.Sprite, key: f32) void {

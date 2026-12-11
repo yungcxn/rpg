@@ -9,7 +9,7 @@ const rate = engine.synth.rate;
 const channels = engine.Mixer.channels;
 const tps = sim.Game.ticks_per_second;
 const Game = sim.Game;
-const world = sim.world;
+const overworld = sim.overworld;
 const Sfx = sim.sfx.Sfx;
 const tile = sim.art.tile_px;
 const tail_ticks = tps;
@@ -17,7 +17,7 @@ const view = [2]f32{ 320, 180 };
 
 const Ground = enum { grass, path, sand, wood, wet, shallow };
 // mob: a still mob that many px ahead of the player (hits land, nothing answers)
-const Place = union(enum) { ground: Ground, thing: world.Object, dummy, hazard, mob: f32 };
+const Place = union(enum) { ground: Ground, thing: overworld.Object, dummy, hazard, mob: f32 };
 
 // FIXME: the shared clip type and write_clips (below) live in the wolf's clip file, and the 13
 // other clip files import wolf.zig for them: into listen.zig (tests/FIXME.txt)
@@ -165,7 +165,7 @@ const Dry = struct {
 };
 
 pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result {
-    var game = Game.init(&world.overworld);
+    var game = Game.init(&overworld.baked);
     game.set_hour(clip.hour);
     if (!clip.human) game.player.form = clip.form;
     if (clip.answered) while (sim.ambience.fox_answer(game.tick + howl_in) == null) {
@@ -244,7 +244,7 @@ fn place(game: *Game, at: Place) void {
             if (k != kind) continue;
             const tx: usize = @intFromFloat(p[0] / tile);
             const ty: usize = @intFromFloat(p[1] / tile);
-            if (tx == 0 or game.solid[ty * world.w + tx - 1]) continue;
+            if (tx == 0 or game.solid[ty * overworld.w + tx - 1]) continue;
             return stand(game, tx - 1, ty);
         },
         .dummy => {
@@ -269,7 +269,7 @@ fn place(game: *Game, at: Place) void {
         .hazard => for (wd.hazards) |r| {
             const tx: usize = @intFromFloat((r[0] + r[2] / 2) / tile);
             const ty: usize = @intFromFloat((r[1] + r[3] / 2) / tile);
-            if (tx == 0 or game.solid[ty * world.w + tx - 1]) continue;
+            if (tx == 0 or game.solid[ty * overworld.w + tx - 1]) continue;
             return stand(game, tx - 1, ty);
         },
     }
@@ -278,15 +278,16 @@ fn place(game: *Game, at: Place) void {
 fn stretch(game: *const Game, g: Ground) [2]usize {
     const wd = game.world;
     var best = [3]usize{ 0, 0, 0 };
-    for (0..world.h) |ty| {
+    for (0..overworld.h) |ty| {
         var run: usize = 0;
-        for (0..world.w) |tx| {
-            const i = ty * world.w + tx;
+        for (0..overworld.w) |tx| {
+            const i = ty * overworld.w + tx;
             const shallow = wd.shallow[i];
             const ok = !game.solid[i] and switch (g) {
                 .shallow => shallow,
                 .wet => !shallow and wd.surface[i] == .grass,
-                inline else => |s| !shallow and wd.surface[i] == @field(world.Surface, @tagName(s)),
+                inline else => |s| !shallow and
+                    wd.surface[i] == @field(overworld.Surface, @tagName(s)),
             };
             run = if (ok) run + 1 else 0;
             if (run > best[2]) best = .{ tx + 1 - run, ty, run };

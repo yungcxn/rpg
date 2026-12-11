@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const art = @import("../../art/art.zig");
-const particles = @import("../../land/particles.zig");
+const particles = @import("../../fx/particles.zig");
 const mobs_mod = @import("../../entities/mobs/Mobs.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const Dynamic = @import("dynamic.zig");

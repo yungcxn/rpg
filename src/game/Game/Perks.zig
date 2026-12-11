@@ -7,7 +7,7 @@ const Cards = @import("../player/cards.zig");
 const Player = @import("../player/Player.zig");
 const health_rules = @import("../player/health.zig");
 const combat = @import("../fight/combat.zig");
-const Effects = @import("Effects.zig");
+const Particles = @import("Particles.zig");
 const sounds = @import("sounds");
 pub const SlowSoul = @import("../player/cards/SlowSoul.zig");
 pub const Homesick = @import("../player/cards/Homesick.zig");
@@ -111,7 +111,7 @@ pub fn moved(game: *Game) void {
         .hit = game.health < self.health_was,
     });
     if (out.home != null) {
-        Effects.burst_off(game, .dust, p.feet_middle(), p.feet_middle()[1], snap_dust, 0.6);
+        Particles.burst_off(game, .dust, p.feet_middle(), p.feet_middle()[1], snap_dust, 0.6);
         p.place(p.pos);
         const feet = p.feet_middle();
         self.rewind.begin(&self.home, .{ feet[0] - p.pos[0], feet[1] - p.pos[1] });
@@ -144,7 +144,7 @@ pub fn rewinding(game: *Game) bool {
         const full = game.tree.max_health;
         game.health = health_rules.heal(game.health, Homesick.returns_half_hearts, full);
         game.stamina = 0;
-        Effects.burst_off(game, .dust, p.feet_middle(), p.feet_middle()[1], snap_dust, 0.6);
+        Particles.burst_off(game, .dust, p.feet_middle(), p.feet_middle()[1], snap_dust, 0.6);
         game.sounds.insert(.home_snap);
     }
     return true;
@@ -175,7 +175,7 @@ pub fn parried(game: *Game, opened: usize) void {
         const d = [2]f32{ m[0] - me[0], m[1] - me[1] };
         if (d[0] * d[0] + d[1] * d[1] > clang_reach_px * clang_reach_px) continue;
         if (!r.stagger(i, me)) continue;
-        Effects.spark_off(game, m, m[1] + Game.feet_dy(r.kind[i]), me, stagger_sparks);
+        Particles.spark_off(game, m, m[1] + Game.feet_dy(r.kind[i]), me, stagger_sparks);
     }
 }
 
@@ -202,7 +202,7 @@ pub fn soaks(game: *Game, from: [2]f32) bool {
         .spared => return true,
         .took => {
             const m = at.?;
-            Effects.spark_off(game, m, m[1] + 8, from, soak_sparks);
+            Particles.spark_off(game, m, m[1] + 8, from, soak_sparks);
             game.play_at(.soul_break, m[0]);
             return true;
         },

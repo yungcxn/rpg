@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const art = @import("../../art/art.zig");
-const world = @import("../world.zig");
+const overworld = @import("../overworld.zig");
 const grid = @import("grid.zig");
 const terrain = @import("terrain.zig");
 const bake = @import("bake.zig");
@@ -11,10 +11,10 @@ const w = grid.w;
 const h = grid.h;
 const tile_px = grid.tile_px;
 const tile_pos = grid.tile_pos;
-const overworld = world.overworld;
-const Place = world.Place;
+const baked = overworld.baked;
+const Place = overworld.Place;
 const first_fill = bake.first_fill;
-const places = world.places;
+const places = overworld.places;
 const engine = @import("engine");
 const bottom = terrain.bottom;
 const forest_band = grid.forest_band;
@@ -24,7 +24,7 @@ const coarse_profile = terrain.coarse_profile;
 
 test "map invariants" {
     const t = std.testing;
-    const o = &overworld;
+    const o = &baked;
     try t.expect(o.is_solid(0, 0) and o.is_solid(-1, 5) and o.is_solid(w, 5));
     try t.expect(!o.is_solid(40, 30));
     for (o.cells) |c| {
@@ -43,7 +43,7 @@ test "map invariants" {
 
 test "cover: trunks, houses, cliffs and the forest block sight; low solid tiles do not" {
     const t = std.testing;
-    const o = &overworld;
+    const o = &baked;
     for (o.cover, o.solid) |c, s| try t.expect(!c or s);
     for ([_][2]usize{ .{ 34, 11 }, .{ 25, 17 }, .{ 0, 30 } }) |p| {
         try t.expect(o.cover[p[1] * w + p[0]]);
@@ -63,7 +63,7 @@ test "cover: trunks, houses, cliffs and the forest block sight; low solid tiles 
 
 test "places: forest 0 in the edge band and growing inward, every place somewhere" {
     const t = std.testing;
-    const o = &overworld;
+    const o = &baked;
     const forest = @backingInt(Place.forest);
     try t.expectEqual(@as(u8, 0), o.near[30 * w + 0][forest]);
     try t.expectEqual(@as(u8, 0), o.near[30 * w + forest_band - 1][forest]);
@@ -83,8 +83,8 @@ const lowest_face = 11;
 
 test "terrain blocks: the plateaus stand on the map, each face on one feet row" {
     var buf: [max_blocks]art.Sprite = undefined;
-    const blocks = terrain_blocks(&overworld, &buf);
-    try std.testing.expect(blocks.len > overworld.stamps.len and blocks.len < max_blocks);
+    const blocks = terrain_blocks(&baked, &buf);
+    try std.testing.expect(blocks.len > baked.stamps.len and blocks.len < max_blocks);
     const map_w: f32 = w * tile_px;
     const map_h: f32 = h * tile_px;
     var rows: [max_blocks]f32 = undefined;
@@ -109,12 +109,12 @@ test "terrain blocks: the plateaus stand on the map, each face on one feet row" 
     std.mem.sort(f32, rows[0..faces], {}, std.sort.asc(f32));
     var distinct: usize = 1;
     for (1..faces) |i| distinct += @intFromBool(rows[i] != rows[i - 1]);
-    try std.testing.expect(distinct <= 4 * overworld.stamps.len);
+    try std.testing.expect(distinct <= 4 * baked.stamps.len);
 }
 
 fn in_coarse(b: art.Sprite) bool {
-    for (overworld.stamps, 0..) |p, k| {
-        if (!overworld.coarse(k)) continue;
+    for (baked.stamps, 0..) |p, k| {
+        if (!baked.coarse(k)) continue;
         const x0 = tile_pos(p.x);
         const y0 = tile_pos(p.y);
         const inside_x = b.x >= x0 and b.x < x0 + tile_pos(p.stamp.w);
@@ -135,7 +135,7 @@ fn stamp_top(s: art.Stamp) u32 {
 
 test "houses: the door is used from the tile below, no prop inside, blocks under the top" {
     const t = std.testing;
-    const o = &overworld;
+    const o = &baked;
     var buf: [max_blocks]art.Sprite = undefined;
     const blocks = terrain_blocks(o, &buf);
     var placed: usize = 0;
@@ -147,7 +147,7 @@ test "houses: the door is used from the tile below, no prop inside, blocks under
             const door = [2]i32{ p.x + house.door, p.y + s.h - 1 };
             try t.expect(o.is_solid(door[0], door[1]) and !o.is_solid(door[0], door[1] + 1));
             var used = false;
-            for (o.thing_pos, o.thing_kind) |pos, k| {
+            for (o.interactable_pos, o.interactable_kind) |pos, k| {
                 used = used or (k == .door and pos[0] == tile_pos(door[0]) and
                     pos[1] == tile_pos(door[1]));
             }
@@ -187,7 +187,7 @@ test "house blocks: rise at most a px a row northward, empty rows stay empty, fl
 
 test "puddle spots lie on free road tiles and fill at different wetness" {
     const t = std.testing;
-    const ow = &overworld;
+    const ow = &baked;
     try t.expect(ow.puddle_pos.len >= 5);
     var lo: f32 = 1;
     var hi: f32 = 0;
@@ -205,7 +205,7 @@ test "forest floor: no meadow grass under the south band, the meadow edge row ab
     const t = std.testing;
     const floor_top = h - grid.forest_band;
     for (0..h) |y| for (0..w) |x| {
-        const c = overworld.cells[y * w + x][0];
+        const c = baked.cells[y * w + x][0];
         const floor = std.mem.indexOfScalar(u32, &art.ground.floor, c) != null;
         const edge = c == art.ground.floor_edge;
         if (y >= floor_top) try t.expect(c != art.ground.grass and !edge);

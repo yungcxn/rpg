@@ -11,7 +11,8 @@ const ranks = [_]struct { []const u8, u8 }{
     .{ "player", 1 },
     .{ "fight", 1 },
     .{ "entities", 1 },
-    .{ "land", 1 },
+    .{ "world", 1 },
+    .{ "fx", 1 },
     .{ "audio", 1 },
     .{ "ui", 1 },
     .{ "Game", 2 },
@@ -89,7 +90,8 @@ test "ranks: a system may import art and its peers, never Game or view" {
     const t = std.testing;
     var w: Io.Writer.Allocating = .init(t.allocator);
     defer w.deinit();
-    const ok = "const a = @import(\"../art/art.zig\");\nconst l = @import(\"../land/world.zig\");";
+    const ok = "const a = @import(\"../art/art.zig\");\n" ++
+        "const l = @import(\"../world/overworld.zig\");";
     try t.expectEqual(@as(usize, 0), try check(t.allocator, &w.writer, "player/items.zig", ok));
     const up = "const g = @import(\"../Game.zig\");\nconst s = @import(\"../view/scene.zig\");";
     try t.expectEqual(@as(usize, 2), try check(t.allocator, &w.writer, "player/items.zig", up));

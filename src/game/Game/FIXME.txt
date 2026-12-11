@@ -1,7 +1,7 @@
 FIXME: 54 flat files, the flat tree kb/design.txt forbids: subfolders by part, e.g. weapons/
 (Boulderhead Reach Shears Wellchain Fallow Dreck Moon Hedge Knocks), scrolls/ (Fire Thunder
 Zaps), forms/ (Cyborg DashFx Leopard VampireChange Lantern), fight/ (Hits Shots Status Swing
-Annoy Ring Hush Carry), world/ (Clouds Effects HeartPieces Interact Uses Steps Sounds Perks);
+Annoy Ring Hush Carry), world/ (Clouds Particles HeartPieces Interact Uses Steps Sounds Perks);
 layers.zig ranks by the top folder, so the ranks hold
 FIXME: the 16 test_*.zig drive Game.step end to end, which rules.txt puts in tests/; they
 import Game/ internals by path (Hits, Steps, Knocks ...), which tests/ cannot reach through
@@ -15,7 +15,7 @@ eighth integer hash in mix) while 13 files of src/game write 22 squared distance
 Shears and Boulderhead copy unit, Hits.overlap copies overlaps, Uses.near, Annoy.dist2, two
 middle(box) and two lerp: use it, with positions as @Vector(2, f32) (kb/design.txt names)
 FIXME: pub by default: most files mark their tuning constants pub with no user outside (Steps
-13, Effects 15, Robots 14, Hits, Fire, Thunder ...): private unless another file reads them
+13, Particles 15, Robots 14, Hits, Fire, Thunder ...): private unless another file reads them
 FIXME: seven small fixed pools pick their slot by hand (Zaps.arcs and Boulderhead.spikes as
 rings, Thunder.strikes first free else 0, Thunder.echoes, Hedge.walls oldest, Uses.flares
 dimmest, Carry.drops): one Pool(T, n) with a take the oldest rule

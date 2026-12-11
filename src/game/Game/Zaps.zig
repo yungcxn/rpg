@@ -83,10 +83,10 @@ fn strike(game: *Game, from: [2]f32, j: usize) void {
 }
 
 const t = std.testing;
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 
 fn two_mobs(gap: f32) Game {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     g.mobs = .init(g.world.mob_homes[0..2], &.{ .grazer, .grazer });
     const m0 = g.mobs.middle(0);
     const m1 = g.mobs.middle(1);

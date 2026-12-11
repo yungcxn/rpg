@@ -4,13 +4,13 @@ const std = @import("std");
 const combat = @import("../fight/combat.zig");
 const Fatigue = @import("../entities/mobs/Fatigue.zig");
 const boulderhead = combat.boulderhead;
-const grid = @import("../land/world/grid.zig");
+const grid = @import("../world/overworld/grid.zig");
 const Dir = @import("../art/art.zig").Dir;
 const Game = @import("../Game.zig");
 const Hits = @import("Hits.zig");
 const Knocks = @import("Knocks.zig");
 const Dummy = @import("../entities/Dummy.zig");
-const Effects = @import("Effects.zig");
+const Particles = @import("Particles.zig");
 
 const Boulderhead = @This();
 
@@ -286,7 +286,7 @@ fn age_spikes(game: *Game) void {
     }
 }
 
-fn rubble(level: u2) @import("../land/particles.zig").Kind {
+fn rubble(level: u2) @import("../fx/particles.zig").Kind {
     return switch (level) {
         0 => .clod,
         1 => .shard,
@@ -353,7 +353,7 @@ const crack_step = 2;
 
 // the stone lands: the ground kicks up all round, clods and dust thrown out, a jolt
 fn ground_blow(game: *Game, at: [2]f32, clods: usize, jolt: u8) void {
-    Effects.kick_up_ground(game, at, 0, std.math.pi * 2, clods);
+    Particles.kick_up_ground(game, at, 0, std.math.pi * 2, clods);
     game.parts.burst(.clod, at, 1, clods, 1.4, 1.4);
     game.parts.burst(.dust, at, 1, clods, 1.0, 0.3);
     game.shake = @max(game.shake, jolt);
@@ -371,7 +371,7 @@ fn lay_crack(game: *Game, c: Crack, to: f32) void {
         game.parts.emit(if (k % 2 == 0) .crack_up else .crack, side, 0, .{ 0, 0, 0 });
     }
     const front = [2]f32{ c.at[0] + c.way[0] * to, c.at[1] + c.way[1] * to };
-    Effects.kick_up_ground(game, front, std.math.atan2(c.way[1], c.way[0]), 0.9, 2);
+    Particles.kick_up_ground(game, front, std.math.atan2(c.way[1], c.way[0]), 0.9, 2);
     if (k % 2 == 0) game.parts.burst(.clod, front, 1, 1, 0.8, 1.0);
 }
 
@@ -386,7 +386,7 @@ fn unit(v: [2]f32, none: [2]f32) [2]f32 {
 }
 
 const t = std.testing;
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const util = @import("test_util.zig");
 const art = @import("../art/art.zig");
 
@@ -442,7 +442,7 @@ fn heard(g: *Game, ticks: usize, sound: @import("../audio/sfx.zig").Sfx) bool {
 }
 
 test "boulderhead: the forehand swing throws a mob sideways and drags the player with it" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     boulderhead_at(&g, 30);
     const at = g.mobs.middle(0);
     const feet = g.player.feet_middle();
@@ -455,9 +455,9 @@ test "boulderhead: the forehand swing throws a mob sideways and drags the player
 }
 
 test "boulderhead: a mob thrown into a wall takes the slam and stands open" {
-    var hit_only = Game.init_plain(&world_mod.overworld);
+    var hit_only = Game.init_plain(&overworld.baked);
     boulderhead_at(&hit_only, 30);
-    var walled = Game.init_plain(&world_mod.overworld);
+    var walled = Game.init_plain(&overworld.baked);
     boulderhead_at(&walled, 30);
     wall_above(&walled);
     _ = swing_opens(&hit_only);
@@ -477,7 +477,7 @@ test "boulderhead: a mob thrown into a wall takes the slam and stands open" {
 // FIXME: this and the next test are Knocks.zig's (it has none of its own): move them there
 test "knocks: a mob thrown into another: both take the slam, at speed only" {
     for ([_]f32{ 6, 0.5 }, [_]bool{ true, false }) |speed, slams| {
-        var g = Game.init_plain(&world_mod.overworld);
+        var g = Game.init_plain(&overworld.baked);
         boulderhead_at(&g, 60);
         g.mobs.n = 2;
         g.mobs.kind[1] = g.mobs.kind[0];
@@ -494,7 +494,7 @@ test "knocks: a mob thrown into another: both take the slam, at speed only" {
 }
 
 test "knocks: a plain stagger push into a wall never slams" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     boulderhead_at(&g, 18);
     g.player.weapon = .hedgecutter;
     wall_by(&g, .{ 1, 0 }, 1);
@@ -505,7 +505,7 @@ test "knocks: a plain stagger push into a wall never slams" {
 }
 
 test "boulderhead: the crush shoves a mob near its impact outward, unhurt outside the blow" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     boulderhead_at(&g, 60);
     const s = combat.spec(.boulderhead, .heavy);
     const impact_x = g.player.feet_middle()[0] + s.reach;
@@ -518,7 +518,7 @@ test "boulderhead: the crush shoves a mob near its impact outward, unhurt outsid
 }
 
 test "boulderhead: the drop's crack topples what stands on its line ahead, not beside it" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     boulderhead_at(&g, 56);
     g.mobs.n = 2;
     g.mobs.pos[1] = .{ g.mobs.pos[0][0], g.mobs.pos[0][1] + 40 };
@@ -535,7 +535,7 @@ test "boulderhead: the drop's crack topples what stands on its line ahead, not b
 }
 
 test "boulderhead: the crack stops at a wall: a mob past it stands" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     boulderhead_at(&g, 56);
     wall_by(&g, .{ -1, 0 }, 1);
     for (0..combat.charge_full + 4) |_| g.step(util.press(.attack));
@@ -545,7 +545,7 @@ test "boulderhead: the crack stops at a wall: a mob past it stands" {
 }
 
 test "boulderhead: the drop raises spikes along the crack from short of the stone, gone after" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     boulderhead_at(&g, 90);
     g.mobs.n = 0;
     for (0..combat.charge_full + 4) |_| g.step(util.press(.attack));
@@ -567,7 +567,7 @@ test "boulderhead: the drop raises spikes along the crack from short of the ston
 
 test "boulderhead: Millstone roll throws a mob on the line aside, then is reeled back" {
     for ([_]u2{ 3, 1 }) |level| {
-        var g = Game.init_plain(&world_mod.overworld);
+        var g = Game.init_plain(&overworld.baked);
         boulderhead_at(&g, 70);
         g.tree.set_blade_level(.boulderhead, level);
         const at = g.mobs.middle(0);
@@ -587,7 +587,7 @@ test "boulderhead: Millstone roll throws a mob on the line aside, then is reeled
 }
 
 test "boulderhead: dying while the millstone rolls leaves no stone or rope behind" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     boulderhead_at(&g, 90);
     g.mobs.n = 0;
     g.tree.set_blade_level(.boulderhead, 3);

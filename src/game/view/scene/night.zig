@@ -3,13 +3,13 @@
 const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
 const View = @import("View.zig");
-const lighting = @import("../../land/lighting.zig");
+const lighting = @import("../../world/lighting.zig");
 const cull = @import("engine").cull;
 
 pub const max_fireflies = 8;
 
 // FIXME: a third night: these bounds restate lighting.is_night (20.5 to 5, its test says so)
-// beside Game/Effects.zig's dusk and dawn: call lighting.is_night
+// beside Game/Particles.zig's dusk and dawn: call lighting.is_night
 const night_from = 20.5;
 const night_to = 5;
 

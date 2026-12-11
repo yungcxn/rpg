@@ -4,8 +4,8 @@
 // speed a tick, and is spent after the last (kb/design.txt shots)
 const std = @import("std");
 const sfx = @import("../audio/sfx.zig");
-const particles = @import("../land/particles.zig");
-const world_mod = @import("../land/world.zig");
+const particles = @import("../fx/particles.zig");
+const overworld = @import("../world/overworld.zig");
 const mobs_mod = @import("../entities/mobs/Mobs.zig");
 const combat = @import("../fight/combat.zig");
 const Game = @import("../Game.zig");
@@ -297,10 +297,10 @@ fn strike(game: *Game, i: usize) bool {
     }
     if (spec.blast) {
         const last = s.age[i] + 1 >= spec.speeds.len;
-        return last or world_mod.first_solid_in(&game.solid, b) != null or
+        return last or overworld.first_solid_in(&game.solid, b) != null or
             target(game, b, s.struck[i]) != null;
     }
-    if (world_mod.first_solid_in(&game.solid, b) != null) return true;
+    if (overworld.first_solid_in(&game.solid, b) != null) return true;
     if (s.side[i] == .mob) return strike_player(game, i, spec);
 
     while (target(game, b, s.struck[i])) |body| {
@@ -434,7 +434,7 @@ fn two_grazers(g: *Game) [2]f32 {
 }
 
 test "shots: the moon slash passes two mobs, hits each once and slows them" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     const m = two_grazers(&g);
     const hp = g.mobs.hp[0];
     g.shots.spawn(.moon, .player, .{ m[0] - 40, m[1] }, .{ 1, 0 }, 1);
@@ -447,7 +447,7 @@ test "shots: the moon slash passes two mobs, hits each once and slows them" {
 }
 
 test "shots: the mist hisses as it slows a mob, never over one immune to it" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     const m = two_grazers(&g);
     g.mobs.kind[1] = .kite;
     try t.expectEqual(0, Status.max_for(.kite, .slow));
@@ -462,7 +462,7 @@ test "shots: the mist hisses as it slows a mob, never over one immune to it" {
 }
 
 test "shots: a fireball stops at the first mob" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     const m = two_grazers(&g);
     const hp = g.mobs.hp[0];
     g.shots.spawn(.fire_ball, .player, .{ m[0] - 40, m[1] }, .{ 1, 0 }, 1);
@@ -473,7 +473,7 @@ test "shots: a fireball stops at the first mob" {
 }
 
 test "shots: a mob's shot hurts the player, not while the player is spared" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     const feet = g.player.feet_middle();
     const up = specs.get(.fire_ball).up;
     const health = g.health;
@@ -492,7 +492,7 @@ test "shots: a mob's shot hurts the player, not while the player is spared" {
 }
 
 test "shots: fuzz, a live shot's bodies hit and its pierce left always sum to its kind's pierce" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     var prng = std.Random.DefaultPrng.init(0x5407);
     const random = prng.random();
     const around = g.player.feet_middle();

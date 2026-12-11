@@ -1,7 +1,7 @@
 //! frames and timings the actors share
 
 const art = @import("../../art/art.zig");
-const world_mod = @import("../../land/world.zig");
+const overworld = @import("../../world/overworld.zig");
 const mobs_mod = @import("../../entities/mobs/Mobs.zig");
 const Dir = art.Dir;
 pub const walk_ticks = 8;
@@ -49,7 +49,7 @@ pub fn death_frame(ticks: u16, timer: u16, frames: u32) u32 {
     return @min(frames - 1, @as(u32, ticks - timer) * frames / ticks);
 }
 
-pub fn object_cell(k: world_mod.Object) u32 {
+pub fn object_cell(k: overworld.Object) u32 {
     return switch (k) {
         .pot => art.objects.pot,
         .rock => art.objects.rock,

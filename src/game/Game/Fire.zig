@@ -197,12 +197,12 @@ fn trail(game: *Game) void {
 }
 
 const t = std.testing;
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const util = @import("test_util.zig");
 
 // the fire scroll in hand, a mob `dx` px to the right, mana full
 fn scroll_at(dx: f32, kind: mobs_mod.Kind) Game {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     g.mobs = .init(g.world.mob_homes[0..1], &.{kind});
     _ = util.mob_target(&g, dx);
     g.mobs.hp[0] = 100;

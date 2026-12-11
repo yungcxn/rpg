@@ -1,4 +1,4 @@
-//! the overworld's map: every stamp, road, field, house and thing placed, then baked
+//! the overworld's map: every stamp, road, field, house and interactable placed, then baked
 
 const std = @import("std");
 const art = @import("../../art/art.zig");
@@ -92,17 +92,17 @@ pub fn build(gpa: std.mem.Allocator) !World {
     b.set_low(princess[0], princess[1] + 1);
 
     for ([_]i32{ 16, 29, 52, 64 }) |x| b.lamp_at(x, 34);
-    b.low_thing(43, 34, .sign, 0);
+    b.low_interactable(43, 34, .sign, 0);
     b.vending(58, 34);
     b.pole_with_cable(61, 27);
-    b.low_thing(60, 29, .sign, 1);
+    b.low_interactable(60, 29, .sign, 1);
     b.car(24, 26);
-    b.low_thing(15, 22, .chest, 3);
+    b.low_interactable(15, 22, .chest, 3);
     b.thorns(14, 22);
     b.thorns(16, 22);
     b.thorns(14, 23);
     b.thorns(16, 23);
-    b.low_thing(15, 24, .sign, 2);
+    b.low_interactable(15, 24, .sign, 2);
     b.mushrooms(37, 13);
     b.mushrooms(21, 24);
     b.mushrooms(60, 23);

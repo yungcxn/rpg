@@ -4,11 +4,11 @@ const std = @import("std");
 const engine = @import("engine");
 const wind = engine.wind;
 const call = engine.call;
-const air = @import("../land/air.zig");
+const air = @import("../world/air.zig");
 pub const calls = @import("calls.zig");
 const sfx = @import("sfx.zig");
-const weather = @import("../land/weather.zig");
-const world = @import("../land/world.zig");
+const weather = @import("../world/weather.zig");
+const overworld = @import("../world/overworld.zig");
 
 const roll = @import("engine").roll;
 
@@ -82,7 +82,7 @@ const cicada_far = [2]u32{ 70, 200 };
 const ping_every = 6;
 const creak_every = 14;
 
-pub const far = world.far;
+pub const far = overworld.far;
 const drip_every = 1;
 const near_strike = 0.6;
 pub const fog_muffle = 0.4;
@@ -92,7 +92,7 @@ pub const Where = struct {
     hour: f32,
     water: ?[2]f32 = null,
     buzz: ?[2]f32 = null,
-    near: world.Near = @splat(far),
+    near: overworld.Near = @splat(far),
     forest_pan: i8 = 0,
     weather: weather.State = .{},
     at: [2]f32,
@@ -253,7 +253,7 @@ pub fn sounds(where: Where) Heard {
         if (cable_spark(tick)) out.add_at(.spark, offset, buzz_heard);
     }
 
-    const forest_tiles = where.near[@backingInt(world.Place.forest)];
+    const forest_tiles = where.near[@backingInt(overworld.Place.forest)];
 
     const pecking_hours = where.hour >= Hours.woodpecker_from and
         where.hour < Hours.woodpecker_to;
@@ -299,7 +299,7 @@ pub fn sounds(where: Where) Heard {
         out.call_from(&calls.trunk, hash(tick, @backingInt(Salt.trunk_call)), side, away, 0);
     }
 
-    const relic_tiles = where.near[@backingInt(world.Place.relic)];
+    const relic_tiles = where.near[@backingInt(overworld.Place.relic)];
     if (relic_tiles < relic_heard) {
         if (chance(tick, @backingInt(Salt.ping), ping_every)) {
             const pan = scatter(mix(tick, @backingInt(Salt.ping_pan)));

@@ -4,7 +4,7 @@
 // for thorn damage once a wall; the player walks through (the agent's pick, 2026-12-09)
 const std = @import("std");
 const art = @import("../art/art.zig");
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const Game = @import("../Game.zig");
 const Hits = @import("Hits.zig");
 const overlap = Hits.overlap;
@@ -52,7 +52,7 @@ pub fn holding(h: *const Hedge) bool {
 }
 
 /// `solid` with every holding bramble tile set
-pub fn fence(h: *const Hedge, solid: *world_mod.Solid) void {
+pub fn fence(h: *const Hedge, solid: *overworld.Solid) void {
     for (h.walls) |w| {
         if (!w.holds()) continue;
         var it = w.up.iterator(.{});
@@ -64,7 +64,7 @@ pub fn fence(h: *const Hedge, solid: *world_mod.Solid) void {
 /// tiles; a bramble whose tile has a mob on it snags it and rises once it is knocked clear
 pub fn raise(game: *Game, box: [4]f32) void {
     const mid = [2]f32{ box[0] + box[2] / 2, box[1] + box[3] / 2 };
-    const center = [2]i32{ world_mod.tile_of(mid[0]), world_mod.tile_of(mid[1]) };
+    const center = [2]i32{ overworld.tile_of(mid[0]), overworld.tile_of(mid[1]) };
     const across: [2]i32 = switch (game.player.dir) {
         .left, .right => .{ 0, 1 },
         .up, .down => .{ 1, 0 },
@@ -73,8 +73,8 @@ pub fn raise(game: *Game, box: [4]f32) void {
     for (0..tiles) |k| {
         const side: i32 = @as(i32, @intCast(k)) - 1;
         const tile = [2]i32{ center[0] + across[0] * side, center[1] + across[1] * side };
-        const inside = tile[0] >= 0 and tile[1] >= 0 and tile[0] < world_mod.w and
-            tile[1] < world_mod.h;
+        const inside = tile[0] >= 0 and tile[1] >= 0 and tile[0] < overworld.w and
+            tile[1] < overworld.h;
         if (!inside) continue;
         const at = [2]u8{ @intCast(tile[0]), @intCast(tile[1]) };
         wall.at[k] = at;
@@ -186,7 +186,7 @@ fn grown(b: [4]f32) [4]f32 {
 }
 
 fn tile_index(at: [2]u8) usize {
-    return @as(usize, at[1]) * world_mod.w + at[0];
+    return @as(usize, at[1]) * overworld.w + at[0];
 }
 
 const t = std.testing;
@@ -194,7 +194,7 @@ const util = @import("test_util.zig");
 
 // Hedgecutter's light chain swung at the dummy, pressed every other tick
 fn chain_at_dummy(blade: u2) Game {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     g.mobs.n = 0;
     g.tree.set_blade_level(.hedgecutter, blade);
     const d = g.world.dummy;
@@ -229,8 +229,8 @@ fn grazer_by_wall(g: *Game) void {
     g.mobs.hp[0] = 100;
     const b = g.mobs.base_of(0);
     const at = [2]u8{
-        @intCast(world_mod.tile_of(b[0] + b[2]) + 1),
-        @intCast(world_mod.tile_of(b[1] + b[3] / 2)),
+        @intCast(overworld.tile_of(b[0] + b[2]) + 1),
+        @intCast(overworld.tile_of(b[1] + b[3] / 2)),
     };
     var w: Wall = .{ .age = 2 * rise_frame };
     w.at[1] = at;
@@ -239,7 +239,7 @@ fn grazer_by_wall(g: *Game) void {
 }
 
 test "hedge wall: a mob cannot walk through, it snags once a wall for thorn damage" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     grazer_by_wall(&g);
     var fenced = g.solid;
     g.hedge.fence(&fenced);
@@ -256,11 +256,11 @@ test "hedge wall: a mob cannot walk through, it snags once a wall for thorn dama
 }
 
 test "hedge wall: a bramble on a mob waits, snagging it, and rises once the tile is clear" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     grazer_by_wall(&g);
     const b = g.mobs.base_of(0);
     var w: Wall = .{ .age = 0 };
-    w.at[0] = .{ @intCast(world_mod.tile_of(b[0])), @intCast(world_mod.tile_of(b[1])) };
+    w.at[0] = .{ @intCast(overworld.tile_of(b[0])), @intCast(overworld.tile_of(b[1])) };
     w.waiting.set(0);
     g.hedge.walls[0] = w;
     step(&g);
@@ -276,13 +276,13 @@ test "hedge wall: a bramble on a mob waits, snagging it, and rises once the tile
 const flip_bit: u32 = @bitCast(art.Cell{ .tx = 0, .ty = 0, .present = false, .flip = true });
 
 test "hedge wall: the player walks through the brambles" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     g.mobs.n = 0;
     const d = g.world.dummy;
     g.player.place(.{ d[0] - 64, d[1] + 24 });
     const f = g.player.feet();
     var w: Wall = .{ .age = 2 * rise_frame };
-    w.at[1] = .{ @intCast(world_mod.tile_of(f[0] + f[2]) + 1), @intCast(world_mod.tile_of(f[1])) };
+    w.at[1] = .{ @intCast(overworld.tile_of(f[0] + f[2]) + 1), @intCast(overworld.tile_of(f[1])) };
     w.up.set(1);
     g.hedge.walls[0] = w;
     const beyond = tile_box(w.at[1])[0] + art.tile_px;
@@ -291,7 +291,7 @@ test "hedge wall: the player walks through the brambles" {
 }
 
 test "hedge wall: the brambles dry, sag, stop holding at the stubs and are gone after 5 s" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     var w: Wall = .{ .age = 0 };
     w.at[1] = .{ 4, 4 };
     w.up.set(1);

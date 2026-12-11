@@ -9,7 +9,7 @@ const fatigue = @import("fatigue.zig");
 const poise = @import("poise.zig");
 const mob = @import("mob.zig");
 const palette = @import("palette");
-const particles = @import("../../land/particles.zig");
+const particles = @import("../../fx/particles.zig");
 
 pub const cells = struct {
     pub const slow = art.cell(20, 48);
@@ -162,8 +162,8 @@ test "a pip per stack, slow, annoying and poison, none for the player's mend" {
 
 test "a mob's tint: cold slowed, sap poisoned, both in turn, none annoying" {
     const t = std.testing;
-    const world_mod = @import("../../land/world.zig");
-    var g = Game.init_plain(&world_mod.overworld);
+    const overworld = @import("../../world/overworld.zig");
+    var g = Game.init_plain(&overworld.baked);
     const c = Status.Carrier.mob(0);
     try t.expectEqual(art.Tint.none, tint(&g, 0));
     g.statuses.add(c, .annoying, 60, 1);
@@ -184,8 +184,8 @@ test "a mob's tint: cold slowed, sap poisoned, both in turn, none annoying" {
 
 test "a burning mob's hp bar: red to its hp, the burning px darker, none unburnt" {
     const t = std.testing;
-    const world_mod = @import("../../land/world.zig");
-    var g = Game.init_plain(&world_mod.overworld);
+    const overworld = @import("../../world/overworld.zig");
+    var g = Game.init_plain(&overworld.baked);
     const c = Status.Carrier.mob(0);
     var dyn: Dynamic = .{};
     hp_bar(&dyn, &g, 0, 0);

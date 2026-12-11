@@ -3,7 +3,7 @@
 const std = @import("std");
 const t = std.testing;
 const art = @import("../art/art.zig");
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const Player = @import("../player/Player.zig");
 const Game = @import("../Game.zig");
 const Sfx = @import("../audio/sfx.zig").Sfx;
@@ -39,7 +39,7 @@ fn watch(g: *Game) Seen {
 }
 
 fn ready() Game {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     _ = g.inventory.add(.blood_ring, 1);
     for (0..4) |_| {
         if (g.inventory.held() == .blood_ring) break;
@@ -76,7 +76,7 @@ test "the vampire's change is untouchable and the wolf's change keeps its own cu
     var g = ready();
     g.step(util.press(.morph));
     try t.expect(g.player.invulnerable());
-    var w = Game.init_plain(&world_mod.overworld);
+    var w = Game.init_plain(&overworld.baked);
     _ = w.inventory.add(.moon_ring, 1);
     w.step(util.press(.morph));
     try t.expect(w.sounds.contains(.morph_in) and !VampireChange.active(&w));
@@ -88,7 +88,7 @@ test "the change's mist is drawn in front of the body, not behind its opaque coa
     g.step(util.press(.morph));
     var fresh: usize = 0;
     while (g.player.mode == .morph) {
-        const key = world_mod.bottom(g.player.sprite());
+        const key = overworld.bottom(g.player.sprite());
         for (0..g.parts.n) |i| {
             if (g.parts.kind[i] != .mist or g.parts.age[i] > 1) continue;
             fresh += 1;

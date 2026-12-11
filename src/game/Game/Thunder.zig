@@ -294,13 +294,13 @@ pub fn marker(game: *const Game) ?struct { at: [2]f32, radius: f32 } {
 }
 
 const t = std.testing;
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const util = @import("test_util.zig");
 
 // the thunder scroll in hand, facing right, grazers at `dx` px right of the feet (and a second
 // `gap` px beyond the first when gap > 0), mana full
 fn scroll_with(dx: f32, gap: f32) Game {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     const two = gap > 0;
     g.mobs = .init(g.world.mob_homes[0..2], &.{ .grazer, .grazer });
     g.mobs.n = if (two) 2 else 1;

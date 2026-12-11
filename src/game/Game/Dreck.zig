@@ -58,7 +58,7 @@ pub fn step(game: *Game) void {
 }
 
 const t = std.testing;
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const util = @import("test_util.zig");
 
 fn gunked(g: *const Game) u3 {
@@ -66,7 +66,7 @@ fn gunked(g: *const Game) u3 {
 }
 
 test "dreck: a stab gunks by chance, never past the level; many stabs gunk at least once" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     _ = util.mob_target(&g, 12);
     g.player.weapon = .dreck;
     g.player.move = .light1;
@@ -82,7 +82,7 @@ test "dreck: a stab gunks by chance, never past the level; many stabs gunk at le
 }
 
 test "dreck: the rip out of the twist fills the gunk to the max, none on the immune kite" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     _ = util.mob_target(&g, 12);
     g.player.weapon = .dreck;
     g.player.move = .rip;
@@ -95,7 +95,7 @@ test "dreck: the rip out of the twist fills the gunk to the max, none on the imm
 }
 
 test "dreck: the twist sticks in a struck mob, a heavy press rips it out for +2 damage" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     _ = util.mob_target(&g, 12);
     g.player.weapon = .dreck;
     g.mobs.hp[0] = 200;
@@ -114,7 +114,7 @@ test "dreck: the twist sticks in a struck mob, a heavy press rips it out for +2 
 }
 
 test "dreck: a twist left alone slips out after its window" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     _ = util.mob_target(&g, 12);
     g.player.weapon = .dreck;
     g.mobs.hp[0] = 200;

@@ -3,7 +3,7 @@
 const std = @import("std");
 const art = @import("../../art/art.zig");
 const palette = @import("palette");
-const particles = @import("../../land/particles.zig");
+const particles = @import("../../fx/particles.zig");
 const Dynamic = @import("dynamic.zig");
 
 const C = palette.Color;

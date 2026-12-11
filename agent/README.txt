@@ -24,11 +24,11 @@ layout (the code says the rest; each .zig opens with one //! line, linecap check
   game code (zig rejects imports outside a module root); the math the shaders share with the
   cpu (wind, sun, normals) stays in shaders/, as a shader's module root is its own folder.
 - src/game/: content and rules via @import("engine"); src/game/sim.zig is the headless
-  part (module sim) the tests and the world tool build on. main.zig, sim.zig and the Game.zig
+  part (module sim) the tests and the overworld tool build on. main.zig, sim.zig and the Game.zig
   hub stay at the top (a module imports only below its root's folder); every system lives in
   its folder (kb/design.txt game folders): art at the bottom (sheet cells, palette, Dir),
-  then player fight entities land audio, the Game hub, then view (drawing) ui dev on top.
-  A system never imports Game or view; the world map imports only leaf kind files.
+  then player fight entities world fx audio, the Game hub, then view (drawing) ui dev on top.
+  A system never imports Game or view; the overworld map imports only leaf kind files.
 - assets/: the game's sources, one place per asset (kb/design.txt game sources): the pngs are
   the drawn art. sheet.png, normals.png, elevation.png, menu.png; tools/derive.zig adds the art
   made from them or from code (afterimages, beam chunks, plateau elevation, flat normals of
@@ -47,9 +47,10 @@ layout (the code says the rest; each .zig opens with one //! line, linecap check
   sound change); the mixer decodes each voice as it plays.
   Comptime data as blobs (tools/blob.zig: a layout stamp in the header the game checks):
   tools/ink.zig writes the sheet's ink per tile and pixel column (mob tops, glyph boxes and
-  widths, key widths read it, src/game/art/ink.zig); tools/world.zig runs land/world/map.zig at
-  run time (map checks fail its run, so the build) and writes the overworld the game reads
-  at comptime (world.zig). A map edit costs about 1 s of tool compile.
+  widths, key widths read it, src/game/art/ink.zig); tools/overworld.zig runs
+  src/game/world/overworld/map.zig at run time (map checks fail its run, so the build) and
+  writes the overworld the game reads at comptime (overworld.zig). A map edit costs about 1 s
+  of tool compile.
 - tests/: each file's header says it; scenarios/*.txt, live/*.txt (frame checks; golden.txt on
   lavapipe: golden/img/<name>.png plus the frame's render input golden/frames/<name>.bin; ctl
   --launch --headless replay renders those captures alone against the images).

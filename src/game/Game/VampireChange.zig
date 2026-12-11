@@ -3,8 +3,8 @@
 const std = @import("std");
 const art = @import("../art/art.zig");
 const Game = @import("../Game.zig");
-const world_mod = @import("../land/world.zig");
-const lighting = @import("../land/lighting.zig");
+const overworld = @import("../world/overworld.zig");
+const lighting = @import("../world/lighting.zig");
 const Sfx = @import("../audio/sfx.zig").Sfx;
 
 const Frame = art.vampire.Frame;
@@ -74,7 +74,7 @@ pub fn step(game: *Game) void {
 
     const feet = game.player.feet_middle();
     const f = frame(game);
-    const pool = [2]f32{ feet[0], world_mod.bottom(game.player.sprite()) + mist_front };
+    const pool = [2]f32{ feet[0], overworld.bottom(game.player.sprite()) + mist_front };
     const pooling = f == .curl or f == .deep or (!into and f == .deep_flash);
     if (pooling and t % pool_every == 0) game.parts.burst(.mist, pool, mist_up, 2, 0.35, 0.02);
     if (into and t == flare_tick) {
@@ -89,7 +89,7 @@ pub fn step(game: *Game) void {
 // the change's light: white on the flashes, the eyes' red from the flare on (into the form)
 pub fn light(game: *const Game, me: art.Sprite) ?art.Light {
     if (!active(game)) return null;
-    const ground = [2]f32{ me.x + art.tile_px / 2, world_mod.bottom(me) - 1 };
+    const ground = [2]f32{ me.x + art.tile_px / 2, overworld.bottom(me) - 1 };
     const f = frame(game);
     if (flashing(f)) return .{
         .x = ground[0],

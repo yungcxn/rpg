@@ -16,7 +16,7 @@ const Press = combat.Press;
 const cyborg = combat.cyborg;
 
 const center = [2]f32{ 48 * 16, 32 * 16 };
-const empty: sim.world.Solid = @splat(false);
+const empty: sim.overworld.Solid = @splat(false);
 // the player walk passed 2^20 with the moon sword (2026-12-08): every class walked whole
 const max_states = 1 << 21;
 
@@ -576,7 +576,7 @@ const mob_states = std.EnumArray(mobs.Kind, usize).init(.{
 const grazer_exact_states = 92227;
 const hitter_px = 30;
 
-// the air the bodies stand in (Drift.zig): smoke halves the spot range, a nose in the player's
+// the air the bodies stand in (Clouds.zig): smoke halves the spot range, a nose in the player's
 // scent tracks them; chaff only moves a lock's beam point, which the key drops, so it is no class
 const Air = enum { clear, smoked, tracked };
 
@@ -589,7 +589,7 @@ const Scene = struct {
     low: bool = false,
 };
 const Side = enum { front, back, flank };
-const walled_ground: sim.world.Solid = @splat(true);
+const walled_ground: sim.overworld.Solid = @splat(true);
 const edge_px = 55;
 const out_px = 68;
 const apart_px = 200;
@@ -633,7 +633,7 @@ fn aired(comptime base: []const Scene, comptime k: mobs.Kind) []const Scene {
     return &all;
 }
 
-fn air_of(a: Air) sim.Drift.Air {
+fn air_of(a: Air) sim.Clouds.Air {
     return switch (a) {
         .clear => .{},
         .smoked => .{ .smoked = true },

@@ -5,11 +5,11 @@ const sfx = @import("../audio/sfx.zig");
 const mobs_mod = @import("../entities/mobs/Mobs.zig");
 const sounds = @import("../entities/mobs/cues.zig");
 const tripod = @import("../entities/mobs/tripod.zig");
-const sight = @import("../land/world/grid.zig").sight;
-const world_mod = @import("../land/world.zig");
+const sight = @import("../world/overworld/grid.zig").sight;
+const overworld = @import("../world/overworld.zig");
 const Game = @import("../Game.zig");
 const max_view = @import("engine").frame.max_view;
-const Effects = @import("Effects.zig");
+const Particles = @import("Particles.zig");
 const Carry = @import("Carry.zig");
 const Hits = @import("Hits.zig");
 const Annoy = @import("Annoy.zig");
@@ -50,8 +50,8 @@ pub fn step(self: *Game) void {
     self.mobs.quiet = h < banger_from or h >= banger_until;
     self.mobs.track(me);
     const view = [2]f32{ max_view[0], max_view[1] };
-    self.mobs.band = .of_view(world_mod.camera(me, view), view, mobs_mod.band_padding_px);
-    var fenced: world_mod.Solid = undefined;
+    self.mobs.band = .of_view(overworld.camera(me, view), view, mobs_mod.band_padding_px);
+    var fenced: overworld.Solid = undefined;
     const solid = if (self.hedge.holding()) blk: {
         fenced = self.solid;
         self.hedge.fence(&fenced);
@@ -256,17 +256,17 @@ pub fn bumped(self: *Game, i: usize, partner: bool) void {
     const r = &self.mobs;
     const m = r.middle(i);
     const foot = m[1] + Game.feet_dy(r.kind[i]);
-    Effects.spark_off(self, m, foot, m, 6);
+    Particles.spark_off(self, m, foot, m, 6);
     self.parts.burst(.dust, .{ m[0], foot + 1 }, 1, 6, 1.0, 0.3);
     self.shake = shake_ticks;
-    if (r.state[i] == .down) Effects.burst_off(self, .scrap, m, foot, 8, 1.4);
+    if (r.state[i] == .down) Particles.burst_off(self, .scrap, m, foot, 8, 1.4);
     if (!partner or r.bump[i] == mobs_mod.no_bump) return;
     const j = r.bump[i];
     const at = r.middle(j);
     const at_foot = at[1] + Game.feet_dy(r.kind[j]);
-    Effects.spark_off(self, at, at_foot, m, 6);
+    Particles.spark_off(self, at, at_foot, m, 6);
     if (r.state[j] == .down) {
-        Effects.burst_off(self, .scrap, at, at_foot, 8, 1.4);
+        Particles.burst_off(self, .scrap, at, at_foot, 8, 1.4);
         self.play_at(.mob_down, at[0]);
     }
 }

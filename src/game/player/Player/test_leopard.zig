@@ -7,7 +7,7 @@ const Player = @import("../Player.zig");
 const Bound = @import("Bound.zig");
 const Input = Player.Input;
 
-const overworld = &@import("../../land/world.zig").overworld;
+const overworld = &@import("../../world/overworld.zig").baked;
 
 fn leopard() Player {
     var p = Player.init(overworld.spawn);

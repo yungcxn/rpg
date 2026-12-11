@@ -9,7 +9,7 @@ const Game = @import("../Game.zig");
 const Hits = @import("Hits.zig");
 const Carry = @import("Carry.zig");
 const Dummy = @import("../entities/Dummy.zig");
-const Effects = @import("Effects.zig");
+const Particles = @import("Particles.zig");
 
 const Wellchain = @This();
 
@@ -357,19 +357,19 @@ fn caught_at(game: *const Game, hold: Target) [2]f32 {
 // the hook lands far ahead: the ground kicks up in a ring, clods, a jolt
 fn slam(game: *Game, box: [4]f32) void {
     const at = middle(box);
-    Effects.kick_up_ground(game, at, 0, std.math.pi * 2, 10);
+    Particles.kick_up_ground(game, at, 0, std.math.pi * 2, 10);
     game.parts.burst(.clod, at, 1, 8, 1.6, 1.4);
     game.play_at(.wellchain_slam_land, at[0]);
     game.shake = @max(game.shake, Game.leap_shake_charged);
 }
 
 const t = std.testing;
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const util = @import("test_util.zig");
 const Player = @import("../player/Player.zig");
 
 fn wellchain_game(kind: mobs_mod.Kind, dx: f32) Game {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     g.mobs.kind[0] = kind;
     _ = util.mob_target(&g, dx);
     g.player.weapon = .wellchain;
@@ -463,10 +463,10 @@ test "wellchain: the slam lands far ahead, not at the feet" {
     try t.expect(box[0] > g.player.feet()[0] + 20);
 }
 
-fn below(g: *Game, kind: world_mod.Object, tiles: f32) [2]f32 {
+fn below(g: *Game, kind: overworld.Object, tiles: f32) [2]f32 {
     g.mobs.n = 0;
     g.player.weapon = .wellchain;
-    const i = std.mem.indexOfScalar(world_mod.Object, g.world.obj_kind, kind).?;
+    const i = std.mem.indexOfScalar(overworld.Object, g.world.obj_kind, kind).?;
     const p = g.world.obj_pos[i];
     g.player.place(.{ p[0], p[1] + art.tile_px * (1 + tiles) - Player.box_y });
     g.player.dir = .up;
@@ -474,7 +474,7 @@ fn below(g: *Game, kind: world_mod.Object, tiles: f32) [2]f32 {
 }
 
 test "wellchain: a hooked pot flies off its tile and breaks at the feet" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     const p = below(&g, .pot, 2);
     hold_heavy(&g);
     var flew = false;
@@ -488,7 +488,7 @@ test "wellchain: a hooked pot flies off its tile and breaks at the feet" {
 }
 
 test "wellchain: a hooked rock draws the player to it" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     _ = below(&g, .rock, 2);
     const from = g.player.feet_middle()[1];
     hold_heavy(&g);

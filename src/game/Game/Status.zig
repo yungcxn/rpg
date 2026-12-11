@@ -184,7 +184,7 @@ pub fn acts(s: *Status, c: Carrier) bool {
 
 // FIXME: perf and shape: the table is sized exactly (mobs + 1) x kinds, yet every stacks()
 // call scans all of it (136 entries; several queries per mob per tick from acts, drain,
-// burn, zap, Annoy, Effects): index entries[carrier][kind] directly and find, the free slot
+// burn, zap, Annoy, Particles): index entries[carrier][kind] directly and find, the free slot
 // search and the Entry's carrier and kind fields go
 fn find(s: *const Status, c: Carrier, kind: Kind) ?usize {
     for (s.entries, 0..) |e, k| if (e.stacks > 0 and e.carrier == c and e.kind == kind) {

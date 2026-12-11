@@ -130,7 +130,7 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
 const Result = struct { lufs: f32, sound: engine.Meter.Stretch, played: std.EnumSet(Sfx) };
 
 fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
-    const world = &sim.world.overworld;
+    const world = &sim.overworld.baked;
     var r: mobs.Mobs = .init(world.mob_homes[0..1], &.{move.kind});
     r.state[0] = move.state;
     r.timer[0] = move.timer;

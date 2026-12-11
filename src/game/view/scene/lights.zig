@@ -4,14 +4,14 @@ const std = @import("std");
 const art = @import("../../art/art.zig");
 const scene = @import("../scene.zig");
 const tile_px = art.tile_px;
-const world_mod = @import("../../land/world.zig");
+const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const View = @import("View.zig");
 const Lantern = @import("../../Game/Lantern.zig");
 const VampireChange = @import("../../Game/VampireChange.zig");
 const Leopard = @import("../../Game/Leopard.zig");
 const zaps = @import("zaps.zig");
-const lighting = @import("../../land/lighting.zig");
+const lighting = @import("../../world/lighting.zig");
 const items = @import("../../player/items.zig");
 const ambience = @import("../../audio/ambience.zig");
 const tripod = @import("tripod.zig");
@@ -83,7 +83,7 @@ pub fn lights(
     const me = game.player.sprite_at(look.draw_t);
     const lantern = if (game.player.shape().lantern) game.inventory.light() else null;
     if (lantern) |held| {
-        const ground = [2]f32{ me.x + tile_px / 2, world_mod.bottom(me) - foot_row };
+        const ground = [2]f32{ me.x + tile_px / 2, overworld.bottom(me) - foot_row };
         const height = if (Lantern.held_lantern(game, me)) |s|
             ground[1] - (s.y + Lantern.flame[1])
         else
@@ -107,7 +107,7 @@ pub fn lights(
             .y = lamp[1],
             .radius = night.lamp_light_radius,
             .color = lighting.by_night(night.lamp_color, game.hour()),
-            .height = world_mod.lamp_height,
+            .height = overworld.lamp_height,
         };
         n += 1;
     }
@@ -168,7 +168,7 @@ pub fn lights(
     if (game.player.weapon == .wren and n < out.len) {
         out[n] = .{
             .x = me.x + tile_px / 2,
-            .y = world_mod.bottom(me) - foot_row,
+            .y = overworld.bottom(me) - foot_row,
             .radius = wren_light_radius,
             .color = lighting.by_night(wren_color, game.hour()),
             .height = tile_px,
@@ -250,7 +250,7 @@ pub fn lights(
         if (prop.cell != art.props.sunflower or !cull.visible(prop, cam, view)) continue;
         out[n] = .{
             .x = prop.x + tile_px / 2,
-            .y = world_mod.bottom(prop) - foot_row,
+            .y = overworld.bottom(prop) - foot_row,
             .height = sunflower_head_height,
             .radius = lighting.sunflower_glow.radius,
             .color = lighting.by_night(lighting.sunflower_glow.color, game.hour()),
@@ -274,7 +274,7 @@ pub fn lights(
 }
 
 test "lights: a burning flare lights its spot by night, none once burnt out" {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     g.day_tick = 0;
     var buf: [art.max_lights]art.Light = undefined;
     const view = [2]f32{ 427, 180 };
@@ -296,7 +296,7 @@ test "lights: a burning flare lights its spot by night, none once burnt out" {
 }
 
 test "lights: the lantern only while held, first; only visible sunflowers" {
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     var buf: [art.max_lights]art.Light = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = scene.camera(scene.focus(&g, .{}), view);
@@ -325,7 +325,7 @@ test "lights: the cable's crackle flashes its end, shrinking, then goes out" {
 }
 
 test "lights: Wren's lamp glows from the player at night, every shot in flight" {
-    var g = Game.init(&world_mod.overworld);
+    var g = Game.init(&overworld.baked);
     g.day_tick = 21 * lighting.ticks_per_hour;
     var buf: [art.max_lights]art.Light = undefined;
     const view = [2]f32{ 427, 180 };
@@ -341,7 +341,7 @@ test "lights: Wren's lamp glows from the player at night, every shot in flight" 
 }
 
 test "stress adds sprites before the hud and lights up to the cap" {
-    const g = Game.init(&world_mod.overworld);
+    const g = Game.init(&overworld.baked);
     const view = [2]f32{ 427, 180 };
     const cam = scene.camera(scene.focus(&g, .{}), view);
     var sbuf: [2048]art.Sprite = undefined;

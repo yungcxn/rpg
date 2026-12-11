@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const t = std.testing;
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const Player = @import("../player/Player.zig");
 const Game = @import("../Game.zig");
 const Bound = @import("../player/Player/Bound.zig");
@@ -10,7 +10,7 @@ const Leopard = @import("Leopard.zig");
 const util = @import("test_util.zig");
 
 fn leopard() Game {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     _ = g.inventory.add(.animal_ring, 1);
     for (0..4) |_| {
         if (g.inventory.held() == .animal_ring) break;
@@ -60,6 +60,6 @@ test "the eyes light only as the leopard, and only by night" {
     const me = g.player.sprite();
     const l = Leopard.light(&g, me) orelse return error.NoLight;
     try t.expect(l.radius > 0);
-    var h = Game.init_plain(&world_mod.overworld);
+    var h = Game.init_plain(&overworld.baked);
     try t.expect(Leopard.light(&h, h.player.sprite()) == null);
 }

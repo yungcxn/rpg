@@ -22,8 +22,8 @@ pub fn touch(self: *Game) void {
 
 test "walking onto a piece takes it once: a piece counted, chime, glints, no second take" {
     const std = @import("std");
-    const world_mod = @import("../land/world.zig");
-    var g = Game.init_plain(&world_mod.overworld);
+    const overworld = @import("../world/overworld.zig");
+    var g = Game.init_plain(&overworld.baked);
     try std.testing.expect(g.world.heart_piece_pos.len > 0);
     const p = g.world.heart_piece_pos[0];
     const before = g.tree.heart_pieces;

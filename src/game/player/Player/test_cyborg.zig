@@ -8,8 +8,8 @@ const FormId = Player.FormId;
 const Input = Player.Input;
 const forms = Player.forms;
 
-const overworld = &@import("../../land/world.zig").overworld;
-const empty: @import("../../land/world.zig").Solid = @splat(false);
+const overworld = &@import("../../world/overworld.zig").baked;
+const empty: @import("../../world/overworld.zig").Solid = @splat(false);
 
 fn run(p: *Player, input: Input, n: usize) void {
     for (0..n) |_| p.update(input, &overworld.solid);

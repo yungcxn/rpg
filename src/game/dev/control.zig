@@ -40,7 +40,7 @@
 //                         on by its own rules (review pages, frame tests)
 //   kind <i> <kind> [hp]   mob i becomes that kind where it stands (review captures of a
 //                         kind no world places yet), with its row's hp or the given
-//   cloud <kind> <tx> <ty> [amount]  more of a cloud kind (Drift.Kind: smoke dust mist chaff
+//   cloud <kind> <tx> <ty> [amount]  more of a cloud kind (Clouds.Kind: smoke dust mist chaff
 //                         scent musk) on a tile, 15 by default (review captures, tests)
 //   perf [frames|off]  cost per system: frames runs that many unpaced frames (a tick, scene and
 //                      render each) then replies one line avg/max ms per part; none: the line now
@@ -73,13 +73,13 @@ const combat = @import("../fight/combat.zig");
 const art = @import("../art/art.zig");
 const scene = @import("../view/scene.zig");
 const items = @import("../player/items.zig");
-const weather = @import("../land/weather.zig");
+const weather = @import("../world/weather.zig");
 const engine_input = @import("engine").input;
 const debug = @import("debug.zig");
 const perf = @import("perf.zig");
 const Player = @import("../player/Player.zig");
 const Tree = @import("../player/tree.zig");
-const Drift = @import("../land/Drift.zig");
+const Clouds = @import("../world/Clouds.zig");
 
 pub const help = "cmds: state hold release tap pad step pause resume tp clock weather stress fx " ++
     "debug probe perf " ++
@@ -392,14 +392,14 @@ pub const Control = struct {
             return "ok";
         }
         if (eql(cmd, "cloud")) {
-            const kind = std.meta.stringToEnum(Drift.Kind, it.next() orelse "") orelse
+            const kind = std.meta.stringToEnum(Clouds.Kind, it.next() orelse "") orelse
                 return "err bad cloud kind";
             const tx = std.fmt.parseInt(i32, it.next() orelse "", 10) catch return "err bad tx";
             const ty = std.fmt.parseInt(i32, it.next() orelse "", 10) catch return "err bad ty";
             const amount = std.fmt.parseInt(u4, it.next() orelse "15", 10) catch
                 return "err bad amount";
             const mid = [2]f32{ @floatFromInt(tx * 16 + 8), @floatFromInt(ty * 16 + 8) };
-            game.drift.add(&game.world.cover, kind, mid, amount);
+            game.clouds.add(&game.world.cover, kind, mid, amount);
             return "ok";
         }
         if (eql(cmd, "kind")) {
@@ -640,8 +640,8 @@ fn wear_card(cards: *Game.Cards, it: *std.mem.TokenIterator(u8, .scalar)) []cons
 
 test "wear puts a card on a slot anywhere, hit lands a mob's hit; bad words change nothing" {
     const t = std.testing;
-    const world = @import("../land/world.zig");
-    var g = Game.init(&world.overworld);
+    const overworld = @import("../world/overworld.zig");
+    var g = Game.init(&overworld.baked);
     var c: Control = .{};
     var buf: [512]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
@@ -675,8 +675,8 @@ test "help names every command the header lists" {
 
 test "cards owns every card, none, or the named ones; a bad name changes nothing" {
     const t = std.testing;
-    const world = @import("../land/world.zig");
-    var g = Game.init(&world.overworld);
+    const overworld = @import("../world/overworld.zig");
+    var g = Game.init(&overworld.baked);
     var c: Control = .{};
     var buf: [512]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
@@ -700,8 +700,8 @@ test "cards owns every card, none, or the named ones; a bad name changes nothing
 
 test "node owns a tree node, off drops it, a bad name is an error" {
     const t = std.testing;
-    const world = @import("../land/world.zig");
-    var g = Game.init(&world.overworld);
+    const overworld = @import("../world/overworld.zig");
+    var g = Game.init(&overworld.baked);
     var c: Control = .{};
     var buf: [512]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
@@ -714,8 +714,8 @@ test "node owns a tree node, off drops it, a bad name is an error" {
 
 test "kind turns a mob into a blaster or a tripod with its side table row; it acts unharmed" {
     const t = std.testing;
-    const world = @import("../land/world.zig");
-    var g = Game.init(&world.overworld);
+    const overworld = @import("../world/overworld.zig");
+    var g = Game.init(&overworld.baked);
     var c: Control = .{};
     var buf: [512]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
@@ -730,8 +730,8 @@ test "kind turns a mob into a blaster or a tripod with its side table row; it ac
 
 test "commands drive the sim" {
     const t = std.testing;
-    const world = @import("../land/world.zig");
-    var g = Game.init(&world.overworld);
+    const overworld = @import("../world/overworld.zig");
+    var g = Game.init(&overworld.baked);
     var c: Control = .{};
     var buf: [512]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
@@ -789,7 +789,7 @@ test "commands drive the sim" {
 
 test "pad plugs in a fake pad holding the named buttons and axes, off pulls it out" {
     const t = std.testing;
-    var g = Game.init(&@import("../land/world.zig").overworld);
+    var g = Game.init(&@import("../world/overworld.zig").baked);
     var c: Control = .{};
     var buf: [256]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
@@ -809,8 +809,8 @@ test "pad plugs in a fake pad holding the named buttons and axes, off pulls it o
 
 test "mob puts a mob into a state, its attack checked against its row" {
     const t = std.testing;
-    const world = @import("../land/world.zig");
-    var g = Game.init(&world.overworld);
+    const overworld = @import("../world/overworld.zig");
+    var g = Game.init(&overworld.baked);
     var c: Control = .{};
     var buf: [512]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
@@ -824,7 +824,7 @@ test "mob puts a mob into a state, its attack checked against its row" {
 
 test "the state line names the nearest awake mob's kind, state, timer, hp and poise" {
     const t = std.testing;
-    var g = Game.init(&@import("../land/world.zig").overworld);
+    var g = Game.init(&@import("../world/overworld.zig").baked);
     var c: Control = .{};
     var buf: [max_state]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
@@ -840,7 +840,7 @@ test "the state line names the nearest awake mob's kind, state, timer, hp and po
 
 test "taps run one per tick in order, a release tick between taps sharing an action" {
     const t = std.testing;
-    var g = Game.init(&@import("../land/world.zig").overworld);
+    var g = Game.init(&@import("../world/overworld.zig").baked);
     var c: Control = .{};
     var buf: [64]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
@@ -859,7 +859,7 @@ test "taps run one per tick in order, a release tick between taps sharing an act
 
 test "a full tap queue refuses the tap, every queued tap still runs" {
     const t = std.testing;
-    var g = Game.init(&@import("../land/world.zig").overworld);
+    var g = Game.init(&@import("../world/overworld.zig").baked);
     var c: Control = .{};
     var buf: [64]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };

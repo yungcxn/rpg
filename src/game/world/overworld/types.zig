@@ -1,4 +1,4 @@
-//! the world's data types: the baked map and the things placed on it
+//! the world's data types: the baked map and what is placed on it
 
 const std = @import("std");
 const engine = @import("engine");
@@ -6,6 +6,8 @@ const art = @import("../../art/art.zig");
 const items = @import("../../player/items/item.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const grid = @import("grid.zig");
+const Interactable = @import("../../entities/interactables.zig").Interactable;
+const Object = @import("../../entities/objects.zig").Object;
 
 const w = grid.w;
 const h = grid.h;
@@ -23,23 +25,7 @@ pub const max_houses = 8;
 pub const max_pickups = 32;
 pub const max_heart_pieces = 8;
 
-pub const max_things = 32;
-
 pub const lamp_height = 41;
-
-// FIXME: each thing carries one untyped u8 arg meaning another thing per kind (a sign's text
-// index, a chest's apple count, the well's and door's text, a house's text): a union of the
-// kind with its own typed field (sign: Sign, chest: apples), so the map cannot hand a sign a
-// count (ui/dialogue.zig signs FIXME)
-pub const Thing = enum(u8) { sign, chest, vending, well, dish, door };
-
-pub fn thing_foot(kind: Thing, pos: [2]f32) [4]f32 {
-    return switch (kind) {
-        .sign, .chest, .door => .{ pos[0], pos[1], tile_px, tile_px },
-        .vending => .{ pos[0], pos[1] + tile_px, tile_px, tile_px },
-        .well, .dish => .{ pos[0], pos[1] + tile_px, 2 * tile_px, tile_px },
-    };
-}
 
 pub const Surface = enum(u8) { grass, path, sand, wood };
 
@@ -51,18 +37,8 @@ pub const Near = [places]u8;
 
 pub const far = 255;
 
-pub const Object = enum(u8) {
-    pot,
-    rock,
-    bush,
-
-    pub fn liftable(o: Object) bool {
-        return o != .bush;
-    }
-};
-
-pub const max_objects = 64;
-
+// FIXME: World is the baked overworld while world/ is the environment folder: Overworld, and
+// Game.world with it, so one name says one thing
 pub const World = struct {
     cells: [w * h][2]u32,
     solid: Solid,
@@ -72,9 +48,9 @@ pub const World = struct {
     houses: []const PlacedHouse,
     spawn: [2]f32,
     princess: [2]f32,
-    thing_pos: []const [2]f32,
-    thing_kind: []const Thing,
-    thing_arg: []const u8,
+    interactable_pos: []const [2]f32,
+    interactable_kind: []const Interactable,
+    interactable_arg: []const u8,
     obj_pos: []const [2]f32,
     obj_kind: []const Object,
     ledge: [w * h]bool,

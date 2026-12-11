@@ -6,7 +6,7 @@ const reach = combat.reach;
 const Dir = @import("engine").strip.Dir;
 const mobs_mod = @import("../entities/mobs/Mobs.zig");
 const Game = @import("../Game.zig");
-const Effects = @import("Effects.zig");
+const Particles = @import("Particles.zig");
 const Knocks = @import("Knocks.zig");
 const Status = @import("Status.zig");
 const Steps = @import("Steps.zig");
@@ -147,7 +147,7 @@ pub fn step(game: *Game) void {
 fn land(game: *Game) void {
     Steps.step_sound(game, 0, sfx.full);
     game.sounds.insert(.reach_land);
-    Effects.kick_up_ground(game, game.player.feet_middle(), 0, std.math.pi, landing_dust);
+    Particles.kick_up_ground(game, game.player.feet_middle(), 0, std.math.pi, landing_dust);
 }
 
 const landing_dust = 3;
@@ -167,7 +167,7 @@ fn rake(game: *Game, passed: u32) void {
     // the ground torn up where the point passes, the ring as wide as the blade level strikes
     const wide = reach.rake_reach[game.blade_gain(.reach)];
     const tip = [2]f32{ feet[0] + out[0] * wide, feet[1] + out[1] * wide };
-    Effects.kick_up_ground(game, tip, a - std.math.pi / 2.0, 0.6, 2);
+    Particles.kick_up_ground(game, tip, a - std.math.pi / 2.0, 0.6, 2);
     var left = game.reach.caught;
     var place: u8 = 0;
     while (left != 0) : (left &= left - 1) {
@@ -196,11 +196,11 @@ fn bit_of(i: usize) u16 {
 }
 
 const t = std.testing;
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const util = @import("test_util.zig");
 
 fn reach_at(kind: mobs_mod.Kind, dx: f32, level: u2) Game {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     g.mobs.kind[0] = kind;
     _ = util.mob_target(&g, dx);
     g.mobs.hp[0] = 200;

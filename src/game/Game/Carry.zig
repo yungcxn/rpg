@@ -6,7 +6,7 @@ const Decoy = @import("../entities/mobs/Mobs.zig").Decoy;
 const sfx = @import("../audio/sfx.zig");
 const Game = @import("../Game.zig");
 const Interact = @import("Interact.zig");
-const Effects = @import("Effects.zig");
+const Particles = @import("Particles.zig");
 const apple_every_bush = Game.apple_every_bush;
 const apple_every_pot = Game.apple_every_pot;
 const in_tile = Interact.in_tile;
@@ -169,7 +169,7 @@ fn step_grip(self: *Game) void {
     self.hurt_cool = Grip.land_cool;
     self.sounds.insert(.thud);
     const feet = self.player.feet_middle();
-    Effects.kick_up_ground(self, feet, std.math.atan2(g.dir[1], g.dir[0]), 1.2, 4);
+    Particles.kick_up_ground(self, feet, std.math.atan2(g.dir[1], g.dir[0]), 1.2, 4);
 }
 
 // the held body moves as feet do, under a tile a tick: walls and solid things stop it, never
@@ -266,7 +266,7 @@ pub fn spawn_drop(self: *Game, at: [2]f32, item: items.Item) void {
 pub fn cut_bush(self: *Game, i: usize) void {
     const p = self.world.obj_pos[i];
     remove_object(self, i);
-    Effects.bush_bits(self, p);
+    Particles.bush_bits(self, p);
     self.hit_cue(.rustle, self.kit().hit.get(.bush), 0);
     if (i % apple_every_bush == 0) spawn_drop(self, p, .apple);
 }

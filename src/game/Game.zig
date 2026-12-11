@@ -5,33 +5,33 @@
 
 const std = @import("std");
 const art = @import("art/art.zig");
-// FIXME: five _mod suffixes (world_mod, weather_mod, mobs_mod, ui_mod, kit_mod) because a
+// FIXME: five _mod suffixes (overworld, weather_mod, mobs_mod, ui_mod, kit_mod) because a
 // field or method took the module's name; and Game/Mobs.zig beside mobs/mobs.zig: two
 // files, one name. Plain module names, the fields and Game/ files named for what they hold
-const world_mod = @import("land/world.zig");
+const overworld = @import("world/overworld.zig");
 const Player = @import("player/Player.zig");
 const input = @import("player/input.zig");
-const lighting = @import("land/lighting.zig");
+const lighting = @import("world/lighting.zig");
 const dialogue = @import("ui/dialogue.zig");
 const voice = @import("audio/voice.zig");
 const items = @import("player/items.zig");
 const sfx = @import("audio/sfx.zig");
 const ambience = @import("audio/ambience.zig");
-const weather_mod = @import("land/weather.zig");
+const weather_mod = @import("world/weather.zig");
 const mobs_mod = @import("entities/mobs/Mobs.zig");
 const combat = @import("fight/combat.zig");
-const particles = @import("land/particles.zig");
-const air = @import("land/air.zig");
+const particles = @import("fx/particles.zig");
+const air = @import("world/air.zig");
 const tripod = @import("entities/mobs/tripod.zig");
-const sight = @import("land/world/grid.zig").sight;
+const sight = @import("world/overworld/grid.zig").sight;
 const ui_mod = @import("ui/ui.zig");
 const kit_mod = @import("audio/kit.zig");
 const Tree = @import("player/tree.zig");
 const health_rules = @import("player/health.zig");
-const flora = @import("land/flora.zig");
+const flora = @import("world/flora.zig");
 const perf = @import("dev/perf.zig");
 pub const Cards = @import("player/cards.zig");
-const Drift = @import("land/Drift.zig");
+const clouds_mod = @import("world/Clouds.zig");
 pub const Perks = @import("Game/Perks.zig");
 
 const Game = @This();
@@ -48,8 +48,8 @@ const Hits = @import("Game/Hits.zig");
 // mob_sound (Hits, tests/mobs): the users import the owner; Reach, Talk, Sounds are
 // pub with no user outside Game
 pub const overlap = Hits.overlap;
-const Effects = @import("Game/Effects.zig");
-pub const cable_end = Effects.cable_end;
+const Particles = @import("Game/Particles.zig");
+pub const cable_end = Particles.cable_end;
 const Carry = @import("Game/Carry.zig");
 pub const Grip = Carry.Grip;
 const HeartPieces = @import("Game/HeartPieces.zig");
@@ -78,7 +78,7 @@ pub const mob_sound = cues.mob_sound;
 
 // FIXME: 31 tuning constants, many of other files, sit in the hub: step_wander, step_quiet,
 // winded_after, winded_ticks (Steps), apple_every_bush, apple_every_pot (Carry), howl_radius
-// (Hits), wet_ground (Effects, Steps), talk_reach_px (Interact), the shake and stop ticks (Hits,
+// (Hits), wet_ground (Particles, Steps), talk_reach_px (Interact), the shake and stop ticks (Hits,
 // Mobs): each moves to its owner, Game keeps only what the tick itself uses; well_reach_px
 // and tripod_feet_dy are pub with no outside user
 pub const ticks_per_second = 60;
@@ -142,16 +142,16 @@ const roll_kick_ticks = 4;
 // world progress (gone, taken, pieces_taken, used, gifts), the tick's sound out (sounds,
 // beds, room, calls): group them into a few named structs, so the coming state dump and a
 // reader see the parts
-world: *const world_mod.World,
-solid: world_mod.Solid,
-gone: std.StaticBitSet(world_mod.max_objects) = .empty,
+world: *const overworld.World,
+solid: overworld.Solid,
+gone: std.StaticBitSet(overworld.max_objects) = .empty,
 carry: ?usize = null,
 shot: ?Carry.Shot = null,
 grip: ?Carry.Grip = null,
 hold: Carry.Hold = .{},
 drops: [Carry.max_drops]Carry.Drop = @splat(.{}),
 parts: particles.Pool = .{},
-drift: Drift = .{},
+clouds: clouds_mod = .{},
 blade_was_out: bool = false,
 swing: Swing = .{},
 edge: combat.Edge = .{},
@@ -196,9 +196,9 @@ hint: Hint = .ring,
 hint_t: u8 = ui_mod.toast_ticks,
 taught: std.EnumSet(Hint) = .empty,
 tree: Tree = .start(),
-taken: std.StaticBitSet(world_mod.max_pickups) = .empty,
-pieces_taken: std.StaticBitSet(world_mod.max_heart_pieces) = .empty,
-used: std.StaticBitSet(world_mod.max_things) = .empty,
+taken: std.StaticBitSet(overworld.max_pickups) = .empty,
+pieces_taken: std.StaticBitSet(overworld.max_heart_pieces) = .empty,
+used: std.StaticBitSet(overworld.max_interactables) = .empty,
 // FIXME: four open flags (bag_open, menu_open, tree_open, cards_open) that with_arrows, menu(),
 // step_ui and main's pad.context each test by hand; menu() lets the tree and the cards open
 // over the pause menu, else they are one at a time: one window: ?Window (bag, menu, tree,
@@ -228,7 +228,7 @@ statuses: Status = .{},
 
 pub const Hint = enum { ring, scroll, cycle, use, no_ring, cold_ring };
 
-pub fn init(world: *const world_mod.World) Game {
+pub fn init(world: *const overworld.World) Game {
     var game = init_with(world, .start());
     if (Tree.dev_start) game.dev_items();
     return game;
@@ -314,11 +314,11 @@ fn step_bag(self: *Game, key: bool, esc: bool, nav: [2]i8, use: bool) void {
     }
 }
 
-pub fn init_plain(world: *const world_mod.World) Game {
+pub fn init_plain(world: *const overworld.World) Game {
     return init_with(world, .{});
 }
 
-fn init_with(world: *const world_mod.World, tree: Tree) Game {
+fn init_with(world: *const overworld.World, tree: Tree) Game {
     var solid = world.solid;
     for (world.obj_pos) |p| solid[tile_index(p)] = true;
     var mobs: mobs_mod.Mobs = .init(world.mob_homes, world.mob_kinds);
@@ -359,9 +359,9 @@ pub fn stamina_px(stamina: f32, stamina_max: u16) u8 {
 pub fn tile_index(p: [2]f32) usize {
     const tx: usize = @intFromFloat(@max(p[0], 0) / art.tile_px);
     const ty: usize = @intFromFloat(@max(p[1], 0) / art.tile_px);
-    const row: usize = @min(ty, world_mod.h - 1);
-    const col: usize = @min(tx, world_mod.w - 1);
-    return row * world_mod.w + col;
+    const row: usize = @min(ty, overworld.h - 1);
+    const col: usize = @min(tx, overworld.w - 1);
+    return row * overworld.w + col;
 }
 
 pub fn tile_under_feet(self: *const Game) usize {
@@ -467,8 +467,8 @@ fn step_hands(self: *Game, actions: input.Actions) void {
                 if (about.effect != .none) self.teach(.use);
             }
             in = .{};
-        } else if (Interact.thing_in_reach(self)) |i| {
-            Interact.use_thing(self, i);
+        } else if (Interact.interactable_in_reach(self)) |i| {
+            Interact.use_interactable(self, i);
             in = .{};
         } else if (Interact.can_talk(self)) {
             Interact.talk_to(self, .princess);
@@ -526,16 +526,18 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     if (self.player.events.rolled) {
         self.cue(.roll, k.roll, 0);
         self.spend(self.player.shape().dash_cost);
-        Effects.kick_up_ground(self, self.player.feet_middle(), Effects.behind_roll(self), 0.7, 3);
+        const feet = self.player.feet_middle();
+        Particles.kick_up_ground(self, feet, Particles.behind_roll(self), 0.7, 3);
     } else if (self.player.mode == .roll and self.player.mode_ticks % roll_kick_ticks == 0) {
-        Effects.kick_up_ground(self, self.player.feet_middle(), Effects.behind_roll(self), 0.5, 1);
+        const feet = self.player.feet_middle();
+        Particles.kick_up_ground(self, feet, Particles.behind_roll(self), 0.5, 1);
     }
     if (self.player.events.morphing and !VampireChange.active(self)) {
         const change: sfx.Sfx = if (self.player.morph_to == .human) .morph_out else .morph_in;
         self.sounds.insert((if (forced) k.torn else null) orelse change);
         const me = self.player.sprite();
         const mid = [2]f32{ me.x + art.tile_px / 2, me.y + art.tile_px };
-        Effects.burst_off(self, .tuft, mid, world_mod.bottom(me), 10, 0.8);
+        Particles.burst_off(self, .tuft, mid, overworld.bottom(me), 10, 0.8);
     }
     if (self.player.mode != .morph) {
         const drain = self.player.shape().drain;
@@ -587,7 +589,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     if (self.blade_was_out and blade == null and pounce and !charging) {
         const f = self.player.feet();
         const paws = [2]f32{ f[0] + f[2] / 2, f[1] + f[3] + 1 };
-        Effects.kick_up_ground(self, paws, 0, std.math.pi, 4);
+        Particles.kick_up_ground(self, paws, 0, std.math.pi, 4);
         self.parts.burst(.clod, paws, 1, 5, 1.3, 1.3);
         if (k.landing) |c| self.cue(.thud, c, 0);
         if (k.lands) Steps.step_sound(self, 0, sfx.full);
@@ -613,10 +615,10 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     self.regen_stamina();
     Steps.breathe(self, ran);
     Steps.footfalls(self, frame, strode, was_facing);
-    Effects.spawn_cable_sparks(self);
-    Effects.spawn_drips(self);
-    Effects.spawn_embers(self);
-    Effects.spawn_status_parts(self);
+    Particles.spawn_cable_sparks(self);
+    Particles.spawn_drips(self);
+    Particles.spawn_embers(self);
+    Particles.spawn_status_parts(self);
     const crowns = air.spawn(&self.parts, self.world, .{
         .tick = self.tick,
         .at = self.player.feet_middle(),
@@ -626,8 +628,8 @@ fn step_hands(self: *Game, actions: input.Actions) void {
     perf.lap(.particles);
     self.hazards();
     const f = self.player.feet();
-    const tx: usize = @intFromFloat(std.math.clamp(f[0] / art.tile_px, 0, world_mod.w - 1));
-    const ty: usize = @intFromFloat(std.math.clamp(f[1] / art.tile_px, 0, world_mod.h - 1));
+    const tx: usize = @intFromFloat(std.math.clamp(f[0] / art.tile_px, 0, overworld.w - 1));
+    const ty: usize = @intFromFloat(std.math.clamp(f[1] / art.tile_px, 0, overworld.h - 1));
     const listener = self.player.feet_middle();
     if (self.ring.is_howl and self.ring.age == echo_ticks)
         self.put(.howl, echo_gain, Steps.forest_side(tx, ty), echo_pitch);
@@ -636,7 +638,7 @@ fn step_hands(self: *Game, actions: input.Actions) void {
         .hour = self.hour(),
         .water = Steps.nearest(self.world.water, listener),
         .buzz = Steps.nearest(self.world.buzz, listener),
-        .near = self.world.near[ty * world_mod.w + tx],
+        .near = self.world.near[ty * overworld.w + tx],
         .forest_pan = Steps.forest_side(tx, ty),
         .weather = self.weather(),
         .at = .{ f[0], f[1] },
@@ -762,9 +764,9 @@ fn step_cards(self: *Game, actions: input.Actions, leave: bool) void {
 
 pub fn near_well(self: *const Game) bool {
     const feet = self.player.feet_middle();
-    for (self.world.thing_pos, self.world.thing_kind) |p, k| {
+    for (self.world.interactable_pos, self.world.interactable_kind) |p, k| {
         if (k != .well) continue;
-        const r = world_mod.thing_foot(k, p);
+        const r = overworld.interactable_foot(k, p);
         const dx = feet[0] - (r[0] + r[2] / 2);
         const dy = feet[1] - (r[1] + r[3] / 2);
         if (dx * dx + dy * dy <= well_reach_px * well_reach_px) return true;
@@ -775,7 +777,7 @@ pub fn near_well(self: *const Game) bool {
 pub fn wade(self: *const Game) flora.Wade {
     if (self.player.hop != null) return .none;
 
-    return flora.wade_at(&self.world.tall, world_mod.w, self.player.feet_middle());
+    return flora.wade_at(&self.world.tall, overworld.w, self.player.feet_middle());
 }
 
 pub fn card_context(self: *const Game) Cards.Context {
@@ -822,7 +824,7 @@ fn ledge_hop(self: *Game) void {
     const below = [2]f32{ f[0] + f[2] / 2, f[1] + f[3] + 1 };
     const i = tile_index(below);
     if (!self.world.ledge[i]) return;
-    const ty: f32 = @floatFromInt(i / world_mod.w);
+    const ty: f32 = @floatFromInt(i / overworld.w);
     const land_feet_top = (ty + 1) * art.tile_px + 1;
     self.player.start_hop(land_feet_top - hop_height);
     self.cue(.hop, self.kit().hop, 0);

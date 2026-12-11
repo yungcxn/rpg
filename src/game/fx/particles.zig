@@ -1,8 +1,7 @@
 //! short lived bits of the world in a fixed pool: dust, droplets, sparks, leaves, chips
 // FIXME: 1050 lines, two parts: the kinds' table (looks, motions, leaf specs: ~500 lines of data)
 // and the pool that steps and draws them: particles.zig keeps the pool, particles/kinds.zig the
-// table (the x/ rule); the fight's sparks and chips live here too, so the file is the game's
-// fx pool, not the land's (land/FIXME.txt)
+// table (the x/ rule)
 
 const std = @import("std");
 const wind = @import("engine").wind;

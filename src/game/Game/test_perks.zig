@@ -1,7 +1,7 @@
 //! tests: the worn cards' perks in play, each through the game's own step
 
 const std = @import("std");
-const world_mod = @import("../land/world.zig");
+const overworld = @import("../world/overworld.zig");
 const Game = @import("../Game.zig");
 const Player = @import("../player/Player.zig");
 const Tree = @import("../player/tree.zig");
@@ -15,7 +15,7 @@ const press = util.press;
 const max_health = Tree.start_health;
 
 fn wearing(card: Cards.Card) Game {
-    var g = Game.init_plain(&world_mod.overworld);
+    var g = Game.init_plain(&overworld.baked);
     g.cards.owned = Cards.full();
     _ = g.cards.wear(card, 0, true);
     return g;
@@ -36,7 +36,7 @@ test "Slow Soul: a roll leaves the image where it began; it takes one hit, then 
     try t.expect(g.player.mode == .roll);
     const image = g.perks.soul.image.?;
     try t.expectEqual(start.x, image.x);
-    try t.expectEqual(world_mod.bottom(start), world_mod.bottom(image));
+    try t.expectEqual(overworld.bottom(start), overworld.bottom(image));
     if (Perks.image_pose == .before) try t.expectEqual(start.cell, image.cell);
     if (Perks.image_pose == .roll) try t.expect(start.cell != image.cell);
     for (0..Player.roll_ticks + SlowSoul.stays_ticks - 2) |_| g.step(.empty);
@@ -70,7 +70,7 @@ test "Slow Soul: the image fades 40 ticks after the roll; unworn, a roll leaves 
     try t.expect(g.perks.soul.image == null);
     g.mob_hit(2, .{ 0, 0 });
     try t.expectEqual(@as(u8, max_health - 2), g.health);
-    var bare = Game.init_plain(&world_mod.overworld);
+    var bare = Game.init_plain(&overworld.baked);
     bare.step(press(.roll));
     try t.expect(bare.player.mode == .roll and bare.perks.soul.image == null);
     try t.expect(bare.perks.soul.shown() == null);
@@ -189,7 +189,7 @@ test "Homesick: a roll past the 20 ticks, or with the card off, is a plain roll"
     g.step(press(.roll));
     try t.expect(g.player.mode == .roll and !g.cards.is_down(.homesick));
     try t.expectEqual(@as(u8, max_health - 2), g.health);
-    var bare = Game.init_plain(&world_mod.overworld);
+    var bare = Game.init_plain(&overworld.baked);
     walked_right(&bare, 80, &trail);
     bare.hurt(2, .{ 0, 0 });
     for (0..10) |_| bare.step(.empty);
@@ -201,7 +201,7 @@ test "Homesick: a roll past the 20 ticks, or with the card off, is a plain roll"
 test "Ring True: a landed parry staggers a mob beside the player, then the card lies down" {
     const t = std.testing;
     for ([_]?Cards.Card{ .ring_true, null }) |card| {
-        var g = if (card) |c| wearing(c) else Game.init_plain(&world_mod.overworld);
+        var g = if (card) |c| wearing(c) else Game.init_plain(&overworld.baked);
         const homes = g.world.mob_homes;
         g.mobs = .init(&.{ homes[0], .{ homes[0][0], homes[0][1] + 200 } }, &.{ .grazer, .crab });
         util.until_lunge(&g);
@@ -226,7 +226,7 @@ test "Ring True: a landed parry staggers a mob beside the player, then the card 
 test "Ring True's stagger: plain kinds out of a free or attacking stance, chasing again after" {
     const t = std.testing;
     for (std.enums.values(mobs_mod.Kind)) |k| for (std.enums.values(mobs_mod.State)) |s| {
-        var g = Game.init_plain(&world_mod.overworld);
+        var g = Game.init_plain(&overworld.baked);
         g.mobs = .init(g.world.mob_homes[0..1], &.{k});
         g.player.place(.{ 0, 0 });
         g.mobs.state[0] = s;
@@ -255,7 +255,7 @@ test "Ring True's stagger: plain kinds out of a free or attacking stance, chasin
 test "Featherweight: knockback doubles, the flight stays inside the hit's untouchable ticks" {
     const t = std.testing;
     var g = wearing(.featherweight);
-    var bare = Game.init_plain(&world_mod.overworld);
+    var bare = Game.init_plain(&overworld.baked);
     g.step(.empty);
     bare.step(.empty);
     g.hurt(1, .{ g.player.pos[0] - 20, g.player.feet_middle()[1] });
@@ -272,7 +272,7 @@ test "Featherweight: knockback doubles, the flight stays inside the hit's untouc
 test "Featherweight: a roll pressed in flight starts at once; bare, the flight locks it out" {
     const t = std.testing;
     var g = wearing(.featherweight);
-    var bare = Game.init_plain(&world_mod.overworld);
+    var bare = Game.init_plain(&overworld.baked);
     for ([_]*Game{ &g, &bare }) |x| {
         x.step(.empty);
         x.hurt(1, .{ x.player.pos[0] - 20, x.player.feet_middle()[1] });
