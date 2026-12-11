@@ -1,4 +1,3 @@
-{"at":"2026-12-08 15:40","id":"vampire-ring-up","title":"play the vampire at night facing up: the red ring over the hood","how":"dropped: no play tests (the user 2026-12-08); feel checked by the session's ctl runs; nothing to build"}
 {"at":"2026-12-08 15:40","id":"moon-sword-play","title":"play the moon sword: slow swings, the mist, the level 3 crescent","how":"dropped: no play tests (the user 2026-12-08); feel checked by the session's ctl runs; nothing to build"}
 {"at":"2026-12-08 15:40","id":"fallow-play","title":"play Fallow: reaps, the hook, the dash, sap by level","how":"dropped: no play tests (the user 2026-12-08); feel checked by the session's ctl runs; nothing to build"}
 {"at":"2026-12-08 15:40","id":"cyborg-game","title":"play the cyborg: morph choice (tap, hold and push), dash","how":"dropped: no play tests (the user 2026-12-08); its missing attacks are next: cyborg-phase-2-moves"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-11 10:37","id":"cx-scan-bakes","title":"scan tools/ (bakes and the art lib): write its FIXMEs","how":"built in main: 135 FIXME lines in 25 files, tools/FIXME.txt; next: cx-scan-tools"}
 {"at":"2026-12-11 10:43","id":"cx-scan-tools","title":"scan agent/tools/ without px and raster: write its FIXMEs","how":"built in main: 109 FIXME lines in 19 files, agent/tools/FIXME.txt; next: cx-scan-px"}
 {"at":"2026-12-11 10:52","id":"cx-scan-px","title":"scan agent/tools/px/, raster/, px.zig, raster.zig: write its FIXMEs","how":"built in main: 100 FIXME lines in 32 files, agent/tools/px/FIXME.txt; next: cx-scan-agent"}
+{"at":"2026-12-11 10:56","id":"cx-scan-agent","title":"scan agent/ docs (kb, playbooks, drafts, review, complaints, workfiles): FIXME.txt","how":"built in main: FIXME.txt in agent, kb, playbooks, drafts, workfiles; next: cx-scan-tree"}

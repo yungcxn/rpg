@@ -1,0 +1,8 @@
+FIXME: ideas.txt (13 lines, "design ideas and inspiration from other games") repeats kb
+inspiration.txt's subject and is no procedure: merge into it; zig-upgrade.txt (17 lines) and
+sound.txt (24 lines) are named only in the README list: still followed, or folded into the
+playbook that uses them (sound into art's critic steps, zig-upgrade into README zig rules)
+FIXME: the README playbooks line lists next, art, 3d-pixel, pixel-art, sound, verify, ideas,
+play-test and zig-upgrade, and leaves out review.txt; play-test.txt is the session's own ctl
+procedure (the user dropped play tests for themselves, 2026-12-08): a name for what it is
+(ctl or live-runs)

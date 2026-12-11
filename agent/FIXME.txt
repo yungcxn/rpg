@@ -1,0 +1,10 @@
+FIXME: review/ holds review.css and review.js (the review pages' assets) beside board/
+(index.html) and pages/ (the pages), and the tool serving them is agent/tools/review.zig:
+three web folders and one name for four things; one web/ folder (board, page assets) and
+pages/ for the pages
+FIXME: complaints/ is one file (leopard.txt, the user's named spots for px spots) beside
+taste.txt (the user's verdicts): one place for what the user said about the art
+FIXME: a rule to stay clean, checked by a tool: every agent doc is listed in README's index
+with one line, a kb file says in its first line whether it is knowledge, a decision or a plan,
+a draft is named by an open job, and a superseded file or section is deleted in the same
+change that supersedes it (git keeps history); work lint or linecap fails otherwise
