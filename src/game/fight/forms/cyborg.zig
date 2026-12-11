@@ -6,7 +6,7 @@ const Spec = combat.Spec;
 const Move = combat.Move;
 const Weapon = combat.Weapon;
 
-// the swap key cycles them in this order (design.txt cyborg 2026-12-04)
+// the swap key cycles them in this order (kb/design/forms.txt cyborg 2026-12-04)
 pub const Arm = enum(u8) { saber, cannon, punch };
 // the level each arm is at (the tree's saber, cannon and punch tracks), 0: not owned
 pub const Levels = std.enums.EnumArray(Arm, u3);
@@ -78,7 +78,7 @@ pub fn level_of_move(m: Move) ?u3 {
 }
 
 // the punch breaks rock gates from these levels up: tier 1 at 1, tier 2 at 3, tier 3 at 5
-// (design.txt rock gates 2026-12-04)
+// (kb/design/forms.txt rock gates 2026-12-04)
 pub fn rock_tier(level: u3) u2 {
     return if (level >= 5) 3 else if (level >= 3) 2 else if (level >= 1) 1 else 0;
 }

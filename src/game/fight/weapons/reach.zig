@@ -1,4 +1,5 @@
-//! Shepherd's Reach, the spear (kb/design.txt): thrusts, the levelled run, bell strike and rake
+//! Shepherd's Reach, the spear: thrusts, the levelled run, bell strike and rake
+// kb/design/weapons.txt
 
 const combat = @import("../combat.zig");
 const Class = combat.Class;

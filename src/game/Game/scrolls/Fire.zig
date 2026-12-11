@@ -1,8 +1,8 @@
 //! Back To Ashes, the fire scroll: twin fireballs, the held bomb, the fire circle
 
-// kb/design.txt magic round 2: the attack key throws two small fireballs in a narrow V, held it
-// lets go the inferno bomb (lobbed, burning as it flies, bursting where it comes down); the heavy
-// lights or puts out a circle of flames turning round the player, drawing mana while it burns
+// kb/design/combat.txt magic round 2: the attack key throws two small fireballs in a narrow V, held
+// it lets go the inferno bomb (lobbed, burning as it flies, bursting where it comes down); the
+// heavy lights or puts out a circle of flames turning round the player, drawing mana while it burns
 const std = @import("std");
 const Game = @import("../../Game.zig");
 const Hits = @import("../fight/Hits.zig");

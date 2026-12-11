@@ -64,8 +64,8 @@ pub fn spark_off(self: *Game, at: [2]f32, foot: f32, from: [2]f32, n: usize) voi
 }
 
 // a blade look's hit where the blade meets a target at `at` (its feet at `foot`), struck from
-// `from`, with the bits its look throws (kb/design.txt blade levels); weapons without their own
-// blade art show none
+// `from`, with the bits its look throws (kb/design/weapons.txt blade levels); weapons without their
+// own blade art show none
 pub fn blade_hit(self: *Game, at: [2]f32, foot: f32, from: [2]f32) void {
     const w = self.player.fighter();
     if (!self.player.own_blade()) return;

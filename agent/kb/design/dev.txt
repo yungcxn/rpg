@@ -1,0 +1,124 @@
+design dev: the user's decisions on code, folders, names, tests and how the agent works
+
+- game sources (the user 2026-12-07, sources-out-of-agent): one place per asset outside agent/;
+  agent/ holds only tooling. The png is the single source of drawn art (sheet.png, menu.png): a
+  dev edits it and syncs nothing. Specs the build bakes (blades, claws, smears) live in assets/;
+  one build step, tools/derive.zig (2026-12-08), makes all derived art: png on png
+  (afterimages, plateau elevation, flat normals of assets/derived.txt), art drawn purely from
+  code (beam chunks, cards) and the blade pack. The agent's art working files (models,
+  recipes, rasterize placements, grids) live in agent/workfiles/ with their folder structure;
+  blender renders (tree, buds, characters) and the font styles stay png source: before a rerun
+  px patch records the hand edits against a fresh render (a drift manifest was cut as a second
+  way to say that, the user 2026-12-08). A grid only copying the png is deleted.
+- no comments in the project's code unless really necessary; then lower case, no full stop
+  (the user 2026-12-04: "my code in this project should never have comments unless really
+  necessary"). Every .zig opens with one //! line; a // why line is fine (2026-12-06).
+- game folders (the user 2026-12-07, q and a): src/game is never a flat tree; an x/ folder
+  beside x.zig holds x's own parts, and the files group into system folders: art (the base:
+  sheet cells, palette, chunk; 2026-12-07, q and a) player fight entities world fx input audio
+  ui (state, rank 1), Game, view (drawing only) and dev; only main.zig, sim.zig and Game.zig
+  stay at the top. The structure is used for better code too (the user: "make use of it"): one
+  way, base to top.
+- names (the user 2026-12-11, q and a, job complexity): one name per thing over src, tests,
+  assets, tools. Weapons: one stem each, the item name (hedgecutter bridgebreaker wren reach
+  shears boulderhead wellchain moon fallow dreck), no class beside it (weapons share none).
+  Enemies are mobs (machines/, robots, creatures go). Clouds (not drift), cards (not perks).
+  land/ becomes world/, its map overworld (world/overworld/map.zig). The fix runs folders first,
+  then code region by region; a region's job may change files outside it. Mobs (q and a,
+  2026-12-11): every identifier, file, type, test name and comment says mob; player visible
+  text keeps its lore words (the old world's machines); vec.zig goes to engine/math/. Entities
+  (q and a, 2026-12-11, extensibility): living and non living things share src/game/entities/
+  (rank 1): mobs/ (Mobs.zig the live table, its parts beside), Dummy.zig, Onlooker.zig; the
+  world's objects join with the world move (q and a, 2026-12-11: "split by interactable and
+  object", the common game words): interactables.zig (sign chest vending well dish door: the use
+  key) and objects.zig (pot rock bush: lifted or cut); one Target type over them comes in the
+  code pass. The particle pool is the whole game's fx: src/game/fx/particles.zig (rank 1, q and
+  a 2026-12-11) until cx-engine-particles takes its pool, its recipes Game/world/Particles.zig.
+  Game/ (q and a 2026-12-11, cx-st-game): subfolders mirroring the systems, weapons/ scrolls/
+  forms/ fight/ world/ cards/, each test beside the part it drives, test_util at the top; the
+  worn cards in play are Game/cards/Worn.zig (Cards is the binder). input/ (rank 1) holds the
+  controls and the pad; every menu's state is in ui/ (Bag, tree_menu, cards_menu, motion); the
+  frame laps are Game/laps.zig; the player's form tests are test_<form>_form.zig.
+  art, audio, view, fight (q and a 2026-12-11, cx-st-art, confirmed): art/ a file per actor
+  (player.zig, forms/, mobs.zig + mobs/, onlooker, dummy, fx), props, hud + font, menu/, and
+  base/ for the blob readers and shared leaves; audio/sounds becomes recipes/ (weapons scrolls
+  mobs forms world; the engine keeps Sounds), speakers.zig and speech.zig, calls in ambience/;
+  view/ flat (no scene/), grouped player/ mobs/ ui/ world/ fight/; fight/ flat, its per
+  weapon files in fight/weapons/; the text chain art/font, ui/text, view/ui/text.
+  tests/ (q and a 2026-12-11, cx-st-tests, confirmed): only tests; scene folders named for
+  their runner (sim/ ctl/ perf/); zig build listen is a tool: tools/listen.zig, the clip files
+  and scenes in tools/listen/; the grade floors in tests/grades/; every walk sim reaches in
+  tests/walks/ (walk is the word, not explore).
+  tools/ (q and a 2026-12-11, cx-st-tools, confirmed): the top one file per build step
+  (cdep_transl inlined in build.zig, build_spirv is shaders.zig); the art lib is what bakes,
+  px and tests share (grade and cli stay; derive-only cards and elevate in derive/, px-only
+  draw ops in agent/tools/px); blades: blade.zig + blade/<weapon>.zig (look, blades, smears,
+  hit), blade/paint.zig, blade/saber.zig, one spelling blade_pack; images one module image
+  (tools/image.zig + image/: png gif file palette lookup) the game, bakes and px import.
+  agent/tools (q and a 2026-12-11, cx-st-agent-tools): the top holds the dev loop tools (gate
+  hook work debt decls textlint layers board ctl perf same_frame) and shell.zig, the lib they
+  share (argv, run joined, tail, median; a zig run tool imports only at or below its folder);
+  all art under px/ (a lib lives in its px command file, raster/, kitframes and flora are px
+  commands); sound/ (loud refsound). Two ways to run, one rule: std only tools zig run, a tool
+  needing a build module one zig build step made by one build.zig helper (px loud listen).
+  linecap is textlint (it checks columns, markdown, merge markers, //! lines), review is board
+  (it serves the board and the pages; q and a 2026-12-11).
+  Ready means the folder and its rule (a new kind is a file there plus its Target arm), never
+  empty abstraction code.
+- engine (the user 2026-12-11): src/engine is the reusable base for any 2d top down game, not
+  only platform code: what holds no content or rule of this game belongs there. First pass (q and a,
+  2026-12-11, all three groups): clean moves (sheet cell and strip helpers, hash rolls, golden
+  and exhaustive), small generalizations (tile grid, band, sight, slots, sound events, cull) and
+  splits (particle pool from its kinds, text layout from the font, light keyframes from their
+  colours, pad mapping, the main loop scaffold); the particle, text and loop splits run as
+  their own subjobs (q and a, sizes 4, 3 and 2 h).
+- tests that drive Game.step through its internals stay in src: test_<topic>.zig beside the
+  part they drive, names unique game wide; tests/ holds what sim's public api reaches (the user
+  2026-12-11, keeps sim's surface small). Positions become @Vector(2, f32) (the user
+  2026-12-11): one vec base file for the math, no hand copies.
+- agent/ stays lean (the user 2026-12-11): one web/ folder (board, page assets) beside pages/,
+  the user's art words in taste.txt, work lint keeps it (every doc in README's index, a kb file
+  says knowledge, decision or plan, a draft named by an open job). A txt grown huge or used as
+  a history is cut, made concise, its purpose rethought. Layout (q and a 2026-12-11,
+  cx-st-docs): plans of unbuilt work in agent/plans/ one file per subject, cut to what open
+  jobs need; kb/hard-rules.txt (read first) and kb/design/<system>.txt for the decisions; kb
+  is the tiniest set that keeps every usable fact (the user: "i dislike kb as it grows like a
+  wild bush"): one file per subject, history, provenance and what the code says cut; workfiles
+  blender/<character>/ rig game kits, flora patches flowers forest, recipe.sh, one round file
+  per asset; the user's spot words in taste.txt.
+- snake_case functions stay; metaprogramming is kept ("zig is really advanced wrt that"):
+  comptime reflection where it removes code (2026-12-04).
+- constraints are performance (the user 2026-12-02: "i want design constraints in sound and
+  color depth ALWAYS to be abused in game performance extremely as possible"): 4 bit
+  indices, color math on indices and ramps, small synth state, integer samples; every new
+  system packs to the constraint, never a loose 8.
+- the constraints audit goes in order light pass on luma, shadow map rg16, gbuf 32 bit,
+  each with gate --gpu; sound packing waits on the ear (2026-12-03, kb/perf.txt).
+- visual choices go to a local review page (agent/tools/board.zig), not text questions
+  (2026-12-02). Love in the detail (2026-12-02): small things (particles, hit reactions,
+  ambient life, idle moves) get as much care as the big ones.
+- art judge is advice, not a gate (2026-12-04): its verdict shows in each review step, a tie
+  means the user decides; rescore after 10 new verdicts. Art gate (2026-12-06): no separate
+  reviewer job; the drawer reviews itself harder (a checklist from the round log and taste
+  lines, measured checks block the page), main walks it before a page reaches the user.
+- the agent's own sprites read as amateur: art quality is the release bar (2026-11-30);
+  art and animation are the core of the game, with a framework for generation, detail
+  work, verification and grading before anything ships (2026-11-29).
+- gates (2026-12-06): jobs never run the full gate, a lane the quick gate, main the full
+  gate once per merge batch (README).
+- references: agent/reference is rebuilt by hand by the user, who writes its catalog; after
+  "art reference folder done" it is rescanned and visual work starts by asking which
+  references to draw from (2026-12-06). A second source is yes: the user fetches sheets by
+  hand into agent/reference/hand/<game>/ (2026-12-06).
+- reference sounds (2026-12-04): freesound api, cc0 first, previews, the user's token in
+  ~/.config/rpg/freesound.token (never read out, never in the repo); a committed zig fetch
+  tool and manifest (id, license, author, sha256), files gitignored; game rips only what the
+  user fetches by hand.
+- order: weapon-levels, then the status core with the moon sword, then poison and the scythe.
+- work by topic (the user 2026-12-08): finish one topic whole (moves, looks, slot looks, sounds,
+  tree twigs, levels) before the next. Order (open.json prio): 1 weapons and leveling whole
+  (moon sword and Fallow to the end, then Dreck, Ebur, the cat gun, the branch classes, the
+  tree, balance), 2 the morphs ("i fear the morphs were left behind ... cyborg is still not
+  able to shoot": the cyborg's arms first), 3 the magic overhaul (scrolls, hands).
+- no play tests (the user 2026-12-08: "i dont like playtests"): the session checks feel itself
+  with ctl runs; the user judges looks and sounds on review pages only.

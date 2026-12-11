@@ -1,0 +1,20 @@
+design sound: the user's decisions on sound
+
+- no music, ever (2026-11-28; again 2026-12-04: tension sound sequences ok, nothing like
+  real beat music). Chip style effects synthesized in code, 16 bit samples (8 bit sounded
+  flat), semi realistic ambience; cicadas in waves on summer days, not constant (the
+  japanese anime summer feel, 2026-11-29).
+- enemy sounds (2026-12-04, direction a): grounded machinery: relay clacks, gear ratchets,
+  servo hiss, steel with a plate partial, hums moving a few semitones at most; no pitch
+  sweeps, no melodic beeps, no fire crackle; every robot kind gets its pass.
+- ambience (2026-11-30, the agent's four taken): live noise beds in the mixer (never loop),
+  pitch and gain wander on every one shot, bird songs strung from syllables, places from a
+  comptime zone field with a room echo per place, 32 khz and 16 voices.
+- m4 (2026-12-03, kb/ambience-plan.txt): live chip synth generators (no ai textures, no
+  baked variants); a calm land with sparse irregular gusts; real habitat birds; "sounds are
+  really nice": a layer more realistic, more variety, the night a bit more creepy in a
+  natural way (nothing supernatural), rare events with long irregular gaps.
+- morph sounds (2026-12-04): morph effects and morphed sound effects in every small detail;
+  kit A per form as Form data (kb/morph-detail.txt).
+- master bus: a soft limiter on the final mix; single sounds stay as approved (2026-12-05,
+  approved).

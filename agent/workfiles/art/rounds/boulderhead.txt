@@ -2,8 +2,8 @@ boulderhead (job maul-class, 2026-12-10). Refs (the user): kb/references.txt Bou
 Studied SoM Randi and SD3 sheets: bodies carry no weapon (the overlay does), a heavy swing
 reads by the twist, a wide low stance and the follow through carried past the hit.
 
-bodies round 1 (maul-bodies; motions decided in kb/design.txt Boulderhead moves):
-- player.py boulderhead_swing .. boulderhead_drop (MAUL_SWING 52000 .. 56000), the left facing the mirrored
+bodies round 1 (maul-bodies; motions decided in kb/design/weapons.txt Boulderhead moves):
+- player/rig.py boulderhead_swing .. boulderhead_drop (MAUL_SWING 52000 .. 56000), the left facing the mirrored
   pose (as the chain and Shears). Sheet rows 48-53 cols 104-199 (sheet.txt Boulderhead lines;
   rasterized from a spec with only those lines: 0 px changed outside the band).
 - both hands on the mast: agent/scratch/maul/hands.sh measured the px between the hand marks;
@@ -34,11 +34,11 @@ straight up -95 while charging; down as the cleave; up held up ahead (the feet t
 seen in game (agent/scratch/maul/page, gen.py and strip.py): all three levels read apart at
 1x; the flat smear crosses the torso; the stone ahead in the down facing sits below the feet.
 
-spikes round 1 (crack-fx, pick b): agent/workfiles/art/spikes.py draws sheet 199,0 (9 x 6: a row
+spikes round 1 (crack-fx, pick b): drawn by a one shot script into sheet 199,0 (9 x 6: a row
 pair per level, three sizes, three rise frames), foot at px 30 of the 32; flat normals in
 assets/derived.txt. The line itself stays a 2 px zig-zag of particles.
 
-roll round 1 (perk-millstone-roll): agent/workfiles/art/millstone_roll.py draws sheet 199,6 (4 face
+roll round 1 (perk-millstone-roll): drawn by a one shot script into sheet 199,6 (4 face
 on, furrows turning; 2 edge on, rim rivets running). Sorted by its own foot it vanished behind the
 spikes while reeled in (side on and facing down): it sorts over the whole run's spikes now, the
 rope just under it. Seen in game at 2 tick steps, right and down.

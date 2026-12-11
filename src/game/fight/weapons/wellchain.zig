@@ -1,4 +1,5 @@
-//! Well Chain, the chain (kb/design.txt Well Chain moves): momentum lashes, the whirl, the cast
+//! Well Chain, the chain: momentum lashes, the whirl, the cast
+// kb/design/weapons.txt Well Chain moves
 
 const Class = @import("../combat.zig").Class;
 

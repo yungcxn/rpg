@@ -1,4 +1,4 @@
-# hand tuned (not px bladespec), hands from the drag_up marks (blender player.py)
+# hand tuned (not px bladespec), hands from the drag_up marks (blender player/rig.py)
 # Dreck's smear (heavy 2): the edge pulled slow across the whole body
 size 48 48
 frame hand 29 32 ang 10 style dreck

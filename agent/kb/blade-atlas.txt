@@ -1,5 +1,5 @@
 blade atlas: the packed store of every blade, claw and smear frame (the user 2026-12-07: one 80 px
-cell for all, stored packed; kb/design.txt blade room). Built 2026-12-07.
+cell for all, stored packed; kb/design/weapons.txt blade room). Built 2026-12-07.
 
 - sources: assets/blades/<weapon>/<arc>_<facing>.txt specs (a folder per weapon stem, claws/
   for the wolf), listed in src/game/art/base/blade_pack.zig; never put into sheet.png by hand (its

@@ -13,7 +13,7 @@ const hash = paint.hash;
 
 pub const looks = [levels]Look{ reach_look(0), reach_look(1), reach_look(2) };
 
-// Shepherd's Reach (kb/design.txt blade levels, agent/drafts/weapon-look-4): a herder's long ash
+// Shepherd's Reach (kb/design/weapons.txt blade levels): a herder's long ash
 // staff, u 0 at the fore hand, the haft running back through the rear one; the crook on the
 // leading side (+v), so it hangs under a levelled Reach and hits first in a strike. 1 the plain
 // crook, its hook ground sharp, a short spike forged on; 2 a bigger crook with a brass herd bell

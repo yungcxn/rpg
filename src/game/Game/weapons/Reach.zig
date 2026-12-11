@@ -1,4 +1,5 @@
-//! Shepherd's Reach in play (kb/design.txt): the point's hold off, the run, the bell, the rake
+//! Shepherd's Reach in play: the point's hold off, the run, the bell, the rake
+// kb/design/weapons.txt
 
 const std = @import("std");
 const combat = @import("../../fight/combat.zig");

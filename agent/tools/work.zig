@@ -305,7 +305,7 @@ fn rank(state: State) u8 {
     };
 }
 
-// FIXME: agent/board/index.html derives the sections again in js (section, ticked, the user's
+// FIXME: agent/web/board.html derives the sections again in js (section, ticked, the user's
 // states): fmt already writes board order; the board reads a section field fmt writes, or
 // one place says the rule
 pub const Section = enum { next, future, postponed };

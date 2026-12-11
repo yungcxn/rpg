@@ -152,10 +152,10 @@ const commands = [_]Command{
     },
     .{
         .name = "spots",
-        .args = "<complaints.txt> <before dir> <after dir> <out dir>",
+        .args = "<asset> <before dir> <after dir> <out dir>",
         .help =
-        \\crop every spot the user named (agent/complaints/<asset>.txt) of strips before | after
-        \\at 6x into out dir, one png per spot; prints the user's words and date
+        \\crop every spot the user named for the asset (spot lines in agent/taste.txt) of strips
+        \\before | after at 6x into out dir, one png per spot; prints the user's words and date
         ,
         .run = spots.command,
     },
@@ -377,7 +377,7 @@ const commands = [_]Command{
             "<frame>",
         .help =
         \\flower patches and tall plant cells as glyph grids from the user's heads
-        \\(agent/workfiles/art/flora/recipe.txt builds every flora grid)
+        \\(agent/workfiles/art/flora/patches/recipe.sh builds every flora grid)
         ,
         .run = flora.command,
     },

@@ -4,7 +4,7 @@ unused import check as a gate step (rules.txt: a check done twice becomes a tool
 FIXME: the vector helpers live in engine vec (unit, distance, toward, scale, overlaps, and an
 eighth integer hash in mix) while 13 files of src/game write 22 squared distances by hand,
 Shears and Boulderhead copy unit, Hits.overlap copies overlaps, Uses.near, Annoy.dist2, two
-middle(box) and two lerp: use it, with positions as @Vector(2, f32) (kb/design.txt names)
+middle(box) and two lerp: use it, with positions as @Vector(2, f32) (kb/design/dev.txt names)
 FIXME: pub by default: most files mark their tuning constants pub with no user outside (Steps
 13, Particles 15, Robots 14, Hits, Fire, Thunder ...): private unless another file reads them
 FIXME: seven small fixed pools pick their slot by hand (Zaps.arcs and Boulderhead.spikes as

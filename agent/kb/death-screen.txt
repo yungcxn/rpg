@@ -1,4 +1,4 @@
-death-screen: the picked concept, still air (the user 2026-12-04, kb/design.txt picks)
+death-screen: the picked concept, still air (the user 2026-12-04, kb/design/game.txt picks)
 
 The ask: a death screen, creative and original, not like other games; several different ones;
 then the game restarts; checkpoints and losses are planned later.

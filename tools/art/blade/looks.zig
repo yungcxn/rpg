@@ -42,7 +42,7 @@ pub const Weapon = enum {
 };
 
 /// the weapon whose arcs (hand marks, lengths, smear radii) a weapon swings: the moon sword the
-/// Bridgebreaker's (kb/design.txt moon sword)
+/// Bridgebreaker's (kb/design/weapons.txt moon sword)
 pub fn arcs_of(weapon: Weapon) Weapon {
     return if (weapon == .moon) .bridgebreaker else weapon;
 }

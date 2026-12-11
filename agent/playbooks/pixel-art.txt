@@ -152,5 +152,5 @@ procedure:
    S=16 SW=32 W=64 NW=128, a diagonal counts only with both its cardinals).
 6. Verify before you say done: palette check and alpha check (the sheet build tool enforces
    both: zig build), lint orphan count, view ... 4 and a tiled view ... 4 3 to look at,
-   then the game itself (agent/playbooks/play-test.txt). Report before/after and every
+   then the game itself (agent/playbooks/ctl.txt). Report before/after and every
    compromise.

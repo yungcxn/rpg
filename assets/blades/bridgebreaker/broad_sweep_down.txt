@@ -1,5 +1,5 @@
 # hand tuned from sweep_great_down on the broad_sweep_down hand marks (agent/workfiles/blender/
-# player.py): wound further back, a wider flat smear for the broad stone; the moon sword's
+# player/rig.py): wound further back, a wider flat smear for the broad stone; the moon sword's
 # heavy2, drawn as moon through blade_pack.borrows
 size 48 48
 frame hand 22 30 ang -156 len 13 style bridgebreaker

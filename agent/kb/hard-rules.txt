@@ -1,0 +1,22 @@
+hard rules: read first at every task; a decision, idea or option breaking one is left out.
+The decisions per system are in kb/design/<system>.txt (dev game sound combat weapons forms world
+ui): the user's decisions that still hold, dated, in their words where they matter; the code says
+the rest. A later decision replaces the one it overrides, never both. Challenge suggestions that
+cost more than they give (the user 2026-11-28); unpicked ideas go to kb/decided-against.txt
+(the user 2026-12-06).
+
+- no polytheistic content at all (the user, 2026-11-30, hard requirement): no gods,
+  pantheons, idols, worship, shrines, rites or offerings, also not for machines or
+  nature; check every story, name, dialogue line, enemy and place against it.
+- no angels either (the user, 2026-11-30); demons are allowed.
+- no external cloud upload tools (the user, 2026-12-02): nothing of the game (art,
+  sound, code) goes to an outside generator or service; tools run on this machine.
+- ai not used regularly is removed right away (the user, 2026-12-02): models, programs and
+  downloads go once a test is over and no regular use follows; outputs may stay.
+- open source tools and local ai models for images and sound are welcome when they reach
+  release grade (the user, 2026-12-02): local only, load bounded, licenses checked, outputs
+  cleaned to the palette and judged before the user; the user runs downloads and root steps
+  (kb/art-tools.txt). Local ai concepts are never a design source for the user's characters.
+- 16 colors final (the user 2026-12-03: "lets keep my number of colors of my base 16 lets
+  finish that ... so no reshade!"): no 32 palette, no modes, no reshade.
+- never run stress tests or big loads unless the user asks (README gates).

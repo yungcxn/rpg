@@ -10,7 +10,7 @@ decided: the spin is the charged long dash (the user, q and a); heavy the dash, 
 played backwards; lights reap, back reap, hook.
 
 round 1 so far:
-- player.py ACTIONS reap, back_reap, hook, dash, spin (REAP 32000 .. SPIN 36000), in SHOTS;
+- player/rig.py ACTIONS reap, back_reap, hook, dash, spin (REAP 32000 .. SPIN 36000), in SHOTS;
   exported ~/Documents/rpg-crew/fallow/player.tri (141 MB); right facing rasters in that dir
   (all5.png). Knees bend, root drop at most 1.6 (the moon heavies sank under the floor).
 - spin: the pasted head is one facing a shot: compose the 4 frames from 4 rasters with the
@@ -31,5 +31,5 @@ from px bladespec, hand set: back reap slash (body f0 f1 turn ~12 degrees: the s
 dash trail (right 150-165, down -120, up 175 aside), spin (0/90/180/270 by turning order, ring
 at 24 30 r 18). Facing up: hook swings over the top, nothing under the feet (scene test).
 Hem rows closed by hand: back_reap down f2, hook left f2, dash left f0. Hits: weapon u3.
-Weak: back reap body; if the user flags it, key a wider f0 -> f1 turn in player.py.
+Weak: back reap body; if the user flags it, key a wider f0 -> f1 turn in player/rig.py.
 Page ../rpg-review/2026-12-08-fallow-looks (looks by level, motions, sap on the collie).

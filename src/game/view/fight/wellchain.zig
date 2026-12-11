@@ -1,4 +1,5 @@
-//! Well Chain's links, drawn live from the hand to the head (kb/design.txt Well Chain moves)
+//! Well Chain's links, drawn live from the hand to the head
+// kb/design/weapons.txt Well Chain moves
 
 const std = @import("std");
 const art = @import("../../art/art.zig");

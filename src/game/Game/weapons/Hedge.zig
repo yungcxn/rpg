@@ -1,6 +1,6 @@
 //! Hedge wall, the Hedgecutter's level 3 perk: brambles a honing finisher raises across its swing
 
-// kb/design.txt class perks: the brambles stand 5 s, mobs cannot pass them and snag on them
+// kb/design/weapons.txt class perks: the brambles stand 5 s, mobs cannot pass them and snag on them
 // for thorn damage once a wall; the player walks through (the agent's pick, 2026-12-09)
 const std = @import("std");
 const art = @import("../../art/art.zig");

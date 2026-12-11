@@ -1,4 +1,5 @@
-//! Shears in play (kb/design.txt Shears moves): the second snip, back hits, grip, the run through
+//! Shears in play: the second snip, back hits, grip, the run through
+// kb/design/weapons.txt Shears moves
 
 const std = @import("std");
 const Game = @import("../../Game.zig");

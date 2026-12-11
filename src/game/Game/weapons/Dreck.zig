@@ -1,4 +1,4 @@
-//! Dreck, the never washed knife (kb/design.txt Dreck): gunk on its cuts, the stuck twist
+//! Dreck, the never washed knife (kb/design/weapons.txt Dreck): gunk on its cuts, the stuck twist
 
 const std = @import("std");
 const Game = @import("../../Game.zig");

@@ -14,8 +14,8 @@ const hash = paint.hash;
 
 pub const looks = [levels]Look{ knife_look(0), knife_look(1), knife_look(2) };
 
-// Dreck (kb/design.txt Dreck): the never washed knife, short, one hand, a rag round the grip
-// and a dark iron bolster; rust to rot by level: 1 steel spotted with rust, 2 rust eaten
+// Dreck (kb/design/weapons.txt Dreck): the never washed knife, short, one hand, a rag round the
+// grip and a dark iron bolster; rust to rot by level: 1 steel spotted with rust, 2 rust eaten
 // through, two holes and a nicked edge, 3 a rotten broken stub with a serrated edge
 const knife_tips = [levels]f32{ 9.5, 9.5, 8 };
 

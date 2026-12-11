@@ -53,7 +53,7 @@ step 1
 golden fog
 weather clear
 clock 12
-# swing and backhand facing down and up (facing specific keys, agent/workfiles/blender/player.py)
+# swing and backhand facing down and up (facing specific keys, agent/workfiles/blender/player/rig.py)
 tap down
 step 1
 tap attack

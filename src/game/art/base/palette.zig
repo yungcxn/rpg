@@ -61,8 +61,8 @@ pub const ramps = [16]Ramp{
     .{ .down = .sky, .up = .snow },
 };
 
-// status tints (kb/design.txt status tints): each color of a tinted sprite swaps for another of
-// the 16, by the tint's map. a cell carries one in 3 bits (Cell.tint), none draws it as is
+// status tints (kb/design/combat.txt status tints): each color of a tinted sprite swaps for another
+// of the 16, by the tint's map. a cell carries one in 3 bits (Cell.tint), none draws it as is
 pub const Tint = enum(u3) { none, cold, sap, grime, burn, charge, dark };
 
 // slowed (the moon's mist) one step toward sky and blue: warm hues go to their cold neighbour,

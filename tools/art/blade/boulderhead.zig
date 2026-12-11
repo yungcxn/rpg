@@ -12,7 +12,7 @@ const hash = paint.hash;
 
 pub const looks = [levels]Look{ boulderhead_look(0), boulderhead_look(1), boulderhead_look(2) };
 
-// Boulderhead (kb/design.txt blade levels, agent/drafts/weapon-look-4): a ship's mast, its butt
+// Boulderhead (kb/design/weapons.txt blade levels): a ship's mast, its butt
 // behind the hands, a stone on its top. 1 a field stone strapped on with two ropes, 2 the stone
 // squared and bound in two iron hoops, rivets bright, 3 a millstone, its furrows ground in, the
 // mast through its eye, an iron rim

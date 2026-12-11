@@ -508,7 +508,7 @@ pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
         .drag = 0.86,
         .wind = 0.02,
     },
-    // a blade look's hit at the contact (kb/design.txt blade levels): its drawn frames in
+    // a blade look's hit at the contact (kb/design/weapons.txt blade levels): its drawn frames in
     // turn, still, the look and facing in its pick (Pool.blade_hit)
     .blade_hit = .{ .life = .{ 9, 9 }, .gravity = 0, .glow = true },
     // red lead paint knocked off the painted span: flakes turning over as they fall

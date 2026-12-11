@@ -1,4 +1,4 @@
-//! Boulderhead in play (kb/design.txt): the pendulum's drag and knock, the crush, the crack
+//! Boulderhead in play (kb/design/weapons.txt): the pendulum's drag and knock, the crush, the crack
 
 const std = @import("std");
 const combat = @import("../../fight/combat.zig");
@@ -65,7 +65,7 @@ pub const sink_from = 30;
 pub const spike_life = sink_from + 4;
 pub const max_spikes = 24;
 
-/// Millstone roll (the class's level 3 perk, kb/design.txt class perks): the drop lets the
+/// Millstone roll (the class's level 3 perk, kb/design/weapons.txt class perks): the drop lets the
 /// stone off the mast on its rope; it rolls the crack's run like a wheel, throwing aside what
 /// it meets, then is reeled back to the hands
 pub const Roll = struct {

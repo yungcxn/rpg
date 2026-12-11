@@ -117,13 +117,12 @@ pub const things = struct {
     pub const car = cell(3, 51);
     // Boulderhead's drop: the rock spikes it raises (Game/weapons/Boulderhead.zig), 1x2 tiles
     // each, per level (field stone earth, hooped stone rock, millstone pale), size and rise frame
-    // (agent/workfiles/art/spikes.py drew them)
     pub fn spike(level: u2, size: u2, frame: u2) u32 {
         return cell(spike_tx + @as(u8, size) * spike_frames + frame, spike_ty + @as(u8, level) * 2);
     }
     pub const spike_frames = 3;
     // Millstone roll: the stone rolling across the screen (its furrows turning) or up and down
-    // it (the rivets on its rim running) (agent/workfiles/art/millstone_roll.py drew them)
+    // it (the rivets on its rim running)
     pub const rolling = [4]u32{ cell(199, 6), cell(200, 6), cell(201, 6), cell(202, 6) };
     pub const rolling_edge = [2]u32{ cell(203, 6), cell(204, 6) };
     const spike_tx = 199;

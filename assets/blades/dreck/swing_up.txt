@@ -1,4 +1,4 @@
-# hand tuned (not px bladespec), hands from the shiv_up marks (blender player.py)
+# hand tuned (not px bladespec), hands from the shiv_up marks (blender player/rig.py)
 # Dreck's knife (its base: the shiv): cocked at the hip, a quick jab with a streak, out, back
 size 48 48
 frame hand 28 31 ang -112 style dreck

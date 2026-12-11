@@ -1,0 +1,52 @@
+design forms: the user's decisions on the forms (morphs)
+
+- forms: an original martial artist (a fireball, a rising flame uppercut), an original half
+  turtle human (horns, a shell to move in, breath; not Bowser's look); form moves and scrolls
+  level by tree levels, as many as fit (2 to 5). Later all morph rings become own items.
+- werewolf (2026-11-29): a key morphs into it, a timer runs down, a forced change back at 0,
+  slow recharge; its own move set and 32x32 sprites; colors red/purple mainly, brown some,
+  the player's inverted in weight. One shared bar for every form; empty changes back
+  (2026-12-04). Forced change back costs nothing yet, torn in look and sound.
+- m2 forms (2026-12-03): vampire and cyborg beside the werewolf, each its own morph
+  animation and move set; build order cyborg, vampire, leopard. Morphs by ring items
+  (2026-12-06): moon-ring the werewolf, blood-ring the vampire, animal-ring the leopard,
+  plated-ring the cyborg; worn in the active left quickslot, the morph key changes into its
+  form, a tap changes back; every form is found (the moon-ring first), no hold and push;
+  for tests now the rings start in the inventory, none lies in the world (2026-12-06);
+  unowned tree branches blacked out. No worship, no holy symbols (no crosses or altars as
+  vampire tells).
+- leopard (2026-12-04/06): upright striker, hybrid form inspiration only; gold coat with
+  black rosettes (page leopard-4), funny but not goofy, a real walk; roll two bounds on all
+  fours turning on the second. Accepted facing down (2026-12-06, round 14: "done FINALLY!"):
+  agent/workfiles/art/leopard/idle_down.png, walk_down.png: round 7 swagger body and poses, the
+  showman
+  head with face now and a green iris, the coat as a pattern per part (rosettes on shoulders,
+  flanks, thighs, edge marks cut by the outline), ink inner lines, one swaying side tail;
+  method and checks in agent/workfiles/art/rounds/leopard.txt.
+- cyborg (2026-12-04/05): a swift armored swordsman, zero inspiration only, no copy; weapons
+  cycled: beam saber, arm cannon, overdrive punch; cannon and punch charge while the
+  button is held (5 levels, far longer each, growing look, range and projectile, level 5
+  the c comet and b orbits merge; level colors 5 purple and red, 4 purple and blue, blue
+  never top); saber 3 permanent levels blue, red, green, differing far more than color,
+  straight blade, curve only in the smear, chop the ribbon, thrust the lance dash with ease
+  out, built with the cyborg's own swing poses; one dash (2 or 3 afterimages: 12-06, base
+  and enhanced speed, no ground line, ground circle on landing); the punch breaks rock gates,
+  three tiers at charge 1, 3 and 5 (details kb/forms-plan.txt).
+  2026-12-09: a change into the cyborg keeps the arm last in hand (plays smoother); the cannon
+  costs stamina per release, growing with its level like the punch (charge time alone was too
+  cheap; class() lets no cast cost stamina yet: the cannon part changes that).
+- vampire (2026-12-04/05): mist step take c (wide dark river, thin red ribbon, eyes); drain
+  by hand, the latch drains nothing, costs mana; bat swarm; blood shield an ellipse around
+  the body, green heart to red rim, airy and transparent; red eyes always, the far glow at
+  night; look unlit, a dither blend cold noble to violet dusk by lighting.by_night.
+- werewolf levels (2026-12-05): the mid level body (a bit smaller) for all 3 levels, never
+  growing: look only; level 1 round 2's level 2 look, levels 2 and 3 add dusk with more
+  brown (round 6 take b), claw smear on the paw, hunch counts as look; howl as shown.
+- form gates (2026-12-04): the werewolf runs through fire; a mist barrier only the vampire
+  passes; every ability's first level a found tool item, each form's first base attack from
+  the start; weapons and special right hand items human only, the left hand every form;
+  people react to the form; wolf form hides the weapon sign.
+- human (2026-12-04, kb/features.txt, kb/puzzle-tools.txt): swim (deep water, stamina), a
+  deeper sea at the world's edge; no grapple, climb, jump or glide; tools Ram Boots, Pop
+  Caps, fire; consumables Scare 'em, Slowheal, Ragebait; elements and puzzle tools get
+  deeper concept rounds.

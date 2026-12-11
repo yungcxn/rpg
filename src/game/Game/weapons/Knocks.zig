@@ -1,4 +1,4 @@
-//! knock slams (kb/design.txt): a mob a knock hurls into a wall, rock or mob is slammed
+//! knock slams (kb/design/weapons.txt): a mob a knock hurls into a wall, rock or mob is slammed
 
 const std = @import("std");
 const art = @import("../../art/art.zig");

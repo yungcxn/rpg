@@ -1,4 +1,5 @@
-//! Fallow, the scythe (kb/design.txt Fallow): sap on its cuts, the hook's drag, the way back
+//! Fallow, the scythe: sap on its cuts, the hook's drag, the way back
+// kb/design/weapons.txt Fallow
 
 const std = @import("std");
 const Game = @import("../../Game.zig");

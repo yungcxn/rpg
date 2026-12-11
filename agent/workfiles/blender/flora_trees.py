@@ -5,7 +5,7 @@
 #   fallen trunk along x; pine2, pine3, birch2, birch3, mixed3: groups with touching crowns.
 # units are art px (M px a meter), x right, y away from the viewer, z up. Crown masses share a
 # proxy shade center so each reads as one lit volume. Exported by agent/workfiles/blender/export.py;
-# into the sheet: agent/workfiles/art/flora3/sheet.txt.
+# into the sheet: agent/workfiles/art/flora/forest/sheet.txt.
 
 import math
 import os

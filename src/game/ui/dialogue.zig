@@ -127,7 +127,7 @@ pub fn speech(
     return .{ .who = who, .voice = ink, .speaker = speaker, .pages = out };
 }
 
-// the hard rule (kb/design.txt): no gods, worship, shrines or rites, no angels, in any line
+// the hard rule (kb/hard-rules.txt): no gods, worship, shrines or rites, no angels, in any line
 const forbidden = [_][]const u8{
     "god",        "gods",      "goddess", "deity",    "deities", "divine",  "worship", "worships",
     "worshipped", "shrine",    "shrines", "idol",     "idols",   "rite",    "rites",   "ritual",

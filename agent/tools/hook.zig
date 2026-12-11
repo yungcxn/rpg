@@ -20,7 +20,7 @@ const work = @import("work.zig");
 const nagged_path = ".zig-cache/agent-gate-nagged";
 const done_tail = 5;
 const board_port = board_server.port;
-const board_url = std.fmt.comptimePrint("http://127.0.0.1:{d}/board/index.html", .{board_port});
+const board_url = std.fmt.comptimePrint("http://127.0.0.1:{d}/web/board.html", .{board_port});
 // the board's server compiles on a cold cache: wait this long for it before giving up
 const board_wait_ms = 20_000;
 const board_poll_ms = 100;

@@ -1,8 +1,8 @@
 //! A Billion Volt, the thunder scroll: instant forked lightning, a strike the charge reaches with
 
-// kb/design.txt magic round 3: a fork leaps from the hands to the nearest mob ahead at once and on
-// to charged mobs near it; the held heavy pushes the mark out and widens it as the charge grows,
-// lightning strikes it a beat after the release, wider in rain and wider still in a storm
+// kb/design/combat.txt magic round 3: a fork leaps from the hands to the nearest mob ahead at once
+// and on to charged mobs near it; the held heavy pushes the mark out and widens it as the charge
+// grows, lightning strikes it a beat after the release, wider in rain and wider still in a storm
 const std = @import("std");
 const Game = @import("../../Game.zig");
 const Hits = @import("../fight/Hits.zig");

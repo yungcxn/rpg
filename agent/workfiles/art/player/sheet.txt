@@ -1,5 +1,5 @@
 # the player's frames on the sheet: `zig build px -- rasterize /tmp/player.tri
-# agent/workfiles/art/player/sheet.txt` after exporting agent/workfiles/blender/player.py (playbooks/3d-pixel.md).
+# agent/workfiles/art/player/sheet.txt` after exporting agent/workfiles/blender/player/rig.py (playbooks/3d-pixel.md).
 # 3d bodies, the drawn heads pasted at the neck (anchor 8 11 under the chin). tiles x 33..84,
 # rows 0-5, and rows 15-18 for the strips whose poses leave the 16 px cell: wide 3 renders
 # them into 48 px cells, the body in the middle tile (art.zig `player`, w = 3).

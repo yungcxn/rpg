@@ -2,8 +2,8 @@ shears (job daggers-class, 2026-12-10). Refs (the user): kb/references.txt Shear
 Hawkeye (SD3): both blades read because the arms reach wide off the body, a low crouched
 stance, on a side cut one hand forward and one back; back views cross the blades overhead.
 
-bodies round 1 (daggers-bodies; motions decided in kb/design.txt Shears moves):
-- player.py shears_cross .. shears_run (SHEARS_CROSS 47000 .. 51000), one action for all
+bodies round 1 (daggers-bodies; motions decided in kb/design/weapons.txt Shears moves):
+- player/rig.py shears_cross .. shears_run (SHEARS_CROSS 47000 .. 51000), one action for all
   facings, the left facing the mirrored pose (as the chain: the game mirrors the right grips);
   a second blade bone blade.L on hand.L, marked hand_l (mirrored() swaps blade and blade.L).
   Sheet rows 32-37 cols 104-199 (sheet.txt Shears lines; rasterized from a spec with only

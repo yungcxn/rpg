@@ -1,0 +1,140 @@
+design combat: the user's decisions on combat systems, statuses, magic and shots
+
+- a full modern soulslike overhaul, stamina, i frames on rolls, hit stop and shake kept
+  subtle ("dont exaggerate"), rich but readable juice (2026-11-29); numbers live in the
+  comptime table, src/game/fight/combat.zig (stamina, ticks, mana, hit stop), and tests/walks.zig.
+- moves are a comptime table, a weapon class its deltas on a shared archetype flattened at
+  comptime, a Form (human, wolf, cyborg, vampire, leopard) is data (m1 architecture B,
+  2026-12-03); all classes get full move sets from the start; classes: rusty sword,
+  great sword, saber, then spear, twin daggers, maul, chain (2026-12-04, all four).
+- light chain per class (saber 4, sword 3, great 2), a heavy chains into a second heavy;
+  heavy by holding the light key, decided at the end of the light wind up; parry (timed, no
+  guard) with a riposte; a hit cancels a swing; light 5 phase poses with crescent smears.
+- poise bars on robots and creatures (light chips, heavy and charged break, a broken bar
+  opens a riposte); riposte ~3x the class's heavy, not all hp; stamina stays: any
+  stamina above 0 starts a move; a charge let go on an empty bar comes out as the light.
+- every weapon unique: a creative name, a small story, own specialties, never generic;
+  the user picks names and stories (no polytheistic content). Named 2026-12-04: Hedgecutter
+  (rusty sword), Bridgebreaker (great sword), Wren (saber), Shepherd's Reach (spear),
+  Shears (twin daggers), Boulderhead (maul), Well Chain (chain); stories and specialties in
+  kb/combat-plan.txt.
+- combos: branch table per class (delayed press, direction, heavy at a step; finishers need
+  a hit), cancels into a roll on hit plus the late cancel; roll with no stick a backstep,
+  sprint roll longer, roll weight by class; soft lock assist now, hard lock later;
+  knockback and wall slams now, launches and plunges later; guard brace for great and maul;
+  no weapon arts (the user 2026-12-06: "i thought heavy is that"): the heavy is a class's
+  signature; chargeable or not is a flag per attack type; the tree _art nodes need new perks;
+  about 12 moves a class, at most 5 new body motions (kb/combat-plan.txt).
+- magic only from scrolls (2026-12-06: "scroll is a weapon like dark souls and attack is then
+  mage attack, no mage button anymore"): a scroll is a right hand weapon, the attack keys cast
+  its spells; mana by landing blade hits. The saber is an old world relic, quick, more damage
+  to robots, glows; the greatsword is armored while its blade comes.
+- scroll signs (2026-12-06, page scroll-icons): closed rolls on the blades' diagonal; spark slim,
+  cold, a blue cord; burst fat, warm, dark knobs, a red wax seal; the swap turns them as rolls.
+- arrows never walk, WASD walks (2026-12-06: "why would up down walk?"); in windows the arrows
+  browse. The wolf: scratch on attack, heavy howls standing and pounces in a run (2026-12-06,
+  asked as q and a).
+- hands (2026-12-06, as dark souls): right hand weapons (blades, scrolls) cycled by d-pad right
+  / right arrow; left hand 3 quickslots (rings, the lantern) by d-pad left / left arrow, the
+  selected one active (a ring there: no lantern).
+- impact frames (2 ticks of ink and snow) have an off switch (fx impact), also for
+  photosensitive players; robots bleed oil and burst into blue scrap.
+- bodies knocked into each other both take damage, an enemy knocked into the player deals
+  extra (2026-12-05). Ballast stays a subtle base idea: weight sets knockback and wind push.
+- affinity (2026-12-04/05): Fatigue in on top of the health math (hp unchanged; cracks build
+  per face, a snapped plate leaves the body taking more), shown as 3 pips above the machine
+  showing the most cracked face; hit feedback numbers (not hit words); Glut, Quench, Kin
+  Hum, Hitchers out; Drift only as a natural world effect (kb/mob-specialties.txt).
+- cards (2026-12-05, kb/cards.txt): the player wears 3 cards, each a perk; first card Slow
+  Soul; a gold card put on a free slot while another gold is worn opens the slot pick to
+  swap in place (2026-12-06); card art a solid silhouette, long names on 2 lines.
+  Perks in play (the user 2026-12-07, kept as built): Slow Soul's image takes the pose a tick
+  before the roll and shields (takes the next machine hit aimed at you); a fired trigger card
+  stands up after 10 s; Homesick (the rollback) wants a short freeze of all and a line tracing
+  back the path (entry card-rollback-rewind).
+- hands (2026-12-04, its rings superseded by the 2026-12-06 hands line): the lantern a weak
+  class (a torch trade at night); a consumable use committed 40 ticks, a hit before 28 cancels
+  and keeps the item; the right hand per form as data.
+- progression (2026-12-04): zelda style heart and stamina pieces plus a skill tree spent
+  with enhancers; 5 branches by play style (blade, body, signal, forms, hands), respec free
+  at the well, costs 1 / 1-2 / 3 by depth with 40 enhancers, everything buyable; the blade
+  branch a root plus 14 class nodes, each a new move or rule, never a bare percent.
+  Stamina vessels lengthen the bar (100 to 200); a whole new heart or vessel refills, a lone
+  piece does not (2026-12-05).
+- skill tree menu (2026-12-05, round 2 approved, kb/hands-tree.txt): a great old tree
+  rendered in 3d like the world's trees, boughs themed by whose they are, wooden boards,
+  smooth gliding view, bloom; style kept when it grows; a Tree row in the pause menu with an
+  open animation; a satisfying level up sound; blade node twigs clumps, not lollipops.
+- no split into story and side paths: every gate (rocks included) may block the way
+  on; players stay locked out until they find out themselves (2026-12-04).
+statuses (the user 2026-12-07, q and a; none built yet):
+- one status table for debuffs and buffs: max stacks (its level), a timer per stack, an effect
+  per stack, a look (sprite ramp shift, own particles, pips beside Fatigue's). A hit adds a
+  stack; each stack runs its own timer and drops alone, so the effect degrades step by step.
+- weaknesses per mob (the collie, the grazer...), not only per type, each with a reason from
+  what the mob is (a sealed shell: no poison; conductive: weak to charge); immune, normal or weak.
+- slowness first (moon sword, max 2, mist look); poison (scythe, max 3): health drains steadily
+  by the distance the target moves (blood through the veins), never in pulses; burn (fire
+  scroll) and charge (thunder scroll), both under magic below; Dreck's Gunk (jammed joints).
+  Buffs on the same table (Slowheal, Ragebait, cards).
+- status core (the user 2026-12-08, q and a, confirmed): slowness takes 25% of move and attack speed
+  a stack (2 stacks 50%), a stack 3 s (level 1 2 s); a weak mob stacks one higher, an immune one
+  takes none. Mobs and the player carry statuses on one table. Look: a pip per stack beside
+  Fatigue's, a 1 step tint toward the status colour, sparse own particles (slowness: a slow mist
+  trickling down). Slowheal becomes the player's mend buff, Ragebait's bait carries
+  annoying (class perks above), Slowheal on the table. Slowness weaknesses
+  (2026-12-08): crab weak (many little sprung legs, the cold mist stiffens the springs), tripod weak
+  (three long jointed legs), kite immune (it rides the wind on its reel, the mist sinks below it);
+  the rest normal.
+- status tints (the user 2026-12-08, q and a): still the 16 colors, a tint swaps each for
+  another of them (a map per status: cold for slowness, sap toward green for poison, burn,
+  charge, Dreck's later). Room: the gbuf pixel record grows R16G16 to R16G16B16A16 for a 3 bit
+  status tint; the cell takes its bits from frame ticks (u7 to u5).
+  A machine under several shows them in turn, half a second each (view/fight/status.zig).
+  Kept live (the user 2026-12-09, after asking for pre-baked tinted sheets instead): the swap
+  costs no new bits per tint; 8 fit the u3; out of room, free bits then. Annoying has no
+  tint (the user 2026-12-09, review): its pip alone, the burst with shake specks.
+- magic: the scrolls get overhauled; a third scroll, hands: a white glove hand doing unimaginable
+  things (the user 2026-12-10: it is a white glove; own shape and moves, no known glove). Scrolls
+  (the user 2026-12-09, q and a): burst becomes the fire scroll, spark becomes the thunder scroll
+  (lights: a forked bolt that jumps on to the nearest charged mob; the held heavy marks a spot ahead
+  and lightning strikes it after a beat, wider in rain or storm). Round 2 (the user 2026-12-09,
+  pages fire-scroll and thunder-scroll, q and a): Back To Ashes: the attack key throws two small
+  fireballs at once in a narrow V (each a burn stack), held it charges and lets go the inferno bomb
+  (lobbed steeper, slow at its start and end so it reads heavy, the bomb itself burning in flight);
+  the heavy toggles a fire circle rotating round the player, draining mana while on; no burning
+  nova, no ring. Burn on a mob livelier than tint and embers. A Billion Volt: the strike's column
+  thicker at its top, the screen frozen a moment when it lands; the forks small lightnings moving
+  oddly, not round sprites; all scroll sounds far more exaggerated, the strike a real thunder.
+  Casting (the user's biggest worry): never a pointed weapon; a concept page with three creative
+  casting ideas per scroll first (references: Chrono Trigger Techs, Breath of Fire 2 spell effects,
+  Earthbound). Names (the user 2026-12-09): the fire scroll Back To Ashes, the thunder scroll A
+  Billion Volt; stories the agent's (open): Back To Ashes, the roll a farm read each autumn to burn
+  the stubble back to ashes, read in anger at what stands in the field; A Billion Volt, an old world
+  line worker's warning card, its last line naming what one strike carries. Burn (the user's words:
+  "burns the bar constantly, no frequence its here per frame. level is how fast hp bar gets drained.
+  no spread"; asked which bar: "Hp, with a new hp bar"): hp drains every tick, smooth, the stacks
+  set the speed, and a burning mob shows a thin hp bar that visibly drains; it never spreads. Charge
+  (the user: "the stack to be a charge and hit nearby mobs in a certain frequence with a lightning
+  animation", "reach AND rythm"): a charged mob zaps others with a drawn lightning arc; the stacks
+  set both the rhythm (1, 2, 3 zaps a second) and the reach (32, 48, 64 px); stacks are not spent by
+  zapping; only the zapped mobs take damage. The agent's picks (open to the user's word): max 3
+  stacks, 3 s each, as the others; a zap hits the nearest other mob in reach; burn 1 hp a second a
+  stack and a zap 1 hp (x4 with hp-scale-4); weak and immune: kite weak to burn (cloth sail), banger
+  immune (a boiler), crab weak to charge (one metal shell), kite immune (the reel line grounds it).
+  Round 3 (the user 2026-12-09, pages scrolls-2 and cast-concepts): casting is concept a, read aloud
+  (the roll opened at the chest, the paper flaring), the face polished, not the raw render's; the
+  twin fireballs closer together and bouncing along the ground; the bomb's arc lower again; the fire
+  circle a real ring of fire on the ground round the player, not balls round the head; burn on a mob
+  drawn flames on its body over a steady tint, no loose flame particles; the fork an instant forked
+  lightning from the hands to its target, no flying bolt and no trail; the strike charged by the
+  held heavy, the charge setting both how far ahead it lands and how wide it strikes. Round 3
+  accepted (the user 2026-12-09: no new round); then: the strike's ring goes smoothly from the
+  charge's walking out into the closing ring after the release; a charged strike comes down as
+  several bolts on the spot, a little apart in place and time (the user's better idea, over bolts of
+  different widths); the read aloud's hair and the pink spot behind the head fixed in a next round.
+- shots (the user 2026-12-08, q and a): one system for every projectile (Game/fight/Shots.zig), the
+  scroll's bolts its first kind; thrown pots stay in Carry and share its target query. A kind
+  sets its speed as a curve table (one speed a tick, it ends after the last). Pierce: a count
+  of bodies, each hit once, same damage; walls stop every shot. Shots carry a side (player or
+  machine) from the start; a machine shot hits the player.

@@ -1,5 +1,5 @@
 morphs: the vampire and cyborg forms (draft 2026-12-03; numbers proposals; the user's picks:
-kb/design.txt; moves are data in fight/combat.zig and player/Player/Form.zig)
+kb/design/forms.txt; moves are data in fight/combat.zig and player/Player/Form.zig)
 
 lore: all forms are strains of the pod signal (kb/directions.txt C): no curse, nothing
 unholy, no worship.

@@ -2,10 +2,10 @@
 
 // px past the frame on a right facing cell, the left facing draws it mirrored; hit effects
 // are particles (the user 2026-12-07), so the room holds blade and smear only: one 80 px cell
-// for every blade, sized for the largest level look (kb/design.txt blade room; Reach c l10 r22,
-// Boulderhead c and Well Chain c d17, agent/crew/weapon-look-4/sizes.txt), stored packed; the
-// old three's level 3 up facing swings reach 2 px over the frame; up at least 9 so a box down
-// to the cell's bottom keeps its feet within Size.feet_up (kb/blade-atlas.txt)
+// for every blade, sized for the largest level look (kb/design/weapons.txt blade room; Reach c l10
+// r22, Boulderhead c and Well Chain c d17), stored packed; the old three's level 3 up facing swings
+// reach 2 px over the frame; up at least 9 so a box down to the cell's bottom keeps its feet within
+// Size.feet_up (kb/blade-atlas.txt)
 pub const frame_px = 48;
 pub const left = 10;
 pub const right = 22;

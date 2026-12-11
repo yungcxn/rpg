@@ -8,8 +8,8 @@ const blob = @import("blob");
 
 pub const facings = [_][]const u8{ "right", "down", "up" };
 pub const max_frames = 5;
-/// a blade's level looks (kb/design.txt blade levels): each spec is rendered once a look; a look
-/// drawn the same as the first shares its boxes
+/// a blade's level looks (kb/design/weapons.txt blade levels): each spec is rendered once a look; a
+//look / drawn the same as the first shares its boxes
 pub const looks = 3;
 pub const Look = std.math.IntFittingRange(0, looks - 1);
 
@@ -100,7 +100,7 @@ pub const names = [_][]const u8{
 };
 
 /// a weapon swinging another's arcs: its names read the other's spec files, drawn in its look
-/// (the moon sword on Bridgebreaker's hand marks, kb/design.txt moon sword)
+/// (the moon sword on Bridgebreaker's hand marks, kb/design/weapons.txt moon sword)
 pub const Borrow = struct { weapon: []const u8, from: []const u8 };
 pub const borrows = [_]Borrow{.{ .weapon = "moon", .from = "bridgebreaker" }};
 

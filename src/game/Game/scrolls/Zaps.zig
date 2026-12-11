@@ -1,7 +1,7 @@
 //! the thunder scroll's charge at work: a charged mob zaps the nearest other mob in its reach
 
-// kb/design.txt magic: the stacks set how often and how far, only the zapped mob is hurt; each
-// zap leaves a lightning arc the view draws for a few ticks, re-forked as it flickers
+// kb/design/combat.txt magic: the stacks set how often and how far, only the zapped mob is hurt;
+// each zap leaves a lightning arc the view draws for a few ticks, re-forked as it flickers
 const std = @import("std");
 const Game = @import("../../Game.zig");
 const Hits = @import("../fight/Hits.zig");

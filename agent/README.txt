@@ -2,8 +2,13 @@ agent: project facts and index. How every session works: rules.txt (read it firs
 
 project:
 - 2d top down action rpg in zig (snes zelda base, souls-like combat, old world tech ruins
-  in a pastoral land). Performance and comptime are core goals. Design: kb/design.txt.
+  in a pastoral land). Performance and comptime are core goals. Design: kb/hard-rules.txt,
+  kb/design/.
 - zig 0.17.1 at ~/.local/share/zig/0.17.1, its lib/std is the api truth (kb/zig-0.17.txt).
+  An upgrade: the user picks stable or master (ziglang.org/download/index.json); install to
+  ~/.local/share/zig/<version>/, the PATH line in ~/.bashrc with the user's ok, zls to match;
+  fix errors a batch at a time against the new std source, leave deprecated aliases, run every
+  test (analysis is lazy) and the gates; findings to kb/zig-<version>.txt.
 - dependencies: vulkan, glfw, libc. Nothing else.
 - tool language for agent/tools: zig std only. Exceptions (the user): python for blender
   only (agent/workfiles/blender/, 2026-11-30); lean 4 core for proofs (proofs/, 2026-12-02).
@@ -16,7 +21,7 @@ project:
   it explains itself.
 
 layout (the code says the rest; each .zig opens with one //! line, textlint checks):
-- src/engine/: the reusable base for any 2d top down game (module engine, kb/design.txt
+- src/engine/: the reusable base for any 2d top down game (module engine, kb/design/dev.txt
   engine): the vulkan Renderer (Renderer/, its shaders/), frame.zig and input.zig (what the game
   hands it, what the window reports), cull.zig and daylight.zig, sheet/ (cells, strips),
   tiles/ (grid, band, sight), data/, audio/ (makers/: the live sound makers; the per tick sound
@@ -26,11 +31,11 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
 - src/game/: content and rules via @import("engine"); src/game/sim.zig is the headless
   part (module sim) the tests and the overworld tool build on. main.zig, sim.zig and the Game.zig
   hub stay at the top (a module imports only below its root's folder); every system lives in
-  its folder (kb/design.txt game folders): art at the bottom (sheet cells, palette, Dir),
+  its folder (kb/design/dev.txt game folders): art at the bottom (sheet cells, palette, Dir),
   then player fight entities world fx input audio ui (rank 1, agent/tools/layers.zig), the Game
   hub (its folders mirror the systems), then view (drawing) and dev on top.
   A system never imports Game or view; the overworld map imports only leaf kind files.
-- assets/: the game's sources, one place per asset (kb/design.txt game sources): the pngs are
+- assets/: the game's sources, one place per asset (kb/design/dev.txt game sources): the pngs are
   the drawn art. sheet.png, normals.png, elevation.png, menu.png; tools/derive.zig adds the art
   made from them or from code (afterimages, beam chunks, plateau elevation, flat normals of
   derived.txt, the card rows; those regions stay empty in the pngs, a drawn px fails the
@@ -124,7 +129,7 @@ Stop sends the agent back once per tree state when code changed and the gate has
 passed on it, and while a review page in agent/pages has no open.json entry (the user
 2026-12-05, pages were forgotten).
 
-tools (kb/design.txt agent/tools): the dev loop at the top (zig run agent/tools/<tool>.zig --
+tools (kb/design/dev.txt agent/tools): the dev loop at the top (zig run agent/tools/<tool>.zig --
 ..., test: zig test agent/tools/<tool>.zig; shell.zig the lib they share), the art in px/ (zig
 build px -- <cmd>), sound/ (refsound zig run, loud zig build loud).
 - decls: [--max-ms n] [--top n]: the rpg compile alone with --time-report (its own cache
@@ -136,7 +141,7 @@ build px -- <cmd>), sound/ (refsound zig run, loud zig build loud).
 - board: <dir>: serves a dir on 127.0.0.1:47320 (a path ending in / lists its subdirs; a
   post to <path>/answer appends to <path>/answers.txt); the hook runs it for agent/: the
   board and every review page (agent/pages/<dir>/, git ignored; playbooks/review.txt).
-  agent/board/index.html (127.0.0.1:47320/board/index.html): open.json top to bottom
+  agent/web/board.html (127.0.0.1:47320/web/board.html): open.json top to bottom
   in its file order as next, future work, postponed (a card per job with its subs, a color
   per state, review pages as links), then done.jsonl's newest lines; it only reads them. The
   SessionStart hook opens it once when it was down.
@@ -147,11 +152,11 @@ build px -- <cmd>), sound/ (refsound zig run, loud zig build loud).
   agent/reference/sounds.txt (committed), files agent/reference/sounds/ (ignored).
 - textlint: lines over 100 cols, markdown in agent docs, merge markers, the //! line of every
   .zig file; exit 1 on hits.
-- layers: src/game imports run one way by folder rank (kb/design.txt game folders); a gate
+- layers: src/game imports run one way by folder rank (kb/design/dev.txt game folders); a gate
   step, exit 1 on an import above its rank.
 - ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless]
   [--offscreen] [--size WxH] [--arg x] builds (zig build install), starts the game paused,
-  checks exit and validation log (playbooks/play-test.txt). --offscreen: the real gpu, no
+  checks exit and validation log (playbooks/ctl.txt). --offscreen: the real gpu, no
   window (RPG_OFFSCREEN: own images, no surface or swap chain).
   debug [on|off|all|actors|world]: the debug
   view (F3 in game; boxes, senses, states) for shots with boxes on (kb/debug-view.txt).
@@ -170,7 +175,7 @@ build px -- <cmd>), sound/ (refsound zig run, loud zig build loud).
   frame step of a cycle, min, median, max; pass or over (exit 1) against the median of the
   reference cycles (kb/churn-refs.txt; numbers kb/art-grading.txt; playbooks/art.txt motion).
   flora patch | spikes | bend | front: flower patches from the user's heads, tall plant cells,
-  as px grids (agent/workfiles/art/flora/recipe.txt builds every flora grid, sheet.txt places
+  as px grids (agent/workfiles/art/flora/patches/recipe.sh builds every flora grid, sheet.txt places
   them).
 - sound/loud (zig build loud -- <file.raw> <rate> <channels> [secs]): rms, peak, silence, lufs,
   clicks. listen (zig build listen [-- <dir>]): tools/listen/scenes/*.txt and the clip files
@@ -205,9 +210,9 @@ status (agent/):
 - drafts/: raw outputs of old jobs that open entries point at (textlint skips them).
 - scratch/ (temporary files), pages/ (review pages) and handoff.txt (rules.txt) are git ignored.
 
-playbooks: next (the self-planning loop), art (every visual, the critic role, guards),
-3d-pixel, pixel-art (sheet facts, normals, elevation), sound, verify (walks, lean,
-fuzz), ideas, play-test, zig-upgrade.
+playbooks: next (the self-planning loop), art (every visual and sound, the critic role,
+guards), 3d-pixel, pixel-art (sheet facts, normals, elevation), verify (walks, lean, fuzz),
+ctl (driving the live game), review (pages), ideas.
 
 kb: lean, design (the user's decisions, hard rules), directions, references (picks per asset from
 agent/reference, its catalog.txt per sheet), decided-against (ideas not picked), art-tools (used and

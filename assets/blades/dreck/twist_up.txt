@@ -1,4 +1,4 @@
-# hand tuned (not px bladespec), hands from the twist_up marks (blender player.py)
+# hand tuned (not px bladespec), hands from the twist_up marks (blender player/rig.py)
 # Dreck's twist (heavy): coiled, driven in, then sunk (shorter) and turned while it sticks
 size 48 48
 frame hand 27 31 ang -120 style dreck

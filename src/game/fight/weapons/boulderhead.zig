@@ -1,4 +1,5 @@
-//! Boulderhead, the maul (kb/design.txt Boulderhead moves): pendulum swings, crush, spin, drop
+//! Boulderhead, the maul: pendulum swings, crush, spin, drop
+// kb/design/weapons.txt Boulderhead moves
 
 const Class = @import("../combat.zig").Class;
 const Move = @import("../combat.zig").Move;

@@ -2,7 +2,7 @@ creatures: plans for the unbuilt mobs and art lessons (2026-12-03/04)
 
 Built (entities/mobs/kinds.zig holds hp, poise, attacks): grazer, crab, collie, banger, tripod.
 Unbuilt plans below: the mower bull (the user reworked it: a mower that strips the field's
-cover during the fight, kb/design.txt) and the pond pike. Ticks at 60 a second.
+cover during the fight, kb/design/world.txt) and the pond pike. Ticks at 60 a second.
 
 B mower bull and grazer herd (teaches roll timing against armor, crowds): 32x32 on the
 grazer rig scaled up, mower deck jaw, mossy seat hump, two headlamps. Charge: paws twice,

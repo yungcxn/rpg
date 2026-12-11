@@ -1,5 +1,5 @@
 pad: gamepad facts and whys (the numbers are src/game/input/pad.zig with its tests; the layout
-and its why: kb/design.txt pad)
+and its why: kb/design/ui.txt pad)
 
 glfw 3.4 (/usr/include/GLFW/glfw3.h, checked 2026-12-03):
 - glfwGetGamepadState: 15 buttons (A B X Y = cross circle square triangle, LB RB, BACK =

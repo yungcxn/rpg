@@ -169,8 +169,8 @@ pub const Motion = enum(u8) {
     sweep,
     stab,
     guard,
-    // the scrolls' read aloud (kb/design.txt magic round 3): the roll opened, read, flaring as the
-    // spell leaves it; the held charge reads on
+    // the scrolls' read aloud (kb/design/combat.txt magic round 3): the roll opened, read, flaring
+    // as the spell leaves it; the held charge reads on
     read_fire,
     read_thunder,
     read_fire_hold,
@@ -438,7 +438,7 @@ pub const riposte_heavies = 3;
 // the riposte's damage, the spell key links and armor on its blade moves; every move in use
 // checked (windows, costs, chain targets, poise), the finisher against the opener
 // the moon sword: Bridgebreaker's chain a quarter slower and 2 px shorter (broad, not long),
-// no armor and no guard break: its mist slows, not its hits (kb/design.txt moon sword)
+// no armor and no guard break: its mist slows, not its hits (kb/design/weapons.txt moon sword)
 const moon_pace = 1.25;
 const moon_shorter = 2;
 
@@ -607,7 +607,7 @@ const howl: Spec = .{
 
 // A Billion Volt, the thunder scroll: two forked bolts and a bigger one that jumps twice on the
 // attack key; heavy a called strike a beat after, held past `charge_full` the big strike
-// (kb/design.txt magic)
+// (kb/design/combat.txt magic)
 const thunder_spells = .{
     .light1 = fork1,
     .light2 = fork2,
@@ -652,7 +652,7 @@ const thunder_spells = .{
 };
 // Back To Ashes, the fire scroll: the attack key throws two small fireballs, held past
 // `charge_full` the inferno bomb; the heavy lights or puts out the fire circle round the player,
-// its mana drawn while it burns (kb/design.txt magic round 2)
+// its mana drawn while it burns (kb/design/combat.txt magic round 2)
 const fire_spells = .{
     .light1 = Spec{
         .windup = 8,
@@ -1217,7 +1217,7 @@ const wren = .{
 };
 
 // a press waits this long for its move to be able to start
-// Dreck, the never washed knife (kb/design.txt Dreck): the fastest lights and the shortest
+// Dreck, the never washed knife (kb/design/weapons.txt Dreck): the fastest lights and the shortest
 // reach. Three quick stabs and a backhand rip; light still held after the rip keeps stabbing
 // (a stab every 6 ticks, `flurry_stamina` each) until the bar runs dry; the heavy stab sticks
 // in a struck mob up to `rip_window` ticks, a heavy press rips it out; the second heavy drags
@@ -1312,7 +1312,7 @@ const dreck = .{
     },
 };
 
-// Fallow, the scythe (kb/design.txt Fallow): the reaper. Low wide reaps (the widest sweep,
+// Fallow, the scythe (kb/design/weapons.txt Fallow): the reaper. Low wide reaps (the widest sweep,
 // short reach), the hook last (the tip reaches, the drag is Game/weapons/Fallow.zig); the heavy is
 // the reaping dash, the whole player carried along the facing with the blade out, the second
 // heavy dashes back, the charged one long and spinning

@@ -4,7 +4,7 @@ taste.txt). Look h with the red collar, the cold materials (vampire_cold_*, the 
 round g1 (2026-12-06, lane vampire-game, page ~/Documents/rpg-review/2026-12-06-vampire-game):
   the change in and out, body frames facing down, 4 frames at 10 ticks (the 40 tick change of
   kb/morph-detail.txt), 32x48 cells on grass. Method: KITS_VLOOK=cold blender export of
-  agent/workfiles/blender/vampire_game.py (kits_vampire.py's rig, vampire.py's idle, walk, flare per
+  agent/workfiles/blender/vampire/game.py (vampire/kits.py's rig, vampire/rig.py's idle, walk, flare per
   facing plus the hunch facing down), px raster cell 32 48 with the face pasted at the face
   mark (anchor 3 1.4); faces for the page in the job dir: eyes dark (brows, hollows, lips of
   face_down.txt, the eye px left 3d) before the eyes light, one red px eye after (design.txt:

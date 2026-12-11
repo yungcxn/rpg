@@ -1,5 +1,5 @@
 # the wolf's claws facing right (left is the mirror): the paw comes down in front of the
-# snout, three arcs (paws: wolf.py marks). wind up (empty: the howl and the charge hold it),
+# snout, three arcs (paws: wolf/rig.py marks). wind up (empty: the howl and the charge hold it),
 # rake, contact, fading, recover (empty); every wolf move shows this block. put at tile 104,128
 size 48 48
 frame
