@@ -1,16 +1,14 @@
-//! a sparse side table for the few mobs of one kind: a row each, found by mob index
+//! a sparse side table for the few entries of one kind in a table: a row each, found by index
 
-const types = @import("types.zig");
-
-pub fn Slots(comptime Row: type) type {
+pub fn Slots(comptime Row: type, comptime capacity: usize) type {
     return struct {
         const Self = @This();
         const no_slot = 255;
         const none: Row = .{};
 
         n: u8 = 0,
-        rows: [types.max]Row = @splat(.{}),
-        slot: [types.max]u8 = @splat(no_slot),
+        rows: [capacity]Row = @splat(.{}),
+        slot: [capacity]u8 = @splat(no_slot),
 
         pub fn add(s: *Self, i: usize) void {
             s.slot[i] = s.n;

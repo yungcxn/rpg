@@ -5,7 +5,7 @@ const sfx = @import("../audio/sfx.zig");
 const mobs_mod = @import("../entities/mobs/Mobs.zig");
 const sounds = @import("../entities/mobs/cues.zig");
 const tripod = @import("../entities/mobs/tripod.zig");
-const sight = @import("../entities/mobs/sight.zig");
+const sight = @import("../land/world/grid.zig").sight;
 const world_mod = @import("../land/world.zig");
 const Game = @import("../Game.zig");
 const max_view = @import("engine").frame.max_view;
@@ -50,7 +50,7 @@ pub fn step(self: *Game) void {
     self.mobs.quiet = h < banger_from or h >= banger_until;
     self.mobs.track(me);
     const view = [2]f32{ max_view[0], max_view[1] };
-    self.mobs.band = mobs_mod.Band.of_view(world_mod.camera(me, view), view);
+    self.mobs.band = .of_view(world_mod.camera(me, view), view, mobs_mod.band_padding_px);
     var fenced: world_mod.Solid = undefined;
     const solid = if (self.hedge.holding()) blk: {
         fenced = self.solid;

@@ -311,7 +311,7 @@ fn collapse(self: *Game, i: usize) void {
 }
 
 test "exhaustive: guard break: only a class's heavies into a tuck or brace break the bar" {
-    try @import("../dev/exhaustive.zig").optimized_only();
+    try @import("engine").exhaustive.optimized_only();
     var g = Game.init_plain(&world_mod.overworld);
     g.mobs = .init(g.world.mob_homes[0..1], &.{.crab});
     const holds = g.mobs.row(0).guard.?.holds;

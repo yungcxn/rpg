@@ -21,8 +21,8 @@ const palette = @import("palette");
 pub const chunk = @import("chunk.zig");
 
 const sheet_file = @import("sheet.zig");
-const cell_file = @import("cell.zig");
-const strip_file = @import("strip.zig");
+const cell_file = @import("engine").cell;
+const strip_file = @import("engine").strip;
 const ground_file = @import("ground.zig");
 const bodies_file = @import("bodies.zig");
 const wolf_file = @import("wolf.zig");

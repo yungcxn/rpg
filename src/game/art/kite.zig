@@ -1,7 +1,7 @@
 //! sheet cells of the kite and its reel (workfiles art/kite/sheet.txt): 32 px cells, root at 16,27
 
 const std = @import("std");
-const strip_file = @import("strip.zig");
+const strip_file = @import("engine").strip;
 
 const Dir = strip_file.Dir;
 const Strip = strip_file.Strip;

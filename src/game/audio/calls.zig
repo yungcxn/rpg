@@ -829,7 +829,7 @@ const all = [_]*const Call{
 };
 
 test "exhaustive: every live call is click free, ends, under clipping, near and far" {
-    try @import("../dev/exhaustive.zig").optimized_only();
+    try @import("engine").exhaustive.optimized_only();
     const std = @import("std");
     const rate = engine.synth.rate;
     const seconds = 90;

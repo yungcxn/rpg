@@ -227,7 +227,7 @@ pub const Motion = enum(u8) {
     punch,
 };
 
-pub const Smear = @import("../art/strip.zig").Smear;
+pub const Smear = @import("engine").strip.Smear;
 
 // FIXME: 33 fields every move of every class pays for (19 classes x 31 moves), many a single
 // class's niche: walk and area (Well Chain), stick and held (Dreck), lance (cyborg), hop,

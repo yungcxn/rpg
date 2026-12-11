@@ -6,7 +6,7 @@ const calls = @import("../calls.zig");
 const sfx = @import("../sfx.zig");
 const ambience = @import("../ambience.zig");
 const probe = @import("probe.zig");
-const roll = @import("roll.zig");
+const roll = @import("engine").roll;
 
 const call = engine.call;
 const Mixer = engine.Mixer;
@@ -127,7 +127,7 @@ const near_within_lu = 1.0;
 const farthest_under_lu = 3.0;
 
 test "exhaustive: relics: within 1 lu of the baked sounds near, quieter every tile away" {
-    try @import("../../dev/exhaustive.zig").optimized_only();
+    try @import("engine").exhaustive.optimized_only();
     const t = std.testing;
     for ([_]RelicSound{ .ping, .creak }) |s| {
         const old = try takes_lufs(s, 0, false);

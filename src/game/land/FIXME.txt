@@ -6,5 +6,3 @@ FIXME: Drift/ is a folder holding only tests.zig: test_drift.zig beside Drift.zi
 test_clouds.zig once the clouds have one name: Drift here, Clouds in Game/), the folder goes
 FIXME: particles.zig is the whole game's fx pool (a fight's sparks and chips as much as the
 weather's drops): it belongs where every system can reach it under that name, not in land/
-FIXME: Band.zig (the loaded band around the view) is read by entities/mobs/ and Game/Mobs.zig,
-nothing in land/: beside the mobs it gates, or with the camera in world.zig

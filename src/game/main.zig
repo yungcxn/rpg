@@ -1,6 +1,6 @@
 //! the game binary: window, loop, input sampling and the control socket
 // FIXME: half the file (golden check, bless, capture, replay, ppm shots: lines ~33 to 235) is
-// the golden harness, not the loop the //! line names; dev/golden.zig already holds its pixel
+// the golden harness, not the loop the //! line names; engine golden.zig already holds its pixel
 // half (to_rgba, compare, diff): move it all there, main keeps the loop and the ctl dispatch
 
 const std = @import("std");
@@ -16,7 +16,7 @@ const pad = sim.pad;
 const control = sim.control;
 const Renderer = engine.Renderer;
 const png = @import("png");
-const golden = @import("dev/golden.zig");
+const golden = @import("engine").golden;
 
 const Options = struct {
     ctl: []const u8 = "",

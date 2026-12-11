@@ -4,7 +4,7 @@
 // tests/explore/perks.zig so every walk lives in one folder
 
 const std = @import("std");
-const exhaustive = @import("../dev/exhaustive.zig");
+const exhaustive = @import("engine").exhaustive;
 const art = @import("../art/art.zig");
 const Cards = @import("../player/cards.zig");
 const Player = @import("../player/Player.zig");

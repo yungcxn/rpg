@@ -154,8 +154,6 @@ const dead_on = 0.25;
 const dead_off = 0.18;
 const dir_on = 0.42;
 const dir_off = 0.34;
-const trigger_on = 0.4;
-const trigger_off = 0.25;
 pub const run_ticks = 20;
 pub const roll_ticks = 16;
 
@@ -180,8 +178,8 @@ pub const Reader = struct {
             return .empty;
         };
         self.read_stick(p.axes.get(.lx), p.axes.get(.ly));
-        self.l2 = trigger(self.l2, p.axes.get(.l2));
-        self.r2 = trigger(self.r2, p.axes.get(.r2));
+        self.l2 = engine_input.trigger(self.l2, p.axes.get(.l2));
+        self.r2 = engine_input.trigger(self.r2, p.axes.get(.r2));
         const down = self.controls(p);
         if (self.fresh) self.spent = down;
         if (ctx != self.ctx_was) {
@@ -244,10 +242,6 @@ pub const Reader = struct {
     }
 };
 
-fn trigger(on: bool, travel: f32) bool {
-    return travel >= @as(f32, if (on) trigger_off else trigger_on);
-}
-
 pub const Tap = enum { none, roll, run, back };
 
 pub fn Circle(comptime hold: u16, comptime pulse: u16) type {
@@ -306,19 +300,6 @@ pub fn Circle(comptime hold: u16, comptime pulse: u16) type {
 
 const testing = std.testing;
 
-pub fn pad_of(buttons: []const engine_input.PadButton) Pad {
-    var p: Pad = .{};
-    for (buttons) |b| p.buttons.insert(b);
-    return p;
-}
-
-fn tilt(x: f32, y: f32) Pad {
-    var p: Pad = .{};
-    p.axes.set(.lx, x);
-    p.axes.set(.ly, y);
-    return p;
-}
-
 pub fn plugged(ctx: Context) Reader {
     var r: Reader = .{};
     _ = r.sample(.{}, ctx, .empty);
@@ -341,7 +322,7 @@ test "the layout: each control's action in the world, the d-pad and circle in wi
     };
     for (cases) |c| {
         var r = plugged(c[1]);
-        const got = r.sample(pad_of(&.{c[0]}), c[1], .empty);
+        const got = r.sample(Pad.of(&.{c[0]}), c[1], .empty);
         const want: Actions = if (c[2]) |a| .initOne(a) else .empty;
         try testing.expect(got.eql(want));
     }
@@ -378,7 +359,7 @@ test "plugged in holding something (an unmapped trigger reads half pulled): noth
     try testing.expectEqual(Device.keys, r.device);
     try testing.expect(r.sample(half, .world, .initOne(.heavy)).eql(.empty));
     r = .{};
-    const x = pad_of(&.{.cross});
+    const x = Pad.of(&.{.cross});
     try testing.expect(r.sample(x, .world, .empty).eql(.empty));
     try testing.expect(r.sample(x, .world, .empty).eql(.empty));
     try testing.expect(r.sample(.{}, .world, .empty).eql(.empty));
@@ -387,7 +368,7 @@ test "plugged in holding something (an unmapped trigger reads half pulled): noth
 
 test "a control held across a context change that gives it another action waits" {
     var r = plugged(.bag);
-    const dd = pad_of(&.{.dpad_left});
+    const dd = Pad.of(&.{.dpad_left});
     try testing.expect(r.sample(dd, .bag, .empty).eql(.initOne(.left)));
     try testing.expect(r.sample(dd, .world, .empty).eql(.empty));
     try testing.expect(r.sample(.{}, .world, .empty).eql(.empty));
@@ -395,12 +376,12 @@ test "a control held across a context change that gives it another action waits"
     r = plugged(.world);
     try testing.expect(r.sample(dd, .bag, .empty).eql(.initOne(.left)));
     r = plugged(.world);
-    const x = pad_of(&.{.cross});
+    const x = Pad.of(&.{.cross});
     _ = r.sample(x, .world, .empty);
     try testing.expect(r.sample(x, .bag, .empty).eql(.initOne(.interact)));
     r = plugged(.world);
-    _ = r.sample(tilt(1, 0), .world, .empty);
-    try testing.expect(r.sample(tilt(1, 0), .menu, .empty).eql(.initOne(.right)));
+    _ = r.sample(Pad.tilted(1, 0), .world, .empty);
+    try testing.expect(r.sample(Pad.tilted(1, 0), .menu, .empty).eql(.initOne(.right)));
 }
 
 test "the stick: nothing at rest or drifting, 8 directions, no flicker on a border" {
@@ -408,19 +389,19 @@ test "the stick: nothing at rest or drifting, 8 directions, no flicker on a bord
     for (0..200) |i| {
         const a: f32 = @floatFromInt(i);
         const len = 0.24 * @abs(@sin(a * 0.37));
-        const got = r.sample(tilt(len * @cos(a), len * @sin(a)), .world, .empty);
+        const got = r.sample(Pad.tilted(len * @cos(a), len * @sin(a)), .world, .empty);
         try testing.expect(got.eql(.empty));
     }
     const lens = [_]f32{ 0.3, 0.2, 0.18, 0.17, 0.2, 0.25 };
     const on = [_]bool{ true, true, true, false, false, true };
     for (lens, on) |len, o| {
-        try testing.expectEqual(o, r.sample(tilt(len, 0), .world, .empty).contains(.right));
+        try testing.expectEqual(o, r.sample(Pad.tilted(len, 0), .world, .empty).contains(.right));
     }
     r = plugged(.world);
     for (0..720) |i| {
         const deg = @as(f32, @floatFromInt(i)) * 0.5;
         const a = std.math.degreesToRadians(deg);
-        const got = r.sample(tilt(@cos(a), @sin(a)), .world, .empty);
+        const got = r.sample(Pad.tilted(@cos(a), @sin(a)), .world, .empty);
         try testing.expect(got.count() == 1 or got.count() == 2);
         try testing.expect(!(got.contains(.left) and got.contains(.right)));
         try testing.expect(!(got.contains(.up) and got.contains(.down)));
@@ -429,16 +410,16 @@ test "the stick: nothing at rest or drifting, 8 directions, no flicker on a bord
         const border = 22.5 + 45 * @as(f32, @floatFromInt(k));
         r = plugged(.world);
         const a0 = std.math.degreesToRadians(border - 2);
-        const first = r.sample(tilt(@cos(a0), @sin(a0)), .world, .empty);
+        const first = r.sample(Pad.tilted(@cos(a0), @sin(a0)), .world, .empty);
         try testing.expect(first.count() > 0);
         for (0..40) |i| {
             const off: f32 = if (i % 2 == 0) 2 else -2;
             const a = std.math.degreesToRadians(border + off);
-            try testing.expect(r.sample(tilt(@cos(a), @sin(a)), .world, .empty).eql(first));
+            try testing.expect(r.sample(Pad.tilted(@cos(a), @sin(a)), .world, .empty).eql(first));
         }
     }
     r = plugged(.world);
-    try testing.expect(r.sample(tilt(0, -1), .world, .empty).eql(.initOne(.up)));
+    try testing.expect(r.sample(Pad.tilted(0, -1), .world, .empty).eql(.initOne(.up)));
 }
 
 fn circle_spec(held: []const bool, ctx: []const Context, i: usize, hold: u16, pulse: u16) Tap {
@@ -477,7 +458,7 @@ fn walk(c: Small, held: *[spec_len]bool, ctx: *[spec_len]Context, n: usize) !voi
 }
 
 test "exhaustive: circle: tap and hold against the spec, every sequence of 8 samples" {
-    try @import("../dev/exhaustive.zig").optimized_only();
+    try @import("engine").exhaustive.optimized_only();
     var held: [spec_len]bool = undefined;
     var ctx: [spec_len]Context = undefined;
     try walk(.{}, &held, &ctx, 0);
@@ -502,15 +483,15 @@ test "the last device used: the newest press, a pad pulled out gives the keys ba
     try testing.expectEqual(Device.keys, r.device);
     _ = r.sample(.{}, .world, .empty);
     try testing.expectEqual(Device.keys, r.device);
-    _ = r.sample(pad_of(&.{.cross}), .world, .empty);
+    _ = r.sample(Pad.of(&.{.cross}), .world, .empty);
     try testing.expectEqual(Device.pad, r.device);
-    _ = r.sample(pad_of(&.{.cross}), .world, w);
+    _ = r.sample(Pad.of(&.{.cross}), .world, w);
     try testing.expectEqual(Device.keys, r.device);
-    _ = r.sample(pad_of(&.{.cross}), .world, w);
+    _ = r.sample(Pad.of(&.{.cross}), .world, w);
     try testing.expectEqual(Device.keys, r.device);
-    _ = r.sample(tilt(1, 0), .world, w);
+    _ = r.sample(Pad.tilted(1, 0), .world, w);
     try testing.expectEqual(Device.pad, r.device);
-    _ = r.sample(pad_of(&.{.square}), .world, w.unionWith(.initOne(.run)));
+    _ = r.sample(Pad.of(&.{.square}), .world, w.unionWith(.initOne(.run)));
     try testing.expectEqual(Device.pad, r.device);
     _ = r.sample(null, .world, .empty);
     try testing.expectEqual(Device.keys, r.device);
@@ -525,7 +506,7 @@ test "hot plug: a fake pad pulled mid press and plugged back sets off nothing st
             return self.frames[self.i];
         }
     };
-    const c = pad_of(&.{.circle});
+    const c = Pad.of(&.{.circle});
     var src: Source = .{ .frames = &.{ .{}, c, c, null, null, .{}, c, .{}, c, c, null } };
     var r: Reader = .{};
     var rolls: usize = 0;

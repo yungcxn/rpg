@@ -196,10 +196,10 @@
         {
           "id": "cx-st-engine-game",
           "title": "engine or game: move what a 2d top down game base needs into src/engine (short pass)",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "the user 2026-12-11: engine is the reusable game base, not only platform code; quick",
-            "list game files that hold no content or rule of this game (vec went in cx-st-mobs)"
+            "A and B built; C: lighting and pad here, the big three as cx-engine-* subjobs"
           ]
         },
         {
@@ -256,6 +256,30 @@
           "state": "ready",
           "notes": [
             "after the scan split into region subs of ~300 min each by the FIXME count"
+          ]
+        },
+        {
+          "id": "cx-engine-particles",
+          "title": "engine particle pool generic over kinds; game keeps kinds, cells, blade hit picks",
+          "state": "ready",
+          "notes": [
+            "~4 h (q and a 2026-12-11); goldens must not move"
+          ]
+        },
+        {
+          "id": "cx-engine-text",
+          "title": "engine text layout and fit over a font type; game keeps the font blob and markup styles",
+          "state": "ready",
+          "notes": [
+            "~3 h: ui/text.zig, ui/fit.zig, view/scene/ink.zig"
+          ]
+        },
+        {
+          "id": "cx-engine-main",
+          "title": "engine loop scaffold (window, frame, replay, golden, ctl wiring) out of main.zig",
+          "state": "ready",
+          "notes": [
+            "~2 h: main() is 200 lines of window, replay, golden and ctl wiring"
           ]
         },
         {

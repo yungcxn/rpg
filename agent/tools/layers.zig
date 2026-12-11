@@ -22,10 +22,10 @@ const ranks = [_]struct { []const u8, u8 }{
     .{ "sim.zig", 4 },
 };
 
-// FIXME: the exemptions hide two misplaced files: a leaf every rank calls is rank 0 by nature;
-// move exhaustive.zig and perf.zig out of dev/ (rank 3) to a rank 0 folder and drop the list
-// leaves every layer may call: the exhaustive walks' optimized only guard, the perf laps
-const anyone = [_][]const u8{ "dev/exhaustive.zig", "dev/perf.zig" };
+// FIXME: the exemption hides a misplaced file: a leaf every rank calls is rank 0 by nature;
+// move perf.zig's laps out of dev/ (rank 3), its timer into the engine, and drop the list
+// the leaf every layer may call: the perf laps
+const anyone = [_][]const u8{"dev/perf.zig"};
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
@@ -93,7 +93,7 @@ test "ranks: a system may import art and its peers, never Game or view" {
     try t.expectEqual(@as(usize, 0), try check(t.allocator, &w.writer, "player/items.zig", ok));
     const up = "const g = @import(\"../Game.zig\");\nconst s = @import(\"../view/scene.zig\");";
     try t.expectEqual(@as(usize, 2), try check(t.allocator, &w.writer, "player/items.zig", up));
-    const leaf = "const e = @import(\"../dev/exhaustive.zig\");";
+    const leaf = "const e = @import(\"../dev/perf.zig\");";
     try t.expectEqual(@as(usize, 0), try check(t.allocator, &w.writer, "player/pad.zig", leaf));
     try t.expectEqual(@as(usize, 0), try check(t.allocator, &w.writer, "Game/Hits.zig", ok));
     const base = "const c = @import(\"../fight/combat.zig\");";

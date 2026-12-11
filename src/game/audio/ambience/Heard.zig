@@ -3,7 +3,7 @@
 const std = @import("std");
 const call = @import("engine").call;
 const sfx = @import("../sfx.zig");
-const roll = @import("roll.zig");
+const roll = @import("engine").roll;
 const ambience = @import("../ambience.zig");
 
 const Heard = @This();

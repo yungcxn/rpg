@@ -8,8 +8,8 @@ about 5 s). 2026-12-06: cold 102 s, one line edit 94 s, map.zig edit 94 s. A stu
 a thing and still compiled gives its share by subtraction.
 
 built (lane comptime; compile 104 s before, 93 to 97 s after: noise, under the 5 % bar):
-- entities/mobs/Slots.zig: Slots(Row) generic sparse side table (n, rows, slot, add, has, at, of,
-  used) for Herd (six parallel arrays became one Row) and Tripods. Blasters keeps its own.
+- engine data/Slots.zig: Slots(Row, capacity) generic sparse side table (n, rows, slot, add, has,
+  at, of, used) for Herd (six parallel arrays became one Row) and Tripods. Blasters keeps its own.
 - view/scene/frames.zig feet_cells: one comptime helper for the four on_feet blocks of the sprite
   top-ink scan.
 - tests restating data became comptime asserts (fail every compile, not only the gate): Form

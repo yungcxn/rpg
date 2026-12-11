@@ -444,7 +444,7 @@ pub fn build(b: *std.Build) void {
         const explore = b.addTest(.{ .root_module = explore_mod, .filters = filters });
         test_step.dependOn(&b.addRunArtifact(explore).step);
     }
-    // the exhaustive walks (src/game/dev/exhaustive.zig, tests named "exhaustive: ") in release
+    // the exhaustive walks (src/engine/dev/exhaustive.zig, tests named "exhaustive: ") in release
     // safe beside the debug build: minutes in debug, seconds optimized; filtered, as llvm
     // crashes on some other sim test optimized (2026-12-07)
     const sim_safe = b.createModule(.{

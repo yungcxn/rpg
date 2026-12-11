@@ -125,7 +125,7 @@ pub fn cut(game: *Game, i: usize, from: [2]f32, back: bool) void {
     game.play_at(.shears_grip, at);
 }
 
-// FIXME: Dir's opposite, written again in view/scene.zig: a Dir method in art/strip.zig
+// FIXME: Dir's opposite, written again in view/scene.zig: a Dir method in engine sheet/strip.zig
 fn turned(d: Dir) Dir {
     return switch (d) {
         .down => .up,

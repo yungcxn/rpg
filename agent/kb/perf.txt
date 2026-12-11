@@ -221,7 +221,7 @@ compile loop, 2026-12-06 map-native (zig 0.17.1, a7b4b8f, 20 cpus, other lanes r
 gate, 2026-12-07 (main, 20 cpus, quiet): zig build install test took 575-707 s since the weapon
 classes went 3 -> 7: the run of the game's 584 debug tests was 716 s, of it 665 s one test (the
 bag's right row walked through every order, 9! with two scrolls) and 18 s its consumables walk.
-Exhaustive walks now skip in debug (src/game/dev/exhaustive.zig) and run in a release safe build
+Exhaustive walks now skip in debug (src/engine/dev/exhaustive.zig) and run in a release safe build
 filtered to tests named "exhaustive: " (14 s; an unfiltered optimized sim test build crashes
 llvm with SEGV, safe and fast alike). After: build + tests 66 s (the explorer's 52 s run the
 long pole), the whole gate --gpu 127 s (cards.txt 55 s the slowest live run). Time a test

@@ -4,7 +4,7 @@ const art = @import("../../art/art.zig");
 const Game = @import("../../Game.zig");
 const View = @import("View.zig");
 const lighting = @import("../../land/lighting.zig");
-const cull = @import("cull.zig");
+const cull = @import("engine").cull;
 
 pub const max_fireflies = 8;
 

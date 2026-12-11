@@ -2,7 +2,7 @@
 
 const std = @import("std");
 
-const cell_file = @import("cell.zig");
+const cell_file = @import("engine").cell;
 const stamps_file = @import("stamps.zig");
 
 const cell = cell_file.cell;
