@@ -13,7 +13,7 @@ works:
   .dim = .@"2d", .depth = .not_depth, .access = .unknown, .arrayed = false,
   .multisampled = false } }) in addrspace(.constant) with a descriptor decoration.
   Fetch with inline asm OpLoad + OpImageFetch %R %img %p Lod %lod (see
-  src/engine/renderers/vk/spirv/fetch.zig). Descriptor type SAMPLED_IMAGE, no sampler.
+  src/engine/Renderer/shaders/fetch.zig). Descriptor type SAMPLED_IMAGE, no sampler.
 - Flat inputs: .decoration = .{ .flat = <location> }.
 
 does not work:

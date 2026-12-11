@@ -97,7 +97,7 @@ normals and height (assets/normals.png):
 - Paint assets/normals.png (same size and layout as the sheet) to override pixels:
   rgb is a normal map color ((n + 1) / 2 * 255, x right, y down, z toward the viewer; flat
   is 128 128 255), alpha sets the height (85 = 1, 170 = 2, 255 = 3; any alpha > 0 overrides).
-  Normals snap to the 17 direction normal palette (spirv/normals.zig).
+  Normals snap to the 17 direction normal palette (engine Renderer/shaders/normals.zig).
 - Light respects the art: light comes from the lights, the painted shading stays; normals
   only brighten or darken a light by at most 1.6x / 0.35x. Height decides shadows: a pixel
   is shadowed when a taller pixel lies between it and a light (up to 12 art px).

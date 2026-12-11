@@ -3,7 +3,7 @@
 const std = @import("std");
 const engine = @import("engine");
 
-const Cell = engine.Renderer.Cell;
+const Cell = engine.frame.Cell;
 
 pub const Dir = enum(u2) { down, up, right, left };
 

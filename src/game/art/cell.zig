@@ -2,11 +2,10 @@
 
 const std = @import("std");
 const engine = @import("engine");
-const Renderer = engine.Renderer;
 
-const Cell = Renderer.Cell;
-const Size = Renderer.Size;
-const Sprite = Renderer.Sprite;
+const Cell = engine.frame.Cell;
+const Size = engine.frame.Size;
+const Sprite = engine.frame.Sprite;
 
 pub fn cell(tx: u8, ty: u8) u32 {
     return @bitCast(Cell{ .tx = tx, .ty = ty });
@@ -43,7 +42,7 @@ pub fn shimmering(cell_bits: u32) u32 {
 }
 
 pub fn sprite(x: f32, y: f32, c: u32, w: u8, h: u8) Sprite {
-    std.debug.assert(w <= Renderer.max_sprite_tiles and h <= Renderer.max_sprite_tiles);
+    std.debug.assert(w <= engine.frame.max_sprite_tiles and h <= engine.frame.max_sprite_tiles);
     const size: Size = .{ .w = @intCast(w), .h = @intCast(h) };
     return .{ .x = x, .y = y, .cell = c, .size = @bitCast(size) };
 }
@@ -87,8 +86,8 @@ pub fn hud(x: f32, y: f32, c: u32) Sprite {
 // the whole menu atlas as one unlit screen sprite, its top left at screen x, y
 pub fn menu_atlas(x: f32, y: f32, w_px: u32, h_px: u32) Sprite {
     const size: Size = .{
-        .w = @intCast(w_px / Renderer.tile_px),
-        .h = @intCast(h_px / Renderer.tile_px),
+        .w = @intCast(w_px / engine.frame.tile_px),
+        .h = @intCast(h_px / engine.frame.tile_px),
         .screen = true,
         .menu = true,
     };
@@ -96,6 +95,6 @@ pub fn menu_atlas(x: f32, y: f32, w_px: u32, h_px: u32) Sprite {
 }
 
 pub fn block(x: f32, y: f32, w: u12, h: u12, top: u8) Sprite {
-    const b: Renderer.Block = .{ .w = w, .h = h, .top = top };
+    const b: engine.frame.Block = .{ .w = w, .h = h, .top = top };
     return .{ .x = x, .y = y, .cell = @bitCast(b), .size = @bitCast(Size{ .block = true }) };
 }

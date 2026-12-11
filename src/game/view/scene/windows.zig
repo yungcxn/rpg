@@ -36,7 +36,7 @@ const talk_text_dy = inset + 1;
 
 pub const talk_w = 316;
 const talk_edge = 2;
-const min_view_h = @import("engine").Renderer.min_view_h;
+const min_view_h = @import("engine").frame.min_view_h;
 const tab_overhang = art.plate.tab_h;
 
 pub const talk_size: ui.Size = .{ .w = talk_w, .h = plate.even(talk_text_dy + (dialogue.rows - 1) *

@@ -76,7 +76,7 @@ pub const Face = struct {
     back: bool = false,
 };
 
-const tile_px = engine.Renderer.tile_px;
+const tile_px = engine.frame.tile_px;
 pub const cell_px = [2]u8{ cell_w * tile_px, cell_h * tile_px };
 // the face's rows in the cell
 const face_rows = [2]u8{ 24, 34 };
@@ -111,7 +111,7 @@ fn part_of(local_tx: u8) ?Part {
 
 // the face of a drawn look cell; null for any other cell (the change, other forms)
 pub fn face_of(cell_bits: u32) ?Face {
-    const c: engine.Renderer.Cell = @bitCast(cell_bits);
+    const c: engine.frame.Cell = @bitCast(cell_bits);
     if (c.ty != band_row or c.tx >= 3 * facing_tiles) return null;
     const local = c.tx % facing_tiles;
     const part = part_of(local) orelse return null;
@@ -243,7 +243,7 @@ test "every look frame facing down or sideways has its pink eyes, the flash none
     try t.expectEqual(face_of(cell(look.idle.get(.down), 1)).?.mid, up.mid);
     try t.expectEqual(@as(u2, 0), up.eye_count);
     try t.expectEqual(@as(?Face, null), face_of(strip_file.strip_cell(morph, 0)));
-    const Cell = engine.Renderer.Cell;
+    const Cell = engine.frame.Cell;
     try t.expectEqual(@as(?Face, null), face_of(@bitCast(Cell{ .tx = 0, .ty = band_row + 1 })));
     try t.expectEqual(@as(?Face, null), face_of(@bitCast(Cell{ .tx = 22, .ty = band_row })));
     try t.expectEqual(@as(?Face, null), face_of(@bitCast(Cell{ .tx = 1, .ty = band_row })));

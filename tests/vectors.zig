@@ -380,8 +380,8 @@ test "Knock.step, travelled and slam_tick match the proven lean model of the rol
     try std.testing.expect(n >= 500);
 }
 
-test "Renderer.fit matches the proven lean model of the view fit" {
-    const fit = @import("engine").Renderer.fit;
+test "frame.fit matches the proven lean model of the view fit" {
+    const fit = @import("engine").frame.fit;
     var lines = std.mem.splitScalar(u8, view_cases, '\n');
     _ = lines.next().?;
     var n: usize = 0;

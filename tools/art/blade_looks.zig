@@ -1153,7 +1153,7 @@ fn fire_hilt(uu: f32, v: f32, _: Shade) Color {
     return if (v >= -2.5 and v <= 1.5) u_ else none;
 }
 
-// FIXME: another hand rolled hash (engine util/rng.zig FIXME: the one hash)
+// FIXME: another hand rolled hash (engine math/rng.zig FIXME: the one hash)
 fn hash(x: i32, yy: i32) u32 {
     var h: u32 = @bitCast(x *% 73856093 ^ yy *% 19349663);
     h ^= h >> 13;

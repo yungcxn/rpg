@@ -16,8 +16,11 @@ project:
   it explains itself.
 
 layout (the code says the rest; each .zig opens with one //! line, linecap checks):
-- src/engine/: reusable systems, module engine (renderer vk + spirv shaders, audio).
-  Never imports game code (zig rejects imports outside a module root).
+- src/engine/: reusable systems, module engine: the vulkan Renderer (Renderer/, its shaders/),
+  frame.zig and input.zig (what the game hands it, what the window reports), audio/ (makers/:
+  the live sound makers), dev/ (captures, perf, meter: what only checks), math/. Never imports
+  game code (zig rejects imports outside a module root); the math the shaders share with the
+  cpu (wind, sun, normals) stays in shaders/, as a shader's module root is its own folder.
 - src/game/: content and rules via @import("engine"); src/game/sim.zig is the headless
   part (module sim) the tests and the world tool build on. main.zig, sim.zig and the Game.zig
   hub stay at the top (a module imports only below its root's folder); every system lives in

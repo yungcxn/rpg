@@ -2,10 +2,10 @@
 
 const std = @import("std");
 const c = @import("c_vk_glfw");
-const util = @import("util.zig");
-const require_success = util.require_success;
-const ZVkError = util.ZVkError;
-const L = @import("spirv/layout.zig");
+const vk_result = @import("result.zig");
+const require_success = vk_result.require_success;
+const Error = vk_result.Error;
+const L = @import("shaders/layout.zig");
 const Command = @import("Command.zig");
 
 // FIXME: each of the three pipelines makes its own pipeline layout from the same set layout and
@@ -27,7 +27,7 @@ pub fn init(
     vert_spv: []const u8,
     frag_spv: []const u8,
     blend: Blend,
-) ZVkError!@This() {
+) Error!@This() {
     const vert_module = try create_shader_mod(device, vert_spv);
     defer c.vkDestroyShaderModule(device, vert_module, null);
     const frag_module = try create_shader_mod(device, frag_spv);
@@ -58,7 +58,7 @@ pub fn init(
         .sType = c.VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO,
     };
 
-    const in_asm = c.VkPipelineInputAssemblyStateCreateInfo{
+    const input_assembly = c.VkPipelineInputAssemblyStateCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO,
         .topology = c.VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST,
         .primitiveRestartEnable = c.VK_FALSE,
@@ -152,13 +152,13 @@ pub fn init(
         .pColorAttachmentFormats = formats.ptr,
     };
 
-    const pipeline_ci = c.VkGraphicsPipelineCreateInfo{
+    const pipeline_info = c.VkGraphicsPipelineCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
         .pNext = &pipeline_render_ci,
         .stageCount = @intCast(shader_stages.len),
         .pStages = &shader_stages,
         .pVertexInputState = &vertex_ii,
-        .pInputAssemblyState = &in_asm,
+        .pInputAssemblyState = &input_assembly,
         .pViewportState = &viewport_state,
         .pRasterizationState = &rasterizer,
         .pMultisampleState = &multisampling,
@@ -174,7 +174,7 @@ pub fn init(
 
     var graphics_pipeline: c.VkPipeline = null;
     try require_success(
-        c.vkCreateGraphicsPipelines(device, null, 1, &pipeline_ci, null, &graphics_pipeline),
+        c.vkCreateGraphicsPipelines(device, null, 1, &pipeline_info, null, &graphics_pipeline),
     );
 
     return @This(){
@@ -196,7 +196,7 @@ pub fn deinit(self: @This()) void {
 fn create_shader_mod(
     device: c.VkDevice,
     spv: []const u8,
-) ZVkError!c.VkShaderModule {
+) Error!c.VkShaderModule {
     const create_info = c.VkShaderModuleCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
         .pNext = null,

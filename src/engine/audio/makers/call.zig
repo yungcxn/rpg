@@ -2,12 +2,12 @@
 
 const std = @import("std");
 const synth = @import("synth");
-const Rng = @import("../util/rng.zig");
+const Rng = @import("../../math/rng.zig");
 
 const rate = synth.rate;
-const block_frames = @import("Mixer.zig").block_frames;
+const block_frames = @import("../Mixer.zig").block_frames;
 pub const voices = 12;
-const pan_split = @import("pan.zig");
+const pan_split = @import("../pan.zig");
 const side = pan_split.side;
 const one = 32767;
 // samples every note fades out over at its end (against clicks), a power of two
@@ -371,7 +371,7 @@ test "a call plays and frees its voice; a seed is one singer, another seed anoth
 
 // the strongest upper harmonic against the strongest root (the singer's pitch is drawn)
 fn brightness(x: []const i16) f64 {
-    const Meter = @import("meter.zig");
+    const Meter = @import("../../dev/meter.zig");
     var root: f64 = 0;
     var f: f64 = 700;
     while (f < 1400) : (f += 10) root = @max(root, Meter.tone_power(x, f, rate));
@@ -415,7 +415,7 @@ test "a far call plays duller and wetter" {
 
 test "an answer comes 0.4 to 2 s after the call, from the other side; a mate answers" {
     const t = std.testing;
-    const Meter = @import("meter.zig");
+    const Meter = @import("../../dev/meter.zig");
     const mate: Call = .{
         .phrases = &.{.{ .notes = &.{.{ .hz = 900, .ms = 100 }} }},
         .level = 200,
@@ -452,7 +452,7 @@ test "an answer comes 0.4 to 2 s after the call, from the other side; a mate ans
 
 test "a bubble's pitch rises as it dies: goertzel at 6 khz early, higher late" {
     const t = std.testing;
-    const Meter = @import("meter.zig");
+    const Meter = @import("../../dev/meter.zig");
     const bubble: Call = .{
         .phrases = &.{.{ .notes = &.{.{
             .hz = 6000,

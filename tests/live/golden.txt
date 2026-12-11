@@ -1,6 +1,6 @@
 # golden frames: headless on lavapipe only (ctl --launch --headless @tests/live/golden.txt);
 # each `golden` holds the frame against tests/golden/img/<name>.png, exact, and its render
-# input against tests/golden/frames/<name>.bin (engine/capture.zig; a diff names the fields).
+# input against tests/golden/frames/<name>.bin (engine/dev/capture.zig; a diff names the fields).
 # image red, capture same: the renderer changed (ctl --launch --headless replay agrees);
 # capture differs: the game changed what is drawn (field assets: the art). after an
 # intended change: ctl --launch --headless --arg --bless @tests/live/golden.txt (--arg

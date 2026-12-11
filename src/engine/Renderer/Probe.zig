@@ -2,12 +2,12 @@
 
 const c = @import("c_vk_glfw");
 const std = @import("std");
-const Renderer = @import("../../Renderer.zig");
-const frame_stats = @import("../../frame_stats.zig");
+const frame = @import("../frame.zig");
+const frame_stats = @import("../dev/frame_stats.zig");
 const mem = @import("mem.zig");
-const vk_util = @import("util.zig");
+const vk_result = @import("result.zig");
 
-const Error = vk_util.ZVkError;
+const Error = vk_result.Error;
 const alloc = std.heap.page_allocator;
 const bytes_per_pixel = 4;
 
@@ -40,7 +40,7 @@ pub fn take(self: *@This()) ?frame_stats.Stats {
     return self.stats;
 }
 
-pub fn last_frame(self: *const @This()) Renderer.FramePixels {
+pub fn last_frame(self: *const @This()) frame.FramePixels {
     return .{ .bgra = self.prev_pixels, .w = self.prev_size[0], .h = self.prev_size[1] };
 }
 
@@ -73,7 +73,7 @@ pub fn finish(
     cam: [2]f32,
     scale: f32,
 ) Error!void {
-    try vk_util.require_success(c.vkDeviceWaitIdle(device));
+    try vk_result.require_success(c.vkDeviceWaitIdle(device));
 
     const bytes = @as(usize, size[0]) * size[1] * bytes_per_pixel;
     const pixels = (try self.buffer.?.map(device))[0..bytes];

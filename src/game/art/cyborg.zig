@@ -8,7 +8,7 @@ const Dir = strip_file.Dir;
 const Strip = strip_file.Strip;
 const Strips = strip_file.Strips;
 const Look = strip_file.Look;
-const Cell = @import("engine").Renderer.Cell;
+const Cell = @import("engine").frame.Cell;
 
 pub const dash_frames = 4;
 const band_row = 26;

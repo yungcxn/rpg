@@ -2,8 +2,8 @@
 
 const std = @import("std");
 const c = @import("c_vk_glfw");
-const util = @import("util.zig");
-const ZVkError = util.ZVkError;
+const vk_result = @import("result.zig");
+const Error = vk_result.Error;
 
 graphics: ?u32 = null,
 present: ?u32 = null,
@@ -13,22 +13,22 @@ present: ?u32 = null,
 pub fn alloc_unique_set(
     self: @This(),
     alloc: std.mem.Allocator,
-) ZVkError!std.ArrayList(u32) {
-    if (!self.complete()) return ZVkError.ErrorInitializationFailed;
+) Error!std.ArrayList(u32) {
+    if (!self.complete()) return Error.ErrorInitializationFailed;
 
     var set = std.ArrayList(u32).empty;
 
     inline for (comptime std.meta.fieldNames(@This())) |name| {
-        const qf_id = @field(self, name).?;
+        const family_id = @field(self, name).?;
         var should_add = true;
         for (set.items) |id| {
-            if (id == qf_id) {
+            if (id == family_id) {
                 should_add = false;
                 break;
             }
         }
-        if (should_add) set.append(alloc, qf_id) catch
-            return ZVkError.ErrorOutOfHostMemory;
+        if (should_add) set.append(alloc, family_id) catch
+            return Error.ErrorOutOfHostMemory;
     }
     return set;
 }
@@ -37,14 +37,14 @@ fn find_ids(
     alloc: std.mem.Allocator,
     physdevice: c.VkPhysicalDevice,
     surface: c.VkSurfaceKHR,
-) ZVkError!@This() {
+) Error!@This() {
     var queue_familyc: u32 = 0;
     _ = c.vkGetPhysicalDeviceQueueFamilyProperties(physdevice, &queue_familyc, null);
 
     const queue_families = alloc.alloc(
         c.VkQueueFamilyProperties,
         queue_familyc,
-    ) catch return ZVkError.ErrorOutOfHostMemory;
+    ) catch return Error.ErrorOutOfHostMemory;
     defer alloc.free(queue_families);
 
     _ = c.vkGetPhysicalDeviceQueueFamilyProperties(
@@ -55,10 +55,10 @@ fn find_ids(
 
     var indices = @This(){};
 
-    for (queue_families, 0..) |qf, i| {
+    for (queue_families, 0..) |family, i| {
         const idx: u32 = @intCast(i);
 
-        if ((qf.queueFlags & c.VK_QUEUE_GRAPHICS_BIT) != 0) {
+        if ((family.queueFlags & c.VK_QUEUE_GRAPHICS_BIT) != 0) {
             indices.graphics = idx;
         }
 
@@ -82,12 +82,13 @@ pub fn alloc_qf_slice(
     alloc: std.mem.Allocator,
     physdevices: []c.VkPhysicalDevice,
     surface: c.VkSurfaceKHR,
-) ZVkError![]@This() {
-    var qf_lists = alloc.alloc(@This(), physdevices.len) catch return ZVkError.ErrorOutOfHostMemory;
+) Error![]@This() {
+    var family_lists = alloc.alloc(@This(), physdevices.len) catch
+        return Error.ErrorOutOfHostMemory;
     for (physdevices, 0..) |physdevice, i| {
-        qf_lists[i] = try find_ids(alloc, physdevice, surface);
+        family_lists[i] = try find_ids(alloc, physdevice, surface);
     }
-    return qf_lists;
+    return family_lists;
 }
 
 pub fn complete(self: @This()) bool {

@@ -142,8 +142,9 @@ only on a hot path with a measured win. One concern per file, small public surfa
 layering.
 
 tests: units in the file they test; integration and end to end in tests/ with reusable
-verifiers. Headless, scripted, fixed timestep and seed, deterministic, parallel (no shared
-globals, fixed paths or ports). New logic ships with tests; every bug fix adds one that fails
+verifiers, except tests needing game internals: test_<topic>.zig beside the part they drive.
+Headless, scripted, fixed timestep and seed, deterministic, parallel (no shared globals, fixed
+paths or ports). New logic ships with tests; every bug fix adds one that fails
 without it. Code never compiled is not tested. A test proving little for its length is shrunk,
 merged or cut (the user 2026-12-09): the change names what still covers its behaviour, or why
 no coverage is needed.

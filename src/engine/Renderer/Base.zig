@@ -2,33 +2,22 @@
 
 const std = @import("std");
 const builtin = @import("builtin");
-const hack = @import("../../util/hack.zig");
 const c = @import("c_vk_glfw");
-const util = @import("util.zig");
-const require_success = util.require_success;
-const ZVkError = util.ZVkError;
+const vk_result = @import("result.zig");
+const require_success = vk_result.require_success;
+const Error = vk_result.Error;
 const QueueFamilyIds = @import("QueueFamilyIds.zig");
 const SwapChainSupportDetails = @import("SwapChain.zig").SupportDetails;
 
 const enable_validation_layers: bool = builtin.mode == .debug;
-const extensions = hack.conditioned_build_arr(
-    [*c]const u8,
-    .{
-        (enable_validation_layers), .{c.VK_EXT_DEBUG_UTILS_EXTENSION_NAME},
-        (builtin.os.tag == .macos), .{c.VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME},
-    },
-);
-const device_extensions = hack.conditioned_build_arr(
-    [*c]const u8,
-    .{
-        (builtin.os.tag == .macos), .{"VK_KHR_portability_subset"},
-        (true),                     .{c.VK_KHR_SWAPCHAIN_EXTENSION_NAME},
-    },
-);
-const offscreen_device_extensions = hack.conditioned_build_arr(
-    [*c]const u8,
-    .{ (builtin.os.tag == .macos), .{"VK_KHR_portability_subset"} },
-);
+const Name = [*c]const u8;
+const macos = builtin.os.tag == .macos;
+const portability = if (macos) [_]Name{"VK_KHR_portability_subset"} else [_]Name{};
+const extensions =
+    (if (enable_validation_layers) [_]Name{c.VK_EXT_DEBUG_UTILS_EXTENSION_NAME} else [_]Name{}) ++
+    (if (macos) [_]Name{c.VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME} else [_]Name{});
+const device_extensions = portability ++ [_]Name{c.VK_KHR_SWAPCHAIN_EXTENSION_NAME};
+const offscreen_device_extensions = portability;
 
 pub const Mode = enum {
     window,
@@ -51,13 +40,13 @@ debug_messenger: c.VkDebugUtilsMessengerEXT = null,
 mode: Mode,
 surface: c.VkSurfaceKHR,
 phys_device: c.VkPhysicalDevice,
-sc_sup: SwapChainSupportDetails,
-qf_ids: QueueFamilyIds,
+swap_support: SwapChainSupportDetails,
+family_ids: QueueFamilyIds,
 device: c.VkDevice,
 
 // FIXME: two module globals mirror the instance: active_mode copies self.mode so
-// alloc_req_extensions and init_surface need no parameter, fixed_size makes
-// framebuffer_size(window) answer for windowless modes (VkRenderer, SwapChain call it). Pass
+// instance_extensions and init_surface need no parameter, fixed_size makes
+// framebuffer_size(window) answer for windowless modes (Renderer, SwapChain call it). Pass
 // the mode, and store the fixed size on the Base the callers already hold
 var fixed_size: ?[2]u32 = null;
 var active_mode: Mode = .window;
@@ -75,7 +64,7 @@ pub fn init(
     window_size: [2]u32,
     mode: Mode,
     quiet: bool,
-) ZVkError!@This() {
+) Error!@This() {
     var self: @This() = undefined;
     self.mode = mode;
     active_mode = mode;
@@ -95,18 +84,18 @@ pub fn init(
     const physdevices = try alloc_physdevice_slice(alloc, self.vk_instance);
     defer alloc.free(physdevices);
 
-    const qf_lists = try QueueFamilyIds.alloc_qf_slice(alloc, physdevices, self.surface);
-    defer alloc.free(qf_lists);
+    const family_lists = try QueueFamilyIds.alloc_qf_slice(alloc, physdevices, self.surface);
+    defer alloc.free(family_lists);
 
-    self.phys_device, self.sc_sup, self.qf_ids = try pick_phys_device_and_props(
+    self.phys_device, self.swap_support, self.family_ids = try pick_device(
         alloc,
         physdevices,
-        qf_lists,
+        family_lists,
         self.surface,
         mode,
     );
 
-    self.device = try init_device(alloc, self.phys_device, self.qf_ids, mode);
+    self.device = try init_device(alloc, self.phys_device, self.family_ids, mode);
 
     return self;
 }
@@ -132,18 +121,23 @@ fn supports_dev_extensions(
     alloc: std.mem.Allocator,
     physdevice: c.VkPhysicalDevice,
     mode: Mode,
-) ZVkError!bool {
-    var extc: u32 = 0;
+) Error!bool {
+    var extension_count: u32 = 0;
     try require_success(
-        c.vkEnumerateDeviceExtensionProperties(physdevice, null, &extc, null),
+        c.vkEnumerateDeviceExtensionProperties(physdevice, null, &extension_count, null),
     );
 
-    const supported_exts = alloc.alloc(c.VkExtensionProperties, extc) catch
-        return ZVkError.ErrorOutOfHostMemory;
+    const supported_exts = alloc.alloc(c.VkExtensionProperties, extension_count) catch
+        return Error.ErrorOutOfHostMemory;
     defer alloc.free(supported_exts);
 
     try require_success(
-        c.vkEnumerateDeviceExtensionProperties(physdevice, null, &extc, supported_exts.ptr),
+        c.vkEnumerateDeviceExtensionProperties(
+            physdevice,
+            null,
+            &extension_count,
+            supported_exts.ptr,
+        ),
     );
 
     for (mode.device_exts()) |d| {
@@ -166,20 +160,20 @@ fn supports_dev_extensions(
 fn alloc_physdevice_slice(
     alloc: std.mem.Allocator,
     instance: c.VkInstance,
-) ZVkError![]c.VkPhysicalDevice {
-    var devc: u32 = 0;
-    try require_success(c.vkEnumeratePhysicalDevices(instance, &devc, null));
-    const physdevices = alloc.alloc(c.VkPhysicalDevice, devc) catch
-        return ZVkError.ErrorOutOfHostMemory;
+) Error![]c.VkPhysicalDevice {
+    var device_count: u32 = 0;
+    try require_success(c.vkEnumeratePhysicalDevices(instance, &device_count, null));
+    const physdevices = alloc.alloc(c.VkPhysicalDevice, device_count) catch
+        return Error.ErrorOutOfHostMemory;
     try require_success(
-        c.vkEnumeratePhysicalDevices(instance, &devc, physdevices.ptr),
+        c.vkEnumeratePhysicalDevices(instance, &device_count, physdevices.ptr),
     );
     return physdevices;
 }
 
-fn alloc_req_extensions(
+fn instance_extensions(
     alloc: std.mem.Allocator,
-) ZVkError![][*c]const u8 {
+) Error![][*c]const u8 {
     const headless_exts = [_][*c]const u8{
         c.VK_KHR_SURFACE_EXTENSION_NAME,
         c.VK_EXT_HEADLESS_SURFACE_EXTENSION_NAME,
@@ -194,7 +188,7 @@ fn alloc_req_extensions(
     const all_exts: [][*c]const u8 = alloc.alloc(
         [*c]const u8,
         glfw_exts.len + extensions.len,
-    ) catch return ZVkError.ErrorOutOfHostMemory;
+    ) catch return Error.ErrorOutOfHostMemory;
 
     @memcpy(all_exts[0..glfw_exts.len], glfw_exts);
     @memcpy(all_exts[glfw_exts.len..], &extensions);
@@ -205,7 +199,7 @@ fn alloc_req_extensions(
 fn init_surface(
     vk_instance: c.VkInstance,
     window: ?*c.GLFWwindow,
-) ZVkError!c.VkSurfaceKHR {
+) Error!c.VkSurfaceKHR {
     var surface: c.VkSurfaceKHR = undefined;
     if (active_mode == .window) {
         try require_success(c.glfwCreateWindowSurface(vk_instance, window, null, &surface));
@@ -217,7 +211,7 @@ fn init_surface(
     const info: c.VkHeadlessSurfaceCreateInfoEXT = .{
         .sType = c.VK_STRUCTURE_TYPE_HEADLESS_SURFACE_CREATE_INFO_EXT,
     };
-    try require_success((create orelse return ZVkError.ErrorExtensionNotPresent)(
+    try require_success((create orelse return Error.ErrorExtensionNotPresent)(
         vk_instance,
         &info,
         null,
@@ -227,35 +221,35 @@ fn init_surface(
 }
 
 // FIXME: dead fn: init_queue has no caller (Queue.zig gets the queues)
-fn init_queue(dev: c.VkDevice, qf_id: u32) ZVkError!c.VkQueue {
+fn init_queue(dev: c.VkDevice, family_id: u32) Error!c.VkQueue {
     var queue: c.VkQueue = null;
-    c.vkGetDeviceQueue(dev, qf_id, 0, &queue);
-    if (queue == null) return ZVkError.ErrorInitializationFailed;
+    c.vkGetDeviceQueue(dev, family_id, 0, &queue);
+    if (queue == null) return Error.ErrorInitializationFailed;
     return queue;
 }
 
 fn init_device(
     alloc: std.mem.Allocator,
     physdevice: c.VkPhysicalDevice,
-    qf_ids: QueueFamilyIds,
+    family_ids: QueueFamilyIds,
     mode: Mode,
-) ZVkError!c.VkDevice {
-    const fdev_create_info = FeatDeviceCreateInfo.init(
+) Error!c.VkDevice {
+    const feature_chain = FeatDeviceCreateInfo.init(
         alloc,
-        qf_ids,
+        family_ids,
         mode,
-    ) catch return ZVkError.ErrorInitializationFailed;
-    defer FeatDeviceCreateInfo.deinit(fdev_create_info, alloc);
+    ) catch return Error.ErrorInitializationFailed;
+    defer FeatDeviceCreateInfo.deinit(feature_chain, alloc);
 
-    var new_dev: c.VkDevice = undefined;
+    var device: c.VkDevice = undefined;
 
-    const d_ci = (fdev_create_info.*.dev_create_info);
-    try require_success(c.vkCreateDevice(physdevice, &d_ci, null, &new_dev));
-    return new_dev;
+    const device_info = (feature_chain.*.dev_create_info);
+    try require_success(c.vkCreateDevice(physdevice, &device_info, null, &device));
+    return device;
 }
 
-fn init_window(appname: [:0]const u8, size: [2]u32, quiet: bool) ZVkError!*c.GLFWwindow {
-    if (c.glfwInit() == c.GLFW_FALSE) return ZVkError.ErrorInitializationFailed;
+fn init_window(appname: [:0]const u8, size: [2]u32, quiet: bool) Error!*c.GLFWwindow {
+    if (c.glfwInit() == c.GLFW_FALSE) return Error.ErrorInitializationFailed;
     _ = c.glfwWindowHint(c.GLFW_CLIENT_API, c.GLFW_NO_API);
     _ = c.glfwWindowHint(c.GLFW_RESIZABLE, c.GLFW_TRUE);
     if (quiet) {
@@ -266,7 +260,7 @@ fn init_window(appname: [:0]const u8, size: [2]u32, quiet: bool) ZVkError!*c.GLF
     const w: c_int = @intCast(size[0]);
     const h: c_int = @intCast(size[1]);
     const window = c.glfwCreateWindow(w, h, appname.ptr, null, null) orelse
-        return ZVkError.ErrorInitializationFailed;
+        return Error.ErrorInitializationFailed;
     if (quiet) place_leftmost(window, w, h);
     return window;
 }
@@ -287,13 +281,13 @@ fn place_leftmost(window: *c.GLFWwindow, w: c_int, h: c_int) void {
 fn init_vk_instance(
     alloc: std.mem.Allocator,
     appname: [:0]const u8,
-) ZVkError!c.VkInstance {
+) Error!c.VkInstance {
     if (enable_validation_layers) {
-        const is_sup: bool = debug.check_validation_layer_support(
+        const supported: bool = debug.check_validation_layer_support(
             alloc,
         ) catch @panic("validation layers in debug not available.");
 
-        if (!is_sup) @panic("validation layers in debug not available.");
+        if (!supported) @panic("validation layers in debug not available.");
     }
 
     const app_info: c.VkApplicationInfo = .{
@@ -302,9 +296,9 @@ fn init_vk_instance(
         .apiVersion = c.VK_API_VERSION_1_3,
     };
 
-    const required_extensions = alloc_req_extensions(
+    const required_extensions = instance_extensions(
         alloc,
-    ) catch return ZVkError.ErrorOutOfHostMemory;
+    ) catch return Error.ErrorOutOfHostMemory;
     defer alloc.free(required_extensions);
 
     var create_info: c.VkInstanceCreateInfo = .{
@@ -334,13 +328,13 @@ fn init_vk_instance(
     return instance;
 }
 
-fn pick_phys_device_and_props(
+fn pick_device(
     alloc: std.mem.Allocator,
     physdevices: []c.VkPhysicalDevice,
-    qf_lists: []QueueFamilyIds,
+    family_lists: []QueueFamilyIds,
     surface: c.VkSurfaceKHR,
     mode: Mode,
-) ZVkError!struct {
+) Error!struct {
     c.VkPhysicalDevice,
     SwapChainSupportDetails,
     QueueFamilyIds,
@@ -351,25 +345,27 @@ fn pick_phys_device_and_props(
     if (mode == .offscreen) {
         var best: ?usize = null;
         var best_rank: u32 = std.math.maxInt(u32);
-        for (physdevices, 0..) |pd, i| {
-            if (!try supports_dev_extensions(alloc, pd, mode) or !qf_lists[i].complete()) continue;
+        for (physdevices, 0..) |candidate, i| {
+            const usable = try supports_dev_extensions(alloc, candidate, mode) and
+                family_lists[i].complete();
+            if (!usable) continue;
             var props: c.VkPhysicalDeviceProperties = undefined;
-            c.vkGetPhysicalDeviceProperties(pd, &props);
+            c.vkGetPhysicalDeviceProperties(candidate, &props);
             const rank = device_rank(props.deviceType);
             if (rank < best_rank) {
                 best = i;
                 best_rank = rank;
             }
         }
-        const i = best orelse return ZVkError.Unhandled;
-        return .{ physdevices[i], .{ .capabilities = undefined }, qf_lists[i] };
+        const i = best orelse return Error.Unhandled;
+        return .{ physdevices[i], .{ .capabilities = undefined }, family_lists[i] };
     }
 
     var swap_chain_support: ?SwapChainSupportDetails = null;
-    for (physdevices, 0..) |pd, i| {
+    for (physdevices, 0..) |candidate, i| {
         const dev_ext_support: bool = try supports_dev_extensions(
             alloc,
-            pd,
+            candidate,
             mode,
         );
 
@@ -379,16 +375,16 @@ fn pick_phys_device_and_props(
             }
             swap_chain_support = try SwapChainSupportDetails.init(
                 alloc,
-                pd,
+                candidate,
                 surface,
             );
 
-            if (qf_lists[i].complete() and swap_chain_support.?.adequate()) {
-                return .{ pd, swap_chain_support.?, qf_lists[i] };
+            if (family_lists[i].complete() and swap_chain_support.?.adequate()) {
+                return .{ candidate, swap_chain_support.?, family_lists[i] };
             }
         }
     }
-    return ZVkError.Unhandled;
+    return Error.Unhandled;
 }
 
 fn device_rank(device_type: c.VkPhysicalDeviceType) u32 {
@@ -425,7 +421,7 @@ test "offscreen prefers the real gpu to a cpu rasterizer" {
 // queue infos alive across one vkCreateDevice call: init_device builds them on its own stack
 // (a [2] queue info array) and the type goes
 const FeatDeviceCreateInfo = struct {
-    vk10f: c.VkPhysicalDeviceFeatures,
+    features: c.VkPhysicalDeviceFeatures,
     vk12f: c.VkPhysicalDeviceVulkan12Features,
     vk13f: c.VkPhysicalDeviceVulkan13Features,
 
@@ -435,30 +431,30 @@ const FeatDeviceCreateInfo = struct {
 
     pub fn init(
         alloc: std.mem.Allocator,
-        qf_ids: QueueFamilyIds,
+        family_ids: QueueFamilyIds,
         mode: Mode,
-    ) ZVkError!*@This() {
-        const exts = mode.device_exts();
-        var unique_ids: std.ArrayList(u32) = try qf_ids.alloc_unique_set(alloc);
+    ) Error!*@This() {
+        const enabled_extensions = mode.device_exts();
+        var unique_ids: std.ArrayList(u32) = try family_ids.alloc_unique_set(alloc);
         defer unique_ids.deinit(alloc);
 
         var queue_create_infos = std.ArrayList(c.VkDeviceQueueCreateInfo).empty;
 
         var self = alloc.create(@This()) catch
-            return ZVkError.ErrorOutOfHostMemory;
+            return Error.ErrorOutOfHostMemory;
 
         self.qf_prio = 1.0;
 
-        for (unique_ids.items) |qf_idx| {
+        for (unique_ids.items) |family_index| {
             queue_create_infos.append(alloc, c.VkDeviceQueueCreateInfo{
                 .sType = c.VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
-                .queueFamilyIndex = qf_idx,
+                .queueFamilyIndex = family_index,
                 .queueCount = 1,
                 .pQueuePriorities = &self.qf_prio,
-            }) catch return ZVkError.ErrorOutOfHostMemory;
+            }) catch return Error.ErrorOutOfHostMemory;
         }
 
-        self.vk10f = c.VkPhysicalDeviceFeatures{
+        self.features = c.VkPhysicalDeviceFeatures{
             .samplerAnisotropy = c.VK_TRUE,
             .shaderInt16 = c.VK_TRUE,
         };
@@ -483,9 +479,9 @@ const FeatDeviceCreateInfo = struct {
             .pNext = null,
             .queueCreateInfoCount = @intCast(queue_create_infos.items.len),
             .pQueueCreateInfos = queue_create_infos.items.ptr,
-            .enabledExtensionCount = @intCast(exts.len),
-            .ppEnabledExtensionNames = exts.ptr,
-            .pEnabledFeatures = &self.vk10f,
+            .enabledExtensionCount = @intCast(enabled_extensions.len),
+            .ppEnabledExtensionNames = enabled_extensions.ptr,
+            .pEnabledFeatures = &self.features,
         };
 
         self.*.vk13f.pNext = &self.vk12f;
@@ -505,7 +501,7 @@ const debug = struct {
         "VK_LAYER_KHRONOS_validation",
     };
 
-    pub fn init_debug_messenger(instance: c.VkInstance) ZVkError!c.VkDebugUtilsMessengerEXT {
+    pub fn init_debug_messenger(instance: c.VkInstance) Error!c.VkDebugUtilsMessengerEXT {
         var debug_messenger: c.VkDebugUtilsMessengerEXT = undefined;
 
         var dbg_create_info: c.VkDebugUtilsMessengerCreateInfoEXT =
@@ -541,14 +537,14 @@ const debug = struct {
 
     pub fn check_validation_layer_support(
         alloc: std.mem.Allocator,
-    ) ZVkError!bool {
+    ) Error!bool {
         var layers: c_uint = undefined;
         _ = c.vkEnumerateInstanceLayerProperties(&layers, null);
 
         const available_layers: []c.VkLayerProperties = alloc.alloc(
             c.VkLayerProperties,
             layers,
-        ) catch return ZVkError.ErrorOutOfHostMemory;
+        ) catch return Error.ErrorOutOfHostMemory;
         defer alloc.free(available_layers);
 
         _ = c.vkEnumerateInstanceLayerProperties(&layers, available_layers.ptr);

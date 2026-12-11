@@ -2,11 +2,11 @@
 
 const std = @import("std");
 const c = @import("c_vk_glfw");
-const util = @import("util.zig");
-const require_success = util.require_success;
-const ZVkError = util.ZVkError;
+const vk_result = @import("result.zig");
+const require_success = vk_result.require_success;
+const Error = vk_result.Error;
 const QueueFamilyIds = @import("QueueFamilyIds.zig");
-const L = @import("spirv/layout.zig");
+const L = @import("shaders/layout.zig");
 const Resources = @import("Resources.zig");
 
 pub const max_flightframes = 2;
@@ -17,16 +17,16 @@ device: c.VkDevice,
 
 pub fn init(
     device: c.VkDevice,
-    qf_ids: QueueFamilyIds,
-) ZVkError!@This() {
-    const pool_ci = c.VkCommandPoolCreateInfo{
+    family_ids: QueueFamilyIds,
+) Error!@This() {
+    const pool_info = c.VkCommandPoolCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
         .flags = c.VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT,
-        .queueFamilyIndex = qf_ids.graphics.?,
+        .queueFamilyIndex = family_ids.graphics.?,
     };
 
     var cmd_pool: c.VkCommandPool = undefined;
-    try require_success(c.vkCreateCommandPool(device, &pool_ci, null, &cmd_pool));
+    try require_success(c.vkCreateCommandPool(device, &pool_info, null, &cmd_pool));
 
     const alloc_info = c.VkCommandBufferAllocateInfo{
         .sType = c.VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
@@ -72,7 +72,7 @@ pub const Draw = struct {
     present: bool,
 };
 
-pub fn begin_one_shot(self: @This()) ZVkError!c.VkCommandBuffer {
+pub fn begin_one_shot(self: @This()) Error!c.VkCommandBuffer {
     const alloc_info = c.VkCommandBufferAllocateInfo{
         .sType = c.VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
         .commandPool = self.cmd_pool,
@@ -89,7 +89,7 @@ pub fn begin_one_shot(self: @This()) ZVkError!c.VkCommandBuffer {
     return cmd;
 }
 
-pub fn end_one_shot(self: @This(), cmd: c.VkCommandBuffer, queue: c.VkQueue) ZVkError!void {
+pub fn end_one_shot(self: @This(), cmd: c.VkCommandBuffer, queue: c.VkQueue) Error!void {
     defer c.vkFreeCommandBuffers(self.device, self.cmd_pool, 1, &cmd);
     try require_success(c.vkEndCommandBuffer(cmd));
     const submit = c.VkSubmitInfo{
@@ -108,7 +108,7 @@ pub fn record_command_buffer(
     img_view: c.VkImageView,
     extent: c.VkExtent2D,
     draw: Draw,
-) ZVkError!void {
+) Error!void {
     const cmd = self.cmd_bufs[frame_idx];
     const begin_info = c.VkCommandBufferBeginInfo{
         .sType = c.VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,

@@ -343,7 +343,7 @@ pub fn stack(out: []art.Sprite, x: f32, y: f32, it: items.Item, count: u8, lift:
 comptime {
     @setEvalBranchQuota(1_000_000);
     const bottom = hint_y + toast_h + hud_margin;
-    if (bottom > @import("engine").Renderer.min_view_h) {
+    if (bottom > @import("engine").frame.min_view_h) {
         @compileError("the hud under the smallest view");
     }
     var hearts_n: usize = 3;

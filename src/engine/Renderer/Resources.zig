@@ -2,20 +2,20 @@
 
 const std = @import("std");
 const c = @import("c_vk_glfw");
-const util = @import("util.zig");
+const vk_result = @import("result.zig");
 const mem = @import("mem.zig");
-const L = @import("spirv/layout.zig");
+const L = @import("shaders/layout.zig");
 const Base = @import("Base.zig");
 const Command = @import("Command.zig");
-const Renderer = @import("../../Renderer.zig");
-const require_success = util.require_success;
-const ZVkError = util.ZVkError;
+const frame = @import("../frame.zig");
+const require_success = vk_result.require_success;
+const Error = vk_result.Error;
 
 pub const gbuf_format = c.VK_FORMAT_R16G16B16A16_UNORM;
 pub const shadow_format = c.VK_FORMAT_R16G16_UNORM;
 
 // both targets are blended into and sampled; vulkan does not promise that for every format
-fn require_targets(phys: c.VkPhysicalDevice) ZVkError!void {
+fn require_targets(phys: c.VkPhysicalDevice) Error!void {
     const needs = c.VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BLEND_BIT |
         c.VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT;
     for ([_]c.VkFormat{ gbuf_format, shadow_format }) |format| {
@@ -81,12 +81,12 @@ pub fn init(
     base: *const Base,
     queue: c.VkQueue,
     command: Command,
-    sheet: Renderer.Image,
-    material: Renderer.Image,
-    map: Renderer.Image,
-    menu: Renderer.Image,
+    sheet: frame.Image,
+    material: frame.Image,
+    map: frame.Image,
+    menu: frame.Image,
     extent: c.VkExtent2D,
-) ZVkError!@This() {
+) Error!@This() {
     const device = base.device;
     const phys = base.phys_device;
     try require_targets(phys);
@@ -116,13 +116,13 @@ pub fn init(
     const lights = try mem.FrameUbo.init(device, phys, @sizeOf(L.Lights), frames);
     errdefer lights.deinit(device);
 
-    const lci = c.VkDescriptorSetLayoutCreateInfo{
+    const layout_info = c.VkDescriptorSetLayoutCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
         .bindingCount = bindings.len,
         .pBindings = &bindings,
     };
     var set_layout: c.VkDescriptorSetLayout = null;
-    try require_success(c.vkCreateDescriptorSetLayout(device, &lci, null, &set_layout));
+    try require_success(c.vkCreateDescriptorSetLayout(device, &layout_info, null, &set_layout));
     errdefer c.vkDestroyDescriptorSetLayout(device, set_layout, null);
 
     const sizes = [_]c.VkDescriptorPoolSize{
@@ -131,24 +131,24 @@ pub fn init(
         .{ .type = sampled, .descriptorCount = 6 },
         .{ .type = dynamic_ubo, .descriptorCount = 2 },
     };
-    const pci = c.VkDescriptorPoolCreateInfo{
+    const pool_info = c.VkDescriptorPoolCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
         .maxSets = 1,
         .poolSizeCount = sizes.len,
         .pPoolSizes = &sizes,
     };
     var pool: c.VkDescriptorPool = null;
-    try require_success(c.vkCreateDescriptorPool(device, &pci, null, &pool));
+    try require_success(c.vkCreateDescriptorPool(device, &pool_info, null, &pool));
     errdefer c.vkDestroyDescriptorPool(device, pool, null);
 
-    const ai = c.VkDescriptorSetAllocateInfo{
+    const alloc_info = c.VkDescriptorSetAllocateInfo{
         .sType = c.VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO,
         .descriptorPool = pool,
         .descriptorSetCount = 1,
         .pSetLayouts = &set_layout,
     };
     var set: c.VkDescriptorSet = null;
-    try require_success(c.vkAllocateDescriptorSets(device, &ai, &set));
+    try require_success(c.vkAllocateDescriptorSets(device, &alloc_info, &set));
 
     const self: @This() = .{
         .sheet = sheet_img,
@@ -184,7 +184,7 @@ pub fn deinit(self: @This()) void {
 }
 
 // new targets for a new window size; call with the device idle
-pub fn resize_targets(self: *@This(), extent: c.VkExtent2D) ZVkError!void {
+pub fn resize_targets(self: *@This(), extent: c.VkExtent2D) Error!void {
     deinit_targets(self.device, self.targets);
     self.targets = try init_targets(self.device, self.phys, extent);
     self.write_set();
@@ -194,8 +194,8 @@ fn static_image(
     device: c.VkDevice,
     phys: c.VkPhysicalDevice,
     format: c.VkFormat,
-    src: Renderer.Image,
-) ZVkError!mem.Image {
+    src: frame.Image,
+) Error!mem.Image {
     const usage = c.VK_IMAGE_USAGE_SAMPLED_BIT | c.VK_IMAGE_USAGE_TRANSFER_DST_BIT;
     return mem.Image.init(device, phys, format, src.w, src.h, usage);
 }
@@ -204,7 +204,7 @@ fn init_targets(
     device: c.VkDevice,
     phys: c.VkPhysicalDevice,
     extent: c.VkExtent2D,
-) ZVkError!Targets {
+) Error!Targets {
     const usage = c.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | c.VK_IMAGE_USAGE_SAMPLED_BIT;
     const w = extent.width;
     const h = extent.height;
@@ -269,8 +269,8 @@ fn upload(
     queue: c.VkQueue,
     command: Command,
     imgs: []const mem.Image,
-    srcs: []const Renderer.Image,
-) ZVkError!void {
+    srcs: []const frame.Image,
+) Error!void {
     var total: u64 = 0;
     for (srcs) |s| total += s.texels.len * 4;
     const staging = try mem.Buffer.init(

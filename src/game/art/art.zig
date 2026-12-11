@@ -2,21 +2,20 @@
 
 const std = @import("std");
 const engine = @import("engine");
-const Renderer = engine.Renderer;
 
 // FIXME: a facade of 102 one by one re-exports (Renderer's types, then cell, strip, sheet, ui
 // and the actor files, flattened into art.X), so every new art name costs a line here too:
 // export the files (art.cell.sprite, art.strip.Dir) and keep only what is art's own; the same
 // pattern as tree.zig and cards.zig (their FIXMEs)
-pub const Cell = Renderer.Cell;
-pub const Size = Renderer.Size;
-pub const Block = Renderer.Block;
-pub const Sprite = Renderer.Sprite;
-pub const Light = Renderer.Light;
-pub const max_lights = Renderer.max_lights;
-pub const cast_reach = Renderer.cast_reach;
-pub const max_sun_shadow = Renderer.max_sun_shadow;
-pub const tile_px = Renderer.tile_px;
+pub const Cell = engine.frame.Cell;
+pub const Size = engine.frame.Size;
+pub const Block = engine.frame.Block;
+pub const Sprite = engine.frame.Sprite;
+pub const Light = engine.frame.Light;
+pub const max_lights = engine.frame.max_lights;
+pub const cast_reach = engine.frame.cast_reach;
+pub const max_sun_shadow = engine.frame.max_sun_shadow;
+pub const tile_px = engine.frame.tile_px;
 
 const palette = @import("palette");
 pub const chunk = @import("chunk.zig");

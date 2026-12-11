@@ -74,7 +74,7 @@ pub fn build(b: *std.Build) void {
         derive.addFileArg(b.path(b.fmt("assets/blades/{s}_{s}.txt", .{ spec.file, facing })));
     };
     const normals = b.createModule(.{
-        .root_source_file = b.path("src/engine/renderers/vk/spirv/normals.zig"),
+        .root_source_file = b.path("src/engine/Renderer/shaders/normals.zig"),
     });
     // FIXME: tool_imports serves only the sheet and menu bakes: name it bake_imports
     const tool_imports = [_]std.Build.Module.Import{
@@ -382,7 +382,7 @@ pub fn build(b: *std.Build) void {
     b.step("flora", "Flora grids, see agent/tools/flora.zig").dependOn(&run_flora.step);
 
     // how loud a raw recording is: zig build loud -- <file.raw> <rate> <channels> [secs]
-    const meter = b.createModule(.{ .root_source_file = b.path("src/engine/audio/meter.zig") });
+    const meter = b.createModule(.{ .root_source_file = b.path("src/engine/dev/meter.zig") });
     const loud_mod = b.createModule(.{
         .root_source_file = b.path("agent/tools/loud.zig"),
         .target = b.graph.host,

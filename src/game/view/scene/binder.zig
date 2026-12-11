@@ -282,7 +282,7 @@ test "every note, band line and card line fits its page" {
     }
 }
 
-const narrowest = [2]f32{ @import("engine").Renderer.base_view[0], 180 };
+const narrowest = [2]f32{ @import("engine").frame.base_view[0], 180 };
 
 test "the folio fits the narrowest view and the pockets sit inside it" {
     const t = std.testing;

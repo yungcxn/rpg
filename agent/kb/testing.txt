@@ -39,7 +39,7 @@ sound checks (meter.zig; the thresholds are what cost time to find)
   skia gold's default; mesa ci compares exact checksums on llvmpipe): two lavapipe runs gave equal
   frames, all seven live tests passed headless, validation clean; LP_NUM_THREADS=2 keeps the load
   low.
-- captures (engine/capture.zig): 18 goldens 6.9 to 10.8 kb, 139 kb raw (gzip 2.1 kb each, git
+- captures (engine/dev/capture.zig): 18 goldens 6.9 to 10.8 kb, 139 kb raw (gzip 2.1 kb each, git
   stores zlib): no compression in the format. Replay 1.0 to 1.4 s with the ctl build check.
   Proofs: light_fragment cloud_cover 0.66 to 0.6 gave 16 image fails, all capture same, replay
   16 of 18 red; Player run_speed 1.75 to 1.8 gave 3 image fails with capture differs (cam,

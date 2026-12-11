@@ -4,9 +4,8 @@ const std = @import("std");
 const engine = @import("engine");
 const sheet = @import("sheet.zig");
 const tree_parts = @import("tree_parts.zig");
-const Renderer = engine.Renderer;
 
-const Sprite = Renderer.Sprite;
+const Sprite = engine.frame.Sprite;
 
 pub const first_ty = 81;
 pub const rows = 30;

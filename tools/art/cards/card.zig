@@ -35,7 +35,7 @@ pub fn look_of(kind: usize) Look {
     return looks[kind];
 }
 
-// FIXME: folio.zig's hash again with a seed: one hash (engine util/rng.zig FIXME)
+// FIXME: folio.zig's hash again with a seed: one hash (engine math/rng.zig FIXME)
 fn hash(x: i32, y: i32, seed: u32) u32 {
     var v: u32 = @bitCast(x *% 73856093 ^ y *% 19349663);
     v ^= seed *% 2654435761;

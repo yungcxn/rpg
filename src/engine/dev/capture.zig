@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const builtin = @import("builtin");
-const R = @import("Renderer.zig");
+const types = @import("../frame.zig");
 
 pub const version: u32 = 3;
 const magic = "rpgf".*;
@@ -12,13 +12,13 @@ comptime {
     if (builtin.cpu.arch.endian() != .little) @compileError("capture files are little endian");
 }
 
-// FIXME: Head and Flags restate R.Frame field by field and frame() and encode() map them by
+// FIXME: Head and Flags restate types.Frame field by field and frame() and encode() map them by
 // hand: a new Frame field that misses the three places is silently not captured. A comptime
-// check that every R.Frame field has its Head or Flags twin (slices: a count) catches it
+// check that every types.Frame field has its Head or Flags twin (slices: a count) catches it
 pub const Head = extern struct {
     magic: [4]u8 = magic,
     version: u32 = version,
-    // wyhash of the sheet, material, map and menu images (Renderer.Config)
+    // wyhash of the sheet, material, map and menu images (types.Config)
     assets: [4]u64,
     view: [2]f32,
     cam: [2]f32,
@@ -34,7 +34,7 @@ pub const Head = extern struct {
     glow: u16,
     clear_color: u8,
     flags: Flags,
-    ramps: [16]R.Ramp,
+    ramps: [16]types.Ramp,
     warm: [16]u8,
 };
 
@@ -56,12 +56,12 @@ comptime {
 
 pub const Capture = struct {
     head: Head,
-    sprites: []const R.Sprite,
-    lights: []const R.Light,
+    sprites: []const types.Sprite,
+    lights: []const types.Light,
     warm: [16]u4,
 
     // the frame to render; points into `self`
-    pub fn frame(self: *const Capture) R.Frame {
+    pub fn frame(self: *const Capture) types.Frame {
         const h = &self.head;
         return .{
             .cam = h.cam,
@@ -87,9 +87,14 @@ pub const Capture = struct {
     }
 };
 
-pub fn assets(sheet: R.Image, material: R.Image, map: R.Image, menu: R.Image) [4]u64 {
+pub fn assets(
+    sheet: types.Image,
+    material: types.Image,
+    map: types.Image,
+    menu: types.Image,
+) [4]u64 {
     var out: [4]u64 = undefined;
-    for (&out, [_]R.Image{ sheet, material, map, menu }) |*o, img| {
+    for (&out, [_]types.Image{ sheet, material, map, menu }) |*o, img| {
         var h = std.hash.Wyhash.init(0);
         h.update(std.mem.asBytes(&[2]u32{ img.w, img.h }));
         h.update(std.mem.sliceAsBytes(img.texels));
@@ -98,7 +103,7 @@ pub fn assets(sheet: R.Image, material: R.Image, map: R.Image, menu: R.Image) [4
     return out;
 }
 
-pub fn encode(gpa: std.mem.Allocator, f: R.Frame, view: [2]f32, hashes: [4]u64) ![]u8 {
+pub fn encode(gpa: std.mem.Allocator, f: types.Frame, view: [2]f32, hashes: [4]u64) ![]u8 {
     var head: Head = .{
         .assets = hashes,
         .view = view,
@@ -139,15 +144,15 @@ pub fn decode(gpa: std.mem.Allocator, bytes: []const u8) !Capture {
     @memcpy(std.mem.asBytes(&head), bytes[0..@sizeOf(Head)]);
     if (!std.mem.eql(u8, &head.magic, &magic)) return error.NotACapture;
     if (head.version != version) return error.OtherVersion;
-    if (head.sprite_count > R.max_sprites or head.light_count > R.max_lights)
+    if (head.sprite_count > types.max_sprites or head.light_count > types.max_lights)
         return error.BadCounts;
-    const sprite_bytes = head.sprite_count * @sizeOf(R.Sprite);
-    const light_bytes = head.light_count * @sizeOf(R.Light);
+    const sprite_bytes = head.sprite_count * @sizeOf(types.Sprite);
+    const light_bytes = head.light_count * @sizeOf(types.Light);
     if (bytes.len != @sizeOf(Head) + sprite_bytes + light_bytes) return error.BadLength;
     for (head.warm) |w| if (w > 15) return error.NotACapture;
     if (head.clear_color > 15) return error.NotACapture;
-    const sprites = try gpa.alloc(R.Sprite, head.sprite_count);
-    const lights = try gpa.alloc(R.Light, head.light_count);
+    const sprites = try gpa.alloc(types.Sprite, head.sprite_count);
+    const lights = try gpa.alloc(types.Light, head.light_count);
     const rest = bytes[@sizeOf(Head)..];
     @memcpy(std.mem.sliceAsBytes(sprites), rest[0..sprite_bytes]);
     @memcpy(std.mem.sliceAsBytes(lights), rest[sprite_bytes..][0..light_bytes]);
@@ -196,19 +201,19 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     var palette: [16]u32 = undefined;
-    var ramps: [16]R.Ramp = undefined;
+    var ramps: [16]types.Ramp = undefined;
     var warm: [16]u4 = undefined;
     for (&palette, &ramps, &warm, 0..) |*p, *r, *wm, i| {
         p.* = @intCast(i * 0x10101);
         r.* = .{ .down = @intCast(i), .up = @intCast(15 - i) };
         wm.* = @intCast((i + 3) % 16);
     }
-    const sprites = [_]R.Sprite{
+    const sprites = [_]types.Sprite{
         .{ .x = 1.5, .y = 2, .cell = 7, .size = 9 },
         .{ .x = -3, .y = 4, .cell = 8, .size = 10 },
     };
-    const lights = [_]R.Light{.{ .x = 5, .y = 6, .radius = 40, .color = 0xffaa00 }};
-    const f: R.Frame = .{
+    const lights = [_]types.Light{.{ .x = 5, .y = 6, .radius = 40, .color = 0xffaa00 }};
+    const f: types.Frame = .{
         .cam = .{ 10, 20 },
         .time = 77,
         .palette = &palette,
@@ -228,8 +233,8 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
     try t.expectEqualDeep(f.palette.*, g.palette.*);
     try t.expectEqualDeep(f.ramps.*, g.ramps.*);
     try t.expectEqualDeep(f.warm.*, g.warm.*);
-    try t.expectEqualSlices(R.Sprite, f.sprites, g.sprites);
-    try t.expectEqualSlices(R.Light, f.lights, g.lights);
+    try t.expectEqualSlices(types.Sprite, f.sprites, g.sprites);
+    try t.expectEqualSlices(types.Light, f.lights, g.lights);
     try t.expectEqual(f.cam, g.cam);
     try t.expect(g.impact and g.shadows and g.fog == 0.5 and g.clear_color == 3);
     try t.expectEqualSlices(u8, bytes, try encode(arena, g, .{ 320, 180 }, .{ 1, 2, 3, 4 }));
@@ -255,8 +260,8 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
 test "the hash covers the menu atlas: another menu image is another capture" {
     const a: [1]u32 = .{1};
     const b: [1]u32 = .{2};
-    const img = R.Image{ .w = 1, .h = 1, .texels = &a };
-    const other = R.Image{ .w = 1, .h = 1, .texels = &b };
+    const img = types.Image{ .w = 1, .h = 1, .texels = &a };
+    const other = types.Image{ .w = 1, .h = 1, .texels = &b };
     const same = assets(img, img, img, img);
     const changed = assets(img, img, img, other);
     try std.testing.expectEqual(same[2], changed[2]);

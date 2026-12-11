@@ -1,7 +1,7 @@
 //! xorshift32 random numbers, allocation free and seed repeatable
 // FIXME: six copies of one integer hash: land/particles.zig mix and audio/ambience/roll.zig
 // mix byte for byte, roll.hash, audio/voice.zig scramble, land/Drift.zig hash and the engine's
-// own spirv/wind.zig hash (lowbias32 variants): one shader safe hash (pure u32 math, where
+// own shaders/wind.zig hash (lowbias32 variants): one shader safe hash (pure u32 math, where
 // the shaders can import it) beside this rng, every caller imports it
 
 const Rng = @This();

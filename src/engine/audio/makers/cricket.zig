@@ -2,12 +2,12 @@
 
 const std = @import("std");
 const synth = @import("synth");
-const Rng = @import("../util/rng.zig");
+const Rng = @import("../../math/rng.zig");
 
 const rate = synth.rate;
-const pan_split = @import("pan.zig");
+const pan_split = @import("../pan.zig");
 const side = pan_split.side;
-const block_frames = @import("Mixer.zig").block_frames;
+const block_frames = @import("../Mixer.zig").block_frames;
 // each syllable rises and falls over this many samples (against clicks)
 const ramp = 96;
 // the pace drifts by up to `drift_step`/256 a chirp, `drift_most`/256 at most; each chirp
@@ -165,7 +165,7 @@ test "hushed it falls silent; let sing again each waits its own while: one by on
 }
 
 test "a cricket chorus is click free, its pace drifts" {
-    const Meter = @import("meter.zig");
+    const Meter = @import("../../dev/meter.zig");
     var st: State = .init(7);
     var meter: Meter = .init(rate, 2);
     var dry: [2 * block_frames]i32 = undefined;

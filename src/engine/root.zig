@@ -1,48 +1,32 @@
 //! module engine: the renderer, control socket, capture, audio and shared helpers the game imports
 
+const std = @import("std");
+
 pub const Renderer = @import("Renderer.zig");
+pub const frame = @import("frame.zig");
+pub const input = @import("input.zig");
 pub const Ctl = @import("Ctl.zig");
-pub const capture = @import("capture.zig");
+pub const capture = @import("dev/capture.zig");
+pub const perf = @import("dev/perf.zig");
+pub const Meter = @import("dev/meter.zig");
 pub const Audio = @import("audio/Audio.zig");
 pub const synth = @import("synth");
-pub const bed = @import("audio/bed.zig");
+pub const bed = @import("audio/makers/bed.zig");
 pub const Mixer = @import("audio/Mixer.zig");
 pub const call = Mixer.call;
-pub const Meter = @import("audio/meter.zig");
-// FIXME: wind, sun and normals are cpu math the game, tests and the sheet bake import out of
-// renderers/vk/spirv/: they live at the engine top (or a shared math folder) and the shaders
-// import them, so a reader finds the wind outside the gpu folder
-// the wind the grass sways in, for sound to follow it
-pub const wind = @import("renderers/vk/spirv/wind.zig");
+// the wind the grass sways in, for sound to follow it; it stays beside the shaders that also
+// import it (a shader's module root is its own folder)
+pub const wind = @import("Renderer/shaders/wind.zig");
 pub const args = @import("args.zig");
-pub const env = @import("util/env.zig");
-pub const io = @import("util/io.zig");
-pub const perf = @import("perf.zig");
 
-// FIXME: a hand kept test list (23 entries) that must track every file: the exports by
-// std.testing.refAllDecls(@This()), only the unexported files by name
 test {
-    _ = Renderer;
-    _ = Ctl;
-    _ = capture;
-    _ = Audio;
-    _ = synth;
-    _ = bed;
-    _ = Mixer;
+    std.testing.refAllDecls(@This());
     _ = Mixer.adpcm;
-    _ = Meter;
-    _ = call;
-    _ = @import("audio/cricket.zig");
-    _ = @import("audio/rustle.zig");
-    _ = args;
-    _ = perf;
-    _ = @import("frame_stats.zig");
-    _ = @import("renderers/vk/spirv/sun.zig");
-    _ = @import("renderers/vk/spirv/wind.zig");
-    _ = @import("renderers/vk/spirv/layout.zig");
-    _ = @import("renderers/vk/mem.zig");
-    _ = @import("renderers/VkRenderer.zig");
-    _ = @import("util/hack.zig");
-    _ = @import("util/fct.zig");
-    _ = @import("util/rng.zig");
+    _ = @import("audio/makers/cricket.zig");
+    _ = @import("audio/makers/rustle.zig");
+    _ = @import("dev/frame_stats.zig");
+    _ = @import("Renderer/shaders/sun.zig");
+    _ = @import("Renderer/shaders/layout.zig");
+    _ = @import("Renderer/mem.zig");
+    _ = @import("math/rng.zig");
 }

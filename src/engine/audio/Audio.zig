@@ -2,9 +2,9 @@
 
 const std = @import("std");
 const Mixer = @import("Mixer.zig");
-const perf = @import("../perf.zig");
+const perf = @import("../dev/perf.zig");
 const synth = @import("synth");
-const bed = @import("bed.zig");
+const bed = @import("makers/bed.zig");
 
 const Audio = @This();
 

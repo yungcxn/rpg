@@ -38,7 +38,7 @@ pub fn cut(game: *Game, i: usize) void {
     for (0..rolls) |k| {
         // FIXME: one of six tick seeded rolls, each mixed its own way (here, Thunder.zig,
         // Robots.zig, Zaps.zig, Steps.zig twice): one roll(tick, salt) on the shared hash
-        // (engine util/rng.zig FIXME)
+        // (engine math/rng.zig FIXME)
         const roll = std.hash.int(game.tick *% 2654435761 +% @as(u32, @intCast(i * 7 + k)));
         if (move != .rip and roll % 100 >= percent_of(move)) continue;
         game.statuses.add(c, .gunk, ticks, most);

@@ -5,7 +5,7 @@ const std = @import("std");
 const cell_file = @import("cell.zig");
 const blade_room = @import("blade_room");
 const blade_pack = @import("blade_pack.zig");
-const tile_px = @import("engine").Renderer.tile_px;
+const tile_px = @import("engine").frame.tile_px;
 const strip_file = @import("strip.zig");
 
 const cell = cell_file.cell;

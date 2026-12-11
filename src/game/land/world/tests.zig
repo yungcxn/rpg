@@ -93,7 +93,7 @@ test "terrain blocks: the plateaus stand on the map, each face on one feet row" 
     for (blocks) |b| {
         const k: art.Block = @bitCast(b.cell);
         try std.testing.expect(k.top > 0 and k.w > 0 and k.h > 0);
-        try std.testing.expect(k.top <= engine.Renderer.max_lift);
+        try std.testing.expect(k.top <= engine.frame.max_lift);
         try std.testing.expect(b.x >= 0 and b.x + @as(f32, @floatFromInt(k.w)) <= map_w);
         const row = b.y + @as(f32, @floatFromInt(k.h));
         try std.testing.expect(row <= map_h);
@@ -169,7 +169,7 @@ test "houses: the door is used from the tile below, no prop inside, blocks under
                 const inside = b.x >= x0 and b.x < x1 and b.y >= y0 and b.y < y1;
                 if (inside) highest = @max(highest, k.top);
             }
-            try t.expect(top > 3 * tile_px and top <= engine.Renderer.max_lift);
+            try t.expect(top > 3 * tile_px and top <= engine.frame.max_lift);
             try t.expect(highest > top / 2 and highest <= top);
         };
     }

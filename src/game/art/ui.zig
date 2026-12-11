@@ -9,7 +9,7 @@ const ink = @import("ink.zig");
 const cell = cell_file.cell;
 const glowing = cell_file.glowing;
 const empty = cell_file.empty;
-const Cell = engine.Renderer.Cell;
+const Cell = engine.frame.Cell;
 
 pub const heart_full = cell(0, 22);
 pub const heart_half = cell(1, 22);
