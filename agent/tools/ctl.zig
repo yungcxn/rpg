@@ -42,6 +42,7 @@ pub fn main(init: std.process.Init) !void {
     const arena = init.arena.allocator();
     const argv = try init.minimal.args.toSlice(arena);
     if (argv.len < 3) {
+        // FIXME: the usage line lacks --headless, --offscreen and --size the header lists
         std.log.err("usage: ctl <socket> <cmd|@file>... | ctl --launch [--float] " ++
             "[--arg <game arg>]... <cmd|@file>...", .{});
         std.process.exit(2);
@@ -63,6 +64,8 @@ pub fn main(init: std.process.Init) !void {
 
     var float = false;
     var env: ?std.process.Environ.Map = null;
+    // FIXME: the size is kept as the text "1280 720" (x swapped for a space) and parsed back by
+    // size_part: a [2]i32 parsed once, formatted where i3 wants text
     var size: []const u8 = "1280 720";
     var game_args: std.ArrayList([]const u8) = .empty;
     var i: usize = 2;
@@ -181,12 +184,16 @@ fn launch(
     cmds: []const []const u8,
     out: *Io.Writer,
 ) !bool {
+    // FIXME: every launch builds: gate --gpu starts ten ctl runs at once, ten zig build install
+    // on one cache writing one ./rpg; the gate builds once and ctl takes a --no-build
     const build = try std.process.run(arena, io, .{ .argv = &.{ "zig", "build", "install" } });
     if (build.term != .exited or build.term.exited != 0) {
         try out.print("zig build install failed:\n{s}\n", .{build.stderr});
         return false;
     }
     const pid = std.os.linux.getpid();
+    // FIXME: socket and log in /tmp, never removed (one log per run piles up): under .zig-cache
+    // (as same_frame and gate keep theirs), the log deleted on a clean run
     const sock = try std.fmt.allocPrint(arena, "/tmp/rpg-live-{d}.sock", .{pid});
     const log_path = try std.fmt.allocPrint(arena, "/tmp/rpg-live-{d}.log", .{pid});
     const log = try Io.Dir.cwd().createFile(io, log_path, .{});

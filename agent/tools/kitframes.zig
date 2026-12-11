@@ -5,6 +5,11 @@
 // out: agent/reference/kitframes/ (gitignored with agent/reference/*), then
 //   zig build px -- page agent/reference/kitframes <out dir> [strip ...]
 // the cyborg kit frames (r_ram, r_hover ...) are not made here.
+// FIXME: a forms recipe (vampire and werewolf shots, faces, jaw numbers) kept as tool code at the
+// top while the cyborg's kit frames are made elsewhere and px/page/ holds the forms' strips:
+// one forms place for both kit frame paths, its shots as data
+// FIXME: every shot runs zig build px (the build graph checked again each time): build px once
+// and run its binary per shot
 const std = @import("std");
 
 pub const out_dir = "agent/reference/kitframes";

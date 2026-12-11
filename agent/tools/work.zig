@@ -1,4 +1,7 @@
 //! work: the worklog as json, jobs and their subs, sections, done history and debt
+// FIXME: 936 lines of four things: the worklog model (types, derived, sorted, levels), its
+// commands (tree, fmt, done), lint (~180 lines) and ~280 lines of tests; per the x/ rule
+// work.zig + work/ (lint.zig at least); the comment's first words repeat the //! line
 
 // work: the worklog as json. open.json holds the topics (their order the priority) and the
 // jobs (id, topic, state, after, notes, subs) in three sections: next (after empty), future
@@ -77,6 +80,9 @@ pub fn ticked(job: Job) usize {
 
 pub const Done = struct { at: []const u8, id: []const u8, title: []const u8, how: []const u8 };
 
+// FIXME: debt.json and budgets.json types (and load, render, now) live in the worklog tool so
+// debt.zig and hook.zig import work.zig for them: the debt types into debt.zig, the json load
+// and render into a small store file all three share
 pub const DebtEntry = struct {
     at: []const u8,
     secs: ?f64 = null,
@@ -145,6 +151,8 @@ pub fn render(gpa: std.mem.Allocator, value: anytype) ![]u8 {
 /// Dependency depth per job: 0 (next) when its after list is empty, else one more than its
 /// deepest after job; future work sorts by it. Unknown ids are skipped (lint names them).
 /// cyclic is the first job in or behind a cycle.
+// FIXME: levels, Levels, Place, find, work_lines, sorted, settled, section, follow_up_named,
+// appended, derived and ticked are pub with no reader outside this file: private
 pub const Levels = struct { level: []u8, cyclic: ?usize };
 
 pub fn levels(gpa: std.mem.Allocator, jobs: []const Job) !Levels {
@@ -187,6 +195,8 @@ pub fn find(jobs: []const Job, id: []const u8) ?Place {
     return null;
 }
 
+// FIXME: the same fixed point loop over the after lists as levels above (passes up to
+// jobs.len, index_of per edge): one propagate over the after graph both use
 /// Each job's line of work: its own begun, or the earliest begun of the jobs waiting on it, so
 /// what a started job needs first sorts with it.
 pub fn work_lines(gpa: std.mem.Allocator, jobs: []const Job) ![]?[]const u8 {
@@ -281,6 +291,8 @@ pub fn settled(gpa: std.mem.Allocator, jobs: []const Job) ![]Job {
     return out;
 }
 
+// FIXME: rank restates State in another order: declare State in urgency order and compare the
+// tags, the table goes
 // what waits on the user first, then what runs, then what is ready
 fn rank(state: State) u8 {
     return switch (state) {
@@ -293,6 +305,9 @@ fn rank(state: State) u8 {
     };
 }
 
+// FIXME: agent/board/index.html derives the sections again in js (section, ticked, the user's
+// states): fmt already writes board order; the board reads a section field fmt writes, or
+// one place says the rule
 pub const Section = enum { next, future, postponed };
 
 pub fn section(job: Job) Section {
@@ -597,6 +612,7 @@ fn lint_jobs(
         for (subs_of(job), 0..) |s, k| {
             const q: Problem = .{ .out = out, .id = s.id, .hits = &hits };
             try lint_id(open.jobs, s.id, i, k, q);
+            // FIXME: a sub's title is held to max_note: its own max_sub_title says what it is
             if (s.title.len == 0 or chars(s.title) > max_note)
                 try q.say("title empty or over {d} chars", .{max_note});
             try lint_notes(s.notes orelse &.{}, max_notes, q);

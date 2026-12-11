@@ -1,4 +1,6 @@
 //! checks line lengths, markdown in docs, merge markers and the //! line of every .zig file
+// FIXME: the name says line length, the tool checks four things (columns, markdown in docs,
+// merge markers, the //! line): a name for what it is (lint, beside work lint, or textlint)
 
 const std = @import("std");
 const Io = std.Io;
@@ -121,6 +123,8 @@ fn is_conflict(line: []const u8) bool {
         std.mem.startsWith(u8, line, ">>>>>>> ") or std.mem.startsWith(u8, line, "||||||| ");
 }
 
+// FIXME: "log entries" and the test's open.txt name things that no longer exist (no log dir,
+// open.json): the comment and test say what is checked today
 /// A path below agent/: status files at the top, kb, playbooks and log entries.
 fn is_doc(sub: []const u8) bool {
     if (std.mem.indexOfScalar(u8, sub, '/') == null) return true;

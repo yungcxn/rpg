@@ -34,13 +34,7 @@ code sections are only the start of their files.
   tools/art/image_file.zig (png files for the art tools, wraps it), tools/art/palette_rgba.zig vs
   src/game/art/palette.zig: one image module (png.zig and image_file.zig together in tools/art/)
 
-== folder agent/tools
-- 23 top files mix gate and workflow (gate hook work debt decls linecap layers perf
-  same_frame), game talk (ctl review), art libs (bvh churn film flora font gif pair kitframes)
-  and sound (loud refsound): folders gate/, art/ (with px/ and raster/), sound/ show the split
-- churn, film, font and pair exist twice: the lib at the top and the px command in px/ of the
-  same name; per the x/ rule the libs belong under px/ (px/lib/ or merged into the command)
-- raster.zig + raster/ serve px and kitframes only: put under the art group with px/
+== folder agent/tools (left for cx-scan-px)
 - px/page/ is the forms' review strips (cannon cyborg punch saber vampire werewolf), not a
   page: name it forms/ or strips/
 

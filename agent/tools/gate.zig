@@ -1,5 +1,7 @@
 //! gate: every gate of agent/README.txt in parallel, one line per step
 
+// FIXME: the comment below repeats the //! line in its first sentence: start it at "the fail
+// lines"
 // gate: every gate of agent/README.txt in parallel, one line per step, the fail lines and
 // the tail of a failing step's output, slow steps noted as debt (debt.zig). Each step runs
 // only when its inputs changed: the build when compiled files did, the live golden run when
@@ -60,6 +62,8 @@ pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
+    // FIXME: --gpu counts only as the first argument while --full and --perf are searched in all
+    // of them (gate --full --gpu runs no gpu tests and writes no full stamp): one flag loop
     const gpu = args.len > 1 and std.mem.eql(u8, args[1], "--gpu");
     const root = Io.Dir.cwd();
 
@@ -134,6 +138,8 @@ pub fn main(init: std.process.Init) !void {
     if (!green) std.process.exit(1);
 }
 
+// FIXME: the three phases (parallel, lone, second parallel) are index marks into one list that
+// main and the tests do arithmetic on: three lists say it
 const Plan = struct { cmds: std.ArrayList([]const u8), parallel: usize, second: usize };
 const Options = struct {
     gpu: bool,
@@ -213,6 +219,9 @@ fn run(io: Io, s: *Step) void {
     s.out = std.mem.concat(gpa, u8, &.{ r.stdout, r.stderr }) catch "";
 }
 
+// FIXME: a hand kept list of build modules decides whether a tool tests alone: a tool importing
+// a new module turns the gate red until someone extends the list; ask the build (a tools test
+// step) or name the module tools once in build.zig
 fn standalone(io: Io, gpa: std.mem.Allocator, root: Io.Dir, path: []const u8) bool {
     const src = root.readFileAlloc(io, path, gpa, .unlimited) catch return false;
     const modules = [_][]const u8{ "palette", "png", "meter", "art" };
@@ -371,6 +380,7 @@ test "every fail line is printed, not only the tail's" {
     try std.testing.expectEqualStrings("fail a\n", w.buffered());
 }
 
+// FIXME: is_status is covered by "only code counts for the gate" (open.json) already: cut
 test "status files do not count as code" {
     try std.testing.expect(is_status("agent/done.jsonl"));
     try std.testing.expect(is_status("agent/open.json"));

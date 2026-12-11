@@ -1,4 +1,8 @@
 //! bvh motion capture for pose guides: joint tree, forward kinematics, view projection
+// FIXME: 682 lines of four things: the bvh parse, forward kinematics on its own Mat math, the
+// stroke finder and the view plus a raster (plot, line: one more line drawer beside Canvas
+// line and blade_hits seg); used by px/pose.zig only: the drawing joins the one Grid lib, the
+// matrix math the shared vector helpers (machines/robots/vec.zig thread), the rest goes to px
 
 const std = @import("std");
 

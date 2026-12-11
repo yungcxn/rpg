@@ -22,6 +22,8 @@ const ranks = [_]struct { []const u8, u8 }{
     .{ "sim.zig", 4 },
 };
 
+// FIXME: the exemptions hide two misplaced files: a leaf every rank calls is rank 0 by nature;
+// move exhaustive.zig and perf.zig out of dev/ (rank 3) to a rank 0 folder and drop the list
 // leaves every layer may call: the exhaustive walks' optimized only guard, the perf laps
 const anyone = [_][]const u8{ "dev/exhaustive.zig", "dev/perf.zig" };
 

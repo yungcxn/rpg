@@ -146,6 +146,8 @@ fn report_of(gpa: std.mem.Allocator, body: []const u8) !Report {
     const decls = try gpa.alloc(Decl, head.decls_len);
     for (decls) |*d| {
         const end = std.mem.indexOfScalarPos(u8, body, at, 0) orelse return error.Truncated;
+        // FIXME: the decl record is read by bare offsets (file at +1, sema at +9, 32 bytes): named
+        // constants, or std's record type if 0.17 has one, so a zig upgrade fails loudly
         const file = std.mem.readInt(u32, body[end + 1 ..][0..4], .little);
         d.* = .{
             .name = body[at..end],
