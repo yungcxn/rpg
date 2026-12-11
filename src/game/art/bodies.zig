@@ -2,11 +2,11 @@
 
 const std = @import("std");
 
-const cell_file = @import("cell.zig");
+const cell_file = @import("engine").cell;
 const blade_room = @import("blade_room");
 const blade_pack = @import("blade_pack.zig");
 const tile_px = @import("engine").frame.tile_px;
-const strip_file = @import("strip.zig");
+const strip_file = @import("engine").strip;
 
 const cell = cell_file.cell;
 const glowing = cell_file.glowing;

@@ -7,8 +7,8 @@ const sounds = @import("sounds");
 pub const Sfx = sounds.Sfx;
 pub const Set = std.EnumSet(Sfx);
 // per sound volume this tick, `full` = as rendered (far sources are quieter)
-// FIXME: Gains, Pans and Pitches are used nowhere (Game/Sounds.zig keeps each sound's gain, pan
-// and pitch in its entries): delete them
+// FIXME: Gains, Pans and Pitches are used nowhere (engine audio/Sounds.zig keeps each sound's
+// gain, pan and pitch in its entries): delete them
 pub const Gains = std.enums.EnumArray(Sfx, u8);
 pub const full = @import("engine").Audio.full_gain;
 // per sound pan this tick: -`side` hard left, 0 middle, `side` hard right

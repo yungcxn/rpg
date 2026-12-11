@@ -4,8 +4,8 @@ const std = @import("std");
 const chunk = @import("chunk.zig");
 const engine = @import("engine");
 
-const cell_file = @import("cell.zig");
-const strip_file = @import("strip.zig");
+const cell_file = @import("engine").cell;
+const strip_file = @import("engine").strip;
 
 const cell = cell_file.cell;
 const glowing = cell_file.glowing;

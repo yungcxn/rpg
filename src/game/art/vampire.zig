@@ -4,7 +4,7 @@ const std = @import("std");
 const engine = @import("engine");
 const palette = @import("palette");
 
-const strip_file = @import("strip.zig");
+const strip_file = @import("engine").strip;
 const sheet = @import("sheet.zig");
 
 const Dir = strip_file.Dir;

@@ -6,7 +6,7 @@
 
 const std = @import("std");
 const grid = @import("../../land/world/grid.zig");
-const sight = @import("sight.zig");
+const sight = @import("../../land/world/grid.zig").sight;
 const vec = @import("engine").vec;
 const Herd = @import("Herd.zig");
 const Blasters = @import("Blasters.zig");
@@ -35,7 +35,9 @@ pub const no_bump = 255;
 pub const Knock = @import("Roll.zig");
 pub const Decoy = @import("Decoy.zig");
 pub const kinds = rows.kinds;
-pub const Band = @import("../../land/Band.zig");
+pub const Band = @import("engine").Band;
+// the band around the view mobs run in: the view plus 14 tiles all round
+pub const band_padding_px: f32 = 14 * @import("engine").frame.tile_px;
 const pick_for = rows.pick_for;
 const grazer = rows.grazer;
 

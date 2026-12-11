@@ -16,9 +16,11 @@ project:
   it explains itself.
 
 layout (the code says the rest; each .zig opens with one //! line, linecap checks):
-- src/engine/: reusable systems, module engine: the vulkan Renderer (Renderer/, its shaders/),
-  frame.zig and input.zig (what the game hands it, what the window reports), audio/ (makers/:
-  the live sound makers), dev/ (captures, perf, meter: what only checks), math/. Never imports
+- src/engine/: the reusable base for any 2d top down game (module engine, kb/design.txt
+  engine): the vulkan Renderer (Renderer/, its shaders/), frame.zig and input.zig (what the game
+  hands it, what the window reports), cull.zig and daylight.zig, sheet/ (cells, strips),
+  tiles/ (grid, band, sight), data/, audio/ (makers/: the live sound makers; the per tick sound
+  set), dev/ (captures, perf, meter, golden, exhaustive: what only checks), math/. Never imports
   game code (zig rejects imports outside a module root); the math the shaders share with the
   cpu (wind, sun, normals) stays in shaders/, as a shader's module root is its own folder.
 - src/game/: content and rules via @import("engine"); src/game/sim.zig is the headless
@@ -87,7 +89,7 @@ gates (all green before done): zig run agent/tools/gate.zig
   --gpu --full (zig build test: test-quick plus the explorer in three shards and the
   exhaustive walks optimized), skipped when the tree is unchanged since a full green; on with
   git config core.hooksPath .githooks. A test walking every state calls
-  src/game/dev/exhaustive.zig optimized_only() and its name starts "exhaustive: " (kb/perf.txt
+  src/engine/dev/exhaustive.zig optimized_only() and its name starts "exhaustive: " (kb/perf.txt
   gate 2026-12-07: one such test in debug was 665 s of a 13 min gate).
 - the build step is one plain full build (kb/perf.txt compile loop: analysis was the whole
   cost; since bin-reps 2026-12-06 sema is about 3 s, a debug edit 3 s, a release fast edit

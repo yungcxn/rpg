@@ -10,7 +10,7 @@ const sfx = @import("sfx.zig");
 const weather = @import("../land/weather.zig");
 const world = @import("../land/world.zig");
 
-const roll = @import("ambience/roll.zig");
+const roll = @import("engine").roll;
 
 const beds_file = @import("ambience/beds.zig");
 const callers_file = @import("ambience/callers.zig");

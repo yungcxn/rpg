@@ -99,16 +99,5 @@ fn emit_column(out: []art.Sprite, heights: []const u8, x0: i32, y0: i32, cols: u
     return n;
 }
 
-pub fn bottom(s: art.Sprite) f32 {
-    const size: art.Size = @bitCast(s.size);
-    return s.y + @as(f32, @floatFromInt(@as(u32, size.h) * tile_px));
-}
-
-pub fn sort_by_bottom(a: []art.Sprite) void {
-    for (1..a.len) |i| {
-        const v = a[i];
-        var j = i;
-        while (j > 0 and bottom(a[j - 1]) > bottom(v)) : (j -= 1) a[j] = a[j - 1];
-        a[j] = v;
-    }
-}
+pub const bottom = @import("engine").cull.bottom;
+pub const sort_by_bottom = @import("engine").cull.sort_by_bottom;

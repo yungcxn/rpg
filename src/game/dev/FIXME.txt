@@ -1,5 +1,5 @@
-FIXME: exhaustive.zig and perf.zig need the "anyone" exception in agent/tools/layers.zig: they
-sit in the top rank yet every rank imports them (Game's tick laps, every walk's guard). Put
-them where the ranks allow (the engine already has perf.zig) and drop the exception
-FIXME: the golden harness is split: its pixel half here (golden.zig), its file, bless and
-replay half in main.zig (main.zig FIXME): all of it here, beside control.zig which asks for it
+FIXME: perf.zig needs the "anyone" exception in agent/tools/layers.zig: it sits in the top
+rank yet every rank imports it (Game's tick laps). Its laps where the ranks allow (the engine
+has the timer) and drop the exception
+FIXME: the golden harness is split: its pixel half in the engine (engine dev/golden.zig), its
+file, bless and replay half in main.zig (main.zig FIXME, cx-engine-main): one place

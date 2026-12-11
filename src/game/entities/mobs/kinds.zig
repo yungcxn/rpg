@@ -1,9 +1,9 @@
 //! the rows of the mob kinds, checked at comptime
 
 const std = @import("std");
-const sight = @import("sight.zig");
+const sight = @import("../../land/world/grid.zig").sight;
 const types = @import("types.zig");
-const Band = @import("../../land/Band.zig");
+const band_padding_px = @import("Mobs.zig").band_padding_px;
 
 const Kind = types.Kind;
 
@@ -433,7 +433,7 @@ pub fn kind_row(comptime deltas: anytype) KindRow {
         check(a);
         if (!a.parry and a.windup < roll_only_told) @compileError("a roll only attack told short");
     }
-    const ordered = near < s.spot and s.spot < s.give_up and s.give_up <= Band.padding_px;
+    const ordered = near < s.spot and s.spot < s.give_up and s.give_up <= band_padding_px;
     if (!(c.attacks.len > 0 and ordered))
         @compileError("ranges out of order: reach < spot < give up <= the load padding");
     if (c.guard) |g| {
@@ -468,7 +468,7 @@ pub fn kind_row(comptime deltas: anytype) KindRow {
             @compileError("a beam that never plants, bursts, hurts, cools or plans");
     }
     if (c.lawn) |l| {
-        if (!(l.lone_px > 0 and l.lone_px < l.herd_px and l.herd_px < Band.padding_px))
+        if (!(l.lone_px > 0 and l.lone_px < l.herd_px and l.herd_px < band_padding_px))
             @compileError("lawns out of order: lone < herd < the load padding");
         if (l.brake == 0 or l.blind == 0 or l.turn_ticks == 0)
             @compileError("a lawn without its brake, blind or turn time");

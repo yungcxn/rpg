@@ -381,7 +381,7 @@ test "a tap's roll lands when its release falls in the longest hit stop" {
     const pad = @import("../player/pad.zig");
     var g = Game.init(&world_mod.overworld);
     var r = pad.plugged(.world);
-    const c = pad.pad_of(&.{.circle});
+    const c = pad.Pad.of(&.{.circle});
     for (0..3) |_| g.step(r.sample(c, .world, .empty));
     g.hit_stop = 14;
     for (0..pad.roll_ticks) |_| g.step(r.sample(.{}, .world, .empty));

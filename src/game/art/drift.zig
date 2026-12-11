@@ -1,7 +1,7 @@
 //! sheet cells of the clouds: 8 px dither patches (agent/workfiles/art/drift/clouds.txt)
 
 const palette = @import("palette");
-const cell = @import("cell.zig").cell;
+const cell = @import("engine").cell.cell;
 
 // the patches' block: each tile holds an 8 px patch in its top left; row k is frame k, the
 // pattern slid 2 px further west

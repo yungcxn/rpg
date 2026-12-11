@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const types = @import("types.zig");
-const Slots = @import("Slots.zig").Slots;
+const Slots = @import("engine").Slots;
 const vec = @import("engine").vec;
 
 const Herd = @This();
@@ -27,7 +27,7 @@ const Row = struct {
     lone: bool = false,
 };
 
-slots: Slots(Row) = .{},
+slots: Slots(Row, types.max) = .{},
 
 pub fn join(h: *Herd, i: usize, lead: usize) void {
     h.slots.add(i);

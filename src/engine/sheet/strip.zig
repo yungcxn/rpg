@@ -1,9 +1,9 @@
 //! a strip of animation frames on the sheet, per facing
 
 const std = @import("std");
-const engine = @import("engine");
+const engine_frame = @import("../frame.zig");
 
-const Cell = engine.frame.Cell;
+const Cell = engine_frame.Cell;
 
 pub const Dir = enum(u2) { down, up, right, left };
 

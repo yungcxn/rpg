@@ -18,7 +18,7 @@ const cicada = ambience.cicada;
 const call_gap_ticks = ambience.call_gap_ticks;
 const crickets = @import("beds.zig").crickets;
 const call = engine.call;
-const roll = @import("roll.zig");
+const roll = @import("engine").roll;
 
 const Heard = ambience.Heard;
 const Where = ambience.Where;

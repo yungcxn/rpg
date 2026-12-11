@@ -1,7 +1,7 @@
 //! the bag's places (the hands row over one item grid), the cursor, lift and drop
 
 const std = @import("std");
-const exhaustive = @import("../dev/exhaustive.zig");
+const exhaustive = @import("engine").exhaustive;
 const items = @import("items.zig");
 const combat = @import("../fight/combat.zig");
 const Inventory = items.Inventory;

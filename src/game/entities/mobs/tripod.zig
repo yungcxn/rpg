@@ -6,7 +6,7 @@ const mobs_mod = @import("Mobs.zig");
 const sfx = @import("../../audio/sfx.zig");
 const sounds = @import("sounds");
 
-const Slots = @import("Slots.zig").Slots;
+const Slots = @import("engine").Slots;
 const Mobs = mobs_mod.Mobs;
 const Dir = art.Dir;
 pub const row = mobs_mod.kinds.get(.tripod);
@@ -99,4 +99,4 @@ pub const Row = struct {
     leg_clock: u8 = 0,
 };
 
-pub const Tripods = Slots(Row);
+pub const Tripods = Slots(Row, mobs_mod.max);

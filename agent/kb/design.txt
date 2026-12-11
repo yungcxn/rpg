@@ -58,7 +58,12 @@ code and agent work:
   Ready means the folder and its rule (a new kind is a file there plus its Target arm), never
   empty abstraction code.
 - engine (the user 2026-12-11): src/engine is the reusable base for any 2d top down game, not
-  only platform code: what holds no content or rule of this game belongs there.
+  only platform code: what holds no content or rule of this game belongs there. First pass (q and a,
+  2026-12-11, all three groups): clean moves (sheet cell and strip helpers, hash rolls, golden
+  and exhaustive), small generalizations (tile grid, band, sight, slots, sound events, cull) and
+  splits (particle pool from its kinds, text layout from the font, light keyframes from their
+  colours, pad mapping, the main loop scaffold); the particle, text and loop splits run as
+  their own subjobs (q and a, sizes 4, 3 and 2 h).
 - tests that drive Game.step through its internals stay in src: test_<topic>.zig beside the
   part they drive, names unique game wide; tests/ holds what sim's public api reaches (the user
   2026-12-11, keeps sim's surface small). Positions become @Vector(2, f32) (the user
@@ -161,7 +166,7 @@ sound:
   kit A per form as Form data (kb/morph-detail.txt).
 - master bus: a soft limiter on the final mix; single sounds stay as approved (2026-12-05,
   approved).
-- the load band (2026-12-06, src/game/land/Band.zig): see mobs.
+- the load band (2026-12-06, src/engine/tiles/Band.zig): see mobs.
 
 combat:
 
@@ -601,10 +606,10 @@ creatures and world:
 - every mob has its own single fighting specialty (2026-12-05, kb/mob-specialties.txt):
   grazer Boundary, crab Freewheel, collie Shed, kite Winding, pigeonhole Decoy Parcel,
   banger Turnabout, tripod Footing; planned mobs' are proposals confirmed when built.
-- load band (2026-12-06, src/game/land/Band.zig): one generic band, the view plus 14 tiles all
-  round, for mobs now and npcs, events later: outside it nothing simulates ("we can make
-  that one big"). A mob has its own aggro radius and does nothing, drawn deactivated, before
-  the player enters it, or lives inside the band, sounds and all; no extra logic per mob.
+- load band (2026-12-06, src/engine/tiles/Band.zig, padding in mobs/Mobs.zig): one generic band, the
+  view plus 14 tiles all round, for mobs now and npcs, events later: outside it nothing simulates
+  ("we can make that one big"). A mob has its own aggro radius and does nothing, drawn deactivated,
+  before the player enters it, or lives inside the band, sounds and all; no extra logic per mob.
 - world (2026-12-03, kb/world-plan.txt): houses a 3d kit rendered whole in the player's
   camera through the plateau stamp path, plain renders, the user's pixels only where the
   world has the texture, real meters, solid (no roof fade unless asked); kit c farmhouse, b

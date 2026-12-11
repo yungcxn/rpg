@@ -5,7 +5,7 @@ const art = @import("../../art/art.zig");
 const tile_px = art.tile_px;
 const world_mod = @import("../../land/world.zig");
 const Game = @import("../../Game.zig");
-const cull = @import("cull.zig");
+const cull = @import("engine").cull;
 const scene = @import("../scene.zig");
 
 pub const max_drops = 90;

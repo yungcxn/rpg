@@ -663,7 +663,7 @@ fn start_of(k: mobs.Kind) mobs.Mobs {
 var last_hit: mobs.Hit = .none;
 
 const view = [2]f32{ 420, 240 };
-const sleep_px = view[0] / 2 + mobs.Band.padding_px;
+const sleep_px = view[0] / 2 + mobs.band_padding_px;
 
 const Bands = struct {
     all: [8]f32 = undefined,
@@ -740,7 +740,8 @@ fn mob_target(r: *const mobs.Mobs, band: f32) [2]f32 {
 
 fn mob_tick(r: mobs.Mobs, at: [2]f32, ex: Scene) mobs.Mobs {
     var n = r;
-    n.band = mobs.Band.of_view(.{ at[0] - view[0] / 2, at[1] - view[1] / 2 }, view);
+    const cam = [2]f32{ at[0] - view[0] / 2, at[1] - view[1] / 2 };
+    n.band = mobs.Band.of_view(cam, view, mobs.band_padding_px);
     n.pos[0] = mob_home;
     switch (ex.place) {
         .inside => {},

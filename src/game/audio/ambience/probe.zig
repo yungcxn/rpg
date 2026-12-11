@@ -7,7 +7,7 @@ const calls = @import("../calls.zig");
 const sfx = @import("../sfx.zig");
 const world = @import("../../land/world.zig");
 const ambience = @import("../ambience.zig");
-const roll = @import("roll.zig");
+const roll = @import("engine").roll;
 
 const Heard = ambience.Heard;
 const Where = ambience.Where;

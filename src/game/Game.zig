@@ -23,7 +23,7 @@ const combat = @import("fight/combat.zig");
 const particles = @import("land/particles.zig");
 const air = @import("land/air.zig");
 const tripod = @import("entities/mobs/tripod.zig");
-const sight = @import("entities/mobs/sight.zig");
+const sight = @import("land/world/grid.zig").sight;
 const ui_mod = @import("ui/ui.zig");
 const kit_mod = @import("audio/kit.zig");
 const Tree = @import("player/tree.zig");
@@ -114,7 +114,7 @@ pub const apple_every_bush = 4;
 pub const apple_every_pot = 3;
 
 pub const Talk = @import("Game/Talk.zig");
-pub const Sounds = @import("Game/Sounds.zig");
+pub const Sounds = @import("engine").Sounds(sfx.Sfx);
 const Swing = @import("Game/Swing.zig");
 pub const Ring = @import("Game/Ring.zig");
 const Hush = @import("Game/Hush.zig");
@@ -833,7 +833,8 @@ pub fn kit(self: *const Game) *const kit_mod.Kit {
 }
 
 // FIXME: the sound helpers (kit, play_at, put, cue, hit_cue, cue_off) are the tick's sound
-// out: they belong with Game/Sounds.zig, which holds the set they write
+// out: they belong beside the Sounds set they write (engine audio/Sounds.zig is generic: a
+// game side Game/sound.zig)
 pub fn play_at(self: *Game, s: sfx.Sfx, x: f32) void {
     self.sounds.insert(s);
     self.sounds.set_pan(s, sfx.pan_of(x - self.player.feet_middle()[0]));

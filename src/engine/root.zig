@@ -19,6 +19,18 @@ pub const call = Mixer.call;
 pub const wind = @import("Renderer/shaders/wind.zig");
 pub const args = @import("args.zig");
 pub const vec = @import("math/vec.zig");
+pub const cell = @import("sheet/cell.zig");
+pub const strip = @import("sheet/strip.zig");
+pub const roll = @import("math/roll.zig");
+pub const golden = @import("dev/golden.zig");
+pub const exhaustive = @import("dev/exhaustive.zig");
+pub const grid = @import("tiles/grid.zig");
+pub const Band = @import("tiles/Band.zig");
+pub const Slots = @import("data/Slots.zig").Slots;
+pub const Sounds = @import("audio/Sounds.zig").Sounds;
+pub const cull = @import("cull.zig");
+pub const daylight = @import("daylight.zig");
+pub const sight = @import("tiles/sight.zig");
 
 test {
     std.testing.refAllDecls(@This());

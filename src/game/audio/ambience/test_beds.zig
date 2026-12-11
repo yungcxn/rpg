@@ -23,7 +23,7 @@ const day_birds = probe.day_birds;
 const meadow_room = @import("beds.zig").meadow_room;
 const warmth = @import("beds.zig").warmth;
 const call = engine.call;
-const roll = @import("roll.zig");
+const roll = @import("engine").roll;
 
 const Heard = ambience.Heard;
 const Where = ambience.Where;

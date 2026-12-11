@@ -1,7 +1,7 @@
 //! the one wind shared by shaders, particles and sound: pure math of tick and spot
 
 // FIXME: the tick rate is declared six times (here, scene_fragment, light_fragment, Game.zig,
-// audio/ambience/roll.zig, fight/combat/balance.zig): one engine constant, shader safe (here
+// engine math/roll.zig, fight/combat/balance.zig): one engine constant, shader safe (here
 // or layout.zig), every other file imports it
 pub const ticks_per_second = 60.0;
 // a lean past this tips a row one art pixel
