@@ -9,24 +9,21 @@
 // usage: sheet <sheet.png> <normals.png> <elevation.png> <colors.bin> <material.bin>
 // the sheet comes from tools/derive.zig with the blade pack's rows under the drawn ones;
 // normals.png and elevation.png cover the drawn rows alone, the pack's rows are unpainted
-// FIXME: a build step that is also the png to texels lib: menu.zig imports it by file for
-// load, pack_colors and write; the codec half belongs with png.zig in one image module
-// (root FIXME.txt), so sheet.zig and menu.zig are both thin steps over it
 // FIXME: the texel layouts live as magic numbers here (per = 8, per = 2, shifts 5 and 7, the
 // two u32 header) and again in src/game/art/base/sheet.zig, tools/ink.zig and the scene shader
-// (scene_fragment.zig FIXME): one layout file every side imports; tile_px = 16 is a fourth
-// copy beside ink_layout's
+// (scene_fragment.zig FIXME): one layout file every side imports
 // FIXME: colors.bin and material.bin carry no layout stamp while every other bake does
 // (blob.zig): a changed bit layout on one side reads garbage instead of failing the build
 const std = @import("std");
 const palette = @import("palette");
 const normals = @import("normals");
 
-const png = @import("png.zig");
+const png = @import("png");
+const image = @import("image");
 
 pub const Error = error{ ColorNotInPalette, SizeMismatch } || png.Error;
 
-pub const tile_px = 16;
+pub const tile_px = @import("art").Grid.tile_px;
 const max_height = 3;
 const height_shift = 5;
 pub const elevation_shift = 7;
@@ -45,11 +42,11 @@ pub fn main(init: std.process.Init) !void {
     if (argv.len != 6) return error.Usage;
     const io = init.io;
     const gpa = init.gpa;
-    const sheet = try load(io, gpa, argv[1]);
+    const sheet = try image.file.read_png(io, gpa, argv[1]);
     defer gpa.free(sheet.px);
-    const paint = try load(io, gpa, argv[2]);
+    const paint = try image.file.read_png(io, gpa, argv[2]);
     defer gpa.free(paint.px);
-    const lift = try load(io, gpa, argv[3]);
+    const lift = try image.file.read_png(io, gpa, argv[3]);
     defer gpa.free(lift.px);
 
     const colors = pack_colors(gpa, sheet) catch |err| {
@@ -63,15 +60,6 @@ pub fn main(init: std.process.Init) !void {
     try write(io, argv[5], mat);
 }
 
-pub fn load(io: std.Io, gpa: std.mem.Allocator, path: []const u8) !Rgba {
-    const bytes = try std.Io.Dir.cwd().readFileAlloc(io, path, gpa, .unlimited);
-    defer gpa.free(bytes);
-    return png.decode(gpa, bytes) catch |err| {
-        std.log.err("{s}: {s}", .{ path, @errorName(err) });
-        return err;
-    };
-}
-
 pub fn write(io: std.Io, path: []const u8, t: Texels) !void {
     const f = try std.Io.Dir.cwd().createFile(io, path, .{});
     defer f.close(io);
@@ -83,14 +71,6 @@ pub fn write(io: std.Io, path: []const u8, t: Texels) !void {
     try w.interface.flush();
 }
 
-pub fn color_index(px: *const [4]u8) Error!u4 {
-    if (px[3] == 0) return 0;
-    if (px[3] != 255) return error.ColorNotInPalette;
-    const c = @as(u32, px[0]) << 16 | @as(u32, px[1]) << 8 | px[2];
-    for (palette.rgb[1..], 1..) |p, i| if (p == c) return @intCast(i);
-    return error.ColorNotInPalette;
-}
-
 pub fn pack_colors(gpa: std.mem.Allocator, img: Rgba) Error!Texels {
     if (img.w % 8 != 0) return error.Unsupported;
     const per = 8;
@@ -98,7 +78,10 @@ pub fn pack_colors(gpa: std.mem.Allocator, img: Rgba) Error!Texels {
     errdefer gpa.free(texels);
     for (0..img.h) |y| for (0..img.w / per) |tx| {
         var t: u32 = 0;
-        for (0..per) |k| t |= @as(u32, try color_index(img.at(tx * per + k, y))) << @intCast(k * 4);
+        for (0..per) |k| {
+            const index = try image.palette.index_of(img.at(tx * per + k, y));
+            t |= @as(u32, index) << @intCast(k * 4);
+        }
         texels[y * (img.w / per) + tx] = t;
     };
     return .{ .w_texels = img.w / per, .h = img.h, .texels = texels };
@@ -200,13 +183,6 @@ fn tile_material(sheet: Rgba, tx: usize, ty: usize, out: *[tile_px][tile_px]u8) 
         const n = if (h == max_height) normals.flat else normals.index(-gx, -gy, h == 1);
         out[py][px] = @as(u8, @intCast(n)) | @as(u8, h) << height_shift;
     };
-}
-
-test "color index" {
-    const t = std.testing;
-    try t.expectEqual(@as(u4, 0), try color_index(&.{ 1, 2, 3, 0 }));
-    try t.expectEqual(@as(u4, 15), try color_index(&.{ 0xdf, 0xe9, 0xf5, 255 }));
-    try t.expectError(error.ColorNotInPalette, color_index(&.{ 1, 2, 3, 255 }));
 }
 
 test "decode the game sheet, the blade pack under its drawn rows" {

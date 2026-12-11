@@ -4,13 +4,13 @@ const std = @import("std");
 const png = @import("png");
 const raster = @import("../raster.zig");
 const Ctx = @import("Ctx.zig");
-const image_file = @import("art").image_file;
-const palette_rgba = @import("art").palette_rgba;
+const image_file = @import("image").file;
+const palette_rgba = @import("image").palette;
 
 // FIXME: the bud layout (first_row 45, rows_per_branch, slots, petal_tx 30, petal_tiles) is
 // src/game/art/menu/tree.zig's again (tree_rows, node_rows, slots, petal_tx) and branches the
 // game's branch list by name: import art/menu/tree.zig as derive.zig imports chunk; sand 9 is
-// palette.Color by hand, rimmed() is tools/art/draw.zig outline in one colour
+// palette.Color by hand, rimmed() is px/grid_ops.zig outline in one colour
 const branches = [_][]const u8{
     "blade", "body", "signal", "hands", "forms", "cyborg", "vampire", "werewolf",
 };

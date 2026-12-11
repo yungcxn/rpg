@@ -1,8 +1,9 @@
 //! the pixel canvas the card art is drawn on, with the card colors
 // FIXME: a third pixel buffer of the same shape (w, h, px []u8 of palette indices) beside
-// Grid.zig and agent/tools/px/page/Canvas.zig, with its own bounds checked put and at (draw.zig
-// has a fourth pair): one Grid with the drawing ops, the card code and px draw on it
-// FIXME: the sixteen color constants copy palette.Color by hand: use the enum, as draw.zig does
+// Grid.zig and agent/tools/px/page/Canvas.zig, with its own bounds checked put and at (Grid.zig
+// has put and pixel): one Grid with the drawing ops, the card code and px draw on it
+// FIXME: the sixteen color constants copy palette.Color by hand: use the enum, as blade/saber.zig
+// does
 
 const std = @import("std");
 

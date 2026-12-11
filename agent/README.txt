@@ -36,10 +36,13 @@ layout (the code says the rest; each .zig opens with one //! line, linecap check
   derived.txt, the card rows; those regions stay empty in the pngs, a drawn px fails the
   build), then tools/sheet.zig and tools/menu.zig bake them.
   blades/: the blade, claw and smear specs; tools/derive.zig renders and packs them under
-  the sheet at build (kb/blade-atlas.txt). tools/art/ (module art): the art libs the bakes and
-  agent/tools share (Grid, draw, png files, palette, blade looks, the grader); agent/ imports
-  it, never back. agent/ is only tooling: agent/workfiles/ the art working files
-  behind the pngs (models, recipes, grids; the pngs stay the source).
+  the sheet at build (kb/blade-atlas.txt). tools/ top: one file per build step, plus
+  shaders.zig (the build's spirv helper) and blob.zig; derive/ the derive step's parts.
+  tools/art/ (module art): what the bakes, px and tests share (Grid, cli, the grader, blade.zig
+  + blade/: the spec renderer, a file per weapon with its looks and hits, paint, saber);
+  tools/image/ (module image; png its own module the game imports): codecs, files, palette
+  lookup. agent/ imports them, never back. agent/ is only tooling: agent/workfiles/ the art
+  working files behind the pngs (models, recipes, grids; the pngs stay the source).
   menu.png (the skill tree art) is the second atlas: tools/menu.zig bakes it, a Size.menu
   sprite samples it; menu_spots.txt the node spots (tools/spots.zig parses it into a blob
   src/game/player/tree/spots.zig reads; model: agent/workfiles/blender/tree_menu.py; layout:
@@ -123,7 +126,8 @@ passed on it, and while a review page in agent/pages has no open.json entry (the
 
 tools (zig run agent/tools/<tool>.zig -- ..., test: zig test agent/tools/<tool>.zig):
 - decls: [--max-ms n] [--top n]: the rpg compile alone with --time-report (its own cache
-  .zig-cache-decls), the slowest decls; exit 1 when one passes 2000 ms (a gate step).
+  .zig-cache-decls), the slowest decls; exit 1 when one passes 2000 ms (a gate step, run alone
+  after the parallel steps: beside them it measured their load).
 - perf: check|bless|show [--mode fast|debug] [--runs N]: builds both modes, runs the
   tests/perf scenes (ctl perf), compares to tests/perf/baseline.txt; gate --perf runs it.
 - gate: above. debt: <secs> <cmd>, notes a slow run by hand.

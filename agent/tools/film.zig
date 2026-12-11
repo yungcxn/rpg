@@ -6,11 +6,17 @@ const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");
 const grade = @import("art").grade;
-const palette_rgba = @import("art").palette_rgba;
+const palette_rgba = @import("image").palette;
 
 const Grid = @import("art").Grid;
 
 const background = [4]u8{ 90, 90, 90, 255 };
+
+fn opaque_of(i: u8) [4]u8 {
+    var p = palette_rgba.rgba_of(i);
+    p[3] = 255;
+    return p;
+}
 const gap_px = 2;
 
 fn cell(
@@ -54,16 +60,16 @@ const Canvas = struct {
             const index = y / scale * cell_w + x / scale;
             var value = background;
             if (ground) |ground_px| {
-                value = palette_rgba.opaque_of(ground_px[(y / scale % 16) * 16 + x / scale % 16]);
+                value = opaque_of(ground_px[(y / scale % 16) * 16 + x / scale % 16]);
             }
             if (under) |under_px| if (under_px[index] != 0) {
-                const under_rgb = palette_rgba.opaque_of(under_px[index]);
+                const under_rgb = opaque_of(under_px[index]);
                 for (0..3) |channel| {
                     const mixed = @as(u16, under_rgb[channel]) + @as(u16, value[channel]) * 3;
                     value[channel] = @intCast(mixed / 4);
                 }
             };
-            if (px[index] != 0) value = palette_rgba.opaque_of(px[index]);
+            if (px[index] != 0) value = opaque_of(px[index]);
             self.put(origin_x + x, origin_y + y, value);
         };
     }

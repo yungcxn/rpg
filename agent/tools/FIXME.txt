@@ -2,7 +2,7 @@ FIXME: 23 top files mix gate and workflow (gate hook work debt decls linecap lay
 same_frame), game talk (ctl review), art libs (bvh churn film flora font gif pair kitframes) and
 sound (loud refsound): folders gate/, art/ (with px/ and raster/), sound/ show the split
 FIXME: churn, film, font and pair exist twice: the lib at the top and the px command in px/ of
-the same name; bvh.zig and gif.zig serve px alone too: per the x/ rule the libs belong under px/
+the same name; bvh.zig serves px alone too: per the x/ rule the libs belong under px/
 (px/lib/ or merged into the command)
 FIXME: raster.zig + raster/ serve px and kitframes only: put them under the art group with px/
 FIXME: three ways to run a tool: zig run for most, zig build px, flora and loud for the ones

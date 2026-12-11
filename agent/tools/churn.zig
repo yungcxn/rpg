@@ -2,8 +2,7 @@
 // a px counts when its colour or its cover differs (the motion rule in playbooks/art.txt)
 const std = @import("std");
 const png = @import("png");
-const gif = @import("gif.zig");
-const image_file = @import("art").image_file;
+const image_file = @import("image").file;
 
 pub const manifest_path = "agent/kb/churn-refs.txt";
 pub const reference_dir = "agent/reference/";
@@ -39,12 +38,6 @@ pub const Ref = struct {
 pub fn pack(p: *const [4]u8) u32 {
     if (p[3] == 0) return 0;
     return std.mem.readInt(u32, p, .little);
-}
-
-pub fn read_image(io: std.Io, gpa: std.mem.Allocator, path: []const u8) !png.Rgba {
-    if (!std.mem.endsWith(u8, path, ".gif")) return image_file.read_png(io, gpa, path);
-    const bytes = try std.Io.Dir.cwd().readFileAlloc(io, path, gpa, .unlimited);
-    return gif.decode(gpa, bytes);
 }
 
 pub fn whole_frame(gpa: std.mem.Allocator, img: png.Rgba) !Frame {
@@ -278,7 +271,7 @@ pub fn bar(gpa: std.mem.Allocator, refs: []const Ref) !u32 {
 
 pub fn measure_ref(io: std.Io, gpa: std.mem.Allocator, r: Ref) !Stats {
     const path = try std.mem.concat(gpa, u8, &.{ reference_dir, r.sheet });
-    const img = try read_image(io, gpa, path);
+    const img = try image_file.read(io, gpa, path);
     const frames = try blob_frames(gpa, img, r.rect, r.frames);
     return stats(gpa, try steps(gpa, frames, ref_shift));
 }

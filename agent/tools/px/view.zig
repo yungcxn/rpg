@@ -5,8 +5,8 @@ const png = @import("png");
 const palette = @import("palette");
 const cli = @import("art").cli;
 const Grid = @import("art").Grid;
-const image_file = @import("art").image_file;
-const palette_rgba = @import("art").palette_rgba;
+const image_file = @import("image").file;
+const palette_rgba = @import("image").palette;
 const Ctx = @import("Ctx.zig");
 
 pub fn preview(gpa: std.mem.Allocator, g: Grid, scale: usize, repeat: usize) !png.Rgba {

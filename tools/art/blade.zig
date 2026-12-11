@@ -1,16 +1,17 @@
 //! the blade specs drawn: a weapon's blade, smear and thrust band per frame in its level look
 
 const std = @import("std");
-const draw = @import("draw.zig");
 const cli = @import("cli.zig");
 const Grid = @import("Grid.zig");
-const overlay = @import("overlay.zig");
+pub const looks = @import("blade/looks.zig");
+pub const paint = @import("blade/paint.zig");
+pub const saber = @import("blade/saber.zig");
+pub const overlay = @import("blade/overlay.zig");
 const overlay_px = overlay.overlay_px;
 const Room = overlay.Room;
-const looks = @import("blade_looks.zig");
 
 // FIXME: the spec text is parsed three times: edge_side scans it for the first smear,
-// blades_as reads it whole, tools/derive/bladepack.zig grips_of reads hand and ang again: one
+// blades_as reads it whole, tools/derive/blade_pack.zig grips_of reads hand and ang again: one
 // parse into a Spec (size, frames of Parts) that drawing, the edge and the grips read
 // a frame line's parts, drawn when the line ends: smear, thrust band, blade, in that order
 const Parts = struct {
@@ -25,12 +26,12 @@ const Parts = struct {
     fists: [2]?[2]i32 = .{ null, null },
 };
 
-// a spec's blade: a weapon's level look, or a cyborg beam (`draw.blade`)
-const Style = union(enum) { weapon: looks.Weapon, beam: draw.Style };
+// a spec's blade: a weapon's level look, or a cyborg beam (`saber.blade`)
+const Style = union(enum) { weapon: looks.Weapon, beam: saber.Style };
 
 fn parse_style(name: []const u8) !Style {
     if (std.meta.stringToEnum(looks.Weapon, name)) |weapon| return .{ .weapon = weapon };
-    return .{ .beam = std.meta.stringToEnum(draw.Style, name) orelse return error.Usage };
+    return .{ .beam = std.meta.stringToEnum(saber.Style, name) orelse return error.Usage };
 }
 
 // the side a spec's edge leads on: +1 where its first smear turns the way angles grow
@@ -61,7 +62,7 @@ test "the edge leads the way the first smear turns; comments do not count" {
 }
 
 // a spec's coordinates are in the body's frame (`size`); the room around it shifts them. A
-// weapon's blade, smear and thrust band draw in the look of `level` (blade_looks.zig)
+// weapon's blade, smear and thrust band draw in the look of `level` (blade/looks.zig)
 pub fn blades(gpa: std.mem.Allocator, text: []const u8, room: Room, level: u2) !Grid {
     return blades_as(gpa, text, room, level, null);
 }
@@ -113,7 +114,7 @@ pub fn blades_as(
                 }
                 const erode = std.fmt.parseFloat(f64, it.peek() orelse "") catch null;
                 if (erode != null) _ = it.next();
-                draw.rake(grid, .{
+                paint.rake(grid, .{
                     .erode = erode orelse 0,
                     .cx = params[0] + left,
                     .cy = params[1] + up,
@@ -128,7 +129,7 @@ pub fn blades_as(
             } else if (std.mem.eql(u8, key, "glint")) {
                 const gx = try cli.float(f64, it.next() orelse return error.Usage) + left;
                 const gy = try cli.float(f64, it.next() orelse return error.Usage) + up;
-                draw.glint(grid, .{ gx, gy });
+                paint.glint(grid, .{ gx, gy });
             } else if (std.mem.eql(u8, key, "ang")) {
                 parts.deg = try cli.float(f64, it.next() orelse return error.Usage);
             } else if (std.mem.eql(u8, key, "style")) {
@@ -192,19 +193,21 @@ fn draw_parts(
             if (parts.smear != null or parts.streak) return error.Usage;
             const hand = parts.hand orelse return;
             const len = parts.len orelse default_len;
-            return draw.blade(grid, .{ .hand = hand, .deg = parts.deg, .len = len, .style = beam });
+            const deg = parts.deg;
+            const spec: saber.Blade = .{ .hand = hand, .deg = deg, .len = len, .style = beam };
+            return saber.blade(grid, spec);
         },
         .weapon => |weapon| weapon,
     };
     const look = looks.look(weapon, level);
     const full: f32 = @floatFromInt(default_len_of(weapon));
     const scale = @as(f32, @floatFromInt(parts.len orelse default_len_of(weapon))) / full;
-    const reach = (looks.tip(look) - look.start) * scale + look.start;
+    const reach = (paint.tip(look) - look.start) * scale + look.start;
     if (parts.smear) |p| {
         const long = looks.long(weapon);
         const radius: f32 = if (long) long_smear_radius else sword_smear_radius;
         const thick: f32 = if (long) long_thick else sword_thick;
-        try looks.smear(gpa, grid, look, .{
+        try paint.smear(gpa, grid, look, .{
             .center = .{ p[0], p[1] },
             .tail = p[3],
             .head = p[4],
@@ -213,7 +216,7 @@ fn draw_parts(
         });
     }
     const hand = parts.hand orelse return;
-    const pose: looks.Pose = .{
+    const pose: paint.Pose = .{
         .hand = hand,
         .deg = parts.deg,
         .scale = scale,
@@ -222,9 +225,9 @@ fn draw_parts(
         .hone = frame == recover_frame,
         .from = parts.from,
     };
-    if (parts.streak) try looks.thrust(gpa, grid, look, pose);
-    try looks.blade(gpa, grid, look, pose);
-    for (parts.fists) |at| looks.fist(grid, at orelse continue);
+    if (parts.streak) try paint.thrust(gpa, grid, look, pose);
+    try paint.blade(gpa, grid, look, pose);
+    for (parts.fists) |at| paint.fist(grid, at orelse continue);
 }
 
 pub fn default_len_of(weapon: looks.Weapon) usize {
@@ -238,7 +241,7 @@ pub fn reach_at(weapon: looks.Weapon, len: usize) f32 {
     var most: f32 = 0;
     for (0..looks.levels) |level| {
         const look = looks.look(weapon, @intCast(level));
-        const point = look.start + (looks.tip(look) - look.start) * scale;
+        const point = look.start + (paint.tip(look) - look.start) * scale;
         most = @max(most, point + @max(1, look.lead));
     }
     return most;
@@ -253,7 +256,7 @@ pub fn hilt(weapon: looks.Weapon) f32 {
 
 // FIXME: six constants in two sets picked by looks.long(weapon) (here, draw_parts and
 // agent/tools/px/blade.zig): per weapon length, smear radius and thickness fields in
-// blade_looks.zig's weapon table (the one weapon table thread) instead of a great or sword fork
+// blade/looks.zig's weapon table (the one weapon table thread) instead of a great or sword fork
 pub const long_len = 14;
 
 pub const long_smear_radius = 18;

@@ -1,9 +1,1 @@
-FIXME: the blades span four folders: assets/blades (specs), tools/art/blade*.zig (looks, hits,
-drawing), tools/derive/bladepack.zig (pack) and src/game/art/base/blade_pack.zig + blade_room.zig
-(reader); bladepack and blade_pack spell one thing two ways: one spelling, tools/art/blade.zig
-+ blade/ for the lib (tools/FIXME.txt)
-FIXME: images are handled in four places: tools/png.zig (the codec, at the tools top),
-tools/art/image_file.zig (files around it), agent/tools/gif.zig and the game's ppm shots
-(src/game/main.zig FIXME), with tools/art/palette_rgba.zig and tools/sheet.zig color_index as
-two palette lookups: one image module in tools/art/ (png, gif, files, palette lookup)
 FIXME: the libs at agent/tools top that only px uses go under px (agent/tools/FIXME.txt)

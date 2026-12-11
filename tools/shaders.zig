@@ -2,11 +2,8 @@
 
 const std = @import("std");
 
-// FIXME: a build.zig helper beside the build steps (tools FIXME.txt: a build/ folder); the shader
-// list must be kept by hand beside the files and its two comments restate the code below
-// (the dir const, "to be used by main build.zig"): list the shaders/ dir or let each shader's
-// name come from one table the renderer also uses, and cut the comments
-// shaders in src/engine/Renderer/shaders/, each becomes the import "<name>_shader"
+// FIXME: the shader list is kept by hand beside the files: list the shaders/ dir or let each
+// shader's name come from one table the renderer also uses
 const shaders = [_][]const u8{
     "scene_vertex",
     "scene_fragment",
@@ -17,7 +14,6 @@ const shaders = [_][]const u8{
 };
 const dir = "src/engine/Renderer/shaders/";
 
-// to be used by main `build.zig`, before installing the artifact
 pub fn build(
     b: *std.Build,
     root_mod: *std.Build.Module,

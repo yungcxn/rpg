@@ -43,8 +43,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-11 15:27",
-      "secs": 104.236987009,
+      "at": "2026-12-11 16:59",
+      "secs": 97.773498792,
       "budget": 90,
       "cmd": "zig run agent/tools/ctl.zig -- --launch",
       "note": ""
@@ -69,13 +69,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-07 15:45",
-      "what": "flake: decls failed robot.zig tops at 2430 ms beside the gate's parallel build and gpu tests (2026-12-07); alone 1350 ms twice. Run decls after the build, or give it its own slot",
-      "note": ""
-    },
-    {
-      "at": "2026-12-11 15:43",
-      "secs": 175.439996028,
+      "at": "2026-12-11 16:56",
+      "secs": 231.082183953,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -90,7 +85,7 @@
     {
       "at": "2026-12-07 19:25",
       "what": "flake: the px test binary (test-quick) failed once on 2026-12-07 with no failing test kept in the output; it passed 3 times alone and in the next test-quick. Again 2026-12-08: two test binaries, output cut by a grep; next 3 runs green. Keep the full output next time.",
-      "note": "again 2026-12-08 and 2026-12-11 (output cut by a grep again: tee it to agent/scratch)"
+      "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
       "at": "2026-12-11 15:10",
@@ -110,8 +105,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-11 15:43",
-      "secs": 235.617,
+      "at": "2026-12-11 16:56",
+      "secs": 343.214,
       "budget": 180,
       "cmd": "zig run agent/tools/gate.zig -- --gpu",
       "note": ""

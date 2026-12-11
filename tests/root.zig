@@ -7,6 +7,11 @@ const runner = @import("runner");
 const verify = runner.verify;
 const listen = @import("listen");
 
+comptime {
+    // the tools' tile size (art Grid) is the game's
+    std.debug.assert(@import("art").Grid.tile_px == engine.frame.tile_px);
+}
+
 fn scenario(comptime name: []const u8) !void {
     const script = @embedFile("sim/" ++ name ++ ".txt");
     try runner.check(name, script, @embedFile("golden/" ++ name ++ ".txt"));

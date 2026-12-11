@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const png = @import("png");
-const image_file = @import("art").image_file;
+const image_file = @import("image").file;
 const cli = @import("art").cli;
 const Ctx = @import("Ctx.zig");
 

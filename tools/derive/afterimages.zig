@@ -14,9 +14,9 @@ const palette = @import("palette");
 // and band_row, afterimage_row, afterimage_ages in src/game/art/forms/cyborg.zig (it imports
 // engine): a leaf file of those numbers both import, as chunk.zig is for the beam, so one edit
 // moves both
-// FIXME: tile = 16 is another tile_px copy, rgba() another palette_rgba.rgba_of, and bayer the
+// FIXME: rgba() is image palette rgba_of again, and bayer the
 // fourth 4x4 bayer table (view/player/vampire.zig twice, light_fragment.zig): one each
-const tile = 16;
+const tile = @import("art").Grid.tile_px;
 pub const cell = 3;
 const side = cell * tile;
 const src_row = 26;

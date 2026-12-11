@@ -87,7 +87,7 @@ facts of this sheet:
   stump; down twigs between s 230 and 350 land on the werewolf leaves (a hole); a one colour
   leaf spray reads as a blob. To see a failing bake, let px/tree_bake.zig write past its
   problems into a scratch atlas, then git checkout the tool. Under row 720: px treebuds;
-  the card rows under menu.png's 81 drawn rows the build draws (tools/art/cards.zig).
+  the card rows under menu.png's 81 drawn rows the build draws (tools/derive/cards.zig).
 
 normals and height (assets/normals.png):
 
@@ -104,7 +104,7 @@ normals and height (assets/normals.png):
 - Terrain elevation (assets/elevation.png, same layout): red = art px a pixel stands
   above its ground point, alpha > 0 marks it. Plateau tops stand at their cliff height, a
   cliff face pixel at its height above the foot. A plateau_* stamp in src/game/art/base/stamps.zig
-  gets it from the build (tools/art/elevate.zig: south faces from the bottom per column, the
+  gets it from the build (tools/derive/elevate.zig: south faces from the bottom per column, the
   top up to the outside ground, side walls and ramp gaps from the usual face height, one
   feet row per face, 1-3 px holes filled, ramps sloped: a grass run of 8+ px open to the
   ground rises straight inward over 2 face heights); its rect stays empty in elevation.png.
