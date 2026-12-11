@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const dialogue = @import("../dialogue.zig");
-const voice = @import("../../audio/voice.zig");
+const speakers = @import("../../audio/speakers.zig");
 const items = @import("../../player/items.zig");
 const FormId = @import("../../player/Player/Form.zig").FormId;
 
@@ -48,7 +48,7 @@ pub const table = std.enums.EnumArray(Person, Row).init(.{
     .princess = .init(.{
         .human = .{ .knows = .{ .says = dialogue.princess } },
         .wolf = .{ .knows = .{
-            .says = speech("Princess", .person, &voice.person, .{
+            .says = speech("Princess", .person, &speakers.person, .{
                 "I'd know those eyes anywhere. Stay right there, please. You smell like a " ++
                     "_wet dog._",
             }),
@@ -56,14 +56,14 @@ pub const table = std.enums.EnumArray(Person, Row).init(.{
         } },
         .cyborg = .{ .mistakes = .{
             .as = "the peddler's robot, come round to sell again",
-            .reaction = .{ .says = speech("Princess", .person, &voice.person, .{
+            .reaction = .{ .says = speech("Princess", .person, &speakers.person, .{
                 "Not today, thank you. And tell the peddler that kettle _leaked._",
             }) },
         } },
         .vampire = .{ .mistakes = .{
             .as = "a night thing at her window",
             .reaction = .{
-                .says = speech("Princess", .person, &voice.person, .{
+                .says = speech("Princess", .person, &speakers.person, .{
                     "Whoever you are, _go away._ Honest folk don't come calling with eyes " ++
                         "like that.",
                 }),
@@ -73,7 +73,7 @@ pub const table = std.enums.EnumArray(Person, Row).init(.{
         .leopard = .{ .mistakes = .{
             .as = "a big cat run off from the fair",
             .reaction = .{
-                .says = speech("Princess", .person, &voice.person, .{
+                .says = speech("Princess", .person, &speakers.person, .{
                     "Oh! You ran off from the fair, didn't you? I have no meat. Here, an " ++
                         "apple. Now _shoo!_",
                 }),
@@ -87,7 +87,7 @@ pub const table = std.enums.EnumArray(Person, Row).init(.{
         .wolf = .same,
         .cyborg = .{ .mistakes = .{
             .as = "its restock unit, back at last",
-            .reaction = .{ .says = speech("Machine", .machine, &voice.machine, .{
+            .reaction = .{ .says = speech("Machine", .machine, &speakers.machine, .{
                 "*Beep.* Restock unit, at last. Every column is _empty._",
             }) },
         } },

@@ -147,7 +147,7 @@ test "a mob pushed into a wall is caught" {
     try std.testing.expectError(error.FeetInSolid, mobs(&g));
 }
 
-// FIXME: this and the flat_rect test below check items.zig and ui/fit.zig, not the invariants
+// FIXME: this and the flat_rect test below check items.zig and ui/text/fit.zig, not the invariants
 // this file holds: each beside the code it tests (items.zig already tests add and take)
 test "bag ops: add all or nothing, take one, stacks whole, a quickslot only while owned" {
     const items = sim.items;
@@ -193,6 +193,6 @@ test "flat_rect on the real plates: each card plate and the folio box sit inside
     }
     const box = info.about_box;
     try std.testing.expect(box.w > 0 and box.h > 0);
-    try std.testing.expect(box.x + box.w <= sim.art.card_parts.folio_w);
-    try std.testing.expect(box.y + box.h <= sim.art.card_parts.folio_h);
+    try std.testing.expect(box.x + box.w <= sim.art.menu_cards.folio_w);
+    try std.testing.expect(box.y + box.h <= sim.art.menu_cards.folio_h);
 }

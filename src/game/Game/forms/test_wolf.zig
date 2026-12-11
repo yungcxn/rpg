@@ -8,8 +8,9 @@ const Player = @import("../../player/Player.zig");
 const controls = @import("../../input/controls.zig");
 const lighting = @import("../../world/lighting.zig");
 const dialogue = @import("../../ui/dialogue.zig");
-const voice = @import("../../audio/voice.zig");
+const speakers = @import("../../audio/speakers.zig");
 const items = @import("../../player/items.zig");
+const calls = @import("../../audio/ambience/calls.zig");
 const sfx = @import("../../audio/sfx.zig");
 const ambience = @import("../../audio/ambience.zig");
 const combat = @import("../../fight/combat.zig");
@@ -280,7 +281,7 @@ test "the howl comes back off the trees; at night a far fox answers one in three
         for (0..240) |_| {
             g.step(.empty);
             echo = echo or (g.sounds.contains(.howl) and g.sounds.gain_of(.howl) == echo_gain);
-            for (g.calls.slice()) |c| fox = fox or c.call == &@import("../../audio/calls.zig").fox;
+            for (g.calls.slice()) |c| fox = fox or c.call == &calls.fox;
         }
         try t.expect(echo);
         howls += 1;
@@ -295,7 +296,7 @@ test "the howl comes back off the trees; at night a far fox answers one in three
     d.step(press(.parry));
     for (0..240) |_| {
         d.step(.empty);
-        for (d.calls.slice()) |c| try t.expect(c.call != &@import("../../audio/calls.zig").fox);
+        for (d.calls.slice()) |c| try t.expect(c.call != &calls.fox);
     }
 }
 

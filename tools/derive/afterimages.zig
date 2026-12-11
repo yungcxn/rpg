@@ -4,17 +4,18 @@
 // dithered between the picked tints, not plain blue). The ramp runs along the whole trail,
 // newest front sky, oldest back purple, each step an ordered dither of two tints; older images
 // thin out and the ink outline stays. Rows 29..31, tx 0..35 are build output (age a, facing f
-// at tx (a * 3 + f) * 3; src/game/art/cyborg.zig afterimage reads it the same way): the drawn
+// at tx (a * 3 + f) * 3; src/game/art/forms/cyborg.zig afterimage reads it the same way): the drawn
 // pngs keep them empty.
 const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");
 
 // FIXME: the afterimage cells are placed twice: src_row, dst_row, dash_tx, ages and cell here
-// and band_row, afterimage_row, afterimage_ages in src/game/art/cyborg.zig (it imports engine):
-// a leaf file of those numbers both import, as chunk.zig is for the beam, so one edit moves both
+// and band_row, afterimage_row, afterimage_ages in src/game/art/forms/cyborg.zig (it imports
+// engine): a leaf file of those numbers both import, as chunk.zig is for the beam, so one edit
+// moves both
 // FIXME: tile = 16 is another tile_px copy, rgba() another palette_rgba.rgba_of, and bayer the
-// fourth 4x4 bayer table (view/scene/vampire_eyes.zig twice, light_fragment.zig): one each
+// fourth 4x4 bayer table (view/player/vampire.zig twice, light_fragment.zig): one each
 const tile = 16;
 pub const cell = 3;
 const side = cell * tile;

@@ -2,7 +2,7 @@
 # of review 2026-12-04-vamp-wolf-2 (the picked eyes), its face box copied pixel for pixel: a
 # pink eye with a red px behind it and one up front on the brow, sky skin, a snow cheekbone,
 # navy hair behind, the ink profile and wine lips; the game draws this box unlit
-# (view/scene/vampire_eyes.zig); . keeps the 3d pixels
+# (view/player/vampire.zig); . keeps the 3d pixels
 nnnnkr
 nnyrik
 nnyyWk

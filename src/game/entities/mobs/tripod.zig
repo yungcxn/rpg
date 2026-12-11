@@ -4,7 +4,7 @@ const std = @import("std");
 const art = @import("../../art/art.zig");
 const mobs_mod = @import("Mobs.zig");
 const sfx = @import("../../audio/sfx.zig");
-const sounds = @import("sounds");
+const recipes = @import("recipes");
 
 const Slots = @import("engine").Slots;
 const Mobs = mobs_mod.Mobs;
@@ -16,9 +16,9 @@ comptime {
     const tick = 1.0 / 60.0;
     const rise = @as(f32, beam.blink - beam.snow - 1) * tick;
     const last = @as(f32, beam.count - beam.blink - beam.blink_ticks) * tick;
-    if (@abs(sounds.tripod_whine_rise - rise) > 1e-4 or
-        @abs(sounds.tripod_blink - @as(f32, beam.blink_ticks) * tick) > 1e-4 or
-        @abs(sounds.tripod_whine_last - last) > 1e-4)
+    if (@abs(recipes.tripod_whine_rise - rise) > 1e-4 or
+        @abs(recipes.tripod_blink - @as(f32, beam.blink_ticks) * tick) > 1e-4 or
+        @abs(recipes.tripod_whine_last - last) > 1e-4)
         @compileError("the tripod's whine no longer matches its beam's blink and burst");
 }
 

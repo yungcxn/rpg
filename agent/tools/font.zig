@@ -12,7 +12,7 @@
 //   dark     navy, no shadow (on sand labels and sky keycaps)
 const std = @import("std");
 
-// FIXME: the same five faces as src/game/art/ui.zig Face (plain bold cursive gild dark) in
+// FIXME: the same five faces as src/game/art/hud.zig Face (plain bold cursive gild dark) in
 // another order and name: one enum; cell = 16 is tile_px again, ink navy sand snow below are
 // palette.Color by hand, and on() hard codes 16 for the u16 row bits
 pub const Style = enum { plain, bold, gild, cursive, dark };

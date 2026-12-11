@@ -1,6 +1,6 @@
 //! the card binder's art drawn into the menu atlas under the skill tree (the build's derive step)
 
-// src/game/art/card_parts.zig says where the parts sit
+// src/game/art/menu/cards.zig says where the parts sit
 const std = @import("std");
 const png = @import("png");
 const palette_rgba = @import("palette_rgba.zig");
@@ -11,8 +11,8 @@ const arts = @import("cards/arts.zig");
 
 // FIXME: the card layout is spelled twice: base_rows 81, cards_rows 30, the face row of 20, the
 // part rows 11 19 23 25 29 and offsets here as literals, first_ty, rows, face_per_row and the
-// part sprites in src/game/art/card_parts.zig (folio.zig's belt and pocket numbers too): the
-// bake imports card_parts as derive.zig imports chunk and stamps, so one edit moves both
+// part sprites in src/game/art/menu/cards.zig (folio.zig's belt and pocket numbers too): the
+// bake imports art/menu/cards.zig as derive.zig imports chunk and stamps, so one edit moves both
 // FIXME: kind_of is the game's per card kind (src/game/player/cards/info.zig Kind, gold) again
 // as 21 bare numbers, and arts.scenes relies on the Card enum's order by index: key the scenes
 // by Card (an EnumArray) and take the look from info(card).look(), so a new card cannot drift

@@ -236,7 +236,7 @@ pub fn spawn_embers(self: *Game) void {
 
 // a mob under a status sheds its own particles, more a stack: the moon's cold mist
 // sinking off its body, Fallow's sap dripping from it, embers off a burning one (its flames are
-// drawn, view/scene/status.zig), sparks
+// drawn, view/fight/status.zig), sparks
 // crawling on a charged one
 // FIXME: four near copy blocks, one per status (slow, poison, burn, charge: kind, interval,
 // phase, velocity): a row per status in Status.rules and one loop, so a new status sheds its

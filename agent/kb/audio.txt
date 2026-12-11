@@ -1,5 +1,5 @@
-audio: decisions, measurements and findings (the code is engine/audio/, game/ambience.zig,
-game/voice.zig, sounds/; zig build listen and loud are in README tools)
+audio: decisions, measurements and findings (the code is engine/audio/, game/audio/ambience.zig,
+game/audio/speakers.zig, audio/recipes/; zig build listen and loud are in README tools)
 
 alsa and the rate
 - No alsa dev headers here, only libasound.so.2: std.DynLib uses real dlopen only with libc

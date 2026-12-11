@@ -4,7 +4,7 @@ const std = @import("std");
 
 const build_spirv = @import("tools/build_spirv.zig");
 const cdep_transl = @import("tools/cdep_transl.zig");
-const blade_pack = @import("src/game/art/blade_pack.zig");
+const blade_pack = @import("src/game/art/base/blade_pack.zig");
 const CDependency = cdep_transl.CDependency;
 
 // FIXME: one 430 line build fn: split it into a few fns by area (art bakes, blobs, engine and
@@ -15,12 +15,14 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
-    const palette = b.createModule(.{ .root_source_file = b.path("src/game/art/palette.zig") });
+    const palette = b.createModule(.{
+        .root_source_file = b.path("src/game/art/base/palette.zig"),
+    });
     // golden frames are png files (tools/png.zig, also the sheet and px tools' codec)
     const png = b.createModule(.{ .root_source_file = b.path("tools/png.zig") });
     // the blade overlay cell's room: the game's sword overlay and the blade pack share it
     const blade_room = b.createModule(.{
-        .root_source_file = b.path("src/game/art/blade_room.zig"),
+        .root_source_file = b.path("src/game/art/base/blade_room.zig"),
     });
     // the art libs (tools/art.zig) the build's bakes and the agent's tools share
     const art_imports = [_]std.Build.Module.Import{
@@ -32,14 +34,14 @@ pub fn build(b: *std.Build) void {
         .root_source_file = b.path("tools/art.zig"),
         .imports = &art_imports,
     });
-    // the beam chunk cells the derive step draws (src/game/art/chunk.zig, also the game's)
-    const chunk = b.createModule(.{ .root_source_file = b.path("src/game/art/chunk.zig") });
+    // the beam chunk cells the derive step draws (src/game/art/base/chunk.zig, also the game's)
+    const chunk = b.createModule(.{ .root_source_file = b.path("src/game/art/base/chunk.zig") });
     const blob = b.createModule(.{ .root_source_file = b.path("tools/blob.zig") });
     const derive_imports = [_]std.Build.Module.Import{
         .{ .name = "blob", .module = blob },
         .{ .name = "blade_room", .module = blade_room },
         .{ .name = "blade_pack", .module = b.createModule(.{
-            .root_source_file = b.path("src/game/art/blade_pack.zig"),
+            .root_source_file = b.path("src/game/art/base/blade_pack.zig"),
             .imports = &.{.{ .name = "blob", .module = blob }},
         }) },
         .{ .name = "png", .module = png },
@@ -47,7 +49,7 @@ pub fn build(b: *std.Build) void {
         .{ .name = "art", .module = art },
         .{ .name = "chunk", .module = chunk },
         .{ .name = "stamps", .module = b.createModule(.{
-            .root_source_file = b.path("src/game/art/stamps.zig"),
+            .root_source_file = b.path("src/game/art/base/stamps.zig"),
         }) },
     };
     // the drawn pngs plus the art derived from them, from code and from the blade specs
@@ -117,7 +119,7 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     const ink_layout = b.createModule(.{
-        .root_source_file = b.path("src/game/art/ink.zig"),
+        .root_source_file = b.path("src/game/art/base/ink.zig"),
         .imports = &.{.{ .name = "blob", .module = blob }},
     });
     const ink_tool_mod = b.createModule(.{
@@ -146,8 +148,8 @@ pub fn build(b: *std.Build) void {
     engine.addImport("synth", synth);
     const adpcm = b.createModule(.{ .root_source_file = b.path("src/engine/audio/adpcm.zig") });
     engine.addImport("adpcm", adpcm);
-    const sounds = b.createModule(.{
-        .root_source_file = b.path("src/game/audio/sounds.zig"),
+    const recipes = b.createModule(.{
+        .root_source_file = b.path("src/game/audio/recipes.zig"),
         .imports = &.{.{ .name = "synth", .module = synth }},
     });
     const sfx_tool_mod = b.createModule(.{
@@ -156,7 +158,7 @@ pub fn build(b: *std.Build) void {
         .optimize = .debug,
         .imports = &.{
             .{ .name = "synth", .module = synth },
-            .{ .name = "sounds", .module = sounds },
+            .{ .name = "recipes", .module = recipes },
             .{ .name = "adpcm", .module = adpcm },
         },
     });
@@ -211,7 +213,7 @@ pub fn build(b: *std.Build) void {
             .{ .name = "engine", .module = engine_host },
             .{ .name = "palette", .module = palette },
             .{ .name = "blade_room", .module = blade_room },
-            .{ .name = "sounds", .module = sounds },
+            .{ .name = "recipes", .module = recipes },
             .{ .name = "blob", .module = blob },
         },
     });
@@ -239,7 +241,7 @@ pub fn build(b: *std.Build) void {
         .{ .name = "engine", .module = engine },
         .{ .name = "palette", .module = palette },
         .{ .name = "blade_room", .module = blade_room },
-        .{ .name = "sounds", .module = sounds },
+        .{ .name = "recipes", .module = recipes },
     };
     // FIXME: game and sim list the same eight blob imports line for line, sim_host five of
     // them, and blade_pack comes later in its own loop (line ~330): one table of (name, file)

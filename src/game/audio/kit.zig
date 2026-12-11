@@ -76,8 +76,6 @@ pub fn ground_of(surface: overworld.Surface, wet: bool, shallow: bool) Ground {
     };
 }
 
-// FIXME: four forms' kits inline here, the leopard's alone in kit/leopard.zig (a folder for one
-// file): all inline, or every form its kit/<form>.zig
 pub const human: Kit = .{};
 
 // semitones as speed in 1/256 (rounded)
@@ -143,6 +141,41 @@ pub const cyborg: Kit = .{
     .roll = .{ .own = .cyborg_dash, .gain = under_layer, .layer = .cyborg_servo },
     .dash_land = .{ .own = .cyborg_land },
 };
+// the human step 5 db down (0.56) a semitone lower, with the soft pad under it: the quietest
+// steps of the forms; no claw clicks (kb/morph-detail.txt palette)
+pub const leopard: Kit = blk: {
+    const step_gain = 143;
+    const semitone_down = -14;
+    const pad: Cue = .{ .pitch = semitone_down, .gain = step_gain, .layer = .leo_pad };
+    const jab: Cue = .{ .gain = 0, .layer = .leo_jab };
+    const kick: Cue = .{ .gain = 0, .layer = .leo_kick };
+
+    break :blk .{
+        .step = .init(.{
+            .grass = pad,
+            .path = pad,
+            .sand = pad,
+            .wood = .{ .gain = 0, .layer = .leo_pad },
+            .wet = pad,
+            .shallow = .{ .pitch = semitone_down, .gain = step_gain },
+        }),
+        .lands = true,
+        .roll = .{ .gain = 0, .layer = .leo_bound },
+        .hop = .{ .pitch = semitone_down, .gain = step_gain },
+        .strike = strikes: {
+            var s: std.enums.EnumArray(combat.Move, Cue) = .initFill(kick);
+            s.set(.light1, jab);
+            s.set(.light2, jab);
+            s.set(.sprint_attack, jab);
+            s.set(.charge, .{ .gain = 0 });
+            break :strikes s;
+        },
+        .hurt = .{ .own = .leo_hiss },
+        .tired = .{ .own = .leo_chuff },
+        .growl = .leo_rasp,
+    };
+};
+
 // a sound with a layer on it plays 3 db down, so the two together stay at or under the
 // human's alone (the user 2026-12-04: the foreground must not grow over the ambience)
 const under_layer = 180;
@@ -151,6 +184,13 @@ const paw_step = sfx.full;
 
 fn paws(layer: Sfx) Cue {
     return .{ .pitch = semis(-5), .gain = paw_step, .layer = layer };
+}
+
+test "the leopard's steps stay under the human's and every strike has its own sound" {
+    for (leopard.step.values) |c| try std.testing.expect(c.gain < sfx.full);
+    for (combat.lights) |m| try std.testing.expect(leopard.strike.get(m).layer != null);
+    try std.testing.expect(leopard.strike.get(.light3).layer.? == .leo_kick);
+    try std.testing.expect(leopard.strike.get(.light2).layer.? == .leo_jab);
 }
 
 test "the human's kit changes nothing" {

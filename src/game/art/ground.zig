@@ -3,7 +3,7 @@
 const std = @import("std");
 
 const cell_file = @import("engine").cell;
-const stamps_file = @import("stamps.zig");
+const stamps_file = @import("base/stamps.zig");
 
 const cell = cell_file.cell;
 const glowing = cell_file.glowing;

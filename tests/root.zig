@@ -214,7 +214,7 @@ test "voices: click free, under clipping, never piling up, the same every time" 
         all[count] = reactions.reaction(who, form).says;
         count += 1;
     };
-    var people = [2]sim.voice.Row{ sim.voice.person, sim.voice.person };
+    var people = [2]sim.speakers.Row{ sim.speakers.person, sim.speakers.person };
     people[0].semis = -7;
     people[1].semis = 4;
     for (&people) |*who| {
@@ -259,7 +259,7 @@ fn voiced(speech: *const sim.dialogue.Speech) Voiced {
             idle = if (talk.done()) idle + 1 else 0;
         } else tail += 1;
         game.step(if (idle == 20) .initOne(.interact) else .empty);
-        var iterator = game.sounds.as_set().intersectWith(sim.voice.sounds).iterator();
+        var iterator = game.sounds.as_set().intersectWith(sim.speakers.sounds).iterator();
         while (iterator.next()) |sound| {
             const clip = sim.sfx.clip(sound);
             const pitch: i32 = game.sounds.pitch_of(sound);

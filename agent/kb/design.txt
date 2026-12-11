@@ -65,6 +65,12 @@ code and agent work:
   worn cards in play are Game/cards/Worn.zig (Cards is the binder). input/ (rank 1) holds the
   controls and the pad; every menu's state is in ui/ (Bag, tree_menu, cards_menu, motion); the
   frame laps are Game/laps.zig; the player's form tests are test_<form>_form.zig.
+  art, audio, view, fight (q and a 2026-12-11, cx-st-art, confirmed): art/ a file per actor
+  (player.zig, forms/, mobs.zig + mobs/, onlooker, dummy, fx), props, hud + font, menu/, and
+  base/ for the blob readers and shared leaves; audio/sounds becomes recipes/ (weapons scrolls
+  mobs forms world; the engine keeps Sounds), speakers.zig and speech.zig, calls in ambience/;
+  view/ flat (no scene/), grouped player/ mobs/ ui/ world/ fight/; fight/ flat, its per
+  weapon files in fight/weapons/; the text chain art/font, ui/text, view/ui/text.
   Ready means the folder and its rule (a new kind is a file there plus its Target arm), never
   empty abstraction code.
 - engine (the user 2026-12-11): src/engine is the reusable base for any 2d top down game, not
@@ -232,7 +238,7 @@ combat:
   (whole cells for 7 classes x 3 looks would pass the sheet's u8 tile range).
 - weapon balance (the user 2026-12-07): stats balanced across all classes; reach and size are
   paid for: a huge weapon (Boulderhead) costs much stamina for its huge reach.
-  The rules (the user 2026-12-09, q and a, confirmed; model: fight/combat/balance.zig): every
+  The rules (the user 2026-12-09, q and a, confirmed; model: fight/balance.zig): every
   class's light chain within 15% of the sword's damage per second; stamina per hp rises with the
   ground a hit covers (reach x sweep). hp scale x4: every damage and every mob hp times 4, a
   level +1 a hit (about +20% a level for every class; integer damages 1 to 3 had no room to
@@ -346,7 +352,7 @@ statuses (the user 2026-12-07, q and a; none built yet):
   another of them (a map per status: cold for slowness, sap toward green for poison, burn,
   charge, Dreck's later). Room: the gbuf pixel record grows R16G16 to R16G16B16A16 for a 3 bit
   status tint; the cell takes its bits from frame ticks (u7 to u5).
-  A machine under several shows them in turn, half a second each (scene/status.zig).
+  A machine under several shows them in turn, half a second each (view/fight/status.zig).
   Kept live (the user 2026-12-09, after asking for pre-baked tinted sheets instead): the swap
   costs no new bits per tint; 8 fit the u3; out of room, free bits then. Annoying has no
   tint (the user 2026-12-09, review): its pip alone, the burst with shake specks.

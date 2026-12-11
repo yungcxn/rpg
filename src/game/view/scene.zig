@@ -13,45 +13,45 @@ const items = @import("../player/items.zig");
 const controls = @import("../input/controls.zig");
 const particles = @import("../fx/particles.zig");
 const flora = @import("../world/flora.zig");
-const tripod = @import("scene/tripod.zig");
-const zaps = @import("scene/zaps.zig");
-const wellchain = @import("scene/wellchain.zig");
+const tripod = @import("mobs/tripod.zig");
+const zaps = @import("fight/zaps.zig");
+const wellchain = @import("fight/wellchain.zig");
 const palette = @import("palette");
-const thunder = @import("scene/thunder.zig");
+const thunder = @import("fight/thunder.zig");
 const Dir = art.Dir;
-const Dynamic = @import("scene/dynamic.zig");
-const key_bias = Dynamic.key_bias;
-const weather = @import("scene/weather.zig");
+const Sorted = @import("Sorted.zig");
+const key_bias = Sorted.key_bias;
+const weather = @import("world/weather.zig");
 const cull = @import("engine").cull;
-const common = @import("scene/frames.zig");
-const crab = @import("scene/crab.zig");
-const collie = @import("scene/collie.zig");
-const banger = @import("scene/banger.zig");
-const kite = @import("scene/kite.zig");
-const mob = @import("scene/mob.zig");
-const fatigue = @import("scene/fatigue.zig");
-const status = @import("scene/status.zig");
-const ink = @import("scene/ink.zig");
-const hud = @import("scene/hud.zig");
-const screens = @import("scene/windows.zig");
-const tree_menu = @import("scene/tree_menu.zig");
-const binder = @import("scene/binder.zig");
-const player_sprites = @import("scene/player.zig");
-const night = @import("scene/night.zig");
-const lights_mod = @import("scene/lights.zig");
-const clouds = @import("scene/clouds.zig");
+const timings = @import("timings.zig");
+const crab = @import("mobs/crab.zig");
+const collie = @import("mobs/collie.zig");
+const banger = @import("mobs/banger.zig");
+const kite = @import("mobs/kite.zig");
+const mob = @import("mobs.zig");
+const fatigue = @import("fight/fatigue.zig");
+const status = @import("fight/status.zig");
+const lettering = @import("ui/lettering.zig");
+const hud = @import("ui/hud.zig");
+const screens = @import("ui/windows.zig");
+const tree_menu = @import("ui/tree_menu.zig");
+const binder = @import("ui/binder.zig");
+const player_sprites = @import("player.zig");
+const night = @import("world/night.zig");
+const lights_mod = @import("world/lights.zig");
+const clouds = @import("world/clouds.zig");
 
 // FIXME: a dead facade: death_frame, stamina_px, Ink, lantern_flame, Flame, nova_lift and
 // shot_frame_ticks have no user through scene, and windows() below has no caller at all
 // (sprites draws the windows itself): cut them. The imports are named unlike their files
-// (common = frames.zig, screens = windows.zig, clouds = clouds.zig) and palette, crab, collie,
+// (screens = windows.zig, clouds = clouds.zig) and palette, crab, collie,
 // banger are unused
-pub const death_frame = common.death_frame;
-pub const text_at = ink.text_at;
+pub const death_frame = timings.death_frame;
+pub const text_at = lettering.text_at;
 pub const stamina_px = hud.stamina_px;
-pub const Ink = ink.Ink;
+pub const Ink = lettering.Ink;
 pub const lights = lights_mod.lights;
-pub const View = @import("scene/View.zig");
+pub const View = @import("View.zig");
 pub const lantern_flame = @import("../Game/forms/Lantern.zig").lantern_flame;
 pub const Flame = @import("../Game/forms/Lantern.zig").Flame;
 
@@ -103,32 +103,32 @@ pub fn sprites(
 ) []art.Sprite {
     if (game.tree_open) return out[0..tree_menu.draw(out, game, view)];
     if (game.cards_open) return out[0..binder.draw(out, game, view)];
-    var dyn: Dynamic = .{};
-    const wade = player_sprites.add(&dyn, game, look);
-    add_shots(&dyn, game);
-    add_nova(&dyn, game);
-    player_sprites.add_ripple(&dyn, game, look);
-    add_objects(&dyn, game, cam, view);
-    add_hedges(&dyn, game, cam, view);
-    add_spikes(&dyn, game, cam, view);
-    add_roll(&dyn, game, cam, view);
-    zaps.add(&dyn, game);
-    thunder.add(&dyn, game);
-    add_fire_circle(&dyn, game);
-    add_dummy(&dyn, game, cam, view);
-    add_mobs(&dyn, game, cam, view);
-    add_loose(&dyn, game, cam, view);
-    add_interactables(&dyn, game, cam, view);
-    add_fireflies(&dyn, game, look);
-    add_pickups(&dyn, game, cam, view);
-    add_laid(&dyn, game, cam, view);
-    add_heart_pieces(&dyn, game, cam, view);
-    add_princess(&dyn, game);
-    dyn.sort();
+    var sorted: Sorted = .{};
+    const wade = player_sprites.add(&sorted, game, look);
+    add_shots(&sorted, game);
+    add_nova(&sorted, game);
+    player_sprites.add_ripple(&sorted, game, look);
+    add_objects(&sorted, game, cam, view);
+    add_hedges(&sorted, game, cam, view);
+    add_spikes(&sorted, game, cam, view);
+    add_roll(&sorted, game, cam, view);
+    zaps.add(&sorted, game);
+    thunder.add(&sorted, game);
+    add_fire_circle(&sorted, game);
+    add_dummy(&sorted, game, cam, view);
+    add_mobs(&sorted, game, cam, view);
+    add_loose(&sorted, game, cam, view);
+    add_interactables(&sorted, game, cam, view);
+    add_fireflies(&sorted, game, look);
+    add_pickups(&sorted, game, cam, view);
+    add_laid(&sorted, game, cam, view);
+    add_heart_pieces(&sorted, game, cam, view);
+    add_princess(&sorted, game);
+    sorted.sort();
 
     const room = out.len - max_ui;
     const sky = game.weather();
-    var n = merge_world(out[0..room], &dyn, game, wade, sky.rain(), cam, view);
+    var n = merge_world(out[0..room], &sorted, game, wade, sky.rain(), cam, view);
     n += clouds.draw(out[n..room], game, cam, view);
 
     const pour = sky.of(.rain) + sky.of(.storm) * weather.storm_pour;
@@ -154,15 +154,15 @@ const shot_frames = std.EnumArray(Game.Shots.Kind, []const u32).init(.{
     .fire_ball = &art.fire_ball,
 });
 
-fn add_shots(dyn: *Dynamic, game: *const Game) void {
+fn add_shots(sorted: *Sorted, game: *const Game) void {
     const shots = &game.shots;
     for (0..shots.n) |i| {
         if (Game.Shots.specs.get(shots.kind[i]).cloud) {
-            add_cloud(dyn, game, i);
+            add_cloud(sorted, game, i);
             continue;
         }
         if (shots.kind[i] == .moon) {
-            add_crescent(dyn, game, i);
+            add_crescent(sorted, game, i);
             continue;
         }
         const frames = shot_frames.get(shots.kind[i]);
@@ -176,12 +176,12 @@ fn add_shots(dyn: *Dynamic, game: *const Game) void {
         const b = shots.pos[i];
         const at = [2]f32{ b[0] - tile_px / 2, b[1] - tile_px / 2 - lift };
         const frame = frames[game.tick / shot_frame_ticks % frames.len];
-        dyn.add_keyed(art.sprite(at[0], at[1], frame, 1, 1), b[1] + lift);
+        sorted.add_keyed(art.sprite(at[0], at[1], frame, 1, 1), b[1] + lift);
     }
 }
 
 // the moon slash: its crescent leading with the convex side, a cell turned per heading
-fn add_crescent(dyn: *Dynamic, game: *const Game, i: usize) void {
+fn add_crescent(sorted: *Sorted, game: *const Game, i: usize) void {
     const shots = &game.shots;
     const lift = Game.Shots.specs.get(.moon).up;
     const d = shots.dir[i];
@@ -200,7 +200,7 @@ fn add_crescent(dyn: *Dynamic, game: *const Game, i: usize) void {
         2,
         1,
     );
-    dyn.add_keyed(sprite, at[1] + lift);
+    sorted.add_keyed(sprite, at[1] + lift);
 }
 
 // the moon sword's mist: puffs spread across the cloud, sinking a little; they go from snow to
@@ -208,7 +208,7 @@ fn add_crescent(dyn: *Dynamic, game: *const Game, i: usize) void {
 const mist_puffs = 7;
 const mist_sink = 4;
 
-fn add_cloud(dyn: *Dynamic, game: *const Game, i: usize) void {
+fn add_cloud(sorted: *Sorted, game: *const Game, i: usize) void {
     const shots = &game.shots;
     const spec = Game.Shots.specs.get(shots.kind[i]);
     const age = @as(f32, @floatFromInt(shots.age[i])) / @as(f32, @floatFromInt(spec.speeds.len));
@@ -224,11 +224,11 @@ fn add_cloud(dyn: *Dynamic, game: *const Game, i: usize) void {
         const y = (if (wide) b[1] + b[3] / 2 + off else b[1] + t * b[3]) + age * mist_sink;
         const stage: usize = @intFromFloat(@min(2, age * 3 + from_middle * 0.1));
         const cell = art.moon_mist[stage][k % 3];
-        dyn.add_keyed(art.sprite(x - tile_px / 2, y - tile_px / 2, cell, 1, 1), y + spec.up);
+        sorted.add_keyed(art.sprite(x - tile_px / 2, y - tile_px / 2, cell, 1, 1), y + spec.up);
     }
 }
 
-fn add_nova(dyn: *Dynamic, game: *const Game) void {
+fn add_nova(sorted: *Sorted, game: *const Game) void {
     if (game.ring.age >= Game.Ring.ticks) return;
 
     const frame = @as(usize, game.ring.age) * art.nova.len / Game.Ring.ticks;
@@ -238,51 +238,51 @@ fn add_nova(dyn: *Dynamic, game: *const Game) void {
     var cell: art.Cell = @bitCast(nova_frames[frame]);
     if (game.ring.fire) cell.tint = @backingInt(art.Tint.burn);
     const ring = art.sprite(at[0], at[1], @bitCast(cell), 3, 3);
-    dyn.add_keyed(art.flat(ring), center[1] + tile_px);
+    sorted.add_keyed(art.flat(ring), center[1] + tile_px);
 }
 
-fn add_objects(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+fn add_objects(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (game.world.obj_pos, game.world.obj_kind, 0..) |pos, kind, i| {
         if (game.gone.isSet(i)) continue;
-        const sp = art.sprite(pos[0], pos[1], common.object_cell(kind), 1, 1);
-        if (cull.casts_in(sp, cam, view)) dyn.add(sp);
+        const sp = art.sprite(pos[0], pos[1], timings.object_cell(kind), 1, 1);
+        if (cull.casts_in(sp, cam, view)) sorted.add(sp);
     }
 
     if (game.shot) |shot| {
-        const cell = common.object_cell(game.world.obj_kind[shot.obj]);
+        const cell = timings.object_cell(game.world.obj_kind[shot.obj]);
         const at = [2]f32{ shot.pos[0] - tile_px / 2, shot.pos[1] - tile_px - shot.z };
         const sp = art.sprite(at[0], at[1], cell, 1, 1);
-        dyn.add_keyed(sp, shot.pos[1] + key_bias.shot);
+        sorted.add_keyed(sp, shot.pos[1] + key_bias.shot);
     }
 }
 
 // Back To Ashes' fire circle: a ring of flames standing on the ground round the player, each
 // flickering out of step, sorted with what stands near it
-fn add_fire_circle(dyn: *Dynamic, game: *const Game) void {
+fn add_fire_circle(sorted: *Sorted, game: *const Game) void {
     if (!game.fire_circle.on) return;
     for (Game.Fire.flames(game), 0..) |f, k| {
         const frame = art.flame[(game.tick / circle_frame_ticks + k) % art.flame.len];
         const sp = art.sprite(@round(f[0] - tile_px / 2), @round(f[1] - 14), frame, 1, 1);
-        dyn.add_keyed(sp, f[1]);
+        sorted.add_keyed(sp, f[1]);
     }
 }
 
 const circle_frame_ticks = 4;
 
-fn add_hedges(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+fn add_hedges(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (game.hedge.walls) |w| {
         if (!w.stands()) continue;
         var it = w.up.iterator(.{});
         while (it.next()) |k| {
             const b = Game.Hedge.tile_box(w.at[k]);
             const sp = art.sprite(b[0], b[1], Game.Hedge.cell(w, k), 1, 1);
-            if (cull.casts_in(sp, cam, view)) dyn.add(sp);
+            if (cull.casts_in(sp, cam, view)) sorted.add(sp);
         }
     }
 }
 
 // the drop's rock spikes, each 1x2 tiles standing on its foot (Game/weapons/Boulderhead.zig)
-fn add_spikes(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+fn add_spikes(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (game.boulder.spikes) |s| {
         if (!s.up()) continue;
         const frame, const lift = s.frame();
@@ -291,7 +291,7 @@ fn add_spikes(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void 
         const x = @round(s.at[0] - tile_px / 2);
         const y = @round(s.at[1] - spike_foot - lift);
         const sp = art.sprite(x, y, @bitCast(cell), 1, 2);
-        if (cull.casts_in(sp, cam, view)) dyn.add_keyed(sp, s.at[1]);
+        if (cull.casts_in(sp, cam, view)) sorted.add_keyed(sp, s.at[1]);
     }
 }
 
@@ -299,7 +299,7 @@ fn add_spikes(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void 
 const spike_foot = 30;
 
 // Millstone roll: the stone rolling on the ground, its rope from the hands to its eye
-fn add_roll(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+fn add_roll(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     const r = game.boulder.roll orelse return;
     const at = r.at();
     const turn: usize = @intFromFloat(@abs(r.out) / roll_turn_px);
@@ -313,13 +313,13 @@ fn add_roll(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
     const top = [2]f32{ @round(at[0] - tile_px / 2), @round(at[1] - roll_foot) };
     const sp = art.sprite(top[0], top[1], @bitCast(cell), 1, 1);
     const key = r.from[1] + @max(0, r.way[1]) * boulderhead.crack_px + roll_over_spikes;
-    if (cull.casts_in(sp, cam, view)) dyn.add_keyed(sp, key);
+    if (cull.casts_in(sp, cam, view)) sorted.add_keyed(sp, key);
     const feet = game.player.feet_middle();
     const hands = [2]f32{ feet[0] + r.way[0] * rope_hand_px, feet[1] - rope_hand_up };
     const eye = [2]f32{ at[0], at[1] - roll_eye_up };
     const slack: f32 = if (r.back) 0 else 1;
     const rope: wellchain.Run = .{ .hand = hands, .head = eye, .sag = slack };
-    wellchain.add(dyn, rope, wellchain.rope_look, @max(key - 1, feet[1]));
+    wellchain.add(sorted, rope, wellchain.rope_look, @max(key - 1, feet[1]));
 }
 
 // px the stone rolls a furrow turn, its cell's top over its foot, its eye over the ground, the
@@ -334,7 +334,7 @@ const rope_hand_up = 8;
 const roll_over_spikes = 2 * boulderhead.spike_side;
 const boulderhead = @import("../fight/combat.zig").boulderhead;
 
-fn add_dummy(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+fn add_dummy(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     const dummy_at = game.world.dummy;
     var cell: art.Cell = @bitCast(art.dummy.stand);
     if (game.dummy.wobble >= dummy_back_from) {
@@ -345,53 +345,53 @@ fn add_dummy(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
         cell.flip = game.dummy.side < 0;
     }
     const sp = art.sprite(dummy_at[0], dummy_at[1], @bitCast(cell), 1, 2);
-    if (cull.casts_in(sp, cam, view)) dyn.add(sp);
+    if (cull.casts_in(sp, cam, view)) sorted.add(sp);
 }
 
-fn add_mobs(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (0..game.mobs.n) |i| {
         if (game.mobs.kind[i] == .tripod) {
             var chunks: [tripod.max_sprites]art.Sprite = undefined;
             const r = &game.mobs;
             const n_chunks, const beam_key = tripod.beam_sprites(&chunks, r, i, game.tick);
-            for (chunks[0..n_chunks]) |s| dyn.add_keyed(s, beam_key);
+            for (chunks[0..n_chunks]) |s| sorted.add_keyed(s, beam_key);
             const drawn = tripod.drawn(game, i);
             if (!cull.casts_in(drawn.legs, cam, view)) continue;
             const key = cull.feet(drawn.legs);
-            dyn.add_keyed(status.tinted(game, i, drawn.legs), key);
+            sorted.add_keyed(status.tinted(game, i, drawn.legs), key);
             if (drawn.head) |h| {
-                dyn.add_keyed(status.tinted(game, i, h), key + key_bias.tripod_head);
+                sorted.add_keyed(status.tinted(game, i, h), key + key_bias.tripod_head);
             }
-            if (drawn.lens) |l| dyn.add_keyed(l, key + key_bias.tripod_lens);
-            mob.poise_bar(dyn, &game.mobs, i, key);
-            fatigue.add(dyn, &game.mobs, i, key, game.tick);
-            status.add(dyn, game, i, key);
+            if (drawn.lens) |l| sorted.add_keyed(l, key + key_bias.tripod_lens);
+            mob.poise_bar(sorted, &game.mobs, i, key);
+            fatigue.add(sorted, &game.mobs, i, key, game.tick);
+            status.add(sorted, game, i, key);
             continue;
         }
         const sp = status.tinted(game, i, mob.sprite(game, i));
         if (!cull.casts_in(sp, cam, view)) continue;
-        dyn.add_keyed(sp, cull.feet(sp));
-        mob.poise_bar(dyn, &game.mobs, i, cull.feet(sp));
-        fatigue.add(dyn, &game.mobs, i, cull.feet(sp), game.tick);
-        status.add(dyn, game, i, cull.feet(sp));
-        if (game.mobs.kind[i] == .kite) kite.add_flight(dyn, game, i);
+        sorted.add_keyed(sp, cull.feet(sp));
+        mob.poise_bar(sorted, &game.mobs, i, cull.feet(sp));
+        fatigue.add(sorted, &game.mobs, i, cull.feet(sp), game.tick);
+        status.add(sorted, game, i, cull.feet(sp));
+        if (game.mobs.kind[i] == .kite) kite.add_flight(sorted, game, i);
     }
 }
 
-fn add_loose(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+fn add_loose(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     const parts = &game.parts;
     for (0..parts.n) |i| {
         const s = parts.sprite(i);
-        if (cull.visible(s, cam, view)) dyn.add_keyed(s, parts.ground(i)[1]);
+        if (cull.visible(s, cam, view)) sorted.add_keyed(s, parts.ground(i)[1]);
     }
 
     for (game.drops) |dropped| if (dropped.alive) {
         const icon = items.info.get(dropped.item).icon;
-        dyn.add(art.sprite(dropped.pos[0], dropped.pos[1], icon, 1, 1));
+        sorted.add(art.sprite(dropped.pos[0], dropped.pos[1], icon, 1, 1));
     };
 }
 
-fn add_interactables(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+fn add_interactables(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (game.world.interactable_pos, game.world.interactable_kind, 0..) |pos, kind, i| {
         const s = switch (kind) {
             .sign => art.sprite(pos[0], pos[1], art.things.sign, 1, 1),
@@ -403,50 +403,50 @@ fn add_interactables(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32
             .well, .dish, .door => continue,
         };
         if (!cull.casts_in(s, cam, view)) continue;
-        dyn.add(s);
+        sorted.add(s);
     }
 }
 
-fn add_fireflies(dyn: *Dynamic, game: *const Game, look: View) void {
+fn add_fireflies(sorted: *Sorted, game: *const Game, look: View) void {
     var flies: [night.max_fireflies][2]f32 = undefined;
     for (night.fireflies(game, look, &flies)) |fly| {
-        dyn.add(art.sprite(fly[0], fly[1], art.things.firefly, 1, 1));
+        sorted.add(art.sprite(fly[0], fly[1], art.things.firefly, 1, 1));
     }
 }
 
-fn add_pickups(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+fn add_pickups(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (game.world.pickup_pos, game.world.pickup_item, 0..) |pos, it, i| {
         if (game.taken.isSet(i)) continue;
         const s = art.sprite(pos[0], pos[1], items.info.get(it).icon, 1, 1);
         if (!cull.casts_in(s, cam, view)) continue;
-        dyn.add(s);
+        sorted.add(s);
     }
 }
 
 // the burning flares and the bait lie on the ground as their icons, the icon's foot at the spot
-fn add_laid(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+fn add_laid(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     const u = &game.uses;
-    for (u.flares) |f| if (f.left > 0) add_laid_one(dyn, f.at, art.items.scare_em, cam, view);
-    if (u.bait.left > 0) add_laid_one(dyn, u.bait.at, art.items.ragebait, cam, view);
+    for (u.flares) |f| if (f.left > 0) add_laid_one(sorted, f.at, art.items.scare_em, cam, view);
+    if (u.bait.left > 0) add_laid_one(sorted, u.bait.at, art.items.ragebait, cam, view);
 }
 
 const laid_foot = [2]f32{ art.tile_px / 2, 13 };
 
-fn add_laid_one(dyn: *Dynamic, at: [2]f32, icon: u32, cam: [2]f32, view: [2]f32) void {
+fn add_laid_one(sorted: *Sorted, at: [2]f32, icon: u32, cam: [2]f32, view: [2]f32) void {
     const s = art.sprite(at[0] - laid_foot[0], at[1] - laid_foot[1], icon, 1, 1);
-    if (cull.casts_in(s, cam, view)) dyn.add(s);
+    if (cull.casts_in(s, cam, view)) sorted.add(s);
 }
 
-fn add_heart_pieces(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
+fn add_heart_pieces(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (game.world.heart_piece_pos, 0..) |pos, i| {
         if (game.pieces_taken.isSet(i)) continue;
         const s = art.sprite(pos[0], pos[1], art.heart_full, 1, 1);
         if (!cull.casts_in(s, cam, view)) continue;
-        dyn.add(s);
+        sorted.add(s);
     }
 }
 
-fn add_princess(dyn: *Dynamic, game: *const Game) void {
+fn add_princess(sorted: *Sorted, game: *const Game) void {
     const spot = game.world.princess;
     const looker = game.princess;
     const player_at = game.player.sprite();
@@ -458,10 +458,10 @@ fn add_princess(dyn: *Dynamic, game: *const Game) void {
     const x = spot[0] - toward[0] / len * back + startle[0];
     const y = spot[1] - toward[1] / len * back + startle[1];
     const faces = if (looker.turned(.princess)) opposite(to_player) else to_player;
-    dyn.add(art.sprite(x, y, art.princess.get(faces), 1, 2));
+    sorted.add(art.sprite(x, y, art.princess.get(faces), 1, 2));
 
     if (game.talk == null and Game.Interact.can_talk(game)) {
-        dyn.add(art.sprite(x, y + bubble_dy, art.talk_bubble, 1, 1));
+        sorted.add(art.sprite(x, y + bubble_dy, art.talk_bubble, 1, 1));
     }
 }
 
@@ -476,7 +476,7 @@ fn opposite(d: art.Dir) art.Dir {
 
 fn merge_world(
     out: []art.Sprite,
-    dyn: *const Dynamic,
+    sorted: *const Sorted,
     game: *const Game,
     wade: flora.Wade,
     rain: f32,
@@ -491,7 +491,7 @@ fn merge_world(
         out[n] = prop;
         n += 1;
     }
-    for (dyn.ground[0..@min(dyn.n_ground, out.len - n)]) |s| {
+    for (sorted.ground[0..@min(sorted.n_ground, out.len - n)]) |s| {
         out[n] = s;
         n += 1;
     }
@@ -504,10 +504,10 @@ fn merge_world(
         if (n == out.len) break;
         if (cull.is_flat(prop) or !cull.casts_in(prop, cam, view)) continue;
         const drawn = flora.shown(prop, wade) orelse continue;
-        while (dyn_next < dyn.n and n < out.len and
-            dyn.items[dyn_next].key <= overworld.bottom(prop))
+        while (dyn_next < sorted.n and n < out.len and
+            sorted.items[dyn_next].key <= overworld.bottom(prop))
         {
-            out[n] = dyn.items[dyn_next].s;
+            out[n] = sorted.items[dyn_next].s;
             n += 1;
             dyn_next += 1;
         }
@@ -516,8 +516,8 @@ fn merge_world(
         n += 1;
     }
 
-    while (dyn_next < dyn.n and n < out.len) : (dyn_next += 1) {
-        out[n] = dyn.items[dyn_next].s;
+    while (dyn_next < sorted.n and n < out.len) : (dyn_next += 1) {
+        out[n] = sorted.items[dyn_next].s;
         n += 1;
     }
     return n;
@@ -660,7 +660,7 @@ test {
     _ = binder;
     _ = mob;
     _ = fatigue;
-    _ = @import("scene/vampire_eyes.zig");
-    _ = @import("scene/wellchain.zig");
+    _ = @import("player/vampire.zig");
+    _ = @import("fight/wellchain.zig");
     _ = lights_mod;
 }

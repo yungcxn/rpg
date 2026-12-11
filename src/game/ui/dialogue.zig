@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const text = @import("text.zig");
-const voice = @import("../audio/voice.zig");
+const speakers = @import("../audio/speakers.zig");
 
 pub const width = 298;
 pub const rows = 3;
@@ -14,7 +14,7 @@ pub const reactions = @import("dialogue/reactions.zig");
 pub const Speech = struct {
     who: []const u8,
     voice: Voice,
-    speaker: *const voice.Row,
+    speaker: *const speakers.Row,
     pages: []const []const u8,
 
     pub fn pace(s: Speech) Pace {
@@ -22,33 +22,35 @@ pub const Speech = struct {
     }
 };
 
-pub const princess = speech("Princess", .person, &voice.person, .{"Hey, how are _you_?"});
+pub const princess = speech("Princess", .person, &speakers.person, .{"Hey, how are _you_?"});
 
 // FIXME: the map picks these by index (map.zig: low_interactable(43, 34, .sign, 0), the dish, door
 // and well by theirs), so a reorder here silently swaps what the world's signs say: a Sign
 // enum keyed table the map names (.east_road, .live_cable ...), checked at comptime
 pub const signs = [_]Speech{
-    speech("Sign", .machine, &voice.sign, .{
+    speech("Sign", .machine, &speakers.sign, .{
         "*East:* the old road and the pond. *West:* wrecks from the old days.",
     }),
-    speech("Sign", .machine, &voice.sign, .{
+    speech("Sign", .machine, &speakers.sign, .{
         "*Danger!* Live cable. The power came back, the linemen did _not._",
     }),
-    speech("Sign", .machine, &voice.sign, .{
+    speech("Sign", .machine, &speakers.sign, .{
         "The thorns guard what the farmer hid. _Mind your step._",
     }),
-    speech("Dish", .machine, &voice.dish, .{
+    speech("Dish", .machine, &speakers.dish, .{
         "A dish fell from the sky long ago. At night it still listens to _something_ up there. " ++
             "The engineers called it the big ear. They aimed it at the dark and waited for an " ++
             "answer. Nobody wrote down what came back, and the last of them left the lights on " ++
             "and never returned.",
     }),
-    speech("Door", .machine, &voice.sign, .{"Locked. A note: _Gone to the city. Feed the crows._"}),
-    speech("Well", .machine, &voice.sign, .{"Cool water. You feel better."}),
+    speech("Door", .machine, &speakers.sign, .{
+        "Locked. A note: _Gone to the city. Feed the crows._",
+    }),
+    speech("Well", .machine, &speakers.sign, .{"Cool water. You feel better."}),
 };
-pub const vending_empty = speech("Machine", .machine, &voice.machine, .{"*Clunk...* sold out."});
+pub const vending_empty = speech("Machine", .machine, &speakers.machine, .{"*Clunk...* sold out."});
 
-pub const Pace = voice.Pace;
+pub const Pace = speakers.Pace;
 pub const letter_ticks = (Pace{}).letter;
 
 pub fn cost(ch: u8, pace: Pace) u16 {
@@ -110,7 +112,7 @@ pub const Rows = struct {
 pub fn speech(
     comptime who: []const u8,
     ink: Voice,
-    speaker: *const voice.Row,
+    speaker: *const speakers.Row,
     comptime said: anytype,
 ) Speech {
     @setEvalBranchQuota(1_000_000);

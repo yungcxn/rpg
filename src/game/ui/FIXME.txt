@@ -1,2 +1,0 @@
-FIXME: text is split over ui/text.zig (the pen), ui/fit.zig, view/scene/ink.zig (glyph
-sprites) and art/ui.zig (font cells): keep the layering, name the chain so it reads as text

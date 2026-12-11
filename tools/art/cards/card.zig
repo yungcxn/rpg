@@ -8,7 +8,7 @@ const C = Canvas;
 
 // FIXME: kind is a bare usize, gold is "kind == kinds - 1" in four places (and cards.zig), and
 // kinds = 5 copies the game's Kind enum: take cards.Kind; w, h, the plate and mini sizes are
-// src/game/art/card_parts.zig's numbers again (cards.zig FIXME)
+// src/game/art/menu/cards.zig's numbers again (cards.zig FIXME)
 pub const w = 44;
 pub const h = 60;
 pub const plate_y = 31;

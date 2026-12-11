@@ -1,4 +1,4 @@
-//! build step: the baked sheet's ink per tile and pixel column (layout: art/ink.zig)
+//! build step: the baked sheet's ink per tile and pixel column (layout: art/base/ink.zig)
 
 // usage: ink <colors.bin> <ink.bin>
 const std = @import("std");
@@ -7,7 +7,7 @@ const ink = @import("ink_layout");
 
 // FIXME: the colors.bin layout (u32 w_texels, u32 h, 8 pixels of 4 bits per u32) is spelled a
 // third time here (header_bytes, pixels_per_word, Sheet.pixel, the test's set) after
-// sheet.zig's writer and src/game/art/sheet.zig's blob_pixel: one texel layout file the
+// sheet.zig's writer and src/game/art/base/sheet.zig's blob_pixel: one texel layout file the
 // writer, this tool and the game import, as ink_layout and spots_layout already are
 const tile_px = ink.tile_px;
 const pixels_per_word = 8;
@@ -40,7 +40,7 @@ pub fn bake(gpa: std.mem.Allocator, sheet_bytes: []const u8) ![]u8 {
     const tiles_h = s.h / tile_px;
     // FIXME: a hand made blob (header struct with the stamp, raw column bytes appended): the one
     // blob format everywhere else is with_stamp plus read; a struct with tiles and columns
-    // slices would drop art/ink.zig's offset math and get the round trip check spots.zig has
+    // slices would drop art/base/ink.zig's offset math and get the round trip check spots.zig has
     var out: std.ArrayList(u8) = .empty;
     errdefer out.deinit(gpa);
     const header: ink.Header = .{

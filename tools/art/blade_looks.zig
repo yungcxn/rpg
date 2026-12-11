@@ -113,7 +113,7 @@ const Look = struct {
 };
 
 // FIXME: level is u2 while levels = 3 (look(.., 3) indexes past the end), and the same count is
-// looks / Look in src/game/art/blade_pack.zig: one Level type, one name
+// looks / Look in src/game/art/base/blade_pack.zig: one Level type, one name
 pub fn look(weapon: Weapon, level: u2) *const Look {
     return &all[@backingInt(weapon)][level];
 }
@@ -570,7 +570,7 @@ fn smear_mill(t: f32, d: f32, len: f32, x: i32, yy: i32) Color {
 
 // Well Chain (kb/design.txt blade levels, the four; agent/drafts/weapon-look-4): only the head
 // at the chain's end is drawn here, `wellchain_len` out from the hand along the frame's angle; the
-// links run live from the hand to it (view/scene/chain.zig). 1 the well's plain iron J hook,
+// links run live from the hand to it (view/fight/wellchain.zig). 1 the well's plain iron J hook,
 // 2 the bucket's hoop hammered into a grapnel, rust bright at the barbs, 3 an old world crane
 // magnet, a red painted horseshoe whose poles hum bright
 const wellchain_len = @import("blade_room").wellchain_len;

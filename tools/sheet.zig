@@ -13,7 +13,7 @@
 // load, pack_colors and write; the codec half belongs with png.zig in one image module
 // (root FIXME.txt), so sheet.zig and menu.zig are both thin steps over it
 // FIXME: the texel layouts live as magic numbers here (per = 8, per = 2, shifts 5 and 7, the
-// two u32 header) and again in src/game/art/sheet.zig, tools/ink.zig and the scene shader
+// two u32 header) and again in src/game/art/base/sheet.zig, tools/ink.zig and the scene shader
 // (scene_fragment.zig FIXME): one layout file every side imports; tile_px = 16 is a fourth
 // copy beside ink_layout's
 // FIXME: colors.bin and material.bin carry no layout stamp while every other bake does

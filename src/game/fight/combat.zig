@@ -1,21 +1,21 @@
 //! the player's moves as data in ticks: wind up, active, recover, chains and weapon classes
 // FIXME: 1627 lines: the move types, Spec, Class and class() plus nine classes' move data
 // inline (archetype for hedgecutter and moon, bridgebreaker, wren, claws, dreck, fallow, two
-// scrolls: ~700), while reach, shears, boulderhead, wellchain, cyborg and strikes have files in
-// combat/: by the x/ rule
-// combat.zig keeps the types and the table, every class its combat/<class>.zig
+// scrolls: ~700), while reach, shears, boulderhead and wellchain have files in weapons/,
+// cyborg and leopard in forms/: combat.zig keeps the types and the table, every weapon its
+// weapons/<weapon>.zig, every form its forms/<form>.zig
 
 const std = @import("std");
-const moves_of = @import("combat/branch_moves.zig");
-pub const reach = @import("combat/reach.zig");
-pub const shears = @import("combat/shears.zig");
-pub const boulderhead = @import("combat/boulderhead.zig");
-const wellchain = @import("combat/wellchain.zig");
+const moves_of = @import("branch_moves.zig");
+pub const reach = @import("weapons/reach.zig");
+pub const shears = @import("weapons/shears.zig");
+pub const boulderhead = @import("weapons/boulderhead.zig");
+const wellchain = @import("weapons/wellchain.zig");
 
-pub const branches = @import("combat/branches.zig");
-pub const Edge = @import("combat/Edge.zig");
-const strikes = @import("combat/strikes.zig");
-pub const cyborg = @import("combat/cyborg.zig");
+pub const branches = @import("branches.zig");
+pub const Edge = @import("Edge.zig");
+const leopard = @import("forms/leopard.zig");
+pub const cyborg = @import("forms/cyborg.zig");
 
 // the classes the human's right hand cycles: the blades (the first `blades`, always owned),
 // the scrolls (found, `in_hand` in all), then the forms' own, then the found classes not yet
@@ -118,7 +118,7 @@ pub const Move = enum(u8) {
     back_cut,
     side_cut,
     finisher,
-    // the cyborg's cannon and punch let go at each charge level (combat/cyborg.zig)
+    // the cyborg's cannon and punch let go at each charge level (fight/forms/cyborg.zig)
     level1,
     level2,
     level3,
@@ -419,7 +419,7 @@ pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
     .thunder = class(.{ .casts = true }, thunder_spells),
     .fire = class(.{ .lights = 2, .casts = true }, fire_spells),
     .claws = class(.{ .spell = .howl, .finale = .howl }, claws),
-    .strikes = class(.{}, strikes.moves),
+    .strikes = class(.{}, leopard.moves),
     .beam_blue = class(cyborg.beam_class, cyborg.beam_blue),
     .beam_red = class(cyborg.beam_class, cyborg.beam_red),
     .beam_green = class(cyborg.beam_class, cyborg.beam_green),
@@ -1632,7 +1632,7 @@ test "the right hand cycles its order, back to the first; a new class from the f
 
 test {
     _ = Edge;
-    _ = @import("combat/balance.zig");
+    _ = @import("balance.zig");
 }
 
 test "the classes not in the bag are the ones after the forms' own" {

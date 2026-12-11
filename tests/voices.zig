@@ -6,7 +6,7 @@ const sim = @import("sim");
 const listen = @import("listen.zig");
 
 const d = sim.dialogue;
-const v = sim.voice;
+const v = sim.speakers;
 const rate = engine.synth.rate;
 const channels = engine.Mixer.channels;
 const tps = sim.Game.ticks_per_second;

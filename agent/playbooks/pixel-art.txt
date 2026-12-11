@@ -27,7 +27,7 @@ rules, copy nothing. Retail games are reference for proportions only.
 
 facts of this sheet:
 
-- assets/sheet.png, 16x16 tiles, rgba, only the 15 colors of src/game/art/palette.zig
+- assets/sheet.png, 16x16 tiles, rgba, only the 15 colors of src/game/art/base/palette.zig
   plus alpha 0. Alpha is 0 or 255, nothing else. The build fails on any other color.
 - Characters: 1x2 tiles, rows of frames, direction order down, up, right, left. Left side
   rolls are the mirrored right roll (flip bit), so side art must be symmetric enough.
@@ -44,7 +44,7 @@ facts of this sheet:
   0-15 old three (Hedgecutter, Bridgebreaker, Wren); 16-31 spear; 32-47 daggers; 48-63 maul;
   64-79 chain; 80-143 spare (the blade overlays left it 2026-12-07: never drawn into the sheet,
   the build packs assets/blades specs under it, kb/blade-atlas.txt); 144-159 the leopard
-  (src/game/art/leopard.zig; 104-169 rows 144-155 used). Tile coordinates are u8 (255 max per
+  (src/game/art/forms/leopard.zig; 104-169 rows 144-155 used). Tile coordinates are u8 (255 max per
   axis); rows 160 on are the build's blade pack.
 - Sheet rows: 6-9 particle shapes (cols 0-31: 8 shapes, 2 per row, one cell per palette
   color, the pixel at 2,13 is the origin; the seed shape two-tone: its color plus
@@ -103,7 +103,7 @@ normals and height (assets/normals.png):
   is shadowed when a taller pixel lies between it and a light (up to 12 art px).
 - Terrain elevation (assets/elevation.png, same layout): red = art px a pixel stands
   above its ground point, alpha > 0 marks it. Plateau tops stand at their cliff height, a
-  cliff face pixel at its height above the foot. A plateau_* stamp in src/game/art/stamps.zig
+  cliff face pixel at its height above the foot. A plateau_* stamp in src/game/art/base/stamps.zig
   gets it from the build (tools/art/elevate.zig: south faces from the bottom per column, the
   top up to the outside ground, side walls and ramp gaps from the usual face height, one
   feet row per face, 1-3 px holes filled, ramps sloped: a grass run of 8+ px open to the
