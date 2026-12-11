@@ -1,4 +1,4 @@
-//! the lights of the frame: lantern, lamps, windows, saber, flares, shots, cable, robot eyes, glows
+//! the lights of the frame: lantern, lamps, windows, Wren's lamp, flares, shots, cable, eyes, glows
 
 const std = @import("std");
 const art = @import("../../art/art.zig");
@@ -31,7 +31,7 @@ const shot_lights = std.EnumArray(Game.Shots.Kind, ShotLight).init(.{
     .fire_ball = .{ .radius = 16, .color = 0xff9038 },
 });
 
-const saber_light_radius = 44;
+const wren_light_radius = 44;
 // a fire nova's or the inferno's ring lights the ground warm for its first ticks
 const fire_flash_ticks = 6;
 const fire_light_radius = 48;
@@ -40,7 +40,7 @@ const circle_light_radius = 40;
 // a thunder strike lights the ground white blue for its flash
 const strike_light_radius = 72;
 const strike_color = 0xd8f0ff;
-const saber_color = 0xb0f0ff;
+const wren_color = 0xb0f0ff;
 
 const arc_flash_ticks = 4;
 const arc_light_radius = 26;
@@ -165,12 +165,12 @@ pub fn lights(
         n += 1;
     };
 
-    if (game.player.weapon == .saber and n < out.len) {
+    if (game.player.weapon == .wren and n < out.len) {
         out[n] = .{
             .x = me.x + tile_px / 2,
             .y = world_mod.bottom(me) - foot_row,
-            .radius = saber_light_radius,
-            .color = lighting.by_night(saber_color, game.hour()),
+            .radius = wren_light_radius,
+            .color = lighting.by_night(wren_color, game.hour()),
             .height = tile_px,
         };
         n += 1;
@@ -302,6 +302,7 @@ test "lights: the lantern only while held, first; only visible sunflowers" {
     const cam = scene.camera(scene.focus(&g, .{}), view);
     const without = lights(&buf, &g, .{}, cam, view, .{}).len;
     _ = g.inventory.add(.lantern, 1);
+    g.inventory.put_left(.lantern);
     const ls = lights(&buf, &g, .{}, cam, view, .{});
     try std.testing.expectEqual(without + 1, ls.len);
     try std.testing.expectEqual(items.info.get(.lantern).light.?.radius, ls[0].radius);
@@ -323,20 +324,20 @@ test "lights: the cable's crackle flashes its end, shrinking, then goes out" {
     try std.testing.expectEqual(null, arc_flash(t + arc_flash_ticks + 1));
 }
 
-test "lights: the saber glows from the player at night, every shot in flight" {
+test "lights: Wren's lamp glows from the player at night, every shot in flight" {
     var g = Game.init(&world_mod.overworld);
     g.day_tick = 21 * lighting.ticks_per_hour;
     var buf: [art.max_lights]art.Light = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = scene.camera(scene.focus(&g, .{}), view);
     const without = lights(&buf, &g, .{}, cam, view, .{}).len;
-    g.player.weapon = .saber;
-    g.shots.spawn(.spark, .player, .{ 100, 100 }, .{ 1, 0 }, 1);
+    g.player.weapon = .wren;
+    g.shots.spawn(.fire_ball, .player, .{ 100, 100 }, .{ 1, 0 }, 1);
     const ls = lights(&buf, &g, .{}, cam, view, .{});
     try std.testing.expectEqual(without + 2, ls.len);
-    var saber = false;
-    for (ls) |l| saber = saber or (l.radius == saber_light_radius and l.color != 0);
-    try std.testing.expect(saber);
+    var lamp = false;
+    for (ls) |l| lamp = lamp or (l.radius == wren_light_radius and l.color != 0);
+    try std.testing.expect(lamp);
 }
 
 test "stress adds sprites before the hud and lights up to the cap" {

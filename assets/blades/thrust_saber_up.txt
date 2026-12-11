@@ -1,8 +1,0 @@
-# saber from thrust_up hand marks (`px bladespec`)
-# put at tile 124,124
-size 48 48
-frame hand 30 33 ang -69 style saber
-frame hand 29 26 ang -86 style saber streak 6
-frame hand 29 26 ang -86 style saber
-frame hand 28 28 ang -88 style saber
-frame hand 28 31 ang -95 style saber

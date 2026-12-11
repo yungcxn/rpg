@@ -1,7 +1,0 @@
-# Fallow's base swing (the moves it owns no motion for), from px bladespec swing_right scythe
-size 48 48
-frame hand 23 28 ang 111 len 14 style scythe
-frame hand 30 31 ang -61 len 14 style scythe smear 30 31 18 111 -61 6
-frame hand 30 31 ang -36 len 14 style scythe
-frame hand 28 33 ang -10 len 14 style scythe
-frame hand 28 33 ang -50 len 14 style scythe

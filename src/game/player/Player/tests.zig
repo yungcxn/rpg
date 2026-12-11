@@ -165,7 +165,7 @@ test "a hit flashes white for its first ticks, then the flinch pose shows" {
 test "a swing shows wind up, then the lunge through slash and contact, then recovers" {
     var p = Player.init(.{ 100, 100 });
     p.mode = .attack;
-    const s = combat.spec(.rusty, .light1);
+    const s = combat.spec(.hedgecutter, .light1);
     const out_end = s.windup + s.active;
     const want = [_][2]u32{
         .{ 0, 0 },       .{ s.windup, 1 },    .{ s.windup + s.active / 2, 1 },
@@ -216,18 +216,18 @@ test "the chain shows its own arcs: swing, backhand, chop; the wolf keeps its cl
     try testing.expectEqual(art.wolf.level_1.look.swing.get(.right), p.strip());
 }
 
-test "own frames: the second heavy sweeps wide, the saber's stab lunges" {
+test "own frames: the second heavy sweeps wide, Wren's stab lunges" {
     const testing = std.testing;
     var p = Player.init(.{ 100, 100 });
     p.mode = .attack;
     p.dir = .up;
     const cases = [_]struct { w: Weapon, m: Move, a: art.Arc }{
-        .{ .w = .rusty, .m = .heavy2, .a = .sweep },
-        .{ .w = .great, .m = .heavy2, .a = .sweep },
-        .{ .w = .saber, .m = .light4, .a = .stab },
-        .{ .w = .saber, .m = .heavy2, .a = .stab },
-        .{ .w = .saber, .m = .sprint_attack, .a = .thrust },
-        .{ .w = .rusty, .m = .light1, .a = .swing },
+        .{ .w = .hedgecutter, .m = .heavy2, .a = .sweep },
+        .{ .w = .bridgebreaker, .m = .heavy2, .a = .sweep },
+        .{ .w = .wren, .m = .light4, .a = .stab },
+        .{ .w = .wren, .m = .heavy2, .a = .stab },
+        .{ .w = .wren, .m = .sprint_attack, .a = .thrust },
+        .{ .w = .hedgecutter, .m = .light1, .a = .swing },
     };
     for (cases) |c| {
         p.weapon = c.w;
@@ -235,12 +235,14 @@ test "own frames: the second heavy sweeps wide, the saber's stab lunges" {
         try testing.expectEqual(art.player.arcs.get(c.a).get(.up), p.strip());
         try testing.expectEqual(art.sword.block(@backingInt(c.w), c.a), p.blade_block());
     }
-    const sweep = art.sword.block(@backingInt(Weapon.rusty), .sweep);
-    try testing.expect(!std.meta.eql(sweep, art.sword.block(@backingInt(Weapon.great), .sweep)));
+    const sweep = art.sword.block(@backingInt(Weapon.hedgecutter), .sweep);
+    const wide = art.sword.block(@backingInt(Weapon.bridgebreaker), .sweep);
+    try testing.expect(!std.meta.eql(sweep, wide));
     for ([_]art.Arc{ .swing, .back, .chop, .thrust }) |a| {
-        try testing.expect(!std.meta.eql(sweep, art.sword.block(@backingInt(Weapon.rusty), a)));
-        const stab = art.sword.block(@backingInt(Weapon.saber), .stab);
-        try testing.expect(!std.meta.eql(stab, art.sword.block(@backingInt(Weapon.saber), a)));
+        const plain = art.sword.block(@backingInt(Weapon.hedgecutter), a);
+        try testing.expect(!std.meta.eql(sweep, plain));
+        const stab = art.sword.block(@backingInt(Weapon.wren), .stab);
+        try testing.expect(!std.meta.eql(stab, art.sword.block(@backingInt(Weapon.wren), a)));
     }
 }
 
@@ -249,13 +251,23 @@ test "the old blades' branch moves: their own bodies, blades and crescents" {
     var p = Player.init(.{ 100, 100 });
     p.mode = .attack;
     const cases = [_]struct { w: Weapon, m: Move, body: art.Strips, a: art.Arc }{
-        .{ .w = .rusty, .m = .back_cut, .body = art.player.arcs.get(.back_cut), .a = .back_cut },
-        .{ .w = .saber, .m = .back_cut, .body = art.player.arcs.get(.back_cut), .a = .back_cut },
-        .{ .w = .rusty, .m = .side_cut, .body = art.player.arcs.get(.turn), .a = .turn },
-        .{ .w = .saber, .m = .side_cut, .body = art.player.arcs.get(.turn), .a = .turn },
-        .{ .w = .great, .m = .lunge, .body = art.player.arcs.get(.long_lunge), .a = .long_lunge },
-        .{ .w = .rusty, .m = .late_light, .body = art.player.held, .a = .chop },
-        .{ .w = .saber, .m = .late_light, .body = art.player.held, .a = .chop },
+        .{
+            .w = .hedgecutter,
+            .m = .back_cut,
+            .body = art.player.arcs.get(.back_cut),
+            .a = .back_cut,
+        },
+        .{ .w = .wren, .m = .back_cut, .body = art.player.arcs.get(.back_cut), .a = .back_cut },
+        .{ .w = .hedgecutter, .m = .side_cut, .body = art.player.arcs.get(.turn), .a = .turn },
+        .{ .w = .wren, .m = .side_cut, .body = art.player.arcs.get(.turn), .a = .turn },
+        .{
+            .w = .bridgebreaker,
+            .m = .lunge,
+            .body = art.player.arcs.get(.long_lunge),
+            .a = .long_lunge,
+        },
+        .{ .w = .hedgecutter, .m = .late_light, .body = art.player.held, .a = .chop },
+        .{ .w = .wren, .m = .late_light, .body = art.player.held, .a = .chop },
     };
     for (cases) |c| for (std.enums.values(Dir)) |d| {
         p.weapon = c.w;
@@ -280,7 +292,7 @@ fn reached(w: Weapon) std.EnumSet(Move) {
 
 test "every own crescent a reachable blade move shows is drawn, on the slash and contact only" {
     const testing = std.testing;
-    for ([_]Weapon{ .rusty, .great, .saber }) |w| {
+    for ([_]Weapon{ .hedgecutter, .bridgebreaker, .wren }) |w| {
         var it = reached(w).iterator();
         while (it.next()) |m| {
             const s = combat.spec(w, m);
@@ -351,7 +363,8 @@ test "no blade or smear any form or class shows is cut at its overlay cell's edg
     for (std.enums.values(FormId)) |id| for (std.enums.values(Weapon)) |w| {
         p.form = id;
         p.weapon = w;
-        if (p.fighter() == .strikes or (forms.get(id).weapon != null and w != .rusty)) continue;
+        const armed = forms.get(id).weapon != null and w != .hedgecutter;
+        if (p.fighter() == .strikes or armed) continue;
         var it = reached(p.fighter()).iterator();
         while (it.next()) |m| {
             p.move = m;
@@ -382,7 +395,7 @@ test "a parry holds the overlay's wind up; a cast reads, flares; the howl rears,
     const testing = std.testing;
     var p = Player.init(.{ 100, 100 });
     p.mode = .attack;
-    p.weapon = .rusty;
+    p.weapon = .hedgecutter;
     p.move = .parry;
     p.mode_ticks = p.spec().windup;
     try testing.expectEqual(@as(u32, 0), p.swing_phase());
@@ -437,7 +450,7 @@ test "light chain: a press late in a swing starts the next hit, the third starts
     p.update(.{ .press = .light }, &overworld.solid);
     try testing.expectEqual(Move.light1, p.move);
     try testing.expectEqual(@as(?Move, .light1), p.events.started);
-    const l1 = combat.spec(.rusty, .light1);
+    const l1 = combat.spec(.hedgecutter, .light1);
     run_ticks(&p, .{}, l1.windup + 1);
     p.update(.{ .press = .light }, &overworld.solid);
     var n: usize = 0;
@@ -483,12 +496,12 @@ test "a press too early is gone by the time the move could take it" {
     p.update(.{ .press = .light }, &overworld.solid);
     const used = until_free(&p, .{}, 200);
     try std.testing.expectEqual(Move.light1, p.move);
-    try std.testing.expectEqual(@as(usize, combat.spec(.rusty, .light1).total() - 1), used);
+    try std.testing.expectEqual(@as(usize, combat.spec(.hedgecutter, .light1).total() - 1), used);
 }
 
 test "a roll cuts a swing only late in its recovery, a parry recovers in full" {
     const testing = std.testing;
-    const l1 = combat.spec(.rusty, .light1);
+    const l1 = combat.spec(.hedgecutter, .light1);
     var p = Player.init(overworld.spawn);
     p.update(.{ .press = .light }, &overworld.solid);
     run_ticks(&p, .{}, l1.windup + l1.active);
@@ -505,7 +518,7 @@ test "a roll cuts a swing only late in its recovery, a parry recovers in full" {
     try testing.expect(p.parrying() or p.mode_ticks == 0);
     p.update(.{ .press = .roll }, &overworld.solid);
     const used = until_free(&p, .{}, 200);
-    try testing.expectEqual(@as(usize, combat.spec(.rusty, .parry).total() - 1), used);
+    try testing.expectEqual(@as(usize, combat.spec(.hedgecutter, .parry).total() - 1), used);
 }
 
 test "holding light: a short hold slashes, longer a heavy, long a charged swing" {
@@ -520,12 +533,13 @@ test "holding light: a short hold slashes, longer a heavy, long a charged swing"
         p.update(.{ .press = .light, .attack_held = true }, &overworld.solid);
         var k: u32 = 1;
         while (k < c.hold) : (k += 1) p.update(.{ .attack_held = true }, &overworld.solid);
-        try testing.expect(p.move == .charge or p.mode_ticks < combat.spec(.rusty, .light1).windup);
+        const windup = combat.spec(.hedgecutter, .light1).windup;
+        try testing.expect(p.move == .charge or p.mode_ticks < windup);
         p.update(.{}, &overworld.solid);
         try testing.expectEqual(c.want, p.move);
-        try testing.expectEqual(@as(u32, combat.spec(.rusty, c.want).windup), p.mode_ticks);
-        const paid = combat.spec(.rusty, .light1).stamina;
-        const extra = combat.spec(.rusty, c.want).stamina - paid;
+        try testing.expectEqual(@as(u32, combat.spec(.hedgecutter, c.want).windup), p.mode_ticks);
+        const paid = combat.spec(.hedgecutter, .light1).stamina;
+        const extra = combat.spec(.hedgecutter, c.want).stamina - paid;
         try testing.expectEqual(if (c.want == .light1) @as(f32, 0) else extra, p.events.spend);
     }
     var p = Player.init(overworld.spawn);
@@ -605,16 +619,18 @@ test "the right hand swaps only while free, round the blades and the owned scrol
     const testing = std.testing;
     var p = Player.init(overworld.spawn);
     p.update(.{ .swap = true }, &overworld.solid);
-    try testing.expect(p.events.swapped and p.weapon == .great);
+    try testing.expect(p.events.swapped and p.weapon == .bridgebreaker);
     p.update(.{ .press = .light }, &overworld.solid);
     p.update(.{ .swap = true }, &overworld.solid);
-    try testing.expect(!p.events.swapped and p.weapon == .great);
+    try testing.expect(!p.events.swapped and p.weapon == .bridgebreaker);
     _ = until_free(&p, .{}, 200);
     for (0..combat.blades - 1) |_| p.update(.{ .swap = true }, &overworld.solid);
-    try testing.expectEqual(Weapon.rusty, p.weapon);
-    const order = [_]Weapon{ .rusty, .great, .saber, .thunder, .fire, .moon, .scythe, .dreck };
+    try testing.expectEqual(Weapon.hedgecutter, p.weapon);
+    const order = [_]Weapon{
+        .hedgecutter, .bridgebreaker, .wren, .thunder, .fire, .moon, .fallow, .dreck,
+    };
     const cycle: combat.Cycle = .{ .order = order, .len = 4 };
-    for ([_]Weapon{ .great, .saber, .thunder, .rusty }) |want| {
+    for ([_]Weapon{ .bridgebreaker, .wren, .thunder, .hedgecutter }) |want| {
         p.update(.{ .swap = true, .cycle = cycle }, &overworld.solid);
         try testing.expectEqual(want, p.weapon);
     }
@@ -669,15 +685,15 @@ test "a blade has no spell: the spell press alone does nothing" {
     try std.testing.expect(p.mode != .attack and p.mode != .roll);
 }
 
-test "the greatsword is armored while its blade comes, not in its recovery" {
+test "Bridgebreaker is armored while its blade comes, not in its recovery" {
     var p = Player.init(overworld.spawn);
-    p.weapon = .great;
+    p.weapon = .bridgebreaker;
     p.update(.{ .press = .light }, &overworld.solid);
     try std.testing.expect(p.armored());
     const s = p.spec();
     while (p.mode_ticks < s.windup + s.active) p.update(.{}, &overworld.solid);
     try std.testing.expect(!p.armored());
-    p.weapon = .rusty;
+    p.weapon = .hedgecutter;
     p.mode_ticks = 0;
     try std.testing.expect(!p.armored());
 }
@@ -702,7 +718,7 @@ test "the wolf: no parry, heavy howls standing and pounces in a run, no swap, qu
     var p = Player.init(overworld.spawn);
     p.form = .wolf;
     p.update(.{ .swap = true }, &overworld.solid);
-    try testing.expect(!p.events.swapped and p.weapon == .rusty);
+    try testing.expect(!p.events.swapped and p.weapon == .hedgecutter);
     p.update(.{ .press = .parry }, &overworld.solid);
     try testing.expect(p.mode != .attack);
     p.update(.{ .press = .heavy }, &overworld.solid);
@@ -726,7 +742,7 @@ test "a light held into the charge never shows its blade" {
     var p = Player.init(overworld.spawn);
     const held: Input = .{ .attack_held = true };
     p.update(.{ .press = .light, .attack_held = true }, &overworld.solid);
-    for (0..combat.spec(.rusty, .light1).windup + 3) |_| {
+    for (0..combat.spec(.hedgecutter, .light1).windup + 3) |_| {
         p.update(held, &overworld.solid);
         try testing.expect(p.sword_box() == null);
     }
@@ -808,7 +824,7 @@ test "a finisher branch waits for a landed blow, a landed blow opens the roll ca
     p.update(.{ .press = .light }, &overworld.solid);
     try t.expectEqual(Move.finisher, p.move);
 
-    const l = combat.spec(.rusty, .light1);
+    const l = combat.spec(.hedgecutter, .light1);
     try t.expect(l.cancel_hit < l.cancel_from);
     for ([_]bool{ false, true }) |landed| {
         p = Player.init(overworld.spawn);

@@ -59,9 +59,9 @@ pub const table = blk: {
             "Millstone roll",
             "Millstone, +1 damage. The charge rolls the stone.",
         },
-        .{ .chain_rule, "Long chain", "More reach, and it pulls enemies off ledges." },
+        .{ .wellchain_rule, "Long chain", "More reach, and it pulls enemies off ledges." },
         .{
-            .chain_art,
+            .wellchain_art,
             "Wrecking ball",
             "Crane magnet, +1 damage. Swing a hooked machine.",
         },

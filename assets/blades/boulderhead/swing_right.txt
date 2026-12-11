@@ -1,0 +1,7 @@
+# Boulderhead's base: the pendulum's spec (boulderhead_swing_maul), the class's moves all have own arcs
+size 48 48
+frame hand 16 33 ang 150 len 11 style boulderhead
+frame hand 31 34 ang 15 len 14 style boulderhead smear 24 4 22 140 47 6
+frame hand 31 34 ang 0 len 14 style boulderhead
+frame hand 29 32 ang -25 len 14 style boulderhead
+frame hand 29 33 ang -40 len 14 style boulderhead

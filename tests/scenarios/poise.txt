@@ -26,7 +26,7 @@ expect mode=idle hp=6
 # first, so it waits at home)
 tap swap
 step 1
-expect weapon=great
+expect weapon=bridgebreaker
 tp 60 30
 step 2
 tp 27 34

@@ -192,7 +192,7 @@ fn tile_index(at: [2]u8) usize {
 const t = std.testing;
 const util = @import("test_util.zig");
 
-// the rusty blade's light chain swung at the dummy, pressed every other tick
+// Hedgecutter's light chain swung at the dummy, pressed every other tick
 fn chain_at_dummy(blade: u2) Game {
     var g = Game.init_plain(&world_mod.overworld);
     g.robots.n = 0;
@@ -207,7 +207,7 @@ fn chain_at_dummy(blade: u2) Game {
     return g;
 }
 
-test "hedge wall: a whole rusty chain landed lays brambles across the swing, only with the node" {
+test "hedge wall: a whole Hedgecutter chain lays brambles across the swing, only with the node" {
     const g = chain_at_dummy(3);
     try t.expect(g.hedge.holding());
     const w = g.hedge.walls[oldest_standing(&g.hedge)];

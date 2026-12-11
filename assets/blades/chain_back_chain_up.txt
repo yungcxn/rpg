@@ -1,7 +1,0 @@
-# Well Chain's back lash (light 2): out from across the body, the head lagging, then hanging
-size 48 48
-frame hand 23 29 ang 170 style chain
-frame hand 28 29 ang -130 style chain smear 28 29 14 168 268 5
-frame hand 28 29 ang -70 style chain
-frame hand 31 31 ang -20 style chain
-frame hand 30 31 ang -5 style chain

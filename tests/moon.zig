@@ -3,7 +3,7 @@
 const std = @import("std");
 const wolf = @import("wolf.zig");
 
-// the dev start holds the rusty sword; the moon sword is the fourth in the right hand's cycle
+// the dev start holds Hedgecutter; the moon sword is the fourth in the right hand's cycle
 const draw = "tap swap\nstep 2\ntap swap\nstep 2\ntap swap\nstep 2\n";
 const chain = "tap attack\nstep 30\ntap attack\nstep 40\ntap heavy\nstep 50\ntap heavy\nstep 80\n";
 const clips = [_]wolf.Clip{

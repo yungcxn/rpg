@@ -3,7 +3,7 @@
 const std = @import("std");
 const wolf = @import("wolf.zig");
 
-// the dev start holds the rusty sword; Fallow is the fifth in the right hand's cycle
+// the dev start holds Hedgecutter; Fallow is the fifth in the right hand's cycle
 const draw = "tap swap\nstep 2\ntap swap\nstep 2\ntap swap\nstep 2\ntap swap\nstep 2\n";
 // the reaps and the hook, the dash out and back
 const chain = "tap attack\nstep 16\ntap attack\nstep 16\ntap attack\nstep 60\n" ++

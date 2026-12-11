@@ -1,7 +1,0 @@
-# Shepherd's Reach thrust right: set by hand over the hand marks (agent/workfiles/art/rounds/reach.txt)
-size 48 48
-frame hand 23 33 ang 0 len 14 style spear fist 17 33 fist 26 33
-frame hand 36 32 ang 0 len 14 style spear streak 7 fist 28 32 fist 34 32
-frame hand 36 32 ang 0 len 14 style spear streak 7 fist 28 32 fist 34 32
-frame hand 35 32 ang 0 len 14 style spear fist 28 32 fist 33 32
-frame hand 29 32 ang 0 len 14 style spear fist 26 32 fist 30 32

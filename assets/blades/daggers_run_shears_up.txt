@@ -1,8 +1,0 @@
-# shears from daggers_run_up hand marks (`px bladespec`); frames 0, 3 and the smear by hand:
-# the blade held up at the side, never down behind the feet (view/scene/player.zig up test)
-size 48 48
-frame hand 30 30 ang -50 style shears
-frame hand 26 31 ang -96 style shears smear 26 31 14 -10 -95 5
-frame hand 26 31 ang -15 style shears
-frame hand 29 30 ang -50 style shears
-frame hand 29 31 ang -127 style shears

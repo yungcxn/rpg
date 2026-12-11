@@ -1,8 +1,0 @@
-# shears from daggers_run_up hand_l marks (`px bladespec`); angles and hands by hand: the off
-# blade trails up at the left side, never down behind the feet (view/scene/player.zig up test)
-size 48 48
-frame hand 18 30 ang -130 style shears
-frame hand 19 30 ang -125 style shears
-frame hand 19 30 ang -120 style shears
-frame hand 18 30 ang -130 style shears
-frame hand 19 31 ang -53 style shears

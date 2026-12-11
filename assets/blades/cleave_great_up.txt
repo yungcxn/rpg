@@ -1,9 +1,0 @@
-# cleave (the moon sword's heavy and charge, drawn as moon through blade_pack.borrows), up:
-# hand tuned like chop_great_up (the marks project the slam toward the camera), raised
-# further, a wider smear over the top, the blade planted low at the left
-size 48 48
-frame hand 29 27 ang -35 len 14 style great
-frame hand 26 32 ang 172 len 14 style great smear 27 27 18 -35 -188 6
-frame hand 26 32 ang 172 len 14 style great
-frame hand 26 32 ang 170 len 14 style great
-frame hand 28 32 ang -90 len 14 style great

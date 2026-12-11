@@ -49,8 +49,8 @@ pub const rows = blk: {
     // FIXME: the blade list by hand: a new blade class escapes the balance check unless added
     // here; derive it from the class kind (combat.zig Weapon FIXME)
     const blades = [_]Weapon{
-        .rusty, .great, .saber,   .moon, .scythe,
-        .dreck, .spear, .daggers, .maul, .chain,
+        .hedgecutter, .bridgebreaker, .wren,   .moon,        .fallow,
+        .dreck,       .reach,         .shears, .boulderhead, .wellchain,
     };
     var out: [blades.len]Row = undefined;
     for (blades, 0..) |w, i| out[i] = row(w);
@@ -77,8 +77,8 @@ pub fn pays_for_reach(r: Row) bool {
 }
 
 // the classes still off the rules: retuning takes one out, nothing new comes in (a ratchet)
-const off_band = [_]Weapon{ .saber, .dreck, .daggers };
-const off_reach = [_]Weapon{ .great, .saber, .moon };
+const off_band = [_]Weapon{ .wren, .dreck, .shears };
+const off_reach = [_]Weapon{ .bridgebreaker, .wren, .moon };
 
 fn off(comptime rule: fn (Row) bool) []const Weapon {
     var out: []const Weapon = &.{};

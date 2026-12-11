@@ -1,6 +1,0 @@
-# lunge (saber, lane combat-old3; whole in the 64 px cell, lane weapon-clip): a long flare at
-# the tip as the drive lands
-# the blade's slash and contact frames with the move's own smear; put at tile 200,128
-size 48 48
-frame hand 30 32 ang -1 style saber streak 7 smear 30 32 21 -24 24 6
-frame hand 30 32 ang -1 style saber smear 30 32 21 -16 16 5

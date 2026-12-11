@@ -1,8 +1,0 @@
-# saber chop facing up: hands from chop_up's marks, the arc picked 2026-12-07 (kb/design.txt)
-# put at tile 104,124
-size 48 48
-frame hand 27 27 ang -55 style saber
-frame hand 27 31 ang -150 style saber smear 27 31 14 -55 -170 5
-frame hand 27 31 ang 178 style saber
-frame hand 27 34 ang -178 style saber
-frame hand 28 31 ang -120 style saber

@@ -81,7 +81,7 @@ pub const Input = struct {
 };
 
 const wade_factor = 0.55;
-// FIXME: two hops under one name: this ledge hop (hop, hop_ticks 20) and the spear's back hop
+// FIXME: two hops under one name: this ledge hop (hop, hop_ticks 20) and Reach's back hop
 // (Spec.hop, combat.hop_ticks 12), both read in hop_lift: ledge_hop and back_hop; and
 // `released` (a level) beside Class.released (a bool) and releases(): release_level
 pub const hop_ticks = 20;
@@ -106,7 +106,7 @@ const blade_rise_side = 6;
 const blade_rise_up = 8;
 
 // FIXME: a 31 field flat state where several fields serve one class or form (charge, released,
-// arm, arm_levels: the cyborg; stuck: Dreck; momentum: Well Chain; running: the spear's
+// arm, arm_levels: the cyborg; stuck: Dreck; momentum: Well Chain; running: Reach's
 // steer): group them per owner, as Spec's niche fields (combat.zig FIXME), so the shared body
 // state reads at a glance
 pos: [2]f32,
@@ -124,7 +124,7 @@ scariness: u3 = 0,
 morph_to: FormId = .human,
 trail: [trail_ticks][2]f32 = @splat(.{ 0, 0 }),
 trail_len: u8 = 0,
-weapon: Weapon = .rusty,
+weapon: Weapon = .hedgecutter,
 // the cyborg's arm in hand and the level of each (the tree's, set by the game; 0: not owned)
 arm: cyborg.Arm = .saber,
 arm_levels: cyborg.Levels = cyborg.base,
@@ -385,7 +385,7 @@ fn held_key(self: *const Player, input: Input) bool {
     return if (self.hold_heavy) input.heavy_held else input.attack_held;
 }
 
-// the spear comes level over `charge_min` ticks of the hold, then the run starts; let go before,
+// Reach comes level over `charge_min` ticks of the hold, then the run starts; let go before,
 // or with no stamina left, the light it was pressed for goes off
 fn leveling(self: *Player, input: Input) bool {
     self.running = 0;
@@ -750,27 +750,28 @@ pub fn blade_block(self: *const Player) art.sword.Source {
 // in combat.zig) answers both, and the enum order stops mattering
 pub fn blade_class(self: *const Player) u8 {
     return switch (self.fighter()) {
-        .rusty, .great, .saber, .moon, .scythe, .dreck => @backingInt(self.fighter()),
-        .thunder, .fire => @backingInt(Weapon.rusty),
+        .hedgecutter, .bridgebreaker, .wren, .moon, .fallow, .dreck => @backingInt(self.fighter()),
+        .thunder, .fire => @backingInt(Weapon.hedgecutter),
         .claws, .strikes => art.sword.claws,
         .beam_blue, .beam_red, .beam_green, .cannon, .punch => art.sword.claws,
-        .spear => art.sword.spear,
-        .daggers => art.sword.shears,
-        .maul => art.sword.maul,
-        .chain => art.sword.chain,
+        .reach => art.sword.reach,
+        .shears => art.sword.shears,
+        .boulderhead => art.sword.boulderhead,
+        .wellchain => art.sword.wellchain,
     };
 }
 
 /// Shears' second blade, in the off hand (none for every other fighter)
 pub fn off_blade(self: *const Player) ?art.sword.Source {
-    if (self.fighter() != .daggers) return null;
+    if (self.fighter() != .shears) return null;
     return art.sword.off_hand(self.pose().arc);
 }
 
 /// the fighter draws its own blade art (its level looks and hits), not a borrowed one
 pub fn own_blade(self: *const Player) bool {
     return switch (self.fighter()) {
-        .rusty, .great, .saber, .moon, .scythe, .dreck, .daggers, .spear, .maul, .chain => true,
+        .hedgecutter, .bridgebreaker, .wren, .moon, .fallow, .dreck => true,
+        .shears, .reach, .boulderhead, .wellchain => true,
         else => false,
     };
 }

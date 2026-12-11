@@ -156,14 +156,15 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
         .{ .bridgebreaker_rule, .bridgebreaker_art },
         .{ .wren_rule, .wren_art },
     };
-    for ([_]combat.Weapon{ .rusty, .great, .saber }, twigs) |w, twig| for (0..3) |level| {
+    const blades = [_]combat.Weapon{ .hedgecutter, .bridgebreaker, .wren };
+    for (blades, twigs) |w, twig| for (0..3) |level| {
         var g = Game.init_plain(&world_mod.overworld);
         g.player.weapon = w;
         g.player.dir = if (level == 1) .left else .right;
         for (twig[0..level]) |node| g.tree.owned.insert(node);
         Effects.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
         try t.expectEqual(@as(usize, 1), g.parts.count(.blade_hit));
-        try t.expectEqual(w == .great and level == 2, g.parts.count(.paint) > 0);
+        try t.expectEqual(w == .bridgebreaker and level == 2, g.parts.count(.paint) > 0);
         var i: usize = 0;
         while (g.parts.kind[i] != .blade_hit) i += 1;
         var cells: [art.sword.hit_frames]u32 = undefined;
@@ -181,12 +182,12 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
     try t.expectEqual(@as(usize, 0), g.parts.count(.blade_hit));
 }
 
-test "the spear's heavies ring the bell's hit at every level, its jabs hit as their level" {
+test "Reach's heavies ring the bell's hit at every level, its jabs hit as their level" {
     const t = std.testing;
     const Effects = @import("Effects.zig");
     for (0..art.sword.looks) |level| for ([_]combat.Move{ .light1, .heavy, .heavy2 }) |move| {
         var g = Game.init_plain(&world_mod.overworld);
-        g.player.weapon = .spear;
+        g.player.weapon = .reach;
         g.player.move = move;
         g.player.dir = .right;
         g.tree.set_blade_level(.reach, @intCast(level + 1));
@@ -195,7 +196,7 @@ test "the spear's heavies ring the bell's hit at every level, its jabs hit as th
         while (g.parts.kind[i] != .blade_hit) i += 1;
         const want: art.sword.BladeLook = if (move == .light1) @intCast(level) else 1;
         const shown: art.Cell = @bitCast(g.parts.sprite(i).cell);
-        const drawn: art.Cell = @bitCast(art.sword.hit(art.sword.spear, want, 0).cell);
+        const drawn: art.Cell = @bitCast(art.sword.hit(art.sword.reach, want, 0).cell);
         try t.expectEqual([2]u32{ drawn.tx, drawn.ty }, [2]u32{ shown.tx, shown.ty });
     };
 }

@@ -464,12 +464,12 @@ test "the overdrive punch's levels are each their own event, level 5 two blows" 
 }
 
 // the user 2026-12-07: the three sabers further apart, red and green mightier than blue. Blue
-// the quick light one, by the human saber's swing; red and green 1.5 to 3 lu over it, 0.2 s
+// the quick light one, by the human Wren's swing; red and green 1.5 to 3 lu over it, 0.2 s
 // longer, with at least 3 times its share under 150 hz (their sub layers); red torn (bright
 // steps, 0.33), green smooth (0.07)
 test "the cyborg's sabers: blue quick and light, red torn and green smooth, both mighty" {
     const t = std.testing;
-    try t.expect(@abs(lufs_of(.cyborg_saber_1) - lufs_of(.swing_saber)) < 1);
+    try t.expect(@abs(lufs_of(.cyborg_saber_1) - lufs_of(.swing_wren)) < 1);
     try t.expect(decoded(.cyborg_saber_1).len < synth.rate * 3 / 10);
     for ([_]Sfx{ .cyborg_saber_2, .cyborg_saber_3 }) |s| {
         const over = lufs_of(s) - lufs_of(.cyborg_saber_1);

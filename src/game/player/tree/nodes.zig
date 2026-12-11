@@ -4,22 +4,7 @@ const std = @import("std");
 
 pub const Branch = enum(u4) { blade, body, signal, hands, forms, cyborg, vampire, werewolf };
 
-// FIXME: Class is combat.Weapon's ten blades again under their tree names (hedgecutter is
-// .rusty, bridgebreaker .great, wren .saber, reach .spear, shears .daggers, boulderhead .maul,
-// fallow .scythe), mapped back by hand in Game.class_of; Form says werewolf where FormId says
-// wolf: one name per weapon and form, one enum each (or the tree reads the combat one)
-pub const Class = enum(u4) {
-    hedgecutter,
-    bridgebreaker,
-    wren,
-    reach,
-    shears,
-    boulderhead,
-    chain,
-    moon,
-    fallow,
-    dreck,
-};
+// FIXME: Form says werewolf where Player.FormId says wolf: one name per form, one enum
 pub const Form = enum(u2) { cyborg, vampire, werewolf, leopard };
 pub const Tool = enum(u3) { overdrive_punch, beam_saber, bat_swarm, blood_shield, howl };
 
@@ -36,12 +21,12 @@ pub const Track = enum(u4) {
     drain,
 };
 
-pub const Needs = union(enum) { none, class: Class, form: Form, any_form, tool: Tool };
+pub const Needs = union(enum) { none, form: Form, any_form, tool: Tool };
 
 pub const Unlock = union(enum) {
     rule,
-    class_rule: Class,
-    class_art: Class,
+    class_rule,
+    class_art,
     level: struct { track: Track, at: u3 },
 };
 
@@ -59,8 +44,8 @@ pub const Node = enum(u8) {
     shears_art,
     boulderhead_rule,
     boulderhead_art,
-    chain_rule,
-    chain_art,
+    wellchain_rule,
+    wellchain_art,
     moon_rule,
     moon_art,
     fallow_rule,
@@ -131,40 +116,14 @@ pub const base_level = std.enums.EnumArray(Track, u3).init(.{
     .drain = 1,
 });
 
-/// each class's twig: its rule node (blade level 2), then its second (level 3)
-// FIXME: every row is .c = .{ .c_rule, .c_art }: build it by name at comptime, so a new class
-// adds its two nodes and nothing here
-pub const twigs: std.EnumArray(Class, [2]Node) = .init(.{
-    .hedgecutter = .{ .hedgecutter_rule, .hedgecutter_art },
-    .bridgebreaker = .{ .bridgebreaker_rule, .bridgebreaker_art },
-    .wren = .{ .wren_rule, .wren_art },
-    .reach = .{ .reach_rule, .reach_art },
-    .shears = .{ .shears_rule, .shears_art },
-    .boulderhead = .{ .boulderhead_rule, .boulderhead_art },
-    .chain = .{ .chain_rule, .chain_art },
-    .moon = .{ .moon_rule, .moon_art },
-    .fallow = .{ .fallow_rule, .fallow_art },
-    .dreck = .{ .dreck_rule, .dreck_art },
-});
-
-fn class_twig(class: Class, rule: Node) [2]Info {
-    const needs: Needs = .{ .class = class };
-    return .{
-        .{
-            .branch = .blade,
-            .parent = .blade_root,
-            .cost = 1,
-            .needs = needs,
-            .unlocks = .{ .class_rule = class },
-        },
-        .{
-            .branch = .blade,
-            .parent = rule,
-            .cost = 2,
-            .needs = needs,
-            .unlocks = .{ .class_art = class },
-        },
-    };
+// a weapon's twig (tree.zig twigs): <weapon>_rule (blade level 2) off the root, then <weapon>_art
+fn twig_info(node: Node) ?Info {
+    const name = @tagName(node);
+    if (std.mem.endsWith(u8, name, "_rule"))
+        return .{ .branch = .blade, .parent = .blade_root, .cost = 1, .unlocks = .class_rule };
+    if (!std.mem.endsWith(u8, name, "_art")) return null;
+    const rule = @field(Node, name[0 .. name.len - "art".len] ++ "rule");
+    return .{ .branch = .blade, .parent = rule, .cost = 2, .unlocks = .class_art };
 }
 
 fn level(track: Track, at: u3, branch: Branch, parent: ?Node, cost: u2, needs: Needs) Info {
@@ -191,12 +150,7 @@ fn trunk(branch: Branch, root: Node, a1: Node, b1: Node) [6]Info {
 pub const table = blk: {
     var t: std.enums.EnumArray(Node, Info) = .initUndefined();
     t.set(.blade_root, .{ .branch = .blade, .cost = 1 });
-    for (std.enums.values(Class)) |class| {
-        const twig = twigs.get(class);
-        const pair = class_twig(class, twig[0]);
-        t.set(twig[0], pair[0]);
-        t.set(twig[1], pair[1]);
-    }
+    for (std.enums.values(Node)) |node| if (twig_info(node)) |one| t.set(node, one);
     const trunks = [_]struct { Branch, [3]Node }{
         .{ .body, .{ .body_root, .body_a1, .body_b1 } },
         .{ .signal, .{ .signal_root, .signal_a1, .signal_b1 } },

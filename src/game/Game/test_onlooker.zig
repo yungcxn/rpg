@@ -5,7 +5,7 @@ const world_mod = @import("../land/world.zig");
 const reactions = @import("../ui/dialogue/reactions.zig");
 const FormId = @import("../player/Player.zig").FormId;
 const Game = @import("../Game.zig");
-const Reach = @import("Reach.zig");
+const Interact = @import("Interact.zig");
 const press = @import("test_util.zig").press;
 
 fn beside_princess(g: *Game) void {
@@ -21,7 +21,7 @@ test "talk: the princess says the table's line for the form, the apple comes onc
     const apples = g.inventory.count_of(.apple);
     for (std.enums.values(FormId)) |form| {
         g.player.form = form;
-        try t.expect(Reach.can_talk(&g));
+        try t.expect(Interact.can_talk(&g));
         g.step(press(.interact));
         try t.expectEqual(&reactions.reaction(.princess, form).says, g.talk.?.speech);
         g.talk = null;
@@ -40,7 +40,7 @@ test "stance: near in the form she steps back, startles and turns as the table s
         g.player.form = form;
         g.player.pos = .{ g.world.princess[0] + 6 * 16, g.world.princess[1] };
         for (0..30) |_| g.step(.empty);
-        try t.expect(!Reach.near_princess(&g));
+        try t.expect(!Interact.near_princess(&g));
         try t.expectEqual(@as(u8, 0), g.princess.back);
         beside_princess(&g);
         g.step(.empty);

@@ -5,7 +5,7 @@ pause
 # the rusty sword: swing, backhand, chop
 tap attack
 step 1
-expect move=light1 weapon=rusty
+expect move=light1 weapon=hedgecutter
 step 11
 tap attack
 step 1
@@ -36,7 +36,7 @@ tap swap
 step 1
 tap attack
 step 1
-expect move=light1 weapon=great
+expect move=light1 weapon=bridgebreaker
 step 17
 tap attack
 step 1
@@ -63,7 +63,7 @@ tap swap
 step 1
 tap attack
 step 1
-expect move=light1 weapon=saber
+expect move=light1 weapon=wren
 step 8
 tap attack
 step 1

@@ -2,7 +2,7 @@
 
 const art = @import("../art/art.zig");
 const Game = @import("../Game.zig");
-const Reach = @import("Reach.zig");
+const Interact = @import("Interact.zig");
 
 const glints = 8;
 const glint_speed = 0.6;
@@ -11,7 +11,7 @@ const glint_z = 6;
 pub fn touch(self: *Game) void {
     const feet = self.player.feet_middle();
     for (self.world.heart_piece_pos, 0..) |p, i| {
-        if (self.pieces_taken.isSet(i) or !Reach.in_tile(feet, p)) continue;
+        if (self.pieces_taken.isSet(i) or !Interact.in_tile(feet, p)) continue;
         self.pieces_taken.set(i);
         self.add_heart_piece();
         self.sounds.insert(.heart_piece);

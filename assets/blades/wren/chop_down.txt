@@ -1,0 +1,8 @@
+# saber from chop_down hand marks (`px bladespec`)
+# put at tile 104,120
+size 48 48
+frame hand 21 25 ang -67 style wren
+frame hand 21 34 ang 56 style wren smear 21 34 14 -67 56 5
+frame hand 21 34 ang 66 style wren
+frame hand 21 36 ang 76 style wren
+frame hand 20 33 ang -88 style wren

@@ -177,12 +177,12 @@ test "the light chain spends stamina per hit; the heavy key swings heavy" {
     g.step(.empty);
     try t.expectEqual(Player.Move.light2, g.player.move);
     try t.expect(g.sounds.contains(.swing));
-    const l2 = combat.spec(.rusty, .light2).stamina;
+    const l2 = combat.spec(.hedgecutter, .light2).stamina;
     try t.expectEqual(@as(f32, max_stamina - light1.stamina - l2), g.stamina);
     var h = Game.init_plain(&world_mod.overworld);
     h.step(press(.heavy));
     try t.expectEqual(Player.Move.heavy, h.player.move);
-    try t.expectEqual(@as(f32, max_stamina - combat.spec(.rusty, .heavy).stamina), h.stamina);
+    try t.expectEqual(@as(f32, max_stamina - combat.spec(.hedgecutter, .heavy).stamina), h.stamina);
 }
 
 // FIXME: the arc and the hp half of this test is Thunder.zig's fork test again: keep the key's
@@ -206,15 +206,15 @@ test "a fork leaps from the thunder scroll to a robot ahead at once; it costs ma
     try t.expectEqual(@as(usize, 0), g.shots.n);
 }
 
-test "blade hits fill mana; the saber takes more from robots" {
+test "blade hits fill mana; Wren takes more from robots" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
     _ = robot_target(&g, 26);
     g.mana = 0;
-    g.player.weapon = .saber;
+    g.player.weapon = .wren;
     g.step(press(.attack));
     for (0..30) |_| g.step(.empty);
-    const dealt = combat.spec(.saber, .light1).damage + combat.classes.get(.saber).robot_bonus;
+    const dealt = combat.spec(.wren, .light1).damage + combat.classes.get(.wren).robot_bonus;
     try t.expectEqual(@as(u8, grazer.hp - dealt), g.robots.hp[0]);
     const dealt_f: f32 = @floatFromInt(dealt);
     try t.expectEqual(dealt_f * combat.mana_per_damage, g.mana);
@@ -227,14 +227,14 @@ test "a blade level deals +1 and shows its next look, on its own class only" {
     g.tree.owned.insert(.blade_root);
     g.tree.owned.insert(.wren_rule);
     g.tree.owned.insert(.wren_art);
-    g.player.weapon = .saber;
+    g.player.weapon = .wren;
     try t.expectEqual(@as(art.sword.BladeLook, 2), g.blade_look());
-    g.player.weapon = .rusty;
+    g.player.weapon = .hedgecutter;
     try t.expectEqual(@as(art.sword.BladeLook, 0), g.blade_look());
-    g.player.weapon = .saber;
+    g.player.weapon = .wren;
     g.step(press(.attack));
     for (0..30) |_| g.step(.empty);
-    const dealt = combat.spec(.saber, .light1).damage + combat.classes.get(.saber).robot_bonus + 2;
+    const dealt = combat.spec(.wren, .light1).damage + combat.classes.get(.wren).robot_bonus + 2;
     try t.expectEqual(@as(u8, grazer.hp - dealt), g.robots.hp[0]);
 }
 
@@ -256,18 +256,18 @@ test "a level's damage is taken, not felt: a light stays a light in stop, shake 
     try t.expectEqual(@as(u8, 0), g.impact);
 }
 
-test "hit during a greatsword swing: hearts lost, the swing goes on; swaps keep on respawn" {
+test "hit during a Bridgebreaker swing: hearts lost, the swing goes on; swaps keep on respawn" {
     const t = std.testing;
     var g = Game.init_plain(&world_mod.overworld);
     g.step(press(.swap));
-    try t.expect(g.sounds.contains(.switch_item) and g.player.weapon == .great);
+    try t.expect(g.sounds.contains(.switch_item) and g.player.weapon == .bridgebreaker);
     g.step(.empty);
     g.step(press(.attack));
     g.hurt(1, .{ g.player.pos[0] + 8, g.player.pos[1] + 40 });
     try t.expectEqual(@as(u8, max_health - 1), g.health);
     try t.expect(g.player.mode == .attack and !g.player.flinching());
     g.hurt(max_health, .{ 0, 0 });
-    try t.expectEqual(Player.Weapon.great, g.player.weapon);
+    try t.expectEqual(Player.Weapon.bridgebreaker, g.player.weapon);
 }
 
 test "juice: harder hits hold longer and flash; a robot going down bursts into scrap" {
@@ -298,8 +298,8 @@ test "juice: each weapon swings and hits robots with its own sound" {
     const t = std.testing;
     const want = [_][3]sfx.Sfx{
         .{ .swing, .clank, .clank },
-        .{ .swing_great, .clank_heavy, .clank_heavy },
-        .{ .swing_saber, .sizzle_hit, .sizzle_hit },
+        .{ .swing_bridgebreaker, .clank_heavy, .clank_heavy },
+        .{ .swing_wren, .sizzle_hit, .sizzle_hit },
         .{ .moon_swing, .moon_hit, .moon_hit },
         .{ .fallow_reap, .fallow_hit, .fallow_hit },
         .{ .dreck_shiv, .dreck_hit, .dreck_hit },
@@ -330,13 +330,13 @@ test "juice: the old blades' branch moves start with their own swings" {
         want: sfx.Sfx,
     };
     const cases = [_]Case{
-        .{ .w = .rusty, .stick = .up, .want = .swing_flick },
-        .{ .w = .rusty, .stick = .right, .want = .swing_whirl },
-        .{ .w = .rusty, .late = 4, .want = .swing_late },
-        .{ .w = .saber, .stick = .up, .want = .saber_flick },
-        .{ .w = .saber, .stick = .left, .want = .saber_whirl },
-        .{ .w = .saber, .late = 4, .want = .saber_late },
-        .{ .w = .great, .key = .heavy, .stick = .down, .want = .lunge_great },
+        .{ .w = .hedgecutter, .stick = .up, .want = .swing_flick },
+        .{ .w = .hedgecutter, .stick = .right, .want = .swing_whirl },
+        .{ .w = .hedgecutter, .late = 4, .want = .swing_late },
+        .{ .w = .wren, .stick = .up, .want = .wren_flick },
+        .{ .w = .wren, .stick = .left, .want = .wren_whirl },
+        .{ .w = .wren, .late = 4, .want = .wren_late },
+        .{ .w = .bridgebreaker, .key = .heavy, .stick = .down, .want = .lunge_bridgebreaker },
         .{ .w = .moon, .key = .heavy, .stick = .down, .want = .moon_lunge },
     };
     for (cases) |c| {

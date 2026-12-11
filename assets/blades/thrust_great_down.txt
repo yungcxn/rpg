@@ -1,8 +1,0 @@
-# great from thrust_down hand marks (`px bladespec`)
-# put at tile 104,108
-size 48 48
-frame hand 20 29 ang 82 len 14 style great
-frame hand 23 33 ang 87 len 14 style great streak 4
-frame hand 23 33 ang 87 len 14 style great
-frame hand 21 31 ang 88 len 14 style great
-frame hand 20 33 ang -89 len 14 style great

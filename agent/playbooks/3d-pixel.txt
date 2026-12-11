@@ -34,18 +34,19 @@ agent/workfiles/blender/export.py, zig build px -- raster | rasterize | free | v
 5a. The png is the source (kb/design.txt game sources): before a rerun over drawn tiles, px
    patch records the hand edits against a fresh render; lay them back (patch on the line).
 5b. Regenerate after a model or export change (all shots and the 27 arc blades; the swing
-   blades are hand tuned specs in assets/blades/<weapon>_<facing>.txt, the sweep and stab
-   ones in assets/blades/sweep_*, stab_* (block in each header): check them by eye):
+   blades are hand tuned specs in assets/blades/<weapon>/swing_<facing>.txt, the sweep and
+   stab ones in assets/blades/<weapon>/sweep_*, stab_* (block in each header): check them by
+   eye):
    zig build px -- rasterize /tmp/player.tri agent/workfiles/art/player/sheet.txt
    then per arc, weapon and facing:
    zig build px -- bladespec /tmp/player.tri <arc>_<facing> <weapon>, its frame lines into
-   assets/blades/<arc>_<weapon>_<facing>.txt (the build packs it, kb/blade-atlas.txt; px
+   assets/blades/<weapon>/<arc>_<facing>.txt (the build packs it, kb/blade-atlas.txt; px
    blade previews it). Film before and after (keep a copy of assets/sheet.png),
    a taste line in ask.
 6. Weapons: the hand marks (# mark hand <frame> x y ang, overlay px) go into the blade
    specs (agent/workfiles/art/<weapon>_<facing>.txt, five phases on body frames 0 1 1 2 3), then
    px blade + px put at the tile in each spec's header. The pounce: paw and shoulder
-   marks into px rakespec (the command heads each assets/blades/pounce_*.txt), then px blade
+   marks into px rakespec (the command heads each assets/blades/claws/pounce_*.txt), then px blade
    + px put the same way; the claw swipe specs are placed by hand (kb/3d-pixel.txt).
 7. Check: px film and px grade on the strips, the gates, the live tests, the critic role
    on the films (playbooks/art.txt step 4), then the user.

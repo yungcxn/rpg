@@ -140,30 +140,30 @@ pub const player = struct {
         .twist = four(152, 25),
         .drag = four(104, 27),
         // Well Chain's own (kb/design.txt Well Chain moves): swung from the shoulder, whole body
-        .chain_lash = four(104, 64),
-        .chain_back = four(152, 64),
-        .chain_whirl = four(104, 66),
-        .chain_cast = four(152, 66),
-        .chain_slam = four(104, 68),
+        .wellchain_lash = four(104, 64),
+        .wellchain_back = four(152, 64),
+        .wellchain_whirl = four(104, 66),
+        .wellchain_cast = four(152, 66),
+        .wellchain_slam = four(104, 68),
         // Shears' own (kb/design.txt Shears moves): a blade in each hand, arms wide, low
-        .daggers_cross = four(104, 32),
-        .daggers_back = four(152, 32),
-        .daggers_snap = four(104, 34),
-        .daggers_shear = four(152, 34),
-        .daggers_run = four(104, 36),
+        .shears_cross = four(104, 32),
+        .shears_back = four(152, 32),
+        .shears_snap = four(104, 34),
+        .shears_shear = four(152, 34),
+        .shears_run = four(104, 36),
         // Boulderhead's own (kb/design.txt Boulderhead moves): both hands on the mast
-        .maul_swing = four(104, 48),
-        .maul_back = four(152, 48),
-        .maul_slam = four(104, 50),
-        .maul_spin = four(152, 50),
-        .maul_drop = four(104, 52),
+        .boulderhead_swing = four(104, 48),
+        .boulderhead_back = four(152, 48),
+        .boulderhead_slam = four(104, 50),
+        .boulderhead_spin = four(152, 50),
+        .boulderhead_drop = four(104, 52),
         // Shepherd's Reach's own (kb/design.txt Shepherd's Reach moves): both hands on the haft;
         // the levelled stance then its run, the strike then its hop and landing
-        .spear_jab = four(104, 38),
-        .spear_thrust = four(152, 38),
-        .spear_level = row(104, 40, 7),
-        .spear_hook = row(104, 42, 5),
-        .spear_rake = four(104, 46),
+        .reach_jab = four(104, 38),
+        .reach_thrust = four(152, 38),
+        .reach_level = row(104, 40, 7),
+        .reach_hook = row(104, 42, 5),
+        .reach_rake = four(104, 46),
     });
     // the late chop: a held coil, then the chop's own frames (its blade is the chop's)
     pub const held = std.enums.EnumArray(Dir, Strip).init(.{
@@ -227,11 +227,10 @@ pub const sword = struct {
     pub const Source = blade_pack.Source;
     pub const BladeLook = blade_pack.Look;
     pub const looks = blade_pack.looks;
-    // per class its weapon's spec names (blade_pack.zig): the swing is <weapon>, an arc
-    // <arc>_<weapon>, a smear smear_<smear>_<weapon>; the wolf claws every arc
+    // per class its weapon's spec names (blade_pack.zig names); the wolf claws every arc
     const weapons = [_][]const u8{
-        "sword", "great", "saber", "moon", "scythe", "dreck", "shears", "spear", "maul",
-        "chain",
+        "hedgecutter", "bridgebreaker", "wren",  "moon",        "fallow",
+        "dreck",       "shears",        "reach", "boulderhead", "wellchain",
     };
     comptime {
         std.debug.assert(weapons.len == blade_pack.weapons);
@@ -241,13 +240,13 @@ pub const sword = struct {
     // Shears', Shepherd's Reach's, Boulderhead's, then Well Chain's: after the blades, before
     // the claws
     pub const shears: u8 = weapons.len - 4;
-    pub const spear: u8 = weapons.len - 3;
-    pub const maul: u8 = weapons.len - 2;
-    pub const chain: u8 = weapons.len - 1;
+    pub const reach: u8 = weapons.len - 3;
+    pub const boulderhead: u8 = weapons.len - 2;
+    pub const wellchain: u8 = weapons.len - 1;
     comptime {
-        std.debug.assert(std.mem.eql(u8, weapons[chain], "chain"));
-        std.debug.assert(std.mem.eql(u8, weapons[maul], "maul"));
-        std.debug.assert(std.mem.eql(u8, weapons[spear], "spear"));
+        std.debug.assert(std.mem.eql(u8, weapons[wellchain], "wellchain"));
+        std.debug.assert(std.mem.eql(u8, weapons[boulderhead], "boulderhead"));
+        std.debug.assert(std.mem.eql(u8, weapons[reach], "reach"));
         std.debug.assert(std.mem.eql(u8, weapons[shears], "shears"));
     }
     const Blocks = std.enums.EnumArray(Arc, Source);
@@ -255,12 +254,12 @@ pub const sword = struct {
         @setEvalBranchQuota(100_000);
         var out: [weapons.len + 1]Blocks = undefined;
         for (weapons, 0..) |weapon, i| out[i] = blocks_of(weapon);
-        out[weapons.len] = .initFill(blade_pack.source("claws"));
+        out[weapons.len] = .initFill(blade_pack.source("claws/swing"));
         break :blk out;
     };
     pub const pounce = blk: {
         @setEvalBranchQuota(10_000);
-        break :blk blade_pack.source("pounce");
+        break :blk blade_pack.source("claws/pounce");
     };
 
     // a class never shows the branch arcs it has no move for: those point at its nearest arc
@@ -286,32 +285,32 @@ pub const sword = struct {
         .rip_back = .back,
         .twist = .thrust,
         .drag = .sweep,
-        .chain_lash = .swing,
-        .chain_back = .back,
-        .chain_whirl = .sweep,
-        .chain_cast = .thrust,
-        .chain_slam = .chop,
-        .daggers_cross = .swing,
-        .daggers_back = .back,
-        .daggers_snap = .stab,
-        .daggers_shear = .sweep,
-        .daggers_run = .thrust,
-        .maul_swing = .swing,
-        .maul_back = .back,
-        .maul_slam = .chop,
-        .maul_spin = .sweep,
-        .maul_drop = .chop,
-        .spear_jab = .thrust,
-        .spear_thrust = .stab,
-        .spear_level = .thrust,
-        .spear_hook = .chop,
-        .spear_rake = .sweep,
+        .wellchain_lash = .swing,
+        .wellchain_back = .back,
+        .wellchain_whirl = .sweep,
+        .wellchain_cast = .thrust,
+        .wellchain_slam = .chop,
+        .shears_cross = .swing,
+        .shears_back = .back,
+        .shears_snap = .stab,
+        .shears_shear = .sweep,
+        .shears_run = .thrust,
+        .boulderhead_swing = .swing,
+        .boulderhead_back = .back,
+        .boulderhead_slam = .chop,
+        .boulderhead_spin = .sweep,
+        .boulderhead_drop = .chop,
+        .reach_jab = .thrust,
+        .reach_thrust = .stab,
+        .reach_level = .thrust,
+        .reach_hook = .chop,
+        .reach_rake = .sweep,
     });
 
     fn blocks_of(comptime weapon: []const u8) Blocks {
-        var out = Blocks.initFill(blade_pack.source(weapon));
+        var out = Blocks.initFill(blade_pack.source(weapon ++ "/swing"));
         for (std.enums.values(Arc)) |a| {
-            const name = @tagName(a) ++ "_" ++ weapon;
+            const name = weapon ++ "/" ++ @tagName(a);
             const own = blade_pack.has(name);
             out.set(a, if (own) blade_pack.source(name) else out.get(nearest.get(a)));
         }
@@ -325,12 +324,12 @@ pub const sword = struct {
         return classes[class].get(arc);
     }
 
-    // Shears' off hand: its own blade per arc (<arc>_shears_off), none where it holds no cut
+    // Shears' off hand: its own blade per arc (shears/<arc>_off), none where it holds no cut
     const off_blocks = blk: {
         @setEvalBranchQuota(20_000);
         var out = std.enums.EnumArray(Arc, ?Source).initFill(null);
         for (std.enums.values(Arc)) |a| {
-            const name = @tagName(a) ++ "_shears_off";
+            const name = "shears/" ++ @tagName(a) ++ "_off";
             if (blade_pack.has(name)) out.set(a, blade_pack.source(name));
         }
         break :blk out;
@@ -342,7 +341,7 @@ pub const sword = struct {
 
     test "Shears' off hand: a blade on each of its arcs, none on any other" {
         for (std.enums.values(Arc)) |a| {
-            const shears_arc = std.mem.startsWith(u8, @tagName(a), "daggers_");
+            const shears_arc = std.mem.startsWith(u8, @tagName(a), "shears_");
             try std.testing.expectEqual(shears_arc, off_hand(a) != null);
         }
     }
@@ -357,7 +356,7 @@ pub const sword = struct {
         for (weapons, &out) |weapon, *set| {
             set.* = .initFill(null);
             for (std.enums.values(Smear)) |m| {
-                const name = "smear_" ++ @tagName(m) ++ "_" ++ weapon;
+                const name = weapon ++ "/smear_" ++ @tagName(m);
                 if (blade_pack.has(name)) set.set(m, blade_pack.source(name));
             }
         }

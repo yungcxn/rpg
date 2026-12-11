@@ -1,8 +1,0 @@
-# light saber (glowing relic), up swing (drawn behind the body, hands as sword_up.txt);
-# put at tile 164,112
-size 48 48
-frame hand 30 28 ang 12 style saber
-frame hand 28 25 ang -60 style saber smear 28 25 14 12 -60 5
-frame hand 26 24 ang -115 style saber
-frame hand 21 32 ang -160 style saber
-frame hand 26 31 ang -120 len 8 style saber

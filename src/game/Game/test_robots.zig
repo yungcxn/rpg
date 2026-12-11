@@ -111,7 +111,7 @@ test "two light hits break a grazer's bar: it stands open, the riposte puts it d
     g.step(press(.attack));
     try t.expectEqual(Player.Move.riposte, g.player.move);
     var downs: u32 = 0;
-    for (0..combat.spec(.rusty, .riposte).total() + 10) |_| {
+    for (0..combat.spec(.hedgecutter, .riposte).total() + 10) |_| {
         g.step(.empty);
         downs += @intFromBool(g.sounds.contains(.robot_down));
     }
@@ -136,7 +136,7 @@ test "a parried lunge costs nothing and leaves the robot open; the riposte puts 
     g.step(press(.attack));
     try t.expectEqual(Player.Move.riposte, g.player.move);
     var downs: u32 = 0;
-    for (0..combat.spec(.rusty, .riposte).total() + 10) |_| {
+    for (0..combat.spec(.hedgecutter, .riposte).total() + 10) |_| {
         g.step(.empty);
         downs += @intFromBool(g.sounds.contains(.robot_down));
     }
@@ -370,7 +370,7 @@ test "every kite the overworld places reaches its gust flight and its wire sweep
     try t.expect(placed >= 1);
 }
 
-// a tucked crab facing the player takes the greatsword's heavy: the open ticks as it breaks
+// a tucked crab facing the player takes Bridgebreaker's heavy: the open ticks as it breaks
 // FIXME: the last two tests (Long collapse, Fire swift) are blade class perks, not machine
 // rules: they belong with test_fight.zig's blade tests; lone_crab, lone_banger and lone_tripod
 // are more hand made arenas (test_util.zig FIXME)
@@ -381,7 +381,7 @@ fn broken_open_ticks(blade: u2) !struct { u16, bool } {
     g.robots.hp[0] = 100;
     g.robots.state[0] = .guard;
     g.robots.face[0] = .{ -1, 0 };
-    g.player.weapon = .great;
+    g.player.weapon = .bridgebreaker;
     g.tree.set_blade_level(.bridgebreaker, blade);
     g.step(press(.heavy));
     for (0..120) |_| {
@@ -400,12 +400,12 @@ test "Long collapse: a guard the Bridgebreaker's heavy breaks stays open twice a
     try t.expectEqual((plain + 1) * Hits.collapse_hold, long + 1);
 }
 
-// a crab struck by the saber's lunge: whether it came out of a parry, whether Wren's art is bought
+// a crab struck by Wren's lunge: whether it came out of a parry, whether Wren's art is bought
 fn swift_burn(far: bool, bought: bool) u3 {
     var g = Game.init_plain(&world_mod.overworld);
     g.robots = .init(g.world.robot_homes[0..1], &.{.crab});
     g.robots.hp[0] = 100;
-    g.player.weapon = .saber;
+    g.player.weapon = .wren;
     g.player.move = .lunge;
     g.tree.set_blade_level(.wren, if (bought) 3 else 2);
     g.edge.lunge_far = far;

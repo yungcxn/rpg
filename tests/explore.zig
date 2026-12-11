@@ -62,7 +62,7 @@ fn key(p: *const Player) Key {
         // the dash trail is read by drawing only. The hand's class is read only in the human
         // form (a form fights with its own, `fighter`, and swaps its own or nothing); a change
         // back ends idle, a state the hand's swaps reach with any class
-        .weapon = if (p.form == .human) p.weapon else .rusty,
+        .weapon = if (p.form == .human) p.weapon else .hedgecutter,
         // read only in the cyborg form (fighter, the hold, the swap: all through `Form.arms`);
         // a change into it ends idle, a state its swaps reach with any arm
         .arm = if (p.form == .cyborg) p.arm else .saber,

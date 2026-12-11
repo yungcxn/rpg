@@ -21,35 +21,35 @@ pub const Motions = struct {
     rip_back: ?Sfx = null,
     twist: ?Sfx = null,
     drag: ?Sfx = null,
-    daggers_snap: ?Sfx = null,
-    daggers_shear: ?Sfx = null,
-    daggers_run: ?Sfx = null,
-    spear_thrust: ?Sfx = null,
-    spear_level: ?Sfx = null,
-    spear_hook: ?Sfx = null,
-    spear_rake: ?Sfx = null,
-    maul_back: ?Sfx = null,
-    maul_slam: ?Sfx = null,
-    maul_spin: ?Sfx = null,
-    maul_drop: ?Sfx = null,
-    chain_back: ?Sfx = null,
-    chain_whirl: ?Sfx = null,
-    chain_cast: ?Sfx = null,
-    chain_slam: ?Sfx = null,
+    shears_snap: ?Sfx = null,
+    shears_shear: ?Sfx = null,
+    shears_run: ?Sfx = null,
+    reach_thrust: ?Sfx = null,
+    reach_level: ?Sfx = null,
+    reach_hook: ?Sfx = null,
+    reach_rake: ?Sfx = null,
+    boulderhead_back: ?Sfx = null,
+    boulderhead_slam: ?Sfx = null,
+    boulderhead_spin: ?Sfx = null,
+    boulderhead_drop: ?Sfx = null,
+    wellchain_back: ?Sfx = null,
+    wellchain_whirl: ?Sfx = null,
+    wellchain_cast: ?Sfx = null,
+    wellchain_slam: ?Sfx = null,
 };
 pub const picks = .{
-    .rusty = Pick{ .swing = .swing, .hit = .clank, .motions = .{
+    .hedgecutter = Pick{ .swing = .swing, .hit = .clank, .motions = .{
         .back_cut = .swing_flick,
         .turn = .swing_whirl,
         .held = .swing_late,
     } },
-    .great = Pick{ .swing = .swing_great, .hit = .clank_heavy, .motions = .{
-        .long_lunge = .lunge_great,
+    .bridgebreaker = Pick{ .swing = .swing_bridgebreaker, .hit = .clank_heavy, .motions = .{
+        .long_lunge = .lunge_bridgebreaker,
     } },
     .moon = Pick{ .swing = .moon_swing, .hit = .moon_hit, .clink = .moon_clink, .motions = .{
         .long_lunge = .moon_lunge,
     } },
-    .scythe = Pick{ .swing = .fallow_reap, .hit = .fallow_hit, .clink = .fallow_clink, .motions = .{
+    .fallow = Pick{ .swing = .fallow_reap, .hit = .fallow_hit, .clink = .fallow_clink, .motions = .{
         .back = .fallow_back,
         .chop = .fallow_hook,
         .thrust = .fallow_dash,
@@ -60,10 +60,10 @@ pub const picks = .{
         .twist = .dreck_twist,
         .drag = .dreck_drag,
     } },
-    .saber = Pick{ .swing = .swing_saber, .hit = .sizzle_hit, .motions = .{
-        .back_cut = .saber_flick,
-        .turn = .saber_whirl,
-        .held = .saber_late,
+    .wren = Pick{ .swing = .swing_wren, .hit = .sizzle_hit, .motions = .{
+        .back_cut = .wren_flick,
+        .turn = .wren_whirl,
+        .held = .wren_late,
     } },
     .thunder = Pick{ .swing = .claw, .hit = .rake },
     .fire = Pick{ .swing = .claw, .hit = .rake },
@@ -75,45 +75,50 @@ pub const picks = .{
     // cannon and punch: each release its level's own sound (Game/Cyborg.zig), not the swing
     .cannon = Pick{ .swing = .cyborg_cannon_1, .hit = .clank_heavy },
     .punch = Pick{ .swing = .cyborg_punch_1, .hit = .clank_heavy },
-    // the hits by move and level: Game/Spear.zig hit_sound
-    .spear = Pick{
-        .swing = .spear_jab,
-        .hit = .spear_stab,
-        .clink = .spear_clink,
+    // the hits by move and level: Game/Reach.zig hit_sound
+    .reach = Pick{
+        .swing = .reach_jab,
+        .hit = .reach_stab,
+        .clink = .reach_clink,
         .motions = .{
-            .spear_thrust = .spear_thrust,
-            .spear_level = .spear_level,
-            .spear_hook = .spear_hook,
-            .spear_rake = .spear_rake,
+            .reach_thrust = .reach_thrust,
+            .reach_level = .reach_level,
+            .reach_hook = .reach_hook,
+            .reach_rake = .reach_rake,
         },
     },
-    .daggers = Pick{
+    .shears = Pick{
         .swing = .shears_snip,
         .hit = .shears_hit,
         .clink = .shears_clink,
         .motions = .{
-            .daggers_snap = .shears_snap,
-            .daggers_shear = .shears_shear,
-            .daggers_run = .shears_run,
+            .shears_snap = .shears_snap,
+            .shears_shear = .shears_shear,
+            .shears_run = .shears_run,
         },
     },
-    .maul = Pick{
-        .swing = .maul_swing,
-        .hit = .maul_hit,
-        .clink = .maul_clink,
+    .boulderhead = Pick{
+        .swing = .boulderhead_swing,
+        .hit = .boulderhead_hit,
+        .clink = .boulderhead_clink,
         .motions = .{
-            .maul_back = .maul_back,
-            .maul_slam = .maul_crush,
-            .maul_spin = .maul_spin,
-            .maul_drop = .maul_drop,
+            .boulderhead_back = .boulderhead_back,
+            .boulderhead_slam = .boulderhead_crush,
+            .boulderhead_spin = .boulderhead_spin,
+            .boulderhead_drop = .boulderhead_drop,
         },
     },
-    .chain = Pick{ .swing = .chain_lash, .hit = .chain_hit, .clink = .chain_clink, .motions = .{
-        .chain_back = .chain_back,
-        .chain_whirl = .chain_whirl,
-        .chain_cast = .chain_cast,
-        .chain_slam = .chain_slam,
-    } },
+    .wellchain = Pick{
+        .swing = .wellchain_lash,
+        .hit = .wellchain_hit,
+        .clink = .wellchain_clink,
+        .motions = .{
+            .wellchain_back = .wellchain_back,
+            .wellchain_whirl = .wellchain_whirl,
+            .wellchain_cast = .wellchain_cast,
+            .wellchain_slam = .wellchain_slam,
+        },
+    },
 };
 
 pub const swing: []const Seg = &.{
@@ -150,7 +155,7 @@ pub const clink: []const Seg = &.{
     },
 };
 
-pub const swing_great: []const Seg = &.{
+pub const swing_bridgebreaker: []const Seg = &.{
     .{
         .wave = .noise,
         .dur = 0.08,
@@ -163,7 +168,7 @@ pub const swing_great: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.14, .freq = 5000, .freq_end = 1200, .vol = 0.2, .soft = 0.4 },
     .{ .wave = .triangle, .dur = 0.1, .freq = 400, .freq_end = 300, .vol = 0.06 },
 };
-pub const swing_saber: []const Seg = &.{
+pub const swing_wren: []const Seg = &.{
     .{
         .wave = .pulse,
         .duty = 0.5,
@@ -247,8 +252,8 @@ pub const swing_late: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.1, .freq = 9000, .freq_end = 1800, .vol = 0.17, .soft = 0.45 },
     .{ .wave = .triangle, .dur = 0.12, .freq = 1700, .freq_end = 1550, .vol = 0.035, .soft = 0.8 },
 };
-// the greatsword's long lunge: the back foot plants, the coil, the drive
-pub const lunge_great: []const Seg = &.{
+// Bridgebreaker's long lunge: the back foot plants, the coil, the drive
+pub const lunge_bridgebreaker: []const Seg = &.{
     .{ .wave = .triangle, .dur = 0.06, .freq = 140, .freq_end = 90, .vol = 0.2, .detune = 20 },
     .{
         .wave = .noise,
@@ -271,8 +276,8 @@ pub const lunge_great: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.13, .freq = 5500, .freq_end = 1000, .vol = 0.22, .soft = 0.4 },
     .{ .wave = .triangle, .dur = 0.08, .freq = 380, .freq_end = 280, .vol = 0.06 },
 };
-// the saber's: its hum bent by the move (a quick rise, a doppler, a gathering)
-pub const saber_flick: []const Seg = &.{
+// Wren's: its hum bent by the move (a quick rise, a doppler, a gathering)
+pub const wren_flick: []const Seg = &.{
     .{
         .wave = .pulse,
         .duty = 0.5,
@@ -287,7 +292,7 @@ pub const saber_flick: []const Seg = &.{
     },
     .{ .wave = .noise, .dur = 0.04, .freq = 9000, .vol = 0.05, .soft = 0.5 },
 };
-pub const saber_whirl: []const Seg = &.{
+pub const wren_whirl: []const Seg = &.{
     .{
         .wave = .pulse,
         .duty = 0.5,
@@ -314,7 +319,7 @@ pub const saber_whirl: []const Seg = &.{
     },
     .{ .wave = .noise, .dur = 0.05, .freq = 9000, .vol = 0.04, .soft = 0.5 },
 };
-pub const saber_late: []const Seg = &.{
+pub const wren_late: []const Seg = &.{
     .{
         .wave = .pulse,
         .duty = 0.5,

@@ -1,5 +1,5 @@
 //! what the renderer sees each frame: camera and the y sorted sprite list
-// FIXME: half the drawn systems have their own scene/ file (zaps, thunder, chain, tripod, kite,
+// FIXME: half the drawn systems have their own scene/ file (zaps, thunder, wellchain, tripod, kite,
 // the menus) while the other half are inline here (shots, crescents, clouds of mist, nova,
 // objects, the fire circle, hedges, Boulderhead's spikes and roll, the dummy, things, pickups,
 // laid items, heart pieces, the princess): one file a drawn system, scene.zig only orders the
@@ -15,7 +15,7 @@ const particles = @import("../land/particles.zig");
 const flora = @import("../land/flora.zig");
 const tripod = @import("scene/tripod.zig");
 const zaps = @import("scene/zaps.zig");
-const chain = @import("scene/chain.zig");
+const wellchain = @import("scene/wellchain.zig");
 const palette = @import("palette");
 const thunder = @import("scene/thunder.zig");
 const Dir = art.Dir;
@@ -312,14 +312,14 @@ fn add_roll(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
     cell.flip = r.way[0] < 0;
     const top = [2]f32{ @round(at[0] - tile_px / 2), @round(at[1] - roll_foot) };
     const sp = art.sprite(top[0], top[1], @bitCast(cell), 1, 1);
-    const key = r.from[1] + @max(0, r.way[1]) * maul.crack_px + roll_over_spikes;
+    const key = r.from[1] + @max(0, r.way[1]) * boulderhead.crack_px + roll_over_spikes;
     if (cull.casts_in(sp, cam, view)) dyn.add_keyed(sp, key);
     const feet = game.player.feet_middle();
     const hands = [2]f32{ feet[0] + r.way[0] * rope_hand_px, feet[1] - rope_hand_up };
     const eye = [2]f32{ at[0], at[1] - roll_eye_up };
     const slack: f32 = if (r.back) 0 else 1;
-    const rope: chain.Run = .{ .hand = hands, .head = eye, .sag = slack };
-    chain.add(dyn, rope, chain.rope_look, @max(key - 1, feet[1]));
+    const rope: wellchain.Run = .{ .hand = hands, .head = eye, .sag = slack };
+    wellchain.add(dyn, rope, wellchain.rope_look, @max(key - 1, feet[1]));
 }
 
 // px the stone rolls a furrow turn, its cell's top over its foot, its eye over the ground, the
@@ -331,8 +331,8 @@ const rope_hand_px = 6;
 const rope_hand_up = 8;
 // the stone rolls along the spikes' line: it and its rope sort over every one of the run's,
 // the tall ones nearest the viewer too, read in front
-const roll_over_spikes = 2 * maul.spike_side;
-const maul = @import("../fight/combat.zig").maul;
+const roll_over_spikes = 2 * boulderhead.spike_side;
+const boulderhead = @import("../fight/combat.zig").boulderhead;
 
 fn add_dummy(dyn: *Dynamic, game: *const Game, cam: [2]f32, view: [2]f32) void {
     const dummy_at = game.world.dummy;
@@ -460,7 +460,7 @@ fn add_princess(dyn: *Dynamic, game: *const Game) void {
     const faces = if (looker.turned(.princess)) opposite(to_player) else to_player;
     dyn.add(art.sprite(x, y, art.princess.get(faces), 1, 2));
 
-    if (game.talk == null and Game.Reach.can_talk(game)) {
+    if (game.talk == null and Game.Interact.can_talk(game)) {
         dyn.add(art.sprite(x, y + bubble_dy, art.talk_bubble, 1, 1));
     }
 }
@@ -661,5 +661,6 @@ test {
     _ = robot;
     _ = fatigue;
     _ = @import("scene/vampire_eyes.zig");
-    _ = @import("scene/chain.zig");
+    _ = @import("scene/wellchain.zig");
+    _ = lights_mod;
 }

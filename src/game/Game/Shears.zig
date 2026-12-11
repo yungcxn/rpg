@@ -4,7 +4,7 @@ const std = @import("std");
 const Game = @import("../Game.zig");
 const Fatigue = @import("../fight/Fatigue.zig");
 const combat = @import("../fight/combat.zig");
-const daggers = combat.daggers;
+const shears = combat.shears;
 const Status = @import("Status.zig");
 const Dir = @import("../art/art.zig").Dir;
 
@@ -17,9 +17,9 @@ pub const Run = struct { px: f32 = 0, past: ?u8 = null, left: f32 = 0 };
 /// past it and turns round behind it (with none in reach a plain dash, no turn)
 pub fn step(game: *Game) void {
     const p = &game.player;
-    if (p.fighter() != .daggers or p.mode != .attack) return;
+    if (p.fighter() != .shears or p.mode != .attack) return;
     const s = p.spec();
-    if (daggers.snips(p.move) and p.mode_ticks == s.windup + daggers.second_cut) {
+    if (shears.snips(p.move) and p.mode_ticks == s.windup + shears.second_cut) {
         game.swing = .{};
         game.cue(.shears_snip_off, game.kit().strike.get(p.move), 0);
     }
@@ -60,7 +60,7 @@ fn to_past(game: *const Game, i: u8) f32 {
     const ax = axis_of(game.player.dir);
     const me = span(game.player.feet(), ax.a, ax.sign);
     const far = span(game.robots.body_of(i), ax.a, ax.sign)[1];
-    return std.math.clamp(far + daggers.run_past - me[0], 0, game.shears.left);
+    return std.math.clamp(far + shears.run_past - me[0], 0, game.shears.left);
 }
 
 // the nearest live machine whose near edge lies within the run's reach in its lane (the run
@@ -80,12 +80,12 @@ fn plan(game: *const Game, ticks: u16) Run {
         if (body[across] >= lane[1] or body[across] + body[across + 2] <= lane[0]) continue;
         const it = span(body, ax.a, ax.sign);
         const gap = it[0] - me[1];
-        if (it[1] <= me[1] or gap > daggers.run_reach or gap >= best_gap) continue;
+        if (it[1] <= me[1] or gap > shears.run_reach or gap >= best_gap) continue;
         best = @intCast(i);
         best_gap = gap;
     }
-    const plain = daggers.run_px / @as(f32, @floatFromInt(ticks));
-    return .{ .px = plain, .past = best, .left = daggers.run_most };
+    const plain = shears.run_px / @as(f32, @floatFromInt(ticks));
+    return .{ .px = plain, .past = best, .left = shears.run_most };
 }
 
 // the player's back edge has gone past machine i's far edge
@@ -97,7 +97,7 @@ fn passed(game: *const Game, i: usize) bool {
 
 /// a Shears blow from `from` lands in machine i's back (before the blow turns it round)
 pub fn behind(game: *const Game, i: usize, from: [2]f32) bool {
-    if (game.player.fighter() != .daggers) return false;
+    if (game.player.fighter() != .shears) return false;
     const m = game.robots.middle(i);
     const away = unit(.{ m[0] - from[0], m[1] - from[1] });
     return Fatigue.face_of(away, game.robots.face[i]) == .back;
@@ -121,7 +121,7 @@ pub fn cut(game: *Game, i: usize, from: [2]f32, back: bool) void {
     const m = game.player.move;
     if (m != .heavy and m != .heavy2) return;
     _ = game.robots.stagger(i, from);
-    game.robots.pin(i, daggers.grip_ticks);
+    game.robots.pin(i, shears.grip_ticks);
     game.play_at(.shears_grip, at);
 }
 
@@ -147,7 +147,7 @@ const util = @import("test_util.zig");
 
 fn shears_at(g: *Game, dx: f32, robot_faces: [2]f32) void {
     _ = util.robot_target(g, dx);
-    g.player.weapon = .daggers;
+    g.player.weapon = .shears;
     g.robots.hp[0] = 200;
     g.robots.face[0] = robot_faces;
 }
@@ -161,7 +161,7 @@ test "shears: a snip cuts twice, one blade then the other" {
     var g = Game.init_plain(&world_mod.overworld);
     shears_at(&g, 18, .{ -1, 0 });
     swing(&g, .attack, 40);
-    try t.expectEqual(200 - 2 * combat.spec(.daggers, .light1).damage, g.robots.hp[0]);
+    try t.expectEqual(200 - 2 * combat.spec(.shears, .light1).damage, g.robots.hp[0]);
 }
 
 test "shears: a blow into a machine's back cuts twice as deep, its front as plain" {
@@ -178,7 +178,7 @@ test "shears: the scissor snap grips a machine: it stands still for the grip" {
     var g = Game.init_plain(&world_mod.overworld);
     shears_at(&g, 18, .{ -1, 0 });
     g.robots.state[0] = .chase;
-    const s = combat.spec(.daggers, .heavy);
+    const s = combat.spec(.shears, .heavy);
     g.step(util.press(.heavy));
     var caught: usize = 0;
     for (0..s.total()) |k| {
@@ -190,7 +190,7 @@ test "shears: the scissor snap grips a machine: it stands still for the grip" {
     }
     try t.expect(caught > 0);
     const at = g.robots.middle(0);
-    for (0..daggers.grip_ticks - 1) |_| g.step(.empty);
+    for (0..shears.grip_ticks - 1) |_| g.step(.empty);
     try t.expect(g.robots.state[0] == .stagger or g.robots.state[0] == .open);
     try t.expectEqual(at, g.robots.middle(0));
 }
@@ -198,7 +198,7 @@ test "shears: the scissor snap grips a machine: it stands still for the grip" {
 // holds the attack key into the charged heavy, then steps to the end of the run's active part
 fn charged_run(g: *Game) void {
     for (0..combat.charge_full + 4) |_| g.step(util.press(.attack));
-    const s = combat.spec(.daggers, .charged);
+    const s = combat.spec(.shears, .charged);
     g.step(.empty);
     while (g.player.move == .charged and g.player.mode_ticks <= s.windup + s.active)
         g.step(.empty);
@@ -217,7 +217,7 @@ test "shears: the run through ends just past the machine ahead, however wide, an
         g.robots.kind[0] = kind;
         shears_at(&g, 30, .{ -1, 0 });
         charged_run(&g);
-        try t.expectApproxEqAbs(daggers.run_past, beyond(&g), 1);
+        try t.expectApproxEqAbs(shears.run_past, beyond(&g), 1);
         try t.expectEqual(.left, g.player.dir);
         try t.expect(g.robots.hp[0] < 200);
     }
@@ -229,7 +229,7 @@ test "shears: with no machine in reach the run through is a plain dash, no turn"
     g.robots.n = 0;
     const x = g.player.pos[0];
     charged_run(&g);
-    try t.expectApproxEqAbs(x + daggers.run_px, g.player.pos[0], 1);
+    try t.expectApproxEqAbs(x + shears.run_px, g.player.pos[0], 1);
     try t.expectEqual(.right, g.player.dir);
 }
 

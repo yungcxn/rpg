@@ -1,8 +1,8 @@
 //! the packed blade frames: every blade, claw and smear spec, packed under the sheet
 
-// the specs are the source (assets/blades/<name>_<facing>.txt, kb/blade-atlas.txt); the derive step
-// renders each frame in the blade cell (blade_room.zig), keeps its inked tiles as one box and
-// packs the boxes under the sheet; the game draws a box at its offset in the cell
+// the specs are the source (assets/blades/<weapon>/<arc>_<facing>.txt, kb/blade-atlas.txt); the
+// derive step renders each frame in the blade cell (blade_room.zig), keeps its inked tiles as one
+// box and packs the boxes under the sheet; the game draws a box at its offset in the cell
 const std = @import("std");
 const blob = @import("blob");
 
@@ -13,95 +13,96 @@ pub const max_frames = 5;
 pub const looks = 3;
 pub const Look = std.math.IntFittingRange(0, looks - 1);
 
-/// a spec per facing: assets/blades/<name>_<facing>.txt
+/// a spec per facing: assets/blades/<name>_<facing>.txt, a name <weapon>/<arc>: swing is swung by
+/// every arc without its own spec, smear_<smear> a move's crescent, <arc>_off Shears' off hand
 pub const names = [_][]const u8{
-    "sword",
-    "back_sword",
-    "chop_sword",
-    "thrust_sword",
-    "sweep_sword",
-    "back_cut_sword",
-    "turn_sword",
-    "great",
-    "back_great",
-    "chop_great",
-    "thrust_great",
-    "sweep_great",
-    "long_lunge_great",
-    "saber",
-    "back_saber",
-    "chop_saber",
-    "thrust_saber",
-    "stab_saber",
-    "back_cut_saber",
-    "turn_saber",
-    "moon",
-    "back_moon",
-    "chop_moon",
-    "thrust_moon",
-    "sweep_moon",
-    "long_lunge_moon",
-    "cleave_moon",
-    "broad_sweep_moon",
-    "scythe",
-    "reap_scythe",
-    "back_reap_scythe",
-    "hook_scythe",
-    "dash_scythe",
-    "spin_scythe",
-    "dreck",
-    "shiv_dreck",
-    "shiv_low_dreck",
-    "rip_back_dreck",
-    "twist_dreck",
-    "drag_dreck",
-    "shears",
-    "daggers_cross_shears",
-    "daggers_back_shears",
-    "daggers_snap_shears",
-    "daggers_shear_shears",
-    "daggers_run_shears",
-    "daggers_cross_shears_off",
-    "daggers_back_shears_off",
-    "daggers_snap_shears_off",
-    "daggers_shear_shears_off",
-    "daggers_run_shears_off",
-    "spear",
-    "spear_jab_spear",
-    "spear_thrust_spear",
-    "spear_level_spear",
-    "spear_hook_spear",
-    "spear_rake_spear",
-    "maul",
-    "maul_swing_maul",
-    "maul_back_maul",
-    "maul_slam_maul",
-    "maul_spin_maul",
-    "maul_drop_maul",
-    "chain",
-    "chain_lash_chain",
-    "chain_back_chain",
-    "chain_whirl_chain",
-    "chain_cast_chain",
-    "chain_slam_chain",
-    "claws",
-    "pounce",
-    "smear_late_sword",
-    "smear_finisher_sword",
-    "smear_lunge_sword",
-    "smear_finisher_great",
-    "smear_late_heavy_great",
-    "smear_late_saber",
-    "smear_finisher_saber",
-    "smear_lunge_saber",
-    "smear_finisher_moon",
-    "smear_late_heavy_moon",
+    "hedgecutter/swing",
+    "hedgecutter/back",
+    "hedgecutter/chop",
+    "hedgecutter/thrust",
+    "hedgecutter/sweep",
+    "hedgecutter/back_cut",
+    "hedgecutter/turn",
+    "bridgebreaker/swing",
+    "bridgebreaker/back",
+    "bridgebreaker/chop",
+    "bridgebreaker/thrust",
+    "bridgebreaker/sweep",
+    "bridgebreaker/long_lunge",
+    "wren/swing",
+    "wren/back",
+    "wren/chop",
+    "wren/thrust",
+    "wren/stab",
+    "wren/back_cut",
+    "wren/turn",
+    "moon/swing",
+    "moon/back",
+    "moon/chop",
+    "moon/thrust",
+    "moon/sweep",
+    "moon/long_lunge",
+    "moon/cleave",
+    "moon/broad_sweep",
+    "fallow/swing",
+    "fallow/reap",
+    "fallow/back_reap",
+    "fallow/hook",
+    "fallow/dash",
+    "fallow/spin",
+    "dreck/swing",
+    "dreck/shiv",
+    "dreck/shiv_low",
+    "dreck/rip_back",
+    "dreck/twist",
+    "dreck/drag",
+    "shears/swing",
+    "shears/shears_cross",
+    "shears/shears_back",
+    "shears/shears_snap",
+    "shears/shears_shear",
+    "shears/shears_run",
+    "shears/shears_cross_off",
+    "shears/shears_back_off",
+    "shears/shears_snap_off",
+    "shears/shears_shear_off",
+    "shears/shears_run_off",
+    "reach/swing",
+    "reach/reach_jab",
+    "reach/reach_thrust",
+    "reach/reach_level",
+    "reach/reach_hook",
+    "reach/reach_rake",
+    "boulderhead/swing",
+    "boulderhead/boulderhead_swing",
+    "boulderhead/boulderhead_back",
+    "boulderhead/boulderhead_slam",
+    "boulderhead/boulderhead_spin",
+    "boulderhead/boulderhead_drop",
+    "wellchain/swing",
+    "wellchain/wellchain_lash",
+    "wellchain/wellchain_back",
+    "wellchain/wellchain_whirl",
+    "wellchain/wellchain_cast",
+    "wellchain/wellchain_slam",
+    "claws/swing",
+    "claws/pounce",
+    "hedgecutter/smear_late",
+    "hedgecutter/smear_finisher",
+    "hedgecutter/smear_lunge",
+    "bridgebreaker/smear_finisher",
+    "bridgebreaker/smear_late_heavy",
+    "wren/smear_late",
+    "wren/smear_finisher",
+    "wren/smear_lunge",
+    "moon/smear_finisher",
+    "moon/smear_late_heavy",
 };
 
 /// a weapon swinging another's arcs: its names read the other's spec files, drawn in its look
-/// (the moon sword on the great sword's hand marks, kb/design.txt moon sword)
+/// (the moon sword on Bridgebreaker's hand marks, kb/design.txt moon sword)
 pub const Borrow = struct { weapon: []const u8, from: []const u8 };
-pub const borrows = [_]Borrow{.{ .weapon = "moon", .from = "great" }};
+pub const borrows = [_]Borrow{.{ .weapon = "moon", .from = "bridgebreaker" }};
 
 /// a name's spec file (assets/blades/<file>_<facing>.txt) and the look it is drawn as (null:
 /// the spec's own)
@@ -111,11 +112,8 @@ pub const specs = blk: {
     for (names, &out) |name, *spec| {
         spec.* = .{ .file = name };
         for (borrows) |borrow| {
-            const own = std.mem.eql(u8, name, borrow.weapon) or
-                std.mem.endsWith(u8, name, "_" ++ borrow.weapon);
-            if (!own) continue;
-            const stem = name[0 .. name.len - borrow.weapon.len];
-            spec.* = .{ .file = stem ++ borrow.from, .as = borrow.weapon };
+            if (!std.mem.startsWith(u8, name, borrow.weapon ++ "/")) continue;
+            spec.* = .{ .file = borrow.from ++ name[borrow.weapon.len..], .as = borrow.weapon };
         }
     }
     break :blk out;
@@ -152,16 +150,16 @@ pub const Hits = [weapons][looks][hit_frames]Frame;
 
 /// Well Chain's specs: each frame's hand and angle (spec px in the body's 48 px frame,
 /// degrees), where the live links start and from which the head hangs (view/scene/chain.zig)
-pub const chain_specs = [_][]const u8{
-    "chain",
-    "chain_lash_chain",
-    "chain_back_chain",
-    "chain_whirl_chain",
-    "chain_cast_chain",
-    "chain_slam_chain",
+pub const wellchain_specs = [_][]const u8{
+    "wellchain/swing",
+    "wellchain/wellchain_lash",
+    "wellchain/wellchain_back",
+    "wellchain/wellchain_whirl",
+    "wellchain/wellchain_cast",
+    "wellchain/wellchain_slam",
 };
 pub const Grip = struct { x: i8, y: i8, ang: i16 };
-pub const Grips = [chain_specs.len][facings.len][max_frames]Grip;
+pub const Grips = [wellchain_specs.len][facings.len][max_frames]Grip;
 pub const Pack = struct { blades: Table, hits: Hits, grips: Grips };
 
 // a lazy decl, not a comptime block: tools/derive/bladepack.zig imports this for the names and
@@ -183,7 +181,7 @@ pub fn hit(weapon: usize, look: Look, f: usize) Frame {
 // a source's row in the grips, null: not a chain spec
 const grip_rows = blk: {
     var out: [names.len]?u8 = @splat(null);
-    for (chain_specs, 0..) |name, k| out[source(name)] = k;
+    for (wellchain_specs, 0..) |name, k| out[source(name)] = k;
     break :blk out;
 };
 

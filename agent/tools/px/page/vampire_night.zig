@@ -19,7 +19,7 @@ pub const Look = enum { cold, dusk };
 
 const pulse = [_]f64{ 0.3, 0.5, 0.7, 0.5 };
 
-// FIXME: fx.zig f again (punch.zig and saber.zig import that one)
+// FIXME: fx.zig f again (punch.zig and Wren.zig import that one)
 fn f(value: anytype) f64 {
     return @floatFromInt(value);
 }

@@ -1,0 +1,9 @@
+# the dash (heavy, heavy2 played backwards), hands from px bladespec dash_up scythe; the
+# blade trails low behind by hand
+# facing up behind is under the feet (drawn behind the body it reads through it): it trails aside
+size 48 48
+frame hand 30 34 ang 175 len 14 style fallow
+frame hand 29 31 ang 175 len 14 style fallow
+frame hand 29 31 ang 175 len 14 style fallow
+frame hand 29 32 ang 174 len 14 style fallow
+frame hand 28 33 ang -92 len 14 style fallow

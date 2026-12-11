@@ -1,5 +1,0 @@
-# finisher (saber): the widest crescent, held into the contact
-# the blade's slash and contact frames with the move's own smear; put at tile 192,132
-size 48 48
-frame hand 21 34 ang 56 style saber smear 21 34 14 -100 56 8
-frame hand 21 34 ang 66 style saber smear 21 34 14 -20 66 6

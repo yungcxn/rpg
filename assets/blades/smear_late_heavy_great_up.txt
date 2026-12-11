@@ -1,5 +1,0 @@
-# late heavy (great): the second sweep's fuller ring
-# the blade's slash and contact frames with the move's own smear; put at tile 176,136
-size 48 48
-frame hand 26 29 ang -50 len 13 style great smear 24 29 18 12 -50 7
-frame hand 23 29 ang -125 len 13 style great smear 24 29 18 -20 -125 6

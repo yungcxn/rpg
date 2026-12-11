@@ -1,16 +1,16 @@
 # weapons and scrolls (src/game/fight/combat.zig): the right hand cycles while free
 pause
-expect weapon=rusty mana=100.0
+expect weapon=hedgecutter mana=100.0
 tap swap
 step 1
-expect weapon=great
+expect weapon=bridgebreaker
 tap attack
 step 1
 expect move=light1 stamina=70.0
 step 80
 tap swap
 step 1
-expect weapon=saber
+expect weapon=wren
 # a scroll in the right hand casts on the attack key: A Billion Volt's fork, fork in its chain
 # window, the big fork
 give thunder_scroll
@@ -20,7 +20,7 @@ step 2
 expect weapon=moon
 tap swap
 step 2
-expect weapon=scythe
+expect weapon=fallow
 tap swap
 step 2
 expect weapon=dreck
@@ -49,4 +49,4 @@ step 1
 expect mode=idle mana=10.0
 tap swap
 step 1
-expect weapon=rusty
+expect weapon=hedgecutter

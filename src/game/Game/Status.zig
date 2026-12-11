@@ -110,7 +110,7 @@ stunned: [robots_max + 1]u16 = @splat(0),
 
 /// a machine kind's standing against a status: from what it is
 // FIXME: every machine kind's resistances are a switch here, far from the creature rows: the
-// third kind trait kept outside machines/ (with WellChain.sizes and Uses.shies_light). A row
+// third kind trait kept outside machines/ (with Wellchain.sizes and Uses.shies_light). A row
 // field needs the status enum below machines/ (layers): decide where the enum lives first
 pub fn affinity(k: robots.Kind, kind: Kind) Affinity {
     return switch (kind) {

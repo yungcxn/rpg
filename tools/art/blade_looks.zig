@@ -32,21 +32,33 @@ const gn = Color.green;
 const li = Color.lime;
 const none = Color.clear;
 
-// FIXME: the comments call the weapons Hedgecutter, Bridgebreaker, Wren, Fallow, Dreck,
-// Shepherd's Reach, Boulderhead while the enum says sword, great, saber, scythe, ...: one name
-// per weapon (the weapon spread thread: one weapon table); arcs_of and long are weapon traits
-// as hard coded lists that belong in that table
-pub const Weapon = enum { sword, great, saber, moon, scythe, dreck, shears, spear, maul, chain };
+// FIXME: arcs_of and long are weapon traits as hard coded lists that belong in one weapon
+// table (the weapon spread thread)
+pub const Weapon = enum {
+    hedgecutter,
+    bridgebreaker,
+    wren,
+    moon,
+    fallow,
+    dreck,
+    shears,
+    reach,
+    boulderhead,
+    wellchain,
+};
 
 /// the weapon whose arcs (hand marks, lengths, smear radii) a weapon swings: the moon sword the
-/// great sword's (kb/design.txt moon sword)
+/// Bridgebreaker's (kb/design.txt moon sword)
 pub fn arcs_of(weapon: Weapon) Weapon {
-    return if (weapon == .moon) .great else weapon;
+    return if (weapon == .moon) .bridgebreaker else weapon;
 }
 
-/// a two handed weapon as long as the great sword: its spec length and smear radius
+/// a two handed weapon as long as Bridgebreaker: its spec length and smear radius
 pub fn long(weapon: Weapon) bool {
-    return arcs_of(weapon) == .great or weapon == .scythe or weapon == .spear or weapon == .maul;
+    return switch (arcs_of(weapon)) {
+        .bridgebreaker, .fallow, .reach, .boulderhead => true,
+        else => false,
+    };
 }
 pub const levels = 3;
 
@@ -146,12 +158,12 @@ const all = [10][levels]Look{
         },
     },
     .{ basalt_look(0), basalt_look(1), basalt_look(2) },
-    .{ scythe_look(0), scythe_look(1), scythe_look(2) },
+    .{ fallow_look(0), fallow_look(1), fallow_look(2) },
     .{ knife_look(0), knife_look(1), knife_look(2) },
     .{ shear_look(0), shear_look(1), shear_look(2) },
-    .{ spear_look(0), spear_look(1), spear_look(2) },
-    .{ maul_look(0), maul_look(1), maul_look(2) },
-    .{ chain_look(0), chain_look(1), chain_look(2) },
+    .{ reach_look(0), reach_look(1), reach_look(2) },
+    .{ boulderhead_look(0), boulderhead_look(1), boulderhead_look(2) },
+    .{ wellchain_look(0), wellchain_look(1), wellchain_look(2) },
 };
 // Shears (kb/design.txt blade levels, agent/drafts/weapon-look-4): half a sheep shear, the
 // spring bow's half curled back behind the hand as its guard. 1 the split half, a flat
@@ -283,18 +295,18 @@ fn smear_jaw(t: f32, d: f32, len: f32, x: i32, yy: i32) Color {
 
 // Shepherd's Reach (kb/design.txt blade levels, agent/drafts/weapon-look-4): a herder's long ash
 // staff, u 0 at the fore hand, the haft running back through the rear one; the crook on the
-// leading side (+v), so it hangs under a levelled spear and hits first in a strike. 1 the plain
+// leading side (+v), so it hangs under a levelled Reach and hits first in a strike. 1 the plain
 // crook, its hook ground sharp, a short spike forged on; 2 a bigger crook with a brass herd bell
 // in it, a leaf blade, cord where the hands go; 3 a long bright leaf blade forged into the
 // crook, the bell kept, the herd's red ribbon streaming back from the collar
-fn spear_look(comptime level: u2) Look {
+fn reach_look(comptime level: u2) Look {
     return .{
         .blade = switch (level) {
             0 => plain_crook,
             1 => bell_crook,
             else => leaf_crook,
         },
-        .start = spear_collar,
+        .start = reach_collar,
         .smear = switch (level) {
             0 => smear_wool,
             1 => smear_peal,
@@ -312,11 +324,11 @@ fn spear_look(comptime level: u2) Look {
 }
 
 // u where the iron meets the haft: a shortened spec shortens only past it
-const spear_collar = 11;
-const spear_butt = -13;
+const reach_collar = 11;
+const reach_butt = -13;
 
 fn staff(uu: f32, v: f32, c: Shade) Color {
-    if (uu < spear_butt or uu > spear_collar or v < -1 or v >= 1) return none;
+    if (uu < reach_butt or uu > reach_collar or v < -1 or v >= 1) return none;
     return if ((v >= 0) == c.lit) s else u_;
 }
 
@@ -427,7 +439,7 @@ fn smear_ribbon(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
 // behind the hands, a stone on its top. 1 a field stone strapped on with two ropes, 2 the stone
 // squared and bound in two iron hoops, rivets bright, 3 a millstone, its furrows ground in, the
 // mast through its eye, an iron rim
-fn maul_look(comptime level: u2) Look {
+fn boulderhead_look(comptime level: u2) Look {
     return .{
         .blade = switch (level) {
             0 => field_stone,
@@ -557,22 +569,22 @@ fn smear_mill(t: f32, d: f32, len: f32, x: i32, yy: i32) Color {
 }
 
 // Well Chain (kb/design.txt blade levels, the four; agent/drafts/weapon-look-4): only the head
-// at the chain's end is drawn here, `chain_len` out from the hand along the frame's angle; the
+// at the chain's end is drawn here, `wellchain_len` out from the hand along the frame's angle; the
 // links run live from the hand to it (view/scene/chain.zig). 1 the well's plain iron J hook,
 // 2 the bucket's hoop hammered into a grapnel, rust bright at the barbs, 3 an old world crane
 // magnet, a red painted horseshoe whose poles hum bright
-const chain_len = @import("blade_room").chain_len;
+const wellchain_len = @import("blade_room").wellchain_len;
 // u past the chain's end the longest head reaches: no spec length ever stretches a head
-const chain_head = 8;
+const wellchain_head = 8;
 
-fn chain_look(comptime level: u2) Look {
+fn wellchain_look(comptime level: u2) Look {
     return .{
         .blade = switch (level) {
             0 => bucket_hook,
             1 => grapnel,
             else => crane_magnet,
         },
-        .start = chain_len + chain_head,
+        .start = wellchain_len + wellchain_head,
         .smear = switch (level) {
             0 => smear_drops,
             1 => smear_rust,
@@ -583,7 +595,7 @@ fn chain_look(comptime level: u2) Look {
 }
 
 fn bucket_hook(uu: f32, v: f32, _: Shade) Color {
-    const h = uu - chain_len;
+    const h = uu - wellchain_len;
     if (h >= -0.5 and h < 3 and @abs(v) < 0.6) return b;
     const d = @sqrt(sq(h - 4) + sq(v - 1.6));
     if (d <= 0.9 or d >= 2.2 or (h <= 4 and v <= 1.6)) return none;
@@ -592,7 +604,7 @@ fn bucket_hook(uu: f32, v: f32, _: Shade) Color {
 }
 
 fn grapnel(uu: f32, v: f32, _: Shade) Color {
-    const h = uu - chain_len;
+    const h = uu - wellchain_len;
     if (h >= -0.5 and h < 7.5 and @abs(v) < 0.6) {
         return if (h > 6.5) W else if (fl(h) == 1) o else u_;
     }
@@ -604,7 +616,7 @@ fn grapnel(uu: f32, v: f32, _: Shade) Color {
 }
 
 fn crane_magnet(uu: f32, v: f32, c: Shade) Color {
-    const h = uu - chain_len;
+    const h = uu - wellchain_len;
     if (h >= -0.5 and h < 1.2 and @abs(v) < 0.7) return n;
     const du = h - 4.2;
     const lit_side = (v < 0) == c.lit;
@@ -811,7 +823,7 @@ const reapers = [levels]Reaper{
 // the side grip (a real snath's nib) a third up the haft, out on the back side
 const peg_at = 0.45;
 
-fn scythe_look(comptime level: u2) Look {
+fn fallow_look(comptime level: u2) Look {
     return .{ .blade = scythe(level), .start = 4, .smear = smear_sap(level), .band = 5 };
 }
 
@@ -1056,7 +1068,7 @@ fn span(uu: f32, v: f32, c: Shade) Color {
     return r;
 }
 
-// Wren 1 and 2, lamp: a courier saber with a groove of light down its middle, its guard the
+// Wren 1 and 2, lamp: a courier Wren with a groove of light down its middle, its guard the
 // hooded lamp of the post rider; level 1 in the swift's cool colors, 2 warm as drawn
 const LampColors = struct {
     grip: Color,
@@ -1140,7 +1152,7 @@ fn blink(tick: u32) bool {
     return pattern[tick % pattern.len] == 1;
 }
 
-// Wren 3, fire swift: the swift's slim curved saber redrawn in fire, far redder than the lamp
+// Wren 3, fire swift: the swift's slim curved Wren redrawn in fire, far redder than the lamp
 // (the user 2026-12-07); a knuckle bow of hot rust, a wine grip
 fn fire_hilt(uu: f32, v: f32, _: Shade) Color {
     if (uu < -1 or uu > 4.3) return none;
@@ -1601,7 +1613,7 @@ test "every look draws a blade with its outline, longer for the great, the strok
         const reach: usize = @intFromFloat(tip(l));
         try std.testing.expect(right >= 6 + reach - 1 and right <= 6 + reach + 2);
         try std.testing.expect(outlined > 10);
-        if (weapon == .great) try std.testing.expect(tip(l) > 20);
+        if (weapon == .bridgebreaker) try std.testing.expect(tip(l) > 20);
     };
 }
 
@@ -1609,7 +1621,7 @@ test "a shortened blade ends sooner, its hilt the same" {
     var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const l = look(.great, 0);
+    const l = look(.bridgebreaker, 0);
     const full = try layer(arena, .{ .w = 48, .h = 16, .px = &.{} });
     const short = try layer(arena, .{ .w = 48, .h = 16, .px = &.{} });
     try blade(arena, full, l, .{ .hand = .{ 6, 8 }, .deg = 0 });
@@ -1649,7 +1661,7 @@ test "a thrust band lies along the blade and runs past the point" {
     var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const l = look(.saber, 2);
+    const l = look(.wren, 2);
     const grid = try layer(arena, .{ .w = 48, .h = 16, .px = &.{} });
     try thrust(arena, grid, l, .{ .hand = .{ 4, 8 }, .deg = 0 });
     var right: usize = 0;
