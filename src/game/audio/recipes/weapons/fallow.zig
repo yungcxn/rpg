@@ -1,11 +1,9 @@
 //! chip recipes of Fallow, the scythe of a field left to rest: dry stalks, old iron, sap
 
-const recipe = @import("../parts.zig");
-
-const Seg = recipe.Seg;
+const synth = @import("synth");
 
 // the low wide reap: a long dry hiss through stalks, low and grassy, the iron ticks at its end
-pub const fallow_reap: []const Seg = &.{
+pub const fallow_reap: []const synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.09,
@@ -20,7 +18,7 @@ pub const fallow_reap: []const Seg = &.{
 };
 
 // the backhand reap: the same stalks the other way, shorter and higher
-pub const fallow_back: []const Seg = &.{
+pub const fallow_back: []const synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.05,
@@ -35,7 +33,7 @@ pub const fallow_back: []const Seg = &.{
 };
 
 // the hook: a whip of the tip, then it catches and pulls (a dropping tug)
-pub const fallow_hook: []const Seg = &.{
+pub const fallow_hook: []const synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.05,
@@ -50,7 +48,7 @@ pub const fallow_hook: []const Seg = &.{
 };
 
 // the reaping dash: the body rushes, the blade trails low and scrapes the ground
-pub const fallow_dash: []const Seg = &.{
+pub const fallow_dash: []const synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.04, .freq = 150, .freq_end = 90, .vol = 0.2, .detune = 20 },
     .{
         .wave = .noise,
@@ -74,7 +72,7 @@ pub const fallow_dash: []const Seg = &.{
 };
 
 // old iron biting a mob: a dull crack, a wet give, the sap in the cut
-pub const fallow_hit: []const Seg = &.{
+pub const fallow_hit: []const synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.02,
@@ -97,7 +95,7 @@ pub const fallow_hit: []const Seg = &.{
 };
 
 // a blow a guard turns: dull pitted iron, lower and shorter than steel's clink
-pub const fallow_clink: []const Seg = &.{
+pub const fallow_clink: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.015, .freq = 7000, .vol = 0.14, .soft = 0.55 },
     .{
         .wave = .pulse,
@@ -111,7 +109,7 @@ pub const fallow_clink: []const Seg = &.{
 };
 
 // the sap takes: a short hush, then a wet bubbling sinking low (plays under the hit)
-pub const sap_hiss: []const Seg = &.{
+pub const sap_hiss: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.06, .freq = 2000, .vol = 0, .soft = 0.3 },
     .{
         .wave = .pulse,
@@ -129,13 +127,13 @@ pub const sap_hiss: []const Seg = &.{
 };
 
 // the poison drains a hp: one thick drop falling
-pub const sap_drip: []const Seg = &.{
+pub const sap_drip: []const synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.07, .freq = 900, .freq_end = 420, .vol = 0.12 },
     .{ .wave = .noise, .dur = 0.04, .freq = 1500, .freq_end = 600, .vol = 0.03, .soft = 0.25 },
 };
 
 // the iron at a reap's end: a thin dry tick, quieter than steel's ring
-fn iron_tick(comptime vol: f32) Seg {
+fn iron_tick(comptime vol: f32) synth.Segment {
     return .{
         .wave = .pulse,
         .duty = 0.125,

@@ -29,8 +29,8 @@ fn same_material(listed: []const u8, name: []const u8) bool {
 }
 
 pub fn is_inked(first: u8, second: u8) bool {
-    const name_a = materials[first].name;
-    const name_b = materials[second].name;
+    const name_a = table[first].name;
+    const name_b = table[second].name;
     for (inked ++ inked_vampire) |pair| {
         const fwd = same_material(pair[0], name_a) and same_material(pair[1], name_b);
         const back = same_material(pair[0], name_b) and same_material(pair[1], name_a);
@@ -52,7 +52,7 @@ pub const Material = struct {
     wood: bool = false,
 };
 
-pub const materials = [_]Material{
+pub const table = [_]Material{
     .{ .name = "skin", .ramp = &.{ 2, 5, 7, 7 }, .base = 0.5 },
     .{ .name = "hair", .ramp = &.{ 1, 2, 5, 7 }, .base = 0.4 },
     .{ .name = "cape", .ramp = &.{ 2, 4, 4, 4, 12 }, .base = 0.38 },
@@ -251,14 +251,14 @@ pub const materials = [_]Material{
 // FIXME: a linear name search over ~190 materials for every tri parsed: a comptime
 // std.StaticStringMap; ramps are bare palette numbers and ink 1, snow 15 by hand
 pub fn material_index(name: []const u8) ?u8 {
-    for (materials, 0..) |m, i| if (std.mem.eql(u8, m.name, name)) return @intCast(i);
+    for (table, 0..) |m, i| if (std.mem.eql(u8, m.name, name)) return @intCast(i);
     return null;
 }
 
 pub const renders_as = blk: {
     @setEvalBranchQuota(100_000);
-    var r: [materials.len]u8 = undefined;
-    for (materials, &r, 0..) |m, *as, i| as.* = if (m.recolors) |n| material_index(n).? else i;
+    var r: [table.len]u8 = undefined;
+    for (table, &r, 0..) |m, *as, i| as.* = if (m.recolors) |n| material_index(n).? else i;
     break :blk r;
 };
 
@@ -269,7 +269,7 @@ test "new materials sit after every older one: older exports render the same" {
     try std.testing.expectEqual(@as(?u8, 28), material_index("lamp_off"));
     try std.testing.expectEqual(@as(?u8, 29), material_index("armor_night"));
     try std.testing.expectEqual(@as(?u8, 31), material_index("armor_orchid"));
-    for (materials[0..32]) |m| try std.testing.expect(m.recolors == null);
+    for (table[0..32]) |m| try std.testing.expect(m.recolors == null);
 }
 
 test "the collie and banger materials sit after the armor schemes" {
@@ -288,7 +288,7 @@ test "the vampire's materials come after the older ones, dark ramps on the palet
     for (names) |n| {
         const i = material_index(n).?;
         try t.expect(i > material_index("armor_orchid").?);
-        const m = materials[i];
+        const m = table[i];
         try t.expect(!m.detail);
         for (m.ramp) |c| try t.expect(c >= 1 and c <= snow);
         if (!std.mem.eql(u8, n, "vampire_skin")) try t.expectEqual(@as(u8, ink), m.ramp[0]);
@@ -338,9 +338,9 @@ test "the order of the existing materials never changes: raster ties go by lowes
     var names = std.mem.tokenizeAny(u8, pinned, " \n");
     var i: usize = 0;
     while (names.next()) |name| : (i += 1) {
-        try std.testing.expect(i < materials.len);
-        std.testing.expectEqualStrings(name, materials[i].name) catch |err| {
-            std.debug.print("material {d}: {s} became {s}\n", .{ i, name, materials[i].name });
+        try std.testing.expect(i < table.len);
+        std.testing.expectEqualStrings(name, table[i].name) catch |err| {
+            std.debug.print("material {d}: {s} became {s}\n", .{ i, name, table[i].name });
             return err;
         };
     }

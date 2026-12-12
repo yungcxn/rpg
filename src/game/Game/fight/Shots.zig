@@ -3,7 +3,7 @@
 // a kind says how its shots fly and what a hit does; a shot runs its kind's speed curve, one
 // speed a tick, and is spent after the last (kb/design/combat.txt shots)
 const std = @import("std");
-const vecmath = @import("engine").vecmath;
+const fight_status = @import("../../fight/status.zig");
 const sfx = @import("../../audio/sfx.zig");
 const particles = @import("../../fx/particles.zig");
 const overworld = @import("../../world/overworld.zig");
@@ -34,7 +34,7 @@ pub const Kind = enum(u8) {
 };
 
 /// a status a shot leaves on a body: `ticks` a stack, up to `max` (one more on a weak mob)
-pub const Inflict = struct { kind: Status.Kind, ticks: u16, max: u3 };
+pub const Inflict = struct { kind: fight_status.Kind, ticks: u16, max: u3 };
 
 pub const Spec = struct {
     // px a tick over its life
@@ -58,8 +58,8 @@ pub const Spec = struct {
     bounce: bool = false,
     launch: ?recipes.Id = null,
     hit: ?recipes.Id = null,
-    trail: particles.Kind,
-    shards: particles.Kind,
+    trail: particle_kinds.Kind,
+    shards: particle_kinds.Kind,
     glow_z: f32,
 };
 
@@ -170,8 +170,8 @@ fn ramp(comptime from: f32, comptime to: f32, comptime ticks: usize) [ticks]f32 
 }
 
 /// the bodies a shot already hit: mob i at bit i, the dummy at `dummy_bit`
-const Struck = std.bit_set.Integer(Mobs.max + 1);
-const dummy_bit = Mobs.max;
+const Struck = std.bit_set.Integer(mob_types.max + 1);
+const dummy_bit = mob_types.max;
 
 n: usize = 0,
 kind: [max]Kind = undefined,
@@ -263,7 +263,7 @@ pub fn shoot(
     const launch = specs.get(kind).launch orelse return;
     switch (side) {
         .player => game.sounds.insert(launch),
-        .mob => game.play_at(launch, at[0]),
+        .mob => game_sound.play_at(game, launch, at[0]),
     }
 }
 
@@ -292,12 +292,12 @@ pub fn step(game: *Game) void {
         if (spec.blast) {
             const damage = s.damage[i];
             s.kill(i);
-            Game.Fire.blast(game, ground, damage);
+            Fire.blast(game, ground, damage);
             continue;
         }
         game.parts.burst(spec.trail, ground, spec.glow_z, 8, 1.2, 0);
         game.parts.burst(spec.shards, ground, spec.glow_z, 3, 1, 0.8);
-        if (spec.hit) |sound| game.play_at(sound, at[0]);
+        if (spec.hit) |sound| game_sound.play_at(game, sound, at[0]);
         s.kill(i);
     }
 }
@@ -313,10 +313,10 @@ fn strike(game: *Game, i: usize) bool {
     }
     if (spec.blast) {
         const last = s.age[i] + 1 >= spec.speeds.len;
-        return last or overworld.first_solid_in(&game.solid, b) != null or
+        return last or grid.Tiles.first_solid_in(&game.solid, b) != null or
             target(game, b, s.struck[i]) != null;
     }
-    if (overworld.first_solid_in(&game.solid, b) != null) return true;
+    if (grid.Tiles.first_solid_in(&game.solid, b) != null) return true;
     if (s.side[i] == .mob) return strike_player(game, i, spec);
 
     while (target(game, b, s.struck[i])) |body| {
@@ -347,7 +347,7 @@ fn strike_player(game: *Game, i: usize, spec: Spec) bool {
     const s = &game.shots;
     const b = s.box(i);
     const ground = [4]f32{ b[0], b[1] + spec.up, b[2], b[3] };
-    if (!vecmath.overlaps(ground, game.player.feet())) return false;
+    if (!engine.vecmath.overlaps(ground, game.player.feet())) return false;
     if (!game.hurtable()) return false;
 
     game.mob_hit(s.damage[i], s.back(i));
@@ -371,27 +371,28 @@ fn settle(game: *Game, i: usize, spec: Spec) void {
     const area = s.box(i);
     for (0..game.mobs.n) |r| {
         if (s.struck[i].isSet(r) or !game.mobs.alive(r)) continue;
-        if (!vecmath.overlaps(area, game.mobs.body_of(r))) continue;
+        if (!engine.vecmath.overlaps(area, game.mobs.body_of(r))) continue;
         s.struck[i].set(r);
         if (!inflict(game, r, spec)) continue;
-        if (spec.hit) |sound| game.play_at(sound, game.mobs.middle(r)[0]);
+        if (spec.hit) |sound| game_sound.play_at(game, sound, game.mobs.middle(r)[0]);
     }
 }
 
-pub const Target = Hits.Target;
-
 /// the first body in `area` the shot has not hit yet: the dummy, a mob, a standing object
-pub fn target(game: *const Game, area: [4]f32, struck: Struck) ?Target {
-    if (!struck.isSet(dummy_bit) and vecmath.overlaps(area, Dummy.body(game.overworld.dummy))) {
+pub fn target(game: *const Game, area: [4]f32, struck: Struck) ?Hits.Target {
+    if (!struck.isSet(dummy_bit) and engine.vecmath.overlaps(
+        area,
+        Dummy.body(game.overworld.dummy),
+    )) {
         return .dummy;
     }
     for (0..game.mobs.n) |r| {
         if (struck.isSet(r) or !game.mobs.alive(r)) continue;
-        if (vecmath.overlaps(area, game.mobs.body_of(r))) return .{ .mob = @intCast(r) };
+        if (engine.vecmath.overlaps(area, game.mobs.body_of(r))) return .{ .mob = @intCast(r) };
     }
     for (game.overworld.obj_pos, 0..) |p, o| {
         if (game.progress.gone.isSet(o)) continue;
-        if (vecmath.overlaps(area, Hits.object_box(p))) return .{ .object = @intCast(o) };
+        if (engine.vecmath.overlaps(area, Hits.object_box(p))) return .{ .object = @intCast(o) };
     }
     return null;
 }
@@ -439,6 +440,12 @@ test "shots: no kind moves further than its own box in a tick: none skips a thin
 
 const util = @import("../test_util.zig");
 const recipes = @import("recipes");
+const engine = @import("engine");
+const mob_types = @import("../../entities/mobs/types.zig");
+const Fire = @import("../scrolls/Fire.zig");
+const grid = @import("../../world/overworld/grid.zig");
+const particle_kinds = @import("../../fx/particles/kinds.zig");
+const game_sound = @import("../sound.zig");
 
 fn two_grazers(g: *Game) @Vector(2, f32) {
     const m = util.mob_target(g, 70);

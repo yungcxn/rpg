@@ -2,8 +2,6 @@
 // kb/design/weapons.txt
 
 const combat = @import("../combat.zig");
-const Class = combat.Class;
-const charge_min = combat.charge_min;
 
 // px short of its full reach a thrust's point holds a light mob off at
 pub const bay_short = 4.0;
@@ -26,7 +24,7 @@ pub const ram_stamina = 5;
 // end; light held levels Reach for a run through the herd while stamina lasts, let go into a
 // thrust; the heavy strikes one with the bell, the held heavy rakes a full round into one heap,
 // both hopping back out
-pub const class: Class = .{};
+pub const class: combat.Class = .{};
 pub const moves = .{
     .light1 = .{
         .windup = 6,
@@ -68,7 +66,7 @@ pub const moves = .{
         .niche = .{ .stance = .level },
     },
     // the stance a held light comes level in, until the run starts (Player.leveling)
-    .level = .{ .windup = charge_min, .active = 0, .recover = 0, .motion = .reach_level },
+    .level = .{ .windup = combat.charge_min, .active = 0, .recover = 0, .motion = .reach_level },
     .ram = .{
         .windup = 1,
         .active = 9,

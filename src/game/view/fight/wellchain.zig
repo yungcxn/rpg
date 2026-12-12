@@ -2,13 +2,10 @@
 // kb/design/weapons.txt Well Chain moves
 
 const std = @import("std");
-const vecmath = @import("engine").vecmath;
 const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
 const Sorted = @import("../Sorted.zig");
 const engine = @import("engine");
-
-const C = palette.Color;
 
 // a link every `link_gap` px, by turns a ring seen flat (2 px, light) and one edge on (1 px,
 // dark), each over its ink outline (a plus a px)
@@ -18,7 +15,7 @@ pub const max_sprites = max_links * 3;
 
 // the links by level look: the well's iron, the rusted chain, the crane's steel; then the hemp
 // rope Boulderhead's millstone rolls out on (Millstone roll)
-const tones = [4][2]C{
+const tones = [4][2]palette.Color{
     .{ .sky, .blue }, .{ .orange, .rust }, .{ .snow, .blue }, .{ .sand, .orange },
 };
 pub const rope_look = 3;
@@ -28,7 +25,7 @@ pub const Run = struct { hand: [2]f32, head: [2]f32, sag: f32 };
 
 /// the links of `run` in `look`, at the blade's sort key
 pub fn add(sorted: *Sorted, run: Run, look: u2, key: f32) void {
-    var out: [max_sprites]engine.frame.Sprite = undefined;
+    var out: [max_sprites]engine.layout.Sprite = undefined;
     for (sprites(run, look, &out)) |s| sorted.add_keyed(s, key);
 }
 
@@ -36,14 +33,14 @@ pub fn add(sorted: *Sorted, run: Run, look: u2, key: f32) void {
 pub fn sprites(
     run: Run,
     look: u2,
-    out: *[max_sprites]engine.frame.Sprite,
-) []const engine.frame.Sprite {
+    out: *[max_sprites]engine.layout.Sprite,
+) []const engine.layout.Sprite {
     const bend = [2]f32{
         (run.hand[0] + run.head[0]) / 2,
         (run.hand[1] + run.head[1]) / 2 + 2 * run.sag,
     };
     const along = [2]f32{ run.head[0] - run.hand[0], run.head[1] - run.hand[1] };
-    const len = vecmath.len(along) + run.sag;
+    const len = engine.vecmath.len(along) + run.sag;
     const links: usize = @min(@as(usize, @intFromFloat(len / link_gap)), max_links);
     if (links < 2) return out[0..0];
     var at: [max_links][2]f32 = undefined;
@@ -73,7 +70,7 @@ pub fn sprites(
     return out[0..n];
 }
 
-fn dot(p: [2]f32, cell: u32) engine.frame.Sprite {
+fn dot(p: [2]f32, cell: u32) engine.layout.Sprite {
     const o = particles.origin;
     return engine.cell.flat(
         engine.cell.sprite(@floor(p[0]) - o[0], @floor(p[1]) - o[1], cell, 1, 1),
@@ -116,14 +113,14 @@ fn pixels(p: [2]f32, shape: particles.Shape) [2][2]f32 {
 }
 
 test "chain: links run from the hand to the head, outlines first, a hanging run sags" {
-    var out: [max_sprites]engine.frame.Sprite = undefined;
+    var out: [max_sprites]engine.layout.Sprite = undefined;
     const taut = sprites(.{ .hand = .{ 0, 0 }, .head = .{ 20, 0 }, .sag = 0 }, 0, &out);
     try std.testing.expect(taut.len >= 7 * 2);
     const o = particles.origin;
     var lowest: f32 = 0;
     for (taut) |s| lowest = @max(lowest, s.y + o[1]);
     try std.testing.expect(lowest <= 1);
-    var hung: [max_sprites]engine.frame.Sprite = undefined;
+    var hung: [max_sprites]engine.layout.Sprite = undefined;
     const sag = sprites(.{ .hand = .{ 0, 0 }, .head = .{ 20, 0 }, .sag = 4 }, 1, &hung);
     lowest = 0;
     for (sag) |s| lowest = @max(lowest, s.y + o[1]);

@@ -1,12 +1,8 @@
 //! the gamepad as the same actions the keyboard gives, sampled once a tick
 
 const std = @import("std");
-const engine_input = @import("engine").input;
 const controls = @import("controls.zig");
-const Action = controls.Action;
-const Actions = controls.Actions;
-
-pub const Pad = engine_input.Pad;
+const engine = @import("engine");
 
 pub const Control = enum {
     cross,
@@ -28,15 +24,15 @@ pub const Control = enum {
 pub const Controls = std.enums.EnumSet(Control);
 const button_of = blk: {
     @setEvalBranchQuota(10_000);
-    var out: std.enums.EnumArray(Control, ?engine_input.PadButton) = undefined;
+    var out: std.enums.EnumArray(Control, ?engine.input.PadButton) = undefined;
     for (std.enums.values(Control)) |c|
-        out.set(c, std.meta.stringToEnum(engine_input.PadButton, @tagName(c)));
+        out.set(c, std.meta.stringToEnum(engine.input.PadButton, @tagName(c)));
     break :blk out;
 };
 
 pub const Context = enum { world, bag, menu, skilltree, cards };
 
-pub const Binds = std.enums.EnumArray(Action, []const Control);
+pub const Binds = std.enums.EnumArray(controls.Action, []const Control);
 
 const world: Binds = .initDefault(@as([]const Control, &.{}), .{
     .up = &.{.stick},
@@ -87,7 +83,7 @@ fn with_skilltree(window: Binds) Binds {
     return out;
 }
 
-fn back_of(ctx: Context) Action {
+fn back_of(ctx: Context) controls.Action {
     return switch (ctx) {
         .world => unreachable,
         .bag => .bag,
@@ -95,9 +91,9 @@ fn back_of(ctx: Context) Action {
     };
 }
 
-fn in_window(back: Action) Binds {
+fn in_window(back: controls.Action) Binds {
     var window = world;
-    for (std.enums.values(Action)) |action| {
+    for (std.enums.values(controls.Action)) |action| {
         var kept: []const Control = &.{};
         for (window.get(action)) |control| {
             const keeps = switch (control) {
@@ -109,10 +105,10 @@ fn in_window(back: Action) Binds {
         window.set(action, kept);
     }
     const dirs = .{
-        .{ Action.up, Control.dpad_up },
-        .{ Action.down, Control.dpad_down },
-        .{ Action.left, Control.dpad_left },
-        .{ Action.right, Control.dpad_right },
+        .{ controls.Action.up, Control.dpad_up },
+        .{ controls.Action.down, Control.dpad_down },
+        .{ controls.Action.left, Control.dpad_left },
+        .{ controls.Action.right, Control.dpad_right },
     };
     inline for (dirs) |dir| window.set(dir[0], window.get(dir[0]) ++ .{dir[1]});
     window.set(back, &[_]Control{.circle} ++ window.get(back));
@@ -132,9 +128,9 @@ const changes = blk: {
     break :blk out;
 };
 
-fn actions_of(ctx: Context, control: Control) Actions {
-    var out: Actions = .empty;
-    for (std.enums.values(Action)) |action| {
+fn actions_of(ctx: Context, control: Control) controls.Actions {
+    var out: controls.Actions = .empty;
+    for (std.enums.values(controls.Action)) |action| {
         if (std.mem.indexOfScalar(Control, binds.get(ctx).get(action), control) != null) {
             out.insert(action);
         }
@@ -152,7 +148,7 @@ pub const roll_ticks = 16;
 pub const Device = enum { keys, pad };
 
 pub const Reader = struct {
-    stick: Actions = .empty,
+    stick: controls.Actions = .empty,
     l2: bool = false,
     r2: bool = false,
     circle: Circle(run_ticks, roll_ticks) = .{},
@@ -161,18 +157,23 @@ pub const Reader = struct {
     ctx_was: Context = .world,
     held: Controls = .empty,
     was: Controls = .empty,
-    keys_was: Actions = .empty,
+    keys_was: controls.Actions = .empty,
     device: Device = .keys,
 
-    pub fn sample(self: *Reader, src: ?Pad, ctx: Context, keys: Actions) Actions {
+    pub fn sample(
+        self: *Reader,
+        src: ?engine.input.Pad,
+        ctx: Context,
+        keys: controls.Actions,
+    ) controls.Actions {
         const p = src orelse {
             self.* = .{ .keys_was = keys };
             return .empty;
         };
         self.read_stick(p.axes.get(.lx), p.axes.get(.ly));
-        self.l2 = engine_input.trigger(self.l2, p.axes.get(.l2));
-        self.r2 = engine_input.trigger(self.r2, p.axes.get(.r2));
-        const down = self.controls(p);
+        self.l2 = engine.input.trigger(self.l2, p.axes.get(.l2));
+        self.r2 = engine.input.trigger(self.r2, p.axes.get(.r2));
+        const down = self.held_controls(p);
         if (self.fresh) self.spent = down;
         if (ctx != self.ctx_was) {
             const moved = changes.get(self.ctx_was).get(ctx);
@@ -188,9 +189,9 @@ pub const Reader = struct {
         if (pad_new != keys_new) self.device = if (pad_new) .pad else .keys;
         self.was = live;
         self.keys_was = keys;
-        var out: Actions = .empty;
+        var out: controls.Actions = .empty;
         const b = binds.getPtrConst(ctx);
-        for (std.enums.values(Action)) |a| for (b.get(a)) |c| switch (c) {
+        for (std.enums.values(controls.Action)) |a| for (b.get(a)) |c| switch (c) {
             .circle => {},
             .stick => if (live.contains(.stick) and self.stick.contains(a)) out.insert(a),
             else => if (live.contains(c)) out.insert(a),
@@ -210,7 +211,7 @@ pub const Reader = struct {
             self.stick = .empty;
             return;
         }
-        const along = [_]struct { Action, f32 }{
+        const along = [_]struct { controls.Action, f32 }{
             .{ .right, x },
             .{ .left, -x },
             .{ .down, y },
@@ -222,7 +223,7 @@ pub const Reader = struct {
         }
     }
 
-    fn controls(self: *const Reader, p: Pad) Controls {
+    fn held_controls(self: *const Reader, p: engine.input.Pad) Controls {
         var s: Controls = .empty;
         inline for (comptime std.enums.values(Control)) |c| {
             if (comptime button_of.get(c)) |b| s.setPresent(c, p.buttons.contains(b));
@@ -299,7 +300,7 @@ pub fn plugged(ctx: Context) Reader {
 }
 
 test "the layout: each control's action in the world, the d-pad and circle in windows" {
-    const cases = [_]struct { engine_input.PadButton, Context, ?Action }{
+    const cases = [_]struct { engine.input.PadButton, Context, ?controls.Action }{
         .{ .r1, .world, .attack },           .{ .l1, .world, .parry },
         .{ .cross, .world, .interact },      .{ .cross, .bag, .interact },
         .{ .square, .world, .quit },         .{ .square, .menu, .quit },
@@ -314,11 +315,11 @@ test "the layout: each control's action in the world, the d-pad and circle in wi
     };
     for (cases) |c| {
         var r = plugged(c[1]);
-        const got = r.sample(Pad.of(&.{c[0]}), c[1], .empty);
-        const want: Actions = if (c[2]) |a| .initOne(a) else .empty;
+        const got = r.sample(engine.input.Pad.of(&.{c[0]}), c[1], .empty);
+        const want: controls.Actions = if (c[2]) |a| .initOne(a) else .empty;
         try testing.expect(got.eql(want));
     }
-    var p: Pad = .{};
+    var p: engine.input.Pad = .{};
     p.axes.set(.r2, 1);
     p.axes.set(.l2, 0.5);
     var r = plugged(.world);
@@ -336,14 +337,14 @@ test "triggers: down from 0.4 of the travel, up under 0.25" {
     const travel = [_]f32{ 0.3, 0.41, 0.3, 0.26, 0.24, 0.39, 0.4 };
     const down = [_]bool{ false, true, true, true, false, false, true };
     for (travel, down) |v, d| {
-        var p: Pad = .{};
+        var p: engine.input.Pad = .{};
         p.axes.set(.r2, v);
         try testing.expectEqual(d, r.sample(p, .world, .empty).contains(.heavy));
     }
 }
 
 test "plugged in holding something (an unmapped trigger reads half pulled): nothing till let go" {
-    var half: Pad = .{};
+    var half: engine.input.Pad = .{};
     half.axes.set(.l2, 0.5);
     half.axes.set(.r2, 0.5);
     var r: Reader = .{};
@@ -351,7 +352,7 @@ test "plugged in holding something (an unmapped trigger reads half pulled): noth
     try testing.expectEqual(Device.keys, r.device);
     try testing.expect(r.sample(half, .world, .initOne(.heavy)).eql(.empty));
     r = .{};
-    const x = Pad.of(&.{.cross});
+    const x = engine.input.Pad.of(&.{.cross});
     try testing.expect(r.sample(x, .world, .empty).eql(.empty));
     try testing.expect(r.sample(x, .world, .empty).eql(.empty));
     try testing.expect(r.sample(.{}, .world, .empty).eql(.empty));
@@ -360,7 +361,7 @@ test "plugged in holding something (an unmapped trigger reads half pulled): noth
 
 test "a control held across a context change that gives it another action waits" {
     var r = plugged(.bag);
-    const dd = Pad.of(&.{.dpad_left});
+    const dd = engine.input.Pad.of(&.{.dpad_left});
     try testing.expect(r.sample(dd, .bag, .empty).eql(.initOne(.left)));
     try testing.expect(r.sample(dd, .world, .empty).eql(.empty));
     try testing.expect(r.sample(.{}, .world, .empty).eql(.empty));
@@ -368,12 +369,14 @@ test "a control held across a context change that gives it another action waits"
     r = plugged(.world);
     try testing.expect(r.sample(dd, .bag, .empty).eql(.initOne(.left)));
     r = plugged(.world);
-    const x = Pad.of(&.{.cross});
+    const x = engine.input.Pad.of(&.{.cross});
     _ = r.sample(x, .world, .empty);
     try testing.expect(r.sample(x, .bag, .empty).eql(.initOne(.interact)));
     r = plugged(.world);
-    _ = r.sample(Pad.tilted(1, 0), .world, .empty);
-    try testing.expect(r.sample(Pad.tilted(1, 0), .menu, .empty).eql(.initOne(.right)));
+    _ = r.sample(engine.input.Pad.tilted(1, 0), .world, .empty);
+    try testing.expect(
+        r.sample(engine.input.Pad.tilted(1, 0), .menu, .empty).eql(.initOne(.right)),
+    );
 }
 
 test "the stick: nothing at rest or drifting, 8 directions, no flicker on a border" {
@@ -381,19 +384,22 @@ test "the stick: nothing at rest or drifting, 8 directions, no flicker on a bord
     for (0..200) |i| {
         const a: f32 = @floatFromInt(i);
         const len = 0.24 * @abs(@sin(a * 0.37));
-        const got = r.sample(Pad.tilted(len * @cos(a), len * @sin(a)), .world, .empty);
+        const got = r.sample(engine.input.Pad.tilted(len * @cos(a), len * @sin(a)), .world, .empty);
         try testing.expect(got.eql(.empty));
     }
     const lens = [_]f32{ 0.3, 0.2, 0.18, 0.17, 0.2, 0.25 };
     const on = [_]bool{ true, true, true, false, false, true };
     for (lens, on) |len, o| {
-        try testing.expectEqual(o, r.sample(Pad.tilted(len, 0), .world, .empty).contains(.right));
+        try testing.expectEqual(
+            o,
+            r.sample(engine.input.Pad.tilted(len, 0), .world, .empty).contains(.right),
+        );
     }
     r = plugged(.world);
     for (0..720) |i| {
         const deg = @as(f32, @floatFromInt(i)) * 0.5;
         const a = std.math.degreesToRadians(deg);
-        const got = r.sample(Pad.tilted(@cos(a), @sin(a)), .world, .empty);
+        const got = r.sample(engine.input.Pad.tilted(@cos(a), @sin(a)), .world, .empty);
         try testing.expect(got.count() == 1 or got.count() == 2);
         try testing.expect(!(got.contains(.left) and got.contains(.right)));
         try testing.expect(!(got.contains(.up) and got.contains(.down)));
@@ -402,16 +408,18 @@ test "the stick: nothing at rest or drifting, 8 directions, no flicker on a bord
         const border = 22.5 + 45 * @as(f32, @floatFromInt(k));
         r = plugged(.world);
         const a0 = std.math.degreesToRadians(border - 2);
-        const first = r.sample(Pad.tilted(@cos(a0), @sin(a0)), .world, .empty);
+        const first = r.sample(engine.input.Pad.tilted(@cos(a0), @sin(a0)), .world, .empty);
         try testing.expect(first.count() > 0);
         for (0..40) |i| {
             const off: f32 = if (i % 2 == 0) 2 else -2;
             const a = std.math.degreesToRadians(border + off);
-            try testing.expect(r.sample(Pad.tilted(@cos(a), @sin(a)), .world, .empty).eql(first));
+            try testing.expect(
+                r.sample(engine.input.Pad.tilted(@cos(a), @sin(a)), .world, .empty).eql(first),
+            );
         }
     }
     r = plugged(.world);
-    try testing.expect(r.sample(Pad.tilted(0, -1), .world, .empty).eql(.initOne(.up)));
+    try testing.expect(r.sample(engine.input.Pad.tilted(0, -1), .world, .empty).eql(.initOne(.up)));
 }
 
 fn circle_spec(held: []const bool, ctx: []const Context, i: usize, hold: u16, pulse: u16) Tap {
@@ -471,19 +479,19 @@ test "circle at the shipped threshold: every press length in the world" {
 
 test "the last device used: the newest press, a pad pulled out gives the keys back" {
     var r: Reader = .{};
-    const w: Actions = .initOne(.up);
+    const w: controls.Actions = .initOne(.up);
     try testing.expectEqual(Device.keys, r.device);
     _ = r.sample(.{}, .world, .empty);
     try testing.expectEqual(Device.keys, r.device);
-    _ = r.sample(Pad.of(&.{.cross}), .world, .empty);
+    _ = r.sample(engine.input.Pad.of(&.{.cross}), .world, .empty);
     try testing.expectEqual(Device.pad, r.device);
-    _ = r.sample(Pad.of(&.{.cross}), .world, w);
+    _ = r.sample(engine.input.Pad.of(&.{.cross}), .world, w);
     try testing.expectEqual(Device.keys, r.device);
-    _ = r.sample(Pad.of(&.{.cross}), .world, w);
+    _ = r.sample(engine.input.Pad.of(&.{.cross}), .world, w);
     try testing.expectEqual(Device.keys, r.device);
-    _ = r.sample(Pad.tilted(1, 0), .world, w);
+    _ = r.sample(engine.input.Pad.tilted(1, 0), .world, w);
     try testing.expectEqual(Device.pad, r.device);
-    _ = r.sample(Pad.of(&.{.square}), .world, w.unionWith(.initOne(.run)));
+    _ = r.sample(engine.input.Pad.of(&.{.square}), .world, w.unionWith(.initOne(.run)));
     try testing.expectEqual(Device.pad, r.device);
     _ = r.sample(null, .world, .empty);
     try testing.expectEqual(Device.keys, r.device);
@@ -491,14 +499,14 @@ test "the last device used: the newest press, a pad pulled out gives the keys ba
 
 test "hot plug: a fake pad pulled mid press and plugged back sets off nothing stale" {
     const Source = struct {
-        frames: []const ?Pad,
+        frames: []const ?engine.input.Pad,
         i: usize = 0,
-        fn pad(self: *@This()) ?Pad {
+        fn pad(self: *@This()) ?engine.input.Pad {
             defer self.i += 1;
             return self.frames[self.i];
         }
     };
-    const c = Pad.of(&.{.circle});
+    const c = engine.input.Pad.of(&.{.circle});
     var src: Source = .{ .frames = &.{ .{}, c, c, null, null, .{}, c, .{}, c, c, null } };
     var r: Reader = .{};
     var rolls: usize = 0;

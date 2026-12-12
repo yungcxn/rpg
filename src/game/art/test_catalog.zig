@@ -4,8 +4,7 @@ const std = @import("std");
 const engine = @import("engine");
 const art_sheet = @import("base/sheet.zig");
 
-const Strip = engine.Strip;
-const sheet_rows: u8 = @intCast(art_sheet.colors.h / engine.frame.tile_px);
+const sheet_rows: u8 = @intCast(art_sheet.colors.h / engine.layout.tile_px);
 
 const files = .{
     .{ "player", @import("player.zig") },
@@ -28,7 +27,7 @@ const files = .{
     .{ "leopard", @import("forms/leopard.zig") },
 };
 
-fn check_strip(path: []const u8, s: Strip) !void {
+fn check_strip(path: []const u8, s: engine.Strip) !void {
     for (0..s.frames) |f| {
         const tx = s.tx + f * s.w;
         const ty: usize = s.ty;
@@ -43,16 +42,18 @@ fn check_catalog(comptime T: type, comptime path: []const u8) !void {
         const v = @field(T, name);
         const V = @TypeOf(v);
         const at = path ++ "." ++ name;
-        if (V == Strip) {
+        if (V == engine.Strip) {
             try check_strip(at, v);
-        } else if (V == Strip.Strips) {
-            for (std.enums.values(Strip.Dir)) |d| try check_strip(at, v.get(d));
-        } else if (V == std.enums.EnumArray(Strip.Arc, Strip.Strips)) {
-            for (std.enums.values(Strip.Arc)) |a| for (std.enums.values(Strip.Dir)) |d| {
+        } else if (V == engine.Strip.Strips) {
+            for (std.enums.values(engine.Strip.Dir)) |d| try check_strip(at, v.get(d));
+        } else if (V == std.enums.EnumArray(engine.Strip.Arc, engine.Strip.Strips)) {
+            for (std.enums.values(
+                engine.Strip.Arc,
+            )) |a| for (std.enums.values(engine.Strip.Dir)) |d| {
                 try check_strip(at, v.get(a).get(d));
             };
-        } else if (V == type and @typeInfo(v) == .@"struct" and v != Strip and
-            v != engine.frame.Cell)
+        } else if (V == type and @typeInfo(v) == .@"struct" and v != engine.Strip and
+            v != engine.layout.Cell)
         {
             try check_catalog(v, at);
         }

@@ -3,16 +3,18 @@
 const std = @import("std");
 const synth = @import("synth");
 
-pub const Seg = synth.Segment;
-
 pub const a5 = 880.0;
 pub const c6 = 1046.5;
 pub const a6 = 1760.0;
 pub const e6 = 1318.5;
 
-pub fn tremolo(comptime s: Seg, comptime hz: f32, comptime depth: f32) [pieces_of(s, hz)]Seg {
+pub fn tremolo(
+    comptime s: synth.Segment,
+    comptime hz: f32,
+    comptime depth: f32,
+) [pieces_of(s, hz)]synth.Segment {
     const n = pieces_of(s, hz);
-    var out: [n]Seg = undefined;
+    var out: [n]synth.Segment = undefined;
     const freq_last = s.freq_end orelse s.freq;
     const d1 = s.duty_end orelse s.duty;
     for (&out, 0..) |*p, i| {
@@ -34,7 +36,7 @@ pub fn tremolo(comptime s: Seg, comptime hz: f32, comptime depth: f32) [pieces_o
     return out;
 }
 
-pub fn pieces_of(comptime s: Seg, comptime hz: f32) usize {
+pub fn pieces_of(comptime s: synth.Segment, comptime hz: f32) usize {
     return pieces_in(s.dur, hz);
 }
 
@@ -42,13 +44,13 @@ pub fn pieces_in(comptime dur: f32, comptime hz: f32) usize {
     return @max(1, @as(usize, @intFromFloat(@round(dur * hz * 2))));
 }
 
-pub fn with(comptime s: Seg, comptime changes: anytype) Seg {
+pub fn with(comptime s: synth.Segment, comptime changes: anytype) synth.Segment {
     var out = s;
     for (std.meta.fieldNames(@TypeOf(changes))) |name| @field(out, name) = @field(changes, name);
     return out;
 }
 
-pub fn relay(comptime hz: f32, comptime vol: f32) [2]Seg {
+pub fn relay(comptime hz: f32, comptime vol: f32) [2]synth.Segment {
     return .{
         .{
             .wave = .noise,
@@ -69,10 +71,10 @@ pub fn relay(comptime hz: f32, comptime vol: f32) [2]Seg {
         },
     };
 }
-pub fn rest(comptime dur: f32) Seg {
+pub fn rest(comptime dur: f32) synth.Segment {
     return .{ .wave = .noise, .dur = dur, .freq = 3000, .vol = 0 };
 }
-pub fn ting(comptime hz: f32, comptime vol: f32) Seg {
+pub fn ting(comptime hz: f32, comptime vol: f32) synth.Segment {
     return .{
         .wave = .triangle,
         .dur = 0.04,
@@ -91,9 +93,9 @@ pub fn spool(
     comptime vol: [2]f32,
     comptime tap_hz: f32,
     comptime tap_vol: f32,
-) [3 * n]Seg {
+) [3 * n]synth.Segment {
     @setEvalBranchQuota(100_000);
-    var out: [3 * n]Seg = undefined;
+    var out: [3 * n]synth.Segment = undefined;
     var sum: f32 = 0;
     var rk: f32 = 1;
     for (0..n) |_| {
@@ -123,7 +125,12 @@ pub fn spool(
     return out;
 }
 
-pub fn gust(comptime hz: f32, comptime dur: f32, comptime vol: f32, comptime vol_end: f32) Seg {
+pub fn gust(
+    comptime hz: f32,
+    comptime dur: f32,
+    comptime vol: f32,
+    comptime vol_end: f32,
+) synth.Segment {
     return .{
         .wave = .pulse,
         .dur = dur,

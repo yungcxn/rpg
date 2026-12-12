@@ -5,8 +5,6 @@ const engine = @import("engine");
 
 const ink = @import("base/ink.zig");
 
-const Cell = engine.frame.Cell;
-
 pub const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'-:+";
 pub const Face = enum { plain, bold, cursive, gild, dark };
 pub const rows = std.enums.EnumArray(Face, u8).init(.{
@@ -41,7 +39,7 @@ pub fn glyph(i: u8, face: Face) u32 {
 }
 
 pub fn is_glyph(c: u32) bool {
-    const at: Cell = @bitCast(c);
+    const at: engine.layout.Cell = @bitCast(c);
     for (rows.values) |row| if (at.ty == row and at.tx < chars.len) return true;
     return false;
 }

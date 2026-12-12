@@ -2,8 +2,8 @@
 
 const L = @import("layout.zig");
 const fetch = @import("fetch.zig");
-const pc = @import("push.zig").pc;
 const wind = @import("wind.zig");
+const push = @import("push.zig");
 
 pub const sheet = @extern(*addrspace(.constant) fetch.Image, .{
     .name = "sheet",
@@ -31,13 +31,13 @@ pub fn quad_index(quad: u32, x: u32, y: u32) u32 {
 }
 
 pub fn gust(wx: f32, wy: f32) f32 {
-    const level: f32 = @floatFromInt(pc.flags >> L.gust_shift & L.gust_levels);
-    return wind.gust(pc.time, wx, wy) * (1 + level / L.gust_levels);
+    const level: f32 = @floatFromInt(push.pc.flags >> L.gust_shift & L.gust_levels);
+    return wind.gust(push.pc.time, wx, wy) * (1 + level / L.gust_levels);
 }
 
 // whole art pixels a row leans now (0 with wind off)
 pub fn lean(g: f32, up: f32, most: i32) i32 {
-    if (pc.flags & L.flag_no_wind != 0) return 0;
+    if (push.pc.flags & L.flag_no_wind != 0) return 0;
     return wind.lean(g, up, most);
 }
 

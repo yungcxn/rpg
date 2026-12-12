@@ -41,7 +41,7 @@ pub fn cut(game: *Game, i: usize, _: @Vector(2, f32), _: bool) void {
         if (move != .rip and roll % 100 >= percent_of(move)) continue;
         took = game.statuses.inflict(i, .gunk, most, 1);
     }
-    if (took) game.play_at(.gunk_take, game.mobs.middle(i)[0]);
+    if (took) game_sound.play_at(game, .gunk_take, game.mobs.middle(i)[0]);
 }
 
 /// the twist stuck in its mobs: each struck one stands pinned on the blade while it waits
@@ -57,6 +57,8 @@ pub fn step(game: *Game, _: ?[4]f32) void {
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
 const util = @import("../test_util.zig");
+const dreck = @import("../../fight/weapons/dreck.zig");
+const game_sound = @import("../sound.zig");
 
 fn gunked(g: *const Game) u3 {
     return g.statuses.stacks(Status.Carrier.mob(0), .gunk);
@@ -120,6 +122,6 @@ test "dreck: a twist left alone slips out after its window" {
     var ticks: u32 = 0;
     while (g.player.mode == .attack and ticks < 200) : (ticks += 1) g.step(.empty);
     try t.expect(g.player.mode != .attack);
-    try t.expect(ticks > twist.total() + combat.dreck.rip_window);
+    try t.expect(ticks > twist.total() + dreck.rip_window);
     try t.expectEqual(200 - twist.damage, g.mobs.hp[0]);
 }

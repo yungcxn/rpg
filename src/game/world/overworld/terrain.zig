@@ -4,9 +4,6 @@ const std = @import("std");
 const grid = @import("grid.zig");
 const types = @import("types.zig");
 
-const tile_px = grid.tile_px;
-const Overworld = types.Overworld;
-
 pub const max_blocks = 1024;
 
 pub const coarse_px = 4;
@@ -23,16 +20,16 @@ pub fn coarse_profile(col: []u8) void {
 }
 
 pub fn terrain_blocks(
-    world: *const Overworld,
-    out: *[max_blocks]engine.frame.Sprite,
-) []engine.frame.Sprite {
+    world: *const types.Overworld,
+    out: *[max_blocks]engine.layout.Sprite,
+) []engine.layout.Sprite {
     var n: usize = 0;
     for (world.stamps, 0..) |p, index| {
         const coarse = world.coarse(index);
         const s = p.stamp;
         const group: u32 = if (coarse) coarse_px else 1;
-        const cols = @as(u32, s.w) * tile_px / group;
-        const rows = @as(u32, s.h) * tile_px;
+        const cols = @as(u32, s.w) * engine.layout.tile_px / group;
+        const rows = @as(u32, s.h) * engine.layout.tile_px;
         std.debug.assert(rows <= max_stamp_rows);
         var run: [max_stamp_rows]u8 = undefined;
         var run_x0: u32 = 0;
@@ -41,8 +38,11 @@ pub fn terrain_blocks(
             var col: [max_stamp_rows]u8 = @splat(0);
             if (i < cols) for (0..group) |k| {
                 var one: [max_stamp_rows]u8 = @splat(0);
-                const sx = @as(u32, s.tx) * tile_px + @as(u32, @intCast(i)) * group + k;
-                column_heights(one[0..rows], @intCast(sx), @as(u32, s.ty) * tile_px);
+                const sx = @as(u32, s.tx) * engine.layout.tile_px + @as(
+                    u32,
+                    @intCast(i),
+                ) * group + k;
+                column_heights(one[0..rows], @intCast(sx), @as(u32, s.ty) * engine.layout.tile_px);
                 for (col[0..rows], one[0..rows]) |*c, o| c.* = @max(c.*, o);
             };
             if (coarse) coarse_profile(col[0..rows]);
@@ -52,8 +52,8 @@ pub fn terrain_blocks(
                 continue;
             }
             if (run_w > 0) {
-                const x0 = p.x * tile_px + @as(i32, @intCast(run_x0));
-                n += emit_column(out[n..], run[0..rows], x0, p.y * tile_px, run_w);
+                const x0 = p.x * engine.layout.tile_px + @as(i32, @intCast(run_x0));
+                n += emit_column(out[n..], run[0..rows], x0, p.y * engine.layout.tile_px, run_w);
                 if (n == out.len) return out;
             }
             run_w = 0;
@@ -83,7 +83,13 @@ fn column_heights(heights: []u8, sx: u32, sy: u32) void {
     }
 }
 
-fn emit_column(out: []engine.frame.Sprite, heights: []const u8, x0: i32, y0: i32, cols: u32) usize {
+fn emit_column(
+    out: []engine.layout.Sprite,
+    heights: []const u8,
+    x0: i32,
+    y0: i32,
+    cols: u32,
+) usize {
     var n: usize = 0;
     var r: usize = 0;
     while (r < heights.len and n < out.len) {
@@ -101,7 +107,5 @@ fn emit_column(out: []engine.frame.Sprite, heights: []const u8, x0: i32, y0: i32
     return n;
 }
 
-pub const bottom = @import("engine").cull.bottom;
-pub const sort_by_bottom = @import("engine").cull.sort_by_bottom;
 const art_sheet = @import("../../art/base/sheet.zig");
 const engine = @import("engine");

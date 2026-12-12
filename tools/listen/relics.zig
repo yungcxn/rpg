@@ -5,24 +5,20 @@ const engine = @import("engine");
 const sim = @import("sim");
 const wav = @import("wav.zig");
 
-const rate = engine.synth.rate;
-const channels = engine.Mixer.channels;
-const tps = sim.Game.ticks_per_second;
-const ambience = sim.ambience;
-const calls = ambience.calls;
-const RelicSound = ambience.RelicSound;
-
 // three takes in a row by the relic and three tiles off, each wav the takes of one side
 const Spot = struct { name: []const u8, tiles: u8 };
 const spots = [_]Spot{ .{ .name = "near", .tiles = 0 }, .{ .name = "far", .tiles = 3 } };
 const takes = 3;
-const take_seconds = std.enums.EnumArray(RelicSound, u32).init(.{ .ping = 2, .creak = 3 });
+const take_seconds = std.enums.EnumArray(
+    sim.ambience.RelicSound,
+    u32,
+).init(.{ .ping = 2, .creak = 3 });
 const Side = enum { baked, live };
 
 pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
     const mixer = try gpa.create(engine.Mixer);
     defer gpa.destroy(mixer);
-    for ([_]RelicSound{ .ping, .creak }) |s| for (spots) |spot| {
+    for ([_]sim.ambience.RelicSound{ .ping, .creak }) |s| for (spots) |spot| {
         const where = by_relic(spot.tiles);
         var ticks: [takes]u32 = undefined;
         var from: u32 = 0;
@@ -33,8 +29,8 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
         for ([_]Side{ .baked, .live }) |side| {
             var samples = try wav.begin(gpa);
             defer samples.deinit();
-            var meter: engine.Meter = .init(rate, channels);
-            var loud: engine.Meter.Loudness = .init(rate, channels);
+            var meter: engine.Meter = .init(engine.synth.rate, engine.Mixer.channels);
+            var loud: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels);
             for (ticks) |tick| try play(mixer, s, side, where, tick, .{
                 .pcm = &samples.writer,
                 .meter = &meter,
@@ -60,26 +56,26 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
     };
 }
 
-fn by_relic(tiles: u8) ambience.Where {
-    var near: sim.overworld.Near = @splat(ambience.far);
-    near[@backingInt(sim.overworld.Place.relic)] = tiles;
+fn by_relic(tiles: u8) sim.ambience.Where {
+    var near: sim.types.Near = @splat(sim.types.far);
+    near[@backingInt(sim.types.Place.relic)] = tiles;
     return .{ .tick = 0, .hour = 12, .near = near, .at = .{ 0, 0 } };
 }
 
-fn live_call(s: RelicSound) *const engine.call.Call {
+fn live_call(s: sim.ambience.RelicSound) *const engine.call.Call {
     return switch (s) {
-        .ping => &calls.relic_ping,
-        .creak => &calls.relic_creak,
+        .ping => &sim.calls.relic_ping,
+        .creak => &sim.calls.relic_creak,
     };
 }
 
 // the first tick from `from` on that the game plays `s` at `where`
-fn next_event(s: RelicSound, where: ambience.Where, from: u32) u32 {
+fn next_event(s: sim.ambience.RelicSound, where: sim.ambience.Where, from: u32) u32 {
     var w = where;
     var tick = from;
     while (true) : (tick += 1) {
         w.tick = tick;
-        for (ambience.sounds(w).calls.slice()) |c| if (c.call == live_call(s)) return tick;
+        for (sim.ambience.sounds(w).calls.slice()) |c| if (c.call == live_call(s)) return tick;
     }
 }
 
@@ -93,15 +89,15 @@ const Out = struct {
 // baked as it was (the old clip at the old falloff, the same pan, add's own jitter)
 fn play(
     mixer: *engine.Mixer,
-    s: RelicSound,
+    s: sim.ambience.RelicSound,
     side: Side,
-    where: ambience.Where,
+    where: sim.ambience.Where,
     tick: u32,
     out: Out,
 ) !void {
     var w = where;
     w.tick = tick;
-    const heard = ambience.sounds(w);
+    const heard = sim.ambience.sounds(w);
     var event: engine.call.Event = undefined;
     for (heard.calls.slice()) |c| if (c.call == live_call(s)) {
         event = c;
@@ -111,9 +107,9 @@ fn play(
     switch (side) {
         .live => mixer.play_call(event),
         .baked => {
-            var old: ambience.Heard = .{ .tick = tick };
-            const tiles = where.near[@backingInt(sim.overworld.Place.relic)];
-            const gain = ambience.Heard.falloff(@floatFromInt(tiles), ambience.relic_heard);
+            var old: sim.Heard = .{ .tick = tick };
+            const tiles = where.near[@backingInt(sim.types.Place.relic)];
+            const gain = sim.Heard.falloff(@floatFromInt(tiles), sim.ambience.relic_heard);
             const sound: sim.recipes.Id = switch (s) {
                 .ping => .ping,
                 .creak => .creak,
@@ -123,11 +119,10 @@ fn play(
             mixer.play(sim.sfx.clip(shot.sound), shot.gain, shot.pan, shot.pitch);
         },
     }
-    var pcm: [(rate / tps + 1) * channels]i16 = undefined;
-    for (0..take_seconds.get(s) * tps) |i| {
-        const t: u32 = @intCast(i);
-        const frames: usize = @intCast((t + 1) * rate / tps - t * rate / tps);
-        const o = pcm[0 .. frames * channels];
+    var pcm: [engine.Mixer.tick_frames_most * engine.Mixer.channels]i16 = undefined;
+    for (0..take_seconds.get(s) * sim.Game.ticks_per_second) |i| {
+        const frames = engine.Mixer.tick_frames(i + 1);
+        const o = pcm[0 .. frames * engine.Mixer.channels];
         mixer.mix(o);
         out.meter.add(o);
         out.loud.add(o);

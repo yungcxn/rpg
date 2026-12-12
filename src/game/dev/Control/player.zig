@@ -9,6 +9,9 @@ const Skilltree = @import("../../skilltree.zig");
 
 const Control = @import("../Control.zig");
 const items = @import("../../items.zig");
+const Status = @import("../../Game/fight/Status.zig");
+const Form = @import("../../player/Form.zig");
+const status = @import("../../fight/status.zig");
 
 pub fn cmd_give(
     self: *Control,
@@ -132,12 +135,12 @@ pub fn cmd_status(
     _ = buf;
     const i = std.fmt.parseInt(usize, it.next() orelse "", 10) catch return "err bad mob";
     if (i >= game.mobs.n) return "err no such mob";
-    const kind = std.meta.stringToEnum(Game.Status.Kind, it.next() orelse "") orelse
+    const kind = std.meta.stringToEnum(status.Kind, it.next() orelse "") orelse
         return "err no such status";
     const n = std.fmt.parseInt(u8, it.next() orelse "1", 10) catch return "err bad count";
-    const c = Game.Status.Carrier.mob(i);
-    const max = Game.Status.max_for(game.mobs.kind[i], kind);
-    for (0..n) |_| game.statuses.add(c, kind, Game.Status.rules.get(kind).ticks, max);
+    const c = Status.Carrier.mob(i);
+    const max = Status.max_for(game.mobs.kind[i], kind);
+    for (0..n) |_| game.statuses.add(c, kind, Status.rules.get(kind).ticks, max);
     return "ok";
 }
 
@@ -192,7 +195,7 @@ pub fn cmd_form(
     _ = cmd;
     _ = v;
     _ = buf;
-    const form = std.meta.stringToEnum(Player.FormId, it.next() orelse "") orelse
+    const form = std.meta.stringToEnum(Form.FormId, it.next() orelse "") orelse
         return "err no such form";
     game.player.form = form;
     return "ok";

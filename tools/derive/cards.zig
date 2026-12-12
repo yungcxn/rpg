@@ -3,12 +3,12 @@
 // src/game/art/menu/cards.zig says where the parts sit
 const std = @import("std");
 const png = @import("png");
-const palette_rgba = @import("image").palette;
-const tile_px = @import("art").Grid.tile_px;
 const Canvas = @import("cards/Canvas.zig");
 const card = @import("cards/card.zig");
 const folio = @import("cards/folio.zig");
 const arts = @import("cards/arts.zig");
+const art = @import("art");
+const image = @import("image");
 
 // FIXME: the card layout is spelled twice: base_rows 81, cards_rows 30, the face row of 20, the
 // part rows 11 19 23 25 29 and offsets here as literals, first_ty, rows, face_per_row and the
@@ -30,17 +30,17 @@ const Atlas = struct {
     fn set(self: Atlas, c: Canvas, tx: usize, ty: usize, dx: usize, dy: usize) void {
         for (0..c.h) |j| for (0..c.w) |i| {
             const v = c.px[j * c.w + i];
-            const x = tx * tile_px + dx + i;
-            const y = (base_rows + ty) * tile_px + dy + j;
-            self.img.at(x, y).* = palette_rgba.rgba_of(v);
+            const x = tx * art.Grid.tile_px + dx + i;
+            const y = (base_rows + ty) * art.Grid.tile_px + dy + j;
+            self.img.at(x, y).* = image.palette.rgba_of(v);
         };
     }
 };
 
 /// the drawn menu atlas (its rows above the cards) with the card rows drawn under them
 pub fn draw(arena: std.mem.Allocator, drawn: png.Rgba) !png.Rgba {
-    if (drawn.w != atlas_w or drawn.h != base_rows * tile_px) return error.BadAtlas;
-    const total_h = (base_rows + cards_rows) * tile_px;
+    if (drawn.w != atlas_w or drawn.h != base_rows * art.Grid.tile_px) return error.BadAtlas;
+    const total_h = (base_rows + cards_rows) * art.Grid.tile_px;
     const px = try arena.alloc(u8, atlas_w * total_h * 4);
     @memset(px, 0);
     @memcpy(px[0..drawn.px.len], drawn.px);

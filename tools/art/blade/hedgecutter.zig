@@ -1,16 +1,11 @@
 //! the Hedgecutter's three looks: hook, slasher, sawback; their smears and hits
 
 const std = @import("std");
-const Color = @import("palette").Color;
 const paint = @import("paint.zig");
 const Pen = @import("Pen.zig");
-const Look = paint.Look;
-const Shade = paint.Shade;
-const levels = paint.levels;
-const fl = paint.fl;
-const hash = paint.hash;
+const palette = @import("palette");
 
-pub const looks = [levels]Look{
+pub const looks = [paint.levels]paint.Look{
     .{ .blade = hook, .start = 4, .smear = smear_hook },
     .{ .blade = slasher, .start = 4.5, .smear = smear_slash, .facet = 33 },
     .{ .blade = sawback, .start = 4, .smear = smear_saw },
@@ -18,10 +13,10 @@ pub const looks = [levels]Look{
 
 // Hedgecutter 1, billhook: twine grip, brass ferrule, rust body, honed edge, hooked tip, two
 // notches in the spine
-fn hook(uu: f32, v: f32, c: Shade) Color {
+fn hook(uu: f32, v: f32, c: paint.Shade) palette.Color {
     if (uu < -1.2 or uu > 15) return .clear;
     if (uu < 0) return if (@abs(v) <= 1.0) (if (c.lit) .orange else .rust) else .clear;
-    if (uu < 3) return if (@abs(v) <= 0.7) (if (fl(uu) == 1) .sand else .wine) else .clear;
+    if (uu < 3) return if (@abs(v) <= 0.7) (if (paint.fl(uu) == 1) .sand else .wine) else .clear;
     if (uu < 4) return if (@abs(v) <= 1.3) (if (v < 0) .orange else .rust) else .clear;
     const t = uu - 4;
     const curl: f32 = if (t > 6) 0.24 * (t - 6) * (t - 6) else 0;
@@ -33,13 +28,13 @@ fn hook(uu: f32, v: f32, c: Shade) Color {
     if (spine and ((t >= 3 and t < 3.9) or (t >= 6 and t < 6.9))) return .clear;
     if (dv > half - 1.0) return if (c.lit or c.hone) .snow else .sky;
     if (spine) return .wine;
-    if (fl(t) == 2 or fl(t) == 5) return .orange;
+    if (paint.fl(t) == 2 or paint.fl(t) == 5) return .orange;
     return .rust;
 }
 
 // Hedgecutter 2, wire slasher: a post handle, a barbed wire knot for a guard, a broad square
 // tipped blade with fence wire coiled round its root
-fn slasher(uu: f32, v: f32, c: Shade) Color {
+fn slasher(uu: f32, v: f32, c: paint.Shade) palette.Color {
     if (uu < -0.8 or uu > 16) return .clear;
     if (uu < 3.5) return if (@abs(v) <= 0.8) (if (uu < 0.6 or v < 0) .sand else .rust) else .clear;
     if (uu < 4.5) return if (@abs(v) <= 2.4) (if (@abs(v) > 1.5) .sky else .navy) else .clear;
@@ -49,12 +44,12 @@ fn slasher(uu: f32, v: f32, c: Shade) Color {
     if (t < 4.2 and @mod(t + v * 0.9, 1.5) < 0.75) return if (c.lit) .snow else .sky;
     if (v > 1.0) return if (c.lit or c.hone) .snow else .sky;
     if (v < -0.7) return .wine;
-    if (fl(t) == 6 or fl(t) == 9) return .orange;
+    if (paint.fl(t) == 6 or paint.fl(t) == 9) return .orange;
     return .rust;
 }
 
 // Hedgecutter 3, saw back: a leaf shaped chopper, its back worn into teeth by wire and bramble
-fn sawback(uu: f32, v: f32, c: Shade) Color {
+fn sawback(uu: f32, v: f32, c: paint.Shade) palette.Color {
     if (uu < -1 or uu > 17) return .clear;
     if (uu < 0) return if (@abs(v) <= 0.9) .rust else .clear;
     if (uu < 3) return if (@abs(v) <= 0.7) .wine else .clear;
@@ -72,18 +67,18 @@ fn sawback(uu: f32, v: f32, c: Shade) Color {
     }
     if (v > edge - 1.0) return if (c.lit or c.hone) .snow else .sky;
     if (v < back + 0.9) return .wine;
-    if (fl(t) == 3 or fl(t) == 7) return .orange;
+    if (paint.fl(t) == 3 or paint.fl(t) == 7) return .orange;
     return .rust;
 }
 
 // a warm crescent, the honed edge its bright rim, a hooked beak at the head, the tail breaking
 // into rust dust
-fn smear_hook(t: f32, d: f32, len: f32, x: i32, yy: i32) Color {
+fn smear_hook(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     var thick = 0.8 + 4.6 * std.math.pow(f32, t, 1.3);
     if (len < 4.5) thick += 2.4 * (1 - len / 4.5);
     if (d < -0.5 or d > thick) return .clear;
     if (t < 0.4) {
-        if (hash(@divFloor(x, 2), @divFloor(yy, 2)) % 3 != 0) return .clear;
+        if (paint.hash(@divFloor(x, 2), @divFloor(yy, 2)) % 3 != 0) return .clear;
         return if (d < 1.5) .orange else .rust;
     }
     if (d < 0.6) return .snow;
@@ -93,7 +88,7 @@ fn smear_hook(t: f32, d: f32, len: f32, x: i32, yy: i32) Color {
 }
 
 // a bright cut line and the fence wire whipping behind it in loose coils
-fn smear_slash(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
+fn smear_slash(t: f32, d: f32, len: f32, _: i32, _: i32) palette.Color {
     const thick = 1.2 + 4.6 * std.math.pow(f32, t, 0.8);
     const amp = thick / 2 + 0.4;
     const wire = thick / 2 + amp * @sin(len * 0.75);
@@ -107,7 +102,7 @@ fn smear_slash(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
 }
 
 // a dark steel band with white saw teeth biting inward, a spark off every tooth
-fn smear_saw(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
+fn smear_saw(t: f32, d: f32, len: f32, _: i32, _: i32) palette.Color {
     const thick = 1.2 + 3.4 * std.math.pow(f32, t, 0.8);
     const phase = @mod(len, 4.0);
     const tooth: f32 = if (t > 0.2) @max(0, 3.2 - phase * 1.6) else 0;

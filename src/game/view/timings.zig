@@ -3,12 +3,13 @@ const overworld = @import("../world/overworld.zig");
 const Mobs = @import("../entities/Mobs.zig");
 const art_props = @import("../art/props.zig");
 const engine = @import("engine");
-const Dir = engine.Strip.Dir;
+const Herd = @import("../entities/mobs/Herd.zig");
+const objects = @import("../entities/objects.zig");
 pub const walk_ticks = 8;
 pub const shiver_ticks = 3;
-pub const call_blink_ticks = Mobs.call_ticks / 4;
+pub const call_blink_ticks = Herd.call_ticks / 4;
 
-const feet_dirs = [_]Dir{ .down, .up, .right };
+const feet_dirs = [_]engine.Strip.Dir{ .down, .up, .right };
 
 fn feet_count(
     comptime lone: []const engine.Strip,
@@ -41,7 +42,7 @@ pub fn feet_cells(
     return out;
 }
 
-pub fn mirrored(anim: engine.Strip, dir: Dir) engine.Strip {
+pub fn mirrored(anim: engine.Strip, dir: engine.Strip.Dir) engine.Strip {
     var out = anim;
     out.flip = dir == .left;
     return out;
@@ -52,7 +53,7 @@ pub fn death_frame(ticks: u16, timer: u16, frames: u32) u32 {
     return @min(frames - 1, @as(u32, ticks - timer) * frames / ticks);
 }
 
-pub fn object_cell(k: overworld.Object) u32 {
+pub fn object_cell(k: objects.Object) u32 {
     return switch (k) {
         .pot => art_props.objects.pot,
         .rock => art_props.objects.rock,

@@ -1,9 +1,7 @@
 //! chip recipes of the weapons: swings, hits, bolts, nova and parry
 
-const recipe = @import("parts.zig");
+const synth = @import("synth");
 const recipes = @import("../recipes.zig");
-
-const Seg = recipe.Seg;
 
 // per weapon class (combat.Weapon, by name): its swing, its blow on a mob, the ring of a
 // blow a guard turns (null: the plain clink, the crab's own), and the swings of its own
@@ -126,7 +124,7 @@ pub const picks = .{
     },
 };
 
-pub const swing: []const Seg = &.{
+pub const swing: []const synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.05,
@@ -140,12 +138,12 @@ pub const swing: []const Seg = &.{
     .{ .wave = .triangle, .dur = 0.12, .freq = 1900, .freq_end = 1750, .vol = 0.03, .soft = 0.8 },
 };
 
-pub const thwack: []const Seg = &.{
+pub const thwack: []const synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.06, .freq = 180, .freq_end = 90, .vol = 0.4, .detune = 25 },
     .{ .wave = .noise, .dur = 0.12, .freq = 6000, .freq_end = 3000, .vol = 0.12, .soft = 0.4 },
 };
 
-pub const clink: []const Seg = &.{
+pub const clink: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.02, .freq = 11000, .vol = 0.14, .soft = 0.7 },
     .{
         .wave = .pulse,
@@ -160,7 +158,7 @@ pub const clink: []const Seg = &.{
     },
 };
 
-pub const swing_bridgebreaker: []const Seg = &.{
+pub const swing_bridgebreaker: []const synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.08,
@@ -173,7 +171,7 @@ pub const swing_bridgebreaker: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.14, .freq = 5000, .freq_end = 1200, .vol = 0.2, .soft = 0.4 },
     .{ .wave = .triangle, .dur = 0.1, .freq = 400, .freq_end = 300, .vol = 0.06 },
 };
-pub const swing_wren: []const Seg = &.{
+pub const swing_wren: []const synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.5,
@@ -189,7 +187,7 @@ pub const swing_wren: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.06, .freq = 9000, .vol = 0.05, .soft = 0.5 },
 };
 // the back cut: a short high flick as the blade whips up and away
-pub const swing_flick: []const Seg = &.{
+pub const swing_flick: []const synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.03,
@@ -203,7 +201,7 @@ pub const swing_flick: []const Seg = &.{
     .{ .wave = .triangle, .dur = 0.06, .freq = 2400, .freq_end = 2200, .vol = 0.025, .soft = 0.8 },
 };
 // the turn: the spin passes the ear twice, the second pass the cut
-pub const swing_whirl: []const Seg = &.{
+pub const swing_whirl: []const synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.07,
@@ -235,7 +233,7 @@ pub const swing_whirl: []const Seg = &.{
     .{ .wave = .triangle, .dur = 0.1, .freq = 1900, .freq_end = 1700, .vol = 0.03, .soft = 0.8 },
 };
 // the late chop: a low draw while the coil holds, then the cut
-pub const swing_late: []const Seg = &.{
+pub const swing_late: []const synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.08,
@@ -258,7 +256,7 @@ pub const swing_late: []const Seg = &.{
     .{ .wave = .triangle, .dur = 0.12, .freq = 1700, .freq_end = 1550, .vol = 0.035, .soft = 0.8 },
 };
 // Bridgebreaker's long lunge: the back foot plants, the coil, the drive
-pub const lunge_bridgebreaker: []const Seg = &.{
+pub const lunge_bridgebreaker: []const synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.06, .freq = 140, .freq_end = 90, .vol = 0.2, .detune = 20 },
     .{
         .wave = .noise,
@@ -282,7 +280,7 @@ pub const lunge_bridgebreaker: []const Seg = &.{
     .{ .wave = .triangle, .dur = 0.08, .freq = 380, .freq_end = 280, .vol = 0.06 },
 };
 // Wren's: its hum bent by the move (a quick rise, a doppler, a gathering)
-pub const wren_flick: []const Seg = &.{
+pub const wren_flick: []const synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.5,
@@ -297,7 +295,7 @@ pub const wren_flick: []const Seg = &.{
     },
     .{ .wave = .noise, .dur = 0.04, .freq = 9000, .vol = 0.05, .soft = 0.5 },
 };
-pub const wren_whirl: []const Seg = &.{
+pub const wren_whirl: []const synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.5,
@@ -324,7 +322,7 @@ pub const wren_whirl: []const Seg = &.{
     },
     .{ .wave = .noise, .dur = 0.05, .freq = 9000, .vol = 0.04, .soft = 0.5 },
 };
-pub const wren_late: []const Seg = &.{
+pub const wren_late: []const synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.5,
@@ -351,7 +349,7 @@ pub const wren_late: []const Seg = &.{
     },
     .{ .wave = .noise, .dur = 0.06, .freq = 9000, .vol = 0.05, .soft = 0.5 },
 };
-pub const bolt: []const Seg = &.{
+pub const bolt: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.03, .freq = 10000, .vol = 0.08, .soft = 0.6 },
     .{
         .wave = .pulse,
@@ -363,15 +361,15 @@ pub const bolt: []const Seg = &.{
         .detune = 15,
     },
 };
-pub const bolt_hit: []const Seg = &.{
+pub const bolt_hit: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.08, .freq = 8000, .freq_end = 2000, .vol = 0.14, .soft = 0.6 },
     .{ .wave = .triangle, .dur = 0.06, .freq = 600, .freq_end = 200, .vol = 0.1 },
 };
-pub const nova: []const Seg = &.{
+pub const nova: []const synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.25, .freq = 160, .freq_end = 50, .vol = 0.35, .detune = 20 },
     .{ .wave = .noise, .dur = 0.3, .freq = 3000, .freq_end = 400, .vol = 0.16, .soft = 0.4 },
 };
-pub const parry: []const Seg = &.{
+pub const parry: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.015, .freq = 12000, .vol = 0.18, .soft = 0.7 },
     .{
         .wave = .pulse,

@@ -87,7 +87,7 @@
       "id": "complexity",
       "title": "repo complexity reduction: fresh eyes write FIXMEs, then fix every one",
       "topic": "dev-loop",
-      "state": "running",
+      "state": "ready",
       "at": "2026-12-11 17:40",
       "after": [],
       "notes": [
@@ -376,11 +376,20 @@
         {
           "id": "cx-aliases",
           "title": "no top level aliases (const x = y.z), no pub re-exports off module roots",
-          "state": "running",
+          "state": "done",
           "notes": [
             "done: vectors, Mobs/Control/Strip/Shot file structs, wav begin/finish, art facade",
             "next after cx-sets, cx-skilltree: every other alias and pub re-export",
             "agent/scratch/dealias.py (code only), art_fold.py, wrap.py (long lines)"
+          ]
+        },
+        {
+          "id": "cx-import-names",
+          "title": "every import named after its file (folder prefix outside a generic name or on a clash)",
+          "state": "ready",
+          "notes": [
+            "138 found 2026-12-12: Knock = Roll.zig, Moves = Specials.zig, *_cmds, util",
+            "scan import names against file names; a layers check keeps it after"
           ]
         },
         {

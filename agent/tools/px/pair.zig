@@ -2,10 +2,10 @@
 
 const std = @import("std");
 const png = @import("png");
-const image_file = @import("image").file;
 const Ctx = @import("Ctx.zig");
 const args = @import("args.zig");
 const shell = @import("../shell.zig");
+const image = @import("image");
 
 // FIXME: a strip of equal cells is modelled three times: Strip here, churn.zig grid_frames and
 // film.zig cell(); Rect is churn.zig's Rect again: one strip and rect type the art tools share
@@ -239,7 +239,7 @@ pub fn changes(gpa: std.mem.Allocator, base: Strip, cand: Strip, allow: []const 
 
 fn load(io: std.Io, gpa: std.mem.Allocator, path: []const u8, cell: []const u8) !Strip {
     const cw, const ch = shell.size(u32, cell) catch return error.Cell;
-    const img = try image_file.read_png(io, gpa, path);
+    const img = try image.file.read_png(io, gpa, path);
     if (cw == 0 or ch == 0 or img.w < cw or img.h < ch) return error.Cell;
     return .{ .img = img, .cw = cw, .ch = ch };
 }
@@ -262,7 +262,7 @@ pub fn run_pair(io: std.Io, gpa: std.mem.Allocator, out: *std.Io.Writer, list: [
         }
         if (tabs.items.len == 0) return error.Line;
         const img = try pair(gpa, tabs.items, base);
-        try image_file.write_png(io, gpa, path, img);
+        try image.file.write_png(io, gpa, path, img);
         try out.print("wrote {s} {d}x{d}\n", .{ path, img.w, img.h });
     }
 }

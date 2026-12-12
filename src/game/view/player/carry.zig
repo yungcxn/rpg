@@ -5,6 +5,7 @@ const timings = @import("../timings.zig");
 const Sorted = @import("../Sorted.zig");
 const art_player = @import("../../art/player.zig");
 const engine = @import("engine");
+const player_look = @import("../../player/look.zig");
 
 const Pose = enum { squat, hold, walk, throw };
 const Frame = struct { pose: Pose, at: u32 };
@@ -32,10 +33,10 @@ fn frame(game: *const Game) ?Frame {
     if (game.carry.held == null) return null;
     if (game.carry.hold.lift > Carry.lift_ticks / 2) return .{ .pose = .squat, .at = 0 };
     if (p.mode == .idle) return .{ .pose = .hold, .at = 1 };
-    return .{ .pose = .walk, .at = p.frame() % @as(u32, walk_head_top.len) };
+    return .{ .pose = .walk, .at = player_look.frame(p) % @as(u32, walk_head_top.len) };
 }
 
-pub fn body(game: *const Game, me: engine.frame.Sprite) ?engine.frame.Sprite {
+pub fn body(game: *const Game, me: engine.layout.Sprite) ?engine.layout.Sprite {
     const f = frame(game) orelse return null;
     const strips = switch (f.pose) {
         .squat, .hold => art_player.lift,
@@ -48,7 +49,7 @@ pub fn body(game: *const Game, me: engine.frame.Sprite) ?engine.frame.Sprite {
 pub fn add_object(
     sorted: *Sorted,
     game: *const Game,
-    me: engine.frame.Sprite,
+    me: engine.layout.Sprite,
     feet_key: f32,
     i: usize,
 ) void {

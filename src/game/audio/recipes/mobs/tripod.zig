@@ -1,15 +1,9 @@
 //! chip recipes of the survey tripod: steps, spot, plant, whine, blink, crack
 
-const recipe = @import("../parts.zig");
+const synth = @import("synth");
+const parts = @import("../parts.zig");
 
-const with = recipe.with;
-const Seg = recipe.Seg;
-const relay = recipe.relay;
-const rest = recipe.rest;
-const ting = recipe.ting;
-const spool = recipe.spool;
-
-fn pole(comptime hz: f32, comptime rattle: f32) []const Seg {
+fn pole(comptime hz: f32, comptime rattle: f32) []const synth.Segment {
     return &.{
         .{
             .wave = .triangle,
@@ -33,9 +27,11 @@ fn pole(comptime hz: f32, comptime rattle: f32) []const Seg {
 pub const tripod_step = pole(230, 1900);
 pub const tripod_step_b = pole(205, 1720);
 
-pub const tripod_spot: []const Seg = &(relay(1400, 0.423) ++ [_]Seg{rest(0.03)} ++
-    relay(1900, 0.465) ++
-    [_]Seg{
+pub const tripod_spot: []const synth.Segment = &(parts.relay(1400, 0.423) ++ [_]synth.Segment{
+    parts.rest(0.03),
+} ++
+    parts.relay(1900, 0.465) ++
+    [_]synth.Segment{
         .{
             .wave = .triangle,
             .dur = 0.09,
@@ -57,7 +53,7 @@ pub const tripod_spot: []const Seg = &(relay(1400, 0.423) ++ [_]Seg{rest(0.03)} 
         },
     });
 
-const foot_set: Seg = .{
+const foot_set: synth.Segment = .{
     .wave = .triangle,
     .dur = 0.022,
     .freq = 170,
@@ -65,17 +61,17 @@ const foot_set: Seg = .{
     .vol = 0.2,
     .attack = 0.001,
 };
-const foot_gap: Seg = .{ .wave = .triangle, .dur = 0.02, .freq = 115, .vol = 0 };
-pub const tripod_plant: []const Seg = &.{
+const foot_gap: synth.Segment = .{ .wave = .triangle, .dur = 0.02, .freq = 115, .vol = 0 };
+pub const tripod_plant: []const synth.Segment = &.{
     foot_set,
     foot_gap,
-    with(foot_set, .{ .freq = 185, .vol = 0.17 }),
+    parts.with(foot_set, .{ .freq = 185, .vol = 0.17 }),
     foot_gap,
-    with(foot_set, .{ .freq = 160, .vol = 0.19 }),
+    parts.with(foot_set, .{ .freq = 160, .vol = 0.19 }),
     foot_gap,
     bob_ting,
 };
-const bob_ting: Seg = .{
+const bob_ting: synth.Segment = .{
     .wave = .triangle,
     .dur = 0.16,
     .freq = 2640,
@@ -86,7 +82,7 @@ const bob_ting: Seg = .{
     .vibrato = 0.004,
 };
 
-pub const tripod_tick: []const Seg = &.{
+pub const tripod_tick: []const synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.004,
@@ -110,7 +106,7 @@ pub const tripod_tick: []const Seg = &.{
 pub const tripod_whine_rise = 9.0 / 60.0;
 pub const tripod_blink = 2.0 / 60.0;
 pub const tripod_whine_last = 12.0 / 60.0;
-const whine_hum: Seg = .{
+const whine_hum: synth.Segment = .{
     .wave = .triangle,
     .dur = tripod_whine_rise,
     .freq = 220,
@@ -121,11 +117,11 @@ const whine_hum: Seg = .{
     .soft = 0.6,
     .attack = 0.01,
 };
-pub const tripod_whine: []const Seg = &[_]Seg{
+pub const tripod_whine: []const synth.Segment = &[_]synth.Segment{
     whine_hum,
     .{ .wave = .triangle, .dur = tripod_blink, .freq = 262, .vol = 0 },
     .{ .wave = .noise, .dur = 0.004, .freq = 6000, .vol = 0.25, .soft = 0.7, .attack = 0.001 },
-    with(whine_hum, .{
+    parts.with(whine_hum, .{
         .dur = tripod_whine_last - 0.004,
         .freq = 275,
         .freq_end = 345,
@@ -135,7 +131,7 @@ pub const tripod_whine: []const Seg = &[_]Seg{
     }),
 };
 
-pub const tripod_crack: []const Seg = &.{
+pub const tripod_crack: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.008, .freq = 14000, .vol = 0.42, .vol_end = 0.3, .attack = 0.0008 },
     .{
         .wave = .noise,
@@ -158,7 +154,7 @@ pub const tripod_crack: []const Seg = &.{
     .{ .wave = .triangle, .dur = 0.11, .freq = 95, .freq_end = 48, .vol = 0.3 },
 };
 
-pub const tripod_lost: []const Seg = &(relay(900, 0.24) ++ [_]Seg{
+pub const tripod_lost: []const synth.Segment = &(parts.relay(900, 0.24) ++ [_]synth.Segment{
     .{
         .wave = .triangle,
         .dur = 0.14,
@@ -169,10 +165,10 @@ pub const tripod_lost: []const Seg = &(relay(900, 0.24) ++ [_]Seg{
         .soft = 0.6,
         .attack = 0.005,
     },
-    rest(0.03),
-} ++ relay(600, 0.133));
+    parts.rest(0.03),
+} ++ parts.relay(600, 0.133));
 
-const steam: Seg = .{
+const steam: synth.Segment = .{
     .wave = .noise,
     .dur = 0.12,
     .freq = 6500,
@@ -181,16 +177,16 @@ const steam: Seg = .{
     .vol_end = 0.05,
     .soft = 0.35,
 };
-pub const tripod_cool: []const Seg = &[_]Seg{
-    with(steam, .{ .vol = 0.023, .vol_end = 0.088, .attack = 0.03 }),
-    ting(2100, 0.059),
-    with(steam, .{ .vol = 0.059, .vol_end = 0.047 }),
-    ting(1750, 0.047),
-    with(steam, .{ .dur = 0.16, .freq = 4500, .freq_end = 3000, .vol = 0.041 }),
-    ting(2450, 0.035),
+pub const tripod_cool: []const synth.Segment = &[_]synth.Segment{
+    parts.with(steam, .{ .vol = 0.023, .vol_end = 0.088, .attack = 0.03 }),
+    parts.ting(2100, 0.059),
+    parts.with(steam, .{ .vol = 0.059, .vol_end = 0.047 }),
+    parts.ting(1750, 0.047),
+    parts.with(steam, .{ .dur = 0.16, .freq = 4500, .freq_end = 3000, .vol = 0.041 }),
+    parts.ting(2450, 0.035),
     .{ .wave = .triangle, .dur = 0.07, .freq = 150, .freq_end = 105, .vol = 0.117, .detune = 1758 },
 };
-pub const tripod_wake: []const Seg = &(relay(520, 0.578) ++ [_]Seg{
+pub const tripod_wake: []const synth.Segment = &(parts.relay(520, 0.578) ++ [_]synth.Segment{
     .{
         .wave = .triangle,
         .dur = 0.07,
@@ -200,7 +196,7 @@ pub const tripod_wake: []const Seg = &(relay(520, 0.578) ++ [_]Seg{
         .detune = 1758,
         .attack = 0.004,
     },
-} ++ spool(9, 0.70, 0.78, .{ 112, 142 }, .{ 0.096, 0.289 }, 700, 0.386) ++ [_]Seg{
+} ++ parts.spool(9, 0.70, 0.78, .{ 112, 142 }, .{ 0.096, 0.289 }, 700, 0.386) ++ [_]synth.Segment{
     .{
         .wave = .triangle,
         .dur = 0.15,
@@ -223,26 +219,26 @@ pub const tripod_wake: []const Seg = &(relay(520, 0.578) ++ [_]Seg{
     },
 });
 
-fn ratchet(comptime hz: f32) [2]Seg {
+fn ratchet(comptime hz: f32) [2]synth.Segment {
     return .{
         .{ .wave = .pulse, .duty = 0.125, .dur = 0.014, .freq = hz, .vol = 0.24, .attack = 0.001 },
         .{ .wave = .pulse, .dur = 0.041, .freq = hz, .vol = 0 },
     };
 }
-pub const tripod_cock: []const Seg =
+pub const tripod_cock: []const synth.Segment =
     &(ratchet(900) ++ ratchet(1010) ++ ratchet(1130) ++ ratchet(1270));
-pub const tripod_stab: []const Seg = &.{
+pub const tripod_stab: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.05, .freq = 8000, .freq_end = 2400, .vol = 0.26, .soft = 0.6 },
     .{ .wave = .triangle, .dur = 0.035, .freq = 1800, .freq_end = 900, .vol = 0.15 },
 };
 
-fn pole_click(comptime hz: f32) [2]Seg {
+fn pole_click(comptime hz: f32) [2]synth.Segment {
     return .{
         .{ .wave = .pulse, .duty = 0.125, .dur = 0.012, .freq = hz, .vol = 0.08, .attack = 0.001 },
         .{ .wave = .pulse, .dur = 0.05, .freq = hz, .vol = 0 },
     };
 }
-const lens_power: Seg = .{
+const lens_power: synth.Segment = .{
     .wave = .pulse,
     .duty = 0.125,
     .dur = 0.15,
@@ -251,13 +247,15 @@ const lens_power: Seg = .{
     .vol = 0.045,
     .soft = 0.6,
 };
-pub const tripod_fold: []const Seg = &(pole_click(1400) ++ pole_click(1100) ++ pole_click(850) ++
-    [_]Seg{
+pub const tripod_fold: []const synth.Segment = &(pole_click(
+    1400,
+) ++ pole_click(1100) ++ pole_click(850) ++
+    [_]synth.Segment{
         .{ .wave = .triangle, .dur = 0.08, .freq = 140, .freq_end = 90, .vol = 0.13 },
         lens_power,
     });
-pub const tripod_unfold: []const Seg = &([_]Seg{
-    with(lens_power, .{
+pub const tripod_unfold: []const synth.Segment = &([_]synth.Segment{
+    parts.with(lens_power, .{
         .freq = 200,
         .freq_end = 1200,
         .vol = 0.02,
@@ -266,7 +264,7 @@ pub const tripod_unfold: []const Seg = &([_]Seg{
     }),
 } ++ pole_click(850) ++ pole_click(1100) ++ pole_click(1400));
 
-pub const tripod_death: []const Seg = &.{
+pub const tripod_death: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.01, .freq = 12500, .vol = 0.18, .attack = 0.0008 },
     .{
         .wave = .triangle,

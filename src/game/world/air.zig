@@ -1,16 +1,13 @@
 //! what the air carries near the player: leaves, seed fluff and motes, picked each tick
 
 const std = @import("std");
-const vecmath = @import("engine").vecmath;
-const wind = @import("engine").wind;
 const particles = @import("../fx/particles.zig");
 const weather = @import("weather.zig");
 const overworld = @import("overworld.zig");
 const engine = @import("engine");
-
-const Pool = particles.Pool;
-const Kind = particles.Kind;
-const tile_px = engine.frame.tile_px;
+const particle_kinds = @import("../fx/particles/kinds.zig");
+const overworld_types = @import("overworld/types.zig");
+const grid = @import("overworld/grid.zig");
 
 // the air leaves this much of the pool to what steps and hits throw
 const room = particles.max - 64;
@@ -29,9 +26,9 @@ const lean_strong_px = 2;
 const leaf_wind_share = 0.5;
 const leaf_sway = 0.05;
 // a crown's middle from its top left: the trunk's column, the trunk's foot row
-const crown_middle = [2]f32{ tile_px, 3 * tile_px };
+const crown_middle = [2]f32{ engine.layout.tile_px, 3 * engine.layout.tile_px };
 // leaf colors, late summer going on autumn: lime and sand the most, orange and rust
-const leaf_kinds = [_]Kind{
+const leaf_kinds = [_]particle_kinds.Kind{
     .leaf_lime, .leaf_lime,   .leaf_lime,   .leaf_sand, .leaf_sand,
     .leaf_sand, .leaf_orange, .leaf_orange, .leaf_rust, .leaf_rust,
 };
@@ -45,7 +42,7 @@ const lone: Crown = .{ .x = .{ 3, 29 }, .foot = .{ 56, 66 } };
 const north_rim: Crown = .{ .x = .{ 3, 29 }, .foot = .{ 62, 70 } };
 const west_rim: Crown = .{ .x = .{ 28, 42 }, .foot = .{ 58, 66 } };
 const east_rim: Crown = .{ .x = .{ -10, 4 }, .foot = .{ 58, 66 } };
-const prop_px = 2 * tile_px;
+const prop_px = 2 * engine.layout.tile_px;
 const rim_step = 2 * prop_px;
 // seed fluff over a meadow by day: about once in `fluff_every` ticks while a meadow spot is
 // within `meadow_reach`, in `fluff_box` around the player, at most `max_fluff`
@@ -90,7 +87,7 @@ pub const Now = struct {
 // side they stand on (-1..1)
 pub const Crowns = struct { around: f32 = 0, tipped: f32 = 0, side: f32 = 0 };
 
-pub fn spawn(pool: *Pool, world: *const overworld.Overworld, now: Now) Crowns {
+pub fn spawn(pool: *particles.Pool, world: *const overworld_types.Overworld, now: Now) Crowns {
     const strength = now.weather.gusts();
     pool.gusts = strength;
     const heard = crowns(pool, world, now, strength);
@@ -100,23 +97,23 @@ pub fn spawn(pool: *Pool, world: *const overworld.Overworld, now: Now) Crowns {
     if (wet or !day) return heard;
     fluff(pool, world, now, strength);
     specks(pool, world, now, strength);
-    if (now.tick % wind.wind_ticks == 0) streams(pool, world, now, strength);
+    if (now.tick % engine.wind.wind_ticks == 0) streams(pool, world, now, strength);
     return heard;
 }
 
 // the crown top at `at` just leaned a px further (the wind changes every `wind.wind_ticks`)
 fn tips(tick: u32, at: [2]f32, strength: f32) bool {
-    if (tick < wind.wind_ticks) return false;
-    const before_wind = particles.wind_at(tick - wind.wind_ticks, at, strength);
-    const before = wind.lean(before_wind, lean_gust_px, lean_strong_px);
+    if (tick < engine.wind.wind_ticks) return false;
+    const before_wind = particles.wind_at(tick - engine.wind.wind_ticks, at, strength);
+    const before = engine.wind.lean(before_wind, lean_gust_px, lean_strong_px);
     const now_wind = particles.wind_at(tick, at, strength);
-    return @abs(wind.lean(now_wind, lean_gust_px, lean_strong_px)) > @abs(before);
+    return @abs(engine.wind.lean(now_wind, lean_gust_px, lean_strong_px)) > @abs(before);
 }
 
 // what the wind blows at `at` just picked up to `stream_speed`
 fn picks_up(tick: u32, at: [2]f32, strength: f32) bool {
-    if (tick < wind.wind_ticks) return false;
-    const before = @abs(particles.blown(tick - wind.wind_ticks, at, strength));
+    if (tick < engine.wind.wind_ticks) return false;
+    const before = @abs(particles.blown(tick - engine.wind.wind_ticks, at, strength));
     return before < stream_speed and @abs(particles.blown(tick, at, strength)) >= stream_speed;
 }
 
@@ -124,9 +121,9 @@ fn close_by(a: [2]f32, b: [2]f32, box: [2]f32) bool {
     return @abs(a[0] - b[0]) < box[0] and @abs(a[1] - b[1]) < box[1];
 }
 
-const map = [2]f32{ overworld.w * tile_px, overworld.h * tile_px };
+const map = [2]f32{ grid.w * engine.layout.tile_px, grid.h * engine.layout.tile_px };
 
-fn crown_leaf(kind: Kind) bool {
+fn crown_leaf(kind: particle_kinds.Kind) bool {
     return switch (kind) {
         .leaf_lime, .leaf_sand, .leaf_orange, .leaf_rust => true,
         else => false,
@@ -135,9 +132,14 @@ fn crown_leaf(kind: Kind) bool {
 
 // the crowns in reach: heard every tick; on a change of the wind the ones it tips, which
 // shed leaves while the pool has room for them
-fn crowns(pool: *Pool, world: *const overworld.Overworld, now: Now, strength: f32) Crowns {
+fn crowns(
+    pool: *particles.Pool,
+    world: *const overworld_types.Overworld,
+    now: Now,
+    strength: f32,
+) Crowns {
     var heard: Crowns = .{};
-    const step = now.tick % wind.wind_ticks == 0;
+    const step = now.tick % engine.wind.wind_ticks == 0;
     var leaves: usize = 0;
     for (pool.kind[0..pool.n]) |kind| leaves += @intFromBool(crown_leaf(kind));
     const sheds = step and pool.n < room and leaves < max_leaves;
@@ -145,7 +147,7 @@ fn crowns(pool: *Pool, world: *const overworld.Overworld, now: Now, strength: f3
     for (world.trees) |top_left| crown(pool, &heard, walk, top_left, lone);
 
     const listener = now.at;
-    const band: f32 = overworld.forest_band * tile_px;
+    const band: f32 = grid.forest_band * engine.layout.tile_px;
     var rim_x = @floor((listener[0] - crown_reach[0]) / rim_step) * rim_step;
     while (rim_x < listener[0] + crown_reach[0]) : (rim_x += rim_step) {
         if (rim_x < band or rim_x + prop_px > map[0] - band) continue;
@@ -166,12 +168,12 @@ const Walk = struct { now: Now, strength: f32, step: bool, sheds: bool };
 
 // a crown with its top left at `top_left`: heard by how close it is; when the wind tips it,
 // it lets go of a leaf or two
-fn crown(pool: *Pool, heard: *Crowns, walk: Walk, top_left: [2]f32, shape: Crown) void {
+fn crown(pool: *particles.Pool, heard: *Crowns, walk: Walk, top_left: [2]f32, shape: Crown) void {
     const middle = [2]f32{ top_left[0] + crown_middle[0], top_left[1] + crown_middle[1] };
     if (!close_by(middle, walk.now.at, crown_reach)) return;
 
     const offset = [2]f32{ middle[0] - walk.now.at[0], middle[1] - walk.now.at[1] };
-    const distance = vecmath.len(offset);
+    const distance = engine.vecmath.len(offset);
     const away = std.math.clamp(1 - distance / heard_px, 0, 1);
     const near = away * away;
     heard.around += near;
@@ -183,7 +185,7 @@ fn crown(pool: *Pool, heard: *Crowns, walk: Walk, top_left: [2]f32, shape: Crown
     if (walk.sheds) shed(pool, walk.now, walk.strength, top_left, shape);
 }
 
-fn shed(pool: *Pool, now: Now, strength: f32, top_left: [2]f32, shape: Crown) void {
+fn shed(pool: *particles.Pool, now: Now, strength: f32, top_left: [2]f32, shape: Crown) void {
     const count: u32 = @intFromFloat(pool.range(shed_least, shed_most * strength));
     for (0..count) |_| {
         const dx = pool.range(shape.x[0], shape.x[1]);
@@ -197,21 +199,26 @@ fn shed(pool: *Pool, now: Now, strength: f32, top_left: [2]f32, shape: Crown) vo
 }
 
 // open ground: in the map, nothing standing there, clear of the forest band
-fn open(world: *const overworld.Overworld, at: [2]f32) bool {
+fn open(world: *const overworld_types.Overworld, at: [2]f32) bool {
     if (at[0] < 0 or at[1] < 0 or at[0] >= map[0] or at[1] >= map[1]) return false;
-    const tile_x: usize = @intFromFloat(at[0] / tile_px);
-    const tile_y: usize = @intFromFloat(at[1] / tile_px);
-    const index = tile_y * overworld.w + tile_x;
+    const tile_x: usize = @intFromFloat(at[0] / engine.layout.tile_px);
+    const tile_y: usize = @intFromFloat(at[1] / engine.layout.tile_px);
+    const index = tile_y * grid.w + tile_x;
     return !world.solid[index] and
-        world.near[index][@backingInt(overworld.Place.forest)] >= open_tiles;
+        world.near[index][@backingInt(overworld_types.Place.forest)] >= open_tiles;
 }
 
-fn in_view(pool: *Pool, center: [2]f32, half: [2]f32) [2]f32 {
+fn in_view(pool: *particles.Pool, center: [2]f32, half: [2]f32) [2]f32 {
     const dx = pool.range(-half[0], half[0]);
     return .{ center[0] + dx, center[1] + pool.range(-half[1], half[1]) };
 }
 
-fn fluff(pool: *Pool, world: *const overworld.Overworld, now: Now, strength: f32) void {
+fn fluff(
+    pool: *particles.Pool,
+    world: *const overworld_types.Overworld,
+    now: Now,
+    strength: f32,
+) void {
     if (pool.count(.mote) >= max_fluff) return;
     const meadow = for (world.fireflies) |spot| {
         if (close_by(spot, now.at, meadow_reach)) break true;
@@ -222,7 +229,12 @@ fn fluff(pool: *Pool, world: *const overworld.Overworld, now: Now, strength: f32
     pool.emit(.mote, at, pool.range(5, 14), .{ drift[0], drift[1], pool.range(-0.02, 0.02) });
 }
 
-fn specks(pool: *Pool, world: *const overworld.Overworld, now: Now, strength: f32) void {
+fn specks(
+    pool: *particles.Pool,
+    world: *const overworld_types.Overworld,
+    now: Now,
+    strength: f32,
+) void {
     const every: u32 = if (now.weather.of(.fog) > fog_dense) 2 * speck_every else speck_every;
     if (!pool.chance(every) or pool.count(.speck) >= max_specks) return;
     const at = in_view(pool, now.at, view_half);
@@ -232,7 +244,12 @@ fn specks(pool: *Pool, world: *const overworld.Overworld, now: Now, strength: f3
     pool.emit(.speck, at, height, .{ drift, pool.range(-0.02, 0.02), pool.range(-0.01, 0.015) });
 }
 
-fn streams(pool: *Pool, world: *const overworld.Overworld, now: Now, strength: f32) void {
+fn streams(
+    pool: *particles.Pool,
+    world: *const overworld_types.Overworld,
+    now: Now,
+    strength: f32,
+) void {
     const spots: usize = @intFromFloat(stream_spots + windy_spots * now.weather.of(.windy));
     for (0..spots) |_| {
         const head = in_view(pool, now.at, view_half);
@@ -263,9 +280,9 @@ fn streams(pool: *Pool, world: *const overworld.Overworld, now: Now, strength: f
 const Seen = struct { leaves: usize = 0, specks: usize = 0, fluff: usize = 0, burst: usize = 0 };
 
 fn seen(tile: [2]f32, hour: f32, wx: weather.State, ticks: u32) Seen {
-    var pool: Pool = .{};
+    var pool: particles.Pool = .{};
     var out: Seen = .{};
-    const at = [2]f32{ tile[0] * tile_px, tile[1] * tile_px };
+    const at = [2]f32{ tile[0] * engine.layout.tile_px, tile[1] * engine.layout.tile_px };
     for (0..ticks) |i| {
         const tick: u32 = @intCast(i);
         pool.seed(tick);

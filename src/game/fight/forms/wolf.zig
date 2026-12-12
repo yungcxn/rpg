@@ -1,11 +1,10 @@
 //! the wolf's moves: claws, the pounce and the howl
 
 const combat = @import("../combat.zig");
-const Spec = combat.Spec;
 
 // the werewolf's howl: mobs around it stagger (it breaks a grazer's bar); it costs wolf
 // time, no mana
-pub const howl: Spec = .{
+pub const howl: combat.Spec = .{
     .windup = 10,
     .active = 4,
     .recover = 24,

@@ -1,36 +1,35 @@
 //! px turn, rot and outline: grid turns, rotsprite and outline commands
 
 const std = @import("std");
-const cli = @import("art").cli;
-const Grid = @import("art").Grid;
 const palette = @import("palette");
 const Ctx = @import("Ctx.zig");
+const art = @import("art");
 
 pub fn turn_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     if (words.len != 2) return error.Usage;
-    const t = try cli.choice(Grid.Turn, words[1]);
-    try Grid.print(out, try Grid.turned(ctx.arena, try ctx.grid_file(words[0]), t));
+    const t = try art.cli.choice(art.Grid.Turn, words[1]);
+    try art.Grid.print(out, try art.Grid.turned(ctx.arena, try ctx.grid_file(words[0]), t));
 }
 
 pub fn rot_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     if (words.len != 2 and words.len != 4) return error.Usage;
     const grid = try ctx.grid_file(words[0]);
-    const deg = try cli.float(f32, words[1]);
+    const deg = try art.cli.float(f32, words[1]);
     const center_x: f32 = @as(f32, @floatFromInt(grid.w)) / 2;
     const center_y: f32 = @as(f32, @floatFromInt(grid.h)) / 2;
-    const pivot_x = if (words.len == 4) try cli.float(f32, words[2]) else center_x;
-    const pivot_y = if (words.len == 4) try cli.float(f32, words[3]) else center_y;
-    try Grid.print(out, try rotate(ctx.arena, grid, deg, pivot_x, pivot_y));
+    const pivot_x = if (words.len == 4) try art.cli.float(f32, words[2]) else center_x;
+    const pivot_y = if (words.len == 4) try art.cli.float(f32, words[3]) else center_y;
+    try art.Grid.print(out, try rotate(ctx.arena, grid, deg, pivot_x, pivot_y));
 }
 
 pub fn outline_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     if (words.len < 1) return error.Usage;
     const grid = try ctx.grid_file(words[0]);
     const selective = words.len > 1 and std.mem.eql(u8, words[1], "selective");
-    try Grid.print(out, try outline(ctx.arena, grid, selective));
+    try art.Grid.print(out, try outline(ctx.arena, grid, selective));
 }
 
-fn scale2x(gpa: std.mem.Allocator, grid: Grid) !Grid {
+fn scale2x(gpa: std.mem.Allocator, grid: art.Grid) !art.Grid {
     const width = grid.w * 2;
     const height = grid.h * 2;
     const out = try gpa.alloc(u8, width * height);
@@ -55,7 +54,13 @@ fn scale2x(gpa: std.mem.Allocator, grid: Grid) !Grid {
 
 const up_steps = 3;
 
-pub fn rotate(gpa: std.mem.Allocator, grid: Grid, deg: f32, pivot_x: f32, pivot_y: f32) !Grid {
+pub fn rotate(
+    gpa: std.mem.Allocator,
+    grid: art.Grid,
+    deg: f32,
+    pivot_x: f32,
+    pivot_y: f32,
+) !art.Grid {
     var big = grid;
     var owned: ?[]u8 = null;
     for (0..up_steps) |_| {
@@ -86,7 +91,7 @@ pub fn rotate(gpa: std.mem.Allocator, grid: Grid, deg: f32, pivot_x: f32, pivot_
 
 const ink = 1;
 
-pub fn outline(gpa: std.mem.Allocator, grid: Grid, selective: bool) !Grid {
+pub fn outline(gpa: std.mem.Allocator, grid: art.Grid, selective: bool) !art.Grid {
     const out = try gpa.dupe(u8, grid.px);
     for (0..grid.h) |y| for (0..grid.w) |x| {
         if (grid.px[y * grid.w + x] != 0) continue;
@@ -122,7 +127,7 @@ test "rotate by 0 is the identity, by 90 a quarter turn" {
         0, 5, 5, 0,
         0, 0, 0, 0,
     };
-    const g: Grid = .{ .w = 4, .h = 4, .px = &px };
+    const g: art.Grid = .{ .w = 4, .h = 4, .px = &px };
     const same = try rotate(gpa, g, 0, 2, 2);
     defer gpa.free(same.px);
     try std.testing.expectEqualSlices(u8, &px, same.px);
@@ -140,7 +145,7 @@ test "outline wraps the art, selective lightens the lit side" {
         0, 9, 0,
         0, 0, 0,
     };
-    const g: Grid = .{ .w = 3, .h = 3, .px = &px };
+    const g: art.Grid = .{ .w = 3, .h = 3, .px = &px };
     const hard = try outline(gpa, g, false);
     defer gpa.free(hard.px);
     try std.testing.expectEqualSlices(u8, &.{ 0, 1, 0, 1, 9, 1, 0, 1, 0 }, hard.px);

@@ -4,21 +4,19 @@ const std = @import("std");
 const t = std.testing;
 const Clouds = @import("Clouds.zig");
 const grid = @import("overworld/grid.zig");
+const engine = @import("engine");
 
-const Lanes = Clouds.Lanes;
-const w = Clouds.w;
-const h = Clouds.h;
-const no_cover: grid.Solid = @splat(false);
+const no_cover: grid.Tiles.Solid = @splat(false);
 const no_bodies: Clouds.Bodies = .empty;
 
 test "a share never takes more than there is: every density, share and draw (walked whole)" {
     for (0..Clouds.most + 1) |x| for (0..257) |k| for (0..256) |r| {
-        const lanes: Lanes = @splat(@intCast(x));
+        const lanes: Clouds.Lanes = @splat(@intCast(x));
         const got = Clouds.share(lanes, @splat(@intCast(k)), @intCast(r));
         try t.expect(@reduce(.And, got <= lanes));
     };
     for (0..Clouds.most + 1) |x| for (0..2) |odd| {
-        const lanes: Lanes = @splat(@intCast(x));
+        const lanes: Clouds.Lanes = @splat(@intCast(x));
         try t.expect(@reduce(.And, Clouds.half(lanes, @intCast(odd)) <= lanes));
     };
 }
@@ -26,7 +24,7 @@ test "a share never takes more than there is: every density, share and draw (wal
 test "a split keeps every kind's mass: its five parts add up to at most what came in" {
     for (0..Clouds.most + 1) |d| for (0..256) |carry| for (0..64) |draw| {
         const r: u32 = @truncate(draw *% 0x4F1BBCDD);
-        var lanes: Lanes = @splat(0);
+        var lanes: Clouds.Lanes = @splat(0);
         inline for (0..Clouds.kinds) |k| lanes[k] = @intCast(d);
         const s = Clouds.split(lanes, @intCast(carry), r);
         const out = s.stay + s.west + s.east + s.north + s.south;
@@ -34,7 +32,9 @@ test "a split keeps every kind's mass: its five parts add up to at most what cam
             try t.expect(out[k] <= lanes[k]);
             if (k >= Clouds.kinds) try t.expectEqual(@as(u16, 0), out[k]);
         }
-        if (carry == 0) try t.expect(@reduce(.And, s.west <= s.east + @as(Lanes, @splat(1))));
+        if (carry == 0) try t.expect(
+            @reduce(.And, s.west <= s.east + @as(Clouds.Lanes, @splat(1))),
+        );
     };
 }
 
@@ -50,7 +50,7 @@ fn mid_of(tx: usize, ty: usize) [2]f32 {
     return .{ @as(f32, @floatFromInt(tx)) * 16 + 8, @as(f32, @floatFromInt(ty)) * 16 + 8 };
 }
 
-const Fill = struct { cover: grid.Solid, bodies: Clouds.Bodies, clouds: Clouds };
+const Fill = struct { cover: grid.Tiles.Solid, bodies: Clouds.Bodies, clouds: Clouds };
 
 fn random_fill(seed: u64, cover_share: u8, body_share: u8, busy_share: u8) Fill {
     var prng = std.Random.DefaultPrng.init(seed);
@@ -60,7 +60,7 @@ fn random_fill(seed: u64, cover_share: u8, body_share: u8, busy_share: u8) Fill 
         f.cover[i] = rand.int(u8) < cover_share;
         if (rand.int(u8) < body_share) f.bodies.set(i);
         if (f.cover[i] or rand.int(u8) >= busy_share) continue;
-        var lanes: Lanes = @splat(0);
+        var lanes: Clouds.Lanes = @splat(0);
         inline for (0..Clouds.kinds) |k| lanes[k] = rand.uintAtMost(u16, Clouds.most);
         f.clouds.cells[i] = Clouds.pack(lanes);
     }
@@ -72,7 +72,7 @@ fn expect_step_holds(f: *Fill, tick: u32, strength: f32) !void {
     f.clouds.step(.{
         .tick = tick,
         .strength = strength,
-        .at = mid_of(w / 2, h / 2),
+        .at = mid_of(grid.w / 2, grid.h / 2),
         .cover = &f.cover,
         .bodies = &f.bodies,
     });
@@ -97,10 +97,10 @@ test "fuzz: a step never makes mass, never fills cover, never touches the free s
                 smith.value(u8),
             );
             const strength = 1 + @as(f32, @floatFromInt(smith.valueRangeAtMost(u8, 0, 10))) / 10;
-            var tick = smith.value(u32) / Clouds.step_ticks * Clouds.step_ticks;
+            var tick = smith.value(u32) / engine.wind.wind_ticks * engine.wind.wind_ticks;
             while (!smith.eosWeightedSimple(3, 1)) {
                 try expect_step_holds(&f, tick, strength);
-                tick +%= Clouds.step_ticks;
+                tick +%= engine.wind.wind_ticks;
             }
         }
     }.one, .{});
@@ -110,7 +110,7 @@ test "property: random grids over a minute of steps, calm and windy, never gain 
     for (0..6) |seed| {
         var f = random_fill(seed, 30, 10, 80);
         const strength: f32 = if (seed % 2 == 0) 1 else 2;
-        var tick: u32 = @intCast(seed * 977 * Clouds.step_ticks);
+        var tick: u32 = @intCast(seed * 977 * engine.wind.wind_ticks);
         for (0..600) |_| {
             try expect_step_holds(&f, tick, strength);
             tick += 1;
@@ -127,12 +127,12 @@ fn weigh(d: *const Clouds, kind: Clouds.Kind) Spot {
     for (d.cells, 0..) |c, i| {
         const v = Clouds.density(c, kind);
         mass += v;
-        x_sum += @as(f32, @floatFromInt(v)) * @as(f32, @floatFromInt(i % w));
+        x_sum += @as(f32, @floatFromInt(v)) * @as(f32, @floatFromInt(i % grid.w));
     }
     return .{ .mass = mass, .x = if (mass > 0) x_sum / @as(f32, @floatFromInt(mass)) else 0 };
 }
 
-fn puff(d: *Clouds, cover: *const grid.Solid, kind: Clouds.Kind, tx: usize, ty: usize) void {
+fn puff(d: *Clouds, cover: *const grid.Tiles.Solid, kind: Clouds.Kind, tx: usize, ty: usize) void {
     for (0..3) |dy| for (0..3) |dx| d.add(cover, kind, mid_of(tx + dx, ty + dy - 1), Clouds.most);
 }
 
@@ -155,7 +155,7 @@ test "the wind carries a puff west, a windy spell far, a calm day holds it near;
     var calm_far: f32 = 0;
     var windy_far: f32 = 0;
     for (0..8) |k| {
-        const start: u32 = @intCast(k * 7919 * Clouds.step_ticks);
+        const start: u32 = @intCast(k * 7919 * engine.wind.wind_ticks);
         const calm = carried(start, 1, 5);
         const windy = carried(start, 2, 5);
         try t.expect(calm[1].x <= calm[0].x + 0.5 and windy[1].x <= windy[0].x + 0.5);
@@ -184,7 +184,7 @@ test "every kind thins away to nothing when nothing feeds it" {
 
 // a source feeding smoke at a tile for `secs` in a windy spell, then what reached `probe`
 fn fed(
-    cover: *const grid.Solid,
+    cover: *const grid.Tiles.Solid,
     bodies: *const Clouds.Bodies,
     source: [2]usize,
     probe: [2]usize,
@@ -193,7 +193,12 @@ fn fed(
     var reached: u32 = 0;
     for (0..20 * 60) |i| {
         const tick: u32 = @intCast(i);
-        if (tick % Clouds.step_ticks == 0) d.add(cover, .smoke, mid_of(source[0], source[1]), 6);
+        if (tick % engine.wind.wind_ticks == 0) d.add(
+            cover,
+            .smoke,
+            mid_of(source[0], source[1]),
+            6,
+        );
         d.step(.{
             .tick = tick,
             .strength = 2,

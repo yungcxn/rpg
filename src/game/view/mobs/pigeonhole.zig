@@ -6,7 +6,6 @@ const timings = @import("../timings.zig");
 const Grip = @import("../../Game/fight/Grip.zig");
 const art_pigeonhole = @import("../../art/mobs/pigeonhole.zig");
 const engine = @import("engine");
-const tile_px = engine.frame.tile_px;
 
 const catch_ticks = 6;
 const shake_ticks = 2;
@@ -33,7 +32,7 @@ fn body_rows(strips: engine.Strip.Strips) engine.Strip.Strips {
     return out;
 }
 
-pub fn sprite(game: *const Game, i: usize) engine.frame.Sprite {
+pub fn sprite(game: *const Game, i: usize) engine.layout.Sprite {
     const p = art_pigeonhole;
     const mobs = &game.mobs;
     const dir = engine.Strip.facing(mobs.face[i]);
@@ -54,8 +53,8 @@ pub fn sprite(game: *const Game, i: usize) engine.frame.Sprite {
     const nudge: f32 = if (shaking) 1 else 0;
     const tiles_w: f32 = @floatFromInt(anim.w);
     const tiles_h: f32 = @floatFromInt(anim.h);
-    const x = mobs.pos[i][0] + mobs.row(i).size / 2 - tiles_w * tile_px / 2 + nudge;
-    const y = mobs.pos[i][1] + mobs.row(i).size - tiles_h * tile_px;
+    const x = mobs.pos[i][0] + mobs.row(i).size / 2 - tiles_w * engine.layout.tile_px / 2 + nudge;
+    const y = mobs.pos[i][1] + mobs.row(i).size - tiles_h * engine.layout.tile_px;
     const cell = anim.cell(frame);
     return engine.cell.feet_up(engine.cell.sprite(x, y, cell, anim.w, anim.h), p.feet_up);
 }

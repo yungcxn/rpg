@@ -67,7 +67,7 @@ fn key_w(name: []const u8) u16 {
 }
 
 pub fn caps(
-    out: []engine.frame.Sprite,
+    out: []engine.layout.Sprite,
     e: controls.Entry,
     ctx: pad.Context,
     glyphs: bool,
@@ -88,7 +88,7 @@ pub fn caps(
     return n;
 }
 
-fn keycaps(out: []engine.frame.Sprite, keys: []const []const u8, x0: f32, y: f32) usize {
+fn keycaps(out: []engine.layout.Sprite, keys: []const []const u8, x0: f32, y: f32) usize {
     var n: usize = 0;
     var x = x0;
     for (keys) |k| {

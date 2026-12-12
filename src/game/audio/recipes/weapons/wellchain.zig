@@ -1,12 +1,10 @@
 //! chip recipes of the Well Chain: air cut by a heavy head, links rattling, iron meeting iron
 
-const recipe = @import("../parts.zig");
-
-const Seg = recipe.Seg;
-const tremolo = recipe.tremolo;
+const synth = @import("synth");
+const parts = @import("../parts.zig");
 
 // the links run through the hand: a bright noise band the tremolo chops into a rattle
-fn rattle(comptime dur: f32, comptime vol: f32, comptime vol_end: f32) Seg {
+fn rattle(comptime dur: f32, comptime vol: f32, comptime vol_end: f32) synth.Segment {
     return .{
         .wave = .noise,
         .dur = dur,
@@ -19,7 +17,7 @@ fn rattle(comptime dur: f32, comptime vol: f32, comptime vol_end: f32) Seg {
 }
 
 // the lash: a low heavy whoosh as the head comes round, the links rattling after it
-pub const wellchain_lash: []const Seg = &([_]Seg{
+pub const wellchain_lash: []const synth.Segment = &([_]synth.Segment{
     .{
         .wave = .noise,
         .dur = 0.06,
@@ -30,10 +28,10 @@ pub const wellchain_lash: []const Seg = &([_]Seg{
         .soft = 0.35,
     },
     .{ .wave = .noise, .dur = 0.08, .freq = 2600, .freq_end = 1200, .vol = 0.17, .soft = 0.3 },
-} ++ tremolo(rattle(0.12, 0.08, 0.01), 34, 0.8));
+} ++ parts.tremolo(rattle(0.12, 0.08, 0.01), 34, 0.8));
 
 // the back lash: the same whoosh a fifth lower, coming back across
-pub const wellchain_back: []const Seg = &([_]Seg{
+pub const wellchain_back: []const synth.Segment = &([_]synth.Segment{
     .{
         .wave = .noise,
         .dur = 0.06,
@@ -44,10 +42,10 @@ pub const wellchain_back: []const Seg = &([_]Seg{
         .soft = 0.3,
     },
     .{ .wave = .noise, .dur = 0.08, .freq = 1800, .freq_end = 850, .vol = 0.17, .soft = 0.28 },
-} ++ tremolo(rattle(0.1, 0.07, 0.01), 30, 0.8));
+} ++ parts.tremolo(rattle(0.1, 0.07, 0.01), 30, 0.8));
 
 // a turn of the whirl: the head swinging past the ear, rising and falling once
-pub const wellchain_whirl: []const Seg = &.{
+pub const wellchain_whirl: []const synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.08,
@@ -71,7 +69,7 @@ pub const wellchain_whirl: []const Seg = &.{
 };
 
 // the cast: a short throw, then the chain paying out link by link, slowing as it runs out
-pub const wellchain_cast: []const Seg = &([_]Seg{
+pub const wellchain_cast: []const synth.Segment = &([_]synth.Segment{
     .{
         .wave = .noise,
         .dur = 0.04,
@@ -81,25 +79,29 @@ pub const wellchain_cast: []const Seg = &([_]Seg{
         .vol_end = 0.15,
         .soft = 0.45,
     },
-} ++ tremolo(rattle(0.1, 0.12, 0.08), 45, 0.85) ++
-    tremolo(rattle(0.14, 0.08, 0.01), 28, 0.85));
+} ++ parts.tremolo(rattle(0.1, 0.12, 0.08), 45, 0.85) ++
+    parts.tremolo(rattle(0.14, 0.08, 0.01), 28, 0.85));
 
 // the reel: drawn in hand over hand, three hauls of rattling links
-pub const wellchain_reel: []const Seg = &(tremolo(rattle(0.07, 0.1, 0.04), 40, 0.8) ++
-    [_]Seg{.{ .wave = .noise, .dur = 0.04, .freq = 3000, .vol = 0, .soft = 0.5 }} ++
-    tremolo(rattle(0.07, 0.1, 0.04), 40, 0.8) ++
-    [_]Seg{.{ .wave = .noise, .dur = 0.04, .freq = 3000, .vol = 0, .soft = 0.5 }} ++
-    tremolo(rattle(0.08, 0.09, 0.01), 36, 0.8));
+pub const wellchain_reel: []const synth.Segment = &(parts.tremolo(
+    rattle(0.07, 0.1, 0.04),
+    40,
+    0.8,
+) ++
+    [_]synth.Segment{.{ .wave = .noise, .dur = 0.04, .freq = 3000, .vol = 0, .soft = 0.5 }} ++
+    parts.tremolo(rattle(0.07, 0.1, 0.04), 40, 0.8) ++
+    [_]synth.Segment{.{ .wave = .noise, .dur = 0.04, .freq = 3000, .vol = 0, .soft = 0.5 }} ++
+    parts.tremolo(rattle(0.08, 0.09, 0.01), 36, 0.8));
 
 // the slam lets go: the charge already holds the head up, so its release is the chain snapping
 // over the top, a short whip crack the landing thump follows at once
-pub const wellchain_slam: []const Seg = &.{
+pub const wellchain_slam: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.02, .freq = 2500, .freq_end = 9000, .vol = 0.06, .vol_end = 0.2 },
     .{ .wave = .noise, .dur = 0.04, .freq = 9000, .freq_end = 4000, .vol = 0.2, .soft = 0.6 },
 };
 
 // the slam lands: the head drives into the ground, a deep thump, the chain crashing down after
-pub const wellchain_slam_land: []const Seg = &([_]Seg{
+pub const wellchain_slam_land: []const synth.Segment = &([_]synth.Segment{
     .{ .wave = .noise, .dur = 0.015, .freq = 3500, .freq_end = 1200, .vol = 0.3, .soft = 0.4 },
     .{
         .wave = .triangle,
@@ -111,10 +113,10 @@ pub const wellchain_slam_land: []const Seg = &([_]Seg{
         .detune = 30,
         .attack = 0.004,
     },
-} ++ tremolo(rattle(0.16, 0.1, 0.01), 32, 0.85));
+} ++ parts.tremolo(rattle(0.16, 0.1, 0.01), 32, 0.85));
 
 // the hook takes hold: a hard bite of iron and the chain snapping taut with a short ring
-pub const wellchain_hook: []const Seg = &.{
+pub const wellchain_hook: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.012, .freq = 8000, .vol = 0.22, .soft = 0.6 },
     .{
         .wave = .pulse,
@@ -139,7 +141,7 @@ pub const wellchain_hook: []const Seg = &.{
 };
 
 // the leap rides the chain: a rush of air rising, the links singing taut
-pub const wellchain_leap: []const Seg = &.{
+pub const wellchain_leap: []const synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.14,
@@ -163,7 +165,7 @@ pub const wellchain_leap: []const Seg = &.{
 };
 
 // a head landing on a mob: a heavy iron clank, the links slapping after it
-pub const wellchain_hit: []const Seg = &([_]Seg{
+pub const wellchain_hit: []const synth.Segment = &([_]synth.Segment{
     .{ .wave = .noise, .dur = 0.012, .freq = 6000, .freq_end = 2500, .vol = 0.24, .soft = 0.5 },
     .{
         .wave = .pulse,
@@ -176,10 +178,10 @@ pub const wellchain_hit: []const Seg = &([_]Seg{
         .attack = 0.002,
     },
     .{ .wave = .triangle, .dur = 0.06, .freq = 140, .freq_end = 90, .vol = 0.14 },
-} ++ tremolo(rattle(0.08, 0.06, 0.01), 30, 0.8));
+} ++ parts.tremolo(rattle(0.08, 0.06, 0.01), 30, 0.8));
 
 // a blow a guard turns: the head glancing off iron, a bright ring that dies quick
-pub const wellchain_clink: []const Seg = &.{
+pub const wellchain_clink: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.01, .freq = 8500, .vol = 0.14, .soft = 0.6 },
     .{
         .wave = .pulse,

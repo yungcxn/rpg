@@ -4,11 +4,9 @@ const std = @import("std");
 const synth = @import("synth");
 const Rng = @import("../../Rng.zig");
 
-const rate = synth.rate;
-const block_frames = @import("../Mixer.zig").block_frames;
 pub const voices = 12;
 const pan_split = @import("../pan.zig");
-const side = pan_split.side;
+const Mixer = @import("../Mixer.zig");
 const one = 32767;
 // samples every note fades out over at its end (against clicks), a power of two
 const release_bits = 7;
@@ -88,17 +86,17 @@ const dull = blk: {
     var t: [16]u16 = undefined;
     for (&t, 0..) |*k, i| {
         const hz = near_hz * std.math.pow(f32, far_hz / near_hz, @as(f32, i) / 15);
-        k.* = @intFromFloat(@round((1 - @exp(-std.math.tau * hz / rate)) * 256));
+        k.* = @intFromFloat(@round((1 - @exp(-std.math.tau * hz / synth.rate)) * 256));
     }
     break :blk t;
 };
 
 fn inc_of(hz: u32) u32 {
-    return @intCast((@as(u64, @min(hz, rate - 1)) << 32) / rate);
+    return @intCast((@as(u64, @min(hz, synth.rate - 1)) << 32) / synth.rate);
 }
 
 fn samples_of(ms: u32) u32 {
-    return ms * rate / 1000;
+    return ms * synth.rate / 1000;
 }
 
 pub const Voice = struct {
@@ -195,15 +193,15 @@ pub const Voice = struct {
         v.inc = inc_of(from);
         const sweep = @as(i64, inc_of(to)) - v.inc;
         v.step = @intCast(@divTrunc(sweep, @as(i64, v.left)));
-        v.lfo_inc = @intCast(@as(u32, n.lfo) * 65536 / rate);
+        v.lfo_inc = @intCast(@as(u32, n.lfo) * 65536 / synth.rate);
         v.amp = 0;
         v.rise = @divTrunc(one, @as(i32, @intCast(@max(samples_of(n.attack), 1))));
         v.fall = if (n.decay == 0) 0 else @intCast(65536 / @max(samples_of(n.decay), 1));
         v.lp = 0;
         const vol: i32 = @intCast(@as(u32, v.now.level) * n.level / 255 * v.gain / 255);
         const shares = pan_split.sides(v.pan);
-        for (&v.dry, shares) |*d, s| d.* = @divTrunc(vol * s * v.dry_share, side);
-        v.send = @divTrunc(vol * (shares[0] + shares[1]) * (256 - v.dry_share), 2 * side);
+        for (&v.dry, shares) |*d, s| d.* = @divTrunc(vol * s * v.dry_share, pan_split.side);
+        v.send = @divTrunc(vol * (shares[0] + shares[1]) * (256 - v.dry_share), 2 * pan_split.side);
     }
 
     // the next note or silence; false when the call and its answers are over
@@ -241,10 +239,10 @@ pub const Voice = struct {
         v.answers -= 1;
         const first = v.first.?;
         v.now = if (v.now == first) first.mate orelse first else first;
-        const spread: i32 = side / 4;
+        const spread: i32 = pan_split.side / 4;
         const jitter = @as(i32, @intCast(v.rng.next() % (2 * spread + 1))) - spread;
         const mirrored = -@as(i32, v.pan) + jitter;
-        v.pan = @intCast(std.math.clamp(mirrored, -side, side));
+        v.pan = @intCast(std.math.clamp(mirrored, -pan_split.side, pan_split.side));
         v.gap = samples_of(answer_ms[0] + v.rng.next() % (answer_ms[1] - answer_ms[0]));
         v.begin();
         return true;
@@ -322,8 +320,8 @@ fn solo(e: Event, dry: []i32, send: []i32) usize {
     var v: Voice = .{};
     v.start(e);
     var at: usize = 0;
-    while (v.first != null and at + block_frames <= send.len) : (at += block_frames) {
-        v.add(dry[2 * at ..][0 .. 2 * block_frames], send[at..][0..block_frames]);
+    while (v.first != null and at + Mixer.block_frames <= send.len) : (at += Mixer.block_frames) {
+        v.add(dry[2 * at ..][0 .. 2 * Mixer.block_frames], send[at..][0..Mixer.block_frames]);
     }
     return at;
 }
@@ -352,12 +350,12 @@ const two_notes: Call = .{
 
 test "a call plays and frees its voice; a seed is one singer, another seed another" {
     const t = std.testing;
-    var a: [2 * rate]i32 = @splat(0);
-    var b: [2 * rate]i32 = @splat(0);
-    var c: [2 * rate]i32 = @splat(0);
-    var send: [rate]i32 = @splat(0);
+    var a: [2 * synth.rate]i32 = @splat(0);
+    var b: [2 * synth.rate]i32 = @splat(0);
+    var c: [2 * synth.rate]i32 = @splat(0);
+    var send: [synth.rate]i32 = @splat(0);
     const e: Event = .{ .call = &two_notes, .seed = 5, .gain = 255, .pan = 0 };
-    try t.expect(solo(e, &a, &send) < rate / 2);
+    try t.expect(solo(e, &a, &send) < synth.rate / 2);
     _ = solo(e, &b, &send);
     try t.expectEqualSlices(i32, &a, &b);
     var other = e;
@@ -374,26 +372,26 @@ fn brightness(x: []const i16) f64 {
     const Meter = @import("../../dev/meter.zig");
     var root: f64 = 0;
     var f: f64 = 700;
-    while (f < 1400) : (f += 10) root = @max(root, Meter.tone_power(x, f, rate));
+    while (f < 1400) : (f += 10) root = @max(root, Meter.tone_power(x, f, synth.rate));
     var top: f64 = 0;
     f = 3500;
-    while (f < 7000) : (f += 10) top = @max(top, Meter.tone_power(x, f, rate));
+    while (f < 7000) : (f += 10) top = @max(top, Meter.tone_power(x, f, synth.rate));
     return top / root;
 }
 
 test "a far call plays duller and wetter" {
     const t = std.testing;
-    var dry_n: [2 * rate]i32 = @splat(0);
-    var send_n: [rate]i32 = @splat(0);
-    var dry_f: [2 * rate]i32 = @splat(0);
-    var send_f: [rate]i32 = @splat(0);
+    var dry_n: [2 * synth.rate]i32 = @splat(0);
+    var send_n: [synth.rate]i32 = @splat(0);
+    var dry_f: [2 * synth.rate]i32 = @splat(0);
+    var send_f: [synth.rate]i32 = @splat(0);
     const e: Event = .{ .call = &two_notes, .seed = 9, .gain = 255, .pan = 0 };
     _ = solo(e, &dry_n, &send_n);
     var away = e;
     away.far = 255;
     _ = solo(away, &dry_f, &send_f);
-    var near: [rate / 8]i16 = undefined;
-    var far: [rate / 8]i16 = undefined;
+    var near: [synth.rate / 8]i16 = undefined;
+    var far: [synth.rate / 8]i16 = undefined;
     mono(&dry_n, &near);
     mono(&dry_f, &far);
     try t.expect(brightness(&far) < brightness(&near) / 4);
@@ -426,8 +424,8 @@ test "an answer comes 0.4 to 2 s after the call, from the other side; a mate ans
         .mate = &mate,
     };
     for (1..9) |seed| {
-        var dry: [2 * 3 * rate]i32 = @splat(0);
-        var send: [3 * rate]i32 = @splat(0);
+        var dry: [2 * 3 * synth.rate]i32 = @splat(0);
+        var send: [3 * synth.rate]i32 = @splat(0);
         const e: Event = .{
             .call = &first,
             .seed = @intCast(seed),
@@ -436,17 +434,21 @@ test "an answer comes 0.4 to 2 s after the call, from the other side; a mate ans
             .answers = 1,
         };
         _ = solo(e, &dry, &send);
-        const call_end = rate / 10;
+        const call_end = synth.rate / 10;
         var answer_at: usize = call_end;
         while (dry[2 * answer_at] == 0 and dry[2 * answer_at + 1] == 0) answer_at += 1;
         const gap = answer_at - call_end;
-        try t.expect(gap + 1 >= rate * answer_ms[0] / 1000 and gap <= rate * answer_ms[1] / 1000);
+        try t.expect(
+            gap + 1 >= synth.rate * answer_ms[0] / 1000 and gap <= synth.rate * answer_ms[1] / 1000,
+        );
         const before = sides_of(&dry, 0, call_end);
-        const after = sides_of(&dry, answer_at, answer_at + rate / 10);
+        const after = sides_of(&dry, answer_at, answer_at + synth.rate / 10);
         try t.expect(before[0] > before[1] and after[1] > after[0]);
-        var m: [rate / 10]i16 = undefined;
+        var m: [synth.rate / 10]i16 = undefined;
         mono(dry[2 * answer_at ..], &m);
-        try t.expect(Meter.tone_power(&m, 900, rate) > 10 * Meter.tone_power(&m, 1500, rate));
+        try t.expect(
+            Meter.tone_power(&m, 900, synth.rate) > 10 * Meter.tone_power(&m, 1500, synth.rate),
+        );
     }
 }
 
@@ -463,14 +465,18 @@ test "a bubble's pitch rises as it dies: goertzel at 6 khz early, higher late" {
         }} }},
         .level = 255,
     };
-    var dry: [2 * rate / 10]i32 = @splat(0);
-    var send: [rate / 10]i32 = @splat(0);
+    var dry: [2 * synth.rate / 10]i32 = @splat(0);
+    var send: [synth.rate / 10]i32 = @splat(0);
     _ = solo(.{ .call = &bubble, .seed = 3, .gain = 255, .pan = 0 }, &dry, &send);
-    const third = rate * 45 / 1000 / 3;
+    const third = synth.rate * 45 / 1000 / 3;
     var early: [third]i16 = undefined;
     var late: [third]i16 = undefined;
     mono(dry[0..], &early);
     mono(dry[2 * 2 * third ..], &late);
-    try t.expect(Meter.tone_power(&early, 6200, rate) > 4 * Meter.tone_power(&early, 8200, rate));
-    try t.expect(Meter.tone_power(&late, 8200, rate) > 4 * Meter.tone_power(&late, 6200, rate));
+    try t.expect(
+        Meter.tone_power(&early, 6200, synth.rate) > 4 * Meter.tone_power(&early, 8200, synth.rate),
+    );
+    try t.expect(
+        Meter.tone_power(&late, 8200, synth.rate) > 4 * Meter.tone_power(&late, 6200, synth.rate),
+    );
 }

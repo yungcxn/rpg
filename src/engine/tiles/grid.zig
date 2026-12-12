@@ -1,6 +1,7 @@
 //! a tile grid of any size: its collision grid and the box tests over it
+const frame = @import("../frame.zig");
+const layout = @import("../Renderer/shaders/layout.zig");
 
-const tile_px = @import("../frame.zig").tile_px;
 const edge_epsilon = 0.001;
 
 pub fn Grid(comptime width: u32, comptime height: u32) type {
@@ -30,9 +31,9 @@ pub fn Grid(comptime width: u32, comptime height: u32) type {
 }
 
 pub fn tile_of(px: f32) i32 {
-    return @intFromFloat(@floor(px / tile_px));
+    return @intFromFloat(@floor(px / layout.tile_px));
 }
 
 pub fn tile_pos(t: i32) f32 {
-    return @floatFromInt(t * tile_px);
+    return @floatFromInt(t * layout.tile_px);
 }

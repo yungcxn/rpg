@@ -2,7 +2,6 @@
 // the rule (kb/design/dev.txt agent/ stays lean): a doc nobody can find, or a file whose kind is
 // unclear, grows into the wild bush the user disliked; a draft no job names is history
 const std = @import("std");
-const Io = std.Io;
 
 const readme_path = "agent/README.txt";
 const open_path = "agent/open.json";
@@ -26,7 +25,7 @@ const folders = [_]Folder{
 };
 
 /// Prints one line per problem, returns their count. A missing README or folder is no problem.
-pub fn lint(gpa: std.mem.Allocator, io: Io, root: Io.Dir, out: *Io.Writer) !usize {
+pub fn lint(gpa: std.mem.Allocator, io: std.Io, root: std.Io.Dir, out: *std.Io.Writer) !usize {
     const readme = root.readFileAlloc(io, readme_path, gpa, .unlimited) catch "";
     const open = root.readFileAlloc(io, open_path, gpa, .unlimited) catch "";
     var hits: usize = 0;
@@ -73,7 +72,12 @@ pub fn lint(gpa: std.mem.Allocator, io: Io, root: Io.Dir, out: *Io.Writer) !usiz
     return hits;
 }
 
-fn txt_files(gpa: std.mem.Allocator, io: Io, root: Io.Dir, path: []const u8) ![]const []const u8 {
+fn txt_files(
+    gpa: std.mem.Allocator,
+    io: std.Io,
+    root: std.Io.Dir,
+    path: []const u8,
+) ![]const []const u8 {
     var names: std.ArrayList([]const u8) = .empty;
     var dir = root.openDir(io, path, .{ .iterate = true }) catch return names.items;
     defer dir.close(io);
@@ -172,7 +176,7 @@ test "lint names unindexed docs, a missing kind, a draft no job names" {
         try tmp.dir.writeFile(io, .{ .sub_path = f[0], .data = f[1] });
     }
     var buf: [2048]u8 = undefined;
-    var w: Io.Writer = .fixed(&buf);
+    var w: std.Io.Writer = .fixed(&buf);
     const hits = try lint(arena.allocator(), io, tmp.dir, &w);
     const text = w.buffered();
     for ([_][]const u8{

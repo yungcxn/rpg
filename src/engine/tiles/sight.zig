@@ -4,10 +4,11 @@
 // so none lies on a tile border and the walk is exact and symmetric; a ray through a tile
 // corner is blocked by either side tile, no sight slips between two diagonal trunks; pure
 const std = @import("std");
+const frame = @import("../frame.zig");
+const layout = @import("../Renderer/shaders/layout.zig");
 
-const tile_px = @import("../frame.zig").tile_px;
 // a tile in half px
-const span_half = 2 * tile_px;
+const span_half = 2 * layout.tile_px;
 
 /// the sight over grid G (engine grid.Grid): cast, clear and seek read its cover and walls
 pub fn Sight(comptime G: type) type {
@@ -189,7 +190,7 @@ fn block(g: *tested.Grid, x: usize, y: usize) void {
 }
 
 fn mid(tx: f32, ty: f32) [2]f32 {
-    return .{ tx * tile_px + 8, ty * tile_px + 8 };
+    return .{ tx * layout.tile_px + 8, ty * layout.tile_px + 8 };
 }
 
 test "sight: open ground sees, a tile on the line blocks, one beside it does not" {

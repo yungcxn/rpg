@@ -46,7 +46,7 @@ pub fn slam(game: *Game, reach: [4]f32) void {
     const at = @Vector(2, f32){ reach[0] + reach[2] / 2, reach[1] + reach[3] / 2 };
     Particles.kick_up_ground(game, at, std.math.atan2(dir[1], dir[0]), std.math.pi, 6);
     game.parts.burst(.clod, at, 1, 6, 1.4, 1.4);
-    game.play_at(.slam, at[0]);
+    game_sound.play_at(game, .slam, at[0]);
     const jolt: u8 = if (game.player.move == .charged) Game.leap_shake_charged else Game.leap_shake;
     game.shake = @max(game.shake, jolt);
 }
@@ -57,6 +57,7 @@ const crescent_out = 12;
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
 const util = @import("../test_util.zig");
+const game_sound = @import("../sound.zig");
 
 fn swing(g: *Game) void {
     g.step(util.press(.attack));

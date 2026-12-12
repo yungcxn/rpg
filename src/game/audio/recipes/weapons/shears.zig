@@ -1,11 +1,9 @@
 //! chip recipes of Shears: short steel swishes, blades closing on each other, a sheep shear's snap
 
-const recipe = @import("../parts.zig");
-
-const Seg = recipe.Seg;
+const synth = @import("synth");
 
 // a short bright swish, the blade's thin edge through the air
-fn swish(comptime dur: f32, comptime from: f32, comptime to: f32, comptime vol: f32) Seg {
+fn swish(comptime dur: f32, comptime from: f32, comptime to: f32, comptime vol: f32) synth.Segment {
     return .{
         .wave = .noise,
         .dur = dur,
@@ -18,7 +16,7 @@ fn swish(comptime dur: f32, comptime from: f32, comptime to: f32, comptime vol: 
 }
 
 // two steel edges meeting: a hard tick and a short ring
-fn snick(comptime pitch: f32, comptime vol: f32) [2]Seg {
+fn snick(comptime pitch: f32, comptime vol: f32) [2]synth.Segment {
     return .{
         .{ .wave = .noise, .dur = 0.008, .freq = 9000, .vol = vol, .soft = 0.7 },
         .{
@@ -35,13 +33,13 @@ fn snick(comptime pitch: f32, comptime vol: f32) [2]Seg {
 }
 
 // a snip: the first blade's quick swish
-pub const shears_snip: []const Seg = &.{swish(0.07, 5200, 2600, 0.18)};
+pub const shears_snip: []const synth.Segment = &.{swish(0.07, 5200, 2600, 0.18)};
 
 // the off hand's blade after it, a step higher
-pub const shears_snip_off: []const Seg = &.{swish(0.06, 6200, 3100, 0.16)};
+pub const shears_snip_off: []const synth.Segment = &.{swish(0.06, 6200, 3100, 0.16)};
 
 // the snap finisher: both blades swept in and closed on each other, a crisp scissor snap
-pub const shears_snap: []const Seg = &([_]Seg{
+pub const shears_snap: []const synth.Segment = &([_]synth.Segment{
     .{
         .wave = .noise,
         .dur = 0.05,
@@ -51,10 +49,10 @@ pub const shears_snap: []const Seg = &([_]Seg{
         .vol_end = 0.15,
         .soft = 0.5,
     },
-} ++ snick(2400, 0.2) ++ [_]Seg{swish(0.04, 4000, 2000, 0.05)});
+} ++ snick(2400, 0.2) ++ [_]synth.Segment{swish(0.04, 4000, 2000, 0.05)});
 
 // the scissor shear: the blades spread with a scrape of steel on steel, then slam shut
-pub const shears_shear: []const Seg = &([_]Seg{
+pub const shears_shear: []const synth.Segment = &([_]synth.Segment{
     .{
         .wave = .pulse,
         .duty = 0.125,
@@ -75,12 +73,12 @@ pub const shears_shear: []const Seg = &([_]Seg{
         .vol_end = 0.18,
         .soft = 0.45,
     },
-} ++ snick(1700, 0.26) ++ [_]Seg{
+} ++ snick(1700, 0.26) ++ [_]synth.Segment{
     .{ .wave = .triangle, .dur = 0.05, .freq = 220, .freq_end = 150, .vol = 0.12 },
 });
 
 // the run through: a rush of air rising past, the blades hissing low along it
-pub const shears_run: []const Seg = &.{
+pub const shears_run: []const synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.1,
@@ -102,12 +100,12 @@ pub const shears_run: []const Seg = &.{
 };
 
 // a blade into a mob: a thin slice and a small tink of steel on plate
-pub const shears_hit: []const Seg = &([_]Seg{
+pub const shears_hit: []const synth.Segment = &([_]synth.Segment{
     .{ .wave = .noise, .dur = 0.03, .freq = 7000, .freq_end = 3000, .vol = 0.2, .soft = 0.55 },
 } ++ snick(2900, 0.14));
 
 // a cut into a mob's back, twice as deep: the slice bites low, then the steel rings
-pub const shears_back: []const Seg = &([_]Seg{
+pub const shears_back: []const synth.Segment = &([_]synth.Segment{
     .{ .wave = .noise, .dur = 0.025, .freq = 6000, .freq_end = 1800, .vol = 0.24, .soft = 0.45 },
     .{
         .wave = .pulse,
@@ -122,7 +120,7 @@ pub const shears_back: []const Seg = &([_]Seg{
 } ++ snick(3300, 0.16));
 
 // the snap grips: the blades clamp on plate, a grinding creak held a moment
-pub const shears_grip: []const Seg = &.{
+pub const shears_grip: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.012, .freq = 5000, .vol = 0.18, .soft = 0.5 },
     .{
         .wave = .pulse,
@@ -139,7 +137,7 @@ pub const shears_grip: []const Seg = &.{
 };
 
 // a blow a guard turns: a thin blade skating off plate
-pub const shears_clink: []const Seg = &.{
+pub const shears_clink: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.008, .freq = 9500, .vol = 0.12, .soft = 0.7 },
     .{
         .wave = .pulse,
@@ -153,7 +151,7 @@ pub const shears_clink: []const Seg = &.{
 };
 
 // Snap shut: the mob's lamp goes out, a power down falling away under a short buzz
-pub const shears_stun: []const Seg = &.{
+pub const shears_stun: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.01, .freq = 6000, .vol = 0.14, .soft = 0.6 },
     .{
         .wave = .pulse,

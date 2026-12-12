@@ -13,7 +13,8 @@ pub const Audio = @import("Audio.zig");
 pub const synth = @import("synth");
 pub const bed = @import("audio/makers/bed.zig");
 pub const Mixer = @import("audio/Mixer.zig");
-pub const call = Mixer.call;
+pub const call = @import("audio/makers/call.zig");
+pub const adpcm = @import("adpcm");
 // the wind the grass sways in, for sound to follow it; it stays beside the shaders that also
 // import it (a shader's module root is its own folder)
 pub const wind = @import("Renderer/shaders/wind.zig");
@@ -32,10 +33,12 @@ pub const Sounds = @import("audio/Sounds.zig").Sounds;
 pub const cull = @import("cull.zig");
 pub const daylight = @import("daylight.zig");
 pub const sight = @import("tiles/sight.zig");
+pub const layout = @import("Renderer/shaders/layout.zig");
+pub const pan = @import("audio/pan.zig");
 
 test {
     std.testing.refAllDecls(@This());
-    _ = Mixer.adpcm;
+    _ = adpcm;
     _ = @import("audio/makers/cricket.zig");
     _ = @import("audio/makers/rustle.zig");
     _ = @import("dev/frame_stats.zig");

@@ -5,8 +5,7 @@ const std = @import("std");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
 
-const ground = Canvas.ground_y;
-const dummy_top = ground - 11;
+const dummy_top = Canvas.ground_y - 11;
 
 // FIXME: fx.zig f again (punch.zig and Wren.zig import that one)
 fn f(value: anytype) f64 {
@@ -28,30 +27,30 @@ pub fn shadow_step(env: Env) ![]Canvas {
         try env.dummy(c.*, 58, dummy_top, .{});
         switch (i) {
             0 => {
-                c.shadow(ax, ground + 1);
-                try env.put(right, c.*, 0, ax, ground, .{});
+                c.shadow(ax, Canvas.ground_y + 1);
+                try env.put(right, c.*, 0, ax, Canvas.ground_y, .{});
             },
             1 => {
-                try env.put(right, c.*, 1, ax, ground, .{ .keep = 0.55 });
-                c.mist(ax, ground - 4, 8, 4, 0.8, 1);
+                try env.put(right, c.*, 1, ax, Canvas.ground_y, .{ .keep = 0.55 });
+                c.mist(ax, Canvas.ground_y - 4, 8, 4, 0.8, 1);
             },
-            2 => c.mist(ax, ground - 3, 7, 3, 0.55, 2),
+            2 => c.mist(ax, Canvas.ground_y - 3, 7, 3, 0.55, 2),
             3 => {
-                c.mist(bx, ground - 3, 6, 3, 0.7, 3);
-                for (0..7) |k| c.put(ax + 12 + f(k) * 6, ground - 1, 'n');
+                c.mist(bx, Canvas.ground_y - 3, 6, 3, 0.7, 3);
+                for (0..7) |k| c.put(ax + 12 + f(k) * 6, Canvas.ground_y - 1, 'n');
             },
             4 => {
-                try env.put(left, c.*, 4, bx, ground, .{ .keep = 0.5 });
-                c.mist(bx, ground - 5, 8, 5, 0.7, 4);
+                try env.put(left, c.*, 4, bx, Canvas.ground_y, .{ .keep = 0.5 });
+                c.mist(bx, Canvas.ground_y - 5, 8, 5, 0.7, 4);
             },
             5 => {
-                c.shadow(bx, ground + 1);
-                try env.put(left, c.*, 5, bx, ground, .{ .keep = 0.85 });
-                c.mist(bx, ground - 1, 7, 2, 0.6, 5);
+                c.shadow(bx, Canvas.ground_y + 1);
+                try env.put(left, c.*, 5, bx, Canvas.ground_y, .{ .keep = 0.85 });
+                c.mist(bx, Canvas.ground_y - 1, 7, 2, 0.6, 5);
             },
             else => {
-                c.shadow(bx, ground + 1);
-                try env.put(left, c.*, i, bx, ground, .{});
+                c.shadow(bx, Canvas.ground_y + 1);
+                try env.put(left, c.*, i, bx, Canvas.ground_y, .{});
             },
         }
     }
@@ -66,8 +65,8 @@ pub fn latch(env: Env) ![]Canvas {
     for (out, 0..) |*c, i| {
         c.* = try env.canvas(9);
         const cx = cxs[i];
-        const hand = rig.mark("hand", i, cx, ground);
-        const neck = rig.mark("neck", i, cx, ground);
+        const hand = rig.mark("hand", i, cx, Canvas.ground_y);
+        const neck = rig.mark("neck", i, cx, Canvas.ground_y);
         const held = in_range(i, 3, 8);
         var dx0: f64 = undefined;
         var dy0: f64 = undefined;
@@ -83,8 +82,8 @@ pub fn latch(env: Env) ![]Canvas {
             dy0 = dummy_top;
             pale = if (i == 9) 0.9 else 0;
         }
-        c.shadow(cx, ground + 1);
-        try env.put(rig, c.*, i, cx, ground, .{});
+        c.shadow(cx, Canvas.ground_y + 1);
+        try env.put(rig, c.*, i, cx, Canvas.ground_y, .{});
         try env.dummy(c.*, dx0, dy0, .{ .flash = flash, .pale = pale });
         if (i == 2) c.spark(hand.x + 3, hand.y - 2, 1);
         if (in_range(i, 4, 8)) {
@@ -115,20 +114,26 @@ pub fn heal(env: Env) ![]Canvas {
     for (out, 0..) |*c, i| {
         c.* = try env.canvas(10);
         const cx = cxs[i];
-        const neck = rig.mark("neck", i, cx, ground);
-        c.shadow(cx, ground + 1);
-        try env.put(rig, c.*, i, cx, ground, .{});
+        const neck = rig.mark("neck", i, cx, Canvas.ground_y);
+        c.shadow(cx, Canvas.ground_y + 1);
+        try env.put(rig, c.*, i, cx, Canvas.ground_y, .{});
         const shifted: f64 = if (i == 3) 1 else 0;
         try env.dummy(c.*, 50 + shifted, dummy_top, .{ .flash = i == 3 });
-        const center = [2]f64{ 56, ground - 6 };
+        const center = [2]f64{ 56, Canvas.ground_y - 6 };
         const chest = [2]f64{ neck.x + 2, neck.y + 6 };
         if (i == 3) {
             for (0..3) |k| {
                 const step = f(k) * 3;
-                c.line(52 + step, ground - 13 + f(k), 59 + step, ground - 2 + f(k), "rr");
+                c.line(
+                    52 + step,
+                    Canvas.ground_y - 13 + f(k),
+                    59 + step,
+                    Canvas.ground_y - 2 + f(k),
+                    "rr",
+                );
             }
-            c.spark(52, ground - 7, 3);
-            for (0..6) |k| c.put(48 + f(k * 2 % 7), ground - 15 + f(k * 5 % 9), 'r');
+            c.spark(52, Canvas.ground_y - 7, 3);
+            for (0..6) |k| c.put(48 + f(k * 2 % 7), Canvas.ground_y - 15 + f(k * 5 % 9), 'r');
         }
         if (in_range(i, 4, 6)) {
             const heads = [_]f64{ 0.12, 0.5, 0.92 };

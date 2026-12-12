@@ -7,10 +7,6 @@ const top_shot = @import("top_shot.zig");
 const open = @import("open.zig");
 const hit_part = @import("hit.zig");
 
-const f = fx.f;
-const noise = fx.noise;
-const ground = fx.ground;
-
 const pip_a = [_][]const u8{
     "..ooss.",
     ".osssWs",
@@ -36,19 +32,19 @@ fn trail(cv: Canvas, x: f64, y: f64, v: f64, g: u8) void {
 fn saw(cv: Canvas, x: f64, y: f64, k: usize, v: f64) void {
     const r: f64 = 5;
     for (1..3) |b| {
-        const back = f(b) * @max(2.5, v * 0.45);
-        fx.oval(cv, x - back, y, r, r, if (b == 1) 'b' else 'n', 0.5 - f(b) * 0.15);
+        const back = fx.float(b) * @max(2.5, v * 0.45);
+        fx.oval(cv, x - back, y, r, r, if (b == 1) 'b' else 'n', 0.5 - fx.float(b) * 0.15);
     }
     cv.disc(x, y, r + 1, 'n', 1.0);
     cv.disc(x, y, r, 'b', 1.0);
     fx.loop(cv, x, y, r - 1.6, r - 1.6, 'y', 0, 0);
     for (0..3) |q| {
-        const a = f(k) * 0.8 + f(q) * std.math.tau / 3;
+        const a = fx.float(k) * 0.8 + fx.float(q) * std.math.tau / 3;
         fx.ray(cv, x, y, a, r - 1.5, "Wy");
     }
     cv.disc(x, y, 1.2, 'W', 1.0);
     for (0..6) |q| {
-        const a = f(k) * 0.8 + f(q) * std.math.tau / 6;
+        const a = fx.float(k) * 0.8 + fx.float(q) * std.math.tau / 6;
         cv.put(x + @cos(a) * (r + 1.6), y + @sin(a) * (r + 1.6), if (q == 0) 'W' else 'y');
         cv.put(x + @cos(a + 0.25) * (r + 0.8), y + @sin(a + 0.25) * (r + 0.8), 'y');
     }
@@ -64,10 +60,10 @@ pub fn fly(cv: Canvas, lv: usize, k: usize, x: f64, y: f64, v: f64) void {
         3 => {
             open.comet(cv, x, y, k, 1.7, 14 + v * 3);
             for (0..10) |e| {
-                const age = f((k + e * 2) % 7);
+                const age = fx.float((k + e * 2) % 7);
                 cv.put(
-                    x - 10 - age * 3.5 - f(e),
-                    y + age * 0.9 + (noise(e, k) - 0.5) * 8,
+                    x - 10 - age * 3.5 - fx.float(e),
+                    y + age * 0.9 + (fx.noise(e, k) - 0.5) * 8,
                     if (e % 2 == 0) 's' else 'o',
                 );
             }
@@ -78,7 +74,7 @@ pub fn fly(cv: Canvas, lv: usize, k: usize, x: f64, y: f64, v: f64) void {
 }
 
 pub fn end(cv: Canvas, lv: usize, k: usize, x: f64, y: f64) void {
-    const kf = f(k);
+    const kf = fx.float(k);
     switch (lv) {
         1 => switch (k) {
             0 => {
@@ -96,7 +92,11 @@ pub fn end(cv: Canvas, lv: usize, k: usize, x: f64, y: f64) void {
                     if (k == 2) 4 else 0,
                     0,
                 );
-                cv.put(x - 1 + f(q) * 1.5, y - 1 + kf * 1.2 + f(q % 2), if (k < 3) 's' else 'u');
+                cv.put(
+                    x - 1 + fx.float(q) * 1.5,
+                    y - 1 + kf * 1.2 + fx.float(q % 2),
+                    if (k < 3) 's' else 'u',
+                );
             },
             else => {},
         },
@@ -117,11 +117,11 @@ pub fn end(cv: Canvas, lv: usize, k: usize, x: f64, y: f64) void {
                     kf,
                 );
                 for (0..5) |q| {
-                    const a = f(q) * std.math.tau / 5 + 0.4;
+                    const a = fx.float(q) * std.math.tau / 5 + 0.4;
                     const d = 3 + kf * 2.4;
                     const sx = x + @cos(a) * d;
                     const sy = y + @sin(a) * d + 0.18 * kf * kf;
-                    if (sy > ground) continue;
+                    if (sy > fx.ground) continue;
                     cv.line(
                         sx,
                         sy,

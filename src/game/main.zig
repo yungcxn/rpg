@@ -7,14 +7,12 @@ const std = @import("std");
 const stress = @import("dev/stress.zig");
 const engine = @import("engine");
 const sim = @import("sim.zig");
-const overworld = sim.overworld;
-const Game = sim.Game;
-const scene = sim.scene;
-const input = sim.controls;
-const pad = sim.pad;
-const Renderer = engine.Renderer;
 const png = @import("png");
-const golden = @import("engine").golden;
+const terrain = @import("world/overworld/terrain.zig");
+const View = @import("View.zig");
+const overworld = @import("world/overworld.zig");
+const beds = @import("audio/ambience/beds.zig");
+const lights = @import("view/world/lights.zig");
 
 const Options = struct {
     ctl: []const u8 = "",
@@ -37,13 +35,13 @@ const frames_dir = "tests/golden/frames";
 const replay_tries = 4;
 const idle_ms = 1;
 
-var sprite_buf: [engine.frame.max_sprites]engine.frame.Sprite = undefined;
-var light_buf: [engine.frame.max_lights]engine.frame.Light = undefined;
-var stress_buf: [engine.frame.max_sprites]engine.frame.Sprite = undefined;
-var block_buf: [overworld.max_blocks]engine.frame.Sprite = undefined;
+var sprite_buf: [engine.layout.max_sprites]engine.layout.Sprite = undefined;
+var light_buf: [engine.layout.max_lights]engine.layout.Light = undefined;
+var stress_buf: [engine.layout.max_sprites]engine.layout.Sprite = undefined;
+var block_buf: [terrain.max_blocks]engine.layout.Sprite = undefined;
 
-fn remote_view(game: *const Game, look: scene.View, view: [2]f32) sim.Control.View {
-    return .{ .cam = scene.camera(scene.focus(game, look), view), .view = view };
+fn remote_view(game: *const sim.Game, look: View, view: [2]f32) sim.Control.View {
+    return .{ .cam = overworld.camera(sim.scene.focus(game, look), view), .view = view };
 }
 
 // FIXME: shots are ppm while goldens are png with an encoder at hand: one image format (png),
@@ -96,7 +94,7 @@ fn golden_reply(
     if (write == .bless) {
         const path = try std.fmt.allocPrint(arena, golden_dir ++ "/{s}.png", .{name});
         const got = try arena.alloc(u8, f.bgra.len);
-        golden.to_rgba(f.bgra, got);
+        engine.golden.to_rgba(f.bgra, got);
         try cwd.createDirPath(io, golden_dir);
         try cwd.createDirPath(io, frames_dir);
         const data = try png.encode(arena, .{ .w = f.w, .h = f.h, .px = got });
@@ -145,10 +143,10 @@ fn image_check(
         else => return err,
     };
     const want = try png.decode(arena, bytes);
-    const r = golden.compare(want.px, .{ want.w, want.h }, f.bgra, .{ f.w, f.h });
+    const r = engine.golden.compare(want.px, .{ want.w, want.h }, f.bgra, .{ f.w, f.h });
     if (r.changed == 0) return null;
     const got = try arena.alloc(u8, f.bgra.len);
-    golden.to_rgba(f.bgra, got);
+    engine.golden.to_rgba(f.bgra, got);
     // FIXME: got and diff images go to /tmp while every other output lives under the repo
     // (.zig-cache, agent/scratch): one place, e.g. .zig-cache/golden/<pid>-<name>
     const stem = try std.fmt.allocPrint(arena, "/tmp/rpg-golden-{d}-{s}", .{
@@ -163,7 +161,7 @@ fn image_check(
     var diff_path: []const u8 = "-";
     if (r.same_size) {
         const d = try arena.alloc(u8, f.bgra.len);
-        golden.diff(want.px, f.bgra, d);
+        engine.golden.diff(want.px, f.bgra, d);
         diff_path = try std.fmt.allocPrint(arena, "{s}-diff.png", .{stem});
         const data = try png.encode(arena, .{ .w = f.w, .h = f.h, .px = d });
         try cwd.writeFile(io, .{ .sub_path = diff_path, .data = data });
@@ -173,7 +171,7 @@ fn image_check(
     });
 }
 
-fn replay(io: std.Io, renderer: *Renderer, setup: Setup, buf: []u8) []const u8 {
+fn replay(io: std.Io, renderer: *engine.Renderer, setup: Setup, buf: []u8) []const u8 {
     var arena_state: std.heap.ArenaAllocator = .init(std.heap.page_allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
@@ -184,7 +182,12 @@ fn replay(io: std.Io, renderer: *Renderer, setup: Setup, buf: []u8) []const u8 {
     return buf[0..n];
 }
 
-fn replay_all(io: std.Io, arena: std.mem.Allocator, renderer: *Renderer, setup: Setup) ![]const u8 {
+fn replay_all(
+    io: std.Io,
+    arena: std.mem.Allocator,
+    renderer: *engine.Renderer,
+    setup: Setup,
+) ![]const u8 {
     var dir = try std.Io.Dir.cwd().openDir(io, frames_dir, .{ .iterate = true });
     defer dir.close(io);
     var names: std.ArrayList([]const u8) = .empty;
@@ -211,7 +214,7 @@ fn replay_all(io: std.Io, arena: std.mem.Allocator, renderer: *Renderer, setup: 
 fn replay_one(
     io: std.Io,
     arena: std.mem.Allocator,
-    renderer: *Renderer,
+    renderer: *engine.Renderer,
     setup: Setup,
     dir: std.Io.Dir,
     name: []const u8,
@@ -247,8 +250,8 @@ pub fn main(init: std.process.Init) !void {
         std.process.exit(2);
     };
 
-    const map = overworld.baked.map_image();
-    var renderer = Renderer.init(.{
+    const map = sim.overworld.baked.map_image();
+    var renderer = engine.Renderer.init(.{
         .title = try arena.dupeSentinel(u8, opts.title, 0),
         .io = init.io,
         .window = .{ opts.width, opts.height },
@@ -270,7 +273,7 @@ pub fn main(init: std.process.Init) !void {
     const write: Write = if (opts.bless) .bless else if (opts.capture) .capture else .check;
 
     var audio: engine.Audio = .{};
-    audio.start(&sim.ambience.beds.values, sim.sfx.volume);
+    audio.start(&beds.beds.values, sim.sfx.volume);
     defer audio.stop();
 
     var ctl: ?engine.Ctl = null;
@@ -280,8 +283,8 @@ pub fn main(init: std.process.Init) !void {
     }
     defer if (ctl) |*c| c.deinit();
 
-    var game = Game.init(&overworld.baked);
-    var look: scene.View = .{};
+    var game = sim.Game.init(&sim.overworld.baked);
+    var look: View = .{};
     var recording: ?sim.Recorder.ToFile = null;
     if (opts.record.len > 0) {
         const file = std.Io.Dir.cwd().createFile(init.io, opts.record, .{}) catch |err| crash(err);
@@ -289,9 +292,9 @@ pub fn main(init: std.process.Init) !void {
         recording.?.start();
     }
     defer if (recording) |*r| r.finish(&game);
-    const blocks = overworld.terrain_blocks(&overworld.baked, &block_buf);
+    const blocks = terrain.terrain_blocks(&sim.overworld.baked, &block_buf);
     var remote: sim.Control = .{ .paused = opts.paused };
-    var pad_reader: pad.Reader = .{};
+    var pad_reader: sim.pad.Reader = .{};
     var reply_buf: [1024]u8 = undefined;
     var last = renderer.seconds();
     var pending: f64 = 0;
@@ -301,7 +304,7 @@ pub fn main(init: std.process.Init) !void {
 
     while (!renderer.poll() and !remote.quit and !game.windows.quit) {
         const view = renderer.view();
-        const debug_key = renderer.key_down(input.debug_key);
+        const debug_key = renderer.key_down(sim.controls.debug_key);
         if (debug_key and !debug_key_was) {
             remote.debug.press(renderer.key_down(.left_shift) or renderer.key_down(.right_shift));
         }
@@ -334,7 +337,7 @@ pub fn main(init: std.process.Init) !void {
                 pending = 0;
                 break;
             }
-            const keys = input.sample(&renderer);
+            const keys = sim.controls.sample(&renderer);
             const ctx = game.pad_context();
             const pads = pad_reader.sample(remote.pad orelse renderer.pad(), ctx, keys);
             look.pad_glyphs = pad_reader.device == .pad;
@@ -361,9 +364,9 @@ pub fn main(init: std.process.Init) !void {
             continue;
         }
         if (remote.probe_pending) renderer.request_probe();
-        const cam = scene.frame_cam(&game, look, view);
+        const cam = sim.scene.frame_cam(&game, look, view);
         const load = stress.sprites(&stress_buf, remote.stress.sprites, cam, view);
-        var sprites = scene.sprites(&sprite_buf, &game, look, cam, view, blocks, load);
+        var sprites = sim.scene.sprites(&sprite_buf, &game, look, cam, view, blocks, load);
         if (remote.debug.on) {
             sim.laps.lap(.scene);
             const paused: sim.debug.Clock = .{ .frame_ms = null };
@@ -373,9 +376,15 @@ pub fn main(init: std.process.Init) !void {
             sprites = sprite_buf[0 .. sprites.len + n];
             sim.laps.lap(.overlay);
         }
-        const own = scene.lights(&light_buf, &game, look, cam, view);
+        const own = lights.lights(&light_buf, &game, look, cam, view);
         const more = stress.lights(light_buf[own.len..], remote.stress.lights, cam, view);
-        const frame = scene.frame(&game, cam, sprites, light_buf[0 .. own.len + more], remote.fx);
+        const frame = sim.scene.frame(
+            &game,
+            cam,
+            sprites,
+            light_buf[0 .. own.len + more],
+            remote.fx,
+        );
         sim.laps.lap(.scene);
         renderer.render(frame) catch |err| crash(err);
         sim.laps.lap(.submit);
@@ -414,5 +423,5 @@ pub fn main(init: std.process.Init) !void {
 
 test {
     _ = sim;
-    _ = golden;
+    _ = engine.golden;
 }

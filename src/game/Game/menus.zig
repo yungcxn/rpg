@@ -3,15 +3,14 @@
 
 const std = @import("std");
 const Game = @import("../Game.zig");
-const Window = Game.Window;
-const Bag = Game.Bag;
 const controls = @import("../input/controls.zig");
 const catalog = @import("../items/catalog.zig");
 const health_rules = @import("../player/health.zig");
 const items = @import("../items.zig");
+const Bag = @import("../ui/Bag.zig");
 
 // the skill tree or the binder up, over the pause menu when it was up
-fn over(self: *Game, w: Window) void {
+fn over(self: *Game, w: Game.Window) void {
     self.windows.menu_under = self.windows.top == .menu;
     self.windows.top = w;
 }

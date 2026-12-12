@@ -1,27 +1,37 @@
 //! tests: the clouds in play: who smells, who is smoked, chaff on a lock, the sources
 
 const std = @import("std");
+const controls = @import("../../input/controls.zig");
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
 const Mobs = @import("../../entities/Mobs.zig");
-const clouds_mod = @import("../../world/Clouds.zig");
+const WorldClouds = @import("../../world/Clouds.zig");
+const engine = @import("engine");
 const Game = @import("../../Game.zig");
 const Clouds = @import("Clouds.zig");
 const util = @import("../test_util.zig");
+const grid = @import("../../world/overworld/grid.zig");
+const mob_types = @import("../../entities/mobs/types.zig");
+const mob_kinds = @import("../../entities/mobs/kinds.zig");
 
 const home = @Vector(2, f32){ 400, 400 };
-const open_ground: overworld.Solid = @splat(false);
+const open_ground: grid.Tiles.Solid = @splat(false);
 
-fn lone(kind: Mobs.Kind) Mobs {
+fn lone(kind: mob_types.Kind) Mobs {
     var r = Mobs.init(&.{home}, &.{kind});
     r.cover = &open_ground;
     return r;
 }
 
 // one patrol tick with the target `dx` px east of the mob's middle, in the given air
-fn patrol_once(kind: Mobs.Kind, dx: f32, own: clouds_mod.Air, target: clouds_mod.Air) struct {
-    state: Mobs.State,
-    event: ?Mobs.Event,
+fn patrol_once(
+    kind: mob_types.Kind,
+    dx: f32,
+    own: WorldClouds.Air,
+    target: WorldClouds.Air,
+) struct {
+    state: mob_types.State,
+    event: ?mob_types.Event,
 } {
     var r = lone(kind);
     r.air[0] = own;
@@ -31,36 +41,36 @@ fn patrol_once(kind: Mobs.Kind, dx: f32, own: clouds_mod.Air, target: clouds_mod
     return .{ .state = r.state[0], .event = e };
 }
 
-const smoked: clouds_mod.Air = .{ .smoked = true };
-const tracked: clouds_mod.Air = .{ .tracked = true };
+const smoked: WorldClouds.Air = .{ .smoked = true };
+const tracked: WorldClouds.Air = .{ .tracked = true };
 
 // FIXME: the first four tests (smoke, scent, tracked chase, chaff on a lock) drive a lone
 // Mobs in given air and never touch Game: they are the mobs' senses tests and belong
 // with mobs/mobs; this file keeps the Clouds.zig ones (cut, breath, mist step, bang)
 test "smoke round either body halves the spot range, past it the mob stays on patrol" {
-    for ([_]Mobs.Kind{ .grazer, .crab, .kite, .pigeonhole }) |kind| {
-        const spot = Mobs.kinds.get(kind).senses.spot;
+    for ([_]mob_types.Kind{ .grazer, .crab, .kite, .pigeonhole }) |kind| {
+        const spot = mob_kinds.table.get(kind).senses.spot;
         const between = spot * 0.75;
-        try t.expectEqual(Mobs.State.alert, patrol_once(kind, between, .{}, .{}).state);
-        try t.expectEqual(Mobs.State.patrol, patrol_once(kind, between, smoked, .{}).state);
-        try t.expectEqual(Mobs.State.patrol, patrol_once(kind, between, .{}, smoked).state);
+        try t.expectEqual(mob_types.State.alert, patrol_once(kind, between, .{}, .{}).state);
+        try t.expectEqual(mob_types.State.patrol, patrol_once(kind, between, smoked, .{}).state);
+        try t.expectEqual(mob_types.State.patrol, patrol_once(kind, between, .{}, smoked).state);
         const near = spot * 0.45;
-        try t.expectEqual(Mobs.State.alert, patrol_once(kind, near, smoked, smoked).state);
+        try t.expectEqual(mob_types.State.alert, patrol_once(kind, near, smoked, smoked).state);
     }
 }
 
 test "a nose in the player's scent knows where they are, far past its spot; no nose, no smell" {
-    const far = Mobs.kinds.get(.grazer).senses.give_up * 1.5;
+    const far = mob_kinds.table.get(.grazer).senses.give_up * 1.5;
     const sniffed = patrol_once(.grazer, far, tracked, .{});
-    try t.expectEqual(Mobs.State.alert, sniffed.state);
-    try t.expectEqual(@as(?Mobs.Event, .scent), sniffed.event);
-    try t.expectEqual(Mobs.State.patrol, patrol_once(.grazer, far, .{}, .{}).state);
-    try t.expectEqual(Mobs.State.patrol, patrol_once(.grazer, far, .{}, tracked).state);
-    for ([_]Mobs.Kind{ .crab, .kite, .pigeonhole }) |kind| {
-        try t.expect(!Mobs.kinds.get(kind).senses.nose);
-        try t.expectEqual(Mobs.State.patrol, patrol_once(kind, far, tracked, .{}).state);
+    try t.expectEqual(mob_types.State.alert, sniffed.state);
+    try t.expectEqual(@as(?mob_types.Event, .scent), sniffed.event);
+    try t.expectEqual(mob_types.State.patrol, patrol_once(.grazer, far, .{}, .{}).state);
+    try t.expectEqual(mob_types.State.patrol, patrol_once(.grazer, far, .{}, tracked).state);
+    for ([_]mob_types.Kind{ .crab, .kite, .pigeonhole }) |kind| {
+        try t.expect(!mob_kinds.table.get(kind).senses.nose);
+        try t.expectEqual(mob_types.State.patrol, patrol_once(kind, far, tracked, .{}).state);
     }
-    try t.expect(Mobs.kinds.get(.collie).senses.nose);
+    try t.expect(mob_kinds.table.get(.collie).senses.nose);
 }
 
 test "a tracked nose keeps the chase past its give up; out of the scent it lets go" {
@@ -68,12 +78,12 @@ test "a tracked nose keeps the chase past its give up; out of the scent it lets 
     r.state[0] = .chase;
     r.air[0] = tracked;
     const m = r.middle(0);
-    const far = @Vector(2, f32){ m[0] + Mobs.kinds.get(.grazer).senses.give_up * 2, m[1] };
+    const far = @Vector(2, f32){ m[0] + mob_kinds.table.get(.grazer).senses.give_up * 2, m[1] };
     _ = r.update(0, far, 0, &open_ground);
-    try t.expectEqual(Mobs.State.chase, r.state[0]);
+    try t.expectEqual(mob_types.State.chase, r.state[0]);
     r.air[0] = .{};
     _ = r.update(0, far, 1, &open_ground);
-    try t.expectEqual(Mobs.State.patrol, r.state[0]);
+    try t.expectEqual(mob_types.State.patrol, r.state[0]);
 }
 
 // a counting tripod's beam over `ticks` with the target still: how far it ends from it
@@ -97,12 +107,12 @@ fn lock_miss(chaff: u4, ticks: u32) f32 {
 
 test "chaff scatters a counting tripod's lock round the target; clear air holds it on" {
     try t.expectEqual(@as(f32, 0), lock_miss(0, 60));
-    try t.expectEqual(@as(f32, 0), lock_miss(clouds_mod.chaffed_at - 1, 60));
-    const thick = lock_miss(clouds_mod.most, 60);
+    try t.expectEqual(@as(f32, 0), lock_miss(WorldClouds.chaffed_at - 1, 60));
+    const thick = lock_miss(WorldClouds.most, 60);
     try t.expect(thick > 8);
-    try t.expect(thick <= clouds_mod.most * 2 * 2);
+    try t.expect(thick <= WorldClouds.most * 2 * 2);
     var r = lone(.grazer);
-    r.air[0] = .{ .chaff = clouds_mod.most };
+    r.air[0] = .{ .chaff = WorldClouds.most };
     try t.expect(!r.chaffed(0));
 }
 
@@ -110,8 +120,8 @@ test "chaff scatters a counting tripod's lock round the target; clear air holds 
 fn tall_tile() @Vector(2, f32) {
     const world = &overworld.baked;
     for (world.tall, 0..) |plant, i| if (plant != .none and !world.cover[i]) {
-        const tx: f32 = @floatFromInt(i % overworld.w);
-        const ty: f32 = @floatFromInt(i / overworld.w);
+        const tx: f32 = @floatFromInt(i % grid.w);
+        const ty: f32 = @floatFromInt(i / grid.w);
         return .{ tx * 16 + 8, ty * 16 + 8 };
     };
     unreachable;
@@ -126,14 +136,14 @@ test "the Hedgecutter through tall plants throws chaff and a whisk; other blades
     try t.expectEqual(@as(u4, 0), g.clouds.density_at(.chaff, at));
     g.player.weapon = .hedgecutter;
     Clouds.cut(&g, box);
-    try t.expect(g.clouds.density_at(.chaff, at) >= clouds_mod.chaffed_at);
+    try t.expect(g.clouds.density_at(.chaff, at) >= WorldClouds.chaffed_at);
     try t.expect(g.sounds.contains(.chaff_whisk));
 }
 
 test "every body breathes: scent under the player, musk under a nose, none under a mob" {
     var g = Game.init_plain(&overworld.baked);
     g.weather_forced = .{};
-    for (0..clouds_mod.step_ticks * 4) |_| g.step(.empty);
+    for (0..engine.wind.wind_ticks * 4) |_| g.step(.empty);
     try t.expect(g.clouds.density_at(.scent, g.player.feet_middle()) > 0);
     var nosed: usize = 0;
     for (0..g.mobs.n) |i| {
@@ -148,7 +158,7 @@ const Step = struct { reach: f32, mist: u4 };
 
 // how far a vampire's mist step carries it with the stick `dir` in a windy spell, the mist
 // it leaves
-fn mist_step(dir: input_dir, start: u32) Step {
+fn mist_step(dir: controls.Action, start: u32) Step {
     var g = Game.init_plain(&overworld.baked);
     g.weather_forced = .{ .kind = .windy, .strength = 1 };
     g.player.form = .vampire;
@@ -165,15 +175,14 @@ fn mist_step(dir: input_dir, start: u32) Step {
     }
     return .{ .reach = @abs(g.player.feet_middle()[0] - was[0]), .mist = mist };
 }
-const input_dir = @import("../../input/controls.zig").Action;
 
 // the middle of a run of 16 open tiles in a row
 fn open_spot() @Vector(2, f32) {
     const world = &overworld.baked;
-    for (8..overworld.h - 8) |ty| {
+    for (8..grid.h - 8) |ty| {
         var run: usize = 0;
-        for (8..overworld.w - 8) |tx| {
-            run = if (world.solid[ty * overworld.w + tx]) 0 else run + 1;
+        for (8..grid.w - 8) |tx| {
+            run = if (world.solid[ty * grid.w + tx]) 0 else run + 1;
             if (run == 16) return .{ @floatFromInt((tx - 8) * 16), @floatFromInt(ty * 16) };
         }
     }
@@ -202,7 +211,7 @@ test "the bang blows its cone clear and leaves a dust front at its far edge" {
     const m = g.mobs.middle(i);
     const c = g.mobs.blasters.cone(i);
     const inside = @Vector(2, f32){ m[0] + c[0] * 32, m[1] + c[1] * 32 };
-    Clouds.puff(&g, .smoke, inside, clouds_mod.most);
+    Clouds.puff(&g, .smoke, inside, WorldClouds.most);
     try t.expect(g.clouds.density_at(.smoke, inside) > 0);
     Clouds.bang(&g, i);
     try t.expectEqual(@as(u4, 0), g.clouds.density_at(.smoke, inside));

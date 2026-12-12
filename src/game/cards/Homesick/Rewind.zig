@@ -1,8 +1,8 @@
 //! Homesick's rewind: the world held still a beat, then the trail traced home with the player on it
 
 const std = @import("std");
-const vecmath = @import("engine").vecmath;
 const Homesick = @import("../Homesick.zig");
+const engine = @import("engine");
 
 const Rewind = @This();
 
@@ -83,7 +83,11 @@ pub fn head(self: *const Rewind, k: u8) @Vector(2, f32) {
 
 pub fn length(self: *const Rewind) f32 {
     var sum: f32 = 0;
-    for (self.path[0 .. self.len - 1], self.path[1..self.len]) |a, b| sum += vecmath.distance(a, b);
+    for (self.path[0 .. self.len -
+        1], self.path[1..self.len]) |a, b| sum += engine.vecmath.distance(
+        a,
+        b,
+    );
     return sum;
 }
 
@@ -106,9 +110,9 @@ fn upto(self: *const Rewind, s: f32, out: *Line) []const @Vector(2, f32) {
     var n: usize = 1;
     for (pts[0 .. pts.len - 1], pts[1..]) |a, b| {
         if (left <= 0) break;
-        const d = vecmath.distance(a, b);
+        const d = engine.vecmath.distance(a, b);
         if (left < d) {
-            out[n] = vecmath.lerp(a, b, left / d);
+            out[n] = engine.vecmath.lerp(a, b, left / d);
             return out[0 .. n + 1];
         }
         left -= d;
@@ -128,7 +132,7 @@ pub fn line(self: *const Rewind, out: *Line, draw_t: f32) []const @Vector(2, f32
     }
     const k = self.traced();
     const drawn = self.upto(share(k - 1), out);
-    out[drawn.len] = vecmath.lerp(self.head(k - 1), self.head(k), draw_t);
+    out[drawn.len] = engine.vecmath.lerp(self.head(k - 1), self.head(k), draw_t);
     return out[0 .. drawn.len + 1];
 }
 
@@ -187,7 +191,7 @@ test "the head: where the player stands at 0, home exactly at the end, faster ea
     try t.expectEqual(@Vector(2, f32){ 10, 12 }, r.head(0));
     try t.expectEqual(@Vector(2, f32){ 4, 4 }, r.head(trace_ticks));
     try t.expectEqual(r.home(), r.head(trace_ticks));
-    try t.expect(vecmath.distance(.{ 10, 8 }, r.along(4.0 / 14.0)) < 1e-5);
+    try t.expect(engine.vecmath.distance(.{ 10, 8 }, r.along(4.0 / 14.0)) < 1e-5);
     const still = begun(&.{.{ 3, 3 }});
     for (0..trace_ticks + 1) |k| {
         try t.expectEqual(@Vector(2, f32){ 3, 3 }, still.head(@intCast(k)));
@@ -200,9 +204,9 @@ fn on_trail(r: *const Rewind, p: @Vector(2, f32)) bool {
         const ap = p - a;
         const ll = @reduce(.Add, ab * ab);
         const f = if (ll == 0) 0 else std.math.clamp(@reduce(.Add, ap * ab) / ll, 0, 1);
-        if (vecmath.distance(vecmath.lerp(a, b, f), p) < 1e-3) return true;
+        if (engine.vecmath.distance(engine.vecmath.lerp(a, b, f), p) < 1e-3) return true;
     }
-    return vecmath.distance(r.path[0], p) < 1e-3;
+    return engine.vecmath.distance(r.path[0], p) < 1e-3;
 }
 
 test "random trails: every head lies on the trail, the line ends where the player is drawn" {
@@ -234,8 +238,8 @@ test "random trails: every head lies on the trail, the line ends where the playe
                     try t.expectEqual(@as(usize, 0), drawn.len);
                     continue;
                 }
-                const want = vecmath.lerp(r.head(k - 1), r.head(k), draw_t);
-                try t.expect(vecmath.distance(want, drawn[drawn.len - 1]) < 1e-4);
+                const want = engine.vecmath.lerp(r.head(k - 1), r.head(k), draw_t);
+                try t.expect(engine.vecmath.distance(want, drawn[drawn.len - 1]) < 1e-4);
                 try t.expectEqual(trail[n - 1], drawn[0]);
                 for (drawn[0 .. drawn.len - 1]) |p| try t.expect(on_trail(&r, p));
             }

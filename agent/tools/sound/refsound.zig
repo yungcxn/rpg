@@ -9,7 +9,6 @@
 // manifest line: <id> <sha256 or -> <license> <author> <name...>
 // usage: zig run agent/tools/sound/refsound.zig -- search|fetch ...
 const std = @import("std");
-const Io = std.Io;
 
 const api = "https://freesound.org/apiv2";
 const manifest_path = "agent/reference/sounds.txt";
@@ -43,7 +42,7 @@ pub fn main(init: std.process.Init) !void {
 
     const home = init.environ_map.get("HOME") orelse fail("no HOME", .{});
     const token_file = try std.fs.path.join(arena, &.{ home, token_path });
-    const token_raw = Io.Dir.cwd().readFileAlloc(io, token_file, arena, .limited(256)) catch
+    const token_raw = std.Io.Dir.cwd().readFileAlloc(io, token_file, arena, .limited(256)) catch
         fail("no token: at freesound.org/apiv2/apply make a key (callback url: anything, " ++
             "no oauth is used), save its client secret / api key in ~/{s}", .{token_path});
     const token = std.mem.trim(u8, token_raw, " \n\r\t");
@@ -52,7 +51,7 @@ pub fn main(init: std.process.Init) !void {
     defer client.deinit();
 
     var out_buf: [4096]u8 = undefined;
-    var stdout = Io.File.stdout().writer(io, &out_buf);
+    var stdout = std.Io.File.stdout().writer(io, &out_buf);
     const out = &stdout.interface;
     defer out.flush() catch {};
 
@@ -81,13 +80,13 @@ pub fn main(init: std.process.Init) !void {
 }
 
 fn fetch(
-    io: Io,
+    io: std.Io,
     arena: std.mem.Allocator,
     client: *std.http.Client,
     token: []const u8,
-    out: *Io.Writer,
+    out: *std.Io.Writer,
 ) !void {
-    const root = Io.Dir.cwd();
+    const root = std.Io.Dir.cwd();
     const manifest = root.readFileAlloc(io, manifest_path, arena, .unlimited) catch
         fail("no {s}", .{manifest_path});
     try root.createDirPath(io, sounds_dir);
@@ -133,7 +132,7 @@ fn fetch(
 }
 
 fn get(client: *std.http.Client, arena: std.mem.Allocator, url: []const u8) ![]u8 {
-    var body: Io.Writer.Allocating = .init(arena);
+    var body: std.Io.Writer.Allocating = .init(arena);
     const result = try client.fetch(.{
         .location = .{ .url = url },
         .response_writer = &body.writer,

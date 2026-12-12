@@ -7,7 +7,6 @@ const frame_stats = @import("../dev/frame_stats.zig");
 const mem = @import("mem.zig");
 const vk_result = @import("result.zig");
 
-const Error = vk_result.Error;
 const alloc = std.heap.page_allocator;
 const bytes_per_pixel = 4;
 
@@ -49,7 +48,7 @@ pub fn target(
     device: c.VkDevice,
     phys_device: c.VkPhysicalDevice,
     bytes: usize,
-) Error!c.VkBuffer {
+) vk_result.Error!c.VkBuffer {
     if (self.buffer == null or self.buffer_bytes < bytes) {
         if (self.buffer) |buffer| buffer.deinit(device);
         self.buffer = null;
@@ -72,7 +71,7 @@ pub fn finish(
     palette: *const [16]u32,
     cam: [2]f32,
     scale: f32,
-) Error!void {
+) vk_result.Error!void {
     try vk_result.require_success(c.vkDeviceWaitIdle(device));
 
     const bytes = @as(usize, size[0]) * size[1] * bytes_per_pixel;
@@ -96,11 +95,14 @@ pub fn finish(
         alloc.free(self.prev2_pixels);
         self.prev2_pixels = &.{};
         alloc.free(self.prev_pixels);
-        self.prev_pixels = alloc.alloc(u8, bytes) catch return Error.ErrorOutOfHostMemory;
+        self.prev_pixels = alloc.alloc(u8, bytes) catch return vk_result.Error.ErrorOutOfHostMemory;
     } else {
         if (self.prev2_pixels.len != bytes) {
             alloc.free(self.prev2_pixels);
-            self.prev2_pixels = alloc.alloc(u8, bytes) catch return Error.ErrorOutOfHostMemory;
+            self.prev2_pixels = alloc.alloc(
+                u8,
+                bytes,
+            ) catch return vk_result.Error.ErrorOutOfHostMemory;
         }
         std.mem.swap([]u8, &self.prev_pixels, &self.prev2_pixels);
     }

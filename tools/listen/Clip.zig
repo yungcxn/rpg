@@ -6,24 +6,24 @@ const sim = @import("sim");
 const wav = @import("wav.zig");
 const Clip = @This();
 
-const rate = engine.synth.rate;
-const channels = engine.Mixer.channels;
-const tps = sim.Game.ticks_per_second;
-const Game = sim.Game;
-const overworld = sim.overworld;
-const tail_ticks = tps;
 const view = [2]f32{ 320, 180 };
 
 pub const Ground = enum { grass, path, sand, wood, wet, shallow };
 // mob: a still mob that many px ahead of the player (hits land, nothing answers)
-pub const Place = union(enum) { ground: Ground, thing: overworld.Object, dummy, hazard, mob: f32 };
+pub const Place = union(enum) {
+    ground: Ground,
+    thing: sim.objects.Object,
+    dummy,
+    hazard,
+    mob: f32,
+};
 
 name: []const u8,
-form: sim.Player.FormId = .wolf,
+form: sim.Form.FormId = .wolf,
 at: Place = .{ .ground = .grass },
 hour: f32 = 12,
 script: []const u8,
-gauge: f32 = Game.wolf_max,
+gauge: f32 = sim.Game.wolf_max,
 stamina: ?f32 = null,
 health: ?u8 = null,
 human: bool = false,
@@ -74,7 +74,7 @@ pub const Result = struct { lufs: f32, sound: engine.Meter.Stretch };
 const Dry = struct {
     mixer: *engine.Mixer,
 
-    pub fn play(d: Dry, clip: sim.sfx.Clip, gain: u8, pan: i8, pitch: i8) void {
+    pub fn play(d: Dry, clip: engine.adpcm.Clip, gain: u8, pan: i8, pitch: i8) void {
         d.mixer.play(clip, gain, pan, pitch);
     }
     pub fn set_levels(_: Dry, _: anytype) void {}
@@ -85,7 +85,7 @@ const Dry = struct {
 };
 
 pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result {
-    var game = Game.init(&overworld.baked);
+    var game = sim.Game.init(&sim.overworld.baked);
     game.set_hour(clip.hour);
     if (!clip.human) game.player.form = clip.form;
     if (clip.answered) while (sim.ambience.fox_answer(game.tick + howl_in) == null) {
@@ -100,15 +100,15 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
     var ctl: sim.Control = .{};
     var buf: [512]u8 = undefined;
     var mixer: engine.Mixer = .{};
-    var meter: engine.Meter = .init(rate, channels);
-    var loud: engine.Meter.Loudness = .init(rate, channels);
-    var pcm: [(rate / tps + 1) * channels]i16 = undefined;
+    var meter: engine.Meter = .init(engine.synth.rate, engine.Mixer.channels);
+    var loud: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels);
+    var pcm: [engine.Mixer.tick_frames_most * engine.Mixer.channels]i16 = undefined;
     for ([_][]const u8{ clip.script, "release\nstep " ++ tail }) |part| {
         var lines = std.mem.splitScalar(u8, part, '\n');
         while (lines.next()) |raw| {
             const line = sim.Control.script_command(raw) orelse continue;
             const v: sim.Control.View = .{
-                .cam = sim.scene.camera(sim.scene.focus(&game, .{}), view),
+                .cam = sim.overworld.camera(sim.scene.focus(&game, .{}), view),
                 .view = view,
             };
             if (ctl.command(line, &game, v, &buf)) |reply| {
@@ -120,9 +120,8 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
                 game.sounds = game.sounds.without(ambient);
                 try log(&game, events);
                 game.hear(Dry{ .mixer = &mixer });
-                const t: u64 = game.tick;
-                const frames: usize = @intCast(t * rate / tps - (t - 1) * rate / tps);
-                const o = pcm[0 .. frames * channels];
+                const frames = engine.Mixer.tick_frames(game.tick);
+                const o = pcm[0 .. frames * engine.Mixer.channels];
                 mixer.mix(o);
                 meter.add(o);
                 loud.add(o);
@@ -134,7 +133,7 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
     return .{ .lufs = loud.integrated() orelse -std.math.inf(f32), .sound = meter.result() };
 }
 
-fn log(game: *const Game, w: *std.Io.Writer) !void {
+fn log(game: *const sim.Game, w: *std.Io.Writer) !void {
     var it = game.sounds.iterator();
     while (it.next()) |s| try w.print("{d} {t} gain={d} pitch={d} pan={d}\n", .{
         game.tick, s, game.sounds.gain_of(s), game.sounds.pitch_of(s), game.sounds.pan_of(s),
@@ -144,16 +143,16 @@ fn log(game: *const Game, w: *std.Io.Writer) !void {
 }
 
 const howl_in = 10;
-const tail = std.fmt.comptimePrint("{d}", .{tail_ticks});
+const tail = std.fmt.comptimePrint("{d}", .{sim.Game.ticks_per_second});
 
-fn stand(game: *Game, tx: usize, ty: usize) void {
-    const x: f32 = @floatFromInt(tx * engine.frame.tile_px);
-    const y: f32 = @floatFromInt(ty * engine.frame.tile_px);
-    game.player.place(.{ x, y - 2 * engine.frame.tile_px + 8 });
+fn stand(game: *sim.Game, tx: usize, ty: usize) void {
+    const x: f32 = @floatFromInt(tx * engine.layout.tile_px);
+    const y: f32 = @floatFromInt(ty * engine.layout.tile_px);
+    game.player.place(.{ x, y - 2 * engine.layout.tile_px + 8 });
     game.player.dir = .right;
 }
 
-fn place(game: *Game, at: Place) void {
+fn place(game: *sim.Game, at: Place) void {
     const wd = game.overworld;
     switch (at) {
         .ground => |g| {
@@ -162,14 +161,14 @@ fn place(game: *Game, at: Place) void {
         },
         .thing => |kind| for (wd.obj_pos, wd.obj_kind) |p, k| {
             if (k != kind) continue;
-            const tx: usize = @intFromFloat(p[0] / engine.frame.tile_px);
-            const ty: usize = @intFromFloat(p[1] / engine.frame.tile_px);
-            if (tx == 0 or game.solid[ty * overworld.w + tx - 1]) continue;
+            const tx: usize = @intFromFloat(p[0] / engine.layout.tile_px);
+            const ty: usize = @intFromFloat(p[1] / engine.layout.tile_px);
+            if (tx == 0 or game.solid[ty * sim.grid.w + tx - 1]) continue;
             return stand(game, tx - 1, ty);
         },
         .dummy => {
-            const tx: usize = @intFromFloat(wd.dummy[0] / engine.frame.tile_px);
-            const ty: usize = @intFromFloat(wd.dummy[1] / engine.frame.tile_px);
+            const tx: usize = @intFromFloat(wd.dummy[0] / engine.layout.tile_px);
+            const ty: usize = @intFromFloat(wd.dummy[1] / engine.layout.tile_px);
             stand(game, tx - 1, ty + 1);
         },
         .mob => |dx| {
@@ -187,27 +186,27 @@ fn place(game: *Game, at: Place) void {
             r.home[0] = r.pos[0];
         },
         .hazard => for (wd.hazards) |r| {
-            const tx: usize = @intFromFloat((r[0] + r[2] / 2) / engine.frame.tile_px);
-            const ty: usize = @intFromFloat((r[1] + r[3] / 2) / engine.frame.tile_px);
-            if (tx == 0 or game.solid[ty * overworld.w + tx - 1]) continue;
+            const tx: usize = @intFromFloat((r[0] + r[2] / 2) / engine.layout.tile_px);
+            const ty: usize = @intFromFloat((r[1] + r[3] / 2) / engine.layout.tile_px);
+            if (tx == 0 or game.solid[ty * sim.grid.w + tx - 1]) continue;
             return stand(game, tx - 1, ty);
         },
     }
 }
 
-fn stretch(game: *const Game, g: Ground) [2]usize {
+fn stretch(game: *const sim.Game, g: Ground) [2]usize {
     const wd = game.overworld;
     var best = [3]usize{ 0, 0, 0 };
-    for (0..overworld.h) |ty| {
+    for (0..sim.grid.h) |ty| {
         var run: usize = 0;
-        for (0..overworld.w) |tx| {
-            const i = ty * overworld.w + tx;
+        for (0..sim.grid.w) |tx| {
+            const i = ty * sim.grid.w + tx;
             const shallow = wd.shallow[i];
             const ok = !game.solid[i] and switch (g) {
                 .shallow => shallow,
                 .wet => !shallow and wd.surface[i] == .grass,
                 inline else => |s| !shallow and
-                    wd.surface[i] == @field(overworld.Surface, @tagName(s)),
+                    wd.surface[i] == @field(sim.types.Surface, @tagName(s)),
             };
             run = if (ok) run + 1 else 0;
             if (run > best[2]) best = .{ tx + 1 - run, ty, run };

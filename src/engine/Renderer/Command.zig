@@ -2,8 +2,6 @@
 
 const c = @import("c_vk_glfw");
 const vk_result = @import("result.zig");
-const require_success = vk_result.require_success;
-const Error = vk_result.Error;
 const QueueFamilyIds = @import("QueueFamilyIds.zig");
 const L = @import("shaders/layout.zig");
 const Resources = @import("Resources.zig");
@@ -17,7 +15,7 @@ device: c.VkDevice,
 pub fn init(
     device: c.VkDevice,
     family_ids: QueueFamilyIds,
-) Error!@This() {
+) vk_result.Error!@This() {
     const pool_info = c.VkCommandPoolCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
         .flags = c.VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT,
@@ -25,7 +23,7 @@ pub fn init(
     };
 
     var cmd_pool: c.VkCommandPool = undefined;
-    try require_success(c.vkCreateCommandPool(device, &pool_info, null, &cmd_pool));
+    try vk_result.require_success(c.vkCreateCommandPool(device, &pool_info, null, &cmd_pool));
 
     const alloc_info = c.VkCommandBufferAllocateInfo{
         .sType = c.VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
@@ -35,7 +33,7 @@ pub fn init(
     };
 
     var cmd_bufs: [max_flightframes]c.VkCommandBuffer = undefined;
-    try require_success(c.vkAllocateCommandBuffers(device, &alloc_info, &cmd_bufs));
+    try vk_result.require_success(c.vkAllocateCommandBuffers(device, &alloc_info, &cmd_bufs));
     return @This(){
         .cmd_pool = cmd_pool,
         .cmd_bufs = cmd_bufs,
@@ -71,7 +69,7 @@ pub const Draw = struct {
     present: bool,
 };
 
-pub fn begin_one_shot(self: @This()) Error!c.VkCommandBuffer {
+pub fn begin_one_shot(self: @This()) vk_result.Error!c.VkCommandBuffer {
     const alloc_info = c.VkCommandBufferAllocateInfo{
         .sType = c.VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
         .commandPool = self.cmd_pool,
@@ -79,25 +77,25 @@ pub fn begin_one_shot(self: @This()) Error!c.VkCommandBuffer {
         .commandBufferCount = 1,
     };
     var cmd: c.VkCommandBuffer = null;
-    try require_success(c.vkAllocateCommandBuffers(self.device, &alloc_info, &cmd));
+    try vk_result.require_success(c.vkAllocateCommandBuffers(self.device, &alloc_info, &cmd));
     const begin_info = c.VkCommandBufferBeginInfo{
         .sType = c.VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
         .flags = c.VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT,
     };
-    try require_success(c.vkBeginCommandBuffer(cmd, &begin_info));
+    try vk_result.require_success(c.vkBeginCommandBuffer(cmd, &begin_info));
     return cmd;
 }
 
-pub fn end_one_shot(self: @This(), cmd: c.VkCommandBuffer, queue: c.VkQueue) Error!void {
+pub fn end_one_shot(self: @This(), cmd: c.VkCommandBuffer, queue: c.VkQueue) vk_result.Error!void {
     defer c.vkFreeCommandBuffers(self.device, self.cmd_pool, 1, &cmd);
-    try require_success(c.vkEndCommandBuffer(cmd));
+    try vk_result.require_success(c.vkEndCommandBuffer(cmd));
     const submit = c.VkSubmitInfo{
         .sType = c.VK_STRUCTURE_TYPE_SUBMIT_INFO,
         .commandBufferCount = 1,
         .pCommandBuffers = &cmd,
     };
-    try require_success(c.vkQueueSubmit(queue, 1, &submit, null));
-    try require_success(c.vkQueueWaitIdle(queue));
+    try vk_result.require_success(c.vkQueueSubmit(queue, 1, &submit, null));
+    try vk_result.require_success(c.vkQueueWaitIdle(queue));
 }
 
 pub fn record_command_buffer(
@@ -107,12 +105,12 @@ pub fn record_command_buffer(
     img_view: c.VkImageView,
     extent: c.VkExtent2D,
     draw: Draw,
-) Error!void {
+) vk_result.Error!void {
     const cmd = self.cmd_bufs[frame_idx];
     const begin_info = c.VkCommandBufferBeginInfo{
         .sType = c.VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
     };
-    try require_success(c.vkBeginCommandBuffer(cmd, &begin_info));
+    try vk_result.require_success(c.vkBeginCommandBuffer(cmd, &begin_info));
     c.vkCmdResetQueryPool(cmd, draw.queries, draw.query_first, 2);
     c.vkCmdWriteTimestamp2(cmd, c.VK_PIPELINE_STAGE_2_NONE, draw.queries, draw.query_first);
 
@@ -164,7 +162,7 @@ pub fn record_command_buffer(
             .dst_stage = c.VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT,
         },
     );
-    try require_success(c.vkEndCommandBuffer(cmd));
+    try vk_result.require_success(c.vkEndCommandBuffer(cmd));
 }
 
 fn to_attachment(cmd: c.VkCommandBuffer, img: c.VkImage) void {

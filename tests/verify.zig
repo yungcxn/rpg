@@ -35,7 +35,7 @@ fn finite_xy(v: [2]f32) Error!void {
 }
 
 fn map_px() [2]f32 {
-    return .{ sim.overworld.w * engine.frame.tile_px, sim.overworld.h * engine.frame.tile_px };
+    return .{ sim.grid.w * engine.layout.tile_px, sim.grid.h * engine.layout.tile_px };
 }
 
 pub fn on_map(g: *const sim.Game) Error!void {
@@ -49,7 +49,7 @@ fn inside(r: [4]f32) bool {
 
 pub fn feet_clear(g: *const sim.Game) Error!void {
     if (g.player.ledge_hop != null) return;
-    if (sim.overworld.first_solid_in(&g.solid, g.player.feet())) |t| {
+    if (sim.grid.Tiles.first_solid_in(&g.solid, g.player.feet())) |t| {
         std.log.err("tick {d}: feet {any} overlap solid tile {d},{d}", .{
             g.tick, g.player.feet(), t[0], t[1],
         });
@@ -104,16 +104,16 @@ pub fn mobs(g: *const sim.Game) Error!void {
         if (r.hp[i] > r.row(i).hp) return error.OutOfRange;
         if (r.poise[i] == 0 or r.poise[i] > whole) return error.OutOfRange;
         if ((r.poise[i] < whole) != (r.poise_rest[i] > 0)) return error.OutOfRange;
-        if (sim.overworld.first_solid_in(&g.solid, r.base_of(i)) != null) return error.FeetInSolid;
+        if (sim.grid.Tiles.first_solid_in(&g.solid, r.base_of(i)) != null) return error.FeetInSolid;
     }
 }
 
 pub fn lights(g: *const sim.Game) Error!void {
-    var buf: [engine.frame.max_lights]engine.frame.Light = undefined;
+    var buf: [engine.layout.max_lights]engine.layout.Light = undefined;
     const view = [2]f32{ 320, 180 };
     const f = sim.scene.focus(g, .{});
     const cam = [2]f32{ f[0] - view[0] / 2, f[1] - view[1] / 2 };
-    for (sim.scene.lights(&buf, g, .{}, cam, view)) |l| {
+    for (sim.lights.lights(&buf, g, .{}, cam, view)) |l| {
         const ok = std.math.isFinite(l.x) and std.math.isFinite(l.y) and
             std.math.isFinite(l.height) and std.math.isFinite(l.radius) and l.radius > 0;
         if (!ok) return error.NotFinite;
@@ -135,17 +135,17 @@ test "a mob pushed into a wall is caught" {
     try std.testing.expect(g.mobs.n > 0);
     var wall: usize = 0;
     for (g.solid, 0..) |solid, i| {
-        const x = i % sim.overworld.w;
-        const y = i / sim.overworld.w;
-        if (solid and x > 2 and y > 2 and x + 3 < sim.overworld.w and y + 3 < sim.overworld.h) {
+        const x = i % sim.grid.w;
+        const y = i / sim.grid.w;
+        if (solid and x > 2 and y > 2 and x + 3 < sim.grid.w and y + 3 < sim.grid.h) {
             wall = i;
             break;
         }
     }
-    const tile: f32 = engine.frame.tile_px;
+    const tile: f32 = engine.layout.tile_px;
     const at = [2]f32{
-        @as(f32, @floatFromInt(wall % sim.overworld.w)) * tile,
-        @as(f32, @floatFromInt(wall / sim.overworld.w)) * tile,
+        @as(f32, @floatFromInt(wall % sim.grid.w)) * tile,
+        @as(f32, @floatFromInt(wall / sim.grid.w)) * tile,
     };
     const b = g.mobs.base_of(0);
     g.mobs.pos[0] = .{ at[0] - (b[0] - g.mobs.pos[0][0]), at[1] - (b[1] - g.mobs.pos[0][1]) };
@@ -188,8 +188,8 @@ test "bag ops: add all or nothing, take one, stacks whole, a quickslot only whil
 
 test "flat_rect on the real plates: each card plate and the folio box sit inside their art" {
     const info = sim.cards.info_mod;
-    const face_w = 3 * engine.frame.tile_px;
-    const face_h = 4 * engine.frame.tile_px;
+    const face_w = 3 * engine.layout.tile_px;
+    const face_h = 4 * engine.layout.tile_px;
     for (std.enums.values(sim.cards.Id)) |card| {
         const plate = info.plates.get(card);
         try std.testing.expect(plate.w > 0 and plate.h > 0);

@@ -12,35 +12,37 @@ const zaps = @import("fight/zaps.zig");
 const thunder = @import("fight/thunder.zig");
 const wellchain = @import("fight/wellchain.zig");
 const engine = @import("engine");
+const mob_types = @import("../entities/mobs/types.zig");
+const terrain = @import("../world/overworld/terrain.zig");
 
 const Sorted = @This();
-pub const Keyed = struct { s: engine.frame.Sprite, key: f32 };
+pub const Keyed = struct { s: engine.layout.Sprite, key: f32 };
 
-pub const max = 192 + particles.max + Mobs.max * (2 * poise.bar_w + 2) +
-    Mobs.max * fatigue.sprites_most + tripod.max_sprites + vampire.max_sprites +
+pub const max = 192 + particles.max + mob_types.max * (2 * poise.bar_w + 2) +
+    mob_types.max * fatigue.sprites_most + tripod.max_sprites + vampire.max_sprites +
     zaps.max_sprites + wellchain.max_sprites;
 
 pub const ground_max = 192 + thunder.max_sprites;
 
 items: [max]Keyed = undefined,
 n: usize = 0,
-ground: [ground_max]engine.frame.Sprite = undefined,
+ground: [ground_max]engine.layout.Sprite = undefined,
 n_ground: usize = 0,
 
 /// a flat sprite lying on the ground or standing for it: drawn with the flat props, under
 /// every standing sprite, whatever its y
-pub fn add_ground(d: *Sorted, s: engine.frame.Sprite) void {
-    std.debug.assert(@as(engine.frame.Size, @bitCast(s.size)).flat);
+pub fn add_ground(d: *Sorted, s: engine.layout.Sprite) void {
+    std.debug.assert(@as(engine.layout.Size, @bitCast(s.size)).flat);
     if (d.n_ground == ground_max) return;
     d.ground[d.n_ground] = s;
     d.n_ground += 1;
 }
 
-pub fn add(d: *Sorted, s: engine.frame.Sprite) void {
-    d.add_keyed(s, overworld.bottom(s));
+pub fn add(d: *Sorted, s: engine.layout.Sprite) void {
+    d.add_keyed(s, engine.cull.bottom(s));
 }
 
-pub fn add_keyed(d: *Sorted, s: engine.frame.Sprite, key: f32) void {
+pub fn add_keyed(d: *Sorted, s: engine.layout.Sprite, key: f32) void {
     if (d.n == max) return;
     d.items[d.n] = .{ .s = s, .key = key };
     d.n += 1;

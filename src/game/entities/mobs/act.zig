@@ -2,67 +2,50 @@
 // wind up, lunge, recover and the kind's own), and the movement it steps with
 
 const std = @import("std");
-const Rng = @import("engine").Rng;
 const grid = @import("../../world/overworld/grid.zig");
-const vecmath = @import("engine").vecmath;
 const Mobs = @import("../Mobs.zig");
 const Moves = @import("Specials.zig");
 const Decoy = @import("Decoy.zig");
 const types = @import("types.zig");
-const rows = @import("kinds.zig");
+const kinds = @import("kinds.zig");
 const bend = @import("collie_drive.zig");
-const KindRow = rows.KindRow;
-const Event = types.Event;
-const tile_index = Mobs.tile_index;
 const stale_px = 1.5 * Mobs.tile_px;
-const push_fade = Mobs.push_fade;
 pub const patrol_radius = 36.0;
-const tile_xy = Mobs.tile_xy;
-const placed_px = Herd.placed_px;
 const circle_steer = 2;
-const angle_steps_per_radian = Mobs.angle_steps_per_radian;
-const tile_mid = Mobs.tile_mid;
-const circle_ticks = Herd.circle_ticks;
 const circle_loose = 1.5;
-const angle_steps = Mobs.angle_steps;
 const wander_ticks = 150;
-const pick_for = rows.pick_for;
-const circle_px = Herd.circle_px;
-const alert_ticks = Mobs.alert_ticks;
 const Herd = @import("Herd.zig");
+const engine = @import("engine");
 const patrol_speed = 0.35;
-const no_bump = Mobs.no_bump;
-const Blast = rows.Blast;
-const Beam = rows.Beam;
 
 /// what a mob's turn sees: its attack, where it is, the target, the tick and the walls
 const Turn = struct {
     r: *Mobs,
     i: usize,
-    a: *const rows.Attack,
+    a: *const kinds.Attack,
     mid: @Vector(2, f32),
     to: @Vector(2, f32),
     dist: f32,
     target: @Vector(2, f32),
     tick: u32,
-    solid: *const grid.Solid,
+    solid: *const grid.Tiles.Solid,
 };
 
 // the mob acts by its state; the big states have a fn each over the turn's view
 pub fn act(
     r: *Mobs,
-    comptime c: KindRow,
+    comptime c: kinds.KindRow,
     i: usize,
     target: @Vector(2, f32),
     tick: u32,
-    solid: *const grid.Solid,
-) ?Event {
+    solid: *const grid.Tiles.Solid,
+) ?types.Event {
     const a = c.attack(r.pick[i]);
     const mid = r.middle(i);
     const to = target - mid;
-    const dist = vecmath.len(to);
+    const dist = engine.vecmath.len(to);
     r.walked[i] = false;
-    r.bump[i] = no_bump;
+    r.bump[i] = Mobs.no_bump;
     const before = r.timer[i];
     r.timer[i] -|= 1;
     if (c.footing != null) Moves.tick_legs(r, i);
@@ -83,7 +66,7 @@ pub fn act(
     };
     if (c.blast) |b| switch (r.state[i]) {
         .patrol, .alert, .chase => {
-            if (vecmath.distance(r.pos[i], r.home[i]) > patrol_speed) {
+            if (engine.vecmath.distance(r.pos[i], r.home[i]) > patrol_speed) {
                 step_toward(r, i, r.home[i], patrol_speed, solid);
                 return null;
             }
@@ -121,7 +104,7 @@ pub fn act(
         .down => {},
         .patrol => return patrol(turn, c),
         .alert => {
-            r.face[i] = vecmath.unit(to);
+            r.face[i] = engine.vecmath.unit(to);
             if (r.timer[i] == 0) r.state[i] = .chase;
         },
         .chase => return chase(turn, c),
@@ -142,7 +125,7 @@ pub fn act(
             r.pick[i] = c.attacks.len;
             r.state[i] = .windup;
             r.timer[i] = g.then.windup;
-            r.aim[i] = vecmath.unit(to);
+            r.aim[i] = engine.vecmath.unit(to);
             return .windup;
         },
         .brace, .hiss, .bang, .vent, .turn, .plant, .count, .burst, .cool, .fold => {},
@@ -156,10 +139,10 @@ pub fn wander(
     i: usize,
     center: @Vector(2, f32),
     tick: u32,
-    solid: *const grid.Solid,
+    solid: *const grid.Tiles.Solid,
 ) void {
-    const v = Rng.mix(tick / wander_ticks, @intCast(i));
-    const angle = @as(f32, @floatFromInt(v % angle_steps)) / angle_steps_per_radian;
+    const v = engine.Rng.mix(tick / wander_ticks, @intCast(i));
+    const angle = @as(f32, @floatFromInt(v % Mobs.angle_steps)) / Mobs.angle_steps_per_radian;
     const goal = @Vector(2, f32){
         center[0] + @cos(angle) * patrol_radius,
         center[1] + @sin(angle) * patrol_radius,
@@ -169,16 +152,16 @@ pub fn wander(
 
 pub fn stalk(
     r: *Mobs,
-    comptime c: KindRow,
-    b: Beam,
+    comptime c: kinds.KindRow,
+    b: kinds.Beam,
     i: usize,
     target: @Vector(2, f32),
     tick: u32,
-    solid: *const grid.Solid,
-) ?Event {
+    solid: *const grid.Tiles.Solid,
+) ?types.Event {
     const f = r.feet(i);
     const to = target - f;
-    const dist = vecmath.len(to);
+    const dist = engine.vecmath.len(to);
     const done = r.timer[i] == 0;
     switch (r.state[i]) {
         .fold => if (!r.quiet) {
@@ -186,8 +169,8 @@ pub fn stalk(
             return .wake;
         } else if (dist <= b.wake) {
             r.state[i] = .alert;
-            r.timer[i] = alert_ticks;
-            r.face[i] = vecmath.unit(to);
+            r.timer[i] = Mobs.alert_ticks;
+            r.face[i] = engine.vecmath.unit(to);
             return .wake;
         },
         .patrol => {
@@ -196,7 +179,7 @@ pub fn stalk(
             if (dist < r.spot_px(i) and r.sees(i, target)) return r.spots(i, target);
         },
         .alert => {
-            r.face[i] = vecmath.unit(to);
+            r.face[i] = engine.vecmath.unit(to);
             if (done) return plant(r, i, b, to);
         },
         .chase => {
@@ -204,25 +187,28 @@ pub fn stalk(
                 r.state[i] = .count;
                 return null;
             }
-            r.face[i] = vecmath.unit(to);
+            r.face[i] = engine.vecmath.unit(to);
             if (dist > c.senses.give_up) {
                 r.state[i] = .patrol;
                 return null;
             }
-            if (pick_for(c, dist)) |k| return r.wind_up(c, i, k, to);
+            if (kinds.pick_for(c, dist)) |k| return r.wind_up(c, i, k, to);
             const seen = r.sees(i, target);
             if (seen and dist >= b.near) return plant(r, i, b, to);
-            const stale = vecmath.distance(f, tile_mid(tile_xy(r.tripods.of(i).step))) > stale_px;
+            const stale = engine.vecmath.distance(
+                f,
+                Mobs.tile_mid(Mobs.tile_xy(r.tripods.of(i).step)),
+            ) > stale_px;
             if (stale or (tick +% @as(u32, @intCast(i))) % b.plan == 0) {
                 const p = r.plan(i, target, solid, null);
-                r.tripods.at(i).goal = tile_index(p.goal);
-                r.tripods.at(i).step = tile_index(p.first);
+                r.tripods.at(i).goal = Mobs.tile_index(p.goal);
+                r.tripods.at(i).step = Mobs.tile_index(p.first);
             }
-            const s = tile_mid(tile_xy(r.tripods.of(i).step));
+            const s = Mobs.tile_mid(Mobs.tile_xy(r.tripods.of(i).step));
             const way = s - f;
             if (@reduce(.Add, way * way) > c.run * c.run) {
-                r.move(i, vecmath.scale(vecmath.unit(way), c.run), solid);
-                if (!seen) r.face[i] = vecmath.unit(way);
+                r.move(i, engine.vecmath.scale(engine.vecmath.unit(way), c.run), solid);
+                if (!seen) r.face[i] = engine.vecmath.unit(way);
             }
         },
         .plant => if (done) {
@@ -235,7 +221,7 @@ pub fn stalk(
             r.tripods.at(i).beam = target;
         },
         .count => {
-            if (pick_for(c, dist)) |k| {
+            if (kinds.pick_for(c, dist)) |k| {
                 r.tripods.at(i).lost = 0;
                 return r.wind_up(c, i, k, to);
             }
@@ -248,9 +234,9 @@ pub fn stalk(
                 return .lost;
             }
             r.tripods.at(i).lost = 0;
-            r.face[i] = vecmath.unit(to);
+            r.face[i] = engine.vecmath.unit(to);
             const lock = r.lock_on(i, target, tick);
-            r.tripods.at(i).beam = vecmath.toward(r.tripods.of(i).beam, lock, b.follow);
+            r.tripods.at(i).beam = engine.vecmath.toward(r.tripods.of(i).beam, lock, b.follow);
             if (r.beam_held(i)) return null;
             r.tripods.at(i).count += 1;
             if (r.tripods.of(i).count < b.count) return null;
@@ -274,15 +260,15 @@ pub fn stalk(
     return null;
 }
 
-pub fn plant(r: *Mobs, i: usize, b: Beam, to: @Vector(2, f32)) Event {
+pub fn plant(r: *Mobs, i: usize, b: kinds.Beam, to: @Vector(2, f32)) types.Event {
     r.state[i] = .plant;
     r.timer[i] = b.plant;
-    r.face[i] = vecmath.unit(to);
+    r.face[i] = engine.vecmath.unit(to);
     return .plant;
 }
 
-pub fn go_fold(r: *Mobs, i: usize, solid: *const grid.Solid) ?Event {
-    if (vecmath.distance(r.pos[i], r.home[i]) > patrol_speed) {
+pub fn go_fold(r: *Mobs, i: usize, solid: *const grid.Tiles.Solid) ?types.Event {
+    if (engine.vecmath.distance(r.pos[i], r.home[i]) > patrol_speed) {
         step_toward(r, i, r.home[i], patrol_speed, solid);
         return null;
     }
@@ -291,25 +277,28 @@ pub fn go_fold(r: *Mobs, i: usize, solid: *const grid.Solid) ?Event {
     return .fold;
 }
 
-pub fn brace(r: *Mobs, i: usize, b: Blast, tick: u32) void {
+pub fn brace(r: *Mobs, i: usize, b: kinds.Blast, tick: u32) void {
     r.blasters.spun[r.blasters.slot[i]] = false;
     r.state[i] = .brace;
-    r.timer[i] = b.wait + @as(u16, @intCast(Rng.mix(tick, @intCast(i)) % (@as(u32, b.jitter) + 1)));
+    r.timer[i] = b.wait + @as(
+        u16,
+        @intCast(engine.Rng.mix(tick, @intCast(i)) % (@as(u32, b.jitter) + 1)),
+    );
     r.face[i] = r.blasters.cone(i);
 }
 
 pub fn braced(
     r: *Mobs,
-    comptime c: KindRow,
-    b: Blast,
+    comptime c: kinds.KindRow,
+    b: kinds.Blast,
     i: usize,
     to: @Vector(2, f32),
     dist: f32,
     tick: u32,
-) ?Event {
+) ?types.Event {
     const done = r.timer[i] == 0;
     switch (r.state[i]) {
-        .brace => if (pick_for(c, dist)) |k| {
+        .brace => if (kinds.pick_for(c, dist)) |k| {
             return r.wind_up(c, i, k, to);
         } else if (done and !r.quiet) {
             r.state[i] = .hiss;
@@ -345,25 +334,25 @@ pub fn circle(
     target: @Vector(2, f32),
     spot: @Vector(2, f32),
     speed: f32,
-    solid: *const grid.Solid,
+    solid: *const grid.Tiles.Solid,
 ) void {
     const mid = r.middle(i);
-    const left = vecmath.distance(mid, spot);
+    const left = engine.vecmath.distance(mid, spot);
     if (left <= speed) return;
-    const d = vecmath.distance(mid, target);
-    if (d > circle_px * circle_loose) {
-        r.move(i, vecmath.scale(vecmath.unit(spot - mid), speed), solid);
+    const d = engine.vecmath.distance(mid, target);
+    if (d > Herd.circle_px * circle_loose) {
+        r.move(i, engine.vecmath.scale(engine.vecmath.unit(spot - mid), speed), solid);
         return;
     }
-    const u = vecmath.unit(mid - target);
-    const s = vecmath.unit(spot - target);
+    const u = engine.vecmath.unit(mid - target);
+    const s = engine.vecmath.unit(spot - target);
     const turn: f32 = if (u[0] * s[1] - u[1] * s[0] >= 0) 1 else -1;
-    const out = (circle_px - d) / circle_px * circle_steer;
-    const v = vecmath.unit(.{ -u[1] * turn + u[0] * out, u[0] * turn + u[1] * out });
-    r.move(i, vecmath.scale(v, @min(speed, left)), solid);
+    const out = (Herd.circle_px - d) / Herd.circle_px * circle_steer;
+    const v = engine.vecmath.unit(.{ -u[1] * turn + u[0] * out, u[0] * turn + u[1] * out });
+    r.move(i, engine.vecmath.scale(v, @min(speed, left)), solid);
 }
 
-pub fn lie(r: *Mobs, i: usize, bed: @Vector(2, f32), solid: *const grid.Solid) void {
+pub fn lie(r: *Mobs, i: usize, bed: @Vector(2, f32), solid: *const grid.Tiles.Solid) void {
     step_toward(r, i, bed, patrol_speed, solid);
     if (!r.walked[i] and r.row(i).herd == .leader) r.face[i] = Herd.watch;
 }
@@ -373,26 +362,26 @@ pub fn step_toward(
     i: usize,
     goal: @Vector(2, f32),
     speed: f32,
-    solid: *const grid.Solid,
+    solid: *const grid.Tiles.Solid,
 ) void {
     const d = goal - r.pos[i];
     if (@reduce(.Add, d * d) < speed * speed) return;
-    r.face[i] = vecmath.unit(d);
-    r.move(i, vecmath.scale(r.face[i], speed), solid);
+    r.face[i] = engine.vecmath.unit(d);
+    r.move(i, engine.vecmath.scale(r.face[i], speed), solid);
 }
 
 pub fn stride(
     r: *Mobs,
-    comptime c: KindRow,
+    comptime c: kinds.KindRow,
     i: usize,
     v: @Vector(2, f32),
-    solid: *const grid.Solid,
+    solid: *const grid.Tiles.Solid,
 ) void {
     if (c.lawn != null and Moves.lawn_blocks(r, i, v)) return;
     r.move(i, v, solid);
 }
 
-fn patrol(t: Turn, comptime c: KindRow) ?Event {
+fn patrol(t: Turn, comptime c: kinds.KindRow) ?types.Event {
     const r = t.r;
     const i = t.i;
     const to = t.to;
@@ -402,12 +391,12 @@ fn patrol(t: Turn, comptime c: KindRow) ?Event {
     const solid = t.solid;
     if (c.herd == .member and r.herd.scatter_of(i) > 0) {
         r.herd.tick_scatter(i);
-        r.move(i, vecmath.scale(r.aim[i], c.run), solid);
+        r.move(i, engine.vecmath.scale(r.aim[i], c.run), solid);
         return null;
     }
     const herd = if (c.herd == .member) r.herd.leader(r, i) else null;
     if (herd != null and r.herd.call_of(i) > 0) {
-        r.face[i] = vecmath.unit(to);
+        r.face[i] = engine.vecmath.unit(to);
         if (r.herd.call_of(i) == 1) r.state[i] = .chase;
         return null;
     }
@@ -423,7 +412,7 @@ fn patrol(t: Turn, comptime c: KindRow) ?Event {
     return null;
 }
 
-fn chase(t: Turn, comptime c: KindRow) ?Event {
+fn chase(t: Turn, comptime c: kinds.KindRow) ?types.Event {
     const r = t.r;
     const i = t.i;
     const mid = t.mid;
@@ -431,20 +420,20 @@ fn chase(t: Turn, comptime c: KindRow) ?Event {
     const dist = t.dist;
     const target = t.target;
     const solid = t.solid;
-    r.face[i] = vecmath.unit(to);
+    r.face[i] = engine.vecmath.unit(to);
     if (c.herd == .member and r.herd.leader(r, i) != null and r.herd.call_of(i) != 1) {
         r.state[i] = .patrol;
     } else if (dist > c.senses.give_up and !r.tracked(i)) {
         r.state[i] = .patrol;
         if (c.herd == .member) r.herd.set_call(i, 0);
     } else if (c.herd != .leader) {
-        if (pick_for(c, dist)) |k| return r.wind_up(c, i, k, to);
-        stride(r, c, i, vecmath.scale(vecmath.unit(to), c.run), solid);
+        if (kinds.pick_for(c, dist)) |k| return r.wind_up(c, i, k, to);
+        stride(r, c, i, engine.vecmath.scale(engine.vecmath.unit(to), c.run), solid);
     } else if (r.herd.spot(r, i, target)) |s| {
         const busy = r.herd.busy(r, i);
-        if (busy) r.timer[i] = circle_ticks;
-        const k = pick_for(c, dist);
-        if (!busy and k != null and vecmath.distance(mid, s) < placed_px)
+        if (busy) r.timer[i] = Herd.circle_ticks;
+        const k = kinds.pick_for(c, dist);
+        if (!busy and k != null and engine.vecmath.distance(mid, s) < Herd.placed_px)
             return r.wind_up(c, i, k.?, to);
         if (!busy and r.timer[i] == 0 and r.herd.whistle(r, i, target)) {
             return .alert;
@@ -454,19 +443,19 @@ fn chase(t: Turn, comptime c: KindRow) ?Event {
         const stuck = std.meta.eql(was_at, r.pos[i]);
         if (!busy and stuck and k != null) return r.wind_up(c, i, k.?, to);
     } else {
-        if (pick_for(c, dist)) |k| return r.wind_up(c, i, k, to);
-        r.move(i, vecmath.scale(vecmath.unit(to), c.run), solid);
+        if (kinds.pick_for(c, dist)) |k| return r.wind_up(c, i, k, to);
+        r.move(i, engine.vecmath.scale(engine.vecmath.unit(to), c.run), solid);
     }
     return null;
 }
 
-fn windup(t: Turn) ?Event {
+fn windup(t: Turn) ?types.Event {
     const r = t.r;
     const i = t.i;
     const a = t.a;
     const to = t.to;
     if (r.timer[i] > a.windup - a.lock) {
-        r.aim[i] = vecmath.unit(to);
+        r.aim[i] = engine.vecmath.unit(to);
         r.face[i] = r.aim[i];
     }
     if (r.timer[i] == 0) {
@@ -478,13 +467,13 @@ fn windup(t: Turn) ?Event {
     return null;
 }
 
-fn lunging(t: Turn, comptime c: KindRow) ?Event {
+fn lunging(t: Turn, comptime c: kinds.KindRow) ?types.Event {
     const r = t.r;
     const i = t.i;
     const a = t.a;
     const solid = t.solid;
     if (a.curve > 0) bend.step(r, i);
-    const v = vecmath.scale(r.aim[i], a.speed);
+    const v = engine.vecmath.scale(r.aim[i], a.speed);
     if (c.lawn) |l| if (Moves.lawn_blocks(r, i, v)) return Moves.brake(r, i, l);
     r.move(i, v, solid);
     if (r.timer[i] == 0) {
@@ -500,13 +489,13 @@ fn lunging(t: Turn, comptime c: KindRow) ?Event {
     return null;
 }
 
-fn recovering(t: Turn, comptime c: KindRow) ?Event {
+fn recovering(t: Turn, comptime c: kinds.KindRow) ?types.Event {
     const r = t.r;
     const i = t.i;
     const target = t.target;
     const solid = t.solid;
     r.move(i, r.aim[i], solid);
-    r.aim[i] = vecmath.scale(r.aim[i], push_fade);
+    r.aim[i] = engine.vecmath.scale(r.aim[i], Moves.push_fade);
     if (c.lawn) |l| if (r.state[i] != .recover) {
         if (Moves.knocked_out(r, i, l)) |e| return e;
     };

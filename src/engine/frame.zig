@@ -3,20 +3,6 @@
 const std = @import("std");
 const layout = @import("Renderer/shaders/layout.zig");
 
-pub const tile_px = layout.tile_px;
-pub const max_sprites = layout.max_sprites;
-pub const Cell = layout.Cell;
-pub const Size = layout.Size;
-pub const Block = layout.Block;
-pub const Sprite = layout.Sprite;
-pub const Light = layout.Light;
-pub const Ramp = layout.Ramp;
-pub const max_lights = layout.max_lights;
-pub const cast_reach = layout.cast_reach;
-pub const max_lift = layout.max_lift;
-pub const max_sprite_tiles = layout.max_sprite_tiles;
-pub const max_sun_shadow = layout.max_sun_shadow;
-
 pub const Image = struct {
     w: u32,
     h: u32,
@@ -42,15 +28,15 @@ pub const Frame = struct {
     cam: [2]f32,
     time: u32,
     palette: *const [16]u32,
-    ramps: *const [16]Ramp,
+    ramps: *const [16]layout.Ramp,
     glow: u16 = 0,
     warm: *const [16]u4,
     clear_color: u4,
-    sprites: []const Sprite,
+    sprites: []const layout.Sprite,
     ambient: [3]f32 = .{ 1, 1, 1 },
     sun: [3]f32 = .{ 0, 0, 0 },
     sun_shadow: [2]f32 = .{ 0, 0 },
-    lights: []const Light = &.{},
+    lights: []const layout.Light = &.{},
     shadows: bool = true,
     normals: bool = true,
     clouds: bool = true,

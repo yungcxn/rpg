@@ -3,19 +3,16 @@
 const std = @import("std");
 const c = @import("c_vk_glfw");
 const vk_result = @import("result.zig");
-const require_success = vk_result.require_success;
-const Error = vk_result.Error;
+const Command = @import("Command.zig");
 
-const max_flightframes = @import("Command.zig").max_flightframes;
-
-present_complete_sems: [max_flightframes]c.VkSemaphore,
+present_complete_sems: [Command.max_flightframes]c.VkSemaphore,
 render_finished_sems: []c.VkSemaphore,
-draw_fences: [max_flightframes]c.VkFence,
+draw_fences: [Command.max_flightframes]c.VkFence,
 device: c.VkDevice, // not needed inherently, but for helpers
 swap_chain_image_count: u32,
 
-pub fn draw_fence_wait(self: @This(), frame_idx: u32) Error!void {
-    try require_success(
+pub fn draw_fence_wait(self: @This(), frame_idx: u32) vk_result.Error!void {
+    try vk_result.require_success(
         c.vkWaitForFences(
             self.device,
             1,
@@ -26,15 +23,15 @@ pub fn draw_fence_wait(self: @This(), frame_idx: u32) Error!void {
     );
 }
 
-pub fn draw_fence_reset(self: @This(), frame_idx: u32) Error!void {
-    try require_success(c.vkResetFences(self.device, 1, &self.draw_fences[frame_idx]));
+pub fn draw_fence_reset(self: @This(), frame_idx: u32) vk_result.Error!void {
+    try vk_result.require_success(c.vkResetFences(self.device, 1, &self.draw_fences[frame_idx]));
 }
 
 pub fn init(
     alloc: std.mem.Allocator,
     device: c.VkDevice,
     swap_chain_image_count: u32,
-) Error!@This() {
+) vk_result.Error!@This() {
     const sem_info = c.VkSemaphoreCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
     };
@@ -43,22 +40,22 @@ pub fn init(
         .flags = c.VK_FENCE_CREATE_SIGNALED_BIT,
     };
 
-    var present_complete_sems: [max_flightframes]c.VkSemaphore = undefined;
-    var draw_fences: [max_flightframes]c.VkFence = undefined;
+    var present_complete_sems: [Command.max_flightframes]c.VkSemaphore = undefined;
+    var draw_fences: [Command.max_flightframes]c.VkFence = undefined;
     var render_finished_sems: []c.VkSemaphore = alloc.alloc(
         c.VkSemaphore,
         swap_chain_image_count,
-    ) catch return Error.ErrorOutOfHostMemory;
+    ) catch return vk_result.Error.ErrorOutOfHostMemory;
 
-    for (0..max_flightframes) |i| {
-        try require_success(
+    for (0..Command.max_flightframes) |i| {
+        try vk_result.require_success(
             c.vkCreateSemaphore(device, &sem_info, null, &present_complete_sems[i]),
         );
-        try require_success(c.vkCreateFence(device, &fence_info, null, &draw_fences[i]));
+        try vk_result.require_success(c.vkCreateFence(device, &fence_info, null, &draw_fences[i]));
     }
 
     for (0..swap_chain_image_count) |i| {
-        try require_success(
+        try vk_result.require_success(
             c.vkCreateSemaphore(device, &sem_info, null, &render_finished_sems[i]),
         );
     }
@@ -74,7 +71,11 @@ pub fn init(
 
 // fresh objects after a swapchain recreation: the image count may change, and a present
 // that failed out of date may leave its semaphore signaled. call with the device idle.
-pub fn reinit(self: *@This(), alloc: std.mem.Allocator, swap_chain_image_count: u32) Error!void {
+pub fn reinit(
+    self: *@This(),
+    alloc: std.mem.Allocator,
+    swap_chain_image_count: u32,
+) vk_result.Error!void {
     self.deinit(alloc);
     self.* = try init(alloc, self.device, swap_chain_image_count);
 }
@@ -85,7 +86,7 @@ pub fn deinit(self: @This(), alloc: std.mem.Allocator) void {
     }
     alloc.free(self.render_finished_sems);
 
-    for (0..max_flightframes) |i| {
+    for (0..Command.max_flightframes) |i| {
         c.vkDestroyFence(self.device, self.draw_fences[i], null);
         c.vkDestroySemaphore(self.device, self.present_complete_sems[i], null);
     }

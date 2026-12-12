@@ -2,12 +2,10 @@
 // (kb/design/combat.txt magic)
 
 const combat = @import("../combat.zig");
-const Spec = combat.Spec;
-const charge_max = combat.charge_max;
 
 // A Billion Volt's forks: a bolt chips `bolt_poise` where it lands
 pub const bolt_poise = 1;
-const fork1: Spec = .{
+const fork1: combat.Spec = .{
     .windup = 6,
     .active = 2,
     .recover = 14,
@@ -19,7 +17,7 @@ const fork1: Spec = .{
     .chain_from = 8,
     .cancel_from = 12,
 };
-const fork2: Spec = .{
+const fork2: combat.Spec = .{
     .windup = 5,
     .active = 2,
     .recover = 14,
@@ -37,7 +35,7 @@ const fork2: Spec = .{
 pub const moves = .{
     .light1 = fork1,
     .light2 = fork2,
-    .light3 = Spec{
+    .light3 = combat.Spec{
         .windup = 9,
         .active = 2,
         .recover = 18,
@@ -49,7 +47,7 @@ pub const moves = .{
         .chain_from = 12,
         .cancel_from = 16,
     },
-    .heavy = Spec{
+    .heavy = combat.Spec{
         .windup = 12,
         .active = 2,
         .recover = 20,
@@ -62,8 +60,13 @@ pub const moves = .{
         .chain_from = 18,
         .cancel_from = 22,
     },
-    .charge = Spec{ .windup = charge_max, .active = 0, .recover = 0, .motion = .read_thunder_hold },
-    .charged = Spec{
+    .charge = combat.Spec{
+        .windup = combat.charge_max,
+        .active = 0,
+        .recover = 0,
+        .motion = .read_thunder_hold,
+    },
+    .charged = combat.Spec{
         .windup = 6,
         .active = 2,
         .recover = 24,

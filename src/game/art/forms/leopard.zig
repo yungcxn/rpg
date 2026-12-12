@@ -1,8 +1,7 @@
 //! the leopard's cells on the sheet (workfiles art/leopard/*.png, 48x48 cells) and its bound roll
 
 const std = @import("std");
-
-const Strip = @import("engine").Strip;
+const engine = @import("engine");
 
 pub const band_col = 104;
 pub const band_row = 144;
@@ -32,9 +31,9 @@ fn first_cell(part: Part) u8 {
 
 pub const facing_cells = first_cell(.hurt_flash) + 1;
 
-fn body(part: Part) Strip.Strips {
-    var out: Strip.Strips = undefined;
-    for (std.enums.values(Strip.Dir)) |d| {
+fn body(part: Part) engine.Strip.Strips {
+    var out: engine.Strip.Strips = undefined;
+    for (std.enums.values(engine.Strip.Dir)) |d| {
         const row: u8 = switch (d) {
             .down => 0,
             .up => 1,
@@ -56,7 +55,7 @@ fn body(part: Part) Strip.Strips {
 // bound (it turns as it pushes off), down again, up into the strike stance
 pub const Bound = enum(u8) { gather, first, paws, second, paws_again, stance };
 
-pub const look: Strip.Look = .{
+pub const look: engine.Strip.Look = .{
     .idle = body(.idle),
     .move = body(.walk),
     .run = body(.walk),
@@ -70,7 +69,13 @@ pub const jab = body(.jab);
 pub const kick = body(.kick);
 
 // the simple change for now (morph-leopard builds the real one): gathered, a white flash, up
-pub const morph: Strip = .{ .tx = band_col, .ty = change_row, .frames = 3, .w = cell, .h = cell };
+pub const morph: engine.Strip = .{
+    .tx = band_col,
+    .ty = change_row,
+    .frames = 3,
+    .w = cell,
+    .h = cell,
+};
 
 test "the leopard's band: cols 104-207, rows 144-159, no strip overlaps, left mirrors right" {
     const parts = std.enums.values(Part);
@@ -78,7 +83,7 @@ test "the leopard's band: cols 104-207, rows 144-159, no strip overlaps, left mi
     var n: usize = 0;
     for (parts) |p| {
         const group = body(p);
-        for ([_]Strip.Dir{ .down, .up, .right }) |d| {
+        for ([_]engine.Strip.Dir{ .down, .up, .right }) |d| {
             const s = group.get(d);
             rects[n] = .{ s.tx, s.ty, @as(usize, s.frames) * s.w, s.h };
             n += 1;

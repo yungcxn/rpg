@@ -11,7 +11,6 @@
 // line, so diffs stay small.
 // usage: zig run agent/tools/work.zig -- lint | fmt | tree [--short] | done <id> <how> | now
 const std = @import("std");
-const Io = std.Io;
 const docs = @import("work/docs.zig");
 
 pub const open_path = "agent/open.json";
@@ -102,10 +101,10 @@ pub fn main(init: std.process.Init) !void {
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
     var buf: [4096]u8 = undefined;
-    var fw = Io.File.stdout().writer(io, &buf);
+    var fw = std.Io.File.stdout().writer(io, &buf);
     const out = &fw.interface;
     defer out.flush() catch {};
-    const root = Io.Dir.cwd();
+    const root = std.Io.Dir.cwd();
     const cmd = if (args.len > 1) args[1] else "";
     if (std.mem.eql(u8, cmd, "now")) {
         try out.print("{s}\n", .{try now(io, arena)});
@@ -130,12 +129,18 @@ pub fn main(init: std.process.Init) !void {
 }
 
 /// The local time stamp "YYYY-MM-DD HH:MM" (std has no time zones: the date tool knows).
-pub fn now(io: Io, gpa: std.mem.Allocator) ![]const u8 {
+pub fn now(io: std.Io, gpa: std.mem.Allocator) ![]const u8 {
     const r = try std.process.run(gpa, io, .{ .argv = &.{ "date", "+%Y-%m-%d %H:%M" } });
     return std.mem.trimEnd(u8, r.stdout, "\n");
 }
 
-pub fn load(comptime T: type, io: Io, gpa: std.mem.Allocator, root: Io.Dir, path: []const u8) !T {
+pub fn load(
+    comptime T: type,
+    io: std.Io,
+    gpa: std.mem.Allocator,
+    root: std.Io.Dir,
+    path: []const u8,
+) !T {
     const text = try root.readFileAlloc(io, path, gpa, .unlimited);
     return std.json.parseFromSliceLeaky(T, gpa, text, .{});
 }
@@ -320,7 +325,7 @@ pub fn section(job: Job) Section {
 /// next jobs that wait on the user, run or have begun, each with its open subs that wait or
 /// run, else its first open sub; then the first ready ids of next in order on one line (the
 /// start hook).
-pub fn tree(gpa: std.mem.Allocator, open: Open, short: bool, out: *Io.Writer) !void {
+pub fn tree(gpa: std.mem.Allocator, open: Open, short: bool, out: *std.Io.Writer) !void {
     const sort = try sorted(gpa, open);
     var ready: std.ArrayList([]const u8) = .empty;
     for (sort.jobs) |job| {
@@ -353,13 +358,13 @@ pub fn tree(gpa: std.mem.Allocator, open: Open, short: bool, out: *Io.Writer) !v
     try out.print("next ready: {s}\n", .{try std.mem.join(gpa, ", ", ready.items)});
 }
 
-fn print_sub(out: *Io.Writer, s: Sub) !void {
+fn print_sub(out: *std.Io.Writer, s: Sub) !void {
     try out.print("  > {s:<7} {s}: {s}\n", .{ @tagName(s.state), s.id, s.title });
 }
 
 const short_ready = 8;
 
-fn format(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !void {
+fn format(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir) !void {
     const open = try sorted(gpa, try load(Open, io, gpa, root, open_path));
     try root.writeFile(io, .{ .sub_path = open_path, .data = try render(gpa, open) });
     const debt = try load(Debt, io, gpa, root, debt_path);
@@ -371,7 +376,13 @@ fn format(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !void {
 /// A sub is ticked done (its line joins done.jsonl); the last open one closes its job. A job
 /// closes whole only when no sub is open, or dropped with them. A closed job leaves open.json
 /// and every after list.
-pub fn finish(io: Io, gpa: std.mem.Allocator, root: Io.Dir, id: []const u8, how: []const u8) !void {
+pub fn finish(
+    io: std.Io,
+    gpa: std.mem.Allocator,
+    root: std.Io.Dir,
+    id: []const u8,
+    how: []const u8,
+) !void {
     const open = try load(Open, io, gpa, root, open_path);
     const place = find(open.jobs, id) orelse return error.UnknownId;
     const job = open.jobs[place.job];
@@ -487,10 +498,10 @@ pub fn appended(gpa: std.mem.Allocator, text: []const u8, line: []const u8) ![]u
 /// Prints one line per problem (file and entry id), returns their count.
 pub fn lint(
     gpa: std.mem.Allocator,
-    io: Io,
-    root: Io.Dir,
-    pages: ?Io.Dir,
-    out: *Io.Writer,
+    io: std.Io,
+    root: std.Io.Dir,
+    pages: ?std.Io.Dir,
+    out: *std.Io.Writer,
 ) !usize {
     var hits: usize = 0;
     const open_text = root.readFileAlloc(io, open_path, gpa, .unlimited) catch |e| {
@@ -513,11 +524,11 @@ pub fn lint(
 
 fn lint_file(
     comptime T: type,
-    io: Io,
+    io: std.Io,
     gpa: std.mem.Allocator,
-    root: Io.Dir,
+    root: std.Io.Dir,
     path: []const u8,
-    out: *Io.Writer,
+    out: *std.Io.Writer,
 ) !usize {
     const text = root.readFileAlloc(io, path, gpa, .unlimited) catch |e| {
         try out.print("{s}: {s}\n", .{ path, @errorName(e) });
@@ -533,7 +544,7 @@ fn lint_pretty(
     text: []const u8,
     path: []const u8,
     comptime sort: bool,
-    out: *Io.Writer,
+    out: *std.Io.Writer,
 ) !usize {
     var value = std.json.parseFromSliceLeaky(T, gpa, text, .{}) catch |e| {
         try out.print("{s}: {s}\n", .{ path, @errorName(e) });
@@ -545,7 +556,7 @@ fn lint_pretty(
     return 1;
 }
 
-fn lint_done(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !usize {
+fn lint_done(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, out: *std.Io.Writer) !usize {
     const text = root.readFileAlloc(io, done_path, gpa, .unlimited) catch return 0;
     var hits: usize = 0;
     var n: usize = 0;
@@ -567,13 +578,13 @@ fn lint_done(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !usi
 fn lint_jobs(
     gpa: std.mem.Allocator,
     open: Open,
-    reviews: ?Io.Dir,
-    io: Io,
-    out: *Io.Writer,
+    reviews: ?std.Io.Dir,
+    io: std.Io,
+    out: *std.Io.Writer,
 ) !usize {
     var hits: usize = 0;
     const Problem = struct {
-        out: *Io.Writer,
+        out: *std.Io.Writer,
         id: []const u8,
         hits: *usize,
         fn say(p: @This(), comptime fmt: []const u8, args: anytype) !void {
@@ -642,7 +653,7 @@ fn lint_notes(notes: []const []const u8, most: usize, p: anytype) !void {
     for (notes) |n| if (chars(n) > max_note) try p.say("a note over {d} chars", .{max_note});
 }
 
-fn lint_page(state: State, page: ?[]const u8, reviews: ?Io.Dir, io: Io, p: anytype) !void {
+fn lint_page(state: State, page: ?[]const u8, reviews: ?std.Io.Dir, io: std.Io, p: anytype) !void {
     if ((state == .review) != (page != null))
         try p.say("a page goes with state review, and only there", .{});
     const name = page orelse return;
@@ -758,7 +769,7 @@ test "tree: one line a job with its ticks; short shows the open sub of what runs
     js[3].at = "2026-12-04 09:00";
     js[2].subs = &.{ sub_of("a1", .done), sub_of("a2", .ready) };
     var buf: [1024]u8 = undefined;
-    var w: Io.Writer = .fixed(&buf);
+    var w: std.Io.Writer = .fixed(&buf);
     const open: Open = .{ .topics = &.{"a"}, .jobs = &js };
     try tree(gpa, open, false, &w);
     const want =
@@ -830,16 +841,16 @@ test "done history keeps the newest 100 lines" {
     try t.expect(std.mem.startsWith(u8, text, "{3}\n") and std.mem.endsWith(u8, text, "{102}\n"));
 }
 
-fn lint_text(gpa: std.mem.Allocator, dir: Io.Dir, pages: ?Io.Dir, open: Open) ![]const u8 {
+fn lint_text(gpa: std.mem.Allocator, dir: std.Io.Dir, pages: ?std.Io.Dir, open: Open) ![]const u8 {
     const io = t.io;
     try dir.writeFile(io, .{ .sub_path = open_path, .data = try render(gpa, open) });
     const buf = try gpa.alloc(u8, 4096);
-    var w: Io.Writer = .fixed(buf);
+    var w: std.Io.Writer = .fixed(buf);
     _ = try lint(gpa, io, dir, pages, &w);
     return w.buffered();
 }
 
-fn tmp_agent(io: Io) !std.testing.TmpDir {
+fn tmp_agent(io: std.Io) !std.testing.TmpDir {
     var tmp = t.tmpDir(.{});
     try tmp.dir.createDirPath(io, "agent");
     try tmp.dir.writeFile(io, .{ .sub_path = debt_path, .data = "{\n  \"entries\": []\n}\n" });

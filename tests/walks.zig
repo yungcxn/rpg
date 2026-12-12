@@ -3,7 +3,7 @@
 const sim = @import("sim");
 
 pub const center = [2]f32{ 48 * 16, 32 * 16 };
-pub const empty: sim.overworld.Solid = @splat(false);
+pub const empty: sim.grid.Tiles.Solid = @splat(false);
 pub const Fail = error{Invariant};
 
 test {

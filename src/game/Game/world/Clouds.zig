@@ -4,6 +4,9 @@ const std = @import("std");
 const clouds_mod = @import("../../world/Clouds.zig");
 const Game = @import("../../Game.zig");
 const particles = @import("../../fx/particles.zig");
+const grid = @import("../../world/overworld/grid.zig");
+const engine = @import("engine");
+const game_sound = @import("../sound.zig");
 
 // every body breathes its scent into its tile once a cloud step (the player scent, the
 // mobs with a nose musk)
@@ -26,7 +29,7 @@ pub fn step(self: *Game) void {
     const d = &self.clouds;
     const cover = &self.overworld.cover;
     const me = self.player.feet_middle();
-    const beat = self.tick % clouds_mod.step_ticks == 0;
+    const beat = self.tick % engine.wind.wind_ticks == 0;
     var bodies: clouds_mod.Bodies = .empty;
     if (clouds_mod.tile_at(me)) |t| bodies.set(t);
     const r = &self.mobs;
@@ -70,14 +73,14 @@ fn feel(self: *Game) void {
         const was = r.chaffed(i);
         r.air[i] = self.clouds.air(r.feet(i));
         const scattered = !was and r.chaffed(i) and r.state[i] == .count;
-        if (scattered) self.play_at(.lock_scatter, r.feet(i)[0]);
+        if (scattered) game_sound.play_at(self, .lock_scatter, r.feet(i)[0]);
     }
 }
 
 // the Hedgecutter through tall plants: chaff over every cut tile and a dry whisk
 pub fn cut(self: *Game, box: [4]f32) void {
     if (self.player.fighter() != .hedgecutter) return;
-    const tile: f32 = clouds_mod.tile_px;
+    const tile: f32 = engine.layout.tile_px;
     var cut_any = false;
     var y = @floor(box[1] / tile) * tile;
     while (y < box[1] + box[3]) : (y += tile) {
@@ -90,7 +93,7 @@ pub fn cut(self: *Game, box: [4]f32) void {
             cut_any = true;
         }
     }
-    if (cut_any) self.play_at(.chaff_whisk, box[0] + box[2] / 2);
+    if (cut_any) game_sound.play_at(self, .chaff_whisk, box[0] + box[2] / 2);
 }
 
 // the bang blows its cone clear; its dust front settles at the cone's far edge
@@ -98,7 +101,7 @@ pub fn bang(self: *Game, i: usize) void {
     const r = &self.mobs;
     const b = r.row(i).blast.?;
     const m = r.middle(i);
-    const tile: f32 = clouds_mod.tile_px;
+    const tile: f32 = engine.layout.tile_px;
     var y = @floor((m[1] - b.depth) / tile) * tile;
     while (y <= m[1] + b.depth) : (y += tile) {
         var x = @floor((m[0] - b.depth) / tile) * tile;

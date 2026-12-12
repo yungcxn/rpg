@@ -1,8 +1,6 @@
 //! the leopard's strike chain: jab, jab, kick; a big kick for heavy and charged, the bound's kick
 
 const combat = @import("../combat.zig");
-const Spec = combat.Spec;
-const Move = combat.Move;
 
 // fists and feet, no blade (claws stay in until a later level): quick and cheap, the most
 // hits a second of the forms; jab bodies on thrust, kick bodies on sweep (Form.Cells.bodies)
@@ -63,7 +61,7 @@ pub const moves = .{
     .parry = .{ .windup = 2, .recover = 22, .motion = .thrust },
 };
 
-fn jab(comptime reach: f32) Spec {
+fn jab(comptime reach: f32) combat.Spec {
     return .{
         .windup = 3,
         .active = 4,
@@ -80,7 +78,7 @@ fn jab(comptime reach: f32) Spec {
     };
 }
 
-fn big_kick(comptime windup: u16, comptime next: Move) Spec {
+fn big_kick(comptime windup: u16, comptime next: combat.Move) combat.Spec {
     return .{
         .windup = windup,
         .active = 6,

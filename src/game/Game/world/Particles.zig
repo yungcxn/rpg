@@ -1,7 +1,7 @@
 //! particle recipes: sprays and bursts off bodies, ground, cables and trees
 
 const std = @import("std");
-const half_tile = engine.frame.tile_px / 2;
+const half_tile = engine.layout.tile_px / 2;
 const ambience = @import("../../audio/ambience.zig");
 const particles = @import("../../fx/particles.zig");
 const combat = @import("../../fight/combat.zig");
@@ -10,7 +10,11 @@ const Game = @import("../../Game.zig");
 const overworld = @import("../../world/overworld.zig");
 const player_sounds = @import("player_sounds.zig");
 const engine = @import("engine");
-const wet_ground = player_sounds.wet_ground;
+const particle_kinds = @import("../../fx/particles/kinds.zig");
+const Clouds = @import("Clouds.zig");
+const Status = @import("../fight/Status.zig");
+const player_look = @import("../../player/look.zig");
+const fight_status = @import("../../fight/status.zig");
 const drip_reach = @Vector(2, f32){ 240, 140 };
 const drip_rate = 0.08;
 const crown_bottom = 31;
@@ -34,7 +38,7 @@ pub const cable_end = @Vector(2, f32){ 5, 4 };
 
 pub fn burst_off(
     self: *Game,
-    kind: particles.Kind,
+    kind: particle_kinds.Kind,
     at: @Vector(2, f32),
     foot: f32,
     n: usize,
@@ -45,7 +49,7 @@ pub fn burst_off(
 
 pub fn spray_off(
     self: *Game,
-    kind: particles.Kind,
+    kind: particle_kinds.Kind,
     at: @Vector(2, f32),
     foot: f32,
     from: @Vector(2, f32),
@@ -85,13 +89,13 @@ fn contact(at: @Vector(2, f32), foot: f32, from: @Vector(2, f32)) Contact {
 // own blade art show none
 pub fn blade_hit(self: *Game, at: @Vector(2, f32), foot: f32, from: @Vector(2, f32)) void {
     const w = self.player.fighter();
-    if (!self.player.own_blade()) return;
+    if (!player_look.own_blade(&self.player)) return;
     const look = self.blade_look();
     const c = contact(at, foot, from);
     const ground = c.ground;
     const z = c.z;
     const p = &self.parts;
-    const weapon: u4 = @intCast(self.player.blade_class());
+    const weapon: u4 = @intCast(player_look.blade_class(&self.player));
     // Shepherd's Reach's heavy and heavy2 ring at every level (not its charged or late heavy):
     // the bell is what makes its target annoying
     const bell = w == .reach and (self.player.move == .heavy or self.player.move == .heavy2);
@@ -106,7 +110,7 @@ pub fn blade_hit(self: *Game, at: @Vector(2, f32), foot: f32, from: @Vector(2, f
 
 /// a spray of bits a blade look throws on a hit; up: straight down the screen, not away
 const Spray = struct {
-    kind: particles.Kind,
+    kind: particle_kinds.Kind,
     n: usize,
     spread: f32,
     speed: f32,
@@ -114,7 +118,7 @@ const Spray = struct {
     up: bool = false,
 };
 
-fn spray(kind: particles.Kind, n: usize, spread: f32, speed: f32, lift: f32) Spray {
+fn spray(kind: particle_kinds.Kind, n: usize, spread: f32, speed: f32, lift: f32) Spray {
     return .{ .kind = kind, .n = n, .spread = spread, .speed = speed, .lift = lift };
 }
 
@@ -188,7 +192,16 @@ pub fn kick_up_ground(self: *Game, at: @Vector(2, f32), dir: f32, spread: f32, n
     }
     const under = self.overworld.surface[t];
     if (under == .wood) return;
-    if (self.vitals.wetness > wet_ground) return p.spray(.drop, heel, 0, n, dir, spread, 0.5, 0.9);
+    if (self.vitals.wetness > player_sounds.wet_ground) return p.spray(
+        .drop,
+        heel,
+        0,
+        n,
+        dir,
+        spread,
+        0.5,
+        0.9,
+    );
     switch (under) {
         .path => p.spray(.dust, heel, 0.5, n + 2, dir, spread + 0.3, 0.9, 0.35),
         .sand => {
@@ -222,7 +235,7 @@ pub fn graze(self: *Game, box: [4]f32) void {
 }
 
 pub fn bush_bits(self: *Game, p: @Vector(2, f32)) void {
-    const foot = p[1] + engine.frame.tile_px - 1;
+    const foot = p[1] + engine.layout.tile_px - 1;
     burst_off(self, .leaf, .{ p[0] + half_tile, p[1] + 9 }, foot, 6, 1);
     burst_off(self, .blade, .{ p[0] + half_tile, p[1] + 9 }, foot, 4, 0.7);
 }
@@ -236,7 +249,7 @@ pub fn spawn_cable_sparks(self: *Game) void {
         const end = b + cable_end;
         p.emit(.arc, end, arc_z, .{ 0, 0, 0 });
         p.burst(.zap, end, arc_z, 4 + p.rand() % (zap_extra + 1), 1, 2.3);
-        Game.Clouds.puff(self, .smoke, end, Game.Clouds.arc_smoke);
+        Clouds.puff(self, .smoke, end, Clouds.arc_smoke);
     }
 }
 
@@ -247,7 +260,7 @@ pub fn spawn_drips(self: *Game) void {
     if (wet <= 0) return;
     for (self.overworld.trees) |t| {
         if (!close_by(
-            .{ t[0] + engine.frame.tile_px, t[1] + 3 * engine.frame.tile_px },
+            .{ t[0] + engine.layout.tile_px, t[1] + 3 * engine.layout.tile_px },
             me,
             drip_reach,
         )) continue;
@@ -280,8 +293,8 @@ pub fn spawn_embers(self: *Game) void {
 // mob's index times `phase`; a spray drifts `drift`, rises (or sinks) in `rise`, starts at a
 // share of the body's height in `z`; charge bursts instead
 const StatusParts = struct {
-    status: Game.Status.Kind,
-    part: particles.Kind,
+    status: fight_status.Kind,
+    part: particle_kinds.Kind,
     every: u32,
     phase: u32,
     inset: f32 = 0,
@@ -337,7 +350,7 @@ pub fn spawn_status_parts(self: *Game) void {
     const r = &self.mobs;
     for (0..r.n) |i| {
         if (!r.alive(i)) continue;
-        const c = Game.Status.Carrier.mob(i);
+        const c = Status.Carrier.mob(i);
         const b = r.body_of(i);
         for (status_parts) |s| {
             const stacks: u32 = self.statuses.stacks(c, s.status);

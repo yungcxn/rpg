@@ -4,8 +4,6 @@ const std = @import("std");
 const c = @import("c_vk_glfw");
 const Base = @import("Base.zig");
 const vk_result = @import("result.zig");
-const require_success = vk_result.require_success;
-const Error = vk_result.Error;
 const QueueFamilyIds = @import("QueueFamilyIds.zig");
 const mem = @import("mem.zig");
 
@@ -18,12 +16,12 @@ pub const SupportDetails = struct {
         alloc: std.mem.Allocator,
         physdevice: c.VkPhysicalDevice,
         surface: c.VkSurfaceKHR,
-    ) Error!@This() {
+    ) vk_result.Error!@This() {
         var details = @This(){
             .capabilities = undefined,
         };
 
-        try require_success(
+        try vk_result.require_success(
             c.vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
                 physdevice,
                 surface,
@@ -32,7 +30,7 @@ pub const SupportDetails = struct {
         );
         var format_count: u32 = 0;
 
-        try require_success(
+        try vk_result.require_success(
             c.vkGetPhysicalDeviceSurfaceFormatsKHR(
                 physdevice,
                 surface,
@@ -43,10 +41,10 @@ pub const SupportDetails = struct {
 
         if (format_count != 0) {
             details.formats = alloc.alloc(c.VkSurfaceFormatKHR, format_count) catch
-                return Error.ErrorOutOfHostMemory;
+                return vk_result.Error.ErrorOutOfHostMemory;
             errdefer alloc.free(details.formats.?);
 
-            try require_success(
+            try vk_result.require_success(
                 c.vkGetPhysicalDeviceSurfaceFormatsKHR(
                     physdevice,
                     surface,
@@ -57,7 +55,7 @@ pub const SupportDetails = struct {
         }
 
         var present_modec: u32 = 0;
-        try require_success(
+        try vk_result.require_success(
             c.vkGetPhysicalDeviceSurfacePresentModesKHR(
                 physdevice,
                 surface,
@@ -70,9 +68,9 @@ pub const SupportDetails = struct {
             details.present_modes = alloc.alloc(
                 c.VkPresentModeKHR,
                 present_modec,
-            ) catch return Error.ErrorOutOfHostMemory;
+            ) catch return vk_result.Error.ErrorOutOfHostMemory;
             errdefer alloc.free(details.present_modes.?);
-            try require_success(
+            try vk_result.require_success(
                 c.vkGetPhysicalDeviceSurfacePresentModesKHR(
                     physdevice,
                     surface,
@@ -128,9 +126,9 @@ pub const Data = struct {
         imgs: []c.VkImage,
         img_format: c.VkFormat,
         device: c.VkDevice,
-    ) Error![]c.VkImageView {
+    ) vk_result.Error![]c.VkImageView {
         var img_views = alloc.alloc(c.VkImageView, imgs.len) catch
-            return Error.ErrorOutOfHostMemory;
+            return vk_result.Error.ErrorOutOfHostMemory;
 
         for (imgs, 0..) |img, i| {
             const img_v_ci = c.VkImageViewCreateInfo{
@@ -153,7 +151,7 @@ pub const Data = struct {
                 },
             };
 
-            try require_success(
+            try vk_result.require_success(
                 c.vkCreateImageView(device, &img_v_ci, null, &img_views[i]),
             );
 
@@ -171,7 +169,7 @@ pub const Data = struct {
         return img_views;
     }
 
-    pub fn init(alloc: std.mem.Allocator, base: *const Base) Error!@This() {
+    pub fn init(alloc: std.mem.Allocator, base: *const Base) vk_result.Error!@This() {
         return create(
             alloc,
             base.swap_support,
@@ -188,12 +186,18 @@ pub const Data = struct {
         base: *const Base,
         size: [2]u32,
         count: u32,
-    ) Error!@This() {
+    ) vk_result.Error!@This() {
         const usage = c.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | c.VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
-        const owned = alloc.alloc(mem.Image, count) catch return Error.ErrorOutOfHostMemory;
-        const imgs = alloc.alloc(c.VkImage, count) catch return Error.ErrorOutOfHostMemory;
+        const owned = alloc.alloc(
+            mem.Image,
+            count,
+        ) catch return vk_result.Error.ErrorOutOfHostMemory;
+        const imgs = alloc.alloc(
+            c.VkImage,
+            count,
+        ) catch return vk_result.Error.ErrorOutOfHostMemory;
         const img_views = alloc.alloc(c.VkImageView, count) catch
-            return Error.ErrorOutOfHostMemory;
+            return vk_result.Error.ErrorOutOfHostMemory;
         for (owned, imgs, img_views) |*image, *img, *img_view| {
             image.* = try mem.Image.init(
                 base.device,
@@ -230,7 +234,7 @@ pub const Data = struct {
         family_ids: QueueFamilyIds,
         device: c.VkDevice,
         physdevice: c.VkPhysicalDevice,
-    ) Error!@This() {
+    ) vk_result.Error!@This() {
         const surface_format: c.VkSurfaceFormatKHR = choose_swap_surface_format(
             support_details.formats.?,
         );
@@ -285,17 +289,20 @@ pub const Data = struct {
         swap_chain_ci.oldSwapchain = null;
 
         var swap_chain: c.VkSwapchainKHR = undefined;
-        try require_success(
+        try vk_result.require_success(
             c.vkCreateSwapchainKHR(device, &swap_chain_ci, null, &swap_chain),
         );
 
-        try require_success(
+        try vk_result.require_success(
             c.vkGetSwapchainImagesKHR(device, swap_chain, &image_count, null),
         );
 
-        const imgs = alloc.alloc(c.VkImage, image_count) catch return Error.ErrorOutOfHostMemory;
+        const imgs = alloc.alloc(
+            c.VkImage,
+            image_count,
+        ) catch return vk_result.Error.ErrorOutOfHostMemory;
         errdefer alloc.free(imgs);
-        try require_success(
+        try vk_result.require_success(
             c.vkGetSwapchainImagesKHR(device, swap_chain, &image_count, imgs.ptr),
         );
 
@@ -326,14 +333,14 @@ pub const Data = struct {
         self: *@This(),
         alloc: std.mem.Allocator,
         window: ?*c.GLFWwindow,
-    ) Error!void {
+    ) vk_result.Error!void {
         while (true) {
             const wh = Base.framebuffer_size(window);
             if (wh[0] != 0 and wh[1] != 0) break;
             c.glfwWaitEvents();
         }
 
-        try require_success(c.vkDeviceWaitIdle(self.device));
+        try vk_result.require_success(c.vkDeviceWaitIdle(self.device));
 
         self.deinit(alloc);
         self.support_details.deinit(alloc);

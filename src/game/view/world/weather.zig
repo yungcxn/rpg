@@ -1,10 +1,8 @@
 //! rain streaks and splashes, puddles and windblown leaves over the view
 
 const std = @import("std");
-const tile_px = engine.frame.tile_px;
 const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
-const cull = @import("engine").cull;
 const scene = @import("../scene.zig");
 const art_props = @import("../../art/props.zig");
 const engine = @import("engine");
@@ -36,7 +34,7 @@ fn rain_hash(i: usize, salt: u32) u32 {
     return v ^ v >> 12;
 }
 
-pub fn drops(out: []engine.frame.Sprite, rain: f32, t: f32, cam: [2]f32, view: [2]f32) usize {
+pub fn drops(out: []engine.layout.Sprite, rain: f32, t: f32, cam: [2]f32, view: [2]f32) usize {
     const count = @min(out.len, @as(usize, @intFromFloat(@round(rain * max_drops))));
     const span = [2]f32{ view[0] + 2 * rain_margin, view[1] + 2 * rain_margin };
     for (out[0..count], 0..) |*s, i| {
@@ -51,12 +49,18 @@ pub fn drops(out: []engine.frame.Sprite, rain: f32, t: f32, cam: [2]f32, view: [
     return count;
 }
 
-pub fn splashes(out: []engine.frame.Sprite, rain: f32, tick: u32, cam: [2]f32, view: [2]f32) usize {
+pub fn splashes(
+    out: []engine.layout.Sprite,
+    rain: f32,
+    tick: u32,
+    cam: [2]f32,
+    view: [2]f32,
+) usize {
     if (rain <= 0) return 0;
     const cell: f32 = splash_cell;
     const first = [2]i32{
-        @intFromFloat(@floor((cam[0] - tile_px) / cell)),
-        @intFromFloat(@floor((cam[1] - tile_px) / cell)),
+        @intFromFloat(@floor((cam[0] - engine.layout.tile_px) / cell)),
+        @intFromFloat(@floor((cam[1] - engine.layout.tile_px) / cell)),
     };
 
     const last = [2]i32{
@@ -91,7 +95,7 @@ pub fn splashes(out: []engine.frame.Sprite, rain: f32, tick: u32, cam: [2]f32, v
     return n;
 }
 
-pub fn puddles(out: []engine.frame.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
+pub fn puddles(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
     var n: usize = 0;
     const w = game.overworld;
     for (w.puddle_pos, w.puddle_fill, 0..) |p, fill, i| {
@@ -99,7 +103,7 @@ pub fn puddles(out: []engine.frame.Sprite, game: *const Game, cam: [2]f32, view:
         if (game.vitals.wetness < fill) continue;
         const c = art_props.weather.puddle[i % art_props.weather.puddle.len];
         const s = engine.cell.flat(engine.cell.sprite(p[0], p[1], c, 1, 1));
-        if (!cull.visible(s, cam, view)) continue;
+        if (!engine.cull.visible(s, cam, view)) continue;
         out[n] = s;
         n += 1;
     }
@@ -107,7 +111,7 @@ pub fn puddles(out: []engine.frame.Sprite, game: *const Game, cam: [2]f32, view:
     return n;
 }
 
-pub fn leaves(out: []engine.frame.Sprite, windy: f32, t: f32, cam: [2]f32, view: [2]f32) usize {
+pub fn leaves(out: []engine.layout.Sprite, windy: f32, t: f32, cam: [2]f32, view: [2]f32) usize {
     const count = @min(out.len, @as(usize, @intFromFloat(@round(windy * max_leaves))));
     const span = [2]f32{ view[0] + 2 * rain_margin, view[1] + 2 * rain_margin };
     for (out[0..count], 0..) |*s, i| {
@@ -122,7 +126,7 @@ pub fn leaves(out: []engine.frame.Sprite, windy: f32, t: f32, cam: [2]f32, view:
             @intFromFloat(t),
         ) / tumble_ticks + i) % art_props.weather.leaf_frames;
         const tx = art_props.weather.leaf[i % 2] + turn;
-        var c: engine.frame.Cell = @bitCast(
+        var c: engine.layout.Cell = @bitCast(
             engine.cell.at(@intCast(tx), art_props.weather.leaf_ty),
         );
         c.flip = i % 3 == 0;
@@ -136,11 +140,11 @@ pub fn leaves(out: []engine.frame.Sprite, windy: f32, t: f32, cam: [2]f32, view:
 test "rain falls as drops over the view and splashes on the ground, none when clear" {
     const t = std.testing;
     var g = Game.init(&overworld.baked);
-    var buf: [2048]engine.frame.Sprite = undefined;
+    var buf: [2048]engine.layout.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
-    const cam = scene.camera(scene.focus(&g, .{}), view);
+    const cam = overworld.camera(scene.focus(&g, .{}), view);
     const count = struct {
-        fn f(list: []const engine.frame.Sprite, c: u32) usize {
+        fn f(list: []const engine.layout.Sprite, c: u32) usize {
             var n: usize = 0;
             for (list) |s| n += @intFromBool(s.cell == c);
             return n;
@@ -157,10 +161,10 @@ test "rain falls as drops over the view and splashes on the ground, none when cl
     try t.expect(splashed > 20 and splashed < 100);
     for (wet) |s| if (s.cell == art_props.weather.drop) {
         try t.expect(s.x >= cam[0] - rain_margin and s.x < cam[0] + view[0] + rain_margin);
-        try t.expect(cull.is_flat(s));
+        try t.expect(engine.cull.is_flat(s));
     };
-    var a: [256]engine.frame.Sprite = undefined;
-    var b: [256]engine.frame.Sprite = undefined;
+    var a: [256]engine.layout.Sprite = undefined;
+    var b: [256]engine.layout.Sprite = undefined;
     const here = a[0..splashes(&a, 1, 50, .{ 300, 300 }, view)];
     const there = b[0..splashes(&b, 1, 50, .{ 307, 296 }, view)];
     var kept: usize = 0;
@@ -174,11 +178,11 @@ test "puddles fill with the wet, leaves fly only in a windy spell" {
     const t = std.testing;
     var g = Game.init(&overworld.baked);
     g.weather_forced = .{};
-    var buf: [2432]engine.frame.Sprite = undefined;
+    var buf: [2432]engine.layout.Sprite = undefined;
     const view = [2]f32{ 4000, 4000 };
     const cam = [2]f32{ 0, 0 };
     const count = struct {
-        fn f(list: []const engine.frame.Sprite) usize {
+        fn f(list: []const engine.layout.Sprite) usize {
             var n: usize = 0;
             for (list) |s| for (art_props.weather.puddle) |c| {
                 n += @intFromBool(s.cell == c);
@@ -195,7 +199,7 @@ test "puddles fill with the wet, leaves fly only in a windy spell" {
     try t.expect(some > 0 and some < all and all == overworld.baked.puddle_pos.len);
     var leaves_seen: usize = 0;
     for (scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{})) |s| {
-        const c: engine.frame.Cell = @bitCast(s.cell);
+        const c: engine.layout.Cell = @bitCast(s.cell);
         const leaf_row = c.ty == art_props.weather.leaf_ty;
         const in_strip = c.tx >= art_props.weather.leaf[0] and
             c.tx < art_props.weather.leaf[1] + art_props.weather.leaf_frames;
@@ -205,7 +209,7 @@ test "puddles fill with the wet, leaves fly only in a windy spell" {
     g.weather_forced = .{ .kind = .windy, .strength = 1 };
     leaves_seen = 0;
     for (scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{})) |s| {
-        const c: engine.frame.Cell = @bitCast(s.cell);
+        const c: engine.layout.Cell = @bitCast(s.cell);
         const leaf_row = c.ty == art_props.weather.leaf_ty;
         const in_strip = c.tx >= art_props.weather.leaf[0] and
             c.tx < art_props.weather.leaf[1] + art_props.weather.leaf_frames;

@@ -1,24 +1,25 @@
 //! the player's moves as data in ticks: wind up, active, recover, chains and weapon classes
 
 const std = @import("std");
-pub const moves_of = @import("branch_moves.zig");
-pub const hedgecutter = @import("weapons/hedgecutter.zig");
-pub const bridgebreaker = @import("weapons/bridgebreaker.zig");
-pub const wren = @import("weapons/wren.zig");
-pub const dreck = @import("weapons/dreck.zig");
-pub const fallow = @import("weapons/fallow.zig");
-pub const thunder = @import("weapons/thunder.zig");
-pub const fire = @import("weapons/fire.zig");
-pub const wolf = @import("forms/wolf.zig");
-pub const reach = @import("weapons/reach.zig");
-pub const shears = @import("weapons/shears.zig");
-pub const boulderhead = @import("weapons/boulderhead.zig");
+const branch_moves = @import("branch_moves.zig");
+const hedgecutter = @import("weapons/hedgecutter.zig");
+const bridgebreaker = @import("weapons/bridgebreaker.zig");
+const wren = @import("weapons/wren.zig");
+const dreck = @import("weapons/dreck.zig");
+const fallow = @import("weapons/fallow.zig");
+const thunder = @import("weapons/thunder.zig");
+const fire = @import("weapons/fire.zig");
+const wolf = @import("forms/wolf.zig");
+const reach = @import("weapons/reach.zig");
+const shears = @import("weapons/shears.zig");
+const boulderhead = @import("weapons/boulderhead.zig");
 const wellchain = @import("weapons/wellchain.zig");
 
-pub const branches = @import("branches.zig");
-pub const Edge = @import("Edge.zig");
+const branches = @import("branches.zig");
+const Edge = @import("Edge.zig");
 const leopard = @import("forms/leopard.zig");
-pub const cyborg = @import("forms/cyborg.zig");
+const cyborg = @import("forms/cyborg.zig");
+const engine = @import("engine");
 
 // the classes the human's right hand cycles: the blades (the first `blades`, always owned),
 // the scrolls (found, `in_hand` in all), then the forms' own, then the found classes not yet
@@ -244,8 +245,6 @@ pub const Motion = enum(u8) {
     punch,
 };
 
-pub const Smear = @import("engine").Strip.Smear;
-
 /// the move fields only some classes use: Dreck's and Reach's held and stuck moves, Reach's
 /// stance, run, let go and hop back, the shock rings, the cyborg's lance
 pub const Niche = struct {
@@ -305,7 +304,7 @@ pub const Spec = struct {
     armor: bool = false,
     // the key held through the wind up turns it into the charge stance
     charges: bool = false,
-    smear: Smear = .baked,
+    smear: engine.Strip.Smear = .baked,
     // px per tick a struck mob is pushed past its own stagger, 0: only the stagger
     knock: f32 = 0,
     // what only some classes use (Spec.niche)

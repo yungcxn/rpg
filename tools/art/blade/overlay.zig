@@ -3,10 +3,10 @@
 const std = @import("std");
 const blade_room = @import("blade_room");
 
-pub const overlay_x = 16;
-pub const overlay_y = 8;
-pub const overlay_feet = 40;
-pub const overlay_px = 48;
+pub const x = 16;
+pub const y = 8;
+pub const feet = 40;
+pub const px = 48;
 
 // FIXME: Room and cell_room copy blade_room's four fields one by one for blade.zig to pass around:
 // use blade_room's values (or one struct it exports) directly
@@ -21,7 +21,7 @@ pub const cell_room: Room = .{
 };
 
 comptime {
-    if (blade_room.frame_px != overlay_px) @compileError("the blade cell frames this overlay");
+    if (blade_room.frame_px != px) @compileError("the blade cell frames this overlay");
     // draw rounds halves to even: only an even shift draws a spec the same px over
     if (blade_room.left % 2 != 0 or blade_room.up % 2 != 0) @compileError("an odd room shift");
 }

@@ -3,9 +3,6 @@
 const std = @import("std");
 const combat = @import("combat.zig");
 
-const Move = combat.Move;
-const Weapon = combat.Weapon;
-
 // the stick against the player's facing; a diagonal counts by its part along the facing
 pub const Stick = enum(u8) { none, forward, back, side };
 
@@ -24,7 +21,7 @@ pub const Row = struct {
     want: Want = .any,
     at: u16 = 0,
     hit: bool = false,
-    to: Move,
+    to: combat.Move,
     turn: bool = false,
 };
 
@@ -34,7 +31,7 @@ pub const Branch = struct {
     want: Want,
     from_tick: u16,
     hit: bool,
-    to: Move,
+    to: combat.Move,
     turn: bool,
 };
 
@@ -52,13 +49,13 @@ pub const List = struct {
 };
 
 // the moves only a row reaches
-pub const targets = [_]Move{
+pub const targets = [_]combat.Move{
     .late_light, .late_heavy, .lunge, .back_cut, .side_cut, .finisher,
 };
 
 // the rows per class, the order is the priority: the first row that fits wins, and no row
 // fits means the plain chain
-fn rows(w: Weapon) []const Row {
+fn rows(w: combat.Weapon) []const Row {
     return switch (w) {
         // Hedgecutter: stick tricks on the lights, a late chop, a finisher after a landed heavy
         .hedgecutter => &.{
@@ -93,9 +90,9 @@ fn rows(w: Weapon) []const Row {
     };
 }
 
-fn in_group(comptime w: Weapon, g: Group, m: Move) bool {
+fn in_group(comptime w: combat.Weapon, g: Group, m: combat.Move) bool {
     const n = combat.classes.getPtrConst(w).lights;
-    const light = std.mem.indexOfScalar(Move, &combat.lights, m);
+    const light = std.mem.indexOfScalar(combat.Move, &combat.lights, m);
     return switch (g) {
         .lights => light != null and light.? < n,
         .early_lights => light != null and light.? + 1 < n,
@@ -104,15 +101,15 @@ fn in_group(comptime w: Weapon, g: Group, m: Move) bool {
     };
 }
 
-fn build(comptime w: Weapon) std.enums.EnumArray(Move, List) {
+fn build(comptime w: combat.Weapon) std.enums.EnumArray(combat.Move, List) {
     @setEvalBranchQuota(100_000);
-    var out = std.enums.EnumArray(Move, List).initFill(.{});
+    var out = std.enums.EnumArray(combat.Move, List).initFill(.{});
     for (rows(w)) |r| {
         if (r.press != .light and r.press != .heavy) @compileError("a row on a light or heavy");
-        if (std.mem.indexOfScalar(Move, &targets, r.to) == null)
+        if (std.mem.indexOfScalar(combat.Move, &targets, r.to) == null)
             @compileError(@tagName(r.to) ++ ": a row's target is a branch move");
         var hit = false;
-        for (std.enums.values(Move)) |m| {
+        for (std.enums.values(combat.Move)) |m| {
             if (!in_group(w, r.from, m)) continue;
             hit = true;
             const s = combat.spec(w, m);
@@ -147,12 +144,15 @@ fn shadows(a: Branch, b: Branch) bool {
 }
 
 pub const table = blk: {
-    var t = std.enums.EnumArray(Weapon, std.enums.EnumArray(Move, List)).initUndefined();
-    for (std.enums.values(Weapon)) |w| t.set(w, build(w));
+    var t = std.enums.EnumArray(
+        combat.Weapon,
+        std.enums.EnumArray(combat.Move, List),
+    ).initUndefined();
+    for (std.enums.values(combat.Weapon)) |w| t.set(w, build(w));
     break :blk t;
 };
 
-pub fn of(w: Weapon, m: Move) []const Branch {
+pub fn of(w: combat.Weapon, m: combat.Move) []const Branch {
     return table.getPtrConst(w).getPtrConst(m).slice();
 }
 
@@ -168,8 +168,8 @@ pub fn fits(b: Branch, press: combat.Press, stick: Stick, ticks: u32, landed: bo
 
 // the first row of the move that fits the press, stick, tick and hit; null: the plain chain
 pub fn pick(
-    w: Weapon,
-    m: Move,
+    w: combat.Weapon,
+    m: combat.Move,
     press: combat.Press,
     stick: Stick,
     ticks: u32,
@@ -180,7 +180,9 @@ pub fn pick(
 }
 
 test "every row's target is reachable from its sources, in a window with room to land" {
-    for (std.enums.values(Weapon)) |w| for (std.enums.values(Move)) |m| for (of(w, m)) |b| {
+    for (std.enums.values(
+        combat.Weapon,
+    )) |w| for (std.enums.values(combat.Move)) |m| for (of(w, m)) |b| {
         const s = combat.spec(w, m);
         try std.testing.expect(b.from_tick >= s.chain_from);
         try std.testing.expect(b.from_tick + min_window <= s.total());
@@ -193,23 +195,41 @@ test "a late press comes after the chain window, an early one is the plain chain
     const at = combat.spec(.hedgecutter, .light1).chain_from;
     try t.expectEqual(@as(?Branch, null), pick(.hedgecutter, .light1, .light, .none, at, false));
     const late = pick(.hedgecutter, .light1, .light, .none, at + 4, false).?;
-    try t.expectEqual(Move.late_light, late.to);
-    try t.expectEqual(Move.back_cut, pick(.hedgecutter, .light1, .light, .back, at, false).?.to);
-    try t.expectEqual(Move.side_cut, pick(.hedgecutter, .light1, .light, .side, at, false).?.to);
-    try t.expectEqual(Move.lunge, pick(.hedgecutter, .light2, .heavy, .forward, at, false).?.to);
+    try t.expectEqual(combat.Move.late_light, late.to);
+    try t.expectEqual(
+        combat.Move.back_cut,
+        pick(.hedgecutter, .light1, .light, .back, at, false).?.to,
+    );
+    try t.expectEqual(
+        combat.Move.side_cut,
+        pick(.hedgecutter, .light1, .light, .side, at, false).?.to,
+    );
+    try t.expectEqual(
+        combat.Move.lunge,
+        pick(.hedgecutter, .light2, .heavy, .forward, at, false).?.to,
+    );
 }
 
 test "a finisher needs a landed blow" {
     const t = std.testing;
     const at = combat.spec(.hedgecutter, .heavy).chain_from;
     try t.expectEqual(@as(?Branch, null), pick(.hedgecutter, .heavy, .light, .none, at, false));
-    try t.expectEqual(Move.finisher, pick(.hedgecutter, .heavy, .light, .none, at, true).?.to);
+    try t.expectEqual(
+        combat.Move.finisher,
+        pick(.hedgecutter, .heavy, .light, .none, at, true).?.to,
+    );
     const last = combat.last_light(.bridgebreaker);
-    try t.expectEqual(Move.finisher, pick(.bridgebreaker, last, .heavy, .none, 99, true).?.to);
+    try t.expectEqual(
+        combat.Move.finisher,
+        pick(.bridgebreaker, last, .heavy, .none, 99, true).?.to,
+    );
 }
 
 test "the claws have no rows, Wren's light lunge skips its finisher light" {
-    for (std.enums.values(Move)) |m| try std.testing.expectEqual(@as(usize, 0), of(.claws, m).len);
+    for (std.enums.values(combat.Move)) |m| try std.testing.expectEqual(
+        @as(usize, 0),
+        of(.claws, m).len,
+    );
     const last = combat.last_light(.wren);
     for (of(.wren, last)) |b| try std.testing.expect(b.to != .lunge);
 }

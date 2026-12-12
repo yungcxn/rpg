@@ -1,11 +1,9 @@
 //! chip recipes of the Hedgecutter's hedge wall: the brambles bursting up, a thorn snag, withering
 
-const recipe = @import("../parts.zig");
-
-const Seg = recipe.Seg;
+const synth = @import("synth");
 
 // soil breaks, the canes whip up scratching, two tips snap taut
-pub const hedge_rise: []const Seg = &.{
+pub const hedge_rise: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.03, .freq = 1400, .freq_end = 700, .vol = 0.3, .vol_end = 0.18 },
     .{
         .wave = .noise,
@@ -23,7 +21,7 @@ pub const hedge_rise: []const Seg = &.{
 };
 
 // thorns rake a mob's shell: a rasp under a tearing hiss
-pub const thorn_snag: []const Seg = &.{
+pub const thorn_snag: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.006, .freq = 10000, .vol = 0.3, .attack = 0.0008 },
     .{
         .wave = .pulse,
@@ -46,7 +44,7 @@ pub const thorn_snag: []const Seg = &.{
 };
 
 // the canes dry and crackle, fainter and further apart
-pub const hedge_wither: []const Seg = &.{
+pub const hedge_wither: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.008, .freq = 6000, .vol = 0.12, .soft = 0.4 },
     .{ .wave = .noise, .dur = 0.05, .freq = 6000, .vol = 0 },
     .{ .wave = .noise, .dur = 0.008, .freq = 5200, .vol = 0.1, .soft = 0.4 },

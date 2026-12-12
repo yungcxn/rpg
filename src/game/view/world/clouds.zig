@@ -18,7 +18,7 @@ const looks = std.EnumArray(Clouds.Kind, ?cells.Look).init(.{
 // a patch shows from this density on, so a cloud's rim thins out instead of ending square
 const faint = 1.0;
 
-pub fn draw(out: []engine.frame.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
+pub fn draw(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
     const d = &game.clouds;
     const frame: u8 = @intFromFloat(@floor(d.slide / cells.slide_px));
     const wolf = game.player.form == .wolf;
@@ -51,9 +51,9 @@ fn level_of(v: f32, levels: u8) u8 {
     return std.math.clamp(l, 1, levels);
 }
 
-fn tinted(s: engine.frame.Sprite, color: @import("palette").Color) engine.frame.Sprite {
+fn tinted(s: engine.layout.Sprite, color: @import("palette").Color) engine.layout.Sprite {
     var out = s;
-    var size: engine.frame.Size = @bitCast(s.size);
+    var size: engine.layout.Size = @bitCast(s.size);
     size.tint = @backingInt(color);
     out.size = @bitCast(size);
     return out;
@@ -61,17 +61,18 @@ fn tinted(s: engine.frame.Sprite, color: @import("palette").Color) engine.frame.
 
 const overworld = @import("../../world/overworld.zig");
 const engine = @import("engine");
+const grid = @import("../../world/overworld/grid.zig");
 
-fn drawn(g: *const Game, buf: []engine.frame.Sprite) []engine.frame.Sprite {
+fn drawn(g: *const Game, buf: []engine.layout.Sprite) []engine.layout.Sprite {
     const at = g.player.feet_middle();
     const view = [2]f32{ 320, 180 };
     return buf[0..draw(buf, g, .{ at[0] - 160, at[1] - 90 }, view)];
 }
 
-fn count_tint(list: []const engine.frame.Sprite, color: @import("palette").Color) usize {
+fn count_tint(list: []const engine.layout.Sprite, color: @import("palette").Color) usize {
     var n: usize = 0;
     for (list) |s| n += @intFromBool(
-        @as(engine.frame.Size, @bitCast(s.size)).tint == @backingInt(color),
+        @as(engine.layout.Size, @bitCast(s.size)).tint == @backingInt(color),
     );
     return n;
 }
@@ -81,8 +82,8 @@ test "each cloud kind draws flat patches in its own tint; scent never, musk only
     var g = Game.init_plain(&overworld.baked);
     g.clouds = .{};
     const me = g.player.feet_middle();
-    const open: overworld.Solid = @splat(false);
-    var buf: [1024]engine.frame.Sprite = undefined;
+    const open: grid.Tiles.Solid = @splat(false);
+    var buf: [1024]engine.layout.Sprite = undefined;
     for (std.enums.values(Clouds.Kind)) |kind| {
         g.clouds = .{};
         g.clouds.add(&open, kind, .{ me[0] + 32, me[1] }, Clouds.most);
@@ -99,7 +100,7 @@ test "each cloud kind draws flat patches in its own tint; scent never, musk only
         const shown = drawn(&g, &buf);
         try t.expect(shown.len >= 4);
         try t.expectEqual(shown.len, count_tint(shown, look.tint));
-        for (shown) |s| try t.expect(@as(engine.frame.Size, @bitCast(s.size)).flat);
+        for (shown) |s| try t.expect(@as(engine.layout.Size, @bitCast(s.size)).flat);
     }
 }
 
@@ -130,7 +131,7 @@ fn footprint(d: *const Clouds, kind: Clouds.Kind, at: [2]f32) usize {
 // the user 2026-12-09: "smaller ... less ground but dont reduce too much"; measured before the
 // cut (patches at most): cut chaff 16, arc smoke 7, bang dust 12, a mist step's trail 49
 test "a single source's cloud covers little ground, calm or windy, and still shows" {
-    const open: overworld.Solid = @splat(false);
+    const open: grid.Tiles.Solid = @splat(false);
     const bodies: Clouds.Bodies = .empty;
     const at = [2]f32{ 40 * 16 + 8, 30 * 16 + 8 };
     const sources = [_]Source{

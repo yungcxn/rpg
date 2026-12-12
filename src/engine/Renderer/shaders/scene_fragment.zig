@@ -5,9 +5,8 @@ const L = @import("layout.zig");
 const anim = @import("anim.zig");
 const fetch = @import("fetch.zig");
 const gbuf = @import("gbuf.zig");
-const pc = @import("push.zig").pc;
 const sprite = @import("sprite.zig");
-const sheet_index = sprite.sheet_index;
+const push = @import("push.zig");
 
 const map = @extern(*addrspace(.constant) fetch.Image, .{
     .name = "map",
@@ -83,11 +82,11 @@ fn sprite_texel(x: i32, y: i32, org: u32, quad: u32, base: @Vector(2, f32)) u32 
 
 fn cell_texel(cell: u32, tx: u32, ty: u32, lx: u32, ly: u32) u32 {
     if (L.get(L.Cell, "present", cell) == 0) return 0;
-    const o = anim.origin(cell, 1, 1, pc.time, tx + ty);
+    const o = anim.origin(cell, 1, 1, push.pc.time, tx + ty);
     const px = (o & 0xffff) + lx;
     const py = (o >> 16) + ly;
     return texel_word(
-        sheet_index(px, py),
+        sprite.sheet_index(px, py),
         sheet_material(px, py),
         L.get(L.Cell, "glow", cell),
         L.get(L.Cell, "shimmer", cell),
@@ -96,8 +95,8 @@ fn cell_texel(cell: u32, tx: u32, ty: u32, lx: u32, ly: u32) u32 {
 
 // overlay over ground at a world pixel
 fn map_texel(x: i32, y: i32) u32 {
-    const w: i32 = @bitCast(pc.map_size[0] * L.tile_px);
-    const h: i32 = @bitCast(pc.map_size[1] * L.tile_px);
+    const w: i32 = @bitCast(push.pc.map_size[0] * L.tile_px);
+    const h: i32 = @bitCast(push.pc.map_size[1] * L.tile_px);
     if (x < 0 or y < 0 or x >= w or y >= h) return 0;
     const ux: u32 = @bitCast(x);
     const uy: u32 = @bitCast(y);
@@ -112,7 +111,7 @@ fn map_texel(x: i32, y: i32) u32 {
 // moving sparkles on shimmering texels, decided per art pixel center so they step with the art
 fn sparkled(word: u32, center: @Vector(2, f32)) u32 {
     if (L.get(Texel, "shimmer", word) == 0) return word;
-    const t = @as(f32, @floatFromInt(pc.time)) / ticks_per_second;
+    const t = @as(f32, @floatFromInt(push.pc.time)) / ticks_per_second;
     const a = @sin(center[0] * 0.9 + center[1] * 0.35 + t * 2.0);
     const b = @sin(center[1] * 1.3 - t * 1.5 + @sin(center[0] * 0.21) * 2.0);
     if (a * b < 0.9) return word;
@@ -138,7 +137,7 @@ fn surface_bits(word: u32, quad: u32) u32 {
     const index = L.get(Texel, "index", word);
     const mat = L.get(Texel, "material", word);
     const glows = L.get(Texel, "glow", word) != 0 and
-        (pc.flags >> L.glow_mask_shift >> @intCast(index)) & 1 != 0;
+        (push.pc.flags >> L.glow_mask_shift >> @intCast(index)) & 1 != 0;
     return gbuf.put("index", index) | gbuf.put("normal", mat & 31) |
         gbuf.put("height", mat >> 5 & 3) | gbuf.put("emissive", @intFromBool(glows)) |
         gbuf.put("lit", @intFromBool(L.get(L.Quad, "unlit", quad) == 0));
@@ -149,7 +148,7 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const org = org_in.*;
     const is_map = L.get(L.Quad, "is_map", quad) != 0;
     var p = uv_in.*;
-    if (is_map) p += @Vector(2, f32){ pc.cam[0], pc.cam[1] };
+    if (is_map) p += @Vector(2, f32){ push.pc.cam[0], push.pc.cam[1] };
     const base: @Vector(2, f32) = if (is_map) .{ 0, 0 } else origin_in.*;
 
     // the art pixel the screen pixel center lies in owns the surface data

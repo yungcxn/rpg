@@ -2,7 +2,6 @@
 
 const crab = @import("crab.zig");
 
-pub const w = crab.w;
 pub const feet_up = 4;
 pub const walk = crab.strips(.{ .{ 0, 74 }, .{ 16, 74 }, .{ 32, 74 } }, 4);
 pub const hiss = crab.strips(.{ .{ 48, 74 }, .{ 56, 74 }, .{ 64, 74 } }, 2);

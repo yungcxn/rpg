@@ -5,8 +5,6 @@ const engine = @import("engine");
 const sheet = @import("../base/sheet.zig");
 const skilltree = @import("skilltree.zig");
 
-const Sprite = engine.frame.Sprite;
-
 pub const first_ty = 81;
 pub const rows = 30;
 
@@ -33,51 +31,51 @@ pub const plate_size = [2]f32{ 38, 23 };
 
 const face_per_row = 20;
 
-fn part(x: f32, y: f32, tx: usize, ty: usize, w: u8, h: u8) Sprite {
+fn part(x: f32, y: f32, tx: usize, ty: usize, w: u8, h: u8) engine.layout.Sprite {
     return skilltree.part(x, y, @intCast(tx), @intCast(first_ty + ty), w, h);
 }
 
-pub fn folio(x: f32, y: f32) Sprite {
+pub fn folio(x: f32, y: f32) engine.layout.Sprite {
     return part(x, y, 0, 0, folio_w / 16, folio_h / 16);
 }
 
-pub fn face(i: usize, x: f32, y: f32) Sprite {
+pub fn face(i: usize, x: f32, y: f32) engine.layout.Sprite {
     return part(x - 2, y - 2, i % face_per_row * 3, 11 + i / face_per_row * 4, 3, 4);
 }
 
-pub fn half(i: usize, x: f32, y: f32) Sprite {
+pub fn half(i: usize, x: f32, y: f32) engine.layout.Sprite {
     return part(x - 5, y - 2, i * 2, 19, 2, 4);
 }
 
-pub fn thumb(i: usize, x: f32, y: f32) Sprite {
+pub fn thumb(i: usize, x: f32, y: f32) engine.layout.Sprite {
     return part(x - 5, y - 1, i * 2, 23, 2, 2);
 }
 
-pub fn edge(frame: usize, x: f32, y: f32) Sprite {
+pub fn edge(frame: usize, x: f32, y: f32) engine.layout.Sprite {
     return part(x - 6, y - 2, frame, 25, 1, 4);
 }
 
-pub fn back(x: f32, y: f32) Sprite {
+pub fn back(x: f32, y: f32) engine.layout.Sprite {
     return part(x - 2, y - 2, 6, 25, 3, 4);
 }
 
-pub fn back_thumb(x: f32, y: f32) Sprite {
+pub fn back_thumb(x: f32, y: f32) engine.layout.Sprite {
     return part(x - 5, y - 1, 10, 25, 2, 2);
 }
 
-pub fn back_half(x: f32, y: f32) Sprite {
+pub fn back_half(x: f32, y: f32) engine.layout.Sprite {
     return part(x - 5, y - 2, 12, 25, 2, 4);
 }
 
-pub fn mini(frame: usize, lit: bool, x: f32, y: f32) Sprite {
+pub fn mini(frame: usize, lit: bool, x: f32, y: f32) engine.layout.Sprite {
     return part(x - 3, y - 1, frame * 2 + @intFromBool(!lit), 29, 1, 1);
 }
 
-pub fn mini_back(x: f32, y: f32) Sprite {
+pub fn mini_back(x: f32, y: f32) engine.layout.Sprite {
     return part(x - 3, y - 1, 10, 29, 1, 1);
 }
 
-pub fn mini_empty(x: f32, y: f32) Sprite {
+pub fn mini_empty(x: f32, y: f32) engine.layout.Sprite {
     return part(x - 3, y - 1, 11, 29, 1, 1);
 }
 

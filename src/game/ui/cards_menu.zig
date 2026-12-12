@@ -1,9 +1,9 @@
 //! the card binder menu's state: cursor, slot pick, card lift and flight, refusal note
 
 const std = @import("std");
-const Strip = @import("engine").Strip;
 const cards = @import("../cards.zig");
 const Binder = @import("../cards/Binder.zig");
+const engine = @import("engine");
 
 const Menu = @This();
 
@@ -38,8 +38,13 @@ pub const Anim = struct {
     }
 
     pub fn phase(a: Anim) Phase {
-        if (a.way == .off) return Strip.step_at(Phase, &.{ .pull, .beat, .fly, .flip }, &off, a.t);
-        return Strip.step_at(Phase, &.{ .lift, .turn, .slide, .snap }, &on, a.t);
+        if (a.way == .off) return engine.Strip.step_at(
+            Phase,
+            &.{ .pull, .beat, .fly, .flip },
+            &off,
+            a.t,
+        );
+        return engine.Strip.step_at(Phase, &.{ .lift, .turn, .slide, .snap }, &on, a.t);
     }
 
     const on = [_]u32{ lift_ticks, turn_ticks, slide_ticks, snap_ticks };

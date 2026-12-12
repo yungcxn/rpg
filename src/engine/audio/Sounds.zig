@@ -1,7 +1,8 @@
 //! the sounds a sim fires in one tick, each once with gain, pan and pitch, over a sound enum
 
 const std = @import("std");
-const full_gain = @import("../Audio.zig").full_gain;
+const Audio = @import("../Audio.zig");
+const Mixer = @import("Mixer.zig");
 
 pub fn Sounds(comptime Sound: type) type {
     return struct {
@@ -13,7 +14,12 @@ pub fn Sounds(comptime Sound: type) type {
 
         // FIXME: audio/ambience/Heard.zig keeps its own list of the same (sound, gain, pan, pitch)
         // shots, copied in here entry by entry each tick: one type, Heard fills a Sounds
-        const Entry = struct { sound: Sound, gain: u8 = full_gain, pan: i8 = 0, pitch: i8 = 0 };
+        const Entry = struct {
+            sound: Sound,
+            gain: u8 = Mixer.full,
+            pan: i8 = 0,
+            pitch: i8 = 0,
+        };
 
         entries: [max]Entry = undefined,
         len: u8 = 0,
@@ -77,7 +83,7 @@ pub fn Sounds(comptime Sound: type) type {
         }
 
         pub fn gain_of(self: *const Self, s: Sound) u8 {
-            return if (self.find(s)) |i| self.entries[i].gain else full_gain;
+            return if (self.find(s)) |i| self.entries[i].gain else Mixer.full;
         }
 
         pub fn pan_of(self: *const Self, s: Sound) i8 {

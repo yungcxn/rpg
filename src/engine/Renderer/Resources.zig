@@ -8,14 +8,12 @@ const L = @import("shaders/layout.zig");
 const Base = @import("Base.zig");
 const Command = @import("Command.zig");
 const frame = @import("../frame.zig");
-const require_success = vk_result.require_success;
-const Error = vk_result.Error;
 
 pub const gbuf_format = c.VK_FORMAT_R16G16B16A16_UNORM;
 pub const shadow_format = c.VK_FORMAT_R16G16_UNORM;
 
 // both targets are blended into and sampled; vulkan does not promise that for every format
-fn require_targets(phys: c.VkPhysicalDevice) Error!void {
+fn require_targets(phys: c.VkPhysicalDevice) vk_result.Error!void {
     const needs = c.VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BLEND_BIT |
         c.VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT;
     for ([_]c.VkFormat{ gbuf_format, shadow_format }) |format| {
@@ -27,10 +25,7 @@ fn require_targets(phys: c.VkPhysicalDevice) Error!void {
     }
 }
 
-const sampled = c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
 const dynamic_ubo = c.VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
-const vertex = c.VK_SHADER_STAGE_VERTEX_BIT;
-const fragment = c.VK_SHADER_STAGE_FRAGMENT_BIT;
 
 fn binding(
     slot: u32,
@@ -41,14 +36,18 @@ fn binding(
 }
 
 const bindings = [_]c.VkDescriptorSetLayoutBinding{
-    binding(L.binding_sheet, sampled, fragment),
-    binding(L.binding_map, sampled, fragment),
-    binding(L.binding_sprites, dynamic_ubo, vertex),
-    binding(L.binding_lights, dynamic_ubo, fragment),
-    binding(L.binding_material, sampled, fragment),
-    binding(L.binding_gbuf, sampled, fragment),
-    binding(L.binding_shadow_map, sampled, fragment),
-    binding(L.binding_menu, sampled, fragment),
+    binding(L.binding_sheet, c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, c.VK_SHADER_STAGE_FRAGMENT_BIT),
+    binding(L.binding_map, c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, c.VK_SHADER_STAGE_FRAGMENT_BIT),
+    binding(L.binding_sprites, dynamic_ubo, c.VK_SHADER_STAGE_VERTEX_BIT),
+    binding(L.binding_lights, dynamic_ubo, c.VK_SHADER_STAGE_FRAGMENT_BIT),
+    binding(L.binding_material, c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, c.VK_SHADER_STAGE_FRAGMENT_BIT),
+    binding(L.binding_gbuf, c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, c.VK_SHADER_STAGE_FRAGMENT_BIT),
+    binding(
+        L.binding_shadow_map,
+        c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
+        c.VK_SHADER_STAGE_FRAGMENT_BIT,
+    ),
+    binding(L.binding_menu, c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, c.VK_SHADER_STAGE_FRAGMENT_BIT),
 };
 
 // FIXME: Targets, init_targets and deinit_targets wrap one image (gbuf) and an extent nobody
@@ -86,7 +85,7 @@ pub fn init(
     map: frame.Image,
     menu: frame.Image,
     extent: c.VkExtent2D,
-) Error!@This() {
+) vk_result.Error!@This() {
     const device = base.device;
     const phys = base.phys_device;
     try require_targets(phys);
@@ -122,13 +121,15 @@ pub fn init(
         .pBindings = &bindings,
     };
     var set_layout: c.VkDescriptorSetLayout = null;
-    try require_success(c.vkCreateDescriptorSetLayout(device, &layout_info, null, &set_layout));
+    try vk_result.require_success(
+        c.vkCreateDescriptorSetLayout(device, &layout_info, null, &set_layout),
+    );
     errdefer c.vkDestroyDescriptorSetLayout(device, set_layout, null);
 
     const sizes = [_]c.VkDescriptorPoolSize{
         // FIXME: 6 and 2 must match the bindings table by hand: count them from bindings at
         // comptime, so a new binding cannot outgrow the pool
-        .{ .type = sampled, .descriptorCount = 6 },
+        .{ .type = c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, .descriptorCount = 6 },
         .{ .type = dynamic_ubo, .descriptorCount = 2 },
     };
     const pool_info = c.VkDescriptorPoolCreateInfo{
@@ -138,7 +139,7 @@ pub fn init(
         .pPoolSizes = &sizes,
     };
     var pool: c.VkDescriptorPool = null;
-    try require_success(c.vkCreateDescriptorPool(device, &pool_info, null, &pool));
+    try vk_result.require_success(c.vkCreateDescriptorPool(device, &pool_info, null, &pool));
     errdefer c.vkDestroyDescriptorPool(device, pool, null);
 
     const alloc_info = c.VkDescriptorSetAllocateInfo{
@@ -148,7 +149,7 @@ pub fn init(
         .pSetLayouts = &set_layout,
     };
     var set: c.VkDescriptorSet = null;
-    try require_success(c.vkAllocateDescriptorSets(device, &alloc_info, &set));
+    try vk_result.require_success(c.vkAllocateDescriptorSets(device, &alloc_info, &set));
 
     const self: @This() = .{
         .sheet = sheet_img,
@@ -184,7 +185,7 @@ pub fn deinit(self: @This()) void {
 }
 
 // new targets for a new window size; call with the device idle
-pub fn resize_targets(self: *@This(), extent: c.VkExtent2D) Error!void {
+pub fn resize_targets(self: *@This(), extent: c.VkExtent2D) vk_result.Error!void {
     deinit_targets(self.device, self.targets);
     self.targets = try init_targets(self.device, self.phys, extent);
     self.write_set();
@@ -195,7 +196,7 @@ fn static_image(
     phys: c.VkPhysicalDevice,
     format: c.VkFormat,
     src: frame.Image,
-) Error!mem.Image {
+) vk_result.Error!mem.Image {
     const usage = c.VK_IMAGE_USAGE_SAMPLED_BIT | c.VK_IMAGE_USAGE_TRANSFER_DST_BIT;
     return mem.Image.init(device, phys, format, src.w, src.h, usage);
 }
@@ -204,7 +205,7 @@ fn init_targets(
     device: c.VkDevice,
     phys: c.VkPhysicalDevice,
     extent: c.VkExtent2D,
-) Error!Targets {
+) vk_result.Error!Targets {
     const usage = c.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | c.VK_IMAGE_USAGE_SAMPLED_BIT;
     const w = extent.width;
     const h = extent.height;
@@ -230,7 +231,13 @@ fn write_set(self: @This()) void {
     var writes: [images.len + 2]c.VkWriteDescriptorSet = undefined;
     for (images, 0..) |img, i| {
         image_infos[i] = .{ .imageView = img[1], .imageLayout = ro };
-        writes[i] = write(self.set, img[0], sampled, &image_infos[i], null);
+        writes[i] = write(
+            self.set,
+            img[0],
+            c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
+            &image_infos[i],
+            null,
+        );
     }
     const sprites_info = c.VkDescriptorBufferInfo{
         .buffer = self.sprites.buf.buf,
@@ -270,7 +277,7 @@ fn upload(
     command: Command,
     imgs: []const mem.Image,
     srcs: []const frame.Image,
-) Error!void {
+) vk_result.Error!void {
     var total: u64 = 0;
     for (srcs) |s| total += s.texels.len * 4;
     const staging = try mem.Buffer.init(

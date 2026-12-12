@@ -1,12 +1,10 @@
 //! chip recipes of A Billion Volt, the thunder scroll: the strike called, the charge full
 
-const recipe = @import("../parts.zig");
-
-const Seg = recipe.Seg;
-const tremolo = recipe.tremolo;
+const synth = @import("synth");
+const parts = @import("../parts.zig");
 
 // the strike is called: the air crackles and hums rising toward the beat it comes down
-pub const strike_call: []const Seg = &.{
+pub const strike_call: []const synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.125,
@@ -21,7 +19,7 @@ pub const strike_call: []const Seg = &.{
 };
 
 // the charge is full: a quick electric whine up to a bright tick
-pub const thunder_ready: []const Seg = &.{
+pub const thunder_ready: []const synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.125,
@@ -37,7 +35,7 @@ pub const thunder_ready: []const Seg = &.{
 // the called strike lands right there: a ripping crack, a slam of a boom, then the thunder rolls
 // away low for a long while, swelling and fading as real thunder does (the user 2026-12-09: "way
 // more exaggerated and a thunder sound")
-pub const lightning_strike: []const Seg = &([_]Seg{
+pub const lightning_strike: []const synth.Segment = &([_]synth.Segment{
     .{
         .wave = .noise,
         .dur = 0.004,
@@ -49,14 +47,14 @@ pub const lightning_strike: []const Seg = &([_]Seg{
     .{ .wave = .noise, .dur = 0.08, .freq = 9000, .freq_end = 2500, .vol = 0.42, .vol_end = 0.05 },
     .{ .wave = .triangle, .dur = 0.02, .freq = 70, .vol = 0.05, .vol_end = 0.45 },
     .{ .wave = .triangle, .dur = 0.22, .freq = 70, .freq_end = 42, .vol = 0.45, .vol_end = 0.2 },
-} ++ tremolo(.{
+} ++ parts.tremolo(.{
     .wave = .triangle,
     .dur = 0.7,
     .freq = 46,
     .freq_end = 34,
     .vol = 0.2,
     .vol_end = 0.16,
-}, 7, 0.6) ++ tremolo(.{
+}, 7, 0.6) ++ parts.tremolo(.{
     .wave = .triangle,
     .dur = 0.8,
     .freq = 38,
@@ -66,7 +64,7 @@ pub const lightning_strike: []const Seg = &([_]Seg{
 }, 4, 0.5));
 
 // a forked bolt leaves the hands: a sharp crackle with a buzzing tail
-pub const fork_crackle: []const Seg = &.{
+pub const fork_crackle: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.004, .freq = 14000, .vol = 0.3, .vol_end = 0.26, .attack = 0.0005 },
     .{
         .wave = .pulse,

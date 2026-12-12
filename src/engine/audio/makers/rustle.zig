@@ -4,9 +4,7 @@ const std = @import("std");
 const synth = @import("synth");
 const Rng = @import("../../Rng.zig");
 
-const rate = synth.rate;
 const pan_split = @import("../pan.zig");
-const side = pan_split.side;
 pub const grains = 6;
 // a grain rises over `attack` samples, then falls to 0 at its end (against clicks)
 const attack = 32;
@@ -64,7 +62,7 @@ pub const State = struct {
         if (!busy and (st.pace == 0 or gain == 0)) return;
         // a start a sample with this chance in 2^32
         const per_s = @as(u64, st.pace) * spec.most;
-        const chance: u32 = @intCast((per_s << 32) / (255 * 256 * @as(u64, rate)));
+        const chance: u32 = @intCast((per_s << 32) / (255 * 256 * @as(u64, synth.rate)));
         for (0..frames) |k| {
             if (gain > 0 and st.rng.next() < chance) st.start(spec, gain, pan);
             for (0..grains) |g| if (st.left[g] > 0) {
@@ -80,15 +78,15 @@ pub const State = struct {
             if (l == 0) break i;
         } else return;
         const r = st.rng.next();
-        const short = @as(u32, spec.short_ms) * rate / 1000;
-        const long = @as(u32, spec.long_ms) * rate / 1000;
+        const short = @as(u32, spec.short_ms) * synth.rate / 1000;
+        const long = @as(u32, spec.long_ms) * synth.rate / 1000;
         const len = short + r % (long - short + 1);
         st.left[g] = @intCast(len);
         st.age[g] = 0;
         st.fall[g] = @intCast((1 << 16) / (len - attack));
         // the sine table's step for the band: 2 sin(pi fc / rate) is 2 sine[128 fc / rate]
-        const lo = @as(u32, spec.lo_hz) * 128 / rate;
-        const hi = @as(u32, spec.hi_hz) * 128 / rate;
+        const lo = @as(u32, spec.lo_hz) * 128 / synth.rate;
+        const hi = @as(u32, spec.hi_hz) * 128 / synth.rate;
         const step = lo + (r >> 10) % (hi - lo + 1);
         st.tune[g] = @intCast(2 * @as(i32, synth.sine[step]));
         st.low[g] = 0;
@@ -97,11 +95,15 @@ pub const State = struct {
         const loud: u32 = r >> 16 & 255;
         const vol = @as(u32, spec.level) * gain / 255 * (32 + (loud * loud >> 8) * 223 / 255);
         const side_off: i32 = @intCast((r >> 24 & 255) * 2 * spread / 255);
-        const spread_pan = std.math.clamp(@as(i32, pan) + side_off - spread, -side, side);
+        const spread_pan = std.math.clamp(
+            @as(i32, pan) + side_off - spread,
+            -pan_split.side,
+            pan_split.side,
+        );
         const shares = pan_split.sides(@intCast(spread_pan));
         st.gain[g] = .{
-            @intCast(vol * @as(u32, @intCast(shares[0])) / side),
-            @intCast(vol * @as(u32, @intCast(shares[1])) / side),
+            @intCast(vol * @as(u32, @intCast(shares[0])) / pan_split.side),
+            @intCast(vol * @as(u32, @intCast(shares[1])) / pan_split.side),
         };
     }
 
@@ -132,7 +134,7 @@ fn run(st: *State, seconds: f32, drive: u8, out: ?[]i32) Run {
     var r: Run = .{};
     var dry: [2 * 32]i32 = undefined;
     var last: ?u32 = null;
-    const calls: u32 = @intFromFloat(seconds * rate / 32);
+    const calls: u32 = @intFromFloat(seconds * synth.rate / 32);
     for (0..calls) |c| {
         const before = st.left;
         @memset(&dry, 0);
@@ -170,7 +172,7 @@ test "grains start at random samples, at the rate the drive sets" {
     const want = 10 * test_spec.most / 4;
     try t.expect(b.grains > want * 85 / 100 and b.grains < want * 115 / 100);
     // poisson: gaps of any length around the mean
-    const mean = 10 * rate / b.grains;
+    const mean = 10 * synth.rate / b.grains;
     try t.expect(b.shortest < mean / 4 and b.longest > 3 * mean);
 }
 
@@ -188,11 +190,11 @@ test "click free and bounded, even with every grain at the band's top" {
     const Meter = @import("../../dev/meter.zig");
     var st: State = .init(5);
     const seconds = 20;
-    const pcm = try std.testing.allocator.alloc(i32, seconds * rate * 2);
+    const pcm = try std.testing.allocator.alloc(i32, seconds * synth.rate * 2);
     defer std.testing.allocator.free(pcm);
     _ = run(&st, seconds, 255, pcm);
     var out: [2 * 32]i16 = undefined;
-    var meter: Meter = .init(rate, 2);
+    var meter: Meter = .init(synth.rate, 2);
     var i: usize = 0;
     while (i + out.len <= pcm.len) : (i += out.len) {
         for (&out, pcm[i..][0..out.len]) |*o, d| o.* = @intCast(d);

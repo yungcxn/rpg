@@ -5,11 +5,10 @@
 
 const std = @import("std");
 
-const Grid = @import("art").Grid;
-const cli = @import("art").cli;
 const Ctx = @import("Ctx.zig");
+const art = @import("art");
 
-const glyphs = Grid.glyphs[0 .. Grid.glyphs.len - 1];
+const glyphs = art.Grid.glyphs[0 .. art.Grid.glyphs.len - 1];
 const clear = '.';
 
 const Head = struct { px: []const []const u8 };
@@ -66,18 +65,18 @@ const Rng = struct {
     }
 };
 
-fn blank(gpa: std.mem.Allocator, width: usize, height: usize) !Grid {
+fn blank(gpa: std.mem.Allocator, width: usize, height: usize) !art.Grid {
     const px = try gpa.alloc(u8, width * height);
     @memset(px, clear);
     return .{ .w = width, .h = height, .px = px };
 }
 
-fn set(grid: Grid, x: i32, y: i32, glyph: u8) void {
+fn set(grid: art.Grid, x: i32, y: i32, glyph: u8) void {
     if (x < 0 or y < 0 or x >= grid.w or y >= grid.h) return;
     grid.px[@as(usize, @intCast(y)) * grid.w + @as(usize, @intCast(x))] = glyph;
 }
 
-fn print_rows(grid: Grid, out: *std.Io.Writer) !void {
+fn print_rows(grid: art.Grid, out: *std.Io.Writer) !void {
     for (0..grid.h) |y| try out.print("{s}\n", .{grid.px[y * grid.w ..][0..grid.w]});
 }
 
@@ -129,7 +128,7 @@ fn overlaps(first: Placed, second: Placed) bool {
         first.y < second_bottom and second.y < first_bottom;
 }
 
-fn patch(gpa: std.mem.Allocator, width: usize, height: usize, seed: u64, mix: Mix) !Grid {
+fn patch(gpa: std.mem.Allocator, width: usize, height: usize, seed: u64, mix: Mix) !art.Grid {
     const grid = try blank(gpa, width, height);
     var rng: Rng = .{ .state = seed *% 0x9E3779B97F4A7C15 +% 1 };
     const phase = rng.unit() * 2 * std.math.pi;
@@ -169,7 +168,7 @@ fn patch(gpa: std.mem.Allocator, width: usize, height: usize, seed: u64, mix: Mi
     return grid;
 }
 
-fn draw_flower(grid: Grid, spot: Placed, rng: *Rng) void {
+fn draw_flower(grid: art.Grid, spot: Placed, rng: *Rng) void {
     const head_w = head_width(spot.head);
     const head_h = head_height(spot.head);
     const mid = spot.x + @divFloor(head_w, 2);
@@ -196,7 +195,7 @@ fn spikes(
     seed: u64,
     kind: Spike,
     count: u32,
-) !Grid {
+) !art.Grid {
     const grid = try blank(gpa, width, height);
     var rng: Rng = .{ .state = seed *% 0x9E3779B97F4A7C15 +% 7 };
     const width_f: f32 = @floatFromInt(width);
@@ -238,7 +237,7 @@ const spike_low = 0.6;
 
 const Bend = enum { parted, lean };
 
-fn bend(gpa: std.mem.Allocator, src: Grid, how: Bend, most: i32) !Grid {
+fn bend(gpa: std.mem.Allocator, src: art.Grid, how: Bend, most: i32) !art.Grid {
     const grid = try blank(gpa, src.w, src.h);
     const height_f: f32 = @floatFromInt(src.h);
     for (0..src.h) |y| for (0..src.w) |x| {
@@ -253,7 +252,7 @@ fn bend(gpa: std.mem.Allocator, src: Grid, how: Bend, most: i32) !Grid {
     return grid;
 }
 
-fn front(gpa: std.mem.Allocator, src: Grid, rows: usize, frame: u32) !Grid {
+fn front(gpa: std.mem.Allocator, src: art.Grid, rows: usize, frame: u32) !art.Grid {
     const grid = try blank(gpa, src.w, src.h);
     for (src.h - rows..src.h) |y| for (0..src.w) |x| {
         const glyph = src.at(x, y);
@@ -264,7 +263,7 @@ fn front(gpa: std.mem.Allocator, src: Grid, rows: usize, frame: u32) !Grid {
     return grid;
 }
 
-fn read_grid(gpa: std.mem.Allocator, text: []const u8) !Grid {
+fn read_grid(gpa: std.mem.Allocator, text: []const u8) !art.Grid {
     var width: usize = 0;
     var height: usize = 0;
     var px: std.ArrayList(u8) = .empty;
@@ -292,27 +291,27 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     const kind = words[0];
     const grid = if (std.mem.eql(u8, kind, "patch") and words.len == 5) try patch(
         arena,
-        try cli.number(usize, words[1]),
-        try cli.number(usize, words[2]),
-        try cli.number(u64, words[3]),
-        try cli.choice(Mix, words[4]),
+        try art.cli.number(usize, words[1]),
+        try art.cli.number(usize, words[2]),
+        try art.cli.number(u64, words[3]),
+        try art.cli.choice(Mix, words[4]),
     ) else if (std.mem.eql(u8, kind, "spikes") and words.len == 6) try spikes(
         arena,
-        try cli.number(usize, words[1]),
-        try cli.number(usize, words[2]),
-        try cli.number(u64, words[3]),
-        try cli.choice(Spike, words[4]),
-        try cli.number(u32, words[5]),
+        try art.cli.number(usize, words[1]),
+        try art.cli.number(usize, words[2]),
+        try art.cli.number(u64, words[3]),
+        try art.cli.choice(Spike, words[4]),
+        try art.cli.number(u32, words[5]),
     ) else blk: {
         const text = try std.Io.Dir.cwd().readFileAlloc(ctx.io, words[1], arena, .limited(1 << 20));
         const src = try read_grid(arena, text);
         if (std.mem.eql(u8, kind, "bend") and words.len == 4) {
-            const how = try cli.choice(Bend, words[2]);
-            break :blk try bend(arena, src, how, try cli.number(i32, words[3]));
+            const how = try art.cli.choice(Bend, words[2]);
+            break :blk try bend(arena, src, how, try art.cli.number(i32, words[3]));
         }
         if (std.mem.eql(u8, kind, "front") and words.len == 4) {
-            const rows = try cli.number(usize, words[2]);
-            break :blk try front(arena, src, rows, try cli.number(u32, words[3]));
+            const rows = try art.cli.number(usize, words[2]);
+            break :blk try front(arena, src, rows, try art.cli.number(u32, words[3]));
         }
         return error.Usage;
     };

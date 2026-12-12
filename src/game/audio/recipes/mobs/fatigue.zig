@@ -1,13 +1,11 @@
 //! chip recipes of metal fatigue: a plate's crack and its snap, a broken frame's collapse
 
-const recipe = @import("../parts.zig");
-
-const Seg = recipe.Seg;
+const synth = @import("synth");
 
 // a detune of 1758 cents puts the second voice at 2.76x, a plate's partial
 const plate_partial = 1758;
 
-pub const plate_crack: []const Seg = &.{
+pub const plate_crack: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.005, .freq = 11000, .vol = 0.3, .vol_end = 0.2, .attack = 0.0008 },
     .{
         .wave = .triangle,
@@ -29,7 +27,7 @@ pub const plate_crack: []const Seg = &.{
     },
 };
 
-pub const plate_snap: []const Seg = &.{
+pub const plate_snap: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.008, .freq = 14000, .vol = 0.42, .vol_end = 0.3, .attack = 0.0008 },
     .{
         .wave = .noise,
@@ -58,7 +56,7 @@ pub const plate_snap: []const Seg = &.{
 };
 
 // Long collapse: the broken guard's frame creaks, groans low as it sags, its grit trickles down
-pub const long_collapse: []const Seg = &.{
+pub const long_collapse: []const synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.125,

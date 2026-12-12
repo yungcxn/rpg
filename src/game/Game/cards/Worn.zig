@@ -9,10 +9,12 @@ const health_rules = @import("../../player/health.zig");
 const combat = @import("../../fight/combat.zig");
 const Particles = @import("../world/Particles.zig");
 const recipes = @import("recipes");
-pub const SlowSoul = @import("../../cards/SlowSoul.zig");
-pub const Homesick = @import("../../cards/Homesick.zig");
-pub const Rewind = @import("../../cards/Homesick/Rewind.zig");
+const SlowSoul = @import("../../cards/SlowSoul.zig");
+const Homesick = @import("../../cards/Homesick.zig");
+const Rewind = @import("../../cards/Homesick/Rewind.zig");
 const engine = @import("engine");
+const game_sound = @import("../sound.zig");
+const player_look = @import("../../player/look.zig");
 
 const Worn = @This();
 
@@ -28,14 +30,14 @@ soul: SlowSoul = .{},
 home: Homesick = .{},
 rewind: Rewind = .{},
 // the body as drawn the tick before, where a roll's image may take its pose from
-stood: ?engine.frame.Sprite = null,
+stood: ?engine.layout.Sprite = null,
 health_was: u8 = 0,
 down_left: std.EnumArray(cards.Id, u16) = .initFill(0),
 
 // what happened to the player this tick, as the worn cards read it
 pub const Events = struct {
     // the body as it stood when a roll began now
-    rolled: ?engine.frame.Sprite = null,
+    rolled: ?engine.layout.Sprite = null,
     at: @Vector(2, f32) = .{ 0, 0 },
     // health lost since the tick before
     hit: bool = false,
@@ -97,7 +99,7 @@ pub fn take_hit(self: *Worn, binder: *Binder) SlowSoul.Soak {
 pub fn moved(game: *Game) void {
     const self = &game.worn;
     const p = &game.player;
-    const first = p.drawn(p.sprite_at(0));
+    const first = player_look.drawn(p, player_look.sprite_at(p, 0));
     // the image takes the step before the roll, not its first frame (the user's pick, 2026-12-07)
     const pose = self.stood orelse first;
     const out = self.tick(&game.cards, game.card_context(), .{
@@ -114,7 +116,7 @@ pub fn moved(game: *Game) void {
         game.sounds.insert(.home_freeze);
     }
     self.health_was = game.vitals.health;
-    self.stood = p.drawn(p.sprite());
+    self.stood = player_look.drawn(p, player_look.sprite(p));
 }
 
 // before the world steps: true while Homesick's rewind holds it still (every actor,
@@ -199,7 +201,7 @@ pub fn soaks(game: *Game, from: @Vector(2, f32)) bool {
         .took => {
             const m = at.?;
             Particles.spark_off(game, m, m[1] + 8, from, soak_sparks);
-            game.play_at(.soul_break, m[0]);
+            game_sound.play_at(game, .soul_break, m[0]);
             return true;
         },
     }

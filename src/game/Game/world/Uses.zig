@@ -1,8 +1,6 @@
 //! the held consumables put to use: flares burning on the ground, the slow heal, the bait
 
 const std = @import("std");
-const Pool = @import("engine").Pool;
-const vecmath = @import("engine").vecmath;
 const catalog = @import("../../items/catalog.zig");
 const lighting = @import("../../world/lighting.zig");
 const health_rules = @import("../../player/health.zig");
@@ -10,6 +8,8 @@ const Game = @import("../../Game.zig");
 const overworld = @import("../../world/overworld.zig");
 const Status = @import("../fight/Status.zig");
 const Interact = @import("Interact.zig");
+const engine = @import("engine");
+const game_sound = @import("../sound.zig");
 
 const Uses = @This();
 
@@ -44,7 +44,7 @@ pub const Spot = struct {
 // Slowheal's dose: a half heart a stack, one stack ending every mend tick
 pub const mend_halves = Status.rules.get(.mend).max;
 
-flares: Pool(Spot, max_flares) = .{},
+flares: engine.Pool(Spot, max_flares) = .{},
 bait: Spot = .{},
 
 // the hands are free to use a thing: standing, walking or running
@@ -63,7 +63,7 @@ pub fn use_held(game: *Game) bool {
     if (effect == .none or !hands_free(game.player.mode)) return false;
     const u = &game.uses;
     if (effect == .mend and (mending(game) or game.vitals.health >= game.skilltree.max_health)) {
-        game.cue(.tired, game.kit().tired, 0);
+        game_sound.cue(game, .tired, game_sound.sound_kit(game).tired, 0);
         return true;
     }
     if (!game.inventory.take(it)) return false;
@@ -160,14 +160,14 @@ pub fn bait_box(u: *const Uses) [4]f32 {
 // a mob's blow lands on the bait: it does nothing to it, only shakes the scent loose
 pub fn swatted(game: *Game) void {
     game.parts.burst(.scent, game.uses.bait.at, 2, swat_wisps, 0.6, 0.5);
-    game.play_at(.bait_swat, game.uses.bait.at[0]);
+    game_sound.play_at(game, .bait_swat, game.uses.bait.at[0]);
 }
 
 // the burning flare lighting mob i or the player, if any
 fn lighting_flare(u: *const Uses, mid: @Vector(2, f32), me: @Vector(2, f32)) ?@Vector(2, f32) {
     for (u.flares.items) |f| if (f.left > 0) {
         const lit = flare_light.radius;
-        if (vecmath.near(f.at, mid, lit) or vecmath.near(f.at, me, lit)) return f.at;
+        if (engine.vecmath.near(f.at, mid, lit) or engine.vecmath.near(f.at, me, lit)) return f.at;
     };
     return null;
 }
@@ -185,7 +185,7 @@ pub fn shied(game: *const Game, i: usize, me: @Vector(2, f32)) ?@Vector(2, f32) 
 // past the give up range, straight away from the light: a chase breaks off, nothing is spotted
 fn away_from(give_up: f32, mid: @Vector(2, f32), light: @Vector(2, f32)) @Vector(2, f32) {
     const d = mid - light;
-    const len = vecmath.len(d);
+    const len = engine.vecmath.len(d);
     const dir: @Vector(2, f32) = if (len < 0.001) .{ 0, 1 } else .{ d[0] / len, d[1] / len };
     const far = give_up + shy_past_px;
     return .{ mid[0] + dir[0] * far, mid[1] + dir[1] * far };
@@ -196,5 +196,7 @@ test "away: past the give up range from where the mob stands, away from the ligh
     const a = away_from(150, .{ 100, 100 }, .{ 90, 100 });
     try t.expect(a[0] - 100 > 150 and a[1] == 100);
     const on = away_from(150, .{ 5, 5 }, .{ 5, 5 });
-    try t.expect(vecmath.near(on, .{ 5, 5 }, 170) and !vecmath.near(on, .{ 5, 5 }, 150));
+    try t.expect(
+        engine.vecmath.near(on, .{ 5, 5 }, 170) and !engine.vecmath.near(on, .{ 5, 5 }, 150),
+    );
 }

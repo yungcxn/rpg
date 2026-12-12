@@ -3,7 +3,6 @@
 // kb/design/combat.txt magic: the stacks set how often and how far, only the zapped mob is hurt;
 // each zap leaves a lightning arc the view draws for a few ticks, re-forked as it flickers
 const std = @import("std");
-const Pool = @import("engine").Pool;
 const Game = @import("../../Game.zig");
 const Hits = @import("../fight/Hits.zig");
 const Status = @import("../fight/Status.zig");
@@ -28,7 +27,7 @@ pub const Arc = struct {
     }
 };
 
-arcs: Pool(Arc, max) = .{},
+arcs: engine.Pool(Arc, max) = .{},
 
 /// each tick: the arcs age; every charged mob whose zap comes due strikes the nearest other
 /// living mob within its reach
@@ -67,12 +66,14 @@ fn strike(game: *Game, from: @Vector(2, f32), j: usize) void {
     const foot = game.mobs.foot_y(j);
     game.parts.burst(.zap, .{ to[0], foot }, foot - to[1], sparks, 1.2, 1.8);
     game.parts.emit(.arc, .{ to[0], foot }, foot - to[1], .{ 0, 0, 0 });
-    game.play_at(.charge_zap, to[0]);
+    game_sound.play_at(game, .charge_zap, to[0]);
     if (game.mobs.drain(j, charge_hp)) Hits.wreck(game, j);
 }
 
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
+const engine = @import("engine");
+const game_sound = @import("../sound.zig");
 
 fn two_mobs(gap: f32) Game {
     var g = Game.init_plain(&overworld.baked);

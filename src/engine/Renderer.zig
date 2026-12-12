@@ -17,9 +17,6 @@ const layout = @import("Renderer/shaders/layout.zig");
 const Probe = @import("Renderer/Probe.zig");
 const frame_stats = @import("dev/frame_stats.zig");
 const perf = @import("dev/perf.zig");
-const require_success = vk_result.require_success;
-
-pub const Error = vk_result.Error;
 
 const channel_max = 255;
 const rgb_mask = 0xffffff;
@@ -59,7 +56,7 @@ comptime {
     if (!std.meta.eql(types.max_view, layout.max_view)) @compileError("shadow map not the view");
 }
 
-pub fn init(config: types.Config) Error!@This() {
+pub fn init(config: types.Config) vk_result.Error!@This() {
     const base = try Base.init(
         alloc,
         config.title,
@@ -138,8 +135,8 @@ pub fn init(config: types.Config) Error!@This() {
     };
 }
 
-pub fn deinit(self: *@This()) Error!void {
-    try require_success(c.vkDeviceWaitIdle(self.base.device));
+pub fn deinit(self: *@This()) vk_result.Error!void {
+    try vk_result.require_success(c.vkDeviceWaitIdle(self.base.device));
 
     self.probe.deinit(self.base.device);
     c.vkDestroyQueryPool(self.base.device, self.timestamp_pool, null);
@@ -153,14 +150,18 @@ pub fn deinit(self: *@This()) Error!void {
     self.base.deinit();
 }
 
-fn init_timestamp_pool(device: c.VkDevice, command: Command, queue: c.VkQueue) Error!c.VkQueryPool {
+fn init_timestamp_pool(
+    device: c.VkDevice,
+    command: Command,
+    queue: c.VkQueue,
+) vk_result.Error!c.VkQueryPool {
     const create_info = c.VkQueryPoolCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO,
         .queryType = c.VK_QUERY_TYPE_TIMESTAMP,
         .queryCount = timestamps_per_frame * Command.max_flightframes,
     };
     var pool: c.VkQueryPool = null;
-    try require_success(c.vkCreateQueryPool(device, &create_info, null, &pool));
+    try vk_result.require_success(c.vkCreateQueryPool(device, &create_info, null, &pool));
     errdefer c.vkDestroyQueryPool(device, pool, null);
     const cmd = try command.begin_one_shot();
     c.vkCmdResetQueryPool(cmd, pool, 0, create_info.queryCount);
@@ -314,7 +315,7 @@ fn draw_frame(
     viewport: [4]f32,
     clear: [4]f32,
     readback: ?c.VkBuffer,
-) Error!bool {
+) vk_result.Error!bool {
     const frame_idx = self.frame_counter;
     const fence_from = perf.now();
     try self.sync.draw_fence_wait(frame_idx);
@@ -334,9 +335,9 @@ fn draw_frame(
         &img_idx,
     ))) |ok| switch (ok) {
         .Success, .SuboptimalKHR => {},
-        else => return Error.Unhandled,
+        else => return vk_result.Error.Unhandled,
     } else |err| switch (err) {
-        Error.ErrorOutOfDateKHR => {
+        vk_result.Error.ErrorOutOfDateKHR => {
             std.log.debug("Swap chain out of date or surface lost - recreating", .{});
             try self.recreate_swap_chain();
             return false;
@@ -420,9 +421,9 @@ fn draw_frame(
             resize = true;
         },
         .Success => {},
-        else => return Error.Unhandled,
+        else => return vk_result.Error.Unhandled,
     } else |err| switch (err) {
-        Error.ErrorOutOfDateKHR => {
+        vk_result.Error.ErrorOutOfDateKHR => {
             std.log.debug("Swap chain out of date or surface lost - recreating", .{});
             resize = true;
         },
@@ -438,7 +439,7 @@ fn draw_frame(
     return true;
 }
 
-fn recreate_swap_chain(self: *@This()) Error!void {
+fn recreate_swap_chain(self: *@This()) vk_result.Error!void {
     try self.swap_chain_data.reinit(alloc, self.base.window);
     try self.sync.reinit(alloc, @intCast(self.swap_chain_data.imgs.len));
     try self.resources.resize_targets(self.swap_chain_data.extent);
@@ -456,7 +457,7 @@ fn pace_offscreen(self: *@This()) void {
 }
 
 // FIXME: self.fit() is computed twice
-pub fn render(self: *@This(), frame: types.Frame) Error!void {
+pub fn render(self: *@This(), frame: types.Frame) vk_result.Error!void {
     defer if (self.base.mode == .offscreen) self.pace_offscreen();
     const framebuffer = Base.framebuffer_size(self.base.window);
     const swap_extent = self.extent();

@@ -8,12 +8,10 @@ const fields = @import("fields.zig");
 const bake = @import("bake.zig");
 const art_ground = @import("../../art/ground.zig");
 const art_props = @import("../../art/props.zig");
+const stamps = @import("../../art/base/stamps.zig");
 
-const Overworld = types.Overworld;
-
-pub fn build(gpa: std.mem.Allocator) !Overworld {
+pub fn build(gpa: std.mem.Allocator) !types.Overworld {
     var b: Builder = .{};
-    const st = art_ground.stamps;
 
     fields.forest(&b);
 
@@ -27,15 +25,15 @@ pub fn build(gpa: std.mem.Allocator) !Overworld {
     roads.way(&b, 32, 52, 50, 53);
     b.area(12, 8, 20, 14, .sand);
 
-    b.stamp(st.pond, 50, 12);
-    b.stamp(st.ring, 58, 42);
-    b.stamp(st.gorge, 63, 42);
-    b.stamp(st.plateau_ramps, 6, 40);
-    b.stamp(st.plateau_1, 38, 38);
-    b.stamp(st.plateau_2, 54, 50);
-    b.stamp(st.plateau_3, 78, 6);
-    b.stamp(st.plateau_4, 37, 4);
-    b.stamp(st.plateau_5, 80, 44);
+    b.stamp(stamps.pond, 50, 12);
+    b.stamp(stamps.ring, 58, 42);
+    b.stamp(stamps.gorge, 63, 42);
+    b.stamp(stamps.plateau_ramps, 6, 40);
+    b.stamp(stamps.plateau_1, 38, 38);
+    b.stamp(stamps.plateau_2, 54, 50);
+    b.stamp(stamps.plateau_3, 78, 6);
+    b.stamp(stamps.plateau_4, 37, 4);
+    b.stamp(stamps.plateau_5, 80, 44);
 
     for ([_][2]i32{
         .{ 31, 5 }, .{ 44, 22 }, .{ 36, 46 }, .{ 86, 34 }, .{ 66, 22 }, .{ 26, 36 },

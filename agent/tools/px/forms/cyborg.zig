@@ -4,8 +4,7 @@ const std = @import("std");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
 
-const ground = Canvas.ground_y;
-const dummy_top = ground - 11;
+const dummy_top = Canvas.ground_y - 11;
 
 // FIXME: fx.zig f again (punch.zig and saber.zig import that one)
 fn f(value: anytype) f64 {
@@ -25,7 +24,7 @@ pub fn ram(env: Env) ![]Canvas {
     for (out, 0..) |*c, i| {
         c.* = try env.canvas(1);
         const cx = 22 + dx[i];
-        const gy = ground + dy[i];
+        const gy = Canvas.ground_y + dy[i];
         const hit = in_set(i, &.{ 3, 4 });
         const dummy_dx: f64 = if (i < 3) 0 else 3;
         const behind = dy[i] < 0;
@@ -38,8 +37,8 @@ pub fn ram(env: Env) ![]Canvas {
         if (in_set(i, &.{ 1, 2, 3 })) c.jet(cx - 6, gy - 16, -1, 0.1, lengths[i - 1], 2.4);
         if (in_set(i, &.{ 5, 6, 7 })) c.jet(cx - 6, gy - 15, -1, 0.55, lengths[i - 5], 2.4);
         if (i == 1) for (0..3) |k| c.disc(cx - 8 - f(k) * 3, gy - 1, 1.2, 'e', 0.7);
-        if (i == 3) c.spark(54, ground - 8, 2);
-        if (i == 4) c.spark(55, ground - 7, 1);
+        if (i == 3) c.spark(54, Canvas.ground_y - 8, 2);
+        if (i == 4) c.spark(55, Canvas.ground_y - 7, 1);
     }
     return out;
 }
@@ -49,7 +48,7 @@ pub fn hover(env: Env) ![]Canvas {
     const out = try env.arena.alloc(Canvas, 8);
     for (out, 0..) |*c, i| {
         c.* = try env.canvas(2);
-        const pond = ground - 6;
+        const pond = Canvas.ground_y - 6;
         for (pond..c.h) |y| for (0..c.w) |x| {
             c.cells[y * c.w + x] = if ((y + x / 9) % 7 != 0) 'b' else 'y';
         };
@@ -61,13 +60,13 @@ pub fn hover(env: Env) ![]Canvas {
         };
         for (0..c.w) |x| c.cells[pond * c.w + x] = 'y';
         const cx = 54;
-        const gy: f64 = ground - 4 + (if (i % 2 == 1) @as(f64, -1) else 0);
+        const gy: f64 = Canvas.ground_y - 4 + (if (i % 2 == 1) @as(f64, -1) else 0);
         try env.put(rig, c.*, i, cx, gy, .{});
         for ([_]f64{ -4, 3 }) |ox| {
-            c.disc(cx + ox, ground - 1, 1.3, 's', 1.0);
-            c.put(cx + ox, ground, 'o');
+            c.disc(cx + ox, Canvas.ground_y - 1, 1.3, 's', 1.0);
+            c.put(cx + ox, Canvas.ground_y, 'o');
         }
-        c.ring(cx - 1, ground + 3, 8 + f(i % 4) * 2, 'W', 0.6);
+        c.ring(cx - 1, Canvas.ground_y + 3, 8 + f(i % 4) * 2, 'W', 0.6);
     }
     return out;
 }
@@ -80,31 +79,38 @@ pub fn rail(env: Env) ![]Canvas {
     for (out, 0..) |*c, i| {
         c.* = try env.canvas(3);
         if (i >= 1 and i <= 3) {
-            c.ring(x1, ground - 1, 7, 's', 1.0);
-            c.ring(x1, ground - 1, 4, 'W', 0.6);
+            c.ring(x1, Canvas.ground_y - 1, 7, 's', 1.0);
+            c.ring(x1, Canvas.ground_y - 1, 4, 'W', 0.6);
         }
-        if (i == 4) c.ring(x1, ground - 1, 9, 'W', 0.5);
+        if (i == 4) c.ring(x1, Canvas.ground_y - 1, 9, 'W', 0.5);
         if (i == 0 or i == 1) {
-            c.shadow(x0, ground + 1);
-            try env.put(rig, c.*, i, x0, ground, .{});
+            c.shadow(x0, Canvas.ground_y + 1);
+            try env.put(rig, c.*, i, x0, Canvas.ground_y, .{});
             if (i == 1) {
-                const neck = rig.mark("neck", i, x0, ground);
+                const neck = rig.mark("neck", i, x0, Canvas.ground_y);
                 c.spark(neck.x + 3, neck.y - 3, 2);
             }
         } else if (i == 2) {
-            try env.put(rig, c.*, i, x0 + 3, ground, .{ .keep = 0.45 });
+            try env.put(rig, c.*, i, x0 + 3, Canvas.ground_y, .{ .keep = 0.45 });
             var x: usize = 26;
             while (x < 64) : (x += 1) {
                 if (x % 3 == 0) continue;
-                c.put(f(x), ground - 14, 'W');
-                if (x % 2 != 0) c.put(f(x), ground - 15, 'i');
+                c.put(f(x), Canvas.ground_y - 14, 'W');
+                if (x % 2 != 0) c.put(f(x), Canvas.ground_y - 15, 'i');
             }
         } else {
-            c.shadow(x1, ground + 1);
-            try env.put(rig, c.*, i, x1, ground, .{ .recolor = if (i == 3) 'W' else null });
+            c.shadow(x1, Canvas.ground_y + 1);
+            try env.put(
+                rig,
+                c.*,
+                i,
+                x1,
+                Canvas.ground_y,
+                .{ .recolor = if (i == 3) 'W' else null },
+            );
             if (i == 3) {
-                c.spark(x1 + 4, ground - 14, 3);
-                for (0..4) |k| c.put(x1 - 6 - f(k), ground - 14, 'W');
+                c.spark(x1 + 4, Canvas.ground_y - 14, 3);
+                for (0..4) |k| c.put(x1 - 6 - f(k), Canvas.ground_y - 14, 'W');
             }
         }
     }
@@ -120,7 +126,7 @@ pub fn saber(env: Env) ![]Canvas {
     for (out, 0..) |*c, i| {
         c.* = try env.canvas(4);
         const cx = 36 + dx[i];
-        const gy: f64 = ground;
+        const gy: f64 = Canvas.ground_y;
         const struck = in_set(i, &.{ 2, 3, 5, 7, 8 });
         const nudge: f64 = if (in_set(i, &.{ 2, 5 })) 1 else 0;
         try env.dummy(c.*, 62 + push[i] + nudge, dummy_top, .{ .flash = struck });
@@ -152,8 +158,8 @@ pub fn saber(env: Env) ![]Canvas {
             if (i == 7 or i == 8) for (0..4) |k| c.put(fist.x - 6 - f(k) * 3, fist.y, 'i');
             c.beam(fist.x, fist.y, angle[i], length, struck);
         }
-        if (i == 2 or i == 5) c.spark(60, ground - 8, 1);
-        if (i == 7) c.spark(61, ground - 8, 3);
+        if (i == 2 or i == 5) c.spark(60, Canvas.ground_y - 8, 1);
+        if (i == 7) c.spark(61, Canvas.ground_y - 8, 3);
     }
     return out;
 }
@@ -164,7 +170,7 @@ pub fn cannon(env: Env) ![]Canvas {
     for (out, 0..) |*c, i| {
         c.* = try env.canvas(5);
         const cx: f64 = 24;
-        const gy: f64 = ground;
+        const gy: f64 = Canvas.ground_y;
         try env.dummy(c.*, 66, dummy_top, .{ .flash = i == 5 or i == 6 });
         try env.dummy(c.*, 92, dummy_top, .{ .flash = i == 6 });
         c.shadow(cx, gy + 1);
@@ -216,7 +222,7 @@ pub fn punch(env: Env) ![]Canvas {
         c.* = try env.canvas(6);
         const shake: f64 = if (i < 4) shakes[i] else 0;
         const cx = 34 + dx[i] + shake;
-        const gy: f64 = ground;
+        const gy: f64 = Canvas.ground_y;
         try env.dummy(c.*, 64 + dxs[i], dummy_top, .{ .flash = i == 5 or i == 6 });
         c.shadow(cx, gy + 1);
         try env.put(rig, c.*, i, cx, gy, .{});
@@ -244,10 +250,10 @@ pub fn punch(env: Env) ![]Canvas {
             const rx = 62 + @floor(dxs[i] / 2);
             const radii = [_]f64{ 5, 11, 16 };
             const r = radii[i - 5];
-            c.ring(rx, ground - 6, r, 'W', 1.0);
-            c.ring(rx, ground - 6, r - 2, 'i', 0.8);
-            c.ring(rx, ground - 6, r - 4, 'o', 0.6);
-            if (i == 5) c.spark(rx, ground - 6, 4);
+            c.ring(rx, Canvas.ground_y - 6, r, 'W', 1.0);
+            c.ring(rx, Canvas.ground_y - 6, r - 2, 'i', 0.8);
+            c.ring(rx, Canvas.ground_y - 6, r - 4, 'o', 0.6);
+            if (i == 5) c.spark(rx, Canvas.ground_y - 6, 4);
         }
         if (i == 8 or i == 9) {
             for (0..3) |k| {

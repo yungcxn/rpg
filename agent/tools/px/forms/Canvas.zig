@@ -1,7 +1,7 @@
 //! the pixel canvas of a form's review strip frame
 
 const std = @import("std");
-const Grid = @import("art").Grid;
+const art = @import("art");
 
 const Canvas = @This();
 
@@ -47,8 +47,8 @@ pub fn put(canvas: Canvas, x: f64, y: f64, glyph: u8) void {
 }
 
 pub fn put_raw(canvas: Canvas, x: f64, y: f64, glyph: u8) void {
-    const cell_x = Grid.half_even(x);
-    const cell_y = Grid.half_even(y);
+    const cell_x = art.Grid.half_even(x);
+    const cell_y = art.Grid.half_even(y);
     if (cell_x < 0 or cell_y < 0 or cell_x >= canvas.w or cell_y >= canvas.h or glyph == '.') {
         return;
     }

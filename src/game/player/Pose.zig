@@ -36,11 +36,10 @@ pub const pull = [combat.phases]u8{ 2, 3, 3, 3, 3 };
 // half way through the active part, combat.phase)
 pub const snips = [combat.phases]u8{ 0, 1, 2, 3, 3 };
 
-const arcs = art_player.arcs;
 // a motion with an arc of its own name draws that arc's body and smear (built here by name);
 // only the motions that draw otherwise are listed
 const others = struct {
-    pub const guard: Pose = .{ .body = arcs.get(.swing), .frames = still, .held = true };
+    pub const guard: Pose = .{ .body = art_player.arcs.get(.swing), .frames = still, .held = true };
     pub const read_fire: Pose = .{ .body = art_player.read_fire, .frames = read };
     pub const read_thunder: Pose = .{ .body = art_player.read_thunder, .frames = read };
     pub const read_fire_hold: Pose = .{
@@ -60,69 +59,72 @@ const others = struct {
         .frames = .{ 0, 1, 1, 1, 1 },
         .held = true,
     };
-    pub const turn: Pose = .{ .body = arcs.get(.turn), .frames = five, .arc = .turn };
+    pub const turn: Pose = .{ .body = art_player.arcs.get(.turn), .frames = five, .arc = .turn };
     pub const held: Pose = .{ .body = art_player.held, .arc = .chop };
-    pub const brace: Pose = .{ .body = arcs.get(.swing), .frames = still, .held = true };
+    pub const brace: Pose = .{ .body = art_player.arcs.get(.swing), .frames = still, .held = true };
     pub const reach_jab: Pose = .{
-        .body = arcs.get(.reach_jab),
+        .body = art_player.arcs.get(.reach_jab),
         .arc = .reach_jab,
         .wound = .before,
     };
     pub const reach_thrust: Pose = .{
-        .body = arcs.get(.reach_thrust),
+        .body = art_player.arcs.get(.reach_thrust),
         .arc = .reach_thrust,
         .wound = .before,
     };
     pub const reach_level: Pose = .{
-        .body = arcs.get(.reach_level),
+        .body = art_player.arcs.get(.reach_level),
         .arc = .reach_level,
         .strides = true,
         .wound = .before,
     };
     pub const reach_hook: Pose = .{
-        .body = arcs.get(.reach_hook),
+        .body = art_player.arcs.get(.reach_hook),
         .frames = five,
         .arc = .reach_hook,
         .wound = .behind,
     };
     pub const reach_rake: Pose = .{
-        .body = arcs.get(.reach_rake),
+        .body = art_player.arcs.get(.reach_rake),
         .frames = hauled,
         .arc = .reach_rake,
         .round = true,
         .wound = .behind,
     };
     pub const shears_cross: Pose = .{
-        .body = arcs.get(.shears_cross),
+        .body = art_player.arcs.get(.shears_cross),
         .frames = snips,
         .arc = .shears_cross,
     };
     pub const shears_back: Pose = .{
-        .body = arcs.get(.shears_back),
+        .body = art_player.arcs.get(.shears_back),
         .frames = snips,
         .arc = .shears_back,
     };
     pub const boulderhead_brace: Pose = .{
-        .body = arcs.get(.swing),
+        .body = art_player.arcs.get(.swing),
         .frames = still,
         .held = true,
     };
     // the reel holds the cast's pull, hand to chest; the leap rides the long lunge, the chain
     // out of its forward hand as on the cast
     pub const wellchain_reel: Pose = .{
-        .body = arcs.get(.wellchain_cast),
+        .body = art_player.arcs.get(.wellchain_cast),
         .frames = pull,
         .arc = .wellchain_cast,
     };
-    pub const wellchain_leap: Pose = .{ .body = arcs.get(.long_lunge), .arc = .wellchain_cast };
+    pub const wellchain_leap: Pose = .{
+        .body = art_player.arcs.get(.long_lunge),
+        .arc = .wellchain_cast,
+    };
     // the cyborg draws its own (Form.Cells.bodies); no human body reaches them
     pub const shoot: Pose = .{
-        .body = arcs.get(.thrust),
+        .body = art_player.arcs.get(.thrust),
         .frames = still,
         .arc = .thrust,
         .held = true,
     };
-    pub const punch: Pose = .{ .body = arcs.get(.thrust), .arc = .thrust };
+    pub const punch: Pose = .{ .body = art_player.arcs.get(.thrust), .arc = .thrust };
 };
 
 pub const poses = blk: {
@@ -133,7 +135,7 @@ pub const poses = blk: {
             t.set(m, @field(others, name));
         } else if (@hasField(engine.Strip.Arc, name)) {
             const a = @field(engine.Strip.Arc, name);
-            t.set(m, .{ .body = arcs.get(a), .arc = a });
+            t.set(m, .{ .body = art_player.arcs.get(a), .arc = a });
         } else @compileError(name ++ ": no arc of its name and no row in others");
     }
     break :blk t;

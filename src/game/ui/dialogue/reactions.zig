@@ -3,10 +3,8 @@
 const std = @import("std");
 const dialogue = @import("../dialogue.zig");
 const speakers = @import("../../audio/speakers.zig");
-const FormId = @import("../../player/Form.zig").FormId;
 const items = @import("../../items.zig");
-
-const speech = dialogue.speech;
+const Form = @import("../../player/Form.zig");
 
 pub const Person = enum { princess, vending };
 
@@ -42,13 +40,13 @@ pub const Take = union(enum) {
     mistakes: Mistake,
 };
 
-pub const Row = std.enums.EnumArray(FormId, Take);
+pub const Row = std.enums.EnumArray(Form.FormId, Take);
 
 pub const table = std.enums.EnumArray(Person, Row).init(.{
     .princess = .init(.{
         .human = .{ .knows = .{ .says = dialogue.princess } },
         .wolf = .{ .knows = .{
-            .says = speech("Princess", .person, &speakers.person, .{
+            .says = dialogue.speech("Princess", .person, &speakers.person, .{
                 "I'd know those eyes anywhere. Stay right there, please. You smell like a " ++
                     "_wet dog._",
             }),
@@ -56,14 +54,14 @@ pub const table = std.enums.EnumArray(Person, Row).init(.{
         } },
         .cyborg = .{ .mistakes = .{
             .as = "the peddler's robot, come round to sell again",
-            .reaction = .{ .says = speech("Princess", .person, &speakers.person, .{
+            .reaction = .{ .says = dialogue.speech("Princess", .person, &speakers.person, .{
                 "Not today, thank you. And tell the peddler that kettle _leaked._",
             }) },
         } },
         .vampire = .{ .mistakes = .{
             .as = "a night thing at her window",
             .reaction = .{
-                .says = speech("Princess", .person, &speakers.person, .{
+                .says = dialogue.speech("Princess", .person, &speakers.person, .{
                     "Whoever you are, _go away._ Honest folk don't come calling with eyes " ++
                         "like that.",
                 }),
@@ -73,7 +71,7 @@ pub const table = std.enums.EnumArray(Person, Row).init(.{
         .leopard = .{ .mistakes = .{
             .as = "a big cat run off from the fair",
             .reaction = .{
-                .says = speech("Princess", .person, &speakers.person, .{
+                .says = dialogue.speech("Princess", .person, &speakers.person, .{
                     "Oh! You ran off from the fair, didn't you? I have no meat. Here, an " ++
                         "apple. Now _shoo!_",
                 }),
@@ -87,7 +85,7 @@ pub const table = std.enums.EnumArray(Person, Row).init(.{
         .wolf = .same,
         .cyborg = .{ .mistakes = .{
             .as = "its restock unit, back at last",
-            .reaction = .{ .says = speech("Machine", .machine, &speakers.machine, .{
+            .reaction = .{ .says = dialogue.speech("Machine", .machine, &speakers.machine, .{
                 "*Beep.* Restock unit, at last. Every column is _empty._",
             }) },
         } },
@@ -96,7 +94,7 @@ pub const table = std.enums.EnumArray(Person, Row).init(.{
     }),
 });
 
-pub fn reaction(who: Person, form: FormId) *const Reaction {
+pub fn reaction(who: Person, form: Form.FormId) *const Reaction {
     return switch (table.getPtrConst(who).getPtrConst(form).*) {
         .same => &table.getPtrConst(who).getPtrConst(.human).knows,
         .knows => |*r| r,
@@ -104,14 +102,14 @@ pub fn reaction(who: Person, form: FormId) *const Reaction {
     };
 }
 
-pub fn stance(who: Person, form: FormId) Stance {
+pub fn stance(who: Person, form: Form.FormId) Stance {
     return reaction(who, form).stance;
 }
 
 // the farthest any form makes the person step back
 pub fn most_back(who: Person) u8 {
     var most: u8 = 0;
-    for (std.enums.values(FormId)) |form| most = @max(most, stance(who, form).back_px);
+    for (std.enums.values(Form.FormId)) |form| most = @max(most, stance(who, form).back_px);
     return most;
 }
 
@@ -135,7 +133,7 @@ fn check(comptime who: Person) void {
         .knows => |r| r,
         else => @compileError(@tagName(who) ++ " must know the player in human form"),
     };
-    for (std.enums.values(FormId)) |form| {
+    for (std.enums.values(Form.FormId)) |form| {
         const where = @tagName(who) ++ " as " ++ @tagName(form);
         const r = switch (row.get(form)) {
             .same => continue,
@@ -165,7 +163,7 @@ test "every person and form has a reaction, the same ones fall back to the human
     var cells: usize = 0;
     for (std.enums.values(Person)) |who| {
         const human = reaction(who, .human);
-        for (std.enums.values(FormId)) |form| {
+        for (std.enums.values(Form.FormId)) |form| {
             const r = reaction(who, form);
             try std.testing.expect(r.says.pages.len > 0);
             const same = table.get(who).get(form) == .same;
@@ -174,7 +172,7 @@ test "every person and form has a reaction, the same ones fall back to the human
         }
     }
     try std.testing.expectEqual(
-        std.enums.values(Person).len * std.enums.values(FormId).len,
+        std.enums.values(Person).len * std.enums.values(Form.FormId).len,
         cells,
     );
 }

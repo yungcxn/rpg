@@ -4,10 +4,8 @@
 // agent/debt.json (work.zig types) in place. Used by gate.zig and hook.zig.
 // usage: zig run agent/tools/debt.zig -- <seconds> <command...>
 const std = @import("std");
-const Io = std.Io;
 const work = @import("work.zig");
 
-const BudgetLine = work.BudgetLine;
 // FIXME: a second fallback beside budgets.json's "*" line (also 30): one place says the default
 const default_budget = 30.0;
 
@@ -20,7 +18,7 @@ pub fn main(init: std.process.Init) !void {
     }
     const secs = try std.fmt.parseFloat(f64, args[1]);
     const cmd = try std.mem.join(arena, " ", args[2..]);
-    try check(init.io, arena, Io.Dir.cwd(), cmd, secs);
+    try check(init.io, arena, std.Io.Dir.cwd(), cmd, secs);
 }
 
 pub const Budget = struct {
@@ -32,7 +30,7 @@ pub const Budget = struct {
 
 /// The first budget line whose prefix starts the command; `*` matches all, its key is the
 /// command's first three words.
-pub fn budget_for(budgets: []const BudgetLine, cmd: []const u8) Budget {
+pub fn budget_for(budgets: []const work.BudgetLine, cmd: []const u8) Budget {
     for (budgets) |line| {
         const secs: f64 = @floatFromInt(line.secs);
         if (std.mem.eql(u8, line.prefix, "*"))
@@ -44,7 +42,7 @@ pub fn budget_for(budgets: []const BudgetLine, cmd: []const u8) Budget {
 
 /// A compound command (lines, &&, ;, |) is judged by its part with a named budget, the
 /// largest if several match; with none it is no debt (check skips it: which part was slow?).
-pub fn budget_for_compound(budgets: []const BudgetLine, cmd: []const u8) Budget {
+pub fn budget_for_compound(budgets: []const work.BudgetLine, cmd: []const u8) Budget {
     var best: ?Budget = null;
     var first: ?[]const u8 = null;
     var count: usize = 0;
@@ -118,7 +116,13 @@ pub fn core(cmd: []const u8) []const u8 {
 }
 
 /// Notes the command as debt when it ran over its budget.
-pub fn check(io: Io, gpa: std.mem.Allocator, root: Io.Dir, cmd: []const u8, secs: f64) !void {
+pub fn check(
+    io: std.Io,
+    gpa: std.mem.Allocator,
+    root: std.Io.Dir,
+    cmd: []const u8,
+    secs: f64,
+) !void {
     if (looped(cmd)) return;
     const budgets = work.load(work.Budgets, io, gpa, root, work.budgets_path) catch
         work.Budgets{};
@@ -128,9 +132,9 @@ pub fn check(io: Io, gpa: std.mem.Allocator, root: Io.Dir, cmd: []const u8, secs
 }
 
 pub fn note(
-    io: Io,
+    io: std.Io,
     gpa: std.mem.Allocator,
-    root: Io.Dir,
+    root: std.Io.Dir,
     key: []const u8,
     secs: f64,
     budget: f64,
@@ -152,7 +156,7 @@ pub fn note(
 }
 
 test "budget: first matching prefix, star keys on three words, cd stripped" {
-    const b: []const BudgetLine = &.{
+    const b: []const work.BudgetLine = &.{
         .{ .prefix = "zig build test", .secs = 20 },
         .{ .prefix = "zig build", .secs = 10 },
         .{ .prefix = "*", .secs = 30 },
@@ -165,7 +169,7 @@ test "budget: first matching prefix, star keys on three words, cd stripped" {
 }
 
 test "compound commands: the part with a named budget decides" {
-    const b: []const BudgetLine = &.{
+    const b: []const work.BudgetLine = &.{
         .{ .prefix = "zig build test", .secs = 20 },
         .{ .prefix = "zig fmt", .secs = 10 },
         .{ .prefix = "*", .secs = 30 },
@@ -180,7 +184,7 @@ test "compound commands: the part with a named budget decides" {
 }
 
 test "an unnamed compound command is no debt, a named part still is" {
-    const b: []const BudgetLine = &.{
+    const b: []const work.BudgetLine = &.{
         .{ .prefix = "zig build test", .secs = 20 },
         .{ .prefix = "*", .secs = 30 },
     };

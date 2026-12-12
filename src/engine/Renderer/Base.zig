@@ -4,10 +4,8 @@ const std = @import("std");
 const builtin = @import("builtin");
 const c = @import("c_vk_glfw");
 const vk_result = @import("result.zig");
-const require_success = vk_result.require_success;
-const Error = vk_result.Error;
 const QueueFamilyIds = @import("QueueFamilyIds.zig");
-const SwapChainSupportDetails = @import("SwapChain.zig").SupportDetails;
+const SwapChain = @import("SwapChain.zig");
 
 const enable_validation_layers: bool = builtin.mode == .debug;
 const Name = [*c]const u8;
@@ -40,7 +38,7 @@ debug_messenger: c.VkDebugUtilsMessengerEXT = null,
 mode: Mode,
 surface: c.VkSurfaceKHR,
 phys_device: c.VkPhysicalDevice,
-swap_support: SwapChainSupportDetails,
+swap_support: SwapChain.SupportDetails,
 family_ids: QueueFamilyIds,
 device: c.VkDevice,
 
@@ -64,7 +62,7 @@ pub fn init(
     window_size: [2]u32,
     mode: Mode,
     quiet: bool,
-) Error!@This() {
+) vk_result.Error!@This() {
     var self: @This() = undefined;
     self.mode = mode;
     active_mode = mode;
@@ -121,17 +119,17 @@ fn supports_dev_extensions(
     alloc: std.mem.Allocator,
     physdevice: c.VkPhysicalDevice,
     mode: Mode,
-) Error!bool {
+) vk_result.Error!bool {
     var extension_count: u32 = 0;
-    try require_success(
+    try vk_result.require_success(
         c.vkEnumerateDeviceExtensionProperties(physdevice, null, &extension_count, null),
     );
 
     const supported_exts = alloc.alloc(c.VkExtensionProperties, extension_count) catch
-        return Error.ErrorOutOfHostMemory;
+        return vk_result.Error.ErrorOutOfHostMemory;
     defer alloc.free(supported_exts);
 
-    try require_success(
+    try vk_result.require_success(
         c.vkEnumerateDeviceExtensionProperties(
             physdevice,
             null,
@@ -160,12 +158,12 @@ fn supports_dev_extensions(
 fn alloc_physdevice_slice(
     alloc: std.mem.Allocator,
     instance: c.VkInstance,
-) Error![]c.VkPhysicalDevice {
+) vk_result.Error![]c.VkPhysicalDevice {
     var device_count: u32 = 0;
-    try require_success(c.vkEnumeratePhysicalDevices(instance, &device_count, null));
+    try vk_result.require_success(c.vkEnumeratePhysicalDevices(instance, &device_count, null));
     const physdevices = alloc.alloc(c.VkPhysicalDevice, device_count) catch
-        return Error.ErrorOutOfHostMemory;
-    try require_success(
+        return vk_result.Error.ErrorOutOfHostMemory;
+    try vk_result.require_success(
         c.vkEnumeratePhysicalDevices(instance, &device_count, physdevices.ptr),
     );
     return physdevices;
@@ -173,7 +171,7 @@ fn alloc_physdevice_slice(
 
 fn instance_extensions(
     alloc: std.mem.Allocator,
-) Error![][*c]const u8 {
+) vk_result.Error![][*c]const u8 {
     const headless_exts = [_][*c]const u8{
         c.VK_KHR_SURFACE_EXTENSION_NAME,
         c.VK_EXT_HEADLESS_SURFACE_EXTENSION_NAME,
@@ -188,7 +186,7 @@ fn instance_extensions(
     const all_exts: [][*c]const u8 = alloc.alloc(
         [*c]const u8,
         glfw_exts.len + extensions.len,
-    ) catch return Error.ErrorOutOfHostMemory;
+    ) catch return vk_result.Error.ErrorOutOfHostMemory;
 
     @memcpy(all_exts[0..glfw_exts.len], glfw_exts);
     @memcpy(all_exts[glfw_exts.len..], &extensions);
@@ -199,10 +197,12 @@ fn instance_extensions(
 fn init_surface(
     vk_instance: c.VkInstance,
     window: ?*c.GLFWwindow,
-) Error!c.VkSurfaceKHR {
+) vk_result.Error!c.VkSurfaceKHR {
     var surface: c.VkSurfaceKHR = undefined;
     if (active_mode == .window) {
-        try require_success(c.glfwCreateWindowSurface(vk_instance, window, null, &surface));
+        try vk_result.require_success(
+            c.glfwCreateWindowSurface(vk_instance, window, null, &surface),
+        );
         return surface;
     }
     const create: c.PFN_vkCreateHeadlessSurfaceEXT = @ptrCast(
@@ -211,7 +211,7 @@ fn init_surface(
     const info: c.VkHeadlessSurfaceCreateInfoEXT = .{
         .sType = c.VK_STRUCTURE_TYPE_HEADLESS_SURFACE_CREATE_INFO_EXT,
     };
-    try require_success((create orelse return Error.ErrorExtensionNotPresent)(
+    try vk_result.require_success((create orelse return vk_result.Error.ErrorExtensionNotPresent)(
         vk_instance,
         &info,
         null,
@@ -221,10 +221,10 @@ fn init_surface(
 }
 
 // FIXME: dead fn: init_queue has no caller (Queue.zig gets the queues)
-fn init_queue(dev: c.VkDevice, family_id: u32) Error!c.VkQueue {
+fn init_queue(dev: c.VkDevice, family_id: u32) vk_result.Error!c.VkQueue {
     var queue: c.VkQueue = null;
     c.vkGetDeviceQueue(dev, family_id, 0, &queue);
-    if (queue == null) return Error.ErrorInitializationFailed;
+    if (queue == null) return vk_result.Error.ErrorInitializationFailed;
     return queue;
 }
 
@@ -233,23 +233,23 @@ fn init_device(
     physdevice: c.VkPhysicalDevice,
     family_ids: QueueFamilyIds,
     mode: Mode,
-) Error!c.VkDevice {
+) vk_result.Error!c.VkDevice {
     const feature_chain = FeatDeviceCreateInfo.init(
         alloc,
         family_ids,
         mode,
-    ) catch return Error.ErrorInitializationFailed;
+    ) catch return vk_result.Error.ErrorInitializationFailed;
     defer FeatDeviceCreateInfo.deinit(feature_chain, alloc);
 
     var device: c.VkDevice = undefined;
 
     const device_info = (feature_chain.*.dev_create_info);
-    try require_success(c.vkCreateDevice(physdevice, &device_info, null, &device));
+    try vk_result.require_success(c.vkCreateDevice(physdevice, &device_info, null, &device));
     return device;
 }
 
-fn init_window(appname: [:0]const u8, size: [2]u32, quiet: bool) Error!*c.GLFWwindow {
-    if (c.glfwInit() == c.GLFW_FALSE) return Error.ErrorInitializationFailed;
+fn init_window(appname: [:0]const u8, size: [2]u32, quiet: bool) vk_result.Error!*c.GLFWwindow {
+    if (c.glfwInit() == c.GLFW_FALSE) return vk_result.Error.ErrorInitializationFailed;
     _ = c.glfwWindowHint(c.GLFW_CLIENT_API, c.GLFW_NO_API);
     _ = c.glfwWindowHint(c.GLFW_RESIZABLE, c.GLFW_TRUE);
     if (quiet) {
@@ -260,7 +260,7 @@ fn init_window(appname: [:0]const u8, size: [2]u32, quiet: bool) Error!*c.GLFWwi
     const w: c_int = @intCast(size[0]);
     const h: c_int = @intCast(size[1]);
     const window = c.glfwCreateWindow(w, h, appname.ptr, null, null) orelse
-        return Error.ErrorInitializationFailed;
+        return vk_result.Error.ErrorInitializationFailed;
     if (quiet) place_leftmost(window, w, h);
     return window;
 }
@@ -281,7 +281,7 @@ fn place_leftmost(window: *c.GLFWwindow, w: c_int, h: c_int) void {
 fn init_vk_instance(
     alloc: std.mem.Allocator,
     appname: [:0]const u8,
-) Error!c.VkInstance {
+) vk_result.Error!c.VkInstance {
     if (enable_validation_layers) {
         const supported: bool = debug.check_validation_layer_support(
             alloc,
@@ -298,7 +298,7 @@ fn init_vk_instance(
 
     const required_extensions = instance_extensions(
         alloc,
-    ) catch return Error.ErrorOutOfHostMemory;
+    ) catch return vk_result.Error.ErrorOutOfHostMemory;
     defer alloc.free(required_extensions);
 
     var create_info: c.VkInstanceCreateInfo = .{
@@ -323,7 +323,7 @@ fn init_vk_instance(
     }
 
     var instance: c.VkInstance = undefined;
-    try require_success(c.vkCreateInstance(&create_info, null, &instance));
+    try vk_result.require_success(c.vkCreateInstance(&create_info, null, &instance));
 
     return instance;
 }
@@ -334,9 +334,9 @@ fn pick_device(
     family_lists: []QueueFamilyIds,
     surface: c.VkSurfaceKHR,
     mode: Mode,
-) Error!struct {
+) vk_result.Error!struct {
     c.VkPhysicalDevice,
-    SwapChainSupportDetails,
+    SwapChain.SupportDetails,
     QueueFamilyIds,
 } {
     // FIXME: two pickers: offscreen ranks the devices by type (discrete first), a window takes
@@ -357,11 +357,11 @@ fn pick_device(
                 best_rank = rank;
             }
         }
-        const i = best orelse return Error.Unhandled;
+        const i = best orelse return vk_result.Error.Unhandled;
         return .{ physdevices[i], .{ .capabilities = undefined }, family_lists[i] };
     }
 
-    var swap_chain_support: ?SwapChainSupportDetails = null;
+    var swap_chain_support: ?SwapChain.SupportDetails = null;
     for (physdevices, 0..) |candidate, i| {
         const dev_ext_support: bool = try supports_dev_extensions(
             alloc,
@@ -373,7 +373,7 @@ fn pick_device(
             if (swap_chain_support != null) {
                 swap_chain_support.?.deinit(alloc);
             }
-            swap_chain_support = try SwapChainSupportDetails.init(
+            swap_chain_support = try SwapChain.SupportDetails.init(
                 alloc,
                 candidate,
                 surface,
@@ -384,7 +384,7 @@ fn pick_device(
             }
         }
     }
-    return Error.Unhandled;
+    return vk_result.Error.Unhandled;
 }
 
 fn device_rank(device_type: c.VkPhysicalDeviceType) u32 {
@@ -433,7 +433,7 @@ const FeatDeviceCreateInfo = struct {
         alloc: std.mem.Allocator,
         family_ids: QueueFamilyIds,
         mode: Mode,
-    ) Error!*@This() {
+    ) vk_result.Error!*@This() {
         const enabled_extensions = mode.device_exts();
         var unique_ids: std.ArrayList(u32) = try family_ids.alloc_unique_set(alloc);
         defer unique_ids.deinit(alloc);
@@ -441,7 +441,7 @@ const FeatDeviceCreateInfo = struct {
         var queue_create_infos = std.ArrayList(c.VkDeviceQueueCreateInfo).empty;
 
         var self = alloc.create(@This()) catch
-            return Error.ErrorOutOfHostMemory;
+            return vk_result.Error.ErrorOutOfHostMemory;
 
         self.qf_prio = 1.0;
 
@@ -451,7 +451,7 @@ const FeatDeviceCreateInfo = struct {
                 .queueFamilyIndex = family_index,
                 .queueCount = 1,
                 .pQueuePriorities = &self.qf_prio,
-            }) catch return Error.ErrorOutOfHostMemory;
+            }) catch return vk_result.Error.ErrorOutOfHostMemory;
         }
 
         self.features = c.VkPhysicalDeviceFeatures{
@@ -501,13 +501,13 @@ const debug = struct {
         "VK_LAYER_KHRONOS_validation",
     };
 
-    pub fn init_debug_messenger(instance: c.VkInstance) Error!c.VkDebugUtilsMessengerEXT {
+    pub fn init_debug_messenger(instance: c.VkInstance) vk_result.Error!c.VkDebugUtilsMessengerEXT {
         var debug_messenger: c.VkDebugUtilsMessengerEXT = undefined;
 
         var dbg_create_info: c.VkDebugUtilsMessengerCreateInfoEXT =
             get_debug_utils_messenger_create_info();
 
-        try require_success(create_debug_utils_messenger_ext(
+        try vk_result.require_success(create_debug_utils_messenger_ext(
             instance,
             &dbg_create_info,
             null,
@@ -537,14 +537,14 @@ const debug = struct {
 
     pub fn check_validation_layer_support(
         alloc: std.mem.Allocator,
-    ) Error!bool {
+    ) vk_result.Error!bool {
         var layers: c_uint = undefined;
         _ = c.vkEnumerateInstanceLayerProperties(&layers, null);
 
         const available_layers: []c.VkLayerProperties = alloc.alloc(
             c.VkLayerProperties,
             layers,
-        ) catch return Error.ErrorOutOfHostMemory;
+        ) catch return vk_result.Error.ErrorOutOfHostMemory;
         defer alloc.free(available_layers);
 
         _ = c.vkEnumerateInstanceLayerProperties(&layers, available_layers.ptr);

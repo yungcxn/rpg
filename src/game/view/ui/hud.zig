@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const cards = @import("../../cards.zig");
-const tile_px = engine.frame.tile_px;
 const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const Binder = @import("../../cards/Binder.zig");
@@ -25,6 +24,7 @@ const art_menu_cards = @import("../../art/menu/cards.zig");
 const art_props = @import("../../art/props.zig");
 const engine = @import("engine");
 const items = @import("../../items.zig");
+const Form = @import("../../player/Form.zig");
 
 pub const max_hearts = Skilltree.heart_cap / 2;
 pub const hud_margin = 4;
@@ -64,16 +64,16 @@ fn left_x_for(hearts: usize, stamina_max: u16) i32 {
 }
 
 fn sign_x_for(hearts: usize, stamina_max: u16) i32 {
-    return left_x_for(hearts, stamina_max) + tile_px + hand_gap;
+    return left_x_for(hearts, stamina_max) + engine.layout.tile_px + hand_gap;
 }
 
 fn minis_x_for(hearts: usize, stamina_max: u16) i32 {
-    return sign_x_for(hearts, stamina_max) + tile_px + mini_gap;
+    return sign_x_for(hearts, stamina_max) + engine.layout.tile_px + mini_gap;
 }
 
 const hearts_y = row_y + (bar_stack_h - heart_h) / 2;
 const count_w = 7;
-const digit_dy = tile_px - art_font.cap - 2;
+const digit_dy = engine.layout.tile_px - art_font.cap - 2;
 const shadow_dy = 14;
 
 const chip_v = [3][2]f32{ .{ -0.8, -1.6 }, .{ 0.9, -1.3 }, .{ 0.2, -2.0 } };
@@ -88,24 +88,24 @@ const toast_min_w = 40;
 const toast_pad = 4;
 const toast_icon_gap = 1;
 const toast_h = 22;
-const toast_icon_dy = (toast_h - tile_px) / 2;
+const toast_icon_dy = (toast_h - engine.layout.tile_px) / 2;
 const toast_text_dy = (toast_h - art_font.line) / 2;
-const toast_y = row_y + tile_px + 6;
-const pips_dy = tile_px;
+const toast_y = row_y + engine.layout.tile_px + 6;
+const pips_dy = engine.layout.tile_px;
 const pip_pitch = 5;
 const pip_dx = 2;
 const hint_y = toast_y + toast_h + 2;
 const hint_key_dy = 6;
 const blink_ticks = 16;
 
-pub fn fps(out: []engine.frame.Sprite, view_w: f32, rate: f32) usize {
+pub fn fps(out: []engine.layout.Sprite, view_w: f32, rate: f32) usize {
     var buf: [16]u8 = undefined;
     const line = std.fmt.bufPrint(&buf, "{d:.0} fps", .{rate}) catch return 0;
     const w: f32 = @floatFromInt(text.line_px(line));
     return lettering.text_at(out, line, view_w - hud_margin - w, hud_margin, .{});
 }
 
-pub fn draw(out: []engine.frame.Sprite, game: *const Game, glyphs: bool, view_h: f32) usize {
+pub fn draw(out: []engine.layout.Sprite, game: *const Game, glyphs: bool, view_h: f32) usize {
     const h = &game.ui.hud;
     var n: usize = 0;
     const hearts = game.skilltree.max_health / 2;
@@ -181,13 +181,13 @@ pub fn draw(out: []engine.frame.Sprite, game: *const Game, glyphs: bool, view_h:
 
 // only a form that holds the right hand's classes shows their sign: the wolf's claws are none
 // and the sword there would mislead
-fn shows_sign(shape: *const Player.Form) bool {
+fn shows_sign(shape: *const Form) bool {
     return shape.armed and shape.weapon == null and !shape.arms;
 }
 
 // the active left quickslot's item over three marks (empty, filled, active); it blinks when
 // the morph key found no ring there
-fn left_hand(out: []engine.frame.Sprite, game: *const Game, x0: f32) usize {
+fn left_hand(out: []engine.layout.Sprite, game: *const Game, x0: f32) usize {
     const inv = &game.inventory;
     var n: usize = 0;
     const refused = game.hint == .no_ring or game.hint == .cold_ring;
@@ -232,7 +232,7 @@ fn slide_px(ticks: u32, width: u32) ?u32 {
 }
 
 // the one line hint under the toast: the key (or pad glyph) and what it does now
-fn hint(out: []engine.frame.Sprite, game: *const Game, glyphs: bool) usize {
+fn hint(out: []engine.layout.Sprite, game: *const Game, glyphs: bool) usize {
     const line = hint_lines.get(game.hint);
     const key_w: u32 = if (line.act) |a| keycaps.caps_px(entry_of(a), .world, glyphs) + 4 else 0;
     const w = plate.even(@max(toast_min_w, toast_pad + key_w + text.line_px(line.text) +
@@ -249,7 +249,7 @@ fn hint(out: []engine.frame.Sprite, game: *const Game, glyphs: bool) usize {
     return n;
 }
 
-fn minis(out: []engine.frame.Sprite, game: *const Game, x0: f32) usize {
+fn minis(out: []engine.layout.Sprite, game: *const Game, x0: f32) usize {
     if (game.cards.worn_count() == 0) return 0;
     const ctx = game.card_context();
     for (0..Binder.slots) |k| {
@@ -270,13 +270,11 @@ fn minis(out: []engine.frame.Sprite, game: *const Game, x0: f32) usize {
     return Binder.slots;
 }
 
-pub const stamina_px = health_rules.stamina_px;
-
-fn stamina_bar(out: []engine.frame.Sprite, bars_x: i32, y: f32, game: *const Game) usize {
+fn stamina_bar(out: []engine.layout.Sprite, bars_x: i32, y: f32, game: *const Game) usize {
     const S = art_hud.stamina;
     const h = &game.ui.hud;
     const pieces = bar_pieces(game.skilltree.stamina_max);
-    const fill = stamina_px(game.vitals.stamina, game.skilltree.stamina_max);
+    const fill = health_rules.stamina_px(game.vitals.stamina, game.skilltree.stamina_max);
     const box = if (h.red > 0) S.red_box else S.box;
     const x0: f32 = @floatFromInt(bars_x + @as(i32, h.shake()));
     var n: usize = 0;
@@ -298,7 +296,7 @@ fn piece_kind(i: usize, pieces: usize) usize {
 }
 
 fn bar_px(
-    out: []engine.frame.Sprite,
+    out: []engine.layout.Sprite,
     pieces: usize,
     x0: f32,
     y: f32,
@@ -323,7 +321,7 @@ fn bar_px(
 }
 
 fn gauge_in(
-    out: []engine.frame.Sprite,
+    out: []engine.layout.Sprite,
     bars_x: i32,
     y: f32,
     share: f32,
@@ -348,7 +346,7 @@ fn gauge_in(
 }
 
 pub fn stack(
-    out: []engine.frame.Sprite,
+    out: []engine.layout.Sprite,
     x: f32,
     y: f32,
     it: items.Id,
@@ -359,7 +357,13 @@ pub fn stack(
 
     if (count <= 1) return 1;
     const digits = [1]u8{'0' + @as(u8, @min(count, 9))};
-    return 1 + lettering.text_at(out[1..], &digits, x + tile_px + 1, y + digit_dy, .{});
+    return 1 + lettering.text_at(
+        out[1..],
+        &digits,
+        x + engine.layout.tile_px + 1,
+        y + digit_dy,
+        .{},
+    );
 }
 
 comptime {
@@ -381,12 +385,12 @@ comptime {
             if (fill > std.math.maxInt(u8)) @compileError("fill over u8");
         }
     }
-    const digit_space: fit.Space = .{ .w = count_w, .h = tile_px };
+    const digit_space: fit.Space = .{ .w = count_w, .h = engine.layout.tile_px };
     for ("0123456789") |digit| {
         digit_space.require_at(1, digit_dy, &.{digit}, .{}, "stack digit");
     }
 
-    const icon_w = toast_pad + tile_px + toast_icon_gap;
+    const icon_w = toast_pad + engine.layout.tile_px + toast_icon_gap;
     const toast_room = scene.min_view_w - 2 * hud_margin;
     const text_space: fit.Space = .{
         .w = toast_room - icon_w - plate.rim.right,
@@ -401,7 +405,7 @@ comptime {
 
 // the bag covers the toast's place under the hearts, so with the bag out the toast sits in
 // the view's lower left corner, under the bag's lowest edge
-pub fn toast(out: []engine.frame.Sprite, game: *const Game, view_h: f32) usize {
+pub fn toast(out: []engine.layout.Sprite, game: *const Game, view_h: f32) usize {
     const h = &game.ui.hud;
     const it: items.Id = @fromBackingInt(@intCast(h.toast_item));
     var buf: [32]u8 = undefined;
@@ -411,7 +415,7 @@ pub fn toast(out: []engine.frame.Sprite, game: *const Game, view_h: f32) usize {
         .{ h.toast_n, catalog.table.get(it).name },
     ) catch
         return 0;
-    const icon_w = toast_pad + tile_px + toast_icon_gap;
+    const icon_w = toast_pad + engine.layout.tile_px + toast_icon_gap;
     const w = plate.even(@max(toast_min_w, icon_w + text.line_px(line) + plate.inset));
     const out_px = h.toast_out_px(w + hud_margin) orelse return 0;
     const x = @as(f32, hud_margin) - @as(f32, @floatFromInt(out_px));
@@ -428,10 +432,10 @@ test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks
     const t = std.testing;
     var g = Game.init(&overworld.baked);
     g.step(.empty);
-    var buf: [128]engine.frame.Sprite = undefined;
+    var buf: [128]engine.layout.Sprite = undefined;
     const at: f32 = @floatFromInt(sign_x_for(g.skilltree.max_health / 2, g.skilltree.stamina_max));
     const sign_cell = struct {
-        fn of(list: []const engine.frame.Sprite, x: f32) u32 {
+        fn of(list: []const engine.layout.Sprite, x: f32) u32 {
             for (list) |s| if (s.x == x and s.y == row_y) return s.cell;
             return engine.cell.empty;
         }
@@ -456,7 +460,7 @@ test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks
 test "stamina per px: whole pieces, then the last one cut" {
     const t = std.testing;
     const S = art_hud.stamina;
-    var buf: [S.pieces]engine.frame.Sprite = undefined;
+    var buf: [S.pieces]engine.layout.Sprite = undefined;
     try t.expectEqual(@as(usize, 0), bar_px(&buf, S.pieces, 0, 0, 0, S.fill, S.fill_cut));
     const first = S.fill_px[0] + 1;
     try t.expectEqual(@as(usize, 2), bar_px(&buf, S.pieces, 0, 0, first, S.fill, S.fill_cut));
@@ -468,9 +472,9 @@ test "stamina per px: whole pieces, then the last one cut" {
     try t.expectEqual(S.fill[2], buf[S.pieces - 1].cell);
     try t.expectEqual(
         @as(u8, S.fill_total),
-        stamina_px(Skilltree.start_stamina, Skilltree.start_stamina),
+        health_rules.stamina_px(Skilltree.start_stamina, Skilltree.start_stamina),
     );
-    try t.expectEqual(@as(u8, 0), stamina_px(-1, Skilltree.start_stamina));
+    try t.expectEqual(@as(u8, 0), health_rules.stamina_px(-1, Skilltree.start_stamina));
 }
 
 test "stamina px: every vessel, whole bar at full, monotone, never past the bar" {
@@ -478,12 +482,12 @@ test "stamina px: every vessel, whole bar at full, monotone, never past the bar"
     var vessel: u16 = Skilltree.start_stamina;
     while (vessel <= Skilltree.vessel_cap) : (vessel += Skilltree.vessel_step) {
         const total = health_rules.bar_fill_total(vessel);
-        try t.expectEqual(total, stamina_px(@floatFromInt(vessel), vessel));
-        try t.expectEqual(@as(u8, 0), stamina_px(0, vessel));
-        try t.expectEqual(total, stamina_px(@floatFromInt(vessel + 50), vessel));
+        try t.expectEqual(total, health_rules.stamina_px(@floatFromInt(vessel), vessel));
+        try t.expectEqual(@as(u8, 0), health_rules.stamina_px(0, vessel));
+        try t.expectEqual(total, health_rules.stamina_px(@floatFromInt(vessel + 50), vessel));
         var last: u8 = 0;
         for (0..vessel + 1) |stamina| {
-            const px = stamina_px(@floatFromInt(stamina), vessel);
+            const px = health_rules.stamina_px(@floatFromInt(stamina), vessel);
             try t.expect(px >= last and px <= total);
             last = px;
         }
@@ -492,7 +496,7 @@ test "stamina px: every vessel, whole bar at full, monotone, never past the bar"
 
 test "the hud at every max: hearts, bar pieces, trail, red box and flash at each length" {
     const t = std.testing;
-    var buf: [256]engine.frame.Sprite = undefined;
+    var buf: [256]engine.layout.Sprite = undefined;
     var health_max: u8 = Skilltree.start_health;
     while (health_max <= Skilltree.heart_cap) : (health_max += 2) {
         var vessel: u16 = Skilltree.start_stamina;
@@ -537,14 +541,14 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
 }
 
 test "the weapon sign only in a form that holds the right hand: human yes, wolf and cyborg no" {
-    for (std.enums.values(Player.FormId)) |id| {
-        try std.testing.expectEqual(id == .human, shows_sign(Player.forms.getPtrConst(id)));
+    for (std.enums.values(Form.FormId)) |id| {
+        try std.testing.expectEqual(id == .human, shows_sign(Form.forms.getPtrConst(id)));
     }
 }
 
 test "the card minis: three worn stay right of the hearts and hands at every heart count" {
     const t = std.testing;
-    var buf: [256]engine.frame.Sprite = undefined;
+    var buf: [256]engine.layout.Sprite = undefined;
     var health_max: u8 = Skilltree.start_health;
     while (health_max <= Skilltree.heart_cap) : (health_max += 2) {
         var g = Game.init_plain(&overworld.baked);
@@ -557,7 +561,7 @@ test "the card minis: three worn stay right of the hearts and hands at every hea
         for (all) |s| if (s.cell == art_hud.heart_full) {
             last_heart = @max(last_heart, s.x + heart_w);
         };
-        const sign_end = sign_x_for(hearts, g.skilltree.stamina_max) + tile_px;
+        const sign_end = sign_x_for(hearts, g.skilltree.stamina_max) + engine.layout.tile_px;
         const x0: f32 = @floatFromInt(minis_x_for(hearts, g.skilltree.stamina_max));
         const n = minis(&buf, &g, x0);
         try t.expectEqual(@as(usize, Binder.slots), n);

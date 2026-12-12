@@ -112,7 +112,7 @@ fn lead_at(lead: []const [2]u16, along: f32) [2]f32 {
     return .{ @floatFromInt(last[0]), @floatFromInt(last[1]) };
 }
 
-pub fn draw(out: []engine.frame.Sprite, game: *const Game, view: [2]f32) usize {
+pub fn draw(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
     const menu = &game.windows.skilltree;
     const skilltree = &game.skilltree;
     const cam = camera(menu, view);
@@ -136,7 +136,7 @@ pub fn draw(out: []engine.frame.Sprite, game: *const Game, view: [2]f32) usize {
     return n;
 }
 
-fn buds(out: []engine.frame.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
+fn buds(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
     const menu = &game.windows.skilltree;
     const breathe = menu.ticks / 15 % 2 == 0;
     var n: usize = 0;
@@ -170,7 +170,7 @@ fn buds(out: []engine.frame.Sprite, game: *const Game, cam: [2]f32, view: [2]f32
     return n;
 }
 
-fn bloom(out: []engine.frame.Sprite, a: Menu.Anim, cam: [2]f32) usize {
+fn bloom(out: []engine.layout.Sprite, a: Menu.Anim, cam: [2]f32) usize {
     var n: usize = 0;
     const at = Menu.spot_of(a.node);
     const branch = branch_of(a.node);
@@ -229,7 +229,7 @@ fn bloom(out: []engine.frame.Sprite, a: Menu.Anim, cam: [2]f32) usize {
     return n;
 }
 
-fn hold_ring(out: []engine.frame.Sprite, game: *const Game, cam: [2]f32) usize {
+fn hold_ring(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32) usize {
     const menu = &game.windows.skilltree;
     if (menu.hold == 0) return 0;
     const at = Menu.spot_of(menu.node);
@@ -238,7 +238,7 @@ fn hold_ring(out: []engine.frame.Sprite, game: *const Game, cam: [2]f32) usize {
     return 1;
 }
 
-fn cursor(out: []engine.frame.Sprite, game: *const Game, cam: [2]f32) usize {
+fn cursor(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32) usize {
     const menu = &game.windows.skilltree;
     const breathe: f32 = @floatFromInt(menu.ticks / 20 % 2);
     const cx = menu.cursor[0] - cam[0];
@@ -287,7 +287,7 @@ const unknown = "Unknown";
 
 const tag_space: fit.Space = .{ .w = tag_w, .edge = parts.tag_text_inset };
 
-fn tag(out: []engine.frame.Sprite, skilltree: *const Skilltree, node: nodes.Id, dy: f32) usize {
+fn tag(out: []engine.layout.Sprite, skilltree: *const Skilltree, node: nodes.Id, dy: f32) usize {
     const branch = nodes.info(node).branch;
     const y = tag_at[1] + dy;
     out[0] = parts.tag_piece(tag_at[0], y, 0, 1);
@@ -312,7 +312,7 @@ fn tag(out: []engine.frame.Sprite, skilltree: *const Skilltree, node: nodes.Id, 
     return n;
 }
 
-fn board(out: []engine.frame.Sprite, game: *const Game, view: [2]f32, dy: f32) usize {
+fn board(out: []engine.layout.Sprite, game: *const Game, view: [2]f32, dy: f32) usize {
     const menu = &game.windows.skilltree;
     const skilltree = &game.skilltree;
     const bx = @floor((view[0] - parts.board_size[0]) / 2);

@@ -55,7 +55,7 @@ pub fn note_line(note: Menu.Note) []const u8 {
 }
 
 fn centered(
-    out: []engine.frame.Sprite,
+    out: []engine.layout.Sprite,
     line: []const u8,
     cx: f32,
     y: f32,
@@ -67,7 +67,7 @@ fn centered(
 
 const about_at = [2]f32{ card_text.about_at[0], card_text.about_at[1] };
 
-fn card_name(out: []engine.frame.Sprite, card: cards.Id, x: f32, y: f32) usize {
+fn card_name(out: []engine.layout.Sprite, card: cards.Id, x: f32, y: f32) usize {
     const lines = card_text.name_lines.get(card);
     const plate = card_text.plates.get(card);
     const space: fit.Space = .{ .w = plate.w, .h = plate.h };
@@ -87,12 +87,12 @@ fn card_name(out: []engine.frame.Sprite, card: cards.Id, x: f32, y: f32) usize {
     return n;
 }
 
-fn face_with_name(out: []engine.frame.Sprite, card: cards.Id, x: f32, y: f32) usize {
+fn face_with_name(out: []engine.layout.Sprite, card: cards.Id, x: f32, y: f32) usize {
     out[0] = parts.face(@backingInt(card), x, y);
     return 1 + card_name(out[1..], card, x, y);
 }
 
-fn corners(out: []engine.frame.Sprite, x: f32, y: f32, w: f32, h: f32, breathe: f32) usize {
+fn corners(out: []engine.layout.Sprite, x: f32, y: f32, w: f32, h: f32, breathe: f32) usize {
     const size: f32 = art_hud.cursor_px;
     const left = x - cursor_pad - breathe;
     const right = x + w + cursor_pad + breathe - size;
@@ -107,7 +107,7 @@ fn corners(out: []engine.frame.Sprite, x: f32, y: f32, w: f32, h: f32, breathe: 
     return 4;
 }
 
-pub fn draw(out: []engine.frame.Sprite, game: *const Game, view: [2]f32) usize {
+pub fn draw(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
     const menu = &game.windows.cards;
     const at = origin(view);
     var n: usize = 0;
@@ -135,7 +135,7 @@ fn pages_line(page: u8) []const u8 {
     return lines[page];
 }
 
-fn band(out: []engine.frame.Sprite, game: *const Game, at: [2]f32) usize {
+fn band(out: []engine.layout.Sprite, game: *const Game, at: [2]f32) usize {
     const menu = &game.windows.cards;
     var buf: [32]u8 = undefined;
     const line = if (menu.note) |note|
@@ -147,7 +147,7 @@ fn band(out: []engine.frame.Sprite, game: *const Game, at: [2]f32) usize {
     return lettering.text_at(out, line, x, at[1] + band_at[1], .{ .plain = .gild });
 }
 
-fn belt(out: []engine.frame.Sprite, game: *const Game, at: [2]f32) usize {
+fn belt(out: []engine.layout.Sprite, game: *const Game, at: [2]f32) usize {
     const menu = &game.windows.cards;
     var n: usize = 0;
     for (0..Binder.slots) |k| {
@@ -166,7 +166,7 @@ fn belt(out: []engine.frame.Sprite, game: *const Game, at: [2]f32) usize {
     return n;
 }
 
-fn pockets(out: []engine.frame.Sprite, game: *const Game, at: [2]f32) usize {
+fn pockets(out: []engine.layout.Sprite, game: *const Game, at: [2]f32) usize {
     const menu = &game.windows.cards;
     const first = @as(usize, menu.page()) * Menu.per_page;
     var n: usize = 0;
@@ -185,7 +185,7 @@ fn pockets(out: []engine.frame.Sprite, game: *const Game, at: [2]f32) usize {
     return n;
 }
 
-fn words(out: []engine.frame.Sprite, game: *const Game, at: [2]f32) usize {
+fn words(out: []engine.layout.Sprite, game: *const Game, at: [2]f32) usize {
     const menu = &game.windows.cards;
     const x = at[0] + about_at[0];
     var y = at[1] + about_at[1];
@@ -206,7 +206,7 @@ fn words(out: []engine.frame.Sprite, game: *const Game, at: [2]f32) usize {
     return n;
 }
 
-fn flying(out: []engine.frame.Sprite, a: Menu.Anim, at: [2]f32) usize {
+fn flying(out: []engine.layout.Sprite, a: Menu.Anim, at: [2]f32) usize {
     const index: usize = @backingInt(a.card);
     const j = index % Menu.per_page;
     const from = pocket_pos(at, j);
@@ -273,7 +273,7 @@ fn eased(t: f32) f32 {
     return t * t * (3 - 2 * t);
 }
 
-fn cursor(out: []engine.frame.Sprite, game: *const Game, at: [2]f32) usize {
+fn cursor(out: []engine.layout.Sprite, game: *const Game, at: [2]f32) usize {
     const menu = &game.windows.cards;
     const breathe: f32 = @floatFromInt(menu.ticks / 20 % 2);
     if (menu.picking != null) {
@@ -319,7 +319,7 @@ test "the binder draws every state inside the narrowest view" {
     var g = Game.init(&@import("../../world/overworld.zig").baked);
     g.cards.owned = Binder.full();
     g.windows.top = .cards;
-    var buf: [1024]engine.frame.Sprite = undefined;
+    var buf: [1024]engine.layout.Sprite = undefined;
     for (0..cards.count) |i| {
         g.windows.cards.pocket = @intCast(i);
         const n = draw(&buf, &g, narrowest);
@@ -341,7 +341,7 @@ test "the binder draws every state inside the narrowest view" {
     }
 }
 
-fn glyph_bounds(list: []const engine.frame.Sprite) [4]f32 {
+fn glyph_bounds(list: []const engine.layout.Sprite) [4]f32 {
     var all = [4]f32{ 1e9, 1e9, -1e9, -1e9 };
     for (list) |s| {
         if (!art_font.is_glyph(s.cell)) continue;
@@ -353,7 +353,7 @@ fn glyph_bounds(list: []const engine.frame.Sprite) [4]f32 {
 
 test "card names keep a px to their plate, every card" {
     const t = std.testing;
-    var buf: [64]engine.frame.Sprite = undefined;
+    var buf: [64]engine.layout.Sprite = undefined;
     for (std.enums.values(cards.Id)) |card| {
         const n = card_name(&buf, card, 100, 50);
         const b = glyph_bounds(buf[0..n]);
@@ -371,7 +371,7 @@ test "the card words keep a px to the left page, every card" {
     const t = std.testing;
     var g = Game.init(&@import("../../world/overworld.zig").baked);
     g.cards.owned = Binder.full();
-    var buf: [512]engine.frame.Sprite = undefined;
+    var buf: [512]engine.layout.Sprite = undefined;
     const box = card_text.about_box;
     var worst: f32 = 1e9;
     for (std.enums.values(cards.Id)) |card| {

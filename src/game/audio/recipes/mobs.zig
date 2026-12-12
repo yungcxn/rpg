@@ -1,14 +1,10 @@
 //! chip recipes of the mobs: beeps, whines and their parts
 
-const recipe = @import("parts.zig");
+const synth = @import("synth");
+const parts = @import("parts.zig");
 
-const Seg = recipe.Seg;
-const relay = recipe.relay;
-const spool = recipe.spool;
-const rest = recipe.rest;
-
-pub const mob_beep: []const Seg = &(relay(1500, 0.373) ++ [_]Seg{
-    rest(0.025),
+pub const mob_beep: []const synth.Segment = &(parts.relay(1500, 0.373) ++ [_]synth.Segment{
+    parts.rest(0.025),
     .{
         .wave = .noise,
         .dur = 0.08,
@@ -19,10 +15,10 @@ pub const mob_beep: []const Seg = &(relay(1500, 0.373) ++ [_]Seg{
         .soft = 0.3,
         .attack = 0.03,
     },
-} ++ relay(2200, 0.348));
-pub const mob_whine: []const Seg =
-    &spool(8, 0.30, 0.8, .{ 170, 215 }, .{ 0.097, 0.227 }, 900, 0.276);
-pub const mob_lunge: []const Seg = &([_]Seg{
+} ++ parts.relay(2200, 0.348));
+pub const mob_whine: []const synth.Segment =
+    &parts.spool(8, 0.30, 0.8, .{ 170, 215 }, .{ 0.097, 0.227 }, 900, 0.276);
+pub const mob_lunge: []const synth.Segment = &([_]synth.Segment{
     .{ .wave = .noise, .dur = 0.004, .freq = 8000, .vol = 0.277, .soft = 0.7, .attack = 0.001 },
     .{
         .wave = .noise,
@@ -35,7 +31,7 @@ pub const mob_lunge: []const Seg = &([_]Seg{
     },
     .{ .wave = .triangle, .dur = 0.06, .freq = 190, .freq_end = 120, .vol = 0.221, .detune = 1758 },
 });
-pub const clank: []const Seg = &.{
+pub const clank: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.03, .freq = 6000, .vol = 0.22, .soft = 0.6 },
     .{
         .wave = .pulse,
@@ -47,7 +43,7 @@ pub const clank: []const Seg = &.{
         .detune = 35,
     },
 };
-pub const clank_heavy: []const Seg = &.{
+pub const clank_heavy: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.04, .freq = 4000, .vol = 0.26, .soft = 0.5 },
     .{
         .wave = .pulse,
@@ -61,7 +57,7 @@ pub const clank_heavy: []const Seg = &.{
 };
 // a mob's blow lands on another: the crack of two shells, a dull body thud, two plates
 // ringing against each other a little out of tune
-pub const mob_clash: []const Seg = &.{
+pub const mob_clash: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.025, .freq = 5000, .vol = 0.2, .soft = 0.55 },
     .{ .wave = .triangle, .dur = 0.05, .freq = 150, .freq_end = 85, .vol = 0.36, .vol_end = 0.18 },
     .{
@@ -74,18 +70,18 @@ pub const mob_clash: []const Seg = &.{
         .detune = 95,
     },
 };
-pub const sizzle_hit: []const Seg = &.{
+pub const sizzle_hit: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.1, .freq = 13000, .freq_end = 7000, .vol = 0.14, .soft = 0.6 },
     .{ .wave = .pulse, .duty = 0.5, .dur = 0.12, .freq = 300, .freq_end = 180, .vol = 0.08 },
 };
-pub const scrap: []const Seg = &.{
+pub const scrap: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.03, .freq = 5000, .vol = 0.15, .soft = 0.6 },
     .{ .wave = .noise, .dur = 0.04, .freq = 5000, .vol = 0 },
     .{ .wave = .noise, .dur = 0.03, .freq = 4000, .vol = 0.1, .soft = 0.6 },
     .{ .wave = .noise, .dur = 0.05, .freq = 4000, .vol = 0 },
     .{ .wave = .noise, .dur = 0.03, .freq = 3000, .vol = 0.07, .soft = 0.6 },
 };
-pub const mob_down: []const Seg = &.{
+pub const mob_down: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.08, .freq = 12000, .freq_end = 5000, .vol = 0.2, .soft = 0.6 },
     .{ .wave = .pulse, .duty = 0.5, .dur = 0.3, .freq = 900, .freq_end = 80, .vol = 0.12 },
     .{ .wave = .noise, .dur = 0.15, .freq = 2000, .freq_end = 300, .vol = 0.2, .soft = 0.25 },

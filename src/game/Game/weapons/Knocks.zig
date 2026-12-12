@@ -1,7 +1,6 @@
 //! knock slams (kb/design/weapons.txt): a mob a knock hurls into a wall, rock or mob is slammed
 
 const std = @import("std");
-const vecmath = @import("engine").vecmath;
 const combat = @import("../../fight/combat.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const grid = @import("../../world/overworld/grid.zig");
@@ -10,6 +9,8 @@ const Hits = @import("../fight/Hits.zig");
 const mob_turn = @import("../fight/mob_turn.zig");
 const Boulderhead = @import("Boulderhead.zig");
 const engine = @import("engine");
+const mob_types = @import("../../entities/mobs/types.zig");
+const game_sound = @import("../sound.zig");
 
 const Knocks = @This();
 
@@ -18,7 +19,7 @@ const slam_speed = 1.0;
 
 // the mobs in flight and the hp the slam each one meets takes
 flying: Mobs.Set = .empty,
-harm: [Mobs.max]u8 = @splat(0),
+harm: [mob_types.max]u8 = @splat(0),
 
 /// mob i struck from `from` by the player's move `s`: its knock hurls it straight away from
 /// the blow, or along Boulderhead's pendulum swing
@@ -48,7 +49,7 @@ pub fn step(game: *Game) void {
     var left = k.flying.iterator(.{});
     while (left.next()) |i| {
         const v = r.aim[i];
-        if (!in_flight(r, i) or vecmath.len(v) < slam_speed) {
+        if (!in_flight(r, i) or engine.vecmath.len(v) < slam_speed) {
             k.flying.unset(i);
             continue;
         }
@@ -58,12 +59,12 @@ pub fn step(game: *Game) void {
             Hits.mob_blow(game, j, k.harm[i], at, 0);
             Hits.mob_blow(game, i, k.harm[i], r.middle(j), 0);
             mob_turn.bumped(game, i, false);
-            game.play_at(.mob_clash, at[0]);
+            game_sound.play_at(game, .mob_clash, at[0]);
         } else if (into_wall(game, i)) |wall| {
             k.flying.unset(i);
             Hits.mob_blow(game, i, k.harm[i], wall, 0);
             mob_turn.bumped(game, i, false);
-            game.play_at(.wall_slam, wall[0]);
+            game_sound.play_at(game, .wall_slam, wall[0]);
         }
     }
 }
@@ -83,8 +84,8 @@ fn into_mob(r: *const Mobs, i: usize) ?usize {
     const next = [4]f32{ b[0] + v[0], b[1] + v[1], b[2], b[3] };
     for (0..r.n) |j| {
         if (j == i or !r.alive(j)) continue;
-        if (vecmath.overlaps(b, r.body_of(j))) continue;
-        if (vecmath.overlaps(next, r.body_of(j))) return j;
+        if (engine.vecmath.overlaps(b, r.body_of(j))) continue;
+        if (engine.vecmath.overlaps(next, r.body_of(j))) return j;
     }
     return null;
 }
@@ -98,9 +99,9 @@ fn into_wall(game: *const Game, i: usize) ?@Vector(2, f32) {
         if (@abs(v[axis]) >= slam_speed) {
             var b = r.base_of(i);
             b[axis] += v[axis];
-            if (grid.first_solid_in(&game.solid, b) != null) {
+            if (grid.Tiles.first_solid_in(&game.solid, b) != null) {
                 var at = m;
-                at[axis] += std.math.sign(v[axis]) * @as(f32, engine.frame.tile_px) / 2;
+                at[axis] += std.math.sign(v[axis]) * @as(f32, engine.layout.tile_px) / 2;
                 return at;
             }
         }

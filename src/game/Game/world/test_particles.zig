@@ -8,18 +8,18 @@ const ambience = @import("../../audio/ambience.zig");
 const combat = @import("../../fight/combat.zig");
 const particles = @import("../../fx/particles.zig");
 const Game = @import("../../Game.zig");
-const zap_extra = @import("Particles.zig").zap_extra;
+const Particles = @import("Particles.zig");
 const util = @import("../test_util.zig");
 const art_player = @import("../../art/player.zig");
 const engine = @import("engine");
-const press = util.press;
+const particle_kinds = @import("../../fx/particles/kinds.zig");
 
 // FIXME: the tests stand on fixed map tiles ({26, 30} is dust, {13, 11} grain, {61, 29} a
 // cable ...; test_world.zig does the same): a map edit breaks them for no fault. A search for
 // the first tile of the wanted surface or thing (a test_util helper) keeps them map proof
 test "particles: a run kicks up the ground behind the feet, by what it is made of" {
     const t = std.testing;
-    const Case = struct { tile: [2]i32, kind: particles.Kind };
+    const Case = struct { tile: [2]i32, kind: particle_kinds.Kind };
     for ([_]Case{
         .{ .tile = .{ 26, 30 }, .kind = .dust },
         .{ .tile = .{ 13, 11 }, .kind = .grain },
@@ -29,7 +29,7 @@ test "particles: a run kicks up the ground behind the feet, by what it is made o
         var g = Game.init(&overworld.baked);
         g.weather_forced = .{};
         g.teleport(c.tile[0], c.tile[1]);
-        var run = press(.right);
+        var run = util.press(.right);
         run.insert(.run);
         var seen: usize = 0;
         var behind = true;
@@ -47,7 +47,7 @@ test "particles: a run kicks up the ground behind the feet, by what it is made o
     }
     var g = Game.init(&overworld.baked);
     g.teleport(26, 30);
-    g.step(press(.roll));
+    g.step(util.press(.roll));
     try t.expect(g.parts.count(.dust) >= 2);
 }
 
@@ -61,11 +61,11 @@ test "particles: the same inputs give the same particles (replays, golden frames
         if (g.inventory.held() != .lantern) g.inventory.put_left(.lantern);
         g.weather_forced = .{ .kind = .rain, .strength = 1 };
     }
-    var run = press(.right);
+    var run = util.press(.right);
     run.insert(.run);
     for (0..240) |i| {
         const moving: controls.Actions = if (i < 120) run else .empty;
-        const in: controls.Actions = if (i % 50 == 10) press(.roll) else moving;
+        const in: controls.Actions = if (i % 50 == 10) util.press(.roll) else moving;
         a.step(in);
         b.step(in);
         try std.testing.expectEqual(a.parts.n, b.parts.n);
@@ -80,7 +80,7 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
     g.teleport(40, 26);
     g.player.form = .wolf;
     g.player.mode = .run;
-    g.step(press(.heavy));
+    g.step(util.press(.heavy));
     var clods: usize = 0;
     for (0..60) |_| {
         g.step(.empty);
@@ -90,7 +90,7 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
     var h = Game.init(&overworld.baked);
     h.weather_forced = .{};
     h.teleport(40, 26);
-    h.step(press(.attack));
+    h.step(util.press(.attack));
     var blades: usize = 0;
     for (0..20) |_| {
         h.step(.empty);
@@ -105,7 +105,7 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
     c.step(.empty);
     try t.expect(c.sounds.contains(.spark));
     try t.expectEqual(@as(usize, 1), c.parts.count(.arc));
-    try t.expect(c.parts.count(.zap) >= 4 and c.parts.count(.zap) <= 4 + zap_extra);
+    try t.expect(c.parts.count(.zap) >= 4 and c.parts.count(.zap) <= 4 + Particles.zap_extra);
 }
 
 test "particles: wet crowns drip after rain, the lantern spits embers after dark" {
@@ -146,7 +146,6 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
 
 test "a blade hit shows its level's look at the contact, three frames, mirrored facing left" {
     const t = std.testing;
-    const Particles = @import("Particles.zig");
     const twigs = [3][2]@import("../../skilltree/nodes.zig").Id{
         .{ .hedgecutter_rule, .hedgecutter_art },
         .{ .bridgebreaker_rule, .bridgebreaker_art },
@@ -166,7 +165,7 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
         var cells: [art_player.sword.hit_frames]u32 = undefined;
         for (&cells, 0..) |*c, f| {
             g.parts.age[i] = @intCast(f * g.parts.life[i] / art_player.sword.hit_frames);
-            const cell: engine.frame.Cell = @bitCast(g.parts.sprite(i).cell);
+            const cell: engine.layout.Cell = @bitCast(g.parts.sprite(i).cell);
             try t.expectEqual(level == 1, cell.flip);
             c.* = g.parts.sprite(i).cell;
         }
@@ -180,7 +179,6 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
 
 test "Reach's heavies ring the bell's hit at every level, its jabs hit as their level" {
     const t = std.testing;
-    const Particles = @import("Particles.zig");
     for (0..art_player.sword.looks) |level| for (
         [_]combat.Move{ .light1, .heavy, .heavy2 },
     ) |move| {
@@ -193,8 +191,8 @@ test "Reach's heavies ring the bell's hit at every level, its jabs hit as their 
         var i: usize = 0;
         while (g.parts.kind[i] != .blade_hit) i += 1;
         const want: art_player.sword.BladeLook = if (move == .light1) @intCast(level) else 1;
-        const shown: engine.frame.Cell = @bitCast(g.parts.sprite(i).cell);
-        const drawn: engine.frame.Cell = @bitCast(
+        const shown: engine.layout.Cell = @bitCast(g.parts.sprite(i).cell);
+        const drawn: engine.layout.Cell = @bitCast(
             art_player.sword.hit(art_player.sword.reach, want, 0).cell,
         );
         try t.expectEqual([2]u32{ drawn.tx, drawn.ty }, [2]u32{ shown.tx, shown.ty });

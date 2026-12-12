@@ -2,13 +2,10 @@
 // kb/design/weapons.txt Shears moves
 
 const std = @import("std");
-const vecmath = @import("engine").vecmath;
 const Game = @import("../../Game.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const combat = @import("../../fight/combat.zig");
-const shears = combat.shears;
 const Status = @import("../fight/Status.zig");
-const Dir = engine.Strip.Dir;
 
 /// the run through under way: px a tick of a plain dash, or the mob it runs past and the px
 /// it may still carry the player
@@ -23,7 +20,7 @@ pub fn lead(game: *Game) void {
     const s = p.spec();
     if (shears.snips(p.move) and p.mode_ticks == s.windup + shears.second_cut) {
         game.swing = .{};
-        game.cue(.shears_snip_off, game.kit().strike.get(p.move), 0);
+        game_sound.cue(game, .shears_snip_off, game_sound.sound_kit(game).strike.get(p.move), 0);
     }
     if (p.move != .charged) return;
     if (p.mode_ticks == s.windup) game.shears = plan(game, s.active);
@@ -40,7 +37,7 @@ pub fn lead(game: *Game) void {
 }
 
 // the axis of the facing (0 across the screen, 1 down it) and its sign
-fn axis_of(d: Dir) struct { a: usize, sign: f32 } {
+fn axis_of(d: engine.Strip.Dir) struct { a: usize, sign: f32 } {
     return switch (d) {
         .right => .{ .a = 0, .sign = 1 },
         .left => .{ .a = 0, .sign = -1 },
@@ -101,7 +98,7 @@ fn passed(game: *const Game, i: usize) bool {
 pub fn behind(game: *const Game, i: usize, from: @Vector(2, f32)) bool {
     if (game.player.fighter() != .shears) return false;
     const m = game.mobs.middle(i);
-    const away = vecmath.unit_or(m - from, .{ 0, 0 });
+    const away = engine.vecmath.unit_or(m - from, .{ 0, 0 });
     return Fatigue.face_of(away, game.mobs.face[i]) == .back;
 }
 
@@ -117,22 +114,24 @@ pub const weapon: combat.Weapon = .shears;
 
 pub fn cut(game: *Game, i: usize, from: @Vector(2, f32), back: bool) void {
     const at = game.mobs.middle(i)[0];
-    if (back) game.play_at(.shears_back, at);
+    if (back) game_sound.play_at(game, .shears_back, at);
     if (back and game.skilltree.has_class_art(.shears)) {
         const max = Status.max_for(game.mobs.kind[i], .stun);
-        if (game.statuses.stun(.mob(i), max)) game.play_at(.shears_stun, at);
+        if (game.statuses.stun(.mob(i), max)) game_sound.play_at(game, .shears_stun, at);
     }
     const m = game.player.move;
     if (m != .heavy and m != .heavy2) return;
     _ = game.mobs.stagger(i, from);
     game.mobs.pin(i, shears.grip_ticks);
-    game.play_at(.shears_grip, at);
+    game_sound.play_at(game, .shears_grip, at);
 }
 
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
 const util = @import("../test_util.zig");
 const engine = @import("engine");
+const shears = @import("../../fight/weapons/shears.zig");
+const game_sound = @import("../sound.zig");
 
 fn shears_at(g: *Game, dx: f32, mob_faces: @Vector(2, f32)) void {
     _ = util.mob_target(g, dx);
@@ -201,7 +200,7 @@ fn beyond(g: *const Game) f32 {
 }
 
 test "shears: the run through ends just past the mob ahead, however wide, and turns round" {
-    for ([_]@import("../../entities/Mobs.zig").Kind{ .grazer, .crab }) |kind| {
+    for ([_]@import("../../entities/mobs/types.zig").Kind{ .grazer, .crab }) |kind| {
         var g = Game.init_plain(&overworld.baked);
         g.mobs.kind[0] = kind;
         shears_at(&g, 30, .{ -1, 0 });

@@ -5,10 +5,10 @@
 
 const std = @import("std");
 const png = @import("png");
-const image_file = @import("image").file;
-const cli = @import("art").cli;
 const Ctx = @import("Ctx.zig");
 const shell = @import("../shell.zig");
+const image = @import("image");
+const art = @import("art");
 
 const dark_luma = 0.3;
 
@@ -156,9 +156,9 @@ pub fn frame(
 
 pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     if (words.len < 2 or words.len > 3) return error.Usage;
-    const strip = try image_file.read_png(ctx.io, ctx.arena, words[0]);
+    const strip = try image.file.read_png(ctx.io, ctx.arena, words[0]);
     const cw, const ch = shell.size(usize, words[1]) catch return error.Usage;
-    const max_specks = if (words.len == 3) try cli.number(usize, words[2]) else 0;
+    const max_specks = if (words.len == 3) try art.cli.number(usize, words[2]) else 0;
     const ground = try ground_of(ctx.arena, strip, cw);
     var worst: usize = 0;
     for (0..strip.w / cw) |f| {

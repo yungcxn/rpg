@@ -4,10 +4,6 @@ const std = @import("std");
 const engine = @import("engine");
 const sheet = @import("../base/sheet.zig");
 
-const Sprite = engine.frame.Sprite;
-const Cell = engine.frame.Cell;
-const Size = engine.frame.Size;
-
 pub const tree_rows = 45;
 pub const branches = 8;
 pub const node_rows = 3;
@@ -49,41 +45,46 @@ pub const tag_text_inset = 8;
 pub const tag_middles = 2;
 pub const tag_end_w = tag_size[0] - 16 - tag_middles * 16;
 
-pub fn part(x: f32, y: f32, tx: u8, ty: u8, w: u8, h: u8) Sprite {
-    const size: Size = .{ .w = @intCast(w), .h = @intCast(h), .screen = true, .menu = true };
-    const cell: Cell = .{ .tx = tx, .ty = ty };
+pub fn part(x: f32, y: f32, tx: u8, ty: u8, w: u8, h: u8) engine.layout.Sprite {
+    const size: engine.layout.Size = .{
+        .w = @intCast(w),
+        .h = @intCast(h),
+        .screen = true,
+        .menu = true,
+    };
+    const cell: engine.layout.Cell = .{ .tx = tx, .ty = ty };
     return .{ .x = x, .y = y, .cell = @bitCast(cell), .size = @bitCast(size) };
 }
 
-pub fn node(branch: u8, slot: u8, x: f32, y: f32) Sprite {
+pub fn node(branch: u8, slot: u8, x: f32, y: f32) engine.layout.Sprite {
     const tx: u8 = slot * 2;
     const ty: u8 = tree_rows + branch * node_rows;
     return part(x - slot_anchor[0], y - slot_anchor[1], tx, ty, 2, 3);
 }
 
-pub fn petal(branch: u8, snow: bool, big: bool, x: f32, y: f32) Sprite {
+pub fn petal(branch: u8, snow: bool, big: bool, x: f32, y: f32) engine.layout.Sprite {
     const tx: u8 = petal_tx + @as(u8, @intFromBool(snow)) * 2 + @intFromBool(big);
     return part(x - 8, y - 8, tx, tree_rows + branch * node_rows, 1, 1);
 }
 
-pub fn ring(radius: u8, sand: bool, x: f32, y: f32) Sprite {
+pub fn ring(radius: u8, sand: bool, x: f32, y: f32) engine.layout.Sprite {
     const f: u8 = (radius - ring_first_radius) * 2 + @intFromBool(sand);
     return part(x - 24, y - 24, f % 20 * 3, base_ty + f / 20 * 3, 3, 3);
 }
 
-pub fn arc(step: u8, x: f32, y: f32) Sprite {
+pub fn arc(step: u8, x: f32, y: f32) engine.layout.Sprite {
     return part(x - 15, y - 15, (step - 1) * 2, base_ty + 6, 2, 2);
 }
 
-pub fn small(which: Small, x: f32, y: f32) Sprite {
+pub fn small(which: Small, x: f32, y: f32) engine.layout.Sprite {
     return part(x - 8, y - 8, @backingInt(which), base_ty + 8, 1, 1);
 }
 
-pub fn board(x: f32, y: f32) Sprite {
+pub fn board(x: f32, y: f32) engine.layout.Sprite {
     return part(x, y, 0, base_ty + 9, 16, 3);
 }
 
-pub fn tag_piece(x: f32, y: f32, tile: u8, tiles: u8) Sprite {
+pub fn tag_piece(x: f32, y: f32, tile: u8, tiles: u8) engine.layout.Sprite {
     return part(x, y, 16 + tile, base_ty + 9, tiles, 1);
 }
 

@@ -8,13 +8,11 @@ pub const verify = @import("verify.zig");
 
 pub const view = [2]f32{ 320, 180 };
 const trace_every = 60;
-const rate = engine.synth.rate;
-const ticks_per_second = sim.Game.ticks_per_second;
-const frames_per_tick_max = rate / ticks_per_second + 1;
+const frames_per_tick_max = engine.synth.rate / sim.Game.ticks_per_second + 1;
 const db_slack = 1.0;
 const silent_slack = 0.05;
 const lufs_slack = 0.5;
-const still_ticks = 3 * ticks_per_second;
+const still_ticks = 3 * sim.Game.ticks_per_second;
 const place_tiles = 6;
 const bless_hint = "intended? rewrite the golden files: zig build test -Dbless";
 
@@ -38,7 +36,7 @@ pub const Split = struct {
     foreground: Side = .{},
 
     pub const Side = struct {
-        loudness: engine.Meter.Loudness = .init(rate, engine.Mixer.channels),
+        loudness: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels),
         peak: i32 = 0,
 
         fn add(self: *Side, out: []const i16) void {
@@ -98,14 +96,14 @@ pub fn run_into(
     errdefer trace.deinit();
     var places: std.Io.Writer.Allocating = .init(gpa);
     errdefer places.deinit();
-    var place: Place = .{ .loudness = .init(rate, engine.Mixer.channels) };
+    var place: Place = .{ .loudness = .init(engine.synth.rate, engine.Mixer.channels) };
     var mixer: engine.Mixer = .{};
-    mixer.set_beds(&sim.ambience.beds.values);
+    mixer.set_beds(&sim.beds.beds.values);
     var amb_mixer: engine.Mixer = .{};
-    amb_mixer.set_beds(&sim.ambience.beds.values);
+    amb_mixer.set_beds(&sim.beds.beds.values);
     var fg_mixer: engine.Mixer = .{};
     var split_pcm: [frames_per_tick_max * engine.Mixer.channels]i16 = undefined;
-    var meter: engine.Meter = .init(rate, engine.Mixer.channels);
+    var meter: engine.Meter = .init(engine.synth.rate, engine.Mixer.channels);
     var hash: std.hash.Wyhash = .init(0);
     var pcm: [frames_per_tick_max * engine.Mixer.channels]i16 = undefined;
     var mix_ns: u64 = 0;
@@ -134,7 +132,7 @@ pub fn run_into(
                 return err;
             };
             game.hear(&mixer);
-            const out = pcm[0 .. frames_in(game.tick) * engine.Mixer.channels];
+            const out = pcm[0 .. engine.Mixer.tick_frames(game.tick) * engine.Mixer.channels];
             if (sink) |out_sink| {
                 const start = std.Io.Clock.awake.now(out_sink.io);
                 mixer.mix(out);
@@ -152,7 +150,7 @@ pub fn run_into(
             hash.update(std.mem.sliceAsBytes(out));
             if (sink) |out_sink| try out_sink.pcm.writeAll(std.mem.sliceAsBytes(out));
             if (sink) |out_sink| if (out_sink.calls) |w| for (game.calls.slice()) |call| {
-                const seconds = @as(f32, @floatFromInt(game.tick)) / ticks_per_second;
+                const seconds = @as(f32, @floatFromInt(game.tick)) / sim.Game.ticks_per_second;
                 const what = sim.ambience.call_name(call.call);
                 try w.print("{d:.1} {s} far={d} answers={d}\n", .{
                     seconds, what, call.far, call.answers,
@@ -205,7 +203,7 @@ const Place = struct {
     }
 
     fn close(self: *Place, writer: *std.Io.Writer) !void {
-        defer self.* = .{ .loudness = .init(rate, engine.Mixer.channels) };
+        defer self.* = .{ .loudness = .init(engine.synth.rate, engine.Mixer.channels) };
         if (self.moved or self.ticks < still_ticks) return;
         const lufs = self.loudness.integrated() orelse return;
         try writer.print("loudness place={s} hour={d:.1} weather={t} lufs={d:.1}\n", .{
@@ -222,7 +220,7 @@ fn place_name(game: *const sim.Game) []const u8 {
         if (distance <= place_tiles and (best == null or distance < near[best.?])) best = index;
     }
     const place_index = best orelse return "field";
-    return @tagName(@as(sim.overworld.Place, @fromBackingInt(@intCast(place_index))));
+    return @tagName(@as(sim.types.Place, @fromBackingInt(@intCast(place_index))));
 }
 
 fn trace_line(
@@ -235,11 +233,7 @@ fn trace_line(
 }
 
 fn view_of(game: *const sim.Game) sim.Control.View {
-    return .{ .cam = sim.scene.camera(sim.scene.focus(game, .{}), view), .view = view };
-}
-
-fn frames_in(tick: u64) usize {
-    return @intCast(tick * rate / ticks_per_second - (tick - 1) * rate / ticks_per_second);
+    return .{ .cam = sim.overworld.camera(sim.scene.focus(game, .{}), view), .view = view };
 }
 
 fn golden(gpa: std.mem.Allocator, name: []const u8, outcome: Outcome) ![]u8 {
@@ -346,12 +340,6 @@ fn number(line: []const u8, key: []const u8) ?f64 {
             return std.fmt.parseFloat(f64, pair[key.len + 1 ..]) catch null;
     }
     return null;
-}
-
-test "a second of ticks renders exactly a second of sound" {
-    var count: usize = 0;
-    for (1..ticks_per_second + 1) |tick| count += frames_in(tick);
-    try std.testing.expectEqual(@as(usize, rate), count);
 }
 
 test "golden sound lines match within the slack, state lines exactly" {

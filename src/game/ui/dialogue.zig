@@ -1,7 +1,6 @@
 //! what people and machines say: marked up sentences wrapped at compile time into pages
 
 const std = @import("std");
-const Text = @import("../entities/interactables.zig").Text;
 const text = @import("text.zig");
 const speakers = @import("../audio/speakers.zig");
 
@@ -10,7 +9,8 @@ pub const rows = 3;
 pub const page_break = '\x0c';
 
 pub const Voice = enum { person, machine };
-pub const reactions = @import("dialogue/reactions.zig");
+const reactions = @import("dialogue/reactions.zig");
+const interactables = @import("../entities/interactables.zig");
 
 pub const Speech = struct {
     who: []const u8,
@@ -18,7 +18,7 @@ pub const Speech = struct {
     speaker: *const speakers.Row,
     pages: []const []const u8,
 
-    pub fn pace(s: Speech) Pace {
+    pub fn pace(s: Speech) speakers.Pace {
         return s.speaker.pace;
     }
 };
@@ -26,7 +26,7 @@ pub const Speech = struct {
 pub const princess = speech("Princess", .person, &speakers.person, .{"Hey, how are _you_?"});
 
 /// what each of the world's texts says (interactables.Text names them)
-pub const signs = std.EnumArray(Text, Speech).init(.{
+pub const signs = std.EnumArray(interactables.Text, Speech).init(.{
     .east_road = speech("Sign", .machine, &speakers.sign, .{
         "*East:* the old road and the pond. *West:* wrecks from the old days.",
     }),
@@ -49,14 +49,13 @@ pub const signs = std.EnumArray(Text, Speech).init(.{
 });
 pub const vending_empty = speech("Machine", .machine, &speakers.machine, .{"*Clunk...* sold out."});
 
-pub const Pace = speakers.Pace;
-pub const letter_ticks = (Pace{}).letter;
+pub const letter_ticks = (speakers.Pace{}).letter;
 
-pub fn cost(ch: u8, pace: Pace) u16 {
+pub fn cost(ch: u8, pace: speakers.Pace) u16 {
     return if (text.marker(ch) != null) 0 else pace.letter;
 }
 
-pub fn pause(ch: u8, pace: Pace) u16 {
+pub fn pause(ch: u8, pace: speakers.Pace) u16 {
     return switch (ch) {
         ',' => pace.comma,
         '.', '!', '?' => pace.stop,
@@ -64,7 +63,7 @@ pub fn pause(ch: u8, pace: Pace) u16 {
     };
 }
 
-pub fn shown(page: []const u8, ticks: u32, pace: Pace) usize {
+pub fn shown(page: []const u8, ticks: u32, pace: speakers.Pace) usize {
     var elapsed: u32 = 0;
     for (page, 0..) |ch, i| {
         elapsed += cost(ch, pace);
@@ -74,7 +73,7 @@ pub fn shown(page: []const u8, ticks: u32, pace: Pace) usize {
     return page.len;
 }
 
-pub fn type_ticks(page: []const u8, pace: Pace) u16 {
+pub fn type_ticks(page: []const u8, pace: speakers.Pace) u16 {
     var total: u16 = 0;
     for (page, 0..) |ch, i| {
         total += cost(ch, pace) + if (i + 1 < page.len) pause(ch, pace) else 0;
@@ -211,7 +210,7 @@ test "the dish speaks long enough to turn a page, each page within the rows" {
 }
 
 test "typing: two ticks a letter, pauses after commas and sentence ends" {
-    const p: Pace = .{};
+    const p: speakers.Pace = .{};
     const page = "Hi, a.b";
     try std.testing.expectEqual(@as(usize, 0), shown(page, 1, p));
     try std.testing.expectEqual(@as(usize, 1), shown(page, 2, p));
@@ -227,7 +226,7 @@ test "typing: two ticks a letter, pauses after commas and sentence ends" {
 
 test "typing: each speaker at its own pace, a machine faster than the princess" {
     const page = "Hi, a.b";
-    const slow: Pace = .{ .letter = 3, .comma = 9, .stop = 18 };
+    const slow: speakers.Pace = .{ .letter = 3, .comma = 9, .stop = 18 };
     try std.testing.expectEqual(@as(usize, 1), shown(page, 3, slow));
     try std.testing.expectEqual(@as(u16, 7 * 3 + 9 + 18), type_ticks(page, slow));
     const fast = vending_empty.pace();

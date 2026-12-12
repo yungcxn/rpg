@@ -2,11 +2,11 @@
 // (the mob's grab attack: its Decoy in entities/mobs)
 
 const std = @import("std");
-const vecmath = @import("engine").vecmath;
 const Decoy = @import("../../entities/mobs/Decoy.zig");
 const Game = @import("../../Game.zig");
 const Particles = @import("../world/Particles.zig");
 const engine = @import("engine");
+const game_sound = @import("../sound.zig");
 
 const Grip = @This();
 
@@ -27,7 +27,7 @@ pub const land_cool = 30;
 pub const most_step = 4;
 
 comptime {
-    const tile_px = engine.frame.tile_px;
+    const tile_px = engine.layout.tile_px;
     std.debug.assert(throw_px / fly_ticks <= most_step and most_step < tile_px / 2);
 }
 
@@ -69,7 +69,7 @@ pub fn grab(self: *Game, i: usize) void {
     self.player.ledge_hop = null;
     self.player.grip = 0;
     self.grip = g;
-    self.play_at(.pigeon_catch, r.middle(i)[0]);
+    game_sound.play_at(self, .pigeon_catch, r.middle(i)[0]);
 }
 
 // a tick of the grip; the post knocked out of its hold drops the player where it stands
@@ -93,7 +93,7 @@ pub fn step(self: *Game) void {
     const at_tongs = tongs + off;
     const t = g.through();
     switch (g.beat()) {
-        .lift => go_to(self, vecmath.lerp(g.from, at_tongs, t)),
+        .lift => go_to(self, engine.vecmath.lerp(g.from, at_tongs, t)),
         .shake => {
             if (g.tick == Grip.hoist_ticks) {
                 self.hurt(Grip.harm, r.middle(g.by));

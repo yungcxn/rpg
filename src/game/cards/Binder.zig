@@ -2,12 +2,12 @@
 
 const std = @import("std");
 const cards = @import("../cards.zig");
-const menu_file = @import("../ui/cards_menu.zig");
+const cards_menu = @import("../ui/cards_menu.zig");
+const build_options = @import("build_options");
 
 const Binder = @This();
 
 pub const slots = 3;
-const dev_start = @import("build_options").dev_start;
 
 pub const Set = std.EnumSet(cards.Id);
 
@@ -33,7 +33,7 @@ down: Set = .empty,
 
 pub fn start() Binder {
     var binder: Binder = .{};
-    if (dev_start) {
+    if (build_options.dev_start) {
         binder.owned = .initMany(&.{ .slow_soul, .homesick, .haki, .hand_me_down, .field_mouse });
     }
     return binder;
@@ -269,5 +269,5 @@ test "mini states: empty, lit, dim out of its field, down" {
 }
 
 test {
-    _ = menu_file;
+    _ = cards_menu;
 }

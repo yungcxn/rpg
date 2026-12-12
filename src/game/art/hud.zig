@@ -7,8 +7,6 @@ const art_font = @import("font.zig");
 
 const ink = @import("base/ink.zig");
 
-const Cell = engine.frame.Cell;
-
 pub const heart_full = engine.cell.at(0, 22);
 pub const heart_half = engine.cell.at(1, 22);
 pub const heart_empty = engine.cell.at(2, 22);
@@ -79,7 +77,7 @@ pub const pad = struct {
     pub const dpad_right = engine.cell.at(96, 85);
 
     pub fn width(c: u32) u8 {
-        const at: Cell = @bitCast(c);
+        const at: engine.layout.Cell = @bitCast(c);
         return ink.tile(at.tx, at.ty).x1;
     }
 };

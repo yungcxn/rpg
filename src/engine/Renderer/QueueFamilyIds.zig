@@ -3,7 +3,6 @@
 const std = @import("std");
 const c = @import("c_vk_glfw");
 const vk_result = @import("result.zig");
-const Error = vk_result.Error;
 
 graphics: ?u32 = null,
 present: ?u32 = null,
@@ -13,8 +12,8 @@ present: ?u32 = null,
 pub fn alloc_unique_set(
     self: @This(),
     alloc: std.mem.Allocator,
-) Error!std.ArrayList(u32) {
-    if (!self.complete()) return Error.ErrorInitializationFailed;
+) vk_result.Error!std.ArrayList(u32) {
+    if (!self.complete()) return vk_result.Error.ErrorInitializationFailed;
 
     var set = std.ArrayList(u32).empty;
 
@@ -28,7 +27,7 @@ pub fn alloc_unique_set(
             }
         }
         if (should_add) set.append(alloc, family_id) catch
-            return Error.ErrorOutOfHostMemory;
+            return vk_result.Error.ErrorOutOfHostMemory;
     }
     return set;
 }
@@ -37,14 +36,14 @@ fn find_ids(
     alloc: std.mem.Allocator,
     physdevice: c.VkPhysicalDevice,
     surface: c.VkSurfaceKHR,
-) Error!@This() {
+) vk_result.Error!@This() {
     var queue_familyc: u32 = 0;
     _ = c.vkGetPhysicalDeviceQueueFamilyProperties(physdevice, &queue_familyc, null);
 
     const queue_families = alloc.alloc(
         c.VkQueueFamilyProperties,
         queue_familyc,
-    ) catch return Error.ErrorOutOfHostMemory;
+    ) catch return vk_result.Error.ErrorOutOfHostMemory;
     defer alloc.free(queue_families);
 
     _ = c.vkGetPhysicalDeviceQueueFamilyProperties(
@@ -82,9 +81,9 @@ pub fn alloc_qf_slice(
     alloc: std.mem.Allocator,
     physdevices: []c.VkPhysicalDevice,
     surface: c.VkSurfaceKHR,
-) Error![]@This() {
+) vk_result.Error![]@This() {
     var family_lists = alloc.alloc(@This(), physdevices.len) catch
-        return Error.ErrorOutOfHostMemory;
+        return vk_result.Error.ErrorOutOfHostMemory;
     for (physdevices, 0..) |physdevice, i| {
         family_lists[i] = try find_ids(alloc, physdevice, surface);
     }

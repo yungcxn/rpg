@@ -2,11 +2,9 @@
 
 const std = @import("std");
 const botany = @import("raster/botany.zig");
-const cli = @import("art").cli;
-const Grid = @import("art").Grid;
-const image_file = @import("image").file;
-const palette_rgba = @import("image").palette;
 const Ctx = @import("Ctx.zig");
+const art = @import("art");
+const image = @import("image");
 
 // FIXME: raster/structure.zig is also "structure" with its own islands (on the render's parts,
 // this one on final px): two files and two islands fns of one name in two folders; one
@@ -93,11 +91,11 @@ pub fn islands(
 
 pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     if (words.len < 6) return error.Usage;
-    const img = try image_file.read_png(ctx.io, ctx.arena, words[0]);
-    const x0 = try cli.number(usize, words[1]);
-    const y0 = try cli.number(usize, words[2]);
-    const w = try cli.number(usize, words[3]);
-    const h = try cli.number(usize, words[4]);
+    const img = try image.file.read_png(ctx.io, ctx.arena, words[0]);
+    const x0 = try art.cli.number(usize, words[1]);
+    const y0 = try art.cli.number(usize, words[2]);
+    const w = try art.cli.number(usize, words[3]);
+    const h = try art.cli.number(usize, words[4]);
     if (x0 + w > img.w or y0 + h > img.h) return error.Region;
     var masks: [4]u16 = .{ 1, 0, 0, 0 };
     var list: usize = 0;
@@ -110,14 +108,14 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
             continue;
         }
         const index = std.fmt.parseInt(u8, word, 10) catch
-            (if (word.len == 1) Grid.glyph_index(word[0]) else null) orelse return error.Color;
+            (if (word.len == 1) art.Grid.glyph_index(word[0]) else null) orelse return error.Color;
         if (index >= 16) return error.Color;
         masks[list] |= @as(u16, 1) << @intCast(index);
     }
     const px = try ctx.arena.alloc(u8, w * h);
     for (0..h) |y| for (0..w) |x| {
         const rgba = img.at(x0 + x, y0 + y);
-        px[y * w + x] = if (rgba[3] == 0) 0 else try palette_rgba.index_of(rgba);
+        px[y * w + x] = if (rgba[3] == 0) 0 else try image.palette.index_of(rgba);
     };
     const found = if (masks[1] != 0) &.{} else try islands(ctx.arena, px, w, h, masks[0]);
     for (found) |island| {

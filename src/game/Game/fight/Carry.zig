@@ -1,6 +1,5 @@
 //! lifting, throwing and dropping: the carried object, shots in flight, drops, the gripped player
 
-const vecmath = @import("engine").vecmath;
 const sfx = @import("../../audio/sfx.zig");
 const Game = @import("../../Game.zig");
 const overworld = @import("../../world/overworld.zig");
@@ -10,8 +9,8 @@ const Grip = @import("Grip.zig");
 const Decoy = @import("../../entities/mobs/Decoy.zig");
 const recipes = @import("recipes");
 const items = @import("../../items.zig");
-const in_tile = Interact.in_tile;
-const talk_reach_px = Interact.talk_reach_px;
+const engine = @import("engine");
+const game_sound = @import("../sound.zig");
 
 pub const Shot = struct {
     obj: usize,
@@ -71,7 +70,7 @@ pub fn object_in_reach(self: *const Game) ?usize {
     const ahead = Interact.feet_and_reach(self)[1];
     for (self.overworld.obj_pos, self.overworld.obj_kind, 0..) |p, k, i| {
         if (self.progress.gone.isSet(i) or !k.liftable()) continue;
-        if (in_tile(ahead, p)) return i;
+        if (Interact.in_tile(ahead, p)) return i;
     }
     return null;
 }
@@ -88,8 +87,8 @@ pub fn throw(self: *Game) void {
     self.carry.hold = .{ .throw = throw_ticks };
     const at = Interact.feet_and_reach(self);
     const dir = @Vector(2, f32){
-        (at[1][0] - at[0][0]) / talk_reach_px,
-        (at[1][1] - at[0][1]) / talk_reach_px,
+        (at[1][0] - at[0][0]) / Interact.talk_reach_px,
+        (at[1][1] - at[0][1]) / Interact.talk_reach_px,
     };
     self.carry.shot = .{
         .obj = i,
@@ -105,7 +104,7 @@ pub fn collect_drops(self: *Game) void {
     const mid = self.player.feet_middle();
     for (&self.carry.drops.items) |*d| if (d.alive) {
         const drop_middle = d.pos + @as(@Vector(2, f32), @splat(8));
-        if (vecmath.near(drop_middle, mid, drop_reach) and self.inventory.add(d.item, 1)) {
+        if (engine.vecmath.near(drop_middle, mid, drop_reach) and self.inventory.add(d.item, 1)) {
             d.alive = false;
             self.sounds.insert(.pickup);
         }
@@ -119,7 +118,7 @@ fn step_shot(self: *Game) void {
     s.vz -= throw_gravity;
     const from = self.player.feet_middle();
     for (0..self.mobs.n) |r| if (Decoy.catches(&self.mobs, r, s.pos, from) != null) {
-        self.play_at(.pigeon_catch, s.pos[0]);
+        game_sound.play_at(self, .pigeon_catch, s.pos[0]);
         self.carry.shot = null;
         return;
     };
@@ -128,7 +127,7 @@ fn step_shot(self: *Game) void {
     self.parts.burst(.shard, s.pos, 1, 6, 1, 1.2);
     self.parts.burst(.dust, s.pos, 1, 3, 0.4, 0.2);
     const landed: recipes.Id = if (kind == .rock) .thud else .shatter;
-    self.play_at(landed, s.pos[0]);
+    game_sound.play_at(self, landed, s.pos[0]);
     const apple_at = @Vector(2, f32){ s.pos[0] - 8, s.pos[1] - 8 };
     if (kind == .pot and s.obj % apple_every_pot == 0) spawn_drop(self, apple_at, .apple);
     self.carry.shot = null;
@@ -143,14 +142,14 @@ pub fn cut_bush(self: *Game, i: usize) void {
     const p = self.overworld.obj_pos[i];
     remove_object(self, i);
     Particles.bush_bits(self, p);
-    self.hit_cue(.rustle, self.kit().hit.get(.bush), 0);
+    game_sound.hit_cue(self, .rustle, game_sound.sound_kit(self).hit.get(.bush), 0);
     if (i % apple_every_bush == 0) spawn_drop(self, p, .apple);
 }
 
 pub fn cut_bush_ahead(self: *Game) void {
     const ahead = Interact.feet_and_reach(self)[1];
     for (self.overworld.obj_pos, self.overworld.obj_kind, 0..) |p, k, i| {
-        if (k != .bush or self.progress.gone.isSet(i) or !in_tile(ahead, p)) continue;
+        if (k != .bush or self.progress.gone.isSet(i) or !Interact.in_tile(ahead, p)) continue;
         cut_bush(self, i);
     }
 }

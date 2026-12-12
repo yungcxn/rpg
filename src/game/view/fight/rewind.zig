@@ -10,8 +10,6 @@ const kite = @import("../mobs/kite.zig");
 const art_sheet = @import("../../art/base/sheet.zig");
 const engine = @import("engine");
 
-const C = palette.Color;
-const Shape = particles.Shape;
 const Px = [2]i32;
 
 // the line keeps this many px nearest its head; a longer trail loses its far end
@@ -27,19 +25,19 @@ comptime {
 }
 
 pub fn add(sorted: *Sorted, r: *const Rewind, draw_t: f32) void {
-    var out: [max_sprites]engine.frame.Sprite = undefined;
+    var out: [max_sprites]engine.layout.Sprite = undefined;
     for (sprites(r, draw_t, &out)) |s| sorted.add_ground(s);
 }
 
-const Tone = struct { core: C, glow: ?C };
+const Tone = struct { core: palette.Color, glow: ?palette.Color };
 
 // the core one px wide, its glow beside it (under a flat run, right of a steep one), drawn
 // first so the core lies over it
 fn sprites(
     r: *const Rewind,
     draw_t: f32,
-    out: *[max_sprites]engine.frame.Sprite,
-) []const engine.frame.Sprite {
+    out: *[max_sprites]engine.layout.Sprite,
+) []const engine.layout.Sprite {
     var points: Rewind.Line = undefined;
     const line = r.line(&points, draw_t);
     if (line.len == 0) return out[0..0];
@@ -119,7 +117,7 @@ fn bresenham(out: *[max_px]Px, n0: usize, to: Px) usize {
     return n;
 }
 
-const Cover = struct { shape: Shape, origin: Px };
+const Cover = struct { shape: particles.Shape, origin: Px };
 
 // the particle shape over one px or two neighbors; each 2 px shape has its origin on the
 // pair's left column and lower row (the sheet, `covers`)
@@ -127,7 +125,7 @@ fn cover(pair: []const Px) Cover {
     const a = pair[0];
     if (pair.len == 1) return .{ .shape = .dot, .origin = a };
     const b = pair[1];
-    const shape: Shape = if (a[1] == b[1])
+    const shape: particles.Shape = if (a[1] == b[1])
         .wide
     else if (a[0] == b[0])
         .tall
@@ -138,7 +136,7 @@ fn cover(pair: []const Px) Cover {
     return .{ .shape = shape, .origin = .{ @min(a[0], b[0]), @max(a[1], b[1]) } };
 }
 
-fn at(p: Px, cell: u32) engine.frame.Sprite {
+fn at(p: Px, cell: u32) engine.layout.Sprite {
     const o = particles.origin;
     const x = @as(f32, @floatFromInt(p[0])) - o[0];
     const y = @as(f32, @floatFromInt(p[1])) - o[1];
@@ -146,7 +144,7 @@ fn at(p: Px, cell: u32) engine.frame.Sprite {
 }
 
 // the px each 2 px shape draws, off its origin px
-const covers = [_]struct { Shape, [2]Px }{
+const covers = [_]struct { particles.Shape, [2]Px }{
     .{ .wide, .{ .{ 0, 0 }, .{ 1, 0 } } },
     .{ .tall, .{ .{ 0, -1 }, .{ 0, 0 } } },
     .{ .slash, .{ .{ 0, -1 }, .{ 1, 0 } } },
@@ -193,11 +191,11 @@ test "a trail longer than the budget keeps the px nearest the head" {
 test "the sheet draws each 2 px shape's px where covers says, nothing else" {
     const t = std.testing;
     for (covers) |c| {
-        const cell: engine.frame.Cell = @bitCast(particles.shape_cell(c[0], .snow, false));
-        const x0 = @as(usize, cell.tx) * engine.frame.tile_px;
-        const y0 = @as(usize, cell.ty) * engine.frame.tile_px;
+        const cell: engine.layout.Cell = @bitCast(particles.shape_cell(c[0], .snow, false));
+        const x0 = @as(usize, cell.tx) * engine.layout.tile_px;
+        const y0 = @as(usize, cell.ty) * engine.layout.tile_px;
         var lit: usize = 0;
-        for (0..engine.frame.tile_px) |y| for (0..engine.frame.tile_px) |x| {
+        for (0..engine.layout.tile_px) |y| for (0..engine.layout.tile_px) |x| {
             if (art_sheet.pixel(x0 + x, y0 + y) == 0) continue;
             lit += 1;
             const ox: i32 = @intFromFloat(particles.origin[0]);
@@ -229,7 +227,7 @@ test "every neighbor pair gets the shape that draws exactly those two px" {
 test "the sprites: a shape a pair and its glow, the head's star while tracing, gone once faded" {
     const t = std.testing;
     var r = begun(&.{ .{ 0, 0 }, .{ 40, 0 } });
-    var out: [max_sprites]engine.frame.Sprite = undefined;
+    var out: [max_sprites]engine.layout.Sprite = undefined;
     try t.expectEqual(@as(usize, 0), sprites(&r, 1, &out).len);
     // 41 px from 40 back to 0
     const pairs = (41 + 1) / 2;
@@ -250,6 +248,6 @@ test "the most px make no more sprites than the budget" {
     const t = std.testing;
     var r = begun(&.{ .{ 0, 0 }, .{ 37, 300 } });
     while (!r.landed()) r.step();
-    var out: [max_sprites]engine.frame.Sprite = undefined;
+    var out: [max_sprites]engine.layout.Sprite = undefined;
     try t.expectEqual(@as(usize, max_sprites), sprites(&r, 1, &out).len + 2);
 }

@@ -2,12 +2,10 @@
 
 const std = @import("std");
 const types = @import("types.zig");
-const Slots = @import("engine").Slots;
-const vecmath = @import("engine").vecmath;
+const engine = @import("engine");
 
 const Herd = @This();
 
-pub const max = types.max;
 pub const join_px = 160.0;
 pub const circle_px = 40.0;
 pub const placed_px = 10.0;
@@ -27,7 +25,7 @@ const Row = struct {
     lone: bool = false,
 };
 
-slots: Slots(Row, types.max) = .{},
+slots: engine.Slots(Row, types.max) = .{},
 
 pub fn join(h: *Herd, i: usize, lead: usize) void {
     h.slots.add(i);
@@ -84,7 +82,7 @@ pub fn nearest_stray(h: *const Herd, r: anytype, l: usize) ?usize {
     for (h.slots.used()) |row| {
         const j = row.mob;
         if (row.lead != l or !row.stray or !r.alive(j)) continue;
-        const d = vecmath.distance(r.middle(j), r.middle(l));
+        const d = engine.vecmath.distance(r.middle(j), r.middle(l));
         if (d >= near) continue;
         near = d;
         pick = j;
@@ -129,7 +127,7 @@ pub fn spot(h: *const Herd, r: anytype, l: usize, target: @Vector(2, f32)) ?@Vec
         n += 1;
     };
     if (n == 0) return null;
-    const away = vecmath.unit(.{ target[0] - sum[0] / n, target[1] - sum[1] / n });
+    const away = engine.vecmath.unit(.{ target[0] - sum[0] / n, target[1] - sum[1] / n });
     return .{ target[0] + away[0] * circle_px, target[1] + away[1] * circle_px };
 }
 
@@ -139,7 +137,7 @@ pub fn whistle(h: *Herd, r: anytype, l: usize, target: @Vector(2, f32)) bool {
     for (h.slots.used()) |*row| {
         const j = row.mob;
         if (!member(r, row, l) or (r.state[j] != .patrol and r.state[j] != .chase)) continue;
-        const d = vecmath.distance(r.middle(j), target);
+        const d = engine.vecmath.distance(r.middle(j), target);
         if (d >= r.spot_px(j) or d >= near) continue;
         near = d;
         pick = row;
@@ -159,7 +157,7 @@ pub fn scatter_from(h: *Herd, r: anytype, l: usize) void {
         r.state[j] = .patrol;
         row.call = 0;
         row.scatter = scatter_ticks;
-        r.aim[j] = vecmath.unit(m - from);
+        r.aim[j] = engine.vecmath.unit(m - from);
     };
 }
 

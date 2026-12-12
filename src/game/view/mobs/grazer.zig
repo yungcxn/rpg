@@ -5,10 +5,9 @@ const shared = @import("../mobs.zig");
 const art_mobs = @import("../../art/mobs.zig");
 const engine = @import("engine");
 
-const tile_px = engine.frame.tile_px;
 const grazer_center = 8;
 
-pub fn sprite(game: *const Game, i: usize) engine.frame.Sprite {
+pub fn sprite(game: *const Game, i: usize) engine.layout.Sprite {
     const mobs = &game.mobs;
     const pos = mobs.pos[i];
     const me = game.player.feet();
@@ -22,7 +21,7 @@ pub fn sprite(game: *const Game, i: usize) engine.frame.Sprite {
         me[0] + me[2] / 2 < pos[0] + grazer_center;
     const step = game.tick / timings.walk_ticks % art_mobs.walk.len;
     const shiver = game.tick / timings.shiver_ticks % art_mobs.windup.len;
-    var cell: engine.frame.Cell = @bitCast(switch (mobs.state[i]) {
+    var cell: engine.layout.Cell = @bitCast(switch (mobs.state[i]) {
         .patrol, .chase => if (shared.called_lit(mobs, i))
             art_mobs.windup[0]
         else if (mobs.quiet and !mobs.walked[i])
@@ -42,5 +41,11 @@ pub fn sprite(game: *const Game, i: usize) engine.frame.Sprite {
 
     cell.flip = left;
     const width = art_mobs.w;
-    return engine.cell.sprite(pos[0] - (width - 1) * tile_px / 2, pos[1], @bitCast(cell), width, 1);
+    return engine.cell.sprite(
+        pos[0] - (width - 1) * engine.layout.tile_px / 2,
+        pos[1],
+        @bitCast(cell),
+        width,
+        1,
+    );
 }

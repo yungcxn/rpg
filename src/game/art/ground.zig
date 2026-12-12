@@ -3,7 +3,7 @@
 const std = @import("std");
 const engine = @import("engine");
 
-const stamps_file = @import("base/stamps.zig");
+const stamps = @import("base/stamps.zig");
 
 pub const grass = engine.cell.at(1, 0);
 pub const floor = [_]u32{
@@ -70,8 +70,6 @@ pub const sand = [3][3]u32{
     .{ engine.cell.at(5, 2), engine.cell.at(6, 2), engine.cell.at(7, 2) },
 };
 
-pub const Stamp = stamps_file.Stamp;
-pub const stamps = stamps_file.stamps;
 pub const pond_water = struct {
     pub const tx = 10;
     pub const ty_first = 1;

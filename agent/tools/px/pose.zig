@@ -2,10 +2,8 @@
 
 const std = @import("std");
 const bvh = @import("bvh.zig");
-const cli = @import("art").cli;
-const Grid = @import("art").Grid;
 const Ctx = @import("Ctx.zig");
-const overlay = @import("art").blade.overlay;
+const art = @import("art");
 
 // FIXME: the frames joined side by side below are the strip join of compose.zig and
 // tools/art/blade.zig again
@@ -13,9 +11,7 @@ const pose_height = 29;
 
 const default_min_speed = 0.8;
 
-const pose_size = overlay.overlay_px;
-
-const pose_feet = [2]f64{ overlay.overlay_px / 2, overlay.overlay_feet };
+const pose_feet = [2]f64{ art.overlay.px / 2, art.overlay.feet };
 
 fn print_strokes(gpa: std.mem.Allocator, out: *std.Io.Writer, motion: bvh.Motion, min: f64) !void {
     const hand = bvh.find(motion, "RightHand") orelse return error.Usage;
@@ -47,22 +43,22 @@ fn pose(
     facing: bvh.Facing,
     frames: []const usize,
     in_place: bool,
-) !Grid {
+) !art.Grid {
     const last = frames[frames.len - 1];
     const view = try bvh.view_of(gpa, motion, frames[0], last, facing, pose_height, pose_feet);
     try out.print("# source frames", .{});
     for (frames) |source_frame| try out.print(" {d}", .{source_frame});
     try out.print("\n", .{});
-    const w = pose_size * frames.len;
-    const px = try gpa.alloc(u8, w * pose_size);
+    const w = art.overlay.px * frames.len;
+    const px = try gpa.alloc(u8, w * art.overlay.px);
     @memset(px, 0);
-    const frame = try gpa.alloc(u8, pose_size * pose_size);
+    const frame = try gpa.alloc(u8, art.overlay.px * art.overlay.px);
     const screen = try gpa.alloc([3]f64, motion.joints.len);
     const colors: bvh.Colors = .{
-        .left = Grid.glyph_index('b').?,
-        .right = Grid.glyph_index('r').?,
-        .center = Grid.glyph_index('g').?,
-        .hand = Grid.glyph_index('W').?,
+        .left = art.Grid.glyph_index('b').?,
+        .right = art.Grid.glyph_index('r').?,
+        .center = art.Grid.glyph_index('g').?,
+        .hand = art.Grid.glyph_index('W').?,
     };
     const hand = bvh.find(motion, "RightHand");
     const elbow = bvh.find(motion, "RightForeArm");
@@ -71,10 +67,10 @@ fn pose(
         const at = if (in_place) view.anchored(pos[0]) else view;
         for (pos, screen) |joint, *dest| dest.* = bvh.project(at, joint);
         @memset(frame, 0);
-        try bvh.draw(gpa, frame, pose_size, pose_size, motion, screen, colors);
-        for (0..pose_size) |y| {
-            const row = frame[y * pose_size ..][0..pose_size];
-            @memcpy(px[y * w + k * pose_size ..][0..pose_size], row);
+        try bvh.draw(gpa, frame, art.overlay.px, art.overlay.px, motion, screen, colors);
+        for (0..art.overlay.px) |y| {
+            const row = frame[y * art.overlay.px ..][0..art.overlay.px];
+            @memcpy(px[y * w + k * art.overlay.px ..][0..art.overlay.px], row);
         }
         if (hand != null and elbow != null) {
             const hand_pos = screen[hand.?];
@@ -87,7 +83,7 @@ fn pose(
             });
         }
     }
-    return .{ .w = w, .h = pose_size, .px = px };
+    return .{ .w = w, .h = art.overlay.px, .px = px };
 }
 
 pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
@@ -104,7 +100,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
         return;
     }
     if (std.mem.eql(u8, words[1], "strokes")) {
-        const min = if (words.len > 2) try cli.float(f64, words[2]) else default_min_speed;
+        const min = if (words.len > 2) try art.cli.float(f64, words[2]) else default_min_speed;
         return print_strokes(arena, out, motion, min);
     }
     if (words.len < 4) return error.Usage;
@@ -113,12 +109,12 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     const keys = std.mem.eql(u8, words[2], "keys");
     if (keys) {
         var it = std.mem.splitScalar(u8, words[3], ',');
-        while (it.next()) |key| try frames.append(arena, try cli.number(usize, key));
+        while (it.next()) |key| try frames.append(arena, try art.cli.number(usize, key));
     } else {
         if (words.len < 5) return error.Usage;
-        const from = try cli.number(usize, words[2]);
-        const to = try cli.number(usize, words[3]);
-        const count = try cli.number(usize, words[4]);
+        const from = try art.cli.number(usize, words[2]);
+        const to = try art.cli.number(usize, words[3]);
+        const count = try art.cli.number(usize, words[4]);
         if (count == 0 or from > to) return error.Usage;
         for (0..count) |k| {
             const step = if (count == 1) 0 else (to - from) * k / (count - 1);
@@ -131,5 +127,5 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     const sources = frames.items;
     if (!std.sort.isSorted(usize, sources, {}, std.sort.asc(usize))) return error.Usage;
     if (sources[sources.len - 1] >= motion.frames) return error.Usage;
-    try Grid.print(out, try pose(arena, out, motion, facing, sources, in_place));
+    try art.Grid.print(out, try pose(arena, out, motion, facing, sources, in_place));
 }

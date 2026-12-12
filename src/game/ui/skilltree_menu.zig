@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const nodes = @import("../skilltree/nodes.zig");
-const spots_file = @import("../skilltree/spots.zig");
+const spots = @import("../skilltree/spots.zig");
 const Skilltree = @import("../skilltree.zig");
 
 const Menu = @This();
@@ -54,7 +54,7 @@ pub const Events = struct {
 };
 
 pub fn spot_of(node: nodes.Id) [2]f32 {
-    const s = spots_file.spots.get(node);
+    const s = spots.spots.get(node);
     return .{ @floatFromInt(s.x), @floatFromInt(s.y) };
 }
 

@@ -1,8 +1,8 @@
 //! sheet cells of the world: weather, items and objects
 
 const engine = @import("engine");
-
-const Stamp = @import("ground.zig").Stamp;
+const ground = @import("ground.zig");
+const stamps = @import("base/stamps.zig");
 
 pub const weather = struct {
     pub const drop = engine.cell.at(3, 43);
@@ -57,7 +57,7 @@ pub const objects = struct {
     pub const dish = engine.cell.glowing(engine.cell.at(6, 57));
 };
 
-pub const House = struct { stamp: Stamp, door: u8, windows: []const Window };
+pub const House = struct { stamp: stamps.Stamp, door: u8, windows: []const Window };
 pub const Window = struct {
     tx: u8 = 0,
     ty: u8 = 0,

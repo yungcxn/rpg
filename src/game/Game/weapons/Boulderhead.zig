@@ -2,13 +2,9 @@
 
 const std = @import("std");
 const Mobs = @import("../../entities/Mobs.zig");
-const Pool = @import("engine").Pool;
-const vecmath = @import("engine").vecmath;
 const combat = @import("../../fight/combat.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
-const boulderhead = combat.boulderhead;
 const grid = @import("../../world/overworld/grid.zig");
-const Dir = engine.Strip.Dir;
 const Game = @import("../../Game.zig");
 const Hits = @import("../fight/Hits.zig");
 const Knocks = @import("Knocks.zig");
@@ -96,7 +92,7 @@ pub const Roll = struct {
 
 crack: ?Crack = null,
 roll: ?Roll = null,
-spikes: Pool(Spike, max_spikes) = .{},
+spikes: engine.Pool(Spike, max_spikes) = .{},
 
 /// the stone's weight carries the player along a pendulum swing; the crush's first tick shoves
 /// all around its impact outward, the drop's lets the crack run; the crack runs on after the
@@ -120,20 +116,20 @@ pub fn step(game: *Game, box: ?[4]f32) void {
     }
     const b = box orelse return;
     if (game.blade_was_out) return;
-    const impact = vecmath.middle(b);
+    const impact = engine.vecmath.middle(b);
     if (s.motion == .boulderhead_slam) {
         crush(game, impact, s);
         ground_blow(game, impact, crush_clods, Game.leap_shake);
-        game.play_at(.boulderhead_crush_land, impact[0]);
+        game_sound.play_at(game, .boulderhead_crush_land, impact[0]);
     }
     if (p.move == .charged) {
         ground_blow(game, impact, drop_clods, Game.leap_shake_charged);
-        game.play_at(.boulderhead_quake, impact[0]);
+        game_sound.play_at(game, .boulderhead_quake, impact[0]);
     }
     const way = p.dir.ahead();
     if (p.move == .charged and game.skilltree.has_class_art(.boulderhead)) {
         game.boulder.roll = .{ .from = impact, .way = way, .harm = Knocks.slam_harm(s.damage) };
-        game.play_at(.boulderhead_grind, impact[0]);
+        game_sound.play_at(game, .boulderhead_grind, impact[0]);
     }
     if (p.move == .charged) game.boulder.crack = .{
         .at = .{
@@ -158,14 +154,14 @@ pub fn knock_way(game: *const Game, i: usize, from: @Vector(2, f32)) @Vector(2, 
         const side = swing_side(p.dir, p.spec().motion);
         const ahead = p.dir.ahead();
         const k = boulderhead.knock_ahead;
-        return vecmath.unit_or(.{ side[0] + ahead[0] * k, side[1] + ahead[1] * k }, ahead);
+        return engine.vecmath.unit_or(.{ side[0] + ahead[0] * k, side[1] + ahead[1] * k }, ahead);
     }
     const m = game.mobs.middle(i);
-    return vecmath.unit_or(m - from, p.dir.ahead());
+    return engine.vecmath.unit_or(m - from, p.dir.ahead());
 }
 
 // the way a pendulum swing runs: the forehand toward the player's left, the back swing right
-fn swing_side(d: Dir, motion: combat.Motion) @Vector(2, f32) {
+fn swing_side(d: engine.Strip.Dir, motion: combat.Motion) @Vector(2, f32) {
     const f = d.ahead();
     const sign: f32 = if (motion == .boulderhead_back) -1 else 1;
     return .{ f[1] * sign, -f[0] * sign };
@@ -181,7 +177,7 @@ fn crush(game: *Game, at: @Vector(2, f32), s: combat.Spec) void {
         const off = m - at;
         const radius = boulderhead.crush_radius;
         if (@reduce(.Add, off * off) > radius * radius) continue;
-        const away = vecmath.unit_or(off, ahead);
+        const away = engine.vecmath.unit_or(off, ahead);
         Knocks.hurl(game, i, away, boulderhead.crush_knock, Knocks.slam_harm(s.damage));
     }
 }
@@ -192,13 +188,14 @@ const toppling: Fatigue.Blow = .{ .way = .in, .heavy = true };
 // spots; the rising spikes strike, the crack ends once its last ones are up
 fn run_crack(game: *Game) void {
     const c = &(game.boulder.crack orelse return);
-    defer game.boulder.crack = if (c.run >= boulderhead.crack_px and c.tail == 0) null else c.*;
+    defer game.boulder.crack = if (c.run >= boulderhead.crack_px and c.tail ==
+        0) null else c.*;
     if (c.run >= boulderhead.crack_px) {
         c.tail -|= 1;
     } else {
         const next = @min(c.run + boulderhead.crack_speed, boulderhead.crack_px);
         const front = @Vector(2, f32){ c.at[0] + c.way[0] * next, c.at[1] + c.way[1] * next };
-        if (grid.first_solid_in(&game.solid, .{ front[0] - 1, front[1] - 1, 2, 2 }) != null) {
+        if (grid.Tiles.first_solid_in(&game.solid, .{ front[0] - 1, front[1] - 1, 2, 2 }) != null) {
             c.run = boulderhead.crack_px;
         } else {
             lay_crack(game, c.*, next);
@@ -222,12 +219,15 @@ fn spike_strike(game: *Game, c: *Crack, s: Spike) void {
         const topple = @max(c.poise, r.poise[i], holds);
         _ = Hits.hit_mob_plain(game, i, toppling, honed, c.gain, topple, s.at, sound);
     }
-    if (!c.dummy and vecmath.overlaps(box, Dummy.body(game.overworld.dummy))) {
+    if (!c.dummy and engine.vecmath.overlaps(box, Dummy.body(game.overworld.dummy))) {
         c.dummy = true;
         Hits.hit_dummy(game, if (c.way[0] < 0) -1 else 1, honed, c.gain);
     }
     for (game.overworld.obj_pos, 0..) |o, i| {
-        if (game.progress.gone.isSet(i) or !vecmath.overlaps(box, Hits.object_box(o))) continue;
+        if (game.progress.gone.isSet(i) or !engine.vecmath.overlaps(
+            box,
+            Hits.object_box(o),
+        )) continue;
         _ = Hits.hit_object(game, i);
     }
 }
@@ -239,12 +239,16 @@ fn raise_spikes(game: *Game, c: Crack, to: f32) void {
     const across = @Vector(2, f32){ -c.way[1], c.way[0] };
     var k: u32 = 0;
     while (true) : (k += 1) {
-        const d = boulderhead.spike_first + @as(f32, @floatFromInt(k)) * boulderhead.spike_every;
+        const d = boulderhead.spike_first + @as(
+            f32,
+            @floatFromInt(k),
+        ) * boulderhead.spike_every;
         if (d > to) break;
         if (d <= c.run) continue;
-        game.play_at(.boulderhead_spike, c.at[0] + c.way[0] * d);
+        game_sound.play_at(game, .boulderhead_spike, c.at[0] + c.way[0] * d);
         const third = boulderhead.crack_px / 3;
-        const size: u2 = if (d < third) 0 else if (d < boulderhead.crack_px * 2 / 3) 1 else 2;
+        const size: u2 = if (d < third) 0 else if (d < boulderhead.crack_px * 2 /
+            3) 1 else 2;
         const on = @Vector(2, f32){ c.at[0] + c.way[0] * d, c.at[1] + c.way[1] * d };
         if (k % 3 == 2) {
             for ([_]f32{ -1, 1 }) |side| {
@@ -290,7 +294,7 @@ fn age_spikes(game: *Game) void {
     }
 }
 
-fn rubble(level: u2) @import("../../fx/particles.zig").Kind {
+fn rubble(level: u2) particle_kinds.Kind {
     return switch (level) {
         0 => .clod,
         1 => .shard,
@@ -311,7 +315,7 @@ fn roll_on(game: *Game) void {
     defer game.boulder.roll = if (r.back and r.out <= 0) null else r.*;
     if (r.back) {
         r.out = @max(0, r.out - boulderhead.reel_speed);
-        if (r.out == 0) game.play_at(.boulderhead_clink, r.from[0]);
+        if (r.out == 0) game_sound.play_at(game, .boulderhead_clink, r.from[0]);
         return;
     }
     const next = r.out + boulderhead.roll_speed;
@@ -319,10 +323,13 @@ fn roll_on(game: *Game) void {
         r.from[0] + r.way[0] * (next + boulderhead.roll_reach),
         r.from[1] + r.way[1] * (next + boulderhead.roll_reach),
     };
-    const walled = grid.first_solid_in(&game.solid, .{ ahead[0] - 1, ahead[1] - 1, 2, 2 }) != null;
+    const walled = grid.Tiles.first_solid_in(
+        &game.solid,
+        .{ ahead[0] - 1, ahead[1] - 1, 2, 2 },
+    ) != null;
     if (walled or next > boulderhead.crack_px) {
         r.back = true;
-        game.play_at(.boulderhead_reel, r.at()[0]);
+        game_sound.play_at(game, .boulderhead_reel, r.at()[0]);
         return;
     }
     r.out = next;
@@ -342,7 +349,13 @@ fn roll_on(game: *Game) void {
             across[0] * side + r.way[0] * lean,
             across[1] * side + r.way[1] * lean,
         };
-        Knocks.hurl(game, i, vecmath.unit_or(aside, across), boulderhead.roll_knock, r.harm);
+        Knocks.hurl(
+            game,
+            i,
+            engine.vecmath.unit_or(aside, across),
+            boulderhead.roll_knock,
+            r.harm,
+        );
     }
 }
 
@@ -385,6 +398,9 @@ const overworld = @import("../../world/overworld.zig");
 const util = @import("../test_util.zig");
 const engine = @import("engine");
 const recipes = @import("recipes");
+const boulderhead = @import("../../fight/weapons/boulderhead.zig");
+const game_sound = @import("../sound.zig");
+const particle_kinds = @import("../../fx/particles/kinds.zig");
 
 // Boulderhead in hand on open ground, mob 0 `dx` px right of the player, facing left at it
 fn boulderhead_at(g: *Game, dx: f32) void {
@@ -402,17 +418,17 @@ fn run(g: *Game, ticks: usize) void {
 // a wall tile `tiles` tiles from mob 0's middle along `way`
 fn wall_by(g: *Game, way: @Vector(2, f32), tiles: f32) void {
     const m = g.mobs.middle(0);
-    const px = tiles * engine.frame.tile_px;
+    const px = tiles * engine.layout.tile_px;
     g.solid[overworld.tile_index(.{ m[0] + way[0] * px, m[1] + way[1] * px })] = true;
 }
 
 // a row of wall tiles just above mob 0's base, the gap under a tile
 fn wall_above(g: *Game) void {
     const b = g.mobs.base_of(0);
-    const row = @floor(b[1] / engine.frame.tile_px) - 1;
+    const row = @floor(b[1] / engine.layout.tile_px) - 1;
     for ([_]f32{ -1, 0, 1, 2 }) |k| {
-        const x = b[0] + k * engine.frame.tile_px;
-        g.solid[overworld.tile_index(.{ x, row * engine.frame.tile_px })] = true;
+        const x = b[0] + k * engine.layout.tile_px;
+        g.solid[overworld.tile_index(.{ x, row * engine.layout.tile_px })] = true;
     }
 }
 
@@ -556,7 +572,9 @@ test "boulderhead: the drop raises spikes along the crack from short of the ston
     };
     try t.expect(up >= 9);
     const s = combat.spec(.boulderhead, .charged);
-    try t.expect(nearest < s.reach - boulderhead.crack_back + boulderhead.spike_first + 1);
+    try t.expect(
+        nearest < s.reach - boulderhead.crack_back + boulderhead.spike_first + 1,
+    );
     run(&g, spike_life + 1);
     for (g.boulder.spikes.items) |sp| try t.expect(!sp.up());
 }

@@ -1,36 +1,34 @@
 //! the Well Chain's three heads: bucket hook, grapnel, crane magnet; smears and hits
 
 const std = @import("std");
-const Color = @import("palette").Color;
 const paint = @import("paint.zig");
 const Pen = @import("Pen.zig");
-const Look = paint.Look;
-const Shade = paint.Shade;
-const levels = paint.levels;
-const sq = paint.sq;
-const fl = paint.fl;
-const hash = paint.hash;
+const palette = @import("palette");
+const blade_room = @import("blade_room");
 
-pub const looks = [levels]Look{ wellchain_look(0), wellchain_look(1), wellchain_look(2) };
+pub const looks = [paint.levels]paint.Look{
+    wellchain_look(0),
+    wellchain_look(1),
+    wellchain_look(2),
+};
 
 // Well Chain (kb/design/weapons.txt blade levels, the four): only the head
 // at the chain's end is drawn here, `wellchain_len` out from the hand along the frame's angle; the
 // links run live from the hand to it (view/fight/wellchain.zig). 1 the well's plain iron J hook,
 // 2 the bucket's hoop hammered into a grapnel, rust bright at the barbs, 3 an old world crane
 // magnet, a red painted horseshoe whose poles hum bright
-const wellchain_len = @import("blade_room").wellchain_len;
 
 // u past the chain's end the longest head reaches: no spec length ever stretches a head
 const wellchain_head = 8;
 
-fn wellchain_look(comptime level: u2) Look {
+fn wellchain_look(comptime level: u2) paint.Look {
     return .{
         .blade = switch (level) {
             0 => bucket_hook,
             1 => grapnel,
             else => crane_magnet,
         },
-        .start = wellchain_len + wellchain_head,
+        .start = blade_room.wellchain_len + wellchain_head,
         .smear = switch (level) {
             0 => smear_drops,
             1 => smear_rust,
@@ -40,29 +38,29 @@ fn wellchain_look(comptime level: u2) Look {
     };
 }
 
-fn bucket_hook(uu: f32, v: f32, _: Shade) Color {
-    const h = uu - wellchain_len;
+fn bucket_hook(uu: f32, v: f32, _: paint.Shade) palette.Color {
+    const h = uu - blade_room.wellchain_len;
     if (h >= -0.5 and h < 3 and @abs(v) < 0.6) return .blue;
-    const d = @sqrt(sq(h - 4) + sq(v - 1.6));
+    const d = @sqrt(paint.sq(h - 4) + paint.sq(v - 1.6));
     if (d <= 0.9 or d >= 2.2 or (h <= 4 and v <= 1.6)) return .clear;
     if (h < 3.4 and v > 2.4) return .snow;
     return if (v < 1.6) .sky else .blue;
 }
 
-fn grapnel(uu: f32, v: f32, _: Shade) Color {
-    const h = uu - wellchain_len;
+fn grapnel(uu: f32, v: f32, _: paint.Shade) palette.Color {
+    const h = uu - blade_room.wellchain_len;
     if (h >= -0.5 and h < 7.5 and @abs(v) < 0.6) {
-        return if (h > 6.5) .snow else if (fl(h) == 1) .orange else .rust;
+        return if (h > 6.5) .snow else if (paint.fl(h) == 1) .orange else .rust;
     }
     // the arms bent back from the crown like an anchor's, the barbs bright
-    const d = @sqrt(sq(h - 3.2) + sq(v));
+    const d = @sqrt(paint.sq(h - 3.2) + paint.sq(v));
     if (d <= 2.8 or d >= 4.0 or h <= 2.9) return .clear;
     if (h < 4.2 and @abs(v) > 2.6) return .snow;
     return if (h > 6) .orange else .rust;
 }
 
-fn crane_magnet(uu: f32, v: f32, c: Shade) Color {
-    const h = uu - wellchain_len;
+fn crane_magnet(uu: f32, v: f32, c: paint.Shade) palette.Color {
+    const h = uu - blade_room.wellchain_len;
     if (h >= -0.5 and h < 1.2 and @abs(v) < 0.7) return .navy;
     const du = h - 4.2;
     const lit_side = (v < 0) == c.lit;
@@ -78,10 +76,10 @@ fn crane_magnet(uu: f32, v: f32, c: Shade) Color {
 }
 
 // 1: the wet chain flings well water off its arc, the tail breaking into drops
-fn smear_drops(t: f32, d: f32, _: f32, x: i32, yy: i32) Color {
+fn smear_drops(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
     const thick = 0.6 + 2.6 * std.math.pow(f32, t, 1.2);
     if ((d > -4 and d < -0.5 and t > 0.3) or (t < 0.5 and d > -0.5 and d < thick)) {
-        if (hash(x, @divFloor(yy, 2)) % 7 == 0) return if (@mod(yy, 2) == 0) .snow else .sky;
+        if (paint.hash(x, @divFloor(yy, 2)) % 7 == 0) return if (@mod(yy, 2) == 0) .snow else .sky;
         return .clear;
     }
     if (d < -0.5 or d > thick) return .clear;
@@ -91,10 +89,13 @@ fn smear_drops(t: f32, d: f32, _: f32, x: i32, yy: i32) Color {
 }
 
 // 2: the grapnel cuts a rust crescent at full reach
-fn smear_rust(t: f32, d: f32, _: f32, x: i32, yy: i32) Color {
+fn smear_rust(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
     const thick = 0.8 + 4.2 * std.math.pow(f32, t, 1.2);
     if (d < -0.4 or d > thick) return .clear;
-    if (t < 0.4) return if (hash(@divFloor(x, 2), @divFloor(yy, 2)) % 3 == 0) .rust else .clear;
+    if (t < 0.4) return if (paint.hash(
+        @divFloor(x, 2),
+        @divFloor(yy, 2),
+    ) % 3 == 0) .rust else .clear;
     if (d < 0.8) return .snow;
     if (d < 2.2) return .orange;
     if (d < 3.6) return .rust;
@@ -103,13 +104,13 @@ fn smear_rust(t: f32, d: f32, _: f32, x: i32, yy: i32) Color {
 
 // 3: the magnet drags iron filings along its arc: a lit rim, a thick band of 2 px clumps that
 // thins to loose clumps at the tail, one dashed field line outside the rim
-fn smear_filings(t: f32, d: f32, len: f32, x: i32, yy: i32) Color {
+fn smear_filings(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     if (t < 0.15) return .clear;
     if (@abs(d + 2) < 0.55 and t > 0.4 and @mod(len, 6) < 3.5) return .sky;
     const thick = 1.5 + 4.5 * std.math.pow(f32, t, 1.1);
     if (d < -0.4 or d > thick) return .clear;
     if (d < 1 and t > 0.35) return .snow;
-    const hs = hash(@divFloor(x, 2), @divFloor(yy, 2));
+    const hs = paint.hash(@divFloor(x, 2), @divFloor(yy, 2));
     if (t < 0.45 and hs % 3 != 0) return .clear;
     return switch (hs % 4) {
         0 => .navy,
@@ -143,7 +144,7 @@ fn clank(p: Pen, k: u2) void {
 
 // Well Chain 2: the grapnel's three claw rakes and rust flakes
 fn rakes(p: Pen, k: u2) void {
-    const colors = [3]Color{ .snow, .orange, .rust };
+    const colors = [3]palette.Color{ .snow, .orange, .rust };
     const reach: i32 = if (k == 2) 3 else 4;
     const short: i32 = @intFromBool(k == 2);
     for (0..3) |j| {

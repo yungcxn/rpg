@@ -6,7 +6,7 @@ const Rig = @import("Rig.zig");
 
 pub const ground: f64 = Canvas.ground_y;
 
-pub fn f(v: anytype) f64 {
+pub fn float(v: anytype) f64 {
     return @floatFromInt(v);
 }
 
@@ -17,7 +17,7 @@ pub fn noise(a: usize, b: usize) f64 {
     h ^= h >> 13;
     h *%= 0x5bd1e995;
     h ^= h >> 15;
-    return f(h & 0xffff) / 65536.0;
+    return float(h & 0xffff) / 65536.0;
 }
 
 pub fn put(c: Canvas, x: f64, y: f64, g: u8) void {
@@ -57,8 +57,8 @@ pub fn body(c: Canvas, rig: Rig, frame: usize, cx: f64, gy: f64, tint: ?Tint) vo
     const oy = @round(gy - rig.spec.ground);
     for (rows, 0..) |row, j| for (row, 0..) |g, i| {
         if (g == '.' or g == '?') continue;
-        const x = ox + f(i);
-        const y = oy + f(j);
+        const x = ox + float(i);
+        const y = oy + float(j);
         if (tint) |t| {
             if (g != 'k' and std.math.hypot(x - t.x, y - t.y) <= t.radius) {
                 c.put(x, y, if (t.solid) |s| s else t.ramp[@min(3, rank(g) -| 1 + t.shift)]);
@@ -75,8 +75,8 @@ pub fn ghost(c: Canvas, rig: Rig, frame: usize, cx: f64, gy: f64, g: u8, keep: f
     const oy = @round(gy - rig.spec.ground);
     for (rows, 0..) |row, j| for (row, 0..) |src, i| {
         if (src == '.' or src == '?') continue;
-        const x = ox + f(i);
-        const y = oy + f(j);
+        const x = ox + float(i);
+        const y = oy + float(j);
         if (keep < 1 and !Canvas.keep_at(x, y, keep)) continue;
         c.put(x, y, g);
     };
@@ -103,15 +103,15 @@ pub fn loop(c: Canvas, cx: f64, cy: f64, rx: f64, ry: f64, g: u8, gaps: usize, t
     const steps: usize = @max(16, @as(usize, @intFromFloat(@trunc((rx + ry) * 4))));
     for (0..steps) |s| {
         if (gaps > 0 and (s * gaps * 2 / steps) % 2 == 1) continue;
-        const a = f(s) / f(steps) * std.math.tau + turn;
+        const a = float(s) / float(steps) * std.math.tau + turn;
         c.put(cx + @cos(a) * rx, cy + @sin(a) * ry, g);
     }
 }
 
 pub fn orb(c: Canvas, x: f64, y: f64, r: f64, ramp: []const u8, lead: f64) void {
-    const n = f(ramp.len);
+    const n = float(ramp.len);
     for (ramp, 0..) |g, i| {
-        const t = f(i) / n;
+        const t = float(i) / n;
         c.disc(x + lead * t, y, r * (1 - t), g, 1.0);
     }
 }
@@ -135,7 +135,7 @@ pub fn ray(c: Canvas, x: f64, y: f64, a: f64, len: f64, glyphs: []const u8) void
     while (d <= len) : (d += 0.5) {
         const i: usize = @min(
             glyphs.len - 1,
-            @as(usize, @intFromFloat(@trunc(d / (len + 0.01) * f(glyphs.len)))),
+            @as(usize, @intFromFloat(@trunc(d / (len + 0.01) * float(glyphs.len)))),
         );
         c.put(x + @cos(a) * d, y + @sin(a) * d, glyphs[i]);
     }
@@ -161,12 +161,12 @@ pub fn twinkle(c: Canvas, x: f64, y: f64, g: u8) void {
 }
 
 pub fn stamp(c: Canvas, rows: []const []const u8, x: f64, y: f64, keep: f64) void {
-    const h = f(rows.len);
-    const w = f(rows[0].len);
+    const h = float(rows.len);
+    const w = float(rows[0].len);
     for (rows, 0..) |row, j| for (row, 0..) |g, i| {
         if (g == '.') continue;
-        const px = @round(x - w / 2) + f(i);
-        const py = @round(y - h / 2) + f(j);
+        const px = @round(x - w / 2) + float(i);
+        const py = @round(y - h / 2) + float(j);
         if (keep < 1 and !Canvas.keep_at(px, py, keep)) continue;
         c.put(px, py, g);
     };
@@ -189,7 +189,7 @@ pub fn converge(
         const age = shifted % life;
         const round = shifted / life;
         const a = noise(p + seed * 31, round) * std.math.tau;
-        const r = r0 * (1 - f(age) / f(life)) + 1;
+        const r = r0 * (1 - float(age) / float(life)) + 1;
         const px = x + @cos(a) * r;
         const py = y + @sin(a) * r * 0.8;
         const g = glyphs[(p + round) % glyphs.len];
@@ -215,11 +215,15 @@ pub fn shade(c: Canvas, cx: f64, gy: f64, half: f64) void {
 }
 
 pub fn stamp_solid(c: Canvas, rows: []const []const u8, x: f64, y: f64, g: u8) void {
-    const h = f(rows.len);
-    const w = f(rows[0].len);
+    const h = float(rows.len);
+    const w = float(rows[0].len);
     for (rows, 0..) |row, j| for (row, 0..) |src, i| {
         if (src == '.') continue;
-        c.put(@round(x - w / 2) + f(i), @round(y - h / 2) + f(j), if (src == 'k') 'k' else g);
+        c.put(
+            @round(x - w / 2) + float(i),
+            @round(y - h / 2) + float(j),
+            if (src == 'k') 'k' else g,
+        );
     };
 }
 
@@ -262,8 +266,8 @@ pub fn aura(
             }
         }
         if (near > rings) continue;
-        const x = ox + f(i);
-        const y = oy + f(j);
+        const x = ox + float(i);
+        const y = oy + float(j);
         if (y > gy) continue;
         const flick = noise(@intCast(ii * 7 + jj), t / 2) < keep;
         if (!flick) continue;
@@ -280,10 +284,10 @@ pub fn aura(
         const len = @round(flame * (0.35 + 0.65 * noise(ii + 3, t / 2 + ii)));
         var d: f64 = 1;
         while (d <= len) : (d += 1) {
-            const sway = @round(@sin(f(t) * 0.7 + f(ii) + d * 0.5) * d * 0.15);
+            const sway = @round(@sin(float(t) * 0.7 + float(ii) + d * 0.5) * d * 0.15);
             c.put(
-                ox + f(ii) + sway,
-                oy + f(tj) - d - 1,
+                ox + float(ii) + sway,
+                oy + float(tj) - d - 1,
                 if (d > len * 0.6) glyphs[2] else glyphs[1],
             );
         }

@@ -8,7 +8,7 @@ const particles = @import("../../fx/particles.zig");
 const Game = @import("../../Game.zig");
 const Sorted = @import("../Sorted.zig");
 const engine = @import("engine");
-const Thunder = Game.Thunder;
+const Thunder = @import("../../Game/scrolls/Thunder.zig");
 
 const ring_dots = 24;
 pub const max_sprites = (Thunder.max + 1) * ring_dots;
@@ -24,7 +24,12 @@ pub fn add(sorted: *Sorted, game: *const Game) void {
         const beat: u32 = if (s.left > Thunder.delay / 2) flicker_ticks else 1;
         ring(sorted, s.at, r * (tight + (1 - tight) * closing), lit_at(game.tick, beat));
     }
-    if (Thunder.marker(game)) |m| ring(sorted, m.at, m.radius, lit_at(game.tick, flicker_ticks));
+    if (Thunder.marker(game)) |m| ring(
+        sorted,
+        m.at,
+        m.radius,
+        lit_at(game.tick, flicker_ticks),
+    );
 }
 
 fn lit_at(tick: u32, beat: u32) palette.Color {

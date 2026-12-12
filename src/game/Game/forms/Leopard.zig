@@ -5,6 +5,7 @@ const lighting = @import("../../world/lighting.zig");
 const Bound = @import("../../player/Bound.zig");
 const Particles = @import("../world/Particles.zig");
 const engine = @import("engine");
+const terrain = @import("../../world/overworld/terrain.zig");
 
 // the eyes' light: sand, small, at the head (cell row 19 of 48 is 28 px over the feet)
 const eyes_up = 28;
@@ -24,12 +25,12 @@ pub fn step(game: *Game) void {
     }
 }
 
-pub fn light(game: *const Game, me: engine.frame.Sprite) ?engine.frame.Light {
+pub fn light(game: *const Game, me: engine.layout.Sprite) ?engine.layout.Light {
     const p = &game.player;
     if (p.form != .leopard or p.mode == .morph) return null;
     return .{
-        .x = me.x + engine.frame.tile_px / 2,
-        .y = overworld.bottom(me) - 1,
+        .x = me.x + engine.layout.tile_px / 2,
+        .y = engine.cull.bottom(me) - 1,
         .radius = eyes_radius,
         .color = lighting.by_night(eyes_color, game.hour()),
         .height = eyes_up,

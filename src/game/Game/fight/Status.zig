@@ -5,7 +5,6 @@
 const std = @import("std");
 const Mobs = @import("../../entities/Mobs.zig");
 const status = @import("../../fight/status.zig");
-const mobs_max = Mobs.max;
 
 const Status = @This();
 const Slow = @import("Status/slow.zig");
@@ -13,13 +12,11 @@ const Poison = @import("Status/poison.zig");
 const Burn = @import("Status/burn.zig");
 const Charge = @import("Status/charge.zig");
 const Stun = @import("Status/stun.zig");
-pub const zap_reach = Charge.reach;
-
-pub const Kind = status.Kind;
-pub const Affinity = status.Affinity;
+const mob_types = @import("../../entities/mobs/types.zig");
+const mob_kinds = @import("../../entities/mobs/kinds.zig");
 
 pub const Rule = struct { max: u3, ticks: u16 };
-pub const rules = std.EnumArray(Kind, Rule).init(.{
+pub const rules = std.EnumArray(status.Kind, Rule).init(.{
     .slow = .{ .max = 2, .ticks = 3 * 60 },
     .mend = .{ .max = 6, .ticks = 60 },
     .annoying = .{ .max = 3, .ticks = 3 * 60 },
@@ -56,18 +53,18 @@ pub const Carrier = enum(u8) {
 
 const Entry = struct {
     carrier: Carrier = .player,
-    kind: Kind = .slow,
+    kind: status.Kind = .slow,
     stacks: u3 = 0,
     timers: [max_stacks]u16 = @splat(0),
 };
 
 /// a carrier index: the player, then each mob
-pub const carriers = mobs_max + 1;
+pub const carriers = mob_types.max + 1;
 
-pub const capacity = (mobs_max + 1) * std.enums.values(Kind).len;
+pub const capacity = (mob_types.max + 1) * std.enums.values(status.Kind).len;
 
 /// stacks that ran out on a tick
-pub const Drop = struct { carrier: Carrier, kind: Kind, n: u3 };
+pub const Drop = struct { carrier: Carrier, kind: status.Kind, n: u3 };
 
 entries: [capacity]Entry = @splat(.{}),
 slow: Slow = .{},
@@ -77,18 +74,18 @@ charge: Charge = .{},
 stuns: Stun = .{},
 
 /// a mob kind's standing against a status (its kind row)
-pub fn affinity(k: Mobs.Kind, kind: Kind) Affinity {
-    return Mobs.kinds.get(k).resist.get(kind);
+pub fn affinity(k: mob_types.Kind, kind: status.Kind) status.Affinity {
+    return mob_kinds.table.get(k).resist.get(kind);
 }
 
 /// the stacks a mob of kind `k` may take: none immune, one more weak
-pub fn max_for(k: Mobs.Kind, kind: Kind) u3 {
+pub fn max_for(k: mob_types.Kind, kind: status.Kind) u3 {
     return max_of(k, kind, rules.get(kind).max);
 }
 
 /// the stacks a mob of kind `k` may take where a source allows `max` (the moon sword's
 /// level 1 mist one)
-pub fn max_of(k: Mobs.Kind, kind: Kind, max: u3) u3 {
+pub fn max_of(k: mob_types.Kind, kind: status.Kind, max: u3) u3 {
     return switch (affinity(k, kind)) {
         .immune => 0,
         .normal => max,
@@ -103,21 +100,21 @@ pub fn acts(s: *Status, c: Carrier) bool {
     return s.slow.acts(@backingInt(c), s.pace(c));
 }
 
-fn find(s: *const Status, c: Carrier, kind: Kind) ?usize {
+fn find(s: *const Status, c: Carrier, kind: status.Kind) ?usize {
     for (s.entries, 0..) |e, k| if (e.stacks > 0 and e.carrier == c and e.kind == kind) {
         return k;
     };
     return null;
 }
 
-pub fn stacks(s: *const Status, c: Carrier, kind: Kind) u3 {
+pub fn stacks(s: *const Status, c: Carrier, kind: status.Kind) u3 {
     const k = s.find(c, kind) orelse return 0;
     return s.entries[k].stacks;
 }
 
 /// mob i takes `count` stacks of `kind` up to `most`, each lasting the rule's ticks; false when
 /// it can carry none (a status weapon's hit is this call)
-pub fn inflict(s: *Status, i: usize, kind: Kind, most: u3, count: usize) bool {
+pub fn inflict(s: *Status, i: usize, kind: status.Kind, most: u3, count: usize) bool {
     if (most == 0) return false;
     for (0..count) |_| s.add(.mob(i), kind, rules.get(kind).ticks, most);
     return true;
@@ -125,7 +122,7 @@ pub fn inflict(s: *Status, i: usize, kind: Kind, most: u3, count: usize) bool {
 
 /// a stack of `ticks`, up to `max` (the rule's, one more on a weak mob): past it the stack
 /// nearest its end starts over
-pub fn add(s: *Status, c: Carrier, kind: Kind, ticks: u16, max: u3) void {
+pub fn add(s: *Status, c: Carrier, kind: status.Kind, ticks: u16, max: u3) void {
     if (max == 0 or ticks == 0) return;
     const k = s.find(c, kind) orelse for (s.entries, 0..) |e, free| {
         if (e.stacks == 0) {
@@ -265,10 +262,10 @@ test "carriers and kinds keep apart; a cleared carrier keeps nothing; immune tak
 
 test "the table holds every kind on every carrier at once" {
     var s: Status = .{};
-    for (0..mobs_max + 1) |c| for (std.enums.values(Kind)) |kind| {
+    for (0..mob_types.max + 1) |c| for (std.enums.values(status.Kind)) |kind| {
         s.add(@fromBackingInt(@intCast(c)), kind, 9, rules.get(kind).max);
     };
-    for (0..mobs_max + 1) |c| for (std.enums.values(Kind)) |kind| {
+    for (0..mob_types.max + 1) |c| for (std.enums.values(status.Kind)) |kind| {
         try t.expectEqual(1, s.stacks(@fromBackingInt(@intCast(c)), kind));
     };
 }

@@ -1,15 +1,13 @@
 //! chip recipes of the moon sword: a broad stone blade, a cold chime, a sleepy mist
 
-const recipe = @import("../parts.zig");
+const synth = @import("synth");
+const parts = @import("../parts.zig");
 
-const Seg = recipe.Seg;
-const e6 = recipe.e6;
-const a5 = recipe.a5;
 // a minor third under a5: the mist's drowsy dip
 const f_sharp5 = 740.0;
 
 // the broad stone drawn slowly through the air, then the lit limb's cold chime
-pub const moon_swing: []const Seg = &.{
+pub const moon_swing: []const synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.1,
@@ -24,7 +22,7 @@ pub const moon_swing: []const Seg = &.{
 };
 
 // the long lunge: the back foot plants, the coil, the drive, the chime
-pub const moon_lunge: []const Seg = &.{
+pub const moon_lunge: []const synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.06, .freq = 130, .freq_end = 80, .vol = 0.22, .detune = 20 },
     .{
         .wave = .noise,
@@ -49,7 +47,7 @@ pub const moon_lunge: []const Seg = &.{
 };
 
 // stone on metal: a crack, the blade's weight, grit falling, a low cold ring
-pub const moon_hit: []const Seg = &.{
+pub const moon_hit: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.025, .freq = 6000, .freq_end = 2500, .vol = 0.3, .soft = 0.6 },
     .{ .wave = .triangle, .dur = 0.09, .freq = 120, .freq_end = 60, .vol = 0.4, .detune = 30 },
     .{ .wave = .noise, .dur = 0.1, .freq = 2200, .freq_end = 600, .vol = 0.12, .soft = 0.35 },
@@ -65,7 +63,7 @@ pub const moon_hit: []const Seg = &.{
 };
 
 // a blow a guard turns: the stone glances off, glassier and lower than the steel's clink
-pub const moon_clink: []const Seg = &.{
+pub const moon_clink: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.015, .freq = 9000, .vol = 0.15, .soft = 0.6 },
     .{
         .wave = .pulse,
@@ -82,7 +80,7 @@ pub const moon_clink: []const Seg = &.{
 
 // the mist settles on a mob and slows it: a cold hiss swelling and sinking into a
 // drowsy falling third (purple: sleep)
-pub const mist_hiss: []const Seg = &.{
+pub const mist_hiss: []const synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.08,
@@ -96,7 +94,7 @@ pub const mist_hiss: []const Seg = &.{
     .{
         .wave = .triangle,
         .dur = 0.14,
-        .freq = a5,
+        .freq = parts.a5,
         .freq_end = f_sharp5,
         .vol = 0.05,
         .vibrato_hz = 5,
@@ -105,7 +103,7 @@ pub const mist_hiss: []const Seg = &.{
 };
 
 // the level 3 crescent leaves the blade: a snap, the crescent opening, its slow glide away
-pub const moon_shot: []const Seg = &.{
+pub const moon_shot: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.03, .freq = 10000, .vol = 0.18, .soft = 0.7 },
     .{
         .wave = .pulse,
@@ -130,19 +128,19 @@ pub const moon_shot: []const Seg = &.{
 };
 
 // the crescent passes through a body: a cut, a thud, the mist's hiss behind it
-pub const moon_shot_hit: []const Seg = &.{
+pub const moon_shot_hit: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.03, .freq = 7000, .freq_end = 3000, .vol = 0.22, .soft = 0.6 },
     .{ .wave = .triangle, .dur = 0.07, .freq = 200, .freq_end = 90, .vol = 0.3, .detune = 25 },
     .{ .wave = .noise, .dur = 0.18, .freq = 7000, .freq_end = 2500, .vol = 0.09, .soft = 0.5 },
 };
 
-fn chime(comptime dur: f32, comptime vol: f32) Seg {
+fn chime(comptime dur: f32, comptime vol: f32) synth.Segment {
     return .{
         .wave = .pulse,
         .duty = 0.125,
         .dur = dur,
-        .freq = e6,
-        .freq_end = e6 * 0.95,
+        .freq = parts.e6,
+        .freq_end = parts.e6 * 0.95,
         .vol = vol,
         .vibrato_hz = 6,
         .vibrato = 0.01,

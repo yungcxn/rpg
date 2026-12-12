@@ -1,17 +1,14 @@
 //! Hedgecutter, the plain sword: the moves every class starts from
 
 const combat = @import("../combat.zig");
-const Table = combat.Table;
-const unreleased = combat.unreleased;
-const moves_of = combat.moves_of;
-const flurry_stamina = combat.dreck.flurry_stamina;
-const howl = combat.wolf.howl;
-const charge_max = combat.charge_max;
+const wolf = @import("../forms/wolf.zig");
+const dreck = @import("dreck.zig");
+const branch_moves = @import("../branch_moves.zig");
 
 // the plain sword (Hedgecutter): damage, poise and motions every class starts from.
 // lights chip 1 poise, heavies 4, the charged swing 8; a heavy chains into the second heavy
 // and back
-pub const moves = Table.init(.{
+pub const moves = combat.Table.init(.{
     .light1 = .{
         .windup = 5,
         .active = 6,
@@ -102,7 +99,7 @@ pub const moves = Table.init(.{
         .cancel_from = 26,
     },
     // held attack: the stance while it charges; it ends by release (`charge_full`)
-    .charge = .{ .windup = charge_max, .active = 0, .recover = 0, .motion = .chop },
+    .charge = .{ .windup = combat.charge_max, .active = 0, .recover = 0, .motion = .chop },
     .charged = .{
         .windup = 14,
         .active = 8,
@@ -160,7 +157,7 @@ pub const moves = Table.init(.{
     },
     // the parry window is the active part; a missed parry recovers in full (no cancel)
     .parry = .{ .windup = 1, .active = 8, .recover = 18, .motion = .guard, .stamina = 15 },
-    .howl = howl,
+    .howl = wolf.howl,
     .flurry = .{
         .windup = 1,
         .active = 3,
@@ -171,7 +168,7 @@ pub const moves = Table.init(.{
         .reach = 14,
         .sweep = 16,
         .step = 0.2,
-        .stamina = flurry_stamina,
+        .stamina = dreck.flurry_stamina,
         .chain_from = 5,
         .cancel_from = 5,
         .niche = .{ .held = .flurry },
@@ -190,20 +187,20 @@ pub const moves = Table.init(.{
         .chain_from = 12,
         .cancel_from = 16,
     },
-    .late_light = moves_of.late_light,
-    .late_heavy = moves_of.late_heavy,
-    .lunge = moves_of.lunge,
-    .back_cut = moves_of.back_cut,
-    .side_cut = moves_of.side_cut,
-    .finisher = moves_of.finisher,
-    .whirl = unreleased,
-    .reel = unreleased,
-    .leap = unreleased,
-    .level = unreleased,
-    .ram = unreleased,
-    .level1 = unreleased,
-    .level2 = unreleased,
-    .level3 = unreleased,
-    .level4 = unreleased,
-    .level5 = unreleased,
+    .late_light = branch_moves.late_light,
+    .late_heavy = branch_moves.late_heavy,
+    .lunge = branch_moves.lunge,
+    .back_cut = branch_moves.back_cut,
+    .side_cut = branch_moves.side_cut,
+    .finisher = branch_moves.finisher,
+    .whirl = combat.unreleased,
+    .reel = combat.unreleased,
+    .leap = combat.unreleased,
+    .level = combat.unreleased,
+    .ram = combat.unreleased,
+    .level1 = combat.unreleased,
+    .level2 = combat.unreleased,
+    .level3 = combat.unreleased,
+    .level4 = combat.unreleased,
+    .level5 = combat.unreleased,
 });

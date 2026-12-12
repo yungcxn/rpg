@@ -8,7 +8,6 @@
 // usage: zig run agent/tools/same_frame.zig -- [--driver <icd json>]
 //   --driver: both runs on that vulkan driver (VK_DRIVER_FILES), e.g. lavapipe
 const std = @import("std");
-const Io = std.Io;
 
 const script = "@tests/ctl/same_frame.txt";
 const shot_path = ".zig-cache/same_frame.ppm";
@@ -28,17 +27,17 @@ pub fn main(init: std.process.Init) !void {
     }
 
     var out_buf: [1024]u8 = undefined;
-    var stdout = Io.File.stdout().writer(io, &out_buf);
+    var stdout = std.Io.File.stdout().writer(io, &out_buf);
     const out = &stdout.interface;
     defer out.flush() catch {};
 
     try run_ctl(io, arena, &env, &.{"--float"});
-    try Io.Dir.cwd().rename(shot_path, Io.Dir.cwd(), window_copy, io);
+    try std.Io.Dir.cwd().rename(shot_path, std.Io.Dir.cwd(), window_copy, io);
     const window = try read_ppm(io, arena, window_copy);
 
     const size = try std.fmt.allocPrint(arena, "{d}x{d}", .{ window.w, window.h });
     try run_ctl(io, arena, &env, &.{ "--offscreen", "--size", size });
-    try Io.Dir.cwd().rename(shot_path, Io.Dir.cwd(), offscreen_copy, io);
+    try std.Io.Dir.cwd().rename(shot_path, std.Io.Dir.cwd(), offscreen_copy, io);
     const offscreen = try read_ppm(io, arena, offscreen_copy);
 
     const differing = differing_pixels(window, offscreen);
@@ -49,7 +48,7 @@ pub fn main(init: std.process.Init) !void {
 }
 
 fn run_ctl(
-    io: Io,
+    io: std.Io,
     arena: std.mem.Allocator,
     env: *const std.process.Environ.Map,
     mode: []const []const u8,
@@ -65,8 +64,8 @@ fn run_ctl(
     }
 }
 
-fn read_ppm(io: Io, arena: std.mem.Allocator, path: []const u8) !Ppm {
-    const bytes = try Io.Dir.cwd().readFileAlloc(io, path, arena, .unlimited);
+fn read_ppm(io: std.Io, arena: std.mem.Allocator, path: []const u8) !Ppm {
+    const bytes = try std.Io.Dir.cwd().readFileAlloc(io, path, arena, .unlimited);
     return parse_ppm(bytes);
 }
 

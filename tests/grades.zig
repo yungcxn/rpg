@@ -2,11 +2,10 @@
 
 const std = @import("std");
 const sim = @import("sim");
-const grade = @import("art").grade;
 const options = @import("test_options");
 const engine = @import("engine");
-const tile = engine.frame.tile_px;
-const sheet_rows = sim.art_sheet.colors.h / tile;
+const art = @import("art");
+const sheet_rows = sim.art_sheet.colors.h / engine.layout.tile_px;
 
 const Graded = struct { path: []const u8, score: u8, clipped: u8 };
 
@@ -18,13 +17,13 @@ fn entry(gpa: std.mem.Allocator, path: []const u8, strip: engine.Strip) !Graded 
     };
 }
 
-fn frame_image(gpa: std.mem.Allocator, strip: engine.Strip, frame_index: usize) !grade.Grid {
-    const origin_x = (strip.tx + frame_index * strip.w) * tile;
-    const origin_y = @as(usize, strip.ty) * tile;
-    const width = @as(usize, strip.w) * tile;
+fn frame_image(gpa: std.mem.Allocator, strip: engine.Strip, frame_index: usize) !art.Grid {
+    const origin_x = (strip.tx + frame_index * strip.w) * engine.layout.tile_px;
+    const origin_y = @as(usize, strip.ty) * engine.layout.tile_px;
+    const width = @as(usize, strip.w) * engine.layout.tile_px;
     const rows_left: usize = sheet_rows - @as(usize, strip.ty);
     const tiles_high: usize = @min(strip.h, rows_left);
-    const height = tiles_high * tile;
+    const height = tiles_high * engine.layout.tile_px;
     const px = try gpa.alloc(u8, width * height);
     for (0..height) |y| for (0..width) |x| {
         px[y * width + x] = sim.art_sheet.pixel(origin_x + x, origin_y + y);
@@ -33,21 +32,27 @@ fn frame_image(gpa: std.mem.Allocator, strip: engine.Strip, frame_index: usize) 
 }
 
 fn score(gpa: std.mem.Allocator, strip: engine.Strip) !u8 {
-    var issues: std.ArrayList(grade.Issue) = .empty;
-    var frames: std.ArrayList(grade.Frame) = .empty;
-    var changes: std.ArrayList(grade.Change) = .empty;
-    var prev: ?grade.Grid = null;
+    var issues: std.ArrayList(art.grade.Issue) = .empty;
+    var frames: std.ArrayList(art.grade.Frame) = .empty;
+    var changes: std.ArrayList(art.grade.Change) = .empty;
+    var prev: ?art.Grid = null;
     for (0..strip.frames) |frame_index| {
         const img = try frame_image(gpa, strip, frame_index);
-        const frame_grade = grade.frame(img);
+        const frame_grade = art.grade.frame(img);
         if (frame_grade.area == 0) continue;
-        try grade.issues_still(gpa, try grade.still(gpa, img, grass), .{}, frame_index, &issues);
-        if (prev) |previous| try changes.append(gpa, grade.change(previous, img));
+        try art.grade.issues_still(
+            gpa,
+            try art.grade.still(gpa, img, grass),
+            .{},
+            frame_index,
+            &issues,
+        );
+        if (prev) |previous| try changes.append(gpa, art.grade.change(previous, img));
         try frames.append(gpa, frame_grade);
         prev = img;
     }
-    try grade.issues_motion(gpa, frames.items, changes.items, .{}, &issues);
-    return grade.score(issues.items);
+    try art.grade.issues_motion(gpa, frames.items, changes.items, .{}, &issues);
+    return art.grade.score(issues.items);
 }
 
 const grass = 6;
@@ -88,7 +93,7 @@ fn walk(
                 try out.append(gpa, try entry(gpa, full_path, v.get(arc).get(dir)));
             };
         } else if (V == type and @typeInfo(v) == .@"struct" and v != engine.Strip and
-            v != engine.frame.Cell)
+            v != engine.layout.Cell)
         {
             try walk(gpa, out, v, at);
         }
@@ -104,7 +109,7 @@ fn clipped_frames(gpa: std.mem.Allocator, strip: engine.Strip) !u8 {
     return count;
 }
 
-fn clipped(img: grade.Grid) bool {
+fn clipped(img: art.Grid) bool {
     const outline = [_]u8{ 1, 2, 3, 10 };
     for (0..img.h - 1) |y| for ([_]usize{ 0, img.w - 1 }) |x| {
         const pixel = img.px[y * img.w + x];

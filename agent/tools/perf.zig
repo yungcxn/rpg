@@ -9,7 +9,6 @@
 //   check: exit 1 on a regression, bless: rewrites the lines of the modes run, show: numbers
 const std = @import("std");
 const shell = @import("shell.zig");
-const Io = std.Io;
 
 const scene_dir = "tests/perf";
 const baseline_path = "tests/perf/baseline.txt";
@@ -77,7 +76,7 @@ pub fn regressions(base: Numbers, got: Numbers) u32 {
     return mask;
 }
 
-pub fn format_numbers(w: *Io.Writer, n: Numbers) !void {
+pub fn format_numbers(w: *std.Io.Writer, n: Numbers) !void {
     for (metrics, n) |m, v| try w.print(" {s}={d:.3}", .{ m, v });
 }
 
@@ -94,8 +93,8 @@ pub fn parse_baseline_line(line: []const u8) ?BaseLine {
     return .{ .mode = mode, .scene = scene, .n = parse_line(body) orelse return null };
 }
 
-fn scenes(io: Io, gpa: std.mem.Allocator) ![]const []const u8 {
-    var dir = try Io.Dir.cwd().openDir(io, scene_dir, .{ .iterate = true });
+fn scenes(io: std.Io, gpa: std.mem.Allocator) ![]const []const u8 {
+    var dir = try std.Io.Dir.cwd().openDir(io, scene_dir, .{ .iterate = true });
     defer dir.close(io);
     var names: std.ArrayList([]const u8) = .empty;
     var it = dir.iterate();
@@ -133,11 +132,11 @@ pub fn main(init: std.process.Init) !void {
     runs = std.math.clamp(runs, 1, 15);
 
     var buf: [4096]u8 = undefined;
-    var fw = Io.File.stdout().writer(io, &buf);
+    var fw = std.Io.File.stdout().writer(io, &buf);
     const out = &fw.interface;
     defer out.flush() catch {};
 
-    const base_text = Io.Dir.cwd().readFileAlloc(io, baseline_path, gpa, .unlimited) catch "";
+    const base_text = std.Io.Dir.cwd().readFileAlloc(io, baseline_path, gpa, .unlimited) catch "";
     var fresh: std.ArrayList(u8) = .empty;
     var failed = false;
     const names = try scenes(io, gpa);
@@ -168,7 +167,7 @@ pub fn main(init: std.process.Init) !void {
                 };
             }
             const got = median(got_runs[0..runs]);
-            var line: Io.Writer.Allocating = .init(gpa);
+            var line: std.Io.Writer.Allocating = .init(gpa);
             try line.writer.print("{s} {s}", .{ mode.name, scene });
             try format_numbers(&line.writer, got);
             try out.print("{s}\n", .{line.written()});
@@ -199,7 +198,7 @@ pub fn main(init: std.process.Init) !void {
         }
     }
     if (std.mem.eql(u8, verb, "bless")) {
-        var keep: Io.Writer.Allocating = .init(gpa);
+        var keep: std.Io.Writer.Allocating = .init(gpa);
         var lines = std.mem.splitScalar(u8, base_text, '\n');
         while (lines.next()) |l| {
             const b = parse_baseline_line(l) orelse continue;
@@ -210,7 +209,7 @@ pub fn main(init: std.process.Init) !void {
             if (!replaced) try keep.writer.print("{s}\n", .{l});
         }
         try keep.writer.writeAll(fresh.items);
-        try Io.Dir.cwd().writeFile(io, .{ .sub_path = baseline_path, .data = keep.written() });
+        try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = baseline_path, .data = keep.written() });
         try out.print("perf: baseline written\n", .{});
     }
     try out.print("perf: {s}\n", .{if (failed) "red" else "ok"});
@@ -258,7 +257,7 @@ test "a baseline line parses back from its own format" {
     var n: Numbers = @splat(0.5);
     n[3] = 0.25;
     var buf: [512]u8 = undefined;
-    var w: Io.Writer = .fixed(&buf);
+    var w: std.Io.Writer = .fixed(&buf);
     try w.writeAll("fast field_noon");
     try format_numbers(&w, n);
     const got = parse_baseline_line(w.buffered()).?;

@@ -4,12 +4,11 @@ const std = @import("std");
 const sim = @import("sim");
 const engine = @import("engine");
 const runner = @import("runner");
-const verify = runner.verify;
 const listen = @import("listen");
 
 comptime {
     // the tools' tile size (art Grid) is the game's
-    std.debug.assert(@import("art").Grid.tile_px == engine.frame.tile_px);
+    std.debug.assert(@import("art").Grid.tile_px == engine.layout.tile_px);
 }
 
 fn scenario(comptime name: []const u8) !void {
@@ -182,7 +181,7 @@ test "every sim command a live session uses replays to the same state" {
 
 fn view_of(game: *const sim.Game) sim.Control.View {
     const view = runner.view;
-    return .{ .cam = sim.scene.camera(sim.scene.focus(game, .{}), view), .view = view };
+    return .{ .cam = sim.overworld.camera(sim.scene.focus(game, .{}), view), .view = view };
 }
 
 test "random walk keeps every invariant" {
@@ -200,7 +199,7 @@ test "random walk keeps every invariant" {
             }
             hold_ticks -= 1;
             game.step(held);
-            try verify.all(&game);
+            try runner.verify.all(&game);
         }
     }
 }
@@ -208,16 +207,15 @@ test "random walk keeps every invariant" {
 test "voices: click free, under clipping, never piling up, the same every time" {
     const testing = std.testing;
     const dialogue = sim.dialogue;
-    const reactions = dialogue.reactions;
-    const forms = std.enums.values(sim.Player.FormId);
-    const cells = std.enums.values(reactions.Person).len * forms.len;
+    const forms = std.enums.values(sim.Form.FormId);
+    const cells = std.enums.values(sim.reactions.Person).len * forms.len;
     var all: [dialogue.signs.values.len + 6 + cells]dialogue.Speech = undefined;
     const named = [_]dialogue.Speech{ dialogue.princess, dialogue.vending_empty };
     for (dialogue.signs.values ++ named, 0..) |sign, index| all[index] = sign;
     var count: usize = dialogue.signs.values.len + 2;
-    for (std.enums.values(reactions.Person)) |who| for (forms) |form| {
-        if (form == .human or reactions.table.get(who).get(form) == .same) continue;
-        all[count] = reactions.reaction(who, form).says;
+    for (std.enums.values(sim.reactions.Person)) |who| for (forms) |form| {
+        if (form == .human or sim.reactions.table.get(who).get(form) == .same) continue;
+        all[count] = sim.reactions.reaction(who, form).says;
         count += 1;
     };
     var people = [2]sim.speakers.Row{ sim.speakers.person, sim.speakers.person };
@@ -247,7 +245,7 @@ fn voiced(speech: *const sim.dialogue.Speech) Voiced {
     const rate = engine.synth.rate;
     const channels = engine.Mixer.channels;
     const tps = sim.Game.ticks_per_second;
-    const unit = sim.sfx.pitch_unit;
+    const unit = engine.Mixer.pitch_unit;
     var game = sim.Game.init(&sim.overworld.baked);
     game.talk = .{ .speech = speech, .wait = 0 };
     var mixer: engine.Mixer = .{};
@@ -288,7 +286,7 @@ fn voiced(speech: *const sim.dialogue.Speech) Voiced {
 }
 
 test {
-    _ = verify;
+    _ = runner.verify;
     _ = @import("vectors.zig");
     _ = @import("grades.zig");
 }
@@ -303,7 +301,7 @@ test "fuzz: any held actions keep every invariant" {
                 const held: sim.controls.Actions = .{ .bits = .{ .mask = @intCast(mask) } };
                 for (0..smith.valueRangeAtMost(u8, 1, 120)) |_| {
                     game.step(held);
-                    try verify.all(&game);
+                    try runner.verify.all(&game);
                 }
             }
         }

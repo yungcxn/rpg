@@ -5,7 +5,6 @@
 // grows, lightning strikes it a beat after the release, wider in rain and wider still in a storm
 const std = @import("std");
 const Mobs = @import("../../entities/Mobs.zig");
-const Pool = @import("engine").Pool;
 const Game = @import("../../Game.zig");
 const Hits = @import("../fight/Hits.zig");
 const Status = @import("../fight/Status.zig");
@@ -65,8 +64,8 @@ pub const Strike = struct {
     }
 };
 
-strikes: Pool(Strike, max) = .{},
-echoes: Pool(Echo, max * echo_most) = .{},
+strikes: engine.Pool(Strike, max) = .{},
+echoes: engine.Pool(Echo, max * echo_most) = .{},
 // the last strike's spot and the ticks its flash still lights
 flash_at: @Vector(2, f32) = .{ 0, 0 },
 flash_left: u8 = 0,
@@ -84,12 +83,12 @@ pub fn fork(game: *Game, jumps: u2) void {
         const ground = @Vector(2, f32){ f[0] + d[0] * fizzle_px, f[1] + d[1] * fizzle_px };
         Zaps.arc(game, from, ground, false);
         game.parts.burst(.zap, ground, 1, 6, 1.0, 1.2);
-        game.play_at(.fork_crackle, ground[0]);
+        game_sound.play_at(game, .fork_crackle, ground[0]);
         return;
     };
     const to = game.mobs.middle(target);
     Zaps.arc(game, from, to, false);
-    game.play_at(.fork_crackle, to[0]);
+    game_sound.play_at(game, .fork_crackle, to[0]);
     _ = Hits.hit_mob(game, target, s.damage, s.poise, from, .bolt_hit);
     charge(game, target, 1);
     jump(game, target, jumps, s.damage);
@@ -127,7 +126,7 @@ pub fn jump(game: *Game, from: usize, jumps: u2, damage: u8) void {
         struck.set(to);
         const a = r.middle(at);
         Zaps.arc(game, a, r.middle(to), false);
-        _ = Hits.hit_mob(game, to, damage, combat.thunder.bolt_poise, a, .charge_zap);
+        _ = Hits.hit_mob(game, to, damage, thunder.bolt_poise, a, .charge_zap);
         charge(game, to, 1);
         at = to;
     }
@@ -187,7 +186,7 @@ pub fn call(game: *Game) void {
         .poise = s.poise,
     };
     th.held = 0;
-    game.play_at(.strike_call, at[0]);
+    game_sound.play_at(game, .strike_call, at[0]);
 }
 
 /// each tick: the called strikes count down and land; the heavy held, its charge grows, the
@@ -220,7 +219,7 @@ fn land(game: *Game, s: Strike) void {
     game.parts.burst(.spark, s.at, 1, 12, 1.8, 2.0);
     game.parts.burst(.zap, s.at, 2, 8, 1.4, 1.6);
     game.parts.burst(.clod, s.at, 1, 5, 1.2, 1.2);
-    game.play_at(.lightning_strike, s.at[0]);
+    game_sound.play_at(game, .lightning_strike, s.at[0]);
     const jolt: u8 = if (big) Game.leap_shake_charged else Game.leap_shake;
     game.shake = @max(game.shake, jolt);
     game.impact = Hits.impact_ticks;
@@ -271,7 +270,7 @@ fn marking(game: *Game) void {
     const at = mark(game, th.held);
     if (p.mode_ticks == full_hold) {
         game.parts.burst(.zap, at, 2, 8, 1.2, 1.4);
-        game.play_at(.thunder_ready, at[0]);
+        game_sound.play_at(game, .thunder_ready, at[0]);
     } else if (p.mode_ticks % mark_every == 0) {
         game.parts.burst(.zap, at, 1, 2, 0.5, 0.8);
     }
@@ -288,6 +287,9 @@ pub fn marker(game: *const Game) ?struct { at: @Vector(2, f32), radius: f32 } {
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
 const util = @import("../test_util.zig");
+const engine = @import("engine");
+const thunder = @import("../../fight/weapons/thunder.zig");
+const game_sound = @import("../sound.zig");
 
 // the thunder scroll in hand, facing right, grazers at `dx` px right of the feet (and a second
 // `gap` px beyond the first when gap > 0), mana full

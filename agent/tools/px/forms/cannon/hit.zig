@@ -5,13 +5,8 @@ const Canvas = @import("../Canvas.zig");
 const fx = @import("../fx.zig");
 const cannon = @import("../cannon.zig");
 
-const f = fx.f;
-const noise = fx.noise;
-const ground = fx.ground;
-const prism = cannon.prism;
-
 pub fn hit(cv: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) void {
-    const kf = f(k);
+    const kf = fx.float(k);
     switch (level) {
         1 => switch (k) {
             0 => {
@@ -20,7 +15,7 @@ pub fn hit(cv: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) void
             },
             1, 2 => {
                 for (0..5) |q| {
-                    const a = -std.math.pi * (0.15 + 0.7 * f(q) / 4) + std.math.pi;
+                    const a = -std.math.pi * (0.15 + 0.7 * fx.float(q) / 4) + std.math.pi;
                     const d = 2 + kf * 2;
                     cv.put(
                         x - 2 + @cos(a) * d,
@@ -36,8 +31,8 @@ pub fn hit(cv: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) void
                 fx.oval(cv, x - 3, y, 2 - kf, 5, 'b', 1.0);
                 fx.oval(cv, x - 3, y, 1, 3.5, 'W', 1.0);
                 for (0..7) |q| {
-                    const a = -std.math.pi * (0.55 + 0.4 * noise(q, seed + k));
-                    const d = 2 + noise(seed, q + k) * 6;
+                    const a = -std.math.pi * (0.55 + 0.4 * fx.noise(q, seed + k));
+                    const d = 2 + fx.noise(seed, q + k) * 6;
                     fx.ray(cv, x - 3, y - 2, a, d, "Wy");
                 }
             },
@@ -54,7 +49,7 @@ pub fn hit(cv: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) void
                     s,
                 );
                 for (0..4) |q| {
-                    const a = f(q) * std.math.tau / 4 + 0.6;
+                    const a = fx.float(q) * std.math.tau / 4 + 0.6;
                     const d = 3 + s * 3.5;
                     fx.ray(cv, x + @cos(a) * d, y + @sin(a) * d, a, 2.5, if (k < 4) "Wy" else "b");
                 }
@@ -74,7 +69,7 @@ pub fn hit(cv: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) void
                 fx.loop(
                     cv,
                     x,
-                    ground - 1,
+                    fx.ground - 1,
                     6 + kf * 5,
                     1.6 + kf,
                     if (k < 3) 'o' else 'r',
@@ -135,7 +130,7 @@ pub fn hit(cv: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) void
                 fx.loop(
                     cv,
                     x,
-                    ground - 1,
+                    fx.ground - 1,
                     6 + kf * 5,
                     1.5 + kf * 0.8,
                     if (k < 3) 'e' else 'p',
@@ -147,7 +142,7 @@ pub fn hit(cv: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) void
                 if (sw > 1) fx.star(cv, x, y, sw, sw * 0.7, "Wei");
                 if (k < 3) cv.disc(x, y, 3 - kf, 'W', 1.0);
                 for (0..6) |q| {
-                    const a = f(q) * std.math.tau / 6 + 0.5;
+                    const a = fx.float(q) * std.math.tau / 6 + 0.5;
                     const d = 5 + kf * 4.6;
                     const px = x + @cos(a) * d;
                     const py = y + @sin(a) * d * 0.8;
@@ -158,8 +153,8 @@ pub fn hit(cv: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) void
                     } else cv.put(px, py, 'p');
                 }
                 for (0..8) |m| {
-                    const a = noise(m, seed) * std.math.tau;
-                    const d = 4 + kf * (2 + noise(seed, m) * 2);
+                    const a = fx.noise(m, seed) * std.math.tau;
+                    const d = 4 + kf * (2 + fx.noise(seed, m) * 2);
                     if (k > 1) cv.put(
                         x + @cos(a) * d,
                         y + @sin(a) * d * 0.7 - kf * 0.6,
@@ -174,7 +169,14 @@ pub fn hit(cv: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) void
                 0 => {
                     cv.disc(x, y, 10, 'y', 1.0);
                     cv.disc(x, y, 8, 'W', 1.0);
-                    for (0..8) |q| fx.ray(cv, x, y, f(q) * std.math.tau / 8 + 0.2, 20, "WWy");
+                    for (0..8) |q| fx.ray(
+                        cv,
+                        x,
+                        y,
+                        fx.float(q) * std.math.tau / 8 + 0.2,
+                        20,
+                        "WWy",
+                    );
                 },
                 1...10 => {
                     const s = kf;
@@ -194,7 +196,7 @@ pub fn hit(cv: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) void
                         y + 2,
                         4 + (s - 1) * 3,
                         2 + (s - 1) * 1.3,
-                        prism[k % prism.len],
+                        cannon.prism[k % cannon.prism.len],
                         7,
                         s,
                     );
@@ -212,11 +214,11 @@ pub fn hit(cv: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) void
 
 fn embers(cv: Canvas, x: f64, y: f64, kf: f64, n: usize, seed: usize) void {
     for (0..n) |e| {
-        const a = -std.math.pi * (0.1 + 0.8 * noise(e, seed));
-        const v = 1.6 + noise(seed, e) * 1.8;
+        const a = -std.math.pi * (0.1 + 0.8 * fx.noise(e, seed));
+        const v = 1.6 + fx.noise(seed, e) * 1.8;
         const ex = x + @cos(a) * v * kf * 1.4;
         const ey = y + @sin(a) * v * kf + 0.25 * kf * kf;
-        if (ey > ground) continue;
+        if (ey > fx.ground) continue;
         cv.put(
             ex,
             ey,
@@ -227,12 +229,17 @@ fn embers(cv: Canvas, x: f64, y: f64, kf: f64, n: usize, seed: usize) void {
 
 fn sparks(cv: Canvas, x: f64, y: f64, kf: f64, n: usize, seed: usize) void {
     for (0..n) |e| {
-        const a = -std.math.pi * (0.05 + 0.9 * noise(e, seed));
-        const v = 2 + noise(seed, e) * 2.2;
+        const a = -std.math.pi * (0.05 + 0.9 * fx.noise(e, seed));
+        const v = 2 + fx.noise(seed, e) * 2.2;
         const ex = x + @cos(a) * v * kf * 1.4;
         const ey = y + @sin(a) * v * kf + 0.25 * kf * kf;
-        if (ey > ground) continue;
-        const g = if (e % 3 == 0) 'W' else prism[(e + @as(usize, @intFromFloat(kf))) % prism.len];
+        if (ey > fx.ground) continue;
+        const g = if (e % 3 == 0) 'W' else cannon.prism[
+            (e + @as(
+                usize,
+                @intFromFloat(kf),
+            )) % cannon.prism.len
+        ];
         cv.put(ex, ey, g);
         if (kf < 4) cv.put(ex - @cos(a), ey - @sin(a), g);
     }

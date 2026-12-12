@@ -3,7 +3,6 @@
 
 const std = @import("std");
 const combat = @import("../../fight/combat.zig");
-const reach = combat.reach;
 const Mobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
 const Particles = @import("../world/Particles.zig");
@@ -143,7 +142,7 @@ pub fn step(game: *Game, _: ?[4]f32) void {
 
 // both feet come down together out of the hop, a puff of dust round them
 fn land(game: *Game) void {
-    player_sounds.step_sound(game, 0, sfx.full);
+    player_sounds.step_sound(game, 0, engine.Mixer.full);
     game.sounds.insert(.reach_land);
     Particles.kick_up_ground(game, game.player.feet_middle(), 0, std.math.pi, landing_dust);
 }
@@ -171,7 +170,10 @@ fn rake(game: *Game, passed: u32) void {
     while (left.next()) |i| {
         if (!r.alive(i)) continue;
         const across = (@as(f32, @floatFromInt(place % 3)) - 1) * reach.heap_across;
-        const deep = reach.heap_px + @as(f32, @floatFromInt(place / 3)) * reach.heap_behind;
+        const deep = reach.heap_px + @as(
+            f32,
+            @floatFromInt(place / 3),
+        ) * reach.heap_behind;
         place += 1;
         const to = @Vector(2, f32){
             feet[0] + out[0] * deep - out[1] * across,
@@ -187,8 +189,13 @@ const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
 const util = @import("../test_util.zig");
 const recipes = @import("recipes");
+const reach = @import("../../fight/weapons/reach.zig");
+const mob_types = @import("../../entities/mobs/types.zig");
+const Annoy = @import("../fight/Annoy.zig");
+const engine = @import("engine");
+const player_look = @import("../../player/look.zig");
 
-fn reach_at(kind: Mobs.Kind, dx: f32, level: u2) Game {
+fn reach_at(kind: mob_types.Kind, dx: f32, level: u2) Game {
     var g = Game.init_plain(&overworld.baked);
     g.mobs.kind[0] = kind;
     _ = util.mob_target(&g, dx);
@@ -246,7 +253,7 @@ test "reach: a tap jabs, light held levels and runs while stamina lasts, let go 
 }
 
 test "reach: the run throws a light mob aside and passes, a heavy one is only struck" {
-    for ([_]Mobs.Kind{ .grazer, .banger }, [_]bool{ true, false }) |kind, thrown| {
+    for ([_]mob_types.Kind{ .grazer, .banger }, [_]bool{ true, false }) |kind, thrown| {
         for ([_]u2{ 1, 3 }) |level| {
             var g = reach_at(kind, 40, level);
             const home = g.mobs.middle(0);
@@ -276,7 +283,7 @@ fn ring(level: u2) Game {
     var g = reach_at(.grazer, 0, level);
     const at = g.mobs.middle(0);
     const places = [_]@Vector(2, f32){ .{ -28, 0 }, .{ 0, -26 }, .{ 4, 28 }, .{ -20, -20 } };
-    const kinds = [_]Mobs.Kind{ .grazer, .collie, .grazer, .banger };
+    const kinds = [_]mob_types.Kind{ .grazer, .collie, .grazer, .banger };
     var homes: [places.len][2]f32 = undefined;
     for (places, &homes) |p, *h| h.* = at + p;
     g.mobs = .init(&homes, &kinds);
@@ -324,14 +331,14 @@ test "reach: the raking body turns through every facing once, then hops up and l
     var turns: usize = 0;
     var highest: f32 = 0;
     while (g.player.mode == .attack) : (g.step(.empty)) {
-        const shown = g.player.shown_dir();
+        const shown = player_look.shown_dir(&g.player);
         if (turns == 0 or seen[turns - 1] != shown) {
             try t.expect(turns < seen.len);
             seen[turns] = shown;
             turns += 1;
         }
         const lift = g.player.hop_lift();
-        try t.expectEqual(s.hopped(g.player.mode_ticks) != null, g.player.frame() == 2);
+        try t.expectEqual(s.hopped(g.player.mode_ticks) != null, player_look.frame(&g.player) == 2);
         highest = @max(highest, lift);
     }
     try t.expectEqualSlices(Dir, &.{ .right, .down, .left, .up, .right }, seen[0..turns]);
@@ -342,16 +349,16 @@ test "reach: the levelled run strides through its six frames and stands on the f
     var g = reach_at(.grazer, 200, 1);
     var keys = util.press(.attack);
     hold(&g, .attack, combat.charge_min + 4, 0);
-    try t.expectEqual(0, g.player.frame());
+    try t.expectEqual(0, player_look.frame(&g.player));
     keys.insert(.right);
     var seen: u8 = 0;
     for (0..40) |_| {
         g.step(keys);
-        seen |= @as(u8, 1) << @intCast(g.player.frame());
+        seen |= @as(u8, 1) << @intCast(player_look.frame(&g.player));
     }
     try t.expectEqual(0b111_1110, seen);
     g.step(util.press(.attack));
-    try t.expectEqual(0, g.player.frame());
+    try t.expectEqual(0, player_look.frame(&g.player));
 }
 
 test "reach: the rake leaves a fresh light herd alive at every level" {
@@ -367,10 +374,10 @@ test "reach: annoying mobs heaped together go for each other, a lone one for the
     var g = ring(1);
     g.statuses.add(.mob(0), .annoying, 600, 1);
     const me = g.player.feet_middle();
-    try t.expectEqual(Game.Annoy.Aim.player, Game.Annoy.gather(&g).aim(&g, 0, me));
+    try t.expectEqual(Annoy.Aim.player, Annoy.gather(&g).aim(&g, 0, me));
     g.statuses.add(.mob(3), .annoying, 600, 1);
-    const got = Game.Annoy.gather(&g).aim(&g, 0, me);
-    try t.expectEqual(Game.Annoy.Aim{ .mob = 3 }, got);
+    const got = Annoy.gather(&g).aim(&g, 0, me);
+    try t.expectEqual(Annoy.Aim{ .mob = 3 }, got);
 }
 
 // the ticks out of the next `ticks` that play `sound`

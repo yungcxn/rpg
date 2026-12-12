@@ -1,4 +1,5 @@
 //! a small fixed pool of short lived things: a new one takes a free slot, else the oldest
+const std = @import("std");
 // T has a default value and pub fn live(T) bool; slots are handed out from a ring, so with
 // equal lifetimes the ring's next slot is the oldest and a free one is found at once
 
@@ -31,8 +32,6 @@ pub fn Pool(comptime T: type, comptime n: usize) type {
     };
 }
 
-const t = @import("std").testing;
-
 test "Pool: a free slot first, else the oldest; the ring goes on after the taken one" {
     const Thing = struct {
         left: u8 = 0,
@@ -42,12 +41,12 @@ test "Pool: a free slot first, else the oldest; the ring goes on after the taken
     };
     var p: Pool(Thing, 3) = .{};
     for (0..3) |k| p.take().* = .{ .left = @intCast(k + 1) };
-    try t.expectEqual(0, p.next);
+    try std.testing.expectEqual(0, p.next);
     p.items[2].left = 0;
     const free = p.take();
-    try t.expectEqual(&p.items[2], free);
+    try std.testing.expectEqual(&p.items[2], free);
     free.left = 9;
-    try t.expectEqual(&p.items[0], p.take());
-    try t.expectEqual(&p.items[1], p.take());
-    try t.expectEqual(null, p.take_free());
+    try std.testing.expectEqual(&p.items[0], p.take());
+    try std.testing.expectEqual(&p.items[1], p.take());
+    try std.testing.expectEqual(null, p.take_free());
 }

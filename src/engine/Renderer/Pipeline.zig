@@ -2,8 +2,6 @@
 
 const c = @import("c_vk_glfw");
 const vk_result = @import("result.zig");
-const require_success = vk_result.require_success;
-const Error = vk_result.Error;
 const L = @import("shaders/layout.zig");
 const Command = @import("Command.zig");
 
@@ -26,7 +24,7 @@ pub fn init(
     vert_spv: []const u8,
     frag_spv: []const u8,
     blend: Blend,
-) Error!@This() {
+) vk_result.Error!@This() {
     const vert_module = try create_shader_mod(device, vert_spv);
     defer c.vkDestroyShaderModule(device, vert_module, null);
     const frag_module = try create_shader_mod(device, frag_spv);
@@ -140,7 +138,7 @@ pub fn init(
         .pPushConstantRanges = &push_range,
     };
     var pipeline_layout: c.VkPipelineLayout = null;
-    try require_success(
+    try vk_result.require_success(
         c.vkCreatePipelineLayout(device, &pipeline_layout_ci, null, &pipeline_layout),
     );
     errdefer c.vkDestroyPipelineLayout(device, pipeline_layout, null);
@@ -172,7 +170,7 @@ pub fn init(
     };
 
     var graphics_pipeline: c.VkPipeline = null;
-    try require_success(
+    try vk_result.require_success(
         c.vkCreateGraphicsPipelines(device, null, 1, &pipeline_info, null, &graphics_pipeline),
     );
 
@@ -195,7 +193,7 @@ pub fn deinit(self: @This()) void {
 fn create_shader_mod(
     device: c.VkDevice,
     spv: []const u8,
-) Error!c.VkShaderModule {
+) vk_result.Error!c.VkShaderModule {
     const create_info = c.VkShaderModuleCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
         .pNext = null,
@@ -205,7 +203,7 @@ fn create_shader_mod(
     };
 
     var shader_module: c.VkShaderModule = undefined;
-    try require_success(
+    try vk_result.require_success(
         c.vkCreateShaderModule(device, &create_info, null, &shader_module),
     );
     return shader_module;

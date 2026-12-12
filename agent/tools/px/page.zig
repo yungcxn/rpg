@@ -41,7 +41,7 @@ fn punch_at(comptime lv: usize) Strip {
         }
     }.make;
     const name = std.fmt.comptimePrint("punch_{d}", .{lv});
-    return .{ .name = name, .frames = punch.frames, .make = make, .w = punch.width };
+    return .{ .name = name, .frames = cannon.frames, .make = make, .w = punch.width };
 }
 
 fn saber_at(comptime lv: usize, comptime move: saber.Move) Strip {

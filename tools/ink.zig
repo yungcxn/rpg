@@ -9,7 +9,6 @@ const ink = @import("ink_layout");
 // third time here (header_bytes, pixels_per_word, Sheet.pixel, the test's set) after
 // sheet.zig's writer and src/game/art/base/sheet.zig's blob_pixel: one texel layout file the
 // writer, this tool and the game import, as ink_layout and spots_layout already are
-const tile_px = ink.tile_px;
 const pixels_per_word = 8;
 const header_bytes = 8;
 
@@ -23,7 +22,7 @@ const Sheet = struct {
         const w = std.mem.readInt(u32, bytes[0..4], .little);
         const h = std.mem.readInt(u32, bytes[4..8], .little);
         if (bytes.len != header_bytes + w * h * 4) return error.Size;
-        if (w * pixels_per_word % tile_px != 0 or h % tile_px != 0) return error.NotTiles;
+        if (w * pixels_per_word % ink.tile_px != 0 or h % ink.tile_px != 0) return error.NotTiles;
         return .{ .w_texels = w, .h = h, .bytes = bytes };
     }
 
@@ -36,8 +35,8 @@ const Sheet = struct {
 
 pub fn bake(gpa: std.mem.Allocator, sheet_bytes: []const u8) ![]u8 {
     const s = try Sheet.of(sheet_bytes);
-    const tiles_w = s.w_texels * pixels_per_word / tile_px;
-    const tiles_h = s.h / tile_px;
+    const tiles_w = s.w_texels * pixels_per_word / ink.tile_px;
+    const tiles_h = s.h / ink.tile_px;
     // FIXME: a hand made blob (header struct with the stamp, raw column bytes appended): the one
     // blob format everywhere else is with_stamp plus read; a struct with tiles and columns
     // slices would drop art/base/ink.zig's offset math and get the round trip check spots.zig has
@@ -51,9 +50,15 @@ pub fn bake(gpa: std.mem.Allocator, sheet_bytes: []const u8) ![]u8 {
     try blob.write(gpa, &out, header);
     std.debug.assert(out.items.len == ink.header_bytes);
     for (0..tiles_h) |ty| for (0..tiles_w) |tx| {
-        var t: ink.Tile = .{ .x0 = tile_px, .x1 = 0, .y0 = tile_px, .y1 = 0, .bright_w = 0 };
-        for (0..tile_px) |y| for (0..tile_px) |x| {
-            const p = s.pixel(tx * tile_px + x, ty * tile_px + y);
+        var t: ink.Tile = .{
+            .x0 = ink.tile_px,
+            .x1 = 0,
+            .y0 = ink.tile_px,
+            .y1 = 0,
+            .bright_w = 0,
+        };
+        for (0..ink.tile_px) |y| for (0..ink.tile_px) |x| {
+            const p = s.pixel(tx * ink.tile_px + x, ty * ink.tile_px + y);
             const xb: u8 = @intCast(x);
             const yb: u8 = @intCast(y);
             if (p > 1) t.bright_w = @max(t.bright_w, xb + 1);
@@ -65,9 +70,9 @@ pub fn bake(gpa: std.mem.Allocator, sheet_bytes: []const u8) ![]u8 {
         };
         try blob.write(gpa, &out, t);
     };
-    for (0..tiles_h) |ty| for (0..tiles_w * tile_px) |x| {
-        const top: u8 = for (0..tile_px) |y| {
-            if (s.pixel(x, ty * tile_px + y) != 0) break @intCast(y);
+    for (0..tiles_h) |ty| for (0..tiles_w * ink.tile_px) |x| {
+        const top: u8 = for (0..ink.tile_px) |y| {
+            if (s.pixel(x, ty * ink.tile_px + y) != 0) break @intCast(y);
         } else ink.none;
         try out.append(gpa, top);
     };

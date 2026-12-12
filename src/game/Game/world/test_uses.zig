@@ -1,17 +1,19 @@
 //! tests: the held consumables in play: the slow heal's clock, the flare's scare, the bait
 
 const std = @import("std");
-const vecmath = @import("engine").vecmath;
 const overworld = @import("../../world/overworld.zig");
 const lighting = @import("../../world/lighting.zig");
 const Mobs = @import("../../entities/Mobs.zig");
-const Status = Game.Status;
 const mend_every = Status.rules.get(.mend).ticks;
 const Game = @import("../../Game.zig");
 const Interact = @import("Interact.zig");
-const press = @import("../test_util.zig").press;
 const items = @import("../../items.zig");
-const Uses = Game.Uses;
+const engine = @import("engine");
+const test_util = @import("../test_util.zig");
+const Status = @import("../fight/Status.zig");
+const Uses = @import("Uses.zig");
+const mob_types = @import("../../entities/mobs/types.zig");
+const Annoy = @import("../fight/Annoy.zig");
 
 const noon = 12 * lighting.ticks_per_hour;
 
@@ -30,7 +32,7 @@ fn holding(g: *Game, it: items.Id, n: u8) !void {
 
 fn use(g: *Game) void {
     g.step(.empty);
-    g.step(press(.interact));
+    g.step(test_util.press(.interact));
 }
 
 test "slowheal: refused at full health; then a half heart a second, six, through a hit" {
@@ -90,12 +92,12 @@ test "a toss lands toss_px ahead on open ground, short of a wall on the way" {
         g.solid[overworld.tile_index(p)] = false;
     }
     use(&g);
-    try t.expectEqual(@as(f32, Uses.toss_px), vecmath.distance(g.uses.bait.at, feet));
+    try t.expectEqual(@as(f32, Uses.toss_px), engine.vecmath.distance(g.uses.bait.at, feet));
     // a tile apart from the reach point (toss_px - 12 = 16 px past it)
     const wall = @Vector(2, f32){ feet[0], feet[1] + Uses.toss_px };
     g.solid[overworld.tile_index(wall)] = true;
     use(&g);
-    const d = vecmath.distance(g.uses.bait.at, feet);
+    const d = engine.vecmath.distance(g.uses.bait.at, feet);
     try t.expect(d >= Interact.talk_reach_px and d < Uses.toss_px);
     try t.expect(!g.solid[overworld.tile_index(g.uses.bait.at)]);
 }
@@ -117,7 +119,7 @@ test "flares: lit ahead, burn four hours; a fifth takes the one nearest burning 
     for (g.uses.flares.items) |f| try t.expectEqual(@as(u16, 0), f.left);
 }
 
-fn lone(g: *Game, k: Mobs.Kind) void {
+fn lone(g: *Game, k: mob_types.Kind) void {
     g.mobs = .init(g.overworld.mob_homes[0..1], &.{k});
 }
 
@@ -133,7 +135,7 @@ test "by night a crab chasing you breaks off in a flare's light; by day it keeps
             if (g.mobs.state[0] == .chase) break;
             g.step(.empty);
         }
-        try t.expectEqual(Mobs.State.chase, g.mobs.state[0]);
+        try t.expectEqual(mob_types.State.chase, g.mobs.state[0]);
         g.uses.flares.items[0] = .{ .at = g.player.feet_middle(), .left = 600 };
         // a lunge under way finishes first; after that a shied crab only wanders
         for (0..150) |_| g.step(.empty);
@@ -158,18 +160,18 @@ test "the bait: a grazer swings at it, not you, and the blows do nothing; gone, 
     g.player.place(.{ m[0] + 60, m[1] + 30 });
     g.uses.bait = .{ .at = .{ m[0] - 40, m[1] }, .left = Uses.bait_ticks };
     const me = g.player.feet_middle();
-    try t.expectEqual(Game.Annoy.Aim.bait, aim_of(&g, 0, me));
+    try t.expectEqual(Annoy.Aim.bait, aim_of(&g, 0, me));
     var nearest: f32 = 1000;
     var swings: usize = 0;
     var swats: usize = 0;
     while (g.uses.bait.left > 0) {
         g.step(.empty);
-        nearest = @min(nearest, vecmath.distance(g.mobs.middle(0), g.uses.bait.at));
+        nearest = @min(nearest, engine.vecmath.distance(g.mobs.middle(0), g.uses.bait.at));
         swings += @intFromBool(g.mobs.state[0] == .lunge);
         swats += @intFromBool(g.sounds.contains(.bait_swat));
     }
     try t.expect(nearest < 20 and swings > 0 and swats > 0);
-    try t.expectEqual(Game.Annoy.Aim.player, aim_of(&g, 0, me));
+    try t.expectEqual(Annoy.Aim.player, aim_of(&g, 0, me));
 }
 
 test "the bait's stacks drop on the status clock, its reach with them" {
@@ -198,10 +200,10 @@ test "the bait reaching the collie draws its whole herd, a member far from it to
     const m = g.mobs.middle(0);
     g.uses.bait = .{ .at = .{ m[0] - 40, m[1] }, .left = Uses.bait_ticks };
     const me = @Vector(2, f32){ 0, 0 };
-    try t.expectEqual(Game.Annoy.Aim.bait, aim_of(&g, 0, me));
-    try t.expectEqual(Game.Annoy.Aim.bait, aim_of(&g, 1, me));
+    try t.expectEqual(Annoy.Aim.bait, aim_of(&g, 0, me));
+    try t.expectEqual(Annoy.Aim.bait, aim_of(&g, 1, me));
     g.mobs.state[0] = .down;
-    try t.expectEqual(Game.Annoy.Aim.player, aim_of(&g, 1, me));
+    try t.expectEqual(Annoy.Aim.player, aim_of(&g, 1, me));
 }
 
 test "mobs near an annoying one swing at it, full hits; it takes them and keeps on you" {
@@ -220,8 +222,8 @@ test "mobs near an annoying one swing at it, full hits; it takes them and keeps 
     var huffed = false;
     for (0..600) |_| {
         g.statuses.add(annoying, .annoying, Status.rules.get(.annoying).ticks, 3);
-        try t.expectEqual(Game.Annoy.Aim.player, aim_of(&g, 0, me));
-        if (g.mobs.alive(0)) try t.expectEqual(Game.Annoy.Aim{ .mob = 0 }, aim_of(&g, 1, me));
+        try t.expectEqual(Annoy.Aim.player, aim_of(&g, 0, me));
+        if (g.mobs.alive(0)) try t.expectEqual(Annoy.Aim{ .mob = 0 }, aim_of(&g, 1, me));
         g.step(.empty);
         g.vitals.hurt_cool = 0;
         opened = opened or g.mobs.state[0] == .open;
@@ -233,6 +235,6 @@ test "mobs near an annoying one swing at it, full hits; it takes them and keeps 
     try t.expectEqual(g.mobs.hp[1], g.mobs.row(1).hp);
 }
 
-fn aim_of(g: *const Game, i: usize, me: @Vector(2, f32)) Game.Annoy.Aim {
-    return Game.Annoy.gather(g).aim(g, i, me);
+fn aim_of(g: *const Game, i: usize, me: @Vector(2, f32)) Annoy.Aim {
+    return Annoy.gather(g).aim(g, i, me);
 }

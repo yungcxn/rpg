@@ -9,7 +9,6 @@ const art_ink = @import("../../art/base/ink.zig");
 const art_sheet = @import("../../art/base/sheet.zig");
 const engine = @import("engine");
 
-const tile_px = engine.frame.tile_px;
 const glyph_count = art_font.chars.len;
 
 pub const margin = 1;
@@ -340,7 +339,7 @@ pub fn flat_rect(
     comptime seed_y: u16,
 ) Rect {
     @setEvalBranchQuota(1_000_000);
-    const origin: engine.frame.Cell = @bitCast(cell);
+    const origin: engine.layout.Cell = @bitCast(cell);
     const Pixels = struct {
         left: usize,
         top: usize,
@@ -350,18 +349,18 @@ pub fn flat_rect(
         }
     };
     const pixels: Pixels = .{
-        .left = @as(usize, origin.tx) * tile_px,
-        .top = @as(usize, origin.ty) * tile_px,
+        .left = @as(usize, origin.tx) * engine.layout.tile_px,
+        .top = @as(usize, origin.ty) * engine.layout.tile_px,
     };
     return runs_around(pixels, seed_x, seed_y);
 }
 
-pub fn px_bounds(s: engine.frame.Sprite) [4]f32 {
-    const at: engine.frame.Cell = @bitCast(s.cell);
-    var b = [4]f32{ tile_px, tile_px, 0, 0 };
-    for (0..tile_px) |y| for (0..tile_px) |x| {
-        const left = @as(usize, at.tx) * tile_px;
-        const top = @as(usize, at.ty) * tile_px;
+pub fn px_bounds(s: engine.layout.Sprite) [4]f32 {
+    const at: engine.layout.Cell = @bitCast(s.cell);
+    var b = [4]f32{ engine.layout.tile_px, engine.layout.tile_px, 0, 0 };
+    for (0..engine.layout.tile_px) |y| for (0..engine.layout.tile_px) |x| {
+        const left = @as(usize, at.tx) * engine.layout.tile_px;
+        const top = @as(usize, at.ty) * engine.layout.tile_px;
         if (art_sheet.pixel(left + x, top + y) == 0) continue;
         const fx: f32 = @floatFromInt(x);
         const fy: f32 = @floatFromInt(y);

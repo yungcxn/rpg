@@ -3,38 +3,18 @@
 const std = @import("std");
 const combat = @import("fight/combat.zig");
 const overworld = @import("world/overworld.zig");
-const Solid = overworld.Solid;
 
 const Player = @This();
 const look = @import("player/look.zig");
-pub const strip = look.strip;
-pub const shown_dir = look.shown_dir;
-pub const pose = look.pose;
-pub const blade_block = look.blade_block;
-pub const blade_class = look.blade_class;
-pub const off_blade = look.off_blade;
-pub const own_blade = look.own_blade;
-pub const smeared = look.smeared;
-pub const frame = look.frame;
-pub const sprite = look.sprite;
-pub const sprite_at = look.sprite_at;
-pub const overhang = look.overhang;
-pub const drawn = look.drawn;
-const Dir = engine.Strip.Dir;
-const tile_px = engine.frame.tile_px;
 
 pub const Mode = enum { idle, walk, run, roll, attack, morph };
-pub const Move = combat.Move;
-pub const Weapon = combat.Weapon;
-const cyborg = combat.cyborg;
-pub const Form = @import("player/Form.zig");
-pub const FormId = Form.FormId;
-pub const forms = Form.forms;
+const Form = @import("player/Form.zig");
 const Bound = @import("player/Bound.zig");
 const art_player = @import("art/player.zig");
 const engine = @import("engine");
-const Press = combat.Press;
-const branches = combat.branches;
+const cyborg = @import("fight/forms/cyborg.zig");
+const grid = @import("world/overworld/grid.zig");
+const branches = @import("fight/branches.zig");
 
 pub const walk_speed = 1.0;
 pub const run_speed = 1.75;
@@ -66,7 +46,7 @@ pub const Input = struct {
     x: i2 = 0,
     y: i2 = 0,
     run: bool = false,
-    press: Press = .none,
+    press: combat.Press = .none,
     attack_held: bool = false,
     // the heavy key held: a scroll's heavy charges by it (Back To Ashes' inferno bomb)
     heavy_held: bool = false,
@@ -82,7 +62,7 @@ pub const Input = struct {
     morph: bool = false,
     // the form the ring in the active left quickslot allows, none: the morph key only
     // changes back
-    ring: ?FormId = null,
+    ring: ?Form.FormId = null,
     // px a tick the wind adds along x to a dash (the vampire's mist step rides it)
     carry: f32 = 0,
 };
@@ -111,7 +91,7 @@ pub const Niche = struct {
 };
 
 pub const Events = struct {
-    started: ?Move = null,
+    started: ?combat.Move = null,
     spend: f32 = 0,
     denied: bool = false,
     swapped: bool = false,
@@ -124,7 +104,7 @@ pub const Events = struct {
 
 pos: @Vector(2, f32),
 prev_pos: @Vector(2, f32),
-dir: Dir = .down,
+dir: engine.Strip.Dir = .down,
 mode: Mode = .idle,
 mode_ticks: u32 = 0,
 roll_vel: @Vector(2, f32) = .{ 0, 0 },
@@ -132,21 +112,21 @@ knock: @Vector(2, f32) = .{ 0, 0 },
 ledge_hop: ?Hop = null,
 // held by a mob (Game/fight/Carry.zig Grip): the height it holds the body at; no input acts
 grip: ?f32 = null,
-form: FormId = .human,
+form: Form.FormId = .human,
 scariness: u3 = 0,
-morph_to: FormId = .human,
+morph_to: Form.FormId = .human,
 trail: [trail_ticks]@Vector(2, f32) = @splat(.{ 0, 0 }),
 trail_len: u8 = 0,
-weapon: Weapon = .hedgecutter,
+weapon: combat.Weapon = .hedgecutter,
 arms: Arms = .{},
-move: Move = .light1,
-buffered: Press = .none,
+move: combat.Move = .light1,
+buffered: combat.Press = .none,
 buffer_age: u8 = 0,
 hold: bool = false,
 // the hold is the heavy key's (a scroll's heavy), not the attack key's
 hold_heavy: bool = false,
 landed: bool = false,
-charge_from: Move = .light1,
+charge_from: combat.Move = .light1,
 since_roll: u16 = std.math.maxInt(u16),
 niche: Niche = .{},
 events: Events = .{},
@@ -159,7 +139,7 @@ const knock_fade = 0.8;
 const knock_control = 0.6;
 const flinch_knock = 0.2;
 
-pub fn update(self: *Player, raw_input: Input, solid: *const Solid) void {
+pub fn update(self: *Player, raw_input: Input, solid: *const grid.Tiles.Solid) void {
     self.prev_pos = self.pos;
 
     self.events = .{};
@@ -235,7 +215,7 @@ pub fn afterimages(
 
 // heavy outside a run casts the class's spell when it has one (the wolf howls, pounces in a run);
 // a class that goes off on release takes no attack press (the hold charges it)
-fn own_press(self: *const Player, press: Press) Press {
+fn own_press(self: *const Player, press: combat.Press) combat.Press {
     if (self.releases() and (press == .light or press == .heavy)) return .none;
     const spell = combat.classes.getPtrConst(self.fighter()).spell != null;
     return if (press == .heavy and spell and self.mode != .run) .spell else press;
@@ -270,7 +250,7 @@ pub fn charge_level(self: *const Player) u3 {
     return cyborg.level_of(self.arms.charge, self.arms.levels.get(arm));
 }
 
-fn remember(self: *Player, press: Press) void {
+fn remember(self: *Player, press: combat.Press) void {
     if (press != .none) {
         self.buffered = press;
         self.buffer_age = 0;
@@ -288,9 +268,9 @@ fn next_move(
     input: Input,
     s: combat.Spec,
     branch: ?branches.Branch,
-    let_go: ?Move,
+    let_go: ?combat.Move,
     cancel: u16,
-) ?Move {
+) ?combat.Move {
     const chained = self.mode_ticks >= s.chain_from;
     switch (self.buffered) {
         .none => return null,
@@ -307,7 +287,7 @@ fn next_move(
     return s.chain;
 }
 
-fn attack_tick(self: *Player, input: Input, solid: *const Solid) bool {
+fn attack_tick(self: *Player, input: Input, solid: *const grid.Tiles.Solid) bool {
     if (self.move == .charge) return self.charging(input);
     if (self.move == .level) return self.leveling(input);
     const move_spec = self.spec();
@@ -415,8 +395,8 @@ fn charging(self: *Player, input: Input) bool {
     const held = self.mode_ticks;
     const broke = input.mana < combat.spec(self.fighter(), .charged).mana;
     // a blade's hold short of full is its heavy; a scroll's stays the spell it was pressed for
-    const short: Move = if (self.casts()) self.charge_from else .heavy;
-    const into: Move = if (held < combat.charge_min or input.tired or broke)
+    const short: combat.Move = if (self.casts()) self.charge_from else .heavy;
+    const into: combat.Move = if (held < combat.charge_min or input.tired or broke)
         self.charge_from
     else if (held < combat.charge_full) short else .charged;
     self.move = into;
@@ -429,12 +409,12 @@ fn charging(self: *Player, input: Input) bool {
     return true;
 }
 
-fn free(self: *Player, input: Input, solid: *const Solid) void {
+fn free(self: *Player, input: Input, solid: *const grid.Tiles.Solid) void {
     const moving = input.x != 0 or input.y != 0;
     if (moving) self.dir = facing(self.dir, input.x, input.y);
 
     if (input.morph) {
-        const into: ?FormId = if (self.form != .human) .human else input.ring;
+        const into: ?Form.FormId = if (self.form != .human) .human else input.ring;
         if (into) |form| {
             self.set_mode(.morph);
             self.mode_ticks = 1;
@@ -474,10 +454,12 @@ fn free(self: *Player, input: Input, solid: *const Solid) void {
     }
 }
 
-fn pick(self: *const Player, input: Input) ?Move {
+fn pick(self: *const Player, input: Input) ?combat.Move {
     return switch (self.buffered) {
         .light => if (self.releases())
-            (if (self.arms.release_level > 0) cyborg.release(self.arms.release_level) else null)
+            (if (self.arms.release_level > 0) cyborg.release(
+                self.arms.release_level,
+            ) else null)
         else if (self.casts())
             .light1
         else if (input.riposte_ok)
@@ -495,7 +477,12 @@ fn pick(self: *const Player, input: Input) ?Move {
     };
 }
 
-fn begin(self: *Player, input: Input, forced_move: ?Move, solid: *const Solid) bool {
+fn begin(
+    self: *Player,
+    input: Input,
+    forced_move: ?combat.Move,
+    solid: *const grid.Tiles.Solid,
+) bool {
     const press = self.buffered;
     if (press == .none) return false;
 
@@ -523,7 +510,7 @@ fn begin(self: *Player, input: Input, forced_move: ?Move, solid: *const Solid) b
         (forced_move == running.niche.held or forced_move == running.niche.let_go);
     const riposte = light and input.riposte_ok and !self.casts() and !held_on and
         !self.releases();
-    const chosen_move = if (riposte) Move.riposte else forced_move;
+    const chosen_move = if (riposte) combat.Move.riposte else forced_move;
     const chosen_spec = if (chosen_move) |move| combat.spec(self.fighter(), move) else null;
     const roll_costs = 1;
     const cost = if (chosen_spec) |chosen| chosen.stamina else roll_costs;
@@ -574,14 +561,14 @@ pub fn spec(self: *const Player) combat.Spec {
 
 /// the game turns the running move into `move` from its start, no press and no cost (Well
 /// Chain's landed cast: the reel or the leap); a press waiting in the buffer carries on
-pub fn follow(self: *Player, move: Move) void {
+pub fn follow(self: *Player, move: combat.Move) void {
     self.move = move;
     self.mode_ticks = 0;
     self.landed = false;
     self.hold = false;
 }
 
-pub fn fighter(self: *const Player) Weapon {
+pub fn fighter(self: *const Player) combat.Weapon {
     const s = self.shape();
     if (s.arms) return cyborg.weapon(self.in_hand() orelse .saber, self.arms.levels);
     return s.weapon orelse self.weapon;
@@ -605,12 +592,12 @@ pub fn casts(self: *const Player) bool {
 }
 
 pub fn shape(self: *const Player) *const Form {
-    return forms.getPtrConst(self.form);
+    return Form.forms.getPtrConst(self.form);
 }
 
 pub fn drawn_form(self: *const Player) *const Form {
     if (self.mode != .morph) return self.shape();
-    return forms.getPtrConst(if (self.morph_to == .human) self.form else self.morph_to);
+    return Form.forms.getPtrConst(if (self.morph_to == .human) self.form else self.morph_to);
 }
 
 pub fn morph_len(self: *const Player) u32 {
@@ -646,7 +633,7 @@ pub fn set_mode(self: *Player, next: Mode) void {
     if (!same_strip) self.mode_ticks = 0;
 }
 
-fn direction(x: i2, y: i2, dir: Dir) @Vector(2, f32) {
+fn direction(x: i2, y: i2, dir: engine.Strip.Dir) @Vector(2, f32) {
     if (x == 0 and y == 0) return dir.ahead();
     const fx: f32 = @floatFromInt(x);
     const fy: f32 = @floatFromInt(y);
@@ -654,9 +641,9 @@ fn direction(x: i2, y: i2, dir: Dir) @Vector(2, f32) {
     return .{ fx * diagonal_scale, fy * diagonal_scale };
 }
 
-fn facing(current: Dir, x: i2, y: i2) Dir {
-    const horizontal: ?Dir = if (x > 0) .right else if (x < 0) .left else null;
-    const vertical: ?Dir = if (y > 0) .down else if (y < 0) .up else null;
+fn facing(current: engine.Strip.Dir, x: i2, y: i2) engine.Strip.Dir {
+    const horizontal: ?engine.Strip.Dir = if (x > 0) .right else if (x < 0) .left else null;
+    const vertical: ?engine.Strip.Dir = if (y > 0) .down else if (y < 0) .up else null;
     if (horizontal != null and vertical != null) {
         if (current == horizontal.? or current == vertical.?) return current;
         return horizontal.?;
@@ -664,7 +651,7 @@ fn facing(current: Dir, x: i2, y: i2) Dir {
     return horizontal orelse vertical.?;
 }
 
-pub fn move_by(self: *Player, vel: @Vector(2, f32), solid: *const Solid) void {
+pub fn move_by(self: *Player, vel: @Vector(2, f32), solid: *const grid.Tiles.Solid) void {
     inline for (0..2) |axis| {
         if (vel[axis] != 0) {
             self.pos[axis] += vel[axis];
@@ -673,15 +660,15 @@ pub fn move_by(self: *Player, vel: @Vector(2, f32), solid: *const Solid) void {
     }
 }
 
-fn resolve(self: *Player, comptime axis: usize, vel: f32, solid: *const Solid) void {
-    const hit = overworld.first_solid_in(solid, self.feet()) orelse return;
+fn resolve(self: *Player, comptime axis: usize, vel: f32, solid: *const grid.Tiles.Solid) void {
+    const hit = grid.Tiles.first_solid_in(solid, self.feet()) orelse return;
     const hit_tile: f32 = @floatFromInt(hit[axis]);
     const box_offset: f32 = if (axis == 0) box_x else box_y;
     const box_len: f32 = if (axis == 0) box_w else box_h;
     self.pos[axis] = if (vel > 0)
-        hit_tile * tile_px - box_len - box_offset
+        hit_tile * engine.layout.tile_px - box_len - box_offset
     else
-        (hit_tile + 1) * tile_px - box_offset;
+        (hit_tile + 1) * engine.layout.tile_px - box_offset;
 }
 
 pub fn feet(self: *const Player) [4]f32 {
@@ -755,7 +742,7 @@ pub fn invulnerable(self: *const Player) bool {
 }
 
 pub fn swing_phase(self: *const Player) u32 {
-    if (self.pose().held) return 0;
+    if (look.pose(self).held) return 0;
     return combat.phase(self.spec(), self.mode_ticks);
 }
 

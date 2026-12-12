@@ -8,7 +8,7 @@
 // or the next one, never the one before (float noise between the passes included): `back` moves it
 // back (the scene pass maps the screen pixel to the world like the light pass does)
 const L = @import("layout.zig");
-const pc = @import("push.zig").pc;
+const push = @import("push.zig");
 
 pub const Bits = packed struct(u16) {
     index: u4 = 0,
@@ -40,8 +40,8 @@ const max_rows = (1 << @bitSizeOf(@FieldType(Place, "lift"))) - 1;
 // world art px of screen point sx, sy
 pub fn world_at(sx: f32, sy: f32) @Vector(2, f32) {
     return .{
-        pc.cam[0] + (sx - pc.viewport_x) / pc.scale,
-        pc.cam[1] + (sy - pc.viewport_y) / pc.scale,
+        push.pc.cam[0] + (sx - push.pc.viewport_x) / push.pc.scale,
+        push.pc.cam[1] + (sy - push.pc.viewport_y) / push.pc.scale,
     };
 }
 

@@ -5,29 +5,25 @@ const engine = @import("engine");
 const sim = @import("sim");
 const wav = @import("wav.zig");
 
-const rate = engine.synth.rate;
-const channels = engine.Mixer.channels;
-const tps = sim.Game.ticks_per_second;
 // ticks mixed after the mob stops, so the last sound rings out
-const tail_ticks = tps;
 
 // a hit at `tick` from the player: hp and poise it takes
 const Blow = struct { tick: u32, damage: u8, poise: u8 };
 
 const Move = struct {
-    kind: sim.Mobs.Kind,
+    kind: sim.mob_types.Kind,
     name: []const u8,
     // the player's middle this far right of the mob's
     dx: f32,
-    state: sim.Mobs.State,
+    state: sim.mob_types.State,
     // ticks left in that state
     timer: u16 = 0,
     ticks: u32,
     blows: []const Blow = &.{},
 };
 
-const crab_hp = sim.Mobs.kinds.get(.crab).hp;
-const banger_hp = sim.Mobs.kinds.get(.banger).hp;
+const crab_hp = sim.mob_rows.table.get(.crab).hp;
+const banger_hp = sim.mob_rows.table.get(.banger).hp;
 const moves = [_]Move{
     // it spots the player 64 px off, skitters near and jabs from range
     .{ .kind = .crab, .name = "approach", .dx = 64, .state = .patrol, .ticks = 150 },
@@ -86,7 +82,7 @@ const moves = [_]Move{
 
 // what played before each kind had its own: the mobs' shared three, the banger's borrowed
 // hiss, thunder and nova, no vent
-fn stand_in(e: sim.Mobs.Event) ?sim.recipes.Id {
+fn stand_in(e: sim.mob_types.Event) ?sim.recipes.Id {
     return switch (e) {
         .alert => .mob_beep,
         .windup => .mob_whine,
@@ -137,12 +133,12 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
     const m = r.middle(0);
     const at = [2]f32{ m[0] + move.dx, m[1] };
     var mixer: engine.Mixer = .{};
-    var meter: engine.Meter = .init(rate, channels);
-    var loud: engine.Meter.Loudness = .init(rate, channels);
-    var pcm: [(rate / tps + 1) * channels]i16 = undefined;
+    var meter: engine.Meter = .init(engine.synth.rate, engine.Mixer.channels);
+    var loud: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels);
+    var pcm: [engine.Mixer.tick_frames_most * engine.Mixer.channels]i16 = undefined;
     var played: std.EnumSet(sim.recipes.Id) = .empty;
     var tick: u32 = 0;
-    while (tick < move.ticks + tail_ticks) : (tick += 1) {
+    while (tick < move.ticks + sim.Game.ticks_per_second) : (tick += 1) {
         var heard: std.EnumSet(sim.recipes.Id) = .empty;
         if (tick < move.ticks) {
             for (move.blows) |b| if (b.tick == tick) {
@@ -153,7 +149,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
                         .clink),
                     .down => {
                         heard.insert(.mob_down);
-                        heard.insert(if (side == .new) sim.Game.wreck_sound(move.kind) else .scrap);
+                        heard.insert(if (side == .new) sim.cues.wreck_sound(move.kind) else .scrap);
                     },
                     .chip, .broke => heard.insert(.clank),
                     .turned, .rolled, .slipped, .toppled, .wound, .cracked, .hauled, .none => {},
@@ -161,7 +157,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
             };
             const e = r.update(0, at, tick, &world.solid);
             const s = switch (side) {
-                .new => if (sim.Game.mob_sound(&r, 0, e, tick + 1)) |h| h.s else null,
+                .new => if (sim.cues.mob_sound(&r, 0, e, tick + 1)) |h| h.s else null,
                 .today => if (e) |ev| stand_in(ev) else null,
             };
             if (s) |x| heard.insert(x);
@@ -169,9 +165,9 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
         const pan = sim.sfx.pan_of(r.middle(0)[0] - at[0]);
         played.setUnion(heard);
         var it = heard.iterator();
-        while (it.next()) |s| mixer.play(sim.sfx.clip(s), sim.sfx.full, pan, 0);
-        const frames: usize = @intCast((tick + 1) * rate / tps - tick * rate / tps);
-        const o = pcm[0 .. frames * channels];
+        while (it.next()) |s| mixer.play(sim.sfx.clip(s), engine.Mixer.full, pan, 0);
+        const frames = engine.Mixer.tick_frames(tick + 1);
+        const o = pcm[0 .. frames * engine.Mixer.channels];
         mixer.mix(o);
         meter.add(o);
         loud.add(o);

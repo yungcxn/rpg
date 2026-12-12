@@ -1,9 +1,9 @@
 //! px shape: art drawn from a shape spec with shaded material ramps
 
 const std = @import("std");
-const Grid = @import("art").Grid;
 const Ctx = @import("Ctx.zig");
 const args = @import("args.zig");
+const art = @import("art");
 
 // FIXME: a second material system beside raster/materials.zig (ramps as bare palette indices
 // here, named ramps there), a second light ({-0.55,-0.65,0.53} vs render.zig {-0.5,-0.6,0.75})
@@ -246,7 +246,7 @@ fn parse_spec(
     }
 }
 
-pub fn render_shapes(gpa: std.mem.Allocator, text: []const u8) !Grid {
+pub fn render_shapes(gpa: std.mem.Allocator, text: []const u8) !art.Grid {
     var parts: [64]Part = undefined;
     var n_parts: usize = 0;
     var size: [2]usize = .{ 16, 16 };
@@ -309,7 +309,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     const cwd = std.Io.Dir.cwd();
     if (words.len != 1) return error.Usage;
     const text = try cwd.readFileAlloc(io, words[0], arena, .unlimited);
-    try Grid.print(out, try render_shapes(arena, text));
+    try art.Grid.print(out, try render_shapes(arena, text));
 }
 
 test "a part is a box plus a small tagged shape" {

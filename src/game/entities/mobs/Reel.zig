@@ -1,8 +1,7 @@
 //! the kite's reel: hits turn the drum a notch, the notch sets the kite's height and sweep arc
 
 const std = @import("std");
-
-const Hit = @import("types.zig").Hit;
+const types = @import("types.zig");
 
 const Reel = @This();
 
@@ -145,7 +144,7 @@ pub fn sweeps(r: anytype, i: usize, at: @Vector(2, f32)) bool {
 
 /// the mobs' hook: a hit from behind (the crank's side) winds in, from the front pays out;
 /// a crack or a haul opens the reel for its hold
-pub fn wind(r: anytype, i: usize, behind: bool) ?Hit {
+pub fn wind(r: anytype, i: usize, behind: bool) ?types.Hit {
     const out = r.reels[i].hit(if (behind) .crank else .far);
     if (out == .stuck) return null;
     if (out != .cracked and out != .hauled) return .wound;
@@ -293,10 +292,10 @@ test "a reel mob winds from behind, pays out from the front, opens on a crack" {
     const mid = r.middle(0);
     const behind = @Vector(2, f32){ mid[0] - 10, mid[1] };
     const front = @Vector(2, f32){ mid[0] + 10, mid[1] };
-    try std.testing.expectEqual(Hit.wound, r.hit(0, behind, 0, 0));
+    try std.testing.expectEqual(types.Hit.wound, r.hit(0, behind, 0, 0));
     try std.testing.expectEqual(start_notch - 1, r.reels[0].notch);
-    try std.testing.expectEqual(Hit.wound, r.hit(0, front, 0, 0));
-    try std.testing.expectEqual(Hit.cracked, r.hit(0, behind, 0, 0));
+    try std.testing.expectEqual(types.Hit.wound, r.hit(0, front, 0, 0));
+    try std.testing.expectEqual(types.Hit.cracked, r.hit(0, behind, 0, 0));
     try std.testing.expect(r.open(0));
     try std.testing.expectEqual(@as(u16, stall_ticks), r.timer[0]);
 }

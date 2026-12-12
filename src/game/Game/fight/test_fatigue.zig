@@ -7,6 +7,7 @@ const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const Game = @import("../../Game.zig");
 const Hits = @import("Hits.zig");
 const util = @import("../test_util.zig");
+const mob_types = @import("../../entities/mobs/types.zig");
 const t = std.testing;
 
 fn banger_target(g: *Game) void {
@@ -75,7 +76,7 @@ test "a mob's own slam leaves its plates alone, a clink never reaches them, rest
 }
 
 test "every mob kind keeps fatigue: a crack from a reversal on each" {
-    for (std.enums.values(Mobs.Kind)) |k| {
+    for (std.enums.values(mob_types.Kind)) |k| {
         var g = Game.init_plain(&overworld.baked);
         g.mobs = .init(g.overworld.mob_homes[0..1], &.{k});
         g.mobs.hp[0] = 100;

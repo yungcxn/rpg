@@ -4,8 +4,6 @@ const std = @import("std");
 const combat = @import("combat.zig");
 
 const Edge = @This();
-const Weapon = combat.Weapon;
-const Move = combat.Move;
 
 // a landed parry lets the lunge reach further for this many ticks
 pub const parry_window = 120;
@@ -18,7 +16,7 @@ parry_until: u32 = 0,
 // the running move is a lunge out of a parry
 lunge_far: bool = false,
 
-pub fn started(e: *Edge, w: Weapon, m: Move, now: u32) void {
+pub fn started(e: *Edge, w: combat.Weapon, m: combat.Move, now: u32) void {
     const c = combat.classes.get(w);
     if (m != next_light(e.*, c)) e.streak = 0;
     e.lunge_far = m == .lunge and c.parry_reach > 0 and now < e.parry_until;
@@ -26,7 +24,7 @@ pub fn started(e: *Edge, w: Weapon, m: Move, now: u32) void {
 }
 
 // the swing of `m` landed its first blow: a hone spends on it, the chain counts it
-pub fn landed(e: *Edge, w: Weapon, m: Move) void {
+pub fn landed(e: *Edge, w: combat.Weapon, m: combat.Move) void {
     const c = combat.classes.get(w);
     e.honed = false;
     if (m != next_light(e.*, c)) return;
@@ -40,21 +38,21 @@ pub fn hurt(e: *Edge) void {
     e.* = .{};
 }
 
-pub fn parried(e: *Edge, w: Weapon, now: u32) void {
+pub fn parried(e: *Edge, w: combat.Weapon, now: u32) void {
     if (combat.classes.get(w).parry_reach > 0) e.parry_until = now + parry_window;
 }
 
 // mob hp the next landed swing adds
-pub fn bonus(e: Edge, w: Weapon) u8 {
+pub fn bonus(e: Edge, w: combat.Weapon) u8 {
     return if (e.honed) combat.classes.get(w).hone else 0;
 }
 
 // px past the move's reach
-pub fn reach(e: Edge, w: Weapon) f32 {
+pub fn reach(e: Edge, w: combat.Weapon) f32 {
     return if (e.lunge_far) combat.classes.get(w).parry_reach else 0;
 }
 
-fn next_light(e: Edge, c: combat.Class) ?Move {
+fn next_light(e: Edge, c: combat.Class) ?combat.Move {
     return if (e.streak < c.lights) combat.lights[e.streak] else null;
 }
 
@@ -117,10 +115,10 @@ test "a parry with Wren lets the next lunge inside the window reach further, onc
 // by the next landed swing, the far lunge only right after an armed parry, a hurt undoes all
 test "edge walk: every reachable state per class keeps the hone and the parry's lunge rules" {
     const now = 1000;
-    const Event = union(enum) { start: Move, land: Move, hurt, parry, lapse };
-    var events: [2 * std.enums.values(Move).len + 3]Event = undefined;
+    const Event = union(enum) { start: combat.Move, land: combat.Move, hurt, parry, lapse };
+    var events: [2 * std.enums.values(combat.Move).len + 3]Event = undefined;
     var n: usize = 0;
-    for (std.enums.values(Move)) |m| {
+    for (std.enums.values(combat.Move)) |m| {
         events[n] = .{ .start = m };
         events[n + 1] = .{ .land = m };
         n += 2;
@@ -128,7 +126,7 @@ test "edge walk: every reachable state per class keeps the hone and the parry's 
     events[n] = .hurt;
     events[n + 1] = .parry;
     events[n + 2] = .lapse;
-    for (std.enums.values(Weapon)) |w| {
+    for (std.enums.values(combat.Weapon)) |w| {
         const c = combat.classes.get(w);
         var seen: [32]Edge = undefined;
         seen[0] = .{};

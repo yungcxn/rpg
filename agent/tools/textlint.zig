@@ -1,7 +1,6 @@
 //! textlint: line lengths, markdown in docs, merge markers and the //! line of every .zig file
 
 const std = @import("std");
-const Io = std.Io;
 
 const max_cols = 100;
 // agent/drafts: raw outputs of old jobs that open entries point at, not held to the doc rules
@@ -15,7 +14,7 @@ pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const gpa = init.gpa;
     var buf: [4096]u8 = undefined;
-    var fw = Io.File.stdout().writer(io, &buf);
+    var fw = std.Io.File.stdout().writer(io, &buf);
     const out = &fw.interface;
 
     var hits: usize = 0;
@@ -32,8 +31,8 @@ pub fn main(init: std.process.Init) !void {
     if (hits != 0) std.process.exit(1);
 }
 
-fn scan(io: Io, gpa: std.mem.Allocator, out: *Io.Writer, path: []const u8) !usize {
-    const cwd = Io.Dir.cwd();
+fn scan(io: std.Io, gpa: std.mem.Allocator, out: *std.Io.Writer, path: []const u8) !usize {
+    const cwd = std.Io.Dir.cwd();
     const st = try cwd.statFile(io, path, .{});
     if (st.kind != .directory) return check(io, gpa, out, cwd, path, path);
     const in_agent = std.mem.eql(u8, std.mem.trimEnd(u8, path, "/"), "agent");
@@ -60,10 +59,10 @@ fn scan(io: Io, gpa: std.mem.Allocator, out: *Io.Writer, path: []const u8) !usiz
 }
 
 fn check(
-    io: Io,
+    io: std.Io,
     gpa: std.mem.Allocator,
-    out: *Io.Writer,
-    dir: Io.Dir,
+    out: *std.Io.Writer,
+    dir: std.Io.Dir,
     sub: []const u8,
     shown: []const u8,
 ) !usize {
@@ -168,7 +167,7 @@ test "line over cap is reported, codepoints not bytes" {
     try tmp.dir.writeFile(io, .{ .sub_path = "t.zig", .data = body });
 
     var buf: [256]u8 = undefined;
-    var w: Io.Writer = .fixed(&buf);
+    var w: std.Io.Writer = .fixed(&buf);
     const hits = try check(io, std.testing.allocator, &w, tmp.dir, "t.zig", "t.zig");
     try std.testing.expectEqual(1, hits);
     try std.testing.expectEqualStrings("t.zig:3: 101 cols\n", w.buffered());
@@ -190,7 +189,7 @@ test "a .zig file must open with exactly one //! line" {
     try tmp.dir.writeFile(io, .{ .sub_path = "good.zig", .data = "//! ok\nconst x = 1;\n" });
     try tmp.dir.writeFile(io, .{ .sub_path = "doc.txt", .data = "no header needed\n" });
     var buf: [256]u8 = undefined;
-    var w: Io.Writer = .fixed(&buf);
+    var w: std.Io.Writer = .fixed(&buf);
     const gpa = std.testing.allocator;
     try std.testing.expectEqual(1, try check(io, gpa, &w, tmp.dir, "bad.zig", "bad.zig"));
     try std.testing.expectEqual(0, try check(io, gpa, &w, tmp.dir, "good.zig", "good.zig"));

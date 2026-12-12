@@ -4,6 +4,7 @@
 const std = @import("std");
 const sheet = @import("sheet.zig");
 const image = @import("image");
+const art = @import("art");
 
 pub fn main(init: std.process.Init) !void {
     const argv = try init.minimal.args.toSlice(init.arena.allocator());
@@ -27,7 +28,7 @@ test "the menu atlas is in the palette and fits a sprite" {
     const colors = try sheet.pack_colors(gpa, img);
     defer gpa.free(colors.texels);
     try std.testing.expectEqual(img.w / 8, colors.w_texels);
-    try std.testing.expect(img.w % sheet.tile_px == 0 and img.h % sheet.tile_px == 0);
+    try std.testing.expect(img.w % art.Grid.tile_px == 0 and img.h % art.Grid.tile_px == 0);
     var seen: u16 = 0;
     for (colors.texels) |t| for (0..8) |k| {
         seen |= @as(u16, 1) << @intCast(t >> @intCast(k * 4) & 15);

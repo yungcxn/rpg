@@ -2,11 +2,9 @@
 
 const std = @import("std");
 const status = @import("../../fight/status.zig");
-const sight = @import("../../world/overworld/grid.zig").sight;
 const types = @import("types.zig");
-const band_padding_px = @import("../Mobs.zig").band_padding_px;
-
-const Kind = types.Kind;
+const grid = @import("../../world/overworld/grid.zig");
+const Mobs = @import("../Mobs.zig");
 
 pub const roll_only_told = 20;
 
@@ -241,7 +239,7 @@ const collie_drive: Attack = .{
     .curve = 0.7,
 };
 
-pub const kinds = std.enums.EnumArray(Kind, KindRow).init(.{
+pub const table = std.enums.EnumArray(types.Kind, KindRow).init(.{
     .grazer = kind_row(.{
         .senses = .{ .nose = true },
         .herd = .member,
@@ -487,7 +485,7 @@ pub fn kind_row(comptime deltas: anytype) KindRow {
         check(a);
         if (!a.parry and a.windup < roll_only_told) @compileError("a roll only attack told short");
     }
-    const ordered = near < s.spot and s.spot < s.give_up and s.give_up <= band_padding_px;
+    const ordered = near < s.spot and s.spot < s.give_up and s.give_up <= Mobs.band_padding_px;
     if (!(c.attacks.len > 0 and ordered))
         @compileError("ranges out of order: reach < spot < give up <= the load padding");
     if (c.guard) |g| {
@@ -517,12 +515,12 @@ pub fn kind_row(comptime deltas: anytype) KindRow {
         if (!(c.attacks[0].reach < b.near and b.near < b.prefer and b.prefer < b.range and
             b.range <= c.senses.give_up and c.senses.spot <= b.range))
             @compileError("beam ranges out of order: kick < near < prefer < range");
-        if (b.range > sight.reach * 16 + 16) @compileError("a lock past what the search sees");
+        if (b.range > grid.Sight.reach * 16 + 16) @compileError("a lock past what the search sees");
         if (b.active == 0 or b.cool == 0 or b.harm == 0 or b.plan == 0 or b.plant == 0)
             @compileError("a beam that never plants, bursts, hurts, cools or plans");
     }
     if (c.lawn) |l| {
-        if (!(l.lone_px > 0 and l.lone_px < l.herd_px and l.herd_px < band_padding_px))
+        if (!(l.lone_px > 0 and l.lone_px < l.herd_px and l.herd_px < Mobs.band_padding_px))
             @compileError("lawns out of order: lone < herd < the load padding");
         if (l.brake == 0 or l.blind == 0 or l.turn_ticks == 0)
             @compileError("a lawn without its brake, blind or turn time");

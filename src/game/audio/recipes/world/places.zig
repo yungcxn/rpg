@@ -1,17 +1,14 @@
 //! chip recipes of places: sparks, water, creaks, drips, thunder
 
-const recipe = @import("../parts.zig");
+const synth = @import("synth");
+const parts = @import("../parts.zig");
 
-const tremolo = recipe.tremolo;
-const with = recipe.with;
-const Seg = recipe.Seg;
-
-pub const spark: []const Seg = &.{
+pub const spark: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.03, .freq = 12000, .vol = 0.16 },
     .{ .wave = .noise, .dur = 0.02, .freq = 9000, .vol = 0 },
     .{ .wave = .noise, .dur = 0.04, .freq = 11000, .vol = 0.12 },
 };
-pub const water: []const Seg = &.{
+pub const water: []const synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.18,
@@ -26,7 +23,7 @@ pub const water: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.2, .freq = 500, .freq_end = 300, .vol = 0.05, .soft = 0.06 },
 };
 
-pub const creak: []const Seg = &.{
+pub const creak: []const synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.125,
@@ -41,16 +38,16 @@ pub const creak: []const Seg = &.{
         .attack = 0.06,
     },
 };
-pub const ping: []const Seg = &.{
+pub const ping: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.008, .freq = 9000, .vol = 0.06 },
     .{ .wave = .triangle, .dur = 0.12, .freq = 2350, .freq_end = 2300, .vol = 0.05 },
 };
 
-pub const drip: []const Seg = &.{
+pub const drip: []const synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.03, .freq = 2600, .freq_end = 1800, .vol = 0.06 },
     .{ .wave = .triangle, .dur = 0.02, .freq = 3000, .vol = 0.03 },
 };
-const rumble: Seg = .{
+const rumble: synth.Segment = .{
     .wave = .noise,
     .dur = 2.2,
     .freq = 400,
@@ -59,7 +56,11 @@ const rumble: Seg = .{
     .soft = 0.1,
     .attack = 0.15,
 };
-pub const thunder: []const Seg = &tremolo(with(rumble, .{ .vol = 0.16, .soft = 0.07 }), 4, 0.5);
-pub const thunder_near: []const Seg = &([_]Seg{
+pub const thunder: []const synth.Segment = &parts.tremolo(
+    parts.with(rumble, .{ .vol = 0.16, .soft = 0.07 }),
+    4,
+    0.5,
+);
+pub const thunder_near: []const synth.Segment = &([_]synth.Segment{
     .{ .wave = .noise, .dur = 0.08, .freq = 3000, .freq_end = 1200, .vol = 0.3, .soft = 0.5 },
-} ++ tremolo(rumble, 5, 0.5));
+} ++ parts.tremolo(rumble, 5, 0.5));

@@ -7,8 +7,6 @@
 // reports nothing), no binary, --time-report over --listen=-.
 const std = @import("std");
 const shell = @import("shell.zig");
-const Io = std.Io;
-const Server = std.zig.Server;
 
 const cache_dir = ".zig-cache-decls";
 const default_max_ms = 2000;
@@ -41,7 +39,7 @@ pub fn main(init: std.process.Init) !void {
     const line = compile_line(verbose.stderr) orelse return error.NoCompileLine;
     const cmd = try retarget(gpa, line);
 
-    const cwd = Io.Dir.cwd();
+    const cwd = std.Io.Dir.cwd();
     cwd.deleteTree(io, cache_dir) catch {};
     try cwd.createDirPath(io, cache_dir);
     const msg_path = cache_dir ++ "/update_exit";
@@ -61,7 +59,7 @@ pub fn main(init: std.process.Init) !void {
     std.mem.sort(Decl, rep.decls, {}, slower);
 
     var buf: [4096]u8 = undefined;
-    var w = Io.File.stdout().writer(io, &buf);
+    var w = std.Io.File.stdout().writer(io, &buf);
     const out = &w.interface;
     const sema_ms = rep.sema_ns / std.time.ns_per_ms;
     try out.print("sema {d} ms; slowest decls (limit {d} ms):\n", .{ sema_ms, max_ms });
@@ -127,13 +125,16 @@ pub fn parse(gpa: std.mem.Allocator, stream: []const u8) !?Report {
         if (at + 8 + len > stream.len) return error.Truncated;
         const body = stream[at + 8 ..][0..len];
         at += 8 + len;
-        if (tag == @backingInt(Server.Message.Tag.time_report)) return try report_of(gpa, body);
+        if (tag == @backingInt(std.zig.Server.Message.Tag.time_report)) return try report_of(
+            gpa,
+            body,
+        );
     }
     return null;
 }
 
 fn report_of(gpa: std.mem.Allocator, body: []const u8) !Report {
-    const Head = Server.Message.TimeReport;
+    const Head = std.zig.Server.Message.TimeReport;
     if (body.len < @sizeOf(Head)) return error.Truncated;
     const head: Head = std.mem.bytesToValue(Head, body[0..@sizeOf(Head)]);
     var at: usize = @sizeOf(Head) + head.llvm_pass_timings_len;
@@ -173,7 +174,7 @@ test "the rpg line is found and retargeted, a report parsed, the limit counted" 
         try retarget(gpa, line),
     );
 
-    const Head = Server.Message.TimeReport;
+    const Head = std.zig.Server.Message.TimeReport;
     var body: std.ArrayList(u8) = .empty;
     var head = std.mem.zeroes(Head);
     head.files_len = 1;
@@ -190,7 +191,7 @@ test "the rpg line is found and retargeted, a report parsed, the limit counted" 
     }
     var stream: std.ArrayList(u8) = .empty;
     var hdr: [8]u8 = undefined;
-    std.mem.writeInt(u32, hdr[0..4], @backingInt(Server.Message.Tag.time_report), .little);
+    std.mem.writeInt(u32, hdr[0..4], @backingInt(std.zig.Server.Message.Tag.time_report), .little);
     std.mem.writeInt(u32, hdr[4..8], @intCast(body.items.len), .little);
     try stream.appendSlice(gpa, &hdr);
     try stream.appendSlice(gpa, body.items);

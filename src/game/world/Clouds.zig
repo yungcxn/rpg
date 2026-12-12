@@ -1,16 +1,13 @@
 //! clouds the one wind carries west: smoke, dust, mist, chaff and scents, 4 bits a kind a tile
 
 const std = @import("std");
-const wind = @import("engine").wind;
 const grid = @import("overworld/grid.zig");
 const particles = @import("../fx/particles.zig");
+const engine = @import("engine");
 
 const Clouds = @This();
 
-pub const w = grid.w;
-pub const h = grid.h;
-pub const cells_n = w * h;
-pub const tile_px = grid.tile_px;
+pub const cells_n = grid.w * grid.h;
 
 // smoke, dust and mist hide (Smoked); chaff scatters a lock (Chaffed); scent is the player's,
 // the mobs downwind smell it (Tracked); musk is the mobs', only the wolf smells it
@@ -25,7 +22,6 @@ pub const Cells = [cells_n]u32;
 pub const Bodies = std.StaticBitSet(cells_n);
 
 // the clouds move once a wind step (`wind.wind_ticks`), the wind's own beat
-pub const step_ticks = wind.wind_ticks;
 // what a kind loses a step, in 256ths (half lives about 6 s smoke, 3 s dust, 4 s mist, 3.5 s
 // chaff, 9 s scent and musk), and the share that spreads to the rows above and below
 const thin_256: Lanes = .{ 3, 6, 4, 5, 2, 2, 0, 0 };
@@ -76,15 +72,15 @@ fn add_lanes(a: Lanes, b: Lanes) Lanes {
 }
 
 pub fn index_of(tx: usize, ty: usize) usize {
-    return ty * w + tx;
+    return ty * grid.w + tx;
 }
 
 // the tile under a world px, null off the map
 pub fn tile_at(at: [2]f32) ?usize {
     if (!(at[0] >= 0 and at[1] >= 0)) return null;
-    const tx: usize = @intFromFloat(at[0] / tile_px);
-    const ty: usize = @intFromFloat(at[1] / tile_px);
-    if (tx >= w or ty >= h) return null;
+    const tx: usize = @intFromFloat(at[0] / engine.layout.tile_px);
+    const ty: usize = @intFromFloat(at[1] / engine.layout.tile_px);
+    if (tx >= grid.w or ty >= grid.h) return null;
     return index_of(tx, ty);
 }
 
@@ -94,7 +90,13 @@ pub fn density_at(self: *const Clouds, kind: Kind, spot: [2]f32) u4 {
 }
 
 // a source: `amount` more of `kind` at the tile under `spot` (none into cover or off the map)
-pub fn add(self: *Clouds, cover: *const grid.Solid, kind: Kind, spot: [2]f32, amount: u4) void {
+pub fn add(
+    self: *Clouds,
+    cover: *const grid.Tiles.Solid,
+    kind: Kind,
+    spot: [2]f32,
+    amount: u4,
+) void {
     const t = tile_at(spot) orelse return;
     if (cover[t]) return;
     const more = @as(u32, amount) << @as(u5, @backingInt(kind)) * 4;
@@ -104,8 +106,8 @@ pub fn add(self: *Clouds, cover: *const grid.Solid, kind: Kind, spot: [2]f32, am
 // a kind's density at a world px, bilinear between the tile middles (none off the map): what
 // the clouds' patches are drawn by
 pub fn sample(self: *const Clouds, kind: Kind, spot: [2]f32) f32 {
-    const u = spot[0] / tile_px - 0.5;
-    const v = spot[1] / tile_px - 0.5;
+    const u = spot[0] / engine.layout.tile_px - 0.5;
+    const v = spot[1] / engine.layout.tile_px - 0.5;
     const tx: i32 = @intFromFloat(@floor(u));
     const ty: i32 = @intFromFloat(@floor(v));
     const fx = u - @floor(u);
@@ -117,14 +119,14 @@ pub fn sample(self: *const Clouds, kind: Kind, spot: [2]f32) f32 {
 
 // any cloud in the four tiles round a world px
 pub fn any_near(self: *const Clouds, spot: [2]f32) bool {
-    const tx: i32 = @intFromFloat(@floor(spot[0] / tile_px - 0.5));
-    const ty: i32 = @intFromFloat(@floor(spot[1] / tile_px - 0.5));
+    const tx: i32 = @intFromFloat(@floor(spot[0] / engine.layout.tile_px - 0.5));
+    const ty: i32 = @intFromFloat(@floor(spot[1] / engine.layout.tile_px - 0.5));
     return self.cell_at(tx, ty) | self.cell_at(tx + 1, ty) | self.cell_at(tx, ty + 1) |
         self.cell_at(tx + 1, ty + 1) != 0;
 }
 
 fn cell_at(self: *const Clouds, tx: i32, ty: i32) u32 {
-    if (tx < 0 or ty < 0 or tx >= w or ty >= h) return 0;
+    if (tx < 0 or ty < 0 or tx >= grid.w or ty >= grid.h) return 0;
     return self.cells[index_of(@intCast(tx), @intCast(ty))];
 }
 
@@ -192,7 +194,7 @@ pub fn half(x: Lanes, r: u32) Lanes {
 // the wind's carry at a tile as a share of the tile a step, in 256ths: none under `hold_px`
 pub fn carry_of(blown: f32) u16 {
     const speed = @max(0, -blown - hold_px);
-    const part = speed * step_ticks / tile_px * 256;
+    const part = speed * engine.wind.wind_ticks / engine.layout.tile_px * 256;
     return @intFromFloat(@min(part, share_most));
 }
 
@@ -202,7 +204,7 @@ pub const Now = struct {
     strength: f32,
     // the listener, where the dither's slide is read
     at: [2]f32,
-    cover: *const grid.Solid,
+    cover: *const grid.Tiles.Solid,
     // tiles a body stands on: the wind parts around them, so the tile behind is in their lee
     bodies: *const Bodies,
 };
@@ -210,16 +212,16 @@ pub const Now = struct {
 pub fn step(self: *Clouds, now: Now) void {
     const blown_here = particles.blown(now.tick, now.at, now.strength);
     self.slide = @mod(self.slide - @min(0, blown_here + hold_px), slide_period);
-    if (now.tick % step_ticks != 0) return;
+    if (now.tick % engine.wind.wind_ticks != 0) return;
     var next: Cells = @splat(0);
-    const beat = now.tick / step_ticks;
+    const beat = now.tick / engine.wind.wind_ticks;
     for (self.cells, 0..) |cell, t| {
         if (cell == 0) continue;
-        const tx = t % w;
-        const ty = t / w;
+        const tx = t % grid.w;
+        const ty = t / grid.w;
         const mid = [2]f32{
-            @as(f32, @floatFromInt(tx)) * tile_px + tile_px / 2,
-            @as(f32, @floatFromInt(ty)) * tile_px + tile_px / 2,
+            @as(f32, @floatFromInt(tx)) * engine.layout.tile_px + engine.layout.tile_px / 2,
+            @as(f32, @floatFromInt(ty)) * engine.layout.tile_px + engine.layout.tile_px / 2,
         };
         const carry = carry_of(particles.blown(now.tick, mid, now.strength));
         const s = split(unpack(cell), carry, hash(beat, @intCast(t)));
@@ -231,8 +233,8 @@ pub fn step(self: *Clouds, now: Now) void {
 // a split into the next grid: cover and the map's north, south and east edges send a share
 // back, the west edge lets it go, a body sends the westward share round itself
 fn spill(next: *Cells, now: Now, t: usize, s: Split) void {
-    const tx = t % w;
-    const ty = t / w;
+    const tx = t % grid.w;
+    const ty = t / grid.w;
     var stay = s.stay;
     var north = s.north;
     var south = s.south;
@@ -243,9 +245,9 @@ fn spill(next: *Cells, now: Now, t: usize, s: Split) void {
     } else if (tx > 0) {
         if (now.cover[t - 1]) stay += s.west else put(next, t - 1, s.west);
     }
-    if (tx == w - 1 or now.cover[t + 1]) stay += s.east else put(next, t + 1, s.east);
-    if (ty == 0 or now.cover[t - w]) stay += north else put(next, t - w, north);
-    if (ty == h - 1 or now.cover[t + w]) stay += south else put(next, t + w, south);
+    if (tx == grid.w - 1 or now.cover[t + 1]) stay += s.east else put(next, t + 1, s.east);
+    if (ty == 0 or now.cover[t - grid.w]) stay += north else put(next, t - grid.w, north);
+    if (ty == grid.h - 1 or now.cover[t + grid.w]) stay += south else put(next, t + grid.w, south);
     put(next, t, stay);
 }
 

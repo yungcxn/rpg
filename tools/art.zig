@@ -4,6 +4,10 @@ pub const Grid = @import("art/Grid.zig");
 pub const cli = @import("art/cli.zig");
 pub const blade = @import("art/blade.zig");
 pub const grade = @import("art/grade.zig");
+pub const overlay = @import("art/blade/overlay.zig");
+pub const looks = @import("art/blade/looks.zig");
+pub const saber = @import("art/blade/saber.zig");
+pub const paint = @import("art/blade/paint.zig");
 
 test {
     @import("std").testing.refAllDecls(@This());

@@ -3,11 +3,11 @@
 // a px counts when its colour or its cover differs (the motion rule in playbooks/art.txt)
 const std = @import("std");
 const png = @import("png");
-const image_file = @import("image").file;
-const cli = @import("art").cli;
 const Ctx = @import("Ctx.zig");
 const args = @import("args.zig");
 const shell = @import("../shell.zig");
+const image = @import("image");
+const art = @import("art");
 
 pub const manifest_path = "agent/tools/px/churn-refs.txt";
 pub const reference_dir = "agent/reference/";
@@ -268,7 +268,7 @@ pub fn reference_bar(gpa: std.mem.Allocator, refs: []const Ref) !u32 {
 
 pub fn measure_ref(io: std.Io, gpa: std.mem.Allocator, r: Ref) !Stats {
     const path = try std.mem.concat(gpa, u8, &.{ reference_dir, r.sheet });
-    const img = try image_file.read(io, gpa, path);
+    const img = try image.file.read(io, gpa, path);
     const frames = try blob_frames(gpa, img, r.rect, r.frames);
     return stats(gpa, try steps(gpa, frames, ref_shift));
 }
@@ -402,9 +402,9 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
             } else if (std.mem.eql(u8, w, "--rect")) {
                 rect = try rect_of(words[i]);
             } else if (std.mem.eql(u8, w, "--frames")) {
-                count = try cli.number(u32, words[i]);
+                count = try art.cli.number(u32, words[i]);
             } else if (std.mem.eql(u8, w, "--shift")) {
-                shift = try cli.number(u32, words[i]);
+                shift = try art.cli.number(u32, words[i]);
             } else {
                 return error.Usage;
             }
@@ -423,7 +423,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     var frames: []const Frame = undefined;
     if (rect != null and cell == null) {
         const r = rect.?;
-        const img = try image_file.read(ctx.io, ctx.arena, files.items[0]);
+        const img = try image.file.read(ctx.io, ctx.arena, files.items[0]);
         if (list_blobs) {
             for (try blobs(ctx.arena, img, r), 0..) |b, k| try out.print(
                 "blob {d}: {d},{d} {d}x{d} {d} px\n",
@@ -436,14 +436,14 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
         shift = ref_shift;
     } else if (cell) |c| {
         const cw, const ch = try shell.size(u32, c);
-        var img = try image_file.read(ctx.io, ctx.arena, files.items[0]);
+        var img = try image.file.read(ctx.io, ctx.arena, files.items[0]);
         if (rect) |r| img = try crop(ctx.arena, img, r);
         frames = try grid_frames(ctx.arena, img, cw, ch);
     } else {
         const list = try ctx.arena.alloc(Frame, files.items.len);
         for (list, files.items) |*f, p| f.* = try whole_frame(
             ctx.arena,
-            try image_file.read(ctx.io, ctx.arena, p),
+            try image.file.read(ctx.io, ctx.arena, p),
         );
         frames = list;
     }

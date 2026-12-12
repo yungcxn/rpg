@@ -2,10 +2,9 @@
 
 const std = @import("std");
 const reactions = @import("../ui/dialogue/reactions.zig");
-const FormId = @import("../player/Form.zig").FormId;
+const Form = @import("../player/Form.zig");
 
 const Onlooker = @This();
-const Person = reactions.Person;
 
 pub const near_px = 40;
 pub const flinch_ticks = 16;
@@ -13,12 +12,12 @@ const hop_ticks = 4;
 
 back: u8 = 0,
 flinch: u8 = 0,
-seen: FormId = .human,
+seen: Form.FormId = .human,
 near: bool = false,
 
 // a startle only on the player's arrival in the form or a change into it while near; the step
 // back goes a px a tick toward the stance's, and home again once the player leaves
-pub fn step(o: *Onlooker, who: Person, form: FormId, near: bool) void {
+pub fn step(o: *Onlooker, who: reactions.Person, form: Form.FormId, near: bool) void {
     const s = reactions.stance(who, form);
     const startled = near and s.flinch and (!o.near or form != o.seen);
     o.seen = form;
@@ -28,7 +27,7 @@ pub fn step(o: *Onlooker, who: Person, form: FormId, near: bool) void {
     if (o.back < want) o.back += 1 else if (o.back > want) o.back -= 1;
 }
 
-pub fn turned(o: Onlooker, who: Person) bool {
+pub fn turned(o: Onlooker, who: reactions.Person) bool {
     return o.near and reactions.stance(who, o.seen).turns;
 }
 
@@ -38,12 +37,12 @@ pub fn startle_px(o: Onlooker) @Vector(2, f32) {
     return .{ if (o.flinch > 0 and (o.flinch / 2) % 2 == 1) 1 else 0, 0 };
 }
 
-const Input = struct { form: FormId, near: bool };
+const Input = struct { form: Form.FormId, near: bool };
 
-fn inputs() [2 * std.enums.values(FormId).len]Input {
-    var out: [2 * std.enums.values(FormId).len]Input = undefined;
+fn inputs() [2 * std.enums.values(Form.FormId).len]Input {
+    var out: [2 * std.enums.values(Form.FormId).len]Input = undefined;
     var n: usize = 0;
-    for (std.enums.values(FormId)) |form| for ([_]bool{ false, true }) |near| {
+    for (std.enums.values(Form.FormId)) |form| for ([_]bool{ false, true }) |near| {
         out[n] = .{ .form = form, .near = near };
         n += 1;
     };
@@ -52,7 +51,7 @@ fn inputs() [2 * std.enums.values(FormId).len]Input {
 
 // every state the princess can reach and every input from each, checked per transition
 test "onlooker: the whole reachable walk keeps the step, startle and turn rules" {
-    const who: Person = .princess;
+    const who: reactions.Person = .princess;
     const most = reactions.most_back(who);
     var seen = std.AutoHashMap(Onlooker, void).init(std.testing.allocator);
     defer seen.deinit();
