@@ -10,7 +10,6 @@ const Game = @import("../Game.zig");
 const combat = @import("../fight/combat.zig");
 const scene = @import("../view/scene.zig");
 const weather = @import("../world/weather.zig");
-const engine_input = @import("engine").input;
 const laps = @import("../Game/laps.zig");
 const Clouds = @import("../world/Clouds.zig");
 const input_cmds = @import("Control/input.zig");
@@ -19,6 +18,7 @@ const player_cmds = @import("Control/player.zig");
 const mobs_cmds = @import("Control/mobs.zig");
 const frames_cmds = @import("Control/frames.zig");
 const engine = @import("engine");
+const player_look = @import("../player/look.zig");
 
 pub const max_taps = 16;
 
@@ -35,8 +35,6 @@ pub fn script_command(raw: []const u8) ?[]const u8 {
     return line;
 }
 
-pub const Fx = scene.Fx;
-
 pub const tick_seconds = 1.0 / @as(f64, Game.ticks_per_second);
 pub const max_catchup_ticks = 5;
 
@@ -48,7 +46,7 @@ taps_len: u8 = 0,
 // what the last tick pressed by tap: the next tap sharing an action waits a release tick
 tapped: controls.Actions = .empty,
 // `pad`: a fake pad standing in for a real one (tests: the headless game has none)
-pad: ?engine_input.Pad = null,
+pad: ?engine.input.Pad = null,
 quit: bool = false,
 probe_pending: bool = false,
 // `perf <frames>`: frames left to run unpaced with scene and render, one tick each
@@ -63,7 +61,7 @@ shot_len: usize = 0,
 golden_name: [64]u8 = undefined,
 golden_len: usize = 0,
 stress: stress_load.Stress = .{},
-fx: Fx = .{},
+fx: scene.Fx = .{},
 debug: @import("debug.zig").Toggle = .{},
 probe_buf: [max_state]u8 = undefined,
 perf_buf: [laps.max_line]u8 = undefined,
@@ -146,8 +144,8 @@ pub const max_state = 384;
 // space separated key=value fields, the keys `expect` can check
 pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u8 {
     const p = &game.player;
-    const s = p.sprite();
-    const feet = [2]f32{ s.x + engine.frame.tile_px / 2, s.y + engine.frame.tile_px * 1.5 };
+    const s = player_look.sprite(p);
+    const feet = [2]f32{ s.x + engine.layout.tile_px / 2, s.y + engine.layout.tile_px * 1.5 };
     return fmt(buf, "tick={d} hour={d:.2} x={d:.1} y={d:.1} tile={d},{d} dir={t} mode={t} " ++
         "move={t} weapon={t} mana={d:.1} wolf={d} wolf_time={d:.0} " ++
         "frame={d} cam={d:.1},{d:.1} view={d:.1},{d:.1} paused={d} held={d} talk={d} " ++
@@ -156,8 +154,8 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
         game.hour(),
         p.pos[0],
         p.pos[1],
-        @floor(feet[0] / engine.frame.tile_px),
-        @floor(feet[1] / engine.frame.tile_px),
+        @floor(feet[0] / engine.layout.tile_px),
+        @floor(feet[1] / engine.layout.tile_px),
         p.dir,
         p.mode,
         p.move,
@@ -165,7 +163,7 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
         game.vitals.mana,
         @intFromBool(p.form == .wolf),
         game.vitals.wolf_time,
-        p.frame(),
+        player_look.frame(p),
         v.cam[0],
         v.cam[1],
         v.view[0],

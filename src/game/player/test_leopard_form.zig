@@ -6,7 +6,8 @@ const Player = @import("../Player.zig");
 const Bound = @import("Bound.zig");
 const art_leopard = @import("../art/forms/leopard.zig");
 const engine = @import("engine");
-const Input = Player.Input;
+const Form = @import("Form.zig");
+const look = @import("look.zig");
 
 const overworld = &@import("../world/overworld.zig").baked;
 
@@ -17,13 +18,13 @@ fn leopard() Player {
     return p;
 }
 
-fn run(p: *Player, input: Input, n: usize) void {
+fn run(p: *Player, input: Player.Input, n: usize) void {
     for (0..n) |_| p.update(input, &overworld.solid);
 }
 
 test "the animal ring's tap changes into the leopard, who fights with strikes and no blade" {
     const p = leopard();
-    try std.testing.expectEqual(Player.FormId.leopard, p.form);
+    try std.testing.expectEqual(Form.FormId.leopard, p.form);
     try std.testing.expectEqual(combat.Weapon.strikes, p.fighter());
     try std.testing.expect(!p.shape().can_parry and p.shape().bounds);
 }
@@ -40,7 +41,7 @@ test "the strike chain: jab, jab, kick, then a jab again, each its own body" {
         p.update(.{ .press = .light }, &overworld.solid);
         while (p.mode == .attack and p.move != w[0]) p.update(.{}, &overworld.solid);
         try std.testing.expect(p.mode == .attack and p.move == w[0]);
-        try std.testing.expectEqual(w[1].get(p.dir).tx, p.strip().tx);
+        try std.testing.expectEqual(w[1].get(p.dir).tx, look.strip(&p).tx);
         while (p.mode == .attack and p.mode_ticks < p.spec().chain_from) {
             p.update(.{}, &overworld.solid);
         }
@@ -51,7 +52,7 @@ test "every strike frame stays inside its strip and the kick ends on the stance 
     var p = leopard();
     p.update(.{ .press = .light }, &overworld.solid);
     while (p.mode == .attack) {
-        try std.testing.expect(p.frame() < p.strip().frames);
+        try std.testing.expect(look.frame(&p) < look.strip(&p).frames);
         p.update(.{}, &overworld.solid);
     }
 }
@@ -62,9 +63,9 @@ test "the roll: gather, two bounds, the stance; the strip walks its frames in or
     try std.testing.expectEqual(Player.Mode.roll, p.mode);
     var last: u32 = 0;
     while (p.mode == .roll) {
-        const f = p.frame();
+        const f = look.frame(&p);
         try std.testing.expect(f >= last and f < art_leopard.frames_of(.roll));
-        try std.testing.expectEqual(art_leopard.look.roll.get(p.dir).tx, p.strip().tx);
+        try std.testing.expectEqual(art_leopard.look.roll.get(p.dir).tx, look.strip(&p).tx);
         last = f;
         p.update(.{ .x = 1 }, &overworld.solid);
     }

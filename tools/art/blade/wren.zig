@@ -1,16 +1,11 @@
 //! the Wren's three looks: the cool and the warm lamp, the fire swift; smears and hits
 
 const std = @import("std");
-const Color = @import("palette").Color;
 const paint = @import("paint.zig");
 const Pen = @import("Pen.zig");
-const Look = paint.Look;
-const Shade = paint.Shade;
-const levels = paint.levels;
-const hash = paint.hash;
-const blink = paint.blink;
+const palette = @import("palette");
 
-pub const looks = [levels]Look{
+pub const looks = [paint.levels]paint.Look{
     lamp_look(cool_lamp, .blue),
     lamp_look(warm_lamp, .rust),
     .{
@@ -41,13 +36,13 @@ pub const looks = [levels]Look{
 // Wren 1 and 2, lamp: a courier Wren with a groove of light down its middle, its guard the
 // hooded lamp of the post rider; level 1 in the swift's cool colors, 2 warm as drawn
 const LampColors = struct {
-    grip: Color,
-    wrap: Color,
-    hood: [2]Color,
-    light: [2]Color,
-    edge: Color,
-    back: Color,
-    rim_shadow: Color,
+    grip: palette.Color,
+    wrap: palette.Color,
+    hood: [2]palette.Color,
+    light: [2]palette.Color,
+    edge: palette.Color,
+    back: palette.Color,
+    rim_shadow: palette.Color,
 };
 
 const warm_lamp: LampColors = .{
@@ -70,18 +65,22 @@ const cool_lamp: LampColors = .{
     .rim_shadow = .navy,
 };
 
-fn lamp_look(comptime colors: LampColors, rim: Color) Look {
+fn lamp_look(comptime colors: LampColors, rim: palette.Color) paint.Look {
     const shape = struct {
-        fn blade(uu: f32, v: f32, c: Shade) Color {
+        fn blade(uu: f32, v: f32, c: paint.Shade) palette.Color {
             if (uu < -1 or uu > 4.6) return .clear;
             if (uu < 0) return if (@abs(v) <= 0.9) colors.grip else .clear;
             if (uu < 2.6) return if (@abs(v) <= 0.7) colors.wrap else .clear;
             const dv = @abs(v);
             if (dv > 2.4 - @abs(uu - 3.6) * 0.5) return .clear;
-            if (dv < 0.9 and uu > 3 and uu < 4.2) return colors.light[@intFromBool(!blink(c.tick))];
+            if (dv < 0.9 and uu > 3 and uu < 4.2) return colors.light[
+                @intFromBool(
+                    !paint.blink(c.tick),
+                )
+            ];
             return colors.hood[@intFromBool(v >= 0)];
         }
-        fn smear(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
+        fn smear(t: f32, d: f32, len: f32, _: i32, _: i32) palette.Color {
             const thick: f32 = if (t > 0.5) 3.2 else 2.2;
             if (d < -0.5 or d > thick) return .clear;
             const pat = @mod(len, 12);
@@ -117,7 +116,7 @@ fn lamp_look(comptime colors: LampColors, rim: Color) Look {
 
 // Wren 3, fire swift: the swift's slim curved Wren redrawn in fire, far redder than the lamp
 // (the user 2026-12-07); a knuckle bow of hot rust, a wine grip
-fn fire_hilt(uu: f32, v: f32, _: Shade) Color {
+fn fire_hilt(uu: f32, v: f32, _: paint.Shade) palette.Color {
     if (uu < -1 or uu > 4.3) return .clear;
     if (uu < 0) return if (@abs(v) <= 0.8) .orange else .clear;
     if (uu < 3.5) {
@@ -131,14 +130,14 @@ fn fire_hilt(uu: f32, v: f32, _: Shade) Color {
 // the swift's wing in fire: a sickle, long and thin at the tail, broad at the head, its lead
 // rim white hot, then sand, orange and red; flame teeth slant back off its trailing edge
 // (wine tipped), cinders in pairs fly off the tail half
-fn smear_fire(t: f32, d: f32, len: f32, x: i32, yy: i32) Color {
+fn smear_fire(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     const thick = 1.0 + 4.2 * std.math.pow(f32, t, 0.7);
     const phase = @mod(len + (d - thick) * 1.1, 3.0);
     const tooth: f32 = if (t > 0.2) @max(0, 2.6 - phase * 1.3) * @min(1, t * 1.5) else 0;
     if (d < -0.5) return .clear;
     if (d > thick + tooth) {
         const cinder = t < 0.55 and t > 0.1 and d < thick + 4.5 and
-            hash(@divFloor(x, 2), yy) % 17 == 0;
+            paint.hash(@divFloor(x, 2), yy) % 17 == 0;
         return if (cinder) (if (t > 0.3) .orange else .red) else .clear;
     }
     if (d > thick) return if (d > thick + tooth - 1.0) .wine else .red;
@@ -149,7 +148,7 @@ fn smear_fire(t: f32, d: f32, len: f32, x: i32, yy: i32) Color {
 }
 
 // Wren 1 and 2: a burst of light, a ring of dots spreading like a signal; level 1 cool, 2 warm
-fn lamp(p: Pen, k: u2, colors: [2]Color) void {
+fn lamp(p: Pen, k: u2, colors: [2]palette.Color) void {
     switch (k) {
         0 => {
             p.box(-1, -1, 3, 3, .snow);

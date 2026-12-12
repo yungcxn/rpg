@@ -2,7 +2,6 @@
 // kb/design/weapons.txt Well Chain moves
 
 const std = @import("std");
-const vecmath = @import("engine").vecmath;
 const combat = @import("../../fight/combat.zig");
 const wellchain = @import("../../fight/weapons/wellchain.zig");
 const Mobs = @import("../../entities/Mobs.zig");
@@ -15,7 +14,6 @@ const Particles = @import("../world/Particles.zig");
 const Wellchain = @This();
 
 // what a hooked thing does: a small one is reeled to the feet, a big one draws the player in
-const Target = Hits.Target;
 
 // px a reeled mob stops short of the feet, a leap short of what it leaps to (past half
 // their bodies), and the ticks a reeled one stays staggered at the feet
@@ -26,7 +24,7 @@ const reeled_stagger = 24;
 const leap_step = 5;
 
 // the line's first thing, px out from the feet's front edge where the hook meets it
-target: ?Target = null,
+target: ?Hits.Target = null,
 stop: f32 = 0,
 // the hook took hold: the reel or the leap runs on it
 set: bool = false,
@@ -55,21 +53,21 @@ fn aim(game: *Game, line: [4]f32) void {
     w.* = .{ .stop = game.player.spec().reach };
     for (0..game.mobs.n) |i| {
         const body = game.mobs.body_of(i);
-        if (!game.mobs.alive(i) or !vecmath.overlaps(line, body)) continue;
+        if (!game.mobs.alive(i) or !engine.vecmath.overlaps(line, body)) continue;
         nearer(game, .{ .mob = @intCast(i) }, body, 1);
     }
     const dummy = Dummy.body(game.overworld.dummy);
-    if (vecmath.overlaps(line, dummy)) nearer(game, .dummy, dummy, 1);
+    if (engine.vecmath.overlaps(line, dummy)) nearer(game, .dummy, dummy, 1);
     for (game.overworld.obj_pos, game.overworld.obj_kind, 0..) |at, kind, i| {
         if (kind == .bush or game.progress.gone.isSet(i)) continue;
         const box = Hits.object_box(at);
-        if (vecmath.overlaps(line, box)) nearer(game, .{ .object = @intCast(i) }, box, -1);
+        if (engine.vecmath.overlaps(line, box)) nearer(game, .{ .object = @intCast(i) }, box, -1);
     }
 }
 
 // `thing` when its near edge is closer along the facing than the stop so far; `into` px past the
 // edge (a mob is struck, an object only touched so the blade never breaks it)
-fn nearer(game: *Game, thing: Target, box: [4]f32, into: f32) void {
+fn nearer(game: *Game, thing: Hits.Target, box: [4]f32, into: f32) void {
     const px = out_to(game, box) + into;
     if (px >= game.well.stop) return;
     game.well.target = thing;
@@ -150,7 +148,7 @@ fn swing_round(game: *Game, i: u8) void {
     r.aim[i] = .{ ahead[0] * fling_px, ahead[1] * fling_px };
     r.timer[i] = fling_stagger;
     game.well.flight = fling_ticks;
-    game.play_at(.throw, mid[0]);
+    game_sound.play_at(game, .throw, mid[0]);
 }
 
 // the flung catch flies on its stagger push, striking what it meets
@@ -172,10 +170,10 @@ fn strike_near(game: *Game, i: u8, harm: u8) void {
     const body = r.body_of(i);
     for (0..r.n) |j| {
         if (j == i or game.well.struck.isSet(j) or !r.alive(j)) continue;
-        if (!vecmath.overlaps(body, r.body_of(j))) continue;
+        if (!engine.vecmath.overlaps(body, r.body_of(j))) continue;
         game.well.struck.set(j);
         Hits.mob_blow(game, j, harm, r.middle(i), Hits.crack_sparks);
-        game.play_at(.mob_clash, r.middle(j)[0]);
+        game_sound.play_at(game, .mob_clash, r.middle(j)[0]);
     }
 }
 
@@ -204,15 +202,15 @@ fn take_hold(game: *Game) void {
     w.set = true;
     p.follow(into);
     game.swing = .{};
-    game.play_at(.wellchain_hook, hold.middle(game)[0]);
+    game_sound.play_at(game, .wellchain_hook, hold.middle(game)[0]);
     const feet_x = game.player.feet_middle()[0];
-    game.play_at(if (into == .reel) .wellchain_reel else .wellchain_leap, feet_x);
+    game_sound.play_at(game, if (into == .reel) .wellchain_reel else .wellchain_leap, feet_x);
 }
 
 // the hooked pot flies off its tile to break at the feet over the reel
 fn fling_pot(game: *Game, i: u16) bool {
     if (game.carry.shot != null) return false;
-    const at = (Target{ .object = i }).middle(game);
+    const at = (Hits.Target{ .object = i }).middle(game);
     Carry.remove_object(game, i);
     const to = game.player.feet_middle();
     const ticks: f32 = @floatFromInt(combat.spec(.wellchain, .reel).active);
@@ -278,7 +276,7 @@ pub fn head(game: *const Game) ?@Vector(2, f32) {
             hold.middle(game)
         else
             null,
-        .charged => if (ticks >= s.windup) vecmath.middle(p.reach_box(s)) else null,
+        .charged => if (ticks >= s.windup) engine.vecmath.middle(p.reach_box(s)) else null,
         .heavy2 => if (swinging(game)) |i| game.mobs.middle(i) else null,
         else => null,
     };
@@ -292,7 +290,7 @@ fn line_tip(game: *const Game) @Vector(2, f32) {
     var short = s;
     short.reach = @min(flown, game.well.stop);
     const b = p.reach_box(short);
-    const mid = vecmath.middle(b);
+    const mid = engine.vecmath.middle(b);
     return switch (p.dir) {
         .right => .{ b[0] + b[2], mid[1] },
         .left => .{ b[0], mid[1] },
@@ -302,7 +300,7 @@ fn line_tip(game: *const Game) @Vector(2, f32) {
 }
 
 // the reeled catch: a mob where it is dragged, a pot in its flight
-fn caught_at(game: *const Game, hold: Target) @Vector(2, f32) {
+fn caught_at(game: *const Game, hold: Hits.Target) @Vector(2, f32) {
     return switch (hold) {
         .object => {
             const shot = game.carry.shot orelse return game.player.feet_middle();
@@ -314,10 +312,10 @@ fn caught_at(game: *const Game, hold: Target) @Vector(2, f32) {
 
 // the hook lands far ahead: the ground kicks up in a ring, clods, a jolt
 fn slam(game: *Game, box: [4]f32) void {
-    const at = vecmath.middle(box);
+    const at = engine.vecmath.middle(box);
     Particles.kick_up_ground(game, at, 0, std.math.pi * 2, 10);
     game.parts.burst(.clod, at, 1, 8, 1.6, 1.4);
-    game.play_at(.wellchain_slam_land, at[0]);
+    game_sound.play_at(game, .wellchain_slam_land, at[0]);
     game.shake = @max(game.shake, Game.leap_shake_charged);
 }
 
@@ -326,8 +324,11 @@ const overworld = @import("../../world/overworld.zig");
 const util = @import("../test_util.zig");
 const Player = @import("../../Player.zig");
 const engine = @import("engine");
+const mob_types = @import("../../entities/mobs/types.zig");
+const objects = @import("../../entities/objects.zig");
+const game_sound = @import("../sound.zig");
 
-fn wellchain_game(kind: Mobs.Kind, dx: f32) Game {
+fn wellchain_game(kind: mob_types.Kind, dx: f32) Game {
     var g = Game.init_plain(&overworld.baked);
     g.mobs.kind[0] = kind;
     _ = util.mob_target(&g, dx);
@@ -409,7 +410,7 @@ test "wellchain: the whirl hits all around the feet, behind too" {
     g.player.mode = .attack;
     g.player.mode_ticks = combat.spec(.wellchain, .whirl).windup;
     const box = g.player.sword_box().?;
-    try t.expect(vecmath.overlaps(box, g.mobs.body_of(0)));
+    try t.expect(engine.vecmath.overlaps(box, g.mobs.body_of(0)));
 }
 
 test "wellchain: the slam lands far ahead, not at the feet" {
@@ -418,16 +419,16 @@ test "wellchain: the slam lands far ahead, not at the feet" {
     g.player.mode = .attack;
     g.player.mode_ticks = combat.spec(.wellchain, .charged).windup;
     const box = g.player.sword_box().?;
-    try t.expect(!vecmath.overlaps(box, g.mobs.body_of(0)));
+    try t.expect(!engine.vecmath.overlaps(box, g.mobs.body_of(0)));
     try t.expect(box[0] > g.player.feet()[0] + 20);
 }
 
-fn below(g: *Game, kind: overworld.Object, tiles: f32) @Vector(2, f32) {
+fn below(g: *Game, kind: objects.Object, tiles: f32) @Vector(2, f32) {
     g.mobs.n = 0;
     g.player.weapon = .wellchain;
-    const i = std.mem.indexOfScalar(overworld.Object, g.overworld.obj_kind, kind).?;
+    const i = std.mem.indexOfScalar(objects.Object, g.overworld.obj_kind, kind).?;
     const p = g.overworld.obj_pos[i];
-    g.player.place(.{ p[0], p[1] + engine.frame.tile_px * (1 + tiles) - Player.box_y });
+    g.player.place(.{ p[0], p[1] + engine.layout.tile_px * (1 + tiles) - Player.box_y });
     g.player.dir = .up;
     return p;
 }
@@ -527,10 +528,10 @@ test "wellchain: a catch knocked blind stays blind on the reel, a standing one s
     var g = wellchain_game(.grazer, 44);
     const feet = g.player.feet_middle();
     g.mobs.reel(0, feet, 2, reeled_stagger, &g.solid);
-    try t.expectEqual(Mobs.State.stagger, g.mobs.state[0]);
+    try t.expectEqual(mob_types.State.stagger, g.mobs.state[0]);
     g.mobs.state[0] = .blind;
     g.mobs.reel(0, feet, 2, reeled_stagger, &g.solid);
-    try t.expectEqual(Mobs.State.blind, g.mobs.state[0]);
+    try t.expectEqual(mob_types.State.blind, g.mobs.state[0]);
 }
 
 // a reeled grazer, then the heavy pressed in the reel: the round

@@ -1,15 +1,11 @@
 //! the Bridgebreaker's three looks: girder, truss, span; their smears and hits
 
 const std = @import("std");
-const Color = @import("palette").Color;
 const paint = @import("paint.zig");
 const Pen = @import("Pen.zig");
-const Look = paint.Look;
-const Shade = paint.Shade;
-const levels = paint.levels;
-const fl = paint.fl;
+const palette = @import("palette");
 
-pub const looks = [levels]Look{
+pub const looks = [paint.levels]paint.Look{
     .{ .blade = girder, .start = 5.5, .smear = smear_girder, .facet = 22, .band = 8 },
     .{ .blade = truss, .start = 5.5, .smear = smear_truss, .band = 7 },
     .{ .blade = span, .start = 5.2, .smear = smear_span, .band = 8 },
@@ -17,7 +13,7 @@ pub const looks = [levels]Look{
 
 // Bridgebreaker 1, girder: a riveted I-beam slab (the mockup's less 1 px each side, the user
 // 2026-12-07), a bolted bracket guard, a cable wrapped grip, a wedge tip, rust blooms
-fn girder(uu: f32, v: f32, c: Shade) Color {
+fn girder(uu: f32, v: f32, c: paint.Shade) palette.Color {
     if (uu < -1.5 or uu > 26) return .clear;
     if (uu < 0) return if (@abs(v) <= 1.3)
         (if (@abs(v) < 0.5 and uu > -1) .sky else .navy)
@@ -44,11 +40,11 @@ fn girder(uu: f32, v: f32, c: Shade) Color {
 
 // Bridgebreaker 2, truss: a warren truss span (the mockup's less 1 px, the user 2026-12-07),
 // two chords and a zigzag of struts over a dark web
-fn truss(uu: f32, v: f32, c: Shade) Color {
+fn truss(uu: f32, v: f32, c: paint.Shade) palette.Color {
     if (uu < -1.5 or uu > 26) return .clear;
     if (uu < 0) return if (@abs(v) <= 1.3) .navy else .clear;
     if (uu < 4) return if (@abs(v) <= 0.9)
-        (if (fl(uu) == 1 or fl(uu) == 3) .rust else .wine)
+        (if (paint.fl(uu) == 1 or paint.fl(uu) == 3) .rust else .wine)
     else
         .clear;
     if (uu < 5.5) return if (@abs(v) <= 3.1) (if (v < 0) .orange else .rust) else .clear;
@@ -66,7 +62,7 @@ fn truss(uu: f32, v: f32, c: Shade) Color {
 
 // Bridgebreaker 3, painted span: a red lead painted slab flaking to rust, a hammered bright
 // edge, plate seams
-fn span(uu: f32, v: f32, c: Shade) Color {
+fn span(uu: f32, v: f32, c: paint.Shade) palette.Color {
     if (uu < -1.5 or uu > 26) return .clear;
     if (uu < 0) return if (@abs(v) <= 1.4) .rust else .clear;
     if (uu < 4) return if (@abs(v) <= 1.0)
@@ -85,7 +81,7 @@ fn span(uu: f32, v: f32, c: Shade) Color {
 }
 
 // a slab, the tip path faceted like girder sections, the tail cut square, a rivet trail
-fn smear_girder(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
+fn smear_girder(t: f32, d: f32, len: f32, _: i32, _: i32) palette.Color {
     if (t < 0.08) return .clear;
     const thick = 3.5 + 6.5 * std.math.pow(f32, t, 0.6);
     if (d < -0.5 or d > thick) return .clear;
@@ -97,7 +93,7 @@ fn smear_girder(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
 }
 
 // the truss left in the air: two solid chords and a bold zigzag of struts
-fn smear_truss(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
+fn smear_truss(t: f32, d: f32, len: f32, _: i32, _: i32) palette.Color {
     const thick = 2.0 + 5.5 * std.math.pow(f32, t, 0.8);
     if (d < -0.5 or d > thick) return .clear;
     if (d < 0.6) return .snow;
@@ -109,7 +105,7 @@ fn smear_truss(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
 }
 
 // the slab's red smear and the snapped stay cable whipping a wavy bright line outside it
-fn smear_span(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
+fn smear_span(t: f32, d: f32, len: f32, _: i32, _: i32) palette.Color {
     const thick = 1.5 + 6.5 * std.math.pow(f32, t, 0.8);
     const cable = -3.6 - 1.4 * @sin(len * 0.32);
     if (@abs(d - cable) < 0.6 and t > 0.08 and t < 0.95) return if (t > 0.6) .snow else .sky;
@@ -205,7 +201,7 @@ fn span_hit(p: Pen, k: u2) void {
                 p.seg(.{ a[0] + 1, a[1] }, .{ z[0] + 1, z[1] }, .red);
             }
             for (flakes, 0..) |f, i| {
-                const color: Color = if (i % 2 == 0) .red else .wine;
+                const color: palette.Color = if (i % 2 == 0) .red else .wine;
                 p.box(@divTrunc(f[0] * 3, 2), @divTrunc(f[1] * 3, 2), 2, 1, color);
             }
             p.set(10, 2, .sand);

@@ -10,7 +10,6 @@
 //          code changed and the gate did not pass on it (gate.zig writes the stamp)
 // usage: zig run agent/tools/hook.zig -- start|post|stop < hook json
 const std = @import("std");
-const Io = std.Io;
 const board_server = @import("board.zig");
 const debt = @import("debt.zig");
 const gate = @import("gate.zig");
@@ -19,8 +18,10 @@ const work = @import("work.zig");
 
 const nagged_path = ".zig-cache/agent-gate-nagged";
 const done_tail = 5;
-const board_port = board_server.port;
-const board_url = std.fmt.comptimePrint("http://127.0.0.1:{d}/web/board.html", .{board_port});
+const board_url = std.fmt.comptimePrint(
+    "http://127.0.0.1:{d}/web/board.html",
+    .{board_server.port},
+);
 // the board's server compiles on a cold cache: wait this long for it before giving up
 const board_wait_ms = 20_000;
 const board_poll_ms = 100;
@@ -45,9 +46,9 @@ pub fn main(init: std.process.Init) !void {
         std.debug.print("usage: hook start|post|stop < hook json\n", .{});
         std.process.exit(2);
     }
-    const root = Io.Dir.cwd();
+    const root = std.Io.Dir.cwd();
     var out_buf: [4096]u8 = undefined;
-    var fw = Io.File.stdout().writer(io, &out_buf);
+    var fw = std.Io.File.stdout().writer(io, &out_buf);
     const out = &fw.interface;
     defer out.flush() catch {};
 
@@ -57,7 +58,7 @@ pub fn main(init: std.process.Init) !void {
     }
 
     var in_buf: [4096]u8 = undefined;
-    var in = Io.File.stdin().reader(io, &in_buf);
+    var in = std.Io.File.stdin().reader(io, &in_buf);
     const raw = try in.interface.allocRemaining(arena, .unlimited);
     const input = try std.json.parseFromSliceLeaky(Input, arena, raw, .{
         .ignore_unknown_fields = true,
@@ -103,9 +104,9 @@ pub fn main(init: std.process.Init) !void {
 // not the command's own, so it is no debt (2026-12-02: noise lines from parallel agents)
 const heavy = [_][]const u8{ "zig", "blender", "rpg" };
 
-fn shared_cpu(io: Io, gpa: std.mem.Allocator) !bool {
+fn shared_cpu(io: std.Io, gpa: std.mem.Allocator) !bool {
     const parent = std.os.linux.getppid();
-    var proc = try Io.Dir.openDirAbsolute(io, "/proc", .{ .iterate = true });
+    var proc = try std.Io.Dir.openDirAbsolute(io, "/proc", .{ .iterate = true });
     defer proc.close(io);
     var it = proc.iterate();
     while (try it.next(io)) |e| {
@@ -130,13 +131,13 @@ test "builds, blender and the game share the cpu, the shell does not" {
     try std.testing.expect(!is_heavy("bash") and !is_heavy("hook"));
 }
 
-fn code_changed(io: Io, gpa: std.mem.Allocator) !bool {
+fn code_changed(io: std.Io, gpa: std.mem.Allocator) !bool {
     for (try gate.changed_paths(io, gpa)) |p| if (gate.counts(p)) return true;
     return false;
 }
 
-fn up(io: Io, port: u16) bool {
-    const addr = Io.net.IpAddress.parseIp4("127.0.0.1", port) catch return false;
+fn up(io: std.Io, port: u16) bool {
+    const addr = std.Io.net.IpAddress.parseIp4("127.0.0.1", port) catch return false;
     const stream = addr.connect(io, .{ .mode = .stream }) catch return false;
     stream.close(io);
     return true;
@@ -144,7 +145,7 @@ fn up(io: Io, port: u16) bool {
 
 // the server and the board's firefox tab outlive the hook: their own process group, no
 // stdio; the tab opens only when the board was down
-fn board(io: Io) !void {
+fn board(io: std.Io) !void {
     const quiet: std.process.SpawnOptions = .{
         .argv = &.{},
         .pgid = 0,
@@ -152,14 +153,14 @@ fn board(io: Io) !void {
         .stdout = .ignore,
         .stderr = .ignore,
     };
-    if (up(io, board_port)) return;
+    if (up(io, board_server.port)) return;
     var server = quiet;
     server.argv = &.{
         "zig", "run", "-O", "ReleaseFast", "agent/tools/board.zig", "--", "agent",
     };
     _ = try std.process.spawn(io, server);
     var waited: u32 = 0;
-    while (!up(io, board_port)) : (waited += board_poll_ms) {
+    while (!up(io, board_server.port)) : (waited += board_poll_ms) {
         if (waited >= board_wait_ms) return error.ServerDidNotStart;
         try io.sleep(.fromMilliseconds(board_poll_ms), .awake);
     }
@@ -168,7 +169,7 @@ fn board(io: Io) !void {
     _ = try std.process.spawn(io, tab);
 }
 
-fn start(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !void {
+fn start(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, out: *std.Io.Writer) !void {
     if (work.load(work.Open, io, gpa, root, work.open_path)) |open| {
         try out.print("== {s} (work tree --short; the board shows the whole list)\n", .{
             work.open_path,
@@ -202,7 +203,7 @@ fn clip(text: []const u8, n: usize) []const u8 {
 // FIXME: stale_pages and unlisted_page walk the same dir with the same filter: one function
 // returning the unlisted pages, start prints them all, stop takes the first
 // review pages no open.json entry names: answered or stale, they go (playbooks/review.txt)
-fn stale_pages(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !void {
+fn stale_pages(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, out: *std.Io.Writer) !void {
     const open = work.load(work.Open, io, gpa, root, work.open_path) catch return;
     var dir = root.openDir(io, work.pages_path, .{ .iterate = true }) catch return;
     defer dir.close(io);
@@ -215,7 +216,7 @@ fn stale_pages(io: Io, gpa: std.mem.Allocator, root: Io.Dir, out: *Io.Writer) !v
 }
 
 // a page on disk the board does not link (the user 2026-12-05: pages were forgotten)
-fn unlisted_page(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !?[]const u8 {
+fn unlisted_page(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir) !?[]const u8 {
     const open = work.load(work.Open, io, gpa, root, work.open_path) catch return null;
     var dir = root.openDir(io, work.pages_path, .{ .iterate = true }) catch return null;
     defer dir.close(io);

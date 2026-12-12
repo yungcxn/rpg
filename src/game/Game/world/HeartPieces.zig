@@ -15,8 +15,8 @@ pub fn touch(self: *Game) void {
         self.add_heart_piece();
         self.sounds.insert(.heart_piece);
         const mid = @Vector(2, f32){
-            p[0] + engine.frame.tile_px / 2,
-            p[1] + engine.frame.tile_px / 2,
+            p[0] + engine.layout.tile_px / 2,
+            p[1] + engine.layout.tile_px / 2,
         };
         self.parts.burst(.glint, mid, glint_z, glints, glint_speed, 1.2);
     }
@@ -31,7 +31,7 @@ test "walking onto a piece takes it once: a piece counted, chime, glints, no sec
     const before = g.skilltree.heart_pieces;
     g.player.place(p);
     const at = g.player.feet_middle();
-    const half = engine.frame.tile_px / 2;
+    const half = engine.layout.tile_px / 2;
     g.player.place(.{ p[0] + half - (at[0] - p[0]), p[1] + half - (at[1] - p[1]) });
     touch(&g);
     try std.testing.expect(g.progress.pieces_taken.isSet(0));

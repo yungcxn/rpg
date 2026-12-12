@@ -2,9 +2,6 @@
 
 const std = @import("std");
 const combat = @import("../combat.zig");
-const Spec = combat.Spec;
-const Move = combat.Move;
-const Weapon = combat.Weapon;
 
 // the swap key cycles them in this order (kb/design/forms.txt cyborg 2026-12-04)
 pub const Arm = enum(u8) { saber, cannon, punch };
@@ -18,10 +15,10 @@ pub const full: Levels = .init(.{
 pub const base: Levels = .init(.{ .saber = 1, .cannon = 1, .punch = 1 });
 
 pub const saber_levels = 3;
-pub const beams = [saber_levels]Weapon{ .beam_blue, .beam_red, .beam_green };
+pub const beams = [saber_levels]combat.Weapon{ .beam_blue, .beam_red, .beam_green };
 
 // the class an arm fights with at its level (the saber's level is its blade)
-pub fn weapon(arm: Arm, levels: Levels) Weapon {
+pub fn weapon(arm: Arm, levels: Levels) combat.Weapon {
     return switch (arm) {
         .saber => beams[std.math.clamp(levels.get(.saber), 1, saber_levels) - 1],
         .cannon => .cannon,
@@ -69,18 +66,18 @@ pub fn charge_top(cap: u3) u16 {
 comptime {
     for (1..charge_levels + 1) |k| {
         const name = std.fmt.comptimePrint("level{d}", .{k});
-        const at = @backingInt(@field(Move, name));
-        if (at != @backingInt(Move.level1) + k - 1) @compileError(name ++ " out of its row");
+        const at = @backingInt(@field(combat.Move, name));
+        if (at != @backingInt(combat.Move.level1) + k - 1) @compileError(name ++ " out of its row");
     }
 }
 
-pub fn release(level: u3) Move {
+pub fn release(level: u3) combat.Move {
     const k: u8 = std.math.clamp(level, 1, charge_levels) - 1;
-    return @fromBackingInt(@intCast(@backingInt(Move.level1) + k));
+    return @fromBackingInt(@intCast(@backingInt(combat.Move.level1) + k));
 }
 
-pub fn level_of_move(m: Move) ?u3 {
-    const k = @backingInt(m) -% @backingInt(Move.level1);
+pub fn level_of_move(m: combat.Move) ?u3 {
+    const k = @backingInt(m) -% @backingInt(combat.Move.level1);
     return if (k < charge_levels) @intCast(k + 1) else null;
 }
 
@@ -150,7 +147,7 @@ pub const beam_blue = beam_moves(blue);
 pub const beam_red = beam_moves(red);
 pub const beam_green = beam_moves(green);
 
-fn chop(b: Beam, more: u8) Spec {
+fn chop(b: Beam, more: u8) combat.Spec {
     return .{
         .windup = b.windup + more * 4,
         .active = b.active,
@@ -168,7 +165,7 @@ fn chop(b: Beam, more: u8) Spec {
 }
 
 // the lance: the blade out the whole dash, the body eased forward `lance` px over it
-fn thrust(b: Beam, more: u8) Spec {
+fn thrust(b: Beam, more: u8) combat.Spec {
     const windup = b.windup + 1 + more * 4;
     const active = b.active + 2 + more * 2;
     return .{
@@ -189,13 +186,13 @@ fn thrust(b: Beam, more: u8) Spec {
 }
 
 fn beam_moves(comptime b: Beam) struct {
-    light1: Spec,
-    light2: Spec,
-    heavy: Spec,
-    heavy2: Spec,
-    roll_attack: Spec,
-    sprint_attack: Spec,
-    riposte: Spec,
+    light1: combat.Spec,
+    light2: combat.Spec,
+    heavy: combat.Spec,
+    heavy2: combat.Spec,
+    roll_attack: combat.Spec,
+    sprint_attack: combat.Spec,
+    riposte: combat.Spec,
 } {
     var heavy = thrust(b, 1);
     heavy.chain = .light1;
@@ -230,11 +227,11 @@ fn beam_moves(comptime b: Beam) struct {
 pub const cannon_class: combat.Class = .{ .kind = .arm, .released = true };
 pub const cannon = blk: {
     var out: struct {
-        level1: Spec,
-        level2: Spec,
-        level3: Spec,
-        level4: Spec,
-        level5: Spec,
+        level1: combat.Spec,
+        level2: combat.Spec,
+        level3: combat.Spec,
+        level4: combat.Spec,
+        level5: combat.Spec,
     } = undefined;
     const open = [charge_levels]u16{ 6, 6, 9, 9, 12 };
     const recoil = [charge_levels]u16{ 10, 12, 16, 22, 30 };
@@ -352,10 +349,10 @@ fn first_owned(levels: Levels) Arm {
 
 test "the saber's level picks its blade; levels differ in far more than color" {
     const t = std.testing;
-    try t.expectEqual(Weapon.beam_blue, weapon(.saber, base));
-    try t.expectEqual(Weapon.beam_green, weapon(.saber, full));
+    try t.expectEqual(combat.Weapon.beam_blue, weapon(.saber, base));
+    try t.expectEqual(combat.Weapon.beam_green, weapon(.saber, full));
     for (beams[0 .. beams.len - 1], beams[1..]) |a, b| {
-        for ([_]Move{ .light1, .light2, .heavy }) |m| {
+        for ([_]combat.Move{ .light1, .light2, .heavy }) |m| {
             const lo = combat.spec(a, m);
             const hi = combat.spec(b, m);
             try t.expect(hi.damage > lo.damage and hi.poise > lo.poise and hi.reach > lo.reach);
@@ -369,7 +366,7 @@ test "cannon and punch: each level hits harder; the punch lunges, the cannon rec
     for (1..charge_levels) |k| {
         const lo = release(@intCast(k));
         const hi = release(@intCast(k + 1));
-        for ([_]Weapon{ .cannon, .punch }) |w| {
+        for ([_]combat.Weapon{ .cannon, .punch }) |w| {
             try t.expect(combat.spec(w, hi).damage > combat.spec(w, lo).damage);
             try t.expect(combat.spec(w, hi).poise > combat.spec(w, lo).poise);
         }

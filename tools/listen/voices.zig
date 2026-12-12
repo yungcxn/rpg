@@ -5,32 +5,33 @@ const engine = @import("engine");
 const sim = @import("sim");
 const wav = @import("wav.zig");
 
-const d = sim.dialogue;
-const v = sim.speakers;
-const rate = engine.synth.rate;
-const channels = engine.Mixer.channels;
-const tps = sim.Game.ticks_per_second;
-const read_ticks = tps / 2;
+const read_ticks = sim.Game.ticks_per_second / 2;
 const max_pages = 8;
 
-const Demo = struct { name: []const u8, said: []const *const d.Speech };
+const Demo = struct { name: []const u8, said: []const *const sim.dialogue.Speech };
 
-fn person(comptime pages: []const []const u8, row: *const v.Row) d.Speech {
+fn person(comptime pages: []const []const u8, row: *const sim.speakers.Row) sim.dialogue.Speech {
     return .{ .who = "Person", .voice = .person, .speaker = row, .pages = pages };
 }
 
-const low: v.Row = blk: {
-    var r = v.person;
+const low: sim.speakers.Row = blk: {
+    var r = sim.speakers.person;
     r.semis = -7;
     break :blk r;
 };
-const princess = person(d.princess.pages ++ d.signs.values[1].pages, &v.person);
-const other = person(d.signs.values[2].pages ++ d.signs.values[3].pages, &low);
+const princess = person(
+    sim.dialogue.princess.pages ++ sim.dialogue.signs.values[1].pages,
+    &sim.speakers.person,
+);
+const other = person(
+    sim.dialogue.signs.values[2].pages ++ sim.dialogue.signs.values[3].pages,
+    &low,
+);
 const demos = [_]Demo{
     .{ .name = "people", .said = &.{ &princess, &other } },
-    .{ .name = "sign", .said = &.{&d.signs.values[0]} },
-    .{ .name = "dish", .said = &.{&d.signs.values[3]} },
-    .{ .name = "mob", .said = &.{&d.vending_empty} },
+    .{ .name = "sign", .said = &.{&sim.dialogue.signs.values[0]} },
+    .{ .name = "dish", .said = &.{&sim.dialogue.signs.values[3]} },
+    .{ .name = "mob", .said = &.{&sim.dialogue.vending_empty} },
 };
 
 pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
@@ -59,7 +60,11 @@ const Result = struct { lufs: f32, voice_lufs: f32, sound: engine.Meter.Stretch 
 
 const Page = struct { from: u64 = 0, to: u64 = 0, at: [256]u64 = @splat(0) };
 
-fn play(said: []const *const d.Speech, pcm_out: *std.Io.Writer, typing: *std.Io.Writer) !Result {
+fn play(
+    said: []const *const sim.dialogue.Speech,
+    pcm_out: *std.Io.Writer,
+    typing: *std.Io.Writer,
+) !Result {
     var all_pages: usize = 0;
     for (said) |sp| all_pages += sp.pages.len;
     std.debug.assert(all_pages <= max_pages);
@@ -70,14 +75,14 @@ fn play(said: []const *const d.Speech, pcm_out: *std.Io.Writer, typing: *std.Io.
     g.player.pos = .{ pr[0] - 13, pr[1] };
     g.player.dir = .right;
     var mixer: engine.Mixer = .{};
-    mixer.set_beds(&sim.ambience.beds.values);
+    mixer.set_beds(&sim.beds.beds.values);
     var alone: engine.Mixer = .{};
-    var meter: engine.Meter = .init(rate, channels);
-    var loud: engine.Meter.Loudness = .init(rate, channels);
-    var voice_loud: engine.Meter.Loudness = .init(rate, channels);
+    var meter: engine.Meter = .init(engine.synth.rate, engine.Mixer.channels);
+    var loud: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels);
+    var voice_loud: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels);
     var pages: [max_pages]Page = @splat(.{});
-    var pcm: [(rate / tps + 1) * channels]i16 = undefined;
-    var solo: [(rate / tps + 1) * channels]i16 = undefined;
+    var pcm: [engine.Mixer.tick_frames_most * engine.Mixer.channels]i16 = undefined;
+    var solo: [engine.Mixer.tick_frames_most * engine.Mixer.channels]i16 = undefined;
     var tick: u64 = 0;
     var idle: u32 = 0;
     var gap: u32 = 0;
@@ -91,9 +96,9 @@ fn play(said: []const *const d.Speech, pcm_out: *std.Io.Writer, typing: *std.Io.
             if (idle == read_ticks) act = .initOne(.interact);
         } else {
             gap += 1;
-            const wait: u32 = if (next == 0) tps else read_ticks;
+            const wait: u32 = if (next == 0) sim.Game.ticks_per_second else read_ticks;
             if (next < said.len and gap >= wait) act = .initOne(.interact);
-            if (next == said.len and gap >= tps) break;
+            if (next == said.len and gap >= sim.Game.ticks_per_second) break;
         }
         const page_was: ?u8 = if (g.talk) |t| t.page else null;
         const shown_was = if (g.talk) |t| t.text().len else 0;
@@ -115,18 +120,18 @@ fn play(said: []const *const d.Speech, pcm_out: *std.Io.Writer, typing: *std.Io.
             }
         } else if (page_was) |p| pages[base + p].to = tick;
         g.hear(&mixer);
-        var it = g.sounds.as_set().intersectWith(v.sounds).iterator();
+        var it = g.sounds.as_set().intersectWith(sim.speakers.sounds).iterator();
         while (it.next()) |s| {
             const fired = &g.sounds;
             const clip = sim.sfx.clip(s);
             alone.play(clip, fired.gain_of(s), fired.pan_of(s), fired.pitch_of(s));
         }
-        const frames: usize = @intCast(g.tick * rate / tps - (g.tick - 1) * rate / tps);
-        const out = pcm[0 .. frames * channels];
+        const frames = engine.Mixer.tick_frames(g.tick);
+        const out = pcm[0 .. frames * engine.Mixer.channels];
         mixer.mix(out);
         meter.add(out);
         loud.add(out);
-        const just_voice = solo[0 .. frames * channels];
+        const just_voice = solo[0 .. frames * engine.Mixer.channels];
         alone.mix(just_voice);
         voice_loud.add(just_voice);
         try pcm_out.writeAll(std.mem.sliceAsBytes(out));
@@ -139,8 +144,12 @@ fn play(said: []const *const d.Speech, pcm_out: *std.Io.Writer, typing: *std.Io.
     };
 }
 
-fn json(w: *std.Io.Writer, said: []const *const d.Speech, pages: *const [max_pages]Page) !void {
-    try w.print("{{\"tps\":{d},\"pages\":[", .{tps});
+fn json(
+    w: *std.Io.Writer,
+    said: []const *const sim.dialogue.Speech,
+    pages: *const [max_pages]Page,
+) !void {
+    try w.print("{{\"tps\":{d},\"pages\":[", .{sim.Game.ticks_per_second});
     var k: usize = 0;
     for (said) |sp| for (sp.pages) |page| {
         const p = pages[k];

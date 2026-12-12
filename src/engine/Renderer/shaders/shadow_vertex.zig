@@ -4,8 +4,8 @@ const std = @import("std");
 const spv = std.spirv;
 const L = @import("layout.zig");
 const anim = @import("anim.zig");
-const pc = @import("push.zig").pc;
 const sun = @import("sun.zig");
+const push = @import("push.zig");
 
 const sprites = @extern(*addrspace(.uniform) L.Sprites, .{
     .name = "sprites",
@@ -52,7 +52,7 @@ export fn main() callconv(.spirv_vertex) void {
     const feet = [2]f32{ s.x + w_px / 2.0 + right, s.y + h_px - up };
     const flat = L.get(L.Size, "flat", s.size) != 0;
     const lift = sun.cast_lift(h_px - up - uv[1], flat);
-    var at = sun.thrown(feet, uv[0] - w_px / 2.0 - right, lift, pc.sun_shadow);
+    var at = sun.thrown(feet, uv[0] - w_px / 2.0 - right, lift, push.pc.sun_shadow);
 
     // a terrain block covers its footprint swept along the shadow up to its top
     const block = L.get(L.Size, "block", s.size) != 0;
@@ -61,8 +61,8 @@ export fn main() callconv(.spirv_vertex) void {
         const bw: f32 = @floatFromInt(L.get(L.Block, "w", s.cell));
         const bh: f32 = @floatFromInt(L.get(L.Block, "h", s.cell));
         const top: f32 = @floatFromInt(L.get(L.Block, "top", s.cell));
-        const sx = top * pc.sun_shadow[0];
-        const sy = top * pc.sun_shadow[1];
+        const sx = top * push.pc.sun_shadow[0];
+        const sy = top * push.pc.sun_shadow[1];
         const x0 = s.x + @min(sx, 0.0);
         const y0 = s.y + @min(sy, 0.0);
         const x1 = s.x + bw + @max(sx, 0.0);
@@ -70,14 +70,14 @@ export fn main() callconv(.spirv_vertex) void {
         at = .{ x0 + cx * (x1 - x0), y0 + cy * (y1 - y0) };
         block_uv = .{ at[0], at[1] };
     }
-    const o = L.shadow_origin(pc.cam);
+    const o = L.shadow_origin(push.pc.cam);
     const x = at[0] - o[0];
     const y = at[1] - o[1];
 
     const unlit = L.get(L.Size, "screen", s.size) != 0 or L.get(L.Size, "unlit", s.size) != 0;
     const present = block or L.get(L.Cell, "present", s.cell) != 0;
     const tinted = L.get(L.Size, "tint", s.size) != 0;
-    const on: f32 = if (unlit or tinted or !present or pc.sun == 0) 0.0 else 1.0;
+    const on: f32 = if (unlit or tinted or !present or push.pc.sun == 0) 0.0 else 1.0;
     spv.position_out.* = .{
         on * (x / L.shadow_w * 2.0 - 1.0),
         on * (y / L.shadow_h * 2.0 - 1.0),
@@ -87,7 +87,7 @@ export fn main() callconv(.spirv_vertex) void {
     uv_out.* = if (block) block_uv else uv;
     origin_out.* = .{ s.x, s.y };
     feet_out.* = feet[1];
-    org_out.* = if (block) s.cell else anim.origin(s.cell, w, h, pc.time, phase);
+    org_out.* = if (block) s.cell else anim.origin(s.cell, w, h, push.pc.time, phase);
     quad_out.* = L.put(L.Quad, "w_tiles", w) |
         L.put(L.Quad, "h_tiles", h) |
         L.put(L.Quad, "flip", L.get(L.Cell, "flip", s.cell)) |

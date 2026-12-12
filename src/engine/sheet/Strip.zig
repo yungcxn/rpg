@@ -3,6 +3,7 @@
 const std = @import("std");
 const Strip = @This();
 const frame = @import("../frame.zig");
+const layout = @import("../Renderer/shaders/layout.zig");
 
 tx: u8,
 ty: u8,
@@ -145,5 +146,7 @@ pub fn start_of(beats: []const Beat, index: usize) u32 {
 
 pub fn cell(s: Strip, at: u32) u32 {
     const f: u8 = @intCast(at % s.frames);
-    return @bitCast(frame.Cell{ .tx = s.tx + f * s.w, .ty = s.ty, .flip = s.flip, .glow = s.glow });
+    return @bitCast(
+        layout.Cell{ .tx = s.tx + f * s.w, .ty = s.ty, .flip = s.flip, .glow = s.glow },
+    );
 }

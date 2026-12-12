@@ -8,6 +8,8 @@ const Game = @import("../../Game.zig");
 const Bound = @import("../../player/Bound.zig");
 const Leopard = @import("Leopard.zig");
 const util = @import("../test_util.zig");
+const Form = @import("../../player/Form.zig");
+const player_look = @import("../../player/look.zig");
 
 fn leopard() Game {
     var g = Game.init_plain(&overworld.baked);
@@ -24,12 +26,12 @@ fn leopard() Game {
 
 test "the animal-ring worn: the morph key changes into the leopard, a tap changes back" {
     var g = leopard();
-    try t.expectEqual(Player.FormId.leopard, g.player.form);
+    try t.expectEqual(Form.FormId.leopard, g.player.form);
     g.step(.empty);
     g.step(util.press(.morph));
-    try t.expectEqual(Player.FormId.human, g.player.morph_to);
+    try t.expectEqual(Form.FormId.human, g.player.morph_to);
     while (g.player.mode == .morph) g.step(.empty);
-    try t.expectEqual(Player.FormId.human, g.player.form);
+    try t.expectEqual(Form.FormId.human, g.player.form);
 }
 
 test "the roll on the world: the push, a thump on the first landing, the second push" {
@@ -57,9 +59,9 @@ test "a jab plays the punch and draws no sword; a hit taken hisses" {
 
 test "the eyes light only as the leopard, and only by night" {
     var g = leopard();
-    const me = g.player.sprite();
+    const me = player_look.sprite(&g.player);
     const l = Leopard.light(&g, me) orelse return error.NoLight;
     try t.expect(l.radius > 0);
     var h = Game.init_plain(&overworld.baked);
-    try t.expect(Leopard.light(&h, h.player.sprite()) == null);
+    try t.expect(Leopard.light(&h, player_look.sprite(&h.player)) == null);
 }

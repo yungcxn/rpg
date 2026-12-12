@@ -4,7 +4,6 @@
 // <path>/answer appends its body as one line to <path>/answers.txt for the agent to read.
 // usage: zig run agent/tools/board.zig -- <dir> (the hook starts it on agent/)
 const std = @import("std");
-const Io = std.Io;
 
 pub const port = 47320;
 const max_body = 4096;
@@ -14,10 +13,10 @@ pub fn main(init: std.process.Init) !void {
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
     if (args.len != 2) fail("usage: board <dir>", .{});
-    var dir = Io.Dir.cwd().openDir(io, args[1], .{}) catch fail("no dir {s}", .{args[1]});
+    var dir = std.Io.Dir.cwd().openDir(io, args[1], .{}) catch fail("no dir {s}", .{args[1]});
     defer dir.close(io);
 
-    const addr = try Io.net.IpAddress.parseIp4("127.0.0.1", port);
+    const addr = try std.Io.net.IpAddress.parseIp4("127.0.0.1", port);
     var server = try addr.listen(io, .{ .reuse_address = true });
     std.debug.print("board: http://127.0.0.1:{d}/ serving {s}\n", .{ port, args[1] });
     while (true) {
@@ -29,7 +28,7 @@ pub fn main(init: std.process.Init) !void {
 
 // FIXME: a refusal (status plus .keep_alive = false) is spelled out ten times here and
 // in send_file and list: one refuse(req, status)
-fn serve(io: Io, dir: Io.Dir, stream: Io.net.Stream) !void {
+fn serve(io: std.Io, dir: std.Io.Dir, stream: std.Io.net.Stream) !void {
     var in_buf: [8192]u8 = undefined;
     var out_buf: [8192]u8 = undefined;
     var reader = stream.reader(io, &in_buf);
@@ -79,9 +78,9 @@ fn serve(io: Io, dir: Io.Dir, stream: Io.net.Stream) !void {
 }
 
 fn send_file(
-    io: Io,
+    io: std.Io,
     arena: std.mem.Allocator,
-    dir: Io.Dir,
+    dir: std.Io.Dir,
     path: []const u8,
     req: *std.http.Server.Request,
 ) !void {
@@ -173,7 +172,13 @@ fn parse_range(value: []const u8, total: u64) Range {
     return .{ .part = .{ .start = start, .end = @min(end, start + max_part) } };
 }
 
-fn list(io: Io, arena: std.mem.Allocator, dir: Io.Dir, path: []const u8, req: anytype) !void {
+fn list(
+    io: std.Io,
+    arena: std.mem.Allocator,
+    dir: std.Io.Dir,
+    path: []const u8,
+    req: anytype,
+) !void {
     var sub = dir.openDir(io, path, .{ .iterate = true }) catch
         return req.respond("not found", .{ .status = .not_found, .keep_alive = false });
     defer sub.close(io);
@@ -206,7 +211,7 @@ fn answer_dir_of(target: []const u8) ?[]const u8 {
     return rel[0 .. rel.len - "/answer".len];
 }
 
-fn append_answer(io: Io, dir: Io.Dir, body: []const u8) !void {
+fn append_answer(io: std.Io, dir: std.Io.Dir, body: []const u8) !void {
     var line: [max_body + 2]u8 = undefined;
     var n: usize = 0;
     for (body) |c| {

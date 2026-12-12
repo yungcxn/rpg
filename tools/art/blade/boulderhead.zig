@@ -1,22 +1,21 @@
 //! Boulderhead's three stone looks, the clod, slab and mill smears and hits
 
 const std = @import("std");
-const Color = @import("palette").Color;
 const paint = @import("paint.zig");
 const Pen = @import("Pen.zig");
-const Look = paint.Look;
-const Shade = paint.Shade;
-const levels = paint.levels;
-const fl = paint.fl;
-const hash = paint.hash;
+const palette = @import("palette");
 
-pub const looks = [levels]Look{ boulderhead_look(0), boulderhead_look(1), boulderhead_look(2) };
+pub const looks = [paint.levels]paint.Look{
+    boulderhead_look(0),
+    boulderhead_look(1),
+    boulderhead_look(2),
+};
 
 // Boulderhead (kb/design/weapons.txt blade levels): a ship's mast, its butt
 // behind the hands, a stone on its top. 1 a field stone strapped on with two ropes, 2 the stone
 // squared and bound in two iron hoops, rivets bright, 3 a millstone, its furrows ground in, the
 // mast through its eye, an iron rim
-fn boulderhead_look(comptime level: u2) Look {
+fn boulderhead_look(comptime level: u2) paint.Look {
     return .{
         .blade = switch (level) {
             0 => field_stone,
@@ -36,19 +35,19 @@ fn boulderhead_look(comptime level: u2) Look {
 // u where the mast's top meets the stone: a shortened spec shortens only past it
 const mast_top = 12;
 
-fn mast(uu: f32, v: f32, c: Shade, to: f32) Color {
+fn mast(uu: f32, v: f32, c: paint.Shade, to: f32) palette.Color {
     if (uu < -6 or uu > to or v < -1 or v >= 1) return .clear;
     return if ((v < 0) == c.lit) .orange else .rust;
 }
 
 // the stone's light: the lit side toward the upper left, its middle tone, its dark under side
-fn stone_shade(du: f32, v: f32, c: Shade, radius: f32) Color {
+fn stone_shade(du: f32, v: f32, c: paint.Shade, radius: f32) palette.Color {
     const lv = if (c.lit) v else -v;
     const q = (lv - du * 0.5) / radius;
     return if (q > 0.45) .sky else if (q > -0.35) .blue else .navy;
 }
 
-fn field_stone(uu: f32, v: f32, c: Shade) Color {
+fn field_stone(uu: f32, v: f32, c: paint.Shade) palette.Color {
     const du = uu - 18.5;
     const ang = std.math.atan2(v, du);
     const radius = 5.2 + 0.6 * @sin(3 * ang + 0.7) + 0.35 * @cos(5 * ang);
@@ -59,7 +58,7 @@ fn field_stone(uu: f32, v: f32, c: Shade) Color {
             .sand
         else
             .orange;
-        if (fl(du) == -2 and fl(v) == (if (c.lit) @as(i32, 2) else -3)) return .snow;
+        if (paint.fl(du) == -2 and paint.fl(v) == (if (c.lit) @as(i32, 2) else -3)) return .snow;
         return stone_shade(du, v, c, radius);
     }
     // the lashing round the mast
@@ -67,7 +66,7 @@ fn field_stone(uu: f32, v: f32, c: Shade) Color {
     return mast(uu, v, c, 14);
 }
 
-fn hooped_stone(uu: f32, v: f32, c: Shade) Color {
+fn hooped_stone(uu: f32, v: f32, c: paint.Shade) palette.Color {
     const du = uu - 19.5;
     const q = std.math.pow(f32, @abs(du) / 6.0, 6) + std.math.pow(f32, @abs(v) / 5.4, 6);
     if (q <= 1) {
@@ -83,7 +82,7 @@ fn hooped_stone(uu: f32, v: f32, c: Shade) Color {
     return mast(uu, v, c, 14.2);
 }
 
-fn millstone(uu: f32, v: f32, c: Shade) Color {
+fn millstone(uu: f32, v: f32, c: paint.Shade) palette.Color {
     const du = uu - 20.5;
     const d = @sqrt(du * du + v * v);
     const radius: f32 = 7.4;
@@ -101,10 +100,10 @@ fn millstone(uu: f32, v: f32, c: Shade) Color {
 }
 
 // 1: a heavy short band shedding clods of earth
-fn smear_clods(t: f32, d: f32, _: f32, x: i32, yy: i32) Color {
+fn smear_clods(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
     const thick = 2 + 6.5 * std.math.pow(f32, t, 1.1);
     if (d < -0.4 or d > thick) return .clear;
-    const h = hash(@divFloor(x, 2), @divFloor(yy, 2));
+    const h = paint.hash(@divFloor(x, 2), @divFloor(yy, 2));
     if (t < 0.45) return if (h % 3 == 0) clod(h) else .clear;
     if (d < 0.8) return .sand;
     if (d < 3.0) return if (h % 5 == 0) .wine else .orange;
@@ -113,17 +112,17 @@ fn smear_clods(t: f32, d: f32, _: f32, x: i32, yy: i32) Color {
 }
 
 // a clod of earth thrown off a smear's tail, its colour by the hash
-fn clod(h: u32) Color {
+fn clod(h: u32) palette.Color {
     return if (h % 2 == 0) .rust else .wine;
 }
 
 // 2: the earth band made iron, a dark slab of weight: its rim struck bright with sparks where
 // the hoops grind, rust lines where they ran, its square tail run out into speed lines still
 // shedding clods
-fn smear_slab(t: f32, d: f32, len: f32, x: i32, yy: i32) Color {
+fn smear_slab(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     const thick: f32 = 9;
     if (d < -0.4 or d > thick) return .clear;
-    const h = hash(@divFloor(x, 2), @divFloor(yy, 2));
+    const h = paint.hash(@divFloor(x, 2), @divFloor(yy, 2));
     if (t < 0.5) {
         if (@mod(d, 2.5) > 1.0) return if (t < 0.35 and h % 5 == 0) clod(h) else .clear;
         if (t < 0.5 - 0.35 * (1 - d / thick)) return .clear;
@@ -135,10 +134,10 @@ fn smear_slab(t: f32, d: f32, len: f32, x: i32, yy: i32) Color {
 }
 
 // 3: the millstone turning, furrows streaking through a wide band, flour blowing out of its tail
-fn smear_mill(t: f32, d: f32, len: f32, x: i32, yy: i32) Color {
+fn smear_mill(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     const thick = 2 + 9 * std.math.pow(f32, t, 0.9);
     if (t < 0.4 and d > -2.5 and d < thick + 1) {
-        const h = hash(@divFloor(x, 2), @divFloor(yy, 2));
+        const h = paint.hash(@divFloor(x, 2), @divFloor(yy, 2));
         if (h % 3 != 0) return .clear;
         return if (h % 2 == 0) .snow else .sand;
     }

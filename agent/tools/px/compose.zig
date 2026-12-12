@@ -1,15 +1,12 @@
 //! px compose: frames composed from layers, side by side
 
 const std = @import("std");
-const cli = @import("art").cli;
-const Grid = @import("art").Grid;
 const Ctx = @import("Ctx.zig");
 const Sheet = @import("Sheet.zig");
 const args = @import("args.zig");
-const rect_arg = args.rect;
-const read = Sheet.read;
+const art = @import("art");
 
-fn compose(ctx: *Ctx, text: []const u8) !Grid {
+fn compose(ctx: *Ctx, text: []const u8) !art.Grid {
     var w: usize = 0;
     var h: usize = 0;
     var frames: std.ArrayList([]u8) = .empty;
@@ -26,8 +23,8 @@ fn compose(ctx: *Ctx, text: []const u8) !Grid {
         }
         const op = words[0];
         if (std.mem.eql(u8, op, "size")) {
-            w = try cli.number(usize, words[1]);
-            h = try cli.number(usize, words[2]);
+            w = try art.cli.number(usize, words[1]);
+            h = try art.cli.number(usize, words[2]);
         } else if (std.mem.eql(u8, op, "frame")) {
             const frame_px = try ctx.arena.alloc(u8, w * h);
             @memset(frame_px, 0);
@@ -37,7 +34,7 @@ fn compose(ctx: *Ctx, text: []const u8) !Grid {
             const sheet_layer = std.mem.eql(u8, op, "sheet");
             const offset_at: usize = if (sheet_layer) 5 else 2;
             const layer = if (sheet_layer)
-                try read(ctx.arena, try ctx.sheet(), try rect_arg(words[1..5]))
+                try Sheet.read(ctx.arena, try ctx.sheet(), try args.rect(words[1..5]))
             else
                 try ctx.grid_file(words[1]);
             const dx = try std.fmt.parseInt(isize, words[offset_at], 10);
@@ -70,5 +67,5 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     const cwd = std.Io.Dir.cwd();
     if (words.len != 1) return error.Usage;
     const text = try cwd.readFileAlloc(io, words[0], arena, .unlimited);
-    try Grid.print(out, try compose(ctx, text));
+    try art.Grid.print(out, try compose(ctx, text));
 }

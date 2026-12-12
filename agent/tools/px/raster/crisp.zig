@@ -7,16 +7,10 @@
 // fragments, wedges at necks); these rules make the 1x result pixel art (leopard round 9)
 
 const std = @import("std");
-const render_lib = @import("render.zig");
-const materials_lib = @import("materials.zig");
+const raster_render = @import("render.zig");
+const materials = @import("materials.zig");
 const structure = @import("structure.zig");
 const Shot = @import("Shot.zig");
-const materials = materials_lib.materials;
-const renders_as = materials_lib.renders_as;
-const ink = materials_lib.ink;
-const Pixel = render_lib.Pixel;
-const Samples = render_lib.Samples;
-const none = render_lib.none;
 
 pub const Crisp = struct {
     // render at factor x, one 1x px per factor x factor block (majority, half covered)
@@ -34,13 +28,18 @@ pub const Crisp = struct {
 };
 
 fn is_mark(rules: Crisp, mat: u8) bool {
-    if (mat == none) return false;
-    if (rules.marks.len == 0) return materials[mat].detail;
-    for (rules.marks) |m| if (renders_as[m] == mat) return true;
+    if (mat == raster_render.none) return false;
+    if (rules.marks.len == 0) return materials.table[mat].detail;
+    for (rules.marks) |m| if (materials.renders_as[m] == mat) return true;
     return false;
 }
 
-pub fn render(gpa: std.mem.Allocator, shot: Shot, options: render_lib.Options, rules: Crisp) ![]u8 {
+pub fn render(
+    gpa: std.mem.Allocator,
+    shot: Shot,
+    options: raster_render.Options,
+    rules: Crisp,
+) ![]u8 {
     if (options.relief != null or options.tex.len > 0) return error.CrispOptions;
     if (rules.factor == 0 or rules.tones == 0) return error.CrispOptions;
     const k: usize = rules.factor;
@@ -53,22 +52,22 @@ pub fn render(gpa: std.mem.Allocator, shot: Shot, options: render_lib.Options, r
     @memset(out, 0);
     const prev_mat = try gpa.alloc(u8, w * h);
     const prev_band = try gpa.alloc(u8, w * h);
-    @memset(prev_mat, none);
-    const big = try gpa.alloc(Pixel, w * k * h * k);
-    const pix = try gpa.alloc(Pixel, w * h);
+    @memset(prev_mat, raster_render.none);
+    const big = try gpa.alloc(raster_render.Pixel, w * k * h * k);
+    const pix = try gpa.alloc(raster_render.Pixel, w * h);
     const color = try gpa.alloc(u8, w * h);
     const spare = try gpa.alloc(u8, w * h);
     const visible = try gpa.alloc(u16, w * h);
     const visible_depth = try gpa.alloc(f32, w * h);
     var problems: std.ArrayList(structure.Problem) = .empty;
     var seams: std.ArrayList(structure.SeamPixel) = .empty;
-    const lines: render_lib.Lines = .{
+    const lines: raster_render.Lines = .{
         .gpa = gpa,
         .parts = shot.parts,
         .seams = if (options.check == .off) null else &seams,
     };
     for (shot.tris, 0..) |tris, frame| {
-        var samples = try Samples.init(gpa, w * k, h * k);
+        var samples = try raster_render.Samples.init(gpa, w * k, h * k);
         defer free_samples(gpa, samples);
         for (tris) |tri| {
             var moved = tri;
@@ -76,42 +75,42 @@ pub fn render(gpa: std.mem.Allocator, shot: Shot, options: render_lib.Options, r
                 vertex.x = (vertex.x + pad) * fk;
                 vertex.y *= fk;
             }
-            render_lib.fill(&samples, moved);
+            raster_render.fill(&samples, moved);
         }
         for (0..h * k) |y| for (0..w * k) |x| {
-            big[y * w * k + x] = render_lib.resolve(&samples, x, y);
+            big[y * w * k + x] = raster_render.resolve(&samples, x, y);
         };
         downscale(big, pix, w, h, k, rules);
         try place_marks(gpa, big, pix, w, h, k, rules);
         for (pix, 0..) |pixel, i| {
-            if (pixel.mat == none) {
+            if (pixel.mat == raster_render.none) {
                 color[i] = 0;
-                prev_mat[i] = none;
+                prev_mat[i] = raster_render.none;
                 continue;
             }
-            const material = materials[pixel.mat];
+            const material = materials.table[pixel.mat];
             const keep: ?u8 = if (prev_mat[i] == pixel.mat) prev_band[i] else null;
-            const step = render_lib.band(material, pixel.level, keep);
+            const step = raster_render.band(material, pixel.level, keep);
             prev_mat[i] = pixel.mat;
             prev_band[i] = step;
             color[i] = tone(material.ramp, step, rules.tones);
         }
         seams.clearRetainingCapacity();
-        if (options.lines) try render_lib.contour(pix, color, w, h, lines);
-        for (pix) |pixel| if (pixel.tint != none) {
-            render_lib.recolor(pix, color, w, h);
+        if (options.lines) try raster_render.contour(pix, color, w, h, lines);
+        for (pix) |pixel| if (pixel.tint != raster_render.none) {
+            raster_render.recolor(pix, color, w, h);
             break;
         };
         if (rules.orphans) merge_orphans(color, spare, w, h);
         if (options.flash) {
             for (color) |*cell| if (cell.* != 0) {
-                cell.* = materials_lib.snow;
+                cell.* = materials.snow;
             };
         }
-        render_lib.outline(color, pix, spare, w, h);
+        raster_render.outline(color, pix, spare, w, h);
         if (options.check != .off) {
             for (pix, visible, visible_depth) |pixel, *part, *depth| {
-                part.* = if (pixel.mat == none) structure.no_part else pixel.part;
+                part.* = if (pixel.mat == raster_render.none) structure.no_part else pixel.part;
                 depth.* = pixel.depth;
             }
             const seen: structure.Seen = .{ .part = visible, .depth = visible_depth, .w = w };
@@ -134,7 +133,7 @@ pub fn render(gpa: std.mem.Allocator, shot: Shot, options: render_lib.Options, r
     return out;
 }
 
-fn free_samples(gpa: std.mem.Allocator, samples: Samples) void {
+fn free_samples(gpa: std.mem.Allocator, samples: raster_render.Samples) void {
     gpa.free(samples.depth);
     gpa.free(samples.mat);
     gpa.free(samples.part);
@@ -164,22 +163,22 @@ pub fn tone(ramp: []const u8, step: u8, tones: u8) u8 {
 // one 1x px per block: drawn when half its cells are covered, the most cells' material
 // (marks left out unless nothing else is there), shade and normal averaged over it
 pub fn downscale(
-    big: []const Pixel,
-    pix: []Pixel,
+    big: []const raster_render.Pixel,
+    pix: []raster_render.Pixel,
     w: usize,
     h: usize,
     k: usize,
     rules: Crisp,
 ) void {
     const bw = w * k;
-    var count: [materials.len]u16 = undefined;
+    var count: [materials.table.len]u16 = undefined;
     for (0..h) |y| for (0..w) |x| {
         @memset(&count, 0);
         var covered: usize = 0;
         var body: usize = 0;
         for (0..k) |j| for (0..k) |i| {
             const cell = big[(y * k + j) * bw + x * k + i];
-            if (cell.mat == none) continue;
+            if (cell.mat == raster_render.none) continue;
             covered += 1;
             if (is_mark(rules, cell.mat)) continue;
             body += 1;
@@ -191,20 +190,20 @@ pub fn downscale(
         }
         if (body == 0) for (0..k) |j| for (0..k) |i| {
             const cell = big[(y * k + j) * bw + x * k + i];
-            if (cell.mat != none) count[cell.mat] += 1;
+            if (cell.mat != raster_render.none) count[cell.mat] += 1;
         };
         const pick: u8 = @intCast(std.mem.indexOfMax(u16, &count));
-        var out: Pixel = .{ .mat = pick, .depth = -std.math.inf(f32) };
+        var out: raster_render.Pixel = .{ .mat = pick, .depth = -std.math.inf(f32) };
         var level: f32 = 0;
         var normal: [3]f32 = .{ 0, 0, 0 };
-        var tints: [materials.len]u8 = @splat(0);
+        var tints: [materials.table.len]u8 = @splat(0);
         var tinted: u8 = 0;
         for (0..k) |j| for (0..k) |i| {
             const cell = big[(y * k + j) * bw + x * k + i];
             if (cell.mat != pick) continue;
             level += cell.level;
             for (&normal, cell.n) |*a, b| a.* += b;
-            if (cell.tint != none) {
+            if (cell.tint != raster_render.none) {
                 tints[cell.tint] += 1;
                 tinted += 1;
             }
@@ -239,8 +238,8 @@ const Mark = struct {
 // px at 1x: its size from its area, grown from the px it covers most (never aliasing)
 pub fn place_marks(
     gpa: std.mem.Allocator,
-    big: []const Pixel,
-    pix: []Pixel,
+    big: []const raster_render.Pixel,
+    pix: []raster_render.Pixel,
     w: usize,
     h: usize,
     k: usize,
@@ -255,15 +254,15 @@ pub fn place_marks(
     defer stack.deinit(gpa);
     var cover: std.AutoArrayHashMapUnmanaged(usize, u32) = .empty;
     defer cover.deinit(gpa);
-    var order: [materials.len]u8 = undefined;
+    var order: [materials.table.len]u8 = undefined;
     var n_order: usize = 0;
     if (rules.marks.len == 0) {
-        for (materials, 0..) |m, i| if (m.detail) {
+        for (materials.table, 0..) |m, i| if (m.detail) {
             order[n_order] = @intCast(i);
             n_order += 1;
         };
     } else for (rules.marks) |m| {
-        order[n_order] = renders_as[m];
+        order[n_order] = materials.renders_as[m];
         n_order += 1;
     }
     const kk: f32 = @floatFromInt(k * k);
@@ -318,14 +317,14 @@ pub fn place_marks(
 
 fn grow(
     gpa: std.mem.Allocator,
-    pix: []Pixel,
+    pix: []raster_render.Pixel,
     w: usize,
     h: usize,
     cover: *std.AutoArrayHashMapUnmanaged(usize, u32),
     cx: f32,
     cy: f32,
     size: usize,
-    stamp: Pixel,
+    stamp: raster_render.Pixel,
 ) !void {
     var set: std.ArrayList(usize) = .empty;
     defer set.deinit(gpa);
@@ -353,7 +352,7 @@ fn grow(
                 const next: usize = @intCast(ny * @as(isize, @intCast(w)) + nx);
                 if (std.mem.indexOfScalar(usize, set.items, next) != null) continue;
                 const n = cover.get(next) orelse 0;
-                if (n == 0 and pix[next].mat == none) continue;
+                if (n == 0 and pix[next].mat == raster_render.none) continue;
                 const s = score(next, w, n, cx, cy);
                 if (s > pick_score) {
                     pick_score = s;
@@ -368,7 +367,7 @@ fn grow(
         pix[at] = stamp;
         pix[at].sy = under.sy;
         pix[at].n = under.n;
-        if (under.mat != none) pix[at].depth = @max(stamp.depth, under.depth);
+        if (under.mat != raster_render.none) pix[at].depth = @max(stamp.depth, under.depth);
     }
 }
 
@@ -438,31 +437,31 @@ test "tones: a ramp of 4 colors cuts to dark, mid, light; 3 or fewer stay as the
 
 test "downscale: a block is drawn at half cover, by its most cells; marks do not vote" {
     const t = std.testing;
-    const skin = materials_lib.material_index("skin").?;
-    const pupil = materials_lib.material_index("pupil").?;
-    var big: [4 * 2]Pixel = @splat(.{});
+    const skin = materials.material_index("skin").?;
+    const pupil = materials.material_index("pupil").?;
+    var big: [4 * 2]raster_render.Pixel = @splat(.{});
     // block 0: 2 skin, 2 pupil -> skin; block 1: 1 skin -> clear
     big[0] = .{ .mat = skin, .level = 0.2 };
     big[1] = .{ .mat = pupil };
     big[4] = .{ .mat = pupil };
     big[5] = .{ .mat = skin, .level = 0.6 };
     big[2] = .{ .mat = skin };
-    var pix: [2]Pixel = undefined;
+    var pix: [2]raster_render.Pixel = undefined;
     downscale(&big, &pix, 2, 1, 2, .{});
     try t.expectEqual(skin, pix[0].mat);
     try t.expectApproxEqAbs(@as(f32, 0.4), pix[0].level, 1e-5);
-    try t.expectEqual(@as(u8, none), pix[1].mat);
+    try t.expectEqual(@as(u8, raster_render.none), pix[1].mat);
 }
 
 test "marks: a run becomes one cluster of whole px; a sliver under drop_area is dropped" {
     const t = std.testing;
     const gpa = t.allocator;
-    const skin = materials_lib.material_index("skin").?;
-    const pupil = materials_lib.material_index("pupil").?;
+    const skin = materials.material_index("skin").?;
+    const pupil = materials.material_index("pupil").?;
     const k = 4;
     const w = 6;
     const h = 6;
-    var big: [w * k * h * k]Pixel = @splat(.{ .mat = skin });
+    var big: [w * k * h * k]raster_render.Pixel = @splat(.{ .mat = skin });
     // a spot of 10 cells (0.6 px) across 4 px corners, and a lone cell far off (0.06 px)
     const spot = [_][2]usize{
         .{ 7, 7 }, .{ 8, 7 }, .{ 7, 8 }, .{ 8, 8 }, .{ 9, 8 },
@@ -471,7 +470,7 @@ test "marks: a run becomes one cluster of whole px; a sliver under drop_area is 
     for (spot) |c|
         big[c[1] * w * k + c[0]] = .{ .mat = pupil };
     big[20 * w * k + 20] = .{ .mat = pupil };
-    var pix: [w * h]Pixel = undefined;
+    var pix: [w * h]raster_render.Pixel = undefined;
     downscale(&big, &pix, w, h, k, .{});
     for (pix) |p| try t.expectEqual(skin, p.mat);
     try place_marks(gpa, &big, &pix, w, h, k, .{});
@@ -506,24 +505,24 @@ test "crisp render: a square keeps a closed one px outline, a spot on it is a cl
     var arena = std.heap.ArenaAllocator.init(t.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    const skin = materials_lib.material_index("skin").?;
-    const pupil = materials_lib.material_index("pupil").?;
+    const skin = materials.material_index("skin").?;
+    const pupil = materials.material_index("pupil").?;
     var tris: [4]Shot.Tri = undefined;
-    tris[0..2].* = render_lib.square(0, skin, 2, 2, 10, 10, 0);
-    tris[2..4].* = render_lib.square(1, pupil, 5.1, 5.2, 5.9, 5.9, 0.05);
+    tris[0..2].* = raster_render.square(0, skin, 2, 2, 10, 10, 0);
+    tris[2..4].* = raster_render.square(1, pupil, 5.1, 5.2, 5.9, 5.9, 0.05);
     var frames = [_][]Shot.Tri{&tris};
     var marks = [_][]Shot.Mark{&.{}};
     const shot: Shot = .{ .w = 12, .h = 12, .tris = &frames, .marks = &marks };
-    const px = try render_lib.render(gpa, shot, .{ .crisp = .{}, .check = .off });
+    const px = try raster_render.render(gpa, shot, .{ .crisp = .{}, .check = .off });
     var spot: usize = 0;
     for (0..12) |y| for (0..12) |x| {
         const inside = x >= 2 and x < 10 and y >= 2 and y < 10;
         const ring = !inside and x >= 1 and x < 11 and y >= 1 and y < 11 and
             !((x == 1 or x == 10) and (y == 1 or y == 10));
         const c = px[y * 12 + x];
-        if (ring) try t.expectEqual(@as(u8, ink), c);
+        if (ring) try t.expectEqual(@as(u8, materials.ink), c);
         if (!inside and !ring) try t.expectEqual(@as(u8, 0), c);
-        if (inside and c == materials[pupil].ramp[0]) spot += 1;
+        if (inside and c == materials.table[pupil].ramp[0]) spot += 1;
     };
     try t.expectEqual(@as(usize, 2), spot);
     try t.expectEqual(@as(usize, 0), count_orphans(px, 12, 12));

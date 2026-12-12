@@ -4,8 +4,7 @@ const std = @import("std");
 const CardsMenu = @import("ui/cards_menu.zig");
 const nodes = @import("skilltree/nodes.zig");
 const SkilltreeMenu = @import("ui/skilltree_menu.zig");
-const vecmath = @import("engine").vecmath;
-const overworld_file = @import("world/overworld.zig");
+const world_overworld = @import("world/overworld.zig");
 const Player = @import("Player.zig");
 const controls = @import("input/controls.zig");
 const pad = @import("input/pad.zig");
@@ -16,8 +15,7 @@ const catalog = @import("items/catalog.zig");
 const Inventory = @import("player/Inventory.zig");
 const sfx = @import("audio/sfx.zig");
 const ambience = @import("audio/ambience.zig");
-const Weather = @import("world/weather.zig").State;
-const weather_at = @import("world/weather.zig").at;
+const world_weather = @import("world/weather.zig");
 const Mobs = @import("entities/Mobs.zig");
 const combat = @import("fight/combat.zig");
 const particles = @import("fx/particles.zig");
@@ -29,15 +27,15 @@ const health_rules = @import("player/health.zig");
 const flora = @import("world/flora.zig");
 const laps = @import("Game/laps.zig");
 const Binder = @import("cards/Binder.zig");
-const clouds_mod = @import("world/Clouds.zig");
-pub const Worn = @import("Game/cards/Worn.zig");
+const WorldClouds = @import("world/Clouds.zig");
+const Worn = @import("Game/cards/Worn.zig");
 
 const Game = @This();
-pub const Interact = @import("Game/world/Interact.zig");
-pub const Bag = @import("ui/Bag.zig");
+const Interact = @import("Game/world/Interact.zig");
+const Bag = @import("ui/Bag.zig");
 const player_sounds = @import("Game/world/player_sounds.zig");
 const listener = @import("Game/world/listener.zig");
-const sound_out = @import("Game/sound.zig");
+const game_sound = @import("Game/sound.zig");
 const menus = @import("Game/menus.zig");
 const weapons = @import("Game/weapons.zig");
 const VampireChange = @import("Game/forms/VampireChange.zig");
@@ -46,36 +44,45 @@ const Cyborg = @import("Game/forms/Cyborg.zig");
 const Hits = @import("Game/fight/Hits.zig");
 const Particles = @import("Game/world/Particles.zig");
 const Carry = @import("Game/fight/Carry.zig");
-pub const Grip = @import("Game/fight/Grip.zig");
+const Grip = @import("Game/fight/Grip.zig");
 const HeartPieces = @import("Game/world/HeartPieces.zig");
 const mob_turn = @import("Game/fight/mob_turn.zig");
-pub const Uses = @import("Game/world/Uses.zig");
-pub const Annoy = @import("Game/fight/Annoy.zig");
-pub const Status = @import("Game/fight/Status.zig");
-pub const Shots = @import("Game/fight/Shots.zig");
+const Uses = @import("Game/world/Uses.zig");
+const Annoy = @import("Game/fight/Annoy.zig");
+const Status = @import("Game/fight/Status.zig");
+const Shots = @import("Game/fight/Shots.zig");
 const Shears = @import("Game/weapons/Shears.zig");
 const Reach = @import("Game/weapons/Reach.zig");
-pub const Boulderhead = @import("Game/weapons/Boulderhead.zig");
+const Boulderhead = @import("Game/weapons/Boulderhead.zig");
 const Knocks = @import("Game/weapons/Knocks.zig");
-pub const Wellchain = @import("Game/weapons/Wellchain.zig");
-pub const Clouds = @import("Game/world/Clouds.zig");
-pub const Hedge = @import("Game/weapons/Hedge.zig");
-pub const Zaps = @import("Game/scrolls/Zaps.zig");
-pub const Fire = @import("Game/scrolls/Fire.zig");
-pub const Thunder = @import("Game/scrolls/Thunder.zig");
+const Wellchain = @import("Game/weapons/Wellchain.zig");
+const Clouds = @import("Game/world/Clouds.zig");
+const Hedge = @import("Game/weapons/Hedge.zig");
+const Zaps = @import("Game/scrolls/Zaps.zig");
+const Fire = @import("Game/scrolls/Fire.zig");
+const Thunder = @import("Game/scrolls/Thunder.zig");
 const cues = @import("entities/mobs/cues.zig");
-pub const wreck_sound = cues.wreck_sound;
-pub const mob_sound = cues.mob_sound;
 const Talk = @import("ui/dialogue/Talk.zig");
 const Sounds = @import("engine").Sounds(recipes.Id);
-pub const Ring = @import("Game/fight/Ring.zig");
+const Ring = @import("Game/fight/Ring.zig");
 const Hush = @import("Game/fight/Hush.zig");
-pub const Dummy = @import("entities/Dummy.zig");
-pub const Onlooker = @import("entities/Onlooker.zig");
+const Dummy = @import("entities/Dummy.zig");
+const Onlooker = @import("entities/Onlooker.zig");
 const art_player = @import("art/player.zig");
 const engine = @import("engine");
 const recipes = @import("recipes");
 const items = @import("items.zig");
+const objects = @import("entities/objects.zig");
+const overworld_types = @import("world/overworld/types.zig");
+const interactables = @import("entities/interactables.zig");
+const reactions = @import("ui/dialogue/reactions.zig");
+const grid = @import("world/overworld/grid.zig");
+const Edge = @import("fight/Edge.zig");
+const Heard = @import("audio/ambience/Heard.zig");
+const terrain = @import("world/overworld/terrain.zig");
+const ambience_beds = @import("audio/ambience/beds.zig");
+const player_look = @import("player/look.zig");
+const build_options = @import("build_options");
 
 pub const ticks_per_second = 60;
 const last_heart = 2;
@@ -117,11 +124,11 @@ pub const Vitals = struct {
 };
 
 pub const Progress = struct {
-    gone: std.StaticBitSet(overworld_file.max_objects) = .empty,
-    taken: std.StaticBitSet(overworld_file.max_pickups) = .empty,
-    pieces_taken: std.StaticBitSet(overworld_file.max_heart_pieces) = .empty,
-    used: std.StaticBitSet(overworld_file.max_interactables) = .empty,
-    gifts: std.EnumSet(dialogue.reactions.Person) = .empty,
+    gone: std.StaticBitSet(objects.max) = .empty,
+    taken: std.StaticBitSet(overworld_types.max_pickups) = .empty,
+    pieces_taken: std.StaticBitSet(overworld_types.max_heart_pieces) = .empty,
+    used: std.StaticBitSet(interactables.max) = .empty,
+    gifts: std.EnumSet(reactions.Person) = .empty,
 };
 
 pub const Windows = struct {
@@ -135,12 +142,12 @@ pub const Windows = struct {
     quit: bool = false,
 };
 
-overworld: *const overworld_file.Overworld,
-solid: overworld_file.Solid,
+overworld: *const overworld_types.Overworld,
+solid: grid.Tiles.Solid,
 tick: u32 = 0,
 day_tick: u32 = lighting.start_hour * lighting.ticks_per_hour,
 day: u32 = 0,
-weather_forced: ?Weather = null,
+weather_forced: ?world_weather.State = null,
 
 player: Player,
 vitals: Vitals = .{},
@@ -158,7 +165,7 @@ foot_next: u1 = 0,
 
 blade_was_out: bool = false,
 swing: Hits.Swing = .{},
-edge: combat.Edge = .{},
+edge: Edge = .{},
 hit_stop: u8 = 0,
 // a combat press tapped while the hit stop froze the hands: it goes in as the stop ends
 stop_press: combat.Press = .none,
@@ -184,7 +191,7 @@ mobs: Mobs = .{},
 dummy: Dummy = .{},
 princess: Onlooker = .{},
 parts: particles.Pool = .{},
-clouds: clouds_mod = .{},
+clouds: WorldClouds = .{},
 
 windows: Windows = .{},
 ui: motion.State = .{},
@@ -196,9 +203,9 @@ hint_t: u8 = motion.toast_ticks,
 taught: std.EnumSet(Hint) = .empty,
 
 sounds: Sounds = .empty,
-beds: ambience.Levels = .initFill(.{}),
-room: ambience.Room = .{},
-calls: ambience.Calls = .{},
+beds: ambience_beds.Levels = .initFill(.{}),
+room: engine.Mixer.Room = .{},
+calls: Heard.Calls = .{},
 
 pub const Hint = enum { ring, scroll, cycle, use, no_ring, cold_ring };
 
@@ -218,9 +225,9 @@ pub fn open(self: *const Game, w: Window) bool {
     return self.windows.top == w or (w == .menu and self.windows.menu_under);
 }
 
-pub fn init(world: *const overworld_file.Overworld) Game {
+pub fn init(world: *const overworld_types.Overworld) Game {
     var game = init_with(world, .start());
-    if (Skilltree.dev_start) game.dev_items();
+    if (build_options.dev_start) game.dev_items();
     return game;
 }
 
@@ -269,13 +276,13 @@ pub fn respawn(self: *Game) void {
     self.sounds.insert(.respawn);
 }
 
-pub fn init_plain(world: *const overworld_file.Overworld) Game {
+pub fn init_plain(world: *const overworld_types.Overworld) Game {
     return init_with(world, .{});
 }
 
-fn init_with(world: *const overworld_file.Overworld, skilltree: Skilltree) Game {
+fn init_with(world: *const overworld_types.Overworld, skilltree: Skilltree) Game {
     var solid = world.solid;
-    for (world.obj_pos) |p| solid[overworld_file.tile_index(p)] = true;
+    for (world.obj_pos) |p| solid[world_overworld.tile_index(p)] = true;
     var mobs: Mobs = .init(world.mob_homes, world.mob_kinds);
     mobs.cover = &world.cover;
     return .{
@@ -306,7 +313,7 @@ pub fn add_stamina_piece(self: *Game) void {
 }
 
 pub fn tile_under_feet(self: *const Game) usize {
-    return overworld_file.tile_index(self.player.feet_middle());
+    return world_overworld.tile_index(self.player.feet_middle());
 }
 
 pub fn hear(self: *const Game, sink: anytype) void {
@@ -448,21 +455,23 @@ fn step_player(self: *Game, input: Player.Input) Stride {
     const changed = self.player.form != .human;
     if (in.morph and !changed and in.ring != null and self.vitals.wolf_time < wolf_min) {
         in.morph = false;
-        self.cue(.tired, self.kit().tired, 0);
+        game_sound.cue(self, .tired, game_sound.sound_kit(self).tired, 0);
     }
     const forced = changed and self.vitals.wolf_time <= 0 and self.player.mode != .morph;
     if (forced) in.morph = true;
     in.wade = self.overworld.shallow[self.tile_under_feet()];
     in.carry = Clouds.mist_carry(self);
     if (in.y > 0 and self.player.ledge_hop == null and self.player.mode != .roll) self.ledge_hop();
-    const frame = self.player.frame();
+    const frame = player_look.frame(&self.player);
     const strode = self.player.mode == .walk or self.player.mode == .run;
     const was_facing = self.player.dir;
     const rolling = self.player.mode == .roll;
     const hopping = self.player.ledge_hop != null;
     const ran = self.player.niche.running;
     // a striding move held on starts over each stride's time unheard: its footfalls carry it
-    const striding: ?combat.Move = if (self.player.mode == .attack and self.player.pose().strides)
+    const striding: ?combat.Move = if (self.player.mode == .attack and player_look.pose(
+        &self.player,
+    ).strides)
         self.player.move
     else
         null;
@@ -475,17 +484,17 @@ fn step_player(self: *Game, input: Player.Input) Stride {
     VampireChange.step(self);
     Leopard.step(self);
     laps.lap(.player);
-    const k = self.kit();
+    const k = game_sound.sound_kit(self);
     if (self.player.mode == .roll) Carry.cut_bush_ahead(self);
     Carry.collect_drops(self);
     HeartPieces.touch(self);
     Carry.step(self);
     const dash_over = rolling and (self.player.mode != .roll or self.player.events.rolled);
     const hop_over = hopping and self.player.ledge_hop == null;
-    if (k.lands and (dash_over or hop_over)) player_sounds.step_sound(self, 1, sfx.full);
-    if (dash_over) if (k.dash_land) |c| self.cue(.thud, c, 0);
+    if (k.lands and (dash_over or hop_over)) player_sounds.step_sound(self, 1, engine.Mixer.full);
+    if (dash_over) if (k.dash_land) |c| game_sound.cue(self, .thud, c, 0);
     if (self.player.events.rolled) {
-        self.cue(.roll, k.roll, 0);
+        game_sound.cue(self, .roll, k.roll, 0);
         self.spend(self.player.shape().dash_cost);
         const feet = self.player.feet_middle();
         Particles.kick_up_ground(self, feet, Particles.behind_roll(self), 0.7, 3);
@@ -496,17 +505,20 @@ fn step_player(self: *Game, input: Player.Input) Stride {
     if (self.player.events.morphing and !VampireChange.active(self)) {
         const change: recipes.Id = if (self.player.morph_to == .human) .morph_out else .morph_in;
         self.sounds.insert((if (forced) k.torn else null) orelse change);
-        const me = self.player.sprite();
-        const mid = @Vector(2, f32){ me.x + engine.frame.tile_px / 2, me.y + engine.frame.tile_px };
-        Particles.burst_off(self, .tuft, mid, overworld_file.bottom(me), 10, 0.8);
+        const me = player_look.sprite(&self.player);
+        const mid = @Vector(2, f32){
+            me.x + engine.layout.tile_px / 2,
+            me.y + engine.layout.tile_px,
+        };
+        Particles.burst_off(self, .tuft, mid, engine.cull.bottom(me), 10, 0.8);
     }
     if (self.player.mode != .morph) {
         const drain = self.player.shape().drain;
         self.vitals.wolf_time = std.math.clamp(self.vitals.wolf_time - drain, 0, wolf_max);
     }
-    if (self.player.events.denied) self.cue(.tired, k.tired, 0);
+    if (self.player.events.denied) game_sound.cue(self, .tired, k.tired, 0);
     if (self.player.events.no_ring) {
-        self.cue(.tired, k.tired, 0);
+        game_sound.cue(self, .tired, k.tired, 0);
         self.teach(if (self.inventory.ring() != null) .cold_ring else .no_ring);
     }
     if (self.player.events.swapped) self.sounds.insert(.switch_item);
@@ -515,7 +527,12 @@ fn step_player(self: *Game, input: Player.Input) Stride {
         const own = Cyborg.release_sound(self.player.fighter(), m);
         const swing = own orelse Hits.swing_of(self.player.fighter(), spec.motion);
         const again = striding == m;
-        if (m != .parry and spec.cast == .none and !again) self.cue(swing, k.strike.get(m), 0);
+        if (m != .parry and spec.cast == .none and !again) game_sound.cue(
+            self,
+            swing,
+            k.strike.get(m),
+            0,
+        );
         self.edge.started(self.player.fighter(), m, self.tick);
         if (self.player.events.spend > 0) self.spend(self.player.events.spend);
         self.vitals.mana -= spec.mana;
@@ -526,13 +543,19 @@ fn step_player(self: *Game, input: Player.Input) Stride {
 
 // the weapons, casts, shots, statuses and laid items
 fn step_weapons(self: *Game) void {
-    const k = self.kit();
+    const k = game_sound.sound_kit(self);
     const blade = weapons.step(self);
     const pounce = self.player.spec().motion == .pounce;
     if (pounce and blade != null and !self.blade_was_out) {
-        if (k.leap) |c| self.cue(.roll, c, 0);
+        if (k.leap) |c| game_sound.cue(self, .roll, c, 0);
         const roar = if (self.player.move == .charged) k.roar else null;
-        if (roar) |r| self.put(r, sfx.full, 0, player_sounds.wander(self, hit_wander));
+        if (roar) |r| game_sound.put(
+            self,
+            r,
+            engine.Mixer.full,
+            0,
+            player_sounds.wander(self, hit_wander),
+        );
     }
     const charging = self.player.move == .charge;
     if (self.blade_was_out and blade == null and pounce and !charging) {
@@ -540,8 +563,8 @@ fn step_weapons(self: *Game) void {
         const paws = @Vector(2, f32){ f[0] + f[2] / 2, f[1] + f[3] + 1 };
         Particles.kick_up_ground(self, paws, 0, std.math.pi, 4);
         self.parts.burst(.clod, paws, 1, 5, 1.3, 1.3);
-        if (k.landing) |c| self.cue(.thud, c, 0);
-        if (k.lands) player_sounds.step_sound(self, 0, sfx.full);
+        if (k.landing) |c| game_sound.cue(self, .thud, c, 0);
+        if (k.lands) player_sounds.step_sound(self, 0, engine.Mixer.full);
         const jolt: u8 = if (self.player.move == .charged) leap_shake_charged else leap_shake;
         self.shake = @max(self.shake, jolt);
     }
@@ -590,20 +613,20 @@ fn step_body(self: *Game, stride: Stride) air.Crowns {
 fn step_ambience(self: *Game, crowns: air.Crowns) void {
     const f = self.player.feet();
     const tx: usize = @intFromFloat(
-        std.math.clamp(f[0] / engine.frame.tile_px, 0, overworld_file.w - 1),
+        std.math.clamp(f[0] / engine.layout.tile_px, 0, grid.w - 1),
     );
     const ty: usize = @intFromFloat(
-        std.math.clamp(f[1] / engine.frame.tile_px, 0, overworld_file.h - 1),
+        std.math.clamp(f[1] / engine.layout.tile_px, 0, grid.h - 1),
     );
     const ear = self.player.feet_middle();
     if (self.ring.kind == .howl and self.ring.age == echo_ticks)
-        self.put(.howl, echo_gain, listener.forest_side(tx, ty), echo_pitch);
+        game_sound.put(self, .howl, echo_gain, listener.forest_side(tx, ty), echo_pitch);
     const heard = ambience.sounds(.{
         .tick = self.tick,
         .hour = self.hour(),
         .water = listener.nearest(self.overworld.water, ear),
         .buzz = listener.nearest(self.overworld.buzz, ear),
-        .near = self.overworld.near[ty * overworld_file.w + tx],
+        .near = self.overworld.near[ty * grid.w + tx],
         .forest_pan = listener.forest_side(tx, ty),
         .weather = self.weather(),
         .at = .{ f[0], f[1] },
@@ -612,7 +635,7 @@ fn step_ambience(self: *Game, crowns: air.Crowns) void {
         .scared = listener.scared(self, ear),
         .howled = if (self.ring.kind == .howl) self.ring.age else ambience.long_ago,
     });
-    for (heard.shots.slice()) |s| self.put(s.sound, s.gain, s.pan, s.pitch);
+    for (heard.shots.slice()) |s| game_sound.put(self, s.sound, s.gain, s.pan, s.pitch);
     self.beds = heard.beds;
     self.room = heard.room;
     self.calls = heard.calls;
@@ -648,8 +671,8 @@ pub fn near_well(self: *const Game) bool {
     const feet = self.player.feet_middle();
     for (self.overworld.interactable_pos, self.overworld.interactable_kind) |p, k| {
         if (k != .well) continue;
-        const r = overworld_file.interactable_foot(k, p);
-        const to_well = feet - vecmath.middle(r);
+        const r = interactables.foot(k, p);
+        const to_well = feet - engine.vecmath.middle(r);
         if (@reduce(.Add, to_well * to_well) <= well_reach_px * well_reach_px) return true;
     }
     return false;
@@ -658,7 +681,7 @@ pub fn near_well(self: *const Game) bool {
 pub fn wade(self: *const Game) flora.Wade {
     if (self.player.ledge_hop != null) return .none;
 
-    return flora.wade_at(&self.overworld.tall, overworld_file.w, self.player.feet_middle());
+    return flora.wade_at(&self.overworld.tall, grid.w, self.player.feet_middle());
 }
 
 pub fn card_context(self: *const Game) Binder.Context {
@@ -681,26 +704,20 @@ pub fn blade_gain(self: *const Game, w: combat.Weapon) u2 {
 /// the look the player's blade shows: its level's, where the weapon swings its own blade art
 pub fn blade_look(self: *const Game) art_player.sword.BladeLook {
     const w = self.player.fighter();
-    if (!self.player.own_blade()) return 0;
+    if (!player_look.own_blade(&self.player)) return 0;
     return self.blade_gain(w);
 }
 
 fn ledge_hop(self: *Game) void {
     const f = self.player.feet();
     const below = @Vector(2, f32){ f[0] + f[2] / 2, f[1] + f[3] + 1 };
-    const i = overworld_file.tile_index(below);
+    const i = world_overworld.tile_index(below);
     if (!self.overworld.ledge[i]) return;
-    const ty: f32 = @floatFromInt(i / overworld_file.w);
-    const land_feet_top = (ty + 1) * engine.frame.tile_px + 1;
+    const ty: f32 = @floatFromInt(i / grid.w);
+    const land_feet_top = (ty + 1) * engine.layout.tile_px + 1;
     self.player.start_hop(land_feet_top - hop_height);
-    self.cue(.hop, self.kit().hop, 0);
+    game_sound.cue(self, .hop, game_sound.sound_kit(self).hop, 0);
 }
-
-pub const kit = sound_out.kit;
-pub const play_at = sound_out.play_at;
-pub const put = sound_out.put;
-pub const cue = sound_out.cue;
-pub const hit_cue = sound_out.hit_cue;
 
 /// no hurt cool down running and no move that cannot be hit
 pub fn hurtable(self: *const Game) bool {
@@ -715,7 +732,7 @@ fn hazards(self: *Game) void {
     if (self.player.invulnerable()) return;
     const f = self.player.feet();
     for (self.overworld.hazards) |r| {
-        if (!vecmath.overlaps(f, r)) continue;
+        if (!engine.vecmath.overlaps(f, r)) continue;
         self.hurt(1, .{ r[0] + r[2] / 2, r[1] + r[3] / 2 });
         return;
     }
@@ -733,13 +750,13 @@ pub fn hurt(self: *Game, half_hearts: u8, from: @Vector(2, f32)) void {
     self.vitals.health = struck.left;
     self.vitals.hurt_cool = hurt_ticks;
     self.edge.hurt();
-    const k = self.kit();
-    self.cue(.hurt, k.hurt, 0);
+    const k = game_sound.sound_kit(self);
+    game_sound.cue(self, .hurt, k.hurt, 0);
     const last = self.vitals.health > 0 and self.vitals.health <= last_heart;
-    if (last) if (k.hurt_last) |l| self.put(l, sfx.full, 0, 0);
+    if (last) if (k.hurt_last) |l| game_sound.put(self, l, engine.Mixer.full, 0, 0);
     const away = middle - from;
-    const len: @Vector(2, f32) = @splat(@max(vecmath.len(away), 0.01));
-    self.player.knock = vecmath.scale(away / len, hurt_knock_speed);
+    const len: @Vector(2, f32) = @splat(@max(engine.vecmath.len(away), 0.01));
+    self.player.knock = engine.vecmath.scale(away / len, hurt_knock_speed);
     Worn.knocked(self);
     if (self.player.armored()) {
         self.player.knock = .{ 0, 0 };
@@ -777,8 +794,8 @@ pub fn hour(self: *const Game) f32 {
     return lighting.hour_of(self.day_tick);
 }
 
-pub fn weather(self: *const Game) Weather {
-    return self.weather_forced orelse weather_at(self.day, self.hour());
+pub fn weather(self: *const Game) world_weather.State {
+    return self.weather_forced orelse world_weather.at(self.day, self.hour());
 }
 
 pub fn set_hour(self: *Game, h: f32) void {
@@ -788,7 +805,7 @@ pub fn set_hour(self: *Game, h: f32) void {
 
 pub fn teleport(self: *Game, tx: i32, ty: i32) void {
     self.player.place(
-        .{ @floatFromInt(tx * engine.frame.tile_px), @floatFromInt(ty * engine.frame.tile_px) },
+        .{ @floatFromInt(tx * engine.layout.tile_px), @floatFromInt(ty * engine.layout.tile_px) },
     );
 }
 

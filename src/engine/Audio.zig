@@ -2,6 +2,8 @@
 
 const std = @import("std");
 const Mixer = @import("audio/Mixer.zig");
+const call = @import("audio/makers/call.zig");
+const adpcm = @import("adpcm");
 const perf = @import("dev/perf.zig");
 const synth = @import("synth");
 const bed = @import("audio/makers/bed.zig");
@@ -11,17 +13,6 @@ const Audio = @This();
 const latency_us = 40_000;
 const queue_len = 32;
 const call_queue_len = 16;
-// FIXME: three ways to one api: these eight re-export Mixer's names (the game uses Audio.Room,
-// Audio.Bed ...), the game also reaches engine.Mixer.channels directly, and call is exported
-// as engine.call, Mixer.call and Audio.call: the engine root exports each audio name once
-pub const full_gain = Mixer.full;
-pub const side = Mixer.side;
-pub const pitch_unit = Mixer.pitch_unit;
-pub const Room = Mixer.Room;
-pub const Level = Mixer.Level;
-pub const Bed = Mixer.Bed;
-pub const call = Mixer.call;
-pub const Clip = Mixer.adpcm.Clip;
 const delay_step_ms = 2;
 
 const Pcm = opaque {};
@@ -36,7 +27,7 @@ const Api = struct {
     close: *const fn (*Pcm) callconv(.c) c_int,
 };
 
-const Played = struct { clip: Clip, gain: u8, pan: i8, pitch: i8 };
+const Played = struct { clip: adpcm.Clip, gain: u8, pan: i8, pitch: i8 };
 
 lib: ?std.DynLib = null,
 api: Api = undefined,
@@ -55,7 +46,7 @@ call_head: std.atomic.Value(u32) = .init(0),
 call_tail: std.atomic.Value(u32) = .init(0),
 mixer: Mixer = .{},
 
-pub fn start(self: *Audio, beds: []const Bed, volume: f32) void {
+pub fn start(self: *Audio, beds: []const Mixer.Bed, volume: f32) void {
     self.* = .{};
     self.mixer.set_beds(beds);
     self.mixer.volume = volume;
@@ -99,7 +90,7 @@ pub fn stop(self: *Audio) void {
     self.lib = null;
 }
 
-pub fn play(self: *Audio, clip: Clip, gain: u8, pan: i8, pitch: i8) void {
+pub fn play(self: *Audio, clip: adpcm.Clip, gain: u8, pan: i8, pitch: i8) void {
     if (self.thread == null) return;
     const h = self.head.load(.monotonic);
     if (h -% self.tail.load(.acquire) == queue_len) return;
@@ -115,15 +106,15 @@ pub fn play_call(self: *Audio, e: call.Event) void {
     self.call_head.store(h +% 1, .release);
 }
 
-pub fn set_levels(self: *Audio, levels: []const Level) void {
+pub fn set_levels(self: *Audio, levels: []const Mixer.Level) void {
     for (levels, self.bed_level[0..levels.len]) |l, *a| a.store(pack_level(l), .monotonic);
 }
 
-fn pack_level(l: Level) u32 {
+fn pack_level(l: Mixer.Level) u32 {
     return @as(u32, l.gain) | @as(u32, @as(u8, @bitCast(l.pan))) << 8 | @as(u32, l.drive) << 16;
 }
 
-pub fn set_room(self: *Audio, r: Room) void {
+pub fn set_room(self: *Audio, r: Mixer.Room) void {
     self.room.store(pack_room(r), .monotonic);
 }
 
@@ -135,12 +126,12 @@ fn share_of(packed_byte: u32) f32 {
     return @as(f32, @floatFromInt(packed_byte & 0xff)) / 255;
 }
 
-fn pack_room(r: Room) u32 {
+fn pack_room(r: Mixer.Room) u32 {
     const delay: u32 = @intFromFloat(@round(std.math.clamp(r.delay_ms / delay_step_ms, 0, 255)));
     return delay | byte(r.feedback) << 8 | byte(r.wet) << 16 | byte(r.damp) << 24;
 }
 
-fn unpack_room(v: u32) Room {
+fn unpack_room(v: u32) Mixer.Room {
     return .{
         .delay_ms = @floatFromInt((v & 0xff) * delay_step_ms),
         .feedback = share_of(v >> 8),
@@ -188,14 +179,14 @@ fn run(self: *Audio) void {
 
 test "a silent audio drops sounds without blocking" {
     var a: Audio = .{};
-    const beep: [Mixer.adpcm.block_bytes]u8 = @splat(0);
+    const beep: [adpcm.block_bytes]u8 = @splat(0);
     for (0..100) |_| a.play(.init(&beep, 3), Mixer.full, 0, 0);
     a.stop();
 }
 
 test "the room survives its packing within a step" {
     const t = std.testing;
-    const r: Room = .{ .delay_ms = 170, .feedback = 0.5, .wet = 0.35, .damp = 0.3 };
+    const r: Mixer.Room = .{ .delay_ms = 170, .feedback = 0.5, .wet = 0.35, .damp = 0.3 };
     const back = unpack_room(pack_room(r));
     try t.expectApproxEqAbs(r.delay_ms, back.delay_ms, delay_step_ms);
     try t.expectApproxEqAbs(r.feedback, back.feedback, 0.01);

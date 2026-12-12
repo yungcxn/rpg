@@ -6,6 +6,7 @@ const weather = @import("../../world/weather.zig");
 const Clouds = @import("../../world/Clouds.zig");
 
 const Control = @import("../Control.zig");
+const scene = @import("../../view/scene.zig");
 
 pub fn cmd_tp(
     self: *Control,
@@ -126,7 +127,7 @@ pub fn cmd_fx(
     const state_word = it.next() orelse "";
     const on = Control.eql(state_word, "on");
     if (!on and !Control.eql(state_word, "off")) return "err fx needs on or off";
-    inline for (comptime std.meta.fieldNames(Control.Fx)) |name| if (Control.eql(what, name)) {
+    inline for (comptime std.meta.fieldNames(scene.Fx)) |name| if (Control.eql(what, name)) {
         @field(self.fx, name) = on;
         return "ok";
     };

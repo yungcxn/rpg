@@ -1,21 +1,10 @@
 //! renders posed triangles to px frames with the material ramps
 
 const std = @import("std");
-const materials_lib = @import("materials.zig");
+const materials = @import("materials.zig");
 const Shot = @import("Shot.zig");
 const structure = @import("structure.zig");
 const crisp = @import("crisp.zig");
-pub const Crisp = crisp.Crisp;
-const materials = materials_lib.materials;
-const Material = materials_lib.Material;
-const material_index = materials_lib.material_index;
-const renders_as = materials_lib.renders_as;
-const is_inked = materials_lib.is_inked;
-const ink = materials_lib.ink;
-const snow = materials_lib.snow;
-const SeamPixel = structure.SeamPixel;
-pub const Problem = structure.Problem;
-pub const Check = structure.Check;
 
 pub const ss = 4;
 pub const none = 255;
@@ -116,13 +105,13 @@ pub const Pixel = struct {
 };
 
 pub fn resolve(samples: *const Samples, x: usize, y: usize) Pixel {
-    var count: [materials.len]u8 = @splat(0);
+    var count: [materials.table.len]u8 = @splat(0);
     for (0..ss) |j| for (0..ss) |i| {
         const sample_mat = samples.mat[(y * ss + j) * samples.w + x * ss + i];
-        if (sample_mat != none) count[renders_as[sample_mat]] += 1;
+        if (sample_mat != none) count[materials.renders_as[sample_mat]] += 1;
     };
     var pick: u8 = none;
-    for (materials, 0..) |material, i| if (material.detail and count[i] >= detail_share) {
+    for (materials.table, 0..) |material, i| if (material.detail and count[i] >= detail_share) {
         pick = @intCast(i);
         break;
     };
@@ -143,7 +132,7 @@ pub fn resolve(samples: *const Samples, x: usize, y: usize) Pixel {
     for (0..ss) |j| for (0..ss) |i| {
         const at = (y * ss + j) * samples.w + x * ss + i;
         const sample_mat = samples.mat[at];
-        if (sample_mat == none or renders_as[sample_mat] != pick) continue;
+        if (sample_mat == none or materials.renders_as[sample_mat] != pick) continue;
         if (sample_mat != pick) out.tint = sample_mat;
         for (0..3) |k| normal_sum[k] += samples.normal[at][k];
         if (samples.depth[at] > out.depth) {
@@ -159,11 +148,11 @@ pub fn resolve(samples: *const Samples, x: usize, y: usize) Pixel {
     const light_len = length(light);
     const lit_sum = dot(normal_sum, light);
     const shade = if (normal_len > 0) lit_sum / (normal_len * light_len) else 0;
-    out.level = std.math.clamp(materials[pick].base + shade * shade_swing, 0, 1);
+    out.level = std.math.clamp(materials.table[pick].base + shade * shade_swing, 0, 1);
     return out;
 }
 
-pub fn band(material: Material, level: f32, prev: ?u8) u8 {
+pub fn band(material: materials.Material, level: f32, prev: ?u8) u8 {
     const steps: f32 = @floatFromInt(material.ramp.len - 1);
     const position = level * steps;
     if (prev) |held| {
@@ -180,9 +169,9 @@ pub const Options = struct {
     pad: usize = 0,
     tex: []const Texture = &.{},
     relief: ?[]Relief = null,
-    check: Check = .fail,
+    check: structure.Check = .fail,
     // null: the plain 1x render (every older output byte equal); set: crisp.zig's rules
-    crisp: ?Crisp = null,
+    crisp: ?crisp.Crisp = null,
 };
 
 pub const Relief = struct { drawn: bool = false, lift: u8 = 0, normal: [3]f32 = .{ 0, 0, 1 } };
@@ -205,8 +194,8 @@ pub fn render(gpa: std.mem.Allocator, shot: Shot, options: Options) ![]u8 {
     const before = try gpa.alloc(u8, w * h);
     const spare = try gpa.alloc(u8, w * h);
     const visible = try gpa.alloc(u16, w * h);
-    var problems: std.ArrayList(Problem) = .empty;
-    var seams: std.ArrayList(SeamPixel) = .empty;
+    var problems: std.ArrayList(structure.Problem) = .empty;
+    var seams: std.ArrayList(structure.SeamPixel) = .empty;
     const visible_depth = try gpa.alloc(f32, w * h);
     const lines: Lines = .{
         .gpa = gpa,
@@ -229,7 +218,7 @@ pub fn render(gpa: std.mem.Allocator, shot: Shot, options: Options) ![]u8 {
                 prev_mat[i] = none;
                 continue;
             }
-            const material = materials[pixel.mat];
+            const material = materials.table[pixel.mat];
             const keep: ?u8 = if (prev_mat[i] == pixel.mat) prev_band[i] else null;
             const step = band(material, pixel.level, keep);
             prev_mat[i] = pixel.mat;
@@ -249,7 +238,7 @@ pub fn render(gpa: std.mem.Allocator, shot: Shot, options: Options) ![]u8 {
         }
         if (options.flash) {
             for (color) |*cell| if (cell.* != 0) {
-                cell.* = snow;
+                cell.* = materials.snow;
             };
         }
         outline(color, pix, spare, w, h);
@@ -329,7 +318,7 @@ fn relief(
 pub const Lines = struct {
     gpa: std.mem.Allocator,
     parts: []const Shot.Part,
-    seams: ?*std.ArrayList(SeamPixel),
+    seams: ?*std.ArrayList(structure.SeamPixel),
 
     fn weld(lines: Lines, part: u16) u64 {
         return if (part < lines.parts.len) lines.parts[part].weld else 0;
@@ -337,10 +326,15 @@ pub const Lines = struct {
 };
 
 fn one_material(first: u8, second: u8) bool {
-    const drawn_apart = materials[first].seam or materials[second].seam;
-    if (drawn_apart or materials[first].clumps or materials[second].clumps) return false;
-    if (renders_as[first] == renders_as[second]) return true;
-    return std.mem.eql(u8, materials[first].ramp, materials[second].ramp);
+    const drawn_apart = materials.table[first].seam or materials.table[second].seam;
+    if (drawn_apart or materials.table[first].clumps or
+        materials.table[second].clumps) return false;
+    if (materials.renders_as[first] == materials.renders_as[second]) return true;
+    return std.mem.eql(
+        u8,
+        materials.table[first].ramp,
+        materials.table[second].ramp,
+    );
 }
 
 fn depth_on(pix: []const Pixel, w: usize, h: usize, x: isize, y: isize, part: u16) ?f32 {
@@ -373,7 +367,7 @@ fn occludes(
 pub fn contour(pix: []const Pixel, color: []u8, w: usize, h: usize, lines: Lines) !void {
     for (0..h) |y| for (0..w) |x| {
         const pixel = pix[y * w + x];
-        if (pixel.mat == none or materials[pixel.mat].detail) continue;
+        if (pixel.mat == none or materials.table[pixel.mat].detail) continue;
         const near = [_][2]isize{ .{ -1, 0 }, .{ 1, 0 }, .{ 0, -1 }, .{ 0, 1 } };
         if (at_edge(pix, w, h, x, y)) continue;
         for (near) |offset| {
@@ -383,16 +377,19 @@ pub fn contour(pix: []const Pixel, color: []u8, w: usize, h: usize, lines: Lines
             const neighbor = pix[@as(usize, @intCast(ny)) * w + @as(usize, @intCast(nx))];
             if (neighbor.mat == none or neighbor.part == pixel.part) continue;
             const gap = neighbor.depth - pixel.depth;
-            const apart = neighbor.mat != pixel.mat or materials[pixel.mat].seam;
-            const other = apart and !materials[neighbor.mat].detail;
-            const inked = other and gap > ink_depth and is_inked(pixel.mat, neighbor.mat);
+            const apart = neighbor.mat != pixel.mat or materials.table[pixel.mat].seam;
+            const other = apart and !materials.table[neighbor.mat].detail;
+            const inked = other and gap > ink_depth and materials.is_inked(
+                pixel.mat,
+                neighbor.mat,
+            );
             if (!inked and !((other and gap > seam_depth) or gap > line_depth)) continue;
             const welded = lines.weld(pixel.part) & lines.weld(neighbor.part) != 0;
             const kin = welded or one_material(pixel.mat, neighbor.mat);
             const needed: f32 = if (welded) weld_depth else line_depth;
             const meets = kin and !occludes(pix, w, h, x, y, offset, needed);
             if (welded and meets) continue;
-            color[y * w + x] = if (inked) ink else materials[pixel.mat].ramp[0];
+            color[y * w + x] = if (inked) materials.ink else materials.table[pixel.mat].ramp[0];
             if (meets) if (lines.seams) |found| try found.append(lines.gpa, .{
                 .at = @intCast(y * w + x),
                 .first = @min(pixel.part, neighbor.part),
@@ -422,7 +419,7 @@ fn merge_lone(
     for (0..h) |y| for (0..w) |x| {
         const i = y * w + x;
         const pixel = pix[i];
-        if (pixel.mat == none or materials[pixel.mat].detail) continue;
+        if (pixel.mat == none or materials.table[pixel.mat].detail) continue;
         var count: [16]u8 = @splat(0);
         var alone = true;
         var was_alone = true;
@@ -445,7 +442,8 @@ pub fn recolor(pix: []const Pixel, color: []u8, w: usize, h: usize) void {
     for (0..h) |y| for (0..w) |x| {
         const i = y * w + x;
         const pixel = pix[i];
-        if (pixel.mat == none or (pixel.tint == none and materials[pixel.mat].detail)) continue;
+        if (pixel.mat == none or (pixel.tint == none and
+            materials.table[pixel.mat].detail)) continue;
         var tint: u8 = if (pixel.tint != none and shows(pixel.tint, color[i])) pixel.tint else none;
         var tinted_neighbors: u8 = 0;
         for (0..3) |dy| for (0..3) |dx| {
@@ -457,18 +455,22 @@ pub fn recolor(pix: []const Pixel, color: []u8, w: usize, h: usize) void {
             if (tint == none and shows(neighbor_tint, color[i])) tint = neighbor_tint;
         };
         if (tint == none or (pixel.tint == none and tinted_neighbors < enclosed)) continue;
-        const shape = materials[renders_as[tint]].ramp;
-        color[i] = materials[tint].ramp[std.mem.indexOfScalar(u8, shape, color[i]).?];
+        const shape = materials.table[materials.renders_as[tint]].ramp;
+        color[i] = materials.table[tint].ramp[std.mem.indexOfScalar(u8, shape, color[i]).?];
     };
 }
 
 fn shows(tint: u8, color: u8) bool {
-    return std.mem.indexOfScalar(u8, materials[renders_as[tint]].ramp, color) != null;
+    return std.mem.indexOfScalar(
+        u8,
+        materials.table[materials.renders_as[tint]].ramp,
+        color,
+    ) != null;
 }
 
 fn texture(pix: []const Pixel, color: []u8, bands: []const u8, h: usize, tex: Texture) void {
     const w = pix.len / h;
-    const material = materials[tex.mat];
+    const material = materials.table[tex.mat];
     const top: isize = @intCast(material.ramp.len - 1);
     for (0..h) |y| for (0..w) |x| {
         const i = y * w + x;
@@ -480,14 +482,14 @@ fn texture(pix: []const Pixel, color: []u8, bands: []const u8, h: usize, tex: Te
 
 pub fn outline(color: []u8, pix: []const Pixel, copy: []u8, w: usize, h: usize) void {
     for (copy, color, pix) |*dest, src, pixel| {
-        dest.* = if (pixel.mat != none and materials[pixel.mat].bare) 0 else src;
+        dest.* = if (pixel.mat != none and materials.table[pixel.mat].bare) 0 else src;
     }
     for (0..h) |y| for (0..w) |x| {
         const i = y * w + x;
         if (color[i] != 0) continue;
         const touches = (x > 0 and copy[i - 1] != 0) or (x + 1 < w and copy[i + 1] != 0) or
             (y > 0 and copy[i - w] != 0) or (y + 1 < h and copy[i + w] != 0);
-        if (touches) color[i] = ink;
+        if (touches) color[i] = materials.ink;
     };
 }
 
@@ -508,7 +510,7 @@ test "a square fills its pixels, gets an ink outline outside, nothing else" {
     var arena = std.heap.ArenaAllocator.init(t.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    const skin = material_index("skin").?;
+    const skin = materials.material_index("skin").?;
     var tris = square(0, skin, 2, 2, 6, 6, 0);
     var frames = [_][]Shot.Tri{&tris};
     var marks = [_][]Shot.Mark{&.{}};
@@ -519,8 +521,10 @@ test "a square fills its pixels, gets an ink outline outside, nothing else" {
         const ring = !inside and x >= 1 and x < 7 and y >= 1 and y < 7 and
             !((x == 1 or x == 6) and (y == 1 or y == 6));
         const c = px[y * 8 + x];
-        if (inside) try t.expect(std.mem.indexOfScalar(u8, materials[skin].ramp, c) != null);
-        if (ring) try t.expectEqual(@as(u8, ink), c);
+        if (inside) try t.expect(
+            std.mem.indexOfScalar(u8, materials.table[skin].ramp, c) != null,
+        );
+        if (ring) try t.expectEqual(@as(u8, materials.ink), c);
         if (!inside and !ring) try t.expectEqual(@as(u8, 0), c);
     };
 }
@@ -530,8 +534,8 @@ test "a bare string grows no outline, the square under it keeps its own" {
     var arena = std.heap.ArenaAllocator.init(t.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    const skin = material_index("skin").?;
-    const string = material_index("tripod_string").?;
+    const skin = materials.material_index("skin").?;
+    const string = materials.material_index("tripod_string").?;
     var tris: [4]Shot.Tri = undefined;
     tris[0..2].* = square(0, string, 3, 0, 4, 5, 0);
     tris[2..4].* = square(1, skin, 2, 5, 6, 7, 0);
@@ -540,12 +544,12 @@ test "a bare string grows no outline, the square under it keeps its own" {
     const shot: Shot = .{ .w = 8, .h = 8, .tris = &frames, .marks = &marks };
     const px = try render(gpa, shot, .{});
     for (0..4) |y| {
-        try t.expectEqual(@as(u8, ink), px[y * 8 + 3]);
+        try t.expectEqual(@as(u8, materials.ink), px[y * 8 + 3]);
         try t.expectEqual(@as(u8, 0), px[y * 8 + 2]);
         try t.expectEqual(@as(u8, 0), px[y * 8 + 4]);
     }
-    try t.expectEqual(@as(u8, ink), px[4 * 8 + 2]);
-    try t.expectEqual(@as(u8, ink), px[5 * 8 + 1]);
+    try t.expectEqual(@as(u8, materials.ink), px[4 * 8 + 2]);
+    try t.expectEqual(@as(u8, materials.ink), px[5 * 8 + 1]);
 }
 
 test "a pupil shows with a quarter of a pixel, nearer parts win, flash is snow" {
@@ -553,8 +557,8 @@ test "a pupil shows with a quarter of a pixel, nearer parts win, flash is snow" 
     var arena = std.heap.ArenaAllocator.init(t.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    const skin = material_index("skin").?;
-    const pupil = material_index("pupil").?;
+    const skin = materials.material_index("skin").?;
+    const pupil = materials.material_index("pupil").?;
     var tris: [6]Shot.Tri = undefined;
     tris[0..2].* = square(0, skin, 1, 1, 7, 7, 0);
     tris[2..4].* = square(1, pupil, 3, 3, 3.5, 3.5, 1);
@@ -565,8 +569,8 @@ test "a pupil shows with a quarter of a pixel, nearer parts win, flash is snow" 
     const px = try render(gpa, shot, .{});
     try t.expectEqual(@as(u8, 1), px[3 * 8 + 3]);
     const flash = try render(gpa, shot, .{ .flash = true });
-    try t.expectEqual(@as(u8, snow), flash[4 * 8 + 4]);
-    try t.expectEqual(@as(u8, ink), flash[0 * 8 + 4]);
+    try t.expectEqual(@as(u8, materials.snow), flash[4 * 8 + 4]);
+    try t.expectEqual(@as(u8, materials.ink), flash[0 * 8 + 4]);
 }
 
 test "pad: a figure past the cell's edge stays whole and outlined, nothing else moves" {
@@ -574,7 +578,7 @@ test "pad: a figure past the cell's edge stays whole and outlined, nothing else 
     var arena = std.heap.ArenaAllocator.init(t.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    const skin = material_index("skin").?;
+    const skin = materials.material_index("skin").?;
     var tris = square(0, skin, -2, 2, 3, 6, 0);
     var frames = [_][]Shot.Tri{&tris};
     var marks = [_][]Shot.Mark{&.{}};
@@ -582,8 +586,8 @@ test "pad: a figure past the cell's edge stays whole and outlined, nothing else 
     const cut = try render(gpa, shot, .{});
     const pad = 4;
     const whole = try render(gpa, shot, .{ .pad = pad });
-    try t.expect(cut[3 * 8] != ink and cut[3 * 8] != 0);
-    try t.expectEqual(@as(u8, ink), whole[3 * 16 + pad - 3]);
+    try t.expect(cut[3 * 8] != materials.ink and cut[3 * 8] != 0);
+    try t.expectEqual(@as(u8, materials.ink), whole[3 * 16 + pad - 3]);
     for (0..8) |y| for (1..8) |x| {
         try t.expectEqual(cut[y * 8 + x], whole[y * 16 + pad + x]);
     };
@@ -591,12 +595,14 @@ test "pad: a figure past the cell's edge stays whole and outlined, nothing else 
 
 test "house materials sit after the armor schemes; a texture steps only its material" {
     const t = std.testing;
-    try t.expect(material_index("thatch").? > material_index("armor_orchid").?);
+    try t.expect(
+        materials.material_index("thatch").? > materials.material_index("armor_orchid").?,
+    );
     var arena = std.heap.ArenaAllocator.init(t.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    const stone = material_index("stone").?;
-    const skin = material_index("skin").?;
+    const stone = materials.material_index("stone").?;
+    const skin = materials.material_index("skin").?;
     var tris: [4]Shot.Tri = undefined;
     tris[0..2].* = square(0, stone, 1, 1, 5, 7, 0);
     tris[2..4].* = square(1, skin, 5, 1, 9, 7, 0);
@@ -607,7 +613,7 @@ test "house materials sit after the armor schemes; a texture steps only its mate
     const step = [_]i8{ 1, -1 };
     const tex = [_]Texture{.{ .mat = stone, .w = 2, .h = 1, .step = &step }};
     const laid = try render(gpa, shot, .{ .tex = &tex });
-    const ramp = materials[stone].ramp;
+    const ramp = materials.table[stone].ramp;
     const at = std.mem.indexOfScalar(u8, ramp, plain[3 * 10 + 2]).?;
     try t.expectEqual(ramp[at + 1], laid[3 * 10 + 2]);
     try t.expectEqual(ramp[at - 1], laid[3 * 10 + 3]);
@@ -619,7 +625,7 @@ test "relief: a front wall rises a px a row from its ground line and faces down"
     var arena = std.heap.ArenaAllocator.init(t.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    const stone = material_index("stone").?;
+    const stone = materials.material_index("stone").?;
     const n: [3]f32 = .{ 0, -1, 0 };
     const v = [4]Shot.Vertex{
         .{ .x = 1, .y = 8, .d = 0, .n = n }, .{ .x = 5, .y = 8, .d = 0, .n = n },
@@ -642,7 +648,7 @@ test "relief: a front wall rises a px a row from its ground line and faces down"
 }
 
 test "a band holds from the previous frame near a step, moves past it" {
-    const m: Material = .{ .name = "x", .ramp = &.{ 1, 2, 3, 4 } };
+    const m: materials.Material = .{ .name = "x", .ramp = &.{ 1, 2, 3, 4 } };
     try std.testing.expectEqual(@as(u8, 1), band(m, 0.5, 1));
     try std.testing.expectEqual(@as(u8, 2), band(m, 0.5, null));
     try std.testing.expectEqual(@as(u8, 3), band(m, 0.95, 1));
@@ -657,8 +663,8 @@ test "the kite and sorter materials sit after the older ones and shade inside th
         "sorter_wood", "sorter_shutter", "sorter_hole", "sorter_lamp",
     };
     for (names) |n| {
-        const m = material_index(n).?;
-        try t.expect(m > material_index("armor_orchid").?);
+        const m = materials.material_index(n).?;
+        try t.expect(m > materials.material_index("armor_orchid").?);
         var tris = square(0, m, 1, 1, 7, 7, 0);
         for (&tris) |*tri| for (&tri.v, 0..) |*v, j| {
             v.n = .{ -0.9 + 0.6 * @as(f32, @floatFromInt(j)), -0.3, 0.4 };
@@ -668,7 +674,7 @@ test "the kite and sorter materials sit after the older ones and shade inside th
         const shot: Shot = .{ .w = 8, .h = 8, .tris = &frames, .marks = &marks };
         const px = try render(arena.allocator(), shot, .{});
         for (px[2 * 8 + 2 .. 2 * 8 + 6]) |c| {
-            try t.expect(std.mem.indexOfScalar(u8, materials[m].ramp, c) != null);
+            try t.expect(std.mem.indexOfScalar(u8, materials.table[m].ramp, c) != null);
         }
     }
 }
@@ -689,7 +695,11 @@ test "materials added later leave the older ones' output byte equal (base 19f207
         const a: Shot.Vertex = .{ .x = x, .y = y, .d = nz, .n = .{ -0.5 + nz, -0.6, 0.4 + nz } };
         const b: Shot.Vertex = .{ .x = x + 3.5, .y = y + 0.25, .d = nz, .n = .{ 0.3, -0.2, 0.9 } };
         const c: Shot.Vertex = .{ .x = x + 0.5, .y = y + 3.5, .d = nz, .n = .{ -0.9, 0.1, 0.2 } };
-        tri.* = .{ .part = @intCast(i), .mat = material_index(n).?, .v = .{ a, b, c } };
+        tri.* = .{
+            .part = @intCast(i),
+            .mat = materials.material_index(n).?,
+            .v = .{ a, b, c },
+        };
     }
     var frames = [_][]Shot.Tri{&tris};
     var marks = [_][]Shot.Mark{&.{}};
@@ -713,7 +723,15 @@ fn arm_scene(gpa: std.mem.Allocator, plate: []const u8, joint: []const u8) ![]u8
             const y: f32 = @floatFromInt(1 + i / 4 * 5 + f);
             const d: f32 = @floatFromInt(i % 3);
             const k: f32 = @floatFromInt(i);
-            const sq = square(@intCast(i), material_index(n).?, x, y, x + 6, y + 6, d);
+            const sq = square(
+                @intCast(i),
+                materials.material_index(n).?,
+                x,
+                y,
+                x + 6,
+                y + 6,
+                d,
+            );
             for (sq, fr.*[i * 2 ..][0..2]) |tri, *to| {
                 to.* = tri;
                 for (&to.v, 0..) |*v, j| {
@@ -756,9 +774,9 @@ test "px the recolored ones enclose or lend their color to go with them" {
     const arms = [2][2][]const u8{ .{ "plate", "boots" }, .{ "plate_violet", "joint_violet" } };
     for (arms, &px) |arm, *out| {
         var tris: [6]Shot.Tri = undefined;
-        tris[0..2].* = square(0, material_index(arm[0]).?, 1, 1, 11, 9, 0);
-        tris[2..4].* = square(1, material_index("skin").?, 3, 3, 4, 5, 0.1);
-        tris[4..6].* = square(2, material_index(arm[1]).?, 7, 4, 8, 5, 0.1);
+        tris[0..2].* = square(0, materials.material_index(arm[0]).?, 1, 1, 11, 9, 0);
+        tris[2..4].* = square(1, materials.material_index("skin").?, 3, 3, 4, 5, 0.1);
+        tris[4..6].* = square(2, materials.material_index(arm[1]).?, 7, 4, 8, 5, 0.1);
         var frames = [_][]Shot.Tri{&tris};
         var marks = [_][]Shot.Mark{&.{}};
         out.* = try render(gpa, .{ .w = 12, .h = 10, .tris = &frames, .marks = &marks }, .{});
@@ -789,12 +807,12 @@ test "structure: a detached part is an island naming its part, unless it is a fr
     const parts = [_]Shot.Part{ .{ .name = "body" }, .{ .name = "ball" } };
     for ([_][]const u8{ "skin", "puff" }) |ball| {
         var tris: [4]Shot.Tri = undefined;
-        tris[0..2].* = square(0, material_index("skin").?, 1, 1, 8, 9, 0);
-        tris[2..4].* = square(1, material_index(ball).?, 11, 3, 14, 6, 0);
+        tris[0..2].* = square(0, materials.material_index("skin").?, 1, 1, 8, 9, 0);
+        tris[2..4].* = square(1, materials.material_index(ball).?, 11, 3, 14, 6, 0);
         var frames = [_][]Shot.Tri{&tris};
         var marks = [_][]Shot.Mark{&.{}};
         const shot: Shot = .{ .w = 16, .h = 10, .tris = &frames, .marks = &marks, .parts = &parts };
-        var problems: std.ArrayList(Problem) = .empty;
+        var problems: std.ArrayList(structure.Problem) = .empty;
         _ = try render(gpa, shot, .{ .check = .{ .into = &problems } });
         if (std.mem.eql(u8, ball, "puff")) {
             try t.expectEqual(@as(usize, 0), problems.items.len);
@@ -814,10 +832,10 @@ test "structure: two parts of one material crossing draw a seam; welded they gro
     var arena = std.heap.ArenaAllocator.init(t.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    const bark = material_index("bark").?;
+    const bark = materials.material_index("bark").?;
     const loose = [_]Shot.Part{ .{ .name = "trunk" }, .{ .name = "bough" } };
     const welded = [_]Shot.Part{ .{ .name = "trunk", .weld = 1 }, .{ .name = "bough", .weld = 1 } };
-    const ramp_dark = materials[bark].ramp[0];
+    const ramp_dark = materials.table[bark].ramp[0];
     for ([_][]const Shot.Part{ &loose, &welded }) |parts| {
         var tris: [4]Shot.Tri = undefined;
         tris[0..2].* = slab(0, bark, 1, 11, -15, 15);
@@ -825,7 +843,7 @@ test "structure: two parts of one material crossing draw a seam; welded they gro
         var frames = [_][]Shot.Tri{&tris};
         var marks = [_][]Shot.Mark{&.{}};
         const shot: Shot = .{ .w = 12, .h = 10, .tris = &frames, .marks = &marks, .parts = parts };
-        var problems: std.ArrayList(Problem) = .empty;
+        var problems: std.ArrayList(structure.Problem) = .empty;
         const px = try render(gpa, shot, .{ .check = .{ .into = &problems } });
         var dark_at_join: usize = 0;
         for (2..8) |y| for (5..7) |x| {
@@ -848,7 +866,7 @@ test "structure: a welded part in front of another keeps its line, it is a real 
     var arena = std.heap.ArenaAllocator.init(t.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    const bark = material_index("bark").?;
+    const bark = materials.material_index("bark").?;
     const welded = [_]Shot.Part{ .{ .name = "trunk", .weld = 1 }, .{ .name = "bough", .weld = 1 } };
     var tris: [4]Shot.Tri = undefined;
     tris[0..2].* = square(0, bark, 1, 1, 11, 9, 0);
@@ -856,9 +874,9 @@ test "structure: a welded part in front of another keeps its line, it is a real 
     var frames = [_][]Shot.Tri{&tris};
     var marks = [_][]Shot.Mark{&.{}};
     const shot: Shot = .{ .w = 12, .h = 10, .tris = &frames, .marks = &marks, .parts = &welded };
-    var problems: std.ArrayList(Problem) = .empty;
+    var problems: std.ArrayList(structure.Problem) = .empty;
     const px = try render(gpa, shot, .{ .check = .{ .into = &problems } });
-    const dark = materials[bark].ramp[0];
+    const dark = materials.table[bark].ramp[0];
     for (2..8) |y| {
         try t.expectEqual(dark, px[y * 12 + 8]);
         try t.expect(px[y * 12 + 4] != dark);

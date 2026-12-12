@@ -8,7 +8,7 @@ const particles = @import("../../fx/particles.zig");
 const Game = @import("../../Game.zig");
 const Sorted = @import("../Sorted.zig");
 const engine = @import("engine");
-const Zaps = Game.Zaps;
+const Zaps = @import("../../Game/scrolls/Zaps.zig");
 
 pub const most_dots = 300;
 pub const max_sprites = Zaps.max * most_dots;
@@ -81,7 +81,7 @@ fn branch(a: Zaps.Arc, from: [2]f32) [2]f32 {
 }
 
 /// the light a fresh arc throws where it lands, none once it fades
-pub fn light(a: Zaps.Arc) ?engine.frame.Light {
+pub fn light(a: Zaps.Arc) ?engine.layout.Light {
     if (!a.live() or a.age >= fresh_ticks) return null;
     return .{ .x = a.to[0], .y = a.to[1], .radius = light_radius, .color = light_color };
 }

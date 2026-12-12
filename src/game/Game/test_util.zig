@@ -4,6 +4,7 @@ const controls = @import("../input/controls.zig");
 const combat = @import("../fight/combat.zig");
 const Mobs = @import("../entities/Mobs.zig");
 const Game = @import("../Game.zig");
+const mob_kinds = @import("../entities/mobs/kinds.zig");
 
 pub fn press(a: controls.Action) controls.Actions {
     var acts: controls.Actions = .empty;
@@ -36,6 +37,6 @@ pub fn until_lunge(g: *Game) void {
     }
 }
 
-pub const grazer = Mobs.kinds.get(.grazer);
+pub const grazer = mob_kinds.table.get(.grazer);
 
 pub const light1 = combat.spec(.hedgecutter, .light1);

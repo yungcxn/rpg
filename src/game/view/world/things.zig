@@ -4,31 +4,31 @@ const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const catalog = @import("../../items/catalog.zig");
 const Sorted = @import("../Sorted.zig");
-const key_bias = Sorted.key_bias;
-const cull = @import("engine").cull;
 const timings = @import("../timings.zig");
 const art_dummy = @import("../../art/dummy.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_props = @import("../../art/props.zig");
 const engine = @import("engine");
 
-const tile_px = engine.frame.tile_px;
 const dummy_back_from = 11;
 const dummy_still_from = 4;
-const laid_foot = [2]f32{ engine.frame.tile_px / 2, 13 };
+const laid_foot = [2]f32{ engine.layout.tile_px / 2, 13 };
 
 pub fn add_objects(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (game.overworld.obj_pos, game.overworld.obj_kind, 0..) |pos, kind, i| {
         if (game.progress.gone.isSet(i)) continue;
         const sp = engine.cell.sprite(pos[0], pos[1], timings.object_cell(kind), 1, 1);
-        if (cull.casts_in(sp, cam, view)) sorted.add(sp);
+        if (engine.cull.casts_in(sp, cam, view)) sorted.add(sp);
     }
 
     if (game.carry.shot) |shot| {
         const cell = timings.object_cell(game.overworld.obj_kind[shot.obj]);
-        const at = [2]f32{ shot.pos[0] - tile_px / 2, shot.pos[1] - tile_px - shot.z };
+        const at = [2]f32{
+            shot.pos[0] - engine.layout.tile_px / 2,
+            shot.pos[1] - engine.layout.tile_px - shot.z,
+        };
         const sp = engine.cell.sprite(at[0], at[1], cell, 1, 1);
-        sorted.add_keyed(sp, shot.pos[1] + key_bias.shot);
+        sorted.add_keyed(sp, shot.pos[1] + Sorted.key_bias.shot);
     }
 }
 
@@ -36,7 +36,7 @@ pub fn add_loose(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) 
     const parts = &game.parts;
     for (0..parts.n) |i| {
         const s = parts.sprite(i);
-        if (cull.visible(s, cam, view)) sorted.add_keyed(s, parts.ground(i)[1]);
+        if (engine.cull.visible(s, cam, view)) sorted.add_keyed(s, parts.ground(i)[1]);
     }
 
     for (game.carry.drops.items) |dropped| if (dropped.alive) {
@@ -56,7 +56,7 @@ pub fn add_interactables(sorted: *Sorted, game: *const Game, cam: [2]f32, view: 
             .vending => engine.cell.sprite(pos[0], pos[1], art_props.things.vending, 1, 2),
             .well, .dish, .door => continue,
         };
-        if (!cull.casts_in(s, cam, view)) continue;
+        if (!engine.cull.casts_in(s, cam, view)) continue;
         sorted.add(s);
     }
 }
@@ -65,7 +65,7 @@ pub fn add_pickups(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32
     for (game.overworld.pickup_pos, game.overworld.pickup_item, 0..) |pos, it, i| {
         if (game.progress.taken.isSet(i)) continue;
         const s = engine.cell.sprite(pos[0], pos[1], catalog.table.get(it).icon, 1, 1);
-        if (!cull.casts_in(s, cam, view)) continue;
+        if (!engine.cull.casts_in(s, cam, view)) continue;
         sorted.add(s);
     }
 }
@@ -81,21 +81,21 @@ pub fn add_laid(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) v
 
 pub fn add_laid_one(sorted: *Sorted, at: [2]f32, icon: u32, cam: [2]f32, view: [2]f32) void {
     const s = engine.cell.sprite(at[0] - laid_foot[0], at[1] - laid_foot[1], icon, 1, 1);
-    if (cull.casts_in(s, cam, view)) sorted.add(s);
+    if (engine.cull.casts_in(s, cam, view)) sorted.add(s);
 }
 
 pub fn add_heart_pieces(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (game.overworld.heart_piece_pos, 0..) |pos, i| {
         if (game.progress.pieces_taken.isSet(i)) continue;
         const s = engine.cell.sprite(pos[0], pos[1], art_hud.heart_full, 1, 1);
-        if (!cull.casts_in(s, cam, view)) continue;
+        if (!engine.cull.casts_in(s, cam, view)) continue;
         sorted.add(s);
     }
 }
 
 pub fn add_dummy(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     const dummy_at = game.overworld.dummy;
-    var cell: engine.frame.Cell = @bitCast(art_dummy.stand);
+    var cell: engine.layout.Cell = @bitCast(art_dummy.stand);
     if (game.dummy.wobble >= dummy_back_from) {
         cell = @bitCast(art_dummy.lean);
         cell.flip = game.dummy.side < 0;
@@ -104,5 +104,5 @@ pub fn add_dummy(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) 
         cell.flip = game.dummy.side < 0;
     }
     const sp = engine.cell.sprite(dummy_at[0], dummy_at[1], @bitCast(cell), 1, 2);
-    if (cull.casts_in(sp, cam, view)) sorted.add(sp);
+    if (engine.cull.casts_in(sp, cam, view)) sorted.add(sp);
 }

@@ -8,12 +8,14 @@ const sfx = @import("sfx.zig");
 const combat = @import("../fight/combat.zig");
 const overworld = @import("../world/overworld.zig");
 const recipes = @import("recipes");
+const overworld_types = @import("../world/overworld/types.zig");
+const engine = @import("engine");
 
 pub const Cue = struct {
     // speed in 1/`sfx.pitch_unit` (the layer keeps its own pitch)
     pitch: i8 = 0,
     // 0 leaves the sound out (the layer still plays)
-    gain: u8 = sfx.full,
+    gain: u8 = engine.Mixer.full,
     // toward the body's right side; the game turns it to the screen by the facing
     pan: i8 = 0,
     own: ?recipes.Id = null,
@@ -68,7 +70,7 @@ pub const steps = std.enums.EnumArray(Ground, [2]recipes.Id).init(.{
     .shallow = .{ .splash, .splash },
 });
 
-pub fn ground_of(surface: overworld.Surface, wet: bool, shallow: bool) Ground {
+pub fn ground_of(surface: overworld_types.Surface, wet: bool, shallow: bool) Ground {
     if (shallow) return .shallow;
     if (wet and surface != .wood) return .wet;
     return switch (surface) {
@@ -80,7 +82,7 @@ pub const human: Kit = .{};
 
 // semitones as speed in 1/256 (rounded)
 fn semis(comptime n: f32) i8 {
-    return @intFromFloat(@round((std.math.pow(f32, 2, n / 12) - 1) * sfx.pitch_unit));
+    return @intFromFloat(@round((std.math.pow(f32, 2, n / 12) - 1) * engine.Mixer.pitch_unit));
 }
 
 // the werewolf, heavy: the human's steps 5 semitones down at full under its paws (shallows
@@ -180,14 +182,14 @@ pub const leopard: Kit = blk: {
 // human's alone (the user 2026-12-04: the foreground must not grow over the ambience)
 const under_layer = 180;
 // heavy: the step under the paws at full (the user 2026-12-04 wants it hard)
-const paw_step = sfx.full;
+const paw_step = engine.Mixer.full;
 
 fn paws(layer: recipes.Id) Cue {
     return .{ .pitch = semis(-5), .gain = paw_step, .layer = layer };
 }
 
 test "the leopard's steps stay under the human's and every strike has its own sound" {
-    for (leopard.step.values) |c| try std.testing.expect(c.gain < sfx.full);
+    for (leopard.step.values) |c| try std.testing.expect(c.gain < engine.Mixer.full);
     for (combat.lights) |m| try std.testing.expect(leopard.strike.get(m).layer != null);
     try std.testing.expect(leopard.strike.get(.light3).layer.? == .leo_kick);
     try std.testing.expect(leopard.strike.get(.light2).layer.? == .leo_jab);

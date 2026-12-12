@@ -1,7 +1,6 @@
 //! Well Chain, the chain: momentum lashes, the whirl, the cast
+const combat = @import("../combat.zig");
 // kb/design/weapons.txt Well Chain moves
-
-const Class = @import("../combat.zig").Class;
 
 // stamina each turn of the held whirl
 pub const whirl_stamina = 5;
@@ -11,7 +10,7 @@ pub const cast_speed = 6;
 // long sweeping lashes that quicken in a row; light held after the third whirls the chain
 // overhead while the player walks slowly; the heavy casts the hook along a thin line, the
 // second heavy swings a full round, the charged one slams the hook down far ahead
-pub const class: Class = .{ .momentum = true };
+pub const class: combat.Class = .{ .momentum = true };
 pub const moves = .{
     .light1 = .{
         .windup = 6,

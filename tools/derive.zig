@@ -17,20 +17,24 @@ const std = @import("std");
 const png = @import("png");
 const art = @import("art");
 const chunk = @import("chunk");
-const stamps = @import("stamps").stamps;
+const stamps = @import("stamps");
 const afterimages = @import("derive/afterimages.zig");
 const blade_pack = @import("derive/blade_pack.zig");
 const binder = @import("derive/cards.zig");
 const plateau = @import("derive/elevate.zig");
+const image = @import("image");
 
-const tile_px = art.Grid.tile_px;
-const palette_rgba = @import("image").palette;
 const flat_normal = [4]u8{ 128, 128, 255, 1 };
 
 const Rect = struct { x: usize, y: usize, w: usize, h: usize };
 
 fn tiles(tx: usize, ty: usize, w: usize, h: usize) Rect {
-    return .{ .x = tx * tile_px, .y = ty * tile_px, .w = w * tile_px, .h = h * tile_px };
+    return .{
+        .x = tx * art.Grid.tile_px,
+        .y = ty * art.Grid.tile_px,
+        .w = w * art.Grid.tile_px,
+        .h = h * art.Grid.tile_px,
+    };
 }
 
 const beam_rect = tiles(chunk.tx, chunk.ty, chunk.rises, chunk.colors.len * 2);
@@ -86,7 +90,12 @@ fn stamp_rect(s: anytype) Rect {
 
 fn keep_empty(img: png.Rgba, r: Rect, path: []const u8, what: []const u8) !void {
     const drawn = first_drawn(img, r) orelse return;
-    const t = [4]usize{ r.x / tile_px, r.y / tile_px, r.w / tile_px, r.h / tile_px };
+    const t = [4]usize{
+        r.x / art.Grid.tile_px,
+        r.y / art.Grid.tile_px,
+        r.w / art.Grid.tile_px,
+        r.h / art.Grid.tile_px,
+    };
     std.log.err("{s}: px {d},{d} is drawn where the build derives {s}: keep tiles {d},{d} " ++
         "{d}x{d} empty", .{ path, drawn[0], drawn[1], what, t[0], t[1], t[2], t[3] });
     return error.DerivedRegionDrawn;
@@ -118,12 +127,12 @@ fn flat_rects(arena: std.mem.Allocator, text: []const u8) ![]Rect {
 // one px per step along the major axis, a flat and a steep row per color, a cell per rise
 fn beam(img: png.Rgba) void {
     for (chunk.colors, 0..) |color, row| for (0..2) |steep| for (0..chunk.rises) |rise| {
-        const cx = beam_rect.x + rise * tile_px;
-        const cy = beam_rect.y + (2 * row + steep) * tile_px;
+        const cx = beam_rect.x + rise * art.Grid.tile_px;
+        const cy = beam_rect.y + (2 * row + steep) * art.Grid.tile_px;
         for (0..chunk.len) |k| {
             const o = chunk.offset(@intCast(k), @intCast(rise));
             const x, const y = if (steep == 1) .{ o, k } else .{ k, o };
-            img.at(cx + x, cy + y).* = palette_rgba.rgba_of(color);
+            img.at(cx + x, cy + y).* = image.palette.rgba_of(color);
         }
     };
 }
@@ -153,16 +162,16 @@ test "beam cells: one px per step along the major axis, all in the chunk's color
     const img: png.Rgba = .{ .w = @intCast(w), .h = @intCast(h), .px = px };
     beam(img);
     for (chunk.colors, 0..) |color, row| for (0..2) |steep| for (0..chunk.rises) |rise| {
-        const cx = beam_rect.x + rise * tile_px;
-        const cy = beam_rect.y + (2 * row + steep) * tile_px;
-        for (0..tile_px) |major| {
+        const cx = beam_rect.x + rise * art.Grid.tile_px;
+        const cy = beam_rect.y + (2 * row + steep) * art.Grid.tile_px;
+        for (0..art.Grid.tile_px) |major| {
             var on: usize = 0;
-            for (0..tile_px) |minor| {
+            for (0..art.Grid.tile_px) |minor| {
                 const x, const y = if (steep == 1) .{ minor, major } else .{ major, minor };
                 const p = img.at(cx + x, cy + y).*;
                 if (p[3] == 0) continue;
                 on += 1;
-                try std.testing.expectEqual(palette_rgba.rgba_of(color), p);
+                try std.testing.expectEqual(image.palette.rgba_of(color), p);
             }
             try std.testing.expectEqual(@as(usize, 1), on);
         }

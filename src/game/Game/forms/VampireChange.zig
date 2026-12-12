@@ -7,8 +7,9 @@ const lighting = @import("../../world/lighting.zig");
 const art_vampire = @import("../../art/forms/vampire.zig");
 const engine = @import("engine");
 const recipes = @import("recipes");
+const terrain = @import("../../world/overworld/terrain.zig");
+const player_look = @import("../../player/look.zig");
 
-const Frame = art_vampire.Frame;
 const Cue = struct { tick: u32, sfx: recipes.Id };
 
 // on the beats of art_vampire.change_in: heart and breath from the first curl, the creak in the
@@ -57,12 +58,12 @@ fn tick(game: *const Game) u32 {
     return game.player.mode_ticks -| 1;
 }
 
-fn frame(game: *const Game) Frame {
+fn frame(game: *const Game) art_vampire.Frame {
     const beats = game.player.change_beats().?;
     return @fromBackingInt(@intCast(beats[engine.Strip.beat_at(beats, tick(game))].frame));
 }
 
-fn flashing(f: Frame) bool {
+fn flashing(f: art_vampire.Frame) bool {
     return f == .deep_flash or f == .risen_flash or f == .flare_flash;
 }
 
@@ -75,7 +76,10 @@ pub fn step(game: *Game) void {
 
     const feet = game.player.feet_middle();
     const f = frame(game);
-    const pool = @Vector(2, f32){ feet[0], overworld.bottom(game.player.sprite()) + mist_front };
+    const pool = @Vector(2, f32){
+        feet[0],
+        engine.cull.bottom(player_look.sprite(&game.player)) + mist_front,
+    };
     const pooling = f == .curl or f == .deep or (!into and f == .deep_flash);
     if (pooling and t % pool_every == 0) game.parts.burst(.mist, pool, mist_up, 2, 0.35, 0.02);
     if (into and t == flare_tick) {
@@ -88,9 +92,9 @@ pub fn step(game: *Game) void {
 }
 
 // the change's light: white on the flashes, the eyes' red from the flare on (into the form)
-pub fn light(game: *const Game, me: engine.frame.Sprite) ?engine.frame.Light {
+pub fn light(game: *const Game, me: engine.layout.Sprite) ?engine.layout.Light {
     if (!active(game)) return null;
-    const ground = @Vector(2, f32){ me.x + engine.frame.tile_px / 2, overworld.bottom(me) - 1 };
+    const ground = @Vector(2, f32){ me.x + engine.layout.tile_px / 2, engine.cull.bottom(me) - 1 };
     const f = frame(game);
     if (flashing(f)) return .{
         .x = ground[0],
@@ -125,6 +129,6 @@ test "the cues sit inside their change and each sound plays once" {
 test "the flare's cues land on the first tick of the flare frame" {
     const beats = &art_vampire.change_in;
     const at = engine.Strip.beat_at(beats, flare_tick);
-    try std.testing.expectEqual(Frame.flare, art_vampire.frame_of(beats[at]));
+    try std.testing.expectEqual(art_vampire.Frame.flare, art_vampire.frame_of(beats[at]));
     try std.testing.expectEqual(@as(u32, flare_tick), engine.Strip.start_of(beats, at));
 }

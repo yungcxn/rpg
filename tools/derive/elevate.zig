@@ -1,7 +1,7 @@
 //! a plateau stamp's terrain elevation from its drawn tiles (the build's derive step)
 
 const std = @import("std");
-const Grid = @import("art").Grid;
+const art = @import("art");
 
 pub const Elevation = struct { lift: []u8, face: usize };
 
@@ -22,10 +22,10 @@ const ramp_run = 2;
 const min_mouth = 8;
 
 fn is_rock(i: u8) bool {
-    return i < Grid.hole and std.mem.indexOfScalar(u8, rock_glyphs, Grid.glyphs[i]) != null;
+    return i < art.Grid.hole and std.mem.indexOfScalar(u8, rock_glyphs, art.Grid.glyphs[i]) != null;
 }
 
-pub fn elevate(gpa: std.mem.Allocator, grid: Grid) !Elevation {
+pub fn elevate(gpa: std.mem.Allocator, grid: art.Grid) !Elevation {
     const lift = try gpa.alloc(u8, grid.w * grid.h);
     @memset(lift, 0);
     const foot = try gpa.alloc(usize, grid.w);
@@ -85,7 +85,7 @@ pub fn elevate(gpa: std.mem.Allocator, grid: Grid) !Elevation {
     return .{ .lift = lift, .face = face };
 }
 
-fn slope_ramps(gpa: std.mem.Allocator, grid: Grid, lift: []u8, face: usize) !void {
+fn slope_ramps(gpa: std.mem.Allocator, grid: art.Grid, lift: []u8, face: usize) !void {
     const open = try gpa.alloc(u4, lift.len);
     defer gpa.free(open);
     const mouth = try gpa.alloc(bool, lift.len);
@@ -119,11 +119,11 @@ const side_up: u4 = 4;
 
 const side_down: u4 = 8;
 
-fn open_sides(grid: Grid, lift: []const u8, index: usize) u4 {
+fn open_sides(grid: art.Grid, lift: []const u8, index: usize) u4 {
     const x = index % grid.w;
     const y = index / grid.w;
     const flat = struct {
-        fn at(gr: Grid, l: []const u8, other: usize) bool {
+        fn at(gr: art.Grid, l: []const u8, other: usize) bool {
             return l[other] == 0 and !is_rock(gr.px[other]);
         }
     }.at;
@@ -135,7 +135,7 @@ fn open_sides(grid: Grid, lift: []const u8, index: usize) u4 {
     return sides;
 }
 
-fn climb(grid: Grid, lift: []u8, index: usize, dir: [2]i2, face: usize, run: usize) void {
+fn climb(grid: art.Grid, lift: []u8, index: usize, dir: [2]i2, face: usize, run: usize) void {
     var x: isize = @intCast(index % grid.w);
     var y: isize = @intCast(index / grid.w);
     for (0..run) |d| {
@@ -150,7 +150,7 @@ fn climb(grid: Grid, lift: []u8, index: usize, dir: [2]i2, face: usize, run: usi
 
 const ramp_close = 16;
 
-fn outside_ground(gpa: std.mem.Allocator, grid: Grid) ![]bool {
+fn outside_ground(gpa: std.mem.Allocator, grid: art.Grid) ![]bool {
     const n = grid.w * grid.h;
     const sums = try gpa.alloc(u32, (grid.w + 1) * (grid.h + 1));
     defer gpa.free(sums);
@@ -196,7 +196,7 @@ fn outside_ground(gpa: std.mem.Allocator, grid: Grid) ![]bool {
     return seen;
 }
 
-fn near_rock(grid: Grid, sums: []const u32, index: usize) bool {
+fn near_rock(grid: art.Grid, sums: []const u32, index: usize) bool {
     const x = index % grid.w;
     const y = index / grid.w;
     const x0 = x -| ramp_close;
@@ -272,7 +272,7 @@ test "elevate: short zero runs between raised pixels are filled, wide gaps stay"
 test "elevate: a ramp gap in the face slopes from the ground up, the faces stay" {
     const gpa = std.testing.allocator;
     var line: usize = 0;
-    const grid = try Grid.parse(gpa,
+    const grid = try art.Grid.parse(gpa,
         \\ggggggggggggggg.
         \\kkkkkkkkkkkkkkkg
         \\llllllllllllllkg
@@ -301,7 +301,7 @@ test "elevate: a ramp gap in the face slopes from the ground up, the faces stay"
 test "elevate: face pixels stand above the foot, the top at face height up to the rim" {
     const gpa = std.testing.allocator;
     var line: usize = 0;
-    const grid = try Grid.parse(gpa,
+    const grid = try art.Grid.parse(gpa,
         \\ggggg.
         \\kkkkkg
         \\llllkg

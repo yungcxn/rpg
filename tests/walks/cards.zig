@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const sim = @import("sim");
-const CardsMenu = sim.CardsMenu;
 
 const all_cards = std.enums.values(sim.cards.Id);
 const slot_inputs = sim.Binder.slots + 1;
@@ -243,14 +242,12 @@ test "live: every card in all 128 world contexts reads exactly its own flag" {
     }
 }
 
-const Menu = CardsMenu;
-
 const MenuKey = struct {
     cards: sim.Binder,
     pocket: u8,
     picking: ?sim.cards.Id,
     slot: u8,
-    anim: ?Menu.Anim,
+    anim: ?sim.CardsMenu.Anim,
 };
 
 const MenuInput = struct {
@@ -260,7 +257,7 @@ const MenuInput = struct {
     may: bool,
 };
 
-const menu_actions = [_]Menu.Input{
+const menu_actions = [_]sim.CardsMenu.Input{
     .{},
     .{ .dir = .{ -1, 0 } },
     .{ .dir = .{ 1, 0 } },
@@ -270,11 +267,11 @@ const menu_actions = [_]Menu.Input{
     .{ .back = true },
 };
 
-fn menu_of(key: MenuKey) Menu {
+fn menu_of(key: MenuKey) sim.CardsMenu {
     return .{ .pocket = key.pocket, .picking = key.picking, .slot = key.slot, .anim = key.anim };
 }
 
-fn key_of(cards: sim.Binder, m: Menu) MenuKey {
+fn key_of(cards: sim.Binder, m: sim.CardsMenu) MenuKey {
     return .{
         .cards = cards,
         .pocket = m.pocket,
@@ -291,10 +288,11 @@ fn menu_fail(comptime what: []const u8, a: MenuKey, b: MenuKey, may: bool) Fail 
     return error.Invariant;
 }
 
-fn in_the_air(anim: Menu.Anim) bool {
+fn in_the_air(anim: sim.CardsMenu.Anim) bool {
     return switch (anim.way) {
-        .wear => anim.t < Menu.lift_ticks + Menu.turn_ticks + Menu.slide_ticks,
-        .off => anim.t < Menu.off_ticks,
+        .wear => anim.t < sim.CardsMenu.lift_ticks + sim.CardsMenu.turn_ticks +
+            sim.CardsMenu.slide_ticks,
+        .off => anim.t < sim.CardsMenu.off_ticks,
     };
 }
 
@@ -349,7 +347,7 @@ fn check_put_on(a: MenuKey, card: sim.cards.Id, b: MenuKey) Fail!void {
     }
 }
 
-fn check_menu_step(a: MenuKey, in: Menu.Input, may: bool, b: MenuKey) Fail!void {
+fn check_menu_step(a: MenuKey, in: sim.CardsMenu.Input, may: bool, b: MenuKey) Fail!void {
     try check_places(b);
     try check_state(a.cards, .{ .ready = all_cards[0] }, b.cards);
     if (a.anim) |anim| {
@@ -365,7 +363,8 @@ fn check_menu_step(a: MenuKey, in: Menu.Input, may: bool, b: MenuKey) Fail!void 
             return menu_fail("a flight off its timeline", a, b, may);
         }
         var want = a.cards;
-        const landing = Menu.lift_ticks + Menu.turn_ticks + Menu.slide_ticks;
+        const landing = sim.CardsMenu.lift_ticks + sim.CardsMenu.turn_ticks +
+            sim.CardsMenu.slide_ticks;
         if (anim.way == .wear and next == landing) {
             if (want.worn[anim.slot]) |old| want.down.remove(old);
             want.worn[anim.slot] = anim.card;
@@ -377,7 +376,7 @@ fn check_menu_step(a: MenuKey, in: Menu.Input, may: bool, b: MenuKey) Fail!void 
     }
     const off_start = blk: {
         if (a.picking != null or !in.confirm) break :blk false;
-        const card = Menu.card_at(a.pocket) orelse break :blk false;
+        const card = sim.CardsMenu.card_at(a.pocket) orelse break :blk false;
         break :blk a.cards.owned.contains(card) and worn_at(a.cards, card) and may;
     };
     if (!off_start and !std.meta.eql(a.cards, b.cards)) {
@@ -385,7 +384,7 @@ fn check_menu_step(a: MenuKey, in: Menu.Input, may: bool, b: MenuKey) Fail!void 
     }
     if (!in.confirm and b.anim != null) return menu_fail("a flight without a confirm", a, b, may);
     if (a.picking == null and in.confirm) {
-        const card = Menu.card_at(a.pocket);
+        const card = sim.CardsMenu.card_at(a.pocket);
         const owned = card != null and a.cards.owned.contains(card.?);
         if (owned and worn_at(a.cards, card.?) and may) {
             const slot = a.cards.slot_of(card.?).?;

@@ -1,8 +1,8 @@
 //! the blade engine: a look's blade, smear, thrust band and outline in a pose; rakes, glints
 
 const std = @import("std");
-const Color = @import("palette").Color;
 const Grid = @import("../Grid.zig");
+const palette = @import("palette");
 
 pub const levels = 3;
 
@@ -10,20 +10,20 @@ pub const levels = 3;
 // hone: the recover frame, the hedge blades' edge honed bright
 pub const Shade = struct { lit: bool, tick: u32, hone: bool };
 
-pub const BladeFn = *const fn (u: f32, v: f32, c: Shade) Color;
+pub const BladeFn = *const fn (u: f32, v: f32, c: Shade) palette.Color;
 
 // t 0 at the tail, 1 at the head; d the depth inside the tip path (0 at its rim); len the arc
 // length back from the head
-pub const SmearFn = *const fn (t: f32, d: f32, len: f32, x: i32, y: i32) Color;
+pub const SmearFn = *const fn (t: f32, d: f32, len: f32, x: i32, y: i32) palette.Color;
 
 // a curved blade's rows: a rounded centre line from `start` along u, bent by `bend` u squared
 // across, each row a copy moved by a whole px, so bands stay clean at every angle
 // a row's root: its colour up to `root_upto` of the length (the white hot root of a glow blade)
 pub const Row = struct {
     off: i32,
-    color: Color,
+    color: palette.Color,
     upto: f32 = 1,
-    root: ?Color = null,
+    root: ?palette.Color = null,
     root_upto: f32 = 0,
 };
 
@@ -32,12 +32,12 @@ pub const Stroke = struct {
     len: f32,
     bend: f32,
     rows: []const Row,
-    hum: ?Color = null,
-    blink: ?Color = null,
+    hum: ?palette.Color = null,
+    blink: ?palette.Color = null,
     // a 4 point sparkle at the tip on the contact frame, its arms in this colour
-    spark: ?Color = null,
+    spark: ?palette.Color = null,
     // flame tongues rising off the blade, flickering per frame: body, tip
-    tongues: ?[2]Color = null,
+    tongues: ?[2]palette.Color = null,
 };
 
 pub const Look = struct {
@@ -45,9 +45,9 @@ pub const Look = struct {
     // u where the blade leaves the guard: a shortened spec shortens only past it
     start: f32,
     stroke: ?Stroke = null,
-    outline: Color = .ink,
+    outline: palette.Color = .ink,
     // the outline on the side away from the light, one step darker than the lit side's
-    rim_shadow: ?Color = null,
+    rim_shadow: ?palette.Color = null,
     smear: SmearFn,
     facet: f32 = 0,
     // the thrust band: how far it runs past the point, its height
@@ -56,7 +56,7 @@ pub const Look = struct {
     // how deep the stab band may run (a smear with teeth and cinders keeps them to its arcs)
     band_max: f32 = std.math.inf(f32),
     // a stab's flash: two lines closing on the point, their front and tail colours
-    cone: ?[2]Color = null,
+    cone: ?[2]palette.Color = null,
 };
 
 pub fn sq(x: f32) f32 {
@@ -101,7 +101,7 @@ pub const Pose = struct {
 
 /// a hand closed over a long haft: two lit px of fingers between dark creases, their shade under
 pub fn fist(grid: Grid, at: [2]i32) void {
-    const rows = [_][4]Color{
+    const rows = [_][4]palette.Color{
         .{ .clear, .orange, .orange, .clear },
         .{ .wine, .orange, .orange, .wine },
         .{ .wine, .rust, .rust, .wine },
@@ -210,7 +210,7 @@ fn tongue_at(along: f32, frame: u32) bool {
 }
 
 // a 4 point sparkle at the blade's tip: a snow centre, arms in `arm`
-fn sparkle(grid: Grid, at: [2]i32, arm: Color) void {
+fn sparkle(grid: Grid, at: [2]i32, arm: palette.Color) void {
     set(grid, at, .snow);
     for (sides) |d| set(grid, .{ at[0] + d[0], at[1] + d[1] }, arm);
 }
@@ -335,7 +335,7 @@ pub fn layer(gpa: std.mem.Allocator, grid: Grid) !Grid {
 
 // FIXME: set and get are Grid.zig put and pixel again (and derive/cards/Canvas.zig): on Grid
 // once
-fn set(grid: Grid, at: [2]i32, c: Color) void {
+fn set(grid: Grid, at: [2]i32, c: palette.Color) void {
     if (at[0] < 0 or at[1] < 0 or at[0] >= grid.w or at[1] >= grid.h) return;
     grid.px[@as(usize, @intCast(at[1])) * grid.w + @as(usize, @intCast(at[0]))] = @backingInt(c);
 }
@@ -375,11 +375,11 @@ fn tidy(grid: Grid) void {
 }
 
 fn dark(c: u8) bool {
-    return c == @backingInt(Color.navy) or c == @backingInt(Color.wine) or
-        c == @backingInt(Color.ink);
+    return c == @backingInt(palette.Color.navy) or c == @backingInt(palette.Color.wine) or
+        c == @backingInt(palette.Color.ink);
 }
 
-const Rims = struct { shadow: Color, lit: Color };
+const Rims = struct { shadow: palette.Color, lit: palette.Color };
 
 // where the light falls: px whose offset from the hand along `side` has the sign of `lit_side`
 const Light = struct { hand: [2]f32 = .{ 0, 0 }, side: [2]f32 = .{ 0, 0 }, lit_side: f32 = 0 };
@@ -460,8 +460,8 @@ pub fn rake(grid: Grid, spec: Rake) void {
 test "rake: three parallel marks, a white core in the middle, thin ends in the rim color" {
     var px: [40 * 40]u8 = @splat(0);
     const grid: Grid = .{ .w = 40, .h = 40, .px = &px };
-    const snow = @backingInt(Color.snow);
-    const pink = @backingInt(Color.pink);
+    const snow = @backingInt(palette.Color.snow);
+    const pink = @backingInt(palette.Color.pink);
     const bands = [_]u8{ pink, snow, pink };
     rake(grid, .{
         .cx = 4,
@@ -505,18 +505,21 @@ test "rake: three parallel marks, a white core in the middle, thin ends in the r
 
 pub fn glint(grid: Grid, at: [2]f64) void {
     const center = [2]i32{ @intFromFloat(@floor(at[0])), @intFromFloat(@floor(at[1])) };
-    grid.put(center, @backingInt(Color.snow));
+    grid.put(center, @backingInt(palette.Color.snow));
     for ([4][2]i32{ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } }) |offset| {
-        grid.put(.{ center[0] + offset[0], center[1] + offset[1] }, @backingInt(Color.pink));
+        grid.put(
+            .{ center[0] + offset[0], center[1] + offset[1] },
+            @backingInt(palette.Color.pink),
+        );
     }
 }
 
 test "glint: a snow core with four pink arms" {
     var px: [5 * 5]u8 = @splat(0);
     glint(.{ .w = 5, .h = 5, .px = &px }, .{ 2.5, 2.5 });
-    try std.testing.expectEqual(@as(u8, @backingInt(Color.snow)), px[12]);
+    try std.testing.expectEqual(@as(u8, @backingInt(palette.Color.snow)), px[12]);
     for ([_]usize{ 7, 11, 13, 17 }) |index| {
-        try std.testing.expectEqual(@backingInt(Color.pink), px[index]);
+        try std.testing.expectEqual(@backingInt(palette.Color.pink), px[index]);
     }
     var lit: usize = 0;
     for (px) |value| lit += @intFromBool(value != 0);

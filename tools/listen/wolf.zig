@@ -6,12 +6,9 @@ const sim = @import("sim");
 const Clip = @import("Clip.zig");
 const wav = @import("wav.zig");
 
-const channels = engine.Mixer.channels;
-const times = Clip.times;
-
 fn walk(comptime leg: u32) []const u8 {
     const way = std.fmt.comptimePrint("step {d}\nrelease\n", .{leg});
-    return times("hold right\n" ++ way ++ "hold left\n" ++ way, 150 / leg);
+    return Clip.times("hold right\n" ++ way ++ "hold left\n" ++ way, 150 / leg);
 }
 const walk_legs = walk(50);
 const clips = [_]Clip{
@@ -21,11 +18,11 @@ const clips = [_]Clip{
     .{ .name = "walk_wood", .at = .{ .ground = .wood }, .script = walk(25) },
     .{ .name = "walk_wet", .at = .{ .ground = .wet }, .script = walk_legs },
     .{ .name = "wade", .at = .{ .ground = .shallow }, .script = walk_legs },
-    .{ .name = "turns", .script = times("hold right\nstep 30\nrelease\nhold up\nstep 30\n" ++
+    .{ .name = "turns", .script = Clip.times("hold right\nstep 30\nrelease\nhold up\nstep 30\n" ++
         "release\nhold left\nstep 30\nrelease\nhold down\nstep 30\nrelease\n", 2) ++ "step 60" },
     .{ .name = "run_stop", .script = "hold right run\nstep 200\nrelease\nstep 240" },
     .{ .name = "dash", .at = .{ .ground = .path }, .script = "hold right\n" ++
-        times("tap roll\nstep 45\n", 3) ++ "release\nstep 30" },
+        Clip.times("tap roll\nstep 45\n", 3) ++ "release\nstep 30" },
     .{ .name = "claws", .script = "tap up\nstep 1\ntap attack\nstep 10\ntap attack\nstep 10\n" ++
         "tap attack\nstep 50\nhold right run\nstep 40\ntap attack\nstep 40\nrelease\n" ++
         "hold left\ntap roll\nstep 24\ntap attack\nstep 40\nrelease\nstep 20" },
@@ -48,8 +45,8 @@ const clips = [_]Clip{
 };
 
 const into_thorns = "hold right\nstep 150";
-const dashes = "hold right\n" ++ times("tap roll\nstep 45\n", 3) ++ "release\nstep 30";
-const three_swipes = times("tap attack\nstep 30\n", 3);
+const dashes = "hold right\n" ++ Clip.times("tap roll\nstep 45\n", 3) ++ "release\nstep 30";
+const three_swipes = Clip.times("tap attack\nstep 30\n", 3);
 
 pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
     try Clip.write_clips(gpa, io, out, lines, "wolf", &clips);
@@ -66,9 +63,12 @@ const solos = [_]sim.recipes.Id{
 fn write_solos(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir) !void {
     for (solos) |s| {
         const mono = sim.sfx.decoded(s);
-        const data = try gpa.alloc(i16, mono.len * channels);
+        const data = try gpa.alloc(i16, mono.len * engine.Mixer.channels);
         defer gpa.free(data);
-        for (mono, 0..) |v, i| @memset(data[i * channels ..][0..channels], v);
+        for (mono, 0..) |v, i| @memset(
+            data[i * engine.Mixer.channels ..][0..engine.Mixer.channels],
+            v,
+        );
         const bytes = std.mem.sliceAsBytes(data);
         var name_buf: [64]u8 = undefined;
         const name = try std.fmt.bufPrint(&name_buf, "solo_{t}.wav", .{s});

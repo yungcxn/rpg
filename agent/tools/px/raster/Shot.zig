@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const Shot = @This();
-const materials_lib = @import("materials.zig");
+const materials = @import("materials.zig");
 
 w: usize,
 h: usize,
@@ -10,7 +10,6 @@ ground: ?[3]f32 = null,
 tris: [][]Tri,
 marks: [][]Mark,
 parts: []const Part = &.{},
-const material_index = materials_lib.material_index;
 
 pub const Vertex = struct { x: f32, y: f32, d: f32, n: [3]f32 };
 pub const Tri = struct { part: u16, mat: u8, v: [3]Vertex };
@@ -75,7 +74,9 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8, shot: []const u8) !Shot {
             try cur_marks.append(gpa, .{ .key = key, .x = pose[0], .y = pose[1], .ang = pose[2] });
         } else if (std.mem.eql(u8, kind, "tri")) {
             const part = try std.fmt.parseInt(u16, it.next() orelse "", 10);
-            const mat = material_index(it.next() orelse "") orelse return error.NoMaterial;
+            const mat = materials.material_index(
+                it.next() orelse "",
+            ) orelse return error.NoMaterial;
             var tri: Tri = .{ .part = part, .mat = mat, .v = undefined };
             for (&tri.v) |*vertex| {
                 var f: [6]f32 = undefined;
@@ -124,7 +125,7 @@ test "parse picks one shot's frames and marks, the part names and weld groups" {
     const s = try parse(arena.allocator(), text, "a");
     try t.expectEqual(@as(usize, 2), s.tris.len);
     try t.expectEqual(@as(f32, 30), s.marks[0][0].ang);
-    try t.expectEqual(material_index("hair").?, s.tris[1][0].mat);
+    try t.expectEqual(materials.material_index("hair").?, s.tris[1][0].mat);
     try t.expectEqualStrings("cap", s.parts[1].name);
     try t.expectEqual(@as(u64, 0), s.parts[1].weld);
     try t.expect(s.parts[0].weld & s.parts[2].weld != 0);

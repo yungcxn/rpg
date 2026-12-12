@@ -7,13 +7,16 @@ const cricket = @import("makers/cricket.zig");
 const rustle = @import("makers/rustle.zig");
 const Limiter = @import("Limiter.zig");
 const pan_split = @import("pan.zig");
-pub const call = @import("makers/call.zig");
-pub const adpcm = @import("adpcm");
+const Rng = @import("../Rng.zig");
+const call = @import("makers/call.zig");
+const adpcm = @import("adpcm");
 
 const Mixer = @This();
 
 pub const voices = 16;
 pub const channels = 2;
+// the most frames one fixed tick renders (tick_frames), a buffer's size
+pub const tick_frames_most = synth.rate / Rng.ticks_per_second + 1;
 const lowpass_hz = 7000;
 const lowpass = 1 - @exp(-std.math.tau * lowpass_hz / @as(f32, synth.rate));
 pub const block_frames = 256;
@@ -27,7 +30,6 @@ const room_glide_s = 1.0;
 pub const full = 255;
 pub const ambience_lu = 5.0;
 const ambience_gain: f32 = @exp(ambience_lu * @log(10.0) / 20.0);
-pub const side = pan_split.side;
 // playback speed in 1/`pitch_unit` steps: `pitch` p plays at (pitch_unit + p) / pitch_unit
 pub const pitch_unit = 256;
 const frac_bits = 8;
@@ -107,13 +109,13 @@ fn start(self: *Mixer, gain: u8, pan: i8, pitch: i8) usize {
             pick = voice;
         }
     }
-    const shares = pan_split.sides(std.math.clamp(pan, -side, side));
+    const shares = pan_split.sides(std.math.clamp(pan, -pan_split.side, pan_split.side));
     self.stream[pick] = .{};
     self.pos[pick] = 0;
     self.speed[pick] = @intCast(pitch_unit + @as(i32, pitch));
     self.gain[pick] = .{
-        @divTrunc(@as(i32, gain) * shares[0], side),
-        @divTrunc(@as(i32, gain) * shares[1], side),
+        @divTrunc(@as(i32, gain) * shares[0], pan_split.side),
+        @divTrunc(@as(i32, gain) * shares[1], pan_split.side),
     };
     return pick;
 }
@@ -163,7 +165,7 @@ fn mix_block(self: *Mixer, out: []i16) void {
     | switch (spec) {
         .noise => |noise| {
             const gain = @as(f32, @floatFromInt(level.gain)) / full * ambience_gain;
-            const pan = @as(f32, @floatFromInt(level.pan)) / side;
+            const pan = @as(f32, @floatFromInt(level.pan)) / pan_split.side;
             state.noise.add(noise, beds[0..out.len], gain, pan, level.drive);
         },
         .cricket => |spec_cricket| {
@@ -243,6 +245,22 @@ fn encoded(pcm: []const i16, data: []u8) adpcm.Clip {
     const bytes = data[0..adpcm.bytes_of(pcm.len)];
     adpcm.encode(pcm, bytes);
     return .init(bytes, @intCast(pcm.len));
+}
+
+// the whole frames fixed tick `tick` (from 1) renders: a second of ticks sums to the rate
+pub fn tick_frames(tick: u64) usize {
+    const end = tick * synth.rate / Rng.ticks_per_second;
+    const begin = (tick - 1) * synth.rate / Rng.ticks_per_second;
+    return @intCast(end - begin);
+}
+
+test "a second of ticks renders exactly a second of sound" {
+    var count: usize = 0;
+    for (1..Rng.ticks_per_second + 1) |tick| count += tick_frames(tick);
+    try std.testing.expectEqual(@as(usize, synth.rate), count);
+    for (1..Rng.ticks_per_second + 1) |tick| try std.testing.expect(
+        tick_frames(tick) <= tick_frames_most,
+    );
 }
 
 test "mix sums voices on both sides and voices end" {
@@ -351,12 +369,12 @@ test "pan: a hard side silences the other, halfway keeps the near side full" {
     const clip = encoded(&steady, &data);
     var out: [300 * channels]i16 = undefined;
     var left: Mixer = .{};
-    left.play(clip, full, -side, 0);
+    left.play(clip, full, -pan_split.side, 0);
     left.mix(&out);
     try t.expect(@abs(out[200 * channels] - 10240) <= 2);
     try t.expect(@abs(out[200 * channels + 1]) <= 2);
     var half: Mixer = .{};
-    half.play(clip, full, side / 2 + 1, 0);
+    half.play(clip, full, pan_split.side / 2 + 1, 0);
     half.mix(&out);
     try t.expect(@abs(out[200 * channels] - 5120) <= 100);
     try t.expect(@abs(out[200 * channels + 1] - 10240) <= 2);

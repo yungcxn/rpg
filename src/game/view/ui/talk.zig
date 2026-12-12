@@ -8,23 +8,19 @@ const windows = @import("windows.zig");
 const art_hud = @import("../../art/hud.zig");
 const engine = @import("engine");
 const arrow_blink_ticks = 20;
-const talk_text_dy = windows.talk_text_dy;
-const talk_edge = windows.talk_edge;
 const arrow_dx = 6;
-const talk_size = windows.talk_size;
-const inset = windows.inset;
 
-pub fn talk_box(out: []engine.frame.Sprite, game: *const Game, view: [2]f32) usize {
+pub fn talk_box(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
     const w = &game.ui.talk;
-    const size = talk_size;
-    const mid = view[1] - talk_edge - @as(f32, @floatFromInt(size.h / 2));
+    const size = windows.talk_size;
+    const mid = view[1] - windows.talk_edge - @as(f32, @floatFromInt(size.h / 2));
     const at = plate.window(out, w.*, size, view, mid);
     var n = at.n;
     const talk = game.talk orelse return n;
     if (!w.ready()) return n;
     n += plate.tab(out[n..], at.x, at.y, talk.speech.who, talk.speech.voice == .person);
-    const text_x = at.x + inset;
-    const text_y = at.y + talk_text_dy;
+    const text_x = at.x + plate.inset;
+    const text_y = at.y + windows.talk_text_dy;
     if (talk.turning()) |turn_tick| {
         const old = talk.speech.pages[talk.page - 1];
         const scroll: u8 = if (turn_tick < motion.dip_ticks)
@@ -54,9 +50,9 @@ pub fn talk_box(out: []engine.frame.Sprite, game: *const Game, view: [2]f32) usi
     return n;
 }
 
-pub fn arrow(out: []engine.frame.Sprite, at: plate.Placed, width: u32, dip: u1) usize {
-    const x = at.x + @as(f32, @floatFromInt(width)) - inset - arrow_dx;
-    const y = at.y + @as(f32, talk_size.h) - inset + @as(f32, @floatFromInt(dip));
+pub fn arrow(out: []engine.layout.Sprite, at: plate.Placed, width: u32, dip: u1) usize {
+    const x = at.x + @as(f32, @floatFromInt(width)) - plate.inset - arrow_dx;
+    const y = at.y + @as(f32, windows.talk_size.h) - plate.inset + @as(f32, @floatFromInt(dip));
     out[0] = engine.cell.hud(x, y, art_hud.next_arrow);
     return 1;
 }

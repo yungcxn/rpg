@@ -5,20 +5,17 @@
 const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");
-const grade = @import("art").grade;
-const palette_rgba = @import("image").palette;
 
-const Grid = @import("art").Grid;
-const cli = @import("art").cli;
-const image_file = @import("image").file;
 const Ctx = @import("Ctx.zig");
 const Sheet = @import("Sheet.zig");
 const args = @import("args.zig");
+const art = @import("art");
+const image = @import("image");
 
 const background = [4]u8{ 90, 90, 90, 255 };
 
 fn opaque_of(i: u8) [4]u8 {
-    var p = palette_rgba.rgba_of(i);
+    var p = image.palette.rgba_of(i);
     p[3] = 255;
     return p;
 }
@@ -26,7 +23,7 @@ const gap_px = 2;
 
 fn cell(
     gpa: std.mem.Allocator,
-    grid: Grid,
+    grid: art.Grid,
     cell_x: usize,
     cell_y: usize,
     cell_w: usize,
@@ -82,7 +79,7 @@ const Canvas = struct {
 
 pub fn film(
     gpa: std.mem.Allocator,
-    grid: Grid,
+    grid: art.Grid,
     cell_w: usize,
     cell_h: usize,
     ground: []const u8,
@@ -120,7 +117,7 @@ pub fn film(
 
 pub const Mode = enum { anim, props, fx };
 
-fn report_issue(out: *std.Io.Writer, issue: grade.Issue) !void {
+fn report_issue(out: *std.Io.Writer, issue: art.grade.Issue) !void {
     try out.print("  -{d:<2} frame {d}: {s} ({d:.2})\n", .{
         issue.cost, issue.frame, issue.what, issue.value,
     });
@@ -129,28 +126,28 @@ fn report_issue(out: *std.Io.Writer, issue: grade.Issue) !void {
 pub fn report(
     gpa: std.mem.Allocator,
     out: *std.Io.Writer,
-    grid: Grid,
+    grid: art.Grid,
     cell_w: usize,
     cell_h: usize,
     ground: u8,
     mode: Mode,
 ) !u8 {
-    const limits: grade.Limits = if (mode == .fx) grade.fx_limits else .{};
+    const limits: art.grade.Limits = if (mode == .fx) art.grade.fx_limits else .{};
     const columns = grid.w / cell_w;
     const rows = grid.h / cell_h;
     var lowest: u8 = 100;
     for (0..rows) |row| {
-        var frames: std.ArrayList(grade.Frame) = .empty;
-        var changes: std.ArrayList(grade.Change) = .empty;
-        var issues: std.ArrayList(grade.Issue) = .empty;
+        var frames: std.ArrayList(art.grade.Frame) = .empty;
+        var changes: std.ArrayList(art.grade.Change) = .empty;
+        var issues: std.ArrayList(art.grade.Issue) = .empty;
         var previous: ?[]u8 = null;
         try out.print("strip {d}\n", .{row});
         for (0..columns) |column| {
             const px = try cell(gpa, grid, column, row, cell_w, cell_h);
-            const img: Grid = .{ .w = cell_w, .h = cell_h, .px = px };
-            const frame_grade = grade.frame(img);
+            const img: art.Grid = .{ .w = cell_w, .h = cell_h, .px = px };
+            const frame_grade = art.grade.frame(img);
             if (frame_grade.area == 0) continue;
-            const still = try grade.still(gpa, img, ground);
+            const still = try art.grade.still(gpa, img, ground);
             try out.print(
                 "  f{d} px={d} colors={d} orphans={d} specks={d} edge_dark={d}/{d} " ++
                     "pillow={d:.2} lit={d:.2} contrast={d:.2} clusters={d} solid={d:.2} " ++
@@ -178,22 +175,25 @@ pub fn report(
                 },
             );
             if (previous) |previous_px| {
-                const change = grade.change(.{ .w = cell_w, .h = cell_h, .px = previous_px }, img);
+                const change = art.grade.change(
+                    .{ .w = cell_w, .h = cell_h, .px = previous_px },
+                    img,
+                );
                 try out.print(" change={d:.2} thirds={d:.2}/{d:.2}/{d:.2}", .{
                     change.ratio, change.thirds[0], change.thirds[1], change.thirds[2],
                 });
                 try changes.append(gpa, change);
             }
             try out.writeByte('\n');
-            try grade.issues_still(gpa, still, limits, column, &issues);
+            try art.grade.issues_still(gpa, still, limits, column, &issues);
             try frames.append(gpa, frame_grade);
             previous = px;
         }
         if (mode == .anim) {
-            try grade.issues_motion(gpa, frames.items, changes.items, limits, &issues);
+            try art.grade.issues_motion(gpa, frames.items, changes.items, limits, &issues);
         }
         for (issues.items) |issue| try report_issue(out, issue);
-        const score = grade.score(issues.items);
+        const score = art.grade.score(issues.items);
         try out.print("  score {d}\n", .{score});
         lowest = @min(lowest, score);
     }
@@ -207,10 +207,10 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     const grid = try ctx.area(words, &rest);
     if (rest.len < 3) return error.Usage;
     const ground = try Sheet.read(ctx.arena, try ctx.sheet(), args.tiles(1, 0, 1, 1));
-    const scale = if (rest.len > 3) try cli.number(usize, rest[3]) else default_scale;
-    const cell_w = try cli.number(usize, rest[0]);
-    const cell_h = try cli.number(usize, rest[1]);
+    const scale = if (rest.len > 3) try art.cli.number(usize, rest[3]) else default_scale;
+    const cell_w = try art.cli.number(usize, rest[0]);
+    const cell_h = try art.cli.number(usize, rest[1]);
     const p = try film(ctx.arena, grid, cell_w, cell_h, ground.px, scale);
-    try image_file.write_png(ctx.io, ctx.arena, rest[2], p);
+    try image.file.write_png(ctx.io, ctx.arena, rest[2], p);
     try out.print("wrote {s} {d}x{d}\n", .{ rest[2], p.w, p.h });
 }

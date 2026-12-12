@@ -3,6 +3,7 @@
 
 const Game = @import("../../Game.zig");
 const combat = @import("../../fight/combat.zig");
+const game_sound = @import("../sound.zig");
 
 pub const collapse_hold = 2;
 const collapse_dust = 10;
@@ -30,5 +31,5 @@ pub fn collapse(self: *Game, i: usize) void {
     const m = self.mobs.middle(i);
     const foot = self.mobs.foot_y(i);
     self.parts.burst(.dust, .{ m[0], foot + 1 }, 1, collapse_dust, 1.2, 0.3);
-    self.play_at(.long_collapse, m[0]);
+    game_sound.play_at(self, .long_collapse, m[0]);
 }

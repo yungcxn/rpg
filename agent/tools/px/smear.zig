@@ -1,9 +1,8 @@
 //! px smear: a slash smear crescent along the blade tip's path
 
 const std = @import("std");
-const cli = @import("art").cli;
-const Grid = @import("art").Grid;
 const Ctx = @import("Ctx.zig");
+const art = @import("art");
 
 const default_peak = 0.7;
 const default_lead = 0.6;
@@ -13,10 +12,10 @@ const number_args = 10;
 pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     if (words.len < 8) return error.Usage;
     var f: [number_args]f32 = undefined;
-    for (words[0..@min(words.len, number_args)], 0..) |s, i| f[i] = try cli.float(f32, s);
+    for (words[0..@min(words.len, number_args)], 0..) |s, i| f[i] = try art.cli.float(f32, s);
     var bands: std.ArrayList(u8) = .empty;
     for (if (words.len > number_args) words[number_args] else default_bands) |ch| {
-        try bands.append(ctx.arena, Grid.glyph_index(ch) orelse return error.Usage);
+        try bands.append(ctx.arena, art.Grid.glyph_index(ch) orelse return error.Usage);
     }
     const grid = try smear(ctx.arena, .{
         .w = @intFromFloat(f[0]),
@@ -31,7 +30,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
         .lead = if (words.len > 9) f[9] else default_lead,
         .bands = bands.items,
     });
-    try Grid.print(out, grid);
+    try art.Grid.print(out, grid);
 }
 
 // FIXME: smear and rake are one sweep twice (atan2, the two angle wrap loops, along, the peak
@@ -51,7 +50,7 @@ pub const Smear = struct {
     bands: []const u8 = &.{ 15, 13, 11 },
 };
 
-pub fn smear(gpa: std.mem.Allocator, spec: Smear) !Grid {
+pub fn smear(gpa: std.mem.Allocator, spec: Smear) !art.Grid {
     const out = try gpa.alloc(u8, spec.w * spec.h);
     @memset(out, 0);
     const from: f64 = spec.from;

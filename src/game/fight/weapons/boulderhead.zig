@@ -1,8 +1,6 @@
 //! Boulderhead, the maul: pendulum swings, crush, spin, drop
+const combat = @import("../combat.zig");
 // kb/design/weapons.txt Boulderhead moves
-
-const Class = @import("../combat.zig").Class;
-const Move = @import("../combat.zig").Move;
 
 // px the stone's weight drags the player along a pendulum swing over its active part
 pub const drag_px = 6.0;
@@ -35,7 +33,7 @@ pub const roll_reach = 7.0;
 pub const roll_lean = 0.3;
 
 // the swings the stone's weight carries the player along with, knocking sideways
-pub fn pendulum(m: Move) bool {
+pub fn pendulum(m: combat.Move) bool {
     return switch (m) {
         .light1, .light2, .roll_attack => true,
         else => false,
@@ -45,7 +43,7 @@ pub fn pendulum(m: Move) bool {
 // a chain of two pendulum swings, armored while the stone comes; the heavy crushes just ahead,
 // shoving all around the impact outward, the second heavy hauls the stone round in a full spin;
 // the charged heavy raises it high and drops it, the ground cracking ahead
-pub const class: Class = .{ .lights = 2, .armor = true };
+pub const class: combat.Class = .{ .lights = 2, .armor = true };
 pub const moves = .{
     .light1 = .{
         .windup = 11,

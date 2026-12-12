@@ -1,10 +1,9 @@
 //! the leopard's own sounds: soft pads, bound thumps, punches, kicks, a cat hiss, a saw rasp
 
-const recipe = @import("../parts.zig");
-const Seg = recipe.Seg;
-const rest = recipe.rest;
+const synth = @import("synth");
+const parts = @import("../parts.zig");
 
-fn puff(hz: f32, dur: f32, vol: f32, soft: f32) Seg {
+fn puff(hz: f32, dur: f32, vol: f32, soft: f32) synth.Segment {
     return .{
         .wave = .noise,
         .dur = dur,
@@ -17,25 +16,25 @@ fn puff(hz: f32, dur: f32, vol: f32, soft: f32) Seg {
 }
 
 // retracted claws: a pad and nothing else (no claw clicks, the contrast to the wolf)
-pub const leo_pad: []const Seg = &.{puff(1000, 0.045, 0.12, 0.25)};
+pub const leo_pad: []const synth.Segment = &.{puff(1000, 0.045, 0.12, 0.25)};
 // the push off on all fours: a pad thump with a low body (claws stay in); noise clocked under
 // about 700 hz reads as clicks to the meter
-pub const leo_bound: []const Seg = &.{
+pub const leo_bound: []const synth.Segment = &.{
     puff(800, 0.06, 0.24, 0.2),
     .{ .wave = .triangle, .dur = 0.04, .freq = 100, .freq_end = 70, .vol = 0.14 },
 };
 // a bound coming down: the pad thump alone
-pub const leo_thump: []const Seg = &.{
+pub const leo_thump: []const synth.Segment = &.{
     puff(800, 0.07, 0.28, 0.2),
     .{ .wave = .triangle, .dur = 0.05, .freq = 90, .freq_end = 60, .vol = 0.2 },
 };
 // the jab: a punch thump, air knocked aside with a low body under it
-pub const leo_jab: []const Seg = &.{
+pub const leo_jab: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.04, .freq = 900, .freq_end = 450, .vol = 0.32, .soft = 0.3 },
     .{ .wave = .triangle, .dur = 0.03, .freq = 110, .freq_end = 80, .vol = 0.26 },
 };
 // the kick: lower and longer, a tail whip swish after it
-pub const leo_kick: []const Seg = &.{
+pub const leo_kick: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.055, .freq = 800, .freq_end = 400, .vol = 0.34, .soft = 0.25 },
     .{ .wave = .triangle, .dur = 0.045, .freq = 85, .freq_end = 55, .vol = 0.28 },
     .{
@@ -49,7 +48,7 @@ pub const leo_kick: []const Seg = &.{
     },
 };
 // a hit taken: a cat hiss with a sharp start falling into a snarl
-pub const leo_hiss: []const Seg = &.{
+pub const leo_hiss: []const synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.12,
@@ -73,11 +72,11 @@ pub const leo_hiss: []const Seg = &.{
     },
 };
 // tired: a chuff pair, two soft puffs through the nose
-pub const leo_chuff: []const Seg = &.{
-    puff(1000, 0.06, 0.16, 0.2), rest(0.07), puff(1000, 0.05, 0.12, 0.2),
+pub const leo_chuff: []const synth.Segment = &.{
+    puff(1000, 0.06, 0.16, 0.2), parts.rest(0.07), puff(1000, 0.05, 0.12, 0.2),
 };
 
-fn stroke(hz: f32, vol: f32) Seg {
+fn stroke(hz: f32, vol: f32) synth.Segment {
     return .{
         .wave = .pulse,
         .dur = 0.11,
@@ -92,6 +91,6 @@ fn stroke(hz: f32, vol: f32) Seg {
 }
 
 // the leopard's sawing call, quiet, three strokes: the rare idle sound
-pub const leo_rasp: []const Seg = &.{
-    stroke(95, 0.12), rest(0.06), stroke(92, 0.1), rest(0.06), stroke(88, 0.08),
+pub const leo_rasp: []const synth.Segment = &.{
+    stroke(95, 0.12), parts.rest(0.06), stroke(92, 0.1), parts.rest(0.06), stroke(88, 0.08),
 };

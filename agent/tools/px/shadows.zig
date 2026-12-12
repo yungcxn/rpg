@@ -2,16 +2,10 @@
 
 const std = @import("std");
 const png = @import("png");
-const cli = @import("art").cli;
-const Grid = @import("art").Grid;
 const Ctx = @import("Ctx.zig");
 const Sheet = @import("Sheet.zig");
 const args = @import("args.zig");
-const tiles = args.tiles;
-const rect_arg = args.rect;
-const tile_px = args.tile_px;
-const read = Sheet.read;
-const write = Sheet.write;
+const art = @import("art");
 
 // FIXME: the px command "lint" (orphans, colour use, baked shadows) shares its name with work
 // lint and the line tool's checks; navy = 3 is palette.Color by hand; ground_shadows is one
@@ -24,7 +18,7 @@ const ground_rows = 5;
 
 pub fn ground_shadows(
     gpa: std.mem.Allocator,
-    grid: Grid,
+    grid: art.Grid,
     cell_w: usize,
     cell_h: usize,
     mask: []bool,
@@ -80,18 +74,21 @@ pub fn ground_shadows(
 fn lint(
     gpa: std.mem.Allocator,
     out: *std.Io.Writer,
-    grid: Grid,
+    grid: art.Grid,
     cell_w: usize,
     cell_h: usize,
 ) !void {
     var listed: [max_orphans_listed]usize = undefined;
-    const n = Grid.orphans(grid, &listed);
+    const n = art.Grid.orphans(grid, &listed);
     try out.print("orphans {d}", .{n});
     for (listed[0..@min(n, listed.len)]) |i| try out.print(" {d},{d}", .{ i % grid.w, i / grid.w });
     try out.writeAll("\ncolors");
-    var count: [Grid.glyphs.len]usize = @splat(0);
+    var count: [art.Grid.glyphs.len]usize = @splat(0);
     for (grid.px) |p| count[p] += 1;
-    for (count, 0..) |used, i| if (used > 0) try out.print(" {c}={d}", .{ Grid.glyphs[i], used });
+    for (count, 0..) |used, i| if (used > 0) try out.print(
+        " {c}={d}",
+        .{ art.Grid.glyphs[i], used },
+    );
     const mask = try gpa.alloc(bool, grid.px.len);
     defer gpa.free(mask);
     const fits = grid.w % cell_w == 0 and grid.h % cell_h == 0;
@@ -102,7 +99,7 @@ fn lint(
 test "ground shadows: navy touching clear at the bottom goes, enclosed navy stays" {
     const gpa = std.testing.allocator;
     var line: usize = 0;
-    const grid = try Grid.parse(gpa,
+    const grid = try art.Grid.parse(gpa,
         \\..kk..
         \\.kuuk.
         \\.kunk.
@@ -152,11 +149,21 @@ test "sprites carry no baked ground shadows" {
     const img = try png.decode(gpa, @embedFile("sheet_png"));
     defer gpa.free(img.px);
     for (sprite_regions) |region| {
-        const grid = try read(gpa, img, tiles(region[0], region[1], region[2], region[3]));
+        const grid = try Sheet.read(
+            gpa,
+            img,
+            args.tiles(region[0], region[1], region[2], region[3]),
+        );
         defer gpa.free(grid.px);
         const mask = try gpa.alloc(bool, grid.px.len);
         defer gpa.free(mask);
-        const n = try ground_shadows(gpa, grid, region[4] * tile_px, region[5] * tile_px, mask);
+        const n = try ground_shadows(
+            gpa,
+            grid,
+            region[4] * art.Grid.tile_px,
+            region[5] * art.Grid.tile_px,
+            mask,
+        );
         if (n != 0) {
             std.debug.print("baked shadow at tiles {d},{d}: {d} px\n", .{
                 region[0], region[1], n,
@@ -170,24 +177,30 @@ pub fn lint_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !
     const arena = ctx.arena;
     var rest: []const []const u8 = &.{};
     const grid = try ctx.area(words, &rest);
-    const cell_w = if (rest.len > 0) try cli.number(usize, rest[0]) * tile_px else tile_px;
-    const cell_h = if (rest.len > 1) try cli.number(usize, rest[1]) * tile_px else 2 * tile_px;
+    const cell_w = if (rest.len > 0) try art.cli.number(
+        usize,
+        rest[0],
+    ) * art.Grid.tile_px else art.Grid.tile_px;
+    const cell_h = if (rest.len > 1) try art.cli.number(
+        usize,
+        rest[1],
+    ) * art.Grid.tile_px else 2 * art.Grid.tile_px;
     try lint(arena, out, grid, cell_w, cell_h);
 }
 
 pub fn unshadow_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     const arena = ctx.arena;
     if (words.len != 6) return error.Usage;
-    const rect = try rect_arg(words);
-    const grid = try read(arena, try ctx.sheet(), rect);
+    const rect = try args.rect(words);
+    const grid = try Sheet.read(arena, try ctx.sheet(), rect);
     const mask = try arena.alloc(bool, grid.px.len);
-    const cell_w = try cli.number(usize, words[4]) * tile_px;
-    const cell_h = try cli.number(usize, words[5]) * tile_px;
+    const cell_w = try art.cli.number(usize, words[4]) * art.Grid.tile_px;
+    const cell_h = try art.cli.number(usize, words[5]) * art.Grid.tile_px;
     const n = try ground_shadows(arena, grid, cell_w, cell_h, mask);
     for (grid.px, mask) |*pixel, masked| if (masked) {
         pixel.* = 0;
     };
-    try write(try ctx.sheet(), rect.x, rect.y, grid);
+    try Sheet.write(try ctx.sheet(), rect.x, rect.y, grid);
     try ctx.save_sheet();
     try out.print("cleared {d} ground shadow px\n", .{n});
 }

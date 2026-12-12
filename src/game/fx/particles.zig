@@ -1,16 +1,11 @@
 //! short lived bits of the world in a fixed pool: dust, droplets, sparks, leaves, chips
 
 const std = @import("std");
-const wind = @import("engine").wind;
 const palette = @import("palette");
 const kinds = @import("particles/kinds.zig");
 const art_player = @import("../art/player.zig");
 const art_sheet = @import("../art/base/sheet.zig");
 const engine = @import("engine");
-pub const Kind = kinds.Kind;
-const specs = kinds.specs;
-
-const Color = palette.Color;
 
 pub const max = 160;
 
@@ -21,7 +16,7 @@ const first_row = 6;
 pub const origin = [2]f32{ 2, 13 };
 
 // shapes 8.. sit right of the first eight, in the same four rows
-pub fn shape_cell(shape: Shape, color: Color, glow: bool) u32 {
+pub fn shape_cell(shape: Shape, color: palette.Color, glow: bool) u32 {
     const index: u8 = @backingInt(shape);
     const column = index / 8 * 32 + index % 2 * 16 + @backingInt(color);
     const cell = engine.cell.at(@intCast(column), @intCast(first_row + index % 8 / 2));
@@ -31,7 +26,7 @@ pub fn shape_cell(shape: Shape, color: Color, glow: bool) u32 {
 // the one wind at a world spot (`engine.wind.blow`: what the grass and crowns sway in and
 // the air sounds by) at the weather's strength (`weather.gusts`); + right, mostly west
 pub fn wind_at(tick: u32, at: [2]f32, strength: f32) f32 {
-    return wind.blow(tick, at[0], at[1], strength);
+    return engine.wind.blow(tick, at[0], at[1], strength);
 }
 
 // the speed the wind blows light things at there, px a tick (+ right)
@@ -145,16 +140,16 @@ const Motion = struct {
     drag: i32,
     bounce: i32,
     grip: i32,
-    splash: ?Kind,
+    splash: ?kinds.Kind,
     wind: i32,
     flutter: i32,
     fall: i32,
 };
 const motion = blk: {
-    var table: std.enums.EnumArray(Kind, Motion) = undefined;
+    var table: std.enums.EnumArray(kinds.Kind, Motion) = undefined;
     const swing_rad = std.math.tau * swing_step / @as(f64, turn_steps);
-    for (std.enums.values(Kind)) |kind| {
-        const spec = specs.get(kind);
+    for (std.enums.values(kinds.Kind)) |kind| {
+        const spec = kinds.specs.get(kind);
         table.set(kind, .{
             .gravity = @round(spec.gravity * vel_one),
             .drag = @round(spec.drag * share_one),
@@ -195,7 +190,7 @@ pub const Pool = struct {
     vz: [max]i16 = undefined,
     age: [max]u8 = undefined,
     life: [max]u8 = undefined,
-    kind: [max]Kind = undefined,
+    kind: [max]kinds.Kind = undefined,
     // a per particle pick: sway, tumble and swing phase, a leaf's pace
     vary: [max]u8 = undefined,
     n: u8 = 0,
@@ -232,9 +227,9 @@ pub const Pool = struct {
 
     // one particle at ground point `at`, `z` px up, speed `vel` (x, y, up) px a tick; a full
     // pool drops it
-    pub fn emit(self: *Pool, kind: Kind, at: [2]f32, z: f32, vel: [3]f32) void {
+    pub fn emit(self: *Pool, kind: kinds.Kind, at: [2]f32, z: f32, vel: [3]f32) void {
         if (self.n == max) return;
-        const spec = specs.get(kind);
+        const spec = kinds.specs.get(kind);
         const i = self.n;
         self.x[i] = to_pos(at[0]);
         self.y[i] = to_pos(at[1]);
@@ -255,7 +250,7 @@ pub const Pool = struct {
     // up, each ± a third; the ground motion is squashed in y like the view
     pub fn spray(
         self: *Pool,
-        kind: Kind,
+        kind: kinds.Kind,
         at: [2]f32,
         z: f32,
         n: usize,
@@ -281,11 +276,19 @@ pub const Pool = struct {
     }
 
     // all around `at`
-    pub fn burst(self: *Pool, kind: Kind, at: [2]f32, z: f32, n: usize, speed: f32, up: f32) void {
+    pub fn burst(
+        self: *Pool,
+        kind: kinds.Kind,
+        at: [2]f32,
+        z: f32,
+        n: usize,
+        speed: f32,
+        up: f32,
+    ) void {
         self.spray(kind, at, z, n, 0, std.math.pi, speed, up);
     }
 
-    pub fn count(self: *const Pool, kind: Kind) usize {
+    pub fn count(self: *const Pool, kind: kinds.Kind) usize {
         var c: usize = 0;
         for (self.kind[0..self.n]) |k| c += @intFromBool(k == kind);
         return c;
@@ -307,7 +310,7 @@ pub const Pool = struct {
     // the dead leave (the rest keep their order), drops that landed burst into flecks
     pub fn step(self: *Pool) void {
         var landed: [max][2]u16 = undefined;
-        var landed_kind: [max]Kind = undefined;
+        var landed_kind: [max]kinds.Kind = undefined;
         var n_landed: usize = 0;
         var keep: u8 = 0;
 
@@ -380,8 +383,8 @@ pub const Pool = struct {
     }
 
     // particle i as a flat sprite on whole art px (its key: the ground y)
-    pub fn sprite(self: *const Pool, i: usize) engine.frame.Sprite {
-        const spec = specs.get(self.kind[i]);
+    pub fn sprite(self: *const Pool, i: usize) engine.layout.Sprite {
+        const spec = kinds.specs.get(self.kind[i]);
         const age: f32 = @floatFromInt(self.age[i]);
         const phase: f32 = @floatFromInt(self.vary[i]);
         const wobble = if (spec.sway > 0) @sin(age * sway_rate + phase) * spec.sway else 0;
@@ -390,9 +393,9 @@ pub const Pool = struct {
         const y = @floor(ground_xy[1] - self.height(i));
         if (self.kind[i] == .blade_hit) return hit_sprite_at(self, i, .{ x, y });
         if (spec.steps.len == 0) {
-            var cell: engine.frame.Cell = @bitCast(spec.cell);
+            var cell: engine.layout.Cell = @bitCast(spec.cell);
             cell.flip = spec.tumble and (self.age[i] / tumble_ticks +% self.vary[i]) % 2 == 0;
-            const half = engine.frame.tile_px / 2;
+            const half = engine.layout.tile_px / 2;
             return engine.cell.flat(engine.cell.sprite(x - half, y - half, @bitCast(cell), 1, 1));
         }
         const at = @as(usize, self.age[i]) * spec.steps.len / self.life[i];
@@ -407,10 +410,10 @@ pub const Pool = struct {
         }
         const velocity = [3]i32{ self.vx[i], self.vy[i], self.vz[i] };
         const shape = if (spec.streak) streak(velocity) orelse now.shape else now.shape;
-        var cell: engine.frame.Cell = @bitCast(shape_cell(shape, now.color, spec.glow));
+        var cell: engine.layout.Cell = @bitCast(shape_cell(shape, now.color, spec.glow));
         cell.flip = flip and spec.flutter > 0;
         // a mirrored cell puts the origin pixel at the far side
-        const origin_x = if (cell.flip) engine.frame.tile_px - 1 - origin[0] else origin[0];
+        const origin_x = if (cell.flip) engine.layout.tile_px - 1 - origin[0] else origin[0];
         return engine.cell.flat(
             engine.cell.sprite(x - origin_x, y - origin[1], @bitCast(cell), 1, 1),
         );
@@ -420,7 +423,7 @@ pub const Pool = struct {
 const HitPick = packed struct(u8) { weapon: u4, level: u2, mirrored: bool, rest: u1 = 0 };
 
 // a blade hit's frame now, its cell's middle on the particle
-fn hit_sprite_at(self: *const Pool, i: usize, at: [2]f32) engine.frame.Sprite {
+fn hit_sprite_at(self: *const Pool, i: usize, at: [2]f32) engine.layout.Sprite {
     const pick: HitPick = @bitCast(self.vary[i]);
     const f = @as(usize, self.age[i]) * art_player.sword.hit_frames / self.life[i];
     const shown = art_player.sword.hit(
@@ -428,10 +431,10 @@ fn hit_sprite_at(self: *const Pool, i: usize, at: [2]f32) engine.frame.Sprite {
         pick.level,
         @min(f, art_player.sword.hit_frames - 1),
     );
-    var cell: engine.frame.Cell = @bitCast(shown.cell);
+    var cell: engine.layout.Cell = @bitCast(shown.cell);
     cell.flip = pick.mirrored;
     const half = art_player.sword.hit_cell_px / 2;
-    const box_w = @as(u32, shown.w) * engine.frame.tile_px;
+    const box_w = @as(u32, shown.w) * engine.layout.tile_px;
     const cell_px = art_player.sword.hit_cell_px;
     const box_x = if (pick.mirrored) cell_px - shown.at[0] - box_w else shown.at[0];
     const x = at[0] - half + @as(f32, @floatFromInt(box_x));
@@ -484,13 +487,13 @@ test "the pool: no more than max, same seed same particles, the dead leave in or
     p.emit(.ember, .{ 3, 0 }, 9, .{ 0, 0, 0 });
     for (0..10) |_| p.step();
     try t.expectEqual(@as(usize, 2), p.n);
-    try t.expectEqual(Kind.mote, p.kind[0]);
-    try t.expectEqual(Kind.ember, p.kind[1]);
+    try t.expectEqual(kinds.Kind.mote, p.kind[0]);
+    try t.expectEqual(kinds.Kind.ember, p.kind[1]);
 }
 
 test "a leaf swings side to side as it sinks, turning; it lands, lies a while, then fades" {
     const t = std.testing;
-    const edge: engine.frame.Cell = @bitCast(shape_cell(.edge, .sand, false));
+    const edge: engine.layout.Cell = @bitCast(shape_cell(.edge, .sand, false));
     for ([_]u8{ 0, 1 }) |tumbler| {
         var p: Pool = .{};
         // still air: only its own swing moves it
@@ -508,11 +511,11 @@ test "a leaf swings side to side as it sinks, turning; it lands, lies a while, t
         while (p.n == 1) {
             const z = p.height(0);
             const s = p.sprite(0);
-            const c: engine.frame.Cell = @bitCast(s.cell);
+            const c: engine.layout.Cell = @bitCast(s.cell);
             if (z > 0) {
                 flips[@intFromBool(c.flip)] = true;
                 edges += @intFromBool(c.tx == edge.tx and c.ty == edge.ty);
-                backs += @intFromBool(c.tx % 16 == @backingInt(Color.snow));
+                backs += @intFromBool(c.tx % 16 == @backingInt(palette.Color.snow));
                 lo = @min(lo, p.ground(0)[0]);
                 hi = @max(hi, p.ground(0)[0]);
             } else if (landed == null) landed = p.age[0];
@@ -531,11 +534,11 @@ test "a leaf swings side to side as it sinks, turning; it lands, lies a while, t
     // lying, then darker and smaller at the end
     var q: Pool = .{};
     q.emit(.leaf_lime, .{ 50, 50 }, 0, .{ 0, 0, 0 });
-    const first: engine.frame.Cell = @bitCast(q.sprite(0).cell);
+    const first: engine.layout.Cell = @bitCast(q.sprite(0).cell);
     q.age[0] = q.life[0] - 1;
-    const last: engine.frame.Cell = @bitCast(q.sprite(0).cell);
-    try t.expectEqual(@as(u8, @backingInt(Color.lime)), first.tx % 16);
-    try t.expectEqual(@as(u8, @backingInt(Color.green)), last.tx % 16);
+    const last: engine.layout.Cell = @bitCast(q.sprite(0).cell);
+    try t.expectEqual(@as(u8, @backingInt(palette.Color.lime)), first.tx % 16);
+    try t.expectEqual(@as(u8, @backingInt(palette.Color.green)), last.tx % 16);
 }
 
 test "light things ride the one wind: west on the breeze, faster in a gust" {
@@ -596,10 +599,10 @@ test "a particle draws as its shape's cell, on whole px, origin pixel on its spo
     try t.expectEqual(@as(f32, 10 - origin[0]), s.x);
     try t.expectEqual(@as(f32, 16 - origin[1]), s.y);
     try t.expectEqual(shape_cell(.blob, .snow, false), s.cell);
-    try t.expect(@as(engine.frame.Size, @bitCast(s.size)).flat);
+    try t.expect(@as(engine.layout.Size, @bitCast(s.size)).flat);
     // every kind draws at every age and pick (cells tumble, lines sway); a blade hit's pick is
     // its look (Pool.blade_hit, tested in Game/world/test_particles.zig)
-    for (std.enums.values(Kind)) |k| {
+    for (std.enums.values(kinds.Kind)) |k| {
         if (k == .blade_hit) continue;
         var q: Pool = .{};
         q.emit(k, .{ 40, 40 }, 2, .{ 1, 1, 1 });
@@ -635,10 +638,10 @@ test "every shape cell holds its shape, every color in the palette's place" {
         .edge = 3,
     });
     for (std.enums.values(Shape)) |s| for (1..16) |ci| {
-        const color: Color = @fromBackingInt(@intCast(ci));
-        const c: engine.frame.Cell = @bitCast(shape_cell(s, color, false));
-        const left = @as(usize, c.tx) * engine.frame.tile_px;
-        const top = @as(usize, c.ty) * engine.frame.tile_px;
+        const color: palette.Color = @fromBackingInt(@intCast(ci));
+        const c: engine.layout.Cell = @bitCast(shape_cell(s, color, false));
+        const left = @as(usize, c.tx) * engine.layout.tile_px;
+        const top = @as(usize, c.ty) * engine.layout.tile_px;
         // a seed's side pixel is the color's warm neighbor, a leaf's shade its step down
         const second: u8 = switch (s) {
             .seed => @backingInt(palette.warm[ci]),
@@ -646,7 +649,7 @@ test "every shape cell holds its shape, every color in the palette's place" {
             else => @intCast(ci),
         };
         var n: u8 = 0;
-        for (0..engine.frame.tile_px) |y| for (0..engine.frame.tile_px) |x| {
+        for (0..engine.layout.tile_px) |y| for (0..engine.layout.tile_px) |x| {
             const v = art_sheet.pixel(left + x, top + y);
             if (v == 0) continue;
             if (v != ci) try std.testing.expectEqual(second, v);

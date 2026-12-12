@@ -4,10 +4,8 @@ const std = @import("std");
 const synth = @import("synth");
 const Rng = @import("../../Rng.zig");
 
-const rate = synth.rate;
 const pan_split = @import("../pan.zig");
-const side = pan_split.side;
-const block_frames = @import("../Mixer.zig").block_frames;
+const Mixer = @import("../Mixer.zig");
 // each syllable rises and falls over this many samples (against clicks)
 const ramp = 96;
 // the pace drifts by up to `drift_step`/256 a chirp, `drift_most`/256 at most; each chirp
@@ -58,7 +56,7 @@ pub const State = struct {
         st.drift = std.math.clamp(st.drift + step - drift_step, -drift_most, drift_most);
         const off: i32 = @as(i32, @intCast(st.rng.next() % (2 * wobble + 1))) - wobble;
         const share: u32 = @intCast(256 + @as(i32, spec.pace) + st.drift + off);
-        return rate * 60 / @as(u32, per_minute) * share / 256;
+        return synth.rate * 60 / @as(u32, per_minute) * share / 256;
     }
 
     // adds the cricket to `dry` (left, right pairs): `gain` 0 hushes it, `per_minute` its pace
@@ -67,12 +65,12 @@ pub const State = struct {
             st.hushed = true;
         } else if (st.hushed) {
             st.hushed = false;
-            st.until = st.between(back_ms) * (rate / 1000);
+            st.until = st.between(back_ms) * (synth.rate / 1000);
         }
-        const on: u16 = @intCast(@as(u32, spec.on_ms) * rate / 1000);
-        const every: u16 = @intCast(@as(u32, spec.every_ms) * rate / 1000);
+        const on: u16 = @intCast(@as(u32, spec.on_ms) * synth.rate / 1000);
+        const every: u16 = @intCast(@as(u32, spec.every_ms) * synth.rate / 1000);
         const chirp: u32 = @as(u32, spec.syllables - 1) * every + on;
-        const inc: u32 = @intCast((@as(u64, spec.hz) << 32) / rate);
+        const inc: u32 = @intCast((@as(u64, spec.hz) << 32) / synth.rate);
         const frames: u32 = @intCast(dry.len / 2);
         var k: u32 = 0;
         while (k < frames) {
@@ -85,8 +83,8 @@ pub const State = struct {
                 const vol: i32 = @as(i32, spec.level) * gain;
                 const shares = pan_split.sides(pan);
                 st.gain = .{
-                    @divTrunc(vol * shares[0], side),
-                    @divTrunc(vol * shares[1], side),
+                    @divTrunc(vol * shares[0], pan_split.side),
+                    @divTrunc(vol * shares[1], pan_split.side),
                 };
                 st.sounding = true;
                 st.syllable = 0;
@@ -120,10 +118,10 @@ const test_spec: Spec = .{ .hz = 4800, .level = 40 };
 
 // seconds of one cricket in blocks of 256 frames: the chirps it began, the frame each began
 fn sing(st: *State, seconds: u32, gain: u8, per_minute: u8, starts: ?[]u32) u32 {
-    var dry: [2 * block_frames]i32 = undefined;
+    var dry: [2 * Mixer.block_frames]i32 = undefined;
     var chirps: u32 = 0;
     var frame: u32 = 0;
-    while (frame < seconds * rate) : (frame += block_frames) {
+    while (frame < seconds * synth.rate) : (frame += Mixer.block_frames) {
         const was = st.sounding;
         @memset(&dry, 0);
         st.add(test_spec, &dry, gain, 0, per_minute);
@@ -157,22 +155,22 @@ test "hushed it falls silent; let sing again each waits its own while: one by on
         var at: [1]u32 = .{0};
         _ = sing(&st, 40, 255, 120, &at);
         f.* = at[0];
-        try t.expect(f.* >= rate * back_ms[0] / 1000 - 256);
+        try t.expect(f.* >= synth.rate * back_ms[0] / 1000 - 256);
     }
     std.mem.sort(u32, &firsts, {}, std.sort.asc(u32));
     for (firsts[0..4], firsts[1..]) |a, b| try t.expect(b > a);
-    try t.expect(firsts[4] - firsts[0] > 3 * rate);
+    try t.expect(firsts[4] - firsts[0] > 3 * synth.rate);
 }
 
 test "a cricket chorus is click free, its pace drifts" {
     const Meter = @import("../../dev/meter.zig");
     var st: State = .init(7);
-    var meter: Meter = .init(rate, 2);
-    var dry: [2 * block_frames]i32 = undefined;
-    var out: [2 * block_frames]i16 = undefined;
+    var meter: Meter = .init(synth.rate, 2);
+    var dry: [2 * Mixer.block_frames]i32 = undefined;
+    var out: [2 * Mixer.block_frames]i16 = undefined;
     var periods: std.AutoHashMapUnmanaged(i16, void) = .empty;
     defer periods.deinit(std.testing.allocator);
-    for (0..30 * rate / block_frames) |_| {
+    for (0..30 * synth.rate / Mixer.block_frames) |_| {
         @memset(&dry, 0);
         st.add(test_spec, &dry, 255, 30, 100);
         for (&out, dry) |*o, d| o.* = @intCast(d);

@@ -1,17 +1,11 @@
 //! Shepherd's Reach's three crook looks, the wool, peal and ribbon smears and hits
 
 const std = @import("std");
-const Color = @import("palette").Color;
 const paint = @import("paint.zig");
 const Pen = @import("Pen.zig");
-const Look = paint.Look;
-const Shade = paint.Shade;
-const levels = paint.levels;
-const sq = paint.sq;
-const fl = paint.fl;
-const hash = paint.hash;
+const palette = @import("palette");
 
-pub const looks = [levels]Look{ reach_look(0), reach_look(1), reach_look(2) };
+pub const looks = [paint.levels]paint.Look{ reach_look(0), reach_look(1), reach_look(2) };
 
 // Shepherd's Reach (kb/design/weapons.txt blade levels): a herder's long ash
 // staff, u 0 at the fore hand, the haft running back through the rear one; the crook on the
@@ -19,7 +13,7 @@ pub const looks = [levels]Look{ reach_look(0), reach_look(1), reach_look(2) };
 // crook, its hook ground sharp, a short spike forged on; 2 a bigger crook with a brass herd bell
 // in it, a leaf blade, cord where the hands go; 3 a long bright leaf blade forged into the
 // crook, the bell kept, the herd's red ribbon streaming back from the collar
-fn reach_look(comptime level: u2) Look {
+fn reach_look(comptime level: u2) paint.Look {
     return .{
         .blade = switch (level) {
             0 => plain_crook,
@@ -48,15 +42,15 @@ const reach_collar = 11;
 
 const reach_butt = -13;
 
-fn staff(uu: f32, v: f32, c: Shade) Color {
+fn staff(uu: f32, v: f32, c: paint.Shade) palette.Color {
     if (uu < reach_butt or uu > reach_collar or v < -1 or v >= 1) return .clear;
     return if ((v >= 0) == c.lit) .sand else .rust;
 }
 
 // the crook's hook: a ring past the haft's end, open back toward the hand
-fn crook(uu: f32, v: f32, at: f32, radius: f32) Color {
+fn crook(uu: f32, v: f32, at: f32, radius: f32) palette.Color {
     const side = radius - 0.3;
-    const d = @sqrt(sq(uu - at) + sq(v - side));
+    const d = @sqrt(paint.sq(uu - at) + paint.sq(v - side));
     if (d < radius - 1.15 or d > radius) return .clear;
     if (uu < at - 0.6 and v > side) return .clear;
     if (d > radius - 0.6 and uu > at - 0.5) return .snow;
@@ -64,7 +58,7 @@ fn crook(uu: f32, v: f32, at: f32, radius: f32) Color {
 }
 
 // a brass herd bell, its mouth dark, its short cord up into the hook
-fn herd_bell(uu: f32, v: f32, at: [2]f32) Color {
+fn herd_bell(uu: f32, v: f32, at: [2]f32) palette.Color {
     const bu = uu - at[0];
     const bv = v - at[1];
     if (@abs(bu) < 0.5 and bv < -1.6 and bv > -2.6) return .sand;
@@ -73,7 +67,7 @@ fn herd_bell(uu: f32, v: f32, at: [2]f32) Color {
     return if (bu < 0) .sand else .orange;
 }
 
-fn plain_crook(uu: f32, v: f32, c: Shade) Color {
+fn plain_crook(uu: f32, v: f32, c: paint.Shade) palette.Color {
     if (uu > 15 and uu < 21.5) {
         const half = 1.1 * (1 - (uu - 15) / 6.5) + 0.2;
         if (@abs(v) < half) return if ((v >= 0) == c.lit) .snow else .sky;
@@ -85,7 +79,7 @@ fn plain_crook(uu: f32, v: f32, c: Shade) Color {
     return staff(uu, v, c);
 }
 
-fn bell_crook(uu: f32, v: f32, c: Shade) Color {
+fn bell_crook(uu: f32, v: f32, c: paint.Shade) palette.Color {
     if (uu > 15 and uu < 24) {
         const t = (uu - 15) / 9;
         const half = 1.9 * @sin(std.math.pi * @min(1, t * 1.25)) * (1 - 0.6 * t) + 0.15;
@@ -99,11 +93,11 @@ fn bell_crook(uu: f32, v: f32, c: Shade) Color {
     const iron = crook(uu, v, 14.6, 4.6);
     if (iron != .clear) return iron;
     if (uu >= 11 and uu < 13.2 and @abs(v) < 1.3) return .navy;
-    if (uu > 1 and uu < 4 and fl(uu * 2) != 3 and v >= -1 and v < 1) return .wine;
+    if (uu > 1 and uu < 4 and paint.fl(uu * 2) != 3 and v >= -1 and v < 1) return .wine;
     return staff(uu, v, c);
 }
 
-fn leaf_crook(uu: f32, v: f32, c: Shade) Color {
+fn leaf_crook(uu: f32, v: f32, c: paint.Shade) palette.Color {
     if (uu > 13.5 and uu < 28) {
         const t = (uu - 13.5) / 14.5;
         const belly = @sin(std.math.pi * @min(1, 0.18 + t * 0.9));
@@ -119,7 +113,7 @@ fn leaf_crook(uu: f32, v: f32, c: Shade) Color {
     if (bell != .clear) return bell;
     const iron = crook(uu, v, 12.6, 4);
     if (iron != .clear) return iron;
-    if (uu > 11 and uu < 13.5 and @abs(v) < 1.4) return if (fl(uu) == 12) .sand else .navy;
+    if (uu > 11 and uu < 13.5 and @abs(v) < 1.4) return if (paint.fl(uu) == 12) .sand else .navy;
     if (uu > 2 and uu < 11) {
         const tick: f32 = @floatFromInt(c.tick);
         const wave = -2.6 - 1.4 * (11 - uu) / 9 + 0.9 * @sin(uu * 0.9 + tick * 1.3);
@@ -130,16 +124,16 @@ fn leaf_crook(uu: f32, v: f32, c: Shade) Color {
 }
 
 // 1: a thin wool white line, curling at its head like the crook
-fn smear_wool(t: f32, d: f32, len: f32, x: i32, yy: i32) Color {
+fn smear_wool(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     var thick = 0.6 + 1.3 * std.math.pow(f32, t, 0.8);
     if (len < 3) thick += 1.4 * (1 - len / 3);
     if (d < -0.4 or d > thick) return .clear;
-    if (t < 0.3) return if (hash(x, yy) % 3 == 0) .sand else .clear;
+    if (t < 0.3) return if (paint.hash(x, yy) % 3 == 0) .sand else .clear;
     return if (d < 0.7) .snow else .sand;
 }
 
 // 2: the same line ringing, the bell's peals as brass ripples along it
-fn smear_peal(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
+fn smear_peal(t: f32, d: f32, len: f32, _: i32, _: i32) palette.Color {
     const thick = 0.7 + 1.6 * t;
     const peal = @mod(len, 6.5);
     if (peal < 1.1 and t > 0.25 and d > -2.2 and d < thick + 1.6) return if (peal < 0.55)
@@ -151,7 +145,7 @@ fn smear_peal(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
 }
 
 // 3: a broad steel band, the red ribbon whipping along its rim
-fn smear_ribbon(t: f32, d: f32, len: f32, _: i32, _: i32) Color {
+fn smear_ribbon(t: f32, d: f32, len: f32, _: i32, _: i32) palette.Color {
     const thick = 0.8 + 3.6 * std.math.pow(f32, t, 1.2);
     const wave = -1.8 + 1.3 * @sin(len * 0.55);
     if (t > 0.15 and @abs(d - wave) < 0.7) return if (d < wave) .red else .wine;

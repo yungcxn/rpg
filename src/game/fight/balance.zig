@@ -5,12 +5,10 @@
 const std = @import("std");
 const combat = @import("combat.zig");
 
-const Weapon = combat.Weapon;
-
 const ticks_per_second = 60;
 
 pub const Row = struct {
-    weapon: Weapon,
+    weapon: combat.Weapon,
     // the light chain played whole and started again: hp, ticks and stamina a cycle
     chain_damage: f32 = 0,
     chain_ticks: f32 = 0,
@@ -31,7 +29,7 @@ fn f(x: anytype) f32 {
     return @floatFromInt(x);
 }
 
-pub fn row(comptime w: Weapon) Row {
+pub fn row(comptime w: combat.Weapon) Row {
     const c = combat.classes.getPtrConst(w);
     var out: Row = .{ .weapon = w };
     for (combat.lights[0..c.lights], 0..) |m, k| {
@@ -73,11 +71,11 @@ pub fn pays_for_reach(r: Row) bool {
 }
 
 // the classes still off the rules: retuning takes one out, nothing new comes in (a ratchet)
-const off_band = [_]Weapon{ .wren, .dreck, .shears };
-const off_reach = [_]Weapon{ .bridgebreaker, .wren, .moon };
+const off_band = [_]combat.Weapon{ .wren, .dreck, .shears };
+const off_reach = [_]combat.Weapon{ .bridgebreaker, .wren, .moon };
 
-fn off(comptime rule: fn (Row) bool) []const Weapon {
-    var out: []const Weapon = &.{};
+fn off(comptime rule: fn (Row) bool) []const combat.Weapon {
+    var out: []const combat.Weapon = &.{};
     for (rows) |r| {
         if (!rule(r)) out = out ++ .{r.weapon};
     }
@@ -85,8 +83,8 @@ fn off(comptime rule: fn (Row) bool) []const Weapon {
 }
 
 test "balance: the classes off the band and off the reach rule are the known ones" {
-    try std.testing.expectEqualSlices(Weapon, &off_band, comptime off(in_band));
-    try std.testing.expectEqualSlices(Weapon, &off_reach, comptime off(pays_for_reach));
+    try std.testing.expectEqualSlices(combat.Weapon, &off_band, comptime off(in_band));
+    try std.testing.expectEqualSlices(combat.Weapon, &off_reach, comptime off(pays_for_reach));
 }
 
 // the cuts a move lands on each thing in its reach: Shears' snips cut twice

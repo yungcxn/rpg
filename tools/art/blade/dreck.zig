@@ -1,27 +1,20 @@
 //! Dreck's three knife looks, rust to rot, the grime smear and the splatter hits
 
 const std = @import("std");
-const Color = @import("palette").Color;
 const paint = @import("paint.zig");
 const Pen = @import("Pen.zig");
-const Look = paint.Look;
-const Shade = paint.Shade;
-const BladeFn = paint.BladeFn;
-const SmearFn = paint.SmearFn;
-const levels = paint.levels;
-const fl = paint.fl;
-const hash = paint.hash;
+const palette = @import("palette");
 
-pub const looks = [levels]Look{ knife_look(0), knife_look(1), knife_look(2) };
+pub const looks = [paint.levels]paint.Look{ knife_look(0), knife_look(1), knife_look(2) };
 
 // Dreck (kb/design/weapons.txt Dreck): the never washed knife, short, one hand, a rag round the
 // grip and a dark iron bolster; rust to rot by level: 1 steel spotted with rust, 2 rust eaten
 // through, two holes and a nicked edge, 3 a rotten broken stub with a serrated edge
-const knife_tips = [levels]f32{ 9.5, 9.5, 8 };
+const knife_tips = [paint.levels]f32{ 9.5, 9.5, 8 };
 
 const knife_bolster = 3.2;
 
-fn knife_look(comptime level: u2) Look {
+fn knife_look(comptime level: u2) paint.Look {
     return .{
         .blade = knife(level),
         .start = knife_bolster + 0.8,
@@ -32,10 +25,10 @@ fn knife_look(comptime level: u2) Look {
     };
 }
 
-fn knife(comptime level: u2) BladeFn {
+fn knife(comptime level: u2) paint.BladeFn {
     const point = knife_tips[level];
     return struct {
-        fn f(uu: f32, v: f32, c: Shade) Color {
+        fn f(uu: f32, v: f32, c: paint.Shade) palette.Color {
             if (uu < -1 or uu > point + 0.5) return .clear;
             if (uu < 0) return if (@abs(v) <= 0.9) (if (level == 2) .green else .wine) else .clear;
             if (uu < knife_bolster) {
@@ -66,24 +59,24 @@ fn knife(comptime level: u2) BladeFn {
             };
         }
 
-        fn steel(t: f32, v: f32, edge_out: f32, c: Shade) Color {
+        fn steel(t: f32, v: f32, edge_out: f32, c: paint.Shade) palette.Color {
             if (v > edge_out - 0.8) return if (c.lit or c.hone) .snow else .sky;
             if (v < -0.4) return .blue;
-            if (hash(fl(t * 1.2), fl(v + 4)) % 5 == 0) return .rust;
+            if (paint.hash(paint.fl(t * 1.2), paint.fl(v + 4)) % 5 == 0) return .rust;
             return .sky;
         }
 
-        fn eaten(t: f32, v: f32, edge_out: f32, c: Shade) Color {
+        fn eaten(t: f32, v: f32, edge_out: f32, c: paint.Shade) palette.Color {
             if (v > edge_out - 0.8) {
-                if (hash(fl(t * 1.4), 23) % 4 == 0) return .clear;
+                if (paint.hash(paint.fl(t * 1.4), 23) % 4 == 0) return .clear;
                 return if (c.lit or c.hone) .sand else .orange;
             }
-            if (@abs(v) < 0.6 and (fl(t) == 1 or fl(t) == 4)) return .ink;
+            if (@abs(v) < 0.6 and (paint.fl(t) == 1 or paint.fl(t) == 4)) return .ink;
             if (v < -0.4) return .wine;
-            return if (hash(fl(t), fl(v + 6)) % 4 == 0) .orange else .rust;
+            return if (paint.hash(paint.fl(t), paint.fl(v + 6)) % 4 == 0) .orange else .rust;
         }
 
-        fn rot(t: f32, v: f32, edge_out: f32, k: f32, c: Shade) Color {
+        fn rot(t: f32, v: f32, edge_out: f32, k: f32, c: paint.Shade) palette.Color {
             // the broken end, snapped on a slant
             if (k > 0.75 and v > (1 - k) * 10 - 1.5) return .clear;
             if (v > edge_out - 0.8) {
@@ -91,27 +84,27 @@ fn knife(comptime level: u2) BladeFn {
                 return if (c.lit or c.hone) .orange else .rust;
             }
             if (v < -0.4) return .ink;
-            if (hash(fl(t * 1.3), fl(v + 2)) % 3 == 0) return .green;
-            if (hash(fl(t), fl(v + 8)) % 7 == 0) return .lime;
+            if (paint.hash(paint.fl(t * 1.3), paint.fl(v + 2)) % 3 == 0) return .green;
+            if (paint.hash(paint.fl(t), paint.fl(v + 8)) % 7 == 0) return .lime;
             return .wine;
         }
     }.f;
 }
 
 // the knife's short smear, grimy: a dull rim, specks of dirty blood shaken off its tail
-fn smear_grime(comptime level: u2) SmearFn {
-    const rims = [levels][3]Color{
+fn smear_grime(comptime level: u2) paint.SmearFn {
+    const rims = [paint.levels][3]palette.Color{
         .{ .snow, .sky, .wine },
         .{ .sand, .orange, .wine },
         .{ .orange, .green, .wine },
     };
     const rim = rims[level];
     return struct {
-        fn f(t: f32, d: f32, _: f32, x: i32, yy: i32) Color {
+        fn f(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
             const thick = 0.5 + 1.8 * std.math.pow(f32, t, 1.4);
-            if (t < 0.45 and d > -0.5 and d < 3 and hash(x, yy) % 9 == 0) return .red;
+            if (t < 0.45 and d > -0.5 and d < 3 and paint.hash(x, yy) % 9 == 0) return .red;
             if (d < -0.5 or d > thick) return .clear;
-            if (t < 0.3 and hash(x, yy) % 2 != 0) return .clear;
+            if (t < 0.3 and paint.hash(x, yy) % 2 != 0) return .clear;
             if (d < 0.5 and t > 0.6) return rim[0];
             if (d < 1.3) return rim[1];
             return rim[2];
@@ -122,7 +115,7 @@ fn smear_grime(comptime level: u2) SmearFn {
 // Dreck: dirty blood splatter, a short cut, the blood thrown off it dark and grimed (rust,
 // then rot green by level), the drops falling
 fn splatter(p: Pen, k: u2, level: u2) void {
-    const grime: Color = switch (level) {
+    const grime: palette.Color = switch (level) {
         0 => .wine,
         1 => .rust,
         else => .green,

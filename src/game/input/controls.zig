@@ -1,7 +1,7 @@
 //! the player's actions, their key bindings, labels and the controls menu groups
 
 const std = @import("std");
-const Key = @import("engine").input.Key;
+const engine = @import("engine");
 
 pub const Action = enum {
     up,
@@ -27,7 +27,7 @@ pub const Action = enum {
 };
 pub const Actions = std.EnumSet(Action);
 
-pub const bindings = std.enums.EnumArray(Action, []const Key).init(.{
+pub const bindings = std.enums.EnumArray(Action, []const engine.input.Key).init(.{
     .up = &.{.w},
     .down = &.{.s},
     .left = &.{.a},
@@ -74,7 +74,7 @@ pub const labels = std.enums.EnumArray(Action, []const u8).init(.{
 });
 const moves = [_]Action{ .up, .left, .down, .right };
 
-pub fn key_name(comptime key: Key) []const u8 {
+pub fn key_name(comptime key: engine.input.Key) []const u8 {
     return switch (key) {
         .left_control, .right_control => "Ctrl",
         .escape => "Esc",
@@ -142,7 +142,7 @@ const bag_lift: Entry = .{
     .act = .interact,
 };
 
-pub const debug_key: Key = .f3;
+pub const debug_key: engine.input.Key = .f3;
 pub const menu_footer = [_]Entry{
     entry(.menu),
     entry(.quit),
@@ -189,7 +189,7 @@ comptime {
     for (std.enums.values(Action)) |a| for (std.enums.values(Action)) |b| {
         if (@backingInt(a) >= @backingInt(b)) continue;
         for (bindings.get(a)) |key| {
-            if (std.mem.indexOfScalar(Key, bindings.get(b), key) != null)
+            if (std.mem.indexOfScalar(engine.input.Key, bindings.get(b), key) != null)
                 @compileError(@tagName(key) ++ " does two actions");
         }
     };
@@ -197,9 +197,9 @@ comptime {
 
 test "sample maps keys to actions" {
     const Fake = struct {
-        down: []const Key,
-        fn key_down(self: @This(), key: Key) bool {
-            return std.mem.indexOfScalar(Key, self.down, key) != null;
+        down: []const engine.input.Key,
+        fn key_down(self: @This(), key: engine.input.Key) bool {
+            return std.mem.indexOfScalar(engine.input.Key, self.down, key) != null;
         }
     };
     const actions = sample(Fake{ .down = &.{ .w, .right_control, .space } });

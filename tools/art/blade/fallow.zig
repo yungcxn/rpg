@@ -1,18 +1,11 @@
 //! Fallow's three reaper looks, the sap smear and hits
 
 const std = @import("std");
-const Color = @import("palette").Color;
 const paint = @import("paint.zig");
 const Pen = @import("Pen.zig");
-const Look = paint.Look;
-const Shade = paint.Shade;
-const BladeFn = paint.BladeFn;
-const SmearFn = paint.SmearFn;
-const levels = paint.levels;
-const fl = paint.fl;
-const hash = paint.hash;
+const palette = @import("palette");
 
-pub const looks = [levels]Look{ fallow_look(0), fallow_look(1), fallow_look(2) };
+pub const looks = [paint.levels]paint.Look{ fallow_look(0), fallow_look(1), fallow_look(2) };
 
 // Fallow (kb/design/weapons.txt Fallow): the scythe of a field left to rest that never woke up, its
 // blade sweating a green sap; a dark snath with a knob, a side grip peg and wraps, a collar, a
@@ -22,7 +15,7 @@ pub const looks = [levels]Look{ fallow_look(0), fallow_look(1), fallow_look(2) }
 // draw it (the user 2026-12-08: "a bit too much range"; then the snath only a little shorter)
 const Reaper = struct { haft: f32, reach: f32, half: f32 };
 
-const reapers = [levels]Reaper{
+const reapers = [paint.levels]Reaper{
     .{ .haft = 15, .reach = 9.5, .half = 1.8 },
     .{ .haft = 15.5, .reach = 10.5, .half = 2.1 },
     .{ .haft = 16, .reach = 11.5, .half = 2.4 },
@@ -31,14 +24,14 @@ const reapers = [levels]Reaper{
 // the side grip (a real snath's nib) a third up the haft, out on the back side
 const peg_at = 0.45;
 
-fn fallow_look(comptime level: u2) Look {
+fn fallow_look(comptime level: u2) paint.Look {
     return .{ .blade = scythe(level), .start = 4, .smear = smear_sap(level), .band = 5 };
 }
 
-fn scythe(comptime level: u2) BladeFn {
+fn scythe(comptime level: u2) paint.BladeFn {
     const r_ = reapers[level];
     return struct {
-        fn f(uu: f32, v: f32, c: Shade) Color {
+        fn f(uu: f32, v: f32, c: paint.Shade) palette.Color {
             if (uu < -2 or uu > r_.haft + r_.half + 2) return .clear;
             if (v > 0.6 and v <= r_.reach) {
                 const k = v / r_.reach;
@@ -68,7 +61,7 @@ fn scythe(comptime level: u2) BladeFn {
             return if (c.lit and v < 0) .rust else .wine;
         }
 
-        fn knob(uu: f32, v: f32) Color {
+        fn knob(uu: f32, v: f32) palette.Color {
             const radius: f32 = if (level == 2) 1.5 else 1.15;
             if (@abs(v) > radius or uu < -0.3 - radius * 1.4) return .clear;
             return switch (level) {
@@ -78,7 +71,7 @@ fn scythe(comptime level: u2) BladeFn {
             };
         }
 
-        fn collar(uu: f32, v: f32) Color {
+        fn collar(uu: f32, v: f32) palette.Color {
             return switch (level) {
                 0 => if (@abs(v) < 0.4 and uu > r_.haft) .snow else .navy,
                 1 => if (@mod(uu, 0.9) < 0.45) .sand else .green,
@@ -86,7 +79,7 @@ fn scythe(comptime level: u2) BladeFn {
             };
         }
 
-        fn wraps(uu: f32) Color {
+        fn wraps(uu: f32) palette.Color {
             return switch (level) {
                 0 => if (@mod(uu, 0.8) < 0.4) .sand else .orange,
                 1 => if (@mod(uu, 0.8) < 0.4) .green else .lime,
@@ -95,7 +88,7 @@ fn scythe(comptime level: u2) BladeFn {
         }
 
         // level 3's vine puts out two leaves along the snath
-        fn leaf(uu: f32, v: f32) ?Color {
+        fn leaf(uu: f32, v: f32) ?palette.Color {
             const spots = [_][2]f32{ .{ r_.haft * 0.25, 1 }, .{ r_.haft * 0.7, -1 } };
             for (spots) |spot| {
                 const along = uu - spot[0];
@@ -106,32 +99,38 @@ fn scythe(comptime level: u2) BladeFn {
             return null;
         }
 
-        fn blade_px(off: f32, half: f32, v: f32, c: Shade) Color {
+        fn blade_px(off: f32, half: f32, v: f32, c: paint.Shade) palette.Color {
             const edge = off < -half + 1;
             const spine = off > half - 0.9;
-            const bead = hash(fl(v * 1.3), @as(i32, level) + 7) % 4 == 0;
+            const bead = paint.hash(paint.fl(v * 1.3), @as(i32, level) + 7) % 4 == 0;
             switch (level) {
                 0 => {
                     if (edge) {
-                        if (hash(fl(v * 1.1), 31) % 4 == 0) return .rust;
+                        if (paint.hash(paint.fl(v * 1.1), 31) % 4 == 0) return .rust;
                         return if (c.lit or c.hone) .snow else .sand;
                     }
                     if (spine) return .wine;
                     if (bead and off < 0) return .lime;
-                    return if (hash(fl(v), fl(off + 3)) % 5 == 0) .orange else .rust;
+                    return if (paint.hash(
+                        paint.fl(v),
+                        paint.fl(off + 3),
+                    ) % 5 == 0) .orange else .rust;
                 },
                 1 => {
                     if (edge) return if (c.lit or c.hone) .lime else .green;
                     if (spine) return .wine;
                     if (@abs(off - 0.2) < 0.45 and v < r_.reach - 1.5) return .green;
                     if (bead and off < 0.3) return .lime;
-                    return if (hash(fl(v), fl(off + 5)) % 6 == 0) .orange else .rust;
+                    return if (paint.hash(
+                        paint.fl(v),
+                        paint.fl(off + 5),
+                    ) % 6 == 0) .orange else .rust;
                 },
                 else => {
                     if (edge) return if (c.lit or c.hone) .snow else .lime;
                     if (spine) return .navy;
                     if (@abs(off - 0.3) < 0.4 and v < r_.reach - 1) return .lime;
-                    if (hash(fl(v * 1.5), fl(off + 11)) % 9 == 0) return .snow;
+                    if (paint.hash(paint.fl(v * 1.5), paint.fl(off + 11)) % 9 == 0) return .snow;
                     return .green;
                 },
             }
@@ -142,21 +141,24 @@ fn scythe(comptime level: u2) BladeFn {
 // the Reaper's thin crescent (Chrono Trigger Macabre & Reaper studied): a pale rim on the
 // tip's path thinning to nothing at the tail; the sap shows from level 2, at 3 a green wake
 // breaking into drops behind the head
-fn smear_sap(comptime level: u2) SmearFn {
-    const rims = [levels][3]Color{
+fn smear_sap(comptime level: u2) paint.SmearFn {
+    const rims = [paint.levels][3]palette.Color{
         .{ .snow, .sand, .rust },
         .{ .snow, .lime, .green },
         .{ .snow, .lime, .green },
     };
     const rim = rims[level];
     return struct {
-        fn f(t: f32, d: f32, _: f32, x: i32, yy: i32) Color {
+        fn f(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
             const thick = 0.6 + (2.2 + @as(f32, level) * 0.8) * std.math.pow(f32, t, 1.2);
             if (d < -0.5 or d > thick) return .clear;
-            if (t < 0.25 and hash(x, yy) % 3 != 0) return .clear;
+            if (t < 0.25 and paint.hash(x, yy) % 3 != 0) return .clear;
             if (d < 0.5 and t > 0.55) return rim[0];
             if (d < 1.4) return rim[1];
-            if (level == 2 and d > thick - 1 and hash(@divFloor(x, 2), yy) % 3 == 0) return .clear;
+            if (level == 2 and d > thick - 1 and paint.hash(
+                @divFloor(x, 2),
+                yy,
+            ) % 3 == 0) return .clear;
             return rim[2];
         }
     }.f;
@@ -165,8 +167,8 @@ fn smear_sap(comptime level: u2) SmearFn {
 // Fallow: a hooked cut that flares (Final Fantasy 6 weapon hits studied), then breaks into sap
 // drops that fall; the drops turn green from level 2, the hook too at 3
 fn sap(p: Pen, k: u2, level: u2) void {
-    const cut: Color = if (level == 2) .lime else .sand;
-    const drop: Color = if (level == 0) .rust else .green;
+    const cut: palette.Color = if (level == 2) .lime else .sand;
+    const drop: palette.Color = if (level == 0) .rust else .green;
     switch (k) {
         0 => {
             p.ring(6, 200, 330, .snow);

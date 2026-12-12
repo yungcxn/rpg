@@ -3,10 +3,8 @@
 const std = @import("std");
 const combat = @import("combat.zig");
 
-const Spec = combat.Spec;
-
 // a class's version of a move: `base` with the fields of `delta` replaced
-pub fn tuned(comptime base: Spec, comptime delta: anytype) Spec {
+pub fn tuned(comptime base: combat.Spec, comptime delta: anytype) combat.Spec {
     var s = base;
     for (std.meta.fieldNames(@TypeOf(delta))) |f| @field(s, f) = @field(delta, f);
     return s;
@@ -14,7 +12,7 @@ pub fn tuned(comptime base: Spec, comptime delta: anytype) Spec {
 
 // a light pressed late in a chain's recover: out of a held coil, a chop that starts the chain
 // over
-pub const late_light: Spec = .{
+pub const late_light: combat.Spec = .{
     .windup = 6,
     .active = 6,
     .recover = 14,
@@ -31,7 +29,7 @@ pub const late_light: Spec = .{
     .cancel_from = 18,
 };
 // a heavy pressed late: the wide sweep a beat after the first blow
-pub const late_heavy: Spec = .{
+pub const late_heavy: combat.Spec = .{
     .windup = 12,
     .active = 7,
     .recover = 22,
@@ -47,7 +45,7 @@ pub const late_heavy: Spec = .{
     .cancel_from = 26,
 };
 // heavy with the stick ahead: a long thrust that carries the player forward
-pub const lunge: Spec = .{
+pub const lunge: combat.Spec = .{
     .windup = 12,
     .active = 6,
     .recover = 22,
@@ -64,7 +62,7 @@ pub const lunge: Spec = .{
     .cancel_from = 28,
 };
 // light with the stick back: a backhand that steps away from the target
-pub const back_cut: Spec = .{
+pub const back_cut: combat.Spec = .{
     .windup = 4,
     .active = 6,
     .recover = 12,
@@ -80,7 +78,7 @@ pub const back_cut: Spec = .{
     .cancel_from = 14,
 };
 // light with the stick to the side: the body turns into a wide cut
-pub const side_cut: Spec = .{
+pub const side_cut: combat.Spec = .{
     .windup = 5,
     .active = 6,
     .recover = 12,
@@ -96,7 +94,7 @@ pub const side_cut: Spec = .{
     .cancel_from = 15,
 };
 // after a blow that landed: the big finishing chop
-pub const finisher: Spec = .{
+pub const finisher: combat.Spec = .{
     .windup = 10,
     .active = 7,
     .recover = 22,

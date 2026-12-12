@@ -17,7 +17,11 @@ pub fn cut(game: *Game, i: usize, _: @Vector(2, f32), _: bool) void {
     if (!game.mobs.alive(i)) return;
     const level = 1 + @as(u3, game.blade_gain(.fallow));
     const most = Status.max_of(game.mobs.kind[i], .poison, level);
-    if (game.statuses.inflict(i, .poison, most, 1)) game.play_at(.sap_hiss, game.mobs.middle(i)[0]);
+    if (game.statuses.inflict(i, .poison, most, 1)) game_sound.play_at(
+        game,
+        .sap_hiss,
+        game.mobs.middle(i)[0],
+    );
     if (game.player.move == .light3) game.mobs.pull(i, game.player.feet_middle(), hook_px);
 }
 
@@ -33,6 +37,8 @@ pub fn step(game: *Game, _: ?[4]f32) void {
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
 const util = @import("../test_util.zig");
+const fallow = @import("../../fight/weapons/fallow.zig");
+const game_sound = @import("../sound.zig");
 
 fn poisoned(g: *const Game) u3 {
     return g.statuses.stacks(Status.Carrier.mob(0), .poison);
@@ -79,7 +85,7 @@ test "fallow: the heavy dashes the player through a mob, cutting it once" {
     const x = g.player.pos[0];
     g.step(util.press(.heavy));
     for (0..80) |_| g.step(.empty);
-    try t.expectApproxEqAbs(x + combat.fallow.dash_px, g.player.pos[0], 1);
+    try t.expectApproxEqAbs(x + fallow.dash_px, g.player.pos[0], 1);
     try t.expectEqual(200 - combat.spec(.fallow, .heavy).damage, g.mobs.hp[0]);
     try t.expectEqual(1, poisoned(&g));
 }
@@ -97,7 +103,7 @@ test "fallow: at level 3 one heavy press dashes there and straight back, cutting
         g.step(.empty);
         went = @max(went, g.player.pos[0] - x);
     }
-    try t.expectApproxEqAbs(combat.fallow.dash_px, went, 1);
+    try t.expectApproxEqAbs(fallow.dash_px, went, 1);
     try t.expectApproxEqAbs(x, g.player.pos[0], 1);
     try t.expectEqual(2, poisoned(&g));
 }

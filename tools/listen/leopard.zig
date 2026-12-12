@@ -3,9 +3,7 @@
 const std = @import("std");
 const Clip = @import("Clip.zig");
 
-const times = Clip.times;
-
-const walk_legs = times("hold right\nstep 60\nrelease\nhold left\nstep 60\nrelease\n", 2);
+const walk_legs = Clip.times("hold right\nstep 60\nrelease\nhold left\nstep 60\nrelease\n", 2);
 const clips = [_]Clip{
     .{ .name = "idle", .form = .leopard, .script = "step 240" },
     .{ .name = "walk_grass", .form = .leopard, .script = walk_legs },
@@ -13,8 +11,12 @@ const clips = [_]Clip{
     .{ .name = "roll", .form = .leopard, .script = "hold right\n" ++
         "tap roll\nstep 13\nhold down\nstep 40\nrelease\nhold left\n" ++
         "tap roll\nstep 50\nrelease\nstep 20" },
-    .{ .name = "jab", .form = .leopard, .script = times("tap attack\nstep 30\n", 2) ++ "step 30" },
-    .{ .name = "kick", .form = .leopard, .script = times("tap attack\nstep 12\n", 3) ++
+    .{
+        .name = "jab",
+        .form = .leopard,
+        .script = Clip.times("tap attack\nstep 30\n", 2) ++ "step 30",
+    },
+    .{ .name = "kick", .form = .leopard, .script = Clip.times("tap attack\nstep 12\n", 3) ++
         "step 40\ntap heavy\nstep 60" },
 };
 

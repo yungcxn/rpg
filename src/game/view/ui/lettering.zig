@@ -6,6 +6,7 @@ const text = @import("../../ui/text.zig");
 const art_font = @import("../../art/font.zig");
 const art_hud = @import("../../art/hud.zig");
 const engine = @import("engine");
+const speakers = @import("../../audio/speakers.zig");
 
 const drop_ticks = 2;
 
@@ -28,9 +29,9 @@ pub const Ink = struct {
     scroll: u8 = 0,
 };
 
-pub const Typing = struct { ticks: u32, voice: dialogue.Voice, pace: dialogue.Pace = .{} };
+pub const Typing = struct { ticks: u32, voice: dialogue.Voice, pace: speakers.Pace = .{} };
 
-pub fn text_at(out: []engine.frame.Sprite, words: []const u8, x: f32, y: f32, setting: Ink) usize {
+pub fn text_at(out: []engine.layout.Sprite, words: []const u8, x: f32, y: f32, setting: Ink) usize {
     var n: usize = 0;
     var style: text.Style = .plain;
     var row: u8 = 0;
@@ -105,7 +106,7 @@ pub fn text_at(out: []engine.frame.Sprite, words: []const u8, x: f32, y: f32, se
 
 test "text: words where the pen puts them, cursive leaning left, markers drawn as nothing" {
     const t = std.testing;
-    var buf: [16]engine.frame.Sprite = undefined;
+    var buf: [16]engine.layout.Sprite = undefined;
     const n = text_at(&buf, "Ab _cd_ e", 10, 20, .{});
     try t.expectEqual(@as(usize, 5), n);
     const a = art_font.glyph_index('A').?;
@@ -123,7 +124,7 @@ test "text: words where the pen puts them, cursive leaning left, markers drawn a
 
 test "text: a person's letters drop in, a mob's static runs ahead, a turn scrolls out" {
     const t = std.testing;
-    var buf: [32]engine.frame.Sprite = undefined;
+    var buf: [32]engine.layout.Sprite = undefined;
     const person: Ink = .{ .typing = .{ .ticks = 2 * dialogue.letter_ticks, .voice = .person } };
     const shown = text_at(&buf, "Hello", 0, 0, person);
     try t.expectEqual(@as(usize, 2), shown);
@@ -145,7 +146,7 @@ test "fit's extent of every look matches the px these sprites draw" {
         "Ag", "Hello, _world_ and *bold*", "Grain\nAgainst", "x _y_z", "*Feather*weight _j_",
     };
     const looks = [_]fit.Look{ .{}, .{ .plain = .gild }, .{ .plain = .dark }, .{ .drop = true } };
-    var buf: [64]engine.frame.Sprite = undefined;
+    var buf: [64]engine.layout.Sprite = undefined;
     for (looks) |look| for (samples) |sample| {
         const setting: Ink = .{ .plain = look.plain, .bold = look.bold };
         const n = text_at(&buf, sample, 0, 0, setting);

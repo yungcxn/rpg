@@ -1,13 +1,10 @@
 //! chip recipes of the pigeonhole: the catch, the filing shuffle and the jam
 
-const recipe = @import("../parts.zig");
-
-const gust = recipe.gust;
-const rest = recipe.rest;
-const Seg = recipe.Seg;
+const synth = @import("synth");
+const parts = @import("../parts.zig");
 
 // the tongs bite shut on the thing: a dry double clack, then the bell's one ding
-pub const pigeon_catch: []const Seg = &.{
+pub const pigeon_catch: []const synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.03,
@@ -17,7 +14,7 @@ pub const pigeon_catch: []const Seg = &.{
         .vol_end = 0.01,
         .attack = 0.004,
     },
-    rest(0.04),
+    parts.rest(0.04),
     .{
         .wave = .noise,
         .dur = 0.03,
@@ -39,12 +36,12 @@ pub const pigeon_catch: []const Seg = &.{
 };
 
 // paper and card slid into a slot: three soft brushes and the drum's notch clicking round
-pub const pigeon_file: []const Seg = &.{
-    gust(2400, 0.07, 0.18, 0.05),
-    rest(0.03),
-    gust(2800, 0.06, 0.16, 0.04),
-    rest(0.02),
-    gust(2100, 0.09, 0.2, 0.03),
+pub const pigeon_file: []const synth.Segment = &.{
+    parts.gust(2400, 0.07, 0.18, 0.05),
+    parts.rest(0.03),
+    parts.gust(2800, 0.06, 0.16, 0.04),
+    parts.rest(0.02),
+    parts.gust(2100, 0.09, 0.2, 0.03),
     .{
         .wave = .pulse,
         .dur = 0.02,
@@ -54,7 +51,7 @@ pub const pigeon_file: []const Seg = &.{
         .vol_end = 0.01,
         .attack = 0.004,
     },
-    rest(0.05),
+    parts.rest(0.05),
     .{
         .wave = .pulse,
         .dur = 0.02,
@@ -67,9 +64,9 @@ pub const pigeon_file: []const Seg = &.{
 };
 
 // the tongs wrenched on a mob too big to file: a crunch, then a sprung rattle
-pub const pigeon_jam: []const Seg = &.{
-    gust(1400, 0.1, 0.5, 0.12),
-    gust(3200, 0.12, 0.15, 0.02),
+pub const pigeon_jam: []const synth.Segment = &.{
+    parts.gust(1400, 0.1, 0.5, 0.12),
+    parts.gust(3200, 0.12, 0.15, 0.02),
     .{
         .wave = .triangle,
         .dur = 0.25,

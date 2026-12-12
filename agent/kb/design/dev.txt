@@ -161,6 +161,14 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   qualified path, named without stutter (zig style: no vec.Vec2); the names are asked before the
   sweep (cx-aliases). Kept: const X = @This(), file and module imports named after the file, the
   module roots engine/root.zig and sim.zig, std namespaces (const testing = std.testing).
+  No exception (the user 2026-12-12: "no exception", "no exposing"): no method re-export (a
+  function in a split file is a free call: player_look.strip(p), game_sound.play_at(g, ...)),
+  no hub or vocabulary surface (Game's system files, combat's weapon files, Mobs' words, overworld,
+  engine frame over the shader layout: callers import the defining file; another module
+  reaches it through its root). A role named constant (max_objects = objects.max) is no alias.
+  A generic file name imported from outside its folder carries the folder (the user
+  2026-12-12: "you import as mob_types ALWAYS then if your outside of mobs"): mob_types,
+  mob_kinds, particle_kinds; inside the folder plain types, kinds.
   Names (the user 2026-12-11): an enum naming each single thing of a set is <set>.Id (recipes.Id:
   the sound enum stays in the recipes module root, q and a 2026-12-11; cards.Id, nodes.Id,
   items.Id), a category enum is Kind in a file not named kind; plural file names so locals

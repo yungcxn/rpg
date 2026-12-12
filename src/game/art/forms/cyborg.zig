@@ -1,10 +1,7 @@
 //! the cyborg's cells on the sheet: one band, three facings, left mirrors right
 
 const std = @import("std");
-
-const Strip = @import("engine").Strip;
-
-const Cell = @import("engine").frame.Cell;
+const engine = @import("engine");
 
 pub const dash_frames = 4;
 const band_row = 26;
@@ -25,10 +22,10 @@ fn part_at(part: Part) struct { tx: u8, frames: u8, w: u8 } {
     };
 }
 
-fn body(part: Part) Strip.Strips {
+fn body(part: Part) engine.Strip.Strips {
     const at = part_at(part);
-    var out: Strip.Strips = undefined;
-    for (std.enums.values(Strip.Dir)) |d| {
+    var out: engine.Strip.Strips = undefined;
+    for (std.enums.values(engine.Strip.Dir)) |d| {
         const block: u8 = switch (d) {
             .down => 0,
             .up => 1,
@@ -46,7 +43,7 @@ fn body(part: Part) Strip.Strips {
     return out;
 }
 
-pub const look: Strip.Look = .{
+pub const look: engine.Strip.Look = .{
     .idle = body(.idle),
     .move = body(.move),
     .run = body(.move),
@@ -57,7 +54,13 @@ pub const look: Strip.Look = .{
     .steps = .{ 1, 4 },
 };
 
-pub const morph: Strip = .{ .tx = 96, .ty = band_row, .frames = 4, .w = cell_w, .h = cell_h };
+pub const morph: engine.Strip = .{
+    .tx = 96,
+    .ty = band_row,
+    .frames = 4,
+    .w = cell_w,
+    .h = cell_h,
+};
 
 // the dash's afterimages: the lean as a sky to blue to purple dither ramp along the trail, ink
 // kept, thinner with age; baked below the band by tools/derive/afterimages.zig
@@ -65,7 +68,7 @@ pub const afterimage_w = dash_w;
 const afterimage_row = band_row + cell_h;
 const afterimage_ages = 3;
 
-pub fn afterimage(d: Strip.Dir, age: usize) u32 {
+pub fn afterimage(d: engine.Strip.Dir, age: usize) u32 {
     const block: u8 = switch (d) {
         .down => 0,
         .up => 1,
@@ -73,28 +76,36 @@ pub fn afterimage(d: Strip.Dir, age: usize) u32 {
     };
     const tint: u8 = @intCast(@min(age, afterimage_ages - 1));
     const tx = (tint * 3 + block) * afterimage_w;
-    return @bitCast(Cell{ .tx = tx, .ty = afterimage_row, .flip = d == .left });
+    return @bitCast(engine.layout.Cell{ .tx = tx, .ty = afterimage_row, .flip = d == .left });
 }
 
 test "afterimages: each age and facing has its own cell under the band, left mirrors right" {
     var seen: [afterimage_ages * 3]bool = @splat(false);
-    for (0..afterimage_ages) |age| for ([_]Strip.Dir{ .down, .up, .right }) |d| {
-        const c: Cell = @bitCast(afterimage(d, age));
+    for (0..afterimage_ages) |age| for ([_]engine.Strip.Dir{ .down, .up, .right }) |d| {
+        const c: engine.layout.Cell = @bitCast(afterimage(d, age));
         const end = afterimage_ages * 3 * afterimage_w;
         try std.testing.expect(c.ty == afterimage_row and c.tx + afterimage_w <= end);
         try std.testing.expect(c.tx % afterimage_w == 0 and !c.flip);
         seen[c.tx / afterimage_w] = true;
-        const l: Cell = @bitCast(afterimage(.left, age));
-        try std.testing.expect(l.flip and l.tx == @as(Cell, @bitCast(afterimage(.right, age))).tx);
+        const l: engine.layout.Cell = @bitCast(afterimage(.left, age));
+        try std.testing.expect(
+            l.flip and l.tx == @as(engine.layout.Cell, @bitCast(afterimage(.right, age))).tx,
+        );
     };
     for (seen) |s| try std.testing.expect(s);
 }
 
 test "the cyborg's band stays inside the sheet's free rows and no strip overlaps another" {
-    const strips = [_]Strip.Strips{ look.idle, look.move, look.roll, look.hurt, look.hurt_flash };
+    const strips = [_]engine.Strip.Strips{
+        look.idle,
+        look.move,
+        look.roll,
+        look.hurt,
+        look.hurt_flash,
+    };
     var rects: [strips.len * 3 + 1][4]usize = undefined;
     var n: usize = 0;
-    for (strips) |group| for ([_]Strip.Dir{ .down, .up, .right }) |d| {
+    for (strips) |group| for ([_]engine.Strip.Dir{ .down, .up, .right }) |d| {
         const s = group.get(d);
         rects[n] = .{ s.tx, s.ty, s.frames * s.w, s.h };
         n += 1;

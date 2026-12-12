@@ -7,6 +7,7 @@ const Player = @import("../../Player.zig");
 const Game = @import("../../Game.zig");
 const util = @import("../test_util.zig");
 const items = @import("../../items.zig");
+const Form = @import("../../player/Form.zig");
 
 // no line on the ground, the circle only on landing (the user 2026-12-04)
 test "the cyborg dash leaves no line while it runs and rings the ground where it lands" {
@@ -47,7 +48,7 @@ test "the cyborg dash: the jet and its servo at the start, the small landing onc
 
 test "the human roll and the wolf dash leave no line and no ring" {
     const t = std.testing;
-    for ([_]Player.FormId{ .human, .wolf }) |form| {
+    for ([_]Form.FormId{ .human, .wolf }) |form| {
         var g = Game.init_plain(&overworld.baked);
         g.player.form = form;
         g.step(util.press(.roll));
@@ -66,11 +67,11 @@ test "the plated-ring in the active left slot: a tap changes into the cyborg, ga
     try t.expectEqual(Game.Hint.cycle, g.hint);
     g.step(.empty);
     g.step(util.press(.morph));
-    try t.expectEqual(Player.FormId.cyborg, g.player.morph_to);
+    try t.expectEqual(Form.FormId.cyborg, g.player.morph_to);
     while (g.player.mode == .morph) g.step(.empty);
     try t.expect(g.player.form == .cyborg and g.vitals.wolf_time < Game.wolf_max);
     g.step(util.press(.morph));
-    try t.expectEqual(Player.FormId.human, g.player.morph_to);
+    try t.expectEqual(Form.FormId.human, g.player.morph_to);
 }
 
 // FIXME: this file is the cyborg's, but the no ring hint and the dev start tests below are the
@@ -93,7 +94,7 @@ test "no ring in hand: the morph key huffs, the left slot blinks, a hint says wh
 test "dev start: every ring and scroll, the moon-ring active; a fresh start owns none" {
     const t = std.testing;
     const g = Game.init(&overworld.baked);
-    if (!@import("../../skilltree.zig").dev_start) return;
+    if (!@import("build_options").dev_start) return;
     try t.expectEqual(@as(?items.Id, .moon_ring), g.inventory.held());
     try t.expect(g.inventory.arms().contains(.thunder) and g.inventory.arms().contains(.fire));
     try t.expect(g.skilltree.branch_open(.vampire));
@@ -105,7 +106,7 @@ test "dev start: every ring and scroll, the moon-ring active; a fresh start owns
 
 test "the skill tree's arm levels reach the cyborg only for arms already drawn" {
     const t = std.testing;
-    const cyborg = @import("../../fight/combat.zig").cyborg;
+    const cyborg = @import("../../fight/forms/cyborg.zig");
     var g = Game.init(&overworld.baked);
     g.player.form = .cyborg;
     g.step(.empty);

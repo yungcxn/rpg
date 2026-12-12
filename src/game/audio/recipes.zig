@@ -36,7 +36,7 @@ const speech = @import("recipes/speech.zig");
 const player = @import("recipes/player.zig");
 const parts = @import("recipes/parts.zig");
 
-pub const Seg = parts.Seg;
+pub const Seg = synth.Segment;
 pub const a5 = parts.a5;
 pub const c6 = parts.c6;
 pub const e6 = parts.e6;

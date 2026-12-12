@@ -1,41 +1,36 @@
 //! time of day and the light it casts: ambient color keyframes over 24 hours, light sources
 
 const std = @import("std");
-const vecmath = @import("engine").vecmath;
 
 // a whole day lasts 6 minutes of play at 60 ticks per second
 pub const ticks_per_hour = 900;
-pub const hours_per_day = @import("engine").daylight.hours_per_day;
-pub const ticks_per_day = hours_per_day * ticks_per_hour;
+pub const ticks_per_day = engine.daylight.hours_per_day * ticks_per_hour;
 pub const start_hour = 8;
 
-const daylight = @import("engine").daylight;
 const engine = @import("engine");
-const Rgb = daylight.Rgb;
-const dark = daylight.dark;
-const night: Rgb = .{ 0.22, 0.25, 0.45 };
-const day_sky: Rgb = .{ 0.62, 0.64, 0.78 };
-const day_sun: Rgb = .{ 0.5, 0.45, 0.35 };
+const night: engine.daylight.Rgb = .{ 0.22, 0.25, 0.45 };
+const day_sky: engine.daylight.Rgb = .{ 0.62, 0.64, 0.78 };
+const day_sun: engine.daylight.Rgb = .{ 0.5, 0.45, 0.35 };
 
 // by day sky + sun is full light (the art as painted), sky alone is one ramp step darker, so
 // shadows read as shadows
-const keys = [_]daylight.Key{
-    .{ .hour = 0, .sky = night, .sun = dark },
-    .{ .hour = 5, .sky = .{ 0.25, 0.27, 0.45 }, .sun = dark },
+const keys = [_]engine.daylight.Key{
+    .{ .hour = 0, .sky = night, .sun = engine.daylight.dark },
+    .{ .hour = 5, .sky = .{ 0.25, 0.27, 0.45 }, .sun = engine.daylight.dark },
     .{ .hour = 6.5, .sky = .{ 0.5, 0.42, 0.5 }, .sun = .{ 0.45, 0.3, 0.15 } },
     .{ .hour = 8, .sky = day_sky, .sun = day_sun },
     .{ .hour = 17, .sky = day_sky, .sun = day_sun },
     .{ .hour = 19, .sky = .{ 0.55, 0.4, 0.42 }, .sun = .{ 0.5, 0.3, 0.15 } },
-    .{ .hour = 20.5, .sky = .{ 0.3, 0.3, 0.5 }, .sun = dark },
-    .{ .hour = 24, .sky = night, .sun = dark },
+    .{ .hour = 20.5, .sky = .{ 0.3, 0.3, 0.5 }, .sun = engine.daylight.dark },
+    .{ .hour = 24, .sky = night, .sun = engine.daylight.dark },
 };
 
 // the renderer's shadow map reaches max_sun_shadow; the light shader's march needs y + 1 > 0
-const sun_path: daylight.SunPath = .{
+const sun_path: engine.daylight.SunPath = .{
     .sunrise = 6,
     .sunset = 20,
     .noon_elevation = 55.0 * std.math.rad_per_deg,
-    .max_shadow = engine.frame.max_sun_shadow,
+    .max_shadow = engine.layout.max_sun_shadow,
     .north_squash = 0.5,
 };
 
@@ -43,24 +38,24 @@ pub fn hour_of(day_tick: u32) f32 {
     return @as(f32, @floatFromInt(day_tick % ticks_per_day)) / ticks_per_hour;
 }
 
-pub fn ambient(hour: f32) Rgb {
-    return daylight.at(&keys, hour, "sky");
+pub fn ambient(hour: f32) engine.daylight.Rgb {
+    return engine.daylight.at(&keys, hour, "sky");
 }
 
-pub fn sun(hour: f32) Rgb {
-    return daylight.at(&keys, hour, "sun");
+pub fn sun(hour: f32) engine.daylight.Rgb {
+    return engine.daylight.at(&keys, hour, "sun");
 }
 
 pub fn sun_shadow(hour: f32) [2]f32 {
-    return daylight.sun_shadow(sun_path, hour);
+    return engine.daylight.sun_shadow(sun_path, hour);
 }
 
 pub fn is_night(hour: f32) bool {
-    return std.mem.eql(f32, &sun(hour), &dark);
+    return std.mem.eql(f32, &sun(hour), &engine.daylight.dark);
 }
 
 pub fn by_night(color: u32, hour: f32) u32 {
-    return daylight.by_night(color, sun(hour));
+    return engine.daylight.by_night(color, sun(hour));
 }
 
 pub const sunflower_glow = struct {
@@ -78,12 +73,12 @@ test "sky and sun keyframes" {
     const t = std.testing;
     try t.expectEqual(day_sky, ambient(12));
     try t.expectEqual(day_sun, sun(12));
-    try t.expectEqual(dark, sun(0));
+    try t.expectEqual(engine.daylight.dark, sun(0));
     try t.expectEqual(ambient(0), ambient(24));
     // full light in the sun at noon, one ramp step darker in the shade
     for (ambient(12), sun(12)) |a, b| try t.expect(a + b >= 1);
     const shade = ambient(12);
-    const luma = daylight.luma(shade);
+    const luma = engine.daylight.luma(shade);
     try t.expect(luma > 0.45 and luma < 0.75);
     // continuous across every key
     for (keys[1 .. keys.len - 1]) |k| {
@@ -102,7 +97,7 @@ test "shadows turn with the sun and shrink toward noon" {
     try t.expect(@abs(noon[0]) < 0.1 and noon[1] < 0);
     const length = struct {
         fn of(offset: [2]f32) f32 {
-            return vecmath.len(offset);
+            return engine.vecmath.len(offset);
         }
     }.of;
     try t.expect(length(noon) < 0.5 and length(morning) > length(noon));

@@ -5,10 +5,10 @@ const Mobs = @import("../Mobs.zig");
 const sfx = @import("../../audio/sfx.zig");
 const recipes = @import("recipes");
 
-const Slots = @import("engine").Slots;
 const engine = @import("engine");
-const Dir = engine.Strip.Dir;
-pub const row = Mobs.kinds.get(.tripod);
+const kinds = @import("kinds.zig");
+const types = @import("types.zig");
+pub const row = kinds.table.get(.tripod);
 pub const beam = row.beam.?;
 
 comptime {
@@ -23,7 +23,7 @@ comptime {
 
 pub const seek_swing = 10;
 pub const wander_swing = 17;
-pub const lens_px = std.EnumArray(Dir, [3]?@Vector(2, f32)).init(.{
+pub const lens_px = std.EnumArray(engine.Strip.Dir, [3]?@Vector(2, f32)).init(.{
     .down = .{ .{ 24, 11 }, .{ 24, 16 }, .{ 24, 9 } },
     .up = .{ null, null, null },
     .right = .{ .{ 31, 8 }, null, .{ 29, 6 } },
@@ -48,7 +48,7 @@ pub fn lens_at(r: *const Mobs, i: usize) @Vector(2, f32) {
 }
 
 pub const Heard = struct { s: recipes.Id, pitch: i8 = 0 };
-pub fn sound(r: *const Mobs, i: usize, e: ?Mobs.Event, tick: u32) ?Heard {
+pub fn sound(r: *const Mobs, i: usize, e: ?types.Event, tick: u32) ?Heard {
     if (e) |ev| return .{
         .s = switch (ev) {
             .alert => .tripod_spot,
@@ -98,4 +98,4 @@ pub const Row = struct {
     leg_clock: u8 = 0,
 };
 
-pub const Tripods = Slots(Row, Mobs.max);
+pub const Tripods = engine.Slots(Row, types.max);

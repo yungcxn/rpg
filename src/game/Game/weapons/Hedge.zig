@@ -4,9 +4,7 @@
 // for thorn damage once a wall; the player walks through (the agent's pick, 2026-12-09)
 const std = @import("std");
 const Mobs = @import("../../entities/Mobs.zig");
-const Pool = @import("engine").Pool;
-const vecmath = @import("engine").vecmath;
-const half_tile = engine.frame.tile_px / 2;
+const half_tile = engine.layout.tile_px / 2;
 const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const Hits = @import("../fight/Hits.zig");
@@ -48,7 +46,7 @@ pub const Wall = struct {
     }
 };
 
-walls: Pool(Wall, max) = .{},
+walls: engine.Pool(Wall, max) = .{},
 
 pub fn holding(h: *const Hedge) bool {
     for (h.walls.items) |w| if (w.holds()) return true;
@@ -56,7 +54,7 @@ pub fn holding(h: *const Hedge) bool {
 }
 
 /// `solid` with every holding bramble tile set
-pub fn fence(h: *const Hedge, solid: *overworld.Solid) void {
+pub fn fence(h: *const Hedge, solid: *grid.Tiles.Solid) void {
     for (h.walls.items) |w| {
         if (!w.holds()) continue;
         var it = w.up.iterator(.{});
@@ -68,7 +66,7 @@ pub fn fence(h: *const Hedge, solid: *overworld.Solid) void {
 /// tiles; a bramble whose tile has a mob on it snags it and rises once it is knocked clear
 pub fn raise(game: *Game, box: [4]f32) void {
     const mid = @Vector(2, f32){ box[0] + box[2] / 2, box[1] + box[3] / 2 };
-    const center = [2]i32{ overworld.tile_of(mid[0]), overworld.tile_of(mid[1]) };
+    const center = [2]i32{ engine.grid.tile_of(mid[0]), engine.grid.tile_of(mid[1]) };
     const across: [2]i32 = switch (game.player.dir) {
         .left, .right => .{ 0, 1 },
         .up, .down => .{ 1, 0 },
@@ -77,8 +75,8 @@ pub fn raise(game: *Game, box: [4]f32) void {
     for (0..tiles) |k| {
         const side: i32 = @as(i32, @intCast(k)) - 1;
         const tile = [2]i32{ center[0] + across[0] * side, center[1] + across[1] * side };
-        const inside = tile[0] >= 0 and tile[1] >= 0 and tile[0] < overworld.w and
-            tile[1] < overworld.h;
+        const inside = tile[0] >= 0 and tile[1] >= 0 and tile[0] < grid.w and
+            tile[1] < grid.h;
         if (!inside) continue;
         const at = [2]u8{ @intCast(tile[0]), @intCast(tile[1]) };
         wall.at[k] = at;
@@ -113,7 +111,7 @@ fn rise_clear(game: *Game, w: *Wall) void {
         w.up.set(k);
         w.rose[k] = w.age;
         game.parts.burst(.clod, .{ b[0] + half_tile, b[1] + 15 }, 1, rise_clods, 1.2, 1.3);
-        game.play_at(.hedge_rise, b[0] + half_tile);
+        game_sound.play_at(game, .hedge_rise, b[0] + half_tile);
     }
 }
 
@@ -121,7 +119,7 @@ fn rise_clear(game: *Game, w: *Wall) void {
 fn mob_on(game: *Game, w: *Wall, box: [4]f32) bool {
     var found = false;
     for (0..game.mobs.n) |i| {
-        if (!game.mobs.alive(i) or !vecmath.overlaps(box, game.mobs.base_of(i))) continue;
+        if (!game.mobs.alive(i) or !engine.vecmath.overlaps(box, game.mobs.base_of(i))) continue;
         found = true;
         if (w.snagged.isSet(i)) continue;
         w.snagged.set(i);
@@ -135,7 +133,7 @@ fn snag(game: *Game, i: usize, from: @Vector(2, f32)) void {
     const m = game.mobs.middle(i);
     const foot = game.mobs.foot_y(i);
     game.parts.burst(.leaf_rust, .{ m[0], foot }, foot - m[1], snag_bits, 1.1, 1.2);
-    game.play_at(.thorn_snag, m[0]);
+    game_sound.play_at(game, .thorn_snag, m[0]);
     if (game.mobs.drain(i, thorn_hp)) return Hits.wreck(game, i);
     _ = game.mobs.stagger(i, from);
 }
@@ -148,7 +146,7 @@ fn wither(game: *Game, w: *const Wall) void {
         game.parts.burst(.leaf_rust, .{ b[0] + half_tile, b[1] + 15 }, 8, wither_bits, 0.5, 0.4);
     }
     const first = w.up.findFirstSet() orelse return;
-    game.play_at(.hedge_wither, tile_box(w.at[first])[0] + half_tile);
+    game_sound.play_at(game, .hedge_wither, tile_box(w.at[first])[0] + half_tile);
 }
 
 /// the cell a bramble of `w` shows at its age; the middle one is mirrored
@@ -166,13 +164,13 @@ pub fn cell(w: Wall, k: usize) u32 {
         art_props.things.hedge_sag
     else
         art_props.things.hedge_stubs;
-    var out: engine.frame.Cell = @bitCast(c);
+    var out: engine.layout.Cell = @bitCast(c);
     out.flip = k == tiles / 2;
     return @bitCast(out);
 }
 
 pub fn tile_box(at: [2]u8) [4]f32 {
-    const px: f32 = engine.frame.tile_px;
+    const px: f32 = engine.layout.tile_px;
     return .{ @as(f32, @floatFromInt(at[0])) * px, @as(f32, @floatFromInt(at[1])) * px, px, px };
 }
 
@@ -181,7 +179,7 @@ fn grown(b: [4]f32) [4]f32 {
 }
 
 fn tile_index(at: [2]u8) usize {
-    return @as(usize, at[1]) * overworld.w + at[0];
+    return @as(usize, at[1]) * grid.w + at[0];
 }
 
 const t = std.testing;
@@ -189,6 +187,8 @@ const util = @import("../test_util.zig");
 const art_ground = @import("../../art/ground.zig");
 const art_props = @import("../../art/props.zig");
 const engine = @import("engine");
+const grid = @import("../../world/overworld/grid.zig");
+const game_sound = @import("../sound.zig");
 
 // Hedgecutter's light chain swung at the dummy, pressed every other tick
 fn chain_at_dummy(blade: u2) Game {
@@ -227,8 +227,8 @@ fn grazer_by_wall(g: *Game) void {
     g.mobs.hp[0] = 100;
     const b = g.mobs.base_of(0);
     const at = [2]u8{
-        @intCast(overworld.tile_of(b[0] + b[2]) + 1),
-        @intCast(overworld.tile_of(b[1] + b[3] / 2)),
+        @intCast(engine.grid.tile_of(b[0] + b[2]) + 1),
+        @intCast(engine.grid.tile_of(b[1] + b[3] / 2)),
     };
     var w: Wall = .{ .age = 2 * rise_frame };
     w.at[1] = at;
@@ -258,13 +258,13 @@ test "hedge wall: a bramble on a mob waits, snagging it, and rises once the tile
     grazer_by_wall(&g);
     const b = g.mobs.base_of(0);
     var w: Wall = .{ .age = 0 };
-    w.at[0] = .{ @intCast(overworld.tile_of(b[0])), @intCast(overworld.tile_of(b[1])) };
+    w.at[0] = .{ @intCast(engine.grid.tile_of(b[0])), @intCast(engine.grid.tile_of(b[1])) };
     w.waiting.set(0);
     g.hedge.walls.items[0] = w;
     step(&g);
     try t.expect(!g.hedge.walls.items[0].up.isSet(0));
     try t.expectEqual(@as(u8, 100 - thorn_hp), g.mobs.hp[0]);
-    g.mobs.pos[0][1] += 3 * engine.frame.tile_px;
+    g.mobs.pos[0][1] += 3 * engine.layout.tile_px;
     g.sounds = .empty;
     step(&g);
     try t.expect(g.hedge.walls.items[0].up.isSet(0) and g.sounds.contains(.hedge_rise));
@@ -272,7 +272,7 @@ test "hedge wall: a bramble on a mob waits, snagging it, and rises once the tile
 }
 
 const flip_bit: u32 = @bitCast(
-    engine.frame.Cell{ .tx = 0, .ty = 0, .present = false, .flip = true },
+    engine.layout.Cell{ .tx = 0, .ty = 0, .present = false, .flip = true },
 );
 
 test "hedge wall: the player walks through the brambles" {
@@ -282,10 +282,13 @@ test "hedge wall: the player walks through the brambles" {
     g.player.place(.{ d[0] - 64, d[1] + 24 });
     const f = g.player.feet();
     var w: Wall = .{ .age = 2 * rise_frame };
-    w.at[1] = .{ @intCast(overworld.tile_of(f[0] + f[2]) + 1), @intCast(overworld.tile_of(f[1])) };
+    w.at[1] = .{
+        @intCast(engine.grid.tile_of(f[0] + f[2]) + 1),
+        @intCast(engine.grid.tile_of(f[1])),
+    };
     w.up.set(1);
     g.hedge.walls.items[0] = w;
-    const beyond = tile_box(w.at[1])[0] + engine.frame.tile_px;
+    const beyond = tile_box(w.at[1])[0] + engine.layout.tile_px;
     for (0..60) |_| g.step(util.press(.right));
     try t.expect(g.player.feet()[0] > beyond);
 }

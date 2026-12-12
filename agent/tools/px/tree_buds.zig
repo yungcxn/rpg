@@ -4,8 +4,9 @@ const std = @import("std");
 const png = @import("png");
 const raster = @import("raster.zig");
 const Ctx = @import("Ctx.zig");
-const image_file = @import("image").file;
-const palette_rgba = @import("image").palette;
+const image = @import("image");
+const Shot = @import("raster/Shot.zig");
+const render = @import("raster/render.zig");
 
 // FIXME: the bud layout (first_row 45, rows_per_branch, slots, petal_tx 30, petal_tiles) is
 // src/game/art/menu/skilltree.zig's again (tree_rows, node_rows, slots, petal_tx) and branches the
@@ -45,8 +46,8 @@ const Frames = struct {
 };
 
 fn render_shot(ctx: *Ctx, text: []const u8, name: []const u8) !Frames {
-    const shot = try raster.parse(ctx.arena, text, name);
-    const px = try raster.render(ctx.arena, shot, .{});
+    const shot = try Shot.parse(ctx.arena, text, name);
+    const px = try render.render(ctx.arena, shot, .{});
     return .{ .px = px, .cell_w = shot.w, .row = shot.w * shot.tris.len, .count = shot.tris.len };
 }
 
@@ -70,7 +71,7 @@ fn rimmed(gpa: std.mem.Allocator, sprite: []const u8) ![]u8 {
 
 fn set(img: png.Rgba, sprite: []const u8, w: usize, x0: usize, y0: usize) void {
     for (0..sprite.len / w) |y| for (0..w) |x| {
-        img.at(x0 + x, y0 + y).* = palette_rgba.rgba_of(sprite[y * w + x]);
+        img.at(x0 + x, y0 + y).* = image.palette.rgba_of(sprite[y * w + x]);
     };
 }
 
@@ -83,7 +84,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) anyerr
     const arena = ctx.arena;
     const text = try std.Io.Dir.cwd().readFileAlloc(ctx.io, words[0], arena, .unlimited);
     const path = if (words.len > 1) words[1] else "assets/menu.png";
-    const img = try image_file.read_png(ctx.io, arena, path);
+    const img = try image.file.read_png(ctx.io, arena, path);
     const locked = try render_shot(ctx, text, "locked");
     const dear = try render_shot(ctx, text, "dear");
     var name_buf: [24]u8 = undefined;
@@ -114,6 +115,6 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) anyerr
             set(img, try burst.cut(arena, f, petal_cut), 16, (petal_tx + f) * 16, y0);
         }
     }
-    try image_file.write_png(ctx.io, arena, path, img);
+    try image.file.write_png(ctx.io, arena, path, img);
     try out.print("wrote {s}: {d} branches x {d} slots\n", .{ path, branches.len, slots });
 }

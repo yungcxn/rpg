@@ -4,14 +4,13 @@ const types = @import("types.zig");
 
 const Blasters = @This();
 
-const max = types.max;
 const no_slot = 255;
 const faces = [4]@Vector(2, f32){ .{ 0, 1 }, .{ -1, 0 }, .{ 0, -1 }, .{ 1, 0 } };
 
 n: u8 = 0,
-quarter: [max]u2 = @splat(0),
-spun: [max]bool = @splat(false),
-slot: [max]u8 = @splat(no_slot),
+quarter: [types.max]u2 = @splat(0),
+spun: [types.max]bool = @splat(false),
+slot: [types.max]u8 = @splat(no_slot),
 
 pub fn add(b: *Blasters, i: usize) void {
     b.slot[i] = b.n;

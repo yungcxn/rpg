@@ -5,11 +5,13 @@ const Mobs = @import("../Mobs.zig");
 const grid = @import("../../world/overworld/grid.zig");
 const Herd = @import("Herd.zig");
 const bend = @import("collie_drive.zig");
+const types = @import("types.zig");
+const kinds = @import("kinds.zig");
 
 const t = std.testing;
-const open_field: grid.Solid = @splat(false);
+const open_field: grid.Tiles.Solid = @splat(false);
 const far = @Vector(2, f32){ 2000, 2000 };
-const drive = Mobs.kinds.get(.collie).attacks[1];
+const drive = kinds.table.get(.collie).attacks[1];
 const home = @Vector(2, f32){ 300, 300 };
 
 fn cross(a: @Vector(2, f32), b: @Vector(2, f32)) f32 {
@@ -26,7 +28,7 @@ fn drive_run(chord: @Vector(2, f32), drift: @Vector(2, f32)) !Run {
     r.aim[0] = chord;
     r.drift = drift;
     const from = r.pos[0];
-    try t.expectEqual(Mobs.Event.lunge, r.update(0, far, 0, &open_field).?);
+    try t.expectEqual(types.Event.lunge, r.update(0, far, 0, &open_field).?);
     var run: Run = .{ .end = from, .bulge = 0, .length = 0, .ticks = 0 };
     while (r.state[0] == .lunge) : (run.ticks += 1) {
         const was = r.pos[0];
@@ -62,8 +64,8 @@ test "a still player gets a fixed side per collie; a straight attack never bends
     try t.expectEqual(@as(f32, 1), bend.side(chord, .{ 0, 0 }, 0));
     try t.expectEqual(@as(f32, -1), bend.side(chord, .{ 0, 0 }, 1));
     try t.expectEqual(@as(f32, 1), bend.side(chord, .{ 3, 0 }, 0));
-    for (std.enums.values(Mobs.Kind)) |kind| {
-        for (Mobs.kinds.get(kind).attacks, 0..) |a, k| {
+    for (std.enums.values(types.Kind)) |kind| {
+        for (kinds.table.get(kind).attacks, 0..) |a, k| {
             const bends = kind == .collie and k == 1;
             try t.expectEqual(bends, a.curve != 0);
         }
@@ -71,21 +73,21 @@ test "a still player gets a fixed side per collie; a straight attack never bends
 }
 
 fn herd_of(n: usize) Mobs {
-    var homes: [Mobs.max][2]f32 = undefined;
-    var kinds: [Mobs.max]Mobs.Kind = undefined;
+    var homes: [types.max][2]f32 = undefined;
+    var herd_kinds: [types.max]types.Kind = undefined;
     homes[0] = home;
-    kinds[0] = .collie;
+    herd_kinds[0] = .collie;
     for (1..n + 1) |k| {
         const dx: f32 = @floatFromInt(k % 4 * 24);
         const dy: f32 = @floatFromInt(k / 4 * 20);
         homes[k] = .{ home[0] - 36 + dx, home[1] + 40 + dy };
-        kinds[k] = .grazer;
+        herd_kinds[k] = .grazer;
     }
-    return Mobs.init(homes[0 .. n + 1], kinds[0 .. n + 1]);
+    return Mobs.init(homes[0 .. n + 1], herd_kinds[0 .. n + 1]);
 }
 
 test "every herd size gets its own beds on a ring behind the collie, clear of its body" {
-    for (1..Mobs.max) |n| {
+    for (1..types.max) |n| {
         var r = herd_of(n);
         r.quiet = true;
         try t.expectEqual(home, r.herd.bed(&r, 0).?);
@@ -116,11 +118,11 @@ test "at night the herd beds down, the collie lies at home watching; day wakes t
     for (0..r.n) |i| {
         const b = r.herd.bed(&r, i).?;
         try t.expect(std.math.hypot(r.pos[i][0] - b[0], r.pos[i][1] - b[1]) < 0.5);
-        try t.expectEqual(Mobs.State.patrol, r.state[i]);
+        try t.expectEqual(types.State.patrol, r.state[i]);
         try t.expect(!r.walked[i]);
     }
     const near = @Vector(2, f32){ r.middle(0)[0], r.middle(0)[1] + 60 };
-    try t.expectEqual(Mobs.Event.alert, r.update(0, near, 600, &open_field).?);
+    try t.expectEqual(types.Event.alert, r.update(0, near, 600, &open_field).?);
     try t.expectEqual(@as(?@Vector(2, f32), null), r.herd.bed(&r, 1));
     r = herd_of(4);
     r.quiet = true;

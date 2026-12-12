@@ -3,12 +3,12 @@
 const std = @import("std");
 const Game = @import("../../Game.zig");
 const particles = @import("../../fx/particles.zig");
-const Reel = @import("../../entities/Mobs.zig").Reel;
 const timings = @import("../timings.zig");
 const Sorted = @import("../Sorted.zig");
 const art_kite = @import("../../art/mobs/kite.zig");
 const engine = @import("engine");
-const tile_px = engine.frame.tile_px;
+const Mobs = @import("../../entities/Mobs.zig");
+const Reel = @import("../../entities/mobs/Reel.zig");
 
 const kite_art = art_kite;
 
@@ -19,7 +19,7 @@ pub const on_feet = timings.feet_cells(
     &.{ kite_art.crawl, kite_art.wind, kite_art.haul, kite_art.stall },
 );
 
-pub fn sprite(game: *const Game, i: usize) engine.frame.Sprite {
+pub fn sprite(game: *const Game, i: usize) engine.layout.Sprite {
     const mobs = &game.mobs;
     const dir = engine.Strip.facing(mobs.face[i]);
     const tick = game.tick;
@@ -33,7 +33,7 @@ pub fn sprite(game: *const Game, i: usize) engine.frame.Sprite {
         else => .{ kite_art.crawl.get(dir), tick / timings.walk_ticks },
     };
     const pos = mobs.pos[i];
-    const x = pos[0] + mobs.row(i).size / 2 - kite_art.w * tile_px / 2;
+    const x = pos[0] + mobs.row(i).size / 2 - kite_art.w * engine.layout.tile_px / 2;
     const cell = anim.cell(frame);
     return engine.cell.feet_up(
         engine.cell.sprite(x, pos[1], cell, kite_art.w, 2),

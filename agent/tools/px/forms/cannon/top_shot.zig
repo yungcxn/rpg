@@ -4,9 +4,6 @@ const std = @import("std");
 const Canvas = @import("../Canvas.zig");
 const fx = @import("../fx.zig");
 
-const f = fx.f;
-const noise = fx.noise;
-const ground = fx.ground;
 const tau = std.math.tau;
 
 const tilts = [2]f64{ -0.42, 0.48 };
@@ -26,7 +23,7 @@ fn ring_half(cv: Canvas, x: f64, y: f64, ring: Ring, front: bool, edge: u8, rim:
     const steps: usize = @intFromFloat(@trunc((ring.rx + ring.ry) * 4));
     const shift: usize = @intFromFloat(@trunc(ring.turn * 10));
     for (0..steps) |s| {
-        const a = f(s) / f(steps) * tau;
+        const a = fx.float(s) / fx.float(steps) * tau;
         if ((@sin(a) >= 0) != front) continue;
         if (ring.dash > 0 and ((s + shift) / ring.dash) % 2 == 1) continue;
         const outer = on(x, y, ring.rx, ring.ry, ring.tilt, a);
@@ -53,7 +50,7 @@ fn moons_at(k: usize, s: f64) [3][3]f64 {
     for (0..3) |m| {
         const ring = m % 2;
         const dir: f64 = if (ring == 0) 1 else -1.15;
-        const a = f(k) * moon_speed * dir + f(m) * 2.1;
+        const a = fx.float(k) * moon_speed * dir + fx.float(m) * 2.1;
         const p = on(0, 0, ring_rx * s, ring_ry * s, tilts[ring], a);
         out[m] = .{ p[0], p[1], @sin(a) };
     }
@@ -64,20 +61,22 @@ fn moon_track(cv: Canvas, x: f64, y: f64, k: usize, m: usize, s: f64) void {
     const ring = m % 2;
     const dir: f64 = if (ring == 0) 1 else -1.15;
     for (1..4) |b| {
-        const a = (f(k) - f(b) * 0.45) * moon_speed * dir + f(m) * 2.1;
-        if ((@sin(a) >= 0) != (@sin(f(k) * moon_speed * dir + f(m) * 2.1) >= 0)) continue;
+        const a = (fx.float(k) - fx.float(b) * 0.45) * moon_speed * dir + fx.float(m) * 2.1;
+        if ((@sin(a) >= 0) != (@sin(
+            fx.float(k) * moon_speed * dir + fx.float(m) * 2.1,
+        ) >= 0)) continue;
         const p = on(x, y, ring_rx * s, ring_ry * s, tilts[ring], a);
         cv.put(p[0], p[1], if (b == 1) 'r' else 'w');
     }
 }
 
 fn tail(cv: Canvas, x: f64, y: f64, r: f64, k: usize, v: f64, s: f64) void {
-    const kf = f(k);
+    const kf = fx.float(k);
     var i: usize = 0;
     while (i < 8) : (i += 1) {
-        const d = f(i + 1) * (2.6 + v * 0.35) * s;
-        const rr = r * (0.92 - f(i) * 0.1);
-        const wave = @sin(kf * 0.9 + f(i)) * 0.8;
+        const d = fx.float(i + 1) * (2.6 + v * 0.35) * s;
+        const rr = r * (0.92 - fx.float(i) * 0.1);
+        const wave = @sin(kf * 0.9 + fx.float(i)) * 0.8;
         const outer: u8 = if (i < 2) 'r' else if (i < 6) 'p' else 'w';
         fx.ragged(cv, x - d, y + wave, rr, 1.3, outer, k * 7 + i, 1.0);
         if (i < 5) {
@@ -86,9 +85,9 @@ fn tail(cv: Canvas, x: f64, y: f64, r: f64, k: usize, v: f64, s: f64) void {
         }
     }
     for (0..6) |e| {
-        const age = f((k + e * 3) % 6);
-        const dx = x - r - 4 - f(e) * 3 - age * 1.5;
-        const dy = y + (noise(e, 3) - 0.5) * r + age * age * 0.35;
+        const age = fx.float((k + e * 3) % 6);
+        const dx = x - r - 4 - fx.float(e) * 3 - age * 1.5;
+        const dy = y + (fx.noise(e, 3) - 0.5) * r + age * age * 0.35;
         cv.put(dx, dy, if (e % 2 == 0) 'i' else 'r');
         cv.put(dx + 1, dy, 'r');
     }
@@ -136,7 +135,7 @@ fn shot(cv: Canvas, x: f64, y: f64, s: f64, k: usize, v: f64) void {
 }
 
 fn pop(cv: Canvas, x: f64, y: f64, a: usize) void {
-    const af = f(a);
+    const af = fx.float(a);
     switch (a) {
         0 => {
             cv.disc(x, y, 3.5, 'i', 1.0);
@@ -147,7 +146,7 @@ fn pop(cv: Canvas, x: f64, y: f64, a: usize) void {
             fx.loop(cv, x, y, 3 + af * 2, 3 + af * 2, 'i', 0, 0);
             fx.loop(cv, x, y, 2 + af * 2, 2 + af * 2, 'r', 0, 0);
             for (0..6) |q| {
-                const qa = f(q) * tau / 6 + af;
+                const qa = fx.float(q) * tau / 6 + af;
                 cv.put(x + @cos(qa) * (4 + af * 2.5), y + @sin(qa) * (4 + af * 2.5), 'W');
             }
         },
@@ -159,13 +158,13 @@ fn pop(cv: Canvas, x: f64, y: f64, a: usize) void {
 const throws = [3][3]f64{ .{ -0.9, 6, 3 }, .{ -2.3, 5, 5 }, .{ 0.25, 7, 7 } };
 
 fn fling(cv: Canvas, k: usize, x: f64, y: f64) void {
-    const kf = f(k);
+    const kf = fx.float(k);
     for (throws) |th| {
         const at: usize = @intFromFloat(th[2]);
         const go = @min(kf, th[2]);
         const d = go * th[1];
         const mx = x + @cos(th[0]) * d;
-        const my = @min(ground - 3, y + @sin(th[0]) * d + 0.25 * go * go);
+        const my = @min(fx.ground - 3, y + @sin(th[0]) * d + 0.25 * go * go);
         if (k >= 1 and k < at) {
             cv.line(mx - @cos(th[0]) * 6, my - @sin(th[0]) * 6, mx, my, "w");
             cv.line(mx - @cos(th[0]) * 3, my - @sin(th[0]) * 3, mx, my, "r");
@@ -175,14 +174,14 @@ fn fling(cv: Canvas, k: usize, x: f64, y: f64) void {
 }
 
 fn burst(cv: Canvas, k: usize, x: f64, y: f64) void {
-    const s = f(k) - 2;
+    const s = fx.float(k) - 2;
     const inner: f64 = switch (k) {
         2, 3 => 8 + s * 1.6,
         4, 5 => 12 + s * 3,
         else => 0,
     };
     if (k >= 2 and k < 6) for (0..14) |q| {
-        const a = f(q) * tau / 14 + 0.2;
+        const a = fx.float(q) * tau / 14 + 0.2;
         const from = inner + 2;
         fx.ray(
             cv,
@@ -217,10 +216,10 @@ fn burst(cv: Canvas, k: usize, x: f64, y: f64) void {
 pub fn end(cv_in: Canvas, k: usize, x: f64, y: f64) void {
     var cv = cv_in;
     cv.remap = null;
-    const kf = f(k);
+    const kf = fx.float(k);
     if (k < 2) {
         for (0..12) |q| {
-            const a = f(q) * tau / 12 + kf * 0.3;
+            const a = fx.float(q) * tau / 12 + kf * 0.3;
             const d0 = 24 - kf * 8;
             fx.ray(cv, x + @cos(a) * d0, y + @sin(a) * d0 * 0.85, a + std.math.pi, 7, "pri");
         }
@@ -240,8 +239,8 @@ pub fn end(cv_in: Canvas, k: usize, x: f64, y: f64) void {
     }
     if (k > 6 and k < 24) {
         const cool = @max(0.0, kf - 12) * 0.7;
-        fx.oval(cv, x, ground - 1, 17 - cool, 3 - cool * 0.15, 'w', 1.0);
-        if (k < 18) fx.oval(cv, x, ground - 1, 9 - cool, 1.6, 'k', 1.0);
+        fx.oval(cv, x, fx.ground - 1, 17 - cool, 3 - cool * 0.15, 'w', 1.0);
+        if (k < 18) fx.oval(cv, x, fx.ground - 1, 9 - cool, 1.6, 'k', 1.0);
     }
     if (k < 10) for (tilts, 0..) |t, i| {
         const g: u8 = if (k < 5) (if (i == 0) 'i' else 'r') else 'p';
@@ -262,25 +261,25 @@ pub fn end(cv_in: Canvas, k: usize, x: f64, y: f64) void {
         fx.loop(
             cv,
             x,
-            ground - 2,
+            fx.ground - 2,
             12 + s * 7,
             3 + s * 1.6,
             if (k < 7) 'W' else 'i',
             if (k > 8) 11 else 0,
             0,
         );
-        if (k >= 5) fx.loop(cv, x, ground - 2, 6 + (s - 2) * 5, 2 + (s - 2) * 1.1, 'p', 9, s);
+        if (k >= 5) fx.loop(cv, x, fx.ground - 2, 6 + (s - 2) * 5, 2 + (s - 2) * 1.1, 'p', 9, s);
         sparks(cv, x, y, s, 22, 41);
     }
 }
 
 fn sparks(cv: Canvas, x: f64, y: f64, kf: f64, n: usize, seed: usize) void {
     for (0..n) |e| {
-        const a = -std.math.pi * (0.05 + 0.9 * noise(e, seed));
-        const v = 2 + noise(seed, e) * 2.2;
+        const a = -std.math.pi * (0.05 + 0.9 * fx.noise(e, seed));
+        const v = 2 + fx.noise(seed, e) * 2.2;
         const ex = x + @cos(a) * v * kf * 1.4;
         const ey = y + @sin(a) * v * kf + 0.25 * kf * kf;
-        if (ey > ground) continue;
+        if (ey > fx.ground) continue;
         const g: u8 = if (e % 3 == 0) 'W' else if (e % 3 == 1) 'i' else 'r';
         cv.put(ex, ey, g);
         if (kf < 4) cv.put(ex - @cos(a), ey - @sin(a), g);
@@ -296,11 +295,11 @@ pub fn fly(cv_in: Canvas, k: usize, x: f64, y: f64, v: f64) void {
 pub fn swell(cv_in: Canvas, k: usize, x: f64, y: f64) void {
     var cv = cv_in;
     cv.remap = null;
-    const kf = f(k);
+    const kf = fx.float(k);
     const s = 0.45 + kf * 0.17;
     for (0..8) |q| {
-        const a = f(q) * tau / 8 + kf * 0.25;
-        fx.ray(cv, x, y, a, 9 * s + 8 + f(q % 2) * 6, "Wir");
+        const a = fx.float(q) * tau / 8 + kf * 0.25;
+        fx.ray(cv, x, y, a, 9 * s + 8 + fx.float(q % 2) * 6, "Wir");
     }
     fx.loop(cv, x, y, 14 * s + 4, 14 * s + 4, 'r', if (k > 0) 8 else 0, 0);
     shot(cv, x, y, s, k, 0);

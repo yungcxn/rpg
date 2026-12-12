@@ -18,7 +18,6 @@ pub const cells = struct {
     pub const split = [2]u32{ engine.cell.at(18, 48), engine.cell.at(19, 48) };
 };
 
-pub const pips = Fatigue.crazed_at;
 // the diamond's middle pixel inside its tile, both axes
 pub const mid_px = 4;
 pub const gap_px = 6;
@@ -32,7 +31,7 @@ pub const split_blink_ticks = 3;
 pub const chips_per_pip = 3;
 pub const chip_ticks = 24;
 const chip_gravity = 0.04;
-pub const sprites_most = cells.split.len + pips * chips_per_pip;
+pub const sprites_most = cells.split.len + Fatigue.crazed_at * chips_per_pip;
 
 pub fn add(sorted: *Sorted, mobs: *const Mobs, i: usize, key: f32, tick: u32) void {
     if (!mobs.alive(i)) return;
@@ -45,7 +44,7 @@ pub fn add(sorted: *Sorted, mobs: *const Mobs, i: usize, key: f32, tick: u32) vo
     if (f.news == .snapped and f.ago < split_ticks) return split(sorted, f.ago, mid, k);
     if (!f.marked()) return;
     const face = f.shown() orelse return;
-    for (0..pips) |n| {
+    for (0..Fatigue.crazed_at) |n| {
         const x = mid[0] + (@as(f32, @floatFromInt(n)) - 1) * gap_px;
         put(sorted, cell_of(f, face, n, tick), .{ x, mid[1] }, k);
     }
@@ -70,7 +69,7 @@ fn split(sorted: *Sorted, ago: u8, mid: [2]f32, k: f32) void {
     if (ago >= chip_ticks) return;
     const t: f32 = @floatFromInt(ago);
     const chip = particles.shape_cell(.dot, .snow, true);
-    for (0..pips) |n| for (0..chips_per_pip) |j| {
+    for (0..Fatigue.crazed_at) |n| for (0..chips_per_pip) |j| {
         const side = @as(f32, @floatFromInt(j)) - 1;
         const x = mid[0] + (@as(f32, @floatFromInt(n)) - 1) * gap_px + side * 0.2 * t;
         const rise = 0.5 + @as(f32, @floatFromInt(j)) * 0.1;
@@ -118,7 +117,7 @@ test "the pips stand over a hit mob only, the split plate and its chips after a 
     try t.expectEqual(@as(usize, 0), sorted.n);
     _ = r.fatigue[0].land(.front, Fatigue.Blow.push, 1);
     add(&sorted, &r, 0, 0, 0);
-    try t.expectEqual(@as(usize, pips), sorted.n);
+    try t.expectEqual(@as(usize, Fatigue.crazed_at), sorted.n);
     r.fatigue[0].plates.set(.front, .{ .cracks = Fatigue.crazed_at });
     _ = r.fatigue[0].land(.front, .{ .way = .in, .heavy = true }, 1);
     sorted = .{};
@@ -127,6 +126,6 @@ test "the pips stand over a hit mob only, the split plate and its chips after a 
     for (0..split_ticks) |_| r.fatigue[0].tick();
     sorted = .{};
     add(&sorted, &r, 0, 0, 0);
-    try t.expectEqual(@as(usize, pips), sorted.n);
+    try t.expectEqual(@as(usize, Fatigue.crazed_at), sorted.n);
     try t.expectEqual(cells.empty, sorted.items[0].s.cell);
 }

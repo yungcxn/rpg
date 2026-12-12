@@ -10,7 +10,6 @@
 // --full: every step and every test (the commit hook).
 // usage: zig run agent/tools/gate.zig -- [--gpu] [--full] [--perf]
 const std = @import("std");
-const Io = std.Io;
 const debt = @import("debt.zig");
 const shell = @import("shell.zig");
 
@@ -63,7 +62,7 @@ pub fn main(init: std.process.Init) !void {
     // FIXME: --gpu counts only as the first argument while --full and --perf are searched in all
     // of them (gate --full --gpu runs no gpu tests and writes no full stamp): one flag loop
     const gpu = args.len > 1 and std.mem.eql(u8, args[1], "--gpu");
-    const root = Io.Dir.cwd();
+    const root = std.Io.Dir.cwd();
 
     const full = for (args[1..]) |a| {
         if (std.mem.eql(u8, a, "--full")) break true;
@@ -112,7 +111,7 @@ pub fn main(init: std.process.Init) !void {
     for (threads[second..second_end]) |t| t.join();
 
     var buf: [4096]u8 = undefined;
-    var fw = Io.File.stdout().writer(io, &buf);
+    var fw = std.Io.File.stdout().writer(io, &buf);
     const out = &fw.interface;
     var green = true;
     for (steps) |s| {
@@ -197,15 +196,15 @@ fn starts(p: []const u8, prefixes: []const []const u8) bool {
     return false;
 }
 
-fn out_line(io: Io, line: []const u8) !void {
+fn out_line(io: std.Io, line: []const u8) !void {
     var buf: [256]u8 = undefined;
-    var fw = Io.File.stdout().writer(io, &buf);
+    var fw = std.Io.File.stdout().writer(io, &buf);
     try fw.interface.print("{s}\n", .{line});
     try fw.interface.flush();
 }
 
-fn run(io: Io, s: *Step) void {
-    const start = Io.Clock.awake.now(io);
+fn run(io: std.Io, s: *Step) void {
+    const start = std.Io.Clock.awake.now(io);
     const r = shell.run(io, std.heap.smp_allocator, s.cmd) catch |e| {
         s.out = @errorName(e);
         return;
@@ -217,7 +216,7 @@ fn run(io: Io, s: *Step) void {
 
 // zig test runs a tool alone unless a zig build step makes it: px.zig with px/, or a tool that
 // imports a build module by name (meter); zig build install test-quick tests those
-fn standalone(io: Io, gpa: std.mem.Allocator, root: Io.Dir, path: []const u8) bool {
+fn standalone(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, path: []const u8) bool {
     if (std.mem.startsWith(u8, path, "agent/tools/px")) return false;
     const src = root.readFileAlloc(io, path, gpa, .unlimited) catch return false;
     const import = "@import(\"";
@@ -232,7 +231,7 @@ fn standalone(io: Io, gpa: std.mem.Allocator, root: Io.Dir, path: []const u8) bo
     return true;
 }
 
-fn print_fail_lines(out: *Io.Writer, text: []const u8, shown: []const u8) !void {
+fn print_fail_lines(out: *std.Io.Writer, text: []const u8, shown: []const u8) !void {
     var lines = std.mem.splitScalar(u8, text, '\n');
     while (lines.next()) |line| {
         if (!std.mem.startsWith(u8, line, "fail") and !std.mem.startsWith(u8, line, "err"))
@@ -242,7 +241,7 @@ fn print_fail_lines(out: *Io.Writer, text: []const u8, shown: []const u8) !void 
     }
 }
 
-pub fn changed_paths(io: Io, gpa: std.mem.Allocator) ![]const []const u8 {
+pub fn changed_paths(io: std.Io, gpa: std.mem.Allocator) ![]const []const u8 {
     const r = try std.process.run(gpa, io, .{
         .argv = &.{ "git", "status", "--porcelain=v1", "-z", "--untracked-files=all" },
     });
@@ -261,13 +260,13 @@ pub fn changed_paths(io: Io, gpa: std.mem.Allocator) ![]const []const u8 {
     return paths.items;
 }
 
-fn hex_fingerprint(io: Io, gpa: std.mem.Allocator, root: Io.Dir) ![16]u8 {
+fn hex_fingerprint(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir) ![16]u8 {
     var hex: [16]u8 = undefined;
     _ = try std.fmt.bufPrint(&hex, "{x:0>16}", .{try fingerprint(io, gpa, root)});
     return hex;
 }
 
-pub fn fingerprint(io: Io, gpa: std.mem.Allocator, root: Io.Dir) !u64 {
+pub fn fingerprint(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir) !u64 {
     var h = std.hash.Wyhash.init(0);
     const head = try std.process.run(gpa, io, .{ .argv = &.{ "git", "rev-parse", "HEAD^{tree}" } });
     h.update(head.stdout);
@@ -355,7 +354,7 @@ test "--perf adds the perf check to the lone steps, before the gpu tests" {
 
 test "every fail line is printed, not only the tail's" {
     var buf: [256]u8 = undefined;
-    var w: Io.Writer = .fixed(&buf);
+    var w: std.Io.Writer = .fixed(&buf);
     try print_fail_lines(&w, "fail golden a\nok x\nfail golden b\nok y\nok z", "ok z");
     try std.testing.expectEqualStrings("fail golden a\nfail golden b\n", w.buffered());
     w = .fixed(&buf);
@@ -375,7 +374,7 @@ test "a tool tests alone unless a build step makes it" {
     var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const root = Io.Dir.cwd();
+    const root = std.Io.Dir.cwd();
     try std.testing.expect(standalone(io, arena, root, "agent/tools/gate.zig"));
     try std.testing.expect(standalone(io, arena, root, "agent/tools/sound/refsound.zig"));
     try std.testing.expect(!standalone(io, arena, root, "agent/tools/sound/loud.zig"));

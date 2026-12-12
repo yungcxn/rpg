@@ -2,7 +2,6 @@
 const Game = @import("../../Game.zig");
 const View = @import("../../View.zig");
 const lighting = @import("../../world/lighting.zig");
-const cull = @import("engine").cull;
 const engine = @import("engine");
 
 pub const max_fireflies = 8;
@@ -50,7 +49,7 @@ pub fn fireflies(game: *const Game, look: View, out: *[max_fireflies][2]f32) [][
 }
 
 pub fn window_glass(
-    out: []engine.frame.Sprite,
+    out: []engine.layout.Sprite,
     game: *const Game,
     cam: [2]f32,
     view: [2]f32,
@@ -63,7 +62,7 @@ pub fn window_glass(
         const y = house.at[1] + @as(f32, @floatFromInt(win.y));
         const cell = engine.cell.glowing(engine.cell.at(win.tx, win.ty));
         const s = engine.cell.flat(engine.cell.sprite(x, y, cell, 1, win.tiles));
-        if (!cull.visible(s, cam, view)) continue;
+        if (!engine.cull.visible(s, cam, view)) continue;
         if (n == out.len) return n;
         out[n] = s;
         n += 1;

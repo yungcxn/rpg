@@ -5,7 +5,6 @@ const Canvas = @import("Canvas.zig");
 const figures = @import("figures.zig");
 
 const C = Canvas;
-const V = figures.V;
 
 pub const window_w = 36;
 pub const window_h = 26;
@@ -42,7 +41,7 @@ fn star(c: Canvas, cx: i32, cy: i32, r: i32, color: u8) void {
     c.put(cx + d, cy + d, color);
 }
 
-fn blade(c: Canvas, from: V, to: V) void {
+fn blade(c: Canvas, from: figures.V, to: figures.V) void {
     c.capsule(from, to, 0.9, C.ink);
 }
 
@@ -187,7 +186,7 @@ fn grain(_: std.mem.Allocator, c: Canvas) !void {
 fn hand_me_down(_: std.mem.Allocator, c: Canvas) !void {
     const p = figures.lunge(12);
     figures.draw(c, p, C.ink);
-    const tip: V = .{ p.hand_a[0] + 9, p.hand_a[1] - 4.5 };
+    const tip: figures.V = .{ p.hand_a[0] + 9, p.hand_a[1] - 4.5 };
     blade(c, p.hand_a, tip);
     c.capsule(.{ tip[0] - 3.5, tip[1] - 2.5 }, .{ tip[0] + 0.5, tip[1] + 4 }, 2.4, C.purple);
     c.capsule(.{ tip[0] - 3, tip[1] - 2 }, .{ tip[0], tip[1] + 3 }, 0.8, C.pink);
@@ -292,7 +291,7 @@ fn tinder(_: std.mem.Allocator, c: Canvas) !void {
 fn haki(_: std.mem.Allocator, c: Canvas) !void {
     const p = figures.lunge(11);
     figures.draw(c, p, C.ink);
-    const tip: V = .{ p.hand_a[0] + 5, p.hand_a[1] - 2.5 };
+    const tip: figures.V = .{ p.hand_a[0] + 5, p.hand_a[1] - 2.5 };
     blade(c, p.hand_a, tip);
     c.arc(14, 19, 15, -1.6, -0.1, C.blue);
     c.arc(14, 19, 14, -1.6, -0.1, C.blue);

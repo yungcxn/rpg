@@ -3,15 +3,8 @@
 const std = @import("std");
 const sim = @import("sim");
 const engine = @import("engine");
-const Player = sim.Player;
-const Worn = sim.Game.Worn;
-const SlowSoul = Worn.SlowSoul;
-const Homesick = Worn.Homesick;
-const Soak = SlowSoul.Soak;
 
-const most = Player.roll_ticks + SlowSoul.stays_ticks;
-const face = Worn.face_down_ticks;
-const window = Homesick.window_ticks;
+const most = sim.Player.roll_ticks + sim.SlowSoul.stays_ticks;
 
 const SoulSlot = enum { empty, soul, other };
 const HomeSlot = enum { empty, home, other };
@@ -55,7 +48,7 @@ const Input = enum {
     other_on_ring,
 };
 
-const Overworld = struct { cards: sim.Binder, worn: Worn, pending: bool };
+const Overworld = struct { cards: sim.Binder, worn: sim.Worn, pending: bool };
 const others = [3]sim.cards.Id{ .haki, .still_frame, .billardo };
 
 const image_stub = engine.cell.sprite(0, 0, 0, 1, 2);
@@ -82,11 +75,11 @@ fn world_of(k: Key) Overworld {
     if (k.soul_down) cards.down.insert(.slow_soul);
     if (k.home_down) cards.down.insert(.homesick);
     if (k.ring_down) cards.down.insert(.ring_true);
-    var worn: Worn = .{};
+    var worn: sim.Worn = .{};
     worn.down_left.set(.slow_soul, k.soul_down_left);
     worn.down_left.set(.homesick, k.home_down_left);
     worn.down_left.set(.ring_true, k.ring_down_left);
-    const image: ?engine.frame.Sprite = if (k.left > 0) image_stub else null;
+    const image: ?engine.layout.Sprite = if (k.left > 0) image_stub else null;
     worn.soul = .{ .image = image, .left = k.left, .spared = k.spared };
     worn.home = .{ .since_hit = k.since, .len = @intFromBool(k.trail) };
     return .{ .cards = cards, .worn = worn, .pending = k.pending };
@@ -124,7 +117,11 @@ fn key_of(w: Overworld) Key {
     };
 }
 
-const Step = struct { soak: Soak = .none, out: Worn.Out = .{}, rang: bool = false };
+const Step = struct {
+    soak: sim.SlowSoul.Soak = .none,
+    out: sim.Worn.Out = .{},
+    rang: bool = false,
+};
 
 fn ticks(in: Input) bool {
     return switch (in) {
@@ -184,8 +181,11 @@ fn check(a: Key, in: Input, s: Step, b: Key) !void {
     const spared = a.spared > 1 and a.soul_slot == .soul;
     const fresh_image = rolled and soul_armed;
     if (s.soak == .took) {
-        try t.expect(hit and a.soul_slot == .soul and b.soul_down and b.soul_down_left == face);
-        try t.expect(b.left == 0 and b.spared == SlowSoul.spared_ticks);
+        try t.expect(
+            hit and a.soul_slot == .soul and b.soul_down and b.soul_down_left ==
+                sim.Worn.face_down_ticks,
+        );
+        try t.expect(b.left == 0 and b.spared == sim.SlowSoul.spared_ticks);
     }
     if (s.soak == .spared) try t.expect(hit and spared);
     if (hit and s.soak == .none) try t.expect(!image_lasts and !fresh_image and !spared);
@@ -196,17 +196,20 @@ fn check(a: Key, in: Input, s: Step, b: Key) !void {
     }
 
     const home_armed = a.home_slot == .home and (!a.home_down or a.home_down_left == 1);
-    const since: u8 = if (a.pending) 0 else @min(a.since + 1, window);
-    const snaps = rolled and home_armed and since < window;
+    const since: u8 = if (a.pending) 0 else @min(a.since + 1, sim.Homesick.window_ticks);
+    const snaps = rolled and home_armed and since < sim.Homesick.window_ticks;
     try t.expectEqual(snaps, s.out.home != null);
     if (snaps) {
-        try t.expect(b.home_down and b.home_down_left == face and b.since == window);
+        try t.expect(
+            b.home_down and b.home_down_left == sim.Worn.face_down_ticks and b.since ==
+                sim.Homesick.window_ticks,
+        );
     } else try t.expectEqual(since, b.since);
     try t.expect(b.trail);
 
     const ring_armed = a.ring_slot == .ring and (!a.ring_down or a.ring_down_left == 1);
     try t.expectEqual(in == .parry and ring_armed, s.rang);
-    if (s.rang) try t.expect(b.ring_down and b.ring_down_left == face);
+    if (s.rang) try t.expect(b.ring_down and b.ring_down_left == sim.Worn.face_down_ticks);
     if (!s.rang and b.ring_slot == .ring) {
         try t.expect(b.ring_down == (a.ring_down and a.ring_down_left > 1));
     }
@@ -221,11 +224,27 @@ fn pinned(k: Key) [64]Key {
     var out: [64]Key = @splat(k);
     for (&out, 0..) |*o, bits| {
         o.left = twin(u16, k.left, most, bits & 1 != 0);
-        o.spared = twin(u8, k.spared, SlowSoul.spared_ticks, bits & 2 != 0);
-        o.soul_down_left = twin(u16, k.soul_down_left, face, bits & 4 != 0);
-        o.home_down_left = twin(u16, k.home_down_left, face, bits & 8 != 0);
-        o.ring_down_left = twin(u16, k.ring_down_left, face, bits & 32 != 0);
-        if (k.since > 0 and k.since < window - 1) o.since = if (bits & 16 != 0) window - 1 else 0;
+        o.spared = twin(u8, k.spared, sim.SlowSoul.spared_ticks, bits & 2 != 0);
+        o.soul_down_left = twin(
+            u16,
+            k.soul_down_left,
+            sim.Worn.face_down_ticks,
+            bits & 4 != 0,
+        );
+        o.home_down_left = twin(
+            u16,
+            k.home_down_left,
+            sim.Worn.face_down_ticks,
+            bits & 8 != 0,
+        );
+        o.ring_down_left = twin(
+            u16,
+            k.ring_down_left,
+            sim.Worn.face_down_ticks,
+            bits & 32 != 0,
+        );
+        if (k.since > 0 and k.since < sim.Homesick.window_ticks -
+            1) o.since = if (bits & 16 != 0) sim.Homesick.window_ticks - 1 else 0;
     }
     return out;
 }
@@ -257,7 +276,12 @@ test "worn cards: every reachable state of the trigger cards; one use each, alwa
         }
     }
     std.debug.print("cards walk: {d} states, {d} transitions\n", .{ seen.count(), transitions });
-    const bound = @max(most, SlowSoul.spared_ticks, face, window) + 1;
+    const bound = @max(
+        most,
+        sim.SlowSoul.spared_ticks,
+        sim.Worn.face_down_ticks,
+        sim.Homesick.window_ticks,
+    ) + 1;
     var it = seen.keyIterator();
     while (it.next()) |k| {
         var w = world_of(k.*);
@@ -266,7 +290,7 @@ test "worn cards: every reachable state of the trigger cards; one use each, alwa
             const s = key_of(w);
             const busy = s.left > 0 or s.spared > 0 or s.soul_down or s.home_down or
                 s.ring_down or s.soul_down_left > 0 or s.home_down_left > 0 or
-                s.ring_down_left > 0 or s.pending or s.since < window;
+                s.ring_down_left > 0 or s.pending or s.since < sim.Homesick.window_ticks;
             if (!busy) break;
             try t.expect(n <= bound);
             _ = apply(&w, .none);

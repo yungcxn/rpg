@@ -1,10 +1,10 @@
 //! the mobs' specialties over the mob table: lawn, roll, fetch, turn and tripod legs
 
 const grid = @import("../../world/overworld/grid.zig");
-const vecmath = @import("engine").vecmath;
 const types = @import("types.zig");
-const rows = @import("kinds.zig");
+const kinds = @import("kinds.zig");
 const Knock = @import("Roll.zig");
+const engine = @import("engine");
 
 pub const push_fade = 0.82;
 pub const home_margin = 6;
@@ -28,24 +28,24 @@ pub fn home_middle(r: anytype, i: usize) @Vector(2, f32) {
 
 pub fn outside(r: anytype, i: usize) bool {
     const ring = lawn(r, i);
-    return vecmath.distance(r.middle(i), ring.center) > ring.radius;
+    return engine.vecmath.distance(r.middle(i), ring.center) > ring.radius;
 }
 
 pub fn lawn_blocks(r: anytype, i: usize, v: @Vector(2, f32)) bool {
     const ring = lawn(r, i);
     const m = r.middle(i);
-    const next = vecmath.distance(m + v, ring.center);
-    return next > ring.radius and next > vecmath.distance(m, ring.center);
+    const next = engine.vecmath.distance(m + v, ring.center);
+    return next > ring.radius and next > engine.vecmath.distance(m, ring.center);
 }
 
-pub fn brake(r: anytype, i: usize, l: rows.Lawn) types.Event {
+pub fn brake(r: anytype, i: usize, l: kinds.Lawn) types.Event {
     r.state[i] = .open;
     r.timer[i] = l.brake;
     r.aim[i] = .{ 0, 0 };
     return .brake;
 }
 
-pub fn knocked_out(r: anytype, i: usize, l: rows.Lawn) ?types.Event {
+pub fn knocked_out(r: anytype, i: usize, l: kinds.Lawn) ?types.Event {
     if (!outside(r, i)) return null;
     r.state[i] = .blind;
     r.timer[i] = l.blind;
@@ -53,9 +53,9 @@ pub fn knocked_out(r: anytype, i: usize, l: rows.Lawn) ?types.Event {
     return .blind;
 }
 
-pub fn blind(r: anytype, i: usize, l: rows.Lawn, solid: *const grid.Solid) void {
+pub fn blind(r: anytype, i: usize, l: kinds.Lawn, solid: *const grid.Tiles.Solid) void {
     r.move(i, r.aim[i], solid);
-    r.aim[i] = vecmath.scale(r.aim[i], push_fade);
+    r.aim[i] = engine.vecmath.scale(r.aim[i], push_fade);
     if (r.timer[i] % l.turn_ticks == 0) r.face[i] = .{ -r.face[i][1], r.face[i][0] };
     if (r.timer[i] == 0) r.state[i] = .patrol;
 }
@@ -64,7 +64,7 @@ pub fn homecoming(r: anytype, i: usize) void {
     if (r.herd.is_stray(i) and !outside(r, i)) r.herd.set_stray(i, false);
 }
 
-pub fn fetch_start(r: anytype, i: usize, d: rows.Shed, stray: usize) types.Event {
+pub fn fetch_start(r: anytype, i: usize, d: kinds.Shed, stray: usize) types.Event {
     r.herd.release_others(i, stray);
     r.state[i] = .fetch;
     r.timer[i] = d.ticks;
@@ -75,8 +75,8 @@ pub fn fetch_start(r: anytype, i: usize, d: rows.Shed, stray: usize) types.Event
 pub fn fetching(
     r: anytype,
     i: usize,
-    d: rows.Shed,
-    solid: *const grid.Solid,
+    d: kinds.Shed,
+    solid: *const grid.Tiles.Solid,
 ) ?types.Event {
     const stray = r.herd.nearest_stray(r, i) orelse {
         r.state[i] = .chase;
@@ -84,14 +84,14 @@ pub fn fetching(
     };
     const m = r.middle(i);
     const sm = r.middle(stray);
-    r.face[i] = vecmath.unit(sm - m);
-    if (vecmath.distance(m, sm) > d.reach) {
+    r.face[i] = engine.vecmath.unit(sm - m);
+    if (engine.vecmath.distance(m, sm) > d.reach) {
         if (r.timer[i] == 0) {
             r.herd.release(stray);
             r.state[i] = .chase;
             return null;
         }
-        r.move(i, vecmath.scale(r.face[i], d.speed), solid);
+        r.move(i, engine.vecmath.scale(r.face[i], d.speed), solid);
         return null;
     }
     const ring = lawn(r, stray);
@@ -99,11 +99,11 @@ pub fn fetching(
     _ = r.hit(stray, m, d.stray_harm, 0);
     if (r.alive(stray)) {
         r.herd.set_stray(stray, false);
-        const over = vecmath.distance(sm, ring.center) - ring.radius + home_margin;
+        const over = engine.vecmath.distance(sm, ring.center) - ring.radius + home_margin;
         const run = r.row(stray).run;
         r.state[stray] = .patrol;
         r.timer[stray] = 0;
-        r.aim[stray] = vecmath.unit(ring.center - sm);
+        r.aim[stray] = engine.vecmath.unit(ring.center - sm);
         r.herd.drive(stray, @intFromFloat(@min(255, @ceil(@max(over, 0) / run))));
     }
     if (r.hit(i, sm, d.self_harm, 0) != .down) {
@@ -120,19 +120,19 @@ pub fn gap_ahead(
     axis: usize,
     sign: f32,
     speed: i32,
-    solid: *const grid.Solid,
+    solid: *const grid.Tiles.Solid,
 ) i32 {
     const base = r.base_of(i);
     var reach = speed;
     while (reach > 0) : (reach -= 1) {
         var b = base;
         b[axis] += sign * @as(f32, @floatFromInt(reach));
-        if (grid.first_solid_in(solid, b) == null) return reach;
+        if (grid.Tiles.first_solid_in(solid, b) == null) return reach;
     }
     return 0;
 }
 
-pub fn roll_start(r: anytype, i: usize, f: rows.Freewheel, away: @Vector(2, f32)) void {
+pub fn roll_start(r: anytype, i: usize, f: kinds.Freewheel, away: @Vector(2, f32)) void {
     const axis: usize = if (@abs(away[0]) >= @abs(away[1])) 0 else 1;
     const ahead: [2]f32 = away;
     var dir = [2]f32{ 0, 0 };
@@ -145,9 +145,9 @@ pub fn roll_start(r: anytype, i: usize, f: rows.Freewheel, away: @Vector(2, f32)
 pub fn rolling(
     r: anytype,
     i: usize,
-    f: rows.Freewheel,
+    f: kinds.Freewheel,
     recover: u16,
-    solid: *const grid.Solid,
+    solid: *const grid.Tiles.Solid,
 ) ?types.Event {
     const aim: [2]f32 = r.aim[i];
     const axis: usize = if (aim[0] != 0) 0 else 1;
@@ -159,7 +159,7 @@ pub fn rolling(
     r.walked[i] = s.moved > 0;
     const m = r.middle(i);
     for (0..r.n) |j| {
-        if (j == i or !r.alive(j) or !vecmath.overlaps(r.body_of(i), r.body_of(j))) continue;
+        if (j == i or !r.alive(j) or !engine.vecmath.overlaps(r.body_of(i), r.body_of(j))) continue;
         r.bump[i] = @intCast(j);
         _ = r.hit(j, m, f.slam_harm, f.slam_poise);
         return stop(r, i, f, m, f.stun, .bump);
@@ -176,7 +176,7 @@ pub fn rolling(
 fn stop(
     r: anytype,
     i: usize,
-    f: rows.Freewheel,
+    f: kinds.Freewheel,
     m: @Vector(2, f32),
     ticks: u16,
     e: types.Event,
@@ -203,8 +203,8 @@ pub fn side_of(away: @Vector(2, f32), face: @Vector(2, f32), limit: f32) bool {
 pub fn turnabout(
     r: anytype,
     i: usize,
-    t: rows.Turnabout,
-    b: rows.Blast,
+    t: kinds.Turnabout,
+    b: kinds.Blast,
     away: @Vector(2, f32),
 ) bool {
     if (r.state[i] != .brace and r.state[i] != .hiss) return false;
@@ -224,8 +224,8 @@ pub fn turnabout(
 pub fn footing(
     r: anytype,
     i: usize,
-    f: rows.Footing,
-    c: *const rows.KindRow,
+    f: kinds.Footing,
+    c: *const kinds.KindRow,
     away: @Vector(2, f32),
 ) ?types.Hit {
     if (!r.walked[i]) return null;
@@ -239,7 +239,7 @@ pub fn footing(
     r.timer[i] = c.flip;
     r.poise[i] = c.poise;
     r.poise_rest[i] = 0;
-    r.aim[i] = vecmath.scale(away, 1.8);
+    r.aim[i] = engine.vecmath.scale(away, 1.8);
     r.drop_count(i);
     return .toppled;
 }

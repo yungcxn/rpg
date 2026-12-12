@@ -4,10 +4,6 @@ const std = @import("std");
 const grid = @import("grid.zig");
 const Builder = @import("Builder.zig");
 
-const w = grid.w;
-const h = grid.h;
-const forest_band = grid.forest_band;
-const Kind = Builder.Kind;
 const bake = @import("bake.zig");
 const art_ground = @import("../../art/ground.zig");
 
@@ -16,8 +12,8 @@ pub fn way(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32) void {
     while (y <= y1) : (y += 1) {
         var x = x0;
         while (x <= x1) : (x += 1) {
-            const band = x < forest_band or y < forest_band or
-                x >= w - forest_band or y >= h - forest_band;
+            const band = x < grid.forest_band or y < grid.forest_band or
+                x >= grid.w - grid.forest_band or y >= grid.h - grid.forest_band;
             if (!band) b.require_free(x, y);
             b.kind[@intCast(y)][@intCast(x)] = .path;
         }
@@ -25,8 +21,8 @@ pub fn way(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32) void {
 }
 
 pub fn road_at(b: *const Builder, x: i32, y: i32) bool {
-    const cx: usize = @intCast(std.math.clamp(x, 0, w - 1));
-    const cy: usize = @intCast(std.math.clamp(y, 0, h - 1));
+    const cx: usize = @intCast(std.math.clamp(x, 0, grid.w - 1));
+    const cy: usize = @intCast(std.math.clamp(y, 0, grid.h - 1));
     return b.kind[cy][cx] == .path;
 }
 
@@ -49,7 +45,7 @@ pub fn run(b: *const Builder, x: i32, y: i32, dx: i32, dy: i32) i32 {
     var n: i32 = 0;
     var cx = x + dx;
     var cy = y + dy;
-    while (cx >= 0 and cy >= 0 and cx < w and cy < h and road_at(b, cx, cy)) : ({
+    while (cx >= 0 and cy >= 0 and cx < grid.w and cy < grid.h and road_at(b, cx, cy)) : ({
         cx += dx;
         cy += dy;
         n += 1;
@@ -94,15 +90,15 @@ pub fn ground_cell(b: *const Builder, x: i32, y: i32) u32 {
 // the south band's ground: a moss and litter floor under the crowns, its top row the meadow
 // edge, so no meadow grass shows between the trunks
 fn grass_cell(x: i32, y: i32) u32 {
-    const floor_top = h - forest_band;
+    const floor_top = grid.h - grid.forest_band;
     if (y == floor_top - 1) return art_ground.floor_edge;
     if (y < floor_top) return art_ground.grass;
     const pick = bake.hash(@intCast(x), @intCast(y)) % art_ground.floor.len;
     return art_ground.floor[pick];
 }
 
-pub fn is(b: *const Builder, x: i32, y: i32, k: Kind) bool {
-    if (x < 0 or y < 0 or x >= w or y >= h) return false;
+pub fn is(b: *const Builder, x: i32, y: i32, k: Builder.Kind) bool {
+    if (x < 0 or y < 0 or x >= grid.w or y >= grid.h) return false;
     return b.kind[@intCast(y)][@intCast(x)] == k;
 }
 

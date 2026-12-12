@@ -8,6 +8,8 @@ const combat = @import("../../fight/combat.zig");
 const kit = @import("../../audio/kit.zig");
 const Game = @import("../../Game.zig");
 const engine = @import("engine");
+const game_sound = @import("../sound.zig");
+const player_look = @import("../../player/look.zig");
 const step_pan = 6;
 const foot_b_pitch = 6;
 const turn_gain = 170;
@@ -33,14 +35,14 @@ pub fn step_sound(self: *Game, foot: u1, scale: u8) void {
     const t = self.tile_under_feet();
     const wet = self.vitals.wetness > wet_ground;
     const g = kit.ground_of(self.overworld.surface[t], wet, self.overworld.shallow[t]);
-    const c = self.kit().step.get(g);
+    const c = game_sound.sound_kit(self).step.get(g);
     const off: i16 = wander(self, step_wander);
     const pan = body_pan(self, if (foot == 0) -step_pan else step_pan);
     const pitch: i8 = @intCast(std.math.clamp(c.pitch + off, -127, 127));
-    const gain: u8 = @intCast(@as(u16, c.gain) * scale / sfx.full);
-    if (gain > 0) self.put(c.own orelse kit.steps.get(g)[foot], gain, pan, pitch);
+    const gain: u8 = @intCast(@as(u16, c.gain) * scale / engine.Mixer.full);
+    if (gain > 0) game_sound.put(self, c.own orelse kit.steps.get(g)[foot], gain, pan, pitch);
     const low = @as(i16, foot) * foot_b_pitch;
-    if (c.layer) |l| self.put(l, scale, pan, @intCast(off - low));
+    if (c.layer) |l| game_sound.put(self, l, scale, pan, @intCast(off - low));
 }
 
 pub fn body_pan(self: *const Game, p: i8) i8 {
@@ -58,15 +60,21 @@ pub fn wander(self: *const Game, comptime most: u8) i8 {
 
 pub fn charge_growl(self: *Game) void {
     const p = &self.player;
-    const growl = self.kit().growl orelse return;
+    const growl = game_sound.sound_kit(self).growl orelse return;
     if (p.mode != .attack or p.move != .charge) return;
     const held = p.mode_ticks - combat.spec(p.fighter(), p.charge_from).windup;
     if (held % growl_every != 0) return;
-    self.put(growl, growl_gain, 0, @intCast(@min(held / growl_every * growl_rise, growl_top)));
+    game_sound.put(
+        self,
+        growl,
+        growl_gain,
+        0,
+        @intCast(@min(held / growl_every * growl_rise, growl_top)),
+    );
 }
 
 pub fn breathe(self: *Game, ran: u16) void {
-    const k = self.kit();
+    const k = game_sound.sound_kit(self);
     if (self.player.mode != .idle) {
         self.vitals.winded = 0;
         return;
@@ -74,7 +82,7 @@ pub fn breathe(self: *Game, ran: u16) void {
     if (k.pants and ran >= winded_after) self.vitals.winded = winded_ticks;
     if (self.vitals.winded > 0) {
         self.vitals.winded -= 1;
-        if (self.vitals.winded % pant_every == 0) self.cue(.tired, k.tired, 0);
+        if (self.vitals.winded % pant_every == 0) game_sound.cue(self, .tired, k.tired, 0);
         return;
     }
     const t = self.player.mode_ticks;
@@ -82,30 +90,36 @@ pub fn breathe(self: *Game, ran: u16) void {
     if (t == 0 or t % per != 0) return;
     const out = t / per % 2 == 1;
     if (!out and std.hash.int(self.tick) % idle_growl_odds == 0) if (k.growl) |g|
-        return self.put(g, idle_growl_gain, 0, idle_growl_pitch);
-    if (k.breath[@intFromBool(out)]) |b| self.put(b, sfx.full, 0, 0);
+        return game_sound.put(self, g, idle_growl_gain, 0, idle_growl_pitch);
+    if (k.breath[@intFromBool(out)]) |b| game_sound.put(self, b, engine.Mixer.full, 0, 0);
 }
 
 pub fn footfalls(self: *Game, frame: u32, strode: bool, was_facing: engine.Strip.Dir) void {
-    const k = self.kit();
+    const k = game_sound.sound_kit(self);
     const moving = self.player.mode == .walk or self.player.mode == .run;
-    const now = self.player.frame();
+    const now = player_look.frame(&self.player);
     const contacts = self.player.shape().look.steps;
     // a striding move's frame 0 is its stance, the run's frames follow it (Reach's run)
-    const striding = self.player.mode == .attack and self.player.pose().strides;
+    const striding = self.player.mode == .attack and player_look.pose(&self.player).strides;
     const stride = if (striding) now -% 1 else now;
     const footfall = ((moving and strode) or striding) and now != frame and
         (stride == contacts[0] or stride == contacts[1]);
     const quiet = self.tick -% self.stepped_at >= step_quiet;
     if (!footfall and quiet and moving and strode and self.player.dir != was_facing) {
         step_sound(self, self.foot_next, turn_gain);
-        if (k.pivot) |p| self.put(p, pivot_gain, body_pan(self, 0), wander(self, step_wander));
+        if (k.pivot) |p| game_sound.put(
+            self,
+            p,
+            pivot_gain,
+            body_pan(self, 0),
+            wander(self, step_wander),
+        );
     }
     if (!footfall and quiet and strode and !moving and self.player.mode == .idle)
         step_sound(self, self.foot_next, settle_gain);
     if (footfall) {
         const second = stride == contacts[1];
-        step_sound(self, @intFromBool(second), sfx.full);
+        step_sound(self, @intFromBool(second), engine.Mixer.full);
         const pl = &self.player;
         const foot = Particles.dust_at(pl.feet(), pl.feet_middle(), pl.dir, second);
         const back = self.player.dir.angle() + std.math.pi;

@@ -2,11 +2,11 @@
 
 const std = @import("std");
 const png = @import("png");
-const image_file = @import("image").file;
-const cli = @import("art").cli;
 const Ctx = @import("Ctx.zig");
 const args = @import("args.zig");
 const shell = @import("../shell.zig");
+const image = @import("image");
+const art = @import("art");
 
 // FIXME: a second before | after picture maker beside ../pair.zig (same bg colour, its own zoom
 // and gap): spots become a pair layout, or both share the picture code
@@ -51,7 +51,7 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8, asset: []const u8) ![]Spo
         const name = it.next() orelse return error.Spot;
         const strip = it.next() orelse return error.Spot;
         const cw, const ch = try shell.size(usize, it.next() orelse return error.Spot);
-        const frame = try cli.number(usize, it.next() orelse return error.Spot);
+        const frame = try art.cli.number(usize, it.next() orelse return error.Spot);
         const v = try args.comma_rect(usize, it.next() orelse return error.Spot);
         const date = it.next() orelse return error.Spot;
         try list.append(gpa, .{
@@ -105,14 +105,14 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
         const after = try strip_png(ctx, words[2], s.strip);
         const img = try side_by_side(ctx.arena, before, after, s);
         const file = try std.fmt.allocPrint(ctx.arena, "{s}/{s}.png", .{ words[3], s.name });
-        try image_file.write_png(ctx.io, ctx.arena, file, img);
+        try image.file.write_png(ctx.io, ctx.arena, file, img);
         try out.print("{s} ({s}) {s}: \"{s}\"\n", .{ file, s.strip, s.date, s.words });
     }
 }
 
 fn strip_png(ctx: *Ctx, dir: []const u8, name: []const u8) !png.Rgba {
     const path = try std.fmt.allocPrint(ctx.arena, "{s}/{s}.png", .{ dir, name });
-    return image_file.read_png(ctx.io, ctx.arena, path);
+    return image.file.read_png(ctx.io, ctx.arena, path);
 }
 
 test "a spot line is parsed with the user's words, a crop outside the cell fails" {

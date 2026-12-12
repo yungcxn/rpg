@@ -3,10 +3,10 @@
 const std = @import("std");
 const png = @import("png");
 const font = @import("font.zig");
-const Grid = @import("art").Grid;
-const image_file = @import("image").file;
 const Sheet = @import("Sheet.zig");
 const args = @import("args.zig");
+const art = @import("art");
+const image = @import("image");
 
 const Ctx = @This();
 
@@ -17,12 +17,12 @@ img: ?png.Rgba = null,
 sheet_path: []const u8 = Sheet.sheet_path,
 
 pub fn sheet(ctx: *Ctx) !png.Rgba {
-    if (ctx.img == null) ctx.img = try image_file.read_png(ctx.io, ctx.arena, ctx.sheet_path);
+    if (ctx.img == null) ctx.img = try image.file.read_png(ctx.io, ctx.arena, ctx.sheet_path);
     return ctx.img.?;
 }
 
 pub fn save_sheet(ctx: *Ctx) !void {
-    try image_file.write_png(ctx.io, ctx.arena, ctx.sheet_path, try ctx.sheet());
+    try image.file.write_png(ctx.io, ctx.arena, ctx.sheet_path, try ctx.sheet());
 }
 
 pub const Argv = struct { sheet_path: ?[]const u8, rest: []const []const u8 };
@@ -64,14 +64,14 @@ test "save_sheet writes the chosen sheet, the real one is never touched" {
     var ctx: Ctx = .{ .io = io, .arena = gpa, .environ = &environ, .sheet_path = path };
     ctx.img = .{ .w = 1, .h = 1, .px = px };
     try ctx.save_sheet();
-    const back = try image_file.read_png(io, gpa, path);
+    const back = try image.file.read_png(io, gpa, path);
     try std.testing.expectEqualSlices(u8, px, back.px);
 }
 
-pub fn grid_file(ctx: Ctx, path: []const u8) !Grid {
+pub fn grid_file(ctx: Ctx, path: []const u8) !art.Grid {
     const text = try std.Io.Dir.cwd().readFileAlloc(ctx.io, path, ctx.arena, .unlimited);
     var line: usize = 0;
-    return Grid.parse(ctx.arena, text, &line) catch |err| {
+    return art.Grid.parse(ctx.arena, text, &line) catch |err| {
         std.log.err("{s} line {d}: {s}", .{ path, line, @errorName(err) });
         return err;
     };
@@ -82,7 +82,7 @@ pub fn font_file(ctx: Ctx, path: []const u8) !font.Font {
     return font.parse(ctx.arena, text);
 }
 
-pub fn area(ctx: *Ctx, words: []const []const u8, rest: *[]const []const u8) !Grid {
+pub fn area(ctx: *Ctx, words: []const []const u8, rest: *[]const []const u8) !art.Grid {
     if (words.len == 0) return error.Usage;
     _ = std.fmt.parseInt(usize, words[0], 10) catch {
         rest.* = words[1..];

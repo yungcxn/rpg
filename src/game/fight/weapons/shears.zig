@@ -2,8 +2,6 @@
 // kb/design/weapons.txt Shears moves
 
 const combat = @import("../combat.zig");
-const Class = combat.Class;
-const Move = combat.Move;
 
 // ticks into a snip's active part the off hand's blade cuts again
 pub const second_cut = 4;
@@ -18,7 +16,7 @@ pub const run_past = 4.0;
 pub const run_most = 112.0;
 
 // the lights that cut twice, one blade then the other
-pub fn snips(m: Move) bool {
+pub fn snips(m: combat.Move) bool {
     return switch (m) {
         .light1, .light2, .light3, .roll_attack => true,
         else => false,
@@ -29,7 +27,7 @@ pub fn snips(m: Move) bool {
 // an X; the heavy spreads them wide and snaps them shut, gripping what it caught, the second
 // heavy snaps again; the charged heavy runs through the mob in front and turns round
 // behind it
-pub const class: Class = .{ .lights = 4 };
+pub const class: combat.Class = .{ .lights = 4 };
 pub const moves = .{
     .light1 = .{
         .windup = 4,
@@ -131,7 +129,7 @@ pub const moves = .{
 
 test "every snip's second blade cuts inside its active part, after the first" {
     const std = @import("std");
-    for (std.enums.values(Move)) |m| {
+    for (std.enums.values(combat.Move)) |m| {
         if (snips(m)) try std.testing.expect(combat.spec(.shears, m).active > second_cut);
     }
 }

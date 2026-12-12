@@ -1,7 +1,7 @@
 //! Wren, the relic: quick and light, more against mobs
 
 const combat = @import("../combat.zig");
-const moves_of = combat.moves_of;
+const branch_moves = @import("../branch_moves.zig");
 
 // the relic: quick, light and short to recover, little damage and poise (heavies 3, charged
 // 6) but more against mobs (`mob_bonus`), it glows; a chain of four: swing, backhand,
@@ -104,9 +104,9 @@ pub const moves = .{
     },
     .riposte = .{ .windup = 8, .recover = 18 },
     .parry = .{ .recover = 16 },
-    .late_light = moves_of.wren.late_light,
-    .lunge = moves_of.wren.lunge,
-    .back_cut = moves_of.wren.back_cut,
-    .side_cut = moves_of.wren.side_cut,
-    .finisher = moves_of.wren.finisher,
+    .late_light = branch_moves.wren.late_light,
+    .lunge = branch_moves.wren.lunge,
+    .back_cut = branch_moves.wren.back_cut,
+    .side_cut = branch_moves.wren.side_cut,
+    .finisher = branch_moves.wren.finisher,
 };

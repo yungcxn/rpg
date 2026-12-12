@@ -20,16 +20,14 @@ const normals = @import("normals");
 
 const png = @import("png");
 const image = @import("image");
+const art = @import("art");
 
 pub const Error = error{ ColorNotInPalette, SizeMismatch } || png.Error;
 
-pub const tile_px = @import("art").Grid.tile_px;
 const max_height = 3;
 const height_shift = 5;
 pub const elevation_shift = 7;
 pub const max_elevation = 127;
-
-const Rgba = png.Rgba;
 
 pub const Texels = struct {
     w_texels: u32,
@@ -71,7 +69,7 @@ pub fn write(io: std.Io, path: []const u8, t: Texels) !void {
     try w.interface.flush();
 }
 
-pub fn pack_colors(gpa: std.mem.Allocator, img: Rgba) Error!Texels {
+pub fn pack_colors(gpa: std.mem.Allocator, img: png.Rgba) Error!Texels {
     if (img.w % 8 != 0) return error.Unsupported;
     const per = 8;
     const texels = try gpa.alloc(u32, img.w / per * img.h);
@@ -88,19 +86,25 @@ pub fn pack_colors(gpa: std.mem.Allocator, img: Rgba) Error!Texels {
 }
 
 // normals.png and elevation.png cover the drawn rows; rows under them are unpainted
-pub fn pack_material(gpa: std.mem.Allocator, sheet: Rgba, paint: Rgba, lift: Rgba) Error!Texels {
+pub fn pack_material(
+    gpa: std.mem.Allocator,
+    sheet: png.Rgba,
+    paint: png.Rgba,
+    lift: png.Rgba,
+) Error!Texels {
     if (paint.w != sheet.w or paint.h > sheet.h) return error.SizeMismatch;
     if (lift.w != sheet.w or lift.h != paint.h) return error.SizeMismatch;
-    if (sheet.w % tile_px != 0 or sheet.h % tile_px != 0) return error.Unsupported;
+    if (sheet.w % art.Grid.tile_px != 0 or
+        sheet.h % art.Grid.tile_px != 0) return error.Unsupported;
     const per = 2;
     const texels = try gpa.alloc(u32, sheet.w / per * sheet.h);
     @memset(texels, 0);
-    var tile: [tile_px][tile_px]u8 = undefined;
-    for (0..sheet.h / tile_px) |ty| for (0..sheet.w / tile_px) |tx| {
+    var tile: [art.Grid.tile_px][art.Grid.tile_px]u8 = undefined;
+    for (0..sheet.h / art.Grid.tile_px) |ty| for (0..sheet.w / art.Grid.tile_px) |tx| {
         tile_material(sheet, tx, ty, &tile);
-        for (0..tile_px) |y| for (0..tile_px) |x| {
-            const sx = tx * tile_px + x;
-            const sy = ty * tile_px + y;
+        for (0..art.Grid.tile_px) |y| for (0..art.Grid.tile_px) |x| {
+            const sx = tx * art.Grid.tile_px + x;
+            const sy = ty * art.Grid.tile_px + y;
             const drawn = sy < paint.h;
             const m: u32 = (if (drawn) painted(paint.at(sx, sy)) else null) orelse tile[y][x];
             const l = if (drawn) lift.at(sx, sy) else &[4]u8{ 0, 0, 0, 0 };
@@ -127,12 +131,17 @@ fn painted(px: *const [4]u8) ?u8 {
 
 // silhouette bevel of one tile: height is the distance to the nearest clear pixel of the
 // tile (capped), the normal points down that distance slope; opaque tiles are flat ground
-fn tile_material(sheet: Rgba, tx: usize, ty: usize, out: *[tile_px][tile_px]u8) void {
+fn tile_material(
+    sheet: png.Rgba,
+    tx: usize,
+    ty: usize,
+    out: *[art.Grid.tile_px][art.Grid.tile_px]u8,
+) void {
     const far = 255;
-    var d: [tile_px][tile_px]u8 = undefined;
+    var d: [art.Grid.tile_px][art.Grid.tile_px]u8 = undefined;
     var any_clear = false;
-    for (0..tile_px) |y| for (0..tile_px) |x| {
-        const clear = sheet.at(tx * tile_px + x, ty * tile_px + y)[3] == 0;
+    for (0..art.Grid.tile_px) |y| for (0..art.Grid.tile_px) |x| {
+        const clear = sheet.at(tx * art.Grid.tile_px + x, ty * art.Grid.tile_px + y)[3] == 0;
         any_clear = any_clear or clear;
         d[y][x] = if (clear) 0 else far;
     };
@@ -141,45 +150,53 @@ fn tile_material(sheet: Rgba, tx: usize, ty: usize, out: *[tile_px][tile_px]u8) 
         return;
     }
     // chebyshev distance transform, forward then backward pass
-    for (0..tile_px) |y| for (0..tile_px) |x| {
+    for (0..art.Grid.tile_px) |y| for (0..art.Grid.tile_px) |x| {
         var m = d[y][x];
         if (x > 0) m = @min(m, d[y][x - 1] +| 1);
         if (y > 0) {
             m = @min(m, d[y - 1][x] +| 1);
             if (x > 0) m = @min(m, d[y - 1][x - 1] +| 1);
-            if (x + 1 < tile_px) m = @min(m, d[y - 1][x + 1] +| 1);
+            if (x + 1 < art.Grid.tile_px) m = @min(m, d[y - 1][x + 1] +| 1);
         }
         d[y][x] = m;
     };
-    var y: usize = tile_px;
+    var y: usize = art.Grid.tile_px;
     while (y > 0) {
         y -= 1;
-        var x: usize = tile_px;
+        var x: usize = art.Grid.tile_px;
         while (x > 0) {
             x -= 1;
             var m = d[y][x];
-            if (x + 1 < tile_px) m = @min(m, d[y][x + 1] +| 1);
-            if (y + 1 < tile_px) {
+            if (x + 1 < art.Grid.tile_px) m = @min(m, d[y][x + 1] +| 1);
+            if (y + 1 < art.Grid.tile_px) {
                 m = @min(m, d[y + 1][x] +| 1);
-                if (x + 1 < tile_px) m = @min(m, d[y + 1][x + 1] +| 1);
+                if (x + 1 < art.Grid.tile_px) m = @min(m, d[y + 1][x + 1] +| 1);
                 if (x > 0) m = @min(m, d[y + 1][x - 1] +| 1);
             }
             d[y][x] = m;
         }
     }
-    for (0..tile_px) |py| for (0..tile_px) |px| {
+    for (0..art.Grid.tile_px) |py| for (0..art.Grid.tile_px) |px| {
         const h = @min(d[py][px], max_height);
         if (h == 0) {
             out[py][px] = 0;
             continue;
         }
         const capped = struct {
-            fn at(dd: *const [tile_px][tile_px]u8, cx: usize, cy: usize) f32 {
+            fn at(dd: *const [art.Grid.tile_px][art.Grid.tile_px]u8, cx: usize, cy: usize) f32 {
                 return @floatFromInt(@min(dd[cy][cx], max_height));
             }
         };
-        const gx = capped.at(&d, @min(px + 1, tile_px - 1), py) - capped.at(&d, px -| 1, py);
-        const gy = capped.at(&d, px, @min(py + 1, tile_px - 1)) - capped.at(&d, px, py -| 1);
+        const gx = capped.at(
+            &d,
+            @min(px + 1, art.Grid.tile_px - 1),
+            py,
+        ) - capped.at(&d, px -| 1, py);
+        const gy = capped.at(
+            &d,
+            px,
+            @min(py + 1, art.Grid.tile_px - 1),
+        ) - capped.at(&d, px, py -| 1);
         const n = if (h == max_height) normals.flat else normals.index(-gx, -gy, h == 1);
         out[py][px] = @as(u8, @intCast(n)) | @as(u8, h) << height_shift;
     };
@@ -202,15 +219,16 @@ test "material: opaque tiles are flat ground, silhouettes bevel" {
     const t = std.testing;
     const gpa = t.allocator;
     // two tiles side by side: left fully opaque, right an opaque 8x8 square in the middle
-    const w = 2 * tile_px;
-    var px: [w * tile_px * 4]u8 = @splat(0);
-    for (0..tile_px) |y| for (0..w) |x| {
-        const in_square = x >= tile_px + 4 and x < tile_px + 12 and y >= 4 and y < 12;
-        if (x < tile_px or in_square) px[(y * w + x) * 4 + 3] = 255;
+    const w = 2 * art.Grid.tile_px;
+    var px: [w * art.Grid.tile_px * 4]u8 = @splat(0);
+    for (0..art.Grid.tile_px) |y| for (0..w) |x| {
+        const in_square = x >= art.Grid.tile_px + 4 and x < art.Grid.tile_px + 12 and y >= 4 and
+            y < 12;
+        if (x < art.Grid.tile_px or in_square) px[(y * w + x) * 4 + 3] = 255;
     };
-    var none: [w * tile_px * 4]u8 = @splat(0);
-    const sheet: Rgba = .{ .w = w, .h = tile_px, .px = &px };
-    const flat: Rgba = .{ .w = w, .h = tile_px, .px = &none };
+    var none: [w * art.Grid.tile_px * 4]u8 = @splat(0);
+    const sheet: png.Rgba = .{ .w = w, .h = art.Grid.tile_px, .px = &px };
+    const flat: png.Rgba = .{ .w = w, .h = art.Grid.tile_px, .px = &none };
     const m = try pack_material(gpa, sheet, flat, flat);
     defer gpa.free(m.texels);
     const at = struct {
@@ -220,30 +238,35 @@ test "material: opaque tiles are flat ground, silhouettes bevel" {
     }.f;
     try t.expectEqual(@as(u8, 0), at(m.texels, 5, 5));
     // square edge: height 1, steep, facing left
-    const left_edge = at(m.texels, tile_px + 4, 8);
+    const left_edge = at(m.texels, art.Grid.tile_px + 4, 8);
     try t.expectEqual(@as(u8, 1), left_edge >> height_shift);
     try t.expectEqual(@as(u8, @intCast(normals.index(-1, 0, true))), left_edge & 31);
     // square middle: height 3 plateau, flat
-    try t.expectEqual(@as(u8, 3 << height_shift), at(m.texels, tile_px + 8, 8));
+    try t.expectEqual(@as(u8, 3 << height_shift), at(m.texels, art.Grid.tile_px + 8, 8));
     // clear pixels stay 0
-    try t.expectEqual(@as(u8, 0), at(m.texels, tile_px + 1, 1));
+    try t.expectEqual(@as(u8, 0), at(m.texels, art.Grid.tile_px + 1, 1));
 
     // a painted pixel overrides: normal pointing right, full height
-    var paint: [w * tile_px * 4]u8 = @splat(0);
-    const p = (8 * w + tile_px + 8) * 4;
+    var paint: [w * art.Grid.tile_px * 4]u8 = @splat(0);
+    const p = (8 * w + art.Grid.tile_px + 8) * 4;
     paint[p..][0..4].* = .{ 255, 128, 128, 255 };
-    const m2 = try pack_material(gpa, sheet, .{ .w = w, .h = tile_px, .px = &paint }, flat);
+    const m2 = try pack_material(
+        gpa,
+        sheet,
+        .{ .w = w, .h = art.Grid.tile_px, .px = &paint },
+        flat,
+    );
     defer gpa.free(m2.texels);
-    const v = at(m2.texels, tile_px + 8, 8);
+    const v = at(m2.texels, art.Grid.tile_px + 8, 8);
     try t.expectEqual(@as(u8, 3), v >> height_shift & 3);
     try t.expect(normals.vector(v & 31)[0] > 0.4);
 
     // elevation: the red of an opaque elevation pixel, clamped, in the top bits
-    var lift: [w * tile_px * 4]u8 = @splat(0);
+    var lift: [w * art.Grid.tile_px * 4]u8 = @splat(0);
     lift[(3 * w + 5) * 4 ..][0..4].* = .{ 40, 0, 0, 255 };
     lift[(3 * w + 6) * 4 ..][0..4].* = .{ 200, 0, 0, 255 };
     lift[(3 * w + 7) * 4 ..][0..4].* = .{ 90, 0, 0, 0 };
-    const m3 = try pack_material(gpa, sheet, flat, .{ .w = w, .h = tile_px, .px = &lift });
+    const m3 = try pack_material(gpa, sheet, flat, .{ .w = w, .h = art.Grid.tile_px, .px = &lift });
     defer gpa.free(m3.texels);
     const word = struct {
         fn f(tx: []const u32, x: usize, y: usize) u32 {
@@ -258,15 +281,15 @@ test "material: opaque tiles are flat ground, silhouettes bevel" {
 test "the pack's rows under the painted maps get the computed bevel and no elevation" {
     const t = std.testing;
     const gpa = t.allocator;
-    var sheet_px: [2 * tile_px * tile_px * 4]u8 = @splat(0);
-    sheet_px[((tile_px + 8) * tile_px + 8) * 4 ..][0..4].* = .{ 0, 0, 0, 255 };
-    var paint_px: [tile_px * tile_px * 4]u8 = @splat(255);
-    const sheet: Rgba = .{ .w = tile_px, .h = 2 * tile_px, .px = &sheet_px };
-    const paint: Rgba = .{ .w = tile_px, .h = tile_px, .px = &paint_px };
+    var sheet_px: [2 * art.Grid.tile_px * art.Grid.tile_px * 4]u8 = @splat(0);
+    sheet_px[((art.Grid.tile_px + 8) * art.Grid.tile_px + 8) * 4 ..][0..4].* = .{ 0, 0, 0, 255 };
+    var paint_px: [art.Grid.tile_px * art.Grid.tile_px * 4]u8 = @splat(255);
+    const sheet: png.Rgba = .{ .w = art.Grid.tile_px, .h = 2 * art.Grid.tile_px, .px = &sheet_px };
+    const paint: png.Rgba = .{ .w = art.Grid.tile_px, .h = art.Grid.tile_px, .px = &paint_px };
     const m = try pack_material(gpa, sheet, paint, paint);
     defer gpa.free(m.texels);
-    const at = tile_px + 8;
-    const word = m.texels[at * (tile_px / 2) + 4] & 0xffff;
+    const at = art.Grid.tile_px + 8;
+    const word = m.texels[at * (art.Grid.tile_px / 2) + 4] & 0xffff;
     try t.expectEqual(@as(u32, 0), word >> elevation_shift);
     try t.expectEqual(@as(u32, 1), word >> height_shift & 3);
 }

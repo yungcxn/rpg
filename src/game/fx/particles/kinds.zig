@@ -9,9 +9,6 @@ const art_fx = @import("../../art/fx.zig");
 const art_props = @import("../../art/props.zig");
 const engine = @import("engine");
 
-const Color = palette.Color;
-const Shape = particles.Shape;
-
 pub const Kind = enum(u8) {
     dust,
     grain,
@@ -53,9 +50,9 @@ pub const Kind = enum(u8) {
 };
 
 // a palette color and a shape in one byte
-pub const Step = packed struct(u8) { color: Color, shape: Shape };
+pub const Step = packed struct(u8) { color: palette.Color, shape: particles.Shape };
 
-pub fn look(color: Color, shape: Shape) Step {
+pub fn look(color: palette.Color, shape: particles.Shape) Step {
     return .{ .color = color, .shape = shape };
 }
 
@@ -87,7 +84,7 @@ pub const Spec = struct {
 
 // a leaf off a crown: it lies a while where it lands, then shrinks away, a darker speck
 // last (its life outlasts a fall from the crown)
-fn leaf(comptime color: Color) Spec {
+fn leaf(comptime color: palette.Color) Spec {
     const darker = palette.ramps[@backingInt(color)].down;
     const lying: [12]Step = @splat(look(color, .leaf));
     const steps = lying ++ [_]Step{

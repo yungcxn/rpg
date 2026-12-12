@@ -5,7 +5,7 @@
 const std = @import("std");
 const palette = @import("palette");
 
-pub const Grid = @import("Grid.zig");
+const Grid = @import("Grid.zig");
 
 fn solid(grid: Grid, x: isize, y: isize) bool {
     if (x < 0 or y < 0 or x >= grid.w or y >= grid.h) return false;

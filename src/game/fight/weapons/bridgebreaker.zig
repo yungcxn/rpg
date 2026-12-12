@@ -1,7 +1,7 @@
 //! Bridgebreaker: slow and wide, hits hard and breaks bars
 
 const combat = @import("../combat.zig");
-const moves_of = combat.moves_of;
+const branch_moves = @import("../branch_moves.zig");
 
 // slow and wide, hits hard and breaks bars (lights 2 poise, heavies 6, charged 12), armored
 // while the blade comes; a chain of two: a sweep, then the backhand finisher
@@ -98,7 +98,7 @@ pub const moves = .{
     },
     .riposte = .{ .windup = 14, .active = 7, .recover = 24, .reach = 24 },
     .parry = .{ .windup = 2, .recover = 22 },
-    .late_heavy = moves_of.bridgebreaker.late_heavy,
-    .lunge = moves_of.bridgebreaker.lunge,
-    .finisher = moves_of.bridgebreaker.finisher,
+    .late_heavy = branch_moves.bridgebreaker.late_heavy,
+    .lunge = branch_moves.bridgebreaker.lunge,
+    .finisher = branch_moves.bridgebreaker.finisher,
 };

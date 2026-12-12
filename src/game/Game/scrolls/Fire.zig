@@ -35,7 +35,7 @@ const circle_again = 40;
 pub const Circle = struct {
     on: bool = false,
     turn: u16 = 0,
-    caught: [Mobs.max]u32 = @splat(0),
+    caught: [mob_types.max]u32 = @splat(0),
 };
 
 /// the attack key: two small fireballs out of the hands in a narrow V the way the player faces
@@ -74,8 +74,8 @@ pub fn blast(game: *Game, ground: @Vector(2, f32), damage: u8) void {
     game.parts.burst(.ember, ground, 2, bomb_embers, 1.2, 1.2);
     game.parts.burst(.spark, ground, 2, 12, 2.0, 1.6);
     game.parts.burst(.clod, ground, 1, 8, 1.6, 1.4);
-    Game.Clouds.puff(game, .smoke, ground, Game.Clouds.arc_smoke * 3);
-    game.play_at(.inferno_blast, ground[0]);
+    Clouds.puff(game, .smoke, ground, Clouds.arc_smoke * 3);
+    game_sound.play_at(game, .inferno_blast, ground[0]);
     game.shake = @max(game.shake, Game.leap_shake_charged + 3);
     game.impact = Hits.impact_ticks;
     ignite_all(game, Hits.burst_at(game, ground, bomb_radius, damage, poise), bomb_stacks);
@@ -94,7 +94,7 @@ pub fn ignite(game: *Game, i: usize, stacks: u3) void {
     if (!game.statuses.inflict(i, .burn, most, stacks)) return;
     const m = game.mobs.middle(i);
     game.parts.burst(.flame, m, 4, 6, 0.8, 1.2);
-    game.play_at(.ignite, m[0]);
+    game_sound.play_at(game, .ignite, m[0]);
 }
 
 /// the heavy: the fire circle lit, or put out
@@ -102,7 +102,7 @@ pub fn toggle(game: *Game) void {
     const c = &game.fire_circle;
     c.on = !c.on;
     const mid = game.player.feet_middle();
-    game.play_at(if (c.on) .circle_on else .circle_off, mid[0]);
+    game_sound.play_at(game, if (c.on) .circle_on else .circle_off, mid[0]);
     game.parts.burst(.flame, mid, 2, if (c.on) 10 else 5, 1.4, 0.8);
 }
 
@@ -142,7 +142,7 @@ pub fn step(game: *Game, _: ?[4]f32) void {
     }
     game.vitals.mana -= draw;
     c.turn = (c.turn + 1) % circle_turn;
-    if (game.tick % 20 == 0) game.play_at(.circle_burn, game.player.feet_middle()[0]);
+    if (game.tick % 20 == 0) game_sound.play_at(game, .circle_burn, game.player.feet_middle()[0]);
     const mid = game.player.feet_middle();
     if (game.tick % 4 == 0) {
         const f = flames(game)[game.tick / 4 % circle_flames];
@@ -177,7 +177,7 @@ fn charging(game: *Game) void {
     const hands = p.hands_ground();
     if (p.mode_ticks == combat.charge_full) {
         game.parts.burst(.flame, hands, Player.hands_up, 12, 1.4, 1.8);
-        game.play_at(.inferno_ready, hands[0]);
+        game_sound.play_at(game, .inferno_ready, hands[0]);
     } else if (p.mode_ticks % gather_every == 0) {
         const n: usize = if (p.mode_ticks > combat.charge_full) 3 else 1;
         game.parts.burst(.ember, hands, Player.hands_up, n, 0.5, 0.6);
@@ -200,9 +200,12 @@ fn trail(game: *Game) void {
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
 const util = @import("../test_util.zig");
+const mob_types = @import("../../entities/mobs/types.zig");
+const Clouds = @import("../world/Clouds.zig");
+const game_sound = @import("../sound.zig");
 
 // the fire scroll in hand, a mob `dx` px to the right, mana full
-fn scroll_at(dx: f32, kind: Mobs.Kind) Game {
+fn scroll_at(dx: f32, kind: mob_types.Kind) Game {
     var g = Game.init_plain(&overworld.baked);
     g.mobs = .init(g.overworld.mob_homes[0..1], &.{kind});
     _ = util.mob_target(&g, dx);

@@ -2,7 +2,6 @@
 // unused: a top level const alias of an import or a decl path that no other line names
 
 const std = @import("std");
-const Io = std.Io;
 
 const root = "src";
 const game = "game/";
@@ -33,10 +32,10 @@ pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const gpa = init.gpa;
     var buf: [4096]u8 = undefined;
-    var fw = Io.File.stdout().writer(io, &buf);
+    var fw = std.Io.File.stdout().writer(io, &buf);
     const out = &fw.interface;
 
-    var dir = try Io.Dir.cwd().openDir(io, root, .{ .iterate = true });
+    var dir = try std.Io.Dir.cwd().openDir(io, root, .{ .iterate = true });
     defer dir.close(io);
     var walker = try dir.walk(gpa);
     defer walker.deinit();
@@ -54,7 +53,7 @@ pub fn main(init: std.process.Init) !void {
     if (hits != 0) std.process.exit(1);
 }
 
-fn check(gpa: std.mem.Allocator, out: *Io.Writer, path: []const u8, data: []const u8) !usize {
+fn check(gpa: std.mem.Allocator, out: *std.Io.Writer, path: []const u8, data: []const u8) !usize {
     const from = rank_of(path) orelse {
         try out.print("src/game/{s}: no rank (layers.zig ranks)\n", .{path});
         return 1;
@@ -80,7 +79,7 @@ fn check(gpa: std.mem.Allocator, out: *Io.Writer, path: []const u8, data: []cons
 
 // kb/design/dev.txt game folders: x.zig sits beside x/, never inside it (a module's root folder
 // aside: game/Game.zig)
-fn nested(out: *Io.Writer, path: []const u8) !usize {
+fn nested(out: *std.Io.Writer, path: []const u8) !usize {
     if (!is_nested(path)) return 0;
     try out.print("{s}/{s}: x/x.zig, move it beside its folder\n", .{ root, path });
     return 1;
@@ -92,7 +91,7 @@ fn is_nested(path: []const u8) bool {
     return std.ascii.eqlIgnoreCase(std.fs.path.basename(dir), std.fs.path.stem(path));
 }
 
-fn unused(out: *Io.Writer, path: []const u8, data: []const u8) !usize {
+fn unused(out: *std.Io.Writer, path: []const u8, data: []const u8) !usize {
     var hits: usize = 0;
     var lines = std.mem.splitScalar(u8, data, '\n');
     while (lines.next()) |line| {
@@ -154,7 +153,7 @@ fn rank_of(path: []const u8) ?u8 {
 
 test "ranks: a system may import art and its peers, never Game or view" {
     const t = std.testing;
-    var w: Io.Writer.Allocating = .init(t.allocator);
+    var w: std.Io.Writer.Allocating = .init(t.allocator);
     defer w.deinit();
     const ok = "const a = @import(\"../art/art.zig\");\n" ++
         "const l = @import(\"../world/overworld.zig\");";
@@ -170,7 +169,7 @@ test "ranks: a system may import art and its peers, never Game or view" {
 
 test "unused: an alias no other line names is reported, a used one or a pub one is not" {
     const t = std.testing;
-    var w: Io.Writer.Allocating = .init(t.allocator);
+    var w: std.Io.Writer.Allocating = .init(t.allocator);
     defer w.deinit();
     const text = "const std = @import(\"std\");\nconst Vec2 = @import(\"engine\").vec.Vec2;\n" ++
         "const max = types.max;\npub const Kept = @import(\"k.zig\");\nconst n = 3;\n" ++

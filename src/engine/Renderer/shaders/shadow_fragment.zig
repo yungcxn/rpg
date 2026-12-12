@@ -3,7 +3,7 @@
 const L = @import("layout.zig");
 const sprite = @import("sprite.zig");
 const sun = @import("sun.zig");
-const pc = @import("push.zig").pc;
+const push = @import("push.zig");
 
 const uv_in = @extern(*addrspace(.input) @Vector(2, f32), .{
     .name = "uv",
@@ -55,7 +55,7 @@ fn block_texel(q: @Vector(2, f32), b: u32, origin: @Vector(2, f32)) @Vector(4, f
     const bh: f32 = @floatFromInt(L.get(L.Block, "h", b));
     const top: f32 = @floatFromInt(L.get(L.Block, "top", b));
     const rect = [4]f32{ origin[0], origin[1], origin[0] + bw, origin[1] + bh };
-    const span = sun.block_span(.{ q[0], q[1] }, rect, top, pc.sun_shadow);
+    const span = sun.block_span(.{ q[0], q[1] }, rect, top, push.pc.sun_shadow);
     if (span[1] < 0) return @splat(0);
     return .{ sun.key(span[1], rect[3] - 1), sun.near(span[0]), 0, 0 };
 }

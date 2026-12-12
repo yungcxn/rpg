@@ -10,13 +10,6 @@ const charge_part = @import("cannon/charge.zig");
 const shot = @import("cannon/shot.zig");
 const open_part = @import("cannon/open.zig");
 
-pub const charge = charge_part.charge;
-pub const pool = charge_part.pool;
-pub const flash_of = charge_part.flash_of;
-
-const f = fx.f;
-const ground = fx.ground;
-
 pub const frames = 156;
 pub const width = 220;
 pub const reach = [5]usize{ 0, 14, 34, 60, 92 };
@@ -61,7 +54,7 @@ pub fn stage_at(c: usize) usize {
 }
 
 pub fn travel(li: usize, j: f64) f64 {
-    const t = @min(1.0, j / f(flight[li]));
+    const t = @min(1.0, j / fx.float(flight[li]));
     return range[li] * (0.08 * t + 0.92 * std.math.pow(f64, t, heavy[li]));
 }
 
@@ -72,7 +65,7 @@ pub fn standing(env: Env, lv: usize) ![]Canvas {
     const li = lv - 1;
     const rel = release_of(lv);
     const cx: f64 = 22;
-    const aim = gun.mark("fist", 2, cx, ground);
+    const aim = gun.mark("fist", 2, cx, fx.ground);
     const mx = aim.x + 3;
     const my = aim.y - 0.5;
     const after = [_]usize{ 3, 3, 4, 4, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7 };
@@ -92,16 +85,16 @@ pub fn standing(env: Env, lv: usize) ![]Canvas {
         if (charging) {
             rig = brace;
             body_frame = ((t - start) / 6) % 2;
-            const m = brace.mark("fist", body_frame, cx, ground);
+            const m = brace.mark("fist", body_frame, cx, fx.ground);
             cpt = .{ m.x + 2.5, m.y - 1 };
-            tint = flash_of(stage, t, c, cpt[0], cpt[1]);
-            pool(cv.*, c, stage, cx);
+            tint = charge_part.flash_of(stage, t, c, cpt[0], cpt[1]);
+            charge_part.pool(cv.*, c, stage, cx);
         } else if (t >= rel) {
             const a = t - rel;
             body_frame = if (a < after.len) after[a] else 0;
-            const back = if (a < 3) f(a + 1) / 3 else if (a < 14) 1 else @max(
+            const back = if (a < 3) fx.float(a + 1) / 3 else if (a < 14) 1 else @max(
                 0.0,
-                1 - f(a - 13) / 8,
+                1 - fx.float(a - 13) / 8,
             );
             bx = cx - @round(kick[li] * back);
             if (lv >= 4 and a < 2) tint = .{
@@ -114,8 +107,8 @@ pub fn standing(env: Env, lv: usize) ![]Canvas {
             if (kick[li] >= 2 and a >= 1 and a < 6) fx.ragged(
                 cv.*,
                 bx + 6,
-                ground - 1,
-                1 + f(a) * 0.4,
+                fx.ground - 1,
+                1 + fx.float(a) * 0.4,
                 0.6,
                 'u',
                 a,
@@ -123,18 +116,18 @@ pub fn standing(env: Env, lv: usize) ![]Canvas {
             );
         }
         if ((lv == 5 and t >= rel and t < rel + 3) or (lv == 4 and t == rel)) fx.dim(cv.*);
-        fx.shade(cv.*, bx, ground + 1, 7);
+        fx.shade(cv.*, bx, fx.ground + 1, 7);
         const k = if (t >= rel) t - rel else 0;
         const flying = t >= rel and k >= ol and k - ol <= fl;
-        const j = if (flying) f(k - ol) else 0;
+        const j = if (flying) fx.float(k - ol) else 0;
         const lead = [5]f64{ 2, 5, 6, 8, 15 };
         const sx = mx + lead[li] + travel(li, j);
         const v = if (flying and j > 0) travel(li, j) - travel(li, j - 1) else 0;
-        if (flying and lv >= 3) fx.oval(cv.*, sx, ground, 2 + f(lv), 1.2, 'n', 0.55);
+        if (flying and lv >= 3) fx.oval(cv.*, sx, fx.ground, 2 + fx.float(lv), 1.2, 'n', 0.55);
         cv.remap = if (charging) &maps[stage] else &maps[li];
-        if (charging) aura_of(cv.*, rig, body_frame, bx, ground, t, stage);
-        fx.body(cv.*, rig, body_frame, bx, ground, tint);
-        if (charging) charge(cv.*, t, c, stage, cpt[0], cpt[1], cx, ground);
+        if (charging) aura_of(cv.*, rig, body_frame, bx, fx.ground, t, stage);
+        fx.body(cv.*, rig, body_frame, bx, fx.ground, tint);
+        if (charging) charge_part.charge(cv.*, t, c, stage, cpt[0], cpt[1], cx, fx.ground);
         if (t >= rel) {
             if (k < ol) {
                 if (lv == 5) top_shot.swell(

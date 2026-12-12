@@ -3,12 +3,10 @@
 const std = @import("std");
 const cli = @import("cli.zig");
 const Grid = @import("Grid.zig");
-pub const looks = @import("blade/looks.zig");
-pub const paint = @import("blade/paint.zig");
-pub const saber = @import("blade/saber.zig");
-pub const overlay = @import("blade/overlay.zig");
-const overlay_px = overlay.overlay_px;
-const Room = overlay.Room;
+const looks = @import("blade/looks.zig");
+const paint = @import("blade/paint.zig");
+const saber = @import("blade/saber.zig");
+const overlay = @import("blade/overlay.zig");
 
 // FIXME: the spec text is parsed three times: edge_side scans it for the first smear,
 // blades_as reads it whole, tools/derive/blade_pack.zig grips_of reads hand and ang again: one
@@ -63,7 +61,7 @@ test "the edge leads the way the first smear turns; comments do not count" {
 
 // a spec's coordinates are in the body's frame (`size`); the room around it shifts them. A
 // weapon's blade, smear and thrust band draw in the look of `level` (blade/looks.zig)
-pub fn blades(gpa: std.mem.Allocator, text: []const u8, room: Room, level: u2) !Grid {
+pub fn blades(gpa: std.mem.Allocator, text: []const u8, room: overlay.Room, level: u2) !Grid {
     return blades_as(gpa, text, room, level, null);
 }
 
@@ -71,7 +69,7 @@ pub fn blades(gpa: std.mem.Allocator, text: []const u8, room: Room, level: u2) !
 pub fn blades_as(
     gpa: std.mem.Allocator,
     text: []const u8,
-    room: Room,
+    room: overlay.Room,
     level: u2,
     as: ?looks.Weapon,
 ) !Grid {
@@ -239,7 +237,7 @@ pub fn default_len_of(weapon: looks.Weapon) usize {
 pub fn reach_at(weapon: looks.Weapon, len: usize) f32 {
     const scale = @as(f32, @floatFromInt(len)) / @as(f32, @floatFromInt(default_len_of(weapon)));
     var most: f32 = 0;
-    for (0..looks.levels) |level| {
+    for (0..paint.levels) |level| {
         const look = looks.look(weapon, @intCast(level));
         const point = look.start + (paint.tip(look) - look.start) * scale;
         most = @max(most, point + @max(1, look.lead));
@@ -250,7 +248,7 @@ pub fn reach_at(weapon: looks.Weapon, len: usize) f32 {
 // a weapon's shortest hilt over its levels: how far a stab's hand may slide back
 pub fn hilt(weapon: looks.Weapon) f32 {
     var least = std.math.floatMax(f32);
-    for (0..looks.levels) |level| least = @min(least, looks.look(weapon, @intCast(level)).start);
+    for (0..paint.levels) |level| least = @min(least, looks.look(weapon, @intCast(level)).start);
     return least;
 }
 
@@ -319,9 +317,9 @@ test "the cell's room only adds px: cropped to the frame, every frame draws as w
     const room = overlay.cell_room;
     const roomy = try blades(arena, spec, room, 0);
     const frame_w = roomy.w / 4;
-    for (0..4) |f| for (0..overlay_px) |y| for (0..overlay_px) |x| {
+    for (0..4) |f| for (0..overlay.px) |y| for (0..overlay.px) |x| {
         const at = roomy.at(f * frame_w + room.left + x, room.up + y);
-        try std.testing.expectEqual(plain.at(f * overlay_px + x, y), at);
+        try std.testing.expectEqual(plain.at(f * overlay.px + x, y), at);
     };
 }
 

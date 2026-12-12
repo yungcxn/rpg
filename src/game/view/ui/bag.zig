@@ -1,7 +1,6 @@
 //! the bag window: the hands row, the item grid, the lifted thing and the item line
 
 const std = @import("std");
-const tile_px = engine.frame.tile_px;
 const Game = @import("../../Game.zig");
 const text = @import("../../ui/text.zig");
 const motion = @import("../../ui/motion.zig");
@@ -15,39 +14,33 @@ const art_font = @import("../../art/font.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_props = @import("../../art/props.zig");
 const engine = @import("engine");
-const bag_about_dy = windows.bag_about_dy;
 const lift_px = 4;
 const shadow_dy = 14;
 const cursor_gap = 2;
 const bag_mark_dy = 18;
 const bag_mark_dx = 6;
 const bag_rule_dy = 6;
-const rule_inset = windows.rule_inset;
-const blade_names = windows.blade_names;
-const bag_hands_heads = windows.bag_hands_heads;
-const right_where = windows.right_where;
-const item_lines = windows.item_lines;
-const inset = windows.inset;
-const count_dy = windows.count_dy;
-const left_where = windows.left_where;
-const count_dx = windows.count_dx;
-const bag_size = windows.bag_size;
-const Line = windows.Line;
 
-pub fn bag(out: []engine.frame.Sprite, game: *const Game, view: [2]f32) usize {
+pub fn bag(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
     const w = &game.ui.bag;
-    const at = plate.window(out, w.*, bag_size, view, @floor(view[1] / 2));
+    const at = plate.window(out, w.*, windows.bag_size, view, @floor(view[1] / 2));
     var n = at.n;
     if (!w.ready()) return n;
     n += plate.tab(out[n..], at.x, at.y, "Bag", false);
-    const ix = at.x + inset;
-    const iy = at.y + inset;
+    const ix = at.x + plate.inset;
+    const iy = at.y + plate.inset;
     const gild: lettering.Ink = .{ .plain = .gild };
-    n += lettering.text_at(out[n..], bag_hands_heads[0], ix, iy, gild);
-    const right_w: f32 = @floatFromInt(text.bold_px(bag_hands_heads[1]));
-    n += lettering.text_at(out[n..], bag_hands_heads[1], ix + Bag.inner_w - right_w, iy, gild);
-    const rule_w = bag_size.w - 2 * rule_inset;
-    n += plate.rule(out[n..], at.x + rule_inset, iy + Bag.grid_y - bag_rule_dy, rule_w);
+    n += lettering.text_at(out[n..], windows.bag_hands_heads[0], ix, iy, gild);
+    const right_w: f32 = @floatFromInt(text.bold_px(windows.bag_hands_heads[1]));
+    n += lettering.text_at(
+        out[n..],
+        windows.bag_hands_heads[1],
+        ix + Bag.inner_w - right_w,
+        iy,
+        gild,
+    );
+    const rule_w = windows.bag_size.w - 2 * plate.rule_inset;
+    n += plate.rule(out[n..], at.x + plate.rule_inset, iy + Bag.grid_y - bag_rule_dy, rule_w);
 
     const inv = &game.inventory;
     const bg = &game.windows.bag;
@@ -84,7 +77,7 @@ pub fn bag(out: []engine.frame.Sprite, game: *const Game, view: [2]f32) usize {
     const cursor_y = iy + @as(f32, @floatFromInt(cpx[1] + cursor.dy));
     const breathe: f32 = @floatFromInt(game.tick / motion.breathe_ticks % 2);
     const lo = -2 - breathe;
-    const hi = tile_px + cursor_gap - art_hud.cursor_px + breathe;
+    const hi = engine.layout.tile_px + cursor_gap - art_hud.cursor_px + breathe;
     const corners = [4][2]f32{ .{ lo, lo }, .{ hi, lo }, .{ lo, hi }, .{ hi, hi } };
     for (art_hud.cursor, corners) |cell, o| {
         out[n] = engine.cell.hud(cursor_x + o[0], cursor_y + o[1], cell);
@@ -103,10 +96,10 @@ pub fn bag(out: []engine.frame.Sprite, game: *const Game, view: [2]f32) usize {
         const lx = ix + Bag.line_x;
         const ly = iy + Bag.grid_y + 2;
         n += lettering.text_at(out[n..], l.name, lx, ly, gild);
-        n += lettering.text_at(out[n..], l.about, lx, ly + bag_about_dy, .{});
+        n += lettering.text_at(out[n..], l.about, lx, ly + windows.bag_about_dy, .{});
         const rows: f32 = @floatFromInt(about_rows(l.about));
         const where = where_of(bg.lift orelse bg.at);
-        const where_y = ly + bag_about_dy + rows * art_font.line;
+        const where_y = ly + windows.bag_about_dy + rows * art_font.line;
         if (where.len > 0) n += lettering.text_at(out[n..], where, lx, where_y, .{});
     }
     return n;
@@ -115,7 +108,7 @@ pub fn bag(out: []engine.frame.Sprite, game: *const Game, view: [2]f32) usize {
 // a thing in its slot: an item with its stack's count over the corner, a right hand class
 // by its sign
 pub fn thing_px(
-    out: []engine.frame.Sprite,
+    out: []engine.layout.Sprite,
     thing: Bag.Thing,
     count: u8,
     x: f32,
@@ -127,7 +120,13 @@ pub fn thing_px(
             const n = hud.stack(out, x, y, it, 0, lift);
             if (count <= 1) return n;
             const digit = [1]u8{'0' + @as(u8, @min(count, 9))};
-            return n + lettering.text_at(out[n..], &digit, x + count_dx, y + count_dy - lift, .{});
+            return n + lettering.text_at(
+                out[n..],
+                &digit,
+                x + windows.count_dx,
+                y + windows.count_dy - lift,
+                .{},
+            );
         },
         .weapon => |wp| {
             out[0] = engine.cell.hud(x, y - lift, art_hud.weapon_sign[@backingInt(wp)][0]);
@@ -136,13 +135,13 @@ pub fn thing_px(
     }
 }
 
-pub fn line_of(thing: Bag.Thing) Line {
+pub fn line_of(thing: Bag.Thing) windows.Line {
     return switch (thing) {
-        .item => |it| item_lines.get(it),
+        .item => |it| windows.item_lines.get(it),
         .weapon => |w| if (catalog.scroll_of(w)) |it|
-            item_lines.get(it)
+            windows.item_lines.get(it)
         else
-            .{ .name = blade_names[@backingInt(w)] },
+            .{ .name = windows.blade_names[@backingInt(w)] },
     };
 }
 
@@ -152,8 +151,8 @@ pub fn about_rows(about: []const u8) usize {
 
 pub fn where_of(p: u8) []const u8 {
     return switch (Bag.row_of(p)) {
-        .left => left_where[Bag.index_in_row(p)],
-        .right => right_where[Bag.index_in_row(p)],
+        .left => windows.left_where[Bag.index_in_row(p)],
+        .right => windows.right_where[Bag.index_in_row(p)],
         .grid => "",
     };
 }

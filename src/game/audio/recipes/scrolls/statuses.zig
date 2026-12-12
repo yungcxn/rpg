@@ -1,11 +1,9 @@
 //! chip recipes of the scrolls' statuses: a burning mob's crackle, a charged mob's zap
 
-const recipe = @import("../parts.zig");
-
-const Seg = recipe.Seg;
+const synth = @import("synth");
 
 // flames lick a shell: a soft roar under two dry pops
-pub const burn_crackle: []const Seg = &.{
+pub const burn_crackle: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.06, .freq = 900, .freq_end = 1300, .vol = 0.03, .vol_end = 0.09 },
     .{ .wave = .noise, .dur = 0.008, .freq = 6000, .vol = 0.1, .vol_end = 0.11, .soft = 0.3 },
     .{ .wave = .noise, .dur = 0.05, .freq = 1200, .vol = 0.08, .vol_end = 0.07 },
@@ -14,7 +12,7 @@ pub const burn_crackle: []const Seg = &.{
 };
 
 // the arc jumps: a sharp crack, a fizzing buzz that dies fast
-pub const charge_zap: []const Seg = &.{
+pub const charge_zap: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.005, .freq = 15000, .vol = 0.36, .attack = 0.0005 },
     .{
         .wave = .pulse,

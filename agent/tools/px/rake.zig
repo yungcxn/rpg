@@ -2,14 +2,10 @@
 
 const std = @import("std");
 const raster = @import("raster.zig");
-const cli = @import("art").cli;
 const Ctx = @import("Ctx.zig");
-const overlay = @import("art").blade.overlay;
-const overlay_feet = overlay.overlay_feet;
-const overlay_px = overlay.overlay_px;
-const turn = overlay.turn;
-const unit = overlay.unit;
 const args = @import("args.zig");
+const art = @import("art");
+const Shot = @import("raster/Shot.zig");
 
 // FIXME: args is imported and never used
 const rake_thick = 4;
@@ -43,7 +39,7 @@ fn claw_tip(paw: Paw, heading: [2]f32) [2]f32 {
 
 fn paw_rake(paw: Paw, len: f32, flat_radius: f32) RakeArc {
     const deg = 180.0 / std.math.pi;
-    const dir = unit(paw.ang);
+    const dir = art.overlay.unit(paw.ang);
     const tip = claw_tip(paw, dir);
     const out = [2]f32{ tip[0] - paw.shoulder[0], tip[1] - paw.shoulder[1] };
     const out_len = @sqrt(out[0] * out[0] + out[1] * out[1]);
@@ -64,9 +60,9 @@ fn paw_rake(paw: Paw, len: f32, flat_radius: f32) RakeArc {
 
 fn paw_line(paw: Paw, deg_to: f32, lunge: bool, len: f32, flat_radius: f32, mid_x: f32) RakeArc {
     const deg = 180.0 / std.math.pi;
-    const heading = unit(paw.ang);
+    const heading = art.overlay.unit(paw.ang);
     const tip = claw_tip(paw, heading);
-    const dir = unit(deg_to);
+    const dir = art.overlay.unit(deg_to);
     const back: f32 = if (lunge) 0 else len;
     const tail = [2]f32{ tip[0] - dir[0] * back, tip[1] - dir[1] * back };
     const head = [2]f32{ tail[0] + dir[0] * len, tail[1] + dir[1] * len };
@@ -77,7 +73,10 @@ fn paw_line(paw: Paw, deg_to: f32, lunge: bool, len: f32, flat_radius: f32, mid_
         (tail[1] + head[1]) / 2 + dir[0] * side * off,
     };
     const from = std.math.atan2(tail[1] - center[1], tail[0] - center[0]) * deg;
-    const to = from + turn(from, std.math.atan2(head[1] - center[1], head[0] - center[0]) * deg);
+    const to = from + art.overlay.turn(
+        from,
+        std.math.atan2(head[1] - center[1], head[0] - center[0]) * deg,
+    );
     return .{
         .center = center,
         .radius = flat_radius + rake_gap + rake_thick / 2.0,
@@ -96,7 +95,7 @@ test "rakespec toward: from the claw tips to the target, bowed toward the middle
     try std.testing.expectApproxEqAbs(@as(f32, 24), arc.glint[1], 1e-4);
 }
 
-fn overlay_mark(frame_marks: []const raster.Mark, key: []const u8, at: [2]f32) !raster.Mark {
+fn overlay_mark(frame_marks: []const Shot.Mark, key: []const u8, at: [2]f32) !Shot.Mark {
     for (frame_marks) |mark| if (std.mem.eql(u8, mark.key, key))
         return .{ .key = key, .x = mark.x + at[0], .y = mark.y + at[1], .ang = mark.ang };
     return error.NoMark;
@@ -153,16 +152,16 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     const cwd = std.Io.Dir.cwd();
     if (words.len < 5) return error.Usage;
     const text = try cwd.readFileAlloc(io, words[0], arena, .unlimited);
-    const shot = try raster.parse(arena, text, words[1]);
+    const shot = try Shot.parse(arena, text, words[1]);
     if (shot.marks.len < 3) return error.NeedThreeFrames;
-    const len: f32 = @floatCast(try cli.float(f64, words[2]));
-    const flat: f32 = @floatCast(try cli.float(f64, words[3]));
+    const len: f32 = @floatCast(try art.cli.float(f64, words[2]));
+    const flat: f32 = @floatCast(try art.cli.float(f64, words[3]));
     const lunge = words.len > 6 and std.mem.eql(u8, words[4], "toward");
     const line = lunge or (words.len > 6 and std.mem.eql(u8, words[4], "along"));
-    const target: f32 = if (line) @floatCast(try cli.float(f64, words[5])) else 0;
+    const target: f32 = if (line) @floatCast(try art.cli.float(f64, words[5])) else 0;
     const paws = words[if (line) 6 else 4..];
-    const ox = (@as(f32, overlay_px) - @as(f32, @floatFromInt(shot.w))) / 2;
-    const oy = @as(f32, overlay_feet) - @as(f32, @floatFromInt(shot.h));
+    const ox = (@as(f32, art.overlay.px) - @as(f32, @floatFromInt(shot.w))) / 2;
+    const oy = @as(f32, art.overlay.feet) - @as(f32, @floatFromInt(shot.h));
     const arcs = try arena.alloc(RakeArc, paws.len);
     for (paws, arcs) |paw_name, *arc| {
         if (!std.mem.startsWith(u8, paw_name, "paw")) return error.Usage;
@@ -176,12 +175,12 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
             .next = .{ next_mark.x, next_mark.y },
             .shoulder = .{ shoulder_mark.x, shoulder_mark.y },
         };
-        const mid: f32 = overlay_px / 2;
+        const mid: f32 = art.overlay.px / 2;
         const aim = if (wrist_mark.x > mid) 180 - target else target;
         arc.* = if (line) paw_line(paw, aim, lunge, len, flat, mid) else paw_rake(paw, len, flat);
     }
     try out.print("# claw rakes from {s} paw marks (`px rakespec`)\nsize {d} {d}\n", .{
-        words[1], overlay_px, overlay_px,
+        words[1], art.overlay.px, art.overlay.px,
     });
     try rake_spec(out, arcs);
 }

@@ -4,6 +4,7 @@ const std = @import("std");
 const text = @import("../ui/text.zig");
 const sfx = @import("sfx.zig");
 const recipes = @import("recipes");
+const engine = @import("engine");
 
 // ticks a letter types, ticks more after a comma and after . ! ? (the old timing as default)
 pub const Pace = struct { letter: u8 = 2, comma: u8 = 6, stop: u8 = 12 };
@@ -133,7 +134,7 @@ pub fn blip(row: *const Row, page: []const u8, i: usize) ?Blip {
         row.semis + lilt(row, page, w, s, i, style);
     return .{
         .sound = said,
-        .gain = @intFromFloat(@min(@round(gain), sfx.full)),
+        .gain = @intFromFloat(@min(@round(gain), engine.Mixer.full)),
         .pitch = pitch_of(semis),
     };
 }
@@ -220,7 +221,7 @@ fn scramble(v0: u32) u32 {
 // playback speed for `semis` in the mixer's pitch steps, clamped to what a voice can play
 fn pitch_of(semis: f32) i8 {
     const speed = @exp2(semis / 12);
-    const p = @round((speed - 1) * sfx.pitch_unit);
+    const p = @round((speed - 1) * engine.Mixer.pitch_unit);
     return @intFromFloat(std.math.clamp(p, -128, 127));
 }
 
@@ -298,7 +299,6 @@ test "pitch steps: an octave down is half speed, up clamps at the mixer's limit"
 }
 
 test "a person's vowels sing at e5 (i and u a little higher), a chirp at a6, a dish at c6" {
-    const engine = @import("engine");
     const rate = engine.synth.rate;
     const e5 = recipes.voice_hz;
     const Note = struct { s: recipes.Id, hz: f64 };

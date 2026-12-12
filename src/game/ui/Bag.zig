@@ -1,17 +1,15 @@
 //! the bag's places (the hands row over one item grid), the cursor, lift and drop
 
 const std = @import("std");
-const exhaustive = @import("engine").exhaustive;
 const catalog = @import("../items/catalog.zig");
 const combat = @import("../fight/combat.zig");
 const Inventory = @import("../player/Inventory.zig");
 const items = @import("../items.zig");
+const engine = @import("engine");
 
 const Bag = @This();
 
-pub const right_n = combat.in_hand;
-pub const first_right = Inventory.quickslots;
-pub const first_grid = first_right + right_n;
+pub const first_grid = Inventory.quickslots + combat.in_hand;
 pub const cols = 8;
 pub const grid_rows = Inventory.grid_n / cols;
 pub const places = first_grid + Inventory.grid_n;
@@ -31,7 +29,7 @@ pub const line_w = 98;
 pub const inner_w = line_x + line_w;
 pub const hands_y = 11;
 pub const grid_y = 40;
-pub const right_x = inner_w - (right_n - 1) * pitch - slot_px;
+pub const right_x = inner_w - (combat.in_hand - 1) * pitch - slot_px;
 
 pub const Row = enum { left, right, grid };
 pub const Thing = union(enum) { item: items.Id, weapon: combat.Weapon };
@@ -42,14 +40,14 @@ at: u8 = first_grid,
 lift: ?u8 = null,
 
 pub fn row_of(p: u8) Row {
-    if (p < first_right) return .left;
+    if (p < Inventory.quickslots) return .left;
     return if (p < first_grid) .right else .grid;
 }
 
 pub fn index_in_row(p: u8) u8 {
     const start: u8 = switch (row_of(p)) {
         .left => 0,
-        .right => first_right,
+        .right => Inventory.quickslots,
         .grid => first_grid,
     };
     return p - start;
@@ -108,7 +106,7 @@ pub fn nav(self: *Bag, dir: [2]i8, inv: *const Inventory) Event {
 fn step_x(p: u8, dx: i8, right_len: u8) u8 {
     if (dx == 0) return p;
     const first: i16, const len: i16 = switch (row_of(p)) {
-        .left, .right => .{ 0, first_right + right_len },
+        .left, .right => .{ 0, Inventory.quickslots + right_len },
         .grid => .{ p - (p - first_grid) % cols, cols },
     };
     return @intCast(std.math.clamp(@as(i16, p) + dx, first, first + len - 1));
@@ -122,7 +120,7 @@ fn step_y(p: u8, dy: i8, right_len: u8) u8 {
         .grid => {
             const g = p - first_grid;
             const row: i16 = g / cols;
-            if (dy < 0 and row == 0) return nearest(0, first_right + right_len, x);
+            if (dy < 0 and row == 0) return nearest(0, Inventory.quickslots + right_len, x);
             const next: u8 = @intCast(std.math.clamp(row + dy, 0, grid_rows - 1));
             return first_grid + next * cols + g % cols;
         },
@@ -290,7 +288,7 @@ const Walk = struct {
                     .grid => try t.expect(!to.inv.slotted(carried.item)),
                     .right => {
                         try t.expectEqual(carried.weapon, to.inv.right.order[k]);
-                        var rest: [right_n]combat.Weapon = undefined;
+                        var rest: [combat.in_hand]combat.Weapon = undefined;
                         var n: usize = 0;
                         for (from.inv.right.owned()) |w| if (w != carried.weapon) {
                             rest[n] = w;
@@ -320,7 +318,7 @@ const Walk = struct {
         defer seen.deinit(gpa);
         var lefts: std.AutoHashMapUnmanaged([Inventory.quickslots]?items.Id, void) = .empty;
         defer lefts.deinit(gpa);
-        var orders: std.AutoHashMapUnmanaged([right_n]combat.Weapon, void) = .empty;
+        var orders: std.AutoHashMapUnmanaged([combat.in_hand]combat.Weapon, void) = .empty;
         defer orders.deinit(gpa);
         var eaten: std.AutoHashMapUnmanaged(u8, void) = .empty;
         defer eaten.deinit(gpa);
@@ -380,7 +378,7 @@ const Walk = struct {
 const all_left = [_]items.Id{ .lantern, .moon_ring, .plated_ring, .blood_ring, .animal_ring };
 
 test "exhaustive: the bag: every lift and drop keeps each thing once, reaches every order" {
-    try exhaustive.optimized_only();
+    try engine.exhaustive.optimized_only();
     const t = std.testing;
     const scrolls = [_]items.Id{ .thunder_scroll, .fire_scroll };
     for ([_]u8{ 0, 1, Inventory.bag_slots }) |stacks| for (0..all_left.len + 1) |owned| {
@@ -420,7 +418,7 @@ fn fillings(n: usize) usize {
 }
 
 test "exhaustive: the bag, left hand consumables: lifted into any slot, never eaten there" {
-    try exhaustive.optimized_only();
+    try engine.exhaustive.optimized_only();
     const t = std.testing;
     const held = [_]items.Id{ .scare_em, .slowheal, .ragebait };
     // a consumable alone, then one beside a key item and another consumable (every pair of
@@ -502,7 +500,7 @@ test "the bag: a ring refused on the right row, set down on food goes to the gri
     var inv = Walk.owning(&.{ .moon_ring, .thunder_scroll }, 2);
     var bag: Bag = .{ .at = 0 };
     try t.expectEqual(Event.lifted, bag.press(&inv));
-    bag.at = first_right;
+    bag.at = Inventory.quickslots;
     try t.expectEqual(Event.refused, bag.press(&inv));
     bag.at = first_grid;
     try t.expectEqual(Event.dropped, bag.press(&inv));
@@ -510,11 +508,11 @@ test "the bag: a ring refused on the right row, set down on food goes to the gri
     bag.at = first_grid + 1;
     try t.expectEqual(Event.use, bag.press(&inv));
     try t.expectEqual(@as(?u8, 0), food_index(&inv, bag.at));
-    bag.at = first_right + combat.blades;
+    bag.at = Inventory.quickslots + combat.blades;
     try t.expectEqual(Event.lifted, bag.press(&inv));
     bag.at = first_grid;
     try t.expectEqual(Event.refused, bag.press(&inv));
-    bag.at = first_right;
+    bag.at = Inventory.quickslots;
     try t.expectEqual(Event.dropped, bag.press(&inv));
     const W = combat.Weapon;
     const want = [_]W{ .thunder, .hedgecutter, .bridgebreaker, .wren, .moon, .fallow, .dreck };
@@ -526,14 +524,14 @@ test "the arrows: the hands row as one line, up and down to the nearest slot by 
     var inv = Walk.owning(&.{}, 0);
     var bag: Bag = .{ .at = first_grid + cols - 1 };
     _ = bag.nav(.{ 0, -1 }, &inv);
-    const above: u8 = first_right + ((cols - 1) * pitch - right_x + pitch / 2) / pitch;
+    const above: u8 = Inventory.quickslots + ((cols - 1) * pitch - right_x + pitch / 2) / pitch;
     try t.expectEqual(above, bag.at);
-    bag.at = first_right;
+    bag.at = Inventory.quickslots;
     _ = bag.nav(.{ -1, 0 }, &inv);
-    try t.expectEqual(@as(u8, first_right - 1), bag.at);
+    try t.expectEqual(@as(u8, Inventory.quickslots - 1), bag.at);
     _ = bag.nav(.{ 0, 1 }, &inv);
     try t.expectEqual(@as(u8, first_grid + Inventory.quickslots - 1), bag.at);
-    bag.at = first_right + combat.blades - 1;
+    bag.at = Inventory.quickslots + combat.blades - 1;
     _ = bag.nav(.{ 0, 1 }, &inv);
     try t.expectEqual(@as(u8, first_grid + cols - 1), bag.at);
     bag.at = 0;

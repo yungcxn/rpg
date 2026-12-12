@@ -3,6 +3,7 @@
 const std = @import("std");
 const builtin = @import("builtin");
 const types = @import("../frame.zig");
+const layout = @import("../Renderer/shaders/layout.zig");
 
 pub const version: u32 = 3;
 const magic = "rpgf".*;
@@ -34,7 +35,7 @@ pub const Head = extern struct {
     glow: u16,
     clear_color: u8,
     flags: Flags,
-    ramps: [16]types.Ramp,
+    ramps: [16]layout.Ramp,
     warm: [16]u8,
 };
 
@@ -56,8 +57,8 @@ comptime {
 
 pub const Capture = struct {
     head: Head,
-    sprites: []const types.Sprite,
-    lights: []const types.Light,
+    sprites: []const layout.Sprite,
+    lights: []const layout.Light,
     warm: [16]u4,
 
     // the frame to render; points into `self`
@@ -144,15 +145,15 @@ pub fn decode(gpa: std.mem.Allocator, bytes: []const u8) !Capture {
     @memcpy(std.mem.asBytes(&head), bytes[0..@sizeOf(Head)]);
     if (!std.mem.eql(u8, &head.magic, &magic)) return error.NotACapture;
     if (head.version != version) return error.OtherVersion;
-    if (head.sprite_count > types.max_sprites or head.light_count > types.max_lights)
+    if (head.sprite_count > layout.max_sprites or head.light_count > layout.max_lights)
         return error.BadCounts;
-    const sprite_bytes = head.sprite_count * @sizeOf(types.Sprite);
-    const light_bytes = head.light_count * @sizeOf(types.Light);
+    const sprite_bytes = head.sprite_count * @sizeOf(layout.Sprite);
+    const light_bytes = head.light_count * @sizeOf(layout.Light);
     if (bytes.len != @sizeOf(Head) + sprite_bytes + light_bytes) return error.BadLength;
     for (head.warm) |w| if (w > 15) return error.NotACapture;
     if (head.clear_color > 15) return error.NotACapture;
-    const sprites = try gpa.alloc(types.Sprite, head.sprite_count);
-    const lights = try gpa.alloc(types.Light, head.light_count);
+    const sprites = try gpa.alloc(layout.Sprite, head.sprite_count);
+    const lights = try gpa.alloc(layout.Light, head.light_count);
     const rest = bytes[@sizeOf(Head)..];
     @memcpy(std.mem.sliceAsBytes(sprites), rest[0..sprite_bytes]);
     @memcpy(std.mem.sliceAsBytes(lights), rest[sprite_bytes..][0..light_bytes]);
@@ -201,18 +202,18 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     var palette: [16]u32 = undefined;
-    var ramps: [16]types.Ramp = undefined;
+    var ramps: [16]layout.Ramp = undefined;
     var warm: [16]u4 = undefined;
     for (&palette, &ramps, &warm, 0..) |*p, *r, *wm, i| {
         p.* = @intCast(i * 0x10101);
         r.* = .{ .down = @intCast(i), .up = @intCast(15 - i) };
         wm.* = @intCast((i + 3) % 16);
     }
-    const sprites = [_]types.Sprite{
+    const sprites = [_]layout.Sprite{
         .{ .x = 1.5, .y = 2, .cell = 7, .size = 9 },
         .{ .x = -3, .y = 4, .cell = 8, .size = 10 },
     };
-    const lights = [_]types.Light{.{ .x = 5, .y = 6, .radius = 40, .color = 0xffaa00 }};
+    const lights = [_]layout.Light{.{ .x = 5, .y = 6, .radius = 40, .color = 0xffaa00 }};
     const f: types.Frame = .{
         .cam = .{ 10, 20 },
         .time = 77,
@@ -233,8 +234,8 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
     try t.expectEqualDeep(f.palette.*, g.palette.*);
     try t.expectEqualDeep(f.ramps.*, g.ramps.*);
     try t.expectEqualDeep(f.warm.*, g.warm.*);
-    try t.expectEqualSlices(types.Sprite, f.sprites, g.sprites);
-    try t.expectEqualSlices(types.Light, f.lights, g.lights);
+    try t.expectEqualSlices(layout.Sprite, f.sprites, g.sprites);
+    try t.expectEqualSlices(layout.Light, f.lights, g.lights);
     try t.expectEqual(f.cam, g.cam);
     try t.expect(g.impact and g.shadows and g.fog == 0.5 and g.clear_color == 3);
     try t.expectEqualSlices(u8, bytes, try encode(arena, g, .{ 320, 180 }, .{ 1, 2, 3, 4 }));

@@ -5,10 +5,8 @@ const std = @import("std");
 const engine = @import("engine");
 const runner = @import("runner");
 const wav = @import("listen/wav.zig");
+const sim = @import("sim");
 
-const rate = engine.synth.rate;
-const channels = engine.Mixer.channels;
-const tps = @import("sim").Game.ticks_per_second;
 const alike_ms = 5000;
 const scenes_dir = "tools/listen/scenes";
 // relative to the repo root: zig build listen runs there
@@ -80,13 +78,20 @@ pub fn main(init: std.process.Init) !void {
         defer gpa.free(o.places);
         const all = wav.finish(&samples);
         const pcm: []const i16 = @alignCast(std.mem.bytesAsSlice(i16, all[wav.header_bytes..]));
-        var loudness: engine.Meter.Loudness = .init(rate, channels);
+        var loudness: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels);
         loudness.add(pcm);
         const wav_name = try std.fmt.allocPrint(arena, "{s}.wav", .{name});
         try out.writeFile(io, .{ .sub_path = wav_name, .data = all });
         const at = lines.written().len;
-        const ticks = (all.len - wav.header_bytes) / wav.frame_bytes * tps / rate;
-        const alike = try engine.Meter.likeness(gpa, pcm, rate, channels, alike_ms);
+        const ticks = (all.len - wav.header_bytes) / wav.frame_bytes *
+            sim.Game.ticks_per_second / engine.synth.rate;
+        const alike = try engine.Meter.likeness(
+            gpa,
+            pcm,
+            engine.synth.rate,
+            engine.Mixer.channels,
+            alike_ms,
+        );
         const line = "{s} lufs={d:.1} peak_db={d:.1} clicks={d} alike={d:.2} mix_us={d:.1}{s}\n";
         try lines.writer.print(line, .{
             wav_name,

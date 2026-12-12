@@ -4,8 +4,10 @@ const std = @import("std");
 const png = @import("png");
 const raster = @import("raster.zig");
 const Ctx = @import("Ctx.zig");
-const image_file = @import("image").file;
-const palette_rgba = @import("image").palette;
+const image = @import("image");
+const Shot = @import("raster/Shot.zig");
+const structure = @import("raster/structure.zig");
+const render = @import("raster/render.zig");
 
 // FIXME: 960 is the menu atlas width again (tools/derive/cards.zig atlas_w, the gate's structure
 // line), sky 13 and mist 15 palette.Color by hand: import them
@@ -37,25 +39,25 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) anyerr
     const arena = ctx.arena;
     const text = try std.Io.Dir.cwd().readFileAlloc(ctx.io, words[0], arena, .unlimited);
     const path = if (words.len > 1) words[1] else "assets/menu.png";
-    const shot = try raster.parse(arena, text, "tree");
+    const shot = try Shot.parse(arena, text, "tree");
     if (shot.w != tree_w or shot.h != tree_h or shot.tris.len != 1) return error.BadCell;
-    var problems: std.ArrayList(raster.Problem) = .empty;
-    const px = try raster.render(arena, shot, .{ .check = .{ .into = &problems } });
+    var problems: std.ArrayList(structure.Problem) = .empty;
+    const px = try render.render(arena, shot, .{ .check = .{ .into = &problems } });
     if (problems.items.len != 0) {
         try out.flush();
-        raster.print_problems(problems.items, shot.parts);
+        structure.print(problems.items, shot.parts);
         return error.Structure;
     }
-    const img = try image_file.read_png(ctx.io, arena, path);
+    const img = try image.file.read_png(ctx.io, arena, path);
     var changed: usize = 0;
     for (0..tree_h) |y| for (0..tree_w) |x| {
         const index = px[y * tree_w + x];
-        const now = palette_rgba.rgba_of(if (index == 0) sky_at(x, y) else index);
+        const now = image.palette.rgba_of(if (index == 0) sky_at(x, y) else index);
         const was = img.at(x, y);
         if (!std.mem.eql(u8, was, &now)) changed += 1;
         was.* = now;
     };
-    try image_file.write_png(ctx.io, arena, path, img);
+    try image.file.write_png(ctx.io, arena, path, img);
     try out.print("wrote {s}: tree rows 0..{d}, {d} px changed\n", .{ path, tree_h, changed });
 }
 

@@ -1,13 +1,10 @@
 //! px synth: fills the grid's question marks in the style of the source tiles
 
 const std = @import("std");
-const cli = @import("art").cli;
-const Grid = @import("art").Grid;
 const Ctx = @import("Ctx.zig");
 const Sheet = @import("Sheet.zig");
 const args = @import("args.zig");
-const rect_arg = args.rect;
-const read = Sheet.read;
+const art = @import("art");
 
 const radius = 2;
 
@@ -21,7 +18,7 @@ fn weight(dx: isize, dy: isize) u32 {
 
 const Candidate = struct { src: usize, x: usize, y: usize };
 
-pub fn synth(gpa: std.mem.Allocator, target: Grid, sources: []const Grid, seed: u64) !void {
+pub fn synth(gpa: std.mem.Allocator, target: art.Grid, sources: []const art.Grid, seed: u64) !void {
     var candidates: std.ArrayList(Candidate) = .empty;
     defer candidates.deinit(gpa);
     for (sources, 0..) |source, source_index| {
@@ -38,8 +35,8 @@ pub fn synth(gpa: std.mem.Allocator, target: Grid, sources: []const Grid, seed: 
     const known = try gpa.alloc(bool, target.px.len);
     defer gpa.free(known);
     for (target.px, fill, known) |color, *is_fill, *is_known| {
-        is_fill.* = color == Grid.hole;
-        is_known.* = color != Grid.hole;
+        is_fill.* = color == art.Grid.hole;
+        is_known.* = color != art.Grid.hole;
     }
     var prng: std.Random.DefaultPrng = .init(seed);
     const random = prng.random();
@@ -55,11 +52,11 @@ pub fn synth(gpa: std.mem.Allocator, target: Grid, sources: []const Grid, seed: 
 }
 
 fn best_match(
-    target: Grid,
+    target: art.Grid,
     known: []const bool,
     x: usize,
     y: usize,
-    sources: []const Grid,
+    sources: []const art.Grid,
     candidates: []const Candidate,
     random: std.Random,
 ) u8 {
@@ -100,11 +97,11 @@ test "synth continues a stripe pattern seamlessly and keeps fixed pixels" {
     const gpa = std.testing.allocator;
     var src_px: [12 * 12]u8 = undefined;
     for (&src_px, 0..) |*p, i| p.* = if (i % 12 % 4 < 2) 8 else 6;
-    const src: Grid = .{ .w = 12, .h = 12, .px = &src_px };
-    var dst_px: [8 * 8]u8 = @splat(Grid.hole);
+    const src: art.Grid = .{ .w = 12, .h = 12, .px = &src_px };
+    var dst_px: [8 * 8]u8 = @splat(art.Grid.hole);
     dst_px[0] = 8;
     dst_px[1] = 8;
-    const target: Grid = .{ .w = 8, .h = 8, .px = &dst_px };
+    const target: art.Grid = .{ .w = 8, .h = 8, .px = &dst_px };
     try synth(gpa, target, &.{src}, 7);
     for (0..8) |y| for (0..8) |x| {
         const want: u8 = if (x % 4 < 2) 8 else 6;
@@ -116,26 +113,29 @@ test "synth fills only holes and is deterministic per seed" {
     const gpa = std.testing.allocator;
     var src_px: [10 * 10]u8 = undefined;
     for (&src_px, 0..) |*p, i| p.* = @intCast(1 + (i * 7 + i / 10 * 3) % 5);
-    const src: Grid = .{ .w = 10, .h = 10, .px = &src_px };
-    var a: [6 * 6]u8 = @splat(Grid.hole);
+    const src: art.Grid = .{ .w = 10, .h = 10, .px = &src_px };
+    var a: [6 * 6]u8 = @splat(art.Grid.hole);
     a[7] = 0;
     var b = a;
     try synth(gpa, .{ .w = 6, .h = 6, .px = &a }, &.{src}, 3);
     try synth(gpa, .{ .w = 6, .h = 6, .px = &b }, &.{src}, 3);
     try std.testing.expectEqualSlices(u8, &a, &b);
     try std.testing.expectEqual(@as(u8, 0), a[7]);
-    try std.testing.expect(std.mem.indexOfScalar(u8, &a, Grid.hole) == null);
+    try std.testing.expect(std.mem.indexOfScalar(u8, &a, art.Grid.hole) == null);
 }
 
 pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     const arena = ctx.arena;
     if (words.len < 6 or (words.len - 2) % group_words != 0) return error.Usage;
     const grid = try ctx.grid_file(words[0]);
-    var sources: std.ArrayList(Grid) = .empty;
+    var sources: std.ArrayList(art.Grid) = .empty;
     var at: usize = 2;
     while (at < words.len) : (at += group_words) {
-        try sources.append(arena, try read(arena, try ctx.sheet(), try rect_arg(words[at..])));
+        try sources.append(
+            arena,
+            try Sheet.read(arena, try ctx.sheet(), try args.rect(words[at..])),
+        );
     }
-    try synth(arena, grid, sources.items, try cli.number(usize, words[1]));
-    try Grid.print(out, grid);
+    try synth(arena, grid, sources.items, try art.cli.number(usize, words[1]));
+    try art.Grid.print(out, grid);
 }

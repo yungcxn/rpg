@@ -3,10 +3,11 @@
 const std = @import("std");
 const overworld = @import("../../world/overworld.zig");
 const reactions = @import("../../ui/dialogue/reactions.zig");
-const FormId = @import("../../Player.zig").FormId;
 const Game = @import("../../Game.zig");
 const Interact = @import("Interact.zig");
-const press = @import("../test_util.zig").press;
+const Player = @import("../../Player.zig");
+const test_util = @import("../test_util.zig");
+const Form = @import("../../player/Form.zig");
 
 fn beside_princess(g: *Game) void {
     const pr = g.overworld.princess;
@@ -19,24 +20,24 @@ test "talk: the princess says the table's line for the form, the apple comes onc
     var g = Game.init_plain(&overworld.baked);
     beside_princess(&g);
     const apples = g.inventory.count_of(.apple);
-    for (std.enums.values(FormId)) |form| {
+    for (std.enums.values(Form.FormId)) |form| {
         g.player.form = form;
         try t.expect(Interact.can_talk(&g));
-        g.step(press(.interact));
+        g.step(test_util.press(.interact));
         try t.expectEqual(&reactions.reaction(.princess, form).says, g.talk.?.speech);
         g.talk = null;
         g.step(.empty);
     }
     try t.expectEqual(apples + 1, g.inventory.count_of(.apple));
     g.player.form = .leopard;
-    g.step(press(.interact));
+    g.step(test_util.press(.interact));
     try t.expectEqual(apples + 1, g.inventory.count_of(.apple));
 }
 
 test "stance: near in the form she steps back, startles and turns as the table says" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
-    for ([_]FormId{ .human, .wolf, .vampire, .leopard }) |form| {
+    for ([_]Form.FormId{ .human, .wolf, .vampire, .leopard }) |form| {
         g.player.form = form;
         g.player.pos = .{ g.overworld.princess[0] + 6 * 16, g.overworld.princess[1] };
         for (0..30) |_| g.step(.empty);

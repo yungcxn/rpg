@@ -1,11 +1,9 @@
 //! the vampire's change in and back as layered cues (Game/forms/VampireChange.zig plays them)
 
-const recipe = @import("../parts.zig");
-const Seg = recipe.Seg;
-const rest = recipe.rest;
-const tremolo = recipe.tremolo;
+const synth = @import("synth");
+const parts = @import("../parts.zig");
 
-fn lub(hz: f32, vol: f32) Seg {
+fn lub(hz: f32, vol: f32) synth.Segment {
     return .{
         .wave = .triangle,
         .dur = 0.075,
@@ -18,11 +16,17 @@ fn lub(hz: f32, vol: f32) Seg {
 }
 
 // two heartbeats, the second the last: it falls on the white flash, then none
-pub const vamp_in_heart: []const Seg = &.{
-    lub(72, 0.5), rest(0.07), lub(60, 0.36), rest(0.42), lub(72, 0.42), rest(0.07), lub(58, 0.3),
+pub const vamp_in_heart: []const synth.Segment = &.{
+    lub(72, 0.5),     parts.rest(0.07),
+    lub(
+        60,
+        0.36,
+    ),
+    parts.rest(0.42), lub(72, 0.42),
+    parts.rest(0.07), lub(58, 0.3),
 };
 // a cold breath drawn in through the curl and cut at the flare: no breath out
-pub const vamp_in_breath: []const Seg = &.{
+pub const vamp_in_breath: []const synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.42,
@@ -36,7 +40,7 @@ pub const vamp_in_breath: []const Seg = &.{
     .{ .wave = .noise, .dur = 0.025, .freq = 3200, .vol = 0.16, .soft = 0.35, .attack = 0 },
 };
 // sinew and cloth drawn tight in the deep curl: a low ratcheting creak
-pub const vamp_in_creak: []const Seg = &(tremolo(.{
+pub const vamp_in_creak: []const synth.Segment = &(parts.tremolo(.{
     .wave = .triangle,
     .dur = 0.3,
     .freq = 58,
@@ -47,7 +51,7 @@ pub const vamp_in_creak: []const Seg = &(tremolo(.{
     .vibrato = 0.12,
     .detune = 25,
     .soft = 0.5,
-}, 19, 0.7) ++ [_]Seg{.{
+}, 19, 0.7) ++ [_]synth.Segment{.{
     .wave = .triangle,
     .dur = 0.06,
     .freq = 44,
@@ -57,7 +61,7 @@ pub const vamp_in_creak: []const Seg = &(tremolo(.{
     .attack = 0,
 }});
 // the white flash: a cold glassy shimmer in fifths, up and falling away
-pub const vamp_in_flash: []const Seg = &.{
+pub const vamp_in_flash: []const synth.Segment = &.{
     .{
         .wave = .triangle,
         .dur = 0.12,
@@ -83,7 +87,7 @@ pub const vamp_in_flash: []const Seg = &.{
     },
 };
 // the coat flung open: a cloth snap, the whoosh of the wings, the tails flapping out
-pub const vamp_in_flare: []const Seg = &([_]Seg{
+pub const vamp_in_flare: []const synth.Segment = &([_]synth.Segment{
     .{ .wave = .noise, .dur = 0.018, .freq = 3000, .vol = 0.4, .vol_end = 0.3, .attack = 0.002 },
     .{
         .wave = .noise,
@@ -94,7 +98,7 @@ pub const vamp_in_flare: []const Seg = &([_]Seg{
         .soft = 0.3,
         .attack = 0,
     },
-} ++ tremolo(.{
+} ++ parts.tremolo(.{
     .wave = .noise,
     .dur = 0.26,
     .freq = 1200,
@@ -103,7 +107,7 @@ pub const vamp_in_flare: []const Seg = &([_]Seg{
     .attack = 0.01,
 }, 22, 0.8));
 // under the flare: a low swell on a minor third, sinking onto a tritone as it dies
-pub const vamp_in_swell: []const Seg = &.{
+pub const vamp_in_swell: []const synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.25,
@@ -132,9 +136,9 @@ pub const vamp_in_swell: []const Seg = &.{
     },
 };
 // the red eyes catching: two tiny high blips, the second a semitone sour
-pub const vamp_in_eyes: []const Seg = &.{
+pub const vamp_in_eyes: []const synth.Segment = &.{
     .{ .wave = .pulse, .duty = 0.125, .dur = 0.04, .freq = 2093, .vol = 0.06, .attack = 0.004 },
-    rest(0.03),
+    parts.rest(0.03),
     .{
         .wave = .pulse,
         .duty = 0.125,
@@ -147,7 +151,7 @@ pub const vamp_in_eyes: []const Seg = &.{
     },
 };
 // settled: the hiss through the teeth, sharp in, long out
-pub const vamp_in_hiss: []const Seg = &.{
+pub const vamp_in_hiss: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.04, .freq = 6000, .vol = 0.03, .vol_end = 0.2, .attack = 0.01 },
     .{
         .wave = .noise,
@@ -161,7 +165,7 @@ pub const vamp_in_hiss: []const Seg = &.{
 };
 
 // back: the coat drawn in around the body in flaps
-pub const vamp_out_fold: []const Seg = &(tremolo(.{
+pub const vamp_out_fold: []const synth.Segment = &(parts.tremolo(.{
     .wave = .noise,
     .dur = 0.4,
     .freq = 1200,
@@ -169,7 +173,7 @@ pub const vamp_out_fold: []const Seg = &(tremolo(.{
     .vol_end = 0.14,
     .soft = 0.3,
     .attack = 0.03,
-}, 22, 0.6) ++ [_]Seg{.{
+}, 22, 0.6) ++ [_]synth.Segment{.{
     .wave = .noise,
     .dur = 0.1,
     .freq = 1000,
@@ -178,7 +182,7 @@ pub const vamp_out_fold: []const Seg = &(tremolo(.{
     .attack = 0,
 }});
 // the one flash of the sink: the shimmer falling, an octave under the change in
-pub const vamp_out_flash: []const Seg = &.{
+pub const vamp_out_flash: []const synth.Segment = &.{
     .{
         .wave = .triangle,
         .dur = 0.35,
@@ -202,7 +206,7 @@ pub const vamp_out_flash: []const Seg = &.{
     },
 };
 // the first breath out in a long while, warm and low
-pub const vamp_out_sigh: []const Seg = &.{.{
+pub const vamp_out_sigh: []const synth.Segment = &.{.{
     .wave = .noise,
     .dur = 0.6,
     .freq = 2200,
@@ -212,6 +216,6 @@ pub const vamp_out_sigh: []const Seg = &.{.{
     .attack = 0.06,
 }};
 // the heart comes back: one beat, a wait, then two
-pub const vamp_out_heart: []const Seg = &.{
-    lub(66, 0.34), rest(0.38), lub(72, 0.5), rest(0.07), lub(60, 0.38),
+pub const vamp_out_heart: []const synth.Segment = &.{
+    lub(66, 0.34), parts.rest(0.38), lub(72, 0.5), parts.rest(0.07), lub(60, 0.38),
 };

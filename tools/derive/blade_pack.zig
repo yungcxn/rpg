@@ -6,23 +6,17 @@ const pack = @import("blade_pack");
 const blade_room = @import("blade_room");
 const png = @import("png");
 const art = @import("art");
-const blade = art.blade;
-const looks = art.blade.looks;
+const image = @import("image");
 
 comptime {
-    std.debug.assert(pack.weapons == std.enums.values(looks.Weapon).len);
+    std.debug.assert(pack.weapons == std.enums.values(art.looks.Weapon).len);
 }
-const overlay = art.blade.overlay;
-const Grid = art.Grid;
-const palette_rgba = @import("image").palette;
 
-const tile_px = Grid.tile_px;
-const room = overlay.cell_room;
 const cell_px = [2]usize{
-    overlay.overlay_px + room.left + room.right,
-    overlay.overlay_px + room.up + room.down,
+    art.overlay.px + art.overlay.cell_room.left + art.overlay.cell_room.right,
+    art.overlay.px + art.overlay.cell_room.up + art.overlay.cell_room.down,
 };
-const cell_tiles = [2]usize{ cell_px[0] / tile_px, cell_px[1] / tile_px };
+const cell_tiles = [2]usize{ cell_px[0] / art.Grid.tile_px, cell_px[1] / art.Grid.tile_px };
 // tile coordinates are u8: the pack ends at row 255
 const max_tile = 255;
 
@@ -59,10 +53,19 @@ pub fn pack_blades(
         const path = spec_paths[s * pack.facings.len + facing];
         const text = try std.Io.Dir.cwd().readFileAlloc(io, path, arena, .unlimited);
         const borrowed = pack.specs[s].as;
-        const as = if (borrowed) |name| std.meta.stringToEnum(looks.Weapon, name) else null;
-        var first: Grid = undefined;
+        const as = if (borrowed) |name| std.meta.stringToEnum(
+            art.looks.Weapon,
+            name,
+        ) else null;
+        var first: art.Grid = undefined;
         for (0..pack.looks) |look| {
-            const grid = try blade.blades_as(arena, text, room, @intCast(look), as);
+            const grid = try art.blade.blades_as(
+                arena,
+                text,
+                art.overlay.cell_room,
+                @intCast(look),
+                as,
+            );
             if (grid.h != cell_px[1] or grid.w % cell_px[0] != 0) return error.CellSize;
             if (look == 0) first = grid;
             if (look > 0 and std.mem.eql(u8, grid.px, first.px)) {
@@ -83,34 +86,37 @@ pub fn pack_blades(
             };
         }
     };
-    const hit_tiles = pack.hit_cell_px / tile_px;
+    const hit_tiles = pack.hit_cell_px / art.Grid.tile_px;
     for (0..pack.weapons) |weapon| for (0..pack.looks) |look| for (0..pack.hit_frames) |f| {
         const px = try arena.alloc(u8, pack.hit_cell_px * pack.hit_cell_px);
         @memset(px, 0);
-        const grid: Grid = .{ .w = pack.hit_cell_px, .h = pack.hit_cell_px, .px = px };
-        looks.hit(grid, @fromBackingInt(@intCast(weapon)), @intCast(look), @intCast(f));
+        const grid: art.Grid = .{ .w = pack.hit_cell_px, .h = pack.hit_cell_px, .px = px };
+        art.looks.hit(grid, @fromBackingInt(@intCast(weapon)), @intCast(look), @intCast(f));
         var b = (try inked_box(arena, grid, 0, .{ hit_tiles, hit_tiles })) orelse
             return error.EmptyHit;
         b.at = .{ pack.names.len + weapon, look, 0, f };
         try boxes.append(arena, b);
     };
 
-    const rows = shelve(boxes.items, sheet_w / tile_px);
-    const first_row = sheet_h / tile_px;
+    const rows = shelve(boxes.items, sheet_w / art.Grid.tile_px);
+    const first_row = sheet_h / art.Grid.tile_px;
     if (first_row + rows > max_tile + 1) return error.PackPastTileRange;
     const img: png.Rgba = .{
         .w = sheet_w,
-        .h = @intCast(@max(rows, 1) * tile_px),
-        .px = try arena.alloc(u8, sheet_w * @max(rows, 1) * tile_px * 4),
+        .h = @intCast(@max(rows, 1) * art.Grid.tile_px),
+        .px = try arena.alloc(u8, sheet_w * @max(rows, 1) * art.Grid.tile_px * 4),
     };
     @memset(img.px, 0);
     const empty: pack.Frame = .{ .tx = 0, .ty = 0, .w = 0, .h = 0, .cell_tx = 0, .cell_ty = 0 };
     var table: pack.Table = @splat(@splat(@splat(@splat(empty))));
     var hits: pack.Hits = @splat(@splat(@splat(empty)));
     for (boxes.items) |b| {
-        for (0..b.h * tile_px) |y| for (0..b.w * tile_px) |x| {
-            const i = b.px[y * b.w * tile_px + x];
-            if (i != 0) img.at(b.x * tile_px + x, b.y * tile_px + y).* = palette_rgba.rgba_of(i);
+        for (0..b.h * art.Grid.tile_px) |y| for (0..b.w * art.Grid.tile_px) |x| {
+            const i = b.px[y * b.w * art.Grid.tile_px + x];
+            if (i != 0) img.at(
+                b.x * art.Grid.tile_px + x,
+                b.y * art.Grid.tile_px + y,
+            ).* = image.palette.rgba_of(i);
         };
         const placed: pack.Frame = .{
             .tx = @intCast(b.x),
@@ -200,10 +206,10 @@ test "the pack's rows go under the sheet, a width mismatch is refused" {
 
 // frame f's inked tiles of a cell `cell` tiles wide and high as one box, null when nothing is
 // inked
-fn inked_box(gpa: std.mem.Allocator, grid: Grid, f: usize, cell: [2]usize) !?Box {
+fn inked_box(gpa: std.mem.Allocator, grid: art.Grid, f: usize, cell: [2]usize) !?Box {
     var lo = cell;
     var hi = [2]usize{ 0, 0 };
-    const left = f * cell[0] * tile_px;
+    const left = f * cell[0] * art.Grid.tile_px;
     for (0..cell[1]) |ty| for (0..cell[0]) |tx| {
         if (!tile_inked(grid, left, tx, ty)) continue;
         lo = .{ @min(lo[0], tx), @min(lo[1], ty) };
@@ -216,10 +222,20 @@ fn inked_box(gpa: std.mem.Allocator, grid: Grid, f: usize, cell: [2]usize) !?Box
 }
 
 // the box's px from a frame starting at grid column `left`
-fn crop(gpa: std.mem.Allocator, grid: Grid, left: usize, at: [2]usize, w: usize, h: usize) ![]u8 {
-    const px = try gpa.alloc(u8, w * h * tile_px * tile_px);
-    for (0..h * tile_px) |y| for (0..w * tile_px) |x| {
-        px[y * w * tile_px + x] = grid.at(left + at[0] * tile_px + x, at[1] * tile_px + y);
+fn crop(
+    gpa: std.mem.Allocator,
+    grid: art.Grid,
+    left: usize,
+    at: [2]usize,
+    w: usize,
+    h: usize,
+) ![]u8 {
+    const px = try gpa.alloc(u8, w * h * art.Grid.tile_px * art.Grid.tile_px);
+    for (0..h * art.Grid.tile_px) |y| for (0..w * art.Grid.tile_px) |x| {
+        px[y * w * art.Grid.tile_px + x] = grid.at(
+            left + at[0] * art.Grid.tile_px + x,
+            at[1] * art.Grid.tile_px + y,
+        );
     };
     return px;
 }
@@ -238,7 +254,7 @@ fn grow_to_feet(at: *[2]usize, w: *usize, h: *usize) !void {
 fn grow_feet(lo: *[2]usize, hi: *[2]usize) !void {
     const x_most = std.math.maxInt(pack.FeetX);
     while (true) {
-        const middle: i32 = @intCast((lo[0] + hi[0]) * tile_px / 2);
+        const middle: i32 = @intCast((lo[0] + hi[0]) * art.Grid.tile_px / 2);
         const off = blade_room.feet[0] - middle;
         if (off >= -x_most and off <= x_most) break;
         if (off > 0 and hi[0] < cell_tiles[0]) {
@@ -256,12 +272,12 @@ fn grow_feet(lo: *[2]usize, hi: *[2]usize) !void {
 
 // px the feet stand above a box ending at tile row `bottom` of the cell
 fn feet_up(bottom: usize) i32 {
-    return @as(i32, @intCast(bottom * tile_px)) - blade_room.feet[1];
+    return @as(i32, @intCast(bottom * art.Grid.tile_px)) - blade_room.feet[1];
 }
 
-fn tile_inked(grid: Grid, left: usize, tx: usize, ty: usize) bool {
-    for (0..tile_px) |y| for (0..tile_px) |x| {
-        if (grid.at(left + tx * tile_px + x, ty * tile_px + y) != 0) return true;
+fn tile_inked(grid: art.Grid, left: usize, tx: usize, ty: usize) bool {
+    for (0..art.Grid.tile_px) |y| for (0..art.Grid.tile_px) |x| {
+        if (grid.at(left + tx * art.Grid.tile_px + x, ty * art.Grid.tile_px + y) != 0) return true;
     };
     return false;
 }
@@ -315,7 +331,7 @@ test "a box far right of the feet grows left until the feet offset fits" {
     var lo = [2]usize{ cell_tiles[0] - 1, 0 };
     var hi = [2]usize{ cell_tiles[0], 1 };
     try grow_feet(&lo, &hi);
-    const middle: i32 = @intCast((lo[0] + hi[0]) * tile_px / 2);
+    const middle: i32 = @intCast((lo[0] + hi[0]) * art.Grid.tile_px / 2);
     try std.testing.expect(@abs(blade_room.feet[0] - middle) <= std.math.maxInt(pack.FeetX));
     try std.testing.expectEqual(cell_tiles[0], hi[0]);
     try std.testing.expect(feet_up(hi[1]) >= std.math.minInt(pack.FeetUp));
@@ -326,13 +342,16 @@ test "a frame's box is its inked tiles, at their place in the cell" {
     const px = try std.testing.allocator.alloc(u8, w * cell_px[1]);
     defer std.testing.allocator.free(px);
     @memset(px, 0);
-    const grid: Grid = .{ .w = w, .h = cell_px[1], .px = px };
-    px[(tile_px + 3) * w + cell_px[0] + 2 * tile_px + 5] = 4;
-    px[(2 * tile_px + 1) * w + cell_px[0] + tile_px] = 7;
+    const grid: art.Grid = .{ .w = w, .h = cell_px[1], .px = px };
+    px[(art.Grid.tile_px + 3) * w + cell_px[0] + 2 * art.Grid.tile_px + 5] = 4;
+    px[(2 * art.Grid.tile_px + 1) * w + cell_px[0] + art.Grid.tile_px] = 7;
     try std.testing.expectEqual(null, try inked_box(std.testing.allocator, grid, 0, cell_tiles));
     const box = (try inked_box(std.testing.allocator, grid, 1, cell_tiles)).?;
     defer std.testing.allocator.free(box.px);
     try std.testing.expectEqual([2]usize{ 1, 1 }, box.cell);
     try std.testing.expectEqual([2]usize{ 2, 2 }, [2]usize{ box.w, box.h });
-    try std.testing.expectEqual(@as(u8, 4), box.px[3 * box.w * tile_px + tile_px + 5]);
+    try std.testing.expectEqual(
+        @as(u8, 4),
+        box.px[3 * box.w * art.Grid.tile_px + art.Grid.tile_px + 5],
+    );
 }

@@ -10,6 +10,9 @@ const util = @import("../test_util.zig");
 const art_vampire = @import("../../art/forms/vampire.zig");
 const engine = @import("engine");
 const recipes = @import("recipes");
+const Form = @import("../../player/Form.zig");
+const terrain = @import("../../world/overworld/terrain.zig");
+const player_look = @import("../../player/look.zig");
 
 const Seen = struct {
     sounds: std.EnumSet(recipes.Id) = .empty,
@@ -27,8 +30,8 @@ fn watch(g: *Game) Seen {
     while (g.player.mode == .morph) {
         seen.ticks += 1;
         for (g.sounds.entries[0..g.sounds.len]) |e| seen.sounds.insert(e.sound);
-        seen.frames.set(g.player.frame());
-        if (VampireChange.light(g, g.player.sprite())) |l| {
+        seen.frames.set(player_look.frame(&g.player));
+        if (VampireChange.light(g, player_look.sprite(&g.player))) |l| {
             if (l.radius > 20) seen.flash_lit = true else seen.eyes_lit = true;
         }
         seen.mist = @max(seen.mist, g.parts.count(.mist));
@@ -53,9 +56,9 @@ fn ready() Game {
 test "the blood-ring changes into the vampire over the slow flash flare and sinks back" {
     var g = ready();
     g.step(util.press(.morph));
-    try t.expectEqual(Player.FormId.vampire, g.player.morph_to);
+    try t.expectEqual(Form.FormId.vampire, g.player.morph_to);
     const in = watch(&g);
-    try t.expectEqual(Player.FormId.vampire, g.player.form);
+    try t.expectEqual(Form.FormId.vampire, g.player.form);
     try t.expectEqual(engine.Strip.ticks_of(&art_vampire.change_in) - 1, in.ticks);
     for (VampireChange.in_cues) |c| try t.expect(in.sounds.contains(c.sfx));
     try t.expect(!in.sounds.contains(.morph_in) and !in.sounds.contains(.vamp_out_heart));
@@ -63,9 +66,9 @@ test "the blood-ring changes into the vampire over the slow flash flare and sink
     try t.expectEqual(@as(usize, art_vampire.morph.frames), in.frames.count());
 
     g.step(util.press(.morph));
-    try t.expectEqual(Player.FormId.human, g.player.morph_to);
+    try t.expectEqual(Form.FormId.human, g.player.morph_to);
     const out = watch(&g);
-    try t.expectEqual(Player.FormId.human, g.player.form);
+    try t.expectEqual(Form.FormId.human, g.player.form);
     try t.expect(out.ticks < in.ticks);
     for (VampireChange.out_cues) |c| try t.expect(out.sounds.contains(c.sfx));
     try t.expect(!out.sounds.contains(.morph_out) and !out.sounds.contains(.vamp_in_flare));
@@ -81,7 +84,7 @@ test "the vampire's change is untouchable and the wolf's change keeps its own cu
     _ = w.inventory.add(.moon_ring, 1);
     w.step(util.press(.morph));
     try t.expect(w.sounds.contains(.morph_in) and !VampireChange.active(&w));
-    try t.expect(VampireChange.light(&w, w.player.sprite()) == null);
+    try t.expect(VampireChange.light(&w, player_look.sprite(&w.player)) == null);
 }
 
 test "the change's mist is drawn in front of the body, not behind its opaque coat" {
@@ -89,7 +92,7 @@ test "the change's mist is drawn in front of the body, not behind its opaque coa
     g.step(util.press(.morph));
     var fresh: usize = 0;
     while (g.player.mode == .morph) {
-        const key = overworld.bottom(g.player.sprite());
+        const key = engine.cull.bottom(player_look.sprite(&g.player));
         for (0..g.parts.n) |i| {
             if (g.parts.kind[i] != .mist or g.parts.age[i] > 1) continue;
             fresh += 1;

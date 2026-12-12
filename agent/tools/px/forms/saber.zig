@@ -1,18 +1,14 @@
 //! Wren form's strip frames
 
 const std = @import("std");
-const saber = @import("art").blade.saber;
-const Grid = @import("art").Grid;
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
 const Rig = @import("Rig.zig");
 const fx = @import("fx.zig");
 const slash = @import("slash.zig");
+const art = @import("art");
 
-const f = fx.f;
-const noise = fx.noise;
-const ground = fx.ground;
-const floor = ground - 1;
+const floor = fx.ground - 1;
 const rad = std.math.pi / 180.0;
 const tau = std.math.tau;
 
@@ -32,7 +28,7 @@ pub fn ease_out(ease: Ease, p: f64) f64 {
 }
 
 const Level = struct {
-    style: saber.Style,
+    style: art.saber.Style,
     len: usize,
     stop: usize,
     ignite: usize,
@@ -116,7 +112,7 @@ fn timeline(lv: Level, move: Move) [frames]Pose {
     var out: [frames]Pose = @splat(.{});
     var t: usize = 2;
     for (0..lv.ignite) |i| {
-        out[t] = .{ .beam = f(i + 1) / f(lv.ignite) };
+        out[t] = .{ .beam = fx.float(i + 1) / fx.float(lv.ignite) };
         t += 1;
     }
     for (0..2) |_| {
@@ -125,7 +121,7 @@ fn timeline(lv: Level, move: Move) [frames]Pose {
     }
     var dx: f64 = 0;
     if (move == .thrust) for (1..lv.dash_frames) |i| {
-        dx = lv.dash * ease_out(lv.ease, f(i) / f(lv.dash_frames));
+        dx = lv.dash * ease_out(lv.ease, fx.float(i) / fx.float(lv.dash_frames));
         out[t] = .{ .arc = true, .frame = 1, .phase = 1, .beam = 1, .smear = 0, .dash = dx };
         t += 1;
     };
@@ -168,7 +164,7 @@ fn turn(from: f64, to: f64) f64 {
 
 fn phases(rig: Rig, cx: f64) [5]Phase {
     var hands: [4]Rig.Mark = undefined;
-    for (&hands, 0..) |*h, i| h.* = rig.mark("hand", i, cx, ground);
+    for (&hands, 0..) |*h, i| h.* = rig.mark("hand", i, cx, fx.ground);
     const drive = (hands[1].x - hands[0].x) * @cos(hands[1].angle * rad) +
         (hands[1].y - hands[0].y) * @sin(hands[1].angle * rad);
     const stab = @abs(turn(hands[0].angle, hands[1].angle)) < 40 and drive >= 3;
@@ -186,7 +182,7 @@ fn phases(rig: Rig, cx: f64) [5]Phase {
 }
 
 fn reach(lv: Level, len: usize) f64 {
-    return saber.tip(.{ .hand = .{ 0, 0 }, .deg = 0, .len = len, .style = lv.style }) + 1;
+    return art.saber.tip(.{ .hand = .{ 0, 0 }, .deg = 0, .len = len, .style = lv.style }) + 1;
 }
 
 fn floored(hand: [2]f64, deg_in: f64, length: f64) f64 {
@@ -207,13 +203,13 @@ fn tip_of(hand: [2]f64, deg: f64, length: f64) [2]f64 {
 fn beam(env: Env, cv: Canvas, lv: Level, hand: [2]f64, deg: f64, len: usize) !void {
     const px = try env.arena.alloc(u8, cv.w * cv.h);
     @memset(px, 0);
-    const grid: Grid = .{ .w = cv.w, .h = cv.h, .px = px };
-    saber.blade(grid, .{ .hand = hand, .deg = deg, .len = len, .style = lv.style });
+    const grid: art.Grid = .{ .w = cv.w, .h = cv.h, .px = px };
+    art.saber.blade(grid, .{ .hand = hand, .deg = deg, .len = len, .style = lv.style });
     for (0..cv.h) |y| for (0..cv.w) |x| {
         const v = px[y * cv.w + x];
-        if (f(y) > floor) continue;
+        if (fx.float(y) > floor) continue;
         if (v != 0) {
-            cv.put_raw(f(x), f(y), Grid.glyphs[v]);
+            cv.put_raw(fx.float(x), fx.float(y), art.Grid.glyphs[v]);
             continue;
         }
         const g = lv.glow orelse continue;
@@ -224,19 +220,19 @@ fn beam(env: Env, cv: Canvas, lv: Level, hand: [2]f64, deg: f64, len: usize) !vo
             const ny = @as(i64, @intCast(y)) + o[1];
             if (nx < 0 or ny < 0 or nx >= cv.w or ny >= cv.h) continue;
             const n = px[@as(usize, @intCast(ny)) * cv.w + @as(usize, @intCast(nx))];
-            if (Grid.glyphs[n] == lv.outline) near = true;
+            if (art.Grid.glyphs[n] == lv.outline) near = true;
         }
-        if (near) cv.put_raw(f(x), f(y), g);
+        if (near) cv.put_raw(fx.float(x), fx.float(y), g);
     };
 }
 
 fn spark(cv: Canvas, li: usize, k: usize, x: f64, y: f64) void {
-    const kf = f(k);
+    const kf = fx.float(k);
     switch (li) {
         0 => switch (k) {
             0 => fx.star(cv, x, y, 3, 3, "Wy"),
             1, 2 => for (0..4) |q| {
-                const a = f(q) * tau / 4 + 0.785;
+                const a = fx.float(q) * tau / 4 + 0.785;
                 cv.put(x + @cos(a) * (2 + kf), y + @sin(a) * (2 + kf), if (k == 1) 'y' else 'b');
             },
             else => {},
@@ -250,14 +246,14 @@ fn spark(cv: Canvas, li: usize, k: usize, x: f64, y: f64) void {
                 },
                 1 => {
                     fx.loop(cv, x, y, 3.5, 3.5, 'i', 0, 0);
-                    for (0..4) |q| fx.ray(cv, x, y, f(q) * tau / 4 + 0.785, 6, "Wi");
+                    for (0..4) |q| fx.ray(cv, x, y, fx.float(q) * tau / 4 + 0.785, 6, "Wi");
                 },
                 2, 3 => fx.loop(cv, x, y, 3 + kf, 3 + kf, 'r', 4, kf),
                 else => {},
             }
             if (k >= 1 and k < 7) for (0..6) |e| {
-                const a = -std.math.pi * (0.1 + 0.8 * noise(e, 21));
-                const v = 1.6 + noise(21, e);
+                const a = -std.math.pi * (0.1 + 0.8 * fx.noise(e, 21));
+                const v = 1.6 + fx.noise(21, e);
                 const ex = x + @cos(a) * v * kf;
                 const ey = y + @sin(a) * v * kf + 0.3 * kf * kf;
                 if (ey < floor) cv.put(ex, ey, if (k < 4) 'i' else 'r');
@@ -267,7 +263,7 @@ fn spark(cv: Canvas, li: usize, k: usize, x: f64, y: f64) void {
             switch (k) {
                 0 => {
                     cv.disc(x, y, 3, 'W', 1.0);
-                    for (0..8) |q| fx.ray(cv, x, y, f(q) * tau / 8 + 0.2, 10, "WWl");
+                    for (0..8) |q| fx.ray(cv, x, y, fx.float(q) * tau / 8 + 0.2, 10, "WWl");
                 },
                 1 => {
                     fx.loop(cv, x, y, 6, 6, 'W', 0, 0);
@@ -288,7 +284,7 @@ fn spark(cv: Canvas, li: usize, k: usize, x: f64, y: f64) void {
                 else => {},
             }
             if (k >= 1 and k < 10) for (0..8) |e| {
-                const a = f(e) * tau / 8 + kf * 0.35;
+                const a = fx.float(e) * tau / 8 + kf * 0.35;
                 const d = 3 + kf * 1.8;
                 const ex = x + @cos(a) * d;
                 const ey = y + @sin(a) * d * 0.8 + 0.18 * kf * kf;
@@ -316,10 +312,10 @@ fn chop_smear(cv: Canvas, lv: Level, li: usize, sw: Swing, age: usize) void {
         .cx = c.hand[0],
         .cy = c.hand[1],
         .r0 = sw.r * 0.86,
-        .r1 = sw.r * (1 + 0.07 * f(li)),
+        .r1 = sw.r * (1 + 0.07 * fx.float(li)),
         .a0 = sw.a0,
         .a1 = head[age],
-        .thick = lv.thick * (1 - f(age) * 0.22),
+        .thick = lv.thick * (1 - fx.float(age) * 0.22),
         .bands = lv.bands,
         .eat = eats[age],
         .floor = floor,
@@ -381,8 +377,8 @@ fn thrust_smear(
     if (layer == .behind) {
         const lines = li + 2;
         for (0..lines) |q| {
-            const y = tip[1] - 12 + f(q) * 18 / f(lines) + f(q % 2);
-            const end = tip[0] - 24 - f(q % 3) * 3;
+            const y = tip[1] - 12 + fx.float(q) * 18 / fx.float(lines) + fx.float(q % 2);
+            const end = tip[0] - 24 - fx.float(q % 3) * 3;
             const from = back + (end - back) * eat;
             if (end - from < 2) continue;
             const g = lv.ghosts[@min(lv.ghosts.len - 1, q % 2 + age)];
@@ -391,10 +387,10 @@ fn thrust_smear(
         return;
     }
     slash.lance(cv, .{
-        .x0 = tip[0] - 14 - f(li) * 4,
-        .x1 = tip[0] + lead * (1 - f(age) * 0.3),
+        .x0 = tip[0] - 14 - fx.float(li) * 4,
+        .x1 = tip[0] + lead * (1 - fx.float(age) * 0.3),
         .y = tip[1],
-        .thick = lv.thick * 0.75 * (1 - f(age) * 0.2),
+        .thick = lv.thick * 0.75 * (1 - fx.float(age) * 0.2),
         .bands = lv.lance,
         .eat = eat,
         .breaks = @min(age, 1),
@@ -427,10 +423,15 @@ pub fn level(env: Env, lv_n: usize, move: Move) ![]Canvas {
         const struck = k != null and k.? <= lv.stop;
         if (li == 2 and k != null and k.? == 0) fx.dim(cv.*);
         const shake: f64 = if (pose.frozen and t % 2 == 0) 1 else 0;
-        try env.dummy(cv.*, dummy_x + shake, ground - 11, .{ .flash = struck });
-        if (li == 2 and move == .chop and k != null) cut_mark(cv.*, k.?, dummy_x + 6, ground - 6);
+        try env.dummy(cv.*, dummy_x + shake, fx.ground - 11, .{ .flash = struck });
+        if (li == 2 and move == .chop and k != null) cut_mark(
+            cv.*,
+            k.?,
+            dummy_x + 6,
+            fx.ground - 6,
+        );
         const bx = cx + pose.dash;
-        fx.shade(cv.*, bx, ground + 1, 7);
+        fx.shade(cv.*, bx, fx.ground + 1, 7);
         const fading = if (k) |kk| kk else 0;
         if (move == .thrust and pose.arc and pose.dash > 0 and fading < 3) {
             const count = ([3]usize{ 2, 3, 5 })[li] -| fading;
@@ -443,7 +444,7 @@ pub fn level(env: Env, lv_n: usize, move: Move) ![]Canvas {
                 const g = lv.ghosts[@min(lv.ghosts.len - 1, drawn)];
                 const gx = cx + history[back];
                 const fr = plan[back].frame;
-                fx.ghost(cv.*, arc, fr, gx, ground, g, 1.0);
+                fx.ghost(cv.*, arc, fr, gx, fx.ground, g, 1.0);
                 drawn += 1;
             }
         }
@@ -456,15 +457,15 @@ pub fn level(env: Env, lv_n: usize, move: Move) ![]Canvas {
             }
         }
         const rig = if (pose.arc) arc else idle;
-        fx.body(cv.*, rig, pose.frame, bx, ground, null);
+        fx.body(cv.*, rig, pose.frame, bx, fx.ground, null);
         if (smear) |age| if (move == .thrust) thrust_smear(cv.*, lv, li, path, age, .front);
-        const len: usize = @intFromFloat(@round(f(lv.len) * pose.beam));
+        const len: usize = @intFromFloat(@round(fx.float(lv.len) * pose.beam));
         if (pose.phase) |p| {
             const hand = [2]f64{ ph[p].hand[0] + pose.dash, ph[p].hand[1] };
             const deg = floored(hand, ph[p].deg, reach(lv, len));
             try beam(env, cv.*, lv, hand, deg, len);
         } else {
-            const m = idle.mark("hand", pose.frame, bx, ground);
+            const m = idle.mark("hand", pose.frame, bx, fx.ground);
             try beam(env, cv.*, lv, .{ @round(m.x), @round(m.y) }, idle_angle[pose.frame], len);
             if (pose.beam > 0 and pose.beam < 1.01 and t >= 2 and t < 2 + lv.ignite) {
                 ignite(cv.*, li, t - 2, .{ @round(m.x), @round(m.y) }, idle_angle[pose.frame]);
@@ -479,9 +480,18 @@ fn ignite(cv: Canvas, li: usize, i: usize, hand: [2]f64, deg: f64) void {
     const at = tip_of(hand, deg, 4);
     switch (li) {
         0 => cv.put(at[0], at[1], 'W'),
-        1 => fx.star(cv, at[0], at[1], 3 - f(i), 3 - f(i), "Wi"),
+        1 => fx.star(cv, at[0], at[1], 3 - fx.float(i), 3 - fx.float(i), "Wi"),
         else => {
-            fx.loop(cv, at[0], at[1], 3 + f(i) * 2, 3 + f(i) * 2, if (i < 2) 'W' else 'l', 0, 0);
+            fx.loop(
+                cv,
+                at[0],
+                at[1],
+                3 + fx.float(i) * 2,
+                3 + fx.float(i) * 2,
+                if (i < 2) 'W' else 'l',
+                0,
+                0,
+            );
             fx.star(cv, at[0], at[1], 4, 4, "Wl");
         },
     }

@@ -1,8 +1,8 @@
 //! the cyborg's beam sabers: a lit core, its side row, grip, hub and guard, outlined
 
 const std = @import("std");
-const Color = @import("palette").Color;
 const Grid = @import("../Grid.zig");
+const palette = @import("palette");
 
 // the cyborg's beam sabers drawn row by row; the weapons' level looks: looks.zig
 pub const Blade = struct {
@@ -14,17 +14,17 @@ pub const Blade = struct {
 
 pub const Style = enum { beam1, beam2, beam3 };
 
-const Row = struct { side: i32, color: Color, stop: usize = 0 };
+const Row = struct { side: i32, color: palette.Color, stop: usize = 0 };
 
 const Look = struct {
     grip: usize,
-    grip_color: Color,
-    hub: Color,
-    core: Color,
+    grip_color: palette.Color,
+    hub: palette.Color,
+    core: palette.Color,
     rows: []const Row,
     guard: []const f64,
-    guard_colors: [2]Color = .{ .orange, .rust },
-    outline: Color = .ink,
+    guard_colors: [2]palette.Color = .{ .orange, .rust },
+    outline: palette.Color = .ink,
 };
 
 const looks = std.enums.EnumArray(Style, Look).init(.{
@@ -84,7 +84,7 @@ pub fn blade(grid: Grid, spec: Blade) void {
             Grid.half_even(spec.hand[0] + dir[0] * step_f),
             Grid.half_even(spec.hand[1] + dir[1] * step_f),
         };
-        const core: Color = if (step < look.grip)
+        const core: palette.Color = if (step < look.grip)
             look.grip_color
         else if (step == look.grip) look.hub else look.core;
         body.first(point, core);
@@ -134,7 +134,7 @@ const max_body = 128;
 
 const Body = struct {
     at: [max_body][2]i32 = undefined,
-    color: [max_body]Color = undefined,
+    color: [max_body]palette.Color = undefined,
     count: usize = 0,
 
     fn find(self: *const Body, point: [2]i32) ?usize {
@@ -144,15 +144,15 @@ const Body = struct {
         return null;
     }
 
-    fn first(self: *Body, point: [2]i32, color: Color) void {
+    fn first(self: *Body, point: [2]i32, color: palette.Color) void {
         if (self.find(point) == null) self.add(point, color);
     }
 
-    fn set(self: *Body, point: [2]i32, color: Color) void {
+    fn set(self: *Body, point: [2]i32, color: palette.Color) void {
         if (self.find(point)) |index| self.color[index] = color else self.add(point, color);
     }
 
-    fn add(self: *Body, point: [2]i32, color: Color) void {
+    fn add(self: *Body, point: [2]i32, color: palette.Color) void {
         self.at[self.count] = point;
         self.color[self.count] = color;
         self.count += 1;
@@ -164,11 +164,11 @@ test "blade: grip, hub, guard across, a lit core with its side row, outlined" {
     const grid: Grid = .{ .w = 24, .h = 24, .px = &px };
     blade(grid, .{ .hand = .{ 4, 12 }, .deg = 0, .len = 11, .style = .beam1 });
     const row = px[12 * 24 ..][0..24];
-    try std.testing.expectEqual(@backingInt(Color.navy), row[4]);
-    try std.testing.expectEqual(@backingInt(Color.sky), row[7]);
-    for (8..20) |x| try std.testing.expectEqual(@backingInt(Color.snow), row[x]);
-    try std.testing.expectEqual(@backingInt(Color.blue), row[3]);
-    try std.testing.expectEqual(@backingInt(Color.blue), row[20]);
-    try std.testing.expectEqual(@backingInt(Color.sky), px[13 * 24 + 8]);
-    try std.testing.expectEqual(@backingInt(Color.blue), px[11 * 24 + 7]);
+    try std.testing.expectEqual(@backingInt(palette.Color.navy), row[4]);
+    try std.testing.expectEqual(@backingInt(palette.Color.sky), row[7]);
+    for (8..20) |x| try std.testing.expectEqual(@backingInt(palette.Color.snow), row[x]);
+    try std.testing.expectEqual(@backingInt(palette.Color.blue), row[3]);
+    try std.testing.expectEqual(@backingInt(palette.Color.blue), row[20]);
+    try std.testing.expectEqual(@backingInt(palette.Color.sky), px[13 * 24 + 8]);
+    try std.testing.expectEqual(@backingInt(palette.Color.blue), px[11 * 24 + 7]);
 }

@@ -1,12 +1,10 @@
 //! the leopard's roll as two bounds on all fours: the second turns up to 45 degrees as it pushes
 
 const std = @import("std");
-const vecmath = @import("engine").vecmath;
 const Player = @import("../Player.zig");
 const art_leopard = @import("../art/forms/leopard.zig");
 const engine = @import("engine");
 
-const Dir = engine.Strip.Dir;
 const frames = art_leopard.frames_of(.roll);
 
 // the first tick the strip shows a frame of the roll (Player.frame: ticks * frames / roll_ticks)
@@ -22,7 +20,7 @@ const max_turn = std.math.pi / 4.0;
 // the stick at the second push turns the bound toward it, at most 45 degrees; none: straight on
 pub fn turn(vel: @Vector(2, f32), x: i2, y: i2) @Vector(2, f32) {
     if (x == 0 and y == 0) return vel;
-    const speed = vecmath.len(vel);
+    const speed = engine.vecmath.len(vel);
     if (speed == 0) return vel;
     const have = std.math.atan2(vel[1], vel[0]);
     const want = std.math.atan2(@as(f32, @floatFromInt(y)), @as(f32, @floatFromInt(x)));
@@ -34,7 +32,7 @@ pub fn turn(vel: @Vector(2, f32), x: i2, y: i2) @Vector(2, f32) {
 }
 
 // the facing the bound's way shows (the longer axis wins, a tie keeps the old one)
-pub fn facing_of(vel: @Vector(2, f32), current: Dir) Dir {
+pub fn facing_of(vel: @Vector(2, f32), current: engine.Strip.Dir) engine.Strip.Dir {
     const ax = @abs(vel[0]);
     const ay = @abs(vel[1]);
     if (@abs(ax - ay) < 0.001) return current;
@@ -67,8 +65,8 @@ test "every stick against every bound way: the turn keeps the speed and stays wi
             var y: i3 = -1;
             while (y <= 1) : (y += 1) {
                 const out = turn(v, @intCast(x), @intCast(y));
-                const before = vecmath.len(v);
-                const after = vecmath.len(out);
+                const before = engine.vecmath.len(v);
+                const after = engine.vecmath.len(out);
                 try std.testing.expectApproxEqAbs(before, after, 0.001);
                 const cos = @reduce(.Add, v * out) / (before * after);
                 try std.testing.expect(cos >= @cos(max_turn) - 0.001);
@@ -81,6 +79,6 @@ test "every stick against every bound way: the turn keeps the speed and stays wi
 test "a bound right with the stick down turns 45 degrees and keeps facing right on the tie" {
     const out = turn(.{ 2, 0 }, 0, 1);
     try std.testing.expectApproxEqAbs(out[0], out[1], 0.001);
-    try std.testing.expectEqual(Dir.right, facing_of(out, .right));
-    try std.testing.expectEqual(Dir.down, facing_of(turn(.{ 0, 2 }, 0, 1), .right));
+    try std.testing.expectEqual(engine.Strip.Dir.right, facing_of(out, .right));
+    try std.testing.expectEqual(engine.Strip.Dir.down, facing_of(turn(.{ 0, 2 }, 0, 1), .right));
 }

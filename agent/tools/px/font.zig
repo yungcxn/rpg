@@ -11,11 +11,10 @@
 //            read as underlines at 1x
 //   dark     navy, no shadow (on sand labels and sky keycaps)
 const std = @import("std");
-const cli = @import("art").cli;
-const Grid = @import("art").Grid;
 const Ctx = @import("Ctx.zig");
 const Sheet = @import("Sheet.zig");
-const tile_px = @import("args.zig").tile_px;
+const art = @import("art");
+const args = @import("args.zig");
 
 // FIXME: the same five faces as src/game/art/hud.zig Face (plain bold cursive gild dark) in
 // another order and name: one enum; cell = 16 is tile_px again, ink navy sand snow below are
@@ -214,22 +213,22 @@ test "a taller font: its rows set the lean and the shadow row; rows stay even" {
 pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     if (words.len < 2) return error.Usage;
     const font = try ctx.font_file(words[0]);
-    const style = try cli.choice(Style, words[1]);
+    const style = try art.cli.choice(Style, words[1]);
     const redrawn: ?Font = if (words.len > 2) try ctx.font_file(words[2]) else null;
-    const grid: Grid = .{
-        .w = font.glyphs.len * tile_px,
-        .h = tile_px,
-        .px = try ctx.arena.alloc(u8, font.glyphs.len * tile_px * tile_px),
+    const grid: art.Grid = .{
+        .w = font.glyphs.len * art.Grid.tile_px,
+        .h = art.Grid.tile_px,
+        .px = try ctx.arena.alloc(u8, font.glyphs.len * art.Grid.tile_px * art.Grid.tile_px),
     };
     for (font.glyphs, 0..) |glyph, i| {
         const own = if (redrawn) |r| r.find(glyph.ch) else null;
         const glyph_shape = if (own) |o| o.* else shape(glyph, style, font.shear);
         const baked = bake(glyph_shape, style);
-        for (0..tile_px) |y| {
-            const dest = grid.px[y * grid.w + i * tile_px ..][0..tile_px];
-            @memcpy(dest, baked[y * tile_px ..][0..tile_px]);
+        for (0..art.Grid.tile_px) |y| {
+            const dest = grid.px[y * grid.w + i * art.Grid.tile_px ..][0..art.Grid.tile_px];
+            @memcpy(dest, baked[y * art.Grid.tile_px ..][0..art.Grid.tile_px]);
         }
     }
     try Sheet.print_legend(out);
-    try Grid.print(out, grid);
+    try art.Grid.print(out, grid);
 }

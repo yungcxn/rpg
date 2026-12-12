@@ -3,7 +3,6 @@
 // file each, their shared sizes stay here
 
 const std = @import("std");
-const tile_px = engine.frame.tile_px;
 const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const View = @import("../../View.zig");
@@ -24,17 +23,14 @@ const scene = @import("../scene.zig");
 const bag_window = @import("bag.zig");
 const talk_window = @import("talk.zig");
 const controls_window = @import("controls.zig");
-pub const inset = plate.inset;
-pub const rule_inset = plate.rule_inset;
 
 pub const footer_label_gap = 3;
 pub const footer_item_gap = 10;
 
-pub const talk_text_dy = inset + 1;
+pub const talk_text_dy = plate.inset + 1;
 
 pub const talk_w = 316;
 pub const talk_edge = 2;
-const min_view_h = @import("engine").frame.min_view_h;
 const art_font = @import("../../art/font.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_sheet = @import("../../art/base/sheet.zig");
@@ -49,14 +45,14 @@ pub const talk_size: motion.Size = .{ .w = talk_w, .h = talk_h };
 pub const bag_hands_heads = [_][]const u8{ "Left hand", "Right hand" };
 pub const bag_about_dy = 11;
 const bag_about_rows = 3;
-const bag_grid_bottom = inset + Bag.grid_y + (Bag.grid_rows - 1) * Bag.pitch + Bag.slot_px;
+const bag_grid_bottom = plate.inset + Bag.grid_y + (Bag.grid_rows - 1) * Bag.pitch + Bag.slot_px;
 // a stack's digit sits in its slot's lower right corner, over the icon, shadow inside the rim
 pub const count_dx = Bag.slot_px - 7;
 pub const count_dy = Bag.slot_px - art_font.cap - 2;
 
 pub const bag_size: motion.Size = .{
-    .w = 2 * inset + Bag.inner_w,
-    .h = plate.even(bag_grid_bottom + inset - 2),
+    .w = 2 * plate.inset + Bag.inner_w,
+    .h = plate.even(bag_grid_bottom + plate.inset - 2),
 };
 
 pub const blade_names = [combat.blades][]const u8{
@@ -84,7 +80,7 @@ pub const left_where = blk: {
     break :blk out;
 };
 pub const right_where = blk: {
-    var out: [Bag.right_n][]const u8 = undefined;
+    var out: [combat.in_hand][]const u8 = undefined;
     for (&out, ordinals) |*w, o| w.* = "Right hand, " ++ o;
     break :blk out;
 };
@@ -117,16 +113,16 @@ const menu_entries: u32 = @max(
     controls.menu_groups[0].entries.len,
     controls.menu_groups[1].entries.len,
 );
-pub const menu_head_dy = inset + 3;
+pub const menu_head_dy = plate.inset + 3;
 pub const menu_rows_dy = menu_head_dy + art_font.line + 3;
 pub const menu_rule_dy = menu_rows_dy + (menu_entries - 1) * menu_row + art_hud.plate.key_h + 2;
 pub const menu_footer_dy = menu_rule_dy + 4;
 pub const menu_size: motion.Size = .{
-    .w = plate.even(2 * inset + menu_col_w[0] + menu_col_gap + menu_col_w[1]),
-    .h = plate.even(menu_footer_dy + art_hud.plate.key_h + inset - 2),
+    .w = plate.even(2 * plate.inset + menu_col_w[0] + menu_col_gap + menu_col_w[1]),
+    .h = plate.even(menu_footer_dy + art_hud.plate.key_h + plate.inset - 2),
 };
 
-pub fn draw(out: []engine.frame.Sprite, game: *const Game, look: View, view: [2]f32) usize {
+pub fn draw(out: []engine.layout.Sprite, game: *const Game, look: View, view: [2]f32) usize {
     var n: usize = 0;
     if (game.ui.bag.shape(bag_size) != null) n += bag_window.bag(out[n..], game, view);
     if (game.ui.talk.shape(talk_size) != null) n += talk_window.talk_box(out[n..], game, view);
@@ -140,9 +136,9 @@ test "talking: every glyph of the page and the label inside the 320 view" {
     var g = Game.init(&overworld.baked);
     g.talk = .{ .speech = &dialogue.princess, .ticks = 10_000, .wait = 0 };
     g.ui.talk = .{ .open = true };
-    var buf: [2048]engine.frame.Sprite = undefined;
+    var buf: [2048]engine.layout.Sprite = undefined;
     const view = [2]f32{ talk_w + 2 * talk_edge, scene.view_h };
-    const cam = scene.camera(scene.focus(&g, .{}), view);
+    const cam = overworld.camera(scene.focus(&g, .{}), view);
     const list = scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{});
     var want: usize = 0;
     for (dialogue.princess.pages[0] ++ dialogue.princess.who) |ch| {
@@ -151,7 +147,7 @@ test "talking: every glyph of the page and the label inside the 320 view" {
     var glyphs: usize = 0;
     for (list) |s| {
         if (!@as(
-            engine.frame.Size,
+            engine.layout.Size,
             @bitCast(s.size),
         ).screen or !art_font.is_glyph(s.cell)) continue;
         try std.testing.expect(s.x >= 0 and s.x + 8 <= view[0]);
@@ -185,7 +181,7 @@ fn all_windows(glyphs: bool, open: motion.State) !void {
     g.ui = open;
     g.ui.hud.toast_t = motion.toast_in;
     g.hint_t = motion.toast_in;
-    var buf: [scene.max_ui]engine.frame.Sprite = undefined;
+    var buf: [scene.max_ui]engine.layout.Sprite = undefined;
     const view = [2]f32{ talk_w + 2 * talk_edge, scene.view_h };
     const h = hud.draw(&buf, &g, false, view[1]);
     const w = draw(buf[h..], &g, look, view);
@@ -199,7 +195,7 @@ fn all_windows(glyphs: bool, open: motion.State) !void {
 test "windows: every glyph inside its plate, tab or keycap, typing, waving, by the arrow" {
     var inks: Inks = .{};
     defer inks.map.deinit(std.testing.allocator);
-    var buf: [scene.max_ui]engine.frame.Sprite = undefined;
+    var buf: [scene.max_ui]engine.layout.Sprite = undefined;
     var look: View = .{};
     const view = [2]f32{ talk_w + 2 * talk_edge, scene.view_h };
     var g = Game.init(&overworld.baked);
@@ -265,14 +261,14 @@ test "the toast with the bag out sits below the bag's slots, clear of the whole 
     g.ui.hud.toast_t = motion.toast_in;
     g.ui.hud.toast_n = 9;
     g.ui.bag = .{ .open = true };
-    var buf: [64]engine.frame.Sprite = undefined;
-    for ([_]f32{ min_view_h, scene.view_h }) |view_h| {
+    var buf: [64]engine.layout.Sprite = undefined;
+    for ([_]f32{ engine.frame.min_view_h, scene.view_h }) |view_h| {
         const list = buf[0..hud.toast(&buf, &g, view_h)];
         var top: f32 = view_h;
         for (list) |s| top = @min(top, s.y);
         const plate_bottom = @floor(view_h / 2) - @as(f32, @floatFromInt(bag_size.h / 2)) +
             @as(f32, @floatFromInt(bag_size.h));
-        try t.expect(top >= plate_bottom - inset);
+        try t.expect(top >= plate_bottom - plate.inset);
         if (view_h == scene.view_h) try t.expect(top >= plate_bottom);
     }
     g.ui.bag = .{};
@@ -281,7 +277,7 @@ test "the toast with the bag out sits below the bag's slots, clear of the whole 
     try t.expect(top < scene.view_h / 2);
 }
 
-fn text_inside(list: []const engine.frame.Sprite, inks: *Inks) !void {
+fn text_inside(list: []const engine.layout.Sprite, inks: *Inks) !void {
     const P = art_hud.plate;
     const faces = [_]struct { cells: [3]u32, h: f32, rim: f32 }{
         .{ .cells = P.tab, .h = P.tab_h - 5, .rim = 2 },
@@ -302,7 +298,7 @@ fn text_inside(list: []const engine.frame.Sprite, inks: *Inks) !void {
                 s.x + rim.left,
                 s.y + rim.top,
                 end.x + P.right_in - rim.right,
-                end.y + tile_px - 2 - rim.bottom,
+                end.y + engine.layout.tile_px - 2 - rim.bottom,
             };
             after[n] = i;
             n += 1;
@@ -331,7 +327,7 @@ fn text_inside(list: []const engine.frame.Sprite, inks: *Inks) !void {
     }
 }
 
-fn next_piece(list: []const engine.frame.Sprite, c: u32) !engine.frame.Sprite {
+fn next_piece(list: []const engine.layout.Sprite, c: u32) !engine.layout.Sprite {
     for (list) |s| if (s.cell == c) return s;
     return error.NoPiece;
 }
@@ -339,14 +335,14 @@ fn next_piece(list: []const engine.frame.Sprite, c: u32) !engine.frame.Sprite {
 const Inks = struct {
     map: std.AutoHashMapUnmanaged(u32, [4]f32) = .empty,
 
-    fn at(self: *Inks, s: engine.frame.Sprite) ![4]f32 {
+    fn at(self: *Inks, s: engine.layout.Sprite) ![4]f32 {
         const got = try self.map.getOrPut(std.testing.allocator, s.cell);
         if (!got.found_existing) {
-            const c: engine.frame.Cell = @bitCast(s.cell);
-            const left = @as(usize, c.tx) * tile_px;
-            const top = @as(usize, c.ty) * tile_px;
-            var b = [4]f32{ tile_px, tile_px, 0, 0 };
-            for (0..tile_px) |y| for (0..tile_px) |x| {
+            const c: engine.layout.Cell = @bitCast(s.cell);
+            const left = @as(usize, c.tx) * engine.layout.tile_px;
+            const top = @as(usize, c.ty) * engine.layout.tile_px;
+            var b = [4]f32{ engine.layout.tile_px, engine.layout.tile_px, 0, 0 };
+            for (0..engine.layout.tile_px) |y| for (0..engine.layout.tile_px) |x| {
                 if (art_sheet.pixel(left + x, top + y) == 0) continue;
                 const fx: f32 = @floatFromInt(x);
                 const fy: f32 = @floatFromInt(y);
@@ -368,16 +364,20 @@ fn tab_names(comptime speeches: anytype) [speeches.len][]const u8 {
 comptime {
     @setEvalBranchQuota(10_000_000);
     if (talk_w + 2 * talk_edge > scene.min_view_w) @compileError("the talk window off its edges");
-    if (talk_w - 2 * inset < dialogue.width) @compileError("a talk row wider than the window");
+    if (talk_w - 2 * plate.inset < dialogue.width) @compileError(
+        "a talk row wider than the window",
+    );
     for ([_]motion.Size{ bag_size, menu_size }) |sz| {
-        if (sz.w + 2 > scene.min_view_w or sz.h + tab_overhang + 2 > min_view_h) {
+        if (sz.w + 2 > scene.min_view_w or sz.h + tab_overhang + 2 > engine.frame.min_view_h) {
             @compileError("a window bigger than the smallest view");
         }
     }
-    if (talk_size.h + tab_overhang + 2 > min_view_h) @compileError("the talk window too high");
+    if (talk_size.h + tab_overhang + 2 > engine.frame.min_view_h) @compileError(
+        "the talk window too high",
+    );
 
     const talk_space = plate.inner(talk_size);
-    const talk_at = plate.in_inner(inset, talk_text_dy);
+    const talk_at = plate.in_inner(plate.inset, talk_text_dy);
     const speeches = dialogue.signs.values ++
         [_]dialogue.Speech{ dialogue.princess, dialogue.vending_empty };
     const talk_look: fit.Look = .{ .drop = true };
@@ -397,7 +397,7 @@ comptime {
     }
 
     const bag_space = plate.inner(bag_size);
-    const bag_pen = plate.in_inner(inset, inset);
+    const bag_pen = plate.in_inner(plate.inset, plate.inset);
     const gild: fit.Look = .{ .plain = .gild };
     bag_space.require_at(bag_pen[0], bag_pen[1], bag_hands_heads[0], gild, "bag hands head");
     const right_head_x = bag_pen[0] + Bag.inner_w - text.bold_px(bag_hands_heads[1]);
@@ -421,7 +421,7 @@ comptime {
     for ("23456789") |digit| slot_space.require_at(count_dx, count_dy, &.{digit}, .{}, "count");
 
     const menu_space = plate.inner(menu_size);
-    var col_x: i32 = plate.in_inner(inset, 0)[0];
+    var col_x: i32 = plate.in_inner(plate.inset, 0)[0];
     for (controls.menu_groups, menu_col_w) |g, cw| {
         const head_y = plate.in_inner(0, menu_head_dy)[1];
         menu_space.require_at(col_x, head_y, g.title, .{ .plain = .gild }, "menu title");
@@ -433,7 +433,7 @@ comptime {
     }
 
     for ([_]bool{ false, true }) |glyphs| {
-        var x: i32 = plate.in_inner(inset, 0)[0];
+        var x: i32 = plate.in_inner(plate.inset, 0)[0];
         const y = plate.in_inner(0, menu_footer_dy + 1)[1];
         for (controls.menu_footer) |e| {
             x += keycaps.caps_px(e, .menu, glyphs) + footer_label_gap;

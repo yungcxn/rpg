@@ -1,7 +1,6 @@
 //! the survey tripod drawn: legs, head, lens, the beam in chunks, the edge marker and lights
 
 const std = @import("std");
-const vecmath = @import("engine").vecmath;
 const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
 const Mobs = @import("../../entities/Mobs.zig");
@@ -13,21 +12,14 @@ const art_chunk = @import("../../art/base/chunk.zig");
 const art_tripod = @import("../../art/mobs/tripod.zig");
 const engine = @import("engine");
 
-const Dir = engine.Strip.Dir;
-const C = palette.Color;
-const Phase = tripod.Phase;
 const look = art_tripod;
 const chunk = art_chunk;
-const row = tripod.row;
-const beam = tripod.beam;
-const phase = tripod.phase;
-const lens_at = tripod.lens_at;
 
 const pan_ticks = 90;
 const kick_ticks = 8;
 const head_hub = [2]f32{ 24, 17 };
 const walk_hub = [3][2]f32{ .{ 24, 17.52 }, .{ 22.7, 16.84 }, .{ 25.3, 16.76 } };
-const kick_hub = std.EnumArray(Dir, [2][2]f32).init(.{
+const kick_hub = std.EnumArray(engine.Strip.Dir, [2][2]f32).init(.{
     .down = .{ .{ 24, 15.96 }, .{ 24, 18.72 } },
     .up = .{ .{ 24, 17.16 }, .{ 24, 17 } },
     .right = .{ .{ 22.4, 16.6 }, .{ 26, 17.8 } },
@@ -40,12 +32,15 @@ fn seat(hub: [2]f32) [2]f32 {
 }
 const chest = 12;
 const march_ticks = 10;
-pub const max_sprites = 4 * (2 + @as(usize, @intFromFloat(beam.length + beam.lens)) / chunk.len);
+pub const max_sprites = 4 * (2 + @as(
+    usize,
+    @intFromFloat(tripod.beam.length + tripod.beam.lens),
+) / chunk.len);
 
 pub const Drawn = struct {
-    legs: engine.frame.Sprite,
-    head: ?engine.frame.Sprite,
-    lens: ?engine.frame.Sprite,
+    legs: engine.layout.Sprite,
+    head: ?engine.layout.Sprite,
+    lens: ?engine.layout.Sprite,
 };
 
 pub fn drawn(game: *const Game, i: usize) Drawn {
@@ -68,11 +63,11 @@ pub fn drawn(game: *const Game, i: usize) Drawn {
             break :blk .{ look.plant, 0 };
         },
         .alert, .count, .burst => blk: {
-            if (phase(r, i) == .blink) nod[1] = -1;
+            if (tripod.phase(r, i) == .blink) nod[1] = -1;
             break :blk .{ look.plant, 0 };
         },
         .plant => blk: {
-            if (r.timer[i] > beam.plant / 2) nod[1] = plant_dip;
+            if (r.timer[i] > tripod.beam.plant / 2) nod[1] = plant_dip;
             break :blk .{ look.plant, 0 };
         },
         .cool => blk: {
@@ -95,7 +90,10 @@ pub fn drawn(game: *const Game, i: usize) Drawn {
         },
         .down => blk: {
             h = null;
-            break :blk .{ mirrored(look.death, d), timings.death_frame(row.death, r.timer[i], 3) };
+            break :blk .{
+                mirrored(look.death, d),
+                timings.death_frame(tripod.row.death, r.timer[i], 3),
+            };
         },
         .fold => blk: {
             h = null;
@@ -121,13 +119,13 @@ pub fn drawn(game: *const Game, i: usize) Drawn {
     return .{ .legs = legs_sp, .head = head_sp, .lens = lens_sp };
 }
 
-fn cell_at(p: [2]f32, c: u32) engine.frame.Sprite {
+fn cell_at(p: [2]f32, c: u32) engine.layout.Sprite {
     return engine.cell.feet_up(engine.cell.sprite(p[0], p[1], c, look.w, 3), look.feet_up);
 }
 
-fn lens_color(r: *const Mobs, i: usize) C {
+fn lens_color(r: *const Mobs, i: usize) palette.Color {
     if (r.state[i] == .cool) return .navy;
-    const ph = phase(r, i) orelse return if (r.state[i] == .count) .red else .sand;
+    const ph = tripod.phase(r, i) orelse return if (r.state[i] == .count) .red else .sand;
     return switch (ph) {
         .sight, .focus => .red,
         .snow, .burst => .snow,
@@ -135,26 +133,26 @@ fn lens_color(r: *const Mobs, i: usize) C {
     };
 }
 
-fn pan(tick: u32, i: usize) Dir {
+fn pan(tick: u32, i: usize) engine.Strip.Dir {
     return @fromBackingInt(@as(u2, @truncate(tick / pan_ticks + i)));
 }
 
-fn mirrored(s: engine.Strip, d: Dir) engine.Strip {
+fn mirrored(s: engine.Strip, d: engine.Strip.Dir) engine.Strip {
     var out = s;
     out.flip = d == .left;
     return out;
 }
 
 pub const Beamed = struct { usize, f32 };
-pub fn beam_sprites(out: []engine.frame.Sprite, r: *const Mobs, i: usize, tick: u32) Beamed {
-    const ph = phase(r, i) orelse return .{ 0, 0 };
+pub fn beam_sprites(out: []engine.layout.Sprite, r: *const Mobs, i: usize, tick: u32) Beamed {
+    const ph = tripod.phase(r, i) orelse return .{ 0, 0 };
     if (ph == .blink or (r.tripods.of(i).lost > 0 and tick % 2 == 1)) return .{ 0, 0 };
     const line = r.beam_line(i);
     const feet = line[0];
-    const lens = lens_at(r, i);
+    const lens = tripod.lens_at(r, i);
     const lift = feet[1] - lens[1];
-    const reach = vecmath.distance(feet, r.tripods.of(i).beam);
-    const far = vecmath.distance(feet, line[1]);
+    const reach = engine.vecmath.distance(feet, r.tripods.of(i).beam);
+    const far = engine.vecmath.distance(feet, line[1]);
     const end_h = if (reach < 1) chest else lift + (chest - lift) * far / reach;
     const on_end = [2]f32{ r.tripods.of(i).beam[0], r.tripods.of(i).beam[1] - chest };
     const lands = if (end_h < 0) lift * reach / (lift - chest) / far else 1;
@@ -173,7 +171,7 @@ const red = 0;
 const wine = 1;
 const snow = 2;
 const ink = 3;
-fn layers(ph: Phase) []const Layer {
+fn layers(ph: tripod.Phase) []const Layer {
     return switch (ph) {
         .sight, .focus => &.{ .{ .color = red, .at = 0 }, .{ .color = ink, .at = 1 } },
         .snow => &.{
@@ -191,9 +189,9 @@ fn layers(ph: Phase) []const Layer {
     };
 }
 
-fn lit(ph: Phase, count: u8, tick: u32, k: u32) bool {
+fn lit(ph: tripod.Phase, count: u8, tick: u32, k: u32) bool {
     if (ph != .sight) return true;
-    const third = beam.focus / 3;
+    const third = tripod.beam.focus / 3;
     if (count >= 2 * third) return true;
     const period: u32 = if (count < third) 2 else 3;
     const shift = tick / march_ticks % period;
@@ -201,10 +199,10 @@ fn lit(ph: Phase, count: u8, tick: u32, k: u32) bool {
 }
 
 fn run(
-    out: []engine.frame.Sprite,
+    out: []engine.layout.Sprite,
     a: [2]f32,
     b: [2]f32,
-    ph: Phase,
+    ph: tripod.Phase,
     count: u8,
     tick: u32,
     k: *u32,
@@ -244,10 +242,16 @@ fn run(
     return n;
 }
 
-pub fn marker(r: *const Mobs, i: usize, cam: [2]f32, view: [2]f32, tick: u32) ?engine.frame.Sprite {
-    const ph = phase(r, i) orelse return null;
+pub fn marker(
+    r: *const Mobs,
+    i: usize,
+    cam: [2]f32,
+    view: [2]f32,
+    tick: u32,
+) ?engine.layout.Sprite {
+    const ph = tripod.phase(r, i) orelse return null;
     if (ph == .blink) return null;
-    const lens = lens_at(r, i);
+    const lens = tripod.lens_at(r, i);
     const s = [2]f32{ lens[0] - cam[0], lens[1] - cam[1] };
     if (s[0] >= 0 and s[1] >= 0 and s[0] < view[0] and s[1] < view[1]) return null;
     const every: u32 = if (ph == .sight) 16 else 8;
@@ -255,7 +259,7 @@ pub fn marker(r: *const Mobs, i: usize, cam: [2]f32, view: [2]f32, tick: u32) ?e
     const edge = 4;
     const x = std.math.clamp(s[0], edge, view[0] - edge);
     const y = std.math.clamp(s[1], edge, view[1] - edge);
-    const c: C = switch (ph) {
+    const c: palette.Color = switch (ph) {
         .sight, .focus => .red,
         else => .snow,
     };
@@ -273,10 +277,10 @@ const flash_glow = 0xf0f8ff;
 const lens_radius = 14;
 const snow_radius = 20;
 const flash_radius = 32;
-pub fn lights(out: []engine.frame.Light, r: *const Mobs, i: usize, hour: f32) usize {
-    const ph = phase(r, i) orelse return 0;
+pub fn lights(out: []engine.layout.Light, r: *const Mobs, i: usize, hour: f32) usize {
+    const ph = tripod.phase(r, i) orelse return 0;
     if (ph == .blink) return 0;
-    const lens = lens_at(r, i);
+    const lens = tripod.lens_at(r, i);
     const f = r.feet(i);
     const glow: u32 = switch (ph) {
         .sight, .focus => lens_glow,

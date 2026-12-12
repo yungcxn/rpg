@@ -4,15 +4,11 @@ const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");
 const raster = @import("raster.zig");
-const Grid = @import("art").Grid;
-const image_file = @import("image").file;
-const palette_rgba = @import("image").palette;
-const cli = @import("art").cli;
 const Ctx = @import("Ctx.zig");
 const args = @import("args.zig");
-const Rect = args.Rect;
-const rect_arg = args.rect;
-const tile_px = args.tile_px;
+const art = @import("art");
+const image = @import("image");
+const render = @import("raster/render.zig");
 
 const max_free_listed = 20;
 
@@ -20,15 +16,15 @@ pub const sheet_path = "assets/sheet.png";
 pub const elevation_path = "assets/elevation.png";
 pub const normals_path = "assets/normals.png";
 
-pub fn read(gpa: std.mem.Allocator, img: png.Rgba, rect: Rect) !Grid {
-    return Grid.of_image(gpa, img, .{ rect.x, rect.y, rect.w, rect.h });
+pub fn read(gpa: std.mem.Allocator, img: png.Rgba, rect: args.Rect) !art.Grid {
+    return art.Grid.of_image(gpa, img, .{ rect.x, rect.y, rect.w, rect.h });
 }
 
-pub fn write(img: png.Rgba, x0: usize, y0: usize, grid: Grid) !void {
+pub fn write(img: png.Rgba, x0: usize, y0: usize, grid: art.Grid) !void {
     if (x0 + grid.w > img.w or y0 + grid.h > img.h) return error.OutsideSheet;
-    if (std.mem.indexOfScalar(u8, grid.px, Grid.hole) != null) return error.UnfilledHole;
+    if (std.mem.indexOfScalar(u8, grid.px, art.Grid.hole) != null) return error.UnfilledHole;
     for (0..grid.h) |y| for (0..grid.w) |x| {
-        img.at(x0 + x, y0 + y).* = palette_rgba.rgba_of(@intCast(grid.at(x, y)));
+        img.at(x0 + x, y0 + y).* = image.palette.rgba_of(@intCast(grid.at(x, y)));
     };
 }
 
@@ -40,7 +36,7 @@ pub fn write_relief(
     x0: usize,
     y0: usize,
     w: usize,
-    relief: []const raster.Relief,
+    relief: []const render.Relief,
 ) !void {
     const elevation, const normal_map = maps;
     const h = relief.len / w;
@@ -62,7 +58,7 @@ test "relief: lifts into the elevation map, normals at full height, the rest cle
     var e: [3 * 4]u8 = @splat(9);
     var m: [3 * 4]u8 = @splat(9);
     const maps = [2]png.Rgba{ .{ .w = 3, .h = 1, .px = &e }, .{ .w = 3, .h = 1, .px = &m } };
-    const lifts = [_]raster.Relief{ .{ .drawn = true, .lift = 7, .normal = .{ 0, 1, 0 } }, .{} };
+    const lifts = [_]render.Relief{ .{ .drawn = true, .lift = 7, .normal = .{ 0, 1, 0 } }, .{} };
     try write_relief(maps, 1, 0, 2, &lifts);
     try std.testing.expectEqualSlices(u8, &.{ 9, 9, 9, 9, 7, 0, 0, 255, 0, 0, 0, 0 }, &e);
     try std.testing.expectEqualSlices(u8, &.{ 9, 9, 9, 9, 128, 255, 128, 255, 0, 0, 0, 0 }, &m);
@@ -71,18 +67,18 @@ test "relief: lifts into the elevation map, normals at full height, the rest cle
 pub fn print_legend(out: *std.Io.Writer) !void {
     try out.writeAll("# legend");
     inline for (comptime std.enums.values(palette.Color), 0..) |color, i| {
-        try out.print(" {c}={s}", .{ Grid.glyphs[i], @tagName(color) });
+        try out.print(" {c}={s}", .{ art.Grid.glyphs[i], @tagName(color) });
     }
     try out.writeAll(" ?=hole\n");
 }
 
 // FIXME: a test of Grid.zig's glyph table living in Sheet.zig: beside the table
 test "glyphs cover the palette once each, then the hole" {
-    try std.testing.expectEqual(palette.rgb.len + 1, Grid.glyphs.len);
-    for (Grid.glyphs, 0..) |glyph, i| {
-        try std.testing.expectEqual(@as(?u8, @intCast(i)), Grid.glyph_index(glyph));
+    try std.testing.expectEqual(palette.rgb.len + 1, art.Grid.glyphs.len);
+    for (art.Grid.glyphs, 0..) |glyph, i| {
+        try std.testing.expectEqual(@as(?u8, @intCast(i)), art.Grid.glyph_index(glyph));
     }
-    try std.testing.expectEqual(@as(?u8, Grid.hole), Grid.glyph_index('?'));
+    try std.testing.expectEqual(@as(?u8, art.Grid.hole), art.Grid.glyph_index('?'));
 }
 
 fn pad_rows(gpa: std.mem.Allocator, img: png.Rgba, h: usize) !png.Rgba {
@@ -101,14 +97,14 @@ test "pad_rows keeps the image and clears the new rows" {
 }
 
 fn tile_clear(gpa: std.mem.Allocator, img: png.Rgba) ![]bool {
-    const tiles_w = img.w / tile_px;
-    const tiles_h = img.h / tile_px;
+    const tiles_w = img.w / art.Grid.tile_px;
+    const tiles_h = img.h / art.Grid.tile_px;
     const out = try gpa.alloc(bool, tiles_w * tiles_h);
     for (0..tiles_h) |ty| for (0..tiles_w) |tx| {
         var empty = true;
-        for (0..tile_px) |y| for (0..tile_px) |x| {
-            const p = img.at(tx * tile_px + x, ty * tile_px + y);
-            if (try palette_rgba.index_of(p) != 0) empty = false;
+        for (0..art.Grid.tile_px) |y| for (0..art.Grid.tile_px) |x| {
+            const p = img.at(tx * art.Grid.tile_px + x, ty * art.Grid.tile_px + y);
+            if (try image.palette.index_of(p) != 0) empty = false;
         };
         out[ty * tiles_w + tx] = empty;
     };
@@ -132,17 +128,17 @@ test "free: a rect is clear only when every tile in it is" {
 
 pub fn get_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     const arena = ctx.arena;
-    const rect = try rect_arg(words);
+    const rect = try args.rect(words);
     try out.print("# get {s} {s} {s} {s}\n", .{ words[0], words[1], words[2], words[3] });
     try print_legend(out);
-    try Grid.print(out, try read(arena, try ctx.sheet(), rect));
+    try art.Grid.print(out, try read(arena, try ctx.sheet(), rect));
 }
 
 pub fn put_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     if (words.len != 3) return error.Usage;
     const grid = try ctx.grid_file(words[2]);
-    const x = try cli.number(usize, words[0]) * tile_px;
-    try write(try ctx.sheet(), x, try cli.number(usize, words[1]) * tile_px, grid);
+    const x = try art.cli.number(usize, words[0]) * art.Grid.tile_px;
+    try write(try ctx.sheet(), x, try art.cli.number(usize, words[1]) * art.Grid.tile_px, grid);
     try ctx.save_sheet();
     try out.print("put {d}x{d} px at tile {s},{s}\n", .{ grid.w, grid.h, words[0], words[1] });
 }
@@ -151,15 +147,15 @@ pub fn free_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !
     const arena = ctx.arena;
     if (words.len != 2) return error.Usage;
     const sheet = try ctx.sheet();
-    const tiles_w = sheet.w / tile_px;
-    const tiles_h = sheet.h / tile_px;
+    const tiles_w = sheet.w / art.Grid.tile_px;
+    const tiles_h = sheet.h / art.Grid.tile_px;
     const clear = try tile_clear(arena, sheet);
     var found: usize = 0;
     for (0..tiles_h) |ty| for (0..tiles_w) |tx| {
         if (found == max_free_listed) break;
         // FIXME: both numbers are parsed again for every tile: parse once before the loop
-        const need_w = try cli.number(usize, words[0]);
-        const need_h = try cli.number(usize, words[1]);
+        const need_w = try art.cli.number(usize, words[0]);
+        const need_h = try art.cli.number(usize, words[1]);
         if (!rect_clear(clear, tiles_w, tiles_h, .{ tx, ty, need_w, need_h })) continue;
         try out.print("{d} {d}\n", .{ tx, ty });
         found += 1;
@@ -171,11 +167,11 @@ pub fn grow_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !
     const io = ctx.io;
     if (words.len != 1) return error.Usage;
     if (!std.mem.eql(u8, ctx.sheet_path, sheet_path)) return error.NeedsRealSheet;
-    const h = try cli.number(usize, words[0]) * tile_px;
+    const h = try art.cli.number(usize, words[0]) * art.Grid.tile_px;
     for ([_][]const u8{ sheet_path, normals_path, elevation_path }) |path| {
-        const img = try image_file.read_png(io, arena, path);
+        const img = try image.file.read_png(io, arena, path);
         const grown = try pad_rows(arena, img, h);
-        try image_file.write_png(io, arena, path, grown);
+        try image.file.write_png(io, arena, path, grown);
     }
     try out.print("grew the sheet, normals and elevation to {d} px high\n", .{h});
 }

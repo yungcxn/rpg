@@ -9,6 +9,7 @@
 const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");
+const art = @import("art");
 
 // FIXME: the afterimage cells are placed twice: src_row, dst_row, dash_tx, ages and cell here
 // and band_row, afterimage_row, afterimage_ages in src/game/art/forms/cyborg.zig (it imports
@@ -16,9 +17,8 @@ const palette = @import("palette");
 // moves both
 // FIXME: rgba() is image palette rgba_of again, and bayer the
 // fourth 4x4 bayer table (view/player/vampire.zig twice, light_fragment.zig): one each
-const tile = @import("art").Grid.tile_px;
 pub const cell = 3;
-const side = cell * tile;
+const side = cell * art.Grid.tile_px;
 const src_row = 26;
 pub const dst_row = 29;
 pub const owned_tiles = 36;
@@ -84,10 +84,10 @@ pub fn bake(imgs: [3]png.Rgba) void {
     const sheet = imgs[0];
     const ink = rgba(.ink);
     for (0..ages) |age| for (std.enums.values(Facing), 0..) |f, fi| {
-        const sx = (dash_tx[fi] + lean * cell) * tile;
-        const sy = src_row * tile;
+        const sx = (dash_tx[fi] + lean * cell) * art.Grid.tile_px;
+        const sy = src_row * art.Grid.tile_px;
         const dx = (age * 3 + fi) * side;
-        const dy = dst_row * tile;
+        const dy = dst_row * art.Grid.tile_px;
         const box = ink_box(sheet, sx, sy);
         for (0..side) |y| for (0..side) |x| {
             const p = sheet.at(sx + x, sy + y).*;

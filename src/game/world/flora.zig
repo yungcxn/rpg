@@ -5,9 +5,6 @@ const art_ground = @import("../art/ground.zig");
 const art_sheet = @import("../art/base/sheet.zig");
 const engine = @import("engine");
 
-const Plant = art_ground.flora.Plant;
-const tile_px = engine.frame.tile_px;
-
 // a plant stands 1x2 on its tile (its top tile over the row behind), whole px aside so a
 // field breaks its grid (less than half a tile: the tile stays readable from the x)
 const most_nudge = 2;
@@ -31,13 +28,13 @@ fn hash(tile_x: i32, tile_y: i32) u32 {
 }
 
 // the plant's sprite on tile tx, ty as the world places it
-pub fn stand(kind: Plant, tile_x: i32, tile_y: i32) engine.frame.Sprite {
+pub fn stand(kind: art_ground.flora.Plant, tile_x: i32, tile_y: i32) engine.layout.Sprite {
     const cells = art_ground.flora.tall_plants.get(kind).stand;
     const roll = hash(tile_x, tile_y);
     const nudge: i32 = @as(i32, @intCast(roll % (2 * most_nudge + 1))) - most_nudge;
 
-    const x: f32 = @floatFromInt(tile_x * tile_px + nudge);
-    const y: f32 = @floatFromInt((tile_y - 1) * tile_px);
+    const x: f32 = @floatFromInt(tile_x * engine.layout.tile_px + nudge);
+    const y: f32 = @floatFromInt((tile_y - 1) * engine.layout.tile_px);
     const cell = cells[(roll >> variant_shift) % cells.len];
     return engine.cell.sprite(x, y, cell, plant_tiles_wide, plant_tiles_high);
 }
@@ -46,16 +43,16 @@ pub fn stand(kind: Plant, tile_x: i32, tile_y: i32) engine.frame.Sprite {
 pub const Wade = struct {
     tx: i32,
     ty: i32,
-    kind: Plant,
+    kind: art_ground.flora.Plant,
 
     pub const none: Wade = .{ .tx = -1, .ty = -1, .kind = .none };
 };
 
-pub fn wade_at(tall: []const Plant, map_width: usize, foot: [2]f32) Wade {
+pub fn wade_at(tall: []const art_ground.flora.Plant, map_width: usize, foot: [2]f32) Wade {
     if (foot[0] < 0 or foot[1] < 0) return .none;
 
-    const tile_x: usize = @intFromFloat(foot[0] / tile_px);
-    const tile_y: usize = @intFromFloat(foot[1] / tile_px);
+    const tile_x: usize = @intFromFloat(foot[0] / engine.layout.tile_px);
+    const tile_y: usize = @intFromFloat(foot[1] / engine.layout.tile_px);
     if (tile_x >= map_width or tile_y * map_width + tile_x >= tall.len) return .none;
 
     const kind = tall[tile_y * map_width + tile_x];
@@ -64,21 +61,21 @@ pub fn wade_at(tall: []const Plant, map_width: usize, foot: [2]f32) Wade {
 }
 
 fn is_tall(cell_bits: u32) bool {
-    const cell: engine.frame.Cell = @bitCast(cell_bits);
+    const cell: engine.layout.Cell = @bitCast(cell_bits);
     const rect = art_ground.flora.tall_rect;
     return cell.tx >= rect[0] and cell.tx <= rect[2] and cell.ty >= rect[1] and cell.ty <= rect[3];
 }
 
 // the tile a placed plant stands on (its nudge is under half a tile)
-fn sprite_tile(sprite: engine.frame.Sprite) [2]i32 {
-    const tile_x: i32 = @intFromFloat(@round(sprite.x / tile_px));
-    const tile_y: i32 = @intFromFloat(@round(sprite.y / tile_px) + 1);
+fn sprite_tile(sprite: engine.layout.Sprite) [2]i32 {
+    const tile_x: i32 = @intFromFloat(@round(sprite.x / engine.layout.tile_px));
+    const tile_y: i32 = @intFromFloat(@round(sprite.y / engine.layout.tile_px) + 1);
     return .{ tile_x, tile_y };
 }
 
 // a world prop as drawn while `w` wades: null for the plant they stand in (drawn parted
 // behind them, `parted`), its row neighbors bent away from them, everything else as is
-pub fn shown(prop: engine.frame.Sprite, wade: Wade) ?engine.frame.Sprite {
+pub fn shown(prop: engine.layout.Sprite, wade: Wade) ?engine.layout.Sprite {
     if (wade.kind == .none or !is_tall(prop.cell)) return prop;
 
     const tile = sprite_tile(prop);
@@ -87,14 +84,14 @@ pub fn shown(prop: engine.frame.Sprite, wade: Wade) ?engine.frame.Sprite {
     if (@abs(tile[0] - wade.tx) != 1) return prop;
 
     var out = prop;
-    var cell: engine.frame.Cell = @bitCast(lean_of(prop.cell));
+    var cell: engine.layout.Cell = @bitCast(lean_of(prop.cell));
     cell.flip = tile[0] < wade.tx;
     out.cell = @bitCast(cell);
     return out;
 }
 
 fn lean_of(cell: u32) u32 {
-    for (std.enums.values(Plant)) |kind| {
+    for (std.enums.values(art_ground.flora.Plant)) |kind| {
         if (kind == .none) continue;
         const plant = art_ground.flora.tall_plants.get(kind);
         for (plant.stand) |stand_cell| if (stand_cell == cell) return plant.lean;
@@ -103,7 +100,7 @@ fn lean_of(cell: u32) u32 {
 }
 
 // the plant `wade` stands in, bent apart around them
-pub fn parted(wade: Wade) engine.frame.Sprite {
+pub fn parted(wade: Wade) engine.layout.Sprite {
     var sprite = stand(wade.kind, wade.tx, wade.ty);
     sprite.cell = art_ground.flora.tall_plants.get(wade.kind).parted;
     return sprite;
@@ -111,9 +108,9 @@ pub fn parted(wade: Wade) engine.frame.Sprite {
 
 // the band of stalks over the legs of a body `tiles` wide whose sprite's left edge is `x`
 // and feet are at `feet_y`, frame `step` of the walk's two steps
-pub fn front(wade: Wade, x: f32, feet_y: f32, step: u1) engine.frame.Sprite {
+pub fn front(wade: Wade, x: f32, feet_y: f32, step: u1) engine.layout.Sprite {
     const cell = art_ground.flora.tall_plants.get(wade.kind).front[step];
-    return engine.cell.sprite(x, feet_y - tile_px, cell, 1, 1);
+    return engine.cell.sprite(x, feet_y - engine.layout.tile_px, cell, 1, 1);
 }
 
 test "the plant you stand in parts, its row neighbors lean away, the rest stands" {
@@ -123,8 +120,8 @@ test "the plant you stand in parts, its row neighbors lean away, the rest stands
     const right = shown(stand(.wheat, 11, 7), wade).?;
     const left = shown(stand(.wheat, 9, 7), wade).?;
     const lean = art_ground.flora.tall_plants.get(.wheat).lean;
-    var right_cell: engine.frame.Cell = @bitCast(right.cell);
-    const left_cell: engine.frame.Cell = @bitCast(left.cell);
+    var right_cell: engine.layout.Cell = @bitCast(right.cell);
+    const left_cell: engine.layout.Cell = @bitCast(left.cell);
     try t.expect(!right_cell.flip and left_cell.flip);
     right_cell.flip = false;
     try t.expectEqual(lean, @as(u32, @bitCast(right_cell)));
@@ -141,9 +138,9 @@ test "every placed plant maps back to its tile, nudged at most 2 px" {
     for (0..40) |index| {
         const tile_x: i32 = @intCast(index * 7 % 96);
         const tile_y: i32 = @intCast(1 + index * 5 % 62);
-        for ([_]Plant{ .wheat, .reeds, .foxglove }) |kind| {
+        for ([_]art_ground.flora.Plant{ .wheat, .reeds, .foxglove }) |kind| {
             const sprite = stand(kind, tile_x, tile_y);
-            const tile_left: f32 = @floatFromInt(tile_x * tile_px);
+            const tile_left: f32 = @floatFromInt(tile_x * engine.layout.tile_px);
             try std.testing.expectEqual([2]i32{ tile_x, tile_y }, sprite_tile(sprite));
             try std.testing.expect(@abs(sprite.x - tile_left) <= most_nudge);
             try std.testing.expect(is_tall(sprite.cell));
@@ -153,7 +150,7 @@ test "every placed plant maps back to its tile, nudged at most 2 px" {
 
 // the lowest tile of a sprite cell `tiles_high` tiles high shows art
 fn drawn(cell_bits: u32, tiles_high: u8) bool {
-    const cell: engine.frame.Cell = @bitCast(cell_bits);
+    const cell: engine.layout.Cell = @bitCast(cell_bits);
     return !art_sheet.tile_empty(cell.tx, cell.ty + tiles_high - 1);
 }
 
@@ -165,7 +162,7 @@ test "every flora cell shows art" {
     for (std.enums.values(flora.Mix)) |mix| for (0..flora.patch_w.len) |index| {
         try std.testing.expect(drawn(flora.patch(mix, index), 2));
     };
-    for ([_]Plant{ .wheat, .reeds, .foxglove }) |kind| {
+    for ([_]art_ground.flora.Plant{ .wheat, .reeds, .foxglove }) |kind| {
         const plant = flora.tall_plants.get(kind);
         for (plant.stand) |cell| try std.testing.expect(drawn(cell, 2));
         try std.testing.expect(drawn(plant.parted, 2) and drawn(plant.lean, 2));

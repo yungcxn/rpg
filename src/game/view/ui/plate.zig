@@ -1,5 +1,4 @@
 //! plates, bands, tabs and rules: the pieces windows are built from
-const tile_px = engine.frame.tile_px;
 const text = @import("../../ui/text.zig");
 const motion = @import("../../ui/motion.zig");
 const lettering = @import("lettering.zig");
@@ -11,8 +10,8 @@ pub const Rims = struct { left: u16, top: u16, right: u16, bottom: u16 };
 
 pub const rim: Rims = blk: {
     const P = art_hud.plate;
-    const mid = tile_px / 2;
-    const left = fit.flat_rect(.sheet, P.middle[0][0], tile_px - 1, mid);
+    const mid = engine.layout.tile_px / 2;
+    const left = fit.flat_rect(.sheet, P.middle[0][0], engine.layout.tile_px - 1, mid);
     const right = fit.flat_rect(.sheet, P.middle[0][2], 0, mid);
     const top = fit.flat_rect(.sheet, P.top[0], mid - 1, mid - 3);
     const bottom = fit.flat_rect(.sheet, P.bottom[0], mid, mid);
@@ -20,7 +19,7 @@ pub const rim: Rims = blk: {
         .left = left.x,
         .top = top.y,
         .right = P.right_in - (right.x + right.w),
-        .bottom = tile_px - 2 - (bottom.y + bottom.h),
+        .bottom = engine.layout.tile_px - 2 - (bottom.y + bottom.h),
     };
 };
 
@@ -50,7 +49,7 @@ pub fn even(v: u32) u32 {
 pub const Placed = struct { x: f32, y: f32, n: usize };
 
 pub fn window(
-    out: []engine.frame.Sprite,
+    out: []engine.layout.Sprite,
     w: motion.Window,
     full: motion.Size,
     view: [2]f32,
@@ -65,10 +64,18 @@ pub fn window(
     return .{ .x = x0, .y = y0, .n = draw(out, x, ly, size, w.glint()) };
 }
 
-pub fn draw(out: []engine.frame.Sprite, x: f32, y: f32, size: motion.Size, glint: bool) usize {
+pub fn draw(out: []engine.layout.Sprite, x: f32, y: f32, size: motion.Size, glint: bool) usize {
     const P = art_hud.plate;
     const w: f32 = @floatFromInt(size.w);
-    if (size.h == 0) return stretch(out, P.line, x, y, w, tile_px, tile_px);
+    if (size.h == 0) return stretch(
+        out,
+        P.line,
+        x,
+        y,
+        w,
+        engine.layout.tile_px,
+        engine.layout.tile_px,
+    );
     const h: f32 = @floatFromInt(size.h);
     var n: usize = 0;
     const middle = size.h - P.min_h;
@@ -87,17 +94,17 @@ pub fn draw(out: []engine.frame.Sprite, x: f32, y: f32, size: motion.Size, glint
     }
 
     n += band(out[n..], if (glint) P.glint else P.top, x, y, w);
-    n += band(out[n..], P.bottom, x, y + h - tile_px + 2, w);
+    n += band(out[n..], P.bottom, x, y + h - engine.layout.tile_px + 2, w);
     return n;
 }
 
-fn band(out: []engine.frame.Sprite, cells: [3]u32, x: f32, y: f32, w: f32) usize {
+fn band(out: []engine.layout.Sprite, cells: [3]u32, x: f32, y: f32, w: f32) usize {
     out[0] = engine.cell.hud(x, y, cells[0]);
     var n: usize = 1;
     const right = x + w - art_hud.plate.right_in;
-    var fx = x + tile_px;
-    while (fx < right) : (fx += tile_px) {
-        out[n] = engine.cell.hud(@min(fx, right - tile_px), y, cells[1]);
+    var fx = x + engine.layout.tile_px;
+    while (fx < right) : (fx += engine.layout.tile_px) {
+        out[n] = engine.cell.hud(@min(fx, right - engine.layout.tile_px), y, cells[1]);
         n += 1;
     }
 
@@ -106,7 +113,7 @@ fn band(out: []engine.frame.Sprite, cells: [3]u32, x: f32, y: f32, w: f32) usize
 }
 
 fn stretch(
-    out: []engine.frame.Sprite,
+    out: []engine.layout.Sprite,
     cells: [3]u32,
     x: f32,
     y: f32,
@@ -127,11 +134,11 @@ fn stretch(
     return n + 1;
 }
 
-pub fn strip(out: []engine.frame.Sprite, cells: [3]u32, x: f32, y: f32, w: u16) usize {
+pub fn strip(out: []engine.layout.Sprite, cells: [3]u32, x: f32, y: f32, w: u16) usize {
     return stretch(out, cells, x, y, @floatFromInt(w), art_hud.plate.end_px, art_hud.plate.mid_px);
 }
 
-pub fn tab(out: []engine.frame.Sprite, x: f32, y: f32, label: []const u8, person: bool) usize {
+pub fn tab(out: []engine.layout.Sprite, x: f32, y: f32, label: []const u8, person: bool) usize {
     const label_px = if (person) text.line_px(label) else text.bold_px(label);
     const w = label_px + 2 * tab_pad;
     const cells = if (person) art_hud.plate.tab_red else art_hud.plate.tab;
@@ -141,12 +148,12 @@ pub fn tab(out: []engine.frame.Sprite, x: f32, y: f32, label: []const u8, person
     return n;
 }
 
-pub fn rule(out: []engine.frame.Sprite, x: f32, y: f32, w: u32) usize {
+pub fn rule(out: []engine.layout.Sprite, x: f32, y: f32, w: u32) usize {
     var n: usize = 0;
     var px: u32 = 0;
-    while (px < w) : (px += tile_px) {
+    while (px < w) : (px += engine.layout.tile_px) {
         out[n] = engine.cell.hud(
-            x + @as(f32, @floatFromInt(@min(px, w - tile_px))),
+            x + @as(f32, @floatFromInt(@min(px, w - engine.layout.tile_px))),
             y,
             art_hud.separator,
         );
