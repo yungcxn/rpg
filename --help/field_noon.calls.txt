@@ -1,0 +1,5 @@
+6.6 lark far=163 answers=0
+9.6 cicada_abura far=118 answers=0
+12.2 cicada_abura far=118 answers=0
+14.9 cicada_abura far=118 answers=0
+23.8 yellowhammer far=143 answers=0

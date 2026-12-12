@@ -1,0 +1,3 @@
+17.2 fox far=198 answers=0
+37.5 fox far=228 answers=0
+55.8 nightjar far=188 answers=0

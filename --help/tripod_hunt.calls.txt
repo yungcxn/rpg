@@ -1,0 +1,3 @@
+9.6 cicada_abura far=118 answers=0
+12.2 cicada_abura far=118 answers=0
+14.9 cicada_abura far=118 answers=0

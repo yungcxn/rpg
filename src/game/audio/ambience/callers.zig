@@ -35,7 +35,7 @@ pub const Caller = struct {
     answers: u8 = 1,
     steady: bool = false,
 };
-pub const steady_slot = 30 * engine.Rng.ticks_per_second;
+pub const steady_slot = 30 * engine.layout.ticks_per_second;
 
 pub const day_callers = [_]Caller{
     .{
@@ -158,7 +158,7 @@ pub fn callers(
         const slot_salt: u32 = here +% @as(u32, @intCast(i));
         const busy = if (c.steady and rate > 0) @max(rate, 1) else rate;
         const per_minute = c.per_minute * busy * around.get(c.habitat);
-        const slots_a_minute = 60.0 * engine.Rng.ticks_per_second / @as(f32, steady_slot);
+        const slots_a_minute = 60.0 * engine.layout.ticks_per_second / @as(f32, steady_slot);
         const percent: u32 = @intFromFloat(@min(100, per_minute / slots_a_minute * 100));
         const starts = if (c.steady)
             engine.Rng.since_slotted(where.tick, slot_salt, steady_slot, percent) == 0

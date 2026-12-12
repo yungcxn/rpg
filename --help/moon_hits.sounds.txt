@@ -1,0 +1,16 @@
+1 switch_item gain=255 pitch=0 pan=0
+3 switch_item gain=255 pitch=0 pan=0
+5 switch_item gain=255 pitch=0 pan=0
+7 moon_swing gain=255 pitch=0 pan=0
+18 moon_hit gain=255 pitch=1 pan=17
+18 mist_hiss gain=255 pitch=0 pan=17
+19 grazer_lost gain=255 pitch=0 pan=18
+80 moon_swing gain=255 pitch=0 pan=0
+98 moon_hit gain=255 pitch=-11 pan=18
+98 mist_hiss gain=255 pitch=0 pan=18
+99 grazer_lost gain=255 pitch=0 pan=18
+149 moon_swing gain=255 pitch=0 pan=0
+191 grazer_lost gain=255 pitch=0 pan=18
+191 slam gain=255 pitch=0 pan=13
+191 moon_hit gain=255 pitch=-11 pan=18
+191 mist_hiss gain=255 pitch=0 pan=18

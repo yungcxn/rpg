@@ -83,7 +83,7 @@ const ring = struct {
     const red = 7.0;
     const squash = 1.1;
     const pulse = [_]f32{ 0.3, 0.5, 0.7, 0.5 };
-    const pulse_ticks = Game.ticks_per_second / 10;
+    const pulse_ticks = engine.layout.ticks_per_second / 10;
     const bayer = [4][4]u8{
         .{ 0, 8, 2, 10 },
         .{ 12, 4, 14, 6 },
@@ -486,6 +486,6 @@ test "facing up the ring shows whole over the hood, at night only" {
 
 test "the pulse steps every 100 ms through its four strengths" {
     try std.testing.expectEqual(@as(usize, 0), pulse_step(0));
-    try std.testing.expectEqual(@as(usize, 1), pulse_step(Game.ticks_per_second / 10));
-    try std.testing.expectEqual(@as(usize, 0), pulse_step(4 * Game.ticks_per_second / 10));
+    try std.testing.expectEqual(@as(usize, 1), pulse_step(engine.layout.ticks_per_second / 10));
+    try std.testing.expectEqual(@as(usize, 0), pulse_step(4 * engine.layout.ticks_per_second / 10));
 }

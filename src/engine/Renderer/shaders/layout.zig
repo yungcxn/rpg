@@ -23,9 +23,10 @@ pub const binding_menu = 7;
 pub const max_lift = 80;
 pub const max_sun_shadow = 2.5;
 pub const shadow_margin = [2]u32{ 200, 64 };
-// the biggest view (Renderer.max_view): 420 wide at 21:9, 240 high at 4:3
-// FIXME: max_view is stated twice (here and Renderer.max_view, a comptime check in
-// Renderer keeps them equal): frame.zig takes this one, the check goes
+// the sim's fixed rate: Push.time counts these ticks
+pub const ticks_per_second = 60;
+
+// the biggest view (frame.fit): 420 wide at 21:9, 240 high at 4:3
 pub const max_view = [2]u32{ 420, 240 };
 pub const shadow_w = max_view[0] + 2 * shadow_margin[0];
 pub const shadow_h = max_view[1] + 2 * shadow_margin[1];
@@ -123,11 +124,6 @@ pub const Light = extern struct {
     radius: f32,
     color: u32,
     height: f32 = 16,
-    // FIXME: three pads kept only so old capture files still read: bump capture.version and
-    // drop them (12 of 32 bytes a light in every frame and capture)
-    pad_a: f32 = 0,
-    pad_b: f32 = 0,
-    pad_c: f32 = 0,
 };
 
 // a light as the light pass reads it: light only steps colors along their ramps, so a color
@@ -190,6 +186,12 @@ pub const Remap = extern struct {
         }
         return r;
     }
+
+    /// index's counterpart, the inverse of of()
+    pub fn get(self: Remap, index: u32) u32 {
+        const word = if (index < 8) self.lo else self.hi;
+        return word >> @intCast(index % 8 * 4) & 15;
+    }
 };
 
 // each palette index's warm counterpart (lit by a warm light), and its counterpart under each
@@ -210,25 +212,25 @@ pub const Lights = extern struct {
     remaps: Remaps,
 };
 
-// FIXME: Push.flags is laid out by loose shift constants (bits 0..4 flags, 5..7 gust, 8..11
-// clear, 12..15 fog, 16..31 glow) packed by hand in Renderer.render, so a new field can
-// overlap one unseen: a packed struct(u32) Flags read with get() as Cell and Size already are
-// an impact frame: the whole frame in ink and snow (a big hit's flash)
-pub const flag_impact: u32 = 1;
-pub const flag_no_shadows: u32 = 2;
-pub const flag_no_normals: u32 = 4;
-pub const flag_no_clouds: u32 = 8;
-pub const flag_no_wind: u32 = 16;
-// bits 8..11 of `Push.flags`: the palette index shown where nothing is drawn
-pub const clear_shift = 8;
-// bits 5..7: wind strength over the usual, 0..7 = 1x..2x gusts
-pub const gust_shift = 5;
-pub const gust_levels = 7;
-// bits 12..15: fog, 0..15 = none..thick
-pub const fog_shift = 12;
-pub const fog_levels = 15;
-// bits 16..31 of `Push.flags`: palette indices that glow in glowing cells
-pub const glow_mask_shift = 16;
+// `Push.flags`, read in the shaders with get()
+pub const Flags = packed struct(u32) {
+    // an impact frame: the whole frame in ink and snow (a big hit's flash)
+    impact: bool = false,
+    no_shadows: bool = false,
+    no_normals: bool = false,
+    no_clouds: bool = false,
+    no_wind: bool = false,
+    // wind strength over the usual, 0..`gust_levels` = 1x..2x gusts
+    gust: u3 = 0,
+    // the palette index shown where nothing is drawn
+    clear: u4 = 0,
+    // fog, 0..`fog_levels` = none..thick
+    fog: u4 = 0,
+    // the palette indices that glow in glowing cells
+    glow: u16 = 0,
+};
+pub const gust_levels = (1 << @bitSizeOf(@FieldType(Flags, "gust"))) - 1;
+pub const fog_levels = (1 << @bitSizeOf(@FieldType(Flags, "fog"))) - 1;
 
 // a palette entry's ramp neighbours live in its unused top byte: down << 24 | up << 28
 pub const Ramp = packed struct(u8) {
@@ -281,6 +283,18 @@ pub const Quad = packed struct(u32) {
 
 // the widest and tallest sprite in tiles
 pub const max_sprite_tiles = (1 << @bitSizeOf(@FieldType(Quad, "w_tiles"))) - 1;
+
+// the scene's tint varying: the sprite's solid tint (Size.tint) in the low 4 bits, its status
+// tint (Cell.tint) from this bit up
+pub const status_shift = 4;
+
+// a sheet pixel's 16 bit material (tools/sheet.zig bakes it): the normal's index in the normal
+// table, the bevel height, and the art px a terrain pixel stands above its ground point
+pub const Material = packed struct(u16) {
+    normal: u5 = 0,
+    height: u2 = 0,
+    elevation: u9 = 0,
+};
 
 // field access on packed u32s by shifts: the spir-v backend can neither read packed fields
 // nor build packed structs from runtime values yet

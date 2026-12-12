@@ -100,11 +100,8 @@ pub const State = struct {
             -audio_pan.side,
             audio_pan.side,
         );
-        const shares = audio_pan.sides(@intCast(spread_pan));
-        st.gain[g] = .{
-            @intCast(vol * @as(u32, @intCast(shares[0])) / audio_pan.side),
-            @intCast(vol * @as(u32, @intCast(shares[1])) / audio_pan.side),
-        };
+        const split = audio_pan.gains(@intCast(vol), @intCast(spread_pan));
+        st.gain[g] = .{ @intCast(split[0]), @intCast(split[1]) };
     }
 
     // the next sample of grain `g`: its noise through its band pass, under its envelope

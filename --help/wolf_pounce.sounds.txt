@@ -1,0 +1,5 @@
+11 howl gain=255 pitch=0 pan=0
+35 howl gain=101 pitch=-15 pan=-102
+71 howl gain=255 pitch=0 pan=0
+95 howl gain=101 pitch=-15 pan=-102
+158 wolf_breath_out gain=255 pitch=0 pan=0

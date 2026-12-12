@@ -1,0 +1,10 @@
+3 shears_snip gain=255 pitch=0 pan=0
+11 shears_snip_off gain=255 pitch=0 pan=0
+16 shears_snip gain=255 pitch=0 pan=0
+24 shears_snip_off gain=255 pitch=0 pan=0
+29 shears_snip gain=255 pitch=0 pan=0
+37 shears_snip_off gain=255 pitch=0 pan=0
+42 shears_snap gain=255 pitch=0 pan=0
+89 shears_shear gain=255 pitch=0 pan=0
+139 shears_snip gain=255 pitch=0 pan=0
+209 shears_run gain=255 pitch=0 pan=0

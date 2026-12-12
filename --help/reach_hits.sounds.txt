@@ -1,0 +1,10 @@
+3 reach_jab gain=255 pitch=0 pan=0
+9 reach_stab gain=255 pitch=-5 pan=22
+17 reach_jab gain=255 pitch=0 pan=0
+23 reach_stab gain=255 pitch=-10 pan=20
+30 reach_thrust gain=255 pitch=0 pan=0
+39 reach_pierce gain=255 pitch=-1 pan=18
+78 crab_whirr gain=255 pitch=0 pan=11
+92 hurt gain=255 pitch=0 pan=0
+120 crab_skitter gain=255 pitch=0 pan=23
+121 mob_whine gain=255 pitch=0 pan=23

@@ -11,6 +11,7 @@ const Shots = @import("../fight/Shots.zig");
 const Status = @import("../fight/Status.zig");
 const combat = @import("../../fight/combat.zig");
 const Mobs = @import("../../entities/Mobs.zig");
+const engine = @import("engine");
 
 const bomb_radius = 40;
 const bomb_stacks = 2;
@@ -135,7 +136,7 @@ pub fn step(game: *Game, _: ?[4]f32) void {
     bounces(game);
     const c = &game.fire_circle;
     if (!c.on) return;
-    const draw: f32 = @as(f32, circle_mana_s) / Game.ticks_per_second;
+    const draw: f32 = @as(f32, circle_mana_s) / engine.layout.ticks_per_second;
     if (game.player.fighter() != .fire or game.vitals.mana < draw) {
         toggle(game);
         return;

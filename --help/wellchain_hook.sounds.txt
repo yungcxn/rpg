@@ -1,0 +1,5 @@
+3 wellchain_cast gain=255 pitch=0 pan=0
+19 grazer_lost gain=255 pitch=0 pan=29
+19 wellchain_reel gain=255 pitch=0 pan=0
+19 wellchain_hook gain=255 pitch=0 pan=29
+19 wellchain_hit gain=255 pitch=-6 pan=29

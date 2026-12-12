@@ -1,0 +1,7 @@
+1 claw gain=255 pitch=0 pan=0
+4 wolf_scrape gain=255 pitch=-16 pan=12
+29 claw gain=255 pitch=0 pan=0
+32 wolf_scrape gain=255 pitch=-4 pan=9
+57 claw gain=255 pitch=0 pan=0
+60 wolf_scrape gain=255 pitch=-5 pan=9
+132 wolf_breath_out gain=255 pitch=0 pan=0

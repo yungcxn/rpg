@@ -1,0 +1,8 @@
+1 switch_item gain=255 pitch=0 pan=0
+3 switch_item gain=255 pitch=0 pan=0
+5 switch_item gain=255 pitch=0 pan=0
+7 moon_swing gain=255 pitch=0 pan=0
+37 moon_swing gain=255 pitch=0 pan=0
+77 moon_swing gain=255 pitch=0 pan=0
+119 slam gain=255 pitch=0 pan=13
+132 moon_swing gain=255 pitch=0 pan=0

@@ -1,0 +1,7 @@
+1 roll gain=255 pitch=0 pan=0
+34 step_path gain=255 pitch=5 pan=0
+46 roll gain=255 pitch=0 pan=0
+79 step_path gain=255 pitch=-4 pan=0
+91 roll gain=255 pitch=0 pan=0
+124 step_path gain=255 pitch=2 pan=0
+136 step_path_b gain=140 pitch=-2 pan=0

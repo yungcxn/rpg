@@ -4,7 +4,7 @@ const c = @import("c_vk_glfw");
 const vk_result = @import("vk_result.zig");
 const QueueFamilyIds = @import("QueueFamilyIds.zig");
 const shaders_layout = @import("shaders/layout.zig");
-const Resources = @import("Resources.zig");
+const mem = @import("mem.zig");
 
 pub const max_flightframes = 2;
 
@@ -45,22 +45,18 @@ pub fn deinit(self: @This()) void {
     c.vkDestroyCommandPool(self.device, self.cmd_pool, null);
 }
 
-pub const Pass = struct {
-    pipeline: c.VkPipeline,
-    layout: c.VkPipelineLayout,
-};
-
 pub const Draw = struct {
-    shadow: Pass,
-    scene: Pass,
-    light: Pass,
+    shadow: c.VkPipeline,
+    scene: c.VkPipeline,
+    light: c.VkPipeline,
+    pipeline_layout: c.VkPipelineLayout,
     set: c.VkDescriptorSet,
     ubo_offsets: [2]u32,
     instances: u32,
     push: *const shaders_layout.Push,
     viewport: [4]f32,
     clear: [4]f32,
-    targets: Resources.Targets,
+    gbuf: mem.Image,
     shadow_img: c.VkImage,
     shadow_view: c.VkImageView,
     queries: c.VkQueryPool,
@@ -114,7 +110,7 @@ pub fn record_command_buffer(
     c.vkCmdResetQueryPool(cmd, draw.queries, draw.query_first, 2);
     c.vkCmdWriteTimestamp2(cmd, c.VK_PIPELINE_STAGE_2_NONE, draw.queries, draw.query_first);
 
-    to_attachment(cmd, draw.shadow_img);
+    barriers(cmd, &.{image_barrier(draw.shadow_img, to_attachment)});
     const shadow_extent = c.VkExtent2D{
         .width = shaders_layout.shadow_w,
         .height = shaders_layout.shadow_h,
@@ -125,20 +121,20 @@ pub fn record_command_buffer(
     bind(cmd, draw.shadow, draw, .{ 0, 0, shaders_layout.shadow_w, shaders_layout.shadow_h });
     if (draw.instances > 1) c.vkCmdDraw(cmd, 6, draw.instances - 1, 0, 1);
     c.vkCmdEndRendering(cmd);
-    to_sampled(cmd, draw.shadow_img);
-
-    const t = draw.targets;
-    to_attachment(cmd, t.gbuf.img);
-    const scene_attachments = [_]c.VkRenderingAttachmentInfo{attachment(t.gbuf.view, none)};
+    barriers(cmd, &.{
+        image_barrier(draw.shadow_img, to_sampled),
+        image_barrier(draw.gbuf.img, to_attachment),
+    });
+    const scene_attachments = [_]c.VkRenderingAttachmentInfo{attachment(draw.gbuf.view, none)};
     begin(cmd, extent, &scene_attachments);
     bind(cmd, draw.scene, draw, draw.viewport);
     c.vkCmdDraw(cmd, 6, draw.instances, 0, 0);
     c.vkCmdEndRendering(cmd);
 
-    // FIXME: two back to back barrier calls (here, and the shadow's to_sampled before the
-    // gbuffer's to_attachment): one vkCmdPipelineBarrier2 with both image barriers each
-    to_sampled(cmd, t.gbuf.img);
-    to_attachment(cmd, img);
+    barriers(cmd, &.{
+        image_barrier(draw.gbuf.img, to_sampled),
+        image_barrier(img, to_attachment),
+    });
     const light_attachments = [_]c.VkRenderingAttachmentInfo{attachment(img_view, draw.clear)};
     begin(cmd, extent, &light_attachments);
     bind(cmd, draw.light, draw, draw.viewport);
@@ -168,36 +164,26 @@ pub fn record_command_buffer(
     try vk_result.require_success(c.vkEndCommandBuffer(cmd));
 }
 
-fn to_attachment(cmd: c.VkCommandBuffer, img: c.VkImage) void {
-    transition_image_layout(
-        cmd,
-        img,
-        .{
-            .old_layout = c.VK_IMAGE_LAYOUT_UNDEFINED,
-            .new_layout = c.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-            .src_access = c.VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
-            .dst_access = c.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-            .src_stage = c.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT |
-                c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-            .dst_stage = c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-        },
-    );
-}
+// a target about to be drawn into; what it held is dropped
+const to_attachment: Transition = .{
+    .old_layout = c.VK_IMAGE_LAYOUT_UNDEFINED,
+    .new_layout = c.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+    .src_access = c.VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
+    .dst_access = c.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+    .src_stage = c.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT |
+        c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+    .dst_stage = c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+};
 
-fn to_sampled(cmd: c.VkCommandBuffer, img: c.VkImage) void {
-    transition_image_layout(
-        cmd,
-        img,
-        .{
-            .old_layout = c.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-            .new_layout = c.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
-            .src_access = c.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-            .dst_access = c.VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
-            .src_stage = c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-            .dst_stage = c.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-        },
-    );
-}
+// a drawn target about to be read by the next pass
+const to_sampled: Transition = .{
+    .old_layout = c.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+    .new_layout = c.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+    .src_access = c.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+    .dst_access = c.VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
+    .src_stage = c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+    .dst_stage = c.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
+};
 
 fn attachment(view: c.VkImageView, clear: [4]f32) c.VkRenderingAttachmentInfo {
     return .{
@@ -225,8 +211,8 @@ fn begin(
     c.vkCmdBeginRendering(cmd, &info);
 }
 
-fn bind(cmd: c.VkCommandBuffer, pass: Pass, draw: Draw, vp: [4]f32) void {
-    c.vkCmdBindPipeline(cmd, c.VK_PIPELINE_BIND_POINT_GRAPHICS, pass.pipeline);
+fn bind(cmd: c.VkCommandBuffer, pipeline: c.VkPipeline, draw: Draw, vp: [4]f32) void {
+    c.vkCmdBindPipeline(cmd, c.VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
     const viewport = c.VkViewport{
         .x = vp[0],
         .y = vp[1],
@@ -248,7 +234,7 @@ fn bind(cmd: c.VkCommandBuffer, pass: Pass, draw: Draw, vp: [4]f32) void {
     c.vkCmdBindDescriptorSets(
         cmd,
         c.VK_PIPELINE_BIND_POINT_GRAPHICS,
-        pass.layout,
+        draw.pipeline_layout,
         0,
         1,
         &draw.set,
@@ -256,7 +242,14 @@ fn bind(cmd: c.VkCommandBuffer, pass: Pass, draw: Draw, vp: [4]f32) void {
         &draw.ubo_offsets,
     );
     const stages = c.VK_SHADER_STAGE_VERTEX_BIT | c.VK_SHADER_STAGE_FRAGMENT_BIT;
-    c.vkCmdPushConstants(cmd, pass.layout, stages, 0, @sizeOf(shaders_layout.Push), draw.push);
+    c.vkCmdPushConstants(
+        cmd,
+        draw.pipeline_layout,
+        stages,
+        0,
+        @sizeOf(shaders_layout.Push),
+        draw.push,
+    );
 }
 
 fn copy_to_buffer(
@@ -308,7 +301,22 @@ pub const Transition = struct {
 };
 
 pub fn transition_image_layout(cmd_buf: c.VkCommandBuffer, img: c.VkImage, t: Transition) void {
-    const barrier = c.VkImageMemoryBarrier2{
+    barriers(cmd_buf, &.{image_barrier(img, t)});
+}
+
+// one dependency for several images
+fn barriers(cmd_buf: c.VkCommandBuffer, images: []const c.VkImageMemoryBarrier2) void {
+    const dep_info = c.VkDependencyInfo{
+        .sType = c.VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
+        .dependencyFlags = 0,
+        .imageMemoryBarrierCount = @intCast(images.len),
+        .pImageMemoryBarriers = images.ptr,
+    };
+    c.vkCmdPipelineBarrier2(cmd_buf, &dep_info);
+}
+
+fn image_barrier(img: c.VkImage, t: Transition) c.VkImageMemoryBarrier2 {
+    return .{
         .sType = c.VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2,
         .pNext = null,
         .srcStageMask = t.src_stage,
@@ -328,13 +336,4 @@ pub fn transition_image_layout(cmd_buf: c.VkCommandBuffer, img: c.VkImage, t: Tr
             .layerCount = 1,
         },
     };
-
-    const dep_info = c.VkDependencyInfo{
-        .sType = c.VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
-        .dependencyFlags = 0,
-        .imageMemoryBarrierCount = 1,
-        .pImageMemoryBarriers = &barrier,
-    };
-
-    c.vkCmdPipelineBarrier2(cmd_buf, &dep_info);
 }

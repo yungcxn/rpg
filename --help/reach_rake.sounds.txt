@@ -1,0 +1,13 @@
+3 reach_hook gain=255 pitch=0 pan=0
+73 plate_crack gain=255 pitch=0 pan=22
+73 reach_rake gain=255 pitch=0 pan=0
+73 reach_catch gain=255 pitch=-13 pan=22
+93 reach_hop gain=255 pitch=0 pan=0
+104 step gain=255 pitch=1 pan=0
+104 reach_land gain=255 pitch=0 pan=0
+150 crab_skitter_b gain=255 pitch=0 pan=30
+156 crab_skitter gain=255 pitch=0 pan=27
+162 crab_skitter_b gain=255 pitch=0 pan=24
+164 mob_whine gain=255 pitch=0 pan=23
+182 mob_lunge gain=255 pitch=0 pan=23
+185 hurt gain=255 pitch=0 pan=0

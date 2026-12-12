@@ -1,0 +1,16 @@
+8 step gain=255 pitch=1 pan=0
+32 step_b gain=255 pitch=-4 pan=0
+51 step gain=170 pitch=4 pan=0
+56 step gain=255 pitch=-3 pan=0
+80 step_b gain=255 pitch=-5 pan=0
+101 step gain=170 pitch=5 pan=0
+104 step gain=255 pitch=1 pan=0
+128 step_b gain=255 pitch=2 pan=0
+151 step gain=170 pitch=-5 pan=0
+152 step gain=255 pitch=2 pan=0
+176 step_b gain=255 pitch=-3 pan=0
+200 step gain=255 pitch=3 pan=0
+224 step_b gain=255 pitch=0 pan=0
+248 step gain=255 pitch=-2 pan=0
+272 step_b gain=255 pitch=3 pan=0
+296 step gain=255 pitch=4 pan=0

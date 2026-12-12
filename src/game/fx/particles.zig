@@ -121,12 +121,6 @@ fn pose(age: u8, vary: u8) Pose {
     return rocking[(phase +% pose_round) >> pose_bits];
 }
 
-pub fn mix(v0: u32, salt: u32) u32 {
-    var v = v0 *% 0x9E3779B1 +% salt *% 0x85EBCA77;
-    v = (v ^ v >> 15) *% 0x2C1B3C6D;
-    return v ^ v >> 12;
-}
-
 // fixed point state, packed to what it must hold: ground x, y and the height in 1/32 px
 // (u16 holds the 1536 x 1024 px map), speeds in 1/256 px a tick (i16, up to 128 px)
 const pos_one = 32;
@@ -201,7 +195,7 @@ pub const Pool = struct {
     gusts: f32 = 1,
 
     pub fn seed(self: *Pool, tick: u32) void {
-        self.rng = mix(tick, seed_salt);
+        self.rng = engine.Rng.mix(tick, seed_salt);
         self.tick = tick;
     }
 
@@ -210,7 +204,7 @@ pub const Pool = struct {
     }
 
     pub fn rand(self: *Pool) u32 {
-        self.rng = mix(self.rng, rand_salt);
+        self.rng = engine.Rng.mix(self.rng, rand_salt);
         return self.rng;
     }
 

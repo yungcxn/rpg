@@ -318,7 +318,7 @@ test "the crab's sounds: a skitter a chase step, the clamp's two clacks, the spi
 
 test "the whirr spans the spin's wind up and turn, the hubcap lands on the death's last frame" {
     const t = std.testing;
-    const tps: f32 = Game.ticks_per_second;
+    const tps: f32 = engine.layout.ticks_per_second;
     const row = mob_kinds.table.get(.crab);
     const spin = row.guard.?.then;
     try t.expectEqual(@as(f32, @floatFromInt(spin.windup)) / tps, recipes.crab_spin_windup);

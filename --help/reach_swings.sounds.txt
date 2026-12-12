@@ -1,0 +1,12 @@
+3 reach_jab gain=255 pitch=0 pan=0
+17 reach_jab gain=255 pitch=0 pan=0
+30 reach_thrust gain=255 pitch=0 pan=0
+77 reach_hook gain=255 pitch=0 pan=0
+101 reach_hop gain=255 pitch=0 pan=0
+112 step gain=255 pitch=-1 pan=0
+112 reach_land gain=255 pitch=0 pan=0
+137 reach_hook gain=255 pitch=0 pan=0
+207 reach_rake gain=255 pitch=0 pan=0
+227 reach_hop gain=255 pitch=0 pan=0
+238 step gain=255 pitch=-4 pan=0
+238 reach_land gain=255 pitch=0 pan=0

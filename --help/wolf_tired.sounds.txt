@@ -1,0 +1,4 @@
+1 wolf_pant gain=255 pitch=0 pan=0
+31 claw gain=255 pitch=0 pan=0
+61 claw gain=255 pitch=0 pan=0
+136 wolf_breath_out gain=255 pitch=0 pan=0

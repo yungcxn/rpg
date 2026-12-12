@@ -1,0 +1,11 @@
+60 wolf_breath_out gain=255 pitch=0 pan=0
+120 wolf_breath_in gain=255 pitch=0 pan=0
+180 wolf_breath_out gain=255 pitch=0 pan=0
+240 wolf_breath_in gain=255 pitch=0 pan=0
+300 wolf_breath_out gain=255 pitch=0 pan=0
+360 wolf_breath_in gain=255 pitch=0 pan=0
+420 wolf_breath_out gain=255 pitch=0 pan=0
+480 wolf_breath_in gain=255 pitch=0 pan=0
+540 wolf_breath_out gain=255 pitch=0 pan=0
+600 wolf_breath_in gain=255 pitch=0 pan=0
+660 wolf_breath_out gain=255 pitch=0 pan=0

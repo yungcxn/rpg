@@ -1,0 +1,1 @@
+21 wolf_torn gain=255 pitch=0 pan=0

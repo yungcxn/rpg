@@ -9,4 +9,4 @@ tick=360 hour=12.40 x=721.4 y=866.8 tile=45,55 dir=down mode=idle move=light1 we
 tick=420 hour=12.47 x=721.4 y=866.8 tile=45,55 dir=down mode=idle move=light1 weapon=hedgecutter mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=569.4,792.8 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=3 stamina=100.0
 tick=480 hour=12.53 x=721.4 y=880.0 tile=45,56 dir=down mode=idle move=light1 weapon=hedgecutter mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=569.4,806.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=3 stamina=75.0
 tick=490 hour=12.54 x=721.4 y=880.0 tile=45,56 dir=down mode=idle move=light1 weapon=hedgecutter mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=569.4,806.0 view=320.0,180.0 paused=1 held=0 talk=-1 hand=- bag=0 hp=3 stamina=75.0
-sound rms_db=-24.5 peak_db=-2.9 silent=0.00 clipped=0 clicks=0
+sound rms_db=-24.5 peak_db=-3.1 silent=0.00 clipped=0 clicks=0

@@ -1,4 +1,4 @@
-//! gpu data of the renderer: atlases, scene and shadow targets, per frame ubos, descriptor set
+//! gpu data of the renderer: atlases, gbuffer and shadow map, per frame ubos, descriptor set
 
 const std = @import("std");
 const c = @import("c_vk_glfw");
@@ -26,6 +26,21 @@ fn require_targets(phys: c.VkPhysicalDevice) vk_result.Error!void {
 }
 
 const dynamic_ubo = c.VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
+const sampled = c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
+const fragment = c.VK_SHADER_STAGE_FRAGMENT_BIT;
+
+const atlas_formats = std.EnumArray(frame.Atlas, c.VkFormat).init(.{
+    .sheet = c.VK_FORMAT_R32_UINT,
+    .material = c.VK_FORMAT_R32_UINT,
+    .map = c.VK_FORMAT_R32G32_UINT,
+    .menu = c.VK_FORMAT_R32_UINT,
+});
+const atlas_bindings = std.EnumArray(frame.Atlas, u32).init(.{
+    .sheet = layout.binding_sheet,
+    .material = layout.binding_material,
+    .map = layout.binding_map,
+    .menu = layout.binding_menu,
+});
 
 fn binding(
     slot: u32,
@@ -35,58 +50,32 @@ fn binding(
     return .{ .binding = slot, .descriptorType = kind, .descriptorCount = 1, .stageFlags = stages };
 }
 
-const bindings = [_]c.VkDescriptorSetLayoutBinding{
-    binding(
-        layout.binding_sheet,
-        c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
-        c.VK_SHADER_STAGE_FRAGMENT_BIT,
-    ),
-    binding(layout.binding_map, c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, c.VK_SHADER_STAGE_FRAGMENT_BIT),
-    binding(layout.binding_sprites, dynamic_ubo, c.VK_SHADER_STAGE_VERTEX_BIT),
-    binding(layout.binding_lights, dynamic_ubo, c.VK_SHADER_STAGE_FRAGMENT_BIT),
-    binding(
-        layout.binding_material,
-        c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
-        c.VK_SHADER_STAGE_FRAGMENT_BIT,
-    ),
-    binding(
-        layout.binding_gbuf,
-        c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
-        c.VK_SHADER_STAGE_FRAGMENT_BIT,
-    ),
-    binding(
-        layout.binding_shadow_map,
-        c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
-        c.VK_SHADER_STAGE_FRAGMENT_BIT,
-    ),
-    binding(
-        layout.binding_menu,
-        c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
-        c.VK_SHADER_STAGE_FRAGMENT_BIT,
-    ),
+const bindings = blk: {
+    var list: [atlas_bindings.values.len]c.VkDescriptorSetLayoutBinding = undefined;
+    for (&list, atlas_bindings.values) |*b, slot| b.* = binding(slot, sampled, fragment);
+    break :blk list ++ [_]c.VkDescriptorSetLayoutBinding{
+        binding(layout.binding_sprites, dynamic_ubo, c.VK_SHADER_STAGE_VERTEX_BIT),
+        binding(layout.binding_lights, dynamic_ubo, fragment),
+        binding(layout.binding_gbuf, sampled, fragment),
+        binding(layout.binding_shadow_map, sampled, fragment),
+    };
 };
 
-// FIXME: Targets, init_targets and deinit_targets wrap one image (gbuf) and an extent nobody
-// reads from it: a leftover of several targets; a plain gbuf: mem.Image field
-pub const Targets = struct {
-    gbuf: mem.Image,
-    extent: c.VkExtent2D,
-};
+fn count_of(kind: c.VkDescriptorType) u32 {
+    var n: u32 = 0;
+    for (bindings) |b| n += @intFromBool(b.descriptorType == kind);
+    return n;
+}
 
-// FIXME: the four atlases (sheet, material, map, menu) are listed by hand in Config, here
-// (fields, init, errdefers, deinit, write_set), capture.assets and main (capture.zig even
-// tests that its hash covers the menu). One Atlas enum with its format, and
-// EnumArrays of images everywhere, makes a fifth atlas one line
-sheet: mem.Image,
-material: mem.Image,
-map: mem.Image,
-menu: mem.Image,
+atlases: std.EnumArray(frame.Atlas, mem.Image),
 map_size: [2]u32,
-targets: Targets,
+gbuf: mem.Image,
 shadow_map: mem.Image,
 sprites: mem.FrameUbo,
 lights: mem.FrameUbo,
 set_layout: c.VkDescriptorSetLayout,
+// every pass's: the set and the push constants
+pipeline_layout: c.VkPipelineLayout,
 pool: c.VkDescriptorPool,
 set: c.VkDescriptorSet,
 device: c.VkDevice,
@@ -96,28 +85,23 @@ pub fn init(
     base: *const Base,
     queue: c.VkQueue,
     command: Command,
-    sheet: frame.Image,
-    material: frame.Image,
-    map: frame.Image,
-    menu: frame.Image,
+    sources: *const frame.Atlases,
     extent: c.VkExtent2D,
 ) vk_result.Error!@This() {
     const device = base.device;
     const phys = base.phys_device;
     try require_targets(phys);
-    const sheet_img = try static_image(device, phys, c.VK_FORMAT_R32_UINT, sheet);
-    errdefer sheet_img.deinit(device);
-    const mat_img = try static_image(device, phys, c.VK_FORMAT_R32_UINT, material);
-    errdefer mat_img.deinit(device);
-    const map_img = try static_image(device, phys, c.VK_FORMAT_R32G32_UINT, map);
-    errdefer map_img.deinit(device);
-    const menu_img = try static_image(device, phys, c.VK_FORMAT_R32_UINT, menu);
-    errdefer menu_img.deinit(device);
-    const imgs = [_]mem.Image{ sheet_img, mat_img, map_img, menu_img };
-    try upload(device, phys, queue, command, &imgs, &.{ sheet, material, map, menu });
+    var atlases: std.EnumArray(frame.Atlas, mem.Image) = undefined;
+    var made: usize = 0;
+    errdefer for (atlases.values[0..made]) |img| img.deinit(device);
+    for (&atlases.values, sources.values, atlas_formats.values) |*img, src, format| {
+        img.* = try static_image(device, phys, format, src);
+        made += 1;
+    }
+    try upload(device, phys, queue, command, &atlases.values, &sources.values);
 
-    const targets = try init_targets(device, phys, extent);
-    errdefer deinit_targets(device, targets);
+    const gbuf = try init_gbuf(device, phys, extent);
+    errdefer gbuf.deinit(device);
     const target_usage = c.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | c.VK_IMAGE_USAGE_SAMPLED_BIT;
     const shadow_w = layout.shadow_w;
     const shadow_h = layout.shadow_h;
@@ -142,11 +126,27 @@ pub fn init(
     );
     errdefer c.vkDestroyDescriptorSetLayout(device, set_layout, null);
 
-    const sizes = [_]c.VkDescriptorPoolSize{
-        // FIXME: 6 and 2 must match the bindings table by hand: count them from bindings at
-        // comptime, so a new binding cannot outgrow the pool
-        .{ .type = c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, .descriptorCount = 6 },
-        .{ .type = dynamic_ubo, .descriptorCount = 2 },
+    const push_range = c.VkPushConstantRange{
+        .stageFlags = c.VK_SHADER_STAGE_VERTEX_BIT | c.VK_SHADER_STAGE_FRAGMENT_BIT,
+        .offset = 0,
+        .size = @sizeOf(layout.Push),
+    };
+    const pipeline_layout_info = c.VkPipelineLayoutCreateInfo{
+        .sType = c.VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
+        .setLayoutCount = 1,
+        .pSetLayouts = &set_layout,
+        .pushConstantRangeCount = 1,
+        .pPushConstantRanges = &push_range,
+    };
+    var pipeline_layout: c.VkPipelineLayout = null;
+    try vk_result.require_success(
+        c.vkCreatePipelineLayout(device, &pipeline_layout_info, null, &pipeline_layout),
+    );
+    errdefer c.vkDestroyPipelineLayout(device, pipeline_layout, null);
+
+    const sizes = comptime [_]c.VkDescriptorPoolSize{
+        .{ .type = sampled, .descriptorCount = count_of(sampled) },
+        .{ .type = dynamic_ubo, .descriptorCount = count_of(dynamic_ubo) },
     };
     const pool_info = c.VkDescriptorPoolCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
@@ -167,17 +167,16 @@ pub fn init(
     var set: c.VkDescriptorSet = null;
     try vk_result.require_success(c.vkAllocateDescriptorSets(device, &alloc_info, &set));
 
+    const map = sources.get(.map);
     const self: @This() = .{
-        .sheet = sheet_img,
-        .material = mat_img,
-        .map = map_img,
-        .menu = menu_img,
+        .atlases = atlases,
         .map_size = .{ map.w, map.h },
-        .targets = targets,
+        .gbuf = gbuf,
         .shadow_map = shadow_map,
         .sprites = sprites,
         .lights = lights,
         .set_layout = set_layout,
+        .pipeline_layout = pipeline_layout,
         .pool = pool,
         .set = set,
         .device = device,
@@ -189,21 +188,19 @@ pub fn init(
 
 pub fn deinit(self: @This()) void {
     c.vkDestroyDescriptorPool(self.device, self.pool, null);
+    c.vkDestroyPipelineLayout(self.device, self.pipeline_layout, null);
     c.vkDestroyDescriptorSetLayout(self.device, self.set_layout, null);
     self.lights.deinit(self.device);
     self.sprites.deinit(self.device);
     self.shadow_map.deinit(self.device);
-    deinit_targets(self.device, self.targets);
-    self.menu.deinit(self.device);
-    self.map.deinit(self.device);
-    self.material.deinit(self.device);
-    self.sheet.deinit(self.device);
+    self.gbuf.deinit(self.device);
+    for (self.atlases.values) |img| img.deinit(self.device);
 }
 
-// new targets for a new window size; call with the device idle
-pub fn resize_targets(self: *@This(), extent: c.VkExtent2D) vk_result.Error!void {
-    deinit_targets(self.device, self.targets);
-    self.targets = try init_targets(self.device, self.phys, extent);
+// a new gbuffer for a new window size; call with the device idle
+pub fn resize_gbuf(self: *@This(), extent: c.VkExtent2D) vk_result.Error!void {
+    self.gbuf.deinit(self.device);
+    self.gbuf = try init_gbuf(self.device, self.phys, extent);
     self.write_set();
 }
 
@@ -217,31 +214,26 @@ fn static_image(
     return mem.Image.init(device, phys, format, src.w, src.h, usage);
 }
 
-fn init_targets(
+fn init_gbuf(
     device: c.VkDevice,
     phys: c.VkPhysicalDevice,
     extent: c.VkExtent2D,
-) vk_result.Error!Targets {
+) vk_result.Error!mem.Image {
     const usage = c.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | c.VK_IMAGE_USAGE_SAMPLED_BIT;
-    const w = extent.width;
-    const h = extent.height;
-    const gbuf = try mem.Image.init(device, phys, gbuf_format, w, h, usage);
-    return .{ .gbuf = gbuf, .extent = extent };
-}
-
-fn deinit_targets(device: c.VkDevice, t: Targets) void {
-    t.gbuf.deinit(device);
+    return mem.Image.init(device, phys, gbuf_format, extent.width, extent.height, usage);
 }
 
 fn write_set(self: @This()) void {
     const ro = c.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-    const images = [_]struct { u32, c.VkImageView }{
-        .{ layout.binding_sheet, self.sheet.view },
-        .{ layout.binding_map, self.map.view },
-        .{ layout.binding_material, self.material.view },
-        .{ layout.binding_gbuf, self.targets.gbuf.view },
+    var images: [atlas_bindings.values.len + 2]struct { u32, c.VkImageView } = undefined;
+    for (images[0..atlas_bindings.values.len], atlas_bindings.values, self.atlases.values) |
+        *entry,
+        slot,
+        img,
+    | entry.* = .{ slot, img.view };
+    images[atlas_bindings.values.len..].* = .{
+        .{ layout.binding_gbuf, self.gbuf.view },
         .{ layout.binding_shadow_map, self.shadow_map.view },
-        .{ layout.binding_menu, self.menu.view },
     };
     var image_infos: [images.len]c.VkDescriptorImageInfo = undefined;
     var writes: [images.len + 2]c.VkWriteDescriptorSet = undefined;

@@ -10,24 +10,20 @@ const vk_result = @import("vk_result.zig");
 const alloc = std.heap.page_allocator;
 const bytes_per_pixel = 4;
 
-// frame probes for tests: copy the next frame back and compute stats on it
+// a probed frame kept for the next probes' diff and flicker, its camera in screen px
+const Seen = struct { pixels: []u8 = &.{}, cam: [2]f32 = .{ 0, 0 } };
+
 wanted: bool = false,
 buffer: ?mem.Buffer = null,
 buffer_bytes: usize = 0,
-// FIXME: two hand kept history slots (prev_pixels, prev2_pixels, prev_cam, prev2_cam) shifted
-// by a 12 line resize and swap in finish: one [2] ring of (pixels, cam), the newest first;
-// the comment above restates the //! line
-prev_pixels: []u8 = &.{},
-prev2_pixels: []u8 = &.{},
-prev_size: [2]u32 = .{ 0, 0 },
-prev_cam: [2]f32 = .{ 0, 0 },
-prev2_cam: [2]f32 = .{ 0, 0 },
+// the last two probed frames, the newest first, both of `size`
+history: [2]Seen = @splat(.{}),
+size: [2]u32 = .{ 0, 0 },
 stats: ?frame_stats.Stats = null,
 
 pub fn deinit(self: *@This(), device: c.VkDevice) void {
     if (self.buffer) |buffer| buffer.deinit(device);
-    alloc.free(self.prev_pixels);
-    alloc.free(self.prev2_pixels);
+    for (self.history) |seen| alloc.free(seen.pixels);
 }
 
 pub fn request(self: *@This()) void {
@@ -40,7 +36,7 @@ pub fn take(self: *@This()) ?frame_stats.Stats {
 }
 
 pub fn last_frame(self: *const @This()) frame.FramePixels {
-    return .{ .bgra = self.prev_pixels, .w = self.prev_size[0], .h = self.prev_size[1] };
+    return .{ .bgra = self.history[0].pixels, .w = self.size[0], .h = self.size[1] };
 }
 
 pub fn target(
@@ -79,35 +75,25 @@ pub fn finish(
     defer c.vkUnmapMemory(device, self.buffer.?.mem);
 
     const cam_px = [2]f32{ cam[0] * scale, cam[1] * scale };
-    const prev: ?frame_stats.Earlier = if (self.prev_pixels.len == bytes) .{
-        .px = self.prev_pixels,
-        .shift = shift_since(self.prev_cam, cam_px),
+    var earlier: [2]?frame_stats.Earlier = undefined;
+    for (&earlier, self.history) |*e, seen| e.* = if (seen.pixels.len == bytes) .{
+        .px = seen.pixels,
+        .shift = shift_since(seen.cam, cam_px),
     } else null;
-    const prev2: ?frame_stats.Earlier = if (self.prev2_pixels.len == bytes) .{
-        .px = self.prev2_pixels,
-        .shift = shift_since(self.prev2_cam, cam_px),
-    } else null;
-    self.stats = frame_stats.compute(pixels, size[0], size[1], palette, prev, prev2);
-    self.prev2_cam = self.prev_cam;
-    self.prev_cam = cam_px;
+    self.stats = frame_stats.compute(pixels, size[0], size[1], palette, earlier[0], earlier[1]);
 
-    if (self.prev_pixels.len != bytes) {
-        alloc.free(self.prev2_pixels);
-        self.prev2_pixels = &.{};
-        alloc.free(self.prev_pixels);
-        self.prev_pixels = alloc.alloc(u8, bytes) catch return vk_result.Error.ErrorOutOfHostMemory;
-    } else {
-        if (self.prev2_pixels.len != bytes) {
-            alloc.free(self.prev2_pixels);
-            self.prev2_pixels = alloc.alloc(
-                u8,
-                bytes,
-            ) catch return vk_result.Error.ErrorOutOfHostMemory;
-        }
-        std.mem.swap([]u8, &self.prev_pixels, &self.prev2_pixels);
-    }
-    @memcpy(self.prev_pixels, pixels);
-    self.prev_size = size;
+    // the oldest slot takes this frame and moves to the front; a new size starts over
+    std.mem.swap(Seen, &self.history[0], &self.history[1]);
+    for (&self.history, [2]bool{ true, false }) |*seen, kept| if (seen.pixels.len != bytes) {
+        alloc.free(seen.pixels);
+        seen.pixels = if (kept)
+            alloc.alloc(u8, bytes) catch return vk_result.Error.ErrorOutOfHostMemory
+        else
+            &.{};
+    };
+    @memcpy(self.history[0].pixels, pixels);
+    self.history[0].cam = cam_px;
+    self.size = size;
     self.wanted = false;
 }
 

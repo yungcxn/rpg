@@ -1,0 +1,6 @@
+7.9 great_tit far=191 answers=0
+9.6 cicada_abura far=118 answers=0
+9.9 lark far=134 answers=0
+12.2 cicada_abura far=118 answers=0
+14.9 cicada_abura far=118 answers=0
+16.2 yellowhammer far=120 answers=0

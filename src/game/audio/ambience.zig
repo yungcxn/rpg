@@ -17,7 +17,7 @@ const overworld_types = @import("../world/overworld/types.zig");
 const water_every = 2;
 const buzz_ticks = 24;
 const spark_every = 3;
-pub const chorus_ticks = 30 * engine.Rng.ticks_per_second;
+pub const chorus_ticks = 30 * engine.layout.ticks_per_second;
 const chorus_percent = 45;
 pub const call_gap_ticks = 160;
 pub const chorus_calls_most = 5;
@@ -32,7 +32,7 @@ const bubbles_heard = 56.0;
 const bubbles_per_minute = 9;
 const bubbles_far = 160.0;
 const twig_heard = 8;
-const twig_slot = 40 * engine.Rng.ticks_per_second;
+const twig_slot = 40 * engine.layout.ticks_per_second;
 const twig_percent = 55;
 pub const twig_hush = 45;
 const twig_far = 70;
@@ -218,7 +218,7 @@ pub fn sounds(where: Where) Heard {
     if (Heard.within(where.buzz, buzz_heard)) |offset| {
         if (tick % buzz_ticks == 0) {
             const g = Heard.falloff(engine.vecmath.len(offset), buzz_heard);
-            out.put(.buzz, g, sfx.pan_of(offset[0]), 0);
+            out.shots.put(.buzz, g, sfx.pan_of(offset[0]), 0);
         }
 
         if (cable_spark(tick)) out.add_at(.spark, offset, buzz_heard);
@@ -320,7 +320,7 @@ pub fn sounds(where: Where) Heard {
     const fog = where.weather.of(.fog);
     if (fog > 0) {
         const keep = 1 - fog_muffle * fog;
-        for (out.shots.items[0..out.shots.len]) |*s| s.gain = muffled(s.gain, keep);
+        for (out.shots.entries[0..out.shots.len]) |*s| s.gain = muffled(s.gain, keep);
         for (&out.beds.values) |*l| l.gain = muffled(l.gain, keep);
         for (out.calls.items[0..out.calls.len]) |*c| c.gain = muffled(c.gain, keep);
     }

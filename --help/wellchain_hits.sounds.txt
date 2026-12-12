@@ -1,0 +1,8 @@
+3 wellchain_lash gain=255 pitch=0 pan=0
+9 wellchain_hit gain=255 pitch=-5 pan=25
+17 wellchain_back gain=255 pitch=0 pan=0
+21 plate_crack gain=255 pitch=0 pan=23
+21 wellchain_hit gain=255 pitch=-12 pan=23
+29 wellchain_lash gain=255 pitch=0 pan=0
+35 wellchain_hit gain=255 pitch=8 pan=22
+114 crab_skitter_b gain=255 pitch=0 pan=24

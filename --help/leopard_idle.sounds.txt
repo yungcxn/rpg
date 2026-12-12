@@ -1,0 +1,1 @@
+160 leo_rasp gain=110 pitch=-20 pan=0

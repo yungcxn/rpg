@@ -1,0 +1,5 @@
+2.0 fox far=195 answers=1
+35.4 ke_wick far=112 answers=0
+46.1 owl far=173 answers=0
+56.6 owl far=95 answers=1
+58.2 twig far=106 answers=0

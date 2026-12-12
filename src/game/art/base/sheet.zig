@@ -24,15 +24,13 @@ pub const colors = image_of(&sheet_blob);
 pub const material = image_of(&material_blob);
 pub const menu = image_of(&menu_blob);
 
-const elevation_shift = 7;
-const elevation_bits = 7;
-const elevation_mask = (1 << elevation_bits) - 1;
 const bits_per_material_pixel = 16;
 
 pub fn elevation(x: u32, y: u32) u32 {
     const offset = header_bytes + (y * material_w_texels + x / 2) * bytes_per_word;
     const word = std.mem.readInt(u32, material_blob[offset..][0..4], .little);
-    return word >> @intCast(x % 2 * bits_per_material_pixel + elevation_shift) & elevation_mask;
+    const half = word >> @intCast(x % 2 * bits_per_material_pixel);
+    return engine.layout.get(engine.layout.Material, "elevation", half);
 }
 
 pub const ramps: [palette.ramps.len]engine.layout.Ramp = blk: {

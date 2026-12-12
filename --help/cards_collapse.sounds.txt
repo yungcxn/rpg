@@ -1,0 +1,4 @@
+1 switch_item gain=255 pitch=0 pan=0
+3 swing_bridgebreaker gain=255 pitch=0 pan=0
+25 clank_heavy gain=255 pitch=11 pan=25
+25 long_collapse gain=255 pitch=0 pan=25

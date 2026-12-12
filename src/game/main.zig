@@ -60,7 +60,7 @@ fn write_ppm(io: std.Io, path: []const u8, frame: engine.frame.FramePixels) !voi
     try writer.interface.flush();
 }
 
-const Setup = struct { view: [2]f32, assets: [4]u64 };
+const Setup = struct { view: [2]f32, assets: engine.capture.Assets };
 
 fn check_golden(
     io: std.Io,
@@ -251,25 +251,26 @@ pub fn main(init: std.process.Init) !void {
     };
 
     const map = sim.overworld.baked.map_image();
-    var renderer = engine.Renderer.init(.{
+    var platform = engine.Platform.init(.{
         .title = try arena.dupeSentinel(u8, opts.title, 0),
         .io = init.io,
-        .window = .{ opts.width, opts.height },
+        .size = .{ opts.width, opts.height },
         .headless = opts.headless,
         .offscreen = init.environ_map.get("RPG_OFFSCREEN") != null,
-        .quiet_window = opts.quiet_window,
+        .quiet = opts.quiet_window,
+    }) catch |err| crash(err);
+    defer platform.deinit();
+    const atlases: engine.frame.Atlases = .init(.{
         .sheet = sim.art_sheet.colors,
         .material = sim.art_sheet.material,
         .map = map,
         .menu = sim.art_sheet.menu,
+    });
+    var renderer = engine.Renderer.init(.{
+        .atlases = atlases,
         .tints = sim.art_sheet.tints,
-    }) catch |err| crash(err);
-    const assets = engine.capture.assets(
-        sim.art_sheet.colors,
-        sim.art_sheet.material,
-        map,
-        sim.art_sheet.menu,
-    );
+    }, &platform) catch |err| crash(err);
+    const assets = engine.capture.assets(&atlases);
     const write: Write = if (opts.bless) .bless else if (opts.capture) .capture else .check;
 
     var audio: engine.Audio = .{};
@@ -296,17 +297,17 @@ pub fn main(init: std.process.Init) !void {
     var remote: sim.Control = .{ .paused = opts.paused };
     var pad_reader: sim.pad.Reader = .{};
     var reply_buf: [1024]u8 = undefined;
-    var last = renderer.seconds();
+    var last = platform.seconds();
     var pending: f64 = 0;
     var debug_key_was = false;
     var frame_clock: sim.debug.Clock = .{};
     var frame_last: ?f64 = null;
 
-    while (!renderer.poll() and !remote.quit and !game.windows.quit) {
+    while (!platform.poll() and !remote.quit and !game.windows.quit) {
         const view = renderer.view();
-        const debug_key = renderer.key_down(sim.controls.debug_key);
+        const debug_key = platform.key_down(sim.controls.debug_key);
         if (debug_key and !debug_key_was) {
-            remote.debug.press(renderer.key_down(.left_shift) or renderer.key_down(.right_shift));
+            remote.debug.press(platform.key_down(.left_shift) or platform.key_down(.right_shift));
         }
         debug_key_was = debug_key;
         if (ctl) |*c| while (!remote.busy()) {
@@ -323,23 +324,23 @@ pub fn main(init: std.process.Init) !void {
             if (remote.command(line, &game, v, &reply_buf)) |reply| c.reply(reply);
         };
 
-        const now = renderer.seconds();
+        const now = platform.seconds();
         const measuring = remote.perf_left > 0;
         sim.laps.set_on(remote.debug.on or remote.perf_on);
         sim.laps.laps.begin();
-        const due = if (measuring and renderer.windowless())
+        const due = if (measuring and platform.windowless())
             1
         else
-            remote.due_ticks(&pending, now - last, renderer.windowless());
+            remote.due_ticks(&pending, now - last, platform.windowless());
         last = now;
         for (0..due) |_| {
             if (!measuring and !remote.may_tick()) {
                 pending = 0;
                 break;
             }
-            const keys = sim.controls.sample(&renderer);
+            const keys = sim.controls.sample(&platform);
             const ctx = game.pad_context();
-            const pads = pad_reader.sample(remote.pad orelse renderer.pad(), ctx, keys);
+            const pads = pad_reader.sample(remote.pad orelse platform.pad(), ctx, keys);
             look.pad_glyphs = pad_reader.device == .pad;
             const actions = keys.unionWith(pads).unionWith(remote.actions());
             if (recording) |*r| r.tick(actions);
@@ -357,7 +358,7 @@ pub fn main(init: std.process.Init) !void {
         if (frame_last) |l| frame_clock.follow(@floatCast((now - l) * 1000));
         frame_last = now;
         const frame_ms = frame_clock.frame_ms orelse 0;
-        const shows_rate = !remote.paused and !renderer.windowless() and frame_ms > 0;
+        const shows_rate = !remote.paused and !platform.windowless() and frame_ms > 0;
         look.fps = if (shows_rate) 1000 / frame_ms else null;
         if (opts.headless and !remote.probe_pending and !measuring) {
             if (due == 0) init.io.sleep(.fromMilliseconds(idle_ms), .awake) catch {};

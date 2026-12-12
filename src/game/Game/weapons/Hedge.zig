@@ -13,7 +13,7 @@ const Hedge = @This();
 
 pub const max = 4;
 pub const tiles = 3;
-pub const ticks = 5 * Game.ticks_per_second;
+pub const ticks = 5 * engine.layout.ticks_per_second;
 // the look by age: two rise frames, the bramble, then it dries, sags and leaves stubs
 const rise_frame = 4;
 const dry_from = ticks - 60;

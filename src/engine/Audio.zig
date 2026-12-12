@@ -34,19 +34,13 @@ api: Api = undefined,
 pcm: ?*Pcm = null,
 thread: ?std.Thread = null,
 quit: std.atomic.Value(bool) = .init(false),
-// FIXME: two hand written single producer rings (queue, head, tail and calls, call_head,
-// call_tail) with copied push (play, play_call) and drain loops in run: one Ring(T, len) type
-queue: [queue_len]Played = undefined,
+played: Ring(Played, queue_len) = .{},
+calls: Ring(call.Event, call_queue_len) = .{},
 bed_level: [bed.max]std.atomic.Value(u32) = @splat(.init(0)),
 room: std.atomic.Value(u32) = .init(pack_room(.{})),
-head: std.atomic.Value(u32) = .init(0),
-tail: std.atomic.Value(u32) = .init(0),
-calls: [call_queue_len]call.Event = undefined,
-call_head: std.atomic.Value(u32) = .init(0),
-call_tail: std.atomic.Value(u32) = .init(0),
 mixer: Mixer = .{},
 
-pub fn start(self: *Audio, beds: []const Mixer.Bed, volume: f32) void {
+pub fn start(self: *Audio, beds: *const [bed.max]Mixer.Bed, volume: f32) void {
     self.* = .{};
     self.mixer.set_beds(beds);
     self.mixer.volume = volume;
@@ -92,22 +86,16 @@ pub fn stop(self: *Audio) void {
 
 pub fn play(self: *Audio, clip: adpcm.Clip, gain: u8, pan: i8, pitch: i8) void {
     if (self.thread == null) return;
-    const h = self.head.load(.monotonic);
-    if (h -% self.tail.load(.acquire) == queue_len) return;
-    self.queue[h % queue_len] = .{ .clip = clip, .gain = gain, .pan = pan, .pitch = pitch };
-    self.head.store(h +% 1, .release);
+    self.played.push(.{ .clip = clip, .gain = gain, .pan = pan, .pitch = pitch });
 }
 
 pub fn play_call(self: *Audio, e: call.Event) void {
     if (self.thread == null) return;
-    const h = self.call_head.load(.monotonic);
-    if (h -% self.call_tail.load(.acquire) == call_queue_len) return;
-    self.calls[h % call_queue_len] = e;
-    self.call_head.store(h +% 1, .release);
+    self.calls.push(e);
 }
 
-pub fn set_levels(self: *Audio, levels: []const Mixer.Level) void {
-    for (levels, self.bed_level[0..levels.len]) |l, *a| a.store(pack_level(l), .monotonic);
+pub fn set_levels(self: *Audio, levels: *const [bed.max]Mixer.Level) void {
+    for (levels, &self.bed_level) |l, *a| a.store(pack_level(l), .monotonic);
 }
 
 fn pack_level(l: Mixer.Level) u32 {
@@ -143,19 +131,8 @@ fn unpack_room(v: u32) Mixer.Room {
 fn run(self: *Audio) void {
     var buf: [Mixer.block_frames * Mixer.channels]i16 = undefined;
     while (!self.quit.load(.acquire)) {
-        var sound_tail = self.tail.load(.monotonic);
-        const sound_head = self.head.load(.acquire);
-        while (sound_tail != sound_head) : (sound_tail +%= 1) {
-            const played = self.queue[sound_tail % queue_len];
-            self.mixer.play(played.clip, played.gain, played.pan, played.pitch);
-        }
-        self.tail.store(sound_tail, .release);
-        var call_tail = self.call_tail.load(.monotonic);
-        const call_head = self.call_head.load(.acquire);
-        while (call_tail != call_head) : (call_tail +%= 1) {
-            self.mixer.play_call(self.calls[call_tail % call_queue_len]);
-        }
-        self.call_tail.store(call_tail, .release);
+        while (self.played.pop()) |p| self.mixer.play(p.clip, p.gain, p.pan, p.pitch);
+        while (self.calls.pop()) |e| self.mixer.play_call(e);
         for (&self.mixer.bed_level, &self.bed_level) |*level, *packed_level| {
             const word = packed_level.load(.monotonic);
             level.* = .{
@@ -192,4 +169,44 @@ test "the room survives its packing within a step" {
     try t.expectApproxEqAbs(r.feedback, back.feedback, 0.01);
     try t.expectApproxEqAbs(r.wet, back.wet, 0.01);
     try t.expectApproxEqAbs(r.damp, back.damp, 0.01);
+}
+
+// a lock free queue from the game thread to the mix thread; a push to a full one drops
+fn Ring(comptime T: type, comptime len: u32) type {
+    return struct {
+        const Self = @This();
+
+        items: [len]T = undefined,
+        head: std.atomic.Value(u32) = .init(0),
+        tail: std.atomic.Value(u32) = .init(0),
+
+        /// the producer's side
+        pub fn push(self: *Self, item: T) void {
+            const h = self.head.load(.monotonic);
+            if (h -% self.tail.load(.acquire) == len) return;
+            self.items[h % len] = item;
+            self.head.store(h +% 1, .release);
+        }
+
+        /// the consumer's side: the oldest item, null when empty
+        pub fn pop(self: *Self) ?T {
+            const t = self.tail.load(.monotonic);
+            if (t == self.head.load(.acquire)) return null;
+            const item = self.items[t % len];
+            self.tail.store(t +% 1, .release);
+            return item;
+        }
+    };
+}
+
+test "Ring: oldest first, a full one drops the push, the counters wrap" {
+    var r: Ring(u8, 2) = .{};
+    r.head = .init(std.math.maxInt(u32));
+    r.tail = .init(std.math.maxInt(u32));
+    r.push(1);
+    r.push(2);
+    r.push(3);
+    try std.testing.expectEqual(1, r.pop());
+    try std.testing.expectEqual(2, r.pop());
+    try std.testing.expectEqual(null, r.pop());
 }

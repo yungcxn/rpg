@@ -1,0 +1,14 @@
+1 switch_item gain=255 pitch=0 pan=0
+3 switch_item gain=255 pitch=0 pan=0
+5 switch_item gain=255 pitch=0 pan=0
+7 switch_item gain=255 pitch=0 pan=0
+9 switch_item gain=255 pitch=0 pan=0
+11 switch_item gain=255 pitch=0 pan=0
+19 bolt_hit gain=255 pitch=5 pan=29
+19 fork_crackle gain=255 pitch=0 pan=29
+27 bolt_hit gain=255 pitch=-12 pan=28
+27 grazer_lost gain=255 pitch=0 pan=28
+27 fork_crackle gain=255 pitch=0 pan=28
+39 bolt_hit gain=255 pitch=-3 pan=28
+39 grazer_lost gain=255 pitch=0 pan=28
+39 fork_crackle gain=255 pitch=0 pan=28

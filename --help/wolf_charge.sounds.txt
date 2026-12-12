@@ -1,0 +1,11 @@
+1 claw gain=255 pitch=0 pan=0
+5 wolf_growl gain=200 pitch=0 pan=0
+35 wolf_growl gain=200 pitch=10 pan=0
+65 wolf_growl gain=200 pitch=20 pan=0
+95 wolf_growl gain=200 pitch=30 pan=0
+101 roll gain=70 pitch=-85 pan=0
+101 wolf_roar gain=255 pitch=-8 pan=0
+113 step gain=255 pitch=-69 pan=0
+113 thud gain=70 pitch=0 pan=0
+113 wolf_paw_grass gain=255 pitch=-5 pan=0
+190 wolf_breath_out gain=255 pitch=0 pan=0

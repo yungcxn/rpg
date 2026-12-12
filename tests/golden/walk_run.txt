@@ -3,4 +3,4 @@
 tick=60 hour=8.07 x=700.0 y=464.0 tile=44,30 dir=right mode=walk move=light1 weapon=hedgecutter mana=100.0 wolf=0 wolf_time=2400 frame=1 cam=548.0,390.0 view=320.0,180.0 paused=1 held=8 talk=-1 hand=- bag=0 hp=6 stamina=100.0
 tick=120 hour=8.13 x=805.0 y=464.0 tile=50,30 dir=right mode=run move=light1 weapon=hedgecutter mana=100.0 wolf=0 wolf_time=2400 frame=0 cam=653.0,390.0 view=320.0,180.0 paused=1 held=24 talk=-1 hand=- bag=0 hp=6 stamina=100.0
 tick=141 hour=8.16 x=790.9 y=464.0 tile=49,30 dir=left mode=walk move=light1 weapon=hedgecutter mana=100.0 wolf=0 wolf_time=2400 frame=2 cam=638.9,390.0 view=320.0,180.0 paused=1 held=6 talk=-1 hand=- bag=0 hp=6 stamina=100.0
-sound rms_db=-26.9 peak_db=-11.3 silent=0.03 clipped=0 clicks=0
+sound rms_db=-27.0 peak_db=-11.2 silent=0.03 clipped=0 clicks=0

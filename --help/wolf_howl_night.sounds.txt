@@ -1,0 +1,8 @@
+15 howl gain=255 pitch=0 pan=0
+39 howl gain=101 pitch=-15 pan=-102
+102 wolf_breath_out gain=255 pitch=0 pan=0
+162 wolf_growl gain=110 pitch=-20 pan=0
+168 fox far=238
+222 wolf_breath_out gain=255 pitch=0 pan=0
+282 wolf_breath_in gain=255 pitch=0 pan=0
+342 wolf_breath_out gain=255 pitch=0 pan=0

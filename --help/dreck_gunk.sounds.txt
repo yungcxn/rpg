@@ -1,0 +1,15 @@
+1 switch_item gain=255 pitch=0 pan=0
+3 switch_item gain=255 pitch=0 pan=0
+5 switch_item gain=255 pitch=0 pan=0
+7 switch_item gain=255 pitch=0 pan=0
+9 switch_item gain=255 pitch=0 pan=0
+11 dreck_twist gain=255 pitch=0 pan=0
+19 grazer_lost gain=255 pitch=0 pan=11
+19 dreck_hit gain=255 pitch=-6 pan=10
+28 dreck_rip gain=255 pitch=0 pan=0
+30 grazer_lost gain=255 pitch=0 pan=14
+30 dreck_hit gain=255 pitch=-4 pan=13
+30 gunk_take gain=255 pitch=0 pan=13
+76 gunk_misfire gain=255 pitch=0 pan=17
+136 gunk_misfire gain=255 pitch=0 pan=17
+196 gunk_misfire gain=255 pitch=0 pan=17

@@ -1,0 +1,9 @@
+1 switch_item gain=255 pitch=0 pan=0
+3 switch_item gain=255 pitch=0 pan=0
+5 switch_item gain=255 pitch=0 pan=0
+7 switch_item gain=255 pitch=0 pan=0
+9 fallow_reap gain=255 pitch=0 pan=0
+25 fallow_reap gain=255 pitch=0 pan=0
+41 fallow_reap gain=255 pitch=0 pan=0
+101 fallow_reap gain=255 pitch=0 pan=0
+127 fallow_reap gain=255 pitch=0 pan=0

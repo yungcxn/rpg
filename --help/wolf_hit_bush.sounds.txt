@@ -1,0 +1,6 @@
+1 claw gain=255 pitch=0 pan=0
+4 rustle gain=180 pitch=0 pan=0
+4 wolf_rip gain=255 pitch=0 pan=0
+8 rustle gain=180 pitch=-10 pan=0
+8 wolf_rip gain=255 pitch=-10 pan=0
+76 wolf_breath_out gain=255 pitch=0 pan=0

@@ -35,7 +35,7 @@ pub fn script_command(raw: []const u8) ?[]const u8 {
     return line;
 }
 
-pub const tick_seconds = 1.0 / @as(f64, Game.ticks_per_second);
+pub const tick_seconds = 1.0 / @as(f64, engine.layout.ticks_per_second);
 pub const max_catchup_ticks = 5;
 
 paused: bool = false,

@@ -1,0 +1,17 @@
+3 boulderhead_swing gain=255 pitch=0 pan=0
+14 boulderhead_hit gain=255 pitch=-7 pan=22
+15 wall_slam gain=255 pitch=0 pan=24
+30 mob_whine gain=255 pitch=0 pan=22
+45 boulderhead_crush gain=255 pitch=0 pan=0
+67 boulderhead_crush_land gain=255 pitch=0 pan=16
+67 boulderhead_hit gain=255 pitch=8 pan=22
+72 wall_slam gain=255 pitch=0 pan=26
+90 crab_skitter_b gain=255 pitch=0 pan=24
+96 crab_skitter gain=255 pitch=0 pan=21
+97 mob_whine gain=255 pitch=0 pan=21
+115 mob_lunge gain=255 pitch=0 pan=21
+117 hurt gain=255 pitch=0 pan=0
+144 crab_skitter gain=255 pitch=0 pan=27
+150 crab_skitter_b gain=255 pitch=0 pan=24
+156 crab_skitter gain=255 pitch=0 pan=21
+159 mob_whine gain=255 pitch=0 pan=20

@@ -1,48 +1,29 @@
-//! texel fetch from a sampled uint image without a sampler
+//! texel fetch from a sampled image without a sampler, over its sample type (u32 or f32)
 
-// FIXME: Image/texel and ImageF/texel_f are one type and one fn twice, differing only in the
-// sample type: one Image(T) and texel(T, ...) over u32 and f32
-pub const Image = @SpirvType(.{ .image = .{
-    .usage = .{ .sampled = u32 },
-    .format = .unknown,
-    .dim = .@"2d",
-    .depth = .not_depth,
-    .access = .unknown,
-    .arrayed = false,
-    .multisampled = false,
-} });
-
-pub fn texel(img: *addrspace(.constant) Image, p: @Vector(2, i32)) @Vector(4, u32) {
-    return asm volatile (
-        \\%loaded = OpLoad %Image %img
-        \\%ret    = OpImageFetch %Result %loaded %p Lod %lod
-        : [ret] "" (-> @Vector(4, u32)),
-        : [Image] "t" (Image),
-          [img] "" (img),
-          [Result] "t" (@Vector(4, u32)),
-          [p] "" (p),
-          [lod] "" (@as(i32, 0)),
-    );
+pub fn Image(comptime Sample: type) type {
+    return @SpirvType(.{ .image = .{
+        .usage = .{ .sampled = Sample },
+        .format = .unknown,
+        .dim = .@"2d",
+        .depth = .not_depth,
+        .access = .unknown,
+        .arrayed = false,
+        .multisampled = false,
+    } });
 }
 
-pub const ImageF = @SpirvType(.{ .image = .{
-    .usage = .{ .sampled = f32 },
-    .format = .unknown,
-    .dim = .@"2d",
-    .depth = .not_depth,
-    .access = .unknown,
-    .arrayed = false,
-    .multisampled = false,
-} });
-
-pub fn texel_f(img: *addrspace(.constant) ImageF, p: @Vector(2, i32)) @Vector(4, f32) {
+pub fn texel(
+    comptime Sample: type,
+    img: *addrspace(.constant) Image(Sample),
+    p: @Vector(2, i32),
+) @Vector(4, Sample) {
     return asm volatile (
         \\%loaded = OpLoad %Image %img
         \\%ret    = OpImageFetch %Result %loaded %p Lod %lod
-        : [ret] "" (-> @Vector(4, f32)),
-        : [Image] "t" (ImageF),
+        : [ret] "" (-> @Vector(4, Sample)),
+        : [Image] "t" (Image(Sample)),
           [img] "" (img),
-          [Result] "t" (@Vector(4, f32)),
+          [Result] "t" (@Vector(4, Sample)),
           [p] "" (p),
           [lod] "" (@as(i32, 0)),
     );

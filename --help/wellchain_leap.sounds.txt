@@ -1,0 +1,12 @@
+3 wellchain_cast gain=255 pitch=0 pan=0
+20 wellchain_hook gain=255 pitch=0 pan=35
+20 wellchain_leap gain=255 pitch=0 pan=0
+20 wellchain_hit gain=255 pitch=-2 pan=35
+32 wellchain_hit gain=255 pitch=-4 pan=14
+46 mob_whine gain=255 pitch=0 pan=18
+64 mob_lunge gain=255 pitch=0 pan=18
+64 hurt gain=255 pitch=0 pan=0
+90 crab_skitter_b gain=255 pitch=0 pan=30
+96 crab_skitter gain=255 pitch=0 pan=27
+102 crab_skitter_b gain=255 pitch=0 pan=24
+105 mob_whine gain=255 pitch=0 pan=23

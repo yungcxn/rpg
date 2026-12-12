@@ -1,0 +1,178 @@
+//! the os side of the game: the window, its keys and pad, and the clock (glfw); the renderer draws
+
+const std = @import("std");
+const c = @import("c_vk_glfw");
+const input = @import("input.zig");
+
+const Platform = @This();
+
+pub const Mode = enum {
+    window,
+    headless_surface,
+    offscreen,
+
+    pub fn choose(headless: bool, offscreen: bool) Mode {
+        if (offscreen) return .offscreen;
+        return if (headless) .headless_surface else .window;
+    }
+};
+
+pub const Options = struct {
+    title: [:0]const u8,
+    io: std.Io,
+    size: [2]u32 = .{ 1280, 720 },
+    headless: bool = false,
+    offscreen: bool = false,
+    // a test window: no focus taken, on the leftmost monitor
+    quiet: bool = false,
+};
+
+mode: Mode,
+title: [:0]const u8,
+window: ?*c.GLFWwindow,
+// the frame size of a windowless mode, the window's first size otherwise
+size: [2]u32,
+io: std.Io,
+
+pub fn init(options: Options) error{WindowFailed}!Platform {
+    const mode = Mode.choose(options.headless, options.offscreen);
+    return .{
+        .mode = mode,
+        .title = options.title,
+        .window = if (mode == .window) try open_window(options) else null,
+        .size = options.size,
+        .io = options.io,
+    };
+}
+
+pub fn deinit(self: *Platform) void {
+    if (self.window == null) return;
+    c.glfwDestroyWindow(self.window);
+    c.glfwTerminate();
+}
+
+/// the events since the last call; true once the window asks to close
+pub fn poll(self: *Platform) bool {
+    if (self.window == null) return false;
+    c.glfwPollEvents();
+    return c.glfwWindowShouldClose(self.window) != 0;
+}
+
+pub fn windowless(self: *const Platform) bool {
+    return self.window == null;
+}
+
+pub fn framebuffer_size(self: *const Platform) [2]u32 {
+    if (self.window == null) return self.size;
+    var wh: [2]c_int = .{ 0, 0 };
+    c.glfwGetFramebufferSize(self.window, &wh[0], &wh[1]);
+    return .{ @intCast(wh[0]), @intCast(wh[1]) };
+}
+
+/// blocks while the window is minimized (a zero sized framebuffer)
+pub fn wait_while_minimized(self: *const Platform) void {
+    while (true) {
+        const wh = self.framebuffer_size();
+        if (wh[0] != 0 and wh[1] != 0) return;
+        c.glfwWaitEvents();
+    }
+}
+
+pub fn seconds(self: *const Platform) f64 {
+    if (self.window != null) return c.glfwGetTime();
+    const ns = std.Io.Clock.awake.now(self.io).nanoseconds;
+    return @as(f64, @floatFromInt(ns)) / std.time.ns_per_s;
+}
+
+const key_codes = blk: {
+    var codes = std.enums.EnumArray(input.Key, c_int).initUndefined();
+    for (std.enums.values(input.Key)) |key| {
+        const name = @tagName(key);
+        var upper: [name.len]u8 = undefined;
+        for (&upper, name) |*out, char| out.* = std.ascii.toUpper(char);
+        codes.set(key, @field(c, "GLFW_KEY_" ++ upper));
+    }
+    break :blk codes;
+};
+
+pub fn key_down(self: *const Platform, key: input.Key) bool {
+    if (self.window == null) return false;
+    return c.glfwGetKey(self.window, key_codes.get(key)) == c.GLFW_PRESS;
+}
+
+const pad_buttons = std.enums.EnumArray(input.PadButton, c_int).init(.{
+    .cross = c.GLFW_GAMEPAD_BUTTON_CROSS,
+    .circle = c.GLFW_GAMEPAD_BUTTON_CIRCLE,
+    .square = c.GLFW_GAMEPAD_BUTTON_SQUARE,
+    .triangle = c.GLFW_GAMEPAD_BUTTON_TRIANGLE,
+    .l1 = c.GLFW_GAMEPAD_BUTTON_LEFT_BUMPER,
+    .r1 = c.GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER,
+    .share = c.GLFW_GAMEPAD_BUTTON_BACK,
+    .options = c.GLFW_GAMEPAD_BUTTON_START,
+    .ps = c.GLFW_GAMEPAD_BUTTON_GUIDE,
+    .l3 = c.GLFW_GAMEPAD_BUTTON_LEFT_THUMB,
+    .r3 = c.GLFW_GAMEPAD_BUTTON_RIGHT_THUMB,
+    .dpad_up = c.GLFW_GAMEPAD_BUTTON_DPAD_UP,
+    .dpad_right = c.GLFW_GAMEPAD_BUTTON_DPAD_RIGHT,
+    .dpad_down = c.GLFW_GAMEPAD_BUTTON_DPAD_DOWN,
+    .dpad_left = c.GLFW_GAMEPAD_BUTTON_DPAD_LEFT,
+});
+const pad_axes = std.enums.EnumArray(input.PadAxis, c_int).init(.{
+    .lx = c.GLFW_GAMEPAD_AXIS_LEFT_X,
+    .ly = c.GLFW_GAMEPAD_AXIS_LEFT_Y,
+    .rx = c.GLFW_GAMEPAD_AXIS_RIGHT_X,
+    .ry = c.GLFW_GAMEPAD_AXIS_RIGHT_Y,
+    .l2 = c.GLFW_GAMEPAD_AXIS_LEFT_TRIGGER,
+    .r2 = c.GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER,
+});
+
+/// the first connected gamepad, triggers 0..1
+pub fn pad(self: *const Platform) ?input.Pad {
+    if (self.window == null) return null;
+    var st: c.GLFWgamepadstate = undefined;
+    for (c.GLFW_JOYSTICK_1..c.GLFW_JOYSTICK_LAST + 1) |jid| {
+        if (c.glfwGetGamepadState(@intCast(jid), &st) != c.GLFW_TRUE) continue;
+        var p: input.Pad = .{};
+        for (std.enums.values(input.PadButton)) |b| {
+            p.buttons.setPresent(b, st.buttons[@intCast(pad_buttons.get(b))] == c.GLFW_PRESS);
+        }
+        for (std.enums.values(input.PadAxis)) |a| {
+            const v = st.axes[@intCast(pad_axes.get(a))];
+            p.axes.set(a, if (a == .l2 or a == .r2) (v + 1) / 2 else v);
+        }
+        return p;
+    }
+    return null;
+}
+
+fn open_window(options: Options) error{WindowFailed}!*c.GLFWwindow {
+    if (c.glfwInit() == c.GLFW_FALSE) return error.WindowFailed;
+    _ = c.glfwWindowHint(c.GLFW_CLIENT_API, c.GLFW_NO_API);
+    _ = c.glfwWindowHint(c.GLFW_RESIZABLE, c.GLFW_TRUE);
+    if (options.quiet) {
+        _ = c.glfwWindowHint(c.GLFW_FOCUSED, c.GLFW_FALSE);
+        _ = c.glfwWindowHint(c.GLFW_FOCUS_ON_SHOW, c.GLFW_FALSE);
+    }
+
+    const w: c_int = @intCast(options.size[0]);
+    const h: c_int = @intCast(options.size[1]);
+    const window = c.glfwCreateWindow(w, h, options.title.ptr, null, null) orelse {
+        c.glfwTerminate();
+        return error.WindowFailed;
+    };
+    if (options.quiet) place_leftmost(window, w, h);
+    return window;
+}
+
+fn place_leftmost(window: *c.GLFWwindow, w: c_int, h: c_int) void {
+    var n: c_int = 0;
+    const monitors = c.glfwGetMonitors(&n) orelse return;
+    var best: ?[4]c_int = null;
+    for (monitors[0..@intCast(n)]) |m| {
+        var a: [4]c_int = undefined;
+        c.glfwGetMonitorWorkarea(m, &a[0], &a[1], &a[2], &a[3]);
+        if (best == null or a[0] < best.?[0]) best = a;
+    }
+    const a = best orelse return;
+    c.glfwSetWindowPos(window, a[0] + @divTrunc(a[2] - w, 2), a[1] + @divTrunc(a[3] - h, 2));
+}

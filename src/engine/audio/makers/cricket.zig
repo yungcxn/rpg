@@ -81,11 +81,7 @@ pub const State = struct {
                 k += skip;
                 if (st.until > 0) continue;
                 const vol: i32 = @as(i32, spec.level) * gain;
-                const shares = audio_pan.sides(pan);
-                st.gain = .{
-                    @divTrunc(vol * shares[0], audio_pan.side),
-                    @divTrunc(vol * shares[1], audio_pan.side),
-                };
+                st.gain = audio_pan.gains(vol, pan);
                 st.sounding = true;
                 st.syllable = 0;
                 st.at = 0;

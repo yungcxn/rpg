@@ -8,11 +8,11 @@ pub const verify = @import("verify.zig");
 
 pub const view = [2]f32{ 320, 180 };
 const trace_every = 60;
-const frames_per_tick_max = engine.synth.rate / sim.Game.ticks_per_second + 1;
+const frames_per_tick_max = engine.synth.rate / engine.layout.ticks_per_second + 1;
 const db_slack = 1.0;
 const silent_slack = 0.05;
 const lufs_slack = 0.5;
-const still_ticks = 3 * sim.Game.ticks_per_second;
+const still_ticks = 3 * engine.layout.ticks_per_second;
 const place_tiles = 6;
 const bless_hint = "intended? rewrite the golden files: zig build test -Dbless";
 
@@ -60,11 +60,9 @@ const Part = struct {
 
     fn hear(self: Part, game: *const sim.Game) void {
         var it = game.sounds.iterator();
-        while (it.next()) |s| {
-            if (is_ambient(s) != self.ambient) continue;
-            const clip = sim.sfx.clip(s);
-            const sounds = &game.sounds;
-            self.mixer.play(clip, sounds.gain_of(s), sounds.pan_of(s), sounds.pitch_of(s));
+        while (it.next()) |e| {
+            if (is_ambient(e.sound) != self.ambient) continue;
+            self.mixer.play(sim.sfx.clip(e.sound), e.gain, e.pan, e.pitch);
         }
         if (!self.ambient) return;
         self.mixer.set_levels(&game.beds.values);
@@ -150,7 +148,7 @@ pub fn run_into(
             hash.update(std.mem.sliceAsBytes(out));
             if (sink) |out_sink| try out_sink.pcm.writeAll(std.mem.sliceAsBytes(out));
             if (sink) |out_sink| if (out_sink.calls) |w| for (game.calls.slice()) |call| {
-                const seconds = @as(f32, @floatFromInt(game.tick)) / sim.Game.ticks_per_second;
+                const seconds = @as(f32, @floatFromInt(game.tick)) / engine.layout.ticks_per_second;
                 const what = sim.ambience.call_name(call.call);
                 try w.print("{d:.1} {s} far={d} answers={d}\n", .{
                     seconds, what, call.far, call.answers,

@@ -129,7 +129,7 @@ pub fn blip(row: *const Row, page: []const u8, i: usize) ?Blip {
     const style = style_at(page, i);
     if (style == .bold) gain *= 1.15;
     const semis = if (row.steps) |steps|
-        row.semis + steps[scramble(page[i]) & 3]
+        row.semis + steps[engine.hash.scramble(page[i]) & 3]
     else
         row.semis + lilt(row, page, w, s, i, style);
     return .{
@@ -145,7 +145,7 @@ fn lilt(row: *const Row, page: []const u8, w: Word, s: Sentence, i: usize, style
     const levels = [4]f32{ -1, -1.0 / 3.0, 1.0 / 3.0, 1 };
     const h = w.hash;
     const k: u32 = @intCast(i - w.first);
-    const step = @as(f32, @floatFromInt(scramble(h +% k) & 3)) / 3 - 0.5;
+    const step = @as(f32, @floatFromInt(engine.hash.scramble(h +% k) & 3)) / 3 - 0.5;
     const span: f32 = @floatFromInt(@max(s.end - s.start, 1));
     const pos = @as(f32, @floatFromInt(i - s.start)) / span;
     var semis = row.contour * (levels[h & 3] + 0.25 * step + 0.5 - pos);
@@ -209,13 +209,6 @@ fn style_at(page: []const u8, i: usize) text.Style {
         s = text.toggle(s, m);
     };
     return s;
-}
-
-fn scramble(v0: u32) u32 {
-    var v = v0 *% 0x9E3779B1;
-    v = (v ^ v >> 16) *% 0x7FEB352D;
-    v = (v ^ v >> 15) *% 0x846CA68B;
-    return v ^ v >> 16;
 }
 
 // playback speed for `semis` in the mixer's pitch steps, clamped to what a voice can play

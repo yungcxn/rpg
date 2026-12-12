@@ -64,12 +64,15 @@ pub fn total(n: Counts, of: []const *const engine.call.Call) u32 {
 
 pub fn render(gpa: std.mem.Allocator, where: ambience.Where, seconds: u32) ![]i16 {
     const Mixer = engine.Mixer;
-    const frames = engine.synth.rate / engine.Rng.ticks_per_second;
-    const out = try gpa.alloc(i16, seconds * engine.Rng.ticks_per_second * frames * Mixer.channels);
+    const frames = engine.synth.rate / engine.layout.ticks_per_second;
+    const out = try gpa.alloc(
+        i16,
+        seconds * engine.layout.ticks_per_second * frames * Mixer.channels,
+    );
     var m: Mixer = .{};
     m.set_beds(&beds.beds.values);
     var w = where;
-    for (0..seconds * engine.Rng.ticks_per_second) |i| {
+    for (0..seconds * engine.layout.ticks_per_second) |i| {
         w.tick = @intCast(i);
         const h = ambience.sounds(w);
         for (h.shots.slice()) |s| m.play(sfx.clip(s.sound), s.gain, s.pan, s.pitch);

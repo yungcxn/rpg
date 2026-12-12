@@ -1,0 +1,3 @@
+6.0 relic_creak far=230 answers=0
+9.6 cicada_abura far=118 answers=0
+11.7 quail far=117 answers=0

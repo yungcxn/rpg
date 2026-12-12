@@ -22,6 +22,9 @@ const Worn = @import("../cards/Worn.zig");
 const Reel = @import("../../entities/mobs/Reel.zig");
 const clouds = @import("../world/clouds.zig");
 const game_sound = @import("../sound.zig");
+
+// the tick rolls' salts, a mob or a step apart below the next
+const crackle_salt = 0x100;
 const banger_from = 6;
 const banger_until = 20;
 pub const banger_mouth_px: f32 = 10;
@@ -45,7 +48,7 @@ pub fn step(self: *Game) void {
     const h = self.hour();
     self.mobs.quiet = h < banger_from or h >= banger_until;
     self.mobs.track(me);
-    const view = @Vector(2, f32){ engine.frame.max_view[0], engine.frame.max_view[1] };
+    const view = @Vector(2, f32){ engine.layout.max_view[0], engine.layout.max_view[1] };
     self.mobs.band = .of_view(overworld.camera(me, view), view, Mobs.band_padding_px);
     var fenced: grid.Tiles.Solid = undefined;
     const solid = if (self.hedge.holding()) blk: {
@@ -220,7 +223,10 @@ fn burn(self: *Game) void {
         const c = Status.Carrier.mob(i);
         const hp = self.statuses.burn(c);
         if (self.statuses.stacks(c, .burn) == 0 or !self.mobs.alive(i)) continue;
-        if (std.hash.int(self.tick *% 16 +% @as(u32, @intCast(i))) % crackle_every == 0) {
+        if (engine.Rng.hash(
+            self.tick,
+            crackle_salt +% @as(u32, @intCast(i)),
+        ) % crackle_every == 0) {
             game_sound.play_at(self, .burn_crackle, self.mobs.middle(i)[0]);
         }
         if (self.mobs.drain(i, hp)) hits.wreck(self, i);

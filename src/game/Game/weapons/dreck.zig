@@ -5,6 +5,9 @@ const Mobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
 const Status = @import("../fight/Status.zig");
 const combat = @import("../../fight/combat.zig");
+const engine = @import("engine");
+
+const gunk_salt = 0x400;
 
 // percent a landed cut gunks the mob, by the move (the user 2026-12-08: low, never so rare it
 // bores; untuned): a stab, the backhand rip, each of the smear's two strokes; the rip out of
@@ -34,10 +37,7 @@ pub fn cut(game: *Game, i: usize, _: @Vector(2, f32), _: bool) void {
     const rolls: u32 = if (move == .rip) most else if (move == .heavy2) 2 else 1;
     var took = false;
     for (0..rolls) |k| {
-        // FIXME: one of six tick seeded rolls, each mixed its own way (here, Thunder.zig,
-        // Mobs.zig, Zaps.zig, player_sounds.zig twice): one roll(tick, salt) on the shared hash
-        // (engine Rng.zig FIXME)
-        const roll = std.hash.int(game.tick *% 2654435761 +% @as(u32, @intCast(i * 7 + k)));
+        const roll = engine.Rng.hash(game.tick, gunk_salt +% @as(u32, @intCast(i * 7 + k)));
         if (move != .rip and roll % 100 >= percent_of(move)) continue;
         took = game.statuses.inflict(i, .gunk, most, 1);
     }

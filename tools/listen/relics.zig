@@ -115,12 +115,12 @@ fn play(
                 .creak => .creak,
             };
             old.add(sound, gain, event.pan);
-            const shot = old.shots.items[0];
+            const shot = old.shots.slice()[0];
             mixer.play(sim.sfx.clip(shot.sound), shot.gain, shot.pan, shot.pitch);
         },
     }
     var pcm: [engine.Mixer.tick_frames_most * engine.Mixer.channels]i16 = undefined;
-    for (0..take_seconds.get(s) * sim.Game.ticks_per_second) |i| {
+    for (0..take_seconds.get(s) * engine.layout.ticks_per_second) |i| {
         const frames = engine.Mixer.tick_frames(i + 1);
         const o = pcm[0 .. frames * engine.Mixer.channels];
         mixer.mix(o);

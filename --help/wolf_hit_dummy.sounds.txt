@@ -1,0 +1,11 @@
+1 claw gain=255 pitch=0 pan=0
+1 heart_piece gain=255 pitch=0 pan=0
+4 thwack gain=180 pitch=-16 pan=12
+4 wolf_rip gain=255 pitch=-16 pan=12
+28 claw gain=255 pitch=0 pan=0
+31 thwack gain=180 pitch=6 pan=9
+31 wolf_rip gain=255 pitch=6 pan=9
+55 claw gain=255 pitch=0 pan=0
+58 thwack gain=180 pitch=13 pan=9
+58 wolf_rip gain=255 pitch=13 pan=9
+130 wolf_breath_out gain=255 pitch=0 pan=0

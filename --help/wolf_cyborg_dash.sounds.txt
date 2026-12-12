@@ -1,0 +1,13 @@
+1 cyborg_dash gain=180 pitch=0 pan=0
+1 cyborg_servo gain=255 pitch=0 pan=0
+27 cyborg_land gain=255 pitch=0 pan=0
+34 step_path gain=255 pitch=5 pan=0
+46 cyborg_dash gain=180 pitch=0 pan=0
+46 cyborg_servo gain=255 pitch=0 pan=0
+72 cyborg_land gain=255 pitch=0 pan=0
+79 step_path gain=255 pitch=-4 pan=0
+91 cyborg_dash gain=180 pitch=0 pan=0
+91 cyborg_servo gain=255 pitch=0 pan=0
+117 cyborg_land gain=255 pitch=0 pan=0
+124 step_path gain=255 pitch=2 pan=0
+136 step_path_b gain=140 pitch=-2 pan=0

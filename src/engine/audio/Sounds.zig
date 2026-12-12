@@ -12,9 +12,7 @@ pub fn Sounds(comptime Sound: type) type {
         pub const max = 32;
         pub const empty: Self = .{};
 
-        // FIXME: audio/ambience/Heard.zig keeps its own list of the same (sound, gain, pan, pitch)
-        // shots, copied in here entry by entry each tick: one type, Heard fills a Sounds
-        const Entry = struct {
+        pub const Entry = struct {
             sound: Sound,
             gain: u8 = Mixer.full,
             pan: i8 = 0,
@@ -24,15 +22,13 @@ pub fn Sounds(comptime Sound: type) type {
         entries: [max]Entry = undefined,
         len: u8 = 0,
 
-        // FIXME: the iterator sorts the sounds into enum order and yields only the sound, so
-        // hear() finds each again for gain_of, pan_of and pitch_of: sort the entries and yield
-        // the Entry, the three lookups go (tests keep contains)
+        /// the entries in sound enum order, so a tick plays the same whatever order fired them
         pub const Iterator = struct {
-            order: [max]Sound = undefined,
+            order: [max]Entry = undefined,
             n: u8 = 0,
             at: u8 = 0,
 
-            pub fn next(it: *Iterator) ?Sound {
+            pub fn next(it: *Iterator) ?Entry {
                 if (it.at == it.n) return null;
                 it.at += 1;
                 return it.order[it.at - 1];
@@ -60,20 +56,6 @@ pub fn Sounds(comptime Sound: type) type {
             self.entry(s).* = .{ .sound = s, .gain = gain, .pan = pan, .pitch = pitch };
         }
 
-        // FIXME: set_gain, set_pan and set_pitch have one caller each (Game's speech blip,
-        // play_at), both of which could put(): five writers where insert and put do
-        pub fn set_gain(self: *Self, s: Sound, gain: u8) void {
-            self.entry(s).gain = gain;
-        }
-
-        pub fn set_pan(self: *Self, s: Sound, pan: i8) void {
-            self.entry(s).pan = pan;
-        }
-
-        pub fn set_pitch(self: *Self, s: Sound, pitch: i8) void {
-            self.entry(s).pitch = pitch;
-        }
-
         pub fn contains(self: *const Self, s: Sound) bool {
             return self.find(s) != null;
         }
@@ -82,26 +64,24 @@ pub fn Sounds(comptime Sound: type) type {
             return self.len;
         }
 
-        pub fn gain_of(self: *const Self, s: Sound) u8 {
-            return if (self.find(s)) |i| self.entries[i].gain else Mixer.full;
+        pub fn of(self: *const Self, s: Sound) ?Entry {
+            return if (self.find(s)) |i| self.entries[i] else null;
         }
 
-        pub fn pan_of(self: *const Self, s: Sound) i8 {
-            return if (self.find(s)) |i| self.entries[i].pan else 0;
-        }
-
-        pub fn pitch_of(self: *const Self, s: Sound) i8 {
-            return if (self.find(s)) |i| self.entries[i].pitch else 0;
+        pub fn slice(self: *const Self) []const Entry {
+            return self.entries[0..self.len];
         }
 
         pub fn iterator(self: *const Self) Iterator {
             var it: Iterator = .{ .n = self.len };
             for (self.entries[0..self.len], 0..) |e, i| {
                 var j = i;
-                while (j > 0 and @backingInt(it.order[j - 1]) > @backingInt(e.sound)) : (j -= 1) {
+                while (j > 0 and @backingInt(
+                    it.order[j - 1].sound,
+                ) > @backingInt(e.sound)) : (j -= 1) {
                     it.order[j] = it.order[j - 1];
                 }
-                it.order[j] = e.sound;
+                it.order[j] = e;
             }
             return it;
         }

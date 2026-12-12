@@ -421,9 +421,10 @@
         {
           "id": "cx-code-engine",
           "title": "src/engine FIXMEs (~40, Renderer 26)",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "with the rng hash: dreck.zig and the five other tick rolls (its FIXME)"
+            "built: every src/engine FIXME; full gate before work done",
+            "rolls unified (q and a 2026-12-12): 15 sim goldens reblessed, sound lines only"
           ]
         },
         {
@@ -446,7 +447,10 @@
         {
           "id": "cx-code-agent-tools",
           "title": "agent/tools FIXMEs outside px (~35): work.zig + work/ split, hook, gate, ctl, perf, debt",
-          "state": "ready"
+          "state": "ready",
+          "notes": [
+            "ctl --float hangs in glfwCreateWindow while a stale rpg-test window lives"
+          ]
         },
         {
           "id": "cx-engine-particles",

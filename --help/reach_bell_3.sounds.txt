@@ -1,0 +1,8 @@
+3 reach_hook gain=255 pitch=0 pan=0
+17 reach_bell_3 gain=255 pitch=-12 pan=22
+27 reach_hop gain=255 pitch=0 pan=0
+38 step gain=255 pitch=4 pan=0
+38 reach_land gain=255 pitch=0 pan=0
+96 crab_skitter gain=255 pitch=0 pan=29
+102 crab_skitter_b gain=255 pitch=0 pan=26
+108 mob_whine gain=255 pitch=0 pan=23

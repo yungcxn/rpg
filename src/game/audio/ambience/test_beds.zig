@@ -40,7 +40,7 @@ test "crickets: faster when warm, near ones hush for a moving player, all after 
     var woods = still;
     woods.near = probe.near_to(.forest, 1);
     var snaps: u32 = 0;
-    for (0..30 * 60 * engine.Rng.ticks_per_second) |i| {
+    for (0..30 * 60 * engine.layout.ticks_per_second) |i| {
         woods.tick = @intCast(i);
         const h = ambience.sounds(woods);
         const snap = for (h.calls.slice()) |e| {
@@ -64,7 +64,7 @@ test "trunks creak only in the gusts, bubbles only close to the water" {
         .at = .{ 300, 200 },
     };
     var creaks: u32 = 0;
-    for (0..30 * 60 * engine.Rng.ticks_per_second) |i| {
+    for (0..30 * 60 * engine.layout.ticks_per_second) |i| {
         w.tick = @intCast(i);
         for (ambience.sounds(w).calls.slice()) |e| if (e.call == &calls.trunk) {
             creaks += 1;
@@ -72,7 +72,7 @@ test "trunks creak only in the gusts, bubbles only close to the water" {
         };
     }
     try t.expect(creaks >= 10 and creaks <= 40);
-    const ten = 10 * 60 * engine.Rng.ticks_per_second;
+    const ten = 10 * 60 * engine.layout.ticks_per_second;
     const shore = probe.called(
         0,
         ten,
@@ -116,7 +116,7 @@ test "beds: air always, swelling with the gusts; the rest by place, night and ra
     const t = std.testing;
     var lo: u8 = 255;
     var hi: u8 = 0;
-    for (0..60 * engine.Rng.ticks_per_second) |i| {
+    for (0..60 * engine.layout.ticks_per_second) |i| {
         const h = ambience.sounds(.{ .tick = @intCast(i), .hour = 12, .at = .{ 400, 300 } });
         try t.expect(probe.bed_gain(h, .air) > 0);
         lo = @min(lo, h.beds.get(.air).drive);
@@ -159,7 +159,7 @@ test "the room follows the place: long by the relics, short and damped in the fo
 
 test "weather: rain hushes the birds and hisses, storms thunder, fog muffles" {
     const t = std.testing;
-    const minute = 60 * engine.Rng.ticks_per_second;
+    const minute = 60 * engine.layout.ticks_per_second;
     const noon: ambience.Where = .{ .tick = 0, .hour = 12, .at = .{ 0, 0 } };
     var wet = noon;
     wet.weather = .{ .kind = .rain, .strength = 1 };
@@ -196,7 +196,7 @@ test "the wind's beds follow the one wind: the whistle only in strong gusts, mor
     var whistles = [2]u32{ 0, 0 };
     for ([_]ambience.Where{ calm, windy }, &whistles) |w0, *n| {
         var w = w0;
-        for (0..10 * 60 * engine.Rng.ticks_per_second) |i| {
+        for (0..10 * 60 * engine.layout.ticks_per_second) |i| {
             w.tick = @intCast(i);
             const h = ambience.sounds(w);
             const blow = @abs(engine.wind.blow(w.tick, w.at[0], w.at[1], w.weather.gusts()));
@@ -225,7 +225,7 @@ test "leaves rustle only near crowns, never in still air, swelling the tick a cr
     still.crowns = .{ .around = 1 };
     var bare = still;
     bare.crowns = .{};
-    for (0..10 * 60 * engine.Rng.ticks_per_second) |i| {
+    for (0..10 * 60 * engine.layout.ticks_per_second) |i| {
         still.tick = @intCast(i);
         bare.tick = still.tick;
         try t.expectEqual(@as(u8, 0), probe.bed_gain(ambience.sounds(bare), .rustle));
@@ -241,7 +241,7 @@ test "leaves rustle only near crowns, never in still air, swelling the tick a cr
         w.at = .{ tile[0] * 16, tile[1] * 16 };
         w.weather = .{ .kind = .windy, .strength = windy };
         var shed: u32 = 0;
-        for (0..60 * engine.Rng.ticks_per_second) |i| {
+        for (0..60 * engine.layout.ticks_per_second) |i| {
             w.tick = @intCast(i);
             p.seed(w.tick);
             p.step();

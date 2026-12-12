@@ -1,0 +1,2 @@
+1 leo_jab gain=255 pitch=0 pan=0
+31 leo_jab gain=255 pitch=0 pan=0

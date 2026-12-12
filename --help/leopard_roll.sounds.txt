@@ -1,0 +1,16 @@
+1 leo_bound gain=255 pitch=0 pan=0
+9 leo_thump gain=255 pitch=0 pan=0
+14 leo_bound gain=255 pitch=0 pan=0
+27 step_b gain=143 pitch=-10 pan=0
+27 leo_pad gain=255 pitch=-2 pan=0
+42 step_b gain=143 pitch=-12 pan=0
+42 leo_pad gain=255 pitch=-4 pan=0
+54 leo_bound gain=255 pitch=0 pan=0
+62 leo_thump gain=255 pitch=0 pan=0
+67 leo_bound gain=255 pitch=0 pan=0
+80 step_b gain=143 pitch=-19 pan=0
+80 leo_pad gain=255 pitch=-11 pan=0
+95 step_b gain=143 pitch=-10 pan=0
+95 leo_pad gain=255 pitch=-2 pan=0
+104 step gain=78 pitch=-13 pan=0
+104 leo_pad gain=140 pitch=1 pan=0

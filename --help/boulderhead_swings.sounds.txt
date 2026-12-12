@@ -1,0 +1,6 @@
+3 boulderhead_swing gain=255 pitch=0 pan=0
+33 boulderhead_back gain=255 pitch=0 pan=0
+103 boulderhead_crush gain=255 pitch=0 pan=0
+125 boulderhead_crush_land gain=255 pitch=0 pan=16
+143 boulderhead_spin gain=255 pitch=0 pan=0
+213 tired gain=255 pitch=0 pan=0

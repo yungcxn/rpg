@@ -9,11 +9,11 @@ const normals = @import("normals.zig");
 const sun = @import("sun.zig");
 const push = @import("push.zig");
 
-const surface = @extern(*addrspace(.constant) fetch.ImageF, .{
+const surface = @extern(*addrspace(.constant) fetch.Image(f32), .{
     .name = "surface",
     .decoration = .{ .descriptor = .{ .set = 0, .binding = layout.binding_gbuf } },
 });
-const shadow_map = @extern(*addrspace(.constant) fetch.ImageF, .{
+const shadow_map = @extern(*addrspace(.constant) fetch.Image(f32), .{
     .name = "shadow_map",
     .decoration = .{ .descriptor = .{ .set = 0, .binding = layout.binding_shadow_map } },
 });
@@ -39,7 +39,6 @@ const sun_facing_min = 0.2;
 const cloud_cell = 96.0;
 const cloud_drift: @Vector(2, f32) = .{ 7.0, 2.5 };
 const cloud_cover = 0.66;
-const ticks_per_second = 60.0;
 // light band edges on the ground get a 2x2 ordered dither of this size
 const band_dither = 0.05;
 const lit_extra_min = 0.02;
@@ -66,10 +65,6 @@ fn height_of(texel: @Vector(4, f32)) u32 {
     return gbuf.get("height", gbuf.bits_of(texel));
 }
 
-// FIXME: perf, measure first: up to shadow_len gbuf fetches per light per screen pixel (32
-// lights: 384), redone for each of the scale^2 screen pixels of one art pixel (36 at 1080p).
-// Time the light pass (gpu_ms) at 1440p with many lights; if it shows, cull lights per screen
-// tile or march once per art pixel
 // is a taller surface between this art pixel and the light, within shadow_len art pixels
 fn shadowed(from: @Vector(2, f32), dx: f32, dy: f32, dist: f32, own_height: u32) bool {
     const steps: u32 = @intFromFloat(@min(dist, shadow_len));
@@ -89,7 +84,7 @@ fn shadowed(from: @Vector(2, f32), dx: f32, dy: f32, dist: f32, own_height: u32)
         const sy = push.pc.viewport_y + (wy - push.pc.cam[1]) * push.pc.scale;
         if (sx < push.pc.viewport_x or sy < push.pc.viewport_y or sx >= right or sy >=
             bottom) return false;
-        const t = fetch.texel_f(surface, .{ @intFromFloat(sx), @intFromFloat(sy) });
+        const t = fetch.texel(f32, surface, .{ @intFromFloat(sx), @intFromFloat(sy) });
         if (height_of(t) > own_height) return true;
     }
     return false;
@@ -131,7 +126,7 @@ fn sun_tap(x: f32, y: f32, lift: f32, feet: f32) @Vector(2, f32) {
     const tx = @floor(x - o[0]);
     const ty = @floor(y - o[1]);
     if (tx < 0 or ty < 0 or tx >= layout.shadow_w or ty >= layout.shadow_h) return .{ 0, 0 };
-    const t = fetch.texel_f(shadow_map, .{ @intFromFloat(tx), @intFromFloat(ty) });
+    const t = fetch.texel(f32, shadow_map, .{ @intFromFloat(tx), @intFromFloat(ty) });
     const hit: f32 = if (sun.shadowed(t[0], lift, feet)) 1.0 else 0.0;
     return .{ hit, sun.near_height(t[1]) };
 }
@@ -165,8 +160,8 @@ fn noise(x: f32, y: f32) f32 {
 
 // 1 under open sky, 0 under a cloud, stepped per art pixel
 fn cloud_open(p: @Vector(2, f32)) f32 {
-    if (push.pc.flags & layout.flag_no_clouds != 0) return 1.0;
-    const t = @as(f32, @floatFromInt(push.pc.time)) / ticks_per_second;
+    if (layout.get(layout.Flags, "no_clouds", push.pc.flags) != 0) return 1.0;
+    const t = @as(f32, @floatFromInt(push.pc.time)) / layout.ticks_per_second;
     const x = (p[0] - cloud_drift[0] * t) / cloud_cell;
     const y = (p[1] - cloud_drift[1] * t) / cloud_cell;
     const n = noise(x, y) * 0.65 + noise(x * 2.3 + 17.0, y * 2.3 + 5.0) * 0.35;
@@ -176,12 +171,15 @@ fn cloud_open(p: @Vector(2, f32)) f32 {
 fn sun_light(p: @Vector(2, f32), n: [3]f32, lift: f32, ground: bool) f32 {
     if (push.pc.sun == 0) return 0.0;
     if (cloud_open(p) == 0) return 0.0;
-    var open = if (push.pc.flags & layout.flag_no_shadows == 0) sun_open(p, lift) else 1.0;
+    var open = if (layout.get(layout.Flags, "no_shadows", push.pc.flags) == 0) sun_open(
+        p,
+        lift,
+    ) else 1.0;
     // the ground's penumbra stipples (4x4 ordered), standing sprites take the fraction
     if (ground) open = if (open > bayer4_at(p)) 1.0 else 0.0;
     if (open == 0) return 0.0;
     const lambert = sun.facing(n, push.pc.sun_shadow);
-    const facing = if (push.pc.flags & layout.flag_no_normals != 0)
+    const facing = if (layout.get(layout.Flags, "no_normals", push.pc.flags) != 0)
         1.0
     else
         std.math.clamp(lambert, sun_facing_min, 1.0);
@@ -213,12 +211,12 @@ fn light_at(p: @Vector(2, f32), normal: u32, height: u32, lift: f32, ground: boo
         const len = @sqrt(dx * dx + dy * dy + up * up);
         const lz = up / len;
         const lambert = (n[0] * dx / len + n[1] * dy / len + n[2] * lz) / lz;
-        const facing = if (push.pc.flags & layout.flag_no_normals != 0)
+        const facing = if (layout.get(layout.Flags, "no_normals", push.pc.flags) != 0)
             1.0
         else
             std.math.clamp(lambert, facing_min, facing_max);
         const dist = @sqrt(dx * dx + dy * dy);
-        const casts = push.pc.flags & layout.flag_no_shadows == 0 and dist > 1.0;
+        const casts = layout.get(layout.Flags, "no_shadows", push.pc.flags) == 0 and dist > 1.0;
         const shade: f32 = if (casts and shadowed(p, dx, dy, dist, height)) shadow_keep else 1.0;
         level += l.luma * (fall * facing * shade);
     }
@@ -240,26 +238,24 @@ fn bayer4_at(p: @Vector(2, f32)) f32 {
     return (@as(f32, @floatFromInt(v)) + 0.5) / 16.0;
 }
 
-// FIXME: tinted and warm_of each unpack a Remap by hand (lo/hi word, 4 bit shift), the inverse
-// of layout.Remap.of: a Remap.get(index) beside it serves both
 fn tinted(tint: u32, index: u32) u32 {
-    const map = lights.remaps.tints[tint];
-    const c = if (index < 8) map.lo else map.hi;
-    return c >> @intCast(index % 8 * 4) & 15;
+    return lights.remaps.tints[tint].get(index);
 }
 
 fn warm_of(index: u32) u32 {
-    const w = if (index < 8) lights.remaps.warm.lo else lights.remaps.warm.hi;
-    return w >> @intCast(index % 8 * 4) & 15;
+    return lights.remaps.warm.get(index);
 }
 
-// FIXME: the bayer2 comment below sits above fogged, and fogged's constants below the fn:
-// each comment and constant beside its fn
-// -1.5..1.5 in quarters by art pixel parity, so band edges stipple on the ground
+// radius (share of the half view) that stays clearest, haze share there and at the edges
+const fog_clear = 0.15;
+const fog_near = 0.08;
+const fog_far = 0.55;
+const haze_index = 15;
+
 // fog: dithered haze pixels in the haze color (the lightest one, at the light level of the
 // pixel), few around the player and more toward the edges of the view, so the far view fades
 fn fogged(index: u32, steps: i32, p: @Vector(2, f32), fc: @Vector(4, f32)) u32 {
-    const level: f32 = @floatFromInt(push.pc.flags >> layout.fog_shift & layout.fog_levels);
+    const level: f32 = @floatFromInt(layout.get(layout.Flags, "fog", push.pc.flags));
     if (level == 0) return index;
     const fog = level / layout.fog_levels;
     const half = push.pc.view * @as(@Vector(2, f32), @splat(push.pc.scale * 0.5));
@@ -270,12 +266,8 @@ fn fogged(index: u32, steps: i32, p: @Vector(2, f32), fc: @Vector(4, f32)) u32 {
     if (bayer4_at(p) >= haze) return index;
     return ramp(haze_index, steps);
 }
-// radius (share of the half view) that stays clearest, haze share there and at the edges
-const fog_clear = 0.15;
-const fog_near = 0.08;
-const fog_far = 0.55;
-const haze_index = 15;
 
+// -1.5..1.5 in quarters by art pixel parity, so band edges stipple on the ground
 fn bayer2(p: @Vector(2, f32)) f32 {
     const x = @mod(@floor(p[0]), 2.0);
     const y = @mod(@floor(p[1]), 2.0);
@@ -312,9 +304,9 @@ fn ramp(index: u32, steps: i32) u32 {
 export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const fc = spv.frag_coord;
     const px: @Vector(2, i32) = .{ @intFromFloat(fc[0]), @intFromFloat(fc[1]) };
-    const g = fetch.texel_f(surface, px);
+    const g = fetch.texel(f32, surface, px);
 
-    var color = push.pc.palette[push.pc.flags >> layout.clear_shift & 15];
+    var color = push.pc.palette[layout.get(layout.Flags, "clear", push.pc.flags)];
     const bits = gbuf.bits_of(g);
     const drawn = gbuf.get("index", bits);
     const index = tinted(gbuf.tint_of(g), drawn);
@@ -340,7 +332,7 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
             color = push.pc.palette[lit];
         }
     }
-    if (push.pc.flags & layout.flag_impact != 0) {
+    if (layout.get(layout.Flags, "impact", push.pc.flags) != 0) {
         const bright = layout.luma_of(color) > impact_split;
         color = push.pc.palette[if (bright) impact_light else impact_dark];
     }

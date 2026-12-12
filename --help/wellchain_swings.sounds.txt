@@ -1,0 +1,11 @@
+3 wellchain_lash gain=255 pitch=0 pan=0
+17 wellchain_back gain=255 pitch=0 pan=0
+29 wellchain_lash gain=255 pitch=0 pan=0
+44 wellchain_whirl gain=255 pitch=0 pan=0
+56 wellchain_whirl gain=255 pitch=0 pan=0
+68 wellchain_whirl gain=255 pitch=0 pan=0
+80 wellchain_whirl gain=255 pitch=0 pan=0
+128 wellchain_cast gain=255 pitch=0 pan=0
+178 wellchain_lash gain=255 pitch=0 pan=0
+248 wellchain_slam gain=255 pitch=0 pan=0
+248 wellchain_slam_land gain=255 pitch=0 pan=35

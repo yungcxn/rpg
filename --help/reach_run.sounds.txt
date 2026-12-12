@@ -1,0 +1,9 @@
+3 reach_jab gain=255 pitch=0 pan=0
+16 reach_level gain=255 pitch=0 pan=0
+17 grazer_lost gain=255 pitch=0 pan=18
+17 reach_shove gain=255 pitch=-12 pan=17
+21 step gain=255 pitch=-3 pan=0
+36 step_b gain=255 pitch=-5 pan=0
+51 step gain=255 pitch=4 pan=0
+66 step_b gain=255 pitch=1 pan=0
+70 reach_thrust gain=255 pitch=0 pan=0

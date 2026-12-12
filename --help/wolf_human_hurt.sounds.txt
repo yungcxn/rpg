@@ -1,0 +1,9 @@
+2 hurt gain=255 pitch=0 pan=0
+19 step gain=255 pitch=5 pan=0
+43 step_b gain=255 pitch=3 pan=0
+63 hurt gain=255 pitch=0 pan=0
+64 step gain=140 pitch=-3 pan=0
+80 step gain=255 pitch=-5 pan=0
+104 step_b gain=255 pitch=1 pan=0
+128 step gain=255 pitch=2 pan=0
+151 step_b gain=140 pitch=-5 pan=0
