@@ -4,6 +4,8 @@
 const std = @import("std");
 const png = @import("png");
 const Ctx = @import("Ctx.zig");
+const Command = @import("Command.zig");
+const Strip = @import("Strip.zig");
 const args = @import("args.zig");
 const shell = @import("../shell.zig");
 const image = @import("image");
@@ -14,11 +16,7 @@ pub const reference_dir = "agent/reference/";
 pub const ref_shift = 2;
 const min_blob = 30;
 
-pub const Rect = struct { x: u32, y: u32, w: u32, h: u32 };
-
-// FIXME: Frame (rgba packed into u32) is one more image type beside png.Rgba and Grid, crop is a
-// copy of the art tools' region cut, median of perf.zig's, and blobs is a flood fill like
-// tools/art/grade.zig clusters and raster/structure.zig islands: one of each the tools share
+// a frame's rgba packed into one u32 a px (0 clear): any png, compared px by px
 pub const Frame = struct {
     w: u32,
     h: u32,
@@ -35,7 +33,7 @@ pub const Stats = struct { min: u32, median: u32, max: u32, mean: u32 };
 pub const Ref = struct {
     name: []const u8,
     sheet: []const u8,
-    rect: Rect,
+    rect: art.Rect,
     frames: u32,
     median: u32,
 };
@@ -51,79 +49,77 @@ pub fn whole_frame(gpa: std.mem.Allocator, img: png.Rgba) !Frame {
     return .{ .w = img.w, .h = img.h, .px = px };
 }
 
-pub fn crop(gpa: std.mem.Allocator, img: png.Rgba, r: Rect) !png.Rgba {
+pub fn crop(gpa: std.mem.Allocator, img: png.Rgba, r: art.Rect) !png.Rgba {
     if (r.x + r.w > img.w or r.y + r.h > img.h) return error.OutsideSheet;
-    const out: png.Rgba = .{ .w = r.w, .h = r.h, .px = try gpa.alloc(u8, r.w * r.h * 4) };
+    const out: png.Rgba = .{
+        .w = @intCast(r.w),
+        .h = @intCast(r.h),
+        .px = try gpa.alloc(u8, r.w * r.h * 4),
+    };
     for (0..r.h) |y| for (0..r.w) |x| {
         out.at(x, y).* = img.at(r.x + x, r.y + y).*;
     };
     return out;
 }
 
-pub fn grid_frames(gpa: std.mem.Allocator, img: png.Rgba, cw: u32, ch: u32) ![]Frame {
-    if (cw == 0 or ch == 0 or img.w < cw or img.h < ch) return error.Cell;
-    const per_row = img.w / cw;
-    const out = try gpa.alloc(Frame, per_row * (img.h / ch));
+pub fn strip_frames(gpa: std.mem.Allocator, strip: Strip) ![]Frame {
+    const out = try gpa.alloc(Frame, strip.frames());
     for (out, 0..) |*f, k| {
-        f.* = .{ .w = cw, .h = ch, .px = try gpa.alloc(u32, cw * ch) };
-        const x0 = (k % per_row) * cw;
-        const y0 = (k / per_row) * ch;
-        for (0..ch) |y| for (0..cw) |x| {
-            f.px[y * cw + x] = pack(img.at(x0 + x, y0 + y));
+        f.* = .{ .w = strip.cw, .h = strip.ch, .px = try gpa.alloc(u32, strip.cw * strip.ch) };
+        for (0..strip.ch) |y| for (0..strip.cw) |x| {
+            const px = strip.px(@intCast(k), @intCast(x), @intCast(y));
+            f.px[y * strip.cw + x] = pack(&px);
         };
     }
     return out;
 }
 
-pub const Blob = struct { box: Rect, px: usize };
+pub const Blob = struct { box: art.Rect, px: usize };
 
 // The sheet's background is the corner px (a gif without a transparent index) or alpha 0.
-pub fn blobs(gpa: std.mem.Allocator, img: png.Rgba, rect: Rect) ![]Blob {
+pub fn blobs(gpa: std.mem.Allocator, img: png.Rgba, rect: art.Rect) ![]Blob {
     if (rect.x + rect.w > img.w or rect.y + rect.h > img.h) return error.OutsideSheet;
-    const bg = pack(img.at(0, 0));
-    const seen = try gpa.alloc(bool, rect.w * rect.h);
-    @memset(seen, false);
-    var stack: std.ArrayList([2]u32) = .empty;
-    var out: std.ArrayList(Blob) = .empty;
-    for (0..rect.h) |ry| for (0..rect.w) |rx| {
-        if (seen[ry * rect.w + rx] or pack(img.at(rect.x + rx, rect.y + ry)) == bg) continue;
-        seen[ry * rect.w + rx] = true;
-        stack.clearRetainingCapacity();
-        try stack.append(gpa, .{ @intCast(rx), @intCast(ry) });
-        var lo: [2]u32 = .{ @intCast(rx), @intCast(ry) };
-        var hi = lo;
-        var n: usize = 0;
-        while (stack.pop()) |p| {
-            n += 1;
-            lo = .{ @min(lo[0], p[0]), @min(lo[1], p[1]) };
-            hi = .{ @max(hi[0], p[0]), @max(hi[1], p[1]) };
-            var dy: i32 = -1;
-            while (dy <= 1) : (dy += 1) {
-                var dx: i32 = -1;
-                while (dx <= 1) : (dx += 1) {
-                    const qx = @as(i32, @intCast(p[0])) + dx;
-                    const qy = @as(i32, @intCast(p[1])) + dy;
-                    if (qx < 0 or qy < 0 or qx >= rect.w or qy >= rect.h) continue;
-                    const qi = @as(usize, @intCast(qy)) * rect.w + @as(usize, @intCast(qx));
-                    if (seen[qi]) continue;
-                    const color = pack(img.at(rect.x + @as(u32, @intCast(qx)), rect.y +
-                        @as(u32, @intCast(qy))));
-                    if (color == bg) continue;
-                    seen[qi] = true;
-                    try stack.append(gpa, .{ @intCast(qx), @intCast(qy) });
-                }
-            }
-        }
-        if (n > min_blob) try out.append(gpa, .{ .box = .{
-            .x = rect.x + lo[0],
-            .y = rect.y + lo[1],
-            .w = hi[0] - lo[0] + 1,
-            .h = hi[1] - lo[1] + 1,
-        }, .px = n });
+    const drawn: Drawn = .{
+        .img = img,
+        .rect = rect,
+        .bg = pack(img.at(0, 0)),
+        .seen = try gpa.alloc(bool, rect.w * rect.h),
     };
+    @memset(drawn.seen, false);
+    var queue: std.ArrayList(usize) = .empty;
+    var out: std.ArrayList(Blob) = .empty;
+    for (0..rect.w * rect.h) |start| {
+        if (!drawn.joins(start)) continue;
+        queue.clearRetainingCapacity();
+        try queue.append(gpa, start);
+        const box = try art.flood.spread(gpa, &queue, rect.w, rect.h, .eight, drawn);
+        if (queue.items.len > min_blob) try out.append(gpa, .{ .box = .{
+            .x = rect.x + @as(u32, @intCast(box[0])),
+            .y = rect.y + @as(u32, @intCast(box[1])),
+            .w = @intCast(box[2] - box[0] + 1),
+            .h = @intCast(box[3] - box[1] + 1),
+        }, .px = queue.items.len });
+    }
     std.mem.sort(Blob, out.items, {}, blob_before);
     return out.items;
 }
+
+// a px of the rect off the background colour not yet in a blob
+const Drawn = struct {
+    img: png.Rgba,
+    rect: art.Rect,
+    bg: u32,
+    seen: []bool,
+
+    pub fn joins(self: Drawn, at: usize) bool {
+        if (self.seen[at]) return false;
+        const x: u32 = @intCast(at % self.rect.w);
+        const y: u32 = @intCast(at / self.rect.w);
+        if (pack(self.img.at(self.rect.x + x, self.rect.y + y)) == self.bg) return false;
+        self.seen[at] = true;
+        return true;
+    }
+};
 
 fn blob_before(_: void, a: Blob, b: Blob) bool {
     const ra = (a.box.y + a.box.h) / 8;
@@ -133,14 +129,14 @@ fn blob_before(_: void, a: Blob, b: Blob) bool {
 }
 
 // The first n blobs of the rect as frames, each pasted bottom centre into one common cell.
-pub fn blob_frames(gpa: std.mem.Allocator, img: png.Rgba, rect: Rect, n: u32) ![]Frame {
+pub fn blob_frames(gpa: std.mem.Allocator, img: png.Rgba, rect: art.Rect, n: u32) ![]Frame {
     const found = try blobs(gpa, img, rect);
     if (found.len < n or n == 0) return error.Frames;
     var cw: u32 = 0;
     var ch: u32 = 0;
     for (found[0..n]) |b| {
-        cw = @max(cw, b.box.w);
-        ch = @max(ch, b.box.h);
+        cw = @max(cw, @as(u32, @intCast(b.box.w)));
+        ch = @max(ch, @as(u32, @intCast(b.box.h)));
     }
     cw += 2 * ref_shift;
     ch += 2 * ref_shift;
@@ -370,7 +366,7 @@ test "distinct: held frames and a last frame equal to the first are one pose" {
 
 const Mode = enum { strip, region, blobs, refs };
 
-fn rect_of(text: []const u8) !Rect {
+fn rect_of(text: []const u8) !art.Rect {
     const v = try args.comma_rect(u32, text);
     return .{ .x = v[0], .y = v[1], .w = v[2], .h = v[3] };
 }
@@ -378,7 +374,7 @@ fn rect_of(text: []const u8) !Rect {
 pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     var files: std.ArrayList([]const u8) = .empty;
     var cell: ?[]const u8 = null;
-    var rect: ?Rect = null;
+    var rect: ?art.Rect = null;
     var count: u32 = 0;
     var shift: u32 = ref_shift;
     var list_blobs = false;
@@ -438,7 +434,8 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
         const cw, const ch = try shell.size(u32, c);
         var img = try image.file.read(ctx.io, ctx.arena, files.items[0]);
         if (rect) |r| img = try crop(ctx.arena, img, r);
-        frames = try grid_frames(ctx.arena, img, cw, ch);
+        if (cw == 0 or ch == 0 or img.w < cw or img.h < ch) return error.Cell;
+        frames = try strip_frames(ctx.arena, .{ .img = img, .cw = cw, .ch = ch });
     } else {
         const list = try ctx.arena.alloc(Frame, files.items.len);
         for (list, files.items) |*f, p| f.* = try whole_frame(
@@ -481,3 +478,17 @@ fn print_refs(ctx: *Ctx, out: *std.Io.Writer, refs: []const Ref, bar: u32) !void
         std.process.exit(1);
     }
 }
+
+pub const commands = [_]Command{
+    .{
+        .name = "churn",
+        .args = "<strip --cell WxH | frame.png... | sheet --rect x,y,w,h --frames N | --refs>",
+        .help =
+        \\changed px per frame step of a cycle (closed; colour or cover differs), min, median, max;
+        \\pass or over (exit 1) against the median of the reference cycles in
+        \\agent/tools/px/churn-refs.txt; --rect cuts the first N blobs of a sheet region (png or
+        \\gif) as aligned frames, --blobs lists them, --refs re-measures the manifest
+        ,
+        .run = command,
+    },
+};

@@ -2,6 +2,7 @@
 
 // src/game/art/menu/card_rows.zig says where the parts sit
 const std = @import("std");
+const menu_atlas = @import("menu_atlas");
 const png = @import("png");
 const card = @import("cards/card.zig");
 const folio = @import("cards/folio.zig");
@@ -9,8 +10,6 @@ const art = @import("art");
 const image = @import("image");
 const cards = @import("cards");
 const card_rows = @import("card_rows");
-
-const atlas_w = 960;
 
 const Atlas = struct {
     img: png.Rgba,
@@ -27,12 +26,12 @@ const Atlas = struct {
 /// the drawn menu atlas (its rows above the cards) with the card rows drawn under them
 pub fn draw(arena: std.mem.Allocator, drawn: png.Rgba) !png.Rgba {
     const tile = art.Grid.tile_px;
-    if (drawn.w != atlas_w or drawn.h != card_rows.first_ty * tile) return error.BadAtlas;
+    if (drawn.w != menu_atlas.w or drawn.h != card_rows.first_ty * tile) return error.BadAtlas;
     const total_h = (card_rows.first_ty + card_rows.rows) * tile;
-    const px = try arena.alloc(u8, atlas_w * total_h * 4);
+    const px = try arena.alloc(u8, menu_atlas.w * total_h * 4);
     @memset(px, 0);
     @memcpy(px[0..drawn.px.len], drawn.px);
-    const atlas: Atlas = .{ .img = .{ .w = atlas_w, .h = total_h, .px = px } };
+    const atlas: Atlas = .{ .img = .{ .w = menu_atlas.w, .h = total_h, .px = px } };
 
     atlas.set(try folio.draw(arena), card_rows.folio);
     const back = try card.back(arena);

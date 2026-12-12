@@ -1,13 +1,10 @@
 //! px kitframes: renders the r_<name>.txt kit frames px page reads from the blender kits
-// names: vampire (plain kits), vampire_cold, vampire_dusk, werewolf_1..3 (default: all); one
-// blender at a time. out: agent/reference/kitframes/ (gitignored with agent/reference/*), then
-// px page agent/reference/kitframes <out dir> [strip ...]; the cyborg's kit frames are not
-// made here.
-// FIXME: a forms recipe (vampire and werewolf shots, faces, jaw numbers) kept as tool code while
-// the cyborg's kit frames are made elsewhere and px/forms/ holds the forms' strips: one forms
-// place for both kit frame paths, its shots as data
+// names: vampire (plain kits), vampire_cold, vampire_dusk, wolf_1..3, cyborg (default: all);
+// one blender at a time. out: agent/reference/kitframes/ (gitignored with agent/reference/*),
+// then px page agent/reference/kitframes <out dir> [strip ...]
 const std = @import("std");
 const Ctx = @import("Ctx.zig");
+const Command = @import("Command.zig");
 const shot = @import("shot.zig");
 
 pub const out_dir = "agent/reference/kitframes";
@@ -41,6 +38,17 @@ const jobs = [_]Job{
     wolf_job(1),
     wolf_job(2),
     wolf_job(3),
+    .{ .name = "cyborg", .script = "cyborg/kits.py", .shots = &cyborg_shots },
+};
+
+const cyborg_shots = blk: {
+    const moves = [_][]const u8{
+        "ram",   "hover", "rail",     "saber",      "cannon",
+        "punch", "brace", "sab_chop", "sab_thrust", "sab_idle",
+    };
+    var shots: [moves.len]Shot = undefined;
+    for (&shots, moves) |*s, move| s.* = .{ .shot = "kit_" ++ move, .file = move, .options = "" };
+    break :blk shots;
 };
 
 fn look_job(comptime look: []const u8) Job {
@@ -58,16 +66,16 @@ fn look_job(comptime look: []const u8) Job {
 
 fn wolf_job(comptime lv: usize) Job {
     const n = std.fmt.comptimePrint("{d}", .{lv});
-    const wolf_face = "agent/workfiles/art/werewolf/face_" ++ n ++ ".txt ";
+    const wolf_face = "agent/workfiles/art/wolf/face_" ++ n ++ ".txt ";
     const paste = "cell 32 48 paste face " ++ wolf_face ++ wolf_jaw;
     return .{
-        .name = "werewolf_" ++ n,
+        .name = "wolf_" ++ n,
         .script = "wolf/kits.py",
         .env_key = "KITS_LV",
         .env_value = n,
         .shots = &.{
-            .{ .shot = "wolf_idle_right", .file = "werewolf_" ++ n ++ "_idle", .options = paste },
-            .{ .shot = "wolf_claws_right", .file = "werewolf_" ++ n ++ "_claws", .options = paste },
+            .{ .shot = "wolf_idle_right", .file = "wolf_" ++ n ++ "_idle", .options = paste },
+            .{ .shot = "wolf_claws_right", .file = "wolf_" ++ n ++ "_claws", .options = paste },
         },
     };
 }
@@ -119,3 +127,15 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, names: []const []const u8) !void 
         }
     }
 }
+
+pub const commands = [_]Command{
+    .{
+        .name = "kitframes",
+        .args = "[name ...]",
+        .help =
+        \\the forms' blender kits rendered to agent/reference/kitframes/r_<name>.txt for px page:
+        \\vampire, vampire_cold, vampire_dusk, wolf_1..3, cyborg (default: all)
+        ,
+        .run = command,
+    },
+};

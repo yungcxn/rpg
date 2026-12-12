@@ -1,2 +1,0 @@
-FIXME: palette colours are written as glyph letters ('g', 'l', 'W' in forms/): palette.Color
-names everywhere, letters only where a grid is printed (cx-px-canvas)

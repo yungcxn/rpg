@@ -1,8 +1,10 @@
-//! the werewolf form's strip frames
+//! the wolf form's strip frames
 
 const std = @import("std");
+const palette = @import("palette");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
+const Strip = @import("Strip.zig");
 const fx = @import("fx.zig");
 const Rig = @import("Rig.zig");
 
@@ -17,17 +19,23 @@ const dummy_x: f64 = 41;
 const cut: f64 = 16;
 
 const Look = struct {
-    lanes: []const u8,
-    slash: u8,
-    glow: u8 = '.',
-    core: u8 = '.',
-    wisp: []const u8 = "",
+    lanes: []const palette.Color,
+    slash: palette.Color,
+    glow: ?palette.Color = null,
+    core: ?palette.Color = null,
+    wisp: []const palette.Color = &.{},
 };
 
 const looks = [3]Look{
-    .{ .lanes = "oWo", .slash = 'o' },
-    .{ .lanes = "pWuw", .slash = 'r' },
-    .{ .lanes = "kpWuk", .slash = 'r', .glow = 'r', .core = 'W', .wisp = "kwk" },
+    .{ .lanes = &.{ .orange, .snow, .orange }, .slash = .orange },
+    .{ .lanes = &.{ .purple, .snow, .rust, .wine }, .slash = .red },
+    .{
+        .lanes = &.{ .ink, .purple, .snow, .rust, .ink },
+        .slash = .red,
+        .glow = .red,
+        .core = .snow,
+        .wisp = &.{ .ink, .wine, .ink },
+    },
 };
 
 const Beat = struct { claw: bool, frame: usize };
@@ -51,8 +59,8 @@ fn shoulder_of(rig: Rig, frame: usize) Rig.Mark {
 
 pub fn level(env: Env, lv: usize) ![]Canvas {
     const look = looks[lv - 1];
-    const idle = try env.rig(try std.fmt.allocPrint(env.arena, "werewolf_{d}_idle", .{lv}), spec);
-    const claws = try env.rig(try std.fmt.allocPrint(env.arena, "werewolf_{d}_claws", .{lv}), spec);
+    const idle = try env.rig(try std.fmt.allocPrint(env.arena, "wolf_{d}_idle", .{lv}), spec);
+    const claws = try env.rig(try std.fmt.allocPrint(env.arena, "wolf_{d}_claws", .{lv}), spec);
     const out = try env.arena.alloc(Canvas, frames);
     for (out, beats, 0..) |*c, beat, i| {
         c.* = try env.canvas(15);
@@ -63,34 +71,46 @@ pub fn level(env: Env, lv: usize) ![]Canvas {
         const rig = if (beat.claw) claws else idle;
         const eye = eye_of(rig, beat.frame);
         const flicker = 0.1 * fx.float(i % 3);
-        if (look.glow != '.') c.disc(eye[0] - 1, eye[1], 2.6, look.glow, 0.25 + flicker);
+        if (look.glow) |glow| c.disc(eye[0] - 1, eye[1], 2.6, glow, 0.25 + flicker);
         if (look.wisp.len > 0) wisps(c.*, shoulder_of(rig, beat.frame), i, look.wisp);
         try rig.put(env.arena, c.*, beat.frame, body_x, ground, .{});
-        if (look.core != '.') c.put(eye[0], eye[1], look.core);
+        if (look.core) |core| c.put(eye[0], eye[1], core);
         if (beat.claw and (beat.frame == 1 or beat.frame == 2)) {
             const now = rig.mark("paw", beat.frame, body_x, ground);
             const before = rig.mark("paw", beat.frame - 1, body_x, ground);
             c.line(before.x - cut, before.y, now.x - cut + 3, now.y - 1, look.lanes);
             if (hit) {
                 c.spark(dummy_x + 6, ground - 6, 2);
-                c.line(dummy_x + 2, ground - 12, dummy_x + 12, ground - 3, &[_]u8{look.slash});
+                c.line(dummy_x + 2, ground - 12, dummy_x + 12, ground - 3, &.{look.slash});
             }
         }
     }
     return out;
 }
 
-fn wisps(c: Canvas, at: Rig.Mark, i: usize, glyphs: []const u8) void {
+fn wisps(c: Canvas, at: Rig.Mark, i: usize, colors: []const palette.Color) void {
     for (0..5) |w| {
         const phase = fx.float((i + w * 3) % 8) / 8.0;
         const x = at.x + 1 - fx.float(w) * 1.4 - phase * 3;
         const y = at.y - 9 - phase * 8 + fx.float(w % 2);
         const len: usize = if (phase < 0.6) 3 else 2;
         for (0..len) |j| {
-            const glyph = glyphs[@min(glyphs.len - 1, j)];
+            const color = colors[@min(colors.len - 1, j)];
             const gx = x - fx.float(j) * 0.5;
             const gy = y + fx.float(j);
-            if (Canvas.keep_at(gx, gy, 0.9 - phase * 0.5)) c.put(gx, gy, glyph);
+            if (Canvas.keep_at(gx, gy, 0.9 - phase * 0.5)) c.put(gx, gy, color);
         }
     }
 }
+
+fn strip(comptime lv: usize) Strip {
+    const make = struct {
+        fn make(env: Env) anyerror![]Canvas {
+            return level(env, lv);
+        }
+    }.make;
+    const name = std.fmt.comptimePrint("wolf_{d}", .{lv});
+    return .{ .name = name, .frames = frames, .make = make, .w = width, .h = height };
+}
+
+pub const strips = [_]Strip{ strip(1), strip(2), strip(3) };

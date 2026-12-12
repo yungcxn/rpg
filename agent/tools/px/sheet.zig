@@ -4,6 +4,7 @@ const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");
 const Ctx = @import("Ctx.zig");
+const Command = @import("Command.zig");
 const args = @import("args.zig");
 const art = @import("art");
 const image = @import("image");
@@ -160,3 +161,33 @@ pub fn grow_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !
     }
     try out.print("grew the sheet, normals and elevation to {d} px high\n", .{h});
 }
+
+pub const commands = [_]Command{
+    .{
+        .name = "get",
+        .args = "<tx> <ty> <w> <h>",
+        .help = "print tiles as a glyph grid (legend in the header)",
+        .run = get_command,
+    },
+    .{
+        .name = "put",
+        .args = "<tx> <ty> <grid>",
+        .help = "write a grid into the sheet at a tile corner",
+        .run = put_command,
+    },
+    .{
+        .name = "grow",
+        .args = "<tiles high>",
+        .help =
+        \\pad the sheet, its normals and elevation with clear rows to that height (they must
+        \\stay one size)
+        ,
+        .run = grow_command,
+    },
+    .{
+        .name = "free",
+        .args = "<w> <h>",
+        .help = "tile corners where a w x h tile rect is all clear (row by row, the first 20)",
+        .run = free_command,
+    },
+};

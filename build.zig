@@ -186,6 +186,7 @@ fn derive(b: *std.Build, libs: Libs) Pngs {
         .{ .name = "dither", .module = file_module(b, "src/engine/Renderer/shaders/dither.zig") },
         .{ .name = "cyborg_band", .module = file_module(b, "src/game/art/forms/cyborg_band.zig") },
         .{ .name = "card_rows", .module = file_module(b, "src/game/art/menu/card_rows.zig") },
+        .{ .name = "menu_atlas", .module = file_module(b, "src/game/art/menu/atlas.zig") },
         .{ .name = "cards", .module = file_module(b, "src/game/cards.zig") },
     });
     const run = b.addRunArtifact(b.addExecutable(.{ .name = "derive", .root_module = tool }));
@@ -437,6 +438,9 @@ fn tools(
         .{ .name = "blade_room", .module = libs.blade_room },
         .{ .name = "vecmath", .module = file_module(b, "src/engine/vecmath.zig") },
         .{ .name = "swing_frames", .module = file_module(b, "src/game/art/base/swing_frames.zig") },
+        .{ .name = "dither", .module = file_module(b, "src/engine/Renderer/shaders/dither.zig") },
+        .{ .name = "menu_atlas", .module = file_module(b, "src/game/art/menu/atlas.zig") },
+        .{ .name = "font_faces", .module = file_module(b, "src/game/art/base/font_faces.zig") },
     });
     tool_step(b, "px", px, "Pixel art tool, see agent/tools/px.zig");
 

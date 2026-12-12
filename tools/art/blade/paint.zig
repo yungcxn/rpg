@@ -392,30 +392,65 @@ pub fn rake(grid: Grid, spec: Rake) void {
         const claw_f: f64 = @floatFromInt(claw);
         const rim = spec.radius - spec.gap * claw_f;
         const span = (spec.to - spec.from) * spec.radius / rim;
-        const from = mid - back * claw_f / rim * rad_to_deg - span / 2;
-        for (0..grid.h) |y| for (0..grid.w) |x| {
-            const dx = @as(f64, @floatFromInt(x)) + 0.5 - spec.cx;
-            const dy = @as(f64, @floatFromInt(y)) + 0.5 - spec.cy;
-            const depth = rim - @sqrt(dx * dx + dy * dy);
-            if (depth < 0 or depth >= spec.thick) continue;
-            var angle = std.math.atan2(dy, dx) * rad_to_deg;
-            while (angle < @min(from, from + span) - 180) angle += 360;
-            while (angle > @max(from, from + span) + 180) angle -= 360;
-            const along = (angle - from) / span;
-            if (along < spec.erode or along > 1) continue;
-            const eroded = (along - spec.erode) / (1 - spec.erode);
-            const shape = if (eroded < rake_peak)
-                @sqrt(eroded / rake_peak)
-            else
-                1 - (1 - rake_head) * (eroded - rake_peak) / (1 - rake_peak);
-            const thickness = spec.thick * shape;
-            if (depth >= thickness) continue;
-            const last = spec.bands.len - 1;
-            const band: usize = @intFromFloat(@floor(depth));
-            const band_color = spec.bands[if (thickness < full_mark) 0 else @min(band, last)];
-            if (grid.at(x, y) == 0) grid.put(@intCast(x), @intCast(y), band_color);
-        };
+        crescent(grid, .{
+            .cx = spec.cx,
+            .cy = spec.cy,
+            .radius = rim,
+            .from = mid - back * claw_f / rim * rad_to_deg - span / 2,
+            .span = span,
+            .thick = spec.thick,
+            .peak = rake_peak,
+            .head = rake_head,
+            .bands = spec.bands,
+            .erode = spec.erode,
+            .full = full_mark,
+        });
     }
+}
+
+/// a crescent inside a circle's rim from `from` over `span` degrees: its depth grows to `thick`
+/// at the `peak` share and keeps `head` of it at the leading end; bands from the rim inward,
+/// the rim band alone where it is thinner than `full`; the first `erode` share is gone
+pub const Crescent = struct {
+    cx: f64,
+    cy: f64,
+    radius: f64,
+    from: f64,
+    span: f64,
+    thick: f64,
+    peak: f64,
+    head: f64,
+    bands: []const palette.Color,
+    erode: f64 = 0,
+    full: f64 = 0,
+};
+
+/// draws only on clear px
+pub fn crescent(grid: Grid, c: Crescent) void {
+    const rad_to_deg = 180.0 / std.math.pi;
+    const to = c.from + c.span;
+    for (0..grid.h) |y| for (0..grid.w) |x| {
+        const dx = @as(f64, @floatFromInt(x)) + 0.5 - c.cx;
+        const dy = @as(f64, @floatFromInt(y)) + 0.5 - c.cy;
+        const depth = c.radius - @sqrt(dx * dx + dy * dy);
+        if (depth < 0 or depth >= c.thick) continue;
+        var angle = std.math.atan2(dy, dx) * rad_to_deg;
+        while (angle < @min(c.from, to) - 180) angle += 360;
+        while (angle > @max(c.from, to) + 180) angle -= 360;
+        const along = (angle - c.from) / c.span;
+        if (along < c.erode or along > 1) continue;
+        const eroded = (along - c.erode) / (1 - c.erode);
+        const shape = if (eroded < c.peak)
+            @sqrt(eroded / c.peak)
+        else
+            1 - (1 - c.head) * (eroded - c.peak) / (1 - c.peak);
+        const thickness = c.thick * shape;
+        if (depth >= thickness) continue;
+        const last = c.bands.len - 1;
+        const band: usize = @intFromFloat(@floor(depth));
+        const band_color = c.bands[if (thickness < c.full) 0 else @min(band, last)];
+        if (grid.at(x, y) == 0) grid.put(@intCast(x), @intCast(y), band_color);
+    };
 }
 
 test "rake: three parallel marks, a white core in the middle, thin ends in the rim color" {

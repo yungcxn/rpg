@@ -1,33 +1,34 @@
 # cottage front, 5x4 tiles: the first px shape draft (2026-11-29); the sheet now holds a
-# hand built redraw (3/4 hip roof, timber posts, curtained windows), kept as a shape example
+# hand built redraw (3/4 hip roof, timber posts, curtained windows), kept as a shape example;
+# materials are the raster table's (agent/tools/px/raster/materials.zig)
 size 80 64
-roof shingles slope_left poly 0,36 14,8 14,36
-roof shingles slope_right poly 66,8 80,36 66,36
-roof shingles top poly 2,36 14,8 66,8 78,36
-roof none top rect 14 6 52 3
+paint_red shingles slope_left poly 0,36 14,8 14,36
+paint_red shingles slope_right poly 66,8 80,36 66,36
+paint_red shingles top poly 2,36 14,8 66,8 78,36
+paint_red none top rect 14 6 52 3
 stone bricks front rect 54 0 9 12
 stone none top rect 53 0 11 2
-wood planks_h front rect 2 35 76 2
+timber planks_h front rect 2 35 76 2
 plaster noise front rect 6 37 68 23
-wood none front rect 6 37 68 2
-wood none front rect 6 37 3 23
-wood none front rect 71 37 3 23
-wood none front rect 29 37 2 23
-wood none front rect 49 37 2 23
-wood none front rect 33 42 14 18
-wood planks_v front rect 34 43 12 17
+timber none front rect 6 37 68 2
+timber none front rect 6 37 3 23
+timber none front rect 71 37 3 23
+timber none front rect 29 37 2 23
+timber none front rect 49 37 2 23
+timber none front rect 33 42 14 18
+timber planks_v front rect 34 43 12 17
 brass none front rect 43 51 1 2
-wood none front rect 12 42 13 11
+timber none front rect 12 42 13 11
 glass none front rect 13 43 11 9
-wood none front rect 17 43 2 9
-wood none front rect 13 47 11 1
-wood none front rect 55 42 13 11
+timber none front rect 17 43 2 9
+timber none front rect 13 47 11 1
+timber none front rect 55 42 13 11
 glass none front rect 56 43 11 9
-wood none front rect 60 43 2 9
-wood none front rect 56 47 11 1
-wood planks_h front rect 11 53 15 3
-wood planks_h front rect 54 53 15 3
-leaf leaves dome ellipse 18.5 52.5 7 2.5
-leaf leaves dome ellipse 61.5 52.5 7 2.5
+timber none front rect 60 43 2 9
+timber none front rect 56 47 11 1
+timber planks_h front rect 11 53 15 3
+timber planks_h front rect 54 53 15 3
+moss leaves dome ellipse 18.5 52.5 7 2.5
+moss leaves dome ellipse 61.5 52.5 7 2.5
 stone stones front rect 4 60 72 4
 stone none top rect 32 60 16 4

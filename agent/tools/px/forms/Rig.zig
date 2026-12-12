@@ -3,6 +3,7 @@
 const std = @import("std");
 const Canvas = @import("Canvas.zig");
 const art = @import("art");
+const palette = @import("palette");
 const Shot = @import("../raster/Shot.zig");
 
 const Rig = @This();
@@ -18,11 +19,12 @@ pub const Spec = struct {
     mark_dy: f64,
 };
 
+// a frame's rows of palette indices (the hole too)
 frames: []const []const []const u8,
 marks: []const Shot.MarkLine,
 spec: Spec,
 
-pub const Put = struct { keep: f64 = 1.0, flip: bool = false, recolor: ?u8 = null };
+pub const Put = struct { keep: f64 = 1.0, flip: bool = false, recolor: ?palette.Color = null };
 
 pub fn load(arena: std.mem.Allocator, text: []const u8, spec: Spec) !Rig {
     var rows: std.ArrayList([]const u8) = .empty;
@@ -36,7 +38,7 @@ pub fn load(arena: std.mem.Allocator, text: []const u8, spec: Spec) !Rig {
             var len: usize = 0;
             for (line) |glyph| {
                 if (glyph == ' ') continue;
-                squeezed[len] = glyph;
+                squeezed[len] = art.Grid.glyph_index(glyph) orelse return error.BadGlyph;
                 len += 1;
             }
             try rows.append(arena, squeezed[0..len]);

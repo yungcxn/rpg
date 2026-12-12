@@ -4,6 +4,7 @@ const std = @import("std");
 const text = @import("../text.zig");
 const dialogue = @import("../dialogue.zig");
 const art_font = @import("../../art/font.zig");
+const font_faces = @import("../../art/base/font_faces.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_ink = @import("../../art/base/ink.zig");
 const art_sheet = @import("../../art/base/sheet.zig");
@@ -15,8 +16,8 @@ pub const margin = 1;
 pub const Align = enum { left, center, right };
 
 pub const Look = struct {
-    plain: art_font.Face = .plain,
-    bold: art_font.Face = .bold,
+    plain: font_faces.Face = .plain,
+    bold: font_faces.Face = .bold,
     drop: bool = false,
     line: u8 = art_font.line,
 };
@@ -25,8 +26,8 @@ const Inked = struct { x0: u8, x1: u8, y0: u8, y1: u8 };
 
 const inked = blk: {
     @setEvalBranchQuota(100_000);
-    var table: std.EnumArray(art_font.Face, [glyph_count]Inked) = .initUndefined();
-    for (std.enums.values(art_font.Face)) |face| {
+    var table: std.EnumArray(font_faces.Face, [glyph_count]Inked) = .initUndefined();
+    for (std.enums.values(font_faces.Face)) |face| {
         var row: [glyph_count]Inked = undefined;
         for (&row, 0..) |*box, i| {
             const t = art_ink.tile(i, art_font.rows.get(face));
@@ -63,7 +64,7 @@ pub const Extent = struct {
     }
 };
 
-fn faces_of(style: text.Style, look: Look) [2]?art_font.Face {
+fn faces_of(style: text.Style, look: Look) [2]?font_faces.Face {
     return switch (style) {
         .plain => .{ look.plain, null },
         .bold => .{ look.bold, if (look.bold == .bold) .gild else null },

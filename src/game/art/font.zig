@@ -4,10 +4,10 @@ const std = @import("std");
 const engine = @import("engine");
 
 const ink = @import("base/ink.zig");
+const font_faces = @import("base/font_faces.zig");
 
 pub const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'-:+";
-pub const Face = enum { plain, bold, cursive, gild, dark };
-pub const rows = std.enums.EnumArray(Face, u8).init(.{
+pub const rows = std.enums.EnumArray(font_faces.Face, u8).init(.{
     .plain = 44,
     .bold = 19,
     .cursive = 20,
@@ -23,7 +23,7 @@ pub const upright = widths(.plain);
 pub const cursive = widths(.cursive);
 pub const bold = widths(.bold);
 
-fn widths(face: Face) [chars.len]u8 {
+fn widths(face: font_faces.Face) [chars.len]u8 {
     var out: [chars.len]u8 = undefined;
     for (&out, 0..) |*w, i| w.* = ink.tile(i, rows.get(face)).bright_w;
     return out;
@@ -34,7 +34,7 @@ pub fn glyph_index(ch: u8) ?u8 {
     return @intCast(i);
 }
 
-pub fn glyph(i: u8, face: Face) u32 {
+pub fn glyph(i: u8, face: font_faces.Face) u32 {
     return engine.cell.at(i, rows.get(face));
 }
 

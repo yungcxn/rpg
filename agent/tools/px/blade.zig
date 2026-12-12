@@ -5,6 +5,7 @@ const art = @import("art");
 const blade_room = @import("blade_room");
 const vecmath = @import("vecmath");
 const Ctx = @import("Ctx.zig");
+const Command = @import("Command.zig");
 const swing_frames = @import("swing_frames");
 const Shot = @import("raster/Shot.zig");
 
@@ -36,12 +37,14 @@ fn overflow(hand: [2]f32, dir: [2]f32, reach: f32) f32 {
     return @ceil(over);
 }
 
+// a frame per body phase: the hand, the blade's angle and length, a streak or a smear
 fn blade_spec(
-    out: *std.Io.Writer,
+    gpa: std.mem.Allocator,
     hands: [4]Shot.Mark,
     weapon: art.looks.Weapon,
     body: [5]u8,
-) !void {
+) !art.blade.Spec {
+    const frames = try gpa.alloc(art.blade.Frame, body.len);
     const arcs = art.looks.arcs.get(weapon);
     const full = arcs.len;
     const aim = vecmath.heading(hands[1].ang);
@@ -50,7 +53,7 @@ fn blade_spec(
         drive >= min_stab_px;
     const reach = art.blade.reach_at(weapon, full);
     const grip = art.blade.hilt(weapon);
-    for (body, 0..) |body_frame, phase| {
+    for (body, frames, 0..) |body_frame, *frame, phase| {
         const hand_mark = hands[body_frame];
         var ang = @round(hand_mark.ang);
         const held = body[phase_follow] == body[phase_contact];
@@ -69,19 +72,21 @@ fn blade_spec(
         const y = @round(hand[1] - dir[1] * slide);
         var len = full;
         while (len > 1 and overflow(.{ x, y }, dir, art.blade.reach_at(weapon, len)) > 0) len -= 1;
-        try out.print("frame hand {d} {d} ang {d}", .{ x, y, ang });
-        if (len != arcs.len) try out.print(" len {d}", .{len});
-        if (weapon != .hedgecutter) try out.print(" style {t}", .{weapon});
-        if (phase == phase_contact and stab) try out.writeAll(" streak");
+        var parts: art.blade.Parts = .{
+            .hand = .{ x, y },
+            .deg = ang,
+            .len = if (len != arcs.len) len else null,
+            .style = .{ .weapon = weapon },
+            .streak = phase == phase_contact and stab,
+        };
         const swept = vecmath.turn(hands[0].ang, hand_mark.ang);
         if (phase == phase_contact and @abs(swept) >= min_smear_deg) {
             const from = @round(hands[0].ang);
-            try out.print(" smear {d} {d} {d} {d} {d} {d}", .{
-                x, y, arcs.smear_radius, from, from + @round(swept), arcs.thick,
-            });
+            parts.smear = .{ x, y, arcs.smear_radius, from, from + @round(swept), arcs.thick };
         }
-        try out.writeByte('\n');
+        frame.* = .{ .marks = &.{}, .parts = parts };
     }
+    return .{ .w = art.overlay.px, .h = art.overlay.px, .frames = frames, .edge = 1 };
 }
 
 test "bladespec: a stab streaks its extension, holds its angle, stays off the cell's border" {
@@ -90,13 +95,17 @@ test "bladespec: a stab streaks its extension, holds its angle, stays off the ce
             return .{ .key = "hand", .x = x, .y = y, .ang = ang };
         }
     }.at;
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
     var buf: [512]u8 = undefined;
     var w: std.Io.Writer = .fixed(&buf);
     const hands = [4]Shot.Mark{
         mark(4, 21, 85), mark(7, 25, 90), mark(5, 23, 80), mark(4, 25, -90),
     };
-    try blade_spec(&w, hands, .bridgebreaker, swing_frames.four);
+    try art.blade.print(&w, try blade_spec(arena, hands, .bridgebreaker, swing_frames.four));
     try std.testing.expectEqualStrings(
+        \\size 48 48
         \\frame hand 20 29 ang 85 style bridgebreaker
         \\frame hand 23 33 ang 90 style bridgebreaker streak
         \\frame hand 23 33 ang 90 style bridgebreaker
@@ -105,17 +114,13 @@ test "bladespec: a stab streaks its extension, holds its angle, stays off the ce
         \\
     , w.buffered());
 
-    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
-    defer arena_state.deinit();
-    const arena = arena_state.allocator();
     const deep = [4]Shot.Mark{
         mark(4, 40, 90), mark(7, 48, 90), mark(24, 25, 0), mark(4, 25, -90),
     };
     for ([_]art.looks.Weapon{ .hedgecutter, .bridgebreaker, .wren }) |weapon| {
         var spec_buf: [512]u8 = undefined;
         var spec: std.Io.Writer = .fixed(&spec_buf);
-        try spec.writeAll("size 48 48\n");
-        try blade_spec(&spec, deep, weapon, swing_frames.four);
+        try art.blade.print(&spec, try blade_spec(arena, deep, weapon, swing_frames.four));
         for (0..blade_room.looks) |level| {
             const g = try art.blade.blades(
                 arena,
@@ -177,8 +182,38 @@ pub fn spec_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !
             slot.* = mark;
         };
     }
-    try out.print("# {s} from {s} {s} marks (`px bladespec`)\nsize {d} {d}\n", .{
-        @tagName(weapon), words[1], key, art.overlay.px, art.overlay.px,
-    });
-    try blade_spec(out, hands, weapon, body);
+    try out.print("# {t} from {s} {s} marks (`px bladespec`)\n", .{ weapon, words[1], key });
+    try art.blade.print(out, try blade_spec(arena, hands, weapon, body));
 }
+
+pub const commands = [_]Command{
+    .{
+        .name = "blade",
+        .args = "<spec> [level 1-3] [left right up down]",
+        .help =
+        \\print sword overlay frames side by side (for `put`); spec lines: `size W H`, then per
+        \\frame `frame hand <x> <y> ang <deg> [len <px>] [style <weapon>|beam1-3] [smear
+        \\<cx> <cy> <r> <from> <to> <thick>] [streak]
+        \\[from <u>] [edge <1|-1>] [fist <x> <y>] x2`: a weapon draws in its level's look
+        \\(art/blade/looks.zig: blade, its smear along the tip's arc, a stab's band), a beam row by
+        \\row (`saber.blade`); a frame without a hand has no blade; `rake <cx> <cy> <r> <from> <to>
+        \\<thick> <gap> <stagger> <glyphs> [erode]`: three claw marks (`paint.rake`, the wolf's
+        \\claws; erode: the share gone from each mark's tail, for the fading frame); `glint <x>
+        \\<y>`: a hit glint (`paint.glint`), after the rakes
+        ,
+        .run = blade_command,
+    },
+    .{
+        .name = "bladespec",
+        .args = "<file.tri> <shot> <weapon> [snips] [mark key]",
+        .help =
+        \\print a blade spec (see `blade`) from a shot's hand marks (or the mark key given, hand_l
+        \\for Shears' off hand): five phases on body frames 0 1 1 2 3 (snips: 0 1 2 3 3, the off
+        \\hand's cut on its own frame), the contact halfway to the follow through, a smear on the
+        \\slash when the blade turns 40 degrees or more; a stab (less turn, the hand driving 3 px
+        \\or more along the blade): a streak on the extension, the hold at its angle, kept in the
+        \\overlay (the hand slides along the grip, then the blade shortens)
+        ,
+        .run = spec_command,
+    },
+};

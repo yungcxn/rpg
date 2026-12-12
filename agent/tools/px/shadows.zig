@@ -1,15 +1,14 @@
-//! px unshadow and lint: baked ground shadows and orphan pixels
+//! px audit: orphan pixels, colour use and baked ground shadows of a sheet area
 
 const std = @import("std");
 const palette = @import("palette");
 const png = @import("png");
 const Ctx = @import("Ctx.zig");
+const Command = @import("Command.zig");
 const sheet = @import("sheet.zig");
 const args = @import("args.zig");
 const art = @import("art");
 
-// FIXME: the px command "lint" (orphans, colour use, baked shadows) shares its name with work
-// lint and the line tool's checks; ground_shadows is one more flood fill (churn.zig FIXME)
 const max_orphans_listed = 24;
 
 const navy = @backingInt(palette.Color.navy);
@@ -27,51 +26,76 @@ pub fn ground_shadows(
     const seen = try gpa.alloc(bool, grid.px.len);
     defer gpa.free(seen);
     @memset(seen, false);
-    const pending = try gpa.alloc(usize, grid.px.len);
-    defer gpa.free(pending);
-    const area = try gpa.alloc(usize, grid.px.len);
-    defer gpa.free(area);
+    var queue: std.ArrayList(usize) = .empty;
+    defer queue.deinit(gpa);
     var n: usize = 0;
     for (0..grid.h) |y| for (0..grid.w) |x| {
         const start = y * grid.w + x;
-        if (seen[start] or grid.px[start] != navy) continue;
-        const x0 = x / cell_w * cell_w;
-        const y0 = y / cell_h * cell_h;
-        var top: usize = 1;
-        pending[0] = start;
-        seen[start] = true;
-        var len: usize = 0;
+        const cell: Cell = .{
+            .grid = grid,
+            .seen = seen,
+            .x0 = x / cell_w * cell_w,
+            .y0 = y / cell_h * cell_h,
+            .w = cell_w,
+            .h = cell_h,
+        };
+        if (!cell.joins(start)) continue;
+        queue.clearRetainingCapacity();
+        try queue.append(gpa, start);
+        _ = try art.flood.spread(gpa, &queue, grid.w, grid.h, .eight, cell);
         var touches_clear = false;
         var lowest: usize = 0;
-        while (top > 0) {
-            top -= 1;
-            const i = pending[top];
-            area[len] = i;
-            len += 1;
-            const col = i % grid.w;
-            const row = i / grid.w;
-            lowest = @max(lowest, row - y0);
-            for (0..3) |dy| for (0..3) |dx| {
-                if (dx == 1 and dy == 1) continue;
-                if (col + dx < x0 + 1 or row + dy < y0 + 1) continue;
-                if (col + dx > x0 + cell_w or row + dy > y0 + cell_h) continue;
-                const neighbor = (row + dy - 1) * grid.w + col + dx - 1;
-                if (grid.px[neighbor] == 0 and (dx == 1 or dy == 1)) touches_clear = true;
-                if (grid.px[neighbor] == navy and !seen[neighbor]) {
-                    seen[neighbor] = true;
-                    pending[top] = neighbor;
-                    top += 1;
-                }
-            };
+        for (queue.items) |at| {
+            lowest = @max(lowest, at / grid.w - cell.y0);
+            touches_clear = touches_clear or cell.by_clear(at);
         }
         if (!touches_clear or lowest + ground_rows < cell_h) continue;
-        for (area[0..len]) |i| mask[i] = true;
-        n += len;
+        for (queue.items) |at| mask[at] = true;
+        n += queue.items.len;
     };
     return n;
 }
 
-fn lint(
+// a navy px of one sprite cell not yet in a shadow
+const Cell = struct {
+    grid: art.Grid,
+    seen: []bool,
+    x0: usize,
+    y0: usize,
+    w: usize,
+    h: usize,
+
+    fn holds(cell: Cell, x: usize, y: usize) bool {
+        return x >= cell.x0 and y >= cell.y0 and x < cell.x0 + cell.w and y < cell.y0 + cell.h;
+    }
+
+    pub fn joins(cell: Cell, at: usize) bool {
+        const x = at % cell.grid.w;
+        const y = at / cell.grid.w;
+        if (!cell.holds(x, y) or cell.seen[at] or cell.grid.px[at] != navy) return false;
+        cell.seen[at] = true;
+        return true;
+    }
+
+    // a clear px beside it (4 way) inside the cell
+    fn by_clear(cell: Cell, at: usize) bool {
+        const x = at % cell.grid.w;
+        const y = at / cell.grid.w;
+        const sides = [_][2]isize{ .{ -1, 0 }, .{ 1, 0 }, .{ 0, -1 }, .{ 0, 1 } };
+        for (sides) |side| {
+            const nx = @as(isize, @intCast(x)) + side[0];
+            const ny = @as(isize, @intCast(y)) + side[1];
+            if (nx < 0 or ny < 0) continue;
+            const ux: usize = @intCast(nx);
+            const uy: usize = @intCast(ny);
+            if (!cell.holds(ux, uy)) continue;
+            if (cell.grid.px[uy * cell.grid.w + ux] == 0) return true;
+        }
+        return false;
+    }
+};
+
+fn audit(
     gpa: std.mem.Allocator,
     out: *std.Io.Writer,
     grid: art.Grid,
@@ -116,8 +140,8 @@ test "ground shadows: navy touching clear at the bottom goes, enclosed navy stay
     try std.testing.expect(mask[7 * 6 + 1] and mask[6 * 6]);
 }
 
-// FIXME: 23 unnamed tuples of sheet tile coords and cell sizes that drift as the sheet grows: name
-// each sprite, or take the rects from the game's sheet cells (src/game/art) the sprites use
+// FIXME: 23 unnamed tuples of sheet tile coords and cell sizes that drift as the sheet grows: take
+// the rects from the game's sheet cells (src/game/art) the sprites use (cx-px-shadow-cells)
 const sprite_regions = [_][6]usize{
     .{ 0, 33, 4, 2, 1, 2 },
     .{ 0, 35, 5, 2, 1, 2 },
@@ -173,7 +197,7 @@ test "sprites carry no baked ground shadows" {
     }
 }
 
-pub fn lint_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
+pub fn audit_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     const arena = ctx.arena;
     var rest: []const []const u8 = &.{};
     const grid = try ctx.area(words, &rest);
@@ -185,7 +209,7 @@ pub fn lint_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !
         usize,
         rest[1],
     ) * art.Grid.tile_px else 2 * art.Grid.tile_px;
-    try lint(arena, out, grid, cell_w, cell_h);
+    try audit(arena, out, grid, cell_w, cell_h);
 }
 
 pub fn unshadow_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
@@ -204,3 +228,21 @@ pub fn unshadow_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u
     try ctx.save_sheet();
     try out.print("cleared {d} ground shadow px\n", .{n});
 }
+
+pub const commands = [_]Command{
+    .{
+        .name = "audit",
+        .args = "<area> [cell_w cell_h]",
+        .help =
+        \\orphan pixels, color use, baked ground shadows (in sprites of cell_w x cell_h tiles,
+        \\default 1x2)
+        ,
+        .run = audit_command,
+    },
+    .{
+        .name = "unshadow",
+        .args = "<tx> <ty> <w> <h> <cell_w> <cell_h>",
+        .help = "clear the baked ground shadows of those sprites",
+        .run = unshadow_command,
+    },
+};

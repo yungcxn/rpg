@@ -1,13 +1,13 @@
 //! the botany checks of a tree on a class map: holes, poles and blunt tips
 
 const std = @import("std");
+const art = @import("art");
 
 pub const Class = enum(u8) { sky, wood, leaf, edge, other };
 
-// FIXME: structure.zig Kind has hole, pole, tip again beside island and seam: one enum;
-// distance_to_open is the distance transform of tools/sheet.zig and grade.zig depth_map again,
-// flood one more flood fill (churn.zig FIXME)
-pub const Kind = enum { hole, pole, tip };
+/// a structure fault of a render: islands and seams come from its parts (raster/faults.zig),
+/// holes, poles and blunt tips from a tree's botany here
+pub const Kind = enum { island, seam, hole, pole, tip };
 
 pub const Found = struct { kind: Kind, box: [4]usize, px: usize };
 
@@ -34,11 +34,6 @@ const Map = struct {
 const ring = [8][2]isize{
     .{ 0, -1 }, .{ 1, -1 }, .{ 1, 0 }, .{ 1, 1 }, .{ 0, 1 }, .{ -1, 1 }, .{ -1, 0 }, .{ -1, -1 },
 };
-const steps_4 = [_][2]isize{ .{ -1, 0 }, .{ 1, 0 }, .{ 0, -1 }, .{ 0, 1 } };
-
-fn grow_box(box: *[4]usize, x: usize, y: usize) void {
-    box.* = .{ @min(box[0], x), @min(box[1], y), @max(box[2], x), @max(box[3], y) };
-}
 
 pub fn check(
     gpa: std.mem.Allocator,
@@ -62,56 +57,40 @@ fn holes(gpa: std.mem.Allocator, map: Map, options: Options, found: *std.ArrayLi
     @memset(reached, false);
     var queue: std.ArrayList(usize) = .empty;
     defer queue.deinit(gpa);
+    const open: Open = .{ .map = map, .reached = reached };
 
     for (0..h) |y| for (0..w) |x| {
         if (x != 0 and y != 0 and x + 1 != w and y + 1 != h) continue;
-        const at = y * w + x;
-        if (map.classes[at] == .wood or reached[at]) continue;
-        reached[at] = true;
-        try queue.append(gpa, at);
+        if (open.joins(y * w + x)) try queue.append(gpa, y * w + x);
     };
-    _ = try flood(gpa, map, reached, &queue, null);
+    _ = try art.flood.spread(gpa, &queue, w, h, .four, open);
 
     for (0..w * h) |start| {
-        if (reached[start] or map.classes[start] == .wood) continue;
-        reached[start] = true;
+        if (!open.joins(start)) continue;
         queue.clearRetainingCapacity();
         try queue.append(gpa, start);
-        var box: [4]usize = .{ w, h, 0, 0 };
-        const see_through = try flood(gpa, map, reached, &queue, &box);
+        const box = try art.flood.spread(gpa, &queue, w, h, .four, open);
+        var see_through: usize = 0;
+        for (queue.items) |at| {
+            if (map.classes[at] == .sky or map.classes[at] == .leaf) see_through += 1;
+        }
         if (see_through >= options.min_hole) {
             try found.append(gpa, .{ .kind = .hole, .box = box, .px = see_through });
         }
     }
 }
 
-fn flood(
-    gpa: std.mem.Allocator,
+// a px that is no wood, not yet reached
+const Open = struct {
     map: Map,
     reached: []bool,
-    queue: *std.ArrayList(usize),
-    box: ?*[4]usize,
-) !usize {
-    var see_through: usize = 0;
-    var head: usize = 0;
-    while (head < queue.items.len) : (head += 1) {
-        const at = queue.items[head];
-        const x = at % map.w;
-        const y = at / map.w;
-        if (box) |b| grow_box(b, x, y);
-        if (map.classes[at] == .sky or map.classes[at] == .leaf) see_through += 1;
-        for (steps_4) |step| {
-            const nx = @as(isize, @intCast(x)) + step[0];
-            const ny = @as(isize, @intCast(y)) + step[1];
-            const class = map.at(nx, ny) orelse continue;
-            const near = @as(usize, @intCast(ny)) * map.w + @as(usize, @intCast(nx));
-            if (class == .wood or reached[near]) continue;
-            reached[near] = true;
-            try queue.append(gpa, near);
-        }
+
+    pub fn joins(self: Open, at: usize) bool {
+        if (self.map.classes[at] == .wood or self.reached[at]) return false;
+        self.reached[at] = true;
+        return true;
     }
-    return see_through;
-}
+};
 
 fn bare_thin(map: Map, x: usize, y: usize, max_stick: usize) bool {
     const across = [_][2]isize{ .{ 1, 0 }, .{ 0, 1 }, .{ 1, 1 }, .{ 1, -1 } };
@@ -151,34 +130,40 @@ fn poles(gpa: std.mem.Allocator, map: Map, options: Options, found: *std.ArrayLi
     var queue: std.ArrayList(usize) = .empty;
     defer queue.deinit(gpa);
 
+    const sticks: Thin = .{ .thin = thin };
     for (0..w * h) |start| {
-        if (!thin[start]) continue;
-        thin[start] = false;
+        if (!sticks.joins(start)) continue;
         queue.clearRetainingCapacity();
         try queue.append(gpa, start);
-        var box: [4]usize = .{ w, h, 0, 0 };
-        var meets_leaves = false;
-        var head: usize = 0;
-        while (head < queue.items.len) : (head += 1) {
-            const at = queue.items[head];
-            const x = at % w;
-            const y = at / w;
-            grow_box(&box, x, y);
-            for (0..5) |dy| for (0..5) |dx| {
-                const nx = @as(isize, @intCast(x + dx)) - 2;
-                const ny = @as(isize, @intCast(y + dy)) - 2;
-                const class = map.at(nx, ny) orelse continue;
-                if (class == .leaf) meets_leaves = true;
-                const near = @as(usize, @intCast(ny)) * w + @as(usize, @intCast(nx));
-                if (dx < 1 or dx > 3 or dy < 1 or dy > 3 or !thin[near]) continue;
-                thin[near] = false;
-                try queue.append(gpa, near);
-            };
-        }
+        const box = try art.flood.spread(gpa, &queue, w, h, .eight, sticks);
+        const meets_leaves = for (queue.items) |at| {
+            if (leaf_near(map, at % w, at / w)) break true;
+        } else false;
         if (meets_leaves and queue.items.len >= options.min_pole) {
             try found.append(gpa, .{ .kind = .pole, .box = box, .px = queue.items.len });
         }
     }
+}
+
+// a bare thin wood px not yet in a pole
+const Thin = struct {
+    thin: []bool,
+
+    pub fn joins(self: Thin, at: usize) bool {
+        if (!self.thin[at]) return false;
+        self.thin[at] = false;
+        return true;
+    }
+};
+
+// a leaf within 2 px (a pole holds leaves, a bare stick does not)
+fn leaf_near(map: Map, x: usize, y: usize) bool {
+    for (0..5) |dy| for (0..5) |dx| {
+        const nx = @as(isize, @intCast(x + dx)) - 2;
+        const ny = @as(isize, @intCast(y + dy)) - 2;
+        if (map.at(nx, ny) == .leaf) return true;
+    };
+    return false;
 }
 
 fn skeleton_neighbours(skeleton: []const bool, w: usize, h: usize, at: usize) [8]bool {
@@ -247,39 +232,19 @@ fn thin_to_skeleton(gpa: std.mem.Allocator, skeleton: []bool, w: usize, h: usize
     }
 }
 
-fn distance_to_open(gpa: std.mem.Allocator, map: Map) ![]u16 {
+// each wood px's chebyshev distance to the nearest px that is no wood (the outside counts)
+fn distance_to_open(gpa: std.mem.Allocator, map: Map) ![]u8 {
     const w = map.w;
     const h = map.h;
-    const far = std.math.maxInt(u16) - 1;
-    const dist = try gpa.alloc(u16, w * h);
-    for (dist, 0..) |*d, at| d.* = if (map.classes[at] == .wood) far else 0;
-    for (0..h) |y| for (0..w) |x| {
-        const at = y * w + x;
-        if (dist[at] == 0) continue;
-        var best: u16 = if (x == 0 or y == 0) 1 else far;
-        if (x > 0) best = @min(best, dist[at - 1] + 1);
-        if (y > 0) best = @min(best, dist[at - w] + 1, dist[at - w - @intFromBool(x > 0)] + 1);
-        if (y > 0 and x + 1 < w) best = @min(best, dist[at - w + 1] + 1);
-        dist[at] = best;
-    };
-    var y = h;
-    while (y > 0) {
-        y -= 1;
-        var x = w;
-        while (x > 0) {
-            x -= 1;
-            const at = y * w + x;
-            if (dist[at] == 0) continue;
-            var best = dist[at];
-            if (x + 1 == w or y + 1 == h) best = @min(best, 1);
-            if (x + 1 < w) best = @min(best, dist[at + 1] + 1);
-            if (y + 1 < h) best = @min(best, dist[at + w] + 1);
-            if (y + 1 < h and x > 0) best = @min(best, dist[at + w - 1] + 1);
-            if (y + 1 < h and x + 1 < w) best = @min(best, dist[at + w + 1] + 1);
-            dist[at] = best;
-        }
+    const dist = try art.Grid.init(gpa, w, h);
+    for (dist.px, map.classes, 0..) |*d, class, at| {
+        const x = at % w;
+        const y = at / w;
+        const border = x == 0 or y == 0 or x + 1 == w or y + 1 == h;
+        d.* = if (class != .wood) 0 else if (border) 1 else std.math.maxInt(u8);
     }
-    return dist;
+    dist.chebyshev();
+    return dist.px;
 }
 
 fn tips(gpa: std.mem.Allocator, map: Map, options: Options, found: *std.ArrayList(Found)) !void {
@@ -301,7 +266,7 @@ fn tips(gpa: std.mem.Allocator, map: Map, options: Options, found: *std.ArrayLis
         for (0..w * h) |end| {
             if (!skeleton[end]) continue;
             const junction = try walk(gpa, skeleton, w, h, end, &path) orelse continue;
-            if (path.items.len > dist[junction] + 2) continue;
+            if (path.items.len > @as(usize, dist[junction]) + 2) continue;
             for (path.items) |at| skeleton[at] = false;
             pruned = true;
         }
@@ -318,7 +283,7 @@ fn tips(gpa: std.mem.Allocator, map: Map, options: Options, found: *std.ArrayLis
         const back = path.items[options.tip_back];
         const width = 2 * @as(usize, dist[back]) - 1;
         if (width <= options.max_tip) continue;
-        if (blunt_end_shows(map, options, end, back, dist[end] + 6)) {
+        if (blunt_end_shows(map, options, end, back, @as(usize, dist[end]) + 6)) {
             const x = end % w;
             const y = end / w;
             try found.append(gpa, .{
@@ -441,7 +406,7 @@ fn kinds_found(classes: []const Class, w: usize, h: usize, options: Options) ![3
     defer found.deinit(gpa);
     try check(gpa, classes, w, h, options, &found);
     var count: [3]usize = @splat(0);
-    for (found.items) |f| count[@backingInt(f.kind)] += 1;
+    for (found.items) |f| count[@backingInt(f.kind) - @backingInt(Kind.hole)] += 1;
     return count;
 }
 

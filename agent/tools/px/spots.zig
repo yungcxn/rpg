@@ -1,18 +1,17 @@
 //! px spots: the user's named spots of an asset (agent/taste.txt), cropped before | after at 6x
 
 const std = @import("std");
+const pair = @import("pair.zig");
 const png = @import("png");
 const Ctx = @import("Ctx.zig");
+const Command = @import("Command.zig");
 const args = @import("args.zig");
 const shell = @import("../shell.zig");
 const image = @import("image");
 const art = @import("art");
 
-// FIXME: a second before | after picture maker beside ../pair.zig (same bg colour, its own zoom
-// and gap): spots become a pair layout, or both share the picture code
+// a spot is cut small, so it shows at a fixed 6x on pair's ground and gap
 const zoom = 6;
-const gap = 12;
-const bg = [4]u8{ 40, 40, 46, 255 };
 const taste_path = "agent/taste.txt";
 
 pub const Spot = struct {
@@ -83,14 +82,14 @@ fn blit(out: png.Rgba, strip: png.Rgba, s: Spot, at: usize) !void {
 
 /// One picture: the spot before, a gap, the spot after, both at 6x.
 pub fn side_by_side(gpa: std.mem.Allocator, before: png.Rgba, after: png.Rgba, s: Spot) !png.Rgba {
-    const w = s.w * zoom * 2 + gap;
+    const w = s.w * zoom * 2 + pair.gap;
     const h = s.h * zoom;
     const px = try gpa.alloc(u8, w * h * 4);
     var i: usize = 0;
-    while (i < px.len) : (i += 4) @memcpy(px[i..][0..4], &bg);
+    while (i < px.len) : (i += 4) @memcpy(px[i..][0..4], &pair.bg);
     const out: png.Rgba = .{ .w = @intCast(w), .h = @intCast(h), .px = px };
     try blit(out, before, s, 0);
-    try blit(out, after, s, s.w * zoom + gap);
+    try blit(out, after, s, s.w * zoom + pair.gap);
     return out;
 }
 
@@ -133,8 +132,20 @@ test "a spot line is parsed with the user's words, a crop outside the cell fails
     @memset(px, 7);
     const strip: png.Rgba = .{ .w = 192, .h = 41, .px = px };
     const img = try side_by_side(gpa, strip, strip, list[0]);
-    try std.testing.expectEqual(@as(u32, 20 * zoom * 2 + gap), img.w);
+    try std.testing.expectEqual(@as(u32, 20 * zoom * 2 + pair.gap), img.w);
     var far = list[0];
     far.frame = 5;
     try std.testing.expectError(error.SpotOutsideStrip, side_by_side(gpa, strip, strip, far));
 }
+
+pub const commands = [_]Command{
+    .{
+        .name = "spots",
+        .args = "<asset> <before dir> <after dir> <out dir>",
+        .help =
+        \\crop every spot the user named for the asset (spot lines in agent/taste.txt) of strips
+        \\before | after at 6x into out dir, one png per spot; prints the user's words and date
+        ,
+        .run = command,
+    },
+};

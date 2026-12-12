@@ -2,45 +2,14 @@
 
 const std = @import("std");
 const Ctx = @import("Ctx.zig");
+const Command = @import("Command.zig");
 const art = @import("art");
-
-// FIXME: a second material system beside raster/materials.zig (ramps as bare palette indices
-// here, named ramps there), a second light ({-0.55,-0.65,0.53} vs render.zig {-0.5,-0.6,0.75})
-// and one more hash (cell_hash): the 2d shape tool and the 3d raster shade from one table and
-// one light; is px shape still used beside the blender raster? if not, cut it
-pub const Material = enum { plaster, roof, wood, stone, leaf, metal, glass, earth, brass, ink };
-
-const ramps = std.enums.EnumArray(Material, []const u8).init(.{
-    .plaster = &.{ 5, 7, 14, 15 },
-    .roof = &.{ 2, 4, 12, 14 },
-    .wood = &.{ 3, 2, 5, 7 },
-    .stone = &.{ 3, 11, 11, 13 },
-    .leaf = &.{ 3, 6, 8, 9 },
-    .metal = &.{ 1, 3, 11, 13 },
-    .glass = &.{ 3, 11, 13, 15 },
-    .earth = &.{ 3, 2, 5, 7 },
-    .brass = &.{ 5, 7, 9, 15 },
-    .ink = &.{1},
-});
-
-const bias = std.enums.EnumArray(Material, i32).init(.{
-    .plaster = 1,
-    .roof = -1,
-    .wood = 0,
-    .stone = 0,
-    .leaf = 0,
-    .metal = 0,
-    .glass = 0,
-    .earth = 0,
-    .brass = 0,
-    .ink = 0,
-});
+const materials = @import("raster/materials.zig");
+const render = @import("raster/render.zig");
 
 pub const Pattern = enum { none, shingles, planks_v, planks_h, bricks, stones, leaves, noise };
 
 pub const Facing = enum { front, top, left, right, slope_left, slope_right, dome };
-
-const light = [3]f32{ -0.55, -0.65, 0.53 };
 
 fn facing_normal(facing: Facing) [3]f32 {
     return switch (facing) {
@@ -54,16 +23,8 @@ fn facing_normal(facing: Facing) [3]f32 {
     };
 }
 
-fn dot(a: [3]f32, b: [3]f32) f32 {
-    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-}
-
-fn cell_hash(x: usize, y: usize, salt: u32) u32 {
-    const ux: u32 = @intCast(x);
-    const uy: u32 = @intCast(y);
-    var hash = ux *% 0x8da6b343 ^ uy *% 0xd8163841 ^ salt *% 0xcb1ab31f;
-    hash = (hash ^ hash >> 13) *% 0x5bd1e995;
-    return hash ^ hash >> 15;
+fn cell_hash(x: usize, y: usize, seed: u32) u32 {
+    return art.hash.at(@intCast(x), @intCast(y), seed);
 }
 
 fn pattern_offset(pattern: Pattern, lx: usize, ly: usize) i32 {
@@ -111,7 +72,7 @@ const max_poly_points = 16;
 const Ellipse = struct { cx: f32, cy: f32, rx: f32, ry: f32 };
 
 const Part = struct {
-    material: Material,
+    material: u8,
     pattern: Pattern,
     facing: Facing,
     x0: i32,
@@ -183,7 +144,7 @@ fn parse_spec(
         }
         if (n_parts.* == parts.len) return error.TooManyParts;
         var part: Part = .{
-            .material = std.meta.stringToEnum(Material, first) orelse return error.BadMaterial,
+            .material = materials.material_index(first) orelse return error.BadMaterial,
             .pattern = std.meta.stringToEnum(Pattern, it.next() orelse "") orelse
                 return error.BadPattern,
             .facing = std.meta.stringToEnum(Facing, it.next() orelse "") orelse
@@ -258,24 +219,19 @@ pub fn render_shapes(gpa: std.mem.Allocator, text: []const u8) !art.Grid {
     const owner = try gpa.alloc(u8, w * h);
     defer gpa.free(owner);
     @memset(owner, 255);
-    const light_len = @sqrt(dot(light, light));
     for (parts[0..n_parts], 0..) |*part, part_index| {
-        const ramp = ramps.get(part.material);
+        const material = materials.table[part.material];
+        const last: i32 = @intCast(material.ramp.len - 1);
         for (0..h) |y| for (0..w) |x| {
             const fx = @as(f32, @floatFromInt(x)) + 0.5;
             const fy = @as(f32, @floatFromInt(y)) + 0.5;
             if (!inside(part, fx, fy)) continue;
-            const normal = normal_at(part, fx, fy);
-            const normal_len = @sqrt(dot(normal, normal));
-            const brightness = dot(normal, light) / (normal_len * light_len);
-            const steps: f32 = @floatFromInt(ramp.len - 1);
-            const level = std.math.clamp(brightness * 0.45 + 0.3, 0, 1);
-            var step: i32 = @intFromFloat(@round(level * steps));
+            const level = render.lit(material, normal_at(part, fx, fy));
             const lx: usize = x -| @as(usize, @intCast(@max(part.x0, 0)));
             const ly: usize = y -| @as(usize, @intCast(@max(part.y0, 0)));
-            step += pattern_offset(part.pattern, lx, ly) + bias.get(part.material);
-            step = std.math.clamp(step, 0, @as(i32, @intCast(ramp.len - 1)));
-            px[y * w + x] = ramp[@intCast(step)];
+            const step = @as(i32, render.band(material, level, null)) +
+                pattern_offset(part.pattern, lx, ly);
+            px[y * w + x] = material.ramp[@intCast(std.math.clamp(step, 0, last))];
             owner[y * w + x] = @intCast(part_index);
         };
     }
@@ -288,14 +244,14 @@ pub fn render_shapes(gpa: std.mem.Allocator, text: []const u8) !art.Grid {
         const left = if (x > 0) owner[i - 1] else 255;
         const differs = (above != 255 and parts[above].material != mine) or
             (left != 255 and parts[left].material != mine);
-        if (differs and mine != .ink) out[i] = ramps.get(mine)[0];
+        if (differs) out[i] = materials.table[mine].ramp[0];
     };
     for (0..h) |y| for (0..w) |x| {
         const i = y * w + x;
         if (owner[i] == 255) continue;
         const edge = x == 0 or y == 0 or x + 1 == w or y + 1 == h or owner[i - 1] == 255 or
             owner[i + 1] == 255 or owner[i - w] == 255 or owner[i + w] == 255;
-        if (edge) out[i] = 1;
+        if (edge) out[i] = materials.ink;
     };
     gpa.free(px);
     return .{ .w = w, .h = h, .px = out };
@@ -315,7 +271,11 @@ test "a part is a box plus a small tagged shape" {
 }
 
 test "poly and ellipse parts render inside their shapes only" {
-    const text = "stone none front poly 1,1 7,1 4,7\nwood none front ellipse 12,4,2,2\nsize 16 8\n";
+    const text =
+        \\stone none front poly 1,1 7,1 4,7
+        \\timber none front ellipse 12,4,2,2
+        \\size 16 8
+    ;
     const g = try render_shapes(std.testing.allocator, text);
     defer std.testing.allocator.free(g.px);
     try std.testing.expect(g.at(4, 3) != 0);
@@ -323,3 +283,16 @@ test "poly and ellipse parts render inside their shapes only" {
     try std.testing.expect(g.at(12, 4) != 0);
     try std.testing.expectEqual(@as(u8, 0), g.at(15, 0));
 }
+
+pub const commands = [_]Command{
+    .{
+        .name = "shape",
+        .args = "<spec>",
+        .help =
+        \\print art drawn from a shape spec: faces shaded from their material's ramp by their
+        \\normal against the upper left light, patterns, ink outline, darker seams where
+        \\materials meet
+        ,
+        .run = command,
+    },
+};

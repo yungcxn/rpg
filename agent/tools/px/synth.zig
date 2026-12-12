@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const Ctx = @import("Ctx.zig");
+const Command = @import("Command.zig");
 const sheet = @import("sheet.zig");
 const args = @import("args.zig");
 const art = @import("art");
@@ -139,3 +140,15 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     try synth(arena, grid, sources.items, try art.cli.number(usize, words[1]));
     try art.Grid.print(out, grid);
 }
+
+pub const commands = [_]Command{
+    .{
+        .name = "synth",
+        .args = "<grid> <seed> <src tx ty w h>...",
+        .help =
+        \\print the grid with every `?` filled in the style of the source tiles: neighborhood
+        \\matching (outlines and clear pixels steer it), wraps, so full tiles tile
+        ,
+        .run = command,
+    },
+};

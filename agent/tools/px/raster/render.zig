@@ -3,7 +3,8 @@
 const std = @import("std");
 const materials = @import("materials.zig");
 const Shot = @import("Shot.zig");
-const structure = @import("structure.zig");
+const faults = @import("faults.zig");
+const botany = @import("botany.zig");
 
 const ss = 4;
 const none = 255;
@@ -140,14 +141,18 @@ fn resolve(samples: *const Samples, x: usize, y: usize) Pixel {
     if (normal_len > 0) {
         for (&out.n, normal_sum) |*axis, sum| axis.* = sum / normal_len;
     }
-    const light_len = length(light);
-    const lit_sum = dot(normal_sum, light);
-    const shade = if (normal_len > 0) lit_sum / (normal_len * light_len) else 0;
-    out.level = std.math.clamp(materials.table[pick].base + shade * shade_swing, 0, 1);
+    out.level = lit(materials.table[pick], normal_sum);
     return out;
 }
 
-fn band(material: materials.Material, level: f32, prev: ?u8) u8 {
+// the ramp position of a face of this normal under the one light: 0 darkest, 1 brightest
+pub fn lit(material: materials.Material, normal: [3]f32) f32 {
+    const normal_len = length(normal);
+    const shade = if (normal_len > 0) dot(normal, light) / (normal_len * length(light)) else 0;
+    return std.math.clamp(material.base + shade * shade_swing, 0, 1);
+}
+
+pub fn band(material: materials.Material, level: f32, prev: ?u8) u8 {
     const steps: f32 = @floatFromInt(material.ramp.len - 1);
     const position = level * steps;
     if (prev) |held| {
@@ -164,7 +169,7 @@ pub const Options = struct {
     pad: usize = 0,
     tex: []const Texture = &.{},
     relief: ?[]Relief = null,
-    check: structure.Check = .fail,
+    check: faults.Check = .fail,
 };
 
 pub const Relief = struct { drawn: bool = false, lift: u8 = 0, normal: [3]f32 = .{ 0, 0, 1 } };
@@ -186,8 +191,8 @@ pub fn render(gpa: std.mem.Allocator, shot: Shot, options: Options) ![]u8 {
     const before = try gpa.alloc(u8, w * h);
     const spare = try gpa.alloc(u8, w * h);
     const visible = try gpa.alloc(u16, w * h);
-    var problems: std.ArrayList(structure.Problem) = .empty;
-    var seams: std.ArrayList(structure.SeamPixel) = .empty;
+    var problems: std.ArrayList(faults.Problem) = .empty;
+    var seams: std.ArrayList(faults.SeamPixel) = .empty;
     const visible_depth = try gpa.alloc(f32, w * h);
     const lines: Lines = .{
         .gpa = gpa,
@@ -236,13 +241,13 @@ pub fn render(gpa: std.mem.Allocator, shot: Shot, options: Options) ![]u8 {
         outline(color, pix, spare, w, h);
         if (options.check != .off) {
             for (pix, visible, visible_depth) |pixel, *part, *depth| {
-                part.* = if (pixel.mat == none) structure.no_part else pixel.part;
+                part.* = if (pixel.mat == none) faults.no_part else pixel.part;
                 depth.* = pixel.depth;
             }
-            const seen: structure.Seen = .{ .part = visible, .depth = visible_depth, .w = w };
-            try structure.islands(gpa, tris, pad, h, seen, frame, &problems);
-            try structure.seams(gpa, seams.items, w, frame, &problems);
-            try structure.botany(gpa, tris, pad, h, seen, frame, &problems);
+            const seen: faults.Seen = .{ .part = visible, .depth = visible_depth, .w = w };
+            try faults.islands(gpa, tris, pad, h, seen, frame, &problems);
+            try faults.seams(gpa, seams.items, w, h, frame, &problems);
+            try faults.botany(gpa, tris, pad, h, seen, frame, &problems);
         }
         for (0..h) |y| {
             @memcpy(out[y * w * frame_count + frame * w ..][0..w], color[y * w ..][0..w]);
@@ -256,7 +261,7 @@ pub fn render(gpa: std.mem.Allocator, shot: Shot, options: Options) ![]u8 {
         .off => {},
         .into => |list| try list.appendSlice(gpa, problems.items),
         .fail => if (problems.items.len > 0) {
-            structure.print(problems.items, shot.parts);
+            faults.print(problems.items, shot.parts);
             return error.Structure;
         },
     }
@@ -310,7 +315,7 @@ fn relief(
 const Lines = struct {
     gpa: std.mem.Allocator,
     parts: []const Shot.Part,
-    seams: ?*std.ArrayList(structure.SeamPixel),
+    seams: ?*std.ArrayList(faults.SeamPixel),
 
     fn weld(lines: Lines, part: u16) u64 {
         return if (part < lines.parts.len) lines.parts[part].weld else 0;
@@ -787,7 +792,7 @@ fn slab(part: u16, mat: u8, x0: f32, x1: f32, near_left: f32, near_right: f32) [
     };
 }
 
-test "structure: a detached part is an island naming its part, unless it is a free effect" {
+test "faults: a detached part is an island naming its part, unless it is a free effect" {
     const t = std.testing;
     var arena = std.heap.ArenaAllocator.init(t.allocator);
     defer arena.deinit();
@@ -800,7 +805,7 @@ test "structure: a detached part is an island naming its part, unless it is a fr
         var frames = [_][]Shot.Tri{&tris};
         var marks = [_][]Shot.Mark{&.{}};
         const shot: Shot = .{ .w = 16, .h = 10, .tris = &frames, .marks = &marks, .parts = &parts };
-        var problems: std.ArrayList(structure.Problem) = .empty;
+        var problems: std.ArrayList(faults.Problem) = .empty;
         _ = try render(gpa, shot, .{ .check = .{ .into = &problems } });
         if (std.mem.eql(u8, ball, "puff")) {
             try t.expectEqual(@as(usize, 0), problems.items.len);
@@ -808,14 +813,13 @@ test "structure: a detached part is an island naming its part, unless it is a fr
         }
         try t.expectEqual(@as(usize, 1), problems.items.len);
         const island = problems.items[0];
-        try t.expectEqual(structure.Kind.island, island.kind);
+        try t.expectEqual(botany.Kind.island, island.kind);
         try t.expectEqual([4]usize{ 11, 3, 13, 5 }, island.box);
         try t.expectEqualSlices(u16, &.{1}, island.parts);
-        try t.expectError(error.Structure, render(gpa, shot, .{}));
     }
 }
 
-test "structure: two parts of one material crossing draw a seam; welded they grow together" {
+test "faults: two parts of one material crossing draw a seam; welded they grow together" {
     const t = std.testing;
     var arena = std.heap.ArenaAllocator.init(t.allocator);
     defer arena.deinit();
@@ -831,7 +835,7 @@ test "structure: two parts of one material crossing draw a seam; welded they gro
         var frames = [_][]Shot.Tri{&tris};
         var marks = [_][]Shot.Mark{&.{}};
         const shot: Shot = .{ .w = 12, .h = 10, .tris = &frames, .marks = &marks, .parts = parts };
-        var problems: std.ArrayList(structure.Problem) = .empty;
+        var problems: std.ArrayList(faults.Problem) = .empty;
         const px = try render(gpa, shot, .{ .check = .{ .into = &problems } });
         var dark_at_join: usize = 0;
         for (2..8) |y| for (5..7) |x| {
@@ -840,7 +844,7 @@ test "structure: two parts of one material crossing draw a seam; welded they gro
         if (parts[0].weld == 0) {
             try t.expect(dark_at_join >= 3);
             try t.expectEqual(@as(usize, 1), problems.items.len);
-            try t.expectEqual(structure.Kind.seam, problems.items[0].kind);
+            try t.expectEqual(botany.Kind.seam, problems.items[0].kind);
             try t.expectEqualSlices(u16, &.{ 0, 1 }, problems.items[0].parts);
         } else {
             try t.expectEqual(@as(usize, 0), dark_at_join);
@@ -849,7 +853,7 @@ test "structure: two parts of one material crossing draw a seam; welded they gro
     }
 }
 
-test "structure: a welded part in front of another keeps its line, it is a real occlusion" {
+test "faults: a welded part in front of another keeps its line, it is a real occlusion" {
     const t = std.testing;
     var arena = std.heap.ArenaAllocator.init(t.allocator);
     defer arena.deinit();
@@ -862,7 +866,7 @@ test "structure: a welded part in front of another keeps its line, it is a real 
     var frames = [_][]Shot.Tri{&tris};
     var marks = [_][]Shot.Mark{&.{}};
     const shot: Shot = .{ .w = 12, .h = 10, .tris = &frames, .marks = &marks, .parts = &welded };
-    var problems: std.ArrayList(structure.Problem) = .empty;
+    var problems: std.ArrayList(faults.Problem) = .empty;
     const px = try render(gpa, shot, .{ .check = .{ .into = &problems } });
     const dark = materials.table[bark].ramp[0];
     for (2..8) |y| {

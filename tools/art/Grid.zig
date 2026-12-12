@@ -359,6 +359,24 @@ pub fn turned(gpa: std.mem.Allocator, g: Grid, t: Turn) !Grid {
     return .{ .w = w, .h = h, .px = px };
 }
 
+/// where a point of a w x h grid lands once the grid is turned (px corners, not middles)
+pub fn turned_point(w: usize, h: usize, p: [2]f32, t: Turn) [2]f32 {
+    const fw: f32 = @floatFromInt(w);
+    const fh: f32 = @floatFromInt(h);
+    return switch (t) {
+        .r90 => .{ fh - p[1], p[0] },
+        .r180 => .{ fw - p[0], fh - p[1] },
+        .r270 => .{ p[1], fw - p[0] },
+        .flip => .{ fw - p[0], p[1] },
+    };
+}
+
+test "turned point: the chin under a head turned a quarter sits at its left edge" {
+    try std.testing.expectEqual([2]f32{ 0, 8 }, turned_point(16, 11, .{ 8, 11 }, .r90));
+    try std.testing.expectEqual([2]f32{ 8, 0 }, turned_point(16, 11, .{ 8, 11 }, .r180));
+    try std.testing.expectEqual([2]f32{ 11, 8 }, turned_point(16, 11, .{ 8, 11 }, .r270));
+}
+
 test "turn: quarter turns compose, flip mirrors" {
     const gpa = std.testing.allocator;
     var px = [_]u8{ 1, 0, 0, 0, 0, 15 };

@@ -6,6 +6,7 @@ const std = @import("std");
 const palette = @import("palette");
 
 const Grid = @import("Grid.zig");
+const flood = @import("flood.zig");
 
 fn solid(grid: Grid, x: isize, y: isize) bool {
     if (x < 0 or y < 0 or x >= grid.w or y >= grid.h) return false;
@@ -127,36 +128,34 @@ fn clusters(gpa: std.mem.Allocator, grid: Grid) !Clusters {
     const seen = try gpa.alloc(bool, grid.px.len);
     defer gpa.free(seen);
     @memset(seen, false);
-    const stack = try gpa.alloc(usize, grid.px.len);
-    defer gpa.free(stack);
+    var queue: std.ArrayList(usize) = .empty;
+    defer queue.deinit(gpa);
     var out: Clusters = .{};
     for (0..grid.px.len) |start| {
         const color = grid.px[start];
         if (seen[start] or color == 0 or color >= palette.rgb.len) continue;
-        var members: usize = 0;
-        var top: usize = 1;
-        stack[0] = start;
         seen[start] = true;
-        while (top > 0) {
-            top -= 1;
-            const index = stack[top];
-            members += 1;
-            const x = index % grid.w;
-            const y = index / grid.w;
-            for (0..3) |dy| for (0..3) |dx| {
-                if (x + dx < 1 or y + dy < 1 or x + dx > grid.w or y + dy > grid.h) continue;
-                const neighbor = (y + dy - 1) * grid.w + x + dx - 1;
-                if (grid.px[neighbor] != color or seen[neighbor]) continue;
-                seen[neighbor] = true;
-                stack[top] = neighbor;
-                top += 1;
-            };
-        }
+        queue.clearRetainingCapacity();
+        try queue.append(gpa, start);
+        const same: SameColor = .{ .px = grid.px, .seen = seen, .color = color };
+        _ = try flood.spread(gpa, &queue, grid.w, grid.h, .eight, same);
         out.count += 1;
-        if (members <= 2) out.specks += members;
+        if (queue.items.len <= 2) out.specks += queue.items.len;
     }
     return out;
 }
+
+const SameColor = struct {
+    px: []const u8,
+    seen: []bool,
+    color: u8,
+
+    pub fn joins(self: SameColor, at: usize) bool {
+        if (self.px[at] != self.color or self.seen[at]) return false;
+        self.seen[at] = true;
+        return true;
+    }
+};
 
 fn solidity(gpa: std.mem.Allocator, grid: Grid, area: usize) !f32 {
     var points: std.ArrayList([2]i32) = .empty;

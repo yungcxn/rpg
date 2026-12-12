@@ -11,17 +11,17 @@
 //            read as underlines at 1x
 //   dark     navy, no shadow (on sand labels and sky keycaps)
 const std = @import("std");
+const font_faces = @import("font_faces");
 const palette = @import("palette");
 const Ctx = @import("Ctx.zig");
+const Command = @import("Command.zig");
 const sheet = @import("sheet.zig");
 const art = @import("art");
 const args = @import("args.zig");
 
-// FIXME: the same five faces as src/game/art/hud.zig Face (plain bold cursive gild dark) in
-// another order and name: one enum; cell = 16 is tile_px again, and on() hard codes 16 for the
-// u16 row bits
-pub const Style = enum { plain, bold, gild, cursive, dark };
-pub const cell = 16;
+pub const cell = art.Grid.tile_px;
+// a glyph row, one bit a cell px
+const Row = @Int(.unsigned, cell);
 // grid rows a glyph may have (the cell's last row takes the shadow), its descender rows
 pub const max_rows = cell - 1;
 pub const descender = 2;
@@ -34,10 +34,10 @@ pub const Glyph = struct {
     // grid rows: caps, then `descender` rows below the baseline
     h: usize = 0,
     // bit x of row y: pixel set
-    bits: [max_rows]u16,
+    bits: [max_rows]Row,
 
     pub fn on(g: Glyph, x: isize, y: isize) bool {
-        if (x < 0 or y < 0 or y >= g.h or x >= 16) return false;
+        if (x < 0 or y < 0 or y >= g.h or x >= cell) return false;
         return g.bits[@intCast(y)] >> @intCast(x) & 1 == 1;
     }
 };
@@ -90,7 +90,7 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8) !Font {
         if (g.w == 0) g.w = line.len;
         if (line.len != g.w) return error.RaggedGlyph;
         for (line, 0..) |c, x| switch (c) {
-            'W' => g.bits[y] |= @as(u16, 1) << @intCast(x),
+            'W' => g.bits[y] |= @as(Row, 1) << @intCast(x),
             '.' => {},
             else => return error.BadPixel,
         };
@@ -117,7 +117,7 @@ fn whole(g: Glyph, before: []const Glyph) !Glyph {
 }
 
 // the style's shape of a glyph in cell px (before the shadow); cursive rows move by `shear`
-pub fn shape(g: Glyph, style: Style, shear: Shear) Glyph {
+pub fn shape(g: Glyph, style: font_faces.Face, shear: Shear) Glyph {
     var out: Glyph = .{ .ch = g.ch, .w = g.w, .h = g.h, .bits = @splat(0) };
     switch (style) {
         .plain, .dark => out.bits = g.bits,
@@ -139,7 +139,7 @@ const sand = @backingInt(palette.Color.sand);
 const snow = @backingInt(palette.Color.snow);
 
 // palette indices of one cell, row major
-pub fn bake(s: Glyph, style: Style) [cell * cell]u8 {
+pub fn bake(s: Glyph, style: font_faces.Face) [cell * cell]u8 {
     var px: [cell * cell]u8 = @splat(0);
     const body: u8 = switch (style) {
         .dark => navy,
@@ -181,10 +181,10 @@ test "parse, bold, cursive and the shadow" {
     const l = f.glyphs[0];
     try std.testing.expectEqual(@as(usize, 1), l.w);
     const b = shape(l, .bold, f.shear);
-    try std.testing.expectEqual(@as(u16, 0b11), b.bits[0]);
+    try std.testing.expectEqual(@as(Row, 0b11), b.bits[0]);
     const c = shape(l, .cursive, f.shear);
-    try std.testing.expectEqual(@as(u16, 1) << 3, c.bits[0]);
-    try std.testing.expectEqual(@as(u16, 1) << cursive_lead, c.bits[l.h - 1 - descender]);
+    try std.testing.expectEqual(@as(Row, 1) << 3, c.bits[0]);
+    try std.testing.expectEqual(@as(Row, 1) << cursive_lead, c.bits[l.h - 1 - descender]);
     const px = bake(l, .plain);
     try std.testing.expectEqual(@as(u8, snow), px[0]);
     try std.testing.expectEqual(@as(u8, ink), px[cell + 1]);
@@ -199,22 +199,22 @@ test "a taller font: its rows set the lean and the shadow row; rows stay even" {
     const f = try parse(gpa, tall);
     defer gpa.free(f.glyphs);
     const c = shape(f.glyphs[0], .cursive, f.shear);
-    try std.testing.expectEqual(@as(u16, 1) << 4, c.bits[0]);
-    try std.testing.expectEqual(@as(u16, 1) << cursive_lead, c.bits[6]);
+    try std.testing.expectEqual(@as(Row, 1) << 4, c.bits[0]);
+    try std.testing.expectEqual(@as(Row, 1) << cursive_lead, c.bits[6]);
     try std.testing.expectEqual(@as(u8, ink), bake(f.glyphs[0], .plain)[7 * cell + 1]);
     try std.testing.expectError(error.UnevenRows, parse(gpa, tall ++ "glyph j\nW\n.\n.\n"));
     const own = try parse(gpa, "shear 3 3 2 2 2 1 1 0 0\n" ++ tall);
     defer gpa.free(own.glyphs);
     const o = shape(own.glyphs[0], .cursive, own.shear);
-    try std.testing.expectEqual(@as(u16, 1) << 3, o.bits[0]);
-    try std.testing.expectEqual(@as(u16, 1) << 2, o.bits[4]);
+    try std.testing.expectEqual(@as(Row, 1) << 3, o.bits[0]);
+    try std.testing.expectEqual(@as(Row, 1) << 2, o.bits[4]);
     try std.testing.expectError(error.ShearRows, parse(gpa, "shear 1 0\n" ++ tall));
 }
 
 pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     if (words.len < 2) return error.Usage;
     const font = try ctx.font_file(words[0]);
-    const style = try art.cli.choice(Style, words[1]);
+    const style = try art.cli.choice(font_faces.Face, words[1]);
     const redrawn: ?Font = if (words.len > 2) try ctx.font_file(words[2]) else null;
     const grid: art.Grid = .{
         .w = font.glyphs.len * art.Grid.tile_px,
@@ -233,3 +233,16 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     try sheet.print_legend(out);
     try art.Grid.print(out, grid);
 }
+
+pub const commands = [_]Command{
+    .{
+        .name = "font",
+        .args = "<font.txt> <style> [redrawn.txt]",
+        .help =
+        \\print a letter grid font as cells, one per glyph in file order (agent/tools/px/font.zig:
+        \\plain bold gild cursive dark); redrawn: glyphs that replace the style's computed shape
+        \\(hand fixed bold)
+        ,
+        .run = command,
+    },
+};
