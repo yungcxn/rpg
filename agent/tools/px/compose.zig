@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const Ctx = @import("Ctx.zig");
-const Sheet = @import("Sheet.zig");
+const px_sheet = @import("sheet.zig");
 const args = @import("args.zig");
 const art = @import("art");
 
@@ -34,7 +34,7 @@ fn compose(ctx: *Ctx, text: []const u8) !art.Grid {
             const sheet_layer = std.mem.eql(u8, op, "sheet");
             const offset_at: usize = if (sheet_layer) 5 else 2;
             const layer = if (sheet_layer)
-                try Sheet.read(ctx.arena, try ctx.sheet(), try args.rect(words[1..5]))
+                try px_sheet.read(ctx.arena, try ctx.sheet(), try args.rect(words[1..5]))
             else
                 try ctx.grid_file(words[1]);
             const dx = try std.fmt.parseInt(isize, words[offset_at], 10);

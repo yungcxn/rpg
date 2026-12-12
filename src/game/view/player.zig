@@ -7,7 +7,7 @@ const View = @import("../View.zig");
 const Player = @import("../Player.zig");
 const flora = @import("../world/flora.zig");
 const Sorted = @import("Sorted.zig");
-const Lantern = @import("../Game/forms/Lantern.zig");
+const lantern = @import("../Game/forms/lantern.zig");
 const carry = @import("player/carry.zig");
 const rewind = @import("fight/rewind.zig");
 const vampire = @import("player/vampire.zig");
@@ -16,7 +16,7 @@ const wellchain = @import("fight/wellchain.zig");
 // the body's 48 px frame in the overlay: its corner from the body cell
 const frame_offset = [2]f32{ -engine.layout.tile_px, -engine.layout.tile_px / 2 };
 const cell_feet = art_player.sword.room.feet;
-const pack = @import("../art/base/blade_pack.zig");
+const art_blade_pack = @import("../art/base/blade_pack.zig");
 const art_cyborg = @import("../art/forms/cyborg.zig");
 const art_ink = @import("../art/base/ink.zig");
 const art_player = @import("../art/player.zig");
@@ -28,10 +28,10 @@ const Wellchain = @import("../Game/weapons/Wellchain.zig");
 const grid = @import("../world/overworld/grid.zig");
 const player_look = @import("../player/look.zig");
 comptime {
-    if (pack.FeetX != @FieldType(engine.layout.Size, "feet_x")) @compileError(
+    if (art_blade_pack.FeetX != @FieldType(engine.layout.Size, "feet_x")) @compileError(
         "pack feet x: Size's",
     );
-    if (pack.FeetUp != @FieldType(engine.layout.Size, "feet_up")) @compileError(
+    if (art_blade_pack.FeetUp != @FieldType(engine.layout.Size, "feet_up")) @compileError(
         "pack feet up: Size's",
     );
 }
@@ -99,7 +99,7 @@ fn blade_at(
     const y = corner[1] + @as(f32, @floatFromInt(shown.at[1])) + @round(shift[1]);
     const s = engine.cell.sprite(x, y, @bitCast(c), shown.w, shown.h);
     const feet = box_feet(shown);
-    const feet_x: pack.FeetX = @intCast(if (c.flip) -feet[0] else feet[0]);
+    const feet_x: art_blade_pack.FeetX = @intCast(if (c.flip) -feet[0] else feet[0]);
     return engine.cell.feet_x(engine.cell.feet_up(s, @intCast(feet[1])), feet_x);
 }
 
@@ -152,7 +152,7 @@ test "the sword overlay stands on the player's feet (its shadow and light count 
 
 test "every packed blade frame's feet fit the sprite's feet fields, either facing" {
     const facings = [_]engine.Strip.Dir{ .right, .down, .up };
-    for (0..pack.names.len) |source| for (0..pack.looks) |l| for (facings) |d| {
+    for (0..art_blade_pack.names.len) |source| for (0..art_blade_pack.looks) |l| for (facings) |d| {
         for (0..art_player.sword.frames) |f| {
             const look: art_player.sword.BladeLook = @intCast(l);
             const shown = art_player.sword.frame(
@@ -164,10 +164,10 @@ test "every packed blade frame's feet fit the sprite's feet fields, either facin
             ) orelse
                 continue;
             const feet = box_feet(shown);
-            const x_most = std.math.maxInt(pack.FeetX);
+            const x_most = std.math.maxInt(art_blade_pack.FeetX);
             try std.testing.expect(feet[0] >= -x_most and feet[0] <= x_most);
-            try std.testing.expect(feet[1] >= std.math.minInt(pack.FeetUp));
-            try std.testing.expect(feet[1] <= std.math.maxInt(pack.FeetUp));
+            try std.testing.expect(feet[1] >= std.math.minInt(art_blade_pack.FeetUp));
+            try std.testing.expect(feet[1] <= std.math.maxInt(art_blade_pack.FeetUp));
         }
     };
 }
@@ -189,14 +189,16 @@ fn ink_bottom(shown: art_player.sword.Shown) ?u32 {
 }
 
 test "facing up no blade reaches below the feet: behind the body it reads as through it" {
-    for (0..pack.names.len) |source| for (0..pack.looks) |l| for (0..art_player.sword.frames) |f| {
+    const sources = art_blade_pack.names.len;
+    const frames = art_player.sword.frames;
+    for (0..sources) |source| for (0..art_blade_pack.looks) |l| for (0..frames) |f| {
         const look: art_player.sword.BladeLook = @intCast(l);
         const shown = art_player.sword.frame(@intCast(source), null, look, .up, @intCast(f)) orelse
             continue;
         const bottom = ink_bottom(shown) orelse continue;
         const under = @as(i32, @intCast(shown.at[1] + bottom)) - cell_feet[1];
         if (under > 0) std.debug.print("{s} look {d} frame {d}: {d} px under\n", .{
-            pack.names[source], l, f, under,
+            art_blade_pack.names[source], l, f, under,
         });
         try std.testing.expect(under <= 0);
     };
@@ -323,7 +325,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View) flora.Wade {
             const far = game.player.dir != .down;
             sorted.add_keyed(sw, feet_key + if (far) bias.sword_behind else bias.sword_front);
         }
-        if (Lantern.held(game, me)) |s| sorted.add(s);
+        if (lantern.held(game, me)) |s| sorted.add(s);
         if (game.carry.held) |i| carry.add_object(sorted, game, me, feet_key, i);
     }
 
@@ -382,7 +384,7 @@ fn grip_at(
         .down => 1,
         .up => 2,
     };
-    const grip = pack.grip(player_look.blade_block(p), facing, frame) orelse return null;
+    const grip = art_blade_pack.grip(player_look.blade_block(p), facing, frame) orelse return null;
     const flip = p.dir == .left;
     const corner = cell_corner(p, me);
     const cell_x = @as(f32, @floatFromInt(@as(i32, art_player.sword.room.left) + grip.x)) + 0.5;

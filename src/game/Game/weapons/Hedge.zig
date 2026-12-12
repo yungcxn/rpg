@@ -7,7 +7,7 @@ const Mobs = @import("../../entities/Mobs.zig");
 const half_tile = engine.layout.tile_px / 2;
 const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
-const Hits = @import("../fight/Hits.zig");
+const hits = @import("../fight/hits.zig");
 
 const Hedge = @This();
 
@@ -134,7 +134,7 @@ fn snag(game: *Game, i: usize, from: @Vector(2, f32)) void {
     const foot = game.mobs.foot_y(i);
     game.parts.burst(.leaf_rust, .{ m[0], foot }, foot - m[1], snag_bits, 1.1, 1.2);
     game_sound.play_at(game, .thorn_snag, m[0]);
-    if (game.mobs.drain(i, thorn_hp)) return Hits.wreck(game, i);
+    if (game.mobs.drain(i, thorn_hp)) return hits.wreck(game, i);
     _ = game.mobs.stagger(i, from);
 }
 
@@ -183,7 +183,7 @@ fn tile_index(at: [2]u8) usize {
 }
 
 const t = std.testing;
-const util = @import("../test_util.zig");
+const test_util = @import("../test_util.zig");
 const art_ground = @import("../../art/ground.zig");
 const art_props = @import("../../art/props.zig");
 const engine = @import("engine");
@@ -199,7 +199,7 @@ fn chain_at_dummy(blade: u2) Game {
     g.player.place(.{ d[0] - 18, d[1] });
     g.player.dir = .right;
     for (0..240) |k| {
-        g.step(if (k % 2 == 0) util.press(.attack) else .empty);
+        g.step(if (k % 2 == 0) test_util.press(.attack) else .empty);
         if (g.hedge.holding()) break;
     }
     return g;
@@ -289,7 +289,7 @@ test "hedge wall: the player walks through the brambles" {
     w.up.set(1);
     g.hedge.walls.items[0] = w;
     const beyond = tile_box(w.at[1])[0] + engine.layout.tile_px;
-    for (0..60) |_| g.step(util.press(.right));
+    for (0..60) |_| g.step(test_util.press(.right));
     try t.expect(g.player.feet()[0] > beyond);
 }
 

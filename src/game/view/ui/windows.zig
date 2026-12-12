@@ -20,9 +20,9 @@ const plate = @import("plate.zig");
 const keycaps = @import("keycaps.zig");
 const hud = @import("hud.zig");
 const scene = @import("../scene.zig");
-const bag_window = @import("bag.zig");
-const talk_window = @import("talk.zig");
-const controls_window = @import("controls.zig");
+const ui_bag = @import("bag.zig");
+const ui_talk = @import("talk.zig");
+const ui_controls = @import("controls.zig");
 
 pub const footer_label_gap = 3;
 pub const footer_item_gap = 10;
@@ -124,10 +124,10 @@ pub const menu_size: motion.Size = .{
 
 pub fn draw(out: []engine.layout.Sprite, game: *const Game, look: View, view: [2]f32) usize {
     var n: usize = 0;
-    if (game.ui.bag.shape(bag_size) != null) n += bag_window.bag(out[n..], game, view);
-    if (game.ui.talk.shape(talk_size) != null) n += talk_window.talk_box(out[n..], game, view);
+    if (game.ui.bag.shape(bag_size) != null) n += ui_bag.bag(out[n..], game, view);
+    if (game.ui.talk.shape(talk_size) != null) n += ui_talk.talk_box(out[n..], game, view);
     if (game.ui.menu.shape(menu_size) != null) {
-        n += controls_window.controls_menu(out[n..], game, look, view);
+        n += ui_controls.controls_menu(out[n..], game, look, view);
     }
     return n;
 }
@@ -411,7 +411,7 @@ comptime {
     for (lines) |l| {
         bag_space.require_at(line_x, line_y, l.name, gild, "item name");
         bag_space.require_at(line_x, line_y + bag_about_dy, l.about, .{}, "item about");
-        const rows = bag_window.about_rows(l.about);
+        const rows = ui_bag.about_rows(l.about);
         const where_y = line_y + bag_about_dy + rows * art_font.line;
         for (left_where ++ right_where) |where| {
             bag_space.require_at(line_x, where_y, where, .{}, "item where");

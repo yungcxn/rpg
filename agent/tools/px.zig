@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const Ctx = @import("px/Ctx.zig");
-const Sheet = @import("px/Sheet.zig");
+const px_sheet = @import("px/sheet.zig");
 const shot = @import("px/shot.zig");
 const rake = @import("px/rake.zig");
 const blade = @import("px/blade.zig");
@@ -61,13 +61,13 @@ const commands = [_]Command{
         .name = "get",
         .args = "<tx> <ty> <w> <h>",
         .help = "print tiles as a glyph grid (legend in the header)",
-        .run = Sheet.get_command,
+        .run = px_sheet.get_command,
     },
     .{
         .name = "put",
         .args = "<tx> <ty> <grid>",
         .help = "write a grid into the sheet at a tile corner",
-        .run = Sheet.put_command,
+        .run = px_sheet.put_command,
     },
     .{
         .name = "view",
@@ -282,7 +282,7 @@ const commands = [_]Command{
         \\pad the sheet, its normals and elevation with clear rows to that height (they must
         \\stay one size)
         ,
-        .run = Sheet.grow_command,
+        .run = px_sheet.grow_command,
     },
     .{
         .name = "font",
@@ -298,7 +298,7 @@ const commands = [_]Command{
         .name = "free",
         .args = "<w> <h>",
         .help = "tile corners where a w x h tile rect is all clear (row by row, the first 20)",
-        .run = Sheet.free_command,
+        .run = px_sheet.free_command,
     },
     .{
         .name = "shots",
@@ -433,7 +433,7 @@ test {
     _ = @import("px/raster.zig");
     _ = Ctx;
     _ = @import("px/raster.zig");
-    _ = Sheet;
+    _ = px_sheet;
     _ = @import("px/args.zig");
     _ = shot;
     _ = @import("px/patch.zig");

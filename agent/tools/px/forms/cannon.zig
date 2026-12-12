@@ -6,9 +6,9 @@ const Canvas = @import("Canvas.zig");
 const Rig = @import("Rig.zig");
 const fx = @import("fx.zig");
 const top_shot = @import("cannon/top_shot.zig");
-const charge_part = @import("cannon/charge.zig");
+const charge = @import("cannon/charge.zig");
 const shot = @import("cannon/shot.zig");
-const open_part = @import("cannon/open.zig");
+const open = @import("cannon/open.zig");
 
 pub const frames = 156;
 pub const width = 220;
@@ -87,8 +87,8 @@ pub fn standing(env: Env, lv: usize) ![]Canvas {
             body_frame = ((t - start) / 6) % 2;
             const m = brace.mark("fist", body_frame, cx, fx.ground);
             cpt = .{ m.x + 2.5, m.y - 1 };
-            tint = charge_part.flash_of(stage, t, c, cpt[0], cpt[1]);
-            charge_part.pool(cv.*, c, stage, cx);
+            tint = charge.flash_of(stage, t, c, cpt[0], cpt[1]);
+            charge.pool(cv.*, c, stage, cx);
         } else if (t >= rel) {
             const a = t - rel;
             body_frame = if (a < after.len) after[a] else 0;
@@ -127,7 +127,7 @@ pub fn standing(env: Env, lv: usize) ![]Canvas {
         cv.remap = if (charging) &maps[stage] else &maps[li];
         if (charging) aura_of(cv.*, rig, body_frame, bx, fx.ground, t, stage);
         fx.body(cv.*, rig, body_frame, bx, fx.ground, tint);
-        if (charging) charge_part.charge(cv.*, t, c, stage, cpt[0], cpt[1], cx, fx.ground);
+        if (charging) charge.charge(cv.*, t, c, stage, cpt[0], cpt[1], cx, fx.ground);
         if (t >= rel) {
             if (k < ol) {
                 if (lv == 5) top_shot.swell(
@@ -135,7 +135,7 @@ pub fn standing(env: Env, lv: usize) ![]Canvas {
                     k,
                     mx + lead[li],
                     my,
-                ) else open_part.open(cv.*, lv, k, mx, my, t);
+                ) else open.open(cv.*, lv, k, mx, my, t);
             } else if (k - ol < fl) {
                 if (lv == 5) top_shot.fly(cv.*, k, sx, my, v) else shot.fly(cv.*, lv, k, sx, my, v);
             } else {

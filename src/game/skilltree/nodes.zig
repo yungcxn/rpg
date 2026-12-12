@@ -115,7 +115,7 @@ pub const base_level = std.enums.EnumArray(Track, u3).init(.{
     .drain = 1,
 });
 
-// a weapon's twig (skilltree.zig twigs): <weapon>_rule (blade level 2) off the root, then
+// a weapon's twig (Skilltree.zig twigs): <weapon>_rule (blade level 2) off the root, then
 // <weapon>_art
 fn twig_info(node: Id) ?Info {
     const name = @tagName(node);

@@ -4,7 +4,7 @@ const std = @import("std");
 const Game = @import("../../Game.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const timings = @import("../timings.zig");
-const sounds = @import("../../entities/mobs/cues.zig");
+const mob_cues = @import("../../entities/mobs/cues.zig");
 
 const idle_ticks = 30;
 const spin_ticks = 2;
@@ -43,7 +43,7 @@ pub fn sprite(game: *const Game, i: usize) engine.layout.Sprite {
     const shiver = tick / timings.shiver_ticks % 2;
     const anim: engine.Strip, const frame: u32 = switch (mobs.state[i]) {
         .patrol => .{ crab_art.walk.get(dir), tick / timings.walk_ticks },
-        .chase => .{ crab_art.walk.get(dir), tick / sounds.crab_chase_ticks },
+        .chase => .{ crab_art.walk.get(dir), tick / mob_cues.crab_chase_ticks },
         .alert => .{ crab_art.idle.get(dir), tick / idle_ticks },
         .windup => switch (move) {
             .clamp => .{ crab_art.clamp.get(dir), @backingInt(crab_art.Clamp.wind) },

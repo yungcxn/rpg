@@ -1,10 +1,10 @@
 //! the pigeonhole's post caught the player: lifted to its tongs, shaken, thrown along its facing
-// (the mob's grab attack: its Decoy in entities/mobs)
+// (the mob's grab attack: its decoy in entities/mobs)
 
 const std = @import("std");
-const Decoy = @import("../../entities/mobs/Decoy.zig");
+const decoy = @import("../../entities/mobs/decoy.zig");
 const Game = @import("../../Game.zig");
-const Particles = @import("../world/Particles.zig");
+const particles = @import("../world/particles.zig");
 const engine = @import("engine");
 const game_sound = @import("../sound.zig");
 
@@ -89,7 +89,7 @@ pub fn step(self: *Game) void {
         self.player.pos[1] - self.player.feet_middle()[1],
     };
     const d = r.row(g.by).decoy.?;
-    const tongs = Decoy.mouth(r, g.by, d);
+    const tongs = decoy.mouth(r, g.by, d);
     const at_tongs = tongs + off;
     const t = g.through();
     switch (g.beat()) {
@@ -123,7 +123,7 @@ pub fn step(self: *Game) void {
     self.vitals.hurt_cool = Grip.land_cool;
     self.sounds.insert(.thud);
     const feet = self.player.feet_middle();
-    Particles.kick_up_ground(self, feet, std.math.atan2(g.dir[1], g.dir[0]), 1.2, 4);
+    particles.kick_up_ground(self, feet, std.math.atan2(g.dir[1], g.dir[0]), 1.2, 4);
 }
 
 // the held body moves as feet do, under a tile a tick: walls and solid things stop it, never

@@ -9,7 +9,7 @@ const look = @import("player/look.zig");
 
 pub const Mode = enum { idle, walk, run, roll, attack, morph };
 const Form = @import("player/Form.zig");
-const Bound = @import("player/Bound.zig");
+const bound = @import("player/bound.zig");
 const art_player = @import("art/player.zig");
 const engine = @import("engine");
 const cyborg = @import("fight/forms/cyborg.zig");
@@ -110,7 +110,7 @@ mode_ticks: u32 = 0,
 roll_vel: @Vector(2, f32) = .{ 0, 0 },
 knock: @Vector(2, f32) = .{ 0, 0 },
 ledge_hop: ?Hop = null,
-// held by a mob (Game/fight/Carry.zig Grip): the height it holds the body at; no input acts
+// held by a mob (Game/fight/carry.zig Grip): the height it holds the body at; no input acts
 grip: ?f32 = null,
 form: Form.FormId = .human,
 scariness: u3 = 0,
@@ -168,7 +168,7 @@ pub fn update(self: *Player, raw_input: Input, solid: *const grid.Tiles.Solid) v
 
     switch (self.mode) {
         .roll => {
-            Bound.step(self, input.x, input.y);
+            bound.step(self, input.x, input.y);
             self.move_by(.{ self.roll_vel[0] + input.carry, self.roll_vel[1] }, solid);
             self.remember_trail();
             self.mode_ticks += 1;
@@ -772,5 +772,5 @@ test {
     _ = @import("player/test_player.zig");
     _ = @import("player/test_cyborg_form.zig");
     _ = @import("player/test_leopard_form.zig");
-    _ = Bound;
+    _ = bound;
 }

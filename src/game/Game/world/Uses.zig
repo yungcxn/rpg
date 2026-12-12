@@ -3,11 +3,11 @@
 const std = @import("std");
 const catalog = @import("../../items/catalog.zig");
 const lighting = @import("../../world/lighting.zig");
-const health_rules = @import("../../player/health.zig");
+const player_health = @import("../../player/health.zig");
 const Game = @import("../../Game.zig");
 const overworld = @import("../../world/overworld.zig");
 const Status = @import("../fight/Status.zig");
-const Interact = @import("Interact.zig");
+const interact = @import("interact.zig");
 const engine = @import("engine");
 const game_sound = @import("../sound.zig");
 
@@ -97,8 +97,8 @@ pub fn use_held(game: *Game) bool {
 fn landing(game: *const Game) @Vector(2, f32) {
     const from = game.player.feet_middle();
     const dir = game.player.dir.ahead();
-    var at = Interact.feet_and_reach(game)[1];
-    var d: f32 = Interact.talk_reach_px + toss_step;
+    var at = interact.feet_and_reach(game)[1];
+    var d: f32 = interact.talk_reach_px + toss_step;
     while (d <= toss_px) : (d += toss_step) {
         const next = @Vector(2, f32){ from[0] + dir[0] * d, from[1] + dir[1] * d };
         if (game.solid[overworld.tile_index(next)]) break;
@@ -143,7 +143,7 @@ pub fn mending(game: *const Game) bool {
 // stacks that ran out this tick: each of Slowheal's gives its half heart
 pub fn dropped(game: *Game, d: Status.Drop) void {
     if (d.kind != .mend or d.carrier != .player) return;
-    game.vitals.health = health_rules.heal(game.vitals.health, d.n, game.skilltree.max_health);
+    game.vitals.health = player_health.heal(game.vitals.health, d.n, game.skilltree.max_health);
     game.parts.burst(.balm, game.player.feet_middle(), 10, 4, 0.5, 0.5);
 }
 

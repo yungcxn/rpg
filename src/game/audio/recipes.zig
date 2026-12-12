@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const synth = @import("synth");
-const specials = @import("recipes/mobs/specials.zig");
+const mob_specials = @import("recipes/mobs/specials.zig");
 const banger = @import("recipes/mobs/banger.zig");
 const pigeonhole = @import("recipes/mobs/pigeonhole.zig");
 const collie = @import("recipes/mobs/collie.zig");
@@ -377,7 +377,7 @@ const families = .{
     tripod,
     collie,
     banger,
-    specials,
+    mob_specials,
     pigeonhole,
 };
 

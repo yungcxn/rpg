@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const spv = std.spirv;
-const L = @import("layout.zig");
+const layout = @import("layout.zig");
 const fetch = @import("fetch.zig");
 const gbuf = @import("gbuf.zig");
 const normals = @import("normals.zig");
@@ -11,15 +11,15 @@ const push = @import("push.zig");
 
 const surface = @extern(*addrspace(.constant) fetch.ImageF, .{
     .name = "surface",
-    .decoration = .{ .descriptor = .{ .set = 0, .binding = L.binding_gbuf } },
+    .decoration = .{ .descriptor = .{ .set = 0, .binding = layout.binding_gbuf } },
 });
 const shadow_map = @extern(*addrspace(.constant) fetch.ImageF, .{
     .name = "shadow_map",
-    .decoration = .{ .descriptor = .{ .set = 0, .binding = L.binding_shadow_map } },
+    .decoration = .{ .descriptor = .{ .set = 0, .binding = layout.binding_shadow_map } },
 });
-const lights = @extern(*addrspace(.uniform) L.Lights, .{
+const lights = @extern(*addrspace(.uniform) layout.Lights, .{
     .name = "lights",
-    .decoration = .{ .descriptor = .{ .set = 0, .binding = L.binding_lights } },
+    .decoration = .{ .descriptor = .{ .set = 0, .binding = layout.binding_lights } },
 });
 const out_color = @extern(*addrspace(.output) @Vector(4, f32), .{
     .name = "out_color",
@@ -103,7 +103,7 @@ fn sun_open(p: @Vector(2, f32), lift: f32) f32 {
     const g = sun.looked_up(.{ p[0], p[1] }, lift, push.pc.sun_shadow);
     const feet = p[1] - 0.5 + lift;
     var blocked: f32 = 0;
-    var nearest: f32 = L.max_lift;
+    var nearest: f32 = layout.max_lift;
     inline for (sun_taps) |t| {
         const s = sun_tap(g[0] + t[0] * sun.max_soft, g[1] + t[1] * sun.max_soft, lift, feet);
         blocked += s[0];
@@ -127,10 +127,10 @@ const sun_taps = [9][2]f32{
 // one shadow map texel at ground point x, y: 1 when it shades the receiver, and the height
 // of its nearest caster point
 fn sun_tap(x: f32, y: f32, lift: f32, feet: f32) @Vector(2, f32) {
-    const o = L.shadow_origin(push.pc.cam);
+    const o = layout.shadow_origin(push.pc.cam);
     const tx = @floor(x - o[0]);
     const ty = @floor(y - o[1]);
-    if (tx < 0 or ty < 0 or tx >= L.shadow_w or ty >= L.shadow_h) return .{ 0, 0 };
+    if (tx < 0 or ty < 0 or tx >= layout.shadow_w or ty >= layout.shadow_h) return .{ 0, 0 };
     const t = fetch.texel_f(shadow_map, .{ @intFromFloat(tx), @intFromFloat(ty) });
     const hit: f32 = if (sun.shadowed(t[0], lift, feet)) 1.0 else 0.0;
     return .{ hit, sun.near_height(t[1]) };
@@ -165,7 +165,7 @@ fn noise(x: f32, y: f32) f32 {
 
 // 1 under open sky, 0 under a cloud, stepped per art pixel
 fn cloud_open(p: @Vector(2, f32)) f32 {
-    if (push.pc.flags & L.flag_no_clouds != 0) return 1.0;
+    if (push.pc.flags & layout.flag_no_clouds != 0) return 1.0;
     const t = @as(f32, @floatFromInt(push.pc.time)) / ticks_per_second;
     const x = (p[0] - cloud_drift[0] * t) / cloud_cell;
     const y = (p[1] - cloud_drift[1] * t) / cloud_cell;
@@ -176,12 +176,12 @@ fn cloud_open(p: @Vector(2, f32)) f32 {
 fn sun_light(p: @Vector(2, f32), n: [3]f32, lift: f32, ground: bool) f32 {
     if (push.pc.sun == 0) return 0.0;
     if (cloud_open(p) == 0) return 0.0;
-    var open = if (push.pc.flags & L.flag_no_shadows == 0) sun_open(p, lift) else 1.0;
+    var open = if (push.pc.flags & layout.flag_no_shadows == 0) sun_open(p, lift) else 1.0;
     // the ground's penumbra stipples (4x4 ordered), standing sprites take the fraction
     if (ground) open = if (open > bayer4_at(p)) 1.0 else 0.0;
     if (open == 0) return 0.0;
     const lambert = sun.facing(n, push.pc.sun_shadow);
-    const facing = if (push.pc.flags & L.flag_no_normals != 0)
+    const facing = if (push.pc.flags & layout.flag_no_normals != 0)
         1.0
     else
         std.math.clamp(lambert, sun_facing_min, 1.0);
@@ -198,27 +198,27 @@ fn light_at(p: @Vector(2, f32), normal: u32, height: u32, lift: f32, ground: boo
     var i: u32 = 0;
     while (i < push.pc.light_count) : (i += 1) {
         const l = lights.items[i];
-        const radius = fixed(L.get(L.Shape, "radius", l.shape), L.radius_unit);
+        const radius = fixed(layout.get(layout.Shape, "radius", l.shape), layout.radius_unit);
         const dx = l.x - p[0];
         const feet_dy = l.y - (p[1] + lift);
         const d2 = dx * dx + feet_dy * feet_dy;
         const r2 = radius * radius;
         if (d2 >= r2) continue;
         const fall = (1.0 - d2 / r2) * (1.0 - d2 / r2);
-        if (L.get(L.Shape, "warm", l.shape) != 0) warm += fall * l.luma;
+        if (layout.get(layout.Shape, "warm", l.shape) != 0) warm += fall * l.luma;
         // toward the light itself on screen: its base lifted by its height
-        const above = fixed(L.get(L.Shape, "height", l.shape), L.height_unit);
+        const above = fixed(layout.get(layout.Shape, "height", l.shape), layout.height_unit);
         const dy = l.y - above - p[1];
         const up = @max(above - lift, 1.0);
         const len = @sqrt(dx * dx + dy * dy + up * up);
         const lz = up / len;
         const lambert = (n[0] * dx / len + n[1] * dy / len + n[2] * lz) / lz;
-        const facing = if (push.pc.flags & L.flag_no_normals != 0)
+        const facing = if (push.pc.flags & layout.flag_no_normals != 0)
             1.0
         else
             std.math.clamp(lambert, facing_min, facing_max);
         const dist = @sqrt(dx * dx + dy * dy);
-        const casts = push.pc.flags & L.flag_no_shadows == 0 and dist > 1.0;
+        const casts = push.pc.flags & layout.flag_no_shadows == 0 and dist > 1.0;
         const shade: f32 = if (casts and shadowed(p, dx, dy, dist, height)) shadow_keep else 1.0;
         level += l.luma * (fall * facing * shade);
     }
@@ -259,9 +259,9 @@ fn warm_of(index: u32) u32 {
 // fog: dithered haze pixels in the haze color (the lightest one, at the light level of the
 // pixel), few around the player and more toward the edges of the view, so the far view fades
 fn fogged(index: u32, steps: i32, p: @Vector(2, f32), fc: @Vector(4, f32)) u32 {
-    const level: f32 = @floatFromInt(push.pc.flags >> L.fog_shift & L.fog_levels);
+    const level: f32 = @floatFromInt(push.pc.flags >> layout.fog_shift & layout.fog_levels);
     if (level == 0) return index;
-    const fog = level / L.fog_levels;
+    const fog = level / layout.fog_levels;
     const half = push.pc.view * @as(@Vector(2, f32), @splat(push.pc.scale * 0.5));
     const dx = (fc[0] - push.pc.viewport_x - half[0]) / half[0];
     const dy = (fc[1] - push.pc.viewport_y - half[1]) / half[1];
@@ -292,7 +292,7 @@ fn ramp_steps(level: f32) i32 {
 fn shaded(index: u32, steps: i32, ground: bool) u32 {
     const lit = ramp(index, steps);
     if (ground or steps != -1) return lit;
-    const dark = L.luma_of(push.pc.palette[lit]) < L.luma_of(
+    const dark = layout.luma_of(push.pc.palette[lit]) < layout.luma_of(
         push.pc.palette[index],
     ) * shade_keep_ratio;
     return if (dark) index else lit;
@@ -303,7 +303,7 @@ fn ramp(index: u32, steps: i32) u32 {
     const count: u32 = @abs(steps);
     var k: u32 = 0;
     while (k < count) : (k += 1) {
-        const r = push.pc.palette[i] >> L.ramp_shift;
+        const r = push.pc.palette[i] >> layout.ramp_shift;
         i = if (steps > 0) r >> 4 & 15 else r & 15;
     }
     return i;
@@ -314,7 +314,7 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const px: @Vector(2, i32) = .{ @intFromFloat(fc[0]), @intFromFloat(fc[1]) };
     const g = fetch.texel_f(surface, px);
 
-    var color = push.pc.palette[push.pc.flags >> L.clear_shift & 15];
+    var color = push.pc.palette[push.pc.flags >> layout.clear_shift & 15];
     const bits = gbuf.bits_of(g);
     const drawn = gbuf.get("index", bits);
     const index = tinted(gbuf.tint_of(g), drawn);
@@ -340,8 +340,8 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
             color = push.pc.palette[lit];
         }
     }
-    if (push.pc.flags & L.flag_impact != 0) {
-        const bright = L.luma_of(color) > impact_split;
+    if (push.pc.flags & layout.flag_impact != 0) {
+        const bright = layout.luma_of(color) > impact_split;
         color = push.pc.palette[if (bright) impact_light else impact_dark];
     }
     out_color.* = .{

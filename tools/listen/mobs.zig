@@ -22,8 +22,8 @@ const Move = struct {
     blows: []const Blow = &.{},
 };
 
-const crab_hp = sim.mob_rows.table.get(.crab).hp;
-const banger_hp = sim.mob_rows.table.get(.banger).hp;
+const crab_hp = sim.mob_kinds.table.get(.crab).hp;
+const banger_hp = sim.mob_kinds.table.get(.banger).hp;
 const moves = [_]Move{
     // it spots the player 64 px off, skitters near and jabs from range
     .{ .kind = .crab, .name = "approach", .dx = 64, .state = .patrol, .ticks = 150 },
@@ -149,7 +149,9 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
                         .clink),
                     .down => {
                         heard.insert(.mob_down);
-                        heard.insert(if (side == .new) sim.cues.wreck_sound(move.kind) else .scrap);
+                        heard.insert(
+                            if (side == .new) sim.mob_cues.wreck_sound(move.kind) else .scrap,
+                        );
                     },
                     .chip, .broke => heard.insert(.clank),
                     .turned, .rolled, .slipped, .toppled, .wound, .cracked, .hauled, .none => {},
@@ -157,7 +159,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
             };
             const e = r.update(0, at, tick, &world.solid);
             const s = switch (side) {
-                .new => if (sim.cues.mob_sound(&r, 0, e, tick + 1)) |h| h.s else null,
+                .new => if (sim.mob_cues.mob_sound(&r, 0, e, tick + 1)) |h| h.s else null,
                 .today => if (e) |ev| stand_in(ev) else null,
             };
             if (s) |x| heard.insert(x);

@@ -2,13 +2,13 @@
 
 const std = @import("std");
 const spv = std.spirv;
-const L = @import("layout.zig");
+const layout = @import("layout.zig");
 const anim = @import("anim.zig");
 const push = @import("push.zig");
 
-const sprites = @extern(*addrspace(.uniform) L.Sprites, .{
+const sprites = @extern(*addrspace(.uniform) layout.Sprites, .{
     .name = "sprites",
-    .decoration = .{ .descriptor = .{ .set = 0, .binding = L.binding_sprites } },
+    .decoration = .{ .descriptor = .{ .set = 0, .binding = layout.binding_sprites } },
 });
 
 const uv_out = @extern(*addrspace(.output) @Vector(2, f32), .{
@@ -46,38 +46,42 @@ export fn main() callconv(.spirv_vertex) void {
     var pos: @Vector(2, f32) = .{ cx * vw, cy * vh };
     var uv = pos;
     var org: u32 = 0;
-    var quad: u32 = @bitCast(L.Quad{ .is_map = true });
+    var quad: u32 = @bitCast(layout.Quad{ .is_map = true });
     var on: f32 = 1.0;
     var origin: @Vector(2, f32) = .{ 0, 0 };
     var tint: u32 = 0;
 
     if (inst > 0) {
         const s = sprites.items[inst - 1];
-        const w = L.get(L.Size, "w", s.size);
-        const h = L.get(L.Size, "h", s.size);
-        const w_px: f32 = @floatFromInt(w * L.tile_px);
-        const h_px: f32 = @floatFromInt(h * L.tile_px);
-        const phase: u32 = @intFromFloat(@abs(s.x + s.y) / L.tile_px);
+        const w = layout.get(layout.Size, "w", s.size);
+        const h = layout.get(layout.Size, "h", s.size);
+        const w_px: f32 = @floatFromInt(w * layout.tile_px);
+        const h_px: f32 = @floatFromInt(h * layout.tile_px);
+        const phase: u32 = @intFromFloat(@abs(s.x + s.y) / layout.tile_px);
         org = anim.origin(s.cell, w, h, push.pc.time, phase);
-        const screen = L.get(L.Size, "screen", s.size) != 0;
-        const unlit = screen or L.get(L.Size, "unlit", s.size) != 0;
+        const screen = layout.get(layout.Size, "screen", s.size) != 0;
+        const unlit = screen or layout.get(layout.Size, "unlit", s.size) != 0;
         const x0 = if (screen) s.x else s.x - push.pc.cam[0];
         const y0 = if (screen) s.y else s.y - push.pc.cam[1];
         uv = .{ cx * w_px, cy * h_px };
         pos = .{ x0 + uv[0], y0 + uv[1] };
-        quad = L.put(L.Quad, "w_tiles", w) |
-            L.put(L.Quad, "h_tiles", h) |
-            L.put(L.Quad, "flip", L.get(L.Cell, "flip", s.cell)) |
-            L.put(L.Quad, "unlit", @intFromBool(unlit)) |
-            L.put(L.Quad, "glow", L.get(L.Cell, "glow", s.cell)) |
-            L.put(L.Quad, "sway", L.get(L.Cell, "sway", s.cell)) |
-            L.put(L.Quad, "flat", L.get(L.Size, "flat", s.size)) |
-            L.put(L.Quad, "feet_up", L.get(L.Size, "feet_up", s.size)) |
-            L.put(L.Quad, "menu", L.get(L.Size, "menu", s.size));
+        quad = layout.put(layout.Quad, "w_tiles", w) |
+            layout.put(layout.Quad, "h_tiles", h) |
+            layout.put(layout.Quad, "flip", layout.get(layout.Cell, "flip", s.cell)) |
+            layout.put(layout.Quad, "unlit", @intFromBool(unlit)) |
+            layout.put(layout.Quad, "glow", layout.get(layout.Cell, "glow", s.cell)) |
+            layout.put(layout.Quad, "sway", layout.get(layout.Cell, "sway", s.cell)) |
+            layout.put(layout.Quad, "flat", layout.get(layout.Size, "flat", s.size)) |
+            layout.put(layout.Quad, "feet_up", layout.get(layout.Size, "feet_up", s.size)) |
+            layout.put(layout.Quad, "menu", layout.get(layout.Size, "menu", s.size));
         origin = .{ s.x, s.y };
-        tint = L.get(L.Size, "tint", s.size) | L.get(L.Cell, "tint", s.cell) << status_shift;
-        const block = L.get(L.Size, "block", s.size) != 0;
-        on = if (block) 0.0 else @floatFromInt(L.get(L.Cell, "present", s.cell));
+        tint = layout.get(
+            layout.Size,
+            "tint",
+            s.size,
+        ) | layout.get(layout.Cell, "tint", s.cell) << status_shift;
+        const block = layout.get(layout.Size, "block", s.size) != 0;
+        on = if (block) 0.0 else @floatFromInt(layout.get(layout.Cell, "present", s.cell));
     }
 
     spv.position_out.* = .{

@@ -8,8 +8,8 @@ const ambience = @import("../../audio/ambience.zig");
 const combat = @import("../../fight/combat.zig");
 const particles = @import("../../fx/particles.zig");
 const Game = @import("../../Game.zig");
-const Particles = @import("Particles.zig");
-const util = @import("../test_util.zig");
+const world_particles = @import("particles.zig");
+const test_util = @import("../test_util.zig");
 const art_player = @import("../../art/player.zig");
 const engine = @import("engine");
 const particle_kinds = @import("../../fx/particles/kinds.zig");
@@ -29,7 +29,7 @@ test "particles: a run kicks up the ground behind the feet, by what it is made o
         var g = Game.init(&overworld.baked);
         g.weather_forced = .{};
         g.teleport(c.tile[0], c.tile[1]);
-        var run = util.press(.right);
+        var run = test_util.press(.right);
         run.insert(.run);
         var seen: usize = 0;
         var behind = true;
@@ -47,7 +47,7 @@ test "particles: a run kicks up the ground behind the feet, by what it is made o
     }
     var g = Game.init(&overworld.baked);
     g.teleport(26, 30);
-    g.step(util.press(.roll));
+    g.step(test_util.press(.roll));
     try t.expect(g.parts.count(.dust) >= 2);
 }
 
@@ -61,11 +61,11 @@ test "particles: the same inputs give the same particles (replays, golden frames
         if (g.inventory.held() != .lantern) g.inventory.put_left(.lantern);
         g.weather_forced = .{ .kind = .rain, .strength = 1 };
     }
-    var run = util.press(.right);
+    var run = test_util.press(.right);
     run.insert(.run);
     for (0..240) |i| {
         const moving: controls.Actions = if (i < 120) run else .empty;
-        const in: controls.Actions = if (i % 50 == 10) util.press(.roll) else moving;
+        const in: controls.Actions = if (i % 50 == 10) test_util.press(.roll) else moving;
         a.step(in);
         b.step(in);
         try std.testing.expectEqual(a.parts.n, b.parts.n);
@@ -80,7 +80,7 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
     g.teleport(40, 26);
     g.player.form = .wolf;
     g.player.mode = .run;
-    g.step(util.press(.heavy));
+    g.step(test_util.press(.heavy));
     var clods: usize = 0;
     for (0..60) |_| {
         g.step(.empty);
@@ -90,7 +90,7 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
     var h = Game.init(&overworld.baked);
     h.weather_forced = .{};
     h.teleport(40, 26);
-    h.step(util.press(.attack));
+    h.step(test_util.press(.attack));
     var blades: usize = 0;
     for (0..20) |_| {
         h.step(.empty);
@@ -105,7 +105,7 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
     c.step(.empty);
     try t.expect(c.sounds.contains(.spark));
     try t.expectEqual(@as(usize, 1), c.parts.count(.arc));
-    try t.expect(c.parts.count(.zap) >= 4 and c.parts.count(.zap) <= 4 + Particles.zap_extra);
+    try t.expect(c.parts.count(.zap) >= 4 and c.parts.count(.zap) <= 4 + world_particles.zap_extra);
 }
 
 test "particles: wet crowns drip after rain, the lantern spits embers after dark" {
@@ -157,7 +157,7 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
         g.player.weapon = w;
         g.player.dir = if (level == 1) .left else .right;
         for (twig[0..level]) |node| g.skilltree.owned.insert(node);
-        Particles.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
+        world_particles.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
         try t.expectEqual(@as(usize, 1), g.parts.count(.blade_hit));
         try t.expectEqual(w == .bridgebreaker and level == 2, g.parts.count(.paint) > 0);
         var i: usize = 0;
@@ -173,7 +173,7 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
     };
     var g = Game.init_plain(&overworld.baked);
     g.player.weapon = .fire;
-    Particles.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
+    world_particles.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
     try t.expectEqual(@as(usize, 0), g.parts.count(.blade_hit));
 }
 
@@ -187,7 +187,7 @@ test "Reach's heavies ring the bell's hit at every level, its jabs hit as their 
         g.player.move = move;
         g.player.dir = .right;
         g.skilltree.set_blade_level(.reach, @intCast(level + 1));
-        Particles.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
+        world_particles.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
         var i: usize = 0;
         while (g.parts.kind[i] != .blade_hit) i += 1;
         const want: art_player.sword.BladeLook = if (move == .light1) @intCast(level) else 1;

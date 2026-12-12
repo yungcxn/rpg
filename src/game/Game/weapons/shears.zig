@@ -128,20 +128,20 @@ pub fn cut(game: *Game, i: usize, from: @Vector(2, f32), back: bool) void {
 
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
-const util = @import("../test_util.zig");
+const test_util = @import("../test_util.zig");
 const engine = @import("engine");
 const shears = @import("../../fight/weapons/shears.zig");
 const game_sound = @import("../sound.zig");
 
 fn shears_at(g: *Game, dx: f32, mob_faces: @Vector(2, f32)) void {
-    _ = util.mob_target(g, dx);
+    _ = test_util.mob_target(g, dx);
     g.player.weapon = .shears;
     g.mobs.hp[0] = 200;
     g.mobs.face[0] = mob_faces;
 }
 
 fn swing(g: *Game, key: @import("../../input/controls.zig").Action, ticks: usize) void {
-    g.step(util.press(key));
+    g.step(test_util.press(key));
     for (0..ticks) |_| g.step(.empty);
 }
 
@@ -167,7 +167,7 @@ test "shears: the scissor snap grips a mob: it stands still for the grip" {
     shears_at(&g, 18, .{ -1, 0 });
     g.mobs.state[0] = .chase;
     const s = combat.spec(.shears, .heavy);
-    g.step(util.press(.heavy));
+    g.step(test_util.press(.heavy));
     var caught: usize = 0;
     for (0..s.total()) |k| {
         g.step(.empty);
@@ -185,7 +185,7 @@ test "shears: the scissor snap grips a mob: it stands still for the grip" {
 
 // holds the attack key into the charged heavy, then steps to the end of the run's active part
 fn charged_run(g: *Game) void {
-    for (0..combat.charge_full + 4) |_| g.step(util.press(.attack));
+    for (0..combat.charge_full + 4) |_| g.step(test_util.press(.attack));
     const s = combat.spec(.shears, .charged);
     g.step(.empty);
     while (g.player.move == .charged and g.player.mode_ticks <= s.windup + s.active)
@@ -229,7 +229,7 @@ test "shears: with Snap shut a back cut stuns the mob, lamp out; a front cut or 
         var g = Game.init_plain(&overworld.baked);
         shears_at(&g, 18, face);
         g.skilltree.set_blade_level(.shears, level);
-        g.step(util.press(.attack));
+        g.step(test_util.press(.attack));
         var stunned = false;
         var heard = false;
         for (0..14) |_| {

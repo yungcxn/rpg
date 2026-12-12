@@ -206,7 +206,7 @@ fn stretch(game: *const sim.Game, g: Ground) [2]usize {
                 .shallow => shallow,
                 .wet => !shallow and wd.surface[i] == .grass,
                 inline else => |s| !shallow and
-                    wd.surface[i] == @field(sim.types.Surface, @tagName(s)),
+                    wd.surface[i] == @field(sim.overworld_types.Surface, @tagName(s)),
             };
             run = if (ok) run + 1 else 0;
             if (run > best[2]) best = .{ tx + 1 - run, ty, run };

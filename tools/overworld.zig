@@ -15,6 +15,9 @@ pub fn main(init: std.process.Init) !void {
     const gpa = init.arena.allocator();
     const built = try sim.map.build(gpa);
     const bytes = try blob.with_stamp(gpa, built);
-    try std.testing.expectEqualDeep(built, try blob.read(sim.types.Overworld, bytes, gpa));
+    try std.testing.expectEqualDeep(
+        built,
+        try blob.read(sim.overworld_types.Overworld, bytes, gpa),
+    );
     try std.Io.Dir.cwd().writeFile(init.io, .{ .sub_path = argv[1], .data = bytes });
 }

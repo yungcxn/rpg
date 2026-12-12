@@ -3,7 +3,7 @@
 const std = @import("std");
 const combat = @import("../fight/combat.zig");
 const Player = @import("../Player.zig");
-const Bound = @import("Bound.zig");
+const player_bound = @import("bound.zig");
 const art_leopard = @import("../art/forms/leopard.zig");
 const engine = @import("engine");
 const Form = @import("Form.zig");
@@ -76,9 +76,9 @@ test "the second bound turns toward the stick, at most 45 degrees, and nowhere e
     var p = leopard();
     p.update(.{ .press = .roll, .x = 1 }, &overworld.solid);
     const first = p.roll_vel;
-    while (p.mode_ticks < Bound.turn_tick) {
+    while (p.mode_ticks < player_bound.turn_tick) {
         p.update(.{ .y = -1 }, &overworld.solid);
-        if (p.mode_ticks < Bound.turn_tick) try std.testing.expectEqual(first, p.roll_vel);
+        if (p.mode_ticks < player_bound.turn_tick) try std.testing.expectEqual(first, p.roll_vel);
     }
     p.update(.{ .y = -1 }, &overworld.solid);
     try std.testing.expect(p.roll_vel[1] < 0 and p.roll_vel[0] > 0);

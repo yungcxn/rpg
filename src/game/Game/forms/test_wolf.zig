@@ -12,8 +12,8 @@ const combat = @import("../../fight/combat.zig");
 const kit = @import("../../audio/kit.zig");
 const Game = @import("../../Game.zig");
 const player_sounds = @import("../world/player_sounds.zig");
-const Hits = @import("../fight/Hits.zig");
-const util = @import("../test_util.zig");
+const hits = @import("../fight/hits.zig");
+const test_util = @import("../test_util.zig");
 const recipes = @import("recipes");
 const Form = @import("../../player/Form.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
@@ -24,11 +24,11 @@ test "wolf time: a change needs a quarter, drains as a wolf, forces the change b
     var g = Game.init_plain(&overworld.baked);
     _ = g.inventory.add(.moon_ring, 1);
     g.vitals.wolf_time = Game.wolf_min - 1;
-    g.step(util.press(.morph));
+    g.step(test_util.press(.morph));
     try t.expect(g.player.mode != .morph and g.sounds.contains(.tired));
     g.vitals.wolf_time = Game.wolf_max;
     g.step(.empty);
-    g.step(util.press(.morph));
+    g.step(test_util.press(.morph));
     try t.expect(g.player.mode == .morph and g.sounds.contains(.morph_in));
     for (0..Player.morph_in_ticks) |_| g.step(.empty);
     try t.expect(g.player.form == .wolf);
@@ -63,7 +63,7 @@ test "the wolf's kit: two paws a lope on its contact frames, each over the step 
     var cycles: u32 = 0;
     var steps: u32 = 0;
     for (0..4 * 32) |_| {
-        g.step(util.press(.right));
+        g.step(test_util.press(.right));
         const ground, const foot = for (std.enums.values(kit.Ground)) |ground| {
             const pair = kit.steps.get(ground);
             if (g.sounds.contains(pair[0])) break .{ ground, pair[0] };
@@ -81,7 +81,7 @@ test "the wolf's kit: two paws a lope on its contact frames, each over the step 
     var h = Game.init_plain(&overworld.baked);
     var pitches: std.StaticBitSet(2 * player_sounds.step_wander + 1) = .empty;
     for (0..600) |_| {
-        h.step(util.press(.right));
+        h.step(test_util.press(.right));
         if (h.sounds.contains(.step)) pitches.set(
             @intCast(h.sounds.pitch_of(.step) + player_sounds.step_wander),
         );
@@ -104,18 +104,18 @@ test "the wolf's kit: its own yelp, pant, swipes from alternate paws, the maul's
     g.player.knock = .{ 0, 0 };
     g.player.dir = .up;
     for (0..20) |_| g.step(.empty);
-    g.step(util.press(.attack));
+    g.step(test_util.press(.attack));
     try t.expect(g.sounds.contains(.claw) and g.sounds.pan_of(.claw) > 0);
     _ = heard_over(&g, .empty, 9);
-    g.step(util.press(.attack));
+    g.step(test_util.press(.attack));
     const heard = g.sounds;
     try t.expect(heard.contains(.claw) and heard.pan_of(.claw) < 0 and heard.pitch_of(.claw) > 0);
     _ = heard_over(&g, .empty, 9);
-    g.step(util.press(.attack));
+    g.step(test_util.press(.attack));
     try t.expect(g.sounds.contains(.wolf_roar) and g.sounds.pitch_of(.claw) < 0);
     for (0..60) |_| g.step(.empty);
     g.vitals.stamina = 0;
-    g.step(util.press(.attack));
+    g.step(test_util.press(.attack));
     try t.expect(g.sounds.contains(.wolf_pant) and !g.sounds.contains(.tired));
     var h = Game.init_plain(&overworld.baked);
     h.hurt(1, .{ 0, 0 });
@@ -128,7 +128,7 @@ test "the wolf's kit: the pounce growls, rushes and lands; the charge growls ris
     g.player.form = .wolf;
     g.mobs.n = 0;
     g.player.mode = .run;
-    g.step(util.press(.heavy));
+    g.step(test_util.press(.heavy));
     try t.expect(g.sounds.contains(.wolf_growl) and !g.sounds.contains(.claw));
     const pounce = heard_over(&g, .empty, 60);
     try t.expectEqual(@as(u32, 1), pounce.get(.roll));
@@ -143,7 +143,7 @@ test "the wolf's kit: the pounce growls, rushes and lands; the charge growls ris
     var last: i8 = -1;
     var growls: u32 = 0;
     for (0..combat.charge_max - 4) |_| {
-        c.step(util.press(.attack));
+        c.step(test_util.press(.attack));
         if (!c.sounds.contains(.wolf_growl)) continue;
         growls += 1;
         try t.expect(c.sounds.pitch_of(.wolf_growl) >= last);
@@ -158,7 +158,7 @@ test "the wolf's weight: the pounce lands with a jolt, the charged one roars" {
     g.player.form = .wolf;
     g.mobs.n = 0;
     g.player.mode = .run;
-    g.step(util.press(.heavy));
+    g.step(test_util.press(.heavy));
     var jolted = false;
     for (0..60) |_| {
         g.step(.empty);
@@ -170,7 +170,7 @@ test "the wolf's weight: the pounce lands with a jolt, the charged one roars" {
     c.mobs.n = 0;
     var roars: u32 = 0;
     for (0..combat.charge_max + 40) |k| {
-        c.step(if (k < combat.charge_max) util.press(.attack) else .empty);
+        c.step(if (k < combat.charge_max) test_util.press(.attack) else .empty);
         if (c.sounds.contains(.wolf_roar)) roars += 1;
     }
     try t.expectEqual(@as(u32, 1), roars);
@@ -243,7 +243,7 @@ test "the forced change back is torn, a chosen one is not" {
     try t.expect(!g.sounds.contains(.morph_out));
     var c = Game.init_plain(&overworld.baked);
     c.player.form = .wolf;
-    c.step(util.press(.morph));
+    c.step(test_util.press(.morph));
     try t.expect(c.player.mode == .morph and c.sounds.contains(.morph_out));
 }
 
@@ -258,7 +258,7 @@ test "the howl comes back off the trees; at night a far fox answers one in three
         g.player.form = .wolf;
         g.mobs.n = 0;
         g.tick = @intCast(1000 + i * 977);
-        g.step(util.press(.heavy));
+        g.step(test_util.press(.heavy));
         var echo = false;
         var fox = false;
         for (0..240) |_| {
@@ -276,7 +276,7 @@ test "the howl comes back off the trees; at night a far fox answers one in three
     d.weather_forced = .{};
     d.player.form = .wolf;
     d.mobs.n = 0;
-    d.step(util.press(.parry));
+    d.step(test_util.press(.parry));
     for (0..240) |_| {
         d.step(.empty);
         for (d.calls.slice()) |c| try t.expect(c.call != &calls.fox);
@@ -286,23 +286,23 @@ test "the howl comes back off the trees; at night a far fox answers one in three
 test "the howl breaks a grazer's bar around and costs wolf time; claws rake" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
-    _ = util.mob_target(&g, 30);
+    _ = test_util.mob_target(&g, 30);
     g.mobs.state[0] = .chase;
     g.player.form = .wolf;
     g.player.weapon = .wren;
     g.player.mode = .attack;
     g.player.move = .howl;
     const before = g.vitals.wolf_time;
-    Hits.cast(&g, .howl);
+    hits.cast(&g, .howl);
     try t.expect(g.mobs.open(0));
-    try t.expectEqual(@as(u8, util.grazer.hp), g.mobs.hp[0]);
+    try t.expectEqual(@as(u8, test_util.grazer.hp), g.mobs.hp[0]);
     try t.expect(g.vitals.wolf_time < before and g.sounds.contains(.howl) and g.ring.kind == .howl);
     var c = Game.init_plain(&overworld.baked);
-    _ = util.mob_target(&c, 22);
+    _ = test_util.mob_target(&c, 22);
     c.mobs.hp[0] = 100;
     c.player.form = .wolf;
     c.player.weapon = .wren;
-    c.step(util.press(.attack));
+    c.step(test_util.press(.attack));
     try t.expect(c.sounds.contains(.claw));
     var raked = false;
     for (0..30) |_| {
@@ -317,14 +317,14 @@ test "claws that glance off a guard scrape, they do not ring like the sword" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
     g.mobs = .init(g.overworld.mob_homes[0..1], &.{.crab});
-    _ = util.mob_target(&g, 22);
+    _ = test_util.mob_target(&g, 22);
     g.player.form = .wolf;
     const from = g.player.feet_middle();
-    _ = Hits.hit_mob(&g, 0, 1, 1, from, .rake);
-    _ = Hits.hit_mob(&g, 0, 1, 1, from, .rake);
+    _ = hits.hit_mob(&g, 0, 1, 1, from, .rake);
+    _ = hits.hit_mob(&g, 0, 1, 1, from, .rake);
     try t.expectEqual(mob_types.State.guard, g.mobs.state[0]);
     g.sounds = .empty;
-    try t.expectEqual(@as(u8, 0), Hits.hit_mob(&g, 0, 1, 1, from, .rake));
+    try t.expectEqual(@as(u8, 0), hits.hit_mob(&g, 0, 1, 1, from, .rake));
     try t.expect(g.sounds.contains(.wolf_scrape));
     try t.expect(!g.sounds.contains(.crab_clink) and !g.sounds.contains(.clink));
 }

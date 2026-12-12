@@ -9,9 +9,9 @@ const Herd = @import("mobs/Herd.zig");
 const Blasters = @import("mobs/Blasters.zig");
 const Reel = @import("mobs/Reel.zig");
 const Fatigue = @import("mobs/Fatigue.zig");
-const Moves = @import("mobs/Specials.zig");
+const mob_specials = @import("mobs/specials.zig");
 const mob_types = @import("mobs/types.zig");
-const act_file = @import("mobs/act.zig");
+const act = @import("mobs/act.zig");
 const mob_kinds = @import("mobs/kinds.zig");
 const Clouds = @import("../world/Clouds.zig");
 const engine = @import("engine");
@@ -34,9 +34,9 @@ const parry_push = 1.2;
 
 /// the push (px a tick, fading) that carries a staggered mob `px` before it stands again
 pub fn push_for(px: f32) f32 {
-    return px * (1 - Moves.push_fade) / comptime (1 - std.math.pow(
+    return px * (1 - mob_specials.push_fade) / comptime (1 - std.math.pow(
         f32,
-        Moves.push_fade,
+        mob_specials.push_fade,
         stagger_ticks,
     ));
 }
@@ -73,7 +73,7 @@ band: engine.Band = engine.Band.everywhere,
 cover: *const grid.Tiles.Solid = &no_cover,
 drift: @Vector(2, f32) = .{ 0, 0 },
 was: ?@Vector(2, f32) = null,
-// the clouds each body stands in and the target's (Game/world/Clouds.zig sets them each tick)
+// the clouds each body stands in and the target's (Game/world/clouds.zig sets them each tick)
 air: [mob_types.max]Clouds.Air = @splat(.{}),
 target_air: Clouds.Air = .{},
 
@@ -308,7 +308,7 @@ pub fn update(
         return null;
     }
     switch (r.kind[i]) {
-        inline else => |k| return act_file.act(r, mob_kinds.table.get(k), i, target, tick, solid),
+        inline else => |k| return act.act(r, mob_kinds.table.get(k), i, target, tick, solid),
     }
 }
 
@@ -434,7 +434,11 @@ pub fn pull(r: *Mobs, i: usize, to: @Vector(2, f32), px: f32) void {
     }
     const left: f32 = @floatFromInt(r.timer[i]);
     if (left == 0) return;
-    const carried = (1 - std.math.pow(f32, Moves.push_fade, left)) / (1 - Moves.push_fade);
+    const carried = (1 - std.math.pow(
+        f32,
+        mob_specials.push_fade,
+        left,
+    )) / (1 - mob_specials.push_fade);
     const mid = r.middle(i);
     r.aim[i] = engine.vecmath.scale(engine.vecmath.unit(to - mid), px / carried);
 }
@@ -559,8 +563,12 @@ pub fn hit_by(
     const mid = r.middle(i);
     const away = engine.vecmath.unit(mid - from);
     const behind = @reduce(.Add, away * r.face[i]) > 0;
-    if (c.freewheel) |f| if (r.state[i] == .guard and Moves.side_of(away, r.face[i], f.side)) {
-        Moves.roll_start(r, i, f, away);
+    if (c.freewheel) |f| if (r.state[i] == .guard and mob_specials.side_of(
+        away,
+        r.face[i],
+        f.side,
+    )) {
+        mob_specials.roll_start(r, i, f, away);
         return .rolled;
     };
     if (r.state[i] == .roll) return .clink;
@@ -601,8 +609,8 @@ pub fn hit_by(
             r.face[i] = .{ -away[0], -away[1] };
             return .chip;
         };
-        if (c.turnabout) |t| if (Moves.turnabout(r, i, t, c.blast.?, away)) return .turned;
-        if (c.footing) |f| if (Moves.footing(r, i, f, c, away)) |h| return h;
+        if (c.turnabout) |t| if (mob_specials.turnabout(r, i, t, c.blast.?, away)) return .turned;
+        if (c.footing) |f| if (mob_specials.footing(r, i, f, c, away)) |h| return h;
         if (c.winding) if (Reel.wind(r, i, behind)) |h| return h;
         if (r.state[i] == .patrol or r.state[i] == .fold) r.state[i] = .chase;
         return .chip;

@@ -6,7 +6,7 @@ const lighting = @import("../../world/lighting.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const mend_every = Status.rules.get(.mend).ticks;
 const Game = @import("../../Game.zig");
-const Interact = @import("Interact.zig");
+const interact = @import("interact.zig");
 const items = @import("../../items.zig");
 const engine = @import("engine");
 const test_util = @import("../test_util.zig");
@@ -98,7 +98,7 @@ test "a toss lands toss_px ahead on open ground, short of a wall on the way" {
     g.solid[overworld.tile_index(wall)] = true;
     use(&g);
     const d = engine.vecmath.distance(g.uses.bait.at, feet);
-    try t.expect(d >= Interact.talk_reach_px and d < Uses.toss_px);
+    try t.expect(d >= interact.talk_reach_px and d < Uses.toss_px);
     try t.expect(!g.solid[overworld.tile_index(g.uses.bait.at)]);
 }
 

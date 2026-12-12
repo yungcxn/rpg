@@ -1,7 +1,7 @@
 //! loud: how loud a raw s16le recording is, per stretch of time
 
 // rms, peak, how much of it is silence, integrated loudness (lufs, bs.1770 k weighting and gating)
-// and clicks (the engine's meter: src/engine/dev/meter.zig).
+// and clicks (the engine's meter: src/engine/dev/Meter.zig).
 // usage: zig build loud -- <file.raw> <rate> <channels> [secs]
 const std = @import("std");
 const Meter = @import("meter");

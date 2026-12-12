@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const c = @import("c_vk_glfw");
-const vk_result = @import("result.zig");
+const vk_result = @import("vk_result.zig");
 
 graphics: ?u32 = null,
 present: ?u32 = null,

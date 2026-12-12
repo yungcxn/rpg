@@ -11,9 +11,9 @@ const particles = @import("../fx/particles.zig");
 const scene = @import("../view/scene.zig");
 const text = @import("../ui/text.zig");
 const laps = @import("../Game/laps.zig");
-const bend = @import("../entities/mobs/collie_drive.zig");
-const Moves = @import("../entities/mobs/Specials.zig");
-const Decoy = @import("../entities/mobs/Decoy.zig");
+const collie_drive = @import("../entities/mobs/collie_drive.zig");
+const mob_specials = @import("../entities/mobs/specials.zig");
+const decoy = @import("../entities/mobs/decoy.zig");
 const Reel = @import("../entities/mobs/Reel.zig");
 const Clouds = @import("../world/Clouds.zig");
 
@@ -277,7 +277,7 @@ fn kind_view(cv: *Canvas, game: *const Game, i: usize, more: *Extra) void {
 }
 
 fn grazer_view(cv: *Canvas, r: *const Mobs, i: usize, more: *Extra) void {
-    const ring = Moves.lawn(r, i);
+    const ring = mob_specials.lawn(r, i);
     cv.circle(ring.center, ring.radius, lawn_ring);
     const h = &r.herd;
     more.add("call {d} scatter {d} {s}", .{
@@ -343,7 +343,7 @@ fn kite_view(r: *const Mobs, i: usize, more: *Extra) void {
 fn pigeonhole_view(cv: *Canvas, r: *const Mobs, i: usize, more: *Extra) void {
     const d = r.row(i).decoy.?;
     const open = r.state[i] == .windup;
-    cv.circle(Decoy.mouth(r, i, d), d.mouth_px, if (open) open_mouth else shut_mouth);
+    cv.circle(decoy.mouth(r, i, d), d.mouth_px, if (open) open_mouth else shut_mouth);
     more.add("V {s}", .{if (open) "open" else if (r.state[i] == .file) "filing" else "shut"});
 }
 
@@ -359,13 +359,13 @@ fn blast_area(cv: *Canvas, r: *const Mobs, i: usize, b: mob_kinds.Blast) void {
     const half = std.math.degreesToRadians(b.cone / 2);
     const dir = r.blasters.cone(i);
     for ([2]f32{ -half, half }) |a| {
-        const e = bend.turn(dir, a);
+        const e = collie_drive.turn(dir, a);
         cv.line(mid, .{ mid[0] + e[0] * b.depth, mid[1] + e[1] * b.depth }, c);
     }
     const n = @max(2, @round(2 * half * b.depth / circle_gap));
     var k: f32 = 0;
     while (k <= n) : (k += 1) {
-        const e = bend.turn(dir, -half + 2 * half * k / n);
+        const e = collie_drive.turn(dir, -half + 2 * half * k / n);
         cv.dot(.{ @floor(mid[0] + e[0] * b.depth), @floor(mid[1] + e[1] * b.depth) }, c);
     }
 }
@@ -653,7 +653,7 @@ const lettering = @import("../view/ui/lettering.zig");
 const mob_types = @import("../entities/mobs/types.zig");
 const status = @import("../fight/status.zig");
 const player_look = @import("../player/look.zig");
-const status_charge = @import("../Game/fight/Status/charge.zig");
+const status_charge = @import("../Game/fight/Status/Charge.zig");
 
 test "the key turns it on and off, shift cycles the layers only while it is on" {
     const t = std.testing;

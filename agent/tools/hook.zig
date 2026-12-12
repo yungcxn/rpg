@@ -10,7 +10,7 @@
 //          code changed and the gate did not pass on it (gate.zig writes the stamp)
 // usage: zig run agent/tools/hook.zig -- start|post|stop < hook json
 const std = @import("std");
-const board_server = @import("board.zig");
+const tools_board = @import("board.zig");
 const debt = @import("debt.zig");
 const gate = @import("gate.zig");
 const shell = @import("shell.zig");
@@ -20,7 +20,7 @@ const nagged_path = ".zig-cache/agent-gate-nagged";
 const done_tail = 5;
 const board_url = std.fmt.comptimePrint(
     "http://127.0.0.1:{d}/web/board.html",
-    .{board_server.port},
+    .{tools_board.port},
 );
 // the board's server compiles on a cold cache: wait this long for it before giving up
 const board_wait_ms = 20_000;
@@ -153,14 +153,14 @@ fn board(io: std.Io) !void {
         .stdout = .ignore,
         .stderr = .ignore,
     };
-    if (up(io, board_server.port)) return;
+    if (up(io, tools_board.port)) return;
     var server = quiet;
     server.argv = &.{
         "zig", "run", "-O", "ReleaseFast", "agent/tools/board.zig", "--", "agent",
     };
     _ = try std.process.spawn(io, server);
     var waited: u32 = 0;
-    while (!up(io, board_server.port)) : (waited += board_poll_ms) {
+    while (!up(io, tools_board.port)) : (waited += board_poll_ms) {
         if (waited >= board_wait_ms) return error.ServerDidNotStart;
         try io.sleep(.fromMilliseconds(board_poll_ms), .awake);
     }

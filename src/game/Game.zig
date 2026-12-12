@@ -1,9 +1,9 @@
 //! the whole game state of one run: player, world, mobs, menus and the tick that steps them
 
 const std = @import("std");
-const CardsMenu = @import("ui/cards_menu.zig");
+const CardsMenu = @import("ui/CardsMenu.zig");
 const nodes = @import("skilltree/nodes.zig");
-const SkilltreeMenu = @import("ui/skilltree_menu.zig");
+const SkilltreeMenu = @import("ui/SkilltreeMenu.zig");
 const world_overworld = @import("world/overworld.zig");
 const Player = @import("Player.zig");
 const controls = @import("input/controls.zig");
@@ -22,8 +22,8 @@ const particles = @import("fx/particles.zig");
 const air = @import("world/air.zig");
 const tripod = @import("entities/mobs/tripod.zig");
 const motion = @import("ui/motion.zig");
-const Skilltree = @import("skilltree.zig");
-const health_rules = @import("player/health.zig");
+const Skilltree = @import("Skilltree.zig");
+const player_health = @import("player/health.zig");
 const flora = @import("world/flora.zig");
 const laps = @import("Game/laps.zig");
 const Binder = @import("cards/Binder.zig");
@@ -31,37 +31,37 @@ const WorldClouds = @import("world/Clouds.zig");
 const Worn = @import("Game/cards/Worn.zig");
 
 const Game = @This();
-const Interact = @import("Game/world/Interact.zig");
+const world_interact = @import("Game/world/interact.zig");
 const Bag = @import("ui/Bag.zig");
 const player_sounds = @import("Game/world/player_sounds.zig");
 const listener = @import("Game/world/listener.zig");
 const game_sound = @import("Game/sound.zig");
 const menus = @import("Game/menus.zig");
 const weapons = @import("Game/weapons.zig");
-const VampireChange = @import("Game/forms/VampireChange.zig");
-const Leopard = @import("Game/forms/Leopard.zig");
-const Cyborg = @import("Game/forms/Cyborg.zig");
-const Hits = @import("Game/fight/Hits.zig");
-const Particles = @import("Game/world/Particles.zig");
-const Carry = @import("Game/fight/Carry.zig");
+const vampire_change = @import("Game/forms/vampire_change.zig");
+const leopard = @import("Game/forms/leopard.zig");
+const cyborg = @import("Game/forms/cyborg.zig");
+const hits = @import("Game/fight/hits.zig");
+const world_particles = @import("Game/world/particles.zig");
+const fight_carry = @import("Game/fight/carry.zig");
 const Grip = @import("Game/fight/Grip.zig");
-const HeartPieces = @import("Game/world/HeartPieces.zig");
+const heart_pieces = @import("Game/world/heart_pieces.zig");
 const mob_turn = @import("Game/fight/mob_turn.zig");
 const Uses = @import("Game/world/Uses.zig");
 const Annoy = @import("Game/fight/Annoy.zig");
 const Status = @import("Game/fight/Status.zig");
 const Shots = @import("Game/fight/Shots.zig");
-const Shears = @import("Game/weapons/Shears.zig");
+const weapons_shears = @import("Game/weapons/shears.zig");
 const Reach = @import("Game/weapons/Reach.zig");
 const Boulderhead = @import("Game/weapons/Boulderhead.zig");
 const Knocks = @import("Game/weapons/Knocks.zig");
 const Wellchain = @import("Game/weapons/Wellchain.zig");
-const Clouds = @import("Game/world/Clouds.zig");
+const world_clouds = @import("Game/world/clouds.zig");
 const Hedge = @import("Game/weapons/Hedge.zig");
 const Zaps = @import("Game/scrolls/Zaps.zig");
-const Fire = @import("Game/scrolls/Fire.zig");
+const fire = @import("Game/scrolls/fire.zig");
 const Thunder = @import("Game/scrolls/Thunder.zig");
-const cues = @import("entities/mobs/cues.zig");
+const mob_cues = @import("entities/mobs/cues.zig");
 const Talk = @import("ui/dialogue/Talk.zig");
 const Sounds = @import("engine").Sounds(recipes.Id);
 const Ring = @import("Game/fight/Ring.zig");
@@ -158,13 +158,13 @@ cards: Binder = .start(),
 worn: Worn = .{},
 progress: Progress = .{},
 
-carry: Carry.State = .{},
+carry: fight_carry.State = .{},
 grip: ?Grip = null,
 stepped_at: u32 = 0,
 foot_next: u1 = 0,
 
 blade_was_out: bool = false,
-swing: Hits.Swing = .{},
+swing: hits.Swing = .{},
 edge: Edge = .{},
 hit_stop: u8 = 0,
 // a combat press tapped while the hit stop froze the hands: it goes in as the stop ends
@@ -178,12 +178,12 @@ shots: Shots = .{},
 hedge: Hedge = .{},
 well: Wellchain = .{},
 reach: Reach = .{},
-shears: Shears.Run = .{},
+shears: weapons_shears.Run = .{},
 boulder: Boulderhead = .{},
 knocks: Knocks = .{},
 zaps: Zaps = .{},
 thunder: Thunder = .{},
-fire_circle: Fire.Circle = .{},
+fire_circle: fire.Circle = .{},
 ring: Ring = .{},
 hush: Hush = .{},
 
@@ -358,7 +358,7 @@ fn step_props(self: *Game) void {
     self.ring.step();
     self.hush.step();
     self.dummy.step();
-    self.princess.step(.princess, self.player.form, Interact.near_princess(self));
+    self.princess.step(.princess, self.player.form, world_interact.near_princess(self));
     self.parts.seed(self.tick);
     self.parts.step();
     laps.lap(.particles);
@@ -409,13 +409,13 @@ fn hands(self: *Game, actions: controls.Actions) Player.Input {
         in = .{};
         menus.bag(self, bag, esc, nav, interact);
     } else if (interact and self.carry.held != null) {
-        Carry.throw(self);
+        fight_carry.throw(self);
         in = .{};
     } else if (interact) {
-        if (Carry.object_in_reach(self)) |i| {
-            Carry.lift(self, i);
+        if (fight_carry.object_in_reach(self)) |i| {
+            fight_carry.lift(self, i);
             in = .{};
-        } else if (Interact.pickup_in_reach(self)) |i| {
+        } else if (world_interact.pickup_in_reach(self)) |i| {
             const it = self.overworld.pickup_item[i];
             const about = catalog.table.get(it);
             if (self.inventory.add(it, 1)) {
@@ -426,11 +426,11 @@ fn hands(self: *Game, actions: controls.Actions) Player.Input {
                 if (about.effect != .none) self.teach(.use);
             }
             in = .{};
-        } else if (Interact.interactable_in_reach(self)) |i| {
-            Interact.use_interactable(self, i);
+        } else if (world_interact.interactable_in_reach(self)) |i| {
+            world_interact.use_interactable(self, i);
             in = .{};
-        } else if (Interact.can_talk(self)) {
-            Interact.talk_to(self, .princess);
+        } else if (world_interact.can_talk(self)) {
+            world_interact.talk_to(self, .princess);
             self.sounds.insert(.page);
             in = .{};
         } else if (Uses.use_held(self)) {
@@ -442,7 +442,7 @@ fn hands(self: *Game, actions: controls.Actions) Player.Input {
     if (self.carry.hold.lift > 0) in = .{ .x = 0, .y = 0, .wade = in.wade };
     in.tired = self.vitals.stamina <= 0;
     in.mana = self.vitals.mana;
-    in.riposte_ok = Hits.riposte_target(self) != null;
+    in.riposte_ok = hits.riposte_target(self) != null;
     return in;
 }
 
@@ -460,7 +460,7 @@ fn step_player(self: *Game, input: Player.Input) Stride {
     const forced = changed and self.vitals.wolf_time <= 0 and self.player.mode != .morph;
     if (forced) in.morph = true;
     in.wade = self.overworld.shallow[self.tile_under_feet()];
-    in.carry = Clouds.mist_carry(self);
+    in.carry = world_clouds.mist_carry(self);
     if (in.y > 0 and self.player.ledge_hop == null and self.player.mode != .roll) self.ledge_hop();
     const frame = player_look.frame(&self.player);
     const strode = self.player.mode == .walk or self.player.mode == .run;
@@ -476,19 +476,19 @@ fn step_player(self: *Game, input: Player.Input) Stride {
     else
         null;
     self.player.scariness = self.skilltree.level(.scariness);
-    self.player.arms.levels = Cyborg.levels(self);
+    self.player.arms.levels = cyborg.levels(self);
     Worn.roll_out(self, in.press);
     self.player.update(in, &self.solid);
-    Cyborg.landing_ring(self, rolling);
+    cyborg.landing_ring(self, rolling);
     Worn.moved(self);
-    VampireChange.step(self);
-    Leopard.step(self);
+    vampire_change.step(self);
+    leopard.step(self);
     laps.lap(.player);
     const k = game_sound.sound_kit(self);
-    if (self.player.mode == .roll) Carry.cut_bush_ahead(self);
-    Carry.collect_drops(self);
-    HeartPieces.touch(self);
-    Carry.step(self);
+    if (self.player.mode == .roll) fight_carry.cut_bush_ahead(self);
+    fight_carry.collect_drops(self);
+    heart_pieces.touch(self);
+    fight_carry.step(self);
     const dash_over = rolling and (self.player.mode != .roll or self.player.events.rolled);
     const hop_over = hopping and self.player.ledge_hop == null;
     if (k.lands and (dash_over or hop_over)) player_sounds.step_sound(self, 1, engine.Mixer.full);
@@ -497,12 +497,12 @@ fn step_player(self: *Game, input: Player.Input) Stride {
         game_sound.cue(self, .roll, k.roll, 0);
         self.spend(self.player.shape().dash_cost);
         const feet = self.player.feet_middle();
-        Particles.kick_up_ground(self, feet, Particles.behind_roll(self), 0.7, 3);
+        world_particles.kick_up_ground(self, feet, world_particles.behind_roll(self), 0.7, 3);
     } else if (self.player.mode == .roll and self.player.mode_ticks % roll_kick_ticks == 0) {
         const feet = self.player.feet_middle();
-        Particles.kick_up_ground(self, feet, Particles.behind_roll(self), 0.5, 1);
+        world_particles.kick_up_ground(self, feet, world_particles.behind_roll(self), 0.5, 1);
     }
-    if (self.player.events.morphing and !VampireChange.active(self)) {
+    if (self.player.events.morphing and !vampire_change.active(self)) {
         const change: recipes.Id = if (self.player.morph_to == .human) .morph_out else .morph_in;
         self.sounds.insert((if (forced) k.torn else null) orelse change);
         const me = player_look.sprite(&self.player);
@@ -510,7 +510,7 @@ fn step_player(self: *Game, input: Player.Input) Stride {
             me.x + engine.layout.tile_px / 2,
             me.y + engine.layout.tile_px,
         };
-        Particles.burst_off(self, .tuft, mid, engine.cull.bottom(me), 10, 0.8);
+        world_particles.burst_off(self, .tuft, mid, engine.cull.bottom(me), 10, 0.8);
     }
     if (self.player.mode != .morph) {
         const drain = self.player.shape().drain;
@@ -524,8 +524,8 @@ fn step_player(self: *Game, input: Player.Input) Stride {
     if (self.player.events.swapped) self.sounds.insert(.switch_item);
     if (self.player.events.started) |m| {
         const spec = self.player.spec();
-        const own = Cyborg.release_sound(self.player.fighter(), m);
-        const swing = own orelse Hits.swing_of(self.player.fighter(), spec.motion);
+        const own = cyborg.release_sound(self.player.fighter(), m);
+        const swing = own orelse hits.swing_of(self.player.fighter(), spec.motion);
         const again = striding == m;
         if (m != .parry and spec.cast == .none and !again) game_sound.cue(
             self,
@@ -561,7 +561,7 @@ fn step_weapons(self: *Game) void {
     if (self.blade_was_out and blade == null and pounce and !charging) {
         const f = self.player.feet();
         const paws = @Vector(2, f32){ f[0] + f[2] / 2, f[1] + f[3] + 1 };
-        Particles.kick_up_ground(self, paws, 0, std.math.pi, 4);
+        world_particles.kick_up_ground(self, paws, 0, std.math.pi, 4);
         self.parts.burst(.clod, paws, 1, 5, 1.3, 1.3);
         if (k.landing) |c| game_sound.cue(self, .thud, c, 0);
         if (k.lands) player_sounds.step_sound(self, 0, engine.Mixer.full);
@@ -570,8 +570,8 @@ fn step_weapons(self: *Game) void {
     }
     self.blade_was_out = blade != null;
     player_sounds.charge_growl(self);
-    Cyborg.hold(self);
-    Hits.cast(self, self.player.cast_now());
+    cyborg.hold(self);
+    hits.cast(self, self.player.cast_now());
     Shots.step(self);
     var drops: [Status.capacity]Status.Drop = undefined;
     for (self.statuses.tick(&drops)) |d| Uses.dropped(self, d);
@@ -585,7 +585,7 @@ fn step_mobs(self: *Game) void {
     Hedge.step(self);
     Zaps.step(self);
     laps.lap(.mobs);
-    Clouds.step(self);
+    world_clouds.step(self);
     laps.lap(.particles);
 }
 
@@ -595,10 +595,10 @@ fn step_body(self: *Game, stride: Stride) air.Crowns {
     self.regen_stamina();
     player_sounds.breathe(self, stride.ran);
     player_sounds.footfalls(self, stride.frame, stride.strode, stride.was_facing);
-    Particles.spawn_cable_sparks(self);
-    Particles.spawn_drips(self);
-    Particles.spawn_embers(self);
-    Particles.spawn_status_parts(self);
+    world_particles.spawn_cable_sparks(self);
+    world_particles.spawn_drips(self);
+    world_particles.spawn_embers(self);
+    world_particles.spawn_status_parts(self);
     const crowns = air.spawn(&self.parts, self.overworld, .{
         .tick = self.tick,
         .at = self.player.feet_middle(),
@@ -746,7 +746,7 @@ pub fn mob_hit(self: *Game, half_hearts: u8, from: @Vector(2, f32)) void {
 
 pub fn hurt(self: *Game, half_hearts: u8, from: @Vector(2, f32)) void {
     const middle = self.player.feet_middle();
-    const struck = health_rules.hit(self.vitals.health, half_hearts);
+    const struck = player_health.hit(self.vitals.health, half_hearts);
     self.vitals.health = struck.left;
     self.vitals.hurt_cool = hurt_ticks;
     self.edge.hurt();

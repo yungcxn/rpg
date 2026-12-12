@@ -5,7 +5,7 @@ const png = @import("png");
 const palette = @import("palette");
 const raster = @import("raster.zig");
 const Ctx = @import("Ctx.zig");
-const Sheet = @import("Sheet.zig");
+const px_sheet = @import("sheet.zig");
 const patch = @import("patch.zig");
 const args = @import("args.zig");
 const art = @import("art");
@@ -360,7 +360,7 @@ pub fn raster_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8)
             mark.key, frame, mark.x + art.overlay.x, mark.y + art.overlay.y, mark.ang,
         });
     };
-    try Sheet.print_legend(out);
+    try px_sheet.print_legend(out);
     try art.Grid.print(out, result.grid);
     if (problems.items.len == 0) return;
     try out.flush();
@@ -408,17 +408,20 @@ pub fn rasterize_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const 
     var maps: ?[2]png.Rgba = null;
     for (lines) |line| {
         const result = try raster_shot(ctx, text, line.shot, line.opts, .fail, true);
-        try Sheet.write(try ctx.sheet(), line.x, line.y, result.grid);
+        try px_sheet.write(try ctx.sheet(), line.x, line.y, result.grid);
         if (result.relief) |relief| {
             if (maps == null) {
-                const elevation = try image.file.read_png(io, arena, Sheet.elevation_path);
-                const normals = try image.file.read_png(io, arena, Sheet.normals_path);
+                const elevation = try image.file.read_png(io, arena, px_sheet.elevation_path);
+                const normals = try image.file.read_png(io, arena, px_sheet.normals_path);
                 maps = .{ elevation, normals };
             }
-            try Sheet.write_relief(maps.?, line.x, line.y, result.grid.w, relief);
+            try px_sheet.write_relief(maps.?, line.x, line.y, result.grid.w, relief);
         }
     }
-    if (maps) |m| for ([_][]const u8{ Sheet.elevation_path, Sheet.normals_path }, m) |path, img| {
+    if (maps) |m| for ([_][]const u8{
+        px_sheet.elevation_path,
+        px_sheet.normals_path,
+    }, m) |path, img| {
         try image.file.write_png(io, arena, path, img);
     };
     try ctx.save_sheet();
@@ -456,7 +459,7 @@ pub fn patch_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) 
             owned[y * raw.w + x] = !painted_later(lines[i + 1 ..], grids[i + 1 ..], sx, line.y + y);
         };
         const rect: args.Rect = .{ .x = line.x, .y = line.y, .w = raw.w, .h = raw.h };
-        const rec = try patch.diff(arena, raw, try Sheet.read(arena, img, rect), owned);
+        const rec = try patch.diff(arena, raw, try px_sheet.read(arena, img, rect), owned);
         if (rec.n == 0) continue;
         const path = try std.fmt.allocPrint(arena, "{s}/{s}_{d}_{d}.txt", .{
             words[2], line.shot, line.x, line.y,

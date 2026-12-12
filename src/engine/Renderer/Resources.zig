@@ -2,9 +2,9 @@
 
 const std = @import("std");
 const c = @import("c_vk_glfw");
-const vk_result = @import("result.zig");
+const vk_result = @import("vk_result.zig");
 const mem = @import("mem.zig");
-const L = @import("shaders/layout.zig");
+const layout = @import("shaders/layout.zig");
 const Base = @import("Base.zig");
 const Command = @import("Command.zig");
 const frame = @import("../frame.zig");
@@ -36,18 +36,34 @@ fn binding(
 }
 
 const bindings = [_]c.VkDescriptorSetLayoutBinding{
-    binding(L.binding_sheet, c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, c.VK_SHADER_STAGE_FRAGMENT_BIT),
-    binding(L.binding_map, c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, c.VK_SHADER_STAGE_FRAGMENT_BIT),
-    binding(L.binding_sprites, dynamic_ubo, c.VK_SHADER_STAGE_VERTEX_BIT),
-    binding(L.binding_lights, dynamic_ubo, c.VK_SHADER_STAGE_FRAGMENT_BIT),
-    binding(L.binding_material, c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, c.VK_SHADER_STAGE_FRAGMENT_BIT),
-    binding(L.binding_gbuf, c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, c.VK_SHADER_STAGE_FRAGMENT_BIT),
     binding(
-        L.binding_shadow_map,
+        layout.binding_sheet,
         c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
         c.VK_SHADER_STAGE_FRAGMENT_BIT,
     ),
-    binding(L.binding_menu, c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, c.VK_SHADER_STAGE_FRAGMENT_BIT),
+    binding(layout.binding_map, c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, c.VK_SHADER_STAGE_FRAGMENT_BIT),
+    binding(layout.binding_sprites, dynamic_ubo, c.VK_SHADER_STAGE_VERTEX_BIT),
+    binding(layout.binding_lights, dynamic_ubo, c.VK_SHADER_STAGE_FRAGMENT_BIT),
+    binding(
+        layout.binding_material,
+        c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
+        c.VK_SHADER_STAGE_FRAGMENT_BIT,
+    ),
+    binding(
+        layout.binding_gbuf,
+        c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
+        c.VK_SHADER_STAGE_FRAGMENT_BIT,
+    ),
+    binding(
+        layout.binding_shadow_map,
+        c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
+        c.VK_SHADER_STAGE_FRAGMENT_BIT,
+    ),
+    binding(
+        layout.binding_menu,
+        c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
+        c.VK_SHADER_STAGE_FRAGMENT_BIT,
+    ),
 };
 
 // FIXME: Targets, init_targets and deinit_targets wrap one image (gbuf) and an extent nobody
@@ -103,16 +119,16 @@ pub fn init(
     const targets = try init_targets(device, phys, extent);
     errdefer deinit_targets(device, targets);
     const target_usage = c.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | c.VK_IMAGE_USAGE_SAMPLED_BIT;
-    const shadow_w = L.shadow_w;
-    const shadow_h = L.shadow_h;
+    const shadow_w = layout.shadow_w;
+    const shadow_h = layout.shadow_h;
     const shadow_map =
         try mem.Image.init(device, phys, shadow_format, shadow_w, shadow_h, target_usage);
     errdefer shadow_map.deinit(device);
 
     const frames = Command.max_flightframes;
-    const sprites = try mem.FrameUbo.init(device, phys, @sizeOf(L.Sprites), frames);
+    const sprites = try mem.FrameUbo.init(device, phys, @sizeOf(layout.Sprites), frames);
     errdefer sprites.deinit(device);
-    const lights = try mem.FrameUbo.init(device, phys, @sizeOf(L.Lights), frames);
+    const lights = try mem.FrameUbo.init(device, phys, @sizeOf(layout.Lights), frames);
     errdefer lights.deinit(device);
 
     const layout_info = c.VkDescriptorSetLayoutCreateInfo{
@@ -220,12 +236,12 @@ fn deinit_targets(device: c.VkDevice, t: Targets) void {
 fn write_set(self: @This()) void {
     const ro = c.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
     const images = [_]struct { u32, c.VkImageView }{
-        .{ L.binding_sheet, self.sheet.view },
-        .{ L.binding_map, self.map.view },
-        .{ L.binding_material, self.material.view },
-        .{ L.binding_gbuf, self.targets.gbuf.view },
-        .{ L.binding_shadow_map, self.shadow_map.view },
-        .{ L.binding_menu, self.menu.view },
+        .{ layout.binding_sheet, self.sheet.view },
+        .{ layout.binding_map, self.map.view },
+        .{ layout.binding_material, self.material.view },
+        .{ layout.binding_gbuf, self.targets.gbuf.view },
+        .{ layout.binding_shadow_map, self.shadow_map.view },
+        .{ layout.binding_menu, self.menu.view },
     };
     var image_infos: [images.len]c.VkDescriptorImageInfo = undefined;
     var writes: [images.len + 2]c.VkWriteDescriptorSet = undefined;
@@ -247,8 +263,14 @@ fn write_set(self: @This()) void {
         .buffer = self.lights.buf.buf,
         .range = self.lights.size,
     };
-    writes[images.len] = write(self.set, L.binding_sprites, dynamic_ubo, null, &sprites_info);
-    writes[images.len + 1] = write(self.set, L.binding_lights, dynamic_ubo, null, &lights_info);
+    writes[images.len] = write(self.set, layout.binding_sprites, dynamic_ubo, null, &sprites_info);
+    writes[images.len + 1] = write(
+        self.set,
+        layout.binding_lights,
+        dynamic_ubo,
+        null,
+        &lights_info,
+    );
     c.vkUpdateDescriptorSets(self.device, writes.len, &writes, 0, null);
 }
 

@@ -5,17 +5,17 @@
 
 const Game = @import("../Game.zig");
 const combat = @import("../fight/combat.zig");
-const Hits = @import("fight/Hits.zig");
+const hits = @import("fight/hits.zig");
 
 const systems = .{
-    @import("weapons/Shears.zig"),
+    @import("weapons/shears.zig"),
     @import("weapons/Wellchain.zig"),
     @import("weapons/Boulderhead.zig"),
     @import("weapons/Reach.zig"),
-    @import("weapons/Moon.zig"),
-    @import("weapons/Fallow.zig"),
-    @import("weapons/Dreck.zig"),
-    @import("scrolls/Fire.zig"),
+    @import("weapons/moon.zig"),
+    @import("weapons/fallow.zig"),
+    @import("weapons/dreck.zig"),
+    @import("scrolls/fire.zig"),
     @import("scrolls/Thunder.zig"),
 };
 
@@ -26,7 +26,7 @@ pub fn step(game: *Game) ?[4]f32 {
     inline for (systems) |S| if (@hasDecl(S, "blade")) {
         blade = S.blade(game, blade);
     };
-    if (blade) |box| Hits.strike(game, box);
+    if (blade) |box| hits.strike(game, box);
     inline for (systems) |S| if (@hasDecl(S, "step")) S.step(game, blade);
     return blade;
 }

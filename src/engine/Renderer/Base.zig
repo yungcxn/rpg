@@ -3,9 +3,9 @@
 const std = @import("std");
 const builtin = @import("builtin");
 const c = @import("c_vk_glfw");
-const vk_result = @import("result.zig");
+const vk_result = @import("vk_result.zig");
 const QueueFamilyIds = @import("QueueFamilyIds.zig");
-const SwapChain = @import("SwapChain.zig");
+const swap_chain = @import("swap_chain.zig");
 
 const enable_validation_layers: bool = builtin.mode == .debug;
 const Name = [*c]const u8;
@@ -38,13 +38,13 @@ debug_messenger: c.VkDebugUtilsMessengerEXT = null,
 mode: Mode,
 surface: c.VkSurfaceKHR,
 phys_device: c.VkPhysicalDevice,
-swap_support: SwapChain.SupportDetails,
+swap_support: swap_chain.SupportDetails,
 family_ids: QueueFamilyIds,
 device: c.VkDevice,
 
 // FIXME: two module globals mirror the instance: active_mode copies self.mode so
 // instance_extensions and init_surface need no parameter, fixed_size makes
-// framebuffer_size(window) answer for windowless modes (Renderer, SwapChain call it). Pass
+// framebuffer_size(window) answer for windowless modes (Renderer, swap_chain call it). Pass
 // the mode, and store the fixed size on the Base the callers already hold
 var fixed_size: ?[2]u32 = null;
 var active_mode: Mode = .window;
@@ -336,7 +336,7 @@ fn pick_device(
     mode: Mode,
 ) vk_result.Error!struct {
     c.VkPhysicalDevice,
-    SwapChain.SupportDetails,
+    swap_chain.SupportDetails,
     QueueFamilyIds,
 } {
     // FIXME: two pickers: offscreen ranks the devices by type (discrete first), a window takes
@@ -361,7 +361,7 @@ fn pick_device(
         return .{ physdevices[i], .{ .capabilities = undefined }, family_lists[i] };
     }
 
-    var swap_chain_support: ?SwapChain.SupportDetails = null;
+    var swap_chain_support: ?swap_chain.SupportDetails = null;
     for (physdevices, 0..) |candidate, i| {
         const dev_ext_support: bool = try supports_dev_extensions(
             alloc,
@@ -373,7 +373,7 @@ fn pick_device(
             if (swap_chain_support != null) {
                 swap_chain_support.?.deinit(alloc);
             }
-            swap_chain_support = try SwapChain.SupportDetails.init(
+            swap_chain_support = try swap_chain.SupportDetails.init(
                 alloc,
                 candidate,
                 surface,

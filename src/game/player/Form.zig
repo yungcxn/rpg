@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const combat = @import("../fight/combat.zig");
-const kits = @import("../audio/kit.zig");
+const audio_kit = @import("../audio/kit.zig");
 const Player = @import("../Player.zig");
 const art_cyborg = @import("../art/forms/cyborg.zig");
 const art_leopard = @import("../art/forms/leopard.zig");
@@ -39,14 +39,14 @@ run: f32,
 dash: f32,
 dash_cost: f32,
 trail: Trail = .{},
-// the roll is two bounds, the second turning toward the stick (player/Bound.zig)
+// the roll is two bounds, the second turning toward the stick (player/bound.zig)
 bounds: bool = false,
 idle_ticks: u32,
 drain: f32,
 can_parry: bool,
 lantern: bool,
 digs: bool,
-kit: *const kits.Kit,
+kit: *const audio_kit.Kit,
 
 pub const FormId = enum(u8) { human, wolf, cyborg, vampire, leopard };
 
@@ -98,7 +98,7 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
         .can_parry = true,
         .lantern = true,
         .digs = false,
-        .kit = &kits.human,
+        .kit = &audio_kit.human,
     },
     .wolf = .{
         .weapon = .claws,
@@ -114,7 +114,7 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
         .can_parry = false,
         .lantern = false,
         .digs = true,
-        .kit = &kits.wolf,
+        .kit = &audio_kit.wolf,
     },
     .cyborg = .{
         .weapon = null,
@@ -132,7 +132,7 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
         .can_parry = false,
         .lantern = true,
         .digs = false,
-        .kit = &kits.cyborg,
+        .kit = &audio_kit.cyborg,
     },
     .vampire = .{
         .weapon = null,
@@ -149,7 +149,7 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
         .can_parry = false,
         .lantern = false,
         .digs = false,
-        .kit = &kits.human,
+        .kit = &audio_kit.human,
     },
     .leopard = .{
         .weapon = .strikes,
@@ -166,7 +166,7 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
         .can_parry = false,
         .lantern = false,
         .digs = false,
-        .kit = &kits.leopard,
+        .kit = &audio_kit.leopard,
     },
 });
 

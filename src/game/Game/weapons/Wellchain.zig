@@ -6,10 +6,10 @@ const combat = @import("../../fight/combat.zig");
 const wellchain = @import("../../fight/weapons/wellchain.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
-const Hits = @import("../fight/Hits.zig");
-const Carry = @import("../fight/Carry.zig");
+const fight_hits = @import("../fight/hits.zig");
+const carry = @import("../fight/carry.zig");
 const Dummy = @import("../../entities/Dummy.zig");
-const Particles = @import("../world/Particles.zig");
+const particles = @import("../world/particles.zig");
 
 const Wellchain = @This();
 
@@ -24,7 +24,7 @@ const reeled_stagger = 24;
 const leap_step = 5;
 
 // the line's first thing, px out from the feet's front edge where the hook meets it
-target: ?Hits.Target = null,
+target: ?fight_hits.Target = null,
 stop: f32 = 0,
 // the hook took hold: the reel or the leap runs on it
 set: bool = false,
@@ -60,14 +60,14 @@ fn aim(game: *Game, line: [4]f32) void {
     if (engine.vecmath.overlaps(line, dummy)) nearer(game, .dummy, dummy, 1);
     for (game.overworld.obj_pos, game.overworld.obj_kind, 0..) |at, kind, i| {
         if (kind == .bush or game.progress.gone.isSet(i)) continue;
-        const box = Hits.object_box(at);
+        const box = fight_hits.object_box(at);
         if (engine.vecmath.overlaps(line, box)) nearer(game, .{ .object = @intCast(i) }, box, -1);
     }
 }
 
 // `thing` when its near edge is closer along the facing than the stop so far; `into` px past the
 // edge (a mob is struck, an object only touched so the blade never breaks it)
-fn nearer(game: *Game, thing: Hits.Target, box: [4]f32, into: f32) void {
+fn nearer(game: *Game, thing: fight_hits.Target, box: [4]f32, into: f32) void {
     const px = out_to(game, box) + into;
     if (px >= game.well.stop) return;
     game.well.target = thing;
@@ -172,7 +172,7 @@ fn strike_near(game: *Game, i: u8, harm: u8) void {
         if (j == i or game.well.struck.isSet(j) or !r.alive(j)) continue;
         if (!engine.vecmath.overlaps(body, r.body_of(j))) continue;
         game.well.struck.set(j);
-        Hits.mob_blow(game, j, harm, r.middle(i), Hits.crack_sparks);
+        fight_hits.mob_blow(game, j, harm, r.middle(i), fight_hits.crack_sparks);
         game_sound.play_at(game, .mob_clash, r.middle(j)[0]);
     }
 }
@@ -210,17 +210,17 @@ fn take_hold(game: *Game) void {
 // the hooked pot flies off its tile to break at the feet over the reel
 fn fling_pot(game: *Game, i: u16) bool {
     if (game.carry.shot != null) return false;
-    const at = (Hits.Target{ .object = i }).middle(game);
-    Carry.remove_object(game, i);
+    const at = (fight_hits.Target{ .object = i }).middle(game);
+    carry.remove_object(game, i);
     const to = game.player.feet_middle();
     const ticks: f32 = @floatFromInt(combat.spec(.wellchain, .reel).active);
-    const z = Carry.release_height;
+    const z = carry.release_height;
     game.carry.shot = .{
         .obj = i,
         .pos = at,
         .vel = .{ (to[0] - at[0]) / ticks, (to[1] - at[1]) / ticks },
         .z = z,
-        .vz = (Carry.throw_gravity * ticks * (ticks - 1) / 2 - z) / ticks,
+        .vz = (carry.throw_gravity * ticks * (ticks - 1) / 2 - z) / ticks,
     };
     return true;
 }
@@ -252,7 +252,7 @@ fn leap(game: *Game) void {
     const box = switch (hold) {
         .mob => |i| if (game.mobs.alive(i)) game.mobs.body_of(i) else return,
         .dummy => Dummy.body(game.overworld.dummy),
-        .object => |i| Hits.object_box(game.overworld.obj_pos[i]),
+        .object => |i| fight_hits.object_box(game.overworld.obj_pos[i]),
     };
     const left = out_to(game, box) - leap_gap;
     if (left <= 0) return;
@@ -300,7 +300,7 @@ fn line_tip(game: *const Game) @Vector(2, f32) {
 }
 
 // the reeled catch: a mob where it is dragged, a pot in its flight
-fn caught_at(game: *const Game, hold: Hits.Target) @Vector(2, f32) {
+fn caught_at(game: *const Game, hold: fight_hits.Target) @Vector(2, f32) {
     return switch (hold) {
         .object => {
             const shot = game.carry.shot orelse return game.player.feet_middle();
@@ -313,7 +313,7 @@ fn caught_at(game: *const Game, hold: Hits.Target) @Vector(2, f32) {
 // the hook lands far ahead: the ground kicks up in a ring, clods, a jolt
 fn slam(game: *Game, box: [4]f32) void {
     const at = engine.vecmath.middle(box);
-    Particles.kick_up_ground(game, at, 0, std.math.pi * 2, 10);
+    particles.kick_up_ground(game, at, 0, std.math.pi * 2, 10);
     game.parts.burst(.clod, at, 1, 8, 1.6, 1.4);
     game_sound.play_at(game, .wellchain_slam_land, at[0]);
     game.shake = @max(game.shake, Game.leap_shake_charged);
@@ -321,7 +321,7 @@ fn slam(game: *Game, box: [4]f32) void {
 
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
-const util = @import("../test_util.zig");
+const test_util = @import("../test_util.zig");
 const Player = @import("../../Player.zig");
 const engine = @import("engine");
 const mob_types = @import("../../entities/mobs/types.zig");
@@ -331,13 +331,13 @@ const game_sound = @import("../sound.zig");
 fn wellchain_game(kind: mob_types.Kind, dx: f32) Game {
     var g = Game.init_plain(&overworld.baked);
     g.mobs.kind[0] = kind;
-    _ = util.mob_target(&g, dx);
+    _ = test_util.mob_target(&g, dx);
     g.player.weapon = .wellchain;
     return g;
 }
 
 fn hold_heavy(g: *Game) void {
-    g.step(util.press(.heavy));
+    g.step(test_util.press(.heavy));
 }
 
 fn run(g: *Game, ticks: usize) void {
@@ -384,13 +384,13 @@ test "wellchain: a cast that meets nothing takes no hold" {
 
 test "wellchain: lights in a row quicken, a pause drops the momentum" {
     var g = wellchain_game(.grazer, 200);
-    g.step(util.press(.attack));
+    g.step(test_util.press(.attack));
     try t.expectEqual(@as(u2, 0), g.player.niche.momentum);
     var steps: [3]u2 = undefined;
     for (&steps) |*m| {
         const at = g.player.move;
         for (0..60) |k| {
-            g.step(if (k % 2 == 0) util.press(.attack) else .empty);
+            g.step(if (k % 2 == 0) test_util.press(.attack) else .empty);
             if (g.player.move != at) break;
         }
         m.* = g.player.niche.momentum;
@@ -398,7 +398,7 @@ test "wellchain: lights in a row quicken, a pause drops the momentum" {
     try t.expectEqualSlices(u2, &.{ 1, 2, 3 }, &steps);
     try t.expect(g.player.spec().windup < combat.spec(.wellchain, g.player.move).windup);
     run(&g, 90);
-    g.step(util.press(.attack));
+    g.step(test_util.press(.attack));
     g.step(.empty);
     try t.expectEqual(@as(u2, 0), g.player.niche.momentum);
 }
@@ -460,15 +460,15 @@ test "wellchain: light held after the third whirls on, the stick walks it, stami
     var g = wellchain_game(.grazer, 200);
     var k: usize = 0;
     while (g.player.move != .light2) : (k += 1) {
-        g.step(if (k % 2 == 0) util.press(.attack) else .empty);
+        g.step(if (k % 2 == 0) test_util.press(.attack) else .empty);
         try t.expect(k < 120);
     }
     while (g.player.mode_ticks <= g.player.spec().windup) g.step(.empty);
     while (g.player.move != .whirl) : (k += 1) {
-        g.step(util.press(.attack));
+        g.step(test_util.press(.attack));
         try t.expect(k < 240);
     }
-    var walk = util.press(.attack);
+    var walk = test_util.press(.attack);
     walk.insert(.right);
     const from = g.player.feet_middle()[0];
     for (0..30) |_| g.step(walk);
@@ -498,7 +498,7 @@ test "wellchain: the hook the game holds flies out along the line, then rides th
 test "wellchain: its own sounds: the lash and its clank, the hook taking hold, the slam landing" {
     var g = wellchain_game(.grazer, 30);
     g.mobs.hp[0] = 100;
-    g.step(util.press(.attack));
+    g.step(test_util.press(.attack));
     try t.expect(g.sounds.contains(.wellchain_lash));
     var heard = false;
     for (0..40) |_| {
@@ -539,7 +539,7 @@ fn reel_then_round(g: *Game) !void {
     hold_heavy(g);
     for (0..60) |_| if (g.player.move != .reel) g.step(.empty);
     try t.expectEqual(combat.Move.reel, g.player.move);
-    g.step(util.press(.heavy));
+    g.step(test_util.press(.heavy));
     for (0..30) |_| if (g.player.move != .heavy2) g.step(.empty);
     try t.expectEqual(combat.Move.heavy2, g.player.move);
 }
@@ -599,7 +599,7 @@ test "wellchain: a heavy pressed as the hook bites swings the round after the re
     g.mobs.hp[0] = 200;
     hold_heavy(&g);
     for (0..60) |_| if (g.player.move != .reel) g.step(.empty);
-    g.step(util.press(.heavy));
+    g.step(test_util.press(.heavy));
     var rounded = false;
     for (0..40) |_| {
         g.step(.empty);

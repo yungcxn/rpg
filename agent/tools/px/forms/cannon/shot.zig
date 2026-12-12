@@ -5,7 +5,7 @@ const Canvas = @import("../Canvas.zig");
 const fx = @import("../fx.zig");
 const top_shot = @import("top_shot.zig");
 const open = @import("open.zig");
-const hit_part = @import("hit.zig");
+const hit = @import("hit.zig");
 
 const pip_a = [_][]const u8{
     "..ooss.",
@@ -134,8 +134,8 @@ pub fn end(cv: Canvas, lv: usize, k: usize, x: f64, y: f64) void {
             },
             else => {},
         },
-        3 => hit_part.hit(cv, 3, k, x, y, 13),
-        4 => hit_part.hit(cv, 4, k, x, y, 14),
+        3 => hit.hit(cv, 3, k, x, y, 13),
+        4 => hit.hit(cv, 4, k, x, y, 14),
         else => top_shot.end(cv, k, x, y),
     }
 }

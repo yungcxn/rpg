@@ -3,7 +3,7 @@
 const std = @import("std");
 const c = @import("c_vk_glfw");
 const Base = @import("Base.zig");
-const vk_result = @import("result.zig");
+const vk_result = @import("vk_result.zig");
 const QueueFamilyIds = @import("QueueFamilyIds.zig");
 const mem = @import("mem.zig");
 

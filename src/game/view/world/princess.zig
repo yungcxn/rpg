@@ -6,7 +6,7 @@ const Sorted = @import("../Sorted.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_onlooker = @import("../../art/onlooker.zig");
 const engine = @import("engine");
-const Interact = @import("../../Game/world/Interact.zig");
+const interact = @import("../../Game/world/interact.zig");
 const player_look = @import("../../player/look.zig");
 
 const bubble_dy = 4;
@@ -25,7 +25,7 @@ pub fn add_princess(sorted: *Sorted, game: *const Game) void {
     const faces = if (looker.turned(.princess)) to_player.opposite() else to_player;
     sorted.add(engine.cell.sprite(x, y, art_onlooker.princess.get(faces), 1, 2));
 
-    if (game.talk == null and Interact.can_talk(game)) {
+    if (game.talk == null and interact.can_talk(game)) {
         sorted.add(engine.cell.sprite(x, y + bubble_dy, art_hud.talk_bubble, 1, 1));
     }
 }

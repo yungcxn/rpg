@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const Ctx = @import("Ctx.zig");
-const Sheet = @import("Sheet.zig");
+const sheet = @import("sheet.zig");
 const args = @import("args.zig");
 const art = @import("art");
 
@@ -133,7 +133,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     while (at < words.len) : (at += group_words) {
         try sources.append(
             arena,
-            try Sheet.read(arena, try ctx.sheet(), try args.rect(words[at..])),
+            try sheet.read(arena, try ctx.sheet(), try args.rect(words[at..])),
         );
     }
     try synth(arena, grid, sources.items, try art.cli.number(usize, words[1]));

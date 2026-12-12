@@ -392,7 +392,7 @@ pub fn build(b: *std.Build) void {
     tool_step(b, "px", px_mod, "Pixel art tool, see agent/tools/px.zig");
 
     // how loud a raw recording is: zig build loud -- <file.raw> <rate> <channels> [secs]
-    const meter = b.createModule(.{ .root_source_file = b.path("src/engine/dev/meter.zig") });
+    const meter = b.createModule(.{ .root_source_file = b.path("src/engine/dev/Meter.zig") });
     const loud_mod = b.createModule(.{
         .root_source_file = b.path("agent/tools/sound/loud.zig"),
         .target = b.graph.host,

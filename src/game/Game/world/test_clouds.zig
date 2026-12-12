@@ -8,8 +8,8 @@ const Mobs = @import("../../entities/Mobs.zig");
 const WorldClouds = @import("../../world/Clouds.zig");
 const engine = @import("engine");
 const Game = @import("../../Game.zig");
-const Clouds = @import("Clouds.zig");
-const util = @import("../test_util.zig");
+const clouds = @import("clouds.zig");
+const test_util = @import("../test_util.zig");
 const grid = @import("../../world/overworld/grid.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const mob_kinds = @import("../../entities/mobs/kinds.zig");
@@ -46,7 +46,7 @@ const tracked: WorldClouds.Air = .{ .tracked = true };
 
 // FIXME: the first four tests (smoke, scent, tracked chase, chaff on a lock) drive a lone
 // Mobs in given air and never touch Game: they are the mobs' senses tests and belong
-// with mobs/mobs; this file keeps the Clouds.zig ones (cut, breath, mist step, bang)
+// with mobs/mobs; this file keeps the clouds.zig ones (cut, breath, mist step, bang)
 test "smoke round either body halves the spot range, past it the mob stays on patrol" {
     for ([_]mob_types.Kind{ .grazer, .crab, .kite, .pigeonhole }) |kind| {
         const spot = mob_kinds.table.get(kind).senses.spot;
@@ -132,10 +132,10 @@ test "the Hedgecutter through tall plants throws chaff and a whisk; other blades
     const box = [4]f32{ at[0] - 4, at[1] - 4, 8, 8 };
     var g = Game.init_plain(&overworld.baked);
     g.player.weapon = .bridgebreaker;
-    Clouds.cut(&g, box);
+    clouds.cut(&g, box);
     try t.expectEqual(@as(u4, 0), g.clouds.density_at(.chaff, at));
     g.player.weapon = .hedgecutter;
-    Clouds.cut(&g, box);
+    clouds.cut(&g, box);
     try t.expect(g.clouds.density_at(.chaff, at) >= WorldClouds.chaffed_at);
     try t.expect(g.sounds.contains(.chaff_whisk));
 }
@@ -165,13 +165,13 @@ fn mist_step(dir: controls.Action, start: u32) Step {
     g.tick = start;
     g.player.place(open_spot());
     const was = g.player.feet_middle();
-    var acts = util.press(.roll);
+    var acts = test_util.press(.roll);
     acts.insert(dir);
     g.step(acts);
     var mist: u4 = 0;
     while (g.player.mode == .roll) {
         mist = @max(mist, g.clouds.density_at(.mist, g.player.feet_middle()));
-        g.step(util.press(dir));
+        g.step(test_util.press(dir));
     }
     return .{ .reach = @abs(g.player.feet_middle()[0] - was[0]), .mist = mist };
 }
@@ -211,9 +211,9 @@ test "the bang blows its cone clear and leaves a dust front at its far edge" {
     const m = g.mobs.middle(i);
     const c = g.mobs.blasters.cone(i);
     const inside = @Vector(2, f32){ m[0] + c[0] * 32, m[1] + c[1] * 32 };
-    Clouds.puff(&g, .smoke, inside, WorldClouds.most);
+    clouds.puff(&g, .smoke, inside, WorldClouds.most);
     try t.expect(g.clouds.density_at(.smoke, inside) > 0);
-    Clouds.bang(&g, i);
+    clouds.bang(&g, i);
     try t.expectEqual(@as(u4, 0), g.clouds.density_at(.smoke, inside));
     const depth = g.mobs.row(i).blast.?.depth;
     const front = @Vector(2, f32){ m[0] + c[0] * (depth + 8), m[1] + c[1] * (depth + 8) };

@@ -5,7 +5,7 @@ const std = @import("std");
 const combat = @import("../../fight/combat.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
-const Particles = @import("../world/Particles.zig");
+const particles = @import("../world/particles.zig");
 const Knocks = @import("Knocks.zig");
 const Status = @import("../fight/Status.zig");
 const player_sounds = @import("../world/player_sounds.zig");
@@ -144,7 +144,7 @@ pub fn step(game: *Game, _: ?[4]f32) void {
 fn land(game: *Game) void {
     player_sounds.step_sound(game, 0, engine.Mixer.full);
     game.sounds.insert(.reach_land);
-    Particles.kick_up_ground(game, game.player.feet_middle(), 0, std.math.pi, landing_dust);
+    particles.kick_up_ground(game, game.player.feet_middle(), 0, std.math.pi, landing_dust);
 }
 
 const landing_dust = 3;
@@ -164,7 +164,7 @@ fn rake(game: *Game, passed: u32) void {
     // the ground torn up where the point passes, the ring as wide as the blade level strikes
     const wide = reach.rake_reach[game.blade_gain(.reach)];
     const tip = @Vector(2, f32){ feet[0] + out[0] * wide, feet[1] + out[1] * wide };
-    Particles.kick_up_ground(game, tip, a - std.math.pi / 2.0, 0.6, 2);
+    particles.kick_up_ground(game, tip, a - std.math.pi / 2.0, 0.6, 2);
     var left = game.reach.caught.iterator(.{});
     var place: u8 = 0;
     while (left.next()) |i| {
@@ -187,7 +187,7 @@ fn rake(game: *Game, passed: u32) void {
 
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
-const util = @import("../test_util.zig");
+const test_util = @import("../test_util.zig");
 const recipes = @import("recipes");
 const reach = @import("../../fight/weapons/reach.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
@@ -198,7 +198,7 @@ const player_look = @import("../../player/look.zig");
 fn reach_at(kind: mob_types.Kind, dx: f32, level: u2) Game {
     var g = Game.init_plain(&overworld.baked);
     g.mobs.kind[0] = kind;
-    _ = util.mob_target(&g, dx);
+    _ = test_util.mob_target(&g, dx);
     g.mobs.hp[0] = 200;
     g.mobs.poise[0] = 200;
     g.player.weapon = .reach;
@@ -212,7 +212,7 @@ fn annoying(g: *const Game, i: usize) u3 {
 
 // the key held `held` ticks, then let go for `after`
 fn hold(g: *Game, key: @import("../../input/controls.zig").Action, held: usize, after: usize) void {
-    for (0..held) |_| g.step(util.press(key));
+    for (0..held) |_| g.step(test_util.press(key));
     for (0..after) |_| g.step(.empty);
 }
 
@@ -246,7 +246,7 @@ test "reach: a tap jabs, light held levels and runs while stamina lasts, let go 
     try t.expectEqual(.sprint_attack, run.player.move);
     var ticks: usize = 0;
     while (g.player.move == .ram and g.player.mode == .attack) : (ticks += 1) {
-        g.step(util.press(.attack));
+        g.step(test_util.press(.attack));
         try t.expect(ticks < 2000);
     }
     try t.expect(ticks > 120 and g.vitals.stamina <= 0);
@@ -257,7 +257,7 @@ test "reach: the run throws a light mob aside and passes, a heavy one is only st
         for ([_]u2{ 1, 3 }) |level| {
             var g = reach_at(kind, 40, level);
             const home = g.mobs.middle(0);
-            var keys = util.press(.attack);
+            var keys = test_util.press(.attack);
             keys.insert(.right);
             for (0..50) |_| g.step(keys);
             try t.expect(g.mobs.hp[0] < 200);
@@ -347,7 +347,7 @@ test "reach: the raking body turns through every facing once, then hops up and l
 
 test "reach: the levelled run strides through its six frames and stands on the first" {
     var g = reach_at(.grazer, 200, 1);
-    var keys = util.press(.attack);
+    var keys = test_util.press(.attack);
     hold(&g, .attack, combat.charge_min + 4, 0);
     try t.expectEqual(0, player_look.frame(&g.player));
     keys.insert(.right);
@@ -357,7 +357,7 @@ test "reach: the levelled run strides through its six frames and stands on the f
         seen |= @as(u8, 1) << @intCast(player_look.frame(&g.player));
     }
     try t.expectEqual(0b111_1110, seen);
-    g.step(util.press(.attack));
+    g.step(test_util.press(.attack));
     try t.expectEqual(0, player_look.frame(&g.player));
 }
 
@@ -397,12 +397,12 @@ fn heard(
 
 test "reach: a jab stabs, the thrust pierces, the heavy rings the bell of its blade level" {
     var jab = reach_at(.grazer, 22, 1);
-    jab.step(util.press(.attack));
+    jab.step(test_util.press(.attack));
     try t.expect(heard(&jab, .empty, 30, .reach_stab) == 1);
     const bells_of = [_]recipes.Id{ .reach_bell_1, .reach_bell_2, .reach_bell_3 };
     for ([_]u2{ 1, 2, 3 }) |level| {
         var g = reach_at(.banger, 30, level);
-        g.step(util.press(.heavy));
+        g.step(test_util.press(.heavy));
         for (0..45) |_| {
             g.step(.empty);
             for (bells_of, 1..) |b, l| if (g.sounds.contains(b)) try t.expectEqual(level, l);
@@ -413,7 +413,7 @@ test "reach: a jab stabs, the thrust pierces, the heavy rings the bell of its bl
 
 test "reach: the run is heard once as it levels, then only its strides' footfalls" {
     var g = reach_at(.grazer, 200, 1);
-    var keys = util.press(.attack);
+    var keys = test_util.press(.attack);
     keys.insert(.right);
     const levelled = heard(&g, keys, combat.charge_min + 2, .reach_level);
     try t.expectEqual(@as(u32, 1), levelled);
@@ -431,7 +431,7 @@ test "reach: the run is heard once as it levels, then only its strides' footfall
 
 test "reach: the heavy hops back with a scuff and lands on both feet" {
     var g = reach_at(.banger, 200, 1);
-    g.step(util.press(.heavy));
+    g.step(test_util.press(.heavy));
     const s = combat.spec(.reach, .heavy);
     while (g.player.mode_ticks + 1 < s.windup + s.active + combat.hop_wait) g.step(.empty);
     try t.expectEqual(@as(u32, 1), heard(&g, .empty, 1, .reach_hop));

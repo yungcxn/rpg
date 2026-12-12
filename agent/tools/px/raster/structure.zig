@@ -1,7 +1,7 @@
 //! the structure checks of a render: islands, floating parts and seams
 
 const std = @import("std");
-const botany_lib = @import("botany.zig");
+const raster_botany = @import("botany.zig");
 const Shot = @import("Shot.zig");
 const materials = @import("materials.zig");
 
@@ -209,7 +209,7 @@ pub fn botany(
     const w = seen.w;
     var part_count: usize = 0;
     for (tris) |tri| part_count = @max(part_count, @as(usize, tri.part) + 1);
-    const class_of = try gpa.alloc(botany_lib.Class, part_count);
+    const class_of = try gpa.alloc(raster_botany.Class, part_count);
     defer gpa.free(class_of);
     @memset(class_of, .other);
     var wood_tris: std.ArrayList(Shot.Tri) = .empty;
@@ -221,7 +221,7 @@ pub fn botany(
     }
     if (wood_tris.items.len == 0) return;
 
-    const classes = try gpa.alloc(botany_lib.Class, w * h);
+    const classes = try gpa.alloc(raster_botany.Class, w * h);
     defer gpa.free(classes);
     for (classes, seen.part) |*class, part| {
         class.* = if (part == no_part or part >= part_count) .sky else class_of[part];
@@ -236,10 +236,10 @@ pub fn botany(
         if (classes[at] != .wood) hidden[at] = true;
     }
 
-    var found: std.ArrayList(botany_lib.Found) = .empty;
+    var found: std.ArrayList(raster_botany.Found) = .empty;
     defer found.deinit(gpa);
-    const options: botany_lib.Options = .{ .max_stick = render_stick, .hidden_wood = hidden };
-    try botany_lib.check(gpa, classes, w, h, options, &found);
+    const options: raster_botany.Options = .{ .max_stick = render_stick, .hidden_wood = hidden };
+    try raster_botany.check(gpa, classes, w, h, options, &found);
     for (found.items) |problem| {
         const kind: Kind = switch (problem.kind) {
             .hole => .hole,

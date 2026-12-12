@@ -10,7 +10,7 @@ const sfx = @import("../audio/sfx.zig");
 const recipes = @import("recipes");
 const tripod = @import("mobs/tripod.zig");
 const palette = @import("palette");
-const cues = @import("../entities/mobs/cues.zig");
+const mob_cues = @import("../entities/mobs/cues.zig");
 const timings = @import("timings.zig");
 const grazer = @import("mobs/grazer.zig");
 const crab = @import("mobs/crab.zig");
@@ -279,7 +279,7 @@ fn crab_heard(r: *Mobs, at: [2]f32, until: mob_types.State) [200]?recipes.Id {
         if (n > 0 and r.state[0] == until) break;
         const tick: u32 = @intCast(n);
         const event = r.update(0, at, tick, &overworld.baked.solid);
-        o.* = cues.crab_sound(r, 0, event, tick);
+        o.* = mob_cues.crab_sound(r, 0, event, tick);
     }
     return out;
 }
@@ -303,7 +303,7 @@ test "the crab's sounds: a skitter a chase step, the clamp's two clacks, the spi
     const second = clamp.windup + clamp.active + clamp.gap;
     for (heard, 0..) |h, n| {
         var want: ?recipes.Id = null;
-        if (n == 0) want = cues.mob_sounds.get(.windup);
+        if (n == 0) want = mob_cues.mob_sounds.get(.windup);
         if (n == clamp.windup) want = .crab_clack;
         if (n == second) want = .crab_clack_b;
         try t.expectEqual(want, h);

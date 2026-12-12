@@ -7,7 +7,7 @@ const combat = @import("../combat.zig");
 pub const second_cut = 4;
 // ticks a mob the scissor snap caught stays gripped, standing where it is
 pub const grip_ticks = 20;
-// the run through (Game/weapons/Shears.zig Run): a mob whose near edge lies within `run_reach` px
+// the run through (Game/weapons/shears.zig Run): a mob whose near edge lies within `run_reach` px
 // ahead in the run's lane is run past, the player ending `run_past` px beyond its far edge (at
 // most `run_most`); with none it is a plain dash of `run_px`
 pub const run_px = 48.0;

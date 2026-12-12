@@ -4,7 +4,7 @@ const std = @import("std");
 const Mobs = @import("../Mobs.zig");
 const grid = @import("../../world/overworld/grid.zig");
 const Herd = @import("Herd.zig");
-const bend = @import("collie_drive.zig");
+const collie_drive = @import("collie_drive.zig");
 const types = @import("types.zig");
 const kinds = @import("kinds.zig");
 
@@ -46,7 +46,10 @@ test "the drive curves out to the side the player heads for and ends on its lock
     for (0..steps) |a| for (0..steps) |d| {
         const ang = 2 * std.math.pi * @as(f32, @floatFromInt(a)) / steps;
         const chord = @Vector(2, f32){ @cos(ang), @sin(ang) };
-        const heads = bend.turn(chord, 2 * std.math.pi * @as(f32, @floatFromInt(d)) / steps);
+        const heads = collie_drive.turn(
+            chord,
+            2 * std.math.pi * @as(f32, @floatFromInt(d)) / steps,
+        );
         const drift = @Vector(2, f32){ heads[0] * 1.2, heads[1] * 1.2 };
         const run = try drive_run(chord, drift);
         try t.expectEqual(@as(usize, drive.active), run.ticks);
@@ -61,9 +64,9 @@ test "the drive curves out to the side the player heads for and ends on its lock
 
 test "a still player gets a fixed side per collie; a straight attack never bends" {
     const chord = @Vector(2, f32){ 1, 0 };
-    try t.expectEqual(@as(f32, 1), bend.side(chord, .{ 0, 0 }, 0));
-    try t.expectEqual(@as(f32, -1), bend.side(chord, .{ 0, 0 }, 1));
-    try t.expectEqual(@as(f32, 1), bend.side(chord, .{ 3, 0 }, 0));
+    try t.expectEqual(@as(f32, 1), collie_drive.side(chord, .{ 0, 0 }, 0));
+    try t.expectEqual(@as(f32, -1), collie_drive.side(chord, .{ 0, 0 }, 1));
+    try t.expectEqual(@as(f32, 1), collie_drive.side(chord, .{ 3, 0 }, 0));
     for (std.enums.values(types.Kind)) |kind| {
         for (kinds.table.get(kind).attacks, 0..) |a, k| {
             const bends = kind == .collie and k == 1;

@@ -12,7 +12,7 @@
 //   dark     navy, no shadow (on sand labels and sky keycaps)
 const std = @import("std");
 const Ctx = @import("Ctx.zig");
-const Sheet = @import("Sheet.zig");
+const sheet = @import("sheet.zig");
 const art = @import("art");
 const args = @import("args.zig");
 
@@ -229,6 +229,6 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
             @memcpy(dest, baked[y * art.Grid.tile_px ..][0..art.Grid.tile_px]);
         }
     }
-    try Sheet.print_legend(out);
+    try sheet.print_legend(out);
     try art.Grid.print(out, grid);
 }

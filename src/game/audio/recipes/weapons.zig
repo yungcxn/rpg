@@ -75,7 +75,7 @@ pub const picks = .{
     .beam_blue = Pick{ .swing = .cyborg_saber_1, .hit = .sizzle_hit },
     .beam_red = Pick{ .swing = .cyborg_saber_2, .hit = .sizzle_hit },
     .beam_green = Pick{ .swing = .cyborg_saber_3, .hit = .sizzle_hit },
-    // cannon and punch: each release its level's own sound (Game/forms/Cyborg.zig), not the swing
+    // cannon and punch: each release its level's own sound (Game/forms/cyborg.zig), not the swing
     .cannon = Pick{ .swing = .cyborg_cannon_1, .hit = .clank_heavy },
     .punch = Pick{ .swing = .cyborg_punch_1, .hit = .clank_heavy },
     // the hits by move and level: Game/weapons/Reach.zig hit_sound

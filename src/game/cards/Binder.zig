@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const cards = @import("../cards.zig");
-const cards_menu = @import("../ui/cards_menu.zig");
+const CardsMenu = @import("../ui/CardsMenu.zig");
 const build_options = @import("build_options");
 
 const Binder = @This();
@@ -269,5 +269,5 @@ test "mini states: empty, lit, dim out of its field, down" {
 }
 
 test {
-    _ = cards_menu;
+    _ = CardsMenu;
 }

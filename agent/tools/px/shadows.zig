@@ -3,7 +3,7 @@
 const std = @import("std");
 const png = @import("png");
 const Ctx = @import("Ctx.zig");
-const Sheet = @import("Sheet.zig");
+const sheet = @import("sheet.zig");
 const args = @import("args.zig");
 const art = @import("art");
 
@@ -149,7 +149,7 @@ test "sprites carry no baked ground shadows" {
     const img = try png.decode(gpa, @embedFile("sheet_png"));
     defer gpa.free(img.px);
     for (sprite_regions) |region| {
-        const grid = try Sheet.read(
+        const grid = try sheet.read(
             gpa,
             img,
             args.tiles(region[0], region[1], region[2], region[3]),
@@ -192,7 +192,7 @@ pub fn unshadow_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u
     const arena = ctx.arena;
     if (words.len != 6) return error.Usage;
     const rect = try args.rect(words);
-    const grid = try Sheet.read(arena, try ctx.sheet(), rect);
+    const grid = try sheet.read(arena, try ctx.sheet(), rect);
     const mask = try arena.alloc(bool, grid.px.len);
     const cell_w = try art.cli.number(usize, words[4]) * art.Grid.tile_px;
     const cell_h = try art.cli.number(usize, words[5]) * art.Grid.tile_px;
@@ -200,7 +200,7 @@ pub fn unshadow_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u
     for (grid.px, mask) |*pixel, masked| if (masked) {
         pixel.* = 0;
     };
-    try Sheet.write(try ctx.sheet(), rect.x, rect.y, grid);
+    try sheet.write(try ctx.sheet(), rect.x, rect.y, grid);
     try ctx.save_sheet();
     try out.print("cleared {d} ground shadow px\n", .{n});
 }

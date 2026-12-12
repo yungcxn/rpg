@@ -5,7 +5,7 @@ const std = @import("std");
 const frame = @import("../frame.zig");
 const frame_stats = @import("../dev/frame_stats.zig");
 const mem = @import("mem.zig");
-const vk_result = @import("result.zig");
+const vk_result = @import("vk_result.zig");
 
 const alloc = std.heap.page_allocator;
 const bytes_per_pixel = 4;

@@ -4,7 +4,7 @@ const std = @import("std");
 const synth = @import("synth");
 const Rng = @import("../../Rng.zig");
 
-const pan_split = @import("../pan.zig");
+const audio_pan = @import("../pan.zig");
 pub const grains = 6;
 // a grain rises over `attack` samples, then falls to 0 at its end (against clicks)
 const attack = 32;
@@ -97,13 +97,13 @@ pub const State = struct {
         const side_off: i32 = @intCast((r >> 24 & 255) * 2 * spread / 255);
         const spread_pan = std.math.clamp(
             @as(i32, pan) + side_off - spread,
-            -pan_split.side,
-            pan_split.side,
+            -audio_pan.side,
+            audio_pan.side,
         );
-        const shares = pan_split.sides(@intCast(spread_pan));
+        const shares = audio_pan.sides(@intCast(spread_pan));
         st.gain[g] = .{
-            @intCast(vol * @as(u32, @intCast(shares[0])) / pan_split.side),
-            @intCast(vol * @as(u32, @intCast(shares[1])) / pan_split.side),
+            @intCast(vol * @as(u32, @intCast(shares[0])) / audio_pan.side),
+            @intCast(vol * @as(u32, @intCast(shares[1])) / audio_pan.side),
         };
     }
 
@@ -187,7 +187,7 @@ test "a spike of drive swells the rustle for a moment, then it dies away" {
 }
 
 test "click free and bounded, even with every grain at the band's top" {
-    const Meter = @import("../../dev/meter.zig");
+    const Meter = @import("../../dev/Meter.zig");
     var st: State = .init(5);
     const seconds = 20;
     const pcm = try std.testing.allocator.alloc(i32, seconds * synth.rate * 2);

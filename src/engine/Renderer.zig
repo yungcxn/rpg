@@ -2,13 +2,13 @@
 
 const c = @import("c_vk_glfw");
 const std = @import("std");
-const types = @import("frame.zig");
+const engine_frame = @import("frame.zig");
 const input = @import("input.zig");
 const alloc = std.heap.page_allocator;
-const vk_result = @import("Renderer/result.zig");
+const vk_result = @import("Renderer/vk_result.zig");
 const Base = @import("Renderer/Base.zig");
 const Queue = @import("Renderer/Queue.zig");
-const SwapChain = @import("Renderer/SwapChain.zig");
+const swap_chain = @import("Renderer/swap_chain.zig");
 const Pipeline = @import("Renderer/Pipeline.zig");
 const Sync = @import("Renderer/Sync.zig");
 const Command = @import("Renderer/Command.zig");
@@ -35,7 +35,7 @@ const shadow_frag align(@alignOf(u32)) = @embedFile("shadow_fragment_shader").*;
 
 base: Base,
 queue: Queue,
-swap_chain_data: SwapChain.Data,
+swap_chain_data: swap_chain.Data,
 shadow_pipeline: Pipeline,
 scene_pipeline: Pipeline,
 light_pipeline: Pipeline,
@@ -53,10 +53,12 @@ tints: [layout.tints_max][16]u4,
 io: std.Io,
 
 comptime {
-    if (!std.meta.eql(types.max_view, layout.max_view)) @compileError("shadow map not the view");
+    if (!std.meta.eql(engine_frame.max_view, layout.max_view)) @compileError(
+        "shadow map not the view",
+    );
 }
 
-pub fn init(config: types.Config) vk_result.Error!@This() {
+pub fn init(config: engine_frame.Config) vk_result.Error!@This() {
     const base = try Base.init(
         alloc,
         config.title,
@@ -67,9 +69,9 @@ pub fn init(config: types.Config) vk_result.Error!@This() {
     const queue = try Queue.init(&base);
 
     const swap_chain_data = if (base.mode == .offscreen)
-        try SwapChain.Data.init_offscreen(alloc, &base, config.window, Command.max_flightframes)
+        try swap_chain.Data.init_offscreen(alloc, &base, config.window, Command.max_flightframes)
     else
-        try SwapChain.Data.init(alloc, &base);
+        try swap_chain.Data.init(alloc, &base);
 
     const command = try Command.init(base.device, base.family_ids);
     const resources = try Resources.init(
@@ -200,7 +202,7 @@ pub fn take_probe(self: *@This()) ?frame_stats.Stats {
     return self.probe.take();
 }
 
-pub fn last_frame(self: *const @This()) types.FramePixels {
+pub fn last_frame(self: *const @This()) engine_frame.FramePixels {
     return self.probe.last_frame();
 }
 
@@ -219,8 +221,8 @@ fn extent(self: *const @This()) [2]u32 {
     return .{ swap_extent.width, swap_extent.height };
 }
 
-fn fit(self: *const @This()) types.Fit {
-    return types.fit(self.extent());
+fn fit(self: *const @This()) engine_frame.Fit {
+    return engine_frame.fit(self.extent());
 }
 
 pub fn view(self: *const @This()) [2]f32 {
@@ -457,7 +459,7 @@ fn pace_offscreen(self: *@This()) void {
 }
 
 // FIXME: self.fit() is computed twice
-pub fn render(self: *@This(), frame: types.Frame) vk_result.Error!void {
+pub fn render(self: *@This(), frame: engine_frame.Frame) vk_result.Error!void {
     defer if (self.base.mode == .offscreen) self.pace_offscreen();
     const framebuffer = Base.framebuffer_size(self.base.window);
     const swap_extent = self.extent();
