@@ -1,18 +1,10 @@
-//! build helper: compiles the shader files to spirv, each importable as <name>_shader
+//! build helper: every *_vertex.zig and *_fragment.zig of the shaders/ dir to spirv
 
 const std = @import("std");
 
-// FIXME: the shader list is kept by hand beside the files: list the shaders/ dir or let each
-// shader's name come from one table the renderer also uses
-const shaders = [_][]const u8{
-    "scene_vertex",
-    "scene_fragment",
-    "light_vertex",
-    "light_fragment",
-    "shadow_vertex",
-    "shadow_fragment",
-};
 const dir = "src/engine/Renderer/shaders/";
+// each importable as <name>_shader
+const stages = [_][]const u8{ "_vertex.zig", "_fragment.zig" };
 
 pub fn build(
     b: *std.Build,
@@ -25,11 +17,20 @@ pub fn build(
         .os_tag = .vulkan,
         .ofmt = .spirv,
     });
-    inline for (shaders) |name| {
+    var shaders = b.root.openDir(b.graph.io, dir, .{ .iterate = true }) catch
+        @panic("no " ++ dir);
+    defer shaders.close(b.graph.io);
+    var files = shaders.iterate();
+    while (files.next(b.graph.io) catch @panic(dir)) |file| {
+        const entry = for (stages) |stage| {
+            if (std.mem.endsWith(u8, file.name, stage)) break true;
+        } else false;
+        if (!entry) continue;
+        const name = b.dupe(file.name[0 .. file.name.len - ".zig".len]);
         const obj = b.addObject(.{
             .name = name,
             .root_module = b.createModule(.{
-                .root_source_file = b.path(dir ++ name ++ ".zig"),
+                .root_source_file = b.path(b.fmt("{s}{s}", .{ dir, file.name })),
                 .target = spirv_target,
                 .optimize = optimize,
             }),
@@ -37,6 +38,6 @@ pub fn build(
             .use_lld = false,
         });
         const spv = obj.getEmittedBin();
-        root_mod.addAnonymousImport(name ++ "_shader", .{ .root_source_file = spv });
+        root_mod.addAnonymousImport(b.fmt("{s}_shader", .{name}), .{ .root_source_file = spv });
     }
 }

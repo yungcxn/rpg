@@ -160,26 +160,38 @@ pub fn encode(gpa: std.mem.Allocator, img: Rgba) Error![]u8 {
         for (line[1..], row, 0..) |*o, v, i| o.* = v -% (if (i >= 4) row[i - 4] else 0);
     }
 
-    // the compressor needs room in its output buffer from the start
-    var zout: std.Io.Writer.Allocating = try .initCapacity(gpa, raw.len / 4 + 64);
-    defer zout.deinit();
-    var window: [flate.max_window_len]u8 = undefined;
-    var z = flate.Compress.init(&zout.writer, &window, .zlib, .default) catch
-        return error.OutOfMemory;
-    z.writer.writeAll(raw) catch return error.OutOfMemory;
-    z.finish() catch return error.OutOfMemory;
-
-    var out: std.Io.Writer.Allocating = .init(gpa);
-    errdefer out.deinit();
-    const w = &out.writer;
     var ihdr: [13]u8 = undefined;
     std.mem.writeInt(u32, ihdr[0..4], img.w, .big);
     std.mem.writeInt(u32, ihdr[4..8], img.h, .big);
     ihdr[8..13].* = rgba8;
-    w.writeAll(signature) catch return error.OutOfMemory;
-    chunk(w, "IHDR", &ihdr) catch return error.OutOfMemory;
-    chunk(w, "IDAT", zout.written()) catch return error.OutOfMemory;
-    chunk(w, "IEND", "") catch return error.OutOfMemory;
+    return file_of(gpa, ihdr, "", "", raw) catch return error.OutOfMemory;
+}
+
+// the png file of filtered rows: their zlib stream, the header and the optional palette chunks
+fn file_of(
+    gpa: std.mem.Allocator,
+    ihdr: [13]u8,
+    plte: []const u8,
+    trns: []const u8,
+    raw: []const u8,
+) ![]u8 {
+    // the compressor needs room in its output buffer from the start
+    var zout: std.Io.Writer.Allocating = try .initCapacity(gpa, raw.len / 4 + 64);
+    defer zout.deinit();
+    var window: [flate.max_window_len]u8 = undefined;
+    var z = try flate.Compress.init(&zout.writer, &window, .zlib, .default);
+    try z.writer.writeAll(raw);
+    try z.finish();
+
+    var out: std.Io.Writer.Allocating = .init(gpa);
+    errdefer out.deinit();
+    const w = &out.writer;
+    try w.writeAll(signature);
+    try chunk(w, "IHDR", &ihdr);
+    if (plte.len > 0) try chunk(w, "PLTE", plte);
+    if (trns.len > 0) try chunk(w, "tRNS", trns);
+    try chunk(w, "IDAT", zout.written());
+    try chunk(w, "IEND", "");
     return out.toOwnedSlice();
 }
 
@@ -210,39 +222,13 @@ test "encode then decode gives the same pixels" {
     try std.testing.expectEqualSlices(u8, &px, back.px);
 }
 
-// FIXME: testPng is encode's deflate and chunk writing a second time with plte and trns: one
-// writer taking the ihdr and the optional chunks serves encode and the test
-fn testPng(
-    gpa: std.mem.Allocator,
-    ihdr: [13]u8,
-    plte: []const u8,
-    trns: []const u8,
-    raw: []const u8,
-) ![]u8 {
-    var zout: std.Io.Writer.Allocating = try .initCapacity(gpa, raw.len + 64);
-    defer zout.deinit();
-    var window: [flate.max_window_len]u8 = undefined;
-    var z = try flate.Compress.init(&zout.writer, &window, .zlib, .default);
-    try z.writer.writeAll(raw);
-    try z.finish();
-    var out: std.Io.Writer.Allocating = .init(gpa);
-    errdefer out.deinit();
-    try out.writer.writeAll(signature);
-    try chunk(&out.writer, "IHDR", &ihdr);
-    if (plte.len > 0) try chunk(&out.writer, "PLTE", plte);
-    if (trns.len > 0) try chunk(&out.writer, "tRNS", trns);
-    try chunk(&out.writer, "IDAT", zout.written());
-    try chunk(&out.writer, "IEND", "");
-    return out.toOwnedSlice();
-}
-
 test "palette (4 bit, trns) and rgb (sub filter) decode to rgba" {
     const gpa = std.testing.allocator;
     const plte = [_]u8{ 10, 20, 30, 200, 100, 50, 1, 2, 3 };
     // 3x2, 4 bit indices: row 0 = 0 1 2, row 1 = 2 2 1 (filter none)
     const pal_raw = [_]u8{ 0, 0x01, 0x20, 0, 0x22, 0x10 };
     const ihdr_pal = [13]u8{ 0, 0, 0, 3, 0, 0, 0, 2, 4, 3, 0, 0, 0 };
-    const pal = try testPng(gpa, ihdr_pal, &plte, &.{0}, &pal_raw);
+    const pal = try file_of(gpa, ihdr_pal, &plte, &.{0}, &pal_raw);
     defer gpa.free(pal);
     const a = try decode(gpa, pal);
     defer gpa.free(a.px);
@@ -254,13 +240,13 @@ test "palette (4 bit, trns) and rgb (sub filter) decode to rgba" {
     // 2x1 rgb with the sub filter: the second pixel is stored as its difference
     const rgb_raw = [_]u8{ 1, 5, 6, 7, 1, 1, 1 };
     const ihdr_rgb = [13]u8{ 0, 0, 0, 2, 0, 0, 0, 1, 8, 2, 0, 0, 0 };
-    const rgb = try testPng(gpa, ihdr_rgb, "", "", &rgb_raw);
+    const rgb = try file_of(gpa, ihdr_rgb, "", "", &rgb_raw);
     defer gpa.free(rgb);
     const b = try decode(gpa, rgb);
     defer gpa.free(b.px);
     try std.testing.expectEqualSlices(u8, &.{ 5, 6, 7, 255, 6, 7, 8, 255 }, b.px);
     const ihdr_bad = [13]u8{ 0, 0, 0, 2, 0, 0, 0, 1, 16, 2, 0, 0, 0 };
-    const bad = try testPng(gpa, ihdr_bad, "", "", &rgb_raw);
+    const bad = try file_of(gpa, ihdr_bad, "", "", &rgb_raw);
     defer gpa.free(bad);
     try std.testing.expectError(error.Unsupported, decode(gpa, bad));
 }

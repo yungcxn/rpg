@@ -1,23 +1,20 @@
 //! build step: the sprite sheet png and its normal and elevation pngs to gpu texel files
 
-// colors:   4 bit palette indices, 8 pixels per little endian u32 texel
-// material: 16 bits per pixel (layout.Material: normal index, height, elevation), 2 pixels per
-//           u32 texel; normal and height computed from each tile's silhouette, overridden
-//           where normals.png is painted; elevation (art px a terrain pixel stands above its
-//           ground point, plateau tops and cliffs) is the red of elevation.png where opaque
-// each file: u32 width in texels, u32 height in pixels, then the texels row by row.
+// colors:   layout.ColorTexel, palette indices
+// material: layout.MaterialTexel; normal and height computed from each tile's silhouette,
+//           overridden where normals.png is painted; elevation (art px a terrain pixel stands
+//           above its ground point, plateau tops and cliffs) is the red of elevation.png where
+//           opaque
+// each file: the texel type's blob stamp (u64), u32 width in texels, u32 height in pixels,
+// then the little endian u32 texels row by row.
 // usage: sheet <sheet.png> <normals.png> <elevation.png> <colors.bin> <material.bin>
 // the sheet comes from tools/derive.zig with the blade pack's rows under the drawn ones;
 // normals.png and elevation.png cover the drawn rows alone, the pack's rows are unpainted
-// FIXME: the color texel layout lives as magic numbers here (per = 8, per = 2, the two u32
-// header) and again in src/game/art/base/sheet.zig and tools/ink.zig: one layout every side
-// imports (the material word is layout.Material)
-// FIXME: colors.bin and material.bin carry no layout stamp while every other bake does
-// (blob.zig): a changed bit layout on one side reads garbage instead of failing the build
 const std = @import("std");
 const palette = @import("palette");
 const normals = @import("normals");
 const layout = @import("layout");
+const blob = @import("blob");
 
 const png = @import("png");
 const image = @import("image");
@@ -53,31 +50,32 @@ pub fn main(init: std.process.Init) !void {
     defer gpa.free(colors.texels);
     const mat = try pack_material(gpa, sheet, paint, lift);
     defer gpa.free(mat.texels);
-    try write(io, argv[4], colors);
-    try write(io, argv[5], mat);
+    try write(io, argv[4], layout.ColorTexel, colors);
+    try write(io, argv[5], layout.MaterialTexel, mat);
 }
 
-pub fn write(io: std.Io, path: []const u8, t: Texels) !void {
+pub fn write(io: std.Io, path: []const u8, comptime Texel: type, t: Texels) !void {
     const f = try std.Io.Dir.cwd().createFile(io, path, .{});
     defer f.close(io);
     var buf: [4096]u8 = undefined;
     var w = f.writer(io, &buf);
-    const head = [2]u32{ t.w_texels, t.h };
-    try w.interface.writeAll(std.mem.sliceAsBytes(&head));
+    try w.interface.writeInt(u64, blob.stamp(Texel), .little);
+    try w.interface.writeInt(u32, t.w_texels, .little);
+    try w.interface.writeInt(u32, t.h, .little);
     try w.interface.writeAll(std.mem.sliceAsBytes(t.texels));
     try w.interface.flush();
 }
 
 pub fn pack_colors(gpa: std.mem.Allocator, img: png.Rgba) Error!Texels {
-    if (img.w % 8 != 0) return error.Unsupported;
-    const per = 8;
+    const per = layout.color_px;
+    if (img.w % per != 0) return error.Unsupported;
     const texels = try gpa.alloc(u32, img.w / per * img.h);
     errdefer gpa.free(texels);
     for (0..img.h) |y| for (0..img.w / per) |tx| {
         var t: u32 = 0;
         for (0..per) |k| {
             const index = try image.palette.index_of(img.at(tx * per + k, y));
-            t |= @as(u32, index) << @intCast(k * 4);
+            t |= @as(u32, index) << @intCast(k * layout.color_bits);
         }
         texels[y * (img.w / per) + tx] = t;
     };
@@ -95,7 +93,7 @@ pub fn pack_material(
     if (lift.w != sheet.w or lift.h != paint.h) return error.SizeMismatch;
     if (sheet.w % art.Grid.tile_px != 0 or
         sheet.h % art.Grid.tile_px != 0) return error.Unsupported;
-    const per = 2;
+    const per = layout.material_px;
     const texels = try gpa.alloc(u32, sheet.w / per * sheet.h);
     @memset(texels, 0);
     var tile: [art.Grid.tile_px][art.Grid.tile_px]u8 = undefined;
@@ -109,7 +107,8 @@ pub fn pack_material(
             const l = if (drawn) lift.at(sx, sy) else &[4]u8{ 0, 0, 0, 0 };
             const e: u32 = if (l[3] == 0) 0 else @min(l[0], max_elevation);
             const word = m | layout.put(layout.Material, "elevation", e);
-            texels[sy * (sheet.w / per) + sx / per] |= word << @intCast(sx % per * 16);
+            const shift = sx % per * @bitSizeOf(layout.Material);
+            texels[sy * (sheet.w / per) + sx / per] |= word << @intCast(shift);
         };
     };
     return .{ .w_texels = sheet.w / per, .h = sheet.h, .texels = texels };

@@ -2,34 +2,48 @@
 
 const std = @import("std");
 const engine = @import("engine");
+const blob = @import("blob");
 const palette = @import("palette");
 const art_ink = @import("ink.zig");
 
 const sheet_blob align(@alignOf(u32)) = @embedFile("sheet").*;
 const material_blob align(@alignOf(u32)) = @embedFile("material").*;
 const menu_blob align(@alignOf(u32)) = @embedFile("menu").*;
-const sheet_w_texels = std.mem.readInt(u32, sheet_blob[0..4], .little);
-const menu_w_texels = std.mem.readInt(u32, menu_blob[0..4], .little);
-const material_w_texels = std.mem.readInt(u32, material_blob[0..4], .little);
+const sheet_w_texels = w_texels(&sheet_blob);
+const menu_w_texels = w_texels(&menu_blob);
+const material_w_texels = w_texels(&material_blob);
+
+// tools/sheet.zig's header: the texel type's stamp, the width in texels, the height in px
+const header_bytes = blob.stamp_bytes + 2 * 4;
+const bytes_per_word = 4;
 
 // the header by readInt: reading it through the u32 view cost 1.3 s of every compile
-fn image_of(comptime blob: []align(@alignOf(u32)) const u8) engine.frame.Image {
-    const w = std.mem.readInt(u32, blob[0..4], .little);
-    const h = std.mem.readInt(u32, blob[4..8], .little);
-    std.debug.assert(blob.len == header_bytes + w * h * bytes_per_word);
-    return .{ .w = w, .h = h, .texels = std.mem.bytesAsSlice(u32, blob[header_bytes..]) };
+fn w_texels(bytes: []const u8) u32 {
+    return std.mem.readInt(u32, bytes[blob.stamp_bytes..][0..4], .little);
 }
 
-pub const colors = image_of(&sheet_blob);
-pub const material = image_of(&material_blob);
-pub const menu = image_of(&menu_blob);
+fn image_of(
+    comptime bytes: []align(@alignOf(u32)) const u8,
+    comptime Texel: type,
+) engine.frame.Image {
+    if (std.mem.readInt(u64, bytes[0..blob.stamp_bytes], .little) != blob.stamp(Texel)) {
+        @compileError("a texel layout other than the one tools/sheet.zig baked");
+    }
+    const w = w_texels(bytes);
+    const h = std.mem.readInt(u32, bytes[blob.stamp_bytes + 4 ..][0..4], .little);
+    std.debug.assert(bytes.len == header_bytes + w * h * bytes_per_word);
+    return .{ .w = w, .h = h, .texels = std.mem.bytesAsSlice(u32, bytes[header_bytes..]) };
+}
 
-const bits_per_material_pixel = 16;
+pub const colors = image_of(&sheet_blob, engine.layout.ColorTexel);
+pub const material = image_of(&material_blob, engine.layout.MaterialTexel);
+pub const menu = image_of(&menu_blob, engine.layout.ColorTexel);
 
 pub fn elevation(x: u32, y: u32) u32 {
-    const offset = header_bytes + (y * material_w_texels + x / 2) * bytes_per_word;
+    const per = engine.layout.material_px;
+    const offset = header_bytes + (y * material_w_texels + x / per) * bytes_per_word;
     const word = std.mem.readInt(u32, material_blob[offset..][0..4], .little);
-    const half = word >> @intCast(x % 2 * bits_per_material_pixel);
+    const half = word >> @intCast(x % per * @bitSizeOf(engine.layout.Material));
     return engine.layout.get(engine.layout.Material, "elevation", half);
 }
 
@@ -62,10 +76,9 @@ pub const glow_mask: u16 = blk: {
     break :blk m;
 };
 
-const header_bytes = 8;
-const bytes_per_word = 4;
-const pixels_per_word = 8;
-const bits_per_pixel = 4;
+const pixels_per_word = engine.layout.color_px;
+const bits_per_pixel = engine.layout.color_bits;
+const color_mask = (1 << bits_per_pixel) - 1;
 
 pub fn tile_empty(tx: usize, ty: usize) bool {
     return blob_tile_empty(&sheet_blob, tx, ty);
@@ -77,13 +90,13 @@ pub fn menu_tile_empty(tx: usize, ty: usize) bool {
 
 // reads the blob bytes, not Image.texels: a u32 view over the blob made the comptime map 6x
 // slower to compile (598 s against 98 s, kb/perf.txt 2026-12-06)
-fn blob_tile_empty(blob: []const u8, tx: usize, ty: usize) bool {
-    const w = std.mem.readInt(u32, blob[0..4], .little);
+fn blob_tile_empty(bytes: []const u8, tx: usize, ty: usize) bool {
+    const w = w_texels(bytes);
     const words_per_row = engine.layout.tile_px / pixels_per_word;
     for (0..engine.layout.tile_px) |row| for (0..words_per_row) |k| {
         const word = (ty * engine.layout.tile_px + row) * w + tx * words_per_row + k;
         const offset = header_bytes + word * bytes_per_word;
-        if (std.mem.readInt(u32, blob[offset..][0..4], .little) != 0) return false;
+        if (std.mem.readInt(u32, bytes[offset..][0..4], .little) != 0) return false;
     };
     return true;
 }
@@ -96,10 +109,10 @@ pub fn menu_pixel(x: usize, y: usize) u8 {
     return blob_pixel(&menu_blob, menu_w_texels, x, y);
 }
 
-fn blob_pixel(blob: []const u8, w_texels: usize, x: usize, y: usize) u8 {
-    const offset = header_bytes + (y * w_texels + x / pixels_per_word) * bytes_per_word;
-    const word = std.mem.readInt(u32, blob[offset..][0..4], .little);
-    return @intCast(word >> @intCast(x % pixels_per_word * bits_per_pixel) & 0xf);
+fn blob_pixel(bytes: []const u8, w: usize, x: usize, y: usize) u8 {
+    const offset = header_bytes + (y * w + x / pixels_per_word) * bytes_per_word;
+    const word = std.mem.readInt(u32, bytes[offset..][0..4], .little);
+    return @intCast(word >> @intCast(x % pixels_per_word * bits_per_pixel) & color_mask);
 }
 
 /// a block of tiles has a drawn pixel
@@ -122,19 +135,22 @@ test "sheet header and emptiness" {
 }
 
 test "the blob reads match the texels views: every menu pixel, every elevation" {
-    for (0..menu.h) |y| for (0..menu.w * 8) |x| {
-        const word = menu.texels[y * menu.w + x / 8];
-        try std.testing.expectEqual(word >> @intCast(x % 8 * 4) & 0xf, menu_pixel(x, y));
+    for (0..menu.h) |y| for (0..menu.w * pixels_per_word) |x| {
+        const word = menu.texels[y * menu.w + x / pixels_per_word];
+        const want = word >> @intCast(x % pixels_per_word * bits_per_pixel) & color_mask;
+        try std.testing.expectEqual(want, menu_pixel(x, y));
     };
-    for (0..material.h) |y| for (0..material.w * 2) |x| {
-        const word = material.texels[y * material.w + x / 2];
-        const want = word >> @intCast(x % 2 * 16 + 7) & 0x7f;
+    const per = engine.layout.material_px;
+    for (0..material.h) |y| for (0..material.w * per) |x| {
+        const word = material.texels[y * material.w + x / per];
+        const half = word >> @intCast(x % per * @bitSizeOf(engine.layout.Material));
+        const want = engine.layout.get(engine.layout.Material, "elevation", half);
         try std.testing.expectEqual(want, elevation(@intCast(x), @intCast(y)));
     };
 }
 
 test "the art_ink blob matches a pixel scan: every tile's box and width, every column top" {
-    const tiles_w = colors.w * 8 / engine.layout.tile_px;
+    const tiles_w = colors.w * pixels_per_word / engine.layout.tile_px;
     const tiles_h = colors.h / engine.layout.tile_px;
     comptime std.debug.assert(art_ink.tile_px == engine.layout.tile_px);
     for (0..tiles_h) |ty| for (0..tiles_w) |tx| {

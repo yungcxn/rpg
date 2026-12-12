@@ -296,6 +296,14 @@ pub const Material = packed struct(u16) {
     elevation: u9 = 0,
 };
 
+// the sheet, menu and material atlases as u32 texels, a row's leftmost pixel in the low bits:
+// a texel holds `color_px` 4 bit palette indices or `material_px` Materials
+pub const color_bits = 4;
+pub const color_px = 32 / color_bits;
+pub const material_px = 32 / @bitSizeOf(Material);
+pub const ColorTexel = [color_px]u4;
+pub const MaterialTexel = [material_px]Material;
+
 // field access on packed u32s by shifts: the spir-v backend can neither read packed fields
 // nor build packed structs from runtime values yet
 pub fn get(comptime T: type, comptime name: []const u8, v: u32) u32 {

@@ -2,12 +2,13 @@
 
 const std = @import("std");
 const art = @import("art");
+const png = @import("png");
+const palette = @import("palette");
+const Rect = @import("Rect.zig");
 
 pub const Elevation = struct { lift: []u8, face: usize };
 
-// FIXME: rock colours named by glyph letters ("kwuor" looked up in Grid.glyphs per pixel): a
-// third spelling of the palette beside palette.Color and Canvas.zig's constants: a Color set
-const rock_glyphs = "kwuor";
+const rock = std.EnumSet(palette.Color).initMany(&.{ .ink, .wine, .red, .rust, .orange });
 
 const max_ramp_gap = 40;
 
@@ -22,7 +23,17 @@ const ramp_run = 2;
 const min_mouth = 8;
 
 fn is_rock(i: u8) bool {
-    return i < art.Grid.hole and std.mem.indexOfScalar(u8, rock_glyphs, art.Grid.glyphs[i]) != null;
+    return i < art.Grid.hole and rock.contains(@fromBackingInt(@intCast(i)));
+}
+
+/// the elevation map's px under one plateau stamp's rect, from the sheet's drawn rock
+pub fn bake(arena: std.mem.Allocator, sheet: png.Rgba, map: png.Rgba, r: Rect) !void {
+    const grid = try art.Grid.of_image(arena, sheet, .{ r.x, r.y, r.w, r.h });
+    const result = try elevate(arena, grid);
+    for (0..r.h) |y| for (0..r.w) |x| {
+        const v = result.lift[y * r.w + x];
+        map.at(r.x + x, r.y + y).* = if (v == 0) .{ 0, 0, 0, 0 } else .{ v, 0, 0, 255 };
+    };
 }
 
 pub fn elevate(gpa: std.mem.Allocator, grid: art.Grid) !Elevation {

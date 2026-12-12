@@ -447,7 +447,7 @@
         {
           "id": "cx-tools-bakes",
           "title": "tools bake FIXMEs: derive args and regions, texel layout and stamps, blob.bake, grade",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "left: sheet texel layout + stamps, png testPng, file not_rgba8, shaders list",
             "derive argv struct, regions into files, plateau list once; elevate glyph names",
@@ -457,7 +457,7 @@
         {
           "id": "cx-tools-build",
           "title": "build.zig FIXMEs: split by area, one test module rule, blob import table, mode names",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "build.zig: split fn, one test module rule, blob import table, overworld root,",
             "mode names .fast/.safe; derive_imports grew (dither cyborg_band card_rows cards)"
@@ -469,7 +469,8 @@
           "state": "ready",
           "notes": [
             "px/FIXME.txt",
-            "forms/werewolf.zig and its names become wolf (decided 2026-12-11)"
+            "forms/werewolf.zig and its names become wolf (decided 2026-12-11)",
+            "a px raster structure test prints to stderr: zig build shows a failed command line"
           ]
         },
         {
