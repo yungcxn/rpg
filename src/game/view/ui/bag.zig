@@ -26,15 +26,15 @@ pub fn bag(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
     const at = plate.window(out, w.*, windows.bag_size, view, @floor(view[1] / 2));
     var n = at.n;
     if (!w.ready()) return n;
-    n += plate.tab(out[n..], at.x, at.y, "Bag", false);
+    n += plate.tab(out[n..], at.x, at.y, text.lang.bag.tab, false);
     const ix = at.x + plate.inset;
     const iy = at.y + plate.inset;
     const gild: lettering.Ink = .{ .plain = .gild };
-    n += lettering.text_at(out[n..], windows.bag_hands_heads[0], ix, iy, gild);
-    const right_w: f32 = @floatFromInt(text.layout.line_px_from(windows.bag_hands_heads[1], .bold));
+    n += lettering.text_at(out[n..], text.lang.bag.left_hand, ix, iy, gild);
+    const right_w: f32 = @floatFromInt(text.layout.line_px_from(text.lang.bag.right_hand, .bold));
     n += lettering.text_at(
         out[n..],
-        windows.bag_hands_heads[1],
+        text.lang.bag.right_hand,
         ix + Bag.inner_w - right_w,
         iy,
         gild,
@@ -141,7 +141,7 @@ pub fn line_of(thing: Bag.Thing) windows.Line {
         .weapon => |w| if (catalog.scroll_of(w)) |it|
             windows.item_lines.get(it)
         else
-            .{ .name = windows.blade_names[@backingInt(w)] },
+            .{ .name = text.lang.bag.blades[@backingInt(w)] },
     };
 }
 

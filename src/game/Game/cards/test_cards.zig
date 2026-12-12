@@ -297,6 +297,7 @@ test "Featherweight: a roll pressed in flight starts at once; bare, the flight l
 test "the binder opens from the world or the pause menu, wears a card at the well, hud shows it" {
     const t = std.testing;
     var g = Game.init_plain();
+    g.cards = .dev();
     g.weather_forced = .{};
     test_util.tap(&g, .cards);
     try t.expect(g.open(.cards) and !g.open(.menu));
@@ -328,6 +329,7 @@ test "the binder opens from the world or the pause menu, wears a card at the wel
 test "away from the well the binder refuses a swap" {
     const t = std.testing;
     var g = Game.init_plain();
+    g.cards = .dev();
     test_util.feet_at(&g, test_util.by_well() + @Vector(2, f32){ 0, 200 });
     try t.expect(!g.near_well());
     test_util.tap(&g, .menu);
@@ -341,6 +343,7 @@ test "away from the well the binder refuses a swap" {
 test "two cards worn one after the other through the game" {
     const t = std.testing;
     var g = Game.init_plain();
+    g.cards = .dev();
     test_util.feet_at(&g, test_util.by_well());
     test_util.tap(&g, .menu);
     test_util.tap(&g, .cards);

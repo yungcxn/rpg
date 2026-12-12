@@ -73,9 +73,10 @@ fn live_call(s: sim.ambience.RelicSound) *const engine.call.Call {
 fn next_event(s: sim.ambience.RelicSound, where: sim.ambience.Where, from: u32) u32 {
     var w = where;
     var tick = from;
+    const wanted = sim.call_ids.id(live_call(s));
     while (true) : (tick += 1) {
         w.tick = tick;
-        for (sim.ambience.sounds(w).calls.slice()) |c| if (c.call == live_call(s)) return tick;
+        for (sim.ambience.sounds(w).calls.slice()) |c| if (c.call == wanted) return tick;
     }
 }
 
@@ -98,11 +99,12 @@ fn play(
     var w = where;
     w.tick = tick;
     const heard = sim.ambience.sounds(w);
+    const wanted = sim.call_ids.id(live_call(s));
     var event: engine.call.Event = undefined;
-    for (heard.calls.slice()) |c| if (c.call == live_call(s)) {
+    for (heard.calls.slice()) |c| if (c.call == wanted) {
         event = c;
     };
-    mixer.* = .{};
+    mixer.* = .init(sim.audio_tables.no_beds);
     mixer.set_room(heard.room);
     switch (side) {
         .live => mixer.play_call(event),
@@ -116,7 +118,7 @@ fn play(
             };
             old.add(sound, gain, event.pan);
             const shot = old.shots.slice()[0];
-            mixer.play(sim.sfx.clip(shot.sound), shot.gain, shot.pan, shot.pitch);
+            mixer.play(@backingInt(shot.sound), shot.gain, shot.pan, shot.pitch);
         },
     }
     var pcm: [engine.Mixer.tick_frames_most * engine.Mixer.channels]i16 = undefined;

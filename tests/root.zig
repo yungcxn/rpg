@@ -188,7 +188,7 @@ fn voiced(speech: *const sim.dialogue.Speech) Voiced {
     const tps = engine.layout.ticks_per_second;
     const unit = engine.Mixer.pitch_unit;
     var talk: ?sim.Talk = .{ .said = .{ .sign = .east_road }, .wait = 0 };
-    var mixer: engine.Mixer = .{};
+    var mixer: engine.Mixer = .init(sim.audio_tables.no_beds);
     var meter: engine.Meter = .init(rate, channels);
     var hash: std.hash.Wyhash = .init(0);
     var pcm: [(rate / tps + 1) * channels]i16 = undefined;
@@ -209,7 +209,7 @@ fn voiced(speech: *const sim.dialogue.Speech) Voiced {
         } else tail += 1;
         if (blip) |b| {
             const clip = sim.sfx.clip(b.sound);
-            mixer.play(clip, b.gain, 0, b.pitch);
+            mixer.play(@backingInt(b.sound), b.gain, 0, b.pitch);
             var live: u32 = 1;
             for (ends) |end_at| live += @intFromBool(end_at > sample_at);
             most = @max(most, live);

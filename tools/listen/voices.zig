@@ -74,9 +74,8 @@ fn play(
     const pr = sim.overworld.baked.princess;
     g.player.pos = .{ pr[0] - 13, pr[1] };
     g.player.dir = .right;
-    var mixer: engine.Mixer = .{};
-    mixer.set_beds(&sim.beds.beds.values);
-    var alone: engine.Mixer = .{};
+    var mixer: engine.Mixer = .init(sim.audio_tables.all);
+    var alone: engine.Mixer = .init(sim.audio_tables.no_beds);
     var meter: engine.Meter = .init(engine.synth.rate, engine.Mixer.channels);
     var loud: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels);
     var voice_loud: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels);
@@ -123,8 +122,7 @@ fn play(
         var it = g.sounds.as_set().intersectWith(sim.speakers.sounds).iterator();
         while (it.next()) |s| {
             const fired = &g.sounds;
-            const clip = sim.sfx.clip(s);
-            alone.play(clip, fired.of(s).?.gain, fired.of(s).?.pan, fired.of(s).?.pitch);
+            alone.play(@backingInt(s), fired.of(s).?.gain, fired.of(s).?.pan, fired.of(s).?.pitch);
         }
         const frames = engine.Mixer.tick_frames(g.tick);
         const out = pcm[0 .. frames * engine.Mixer.channels];

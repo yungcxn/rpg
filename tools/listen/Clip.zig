@@ -79,8 +79,8 @@ pub const Result = struct { lufs: f32, sound: engine.Meter.Stretch };
 const Dry = struct {
     mixer: *engine.Mixer,
 
-    pub fn play(d: Dry, clip: engine.adpcm.Clip, gain: u8, pan: i8, pitch: i8) void {
-        d.mixer.play(clip, gain, pan, pitch);
+    pub fn play(d: Dry, sound: u16, gain: u8, pan: i8, pitch: i8) void {
+        d.mixer.play(sound, gain, pan, pitch);
     }
     pub fn set_levels(_: Dry, _: anytype) void {}
     pub fn set_room(_: Dry, _: anytype) void {}
@@ -104,7 +104,7 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
     place(&game, clip.at);
     var ctl: sim.Control = .{};
     var buf: [512]u8 = undefined;
-    var mixer: engine.Mixer = .{};
+    var mixer: engine.Mixer = .init(sim.audio_tables.no_beds);
     var meter: engine.Meter = .init(engine.synth.rate, engine.Mixer.channels);
     var loud: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels);
     var pcm: [engine.Mixer.tick_frames_most * engine.Mixer.channels]i16 = undefined;

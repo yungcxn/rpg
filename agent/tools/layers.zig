@@ -28,6 +28,9 @@ const ranks = [_]struct { []const u8, u8 }{
     .{ "dev", 3 },
     .{ "main.zig", 4 },
     .{ "sim.zig", 4 },
+    .{ "Session.zig", 4 },
+    .{ "Options.zig", 4 },
+    .{ "lib.zig", 4 },
 };
 
 pub fn main(init: std.process.Init) !void {

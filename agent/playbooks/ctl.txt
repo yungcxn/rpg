@@ -7,6 +7,16 @@ Protocol reference: header of src/game/dev/Control.zig.
 No build, gate, blender or game run while the user plays: a game window the session did not
 start (pgrep -ax rpg without --headless) means wait and say so.
 
+live testing (dev builds, the user 2026-12-09 dev-loop): while iterating on a change keep one
+game running and swap the code into it, never a relaunch per try (a launch is ~1 min, a swap
+0.2 s):
+  zig run agent/tools/ctl.zig -- --launch --headless --stay pause tp 40 30   (once)
+  S=.zig-cache/rpg-stay.sock; zig run agent/tools/ctl.zig -- $S dump        (the situation)
+  edit, zig build install, zig run agent/tools/ctl.zig -- $S reload restore step 10 expect ...
+  (reload replies added= gone= retyped= for struct edits; err reload ...: an exe side engine
+  change, quit and launch again). Probes and shots work on the staying game; quit ends it.
+  The gate and goldens still launch fresh games (no state carried in).
+
 0. one command for a whole live run:
 
   zig run agent/tools/ctl.zig -- --launch --float @tests/sim/tour.txt
@@ -67,7 +77,13 @@ probed frame, png); never import or screen grabs. --size WxH opens the game at t
   boxes, robot senses and states, walls and zones (kb/debug-view.txt); shot then keeps them.
 - dump keeps the whole running state in one ram slot (as F1; replies bytes= us=), restore
   puts it back (as F2; added= gone= retyped= count fields a struct edit changed). Game, the
-  view and the toggles (paused, fx, debug); the mixer not yet (state-audio).
+  view, the toggles (paused, fx, debug) and the mixer: sounds go on mid note (about 10 ms each,
+  the mix thread's block).
+- reload swaps in ./librpg.so as if rebuilt (dev builds; the exe does it by itself when an
+  install rewrites the file): the state comes back whole; replies ms= art= (atlases
+  re-uploaded) added= gone= retyped=, or err reload ...: restart (exe side engine change).
+  With a running game (./rpg --ctl <sock>) and a watcher build, a code edit shows in the
+  same run: dump, edit, wait for the reload line, restore, step (tests/ctl/reload.txt).
 - stress <sprites> <lights> adds render load for measuring; --size 2560x1440 on
   --launch --float for a big window. Results go to agent/kb/perf.txt.
 - expect mode=run x>700 checks fields of the state line (= exact text, < > numbers;

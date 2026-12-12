@@ -5,8 +5,30 @@ const engine = @import("engine");
 const art_font = @import("../art/font.zig");
 const font_faces = @import("../art/base/font_faces.zig");
 const art_ink = @import("../art/base/ink.zig");
+const Strings = @import("text/Strings.zig");
+const build_options = @import("build_options");
 
 pub const layout = engine.text.Layout(@This());
+
+// every language file (kb/design/dev.txt string table): its code and its strings
+const files = .{@import("text/en.zig")};
+
+/// every language's strings, the fit checks hold over all of them
+pub const languages = blk: {
+    var out: [files.len]*const Strings = undefined;
+    for (files, &out) |file, *l| l.* = &file.strings;
+    break :blk out;
+};
+
+/// the language the game shows: the build option -Dlang=<code>, English by default
+pub const lang = blk: {
+    var known: []const u8 = "";
+    for (files) |file| {
+        if (std.mem.eql(u8, file.code, build_options.lang)) break :blk &file.strings;
+        known = known ++ " " ++ file.code;
+    }
+    @compileError("-Dlang=" ++ build_options.lang ++ " is no language; there are:" ++ known);
+};
 
 pub const Style = enum { plain, bold, cursive };
 pub const gap = 1;

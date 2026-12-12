@@ -3,6 +3,7 @@
 const std = @import("std");
 const text = @import("text.zig");
 const speakers = @import("../audio/speakers.zig");
+const Strings = @import("text/Strings.zig");
 
 pub const width = 298;
 pub const rows = 3;
@@ -22,31 +23,35 @@ pub const Speech = struct {
     }
 };
 
-pub const princess = speech("Princess", .person, &speakers.person, .{"Hey, how are _you_?"});
+pub const princess = signs_and_people(text.lang).princess;
+pub const vending_empty = signs_and_people(text.lang).vending;
+pub const signs = signs_of(text.lang);
 
-/// what each of the world's texts says (interactables.Text names them)
-pub const signs = std.EnumArray(interactables.Text, Speech).init(.{
-    .east_road = speech("Sign", .machine, &speakers.sign, .{
-        "*East:* the old road and the pond. *West:* wrecks from the old days.",
-    }),
-    .live_cable = speech("Sign", .machine, &speakers.sign, .{
-        "*Danger!* Live cable. The power came back, the linemen did _not._",
-    }),
-    .thorns = speech("Sign", .machine, &speakers.sign, .{
-        "The thorns guard what the farmer hid. _Mind your step._",
-    }),
-    .dish = speech("Dish", .machine, &speakers.dish, .{
-        "A dish fell from the sky long ago. At night it still listens to _something_ up there. " ++
-            "The engineers called it the big ear. They aimed it at the dark and waited for an " ++
-            "answer. Nobody wrote down what came back, and the last of them left the lights on " ++
-            "and never returned.",
-    }),
-    .locked_door = speech("Door", .machine, &speakers.sign, .{
-        "Locked. A note: _Gone to the city. Feed the crows._",
-    }),
-    .well = speech("Well", .machine, &speakers.sign, .{"Cool water. You feel better."}),
+// whose voice each of the world's texts is read in
+const sign_speakers = std.EnumArray(interactables.Text, *const speakers.Row).init(.{
+    .east_road = &speakers.sign,
+    .live_cable = &speakers.sign,
+    .thorns = &speakers.sign,
+    .dish = &speakers.dish,
+    .locked_door = &speakers.sign,
+    .well = &speakers.sign,
 });
-pub const vending_empty = speech("Machine", .machine, &speakers.machine, .{"*Clunk...* sold out."});
+
+/// what each of the world's texts says in a language (interactables.Text names them)
+pub fn signs_of(comptime l: *const Strings) std.EnumArray(interactables.Text, Speech) {
+    var out: std.EnumArray(interactables.Text, Speech) = undefined;
+    for (std.enums.values(interactables.Text)) |t| {
+        out.set(t, speech(l.signs.get(t), .machine, sign_speakers.get(t)));
+    }
+    return out;
+}
+
+fn signs_and_people(comptime l: *const Strings) struct { princess: Speech, vending: Speech } {
+    return .{
+        .princess = speech(l.replies.get(.princess).get(.human).?, .person, &speakers.person),
+        .vending = speech(l.replies.get(.vending).get(.human).?, .machine, &speakers.machine),
+    };
+}
 
 pub const letter_ticks = (speakers.Pace{}).letter;
 
@@ -80,12 +85,9 @@ pub fn type_ticks(page: []const u8, pace: speakers.Pace) u16 {
     return total;
 }
 
-pub fn speech(
-    comptime who: []const u8,
-    ink: Voice,
-    speaker: *const speakers.Row,
-    comptime said: anytype,
-) Speech {
+pub fn speech(comptime words: Strings.Said, ink: Voice, speaker: *const speakers.Row) Speech {
+    const who = words.who;
+    const said = words.said;
     @setEvalBranchQuota(1_000_000);
     text.layout.check(who);
     if (banned(who)) |word| @compileError("\"" ++ word ++ "\" breaks the hard rule in: " ++ who);

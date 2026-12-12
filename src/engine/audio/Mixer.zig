@@ -39,7 +39,16 @@ const frac_bits = 8;
 pub const Level = struct { gain: u8 = 0, pan: i8 = 0, drive: u8 = 0 };
 
 pub const Bed = union(enum) { noise: bed.Spec, cricket: cricket.Spec, rustle: rustle.Spec };
-const BedState = union { noise: bed.State, cricket: cricket.State, rustle: rustle.State };
+const BedState = union(enum) { noise: bed.State, cricket: cricket.State, rustle: rustle.State };
+
+/// what a game hands its mixer once: sounds and calls a voice names by id, the beds by slot
+pub const Tables = struct {
+    clips: []const adpcm.Clip = &.{},
+    calls: []const call.Call = &.{},
+    beds: []const Bed = &.{},
+    // the master bus level ahead of the limiter
+    volume: f32 = 1,
+};
 
 pub const Room = struct {
     delay_ms: f32 = 80,
@@ -49,6 +58,9 @@ pub const Room = struct {
     damp: f32 = 0.5,
 };
 
+tables: Tables = .{},
+// each voice's sound, its place in tables.clips
+clip: [voices]u16 = @splat(0),
 stream: [voices]adpcm.Stream = @splat(.{}),
 // fixed point, `frac_bits` below the sample index
 pos: [voices]u32 = @splat(0),
@@ -62,7 +74,6 @@ echo_lowpass: f32 = 0,
 room: Room = .{},
 room_now: Room = .{},
 echo_delay_samples: f32 = 80.0 * synth.rate / 1000,
-beds: []const Bed = &.{},
 bed_state: [bed.max]BedState = undefined,
 bed_level: [bed.max]Level = @splat(.{}),
 calls: [call.voices]call.Voice = @splat(.{}),
@@ -70,14 +81,19 @@ calls: [call.voices]call.Voice = @splat(.{}),
 volume: f32 = 1,
 limiter: Limiter = .{},
 
-pub fn set_beds(self: *Mixer, specs: []const Bed) void {
-    std.debug.assert(specs.len <= bed.max);
-    self.beds = specs;
-    for (specs, self.bed_state[0..specs.len], 0..) |spec, *state, index| state.* = switch (spec) {
+/// what a state dump leaves out (engine/dump.zig), each with its reason
+pub const dump_skip = .{ .tables = "the game's tables, handed over at start, outlive a load" };
+
+pub fn init(tables: Tables) Mixer {
+    std.debug.assert(tables.beds.len <= bed.max);
+    var m: Mixer = .{ .tables = tables, .volume = tables.volume };
+    const states = m.bed_state[0..tables.beds.len];
+    for (tables.beds, states, 0..) |spec, *state, index| state.* = switch (spec) {
         .noise => .{ .noise = .init(@intCast(index + 1)) },
         .cricket => .{ .cricket = .init(@intCast(index + 1)) },
         .rustle => .{ .rustle = .init(@intCast(index + 1)) },
     };
+    return m;
 }
 
 pub fn set_levels(self: *Mixer, levels: *const [bed.max]Level) void {
@@ -86,17 +102,18 @@ pub fn set_levels(self: *Mixer, levels: *const [bed.max]Level) void {
 
 // a live call takes a free call voice; with none free it is not heard
 pub fn play_call(self: *Mixer, event: call.Event) void {
-    for (&self.calls) |*voice| if (voice.first == null) return voice.start(event);
+    for (&self.calls) |*voice| if (!voice.on) return voice.start(self.tables.calls, event);
 }
 
 pub fn set_room(self: *Mixer, room: Room) void {
     self.room = room;
 }
 
-// a sound decoded as it plays
-pub fn play(self: *Mixer, clip: adpcm.Clip, gain: u8, pan: i8, pitch: i8) void {
+// a sound decoded as it plays, by its place in tables.clips
+pub fn play(self: *Mixer, sound: u16, gain: u8, pan: i8, pitch: i8) void {
     const pick = self.start(gain, pan, pitch);
-    self.stream[pick] = .init(clip);
+    self.clip[pick] = sound;
+    self.stream[pick] = .init(self.tables.clips[sound]);
 }
 
 fn start(self: *Mixer, gain: u8, pan: i8, pitch: i8) usize {
@@ -129,17 +146,20 @@ pub fn mix(self: *Mixer, out: []i16) void {
 fn mix_block(self: *Mixer, out: []i16) void {
     const frames = out.len / channels;
     var dry: [block_frames * channels]i32 = @splat(0);
-    for (&self.stream, &self.pos, self.speed, self.gain) |
+    for (&self.stream, &self.pos, self.speed, self.gain, self.clip) |
         *stream,
         *pos,
         speed,
         side_gain,
+        sound,
     | {
+        if (pos.* >> frac_bits >= stream.len) continue;
+        const data = self.tables.clips[sound].data;
         for (0..frames) |frame| {
             const sample_at = pos.* >> frac_bits;
             if (sample_at >= stream.len) break;
             const frac: i32 = @intCast(pos.* & (pitch_unit - 1));
-            const two = stream.pair(sample_at);
+            const two = stream.pair(data, sample_at);
             const value = two[0] + ((two[1] - two[0]) * frac >> frac_bits);
             for (0..channels) |channel| {
                 dry[frame * channels + channel] += @divTrunc(value * side_gain[channel], full);
@@ -151,10 +171,11 @@ fn mix_block(self: *Mixer, out: []i16) void {
     var wild: [block_frames * channels]i32 = @splat(0);
     var wild_send: [block_frames]i32 = @splat(0);
     for (&self.calls) |*voice| {
-        if (voice.first != null) voice.add(wild[0..out.len], wild_send[0..frames]);
+        if (voice.on) voice.add(self.tables.calls, wild[0..out.len], wild_send[0..frames]);
     }
     var beds: [block_frames * channels]f32 = @splat(0);
-    for (self.beds, self.bed_state[0..self.beds.len], self.bed_level[0..self.beds.len]) |
+    const bed_count = self.tables.beds.len;
+    for (self.tables.beds, self.bed_state[0..bed_count], self.bed_level[0..bed_count]) |
         spec,
         *state,
         level,
@@ -261,12 +282,13 @@ test "a second of ticks renders exactly a second of sound" {
 
 test "mix sums voices on both sides and voices end" {
     const t = std.testing;
-    var m: Mixer = .{};
     const steady: [400]i16 = @splat(1024);
     const loud: [400]i16 = @splat(20480);
     var data: [2][adpcm.bytes_of(400)]u8 = undefined;
-    m.play(encoded(&steady, &data[0]), full, 0, 0);
-    m.play(encoded(&loud, &data[1]), full, 0, 0);
+    const clips = [_]adpcm.Clip{ encoded(&steady, &data[0]), encoded(&loud, &data[1]) };
+    var m: Mixer = .init(.{ .clips = &clips });
+    m.play(0, full, 0, 0);
+    m.play(1, full, 0, 0);
     var out: [800 * channels]i16 = undefined;
     m.mix(&out);
     // the low pass settles on the sum within a few samples
@@ -286,9 +308,9 @@ test "a stack of loud sounds stays under the limiter's top, a quiet clip is unto
         s.* = @intFromFloat(30000 * @sin(x * 0.07) * hann);
     }
     var data: [adpcm.bytes_of(tone.len)]u8 = undefined;
-    const clip = encoded(&tone, &data);
-    var m: Mixer = .{};
-    for (0..8) |_| m.play(clip, full, 0, 0);
+    const clips = [_]adpcm.Clip{encoded(&tone, &data)};
+    var m: Mixer = .init(.{ .clips = &clips });
+    for (0..8) |_| m.play(0, full, 0, 0);
     var out: [6000 * channels]i16 = undefined;
     m.mix(&out);
     var loudest: u32 = 0;
@@ -298,8 +320,8 @@ test "a stack of loud sounds stays under the limiter's top, a quiet clip is unto
     var meter: Meter = .init(synth.rate, channels);
     meter.add(&out);
     try t.expectEqual(@as(u64, 0), meter.result().clicks);
-    var quiet: Mixer = .{};
-    quiet.play(clip, full / 2, 0, 0);
+    var quiet: Mixer = .init(.{ .clips = &clips });
+    quiet.play(0, full / 2, 0, 0);
     var a: [6000 * channels]i16 = undefined;
     quiet.mix(&a);
     try t.expectEqual(@as(f32, 1), quiet.limiter.gain);
@@ -311,10 +333,11 @@ test "a stack of loud sounds stays under the limiter's top, a quiet clip is unto
 test "the echo comes back late and softer" {
     const t = std.testing;
     const echo_len = synth.rate * 80 / 1000;
-    var m: Mixer = .{};
     const click: [64]i16 = @splat(20480);
     var data: [adpcm.bytes_of(64)]u8 = undefined;
-    m.play(encoded(&click, &data), full, 0, 0);
+    const clips = [_]adpcm.Clip{encoded(&click, &data)};
+    var m: Mixer = .init(.{ .clips = &clips });
+    m.play(0, full, 0, 0);
     var out: [(echo_len + 400) * channels]i16 = undefined;
     m.mix(&out);
     var early: u32 = 0;
@@ -327,32 +350,38 @@ test "the echo comes back late and softer" {
 }
 
 test "a new sound takes the voice closest to its end when all are busy" {
-    var m: Mixer = .{};
     const long: [10]i16 = @splat(1);
     const short: [3]i16 = @splat(2);
     const fresh: [5]i16 = @splat(7);
     var data: [3][adpcm.bytes_of(10)]u8 = undefined;
-    for (0..voices - 1) |_| m.play(encoded(&long, &data[0]), full, 0, 0);
-    m.play(encoded(&short, &data[1]), full, 0, 0);
-    m.play(encoded(&fresh, &data[2]), full, 0, 0);
+    const clips = [_]adpcm.Clip{
+        encoded(&long, &data[0]), encoded(&short, &data[1]), encoded(&fresh, &data[2]),
+    };
+    var m: Mixer = .init(.{ .clips = &clips });
+    for (0..voices - 1) |_| m.play(0, full, 0, 0);
+    m.play(1, full, 0, 0);
+    m.play(2, full, 0, 0);
     try std.testing.expectEqual(@as(u32, 5), m.stream[voices - 1].len);
 }
 
 test "a quieter voice plays at its gain" {
-    var m: Mixer = .{};
     const steady: [400]i16 = @splat(10240);
     var data: [adpcm.bytes_of(400)]u8 = undefined;
-    m.play(encoded(&steady, &data), full / 5, 0, 0);
+    const clips = [_]adpcm.Clip{encoded(&steady, &data)};
+    var m: Mixer = .init(.{ .clips = &clips });
+    m.play(0, full / 5, 0, 0);
     var out: [300 * channels]i16 = undefined;
     m.mix(&out);
     try std.testing.expect(@abs(out[200 * channels] - 2048) <= 2);
 }
 
 test "the volume scales the mix" {
-    var m: Mixer = .{ .volume = 0.5 };
     const steady: [400]i16 = @splat(10240);
     var data: [adpcm.bytes_of(400)]u8 = undefined;
-    m.play(encoded(&steady, &data), full, 0, 0);
+    const clips = [_]adpcm.Clip{encoded(&steady, &data)};
+    var m: Mixer = .init(.{ .clips = &clips });
+    m.volume = 0.5;
+    m.play(0, full, 0, 0);
     var out: [300 * channels]i16 = undefined;
     m.mix(&out);
     try std.testing.expect(@abs(out[200 * channels] - 5120) <= 2);
@@ -362,15 +391,15 @@ test "pan: a hard side silences the other, halfway keeps the near side full" {
     const t = std.testing;
     const steady: [400]i16 = @splat(10240);
     var data: [adpcm.bytes_of(400)]u8 = undefined;
-    const clip = encoded(&steady, &data);
+    const clips = [_]adpcm.Clip{encoded(&steady, &data)};
     var out: [300 * channels]i16 = undefined;
-    var left: Mixer = .{};
-    left.play(clip, full, -audio_pan.side, 0);
+    var left: Mixer = .init(.{ .clips = &clips });
+    left.play(0, full, -audio_pan.side, 0);
     left.mix(&out);
     try t.expect(@abs(out[200 * channels] - 10240) <= 2);
     try t.expect(@abs(out[200 * channels + 1]) <= 2);
-    var half: Mixer = .{};
-    half.play(clip, full, audio_pan.side / 2 + 1, 0);
+    var half: Mixer = .init(.{ .clips = &clips });
+    half.play(0, full, audio_pan.side / 2 + 1, 0);
     half.mix(&out);
     try t.expect(@abs(out[200 * channels] - 5120) <= 100);
     try t.expect(@abs(out[200 * channels + 1] - 10240) <= 2);
@@ -380,14 +409,14 @@ test "pitch: faster ends sooner, slower later" {
     const t = std.testing;
     const steady: [300]i16 = @splat(10240);
     var data: [adpcm.bytes_of(300)]u8 = undefined;
-    const clip = encoded(&steady, &data);
+    const clips = [_]adpcm.Clip{encoded(&steady, &data)};
     var out: [300 * channels]i16 = undefined;
-    var fast: Mixer = .{};
-    fast.play(clip, full, 0, 127);
+    var fast: Mixer = .init(.{ .clips = &clips });
+    fast.play(0, full, 0, 127);
     fast.mix(&out);
     try t.expect(@abs(out[250 * channels]) < 1000);
-    var slow: Mixer = .{};
-    slow.play(clip, full, 0, -64);
+    var slow: Mixer = .init(.{ .clips = &clips });
+    slow.play(0, full, 0, -64);
     slow.mix(&out);
     try t.expect(@abs(out[250 * channels] - 10240) <= 2);
 }
@@ -395,8 +424,7 @@ test "pitch: faster ends sooner, slower later" {
 test "beds join the mix at their gain, silent at 0" {
     const t = std.testing;
     const specs = [_]Bed{.{ .noise = .{ .freq = 600, .level = 0.3 } }};
-    var m: Mixer = .{};
-    m.set_beds(&specs);
+    var m: Mixer = .init(.{ .beds = &specs });
     var out: [block_frames * channels]i16 = undefined;
     m.mix(&out);
     for (out) |s| try t.expectEqual(@as(i16, 0), s);
@@ -430,10 +458,12 @@ test "an echo tail stays click free while its delay glides, in tick sized pieces
         const hann = 0.5 - 0.5 * @cos(std.math.tau * x);
         s.* = @intFromFloat(20000 * hann * @sin(std.math.tau * 50 * x / 5));
     }
-    var m: Mixer = .{ .room = .{ .delay_ms = 10, .feedback = 0.6, .wet = 1, .damp = 1 } };
-    m.room_now = m.room;
     var data: [adpcm.bytes_of(tone.len)]u8 = undefined;
-    m.play(encoded(&tone, &data), full, 0, 0);
+    const clips = [_]adpcm.Clip{encoded(&tone, &data)};
+    var m: Mixer = .init(.{ .clips = &clips });
+    m.room = .{ .delay_ms = 10, .feedback = 0.6, .wet = 1, .damp = 1 };
+    m.room_now = m.room;
+    m.play(0, full, 0, 0);
     var meter: Meter = .init(synth.rate, channels);
     var out: [533 * channels]i16 = undefined;
     for (0..60) |_| {
@@ -441,4 +471,41 @@ test "an echo tail stays click free while its delay glides, in tick sized pieces
         meter.add(&out);
     }
     try std.testing.expectEqual(@as(u64, 0), meter.result().clicks);
+}
+
+test "a mixer dumped mid note mixes on sample for sample: voices, calls, beds and echo" {
+    const dump = @import("../dump.zig");
+    var tone: [synth.rate / 2]i16 = undefined;
+    for (&tone, 0..) |*s, i| s.* = @intFromFloat(9000 * @sin(@as(f32, @floatFromInt(i)) * 0.03));
+    var data: [adpcm.bytes_of(tone.len)]u8 = undefined;
+    const clips = [_]adpcm.Clip{encoded(&tone, &data)};
+    const calls = [_]call.Call{.{
+        .phrases = &.{.{ .notes = &.{
+            .{ .hz = 1500, .ms = 90, .gap = 30 },
+            .{ .hz = 900, .ms = 60 },
+        } }},
+        .songs = .{ 3, 3 },
+        .level = 200,
+    }};
+    const specs = [_]Bed{.{ .noise = .{ .freq = 600, .level = 0.3 } }};
+    const tables: Tables = .{ .clips = &clips, .calls = &calls, .beds = &specs };
+    var a: Mixer = .init(tables);
+    a.bed_level[0].gain = full;
+    a.room = .{ .delay_ms = 120, .wet = 0.4 };
+    a.play(0, full, 30, 20);
+    a.play_call(.{ .call = 0, .seed = 7, .gain = 200, .pan = -40, .far = 90 });
+    var out_a: [block_frames * channels]i16 = undefined;
+    var out_b: [block_frames * channels]i16 = undefined;
+    for (0..20) |_| a.mix(&out_a);
+    const Root = struct { mixer: *Mixer };
+    var buf: [dump.size(Root)]u8 = undefined;
+    var w: std.Io.Writer = .fixed(&buf);
+    try dump.write(&w, Root{ .mixer = &a });
+    var b: Mixer = .init(tables);
+    try std.testing.expect((try dump.read(w.buffered(), Root{ .mixer = &b })).same());
+    for (0..60) |_| {
+        a.mix(&out_a);
+        b.mix(&out_b);
+        try std.testing.expectEqualSlices(i16, &out_a, &out_b);
+    }
 }

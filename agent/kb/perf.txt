@@ -48,6 +48,15 @@ only the shifts next to the fitting one (1.8 s -> 0.5 s, same size and snr).
 state dump (2026-12-12, engine/dump.zig, ctl dump and restore, headless, Game View Control):
 ReleaseFast 48 KB, dump 60 us and restore 60 us warm (160 us the first time); debug 52 KB
 (safety tags), dump 65-85 us, restore 180-200 us. Only F1, F2 and a reload pay; no frame does.
+With the mixer (state-audio): 89 KB debug; dump and restore about 10 ms each, nearly all the
+wait for the mix thread to finish its block (256 frames at 32 khz, 8 ms; the trade happens at
+the block's top). Mixing with voices by id: listen mix_us median 62.6 -> 62.1 (no change).
+hot reload (2026-12-12, debug headless, ctl reload and live rebuilds): 160-190 ms a swap
+(the 184 MB debug library copied and dlopened, the state dumped and loaded); 240-310 ms when
+the art changed (the renderer made again). The game through the library costs no frame time:
+perf check green both modes against the in place baseline (fast cpu 0.13-0.14 ms, debug
+0.28-0.67); a release calls the game in place, as before. The audio lap counts on Audio now
+(a global in the exe was a second copy the library never saw).
 
 compile loop (zig 0.17.1, 20 cpus; numbers under load, +-10 %):
 - analysis (comptime and sema) is the whole cost, codegen ~0-5 s; the backend (self hosted or

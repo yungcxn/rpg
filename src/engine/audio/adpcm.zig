@@ -119,9 +119,9 @@ pub fn encode(pcm: []const i16, out: []u8) void {
     }
 }
 
-// a sound decoded as it plays: two blocks at a time, read forward (pitch below 2x)
+// a sound decoded as it plays: two blocks at a time, read forward (pitch below 2x); the clip's
+// bytes are passed in, so the stream is a plain value (a state dump keeps it)
 pub const Stream = struct {
-    data: []const u8 = &.{},
     len: u32 = 0,
     // block index of `window[0]`
     base: u32 = 0,
@@ -129,24 +129,25 @@ pub const Stream = struct {
     history: History = .{ 0, 0 },
 
     pub fn init(clip: Clip) Stream {
-        var s: Stream = .{ .data = clip.data, .len = clip.len };
-        s.fill(0, s.window[0..block_samples]);
-        s.fill(1, s.window[block_samples..]);
+        var s: Stream = .{ .len = clip.len };
+        s.fill(clip.data, 0, s.window[0..block_samples]);
+        s.fill(clip.data, 1, s.window[block_samples..]);
         return s;
     }
 
-    fn fill(self: *Stream, block: u32, out: *[block_samples]i16) void {
+    fn fill(self: *Stream, data: []const u8, block: u32, out: *[block_samples]i16) void {
         if (block >= blocks_of(self.len)) return @memset(out, 0);
-        decode_block(self.data[block * block_bytes ..][0..block_bytes], &self.history, out);
+        decode_block(data[block * block_bytes ..][0..block_bytes], &self.history, out);
     }
 
-    // sample `i` and the one after (0 past the end); `i` never goes back a block
-    pub fn pair(self: *Stream, i: u32) [2]i32 {
+    // sample `i` and the one after (0 past the end) of the clip's `data`; `i` never goes back
+    // a block
+    pub fn pair(self: *Stream, data: []const u8, i: u32) [2]i32 {
         std.debug.assert(i >= self.base * block_samples);
         while (i >= (self.base + 1) * block_samples) {
             self.window[0..block_samples].* = self.window[block_samples..].*;
             self.base += 1;
-            self.fill(self.base + 1, self.window[block_samples..]);
+            self.fill(data, self.base + 1, self.window[block_samples..]);
         }
         const k = i - self.base * block_samples;
         const now: i32 = if (i < self.len) self.window[k] else 0;
@@ -193,7 +194,7 @@ test "a sine and a full scale pulse come back close, the stream reads what decod
     var s: Stream = .init(.init(&data, 1000));
     var i: u32 = 0;
     while (i < 1000) : (i += 1 + i % 2) {
-        const p = s.pair(i);
+        const p = s.pair(&data, i);
         try std.testing.expectEqual(@as(i32, back[i]), p[0]);
         try std.testing.expectEqual(if (i + 1 < 1000) @as(i32, back[i + 1]) else 0, p[1]);
     }
@@ -223,7 +224,7 @@ test "random bytes decode without a fault, the stream reading what decode reads 
         var s: Stream = .init(clip);
         var i: u32 = 0;
         while (i < len + block_samples) : (i += r.uintAtMost(u32, 2)) {
-            const p = s.pair(i);
+            const p = s.pair(clip.data, i);
             try std.testing.expectEqual(if (i < len) @as(i32, back[i]) else 0, p[0]);
             try std.testing.expectEqual(if (i + 1 < len) @as(i32, back[i + 1]) else 0, p[1]);
         }

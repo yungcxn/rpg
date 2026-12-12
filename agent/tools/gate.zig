@@ -42,6 +42,10 @@ const structure = [_][]const u8{
 const golden = "zig run agent/tools/ctl.zig -- --launch --headless --no-build " ++
     "@tests/ctl/golden.txt";
 const replay = "zig run agent/tools/ctl.zig -- --launch --headless --no-build replay";
+const reload = "zig run agent/tools/ctl.zig -- --launch --headless --no-build " ++
+    "@tests/ctl/reload.txt";
+// the live runs of a changed app, each alone
+const app_runs = [_][]const u8{ golden, replay, reload };
 const perf_check = "zig run agent/tools/perf.zig -- check";
 const lake = "~/.elan/bin/lake -d proofs build";
 const vectors = "proofs/.lake/build/bin/vectors check tests/vectors";
@@ -213,7 +217,7 @@ fn plan(
     if (with_lean) try p.parallel.append(arena, lake);
     if (o.full or compiled) try p.lone.append(arena, decls);
     if (with_lean) try p.lone.append(arena, vectors);
-    if (app) try p.lone.appendSlice(arena, &.{ golden, replay });
+    if (app) try p.lone.appendSlice(arena, &app_runs);
     if (o.perf) try p.lone.append(arena, perf_check);
     if (o.gpu) for (gpu_live) |name| try p.gpu.append(arena, try std.fmt.allocPrint(
         arena,
@@ -381,7 +385,7 @@ test "each step runs only when its inputs changed, --full runs every step" {
 
     const art = [_][]const u8{ "assets/menu.png", "proofs/Proofs/Health.lean" };
     const a = try plan(arena, &art, &.{}, o);
-    try std.testing.expectEqual(2 + docs.len + structure.len + 2 + 2, a.len());
+    try std.testing.expectEqual(2 + docs.len + structure.len + 2 + app_runs.len, a.len());
 
     const tool_only = [_][]const u8{"agent/tools/gate.zig"};
     const tool = try plan(arena, &tool_only, &tool_only, o);

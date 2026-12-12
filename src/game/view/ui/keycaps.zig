@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const text = @import("../../ui/text.zig");
+const Strings = @import("../../ui/text/Strings.zig");
 const controls = @import("../../input/controls.zig");
 const pad = @import("../../input/pad.zig");
 const lettering = @import("lettering.zig");
@@ -25,22 +26,24 @@ const pad_widths = blk: {
     break :blk out;
 };
 
-const pad_notes = std.enums.EnumArray(controls.Action, []const u8).initDefault("", .{
-    .run = "hold",
-    .roll = "tap",
-});
+const pad_notes = pad_notes_of(text.lang);
+
+fn pad_notes_of(comptime l: *const Strings) std.enums.EnumArray(controls.Action, []const u8) {
+    return .initDefault("", .{ .run = l.controls.hold, .roll = l.controls.tap });
+}
 
 const note_gap = 3;
 
 comptime {
-    for (pad_notes.values) |note| {
+    @setEvalBranchQuota(1_000_000);
+    for (text.languages) |l| for (pad_notes_of(l).values) |note| {
         if (note.len == 0) continue;
         const box: text.layout.Space = .{
             .w = text.layout.line_px(note) + 3,
             .h = art_hud.plate.key_h + 2,
         };
         box.require_at(1, 1, note, .{}, "pad note");
-    }
+    };
 }
 
 pub fn caps_px(e: controls.Entry, ctx: pad.Context, glyphs: bool) u16 {
@@ -109,12 +112,14 @@ fn keycaps(out: []engine.layout.Sprite, keys: []const []const u8, x0: f32, y: f3
 comptime {
     @setEvalBranchQuota(1_000_000);
     const look: text.Look = .{ .plain = .dark };
-    for (controls.menu_groups) |group| for (group.entries) |e| for (e.keys) |k| {
-        const space: text.layout.Space = .{ .w = key_w(k) - key_rim };
-        space.require(k, look, .center, "keycap " ++ k);
-    };
-    for (controls.menu_footer) |e| for (e.keys) |k| {
-        const space: text.layout.Space = .{ .w = key_w(k) - key_rim };
-        space.require(k, look, .center, "keycap " ++ k);
-    };
+    for (text.languages) |l| {
+        for (controls.menu_groups_of(l)) |group| for (group.entries) |e| for (e.keys) |k| {
+            const space: text.layout.Space = .{ .w = key_w(k) - key_rim };
+            space.require(k, look, .center, "keycap " ++ k);
+        };
+        for (controls.menu_footer_of(l)) |e| for (e.keys) |k| {
+            const space: text.layout.Space = .{ .w = key_w(k) - key_rim };
+            space.require(k, look, .center, "keycap " ++ k);
+        };
+    }
 }

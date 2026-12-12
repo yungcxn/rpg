@@ -8,8 +8,8 @@ const SkilltreeMenu = @import("../../ui/SkilltreeMenu.zig");
 const Game = @import("../../Game.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const text = @import("../../ui/text.zig");
+const Strings = @import("../../ui/text/Strings.zig");
 const Menu = SkilltreeMenu;
-const words = skilltree_words;
 const lettering = @import("lettering.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_menu_skilltree = @import("../../art/menu/skilltree.zig");
@@ -31,10 +31,6 @@ const glints = [4][2]f32{ .{ -13, -6 }, .{ 12, -9 }, .{ 15, 5 }, .{ -10, 8 } };
 const petals = 9;
 const capsule_pitch = 6;
 const tag_at = [2]f32{ 4, 3 };
-
-const branch_names = [_][]const u8{
-    "Blade", "Body", "Signal", "Hands", "Forms", "Cyborg", "Vampire", "Werewolf",
-};
 
 pub fn camera(menu: *const Menu, view: [2]f32) [2]f32 {
     const x = std.math.clamp(menu.focus[0] - view[0] / 2, 0, @max(0, atlas_w - view[0]));
@@ -267,12 +263,12 @@ const tag_look: text.Look = .{ .plain = .gild };
 const tag_middles = blk: {
     @setEvalBranchQuota(200_000);
     var widest: u32 = 0;
-    for (std.enums.values(nodes.Branch)) |branch| {
+    for (text.languages) |l| for (std.enums.values(nodes.Branch)) |branch| {
         const all = owned_in(&.{}, branch)[1];
-        const name = branch_names[@backingInt(branch)];
-        const line = std.fmt.comptimePrint("{s} {d} of {d}", .{ name, all, all });
+        const name = l.tree_menu.branches.get(branch);
+        const line = std.fmt.comptimePrint(l.tree_menu.count, .{ name, all, all });
         widest = @max(widest, @as(u32, @intCast(text.layout.extent(line, tag_look).width())));
-    }
+    };
     const room = parts.tag_size[0] - 2 * parts.tag_text_inset;
     break :blk parts.tag_middles + (widest -| room + 15) / 16;
 };
@@ -281,9 +277,6 @@ const tag_w = 16 + tag_middles * 16 + parts.tag_end_w;
 const plank: text.layout.Space = .{ .w = parts.board_text_x[1] - parts.board_text_x[0], .edge = 0 };
 const count_space: text.layout.Space = .{ .w = plank.w - capsule_pitch, .edge = 0 };
 const board_name_look: text.Look = .{ .plain = .gild };
-
-// a dark branch's tag and board: no name until its ring is found
-const unknown = "Unknown";
 
 const tag_space: text.layout.Space = .{ .w = tag_w, .edge = parts.tag_text_inset };
 
@@ -301,12 +294,16 @@ fn tag(out: []engine.layout.Sprite, skilltree: *const Skilltree, node: nodes.Id,
 
     const count = owned_in(skilltree, branch);
     var buf: [40]u8 = undefined;
-    const named = "{s} {d} of {d}";
-    const line = if (!skilltree.branch_open(branch)) unknown else std.fmt.bufPrint(&buf, named, .{
-        branch_names[@backingInt(branch)],
-        count[0],
-        count[1],
-    }) catch unreachable;
+    // a dark branch's tag: no name until its ring is found
+    const menu_words = text.lang.tree_menu;
+    const line = if (!skilltree.branch_open(branch))
+        menu_words.unknown
+    else
+        std.fmt.bufPrint(&buf, menu_words.count, .{
+            menu_words.branches.get(branch),
+            count[0],
+            count[1],
+        }) catch unreachable;
     const x = tag_at[0] + @as(f32, @floatFromInt(tag_space.x_of(line, tag_look, .center)));
     n += lettering.text_at(out[n..], line, x, y + parts.tag_text_y, .{ .plain = .gild });
     return n;
@@ -320,16 +317,17 @@ fn board(out: []engine.layout.Sprite, game: *const Game, view: [2]f32, dy: f32) 
     out[0] = parts.board(bx, by);
     var n: usize = 1;
     const node = menu.node;
-    const w = words.table.get(node);
+    const w = text.lang.tree.get(node);
     const state = Menu.status(skilltree, node);
     const x0 = bx + parts.board_text_x[0];
     const y1 = by + parts.board_name_y;
     const y2 = by + parts.board_about_y;
     const dark = state == .dark;
-    const name = if (dark) unknown else w.name;
+    const name = if (dark) text.lang.tree_menu.unknown else w.name;
     n += lettering.text_at(out[n..], name, x0, y1, .{ .plain = board_name_look.plain });
     var have_buf: [16]u8 = undefined;
-    const have = std.fmt.bufPrint(&have_buf, "{d} x", .{skilltree.enhancers}) catch unreachable;
+    const held = text.lang.tree_menu.enhancers;
+    const have = std.fmt.bufPrint(&have_buf, held, .{skilltree.enhancers}) catch unreachable;
     const have_x = x0 + @as(f32, @floatFromInt(count_space.x_of(have, .{}, .right)));
     const have_left = have_x + @as(f32, @floatFromInt(text.layout.extent(have, .{}).left));
     n += lettering.text_at(out[n..], have, have_x, y1, .{});
@@ -348,43 +346,42 @@ fn board(out: []engine.layout.Sprite, game: *const Game, view: [2]f32, dy: f32) 
     }
     var note_buf: [64]u8 = undefined;
     const about = if (menu.note) |why|
-        refusal(&note_buf, skilltree, node, why)
-    else if (dark) refusal(&note_buf, skilltree, node, .dark) else w.about;
+        refusal(text.lang, &note_buf, skilltree, node, why)
+    else if (dark) refusal(text.lang, &note_buf, skilltree, node, .dark) else w.about;
     n += lettering.text_at(out[n..], about, x0, y2, .{});
     return n;
 }
 
 pub fn refusal(
+    comptime l: *const Strings,
     buf: []u8,
     skilltree: *const Skilltree,
     node: nodes.Id,
     why: Menu.Status,
 ) []const u8 {
     const i = nodes.info(node);
+    const w = l.tree_menu;
     return switch (why) {
         .locked => if (i.alt) |alt|
-            std.fmt.bufPrint(buf, "Needs {s} or {s} first", .{
-                words.name_of(i.parent.?),
-                words.name_of(alt),
+            std.fmt.bufPrint(buf, w.needs_two, .{
+                l.tree.get(i.parent.?).name,
+                l.tree.get(alt).name,
             }) catch unreachable
         else
-            std.fmt.bufPrint(buf, "Needs {s} first", .{
-                words.name_of(i.parent.?),
-            }) catch unreachable,
-        .dark => "Find its ring first",
+            std.fmt.bufPrint(buf, w.needs_one, .{l.tree.get(i.parent.?).name}) catch unreachable,
+        .dark => w.find_its_ring,
         .no_tool => switch (i.needs) {
-            .tool => |tool| std.fmt.bufPrint(buf, "Find the {s} first", .{
-                words.tool_name(tool),
-            }) catch unreachable,
-            .form, .any_form => "Find a ring first",
-            else => "Not yet",
+            .tool => |tool| std.fmt.bufPrint(buf, w.find_tool, .{w.tools.get(tool)}) catch
+                unreachable,
+            .form, .any_form => w.find_a_ring,
+            else => w.not_yet,
         },
         .too_dear => blk: {
             const short = i.cost - @min(i.cost, skilltree.enhancers);
-            break :blk std.fmt.bufPrint(buf, "Needs {d} more enhancer{s}", .{
-                short,
-                if (short == 1) "" else "s",
-            }) catch unreachable;
+            break :blk if (short == 1)
+                std.fmt.bufPrint(buf, w.more_enhancers[0], .{short}) catch unreachable
+            else
+                std.fmt.bufPrint(buf, w.more_enhancers[1], .{short}) catch unreachable;
         },
         .owned, .buyable => "",
     };
@@ -408,33 +405,36 @@ test "every refusal names what is missing and fits the board" {
         var skilltree: Skilltree = .{ .enhancers = 0 };
         const why = Menu.status(&skilltree, node);
         if (why == .owned or why == .buyable) continue;
-        const line = refusal(&buf, &skilltree, node, why);
-        try std.testing.expect(line.len > 0);
-        try std.testing.expect(plank.fits(line, .{}, .left));
+        inline for (text.languages) |l| {
+            const line = refusal(l, &buf, &skilltree, node, why);
+            try std.testing.expect(line.len > 0);
+            try std.testing.expect(plank.fits(line, .{}, .left));
+        }
     }
 }
 
 test "the tag's line fits between its nails at every branch's full count" {
     var buf: [40]u8 = undefined;
-    for (std.enums.values(nodes.Branch)) |branch| {
+    inline for (text.languages) |l| for (std.enums.values(nodes.Branch)) |branch| {
         const all = owned_in(&.{}, branch)[1];
-        const line = try std.fmt.bufPrint(&buf, "{s} {d} of {d}", .{
-            branch_names[@backingInt(branch)], all, all,
-        });
+        const name = l.tree_menu.branches.get(branch);
+        const line = try std.fmt.bufPrint(&buf, l.tree_menu.count, .{ name, all, all });
         try std.testing.expect(tag_space.fits(line, tag_look, .center));
-    }
+    };
 }
 
 test "the board's lines stay on the planks: about inside, the name clear of the cost" {
-    try std.testing.expect(words.max_about_px <= plank.w);
+    try std.testing.expect(skilltree_words.max_about_px <= plank.w);
     var have_buf: [16]u8 = undefined;
-    const have = try std.fmt.bufPrint(&have_buf, "{d} x", .{999});
-    for (std.enums.values(nodes.Id)) |node| {
-        const cost: i32 = nodes.info(node).cost;
-        const have_left = count_space.x_of(have, .{}, .right) + text.layout.extent(have, .{}).left;
-        const room = have_left - 8 - cost * capsule_pitch - 4;
-        const name_space: text.layout.Space = .{ .w = @intCast(room), .edge = 0 };
-        try std.testing.expect(name_space.fits(words.table.get(node).name, board_name_look, .left));
+    inline for (text.languages) |l| {
+        const have = try std.fmt.bufPrint(&have_buf, l.tree_menu.enhancers, .{999});
+        for (std.enums.values(nodes.Id)) |node| {
+            const cost: i32 = nodes.info(node).cost;
+            const left = count_space.x_of(have, .{}, .right) + text.layout.extent(have, .{}).left;
+            const room = left - 8 - cost * capsule_pitch - 4;
+            const name_space: text.layout.Space = .{ .w = @intCast(room), .edge = 0 };
+            try std.testing.expect(name_space.fits(l.tree.get(node).name, board_name_look, .left));
+        }
     }
 }
 

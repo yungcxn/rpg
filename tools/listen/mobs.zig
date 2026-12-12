@@ -132,7 +132,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
     r.timer[0] = move.timer;
     const m = r.middle(0);
     const at = [2]f32{ m[0] + move.dx, m[1] };
-    var mixer: engine.Mixer = .{};
+    var mixer: engine.Mixer = .init(sim.audio_tables.no_beds);
     var meter: engine.Meter = .init(engine.synth.rate, engine.Mixer.channels);
     var loud: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels);
     var pcm: [engine.Mixer.tick_frames_most * engine.Mixer.channels]i16 = undefined;
@@ -167,7 +167,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
         const pan = sim.sfx.pan_of(r.middle(0)[0] - at[0]);
         played.setUnion(heard);
         var it = heard.iterator();
-        while (it.next()) |s| mixer.play(sim.sfx.clip(s), engine.Mixer.full, pan, 0);
+        while (it.next()) |s| mixer.play(@backingInt(s), engine.Mixer.full, pan, 0);
         const frames = engine.Mixer.tick_frames(tick + 1);
         const o = pcm[0 .. frames * engine.Mixer.channels];
         mixer.mix(o);

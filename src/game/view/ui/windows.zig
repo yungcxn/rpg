@@ -12,11 +12,11 @@ const reactions = @import("../../ui/dialogue/reactions.zig");
 const interactables = @import("../../entities/interactables.zig");
 const Form = @import("../../player/Form.zig");
 const text = @import("../../ui/text.zig");
+const Strings = @import("../../ui/text/Strings.zig");
 const motion = @import("../../ui/motion.zig");
 const Bag = @import("../../ui/Bag.zig");
 const Inventory = @import("../../player/Inventory.zig");
 const combat = @import("../../fight/combat.zig");
-const catalog = @import("../../items/catalog.zig");
 const controls = @import("../../input/controls.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
@@ -45,7 +45,6 @@ const talk_text_h = (dialogue.rows - 1) * art_font.line + art_font.cap + art_fon
 const talk_h = plate.even(talk_text_dy + talk_text_h + 10);
 pub const talk_size: motion.Size = .{ .w = talk_w, .h = talk_h };
 
-pub const bag_hands_heads = [_][]const u8{ "Left hand", "Right hand" };
 pub const bag_about_dy = 11;
 const bag_about_rows = 3;
 const bag_grid_bottom = plate.inset + Bag.grid_y + (Bag.grid_rows - 1) * Bag.pitch + Bag.slot_px;
@@ -58,43 +57,45 @@ pub const bag_size: motion.Size = .{
     .h = plate.even(bag_grid_bottom + plate.inset - 2),
 };
 
-pub const blade_names = [combat.blades][]const u8{
-    "Sword", "Greatsword", "Saber", "Moon sword", "Fallow", "Dreck",
-};
-
 // what the bag's item line says of a thing: its name and the about wrapped beside the grid
 pub const Line = struct { name: []const u8, about: []const u8 = "" };
 
-pub const item_lines = blk: {
+pub const item_lines = item_lines_of(text.lang);
+
+fn item_lines_of(comptime l: *const Strings) std.enums.EnumArray(items.Id, Line) {
     @setEvalBranchQuota(1_000_000);
     var out: std.enums.EnumArray(items.Id, Line) = undefined;
     const space: text.layout.Space = .{ .w = Bag.line_w, .edge = 0 };
     for (std.enums.values(items.Id)) |it| {
-        const i = catalog.table.get(it);
+        const i = l.items.get(it);
         out.set(it, .{ .name = i.name, .about = space.wrap(i.about, .{}, null, bag_about_rows) });
     }
-    break :blk out;
-};
+    return out;
+}
 
-const ordinals = [_][]const u8{ "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th" };
-pub const left_where = blk: {
+pub const left_where = left_where_of(text.lang);
+pub const right_where = right_where_of(text.lang);
+
+fn left_where_of(comptime l: *const Strings) [Inventory.quickslots][]const u8 {
     var out: [Inventory.quickslots][]const u8 = undefined;
-    for (&out, 0..) |*w, k| w.* = std.fmt.comptimePrint("Left hand, slot {d}", .{k + 1});
-    break :blk out;
-};
-pub const right_where = blk: {
+    for (&out, 0..) |*w, k| w.* = std.fmt.comptimePrint(l.bag.left_slot, .{k + 1});
+    return out;
+}
+
+fn right_where_of(comptime l: *const Strings) [combat.in_hand][]const u8 {
     var out: [combat.in_hand][]const u8 = undefined;
-    for (&out, ordinals) |*w, o| w.* = "Right hand, " ++ o;
-    break :blk out;
-};
+    for (&out, l.bag.ordinals) |*w, o| w.* = std.fmt.comptimePrint(l.bag.right_slot, .{o});
+    return out;
+}
 
 pub const menu_row = art_hud.plate.key_h + 2;
 pub const menu_col_gap = 10;
 
+// the menu's columns hold the widest of every language (one size for all)
 pub const menu_label_w = blk: {
-    @setEvalBranchQuota(100_000);
+    @setEvalBranchQuota(1_000_000);
     var w: u16 = 0;
-    for (controls.menu_groups) |g| for (g.entries) |e| {
+    for (text.languages) |l| for (controls.menu_groups_of(l)) |g| for (g.entries) |e| {
         w = @max(w, text.layout.line_px(e.label));
     };
 
@@ -102,9 +103,9 @@ pub const menu_label_w = blk: {
 };
 
 pub const menu_col_w = blk: {
-    @setEvalBranchQuota(100_000);
+    @setEvalBranchQuota(1_000_000);
     var w: [controls.menu_groups.len]u16 = @splat(0);
-    for (controls.menu_groups, &w) |g, *cw| for (g.entries) |e| {
+    for (text.languages) |l| for (controls.menu_groups_of(l), &w) |g, *cw| for (g.entries) |e| {
         const keys = @max(keycaps.caps_px(e, .world, false), keycaps.caps_px(e, .world, true));
         cw.* = @max(cw.*, menu_label_w + keys);
     };
@@ -397,55 +398,20 @@ comptime {
         "the talk window too high",
     );
 
-    const talk_space = plate.inner(talk_size);
-    const talk_at = plate.in_inner(plate.inset, talk_text_dy);
-    const speeches = dialogue.signs.values ++
-        [_]dialogue.Speech{ dialogue.princess, dialogue.vending_empty };
-    const talk_look: text.Look = .{ .drop = true };
-    for (speeches) |speech| for (speech.pages) |page| {
-        talk_space.require_at(talk_at[0], talk_at[1], page, talk_look, "talk page");
-    };
+    for (text.languages) |l| talk_fits(l);
 
-    const tab_face_h = art_hud.plate.tab_h - 5;
-    const labels = [_][]const u8{ "Bag", "Controls" };
-    for (labels ++ tab_names(speeches)) |label| {
-        const face_w = text.layout.line_px_from(label, .bold) + 2 * plate.tab_pad - 4;
-        const face: text.layout.Space = .{ .w = face_w, .h = tab_face_h, .edge = 0 };
-        face.require_at(plate.tab_pad - 2, 0, label, .{ .plain = .gild }, "tab label");
-        if (plate.tab_dx + face_w + 4 > talk_w) {
-            @compileError("a tab wider than its window: " ++ label);
-        }
-    }
-
-    const bag_space = plate.inner(bag_size);
-    const bag_pen = plate.in_inner(plate.inset, plate.inset);
-    const gild: text.Look = .{ .plain = .gild };
-    bag_space.require_at(bag_pen[0], bag_pen[1], bag_hands_heads[0], gild, "bag hands head");
-    const right_head_px = text.layout.line_px_from(bag_hands_heads[1], .bold);
-    const right_head_x = bag_pen[0] + Bag.inner_w - right_head_px;
-    bag_space.require_at(right_head_x, bag_pen[1], bag_hands_heads[1], gild, "bag hands head");
-    const left_head_px = text.layout.line_px_from(bag_hands_heads[0], .bold);
-    if (left_head_px + 4 > Bag.right_x) @compileError("hands heads meet");
-    const line_x = bag_pen[0] + Bag.line_x;
-    const line_y = bag_pen[1] + Bag.grid_y + 2;
-    var lines: []const Line = &.{};
-    for (item_lines.values) |l| lines = lines ++ .{l};
-    for (blade_names) |name| lines = lines ++ .{Line{ .name = name }};
-    for (lines) |l| {
-        bag_space.require_at(line_x, line_y, l.name, gild, "item name");
-        bag_space.require_at(line_x, line_y + bag_about_dy, l.about, .{}, "item about");
-        const rows = ui_bag.about_rows(l.about);
-        const where_y = line_y + bag_about_dy + rows * art_font.line;
-        for (left_where ++ right_where) |where| {
-            bag_space.require_at(line_x, where_y, where, .{}, "item where");
-        }
-    }
+    for (text.languages) |l| bag_fits(l);
     const slot_space: text.layout.Space = .{ .w = Bag.slot_px, .h = Bag.slot_px };
     for ("23456789") |digit| slot_space.require_at(count_dx, count_dy, &.{digit}, .{}, "count");
 
+    for (text.languages) |l| menu_fits(l);
+}
+
+// the controls menu of a language inside its window: titles, labels, the footer
+fn menu_fits(comptime l: *const Strings) void {
     const menu_space = plate.inner(menu_size);
     var col_x: i32 = plate.in_inner(plate.inset, 0)[0];
-    for (controls.menu_groups, menu_col_w) |g, cw| {
+    for (controls.menu_groups_of(l), menu_col_w) |g, cw| {
         const head_y = plate.in_inner(0, menu_head_dy)[1];
         menu_space.require_at(col_x, head_y, g.title, .{ .plain = .gild }, "menu title");
         for (g.entries, 0..) |e, r| {
@@ -458,10 +424,59 @@ comptime {
     for ([_]bool{ false, true }) |glyphs| {
         var x: i32 = plate.in_inner(plate.inset, 0)[0];
         const y = plate.in_inner(0, menu_footer_dy + 1)[1];
-        for (controls.menu_footer) |e| {
+        for (controls.menu_footer_of(l)) |e| {
             x += keycaps.caps_px(e, .menu, glyphs) + footer_label_gap;
             menu_space.require_at(x, y, e.label, .{}, "menu footer");
             x += text.layout.line_px(e.label) + footer_item_gap;
+        }
+    }
+}
+
+// every bag line of a language inside the bag: hands heads, item names and abouts, where lines
+fn bag_fits(comptime l: *const Strings) void {
+    const bag_space = plate.inner(bag_size);
+    const bag_pen = plate.in_inner(plate.inset, plate.inset);
+    const gild: text.Look = .{ .plain = .gild };
+    bag_space.require_at(bag_pen[0], bag_pen[1], l.bag.left_hand, gild, "bag hands head");
+    const right_head_px = text.layout.line_px_from(l.bag.right_hand, .bold);
+    const right_head_x = bag_pen[0] + Bag.inner_w - right_head_px;
+    bag_space.require_at(right_head_x, bag_pen[1], l.bag.right_hand, gild, "bag hands head");
+    const left_head_px = text.layout.line_px_from(l.bag.left_hand, .bold);
+    if (left_head_px + 4 > Bag.right_x) @compileError("hands heads meet");
+    const line_x = bag_pen[0] + Bag.line_x;
+    const line_y = bag_pen[1] + Bag.grid_y + 2;
+    var lines: []const Line = &.{};
+    for (item_lines_of(l).values) |line| lines = lines ++ .{line};
+    for (l.bag.blades) |name| lines = lines ++ .{Line{ .name = name }};
+    for (lines) |line| {
+        bag_space.require_at(line_x, line_y, line.name, gild, "item name");
+        bag_space.require_at(line_x, line_y + bag_about_dy, line.about, .{}, "item about");
+        const rows = ui_bag.about_rows(line.about);
+        const where_y = line_y + bag_about_dy + rows * art_font.line;
+        for (left_where_of(l) ++ right_where_of(l)) |where| {
+            bag_space.require_at(line_x, where_y, where, .{}, "item where");
+        }
+    }
+}
+
+// every talk page and tab label of a language inside its window
+fn talk_fits(comptime l: *const Strings) void {
+    const talk_space = plate.inner(talk_size);
+    const talk_at = plate.in_inner(plate.inset, talk_text_dy);
+    const speeches = dialogue.signs_of(l).values ++ reactions.replies_of(l);
+    const talk_look: text.Look = .{ .drop = true };
+    for (speeches) |speech| for (speech.pages) |page| {
+        talk_space.require_at(talk_at[0], talk_at[1], page, talk_look, "talk page");
+    };
+
+    const tab_face_h = art_hud.plate.tab_h - 5;
+    const labels = [_][]const u8{ l.bag.tab, l.controls.tab };
+    for (labels ++ tab_names(speeches)) |label| {
+        const face_w = text.layout.line_px_from(label, .bold) + 2 * plate.tab_pad - 4;
+        const face: text.layout.Space = .{ .w = face_w, .h = tab_face_h, .edge = 0 };
+        face.require_at(plate.tab_pad - 2, 0, label, .{ .plain = .gild }, "tab label");
+        if (plate.tab_dx + face_w + 4 > talk_w) {
+            @compileError("a tab wider than its window: " ++ label);
         }
     }
 }

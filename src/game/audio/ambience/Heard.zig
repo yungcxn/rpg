@@ -5,6 +5,7 @@ const sfx = @import("../sfx.zig");
 const recipes = @import("recipes");
 const engine = @import("engine");
 const ambience_beds = @import("beds.zig");
+const call_ids = @import("call_ids.zig");
 
 const Heard = @This();
 
@@ -45,8 +46,14 @@ pub fn call_from(
 ) void {
     if (self.calls.len == calls_per_tick_most) return;
     const gain: u8 = @intCast(near_loud - @as(u32, away) * far_quiet / 255);
-    self.calls.items[self.calls.len] =
-        .{ .call = c, .seed = seed, .gain = gain, .pan = pan, .far = away, .answers = answers };
+    self.calls.items[self.calls.len] = .{
+        .call = call_ids.id(c),
+        .seed = seed,
+        .gain = gain,
+        .pan = pan,
+        .far = away,
+        .answers = answers,
+    };
     self.calls.len += 1;
 }
 

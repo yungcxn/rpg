@@ -3,6 +3,8 @@
 const std = @import("std");
 const dialogue = @import("../dialogue.zig");
 const speakers = @import("../../audio/speakers.zig");
+const text = @import("../text.zig");
+const Strings = @import("../text/Strings.zig");
 const items = @import("../../items.zig");
 const Form = @import("../../player/Form.zig");
 
@@ -42,57 +44,76 @@ pub const Take = union(enum) {
 
 pub const Row = std.enums.EnumArray(Form.FormId, Take);
 
-pub const table = std.enums.EnumArray(Person, Row).init(.{
-    .princess = .init(.{
-        .human = .{ .knows = .{ .says = dialogue.princess } },
-        .wolf = .{ .knows = .{
-            .says = dialogue.speech("Princess", .person, &speakers.person, .{
-                "I'd know those eyes anywhere. Stay right there, please. You smell like a " ++
-                    "_wet dog._",
-            }),
-            .stance = .{ .back_px = 5 },
-        } },
-        .cyborg = .{ .mistakes = .{
-            .as = "the peddler's robot, come round to sell again",
-            .reaction = .{ .says = dialogue.speech("Princess", .person, &speakers.person, .{
-                "Not today, thank you. And tell the peddler that kettle _leaked._",
-            }) },
-        } },
-        .vampire = .{ .mistakes = .{
-            .as = "a night thing at her window",
-            .reaction = .{
-                .says = dialogue.speech("Princess", .person, &speakers.person, .{
-                    "Whoever you are, _go away._ Honest folk don't come calling with eyes " ++
-                        "like that.",
-                }),
-                .stance = .{ .back_px = 3, .turns = true, .flinch = true },
-            },
-        } },
-        .leopard = .{ .mistakes = .{
-            .as = "a big cat run off from the fair",
-            .reaction = .{
-                .says = dialogue.speech("Princess", .person, &speakers.person, .{
-                    "Oh! You ran off from the fair, didn't you? I have no meat. Here, an " ++
-                        "apple. Now _shoo!_",
-                }),
-                .stance = .{ .back_px = 8, .flinch = true },
-                .gift = .apple,
-            },
-        } },
-    }),
-    .vending = .init(.{
-        .human = .{ .knows = .{ .says = dialogue.vending_empty } },
-        .wolf = .same,
-        .cyborg = .{ .mistakes = .{
-            .as = "its restock unit, back at last",
-            .reaction = .{ .says = dialogue.speech("Machine", .machine, &speakers.machine, .{
-                "*Beep.* Restock unit, at last. Every column is _empty._",
-            }) },
-        } },
-        .vampire = .same,
-        .leopard = .same,
-    }),
+pub const table = table_of(text.lang);
+
+// how each person speaks: the ink of their words and the voice that blips them
+const Voicing = struct { voice: dialogue.Voice, speaker: *const speakers.Row };
+const voicing = std.enums.EnumArray(Person, Voicing).init(.{
+    .princess = .{ .voice = .person, .speaker = &speakers.person },
+    .vending = .{ .voice = .machine, .speaker = &speakers.machine },
 });
+
+fn said(
+    comptime l: *const Strings,
+    comptime who: Person,
+    comptime form: Form.FormId,
+) dialogue.Speech {
+    const v = voicing.get(who);
+    const words = l.replies.get(who).get(form) orelse
+        @compileError(@tagName(who) ++ " as " ++ @tagName(form) ++ " has no words");
+    return dialogue.speech(words, v.voice, v.speaker);
+}
+
+/// every words cell of a language as a speech, for fit checks
+pub fn replies_of(comptime l: *const Strings) []const dialogue.Speech {
+    var out: []const dialogue.Speech = &.{};
+    for (std.enums.values(Person)) |who| for (std.enums.values(Form.FormId)) |form| {
+        if (l.replies.get(who).get(form) != null) out = out ++ .{said(l, who, form)};
+    };
+    return out;
+}
+
+/// the table in a language: who says what is the same in every one, only the words differ
+pub fn table_of(comptime l: *const Strings) std.enums.EnumArray(Person, Row) {
+    return .init(.{
+        .princess = .init(.{
+            .human = .{ .knows = .{ .says = said(l, .princess, .human) } },
+            .wolf = .{ .knows = .{
+                .says = said(l, .princess, .wolf),
+                .stance = .{ .back_px = 5 },
+            } },
+            .cyborg = .{ .mistakes = .{
+                .as = "the peddler's robot, come round to sell again",
+                .reaction = .{ .says = said(l, .princess, .cyborg) },
+            } },
+            .vampire = .{ .mistakes = .{
+                .as = "a night thing at her window",
+                .reaction = .{
+                    .says = said(l, .princess, .vampire),
+                    .stance = .{ .back_px = 3, .turns = true, .flinch = true },
+                },
+            } },
+            .leopard = .{ .mistakes = .{
+                .as = "a big cat run off from the fair",
+                .reaction = .{
+                    .says = said(l, .princess, .leopard),
+                    .stance = .{ .back_px = 8, .flinch = true },
+                    .gift = .apple,
+                },
+            } },
+        }),
+        .vending = .init(.{
+            .human = .{ .knows = .{ .says = said(l, .vending, .human) } },
+            .wolf = .same,
+            .cyborg = .{ .mistakes = .{
+                .as = "its restock unit, back at last",
+                .reaction = .{ .says = said(l, .vending, .cyborg) },
+            } },
+            .vampire = .same,
+            .leopard = .same,
+        }),
+    });
+}
 
 pub fn reaction(who: Person, form: Form.FormId) *const Reaction {
     return switch (table.getPtrConst(who).getPtrConst(form).*) {
@@ -127,14 +148,18 @@ fn changes_nothing(r: Reaction, human: Reaction) bool {
 // the walk over every person and form: the human column knows the player, every other cell
 // is a deliberate same or a reaction that changes something, a mistake says what it takes the
 // player for, a bodiless speaker never moves, and a speaker keeps its own name and voice
-fn check(comptime who: Person) void {
-    const row = table.get(who);
+fn check(comptime l: *const Strings, comptime who: Person) void {
+    const row = table_of(l).get(who);
     const human = switch (row.get(.human)) {
         .knows => |r| r,
         else => @compileError(@tagName(who) ++ " must know the player in human form"),
     };
     for (std.enums.values(Form.FormId)) |form| {
         const where = @tagName(who) ++ " as " ++ @tagName(form);
+        const worded = l.replies.get(who).get(form) != null;
+        if (worded == (row.get(form) == .same)) {
+            @compileError(where ++ ": words for a .same cell, or none for a reaction");
+        }
         const r = switch (row.get(form)) {
             .same => continue,
             .knows => |r| r,
@@ -156,7 +181,7 @@ fn check(comptime who: Person) void {
 }
 
 comptime {
-    for (std.enums.values(Person)) |who| check(who);
+    for (text.languages) |l| for (std.enums.values(Person)) |who| check(l, who);
 }
 
 test "every person and form has a reaction, the same ones fall back to the human one" {

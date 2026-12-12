@@ -17,108 +17,50 @@
   ],
   "jobs": [
     {
-      "id": "state-dump",
-      "title": "full game state dump: ram dump save and restore, comptime coverage",
-      "topic": "dev-loop",
+      "id": "combat-fix",
+      "title": "combat fixes and a full combat playtest: tree ring, mana refill",
+      "topic": "combat-fix",
       "state": "ready",
-      "at": "2026-12-09 21:18",
+      "at": "2026-12-10 01:54",
       "after": [],
       "notes": [
-        "the user's wish in full: agent/drafts/dev-loop.txt",
-        "state in ram only, never a file; gui state counts too"
+        "the user 2026-12-10: after weapon batch, complexity, state-dump, hot-reload, live-testing",
+        "then weapons and magic, morphs (cyborg arms too), ui, tree redo, difficulty, the rest"
       ],
-      "est": 600,
-      "begun": "2026-12-09 21:18",
       "subs": [
         {
-          "id": "state-qa",
-          "title": "Q&A with the user first: how detailed the state is, format, extensibility",
-          "state": "done",
-          "notes": [
-            "a ram dump, not a save game: everything running, gui too (agent/drafts/dev-loop.txt)",
-            "answers to kb/design/dev.txt; reuse Recorder, captures, explorer state first"
-          ]
-        },
-        {
-          "id": "state-handles",
-          "title": "pointers in the state become handles: overworld, mobs cover, Talk speaker and pages",
-          "state": "done",
-          "notes": [
-            "kb/design/dev.txt state dump; no mechanic changes, the eql test still holds"
-          ]
-        },
-        {
-          "id": "state-serialize",
-          "title": "serialize and deserialize the whole state: easy to dump and construct, fast",
-          "state": "done",
-          "notes": [
-            "tagged by field name and type, load matches by name (kb/design/dev.txt)",
-            "measure both directions, numbers to kb/perf.txt"
-          ]
-        },
-        {
-          "id": "state-coverage",
-          "title": "comptime check: every running state field is covered, a missed one fails build",
-          "state": "done",
-          "notes": [
-            "the user's idea: comptime keeps the serializer up to date with the game"
-          ]
-        },
-        {
-          "id": "state-tests",
-          "title": "tests: round trip equal, restore then run equals the uninterrupted run",
-          "state": "done",
-          "notes": [
-            "every system and the gui; fixed seed and timestep; perf in the test or perf tool"
-          ]
-        },
-        {
-          "id": "state-keys",
-          "title": "F1 saves, F2 loads the state in ram, every build until hot-reload gates it",
-          "state": "done",
-          "notes": [
-            "F3 stays the debug view; ctl dump and restore drive the same"
-          ]
-        },
-        {
-          "id": "state-audio",
-          "title": "the mixer in the dump: voices, echo, beds go on mid note after F2",
+          "id": "tree-ring-align",
+          "title": "tree: the load ring shown while enter is held on a node sits misaligned",
           "state": "ready",
           "notes": [
-            "audio thread handshake at the mix loop top; clip and call pointers become handles",
-            "bed_state is an untagged union: tag it or a raw rule; engine/Mixer.zig, Audio.zig"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "string-table",
-      "title": "every player string in one table under ui/text/, English the default",
-      "topic": "dev-loop",
-      "state": "idea",
-      "at": "2026-12-12 17:08",
-      "after": [],
-      "notes": [
-        "tree words, cards/info, item names and about, dialogue signs, speeches; fit checks too",
-        "decided 2026-12-11 (kb/design/dev.txt player region; game.txt picked the table)"
-      ],
-      "subs": [
-        {
-          "id": "strings-table",
-          "title": "the table: every player string by id, English the default, one column per language",
-          "state": "idea",
-          "notes": [
-            "an entry names the ui box it is drawn in (strings-fit reads it)"
+            "the user 2026-12-10: the load/proceed circle on enter is misaligned"
           ]
         },
         {
-          "id": "strings-fit",
-          "title": "comptime fit: every language's strings against their drawn box, a build error on overflow",
-          "state": "idea",
+          "id": "mana-refill",
+          "title": "the mana bar refills by itself over time; no potions yet",
+          "state": "ready",
           "notes": [
-            "the user 2026-12-12: a translation that would overflow fails the build",
-            "general: each text box is bound by the ui art behind it (bag, tree, cards, hud...)",
-            "boxes measured from that art (like card_text plates), one fit pass over all languages"
+            "the user 2026-12-10: \"not regenerating by itself, i want that\"",
+            "today only hits fill it (Game/fight/hits.zig gain_mana): ask the rate, do hits still add"
+          ]
+        },
+        {
+          "id": "combat-playtest",
+          "title": "full combat playtest on the new setup: list what is off in look or play",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-10: combat only, visual and gameplay; by then every weapon animated",
+            "each finding becomes a sub of this job, fixed in the same run"
+          ]
+        },
+        {
+          "id": "charge-flash",
+          "title": "holding into a charge shows the light's slash frame for 2 ticks first (every class)",
+          "state": "ready",
+          "notes": [
+            "seen 2026-12-10 in the maul drop clip; ctl trace rusty: light1 frame=1 two ticks",
+            "Player.attack_tick switches at mode_ticks == windup, after the slash phase began"
           ]
         }
       ]
@@ -1310,239 +1252,6 @@
       ]
     },
     {
-      "id": "hot-reload",
-      "title": "three build modes and hot reload: platform exe plus game library",
-      "topic": "dev-loop",
-      "state": "ready",
-      "at": "2026-12-09 21:18",
-      "after": [
-        "state-dump"
-      ],
-      "notes": [
-        "the user's wish in full: agent/drafts/dev-loop.txt",
-        "the user hopes it does not slow the runtime: measure"
-      ],
-      "est": 720,
-      "subs": [
-        {
-          "id": "reload-qa",
-          "title": "Q&A with the user: build modes, debug flag by cli arg, the platform/library split",
-          "state": "ready",
-          "notes": [
-            "what game-debug may do that players cannot; what else belongs to dev mode",
-            "answers to kb/design/dev.txt (agent/drafts/dev-loop.txt)"
-          ]
-        },
-        {
-          "id": "build-modes",
-          "title": "build modes: zig-debug (Debug, flag on), game-debug (ReleaseFast, on), no-debug",
-          "state": "ready",
-          "notes": [
-            "debug flag from a cli arg, not a source switch; game-debug near release speed"
-          ]
-        },
-        {
-          "id": "game-split",
-          "title": "split: the platform exe runs the loop, the game library holds the frame code",
-          "state": "ready",
-          "notes": [
-            "platform keeps window, vulkan, audio, input and the state memory (Q&A decides)"
-          ]
-        },
-        {
-          "id": "hot-reload-swap",
-          "title": "hot reload: library mtime changes, dump the state, reload, restore",
-          "state": "ready",
-          "notes": [
-            "state stays in ram (or a cache), never a file; uses state-dump"
-          ]
-        },
-        {
-          "id": "reload-cost",
-          "title": "measure: hot reload costs nothing in release, little in game-debug",
-          "state": "ready",
-          "notes": [
-            "perf tool against tests/perf/baseline.txt, both modes; numbers to kb/perf.txt"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "forms-later",
-      "title": "forms round 2: carry frames, own items, wider previews",
-      "topic": "forms",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [
-        "fighter-form",
-        "turtle-form"
-      ],
-      "notes": [],
-      "est": 240,
-      "subs": [
-        {
-          "id": "carry-forms",
-          "title": "forms lift pots with no carry frames: the pot floats over them",
-          "state": "idea",
-          "notes": [
-            "human-round-1: carry frames are human only; forms keep the old float",
-            "also: tests/grades/floors.txt wolf hurt_flash.down stored 90, grades 100 now"
-          ]
-        },
-        {
-          "id": "morph-items",
-          "title": "every morph ring becomes its own specialized non-ring item",
-          "state": "idea",
-          "notes": [
-            "the user 12-07: later, after the new forms"
-          ]
-        },
-        {
-          "id": "forms-round-2",
-          "title": "a wider preview round per form: further levels, new paths",
-          "state": "idea",
-          "notes": [
-            "grid pages, once the morph feedback is built"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "dragon-form",
-      "title": "dragon form: a fearsome four legged dragon that ages with its levels",
-      "topic": "forms",
-      "state": "idea",
-      "at": "2026-12-12 17:08",
-      "after": [
-        "fighter-form",
-        "turtle-form"
-      ],
-      "notes": [
-        "the user 2026-12-12: on all fours, far scarier; levels grow it old and fearsome",
-        "original design: Spyro only as the genre idea, no look, colors or shape of it",
-        "ask at start: ring, moves, level count, palette within the 16, tree nodes"
-      ],
-      "est": 600
-    },
-    {
-      "id": "difficulty",
-      "title": "harder game: hp x4, weapon band, much tougher mobs, quarter hearts",
-      "topic": "difficulty",
-      "state": "ready",
-      "at": "2026-12-07 02:40",
-      "after": [
-        "skill-tree-redo"
-      ],
-      "notes": [],
-      "est": 420,
-      "subs": [
-        {
-          "id": "hp-scale-4",
-          "title": "hp scale x4: every damage and mob hp times 4, a level +1 a hit",
-          "state": "ready",
-          "notes": [
-            "kb/design/weapons.txt weapon balance 2026-12-09; place list agent/scratch/hp-scale.txt",
-            "hit feel reads damage: impact thresholds x4; mana per hp /4; poison px per hp /4",
-            "explorer states grow with hp: measure before and after (verify.txt)"
-          ]
-        },
-        {
-          "id": "health-quarters",
-          "title": "health in quarter hearts: Don't Stop and Short Fuse cost 1/4 and 3/4",
-          "state": "idea",
-          "notes": [
-            "plans/ui.txt: hearts are numbers inside (quarter hearts and less); code counts halves",
-            "health.zig, hud hearts, lean Health.lean; then both gold perks"
-          ]
-        },
-        {
-          "id": "weapon-balance",
-          "title": "weapon balance: retune the classes into the band (model balance.zig)",
-          "state": "ready",
-          "notes": [
-            "rules kb/design/weapons.txt 2026-12-09: chain dps within 15% of the sword, st/hp by area",
-            "ratchet balance.zig: off_band saber dreck daggers (snips count twice), off_reach 4",
-            "Wren's bonus to its finisher and lunge; placeholders get targets in their entries"
-          ]
-        },
-        {
-          "id": "mob-hp-up",
-          "title": "mobs much tougher: raise every mob's hp by a lot",
-          "state": "ready",
-          "notes": [
-            "the user 2026-12-09: \"increase them by a lot as i want my game much harder\"",
-            "ask how much at start (on top of x4); balance.zig ratchet and explorer states"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "live-testing",
-      "title": "testing setup uses hot reload: live testing for the session",
-      "topic": "dev-loop",
-      "state": "ready",
-      "at": "2026-12-09 21:18",
-      "after": [
-        "hot-reload"
-      ],
-      "notes": [
-        "ctl, live tests, playbooks ctl and verify, rules: use reload and F1/F2",
-        "the user's wish in full: agent/drafts/dev-loop.txt"
-      ],
-      "est": 240
-    },
-    {
-      "id": "combat-fix",
-      "title": "combat fixes and a full combat playtest: tree ring, mana refill",
-      "topic": "combat-fix",
-      "state": "ready",
-      "at": "2026-12-10 01:54",
-      "after": [
-        "live-testing"
-      ],
-      "notes": [
-        "the user 2026-12-10: after weapon batch, complexity, state-dump, hot-reload, live-testing",
-        "then weapons and magic, morphs (cyborg arms too), ui, tree redo, difficulty, the rest"
-      ],
-      "subs": [
-        {
-          "id": "tree-ring-align",
-          "title": "tree: the load ring shown while enter is held on a node sits misaligned",
-          "state": "ready",
-          "notes": [
-            "the user 2026-12-10: the load/proceed circle on enter is misaligned"
-          ]
-        },
-        {
-          "id": "mana-refill",
-          "title": "the mana bar refills by itself over time; no potions yet",
-          "state": "ready",
-          "notes": [
-            "the user 2026-12-10: \"not regenerating by itself, i want that\"",
-            "today only hits fill it (Game/fight/hits.zig gain_mana): ask the rate, do hits still add"
-          ]
-        },
-        {
-          "id": "combat-playtest",
-          "title": "full combat playtest on the new setup: list what is off in look or play",
-          "state": "ready",
-          "notes": [
-            "the user 2026-12-10: combat only, visual and gameplay; by then every weapon animated",
-            "each finding becomes a sub of this job, fixed in the same run"
-          ]
-        },
-        {
-          "id": "charge-flash",
-          "title": "holding into a charge shows the light's slash frame for 2 ticks first (every class)",
-          "state": "ready",
-          "notes": [
-            "seen 2026-12-10 in the maul drop clip; ctl trace rusty: light1 frame=1 two ticks",
-            "Player.attack_tick switches at mode_ticks == windup, after the slash phase began"
-          ]
-        }
-      ]
-    },
-    {
       "id": "player-frames",
       "title": "player frames: strips cut by the cell floor, 3d weak spots",
       "topic": "weapons",
@@ -1709,6 +1418,115 @@
           "notes": [
             "classes.get(w) copies a whole Class on cold paths; getPtrConst like Player now",
             "seen by lane cyborg-moves"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forms-later",
+      "title": "forms round 2: carry frames, own items, wider previews",
+      "topic": "forms",
+      "state": "idea",
+      "at": "2026-12-05 00:00",
+      "after": [
+        "fighter-form",
+        "turtle-form"
+      ],
+      "notes": [],
+      "est": 240,
+      "subs": [
+        {
+          "id": "carry-forms",
+          "title": "forms lift pots with no carry frames: the pot floats over them",
+          "state": "idea",
+          "notes": [
+            "human-round-1: carry frames are human only; forms keep the old float",
+            "also: tests/grades/floors.txt wolf hurt_flash.down stored 90, grades 100 now"
+          ]
+        },
+        {
+          "id": "morph-items",
+          "title": "every morph ring becomes its own specialized non-ring item",
+          "state": "idea",
+          "notes": [
+            "the user 12-07: later, after the new forms"
+          ]
+        },
+        {
+          "id": "forms-round-2",
+          "title": "a wider preview round per form: further levels, new paths",
+          "state": "idea",
+          "notes": [
+            "grid pages, once the morph feedback is built"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dragon-form",
+      "title": "dragon form: a fearsome four legged dragon that ages with its levels",
+      "topic": "forms",
+      "state": "idea",
+      "at": "2026-12-12 17:08",
+      "after": [
+        "fighter-form",
+        "turtle-form"
+      ],
+      "notes": [
+        "the user 2026-12-12: on all fours, far scarier; levels grow it old and fearsome",
+        "original design: Spyro only as the genre idea, no look, colors or shape of it",
+        "ask at start: ring, moves, level count, palette within the 16, tree nodes"
+      ],
+      "est": 600
+    },
+    {
+      "id": "difficulty",
+      "title": "harder game: hp x4, weapon band, much tougher mobs, quarter hearts",
+      "topic": "difficulty",
+      "state": "ready",
+      "at": "2026-12-07 02:40",
+      "after": [
+        "skill-tree-redo"
+      ],
+      "notes": [],
+      "est": 420,
+      "subs": [
+        {
+          "id": "hp-scale-4",
+          "title": "hp scale x4: every damage and mob hp times 4, a level +1 a hit",
+          "state": "ready",
+          "notes": [
+            "kb/design/weapons.txt weapon balance 2026-12-09; place list agent/scratch/hp-scale.txt",
+            "hit feel reads damage: impact thresholds x4; mana per hp /4; poison px per hp /4",
+            "explorer states grow with hp: measure before and after (verify.txt)"
+          ]
+        },
+        {
+          "id": "health-quarters",
+          "title": "health in quarter hearts: Don't Stop and Short Fuse cost 1/4 and 3/4",
+          "state": "idea",
+          "notes": [
+            "plans/ui.txt: hearts are numbers inside (quarter hearts and less); code counts halves",
+            "health.zig, hud hearts, lean Health.lean; then both gold perks"
+          ]
+        },
+        {
+          "id": "weapon-balance",
+          "title": "weapon balance: retune the classes into the band (model balance.zig)",
+          "state": "ready",
+          "notes": [
+            "rules kb/design/weapons.txt 2026-12-09: chain dps within 15% of the sword, st/hp by area",
+            "ratchet balance.zig: off_band saber dreck daggers (snips count twice), off_reach 4",
+            "Wren's bonus to its finisher and lunge; placeholders get targets in their entries"
+          ]
+        },
+        {
+          "id": "mob-hp-up",
+          "title": "mobs much tougher: raise every mob's hp by a lot",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-09: \"increase them by a lot as i want my game much harder\"",
+            "ask how much at start (on top of x4); balance.zig ratchet and explorer states"
           ]
         }
       ]

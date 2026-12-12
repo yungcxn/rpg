@@ -2,6 +2,8 @@
 
 const std = @import("std");
 const engine = @import("engine");
+const text = @import("../ui/text.zig");
+const Strings = @import("../ui/text/Strings.zig");
 
 pub const Action = enum {
     up,
@@ -50,34 +52,12 @@ pub const bindings = std.enums.EnumArray(Action, []const engine.input.Key).init(
     .browse_down = &.{.down},
 });
 
-pub const labels = std.enums.EnumArray(Action, []const u8).init(.{
-    .up = "Walk",
-    .down = "Walk",
-    .left = "Walk",
-    .right = "Walk",
-    .run = "Run",
-    .roll = "Roll",
-    .interact = "Use",
-    .quit = "Quit",
-    .bag = "Bag",
-    .attack = "Attack",
-    .heavy = "Heavy",
-    .parry = "Parry",
-    .swap = "Right hand",
-    .left_hand = "Left hand",
-    .morph = "Change form",
-    .menu = "Close",
-    .skilltree = "Tree",
-    .cards = "Cards",
-    .browse_up = "Browse",
-    .browse_down = "Browse",
-});
 const moves = [_]Action{ .up, .left, .down, .right };
 
-pub fn key_name(comptime key: engine.input.Key) []const u8 {
+pub fn key_name(comptime l: *const Strings, comptime key: engine.input.Key) []const u8 {
     return switch (key) {
-        .left_control, .right_control => "Ctrl",
-        .escape => "Esc",
+        .left_control, .right_control => l.controls.ctrl,
+        .escape => l.controls.esc,
         else => blk: {
             var name = @tagName(key)[0..].*;
             name[0] = std.ascii.toUpper(name[0]);
@@ -87,19 +67,19 @@ pub fn key_name(comptime key: engine.input.Key) []const u8 {
     };
 }
 
-pub fn keys_of(comptime action: Action) []const []const u8 {
+pub fn keys_of(comptime l: *const Strings, comptime action: Action) []const []const u8 {
     comptime var out: []const []const u8 = &.{};
     if (comptime std.mem.indexOfScalar(Action, &moves, action) != null) {
         inline for (0..bindings.get(.left).len) |slot| {
             comptime var word: []const u8 = "";
-            inline for (moves) |move| word = word ++ comptime key_name(bindings.get(move)[slot]);
+            inline for (moves) |move| word = word ++ comptime key_name(l, bindings.get(move)[slot]);
             const arrows = comptime std.mem.eql(u8, word, "UpLeftDownRight");
-            out = out ++ .{if (arrows) "Arrows" else word};
+            out = out ++ .{if (arrows) l.controls.arrows else word};
         }
         return out;
     }
     inline for (bindings.get(action)) |key| {
-        const name = comptime key_name(key);
+        const name = comptime key_name(l, key);
         const seen = comptime for (out) |known| {
             if (std.mem.eql(u8, known, name)) break true;
         } else false;
@@ -111,46 +91,58 @@ pub fn keys_of(comptime action: Action) []const []const u8 {
 pub const Entry = struct { label: []const u8, keys: []const []const u8, act: ?Action = null };
 pub const Group = struct { title: []const u8, entries: []const Entry };
 
-fn entries(comptime actions: []const Action) []const Entry {
+fn entries(comptime l: *const Strings, comptime actions: []const Action) []const Entry {
     comptime var out: []const Entry = &.{};
-    inline for (actions) |action| out = out ++ .{entry(action)};
+    inline for (actions) |action| out = out ++ .{entry(l, action)};
     return out;
 }
 
-fn entry(comptime action: Action) Entry {
-    return .{ .label = labels.get(action), .keys = keys_of(action), .act = action };
+pub fn entry(comptime l: *const Strings, comptime action: Action) Entry {
+    return .{ .label = l.controls.labels.get(action), .keys = keys_of(l, action), .act = action };
 }
 
-pub const menu_groups = [_]Group{
-    .{
-        .title = "Move",
-        .entries = entries(&.{ .up, .run, .roll, .interact, .bag }) ++ &[_]Entry{bag_lift} ++
-            entries(&.{.skilltree}) ++ &[_]Entry{.{
-            .label = labels.get(.browse_up),
-            .keys = &.{ key_name(.up), key_name(.down) },
-        }},
-    },
-    .{
-        .title = "Fight",
-        .entries = entries(&.{ .attack, .heavy, .parry, .swap, .left_hand, .morph, .cards }),
-    },
-};
-// in the bag E lifts the thing under the cursor and sets it down on a slot
-const bag_lift: Entry = .{
-    .label = "Bag: lift, drop",
-    .keys = keys_of(.interact),
-    .act = .interact,
-};
+pub const menu_groups = menu_groups_of(text.lang);
+pub const menu_footer = menu_footer_of(text.lang);
+
+/// the controls menu's two columns in a language
+pub fn menu_groups_of(comptime l: *const Strings) [2]Group {
+    const w = l.controls;
+    // in the bag E lifts the thing under the cursor and sets it down on a slot
+    const bag_lift: Entry = .{
+        .label = w.bag_lift,
+        .keys = keys_of(l, .interact),
+        .act = .interact,
+    };
+    const browse: Entry = .{
+        .label = w.labels.get(.browse_up),
+        .keys = &.{ key_name(l, .up), key_name(l, .down) },
+    };
+    return .{
+        .{
+            .title = w.move,
+            .entries = entries(l, &.{ .up, .run, .roll, .interact, .bag }) ++ &[_]Entry{bag_lift} ++
+                entries(l, &.{.skilltree}) ++ &[_]Entry{browse},
+        },
+        .{
+            .title = w.fight,
+            .entries = entries(l, &.{ .attack, .heavy, .parry, .swap, .left_hand, .morph, .cards }),
+        },
+    };
+}
+
+/// the line under the menu's columns in a language
+pub fn menu_footer_of(comptime l: *const Strings) [3]Entry {
+    return .{
+        entry(l, .menu),
+        entry(l, .quit),
+        .{ .label = l.controls.debug, .keys = &.{key_name(l, debug_key)} },
+    };
+}
 
 pub const debug_key: engine.input.Key = .f3;
 // the state dump in ram: one slot, F1 keeps the running state, F2 puts it back
 pub const dump_key: engine.input.Key = .f1;
 pub const restore_key: engine.input.Key = .f2;
-pub const menu_footer = [_]Entry{
-    entry(.menu),
-    entry(.quit),
-    .{ .label = "Debug", .keys = &.{key_name(debug_key)} },
-};
 
 pub fn sample(keys: anytype) Actions {
     var out: Actions = .empty;
@@ -173,11 +165,12 @@ test "the menu lists every action with its bound keys" {
     for (std.enums.values(Action)) |action| {
         if (std.mem.indexOfScalar(Action, &moves, action) != null) continue;
         var found = false;
+        const label = text.lang.controls.labels.get(action);
         for (menu_groups) |group| for (group.entries) |entry_item| {
-            found = found or std.mem.eql(u8, entry_item.label, labels.get(action));
+            found = found or std.mem.eql(u8, entry_item.label, label);
         };
         for (menu_footer) |entry_item| {
-            found = found or std.mem.eql(u8, entry_item.label, labels.get(action));
+            found = found or std.mem.eql(u8, entry_item.label, label);
         }
         try t.expect(found);
     }

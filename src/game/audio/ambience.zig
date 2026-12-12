@@ -13,6 +13,7 @@ const callers = @import("ambience/callers.zig");
 const Heard = @import("ambience/Heard.zig");
 const recipes = @import("recipes");
 const overworld_types = @import("../world/overworld/types.zig");
+const call_ids = @import("ambience/call_ids.zig");
 const water_every = 2;
 const buzz_ticks = 24;
 const spark_every = 3;
@@ -115,12 +116,8 @@ pub fn relic_away(s: RelicSound, tiles: u8) u8 {
         relic_step.get(s));
 }
 
-pub fn call_name(c: *const engine.call.Call) []const u8 {
-    inline for (@typeInfo(calls).@"struct".decl_names) |name| {
-        const d = &@field(calls, name);
-        if (@TypeOf(d.*) == engine.call.Call and d == c) return name;
-    }
-    return "?";
+pub fn call_name(id: u16) []const u8 {
+    return call_ids.name(id);
 }
 
 pub fn cable_spark(tick: u32) bool {

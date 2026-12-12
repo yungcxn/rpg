@@ -62,7 +62,7 @@ const Part = struct {
         var it = game.sounds.iterator();
         while (it.next()) |e| {
             if (is_ambient(e.sound) != self.ambient) continue;
-            self.mixer.play(sim.sfx.clip(e.sound), e.gain, e.pan, e.pitch);
+            self.mixer.play(@backingInt(e.sound), e.gain, e.pan, e.pitch);
         }
         if (!self.ambient) return;
         self.mixer.set_levels(&game.beds.values);
@@ -95,11 +95,9 @@ pub fn run_into(
     var places: std.Io.Writer.Allocating = .init(gpa);
     errdefer places.deinit();
     var place: Place = .{ .loudness = .init(engine.synth.rate, engine.Mixer.channels) };
-    var mixer: engine.Mixer = .{};
-    mixer.set_beds(&sim.beds.beds.values);
-    var amb_mixer: engine.Mixer = .{};
-    amb_mixer.set_beds(&sim.beds.beds.values);
-    var fg_mixer: engine.Mixer = .{};
+    var mixer: engine.Mixer = .init(sim.audio_tables.all);
+    var amb_mixer: engine.Mixer = .init(sim.audio_tables.all);
+    var fg_mixer: engine.Mixer = .init(sim.audio_tables.no_beds);
     var split_pcm: [frames_per_tick_max * engine.Mixer.channels]i16 = undefined;
     var meter: engine.Meter = .init(engine.synth.rate, engine.Mixer.channels);
     var hash: std.hash.Wyhash = .init(0);

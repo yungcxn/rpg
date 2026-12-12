@@ -12,13 +12,6 @@ pub fn now() u64 {
     return @as(u64, @intCast(ts.sec)) * std.time.ns_per_s + @as(u64, @intCast(ts.nsec));
 }
 
-// audio thread time since the last frame: the mix callback adds, the frame takes
-var mix_ns: std.atomic.Value(u64) = .init(0);
-
-pub fn add_mix(ns: u64) void {
-    _ = mix_ns.fetchAdd(ns, .monotonic);
-}
-
 // time the renderer sat waiting (frame pacing, vsync, the gpu's fence), not cost
 var wait_ns: std.atomic.Value(u64) = .init(0);
 
@@ -58,10 +51,11 @@ pub fn Laps(comptime Part: type) type {
             self.mark = t;
         }
 
-        // folds the frame's laps into the rolling numbers; audio is the part the mix callback fills
-        pub fn end_frame(self: *Self, audio: ?Part) void {
+        // folds the frame's laps into the rolling numbers; `audio` takes the mix thread's time
+        // since the last frame (Audio.take_mixed_ns)
+        pub fn end_frame(self: *Self, audio: ?Part, mixed_ns: u64) void {
             if (!self.on) return;
-            if (audio) |a| self.frame[@backingInt(a)] += mix_ns.swap(0, .monotonic);
+            if (audio) |a| self.frame[@backingInt(a)] += mixed_ns;
             for (&self.frame, &self.avg, &self.window) |*f, *a, *w| {
                 const ms: f32 = @as(f32, @floatFromInt(f.*)) / ns_per_ms;
                 a.* = if (self.frames == 0) ms else a.* + (ms - a.*) * follow;
@@ -99,7 +93,7 @@ test "laps fold a frame into average and max, and cost nothing off" {
     const t = now();
     while (now() - t < 2 * std.time.ns_per_ms) {}
     l.lap(.b);
-    l.end_frame(null);
+    l.end_frame(null, 0);
     try std.testing.expect(l.row(.b).avg >= 1.5);
     try std.testing.expect(l.row(.b).max >= l.row(.b).avg);
     try std.testing.expectEqual(@as(f32, 0), l.row(.a).avg);

@@ -11,7 +11,6 @@ const pad = @import("input/pad.zig");
 const lighting = @import("world/lighting.zig");
 const catalog = @import("items/catalog.zig");
 const Inventory = @import("player/Inventory.zig");
-const sfx = @import("audio/sfx.zig");
 const ambience = @import("audio/ambience.zig");
 const world_weather = @import("world/weather.zig");
 const Mobs = @import("entities/Mobs.zig");
@@ -61,6 +60,7 @@ const Zaps = @import("Game/scrolls/Zaps.zig");
 const fire = @import("Game/scrolls/fire.zig");
 const Thunder = @import("Game/scrolls/Thunder.zig");
 const Talk = @import("ui/dialogue/Talk.zig");
+const ui_hint = @import("ui/hint.zig");
 const dialogue = @import("ui/dialogue.zig");
 const Sounds = @import("engine").Sounds(recipes.Id);
 const Ring = @import("Game/fight/Ring.zig");
@@ -80,7 +80,6 @@ const Edge = @import("fight/Edge.zig");
 const Heard = @import("audio/ambience/Heard.zig");
 const ambience_beds = @import("audio/ambience/beds.zig");
 const player_look = @import("player/look.zig");
-const build_options = @import("build_options");
 
 const last_heart = 2;
 pub const hurt_ticks = 60;
@@ -149,8 +148,8 @@ player: Player,
 vitals: Vitals = .{},
 prev: controls.Actions = .empty,
 inventory: Inventory = .{},
-skilltree: Skilltree = .start(),
-cards: Binder = .start(),
+skilltree: Skilltree = .{},
+cards: Binder = .{},
 worn: Worn = .{},
 progress: Progress = .{},
 
@@ -194,21 +193,14 @@ ui: motion.State = .{},
 talk: ?Talk = null,
 // the one line hint under the pickup toast: what a new hand thing does, or why the morph key
 // did nothing; the teaching ones show once
-hint: Hint = .ring,
+hint: ui_hint.Hint = .ring,
 hint_t: u8 = motion.toast_ticks,
-taught: std.EnumSet(Hint) = .empty,
+taught: std.EnumSet(ui_hint.Hint) = .empty,
 
 sounds: Sounds = .empty,
 beds: ambience_beds.Levels = .initFill(.{}),
 room: engine.Mixer.Room = .{},
 calls: Heard.Calls = .{},
-
-/// what a state dump leaves out (engine/dump.zig), each with its reason
-pub const dump_skip = .{
-    .calls = "the tick's calls out: heard as the tick ends, rebuilt the next",
-};
-
-pub const Hint = enum { ring, scroll, cycle, use, no_ring, cold_ring };
 
 /// what the pad's buttons mean now: the window on top, or the world
 pub fn pad_context(self: *const Game) pad.Context {
@@ -226,9 +218,12 @@ pub fn open(self: *const Game, w: Window) bool {
     return self.windows.top == w or (w == .menu and self.windows.menu_under);
 }
 
+/// a dev run's start (kb/design/dev.txt dev mode): every weapon, upgrade, ring, scroll, the
+/// lantern and a hand of cards, no consumables; init_plain starts as a player does
 pub fn init() Game {
-    var game = init_with(.start());
-    if (build_options.dev_start) game.dev_items();
+    var game = init_with(.dev());
+    game.cards = .dev();
+    game.dev_items();
     return game;
 }
 
@@ -251,7 +246,7 @@ pub fn sync_strains(self: *Game) void {
     }
 }
 
-pub fn teach(self: *Game, h: Hint) void {
+pub fn teach(self: *Game, h: ui_hint.Hint) void {
     const once = h != .no_ring and h != .cold_ring;
     if (once and self.taught.contains(h)) return;
     self.taught.insert(h);
@@ -331,7 +326,7 @@ pub fn tile_under_feet(self: *const Game) usize {
 pub fn hear(self: *const Game, sink: anytype) void {
     const sound = &self.sounds;
     var it = sound.iterator();
-    while (it.next()) |e| sink.play(sfx.clip(e.sound), e.gain, e.pan, e.pitch);
+    while (it.next()) |e| sink.play(@backingInt(e.sound), e.gain, e.pan, e.pitch);
     sink.set_levels(&self.beds.values);
     sink.set_room(self.room);
     for (self.calls.slice()) |c| sink.play_call(c);

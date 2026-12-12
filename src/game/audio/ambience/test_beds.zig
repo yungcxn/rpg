@@ -4,6 +4,7 @@ const std = @import("std");
 const engine = @import("engine");
 const air = @import("../../world/air.zig");
 const calls = @import("calls.zig");
+const call_ids = @import("call_ids.zig");
 const particles = @import("../../fx/particles.zig");
 const weather = @import("../../world/weather.zig");
 const overworld = @import("../../world/overworld.zig");
@@ -43,7 +44,7 @@ test "crickets: faster when warm, near ones hush for a moving player, all after 
         woods.tick = @intCast(i);
         const h = ambience.sounds(woods);
         const snap = for (h.calls.slice()) |e| {
-            if (e.call == &calls.twig) break true;
+            if (e.call == call_ids.id(&calls.twig)) break true;
         } else false;
         if (!snap) continue;
         snaps += 1;
@@ -65,7 +66,7 @@ test "trunks creak only in the gusts, bubbles only close to the water" {
     var creaks: u32 = 0;
     for (0..30 * 60 * engine.layout.ticks_per_second) |i| {
         w.tick = @intCast(i);
-        for (ambience.sounds(w).calls.slice()) |e| if (e.call == &calls.trunk) {
+        for (ambience.sounds(w).calls.slice()) |e| if (e.call == call_ids.id(&calls.trunk)) {
             creaks += 1;
             try t.expect(@abs(engine.wind.blow(w.tick, w.at[0], w.at[1], 1)) > beds.calm_blow);
         };

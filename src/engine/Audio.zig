@@ -3,7 +3,6 @@
 const std = @import("std");
 const Mixer = @import("audio/Mixer.zig");
 const call = @import("audio/makers/call.zig");
-const adpcm = @import("adpcm");
 const perf = @import("dev/perf.zig");
 const synth = @import("synth");
 const bed = @import("audio/makers/bed.zig");
@@ -27,7 +26,10 @@ const Api = struct {
     close: *const fn (*Pcm) callconv(.c) c_int,
 };
 
-const Played = struct { clip: adpcm.Clip, gain: u8, pan: i8, pitch: i8 };
+const Played = struct { sound: u16, gain: u8, pan: i8, pitch: i8 };
+
+// what the game thread asks the mix thread between two blocks: the mixer copied out, or taken in
+const Trade = enum(u8) { none, copy_out, take_in };
 
 lib: ?std.DynLib = null,
 api: Api = undefined,
@@ -39,11 +41,15 @@ calls: Ring(call.Event, call_queue_len) = .{},
 bed_level: [bed.max]std.atomic.Value(u32) = @splat(.init(0)),
 room: std.atomic.Value(u32) = .init(pack_room(.{})),
 mixer: Mixer = .{},
+trade: std.atomic.Value(Trade) = .init(.none),
+trade_slot: ?*Mixer = null,
+// the mix thread runs: false once it returns (stopped, or the device lost)
+mixing: std.atomic.Value(bool) = .init(false),
+// the mix thread's time since a frame last took it (the frame's audio lap)
+mixed_ns: std.atomic.Value(u64) = .init(0),
 
-pub fn start(self: *Audio, beds: *const [bed.max]Mixer.Bed, volume: f32) void {
-    self.* = .{};
-    self.mixer.set_beds(beds);
-    self.mixer.volume = volume;
+pub fn start(self: *Audio, tables: Mixer.Tables) void {
+    self.* = .{ .mixer = .init(tables) };
     var lib = std.DynLib.open("libasound.so.2") catch {
         std.log.info("audio: no libasound.so.2, sound off", .{});
         return;
@@ -68,7 +74,9 @@ pub fn start(self: *Audio, beds: *const [bed.max]Mixer.Bed, volume: f32) void {
     self.lib = lib;
     self.pcm = pcm;
     std.log.info("audio: on, alsa default, {d} hz stereo", .{synth.rate});
+    self.mixing.store(true, .release);
     self.thread = std.Thread.spawn(.{}, run, .{self}) catch {
+        self.mixing.store(false, .release);
         self.stop();
         return;
     };
@@ -84,9 +92,42 @@ pub fn stop(self: *Audio) void {
     self.lib = null;
 }
 
-pub fn play(self: *Audio, clip: adpcm.Clip, gain: u8, pan: i8, pitch: i8) void {
+/// the mix thread's time since the last call, for the frame's laps
+pub fn take_mixed_ns(self: *Audio) u64 {
+    return self.mixed_ns.swap(0, .monotonic);
+}
+
+pub fn play(self: *Audio, sound: u16, gain: u8, pan: i8, pitch: i8) void {
     if (self.thread == null) return;
-    self.played.push(.{ .clip = clip, .gain = gain, .pan = pan, .pitch = pitch });
+    self.played.push(.{ .sound = sound, .gain = gain, .pan = pan, .pitch = pitch });
+}
+
+/// the mixer as it plays now into `out`, copied between two blocks (a state dump)
+pub fn snapshot(self: *Audio, out: *Mixer) void {
+    self.trade_with(out, .copy_out);
+}
+
+/// the mix goes on from `in` at the next block (a state load)
+pub fn adopt(self: *Audio, in: *Mixer) void {
+    self.trade_with(in, .take_in);
+}
+
+// waits at most a block for the mix thread; with none running the copy is direct
+fn trade_with(self: *Audio, slot: *Mixer, ask: Trade) void {
+    if (self.mixing.load(.acquire)) {
+        self.trade_slot = slot;
+        self.trade.store(ask, .release);
+        while (self.trade.load(.acquire) != .none and self.mixing.load(.acquire)) {
+            std.Thread.yield() catch {};
+        }
+        if (self.trade.load(.acquire) == .none) return;
+        self.trade.store(.none, .release);
+    }
+    switch (ask) {
+        .none => {},
+        .copy_out => slot.* = self.mixer,
+        .take_in => self.mixer = slot.*,
+    }
 }
 
 pub fn play_call(self: *Audio, e: call.Event) void {
@@ -129,9 +170,17 @@ fn unpack_room(v: u32) Mixer.Room {
 }
 
 fn run(self: *Audio) void {
+    defer self.mixing.store(false, .release);
     var buf: [Mixer.block_frames * Mixer.channels]i16 = undefined;
     while (!self.quit.load(.acquire)) {
-        while (self.played.pop()) |p| self.mixer.play(p.clip, p.gain, p.pan, p.pitch);
+        const ask = self.trade.load(.acquire);
+        switch (ask) {
+            .none => {},
+            .copy_out => self.trade_slot.?.* = self.mixer,
+            .take_in => self.mixer = self.trade_slot.?.*,
+        }
+        if (ask != .none) self.trade.store(.none, .release);
+        while (self.played.pop()) |p| self.mixer.play(p.sound, p.gain, p.pan, p.pitch);
         while (self.calls.pop()) |e| self.mixer.play_call(e);
         for (&self.mixer.bed_level, &self.bed_level) |*level, *packed_level| {
             const word = packed_level.load(.monotonic);
@@ -144,7 +193,7 @@ fn run(self: *Audio) void {
         self.mixer.room = unpack_room(self.room.load(.monotonic));
         const started = perf.now();
         self.mixer.mix(&buf);
-        perf.add_mix(perf.now() - started);
+        _ = self.mixed_ns.fetchAdd(perf.now() - started, .monotonic);
         const pcm = self.pcm.?;
         const wrote = self.api.writei(pcm, &buf, Mixer.block_frames);
         if (wrote < 0 and self.api.recover(pcm, @intCast(wrote), 1) < 0) {
@@ -156,9 +205,19 @@ fn run(self: *Audio) void {
 
 test "a silent audio drops sounds without blocking" {
     var a: Audio = .{};
-    const beep: [adpcm.block_bytes]u8 = @splat(0);
-    for (0..100) |_| a.play(.init(&beep, 3), Mixer.full, 0, 0);
+    for (0..100) |_| a.play(0, Mixer.full, 0, 0);
     a.stop();
+}
+
+test "with no mix thread a snapshot and an adopt copy the mixer directly" {
+    var a: Audio = .{};
+    a.mixer.volume = 0.25;
+    var copy: Mixer = .{};
+    a.snapshot(&copy);
+    try std.testing.expectEqual(@as(f32, 0.25), copy.volume);
+    copy.volume = 0.5;
+    a.adopt(&copy);
+    try std.testing.expectEqual(@as(f32, 0.5), a.mixer.volume);
 }
 
 test "the room survives its packing within a step" {

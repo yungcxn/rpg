@@ -20,7 +20,7 @@ pub fn controls_menu(
     const at = plate.window(out, w.*, windows.menu_size, view, @floor(view[1] / 2));
     var n = at.n;
     if (!w.ready()) return n;
-    n += plate.tab(out[n..], at.x, at.y, "Controls", false);
+    n += plate.tab(out[n..], at.x, at.y, text.lang.controls.tab, false);
     var col_x = at.x + plate.inset;
     for (controls.menu_groups, windows.menu_col_w) |g, cw| {
         n += lettering.text_at(

@@ -5,6 +5,7 @@ const cards = @import("../../cards.zig");
 const Game = @import("../../Game.zig");
 const Binder = @import("../../cards/Binder.zig");
 const text = @import("../../ui/text.zig");
+const ui_hint = @import("../../ui/hint.zig");
 const motion = @import("../../ui/motion.zig");
 const catalog = @import("../../items/catalog.zig");
 const controls = @import("../../input/controls.zig");
@@ -203,20 +204,19 @@ fn left_hand(out: []engine.layout.Sprite, game: *const Game, x0: f32) usize {
     return n;
 }
 
-const Line = struct { act: ?controls.Action, text: []const u8 };
-
-pub const hint_lines = std.enums.EnumArray(Game.Hint, Line).init(.{
-    .ring = .{ .act = .morph, .text = "changes form, again: back" },
-    .scroll = .{ .act = .swap, .text = "takes it: attack casts" },
-    .cycle = .{ .act = .left_hand, .text = "next of 3 left slots" },
-    .use = .{ .act = .interact, .text = "uses the one in hand" },
-    .no_ring = .{ .act = .morph, .text = "needs a ring in hand" },
-    .cold_ring = .{ .act = null, .text = "This ring cannot change you yet" },
+// the key a hint's line starts with (its words are the language's, after the key)
+const hint_keys = std.enums.EnumArray(ui_hint.Hint, ?controls.Action).init(.{
+    .ring = .morph,
+    .scroll = .swap,
+    .cycle = .left_hand,
+    .use = .interact,
+    .no_ring = .morph,
+    .cold_ring = null,
 });
 
 fn entry_of(act: controls.Action) controls.Entry {
     inline for (comptime std.enums.values(controls.Action)) |a| if (a == act) {
-        return .{ .label = controls.labels.get(a), .keys = comptime controls.keys_of(a), .act = a };
+        return comptime controls.entry(text.lang, a);
     };
     unreachable;
 }
@@ -230,19 +230,20 @@ fn slide_px(ticks: u32, width: u32) ?u32 {
 
 // the one line hint under the toast: the key (or pad glyph) and what it does now
 fn hint(out: []engine.layout.Sprite, game: *const Game, glyphs: bool) usize {
-    const line = hint_lines.get(game.hint);
-    const key_w: u32 = if (line.act) |a| keycaps.caps_px(entry_of(a), .world, glyphs) + 4 else 0;
-    const w = plate.even(@max(toast_min_w, toast_pad + key_w + text.layout.line_px(line.text) +
+    const act = hint_keys.get(game.hint);
+    const words = text.lang.hints.get(game.hint);
+    const key_w: u32 = if (act) |a| keycaps.caps_px(entry_of(a), .world, glyphs) + 4 else 0;
+    const w = plate.even(@max(toast_min_w, toast_pad + key_w + text.layout.line_px(words) +
         plate.inset));
     const out_px = slide_px(game.hint_t, w + hud_margin) orelse return 0;
     const x = @as(f32, hud_margin) - @as(f32, @floatFromInt(out_px));
     var n = plate.draw(out, x, hint_y, .{ .w = w, .h = toast_h }, false);
-    if (line.act) |a| {
+    if (act) |a| {
         const kx = x + toast_pad;
         n += keycaps.caps(out[n..], entry_of(a), .world, glyphs, kx, hint_y + hint_key_dy);
     }
     const tx = x + toast_pad + @as(f32, @floatFromInt(key_w));
-    n += lettering.text_at(out[n..], line.text, tx, hint_y + toast_text_dy, .{ .tick = game.tick });
+    n += lettering.text_at(out[n..], words, tx, hint_y + toast_text_dy, .{ .tick = game.tick });
     return n;
 }
 
@@ -394,10 +395,21 @@ comptime {
         .h = toast_h - plate.rim.top - plate.rim.bottom,
         .edge = 0,
     };
-    for (catalog.table.values) |info| {
-        const line = std.fmt.comptimePrint("*+{d}* {s}", .{ 255, info.name });
+    for (text.languages) |l| for (l.items.values) |named| {
+        const line = std.fmt.comptimePrint(l.bag.toast, .{ 255, named.name });
         text_space.require_at(0, toast_text_dy - plate.rim.top, line, .{ .bold = .gild }, "toast");
-    }
+    };
+    // a hint's plate grows to its words: key and words stay inside the narrowest view
+    for (text.languages) |l| for (std.enums.values(ui_hint.Hint)) |h| {
+        const words = l.hints.get(h);
+        text.layout.check(words);
+        const key_w: u32 = if (hint_keys.get(h)) |a| @max(
+            keycaps.caps_px(controls.entry(l, a), .world, false),
+            keycaps.caps_px(controls.entry(l, a), .world, true),
+        ) + 4 else 0;
+        const hint_w: u32 = toast_pad + key_w + text.layout.line_px(words) + plate.inset;
+        if (hint_w > toast_room) @compileError("a hint wider than the narrowest view: " ++ words);
+    };
 }
 
 // the bag covers the toast's place under the hearts, so with the bag out the toast sits in
@@ -408,8 +420,8 @@ pub fn toast(out: []engine.layout.Sprite, game: *const Game, view_h: f32) usize 
     var buf: [32]u8 = undefined;
     const line = std.fmt.bufPrint(
         &buf,
-        "*+{d}* {s}",
-        .{ h.toast_n, catalog.table.get(it).name },
+        text.lang.bag.toast,
+        .{ h.toast_n, text.lang.items.get(it).name },
     ) catch
         return 0;
     const icon_w = toast_pad + engine.layout.tile_px + toast_icon_gap;

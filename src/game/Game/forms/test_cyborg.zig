@@ -3,6 +3,7 @@
 const std = @import("std");
 const forms_cyborg = @import("cyborg.zig");
 const Game = @import("../../Game.zig");
+const ui_hint = @import("../../ui/hint.zig");
 const test_util = @import("../test_util.zig");
 const items = @import("../../items.zig");
 const Form = @import("../../player/Form.zig");
@@ -62,7 +63,7 @@ test "the plated-ring in the active left slot: a tap changes into the cyborg, ga
     _ = g.inventory.add(.plated_ring, 1);
     g.step(test_util.press(.left_hand));
     try t.expectEqual(@as(?items.Id, .plated_ring), g.inventory.held());
-    try t.expectEqual(Game.Hint.cycle, g.hint);
+    try t.expectEqual(ui_hint.Hint.cycle, g.hint);
     g.step(.empty);
     g.step(test_util.press(.morph));
     try t.expectEqual(Form.FormId.cyborg, g.player.morph_to);

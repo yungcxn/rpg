@@ -25,14 +25,14 @@ pub fn lap(part: Part) void {
     laps.lap(part);
 }
 
-pub fn end_frame(gpu: f32) void {
+pub fn end_frame(gpu: f32, mixed_ns: u64) void {
     const waited = engine.perf.take_wait();
     const submit = &laps.frame[@backingInt(Part.submit)];
     const slept = @min(waited, submit.*);
     submit.* -= slept;
     laps.frame[@backingInt(Part.wait)] += slept;
     gpu_ms = if (gpu_ms == 0) gpu else gpu_ms + (gpu - gpu_ms) / 16;
-    laps.end_frame(.audio);
+    laps.end_frame(.audio, mixed_ns);
 }
 
 pub fn set_on(on: bool) void {
@@ -90,7 +90,7 @@ test "the line names every part" {
     defer set_on(false);
     laps.begin();
     lap(.player);
-    end_frame(0.1);
+    end_frame(0.1, 0);
     var buf: [512]u8 = undefined;
     const got = line(&buf);
     inline for (std.enums.values(Part)) |part| {

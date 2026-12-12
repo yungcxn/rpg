@@ -14,6 +14,7 @@ const recipes = @import("recipes");
 const Form = @import("../../player/Form.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const player_look = @import("../../player/look.zig");
+const call_ids = @import("../../audio/ambience/call_ids.zig");
 
 test "wolf time: a change needs a quarter, drains as a wolf, forces the change back" {
     const t = std.testing;
@@ -198,7 +199,7 @@ test "the howl comes back off the trees; at night a far fox answers one in three
             echo = echo or (g.sounds.contains(
                 .howl,
             ) and g.sounds.of(.howl).?.gain == Game.echo_gain);
-            for (g.calls.slice()) |c| fox = fox or c.call == &calls.fox;
+            for (g.calls.slice()) |c| fox = fox or c.call == call_ids.id(&calls.fox);
         }
         try t.expect(echo);
         howls += 1;
@@ -213,7 +214,7 @@ test "the howl comes back off the trees; at night a far fox answers one in three
     d.step(test_util.press(.parry));
     for (0..240) |_| {
         d.step(.empty);
-        for (d.calls.slice()) |c| try t.expect(c.call != &calls.fox);
+        for (d.calls.slice()) |c| try t.expect(c.call != call_ids.id(&calls.fox));
     }
 }
 

@@ -21,7 +21,7 @@ const usage =
     \\  zig run agent/tools/ctl.zig -- <socket> <cmd|@file>...
     \\      talk to a running game, exit 1 if any reply is a `fail` or `err`
     \\  zig run agent/tools/ctl.zig -- --launch [--float|--headless] [--offscreen] [--size WxH]
-    \\      [--no-build] [--arg <game arg>]... <cmd|@file>...
+    \\      [--no-build] [--stay] [--arg <game arg>]... <cmd|@file>...
     \\      build (zig build install, unless --no-build: the caller built ./rpg, as gate and perf
     \\      do), start ./rpg (window title `rpg-test`) with its own socket and log under
     \\      .zig-cache, run the commands, quit it, then check its exit code and the vulkan
@@ -36,6 +36,9 @@ const usage =
     \\      into its own images, no surface or swap chain) at 1280x720 or --size; `golden`
     \\      checks stay off (they hold on lavapipe only); VK_DRIVER_FILES in the environment
     \\      still picks the driver
+    \\      --stay: the game keeps running at .zig-cache/rpg-stay.sock after the commands (no
+    \\      quit, no exit or log check); drive it with `ctl <that socket> <cmd>...`, a rebuild
+    \\      (zig build install) swaps its library in (hot reload), `quit` ends it
     \\general:
     \\  sends each argument as one command line and prints the one reply line per command
     \\  `@file` sends a scenario file line by line (blank lines and `#` comments skipped)
@@ -70,6 +73,7 @@ fn run(init: std.process.Init) !void {
 
     var float = false;
     var build = true;
+    var stay = false;
     var env: ?std.process.Environ.Map = null;
     var size: [2]i32 = .{ 1280, 720 };
     var game_args: std.ArrayList([]const u8) = .empty;
@@ -79,6 +83,8 @@ fn run(init: std.process.Init) !void {
             float = true;
         } else if (std.mem.eql(u8, argv[i], "--no-build")) {
             build = false;
+        } else if (std.mem.eql(u8, argv[i], "--stay")) {
+            stay = true;
         } else if (std.mem.eql(u8, argv[i], "--headless")) {
             var e = try init.environ_map.clone(arena);
             try e.put("VK_DRIVER_FILES", lavapipe_icd);
@@ -124,7 +130,8 @@ fn run(init: std.process.Init) !void {
             "glfwCreateWindow; stop it first\n", .{ test_title, pid });
         return error.Failed;
     };
-    if (!try launch(io, arena, float_cmd, env_ptr, game_args.items, cmds, out)) return error.Failed;
+    const how: Launch = .{ .float_cmd = float_cmd, .env = env_ptr, .stay = stay };
+    if (!try launch(io, arena, how, game_args.items, cmds, out)) return error.Failed;
 }
 
 fn commands(io: std.Io, arena: std.mem.Allocator, args: []const [:0]const u8) ![]const []const u8 {
@@ -186,23 +193,42 @@ fn i3_run(io: std.Io, arena: std.mem.Allocator, cmd: []const u8) void {
     _ = std.process.run(arena, io, .{ .argv = &.{ "i3-msg", "-q", cmd } }) catch {};
 }
 
+const Launch = struct {
+    float_cmd: ?[]const u8,
+    env: ?*const std.process.Environ.Map,
+    stay: bool,
+};
+const stay_sock = ".zig-cache/rpg-stay.sock";
+const stay_log = ".zig-cache/rpg-stay.log";
+
 fn launch(
     io: std.Io,
     arena: std.mem.Allocator,
-    float_cmd: ?[]const u8,
-    env: ?*const std.process.Environ.Map,
+    how: Launch,
     game_args: []const []const u8,
     cmds: []const []const u8,
     out: *std.Io.Writer,
 ) !bool {
+    const float_cmd = how.float_cmd;
     const pid = std.os.linux.getpid();
-    const sock = try std.fmt.allocPrint(arena, ".zig-cache/rpg-live-{d}.sock", .{pid});
-    const log_path = try std.fmt.allocPrint(arena, ".zig-cache/rpg-live-{d}.log", .{pid});
+    const sock = if (how.stay)
+        stay_sock
+    else
+        try std.fmt.allocPrint(arena, ".zig-cache/rpg-live-{d}.sock", .{pid});
+    const log_path = if (how.stay)
+        stay_log
+    else
+        try std.fmt.allocPrint(arena, ".zig-cache/rpg-live-{d}.log", .{pid});
     const cwd = std.Io.Dir.cwd();
     try cwd.createDirPath(io, ".zig-cache");
+    if (how.stay) if (cwd.access(io, sock, .{})) |_| {
+        try out.print("{s} exists: a staying game runs (ctl {s} quit), or a stale file " ++
+            "left by a crash (delete it)\n", .{ sock, sock });
+        return false;
+    } else |_| {};
     const log = try cwd.createFile(io, log_path, .{});
     defer log.close(io);
-    defer cwd.deleteFile(io, sock) catch {};
+    defer if (!how.stay) cwd.deleteFile(io, sock) catch {};
 
     if (float_cmd != null) i3_run(io, arena, i3_mark);
     var argv: std.ArrayList([]const u8) = .empty;
@@ -212,7 +238,7 @@ fn launch(
         .argv = argv.items,
         .stdout = .{ .file = log },
         .stderr = .{ .file = log },
-        .environ_map = env,
+        .environ_map = how.env,
     });
     errdefer child.kill(io);
 
@@ -222,6 +248,13 @@ fn launch(
         i3_run(io, arena, i3_refocus);
     }
     var failed = try talk(io, stream, cmds, out);
+    if (how.stay) {
+        stream.close(io);
+        try out.print("live: stays socket={s} log={s} failed={d} (ctl {s} quit ends it)\n", .{
+            sock, log_path, @intFromBool(failed), sock,
+        });
+        return !failed;
+    }
     if (cmds.len == 0 or !std.mem.eql(u8, cmds[cmds.len - 1], "quit"))
         failed = try talk(io, stream, &.{"quit"}, out) or failed;
     stream.close(io);

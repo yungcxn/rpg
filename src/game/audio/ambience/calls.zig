@@ -819,14 +819,6 @@ pub const relic_creak: engine.call.Call = .{
     .level = 16,
 };
 
-const all = [_]*const engine.call.Call{
-    &lark,       &yellowhammer, &pipit,      &quail,        &wren,      &chaffinch,
-    &great_tit,  &blackbird,    &pigeon,     &reed_warbler, &coot,      &crow,
-    &owl,        &ke_wick,      &fox,        &nightjar,     &steps,     &twig,
-    &trunk,      &bubbles,      &cicada,     &cicada_abura, &higurashi, &frog,
-    &frog_trill, &woodpecker,   &relic_ping, &relic_creak,
-};
-
 test "exhaustive: every live call is click free, ends, under clipping, near and far" {
     try @import("engine").exhaustive.optimized_only();
     const std = @import("std");
@@ -846,21 +838,22 @@ test "exhaustive: every live call is click free, ends, under clipping, near and 
     defer std.testing.allocator.free(out);
     var send: [block]i32 = undefined;
 
-    for (all) |call| for (far_values) |far| for (1..4) |seed| {
+    const table = &@import("call_ids.zig").table;
+    for (0..table.len) |call| for (far_values) |far| for (1..4) |seed| {
         @memset(dry, 0);
 
         var voice: engine.call.Voice = .{};
-        voice.start(.{
-            .call = call,
+        voice.start(table, .{
+            .call = @intCast(call),
             .seed = @intCast(seed * seed_stride),
             .gain = full_gain,
             .pan = test_pan,
             .far = far,
         });
         var frame: usize = 0;
-        while (voice.first != null) : (frame += block) {
+        while (voice.on) : (frame += block) {
             try std.testing.expect(frame + block <= seconds * rate);
-            voice.add(dry[stereo * frame ..][0 .. stereo * block], &send);
+            voice.add(table, dry[stereo * frame ..][0 .. stereo * block], &send);
         }
 
         for (out, dry) |*sample, wide| sample.* = @intCast(wide);

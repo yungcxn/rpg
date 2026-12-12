@@ -4,6 +4,8 @@
 .zig-cache-trash-*/
 zig-out/
 /rpg
+# the game library a dev build installs beside ./rpg (hot reload)
+/librpg.so
 *.o
 .env
 __pycache__/

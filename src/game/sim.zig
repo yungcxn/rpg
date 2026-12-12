@@ -56,6 +56,8 @@ pub const kit = @import("audio/kit.zig");
 pub const dialogue = @import("ui/dialogue.zig");
 pub const reactions = @import("ui/dialogue/reactions.zig");
 pub const Talk = @import("ui/dialogue/Talk.zig");
+pub const audio_tables = @import("audio/tables.zig");
+pub const call_ids = @import("audio/ambience/call_ids.zig");
 pub const mob_types = @import("entities/mobs/types.zig");
 pub const text = @import("ui/text.zig");
 pub const measure = @import("art/base/measure.zig");
@@ -69,6 +71,7 @@ pub const scene = @import("view/scene.zig");
 
 pub const Control = @import("dev/Control.zig");
 pub const Recorder = @import("dev/Recorder.zig");
+pub const give = @import("dev/give.zig");
 pub const debug = @import("dev/debug.zig");
 pub const Form = @import("player/Form.zig");
 pub const beds = @import("audio/ambience/beds.zig");

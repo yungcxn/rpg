@@ -15,7 +15,7 @@ fn dump(g: *Game, buf: *[engine.dump.size(Root)]u8) []const u8 {
     return w.buffered();
 }
 
-test "dump: a running game comes back field for field, the tick's calls rebuilt" {
+test "dump: a running game comes back field for field" {
     const t = std.testing;
     var a = test_util.night_walk();
     for (0..cut) |i| a.step(test_util.night_walk_input(i));
@@ -23,7 +23,6 @@ test "dump: a running game comes back field for field, the tick's calls rebuilt"
     var b = Game.init_plain();
     const report = try engine.dump.read(dump(&a, &buf), Root{ .game = &b });
     try t.expect(report.same());
-    b.calls = a.calls;
     try t.expect(std.meta.eql(a, b));
 }
 

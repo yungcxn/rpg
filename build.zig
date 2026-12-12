@@ -17,7 +17,9 @@ pub fn build(b: *std.Build) void {
     const engine = engine_module(b, libs, target, optimize);
     const game = game_module(b, libs, bakers.blobs, engine, "src/game/main.zig", target, optimize);
     const sim = game_module(b, libs, bakers.blobs, engine, "src/game/sim.zig", target, optimize);
-    game_steps(b, game);
+    const lib_root = "src/game/lib.zig";
+    const library = game_module(b, libs, bakers.blobs, engine, lib_root, target, optimize);
+    game_steps(b, game, if (libs.dev) library else null);
 
     // -Dbless: the scenario and grade tests rewrite their golden files and floors instead
     const test_options = b.addOptions();
@@ -111,8 +113,9 @@ const Libs = struct {
     synth: *std.Build.Module,
     adpcm: *std.Build.Module,
     recipes: *std.Build.Module,
-    // the dev start: every item, enhancer, heart and form from the first tick; on unless a
-    // player release turns it off (kb/design/dev.txt player region)
+    // -Ddev (kb/design/dev.txt dev mode): the exe plus the game library it reloads, F1/F2/F3,
+    // ctl, the dev start; off is the player release, one exe with no dev code
+    dev: bool,
     dev_options: *std.Build.Module,
 
     fn init(b: *std.Build) Libs {
@@ -129,9 +132,12 @@ const Libs = struct {
         const blade_room = file_module(b, "src/game/art/base/blade_room.zig");
         const synth = file_module(b, "src/engine/audio/synth.zig");
         const dev_flags = b.addOptions();
-        const dev_start = b.option(bool, "dev-start", "Start with everything (default on)") orelse
-            true;
-        dev_flags.addOption(bool, "dev_start", dev_start);
+        const dev = b.option(bool, "dev", "Dev mode: F1/F2/F3, ctl, record, hot reload, the " ++
+            "dev start (default on; off is the player release)") orelse true;
+        dev_flags.addOption(bool, "dev", dev);
+        const lang = b.option([]const u8, "lang", "The language the game shows, by its code " ++
+            "(src/game/ui/text/; default en)") orelse "en";
+        dev_flags.addOption([]const u8, "lang", lang);
         return .{
             .palette = palette,
             .png = png,
@@ -160,6 +166,7 @@ const Libs = struct {
                 .root_source_file = b.path("src/game/audio/recipes.zig"),
                 .imports = &.{.{ .name = "synth", .module = synth }},
             }),
+            .dev = dev,
             .dev_options = dev_flags.createModule(),
         };
     }
@@ -392,20 +399,33 @@ fn game_module(
     return m;
 }
 
-// install (./rpg in the repo root, not zig-out/bin), run and check
-fn game_steps(b: *std.Build, game: *std.Build.Module) void {
-    const exe = b.addExecutable(.{ .name = name, .root_module = game });
+// install (./rpg in the repo root, not zig-out/bin; a dev build ./librpg.so beside it, which
+// the running exe reloads when an install rewrites it), run the installed pair, check
+fn game_steps(b: *std.Build, game: *std.Build.Module, library: ?*std.Build.Module) void {
     const root_dir: std.Build.InstallDir = .{ .custom = ".." };
+    const exe = b.addExecutable(.{ .name = name, .root_module = game });
     b.getInstallStep().dependOn(&b.addInstallArtifact(exe, .{
         .dest_dir = .{ .override = root_dir },
     }).step);
+    const check = b.step("check", "Compile-check the application");
+    check.dependOn(&b.addExecutable(.{ .name = name, .root_module = game }).step);
+    if (library) |root| {
+        const lib = b.addLibrary(.{ .name = name, .linkage = .dynamic, .root_module = root });
+        b.getInstallStep().dependOn(&b.addInstallArtifact(lib, .{
+            .dest_dir = .{ .override = root_dir },
+        }).step);
+        check.dependOn(&b.addLibrary(.{
+            .name = name,
+            .linkage = .dynamic,
+            .root_module = root,
+        }).step);
+    }
 
-    const run_exe = b.addRunArtifact(exe);
+    const run_exe = b.addSystemCommand(&.{"./" ++ name});
+    run_exe.setCwd(b.path("."));
     run_exe.addPassthruArgs();
+    run_exe.step.dependOn(b.getInstallStep());
     b.step("run", "Run the application").dependOn(&run_exe.step);
-
-    const exe_check = b.addExecutable(.{ .name = name, .root_module = game });
-    b.step("check", "Compile-check the application").dependOn(&exe_check.step);
 }
 
 const OnDemand = struct {

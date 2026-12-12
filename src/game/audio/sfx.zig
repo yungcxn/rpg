@@ -67,6 +67,14 @@ pub fn clip(s: recipes.Id) engine.adpcm.Clip {
     return .init(data[starts[i]..starts[i + 1]], len);
 }
 
+/// every sound by id, the table the mixer plays sounds from
+pub const clips = blk: {
+    @setEvalBranchQuota(100_000);
+    var out: [recipes.offsets.len - 1]engine.adpcm.Clip = undefined;
+    for (std.enums.values(recipes.Id)) |s| out[@backingInt(s)] = clip(s);
+    break :blk out;
+};
+
 // every sound decoded once, on the first call, for the tests and tools that read samples
 var all_decoded: [recipes.total]i16 = undefined;
 var decoded_yet = false;

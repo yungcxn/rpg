@@ -146,8 +146,8 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
 - statuses (q and a 2026-12-11): the status Kind and Affinity enums live in fight/status.zig
   (rank 1) so each mob kind row holds its resist; Status.zig keeps the stack table and each status's
   arrays and rules go to Status/<kind>.zig with their tests (a new status: one file, one enum line).
-- player region (q and a 2026-12-11): one dev start in dev/ behind the build option -Ddev-start,
-  on by default in every build (a player release flips it); the wolf form is wolf everywhere in
+- player region (q and a 2026-12-11): one dev start (runtime since 2026-12-12, dev mode below);
+  the wolf form is wolf everywhere in
   code (tree Form too); form move files by form (fight/forms/<form>.zig); every player string into
   one string table is its own job (string-table), not the cleanup.
 - combat.Spec (the user 2026-12-11: "bring them somewhere under"): the fields only some classes
@@ -166,6 +166,30 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   the state become handles in the game code (overworld and cover read as module data, Talk a
   dialogue id and page), not fix ups. One ram slot (F1 overwrites, F2 loads, nothing without a
   dump), every build until hot-reload gates it; ctl dump and restore for tests (confirmed).
+  The mixer (q and a 2026-12-12, state-audio): handles in the engine; the game hands Audio its
+  clip and call tables at start, voices hold ids, so every sound goes on mid note after a load.
+- dev mode and hot reload (q and a 2026-12-12, reload-qa): the build option -Ddev (on by
+  default; -Ddev=false is the player release, dev code compiled out). Three modes: zig build run
+  (Debug, dev), -Doptimize=ReleaseFast (game-debug, dev), -Ddev=false (release). Dev unlocks F1/F2,
+  F3, the ctl socket and --record, and hot reload. The start inventory is runtime, never a build
+  option (-Ddev-start goes): a dev build starts with every weapon, the upgrades (enhancers, heart
+  and stamina pieces), rings, scrolls, lantern and cards, no consumables; --give <item>=<count>
+  adds more, --bare starts as a player would; the release always starts bare. A reload carries
+  all game data with the library (the exe re-uploads a changed atlas, hands the mixer the new
+  tables); engine code in the library reloads too; exe side code (window, renderer, audio thread)
+  or a type crossing the boundary changed: the reload is refused, restart (the user: keep the
+  seams low, no engine hot reload for its rare use).
+- string table (q and a 2026-12-12, string-table, part of finishing dev-loop): one zig file per
+  language under ui/text/ (en.zig the default: every player string by id, grouped by system,
+  markup as today); another language names the same fields, a missing or extra one fails the
+  build; English only for now, no language switch yet; every string fits its drawn box in
+  every language or the build fails. Built: ui/text/Strings.zig the type, en.zig the value,
+  ui/text.zig languages; the game shows text.lang, picked by the build option -Dlang=<code>
+  (the user 2026-12-12; default en, an unknown code fails the build with the list). A
+  language: copy en.zig, set its code, translate, list it in ui/text.zig files (checked
+  2026-12-12 with a second copy: builds and tests green, an overlong name and a missing string
+  each fail the build). Menu columns and the tree's tag take the widest language; plurals and
+  ordinals are entries, not code.
 - agent/ stays lean (the user 2026-12-11): one web/ folder (board, page assets) beside pages/,
   the user's art words in taste.txt, work lint keeps it (every doc in README's index, a kb file
   says knowledge, decision or plan, a draft named by an open job). A txt grown huge or used as

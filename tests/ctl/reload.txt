@@ -1,0 +1,23 @@
+# hot reload (kb/design/dev.txt dev mode): `reload` swaps in the library file as if rebuilt;
+# the running state comes back whole, and the F1 slot (dump) outlives the swap. dev builds;
+# the gate runs it headless
+pause
+clock 21
+weather rain 1
+tp 40 30
+hold right
+step 30
+release
+expect tick=30 x=670.0 y=480.0 dir=right hand=moon_ring
+reload
+expect tick=30 x=670.0 y=480.0 dir=right hand=moon_ring
+dump
+reload
+hold left
+step 20
+release
+expect tick=50 x<670
+restore
+expect tick=30 x=670.0 y=480.0
+step 1
+expect tick=31 x=670.0

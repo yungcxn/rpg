@@ -28,14 +28,19 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   daylight.zig, vecmath.zig and Rng.zig, particles.zig (the pool's motion over a game's
   kinds), text.zig (pen, fit and wrap over a game's font), sheet/ (cells, strips), tiles/
   (grid, band, sight), data/, audio/ (makers/: the live sound makers; the per tick sound set),
-  dev/ (captures, perf, meter, golden, exhaustive, test reach: what only checks).
+  dump.zig (the state dump by reflection), Host.zig (what an exe hands a game library, its
+  Api and layout stamp), dev/ (captures, perf, meter, golden, exhaustive, test reach: what only
+  checks; Reload.zig the library swap).
   Never imports game code (zig rejects imports outside a module root); the math the shaders
   share with the cpu (wind, sun, normals) stays in shaders/, as a shader's module root is its
   own folder.
 - src/game/: content and rules via @import("engine"); src/game/sim.zig is the headless
-  part (module sim) the tests and the overworld tool build on. main.zig, sim.zig, the Game.zig
-  hub and the x.zig of a top folder (Player, View, items, cards, skilltree) stay at the top (a
-  module imports only below its root's folder); never x/x.zig (layers checks); every system
+  part (module sim) the tests and the overworld tool build on. main.zig (the exe: window,
+  renderer, sound, ctl; the game behind engine.Host.Api, from ./librpg.so in a dev build),
+  lib.zig (the library's entry points), Session.zig (the running game a frame at a time),
+  Options.zig (the command line), sim.zig, the Game.zig hub and the x.zig of a top folder
+  (Player, View, items, cards, skilltree) stay at the top (a module imports only below its
+  root's folder); never x/x.zig (layers checks); every system
   lives in its folder (kb/design/dev.txt game folders): art at the bottom (sheet cells,
   palette, Dir), then player items cards skilltree fight entities world fx input audio ui (rank
   1, agent/tools/layers.zig), the Game hub (its folders mirror the systems), then view
@@ -99,9 +104,11 @@ playbooks/verify.txt before it counts as done: lean wherever zig tests do not ho
 input), a walk (tests/walks/) or comptime only for finite logic walked whole.
 
 play: zig build run is a debug build (vulkan validation layers on, safety checks); the user
-always plays zig build run -Doptimize=ReleaseFast (kb/perf.txt build time decisions). The
-default starts with every item, enhancer, heart and form; -Ddev-start=false starts bare (a
-player release).
+always plays zig build run -Doptimize=ReleaseFast (kb/perf.txt build time decisions). Both are
+dev builds (-Ddev, on by default; kb/design/dev.txt dev mode): F1/F2 dump, F3, ctl, --record, and
+the dev start (weapons, upgrades, rings, scrolls, lantern, cards); -- --bare starts as a player,
+-- --give apple=9,haki adds more. -Ddev=false is the player release: no dev code, a bare start.
+-Dlang=<code> picks the language shown (src/game/ui/text/<code>.zig; en by default).
 
 gates (all green before done): zig run agent/tools/gate.zig
 - runs in parallel, each step only when its inputs changed: zig build install test-quick (no
@@ -109,23 +116,24 @@ gates (all green before done): zig run agent/tools/gate.zig
   textlint, work lint, layers, the tests of changed agent tools, lake build only on proofs/ or
   tests/vectors/, px structure only on menu.png or px; then the lean vectors check, the
   headless golden run and its replay when src, assets or tests changed.
-- every test only in the commit hook (the user 2026-12-07): .githooks/pre-commit runs gate
-  --gpu --full (zig build test: test-quick plus tests/walks.zig in three shards and the
-  exhaustive walks optimized), skipped when the tree is unchanged since a full green; on with
-  git config core.hooksPath .githooks. .githooks/post-commit clears .zig-cache and
+- every test in the full gate, gate --gpu --full (zig build test: test-quick plus tests/walks.zig in
+  three shards and the exhaustive walks optimized), run by the session whenever work finishes (the
+  user 2026-12-12, rules.txt every task 7). .githooks/pre-commit only refuses a staged file of 50 MB
+  or more; on with git config core.hooksPath .githooks. .githooks/post-commit clears .zig-cache and
   .zig-cache-decls once .zig-cache passes 10 GB (the stamps stay; the next build is cold). A test
   walking every state calls src/engine/dev/exhaustive.zig optimized_only() and its name starts
-  "exhaustive: " (kb/perf.txt gate 2026-12-07: one such test in debug was 665 s of a 13 min
-  gate).
+  "exhaustive: " (kb/perf.txt gate 2026-12-07: one such test in debug was 665 s of a 13 min gate).
 - the build step is one plain full build (kb/perf.txt compile loop: analysis was the whole
   cost; since bin-reps 2026-12-06 sema is about 3 s, a debug edit 3 s, a release fast edit
   20 s (llvm), a map edit 3 s debug, 22 s release fast (map-native); -fincremental only
   helps inside one running watcher, never across two zig build runs, so the gate has no
-  incremental mode). Dev loop, one terminal: zig build install -fincremental --watch
-  --cache-dir .zig-cache-watch (an edit is rebuilt in 0.2 s, a map.zig edit in 2 s, both
+  incremental mode). Dev loop: zig build install -fincremental --watch --cache-dir
+  .zig-cache-watch in one terminal (an edit is rebuilt in 0.2 s, a map.zig edit in 2 s, both
   before bin-reps and map-native: not re-measured; the watcher has its own cache, so ctl
-  --launch and the gate never race it; both write ./rpg, so do not run a
-  golden run while an edit is rebuilding). A game compile of many minutes is a regression:
+  --launch and the gate never race it; both write ./rpg and ./librpg.so, so do not run a
+  golden run while an edit is rebuilding), ./rpg in the other: it swaps in each rebuilt
+  library keeping the running state (hot reload, kb/design/dev.txt dev mode; an exe side
+  engine change is refused: restart). A game compile of many minutes is a regression:
   time it alone with -fno-emit-bin.
 - --gpu after render changes: also the gpu live tests: look, day_fx, motion, light_fx,
   weather, sword, mob, particles, menu, cards, all ctl --offscreen on the real gpu (no
@@ -172,10 +180,11 @@ sound/ (refsound zig run, loud zig build loud).
   file in src keeps an unused top level import or alias (a name in a string or comment is no
   use); a gate step, exit 1 on either.
 - ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless]
-  [--offscreen] [--size WxH] [--no-build] [--arg x] builds (zig build install; --no-build
+  [--offscreen] [--size WxH] [--no-build] [--stay] [--arg x] builds (zig build install; --no-build
   when the caller built, as gate and perf), starts the game paused, checks exit and
   validation log (playbooks/ctl.txt). --offscreen: the real gpu, no
-  window (RPG_OFFSCREEN: own images, no surface or swap chain).
+  window (RPG_OFFSCREEN: own images, no surface or swap chain). --stay: the game keeps
+  running at .zig-cache/rpg-stay.sock for later calls (live testing, hot reload).
   debug [on|off|all|actors|world]: the debug
   view (F3 in game; boxes, senses, states) for shots with boxes on (kb/debug-view.txt).
 - px (zig build px -- <cmd>): pixel art on assets/sheet.png: get put view audit turn

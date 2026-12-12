@@ -3,7 +3,8 @@
 const std = @import("std");
 const engine = @import("engine");
 const calls = @import("calls.zig");
-const sfx = @import("../sfx.zig");
+const call_ids = @import("call_ids.zig");
+const tables = @import("../tables.zig");
 const ambience = @import("../ambience.zig");
 const probe = @import("probe.zig");
 const recipes = @import("recipes");
@@ -90,7 +91,7 @@ test "callers start at random ticks: gaps short and long (poisson), some answere
     for (0..60 * 60 * engine.layout.ticks_per_second) |i| {
         x.tick = @intCast(i);
         for (ambience.sounds(x).calls.slice()) |e| {
-            if (e.call != &calls.wren) continue;
+            if (e.call != call_ids.id(&calls.wren)) continue;
             answered += @intFromBool(e.answers > 0);
             if (last) |l| {
                 shortest = @min(shortest, x.tick - l);
@@ -133,7 +134,8 @@ test "the night: owl pairs and steps by the forest, a nightjar over the field, a
     var x: ambience.Where = .{ .tick = 0, .hour = 1, .at = .{ 0, 0 } };
     for (0..half_hour) |i| {
         x.tick = @intCast(i);
-        for (ambience.sounds(x).calls.slice()) |e| if (e.call == &calls.fox) try t.expect(
+        const fox_id = call_ids.id(&calls.fox);
+        for (ambience.sounds(x).calls.slice()) |e| if (e.call == fox_id) try t.expect(
             e.far >= 170,
         );
     }
@@ -209,13 +211,18 @@ test "a cicada call ends before the next one of its chorus starts" {
         var most: u64 = 0;
         for (1..20) |seed| {
             var voice: engine.call.Voice = .{};
-            voice.start(.{ .call = c, .seed = @intCast(seed * 7919), .gain = 255, .pan = 0 });
+            voice.start(&call_ids.table, .{
+                .call = call_ids.id(c),
+                .seed = @intCast(seed * 7919),
+                .gain = 255,
+                .pan = 0,
+            });
             var frames: u64 = 0;
             var dry: [2 * 256]i32 = undefined;
             var send: [256]i32 = undefined;
-            while (voice.first != null) : (frames += 256) {
+            while (voice.on) : (frames += 256) {
                 @memset(&dry, 0);
-                voice.add(&dry, &send);
+                voice.add(&call_ids.table, &dry, &send);
             }
             most = @max(most, frames);
         }
@@ -386,8 +393,8 @@ test "relics: each tile away duller, wetter and quieter, every call its own sing
         w.tick = @intCast(i);
         const h = ambience.sounds(w);
         for (h.calls.slice()) |c| {
-            const slot: usize = if (c.call == &calls.relic_ping) 0 else if (c.call ==
-                &calls.relic_creak) 1 else continue;
+            const slot: usize = if (c.call == call_ids.id(&calls.relic_ping)) 0 else if (c.call ==
+                call_ids.id(&calls.relic_creak)) 1 else continue;
             if (seeds[slot] == c.seed) same_seed += 1;
             seeds[slot] = c.seed;
         }
@@ -420,7 +427,7 @@ fn takes_lufs(s: ambience.RelicSound, tiles: u8, is_live: bool) !f32 {
     const room = ambience.sounds(by).room;
     for (1..take_seeds + 1) |k| {
         const tick: u32 = @intCast(k * seed_stride);
-        mixer.* = .{};
+        mixer.* = .init(tables.no_beds);
         mixer.set_room(room);
         var h: Heard = .{ .tick = tick };
         const pan = Heard.scatter(engine.Rng.mix(tick, 2));
@@ -434,7 +441,7 @@ fn takes_lufs(s: ambience.RelicSound, tiles: u8, is_live: bool) !f32 {
                 pan,
             );
             const shot = h.shots.slice()[0];
-            mixer.play(sfx.clip(shot.sound), shot.gain, shot.pan, shot.pitch);
+            mixer.play(@backingInt(shot.sound), shot.gain, shot.pan, shot.pitch);
         }
         mixer.mix(out);
         loudness.add(out);

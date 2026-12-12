@@ -71,7 +71,8 @@ pub const Call = struct {
 };
 
 pub const Event = struct {
-    call: *const Call,
+    // the call's place in the table the mixer holds (Mixer.Tables.calls)
+    call: u16,
     seed: u32,
     gain: u8,
     pan: i8,
@@ -99,10 +100,14 @@ fn samples_of(ms: u32) u32 {
     return ms * synth.rate / 1000;
 }
 
+// a singer: its call by id and the note sounding as a copy, so the voice is a plain value (a
+// state dump keeps it); the call table is passed in
 pub const Voice = struct {
-    first: ?*const Call = null,
-    now: *const Call = undefined,
-    note: *const Note = undefined,
+    on: bool = false,
+    call: u16 = 0,
+    // answering as the call's mate (an owl pair's other bird)
+    mate_turn: bool = false,
+    note: Note = .{ .hz = 0, .ms = 0 },
     rng: Rng = .{ .state = 0 },
     // the oscillator and its sweep, the wobble, the noise register
     phase: u32 = 0,
@@ -147,10 +152,10 @@ pub const Voice = struct {
         return r[0] + @as(u8, @intCast(v.rng.next() % (@as(u32, r[1] - r[0]) + 1)));
     }
 
-    pub fn start(v: *Voice, e: Event) void {
+    pub fn start(v: *Voice, specs: []const Call, e: Event) void {
         v.* = .{
-            .first = e.call,
-            .now = e.call,
+            .on = true,
+            .call = e.call,
             .rng = .{ .state = e.seed | 1 },
             .lfsr = @as(u16, @truncate(e.seed >> 7)) | 1,
             .answers = e.answers,
@@ -159,20 +164,24 @@ pub const Voice = struct {
             .k = dull[e.far >> 4],
             .dry_share = @intCast(256 - @as(u32, e.far) * (256 - far_dry) / 255),
         };
-        v.begin();
+        v.begin(specs);
+    }
+
+    fn now(v: *const Voice, specs: []const Call) *const Call {
+        const first = &specs[v.call];
+        return if (v.mate_turn) first.mate.? else first;
     }
 
     // a new singer
-    fn begin(v: *Voice) void {
-        const c = v.now;
+    fn begin(v: *Voice, specs: []const Call) void {
+        const c = v.now(specs);
         v.pitch = @intCast(v.off(c.pitch));
         v.tempo = @intCast(v.off(c.tempo));
         v.songs = v.within(c.songs);
-        v.again();
+        v.again(c);
     }
 
-    fn again(v: *Voice) void {
-        const c = v.now;
+    fn again(v: *Voice, c: *const Call) void {
         v.draws = if (c.draws[1] == 0) 0 else v.within(c.draws);
         v.phrase = if (v.draws == 0) 0 else @intCast(v.rng.next() % c.phrases.len);
         v.times = v.within(c.phrases[v.phrase].times);
@@ -183,7 +192,7 @@ pub const Voice = struct {
         return samples_of(ms) * v.tempo / 256 * v.off(jitter) / 256;
     }
 
-    fn sound(v: *Voice, n: *const Note) void {
+    fn sound(v: *Voice, level: u8, n: Note) void {
         v.note = n;
         const pitch = @as(u64, v.pitch) * v.off(n.spread);
         const from: u32 = @intCast(n.hz * pitch >> 16);
@@ -198,18 +207,18 @@ pub const Voice = struct {
         v.rise = @divTrunc(one, @as(i32, @intCast(@max(samples_of(n.attack), 1))));
         v.fall = if (n.decay == 0) 0 else @intCast(65536 / @max(samples_of(n.decay), 1));
         v.lp = 0;
-        const vol: i32 = @intCast(@as(u32, v.now.level) * n.level / 255 * v.gain / 255);
+        const vol: i32 = @intCast(@as(u32, level) * n.level / 255 * v.gain / 255);
         const shares = audio_pan.sides(v.pan);
         for (&v.dry, shares) |*d, s| d.* = @divTrunc(vol * s * v.dry_share, audio_pan.side);
         v.send = @divTrunc(vol * (shares[0] + shares[1]) * (256 - v.dry_share), 2 * audio_pan.side);
     }
 
     // the next note or silence; false when the call and its answers are over
-    fn next(v: *Voice) bool {
-        const c = v.now;
+    fn next(v: *Voice, specs: []const Call) bool {
+        const c = v.now(specs);
         const ph = &c.phrases[v.phrase];
         if (v.at < ph.notes.len) {
-            v.sound(&ph.notes[v.at]);
+            v.sound(c.level, ph.notes[v.at]);
             v.at += 1;
             return true;
         }
@@ -227,29 +236,28 @@ pub const Voice = struct {
         } else if (v.songs > 1) {
             v.songs -= 1;
             v.gap += samples_of(c.pause) * v.tempo / 256;
-            v.again();
+            v.again(c);
             return true;
-        } else return v.answer();
+        } else return v.answer(specs);
         v.times = v.within(c.phrases[v.phrase].times);
         return true;
     }
 
-    fn answer(v: *Voice) bool {
+    fn answer(v: *Voice, specs: []const Call) bool {
         if (v.answers == 0) return false;
         v.answers -= 1;
-        const first = v.first.?;
-        v.now = if (v.now == first) first.mate orelse first else first;
+        v.mate_turn = !v.mate_turn and specs[v.call].mate != null;
         const spread: i32 = audio_pan.side / 4;
         const jitter = @as(i32, @intCast(v.rng.next() % (2 * spread + 1))) - spread;
         const mirrored = -@as(i32, v.pan) + jitter;
         v.pan = @intCast(std.math.clamp(mirrored, -audio_pan.side, audio_pan.side));
         v.gap = samples_of(answer_ms[0] + v.rng.next() % (answer_ms[1] - answer_ms[0]));
-        v.begin();
+        v.begin(specs);
         return true;
     }
 
     // adds the voice to `dry` (left, right pairs) and its echo send to `send` (one a frame)
-    pub fn add(v: *Voice, dry: []i32, send: []i32) void {
+    pub fn add(v: *Voice, specs: []const Call, dry: []i32, send: []i32) void {
         const frames: u32 = @intCast(send.len);
         var k: u32 = 0;
         while (k < frames) {
@@ -258,8 +266,8 @@ pub const Voice = struct {
                     const skip = @min(v.gap, frames - k);
                     v.gap -= skip;
                     k += skip;
-                } else if (!v.next()) {
-                    v.first = null;
+                } else if (!v.next(specs)) {
+                    v.on = false;
                     return;
                 }
                 continue;
@@ -271,7 +279,7 @@ pub const Voice = struct {
     }
 
     fn render(v: *Voice, dry: []i32, send: []i32) void {
-        const n = v.note;
+        const n = &v.note;
         const peak = one - v.rise;
         for (send, 0..) |*s_out, i| {
             v.lfo +%= v.lfo_inc;
@@ -311,12 +319,13 @@ pub const Voice = struct {
 };
 
 // a voice played alone until it ends (or the buffers are full)
-fn solo(e: Event, dry: []i32, send: []i32) usize {
+fn solo(specs: []const Call, e: Event, dry: []i32, send: []i32) usize {
     var v: Voice = .{};
-    v.start(e);
+    v.start(specs, e);
     var at: usize = 0;
-    while (v.first != null and at + Mixer.block_frames <= send.len) : (at += Mixer.block_frames) {
-        v.add(dry[2 * at ..][0 .. 2 * Mixer.block_frames], send[at..][0..Mixer.block_frames]);
+    while (v.on and at + Mixer.block_frames <= send.len) : (at += Mixer.block_frames) {
+        const block = Mixer.block_frames;
+        v.add(specs, dry[2 * at ..][0 .. 2 * block], send[at..][0..block]);
     }
     return at;
 }
@@ -349,13 +358,13 @@ test "a call plays and frees its voice; a seed is one singer, another seed anoth
     var b: [2 * synth.rate]i32 = @splat(0);
     var c: [2 * synth.rate]i32 = @splat(0);
     var send: [synth.rate]i32 = @splat(0);
-    const e: Event = .{ .call = &two_notes, .seed = 5, .gain = 255, .pan = 0 };
-    try t.expect(solo(e, &a, &send) < synth.rate / 2);
-    _ = solo(e, &b, &send);
+    const e: Event = .{ .call = 0, .seed = 5, .gain = 255, .pan = 0 };
+    try t.expect(solo(&.{two_notes}, e, &a, &send) < synth.rate / 2);
+    _ = solo(&.{two_notes}, e, &b, &send);
     try t.expectEqualSlices(i32, &a, &b);
     var other = e;
     other.seed = 6;
-    _ = solo(other, &c, &send);
+    _ = solo(&.{two_notes}, other, &c, &send);
     try t.expect(!std.mem.eql(i32, &a, &c));
     var loud: u32 = 0;
     for (a) |s| loud = @max(loud, @abs(s));
@@ -380,11 +389,11 @@ test "a far call plays duller and wetter" {
     var send_n: [synth.rate]i32 = @splat(0);
     var dry_f: [2 * synth.rate]i32 = @splat(0);
     var send_f: [synth.rate]i32 = @splat(0);
-    const e: Event = .{ .call = &two_notes, .seed = 9, .gain = 255, .pan = 0 };
-    _ = solo(e, &dry_n, &send_n);
+    const e: Event = .{ .call = 0, .seed = 9, .gain = 255, .pan = 0 };
+    _ = solo(&.{two_notes}, e, &dry_n, &send_n);
     var away = e;
     away.far = 255;
-    _ = solo(away, &dry_f, &send_f);
+    _ = solo(&.{two_notes}, away, &dry_f, &send_f);
     var near: [synth.rate / 8]i16 = undefined;
     var far: [synth.rate / 8]i16 = undefined;
     mono(&dry_n, &near);
@@ -422,13 +431,13 @@ test "an answer comes 0.4 to 2 s after the call, from the other side; a mate ans
         var dry: [2 * 3 * synth.rate]i32 = @splat(0);
         var send: [3 * synth.rate]i32 = @splat(0);
         const e: Event = .{
-            .call = &first,
+            .call = 0,
             .seed = @intCast(seed),
             .gain = 255,
             .pan = -100,
             .answers = 1,
         };
-        _ = solo(e, &dry, &send);
+        _ = solo(&.{first}, e, &dry, &send);
         const call_end = synth.rate / 10;
         var answer_at: usize = call_end;
         while (dry[2 * answer_at] == 0 and dry[2 * answer_at + 1] == 0) answer_at += 1;
@@ -462,7 +471,7 @@ test "a bubble's pitch rises as it dies: goertzel at 6 khz early, higher late" {
     };
     var dry: [2 * synth.rate / 10]i32 = @splat(0);
     var send: [synth.rate / 10]i32 = @splat(0);
-    _ = solo(.{ .call = &bubble, .seed = 3, .gain = 255, .pan = 0 }, &dry, &send);
+    _ = solo(&.{bubble}, .{ .call = 0, .seed = 3, .gain = 255, .pan = 0 }, &dry, &send);
     const third = synth.rate * 45 / 1000 / 3;
     var early: [third]i16 = undefined;
     var late: [third]i16 = undefined;

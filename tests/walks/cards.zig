@@ -455,7 +455,7 @@ test "card menu: a card is never in two places or lost, belt and binder agree at
     const sets = [_]sim.Binder.Set{
         .initMany(&.{ .slow_soul, .homesick, .short_fuse, .haki }),
         .initMany(&.{ .homesick, .dont_stop, .short_fuse, .slow_soul }),
-        sim.Binder.start().owned,
+        sim.Binder.dev().owned,
     };
     for (sets, 0..) |owned, which| {
         const walked = try walk_menu(gpa, owned);

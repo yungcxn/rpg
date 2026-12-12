@@ -48,9 +48,9 @@ pub fn slot_pos(at: [2]f32, k: usize) [2]f32 {
 
 pub fn note_line(note: CardsMenu.Note) []const u8 {
     return switch (note) {
-        .not_here => "Swap at a well or rest",
-        .gold_taken => "One gold card at a time",
-        .pick_slot => "Pick a slot",
+        .not_here => text.lang.binder.not_here,
+        .gold_taken => text.lang.binder.gold_taken,
+        .pick_slot => text.lang.binder.pick_slot,
     };
 }
 
@@ -128,7 +128,7 @@ fn pages_line(page: u8) []const u8 {
     const lines = comptime blk: {
         var t: [CardsMenu.pages][]const u8 = undefined;
         for (&t, 0..) |*line, i| {
-            line.* = std.fmt.comptimePrint("Page {d} of {d}", .{ i + 1, CardsMenu.pages });
+            line.* = std.fmt.comptimePrint(text.lang.binder.page, .{ i + 1, CardsMenu.pages });
         }
         break :blk t;
     };
@@ -141,8 +141,10 @@ fn band(out: []engine.layout.Sprite, game: *const Game, at: [2]f32) usize {
     const line = if (menu.note) |note|
         note_line(note)
     else
-        std.fmt.bufPrint(&buf, "Worn {d} of {d}", .{ game.cards.worn_count(), Binder.slots }) catch
-            unreachable;
+        std.fmt.bufPrint(&buf, text.lang.binder.worn, .{
+            game.cards.worn_count(),
+            Binder.slots,
+        }) catch unreachable;
     const x = at[0] + band_at[0];
     return lettering.text_at(out, line, x, at[1] + band_at[1], .{ .plain = .gild });
 }
@@ -194,12 +196,13 @@ fn words(out: []engine.layout.Sprite, game: *const Game, at: [2]f32) usize {
     var n: usize = 0;
     if (!game.cards.owned.contains(card)) {
         var buf: [16]u8 = undefined;
-        const line = std.fmt.bufPrint(&buf, "Pocket {d}", .{menu.pocket + 1}) catch unreachable;
+        const line = std.fmt.bufPrint(&buf, text.lang.binder.pocket, .{menu.pocket + 1}) catch
+            unreachable;
         n += lettering.text_at(out[n..], line, x, y, .{ .plain = .gild });
-        n += lettering.text_at(out[n..], "Empty", x, y + art_font.line, .{});
+        n += lettering.text_at(out[n..], text.lang.binder.empty, x, y + art_font.line, .{});
         return n;
     }
-    n += lettering.text_at(out[n..], cards.info(card).name, x, y, .{ .plain = .gild });
+    n += lettering.text_at(out[n..], text.lang.cards.get(card).name, x, y, .{ .plain = .gild });
     y += art_font.line;
     n += lettering.text_at(out[n..], card_text.kind_lines.get(card), x, y, .{});
     y += art_font.line;
@@ -290,16 +293,26 @@ fn cursor(out: []engine.layout.Sprite, game: *const Game, at: [2]f32) usize {
     return corners(out, p[0], p[1], card_rows.pocket_w, card_rows.pocket_h, breathe);
 }
 
-test "every note, band line and card line fits its page" {
-    const t = std.testing;
-    inline for (std.enums.values(CardsMenu.Note)) |note| {
-        try t.expect(text.layout.line_px(note_line(note)) <= band_px);
-    }
-    try t.expect(text.layout.line_px("Worn 3 of 3") <= band_px);
-    for (std.enums.values(cards.Id)) |card| {
-        const kind_px = text.layout.line_px(card_text.kind_lines.get(card));
-        try t.expect(kind_px <= card_text.about_space.w);
-        try t.expect(text.layout.line_px_from(cards.info(card).name, .bold) <= band_px);
+// every language's notes, band lines and card lines fit their page
+comptime {
+    @setEvalBranchQuota(10_000_000);
+    for (text.languages) |l| {
+        const b = l.binder;
+        const worn = std.fmt.comptimePrint(b.worn, .{ Binder.slots, Binder.slots });
+        for ([_][]const u8{ b.not_here, b.gold_taken, b.pick_slot, worn }) |line| {
+            if (text.layout.line_px(line) > band_px) @compileError("band line too wide: " ++ line);
+        }
+        const kinds = card_text.kind_lines_of(l);
+        for (std.enums.values(cards.Id)) |card| {
+            const kind = kinds.get(card);
+            if (text.layout.line_px(kind) > card_text.about_space.w) {
+                @compileError("kind line too wide: " ++ kind);
+            }
+            const name = l.cards.get(card).name;
+            if (text.layout.line_px_from(name, .bold) > band_px) {
+                @compileError("card name too wide for the band: " ++ name);
+            }
+        }
     }
 }
 

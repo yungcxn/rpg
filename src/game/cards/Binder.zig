@@ -3,7 +3,6 @@
 const std = @import("std");
 const cards = @import("../cards.zig");
 const CardsMenu = @import("../ui/CardsMenu.zig");
-const build_options = @import("build_options");
 
 const Binder = @This();
 
@@ -31,12 +30,9 @@ owned: Set = .empty,
 worn: [slots]?cards.Id = @splat(null),
 down: Set = .empty,
 
-pub fn start() Binder {
-    var binder: Binder = .{};
-    if (build_options.dev_start) {
-        binder.owned = .initMany(&.{ .slow_soul, .homesick, .haki, .hand_me_down, .field_mouse });
-    }
-    return binder;
+/// a dev run's start: a hand of cards to wear
+pub fn dev() Binder {
+    return .{ .owned = .initMany(&.{ .slow_soul, .homesick, .haki, .hand_me_down, .field_mouse }) };
 }
 
 pub fn gold_worn(self: *const Binder, except: ?u8) bool {

@@ -13,7 +13,6 @@ pub const Owned = std.EnumSet(nodes.Id);
 /// the dev start (zig build -Ddev-start, on by default)
 const art_sheet = @import("art/base/sheet.zig");
 const combat = @import("fight/combat.zig");
-const build_options = @import("build_options");
 pub const world_enhancers = 105;
 pub const pieces_per = 4;
 pub const heart_cap = 16;
@@ -34,9 +33,10 @@ heart_pieces: u8 = 0,
 stamina_max: u16 = start_stamina,
 stamina_pieces: u8 = 0,
 
-pub fn start() Skilltree {
+/// a dev run's start (kb/design/dev.txt dev mode): every weapon and upgrade
+pub fn dev() Skilltree {
     var skilltree: Skilltree = .{};
-    if (build_options.dev_start) skilltree.dev_items();
+    skilltree.dev_items();
     return skilltree;
 }
 
@@ -231,8 +231,7 @@ test "pieces combine: 4 a heart, 4 a vessel, with caps" {
 
 test "the development start holds every upgrade item" {
     const t = std.testing;
-    if (!build_options.dev_start) return error.SkipZigTest;
-    const skilltree = start();
+    const skilltree = dev();
     try t.expectEqual(@as(u16, world_enhancers), skilltree.enhancers);
     try t.expectEqual(@as(u8, 16), skilltree.max_health);
     try t.expectEqual(@as(u16, vessel_cap), skilltree.stamina_max);

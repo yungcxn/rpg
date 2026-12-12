@@ -1,0 +1,564 @@
+//! every player string in English, the default language (Strings.zig; kb/design/dev.txt)
+
+const Strings = @import("Strings.zig");
+
+/// what -Dlang names it by
+pub const code = "en";
+
+pub const strings: Strings = .{
+    .items = .init(.{
+        .lantern = .{
+            .name = "Lantern",
+            .about = "Lights the dark.",
+        },
+        .apple = .{
+            .name = "Apple",
+            .about = "Heals a heart.",
+        },
+        .soda = .{
+            .name = "Soda",
+            .about = "Heals half a heart.",
+        },
+        .moon_ring = .{
+            .name = "Moon-ring",
+            .about = "Worn: change into the wolf.",
+        },
+        .plated_ring = .{
+            .name = "Plated-ring",
+            .about = "Worn: change into the cyborg.",
+        },
+        .blood_ring = .{
+            .name = "Blood-ring",
+            .about = "Worn: change into the vampire.",
+        },
+        .animal_ring = .{
+            .name = "Animal-ring",
+            .about = "Worn: change into the leopard.",
+        },
+        .thunder_scroll = .{
+            .name = "A Billion Volt",
+            .about = "In hand: forked bolts; hold heavy, a strike.",
+        },
+        .fire_scroll = .{
+            .name = "Back To Ashes",
+            .about = "In hand: fire bursts; hold heavy, a bomb.",
+        },
+        .scare_em = .{
+            .name = "Scare 'em",
+            .about = "A flare: lights a spot, scares the night off.",
+        },
+        .slowheal = .{
+            .name = "Slowheal",
+            .about = "Heals three hearts, slowly.",
+        },
+        .ragebait = .{
+            .name = "Ragebait",
+            .about = "Machines nearby swing at it.",
+        },
+    }),
+    .bag = .{
+        .tab = "Bag",
+        .left_hand = "Left hand",
+        .right_hand = "Right hand",
+        .blades = .{ "Sword", "Greatsword", "Saber", "Moon sword", "Fallow", "Dreck" },
+        .left_slot = "Left hand, slot {d}",
+        .right_slot = "Right hand, {s}",
+        .ordinals = .{ "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th" },
+        .toast = "*+{d}* {s}",
+    },
+    .cards = .init(.{
+        .slow_soul = .{
+            .name = "Slow Soul",
+            .about = "After a roll the afterimage stays 40 ticks and takes the next hit aimed " ++
+                "at you. After a finisher it repeats the finisher.",
+        },
+        .homesick = .{
+            .name = "Homesick",
+            .name_break = "Home-\nsick",
+            .about = "Within 20 ticks of a hit, a roll snaps you back to where you stood 1 s " ++
+                "ago and returns the half heart.",
+            .catch_line = "You arrive with an empty stamina bar.",
+        },
+        .still_frame = .{
+            .name = "Still Frame",
+            .about = "In your own hits' hit stop only you move.",
+        },
+        .hush_before = .{
+            .name = "Hush Before",
+            .about = "Cicadas and crickets fall silent a beat before an attack from off screen " ++
+                "or behind.",
+        },
+        .field_mouse = .{
+            .name = "Field Mouse",
+            .about = "1 s in wheat or reeds and machines lose your track. The first hit out " ++
+                "counts as from behind.",
+        },
+        .billardo = .{
+            .name = "Billardo",
+            .about = "A body knocked into another passes the knockback on, up to 3 bodies, " ++
+                "each taking the collision hit.",
+        },
+        .dont_stop = .{
+            .name = "Don't Stop",
+            .about = "An empty stamina bar still starts a move.",
+            .catch_line = "It is paid with a quarter heart.",
+        },
+        .featherweight = .{
+            .name = "Featherweight",
+            .name_break = "Feather\nweight",
+            .about = "Knockback taken doubles, but you are untouchable in flight and can roll " ++
+                "out at once.",
+        },
+        .lights_out = .{
+            .name = "Lights Out",
+            .about = "At night a riposte puts out machine lamps within 48 px for 3 s.",
+        },
+        .pitcher = .{
+            .name = "Pitcher",
+            .about = "Thrown pots, rocks and scrap break a poise bar in one hit and fly on.",
+        },
+        .grain_against = .{
+            .name = "Grain Against",
+            .about = "A heavy on a hardened face cracks it and removes the hardening.",
+        },
+        .hand_me_down = .{
+            .name = "Hand-me-down",
+            .about = "After a weapon swap the first hit carries the old class's specialty.",
+        },
+        .ring_true = .{
+            .name = "Ring True",
+            .about = "A clean parry's clang staggers machines within 24 px.",
+        },
+        .hackles = .{
+            .name = "Hackles",
+            .about = "No hit cancels the maul. Each hit taken during it adds 1 to it.",
+        },
+        .nose_for_trouble = .{
+            .name = "Nose for Trouble",
+            .about = "Near an unfound enhancer or piece the wolf sniffs and turns its head " ++
+                "toward it. A direction only.",
+        },
+        .parasol = .{
+            .name = "Parasol",
+            .about = "Cloud shadows and tree shade count as night for the vampire.",
+        },
+        .bank_shot = .{
+            .name = "Bank Shot",
+            .about = "A cannon shot bounces once off rock and walls, hitting the far face.",
+        },
+        .short_fuse = .{
+            .name = "Short Fuse",
+            .about = "Charge levels come 1.5x faster.",
+            .catch_line = "A level 5 release costs 0.75 heart.",
+        },
+        .tinder = .{
+            .name = "Tinder",
+            .about = "A lantern bash lights the oil a machine bleeds, 2 s of fire.",
+        },
+        .haki = .{
+            .name = "Haki",
+            .about = "Your attack's hitbox grows by 1 to 2 px.",
+        },
+        .afterclap = .{
+            .name = "Afterclap",
+            .name_break = "After-\nclap",
+            .about = "Your hits register late, so several land at once, delayed.",
+        },
+    }),
+    .binder = .{
+        .not_here = "Swap at a well or rest",
+        .gold_taken = "One gold card at a time",
+        .pick_slot = "Pick a slot",
+        .empty = "Empty",
+        .page = "Page {d} of {d}",
+        .worn = "Worn {d} of {d}",
+        .pocket = "Pocket {d}",
+        .kinds = .init(.{
+            .trigger = .{ "Trigger", "trigger" },
+            .constant = .{ "Constant", "constant" },
+            .field = .{ "Field", "field" },
+            .bound = .{ "Bound", "bound" },
+            .gold = .{ "Gold", "gold" },
+        }),
+        .gold = "Gold {s}",
+        .fields = .init(.{ .tall_plants = "tall plants", .night = "night" }),
+        .bounds = .init(.{
+            .blades = "blades",
+            .wolf = "wolf",
+            .vampire = "vampire",
+            .cyborg = "cyborg",
+            .lantern = "lantern",
+        }),
+        .rule_join = ", ",
+    },
+    .tree = .init(.{
+        .blade_root = .{
+            .name = "Sharper blade",
+            .about = "A charge is full at 32 ticks, not 45.",
+        },
+        .hedgecutter_rule = .{
+            .name = "Hedgecutter hone",
+            .about = "Wire slasher, +1 damage. The hone stacks to +2.",
+        },
+        .hedgecutter_art = .{
+            .name = "Hedge wall",
+            .about = "Saw back, +1 damage. A finisher raises brambles.",
+        },
+        .bridgebreaker_rule = .{
+            .name = "Bridge slam",
+            .about = "Truss, +1 damage. The heavy after a roll slams.",
+        },
+        .bridgebreaker_art = .{
+            .name = "Long collapse",
+            .about = "Painted span, +1 damage. Guard breaks last 2x.",
+        },
+        .wren_rule = .{
+            .name = "Wren chain",
+            .about = "Lamp, +1 damage. A parried lunge chains a second.",
+        },
+        .wren_art = .{
+            .name = "Fire swift",
+            .about = "Fire swift, +1 damage. A parried lunge burns.",
+        },
+        .reach_rule = .{
+            .name = "Long rake",
+            .about = "Bell crook, +1 damage. The rake reaches 3 tiles.",
+        },
+        .reach_art = .{
+            .name = "Black sheep",
+            .about = "Leaf blade, +1 damage. Thrown ones draw the herd.",
+        },
+        .shears_rule = .{
+            .name = "Shears behind",
+            .about = "Roll through an enemy, hit it from behind.",
+        },
+        .shears_art = .{
+            .name = "Snap shut",
+            .about = "Spring shear, +1 damage. Back hits stun.",
+        },
+        .boulderhead_rule = .{
+            .name = "Boulder shove",
+            .about = "A slam shoves the target into a second enemy.",
+        },
+        .boulderhead_art = .{
+            .name = "Millstone roll",
+            .about = "Millstone, +1 damage. The charge rolls the stone.",
+        },
+        .wellchain_rule = .{
+            .name = "Long chain",
+            .about = "More reach, and it pulls enemies off ledges.",
+        },
+        .wellchain_art = .{
+            .name = "Wrecking ball",
+            .about = "Crane magnet, +1 damage. Swing a hooked machine.",
+        },
+        .moon_rule = .{
+            .name = "Full mist",
+            .about = "Broad stone, +1 damage. The mist slows twice.",
+        },
+        .moon_art = .{
+            .name = "Moonshot",
+            .about = "Pale limb, +1 damage. Heavies shoot a crescent.",
+        },
+        .fallow_rule = .{
+            .name = "Running sap",
+            .about = "Sap edge, +1 damage. A cut poisons up to 2.",
+        },
+        .fallow_art = .{
+            .name = "Reap and return",
+            .about = "Sap glass, +1 damage. Poison 3, the dash returns.",
+        },
+        .dreck_rule = .{
+            .name = "Eaten through",
+            .about = "Holed rust, +1 damage. A cut gunks up to 2.",
+        },
+        .dreck_art = .{
+            .name = "Rot to the stub",
+            .about = "Rotten stub, +1 damage. A cut gunks up to 3.",
+        },
+        .body_root = .{
+            .name = "Second breath",
+            .about = "Stamina comes back after 24 ticks, not 40.",
+        },
+        .body_a1 = .{
+            .name = "Tumble",
+            .about = "A second roll in the last 6 ticks, half the cost.",
+        },
+        .body_a2 = .{
+            .name = "Long stride",
+            .about = "A sprint attack after 10 ticks of running.",
+        },
+        .body_b1 = .{
+            .name = "Turn the blow",
+            .about = "A clean parry refills 30 stamina.",
+        },
+        .body_b2 = .{
+            .name = "Sure foot",
+            .about = "Half knockback, no flinch from a half heart hit.",
+        },
+        .body_tip = .{
+            .name = "Hang on",
+            .about = "A killing hit leaves half a heart, once a rest.",
+        },
+        .signal_root = .{
+            .name = "Static",
+            .about = "A clean parry gives 20 mana.",
+        },
+        .signal_a1 = .{
+            .name = "Arc",
+            .about = "A bolt jumps once to a machine within 40 px.",
+        },
+        .signal_a2 = .{
+            .name = "Twin bolt",
+            .about = "One press, a double cast.",
+        },
+        .signal_b1 = .{
+            .name = "Ground",
+            .about = "The nova shoves 16 px and chips 2 poise.",
+        },
+        .signal_b2 = .{
+            .name = "Feedback",
+            .about = "A parried lunge sends a free bolt back.",
+        },
+        .signal_tip = .{
+            .name = "Overload",
+            .about = "A full bar empties into a double nova.",
+        },
+        .hands_root = .{
+            .name = "Quick bite",
+            .about = "A use takes 26 ticks, not 40.",
+        },
+        .hands_a1 = .{
+            .name = "Walk and eat",
+            .about = "Full walk speed while using an item.",
+        },
+        .hands_a2 = .{
+            .name = "Second helping",
+            .about = "Every heal item gives half a heart more.",
+        },
+        .hands_b1 = .{
+            .name = "Belt lantern",
+            .about = "The lantern at the belt with a blade in hand.",
+        },
+        .hands_b2 = .{
+            .name = "Forager",
+            .about = "Cut bushes drop food 1 in 2, not 1 in 4.",
+        },
+        .hands_tip = .{
+            .name = "Quick hands",
+            .about = "A use cancels a move's recovery like a roll.",
+        },
+        .change_fast = .{
+            .name = "Quick change",
+            .about = "The change takes 24 ticks and shoves robots.",
+        },
+        .change_kept = .{
+            .name = "Kept form",
+            .about = "The shared bar refills in 90 s.",
+        },
+        .cannon_2 = .{
+            .name = "Cannon 2 of 5",
+            .about = "A bright core and a wider shot.",
+        },
+        .cannon_3 = .{
+            .name = "Cannon 3 of 5",
+            .about = "Sparks along the arm, pierces one machine.",
+        },
+        .cannon_4 = .{
+            .name = "Cannon 4 of 5",
+            .about = "A halo, a recoil step and a split shot.",
+        },
+        .cannon_5 = .{
+            .name = "Cannon 5 of 5",
+            .about = "The sprite flares, a beam crosses the view.",
+        },
+        .punch_2 = .{
+            .name = "Punch 2 of 5",
+            .about = "A fist glow and a stronger shove.",
+        },
+        .punch_3 = .{
+            .name = "Punch 3 of 5",
+            .about = "Lightning, a short dash, breaks tier 2 rock.",
+        },
+        .punch_4 = .{
+            .name = "Punch 4 of 5",
+            .about = "A shock ring staggers all within 40 px.",
+        },
+        .punch_5 = .{
+            .name = "Punch 5 of 5",
+            .about = "A white arm, a big burst, breaks tier 3 rock.",
+        },
+        .saber_2 = .{
+            .name = "Saber 2 of 3",
+            .about = "More curved, a longer smear, a new color.",
+        },
+        .saber_3 = .{
+            .name = "Saber 3 of 3",
+            .about = "Fully curved, an extreme smear, a wave.",
+        },
+        .red_eyes = .{
+            .name = "Red eyes",
+            .about = "Red eyes with a faint glow behind the head.",
+        },
+        .swarm_2 = .{
+            .name = "Bat swarm 2 of 2",
+            .about = "More bats in a wider fan that heal on return.",
+        },
+        .shield_2 = .{
+            .name = "Blood shield 2 of 2",
+            .about = "A bigger sphere that fades slower and pushes.",
+        },
+        .vampire_drain = .{
+            .name = "Wide drain",
+            .about = "The hand drain reaches further.",
+        },
+        .scariness_2 = .{
+            .name = "Scariness 2 of 3",
+            .about = "A scarier look, the base stats up a little.",
+        },
+        .scariness_3 = .{
+            .name = "Scariness 3 of 3",
+            .about = "The scariest look, a longer wolf state.",
+        },
+        .howl_2 = .{
+            .name = "Howl 2 of 3",
+            .about = "A bigger look and more range.",
+        },
+        .howl_3 = .{
+            .name = "Howl 3 of 3",
+            .about = "Range up to 72 px, stamina comes back.",
+        },
+        .claws_1 = .{
+            .name = "Claws 1 of 2",
+            .about = "Claw hits strip armor in a stagger.",
+        },
+        .claws_2 = .{
+            .name = "Claws 2 of 2",
+            .about = "The claw spreads to the next enemy in the swing.",
+        },
+    }),
+    .tree_menu = .{
+        .branches = .init(.{
+            .blade = "Blade",
+            .body = "Body",
+            .signal = "Signal",
+            .hands = "Hands",
+            .forms = "Forms",
+            .cyborg = "Cyborg",
+            .vampire = "Vampire",
+            .wolf = "Werewolf",
+        }),
+        .tools = .init(.{
+            .overdrive_punch = "Overdrive punch",
+            .beam_saber = "Beam saber",
+            .bat_swarm = "Bat swarm",
+            .blood_shield = "Blood shield",
+            .howl = "Howl",
+        }),
+        .unknown = "Unknown",
+        .count = "{s} {d} of {d}",
+        .enhancers = "{d} x",
+        .needs_one = "Needs {s} first",
+        .needs_two = "Needs {s} or {s} first",
+        .find_tool = "Find the {s} first",
+        .find_its_ring = "Find its ring first",
+        .find_a_ring = "Find a ring first",
+        .not_yet = "Not yet",
+        .more_enhancers = .{ "Needs {d} more enhancer", "Needs {d} more enhancers" },
+    },
+    .signs = .init(.{
+        .east_road = .{
+            .who = "Sign",
+            .said = &.{"*East:* the old road and the pond. *West:* wrecks from the old days."},
+        },
+        .live_cable = .{
+            .who = "Sign",
+            .said = &.{"*Danger!* Live cable. The power came back, the linemen did _not._"},
+        },
+        .thorns = .{
+            .who = "Sign",
+            .said = &.{"The thorns guard what the farmer hid. _Mind your step._"},
+        },
+        .dish = .{ .who = "Dish", .said = &.{
+            "A dish fell from the sky long ago. At night it still listens to _something_ up " ++
+                "there. The engineers called it the big ear. They aimed it at the dark and " ++
+                "waited for an answer. Nobody wrote down what came back, and the last of them " ++
+                "left the lights on and never returned.",
+        } },
+        .locked_door = .{
+            .who = "Door",
+            .said = &.{"Locked. A note: _Gone to the city. Feed the crows._"},
+        },
+        .well = .{ .who = "Well", .said = &.{"Cool water. You feel better."} },
+    }),
+    .replies = .init(.{
+        .princess = .init(.{
+            .human = .{ .who = "Princess", .said = &.{"Hey, how are _you_?"} },
+            .wolf = .{ .who = "Princess", .said = &.{
+                "I'd know those eyes anywhere. Stay right there, please. You smell like a " ++
+                    "_wet dog._",
+            } },
+            .cyborg = .{ .who = "Princess", .said = &.{
+                "Not today, thank you. And tell the peddler that kettle _leaked._",
+            } },
+            .vampire = .{ .who = "Princess", .said = &.{
+                "Whoever you are, _go away._ Honest folk don't come calling with eyes like that.",
+            } },
+            .leopard = .{ .who = "Princess", .said = &.{
+                "Oh! You ran off from the fair, didn't you? I have no meat. Here, an apple. " ++
+                    "Now _shoo!_",
+            } },
+        }),
+        .vending = .init(.{
+            .human = .{ .who = "Machine", .said = &.{"*Clunk...* sold out."} },
+            .wolf = null,
+            .cyborg = .{ .who = "Machine", .said = &.{
+                "*Beep.* Restock unit, at last. Every column is _empty._",
+            } },
+            .vampire = null,
+            .leopard = null,
+        }),
+    }),
+    .controls = .{
+        .tab = "Controls",
+        .labels = .init(.{
+            .up = "Walk",
+            .down = "Walk",
+            .left = "Walk",
+            .right = "Walk",
+            .run = "Run",
+            .roll = "Roll",
+            .interact = "Use",
+            .quit = "Quit",
+            .bag = "Bag",
+            .attack = "Attack",
+            .heavy = "Heavy",
+            .parry = "Parry",
+            .swap = "Right hand",
+            .left_hand = "Left hand",
+            .morph = "Change form",
+            .menu = "Close",
+            .skilltree = "Tree",
+            .cards = "Cards",
+            .browse_up = "Browse",
+            .browse_down = "Browse",
+        }),
+        .move = "Move",
+        .fight = "Fight",
+        .bag_lift = "Bag: lift, drop",
+        .debug = "Debug",
+        .hold = "hold",
+        .tap = "tap",
+        .ctrl = "Ctrl",
+        .esc = "Esc",
+        .arrows = "Arrows",
+    },
+    .hints = .init(.{
+        .ring = "changes form, again: back",
+        .scroll = "takes it: attack casts",
+        .cycle = "next of 3 left slots",
+        .use = "uses the one in hand",
+        .no_ring = "needs a ring in hand",
+        .cold_ring = "This ring cannot change you yet",
+    }),
+};

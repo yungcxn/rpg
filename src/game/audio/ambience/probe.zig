@@ -3,12 +3,13 @@
 const std = @import("std");
 const engine = @import("engine");
 const calls = @import("calls.zig");
-const sfx = @import("../sfx.zig");
 const ambience = @import("../ambience.zig");
 const recipes = @import("recipes");
 const beds = @import("beds.zig");
 const overworld_types = @import("../../world/overworld/types.zig");
 const Heard = @import("Heard.zig");
+const call_ids = @import("call_ids.zig");
+const tables = @import("../tables.zig");
 
 pub fn heard(from: u32, ticks: u32, where: ambience.Where) std.enums.EnumArray(recipes.Id, u32) {
     var n = std.enums.EnumArray(recipes.Id, u32).initFill(0);
@@ -20,28 +21,10 @@ pub fn heard(from: u32, ticks: u32, where: ambience.Where) std.enums.EnumArray(r
     return n;
 }
 
-const birds = [_]*const engine.call.Call{
-    &calls.lark,      &calls.yellowhammer, &calls.wren,         &calls.chaffinch, &calls.great_tit,
-    &calls.blackbird, &calls.pigeon,       &calls.reed_warbler, &calls.coot,      &calls.crow,
-    &calls.owl,       &calls.ke_wick,      &calls.fox,          &calls.nightjar,  &calls.steps,
-    &calls.twig,      &calls.trunk,        &calls.bubbles,      &calls.pipit,     &calls.quail,
-};
-const live_ones = [_]*const engine.call.Call{
-    &calls.cicada,
-    &calls.cicada_abura,
-    &calls.higurashi,
-    &calls.frog,
-    &calls.frog_trill,
-    &calls.woodpecker,
-    &calls.relic_ping,
-    &calls.relic_creak,
-};
-pub const all_calls = birds ++ live_ones;
-pub const Counts = [all_calls.len]u32;
+pub const Counts = [call_ids.table.len]u32;
 
 pub fn index_of(c: *const engine.call.Call) usize {
-    for (all_calls, 0..) |a, i| if (a == c) return i;
-    unreachable;
+    return call_ids.id(c);
 }
 
 pub fn called(from: u32, ticks: u32, where: ambience.Where) Counts {
@@ -50,7 +33,7 @@ pub fn called(from: u32, ticks: u32, where: ambience.Where) Counts {
     for (from..from + ticks) |t| {
         w.tick = @intCast(t);
         const h = ambience.sounds(w);
-        for (h.calls.slice()) |e| n[index_of(e.call)] += 1;
+        for (h.calls.slice()) |e| n[e.call] += 1;
     }
     return n;
 }
@@ -68,13 +51,12 @@ pub fn render(gpa: std.mem.Allocator, where: ambience.Where, seconds: u32) ![]i1
         i16,
         seconds * engine.layout.ticks_per_second * frames * Mixer.channels,
     );
-    var m: Mixer = .{};
-    m.set_beds(&beds.beds.values);
+    var m: Mixer = .init(tables.all);
     var w = where;
     for (0..seconds * engine.layout.ticks_per_second) |i| {
         w.tick = @intCast(i);
         const h = ambience.sounds(w);
-        for (h.shots.slice()) |s| m.play(sfx.clip(s.sound), s.gain, s.pan, s.pitch);
+        for (h.shots.slice()) |s| m.play(@backingInt(s.sound), s.gain, s.pan, s.pitch);
         m.set_levels(&h.beds.values);
         m.set_room(h.room);
         for (h.calls.slice()) |e| m.play_call(e);

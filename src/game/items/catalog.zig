@@ -23,10 +23,8 @@ pub const Light = struct { radius: f32, color: u32 };
 // what a consumable held in a left quickslot does when used (Game/world/Uses.zig)
 pub const Effect = enum { none, flare, mend, bait };
 
+// the name and about are each language's (ui/text.zig)
 pub const Info = struct {
-    name: []const u8,
-    // the bag's item line after the name
-    about: []const u8,
     icon: u32,
     kind: Kind,
     // most of one consumable a bag slot holds
@@ -44,16 +42,12 @@ pub const Info = struct {
 
 pub const table = std.enums.EnumArray(items.Id, Info).init(.{
     .lantern = .{
-        .name = "Lantern",
-        .about = "Lights the dark.",
         .icon = art_props.items.lantern,
         .kind = .key,
         .light = .{ .radius = 72, .color = 0xffb060 },
         .hand = .left,
     },
     .apple = .{
-        .name = "Apple",
-        .about = "Heals a heart.",
         .icon = art_props.items.apple,
         .kind = .consumable,
         .stack = 9,
@@ -61,48 +55,38 @@ pub const table = std.enums.EnumArray(items.Id, Info).init(.{
     },
     // from the old vending machine, still fizzy
     .soda = .{
-        .name = "Soda",
-        .about = "Heals half a heart.",
         .icon = art_props.items.soda,
         .kind = .consumable,
         .stack = 9,
         .heals = 1,
     },
-    .moon_ring = ring("Moon-ring", "Worn: change into the wolf.", art_props.items.moon_ring, .{
+    .moon_ring = ring(art_props.items.moon_ring, .{
         .strain = .wolf,
         .form = .wolf,
     }),
     .plated_ring = ring(
-        "Plated-ring",
-        "Worn: change into the cyborg.",
         art_props.items.plated_ring,
         .{ .strain = .cyborg, .form = .cyborg },
     ),
     .blood_ring = ring(
-        "Blood-ring",
-        "Worn: change into the vampire.",
         art_props.items.blood_ring,
         .{ .strain = .vampire, .form = .vampire },
     ),
     .animal_ring = ring(
-        "Animal-ring",
-        "Worn: change into the leopard.",
         art_props.items.animal_ring,
         .{ .strain = .leopard, .form = .leopard },
     ),
     .thunder_scroll = scroll(
-        "A Billion Volt",
-        "In hand: forked bolts; hold heavy, a strike.",
         .thunder,
     ),
-    .fire_scroll = scroll("Back To Ashes", "In hand: fire bursts; hold heavy, a bomb.", .fire),
-    .scare_em = held("Scare 'em", "A flare: lights a spot, scares the night off.", .flare),
-    .slowheal = held("Slowheal", "Heals three hearts, slowly.", .mend),
-    .ragebait = held("Ragebait", "Machines nearby swing at it.", .bait),
+    .fire_scroll = scroll(.fire),
+    .scare_em = held(.flare),
+    .slowheal = held(.mend),
+    .ragebait = held(.bait),
 });
 
 // a consumable used from the left hand: it sits in a quickslot, E uses one
-fn held(name: []const u8, about: []const u8, e: Effect) Info {
+fn held(e: Effect) Info {
     const icon = switch (e) {
         .flare => art_props.items.scare_em,
         .mend => art_props.items.slowheal,
@@ -110,8 +94,6 @@ fn held(name: []const u8, about: []const u8, e: Effect) Info {
         .none => unreachable,
     };
     return .{
-        .name = name,
-        .about = about,
         .icon = icon,
         .kind = .consumable,
         .stack = 9,
@@ -120,15 +102,13 @@ fn held(name: []const u8, about: []const u8, e: Effect) Info {
     };
 }
 
-fn ring(name: []const u8, about: []const u8, icon: u32, r: Ring) Info {
-    return .{ .name = name, .about = about, .icon = icon, .kind = .key, .hand = .left, .ring = r };
+fn ring(icon: u32, r: Ring) Info {
+    return .{ .icon = icon, .kind = .key, .hand = .left, .ring = r };
 }
 
-fn scroll(name: []const u8, about: []const u8, w: combat.Weapon) Info {
+fn scroll(w: combat.Weapon) Info {
     const icon = if (w == .thunder) art_props.items.thunder_scroll else art_props.items.fire_scroll;
     return .{
-        .name = name,
-        .about = about,
         .icon = icon,
         .kind = .key,
         .hand = .right,

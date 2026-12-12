@@ -57,7 +57,8 @@ every task:
 2. decisions are asked at once, never parked: options, trade-offs, a recommendation; the
    answer goes to kb/design/<system>.txt (kb/hard-rules.txt first: options breaking one are
    left out).
-3. build; verify per playbooks/verify.txt when logic changed.
+3. build; verify per playbooks/verify.txt when logic changed; iterate in one live game (ctl
+   --stay, reload, dump and restore: playbooks/ctl.txt live testing), never a relaunch per try.
 4. gate (README); red: fix it, never hand back. Before ending any turn with code changes.
 5. open.json updated after every step (state, at, notes), never batched to the end: a session
    can end any moment. Scratch under agent/scratch/ (git ignored), never /tmp.
@@ -66,10 +67,10 @@ every task:
    once before stopping"): one when work stops anyway (a page or question waits on the user,
    the session ends, /clear) or after several subjobs, never per step; between them keep
    working. Only with a green gate and code or tool changes: the user commits (one author a
-   commit, the org's co-author trailer would add a second); never commit or push. Before the
-   line, the session runs the hook's full gate itself (zig run agent/tools/gate.zig -- --gpu
-   --full, green) so the hook skips it: a ! call stops waiting at 120 s and the full
-   gate takes minutes (the user 2026-12-08: "fix"). The line:
+   commit, the org's co-author trailer would add a second); never commit or push. The session
+   runs the full gate (zig run agent/tools/gate.zig -- --gpu --full, green) whenever work
+   finishes, always before the line (the user 2026-12-12; the commit hook no longer gates, it
+   only refuses files of 50 MB or more). The line:
    ! bash -ic 'cd ~/Documents/rpg && xgit "<terse message>"' 2>&1 | tail -3
    "proceed all" means take the stated recommendations and work to running code without stops.
 

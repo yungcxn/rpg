@@ -1,12 +1,12 @@
 //! zig build listen: the still scenes and every clip file's moments as wavs with loudness
 
-// usage: zig build listen [-- <dir>] (dir: where the clips go instead)
 const std = @import("std");
 const engine = @import("engine");
 const runner = @import("runner");
 const wav = @import("listen/wav.zig");
 const sim = @import("sim");
 
+const usage = "usage: zig build listen [-- <dir>] (dir: where the clips go instead)";
 const alike_ms = 5000;
 const scenes_dir = "tools/listen/scenes";
 // relative to the repo root: zig build listen runs there
@@ -43,7 +43,10 @@ pub fn main(init: std.process.Init) !void {
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
     const cwd = std.Io.Dir.cwd();
-    const out_path = try where(args);
+    const out_path = where(args) catch {
+        std.debug.print("{s}\n", .{usage});
+        std.process.exit(2);
+    };
     try cwd.createDirPath(io, out_path);
     var out = try cwd.openDir(io, out_path, .{});
     defer out.close(io);
@@ -131,9 +134,10 @@ fn less(_: void, a: []const u8, b: []const u8) bool {
     return std.mem.lessThan(u8, a, b);
 }
 
-// the clips' dir: the one argument, else agent/scratch/listen
+// the clips' dir: the one argument, else agent/scratch/listen; a flag (--help) is no dir
 fn where(args: []const []const u8) ![]const u8 {
     if (args.len > 2) return error.Usage;
+    if (args.len == 2 and std.mem.startsWith(u8, args[1], "-")) return error.Usage;
     return if (args.len == 2) args[1] else out_dir;
 }
 
@@ -142,6 +146,7 @@ test "where the clips go: the given dir, else the scratch listen dir" {
     try t.expectEqualStrings("/tmp/clips", try where(&.{ "listen", "/tmp/clips" }));
     try t.expectEqualStrings(out_dir, try where(&.{"listen"}));
     try t.expectError(error.Usage, where(&.{ "listen", "a", "b" }));
+    try t.expectError(error.Usage, where(&.{ "listen", "--help" }));
 }
 
 // main is left out of zig build test: it would compile the sim a second time (7 s, 2 gb)
