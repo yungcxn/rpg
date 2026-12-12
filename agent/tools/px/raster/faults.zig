@@ -1,6 +1,7 @@
-//! the structure checks of a render: islands, floating parts and seams
+//! the faults of a render on its parts: islands, floating parts, seams, and the tree's botany
 
 const std = @import("std");
+const art = @import("art");
 const raster_botany = @import("botany.zig");
 const Shot = @import("Shot.zig");
 const materials = @import("materials.zig");
@@ -9,11 +10,10 @@ pub const contact_depth = 2.5;
 pub const min_seam = 3;
 pub const no_part = std.math.maxInt(u16);
 
-pub const Kind = enum { island, seam, hole, pole, tip };
 pub const render_stick = 5;
 
 pub const Problem = struct {
-    kind: Kind,
+    kind: raster_botany.Kind,
     frame: usize,
     box: [4]usize,
     px: usize,
@@ -241,13 +241,8 @@ pub fn botany(
     const options: raster_botany.Options = .{ .max_stick = render_stick, .hidden_wood = hidden };
     try raster_botany.check(gpa, classes, w, h, options, &found);
     for (found.items) |problem| {
-        const kind: Kind = switch (problem.kind) {
-            .hole => .hole,
-            .pole => .pole,
-            .tip => .tip,
-        };
         try problems.append(gpa, .{
-            .kind = kind,
+            .kind = problem.kind,
             .frame = frame,
             .box = problem.box,
             .px = problem.px,
@@ -256,10 +251,20 @@ pub fn botany(
     }
 }
 
+// a seam px of the pair at hand not yet in a seam
+const PairPx = struct {
+    left: *std.AutoHashMapUnmanaged(u32, void),
+
+    pub fn joins(self: PairPx, at: usize) bool {
+        return self.left.fetchRemove(@intCast(at)) != null;
+    }
+};
+
 pub fn seams(
     gpa: std.mem.Allocator,
     found: []SeamPixel,
     w: usize,
+    h: usize,
     frame: usize,
     problems: *std.ArrayList(Problem),
 ) !void {
@@ -272,8 +277,9 @@ pub fn seams(
     }.less);
     var left: std.AutoHashMapUnmanaged(u32, void) = .empty;
     defer left.deinit(gpa);
-    var queue: std.ArrayList(u32) = .empty;
+    var queue: std.ArrayList(usize) = .empty;
     defer queue.deinit(gpa);
+    const pair_px: PairPx = .{ .left = &left };
     var start: usize = 0;
     while (start < found.len) {
         var end = start;
@@ -282,22 +288,10 @@ pub fn seams(
         left.clearRetainingCapacity();
         for (found[start..end]) |pixel| try left.put(gpa, pixel.at, {});
         for (found[start..end]) |seed| {
-            if (left.fetchRemove(seed.at) == null) continue;
+            if (!pair_px.joins(seed.at)) continue;
             queue.clearRetainingCapacity();
             try queue.append(gpa, seed.at);
-            var box: [4]usize = .{ seed.at % w, seed.at / w, seed.at % w, seed.at / w };
-            var head: usize = 0;
-            while (head < queue.items.len) : (head += 1) {
-                const at = queue.items[head];
-                const x = at % w;
-                const y = at / w;
-                box = .{ @min(box[0], x), @min(box[1], y), @max(box[2], x), @max(box[3], y) };
-                for (0..3) |dy| for (0..3) |dx| {
-                    if (x + dx < 1 or y + dy < 1) continue;
-                    const near: u32 = @intCast((y + dy - 1) * w + x + dx - 1);
-                    if (left.fetchRemove(near) != null) try queue.append(gpa, near);
-                };
-            }
+            const box = try art.flood.spread(gpa, &queue, w, h, .eight, pair_px);
             if (queue.items.len < min_seam) continue;
             const pair = try gpa.dupe(u16, &.{ seed.first, seed.second });
             try problems.append(gpa, .{

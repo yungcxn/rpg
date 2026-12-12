@@ -4,6 +4,7 @@ const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");
 const Ctx = @import("Ctx.zig");
+const Command = @import("Command.zig");
 const art = @import("art");
 const image = @import("image");
 
@@ -65,3 +66,12 @@ test "preview shows only clear pixels or palette colors, never an opaque off pal
     }
     try std.testing.expectEqual(@as(u8, 0), p.at(px.len - 1, 0)[3]);
 }
+
+pub const commands = [_]Command{
+    .{
+        .name = "view",
+        .args = "<area> <out.png> [scale] [repeat]",
+        .help = "preview: scaled (4), repeated n x n (1)",
+        .run = command,
+    },
+};

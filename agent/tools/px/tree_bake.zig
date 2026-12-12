@@ -1,18 +1,16 @@
 //! px tree: the skill tree (tree_menu.py) rendered over its baked sky into the menu atlas top
 
 const std = @import("std");
+const menu_atlas = @import("menu_atlas");
 const palette = @import("palette");
 const png = @import("png");
 const Ctx = @import("Ctx.zig");
+const Command = @import("Command.zig");
 const image = @import("image");
 const Shot = @import("raster/Shot.zig");
-const structure = @import("raster/structure.zig");
+const faults = @import("raster/faults.zig");
 const render = @import("raster/render.zig");
 
-// FIXME: 960 is the menu atlas width again (tools/derive/cards.zig atlas_w, the gate's structure
-// line)
-const tree_w = 960;
-const tree_h = 720;
 const sky = @backingInt(palette.Color.sky);
 const mist = @backingInt(palette.Color.snow);
 const haze_first = 612;
@@ -40,25 +38,28 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) anyerr
     const text = try std.Io.Dir.cwd().readFileAlloc(ctx.io, words[0], arena, .unlimited);
     const path = if (words.len > 1) words[1] else "assets/menu.png";
     const shot = try Shot.parse(arena, text, "tree");
-    if (shot.w != tree_w or shot.h != tree_h or shot.tris.len != 1) return error.BadCell;
-    var problems: std.ArrayList(structure.Problem) = .empty;
+    const fits = shot.w == menu_atlas.w and shot.h == menu_atlas.tree_h;
+    if (!fits or shot.tris.len != 1) return error.BadCell;
+    var problems: std.ArrayList(faults.Problem) = .empty;
     const px = try render.render(arena, shot, .{ .check = .{ .into = &problems } });
     if (problems.items.len != 0) {
         try out.flush();
-        structure.print(problems.items, shot.parts);
+        faults.print(problems.items, shot.parts);
         return error.Structure;
     }
     const img = try image.file.read_png(ctx.io, arena, path);
     var changed: usize = 0;
-    for (0..tree_h) |y| for (0..tree_w) |x| {
-        const index = px[y * tree_w + x];
+    for (0..menu_atlas.tree_h) |y| for (0..menu_atlas.w) |x| {
+        const index = px[y * menu_atlas.w + x];
         const now = image.palette.rgba_of(if (index == 0) sky_at(x, y) else index);
         const was = img.at(x, y);
         if (!std.mem.eql(u8, was, &now)) changed += 1;
         was.* = now;
     };
     try image.file.write_png(ctx.io, arena, path, img);
-    try out.print("wrote {s}: tree rows 0..{d}, {d} px changed\n", .{ path, tree_h, changed });
+    try out.print("wrote {s}: tree rows 0..{d}, {d} px changed\n", .{
+        path, menu_atlas.tree_h, changed,
+    });
 }
 
 test "sky is blue above the haze, mist below, and mixes in between" {
@@ -69,3 +70,14 @@ test "sky is blue above the haze, mist below, and mixes in between" {
     try std.testing.expectEqual(@as(u8, sky), sky_at(1, haze_first));
     try std.testing.expectEqual(sky_at(3, haze_first + 5), sky_at(7, haze_first + 5));
 }
+
+pub const commands = [_]Command{
+    .{
+        .name = "tree",
+        .args = "<tree.tri> [atlas.png]",
+        .help =
+        \\render the skill tree (tree_menu.py) over its sky into the menu atlas rows 0..720
+        ,
+        .run = command,
+    },
+};

@@ -3,23 +3,18 @@
 const std = @import("std");
 const engine = @import("engine");
 const sheet = @import("../base/sheet.zig");
+const atlas = @import("atlas.zig");
 
-pub const tree_rows = 45;
-pub const branches = 8;
-pub const node_rows = 3;
-pub const base_ty = tree_rows + branches * node_rows;
+pub const base_ty = atlas.tree_rows + atlas.branches * atlas.node_rows;
 
 pub const slot_px = [2]u8{ 32, 48 };
 pub const slot_anchor = [2]f32{ 16, 44 };
 
-pub const slots = 15;
 pub const slot_locked = 0;
 pub const slot_rim = 8;
 pub const slot_dear = 9;
 pub const slot_levels = 10;
 pub const level_rings = 5;
-pub const petal_tx = slots * 2;
-pub const petal_tiles = 4;
 
 pub fn stage_slot(stage: u8) u8 {
     return 1 + stage;
@@ -58,13 +53,13 @@ pub fn part(x: f32, y: f32, tx: u8, ty: u8, w: u8, h: u8) engine.layout.Sprite {
 
 pub fn node(branch: u8, slot: u8, x: f32, y: f32) engine.layout.Sprite {
     const tx: u8 = slot * 2;
-    const ty: u8 = tree_rows + branch * node_rows;
+    const ty: u8 = atlas.tree_rows + branch * atlas.node_rows;
     return part(x - slot_anchor[0], y - slot_anchor[1], tx, ty, 2, 3);
 }
 
 pub fn petal(branch: u8, snow: bool, big: bool, x: f32, y: f32) engine.layout.Sprite {
-    const tx: u8 = petal_tx + @as(u8, @intFromBool(snow)) * 2 + @intFromBool(big);
-    return part(x - 8, y - 8, tx, tree_rows + branch * node_rows, 1, 1);
+    const tx: u8 = atlas.petal_tx + @as(u8, @intFromBool(snow)) * 2 + @intFromBool(big);
+    return part(x - 8, y - 8, tx, atlas.tree_rows + branch * atlas.node_rows, 1, 1);
 }
 
 pub fn ring(radius: u8, sand: bool, x: f32, y: f32) engine.layout.Sprite {
@@ -97,16 +92,17 @@ test "the atlas holds every piece where the layout says" {
     const img = sheet.menu;
     try t.expectEqual(@as(u32, 120), img.w);
     try t.expect(img.h >= (base_ty + 12) * 16);
-    for (0..branches) |b| {
-        for (0..slots) |slot| {
+    for (0..atlas.branches) |b| {
+        for (0..atlas.slots) |slot| {
             const tx: usize = slot * 2;
             var any = false;
             for (0..3) |dy| for (0..2) |dx| {
-                any = any or !tile_empty(tx + dx, tree_rows + b * node_rows + dy);
+                any = any or !tile_empty(tx + dx, atlas.tree_rows + b * atlas.node_rows + dy);
             };
             try t.expect(any);
         }
-        for (0..petal_tiles) |k| try t.expect(!tile_empty(petal_tx + k, tree_rows + b * node_rows));
+        const ty = atlas.tree_rows + b * atlas.node_rows;
+        for (0..atlas.petal_tiles) |k| try t.expect(!tile_empty(atlas.petal_tx + k, ty));
     }
     for (0..ring_frames * 2) |f| {
         var any = false;
@@ -130,7 +126,7 @@ test "the atlas holds every piece where the layout says" {
 test "the level slots follow the dear bud and the burst petals follow the slots" {
     const t = std.testing;
     try t.expectEqual(@as(u8, slot_dear + 1), level_slot(1));
-    try t.expectEqual(@as(u8, slots - 1), level_slot(level_rings));
-    try t.expectEqual(@as(u8, slots * 2), petal_tx);
-    try t.expect((petal_tx + petal_tiles) * 16 <= 960);
+    try t.expectEqual(@as(u8, atlas.slots - 1), level_slot(level_rings));
+    try t.expectEqual(@as(u8, atlas.slots * 2), atlas.petal_tx);
+    try t.expect((atlas.petal_tx + atlas.petal_tiles) * 16 <= atlas.w);
 }

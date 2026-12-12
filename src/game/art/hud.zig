@@ -4,6 +4,7 @@ const engine = @import("engine");
 const std = @import("std");
 const art_sheet = @import("base/sheet.zig");
 const art_font = @import("font.zig");
+const font_faces = @import("base/font_faces.zig");
 
 const ink = @import("base/ink.zig");
 
@@ -136,7 +137,7 @@ pub const talk_bubble = engine.cell.glowing(engine.cell.at(9, 45));
 
 test "every face draws every glyph, every ui piece is drawn" {
     @setEvalBranchQuota(1_000_000);
-    for (std.enums.values(art_font.Face)) |f| for (0..art_font.chars.len) |i| {
+    for (std.enums.values(font_faces.Face)) |f| for (0..art_font.chars.len) |i| {
         try std.testing.expect(!art_sheet.tile_empty(i, art_font.rows.get(f)));
     };
     for (41..92) |tx| try std.testing.expect(!art_sheet.tile_empty(tx, 45));

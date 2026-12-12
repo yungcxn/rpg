@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const Ctx = @import("Ctx.zig");
+const Command = @import("Command.zig");
 const px_sheet = @import("sheet.zig");
 const args = @import("args.zig");
 const art = @import("art");
@@ -9,7 +10,7 @@ const art = @import("art");
 fn compose(ctx: *Ctx, text: []const u8) !art.Grid {
     var w: usize = 0;
     var h: usize = 0;
-    var frames: std.ArrayList([]u8) = .empty;
+    var frames: std.ArrayList(art.Grid) = .empty;
     var lines = std.mem.splitScalar(u8, text, '\n');
     while (lines.next()) |raw| {
         const line = std.mem.trim(u8, raw, " \r\t");
@@ -26,9 +27,7 @@ fn compose(ctx: *Ctx, text: []const u8) !art.Grid {
             w = try art.cli.number(usize, words[1]);
             h = try art.cli.number(usize, words[2]);
         } else if (std.mem.eql(u8, op, "frame")) {
-            const frame_px = try ctx.arena.alloc(u8, w * h);
-            @memset(frame_px, 0);
-            try frames.append(ctx.arena, frame_px);
+            try frames.append(ctx.arena, try art.Grid.init(ctx.arena, w, h));
         } else {
             if (frames.items.len == 0) return error.Usage;
             const sheet_layer = std.mem.eql(u8, op, "sheet");
@@ -37,28 +36,17 @@ fn compose(ctx: *Ctx, text: []const u8) !art.Grid {
                 try px_sheet.read(ctx.arena, try ctx.sheet(), try args.rect(words[1..5]))
             else
                 try ctx.grid_file(words[1]);
-            const dx = try std.fmt.parseInt(isize, words[offset_at], 10);
-            const dy = try std.fmt.parseInt(isize, words[offset_at + 1], 10);
+            const dx = try std.fmt.parseInt(i32, words[offset_at], 10);
+            const dy = try std.fmt.parseInt(i32, words[offset_at + 1], 10);
             const flip = n > offset_at + 2 and std.mem.eql(u8, words[offset_at + 2], "flip");
-            const dst = frames.items[frames.items.len - 1];
-            for (0..layer.h) |y| for (0..layer.w) |x| {
-                const value = layer.at(if (flip) layer.w - 1 - x else x, y);
-                const fx = @as(isize, @intCast(x)) + dx;
-                const fy = @as(isize, @intCast(y)) + dy;
-                if (value == 0 or fx < 0 or fy < 0 or fx >= w or fy >= h) continue;
-                dst[@as(usize, @intCast(fy)) * w + @as(usize, @intCast(fx))] = value;
-            };
+            const shown = if (flip) try art.Grid.turned(ctx.arena, layer, .flip) else layer;
+            frames.items[frames.items.len - 1].blit(shown, dx, dy);
         }
     }
-    // FIXME: the size and frame spec lines and this side by side join are tools/art/blade.zig
-    // draw again: one strip builder both specs use
     if (frames.items.len == 0) return error.Usage;
-    const frame_count = frames.items.len;
-    const px = try ctx.arena.alloc(u8, w * frame_count * h);
-    for (frames.items, 0..) |frame_px, i| for (0..h) |y| {
-        @memcpy(px[y * w * frame_count + i * w ..][0..w], frame_px[y * w ..][0..w]);
-    };
-    return .{ .w = w * frame_count, .h = h, .px = px };
+    const strip = try art.Grid.init(ctx.arena, w * frames.items.len, h);
+    for (frames.items, 0..) |frame, i| strip.blit(frame, @intCast(i * w), 0);
+    return strip;
 }
 
 pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
@@ -69,3 +57,16 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     const text = try cwd.readFileAlloc(io, words[0], arena, .unlimited);
     try art.Grid.print(out, try compose(ctx, text));
 }
+
+pub const commands = [_]Command{
+    .{
+        .name = "compose",
+        .args = "<spec>",
+        .help =
+        \\print frames composed from layers, side by side, to preview sprites as the game stacks
+        \\them (body, blade, effects); spec lines: `size W H`, `frame`, then layers in draw
+        \\order: `sheet <tx> <ty> <w> <h> <dx> <dy> [flip]` or `grid <file> <dx> <dy> [flip]`
+        ,
+        .run = command,
+    },
+};

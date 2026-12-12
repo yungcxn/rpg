@@ -1,6 +1,7 @@
 //! a slash sweep drawn as a band with speed lines and a ghost line
 
 const std = @import("std");
+const palette = @import("palette");
 const Canvas = @import("Canvas.zig");
 const fx = @import("fx.zig");
 
@@ -14,7 +15,7 @@ pub const Sweep = struct {
     a0: f64,
     a1: f64,
     thick: f64,
-    bands: []const u8,
+    bands: []const palette.Color,
     eat: f64 = 0,
     breaks: usize = 0,
     feather: usize = 0,
@@ -64,19 +65,19 @@ pub fn sweep(cv: Canvas, s: Sweep) void {
     }
 }
 
-pub fn band_at(bands: []const u8, d: f64, w: f64) u8 {
+pub fn band_at(bands: []const palette.Color, d: f64, w: f64) palette.Color {
     if (bands.len < 3 or d < 1) return bands[if (d < 1 or bands.len == 1) 0 else bands.len - 1];
     if (d >= w - 1) return bands[bands.len - 1];
     const middle = (d - 1) / @max(1.0, w - 2) * fx.float(bands.len - 2);
     return bands[1 + @min(bands.len - 3, @as(usize, @intFromFloat(@trunc(middle))))];
 }
 
-pub fn put_above(cv: Canvas, x: f64, y: f64, g: u8, floor: f64) void {
+pub fn put_above(cv: Canvas, x: f64, y: f64, g: palette.Color, floor: f64) void {
     if (y > floor) return;
     cv.put(x, y, g);
 }
 
-pub fn speed_lines(cv: Canvas, s: Sweep, n: usize, glyph: u8) void {
+pub fn speed_lines(cv: Canvas, s: Sweep, n: usize, color: palette.Color) void {
     for (0..n) |q| {
         const t = 0.15 + fx.float(q) * 0.22;
         if (t < s.eat) continue;
@@ -89,7 +90,7 @@ pub fn speed_lines(cv: Canvas, s: Sweep, n: usize, glyph: u8) void {
         const y = s.cy + @sin(a) * r;
         const len = 5 + fx.float(q % 3) * 2;
         var d: f64 = 0;
-        while (d < len) : (d += 0.5) put_above(cv, x + tx * d, y + ty * d, glyph, s.floor);
+        while (d < len) : (d += 0.5) put_above(cv, x + tx * d, y + ty * d, color, s.floor);
     }
 }
 
@@ -100,7 +101,7 @@ pub fn ghost_line(
     deg: f64,
     from: f64,
     to: f64,
-    g: u8,
+    g: palette.Color,
     floor: f64,
 ) void {
     const ux = @cos(deg * rad);
@@ -114,7 +115,7 @@ pub const Lance = struct {
     x1: f64,
     y: f64,
     thick: f64,
-    bands: []const u8,
+    bands: []const palette.Color,
     eat: f64 = 0,
     breaks: usize = 0,
     round: usize = 0,
@@ -157,31 +158,48 @@ test "the sweep tapers: thin at the tail, widest past the middle, narrower at th
 }
 
 test "the bands: a one px rim, a one px inner edge, the body between" {
-    try std.testing.expectEqual(@as(u8, 'W'), band_at("Wlln", 0.5, 8));
-    try std.testing.expectEqual(@as(u8, 'l'), band_at("Wlln", 4, 8));
-    try std.testing.expectEqual(@as(u8, 'n'), band_at("Wlln", 7.5, 8));
-    try std.testing.expectEqual(@as(u8, 'y'), band_at("Wy", 2, 3));
+    try std.testing.expectEqual(
+        palette.Color.snow,
+        band_at(&.{ .snow, .lime, .lime, .navy }, 0.5, 8),
+    );
+    try std.testing.expectEqual(
+        palette.Color.lime,
+        band_at(&.{ .snow, .lime, .lime, .navy }, 4, 8),
+    );
+    try std.testing.expectEqual(
+        palette.Color.navy,
+        band_at(&.{ .snow, .lime, .lime, .navy }, 7.5, 8),
+    );
+    try std.testing.expectEqual(palette.Color.sky, band_at(&.{ .snow, .sky }, 2, 3));
 }
 
 test "the lance is thin at its start, wide at the tip, and its breaks cut the tail" {
     var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena_state.deinit();
     const cv = try Canvas.init(arena_state.allocator(), 0, 64);
-    @memset(cv.cells, '.');
+    @memset(cv.px, 0);
     lance(
         cv,
-        .{ .x0 = 10, .x1 = 40, .y = 30, .thick = 8, .bands = "nyW", .breaks = 2, .floor = 60 },
+        .{
+            .x0 = 10,
+            .x1 = 40,
+            .y = 30,
+            .thick = 8,
+            .bands = &.{ .navy, .sky, .snow },
+            .breaks = 2,
+            .floor = 60,
+        },
     );
     var column_tip: usize = 0;
     var column_start: usize = 0;
     for (0..Canvas.height) |y| {
-        column_tip += @intFromBool(cv.cells[y * cv.w + 40] != '.');
-        column_start += @intFromBool(cv.cells[y * cv.w + 10] != '.');
+        column_tip += @intFromBool(cv.px[y * cv.w + 40] != 0);
+        column_start += @intFromBool(cv.px[y * cv.w + 10] != 0);
     }
     try std.testing.expect(column_tip >= 7);
     try std.testing.expect(column_start <= 1);
-    try std.testing.expectEqual(@as(u8, 'W'), cv.cells[30 * cv.w + 40]);
-    try std.testing.expectEqual(@as(u8, '.'), cv.cells[30 * cv.w + 14]);
+    try std.testing.expectEqual(@backingInt(palette.Color.snow), cv.px[30 * cv.w + 40]);
+    try std.testing.expectEqual(0, cv.px[30 * cv.w + 14]);
 }
 
 test "the lance tip rounds off: each of its last round columns is shorter than the one behind" {
@@ -189,19 +207,19 @@ test "the lance tip rounds off: each of its last round columns is shorter than t
     defer arena_state.deinit();
     const cv = try Canvas.init(arena_state.allocator(), 0, 64);
     for ([_]usize{ 0, 1, 2 }) |round| {
-        @memset(cv.cells, '.');
+        @memset(cv.px, 0);
         lance(cv, .{
             .x0 = 10,
             .x1 = 40,
             .y = 30,
             .thick = 12,
-            .bands = "W",
+            .bands = &.{.snow},
             .round = round,
             .floor = 60,
         });
         var heights: [3]usize = .{ 0, 0, 0 };
         for (0..3) |k| for (0..Canvas.height) |y| {
-            heights[k] += @intFromBool(cv.cells[y * cv.w + 40 - k] != '.');
+            heights[k] += @intFromBool(cv.px[y * cv.w + 40 - k] != 0);
         };
         for (0..round) |k| try std.testing.expect(heights[k] < heights[k + 1]);
     }

@@ -2,8 +2,10 @@
 
 const std = @import("std");
 const Ctx = @import("Ctx.zig");
+const Command = @import("Command.zig");
 const art = @import("art");
 const vecmath = @import("vecmath");
+const palette = @import("palette");
 const Shot = @import("raster/Shot.zig");
 
 const rake_thick = 4;
@@ -39,9 +41,7 @@ fn paw_rake(paw: Paw, len: f32, flat_radius: f32) RakeArc {
     const deg = 180.0 / std.math.pi;
     const dir = vecmath.heading(paw.ang);
     const tip = claw_tip(paw, dir);
-    const out = [2]f32{ tip[0] - paw.shoulder[0], tip[1] - paw.shoulder[1] };
-    const out_len = @sqrt(out[0] * out[0] + out[1] * out[1]);
-    const normal = [2]f32{ out[0] / out_len, out[1] / out_len };
+    const normal = vecmath.unit(.{ tip[0] - paw.shoulder[0], tip[1] - paw.shoulder[1] });
     const delta = [2]f32{ paw.next[0] - paw.wrist[0], paw.next[1] - paw.wrist[1] };
     const spin: f32 = if (normal[0] * delta[1] - normal[1] * delta[0] < 0) -1 else 1;
     const rim = flat_radius + rake_gap + rake_thick / 2.0;
@@ -99,35 +99,87 @@ fn overlay_mark(frame_marks: []const Shot.Mark, key: []const u8, at: [2]f32) !Sh
     return error.NoMark;
 }
 
-// FIXME: the blade spec syntax is printed here (and by px bladespec) and parsed in
-// tools/art/blade.zig: one Spec type with print and parse (blade.zig FIXME) keeps the writer
-// and the reader in step; the [2]f32 math above is the vector helpers thread again
-fn print_rake(out: *std.Io.Writer, arc: RakeArc, from: f32, thick: u32, tail: []const u8) !void {
-    try out.print(" rake {d:.1} {d:.1} {d:.1} {d:.0} {d:.0} {d} {d} {d} {s}", .{
-        arc.center[0], arc.center[1], arc.radius, from, arc.to, thick, rake_gap, rake_stagger, tail,
-    });
+const strike_bands = [_]palette.Color{ .pink, .snow, .snow, .pink };
+
+const fade_bands = [_]palette.Color{ .pink, .pink };
+
+const fade_erode = 0.5;
+
+fn tenth(value: f32) f64 {
+    return @round(@as(f64, value) * 10) / 10;
 }
 
-fn print_strike(out: *std.Io.Writer, arc: RakeArc, from: f32, to: f32) !void {
-    var part = arc;
-    part.to = to;
-    try print_rake(out, part, from, rake_thin, "iWWi");
+fn rake_mark(
+    arc: RakeArc,
+    from: f32,
+    to: f32,
+    thick: f64,
+    bands: []const palette.Color,
+    erode: f64,
+) art.blade.Mark {
+    return .{ .rake = .{
+        .cx = tenth(arc.center[0]),
+        .cy = tenth(arc.center[1]),
+        .radius = tenth(arc.radius),
+        .from = @round(from),
+        .to = @round(to),
+        .thick = thick,
+        .gap = rake_gap,
+        .stagger = rake_stagger,
+        .bands = bands,
+        .erode = erode,
+    } };
 }
 
-fn rake_spec(out: *std.Io.Writer, arcs: []const RakeArc) !void {
-    try out.writeAll("frame\nframe");
-    for (arcs) |arc| {
+// five frames: still, the strike's head (or a lunge's start), the full rakes with their glints,
+// the rakes fading, still
+fn rake_spec(gpa: std.mem.Allocator, arcs: []const RakeArc) !art.blade.Spec {
+    const strike = try gpa.alloc(art.blade.Mark, arcs.len);
+    const full = try gpa.alloc(art.blade.Mark, arcs.len * 2);
+    const fade = try gpa.alloc(art.blade.Mark, arcs.len);
+    for (arcs, strike, fade, 0..) |arc, *head, *faded, i| {
         const part = (arc.to - arc.from) * rake_strike_share;
-        if (arc.lunge) try print_strike(out, arc, arc.from, arc.from + part) else {
-            try print_strike(out, arc, arc.to - part, arc.to);
-        }
+        const from = if (arc.lunge) arc.from else arc.to - part;
+        const to = if (arc.lunge) arc.from + part else arc.to;
+        head.* = rake_mark(arc, from, to, rake_thin, &strike_bands, 0);
+        full[i] = rake_mark(arc, arc.from, arc.to, rake_thick, &strike_bands, 0);
+        full[arcs.len + i] = .{ .glint = .{ tenth(arc.glint[0]), tenth(arc.glint[1]) } };
+        faded.* = rake_mark(arc, arc.from, arc.to, rake_thin, &fade_bands, fade_erode);
     }
-    try out.writeAll("\nframe");
-    for (arcs) |arc| try print_rake(out, arc, arc.from, rake_thick, "iWWi");
-    for (arcs) |arc| try out.print(" glint {d:.1} {d:.1}", .{ arc.glint[0], arc.glint[1] });
-    try out.writeAll("\nframe");
-    for (arcs) |arc| try print_rake(out, arc, arc.from, rake_thin, "ii 0.5");
-    try out.writeAll("\nframe\n");
+    const frames = try gpa.dupe(art.blade.Frame, &.{
+        .{ .marks = &.{}, .parts = .{} },
+        .{ .marks = strike, .parts = .{} },
+        .{ .marks = full, .parts = .{} },
+        .{ .marks = fade, .parts = .{} },
+        .{ .marks = &.{}, .parts = .{} },
+    });
+    return .{ .w = art.overlay.px, .h = art.overlay.px, .frames = frames, .edge = 1 };
+}
+
+test "rakespec text: the strike's head, the full rakes and glints, the fade" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const paw: Paw = .{
+        .wrist = .{ 23.37, 20.44 },
+        .ang = 33.3,
+        .next = .{ 26.1, 25.2 },
+        .shoulder = .{ 15.2, 12.7 },
+    };
+    const arcs = [_]RakeArc{ paw_rake(paw, 12, 24), paw_line(paw, 60, true, 12, 24, 24) };
+    var buf: [1024]u8 = undefined;
+    var out: std.Io.Writer = .fixed(&buf);
+    try art.blade.print(&out, try rake_spec(arena, &arcs));
+    try std.testing.expectEqualStrings(
+        \\size 48 48
+        \\frame
+        \\frame rake 7.2 5.5 31 35 47 3 5 2 iWWi rake 7.9 38.4 31 -44 -29 3 5 2 iWWi
+        \\frame rake 7.2 5.5 31 25 47 4 5 2 iWWi rake 7.9 38.4 31 -44 -16 4 5 2 iWWi glint 23.7 23
+    ++ " glint 26 23.3\n" ++
+        \\frame rake 7.2 5.5 31 25 47 3 5 2 ii 0.5 rake 7.9 38.4 31 -44 -16 3 5 2 ii 0.5
+        \\frame
+        \\
+    , out.buffered());
 }
 
 test "rakespec: the head at the claw tips, the tail back along the swing" {
@@ -177,8 +229,22 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
         const aim = if (wrist_mark.x > mid) 180 - target else target;
         arc.* = if (line) paw_line(paw, aim, lunge, len, flat, mid) else paw_rake(paw, len, flat);
     }
-    try out.print("# claw rakes from {s} paw marks (`px rakespec`)\nsize {d} {d}\n", .{
-        words[1], art.overlay.px, art.overlay.px,
-    });
-    try rake_spec(out, arcs);
+    try out.print("# claw rakes from {s} paw marks (`px rakespec`)\n", .{words[1]});
+    try art.blade.print(out, try rake_spec(arena, arcs));
 }
+
+pub const commands = [_]Command{
+    .{
+        .name = "rakespec",
+        .args = "<file.tri> <shot> <len> <radius> [toward|along <deg>] <paw>...",
+        .help =
+        \\print a claws spec (see `blade`) from a shot's paw and shoulder marks (`paw`,
+        \\`paw_l`: `shoulder`, `shoulder_l`): per paw three marks `len` px long, the head at the
+        \\claw tips on body frame 1, the arc turning about the shoulder as the paw goes on to
+        \\frame 2, flattened to `radius`; a glint at contact; toward: a lunge, from the claw
+        \\tips toward <deg> (the target; for a paw left of the middle, mirrored for one right of
+        \\it), bowed toward the middle; along: straight, ending at the claw tips
+        ,
+        .run = command,
+    },
+};

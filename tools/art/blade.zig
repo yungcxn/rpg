@@ -28,7 +28,7 @@ pub const Parts = struct {
 const Style = union(enum) { weapon: looks.Weapon, beam: saber.Style };
 
 // a claw rake or a glint, drawn in line order before the frame's parts
-const Mark = union(enum) { rake: paint.Rake, glint: [2]f64 };
+pub const Mark = union(enum) { rake: paint.Rake, glint: [2]f64 };
 
 pub const Frame = struct { marks: []const Mark, parts: Parts };
 
@@ -122,6 +122,42 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8) !Spec {
     return .{ .w = w, .h = h, .frames = try frames.toOwnedSlice(gpa), .edge = edge orelse 1 };
 }
 
+/// a spec as text `parse` reads back: size, then a frame line each, its marks first; numbers in
+/// their shortest form (a writer rounds them first to the precision it means)
+pub fn print(out: *std.Io.Writer, spec: Spec) !void {
+    try out.print("size {d} {d}\n", .{ spec.w, spec.h });
+    for (spec.frames) |frame| {
+        try out.writeAll("frame");
+        for (frame.marks) |mark| switch (mark) {
+            .rake => |rake| {
+                try out.print(" rake {d} {d} {d} {d} {d} {d} {d} {d} ", .{
+                    rake.cx, rake.cy,    rake.radius, rake.from,
+                    rake.to, rake.thick, rake.gap,    rake.stagger,
+                });
+                for (rake.bands) |color| try out.writeByte(Grid.glyphs[@backingInt(color)]);
+                if (rake.erode != 0) try out.print(" {d}", .{rake.erode});
+            },
+            .glint => |at| try out.print(" glint {d} {d}", .{ at[0], at[1] }),
+        };
+        const parts = frame.parts;
+        if (parts.hand) |at| try out.print(" hand {d} {d}", .{ at[0], at[1] });
+        if (parts.deg) |deg| try out.print(" ang {d}", .{deg});
+        if (parts.len) |len| try out.print(" len {d}", .{len});
+        switch (parts.style) {
+            .weapon => |weapon| if (weapon != .hedgecutter) try out.print(" style {t}", .{weapon}),
+            .beam => |beam| try out.print(" style {t}", .{beam}),
+        }
+        if (parts.streak) try out.writeAll(" streak");
+        if (parts.smear) |p| try out.print(" smear {d} {d} {d} {d} {d} {d}", .{
+            p[0], p[1], p[2], p[3], p[4], p[5],
+        });
+        if (parts.from != -std.math.inf(f32)) try out.print(" from {d}", .{parts.from});
+        if (parts.edge) |edge| try out.print(" edge {d}", .{edge});
+        for (parts.fists) |fist| if (fist) |at| try out.print(" fist {d} {d}", .{ at[0], at[1] });
+        try out.writeByte('\n');
+    }
+}
+
 /// a spec's frames side by side, each in the body frame plus the room around it; a weapon's
 /// blade, smear and thrust band draw in the look of `level` (blade/looks.zig), as `as` when
 /// given (a weapon swinging another's arcs: blade_pack.zig borrows)
@@ -163,7 +199,7 @@ pub fn draw(
             parts.style = .{ .weapon = weapon };
         };
         try draw_parts(gpa, grid, parts, parts.edge orelse spec.edge, level, i);
-        for (0..h) |y| @memcpy(strip.px[y * w * n + i * w ..][0..w], grid.px[y * w ..][0..w]);
+        strip.blit(grid, @intCast(i * w), 0);
     }
     return strip;
 }
@@ -342,4 +378,22 @@ test "blade spec: from hides the haft behind it, edge turns the hook over, fists
         \\size 48 48
         \\frame hand 20 24 ang 0 style reach fist 1 1 fist 2 2 fist 3 3
     , .{}, 0));
+}
+
+test "blade spec: print writes what parse reads back" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const text =
+        \\size 48 48
+        \\frame
+        \\frame rake 7.2 5.5 31 25 47 4 5 2 iWWi glint 23.7 23 hand 20 29 ang 85 len 3
+        \\frame rake 7.2 5.5 31 25 47 3 5 2 ii 0.5 hand 23 33 ang 90 style wren streak
+        \\frame hand 1 2 ang 3 smear 20 29 21 85 160 3 from 40 edge -1 fist 4 5 fist 6 7
+        \\
+    ;
+    var buf: [1024]u8 = undefined;
+    var out: std.Io.Writer = .fixed(&buf);
+    try print(&out, try parse(arena, text));
+    try std.testing.expectEqualStrings(text, out.buffered());
 }

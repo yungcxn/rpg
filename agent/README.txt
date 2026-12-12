@@ -170,7 +170,7 @@ build px -- <cmd>), sound/ (refsound zig run, loud zig build loud).
   window (RPG_OFFSCREEN: own images, no surface or swap chain).
   debug [on|off|all|actors|world]: the debug
   view (F3 in game; boxes, senses, states) for shots with boxes on (kb/debug-view.txt).
-- px (zig build px -- <cmd>): pixel art on assets/sheet.png: get put view lint turn
+- px (zig build px -- <cmd>): pixel art on assets/sheet.png: get put view audit turn
   shape synth elevate film grade compose smear blade pose rot outline grow bladespec font
   rakespec raster rasterize free shots pair diff churn page structure kitframes flora
   (playbooks/pixel-art.txt, art.txt, 3d-pixel.txt). structure: islands and seams of a png
@@ -179,7 +179,7 @@ build px -- <cmd>), sound/ (refsound zig run, loud zig build loud).
   it on the tree (assets/menu.png rows 0 to 470).
   page <grid dir> <out dir> [name ...]: the review strips s_<name>.txt of the forms kits from
   the blender kit frames r_<name>.txt (px view makes the png; drawn by px/forms/); kitframes
-  [names...] renders those r_<name>.txt (vampire looks, werewolf levels) into
+  [names...] renders those r_<name>.txt (vampire looks, wolf levels) into
   agent/reference/kitframes (ignored).
   churn <strip --cell WxH | frames... | sheet --rect x,y,w,h --frames N | --refs>: changed px per
   frame step of a cycle, min, median, max; pass or over (exit 1) against the median of the

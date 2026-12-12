@@ -2,11 +2,12 @@
 
 const std = @import("std");
 const bvh = @import("bvh.zig");
+const View = @import("bvh/View.zig");
+const strokes = @import("bvh/strokes.zig");
 const Ctx = @import("Ctx.zig");
+const Command = @import("Command.zig");
 const art = @import("art");
 
-// FIXME: the frames joined side by side below are the strip join of compose.zig and
-// tools/art/blade.zig again
 const pose_height = 29;
 
 const default_min_speed = 0.8;
@@ -15,7 +16,7 @@ const pose_feet = [2]f64{ art.overlay.px / 2, art.overlay.feet };
 
 fn print_strokes(gpa: std.mem.Allocator, out: *std.Io.Writer, motion: bvh.Motion, min: f64) !void {
     const hand = bvh.find(motion, "RightHand") orelse return error.Usage;
-    const found = try bvh.strokes(gpa, motion, hand, min);
+    const found = try strokes.strokes(gpa, motion, hand, min);
     try out.print("# from to peak frames fast speed(h/s) forward right up (h) turn(deg, +left)" ++
         " way, hips step dip (h)\n", .{});
     const ways = [3][2][]const u8{ .{ "in", "out" }, .{ "left", "right" }, .{ "down", "up" } };
@@ -40,38 +41,29 @@ fn pose(
     gpa: std.mem.Allocator,
     out: *std.Io.Writer,
     motion: bvh.Motion,
-    facing: bvh.Facing,
+    facing: View.Facing,
     frames: []const usize,
     in_place: bool,
 ) !art.Grid {
     const last = frames[frames.len - 1];
-    const view = try bvh.view_of(gpa, motion, frames[0], last, facing, pose_height, pose_feet);
+    const view = try View.of(gpa, motion, frames[0], last, facing, pose_height, pose_feet);
     try out.print("# source frames", .{});
     for (frames) |source_frame| try out.print(" {d}", .{source_frame});
     try out.print("\n", .{});
-    const w = art.overlay.px * frames.len;
-    const px = try gpa.alloc(u8, w * art.overlay.px);
-    @memset(px, 0);
-    const frame = try gpa.alloc(u8, art.overlay.px * art.overlay.px);
+    const cell = art.overlay.px;
+    const strip = try art.Grid.init(gpa, cell * frames.len, cell);
+    const frame = try art.Grid.init(gpa, cell, cell);
     const screen = try gpa.alloc([3]f64, motion.joints.len);
-    const colors: bvh.Colors = .{
-        .left = art.Grid.glyph_index('b').?,
-        .right = art.Grid.glyph_index('r').?,
-        .center = art.Grid.glyph_index('g').?,
-        .hand = art.Grid.glyph_index('W').?,
-    };
+    const colors: View.Colors = .{ .left = .blue, .right = .red, .center = .green, .hand = .snow };
     const hand = bvh.find(motion, "RightHand");
     const elbow = bvh.find(motion, "RightForeArm");
     for (frames, 0..) |source_frame, k| {
         const pos = try bvh.positions(gpa, motion, source_frame);
         const at = if (in_place) view.anchored(pos[0]) else view;
-        for (pos, screen) |joint, *dest| dest.* = bvh.project(at, joint);
-        @memset(frame, 0);
-        try bvh.draw(gpa, frame, art.overlay.px, art.overlay.px, motion, screen, colors);
-        for (0..art.overlay.px) |y| {
-            const row = frame[y * art.overlay.px ..][0..art.overlay.px];
-            @memcpy(px[y * w + k * art.overlay.px ..][0..art.overlay.px], row);
-        }
+        for (pos, screen) |joint, *dest| dest.* = at.project(joint);
+        @memset(frame.px, 0);
+        try View.draw(gpa, frame, motion, screen, colors);
+        strip.blit(frame, @intCast(k * cell), 0);
         if (hand != null and elbow != null) {
             const hand_pos = screen[hand.?];
             const elbow_pos = screen[elbow.?];
@@ -83,7 +75,7 @@ fn pose(
             });
         }
     }
-    return .{ .w = w, .h = art.overlay.px, .px = px };
+    return strip;
 }
 
 pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
@@ -104,7 +96,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
         return print_strokes(arena, out, motion, min);
     }
     if (words.len < 4) return error.Usage;
-    const facing = std.meta.stringToEnum(bvh.Facing, words[1]) orelse return error.Usage;
+    const facing = std.meta.stringToEnum(View.Facing, words[1]) orelse return error.Usage;
     var frames: std.ArrayList(usize) = .empty;
     const keys = std.mem.eql(u8, words[2], "keys");
     if (keys) {
@@ -129,3 +121,21 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     if (sources[sources.len - 1] >= motion.frames) return error.Usage;
     try art.Grid.print(out, try pose(arena, out, motion, facing, sources, in_place));
 }
+
+pub const commands = [_]Command{
+    .{
+        .name = "pose",
+        .args = "<bvh> info | <bvh> strokes [min] | <bvh> <down|up|right|left> <from> <to> " ++
+            "<count> [inplace] | <bvh> <facing> keys <f1,f2,..> [inplace]",
+        .help =
+        \\mocap pose guides (`bvh.zig`): `count` frames from `from` to `to` (or the listed key
+        \\frames, ascending) as 48x48 stick figures (left limbs blue, right red, spine green,
+        \\right hand snow), feet at 24,40 like the sword overlays, scaled to the player; facing:
+        \\the hips' mean over the frames; inplace: the hips stay on the feet spot (cycles); `#
+        \\frame hand .. ang ..` lines above the grid are blade spec lines (right hand, forearm
+        \\angle); strokes: the right hand's speed peaks over `min` body heights per second
+        \\(0.8), their frames and travel
+        ,
+        .run = command,
+    },
+};

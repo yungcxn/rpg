@@ -87,7 +87,7 @@
       "id": "complexity",
       "title": "repo complexity reduction: fresh eyes write FIXMEs, then fix every one",
       "topic": "dev-loop",
-      "state": "running",
+      "state": "ready",
       "at": "2026-12-11 17:40",
       "after": [],
       "notes": [
@@ -476,17 +476,25 @@
         {
           "id": "cx-px-raster",
           "title": "px raster FIXMEs: facade gone, tests beside their files, Shot parse once, shape on raster",
-          "state": "running",
+          "state": "done",
           "notes": [
-            "built: raster hub gone, order tests one pinned list, parse_all, MarkLine, swing_frames",
-            "left: shape on raster materials and light (confirmed), bvh split, smear/rake sweep",
-            "left: rake spec print via art.blade Spec, compose/pose strip join; rerun kitframes"
+            "built: hub gone, pinned order, parse_all, MarkLine, swing_frames, shape on raster",
+            "left: bvh split, smear/rake sweep, rake spec print via art.blade Spec",
+            "left: compose/pose strip join; rerun kitframes and diff r_*.txt (parse_all)"
+          ]
+        },
+        {
+          "id": "cx-shape-look",
+          "title": "house.txt on the raster table: old shape ramps | raster ramps and light",
+          "state": "done",
+          "notes": [
+            "roof paint_red, wood timber, leaf moss; say right or a material per part"
           ]
         },
         {
           "id": "cx-px-canvas",
           "title": "px forms Canvas onto art.Grid; wolf rename; strips per form; film, shot, flora on Grid",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "bayer from dither, letters only at print; saber beam copy, punch drive stages, kitframes",
             "forms/werewolf.zig and its names become wolf (decided 2026-12-11); page outputs equal"
@@ -495,19 +503,29 @@
         {
           "id": "cx-px-shared",
           "title": "px shared parts: one flood fill, strip, frame, crop, median; kinks into grade",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "pair diff own file, spots via pair, structure and botany names, distance transform",
             "shadows: lint rename, named regions; one ground for grade and film"
           ]
         },
         {
-          "id": "cx-px-cmds",
-          "title": "px.zig: command groups, help in command files, tests by refAllDecls, game layouts",
+          "id": "cx-px-shadow-cells",
+          "title": "px audit's sprite regions from the game's sheet cells, not 23 hand kept tile tuples",
           "state": "ready",
           "notes": [
+            "shadows.zig sprite_regions drift as the sheet grows (FIXME there)",
+            "verified: onlooker 0,33; dummy 0,42; props 0,47 4,47 0,50 0..3,51 0,55 7,55 4,57 6,57"
+          ]
+        },
+        {
+          "id": "cx-px-cmds",
+          "title": "px.zig: command groups, help in command files, tests by refAllDecls, game layouts",
+          "state": "done",
+          "notes": [
             "tree_buds and tree_bake import the game's layout; font Style is the hud Face",
-            "the px raster structure test prints to stderr: zig build shows a failed command line"
+            "the px raster structure test prints to stderr: zig build shows a failed command line",
+            "px stdout writes at offset 0: (px a; px b) > f keeps only b; >> works"
           ]
         },
         {
@@ -515,7 +533,8 @@
           "title": "agent/tools FIXMEs outside px (~35): work.zig + work/ split, hook, gate, ctl, perf, debt",
           "state": "ready",
           "notes": [
-            "ctl --float hangs in glfwCreateWindow while a stale rpg-test window lives"
+            "ctl --float hangs in glfwCreateWindow while a stale rpg-test window lives",
+            "stdout File.writer writes at offset 0 into files: use writerStreaming (px fixed)"
           ]
         },
         {
@@ -664,6 +683,15 @@
             "art.cyborg.look.move.right grades 70 (floors.txt): pillow shading on the arm plate",
             "from the side the guard arm is a flat slab: arm lower or a darker plate ramp",
             "then rerun blender cyborg/game.py and px rasterize (agent/workfiles/art/cyborg/sheet.txt)"
+          ]
+        },
+        {
+          "id": "cyborg-strips-kits",
+          "title": "px page cyborg strips index past today's cyborg kits (ram wants 10 frames, the kit has 6)",
+          "state": "ready",
+          "notes": [
+            "kits changed since the strips (2026-12-04 mockups): refit or drop the strips",
+            "byte check harness pads kits x4: agent/scratch/pxcanvas.sh (scratch)"
           ]
         }
       ]
@@ -2280,6 +2308,19 @@
       ],
       "postponed": "only if a map edit still hurts (11 s)",
       "est": 60
+    },
+    {
+      "id": "house-shape-look",
+      "title": "px shape house.txt: a look the user likes on the raster table ramps",
+      "topic": "tools",
+      "state": "idea",
+      "at": "2026-12-12 05:00",
+      "after": [],
+      "notes": [
+        "2026-12-12: \"the house is ugly\" (raster ramps); the old look is in git history",
+        "palette only: the user's 16 colors, never others"
+      ],
+      "postponed": "outside the complexity job (the user 2026-12-12)"
     }
   ]
 }

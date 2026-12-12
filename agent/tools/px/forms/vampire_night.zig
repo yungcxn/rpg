@@ -1,8 +1,10 @@
 //! the vampire night strip with its blend frames
 
 const std = @import("std");
+const palette = @import("palette");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
+const Strip = @import("Strip.zig");
 const fx = @import("fx.zig");
 const Rig = @import("Rig.zig");
 const art = @import("art");
@@ -36,20 +38,22 @@ pub fn dusk_shows(x: f64, y: f64, night: f64) bool {
 fn eye_at(rig: Rig, frame: usize, cx: f64) [2]f64 {
     const ox: f64 = @floatFromInt(art.Grid.half_even(cx - rig.spec.center));
     const oy: f64 = @floatFromInt(art.Grid.half_even(ground - rig.spec.ground));
-    for (rig.frames[frame], 0..) |row, y| for (row, 0..) |glyph, x| {
-        if (glyph == 'o') return .{ ox + fx.float(x), oy + fx.float(y) };
+    for (rig.frames[frame], 0..) |row, y| for (row, 0..) |index, x| {
+        if (index == @backingInt(
+            palette.Color.orange,
+        )) return .{ ox + fx.float(x), oy + fx.float(y) };
     };
     return .{ cx, ground - 36 };
 }
 
 fn red_eye(c: Canvas, at: [2]f64, p: f64) void {
-    c.disc(at[0] - 0.5, at[1], 2.4, 'r', 0.2 + p * 0.25);
+    c.disc(at[0] - 0.5, at[1], 2.4, .red, 0.2 + p * 0.25);
 }
 
 fn red_eye_top(c: Canvas, at: [2]f64) void {
-    c.put(at[0], at[1], 'i');
-    c.put(at[0] - 1, at[1], 'r');
-    c.put(at[0] + 1, at[1] - 1, 'r');
+    c.put(at[0], at[1], .pink);
+    c.put(at[0] - 1, at[1], .red);
+    c.put(at[0] + 1, at[1] - 1, .red);
 }
 
 fn rig_of(env: Env, look: Look, part: []const u8) !Rig {
@@ -57,12 +61,12 @@ fn rig_of(env: Env, look: Look, part: []const u8) !Rig {
     return env.rig(name, Env.vampire_spec);
 }
 
-const Cloud = [3]u8;
+const Cloud = [3]palette.Color;
 
-fn cloud_glyphs(look: Look) Cloud {
+fn cloud_colors(look: Look) Cloud {
     return switch (look) {
-        .cold => .{ 'n', 'k', 'k' },
-        .dusk => .{ 'p', 'k', 'n' },
+        .cold => .{ .navy, .ink, .ink },
+        .dusk => .{ .purple, .ink, .navy },
     };
 }
 
@@ -80,10 +84,10 @@ fn dark_cloud(c: Canvas, cx: f64, cy: f64, w: f64, h: f64, keep: f64, i: usize, 
             var e = ex * ex + ey * ey;
             e += 0.18 * @sin(xf * 0.9 + fx.float(i)) * @cos(yf * 1.3 + fx.float(i) * 2);
             if (e > 1) continue;
-            const glyph: u8 = if (e < 0.3) g[0] else if (e < 0.7) g[1] else g[2];
+            const color = if (e < 0.3) g[0] else if (e < 0.7) g[1] else g[2];
             if (e > 0.6 and !Canvas.keep_at(xf, yf, 0.8 - 0.3 * e)) continue;
             if (keep < 1.0 and !Canvas.keep_at(xf + 1, yf + 2, keep)) continue;
-            c.put(xf, yf, glyph);
+            c.put(xf, yf, color);
         }
     }
 }
@@ -93,15 +97,15 @@ fn ribbon(c: Canvas, x0: f64, x1: f64, y: f64, phase: f64, thick: f64) void {
     for (0..n) |k| {
         const t = fx.float(k) / fx.float(n - 1);
         const yy = y + @sin(t * 9 + phase) * 2.2;
-        c.disc(lerp(x0, x1, t), yy, 0.8 + (1 - @abs(t - 0.5) * 2) * thick, 'r', 1.0);
+        c.disc(lerp(x0, x1, t), yy, 0.8 + (1 - @abs(t - 0.5) * 2) * thick, .red, 1.0);
     }
 }
 
 fn eyes_pair(c: Canvas, x: f64, y: f64) void {
-    c.disc(x, y, 1.3, 'r', 1.0);
-    c.disc(x + 4, y, 1.3, 'r', 1.0);
-    c.put(x, y, 'W');
-    c.put(x + 4, y, 'W');
+    c.disc(x, y, 1.3, .red, 1.0);
+    c.disc(x + 4, y, 1.3, .red, 1.0);
+    c.put(x, y, .snow);
+    c.put(x + 4, y, .snow);
 }
 
 const Step = struct { body_x: ?f64, keep: f64, cloud: ?[4]f64 };
@@ -119,7 +123,7 @@ const mist_plan = [_]Step{
 pub fn look_strip(env: Env, look: Look) ![]Canvas {
     const idle = try rig_of(env, look, "idle");
     const mist = try rig_of(env, look, "mist");
-    const glyphs = cloud_glyphs(look);
+    const colors = cloud_colors(look);
     const out = try env.arena.alloc(Canvas, frames);
     for (out[0..4], 0..) |*c, i| {
         c.* = try env.canvas(7);
@@ -148,11 +152,17 @@ pub fn look_strip(env: Env, look: Look) ![]Canvas {
         const len = cloud[1] * 2.0;
         const rx = cloud[1] * 1.5;
         const ry = @max(2.5, cloud[2] * 0.55);
-        dark_cloud(c.*, cx, ground - 4, rx, ry, cloud[3], i + 5, glyphs);
+        dark_cloud(c.*, cx, ground - 4, rx, ry, cloud[3], i + 5, colors);
         if (cloud[1] > 9) {
             ribbon(c.*, cx - len * 1.2, cx + len * 0.9, ground - 8, fx.float(i) * 1.3, 0.5);
             eyes_pair(c.*, cx + cloud[1] * 0.7, ground - 6);
-            c.line(cx - len * 1.2 - 8, ground - 8, cx - len * 1.2 + 2, ground - 8, "ri");
+            c.line(
+                cx - len * 1.2 - 8,
+                ground - 8,
+                cx - len * 1.2 + 2,
+                ground - 8,
+                &.{ .red, .pink },
+            );
         }
         if (i >= 3 and i <= 5) try c.dummy(env.arena, 50, dummy_top, .{});
     }
@@ -224,3 +234,34 @@ test "the dither runs the same across the whole canvas, 4 px blocks" {
         );
     };
 }
+
+fn look_of(comptime look: Look) Strip {
+    const make = struct {
+        fn make(env: Env) anyerror![]Canvas {
+            return look_strip(env, look);
+        }
+    }.make;
+    const name = "vampire_" ++ @tagName(look);
+    return .{ .name = name, .frames = frames, .make = make, .w = width, .h = height };
+}
+
+fn blend_of(comptime percent: usize, comptime from: usize) Strip {
+    const make = struct {
+        fn make(env: Env) anyerror![]Canvas {
+            return blend(env, @as(f64, percent) / 100.0, from);
+        }
+    }.make;
+    return .{
+        .name = std.fmt.comptimePrint("vampire_blend_{d}", .{percent}),
+        .frames = blend_frames,
+        .make = make,
+        .w = blend_width,
+        .h = height,
+    };
+}
+
+pub const strips = [_]Strip{
+    look_of(.cold),    look_of(.dusk),
+    blend_of(0, 0),    blend_of(50, 14),
+    blend_of(100, 24),
+};

@@ -33,7 +33,7 @@ facts of this sheet:
   rolls are the mirrored right roll (flip bit), so side art must be symmetric enough.
 - Catalog of what is used where: the files of src/game/art/ (a file per actor, props, hud,
   ground); new art is live once a file names it (art/test_catalog.zig checks each frame).
-- No painted ground shadows: the sun and lights throw them. px lint reports baked ones,
+- No painted ground shadows: the sun and lights throw them. px audit reports baked ones,
   px unshadow clears them, a px test guards the sprite regions (sprite_regions).
 - Thin art (grass blades, small items) gets flat normal overrides in assets/normals.png,
   computed bevels make 1 px blades shade navy.

@@ -3,6 +3,7 @@
 const std = @import("std");
 const palette = @import("palette");
 const Ctx = @import("Ctx.zig");
+const Command = @import("Command.zig");
 const art = @import("art");
 
 pub fn turn_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
@@ -26,7 +27,7 @@ pub fn outline_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8
     if (words.len < 1) return error.Usage;
     const grid = try ctx.grid_file(words[0]);
     const selective = words.len > 1 and std.mem.eql(u8, words[1], "selective");
-    try art.Grid.print(out, try outline(ctx.arena, grid, selective));
+    try art.Grid.print(out, try outline(ctx.arena, grid, .ink, selective));
 }
 
 fn scale2x(gpa: std.mem.Allocator, grid: art.Grid) !art.Grid {
@@ -91,7 +92,14 @@ pub fn rotate(
 
 const ink = 1;
 
-pub fn outline(gpa: std.mem.Allocator, grid: art.Grid, selective: bool) !art.Grid {
+/// a 4 way rim around every drawn px in `rim`; selective: the lit side (right, below) in its
+/// colour's darker step instead
+pub fn outline(
+    gpa: std.mem.Allocator,
+    grid: art.Grid,
+    rim: palette.Color,
+    selective: bool,
+) !art.Grid {
     const out = try gpa.dupe(u8, grid.px);
     for (0..grid.h) |y| for (0..grid.w) |x| {
         if (grid.px[y * grid.w + x] != 0) continue;
@@ -105,7 +113,7 @@ pub fn outline(gpa: std.mem.Allocator, grid: art.Grid, selective: bool) !art.Gri
         out[y * grid.w + x] = if (selective and on_lit_side)
             @backingInt(palette.ramps[lit].down)
         else
-            ink;
+            @backingInt(rim);
     };
     return .{ .w = grid.w, .h = grid.h, .px = out };
 }
@@ -146,11 +154,32 @@ test "outline wraps the art, selective lightens the lit side" {
         0, 0, 0,
     };
     const g: art.Grid = .{ .w = 3, .h = 3, .px = &px };
-    const hard = try outline(gpa, g, false);
+    const hard = try outline(gpa, g, .ink, false);
     defer gpa.free(hard.px);
     try std.testing.expectEqualSlices(u8, &.{ 0, 1, 0, 1, 9, 1, 0, 1, 0 }, hard.px);
-    const soft = try outline(gpa, g, true);
+    const soft = try outline(gpa, g, .ink, true);
     defer gpa.free(soft.px);
     try std.testing.expectEqual(@backingInt(palette.ramps[9].down), soft.px[1]);
     try std.testing.expectEqual(@as(u8, 1), soft.px[5]);
 }
+
+pub const commands = [_]Command{
+    .{
+        .name = "turn",
+        .args = "<grid> <r90|r180|r270|flip>",
+        .help = "print the grid turned clockwise or mirrored",
+        .run = turn_command,
+    },
+    .{
+        .name = "rot",
+        .args = "<grid> <deg> [px py]",
+        .help = "rotsprite turn clockwise around a pivot (center)",
+        .run = rot_command,
+    },
+    .{
+        .name = "outline",
+        .args = "<grid> [selective]",
+        .help = "1 px outline on the clear pixels around the art",
+        .run = outline_command,
+    },
+};

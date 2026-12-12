@@ -1,8 +1,10 @@
 //! Wren form's strip frames
 
 const std = @import("std");
+const palette = @import("palette");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
+const Strip = @import("Strip.zig");
 const Rig = @import("Rig.zig");
 const fx = @import("fx.zig");
 const slash = @import("slash.zig");
@@ -36,12 +38,12 @@ const Level = struct {
     dash: f64,
     dash_frames: usize,
     ease: Ease,
-    bands: []const u8,
-    lance: []const u8,
+    bands: []const palette.Color,
+    lance: []const palette.Color,
     tip_round: usize,
-    ghosts: []const u8,
-    glow: ?u8,
-    outline: u8,
+    ghosts: []const palette.Color,
+    glow: ?palette.Color,
+    outline: palette.Color,
     thick: f64,
 };
 
@@ -54,12 +56,12 @@ const levels = [3]Level{
         .dash = 14,
         .dash_frames = 4,
         .ease = .cubic,
-        .bands = "Wyb",
-        .lance = "byW",
+        .bands = &.{ .snow, .sky, .blue },
+        .lance = &.{ .blue, .sky, .snow },
         .tip_round = 1,
-        .ghosts = "yb",
+        .ghosts = &.{ .sky, .blue },
         .glow = null,
-        .outline = 'b',
+        .outline = .blue,
         .thick = 3,
     },
     .{
@@ -70,12 +72,12 @@ const levels = [3]Level{
         .dash = 22,
         .dash_frames = 5,
         .ease = .quart,
-        .bands = "Wiirrw",
-        .lance = "wrriW",
+        .bands = &.{ .snow, .pink, .pink, .red, .red, .wine },
+        .lance = &.{ .wine, .red, .red, .pink, .snow },
         .tip_round = 1,
-        .ghosts = "irw",
+        .ghosts = &.{ .pink, .red, .wine },
         .glow = null,
-        .outline = 'w',
+        .outline = .wine,
         .thick = 8,
     },
     .{
@@ -86,12 +88,12 @@ const levels = [3]Level{
         .dash = 32,
         .dash_frames = 6,
         .ease = .expo,
-        .bands = "Wllllnn",
-        .lance = "nlllWW",
+        .bands = &.{ .snow, .lime, .lime, .lime, .lime, .navy, .navy },
+        .lance = &.{ .navy, .lime, .lime, .lime, .snow, .snow },
         .tip_round = 2,
-        .ghosts = "Wllnn",
-        .glow = 'l',
-        .outline = 'n',
+        .ghosts = &.{ .snow, .lime, .lime, .navy, .navy },
+        .glow = .lime,
+        .outline = .navy,
         .thick = 14,
     },
 };
@@ -194,18 +196,17 @@ fn tip_of(hand: [2]f64, deg: f64, length: f64) [2]f64 {
     return .{ hand[0] + @cos(deg * rad) * length, hand[1] + @sin(deg * rad) * length };
 }
 
-// FIXME: draws into a palette index Grid the size of the whole canvas, then copies every px
-// into the letter Canvas: the two canvas kinds force a full copy per beam (one Grid lib)
+// the beam drawn alone first: its glow rings only the beam's own outline px, and nothing shows
+// below the floor
 fn beam(env: Env, cv: Canvas, lv: Level, hand: [2]f64, deg: f64, len: usize) !void {
-    const px = try env.arena.alloc(u8, cv.w * cv.h);
-    @memset(px, 0);
-    const grid: art.Grid = .{ .w = cv.w, .h = cv.h, .px = px };
+    const grid = try art.Grid.init(env.arena, cv.w, cv.h);
+    const px = grid.px;
     art.saber.blade(grid, .{ .hand = hand, .deg = deg, .len = len, .style = lv.style });
     for (0..cv.h) |y| for (0..cv.w) |x| {
         const v = px[y * cv.w + x];
         if (fx.float(y) > floor) continue;
         if (v != 0) {
-            cv.put_raw(fx.float(x), fx.float(y), art.Grid.glyphs[v]);
+            cv.put_raw(fx.float(x), fx.float(y), v);
             continue;
         }
         const g = lv.glow orelse continue;
@@ -216,9 +217,9 @@ fn beam(env: Env, cv: Canvas, lv: Level, hand: [2]f64, deg: f64, len: usize) !vo
             const ny = @as(i64, @intCast(y)) + o[1];
             if (nx < 0 or ny < 0 or nx >= cv.w or ny >= cv.h) continue;
             const n = px[@as(usize, @intCast(ny)) * cv.w + @as(usize, @intCast(nx))];
-            if (art.Grid.glyphs[n] == lv.outline) near = true;
+            if (n == @backingInt(lv.outline)) near = true;
         }
-        if (near) cv.put_raw(fx.float(x), fx.float(y), g);
+        if (near) cv.put_raw(fx.float(x), fx.float(y), @backingInt(g));
     };
 }
 
@@ -226,25 +227,32 @@ fn spark(cv: Canvas, li: usize, k: usize, x: f64, y: f64) void {
     const kf = fx.float(k);
     switch (li) {
         0 => switch (k) {
-            0 => fx.star(cv, x, y, 3, 3, "Wy"),
+            0 => fx.star(cv, x, y, 3, 3, &.{ .snow, .sky }),
             1, 2 => for (0..4) |q| {
                 const a = fx.float(q) * tau / 4 + 0.785;
-                cv.put(x + @cos(a) * (2 + kf), y + @sin(a) * (2 + kf), if (k == 1) 'y' else 'b');
+                cv.put(x + @cos(a) * (2 + kf), y + @sin(a) * (2 + kf), if (k == 1) .sky else .blue);
             },
             else => {},
         },
         1 => {
             switch (k) {
                 0 => {
-                    cv.line(x - 4, y - 4, x + 4, y + 4, "W");
-                    cv.line(x - 4, y + 4, x + 4, y - 4, "W");
-                    cv.disc(x, y, 1.5, 'W', 1.0);
+                    cv.line(x - 4, y - 4, x + 4, y + 4, &.{.snow});
+                    cv.line(x - 4, y + 4, x + 4, y - 4, &.{.snow});
+                    cv.disc(x, y, 1.5, .snow, 1.0);
                 },
                 1 => {
-                    fx.loop(cv, x, y, 3.5, 3.5, 'i', 0, 0);
-                    for (0..4) |q| fx.ray(cv, x, y, fx.float(q) * tau / 4 + 0.785, 6, "Wi");
+                    fx.loop(cv, x, y, 3.5, 3.5, .pink, 0, 0);
+                    for (0..4) |q| fx.ray(
+                        cv,
+                        x,
+                        y,
+                        fx.float(q) * tau / 4 + 0.785,
+                        6,
+                        &.{ .snow, .pink },
+                    );
                 },
-                2, 3 => fx.loop(cv, x, y, 3 + kf, 3 + kf, 'r', 4, kf),
+                2, 3 => fx.loop(cv, x, y, 3 + kf, 3 + kf, .red, 4, kf),
                 else => {},
             }
             if (k >= 1 and k < 7) for (0..6) |e| {
@@ -252,20 +260,27 @@ fn spark(cv: Canvas, li: usize, k: usize, x: f64, y: f64) void {
                 const v = 1.6 + fx.noise(21, e);
                 const ex = x + @cos(a) * v * kf;
                 const ey = y + @sin(a) * v * kf + 0.3 * kf * kf;
-                if (ey < floor) cv.put(ex, ey, if (k < 4) 'i' else 'r');
+                if (ey < floor) cv.put(ex, ey, if (k < 4) .pink else .red);
             };
         },
         else => {
             switch (k) {
                 0 => {
-                    cv.disc(x, y, 3, 'W', 1.0);
-                    for (0..8) |q| fx.ray(cv, x, y, fx.float(q) * tau / 8 + 0.2, 10, "WWl");
+                    cv.disc(x, y, 3, .snow, 1.0);
+                    for (0..8) |q| fx.ray(
+                        cv,
+                        x,
+                        y,
+                        fx.float(q) * tau / 8 + 0.2,
+                        10,
+                        &.{ .snow, .snow, .lime },
+                    );
                 },
                 1 => {
-                    fx.loop(cv, x, y, 6, 6, 'W', 0, 0);
-                    fx.loop(cv, x, y, 5, 5, 'l', 0, 0);
-                    cv.line(x - 7, y, x + 7, y, "W");
-                    cv.line(x, y - 7, x, y + 7, "W");
+                    fx.loop(cv, x, y, 6, 6, .snow, 0, 0);
+                    fx.loop(cv, x, y, 5, 5, .lime, 0, 0);
+                    cv.line(x - 7, y, x + 7, y, &.{.snow});
+                    cv.line(x, y - 7, x, y + 7, &.{.snow});
                 },
                 2, 3, 4 => fx.loop(
                     cv,
@@ -273,7 +288,7 @@ fn spark(cv: Canvas, li: usize, k: usize, x: f64, y: f64) void {
                     y,
                     6 + kf * 2,
                     6 + kf * 2,
-                    if (k < 3) 'W' else 'l',
+                    if (k < 3) .snow else .lime,
                     6,
                     kf,
                 ),
@@ -285,8 +300,8 @@ fn spark(cv: Canvas, li: usize, k: usize, x: f64, y: f64) void {
                 const ex = x + @cos(a) * d;
                 const ey = y + @sin(a) * d * 0.8 + 0.18 * kf * kf;
                 if (ey >= floor) continue;
-                cv.put(ex, ey, if (e % 2 == 0) 'W' else 'l');
-                if (k < 6) cv.put(ex + 1, ey, 'l');
+                cv.put(ex, ey, if (e % 2 == 0) .snow else .lime);
+                if (k < 6) cv.put(ex + 1, ey, .lime);
             };
         },
     }
@@ -294,7 +309,7 @@ fn spark(cv: Canvas, li: usize, k: usize, x: f64, y: f64) void {
 
 fn cut_mark(cv: Canvas, k: usize, x: f64, y: f64) void {
     if (k > 8) return;
-    const g: []const u8 = if (k < 3) "W" else if (k < 6) "l" else "n";
+    const g: []const palette.Color = if (k < 3) &.{.snow} else if (k < 6) &.{.lime} else &.{.navy};
     cv.line(x - 5, y - 4, x + 5, y + 3, g);
 }
 
@@ -319,14 +334,14 @@ fn chop_smear(cv: Canvas, lv: Level, li: usize, sw: Swing, age: usize) void {
     var s = base;
     s.breaks = if (li == 0) @as(usize, @min(age, 1)) else 1;
     s.feather = if (li == 0) 0 else 4 - li;
-    if (li == 0) s.bands = if (age == 0) "Wyb" else "yb";
+    if (li == 0) s.bands = if (age == 0) &.{ .snow, .sky, .blue } else &.{ .sky, .blue };
     slash.sweep(cv, s);
     if (li >= 1) {
         var inner = base;
         inner.r0 = base.r0 - 5;
         inner.r1 = base.r1 - lv.thick - 2;
         inner.thick = 1.5;
-        inner.bands = if (li == 1) "i" else "W";
+        inner.bands = if (li == 1) &.{.pink} else &.{.snow};
         inner.eat = @min(0.95, base.eat + 0.3);
         slash.sweep(cv, inner);
     }
@@ -335,7 +350,7 @@ fn chop_smear(cv: Canvas, lv: Level, li: usize, sw: Swing, age: usize) void {
         line2.r0 = base.r0 - 2;
         line2.r1 = base.r1 - 4;
         line2.thick = 1;
-        line2.bands = "W";
+        line2.bands = &.{.snow};
         line2.eat = @min(0.95, base.eat + 0.15);
         slash.sweep(cv, line2);
         for ([2]f64{ 0.38, 0.66 }, 0..) |t, q| {
@@ -348,12 +363,12 @@ fn chop_smear(cv: Canvas, lv: Level, li: usize, sw: Swing, age: usize) void {
                 deg,
                 6,
                 sw.r * (0.75 + t * 0.2),
-                if (q == 0) 'n' else 'l',
+                if (q == 0) .navy else .lime,
                 floor,
             );
         }
     }
-    slash.speed_lines(cv, base, li * 2 + 1, if (li == 0) 'y' else 'W');
+    slash.speed_lines(cv, base, li * 2 + 1, if (li == 0) .sky else .snow);
 }
 
 const Layer = enum { behind, front };
@@ -475,8 +490,8 @@ pub fn level(env: Env, lv_n: usize, move: Move) ![]Canvas {
 fn ignite(cv: Canvas, li: usize, i: usize, hand: [2]f64, deg: f64) void {
     const at = tip_of(hand, deg, 4);
     switch (li) {
-        0 => cv.put(at[0], at[1], 'W'),
-        1 => fx.star(cv, at[0], at[1], 3 - fx.float(i), 3 - fx.float(i), "Wi"),
+        0 => cv.put(at[0], at[1], .snow),
+        1 => fx.star(cv, at[0], at[1], 3 - fx.float(i), 3 - fx.float(i), &.{ .snow, .pink }),
         else => {
             fx.loop(
                 cv,
@@ -484,11 +499,11 @@ fn ignite(cv: Canvas, li: usize, i: usize, hand: [2]f64, deg: f64) void {
                 at[1],
                 3 + fx.float(i) * 2,
                 3 + fx.float(i) * 2,
-                if (i < 2) 'W' else 'l',
+                if (i < 2) .snow else .lime,
                 0,
                 0,
             );
-            fx.star(cv, at[0], at[1], 4, 4, "Wl");
+            fx.star(cv, at[0], at[1], 4, 4, &.{ .snow, .lime });
         },
     }
 }
@@ -513,3 +528,18 @@ test "the strip: ignite, a hit stop as long as the level, the beam off at the lo
         try std.testing.expectEqual(lv.dash, plan[frames - 1].dash);
     }
 }
+
+fn strip(comptime lv: usize, comptime move: Move) Strip {
+    const make = struct {
+        fn make(env: Env) anyerror![]Canvas {
+            return level(env, lv, move);
+        }
+    }.make;
+    const name = std.fmt.comptimePrint("saber_{d}_{t}", .{ lv, move });
+    return .{ .name = name, .frames = frames, .make = make, .w = width };
+}
+
+pub const strips = [_]Strip{
+    strip(1, .chop),   strip(2, .chop),   strip(3, .chop),
+    strip(1, .thrust), strip(2, .thrust), strip(3, .thrust),
+};

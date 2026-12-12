@@ -3,14 +3,40 @@
 const std = @import("std");
 const botany = @import("raster/botany.zig");
 const Ctx = @import("Ctx.zig");
+const Command = @import("Command.zig");
 const art = @import("art");
 const image = @import("image");
 
-// FIXME: raster/structure.zig is also "structure" with its own islands (on the render's parts,
-// this one on final px): two files and two islands fns of one name in two folders; one
-// structure module with both inputs, or names that say which (final px vs render parts); the
-// flood fill is churn.zig blobs and grade.zig clusters again
+// islands and botany on final px (a png region); raster/faults.zig checks a render's parts
 pub const Island = struct { box: [4]usize, px: usize };
+
+const outside = 1;
+const drawn = 2;
+const seen = 3;
+
+// a background px reached from the border (the outside)
+const Ground = struct {
+    px: []const u8,
+    state: []u8,
+    background: u16,
+
+    pub fn joins(self: Ground, at: usize) bool {
+        if (self.state[at] != 0 or self.background >> @intCast(self.px[at]) & 1 == 0) return false;
+        self.state[at] = outside;
+        return true;
+    }
+};
+
+// a drawn px not yet in an island
+const Body = struct {
+    state: []u8,
+
+    pub fn joins(self: Body, at: usize) bool {
+        if (self.state[at] != drawn) return false;
+        self.state[at] = seen;
+        return true;
+    }
+};
 
 pub fn islands(
     gpa: std.mem.Allocator,
@@ -19,62 +45,28 @@ pub fn islands(
     h: usize,
     background: u16,
 ) ![]Island {
-    const outside = 1;
-    const drawn = 2;
-    const seen = 3;
     const state = try gpa.alloc(u8, w * h);
     defer gpa.free(state);
     @memset(state, 0);
     var queue: std.ArrayList(usize) = .empty;
     defer queue.deinit(gpa);
+    const ground: Ground = .{ .px = px, .state = state, .background = background };
     for (0..h) |y| for (0..w) |x| {
         if (x != 0 and y != 0 and x + 1 != w and y + 1 != h) continue;
-        const at = y * w + x;
-        if (background >> @intCast(px[at]) & 1 == 0 or state[at] != 0) continue;
-        state[at] = outside;
-        try queue.append(gpa, at);
+        if (ground.joins(y * w + x)) try queue.append(gpa, y * w + x);
     };
-    var head: usize = 0;
-    while (head < queue.items.len) : (head += 1) {
-        const at = queue.items[head];
-        const x = at % w;
-        const y = at / w;
-        const steps = [_][2]isize{ .{ -1, 0 }, .{ 1, 0 }, .{ 0, -1 }, .{ 0, 1 } };
-        for (steps) |step| {
-            const nx = @as(isize, @intCast(x)) + step[0];
-            const ny = @as(isize, @intCast(y)) + step[1];
-            if (nx < 0 or ny < 0 or nx >= w or ny >= h) continue;
-            const near = @as(usize, @intCast(ny)) * w + @as(usize, @intCast(nx));
-            if (state[near] != 0 or background >> @intCast(px[near]) & 1 == 0) continue;
-            state[near] = outside;
-            try queue.append(gpa, near);
-        }
-    }
+    _ = try art.flood.spread(gpa, &queue, w, h, .four, ground);
     for (state) |*s| {
         if (s.* == 0) s.* = drawn;
     }
 
     var found: std.ArrayList(Island) = .empty;
+    const body: Body = .{ .state = state };
     for (0..w * h) |start| {
-        if (state[start] != drawn) continue;
-        state[start] = seen;
+        if (!body.joins(start)) continue;
         queue.clearRetainingCapacity();
         try queue.append(gpa, start);
-        var box: [4]usize = .{ w, h, 0, 0 };
-        head = 0;
-        while (head < queue.items.len) : (head += 1) {
-            const at = queue.items[head];
-            const x = at % w;
-            const y = at / w;
-            box = .{ @min(box[0], x), @min(box[1], y), @max(box[2], x), @max(box[3], y) };
-            for (0..3) |dy| for (0..3) |dx| {
-                if (x + dx < 1 or y + dy < 1 or x + dx > w or y + dy > h) continue;
-                const near = (y + dy - 1) * w + x + dx - 1;
-                if (state[near] != drawn) continue;
-                state[near] = seen;
-                try queue.append(gpa, near);
-            };
-        }
+        const box = try art.flood.spread(gpa, &queue, w, h, .eight, body);
         try found.append(gpa, .{ .box = box, .px = queue.items.len });
     }
     if (found.items.len < 2) {
@@ -160,53 +152,33 @@ fn sky_specks_are_other(gpa: std.mem.Allocator, classes: []botany.Class, w: usiz
     @memset(open, false);
     var queue: std.ArrayList(usize) = .empty;
     defer queue.deinit(gpa);
+    const sky: Sky = .{ .classes = classes, .open = open };
     for (0..h) |y| for (0..w) |x| {
         if (x != 0 and y != 0 and x + 1 != w and y + 1 != h) continue;
-        if (classes[y * w + x] != .sky) continue;
-        open[y * w + x] = true;
-        try queue.append(gpa, y * w + x);
+        if (sky.joins(y * w + x)) try queue.append(gpa, y * w + x);
     };
-    var head: usize = 0;
-    while (head < queue.items.len) : (head += 1) {
-        const at = queue.items[head];
-        const x = at % w;
-        const y = at / w;
-        const near = [_]?usize{
-            if (x > 0) at - 1 else null, if (x + 1 < w) at + 1 else null,
-            if (y > 0) at - w else null, if (y + 1 < h) at + w else null,
-        };
-        for (near) |maybe| {
-            const n = maybe orelse continue;
-            if (open[n] or classes[n] != .sky) continue;
-            open[n] = true;
-            try queue.append(gpa, n);
-        }
-    }
+    _ = try art.flood.spread(gpa, &queue, w, h, .four, sky);
     for (0..w * h) |start| {
-        if (open[start] or classes[start] != .sky) continue;
-        open[start] = true;
+        if (!sky.joins(start)) continue;
         queue.clearRetainingCapacity();
         try queue.append(gpa, start);
-        head = 0;
-        while (head < queue.items.len) : (head += 1) {
-            const at = queue.items[head];
-            const x = at % w;
-            const y = at / w;
-            const near = [_]?usize{
-                if (x > 0) at - 1 else null, if (x + 1 < w) at + 1 else null,
-                if (y > 0) at - w else null, if (y + 1 < h) at + w else null,
-            };
-            for (near) |maybe| {
-                const n = maybe orelse continue;
-                if (open[n] or classes[n] != .sky) continue;
-                open[n] = true;
-                try queue.append(gpa, n);
-            }
-        }
+        _ = try art.flood.spread(gpa, &queue, w, h, .four, sky);
         if (queue.items.len >= max_speck) continue;
         for (queue.items) |at| classes[at] = .other;
     }
 }
+
+// a sky px not yet reached
+const Sky = struct {
+    classes: []const botany.Class,
+    open: []bool,
+
+    pub fn joins(self: Sky, at: usize) bool {
+        if (self.open[at] or self.classes[at] != .sky) return false;
+        self.open[at] = true;
+        return true;
+    }
+};
 
 test "structure: a body with a hole is whole, a detached blob is an island" {
     const gpa = std.testing.allocator;
@@ -242,3 +214,12 @@ test "structure: sky specks inside a part are not sky, a hole of sky is" {
     try std.testing.expectEqual(botany.Class.sky, classes[5 * w + 5]);
     try std.testing.expectEqual(botany.Class.sky, classes[0]);
 }
+
+pub const commands = [_]Command{
+    .{
+        .name = "structure",
+        .args = "<png> <x y w h> <background colors> [wood c..] [leaf c..] [edge c..]",
+        .help = "islands in a final image region; with wood colors: holes, poles, blunt tips",
+        .run = command,
+    },
+};

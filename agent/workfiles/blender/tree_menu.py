@@ -1097,7 +1097,7 @@ def cyborg():
         tube(f"cyb_main_cable{k}", ctrl, 1.9, 1.6, "cable", bark=0, segs=8)
 
 
-def werewolf():
+def wolf():
     ctrl = [M(452, 494, -12), M(392, 476, -16), M(330, 462, -20), M(272, 452, -22)]
     out = exit_s(spline(ctrl))
     pts = tube("bough_wolf", ctrl, 26, 11, "bark", seed=130, flare=0.3, sink=4, power=0.7,
@@ -1134,8 +1134,8 @@ def werewolf():
                  seed=140 + len(name), taper=(10, 1.0))
         L = length(p)
         first, second = ((f"{name}_2", f"{name}_3") if name != "claws" else ("claws_1", "claws_2"))
-        node(first, "werewolf", p, 32)
-        node(second, "werewolf", p, L - 3, prev=first)
+        node(first, "wolf", p, 32)
+        node(second, "wolf", p, L - 3, prev=first)
         for k in range(int((L - 10) / 7)):
             sk = 8 + k * 7
             q, t = at_s(p, sk)
@@ -1197,7 +1197,7 @@ def build():
     blade()
     starts = body_signal_hands()
     cyborg()
-    werewolf()
+    wolf()
     vampire()
     crown(starts)
     emit_foliage()

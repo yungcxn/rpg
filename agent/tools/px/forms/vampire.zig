@@ -2,6 +2,7 @@
 
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
+const Strip = @import("Strip.zig");
 const fx = @import("fx.zig");
 
 const dummy_top = Canvas.ground_y - 11;
@@ -31,7 +32,7 @@ pub fn shadow_step(env: Env) ![]Canvas {
             2 => c.mist(ax, Canvas.ground_y - 3, 7, 3, 0.55, 2),
             3 => {
                 c.mist(bx, Canvas.ground_y - 3, 6, 3, 0.7, 3);
-                for (0..7) |k| c.put(ax + 12 + fx.float(k) * 6, Canvas.ground_y - 1, 'n');
+                for (0..7) |k| c.put(ax + 12 + fx.float(k) * 6, Canvas.ground_y - 1, .navy);
             },
             4 => {
                 try left.put(env.arena, c.*, 4, bx, Canvas.ground_y, .{ .keep = 0.5 });
@@ -89,11 +90,11 @@ pub fn latch(env: Env) ![]Canvas {
             }
         }
         if (i == 5) {
-            c.line(96, dy0 + 5, 112, dy0 + 5, "oWo");
-            c.line(104, dy0 + 5, 112, dy0 + 5, "sWs");
+            c.line(96, dy0 + 5, 112, dy0 + 5, &.{ .orange, .snow, .orange });
+            c.line(104, dy0 + 5, 112, dy0 + 5, &.{ .sand, .snow, .sand });
         }
         if (i == 6) {
-            c.line(dx0 + 12, dy0 + 5, dx0 + 22, dy0 + 5, "oWo");
+            c.line(dx0 + 12, dy0 + 5, dx0 + 22, dy0 + 5, &.{ .orange, .snow, .orange });
             c.spark(dx0 + 13, dy0 + 5, 3);
         }
         if (i == 7 or i == 8) c.spark(neck.x + 2, neck.y + 4, if (i == 8) 2 else 1);
@@ -123,12 +124,12 @@ pub fn heal(env: Env) ![]Canvas {
                     Canvas.ground_y - 13 + fx.float(k),
                     59 + step,
                     Canvas.ground_y - 2 + fx.float(k),
-                    "rr",
+                    &.{ .red, .red },
                 );
             }
             c.spark(52, Canvas.ground_y - 7, 3);
             for (0..6) |k| {
-                c.put(48 + fx.float(k * 2 % 7), Canvas.ground_y - 15 + fx.float(k * 5 % 9), 'r');
+                c.put(48 + fx.float(k * 2 % 7), Canvas.ground_y - 15 + fx.float(k * 5 % 9), .red);
             }
         }
         if (in_range(i, 4, 6)) {
@@ -137,12 +138,18 @@ pub fn heal(env: Env) ![]Canvas {
         }
         if (i == 6) {
             c.spark(chest[0], chest[1], 2);
-            c.ring(chest[0], chest[1], 6, 'i', 0.7);
+            c.ring(chest[0], chest[1], 6, .pink, 0.7);
         }
         if (i == 7) {
-            c.put(chest[0], chest[1], 'i');
-            c.put(chest[0] + 3, chest[1] - 4, 'W');
+            c.put(chest[0], chest[1], .pink);
+            c.put(chest[0] + 3, chest[1] - 4, .snow);
         }
     }
     return out;
 }
+
+pub const strips = [_]Strip{
+    .{ .name = "shadow", .frames = 8, .make = shadow_step },
+    .{ .name = "latch", .frames = 10, .make = latch },
+    .{ .name = "heal", .frames = 10, .make = heal },
+};

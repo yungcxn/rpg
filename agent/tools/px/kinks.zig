@@ -1,11 +1,11 @@
 //! px kinks: outline kinks (notches, spurs, one px steps) and orphan ink specks per frame
-// FIXME: a second grader beside tools/art/grade.zig: its specks, steps and luma measure what
-// grade's specks, jaggies and luma table measure, on rgba strips instead of grids: one grader
-// with both inputs, one set of names for the same faults
+// on any rgba strip (references too), where tools/art/grade.zig grades palette grids: its own
+// luma, and its specks are lone dark px inside a body (grade's are clusters of 1 or 2 px)
 
 const std = @import("std");
 const png = @import("png");
 const Ctx = @import("Ctx.zig");
+const Command = @import("Command.zig");
 const shell = @import("../shell.zig");
 const image = @import("image");
 const art = @import("art");
@@ -226,3 +226,15 @@ test "an edge that moves one px out and back is a step" {
 fn one(gpa: std.mem.Allocator, strip: png.Rgba, cw: usize, ch: usize) !Frame {
     return frame(gpa, try ground_of(gpa, strip, cw), strip, 0, cw, ch);
 }
+
+pub const commands = [_]Command{
+    .{
+        .name = "kinks",
+        .args = "<strip.png> <cw>x<ch> [max specks]",
+        .help =
+        \\per frame: notches (1 px nubs and pits of the silhouette), steps (an edge out one px and
+        \\straight back), specks (single ink px inside a body: noise); exit 1 over max specks (0)
+        ,
+        .run = command,
+    },
+};

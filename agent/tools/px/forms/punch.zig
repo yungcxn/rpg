@@ -1,8 +1,11 @@
 //! the punch form's strip frames
 
 const std = @import("std");
+const palette = @import("palette");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
+const Strip = @import("Strip.zig");
+const Rig = @import("Rig.zig");
 const fx = @import("fx.zig");
 const cannon = @import("cannon.zig");
 const charge = @import("cannon/charge.zig");
@@ -11,7 +14,7 @@ pub const width = 180;
 const lunge = [5]f64{ 10, 18, 28, 40, 54 };
 const lunge_len = [5]usize{ 2, 3, 4, 5, 6 };
 
-const clod = [_][]const u8{
+const clod = Canvas.rows(&.{
     "...kkkkk...",
     "..kussouk..",
     ".kuoosoouk.",
@@ -20,9 +23,9 @@ const clod = [_][]const u8{
     "kwuuuuuwwwk",
     ".kwwuuwwwk.",
     "..kkkkkkk..",
-};
+});
 
-const stone = [_][]const u8{
+const stone = Canvas.rows(&.{
     "....kkkkkk.....",
     "...kbyyyybkk...",
     "..kbyWyyybbbk..",
@@ -35,9 +38,9 @@ const stone = [_][]const u8{
     "knnbbbbbbnnnnnk",
     ".knnnbbnnnnnnk.",
     "..kkkkkkkkkkk..",
-};
+});
 
-const ore = [_][]const u8{
+const ore = Canvas.rows(&.{
     "......kkkkkkk......",
     "....kknnnnnwnkk....",
     "...knnbnnnnnwwnk...",
@@ -52,9 +55,9 @@ const ore = [_][]const u8{
     "kknnnnpnnnwwwnnnnkk",
     ".kknnnnnnnnnnnnnkk.",
     "..kkkkkkkkkkkkkkk..",
-};
+});
 
-const fist_big = [_][]const u8{
+const fist_big = Canvas.rows(&.{
     "....nnnnnnnnn...",
     "...nyWWbyWWbWn..",
     "..nyyWWbyWWbWWn.",
@@ -67,13 +70,13 @@ const fist_big = [_][]const u8{
     ".nyyWWWWyyn.....",
     "..nbbbbbbn......",
     "...nnnnnn.......",
-};
+});
 
 fn tier_rows(tier: usize) []const []const u8 {
     return switch (tier) {
-        1 => &clod,
-        2 => &stone,
-        else => &ore,
+        1 => clod,
+        2 => stone,
+        else => ore,
     };
 }
 
@@ -94,7 +97,7 @@ fn shatter(
     seed: usize,
 ) void {
     for (rows, 0..) |row, j| for (row, 0..) |g, i| {
-        if (g == '.') continue;
+        if (g == @backingInt(palette.Color.clear)) continue;
         const ci = i / cell;
         const cj = j / cell;
         const ccx = left + fx.float(ci * cell) + fx.float(cell) / 2;
@@ -109,7 +112,7 @@ fn shatter(
         const px = left + fx.float(i) + dx * v * kf;
         var py = top + fx.float(j) + (dy * v + up) * kf + 0.32 * kf * kf;
         if (py > fx.ground) py = fx.ground - fx.float(j % 2);
-        cv.put(px, py, g);
+        cv.put_index(px, py, g);
     };
 }
 
@@ -122,12 +125,12 @@ fn crack(cv: Canvas, x: f64, y: f64, grow: f64, seed: usize) void {
         while (d < grow) : (d += 1) {
             px += @cos(dir) + (fx.noise(@intFromFloat(d), b + seed) - 0.5) * 1.2;
             py += @sin(dir) + (fx.noise(b + seed, @intFromFloat(d)) - 0.5) * 1.4;
-            cv.put(px, py, 'k');
+            cv.put(px, py, .ink);
         }
     }
 }
 
-fn dust(cv: Canvas, x: f64, kf: f64, ramp: []const u8, n: usize, seed: usize) void {
+fn dust(cv: Canvas, x: f64, kf: f64, ramp: []const palette.Color, n: usize, seed: usize) void {
     if (kf > 9) return;
     for (0..n) |p| {
         const side: f64 = if (p % 2 == 0) 1 else -1;
@@ -148,34 +151,29 @@ fn dust(cv: Canvas, x: f64, kf: f64, ramp: []const u8, n: usize, seed: usize) vo
     }
 }
 
-// FIXME: drive is 286 lines (to impact at ~442) in a 547 line file: its stages (lunge, fist,
-// shatter, dust) as functions a reader can hold
-fn drive(cv: Canvas, lv: usize, k: usize, x: f64, y: f64, back: bool) void {
+// the trail behind a driving fist, per level
+fn drive_trail(cv: Canvas, lv: usize, k: usize, x: f64, y: f64) void {
     const kf = fx.float(k);
     switch (lv) {
-        1 => if (back) {
+        1 => {
             for (0..2) |l| cv.line(
                 x - 13 + fx.float(l) * 2,
                 y - 1 + fx.float(l) * 3,
                 x - 4,
                 y - 1 + fx.float(l) * 3,
-                "W",
+                &.{.snow},
             );
-        } else if (k <= 1) fx.star(cv, x + 2, y, 3, 2, "Ws"),
-        2 => if (back) {
+        },
+        2 => {
             for (0..3) |l| cv.line(
                 x - 15 + fx.float(l) * 2,
                 y - 3 + fx.float(l) * 3,
                 x - 4,
                 y - 3 + fx.float(l) * 3,
-                if (l == 1) "W" else "y",
+                if (l == 1) &.{.snow} else &.{.sky},
             );
-        } else {
-            fx.loop(cv, x + 1, y, 4, 4, 'y', 0, kf);
-            fx.loop(cv, x + 2, y, 2.5, 3, 'W', 4, kf);
-            cv.put(x + 3, y, 'W');
         },
-        3 => if (back) {
+        3 => {
             var d: f64 = 0;
             while (d < 24) : (d += 1) {
                 const h = 5.5 * (1 - d / 24) + (fx.noise(@intFromFloat(d), k) - 0.5) * 1.8;
@@ -186,18 +184,13 @@ fn drive(cv: Canvas, lv: usize, k: usize, x: f64, y: f64, back: bool) void {
                         x - 1 - d,
                         y + dy,
                         if (e < 0.35 and d < 5)
-                            'W'
-                        else if (e < 0.6) 's' else if (e < 0.85) 'o' else 'r',
+                            .snow
+                        else if (e < 0.6) .sand else if (e < 0.85) .orange else .red,
                     );
                 }
             }
-        } else {
-            fx.ragged(cv, x + 2, y, 4.6, 1.0, 'r', k, 1.0);
-            cv.disc(x + 2.5, y, 3.4, 'o', 1.0);
-            cv.disc(x + 3, y, 2.0, 's', 1.0);
-            cv.put(x + 3, y, 'W');
         },
-        4 => if (back) {
+        4 => {
             for (0..4) |r| {
                 const rx = x - 3 - fx.float(r) * 5 - kf * 1.5;
                 fx.loop(
@@ -206,29 +199,16 @@ fn drive(cv: Canvas, lv: usize, k: usize, x: f64, y: f64, back: bool) void {
                     y,
                     1.8,
                     5 + fx.float(r) * 1.8,
-                    if (r == 0) 'e' else if (r == 1) 'i' else 'p',
+                    if (r == 0) .peach else if (r == 1) .pink else .purple,
                     0,
                     0,
                 );
             }
-            cv.line(x - 26, y, x - 4, y, "e");
-            cv.line(x - 20, y - 3, x - 6, y - 3, "i");
-            cv.line(x - 20, y + 3, x - 6, y + 3, "i");
-        } else {
-            var d: f64 = 0;
-            while (d < 18) : (d += 1) {
-                const h = 7 * (1 - d / 18);
-                var dy = -h;
-                while (dy <= h) : (dy += 1) {
-                    const band = @mod(dy + d * 0.8 + kf * 2, 4);
-                    const g: u8 = if (@abs(dy) > h - 1)
-                        'p'
-                    else if (band < 1.5) 'e' else if (band < 3) 'i' else 'W';
-                    cv.put(x + 2 + d, y + dy, g);
-                }
-            }
+            cv.line(x - 26, y, x - 4, y, &.{.peach});
+            cv.line(x - 20, y - 3, x - 6, y - 3, &.{.pink});
+            cv.line(x - 20, y + 3, x - 6, y + 3, &.{.pink});
         },
-        else => if (back) {
+        else => {
             for (0..4) |r| {
                 const rx = x - 5 - fx.float(r) * 6;
                 fx.loop(
@@ -237,7 +217,7 @@ fn drive(cv: Canvas, lv: usize, k: usize, x: f64, y: f64, back: bool) void {
                     y,
                     2.4,
                     7 + fx.float(r) * 2.6,
-                    if (r == 0) 'W' else 'y',
+                    if (r == 0) .snow else .sky,
                     if (r >= 2) 5 else 0,
                     kf,
                 );
@@ -247,13 +227,47 @@ fn drive(cv: Canvas, lv: usize, k: usize, x: f64, y: f64, back: bool) void {
                 y - 10 + fx.float(l) * 4,
                 x - 8,
                 y - 10 + fx.float(l) * 4,
-                if (l % 2 == 0) "W" else "y",
+                if (l % 2 == 0) &.{.snow} else &.{.sky},
             );
             for (0..3) |g| {
                 const behind = fx.float(3 - g) * 6;
-                fx.stamp(cv, &fist_big, x + 9 - behind, y, 0.25 + fx.float(g) * 0.15);
+                fx.stamp(cv, fist_big, x + 9 - behind, y, 0.25 + fx.float(g) * 0.15);
             }
-        } else {
+        },
+    }
+}
+
+// the flash on a driving fist, per level
+fn drive_flash(cv: Canvas, lv: usize, k: usize, x: f64, y: f64) void {
+    const kf = fx.float(k);
+    switch (lv) {
+        1 => if (k <= 1) fx.star(cv, x + 2, y, 3, 2, &.{ .snow, .sand }),
+        2 => {
+            fx.loop(cv, x + 1, y, 4, 4, .sky, 0, kf);
+            fx.loop(cv, x + 2, y, 2.5, 3, .snow, 4, kf);
+            cv.put(x + 3, y, .snow);
+        },
+        3 => {
+            fx.ragged(cv, x + 2, y, 4.6, 1.0, .red, k, 1.0);
+            cv.disc(x + 2.5, y, 3.4, .orange, 1.0);
+            cv.disc(x + 3, y, 2.0, .sand, 1.0);
+            cv.put(x + 3, y, .snow);
+        },
+        4 => {
+            var d: f64 = 0;
+            while (d < 18) : (d += 1) {
+                const h = 7 * (1 - d / 18);
+                var dy = -h;
+                while (dy <= h) : (dy += 1) {
+                    const band = @mod(dy + d * 0.8 + kf * 2, 4);
+                    const g: palette.Color = if (@abs(dy) > h - 1)
+                        .purple
+                    else if (band < 1.5) .peach else if (band < 3) .pink else .snow;
+                    cv.put(x + 2 + d, y + dy, g);
+                }
+            }
+        },
+        else => {
             if (k < 4) for (0..3) |r| {
                 const rr = 6 + fx.float(r) * 3 + kf * 3;
                 fx.loop(
@@ -262,13 +276,137 @@ fn drive(cv: Canvas, lv: usize, k: usize, x: f64, y: f64, back: bool) void {
                     y,
                     rr * 0.35,
                     rr,
-                    if (r == 0) 'W' else 'y',
+                    if (r == 0) .snow else .sky,
                     if (r == 2) 6 else 0,
                     0,
                 );
             };
-            fx.stamp(cv, &fist_big, x + 9, y, 1.0);
+            fx.stamp(cv, fist_big, x + 9, y, 1.0);
         },
+    }
+}
+
+// the rock the fist drives into: whole, then shattered (odd levels) or cracked
+const Target = struct {
+    rows: []const []const u8,
+    tier: usize,
+    left: f64,
+    top: f64,
+    hit: [2]f64,
+};
+
+fn rock(cv: Canvas, lv: usize, target: Target, struck: bool, k: usize) void {
+    const kf = fx.float(k);
+    const rows = target.rows;
+    const tier = target.tier;
+    const left = target.left;
+    const top = target.top;
+    const rw = fx.float(rows[0].len);
+    const rh = fx.float(rows.len);
+    const ix = target.hit[0];
+    const iy = target.hit[1];
+    if (!struck) {
+        fx.stamp(cv, rows, left + rw / 2, top + rh / 2, 1.0);
+    } else if (breaks(lv)) {
+        if (k == 0) {
+            fx.stamp(cv, rows, left + rw / 2 + 1, top + rh / 2, 1.0);
+            fx.stamp_solid(cv, rows, left + rw / 2 + 1, top + rh / 2, .snow);
+        } else {
+            const power = [5]f64{ 1.6, 0, 2.4, 0, 3.4 };
+            const cell: usize = if (lv == 5) 3 else 4;
+            shatter(cv, rows, left, top, ix, iy, kf, cell, power[lv - 1], 3);
+            dust(
+                cv,
+                left + rw / 2,
+                kf,
+                if (tier == 1)
+                    &.{ .rust, .wine, .sand }
+                else if (tier == 2) &.{ .blue, .sky, .navy } else &.{ .purple, .navy, .wine },
+                4 + lv,
+                5,
+            );
+        }
+    } else {
+        fx.stamp(
+            cv,
+            rows,
+            left + rw / 2 + (if (k == 0) @as(f64, 1) else 0),
+            top + rh / 2,
+            1.0,
+        );
+        crack(cv, ix + 1, iy, @min(rw * 0.7, 3 + kf * 2), 4);
+        if (k < 8) for (0..3) |p| {
+            cv.put_index(
+                ix - 1 - fx.float(p) - kf * 0.5,
+                iy + kf * 1.2 + fx.float(p) * 0.3 - (if (k < 2) @as(f64, 2) else 0),
+                rows[3][2 + p],
+            );
+        };
+        if (k < 6) dust(
+            cv,
+            left - 1,
+            kf,
+            if (tier == 2) &.{ .blue, .sky } else &.{ .purple, .navy },
+            2,
+            6,
+        );
+    }
+}
+
+// the vapour puffs at each charge stage, then the ground's dust from stage 3
+fn steam(cv: Canvas, c: usize, stage: usize, bx: f64, gy: f64) void {
+    for (cannon.reach[1..], 1..) |r, s| {
+        if (s > stage or c < r or c - r > 7) continue;
+        const p = fx.float(c - r);
+        const vx = bx - 7 - p * 0.6;
+        const vy = gy - 13 - p * 1.6;
+        fx.ragged(
+            cv,
+            vx,
+            vy,
+            1.2 + p * 0.45,
+            0.6,
+            if (p < 2) .snow else .sky,
+            s + c,
+            @max(0.15, 1 - p * 0.13),
+        );
+        fx.ragged(
+            cv,
+            vx - 2,
+            vy + 2,
+            0.8 + p * 0.3,
+            0.4,
+            .snow,
+            s + c + 9,
+            @max(0.1, 0.8 - p * 0.12),
+        );
+    }
+    if (stage >= 3) {
+        fx.oval(cv, bx + 4, fx.ground, 6 + fx.float(stage) * 2, 1.2, .ink, 0.35);
+        for (0..stage * 2) |p| {
+            const lift = @mod(fx.float(c) * 0.5 + fx.noise(p, 3) * 9, 9);
+            cv.put(
+                bx - 10 + fx.noise(p, 1) * 26,
+                fx.ground - lift,
+                if (p % 2 == 0) .rust else .wine,
+            );
+        }
+    }
+}
+
+// the lunge's after images in the level's ramp, fading as the punch lands
+fn after_images(cv: Canvas, rig: Rig, lv: usize, a: usize, bx: f64, cx: f64) void {
+    const li = lv - 1;
+    const n = lunge_len[li];
+    const ramp = cannon.ramps[li];
+    const ghosts: usize = lv - 1;
+    for (1..ghosts + 1) |g| {
+        const back = fx.float(g) * lunge[li] / fx.float(ghosts + 1);
+        const gx = bx - back;
+        if (gx < cx) continue;
+        const fade = if (a + 1 >= n) fx.float(a + 2 - n) * 0.2 else 0;
+        const keep = 0.75 - fx.float(g) * 0.12 - fade;
+        if (keep > 0.1) fx.ghost(cv, rig, 4, gx, fx.ground, ramp[@min(2, g)], keep);
     }
 }
 
@@ -286,12 +424,14 @@ pub fn level(env: Env, lv: usize) ![]Canvas {
     };
     const rows = tier_rows(tier);
     const contact = rig.mark("fist", 5, cx + lunge[li], fx.ground);
-    const rw = fx.float(rows[0].len);
-    const rh = fx.float(rows.len);
-    const left = @round(contact.x + 2);
-    const top = fx.ground - rh + 1;
+    const target: Target = .{
+        .rows = rows,
+        .tier = tier,
+        .left = @round(contact.x + 2),
+        .top = fx.ground - fx.float(rows.len) + 1,
+        .hit = .{ @round(contact.x + 2), contact.y },
+    };
     const after = [_]usize{ 5, 5, 6, 6, 6, 6, 6, 6, 7, 7, 8, 8, 9, 9 };
-    const ramp = cannon.ramps[li];
     for (out, 0..) |*cv, t| {
         cv.* = try env.canvas(5);
         const charging = t >= cannon.start and t < rel;
@@ -329,101 +469,14 @@ pub fn level(env: Env, lv: usize) ![]Canvas {
         if (charging) tint = charge.flash_of(stage, t, c, fist.x, fist.y);
         const struck = t >= rel + n;
         const k = if (struck) t - rel - n else 0;
-        const kf = fx.float(k);
-        const ix = left;
-        const iy = contact.y;
-        if (!struck) {
-            fx.stamp(cv.*, rows, left + rw / 2, top + rh / 2, 1.0);
-        } else if (breaks(lv)) {
-            if (k == 0) {
-                fx.stamp(cv.*, rows, left + rw / 2 + 1, top + rh / 2, 1.0);
-                fx.stamp_solid(cv.*, rows, left + rw / 2 + 1, top + rh / 2, 'W');
-            } else {
-                const power = [5]f64{ 1.6, 0, 2.4, 0, 3.4 };
-                const cell: usize = if (lv == 5) 3 else 4;
-                shatter(cv.*, rows, left, top, ix, iy, kf, cell, power[li], 3);
-                dust(
-                    cv.*,
-                    left + rw / 2,
-                    kf,
-                    if (tier == 1) "uws" else if (tier == 2) "byn" else "pnw",
-                    4 + lv,
-                    5,
-                );
-            }
-        } else {
-            fx.stamp(
-                cv.*,
-                rows,
-                left + rw / 2 + (if (k == 0) @as(f64, 1) else 0),
-                top + rh / 2,
-                1.0,
-            );
-            crack(cv.*, ix + 1, iy, @min(rw * 0.7, 3 + kf * 2), 4);
-            if (k < 8) for (0..3) |p| {
-                cv.put(
-                    ix - 1 - fx.float(p) - kf * 0.5,
-                    iy + kf * 1.2 + fx.float(p) * 0.3 - (if (k < 2) @as(f64, 2) else 0),
-                    rows[3][2 + p],
-                );
-            };
-            if (k < 6) dust(cv.*, left - 1, kf, if (tier == 2) "by" else "pn", 2, 6);
-        }
-        if (charging) {
-            for (cannon.reach[1..], 1..) |r, s| {
-                if (s > stage or c < r or c - r > 7) continue;
-                const p = fx.float(c - r);
-                const vx = bx - 7 - p * 0.6;
-                const vy = gy - 13 - p * 1.6;
-                fx.ragged(
-                    cv.*,
-                    vx,
-                    vy,
-                    1.2 + p * 0.45,
-                    0.6,
-                    if (p < 2) 'W' else 'y',
-                    s + c,
-                    @max(0.15, 1 - p * 0.13),
-                );
-                fx.ragged(
-                    cv.*,
-                    vx - 2,
-                    vy + 2,
-                    0.8 + p * 0.3,
-                    0.4,
-                    'W',
-                    s + c + 9,
-                    @max(0.1, 0.8 - p * 0.12),
-                );
-            }
-            if (stage >= 3) {
-                fx.oval(cv.*, bx + 4, fx.ground, 6 + fx.float(stage) * 2, 1.2, 'k', 0.35);
-                for (0..stage * 2) |p| {
-                    const lift = @mod(fx.float(c) * 0.5 + fx.noise(p, 3) * 9, 9);
-                    cv.put(
-                        bx - 10 + fx.noise(p, 1) * 26,
-                        fx.ground - lift,
-                        if (p % 2 == 0) 'u' else 'w',
-                    );
-                }
-            }
-        }
-        if (t >= rel and lv >= 3 and a < n + 3) {
-            const ghosts: usize = lv - 1;
-            for (1..ghosts + 1) |g| {
-                const back = fx.float(g) * lunge[li] / fx.float(ghosts + 1);
-                const gx = bx - back;
-                if (gx < cx) continue;
-                const fade = if (a + 1 >= n) fx.float(a + 2 - n) * 0.2 else 0;
-                const keep = 0.75 - fx.float(g) * 0.12 - fade;
-                if (keep > 0.1) fx.ghost(cv.*, rig, 4, gx, fx.ground, ramp[@min(2, g)], keep);
-            }
-        }
+        rock(cv.*, lv, target, struck, k);
+        if (charging) steam(cv.*, c, stage, bx, gy);
+        if (t >= rel and lv >= 3 and a < n + 3) after_images(cv.*, rig, lv, a, bx, cx);
         if ((lv == 5 and struck and k < 2) or (lv == 4 and struck and k == 0)) fx.dim(cv.*);
         fx.shade(cv.*, bx, fx.ground + 1, 7);
         const da = if (a + 1 >= n) a + 1 - n else 0;
         cv.remap = &cannon.maps[li];
-        if (t >= rel and da < 8) drive(cv.*, lv, da, fist.x, fist.y, true);
+        if (t >= rel and da < 8) drive_trail(cv.*, lv, da, fist.x, fist.y);
         if (charging) cv.remap = &cannon.maps[stage];
         if (charging) cannon.aura_of(cv.*, rig, frame, bx, gy, t, stage);
         fx.body(cv.*, rig, frame, bx, gy, tint);
@@ -431,13 +484,13 @@ pub fn level(env: Env, lv: usize) ![]Canvas {
             cv.put(
                 fist.x - 1 + fx.float(p % 3),
                 fist.y - 2 - fx.float(p / 3),
-                if (p == stage and t % 2 == 0) 'W' else cannon.ramps[stage][2],
+                if (p == stage and t % 2 == 0) .snow else cannon.ramps[stage][2],
             );
         };
         if (charging) charge.charge(cv.*, t, c, stage, fist.x, fist.y, bx, fx.ground);
         cv.remap = &cannon.maps[li];
-        if (t >= rel and da < 8) drive(cv.*, lv, da, fist.x, fist.y, false);
-        if (struck and k < 14) impact(cv.*, lv, k, ix, iy);
+        if (t >= rel and da < 8) drive_flash(cv.*, lv, da, fist.x, fist.y);
+        if (struck and k < 14) impact(cv.*, lv, k, target.hit[0], target.hit[1]);
         cv.remap = null;
     }
     return out;
@@ -446,7 +499,7 @@ pub fn level(env: Env, lv: usize) ![]Canvas {
 fn impact(cv: Canvas, lv: usize, k: usize, x: f64, y: f64) void {
     const kf = fx.float(k);
     switch (lv) {
-        1 => if (k < 2) fx.star(cv, x, y, 3 + kf, 2 + kf, "Ws"),
+        1 => if (k < 2) fx.star(cv, x, y, 3 + kf, 2 + kf, &.{ .snow, .sand }),
         2 => if (k < 4) {
             fx.loop(
                 cv,
@@ -454,25 +507,25 @@ fn impact(cv: Canvas, lv: usize, k: usize, x: f64, y: f64) void {
                 y,
                 3 + kf * 2.5,
                 3 + kf * 2,
-                if (k < 2) 'W' else 'y',
+                if (k < 2) .snow else .sky,
                 if (k > 1) 5 else 0,
                 0,
             );
-            if (k < 2) fx.star(cv, x, y, 5, 4, "Wy");
+            if (k < 2) fx.star(cv, x, y, 5, 4, &.{ .snow, .sky });
         },
         3 => if (k < 7) {
             if (k < 2) {
-                cv.disc(x, y, 8 - kf * 1.5, 's', 1.0);
-                cv.disc(x, y, 5 - kf * 1.5, 'W', 1.0);
+                cv.disc(x, y, 8 - kf * 1.5, .sand, 1.0);
+                cv.disc(x, y, 5 - kf * 1.5, .snow, 1.0);
             }
-            if (k < 4) fx.ragged(cv, x, y - 2 - kf, 5 + kf * 1.5, 1.6, 'r', k + 3, 1.0 - kf * 0.2);
+            if (k < 4) fx.ragged(cv, x, y - 2 - kf, 5 + kf * 1.5, 1.6, .red, k + 3, 1.0 - kf * 0.2);
             fx.loop(
                 cv,
                 x,
                 y,
                 5 + kf * 4,
                 5 + kf * 3.4,
-                if (k < 2) 's' else 'o',
+                if (k < 2) .sand else .orange,
                 if (k > 2) 6 else 0,
                 0,
             );
@@ -482,40 +535,40 @@ fn impact(cv: Canvas, lv: usize, k: usize, x: f64, y: f64) void {
                 fx.ground - 1,
                 5 + kf * 4,
                 1.4 + kf * 0.8,
-                if (k < 3) 'o' else 'r',
+                if (k < 3) .orange else .red,
                 if (k > 2) 6 else 0,
                 0,
             );
         },
         4 => if (k < 8) {
-            if (k < 2) fx.star(cv, x, y, 18, 12, "WWei");
-            if (k < 2) cv.disc(x, y, 5 - kf * 2, 'W', 1.0);
+            if (k < 2) fx.star(cv, x, y, 18, 12, &.{ .snow, .snow, .peach, .pink });
+            if (k < 2) cv.disc(x, y, 5 - kf * 2, .snow, 1.0);
             fx.loop(
                 cv,
                 x,
                 y,
                 5 + kf * 4.4,
                 5 + kf * 3.4,
-                if (k < 3) 'e' else 'i',
+                if (k < 3) .peach else .pink,
                 if (k > 2) 7 else 0,
                 0,
             );
-            if (k > 0) fx.loop(cv, x, y, 3 + kf * 3.2, 3 + kf * 2.4, 'p', 5, kf);
+            if (k > 0) fx.loop(cv, x, y, 3 + kf * 3.2, 3 + kf * 2.4, .purple, 5, kf);
             fx.loop(
                 cv,
                 x,
                 fx.ground - 1,
                 6 + kf * 5,
                 1.5 + kf * 0.8,
-                if (k < 3) 'e' else 'p',
+                if (k < 3) .peach else .purple,
                 if (k > 2) 7 else 0,
                 0,
             );
         },
         else => {
             if (k < 2) {
-                cv.disc(x + 3, y, 15 - kf * 3, 'y', 1.0);
-                cv.disc(x + 3, y, 11 - kf * 3, 'W', 1.0);
+                cv.disc(x + 3, y, 15 - kf * 3, .sky, 1.0);
+                cv.disc(x + 3, y, 11 - kf * 3, .snow, 1.0);
             }
             if (k < 4) for (0..12) |q| fx.ray(
                 cv,
@@ -523,7 +576,7 @@ fn impact(cv: Canvas, lv: usize, k: usize, x: f64, y: f64) void {
                 y,
                 fx.float(q) * std.math.tau / 12 + 0.3,
                 22 + kf * 5,
-                if (q % 2 == 0) "WWyb" else "Wy",
+                if (q % 2 == 0) &.{ .snow, .snow, .sky, .blue } else &.{ .snow, .sky },
             );
             fx.loop(
                 cv,
@@ -531,21 +584,42 @@ fn impact(cv: Canvas, lv: usize, k: usize, x: f64, y: f64) void {
                 fx.ground - 2,
                 8 + kf * 6.5,
                 2.5 + kf * 1.6,
-                if (k < 4) 'W' else 'y',
+                if (k < 4) .snow else .sky,
                 if (k > 6) 9 else 0,
                 0,
             );
-            if (k > 1) fx.loop(cv, x + 3, fx.ground - 2, 5 + kf * 4.5, 1.8 + kf * 1.2, 'e', 7, kf);
+            if (k > 1) fx.loop(
+                cv,
+                x + 3,
+                fx.ground - 2,
+                5 + kf * 4.5,
+                1.8 + kf * 1.2,
+                .peach,
+                7,
+                kf,
+            );
             if (k > 2 and k < 10) fx.loop(
                 cv,
                 x + 3,
                 y,
                 10 + kf * 4,
                 9 + kf * 3.5,
-                'b',
+                .blue,
                 13,
                 kf * 0.2,
             );
         },
     }
 }
+
+fn strip(comptime lv: usize) Strip {
+    const make = struct {
+        fn make(env: Env) anyerror![]Canvas {
+            return level(env, lv);
+        }
+    }.make;
+    const name = std.fmt.comptimePrint("punch_{d}", .{lv});
+    return .{ .name = name, .frames = cannon.frames, .make = make, .w = width };
+}
+
+pub const strips = [_]Strip{ strip(1), strip(2), strip(3), strip(4), strip(5) };

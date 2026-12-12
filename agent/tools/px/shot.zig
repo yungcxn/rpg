@@ -4,6 +4,7 @@ const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");
 const Ctx = @import("Ctx.zig");
+const Command = @import("Command.zig");
 const px_sheet = @import("sheet.zig");
 const patch = @import("patch.zig");
 const args = @import("args.zig");
@@ -12,14 +13,7 @@ const image = @import("image");
 const render = @import("raster/render.zig");
 const Shot = @import("raster/Shot.zig");
 const materials = @import("raster/materials.zig");
-const structure = @import("raster/structure.zig");
-
-// FIXME: "shot" means two things in one file: a blender kit's camera shot (raster.Shot, px
-// raster, rasterize, patch) and game screenshots cut into strips (px shots, ppm_crop): the
-// screenshot command its own file, the ppm reader gone with shots as png (main.zig FIXME);
-// Canvas here is one more pixel buffer (move onto art.Grid) and turned_anchor repeats each
-// case of Grid.turned: beside it in Grid.zig
-const Canvas = struct { px: []u8, row: usize, cell_w: usize, cell_h: usize };
+const faults = @import("raster/faults.zig");
 
 const Paste = struct {
     mark: []const u8,
@@ -50,17 +44,6 @@ fn texture_of(gpa: std.mem.Allocator, mat: u8, grid: art.Grid) !render.Texture {
     return .{ .mat = mat, .w = grid.w, .h = grid.h, .step = step };
 }
 
-fn turned_anchor(w: usize, h: usize, ax: f32, ay: f32, t: art.Grid.Turn) [2]f32 {
-    const fw: f32 = @floatFromInt(w);
-    const fh: f32 = @floatFromInt(h);
-    return switch (t) {
-        .r90 => .{ fh - ay, ax },
-        .r180 => .{ fw - ax, fh - ay },
-        .r270 => .{ ay, fw - ax },
-        .flip => .{ fw - ax, ay },
-    };
-}
-
 fn frame_set(csv: []const u8) !u64 {
     var set: u64 = 0;
     var it = std.mem.tokenizeScalar(u8, csv, ',');
@@ -72,8 +55,10 @@ fn frame_set(csv: []const u8) !u64 {
     return set;
 }
 
+// a pasted part on its frame's cell of the strip, clipped to the cell
 fn paste_part(
-    canvas: Canvas,
+    strip: art.Grid,
+    cell_w: usize,
     frame_index: usize,
     paste: Paste,
     mark: Shot.Mark,
@@ -87,18 +72,14 @@ fn paste_part(
         const dest_x = origin_x + @as(isize, @intCast(x));
         const dest_y = origin_y + @as(isize, @intCast(y));
         if (value == 0 or dest_x < 0 or dest_y < 0) continue;
-        if (dest_x >= canvas.cell_w or dest_y >= canvas.cell_h) continue;
-        const col = frame_index * canvas.cell_w + @as(usize, @intCast(dest_x));
-        const at = @as(usize, @intCast(dest_y)) * canvas.row + col;
-        canvas.px[at] = if (flash and value != materials.ink) materials.snow else value;
+        if (dest_x >= cell_w or dest_y >= strip.h) continue;
+        const col = frame_index * cell_w + @as(usize, @intCast(dest_x));
+        const at = @as(usize, @intCast(dest_y)) * strip.w + col;
+        strip.px[at] = if (flash and value != materials.ink) materials.snow else value;
     };
 }
 
-test "turned anchor: the chin under a head turned a quarter sits at its left edge" {
-    const a = turned_anchor(16, 11, 8, 11, .r90);
-    try std.testing.expectEqual([2]f32{ 0, 8 }, a);
-    try std.testing.expectEqual([2]f32{ 8, 0 }, turned_anchor(16, 11, 8, 11, .r180));
-    try std.testing.expectEqual([2]f32{ 11, 8 }, turned_anchor(16, 11, 8, 11, .r270));
+test "frame set: a paste's frames as bits" {
     try std.testing.expectEqual(@as(u64, 0b1010), try frame_set("1,3"));
 }
 
@@ -120,7 +101,7 @@ fn raster_shot(
     text: []const u8,
     name: []const u8,
     words: []const []const u8,
-    check: structure.Check,
+    check: faults.Check,
     patches: bool,
 ) !struct {
     shot: Shot,
@@ -195,7 +176,12 @@ fn raster_shot(
                         way,
                     ) orelse return error.BadPaste;
                     const size = paste.grid;
-                    const anchor = turned_anchor(size.w, size.h, paste.ax, paste.ay, kind);
+                    const anchor = art.Grid.turned_point(
+                        size.w,
+                        size.h,
+                        .{ paste.ax, paste.ay },
+                        kind,
+                    );
                     paste.grid = try art.Grid.turned(ctx.arena, paste.grid, kind);
                     paste.ax, paste.ay = anchor;
                 } else if (std.mem.eql(u8, words[i + 1], "frames")) {
@@ -210,17 +196,15 @@ fn raster_shot(
     options.tex = textures[0..n_textures];
     const px = try render.render(ctx.arena, shot, options);
     const cell_w = shot.w + 2 * options.pad;
-    const row = cell_w * shot.tris.len;
-    const canvas: Canvas = .{ .px = px, .row = row, .cell_w = cell_w, .cell_h = shot.h };
+    const full: art.Grid = .{ .w = cell_w * shot.tris.len, .h = shot.h, .px = px };
     const pad: f32 = @floatFromInt(options.pad);
     for (pastes[0..n_pastes]) |paste| for (shot.marks, 0..) |frame_marks, frame| {
         for (frame_marks) |mark| {
             const on = frame < 64 and paste.frames >> @intCast(frame) & 1 == 1;
             if (!on or !std.mem.eql(u8, mark.key, paste.mark)) continue;
-            paste_part(canvas, frame, paste, mark, pad, options.flash);
+            paste_part(full, cell_w, frame, paste, mark, pad, options.flash);
         }
     };
-    const full: art.Grid = .{ .w = row, .h = shot.h, .px = px };
     if (crop != null and options.pad != 0) return error.BadCell;
     if (options.relief != null and (crop != null or options.pad != 0)) return error.BadRelief;
     const grid = if (crop) |crop_size| try cell_crop(ctx.arena, full, shot, crop_size) else full;
@@ -265,94 +249,13 @@ test "cell crop: centered across, bottom aligned, per frame" {
     try std.testing.expectEqualSlices(u8, &.{ 9, 10, 13, 14, 17, 18, 21, 22 }, g.px);
 }
 
-fn ppm_crop(ppm: []const u8, at: [2]usize, size: [2]usize, strip: png.Rgba, x0: usize) !void {
-    var fields: [4]usize = undefined;
-    var i: usize = 0;
-    for (&fields, 0..) |*f, k| {
-        while (i < ppm.len and std.ascii.isWhitespace(ppm[i])) i += 1;
-        const start = i;
-        while (i < ppm.len and !std.ascii.isWhitespace(ppm[i])) i += 1;
-        const word = ppm[start..i];
-        if (k == 0 and !std.mem.eql(u8, word, "P6")) return error.NotPpm;
-        f.* = if (k == 0) 0 else try std.fmt.parseInt(usize, word, 10);
-    }
-    i += 1;
-    const w = fields[1];
-    const h = fields[2];
-    if (fields[3] != 255 or ppm.len < i + w * h * 3) return error.NotPpm;
-    for (0..size[1]) |y| for (0..size[0]) |x| {
-        const sx = at[0] + x;
-        const sy = at[1] + y;
-        const dest = strip.at(x0 + x, y);
-        if (sx >= w or sy >= h) {
-            dest.* = .{ 0, 0, 0, 0 };
-            continue;
-        }
-        const src = ppm[i + (sy * w + sx) * 3 ..][0..3];
-        dest.* = .{ src[0], src[1], src[2], 255 };
-    };
-}
-
-test "shots: a ppm crop lands at its column, outside the frame clear" {
-    const ppm = "P6\n2 2\n255\n" ++ [_]u8{ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
-    var px: [2 * 2 * 2 * 4]u8 = undefined;
-    const strip: png.Rgba = .{ .w = 4, .h = 2, .px = &px };
-    try ppm_crop(ppm, .{ 1, 1 }, .{ 2, 2 }, strip, 2);
-    try std.testing.expectEqualSlices(u8, &.{ 10, 11, 12, 255 }, strip.at(2, 0));
-    try std.testing.expectEqualSlices(u8, &.{ 0, 0, 0, 0 }, strip.at(3, 1));
-    @memset(&px, 7);
-    try ppm_crop(ppm, .{ 0, 1 }, .{ 2, 1 }, strip, 0);
-    try std.testing.expectEqualSlices(u8, &.{ 7, 8, 9, 255 }, strip.at(0, 0));
-    try std.testing.expectEqualSlices(u8, &.{ 7, 7, 7, 7 }, strip.at(0, 1));
-    const p5 = "P5\n1 1\n255\n\x00";
-    try std.testing.expectError(error.NotPpm, ppm_crop(p5, .{ 0, 0 }, .{ 1, 1 }, strip, 0));
-}
-
-pub fn shots_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
-    const arena = ctx.arena;
-    const io = ctx.io;
-    const cwd = std.Io.Dir.cwd();
-    if (words.len < 6) return error.Usage;
-    const at = [2]usize{ try art.cli.number(usize, words[1]), try art.cli.number(usize, words[2]) };
-    const by = std.mem.indexOfScalar(u8, words[3], 'x');
-    const size = if (by) |k|
-        [2]usize{
-            try art.cli.number(usize, words[3][0..k]),
-            try art.cli.number(usize, words[3][k + 1 ..]),
-        }
-    else
-        @as([2]usize, @splat(try art.cli.number(usize, words[3])));
-    const zoom = try art.cli.number(usize, words[4]);
-    const frames = words[5..];
-    const strip: png.Rgba = .{
-        .w = @intCast(size[0] * frames.len),
-        .h = @intCast(size[1]),
-        .px = try arena.alloc(u8, size[0] * size[1] * frames.len * 4),
-    };
-    for (frames, 0..) |path, f| {
-        const ppm = try cwd.readFileAlloc(io, path, arena, .unlimited);
-        try ppm_crop(ppm, at, size, strip, f * size[0]);
-    }
-    const big: png.Rgba = .{
-        .w = strip.w * @as(u32, @intCast(zoom)),
-        .h = strip.h * @as(u32, @intCast(zoom)),
-        .px = try arena.alloc(u8, strip.px.len * zoom * zoom),
-    };
-    for (0..big.h) |y| for (0..big.w) |x| {
-        big.at(x, y).* = strip.at(x / zoom, y / zoom).*;
-    };
-    try image.file.write_png(io, arena, words[0], big);
-    try out.print("wrote {s} {d}x{d}\n", .{ words[0], big.w, big.h });
-    return;
-}
-
 pub fn raster_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     const arena = ctx.arena;
     const io = ctx.io;
     const cwd = std.Io.Dir.cwd();
     if (words.len < 2) return error.Usage;
     const text = try cwd.readFileAlloc(io, words[0], arena, .unlimited);
-    var problems: std.ArrayList(structure.Problem) = .empty;
+    var problems: std.ArrayList(faults.Problem) = .empty;
     const result = try raster_shot(ctx, text, words[1], words[2..], .{ .into = &problems }, true);
     for (result.shot.marks, 0..) |frame_marks, frame| for (frame_marks) |mark| {
         try Shot.MarkLine.print(out, mark, frame, mark.x + art.overlay.x, mark.y + art.overlay.y);
@@ -361,7 +264,7 @@ pub fn raster_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8)
     try art.Grid.print(out, result.grid);
     if (problems.items.len == 0) return;
     try out.flush();
-    structure.print(problems.items, result.shot.parts);
+    faults.print(problems.items, result.shot.parts);
     return error.Structure;
 }
 
@@ -472,3 +375,45 @@ pub fn patch_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) 
     }
     try out.print("{d} hand px recorded over {d} spec lines\n", .{ total, lines.len });
 }
+
+pub const commands = [_]Command{
+    .{
+        .name = "rasterize",
+        .args = "<file.tri> <spec>",
+        .help =
+        \\render and put many shots: spec lines `<shot> <tx> <ty> [shift <px> <px>] [raster
+        \\options]`; patch <file> lays a recorded hand fix over the render (px patch)
+        ,
+        .run = rasterize_command,
+    },
+    .{
+        .name = "patch",
+        .args = "<file.tri> <spec> <dir>",
+        .help =
+        \\record the hand fixes on the sheet: per spec line the px that differ from its render
+        \\(no patch) into <dir>/<shot>_<x>_<y>.txt, ? keeps the render; run it with the export
+        \\the sheet came from (a re-export's flipped ties would be recorded as fixes)
+        ,
+        .run = patch_command,
+    },
+    .{
+        .name = "raster",
+        .args = "<file.tri> <shot> [flash] [nolines] [wide <tiles>] [tall <tiles>] " ++
+            "[cell <w> <h>] [paste <mark> <grid> <ax> <ay> [turn <r90|r180|r270|flip>] " ++
+            "[frames <i,..>]]...",
+        .help =
+        \\print a shot's frames side by side, rendered from posed triangles
+        \\(agent/workfiles/blender/export.py, see agent/tools/px/raster/); `# mark` lines give
+        \\the marks per frame in sword overlay px (body + 16, 8); paste: a drawn part (a head) over
+        \\every frame with the mark (or the listed ones), its px ax,ay on it, turned as px turn
+        \\does; up to 8; wide: a cell <tiles> wide, the figure in its middle (a pose past the
+        \\export's cell keeps its outline); tall: the cell <tiles> high, the room added on top (the
+        \\figure stays on its ground); cell: frames cut to a smaller cell on the same ground point
+        \\(a big export), not with wide; [tex <material> <grid>]...: the grid (the user's pixels)
+        \\laid over the material in screen space, its colors as steps on the rendered band (up to
+        \\8); [relief]: with rasterize also each px's height and normal into the elevation and
+        \\normal maps (a house stamp)
+        ,
+        .run = raster_command,
+    },
+};

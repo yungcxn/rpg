@@ -688,3 +688,5 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   2px, and the jump back looks unsmooth. i dont want to make it that op. but the length at the
   back is perfect". Taken: the haft ahead of the fore hand 2 px shorter (iron unchanged, butt
   kept), reaches 2 px shorter, the hop back even in speed under a parabola, its 30 px kept.
+2026-12-12 no px shape house.txt on the raster table (page, before | after): "the house is
+  ugly"; postponed outside the complexity job, the old look is in git history.

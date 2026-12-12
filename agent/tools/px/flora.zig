@@ -1,16 +1,14 @@
 //! px flora: seeded flower and grass patches, tall plant cells, bent and front grids
-// FIXME: Grid.px holds glyph indices everywhere else, here glyph letters: read_grid is
-// Grid.parse again with letters kept, set() one more canvas, Rng one more hand rolled
-// generator (the one hash thread): use Grid.parse, Grid.print and the shared ones
-
 const std = @import("std");
 
 const Ctx = @import("Ctx.zig");
+const Command = @import("Command.zig");
 const art = @import("art");
+const palette = @import("palette");
 
-const glyphs = art.Grid.glyphs[0 .. art.Grid.glyphs.len - 1];
-const clear = '.';
+const clear = @backingInt(palette.Color.clear);
 
+// a flower head as grid letters
 const Head = struct { px: []const []const u8 };
 
 const rose: Head = .{ .px = &.{ ".ii", "iWi", "ii." } };
@@ -51,6 +49,7 @@ fn picks(mix_kind: Mix) []const Pick {
     };
 }
 
+// not engine.Rng: another generator would reroll every patch the sheet holds
 const Rng = struct {
     state: u64,
     fn next(self: *Rng) u32 {
@@ -65,19 +64,16 @@ const Rng = struct {
     }
 };
 
-fn blank(gpa: std.mem.Allocator, width: usize, height: usize) !art.Grid {
-    const px = try gpa.alloc(u8, width * height);
-    @memset(px, clear);
-    return .{ .w = width, .h = height, .px = px };
-}
-
-fn set(grid: art.Grid, x: i32, y: i32, glyph: u8) void {
-    if (x < 0 or y < 0 or x >= grid.w or y >= grid.h) return;
-    grid.px[@as(usize, @intCast(y)) * grid.w + @as(usize, @intCast(x))] = glyph;
-}
-
+// rows of letters with no tile gaps (the flora grids' file form)
 fn print_rows(grid: art.Grid, out: *std.Io.Writer) !void {
-    for (0..grid.h) |y| try out.print("{s}\n", .{grid.px[y * grid.w ..][0..grid.w]});
+    for (0..grid.h) |y| {
+        for (grid.px[y * grid.w ..][0..grid.w]) |index| try out.writeByte(art.Grid.glyphs[index]);
+        try out.writeByte('\n');
+    }
+}
+
+fn color_of(index: u8) palette.Color {
+    return @fromBackingInt(@as(u4, @intCast(index)));
 }
 
 fn density(x: f32, y: f32, width: f32, height: f32, phase: f32) f32 {
@@ -129,7 +125,7 @@ fn overlaps(first: Placed, second: Placed) bool {
 }
 
 fn patch(gpa: std.mem.Allocator, width: usize, height: usize, seed: u64, mix: Mix) !art.Grid {
-    const grid = try blank(gpa, width, height);
+    const grid = try art.Grid.init(gpa, width, height);
     var rng: Rng = .{ .state = seed *% 0x9E3779B97F4A7C15 +% 1 };
     const phase = rng.unit() * 2 * std.math.pi;
     var placed: std.ArrayList(Placed) = .empty;
@@ -173,16 +169,17 @@ fn draw_flower(grid: art.Grid, spot: Placed, rng: *Rng) void {
     const head_h = head_height(spot.head);
     const mid = spot.x + @divFloor(head_w, 2);
     var step: i32 = 0;
-    while (step < spot.stem) : (step += 1) set(grid, mid, spot.y + head_h + step, 'g');
+    while (step < spot.stem) : (step += 1) grid.put(mid, spot.y + head_h + step, .green);
     if (spot.stem >= 3 and rng.below(3) == 0) {
         const side: i32 = if (rng.below(2) == 0) -1 else 1;
-        set(grid, mid + side, spot.y + head_h + 1, 'g');
+        grid.put(mid + side, spot.y + head_h + 1, .green);
     }
-    for (spot.head.px, 0..) |row, row_index| for (row, 0..) |glyph, column_index| {
-        if (glyph == clear) continue;
+    for (spot.head.px, 0..) |row, row_index| for (row, 0..) |letter, column_index| {
+        const index = art.Grid.glyph_index(letter).?;
+        if (index == clear) continue;
         const at_x = spot.x + @as(i32, @intCast(column_index));
         const at_y = spot.y + @as(i32, @intCast(row_index));
-        set(grid, at_x, at_y, glyph);
+        grid.put(at_x, at_y, color_of(index));
     };
 }
 
@@ -196,7 +193,7 @@ fn spikes(
     kind: Spike,
     count: u32,
 ) !art.Grid {
-    const grid = try blank(gpa, width, height);
+    const grid = try art.Grid.init(gpa, width, height);
     var rng: Rng = .{ .state = seed *% 0x9E3779B97F4A7C15 +% 7 };
     const width_f: f32 = @floatFromInt(width);
     const height_f: f32 = @floatFromInt(height);
@@ -214,18 +211,22 @@ fn spikes(
             const fraction = @as(f32, @floatFromInt(up)) / @as(f32, @floatFromInt(len));
             switch (kind) {
                 .foxglove => {
-                    set(grid, x, y, if (from_top == 0) 'l' else 'g');
+                    grid.put(x, y, if (from_top == 0) .lime else .green);
                     if (fraction > 0.42 and from_top > 1 and @mod(from_top, 2) == 0) {
                         const offset = if (@mod(from_top, 4) == 0) side else -side;
-                        set(grid, x + offset, y, 'i');
-                        set(grid, x + offset, y + 1, 'p');
+                        grid.put(x + offset, y, .pink);
+                        grid.put(x + offset, y + 1, .purple);
                     }
                 },
                 .cattail => {
-                    set(grid, x, y, if (from_top == 0) 'l' else if (fraction < 0.4) 'g' else 'l');
+                    grid.put(
+                        x,
+                        y,
+                        if (from_top == 0) .lime else if (fraction < 0.4) .green else .lime,
+                    );
                     if (from_top >= 2 and from_top < 7) {
-                        set(grid, x, y, if (from_top == 2) 'u' else 'w');
-                        set(grid, x + 1, y, 'u');
+                        grid.put(x, y, if (from_top == 2) .rust else .wine);
+                        grid.put(x + 1, y, .rust);
                     }
                 },
             }
@@ -238,51 +239,37 @@ const spike_low = 0.6;
 const Bend = enum { parted, lean };
 
 fn bend(gpa: std.mem.Allocator, src: art.Grid, how: Bend, most: i32) !art.Grid {
-    const grid = try blank(gpa, src.w, src.h);
+    const grid = try art.Grid.init(gpa, src.w, src.h);
     const height_f: f32 = @floatFromInt(src.h);
     for (0..src.h) |y| for (0..src.w) |x| {
-        const glyph = src.at(x, y);
-        if (glyph == clear) continue;
+        const index = src.at(x, y);
+        if (index == clear) continue;
         const up = 1 - @as(f32, @floatFromInt(y)) / height_f;
         const away: i32 = @intFromFloat(@round(@as(f32, @floatFromInt(most)) * up * up));
         const left = how == .parted and x * 2 < src.w;
         const shift: i32 = if (left) -away else away;
-        set(grid, @as(i32, @intCast(x)) + shift, @intCast(y), glyph);
+        grid.put(@as(i32, @intCast(x)) + shift, @intCast(y), color_of(index));
     };
     return grid;
 }
 
 fn front(gpa: std.mem.Allocator, src: art.Grid, rows: usize, frame: u32) !art.Grid {
-    const grid = try blank(gpa, src.w, src.h);
+    const grid = try art.Grid.init(gpa, src.w, src.h);
     for (src.h - rows..src.h) |y| for (0..src.w) |x| {
-        const glyph = src.at(x, y);
-        if (glyph == clear) continue;
+        const index = src.at(x, y);
+        if (index == clear) continue;
         const lift: i32 = @intFromBool(frame % 2 == 1 and x % 2 == 1 and y + 1 < src.h);
-        set(grid, @intCast(x), @as(i32, @intCast(y)) - lift, glyph);
+        grid.put(@intCast(x), @as(i32, @intCast(y)) - lift, color_of(index));
     };
     return grid;
 }
 
+// a flora grid file: palette letters, no hole
 fn read_grid(gpa: std.mem.Allocator, text: []const u8) !art.Grid {
-    var width: usize = 0;
-    var height: usize = 0;
-    var px: std.ArrayList(u8) = .empty;
-    var lines = std.mem.splitScalar(u8, text, '\n');
-    while (lines.next()) |raw| {
-        if (raw.len > 0 and raw[0] == '#') continue;
-        const before = px.items.len;
-        for (raw) |glyph| {
-            if (glyph == ' ' or glyph == '\r') continue;
-            if (std.mem.indexOfScalar(u8, glyphs, glyph) == null) return error.BadGlyph;
-            try px.append(gpa, glyph);
-        }
-        const row = px.items.len - before;
-        if (row == 0) continue;
-        if (width != 0 and row != width) return error.Ragged;
-        width = row;
-        height += 1;
-    }
-    return .{ .w = width, .h = height, .px = try px.toOwnedSlice(gpa) };
+    var bad_line: usize = 0;
+    const grid = try art.Grid.parse(gpa, text, &bad_line);
+    if (std.mem.indexOfScalar(u8, grid.px, art.Grid.hole) != null) return error.BadGlyph;
+    return grid;
 }
 
 pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
@@ -330,7 +317,7 @@ test "a patch: palette glyphs only, heads whole, the rim emptier than the middle
         var rim: u32 = 0;
         for (0..g.h) |y| for (0..g.w) |x| {
             const c = g.at(x, y);
-            try std.testing.expect(std.mem.indexOfScalar(u8, glyphs, c) != null);
+            try std.testing.expect(c < palette.rgb.len);
             if (c == clear) continue;
             try std.testing.expect(x > 0 and y > 0 and x + 1 < g.w and y + 1 < g.h);
             const dx = (@as(f32, @floatFromInt(x)) - 32) / 32;
@@ -371,12 +358,32 @@ test "bend keeps the bottom row, parts the top; front keeps only the low band" {
     defer gpa.free(src.px);
     const p = try bend(gpa, src, .parted, 1);
     defer gpa.free(p.px);
-    try std.testing.expectEqualSlices(u8, ".g..g.", p.px[18..24]);
-    try std.testing.expectEqualSlices(u8, "g....g", p.px[0..6]);
+    try expect_rows("g....g\ng....g\n.g..g.\n.g..g.\n", p);
     const l = try bend(gpa, src, .lean, 1);
     defer gpa.free(l.px);
-    try std.testing.expectEqualSlices(u8, "..g..g", l.px[0..6]);
+    try expect_rows("..g..g\n..g..g\n.g..g.\n.g..g.\n", l);
     const f = try front(gpa, src, 2, 0);
     defer gpa.free(f.px);
-    try std.testing.expectEqualSlices(u8, "............" ++ ".g..g..g..g.", f.px);
+    try expect_rows("......\n......\n.g..g.\n.g..g.\n", f);
 }
+
+fn expect_rows(want: []const u8, grid: art.Grid) !void {
+    var out: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer out.deinit();
+    try print_rows(grid, &out.writer);
+    try std.testing.expectEqualStrings(want, out.written());
+}
+
+pub const commands = [_]Command{
+    .{
+        .name = "flora",
+        .args = "patch <w> <h> <seed> <meadow|poppy|buttercup|lavender> | spikes <w> <h> <seed> " ++
+            "<foxglove|cattail> <count> | bend <grid> <parted|lean> <px> | front <grid> <rows> " ++
+            "<frame>",
+        .help =
+        \\flower patches and tall plant cells as glyph grids from the user's heads
+        \\(agent/workfiles/art/flora/patches/recipe.sh builds every flora grid)
+        ,
+        .run = command,
+    },
+};

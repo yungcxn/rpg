@@ -1,8 +1,8 @@
-# the werewolf level 2 face facing down, hurt flash, no brow bar (the white flash grades pillow
+# the wolf level 3 face facing down, hurt flash, no brow bar (the white flash grades pillow
 # shaded with it) (the user's pick c, 2026-12-05), pasted over the 3d head at the jaw mark (paste
 # face <this> 5 4): 2x2 eyes with a glint, a wide snout, the mouth line, two long bared fangs; the
 # render's eye slits are covered by fur patches facing down (wolf/kits.py eyefur); the colors
-# follow face_2.txt (the right facing one); . keeps
+# follow face_3.txt (the right facing one); . keeps
 ..........
 ..........
 ..ss..ss..
