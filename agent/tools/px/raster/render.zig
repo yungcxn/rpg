@@ -4,10 +4,9 @@ const std = @import("std");
 const materials = @import("materials.zig");
 const Shot = @import("Shot.zig");
 const structure = @import("structure.zig");
-const crisp = @import("crisp.zig");
 
-pub const ss = 4;
-pub const none = 255;
+const ss = 4;
+const none = 255;
 const cover_share = 6;
 const detail_share = 3;
 const shade_swing = 0.5;
@@ -18,13 +17,9 @@ const line_depth = 2.0;
 const ink_depth = 0.6;
 const seam_depth = 0.15;
 const weld_depth = 5.0;
-// FIXME: 872 lines, 370 of them tests, and four of those test the material table ("house
-// materials sit after...", kite and sorter, "added later leave the older output byte equal")
-// and three the structure checks: move them beside materials.zig and structure.zig; dot,
-// length and outline below are the vector helpers and px/grid_ops.zig outline again
 const light = [3]f32{ -0.5, -0.6, 0.75 };
 
-pub const Samples = struct {
+const Samples = struct {
     w: usize,
     h: usize,
     depth: []f32,
@@ -60,7 +55,7 @@ fn edge(from: Shot.Vertex, to: Shot.Vertex, x: f32, y: f32) f32 {
     return (to.x - from.x) * (y - from.y) - (to.y - from.y) * (x - from.x);
 }
 
-pub fn fill(samples: *Samples, tri: Shot.Tri) void {
+fn fill(samples: *Samples, tri: Shot.Tri) void {
     const verts = tri.v;
     const area = edge(verts[0], verts[1], verts[2].x, verts[2].y);
     if (@abs(area) < min_area) return;
@@ -94,7 +89,7 @@ pub fn fill(samples: *Samples, tri: Shot.Tri) void {
     };
 }
 
-pub const Pixel = struct {
+const Pixel = struct {
     mat: u8 = none,
     part: u16 = 0,
     depth: f32 = 0,
@@ -104,7 +99,7 @@ pub const Pixel = struct {
     n: [3]f32 = .{ 0, 0, 0 },
 };
 
-pub fn resolve(samples: *const Samples, x: usize, y: usize) Pixel {
+fn resolve(samples: *const Samples, x: usize, y: usize) Pixel {
     var count: [materials.table.len]u8 = @splat(0);
     for (0..ss) |j| for (0..ss) |i| {
         const sample_mat = samples.mat[(y * ss + j) * samples.w + x * ss + i];
@@ -152,7 +147,7 @@ pub fn resolve(samples: *const Samples, x: usize, y: usize) Pixel {
     return out;
 }
 
-pub fn band(material: materials.Material, level: f32, prev: ?u8) u8 {
+fn band(material: materials.Material, level: f32, prev: ?u8) u8 {
     const steps: f32 = @floatFromInt(material.ramp.len - 1);
     const position = level * steps;
     if (prev) |held| {
@@ -170,8 +165,6 @@ pub const Options = struct {
     tex: []const Texture = &.{},
     relief: ?[]Relief = null,
     check: structure.Check = .fail,
-    // null: the plain 1x render (every older output byte equal); set: crisp.zig's rules
-    crisp: ?crisp.Crisp = null,
 };
 
 pub const Relief = struct { drawn: bool = false, lift: u8 = 0, normal: [3]f32 = .{ 0, 0, 1 } };
@@ -179,7 +172,6 @@ const max_lift = 127;
 const relief_tilt = 0.5;
 
 pub fn render(gpa: std.mem.Allocator, shot: Shot, options: Options) ![]u8 {
-    if (options.crisp) |rules| return crisp.render(gpa, shot, options, rules);
     const w = shot.w + 2 * options.pad;
     const h = shot.h;
     const pad: f32 = @floatFromInt(options.pad);
@@ -315,7 +307,7 @@ fn relief(
     };
 }
 
-pub const Lines = struct {
+const Lines = struct {
     gpa: std.mem.Allocator,
     parts: []const Shot.Part,
     seams: ?*std.ArrayList(structure.SeamPixel),
@@ -364,7 +356,7 @@ fn occludes(
     return near.depth - far_at_near > apart and near_at_far - far.depth > apart;
 }
 
-pub fn contour(pix: []const Pixel, color: []u8, w: usize, h: usize, lines: Lines) !void {
+fn contour(pix: []const Pixel, color: []u8, w: usize, h: usize, lines: Lines) !void {
     for (0..h) |y| for (0..w) |x| {
         const pixel = pix[y * w + x];
         if (pixel.mat == none or materials.table[pixel.mat].detail) continue;
@@ -438,7 +430,7 @@ fn merge_lone(
     };
 }
 
-pub fn recolor(pix: []const Pixel, color: []u8, w: usize, h: usize) void {
+fn recolor(pix: []const Pixel, color: []u8, w: usize, h: usize) void {
     for (0..h) |y| for (0..w) |x| {
         const i = y * w + x;
         const pixel = pix[i];
@@ -480,7 +472,7 @@ fn texture(pix: []const Pixel, color: []u8, bands: []const u8, h: usize, tex: Te
     };
 }
 
-pub fn outline(color: []u8, pix: []const Pixel, copy: []u8, w: usize, h: usize) void {
+fn outline(color: []u8, pix: []const Pixel, copy: []u8, w: usize, h: usize) void {
     for (copy, color, pix) |*dest, src, pixel| {
         dest.* = if (pixel.mat != none and materials.table[pixel.mat].bare) 0 else src;
     }
@@ -493,7 +485,7 @@ pub fn outline(color: []u8, pix: []const Pixel, copy: []u8, w: usize, h: usize) 
     };
 }
 
-pub fn square(part: u16, mat: u8, x0: f32, y0: f32, x1: f32, y1: f32, d: f32) [2]Shot.Tri {
+fn square(part: u16, mat: u8, x0: f32, y0: f32, x1: f32, y1: f32, d: f32) [2]Shot.Tri {
     const n: [3]f32 = .{ 0, -1, 0 };
     const a: Shot.Vertex = .{ .x = x0, .y = y0, .d = d, .n = n };
     const b: Shot.Vertex = .{ .x = x1, .y = y0, .d = d, .n = n };
@@ -593,11 +585,8 @@ test "pad: a figure past the cell's edge stays whole and outlined, nothing else 
     };
 }
 
-test "house materials sit after the armor schemes; a texture steps only its material" {
+test "a texture steps only its material" {
     const t = std.testing;
-    try t.expect(
-        materials.material_index("thatch").? > materials.material_index("armor_orchid").?,
-    );
     var arena = std.heap.ArenaAllocator.init(t.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
@@ -654,7 +643,7 @@ test "a band holds from the previous frame near a step, moves past it" {
     try std.testing.expectEqual(@as(u8, 3), band(m, 0.95, 1));
 }
 
-test "the kite and sorter materials sit after the older ones and shade inside their ramps" {
+test "the kite and sorter materials shade inside their ramps" {
     const t = std.testing;
     var arena = std.heap.ArenaAllocator.init(t.allocator);
     defer arena.deinit();
@@ -664,7 +653,6 @@ test "the kite and sorter materials sit after the older ones and shade inside th
     };
     for (names) |n| {
         const m = materials.material_index(n).?;
-        try t.expect(m > materials.material_index("armor_orchid").?);
         var tris = square(0, m, 1, 1, 7, 7, 0);
         for (&tris) |*tri| for (&tri.v, 0..) |*v, j| {
             v.n = .{ -0.9 + 0.6 * @as(f32, @floatFromInt(j)), -0.3, 0.4 };
@@ -882,8 +870,4 @@ test "structure: a welded part in front of another keeps its line, it is a real 
         try t.expect(px[y * 12 + 4] != dark);
     }
     try t.expectEqual(@as(usize, 0), problems.items.len);
-}
-
-test {
-    _ = crisp;
 }

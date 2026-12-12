@@ -348,7 +348,7 @@ const commands = [_]Command{
             "[frames <i,..>]]...",
         .help =
         \\print a shot's frames side by side, rendered from posed triangles
-        \\(agent/workfiles/blender/export.py, see agent/tools/px/raster.zig); `# mark` lines give
+        \\(agent/workfiles/blender/export.py, see agent/tools/px/raster/); `# mark` lines give
         \\the marks per frame in sword overlay px (body + 16, 8); paste: a drawn part (a head) over
         \\every frame with the mark (or the listed ones), its px ax,ay on it, turned as px turn
         \\does; up to 8; wide: a cell <tiles> wide, the figure in its middle (a pose past the
@@ -430,9 +430,12 @@ pub fn main(init: std.process.Init) !void {
 // named): every command file reached through the table, the rest by a refAllDecls walk
 test {
     _ = main;
-    _ = @import("px/raster.zig");
+    _ = @import("px/raster/materials.zig");
+    _ = @import("px/raster/Shot.zig");
+    _ = @import("px/raster/render.zig");
+    _ = @import("px/raster/structure.zig");
+    _ = @import("px/raster/botany.zig");
     _ = Ctx;
-    _ = @import("px/raster.zig");
     _ = px_sheet;
     _ = @import("px/args.zig");
     _ = shot;

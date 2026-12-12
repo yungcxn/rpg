@@ -3,7 +3,6 @@
 const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");
-const raster = @import("raster.zig");
 const Ctx = @import("Ctx.zig");
 const args = @import("args.zig");
 const art = @import("art");

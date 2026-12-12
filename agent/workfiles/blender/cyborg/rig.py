@@ -25,7 +25,7 @@ CONCEPTS = {
 C = CONCEPTS[os.environ.get("CYBORG", "a")]
 K = C["arm"]
 # the arm's plates and joints: round 1's orange metal, or a recolor of it, violet, venom or
-# dawn, the user's pick (raster.zig "recolors": the same px, each ramp step in another hue;
+# dawn, the user's pick (raster/materials.zig "recolors": the same px, each ramp step in another hue;
 # purple joints)
 ARM = os.environ.get("CYBORG_ARM", "dawn")
 PLATE, JOINT = ("plate", "boots") if ARM == "orange" else (f"plate_{ARM}", "joint_violet")
@@ -66,7 +66,7 @@ def off(p, dx=0.0, dy=0.0, dz=0.0):
 
 
 # the machine arm (the critics: soft spheres read as a sack or flesh): flat boxes in orange
-# metal (raster.zig "plate": the top planes sand, a hard light edge; fronts orange, the
+# metal (raster/materials.zig "plate": the top planes sand, a hard light edge; fronts orange, the
 # far sides rust and wine), ink iron joints and bands between them, ink rivets; a big
 # shoulder plate, a narrower forearm, a big gauntlet fist (the proportions of release
 # armored arms)

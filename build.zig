@@ -436,6 +436,7 @@ fn tools(
         .{ .name = "art", .module = libs.art },
         .{ .name = "blade_room", .module = libs.blade_room },
         .{ .name = "vecmath", .module = file_module(b, "src/engine/vecmath.zig") },
+        .{ .name = "swing_frames", .module = file_module(b, "src/game/art/base/swing_frames.zig") },
     });
     tool_step(b, "px", px, "Pixel art tool, see agent/tools/px.zig");
 

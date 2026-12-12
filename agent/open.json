@@ -87,7 +87,7 @@
       "id": "complexity",
       "title": "repo complexity reduction: fresh eyes write FIXMEs, then fix every one",
       "topic": "dev-loop",
-      "state": "waits",
+      "state": "running",
       "at": "2026-12-11 17:40",
       "after": [],
       "notes": [
@@ -466,7 +466,7 @@
         {
           "id": "cx-px-small",
           "title": "px small FIXMEs: unused imports, fx.float, palette.Color names, one art Rect, crisp drop",
-          "state": "waits",
+          "state": "done",
           "notes": [
             "built: fx.float, palette names, art.Rect, art.normal_rgb, materials map, turn, Env",
             "waits: confirm crisp drop and shape on raster (both answers were the recommended)",
@@ -476,10 +476,11 @@
         {
           "id": "cx-px-raster",
           "title": "px raster FIXMEs: facade gone, tests beside their files, Shot parse once, shape on raster",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "materials tie rule, Rig Mark, bvh split, smear/rake sweep, rake spec print, compose",
-            "shape on raster materials and light (q and a 2026-12-12); blade.zig aliases, phase"
+            "built: raster hub gone, order tests one pinned list, parse_all, MarkLine, swing_frames",
+            "left: shape on raster materials and light (confirmed), bvh split, smear/rake sweep",
+            "left: rake spec print via art.blade Spec, compose/pose strip join; rerun kitframes"
           ]
         },
         {

@@ -3,7 +3,6 @@
 const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");
-const raster = @import("raster.zig");
 const Ctx = @import("Ctx.zig");
 const px_sheet = @import("sheet.zig");
 const patch = @import("patch.zig");
@@ -356,9 +355,7 @@ pub fn raster_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8)
     var problems: std.ArrayList(structure.Problem) = .empty;
     const result = try raster_shot(ctx, text, words[1], words[2..], .{ .into = &problems }, true);
     for (result.shot.marks, 0..) |frame_marks, frame| for (frame_marks) |mark| {
-        try out.print("# mark {s} {d} {d:.1} {d:.1} {d:.0}\n", .{
-            mark.key, frame, mark.x + art.overlay.x, mark.y + art.overlay.y, mark.ang,
-        });
+        try Shot.MarkLine.print(out, mark, frame, mark.x + art.overlay.x, mark.y + art.overlay.y);
     };
     try px_sheet.print_legend(out);
     try art.Grid.print(out, result.grid);

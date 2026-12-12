@@ -454,23 +454,7 @@ pub const renders_as = blk: {
     break :blk r;
 };
 
-// FIXME: five tests (with a pinned list of every name) guard the table order only because
-// raster ties go by the lowest index: a tie rule that does not depend on the index (part order,
-// or an explicit priority field) frees the order and these tests go
-test "new materials sit after every older one: older exports render the same" {
-    try std.testing.expectEqual(@as(?u8, 28), material_index("lamp_off"));
-    try std.testing.expectEqual(@as(?u8, 29), material_index("armor_night"));
-    try std.testing.expectEqual(@as(?u8, 31), material_index("armor_orchid"));
-    for (table[0..32]) |m| try std.testing.expect(m.recolors == null);
-}
-
-test "the collie and banger materials sit after the armor schemes" {
-    const last_older = material_index("armor_orchid").?;
-    for ([_][]const u8{ "collie_coat", "aerial", "bottle", "brass", "flash", "lamp_snow" }) |n|
-        try std.testing.expect(material_index(n).? > last_older);
-}
-
-test "the vampire's materials come after the older ones, dark ramps on the palette" {
+test "the vampire's materials: dark ramps on the palette, their inked pairs" {
     const t = std.testing;
     const names = [_][]const u8{
         "vampire_coat",       "vampire_lining", "vampire_skin",
@@ -478,9 +462,7 @@ test "the vampire's materials come after the older ones, dark ramps on the palet
         "vampire_collar_red",
     };
     for (names) |n| {
-        const i = material_index(n).?;
-        try t.expect(i > material_index("armor_orchid").?);
-        const m = table[i];
+        const m = table[material_index(n).?];
         try t.expect(!m.detail);
         for (m.ramp) |c| try t.expect(c >= 1 and c <= snow);
         if (!std.mem.eql(u8, n, "vampire_skin")) try t.expectEqual(@as(u8, ink), m.ramp[0]);
@@ -504,6 +486,8 @@ test "the vampire's cold and dusk looks keep the base look's inked pairs" {
     }
 }
 
+// raster ties go by the lowest index, so the table is append only: another tie rule would move
+// every older export's px
 test "the order of the existing materials never changes: raster ties go by lowest index" {
     const pinned =
         \\ skin hair cape tunic trousers boots strap eye_white pupil metal fur mane snout
@@ -537,4 +521,5 @@ test "the order of the existing materials never changes: raster ties go by lowes
         };
     }
     try std.testing.expectEqual(@as(usize, 128), i);
+    for (table[0..32]) |m| try std.testing.expect(m.recolors == null);
 }

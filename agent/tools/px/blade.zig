@@ -4,17 +4,9 @@ const std = @import("std");
 const art = @import("art");
 const blade_room = @import("blade_room");
 const vecmath = @import("vecmath");
-const raster = @import("raster.zig");
 const Ctx = @import("Ctx.zig");
+const swing_frames = @import("swing_frames");
 const Shot = @import("raster/Shot.zig");
-// FIXME: thirteen local aliases of render.* and overlay.*: call them qualified, the body says
-// where each comes from (the same point as audio/ambience.zig's aliases)
-
-// FIXME: the swing phases to body frames are src/game/player Pose.zig's again by hand (the
-// comment below names it): import the game's table so a changed swing reaches the specs
-const phase_body = [5]usize{ 0, 1, 1, 2, 3 };
-// Shears' snips: the off hand's cut on its own body frame (player/Pose.zig snips)
-const snips_body = [5]usize{ 0, 1, 2, 3, 3 };
 
 const min_smear_deg = 40;
 
@@ -48,7 +40,7 @@ fn blade_spec(
     out: *std.Io.Writer,
     hands: [4]Shot.Mark,
     weapon: art.looks.Weapon,
-    body: [5]usize,
+    body: [5]u8,
 ) !void {
     const arcs = art.looks.arcs.get(weapon);
     const full = arcs.len;
@@ -103,7 +95,7 @@ test "bladespec: a stab streaks its extension, holds its angle, stays off the ce
     const hands = [4]Shot.Mark{
         mark(4, 21, 85), mark(7, 25, 90), mark(5, 23, 80), mark(4, 25, -90),
     };
-    try blade_spec(&w, hands, .bridgebreaker, phase_body);
+    try blade_spec(&w, hands, .bridgebreaker, swing_frames.four);
     try std.testing.expectEqualStrings(
         \\frame hand 20 29 ang 85 style bridgebreaker
         \\frame hand 23 33 ang 90 style bridgebreaker streak
@@ -123,7 +115,7 @@ test "bladespec: a stab streaks its extension, holds its angle, stays off the ce
         var spec_buf: [512]u8 = undefined;
         var spec: std.Io.Writer = .fixed(&spec_buf);
         try spec.writeAll("size 48 48\n");
-        try blade_spec(&spec, deep, weapon, phase_body);
+        try blade_spec(&spec, deep, weapon, swing_frames.four);
         for (0..blade_room.looks) |level| {
             const g = try art.blade.blades(
                 arena,
@@ -131,7 +123,7 @@ test "bladespec: a stab streaks its extension, holds its angle, stays off the ce
                 blade_room.room,
                 @intCast(level),
             );
-            const cell_w = g.w / phase_body.len;
+            const cell_w = g.w / swing_frames.four.len;
             for (0..g.h) |y| for (0..g.w) |x| {
                 const side = x % cell_w == 0 or x % cell_w == cell_w - 1;
                 if (side or y == 0 or y == g.h - 1) try std.testing.expectEqual(0, g.at(x, y));
@@ -174,9 +166,9 @@ pub fn spec_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !
         words[2],
     ) orelse return error.Usage;
     var key: []const u8 = "hand";
-    var body = phase_body;
+    var body = swing_frames.four;
     for (words[3..]) |word| {
-        if (std.mem.eql(u8, word, "snips")) body = snips_body else key = word;
+        if (std.mem.eql(u8, word, "snips")) body = swing_frames.snips else key = word;
     }
     var hands: [4]Shot.Mark = undefined;
     if (shot.marks.len != hands.len) return error.NeedFourFrames;

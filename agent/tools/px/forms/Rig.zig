@@ -3,12 +3,11 @@
 const std = @import("std");
 const Canvas = @import("Canvas.zig");
 const art = @import("art");
+const Shot = @import("../raster/Shot.zig");
 
 const Rig = @This();
 
-// FIXME: raster.zig's Mark (key, x, y, ang) again as (x, y, angle), and the "# mark" lines px
-// raster prints are parsed here by hand: one Mark with the writer and the reader side by side;
-// a hash map of hash maps holds a handful of marks: a flat list searched by name and frame
+// a mark placed on the canvas
 pub const Mark = struct { x: f64, y: f64, angle: f64 };
 
 pub const Spec = struct {
@@ -20,30 +19,18 @@ pub const Spec = struct {
 };
 
 frames: []const []const []const u8,
-marks: std.StringHashMapUnmanaged(std.AutoHashMapUnmanaged(usize, Mark)),
+marks: []const Shot.MarkLine,
 spec: Spec,
 
 pub const Put = struct { keep: f64 = 1.0, flip: bool = false, recolor: ?u8 = null };
 
 pub fn load(arena: std.mem.Allocator, text: []const u8, spec: Spec) !Rig {
     var rows: std.ArrayList([]const u8) = .empty;
-    var rig: Rig = .{ .frames = &.{}, .marks = .empty, .spec = spec };
+    var marks: std.ArrayList(Shot.MarkLine) = .empty;
     var lines = std.mem.splitScalar(u8, text, '\n');
     while (lines.next()) |line| {
-        if (std.mem.startsWith(u8, line, "# mark")) {
-            var words = std.mem.tokenizeScalar(u8, line, ' ');
-            _ = words.next();
-            _ = words.next();
-            const name = words.next() orelse return error.BadMark;
-            const frame = try std.fmt.parseInt(usize, words.next() orelse return error.BadMark, 10);
-            const found: Mark = .{
-                .x = try std.fmt.parseFloat(f64, words.next() orelse return error.BadMark),
-                .y = try std.fmt.parseFloat(f64, words.next() orelse return error.BadMark),
-                .angle = try std.fmt.parseFloat(f64, words.next() orelse return error.BadMark),
-            };
-            const entry = try rig.marks.getOrPut(arena, name);
-            if (!entry.found_existing) entry.value_ptr.* = .empty;
-            try entry.value_ptr.put(arena, frame, found);
+        if (try Shot.MarkLine.parse(line)) |found| {
+            try marks.append(arena, found);
         } else if (line.len > 0 and line[0] != '#') {
             const squeezed = try arena.alloc(u8, line.len);
             var len: usize = 0;
@@ -63,8 +50,7 @@ pub fn load(arena: std.mem.Allocator, text: []const u8, spec: Spec) !Rig {
         for (rows.items, 0..) |row, j| cut[j] = row[i * spec.frame_w ..][0..spec.frame_w];
         frame.* = cut;
     }
-    rig.frames = frames;
-    return rig;
+    return .{ .frames = frames, .marks = marks.items, .spec = spec };
 }
 
 pub fn put(
@@ -92,7 +78,13 @@ pub fn put(
 }
 
 pub fn mark(rig: Rig, name: []const u8, frame: usize, cx: f64, gy: f64) Mark {
-    const found = rig.marks.get(name).?.get(frame).?;
+    // the last line wins, as a repeated mark overwrote the earlier one
+    var i = rig.marks.len;
+    const found = while (i > 0) {
+        i -= 1;
+        const m = rig.marks[i];
+        if (m.frame == frame and std.mem.eql(u8, m.key, name)) break m;
+    } else unreachable;
     return .{
         .x = cx + found.x - rig.spec.mark_dx - rig.spec.center,
         .y = gy + found.y - rig.spec.mark_dy - rig.spec.ground,
