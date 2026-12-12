@@ -2,7 +2,7 @@
 # put at tile 144,108
 size 48 48
 frame hand 21 29 ang 82 len 14 style bridgebreaker
-frame hand 23 37 ang 87 len 14 style bridgebreaker streak 5
+frame hand 23 37 ang 87 len 14 style bridgebreaker streak
 frame hand 23 37 ang 87 len 14 style bridgebreaker
 frame hand 21 33 ang 88 len 14 style bridgebreaker
 frame hand 20 34 ang -89 len 14 style bridgebreaker

@@ -115,13 +115,13 @@ pub fn blade(grid: Grid, spec: Blade) void {
         }
     }
     for (body.at[0..body.count], body.color[0..body.count]) |point, color| {
-        grid.put(point, @backingInt(color));
+        grid.put(point[0], point[1], color);
     }
     const sides = [4][2]i32{ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } };
     for (body.at[0..body.count]) |point| for (sides) |offset| {
         const neighbor = [2]i32{ point[0] + offset[0], point[1] + offset[1] };
-        if (body.find(neighbor) == null and grid.pixel(neighbor) == 0) {
-            grid.put(neighbor, @backingInt(look.outline));
+        if (body.find(neighbor) == null and grid.get(neighbor[0], neighbor[1]) == 0) {
+            grid.put(neighbor[0], neighbor[1], look.outline);
         }
     };
 }

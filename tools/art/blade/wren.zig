@@ -2,10 +2,12 @@
 
 const std = @import("std");
 const paint = @import("paint.zig");
+const hash = @import("../hash.zig");
 const Pen = @import("Pen.zig");
 const palette = @import("palette");
+const blade_room = @import("blade_room");
 
-pub const looks = [paint.levels]paint.Look{
+pub const looks = [blade_room.looks]paint.Look{
     lamp_look(cool_lamp, .blue),
     lamp_look(warm_lamp, .rust),
     .{
@@ -137,7 +139,7 @@ fn smear_fire(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     if (d < -0.5) return .clear;
     if (d > thick + tooth) {
         const cinder = t < 0.55 and t > 0.1 and d < thick + 4.5 and
-            paint.hash(@divFloor(x, 2), yy) % 17 == 0;
+            hash.at(@divFloor(x, 2), yy, 0) % 17 == 0;
         return if (cinder) (if (t > 0.3) .orange else .red) else .clear;
     }
     if (d > thick) return if (d > thick + tooth - 1.0) .wine else .red;
@@ -190,7 +192,7 @@ fn fire(p: Pen, k: u2) void {
 }
 
 /// frame k of the hit of a look of `level`
-pub fn hit(p: Pen, level: u2, k: u2) void {
+pub fn hit(p: Pen, level: blade_room.Look, k: u2) void {
     switch (level) {
         0 => lamp(p, k, .{ .sky, .blue }),
         1 => lamp(p, k, .{ .sand, .orange }),

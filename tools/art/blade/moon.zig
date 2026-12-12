@@ -2,12 +2,14 @@
 
 const std = @import("std");
 const paint = @import("paint.zig");
+const hash = @import("../hash.zig");
 const Pen = @import("Pen.zig");
 const palette = @import("palette");
+const blade_room = @import("blade_room");
 
-pub const looks = [paint.levels]paint.Look{ basalt_look(0), basalt_look(1), basalt_look(2) };
+pub const looks = [blade_room.looks]paint.Look{ basalt_look(0), basalt_look(1), basalt_look(2) };
 
-fn basalt_look(comptime level: u2) paint.Look {
+fn basalt_look(comptime level: blade_room.Look) paint.Look {
     return .{
         .blade = basalt(level),
         .start = 5,
@@ -20,12 +22,12 @@ fn basalt_look(comptime level: u2) paint.Look {
 // Moon sword, dark basalt (kb/design/weapons.txt moon sword, page moon-sword take b): the moon's
 // dark maria stone flecked with pale highland, a snow crescent along the edge (the lit limb); 2 px
 // broader a level, level 3 a little less (wider, its up facing sweep reaches under the feet)
-const basalt_half = [paint.levels]f32{ 2.2, 3.2, 3.9 };
+const basalt_half = [blade_room.looks]f32{ 2.2, 3.2, 3.9 };
 
 // the guard as level 1 drew it: a guard grown with the blade reached under the feet facing up
 const basalt_guard = 2.8;
 
-fn basalt(comptime level: u2) paint.BladeFn {
+fn basalt(comptime level: blade_room.Look) paint.BladeFn {
     const half = basalt_half[level];
     return struct {
         fn f(uu: f32, v: f32, c: paint.Shade) palette.Color {
@@ -48,8 +50,8 @@ fn basalt(comptime level: u2) paint.BladeFn {
             const limb = 0.8 + 1.6 * @sin(std.math.pi * @min(1, k / 0.9));
             if (v > width + 0.3 - limb) return if (v > width - 0.7 or c.lit) .snow else .sky;
             if (v > width + 0.3 - limb - 0.9) return .sky;
-            if (paint.hash(paint.fl(t * 0.7), paint.fl(v + 9)) % 5 == 0) return .navy;
-            if (paint.hash(paint.fl(t), paint.fl(v * 2 + 9)) % 23 == 0) return .snow;
+            if (hash.at(paint.fl(t * 0.7), paint.fl(v + 9), 0) % 5 == 0) return .navy;
+            if (hash.at(paint.fl(t), paint.fl(v * 2 + 9), 0) % 23 == 0) return .snow;
             return .blue;
         }
     }.f;
@@ -92,6 +94,6 @@ fn moon(p: Pen, k: u2) void {
 }
 
 /// frame k of the hit, one for every level
-pub fn hit(p: Pen, _: u2, k: u2) void {
+pub fn hit(p: Pen, _: blade_room.Look, k: u2) void {
     moon(p, k);
 }

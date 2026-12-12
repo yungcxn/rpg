@@ -30,6 +30,15 @@ pub fn build(b: *std.Build) void {
     const blade_room = b.createModule(.{
         .root_source_file = b.path("src/game/art/base/blade_room.zig"),
     });
+    const blob = b.createModule(.{ .root_source_file = b.path("tools/blob.zig") });
+    // the blade pack's names and layout (its blob is embedded lazily, so the bakes import it too)
+    const blade_pack_layout = b.createModule(.{
+        .root_source_file = b.path("src/game/art/base/blade_pack.zig"),
+        .imports = &.{
+            .{ .name = "blob", .module = blob },
+            .{ .name = "blade_room", .module = blade_room },
+        },
+    });
     // the art libs (tools/art.zig) the build's bakes and the agent's tools share
     const art_imports = [_]std.Build.Module.Import{
         .{ .name = "png", .module = png },
@@ -43,14 +52,10 @@ pub fn build(b: *std.Build) void {
     });
     // the beam chunk cells the derive step draws (src/game/art/base/chunk.zig, also the game's)
     const chunk = b.createModule(.{ .root_source_file = b.path("src/game/art/base/chunk.zig") });
-    const blob = b.createModule(.{ .root_source_file = b.path("tools/blob.zig") });
     const derive_imports = [_]std.Build.Module.Import{
         .{ .name = "blob", .module = blob },
         .{ .name = "blade_room", .module = blade_room },
-        .{ .name = "blade_pack", .module = b.createModule(.{
-            .root_source_file = b.path("src/game/art/base/blade_pack.zig"),
-            .imports = &.{.{ .name = "blob", .module = blob }},
-        }) },
+        .{ .name = "blade_pack", .module = blade_pack_layout },
         .{ .name = "png", .module = png },
         .{ .name = "image", .module = image },
         .{ .name = "palette", .module = palette },
@@ -58,6 +63,18 @@ pub fn build(b: *std.Build) void {
         .{ .name = "chunk", .module = chunk },
         .{ .name = "stamps", .module = b.createModule(.{
             .root_source_file = b.path("src/game/art/base/stamps.zig"),
+        }) },
+        .{ .name = "dither", .module = b.createModule(.{
+            .root_source_file = b.path("src/engine/Renderer/shaders/dither.zig"),
+        }) },
+        .{ .name = "cyborg_band", .module = b.createModule(.{
+            .root_source_file = b.path("src/game/art/forms/cyborg_band.zig"),
+        }) },
+        .{ .name = "card_rows", .module = b.createModule(.{
+            .root_source_file = b.path("src/game/art/menu/card_rows.zig"),
+        }) },
+        .{ .name = "cards", .module = b.createModule(.{
+            .root_source_file = b.path("src/game/cards.zig"),
         }) },
     };
     // the drawn pngs plus the art derived from them, from code and from the blade specs
@@ -132,22 +149,23 @@ pub fn build(b: *std.Build) void {
         .target = b.graph.host,
         .optimize = optimize,
     });
-    const ink_layout = b.createModule(.{
-        .root_source_file = b.path("src/game/art/base/ink.zig"),
-        .imports = &.{.{ .name = "blob", .module = blob }},
-    });
     const ink_tool_mod = b.createModule(.{
         .root_source_file = b.path("tools/ink.zig"),
         .target = b.graph.host,
-        .optimize = .debug,
+        .optimize = .fast,
         .imports = &.{
             .{ .name = "blob", .module = blob },
-            .{ .name = "ink_layout", .module = ink_layout },
+            .{ .name = "png", .module = png },
+            .{ .name = "art", .module = art },
+            .{ .name = "art_ink", .module = b.createModule(.{
+                .root_source_file = b.path("src/game/art/base/ink.zig"),
+                .imports = &.{.{ .name = "blob", .module = blob }},
+            }) },
         },
     });
     const ink_tool = b.addExecutable(.{ .name = "ink", .root_module = ink_tool_mod });
     const run_ink = b.addRunArtifact(ink_tool);
-    run_ink.addFileArg(sheet_bin);
+    run_ink.addFileArg(sheet_png);
     const ink_bin = run_ink.addOutputFileArg("ink.bin");
 
     const engine = b.createModule(.{
@@ -390,6 +408,10 @@ pub fn build(b: *std.Build) void {
             .{ .name = "image", .module = image },
             .{ .name = "palette", .module = palette },
             .{ .name = "art", .module = art },
+            .{ .name = "blade_room", .module = blade_room },
+            .{ .name = "vecmath", .module = b.createModule(.{
+                .root_source_file = b.path("src/engine/vecmath.zig"),
+            }) },
         },
     });
     px_mod.addAnonymousImport("sheet_png", .{ .root_source_file = sheet_png });

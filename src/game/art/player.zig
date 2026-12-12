@@ -211,11 +211,10 @@ pub const look: engine.Strip.Look = .{
 };
 
 pub const sword = struct {
-    pub const room = blade_room;
     pub const frames = blade_pack.max_frames;
     pub const Source = blade_pack.Source;
-    pub const BladeLook = blade_pack.Look;
-    pub const looks = blade_pack.looks;
+    pub const BladeLook = blade_room.Look;
+    pub const looks = blade_room.looks;
     // per class its weapon's spec names (blade_pack.zig names); the wolf claws every arc
     pub const weapons = [_][]const u8{
         "hedgecutter", "bridgebreaker", "wren",  "moon",        "fallow",
@@ -357,8 +356,8 @@ pub const sword = struct {
         return sets[class].get(smear);
     }
 
-    pub const hit_frames = blade_pack.hit_frames;
-    pub const hit_cell_px = blade_pack.hit_cell_px;
+    pub const hit_frames = blade_room.hit_frames;
+    pub const hit_cell_px = blade_room.hit_cell_px;
 
     /// a look's hit frame f (tools/art/blade/looks.zig hit): its box and the box's offset in the
     /// hit cell

@@ -2,17 +2,19 @@
 
 const std = @import("std");
 const paint = @import("paint.zig");
+const hash = @import("../hash.zig");
 const Pen = @import("Pen.zig");
 const palette = @import("palette");
+const blade_room = @import("blade_room");
 
-pub const looks = [paint.levels]paint.Look{ shear_look(0), shear_look(1), shear_look(2) };
+pub const looks = [blade_room.looks]paint.Look{ shear_look(0), shear_look(1), shear_look(2) };
 
 // Shears (kb/design/weapons.txt blade levels): half a sheep shear, the
 // spring bow's half curled back behind the hand as its guard. 1 the split half, a flat
 // triangle; 2 ground to a needle, red thread on the grip, a fleece tuft in the bow; 3 the needle
 // grown long and broad, both edges live, the bow ground into a hooked second edge, a gleam
 // running down it
-fn shear_look(comptime level: u2) paint.Look {
+fn shear_look(comptime level: blade_room.Look) paint.Look {
     return .{
         .blade = switch (level) {
             0 => split_shear,
@@ -113,7 +115,7 @@ fn smear_snip(t: f32, d: f32, _: f32, _: i32, _: i32) palette.Color {
 // 2: the sliver, fleece shed off its tail
 fn smear_fleece(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
     if (t < 0.55 and d > -3.5 and d < 1) {
-        const h = paint.hash(@divFloor(x, 2), @divFloor(yy, 2));
+        const h = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
         if (h % 5 == 0) return if (h % 2 == 0) .snow else .sand;
     }
     const thick = 0.6 + 2.0 * t;
@@ -124,7 +126,7 @@ fn smear_fleece(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
 // 3: a jaw, a bright crescent closing to a snap at its head, more fleece shed off its tail
 fn smear_jaw(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     if (t < 0.6 and d > -4 and d < 0.5) {
-        const h = paint.hash(@divFloor(x, 2), @divFloor(yy, 2));
+        const h = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
         if (h % 4 == 0) return if (h % 2 == 0) .snow else .sand;
     }
     var thick = 0.7 + 2.8 * std.math.pow(f32, t, 1.4);
@@ -204,7 +206,7 @@ fn deep(p: Pen, k: u2) void {
 }
 
 /// frame k of the hit of a look of `level`
-pub fn hit(p: Pen, level: u2, k: u2) void {
+pub fn hit(p: Pen, level: blade_room.Look, k: u2) void {
     switch (level) {
         0 => snip(p, k),
         1 => cross(p, k),

@@ -2,7 +2,7 @@
 # hand (the marks' blades pointed up: forward grip cuts run level, the snap crosses an X)
 size 48 48
 frame hand 24 33 ang 160 style shears
-frame hand 31 31 ang -10 style shears streak 7
+frame hand 31 31 ang -10 style shears streak
 frame hand 24 34 ang 175 style shears
 frame hand 28 33 ang -20 style shears
 frame hand 28 33 ang -20 style shears

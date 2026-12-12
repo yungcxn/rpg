@@ -2,7 +2,7 @@
 # Dreck's knife (its base: the shiv): cocked at the hip, a quick jab with a streak, out, back
 size 48 48
 frame hand 20 32 ang 70 style dreck
-frame hand 24 32 ang 88 style dreck streak 4
+frame hand 24 32 ang 88 style dreck streak
 frame hand 24 32 ang 88 style dreck
 frame hand 24 32 ang 84 style dreck
 frame hand 21 32 ang 60 style dreck

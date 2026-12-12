@@ -2,7 +2,7 @@
 # Dreck's shiv (light 1, 3): cocked at the hip, a quick jab with a streak, out, back
 size 48 48
 frame hand 26 32 ang 20 style dreck
-frame hand 31 30 ang -2 style dreck streak 5
+frame hand 31 30 ang -2 style dreck streak
 frame hand 31 30 ang -2 style dreck
 frame hand 31 30 ang -6 style dreck
 frame hand 29 31 ang 30 style dreck

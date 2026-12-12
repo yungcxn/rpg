@@ -84,12 +84,6 @@ const ring = struct {
     const squash = 1.1;
     const pulse = [_]f32{ 0.3, 0.5, 0.7, 0.5 };
     const pulse_ticks = engine.layout.ticks_per_second / 10;
-    const bayer = [4][4]u8{
-        .{ 0, 8, 2, 10 },
-        .{ 12, 4, 14, 6 },
-        .{ 3, 11, 1, 9 },
-        .{ 15, 7, 13, 5 },
-    };
     const reach: i32 = @intFromFloat(to);
     const from_eye = std.enums.EnumArray(Kind, [2]f32).init(.{
         .front = .{ 0, 1 },
@@ -106,7 +100,7 @@ const ring = struct {
         if (d < from or d > to) return null;
         const keep = (0.5 + pulse[step] * 0.4) * (1 - (d - from) / (to - from));
         const cell = [2]i32{ @mod(px[0] + phase[0], 4), @mod(px[1] + phase[1], 4) };
-        const rank = bayer[@intCast(cell[1])][@intCast(cell[0])];
+        const rank = engine.dither.bayer4(@intCast(cell[0]), @intCast(cell[1]));
         if (@as(f32, @floatFromInt(rank)) >= keep * 16) return null;
         return if (d > red) .wine else .red;
     }
@@ -374,12 +368,6 @@ test "every look frame's face is take c's box, unlit, at its eye; none from behi
 // take c's far glow as its mockup drew it (vw2.zig `far`: f64 on its canvas, the eye at 33, 34,
 // the dither by canvas px): the px it put at that offset from the eye, red or wine
 fn take_c_ring(off: [2]i32, pulse: f64) ?palette.Color {
-    const bayer = [4][4]u8{
-        .{ 0, 8, 2, 10 },
-        .{ 12, 4, 14, 6 },
-        .{ 3, 11, 1, 9 },
-        .{ 15, 7, 13, 5 },
-    };
     const eye = [2]i32{ 33, 34 };
     const x: f64 = @floatFromInt(eye[0] + off[0]);
     const y: f64 = @floatFromInt(eye[1] + off[1]);
@@ -388,7 +376,7 @@ fn take_c_ring(off: [2]i32, pulse: f64) ?palette.Color {
     const d = std.math.hypot(x - hx, (y - hy) * 1.1);
     if (d < 5 or d > 9) return null;
     const k = (0.5 + pulse * 0.4) * (1 - (d - 5) / 4.0);
-    const rank = bayer[@intFromFloat(@mod(y, 4))][@intFromFloat(@mod(x, 4))];
+    const rank = engine.dither.bayer4(@intFromFloat(@mod(x, 4)), @intFromFloat(@mod(y, 4)));
     if (@as(f64, @floatFromInt(rank)) >= k * 16) return null;
     return if (d > 7) .wine else .red;
 }

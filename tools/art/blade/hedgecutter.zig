@@ -2,10 +2,12 @@
 
 const std = @import("std");
 const paint = @import("paint.zig");
+const hash = @import("../hash.zig");
 const Pen = @import("Pen.zig");
 const palette = @import("palette");
+const blade_room = @import("blade_room");
 
-pub const looks = [paint.levels]paint.Look{
+pub const looks = [blade_room.looks]paint.Look{
     .{ .blade = hook, .start = 4, .smear = smear_hook },
     .{ .blade = slasher, .start = 4.5, .smear = smear_slash, .facet = 33 },
     .{ .blade = sawback, .start = 4, .smear = smear_saw },
@@ -78,7 +80,7 @@ fn smear_hook(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     if (len < 4.5) thick += 2.4 * (1 - len / 4.5);
     if (d < -0.5 or d > thick) return .clear;
     if (t < 0.4) {
-        if (paint.hash(@divFloor(x, 2), @divFloor(yy, 2)) % 3 != 0) return .clear;
+        if (hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0) % 3 != 0) return .clear;
         return if (d < 1.5) .orange else .rust;
     }
     if (d < 0.6) return .snow;
@@ -190,7 +192,7 @@ fn saw(p: Pen, k: u2) void {
 }
 
 /// frame k of the hit of a look of `level`
-pub fn hit(p: Pen, level: u2, k: u2) void {
+pub fn hit(p: Pen, level: blade_room.Look, k: u2) void {
     switch (level) {
         0 => hook_hit(p, k),
         1 => slash(p, k),

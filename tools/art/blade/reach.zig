@@ -2,10 +2,12 @@
 
 const std = @import("std");
 const paint = @import("paint.zig");
+const hash = @import("../hash.zig");
 const Pen = @import("Pen.zig");
 const palette = @import("palette");
+const blade_room = @import("blade_room");
 
-pub const looks = [paint.levels]paint.Look{ reach_look(0), reach_look(1), reach_look(2) };
+pub const looks = [blade_room.looks]paint.Look{ reach_look(0), reach_look(1), reach_look(2) };
 
 // Shepherd's Reach (kb/design/weapons.txt blade levels): a herder's long ash
 // staff, u 0 at the fore hand, the haft running back through the rear one; the crook on the
@@ -13,7 +15,7 @@ pub const looks = [paint.levels]paint.Look{ reach_look(0), reach_look(1), reach_
 // crook, its hook ground sharp, a short spike forged on; 2 a bigger crook with a brass herd bell
 // in it, a leaf blade, cord where the hands go; 3 a long bright leaf blade forged into the
 // crook, the bell kept, the herd's red ribbon streaming back from the collar
-fn reach_look(comptime level: u2) paint.Look {
+fn reach_look(comptime level: blade_room.Look) paint.Look {
     return .{
         .blade = switch (level) {
             0 => plain_crook,
@@ -128,7 +130,7 @@ fn smear_wool(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     var thick = 0.6 + 1.3 * std.math.pow(f32, t, 0.8);
     if (len < 3) thick += 1.4 * (1 - len / 3);
     if (d < -0.4 or d > thick) return .clear;
-    if (t < 0.3) return if (paint.hash(x, yy) % 3 == 0) .sand else .clear;
+    if (t < 0.3) return if (hash.at(x, yy, 0) % 3 == 0) .sand else .clear;
     return if (d < 0.7) .snow else .sand;
 }
 
@@ -230,7 +232,7 @@ fn horns(p: Pen, k: u2) void {
 }
 
 /// frame k of the hit of a look of `level`
-pub fn hit(p: Pen, level: u2, k: u2) void {
+pub fn hit(p: Pen, level: blade_room.Look, k: u2) void {
     switch (level) {
         0 => parted(p, k),
         1 => peal_hit(p, k),

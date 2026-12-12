@@ -5,13 +5,12 @@
 // box and packs the boxes under the sheet; the game draws a box at its offset in the cell
 const std = @import("std");
 const blob = @import("blob");
+const blade_room = @import("blade_room");
 
 pub const facings = [_][]const u8{ "right", "down", "up" };
 pub const max_frames = 5;
-/// a blade's level looks (kb/design/weapons.txt blade levels): each spec is rendered once a look; a
-//look / drawn the same as the first shares its boxes
-pub const looks = 3;
-pub const Look = std.math.IntFittingRange(0, looks - 1);
+// each spec is rendered once a look (blade_room.looks); a look drawn the same as the first
+// shares its boxes
 
 /// a spec per facing: assets/blades/<name>_<facing>.txt, a name <weapon>/<arc>: swing is swung by
 /// every arc without its own spec, smear_<smear> a move's crescent, <arc>_off Shears' off hand
@@ -121,12 +120,9 @@ pub const specs = blk: {
 
 pub const Source = std.math.IntFittingRange(0, names.len - 1);
 
-/// each look's hit (tools/art/blade/looks.zig hit): frames around the contact at the middle of a
-/// cell, one per weapon look (tools/art/blade/looks.zig Weapon, art_player.sword's weapons: both
-/// check it)
+/// each look's hit (tools/art/blade/looks.zig hit, its cell blade_room.hit_cell_px), one per
+/// weapon look (tools/art/blade/looks.zig Weapon, art_player.sword's weapons: both check it)
 pub const weapons = 10;
-pub const hit_frames = 3;
-pub const hit_cell_px = 48;
 
 pub fn has(comptime name: []const u8) bool {
     for (names) |n| if (std.mem.eql(u8, n, name)) return true;
@@ -146,8 +142,8 @@ pub const FeetUp = i6;
 /// a frame's box: sheet tile x, y and its size in tiles (w 0: nothing inked), and its tile
 /// offset in the blade cell
 pub const Frame = struct { tx: u8, ty: u8, w: u8, h: u8, cell_tx: u8, cell_ty: u8 };
-pub const Table = [names.len][looks][facings.len][max_frames]Frame;
-pub const Hits = [weapons][looks][hit_frames]Frame;
+pub const Table = [names.len][blade_room.looks][facings.len][max_frames]Frame;
+pub const Hits = [weapons][blade_room.looks][blade_room.hit_frames]Frame;
 
 /// Well Chain's specs: each frame's hand and angle (spec px in the body's 48 px frame,
 /// degrees), where the live links start and from which the head hangs (view/fight/wellchain.zig)
@@ -171,11 +167,11 @@ const pack: Pack = blk: {
         @compileError("blade_pack.bin: " ++ @errorName(err) ++ " (written for another layout?)");
 };
 
-pub fn frame(s: Source, look: Look, facing: usize, f: usize) Frame {
+pub fn frame(s: Source, look: blade_room.Look, facing: usize, f: usize) Frame {
     return pack.blades[s][look][facing][f];
 }
 
-pub fn hit(weapon: usize, look: Look, f: usize) Frame {
+pub fn hit(weapon: usize, look: blade_room.Look, f: usize) Frame {
     return pack.hits[weapon][look][f];
 }
 

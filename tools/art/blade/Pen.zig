@@ -4,40 +4,17 @@ const std = @import("std");
 const Grid = @import("../Grid.zig");
 const palette = @import("palette");
 
-// FIXME: Pen is a sixth bounds checked canvas (set, a bresenham seg, ring, box) beside Grid,
-// derive/cards/Canvas.zig (line, arc, rect): its shapes join the one Grid drawing lib
 const Pen = @This();
 
 grid: Grid,
 c: [2]i32,
 
 pub fn set(p: Pen, x: i32, yy: i32, color: palette.Color) void {
-    const at = [2]i32{ p.c[0] + x, p.c[1] + yy };
-    if (at[0] < 0 or at[1] < 0 or at[0] >= p.grid.w or at[1] >= p.grid.h) return;
-    const i = @as(usize, @intCast(at[1])) * p.grid.w + @as(usize, @intCast(at[0]));
-    p.grid.px[i] = @backingInt(color);
+    p.grid.put(p.c[0] + x, p.c[1] + yy, color);
 }
 
 pub fn seg(p: Pen, from: [2]i32, to: [2]i32, color: palette.Color) void {
-    var at = from;
-    const dx: i32 = @intCast(@abs(to[0] - from[0]));
-    const dy: i32 = -@as(i32, @intCast(@abs(to[1] - from[1])));
-    const sx: i32 = if (from[0] < to[0]) 1 else -1;
-    const sy: i32 = if (from[1] < to[1]) 1 else -1;
-    var err = dx + dy;
-    while (true) {
-        p.set(at[0], at[1], color);
-        if (at[0] == to[0] and at[1] == to[1]) break;
-        const e2 = 2 * err;
-        if (e2 >= dy) {
-            err += dy;
-            at[0] += sx;
-        }
-        if (e2 <= dx) {
-            err += dx;
-            at[1] += sy;
-        }
-    }
+    p.grid.seg(.{ p.c[0] + from[0], p.c[1] + from[1] }, .{ p.c[0] + to[0], p.c[1] + to[1] }, color);
 }
 
 pub fn ray(p: Pen, r0: f32, r1: f32, deg: f32, color: palette.Color) void {
@@ -66,11 +43,7 @@ pub fn moved(p: Pen, x: i32) Pen {
 }
 
 pub fn box(p: Pen, x: i32, yy: i32, bw: i32, bh: i32, color: palette.Color) void {
-    var j: i32 = 0;
-    while (j < bh) : (j += 1) {
-        var i: i32 = 0;
-        while (i < bw) : (i += 1) p.set(x + i, yy + j, color);
-    }
+    p.grid.rect(p.c[0] + x, p.c[1] + yy, bw, bh, color);
 }
 
 pub fn ellipse(p: Pen, rx: f32, ry: f32, from: f32, to: f32, color: palette.Color) void {

@@ -2,6 +2,8 @@
 
 const std = @import("std");
 const art = @import("art");
+const blade_room = @import("blade_room");
+const vecmath = @import("vecmath");
 const raster = @import("raster.zig");
 const Ctx = @import("Ctx.zig");
 const Shot = @import("raster/Shot.zig");
@@ -22,11 +24,9 @@ const phase_contact = 1;
 
 const phase_follow = 2;
 
-const max_stab_px = 12;
-
 // how far a stab's reach passes the cell, whose border px stay clear (ink there reads as cut)
 fn overflow(hand: [2]f32, dir: [2]f32, reach: f32) f32 {
-    const room = art.overlay.cell_room;
+    const room = blade_room.room;
     const first = [2]f32{
         0.5 - @as(f32, @floatFromInt(room.left)),
         0.5 - @as(f32, @floatFromInt(room.up)),
@@ -50,16 +50,11 @@ fn blade_spec(
     weapon: art.looks.Weapon,
     body: [5]usize,
 ) !void {
-    const full = art.blade.default_len_of(weapon);
-    const smear_radius: u32 = if (art.looks.long(
-        weapon,
-    )) art.blade.long_smear_radius else art.blade.sword_smear_radius;
-    const thick: u32 = if (art.looks.long(
-        weapon,
-    )) art.blade.long_thick else art.blade.sword_thick;
-    const aim = art.overlay.unit(hands[1].ang);
+    const arcs = art.looks.arcs.get(weapon);
+    const full = arcs.len;
+    const aim = vecmath.heading(hands[1].ang);
     const drive = (hands[1].x - hands[0].x) * aim[0] + (hands[1].y - hands[0].y) * aim[1];
-    const stab = @abs(art.overlay.turn(hands[0].ang, hands[1].ang)) < min_smear_deg and
+    const stab = @abs(vecmath.turn(hands[0].ang, hands[1].ang)) < min_smear_deg and
         drive >= min_stab_px;
     const reach = art.blade.reach_at(weapon, full);
     const grip = art.blade.hilt(weapon);
@@ -70,8 +65,8 @@ fn blade_spec(
         if (phase == phase_follow and held) ang = if (stab)
             @round(hands[1].ang)
         else
-            @round(hand_mark.ang + art.overlay.turn(hand_mark.ang, hands[2].ang) / 2);
-        const dir = art.overlay.unit(ang);
+            @round(hand_mark.ang + vecmath.turn(hand_mark.ang, hands[2].ang) / 2);
+        const dir = vecmath.heading(ang);
         const hand = [2]f32{
             @round(hand_mark.x + art.overlay.x),
             @round(hand_mark.y + art.overlay.y),
@@ -83,15 +78,14 @@ fn blade_spec(
         var len = full;
         while (len > 1 and overflow(.{ x, y }, dir, art.blade.reach_at(weapon, len)) > 0) len -= 1;
         try out.print("frame hand {d} {d} ang {d}", .{ x, y, ang });
-        if (len != art.blade.default_len) try out.print(" len {d}", .{len});
+        if (len != arcs.len) try out.print(" len {d}", .{len});
         if (weapon != .hedgecutter) try out.print(" style {t}", .{weapon});
-        const streak = @round(@min(drive, max_stab_px));
-        if (phase == phase_contact and stab) try out.print(" streak {d}", .{streak});
-        const swept = art.overlay.turn(hands[0].ang, hand_mark.ang);
+        if (phase == phase_contact and stab) try out.writeAll(" streak");
+        const swept = vecmath.turn(hands[0].ang, hand_mark.ang);
         if (phase == phase_contact and @abs(swept) >= min_smear_deg) {
             const from = @round(hands[0].ang);
             try out.print(" smear {d} {d} {d} {d} {d} {d}", .{
-                x, y, smear_radius, from, from + @round(swept), thick,
+                x, y, arcs.smear_radius, from, from + @round(swept), arcs.thick,
             });
         }
         try out.writeByte('\n');
@@ -111,11 +105,11 @@ test "bladespec: a stab streaks its extension, holds its angle, stays off the ce
     };
     try blade_spec(&w, hands, .bridgebreaker, phase_body);
     try std.testing.expectEqualStrings(
-        \\frame hand 20 29 ang 85 len 14 style bridgebreaker
-        \\frame hand 23 33 ang 90 len 14 style bridgebreaker streak 4
-        \\frame hand 23 33 ang 90 len 14 style bridgebreaker
-        \\frame hand 21 31 ang 80 len 14 style bridgebreaker
-        \\frame hand 20 33 ang -90 len 14 style bridgebreaker
+        \\frame hand 20 29 ang 85 style bridgebreaker
+        \\frame hand 23 33 ang 90 style bridgebreaker streak
+        \\frame hand 23 33 ang 90 style bridgebreaker
+        \\frame hand 21 31 ang 80 style bridgebreaker
+        \\frame hand 20 33 ang -90 style bridgebreaker
         \\
     , w.buffered());
 
@@ -130,11 +124,11 @@ test "bladespec: a stab streaks its extension, holds its angle, stays off the ce
         var spec: std.Io.Writer = .fixed(&spec_buf);
         try spec.writeAll("size 48 48\n");
         try blade_spec(&spec, deep, weapon, phase_body);
-        for (0..art.paint.levels) |level| {
+        for (0..blade_room.looks) |level| {
             const g = try art.blade.blades(
                 arena,
                 spec.buffered(),
-                art.overlay.cell_room,
+                blade_room.room,
                 @intCast(level),
             );
             const cell_w = g.w / phase_body.len;
@@ -160,7 +154,7 @@ pub fn blade_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) 
         level = n - 1;
         rest = rest[1..];
     }
-    var room = art.overlay.cell_room;
+    var room = blade_room.room;
     if (rest.len != 0 and rest.len != 4) return error.Usage;
     if (rest.len == 4) inline for (.{ "left", "right", "up", "down" }, 0..) |side, i| {
         @field(room, side) = try art.cli.number(usize, rest[i]);

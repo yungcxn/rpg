@@ -1,6 +1,6 @@
 //! pixel grades of an art strip: numbers, issues and a score
-// FIXME: no bake uses the grader (only agent/tools/px and tests/grades.zig): a dev tool inside
-// the build's art lib (tools FIXME.txt)
+
+// no bake grades: it sits in the art lib because px and tests/grades.zig both read it
 
 const std = @import("std");
 const palette = @import("palette");
@@ -89,7 +89,7 @@ pub fn still(gpa: std.mem.Allocator, grid: Grid, ground: u8) !Still {
         sum_luma_slope += light * slope;
     };
     for (used[1..]) |in_use| result.colors += @intFromBool(in_use);
-    result.orphans = orphans(grid);
+    result.orphans = grid.orphans(&.{});
     const cluster_info = try clusters(gpa, grid);
     result.specks = cluster_info.specks;
     result.clusters = cluster_info.count;
@@ -110,50 +110,15 @@ fn corr(count: f32, sum_a: f32, sum_b: f32, sum_aa: f32, sum_bb: f32, sum_ab: f3
     return covariance / @sqrt(variance_a * variance_b);
 }
 
-// FIXME: a brute force square search per pixel for the chebyshev distance tools/sheet.zig
-// tile_material computes in two passes: one distance transform both use
+// each solid px's chebyshev distance to the nearest clear px or the grid's edge, capped
 fn depth_map(grid: Grid, depth: []u8) void {
     for (0..grid.h) |y| for (0..grid.w) |x| {
-        if (!solid(grid, @intCast(x), @intCast(y))) {
-            depth[y * grid.w + x] = 0;
-            continue;
-        }
-        var reach: u8 = 1;
-        search: while (reach < max_depth) : (reach += 1) {
-            const radius: isize = reach;
-            var dy: isize = -radius;
-            while (dy <= radius) : (dy += 1) {
-                var dx: isize = -radius;
-                while (dx <= radius) : (dx += 1) {
-                    const cell_x: isize = @as(isize, @intCast(x)) + dx;
-                    const cell_y: isize = @as(isize, @intCast(y)) + dy;
-                    if (!solid(grid, cell_x, cell_y)) break :search;
-                }
-            }
-        }
-        depth[y * grid.w + x] = reach;
+        const edge = @min(@min(x + 1, grid.w - x), @min(y + 1, grid.h - y));
+        const inside = solid(grid, @intCast(x), @intCast(y));
+        depth[y * grid.w + x] = if (inside) @intCast(@min(edge, 255)) else 0;
     };
-}
-
-// FIXME: Grid.zig orphans (positions, 8 neighbours) and this count are two orphan checks: one
-pub fn orphans(grid: Grid) usize {
-    var count: usize = 0;
-    for (0..grid.h) |y| for (0..grid.w) |x| {
-        const color = grid.at(x, y);
-        if (color == 0 or color >= palette.rgb.len) continue;
-        if (same_neighbors(grid, x, y, color) == 0) count += 1;
-    };
-    return count;
-}
-
-fn same_neighbors(grid: Grid, x: usize, y: usize, color: u8) usize {
-    var count: usize = 0;
-    for (0..3) |dy| for (0..3) |dx| {
-        if (dx == 1 and dy == 1) continue;
-        if (x + dx < 1 or y + dy < 1 or x + dx > grid.w or y + dy > grid.h) continue;
-        if (grid.at(x + dx - 1, y + dy - 1) == color) count += 1;
-    };
-    return count;
+    Grid.chebyshev(.{ .w = grid.w, .h = grid.h, .px = depth });
+    for (depth) |*d| d.* = @min(d.*, max_depth);
 }
 
 const Clusters = struct { count: usize = 0, specks: usize = 0 };
@@ -339,28 +304,22 @@ pub const Frame = struct {
 };
 
 pub fn frame(grid: Grid) Frame {
-    var result: Frame = .{ .top = grid.h, .left = grid.w };
+    const box = grid.inked(.{ 0, 0, grid.w, grid.h }) orelse
+        return .{ .top = grid.h, .left = grid.w };
+    var result: Frame = .{ .top = box.y0, .foot = box.y1 - 1, .left = box.x0, .right = box.x1 - 1 };
     var sum_x: f32 = 0;
     var sum_y: f32 = 0;
-    for (0..grid.h) |y| for (0..grid.w) |x| {
+    for (box.y0..box.y1) |y| for (box.x0..box.x1) |x| {
         if (!solid(grid, @intCast(x), @intCast(y))) continue;
         result.area += 1;
-        result.top = @min(result.top, y);
-        result.foot = @max(result.foot, y);
-        result.left = @min(result.left, x);
-        result.right = @max(result.right, x);
         sum_x += @floatFromInt(x);
         sum_y += @floatFromInt(y);
     };
-    if (result.area > 0) {
-        result.cx = sum_x / @as(f32, @floatFromInt(result.area));
-        result.cy = sum_y / @as(f32, @floatFromInt(result.area));
-    }
+    result.cx = sum_x / @as(f32, @floatFromInt(result.area));
+    result.cy = sum_y / @as(f32, @floatFromInt(result.area));
     return result;
 }
 
-// FIXME: change (a changed px ratio between frames) measures what agent/tools/px/churn.zig
-// measures per cycle step: one changed px measure
 pub const Change = struct { ratio: f32 = 0, thirds: [3]f32 = @splat(0) };
 
 pub fn change(previous: Grid, current: Grid) Change {

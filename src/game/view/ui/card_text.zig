@@ -6,8 +6,7 @@ const fit = @import("../../ui/text/fit.zig");
 const cards = @import("../../cards.zig");
 const art_font = @import("../../art/font.zig");
 const art_menu_cards = @import("../../art/menu/cards.zig");
-
-const parts = art_menu_cards;
+const card_rows = @import("../../art/menu/card_rows.zig");
 
 pub const max_name_rows = 2;
 pub const about_rows = 8;
@@ -16,24 +15,29 @@ pub const gold_name_line = art_font.cap + 3;
 pub const name_line = art_font.cap + 4;
 
 const card_in_sprite = 2;
-const belt_bottom = parts.belt_at[1] + parts.slot_h;
+const belt_bottom = card_rows.belt_at[1] + card_rows.slot_h;
 const folio_seed = [2]u16{
-    @intFromFloat(parts.pocket_at[0] / 2),
-    @intFromFloat(belt_bottom + (parts.folio_h - belt_bottom) / 2),
+    card_rows.pocket_at[0] / 2,
+    belt_bottom + (card_rows.folio_h - belt_bottom) / 2,
 };
 const plate_seed = [2]u16{
-    @intFromFloat(parts.plate_at[0] + card_in_sprite + parts.plate_size[0] / 2),
-    @intFromFloat(parts.plate_at[1] + card_in_sprite + parts.plate_size[1] / 2),
+    card_rows.plate_at[0] + card_in_sprite + card_rows.plate_size[0] / 2,
+    card_rows.plate_at[1] + card_in_sprite + card_rows.plate_size[1] / 2,
 };
 
-pub const about_box = fit.flat_rect(.menu, parts.folio(0, 0).cell, folio_seed[0], folio_seed[1]);
+pub const about_box = fit.flat_rect(
+    .menu,
+    art_menu_cards.folio(0, 0).cell,
+    folio_seed[0],
+    folio_seed[1],
+);
 pub const about_space: fit.Space = .{ .w = about_box.w, .h = about_box.h };
 pub const about_at = [2]u16{ about_box.x + about_pad, about_box.y + 1 };
 
 pub const plates = blk: {
     var t: std.EnumArray(cards.Id, fit.Rect) = .initUndefined();
     for (std.enums.values(cards.Id)) |card| {
-        const cell = parts.face(@backingInt(card), 0, 0).cell;
+        const cell = art_menu_cards.face(@backingInt(card), 0, 0).cell;
         var rect = fit.flat_rect(.menu, cell, plate_seed[0], plate_seed[1]);
         rect.x -= card_in_sprite;
         rect.y -= card_in_sprite;

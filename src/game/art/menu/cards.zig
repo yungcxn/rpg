@@ -4,110 +4,93 @@ const std = @import("std");
 const engine = @import("engine");
 const sheet = @import("../base/sheet.zig");
 const skilltree = @import("skilltree.zig");
+const card_rows = @import("card_rows.zig");
 
-pub const first_ty = 81;
-pub const rows = 30;
-
-pub const card_w = 44;
-pub const card_h = 60;
-pub const thumb_w = 22;
-pub const thumb_h = 30;
-pub const half_w = 22;
-pub const mini_w = 10;
-pub const mini_h = 14;
-
-pub const folio_w = 240;
-pub const folio_h = 176;
-pub const belt_at = [2]f32{ 15, 21 };
-pub const belt_pitch = 33;
-pub const slot_w = 24;
-pub const slot_h = 32;
-pub const pocket_at = [2]f32{ 129, 18 };
-pub const pocket_pitch = [2]f32{ 52, 76 };
-pub const pocket_w = 46;
-pub const pocket_h = 62;
-pub const plate_at = [2]f32{ 4, 31 };
-pub const plate_size = [2]f32{ 38, 23 };
-
-const face_per_row = 20;
-
-fn part(x: f32, y: f32, tx: usize, ty: usize, w: u8, h: u8) engine.layout.Sprite {
-    return skilltree.part(x, y, @intCast(tx), @intCast(first_ty + ty), w, h);
+fn part(x: f32, y: f32, place: card_rows.Place) engine.layout.Sprite {
+    const at_x = x - @as(f32, @floatFromInt(place.dx));
+    const at_y = y - @as(f32, @floatFromInt(place.dy));
+    const ty = card_rows.first_ty + place.ty;
+    return skilltree.part(at_x, at_y, @intCast(place.tx), @intCast(ty), place.w, place.h);
 }
 
 pub fn folio(x: f32, y: f32) engine.layout.Sprite {
-    return part(x, y, 0, 0, folio_w / 16, folio_h / 16);
+    return part(x, y, card_rows.folio);
 }
 
 pub fn face(i: usize, x: f32, y: f32) engine.layout.Sprite {
-    return part(x - 2, y - 2, i % face_per_row * 3, 11 + i / face_per_row * 4, 3, 4);
+    return part(x, y, card_rows.face(i));
 }
 
 pub fn half(i: usize, x: f32, y: f32) engine.layout.Sprite {
-    return part(x - 5, y - 2, i * 2, 19, 2, 4);
+    return part(x, y, card_rows.half(i));
 }
 
 pub fn thumb(i: usize, x: f32, y: f32) engine.layout.Sprite {
-    return part(x - 5, y - 1, i * 2, 23, 2, 2);
+    return part(x, y, card_rows.thumb(i));
 }
 
 pub fn edge(frame: usize, x: f32, y: f32) engine.layout.Sprite {
-    return part(x - 6, y - 2, frame, 25, 1, 4);
+    return part(x, y, card_rows.edge(frame));
 }
 
 pub fn back(x: f32, y: f32) engine.layout.Sprite {
-    return part(x - 2, y - 2, 6, 25, 3, 4);
+    return part(x, y, card_rows.back);
 }
 
 pub fn back_thumb(x: f32, y: f32) engine.layout.Sprite {
-    return part(x - 5, y - 1, 10, 25, 2, 2);
+    return part(x, y, card_rows.back_thumb);
 }
 
 pub fn back_half(x: f32, y: f32) engine.layout.Sprite {
-    return part(x - 5, y - 2, 12, 25, 2, 4);
+    return part(x, y, card_rows.back_half);
 }
 
 pub fn mini(frame: usize, lit: bool, x: f32, y: f32) engine.layout.Sprite {
-    return part(x - 3, y - 1, frame * 2 + @intFromBool(!lit), 29, 1, 1);
+    return part(x, y, card_rows.mini(frame, lit));
 }
 
 pub fn mini_back(x: f32, y: f32) engine.layout.Sprite {
-    return part(x - 3, y - 1, 10, 29, 1, 1);
+    return part(x, y, card_rows.mini_back);
 }
 
 pub fn mini_empty(x: f32, y: f32) engine.layout.Sprite {
-    return part(x - 3, y - 1, 11, 29, 1, 1);
+    return part(x, y, card_rows.mini_empty);
 }
 
 fn tile_empty(tx: usize, ty: usize) bool {
-    return sheet.menu_tile_empty(tx, first_ty + ty);
+    return sheet.menu_tile_empty(tx, card_rows.first_ty + ty);
 }
 
-fn area_filled(tx: usize, ty: usize, w: usize, h: usize) bool {
-    for (0..h) |dy| for (0..w) |dx| if (tile_empty(tx + dx, ty + dy)) return false;
+fn area_filled(p: card_rows.Place) bool {
+    for (0..p.h) |dy| for (0..p.w) |dx| if (tile_empty(p.tx + dx, p.ty + dy)) return false;
     return true;
 }
 
-fn area_any(tx: usize, ty: usize, w: usize, h: usize) bool {
-    for (0..h) |dy| for (0..w) |dx| if (!tile_empty(tx + dx, ty + dy)) return true;
+fn area_any(p: card_rows.Place) bool {
+    for (0..p.h) |dy| for (0..p.w) |dx| if (!tile_empty(p.tx + dx, p.ty + dy)) return true;
     return false;
 }
 
 test "the atlas holds every card piece where the layout says, and is as tall as it should be" {
     const t = std.testing;
     const img = sheet.menu;
-    try t.expectEqual(@as(u32, (first_ty + rows) * 16), img.h);
-    try t.expect(first_ty >= skilltree.base_ty + 12);
-    try t.expect(area_filled(0, 0, folio_w / 16, folio_h / 16));
+    try t.expectEqual(@as(u32, (card_rows.first_ty + card_rows.rows) * 16), img.h);
+    try t.expect(card_rows.first_ty >= skilltree.base_ty + 12);
+    try t.expect(area_filled(card_rows.folio));
     for (0..21) |i| {
-        try t.expect(area_any(i % face_per_row * 3, 11 + i / face_per_row * 4, 3, 4));
-        try t.expect(area_any(i * 2, 19, 2, 4));
-        try t.expect(area_any(i * 2, 23, 2, 2));
+        for ([_]card_rows.Place{ card_rows.face(i), card_rows.half(i), card_rows.thumb(i) }) |p| {
+            try t.expect(area_any(p));
+        }
     }
     for (0..5) |k| {
-        try t.expect(area_any(k, 25, 1, 4));
-        try t.expect(area_any(k * 2, 29, 1, 1) and area_any(k * 2 + 1, 29, 1, 1));
+        try t.expect(area_any(card_rows.edge(k)));
+        try t.expect(area_any(card_rows.mini(k, true)) and area_any(card_rows.mini(k, false)));
     }
-    try t.expect(area_any(6, 25, 3, 4) and area_any(10, 25, 2, 2) and area_any(12, 25, 2, 4));
-    try t.expect(area_any(10, 29, 1, 1) and area_any(11, 29, 1, 1));
+    for ([_]card_rows.Place{
+        card_rows.back,
+        card_rows.back_thumb,
+        card_rows.back_half,
+        card_rows.mini_back,
+        card_rows.mini_empty,
+    }) |p| try t.expect(area_any(p));
 }

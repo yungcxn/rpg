@@ -15,11 +15,12 @@ const wellchain = @import("fight/wellchain.zig");
 
 // the body's 48 px frame in the overlay: its corner from the body cell
 const frame_offset = [2]f32{ -engine.layout.tile_px, -engine.layout.tile_px / 2 };
-const cell_feet = art_player.sword.room.feet;
+const cell_feet = blade_room.feet;
 const art_blade_pack = @import("../art/base/blade_pack.zig");
 const art_cyborg = @import("../art/forms/cyborg.zig");
 const art_ink = @import("../art/base/ink.zig");
 const art_player = @import("../art/player.zig");
+const blade_room = @import("blade_room");
 const art_props = @import("../art/props.zig");
 const engine = @import("engine");
 const terrain = @import("../world/overworld/terrain.zig");
@@ -93,7 +94,7 @@ fn blade_at(
 
     const corner = cell_corner(p, me);
     const box_w = @as(u32, shown.w) * engine.layout.tile_px;
-    const cell_w = art_player.sword.room.cell_px[0];
+    const cell_w = blade_room.cell_px[0];
     const box_x = if (c.flip) cell_w - shown.at[0] - box_w else shown.at[0];
     const x = corner[0] + @as(f32, @floatFromInt(box_x)) + @round(shift[0]);
     const y = corner[1] + @as(f32, @floatFromInt(shown.at[1])) + @round(shift[1]);
@@ -105,10 +106,10 @@ fn blade_at(
 
 // the blade cell's top left corner, the left facing mirrored about the body's frame
 fn cell_corner(p: *const Player, me: engine.layout.Sprite) [2]f32 {
-    const room = art_player.sword.room;
-    const room_before: f32 = if (player_look.shown_dir(p) == .left) room.right else room.left;
-    const x = me.x + player_look.overhang(p) + frame_offset[0] - room_before;
-    return .{ x, me.y + frame_offset[1] - art_player.sword.room.up };
+    const room = blade_room.room;
+    const before = if (player_look.shown_dir(p) == .left) room.right else room.left;
+    const x = me.x + player_look.overhang(p) + frame_offset[0] - @as(f32, @floatFromInt(before));
+    return .{ x, me.y + frame_offset[1] - @as(f32, @floatFromInt(room.up)) };
 }
 
 // the body's feet from a right facing box: px right of its middle, px above its bottom
@@ -152,7 +153,7 @@ test "the sword overlay stands on the player's feet (its shadow and light count 
 
 test "every packed blade frame's feet fit the sprite's feet fields, either facing" {
     const facings = [_]engine.Strip.Dir{ .right, .down, .up };
-    for (0..art_blade_pack.names.len) |source| for (0..art_blade_pack.looks) |l| for (facings) |d| {
+    for (0..art_blade_pack.names.len) |source| for (0..blade_room.looks) |l| for (facings) |d| {
         for (0..art_player.sword.frames) |f| {
             const look: art_player.sword.BladeLook = @intCast(l);
             const shown = art_player.sword.frame(
@@ -191,7 +192,7 @@ fn ink_bottom(shown: art_player.sword.Shown) ?u32 {
 test "facing up no blade reaches below the feet: behind the body it reads as through it" {
     const sources = art_blade_pack.names.len;
     const frames = art_player.sword.frames;
-    for (0..sources) |source| for (0..art_blade_pack.looks) |l| for (0..frames) |f| {
+    for (0..sources) |source| for (0..blade_room.looks) |l| for (0..frames) |f| {
         const look: art_player.sword.BladeLook = @intCast(l);
         const shown = art_player.sword.frame(@intCast(source), null, look, .up, @intCast(f)) orelse
             continue;
@@ -218,15 +219,16 @@ test "every blade frame's box lies in the blade cell at its place, the left faci
         const me = player_look.sprite_at(&g.player, 0);
         const corner = cell_corner(&g.player, me);
         const frame_left = me.x + player_look.overhang(&g.player) + frame_offset[0];
-        const room = art_player.sword.room;
-        const before: f32 = if (d == .left) room.right else room.left;
+        const room = blade_room.room;
+        const before: f32 = @floatFromInt(if (d == .left) room.right else room.left);
+        const up: f32 = @floatFromInt(room.up);
         try std.testing.expectEqual(frame_left - before, corner[0]);
-        try std.testing.expectEqual(me.y + frame_offset[1] - art_player.sword.room.up, corner[1]);
+        try std.testing.expectEqual(me.y + frame_offset[1] - up, corner[1]);
         const sw = sword_sprite(&g.player, 0, me) orelse continue;
         const size: engine.layout.Size = @bitCast(sw.size);
         const cell_px: [2]f32 = .{
-            @floatFromInt(art_player.sword.room.cell_px[0]),
-            @floatFromInt(art_player.sword.room.cell_px[1]),
+            @floatFromInt(blade_room.cell_px[0]),
+            @floatFromInt(blade_room.cell_px[1]),
         };
         try std.testing.expect(sw.x >= corner[0] and sw.y >= corner[1]);
         const box = [2]f32{
@@ -387,15 +389,15 @@ fn grip_at(
     const grip = art_blade_pack.grip(player_look.blade_block(p), facing, frame) orelse return null;
     const flip = p.dir == .left;
     const corner = cell_corner(p, me);
-    const cell_x = @as(f32, @floatFromInt(@as(i32, art_player.sword.room.left) + grip.x)) + 0.5;
-    const cell_w: f32 = @floatFromInt(art_player.sword.room.cell_px[0]);
+    const cell_x = @as(f32, @floatFromInt(@as(i32, blade_room.room.left) + grip.x)) + 0.5;
+    const cell_w: f32 = @floatFromInt(blade_room.cell_px[0]);
     const hand = [2]f32{
         corner[0] + if (flip) cell_w - cell_x else cell_x,
-        corner[1] + @as(f32, @floatFromInt(@as(i32, art_player.sword.room.up) + grip.y)) + 0.5,
+        corner[1] + @as(f32, @floatFromInt(@as(i32, blade_room.room.up) + grip.y)) + 0.5,
     };
     const deg: f32 = @floatFromInt(if (flip) 180 - @as(i32, grip.ang) else grip.ang);
     const rad = deg * std.math.pi / 180;
-    const len = art_player.sword.room.wellchain_len;
+    const len = blade_room.wellchain_len;
     return .{ .hand = hand, .head = .{ hand[0] + @cos(rad) * len, hand[1] + @sin(rad) * len } };
 }
 

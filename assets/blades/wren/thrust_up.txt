@@ -2,7 +2,7 @@
 # put at tile 124,124
 size 48 48
 frame hand 30 33 ang -69 style wren
-frame hand 29 26 ang -86 style wren streak 6
+frame hand 29 26 ang -86 style wren streak
 frame hand 29 26 ang -86 style wren
 frame hand 28 28 ang -88 style wren
 frame hand 28 31 ang -95 style wren

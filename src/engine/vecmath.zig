@@ -46,6 +46,17 @@ pub fn unit_or(v: @Vector(2, f32), none: @Vector(2, f32)) @Vector(2, f32) {
     return if (l == 0) none else v / @as(@Vector(2, f32), @splat(l));
 }
 
+/// the signed turn from one angle to another the short way, degrees in -180..180
+pub fn turn(from_deg: f32, to_deg: f32) f32 {
+    return @mod(to_deg - from_deg + 540, 360) - 180;
+}
+
+/// the unit vector at an angle in degrees
+pub fn heading(deg: f32) @Vector(2, f32) {
+    const rad = deg * std.math.pi / 180;
+    return .{ @cos(rad), @sin(rad) };
+}
+
 pub fn middle(box: [4]f32) @Vector(2, f32) {
     return .{ box[0] + box[2] / 2, box[1] + box[3] / 2 };
 }
@@ -66,4 +77,9 @@ test "vecmath: the vector forms give the scalar forms' exact floats" {
     try std.testing.expectEqual(a[0] + (b[0] - a[0]) * 2 / d, toward(a, b, 2)[0]);
     try std.testing.expectEqual(@Vector(2, f32){ 0, 1 }, unit(.{ 0, 0 }));
     try std.testing.expectEqual(@Vector(2, f32){ 5, 5 }, unit_or(.{ 0, 0 }, .{ 5, 5 }));
+}
+
+test "turn takes the short way" {
+    try std.testing.expectEqual(@as(f32, 20), turn(170, -170));
+    try std.testing.expectEqual(@as(f32, -90), turn(0, -90));
 }

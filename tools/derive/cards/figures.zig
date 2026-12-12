@@ -1,7 +1,8 @@
 //! small posed figures for the card art
 
 const std = @import("std");
-const Canvas = @import("Canvas.zig");
+const art = @import("art");
+const palette = @import("palette");
 
 pub const V = [2]f32;
 
@@ -165,7 +166,7 @@ pub fn parry(cx: f32) Pose {
     };
 }
 
-pub fn draw(c: Canvas, p: Pose, color: u8) void {
+pub fn draw(c: art.Grid, p: Pose, color: palette.Color) void {
     c.capsule(p.shoulder, p.hip, torso_r, color);
     c.disc(p.head[0], p.head[1], head_r, color);
     c.capsule(p.hip, p.knee_a, leg_r, color);
@@ -180,20 +181,20 @@ pub fn draw(c: Canvas, p: Pose, color: u8) void {
     c.rect(@intFromFloat(p.foot_b[0] - 1), @intFromFloat(p.foot_b[1] - 0.5), 3, 1, color);
 }
 
-pub fn hollow(arena: std.mem.Allocator, c: Canvas, p: Pose, color: u8) !void {
-    const mask = try Canvas.init(arena, c.w, c.h);
-    draw(mask, p, 1);
+pub fn hollow(arena: std.mem.Allocator, c: art.Grid, p: Pose, color: palette.Color) !void {
+    const mask = try art.Grid.init(arena, c.w, c.h);
+    draw(mask, p, .ink);
     for (0..c.h) |j| for (0..c.w) |i| {
         const x: i32 = @intCast(i);
         const y: i32 = @intCast(j);
-        if (mask.at(x, y) == 0) continue;
-        const inside = mask.at(x - 1, y) != 0 and mask.at(x + 1, y) != 0 and
-            mask.at(x, y - 1) != 0 and mask.at(x, y + 1) != 0;
+        if (mask.get(x, y) == 0) continue;
+        const inside = mask.get(x - 1, y) != 0 and mask.get(x + 1, y) != 0 and
+            mask.get(x, y - 1) != 0 and mask.get(x, y + 1) != 0;
         if (!inside) c.put(x, y, color);
     };
 }
 
-pub fn wolf(c: Canvas, cx: f32, color: u8) void {
+pub fn wolf(c: art.Grid, cx: f32, color: palette.Color) void {
     c.capsule(.{ cx - 7, 14.5 }, .{ cx + 2, 14 }, 3.1, color);
     c.disc(cx + 3, 13.5, 3.4, color);
     c.capsule(.{ cx + 5, 10.5 }, .{ cx + 9.5, 12.5 }, 2.1, color);
@@ -206,7 +207,7 @@ pub fn wolf(c: Canvas, cx: f32, color: u8) void {
     c.capsule(.{ cx + 4, 16 }, .{ cx + 7, 21.5 }, 1.3, color);
 }
 
-pub fn cape(c: Canvas, p: Pose, color: u8) void {
+pub fn cape(c: art.Grid, p: Pose, color: palette.Color) void {
     const s = p.shoulder;
     c.capsule(.{ s[0] - 1, s[1] }, .{ s[0] - 7, p.foot_b[1] - 1 }, 2.4, color);
     c.capsule(.{ s[0] - 3, p.hip[1] }, .{ s[0] - 9, p.foot_b[1] - 1 }, 1.6, color);

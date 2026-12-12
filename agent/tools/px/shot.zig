@@ -18,7 +18,7 @@ const structure = @import("raster/structure.zig");
 // FIXME: "shot" means two things in one file: a blender kit's camera shot (raster.Shot, px
 // raster, rasterize, patch) and game screenshots cut into strips (px shots, ppm_crop): the
 // screenshot command its own file, the ppm reader gone with shots as png (main.zig FIXME);
-// Canvas here is one more pixel buffer (tools/FIXME.txt) and turned_anchor repeats each
+// Canvas here is one more pixel buffer (move onto art.Grid) and turned_anchor repeats each
 // case of Grid.turned: beside it in Grid.zig
 const Canvas = struct { px: []u8, row: usize, cell_w: usize, cell_h: usize };
 

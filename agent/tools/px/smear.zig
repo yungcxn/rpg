@@ -34,7 +34,9 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
 }
 
 // FIXME: smear and rake are one sweep twice (atan2, the two angle wrap loops, along, the peak
-// and lead shape, depth bands): one arc band function both call with their own shape
+// and lead shape, depth bands), and the crescent previewed here is not the one the bake draws
+// (tools/art/blade/paint.zig smear, its arc_share wrap): preview the bake's smear; paint.zig's
+// rake keeps its own wrap (another pick of the angle past 180 degrees moves baked px)
 pub const Smear = struct {
     w: usize,
     h: usize,

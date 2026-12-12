@@ -111,6 +111,13 @@ pub fn with_stamp(gpa: std.mem.Allocator, value: anytype) ![]u8 {
     return out.toOwnedSlice(gpa);
 }
 
+/// a build tool's value written to `path` as a blob, its round trip checked first
+pub fn bake(gpa: std.mem.Allocator, io: std.Io, path: []const u8, value: anytype) !void {
+    const bytes = try with_stamp(gpa, value);
+    try std.testing.expectEqualDeep(value, try read(@TypeOf(value), bytes, gpa));
+    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = bytes });
+}
+
 /// a blob's value: at comptime (gpa null, slices become comptime arrays) or at run time
 pub fn read(comptime T: type, bytes: []const u8, gpa: ?std.mem.Allocator) !T {
     if (std.mem.readInt(u64, bytes[0..stamp_bytes], .little) != stamp(T)) return error.Stamp;

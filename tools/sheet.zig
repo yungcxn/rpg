@@ -134,6 +134,10 @@ fn painted(px: *const [4]u8) ?u8 {
     return @intCast(normal_height(@intCast(normals.nearest(v)), height));
 }
 
+fn capped(distance: art.Grid, x: usize, y: usize) f32 {
+    return @floatFromInt(@min(distance.at(x, y), max_height));
+}
+
 // silhouette bevel of one tile: height is the distance to the nearest clear pixel of the
 // tile (capped), the normal points down that distance slope; opaque tiles are flat ground
 fn tile_material(
@@ -143,65 +147,28 @@ fn tile_material(
     out: *[art.Grid.tile_px][art.Grid.tile_px]u8,
 ) void {
     const far = 255;
-    var d: [art.Grid.tile_px][art.Grid.tile_px]u8 = undefined;
+    const tile = art.Grid.tile_px;
+    var d: [tile * tile]u8 = undefined;
     var any_clear = false;
-    for (0..art.Grid.tile_px) |y| for (0..art.Grid.tile_px) |x| {
-        const clear = sheet.at(tx * art.Grid.tile_px + x, ty * art.Grid.tile_px + y)[3] == 0;
+    for (0..tile) |y| for (0..tile) |x| {
+        const clear = sheet.at(tx * tile + x, ty * tile + y)[3] == 0;
         any_clear = any_clear or clear;
-        d[y][x] = if (clear) 0 else far;
+        d[y * tile + x] = if (clear) 0 else far;
     };
     if (!any_clear) {
         out.* = @splat(@splat(0));
         return;
     }
-    // chebyshev distance transform, forward then backward pass
-    for (0..art.Grid.tile_px) |y| for (0..art.Grid.tile_px) |x| {
-        var m = d[y][x];
-        if (x > 0) m = @min(m, d[y][x - 1] +| 1);
-        if (y > 0) {
-            m = @min(m, d[y - 1][x] +| 1);
-            if (x > 0) m = @min(m, d[y - 1][x - 1] +| 1);
-            if (x + 1 < art.Grid.tile_px) m = @min(m, d[y - 1][x + 1] +| 1);
-        }
-        d[y][x] = m;
-    };
-    var y: usize = art.Grid.tile_px;
-    while (y > 0) {
-        y -= 1;
-        var x: usize = art.Grid.tile_px;
-        while (x > 0) {
-            x -= 1;
-            var m = d[y][x];
-            if (x + 1 < art.Grid.tile_px) m = @min(m, d[y][x + 1] +| 1);
-            if (y + 1 < art.Grid.tile_px) {
-                m = @min(m, d[y + 1][x] +| 1);
-                if (x + 1 < art.Grid.tile_px) m = @min(m, d[y + 1][x + 1] +| 1);
-                if (x > 0) m = @min(m, d[y + 1][x - 1] +| 1);
-            }
-            d[y][x] = m;
-        }
-    }
-    for (0..art.Grid.tile_px) |py| for (0..art.Grid.tile_px) |px| {
-        const h = @min(d[py][px], max_height);
+    const distance: art.Grid = .{ .w = tile, .h = tile, .px = &d };
+    distance.chebyshev();
+    for (0..tile) |py| for (0..tile) |px| {
+        const h = @min(distance.at(px, py), max_height);
         if (h == 0) {
             out[py][px] = 0;
             continue;
         }
-        const capped = struct {
-            fn at(dd: *const [art.Grid.tile_px][art.Grid.tile_px]u8, cx: usize, cy: usize) f32 {
-                return @floatFromInt(@min(dd[cy][cx], max_height));
-            }
-        };
-        const gx = capped.at(
-            &d,
-            @min(px + 1, art.Grid.tile_px - 1),
-            py,
-        ) - capped.at(&d, px -| 1, py);
-        const gy = capped.at(
-            &d,
-            px,
-            @min(py + 1, art.Grid.tile_px - 1),
-        ) - capped.at(&d, px, py -| 1);
+        const gx = capped(distance, @min(px + 1, tile - 1), py) - capped(distance, px -| 1, py);
+        const gy = capped(distance, px, @min(py + 1, tile - 1)) - capped(distance, px, py -| 1);
         const n = if (h == max_height) normals.flat else normals.index(-gx, -gy, h == 1);
         out[py][px] = @intCast(normal_height(@intCast(n), h));
     };

@@ -2,5 +2,5 @@
 # the tip as the drive lands
 # the blade's slash and contact frames with the move's own smear; put at tile 160,128
 size 48 48
-frame hand 30 32 ang -1 streak 7 smear 30 32 21 -24 24 6
+frame hand 30 32 ang -1 streak smear 30 32 21 -24 24 6
 frame hand 30 32 ang -1 smear 30 32 21 -16 16 5
