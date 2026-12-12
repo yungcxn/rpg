@@ -5,13 +5,14 @@ const combat = @import("../fight/combat.zig");
 const art_player = @import("../art/player.zig");
 const art_wolf = @import("../art/forms/wolf.zig");
 const engine = @import("engine");
+const swing_frames = @import("../art/base/swing_frames.zig");
 
 const Pose = @This();
 
 body: engine.Strip.Strips,
 // the strip frame per swing phase: a 4 frame strip holds its slash through the contact, a 5
 // frame strip draws each phase
-frames: [combat.phases]u8 = four,
+frames: [combat.phases]u8 = swing_frames.four,
 arc: engine.Strip.Arc = .swing,
 held: bool = false,
 // the strip's first frame stands, the rest run while the stick moves the body (Reach's run)
@@ -22,7 +23,6 @@ round: bool = false,
 // before it (a levelled haft) or behind it (a haft over the shoulder)
 wound: enum { side, before, behind } = .side,
 
-pub const four = [combat.phases]u8{ 0, 1, 1, 2, 3 };
 pub const five = [combat.phases]u8{ 0, 1, 2, 3, 4 };
 pub const still: [combat.phases]u8 = @splat(0);
 // a scroll's cast: the wind up reads the open paper, it flares as the spell leaves (the active
@@ -32,9 +32,6 @@ pub const reading: [combat.phases]u8 = @splat(1);
 // the rake: wound back, held out all the way round, the hop, the landing
 pub const hauled = [combat.phases]u8{ 0, 1, 1, 2, 3 };
 pub const pull = [combat.phases]u8{ 2, 3, 3, 3, 3 };
-// Shears' snip: the first blade's cut, then the off hand's on its own frame (the second cut
-// half way through the active part, combat.phase)
-pub const snips = [combat.phases]u8{ 0, 1, 2, 3, 3 };
 
 // a motion with an arc of its own name draws that arc's body and smear (built here by name);
 // only the motions that draw otherwise are listed
@@ -93,12 +90,12 @@ const others = struct {
     };
     pub const shears_cross: Pose = .{
         .body = art_player.arcs.get(.shears_cross),
-        .frames = snips,
+        .frames = swing_frames.snips,
         .arc = .shears_cross,
     };
     pub const shears_back: Pose = .{
         .body = art_player.arcs.get(.shears_back),
-        .frames = snips,
+        .frames = swing_frames.snips,
         .arc = .shears_back,
     };
     pub const boulderhead_brace: Pose = .{

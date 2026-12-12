@@ -3,7 +3,6 @@
 const std = @import("std");
 const palette = @import("palette");
 const png = @import("png");
-const raster = @import("raster.zig");
 const Ctx = @import("Ctx.zig");
 const image = @import("image");
 const Shot = @import("raster/Shot.zig");
@@ -46,8 +45,8 @@ const Frames = struct {
     }
 };
 
-fn render_shot(ctx: *Ctx, text: []const u8, name: []const u8) !Frames {
-    const shot = try Shot.parse(ctx.arena, text, name);
+fn render_shot(ctx: *Ctx, shots: Shot.Shots, name: []const u8) !Frames {
+    const shot = shots.get(name) orelse return error.NoSuchShot;
     const px = try render.render(ctx.arena, shot, .{});
     return .{ .px = px, .cell_w = shot.w, .row = shot.w * shot.tris.len, .count = shot.tris.len };
 }
@@ -84,10 +83,11 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) anyerr
     if (words.len < 1) return error.Usage;
     const arena = ctx.arena;
     const text = try std.Io.Dir.cwd().readFileAlloc(ctx.io, words[0], arena, .unlimited);
+    const shots = try Shot.parse_all(arena, text);
     const path = if (words.len > 1) words[1] else "assets/menu.png";
     const img = try image.file.read_png(ctx.io, arena, path);
-    const locked = try render_shot(ctx, text, "locked");
-    const dear = try render_shot(ctx, text, "dear");
+    const locked = try render_shot(ctx, shots, "locked");
+    const dear = try render_shot(ctx, shots, "dear");
     var name_buf: [24]u8 = undefined;
     const locked_px = try locked.cut(arena, 0, slot_cut);
     const dear_px = try dear.cut(arena, 0, slot_cut);
@@ -100,18 +100,18 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) anyerr
         set(img, locked_px, slot_w, 0, y0);
         set(img, dear_px, slot_w, 9 * slot_w, y0);
 
-        const bloom = try render_shot(ctx, text, try shot_name(&name_buf, "bloom", name));
+        const bloom = try render_shot(ctx, shots, try shot_name(&name_buf, "bloom", name));
         for (0..stages) |f| {
             set(img, try bloom.cut(arena, f, slot_cut), slot_w, (1 + f) * slot_w, y0);
         }
         const rim = try rimmed(arena, try bloom.cut(arena, 0, slot_cut));
         set(img, rim, slot_w, 8 * slot_w, y0);
 
-        const level = try render_shot(ctx, text, try shot_name(&name_buf, "level", name));
+        const level = try render_shot(ctx, shots, try shot_name(&name_buf, "level", name));
         for (0..levels) |f| {
             set(img, try level.cut(arena, f, slot_cut), slot_w, (10 + f) * slot_w, y0);
         }
-        const burst = try render_shot(ctx, text, try shot_name(&name_buf, "burst", name));
+        const burst = try render_shot(ctx, shots, try shot_name(&name_buf, "burst", name));
         for (0..petal_tiles) |f| {
             set(img, try burst.cut(arena, f, petal_cut), 16, (petal_tx + f) * 16, y0);
         }

@@ -14,24 +14,68 @@ parts: []const Part = &.{},
 pub const Vertex = struct { x: f32, y: f32, d: f32, n: [3]f32 };
 pub const Tri = struct { part: u16, mat: u8, v: [3]Vertex };
 pub const Mark = struct { key: []const u8, x: f32, y: f32, ang: f32 };
+
+/// a mark as px raster prints it beside its grid, `# mark <key> <frame> <x> <y> <angle>` in
+/// sheet px, and as the forms read it back
+pub const MarkLine = struct {
+    key: []const u8,
+    frame: usize,
+    x: f64,
+    y: f64,
+    angle: f64,
+
+    pub fn print(out: *std.Io.Writer, mark: Mark, frame: usize, x: f32, y: f32) !void {
+        const values = .{ mark.key, frame, x, y, mark.ang };
+        try out.print("# mark {s} {d} {d:.1} {d:.1} {d:.0}\n", values);
+    }
+
+    /// null for any other line
+    pub fn parse(line: []const u8) !?MarkLine {
+        if (!std.mem.startsWith(u8, line, "# mark ")) return null;
+        var words = std.mem.tokenizeScalar(u8, line["# mark ".len..], ' ');
+        const key = words.next() orelse return error.BadMark;
+        const frame = try std.fmt.parseInt(usize, words.next() orelse return error.BadMark, 10);
+        var v: [3]f64 = undefined;
+        for (&v) |*n| n.* = try std.fmt.parseFloat(f64, words.next() orelse return error.BadMark);
+        return .{ .key = key, .frame = frame, .x = v[0], .y = v[1], .angle = v[2] };
+    }
+};
 /// weld: a bit per weld group the part is in; two parts sharing a bit grow together.
 pub const Part = struct { name: []const u8, weld: u64 = 0 };
+pub const Shots = std.StringArrayHashMapUnmanaged(Shot);
 
 fn floats(it: *std.mem.TokenIterator(u8, .scalar), out: []f32) !void {
     for (out) |*value| value.* = try std.fmt.parseFloat(f32, it.next() orelse return error.Short);
 }
 
-pub fn parse(gpa: std.mem.Allocator, text: []const u8, shot: []const u8) !Shot {
+// one shot's frames as the parse collects them
+const Frames = struct {
+    tris: std.ArrayList([]Tri) = .empty,
+    marks: std.ArrayList([]Mark) = .empty,
+
+    fn end(
+        frames: *Frames,
+        gpa: std.mem.Allocator,
+        tris: *std.ArrayList(Tri),
+        marks: *std.ArrayList(Mark),
+    ) !void {
+        try frames.tris.append(gpa, try tris.toOwnedSlice(gpa));
+        try frames.marks.append(gpa, try marks.toOwnedSlice(gpa));
+    }
+};
+
+/// every shot of a .tri file by its frame name, in one pass: the cell, ground and part lines
+/// hold for all of them
+pub fn parse_all(gpa: std.mem.Allocator, text: []const u8) !Shots {
     var w: usize = 16;
     var h: usize = 32;
     var ground: ?[3]f32 = null;
-    var tris: std.ArrayList([]Tri) = .empty;
-    var marks: std.ArrayList([]Mark) = .empty;
+    var by_name: std.StringArrayHashMapUnmanaged(Frames) = .empty;
+    var current: ?*Frames = null;
     var cur_tris: std.ArrayList(Tri) = .empty;
     var cur_marks: std.ArrayList(Mark) = .empty;
     var parts: std.ArrayList(Part) = .empty;
     var welds: std.ArrayList([]const u8) = .empty;
-    var in_shot = false;
     var lines = std.mem.tokenizeScalar(u8, text, '\n');
     while (lines.next()) |line| {
         var it = std.mem.tokenizeScalar(u8, line, ' ');
@@ -60,12 +104,10 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8, shot: []const u8) !Shot {
             }
             try parts.append(gpa, part);
         } else if (std.mem.eql(u8, kind, "frame")) {
-            if (in_shot) {
-                try tris.append(gpa, try cur_tris.toOwnedSlice(gpa));
-                try marks.append(gpa, try cur_marks.toOwnedSlice(gpa));
-            }
-            in_shot = std.mem.eql(u8, it.next() orelse "", shot);
-        } else if (!in_shot) {
+            if (current) |frames| try frames.end(gpa, &cur_tris, &cur_marks);
+            const entry = try by_name.getOrPutValue(gpa, it.next() orelse "", .{});
+            current = entry.value_ptr;
+        } else if (current == null) {
             continue;
         } else if (std.mem.eql(u8, kind, "mark")) {
             var pose: [3]f32 = undefined;
@@ -86,24 +128,27 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8, shot: []const u8) !Shot {
             try cur_tris.append(gpa, tri);
         }
     }
-    if (in_shot) {
-        try tris.append(gpa, try cur_tris.toOwnedSlice(gpa));
-        try marks.append(gpa, try cur_marks.toOwnedSlice(gpa));
+    if (current) |frames| try frames.end(gpa, &cur_tris, &cur_marks);
+    var shots: Shots = .empty;
+    for (by_name.keys(), by_name.values()) |name, frames| {
+        try shots.put(gpa, name, .{
+            .w = w,
+            .h = h,
+            .ground = ground,
+            .tris = frames.tris.items,
+            .marks = frames.marks.items,
+            .parts = parts.items,
+        });
     }
-    if (tris.items.len == 0) return error.NoSuchShot;
-    return .{
-        .w = w,
-        .h = h,
-        .ground = ground,
-        .tris = tris.items,
-        .marks = marks.items,
-        .parts = parts.items,
-    };
+    return shots;
 }
 
-// FIXME: parse walks the whole .tri text to keep one shot: px treebuds calls it 26 times on one
-// file (two shots plus three per branch) and kitframes once per shot: parse every shot in one
-// pass and look them up by name
+/// one shot of a .tri file (parse_all for several)
+pub fn parse(gpa: std.mem.Allocator, text: []const u8, shot: []const u8) !Shot {
+    const shots = try parse_all(gpa, text);
+    return shots.get(shot) orelse error.NoSuchShot;
+}
+
 test "parse picks one shot's frames and marks, the part names and weld groups" {
     const t = std.testing;
     var arena = std.heap.ArenaAllocator.init(t.allocator);
@@ -131,4 +176,7 @@ test "parse picks one shot's frames and marks, the part names and weld groups" {
     try t.expect(s.parts[0].weld & s.parts[2].weld != 0);
     try t.expect(s.parts[2].weld & s.parts[3].weld != 0);
     try t.expect(s.parts[0].weld & s.parts[3].weld == 0);
+    const all = try parse_all(arena.allocator(), text);
+    try t.expectEqual(@as(usize, 1), all.get("b").?.tris.len);
+    try t.expectError(error.NoSuchShot, parse(arena.allocator(), text, "c"));
 }
