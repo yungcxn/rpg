@@ -371,16 +371,29 @@ test "the wolf: no parry, heavy howls standing and pounces in a run, no swap, qu
     try testing.expect(w.pos[0] - overworld.spawn[0] > h.pos[0] - overworld.spawn[0]);
 }
 
-test "a light held into the charge never shows its blade" {
+test "a press held into the charge never shows its blade, its hit box or its slash frame" {
     const testing = std.testing;
-    var p = Player.init(overworld.spawn);
-    const held: Player.Input = .{ .attack_held = true };
-    p.update(.{ .press = .light, .attack_held = true }, &overworld.solid);
-    for (0..combat.spec(.hedgecutter, .light1).windup + 3) |_| {
-        p.update(held, &overworld.solid);
-        try testing.expect(p.sword_box() == null);
-    }
-    try testing.expectEqual(combat.Move.charge, p.move);
+    const light: Player.Input = .{ .attack_held = true, .mana = combat.max_mana };
+    const heavy: Player.Input = .{ .heavy_held = true, .mana = combat.max_mana };
+    const presses = [_]struct { press: combat.Press, move: combat.Move, held: Player.Input }{
+        .{ .press = .light, .move = .light1, .held = light },
+        .{ .press = .heavy, .move = .heavy, .held = heavy },
+    };
+    for (std.enums.values(combat.Weapon)) |w| for (presses) |c| {
+        if (!combat.spec(w, c.move).charges) continue;
+        var p = Player.init(overworld.spawn);
+        p.weapon = w;
+        var press = c.held;
+        press.press = c.press;
+        p.update(press, &overworld.solid);
+        try testing.expectEqual(c.move, p.move);
+        for (0..combat.spec(w, c.move).windup + 3) |_| {
+            try testing.expect(p.sword_box() == null and p.swing_phase() == 0);
+            p.update(c.held, &overworld.solid);
+        }
+        try testing.expect(p.sword_box() == null and p.swing_phase() == 0);
+        try testing.expect(p.move != c.move);
+    };
 }
 
 fn into_recover(p: *Player, input: Player.Input, move: combat.Move) void {

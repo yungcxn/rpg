@@ -290,12 +290,6 @@ fn attack_tick(self: *Player, input: Input, solid: *const grid.Tiles.Solid) bool
     if (self.move == .charge) return self.charging(input);
     if (self.move == .level) return self.leveling(input);
     const move_spec = self.spec();
-    if (move_spec.charges and self.hold and self.mode_ticks == move_spec.windup) {
-        self.charge_from = self.move;
-        self.move = if (self.hold_heavy) .charge else move_spec.niche.stance;
-        return true;
-    }
-
     if (move_spec.out(self.mode_ticks)) {
         const ahead = self.dir.ahead();
         const px = move_spec.step + move_spec.lance_step(self.mode_ticks);
@@ -335,6 +329,12 @@ fn attack_tick(self: *Player, input: Input, solid: *const grid.Tiles.Solid) bool
         return true;
     }
     self.mode_ticks += 1;
+    // held through the wind up it charges from the tick the blade would come out
+    if (move_spec.charges and self.hold and self.mode_ticks == move_spec.windup) {
+        self.charge_from = self.move;
+        self.move = if (self.hold_heavy) .charge else move_spec.niche.stance;
+        return true;
+    }
     if (self.mode_ticks < move_spec.total()) return true;
     self.set_mode(.idle);
     return false;
@@ -702,7 +702,6 @@ pub fn flinching(self: *const Player) bool {
 
 pub fn swing_out(self: *const Player) bool {
     const s = self.spec();
-    if (self.hold and s.charges and self.mode_ticks == s.windup) return false;
     return self.mode == .attack and s.blade() and s.out(self.mode_ticks);
 }
 

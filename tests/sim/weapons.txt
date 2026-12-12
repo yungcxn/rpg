@@ -29,24 +29,24 @@ step 1
 expect weapon=thunder
 tap attack
 step 1
-expect move=light1 mana=80.0
+expect move=light1 mana=80.1
 step 7
 tap attack
 step 2
-expect move=light2 mana=60.0
+expect move=light2 mana=60.8
 step 6
 tap attack
 step 2
-expect move=light3 mana=30.0
+expect move=light3 mana=31.5
 step 60
 # a fork still goes on what is left, then too little for the next
 tap attack
 step 1
-expect move=light1 mana=10.0
-step 40
+expect move=light1 mana=16.6
+step 25
 tap attack
 step 1
-expect mode=idle mana=10.0
+expect mode=idle mana=18.7
 tap swap
 step 1
 expect weapon=hedgecutter

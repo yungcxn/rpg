@@ -571,6 +571,8 @@ fn class(comptime c: Class, comptime deltas: anytype) Class {
         // a release before `charge_full` must still be able to come out as the heavy
         if (s.charges and ((!s.blade() and s.cast == .none) or s.windup >= charge_full))
             @compileError(@tagName(m) ++ ": charges with no blade or cast, or past its start");
+        if (s.charges and s.windup == 0)
+            @compileError(@tagName(m) ++ ": charges with no wind up to hold through");
         for ([_]?Move{ s.chain, s.chain_heavy }) |to| if (to) |t| if (!used(c, t))
             @compileError(@tagName(m) ++ ": chains into " ++ @tagName(t) ++ ", not in the class");
         // blade moves cost stamina, spells mana (the howl costs wolf time, `Game`)
@@ -626,8 +628,8 @@ pub const sprint_min = 20;
 
 pub const Press = enum(u8) { none, light, heavy, roll, parry, spell };
 pub const max_mana = 100.0;
-// mana a landed blade hit gives per mob hp it takes (the dummy counts as one)
-pub const mana_per_damage = 10.0;
+// seconds the mana bar takes to fill by itself from empty; blade hits give none
+pub const mana_refill_s = 20;
 
 // the frame of a swing: wind up, slash (first half of the blade out), contact (second
 // half), follow through, recover; one that hops back holds its contact to the jump, then shows

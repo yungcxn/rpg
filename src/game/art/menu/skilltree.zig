@@ -68,7 +68,7 @@ pub fn ring(radius: u8, sand: bool, x: f32, y: f32) engine.layout.Sprite {
 }
 
 pub fn arc(step: u8, x: f32, y: f32) engine.layout.Sprite {
-    return part(x - 15, y - 15, (step - 1) * 2, base_ty + 6, 2, 2);
+    return part(x - 16, y - 16, (step - 1) * 2, base_ty + 6, 2, 2);
 }
 
 pub fn small(which: Small, x: f32, y: f32) engine.layout.Sprite {

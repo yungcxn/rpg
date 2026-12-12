@@ -88,6 +88,8 @@ pub const wolf_max = 40.0 * 60.0;
 pub const wolf_min = wolf_max / 4.0;
 pub const stamina_rest_ticks = 40;
 const stamina_regen = 1.2;
+const mana_refill_ticks: f32 = combat.mana_refill_s * engine.layout.ticks_per_second;
+pub const mana_per_tick = combat.max_mana / mana_refill_ticks;
 const soak_per_tick = 1.0 / 600.0;
 const dry_per_tick = 1.0 / (2.0 * lighting.ticks_per_hour);
 pub const hit_wander = 16;
@@ -591,6 +593,7 @@ fn step_mobs(self: *Game) void {
 // lifted this tick
 fn step_body(self: *Game, stride: Stride) air.Crowns {
     self.regen_stamina();
+    self.regen_mana();
     player_sounds.breathe(self, stride.ran);
     player_sounds.footfalls(self, stride.frame, stride.strode, stride.was_facing);
     world_particles.spawn_cable_sparks(self);
@@ -663,6 +666,10 @@ fn regen_stamina(self: *Game) void {
     }
     const full: f32 = @floatFromInt(self.skilltree.stamina_max);
     self.vitals.stamina = @min(full, self.vitals.stamina + stamina_regen);
+}
+
+fn regen_mana(self: *Game) void {
+    self.vitals.mana = @min(combat.max_mana, self.vitals.mana + mana_per_tick);
 }
 
 pub fn near_well(self: *const Game) bool {

@@ -12,6 +12,7 @@ const Strings = @import("../../ui/text/Strings.zig");
 const Menu = SkilltreeMenu;
 const lettering = @import("lettering.zig");
 const art_hud = @import("../../art/hud.zig");
+const art_sheet = @import("../../art/base/sheet.zig");
 const art_menu_skilltree = @import("../../art/menu/skilltree.zig");
 const engine = @import("engine");
 
@@ -24,7 +25,6 @@ const board_gap = 2;
 const cursor_half = [2]f32{ 14, 13 };
 const cursor_dy = 9;
 const bud_dy = 2;
-const bloom_dy = 9;
 const twig_step = 1.5;
 const trail = [_]u8{ 0, 2, 4, 6, 9, 12, 16 };
 const glints = [4][2]f32{ .{ -13, -6 }, .{ 12, -9 }, .{ 15, 5 }, .{ -10, 8 } };
@@ -170,8 +170,7 @@ fn bloom(out: []engine.layout.Sprite, a: Menu.Anim, cam: [2]f32) usize {
     var n: usize = 0;
     const at = Menu.spot_of(a.node);
     const branch = branch_of(a.node);
-    const cx = at[0] - cam[0];
-    const cy = at[1] + bud_dy - cam[1] - bloom_dy;
+    const cx, const cy = bud_middle(at, cam);
     if (Menu.light_of(a)) |t| {
         const lead = skilltree_spots.spots.get(a.node).twig;
         const head = Menu.eased(t) * lead_len(lead);
@@ -217,9 +216,9 @@ fn bloom(out: []engine.layout.Sprite, a: Menu.Anim, cam: [2]f32) usize {
     }
     for (std.enums.values(nodes.Id)) |child| {
         const t = Menu.waking(a, child) orelse continue;
-        const spot = Menu.spot_of(child);
+        const middle = bud_middle(Menu.spot_of(child), cam);
         const r: u8 = @intFromFloat(@round(6 + t * 10));
-        out[n] = parts.ring(r, t >= 0.5, spot[0] - cam[0], spot[1] + bud_dy - cam[1] - 7);
+        out[n] = parts.ring(r, t >= 0.5, middle[0], middle[1]);
         n += 1;
     }
     return n;
@@ -228,22 +227,28 @@ fn bloom(out: []engine.layout.Sprite, a: Menu.Anim, cam: [2]f32) usize {
 fn hold_ring(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32) usize {
     const menu = &game.windows.skilltree;
     if (menu.hold == 0) return 0;
-    const at = Menu.spot_of(menu.node);
-    const step = @min(menu.hold, parts.arc_frames);
-    out[0] = parts.arc(step, at[0] - cam[0], at[1] + bud_dy - cam[1] - 8);
+    const middle = bud_middle(Menu.spot_of(menu.node), cam);
+    out[0] = parts.arc(@min(menu.hold, parts.arc_frames), middle[0], middle[1]);
     return 1;
+}
+
+// the screen point the cursor frames and every ring circles: a bud's middle
+fn bud_middle(spot: [2]f32, cam: [2]f32) [2]f32 {
+    return .{ spot[0] - cam[0], spot[1] + bud_dy - cam[1] - cursor_dy };
 }
 
 fn cursor(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32) usize {
     const menu = &game.windows.skilltree;
     const breathe: f32 = @floatFromInt(menu.ticks / 20 % 2);
-    const cx = menu.cursor[0] - cam[0];
-    const cy = menu.cursor[1] + bud_dy - cam[1] - cursor_dy;
+    return cursor_corners(out, bud_middle(menu.cursor, cam), breathe);
+}
+
+fn cursor_corners(out: []engine.layout.Sprite, middle: [2]f32, breathe: f32) usize {
     const size: f32 = art_hud.cursor_px;
-    const left = cx - cursor_half[0] - breathe;
-    const right = cx + cursor_half[0] + breathe - size;
-    const top = cy - cursor_half[1] - breathe;
-    const bottom = cy + cursor_half[1] + breathe - size;
+    const left = middle[0] - cursor_half[0] - breathe;
+    const right = middle[0] + cursor_half[0] + breathe - size;
+    const top = middle[1] - cursor_half[1] - breathe;
+    const bottom = middle[1] + cursor_half[1] + breathe - size;
     const corners = [4][2]f32{
         .{ left, top },
         .{ right, top },
@@ -472,4 +477,45 @@ test "the rise moves the camera every tick in a tall view too and lands where it
         try std.testing.expect(!m.rising());
         try std.testing.expectEqual(last, camera(&m, view));
     }
+}
+
+test "the hold arc and every ring circle the middle the cursor frames" {
+    const middle = bud_middle(.{ 200, 150 }, .{ 40, 30 });
+    var corners: [4]engine.layout.Sprite = undefined;
+    _ = cursor_corners(&corners, middle, 0);
+    const size: f32 = art_hud.cursor_px;
+    const framed = [2]f32{
+        corners[0].x + corners[3].x + size,
+        corners[0].y + corners[3].y + size,
+    };
+    try expect_ringed(framed, parts.arc(parts.arc_frames, middle[0], middle[1]));
+    for (parts.ring_first_radius..parts.ring_first_radius + parts.ring_frames) |radius| {
+        for ([_]bool{ false, true }) |sand| {
+            try expect_ringed(framed, parts.ring(@intCast(radius), sand, middle[0], middle[1]));
+        }
+    }
+}
+
+// within half a px: an odd wide ring has no middle on the even cursor frame
+fn expect_ringed(framed: [2]f32, sprite: engine.layout.Sprite) !void {
+    const drawn = drawn_ends_sum(sprite);
+    for (framed, drawn) |f, d| try std.testing.expect(@abs(f - d) <= 1);
+}
+
+// a menu sprite's drawn px on screen: left plus right edge, top plus bottom edge
+fn drawn_ends_sum(sprite: engine.layout.Sprite) [2]f32 {
+    const cell: engine.layout.Cell = @bitCast(sprite.cell);
+    const size: engine.layout.Size = @bitCast(sprite.size);
+    const tile: usize = engine.layout.tile_px;
+    var low = [2]usize{ std.math.maxInt(usize), std.math.maxInt(usize) };
+    var high = [2]usize{ 0, 0 };
+    for (0..size.h * tile) |y| for (0..size.w * tile) |x| {
+        if (art_sheet.menu_pixel(cell.tx * tile + x, cell.ty * tile + y) == 0) continue;
+        low = .{ @min(low[0], x), @min(low[1], y) };
+        high = .{ @max(high[0], x + 1), @max(high[1], y + 1) };
+    };
+    return .{
+        2 * sprite.x + @as(f32, @floatFromInt(low[0] + high[0])),
+        2 * sprite.y + @as(f32, @floatFromInt(low[1] + high[1])),
+    };
 }

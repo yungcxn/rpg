@@ -27,7 +27,7 @@ design combat: the user's decisions on combat systems, statuses, magic and shots
   about 12 moves a class, at most 5 new body motions (plans/combat.txt).
 - magic only from scrolls (2026-12-06: "scroll is a weapon like dark souls and attack is then
   mage attack, no mage button anymore"): a scroll is a right hand weapon, the attack keys cast
-  its spells; mana by landing blade hits. The saber is an old world relic, quick, more damage
+  its spells. The saber is an old world relic, quick, more damage
   to robots, glows; the greatsword is armored while its blade comes.
 - scroll signs (2026-12-06, page scroll-icons): closed rolls on the blades' diagonal; spark slim,
   cold, a blue cord; burst fat, warm, dark knobs, a red wax seal; the swap turns them as rolls.
@@ -141,3 +141,17 @@ statuses (the user 2026-12-07, q and a; none built yet):
   sets its speed as a curve table (one speed a tick, it ends after the last). Pierce: a count
   of bodies, each hit once, same damage; walls stop every shot. Shots carry a side (player or
   machine) from the start; a machine shot hits the player.
+- mana refills by itself, the full bar in 20 s; blade hits give none (2026-12-12, q and a:
+  "not regenerating by itself, i want that"); no potions yet.
+- playtest round 1 (2026-12-12, q and a): hit stop, shake and the impact flash by the move's
+  weight, not the hp taken: light short, heavy more, charged and riposte most, capped; the flash
+  only on heavy, charged, riposte and parry; a held flurry's repeat stabs no stop. Sprint and
+  roll attacks carry the speed through the wind up into their step, no dead stop. A roll with
+  no stick is a backstep; roll weight by class (heavy classes shorter and slower). Wren's
+  lunge on heavy plus forward like the sword's. A blade charge at charge_full: a glint on the
+  blade and a small sound, nothing more.
+- spell costs (2026-12-12): a cast pays its mana when it goes off (the release), only the
+  move that comes out; a charge only starts with mana for the charged move, never negative.
+- numbers (2026-12-12, open: job vitals-scale): bars show only shares; health an int for
+  every body (a half heart 5 or 10 hp, to decide); stamina and mana 25 at the start, growing
+  to 50 and past; costs rescaled to that; arpg or terraria like numbers.

@@ -116,7 +116,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         const d = overworld.baked.dummy;
         const at = d + Dummy.hit_at;
         particles.blade_hit(self, at, d[1] + Dummy.foot_dy, self.player.feet_middle());
-        gain_mana(self, 1);
+        self.player.landed = true;
     }
     var met = self.mobs.meet(box, .body, &self.swing.mobs);
     while (met.next()) |i| {
@@ -132,7 +132,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         const taken = hit_mob_plain(self, i, blow, damage, gain, poise, from, sound);
         if (breaks and self.mobs.open(i) and perks.long_collapse(self, w)) perks.collapse(self, i);
         if (taken > 0 and perks.fire_swift(self, w)) fire.ignite(self, i, perks.fire_swift_stacks);
-        gain_mana(self, @floatFromInt(taken));
+        self.player.landed = true;
         if (taken > 0) weapons.cut(self, w, i, from, back);
         if (taken > 0) Knocks.struck(self, i, s, from);
     }
@@ -404,11 +404,6 @@ pub fn hit_object(self: *Game, i: usize) bool {
         },
     }
     return true;
-}
-
-pub fn gain_mana(self: *Game, damage: f32) void {
-    self.player.landed = true;
-    self.vitals.mana = @min(combat.max_mana, self.vitals.mana + damage * combat.mana_per_damage);
 }
 
 pub fn cast(self: *Game, c: combat.Cast) void {

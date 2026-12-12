@@ -18,20 +18,21 @@
   "jobs": [
     {
       "id": "combat-fix",
-      "title": "combat fixes and a full combat playtest: tree ring, mana refill",
+      "title": "combat fixes and playtest rounds: ring, mana, charge, round 1",
       "topic": "combat-fix",
       "state": "ready",
-      "at": "2026-12-10 01:54",
+      "at": "2026-12-12 21:10",
       "after": [],
       "notes": [
         "the user 2026-12-10: after weapon batch, complexity, state-dump, hot-reload, live-testing",
         "then weapons and magic, morphs (cyborg arms too), ui, tree redo, difficulty, the rest"
       ],
+      "begun": "2026-12-12 21:10",
       "subs": [
         {
           "id": "tree-ring-align",
           "title": "tree: the load ring shown while enter is held on a node sits misaligned",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "the user 2026-12-10: the load/proceed circle on enter is misaligned"
           ]
@@ -39,30 +40,162 @@
         {
           "id": "mana-refill",
           "title": "the mana bar refills by itself over time; no potions yet",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "the user 2026-12-10: \"not regenerating by itself, i want that\"",
-            "today only hits fill it (Game/fight/hits.zig gain_mana): ask the rate, do hits still add"
+            "answered 2026-12-12 (kb/design/combat.txt): full in 20 s, hits give none"
           ]
         },
         {
           "id": "combat-playtest",
           "title": "full combat playtest on the new setup: list what is off in look or play",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "the user 2026-12-10: combat only, visual and gameplay; by then every weapon animated",
-            "each finding becomes a sub of this job, fixed in the same run"
+            "each finding becomes a sub of this job, fixed in the same run",
+            "2026-12-12: 3 opus agents play blades and scrolls (agent/scratch/playtest/), verify each"
           ]
         },
         {
           "id": "charge-flash",
           "title": "holding into a charge shows the light's slash frame for 2 ticks first (every class)",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "seen 2026-12-10 in the maul drop clip; ctl trace rusty: light1 frame=1 two ticks",
             "Player.attack_tick switches at mode_ticks == windup, after the slash phase began"
           ]
+        },
+        {
+          "id": "hit-weight",
+          "title": "hit stop, shake and flash by the move's weight, capped; a flurry's repeat stabs no stop",
+          "state": "ready",
+          "notes": [
+            "q and a 2026-12-12 (kb/design/combat.txt): flash only heavy, charged, riposte, parry",
+            "today by hp taken: hits.zig impact_by 224, 365-371; poise break adds 3"
+          ]
+        },
+        {
+          "id": "carry-speed",
+          "title": "sprint and roll attacks carry the run or roll speed through the wind up",
+          "state": "ready",
+          "notes": [
+            "today a dead stop 4 to 14 ticks, then the lunge (Player.attack_tick moves only while out)"
+          ]
+        },
+        {
+          "id": "wren-lunge",
+          "title": "Wren: forward + light keeps the chain, the lunge on heavy + forward",
+          "state": "ready",
+          "notes": [
+            "fight/branches.zig:80 early_lights light forward -> lunge"
+          ]
+        },
+        {
+          "id": "cast-on-release",
+          "title": "spells pay mana when they go off; charge only with mana for it; circle off free",
+          "state": "ready",
+          "notes": [
+            "a refused cast flashes the mana bar, not stamina, no tired sound (events.denied)",
+            "today: bomb 15 + 30, big strike 40 + 20; circle off costs 10, refused under 10"
+          ]
+        },
+        {
+          "id": "charge-cue",
+          "title": "a blade charge reaching charge_full: a glint on the blade and a small sound",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-12: only glint and small sound; review page for look and sound"
+          ]
+        },
+        {
+          "id": "thunder-thresholds",
+          "title": "thunder held heavy: one threshold for the charged, the big strike and the ready sound",
+          "state": "ready",
+          "notes": [
+            "today charged at 45, big at charge >= 0.5 (~51), ready and full mark at 90 (Thunder.zig)",
+            "the strike marker thins to specks when charged: keep it readable"
+          ]
+        },
+        {
+          "id": "dummy-targets",
+          "title": "the dummy takes the thunder fork, the fire circle and the shears run; a crack at a wall",
+          "state": "ready",
+          "notes": [
+            "Thunder.ahead and fire circle look only at mobs; shears plan() mobs only",
+            "boulderhead drop: crack ends on its first tick when a solid tile is right ahead"
+          ]
+        },
+        {
+          "id": "parry-slide",
+          "title": "the parry slides the player 0.5 px a tick forward: the guard stands",
+          "state": "ready",
+          "notes": [
+            "no step set, inherits (hedgecutter.zig:159 spec); 2 px on a landed parry, 4 on a miss"
+          ]
+        },
+        {
+          "id": "reach-run-still",
+          "title": "reach's levelled run stands still with no stick held: run along the facing",
+          "state": "ready",
+          "notes": [
+            "costs 5 stamina a stride and its box is out (Player.zig niche walk)"
+          ]
+        },
+        {
+          "id": "moon-cleave",
+          "title": "moon cleave: stone drawn at the feet, box a body ahead; charged slides; slow stacks",
+          "state": "ready",
+          "notes": [
+            "contact frames heavy mt 48-53; charged 2.7 px a tick (combat.zig:494 moon_carry)",
+            "pace 1.25x times heavy 1.5x: 42 tick wind up on one frame (combat.zig:482-523)"
+          ]
+        },
+        {
+          "id": "fallow-frames",
+          "title": "fallow shows no scythe in charge, parry, riposte wind up; boulderhead parry no guard",
+          "state": "ready",
+          "notes": [
+            "fallow.zig defines no charge, parry, riposte: inherits motions its blade art lacks",
+            "art: pose and look go to a review page"
+          ]
+        },
+        {
+          "id": "fire-circle-look",
+          "title": "fire circle: back flames drawn over the player; its noon light a dot checker",
+          "state": "ready",
+          "notes": [
+            "view/fight/effects.zig:118-131 flame y; view/world/lights.zig:143-146"
+          ]
+        },
+        {
+          "id": "playtest-minors",
+          "title": "judge in round 2: buffer drops heavy2 press, reach heavy2 drift, riposte recover",
+          "state": "ready",
+          "notes": [
+            "also: wellchain leap overlap, chain hangs, slam no ring; shears run freeze and stuck mob",
+            "bridgebreaker sprint no wind back; shears cut 2 not weaker; whirl needs third press held"
+          ]
+        },
+        {
+          "id": "playtest-round2",
+          "title": "playtest round 2 in session, no agents: the fixed moves, sounds, facings, levels",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-12: consecutive rounds, agentless; round 1 notes agent/scratch/playtest/"
+          ]
         }
+      ]
+    },
+    {
+      "id": "vitals-scale",
+      "title": "numbers redo: int health, stamina and mana from 25, bars as shares",
+      "topic": "combat-fix",
+      "state": "waits",
+      "at": "2026-12-12 23:30",
+      "after": [],
+      "notes": [
+        "the user 2026-12-12: arpg or terraria like numbers, costs rescaled (kb/design/combat.txt)",
+        "q: a half heart 5 or 10 hp; growth curve past 50; mob hp and damage on the same scale"
       ]
     },
     {
@@ -1249,6 +1382,20 @@
             "the user 12-07: keep the picture clear, intuitive, never exaggerated"
           ]
         }
+      ]
+    },
+    {
+      "id": "roll-weight",
+      "title": "rolls: a backstep with no stick, roll weight by class",
+      "topic": "combat-fix",
+      "state": "ready",
+      "at": "2026-12-12 23:30",
+      "after": [
+        "combat-fix"
+      ],
+      "notes": [
+        "q and a 2026-12-12 (kb/design/combat.txt): heavy classes shorter and slower",
+        "today one roll for all: 2.5 px a tick, 27 ticks, 25 stamina, no stick rolls forward"
       ]
     },
     {

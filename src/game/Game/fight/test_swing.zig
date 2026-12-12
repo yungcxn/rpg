@@ -81,21 +81,38 @@ test "the thunder scroll's key casts a fork at once; it costs mana" {
     g.step(test_util.press(.attack));
     try t.expectEqual(combat.Cast.fork, g.player.spec().cast);
     const cast = combat.spec(.thunder, .light1).mana;
-    try t.expectEqual(@as(f32, combat.max_mana - cast), g.vitals.mana);
+    try t.expectEqual(combat.max_mana - cast + Game.mana_per_tick, g.vitals.mana);
 }
 
-test "blade hits fill mana; Wren takes more from mobs" {
+test "a blade hit gives no mana, hit stop holds the refill; Wren takes more from mobs" {
     const t = std.testing;
     var g = Game.init_plain();
+    var idle = Game.init_plain();
     _ = test_util.mob_target(&g, 26);
     g.vitals.mana = 0;
+    idle.vitals.mana = 0;
     g.player.weapon = .wren;
     g.step(test_util.press(.attack));
-    for (0..30) |_| g.step(.empty);
+    idle.step(.empty);
+    for (0..30) |_| {
+        g.step(.empty);
+        idle.step(.empty);
+    }
     const dealt = combat.spec(.wren, .light1).damage + combat.classes.get(.wren).mob_bonus;
     try t.expectEqual(@as(u8, test_util.grazer.hp - dealt), g.mobs.hp[0]);
-    const dealt_f: f32 = @floatFromInt(dealt);
-    try t.expectEqual(dealt_f * combat.mana_per_damage, g.vitals.mana);
+    try t.expect(g.vitals.mana > 0 and g.vitals.mana < idle.vitals.mana);
+}
+
+test "mana refills by itself, empty to full in mana_refill_s seconds" {
+    const t = std.testing;
+    var g = Game.init_plain();
+    g.vitals.mana = 0;
+    const ticks = combat.mana_refill_s * engine.layout.ticks_per_second;
+    for (0..ticks - 1) |_| g.step(.empty);
+    try t.expect(g.vitals.mana < combat.max_mana);
+    g.step(.empty);
+    g.step(.empty);
+    try t.expectEqual(combat.max_mana, g.vitals.mana);
 }
 
 test "a blade level deals +1 and shows its next look, on its own class only" {

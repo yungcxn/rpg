@@ -31,6 +31,8 @@ speed: the user waits gladly for the better result.
   when the context is already extremely long (not merely long) and the handoff would cost a
   lot: finish the step at hand, write the rest into the entry's notes and agent/scratch,
   suggest /clear with a start text, and start the agent from the fresh session.
+- playtests never by agents (the user 2026-12-12): the session plays them itself in
+  consecutive rounds (a few classes a round, findings fixed, then the next round).
 
 chat (hard rule, the user 2026-12-07): reduced summaries. Say the outcome, what waits on the
 user, the save point line, risks; no narration of steps, no lists where one line does. The work

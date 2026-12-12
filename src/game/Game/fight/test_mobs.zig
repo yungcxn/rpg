@@ -83,7 +83,6 @@ test "two light hits break a grazer's bar: it stands open, the riposte puts it d
     const t = std.testing;
     var g = Game.init_plain();
     _ = test_util.mob_target(&g, 26);
-    g.vitals.mana = 0;
     g.step(test_util.press(.attack));
     for (0..test_util.light1.chain_from) |_| g.step(.empty);
     try t.expect(g.mobs.state[0] == .recover and g.mobs.poise_rest[0] > 0);
@@ -104,7 +103,6 @@ test "two light hits break a grazer's bar: it stands open, the riposte puts it d
         downs += @intFromBool(g.sounds.contains(.mob_down));
     }
     try t.expect(downs == 1 and !g.mobs.alive(0));
-    try t.expectEqual(@as(f32, test_util.grazer.hp) * combat.mana_per_damage, g.vitals.mana);
 }
 
 test "a parried lunge costs nothing and leaves the mob open; the riposte puts it down" {
