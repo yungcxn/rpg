@@ -429,10 +429,38 @@
         },
         {
           "id": "cx-code-tools",
-          "title": "tools/ and build.zig FIXMEs (~57): one Grid with drawing ops and inked box in tools/art",
+          "title": "tools: one Grid with drawing ops and inked box; cards Canvas, Pen, paint set/get on it",
+          "state": "done",
+          "notes": [
+            "tools/FIXME.txt; bake output byte identical (decided 2026-12-11)",
+            "cards FIXMEs (colors, hash, minis, dotted, look_of) ride along"
+          ]
+        },
+        {
+          "id": "cx-tools-blade",
+          "title": "tools blade FIXMEs: spec parsed once, weapon table, Level, Room, pack union and crop",
+          "state": "done",
+          "notes": [
+            "blade.zig, looks.zig, overlay.zig, derive/blade_pack.zig; px/blade.zig follows"
+          ]
+        },
+        {
+          "id": "cx-tools-bakes",
+          "title": "tools bake FIXMEs: derive args and regions, texel layout and stamps, blob.bake, grade",
           "state": "ready",
           "notes": [
-            "tools/FIXME.txt; bake output byte identical (decided 2026-12-11)"
+            "left: sheet texel layout + stamps, png testPng, file not_rgba8, shaders list",
+            "derive argv struct, regions into files, plateau list once; elevate glyph names",
+            "check: agent/scratch/bakes.sh hashes vs bakes.before (only ink.bin moved)"
+          ]
+        },
+        {
+          "id": "cx-tools-build",
+          "title": "build.zig FIXMEs: split by area, one test module rule, blob import table, mode names",
+          "state": "ready",
+          "notes": [
+            "build.zig: split fn, one test module rule, blob import table, overworld root,",
+            "mode names .fast/.safe; derive_imports grew (dither cyborg_band card_rows cards)"
           ]
         },
         {

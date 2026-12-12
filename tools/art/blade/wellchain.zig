@@ -2,11 +2,12 @@
 
 const std = @import("std");
 const paint = @import("paint.zig");
+const hash = @import("../hash.zig");
 const Pen = @import("Pen.zig");
 const palette = @import("palette");
 const blade_room = @import("blade_room");
 
-pub const looks = [paint.levels]paint.Look{
+pub const looks = [blade_room.looks]paint.Look{
     wellchain_look(0),
     wellchain_look(1),
     wellchain_look(2),
@@ -21,7 +22,7 @@ pub const looks = [paint.levels]paint.Look{
 // u past the chain's end the longest head reaches: no spec length ever stretches a head
 const wellchain_head = 8;
 
-fn wellchain_look(comptime level: u2) paint.Look {
+fn wellchain_look(comptime level: blade_room.Look) paint.Look {
     return .{
         .blade = switch (level) {
             0 => bucket_hook,
@@ -79,7 +80,7 @@ fn crane_magnet(uu: f32, v: f32, c: paint.Shade) palette.Color {
 fn smear_drops(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
     const thick = 0.6 + 2.6 * std.math.pow(f32, t, 1.2);
     if ((d > -4 and d < -0.5 and t > 0.3) or (t < 0.5 and d > -0.5 and d < thick)) {
-        if (paint.hash(x, @divFloor(yy, 2)) % 7 == 0) return if (@mod(yy, 2) == 0) .snow else .sky;
+        if (hash.at(x, @divFloor(yy, 2), 0) % 7 == 0) return if (@mod(yy, 2) == 0) .snow else .sky;
         return .clear;
     }
     if (d < -0.5 or d > thick) return .clear;
@@ -92,10 +93,8 @@ fn smear_drops(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
 fn smear_rust(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
     const thick = 0.8 + 4.2 * std.math.pow(f32, t, 1.2);
     if (d < -0.4 or d > thick) return .clear;
-    if (t < 0.4) return if (paint.hash(
-        @divFloor(x, 2),
-        @divFloor(yy, 2),
-    ) % 3 == 0) .rust else .clear;
+    const fleck = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0) % 3 == 0;
+    if (t < 0.4) return if (fleck) .rust else .clear;
     if (d < 0.8) return .snow;
     if (d < 2.2) return .orange;
     if (d < 3.6) return .rust;
@@ -110,7 +109,7 @@ fn smear_filings(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     const thick = 1.5 + 4.5 * std.math.pow(f32, t, 1.1);
     if (d < -0.4 or d > thick) return .clear;
     if (d < 1 and t > 0.35) return .snow;
-    const hs = paint.hash(@divFloor(x, 2), @divFloor(yy, 2));
+    const hs = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
     if (t < 0.45 and hs % 3 != 0) return .clear;
     return switch (hs % 4) {
         0 => .navy,
@@ -196,7 +195,7 @@ fn pull(p: Pen, k: u2) void {
 }
 
 /// frame k of the hit of a look of `level`
-pub fn hit(p: Pen, level: u2, k: u2) void {
+pub fn hit(p: Pen, level: blade_room.Look, k: u2) void {
     switch (level) {
         0 => clank(p, k),
         1 => rakes(p, k),

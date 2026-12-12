@@ -1,6 +1,7 @@
 //! the weapons' blade looks: each weapon's file holds its three looks and their hits
 
 const std = @import("std");
+const blade_room = @import("blade_room");
 const Grid = @import("../Grid.zig");
 const paint = @import("paint.zig");
 const Pen = @import("Pen.zig");
@@ -18,8 +19,6 @@ const files = struct {
     const wellchain = @import("wellchain.zig");
 };
 
-// FIXME: arcs_of and long are weapon traits as hard coded lists that belong in one weapon
-// table (the weapon spread thread)
 pub const Weapon = enum {
     hedgecutter,
     bridgebreaker,
@@ -33,38 +32,36 @@ pub const Weapon = enum {
     wellchain,
 };
 
-/// the weapon whose arcs (hand marks, lengths, smear radii) a weapon swings: the moon sword the
-/// Bridgebreaker's (kb/design/weapons.txt moon sword)
-pub fn arcs_of(weapon: Weapon) Weapon {
-    return if (weapon == .moon) .bridgebreaker else weapon;
-}
+/// a weapon's spec length (px from the hand) and its smear's radius and thickness at that length
+pub const Arcs = struct { len: usize, smear_radius: f32, thick: f32 };
 
-/// a two handed weapon as long as Bridgebreaker: its spec length and smear radius
-pub fn long(weapon: Weapon) bool {
-    return switch (arcs_of(weapon)) {
-        .bridgebreaker, .fallow, .reach, .boulderhead => true,
-        else => false,
-    };
-}
+const sword_arcs: Arcs = .{ .len = 11, .smear_radius = 14, .thick = 5 };
+const long_arcs: Arcs = .{ .len = 14, .smear_radius = 18, .thick = 6 };
 
-// FIXME: level is u2 while levels = 3 (look(.., 3) indexes past the end), and the same count is
-// looks / Look in src/game/art/base/blade_pack.zig: one Level type, one name
-pub fn look(weapon: Weapon, level: u2) *const paint.Look {
+/// the moon sword swings the Bridgebreaker's arcs (kb/design/weapons.txt moon sword)
+pub const arcs = std.enums.EnumArray(Weapon, Arcs).init(.{
+    .hedgecutter = sword_arcs,
+    .bridgebreaker = long_arcs,
+    .wren = sword_arcs,
+    .moon = long_arcs,
+    .fallow = long_arcs,
+    .dreck = sword_arcs,
+    .shears = sword_arcs,
+    .reach = long_arcs,
+    .boulderhead = long_arcs,
+    .wellchain = sword_arcs,
+});
+
+pub fn look(weapon: Weapon, level: blade_room.Look) *const paint.Look {
     return switch (weapon) {
         inline else => |w| &@field(files, @tagName(w)).looks[level],
     };
 }
 
-// FIXME: hit_frames and hit_cell_px have no reader outside this file: derive/blade_pack.zig uses
-// blade_pack.zig hit_frames and hit_cell_px, the same numbers: import those
-pub const hit_frames = 3;
-
-/// the hit cell, px a side; its middle is the contact
-pub const hit_cell_px = 48;
-
-/// frame k (0..2) of a look's hit into a hit_cell_px grid
-pub fn hit(grid: Grid, weapon: Weapon, level: u2, k: u2) void {
-    const pen: Pen = .{ .grid = grid, .c = .{ hit_cell_px / 2, hit_cell_px / 2 } };
+/// frame k (0..2) of a look's hit into a blade_room.hit_cell_px grid, its middle the contact
+pub fn hit(grid: Grid, weapon: Weapon, level: blade_room.Look, k: u2) void {
+    const middle = blade_room.hit_cell_px / 2;
+    const pen: Pen = .{ .grid = grid, .c = .{ middle, middle } };
     switch (weapon) {
         inline else => |w| @field(files, @tagName(w)).hit(pen, level, k),
     }
@@ -74,9 +71,9 @@ test "every look draws a blade with its outline, longer for the great, the strok
     var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    for (std.enums.values(Weapon)) |weapon| for (0..paint.levels) |level| {
+    for (std.enums.values(Weapon)) |weapon| for (0..blade_room.looks) |level| {
         const l = look(weapon, @intCast(level));
-        const grid = try paint.layer(arena, .{ .w = 48, .h = 16, .px = &.{} });
+        const grid = try Grid.init(arena, 48, 16);
         try paint.blade(arena, grid, l, .{ .hand = .{ 6, 8 }, .deg = 0 });
         var right: usize = 0;
         var outlined: usize = 0;
@@ -97,8 +94,8 @@ test "a shortened blade ends sooner, its hilt the same" {
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     const l = look(.bridgebreaker, 0);
-    const full = try paint.layer(arena, .{ .w = 48, .h = 16, .px = &.{} });
-    const short = try paint.layer(arena, .{ .w = 48, .h = 16, .px = &.{} });
+    const full = try Grid.init(arena, 48, 16);
+    const short = try Grid.init(arena, 48, 16);
     try paint.blade(arena, full, l, .{ .hand = .{ 6, 8 }, .deg = 0 });
     try paint.blade(arena, short, l, .{ .hand = .{ 6, 8 }, .deg = 0, .scale = 0.5 });
     for (0..full.h) |py| for (0..10) |px| {
@@ -115,9 +112,9 @@ test "a smear fills only its sweep, rim bright, none outside the tip's path" {
     var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    for (std.enums.values(Weapon)) |weapon| for (0..paint.levels) |level| {
+    for (std.enums.values(Weapon)) |weapon| for (0..blade_room.looks) |level| {
         const l = look(weapon, @intCast(level));
-        const grid = try paint.layer(arena, .{ .w = 64, .h = 64, .px = &.{} });
+        const grid = try Grid.init(arena, 64, 64);
         try paint.smear(
             arena,
             grid,
@@ -142,7 +139,7 @@ test "a thrust band lies along the blade and runs past the point" {
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     const l = look(.wren, 2);
-    const grid = try paint.layer(arena, .{ .w = 48, .h = 16, .px = &.{} });
+    const grid = try Grid.init(arena, 48, 16);
     try paint.thrust(arena, grid, l, .{ .hand = .{ 4, 8 }, .deg = 0 });
     var right: usize = 0;
     for (0..grid.h) |py| for (0..grid.w) |px| {
@@ -154,19 +151,20 @@ test "a thrust band lies along the blade and runs past the point" {
 }
 
 test "every hit draws in its cell on every frame, the first the fullest" {
-    var px: [hit_cell_px * hit_cell_px]u8 = undefined;
-    const grid: Grid = .{ .w = hit_cell_px, .h = hit_cell_px, .px = &px };
-    for (std.enums.values(Weapon)) |weapon| for (0..paint.levels) |level| {
-        var inked: [hit_frames]usize = undefined;
-        for (0..hit_frames) |k| {
+    var px: [blade_room.hit_cell_px * blade_room.hit_cell_px]u8 = undefined;
+    const grid: Grid = .{ .w = blade_room.hit_cell_px, .h = blade_room.hit_cell_px, .px = &px };
+    for (std.enums.values(Weapon)) |weapon| for (0..blade_room.looks) |level| {
+        var inked: [blade_room.hit_frames]usize = undefined;
+        for (0..blade_room.hit_frames) |k| {
             @memset(&px, 0);
             hit(grid, weapon, @intCast(level), @intCast(k));
             inked[k] = 0;
-            for (0..hit_cell_px) |yy| for (0..hit_cell_px) |x| {
-                const c = px[yy * hit_cell_px + x];
+            for (0..blade_room.hit_cell_px) |yy| for (0..blade_room.hit_cell_px) |x| {
+                const c = px[yy * blade_room.hit_cell_px + x];
                 if (c == 0) continue;
                 inked[k] += 1;
-                const inside = x > 0 and yy > 0 and x < hit_cell_px - 1 and yy < hit_cell_px - 1;
+                const last = blade_room.hit_cell_px - 1;
+                const inside = x > 0 and yy > 0 and x < last and yy < last;
                 try std.testing.expect(inside);
             };
             try std.testing.expect(inked[k] > 0);

@@ -2,10 +2,12 @@
 
 const std = @import("std");
 const paint = @import("paint.zig");
+const hash = @import("../hash.zig");
 const Pen = @import("Pen.zig");
 const palette = @import("palette");
+const blade_room = @import("blade_room");
 
-pub const looks = [paint.levels]paint.Look{
+pub const looks = [blade_room.looks]paint.Look{
     boulderhead_look(0),
     boulderhead_look(1),
     boulderhead_look(2),
@@ -15,7 +17,7 @@ pub const looks = [paint.levels]paint.Look{
 // behind the hands, a stone on its top. 1 a field stone strapped on with two ropes, 2 the stone
 // squared and bound in two iron hoops, rivets bright, 3 a millstone, its furrows ground in, the
 // mast through its eye, an iron rim
-fn boulderhead_look(comptime level: u2) paint.Look {
+fn boulderhead_look(comptime level: blade_room.Look) paint.Look {
     return .{
         .blade = switch (level) {
             0 => field_stone,
@@ -103,7 +105,7 @@ fn millstone(uu: f32, v: f32, c: paint.Shade) palette.Color {
 fn smear_clods(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
     const thick = 2 + 6.5 * std.math.pow(f32, t, 1.1);
     if (d < -0.4 or d > thick) return .clear;
-    const h = paint.hash(@divFloor(x, 2), @divFloor(yy, 2));
+    const h = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
     if (t < 0.45) return if (h % 3 == 0) clod(h) else .clear;
     if (d < 0.8) return .sand;
     if (d < 3.0) return if (h % 5 == 0) .wine else .orange;
@@ -122,7 +124,7 @@ fn clod(h: u32) palette.Color {
 fn smear_slab(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     const thick: f32 = 9;
     if (d < -0.4 or d > thick) return .clear;
-    const h = paint.hash(@divFloor(x, 2), @divFloor(yy, 2));
+    const h = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
     if (t < 0.5) {
         if (@mod(d, 2.5) > 1.0) return if (t < 0.35 and h % 5 == 0) clod(h) else .clear;
         if (t < 0.5 - 0.35 * (1 - d / thick)) return .clear;
@@ -137,7 +139,7 @@ fn smear_slab(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
 fn smear_mill(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     const thick = 2 + 9 * std.math.pow(f32, t, 0.9);
     if (t < 0.4 and d > -2.5 and d < thick + 1) {
-        const h = paint.hash(@divFloor(x, 2), @divFloor(yy, 2));
+        const h = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
         if (h % 3 != 0) return .clear;
         return if (h % 2 == 0) .snow else .sand;
     }
@@ -227,7 +229,7 @@ fn flour(p: Pen, k: u2) void {
 }
 
 /// frame k of the hit of a look of `level`
-pub fn hit(p: Pen, level: u2, k: u2) void {
+pub fn hit(p: Pen, level: blade_room.Look, k: u2) void {
     switch (level) {
         0 => clods(p, k),
         1 => shock(p, k),

@@ -4,8 +4,9 @@ const std = @import("std");
 const paint = @import("paint.zig");
 const Pen = @import("Pen.zig");
 const palette = @import("palette");
+const blade_room = @import("blade_room");
 
-pub const looks = [paint.levels]paint.Look{
+pub const looks = [blade_room.looks]paint.Look{
     .{ .blade = girder, .start = 5.5, .smear = smear_girder, .facet = 22, .band = 8 },
     .{ .blade = truss, .start = 5.5, .smear = smear_truss, .band = 7 },
     .{ .blade = span, .start = 5.2, .smear = smear_span, .band = 8 },
@@ -217,7 +218,7 @@ fn span_hit(p: Pen, k: u2) void {
 }
 
 /// frame k of the hit of a look of `level`
-pub fn hit(p: Pen, level: u2, k: u2) void {
+pub fn hit(p: Pen, level: blade_room.Look, k: u2) void {
     switch (level) {
         0 => girder_hit(p, k),
         1 => truss_hit(p, k),

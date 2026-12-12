@@ -10,34 +10,21 @@ const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");
 const art = @import("art");
+const image = @import("image");
+const dither = @import("dither");
+const cyborg_band = @import("cyborg_band");
 
-// FIXME: the afterimage cells are placed twice: src_row, dst_row, dash_tx, ages and cell here
-// and band_row, afterimage_row, afterimage_ages in src/game/art/forms/cyborg.zig (it imports
-// engine): a leaf file of those numbers both import, as chunk.zig is for the beam, so one edit
-// moves both
-// FIXME: rgba() is image palette rgba_of again, and bayer the
-// fourth 4x4 bayer table (view/player/vampire.zig twice, light_fragment.zig): one each
-pub const cell = 3;
-const side = cell * art.Grid.tile_px;
-const src_row = 26;
-pub const dst_row = 29;
-pub const owned_tiles = 36;
-const dash_tx = [3]usize{ 16, 48, 80 };
+const ages = cyborg_band.afterimage_ages;
+const side = cyborg_band.dash_w * art.Grid.tile_px;
+// the dash frame the afterimages copy, the lean
 const lean = 2;
-pub const ages = 3;
 const keep = [ages]f32{ 1, 0.8, 0.62 };
 const stops = [_]palette.Color{ .sky, .blue, .purple };
-const bayer = [4][4]u8{ .{ 0, 8, 2, 10 }, .{ 12, 4, 14, 6 }, .{ 3, 11, 1, 9 }, .{ 15, 7, 13, 5 } };
 
 const Facing = enum { down, up, right };
 
-fn rgba(c: palette.Color) [4]u8 {
-    const v = palette.rgb[@backingInt(c)];
-    return .{ @truncate(v >> 16), @truncate(v >> 8), @truncate(v), 255 };
-}
-
 fn threshold(x: usize, y: usize) f32 {
-    return (@as(f32, @floatFromInt(bayer[y % 4][x % 4])) + 0.5) / 16;
+    return (@as(f32, @floatFromInt(dither.bayer4(@intCast(x), @intCast(y)))) + 0.5) / 16;
 }
 
 // where along the whole trail a pixel sits, 0 the newest image's front, 1 the oldest's back
@@ -58,43 +45,37 @@ pub fn kept(age: usize, x: usize, y: usize) bool {
     return threshold(x, y) < keep[age];
 }
 
-const Box = struct { x0: usize, y0: usize, x1: usize, y1: usize };
-
-fn ink_box(img: png.Rgba, sx: usize, sy: usize) Box {
-    var b: Box = .{ .x0 = side, .y0 = side, .x1 = 0, .y1 = 0 };
-    for (0..side) |y| for (0..side) |x| {
-        if (img.at(sx + x, sy + y)[3] == 0) continue;
-        b = .{ .x0 = @min(b.x0, x), .y0 = @min(b.y0, y), .x1 = @max(b.x1, x), .y1 = @max(b.y1, y) };
-    };
-    return b;
-}
-
-// how far back from the moving front a pixel is, 0 to 1 over the silhouette
-fn back_of(f: Facing, b: Box, x: usize, y: usize) f32 {
+// how far back from the moving front a pixel is, 0 to 1 over the silhouette (its inked box)
+fn back_of(f: Facing, b: art.Grid.Box, x: usize, y: usize) f32 {
+    const right = b.x1 - 1;
+    const bottom = b.y1 - 1;
     const along: [2]f32 = switch (f) {
-        .right => .{ @floatFromInt(b.x1 - x), @floatFromInt(b.x1 - b.x0) },
-        .down => .{ @floatFromInt(b.y1 - y), @floatFromInt(b.y1 - b.y0) },
-        .up => .{ @floatFromInt(y - b.y0), @floatFromInt(b.y1 - b.y0) },
+        .right => .{ @floatFromInt(right - x), @floatFromInt(right - b.x0) },
+        .down => .{ @floatFromInt(bottom - y), @floatFromInt(bottom - b.y0) },
+        .up => .{ @floatFromInt(y - b.y0), @floatFromInt(bottom - b.y0) },
     };
     return along[0] / @max(along[1], 1);
 }
 
 // sheet, normals and elevation: the afterimages written into the owned rows
-pub fn bake(imgs: [3]png.Rgba) void {
+pub fn bake(arena: std.mem.Allocator, imgs: [3]png.Rgba) !void {
     const sheet = imgs[0];
-    const ink = rgba(.ink);
+    const ink = image.palette.rgba_of(@backingInt(palette.Color.ink));
     for (0..ages) |age| for (std.enums.values(Facing), 0..) |f, fi| {
-        const sx = (dash_tx[fi] + lean * cell) * art.Grid.tile_px;
-        const sy = src_row * art.Grid.tile_px;
+        const tx = fi * cyborg_band.facing_tiles + cyborg_band.dash_tx + lean * cyborg_band.dash_w;
+        const sx = tx * art.Grid.tile_px;
+        const sy = cyborg_band.band_row * art.Grid.tile_px;
         const dx = (age * 3 + fi) * side;
-        const dy = dst_row * art.Grid.tile_px;
-        const box = ink_box(sheet, sx, sy);
+        const dy = cyborg_band.afterimage_row * art.Grid.tile_px;
+        const band = try art.Grid.of_image(arena, sheet, .{ sx, sy, side, side });
+        const box = band.inked(.{ 0, 0, side, side }) orelse continue;
         for (0..side) |y| for (0..side) |x| {
             const p = sheet.at(sx + x, sy + y).*;
             if (p[3] == 0 or !kept(age, x, y)) continue;
             const is_ink = std.mem.eql(u8, p[0..3], ink[0..3]);
             const u = trail_at(age, back_of(f, box, x, y));
-            sheet.at(dx + x, dy + y).* = if (is_ink) p else rgba(tint(u, x, y));
+            const tinted = image.palette.rgba_of(@backingInt(tint(u, x, y)));
+            sheet.at(dx + x, dy + y).* = if (is_ink) p else tinted;
             for (imgs[1..]) |img| img.at(dx + x, dy + y).* = img.at(sx + x, sy + y).*;
         };
     };

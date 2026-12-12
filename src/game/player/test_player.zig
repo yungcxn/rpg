@@ -5,6 +5,7 @@ const combat = @import("../fight/combat.zig");
 const Player = @import("../Player.zig");
 const art_ink = @import("../art/base/ink.zig");
 const art_player = @import("../art/player.zig");
+const blade_room = @import("blade_room");
 const art_sheet = @import("../art/base/sheet.zig");
 const art_wolf = @import("../art/forms/wolf.zig");
 const engine = @import("engine");
@@ -362,8 +363,8 @@ fn cut_sides(shown: art_player.sword.Shown) [4]bool {
     const cell: engine.layout.Cell = @bitCast(shown.cell);
     const at = [2]usize{ shown.at[0] / engine.layout.tile_px, shown.at[1] / engine.layout.tile_px };
     const cell_tiles = [2]usize{
-        art_player.sword.room.cell_px[0] / engine.layout.tile_px,
-        art_player.sword.room.cell_px[1] / engine.layout.tile_px,
+        blade_room.cell_px[0] / engine.layout.tile_px,
+        blade_room.cell_px[1] / engine.layout.tile_px,
     };
     var sides = [4]bool{ false, false, false, false };
     for (0..shown.w) |x| for (0..shown.h) |y| {

@@ -8,6 +8,7 @@ const gbuf = @import("gbuf.zig");
 const normals = @import("normals.zig");
 const sun = @import("sun.zig");
 const push = @import("push.zig");
+const dither = @import("dither.zig");
 
 const surface = @extern(*addrspace(.constant) fetch.Image(f32), .{
     .name = "surface",
@@ -46,8 +47,6 @@ const lit_extra_min = 0.02;
 // counterparts, dithered 4x4: up to half the pixels where a warm light is at full strength,
 // fewer toward its edge, so the base and the warm color blend
 const warm_max = 0.5;
-// 4x4 bayer thresholds 0..15, 4 bits each, rows 0-1 and 2-3
-const bayer4 = [2]u32{ 0x6E4C_A280, 0x5D7F_91B3 };
 // impact frames: pixels brighter than this show in snow, the rest in ink (palette indices)
 const impact_split = 0.32;
 const impact_light = 15;
@@ -233,8 +232,7 @@ fn fixed(v: u32, unit: f32) f32 {
 fn bayer4_at(p: @Vector(2, f32)) f32 {
     const x: u32 = @intFromFloat(@mod(@floor(p[0]), 4.0));
     const y: u32 = @intFromFloat(@mod(@floor(p[1]), 4.0));
-    const i = (y & 1) * 4 + x;
-    const v = bayer4[y >> 1] >> @intCast(i * 4) & 15;
+    const v = dither.bayer4(x, y);
     return (@as(f32, @floatFromInt(v)) + 0.5) / 16.0;
 }
 
@@ -324,8 +322,8 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
             // stipple only light band edges: where a light or the sun adds to the sky; plain
             // night sky light near a ramp step stippled the whole ground
             const lit_extra = level - push.pc.ambient > lit_extra_min;
-            const dither = if (ground and lit_extra) bayer2(p) * band_dither else 0.0;
-            const steps = ramp_steps(level + dither);
+            const band_shift = if (ground and lit_extra) bayer2(p) * band_dither else 0.0;
+            const steps = ramp_steps(level + band_shift);
             var lit = shaded(index, steps, ground);
             if (light.warm * warm_max > bayer4_at(p)) lit = warm_of(lit);
             lit = fogged(lit, steps, p, fc);

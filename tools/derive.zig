@@ -18,6 +18,7 @@ const png = @import("png");
 const art = @import("art");
 const chunk = @import("chunk");
 const stamps = @import("stamps");
+const cyborg_band = @import("cyborg_band");
 const afterimages = @import("derive/afterimages.zig");
 const blade_pack = @import("derive/blade_pack.zig");
 const derive_cards = @import("derive/cards.zig");
@@ -38,7 +39,12 @@ fn tiles(tx: usize, ty: usize, w: usize, h: usize) Rect {
 }
 
 const beam_rect = tiles(chunk.tx, chunk.ty, chunk.rises, chunk.colors.len * 2);
-const afterimage_rect = tiles(0, afterimages.dst_row, afterimages.owned_tiles, afterimages.cell);
+const afterimage_rect = tiles(
+    0,
+    cyborg_band.afterimage_row,
+    cyborg_band.afterimage_tiles,
+    cyborg_band.cell_h,
+);
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
@@ -67,7 +73,7 @@ pub fn main(init: std.process.Init) !void {
     // FIXME: the same inline for over stamps filtered by "plateau" runs twice (keep_empty, then
     // elevate): one comptime list of the plateau stamps both loops walk
     beam(sheet);
-    afterimages.bake(.{ sheet, normals, elevation });
+    try afterimages.bake(arena, .{ sheet, normals, elevation });
     for (flats) |r| flatten(sheet, normals, r);
     inline for (comptime std.meta.declarations(stamps)) |name| {
         if (comptime std.mem.startsWith(u8, name, "plateau")) {

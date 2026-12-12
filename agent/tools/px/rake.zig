@@ -5,6 +5,7 @@ const raster = @import("raster.zig");
 const Ctx = @import("Ctx.zig");
 const args = @import("args.zig");
 const art = @import("art");
+const vecmath = @import("vecmath");
 const Shot = @import("raster/Shot.zig");
 
 // FIXME: args is imported and never used
@@ -39,7 +40,7 @@ fn claw_tip(paw: Paw, heading: [2]f32) [2]f32 {
 
 fn paw_rake(paw: Paw, len: f32, flat_radius: f32) RakeArc {
     const deg = 180.0 / std.math.pi;
-    const dir = art.overlay.unit(paw.ang);
+    const dir = vecmath.heading(paw.ang);
     const tip = claw_tip(paw, dir);
     const out = [2]f32{ tip[0] - paw.shoulder[0], tip[1] - paw.shoulder[1] };
     const out_len = @sqrt(out[0] * out[0] + out[1] * out[1]);
@@ -60,9 +61,9 @@ fn paw_rake(paw: Paw, len: f32, flat_radius: f32) RakeArc {
 
 fn paw_line(paw: Paw, deg_to: f32, lunge: bool, len: f32, flat_radius: f32, mid_x: f32) RakeArc {
     const deg = 180.0 / std.math.pi;
-    const heading = art.overlay.unit(paw.ang);
+    const heading = vecmath.heading(paw.ang);
     const tip = claw_tip(paw, heading);
-    const dir = art.overlay.unit(deg_to);
+    const dir = vecmath.heading(deg_to);
     const back: f32 = if (lunge) 0 else len;
     const tail = [2]f32{ tip[0] - dir[0] * back, tip[1] - dir[1] * back };
     const head = [2]f32{ tail[0] + dir[0] * len, tail[1] + dir[1] * len };
@@ -73,7 +74,7 @@ fn paw_line(paw: Paw, deg_to: f32, lunge: bool, len: f32, flat_radius: f32, mid_
         (tail[1] + head[1]) / 2 + dir[0] * side * off,
     };
     const from = std.math.atan2(tail[1] - center[1], tail[0] - center[0]) * deg;
-    const to = from + art.overlay.turn(
+    const to = from + vecmath.turn(
         from,
         std.math.atan2(head[1] - center[1], head[0] - center[0]) * deg,
     );

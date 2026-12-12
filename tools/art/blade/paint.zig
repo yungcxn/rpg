@@ -2,9 +2,8 @@
 
 const std = @import("std");
 const Grid = @import("../Grid.zig");
+const hash = @import("../hash.zig");
 const palette = @import("palette");
-
-pub const levels = 3;
 
 // lit: the edge faces the upper left light; tick: the frame (the hum and the blink run on it);
 // hone: the recover frame, the hedge blades' edge honed bright
@@ -76,15 +75,6 @@ pub fn blink(tick: u32) bool {
     return pattern[tick % pattern.len] == 1;
 }
 
-// FIXME: another hand rolled hash (engine Rng.zig FIXME: the one hash)
-pub fn hash(x: i32, yy: i32) u32 {
-    var h: u32 = @bitCast(x *% 73856093 ^ yy *% 19349663);
-    h ^= h >> 13;
-    h *%= 0x5bd1e995;
-    h ^= h >> 15;
-    return h;
-}
-
 /// where a blade is, as the spec's frame line gives it: hand and angle in grid px, the spec's
 /// length over its weapon's full one (a shortened blade shortens past the guard), which side
 /// its edge leads on (+1 the turning way), the frame (the hum and blink run on it), recovering
@@ -107,8 +97,8 @@ pub fn fist(grid: Grid, at: [2]i32) void {
         .{ .wine, .rust, .rust, .wine },
     };
     for (rows, 0..) |row, dy| for (row, 0..) |color, dx| {
-        const px = [2]i32{ at[0] + @as(i32, @intCast(dx)) - 2, at[1] + @as(i32, @intCast(dy)) - 1 };
-        if (color != .clear) set(grid, px, color);
+        const x = at[0] + @as(i32, @intCast(dx)) - 2;
+        if (color != .clear) grid.put(x, at[1] + @as(i32, @intCast(dy)) - 1, color);
     };
 }
 
@@ -122,7 +112,7 @@ fn axes(deg: f64, edge: f32) [2][2]f32 {
 
 /// the blade drawn over the grid: shape, stroke, outline
 pub fn blade(gpa: std.mem.Allocator, grid: Grid, l: *const Look, pose: Pose) !void {
-    var tmp = try layer(gpa, grid);
+    const tmp = try Grid.init(gpa, grid.w, grid.h);
     const ax = axes(pose.deg, pose.edge);
     const dir = ax[0];
     const side = ax[1];
@@ -150,7 +140,7 @@ pub fn blade(gpa: std.mem.Allocator, grid: Grid, l: *const Look, pose: Pose) !vo
     if (l.stroke) |stroke| if (stroke.spark) |arm| if (pose.frame == contact_frame) {
         sparkle(tmp, stroke_tip(stroke, hand, ax, pose.scale), arm);
     };
-    over(grid, tmp);
+    grid.blit(tmp, 0, 0);
 }
 
 fn paint_stroke(tmp: Grid, stroke: Stroke, hand: [2]f32, ax: [2][2]f32, pose: Pose) void {
@@ -181,17 +171,16 @@ fn paint_stroke(tmp: Grid, stroke: Stroke, hand: [2]f32, ax: [2][2]f32, pose: Po
                 const step: u32 = @intFromFloat(along / 3);
                 if (row.off == 0 and !blink(pose.frame + step)) c = dim;
             }
-            set(tmp, .{ cx + shift[0] * row.off, cy + shift[1] * row.off }, c);
+            tmp.put(cx + shift[0] * row.off, cy + shift[1] * row.off, c);
         }
         if (stroke.tongues) |tongue| if (along > 1.5 and along < len - 1 and
             tongue_at(along, pose.frame))
         {
             const trail: i32 = if (dir[0] > 0.3) -1 else if (dir[0] < -0.3) 1 else 0;
-            const body = [2]i32{ cx, cy - 2 };
-            const flick = [2]i32{ cx + trail, cy - 3 };
-            if (get(tmp, body) == 0) set(tmp, body, tongue[0]);
-            if (get(tmp, flick) == 0 and get(tmp, body) == @backingInt(tongue[0])) {
-                set(tmp, flick, tongue[1]);
+            if (tmp.get(cx, cy - 2) == 0) tmp.put(cx, cy - 2, tongue[0]);
+            const lit = tmp.get(cx, cy - 2) == @backingInt(tongue[0]);
+            if (tmp.get(cx + trail, cy - 3) == 0 and lit) {
+                tmp.put(cx + trail, cy - 3, tongue[1]);
             }
         };
     }
@@ -206,13 +195,13 @@ fn glint_at(len: f32, frame: u32) f32 {
 // tongues lick up the screen whatever the blade's angle, so none ever hangs under the feet)
 fn tongue_at(along: f32, frame: u32) bool {
     const slot: i32 = @intFromFloat(@floor(along / 2.5));
-    return hash(slot, @intCast(frame)) % 3 == 0;
+    return hash.at(slot, @intCast(frame), 0) % 3 == 0;
 }
 
 // a 4 point sparkle at the blade's tip: a snow centre, arms in `arm`
 fn sparkle(grid: Grid, at: [2]i32, arm: palette.Color) void {
-    set(grid, at, .snow);
-    for (sides) |d| set(grid, .{ at[0] + d[0], at[1] + d[1] }, arm);
+    grid.put(at[0], at[1], .snow);
+    for (sides) |d| grid.put(at[0] + d[0], at[1] + d[1], arm);
 }
 
 fn stroke_tip(stroke: Stroke, hand: [2]f32, ax: [2][2]f32, scale: f32) [2]i32 {
@@ -244,11 +233,8 @@ pub fn tip(l: *const Look) f32 {
 /// tip's path `radius` out; depths scaled by `thick` (1 the look's own)
 pub const Arc = struct { center: [2]f32, tail: f32, head: f32, radius: f32, thick: f32 = 1 };
 
-// FIXME: the blades' smear here and agent/tools/px/smear.zig smear are two smear
-// renderers: px previews a smear the bake never draws; arc_share is the third copy of the
-// angle wrap (px/smear.zig FIXME); outline below is px/grid_ops.zig outline again
 pub fn smear(gpa: std.mem.Allocator, grid: Grid, l: *const Look, arc: Arc) !void {
-    var tmp = try layer(gpa, grid);
+    const tmp = try Grid.init(gpa, grid.w, grid.h);
     const sweep = arc.head - arc.tail;
     for (0..grid.h) |py| for (0..grid.w) |px| {
         const x: i32 = @intCast(px);
@@ -269,7 +255,7 @@ pub fn smear(gpa: std.mem.Allocator, grid: Grid, l: *const Look, arc: Arc) !void
         if (c != .clear) tmp.px[py * grid.w + px] = @backingInt(c);
     };
     tidy(tmp);
-    over(grid, tmp);
+    grid.blit(tmp, 0, 0);
 }
 
 fn rad(deg: f32) f32 {
@@ -296,7 +282,7 @@ const cone_spread = 0.42;
 /// a stab's band: the look's smear laid straight along the blade from the hand to past the
 /// point, its rim along the back; past the point a 1 px lead
 pub fn thrust(gpa: std.mem.Allocator, grid: Grid, l: *const Look, pose: Pose) !void {
-    var tmp = try layer(gpa, grid);
+    const tmp = try Grid.init(gpa, grid.w, grid.h);
     const ax = axes(pose.deg, 1);
     const reach = (tip(l) - l.start) * pose.scale + l.start;
     const from: f32 = 3;
@@ -324,31 +310,7 @@ pub fn thrust(gpa: std.mem.Allocator, grid: Grid, l: *const Look, pose: Pose) !v
         if (c != .clear) tmp.px[py * grid.w + px] = @backingInt(c);
     };
     tidy(tmp);
-    over(grid, tmp);
-}
-
-pub fn layer(gpa: std.mem.Allocator, grid: Grid) !Grid {
-    const px = try gpa.alloc(u8, grid.w * grid.h);
-    @memset(px, 0);
-    return .{ .w = grid.w, .h = grid.h, .px = px };
-}
-
-// FIXME: set and get are Grid.zig put and pixel again (and derive/cards/Canvas.zig): on Grid
-// once
-fn set(grid: Grid, at: [2]i32, c: palette.Color) void {
-    if (at[0] < 0 or at[1] < 0 or at[0] >= grid.w or at[1] >= grid.h) return;
-    grid.px[@as(usize, @intCast(at[1])) * grid.w + @as(usize, @intCast(at[0]))] = @backingInt(c);
-}
-
-fn get(grid: Grid, at: [2]i32) u8 {
-    if (at[0] < 0 or at[1] < 0 or at[0] >= grid.w or at[1] >= grid.h) return 0;
-    return grid.px[@as(usize, @intCast(at[1])) * grid.w + @as(usize, @intCast(at[0]))];
-}
-
-fn over(grid: Grid, top: Grid) void {
-    for (grid.px, top.px) |*dest, c| if (c != 0) {
-        dest.* = c;
-    };
+    grid.blit(tmp, 0, 0);
 }
 
 // a px with no 4 neighbour goes (a speck); a lone dark px inside a shape (a broken groove or
@@ -356,9 +318,9 @@ fn over(grid: Grid, top: Grid) void {
 fn tidy(grid: Grid) void {
     for (0..grid.h) |py| for (0..grid.w) |px| {
         const at = [2]i32{ @intCast(px), @intCast(py) };
-        if (get(grid, at) == 0) continue;
+        if (grid.get(at[0], at[1]) == 0) continue;
         var any = false;
-        for (sides) |d| any = any or get(grid, .{ at[0] + d[0], at[1] + d[1] }) != 0;
+        for (sides) |d| any = any or grid.get(at[0] + d[0], at[1] + d[1]) != 0;
         if (!any) grid.px[py * grid.w + px] = 0;
     };
     for (1..grid.h -| 1) |py| for (1..grid.w -| 1) |px| {
@@ -390,8 +352,8 @@ fn outline(gpa: std.mem.Allocator, grid: Grid, rims: Rims, light: Light) !void {
     const old: Grid = .{ .w = grid.w, .h = grid.h, .px = before };
     for (0..grid.h) |py| for (0..grid.w) |px| {
         const at = [2]i32{ @intCast(px), @intCast(py) };
-        if (get(old, at) != 0) continue;
-        for (sides) |d| if (get(old, .{ at[0] + d[0], at[1] + d[1] }) != 0) {
+        if (old.get(at[0], at[1]) != 0) continue;
+        for (sides) |d| if (old.get(at[0] + d[0], at[1] + d[1]) != 0) {
             const dx = @as(f32, @floatFromInt(px)) - light.hand[0];
             const dy = @as(f32, @floatFromInt(py)) - light.hand[1];
             const v = (dx * light.side[0] + dy * light.side[1]) * light.lit_side;
@@ -410,7 +372,7 @@ pub const Rake = struct {
     thick: f64,
     gap: f64,
     stagger: f64 = 0,
-    bands: []const u8,
+    bands: []const palette.Color,
     erode: f64 = 0,
 };
 
@@ -451,8 +413,7 @@ pub fn rake(grid: Grid, spec: Rake) void {
             const last = spec.bands.len - 1;
             const band: usize = @intFromFloat(@floor(depth));
             const band_color = spec.bands[if (thickness < full_mark) 0 else @min(band, last)];
-            const at = [2]i32{ @intCast(x), @intCast(y) };
-            if (grid.pixel(at) == 0) grid.put(at, band_color);
+            if (grid.at(x, y) == 0) grid.put(@intCast(x), @intCast(y), band_color);
         };
     }
 }
@@ -462,7 +423,7 @@ test "rake: three parallel marks, a white core in the middle, thin ends in the r
     const grid: Grid = .{ .w = 40, .h = 40, .px = &px };
     const snow = @backingInt(palette.Color.snow);
     const pink = @backingInt(palette.Color.pink);
-    const bands = [_]u8{ pink, snow, pink };
+    const bands = [_]palette.Color{ .pink, .snow, .pink };
     rake(grid, .{
         .cx = 4,
         .cy = 4,
@@ -504,14 +465,10 @@ test "rake: three parallel marks, a white core in the middle, thin ends in the r
 }
 
 pub fn glint(grid: Grid, at: [2]f64) void {
-    const center = [2]i32{ @intFromFloat(@floor(at[0])), @intFromFloat(@floor(at[1])) };
-    grid.put(center, @backingInt(palette.Color.snow));
-    for ([4][2]i32{ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } }) |offset| {
-        grid.put(
-            .{ center[0] + offset[0], center[1] + offset[1] },
-            @backingInt(palette.Color.pink),
-        );
-    }
+    const x: i32 = @intFromFloat(@floor(at[0]));
+    const y: i32 = @intFromFloat(@floor(at[1]));
+    grid.put(x, y, .snow);
+    for (sides) |d| grid.put(x + d[0], y + d[1], .pink);
 }
 
 test "glint: a snow core with four pink arms" {

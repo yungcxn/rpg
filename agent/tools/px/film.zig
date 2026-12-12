@@ -37,7 +37,7 @@ fn cell(
     return px;
 }
 
-// FIXME: a seventh canvas (tools/FIXME.txt: one Grid with its drawing ops); blit takes nine
+// FIXME: a seventh canvas (move onto art.Grid and its drawing ops); blit takes nine
 // args with two optional layers as modes, and cell() copies the previous frame again for
 // every column: cut each cell once per row
 const Canvas = struct {

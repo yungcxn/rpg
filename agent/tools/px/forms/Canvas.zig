@@ -9,9 +9,9 @@ pub const width = 112;
 pub const height = 64;
 pub const ground_y = 56;
 
-// FIXME: the fifth 4x4 bayer table (tools/derive/afterimages.zig FIXME); a canvas of glyph
-// letters with a grass background, its own disc, line and ring: the one Grid lib
-// (tools/FIXME.txt) with letters only at print time
+// FIXME: a second 4x4 bayer table (src/engine/Renderer/shaders/dither.zig bayer4); a canvas of
+// glyph letters with a grass background, its own disc, line and ring: art.Grid and its drawing
+// ops, letters only at print time
 const bayer = [4][4]u8{ .{ 0, 8, 2, 10 }, .{ 12, 4, 14, 6 }, .{ 3, 11, 1, 9 }, .{ 15, 7, 13, 5 } };
 const fleck_period = 29;
 

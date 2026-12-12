@@ -2,7 +2,7 @@
 # put at tile 164,88
 size 48 48
 frame hand 30 33 ang -69
-frame hand 29 26 ang -86 streak 6
+frame hand 29 26 ang -86 streak
 frame hand 29 26 ang -86
 frame hand 28 28 ang -88
 frame hand 28 31 ang -95

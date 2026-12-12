@@ -20,6 +20,7 @@ pub const adpcm = @import("adpcm");
 // import it (a shader's module root is its own folder)
 pub const wind = @import("Renderer/shaders/wind.zig");
 pub const hash = @import("Renderer/shaders/hash.zig");
+pub const dither = @import("Renderer/shaders/dither.zig");
 pub const args = @import("args.zig");
 pub const vecmath = @import("vecmath.zig");
 pub const cell = @import("sheet/cell.zig");
