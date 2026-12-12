@@ -4,7 +4,7 @@ game/audio/; zig build listen and loud in README tools; the user's verdicts in t
 checking without ears
 - record the sink while a scenario plays: parec -d "$(pactl get-default-sink).monitor"
   --format=s16le --rate=32000 --channels=1 > rec.raw, then zig build loud.
-- zig build listen writes the clips to agent/pages/listen/ (or -- <dir>), each a line in lufs.txt
+- zig build listen writes the clips to agent/scratch/listen/ (or -- <dir>), each a line in lufs.txt
   (lufs, peak, clicks, "moved", the sounds played) and parts.txt (ambience alone against the
   rest); loud reads raw only: tail -c +45 <name>.wav > <name>.raw. Judge balance on 30 s clips
   (a 6 s tour reads 2.6 lu lower); judge a new sound alone first (the solos), then in its clip.

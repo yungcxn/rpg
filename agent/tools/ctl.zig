@@ -6,11 +6,13 @@
 // usage:
 //   zig run agent/tools/ctl.zig -- <socket> <cmd|@file>...
 //       talk to a running game, exit 1 if any reply is a `fail` or `err`
-//   zig run agent/tools/ctl.zig -- --launch [--float] [--size WxH]
-//       [--arg <game arg>]... <cmd|@file>...
-//       start ./rpg (window title `rpg-test`) with its own socket and log, run the commands,
-//       quit it, then check its exit code and the vulkan validation log; exit 1 on any
-//       problem. --float: a visible test window at 1280x720 (or --size), centered on the
+//   zig run agent/tools/ctl.zig -- --launch [--float|--headless] [--offscreen] [--size WxH]
+//       [--no-build] [--arg <game arg>]... <cmd|@file>...
+//       build (zig build install, unless --no-build: the caller built ./rpg, as gate and perf
+//       do), start ./rpg (window title `rpg-test`) with its own socket and log under
+//       .zig-cache, run the commands, quit it, then check its exit code and the vulkan
+//       validation log; exit 1 on any problem, the log kept then (deleted on a clean run).
+//       --float: a visible test window at 1280x720 (or --size), centered on the
 //       leftmost monitor (xrandr; the game places itself there too, any window manager),
 //       never taking the focus (rpg --quiet-window; on i3 also floated there, the focus
 //       handed back to the window that had it).
@@ -42,13 +44,12 @@ pub fn main(init: std.process.Init) !void {
     const arena = init.arena.allocator();
     const argv = try init.minimal.args.toSlice(arena);
     if (argv.len < 3) {
-        // FIXME: the usage line lacks --headless, --offscreen and --size the header lists
-        std.log.err("usage: ctl <socket> <cmd|@file>... | ctl --launch [--float] " ++
-            "[--arg <game arg>]... <cmd|@file>...", .{});
+        std.log.err("usage: ctl <socket> <cmd|@file>... | ctl --launch [--float|--headless] " ++
+            "[--offscreen] [--size WxH] [--no-build] [--arg <game arg>]... <cmd|@file>...", .{});
         std.process.exit(2);
     }
     var obuf: [4096]u8 = undefined;
-    var stdout = std.Io.File.stdout().writer(io, &obuf);
+    var stdout = std.Io.File.stdout().writerStreaming(io, &obuf);
     const out = &stdout.interface;
     defer out.flush() catch {};
 
@@ -63,6 +64,7 @@ pub fn main(init: std.process.Init) !void {
     }
 
     var float = false;
+    var build = true;
     var env: ?std.process.Environ.Map = null;
     var size: [2]i32 = .{ 1280, 720 };
     var game_args: std.ArrayList([]const u8) = .empty;
@@ -70,6 +72,8 @@ pub fn main(init: std.process.Init) !void {
     while (i < argv.len) : (i += 1) {
         if (std.mem.eql(u8, argv[i], "--float")) {
             float = true;
+        } else if (std.mem.eql(u8, argv[i], "--no-build")) {
+            build = false;
         } else if (std.mem.eql(u8, argv[i], "--headless")) {
             var e = try init.environ_map.clone(arena);
             try e.put("VK_DRIVER_FILES", lavapipe_icd);
@@ -103,6 +107,20 @@ pub fn main(init: std.process.Init) !void {
     const float_cmd: ?[]const u8 =
         if (float) try std.fmt.allocPrint(arena, i3_place, .{ size[0], size[1], where }) else null;
     const env_ptr: ?*const std.process.Environ.Map = if (env) |*e| e else null;
+    if (build) {
+        const built = try std.process.run(arena, io, .{ .argv = &.{ "zig", "build", "install" } });
+        if (built.term != .exited or built.term.exited != 0) {
+            try out.print("zig build install failed:\n{s}\n", .{built.stderr});
+            try out.flush();
+            std.process.exit(1);
+        }
+    }
+    if (float) if (try stale_test_game(io, arena)) |pid| {
+        try out.print("a stale {s} game runs (pid {d}): a second window hangs in " ++
+            "glfwCreateWindow; stop it first\n", .{ test_title, pid });
+        try out.flush();
+        std.process.exit(1);
+    };
     const ok = try launch(io, arena, float_cmd, env_ptr, game_args.items, cmds, out);
     try out.flush();
     if (!ok) std.process.exit(1);
@@ -176,20 +194,14 @@ fn launch(
     cmds: []const []const u8,
     out: *std.Io.Writer,
 ) !bool {
-    // FIXME: every launch builds: gate --gpu starts ten ctl runs at once, ten zig build install
-    // on one cache writing one ./rpg; the gate builds once and ctl takes a --no-build
-    const build = try std.process.run(arena, io, .{ .argv = &.{ "zig", "build", "install" } });
-    if (build.term != .exited or build.term.exited != 0) {
-        try out.print("zig build install failed:\n{s}\n", .{build.stderr});
-        return false;
-    }
     const pid = std.os.linux.getpid();
-    // FIXME: socket and log in /tmp, never removed (one log per run piles up): under .zig-cache
-    // (as same_frame and gate keep theirs), the log deleted on a clean run
-    const sock = try std.fmt.allocPrint(arena, "/tmp/rpg-live-{d}.sock", .{pid});
-    const log_path = try std.fmt.allocPrint(arena, "/tmp/rpg-live-{d}.log", .{pid});
-    const log = try std.Io.Dir.cwd().createFile(io, log_path, .{});
+    const sock = try std.fmt.allocPrint(arena, ".zig-cache/rpg-live-{d}.sock", .{pid});
+    const log_path = try std.fmt.allocPrint(arena, ".zig-cache/rpg-live-{d}.log", .{pid});
+    const cwd = std.Io.Dir.cwd();
+    try cwd.createDirPath(io, ".zig-cache");
+    const log = try cwd.createFile(io, log_path, .{});
     defer log.close(io);
+    defer cwd.deleteFile(io, sock) catch {};
 
     if (float_cmd != null) i3_run(io, arena, i3_mark);
     var argv: std.ArrayList([]const u8) = .empty;
@@ -214,7 +226,7 @@ fn launch(
     stream.close(io);
 
     const term = try child.wait(io);
-    const text = try std.Io.Dir.cwd().readFileAlloc(io, log_path, arena, .unlimited);
+    const text = try cwd.readFileAlloc(io, log_path, arena, .unlimited);
     var marks: usize = 0;
     for (validation_marks) |m| marks += std.mem.count(u8, text, m);
     const exited_ok = term.success();
@@ -224,7 +236,39 @@ fn launch(
         marks,
         log_path,
     });
-    return !failed and exited_ok and marks == 0;
+    const ok = !failed and exited_ok and marks == 0;
+    if (ok) cwd.deleteFile(io, log_path) catch {};
+    return ok;
+}
+
+// another ./rpg with the test title, left by a run that did not quit
+fn stale_test_game(io: std.Io, gpa: std.mem.Allocator) !?i32 {
+    var proc = try std.Io.Dir.openDirAbsolute(io, "/proc", .{ .iterate = true });
+    defer proc.close(io);
+    var it = proc.iterate();
+    while (try it.next(io)) |e| {
+        const pid = std.fmt.parseInt(i32, e.name, 10) catch continue;
+        const path = try std.fmt.allocPrint(gpa, "{s}/cmdline", .{e.name});
+        const cmdline = proc.readFileAlloc(io, path, gpa, .limited(4096)) catch continue;
+        if (is_test_game(cmdline)) return pid;
+    }
+    return null;
+}
+
+fn is_test_game(cmdline: []const u8) bool {
+    var words = std.mem.splitScalar(u8, cmdline, 0);
+    const exe = words.next() orelse return false;
+    if (!std.mem.endsWith(u8, exe, "rpg")) return false;
+    while (words.next()) |w| if (std.mem.eql(u8, w, "--title")) {
+        return std.mem.eql(u8, words.next() orelse "", test_title);
+    };
+    return false;
+}
+
+test "a test game is ./rpg titled rpg-test" {
+    try std.testing.expect(is_test_game("./rpg\x00--ctl\x00s\x00--title\x00rpg-test\x00"));
+    try std.testing.expect(!is_test_game("./rpg\x00--title\x00rpg\x00"));
+    try std.testing.expect(!is_test_game("vim\x00--title\x00rpg-test\x00"));
 }
 
 fn script_command(raw: []const u8) ?[]const u8 {

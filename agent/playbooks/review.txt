@@ -54,6 +54,6 @@ the class, level <class> n, then kind 0 crab and mob 0 recover 6000 (robot 0's h
 tp 21 23: stand at 22 23 facing left). The crab is low (the player stays visible), melee, 10 hp;
 the grazer dies in a chain, the banger is drawn over the player. A shot every 2 ticks (ms 33),
 crop 128x80 around the player; the page url ends in index.html#n (a dir url lists subdirs).
-listen clips (tests/<class>.zig): an opened mob turns the next light into the riposte and the
+listen clips (tools/listen/<class>.zig): an opened mob turns the next light into the riposte and the
 chain stops: mob 0 recover 60000 before each press keeps it standing; knockback carries the
 still mob past a short reach, so a later twist misses: show it in another clip.

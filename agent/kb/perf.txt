@@ -5,10 +5,12 @@ tests/perf/ scenes, agent/tools/perf.zig the check (gate --perf). wait (offscree
 fence) is not cost. No stress run (a heavy one crashed the user's system): plain scenes only;
 they keep the gpu at low clocks, so small gpu_ms gains are unmeasurable without the user's OK.
 
-frame (2026-12-06, offscreen 1280x720): field noon with mobs: tick parts 0.01-0.02 each, scene
-build 0.085, submit 0.28, gpu 0.15, cpu 0.4 ms (audio thread mix 0.09 on top); night, dash
-afterimages, tree menu the same within 0.01. The game is 2.5 % of a 60 hz frame on cpu, 1 % on
-gpu. A tick costs 0.06 ms in debug and release alike: debug is slow by its validation layers.
+frame (2026-12-06, offscreen 1280x720, debug: until 2026-12-12 perf's fast mode ran debug too,
+as each ctl launch rebuilt ./rpg; ctl --no-build since): field noon with mobs: tick parts
+0.01-0.02 each, scene build 0.085, submit 0.28, gpu 0.15, cpu 0.4 ms (audio thread mix 0.09 on
+top). ReleaseFast (2026-12-12): field noon cpu 0.14-0.15 ms (scene 0.055, submit 0.056, audio
+0.031), the dash 0.13-0.30, the tree menu 0.08; debug costs about 2.7x on cpu. The game is
+under 1 % of a 60 hz frame on cpu in release, 2.5 % in debug, 1-2 % on gpu.
 - noise: the cpu sum of 3 run medians moves +-15 % between invocations, single parts up to 40 %
   (they are 10-100 us): perf.zig limits sit above that, a smaller regression is not seen.
 - a window shared with builds (load 4-9) misses vsync (27 ms frames) while cpu stays 0.4 ms:

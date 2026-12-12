@@ -10,7 +10,8 @@ const sim = @import("sim");
 const alike_ms = 5000;
 const scenes_dir = "tools/listen/scenes";
 // relative to the repo root: zig build listen runs there
-const out_dir = "agent/pages/listen";
+// scratch: the review pages copy the clips they play (playbooks/review.txt)
+const out_dir = "agent/scratch/listen";
 
 const clip_files = .{
     @import("listen/voices.zig"),
@@ -128,13 +129,13 @@ fn less(_: void, a: []const u8, b: []const u8) bool {
     return std.mem.lessThan(u8, a, b);
 }
 
-// the clips' dir: the one argument, else agent/pages/listen
+// the clips' dir: the one argument, else agent/scratch/listen
 fn where(args: []const []const u8) ![]const u8 {
     if (args.len > 2) return error.Usage;
     return if (args.len == 2) args[1] else out_dir;
 }
 
-test "where the clips go: the given dir, else the pages listen dir" {
+test "where the clips go: the given dir, else the scratch listen dir" {
     const t = std.testing;
     try t.expectEqualStrings("/tmp/clips", try where(&.{ "listen", "/tmp/clips" }));
     try t.expectEqualStrings(out_dir, try where(&.{"listen"}));

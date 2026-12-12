@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const png = @import("png");
+const palette = @import("palette");
 const Ctx = @import("Ctx.zig");
 const Command = @import("Command.zig");
 const Strip = @import("Strip.zig");
@@ -19,10 +20,11 @@ const min_zoom = 2;
 pub const gap = 12;
 const bar = 6;
 const game_scale = 2;
-pub const bg = [4]u8{ 40, 40, 46, 255 };
-const gold = [4]u8{ 232, 184, 40, 255 };
-const blue = [4]u8{ 60, 140, 230, 255 };
-const gray = [4]u8{ 150, 150, 150, 255 };
+// the picture's own colors are palette colors like every px a tool writes
+pub const bg = image.palette.rgba_of(@backingInt(palette.Color.ink));
+const base_bar = image.palette.rgba_of(@backingInt(palette.Color.sand));
+const other_bar = image.palette.rgba_of(@backingInt(palette.Color.blue));
+const plain_bar = image.palette.rgba_of(@backingInt(palette.Color.sky));
 
 pub fn keys(gpa: std.mem.Allocator, tab: Tab) ![]u32 {
     return sample(gpa, try changed(gpa, tab), max_keys);
@@ -121,20 +123,14 @@ const Canvas = struct {
                 const xx: u32 = @intCast(x);
                 const yy: u32 = @intCast(y);
                 var v = s.px(k, xx, yy);
-                if (other) |o| if (std.mem.eql(u8, &v, &o.px(k, xx, yy))) {
-                    v = dim(v);
+                if (other) |o| if (std.mem.eql(u8, &v, &o.px(k, xx, yy)) and (xx + yy) % 2 == 1) {
+                    v = bg;
                 };
                 c.fill(fx + xx * scale, fy + yy * scale, scale, scale, v);
             };
         }
     }
 };
-
-fn dim(v: [4]u8) [4]u8 {
-    var o = v;
-    for (o[0..3]) |*ch| ch.* = @intCast(@as(u16, ch.*) / 3 + 40);
-    return o;
-}
 
 pub fn pair(gpa: std.mem.Allocator, tabs: []const Tab, base: Base) !png.Rgba {
     const counts = try gpa.alloc(u32, tabs.len);
@@ -162,7 +158,7 @@ pub fn pair(gpa: std.mem.Allocator, tabs: []const Tab, base: Base) !png.Rgba {
         for (t, 0..) |s, i| {
             const x = @as(u32, @intCast(i)) * (r.pane() + gap);
             const is_base = (base == .left and i == 0) or (base == .right and i == 1);
-            const mark = if (base == .none) gray else if (is_base) gold else blue;
+            const mark = if (base == .none) plain_bar else if (is_base) base_bar else other_bar;
             c.fill(x, y, r.pane(), bar, mark);
             var yy = y + bar + gap;
             if (r.game) |g| {
@@ -211,7 +207,7 @@ test "keys: held frames drop, a change on either side keeps the frame" {
     try std.testing.expectEqualSlices(u32, &.{ 0, 1, 2 }, try keys(gpa, &.{ a, b }));
 }
 
-test "pair: base bar gold, diff row dims what stayed, fits the critic's size" {
+test "pair: base bar sand, diff row checkers what stayed, fits the critic's size" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
@@ -234,10 +230,11 @@ test "pair: base bar gold, diff row dims what stayed, fits the critic's size" {
     try std.testing.expectEqual(@as(u32, min_zoom), p.zoom);
     try std.testing.expect(p.cap < 8 and p.w * p.h <= max_px);
     const right_x = 16 + gap;
-    try std.testing.expectEqualSlices(u8, &blue, img.at(0, 0));
-    try std.testing.expectEqualSlices(u8, &gold, img.at(right_x, 0));
+    try std.testing.expectEqualSlices(u8, &other_bar, img.at(0, 0));
+    try std.testing.expectEqualSlices(u8, &base_bar, img.at(right_x, 0));
     const diff_y = bar + gap + 4 + gap + 16 + gap;
-    try std.testing.expectEqualSlices(u8, &dim(.{ 10, 10, 10, 255 }), img.at(right_x, diff_y));
+    try std.testing.expectEqualSlices(u8, &.{ 10, 10, 10, 255 }, img.at(right_x, diff_y));
+    try std.testing.expectEqualSlices(u8, &bg, img.at(right_x, diff_y + 8));
     try std.testing.expectEqualSlices(u8, &.{ 200, 200, 200, 255 }, img.at(right_x + 8, diff_y));
     try std.testing.expectEqualSlices(u8, &.{ 10, 10, 10, 255 }, img.at(8, diff_y));
     try std.testing.expectError(error.Cell, pair(gpa, &.{&.{ a, try Strip.gray(
@@ -260,7 +257,7 @@ pub const commands = [_]Command{
         .help =
         \\critic pictures from png strips (any png): per line `<out.png> <left|right|none>
         \\<cw>x<ch>:<l.png>[+<r.png>] ...`: one picture of every tab, both sides, key frames at
-        \\2x or more, base gold, a diff row (agent/tools/px/pair.zig)
+        \\2x or more, the base bar sand, a diff row (agent/tools/px/pair.zig)
         ,
         .run = pair_command,
     },

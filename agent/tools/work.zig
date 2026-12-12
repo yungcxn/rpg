@@ -1,29 +1,28 @@
-//! work: the worklog as json, jobs and their subs, sections, done history and debt
-// FIXME: 936 lines of four things: the worklog model (types, derived, sorted, levels), its
-// commands (tree, fmt, done), lint (~180 lines) and ~280 lines of tests; per the x/ rule
-// work.zig + work/ (lint.zig at least)
+//! work: the worklog as json, jobs and their subs, sections, done history; lint in work/
 
 // open.json holds the topics (their order the priority) and the
 // jobs (id, topic, state, after, notes, subs) in three sections: next (after empty), future
 // work (waits on another job), postponed; fmt keeps the file in board order, so the board only
 // groups it. done.jsonl is the finished history
-// (100 lines); debt.json and budgets.json are the slow runtimes. Pretty printed, one field a
+// (100 lines); fmt also prints debt.json and budgets.json (debt.zig) pretty, one field a
 // line, so diffs stay small.
 // usage: zig run agent/tools/work.zig -- lint | fmt | tree [--short] | done <id> <how> | now
 const std = @import("std");
-const docs = @import("work/docs.zig");
+const debt = @import("debt.zig");
+const store = @import("store.zig");
+const lint = @import("work/lint.zig");
 
 pub const open_path = "agent/open.json";
 pub const done_path = "agent/done.jsonl";
-pub const debt_path = "agent/debt.json";
-pub const budgets_path = "agent/budgets.json";
 pub const max_done = 100;
 pub const max_title = 70;
-const max_note = 90;
-const max_notes = 3;
+pub const max_sub_title = 90;
+pub const max_note = 90;
+pub const max_notes = 3;
 pub const pages_path = "agent/pages";
 
-pub const State = enum { idea, ready, running, review, waits, done };
+/// in urgency order: what waits on the user first, then what runs, then what is ready
+pub const State = enum { review, waits, running, ready, idea, done };
 
 /// A step of a job (the user 2026-12-09: follow ups are subjobs, worked in the same run); done
 /// ones stay ticked until the job closes.
@@ -67,12 +66,12 @@ pub fn derived(job: Job) State {
     var best: ?State = null;
     for (subs) |s| {
         if (s.state == .done) continue;
-        if (best == null or rank(s.state) < rank(best.?)) best = s.state;
+        if (best == null or @backingInt(s.state) < @backingInt(best.?)) best = s.state;
     }
     return best orelse .running;
 }
 
-pub fn ticked(job: Job) usize {
+fn ticked(job: Job) usize {
     var n: usize = 0;
     for (subs_of(job)) |s| n += @intFromBool(s.state == .done);
     return n;
@@ -80,44 +79,28 @@ pub fn ticked(job: Job) usize {
 
 pub const Done = struct { at: []const u8, id: []const u8, title: []const u8, how: []const u8 };
 
-// FIXME: debt.json and budgets.json types (and load, render, now) live in the worklog tool so
-// debt.zig and hook.zig import work.zig for them: the debt types into debt.zig, the json load
-// and render into a small store file all three share
-pub const DebtEntry = struct {
-    at: []const u8,
-    secs: ?f64 = null,
-    budget: ?f64 = null,
-    cmd: ?[]const u8 = null,
-    what: ?[]const u8 = null,
-    note: []const u8 = "",
-};
-pub const Debt = struct { entries: []const DebtEntry = &.{} };
-
-pub const BudgetLine = struct { prefix: []const u8, secs: u32 };
-pub const Budgets = struct { budgets: []const BudgetLine = &.{} };
-
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
     var buf: [4096]u8 = undefined;
-    var fw = std.Io.File.stdout().writer(io, &buf);
+    var fw = std.Io.File.stdout().writerStreaming(io, &buf);
     const out = &fw.interface;
     defer out.flush() catch {};
     const root = std.Io.Dir.cwd();
     const cmd = if (args.len > 1) args[1] else "";
     if (std.mem.eql(u8, cmd, "now")) {
-        try out.print("{s}\n", .{try now(io, arena)});
+        try out.print("{s}\n", .{try store.now(io, arena)});
     } else if (std.mem.eql(u8, cmd, "tree")) {
         const short = args.len > 2 and std.mem.eql(u8, args[2], "--short");
-        try tree(arena, try load(Open, io, arena, root, open_path), short, out);
+        try tree(arena, try store.load(Open, io, arena, root, open_path), short, out);
     } else if (std.mem.eql(u8, cmd, "fmt")) {
         try format(io, arena, root);
     } else if (std.mem.eql(u8, cmd, "done") and args.len == 4) {
         try finish(io, arena, root, args[2], args[3]);
     } else if (std.mem.eql(u8, cmd, "lint")) {
         const pages = root.openDir(io, pages_path, .{}) catch null;
-        if (try lint(arena, io, root, pages, out) != 0) {
+        if (try lint.all(arena, io, root, pages, out) != 0) {
             try out.flush();
             std.process.exit(1);
         }
@@ -128,69 +111,59 @@ pub fn main(init: std.process.Init) !void {
     }
 }
 
-/// The local time stamp "YYYY-MM-DD HH:MM" (std has no time zones: the date tool knows).
-pub fn now(io: std.Io, gpa: std.mem.Allocator) ![]const u8 {
-    const r = try std.process.run(gpa, io, .{ .argv = &.{ "date", "+%Y-%m-%d %H:%M" } });
-    return std.mem.trimEnd(u8, r.stdout, "\n");
+/// An after edge: the job, the job it waits on. Unknown ids are skipped (lint names them).
+const Edge = struct { job: usize, on: usize };
+
+fn edges_of(gpa: std.mem.Allocator, jobs: []const Job) ![]Edge {
+    var edges: std.ArrayList(Edge) = .empty;
+    for (jobs, 0..) |job, i| for (job.after) |a| {
+        try edges.append(gpa, .{ .job = i, .on = index_of(jobs, a) orelse continue });
+    };
+    return edges.items;
 }
 
-pub fn load(
-    comptime T: type,
-    io: std.Io,
-    gpa: std.mem.Allocator,
-    root: std.Io.Dir,
-    path: []const u8,
-) !T {
-    const text = try root.readFileAlloc(io, path, gpa, .unlimited);
-    return std.json.parseFromSliceLeaky(T, gpa, text, .{});
+/// Relaxes every edge until nothing changes; false when it never settles (a cycle) within
+/// one pass more than there are jobs.
+fn propagate(edges: []const Edge, jobs: usize, relax: anytype) bool {
+    for (0..jobs + 1) |_| {
+        var changed = false;
+        for (edges) |e| changed = relax.edge(e) or changed;
+        if (!changed) return true;
+    }
+    return false;
 }
 
-/// Pretty json, one field a line, a final newline.
-pub fn render(gpa: std.mem.Allocator, value: anytype) ![]u8 {
-    const body = try std.json.Stringify.valueAlloc(gpa, value, .{
-        .whitespace = .indent_2,
-        .emit_null_optional_fields = false,
-    });
-    return std.mem.concat(gpa, u8, &.{ body, "\n" });
-}
+const Levels = struct { level: []u8, cyclic: ?usize };
 
 /// Dependency depth per job: 0 (next) when its after list is empty, else one more than its
-/// deepest after job; future work sorts by it. Unknown ids are skipped (lint names them).
-/// cyclic is the first job in or behind a cycle.
-// FIXME: levels, Levels, Place, find, work_lines, sorted, settled, section, follow_up_named,
-// appended, derived and ticked are pub with no reader outside this file: private
-pub const Levels = struct { level: []u8, cyclic: ?usize };
-
+/// deepest after job; future work sorts by it. cyclic is the first job in or behind a cycle.
 pub fn levels(gpa: std.mem.Allocator, jobs: []const Job) !Levels {
-    const lv = try gpa.alloc(u8, jobs.len);
-    @memset(lv, 0);
-    var changed = true;
-    var pass: usize = 0;
-    while (changed and pass <= jobs.len) : (pass += 1) {
-        changed = false;
-        for (jobs, 0..) |job, i| for (job.after) |a| {
-            const j = index_of(jobs, a) orelse continue;
-            if (lv[j] + 1 > lv[i]) {
-                lv[i] = lv[j] + 1;
-                changed = true;
-            }
-        };
-    }
+    const level = try gpa.alloc(u8, jobs.len);
+    @memset(level, 0);
+    const Deeper = struct {
+        level: []u8,
+        fn edge(d: @This(), e: Edge) bool {
+            if (d.level[e.on] + 1 <= d.level[e.job]) return false;
+            d.level[e.job] = d.level[e.on] + 1;
+            return true;
+        }
+    };
+    const settles = propagate(try edges_of(gpa, jobs), jobs.len, Deeper{ .level = level });
     var cyclic: ?usize = null;
-    if (changed) for (lv, 0..) |l, i| if (l > jobs.len) {
+    if (!settles) for (level, 0..) |l, i| if (l > jobs.len) {
         cyclic = i;
         break;
     };
-    return .{ .level = lv, .cyclic = cyclic };
+    return .{ .level = level, .cyclic = cyclic };
 }
 
-fn index_of(jobs: []const Job, id: []const u8) ?usize {
+pub fn index_of(jobs: []const Job, id: []const u8) ?usize {
     for (jobs, 0..) |job, i| if (std.mem.eql(u8, job.id, id)) return i;
     return null;
 }
 
 /// Where an id lives: a job, or a sub of a job.
-pub const Place = struct { job: usize, sub: ?usize };
+const Place = struct { job: usize, sub: ?usize };
 
 pub fn find(jobs: []const Job, id: []const u8) ?Place {
     for (jobs, 0..) |job, i| {
@@ -201,28 +174,22 @@ pub fn find(jobs: []const Job, id: []const u8) ?Place {
     return null;
 }
 
-// FIXME: the same fixed point loop over the after lists as levels above (passes up to
-// jobs.len, index_of per edge): one propagate over the after graph both use
 /// Each job's line of work: its own begun, or the earliest begun of the jobs waiting on it, so
 /// what a started job needs first sorts with it.
-pub fn work_lines(gpa: std.mem.Allocator, jobs: []const Job) ![]?[]const u8 {
+fn work_lines(gpa: std.mem.Allocator, jobs: []const Job) ![]?[]const u8 {
     const begun = try gpa.alloc(?[]const u8, jobs.len);
     for (jobs, begun) |job, *b| b.* = job.begun;
-    var changed = true;
-    var pass: usize = 0;
-    while (changed and pass <= jobs.len) : (pass += 1) {
-        changed = false;
-        for (jobs, 0..) |job, i| {
-            const mine = begun[i] orelse continue;
-            for (job.after) |a| {
-                const j = index_of(jobs, a) orelse continue;
-                if (begun[j] == null or std.mem.order(u8, mine, begun[j].?) == .lt) {
-                    begun[j] = mine;
-                    changed = true;
-                }
-            }
+    const Earlier = struct {
+        begun: []?[]const u8,
+        fn edge(w: @This(), e: Edge) bool {
+            const mine = w.begun[e.job] orelse return false;
+            const theirs = w.begun[e.on];
+            if (theirs != null and std.mem.order(u8, mine, theirs.?) != .lt) return false;
+            w.begun[e.on] = mine;
+            return true;
         }
-    }
+    };
+    _ = propagate(try edges_of(gpa, jobs), jobs.len, Earlier{ .begun = begun });
     return begun;
 }
 
@@ -262,7 +229,7 @@ pub fn sorted(gpa: std.mem.Allocator, open: Open) !Open {
             const ta = topic_rank(c.topics, ja.topic);
             const tb = topic_rank(c.topics, jb.topic);
             if (ta != tb) return ta < tb;
-            if (ja.state != jb.state) return rank(ja.state) < rank(jb.state);
+            if (ja.state != jb.state) return @backingInt(ja.state) < @backingInt(jb.state);
             const o = std.mem.order(u8, ja.at, jb.at);
             if (o != .eq) return o == .lt;
             return std.mem.order(u8, ja.id, jb.id) == .lt;
@@ -275,17 +242,17 @@ pub fn sorted(gpa: std.mem.Allocator, open: Open) !Open {
     return .{ .topics = open.topics, .jobs = out };
 }
 
-fn on_user(state: State) bool {
+pub fn on_user(state: State) bool {
     return state == .review or state == .waits;
 }
 
-fn topic_rank(topics: []const []const u8, topic: []const u8) usize {
+pub fn topic_rank(topics: []const []const u8, topic: []const u8) usize {
     for (topics, 0..) |t_, i| if (std.mem.eql(u8, t_, topic)) return i;
     return topics.len;
 }
 
 /// A job with subs takes their state; a job begins (begun) as it first runs or ticks a sub.
-pub fn settled(gpa: std.mem.Allocator, jobs: []const Job) ![]Job {
+fn settled(gpa: std.mem.Allocator, jobs: []const Job) ![]Job {
     const out = try gpa.dupe(Job, jobs);
     for (out) |*job| {
         if (job.subs) |subs| if (subs.len == 0) {
@@ -297,26 +264,10 @@ pub fn settled(gpa: std.mem.Allocator, jobs: []const Job) ![]Job {
     return out;
 }
 
-// FIXME: rank restates State in another order: declare State in urgency order and compare the
-// tags, the table goes
-// what waits on the user first, then what runs, then what is ready
-fn rank(state: State) u8 {
-    return switch (state) {
-        .review => 0,
-        .waits => 1,
-        .running => 2,
-        .ready => 3,
-        .idea => 4,
-        .done => 5,
-    };
-}
+// agent/web/board.html groups by the same rule in its section()
+const Section = enum { next, future, postponed };
 
-// FIXME: agent/web/board.html derives the sections again in js (section, ticked, the user's
-// states): fmt already writes board order; the board reads a section field fmt writes, or
-// one place says the rule
-pub const Section = enum { next, future, postponed };
-
-pub fn section(job: Job) Section {
+fn section(job: Job) Section {
     if (job.postponed != null) return .postponed;
     return if (job.after.len == 0) .next else .future;
 }
@@ -365,12 +316,15 @@ fn print_sub(out: *std.Io.Writer, s: Sub) !void {
 const short_ready = 8;
 
 fn format(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir) !void {
-    const open = try sorted(gpa, try load(Open, io, gpa, root, open_path));
-    try root.writeFile(io, .{ .sub_path = open_path, .data = try render(gpa, open) });
-    const debt = try load(Debt, io, gpa, root, debt_path);
-    try root.writeFile(io, .{ .sub_path = debt_path, .data = try render(gpa, debt) });
-    const budgets = try load(Budgets, io, gpa, root, budgets_path);
-    try root.writeFile(io, .{ .sub_path = budgets_path, .data = try render(gpa, budgets) });
+    const open = try sorted(gpa, try store.load(Open, io, gpa, root, open_path));
+    try root.writeFile(io, .{ .sub_path = open_path, .data = try store.render(gpa, open) });
+    const slow = try store.load(debt.Debt, io, gpa, root, debt.debt_path);
+    try root.writeFile(io, .{ .sub_path = debt.debt_path, .data = try store.render(gpa, slow) });
+    const budgets = try store.load(debt.Budgets, io, gpa, root, debt.budgets_path);
+    try root.writeFile(io, .{
+        .sub_path = debt.budgets_path,
+        .data = try store.render(gpa, budgets),
+    });
 }
 
 /// A sub is ticked done (its line joins done.jsonl); the last open one closes its job. A job
@@ -383,7 +337,7 @@ pub fn finish(
     id: []const u8,
     how: []const u8,
 ) !void {
-    const open = try load(Open, io, gpa, root, open_path);
+    const open = try store.load(Open, io, gpa, root, open_path);
     const place = find(open.jobs, id) orelse return error.UnknownId;
     const job = open.jobs[place.job];
     const state, const title = if (place.sub) |k|
@@ -400,7 +354,7 @@ pub fn finish(
         return error.FollowUpMissing;
     }
     var lines: std.ArrayList([]const u8) = .empty;
-    const at = try now(io, gpa);
+    const at = try store.now(io, gpa);
     try lines.append(gpa, try done_line(gpa, at, id, title, how));
     const jobs = try gpa.dupe(Job, open.jobs);
     var closing = place.sub == null;
@@ -436,7 +390,7 @@ pub fn finish(
     for (lines.items) |l| text = try appended(gpa, text, l);
     const updated = try sorted(gpa, .{ .topics = open.topics, .jobs = keep.items });
     try root.writeFile(io, .{ .sub_path = done_path, .data = text });
-    try root.writeFile(io, .{ .sub_path = open_path, .data = try render(gpa, updated) });
+    try root.writeFile(io, .{ .sub_path = open_path, .data = try store.render(gpa, updated) });
 }
 
 fn done_line(
@@ -465,7 +419,7 @@ fn names_next(how: []const u8, id: []const u8) bool {
 
 /// A review or waits job or sub, or any close by answer, names its follow up: "next: <id>"
 /// with an open job or sub other than itself, or "nothing to build"; built work needs neither.
-pub fn follow_up_named(jobs: []const Job, id: []const u8, state: State, how: []const u8) bool {
+fn follow_up_named(jobs: []const Job, id: []const u8, state: State, how: []const u8) bool {
     const by_answer = std.mem.startsWith(u8, how, "answered");
     if (!by_answer and !on_user(state)) return true;
     if (std.mem.indexOf(u8, how, "nothing to build") != null) return true;
@@ -481,7 +435,7 @@ pub fn follow_up_named(jobs: []const Job, id: []const u8, state: State, how: []c
 }
 
 /// The lines plus one more, the newest last, only the last max_done kept.
-pub fn appended(gpa: std.mem.Allocator, text: []const u8, line: []const u8) ![]u8 {
+fn appended(gpa: std.mem.Allocator, text: []const u8, line: []const u8) ![]u8 {
     var lines: std.ArrayList([]const u8) = .empty;
     var it = std.mem.tokenizeScalar(u8, text, '\n');
     while (it.next()) |l| try lines.append(gpa, l);
@@ -495,201 +449,10 @@ pub fn appended(gpa: std.mem.Allocator, text: []const u8, line: []const u8) ![]u
     return out.items;
 }
 
-/// Prints one line per problem (file and entry id), returns their count.
-pub fn lint(
-    gpa: std.mem.Allocator,
-    io: std.Io,
-    root: std.Io.Dir,
-    pages: ?std.Io.Dir,
-    out: *std.Io.Writer,
-) !usize {
-    var hits: usize = 0;
-    const open_text = root.readFileAlloc(io, open_path, gpa, .unlimited) catch |e| {
-        try out.print("{s}: {s}\n", .{ open_path, @errorName(e) });
-        return 1;
-    };
-    if (std.json.parseFromSliceLeaky(Open, gpa, open_text, .{})) |open| {
-        hits += try lint_jobs(gpa, open, pages, io, out);
-    } else |e| {
-        try out.print("{s}: {s}\n", .{ open_path, @errorName(e) });
-        hits += 1;
-    }
-    hits += try lint_pretty(Open, gpa, open_text, open_path, true, out);
-    hits += try lint_file(Debt, io, gpa, root, debt_path, out);
-    hits += try lint_file(Budgets, io, gpa, root, budgets_path, out);
-    hits += try lint_done(io, gpa, root, out);
-    hits += try docs.lint(gpa, io, root, out);
-    return hits;
-}
-
-fn lint_file(
-    comptime T: type,
-    io: std.Io,
-    gpa: std.mem.Allocator,
-    root: std.Io.Dir,
-    path: []const u8,
-    out: *std.Io.Writer,
-) !usize {
-    const text = root.readFileAlloc(io, path, gpa, .unlimited) catch |e| {
-        try out.print("{s}: {s}\n", .{ path, @errorName(e) });
-        return 1;
-    };
-    return lint_pretty(T, gpa, text, path, false, out);
-}
-
-// the text equals its canonical pretty print (open.json sorted too)
-fn lint_pretty(
-    comptime T: type,
-    gpa: std.mem.Allocator,
-    text: []const u8,
-    path: []const u8,
-    comptime sort: bool,
-    out: *std.Io.Writer,
-) !usize {
-    var value = std.json.parseFromSliceLeaky(T, gpa, text, .{}) catch |e| {
-        try out.print("{s}: {s}\n", .{ path, @errorName(e) });
-        return 1;
-    };
-    if (sort) value = sorted(gpa, value) catch return 0; // lint_jobs names the cycle
-    if (std.mem.eql(u8, text, try render(gpa, value))) return 0;
-    try out.print("{s}: not pretty printed or sorted (work fmt)\n", .{path});
-    return 1;
-}
-
-fn lint_done(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, out: *std.Io.Writer) !usize {
-    const text = root.readFileAlloc(io, done_path, gpa, .unlimited) catch return 0;
-    var hits: usize = 0;
-    var n: usize = 0;
-    var it = std.mem.tokenizeScalar(u8, text, '\n');
-    while (it.next()) |l| {
-        n += 1;
-        _ = std.json.parseFromSliceLeaky(Done, gpa, l, .{}) catch |e| {
-            try out.print("{s}:{d}: {s}\n", .{ done_path, n, @errorName(e) });
-            hits += 1;
-        };
-    }
-    if (n > max_done) {
-        try out.print("{s}: {d} lines, at most {d}\n", .{ done_path, n, max_done });
-        hits += 1;
-    }
-    return hits;
-}
-
-fn lint_jobs(
-    gpa: std.mem.Allocator,
-    open: Open,
-    reviews: ?std.Io.Dir,
-    io: std.Io,
-    out: *std.Io.Writer,
-) !usize {
-    var hits: usize = 0;
-    const Problem = struct {
-        out: *std.Io.Writer,
-        id: []const u8,
-        hits: *usize,
-        fn say(p: @This(), comptime fmt: []const u8, args: anytype) !void {
-            try p.out.print(open_path ++ ": {s}: " ++ fmt ++ "\n", .{p.id} ++ args);
-            p.hits.* += 1;
-        }
-    };
-    for (open.topics, 0..) |topic, i| {
-        const p: Problem = .{ .out = out, .id = topic, .hits = &hits };
-        if (!kebab(topic)) try p.say("topic is not kebab case", .{});
-        for (open.topics[0..i]) |o| {
-            if (std.mem.eql(u8, o, topic)) try p.say("duplicate topic", .{});
-        }
-    }
-    for (open.jobs, 0..) |job, i| {
-        const p: Problem = .{ .out = out, .id = job.id, .hits = &hits };
-        try lint_id(open.jobs, job.id, i, null, p);
-        if (job.title.len == 0 or chars(job.title) > max_title)
-            try p.say("title empty or over {d} chars", .{max_title});
-        if (topic_rank(open.topics, job.topic) == open.topics.len)
-            try p.say("topic {s} is not in topics", .{job.topic});
-        if (!stamp(job.at)) try p.say("at is not YYYY-MM-DD HH:MM", .{});
-        try lint_notes(job.notes, max_notes, p);
-        for (job.after) |a| {
-            if (std.mem.eql(u8, a, job.id)) try p.say("after itself", .{});
-            if (index_of(open.jobs, a) == null) try p.say("after {s} is not a job", .{a});
-        }
-        if (job.postponed) |why| if (why.len == 0) try p.say("postponed with no reason", .{});
-        if (job.state == .done) try p.say("a job is never done: work done closes it", .{});
-        // what waits on the user is always in next, and work blocked on the user lists the
-        // question job in its after list
-        if (on_user(derived(job)) and job.after.len != 0)
-            try p.say("a {s} job waits on the user alone: its after stays empty, work that " ++
-                "needs the answer lists this job instead", .{@tagName(derived(job))});
-        if (job.subs != null and job.page != null)
-            try p.say("a job with subs keeps its pages on the subs", .{});
-        if (job.subs == null) try lint_page(job.state, job.page, reviews, io, p);
-        for (subs_of(job), 0..) |s, k| {
-            const q: Problem = .{ .out = out, .id = s.id, .hits = &hits };
-            try lint_id(open.jobs, s.id, i, k, q);
-            // FIXME: a sub's title is held to max_note: its own max_sub_title says what it is
-            if (s.title.len == 0 or chars(s.title) > max_note)
-                try q.say("title empty or over {d} chars", .{max_note});
-            try lint_notes(s.notes orelse &.{}, max_notes, q);
-            try lint_page(s.state, s.page, reviews, io, q);
-        }
-    }
-    if ((try levels(gpa, open.jobs)).cyclic) |c| {
-        try out.print("{s}: {s}: in or behind a cycle of after lists\n", .{
-            open_path, open.jobs[c].id,
-        });
-        hits += 1;
-    }
-    return hits;
-}
-
-// ids are kebab case and unique over jobs and subs alike (work done takes either)
-fn lint_id(jobs: []const Job, id: []const u8, job: usize, sub: ?usize, p: anytype) !void {
-    if (!kebab(id)) try p.say("id is not kebab case", .{});
-    const first = find(jobs, id) orelse return;
-    if (first.job != job or !std.meta.eql(first.sub, sub)) try p.say("duplicate id", .{});
-}
-
-fn lint_notes(notes: []const []const u8, most: usize, p: anytype) !void {
-    if (notes.len > most) try p.say("more than {d} notes", .{most});
-    for (notes) |n| if (chars(n) > max_note) try p.say("a note over {d} chars", .{max_note});
-}
-
-fn lint_page(state: State, page: ?[]const u8, reviews: ?std.Io.Dir, io: std.Io, p: anytype) !void {
-    if ((state == .review) != (page != null))
-        try p.say("a page goes with state review, and only there", .{});
-    const name = page orelse return;
-    if (std.mem.indexOfScalar(u8, name, '/') != null)
-        try p.say("page {s} is a path: the dir name alone (the hook matches it)", .{name});
-    if (reviews) |dir| _ = dir.statFile(io, name, .{}) catch
-        try p.say("page {s} is not in " ++ pages_path, .{name});
-}
-
-fn chars(s: []const u8) usize {
-    return std.unicode.utf8CountCodepoints(s) catch s.len;
-}
-
-fn kebab(id: []const u8) bool {
-    if (id.len == 0) return false;
-    for (id) |c| switch (c) {
-        'a'...'z', '0'...'9', '-' => {},
-        else => return false,
-    };
-    return true;
-}
-
-fn stamp(at: []const u8) bool {
-    if (at.len != 16) return false;
-    for (at, 0..) |c, i| switch (i) {
-        4, 7 => if (c != '-') return false,
-        10 => if (c != ' ') return false,
-        13 => if (c != ':') return false,
-        else => if (!std.ascii.isDigit(c)) return false,
-    };
-    return true;
-}
-
 const t = std.testing;
 
-fn job_of(id: []const u8, after: []const []const u8) Job {
+/// a job for the tests here and in work/lint.zig
+pub fn job_of(id: []const u8, after: []const []const u8) Job {
     return .{
         .id = id,
         .title = "t",
@@ -700,7 +463,7 @@ fn job_of(id: []const u8, after: []const []const u8) Job {
     };
 }
 
-fn sub_of(id: []const u8, state: State) Sub {
+pub fn sub_of(id: []const u8, state: State) Sub {
     return .{ .id = id, .title = "s", .state = state };
 }
 
@@ -795,7 +558,7 @@ test "render: one field a line, null fields left out, round trip" {
     var j = job_of("a", &.{});
     j.notes = &.{"n"};
     j.subs = &.{sub_of("a1", .ready)};
-    const text = try render(gpa, Open{ .topics = &.{"a"}, .jobs = &.{j} });
+    const text = try store.render(gpa, Open{ .topics = &.{"a"}, .jobs = &.{j} });
     const want =
         \\{
         \\  "topics": [
@@ -827,8 +590,6 @@ test "render: one field a line, null fields left out, round trip" {
     try t.expectEqualStrings(want, text);
     const back = try std.json.parseFromSliceLeaky(Open, gpa, text, .{});
     try t.expectEqualStrings("a1", subs_of(back.jobs[0])[0].id);
-    const d = try render(gpa, Debt{ .entries = &.{.{ .at = "x", .secs = 7.2, .cmd = "c" }} });
-    try t.expect(std.mem.indexOf(u8, d, "\"secs\": 7.2,") != null);
 }
 
 test "done history keeps the newest 100 lines" {
@@ -839,79 +600,6 @@ test "done history keeps the newest 100 lines" {
     for (0..103) |i| text = try appended(gpa, text, try std.fmt.allocPrint(gpa, "{{{d}}}", .{i}));
     try t.expectEqual(100, std.mem.count(u8, text, "\n"));
     try t.expect(std.mem.startsWith(u8, text, "{3}\n") and std.mem.endsWith(u8, text, "{102}\n"));
-}
-
-fn lint_text(gpa: std.mem.Allocator, dir: std.Io.Dir, pages: ?std.Io.Dir, open: Open) ![]const u8 {
-    const io = t.io;
-    try dir.writeFile(io, .{ .sub_path = open_path, .data = try render(gpa, open) });
-    const buf = try gpa.alloc(u8, 4096);
-    var w: std.Io.Writer = .fixed(buf);
-    _ = try lint(gpa, io, dir, pages, &w);
-    return w.buffered();
-}
-
-fn tmp_agent(io: std.Io) !std.testing.TmpDir {
-    var tmp = t.tmpDir(.{});
-    try tmp.dir.createDirPath(io, "agent");
-    try tmp.dir.writeFile(io, .{ .sub_path = debt_path, .data = "{\n  \"entries\": []\n}\n" });
-    try tmp.dir.writeFile(io, .{ .sub_path = budgets_path, .data = "{\n  \"budgets\": []\n}\n" });
-    return tmp;
-}
-
-test "lint names the job or sub and the problem" {
-    const io = t.io;
-    var tmp = try tmp_agent(io);
-    defer tmp.cleanup();
-    var arena: std.heap.ArenaAllocator = .init(t.allocator);
-    defer arena.deinit();
-    const gpa = arena.allocator();
-    var bad = [_]Job{ job_of("a", &.{"nope"}), job_of("b", &.{}) };
-    const long: [71]u8 = @splat('x');
-    bad[1].title = &long;
-    bad[1].topic = "zz";
-    bad[1].subs = &.{ sub_of("a", .ready), sub_of("c", .review) };
-    const text = try lint_text(gpa, tmp.dir, null, .{ .topics = &.{"a"}, .jobs = &bad });
-    for ([_][]const u8{
-        "a: after nope is not a job",
-        "a: duplicate id",
-        "b: title empty or over 70",
-        "b: topic zz is not in topics",
-        "c: a page goes with state review",
-    }) |want| try t.expect(std.mem.indexOf(u8, text, want) != null);
-    var blocked = [_]Job{ job_of("w", &.{"x"}), job_of("x", &.{}) };
-    blocked[0].state = .waits;
-    const said = try lint_text(gpa, tmp.dir, null, .{ .topics = &.{"a"}, .jobs = &blocked });
-    try t.expect(std.mem.indexOf(u8, said, "w: a waits job waits on the user") != null);
-    var pathed = [_]Job{job_of("r", &.{})};
-    pathed[0].state = .review;
-    pathed[0].page = "agent/pages/2026-12-08-x";
-    const p = try lint_text(gpa, tmp.dir, null, .{ .topics = &.{"a"}, .jobs = &pathed });
-    try t.expect(std.mem.indexOf(u8, p, "r: page agent/pages/2026-12-08-x is a path") != null);
-    var good = [_]Job{ job_of("a", &.{}), job_of("b", &.{"a"}) };
-    good[0].subs = &.{sub_of("a1", .ready)};
-    good[0].state = .ready;
-    const ok = try lint_text(gpa, tmp.dir, null, .{ .topics = &.{"a"}, .jobs = &good });
-    try t.expectEqualStrings("", ok);
-}
-
-test "lint checks a sub's page in the pages dir" {
-    const io = t.io;
-    var tmp = try tmp_agent(io);
-    defer tmp.cleanup();
-    var reviews = t.tmpDir(.{});
-    defer reviews.cleanup();
-    var arena: std.heap.ArenaAllocator = .init(t.allocator);
-    defer arena.deinit();
-    var paged = [_]Job{job_of("a", &.{})};
-    var sub = sub_of("a1", .review);
-    sub.page = "gone";
-    paged[0].subs = &.{sub};
-    paged[0].state = .review;
-    const text = try lint_text(arena.allocator(), tmp.dir, reviews.dir, .{
-        .topics = &.{"a"},
-        .jobs = &paged,
-    });
-    try t.expect(std.mem.indexOf(u8, text, "a1: page gone is not in agent/pages") != null);
 }
 
 test "done ticks a sub, the last tick closes the job and frees the after lists" {
@@ -925,14 +613,14 @@ test "done ticks a sub, the last tick closes the job and frees the after lists" 
     var js = [_]Job{ job_of("a", &.{}), job_of("b", &.{"a"}) };
     js[0].subs = &.{ sub_of("a1", .ready), sub_of("a2", .ready) };
     const open: Open = .{ .topics = &.{"a"}, .jobs = &js };
-    try tmp.dir.writeFile(io, .{ .sub_path = open_path, .data = try render(gpa, open) });
+    try tmp.dir.writeFile(io, .{ .sub_path = open_path, .data = try store.render(gpa, open) });
     try t.expectError(error.OpenSubs, finish(io, gpa, tmp.dir, "a", "built in main"));
     try finish(io, gpa, tmp.dir, "a1", "built in main");
-    var now_open = try load(Open, io, gpa, tmp.dir, open_path);
+    var now_open = try store.load(Open, io, gpa, tmp.dir, open_path);
     try t.expectEqual(.done, subs_of(now_open.jobs[0])[0].state);
     try t.expect(now_open.jobs[0].begun != null);
     try finish(io, gpa, tmp.dir, "a2", "built in main");
-    now_open = try load(Open, io, gpa, tmp.dir, open_path);
+    now_open = try store.load(Open, io, gpa, tmp.dir, open_path);
     try expect_ids(now_open.jobs, &.{"b"});
     try t.expectEqual(0, now_open.jobs[0].after.len);
     const done = try tmp.dir.readFileAlloc(io, done_path, gpa, .unlimited);
@@ -959,7 +647,6 @@ test "done: a judged job or sub names its follow up or says nothing to build" {
     try t.expect(!names_next("answered; next: ab", "b"));
 }
 
-test "stamps and ids" {
-    try t.expect(stamp("2026-12-05 00:00") and !stamp("2026-12-05T00:00") and !stamp("x"));
-    try t.expect(kebab("tree-seam-2") and !kebab("Tree") and !kebab(""));
+test {
+    _ = lint;
 }

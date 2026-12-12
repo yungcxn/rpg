@@ -76,9 +76,11 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   game's 2d f32, nothing else needs 3d); strips join by Grid.blit on a clear strip.
   cx-px-canvas picks (2026-12-12, the user away): the forms Canvas holds palette indices (rows
   and sprites too, letters parsed at comptime) but keeps its own f64 drawing ops, fx.noise and
-  flora's Rng (another op, hash or generator would move the px the user judged); px film stays
-  an rgba image (its onion skin blends colors: a preview, never art); px kitframes makes the
-  cyborg's kit frames too; each form file lists its own strips (forms/Strip.zig).
+  flora's Rng (another op, hash or generator would move the px the user judged); px kitframes
+  makes the cyborg's kit frames too; each form file lists its own strips (forms/Strip.zig).
+  Previews palette only (the user 2026-12-12: "i want the change to palette only, ever"): px
+  film is a palette grid, its onion skin the frame before on a checker of its own colors;
+  px pair's bars and ground are palette colors, its diff row checkers what stayed.
   cx-px-shared picks (2026-12-12, the user away): one flood fill (art.flood.spread, 4 or 8
   way, a context's joins) for every region search; rgba strips are px/Strip.zig (pair, diff,
   churn), palette strips stay Grid cells (film); churn and diff take art.Rect; px kinks stays
@@ -92,6 +94,9 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   the hand list reached 87); the menu atlas layout is src/game/art/menu/atlas.zig and the font
   faces src/game/art/base/font_faces.zig (leaves the game, derive and px import); stdout
   streams (File.writer writes at offset 0 when stdout is a file).
+  Baked ground shadows (q and a 2026-12-12, cx-px-shadow-cells): the game's art catalog test
+  checks every strip frame and a short list of named single cells with their drawn size; the
+  check is art.shadows (tools/art), px audit and unshadow use it; no hand tuple list in px.
   linecap is textlint (it checks columns, markdown, merge markers, //! lines), review is board
   (it serves the board and the pages; q and a 2026-12-11).
   Ready means the folder and its rule (a new kind is a file there plus its Target arm), never

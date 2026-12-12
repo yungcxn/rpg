@@ -34,8 +34,10 @@ const structure = [_][]const u8{
     "zig build px -- structure assets/menu.png 0 0 960 720 13 15",
     "zig build px -- structure assets/menu.png 0 0 960 470 13 15 wood 2 5 leaf 6 8 9 edge 1 3",
 };
-const golden = "zig run agent/tools/ctl.zig -- --launch --headless @tests/ctl/golden.txt";
-const replay = "zig run agent/tools/ctl.zig -- --launch --headless replay";
+// the live runs take the ./rpg the build step installed (ctl --no-build)
+const golden = "zig run agent/tools/ctl.zig -- --launch --headless --no-build " ++
+    "@tests/ctl/golden.txt";
+const replay = "zig run agent/tools/ctl.zig -- --launch --headless --no-build replay";
 const perf_check = "zig run agent/tools/perf.zig -- check";
 const lake = "~/.elan/bin/lake -d proofs build";
 const vectors = "proofs/.lake/build/bin/vectors check tests/vectors";
@@ -59,62 +61,53 @@ pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
-    // FIXME: --gpu counts only as the first argument while --full and --perf are searched in all
-    // of them (gate --full --gpu runs no gpu tests and writes no full stamp): one flag loop
-    const gpu = args.len > 1 and std.mem.eql(u8, args[1], "--gpu");
     const root = std.Io.Dir.cwd();
-
-    const full = for (args[1..]) |a| {
-        if (std.mem.eql(u8, a, "--full")) break true;
-    } else false;
-    const with_perf = for (args[1..]) |a| {
-        if (std.mem.eql(u8, a, "--perf")) break true;
-    } else false;
-    if (full and gpu) if (root.readFileAlloc(io, full_stamp_path, arena, .limited(64))) |s| {
+    const proofs = if (root.statFile(io, "proofs/lakefile.toml", .{})) |_| true else |_| false;
+    var o: Options = .{ .gpu = false, .proofs = proofs };
+    for (args[1..]) |a| {
+        if (std.mem.eql(u8, a, "--gpu")) {
+            o.gpu = true;
+        } else if (std.mem.eql(u8, a, "--full")) {
+            o.full = true;
+        } else if (std.mem.eql(u8, a, "--perf")) {
+            o.perf = true;
+        } else {
+            std.debug.print("usage: gate [--gpu] [--full] [--perf]\n", .{});
+            std.process.exit(2);
+        }
+    }
+    if (o.full and o.gpu) if (root.readFileAlloc(io, full_stamp_path, arena, .limited(64))) |s| {
         if (std.mem.eql(u8, s, &try hex_fingerprint(io, arena, root))) {
             try out_line(io, "gate: green (full, the tree unchanged since the last full run)");
             return;
         }
     } else |_| {};
-    const changed = try changed_paths(io, arena);
+    var changed: std.ArrayList([]const u8) = .empty;
     var tool_tests: std.ArrayList([]const u8) = .empty;
-    for (changed) |p| if (std.mem.startsWith(u8, p, "agent/tools/") and
-        std.mem.endsWith(u8, p, ".zig") and standalone(io, arena, root, p))
-        try tool_tests.append(arena, p);
-    const proofs = if (root.statFile(io, "proofs/lakefile.toml", .{})) |_| true else |_| false;
-    const p = try plan(arena, changed, tool_tests.items, .{
-        .full = full,
-        .gpu = gpu,
-        .proofs = proofs,
-        .perf = with_perf,
-    });
-    const cmds = p.cmds;
-    const parallel = p.parallel;
-    const second = p.second;
-    const second_end = cmds.items.len;
-
-    if (init.environ_map.get("HOME")) |h| for (cmds.items) |*c| {
-        const dir = try std.fmt.allocPrint(arena, "{s}/", .{h});
-        c.* = try std.mem.replaceOwned(u8, arena, c.*, "~/", dir);
+    for (try changed_paths(io, arena)) |path| {
+        const test_root = try tool_test_root(io, arena, root, path) orelse {
+            try changed.append(arena, path);
+            continue;
+        };
+        // a file under a tool's folder is tested through the tool (work/lint.zig by work.zig)
+        if (std.mem.eql(u8, test_root, path)) try changed.append(arena, path);
+        for (tool_tests.items) |known| {
+            if (std.mem.eql(u8, known, test_root)) break;
+        } else try tool_tests.append(arena, test_root);
+    }
+    const p = try plan(arena, changed.items, tool_tests.items, o);
+    const home = init.environ_map.get("HOME");
+    const phases = [_][]Step{
+        try run_phase(io, arena, p.parallel.items, home, .together),
+        try run_phase(io, arena, p.lone.items, home, .alone),
+        try run_phase(io, arena, p.gpu.items, home, .together),
     };
-    const steps = try arena.alloc(Step, cmds.items.len);
-    var threads = try arena.alloc(std.Thread, cmds.items.len);
-    for (cmds.items, steps, 0..) |c, *s, i| {
-        s.* = .{ .cmd = c };
-        if (i < parallel) threads[i] = try std.Thread.spawn(.{}, run, .{ io, s });
-    }
-    for (threads[0..parallel]) |t| t.join();
-    for (steps[parallel..second]) |*s| run(io, s);
-    for (steps[second..second_end], second..) |*s, i| {
-        threads[i] = try std.Thread.spawn(.{}, run, .{ io, s });
-    }
-    for (threads[second..second_end]) |t| t.join();
 
     var buf: [4096]u8 = undefined;
-    var fw = std.Io.File.stdout().writer(io, &buf);
+    var fw = std.Io.File.stdout().writerStreaming(io, &buf);
     const out = &fw.interface;
     var green = true;
-    for (steps) |s| {
+    for (phases) |steps| for (steps) |s| {
         green = green and s.ok;
         try out.print("{s} {d:>6.1}s {s}\n", .{ if (s.ok) "ok  " else "FAIL", s.secs, s.cmd });
         if (!s.ok) {
@@ -123,21 +116,57 @@ pub fn main(init: std.process.Init) !void {
             try out.print("{s}\n", .{t});
         }
         try debt.check(io, arena, root, s.cmd, s.secs);
-    }
+    };
     if (green) {
         const hex = try hex_fingerprint(io, arena, root);
         try root.createDirPath(io, std.fs.path.dirname(stamp_path).?);
         try root.writeFile(io, .{ .sub_path = stamp_path, .data = &hex });
-        if (full and gpu) try root.writeFile(io, .{ .sub_path = full_stamp_path, .data = &hex });
+        if (o.full and o.gpu) {
+            try root.writeFile(io, .{ .sub_path = full_stamp_path, .data = &hex });
+        }
     }
     try out.print("{s}\n", .{if (green) "gate: green" else "gate: red"});
     try out.flush();
     if (!green) std.process.exit(1);
 }
 
-// FIXME: the three phases (parallel, lone, second parallel) are index marks into one list that
-// main and the tests do arithmetic on: three lists say it
-const Plan = struct { cmds: std.ArrayList([]const u8), parallel: usize, second: usize };
+const Cmds = std.ArrayList([]const u8);
+
+// the steps beside each other, then the lone ones (a compile time budget or a golden run is
+// measured alone: beside other steps it measured their load), then the gpu tests together
+const Plan = struct {
+    parallel: Cmds = .empty,
+    lone: Cmds = .empty,
+    gpu: Cmds = .empty,
+
+    fn len(p: Plan) usize {
+        return p.parallel.items.len + p.lone.items.len + p.gpu.items.len;
+    }
+};
+
+// the steps of one phase with ~/ as $HOME, run beside each other or one after another
+fn run_phase(
+    io: std.Io,
+    arena: std.mem.Allocator,
+    cmds: []const []const u8,
+    home: ?[]const u8,
+    how: enum { together, alone },
+) ![]Step {
+    const home_dir = if (home) |h| try std.fmt.allocPrint(arena, "{s}/", .{h}) else null;
+    const steps = try arena.alloc(Step, cmds.len);
+    for (cmds, steps) |c, *s| {
+        const cmd = if (home_dir) |h| try std.mem.replaceOwned(u8, arena, c, "~/", h) else c;
+        s.* = .{ .cmd = cmd };
+    }
+    if (how == .alone) {
+        for (steps) |*s| run(io, s);
+        return steps;
+    }
+    const threads = try arena.alloc(std.Thread, steps.len);
+    for (steps, threads) |*s, *t| t.* = try std.Thread.spawn(.{}, run, .{ io, s });
+    for (threads) |t| t.join();
+    return steps;
+}
 const Options = struct {
     gpu: bool,
     proofs: bool,
@@ -167,28 +196,25 @@ fn plan(
         lean = lean or starts(p, &.{ "proofs/", "tests/vectors/" });
     }
 
-    var cmds: std.ArrayList([]const u8) = .empty;
-    if (o.full or compiled)
-        try cmds.append(arena, if (o.full) full_build else build);
-    try cmds.appendSlice(arena, &docs);
-    if (o.full or menu_art) try cmds.appendSlice(arena, &structure);
+    var p: Plan = .{};
+    if (o.full or compiled or app or o.gpu)
+        try p.parallel.append(arena, if (o.full) full_build else build);
+    try p.parallel.appendSlice(arena, &docs);
+    if (o.full or menu_art) try p.parallel.appendSlice(arena, &structure);
     for (tool_tests) |t|
-        try cmds.append(arena, try std.fmt.allocPrint(arena, "zig test {s}", .{t}));
+        try p.parallel.append(arena, try std.fmt.allocPrint(arena, "zig test {s}", .{t}));
     const with_lean = o.proofs and (o.full or lean);
-    if (with_lean) try cmds.append(arena, lake);
-    const parallel = cmds.items.len;
-    // a compile time budget is measured alone: beside other steps it measured their load
-    if (o.full or compiled) try cmds.append(arena, decls);
-    if (with_lean) try cmds.append(arena, vectors);
-    if (app) try cmds.appendSlice(arena, &.{ golden, replay });
-    if (o.perf) try cmds.append(arena, perf_check);
-    const second = cmds.items.len;
-    if (o.gpu) for (gpu_live) |name| try cmds.append(arena, try std.fmt.allocPrint(
+    if (with_lean) try p.parallel.append(arena, lake);
+    if (o.full or compiled) try p.lone.append(arena, decls);
+    if (with_lean) try p.lone.append(arena, vectors);
+    if (app) try p.lone.appendSlice(arena, &.{ golden, replay });
+    if (o.perf) try p.lone.append(arena, perf_check);
+    if (o.gpu) for (gpu_live) |name| try p.gpu.append(arena, try std.fmt.allocPrint(
         arena,
-        "zig run agent/tools/ctl.zig -- --launch --offscreen @tests/ctl/{s}.txt",
+        "zig run agent/tools/ctl.zig -- --launch --offscreen --no-build @tests/ctl/{s}.txt",
         .{name},
     ));
-    return .{ .cmds = cmds, .parallel = parallel, .second = second };
+    return p;
 }
 
 fn starts(p: []const u8, prefixes: []const []const u8) bool {
@@ -198,7 +224,7 @@ fn starts(p: []const u8, prefixes: []const []const u8) bool {
 
 fn out_line(io: std.Io, line: []const u8) !void {
     var buf: [256]u8 = undefined;
-    var fw = std.Io.File.stdout().writer(io, &buf);
+    var fw = std.Io.File.stdout().writerStreaming(io, &buf);
     try fw.interface.print("{s}\n", .{line});
     try fw.interface.flush();
 }
@@ -212,6 +238,25 @@ fn run(io: std.Io, s: *Step) void {
     s.secs = @as(f64, @floatFromInt(start.untilNow(io, .awake).nanoseconds)) / std.time.ns_per_s;
     s.ok = r.ok;
     s.out = r.out;
+}
+
+// the file zig test runs for a changed agent tool file: the file, or the tool whose folder holds
+// it (agent/tools/work.zig for work/lint.zig); null when a zig build step tests it
+fn tool_test_root(
+    io: std.Io,
+    gpa: std.mem.Allocator,
+    root: std.Io.Dir,
+    path: []const u8,
+) !?[]const u8 {
+    const tools = "agent/tools/";
+    if (!std.mem.startsWith(u8, path, tools) or !std.mem.endsWith(u8, path, ".zig")) return null;
+    const rest = path[tools.len..];
+    const test_root = if (std.mem.indexOfScalar(u8, rest, '/')) |slash| blk: {
+        const tool = try std.fmt.allocPrint(gpa, "{s}{s}.zig", .{ tools, rest[0..slash] });
+        _ = root.statFile(io, tool, .{}) catch break :blk path;
+        break :blk tool;
+    } else path;
+    return if (standalone(io, gpa, root, test_root)) test_root else null;
 }
 
 // zig test runs a tool alone unless a zig build step makes it: px.zig with px/, or a tool that
@@ -260,13 +305,13 @@ pub fn changed_paths(io: std.Io, gpa: std.mem.Allocator) ![]const []const u8 {
     return paths.items;
 }
 
-fn hex_fingerprint(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir) ![16]u8 {
+pub fn hex_fingerprint(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir) ![16]u8 {
     var hex: [16]u8 = undefined;
     _ = try std.fmt.bufPrint(&hex, "{x:0>16}", .{try fingerprint(io, gpa, root)});
     return hex;
 }
 
-pub fn fingerprint(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir) !u64 {
+fn fingerprint(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir) !u64 {
     var h = std.hash.Wyhash.init(0);
     const head = try std.process.run(gpa, io, .{ .argv = &.{ "git", "rev-parse", "HEAD^{tree}" } });
     h.update(head.stdout);
@@ -316,27 +361,27 @@ test "each step runs only when its inputs changed, --full runs every step" {
     full.full = true;
 
     const docs_only = [_][]const u8{"agent/kb/perf.txt"};
-    try std.testing.expectEqual(docs.len, (try plan(arena, &docs_only, &.{}, o)).cmds.items.len);
+    try std.testing.expectEqual(docs.len, (try plan(arena, &docs_only, &.{}, o)).len());
     const all = try plan(arena, &docs_only, &.{}, full);
-    try std.testing.expectEqualStrings(full_build, all.cmds.items[0]);
-    try std.testing.expectEqual(2 + docs.len + structure.len + 2, all.cmds.items.len);
+    try std.testing.expectEqualStrings(full_build, all.parallel.items[0]);
+    try std.testing.expectEqual(2 + docs.len + structure.len + 2, all.len());
 
     const game = [_][]const u8{ "src/game/Game.zig", "agent/tools/work.zig" };
     const g = try plan(arena, &game, &.{"agent/tools/work.zig"}, o);
-    try std.testing.expectEqualStrings(build, g.cmds.items[0]);
-    try std.testing.expectEqual(1 + docs.len + 1, g.parallel);
-    try std.testing.expectEqualStrings(decls, g.cmds.items[g.parallel]);
-    try std.testing.expectEqualStrings(golden, g.cmds.items[g.parallel + 1]);
+    try std.testing.expectEqualStrings(build, g.parallel.items[0]);
+    try std.testing.expectEqual(1 + docs.len + 1, g.parallel.items.len);
+    try std.testing.expectEqualStrings(decls, g.lone.items[0]);
+    try std.testing.expectEqualStrings(golden, g.lone.items[1]);
 
     const art = [_][]const u8{ "assets/menu.png", "proofs/Proofs/Health.lean" };
     const a = try plan(arena, &art, &.{}, o);
-    try std.testing.expectEqual(2 + docs.len + structure.len + 2 + 2, a.cmds.items.len);
+    try std.testing.expectEqual(2 + docs.len + structure.len + 2 + 2, a.len());
 
     const tool_only = [_][]const u8{"agent/tools/gate.zig"};
     const tool = try plan(arena, &tool_only, &tool_only, o);
-    try std.testing.expectEqual(docs.len + 1, tool.cmds.items.len);
+    try std.testing.expectEqual(docs.len + 1, tool.len());
     const px = try plan(arena, &.{"agent/tools/px.zig"}, &.{}, o);
-    try std.testing.expectEqual(2 + docs.len + structure.len, px.cmds.items.len);
+    try std.testing.expectEqual(2 + docs.len + structure.len, px.len());
 }
 
 test "--perf adds the perf check to the lone steps, before the gpu tests" {
@@ -345,11 +390,11 @@ test "--perf adds the perf check to the lone steps, before the gpu tests" {
     const arena = arena_state.allocator();
     const o: Options = .{ .gpu = true, .proofs = false, .perf = true };
     const p = try plan(arena, &.{"agent/kb/perf.txt"}, &.{}, o);
-    try std.testing.expectEqualStrings(perf_check, p.cmds.items[p.second - 1]);
-    try std.testing.expect(p.second < p.cmds.items.len);
+    try std.testing.expectEqualStrings(perf_check, p.lone.items[p.lone.items.len - 1]);
+    try std.testing.expectEqual(gpu_live.len, p.gpu.items.len);
     const quiet: Options = .{ .gpu = false, .proofs = false };
     const plain = try plan(arena, &.{"agent/kb/perf.txt"}, &.{}, quiet);
-    for (plain.cmds.items) |c| try std.testing.expect(!std.mem.eql(u8, c, perf_check));
+    for (plain.lone.items) |c| try std.testing.expect(!std.mem.eql(u8, c, perf_check));
 }
 
 test "every fail line is printed, not only the tail's" {
@@ -362,13 +407,6 @@ test "every fail line is printed, not only the tail's" {
     try std.testing.expectEqualStrings("fail a\n", w.buffered());
 }
 
-// FIXME: is_status is covered by "only code counts for the gate" (open.json) already: cut
-test "status files do not count as code" {
-    try std.testing.expect(is_status("agent/done.jsonl"));
-    try std.testing.expect(is_status("agent/open.json"));
-    try std.testing.expect(!is_status("agent/tools/gate.zig"));
-}
-
 test "a tool tests alone unless a build step makes it" {
     const io = std.testing.io;
     var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
@@ -379,6 +417,11 @@ test "a tool tests alone unless a build step makes it" {
     try std.testing.expect(standalone(io, arena, root, "agent/tools/sound/refsound.zig"));
     try std.testing.expect(!standalone(io, arena, root, "agent/tools/sound/loud.zig"));
     try std.testing.expect(!standalone(io, arena, root, "agent/tools/px/flora.zig"));
+    const lint = (try tool_test_root(io, arena, root, "agent/tools/work/lint.zig")).?;
+    try std.testing.expectEqualStrings("agent/tools/work.zig", lint);
+    const loud = try tool_test_root(io, arena, root, "agent/tools/sound/loud.zig");
+    try std.testing.expect(loud == null);
+    try std.testing.expect(try tool_test_root(io, arena, root, "agent/tools/px/pair.zig") == null);
 }
 
 test {

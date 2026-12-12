@@ -59,7 +59,7 @@ pub fn main(init: std.process.Init) !void {
     std.mem.sort(Decl, rep.decls, {}, slower);
 
     var buf: [4096]u8 = undefined;
-    var w = std.Io.File.stdout().writer(io, &buf);
+    var w = std.Io.File.stdout().writerStreaming(io, &buf);
     const out = &w.interface;
     const sema_ms = rep.sema_ns / std.time.ns_per_ms;
     try out.print("sema {d} ms; slowest decls (limit {d} ms):\n", .{ sema_ms, max_ms });
@@ -133,6 +133,20 @@ pub fn parse(gpa: std.mem.Allocator, stream: []const u8) !?Report {
     return null;
 }
 
+// what follows each decl's name in a time report (std has no type: Build/abi.zig documents
+// it without sema_count, lib/build-web/time_report.zig reads it by offsets)
+const DeclRecord = extern struct {
+    file: u32 align(1),
+    sema_count: u32 align(1),
+    sema_ns: u64 align(1),
+    codegen_ns: u64 align(1),
+    link_ns: u64 align(1),
+};
+
+comptime {
+    std.debug.assert(@sizeOf(DeclRecord) == 32);
+}
+
 fn report_of(gpa: std.mem.Allocator, body: []const u8) !Report {
     const Head = std.zig.Server.Message.TimeReport;
     if (body.len < @sizeOf(Head)) return error.Truncated;
@@ -147,15 +161,14 @@ fn report_of(gpa: std.mem.Allocator, body: []const u8) !Report {
     const decls = try gpa.alloc(Decl, head.decls_len);
     for (decls) |*d| {
         const end = std.mem.indexOfScalarPos(u8, body, at, 0) orelse return error.Truncated;
-        // FIXME: the decl record is read by bare offsets (file at +1, sema at +9, 32 bytes): named
-        // constants, or std's record type if 0.17 has one, so a zig upgrade fails loudly
-        const file = std.mem.readInt(u32, body[end + 1 ..][0..4], .little);
+        if (end + 1 + @sizeOf(DeclRecord) > body.len) return error.Truncated;
+        const record = std.mem.bytesToValue(DeclRecord, body[end + 1 ..][0..@sizeOf(DeclRecord)]);
         d.* = .{
             .name = body[at..end],
-            .file = if (file < files.len) files[file] else "?",
-            .sema_ns = std.mem.readInt(u64, body[end + 9 ..][0..8], .little),
+            .file = if (record.file < files.len) files[record.file] else "?",
+            .sema_ns = record.sema_ns,
         };
-        at = end + 1 + 32;
+        at = end + 1 + @sizeOf(DeclRecord);
     }
     return .{ .sema_ns = head.stats.cpu_ns_sema, .decls = decls };
 }
@@ -185,9 +198,9 @@ test "the rpg line is found and retargeted, a report parsed, the limit counted" 
     for ([_]struct { []const u8, u64 }{ .{ "overworld", 3 }, .{ "w", 0 } }) |d| {
         try body.appendSlice(gpa, d[0]);
         try body.append(gpa, 0);
-        var rec: [32]u8 = @splat(0);
-        std.mem.writeInt(u64, rec[8..16], d[1] * std.time.ns_per_s, .little);
-        try body.appendSlice(gpa, &rec);
+        var record = std.mem.zeroes(DeclRecord);
+        record.sema_ns = d[1] * std.time.ns_per_s;
+        try body.appendSlice(gpa, std.mem.asBytes(&record));
     }
     var stream: std.ArrayList(u8) = .empty;
     var hdr: [8]u8 = undefined;

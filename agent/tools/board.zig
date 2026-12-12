@@ -26,8 +26,13 @@ pub fn main(init: std.process.Init) !void {
     }
 }
 
-// FIXME: a refusal (status plus .keep_alive = false) is spelled out ten times here and
-// in send_file and list: one refuse(req, status)
+const Request = std.http.Server.Request;
+
+// every reply closes the connection: one request a connection keeps the server single threaded
+fn refuse(req: *Request, status: std.http.Status, text: []const u8) !void {
+    return req.respond(text, .{ .status = status, .keep_alive = false });
+}
+
 fn serve(io: std.Io, dir: std.Io.Dir, stream: std.Io.net.Stream) !void {
     var in_buf: [8192]u8 = undefined;
     var out_buf: [8192]u8 = undefined;
@@ -35,44 +40,26 @@ fn serve(io: std.Io, dir: std.Io.Dir, stream: std.Io.net.Stream) !void {
     var writer = stream.writer(io, &out_buf);
     var http: std.http.Server = .init(&reader.interface, &writer.interface);
     var req = try http.receiveHead();
-    const close: std.http.Server.Request.RespondOptions = .{ .keep_alive = false };
     var arena_state: std.heap.ArenaAllocator = .init(std.heap.page_allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
 
     const target = req.head.target;
     if (req.head.method == .POST and std.mem.endsWith(u8, target, "/answer")) {
-        const answer_dir = answer_dir_of(target) orelse return req.respond("", .{
-            .status = .not_found,
-            .keep_alive = false,
-        });
-        const len = req.head.content_length orelse return req.respond("no length", .{
-            .status = .length_required,
-            .keep_alive = false,
-        });
-        if (len > max_body) return req.respond("too long", .{
-            .status = .payload_too_large,
-            .keep_alive = false,
-        });
+        const answer_dir = answer_dir_of(target) orelse return refuse(&req, .not_found, "");
+        const len = req.head.content_length orelse
+            return refuse(&req, .length_required, "no length");
+        if (len > max_body) return refuse(&req, .payload_too_large, "too long");
         const body = try arena.alloc(u8, @intCast(len));
         try req.readerExpectNone(&.{}).readSliceAll(body);
-        var sub = dir.openDir(io, answer_dir, .{}) catch return req.respond("", .{
-            .status = .not_found,
-            .keep_alive = false,
-        });
+        var sub = dir.openDir(io, answer_dir, .{}) catch return refuse(&req, .not_found, "");
         defer sub.close(io);
         try append_answer(io, sub, body);
         std.debug.print("board: answer {s}\n", .{body});
-        return req.respond("ok", close);
+        return refuse(&req, .ok, "ok");
     }
-    if (req.head.method != .GET) return req.respond("", .{
-        .status = .method_not_allowed,
-        .keep_alive = false,
-    });
-    const path = page_path(target) orelse return req.respond("", .{
-        .status = .not_found,
-        .keep_alive = false,
-    });
+    if (req.head.method != .GET) return refuse(&req, .method_not_allowed, "");
+    const path = page_path(target) orelse return refuse(&req, .not_found, "");
     if (std.mem.endsWith(u8, path, "/")) return list(io, arena, dir, path, &req);
     return send_file(io, arena, dir, path, &req);
 }
@@ -82,10 +69,9 @@ fn send_file(
     arena: std.mem.Allocator,
     dir: std.Io.Dir,
     path: []const u8,
-    req: *std.http.Server.Request,
+    req: *Request,
 ) !void {
-    var file = dir.openFile(io, path, .{}) catch
-        return req.respond("not found", .{ .status = .not_found, .keep_alive = false });
+    var file = dir.openFile(io, path, .{}) catch return refuse(req, .not_found, "not found");
     defer file.close(io);
     const total = try file.length(io);
     const content_type: std.http.Header = .{ .name = "content-type", .value = mime(path) };
@@ -106,10 +92,7 @@ fn send_file(
             });
         },
         .whole => {
-            if (total > max_file) return req.respond("too big", .{
-                .status = .payload_too_large,
-                .keep_alive = false,
-            });
+            if (total > max_file) return refuse(req, .payload_too_large, "too big");
             const data = try arena.alloc(u8, @intCast(total));
             const got = try file.readPositionalAll(io, data, 0);
             return req.respond(data[0..got], .{
@@ -177,10 +160,10 @@ fn list(
     arena: std.mem.Allocator,
     dir: std.Io.Dir,
     path: []const u8,
-    req: anytype,
+    req: *Request,
 ) !void {
     var sub = dir.openDir(io, path, .{ .iterate = true }) catch
-        return req.respond("not found", .{ .status = .not_found, .keep_alive = false });
+        return refuse(req, .not_found, "not found");
     defer sub.close(io);
     var names: std.ArrayList(u8) = .empty;
     var it = sub.iterate();
@@ -254,13 +237,6 @@ test "only files inside the page dir" {
     try t.expect(page_path("//etc/passwd") == null);
     try t.expect(page_path("/a%2e%2e/b") == null);
     try t.expect(page_path("x") == null);
-}
-
-// FIXME: a lookup table tested entry by entry: proves the table, cut
-test "mime by extension" {
-    try std.testing.expectEqualStrings("image/png", mime("a/b.png"));
-    try std.testing.expectEqualStrings("application/octet-stream", mime("a"));
-    try std.testing.expectEqualStrings("application/json", mime("agent/open.json"));
 }
 
 test "ranges: from, bounded, suffix, past the end, junk" {
