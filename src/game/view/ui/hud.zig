@@ -12,7 +12,6 @@ const controls = @import("../../input/controls.zig");
 const combat = @import("../../fight/combat.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
-const fit = @import("../../ui/text/fit.zig");
 const scene = @import("../scene.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const keycaps = @import("keycaps.zig");
@@ -101,7 +100,7 @@ const blink_ticks = 16;
 pub fn fps(out: []engine.layout.Sprite, view_w: f32, rate: f32) usize {
     var buf: [16]u8 = undefined;
     const line = std.fmt.bufPrint(&buf, "{d:.0} fps", .{rate}) catch return 0;
-    const w: f32 = @floatFromInt(text.line_px(line));
+    const w: f32 = @floatFromInt(text.layout.line_px(line));
     return lettering.text_at(out, line, view_w - hud_margin - w, hud_margin, .{});
 }
 
@@ -235,7 +234,7 @@ fn slide_px(ticks: u32, width: u32) ?u32 {
 fn hint(out: []engine.layout.Sprite, game: *const Game, glyphs: bool) usize {
     const line = hint_lines.get(game.hint);
     const key_w: u32 = if (line.act) |a| keycaps.caps_px(entry_of(a), .world, glyphs) + 4 else 0;
-    const w = plate.even(@max(toast_min_w, toast_pad + key_w + text.line_px(line.text) +
+    const w = plate.even(@max(toast_min_w, toast_pad + key_w + text.layout.line_px(line.text) +
         plate.inset));
     const out_px = slide_px(game.hint_t, w + hud_margin) orelse return 0;
     const x = @as(f32, hud_margin) - @as(f32, @floatFromInt(out_px));
@@ -385,14 +384,14 @@ comptime {
             if (fill > std.math.maxInt(u8)) @compileError("fill over u8");
         }
     }
-    const digit_space: fit.Space = .{ .w = count_w, .h = engine.layout.tile_px };
+    const digit_space: text.layout.Space = .{ .w = count_w, .h = engine.layout.tile_px };
     for ("0123456789") |digit| {
         digit_space.require_at(1, digit_dy, &.{digit}, .{}, "stack digit");
     }
 
     const icon_w = toast_pad + engine.layout.tile_px + toast_icon_gap;
     const toast_room = scene.min_view_w - 2 * hud_margin;
-    const text_space: fit.Space = .{
+    const text_space: text.layout.Space = .{
         .w = toast_room - icon_w - plate.rim.right,
         .h = toast_h - plate.rim.top - plate.rim.bottom,
         .edge = 0,
@@ -416,7 +415,7 @@ pub fn toast(out: []engine.layout.Sprite, game: *const Game, view_h: f32) usize 
     ) catch
         return 0;
     const icon_w = toast_pad + engine.layout.tile_px + toast_icon_gap;
-    const w = plate.even(@max(toast_min_w, icon_w + text.line_px(line) + plate.inset));
+    const w = plate.even(@max(toast_min_w, icon_w + text.layout.line_px(line) + plate.inset));
     const out_px = h.toast_out_px(w + hud_margin) orelse return 0;
     const x = @as(f32, hud_margin) - @as(f32, @floatFromInt(out_px));
     const y = if (game.ui.bag.shown()) view_h - hud_margin - toast_h else toast_y;

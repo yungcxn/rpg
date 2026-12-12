@@ -16,8 +16,6 @@ pub fn build(b: *std.Build) void {
     const bakers = bake(b, libs, pngs);
     const engine = engine_module(b, libs, target, optimize);
     const game = game_module(b, libs, bakers.blobs, engine, "src/game/main.zig", target, optimize);
-    // the golden frames' pngs
-    game.addImport("png", libs.png);
     const sim = game_module(b, libs, bakers.blobs, engine, "src/game/sim.zig", target, optimize);
     game_steps(b, game);
 
@@ -308,6 +306,7 @@ fn overworld(b: *std.Build, libs: Libs, sheet_bin: std.Build.LazyPath) std.Build
     const engine_host = host_module(b, "src/engine/root.zig", .debug, &.{
         .{ .name = "synth", .module = libs.synth },
         .{ .name = "adpcm", .module = libs.adpcm },
+        .{ .name = "png", .module = libs.png },
     });
     const sim_host = b.createModule(.{
         .root_source_file = b.path("src/game/sim.zig"),
@@ -342,6 +341,7 @@ fn engine_module(
         .imports = &.{
             .{ .name = "synth", .module = libs.synth },
             .{ .name = "adpcm", .module = libs.adpcm },
+            .{ .name = "png", .module = libs.png },
         },
     });
     // vulkan and glfw's C headers as the engine's c_vk_glfw import

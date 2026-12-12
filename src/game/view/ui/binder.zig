@@ -7,8 +7,8 @@ const CardsMenu = @import("../../ui/CardsMenu.zig");
 const Game = @import("../../Game.zig");
 const Binder = @import("../../cards/Binder.zig");
 const text = @import("../../ui/text.zig");
+const measure = @import("../../art/base/measure.zig");
 const lettering = @import("lettering.zig");
-const fit = @import("../../ui/text/fit.zig");
 const art_font = @import("../../art/font.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_menu_cards = @import("../../art/menu/cards.zig");
@@ -61,7 +61,7 @@ fn centered(
     y: f32,
     setting: lettering.Ink,
 ) usize {
-    const w: f32 = @floatFromInt(text.line_px(line));
+    const w: f32 = @floatFromInt(text.layout.line_px(line));
     return lettering.text_at(out, line, cx - @floor(w / 2), y, setting);
 }
 
@@ -70,7 +70,7 @@ const about_at = [2]f32{ card_text.about_at[0], card_text.about_at[1] };
 fn card_name(out: []engine.layout.Sprite, card: cards.Id, x: f32, y: f32) usize {
     const lines = card_text.name_lines.get(card);
     const plate = card_text.plates.get(card);
-    const space: fit.Space = .{ .w = plate.w, .h = plate.h };
+    const space: text.layout.Space = .{ .w = plate.w, .h = plate.h };
     const look = card_text.name_look(cards.info(card).gold);
     const dy: f32 = @floatFromInt(plate.y + space.y_of(lines, look));
     const top = y + dy;
@@ -293,12 +293,13 @@ fn cursor(out: []engine.layout.Sprite, game: *const Game, at: [2]f32) usize {
 test "every note, band line and card line fits its page" {
     const t = std.testing;
     inline for (std.enums.values(CardsMenu.Note)) |note| {
-        try t.expect(text.line_px(note_line(note)) <= band_px);
+        try t.expect(text.layout.line_px(note_line(note)) <= band_px);
     }
-    try t.expect(text.line_px("Worn 3 of 3") <= band_px);
+    try t.expect(text.layout.line_px("Worn 3 of 3") <= band_px);
     for (std.enums.values(cards.Id)) |card| {
-        try t.expect(text.line_px(card_text.kind_lines.get(card)) <= card_text.about_space.w);
-        try t.expect(text.bold_px(cards.info(card).name) <= band_px);
+        const kind_px = text.layout.line_px(card_text.kind_lines.get(card));
+        try t.expect(kind_px <= card_text.about_space.w);
+        try t.expect(text.layout.line_px_from(cards.info(card).name, .bold) <= band_px);
     }
 }
 
@@ -350,7 +351,7 @@ fn glyph_bounds(list: []const engine.layout.Sprite) [4]f32 {
     var all = [4]f32{ 1e9, 1e9, -1e9, -1e9 };
     for (list) |s| {
         if (!art_font.is_glyph(s.cell)) continue;
-        const b = fit.px_bounds(s);
+        const b = measure.px_bounds(s);
         all = .{ @min(all[0], b[0]), @min(all[1], b[1]), @max(all[2], b[2]), @max(all[3], b[3]) };
     }
     return all;
@@ -367,8 +368,8 @@ test "card names keep a px to their plate, every card" {
         const top = 50 + @as(f32, @floatFromInt(plate.y));
         const right = left + @as(f32, @floatFromInt(plate.w));
         const bottom = top + @as(f32, @floatFromInt(plate.h));
-        try t.expect(b[0] - left >= fit.margin and right - b[2] >= fit.margin);
-        try t.expect(b[1] - top >= fit.margin and bottom - b[3] >= fit.margin);
+        try t.expect(b[0] - left >= engine.text.margin and right - b[2] >= engine.text.margin);
+        try t.expect(b[1] - top >= engine.text.margin and bottom - b[3] >= engine.text.margin);
     }
 }
 
@@ -386,8 +387,8 @@ test "the card words keep a px to the left page, every card" {
         const bottom: f32 = @floatFromInt(box.y + box.h);
         const right: f32 = @floatFromInt(box.x + box.w);
         worst = @min(worst, bottom - b[3]);
-        try t.expect(b[0] - @as(f32, @floatFromInt(box.x)) >= fit.margin);
-        try t.expect(right - b[2] >= fit.margin and bottom - b[3] >= fit.margin);
+        try t.expect(b[0] - @as(f32, @floatFromInt(box.x)) >= engine.text.margin);
+        try t.expect(right - b[2] >= engine.text.margin and bottom - b[3] >= engine.text.margin);
     }
-    try t.expect(worst >= fit.margin);
+    try t.expect(worst >= engine.text.margin);
 }

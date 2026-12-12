@@ -48,18 +48,11 @@ tapped: controls.Actions = .empty,
 // `pad`: a fake pad standing in for a real one (tests: the headless game has none)
 pad: ?engine.input.Pad = null,
 quit: bool = false,
-probe_pending: bool = false,
+// the probe the next rendered frame answers (`probe`, `shot`, `golden`), null when none waits
+probe: ?Probe = null,
 // `perf <frames>`: frames left to run unpaced with scene and render, one tick each
 perf_left: u32 = 0,
 perf_on: bool = false,
-// `shot`: write the probed frame here once it arrives
-// FIXME: two hand kept (buffer, len) pairs (shot_path, golden_name) that main.zig reads and
-// clears by hand: one pending probe request, ?union { shot: path, golden: name }
-shot_path: [256]u8 = undefined,
-shot_len: usize = 0,
-// `golden`: hold the probed frame against this golden image once it arrives
-golden_name: [64]u8 = undefined,
-golden_len: usize = 0,
 stress: dev_stress.Stress = .{},
 fx: scene.Fx = .{},
 debug: @import("debug.zig").Toggle = .{},
@@ -67,6 +60,20 @@ probe_buf: [max_state]u8 = undefined,
 perf_buf: [laps.max_line]u8 = undefined,
 probe_len: usize = 0,
 last_center: ?f32 = null,
+
+// what the probed frame is for: its stats, written as a png at the path, or held against the
+// golden of that name
+pub const Probe = struct {
+    then: Then = .stats,
+    arg_buf: [256]u8 = undefined,
+    arg_len: u16 = 0,
+
+    pub const Then = enum { stats, shot, golden };
+
+    pub fn arg(self: *const Probe) []const u8 {
+        return self.arg_buf[0..self.arg_len];
+    }
+};
 
 pub fn may_tick(self: *const Control) bool {
     return !self.paused or self.steps_left > 0;
@@ -87,12 +94,12 @@ pub fn due_ticks(self: *const Control, pending: *f64, elapsed: f64, windowless: 
 
 // a step or probe command is running, its reply is pending
 pub fn busy(self: *const Control) bool {
-    return self.steps_left > 0 or self.probe_pending or self.perf_left > 0;
+    return self.steps_left > 0 or self.probe != null or self.perf_left > 0;
 }
 
 // keeps the probe result for `expect` and returns it as the reply
 pub fn probed(self: *Control, stats: anytype, gpu_ms: f32) []const u8 {
-    self.probe_pending = false;
+    self.probe = null;
     const center: f32 = stats.center;
     const dcenter = if (self.last_center) |last| center - last else 0;
     self.last_center = center;
@@ -789,7 +796,7 @@ pub const commands = [_]Command{
     },
     .{
         .name = "shot",
-        .usage = "shot <path> probe, and write the frame as a ppm image (works with the window " ++
+        .usage = "shot <path> probe, and write the frame as a png image (works with the window " ++
             "hidden: the game copies it, not the window manager)",
         .run = control_frames.cmd_shot,
     },

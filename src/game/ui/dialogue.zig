@@ -81,32 +81,6 @@ pub fn type_ticks(page: []const u8, pace: speakers.Pace) u16 {
     return total;
 }
 
-pub const Break = enum { first, space, row, page };
-pub const Rows = struct {
-    px: u16 = 0,
-    open: bool = false,
-    done: u8 = 0,
-    limit: u16 = width,
-    max_rows: u8 = rows,
-
-    pub fn place(r: *Rows, w: u16) Break {
-        if (!r.open) {
-            r.open = true;
-            r.px = w;
-            return .first;
-        }
-        if (r.px + text.space + w <= r.limit) {
-            r.px += text.space + w;
-            return .space;
-        }
-        r.px = w;
-        r.done += 1;
-        if (r.done < r.max_rows) return .row;
-        r.done = 0;
-        return .page;
-    }
-};
-
 pub fn speech(
     comptime who: []const u8,
     ink: Voice,
@@ -114,11 +88,11 @@ pub fn speech(
     comptime said: anytype,
 ) Speech {
     @setEvalBranchQuota(1_000_000);
-    text.check(who);
+    text.layout.check(who);
     if (banned(who)) |word| @compileError("\"" ++ word ++ "\" breaks the hard rule in: " ++ who);
     var out: []const []const u8 = &.{};
     for (said) |t| {
-        text.check(t);
+        text.layout.check(t);
         if (banned(t)) |word| @compileError("\"" ++ word ++ "\" breaks the hard rule in: " ++ t);
         out = out ++ wrap(t);
     }
@@ -150,12 +124,12 @@ fn wrap(comptime t: []const u8) []const []const u8 {
     comptime {
         @setEvalBranchQuota(100_000);
         var laid: []const u8 = "";
-        var r: Rows = .{};
+        var r: text.layout.Rows = .{ .limit = width, .max_rows = rows };
         var s: text.Style = .plain;
         var words = std.mem.tokenizeScalar(u8, t, ' ');
         while (words.next()) |word| {
             const before = s;
-            const w = text.word_px(word, &s);
+            const w = text.layout.word_px(word, &s);
             if (w > width) @compileError("word wider than a row in: " ++ t);
             switch (r.place(w)) {
                 .first => {},
@@ -187,7 +161,7 @@ test "wrap: rows fit the width, words stay whole and in order, pages hold three 
         var it = std.mem.splitScalar(u8, page, '\n');
         var k: usize = 0;
         while (it.next()) |row| : (k += 1) {
-            try std.testing.expect(text.line_px(row) <= width);
+            try std.testing.expect(text.layout.line_px(row) <= width);
             for (row) |ch| {
                 joined[n] = ch;
                 n += 1;

@@ -25,9 +25,10 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   engine): Platform.zig (the glfw window, keys, pad, clock), the vulkan Renderer (Renderer/, its
   shaders/; hash.zig and dither.zig there the u32 hashes and the 4x4 bayer cpu and gpu share),
   frame.zig and input.zig (what the game hands it, what the platform reports), cull.zig,
-  daylight.zig, vecmath.zig and Rng.zig, sheet/
-  (cells, strips), tiles/ (grid, band, sight), data/, audio/ (makers/: the live sound makers; the
-  per tick sound set), dev/ (captures, perf, meter, golden, exhaustive: what only checks).
+  daylight.zig, vecmath.zig and Rng.zig, particles.zig (the pool's motion over a game's
+  kinds), text.zig (pen, fit and wrap over a game's font), sheet/ (cells, strips), tiles/
+  (grid, band, sight), data/, audio/ (makers/: the live sound makers; the per tick sound set),
+  dev/ (captures, perf, meter, golden, exhaustive: what only checks).
   Never imports game code (zig rejects imports outside a module root); the math the shaders
   share with the cpu (wind, sun, normals) stays in shaders/, as a shader's module root is its
   own folder.

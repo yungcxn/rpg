@@ -50,16 +50,14 @@ facts of this sheet:
 - Sheet rows: 6-9 particle shapes (cols 0-31: 8 shapes, 2 per row, one cell per palette
   color, the pixel at 2,13 is the origin; the seed shape two-tone: its color plus
   palette.warm above; particles.shape_cell, flat normals at height 0 by the build:
-  assets/derived.txt), 41 robot, 42-43 dummy, straw, stamina pieces (copied from the
+  assets/derived.txt), 42-43 dummy, straw, stamina pieces (copied from the
   user's capsule at 0,25), weather particles, 44 font, 45 ui pieces, 46 grass decor,
   47 items, 48-49 cloak drafts, 50 small world things, 51-54 lamp, vending machine, power
   pole, car, 55 pot rock bush bits ripple, fence (cols 7-9: left end, middle, right end), 56
   ledge (the user's ring cliff with capped ends) and bridge pieces, 57-58 puddle stamp,
-  well, dish, 59-62 the old drawn house (unused since the house kit), 63 hurt poses (cols
-  0-3: down, up, right, left; 4-7 the same flashing white), swing bodies (cols 24-39),
-  65-73 and 76-93 cols 0-44, 76-83 cols 45-89 clear (the old 48 px sword overlays, moved
-  2026-12-07, also rows 35-43 cols 36-80, rows 46-54 cols 20-34 and 74-88, the old three
-  band's rows 0-8), 65-75 from col 46 plateaus; houses
+  well, dish, 65-73 and 76-93 cols 0-44, 76-83 cols 45-89 clear (the old 48 px sword
+  overlays, moved 2026-12-07, also rows 35-43 cols 36-80, rows 46-54 cols 20-34 and 74-88,
+  the old three band's rows 0-8), 65-75 from col 46 plateaus; houses
   (art.houses): 54-61 cols 62-68 b, 55-61 cols 69-78 c.
 - UI (kb/ui.txt): font b, one face a row in art.font.chars order, cols 0-69: plain 44, bold 19,
   cursive 20, dark 94, gild 95 (px font bakes them from agent/workfiles/art/ui); row 44 cols
@@ -68,8 +66,10 @@ facts of this sheet:
   pad glyphs row 84 cols 90-97, row 85 cols 90-96. Row 43 cols 17-25: the moon mist puffs (3
   stages x 3 sizes). Player wide strips (agent/workfiles/art/player/sheet.txt) up to rows
   13-16: the moon cleave at 116-163,13, its broad sweep 164-199,13 and 104,15.
-  Free to grow into: row 43 from col 26, rows 41-42 from col 11, rows 63-64 cols 8-23, rows
-  74-75 cols 0-45, and everything right of col 40 above row 65 except rows 19-20 and 44-45.
+  Free to grow into: row 43 from col 26, rows 41-42 from col 11, rows 74-75 cols 0-45, the
+  unused art cleared 2026-12-12 (rows 35-36 cols 0-4, 37-38 cols 0-23, 41 cols 0-10, 59-62
+  cols 0-4, 63-64 cols 0-39), and everything right of col 40 above row 65 except rows 19-20
+  and 44-45.
 - Skill tree (assets/menu.png rows 0-720, layout in README): never edited by hand. Change
   agent/workfiles/blender/tree_menu.py, export it (blender -b --factory-startup -P
   agent/workfiles/blender/

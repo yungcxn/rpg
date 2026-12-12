@@ -34,42 +34,24 @@ pub const Typing = struct { ticks: u32, voice: dialogue.Voice, pace: speakers.Pa
 
 pub fn text_at(out: []engine.layout.Sprite, words: []const u8, x: f32, y: f32, setting: Ink) usize {
     var n: usize = 0;
-    var style: text.Style = .plain;
-    var row: u8 = 0;
-    var word_x = x;
-    var pen: text.Pen = .{};
+    const look: text.Look = .{ .plain = setting.plain, .bold = setting.bold };
+    var walk: text.layout.Walk = .{ .chars = words, .look = look };
     var shows: u32 = 0;
     var ahead: u8 = 0;
     var glyph_count: i64 = 0;
-    for (words) |ch| {
+    while (walk.next()) |at| {
         var age: ?u32 = null;
         if (setting.typing) |typing| {
-            shows += dialogue.cost(ch, typing.pace);
+            shows += dialogue.cost(at.ch, typing.pace);
             if (shows <= typing.ticks) age = typing.ticks - shows;
-            shows += dialogue.pause(ch, typing.pace);
+            shows += dialogue.pause(at.ch, typing.pace);
         }
-        if (ch == '\n' or ch == ' ') {
-            word_x += @floatFromInt(pen.right + text.space);
-            if (ch == '\n') {
-                row += 1;
-                word_x = x;
-            }
-            pen = .{};
-            continue;
-        }
-        if (text.marker(ch)) |marker| {
-            style = text.toggle(style, marker);
-            continue;
-        }
-        const glyph_id = art_font.glyph_index(ch) orelse continue;
-        const plain_gild = style == .plain and setting.plain == .gild;
-        const width_style: text.Style = if (plain_gild) .bold else style;
-        const put = pen.put(text.width(glyph_id, width_style), style);
-        const glyph_x = word_x + @as(f32, @floatFromInt(put));
-        const row_px = @as(u32, row) * art_font.line;
+        const glyph_id = at.glyph orelse continue;
+        const glyph_x = x + @as(f32, @floatFromInt(at.x));
+        const row_px = @as(u32, at.row) * art_font.line;
         const row_y = y + @as(f32, @floatFromInt(row_px)) - @as(f32, @floatFromInt(setting.scroll));
         glyph_count += 1;
-        if (setting.scroll > 4 * @as(u32, row) + 2) continue;
+        if (setting.scroll > 4 * @as(u32, at.row) + 2) continue;
         if (setting.typing != null and age == null) {
             if (setting.typing.?.voice != .machine or ahead == static_ahead) break;
             ahead += 1;
@@ -82,7 +64,7 @@ pub fn text_at(out: []engine.layout.Sprite, words: []const u8, x: f32, y: f32, s
         var draw_y = row_y;
         var face = setting.plain;
         var draw_x = glyph_x;
-        switch (style) {
+        switch (at.style) {
             .plain => {},
             .bold => {
                 face = setting.bold;
@@ -115,11 +97,11 @@ test "text: words where the pen puts them, cursive leaning left, markers drawn a
     const c = art_font.glyph_index('c').?;
     try t.expectEqual(@as(f32, 10), buf[0].x);
     try t.expectEqual(10 + @as(f32, @floatFromInt(art_font.upright[a] + text.gap)), buf[1].x);
-    const word2 = 10 + @as(f32, @floatFromInt(text.line_px("Ab") + text.space));
+    const word2 = 10 + @as(f32, @floatFromInt(text.layout.line_px("Ab") + text.space));
     try t.expectEqual(word2 - art_font.cursive_lead, buf[2].x);
     try t.expectEqual(art_font.glyph(c, .cursive), buf[2].cell);
     try t.expectEqual(art_font.glyph(b, .plain), buf[1].cell);
-    const word3 = word2 + @as(f32, @floatFromInt(text.line_px("_cd_") + text.space));
+    const word3 = word2 + @as(f32, @floatFromInt(text.layout.line_px("_cd_") + text.space));
     try t.expectEqual(word3, buf[4].x);
 }
 
@@ -142,24 +124,23 @@ test "text: a person's letters drop in, a mob's static runs ahead, a turn scroll
 }
 
 test "fit's extent of every look matches the px these sprites draw" {
-    const fit = @import("../../ui/text/fit.zig");
     const samples = [_][]const u8{
         "Ag", "Hello, _world_ and *bold*", "Grain\nAgainst", "x _y_z", "*Feather*weight _j_",
     };
-    const looks = [_]fit.Look{ .{}, .{ .plain = .gild }, .{ .plain = .dark }, .{ .drop = true } };
+    const looks = [_]text.Look{ .{}, .{ .plain = .gild }, .{ .plain = .dark }, .{ .drop = true } };
     var buf: [64]engine.layout.Sprite = undefined;
     for (looks) |look| for (samples) |sample| {
         const setting: Ink = .{ .plain = look.plain, .bold = look.bold };
         const n = text_at(&buf, sample, 0, 0, setting);
         var want = [4]f32{ 1e9, 1e9, -1e9, -1e9 };
         for (buf[0..n]) |s| {
-            const b = fit.px_bounds(s);
+            const b = @import("../../art/base/measure.zig").px_bounds(s);
             want[0] = @min(want[0], b[0]);
             want[1] = @min(want[1], b[1]);
             want[2] = @max(want[2], b[2]);
             want[3] = @max(want[3], b[3]);
         }
-        const e = fit.extent(sample, look);
+        const e = text.layout.extent(sample, look);
         try std.testing.expectEqual(@as(i32, @intFromFloat(want[0])), e.left);
         try std.testing.expectEqual(@as(i32, @intFromFloat(want[2])), e.right);
         try std.testing.expect(e.top <= @as(i32, @intFromFloat(want[1])));

@@ -527,10 +527,18 @@
         {
           "id": "cx-sheet-unnamed",
           "title": "sheet art no src file names: rows 35, 37 (player), 41 tx 0..10, house 0,59, row 63",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "found by cx-px-shadow-cells: the old px regions; used another way, or dead art?",
-            "deleting art is the user's call: list it with a crop page, ask"
+            "all unused: no art file, view or map names them; none copies another tile",
+            "old cloak player (35, 37, 63), robot (41), old house (59): keep or delete each"
+          ]
+        },
+        {
+          "id": "cx-sheet-clear",
+          "title": "clear the unused sheet art (the user 2026-12-12: remove all): sheet, normals, elevation",
+          "state": "done",
+          "notes": [
+            "0,35 5x2; 0,37 24x2; 0,41 11x1; 0,59 5x4; 0,63 8x2; 24,63 16x2; pixel-art.txt rows"
           ]
         },
         {
@@ -555,7 +563,7 @@
         {
           "id": "cx-engine-particles",
           "title": "engine particle pool generic over kinds; game keeps kinds, cells, blade hit picks",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "~4 h (q and a 2026-12-11); goldens must not move",
             "particles/kinds.zig Kind becomes kinds.Id in the move (cx-sets)"
@@ -564,7 +572,7 @@
         {
           "id": "cx-engine-text",
           "title": "engine text layout and fit over a font type; game keeps the font blob and markup styles",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "~3 h: ui/text.zig, ui/text/fit.zig, view/ui/lettering.zig"
           ]
@@ -572,7 +580,7 @@
         {
           "id": "cx-engine-main",
           "title": "engine loop scaffold (window, frame, replay, golden, ctl wiring) out of main.zig",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "~2 h: main() is 200 lines of window, replay, golden and ctl wiring",
             "also main.zig's golden FIXMEs (ppm shots, /tmp) and control's probe request pairs",
@@ -601,7 +609,9 @@
           "id": "cx-zero",
           "title": "no FIXME left, goldens and perf baseline unchanged, kb and README match the tree",
           "state": "ready",
-          "notes": []
+          "notes": [
+            "3d-pixel.txt examples write /tmp (rules: agent/scratch); ctl.txt names /tmp/rpg-ctl.sock"
+          ]
         }
       ]
     },

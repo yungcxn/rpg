@@ -3,7 +3,6 @@
 const std = @import("std");
 const Clouds = @import("../../world/Clouds.zig");
 const Game = @import("../../Game.zig");
-const particles = @import("../../fx/particles.zig");
 const grid = @import("../../world/overworld/grid.zig");
 const engine = @import("engine");
 const game_sound = @import("../sound.zig");
@@ -59,7 +58,8 @@ fn misting(self: *const Game) bool {
 // short upwind
 pub fn mist_carry(self: *const Game) f32 {
     if (self.player.form != .vampire) return 0;
-    const blown = particles.blown(self.tick, self.player.feet_middle(), self.weather().gusts());
+    const feet = self.player.feet_middle();
+    const blown = engine.particles.blown(self.tick, feet, self.weather().gusts());
     const most = self.player.shape().dash * mist_ride_most;
     return std.math.clamp(blown * mist_ride, -most, most);
 }

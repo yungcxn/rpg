@@ -1,6 +1,6 @@
 ui: knowledge, the measurements and rules behind the ui (decisions: design/ui.txt; the code says
-the cells, windows, motion and wrap: art/font.zig, ui/text.zig, ui/text/fit.zig, ui/Bag.zig,
-view/ui/, audio/speakers.zig; proofs/Proofs/Wrap.lean)
+the cells, windows, motion and wrap: art/font.zig, ui/text.zig (the font engine/text.zig lays
+out), ui/Bag.zig, view/ui/, audio/speakers.zig; proofs/Proofs/Wrap.lean)
 
 sources: agent/reference has no ui rips (2026-12-03); snes rpg recollections (8x8 borders, 2-3
 color dialogue fonts) are memory, unverified. Font art: agent/workfiles/art/ui font_b.txt and
@@ -28,11 +28,11 @@ the font (cap 7, x-height 5, line 10, the user's verdicts in taste.txt):
 - dialogue speed 2, +6, +12 ticks (30 letters a second; common range 30-60); 3 was too slow.
 - pad glyph square in purple (pink had no contrast on sky).
 
-text fit (ui/text/fit.zig is the one routine):
-- measure in the face it draws in (gild draws bold widths: text.bold_px); place from the art's
+text fit (engine/text.zig Space is the one routine):
+- measure in the face it draws in (gild draws bold widths: text.pen_style); place from the art's
   measured inner edges (art/menu/skilltree.zig, plate.rim), never a guessed inset or a hard coded
   glyph width, so a new face rebakes every limit.
-- an overflow is a compile error (fit.require); edge = 1 px between any drawn px (shadow
+- an overflow is a compile error (Space.require); edge = 1 px between any drawn px (shadow
   included) and the box (the cards' text: view/ui/card_text.zig). Every plate screen has a
   golden; a test pins the widest line.
 - not routed yet: the skill tree menu's boxes (art/menu/skilltree.zig).

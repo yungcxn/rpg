@@ -2,8 +2,10 @@
 // comptime (rows, lines, breaking and gilding), drawn by binder.zig
 
 const std = @import("std");
-const fit = @import("../../ui/text/fit.zig");
 const cards = @import("../../cards.zig");
+const text = @import("../../ui/text.zig");
+const measure = @import("../../art/base/measure.zig");
+const engine = @import("engine");
 const art_font = @import("../../art/font.zig");
 const art_menu_cards = @import("../../art/menu/cards.zig");
 const card_rows = @import("../../art/menu/card_rows.zig");
@@ -25,20 +27,20 @@ const plate_seed = [2]u16{
     card_rows.plate_at[1] + card_in_sprite + card_rows.plate_size[1] / 2,
 };
 
-pub const about_box = fit.flat_rect(
+pub const about_box = measure.flat_rect(
     .menu,
     art_menu_cards.folio(0, 0).cell,
     folio_seed[0],
     folio_seed[1],
 );
-pub const about_space: fit.Space = .{ .w = about_box.w, .h = about_box.h };
+pub const about_space: text.layout.Space = .{ .w = about_box.w, .h = about_box.h };
 pub const about_at = [2]u16{ about_box.x + about_pad, about_box.y + 1 };
 
 pub const plates = blk: {
-    var t: std.EnumArray(cards.Id, fit.Rect) = .initUndefined();
+    var t: std.EnumArray(cards.Id, measure.Rect) = .initUndefined();
     for (std.enums.values(cards.Id)) |card| {
         const cell = art_menu_cards.face(@backingInt(card), 0, 0).cell;
-        var rect = fit.flat_rect(.menu, cell, plate_seed[0], plate_seed[1]);
+        var rect = measure.flat_rect(.menu, cell, plate_seed[0], plate_seed[1]);
         rect.x -= card_in_sprite;
         rect.y -= card_in_sprite;
         t.set(card, rect);
@@ -46,7 +48,7 @@ pub const plates = blk: {
     break :blk t;
 };
 
-pub fn name_look(gold: bool) fit.Look {
+pub fn name_look(gold: bool) text.Look {
     return .{
         .plain = if (gold) .gild else .dark,
         .line = if (gold) gold_name_line else name_line,
@@ -71,7 +73,7 @@ pub const name_lines = blk: {
         const i = cards.info(card);
         const plate = plates.get(card);
         const look = name_look(i.gold);
-        const strict: fit.Space = .{ .w = plate.w, .h = plate.h };
+        const strict: text.layout.Space = .{ .w = plate.w, .h = plate.h };
         if (break_name(i.name, i.name_break, strict, look)) |laid| {
             t.set(card, laid);
         } else {
@@ -86,8 +88,8 @@ pub const name_lines = blk: {
 fn break_name(
     comptime name: []const u8,
     comptime forced: []const u8,
-    comptime space: fit.Space,
-    comptime look: fit.Look,
+    comptime space: text.layout.Space,
+    comptime look: text.Look,
 ) ?[]const u8 {
     comptime {
         if (forced.len > 0) return if (space.fits(forced, look, .center)) forced else null;
@@ -98,7 +100,7 @@ fn break_name(
         for (name, 0..) |ch, at| {
             if (ch != '-') continue;
             const split = name[0 .. at + 1] ++ "\n" ++ name[at + 1 ..];
-            const px = fit.extent(split, look).width();
+            const px = text.layout.extent(split, look).width();
             if (space.fits(split, look, .center) and px < best_px) {
                 best = split;
                 best_px = px;
@@ -159,9 +161,9 @@ pub const about_lines = blk: {
 test "a hyphen stopgap goes once the plate holds the hyphenated name with its margin" {
     const look = name_look(false);
     const plate = plates.get(.featherweight);
-    const space: fit.Space = .{ .w = plate.w, .h = plate.h };
+    const space: text.layout.Space = .{ .w = plate.w, .h = plate.h };
     const hyphen = "Feather-\nweight";
-    const needs = fit.extent(hyphen, look).width() + 2 * fit.margin;
+    const needs = text.layout.extent(hyphen, look).width() + 2 * engine.text.margin;
     errdefer std.debug.print("featherweight with its hyphen needs a plate {d} px wide\n", .{needs});
     try std.testing.expect(!space.fits(hyphen, look, .center));
     try std.testing.expect(space.fits(cards.info(.featherweight).name_break, look, .center));

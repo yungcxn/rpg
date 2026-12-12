@@ -129,16 +129,22 @@ comptime {
     for (std.enums.values(nodes.Id)) |node| {
         const w = table.get(node);
         if (w.name.len == 0 or w.about.len == 0) @compileError(@tagName(node) ++ " has no words");
-        text.check(w.name);
-        text.check(w.about);
-        if (text.bold_px(w.name) > max_name_px) @compileError("name too wide: " ++ w.name);
-        if (text.line_px(w.about) > max_about_px) @compileError("about too wide: " ++ w.about);
+        text.layout.check(w.name);
+        text.layout.check(w.about);
+        if (text.layout.line_px_from(w.name, .bold) > max_name_px) {
+            @compileError("name too wide: " ++ w.name);
+        }
+        if (text.layout.line_px(w.about) > max_about_px) {
+            @compileError("about too wide: " ++ w.about);
+        }
         const i = nodes.info(node);
         for ([_]?nodes.Id{ i.parent, i.alt }) |link| {
             if (link) |p| {
                 const need = "Needs " ++ name_of(p) ++ " first";
-                text.check(need);
-                if (text.line_px(need) > max_about_px) @compileError("refusal too wide: " ++ need);
+                text.layout.check(need);
+                if (text.layout.line_px(need) > max_about_px) {
+                    @compileError("refusal too wide: " ++ need);
+                }
             }
         }
     }

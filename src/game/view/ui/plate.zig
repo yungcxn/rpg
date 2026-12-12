@@ -1,8 +1,8 @@
 //! plates, bands, tabs and rules: the pieces windows are built from
 const text = @import("../../ui/text.zig");
+const measure = @import("../../art/base/measure.zig");
 const motion = @import("../../ui/motion.zig");
 const lettering = @import("lettering.zig");
-const fit = @import("../../ui/text/fit.zig");
 const art_hud = @import("../../art/hud.zig");
 const engine = @import("engine");
 
@@ -11,10 +11,10 @@ pub const Rims = struct { left: u16, top: u16, right: u16, bottom: u16 };
 pub const rim: Rims = blk: {
     const P = art_hud.plate;
     const mid = engine.layout.tile_px / 2;
-    const left = fit.flat_rect(.sheet, P.middle[0][0], engine.layout.tile_px - 1, mid);
-    const right = fit.flat_rect(.sheet, P.middle[0][2], 0, mid);
-    const top = fit.flat_rect(.sheet, P.top[0], mid - 1, mid - 3);
-    const bottom = fit.flat_rect(.sheet, P.bottom[0], mid, mid);
+    const left = measure.flat_rect(.sheet, P.middle[0][0], engine.layout.tile_px - 1, mid);
+    const right = measure.flat_rect(.sheet, P.middle[0][2], 0, mid);
+    const top = measure.flat_rect(.sheet, P.top[0], mid - 1, mid - 3);
+    const bottom = measure.flat_rect(.sheet, P.bottom[0], mid, mid);
     break :blk .{
         .left = left.x,
         .top = top.y,
@@ -23,7 +23,7 @@ pub const rim: Rims = blk: {
     };
 };
 
-pub fn inner(size: motion.Size) fit.Space {
+pub fn inner(size: motion.Size) text.layout.Space {
     return .{
         .w = @intCast(size.w - rim.left - rim.right),
         .h = @intCast(size.h - rim.top - rim.bottom),
@@ -139,7 +139,7 @@ pub fn strip(out: []engine.layout.Sprite, cells: [3]u32, x: f32, y: f32, w: u16)
 }
 
 pub fn tab(out: []engine.layout.Sprite, x: f32, y: f32, label: []const u8, person: bool) usize {
-    const label_px = if (person) text.line_px(label) else text.bold_px(label);
+    const label_px = text.layout.line_px_from(label, if (person) .plain else .bold);
     const w = label_px + 2 * tab_pad;
     const cells = if (person) art_hud.plate.tab_red else art_hud.plate.tab;
     var n = strip(out, cells, x + tab_dx, y - tab_rise, w);

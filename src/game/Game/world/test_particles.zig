@@ -19,7 +19,7 @@ const particle_kinds = @import("../../fx/particles/kinds.zig");
 // the first tile of the wanted surface or thing (a test_util helper) keeps them map proof
 test "particles: a run kicks up the ground behind the feet, by what it is made of" {
     const t = std.testing;
-    const Case = struct { tile: [2]i32, kind: particle_kinds.Kind };
+    const Case = struct { tile: [2]i32, kind: particle_kinds.Id };
     for ([_]Case{
         .{ .tile = .{ 26, 30 }, .kind = .dust },
         .{ .tile = .{ 13, 11 }, .kind = .grain },
@@ -69,7 +69,10 @@ test "particles: the same inputs give the same particles (replays, golden frames
         a.step(in);
         b.step(in);
         try std.testing.expectEqual(a.parts.n, b.parts.n);
-        for (0..a.parts.n) |k| try std.testing.expectEqual(a.parts.sprite(k), b.parts.sprite(k));
+        for (0..a.parts.n) |k| {
+            const want = particles.sprite(&a.parts, k);
+            try std.testing.expectEqual(want, particles.sprite(&b.parts, k));
+        }
     }
 }
 
@@ -165,9 +168,9 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
         var cells: [art_player.sword.hit_frames]u32 = undefined;
         for (&cells, 0..) |*c, f| {
             g.parts.age[i] = @intCast(f * g.parts.life[i] / art_player.sword.hit_frames);
-            const cell: engine.layout.Cell = @bitCast(g.parts.sprite(i).cell);
+            const cell: engine.layout.Cell = @bitCast(particles.sprite(&g.parts, i).cell);
             try t.expectEqual(level == 1, cell.flip);
-            c.* = g.parts.sprite(i).cell;
+            c.* = particles.sprite(&g.parts, i).cell;
         }
         try t.expect(cells[0] != cells[1] and cells[1] != cells[2]);
     };
@@ -191,7 +194,7 @@ test "Reach's heavies ring the bell's hit at every level, its jabs hit as their 
         var i: usize = 0;
         while (g.parts.kind[i] != .blade_hit) i += 1;
         const want: art_player.sword.BladeLook = if (move == .light1) @intCast(level) else 1;
-        const shown: engine.layout.Cell = @bitCast(g.parts.sprite(i).cell);
+        const shown: engine.layout.Cell = @bitCast(particles.sprite(&g.parts, i).cell);
         const drawn: engine.layout.Cell = @bitCast(
             art_player.sword.hit(art_player.sword.reach, want, 0).cell,
         );

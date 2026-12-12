@@ -1,5 +1,5 @@
 /-
-dialogue rows (src/game/ui/dialogue.zig, src/game/ui/text.zig): a word is a list of glyphs of a
+dialogue rows (src/game/ui/dialogue.zig, src/engine/text.zig): a word is a list of glyphs of a
 variable width font in three styles, the pen of text.zig gives its px; the greedy pass puts
 words on rows of up to `cols` px with `sp` px between two words, rows go to pages of up to
 `perPage`. Vectors.lean renders cases from the model, tests/vectors.zig replays them.

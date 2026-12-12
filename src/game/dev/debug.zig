@@ -432,7 +432,8 @@ fn the_player(cv: *Canvas, game: *const Game, look: View) void {
 fn corner(cv: *Canvas, game: *const Game, layer: Layer, clock: Clock) void {
     var up: usize = 0;
     for (0..game.mobs.n) |i| up += @intFromBool(game.mobs.alive(i));
-    const gust = particles.wind_at(game.tick, ear(game), game.weather().gusts());
+    const heard = ear(game);
+    const gust = engine.wind.blow(game.tick, heard[0], heard[1], game.weather().gusts());
     var rate_buf: [24]u8 = undefined;
     const ms = clock.frame_ms orelse 0;
     const rate: []const u8 = if (clock.frame_ms == null)
@@ -456,7 +457,7 @@ fn corner(cv: *Canvas, game: *const Game, layer: Layer, clock: Clock) void {
     var e: [80]u8 = undefined;
     const costs = laps.rows(&c, &d, &e);
     for ([_][]const u8{ first, second, costs[0], costs[1], costs[2] }, 0..) |row, k| {
-        const w: f32 = @floatFromInt(text.line_px(row));
+        const w: f32 = @floatFromInt(text.layout.line_px(row));
         const y: f32 = @floatFromInt(margin + k * art_font.line);
         cv.write(row, cv.view[0] - margin - w, y);
     }
@@ -613,7 +614,7 @@ const Canvas = struct {
         const line_h: f32 = art_font.line;
         var y = @round(at[1] - cv.cam[1]) - line_h * @as(f32, @floatFromInt(rows.len));
         for (rows) |row| {
-            const w: f32 = @floatFromInt(text.line_px(row));
+            const w: f32 = @floatFromInt(text.layout.line_px(row));
             cv.write(row, @round(at[0] - cv.cam[0] - w / 2), y);
             y += line_h;
         }
@@ -621,7 +622,7 @@ const Canvas = struct {
 
     fn write(cv: *Canvas, s: []const u8, x: f32, y: f32) void {
         if (cv.out.len - cv.n < s.len) return;
-        const w: f32 = @floatFromInt(text.line_px(s));
+        const w: f32 = @floatFromInt(text.layout.line_px(s));
         if (!cv.shows(x, y, w, art_font.line)) return;
         cv.n += lettering.text_at(cv.out[cv.n..], s, x, y, .{});
     }
@@ -784,7 +785,9 @@ test "the corner lines fit the narrowest view at their longest" {
         "actors, tick 4294967295, fps 1000 999.9 ms",
         "bots 8 of 8, parts 160, wind -2.00",
     };
-    for (longest) |s| try std.testing.expect(text.line_px(s) + 2 * margin <= scene.min_view_w);
+    for (longest) |s| {
+        try std.testing.expect(text.layout.line_px(s) + 2 * margin <= scene.min_view_w);
+    }
 }
 
 test "the cost rows fit the narrowest view and use only glyphs the font has" {
@@ -796,7 +799,7 @@ test "the cost rows fit the narrowest view and use only glyphs the font has" {
     var b: [80]u8 = undefined;
     var c: [80]u8 = undefined;
     for (laps.rows(&a, &b, &c)) |s| {
-        try std.testing.expect(text.line_px(s) + 2 * margin <= scene.min_view_w);
+        try std.testing.expect(text.layout.line_px(s) + 2 * margin <= scene.min_view_w);
         for (s) |ch| try std.testing.expect(ch == ' ' or
             std.mem.indexOfScalar(u8, art_font.chars, ch) != null);
     }

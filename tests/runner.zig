@@ -119,7 +119,7 @@ pub fn run_into(
             }
             continue;
         }
-        if (control.probe_pending) {
+        if (control.probe != null) {
             std.log.err("{s}:{d}: {s} needs the live game", .{ name, line_no, line });
             return error.LiveOnlyCommand;
         }

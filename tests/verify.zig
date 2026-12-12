@@ -152,8 +152,8 @@ test "a mob pushed into a wall is caught" {
     try std.testing.expectError(error.FeetInSolid, mobs(&g));
 }
 
-// FIXME: this and the flat_rect test below check items.zig and ui/text/fit.zig, not the invariants
-// this file holds: each beside the code it tests (items.zig already tests add and take)
+// FIXME: this and the flat_rect test below check items.zig and art/base/measure.zig, not the
+// invariants this file holds: each beside the code it tests (items.zig already tests add and take)
 test "bag ops: add all or nothing, take one, stacks whole, a quickslot only while owned" {
     const consumables = [_]sim.items.Id{ .apple, .soda, .scare_em, .slowheal, .ragebait };
     for (0..8) |seed| {

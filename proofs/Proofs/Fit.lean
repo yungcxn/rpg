@@ -1,5 +1,5 @@
 /-!
-text placement (src/game/ui/text/fit.zig Space.x_at, y_at, across, Stack): a text's drawn px are an
+text placement (src/engine/text.zig Space.x_at, y_at, across, Stack): a text's drawn px are an
 extent (left, right, top, bottom, right and bottom exclusive) read from the font; the box is
 `w` wide and `h` high with a margin of `edge` px; every theorem holds for any box, margin and
 extent. Integer model: zig's i32 never wraps on the px sizes of a box (tests/vectors.zig

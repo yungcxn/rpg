@@ -1,21 +1,22 @@
 //! checks the offscreen frame equals the window's frame, pixel for pixel
 
-// FIXME: parse_ppm is the second ppm reader (px/shot.zig ppm_crop): src/game/main.zig FIXME,
-// shots as png, drops both
 // runs tests/ctl/same_frame.txt once in a window (ctl --float, on the real gpu) and once
-// offscreen at the size the window really got, compares both ppm files, exit 1 on a
-// difference. Needs a display: run it by hand after render path changes, not in the gate.
+// offscreen at the size the window really got, compares both png shots, exit 1 on a
+// difference. One encoder writes both, so equal pixels are equal bytes (px diff shows where
+// two differ). Needs a display: run it by hand after render path changes, not in the gate.
 // usage: zig run agent/tools/same_frame.zig -- [--driver <icd json>]
 //   --driver: both runs on that vulkan driver (VK_DRIVER_FILES), e.g. lavapipe
 const std = @import("std");
 
 const script = "@tests/ctl/same_frame.txt";
-const shot_path = ".zig-cache/same_frame.ppm";
-const window_copy = ".zig-cache/same_frame_window.ppm";
-const offscreen_copy = ".zig-cache/same_frame_offscreen.ppm";
+const shot_path = ".zig-cache/same_frame.png";
+const window_copy = ".zig-cache/same_frame_window.png";
+const offscreen_copy = ".zig-cache/same_frame_offscreen.png";
 const ctl = [_][]const u8{ "zig", "run", "agent/tools/ctl.zig", "--", "--launch" };
 
-const Ppm = struct { w: u32, h: u32, pixels: []const u8 };
+const Shot = struct { w: u32, h: u32, bytes: []const u8 };
+// a png's signature, then its IHDR chunk's length and name: width and height follow
+const size_at = 16;
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
@@ -33,18 +34,20 @@ pub fn main(init: std.process.Init) !void {
 
     try run_ctl(io, arena, &env, &.{"--float"});
     try std.Io.Dir.cwd().rename(shot_path, std.Io.Dir.cwd(), window_copy, io);
-    const window = try read_ppm(io, arena, window_copy);
+    const window = try read_shot(io, arena, window_copy);
 
     const size = try std.fmt.allocPrint(arena, "{d}x{d}", .{ window.w, window.h });
     try run_ctl(io, arena, &env, &.{ "--offscreen", "--size", size });
     try std.Io.Dir.cwd().rename(shot_path, std.Io.Dir.cwd(), offscreen_copy, io);
-    const offscreen = try read_ppm(io, arena, offscreen_copy);
+    const offscreen = try read_shot(io, arena, offscreen_copy);
 
-    const differing = differing_pixels(window, offscreen);
-    try out.print("same_frame: window {d}x{d} offscreen {d}x{d} differing pixels {?d}\n", .{
-        window.w, window.h, offscreen.w, offscreen.h, differing,
+    const same = std.mem.eql(u8, window.bytes, offscreen.bytes);
+    const verdict = if (same) "same pixels" else "differ (px diff " ++ window_copy ++ " " ++
+        offscreen_copy ++ ")";
+    try out.print("same_frame: window {d}x{d} offscreen {d}x{d} {s}\n", .{
+        window.w, window.h, offscreen.w, offscreen.h, verdict,
     });
-    if (differing != 0) std.process.exit(1);
+    if (!same) std.process.exit(1);
 }
 
 fn run_ctl(
@@ -64,42 +67,23 @@ fn run_ctl(
     }
 }
 
-fn read_ppm(io: std.Io, arena: std.mem.Allocator, path: []const u8) !Ppm {
-    const bytes = try std.Io.Dir.cwd().readFileAlloc(io, path, arena, .unlimited);
-    return parse_ppm(bytes);
+fn read_shot(io: std.Io, arena: std.mem.Allocator, path: []const u8) !Shot {
+    return parse_shot(try std.Io.Dir.cwd().readFileAlloc(io, path, arena, .unlimited));
 }
 
-fn parse_ppm(bytes: []const u8) !Ppm {
-    var lines = std.mem.splitScalar(u8, bytes, '\n');
-    if (!std.mem.eql(u8, lines.next() orelse return error.BadPpm, "P6")) return error.BadPpm;
-    var size = std.mem.tokenizeScalar(u8, lines.next() orelse return error.BadPpm, ' ');
-    const w = try std.fmt.parseInt(u32, size.next() orelse return error.BadPpm, 10);
-    const h = try std.fmt.parseInt(u32, size.next() orelse return error.BadPpm, 10);
-    _ = lines.next() orelse return error.BadPpm;
-    const rest = lines.rest();
-    if (rest.len != @as(usize, w) * h * 3) return error.BadPpm;
-    return .{ .w = w, .h = h, .pixels = rest };
+fn parse_shot(bytes: []const u8) !Shot {
+    const signature = "\x89PNG\r\n\x1a\n";
+    if (bytes.len < size_at + 8 or !std.mem.startsWith(u8, bytes, signature)) return error.NotPng;
+    const w = std.mem.readInt(u32, bytes[size_at..][0..4], .big);
+    const h = std.mem.readInt(u32, bytes[size_at + 4 ..][0..4], .big);
+    return .{ .w = w, .h = h, .bytes = bytes };
 }
 
-// null when the sizes differ
-fn differing_pixels(a: Ppm, b: Ppm) ?u32 {
-    if (a.w != b.w or a.h != b.h) return null;
-    var count: u32 = 0;
-    var i: usize = 0;
-    while (i < a.pixels.len) : (i += 3) {
-        if (!std.mem.eql(u8, a.pixels[i..][0..3], b.pixels[i..][0..3])) count += 1;
-    }
-    return count;
-}
-
-test "ppm parse and compare" {
+test "a shot's size from its png header" {
     const t = std.testing;
-    const a = try parse_ppm("P6\n2 1\n255\n\x01\x02\x03\x04\x05\x06");
-    const same = try parse_ppm("P6\n2 1\n255\n\x01\x02\x03\x04\x05\x06");
-    const other = try parse_ppm("P6\n2 1\n255\n\x01\x02\x03\x04\x05\x07");
-    const wider = try parse_ppm("P6\n1 2\n255\n\x01\x02\x03\x04\x05\x06");
-    try t.expectEqual(@as(?u32, 0), differing_pixels(a, same));
-    try t.expectEqual(@as(?u32, 1), differing_pixels(a, other));
-    try t.expectEqual(@as(?u32, null), differing_pixels(a, wider));
-    try t.expectError(error.BadPpm, parse_ppm("P6\n2 1\n255\n\x01"));
+    const head = "\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR\x00\x00\x05\x00\x00\x00\x02\xd0";
+    const shot = try parse_shot(head);
+    try t.expectEqual(@as(u32, 1280), shot.w);
+    try t.expectEqual(@as(u32, 720), shot.h);
+    try t.expectError(error.NotPng, parse_shot("P6\n2 1\n255\n\x01\x02\x03\x04\x05\x06"));
 }

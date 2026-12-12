@@ -8,7 +8,6 @@ const Game = @import("../../Game.zig");
 const View = @import("../../View.zig");
 const dialogue = @import("../../ui/dialogue.zig");
 const text = @import("../../ui/text.zig");
-const fit = @import("../../ui/text/fit.zig");
 const motion = @import("../../ui/motion.zig");
 const Bag = @import("../../ui/Bag.zig");
 const Inventory = @import("../../player/Inventory.zig");
@@ -65,7 +64,7 @@ pub const Line = struct { name: []const u8, about: []const u8 = "" };
 pub const item_lines = blk: {
     @setEvalBranchQuota(1_000_000);
     var out: std.enums.EnumArray(items.Id, Line) = undefined;
-    const space: fit.Space = .{ .w = Bag.line_w, .edge = 0 };
+    const space: text.layout.Space = .{ .w = Bag.line_w, .edge = 0 };
     for (std.enums.values(items.Id)) |it| {
         const i = catalog.table.get(it);
         out.set(it, .{ .name = i.name, .about = space.wrap(i.about, .{}, null, bag_about_rows) });
@@ -92,7 +91,7 @@ pub const menu_label_w = blk: {
     @setEvalBranchQuota(100_000);
     var w: u16 = 0;
     for (controls.menu_groups) |g| for (g.entries) |e| {
-        w = @max(w, text.line_px(e.label));
+        w = @max(w, text.layout.line_px(e.label));
     };
 
     break :blk w + 5;
@@ -380,7 +379,7 @@ comptime {
     const talk_at = plate.in_inner(plate.inset, talk_text_dy);
     const speeches = dialogue.signs.values ++
         [_]dialogue.Speech{ dialogue.princess, dialogue.vending_empty };
-    const talk_look: fit.Look = .{ .drop = true };
+    const talk_look: text.Look = .{ .drop = true };
     for (speeches) |speech| for (speech.pages) |page| {
         talk_space.require_at(talk_at[0], talk_at[1], page, talk_look, "talk page");
     };
@@ -388,8 +387,8 @@ comptime {
     const tab_face_h = art_hud.plate.tab_h - 5;
     const labels = [_][]const u8{ "Bag", "Controls" };
     for (labels ++ tab_names(speeches)) |label| {
-        const face_w = text.bold_px(label) + 2 * plate.tab_pad - 4;
-        const face: fit.Space = .{ .w = face_w, .h = tab_face_h, .edge = 0 };
+        const face_w = text.layout.line_px_from(label, .bold) + 2 * plate.tab_pad - 4;
+        const face: text.layout.Space = .{ .w = face_w, .h = tab_face_h, .edge = 0 };
         face.require_at(plate.tab_pad - 2, 0, label, .{ .plain = .gild }, "tab label");
         if (plate.tab_dx + face_w + 4 > talk_w) {
             @compileError("a tab wider than its window: " ++ label);
@@ -398,11 +397,13 @@ comptime {
 
     const bag_space = plate.inner(bag_size);
     const bag_pen = plate.in_inner(plate.inset, plate.inset);
-    const gild: fit.Look = .{ .plain = .gild };
+    const gild: text.Look = .{ .plain = .gild };
     bag_space.require_at(bag_pen[0], bag_pen[1], bag_hands_heads[0], gild, "bag hands head");
-    const right_head_x = bag_pen[0] + Bag.inner_w - text.bold_px(bag_hands_heads[1]);
+    const right_head_px = text.layout.line_px_from(bag_hands_heads[1], .bold);
+    const right_head_x = bag_pen[0] + Bag.inner_w - right_head_px;
     bag_space.require_at(right_head_x, bag_pen[1], bag_hands_heads[1], gild, "bag hands head");
-    if (text.bold_px(bag_hands_heads[0]) + 4 > Bag.right_x) @compileError("hands heads meet");
+    const left_head_px = text.layout.line_px_from(bag_hands_heads[0], .bold);
+    if (left_head_px + 4 > Bag.right_x) @compileError("hands heads meet");
     const line_x = bag_pen[0] + Bag.line_x;
     const line_y = bag_pen[1] + Bag.grid_y + 2;
     var lines: []const Line = &.{};
@@ -417,7 +418,7 @@ comptime {
             bag_space.require_at(line_x, where_y, where, .{}, "item where");
         }
     }
-    const slot_space: fit.Space = .{ .w = Bag.slot_px, .h = Bag.slot_px };
+    const slot_space: text.layout.Space = .{ .w = Bag.slot_px, .h = Bag.slot_px };
     for ("23456789") |digit| slot_space.require_at(count_dx, count_dy, &.{digit}, .{}, "count");
 
     const menu_space = plate.inner(menu_size);
@@ -438,7 +439,7 @@ comptime {
         for (controls.menu_footer) |e| {
             x += keycaps.caps_px(e, .menu, glyphs) + footer_label_gap;
             menu_space.require_at(x, y, e.label, .{}, "menu footer");
-            x += text.line_px(e.label) + footer_item_gap;
+            x += text.layout.line_px(e.label) + footer_item_gap;
         }
     }
 }

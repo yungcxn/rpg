@@ -58,8 +58,8 @@ pub const Spec = struct {
     bounce: bool = false,
     launch: ?recipes.Id = null,
     hit: ?recipes.Id = null,
-    trail: particle_kinds.Kind,
-    shards: particle_kinds.Kind,
+    trail: particle_kinds.Id,
+    shards: particle_kinds.Id,
     glow_z: f32,
 };
 

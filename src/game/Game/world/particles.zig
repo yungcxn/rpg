@@ -38,7 +38,7 @@ pub const cable_end = @Vector(2, f32){ 5, 4 };
 
 pub fn burst_off(
     self: *Game,
-    kind: particle_kinds.Kind,
+    kind: particle_kinds.Id,
     at: @Vector(2, f32),
     foot: f32,
     n: usize,
@@ -49,7 +49,7 @@ pub fn burst_off(
 
 pub fn spray_off(
     self: *Game,
-    kind: particle_kinds.Kind,
+    kind: particle_kinds.Id,
     at: @Vector(2, f32),
     foot: f32,
     from: @Vector(2, f32),
@@ -100,7 +100,7 @@ pub fn blade_hit(self: *Game, at: @Vector(2, f32), foot: f32, from: @Vector(2, f
     // the bell is what makes its target annoying
     const bell = w == .reach and (self.player.move == .heavy or self.player.move == .heavy2);
     const shown = if (bell) bell_look else look;
-    p.blade_hit(ground, z, weapon, shown, self.player.dir == .left);
+    particles.blade_hit(p, ground, z, weapon, shown, self.player.dir == .left);
     const away = c.dir + std.math.pi;
     for (hit_sprays.get(w)[@min(look, 2)]) |b| {
         const toward = if (b.up) std.math.pi / 2.0 else away;
@@ -110,7 +110,7 @@ pub fn blade_hit(self: *Game, at: @Vector(2, f32), foot: f32, from: @Vector(2, f
 
 /// a spray of bits a blade look throws on a hit; up: straight down the screen, not away
 const Spray = struct {
-    kind: particle_kinds.Kind,
+    kind: particle_kinds.Id,
     n: usize,
     spread: f32,
     speed: f32,
@@ -118,7 +118,7 @@ const Spray = struct {
     up: bool = false,
 };
 
-fn spray(kind: particle_kinds.Kind, n: usize, spread: f32, speed: f32, lift: f32) Spray {
+fn spray(kind: particle_kinds.Id, n: usize, spread: f32, speed: f32, lift: f32) Spray {
     return .{ .kind = kind, .n = n, .spread = spread, .speed = speed, .lift = lift };
 }
 
@@ -294,7 +294,7 @@ pub fn spawn_embers(self: *Game) void {
 // share of the body's height in `z`; charge bursts instead
 const StatusParts = struct {
     status: fight_status.Kind,
-    part: particle_kinds.Kind,
+    part: particle_kinds.Id,
     every: u32,
     phase: u32,
     inset: f32 = 0,

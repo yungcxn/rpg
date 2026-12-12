@@ -210,7 +210,7 @@ test "the wind's beds follow the one wind: the whistle only in strong gusts, mor
     try t.expect(whistles[0] > 0 and whistles[1] > 4 * whistles[0]);
 }
 
-fn crown_leaves(kinds: []const particle_kinds.Kind) u32 {
+fn crown_leaves(kinds: []const particle_kinds.Id) u32 {
     var n: u32 = 0;
     for (kinds) |k| n += @intFromBool(switch (k) {
         .leaf_lime, .leaf_sand, .leaf_orange, .leaf_rust => true,

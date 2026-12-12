@@ -1,0 +1,425 @@
+//! a fixed pool of short lived particles in fixed point, generic over a game's kinds: motion only
+
+const std = @import("std");
+const Rng = @import("Rng.zig");
+const wind = @import("Renderer/shaders/wind.zig");
+
+// fixed point state, packed to what it must hold: ground x, y and the height in 1/32 px
+// (u16 holds a 2048 x 2048 px map), speeds in 1/256 px a tick (i16, up to 128 px)
+pub const pos_one = 32;
+pub const vel_one = 256;
+const vel_per_pos = vel_one / pos_one;
+
+// what the wind blows light things at, px a tick per unit of the wind: a calm day's breeze
+// drifts them slowly west, a gust sweeps them along
+const wind_px = 0.5;
+const min_bounce = 0.4;
+// a leaf's swing: 1/256 turn a tick (a swing in 64 ticks), and how far its sinking speeds
+// up through the middle and turns to a rise at the ends (a share of `fall`)
+const swing_step = 4;
+const swing_lift = 1.2;
+// a turn is 256 steps; a quarter of it offsets sine to cosine
+const turn_steps = 256;
+// the sine table's amplitude
+const sine_scale = 256;
+const quarter_turn = 64;
+// shares (drag, bounce, grip, wind, lift) are fixed point with 8 fractional bits
+const share_bits = 8;
+const share_one = 1 << share_bits;
+// each leaf sinks at 7/8 to 9/8 of its kind's pace: a base plus the pick's top six bits / 4
+const pace_base = 224;
+const pace_pick_shift = 2;
+// ground motion is squashed in y like the view
+const view_squash = 0.6;
+// a spray's picks are a third either side of what was asked
+const spray_low = 0.67;
+const spray_high = 1.33;
+const range_steps = 1024;
+// a landed drop's flecks: sideways and up, px a tick
+const fleck_speed = 0.3;
+const fleck_up = 0.6;
+const seed_salt = 0x5eed;
+const rand_salt = 0x2545;
+
+// the speed the wind (`wind.blow`: what the grass and crowns sway in) blows light things at
+// a world spot at the weather's strength, px a tick (+ right)
+pub fn blown(tick: u32, at: [2]f32, strength: f32) f32 {
+    return wind.blow(tick, at[0], at[1], strength) * wind_px;
+}
+
+// where a leaf is in its swing, a 1/256 turn: 0 the middle going right, 64 the right end
+pub fn swing(age: u8, vary: u8) u8 {
+    return vary +% age *% swing_step;
+}
+
+// sin of a 1/256 turn, times `sine_scale`
+const sine = blk: {
+    var table: [turn_steps]i32 = undefined;
+    for (&table, 0..) |*entry, i| {
+        const a = @as(f64, @floatFromInt(i)) * std.math.tau / turn_steps;
+        entry.* = @intFromFloat(@round(@sin(a) * sine_scale));
+    }
+    break :blk table;
+};
+
+fn to_pos(v: f32) u16 {
+    return @intFromFloat(std.math.clamp(@round(v * pos_one), 0, std.math.maxInt(u16)));
+}
+
+fn to_vel(v: f32) i16 {
+    const limit: f32 = std.math.maxInt(i16);
+    return @intFromFloat(std.math.clamp(@round(v * vel_one), -limit, limit));
+}
+
+fn moved(pos: u16, speed: i32) u16 {
+    const target = @as(i32, pos) + @divTrunc(speed, vel_per_pos);
+    return @intCast(std.math.clamp(target, 0, std.math.maxInt(u16)));
+}
+
+// `specs` is an EnumArray over Id whose specs hold, per kind: life [2]u8 (ticks, both ends
+// in), gravity (z speed lost a tick), drag (speed kept a tick), bounce (the share of a fall
+// faster than `min_bounce` it bounces back up with), grip (the ground speed kept landing),
+// splash ?Id (it dies landing into two of those), wind (the share of the gap to the wind's
+// speed it takes up a tick in the air), flutter and fall (a falling leaf swinging that many
+// px side to side as it sinks `fall` px a tick, fastest through the swing's middle, rising a
+// little at its ends)
+pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
+    // per kind motion in fixed point, from the specs at compile time
+    const Motion = struct {
+        gravity: i32,
+        drag: i32,
+        bounce: i32,
+        grip: i32,
+        splash: ?Id,
+        wind: i32,
+        flutter: i32,
+        fall: i32,
+    };
+    const motion = comptime blk: {
+        var table: std.enums.EnumArray(Id, Motion) = undefined;
+        const swing_rad = std.math.tau * swing_step / @as(f64, turn_steps);
+        for (std.enums.values(Id)) |kind| {
+            const spec = specs.get(kind);
+            table.set(kind, .{
+                .gravity = @round(spec.gravity * vel_one),
+                .drag = @round(spec.drag * share_one),
+                .bounce = @round(spec.bounce * share_one),
+                .grip = @round(spec.grip * share_one),
+                .splash = spec.splash,
+                .wind = @round(spec.wind * share_one),
+                .flutter = @round(spec.flutter * swing_rad * vel_one),
+                .fall = @round(spec.fall * vel_one),
+            });
+        }
+        break :blk table;
+    };
+    const min_bounce_q: i32 = @round(min_bounce * vel_one);
+    const swing_lift_q: i32 = @round(swing_lift * share_one);
+
+    // a compact struct of arrays: 16 bytes a particle
+    return struct {
+        const Self = @This();
+
+        x: [max]u16 = undefined,
+        y: [max]u16 = undefined,
+        z: [max]u16 = undefined,
+        vx: [max]i16 = undefined,
+        vy: [max]i16 = undefined,
+        vz: [max]i16 = undefined,
+        age: [max]u8 = undefined,
+        life: [max]u8 = undefined,
+        kind: [max]Id = undefined,
+        // a per particle pick: its swing phase and pace; the game reads the rest of its bits
+        vary: [max]u8 = undefined,
+        n: u8 = 0,
+        rng: u32 = 0,
+        // the tick being stepped and the weather's wind strength for `blown`
+        tick: u32 = 0,
+        gusts: f32 = 1,
+
+        pub fn seed(self: *Self, tick: u32) void {
+            self.rng = Rng.mix(tick, seed_salt);
+            self.tick = tick;
+        }
+
+        fn wind_speed(self: *const Self, i: usize) i32 {
+            return to_vel(blown(self.tick, self.ground(i), self.gusts));
+        }
+
+        pub fn rand(self: *Self) u32 {
+            self.rng = Rng.mix(self.rng, rand_salt);
+            return self.rng;
+        }
+
+        // a pick in lo..hi
+        pub fn range(self: *Self, lo: f32, hi: f32) f32 {
+            const pick: f32 = @floatFromInt(self.rand() % range_steps);
+            return lo + (hi - lo) * pick / (range_steps - 1);
+        }
+
+        // true about once in `n` calls
+        pub fn chance(self: *Self, n: u32) bool {
+            return self.rand() % n == 0;
+        }
+
+        // one particle at ground point `at`, `z` px up, speed `vel` (x, y, up) px a tick; a
+        // full pool drops it
+        pub fn emit(self: *Self, kind: Id, at: [2]f32, z: f32, vel: [3]f32) void {
+            if (self.n == max) return;
+            const spec = specs.get(kind);
+            const i = self.n;
+            self.x[i] = to_pos(at[0]);
+            self.y[i] = to_pos(at[1]);
+            self.z[i] = to_pos(z);
+            self.vx[i] = to_vel(vel[0]);
+            self.vy[i] = to_vel(vel[1]);
+            self.vz[i] = to_vel(vel[2]);
+            self.age[i] = 0;
+            const life_span = spec.life[1] - spec.life[0] + 1;
+            self.life[i] = spec.life[0] + @as(u8, @intCast(self.rand() % life_span));
+            self.kind[i] = kind;
+            self.vary[i] = @truncate(self.rand());
+            self.n += 1;
+        }
+
+        // `n` particles from `at`, `z` up, flying along `dir` (radians, 0 = right, y down)
+        // within `spread` either side, `speed` px per tick on the ground and `up` px per tick
+        // up, each ± a third; the ground motion is squashed in y like the view
+        pub fn spray(
+            self: *Self,
+            kind: Id,
+            at: [2]f32,
+            z: f32,
+            n: usize,
+            dir: f32,
+            spread: f32,
+            speed: f32,
+            up: f32,
+        ) void {
+            for (0..n) |_| {
+                const angle = dir + self.range(-spread, spread);
+                const along = speed * self.range(spray_low, spray_high);
+                const vz = up * self.range(spray_low, spray_high);
+                const ground_vel = [2]f32{ @cos(angle) * along, @sin(angle) * along * view_squash };
+                self.emit(kind, at, z, .{ ground_vel[0], ground_vel[1], vz });
+            }
+        }
+
+        // all around `at`
+        pub fn burst(
+            self: *Self,
+            kind: Id,
+            at: [2]f32,
+            z: f32,
+            n: usize,
+            speed: f32,
+            up: f32,
+        ) void {
+            self.spray(kind, at, z, n, 0, std.math.pi, speed, up);
+        }
+
+        pub fn count(self: *const Self, kind: Id) usize {
+            var c: usize = 0;
+            for (self.kind[0..self.n]) |k| c += @intFromBool(k == kind);
+            return c;
+        }
+
+        // particle i's ground point and height, px
+        pub fn ground(self: *const Self, i: usize) [2]f32 {
+            const x: f32 = @floatFromInt(self.x[i]);
+            const y: f32 = @floatFromInt(self.y[i]);
+            return .{ x / pos_one, y / pos_one };
+        }
+
+        pub fn height(self: *const Self, i: usize) f32 {
+            const z: f32 = @floatFromInt(self.z[i]);
+            return z / pos_one;
+        }
+
+        // one tick in integers (the wind aside): move, ride the wind, swing, fall, bounce,
+        // age; the dead leave (the rest keep their order), drops that landed burst into flecks
+        pub fn step(self: *Self) void {
+            var landed: [max][2]u16 = undefined;
+            var landed_kind: [max]Id = undefined;
+            var n_landed: usize = 0;
+            var keep: u8 = 0;
+
+            for (0..self.n) |i| {
+                const moves = motion.get(self.kind[i]);
+                const airborne = self.z[i] > 0;
+
+                var vx = @as(i32, self.vx[i]) * moves.drag >> share_bits;
+                var vy = @as(i32, self.vy[i]) * moves.drag >> share_bits;
+                var vz = (@as(i32, self.vz[i]) * moves.drag >> share_bits) - moves.gravity;
+
+                if (moves.wind > 0 and airborne) {
+                    vx += (self.wind_speed(i) - vx) * moves.wind >> share_bits;
+                }
+
+                var sideways: i32 = 0;
+                if (moves.flutter > 0 and airborne) {
+                    const phase = swing(self.age[i], self.vary[i]);
+                    sideways = @divTrunc(moves.flutter * sine[phase +% quarter_turn], sine_scale);
+                    // each leaf its own pace, 7/8 to 9/8 of the kind's
+                    const pace = pace_base + @as(i32, self.vary[i] >> pace_pick_shift);
+                    const fall = moves.fall * pace >> share_bits;
+                    const lift = swing_lift_q * sine[phase *% 2 +% quarter_turn] >> share_bits;
+                    vz = -(fall * (share_one + lift) >> share_bits);
+                }
+
+                self.x[i] = moved(self.x[i], vx + sideways);
+                self.y[i] = moved(self.y[i], vy);
+                const z = @as(i32, self.z[i]) + @divTrunc(vz, vel_per_pos);
+                self.age[i] += 1;
+                var alive = self.age[i] < self.life[i];
+
+                if (z <= 0 and (moves.gravity > 0 or moves.flutter > 0)) {
+                    if (moves.splash) |splash_kind| {
+                        landed[n_landed] = .{ self.x[i], self.y[i] };
+                        landed_kind[n_landed] = splash_kind;
+                        n_landed += 1;
+                        alive = false;
+                    }
+                    const bounces = moves.bounce > 0 and vz < -min_bounce_q;
+                    vx = vx * moves.grip >> share_bits;
+                    vy = vy * moves.grip >> share_bits;
+                    vz = if (bounces) -vz * moves.bounce >> share_bits else 0;
+                }
+
+                self.z[i] = @intCast(std.math.clamp(z, 0, std.math.maxInt(u16)));
+                self.vx[i] = @intCast(vx);
+                self.vy[i] = @intCast(vy);
+                const vz_max = std.math.maxInt(i16);
+                self.vz[i] = @intCast(std.math.clamp(vz, -vz_max, vz_max));
+
+                if (!alive) continue;
+                self.move(keep, i);
+                keep += 1;
+            }
+            self.n = keep;
+
+            for (landed[0..n_landed], landed_kind[0..n_landed]) |pos, kind| {
+                const ground_px = [2]f32{ @floatFromInt(pos[0]), @floatFromInt(pos[1]) };
+                const spot = [2]f32{ ground_px[0] / pos_one, ground_px[1] / pos_one };
+                self.emit(kind, spot, 0, .{ -fleck_speed, 0, fleck_up });
+                self.emit(kind, spot, 0, .{ fleck_speed, 0, fleck_up });
+            }
+        }
+
+        fn move(self: *Self, to: usize, from: usize) void {
+            if (to == from) return;
+            inline for (.{ "x", "y", "z", "vx", "vy", "vz", "age", "life", "kind", "vary" }) |f| {
+                @field(self, f)[to] = @field(self, f)[from];
+            }
+        }
+    };
+}
+
+const TestId = enum { spark, drop, fleck, ember, mote, speck };
+const TestSpec = struct {
+    life: [2]u8,
+    gravity: f32 = 0.16,
+    drag: f32 = 1,
+    bounce: f32 = 0,
+    grip: f32 = 0.5,
+    splash: ?TestId = null,
+    wind: f32 = 0,
+    flutter: f32 = 0,
+    fall: f32 = 0,
+};
+const test_specs = std.enums.EnumArray(TestId, TestSpec).init(.{
+    .spark = .{ .life = .{ 14, 22 }, .gravity = 0.12, .drag = 0.96, .bounce = 0.45, .grip = 0.6 },
+    .drop = .{ .life = .{ 12, 18 }, .gravity = 0.18, .grip = 0, .splash = .fleck },
+    .fleck = .{ .life = .{ 5, 8 }, .grip = 0 },
+    .ember = .{ .life = .{ 80, 110 }, .gravity = -0.012, .drag = 0.96, .wind = 0.015 },
+    .mote = .{ .life = .{ 160, 230 }, .gravity = 0 },
+    .speck = .{ .life = .{ 150, 230 }, .gravity = 0, .wind = 0.06 },
+});
+const test_max = 160;
+const TestPool = Pool(TestId, test_specs, test_max);
+
+test "the pool: no more than max, same seed same particles, the dead leave in order" {
+    const t = std.testing;
+    var a: TestPool = .{};
+    var b: TestPool = .{};
+    a.seed(77);
+    b.seed(77);
+    a.burst(.spark, .{ 100, 100 }, 4, 200, 1.5, 1);
+    b.burst(.spark, .{ 100, 100 }, 4, 200, 1.5, 1);
+    try t.expectEqual(@as(usize, test_max), a.n);
+    for (0..40) |_| {
+        a.step();
+        b.step();
+        try t.expectEqual(a.n, b.n);
+        for (0..a.n) |i| try t.expectEqual(a.ground(i), b.ground(i));
+    }
+    try t.expectEqual(@as(usize, 0), a.n);
+    // another seed, other picks
+    var c: TestPool = .{};
+    c.seed(78);
+    c.burst(.spark, .{ 100, 100 }, 4, 4, 1.5, 1);
+    a.seed(77);
+    a.burst(.spark, .{ 100, 100 }, 4, 4, 1.5, 1);
+    try t.expect(a.vx[0] != c.vx[0] or a.vy[0] != c.vy[0]);
+    // short lives leave first, the rest keep their order
+    var p: TestPool = .{};
+    p.emit(.fleck, .{ 0, 0 }, 9, .{ 0, 0, 0 });
+    p.emit(.mote, .{ 1, 0 }, 9, .{ 0, 0, 0 });
+    p.emit(.fleck, .{ 2, 0 }, 9, .{ 0, 0, 0 });
+    p.emit(.ember, .{ 3, 0 }, 9, .{ 0, 0, 0 });
+    for (0..10) |_| p.step();
+    try t.expectEqual(@as(usize, 2), p.n);
+    try t.expectEqual(TestId.mote, p.kind[0]);
+    try t.expectEqual(TestId.ember, p.kind[1]);
+    // the packed pool: 16 bytes a particle
+    try t.expectEqual(16, (@sizeOf(TestPool) - 16) / test_max);
+}
+
+test "light things ride the one wind: west on the breeze, faster in a gust" {
+    const t = std.testing;
+    var slow: usize = 0;
+    var swept: usize = 0;
+    var tick: u32 = 0;
+    while (tick < 3600) : (tick += 7) {
+        var p: TestPool = .{};
+        p.seed(tick);
+        const at = [2]f32{ 300 + @as(f32, @floatFromInt(tick % 400)), 200 };
+        p.emit(.speck, at, 10, .{ 0, 0, 0 });
+        p.step();
+        const want = blown(tick, p.ground(0), 1);
+        try t.expect(want < 0);
+        if (want < -0.1) try t.expect(p.vx[0] < 0);
+        slow += @intFromBool(want > -0.2);
+        swept += @intFromBool(want < -0.35);
+    }
+    // mostly a slow drift, now and then swept along by a gust
+    try t.expect(slow > swept * 3 and swept > 0);
+    // a windy spell blows harder
+    try t.expect(@abs(blown(100, .{ 300, 200 }, 2)) > @abs(blown(100, .{ 300, 200 }, 1)));
+}
+
+test "particles fall, bounce smaller, settle; drops burst into flecks; embers rise" {
+    const t = std.testing;
+    var p: TestPool = .{};
+    p.seed(1);
+    p.emit(.spark, .{ 0, 0 }, 10, .{ 0, 0, 0 });
+    p.life[0] = 200;
+    var bounced = false;
+    var peak_after: f32 = 0;
+    for (0..40) |_| {
+        const before = p.vz[0];
+        p.step();
+        if (before < 0 and p.vz[0] > 0) bounced = true;
+        if (bounced) peak_after = @max(peak_after, p.height(0));
+    }
+    try t.expect(bounced and peak_after > 0 and peak_after < 10);
+    var d: TestPool = .{};
+    d.emit(.drop, .{ 5, 5 }, 2, .{ 0, 0, 0 });
+    for (0..6) |_| d.step();
+    try t.expectEqual(@as(usize, 2), d.count(.fleck));
+    try t.expectEqual(@as(usize, 0), d.count(.drop));
+    var e: TestPool = .{};
+    e.emit(.ember, .{ 5, 5 }, 2, .{ 0, 0, 0.1 });
+    for (0..20) |_| e.step();
+    try t.expect(e.height(0) > 2);
+}

@@ -16,7 +16,7 @@ const flat_cases = @embedFile("vectors/flat.txt");
 const roll_cases = @embedFile("vectors/roll.txt");
 const view_cases = @embedFile("vectors/view.txt");
 
-test "text.Pen and dialogue.Rows match the proven lean model on every vector" {
+test "the text layout's Pen and Rows match the proven lean model on every vector" {
     var total: usize = 0;
     for (wrap_files) |cases| total += try replay(cases);
     try std.testing.expect(total >= 600);
@@ -24,7 +24,6 @@ test "text.Pen and dialogue.Rows match the proven lean model on every vector" {
 
 fn replay(cases: []const u8) !usize {
     const text = sim.text;
-    const dialogue = sim.dialogue;
     var lines = std.mem.splitScalar(u8, cases, '\n');
     const header = lines.next().?;
     var limit: u16 = 0;
@@ -49,10 +48,10 @@ fn replay(cases: []const u8) !usize {
         if (line.len == 0) continue;
         const sep = std.mem.find(u8, line, " => ").?;
         var len: usize = 0;
-        var rows: dialogue.Rows = .{ .limit = limit, .max_rows = max_rows };
+        var rows: text.layout.Rows = .{ .limit = limit, .max_rows = max_rows };
         var words = std.mem.tokenizeScalar(u8, line[0..sep], ' ');
         while (words.next()) |word| {
-            var pen: text.Pen = .{};
+            var pen: text.layout.Pen = .{};
             var tokens = std.mem.splitScalar(u8, word, ',');
             while (tokens.next()) |token| {
                 const style: text.Style = switch (token[token.len - 1]) {
@@ -246,7 +245,7 @@ fn parse_ints(comptime count: usize, text: []const u8) ![count]i32 {
 }
 
 test "fit placement: x_at, y_at, across and the row stack match the proven lean model" {
-    const fit = sim.fit;
+    const layout = sim.text.layout;
     var lines = std.mem.splitScalar(u8, fit_cases, '\n');
     _ = lines.next().?;
     var counts: [4]usize = @splat(0);
@@ -261,9 +260,9 @@ test "fit placement: x_at, y_at, across and the row stack match the proven lean 
         if (std.mem.eql(u8, kind, "x")) {
             const v = try parse_ints(5, head);
             const want = try parse_ints(2, answer);
-            const how: fit.Align = @fromBackingInt(@intCast(v[2]));
-            const box: fit.Space = .{ .w = @intCast(v[0]), .edge = @intCast(v[1]) };
-            const e: fit.Extent = .{ .left = v[3], .right = v[4], .top = 0, .bottom = 0 };
+            const how: @import("engine").text.Align = @fromBackingInt(@intCast(v[2]));
+            const box: layout.Space = .{ .w = @intCast(v[0]), .edge = @intCast(v[1]) };
+            const e: layout.Extent = .{ .left = v[3], .right = v[4], .top = 0, .bottom = 0 };
             const x = box.x_at(e, how);
             try std.testing.expectEqual(want[0], x);
             try std.testing.expectEqual(want[1] == 1, box.across(x, e));
@@ -271,8 +270,8 @@ test "fit placement: x_at, y_at, across and the row stack match the proven lean 
         } else if (std.mem.eql(u8, kind, "y")) {
             const v = try parse_ints(4, head);
             const want = try parse_ints(2, answer);
-            const box: fit.Space = .{ .w = 0, .h = @intCast(v[0]), .edge = @intCast(v[1]) };
-            const e: fit.Extent = .{ .left = 0, .right = 0, .top = v[2], .bottom = v[3] };
+            const box: layout.Space = .{ .w = 0, .h = @intCast(v[0]), .edge = @intCast(v[1]) };
+            const e: layout.Extent = .{ .left = 0, .right = 0, .top = v[2], .bottom = v[3] };
             const y = box.y_at(e);
             try std.testing.expectEqual(want[0], y);
             const inside = y + e.top >= v[1] and y + e.bottom <= v[0] - v[1];
@@ -280,8 +279,8 @@ test "fit placement: x_at, y_at, across and the row stack match the proven lean 
             counts[1] += 1;
         } else if (std.mem.eql(u8, kind, "across")) {
             const v = try parse_ints(5, head);
-            const box: fit.Space = .{ .w = @intCast(v[0]), .edge = @intCast(v[1]) };
-            const e: fit.Extent = .{ .left = v[3], .right = v[4], .top = 0, .bottom = 0 };
+            const box: layout.Space = .{ .w = @intCast(v[0]), .edge = @intCast(v[1]) };
+            const e: layout.Extent = .{ .left = v[3], .right = v[4], .top = 0, .bottom = 0 };
             try std.testing.expectEqual(answer[0] == '1', box.across(v[2], e));
             counts[2] += 1;
         } else {
@@ -290,17 +289,17 @@ test "fit placement: x_at, y_at, across and the row stack match the proven lean 
             for (&numbers) |*value| {
                 value.* = try std.fmt.parseInt(i32, fields.next().?, 10);
             }
-            const box: fit.Space = .{
+            const box: layout.Space = .{
                 .w = @intCast(numbers[0]),
                 .h = @intCast(numbers[1]),
                 .edge = @intCast(numbers[2]),
             };
-            const how: fit.Align = @fromBackingInt(@intCast(numbers[4]));
-            var stack: fit.Space.Stack = .{};
+            const how: @import("engine").text.Align = @fromBackingInt(@intCast(numbers[4]));
+            var stack: layout.Space.Stack = .{};
             var ok = true;
             var rows = std.mem.splitScalar(u8, fields.next().?, ';');
             while (rows.next()) |token| {
-                const e: fit.Extent = if (std.mem.eql(u8, token, "-")) .{} else blk: {
+                const e: layout.Extent = if (std.mem.eql(u8, token, "-")) .{} else blk: {
                     const v = try parse_ints(4, token);
                     break :blk .{ .left = v[0], .right = v[1], .top = v[2], .bottom = v[3] };
                 };
@@ -327,7 +326,7 @@ const Grid = struct {
     }
 };
 
-test "fit.runs_around matches the proven lean walks on every grid" {
+test "measure.runs_around matches the proven lean walks on every grid" {
     var lines = std.mem.splitScalar(u8, flat_cases, '\n');
     _ = lines.next().?;
     var n: usize = 0;
@@ -348,7 +347,7 @@ test "fit.runs_around matches the proven lean walks on every grid" {
         const seed_x = try std.fmt.parseInt(usize, head.next().?, 10);
         const seed_y = try std.fmt.parseInt(usize, head.next().?, 10);
         const grid: Grid = .{ .cols = cols, .rows = rows, .cells = cells[0..len] };
-        const got = sim.fit.runs_around(grid, seed_x, seed_y);
+        const got = sim.measure.runs_around(grid, seed_x, seed_y);
         const want = try parse_ints(4, line[arrow + 4 ..]);
         try std.testing.expectEqual(want[0], got.x);
         try std.testing.expectEqual(want[1], got.y);
