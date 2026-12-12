@@ -1,0 +1,166 @@
+//! tests: the player's moves: swings, chains, stamina, mana, blade levels, presses in hit stop
+
+const std = @import("std");
+const overworld = @import("../../world/overworld.zig");
+const Player = @import("../../Player.zig");
+const combat = @import("../../fight/combat.zig");
+const Game = @import("../../Game.zig");
+const Skilltree = @import("../../Skilltree.zig");
+const max_stamina: f32 = Skilltree.start_stamina;
+const test_util = @import("../test_util.zig");
+const art_player = @import("../../art/player.zig");
+const engine = @import("engine");
+const Form = @import("../../player/Form.zig");
+const controls = @import("../../input/controls.zig");
+
+test "a sword swing: wind up, the blade out for its middle ticks, then back to idle" {
+    const t = std.testing;
+    var g = Game.init_plain(&overworld.baked);
+    g.step(test_util.press(.attack));
+    try t.expectEqual(Player.Mode.attack, g.player.mode);
+    try t.expect(g.sounds.contains(.swing));
+    var out: u32 = 0;
+    for (0..test_util.light1.total()) |_| {
+        if (g.player.sword_box() != null) out += 1;
+        g.step(.empty);
+    }
+    try t.expectEqual(@as(u32, test_util.light1.active), out);
+    try t.expectEqual(Player.Mode.idle, g.player.mode);
+    g.player.dir = .right;
+    g.step(.empty);
+    g.step(test_util.press(.attack));
+    for (0..test_util.light1.windup) |_| g.step(.empty);
+    const box = g.player.sword_box().?;
+    const f = g.player.feet();
+    try t.expect(box[0] >= f[0] + f[2] - 0.01);
+}
+
+test "stamina: swings and rolls spend it, an empty bar starts nothing, rest refills it" {
+    const t = std.testing;
+    var g = Game.init_plain(&overworld.baked);
+    g.step(test_util.press(.attack));
+    try t.expectEqual(@as(f32, max_stamina - test_util.light1.stamina), g.vitals.stamina);
+    for (0..test_util.light1.total()) |_| g.step(.empty);
+    g.vitals.stamina = 10;
+    g.step(test_util.press(.attack));
+    try t.expectEqual(@as(f32, 0), g.vitals.stamina);
+    for (0..test_util.light1.total()) |_| g.step(.empty);
+    g.step(test_util.press(.attack));
+    try t.expect(g.player.mode != .attack);
+    try t.expect(g.sounds.contains(.tired));
+    g.step(.empty);
+    g.step(test_util.press(.roll));
+    try t.expect(g.player.mode != .roll);
+    for (0..Game.stamina_rest_ticks + 100) |_| g.step(.empty);
+    try t.expectEqual(@as(f32, max_stamina), g.vitals.stamina);
+    g.step(test_util.press(.roll));
+    try t.expectEqual(@as(f32, max_stamina - Form.forms.get(.human).dash_cost), g.vitals.stamina);
+}
+
+test "the light chain spends stamina per hit; the heavy key swings heavy" {
+    const t = std.testing;
+    var g = Game.init_plain(&overworld.baked);
+    g.step(test_util.press(.attack));
+    for (0..test_util.light1.chain_from - 1) |_| g.step(.empty);
+    g.step(test_util.press(.attack));
+    g.step(.empty);
+    try t.expectEqual(combat.Move.light2, g.player.move);
+    try t.expect(g.sounds.contains(.swing));
+    const l2 = combat.spec(.hedgecutter, .light2).stamina;
+    try t.expectEqual(@as(f32, max_stamina - test_util.light1.stamina - l2), g.vitals.stamina);
+    var h = Game.init_plain(&overworld.baked);
+    h.step(test_util.press(.heavy));
+    try t.expectEqual(combat.Move.heavy, h.player.move);
+    const heavy = combat.spec(.hedgecutter, .heavy).stamina;
+    try t.expectEqual(@as(f32, max_stamina - heavy), h.vitals.stamina);
+}
+
+test "the thunder scroll's key casts a fork at once; it costs mana" {
+    const t = std.testing;
+    var g = Game.init_plain(&overworld.baked);
+    g.player.weapon = .thunder;
+    g.step(test_util.press(.attack));
+    try t.expectEqual(combat.Cast.fork, g.player.spec().cast);
+    const cast = combat.spec(.thunder, .light1).mana;
+    try t.expectEqual(@as(f32, combat.max_mana - cast), g.vitals.mana);
+}
+
+test "blade hits fill mana; Wren takes more from mobs" {
+    const t = std.testing;
+    var g = Game.init_plain(&overworld.baked);
+    _ = test_util.mob_target(&g, 26);
+    g.vitals.mana = 0;
+    g.player.weapon = .wren;
+    g.step(test_util.press(.attack));
+    for (0..30) |_| g.step(.empty);
+    const dealt = combat.spec(.wren, .light1).damage + combat.classes.get(.wren).mob_bonus;
+    try t.expectEqual(@as(u8, test_util.grazer.hp - dealt), g.mobs.hp[0]);
+    const dealt_f: f32 = @floatFromInt(dealt);
+    try t.expectEqual(dealt_f * combat.mana_per_damage, g.vitals.mana);
+}
+
+test "a blade level deals +1 and shows its next look, on its own class only" {
+    const t = std.testing;
+    var g = Game.init_plain(&overworld.baked);
+    _ = test_util.mob_target(&g, 26);
+    g.skilltree.owned.insert(.blade_root);
+    g.skilltree.owned.insert(.wren_rule);
+    g.skilltree.owned.insert(.wren_art);
+    g.player.weapon = .wren;
+    try t.expectEqual(@as(art_player.sword.BladeLook, 2), g.blade_look());
+    g.player.weapon = .hedgecutter;
+    try t.expectEqual(@as(art_player.sword.BladeLook, 0), g.blade_look());
+    g.player.weapon = .wren;
+    g.step(test_util.press(.attack));
+    for (0..30) |_| g.step(.empty);
+    const dealt = combat.spec(.wren, .light1).damage + combat.classes.get(.wren).mob_bonus + 2;
+    try t.expectEqual(@as(u8, test_util.grazer.hp - dealt), g.mobs.hp[0]);
+}
+
+test "hit during a Bridgebreaker swing: hearts lost, the swing goes on; swaps keep on respawn" {
+    const t = std.testing;
+    var g = Game.init_plain(&overworld.baked);
+    g.step(test_util.press(.swap));
+    try t.expect(g.sounds.contains(.switch_item) and g.player.weapon == .bridgebreaker);
+    g.step(.empty);
+    g.step(test_util.press(.attack));
+    g.hurt(1, .{ g.player.pos[0] + 8, g.player.pos[1] + 40 });
+    try t.expectEqual(@as(u8, Skilltree.start_health - 1), g.vitals.health);
+    try t.expect(g.player.mode == .attack and !g.player.flinching());
+    g.hurt(Skilltree.start_health, .{ 0, 0 });
+    try t.expectEqual(combat.Weapon.bridgebreaker, g.player.weapon);
+}
+
+test "a tap's roll lands when its release falls in the longest hit stop" {
+    const pad = @import("../../input/pad.zig");
+    var g = Game.init(&overworld.baked);
+    var r = pad.plugged(.world);
+    const c = engine.input.Pad.of(&.{.circle});
+    for (0..3) |_| g.step(r.sample(c, .world, .empty));
+    g.hit_stop = 14;
+    for (0..pad.roll_ticks) |_| g.step(r.sample(.{}, .world, .empty));
+    try std.testing.expectEqual(Player.Mode.roll, g.player.mode);
+}
+
+test "a press tapped in the hit stop starts its move as the stop ends" {
+    const t = std.testing;
+    var g = Game.init_plain(&overworld.baked);
+    g.hit_stop = 4;
+    g.step(test_util.press(.attack));
+    g.step(.empty);
+    try t.expect(g.player.mode != .attack);
+    for (0..4) |_| g.step(.empty);
+    try t.expectEqual(Player.Mode.attack, g.player.mode);
+    try t.expectEqual(combat.Move.light1, g.player.move);
+}
+
+test "roll needs a fresh press" {
+    const t = std.testing;
+    var g = Game.init_plain(&overworld.baked);
+    var roll: controls.Actions = .empty;
+    roll.insert(.roll);
+    g.step(roll);
+    try t.expectEqual(Player.Mode.roll, g.player.mode);
+    for (0..Player.roll_ticks + 5) |_| g.step(roll);
+    try t.expectEqual(Player.Mode.idle, g.player.mode);
+}

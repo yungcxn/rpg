@@ -55,7 +55,7 @@ pub fn look(color: palette.Color, shape: particles.Shape) Step {
     return .{ .color = color, .shape = shape };
 }
 
-// how a kind looks and moves. steps share its life evenly; a cell kind shows `cell` instead.
+// how a kind looks and moves. steps share its life evenly; a cell kind shows `cell` instead
 // streak: fast, it shows the 2 px shape along its motion; tumble: a cell flips every few
 // ticks; sway: px it wobbles sideways; glow: lit at night. life, gravity, drag, bounce, grip,
 // splash, wind, flutter and fall move it (engine.particles.Pool says how)

@@ -79,17 +79,7 @@ pub fn bag(g: *const sim.Game) Error!void {
 }
 
 fn bag_of(inv: *const sim.Inventory) Error!void {
-    if (inv.len > sim.Inventory.bag_slots) return error.BadBag;
-    for (inv.count, 0..) |c, i| {
-        const used = i < inv.len;
-        if (used and (c == 0 or c > sim.catalog.table.get(inv.item[i]).stack)) return error.BadBag;
-        if (!used and c != 0) return error.BadBag;
-    }
-    for (inv.left, 0..) |slot, k| if (slot) |it| {
-        if (!inv.has(it)) return error.BadBag;
-        if (std.mem.indexOfScalar(?sim.items.Id, inv.left[k + 1 ..], it) != null)
-            return error.BadBag;
-    };
+    if (!inv.sound()) return error.BadBag;
 }
 
 pub fn mobs(g: *const sim.Game) Error!void {
@@ -150,53 +140,4 @@ test "a mob pushed into a wall is caught" {
     const b = g.mobs.base_of(0);
     g.mobs.pos[0] = .{ at[0] - (b[0] - g.mobs.pos[0][0]), at[1] - (b[1] - g.mobs.pos[0][1]) };
     try std.testing.expectError(error.FeetInSolid, mobs(&g));
-}
-
-// FIXME: this and the flat_rect test below check items.zig and art/base/measure.zig, not the
-// invariants this file holds: each beside the code it tests (items.zig already tests add and take)
-test "bag ops: add all or nothing, take one, stacks whole, a quickslot only while owned" {
-    const consumables = [_]sim.items.Id{ .apple, .soda, .scare_em, .slowheal, .ragebait };
-    for (0..8) |seed| {
-        var rng: std.Random.DefaultPrng = .init(seed);
-        const random = rng.random();
-        var inv: sim.Inventory = .{};
-        for (0..4000) |_| {
-            const item = consumables[random.uintLessThan(usize, consumables.len)];
-            const before = inv.count_of(item);
-            const stack = sim.catalog.table.get(item).stack;
-            if (random.uintLessThan(u8, 4) == 0) {
-                inv.put_left_at(item, random.uintLessThan(u8, sim.Inventory.quickslots));
-                try std.testing.expectEqual(before, inv.count_of(item));
-            } else if (random.boolean()) {
-                const amount = random.uintLessThan(u8, 2 * stack);
-                var room: u16 = (sim.Inventory.bag_slots - @as(u16, inv.len)) * stack;
-                for (inv.item[0..inv.len], inv.count[0..inv.len]) |it, n| {
-                    if (it == item) room += stack - n;
-                }
-                const took = inv.add(item, amount);
-                try std.testing.expectEqual(room >= amount, took);
-                try std.testing.expectEqual(before + if (took) amount else 0, inv.count_of(item));
-            } else {
-                const took = inv.take(item);
-                try std.testing.expectEqual(before > 0, took);
-                try std.testing.expectEqual(before - @intFromBool(took), inv.count_of(item));
-            }
-            try bag_of(&inv);
-        }
-    }
-}
-
-test "flat_rect on the real plates: each card plate and the folio box sit inside their art" {
-    const info = sim.cards.info_mod;
-    const face_w = 3 * engine.layout.tile_px;
-    const face_h = 4 * engine.layout.tile_px;
-    for (std.enums.values(sim.cards.Id)) |card| {
-        const plate = info.plates.get(card);
-        try std.testing.expect(plate.w > 0 and plate.h > 0);
-        try std.testing.expect(plate.x + plate.w <= face_w and plate.y + plate.h <= face_h);
-    }
-    const box = info.about_box;
-    try std.testing.expect(box.w > 0 and box.h > 0);
-    try std.testing.expect(box.x + box.w <= sim.art_menu_cards.folio_w);
-    try std.testing.expect(box.y + box.h <= sim.art_menu_cards.folio_h);
 }

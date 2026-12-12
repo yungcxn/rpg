@@ -36,7 +36,7 @@ pub fn rig(env: Env, name: []const u8, spec: Rig.Spec) !Rig {
         std.debug.print("px page: cannot read {s} ({t}); make the kit frames with: {s}\n", .{
             file, e, make_command,
         });
-        std.process.exit(1);
+        return error.Failed;
     };
     return Rig.load(env.arena, text, spec);
 }

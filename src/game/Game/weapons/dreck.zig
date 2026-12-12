@@ -1,7 +1,6 @@
 //! Dreck, the never washed knife (kb/design/weapons.txt Dreck): gunk on its cuts, the stuck twist
 
 const std = @import("std");
-const Mobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
 const Status = @import("../fight/Status.zig");
 const combat = @import("../../fight/combat.zig");
@@ -124,4 +123,27 @@ test "dreck: a twist left alone slips out after its window" {
     try t.expect(g.player.mode != .attack);
     try t.expect(ticks > twist.total() + dreck.rip_window);
     try t.expectEqual(200 - twist.damage, g.mobs.hp[0]);
+}
+
+test "gunk: a gunked mob's lunge misfires, stalls and hurts itself by the stacks it held" {
+    var g = Game.init_plain(&overworld.baked);
+    const c = Status.Carrier.mob(0);
+    for (0..2) |_| g.statuses.add(c, .gunk, 1, 3);
+    const hp = g.mobs.hp[0];
+    const health = g.vitals.health;
+    const h = g.overworld.mob_homes[0];
+    g.player.place(.{ h[0] + 24, h[1] - 14 });
+    g.player.dir = .left;
+    for (0..200) |_| {
+        try t.expect(g.mobs.state[0] != .lunge);
+        if (g.statuses.stacks(c, .gunk) < 2) break;
+        g.step(.empty);
+    }
+    try t.expectEqual(.recover, g.mobs.state[0]);
+    try t.expectEqual(1, g.statuses.stacks(c, .gunk));
+    const harm: f32 = @floatFromInt(test_util.grazer.attack(0).harm);
+    try t.expectEqual(hp - @as(u8, @intFromFloat(@round(harm * 0.75))), g.mobs.hp[0]);
+    try t.expect(g.sounds.contains(.gunk_misfire));
+    for (0..60) |_| g.step(.empty);
+    try t.expectEqual(health, g.vitals.health);
 }

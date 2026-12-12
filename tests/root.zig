@@ -5,6 +5,7 @@ const sim = @import("sim");
 const engine = @import("engine");
 const runner = @import("runner");
 const listen = @import("listen");
+const test_options = @import("test_options");
 
 comptime {
     // the tools' tile size (art Grid) is the game's
@@ -16,83 +17,22 @@ fn scenario(comptime name: []const u8) !void {
     try runner.check(name, script, @embedFile("golden/" ++ name ++ ".txt"));
 }
 
-// FIXME: 19 hand written three line tests, one per sim/*.txt: a new scenario file is
-// silently untested until a test is added. One comptime list of names walked by inline for
-// (or the build handing the folder's listing in), and a check that every file is listed
-test "scenario walk_run" {
-    try scenario("walk_run");
+// the walks are their own root (build.zig walks), the runner and its invariants a twin
+test "every tests/ file's tests are compiled" {
+    try engine.test_reach.check(@import("builtin").test_functions, "tests", &.{
+        "walks", "runner.zig", "verify.zig",
+    });
 }
 
-test "scenario roll" {
-    try scenario("roll");
-}
-
-test "scenario collision" {
-    try scenario("collision");
-}
-
-test "scenario daynight" {
-    try scenario("daynight");
-}
-
-test "scenario night" {
-    try scenario("night");
-}
-
-test "scenario talk" {
-    try scenario("talk");
-}
-
-test "scenario items" {
-    try scenario("items");
-}
-
-test "scenario combat" {
-    try scenario("combat");
-}
-
-test "scenario weapons" {
-    try scenario("weapons");
-}
-
-test "scenario chains" {
-    try scenario("chains");
-}
-
-test "scenario poise" {
-    try scenario("poise");
-}
-
-test "scenario wolf" {
-    try scenario("wolf");
-}
-
-test "scenario stalker" {
-    try scenario("stalker");
-}
-
-test "scenario grazer_lawn" {
-    try scenario("grazer_lawn");
-}
-
-test "scenario crab_roll" {
-    try scenario("crab_roll");
-}
-
-test "scenario banger_turn" {
-    try scenario("banger_turn");
-}
-
-test "scenario collie_shed" {
-    try scenario("collie_shed");
-}
-
-test "scenario ambience" {
-    try scenario("ambience");
-}
-
-test "scenario tour" {
-    try scenario("tour");
+// every tests/sim/*.txt against its golden (the build lists the folder), each failure named
+test "scenarios" {
+    try std.testing.expect(test_options.scenarios.len > 0);
+    var failed = false;
+    inline for (test_options.scenarios) |name| scenario(name) catch |err| {
+        std.debug.print("scenario {s}: {t}\n", .{ name, err });
+        failed = true;
+    };
+    try std.testing.expect(!failed);
 }
 
 test "clear places sit within 5 lu of each other" {

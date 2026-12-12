@@ -6,7 +6,7 @@
 //           above its ground point, plateau tops and cliffs) is the red of elevation.png where
 //           opaque
 // each file: the texel type's blob stamp (u64), u32 width in texels, u32 height in pixels,
-// then the little endian u32 texels row by row.
+// then the little endian u32 texels row by row
 // usage: sheet <sheet.png> <normals.png> <elevation.png> <colors.bin> <material.bin>
 // the sheet comes from tools/derive.zig with the blade pack's rows under the drawn ones;
 // normals.png and elevation.png cover the drawn rows alone, the pack's rows are unpainted

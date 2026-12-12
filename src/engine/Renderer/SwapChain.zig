@@ -251,10 +251,14 @@ test "the present mode prefers mailbox, then immediate, and falls back to vsync"
         c.VK_PRESENT_MODE_IMMEDIATE_KHR,
         c.VK_PRESENT_MODE_MAILBOX_KHR,
     };
-    try t.expectEqual(c.VK_PRESENT_MODE_MAILBOX_KHR, choose_present_mode(&all));
-    try t.expectEqual(c.VK_PRESENT_MODE_IMMEDIATE_KHR, choose_present_mode(all[0..2]));
-    try t.expectEqual(c.VK_PRESENT_MODE_FIFO_KHR, choose_present_mode(all[0..1]));
-    try t.expectEqual(c.VK_PRESENT_MODE_FIFO_KHR, choose_present_mode(&.{}));
+    const Mode = c.VkPresentModeKHR;
+    const mailbox: Mode = c.VK_PRESENT_MODE_MAILBOX_KHR;
+    const immediate: Mode = c.VK_PRESENT_MODE_IMMEDIATE_KHR;
+    const vsync: Mode = c.VK_PRESENT_MODE_FIFO_KHR;
+    try t.expectEqual(mailbox, choose_present_mode(&all));
+    try t.expectEqual(immediate, choose_present_mode(all[0..2]));
+    try t.expectEqual(vsync, choose_present_mode(all[0..1]));
+    try t.expectEqual(vsync, choose_present_mode(&.{}));
 }
 
 fn choose_swap_surface_format(

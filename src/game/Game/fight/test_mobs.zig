@@ -15,7 +15,6 @@ const max_stamina: f32 = Skilltree.start_stamina;
 const test_util = @import("../test_util.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const mob_kinds = @import("../../entities/mobs/kinds.zig");
-const Status = @import("Status.zig");
 
 test "a mob's lunge costs a full heart; a roll through it costs nothing" {
     const t = std.testing;
@@ -55,16 +54,14 @@ test "four sword hits put a mob down with a clank each and a power down" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
     g.mobs.n = 1;
-    g.mobs.state[0] = .recover;
-    g.mobs.timer[0] = 60_000;
+    test_util.still(&g, 0);
     const m = g.mobs.middle(0);
     var clanks: u32 = 0;
     var downs: u32 = 0;
     for (0..test_util.grazer.hp) |_| {
         g.mobs.pos[0] = g.mobs.home[0];
         if (g.mobs.alive(0)) {
-            g.mobs.state[0] = .recover;
-            g.mobs.timer[0] = 60_000;
+            test_util.still(&g, 0);
         }
         g.player.place(.{ m[0] - 26, m[1] - 26 });
         g.player.dir = .right;
@@ -159,7 +156,7 @@ test "a parry too early is no parry: the lunge lands in its recovery" {
 const crab = mob_kinds.table.get(.crab);
 
 fn lone_crab(g: *Game) void {
-    g.mobs = .init(g.overworld.mob_homes[0..1], &.{.crab});
+    test_util.arena(g, g.overworld.mob_homes[0..1], &.{.crab});
     const m = g.mobs.middle(0);
     g.player.place(.{ m[0] + 4, m[1] - 26 });
     g.player.dir = .left;
@@ -209,7 +206,7 @@ test "the clamp's gap outlasts a roll's untouchable ticks; unparried, a snap hur
 test "a crab's chain: the second hit tucks it, a light clinks off its shell, its hubcap rings" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
-    g.mobs = .init(g.overworld.mob_homes[0..1], &.{.crab});
+    test_util.arena(&g, g.overworld.mob_homes[0..1], &.{.crab});
     _ = test_util.mob_target(&g, 22);
     const from = g.player.feet_middle();
     try t.expectEqual(@as(u8, 1), fight_hits.hit_mob(&g, 0, 1, 1, from, .clank));
@@ -227,11 +224,8 @@ test "a crab's chain: the second hit tucks it, a light clinks off its shell, its
 const banger_harm = mob_kinds.table.get(.banger).blast.?.harm;
 
 fn lone_banger(g: *Game, d: @Vector(2, f32)) void {
-    g.mobs = .init(g.overworld.mob_homes[0..1], &.{.banger});
-    const m = g.mobs.middle(0);
-    g.player.place(m);
-    const e = g.player.feet_middle();
-    g.player.place(.{ 2 * m[0] - e[0] + d[0], 2 * m[1] - e[1] + d[1] });
+    test_util.arena(g, g.overworld.mob_homes[0..1], &.{.banger});
+    test_util.feet_at(g, g.mobs.middle(0) + d);
     g.mobs.state[0] = .brace;
     g.mobs.timer[0] = 1;
 }
@@ -266,11 +260,10 @@ test "a bang breaks the bar of a mob in its cone and hurts it; the birds keep qu
     var g = Game.init_plain(&overworld.baked);
     lone_banger(&g, .{ 60, 0 });
     const h = g.overworld.mob_homes[0];
-    g.mobs = .init(&.{ h, .{ h[0], h[1] + 40 } }, &.{ .banger, .grazer });
+    test_util.arena(&g, &.{ h, .{ h[0], h[1] + 40 } }, &.{ .banger, .grazer });
     g.mobs.state[0] = .brace;
     g.mobs.timer[0] = 1;
-    g.mobs.state[1] = .recover;
-    g.mobs.timer[1] = 60_000;
+    test_util.still(&g, 1);
     const hp = g.mobs.hp[1];
     try t.expect(!listener.scared(&g, g.player.feet_middle()));
     bang(&g, false);
@@ -291,12 +284,8 @@ test "at night a banger holds its fire" {
 
 fn lone_tripod(g: *Game, d: @Vector(2, f32)) void {
     const k = std.mem.indexOfScalar(mob_types.Kind, g.overworld.mob_kinds, .tripod).?;
-    g.mobs = .init(g.overworld.mob_homes[k .. k + 1], &.{.tripod});
-    g.mobs.cover = &g.overworld.cover;
-    const f = g.mobs.feet(0);
-    g.player.place(f);
-    const e = g.player.feet_middle();
-    g.player.place(.{ 2 * f[0] - e[0] + d[0], 2 * f[1] - e[1] + d[1] });
+    test_util.arena(g, g.overworld.mob_homes[k .. k + 1], &.{.tripod});
+    test_util.feet_at(g, g.mobs.feet(0) + d);
     g.mobs.state[0] = .count;
     g.mobs.tripods.at(0).count = tripod.beam.count - 1;
     g.mobs.tripods.at(0).beam = g.player.feet_middle();
@@ -315,8 +304,7 @@ test "a tripod's burst hurts the player on its line once; a mob on the line take
     lone_tripod(&m, .{ -96, 0 });
     const f = m.mobs.feet(0);
     const home = m.mobs.home[0];
-    m.mobs = .init(&.{ home, f }, &.{ .tripod, .grazer });
-    m.mobs.cover = &m.overworld.cover;
+    test_util.arena(&m, &.{ home, f }, &.{ .tripod, .grazer });
     const mid = m.mobs.middle(1);
     m.mobs.pos[1] = .{ 2 * f[0] - mid[0] - 48, 2 * f[1] - mid[1] };
     m.mobs.state[0] = .count;
@@ -362,54 +350,4 @@ test "every kite the overworld places reaches its gust flight and its wire sweep
         try t.expect(g.vitals.health < Skilltree.start_health);
     }
     try t.expect(placed >= 1);
-}
-
-// a tucked crab facing the player takes Bridgebreaker's heavy: the open ticks as it breaks
-// FIXME: the last two tests (Long collapse, Fire swift) are blade class perks, not mob
-// rules: they belong with test_fight.zig's blade tests; lone_crab, lone_banger and lone_tripod
-// are more hand made arenas (test_util.zig FIXME)
-fn broken_open_ticks(blade: u2) !struct { u16, bool } {
-    var g = Game.init_plain(&overworld.baked);
-    g.mobs = .init(g.overworld.mob_homes[0..1], &.{.crab});
-    _ = test_util.mob_target(&g, 22);
-    g.mobs.hp[0] = 100;
-    g.mobs.state[0] = .guard;
-    g.mobs.face[0] = .{ -1, 0 };
-    g.player.weapon = .bridgebreaker;
-    g.skilltree.set_blade_level(.bridgebreaker, blade);
-    g.step(test_util.press(.heavy));
-    for (0..120) |_| {
-        g.step(.empty);
-        if (g.mobs.open(0)) return .{ g.mobs.timer[0], g.sounds.contains(.long_collapse) };
-    }
-    return error.NeverBroke;
-}
-
-test "Long collapse: a guard the Bridgebreaker's heavy breaks stays open twice as long" {
-    const t = std.testing;
-    const plain, const plain_heard = try broken_open_ticks(2);
-    const long, const long_heard = try broken_open_ticks(3);
-    try t.expect(!plain_heard and long_heard);
-    // the mob's own tick runs one off after the hit set it
-    try t.expectEqual((plain + 1) * @import("../weapons/perks.zig").collapse_hold, long + 1);
-}
-
-// a crab struck by Wren's lunge: whether it came out of a parry, whether Wren's art is bought
-fn swift_burn(far: bool, bought: bool) u3 {
-    var g = Game.init_plain(&overworld.baked);
-    g.mobs = .init(g.overworld.mob_homes[0..1], &.{.crab});
-    g.mobs.hp[0] = 100;
-    g.player.weapon = .wren;
-    g.player.move = .lunge;
-    g.skilltree.set_blade_level(.wren, if (bought) 3 else 2);
-    g.edge.lunge_far = far;
-    fight_hits.strike(&g, g.mobs.body_of(0));
-    return g.statuses.stacks(Status.Carrier.mob(0), .burn);
-}
-
-test "Fire swift: only the lunge out of a parry, with Wren's art, sets the mob burning" {
-    const t = std.testing;
-    try t.expectEqual(@as(u3, 1), swift_burn(true, true));
-    try t.expectEqual(@as(u3, 0), swift_burn(false, true));
-    try t.expectEqual(@as(u3, 0), swift_burn(true, false));
 }

@@ -1,6 +1,6 @@
 # the collie on the sheet (agent/workfiles/blender/collie.py, look b): `COLLIE=b blender -b
-# --factory-startup -P agent/workfiles/blender/export.py -- agent/workfiles/blender/collie.py /tmp/collie.tri`,
-# then `zig build px -- rasterize /tmp/collie.tri agent/workfiles/art/collie/sheet.txt`. every shot
+# --factory-startup -P agent/workfiles/blender/export.py -- agent/workfiles/blender/collie.py agent/scratch/collie.tri`,
+# then `zig build px -- rasterize agent/scratch/collie.tri agent/workfiles/art/collie/sheet.txt`. every shot
 # keeps the export's 64x32 cell (root at 32,25). rows 22..25 from tile 8 (24 cells a row
 # pair). facings down, up, right (the game mirrors right for left); the death is facing free.
 # crouch: the nip's tell (2 frames, a shiver); nip: dart, recover; drive: wind up, gallop

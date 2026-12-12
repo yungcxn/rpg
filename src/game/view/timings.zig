@@ -1,6 +1,4 @@
 //! frames and timings the actors share
-const overworld = @import("../world/overworld.zig");
-const Mobs = @import("../entities/Mobs.zig");
 const art_props = @import("../art/props.zig");
 const engine = @import("engine");
 const Herd = @import("../entities/mobs/Herd.zig");

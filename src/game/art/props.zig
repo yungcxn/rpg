@@ -1,7 +1,6 @@
 //! sheet cells of the world: weather, items and objects
 
 const engine = @import("engine");
-const ground = @import("ground.zig");
 const stamps = @import("base/stamps.zig");
 
 pub const weather = struct {

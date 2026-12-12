@@ -16,7 +16,6 @@ const scene = @import("../scene.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const keycaps = @import("keycaps.zig");
 const player_health = @import("../../player/health.zig");
-const Player = @import("../../Player.zig");
 const art_font = @import("../../art/font.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_menu_cards = @import("../../art/menu/cards.zig");

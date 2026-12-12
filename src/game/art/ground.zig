@@ -3,8 +3,6 @@
 const std = @import("std");
 const engine = @import("engine");
 
-const stamps = @import("base/stamps.zig");
-
 pub const grass = engine.cell.at(1, 0);
 pub const floor = [_]u32{
     engine.cell.at(0, 156),

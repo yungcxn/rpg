@@ -9,7 +9,6 @@ const Player = @import("Player.zig");
 const controls = @import("input/controls.zig");
 const pad = @import("input/pad.zig");
 const lighting = @import("world/lighting.zig");
-const dialogue = @import("ui/dialogue.zig");
 const speakers = @import("audio/speakers.zig");
 const catalog = @import("items/catalog.zig");
 const Inventory = @import("player/Inventory.zig");
@@ -48,7 +47,6 @@ const Grip = @import("Game/fight/Grip.zig");
 const heart_pieces = @import("Game/world/heart_pieces.zig");
 const mob_turn = @import("Game/fight/mob_turn.zig");
 const Uses = @import("Game/world/Uses.zig");
-const Annoy = @import("Game/fight/Annoy.zig");
 const Status = @import("Game/fight/Status.zig");
 const Shots = @import("Game/fight/Shots.zig");
 const weapons_shears = @import("Game/weapons/shears.zig");
@@ -61,7 +59,6 @@ const Hedge = @import("Game/weapons/Hedge.zig");
 const Zaps = @import("Game/scrolls/Zaps.zig");
 const fire = @import("Game/scrolls/fire.zig");
 const Thunder = @import("Game/scrolls/Thunder.zig");
-const mob_cues = @import("entities/mobs/cues.zig");
 const Talk = @import("ui/dialogue/Talk.zig");
 const Sounds = @import("engine").Sounds(recipes.Id);
 const Ring = @import("Game/fight/Ring.zig");
@@ -79,7 +76,6 @@ const reactions = @import("ui/dialogue/reactions.zig");
 const grid = @import("world/overworld/grid.zig");
 const Edge = @import("fight/Edge.zig");
 const Heard = @import("audio/ambience/Heard.zig");
-const terrain = @import("world/overworld/terrain.zig");
 const ambience_beds = @import("audio/ambience/beds.zig");
 const player_look = @import("player/look.zig");
 const build_options = @import("build_options");
@@ -804,15 +800,23 @@ pub fn teleport(self: *Game, tx: i32, ty: i32) void {
     );
 }
 
+const test_util = @import("Game/test_util.zig");
+
 // the Game/ tests no tick code reaches; the rest come with the files the tick uses
 test {
     _ = @import("Game/world/test_uses.zig");
-    _ = @import("Game/test_util.zig");
     _ = @import("Game/world/test_onlooker.zig");
-    _ = @import("Game/world/test_world.zig");
+    _ = @import("Game/world/test_interact.zig");
+    _ = @import("Game/world/test_ground.zig");
+    _ = @import("Game/world/test_player_sounds.zig");
+    _ = @import("Game/fight/test_carry.zig");
+    _ = @import("Game/test_menus.zig");
     _ = @import("Game/forms/test_vampire.zig");
     _ = @import("Game/forms/test_leopard.zig");
-    _ = @import("Game/fight/test_fight.zig");
+    _ = @import("Game/fight/test_swing.zig");
+    _ = @import("Game/fight/test_juice.zig");
+    _ = @import("Game/fight/test_struck.zig");
+    _ = @import("Game/world/test_health.zig");
     _ = @import("Game/fight/test_mobs.zig");
     _ = @import("Game/fight/test_pigeonhole.zig");
     _ = @import("Game/fight/test_specials.zig");
@@ -821,4 +825,51 @@ test {
     _ = @import("Game/forms/test_cyborg.zig");
     _ = @import("Game/world/test_particles.zig");
     _ = @import("Game/world/test_clouds.zig");
+}
+
+test "same inputs, same game: every field of the whole state, particles, sounds and all" {
+    var a = Game.init(&world_overworld.baked);
+    var b = Game.init(&world_overworld.baked);
+    for ([_]*Game{ &a, &b }) |g| {
+        g.teleport(26, 30);
+        g.day_tick = 22 * lighting.ticks_per_hour;
+        test_util.hold(g, .lantern);
+        g.weather_forced = .{ .kind = .rain, .strength = 1 };
+    }
+    var run = test_util.press(.right);
+    run.insert(.run);
+    for (0..300) |i| {
+        var in: controls.Actions = if (i < 150) run else .empty;
+        if (i % 11 < 3) in.insert(.up);
+        if (i % 50 == 10) in = test_util.press(.roll);
+        if (i % 70 == 30) in = test_util.press(.attack);
+        a.step(in);
+        b.step(in);
+        try std.testing.expect(std.meta.eql(a, b));
+    }
+}
+
+test "no ring in hand: the morph key huffs, the left slot blinks, a hint says why" {
+    const t = std.testing;
+    var g = Game.init_plain(&world_overworld.baked);
+    _ = g.inventory.add(.lantern, 1);
+    g.step(test_util.press(.morph));
+    try t.expect(g.player.mode != .morph and g.player.form == .human);
+    try t.expect(g.sounds.contains(.tired) and g.hint == .no_ring and g.hint_t <= 1);
+    _ = g.inventory.add(.animal_ring, 1);
+    g.step(test_util.press(.left_hand));
+    g.step(.empty);
+    g.step(test_util.press(.morph));
+    try t.expect(g.player.mode == .morph and g.player.morph_to == .leopard);
+}
+
+test "dev start: every ring and scroll, the moon-ring active, their branches open; none bare" {
+    const t = std.testing;
+    var g = Game.init_plain(&world_overworld.baked);
+    try t.expect(g.inventory.ring() == null and !g.skilltree.branch_open(.wolf));
+    try t.expect(g.skilltree.branch_open(.blade));
+    g.dev_items();
+    try t.expectEqual(@as(?items.Id, .moon_ring), g.inventory.held());
+    try t.expect(g.inventory.arms().contains(.thunder) and g.inventory.arms().contains(.fire));
+    try t.expect(g.skilltree.branch_open(.vampire));
 }

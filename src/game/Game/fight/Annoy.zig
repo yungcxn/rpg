@@ -1,7 +1,6 @@
 //! the annoying status: the mobs near an annoying one or the bait go for it, not the player
 
 const std = @import("std");
-const Mobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
 const Status = @import("Status.zig");
 const Uses = @import("../world/Uses.zig");
@@ -88,19 +87,10 @@ fn nearest(a: *const Annoy, at: @Vector(2, f32), self: usize) ?usize {
     return best;
 }
 
-// FIXME: the fuzz test below covers every case of this one but annoying(): keep one annoying
-// line, cut the rest of this test
-test "nearest: in reach only, the closer of two, never itself" {
-    const t = std.testing;
+test "annoying: only a mob that is a source" {
     var a: Annoy = .{};
-    a.put(.{ 0, 0 }, 1, 0);
-    a.put(.{ 50, 0 }, 3, 1);
-    try t.expectEqual(@as(?usize, 0), a.nearest(.{ 20, 0 }, 5));
-    try t.expectEqual(@as(?usize, 1), a.nearest(.{ 40, 0 }, 5));
-    try t.expectEqual(@as(?usize, 1), a.nearest(.{ 20, 0 }, 0));
-    try t.expectEqual(@as(?usize, null), a.nearest(.{ 120, 0 }, 5));
-    try t.expectEqual(@as(?usize, null), a.nearest(.{ 0, 32 }, 1));
-    try t.expect(a.annoying(1) and !a.annoying(2));
+    a.put(.{ 0, 0 }, 1, 1);
+    try std.testing.expect(a.annoying(1) and !a.annoying(2));
 }
 
 test "nearest, fuzzed: in reach, not itself, none closer; null only when none qualifies" {

@@ -1,9 +1,9 @@
 //! the player's move logic walked whole: every reachable state checked
 
-// every state reachable from the start under every input class, each one checked. A finite
+// every state reachable from the start under every input class, each one checked; a finite
 // abstraction of Player (position, the drawing clock and fields the logic never reads in a
 // state left out, counters clamped where the logic stops telling them apart), so a pass is
-// a proof for the logic, not a sample.
+// a proof for the logic, not a sample
 const std = @import("std");
 const sim = @import("sim");
 const walk_options = @import("walk_options");
@@ -12,10 +12,26 @@ const walks = @import("../walks.zig");
 // the player walk passed 2^20 with the moon sword (2026-12-08): every class walked whole
 const max_states = 1 << 21;
 
-// FIXME: the walk is only a proof if Key holds every Player field the logic reads; a new Player
-// field (Player has 31) left out of Key makes it silently unsound. A comptime check that
-// every Player field is in Key or in a named list of fields left out with their reason; the
-// same for MobKey against Mobs' columns
+comptime {
+    walks.covers(sim.Player, &.{
+        "mode",  "mode_ticks", "move",     "buffered",    "buffer_age",
+        "hold",  "hold_heavy", "landed",   "charge_from", "since_roll",
+        "niche", "form",       "morph_to", "weapon",      "arms",
+    }, .{
+        .pos = "every step starts at walks.center (step_held): the logic is position free",
+        .prev_pos = "every step starts at walks.center (step_held)",
+        .dir = "every step faces down; the four sticks of `dirs` stand for every stick",
+        .roll_vel = "the roll's motion: position only",
+        .knock = "the walk hurts nothing: no knock ever starts",
+        .ledge_hop = "the walk's open ground has no ledge",
+        .grip = "the walk has no mob to grip the player",
+        .scariness = "the wolf's cells: drawing only",
+        .trail = "the dash trail: drawing only (check_forms bounds its length)",
+        .trail_len = "the dash trail: drawing only (check_forms bounds it)",
+        .events = "this tick's outputs, cleared by every update",
+    });
+}
+
 const Key = struct {
     mode: sim.Player.Mode,
     mode_ticks: u32,
@@ -33,6 +49,8 @@ const Key = struct {
     weapon: sim.combat.Weapon,
     arm: sim.cyborg.Arm,
     released: u3,
+    momentum: u2,
+    stuck: u16,
 };
 
 fn key(p: *const sim.Player) Key {
@@ -54,7 +72,7 @@ fn key(p: *const sim.Player) Key {
         .running = if (p.mode == .run) @min(p.niche.running, sim.combat.sprint_min) else 0,
         .form = p.form,
         .morph_to = if (p.mode == .morph) p.morph_to else .human,
-        // the dash trail is read by drawing only. The hand's class is read only in the human
+        // the dash trail is read by drawing only; the hand's class is read only in the human
         // form (a form fights with its own, `fighter`, and swaps its own or nothing); a change
         // back ends idle, a state the hand's swaps reach with any class
         .weapon = if (p.form == .human) p.weapon else .hedgecutter,
@@ -63,6 +81,11 @@ fn key(p: *const sim.Player) Key {
         .arm = if (p.form == .cyborg) p.arms.held else .saber,
         // read only by the pick of a waiting light press of a class that releases
         .released = if (p.buffered == .light and p.releases()) p.arms.release_level else 0,
+        // a momentum class's lights in a row hasten its lights (spec); a new move outside an
+        // attack starts the row over
+        .momentum = if (attack) p.niche.momentum else 0,
+        // a sticking blade's ticks in its mob (stuck_in), reset by every new move
+        .stuck = if (attack) p.niche.stuck else 0,
     };
 }
 

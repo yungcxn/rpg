@@ -6,7 +6,7 @@ pub const Ways = enum { four, eight };
 
 /// spreads from the seeds already in `queue` (the caller took them) to every in bounds
 /// neighbour `context.joins(at)` takes (it marks what it takes); the queue ends holding the
-/// whole region. Returns the region's box x0 y0 x1 y1 (w h 0 0 when the queue was empty)
+/// whole region; returns the region's box x0 y0 x1 y1 (w h 0 0 when the queue was empty)
 pub fn spread(
     gpa: std.mem.Allocator,
     queue: *std.ArrayList(usize),

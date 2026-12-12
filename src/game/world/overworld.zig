@@ -3,12 +3,7 @@
 const std = @import("std");
 const grid = @import("overworld/grid.zig");
 const types = @import("overworld/types.zig");
-const terrain = @import("overworld/terrain.zig");
-const bake = @import("overworld/bake.zig");
-const map = @import("overworld/map.zig");
 const blob = @import("blob");
-const interactables = @import("../entities/interactables.zig");
-const objects = @import("../entities/objects.zig");
 const engine = @import("engine");
 
 /// the camera over the map: centered on the target, clamped to the map, centered when wider

@@ -3,7 +3,6 @@
 const std = @import("std");
 const overworld = @import("../../world/overworld.zig");
 const lighting = @import("../../world/lighting.zig");
-const Mobs = @import("../../entities/Mobs.zig");
 const mend_every = Status.rules.get(.mend).ticks;
 const Game = @import("../../Game.zig");
 const interact = @import("interact.zig");
@@ -120,7 +119,7 @@ test "flares: lit ahead, burn four hours; a fifth takes the one nearest burning 
 }
 
 fn lone(g: *Game, k: mob_types.Kind) void {
-    g.mobs = .init(g.overworld.mob_homes[0..1], &.{k});
+    test_util.arena(g, g.overworld.mob_homes[0..1], &.{k});
 }
 
 test "by night a crab chasing you breaks off in a flare's light; by day it keeps on" {
@@ -195,7 +194,7 @@ test "the bait reaching the collie draws its whole herd, a member far from it to
     var g = Game.init_plain(&overworld.baked);
     const home = g.overworld.mob_homes[0];
     const far = @Vector(2, f32){ home[0] + 140, home[1] };
-    g.mobs = .init(&.{ home, far }, &.{ .collie, .grazer });
+    test_util.arena(&g, &.{ home, far }, &.{ .collie, .grazer });
     try t.expectEqual(@as(?usize, 0), g.mobs.herd.leader(&g.mobs, 1));
     const m = g.mobs.middle(0);
     g.uses.bait = .{ .at = .{ m[0] - 40, m[1] }, .left = Uses.bait_ticks };
@@ -211,7 +210,7 @@ test "mobs near an annoying one swing at it, full hits; it takes them and keeps 
     var g = Game.init_plain(&overworld.baked);
     g.day_tick = noon;
     const home = g.overworld.mob_homes[0];
-    g.mobs = .init(&.{ home, .{ home[0] + 30, home[1] } }, &.{ .grazer, .grazer });
+    test_util.arena(&g, &.{ home, .{ home[0] + 30, home[1] } }, &.{ .grazer, .grazer });
     const m = g.mobs.middle(0);
     g.player.place(.{ m[0] - 50, m[1] + 20 });
     const me = g.player.feet_middle();

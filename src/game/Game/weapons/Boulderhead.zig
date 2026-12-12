@@ -415,13 +415,6 @@ fn run(g: *Game, ticks: usize) void {
     for (0..ticks) |_| g.step(.empty);
 }
 
-// a wall tile `tiles` tiles from mob 0's middle along `way`
-fn wall_by(g: *Game, way: @Vector(2, f32), tiles: f32) void {
-    const m = g.mobs.middle(0);
-    const px = tiles * engine.layout.tile_px;
-    g.solid[overworld.tile_index(.{ m[0] + way[0] * px, m[1] + way[1] * px })] = true;
-}
-
 // a row of wall tiles just above mob 0's base, the gap under a tile
 fn wall_above(g: *Game) void {
     const b = g.mobs.base_of(0);
@@ -486,36 +479,6 @@ test "boulderhead: a mob thrown into a wall takes the slam and stands open" {
     try t.expectEqual(hit_only.mobs.hp[0] - slam, walled.mobs.hp[0]);
 }
 
-// FIXME: this and the next test are Knocks.zig's (it has none of its own): move them there
-test "knocks: a mob thrown into another: both take the slam, at speed only" {
-    for ([_]f32{ 6, 0.5 }, [_]bool{ true, false }) |speed, slams| {
-        var g = Game.init_plain(&overworld.baked);
-        boulderhead_at(&g, 60);
-        g.mobs.n = 2;
-        g.mobs.kind[1] = g.mobs.kind[0];
-        g.mobs.pos[1] = .{ g.mobs.pos[0][0], g.mobs.pos[0][1] - 20 };
-        g.mobs.state[1] = .recover;
-        g.mobs.timer[1] = 60_000;
-        g.mobs.hp[1] = 200;
-        Knocks.hurl(&g, 0, .{ 0, -1 }, speed, 7);
-        run(&g, 20);
-        const want: u8 = if (slams) 200 - 7 else 200;
-        try t.expectEqual(want, g.mobs.hp[0]);
-        try t.expectEqual(want, g.mobs.hp[1]);
-    }
-}
-
-test "knocks: a plain stagger push into a wall never slams" {
-    var g = Game.init_plain(&overworld.baked);
-    boulderhead_at(&g, 18);
-    g.player.weapon = .hedgecutter;
-    wall_by(&g, .{ 1, 0 }, 1);
-    g.step(test_util.press(.attack));
-    run(&g, 40);
-    try t.expectEqual(200 - combat.spec(.hedgecutter, .light1).damage, g.mobs.hp[0]);
-    try t.expectEqual(0, g.knocks.flying.count());
-}
-
 test "boulderhead: the crush shoves a mob near its impact outward, unhurt outside the blow" {
     var g = Game.init_plain(&overworld.baked);
     boulderhead_at(&g, 60);
@@ -534,8 +497,7 @@ test "boulderhead: the drop's crack topples what stands on its line ahead, not b
     boulderhead_at(&g, 56);
     g.mobs.n = 2;
     g.mobs.pos[1] = .{ g.mobs.pos[0][0], g.mobs.pos[0][1] + 40 };
-    g.mobs.state[1] = .recover;
-    g.mobs.timer[1] = 60_000;
+    test_util.still(&g, 1);
     g.mobs.hp[1] = 200;
     for (0..combat.charge_full + 4) |_| g.step(test_util.press(.attack));
     try t.expect(heard(&g, 61, .boulderhead_quake));
@@ -549,7 +511,7 @@ test "boulderhead: the drop's crack topples what stands on its line ahead, not b
 test "boulderhead: the crack stops at a wall: a mob past it stands" {
     var g = Game.init_plain(&overworld.baked);
     boulderhead_at(&g, 56);
-    wall_by(&g, .{ -1, 0 }, 1);
+    test_util.wall_by(&g, .{ -1, 0 }, 1);
     for (0..combat.charge_full + 4) |_| g.step(test_util.press(.attack));
     g.step(.empty);
     run(&g, 60);

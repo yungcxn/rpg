@@ -14,7 +14,7 @@ pub const ground_y = 56;
 const fleck_period = 29;
 
 // palette indices on a grass ground; rows (sprites, rig frames) are indices too and may hold
-// art.Grid.hole. Its ops draw on f64 points rounded half even, not on px middles as art.Grid's
+// art.Grid.hole; its ops draw on f64 points rounded half even, not on px middles as art.Grid's
 // do: the strips the user judged were drawn this way (page outputs stay byte equal)
 w: usize,
 h: usize,

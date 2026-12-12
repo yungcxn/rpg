@@ -40,7 +40,7 @@ probed frame, png); never import or screen grabs. --size WxH opens the game at t
 
 2. drive it:
 
-  zig run agent/tools/ctl.zig -- /tmp/rpg-ctl.sock pause "hold right run" "step 60" release
+  zig run agent/tools/ctl.zig -- agent/scratch/ctl.sock pause "hold right run" "step 60" release
 
 - pause first: ticks then only advance by step, so results are exact and repeatable.
 - step n runs n ticks in real time (60 per second, the user can watch) and replies with
@@ -70,7 +70,7 @@ probed frame, png); never import or screen grabs. --size WxH opens the game at t
 - expect mode=run x>700 checks fields of the state line (= exact text, < > numbers;
   the state prints 0.1 px, so bound numbers with that margin). Replies ok or fail ....
 - Scenario files (tests/sim/*.txt) run headless in zig build test and live:
-  zig run agent/tools/ctl.zig -- /tmp/rpg-ctl.sock @tests/sim/tour.txt (exit 1 on a
+  zig run agent/tools/ctl.zig -- agent/scratch/ctl.sock @tests/sim/tour.txt (exit 1 on a
   fail). Write a new behavior as a scenario first, then show it live.
 - The keyboard still works while the socket is open; if a state looks off, ask whether the
   user pressed keys.
@@ -81,7 +81,7 @@ probed frame, png); never import or screen grabs. --size WxH opens the game at t
   27 ticks (src/game/player/Player.zig). view is in art px: 180 high, width from the aspect.
 - i3-msg -q '[title="^RPG$"] resize set 900 700' mid session tests swapchain recreation.
 - quit closes the game; pgrep -x rpg must find nothing after a second. Scan the log:
-  grep -c 'VUID\|spirv-val' /tmp/rpg.log must print 0.
+  grep -c 'VUID\|spirv-val' agent/scratch/rpg.log must print 0.
 
 headless (no window, no gpu):
 

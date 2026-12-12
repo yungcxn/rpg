@@ -5,6 +5,7 @@ const Mobs = @import("../Mobs.zig");
 const grid = @import("../../world/overworld/grid.zig");
 
 const specials = @import("specials.zig");
+const decoy = @import("decoy.zig");
 const kinds = @import("kinds.zig");
 const types = @import("types.zig");
 const t = std.testing;
@@ -29,9 +30,6 @@ fn ring_distance(r: *const Mobs, i: usize) f32 {
     return std.math.hypot(m[0] - ring.center[0], m[1] - ring.center[1]);
 }
 
-// FIXME: Game/fight/test_specials.zig retests most of these through Game (the lawn line, the bowled
-// crab into a mob, the tripod's legs slipping then toppling): keep each rule here and let
-// Game's test check only what Game adds (sounds, sparks, the player's harm)
 test "a grazer never leaves its lawn by itself: a lunge at the line brakes and stands open 30" {
     var r = Mobs.init(&.{.{ 200, 200 }}, &.{.grazer});
     const player = at_x(&r, 70);
@@ -271,4 +269,29 @@ test "a tripod knocked off its feet while stepping: one leg slips, a second in 9
     try t.expectEqual(types.Hit.slipped, late.hit(0, from, 1, 1));
     var planted = Mobs.init(&.{.{ 200, 200 }}, &.{.tripod});
     try t.expectEqual(types.Hit.chip, planted.hit(0, from, 1, 1));
+}
+
+const pigeonhole = kinds.table.get(.pigeonhole).decoy.?;
+const post = kinds.table.get(.pigeonhole).attacks[0];
+
+test "the V shut: a pot thrown at a rolling pigeonhole is not caught" {
+    var r = Mobs.init(&.{.{ 100, 100 }}, &.{.pigeonhole});
+    r.face[0] = .{ 0, 1 };
+    r.state[0] = .chase;
+    try t.expect(decoy.catches(&r, 0, decoy.mouth(&r, 0, pigeonhole), .{ 0, 0 }) == null);
+    try t.expectEqual(types.State.chase, r.state[0]);
+}
+
+test "a knocked grazer flying into the V jams the tongs: open for the jam's time" {
+    var r = Mobs.init(&.{ .{ 100, 100 }, .{ 100, 140 } }, &.{ .pigeonhole, .grazer });
+    r.face[0] = .{ 0, 1 };
+    r.state[0] = .windup;
+    r.timer[0] = post.windup;
+    r.pos[1] += decoy.mouth(&r, 0, pigeonhole) - r.middle(1);
+    r.state[1] = .stagger;
+    r.timer[1] = 10;
+    r.aim[1] = .{ 0, -1.8 };
+    try t.expectEqual(types.Event.jammed, r.update(0, .{ 100, 200 }, 0, &open_field).?);
+    try t.expectEqual(types.State.open, r.state[0]);
+    try t.expectEqual(pigeonhole.jam, r.timer[0]);
 }

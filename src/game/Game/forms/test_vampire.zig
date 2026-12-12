@@ -3,7 +3,6 @@
 const std = @import("std");
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
-const Player = @import("../../Player.zig");
 const Game = @import("../../Game.zig");
 const vampire_change = @import("vampire_change.zig");
 const test_util = @import("../test_util.zig");
@@ -11,7 +10,6 @@ const art_vampire = @import("../../art/forms/vampire.zig");
 const engine = @import("engine");
 const recipes = @import("recipes");
 const Form = @import("../../player/Form.zig");
-const terrain = @import("../../world/overworld/terrain.zig");
 const player_look = @import("../../player/look.zig");
 
 const Seen = struct {
@@ -44,12 +42,7 @@ fn watch(g: *Game) Seen {
 
 fn ready() Game {
     var g = Game.init_plain(&overworld.baked);
-    _ = g.inventory.add(.blood_ring, 1);
-    for (0..4) |_| {
-        if (g.inventory.held() == .blood_ring) break;
-        g.step(test_util.press(.left_hand));
-        g.step(.empty);
-    }
+    test_util.hold(&g, .blood_ring);
     return g;
 }
 

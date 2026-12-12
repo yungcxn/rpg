@@ -1,16 +1,16 @@
 //! the vampire's change in and back on the world: its cues on their ticks, mist, red, light, shake
 
-const std = @import("std");
 const Game = @import("../../Game.zig");
-const overworld = @import("../../world/overworld.zig");
 const lighting = @import("../../world/lighting.zig");
 const art_vampire = @import("../../art/forms/vampire.zig");
 const engine = @import("engine");
 const recipes = @import("recipes");
-const terrain = @import("../../world/overworld/terrain.zig");
 const player_look = @import("../../player/look.zig");
 
 const Cue = struct { tick: u32, sfx: recipes.Id };
+
+const flare_tick = 40;
+const sink_flash_tick = 14;
 
 // on the beats of art_vampire.change_in: heart and breath from the first curl, the creak in the
 // deep one, the shimmer on the first white, the coat's snap and swell at the flare
@@ -19,20 +19,19 @@ pub const in_cues = [_]Cue{
     .{ .tick = 12, .sfx = .vamp_in_creak },
     .{ .tick = 14, .sfx = .vamp_in_breath },
     .{ .tick = 24, .sfx = .vamp_in_flash },
-    .{ .tick = 40, .sfx = .vamp_in_flare },
-    .{ .tick = 40, .sfx = .vamp_in_swell },
+    .{ .tick = flare_tick, .sfx = .vamp_in_flare },
+    .{ .tick = flare_tick, .sfx = .vamp_in_swell },
     .{ .tick = 43, .sfx = .vamp_in_eyes },
     .{ .tick = 62, .sfx = .vamp_in_hiss },
 };
 pub const out_cues = [_]Cue{
     .{ .tick = 0, .sfx = .vamp_out_fold },
-    .{ .tick = 14, .sfx = .vamp_out_flash },
+    .{ .tick = sink_flash_tick, .sfx = .vamp_out_flash },
     .{ .tick = 18, .sfx = .vamp_out_sigh },
     .{ .tick = 26, .sfx = .vamp_out_heart },
 };
 
 const pool_every = 3;
-const flare_tick = 40;
 const flare_shake = 3;
 const flare_blood = 12;
 const flare_mist = 14;
@@ -87,7 +86,7 @@ pub fn step(game: *Game) void {
         game.parts.burst(.blood, feet, chest_up, flare_blood, 1.3, 0.35);
         game.shake = @max(game.shake, flare_shake);
     }
-    const sink_flash = !into and t == out_cues[1].tick;
+    const sink_flash = !into and t == sink_flash_tick;
     if (sink_flash) game.parts.burst(.mist, pool, mist_up, flash_mist, 0.8, 0.05);
 }
 
@@ -114,21 +113,17 @@ pub fn light(game: *const Game, me: engine.layout.Sprite) ?engine.layout.Light {
     };
 }
 
-// FIXME: both tests check comptime tables (the cues, the beats): a comptime block fails the
-// build instead of the gate; flare_tick restates in_cues' 40, and step reads out_cues[1] by
-// index: name those cue ticks once
-test "the cues sit inside their change and each sound plays once" {
+// the cues sit inside their change, each sound plays once, the flare's on its frame's first tick
+comptime {
     const in_len = engine.Strip.ticks_of(&art_vampire.change_in);
     const out_len = engine.Strip.ticks_of(&art_vampire.change_out);
-    for (in_cues) |c| try std.testing.expect(c.tick < in_len);
-    for (out_cues) |c| try std.testing.expect(c.tick < out_len);
+    for (in_cues) |c| if (c.tick >= in_len) @compileError(@tagName(c.sfx) ++ ": past the change");
+    for (out_cues) |c| if (c.tick >= out_len) @compileError(@tagName(c.sfx) ++ ": past the change");
     const all = in_cues ++ out_cues;
-    for (all, 0..) |a, i| for (all[i + 1 ..]) |b| try std.testing.expect(a.sfx != b.sfx);
-}
-
-test "the flare's cues land on the first tick of the flare frame" {
+    for (all, 0..) |a, i| for (all[i + 1 ..]) |b| if (a.sfx == b.sfx)
+        @compileError(@tagName(a.sfx) ++ ": cued twice");
     const beats = &art_vampire.change_in;
     const at = engine.Strip.beat_at(beats, flare_tick);
-    try std.testing.expectEqual(art_vampire.Frame.flare, art_vampire.frame_of(beats[at]));
-    try std.testing.expectEqual(@as(u32, flare_tick), engine.Strip.start_of(beats, at));
+    if (art_vampire.frame_of(beats[at]) != .flare or engine.Strip.start_of(beats, at) != flare_tick)
+        @compileError("the flare's cues miss the flare frame's first tick");
 }

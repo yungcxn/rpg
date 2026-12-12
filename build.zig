@@ -25,6 +25,7 @@ pub fn build(b: *std.Build) void {
     test_options.addOption(bool, "bless", bless);
     test_options.addOptionPathUntracked("golden_dir", b.path("tests/golden"));
     test_options.addOptionPathUntracked("grades_dir", b.path("tests/grades"));
+    test_options.addOption([]const []const u8, "scenarios", scenario_names(b));
     const test_options_mod = test_options.createModule();
     // the headless scenario runner (tests/runner.zig): the scenario tests and zig build listen
     const runner = b.createModule(.{
@@ -77,10 +78,16 @@ pub fn build(b: *std.Build) void {
         twin(b, bakers.ink, optimize),
         twin(b, on_demand.listen, optimize),
         twin(b, on_demand.loud, optimize),
+        twin(b, libs.synth, optimize),
+        twin(b, libs.adpcm, optimize),
+        twin(b, runner, optimize),
     };
     for (test_mods) |mod| {
         const t = b.addTest(.{ .root_module = mod });
-        quick_step.dependOn(&b.addRunArtifact(t).step);
+        // the reach checks walk their folders from the build root
+        const run = b.addRunArtifact(t);
+        run.setCwd(b.path("."));
+        quick_step.dependOn(&run.step);
     }
     walks(b, test_step, sim, engine, target);
 }
@@ -300,7 +307,7 @@ fn bake(b: *std.Build, libs: Libs, pngs: Pngs) Bakers {
     };
 }
 
-// map.zig runs natively in tools/overworld.zig, the game embeds its blob. The tool roots a host
+// map.zig runs natively in tools/overworld.zig, the game embeds its blob; the tool roots a host
 // sim, but analysis is lazy: the map reaches the sheet blob alone (tile emptiness)
 fn overworld(b: *std.Build, libs: Libs, sheet_bin: std.Build.LazyPath) std.Build.LazyPath {
     const engine_host = host_module(b, "src/engine/root.zig", .debug, &.{
@@ -533,4 +540,25 @@ fn tool_step(b: *std.Build, tool: []const u8, root: *std.Build.Module, help: []c
     run.addPassthruArgs();
     run.has_side_effects = true;
     b.step(tool, help).dependOn(&run.step);
+}
+
+// one name per tests/sim/*.txt: a new scenario file is tested without a line of code
+fn scenario_names(b: *std.Build) []const []const u8 {
+    const io = b.graph.io;
+    const path = "tests/sim";
+    var dir = b.root.openDir(io, path, .{ .iterate = true }) catch |err|
+        std.debug.panic("{s}: {t}", .{ path, err });
+    defer dir.close(io);
+    var names: std.ArrayList([]const u8) = .empty;
+    var it = dir.iterate();
+    while (it.next(io) catch |err| std.debug.panic("{s}: {t}", .{ path, err })) |entry| {
+        const stem = std.mem.cutSuffix(u8, entry.name, ".txt") orelse continue;
+        names.append(b.allocator, b.dupe(stem)) catch @panic("OOM");
+    }
+    std.mem.sort([]const u8, names.items, {}, struct {
+        fn less(_: void, x: []const u8, y: []const u8) bool {
+            return std.mem.lessThan(u8, x, y);
+        }
+    }.less);
+    return names.items;
 }

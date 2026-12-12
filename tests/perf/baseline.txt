@@ -1,8 +1,8 @@
-debug cyborg_dash player=0.009 mobs=0.009 particles=0.021 ambience=0.008 world=0.006 scene=0.078 overlay=0.000 submit=0.262 audio=0.102 gpu=0.207 cpu=0.390
-debug field_noon player=0.009 mobs=0.015 particles=0.022 ambience=0.008 world=0.006 scene=0.085 overlay=0.000 submit=0.262 audio=0.098 gpu=0.178 cpu=0.393
-debug night_lights player=0.008 mobs=0.014 particles=0.016 ambience=0.009 world=0.007 scene=0.086 overlay=0.000 submit=0.261 audio=0.107 gpu=0.180 cpu=0.403
-debug skilltree_menu player=0.000 mobs=0.000 particles=0.000 ambience=0.002 world=0.009 scene=0.057 overlay=0.000 submit=0.283 audio=0.071 gpu=0.088 cpu=0.351
-fast cyborg_dash player=0.003 mobs=0.009 particles=0.011 ambience=0.003 world=0.005 scene=0.040 overlay=0.000 submit=0.061 audio=0.053 gpu=0.295 cpu=0.132
-fast field_noon player=0.003 mobs=0.014 particles=0.013 ambience=0.003 world=0.005 scene=0.049 overlay=0.000 submit=0.063 audio=0.034 gpu=0.288 cpu=0.142
-fast night_lights player=0.004 mobs=0.018 particles=0.016 ambience=0.003 world=0.006 scene=0.111 overlay=0.000 submit=0.109 audio=0.041 gpu=0.293 cpu=0.269
-fast skilltree_menu player=0.000 mobs=0.000 particles=0.000 ambience=0.000 world=0.002 scene=0.010 overlay=0.000 submit=0.068 audio=0.014 gpu=0.175 cpu=0.080
+debug cyborg_dash player=0.018 mobs=0.053 particles=0.077 ambience=0.008 world=0.015 scene=0.261 overlay=0.000 submit=0.251 audio=0.125 gpu=0.143 cpu=0.682
+debug field_noon player=0.015 mobs=0.046 particles=0.056 ambience=0.007 world=0.013 scene=0.261 overlay=0.000 submit=0.231 audio=0.107 gpu=0.126 cpu=0.627
+debug night_lights player=0.017 mobs=0.081 particles=0.080 ambience=0.010 world=0.016 scene=0.315 overlay=0.000 submit=0.263 audio=0.106 gpu=0.129 cpu=0.782
+debug skilltree_menu player=0.000 mobs=0.000 particles=0.000 ambience=0.002 world=0.013 scene=0.082 overlay=0.000 submit=0.263 audio=0.072 gpu=0.065 cpu=0.358
+fast cyborg_dash player=0.005 mobs=0.011 particles=0.013 ambience=0.004 world=0.007 scene=0.046 overlay=0.000 submit=0.061 audio=0.025 gpu=0.144 cpu=0.148
+fast field_noon player=0.004 mobs=0.014 particles=0.012 ambience=0.004 world=0.007 scene=0.053 overlay=0.000 submit=0.065 audio=0.022 gpu=0.126 cpu=0.159
+fast night_lights player=0.005 mobs=0.014 particles=0.011 ambience=0.004 world=0.006 scene=0.049 overlay=0.000 submit=0.066 audio=0.023 gpu=0.130 cpu=0.154
+fast skilltree_menu player=0.000 mobs=0.000 particles=0.000 ambience=0.000 world=0.002 scene=0.011 overlay=0.000 submit=0.064 audio=0.014 gpu=0.064 cpu=0.078

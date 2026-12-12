@@ -91,8 +91,7 @@ test "changes: counted per frame, outside the allowed rects flagged, box around 
 
 pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     if (!try run_diff(ctx.io, ctx.arena, out, words)) {
-        out.flush() catch {};
-        std.process.exit(1);
+        return error.Failed;
     }
 }
 

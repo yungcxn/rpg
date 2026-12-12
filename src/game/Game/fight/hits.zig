@@ -50,6 +50,7 @@ const clouds = @import("../world/clouds.zig");
 const Hedge = @import("../weapons/Hedge.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const game_sound = @import("../sound.zig");
+const test_util = @import("../test_util.zig");
 const stop_per_hp = 1;
 const shake_per_hp = 2;
 const down_stop = 3;
@@ -313,7 +314,7 @@ pub const shake_ticks = 6;
 test "exhaustive: guard break: only a class's heavies into a tuck or brace break the bar" {
     try @import("engine").exhaustive.optimized_only();
     var g = Game.init_plain(&overworld.baked);
-    g.mobs = .init(g.overworld.mob_homes[0..1], &.{.crab});
+    test_util.arena(&g, g.overworld.mob_homes[0..1], &.{.crab});
     const holds = g.mobs.row(0).guard.?.holds;
     for (std.enums.values(combat.Weapon)) |w| for (std.enums.values(combat.Move)) |m| {
         for (std.enums.values(mob_types.State)) |state| for (0..13) |poise| for (0..13) |bar| {

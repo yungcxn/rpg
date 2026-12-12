@@ -34,7 +34,7 @@
     },
     {
       "at": "2026-12-04 00:00",
-      "what": "shortcut: tree.dev_start (src/game/player/tree.zig) puts 105 enhancers, 20 heart pieces, 16 stamina pieces and every tool in the normal start; out before release (the user, 2026-12-04)",
+      "what": "shortcut: Skilltree.dev_items (src/game/Skilltree.zig) puts 105 enhancers, 20 heart pieces, 16 stamina pieces and every tool in the normal start; out before release (the user, 2026-12-04)",
       "note": ""
     },
     {
@@ -64,8 +64,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-12 15:25",
-      "secs": 127.521340004,
+      "at": "2026-12-12 17:01",
+      "secs": 153.331712537,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -83,8 +83,8 @@
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-12 14:20",
-      "secs": 24.094,
+      "at": "2026-12-12 16:06",
+      "secs": 23.817,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -145,6 +145,11 @@
     {
       "at": "2026-12-11 20:40",
       "what": "flake: the zig cache (41 GB) lost output files it still listed as built (vk_glfw.zig, test binaries, ink.bin): every build failed with checking cache failed FileNotFound until .zig-cache was cleared; a cold build took 49 s. Cause unknown (no prune ran in the session).",
+      "note": ""
+    },
+    {
+      "at": "2026-12-12 16:50",
+      "what": "perf: debug night_lights cpu +8% (mobs +17%, scene +15%, ~0.06 ms) since the complexity job start, steady over 3 interleaved A/B rounds; ReleaseFast within noise. Baseline re-blessed to the A/B medians (the user 2026-12-12); a profiler would pin it",
       "note": ""
     }
   ]

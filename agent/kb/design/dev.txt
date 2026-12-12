@@ -63,6 +63,10 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   draw ops in agent/tools/px); blades: blade.zig + blade/<weapon>.zig (look, blades, smears,
   hit), blade/paint.zig, blade/saber.zig, one spelling blade_pack; images one module image
   (tools/image.zig + image/: png gif file palette lookup) the game, bakes and px import.
+  agent/tools style (q and a 2026-12-12, agent-style): comments as in src (lower case, no full
+  stop, only a why; textlint checks every .zig); one exit per tool, in main (helpers return
+  errors or fail counts); usage printed from one const on bad args or --help, the header only
+  the //! line and any why (README keeps the summary).
   agent/tools (q and a 2026-12-11, cx-st-agent-tools): the top holds the dev loop tools (gate
   hook work debt decls textlint layers board ctl perf same_frame) and shell.zig, the lib they
   share (argv, run joined, tail, median; a zig run tool imports only at or below its folder);
@@ -136,7 +140,7 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   g.windows (top, menu_under, bag, tree, cards, quit); the tick's sound out (sounds, beds, room,
   calls) stays flat (rebuilt each tick, not state); the rest sorted into blocks.
 - the complexity job never changes game mechanics (the user 2026-12-11: "dont change game
-  mechanics"): a FIXME whose fix would (Moon's late heavy crescent) keeps the behaviour and names
+  mechanics"): a cleanup that would (Moon's late heavy crescent) keeps the behaviour and names
   why. Weapons (q and a 2026-12-11): Game/weapons.zig, a comptime tuple of the weapon files in
   step order, each with step(game, blade) and optional on_hit / reset (@hasDecl), inline for.
 - statuses (q and a 2026-12-11): the status Kind and Affinity enums live in fight/status.zig

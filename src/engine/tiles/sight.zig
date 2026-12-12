@@ -4,7 +4,6 @@
 // so none lies on a tile border and the walk is exact and symmetric; a ray through a tile
 // corner is blocked by either side tile, no sight slips between two diagonal trunks; pure
 const std = @import("std");
-const frame = @import("../frame.zig");
 const layout = @import("../Renderer/shaders/layout.zig");
 
 // a tile in half px

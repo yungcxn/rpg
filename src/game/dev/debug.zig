@@ -655,6 +655,7 @@ const mob_types = @import("../entities/mobs/types.zig");
 const status = @import("../fight/status.zig");
 const player_look = @import("../player/look.zig");
 const status_charge = @import("../Game/fight/Status/Charge.zig");
+const test_util = @import("../Game/test_util.zig");
 
 test "the key turns it on and off, shift cycles the layers only while it is on" {
     const t = std.testing;
@@ -811,7 +812,7 @@ test "every kind in every state, burning and charged, draws its view and changes
     const view = [2]f32{ 320, 180 };
     for (std.enums.values(mob_types.Kind)) |k| {
         var g = Game.init_plain(&overworld.baked);
-        g.mobs = .init(g.overworld.mob_homes[0..1], &.{k});
+        test_util.arena(&g, g.overworld.mob_homes[0..1], &.{k});
         const m = g.mobs.middle(0);
         g.player.place(.{ m[0] - 8, m[1] + 24 });
         const cam = overworld.camera(scene.focus(&g, .{}), view);
@@ -833,7 +834,7 @@ test "the pigeonhole's V is drawn in its own color while open" {
     var buf: [4096]engine.layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
     var g = Game.init_plain(&overworld.baked);
-    g.mobs = .init(g.overworld.mob_homes[0..1], &.{.pigeonhole});
+    test_util.arena(&g, g.overworld.mob_homes[0..1], &.{.pigeonhole});
     g.player.place(g.mobs.middle(0));
     const cam = overworld.camera(scene.focus(&g, .{}), view);
     const open_dot = particles.shape_cell(.dot, open_mouth, false);

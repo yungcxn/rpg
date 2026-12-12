@@ -1,10 +1,11 @@
-//! textlint: line lengths, markdown in docs, merge markers and the //! line of every .zig file
+//! textlint: line lengths, markdown in docs, merge markers, the //! line and comment style of .zig
 
 const std = @import("std");
 
 const max_cols = 100;
-// agent/drafts: raw outputs of old jobs that open entries point at, not held to the doc rules
-const skip_dirs = [_][]const u8{ ".git", ".zig-cache", "zig-out", "drafts" };
+// agent/drafts: raw outputs of old jobs that open entries point at, not held to the doc rules;
+// agent/scratch and agent/pages: git ignored work files
+const skip_dirs = [_][]const u8{ ".git", ".zig-cache", "zig-out", "drafts", "scratch", "pages" };
 const exts = [_][]const u8{ ".zig", ".zon", ".h", ".txt" };
 // agent docs are plain text: none of these (markdown costs tokens and invites formatting)
 const markdown = [_][]const u8{ "`", "**", "```" };
@@ -58,6 +59,41 @@ fn scan(io: std.Io, gpa: std.mem.Allocator, out: *std.Io.Writer, path: []const u
     return hits;
 }
 
+// sentence words a comment may not open with: comments are lower case (kb/design/dev.txt);
+// names (Wren, Player) keep their capital
+const sentence_openers = [_][]const u8{
+    "The",   "A",     "An",   "This", "That", "These", "It",     "Its",  "One",     "Each",
+    "Every", "Where", "When", "If",   "Then", "First", "Prints", "Runs", "Returns", "Notes",
+    "Used",  "With",  "All",  "Now",  "Not",
+};
+
+// src style for comments: lower case, no full stop (the user 2026-12-12, every .zig)
+fn comment_problem(line: []const u8) ?[]const u8 {
+    const lead = std.mem.trimStart(u8, line, " ");
+    if (!std.mem.startsWith(u8, lead, "//")) return null;
+    var text = std.mem.trimStart(u8, lead[2..], "/!");
+    text = std.mem.trimEnd(u8, std.mem.trimStart(u8, text, " "), " ");
+    if (text.len < 2) return null;
+    const last = text[text.len - 2];
+    const ends = text[text.len - 1] == '.' and !std.mem.endsWith(u8, text, "..") and
+        (std.ascii.isAlphanumeric(last) or std.mem.indexOfScalar(u8, ")`\"]>", last) != null);
+    if (ends) return "a comment ends in a full stop";
+    var i: usize = 1;
+    while (i + 2 < text.len) : (i += 1) {
+        const before = text[i - 1];
+        const closer = std.mem.indexOfScalar(u8, ")`\"]>", before) != null;
+        const after_word = std.ascii.isLower(before) or closer;
+        if (text[i] == '.' and text[i + 1] == ' ' and after_word and std.ascii.isUpper(text[i + 2]))
+            return "a full stop inside a comment";
+    }
+    const word_end = std.mem.indexOfAny(u8, text, " :,;(") orelse text.len;
+    // an opener before a capital is part of a name (A Billion Volt)
+    const named = word_end + 1 < text.len and std.ascii.isUpper(text[word_end + 1]);
+    for (sentence_openers) |w| if (!named and std.mem.eql(u8, text[0..word_end], w))
+        return "a comment opens with a capital";
+    return null;
+}
+
 fn check(
     io: std.Io,
     gpa: std.mem.Allocator,
@@ -73,6 +109,7 @@ fn check(
     var it = std.mem.splitScalar(u8, data, '\n');
     var n: usize = 1;
     const doc = std.mem.endsWith(u8, shown, ".txt");
+    const zig = std.mem.endsWith(u8, shown, ".zig");
     if (std.mem.endsWith(u8, shown, ".zig")) if (header_problem(data)) |why| {
         try out.print("{s}:1: {s}\n", .{ shown, why });
         hits += 1;
@@ -84,6 +121,10 @@ fn check(
         }
         if (doc) if (markdown_in(line)) |m| {
             try out.print("{s}:{d}: markdown {s}\n", .{ shown, n, m });
+            hits += 1;
+        };
+        if (zig) if (comment_problem(line)) |why| {
+            try out.print("{s}:{d}: {s}\n", .{ shown, n, why });
             hits += 1;
         };
         if (line.len <= max_cols) continue;
@@ -98,8 +139,8 @@ fn check(
     return hits;
 }
 
-/// Every .zig file opens with exactly one `//!` line saying what the file is or does, so
-/// `grep -h '^//!'` maps the code. Nothing is exempt: build.zig has one, cdeps/ holds no zig.
+/// every .zig file opens with exactly one `//!` line saying what the file is or does, so
+/// `grep -h '^//!'` maps the code; nothing is exempt: build.zig has one, cdeps/ holds no zig
 fn header_problem(data: []const u8) ?[]const u8 {
     var it = std.mem.splitScalar(u8, data, '\n');
     const first = it.next() orelse "";
@@ -120,7 +161,7 @@ fn is_conflict(line: []const u8) bool {
         std.mem.startsWith(u8, line, ">>>>>>> ") or std.mem.startsWith(u8, line, "||||||| ");
 }
 
-/// A path below agent/: the txt files at the top (rules, README, taste), kb and playbooks.
+/// a path below agent/: the txt files at the top (rules, README, taste), kb and playbooks
 fn is_doc(sub: []const u8) bool {
     if (std.mem.indexOfScalar(u8, sub, '/') == null) return true;
     for (doc_dirs) |d| if (std.mem.startsWith(u8, sub, d)) return true;
@@ -203,4 +244,17 @@ fn rep(comptime s: []const u8, comptime n: usize) []const u8 {
 
 test {
     std.testing.refAllDecls(@This());
+}
+
+test "comment style: lower case, no full stop; names, ellipses and code untouched" {
+    const t = std.testing;
+    try t.expect(comment_problem("// the pool steps.") != null);
+    try t.expect(comment_problem("/// The pool steps") != null);
+    try t.expect(comment_problem("//! a pool. It steps") != null);
+    try t.expect(comment_problem("    // Wren lunges further after a parry") == null);
+    try t.expect(comment_problem("// part=ms ...") == null);
+    try t.expect(comment_problem("// kb/perf.txt and 0.5 s") == null);
+    try t.expect(comment_problem("const x = 1; // The") == null);
+    try t.expect(comment_problem("// A missing file") != null);
+    try t.expect(comment_problem("//! A Billion Volt, the thunder scroll") == null);
 }

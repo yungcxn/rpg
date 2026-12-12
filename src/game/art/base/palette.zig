@@ -40,7 +40,7 @@ pub const rgb = [16]u32{
 };
 
 // lighting ramps: each color's darker (cooler) and lighter (warmer)
-// neighbour, hue shifted like pixel art shading. indexed by `Color`.
+// neighbour, hue shifted like pixel art shading. indexed by `Color`
 pub const Ramp = struct { down: Color, up: Color };
 pub const ramps = [16]Ramp{
     .{ .down = .clear, .up = .clear },
@@ -123,7 +123,7 @@ pub fn map_of(t: Tint) [16]Color {
     };
 }
 
-// how each color looks in warm (lantern) light: its warm neighbour, reddish to yellowish.
+// how each color looks in warm (lantern) light: its warm neighbour, reddish to yellowish
 // indexed by `Color`; lit pixels dither toward it by the warm light's share
 pub const warm = [16]Color{
     .clear,  .wine,  .rust, .wine,   .orange, .orange, .rust, .sand,

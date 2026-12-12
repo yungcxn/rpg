@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const combat = @import("fight/combat.zig");
-const overworld = @import("world/overworld.zig");
 
 const Player = @This();
 const look = @import("player/look.zig");
@@ -771,6 +770,8 @@ pub fn place(self: *Player, pos: @Vector(2, f32)) void {
 test {
     _ = @import("player/test_player.zig");
     _ = @import("player/test_cyborg_form.zig");
+    _ = @import("player/test_morph.zig");
+    _ = @import("player/test_look.zig");
     _ = @import("player/test_leopard_form.zig");
     _ = bound;
 }

@@ -8,6 +8,7 @@ const mob_turn = @import("../fight/mob_turn.zig");
 const Game = @import("../../Game.zig");
 const engine = @import("engine");
 const grid = @import("../../world/overworld/grid.zig");
+const listener = @import("listener.zig");
 
 pub fn scared(self: *const Game, at: @Vector(2, f32)) bool {
     const blast = mob_turn.banger_blast;
@@ -37,4 +38,13 @@ pub fn forest_side(tx: usize, ty: usize) i8 {
     const to_end = @min(ty, grid.h - 1 - ty);
     if (to_end <= to_side) return 0;
     return sfx.pan_of(if (tx < grid.w / 2) -1000 else 1000);
+}
+
+test "the pond is heard from its nearest water tile, nothing without sources" {
+    const t = std.testing;
+    try t.expect(overworld.baked.water.len > 0);
+    const w0 = overworld.baked.water[0];
+    const d = listener.nearest(overworld.baked.water, .{ w0[0] - 30, w0[1] }).?;
+    try t.expect(d[0] <= 30 and d[0] > 0);
+    try t.expectEqual(@as(?@Vector(2, f32), null), listener.nearest(&.{}, .{ 0, 0 }));
 }

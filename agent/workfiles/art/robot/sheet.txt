@@ -1,5 +1,5 @@
 # the grazer (the rogue robot, agent/workfiles/blender/robot.py) on the sheet: `zig build px --
-# rasterize /tmp/robot.tri agent/workfiles/art/robot/sheet.txt` (playbooks/3d-pixel.txt). every shot
+# rasterize agent/scratch/robot.tri agent/workfiles/art/robot/sheet.txt` (playbooks/3d-pixel.txt). every shot
 # keeps the export's 48x16 cell (the snout and the wreck's feeler reach past one tile): the
 # walk at 36,29, the rest in row 1 from 77 (art.zig `robot`); drawn facing right, the game
 # mirrors it.

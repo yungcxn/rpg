@@ -40,7 +40,7 @@ pub const MarkLine = struct {
         return .{ .key = key, .frame = frame, .x = v[0], .y = v[1], .angle = v[2] };
     }
 };
-/// weld: a bit per weld group the part is in; two parts sharing a bit grow together.
+/// weld: a bit per weld group the part is in; two parts sharing a bit grow together
 pub const Part = struct { name: []const u8, weld: u64 = 0 };
 pub const Shots = std.StringArrayHashMapUnmanaged(Shot);
 

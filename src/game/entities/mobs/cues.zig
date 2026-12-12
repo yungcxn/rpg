@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const Mobs = @import("../Mobs.zig");
-const sfx = @import("../../audio/sfx.zig");
 const tripod = @import("tripod.zig");
 const recipes = @import("recipes");
 const kinds = @import("kinds.zig");

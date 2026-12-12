@@ -11,13 +11,15 @@ const test_util = @import("../test_util.zig");
 const Worn = @import("Worn.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const Binder = @import("../../cards/Binder.zig");
-const terrain = @import("../../world/overworld/terrain.zig");
 const SlowSoul = @import("../../cards/SlowSoul.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const engine = @import("engine");
 const cards_Homesick = @import("../../cards/Homesick.zig");
 const Homesick_Rewind = @import("../../cards/Homesick/Rewind.zig");
 const player_look = @import("../../player/look.zig");
+const CardsMenu = @import("../../ui/CardsMenu.zig");
+const lighting = @import("../../world/lighting.zig");
+const grid = @import("../../world/overworld/grid.zig");
 
 fn wearing(card: cards.Id) Game {
     var g = Game.init_plain(&overworld.baked);
@@ -210,7 +212,8 @@ test "Ring True: a landed parry staggers a mob beside the player, then the card 
     for ([_]?cards.Id{ .ring_true, null }) |card| {
         var g = if (card) |c| wearing(c) else Game.init_plain(&overworld.baked);
         const homes = g.overworld.mob_homes;
-        g.mobs = .init(&.{ homes[0], .{ homes[0][0], homes[0][1] + 200 } }, &.{ .grazer, .crab });
+        const far = [2]f32{ homes[0][0], homes[0][1] + 200 };
+        test_util.arena(&g, &.{ homes[0], far }, &.{ .grazer, .crab });
         test_util.until_lunge(&g);
         try t.expectEqual(mob_types.State.lunge, g.mobs.state[0]);
         const me = g.player.feet_middle();
@@ -234,7 +237,7 @@ test "Ring True's stagger: plain kinds out of a free or attacking stance, chasin
     const t = std.testing;
     for (std.enums.values(mob_types.Kind)) |k| for (std.enums.values(mob_types.State)) |s| {
         var g = Game.init_plain(&overworld.baked);
-        g.mobs = .init(g.overworld.mob_homes[0..1], &.{k});
+        test_util.arena(&g, g.overworld.mob_homes[0..1], &.{k});
         g.player.place(.{ 0, 0 });
         g.mobs.state[0] = s;
         g.mobs.timer[0] = 5;
@@ -289,4 +292,98 @@ test "Featherweight: a roll pressed in flight starts at once; bare, the flight l
     }
     try t.expect(g.player.mode == .roll and !g.player.flinching());
     try t.expect(bare.player.mode != .roll);
+}
+
+test "the binder opens from the world or the pause menu, wears a card at the well, hud shows it" {
+    const t = std.testing;
+    var g = Game.init_plain(&overworld.baked);
+    g.weather_forced = .{};
+    test_util.tap(&g, .cards);
+    try t.expect(g.open(.cards) and !g.open(.menu));
+    test_util.tap(&g, .cards);
+    try t.expect(!g.open(.cards) and !g.open(.menu));
+    test_util.feet_at(&g, test_util.by_well(&g));
+    try t.expect(g.near_well());
+    test_util.tap(&g, .menu);
+    test_util.tap(&g, .cards);
+    try t.expect(g.open(.cards) and g.open(.menu));
+    try t.expectEqual(@as(u8, 0), g.cards.worn_count());
+    g.step(.initOne(.interact));
+    try t.expect(g.sounds.contains(.sleeve_crinkle));
+    g.step(.empty);
+    var snapped = false;
+    for (0..CardsMenu.anim_ticks) |_| {
+        g.step(.empty);
+        snapped = snapped or g.sounds.contains(.card_snap);
+    }
+    try t.expect(snapped);
+    try t.expectEqual(@as(?cards.Id, .slow_soul), g.cards.worn[0]);
+    try t.expectEqual(Binder.Mini.lit, g.cards.mini_of(0, g.card_context()));
+    test_util.tap(&g, .menu);
+    try t.expect(!g.open(.cards) and g.open(.menu));
+    test_util.tap(&g, .menu);
+    try t.expect(!g.open(.menu));
+}
+
+test "away from the well the binder refuses a swap" {
+    const t = std.testing;
+    var g = Game.init_plain(&overworld.baked);
+    test_util.feet_at(&g, test_util.by_well(&g) + @Vector(2, f32){ 0, 200 });
+    try t.expect(!g.near_well());
+    test_util.tap(&g, .menu);
+    test_util.tap(&g, .cards);
+    g.step(.initOne(.interact));
+    try t.expect(g.sounds.contains(.skilltree_knock));
+    try t.expectEqual(@as(u8, 0), g.cards.worn_count());
+    try t.expectEqual(@as(?CardsMenu.Note, .not_here), g.windows.cards.note);
+}
+
+test "two cards worn one after the other through the game" {
+    const t = std.testing;
+    var g = Game.init_plain(&overworld.baked);
+    test_util.feet_at(&g, test_util.by_well(&g));
+    test_util.tap(&g, .menu);
+    test_util.tap(&g, .cards);
+    test_util.tap(&g, .interact);
+    for (0..CardsMenu.anim_ticks + 10) |_| g.step(.empty);
+    try t.expectEqual(@as(?cards.Id, .slow_soul), g.cards.worn[0]);
+    test_util.tap(&g, .right);
+    try t.expectEqual(@as(u8, 1), g.windows.cards.pocket);
+    test_util.tap(&g, .interact);
+    try t.expect(g.windows.cards.anim != null);
+    for (0..CardsMenu.anim_ticks + 10) |_| g.step(.empty);
+    try t.expectEqual(@as(?cards.Id, .homesick), g.cards.worn[1]);
+}
+
+test "card context: night is the lighting's night, tall plants are the tile under the feet" {
+    const t = std.testing;
+    var g = Game.init_plain(&overworld.baked);
+
+    g.day_tick = @intFromFloat(20.6 * lighting.ticks_per_hour);
+    try t.expect(g.card_context().night);
+    g.day_tick = @intFromFloat(5.5 * lighting.ticks_per_hour);
+    try t.expect(!g.card_context().night);
+    g.day_tick = 12 * lighting.ticks_per_hour;
+    try t.expect(!g.card_context().night);
+
+    var spot: ?usize = null;
+    for (g.overworld.tall, 0..) |plant, i| {
+        if (plant != .none) {
+            spot = i;
+            break;
+        }
+    }
+    const index = spot orelse return error.NoTallPlantInWorld;
+    const centre = @Vector(2, f32){
+        (@as(f32, @floatFromInt(index % grid.w)) + 0.5) * engine.layout.tile_px,
+        (@as(f32, @floatFromInt(index / grid.w)) + 0.5) * engine.layout.tile_px,
+    };
+    const offset = g.player.feet_middle();
+    g.player.place(.{
+        centre[0] - (offset[0] - g.player.pos[0]),
+        centre[1] - (offset[1] - g.player.pos[1]),
+    });
+    try t.expect(g.card_context().tall_plants);
+    g.teleport(0, 0);
+    try t.expect(!g.card_context().tall_plants);
 }

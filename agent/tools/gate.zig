@@ -1,14 +1,6 @@
 //! gate: every gate of agent/README.txt in parallel, one line per step
 
-// the fail lines and the tail of a failing step's output, slow steps noted as debt (debt.zig). Each
-// step runs only when its inputs changed: the build when compiled files did, the live golden run
-// when src, assets or tests did, a changed agent tool runs its tests; --gpu adds the gpu live tests
-// offscreen on the real gpu (after render changes). All green: the tree's fingerprint goes to
-// stamp_path, the Stop hook (hook.zig) compares against it.
-// --perf adds the perf check (tools/perf.zig: both builds, the tests/perf scenes, against
-// tests/perf/baseline.txt) after the golden run, alone (takes minutes, so never by default).
-// --full: every step and every test (the commit hook).
-// usage: zig run agent/tools/gate.zig -- [--gpu] [--full] [--perf]
+// all green: the tree's fingerprint goes to stamp_path, the Stop hook (hook.zig) compares it
 const std = @import("std");
 const debt = @import("debt.zig");
 const shell = @import("shell.zig");
@@ -17,6 +9,18 @@ pub const stamp_path = ".zig-cache/agent-gate";
 // the tree's fingerprint after a green gate --full --gpu: the commit hook skips an unchanged tree
 const full_stamp_path = ".zig-cache/agent-gate-full";
 const tail_lines = 40;
+
+const usage =
+    \\usage: zig run agent/tools/gate.zig -- [--gpu] [--full] [--perf]
+    \\  every gate in parallel, one line a step; a failing step's fail lines and output tail;
+    \\  slow steps noted as debt (debt.zig); a step runs only when its inputs changed: the build
+    \\  when compiled files did, the golden run when src, assets or tests did, a changed agent
+    \\  tool its tests
+    \\  --gpu: the gpu live tests offscreen on the real gpu (after render changes)
+    \\  --full: every step and every test (the commit hook)
+    \\  --perf: the perf check (agent/tools/perf.zig) after the golden run, alone (minutes)
+    \\
+;
 
 // every gate runs test-quick; --full (the commit hook, .githooks/pre-commit) runs test: the
 // walk shards (tests/walks.zig) and the exhaustive src tests too (the user 2026-12-07)
@@ -58,9 +62,14 @@ const Step = struct {
 };
 
 pub fn main(init: std.process.Init) !void {
+    run(init) catch |err| return shell.end(err, usage);
+}
+
+fn run(init: std.process.Init) !void {
     const io = init.io;
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
+    if (shell.asks_help(args)) return error.Help;
     const root = std.Io.Dir.cwd();
     const proofs = if (root.statFile(io, "proofs/lakefile.toml", .{})) |_| true else |_| false;
     var o: Options = .{ .gpu = false, .proofs = proofs };
@@ -71,10 +80,7 @@ pub fn main(init: std.process.Init) !void {
             o.full = true;
         } else if (std.mem.eql(u8, a, "--perf")) {
             o.perf = true;
-        } else {
-            std.debug.print("usage: gate [--gpu] [--full] [--perf]\n", .{});
-            std.process.exit(2);
-        }
+        } else return error.Usage;
     }
     if (o.full and o.gpu) if (root.readFileAlloc(io, full_stamp_path, arena, .limited(64))) |s| {
         if (std.mem.eql(u8, s, &try hex_fingerprint(io, arena, root))) {
@@ -127,7 +133,7 @@ pub fn main(init: std.process.Init) !void {
     }
     try out.print("{s}\n", .{if (green) "gate: green" else "gate: red"});
     try out.flush();
-    if (!green) std.process.exit(1);
+    if (!green) return error.Failed;
 }
 
 const Cmds = std.ArrayList([]const u8);
@@ -159,11 +165,11 @@ fn run_phase(
         s.* = .{ .cmd = cmd };
     }
     if (how == .alone) {
-        for (steps) |*s| run(io, s);
+        for (steps) |*s| run_step(io, s);
         return steps;
     }
     const threads = try arena.alloc(std.Thread, steps.len);
-    for (steps, threads) |*s, *t| t.* = try std.Thread.spawn(.{}, run, .{ io, s });
+    for (steps, threads) |*s, *t| t.* = try std.Thread.spawn(.{}, run_step, .{ io, s });
     for (threads) |t| t.join();
     return steps;
 }
@@ -229,7 +235,7 @@ fn out_line(io: std.Io, line: []const u8) !void {
     try fw.interface.flush();
 }
 
-fn run(io: std.Io, s: *Step) void {
+fn run_step(io: std.Io, s: *Step) void {
     const start = std.Io.Clock.awake.now(io);
     const r = shell.run(io, std.heap.smp_allocator, s.cmd) catch |e| {
         s.out = @errorName(e);

@@ -3,7 +3,6 @@
 
 const std = @import("std");
 const particles = @import("particles.zig");
-const sfx = @import("../../audio/sfx.zig");
 const combat = @import("../../fight/combat.zig");
 const kit = @import("../../audio/kit.zig");
 const Game = @import("../../Game.zig");

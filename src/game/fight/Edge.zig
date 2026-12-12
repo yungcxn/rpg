@@ -56,60 +56,6 @@ fn next_light(e: Edge, c: combat.Class) ?combat.Move {
     return if (e.streak < c.lights) combat.lights[e.streak] else null;
 }
 
-// FIXME: these three example tests (hone, no hone, the parry's lunge) prove less than the edge
-// walk below, which checks the same rules over every reachable state of every class: keep
-// the walk, cut the examples
-test "a light chain landed whole hones the next landed swing, once; a hurt or a miss undoes" {
-    const t = std.testing;
-    var e: Edge = .{};
-    for (combat.lights[0..3]) |m| {
-        try t.expectEqual(@as(u8, 0), e.bonus(.hedgecutter));
-        e.started(.hedgecutter, m, 0);
-        e.landed(.hedgecutter, m);
-    }
-    try t.expectEqual(@as(u8, 1), e.bonus(.hedgecutter));
-    e.started(.hedgecutter, .light1, 0);
-    e.landed(.hedgecutter, .light1);
-    try t.expectEqual(@as(u8, 0), e.bonus(.hedgecutter));
-    e = .{};
-    e.started(.hedgecutter, .light1, 0);
-    e.landed(.hedgecutter, .light1);
-    e.started(.hedgecutter, .light2, 0);
-    e.started(.hedgecutter, .light3, 0);
-    e.landed(.hedgecutter, .light3);
-    try t.expect(!e.honed);
-    e = .{ .honed = true };
-    e.hurt();
-    try t.expect(!e.honed);
-}
-
-test "only a class with a hone hones" {
-    var e: Edge = .{};
-    for (combat.lights[0..2]) |m| {
-        e.started(.bridgebreaker, m, 0);
-        e.landed(.bridgebreaker, m);
-    }
-    try std.testing.expectEqual(@as(u8, 0), e.bonus(.bridgebreaker));
-}
-
-test "a parry with Wren lets the next lunge inside the window reach further, once" {
-    const t = std.testing;
-    var e: Edge = .{};
-    e.parried(.wren, 100);
-    e.started(.wren, .light1, 110);
-    try t.expectEqual(@as(f32, 0), e.reach(.wren));
-    e.started(.wren, .lunge, 120);
-    try t.expectEqual(combat.classes.get(.wren).parry_reach, e.reach(.wren));
-    e.started(.wren, .lunge, 130);
-    try t.expectEqual(@as(f32, 0), e.reach(.wren));
-    e.parried(.wren, 100);
-    e.started(.wren, .lunge, 100 + parry_window);
-    try t.expectEqual(@as(f32, 0), e.reach(.wren));
-    e.parried(.hedgecutter, 100);
-    e.started(.hedgecutter, .lunge, 101);
-    try t.expectEqual(@as(f32, 0), e.reach(.hedgecutter));
-}
-
 // every state the edge reaches per class by every event, at a fixed now (a lapse stands for
 // the window running out): the hone only by the class's whole chain landed in order and spent
 // by the next landed swing, the far lunge only right after an armed parry, a hurt undoes all

@@ -9,7 +9,6 @@ pub const rows = 3;
 pub const page_break = '\x0c';
 
 pub const Voice = enum { person, machine };
-const reactions = @import("dialogue/reactions.zig");
 const interactables = @import("../entities/interactables.zig");
 
 pub const Speech = struct {

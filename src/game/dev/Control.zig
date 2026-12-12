@@ -7,11 +7,8 @@ const cards = @import("../cards.zig");
 const Binder = @import("../cards/Binder.zig");
 const controls = @import("../input/controls.zig");
 const Game = @import("../Game.zig");
-const combat = @import("../fight/combat.zig");
 const scene = @import("../view/scene.zig");
-const weather = @import("../world/weather.zig");
 const laps = @import("../Game/laps.zig");
-const Clouds = @import("../world/Clouds.zig");
 const control_input = @import("Control/input.zig");
 const control_world = @import("Control/world.zig");
 const control_player = @import("Control/player.zig");
@@ -79,8 +76,8 @@ pub fn may_tick(self: *const Control) bool {
     return !self.paused or self.steps_left > 0;
 }
 
-// ticks to run now. A paused windowless run (headless, offscreen) runs a step's ticks at once:
-// nothing watches the wall clock there. Otherwise real time (`pending`, capped) decides.
+// ticks to run now; a paused windowless run (headless, offscreen) runs a step's ticks at once:
+// nothing watches the wall clock there; otherwise real time (`pending`, capped) decides
 pub fn due_ticks(self: *const Control, pending: *f64, elapsed: f64, windowless: bool) u32 {
     if (windowless and self.paused) {
         pending.* = 0;

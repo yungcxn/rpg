@@ -55,7 +55,7 @@ fn hands_free(m: @import("../../Player.zig").Mode) bool {
     };
 }
 
-// E with nothing else in reach: the held consumable is used, false when none is held. A
+// E with nothing else in reach: the held consumable is used, false when none is held; a
 // slow heal while one runs or at full health is refused (the tired sound, nothing taken)
 pub fn use_held(game: *Game) bool {
     const it = game.inventory.held() orelse return false;

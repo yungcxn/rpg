@@ -27,8 +27,8 @@ pub fn save_sheet(ctx: *Ctx) !void {
 
 pub const Argv = struct { sheet_path: ?[]const u8, rest: []const []const u8 };
 
-/// The sheet a command works on: `--sheet <png>` right after px, else RPG_SHEET, else null
-/// (the root's assets/sheet.png), so a scratch try never writes the real sheet.
+/// the sheet a command works on: `--sheet <png>` right after px, else RPG_SHEET, else null
+/// (the root's assets/sheet.png), so a scratch try never writes the real sheet
 pub fn split_sheet(argv: []const []const u8, env: ?[]const u8) !Argv {
     if (argv.len > 1 and std.mem.eql(u8, argv[1], "--sheet")) {
         if (argv.len < 3) return error.Usage;

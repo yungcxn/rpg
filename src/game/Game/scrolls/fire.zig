@@ -208,7 +208,7 @@ const game_sound = @import("../sound.zig");
 // the fire scroll in hand, a mob `dx` px to the right, mana full
 fn scroll_at(dx: f32, kind: mob_types.Kind) Game {
     var g = Game.init_plain(&overworld.baked);
-    g.mobs = .init(g.overworld.mob_homes[0..1], &.{kind});
+    test_util.arena(&g, g.overworld.mob_homes[0..1], &.{kind});
     _ = test_util.mob_target(&g, dx);
     g.mobs.hp[0] = 100;
     g.player.weapon = .fire;

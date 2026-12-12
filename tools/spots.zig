@@ -1,7 +1,7 @@
 //! build step: the skill tree's node spots parsed from assets/menu_spots.txt, written as a blob
 
-// usage: spots <menu_spots.txt> <spots.bin>. A bad line fails this run, so the build. The game
-// reads the blob back at comptime (src/game/skilltree/spots.zig).
+// usage: spots <menu_spots.txt> <spots.bin>; a bad line fails this run, so the build; the game
+// reads the blob back at comptime (src/game/skilltree/spots.zig)
 const std = @import("std");
 const blob = @import("blob");
 const spots = @import("spots_layout");

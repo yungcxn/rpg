@@ -24,7 +24,7 @@ const folders = [_]Folder{
     .{ .path = "agent/playbooks", .index = "playbooks", .prefix = "", .kinds = &.{} },
 };
 
-/// Prints one line per problem, returns their count. A missing README or folder is no problem.
+/// prints one line per problem, returns their count; a missing README or folder is no problem
 pub fn lint(gpa: std.mem.Allocator, io: std.Io, root: std.Io.Dir, out: *std.Io.Writer) !usize {
     const readme = root.readFileAlloc(io, readme_path, gpa, .unlimited) catch "";
     const open = root.readFileAlloc(io, open_path, gpa, .unlimited) catch "";
@@ -162,7 +162,7 @@ test "lint names unindexed docs, a missing kind, a draft no job names" {
     const files = [_][2][]const u8{
         .{ readme_path, "agent: rules.txt\n\nkb (knowledge): perf, lean.\nplans: mobs.\n" },
         .{ "agent/rules.txt", "rules\n" },
-        .{ "agent/FIXME.txt", "FIXME\n" },
+        .{ "agent/notes.txt", "notes\n" },
         .{ "agent/kb/perf.txt", "perf: knowledge, numbers\n" },
         .{ "agent/kb/lean.txt", "lean 4 here\n" },
         .{ "agent/kb/stray.txt", "stray: knowledge\n" },
@@ -182,7 +182,7 @@ test "lint names unindexed docs, a missing kind, a draft no job names" {
     for ([_][]const u8{
         "agent/kb/stray.txt: not named in README's kb index",
         "agent/kb/lean.txt: the first line does not open with \"lean: knowledge|decisions\"",
-        "agent/FIXME.txt: not named in README",
+        "agent/notes.txt: not named in README",
         "agent/drafts/old.txt: no open.json entry names it",
     }) |want| try t.expect(std.mem.indexOf(u8, text, want) != null);
     try t.expectEqual(4, hits);

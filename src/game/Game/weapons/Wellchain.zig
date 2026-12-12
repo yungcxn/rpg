@@ -426,7 +426,7 @@ test "wellchain: the slam lands far ahead, not at the feet" {
 fn below(g: *Game, kind: objects.Object, tiles: f32) @Vector(2, f32) {
     g.mobs.n = 0;
     g.player.weapon = .wellchain;
-    const i = std.mem.indexOfScalar(objects.Object, g.overworld.obj_kind, kind).?;
+    const i = test_util.first_object(g, kind);
     const p = g.overworld.obj_pos[i];
     g.player.place(.{ p[0], p[1] + engine.layout.tile_px * (1 + tiles) - Player.box_y });
     g.player.dir = .up;

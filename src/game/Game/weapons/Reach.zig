@@ -9,7 +9,6 @@ const particles = @import("../world/particles.zig");
 const Knocks = @import("Knocks.zig");
 const Status = @import("../fight/Status.zig");
 const player_sounds = @import("../world/player_sounds.zig");
-const sfx = @import("../../audio/sfx.zig");
 const Wellchain = @import("Wellchain.zig");
 
 const Reach = @This();
@@ -286,13 +285,12 @@ fn ring(level: u2) Game {
     const kinds = [_]mob_types.Kind{ .grazer, .collie, .grazer, .banger };
     var homes: [places.len][2]f32 = undefined;
     for (places, &homes) |p, *h| h.* = at + p;
-    g.mobs = .init(&homes, &kinds);
+    test_util.arena(&g, &homes, &kinds);
     for (0..places.len) |i| {
         const m = g.mobs.middle(i);
         g.mobs.pos[i][0] += homes[i][0] - m[0];
         g.mobs.pos[i][1] += homes[i][1] - m[1];
-        g.mobs.state[i] = .recover;
-        g.mobs.timer[i] = 60_000;
+        test_util.still(&g, i);
         g.mobs.hp[i] = 200;
     }
     g.player.place(.{ at[0] - 8, at[1] - 28 });

@@ -1,5 +1,4 @@
 //! a tile grid of any size: its collision grid and the box tests over it
-const frame = @import("../frame.zig");
 const layout = @import("../Renderer/shaders/layout.zig");
 
 const edge_epsilon = 0.001;

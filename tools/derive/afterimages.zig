@@ -1,11 +1,11 @@
 //! the cyborg dash's afterimages derived from its band (the build's derive step)
 
 // the lean as a dithered sky blue purple ramp (the user 2026-12-06: 2 or 3 afterimages,
-// dithered between the picked tints, not plain blue). The ramp runs along the whole trail,
+// dithered between the picked tints, not plain blue); the ramp runs along the whole trail,
 // newest front sky, oldest back purple, each step an ordered dither of two tints; older images
-// thin out and the ink outline stays. Rows 29..31, tx 0..35 are build output (age a, facing f
+// thin out and the ink outline stays; rows 29..31, tx 0..35 are build output (age a, facing f
 // at tx (a * 3 + f) * 3; src/game/art/forms/cyborg.zig afterimage reads it the same way): the drawn
-// pngs keep them empty.
+// pngs keep them empty
 const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");

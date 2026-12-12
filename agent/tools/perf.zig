@@ -1,14 +1,19 @@
 //! perf: builds both modes, runs the tests/perf scenes offscreen, checks the per system ms
 
-// perf: for each mode (fast = ReleaseFast, debug) zig build install, then each scene of
-// tests/perf/*.txt through ctl --launch --offscreen (the scene's `perf <frames>` prints one
-// line, avg/max ms per part, src/game/Game/laps.zig), the median of --runs runs, against
-// tests/perf/baseline.txt: lines `<mode> <scene> part=ms ...` (the averages). A part fails
-// above its limit: base * factor + floor, factors from run to run noise (kb/perf.txt).
-// usage: zig run agent/tools/perf.zig -- check|bless|show [--mode fast|debug] [--runs N]
-//   check: exit 1 on a regression, bless: rewrites the lines of the modes run, show: numbers
+// a part fails above its limit: base * factor + floor, factors from run to run noise
+// (kb/perf.txt: compare trees only interleaved, one run drifts +-25%)
 const std = @import("std");
 const shell = @import("shell.zig");
+
+const usage =
+    \\usage: zig run agent/tools/perf.zig -- check|bless|show [--mode fast|debug] [--runs N]
+    \\  per mode (fast = ReleaseFast, debug) zig build install, then each tests/perf/*.txt scene
+    \\  through ctl --launch --offscreen (its `perf <frames>` line: avg/max ms per part,
+    \\  src/game/Game/laps.zig), the median of --runs runs (3), against tests/perf/baseline.txt
+    \\  (lines `<mode> <scene> part=ms ...`, the averages)
+    \\  check: exit 1 on a regression; bless: rewrites the lines of the modes run; show: numbers
+    \\
+;
 
 const scene_dir = "tests/perf";
 const baseline_path = "tests/perf/baseline.txt";
@@ -40,7 +45,7 @@ pub fn limit_of(name: []const u8) Limit {
     return part_limit;
 }
 
-/// The averages of `name=avg[/max] ...` pairs, the skipped ones left out.
+/// the averages of `name=avg[/max] ...` pairs, the skipped ones left out
 pub fn parse_pairs(gpa: std.mem.Allocator, text: []const u8) ![]Metric {
     var out: std.ArrayList(Metric) = .empty;
     var it = std.mem.tokenizeScalar(u8, text, ' ');
@@ -60,13 +65,13 @@ fn is_skipped(name: []const u8) bool {
     return false;
 }
 
-/// The metrics of a `perf ...` reply line; null for any other line.
+/// the metrics of a `perf ...` reply line; null for any other line
 pub fn parse_line(gpa: std.mem.Allocator, line: []const u8) !?[]Metric {
     if (!std.mem.startsWith(u8, line, "perf ")) return null;
     return try parse_pairs(gpa, line["perf ".len..]);
 }
 
-/// Each metric's median over runs of one binary (the same names in the same order).
+/// each metric's median over runs of one binary (the same names in the same order)
 pub fn median(gpa: std.mem.Allocator, runs: []const []const Metric) ![]Metric {
     const out = try gpa.dupe(Metric, runs[0]);
     for (out, 0..) |*o, i| {
@@ -85,8 +90,8 @@ fn find(metrics: []const Metric, name: []const u8) ?f32 {
     return null;
 }
 
-/// Prints a FAIL line per metric over its limit against the baseline, per metric only one
-/// side has (a renamed or new part: perf bless); true when any did.
+/// prints a FAIL line per metric over its limit against the baseline, per metric only one
+/// side has (a renamed or new part: perf bless); true when any did
 pub fn regressed(
     out: *std.Io.Writer,
     label: []const u8,
@@ -153,12 +158,15 @@ const Options = struct { verb: Verb, only: ?[]const u8 = null, runs: usize = def
 const max_runs = 15;
 
 pub fn main(init: std.process.Init) !void {
+    run(init) catch |err| return shell.end(err, usage);
+}
+
+fn run(init: std.process.Init) !void {
     const io = init.io;
     const gpa = init.arena.allocator();
-    const o = options(try init.minimal.args.toSlice(gpa)) catch {
-        std.log.err("usage: perf check|bless|show [--mode fast|debug] [--runs N]", .{});
-        std.process.exit(2);
-    };
+    const args = try init.minimal.args.toSlice(gpa);
+    if (shell.asks_help(args)) return error.Help;
+    const o = options(args) catch return error.Usage;
     var buf: [4096]u8 = undefined;
     var fw = std.Io.File.stdout().writerStreaming(io, &buf);
     const out = &fw.interface;
@@ -176,10 +184,7 @@ pub fn main(init: std.process.Init) !void {
         .show => false,
     };
     try out.print("perf: {s}\n", .{if (failed) "red" else "ok"});
-    if (failed) {
-        try out.flush();
-        std.process.exit(1);
-    }
+    if (failed) return error.Failed;
 }
 
 fn options(args: []const [:0]const u8) !Options {
@@ -208,12 +213,11 @@ fn measure(io: std.Io, gpa: std.mem.Allocator, o: Options, out: *std.Io.Writer) 
         const built = try shell.run(io, gpa, mode.build);
         if (!built.ok) {
             try out.print("FAIL build {s}\n{s}\n", .{ mode.name, built.out });
-            try out.flush();
-            std.process.exit(1);
+            return error.Failed;
         }
         for (names) |scene| {
             var runs: [max_runs][]Metric = undefined;
-            for (runs[0..o.runs]) |*run| run.* = try scene_run(io, gpa, mode.name, scene, out);
+            for (runs[0..o.runs]) |*one| one.* = try scene_run(io, gpa, mode.name, scene, out);
             const m: Measured = .{
                 .mode = mode.name,
                 .scene = scene,
@@ -245,8 +249,7 @@ fn scene_run(
     var lines = std.mem.splitScalar(u8, r.out, '\n');
     while (lines.next()) |l| if (try parse_line(gpa, l)) |metrics| return metrics;
     try out.print("FAIL {s} {s}: no perf line\n{s}\n", .{ mode, scene, r.out });
-    try out.flush();
-    std.process.exit(1);
+    return error.Failed;
 }
 
 fn check(

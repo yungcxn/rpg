@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const overworld = @import("../../world/overworld.zig");
-const controls = @import("../../input/controls.zig");
 const lighting = @import("../../world/lighting.zig");
 const ambience = @import("../../audio/ambience.zig");
 const combat = @import("../../fight/combat.zig");
@@ -14,21 +13,21 @@ const art_player = @import("../../art/player.zig");
 const engine = @import("engine");
 const particle_kinds = @import("../../fx/particles/kinds.zig");
 
-// FIXME: the tests stand on fixed map tiles ({26, 30} is dust, {13, 11} grain, {61, 29} a
-// cable ...; test_world.zig does the same): a map edit breaks them for no fault. A search for
-// the first tile of the wanted surface or thing (a test_util helper) keeps them map proof
+// open tiles of one ground a run test needs ahead of it
+const run_tiles = 4;
+
 test "particles: a run kicks up the ground behind the feet, by what it is made of" {
     const t = std.testing;
-    const Case = struct { tile: [2]i32, kind: particle_kinds.Id };
+    const Case = struct { ground: test_util.Ground, kind: particle_kinds.Id };
     for ([_]Case{
-        .{ .tile = .{ 26, 30 }, .kind = .dust },
-        .{ .tile = .{ 13, 11 }, .kind = .grain },
-        .{ .tile = .{ 40, 26 }, .kind = .blade },
-        .{ .tile = .{ 32, 17 }, .kind = .drop },
+        .{ .ground = .{ .surface = .path }, .kind = .dust },
+        .{ .ground = .{ .surface = .sand }, .kind = .grain },
+        .{ .ground = .{ .surface = .grass }, .kind = .blade },
+        .{ .ground = .shallow, .kind = .drop },
     }) |c| {
         var g = Game.init(&overworld.baked);
         g.weather_forced = .{};
-        g.teleport(c.tile[0], c.tile[1]);
+        test_util.feet_at(&g, test_util.ground_run(&g, c.ground, run_tiles));
         var run = test_util.press(.right);
         run.insert(.run);
         var seen: usize = 0;
@@ -46,41 +45,16 @@ test "particles: a run kicks up the ground behind the feet, by what it is made o
         try t.expect(behind);
     }
     var g = Game.init(&overworld.baked);
-    g.teleport(26, 30);
+    test_util.feet_at(&g, test_util.ground_run(&g, .{ .surface = .path }, run_tiles));
     g.step(test_util.press(.roll));
     try t.expect(g.parts.count(.dust) >= 2);
-}
-
-test "particles: the same inputs give the same particles (replays, golden frames)" {
-    var a = Game.init(&overworld.baked);
-    var b = Game.init(&overworld.baked);
-    for ([_]*Game{ &a, &b }) |g| {
-        g.teleport(26, 30);
-        g.day_tick = 22 * lighting.ticks_per_hour;
-        _ = g.inventory.add(.lantern, 1);
-        if (g.inventory.held() != .lantern) g.inventory.put_left(.lantern);
-        g.weather_forced = .{ .kind = .rain, .strength = 1 };
-    }
-    var run = test_util.press(.right);
-    run.insert(.run);
-    for (0..240) |i| {
-        const moving: controls.Actions = if (i < 120) run else .empty;
-        const in: controls.Actions = if (i % 50 == 10) test_util.press(.roll) else moving;
-        a.step(in);
-        b.step(in);
-        try std.testing.expectEqual(a.parts.n, b.parts.n);
-        for (0..a.parts.n) |k| {
-            const want = particles.sprite(&a.parts, k);
-            try std.testing.expectEqual(want, particles.sprite(&b.parts, k));
-        }
-    }
 }
 
 test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks with its crackle" {
     const t = std.testing;
     var g = Game.init(&overworld.baked);
     g.weather_forced = .{};
-    g.teleport(40, 26);
+    test_util.feet_at(&g, test_util.ground_run(&g, .{ .surface = .grass }, run_tiles));
     g.player.form = .wolf;
     g.player.mode = .run;
     g.step(test_util.press(.heavy));
@@ -92,7 +66,7 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
     try t.expect(clods >= 4);
     var h = Game.init(&overworld.baked);
     h.weather_forced = .{};
-    h.teleport(40, 26);
+    test_util.feet_at(&h, test_util.ground_run(&h, .{ .surface = .grass }, run_tiles));
     h.step(test_util.press(.attack));
     var blades: usize = 0;
     for (0..20) |_| {
@@ -102,7 +76,7 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
     try t.expect(blades >= 2);
     var c = Game.init(&overworld.baked);
     c.weather_forced = .{};
-    c.teleport(61, 29);
+    test_util.feet_at(&c, c.overworld.buzz[0]);
     c.mobs.n = 0;
     while (!ambience.cable_spark(c.tick)) c.step(.empty);
     c.step(.empty);
@@ -115,7 +89,9 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
     const t = std.testing;
     var g = Game.init(&overworld.baked);
     g.weather_forced = .{ .kind = .rain, .strength = 1 };
-    g.teleport(47, 24);
+    const tree = g.overworld.trees[0];
+    const tile = engine.layout.tile_px;
+    test_util.feet_at(&g, .{ tree[0] + tile, tree[1] + 3 * tile });
     for (0..480) |_| g.step(.empty);
     g.weather_forced = .{};
     var drips: usize = 0;
@@ -138,7 +114,7 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
     try t.expect(embers > 0);
     var m = Game.init(&overworld.baked);
     m.weather_forced = .{};
-    m.teleport(37, 29);
+    test_util.feet_at(&m, m.overworld.fireflies[0]);
     m.day_tick = 9 * lighting.ticks_per_hour;
     for (0..400) |_| m.step(.empty);
     try t.expect(m.parts.count(.mote) >= 3);

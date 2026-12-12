@@ -21,7 +21,6 @@ const Uses = @import("../../Game/world/Uses.zig");
 const art_ground = @import("../../art/ground.zig");
 const engine = @import("engine");
 const Shots = @import("../../Game/fight/Shots.zig");
-const terrain = @import("../../world/overworld/terrain.zig");
 const overworld_types = @import("../../world/overworld/types.zig");
 const player_look = @import("../../player/look.zig");
 

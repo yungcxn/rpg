@@ -137,6 +137,33 @@ fn bands(c: *const sim.mob_kinds.KindRow) Bands {
     return b;
 }
 
+// columns marked "not proven" are merged across states that differ in them: a known gap of the
+// walk (open.json mob-walk-columns), not a proof
+comptime {
+    walks.covers(sim.Mobs, &.{
+        "kind",  "state", "timer", "hp", "poise", "poise_rest", "pick", "tripods", "blasters",
+        "reels",
+    }, .{
+        .n = "one mob walked, its partner reset each tick (start_of, mob_tick)",
+        .home = "fixed by start_of",
+        .pos = "reset to the scene's place each tick (mob_tick)",
+        .band = "set from the view each tick (mob_tick)",
+        .air = "set by the scene each tick (mob_tick)",
+        .target_air = "set clear each tick (mob_tick)",
+        .cover = "never set: the scene's ground goes in as the solid grid",
+        .quiet = "never set: not proven for the night's quiet",
+        .herd = "the partner's reset each tick (mob_tick); not proven for the leader's calls",
+        .aim = "not proven: the lunge's way and a knock's push",
+        .face = "not proven: the facing a blow's side reads",
+        .bend = "not proven: the collie drive's curve",
+        .fatigue = "not proven here: Fatigue.zig walks its plates whole on its own",
+        .walked = "not proven: a tripod's step this tick",
+        .bump = "not proven: the mob a roll last bumped",
+        .drift = "not proven: the target's drift between bands",
+        .was = "not proven: the target's last place",
+    });
+}
+
 const MobKey = struct {
     kind: sim.mob_types.Kind,
     state: sim.mob_types.State,

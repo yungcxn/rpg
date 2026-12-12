@@ -3,7 +3,6 @@
 const std = @import("std");
 const forms_cyborg = @import("cyborg.zig");
 const overworld = @import("../../world/overworld.zig");
-const Player = @import("../../Player.zig");
 const Game = @import("../../Game.zig");
 const test_util = @import("../test_util.zig");
 const items = @import("../../items.zig");
@@ -72,36 +71,6 @@ test "the plated-ring in the active left slot: a tap changes into the cyborg, ga
     try t.expect(g.player.form == .cyborg and g.vitals.wolf_time < Game.wolf_max);
     g.step(test_util.press(.morph));
     try t.expectEqual(Form.FormId.human, g.player.morph_to);
-}
-
-// FIXME: this file is the cyborg's, but the no ring hint and the dev start tests below are the
-// morph key's and the inventory's: they go to the file of their topic; the dev start test
-// returns early, testing nothing, whenever dev_start is off
-test "no ring in hand: the morph key huffs, the left slot blinks, a hint says why" {
-    const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
-    _ = g.inventory.add(.lantern, 1);
-    g.step(test_util.press(.morph));
-    try t.expect(g.player.mode != .morph and g.player.form == .human);
-    try t.expect(g.sounds.contains(.tired) and g.hint == .no_ring and g.hint_t <= 1);
-    _ = g.inventory.add(.animal_ring, 1);
-    g.step(test_util.press(.left_hand));
-    g.step(.empty);
-    g.step(test_util.press(.morph));
-    try t.expect(g.player.mode == .morph and g.player.morph_to == .leopard);
-}
-
-test "dev start: every ring and scroll, the moon-ring active; a fresh start owns none" {
-    const t = std.testing;
-    const g = Game.init(&overworld.baked);
-    if (!@import("build_options").dev_start) return;
-    try t.expectEqual(@as(?items.Id, .moon_ring), g.inventory.held());
-    try t.expect(g.inventory.arms().contains(.thunder) and g.inventory.arms().contains(.fire));
-    try t.expect(g.skilltree.branch_open(.vampire));
-    var f = Game.init_plain(&overworld.baked);
-    f.step(.empty);
-    try t.expect(f.inventory.ring() == null and !f.skilltree.branch_open(.wolf));
-    try t.expect(f.skilltree.branch_open(.blade));
 }
 
 test "the skill tree's arm levels reach the cyborg only for arms already drawn" {

@@ -1,19 +1,33 @@
 //! board: the local server of the board and the review pages (playbooks/review.txt)
 
-// serves one dir on 127.0.0.1 only (a path ending in / lists its subdirs); a post to
-// <path>/answer appends its body as one line to <path>/answers.txt for the agent to read.
-// usage: zig run agent/tools/board.zig -- <dir> (the hook starts it on agent/)
 const std = @import("std");
+const shell = @import("shell.zig");
 
 pub const port = 47320;
 const max_body = 4096;
 
+const usage =
+    \\usage: zig run agent/tools/board.zig -- <dir>
+    \\  serves <dir> on 127.0.0.1 only (a path ending in / lists its subdirs); a post to
+    \\  <path>/answer appends its body as one line to <path>/answers.txt for the agent
+    \\  (the hook starts it on agent/)
+    \\
+;
+
 pub fn main(init: std.process.Init) !void {
+    run(init) catch |err| return shell.end(err, usage);
+}
+
+fn run(init: std.process.Init) !void {
     const io = init.io;
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
-    if (args.len != 2) fail("usage: board <dir>", .{});
-    var dir = std.Io.Dir.cwd().openDir(io, args[1], .{}) catch fail("no dir {s}", .{args[1]});
+    if (shell.asks_help(args)) return error.Help;
+    if (args.len != 2) return error.Usage;
+    var dir = std.Io.Dir.cwd().openDir(io, args[1], .{}) catch |err| {
+        std.debug.print("board: no dir {s} ({t})\n", .{ args[1], err });
+        return error.Usage;
+    };
     defer dir.close(io);
 
     const addr = try std.Io.net.IpAddress.parseIp4("127.0.0.1", port);
@@ -187,7 +201,7 @@ fn page_path(target: []const u8) ?[]const u8 {
     return rel;
 }
 
-/// The dir a post to <path>/answer appends to: "." for /answer, never outside the served dir.
+/// the dir a post to <path>/answer appends to: "." for /answer, never outside the served dir
 fn answer_dir_of(target: []const u8) ?[]const u8 {
     const rel = page_path(target) orelse return null;
     if (std.mem.eql(u8, rel, "answer")) return ".";
@@ -222,11 +236,6 @@ fn mime(path: []const u8) []const u8 {
     };
     for (types) |t| if (std.mem.endsWith(u8, path, t[0])) return t[1];
     return "application/octet-stream";
-}
-
-fn fail(comptime fmt: []const u8, args: anytype) noreturn {
-    std.debug.print("board: " ++ fmt ++ "\n", args);
-    std.process.exit(2);
 }
 
 test "only files inside the page dir" {

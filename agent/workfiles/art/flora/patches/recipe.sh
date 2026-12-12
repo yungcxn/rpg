@@ -4,7 +4,7 @@
 # mark (sheet 0,46). Then sheet.txt says where each grid goes (px put).
 set -e
 out=${1:?out dir}
-PX=${PX:-/tmp/flora-px}
+PX=${PX:-$PWD/zig-out/bin/px}
 F=agent/workfiles/art/flora/patches
 mkdir -p "$out"
 # whole ramp swaps of the crown (foliage navy green lime sand)

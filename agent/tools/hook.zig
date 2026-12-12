@@ -1,14 +1,5 @@
 //! hook: the claude code hooks of this project
 
-//   start: the status as short context (work tree --short, debt one line an entry, the last
-//          done lines; the files hold the rest); brings up board.zig serving agent/ on
-//          its port (the board and the review pages under agent/pages), and opens the board
-//          once when it was down
-//   post:  a Bash call over its budget becomes debt (debt.zig), from the hook's duration_ms;
-//          not while another build, blender or the game runs (shared cpu)
-//   stop:  sends the agent back while a review page has no entry; once per tree state, when
-//          code changed and the gate did not pass on it (gate.zig writes the stamp)
-// usage: zig run agent/tools/hook.zig -- start|post|stop < hook json
 const std = @import("std");
 const tools_board = @import("board.zig");
 const debt = @import("debt.zig");
@@ -39,14 +30,33 @@ const Input = struct {
     agent_id: []const u8 = "",
 };
 
+const usage =
+    \\usage: zig run agent/tools/hook.zig -- start|post|stop < hook json
+    \\  start: the status as short context (work tree --short, debt one line an entry, the last
+    \\         done lines; the files hold the rest); brings up board.zig serving agent/ on its
+    \\         port (the board and the review pages under agent/pages), opens the board once
+    \\         when it was down
+    \\  post:  a Bash call over its budget becomes debt (debt.zig), from the hook's duration_ms;
+    \\         not while another build, blender or the game runs (shared cpu)
+    \\  stop:  sends the agent back while a review page has no entry; once per tree state, when
+    \\         code changed and the gate did not pass on it (gate.zig writes the stamp)
+    \\
+;
+
 pub fn main(init: std.process.Init) !void {
+    run(init) catch |err| switch (err) {
+        // exit 2 is the hook protocol's "back to the agent", the reason on stderr
+        error.Blocked => std.process.exit(2),
+        else => return shell.end(err, usage),
+    };
+}
+
+fn run(init: std.process.Init) !void {
     const io = init.io;
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
-    if (args.len < 2) {
-        std.debug.print("usage: hook start|post|stop < hook json\n", .{});
-        std.process.exit(2);
-    }
+    if (shell.asks_help(args)) return error.Help;
+    if (args.len < 2) return error.Usage;
     const root = std.Io.Dir.cwd();
     var out_buf: [4096]u8 = undefined;
     var fw = std.Io.File.stdout().writerStreaming(io, &out_buf);
@@ -66,6 +76,7 @@ pub fn main(init: std.process.Init) !void {
     });
     if (std.mem.eql(u8, args[1], "post")) return post(io, arena, root, input);
     if (std.mem.eql(u8, args[1], "stop")) return stop(io, arena, root, input);
+    return error.Usage;
 }
 
 fn post(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, input: Input) !void {
@@ -85,7 +96,7 @@ fn stop(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, input: Input) !voi
                 "it: add a review entry with its page, or trash it, then say so.\n",
             .{ work.pages_path, unlisted[0] },
         );
-        std.process.exit(2);
+        return error.Blocked;
     }
     if (!try code_changed(io, gpa)) return;
     const hex = try gate.hex_fingerprint(io, gpa, root);
@@ -99,7 +110,7 @@ fn stop(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, input: Input) !voi
             "why not. asked once per tree state.\n",
         .{},
     );
-    std.process.exit(2);
+    return error.Blocked;
 }
 
 // another build, blender or game still runs (an agent's): a time measured beside it is

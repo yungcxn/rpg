@@ -1,4 +1,4 @@
-//! First frame of a gif as rgba (the reference sheets are gifs); a transparent index is alpha 0.
+//! first frame of a gif as rgba (the reference sheets are gifs); a transparent index is alpha 0
 const std = @import("std");
 const png = @import("png");
 

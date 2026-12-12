@@ -84,535 +84,71 @@
       ]
     },
     {
-      "id": "complexity",
-      "title": "repo complexity reduction: fresh eyes write FIXMEs, then fix every one",
+      "id": "state-dump",
+      "title": "full game state dump: ram dump save and restore, comptime coverage",
       "topic": "dev-loop",
       "state": "ready",
-      "at": "2026-12-11 17:40",
+      "at": "2026-12-09 21:18",
       "after": [],
       "notes": [
-        "the wish and answers: agent/drafts/complexity.txt; how to scan: complexity-brief.txt",
-        "no agents; one region a session, then save point and /clear (the user 2026-12-10)",
-        "behaviour stays: goldens and perf baseline unchanged; done when no FIXME is left"
+        "the user's wish in full: agent/drafts/dev-loop.txt",
+        "state in ram only, never a file; gui state counts too"
       ],
-      "est": 1500,
-      "begun": "2026-12-10 19:50",
+      "est": 600,
       "subs": [
         {
-          "id": "cx-scan-hub",
-          "title": "scan src/engine, build.zig, src/game/{main,sim,Game}.zig: write its FIXMEs",
-          "state": "done",
-          "notes": [
-            "76 FIXMEs, FIXME.txt in src/engine and vk; old points checked, sections cut"
-          ]
-        },
-        {
-          "id": "cx-scan-play",
-          "title": "scan src/game/Game/: write its FIXMEs",
-          "state": "done",
-          "notes": [
-            "62 FIXMEs + Game/FIXME.txt (7 folder points); old points checked, sections cut"
-          ]
-        },
-        {
-          "id": "cx-scan-player",
-          "title": "scan src/game/player/ and src/game/fight/: write its FIXMEs",
-          "state": "done",
-          "notes": [
-            "44 FIXMEs, FIXME.txt in fight/ and player/; old points checked, sections cut"
-          ]
-        },
-        {
-          "id": "cx-scan-view",
-          "title": "scan src/game/view/, ui/, dev/: write its FIXMEs",
-          "state": "done",
-          "notes": [
-            "19 FIXMEs, FIXME.txt in view/, ui/, dev/; old points checked, sections cut"
-          ]
-        },
-        {
-          "id": "cx-scan-sound",
-          "title": "scan src/game/audio/ and src/game/art/: write its FIXMEs",
-          "state": "done",
-          "notes": [
-            "8 FIXMEs, FIXME.txt in audio/ and art/; recipes and cell maps judged by structure only"
-          ]
-        },
-        {
-          "id": "cx-scan-land",
-          "title": "scan src/game/land/ and src/game/machines/: write its FIXMEs",
-          "state": "done",
-          "notes": [
-            "9 FIXMEs, FIXME.txt in land/ and machines/; old points checked, sections cut"
-          ]
-        },
-        {
-          "id": "cx-scan-tests",
-          "title": "scan tests/: write its FIXMEs",
-          "state": "done",
-          "notes": [
-            "8 FIXMEs + tests/FIXME.txt; 14 of 22 files are listen clips, no tests"
-          ]
-        },
-        {
-          "id": "cx-scan-bakes",
-          "title": "scan tools/ (bakes and the art lib): write its FIXMEs",
-          "state": "done",
-          "notes": [
-            "7.3k lines; weigh speed by how often a bake runs"
-          ]
-        },
-        {
-          "id": "cx-scan-tools",
-          "title": "scan agent/tools/ without px and raster: write its FIXMEs",
-          "state": "done",
-          "notes": [
-            "weigh speed by how often a tool runs"
-          ]
-        },
-        {
-          "id": "cx-scan-px",
-          "title": "scan agent/tools/px/, raster/, px.zig, raster.zig: write its FIXMEs",
-          "state": "done",
-          "notes": [
-            "about 10k lines; use: playbooks pixel-art, 3d-pixel"
-          ]
-        },
-        {
-          "id": "cx-scan-agent",
-          "title": "scan agent/ docs (kb, playbooks, drafts, review, complaints, workfiles): FIXME.txt",
-          "state": "done",
-          "notes": [
-            "the user's 2026-12-10 point: stale, unrecognizable text files; plus a rule to stay clean",
-            "kb playbooks drafts review complaints: 11k lines; workfiles 162 files: names only"
-          ]
-        },
-        {
-          "id": "cx-scan-tree",
-          "title": "scan the folder tree and names as one view: FIXME.txt per folder",
-          "state": "done",
-          "notes": [
-            "start from the folder sections of complexity-points.txt; delete that file at the end"
-          ]
-        },
-        {
-          "id": "cx-structure",
-          "title": "fix folder and file FIXMEs first: moves, renames, splits, merges, FIXME.txt",
-          "state": "done",
-          "notes": [
-            "names and test homes decided 2026-12-11 (kb/design/dev.txt names); split in cx-st-*",
-            "layers tool, kb/design/dev.txt game folders and README layout follow the new tree",
-            "left FIXME.txt (tools px player dev Game) are code items: cx-code, cx-engine-main"
-          ]
-        },
-        {
-          "id": "cx-st-engine",
-          "title": "engine folders: Renderer + Renderer/, shaders/, dev/, audio makers/, math/ with vec",
-          "state": "done",
-          "notes": [
-            "src/engine FIXME.txt + vk FIXME.txt; vec.zig lands in math/ for every game rank"
-          ]
-        },
-        {
-          "id": "cx-st-weapons",
-          "title": "one item stem per weapon: Weapon + tree Class one enum, Game, sounds, blades/<w>/",
-          "state": "done",
-          "notes": [
-            "root + fight FIXME.txt; assets/blades/<weapon>/<arc>_<facing>.txt",
-            "goldens: only weapon names; sound lines kept (drifted in slack before, same audio)"
-          ]
-        },
-        {
-          "id": "cx-st-mobs",
-          "title": "machines/ and robots become mobs: folder, tables, rows, tripod, robots/ file names",
-          "state": "done",
-          "notes": [
-            "machines FIXME.txt; Slots beside its tables; Fatigue to mobs/; view robot.zig too"
-          ]
-        },
-        {
-          "id": "cx-st-engine-game",
-          "title": "engine or game: move what a 2d top down game base needs into src/engine (short pass)",
-          "state": "done",
-          "notes": [
-            "the user 2026-12-11: engine is the reusable game base, not only platform code; quick",
-            "A and B built; C: lighting and pad here, the big three as cx-engine-* subjobs"
-          ]
-        },
-        {
-          "id": "cx-st-world",
-          "title": "land/ to world/, map to overworld, Drift to Clouds, one fx home, Band",
-          "state": "done",
-          "notes": [
-            "built: world/ (overworld/, Clouds, test_cloud_grid), fx/particles, Game/Particles",
-            "entities/interactables.zig + objects.zig (Thing gone), tools/overworld.zig",
-            "art world.zig, ink, perf, sounds stems stay with cx-st-art, cx-st-game, cx-st-tools"
-          ]
-        },
-        {
-          "id": "cx-st-game",
-          "title": "Game/ subfolders + tests beside, perks to cards, player input/ menus to ui/, dev",
-          "state": "done",
-          "notes": [
-            "decided 2026-12-11 (kb/design/dev.txt Game/): subfolders, input/, menus to ui/, laps"
-          ]
-        },
-        {
-          "id": "cx-st-art",
-          "title": "art/, audio/, view/ and fight/ regrouped and renamed by their FIXME.txt",
-          "state": "done",
-          "notes": [
-            "decided 2026-12-11 (kb/design/dev.txt art, audio, view, fight): all four as recommended"
-          ]
-        },
-        {
-          "id": "cx-st-tests",
-          "title": "tests/: listen to tools/, golden floors beside grades, runner folder names, walks",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "cx-st-tools",
-          "title": "tools/: build/ helpers, derive-only parts, blade/ lib, one Grid, one image module",
-          "state": "done",
-          "notes": [
-            "picks 2026-12-11 in kb/design/dev.txt (tools/ line); canvas and ink box dedup: cx-code"
-          ]
-        },
-        {
-          "id": "cx-st-agent-tools",
-          "title": "agent/tools in gate/ art/ sound/ folders, px libs inside px, shared args lib",
-          "state": "done",
-          "notes": [
-            "decided 2026-12-11 (kb/design/dev.txt agent/tools): top dev loop, px/ art, sound/",
-            "shared lib agent/tools/shell.zig; flora, kitframes px commands; one build helper"
-          ]
-        },
-        {
-          "id": "cx-st-docs",
-          "title": "agent docs: web/, kb one file per subject, design split, drafts, workfiles, lint",
-          "state": "done",
-          "notes": [
-            "decided 2026-12-11 (kb/design/dev.txt agent/ stays lean): plans/, hard-rules, design/",
-            "done: web, spots, drafts, workfiles, playbooks, design, plans/, kb art and sound, index",
-            "kb cut (perf comptime testing ui references pad spirv), leopard rounds 457 -> 60 lines"
-          ]
-        },
-        {
-          "id": "cx-code",
-          "title": "fix in-file FIXMEs: names, dead fields, helpers, roles, SoA, perf, comptime",
-          "state": "done",
-          "notes": [
-            "after the scan split into region subs of ~300 min each by the FIXME count",
-            "names left by cx-st-art: lettering.zig Ink (a text style), combat tag strikes (leopard)",
-            "FIXMEs 2026-12-11: agent/tools 90, Game/ 71, engine 40, tools/ 52, player 27, rest ~70"
-          ]
-        },
-        {
-          "id": "cx-code-shared",
-          "title": "shared helpers: positions as @Vector(2, f32) on engine vec, Pool(T, n), small repeats",
-          "state": "done",
-          "notes": [
-            "Game/FIXME.txt vectors, pools, repeats; player/FIXME.txt vector copies",
-            "done: vec Vec2 + helpers, copies gone, sim positions Vec2 and vector ops; goldens same",
-            "left: Pool(T, n) (take: free from next, else oldest; T.live()), small repeats"
-          ]
-        },
-        {
-          "id": "cx-game-hub",
-          "title": "Game.zig FIXMEs: tick split, fields grouped, re-exports, constants, sounds, respawn",
-          "state": "done",
-          "notes": [
-            "Dir methods (facing_vec, opposite), open flags, _mod names, Mobs.foot_y + feet_dy in kinds",
-            "done: mob_turn, names, constants, re-exports, foot_y, Dir, respawn, sound.zig, window"
-          ]
-        },
-        {
-          "id": "cx-game-weapons",
-          "title": "weapon spread in Game/: one weapon table and hooks, shared reel, sweep, mob set type",
-          "state": "done",
-          "notes": [
-            "Game.zig:564, hits.zig hooks and perks, Particles weapon switch, Wellchain/Shots union",
-            "Knocks u16 mob sets, Boulderhead sweep, Dreck/Fallow cut, Moon is_heavy, Shears opposite"
-          ]
-        },
-        {
-          "id": "cx-game-files",
-          "title": "Game/ files: pub only with a reader, Steps, Carry split, Status, Ring, small files",
-          "state": "done",
-          "notes": [
-            "done: Ring kind, DashFx in Cyborg, Lantern, eat, nearest, hands, Worn, pub, unused gate",
-            "left: Particles status table, Steps split, Grip file + Carry state, mob_turn loop, Status"
-          ]
-        },
-        {
-          "id": "cx-code-player",
-          "title": "player/ fight/ entities/ FIXMEs; tree and cards roots as types; Inventory owns places",
-          "state": "done",
-          "notes": [
-            "decisions 2026-12-11: kb/design/dev.txt player region",
-            "done: wolf, hops, re-exports, -Ddev-start, places, poses, Fatigue, Placed, look, next_move",
-            "left: Player fields, Weapon kind + art row, combat split, Spec niches, Mobs act"
-          ]
-        },
-        {
-          "id": "cx-code-view",
-          "title": "view/ ui/ audio/ art/ world/ input/ fx/ dev/ main.zig sim.zig FIXMEs (~40)",
-          "state": "done",
-          "notes": [
-            "done: night kept, sfx tables, poise, grazer, collie, debug_line, controls, pad ctx",
-            "done: sim, scroll/ring, recipes, sign Text, lights add, step_at, ambience, Overworld",
-            "art.zig facade kept: the user revisits it with a step after the halt (2026-12-11)"
-          ]
-        },
-        {
-          "id": "cx-cache-clean",
-          "title": ".githooks/post-commit deletes .zig-cache and .zig-cache-decls after a green commit",
-          "state": "done",
-          "notes": [
-            "picked 2026-12-11 over editing xgit; not .zig-cache-watch; README hooks line too"
-          ]
-        },
-        {
-          "id": "cx-aliases",
-          "title": "no top level aliases (const x = y.z), no pub re-exports off module roots",
-          "state": "done",
-          "notes": [
-            "done: vectors, Mobs/Control/Strip/Shot file structs, wav begin/finish, art facade",
-            "next after cx-sets, cx-skilltree: every other alias and pub re-export",
-            "agent/scratch/dealias.py (code only), art_fold.py, wrap.py (long lines)"
-          ]
-        },
-        {
-          "id": "cx-import-names",
-          "title": "every import named after its file (folder prefix outside a generic name or on a clash)",
-          "state": "done",
-          "notes": [
-            "built: 128 imports renamed, 31 files recased; layers checks names and file case",
-            "waits on the full gate (--gpu --full) before work done"
-          ]
-        },
-        {
-          "id": "cx-folders",
-          "title": "no x/x.zig (Mobs Player View Audio up a level); items, cards, skilltree out of player/",
-          "state": "done",
-          "notes": [
-            "Inventory to player/, Binder in cards/; layers checks x/x.zig (kb dev.txt game folders)",
-            "items.zig the Id leaf the map reads, items/ the table; layers ranks for top files"
-          ]
-        },
-        {
-          "id": "cx-sets",
-          "title": "set enums .Id: recipes.Id, cards.Id, nodes.Id, items.Id; particle kinds with engine move",
-          "state": "done",
-          "notes": [
-            "Card->cards.Id, Cards->cards/Binder.zig (locals binder, g.cards stays)",
-            "items/info.zig -> items/catalog.zig (table), items.Id; recipes.Id; nodes.Id"
-          ]
-        },
-        {
-          "id": "cx-skilltree",
-          "title": "the word tree for the skill tree says skilltree: files, types, fields, ui, art, docs",
-          "state": "done",
-          "notes": [
-            "botany and the drawn tree in menu.png keep tree (a real tree)"
-          ]
-        },
-        {
-          "id": "cx-code-engine",
-          "title": "src/engine FIXMEs (~40, Renderer 26)",
-          "state": "done",
-          "notes": [
-            "built: every src/engine FIXME; full gate before work done",
-            "rolls unified (q and a 2026-12-12): 15 sim goldens reblessed, sound lines only"
-          ]
-        },
-        {
-          "id": "cx-code-tools",
-          "title": "tools: one Grid with drawing ops and inked box; cards Canvas, Pen, paint set/get on it",
-          "state": "done",
-          "notes": [
-            "tools/FIXME.txt; bake output byte identical (decided 2026-12-11)",
-            "cards FIXMEs (colors, hash, minis, dotted, look_of) ride along"
-          ]
-        },
-        {
-          "id": "cx-tools-blade",
-          "title": "tools blade FIXMEs: spec parsed once, weapon table, Level, Room, pack union and crop",
-          "state": "done",
-          "notes": [
-            "blade.zig, looks.zig, overlay.zig, derive/blade_pack.zig; px/blade.zig follows"
-          ]
-        },
-        {
-          "id": "cx-tools-bakes",
-          "title": "tools bake FIXMEs: derive args and regions, texel layout and stamps, blob.bake, grade",
-          "state": "done",
-          "notes": [
-            "left: sheet texel layout + stamps, png testPng, file not_rgba8, shaders list",
-            "derive argv struct, regions into files, plateau list once; elevate glyph names",
-            "check: agent/scratch/bakes.sh hashes vs bakes.before (only ink.bin moved)"
-          ]
-        },
-        {
-          "id": "cx-tools-build",
-          "title": "build.zig FIXMEs: split by area, one test module rule, blob import table, mode names",
-          "state": "done",
-          "notes": [
-            "build.zig: split fn, one test module rule, blob import table, overworld root,",
-            "mode names .fast/.safe; derive_imports grew (dither cyborg_band card_rows cards)"
-          ]
-        },
-        {
-          "id": "cx-px-small",
-          "title": "px small FIXMEs: unused imports, fx.float, palette.Color names, one art Rect, crisp drop",
-          "state": "done",
-          "notes": [
-            "built: fx.float, palette names, art.Rect, art.normal_rgb, materials map, turn, Env",
-            "waits: confirm crisp drop and shape on raster (both answers were the recommended)",
-            "px byte check: agent/scratch/pxbase.sh vs pxbase.before (17 outputs, no cyborg)"
-          ]
-        },
-        {
-          "id": "cx-px-raster",
-          "title": "px raster FIXMEs: facade gone, tests beside their files, Shot parse once, shape on raster",
-          "state": "done",
-          "notes": [
-            "built: hub gone, pinned order, parse_all, MarkLine, swing_frames, shape on raster",
-            "left: bvh split, smear/rake sweep, rake spec print via art.blade Spec",
-            "left: compose/pose strip join; rerun kitframes and diff r_*.txt (parse_all)"
-          ]
-        },
-        {
-          "id": "cx-shape-look",
-          "title": "house.txt on the raster table: old shape ramps | raster ramps and light",
-          "state": "done",
-          "notes": [
-            "roof paint_red, wood timber, leaf moss; say right or a material per part"
-          ]
-        },
-        {
-          "id": "cx-px-canvas",
-          "title": "px forms Canvas onto art.Grid; wolf rename; strips per form; film, shot, flora on Grid",
-          "state": "done",
-          "notes": [
-            "bayer from dither, letters only at print; saber beam copy, punch drive stages, kitframes",
-            "forms/werewolf.zig and its names become wolf (decided 2026-12-11); page outputs equal"
-          ]
-        },
-        {
-          "id": "cx-px-shared",
-          "title": "px shared parts: one flood fill, strip, frame, crop, median; kinks into grade",
-          "state": "done",
-          "notes": [
-            "pair diff own file, spots via pair, structure and botany names, distance transform",
-            "shadows: lint rename, named regions; one ground for grade and film"
-          ]
-        },
-        {
-          "id": "cx-px-shadow-cells",
-          "title": "px audit's sprite regions from the game's sheet cells, not 23 hand kept tile tuples",
-          "state": "done",
-          "notes": [
-            "shadows.zig sprite_regions drift as the sheet grows (FIXME there)",
-            "verified: onlooker 0,33; dummy 0,42; props 0,47 4,47 0,50 0..3,51 0,55 7,55 4,57 6,57"
-          ]
-        },
-        {
-          "id": "cx-px-palette-previews",
-          "title": "px previews palette only (the user 2026-12-12): film onion skin, pair bars and diff",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "cx-sheet-unnamed",
-          "title": "sheet art no src file names: rows 35, 37 (player), 41 tx 0..10, house 0,59, row 63",
-          "state": "done",
-          "notes": [
-            "all unused: no art file, view or map names them; none copies another tile",
-            "old cloak player (35, 37, 63), robot (41), old house (59): keep or delete each"
-          ]
-        },
-        {
-          "id": "cx-sheet-clear",
-          "title": "clear the unused sheet art (the user 2026-12-12: remove all): sheet, normals, elevation",
-          "state": "done",
-          "notes": [
-            "0,35 5x2; 0,37 24x2; 0,41 11x1; 0,59 5x4; 0,63 8x2; 24,63 16x2; pixel-art.txt rows"
-          ]
-        },
-        {
-          "id": "cx-px-cmds",
-          "title": "px.zig: command groups, help in command files, tests by refAllDecls, game layouts",
-          "state": "done",
-          "notes": [
-            "tree_buds and tree_bake import the game's layout; font Style is the hud Face",
-            "the px raster structure test prints to stderr: zig build shows a failed command line",
-            "px stdout writes at offset 0: (px a; px b) > f keeps only b; >> works"
-          ]
-        },
-        {
-          "id": "cx-code-agent-tools",
-          "title": "agent/tools FIXMEs outside px (~35): work.zig + work/ split, hook, gate, ctl, perf, debt",
-          "state": "done",
-          "notes": [
-            "ctl --float hangs in glfwCreateWindow while a stale rpg-test window lives",
-            "stdout File.writer writes at offset 0 into files: use writerStreaming (px fixed)"
-          ]
-        },
-        {
-          "id": "cx-engine-particles",
-          "title": "engine particle pool generic over kinds; game keeps kinds, cells, blade hit picks",
-          "state": "done",
-          "notes": [
-            "~4 h (q and a 2026-12-11); goldens must not move",
-            "particles/kinds.zig Kind becomes kinds.Id in the move (cx-sets)"
-          ]
-        },
-        {
-          "id": "cx-engine-text",
-          "title": "engine text layout and fit over a font type; game keeps the font blob and markup styles",
-          "state": "done",
-          "notes": [
-            "~3 h: ui/text.zig, ui/text/fit.zig, view/ui/lettering.zig"
-          ]
-        },
-        {
-          "id": "cx-engine-main",
-          "title": "engine loop scaffold (window, frame, replay, golden, ctl wiring) out of main.zig",
-          "state": "done",
-          "notes": [
-            "~2 h: main() is 200 lines of window, replay, golden and ctl wiring",
-            "also main.zig's golden FIXMEs (ppm shots, /tmp) and control's probe request pairs",
-            "shots as png: same_frame.zig drops parse_ppm and px/shot.zig ppm_crop (FIXME there)"
-          ]
-        },
-        {
-          "id": "cx-tests",
-          "title": "fix test FIXMEs: shrink, merge or cut by the coverage really needed",
+          "id": "state-qa",
+          "title": "Q&A with the user first: how detailed the state is, format, extensibility",
           "state": "ready",
           "notes": [
-            "a cut test names what still covers its behaviour, or why none is needed"
+            "a ram dump, not a save game: everything running, gui too (agent/drafts/dev-loop.txt)",
+            "answers to kb/design/dev.txt; reuse Recorder, captures, explorer state first"
           ]
         },
         {
-          "id": "cx-test-reach",
-          "title": "src files whose tests no test root reaches: find, wire, a gate check that keeps it",
+          "id": "state-serialize",
+          "title": "serialize and deserialize the whole state: easy to dump and construct, fast",
           "state": "ready",
           "notes": [
-            "view/world/lights.zig was one (2026-12-11): its tests had rotted, fixed in cx-st-weapons",
-            "check src/engine/vecmath.zig's test (passes alone with zig test)",
-            "tests/verify.zig cards flat_rect test: no root reaches it (sim.cards.info_mod)"
+            "measure both directions, numbers to kb/perf.txt"
           ]
         },
         {
-          "id": "cx-zero",
-          "title": "no FIXME left, goldens and perf baseline unchanged, kb and README match the tree",
+          "id": "state-coverage",
+          "title": "comptime check: every running state field is covered, a missed one fails build",
           "state": "ready",
           "notes": [
-            "3d-pixel.txt examples write /tmp (rules: agent/scratch); ctl.txt names /tmp/rpg-ctl.sock"
+            "the user's idea: comptime keeps the serializer up to date with the game"
+          ]
+        },
+        {
+          "id": "state-tests",
+          "title": "tests: round trip equal, restore then run equals the uninterrupted run",
+          "state": "ready",
+          "notes": [
+            "every system and the gui; fixed seed and timestep; perf in the test or perf tool"
+          ]
+        },
+        {
+          "id": "state-keys",
+          "title": "F1 saves, F2 loads the state in ram, apart from hot reload (debug flag only)",
+          "state": "ready",
+          "notes": [
+            "F3 stays the debug view; a ctl command for the same so tests drive it"
           ]
         }
+      ]
+    },
+    {
+      "id": "string-table",
+      "title": "every player string in one table under ui/text/, English the default",
+      "topic": "dev-loop",
+      "state": "idea",
+      "at": "2026-12-11 20:12",
+      "after": [],
+      "notes": [
+        "tree words, cards/info, item names and about, dialogue signs, speeches; fit checks too",
+        "decided 2026-12-11 (kb/design/dev.txt player region; game.txt picked the table)"
       ]
     },
     {
@@ -1148,6 +684,19 @@
         "lamp heron, burning glass, murmuration, the mower reworked, the pike"
       ],
       "est": 300
+    },
+    {
+      "id": "mob-walk-columns",
+      "title": "mob walk: prove or key the Mobs columns marked not proven",
+      "topic": "mobs",
+      "state": "idea",
+      "at": "2026-12-12 16:07",
+      "after": [],
+      "notes": [
+        "tests/walks/mobs.zig covers(): aim face bend herd fatigue walked bump drift was quiet",
+        "each: key it (states grow) or show the logic never tells it apart; kb verify note"
+      ],
+      "est": 240
     },
     {
       "id": "card-perks-open",
@@ -1789,75 +1338,61 @@
       ]
     },
     {
-      "id": "state-dump",
-      "title": "full game state dump: ram dump save and restore, comptime coverage",
+      "id": "hot-reload",
+      "title": "three build modes and hot reload: platform exe plus game library",
       "topic": "dev-loop",
       "state": "ready",
       "at": "2026-12-09 21:18",
       "after": [
-        "complexity"
+        "state-dump"
       ],
       "notes": [
         "the user's wish in full: agent/drafts/dev-loop.txt",
-        "state in ram only, never a file; gui state counts too"
+        "the user hopes it does not slow the runtime: measure"
       ],
-      "est": 600,
+      "est": 720,
       "subs": [
         {
-          "id": "state-qa",
-          "title": "Q&A with the user first: how detailed the state is, format, extensibility",
+          "id": "reload-qa",
+          "title": "Q&A with the user: build modes, debug flag by cli arg, the platform/library split",
           "state": "ready",
           "notes": [
-            "a ram dump, not a save game: everything running, gui too (agent/drafts/dev-loop.txt)",
-            "answers to kb/design/dev.txt; reuse Recorder, captures, explorer state first"
+            "what game-debug may do that players cannot; what else belongs to dev mode",
+            "answers to kb/design/dev.txt (agent/drafts/dev-loop.txt)"
           ]
         },
         {
-          "id": "state-serialize",
-          "title": "serialize and deserialize the whole state: easy to dump and construct, fast",
+          "id": "build-modes",
+          "title": "build modes: zig-debug (Debug, flag on), game-debug (ReleaseFast, on), no-debug",
           "state": "ready",
           "notes": [
-            "measure both directions, numbers to kb/perf.txt"
+            "debug flag from a cli arg, not a source switch; game-debug near release speed"
           ]
         },
         {
-          "id": "state-coverage",
-          "title": "comptime check: every running state field is covered, a missed one fails build",
+          "id": "game-split",
+          "title": "split: the platform exe runs the loop, the game library holds the frame code",
           "state": "ready",
           "notes": [
-            "the user's idea: comptime keeps the serializer up to date with the game"
+            "platform keeps window, vulkan, audio, input and the state memory (Q&A decides)"
           ]
         },
         {
-          "id": "state-tests",
-          "title": "tests: round trip equal, restore then run equals the uninterrupted run",
+          "id": "hot-reload-swap",
+          "title": "hot reload: library mtime changes, dump the state, reload, restore",
           "state": "ready",
           "notes": [
-            "every system and the gui; fixed seed and timestep; perf in the test or perf tool"
+            "state stays in ram (or a cache), never a file; uses state-dump"
           ]
         },
         {
-          "id": "state-keys",
-          "title": "F1 saves, F2 loads the state in ram, apart from hot reload (debug flag only)",
+          "id": "reload-cost",
+          "title": "measure: hot reload costs nothing in release, little in game-debug",
           "state": "ready",
           "notes": [
-            "F3 stays the debug view; a ctl command for the same so tests drive it"
+            "perf tool against tests/perf/baseline.txt, both modes; numbers to kb/perf.txt"
           ]
         }
-      ]
-    },
-    {
-      "id": "string-table",
-      "title": "every player string in one table under ui/text/, English the default",
-      "topic": "dev-loop",
-      "state": "idea",
-      "at": "2026-12-11 20:12",
-      "after": [
-        "complexity"
-      ],
-      "notes": [
-        "tree words, cards/info, item names and about, dialogue signs, speeches; fit checks too",
-        "decided 2026-12-11 (kb/design/dev.txt player region; game.txt picked the table)"
       ]
     },
     {
@@ -1948,64 +1483,6 @@
           "notes": [
             "the user 2026-12-09: \"increase them by a lot as i want my game much harder\"",
             "ask how much at start (on top of x4); balance.zig ratchet and explorer states"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "hot-reload",
-      "title": "three build modes and hot reload: platform exe plus game library",
-      "topic": "dev-loop",
-      "state": "ready",
-      "at": "2026-12-09 21:18",
-      "after": [
-        "state-dump"
-      ],
-      "notes": [
-        "the user's wish in full: agent/drafts/dev-loop.txt",
-        "the user hopes it does not slow the runtime: measure"
-      ],
-      "est": 720,
-      "subs": [
-        {
-          "id": "reload-qa",
-          "title": "Q&A with the user: build modes, debug flag by cli arg, the platform/library split",
-          "state": "ready",
-          "notes": [
-            "what game-debug may do that players cannot; what else belongs to dev mode",
-            "answers to kb/design/dev.txt (agent/drafts/dev-loop.txt)"
-          ]
-        },
-        {
-          "id": "build-modes",
-          "title": "build modes: zig-debug (Debug, flag on), game-debug (ReleaseFast, on), no-debug",
-          "state": "ready",
-          "notes": [
-            "debug flag from a cli arg, not a source switch; game-debug near release speed"
-          ]
-        },
-        {
-          "id": "game-split",
-          "title": "split: the platform exe runs the loop, the game library holds the frame code",
-          "state": "ready",
-          "notes": [
-            "platform keeps window, vulkan, audio, input and the state memory (Q&A decides)"
-          ]
-        },
-        {
-          "id": "hot-reload-swap",
-          "title": "hot reload: library mtime changes, dump the state, reload, restore",
-          "state": "ready",
-          "notes": [
-            "state stays in ram (or a cache), never a file; uses state-dump"
-          ]
-        },
-        {
-          "id": "reload-cost",
-          "title": "measure: hot reload costs nothing in release, little in game-debug",
-          "state": "ready",
-          "notes": [
-            "perf tool against tests/perf/baseline.txt, both modes; numbers to kb/perf.txt"
           ]
         }
       ]

@@ -1,6 +1,5 @@
 //! Bridgebreaker: slow and wide, hits hard and breaks bars
 
-const combat = @import("../combat.zig");
 const branch_moves = @import("../branch_moves.zig");
 
 // slow and wide, hits hard and breaks bars (lights 2 poise, heavies 6, charged 12), armored

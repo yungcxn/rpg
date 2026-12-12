@@ -1,11 +1,9 @@
 //! the leopard on the world: a thump and dust where a bound lands and pushes, its eyes at night
 const Game = @import("../../Game.zig");
-const overworld = @import("../../world/overworld.zig");
 const lighting = @import("../../world/lighting.zig");
 const bound = @import("../../player/bound.zig");
 const particles = @import("../world/particles.zig");
 const engine = @import("engine");
-const terrain = @import("../../world/overworld/terrain.zig");
 
 // the eyes' light: sand, small, at the head (cell row 19 of 48 is 28 px over the feet)
 const eyes_up = 28;

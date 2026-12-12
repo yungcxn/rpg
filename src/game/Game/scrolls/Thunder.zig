@@ -298,7 +298,7 @@ const game_sound = @import("../sound.zig");
 fn scroll_with(dx: f32, gap: f32) Game {
     var g = Game.init_plain(&overworld.baked);
     const two = gap > 0;
-    g.mobs = .init(g.overworld.mob_homes[0..2], &.{ .grazer, .grazer });
+    test_util.arena(&g, g.overworld.mob_homes[0..2], &.{ .grazer, .grazer });
     g.mobs.n = if (two) 2 else 1;
     g.player.dir = .right;
     const f = g.player.feet_middle();
@@ -308,8 +308,7 @@ fn scroll_with(dx: f32, gap: f32) Game {
         g.mobs.pos[i][0] += x - m[0];
         g.mobs.pos[i][1] += f[1] - m[1];
         g.mobs.hp[i] = 100;
-        g.mobs.state[i] = .recover;
-        g.mobs.timer[i] = 60_000;
+        test_util.still(&g, i);
     }
     g.player.weapon = .thunder;
     g.vitals.mana = combat.max_mana;

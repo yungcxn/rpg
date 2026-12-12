@@ -44,7 +44,7 @@ pub fn owned(arm: Arm, levels: Levels) ?Arm {
 }
 
 // cannon and punch charge while the attack key is held, in any mode; the release goes off at
-// the level the hold reached, capped by the arm's level. Ticks of holding each level needs:
+// the level the hold reached, capped by the arm's level; ticks of holding each level needs:
 // the accepted page (2026-12-04-cyborg-levels-2, 50 ms frames: 0.7, 1.7, 3.0 and 4.6 s)
 pub const charge_levels = 5;
 pub const charge_at = [charge_levels]u16{ 1, 42, 102, 180, 276 };
@@ -88,7 +88,7 @@ pub fn rock_tier(level: u3) u2 {
 }
 
 // the saber: the chop is the ribbon, the thrust the lance dash, eased out (plans/forms.txt picks
-// of 2026-12-05: 14 px cubic, 22 quartic, 32 expo); quick and good on mobs like the relic.
+// of 2026-12-05: 14 px cubic, 22 quartic, 32 expo); quick and good on mobs like the relic
 // Light chop then thrust; the heavy key thrusts, a second heavy chops; out of a roll, a run
 // and into an open mob the lance; no charge stance (the hold charges only cannon and punch)
 pub const beam_class: combat.Class = .{ .kind = .arm, .lights = 2, .mob_bonus = 1 };

@@ -1,7 +1,6 @@
 //! the cyborg's arms in the game: their skill tree levels, the hold's sound, each release's
 
 const std = @import("std");
-const sfx = @import("../../audio/sfx.zig");
 const combat = @import("../../fight/combat.zig");
 const Game = @import("../../Game.zig");
 const recipes = @import("recipes");

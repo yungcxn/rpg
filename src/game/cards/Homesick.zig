@@ -59,21 +59,6 @@ test "the path walked whole: every reachable ring state reads newest first, ends
     }
 }
 
-// FIXME: the walk above already proves this (every ring state from n = 1, path newest first,
-// back its last: the oldest kept, 60 ticks back once full): cut it
-test "the trail keeps the last second: back is where the player stood 60 ticks before" {
-    const t = std.testing;
-    var h: Homesick = .{};
-    h.step(.{ 5, 5 }, false);
-    try t.expectEqual(@Vector(2, f32){ 5, 5 }, h.back());
-    for (1..200) |k| {
-        const x: f32 = @floatFromInt(k);
-        h.step(.{ x, 0 }, false);
-        const want: f32 = if (k < back_ticks) 5 else x - (back_ticks - 1);
-        try t.expectEqual(want, h.back()[0]);
-    }
-}
-
 test "the window: open for 20 ticks from a hit, shut after, shut once spent" {
     const t = std.testing;
     var h: Homesick = .{};

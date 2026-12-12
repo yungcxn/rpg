@@ -170,8 +170,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     }
     if (worst > max_specks) {
         try out.print("over: specks {d} (max {d})\n", .{ worst, max_specks });
-        out.flush() catch {};
-        std.process.exit(1);
+        return error.Failed;
     }
 }
 

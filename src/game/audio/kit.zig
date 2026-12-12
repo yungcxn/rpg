@@ -4,9 +4,7 @@
 // form's own on the same tick; `own` stands in where the human has no sound that fits
 // (plans/forms.txt)
 const std = @import("std");
-const sfx = @import("sfx.zig");
 const combat = @import("../fight/combat.zig");
-const overworld = @import("../world/overworld.zig");
 const recipes = @import("recipes");
 const overworld_types = @import("../world/overworld/types.zig");
 const engine = @import("engine");

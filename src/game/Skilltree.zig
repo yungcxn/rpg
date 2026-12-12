@@ -7,7 +7,6 @@ const SkilltreeMenu = @import("ui/SkilltreeMenu.zig");
 const skilltree_words = @import("skilltree/words.zig");
 
 const Skilltree = @This();
-const words = skilltree_words;
 
 pub const Owned = std.EnumSet(nodes.Id);
 

@@ -23,7 +23,6 @@ const art_player = @import("../art/player.zig");
 const blade_room = @import("blade_room");
 const art_props = @import("../art/props.zig");
 const engine = @import("engine");
-const terrain = @import("../world/overworld/terrain.zig");
 const Boulderhead = @import("../Game/weapons/Boulderhead.zig");
 const Wellchain = @import("../Game/weapons/Wellchain.zig");
 const grid = @import("../world/overworld/grid.zig");

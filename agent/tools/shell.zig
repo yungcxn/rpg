@@ -1,10 +1,31 @@
-//! shell: what the dev loop tools share: command lines, their joined output, tails, medians
+//! shell: what the dev loop tools share: their end, command lines, joined output, tails, medians
 
 const std = @import("std");
 
 pub const Ran = struct { ok: bool, out: []const u8 };
 
-/// A command line split on spaces (no quoting: the tools' own command lines need none).
+/// a tool's end, called by its main alone (kb/design/dev.txt agent/tools style): error.Help
+/// prints `usage`, error.Usage prints it and exits 2, error.Failed (a check whose lines are
+/// printed) exits 1; any other error goes on to zig's trace
+pub fn end(err: anyerror, usage: []const u8) anyerror!void {
+    switch (err) {
+        error.Help => std.debug.print("{s}", .{usage}),
+        error.Usage => {
+            std.debug.print("{s}", .{usage});
+            std.process.exit(2);
+        },
+        error.Failed => std.process.exit(1),
+        else => return err,
+    }
+}
+
+/// --help or -h among the arguments
+pub fn asks_help(args: []const []const u8) bool {
+    for (args) |a| if (std.mem.eql(u8, a, "--help") or std.mem.eql(u8, a, "-h")) return true;
+    return false;
+}
+
+/// a command line split on spaces (no quoting: the tools' own command lines need none)
 pub fn argv(gpa: std.mem.Allocator, line: []const u8) ![]const []const u8 {
     var words: std.ArrayList([]const u8) = .empty;
     var it = std.mem.tokenizeScalar(u8, line, ' ');
@@ -12,14 +33,14 @@ pub fn argv(gpa: std.mem.Allocator, line: []const u8) ![]const []const u8 {
     return words.items;
 }
 
-/// Runs a command line; out is its stdout then its stderr.
+/// runs a command line; out is its stdout then its stderr
 pub fn run(io: std.Io, gpa: std.mem.Allocator, line: []const u8) !Ran {
     const r = try std.process.run(gpa, io, .{ .argv = try argv(gpa, line) });
     const ok = r.term == .exited and r.term.exited == 0;
     return .{ .ok = ok, .out = try std.mem.concat(gpa, u8, &.{ r.stdout, r.stderr }) };
 }
 
-/// The last n lines of a text, without its final newline.
+/// the last n lines of a text, without its final newline
 pub fn tail(text: []const u8, n: usize) []const u8 {
     const t = std.mem.trimEnd(u8, text, "\n");
     var seen: usize = 0;
@@ -31,8 +52,8 @@ pub fn tail(text: []const u8, n: usize) []const u8 {
     return t;
 }
 
-/// The middle value, sorting values; an even count takes the mean of the two middles (ints
-/// rounded half up).
+/// the middle value, sorting values; an even count takes the mean of the two middles (ints
+/// rounded half up)
 pub fn median(comptime T: type, values: []T) T {
     std.mem.sort(T, values, {}, std.sort.asc(T));
     const mid = values.len / 2;
@@ -43,7 +64,7 @@ pub fn median(comptime T: type, values: []T) T {
     };
 }
 
-/// A size written WxH, as in 1280x720.
+/// a size written WxH, as in 1280x720
 pub fn size(comptime T: type, text: []const u8) ![2]T {
     const x = std.mem.indexOfScalar(u8, text, 'x') orelse return error.BadSize;
     return .{

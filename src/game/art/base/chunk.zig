@@ -1,7 +1,7 @@
 //! the beam's 1 px chunks: straight runs along the major axis, one sheet tile each
 
 // a chunk that rises `r` px over its run (0..len, a whole diagonal at len) has px k at minor
-// offset `offset(k, r)`, so each chunk starts on the exact line px and none strays a px off it.
+// offset `offset(k, r)`, so each chunk starts on the exact line px and none strays a px off it
 // per color two tile rows from tile `tx`, `ty`: flat (minor y down as x goes right), then steep
 // (minor x right as y goes down); the tile x is `tx + r`
 pub const len = 16;

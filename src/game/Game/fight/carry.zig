@@ -1,6 +1,5 @@
 //! lifting, throwing and dropping: the carried object, shots in flight, drops, the gripped player
 
-const sfx = @import("../../audio/sfx.zig");
 const Game = @import("../../Game.zig");
 const overworld = @import("../../world/overworld.zig");
 const interact = @import("../world/interact.zig");

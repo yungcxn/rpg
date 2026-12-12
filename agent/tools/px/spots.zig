@@ -28,9 +28,9 @@ pub const Spot = struct {
     words: []const u8,
 };
 
-/// An asset's spots: `spot <asset> <name> <strip> <cw>x<ch> <frame> <x>,<y>,<w>,<h> <date>
+/// an asset's spots: `spot <asset> <name> <strip> <cw>x<ch> <frame> <x>,<y>,<w>,<h> <date>
 /// <the user's words>`, the words going on over lines indented by two spaces; rect in cell px;
-/// every other line is for people.
+/// every other line is for people
 pub fn parse(gpa: std.mem.Allocator, text: []const u8, asset: []const u8) ![]Spot {
     var list: std.ArrayList(Spot) = .empty;
     var lines = std.mem.splitScalar(u8, text, '\n');
@@ -80,7 +80,7 @@ fn blit(out: png.Rgba, strip: png.Rgba, s: Spot, at: usize) !void {
     };
 }
 
-/// One picture: the spot before, a gap, the spot after, both at 6x.
+/// one picture: the spot before, a gap, the spot after, both at 6x
 pub fn side_by_side(gpa: std.mem.Allocator, before: png.Rgba, after: png.Rgba, s: Spot) !png.Rgba {
     const w = s.w * zoom * 2 + pair.gap;
     const h = s.h * zoom;

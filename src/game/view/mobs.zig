@@ -33,6 +33,7 @@ const engine = @import("engine");
 const mob_types = @import("../entities/mobs/types.zig");
 const mob_kinds = @import("../entities/mobs/kinds.zig");
 const Herd = @import("../entities/mobs/Herd.zig");
+const test_util = @import("../Game/test_util.zig");
 pub const eye_radius = 18;
 pub const eye_color = 0xff7040;
 
@@ -142,7 +143,7 @@ fn bar_dots(list: []const engine.layout.Sprite, row: f32, c: palette.Color) usiz
 test "a grazer out of its lawn blinks its lamp dark, lit only a short flicker of each blink" {
     const t = std.testing;
     var g = Game.init(&overworld.baked);
-    g.mobs = .init(&.{g.overworld.mob_homes[0]}, &.{.grazer});
+    test_util.arena(&g, &.{g.overworld.mob_homes[0]}, &.{.grazer});
     g.mobs.state[0] = .blind;
     var lit: u32 = 0;
     for (0..lost_blink_ticks) |k| {
@@ -160,7 +161,7 @@ test "a crab shows its move's frame on its feet, left mirroring right, its death
     const t = std.testing;
     const c = art_crab;
     var g = Game.init(&overworld.baked);
-    g.mobs = .init(g.overworld.mob_homes[0..1], &.{.crab});
+    test_util.arena(&g, g.overworld.mob_homes[0..1], &.{.crab});
     const r = &g.mobs;
     r.state[0] = .guard;
     r.face[0] = .{ -1, 0.5 };
@@ -188,7 +189,7 @@ test "a collie shows its move's frame on its feet; its whistle blinks with the c
     const c = art_collie;
     var g = Game.init(&overworld.baked);
     const h = g.overworld.mob_homes[0];
-    g.mobs = .init(&.{ h, .{ h[0] + 40, h[1] } }, &.{ .collie, .grazer });
+    test_util.arena(&g, &.{ h, .{ h[0] + 40, h[1] } }, &.{ .collie, .grazer });
     const r = &g.mobs;
     try t.expectEqual(@as(?usize, 0), r.herd.leader(r, 1));
     r.state[0] = .windup;
@@ -220,7 +221,7 @@ test "a banger shows its state's frame on its feet: the snow lamp, asleep, the t
     const t = std.testing;
     const c = art_banger;
     var g = Game.init(&overworld.baked);
-    g.mobs = .init(g.overworld.mob_homes[0..1], &.{.banger});
+    test_util.arena(&g, g.overworld.mob_homes[0..1], &.{.banger});
     const r = &g.mobs;
     r.state[0] = .hiss;
     r.timer[0] = banger.snow_ticks;

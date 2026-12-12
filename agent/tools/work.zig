@@ -1,15 +1,13 @@
 //! work: the worklog as json, jobs and their subs, sections, done history; lint in work/
 
-// open.json holds the topics (their order the priority) and the
-// jobs (id, topic, state, after, notes, subs) in three sections: next (after empty), future
-// work (waits on another job), postponed; fmt keeps the file in board order, so the board only
-// groups it. done.jsonl is the finished history
-// (100 lines); fmt also prints debt.json and budgets.json (debt.zig) pretty, one field a
-// line, so diffs stay small.
-// usage: zig run agent/tools/work.zig -- lint | fmt | tree [--short] | done <id> <how> | now
+// open.json holds the topics (their order the priority) and the jobs (id, topic, state, after,
+// notes, subs) in three sections: next (after empty), future work (waits on another job),
+// postponed; fmt keeps the file in board order, so the board only groups it; done.jsonl is the
+// finished history (100 lines)
 const std = @import("std");
 const debt = @import("debt.zig");
 const store = @import("store.zig");
+const shell = @import("shell.zig");
 const lint = @import("work/lint.zig");
 
 pub const open_path = "agent/open.json";
@@ -24,8 +22,8 @@ pub const pages_path = "agent/pages";
 /// in urgency order: what waits on the user first, then what runs, then what is ready
 pub const State = enum { review, waits, running, ready, idea, done };
 
-/// A step of a job (the user 2026-12-09: follow ups are subjobs, worked in the same run); done
-/// ones stay ticked until the job closes.
+/// a step of a job (the user 2026-12-09: follow ups are subjobs, worked in the same run); done
+/// ones stay ticked until the job closes
 pub const Sub = struct {
     id: []const u8,
     title: []const u8,
@@ -34,7 +32,7 @@ pub const Sub = struct {
     page: ?[]const u8 = null,
 };
 
-/// One feature with every part it must reach; with subs its state is theirs (fmt derives it).
+/// one feature with every part it must reach; with subs its state is theirs (fmt derives it)
 pub const Job = struct {
     id: []const u8,
     title: []const u8,
@@ -59,7 +57,7 @@ pub fn subs_of(job: Job) []const Sub {
     return job.subs orelse &.{};
 }
 
-/// A job's state: its own without subs, else the most urgent open sub's.
+/// a job's state: its own without subs, else the most urgent open sub's
 pub fn derived(job: Job) State {
     const subs = subs_of(job);
     if (subs.len == 0) return job.state;
@@ -79,10 +77,24 @@ fn ticked(job: Job) usize {
 
 pub const Done = struct { at: []const u8, id: []const u8, title: []const u8, how: []const u8 };
 
+const usage =
+    \\usage: zig run agent/tools/work.zig -- lint | fmt | tree [--short] | done <id> <how> | now
+    \\  lint: the worklog and the agent docs (work/lint.zig, work/docs.zig); exit 1 on a problem
+    \\  fmt: open.json in board order, debt.json and budgets.json pretty, one field a line
+    \\  tree: the work tree (--short: the hook's view); done: ticks a sub or job off with how;
+    \\  now: the local time stamp
+    \\
+;
+
 pub fn main(init: std.process.Init) !void {
+    run(init) catch |err| return shell.end(err, usage);
+}
+
+fn run(init: std.process.Init) !void {
     const io = init.io;
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
+    if (shell.asks_help(args)) return error.Help;
     var buf: [4096]u8 = undefined;
     var fw = std.Io.File.stdout().writerStreaming(io, &buf);
     const out = &fw.interface;
@@ -100,18 +112,11 @@ pub fn main(init: std.process.Init) !void {
         try finish(io, arena, root, args[2], args[3]);
     } else if (std.mem.eql(u8, cmd, "lint")) {
         const pages = root.openDir(io, pages_path, .{}) catch null;
-        if (try lint.all(arena, io, root, pages, out) != 0) {
-            try out.flush();
-            std.process.exit(1);
-        }
-    } else {
-        const usage = "usage: work lint | fmt | tree [--short] | done <id> <how> | now\n";
-        std.debug.print(usage, .{});
-        std.process.exit(2);
-    }
+        if (try lint.all(arena, io, root, pages, out) != 0) return error.Failed;
+    } else return error.Usage;
 }
 
-/// An after edge: the job, the job it waits on. Unknown ids are skipped (lint names them).
+/// an after edge: the job, the job it waits on; unknown ids are skipped (lint names them)
 const Edge = struct { job: usize, on: usize };
 
 fn edges_of(gpa: std.mem.Allocator, jobs: []const Job) ![]Edge {
@@ -122,8 +127,8 @@ fn edges_of(gpa: std.mem.Allocator, jobs: []const Job) ![]Edge {
     return edges.items;
 }
 
-/// Relaxes every edge until nothing changes; false when it never settles (a cycle) within
-/// one pass more than there are jobs.
+/// relaxes every edge until nothing changes; false when it never settles (a cycle) within
+/// one pass more than there are jobs
 fn propagate(edges: []const Edge, jobs: usize, relax: anytype) bool {
     for (0..jobs + 1) |_| {
         var changed = false;
@@ -135,8 +140,8 @@ fn propagate(edges: []const Edge, jobs: usize, relax: anytype) bool {
 
 const Levels = struct { level: []u8, cyclic: ?usize };
 
-/// Dependency depth per job: 0 (next) when its after list is empty, else one more than its
-/// deepest after job; future work sorts by it. cyclic is the first job in or behind a cycle.
+/// dependency depth per job: 0 (next) when its after list is empty, else one more than its
+/// deepest after job; future work sorts by it. cyclic is the first job in or behind a cycle
 pub fn levels(gpa: std.mem.Allocator, jobs: []const Job) !Levels {
     const level = try gpa.alloc(u8, jobs.len);
     @memset(level, 0);
@@ -162,7 +167,7 @@ pub fn index_of(jobs: []const Job, id: []const u8) ?usize {
     return null;
 }
 
-/// Where an id lives: a job, or a sub of a job.
+/// where an id lives: a job, or a sub of a job
 const Place = struct { job: usize, sub: ?usize };
 
 pub fn find(jobs: []const Job, id: []const u8) ?Place {
@@ -174,8 +179,8 @@ pub fn find(jobs: []const Job, id: []const u8) ?Place {
     return null;
 }
 
-/// Each job's line of work: its own begun, or the earliest begun of the jobs waiting on it, so
-/// what a started job needs first sorts with it.
+/// each job's line of work: its own begun, or the earliest begun of the jobs waiting on it, so
+/// what a started job needs first sorts with it
 fn work_lines(gpa: std.mem.Allocator, jobs: []const Job) ![]?[]const u8 {
     const begun = try gpa.alloc(?[]const u8, jobs.len);
     for (jobs, begun) |job, *b| b.* = job.begun;
@@ -193,7 +198,7 @@ fn work_lines(gpa: std.mem.Allocator, jobs: []const Job) ![]?[]const u8 {
     return begun;
 }
 
-/// The jobs settled (state derived from the subs, begun stamped, empty subs dropped) and in
+/// the jobs settled (state derived from the subs, begun stamped, empty subs dropped) and in
 /// board order: postponed last, then depth, begun jobs oldest first, what waits on the user,
 /// topic order, state rank, time stamp, id; the estimate never sorts (the user 2026-12-09:
 /// "dont prio with estimated time, prio with what was started")
@@ -251,7 +256,7 @@ pub fn topic_rank(topics: []const []const u8, topic: []const u8) usize {
     return topics.len;
 }
 
-/// A job with subs takes their state; a job begins (begun) as it first runs or ticks a sub.
+/// a job with subs takes their state; a job begins (begun) as it first runs or ticks a sub
 fn settled(gpa: std.mem.Allocator, jobs: []const Job) ![]Job {
     const out = try gpa.dupe(Job, jobs);
     for (out) |*job| {
@@ -272,10 +277,10 @@ fn section(job: Job) Section {
     return if (job.after.len == 0) .next else .future;
 }
 
-/// One line a job: section, time stamp, state, topic, id, ticked/subs, title. short prints only
+/// one line a job: section, time stamp, state, topic, id, ticked/subs, title. short prints only
 /// next jobs that wait on the user, run or have begun, each with its open subs that wait or
 /// run, else its first open sub; then the first ready ids of next in order on one line (the
-/// start hook).
+/// start hook)
 pub fn tree(gpa: std.mem.Allocator, open: Open, short: bool, out: *std.Io.Writer) !void {
     const sort = try sorted(gpa, open);
     var ready: std.ArrayList([]const u8) = .empty;
@@ -327,9 +332,9 @@ fn format(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir) !void {
     });
 }
 
-/// A sub is ticked done (its line joins done.jsonl); the last open one closes its job. A job
-/// closes whole only when no sub is open, or dropped with them. A closed job leaves open.json
-/// and every after list.
+/// a sub is ticked done (its line joins done.jsonl); the last open one closes its job; a job
+/// closes whole only when no sub is open, or dropped with them; a closed job leaves open.json
+/// and every after list
 pub fn finish(
     io: std.Io,
     gpa: std.mem.Allocator,
@@ -404,7 +409,7 @@ fn done_line(
     return std.json.Stringify.valueAlloc(gpa, line, .{});
 }
 
-/// The ids a close names after "next: ".
+/// the ids a close names after "next: "
 fn next_ids(how: []const u8) std.mem.TokenIterator(u8, .any) {
     const marker = "next: ";
     const start = if (std.mem.indexOf(u8, how, marker)) |i| i + marker.len else how.len;
@@ -417,8 +422,8 @@ fn names_next(how: []const u8, id: []const u8) bool {
     return false;
 }
 
-/// A review or waits job or sub, or any close by answer, names its follow up: "next: <id>"
-/// with an open job or sub other than itself, or "nothing to build"; built work needs neither.
+/// a review or waits job or sub, or any close by answer, names its follow up: "next: <id>"
+/// with an open job or sub other than itself, or "nothing to build"; built work needs neither
 fn follow_up_named(jobs: []const Job, id: []const u8, state: State, how: []const u8) bool {
     const by_answer = std.mem.startsWith(u8, how, "answered");
     if (!by_answer and !on_user(state)) return true;
@@ -434,7 +439,7 @@ fn follow_up_named(jobs: []const Job, id: []const u8, state: State, how: []const
     return named;
 }
 
-/// The lines plus one more, the newest last, only the last max_done kept.
+/// the lines plus one more, the newest last, only the last max_done kept
 fn appended(gpa: std.mem.Allocator, text: []const u8, line: []const u8) ![]u8 {
     var lines: std.ArrayList([]const u8) = .empty;
     var it = std.mem.tokenizeScalar(u8, text, '\n');

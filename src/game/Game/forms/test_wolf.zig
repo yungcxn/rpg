@@ -2,12 +2,8 @@
 
 const std = @import("std");
 const overworld = @import("../../world/overworld.zig");
-const Mobs = @import("../../entities/Mobs.zig");
 const Player = @import("../../Player.zig");
-const controls = @import("../../input/controls.zig");
 const calls = @import("../../audio/ambience/calls.zig");
-const sfx = @import("../../audio/sfx.zig");
-const ambience = @import("../../audio/ambience.zig");
 const combat = @import("../../fight/combat.zig");
 const kit = @import("../../audio/kit.zig");
 const Game = @import("../../Game.zig");
@@ -18,7 +14,6 @@ const recipes = @import("recipes");
 const Form = @import("../../player/Form.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const player_look = @import("../../player/look.zig");
-const engine = @import("engine");
 
 test "wolf time: a change needs a quarter, drains as a wolf, forces the change back" {
     const t = std.testing;
@@ -45,16 +40,6 @@ test "wolf time: a change needs a quarter, drains as a wolf, forces the change b
     const low = g.vitals.wolf_time;
     g.step(.empty);
     try t.expect(g.vitals.wolf_time > low);
-}
-
-fn heard_over(g: *Game, a: controls.Actions, ticks: usize) std.enums.EnumArray(recipes.Id, u32) {
-    var n: std.enums.EnumArray(recipes.Id, u32) = .initFill(0);
-    for (0..ticks) |_| {
-        g.step(a);
-        var it = g.sounds.iterator();
-        while (it.next()) |e| n.getPtr(e.sound).* += 1;
-    }
-    return n;
 }
 
 test "the wolf's kit: two paws a lope on its contact frames, each over the step pitched down" {
@@ -107,13 +92,13 @@ test "the wolf's kit: its own yelp, pant, swipes from alternate paws, the maul's
     for (0..20) |_| g.step(.empty);
     g.step(test_util.press(.attack));
     try t.expect(g.sounds.contains(.claw) and g.sounds.of(.claw).?.pan > 0);
-    _ = heard_over(&g, .empty, 9);
+    _ = test_util.heard_over(&g, .empty, 9);
     g.step(test_util.press(.attack));
     const heard = g.sounds;
     try t.expect(
         heard.contains(.claw) and heard.of(.claw).?.pan < 0 and heard.of(.claw).?.pitch > 0,
     );
-    _ = heard_over(&g, .empty, 9);
+    _ = test_util.heard_over(&g, .empty, 9);
     g.step(test_util.press(.attack));
     try t.expect(g.sounds.contains(.wolf_roar) and g.sounds.of(.claw).?.pitch < 0);
     for (0..60) |_| g.step(.empty);
@@ -133,7 +118,7 @@ test "the wolf's kit: the pounce growls, rushes and lands; the charge growls ris
     g.player.mode = .run;
     g.step(test_util.press(.heavy));
     try t.expect(g.sounds.contains(.wolf_growl) and !g.sounds.contains(.claw));
-    const pounce = heard_over(&g, .empty, 60);
+    const pounce = test_util.heard_over(&g, .empty, 60);
     try t.expectEqual(@as(u32, 1), pounce.get(.roll));
     try t.expectEqual(@as(u32, 1), pounce.get(.thud));
     var paws: u32 = 0;
@@ -177,62 +162,6 @@ test "the wolf's weight: the pounce lands with a jolt, the charged one roars" {
         if (c.sounds.contains(.wolf_roar)) roars += 1;
     }
     try t.expectEqual(@as(u32, 1), roars);
-}
-
-// FIXME: from here three tests are the player's sounds in any form (turn and stop steps, hit
-// pitch wander, breath; the human checked too), not the wolf's: they belong with the tests of
-// world/player_sounds.zig; the import block above aliases eleven Game constants one by one
-test "a turn on the move plants a foot (the wolf's claws dig in), a stop the trailing one" {
-    const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
-    g.player.form = .wolf;
-    g.mobs.n = 0;
-    var right: controls.Actions = .empty;
-    right.insert(.right);
-    var up: controls.Actions = .empty;
-    up.insert(.up);
-    for (0..40) |_| g.step(right);
-    while (g.tick -% g.stepped_at < player_sounds.step_quiet) g.step(right);
-    g.step(up);
-    try t.expect(g.sounds.contains(.wolf_scrabble));
-    try t.expectEqual(g.tick - 1, g.stepped_at);
-    for (0..20) |_| g.step(up);
-    while (g.tick -% g.stepped_at < player_sounds.step_quiet) g.step(up);
-    const before = g.stepped_at;
-    for (0..3) |_| g.step(.empty);
-    try t.expect(g.stepped_at != before);
-}
-
-test "every hit a little off in pitch: within a semitone, many values" {
-    const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
-    var seen: std.StaticBitSet(2 * Game.hit_wander + 1) = .empty;
-    for (0..200) |k| {
-        g.tick = @intCast(k);
-        const w = player_sounds.wander(&g, Game.hit_wander);
-        try t.expect(w >= -Game.hit_wander and w <= Game.hit_wander);
-        seen.set(@intCast(@as(i16, w) + Game.hit_wander));
-    }
-    try t.expect(seen.count() > Game.hit_wander);
-}
-
-test "the wolf breathes at rest, pants after a long run; the human is silent" {
-    const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
-    g.player.form = .wolf;
-    g.mobs.n = 0;
-    const still = heard_over(&g, .empty, 10 * engine.layout.ticks_per_second);
-    const breaths = still.get(.wolf_breath_in) + still.get(.wolf_breath_out);
-    try t.expect(breaths >= 7 and still.get(.wolf_breath_out) >= 4);
-    var run = controls.Actions.empty;
-    run.insert(.right);
-    run.insert(.run);
-    _ = heard_over(&g, run, player_sounds.winded_after + 10);
-    const after = heard_over(&g, .empty, player_sounds.winded_ticks);
-    try t.expect(after.get(.wolf_pant) >= 8 and after.get(.wolf_breath_out) == 0);
-    var h = Game.init_plain(&overworld.baked);
-    const human = heard_over(&h, .empty, 10 * engine.layout.ticks_per_second);
-    try t.expect(human.get(.wolf_breath_in) + human.get(.tired) == 0);
 }
 
 test "the forced change back is torn, a chosen one is not" {
@@ -321,7 +250,7 @@ test "the howl breaks a grazer's bar around and costs wolf time; claws rake" {
 test "claws that glance off a guard scrape, they do not ring like the sword" {
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
-    g.mobs = .init(g.overworld.mob_homes[0..1], &.{.crab});
+    test_util.arena(&g, g.overworld.mob_homes[0..1], &.{.crab});
     _ = test_util.mob_target(&g, 22);
     g.player.form = .wolf;
     const from = g.player.feet_middle();

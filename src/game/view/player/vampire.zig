@@ -3,7 +3,6 @@
 const std = @import("std");
 const palette = @import("palette");
 const Game = @import("../../Game.zig");
-const Player = @import("../../Player.zig");
 const overworld = @import("../../world/overworld.zig");
 const lighting = @import("../../world/lighting.zig");
 const particles = @import("../../fx/particles.zig");

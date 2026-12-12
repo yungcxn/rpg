@@ -1,14 +1,17 @@
 //! refsound: real recordings to study beside the synth sounds
 
-// never shipped; by the freesound api with the user's token (~/.config/rpg/freesound.token, never
-// printed).
-//   search <words...>: cc0 sounds for the words (id, seconds, author, name)
-//   fetch: every line of agent/reference/sounds.txt as agent/reference/sounds/<id>.ogg (the
-//   hq ogg preview); a line's sha256 "-" is filled in on the first fetch, later fetches
-//   must match it
-// manifest line: <id> <sha256 or -> <license> <author> <name...>
-// usage: zig run agent/tools/sound/refsound.zig -- search|fetch ...
+// never shipped; the user's token is never printed
 const std = @import("std");
+
+const usage =
+    \\usage: zig run agent/tools/sound/refsound.zig -- search <words...> | fetch
+    \\  by the freesound api with the user's token (~/.config/rpg/freesound.token)
+    \\  search: cc0 sounds for the words (id, seconds, author, name)
+    \\  fetch: every line of agent/reference/sounds.txt as agent/reference/sounds/<id>.ogg (the hq
+    \\  ogg preview); a line's sha256 "-" is filled in on the first fetch, later fetches must
+    \\  match it; a manifest line: <id> <sha256 or -> <license> <author> <name...>
+    \\
+;
 
 const api = "https://freesound.org/apiv2";
 const manifest_path = "agent/reference/sounds.txt";
@@ -34,16 +37,30 @@ const Line = struct {
     rest: []const u8,
 };
 
+// the tool's one exit (shell.zig end, out of this folder's reach for a zig run root)
 pub fn main(init: std.process.Init) !void {
+    run(init) catch |err| switch (err) {
+        error.Help => std.debug.print("{s}", .{usage}),
+        error.Usage => {
+            std.debug.print("{s}", .{usage});
+            std.process.exit(2);
+        },
+        error.Failed => std.process.exit(1),
+        else => return err,
+    };
+}
+
+fn run(init: std.process.Init) !void {
     const io = init.io;
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
-    if (args.len < 2) usage();
+    for (args) |a| if (std.mem.eql(u8, a, "--help")) return error.Help;
+    if (args.len < 2) return error.Usage;
 
-    const home = init.environ_map.get("HOME") orelse fail("no HOME", .{});
+    const home = init.environ_map.get("HOME") orelse return fail("no HOME", .{});
     const token_file = try std.fs.path.join(arena, &.{ home, token_path });
     const token_raw = std.Io.Dir.cwd().readFileAlloc(io, token_file, arena, .limited(256)) catch
-        fail("no token: at freesound.org/apiv2/apply make a key (callback url: anything, " ++
+        return fail("no token: at freesound.org/apiv2/apply make a key (callback url: anything, " ++
             "no oauth is used), save its client secret / api key in ~/{s}", .{token_path});
     const token = std.mem.trim(u8, token_raw, " \n\r\t");
 
@@ -56,7 +73,7 @@ pub fn main(init: std.process.Init) !void {
     defer out.flush() catch {};
 
     if (std.mem.eql(u8, args[1], "search")) {
-        if (args.len < 3) usage();
+        if (args.len < 3) return error.Usage;
         const words = try query_of(arena, args[2..]);
         const url = try std.fmt.allocPrint(
             arena,
@@ -76,7 +93,7 @@ pub fn main(init: std.process.Init) !void {
         return;
     }
     if (std.mem.eql(u8, args[1], "fetch")) return fetch(io, arena, &client, token, out);
-    usage();
+    return error.Usage;
 }
 
 fn fetch(
@@ -88,14 +105,14 @@ fn fetch(
 ) !void {
     const root = std.Io.Dir.cwd();
     const manifest = root.readFileAlloc(io, manifest_path, arena, .unlimited) catch
-        fail("no {s}", .{manifest_path});
+        return fail("no {s}", .{manifest_path});
     try root.createDirPath(io, sounds_dir);
 
     var updated: std.ArrayList(u8) = .empty;
     var changed = false;
     var lines = std.mem.splitScalar(u8, std.mem.trimEnd(u8, manifest, "\n"), '\n');
     while (lines.next()) |raw| {
-        const line = parse_line(raw) orelse fail("bad manifest line: {s}", .{raw});
+        const line = parse_line(raw) orelse return fail("bad manifest line: {s}", .{raw});
         const file = try std.fmt.allocPrint(arena, "{s}/{d}.ogg", .{ sounds_dir, line.id });
 
         const have = root.readFileAlloc(io, file, arena, .limited(64 << 20)) catch null;
@@ -122,7 +139,7 @@ fn fetch(
             changed = true;
             try updated.print(arena, "{d} {s} {s}\n", .{ line.id, &sha, line.rest });
         } else if (!std.mem.eql(u8, line.sha, &sha)) {
-            fail("{d}: sha256 differs from the manifest", .{line.id});
+            return fail("{d}: sha256 differs from the manifest", .{line.id});
         } else {
             try updated.print(arena, "{s}\n", .{raw});
         }
@@ -138,7 +155,7 @@ fn get(client: *std.http.Client, arena: std.mem.Allocator, url: []const u8) ![]u
         .response_writer = &body.writer,
         .headers = .{ .user_agent = .{ .override = user_agent } },
     });
-    if (result.status != .ok) fail("http {d}", .{@backingInt(result.status)});
+    if (result.status != .ok) return fail("http {d}", .{@backingInt(result.status)});
     return body.written();
 }
 
@@ -172,13 +189,9 @@ fn hex_sha256(data: []const u8) [64]u8 {
     return std.fmt.bytesToHex(digest, .lower);
 }
 
-fn usage() noreturn {
-    fail("usage: refsound search <words...> | fetch", .{});
-}
-
-fn fail(comptime fmt: []const u8, args: anytype) noreturn {
+fn fail(comptime fmt: []const u8, args: anytype) error{Failed} {
     std.debug.print("refsound: " ++ fmt ++ "\n", args);
-    std.process.exit(1);
+    return error.Failed;
 }
 
 test "a manifest line: id, sha or -, then license, author and name" {

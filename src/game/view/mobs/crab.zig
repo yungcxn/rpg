@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const Game = @import("../../Game.zig");
-const Mobs = @import("../../entities/Mobs.zig");
 const timings = @import("../timings.zig");
 const mob_cues = @import("../../entities/mobs/cues.zig");
 

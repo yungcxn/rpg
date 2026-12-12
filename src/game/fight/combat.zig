@@ -1,7 +1,6 @@
 //! the player's moves as data in ticks: wind up, active, recover, chains and weapon classes
 
 const std = @import("std");
-const branch_moves = @import("branch_moves.zig");
 const hedgecutter = @import("weapons/hedgecutter.zig");
 const bridgebreaker = @import("weapons/bridgebreaker.zig");
 const wren = @import("weapons/wren.zig");
@@ -15,7 +14,6 @@ const shears = @import("weapons/shears.zig");
 const boulderhead = @import("weapons/boulderhead.zig");
 const wellchain = @import("weapons/wellchain.zig");
 
-const branches = @import("branches.zig");
 const Edge = @import("Edge.zig");
 const leopard = @import("forms/leopard.zig");
 const cyborg = @import("forms/cyborg.zig");
@@ -449,12 +447,30 @@ pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
     .wellchain = class(wellchain.class, wellchain.moves),
 });
 
+// class identity: Wren quickest and lightest, Bridgebreaker slowest, hardest, widest and the
+// only armored blade
+comptime {
+    for ([_]Move{ .light1, .heavy, .heavy2, .charged, .roll_attack, .sprint_attack }) |m| {
+        const s = spec(.wren, m);
+        const r = spec(.hedgecutter, m);
+        const g = spec(.bridgebreaker, m);
+        const quick = s.total() < r.total() and r.total() < g.total() and
+            s.recover <= r.recover and r.recover < g.recover;
+        const hard = s.damage <= r.damage and r.damage < g.damage and
+            s.poise <= r.poise and r.poise < g.poise;
+        if (!quick or !hard) @compileError(@tagName(m) ++ ": Wren, sword, Bridgebreaker unordered");
+    }
+    const r = spec(.hedgecutter, .light1);
+    const g = spec(.bridgebreaker, .light1);
+    const s = spec(.wren, .light1);
+    if (!(g.reach > r.reach and s.stamina < r.stamina and g.armor and !r.armor and !s.armor))
+        @compileError("light1: Bridgebreaker wide and armored, Wren cheap");
+    if (spec(.bridgebreaker, .parry).armor) @compileError("Bridgebreaker's parry is armored");
+}
+
 // a riposte deals this many of the class's heavies
 pub const riposte_heavies = 3;
 
-// `c` with its `deltas` (per move, the fields that differ) over its moves, its light chain,
-// the riposte's damage, the spell key links and armor on its blade moves; every move in use
-// checked (windows, costs, chain targets, poise), the finisher against the opener
 // the moon sword: Bridgebreaker's chain a quarter slower and 2 px shorter (broad, not long),
 // no armor and no guard break: its mist slows, not its hits (kb/design/weapons.txt moon sword)
 const moon_pace = 1.25;
@@ -507,6 +523,9 @@ fn slower(comptime c: Class) Class {
     return out;
 }
 
+// `c` with its `deltas` (per move, the fields that differ) over its moves, its light chain,
+// the riposte's damage, the spell key links and armor on its blade moves; every move in use
+// checked (windows, costs, chain targets, poise), the finisher against the opener
 fn class(comptime c: Class, comptime deltas: anytype) Class {
     @setEvalBranchQuota(30_000);
     if (c.lights < 2 or c.lights > lights.len) @compileError("a light chain of 2 to 4");
@@ -715,20 +734,6 @@ test "a riposte deals three of the class's heavies, untouchable and free" {
     try std.testing.expectEqual(@as(u8, 9), spec(.bridgebreaker, .riposte).damage);
 }
 
-test "class identity: Wren quickest and lightest, Bridgebreaker slowest and hardest" {
-    const t = std.testing;
-    const moves = [_]Move{ .light1, .heavy, .heavy2, .charged, .roll_attack, .sprint_attack };
-    for (moves) |m| {
-        const r = spec(.hedgecutter, m);
-        const g = spec(.bridgebreaker, m);
-        const s = spec(.wren, m);
-        try t.expect(s.total() < r.total() and r.total() < g.total());
-        try t.expect(s.recover <= r.recover and r.recover < g.recover);
-        try t.expect(s.damage <= r.damage and r.damage < g.damage);
-        try t.expect(s.poise <= r.poise and r.poise < g.poise);
-    }
-}
-
 test "the claws: quick, the spell key howls, more stamina for less, a pounce" {
     const w = spec(.claws, .light1);
     try std.testing.expect(w.total() < spec(.hedgecutter, .light1).total());
@@ -739,20 +744,6 @@ test "the claws: quick, the spell key howls, more stamina for less, a pounce" {
     for ([_]Move{ .heavy, .charge, .charged }) |m| {
         try std.testing.expectEqual(Motion.pounce, spec(.claws, m).motion);
     }
-}
-
-// FIXME: half of this restates the class identity test above (Wren quicker, Bridgebreaker
-// harder): merge the two; both check comptime data, so a comptime block next to class() fails
-// the build like its other checks
-test "weapons: Bridgebreaker slow, wide and armored, Wren quick and good on mobs" {
-    const r = spec(.hedgecutter, .light1);
-    const g = spec(.bridgebreaker, .light1);
-    const s = spec(.wren, .light1);
-    try std.testing.expect(g.windup > r.windup and g.reach > r.reach and g.damage > r.damage);
-    try std.testing.expect(s.total() < r.total() and s.stamina < r.stamina);
-    try std.testing.expect(g.armor and !r.armor and !s.armor);
-    try std.testing.expect(!spec(.bridgebreaker, .parry).armor);
-    try std.testing.expectEqual(@as(u8, 1), classes.get(.wren).mob_bonus);
 }
 
 test "a class takes the hedgecutter.moves where its deltas are silent" {

@@ -14,7 +14,7 @@ pub fn apply(grid: art.Grid, fix: art.Grid) !usize {
     return n;
 }
 
-/// `owned` false marks px a later spec line paints over: their difference is not this line's.
+/// `owned` false marks px a later spec line paints over: their difference is not this line's
 pub fn diff(gpa: std.mem.Allocator, raw: art.Grid, sheet: art.Grid, owned: []const bool) !struct {
     fix: art.Grid,
     n: usize,

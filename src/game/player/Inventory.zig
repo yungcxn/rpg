@@ -135,6 +135,22 @@ pub fn count_of(self: *const Inventory, item: items.Id) u8 {
     return total;
 }
 
+/// the bag well formed: its used slots each a whole stack or less, none past; every quickslot
+/// item owned, none twice
+pub fn sound(self: *const Inventory) bool {
+    if (self.len > bag_slots) return false;
+    for (self.count, 0..) |c, i| {
+        const used = i < self.len;
+        if (used and (c == 0 or c > catalog.table.get(self.item[i]).stack)) return false;
+        if (!used and c != 0) return false;
+    }
+    for (self.left, 0..) |slot, k| if (slot) |it| {
+        if (!self.has(it)) return false;
+        if (std.mem.indexOfScalar(?items.Id, self.left[k + 1 ..], it) != null) return false;
+    };
+    return true;
+}
+
 pub fn has(self: *const Inventory, item: items.Id) bool {
     if (catalog.table.get(item).kind == .key) return self.keys.contains(item);
     return std.mem.indexOfScalar(items.Id, self.item[0..self.len], item) != null;
@@ -339,4 +355,36 @@ test "the bag stacks consumables and refuses when full" {
     try t.expect(some.add(.apple, 9 * bag_slots - 2));
     try t.expect(!some.add(.apple, 3));
     try t.expectEqual(@as(u8, 7), some.count[bag_slots - 1]);
+}
+
+test "bag ops: add all or nothing, take one, stacks whole, a quickslot only while owned" {
+    const consumables = [_]items.Id{ .apple, .soda, .scare_em, .slowheal, .ragebait };
+    for (0..8) |seed| {
+        var rng: std.Random.DefaultPrng = .init(seed);
+        const random = rng.random();
+        var inv: Inventory = .{};
+        for (0..4000) |_| {
+            const item = consumables[random.uintLessThan(usize, consumables.len)];
+            const before = inv.count_of(item);
+            const stack = catalog.table.get(item).stack;
+            if (random.uintLessThan(u8, 4) == 0) {
+                inv.put_left_at(item, random.uintLessThan(u8, Inventory.quickslots));
+                try std.testing.expectEqual(before, inv.count_of(item));
+            } else if (random.boolean()) {
+                const amount = random.uintLessThan(u8, 2 * stack);
+                var room: u16 = (Inventory.bag_slots - @as(u16, inv.len)) * stack;
+                for (inv.item[0..inv.len], inv.count[0..inv.len]) |it, n| {
+                    if (it == item) room += stack - n;
+                }
+                const took = inv.add(item, amount);
+                try std.testing.expectEqual(room >= amount, took);
+                try std.testing.expectEqual(before + if (took) amount else 0, inv.count_of(item));
+            } else {
+                const took = inv.take(item);
+                try std.testing.expectEqual(before > 0, took);
+                try std.testing.expectEqual(before - @intFromBool(took), inv.count_of(item));
+            }
+            try std.testing.expect(inv.sound());
+        }
+    }
 }

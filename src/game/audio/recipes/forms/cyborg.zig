@@ -63,9 +63,9 @@ fn crack(comptime hz: f32, comptime vol: f32) synth.Segment {
     };
 }
 
-// the user 2026-12-07: the dash still squeaked. Measured (agent/crew/cyborg-3-4): the servo
+// the user 2026-12-07: the dash still squeaked; measured (agent/crew/cyborg-3-4): the servo
 // was a thin 12.5% pulse chirping up 940 -> 1310 hz with nothing under 1 khz, and the jet's
-// noise clock swept up 1 -> 3.9 khz in 55 ms. Now no part rises: a crushed thump, the jet's
+// noise clock swept up 1 -> 3.9 khz in 55 ms; now no part rises: a crushed thump, the jet's
 // clock only falls, and the servo whirs an octave under the mobs (plans/forms.txt)
 pub const cyborg_dash: []const synth.Segment = &.{
     crack(170, 0.38),
@@ -160,7 +160,7 @@ const octave = 1200;
 const plate = 1758;
 
 // the arm loading: round 3 rose 2.5 octaves in 0.15 s to a 2 khz ping (the user 2026-12-07:
-// a squeak). Now a square power fifth winding up from 196 hz, holding in a throb that speeds
+// a squeak); now a square power fifth winding up from 196 hz, holding in a throb that speeds
 // up, the full cue a chord stab; round 4 offered it an octave lower too, the user picked this
 pub const cyborg_charge: []const synth.Segment = &([_]synth.Segment{
     .{
@@ -303,7 +303,7 @@ pub const cyborg_cannon_4 = cannon(4);
 pub const cyborg_cannon_5 = cannon(5);
 
 // the overdrive punch's release, level 1 to 5: each level its own event, not one sound scaled
-// (the user 2026-12-07); all open on the piston's chunk (plans/forms.txt) and a crushed crack.
+// (the user 2026-12-07); all open on the piston's chunk (plans/forms.txt) and a crushed crack
 // 1 a dry jab; 2 a hook ringing the armored fist; 3 the rock breaker (rock tier 2): boom,
 // rubble, the plate's ring; 4 the drive: the arm vents, a double ratchet, a shock ring throbs
 // out; 5 the cave in: a draw back, two blows, the lower one a pit deep boom, the ground falling
@@ -425,10 +425,10 @@ pub const cyborg_punch_5: []const synth.Segment = &at_gain(cave_in, punch_gain[4
 
 // the beam saber's swing (16 bit saber direction, own design): the blade is a square with
 // noise riding on it (breath), so the swish and the beam's buzz sound at once; it whips up,
-// cuts down and buzzes out. The user 2026-12-07: the three further apart, red and green
-// mightier. Blue the quick light one: a bright whip and a short clean buzz. Red a torn heavy
+// cuts down and buzzes out; the user 2026-12-07: the three further apart, red and green
+// mightier; blue the quick light one: a bright whip and a short clean buzz; red a torn heavy
 // cleaver: a crushed crack, a slow nasal cut with an octave under it, a thud, a rattling
-// growl. Green the great blade: a sparkle, the widest cut in a fifth, a deep swell, a long
+// growl; green the great blade: a sparkle, the widest cut in a fifth, a deep swell, a long
 // smooth hum that pulses out
 const Whip = struct { low: f32, high: f32, rise: f32, fall: f32, duty: f32, under: f32 };
 fn whip(comptime w: Whip, comptime breath: f32, comptime vol: f32) [2]synth.Segment {

@@ -47,7 +47,7 @@ pub fn looked_up(p: [2]f32, lift: f32, d: [2]f32) [2]f32 {
     return .{ p[0] + lift * d[0], p[1] + lift + lift * d[1] };
 }
 
-// terrain block (a plateau part): ground footprint x0, y0, x1, y1 and its top `top` px up.
+// terrain block (a plateau part): ground footprint x0, y0, x1, y1 and its top `top` px up
 // the lowest and highest point of the block whose shadow lands on ground point q (the ray
 // back to the sun enters the block at the lowest), highest -1 when none does
 pub fn block_span(q: [2]f32, rect: [4]f32, top: f32, d: [2]f32) [2]f32 {

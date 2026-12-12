@@ -28,7 +28,7 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   daylight.zig, vecmath.zig and Rng.zig, particles.zig (the pool's motion over a game's
   kinds), text.zig (pen, fit and wrap over a game's font), sheet/ (cells, strips), tiles/
   (grid, band, sight), data/, audio/ (makers/: the live sound makers; the per tick sound set),
-  dev/ (captures, perf, meter, golden, exhaustive: what only checks).
+  dev/ (captures, perf, meter, golden, exhaustive, test reach: what only checks).
   Never imports game code (zig rejects imports outside a module root); the math the shaders
   share with the cpu (wind, sun, normals) stays in shaders/, as a shader's module root is its
   own folder.
@@ -67,10 +67,14 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   writes the overworld the game reads at comptime (overworld.zig). A map edit costs about 1 s
   of tool compile.
 - tests/: only tests, each file's header says it; a scene folder per runner: sim/ (runner.zig,
-  headless, goldens in golden/), ctl/ (the live game; golden.txt on lavapipe: golden/img/
-  <name>.png plus the frame's render input golden/frames/<name>.bin; ctl --launch --headless
-  replay renders those captures alone against the images), perf/ (agent/tools/perf.zig);
-  grades/ the ratchet floors of grades.zig; walks/ every exhaustive walk sim reaches.
+  headless, goldens in golden/; the build lists the folder, a new file is tested), ctl/ (the live
+  game; golden.txt on lavapipe: golden/img/<name>.png plus the frame's render input
+  golden/frames/<name>.bin; ctl --launch --headless replay renders those captures alone against the
+  images), perf/ (agent/tools/perf.zig); grades/ the ratchet floors of grades.zig; walks/ every
+  exhaustive walk sim reaches (each names every field of what it walks: keyed or left out with the
+  reason, walks.covers). Each test root (src/game, src/engine, tests) fails on a file whose tests
+  none compiles (engine/dev/test_reach.zig: analysis is lazy); the game tests share
+  Game/test_util.zig.
 - proofs/: lean 4 models and theorems, Vectors.lean writes tests/vectors/ (verify.txt).
 - goldens: zig build test -Dbless rewrites tests/golden/*.txt; ctl --launch --headless
   --arg --bless @tests/ctl/golden.txt rewrites the images and captures (--arg --capture:
@@ -165,7 +169,8 @@ sound/ (refsound zig run, loud zig build loud).
 - textlint: lines over 100 cols, markdown in agent docs, merge markers, the //! line of every
   .zig file; exit 1 on hits.
 - layers: src/game imports run one way by folder rank (kb/design/dev.txt game folders), and no
-  file in src keeps an unused top level alias; a gate step, exit 1 on either.
+  file in src keeps an unused top level import or alias (a name in a string or comment is no
+  use); a gate step, exit 1 on either.
 - ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless]
   [--offscreen] [--size WxH] [--no-build] [--arg x] builds (zig build install; --no-build
   when the caller built, as gate and perf), starts the game paused, checks exit and

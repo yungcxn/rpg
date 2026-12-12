@@ -15,7 +15,7 @@ const max_sub_title = work.max_sub_title;
 const max_note = work.max_note;
 const max_notes = work.max_notes;
 
-/// Prints one line per problem (file and entry id), returns their count.
+/// prints one line per problem (file and entry id), returns their count
 pub fn all(
     gpa: std.mem.Allocator,
     io: std.Io,

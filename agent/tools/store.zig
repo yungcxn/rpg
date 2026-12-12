@@ -2,7 +2,7 @@
 
 const std = @import("std");
 
-/// The local time stamp "YYYY-MM-DD HH:MM" (std has no time zones: the date tool knows).
+/// the local time stamp "YYYY-MM-DD HH:MM" (std has no time zones: the date tool knows)
 pub fn now(io: std.Io, gpa: std.mem.Allocator) ![]const u8 {
     const r = try std.process.run(gpa, io, .{ .argv = &.{ "date", "+%Y-%m-%d %H:%M" } });
     return std.mem.trimEnd(u8, r.stdout, "\n");
@@ -19,7 +19,7 @@ pub fn load(
     return std.json.parseFromSliceLeaky(T, gpa, text, .{});
 }
 
-/// Pretty json, one field a line, null fields left out, a final newline.
+/// pretty json, one field a line, null fields left out, a final newline
 pub fn render(gpa: std.mem.Allocator, value: anytype) ![]u8 {
     const body = try std.json.Stringify.valueAlloc(gpa, value, .{
         .whitespace = .indent_2,

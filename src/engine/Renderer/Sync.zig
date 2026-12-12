@@ -70,7 +70,7 @@ pub fn init(
 }
 
 // fresh objects after a swapchain recreation: the image count may change, and a present
-// that failed out of date may leave its semaphore signaled. call with the device idle.
+// that failed out of date may leave its semaphore signaled. call with the device idle
 pub fn reinit(
     self: *@This(),
     alloc: std.mem.Allocator,

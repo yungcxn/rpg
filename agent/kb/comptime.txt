@@ -25,5 +25,3 @@ not built, and why:
 - per kind allowed State and Event sets instead of the unreachable lists (entities/mobs/cues.zig,
   view/mobs/): ~12 lines less but a set to keep.
 - pad_buttons in engine/Renderer.zig: the names are not mechanical (l1 is LEFT_BUMPER).
-- the tile_empty wrappers in art/menu/cards.zig and tree.zig over sheet.blob_tile_empty: fold
-  them when those files are next touched.

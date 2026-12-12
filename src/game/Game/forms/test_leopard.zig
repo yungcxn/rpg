@@ -3,7 +3,6 @@
 const std = @import("std");
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
-const Player = @import("../../Player.zig");
 const Game = @import("../../Game.zig");
 const bound = @import("../../player/bound.zig");
 const forms_leopard = @import("leopard.zig");
@@ -13,12 +12,7 @@ const player_look = @import("../../player/look.zig");
 
 fn leopard() Game {
     var g = Game.init_plain(&overworld.baked);
-    _ = g.inventory.add(.animal_ring, 1);
-    for (0..4) |_| {
-        if (g.inventory.held() == .animal_ring) break;
-        g.step(test_util.press(.left_hand));
-        g.step(.empty);
-    }
+    test_util.hold(&g, .animal_ring);
     g.step(test_util.press(.morph));
     while (g.player.mode == .morph) g.step(.empty);
     return g;

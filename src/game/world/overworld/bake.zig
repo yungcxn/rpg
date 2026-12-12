@@ -13,7 +13,6 @@ const art_ground = @import("../../art/ground.zig");
 const engine = @import("engine");
 const interactables = @import("../../entities/interactables.zig");
 const objects = @import("../../entities/objects.zig");
-const terrain = @import("terrain.zig");
 
 const puddle_every = 9;
 pub const first_fill = 0.25;

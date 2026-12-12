@@ -1,4 +1,4 @@
-//! tests: the cyborg form and the morph key with the ring in the left hand
+//! tests: the cyborg form: its cells, dash, saber, lance, cannon and punch, arm swaps
 
 const std = @import("std");
 const combat = @import("../fight/combat.zig");
@@ -9,7 +9,6 @@ const Form = @import("Form.zig");
 const cyborg = @import("../fight/forms/cyborg.zig");
 const look = @import("look.zig");
 const overworld_grid = @import("../world/overworld/grid.zig");
-
 const overworld = &@import("../world/overworld.zig").baked;
 const empty: overworld_grid.Tiles.Solid = @splat(false);
 
@@ -21,42 +20,6 @@ fn change_into(p: *Player, target: Form.FormId) void {
     p.form = if (target == .human) .wolf else .human;
     p.update(.{ .morph = true, .ring = target }, &overworld.solid);
     while (p.mode == .morph) p.update(.{}, &overworld.solid);
-}
-
-// FIXME: the first five tests are the morph key's and every form's, not the cyborg's, and
-// Game/forms/test_cyborg.zig repeats the no ring case through the game: they go with the morph's
-// tests. Two files share each of the names test_cyborg.zig and test_leopard.zig (here and
-// Game/): one name per topic game wide
-test "no ring in the left hand: the morph key changes nothing and says so" {
-    var p = Player.init(overworld.spawn);
-    p.update(.{ .morph = true }, &overworld.solid);
-    try std.testing.expect(p.events.no_ring and p.mode == .idle and p.form == .human);
-    try std.testing.expect(!p.events.morphing);
-}
-
-test "a tap with a ring changes into its form, a tap changes back, ring or not" {
-    for ([_]Form.FormId{ .wolf, .cyborg }) |id| {
-        var p = Player.init(overworld.spawn);
-        p.update(.{ .morph = true, .ring = id }, &overworld.solid);
-        try std.testing.expectEqual(id, p.morph_to);
-        try std.testing.expect(p.invulnerable());
-        while (p.mode == .morph) p.update(.{}, &overworld.solid);
-        try std.testing.expectEqual(id, p.form);
-        p.update(.{ .morph = true }, &overworld.solid);
-        try std.testing.expect(!p.events.no_ring);
-        try std.testing.expectEqual(Form.FormId.human, p.morph_to);
-        while (p.mode == .morph) p.update(.{}, &overworld.solid);
-        try std.testing.expectEqual(Form.FormId.human, p.form);
-    }
-}
-
-test "a ring changed mid change, or a push, never turns the change" {
-    var p = Player.init(overworld.spawn);
-    p.update(.{ .morph = true, .ring = .wolf }, &overworld.solid);
-    run(&p, .{ .ring = .cyborg, .x = 1, .morph = true }, 5);
-    try std.testing.expectEqual(Form.FormId.wolf, p.morph_to);
-    while (p.mode == .morph) p.update(.{ .ring = .cyborg }, &overworld.solid);
-    try std.testing.expectEqual(Form.FormId.wolf, p.form);
 }
 
 test "the cyborg draws its own cells in every mode and keeps the morph strip of its change" {
@@ -79,23 +42,6 @@ test "the cyborg draws its own cells in every mode and keeps the morph strip of 
     p.form = .human;
     p.morph_to = .cyborg;
     try std.testing.expectEqual(art_cyborg.morph, look.strip(&p));
-}
-
-test "every mode of every form shows a frame its strip has, the whole dash through" {
-    for (std.enums.values(Form.FormId)) |id| {
-        var p = Player.init(overworld.spawn);
-        p.form = id;
-        p.update(.{ .press = .roll, .x = 1 }, &overworld.solid);
-        var seen: [16]bool = @splat(false);
-        const frames = look.strip(&p).frames;
-        while (p.mode == .roll) : (p.update(.{ .x = 1 }, &overworld.solid)) {
-            try std.testing.expect(look.frame(&p) < look.strip(&p).frames);
-            seen[look.frame(&p)] = true;
-        }
-        var shown: usize = 0;
-        for (seen) |s| shown += @intFromBool(s);
-        try std.testing.expectEqual(@as(usize, frames), shown);
-    }
 }
 
 test "afterimages: three behind the cyborg's dash a stride apart, none for the others or at rest" {

@@ -4,7 +4,6 @@ const std = @import("std");
 const engine = @import("engine");
 const calls = @import("calls.zig");
 const sfx = @import("../sfx.zig");
-const overworld = @import("../../world/overworld.zig");
 const ambience = @import("../ambience.zig");
 const recipes = @import("recipes");
 const beds = @import("beds.zig");

@@ -5,7 +5,6 @@ const overworld = @import("../../world/overworld.zig");
 const reactions = @import("../../ui/dialogue/reactions.zig");
 const Game = @import("../../Game.zig");
 const interact = @import("interact.zig");
-const Player = @import("../../Player.zig");
 const test_util = @import("../test_util.zig");
 const Form = @import("../../player/Form.zig");
 

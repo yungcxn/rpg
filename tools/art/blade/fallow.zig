@@ -13,7 +13,7 @@ pub const looks = [blade_room.looks]paint.Look{ fallow_look(0), fallow_look(1), 
 // blade sweating a green sap; a dark snath with a knob, a side grip peg and wraps, a collar, a
 // blade hooking out to the edge side. 1 nicked rust iron beaded with sap in twine wraps, 2 sap
 // in a vein and on the edge, green cord, a drip off the collar, 3 sap green glass with a thorned
-// spine, a vine grown up the snath, the knob a sap bulb. Shorter than the swing's reach would
+// spine, a vine grown up the snath, the knob a sap bulb; shorter than the swing's reach would
 // draw it (the user 2026-12-08: "a bit too much range"; then the snath only a little shorter)
 const Reaper = struct { haft: f32, reach: f32, half: f32 };
 

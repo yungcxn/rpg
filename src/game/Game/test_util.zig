@@ -1,10 +1,19 @@
 //! helpers the game tests share
 
+const std = @import("std");
+const engine = @import("engine");
+const objects = @import("../entities/objects.zig");
+const interactables = @import("../entities/interactables.zig");
+const grid = @import("../world/overworld/grid.zig");
+const world_overworld = @import("../world/overworld.zig");
+const overworld_types = @import("../world/overworld/types.zig");
 const controls = @import("../input/controls.zig");
+const recipes = @import("recipes");
 const combat = @import("../fight/combat.zig");
-const Mobs = @import("../entities/Mobs.zig");
 const Game = @import("../Game.zig");
 const mob_kinds = @import("../entities/mobs/kinds.zig");
+const mob_types = @import("../entities/mobs/types.zig");
+const items = @import("../items.zig");
 
 pub fn press(a: controls.Action) controls.Actions {
     var acts: controls.Actions = .empty;
@@ -12,21 +21,43 @@ pub fn press(a: controls.Action) controls.Actions {
     return acts;
 }
 
-// FIXME: test_leopard.leopard() and test_vampire.ready() copy one loop (add a ring, cycle the
-// hand until it is held): a hold(g, item) helper here serves both
+// `item` added and cycled into the left hand
+pub fn hold(g: *Game, item: items.Id) void {
+    _ = g.inventory.add(item, 1);
+    for (0..4) |_| {
+        if (g.inventory.held() == item) return;
+        g.step(press(.left_hand));
+        g.step(.empty);
+    }
+}
+
 pub fn mob_target(g: *Game, dx: f32) @Vector(2, f32) {
     g.mobs.n = 1;
-    g.mobs.state[0] = .recover;
-    g.mobs.timer[0] = 60_000;
+    still(g, 0);
     const m = g.mobs.middle(0);
     g.player.place(.{ m[0] - dx, m[1] - 26 });
     g.player.dir = .right;
     return m;
 }
 
-// FIXME: 31 tests set up their mobs by hand (g.mobs = .init(...), then cover, hp, state,
-// timer in varying parts: test_specials arena, test_fatigue banger_target, Zaps two_mobs ...;
-// some skip cover): one arena(g, kinds, at) helper here, so every test stands in the same world
+// mobs of `kinds` on `homes` behind the game's own cover: the world every hand made test stands in
+pub fn arena(g: *Game, homes: []const [2]f32, kinds: []const mob_types.Kind) void {
+    g.mobs = .init(homes, kinds);
+    g.mobs.cover = &g.overworld.cover;
+}
+
+// mob `i` stands still: a recover that never runs out
+pub fn still(g: *Game, i: usize) void {
+    g.mobs.state[i] = .recover;
+    g.mobs.timer[i] = 60_000;
+}
+
+// the player's feet middle on `at`
+pub fn feet_at(g: *Game, at: @Vector(2, f32)) void {
+    g.player.place(at);
+    g.player.place(at + at - g.player.feet_middle());
+}
+
 pub fn until_lunge(g: *Game) void {
     const h = g.overworld.mob_homes[0];
     g.player.place(.{ h[0] + 24, h[1] - 14 });
@@ -40,3 +71,71 @@ pub fn until_lunge(g: *Game) void {
 pub const grazer = mob_kinds.table.get(.grazer);
 
 pub const light1 = combat.spec(.hedgecutter, .light1);
+
+pub fn first_object(g: *const Game, kind: objects.Object) usize {
+    return std.mem.indexOfScalar(objects.Object, g.overworld.obj_kind, kind).?;
+}
+
+// the player a tile below `p`, facing up at it
+pub fn face_from_below(g: *Game, p: @Vector(2, f32)) void {
+    g.player.place(.{ p[0], p[1] + engine.layout.tile_px - 24 + 1 });
+    g.player.dir = .up;
+}
+
+// `a` pressed for a tick, then released
+pub fn tap(g: *Game, a: controls.Action) void {
+    g.step(.initOne(a));
+    g.step(.empty);
+}
+
+pub const Ground = union(enum) { surface: overworld_types.Surface, shallow };
+
+// the feet middle of the first tile starting `len` open tiles of `ground` to its right: tests
+// find their ground, so a map edit moves them and never breaks them
+pub fn ground_run(g: *const Game, ground: Ground, len: usize) @Vector(2, f32) {
+    const w = g.overworld;
+    for (0..grid.h) |y| for (0..grid.w - len) |x| {
+        const row = y * grid.w + x;
+        const fits = for (row..row + len) |i| {
+            if (g.solid[i]) break false;
+            const ok = switch (ground) {
+                .shallow => w.shallow[i],
+                .surface => |s| !w.shallow[i] and w.surface[i] == s,
+            };
+            if (!ok) break false;
+        } else true;
+        if (!fits) continue;
+        const tile: f32 = engine.layout.tile_px;
+        const at: @Vector(2, f32) = .{ @floatFromInt(x), @floatFromInt(y) };
+        return (at + @as(@Vector(2, f32), @splat(0.5))) * @as(@Vector(2, f32), @splat(tile));
+    };
+    unreachable;
+}
+
+// the feet middle just below the well's foot, in its reach
+pub fn by_well(g: *const Game) @Vector(2, f32) {
+    const kinds = g.overworld.interactable_kind;
+    const at = std.mem.indexOfScalar(interactables.Interactable, kinds, .well).?;
+    const r = interactables.foot(.well, g.overworld.interactable_pos[at]);
+    return .{ r[0] + r[2] / 2, r[1] + r[3] + 4 };
+}
+
+pub const Heard = std.enums.EnumArray(recipes.Id, u32);
+
+// how many ticks each sound played over `ticks` of `a`
+pub fn heard_over(g: *Game, a: controls.Actions, ticks: usize) Heard {
+    var n: Heard = .initFill(0);
+    for (0..ticks) |_| {
+        g.step(a);
+        var it = g.sounds.iterator();
+        while (it.next()) |e| n.getPtr(e.sound).* += 1;
+    }
+    return n;
+}
+
+// a wall tile `tiles` tiles from mob 0's middle along `way`
+pub fn wall_by(g: *Game, way: @Vector(2, f32), tiles: f32) void {
+    const m = g.mobs.middle(0);
+    const px = tiles * engine.layout.tile_px;
+    g.solid[world_overworld.tile_index(.{ m[0] + way[0] * px, m[1] + way[1] * px })] = true;
+}

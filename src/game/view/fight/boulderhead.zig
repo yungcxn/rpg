@@ -11,7 +11,6 @@ const rope_hand_px = 6;
 const rope_hand_up = 8;
 const art_props = @import("../../art/props.zig");
 const engine = @import("engine");
-const combat = @import("../../fight/combat.zig");
 const boulderhead = @import("../../fight/weapons/boulderhead.zig");
 const roll_over_spikes = 2 * boulderhead.spike_side;
 

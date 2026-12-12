@@ -35,5 +35,7 @@ sound checks (engine/dev/Meter.zig; the thresholds cost time to find):
 walks (ReleaseSafe explorer, 2026-12-03): states ~ timers x hp x (1 + (poise - 1) x rest), so
 rows need the refill abstraction (hp 10 poise 3 rest 90: 351k states 4.2 s on 166 timer states,
 946k 12.6 s and 242 MB on 350); grazer 74k 0.4 s, crab 2.8k, collie 1k, banger 5.5k, tripod 43k.
+The player walk keyed Well Chain's momentum and Dreck's stuck ticks once walks.covers named
+them (2026-12-12): 820k states, 1.0 G transitions, under its 2^21 cap.
 mob homes stay out of the listen spots' sight: the tripod at 51,52, the banger at 86,18 (nearer
 ones leaked into the clips and failed the clear places loudness test).

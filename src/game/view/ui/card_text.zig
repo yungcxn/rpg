@@ -48,6 +48,16 @@ pub const plates = blk: {
     break :blk t;
 };
 
+// every name plate inside its card, the about box inside the folio: a seed off its flat colour
+// floods out of the art
+comptime {
+    for (plates.values) |p| if (p.w == 0 or p.h == 0 or p.x + p.w > card_rows.card_w or
+        p.y + p.h > card_rows.card_h) @compileError("a card's name plate runs off its card");
+    const b = about_box;
+    if (b.w == 0 or b.h == 0 or b.x + b.w > card_rows.folio_w or b.y + b.h > card_rows.folio_h)
+        @compileError("the about box runs off the folio");
+}
+
 pub fn name_look(gold: bool) text.Look {
     return .{
         .plain = if (gold) .gild else .dark,

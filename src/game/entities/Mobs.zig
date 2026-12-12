@@ -692,6 +692,7 @@ fn tile_at(p: @Vector(2, f32)) [2]i32 {
 test {
     _ = @import("mobs/test_kinds.zig");
     _ = @import("mobs/test_special_rules.zig");
+    _ = @import("mobs/test_senses.zig");
     _ = @import("mobs/Reel.zig");
     _ = Fatigue;
     _ = @import("mobs/test_collie.zig");

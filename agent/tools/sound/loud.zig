@@ -1,10 +1,14 @@
 //! loud: how loud a raw s16le recording is, per stretch of time
 
-// rms, peak, how much of it is silence, integrated loudness (lufs, bs.1770 k weighting and gating)
-// and clicks (the engine's meter: src/engine/dev/Meter.zig).
-// usage: zig build loud -- <file.raw> <rate> <channels> [secs]
 const std = @import("std");
 const Meter = @import("meter");
+
+const usage =
+    \\usage: zig build loud -- <file.raw> <rate> <channels> [secs per line]
+    \\  rms, peak, how much is silence, integrated loudness (lufs, bs.1770 k weighting and
+    \\  gating) and clicks (the engine's meter, src/engine/dev/Meter.zig) per stretch
+    \\
+;
 
 const Report = struct { stretch: Meter.Stretch, lufs: f32 };
 
@@ -17,13 +21,23 @@ fn measure(samples: []const i16, rate: u32, channels: u32) Report {
     };
 }
 
+// the tool's one exit (shell.zig end, out of this module's reach)
 pub fn main(init: std.process.Init) !void {
+    run(init) catch |err| switch (err) {
+        error.Help => std.debug.print("{s}", .{usage}),
+        error.Usage => {
+            std.debug.print("{s}", .{usage});
+            std.process.exit(2);
+        },
+        else => return err,
+    };
+}
+
+fn run(init: std.process.Init) !void {
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
-    if (args.len < 4) {
-        std.debug.print("usage: loud <file.raw> <rate> <channels> [secs per line]\n", .{});
-        std.process.exit(2);
-    }
+    for (args) |a| if (std.mem.eql(u8, a, "--help")) return error.Help;
+    if (args.len < 4) return error.Usage;
     const rate = try std.fmt.parseInt(u32, args[2], 10);
     const channels = try std.fmt.parseInt(u32, args[3], 10);
     const secs = if (args.len > 4) try std.fmt.parseFloat(f32, args[4]) else 1;

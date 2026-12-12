@@ -1,6 +1,11 @@
 //! poison: each stack drains a hp per `px` the carrier moves (its own steps, knocks, pulls)
 const std = @import("std");
 const Status = @import("../Status.zig");
+const overworld = @import("../../../world/overworld.zig");
+const Game = @import("../../../Game.zig");
+const test_util = @import("../../test_util.zig");
+const engine = @import("engine");
+const grid = @import("../../../world/overworld/grid.zig");
 
 const Poison = @This();
 
@@ -78,4 +83,32 @@ test "poison fuzz: the drain never loses or invents a px" {
         try t.expect(held >= 0 and held < px);
         try t.expectEqual(weighted, drained * px + held);
     }
+}
+
+test "poison in the game: a mob moved poisoned falls at 0, mob_down heard" {
+    var g = Game.init_plain(&overworld.baked);
+    _ = test_util.mob_target(&g, 60);
+    for (0..3) |_| g.statuses.add(Status.Carrier.mob(0), .poison, 60_000, 3);
+    var fell = false;
+    while (g.mobs.alive(0)) {
+        g.mobs.pos[0][0] += 2;
+        g.step(.empty);
+        fell = g.sounds.contains(.mob_down);
+    }
+    try t.expect(fell and g.mobs.state[0] == .down);
+}
+
+test "poison: a mob left behind rests at home fresh, its stacks gone, the trip not drained" {
+    var g = Game.init_plain(&overworld.baked);
+    _ = test_util.mob_target(&g, 60);
+    const c = Status.Carrier.mob(0);
+    for (0..3) |_| g.statuses.add(c, .poison, 60_000, 3);
+    g.step(.empty);
+    g.mobs.pos[0][0] += 120;
+    const far = engine.layout.tile_px * @as(f32, @floatFromInt(grid.w - 8));
+    g.player.place(.{ far, far / 2 });
+    g.step(.empty);
+    try t.expect(g.mobs.alive(0));
+    try t.expectEqual(g.mobs.row(0).hp, g.mobs.hp[0]);
+    try t.expectEqual(0, g.statuses.stacks(c, .poison));
 }

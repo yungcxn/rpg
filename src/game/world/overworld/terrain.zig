@@ -1,7 +1,6 @@
 //! the raised pixels of the placed stamps as terrain blocks, and the y sort of the props
 
 const std = @import("std");
-const grid = @import("grid.zig");
 const types = @import("types.zig");
 
 pub const max_blocks = 1024;

@@ -7,7 +7,6 @@ const timings = @import("../timings.zig");
 const Sorted = @import("../Sorted.zig");
 const art_kite = @import("../../art/mobs/kite.zig");
 const engine = @import("engine");
-const Mobs = @import("../../entities/Mobs.zig");
 const Reel = @import("../../entities/mobs/Reel.zig");
 
 const kite_art = art_kite;

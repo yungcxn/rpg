@@ -1,11 +1,9 @@
 //! the lantern in the player's hand: where it hangs and where its flame burns
 
 const std = @import("std");
-const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const art_props = @import("../../art/props.zig");
 const engine = @import("engine");
-const terrain = @import("../../world/overworld/terrain.zig");
 const player_look = @import("../../player/look.zig");
 
 const hand = std.enums.EnumArray(engine.Strip.Dir, @Vector(2, f32)).init(.{

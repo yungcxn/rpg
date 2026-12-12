@@ -28,6 +28,7 @@ pub const Strip = @import("sheet/Strip.zig");
 pub const Rng = @import("Rng.zig");
 pub const golden = @import("dev/golden.zig");
 pub const exhaustive = @import("dev/exhaustive.zig");
+pub const test_reach = @import("dev/test_reach.zig");
 pub const grid = @import("tiles/grid.zig");
 pub const Band = @import("tiles/Band.zig");
 pub const Slots = @import("data/Slots.zig").Slots;
@@ -43,11 +44,19 @@ pub const pan = @import("audio/pan.zig");
 
 test {
     std.testing.refAllDecls(@This());
-    _ = adpcm;
     _ = @import("audio/makers/cricket.zig");
     _ = @import("audio/makers/rustle.zig");
     _ = @import("dev/frame_stats.zig");
     _ = @import("Renderer/shaders/sun.zig");
     _ = @import("Renderer/shaders/layout.zig");
     _ = @import("Renderer/mem.zig");
+    _ = @import("Renderer/SwapChain.zig");
+    _ = @import("Renderer/shaders/normals.zig");
+}
+
+// synth and adpcm are modules of their own: their twins compile their tests (build.zig)
+test "every src/engine file's tests are compiled" {
+    try test_reach.check(@import("builtin").test_functions, "src/engine", &.{
+        "audio/synth.zig", "audio/adpcm.zig",
+    });
 }

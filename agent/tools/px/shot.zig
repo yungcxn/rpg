@@ -336,7 +336,7 @@ fn painted_later(later: []const SpecLine, grids: []const art.Grid, x: usize, y: 
     return false;
 }
 
-/// Run with the export the sheet was rasterized from: a re-export's tie flips would be recorded.
+/// run with the export the sheet was rasterized from: a re-export's tie flips would be recorded
 pub fn patch_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     const arena = ctx.arena;
     const io = ctx.io;

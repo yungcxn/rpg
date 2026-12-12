@@ -1,10 +1,15 @@
 //! debt: slow runtimes noted as tech debt against per command budgets
 
-// budgets per command prefix in agent/budgets.json; a run over its budget updates its entry in
-// agent/debt.json in place (shortcut entries are written by hand). Used by gate.zig and hook.zig.
-// usage: zig run agent/tools/debt.zig -- <seconds> <command...>
 const std = @import("std");
 const store = @import("store.zig");
+const shell = @import("shell.zig");
+
+const usage =
+    \\usage: zig run agent/tools/debt.zig -- <seconds> <command...>
+    \\  notes a run over its budget (agent/budgets.json, per command prefix) in agent/debt.json,
+    \\  updating its entry in place (shortcut entries are written by hand); gate and hook call it
+    \\
+;
 
 pub const debt_path = "agent/debt.json";
 pub const budgets_path = "agent/budgets.json";
@@ -24,12 +29,14 @@ pub const BudgetLine = struct { prefix: []const u8, secs: u32 };
 pub const Budgets = struct { budgets: []const BudgetLine = &.{} };
 
 pub fn main(init: std.process.Init) !void {
+    run(init) catch |err| return shell.end(err, usage);
+}
+
+fn run(init: std.process.Init) !void {
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
-    if (args.len < 3) {
-        std.debug.print("usage: debt <seconds> <command...>\n", .{});
-        std.process.exit(2);
-    }
+    if (shell.asks_help(args)) return error.Help;
+    if (args.len < 3) return error.Usage;
     const secs = try std.fmt.parseFloat(f64, args[1]);
     const cmd = try std.mem.join(arena, " ", args[2..]);
     try check(init.io, arena, std.Io.Dir.cwd(), cmd, secs);
@@ -42,8 +49,8 @@ pub const Budget = struct {
     compound: bool = false,
 };
 
-/// The first budget line whose prefix starts the command; `*` matches all, its key is the
-/// command's first three words. With no line matching (no budgets.json) nothing is debt.
+/// the first budget line whose prefix starts the command; `*` matches all, its key is the
+/// command's first three words; with no line matching (no budgets.json) nothing is debt
 pub fn budget_for(budgets: []const BudgetLine, cmd: []const u8) Budget {
     for (budgets) |line| {
         const secs: f64 = @floatFromInt(line.secs);
@@ -54,7 +61,7 @@ pub fn budget_for(budgets: []const BudgetLine, cmd: []const u8) Budget {
     return .{ .key = first_words(cmd, 3), .secs = std.math.inf(f64), .named = false };
 }
 
-/// The commands of a shell line: split at lines, &&, ; and |, each unwrapped, empty ones skipped.
+/// the commands of a shell line: split at lines, &&, ; and |, each unwrapped, empty ones skipped
 const Parts = struct {
     lines: std.mem.SplitIterator(u8, .scalar),
     parts: ?std.mem.TokenIterator(u8, .any) = null,
@@ -75,8 +82,8 @@ const Parts = struct {
     }
 };
 
-/// A compound command (lines, &&, ;, |) is judged by its part with a named budget, the
-/// largest if several match; with none it is no debt (check skips it: which part was slow?).
+/// a compound command (lines, &&, ;, |) is judged by its part with a named budget, the
+/// largest if several match; with none it is no debt (check skips it: which part was slow?)
 pub fn budget_for_compound(budgets: []const BudgetLine, cmd: []const u8) Budget {
     var best: ?Budget = null;
     var first: ?[]const u8 = null;
@@ -94,8 +101,8 @@ pub fn budget_for_compound(budgets: []const BudgetLine, cmd: []const u8) Budget 
     return b;
 }
 
-/// A shell loop runs its body many times on purpose, flock waits on a lock: either total is no
-/// single runtime.
+/// a shell loop runs its body many times on purpose, flock waits on a lock: either total is no
+/// single runtime
 fn looped(cmd: []const u8) bool {
     var parts: Parts = .of(cmd);
     while (parts.next()) |c| {
@@ -105,7 +112,7 @@ fn looped(cmd: []const u8) bool {
     return false;
 }
 
-/// The command inside `time`, `timeout <n>`, `(` wrappers.
+/// the command inside `time`, `timeout <n>`, `(` wrappers
 fn unwrap(part: []const u8) []const u8 {
     var c = std.mem.trim(u8, part, " \t()");
     while (true) {
@@ -128,7 +135,7 @@ fn first_words(s: []const u8, n: usize) []const u8 {
     return s;
 }
 
-/// Notes the command as debt when it ran over its budget.
+/// notes the command as debt when it ran over its budget
 pub fn check(
     io: std.Io,
     gpa: std.mem.Allocator,

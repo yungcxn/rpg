@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const Ctx = @import("px/Ctx.zig");
+const shell = @import("shell.zig");
 const Command = @import("px/Command.zig");
 const px_sheet = @import("px/sheet.zig");
 const shot = @import("px/shot.zig");
@@ -79,16 +80,21 @@ fn print_usage(out: *std.Io.Writer, only: ?Command) !void {
     }
 }
 
+// the help is the command groups' own, printed before a usage error returns
 pub fn main(init: std.process.Init) !void {
+    run(init) catch |err| return shell.end(err, "");
+}
+
+fn run(init: std.process.Init) !void {
     const arena = init.arena.allocator();
     const argv = try init.minimal.args.toSlice(arena);
     var out_buf: [64 * 1024]u8 = undefined;
     var stdout = std.Io.File.stdout().writerStreaming(init.io, &out_buf);
     const out = &stdout.interface;
     defer out.flush() catch {};
-    if (argv.len < 2) {
+    if (argv.len < 2 or shell.asks_help(argv[1..2])) {
         try print_usage(out, null);
-        return error.Usage;
+        return if (argv.len < 2) error.Usage else {};
     }
     const chosen = try Ctx.split_sheet(argv, init.environ_map.get("RPG_SHEET"));
     var ctx: Ctx = .{ .io = init.io, .arena = arena, .environ = init.environ_map };

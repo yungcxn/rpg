@@ -3,7 +3,7 @@
 const std = @import("std");
 const art = @import("art");
 
-/// A px rect written x,y,w,h.
+/// a px rect written x,y,w,h
 pub fn comma_rect(comptime T: type, text: []const u8) ![4]T {
     var it = std.mem.tokenizeScalar(u8, text, ',');
     var v: [4]T = undefined;

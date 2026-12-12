@@ -1,9 +1,9 @@
 //! comptime data as bytes: a build tool writes a value, the game reads it back at comptime
 
 // zig reads a reinterpreted slice of an embedded file one comptime pointer step at a time
-// (kb/perf.txt, the texels trap); readInt over the bytes is the cheap path. A blob opens with
+// (kb/perf.txt, the texels trap); readInt over the bytes is the cheap path; a blob opens with
 // the layout stamp of its type, so a tool and a game built from different type versions fail
-// the build instead of reading garbage.
+// the build instead of reading garbage
 const std = @import("std");
 
 pub const stamp_bytes = 8;
@@ -70,7 +70,7 @@ fn scalar(comptime T: type) bool {
 }
 
 /// bytes in memory as in the blob: the value is one @bitCast of a copy (a decoded overworld
-/// took 4.8 s element by element at comptime). Not bool: zig refuses to bitcast bytes to it.
+/// took 4.8 s element by element at comptime); not bool: zig refuses to bitcast bytes to it
 fn plain(comptime T: type) bool {
     if (@import("builtin").cpu.arch.endian() != .little) return false;
     return switch (@typeInfo(T)) {

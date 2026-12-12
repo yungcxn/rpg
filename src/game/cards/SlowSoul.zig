@@ -2,9 +2,7 @@
 
 const std = @import("std");
 const palette = @import("palette");
-const overworld = @import("../world/overworld.zig");
 const engine = @import("engine");
-const terrain = @import("../world/overworld/terrain.zig");
 
 const SlowSoul = @This();
 

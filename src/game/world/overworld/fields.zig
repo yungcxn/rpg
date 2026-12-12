@@ -123,8 +123,8 @@ pub fn forest(b: *Builder) void {
 const Group = struct { cell: u32, w: u8, h: u8 };
 
 // the south band: the user's tree the most, then pine and birch alone and in groups whose
-// crowns touch (the user 2026-12-06: a forest reads as a mass, no air between the trunks).
-// The row the meadow sees has only crowns that reach low: bare birch stems stand deeper in.
+// crowns touch (the user 2026-12-06: a forest reads as a mass, no air between the trunks)
+// the row the meadow sees has only crowns that reach low: bare birch stems stand deeper in
 const edge_groups = [_]Group{
     .{ .cell = art_ground.props.tree, .w = 2, .h = 4 },
     .{ .cell = art_ground.flora.pine_pair, .w = 4, .h = 4 },

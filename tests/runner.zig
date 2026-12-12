@@ -360,3 +360,7 @@ test "golden sound lines match within the slack, state lines exactly" {
     const pond = "loudness place=water hour=12.0 weather=clear lufs=-30.0\n";
     try testing.expectEqual(@as(usize, 1), first_diff(forest, pond).?.line);
 }
+
+test {
+    _ = verify;
+}

@@ -1,6 +1,5 @@
 //! which sprites the view and its sun shadows reach, where a sprite stands and its y sort
 
-const frame = @import("frame.zig");
 const layout = @import("Renderer/shaders/layout.zig");
 
 pub fn visible(s: layout.Sprite, cam: [2]f32, view: [2]f32) bool {

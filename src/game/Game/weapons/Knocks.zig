@@ -108,3 +108,42 @@ fn into_wall(game: *const Game, i: usize) ?@Vector(2, f32) {
     }
     return null;
 }
+
+const t = std.testing;
+const overworld = @import("../../world/overworld.zig");
+const test_util = @import("../test_util.zig");
+
+// mob 0 `dx` px right of the player on open ground, at 200 hp
+fn mob_ahead(g: *Game, dx: f32) void {
+    g.solid = @splat(false);
+    _ = test_util.mob_target(g, dx);
+    g.mobs.hp[0] = 200;
+}
+
+test "knocks: a mob thrown into another: both take the slam, at speed only" {
+    for ([_]f32{ 6, 0.5 }, [_]bool{ true, false }) |speed, slams| {
+        var g = Game.init_plain(&overworld.baked);
+        mob_ahead(&g, 60);
+        g.mobs.n = 2;
+        g.mobs.kind[1] = g.mobs.kind[0];
+        g.mobs.pos[1] = .{ g.mobs.pos[0][0], g.mobs.pos[0][1] - 20 };
+        test_util.still(&g, 1);
+        g.mobs.hp[1] = 200;
+        hurl(&g, 0, .{ 0, -1 }, speed, 7);
+        for (0..20) |_| g.step(.empty);
+        const want: u8 = if (slams) 200 - 7 else 200;
+        try t.expectEqual(want, g.mobs.hp[0]);
+        try t.expectEqual(want, g.mobs.hp[1]);
+    }
+}
+
+test "knocks: a plain stagger push into a wall never slams" {
+    var g = Game.init_plain(&overworld.baked);
+    mob_ahead(&g, 18);
+    g.player.weapon = .hedgecutter;
+    test_util.wall_by(&g, .{ 1, 0 }, 1);
+    g.step(test_util.press(.attack));
+    for (0..40) |_| g.step(.empty);
+    try t.expectEqual(200 - combat.spec(.hedgecutter, .light1).damage, g.mobs.hp[0]);
+    try t.expectEqual(0, g.knocks.flying.count());
+}

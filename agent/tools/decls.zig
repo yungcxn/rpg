@@ -1,12 +1,17 @@
 //! the game's analysis time per declaration from the compiler's time report; fails past a limit
 
-// usage: zig run agent/tools/decls.zig -- [--max-ms n] [--top n]
-// One slow comptime decl was the whole compile twice (the texels views, kb/perf.txt
-// 2026-12-06); the gate runs this so the next one fails at once. It takes the rpg compile
-// line from zig build check --verbose and runs it again alone: fresh cache dir (a cache hit
-// reports nothing), no binary, --time-report over --listen=-.
+// one slow comptime decl was the whole compile twice (the texels views, kb/perf.txt
+// 2026-12-06); the gate runs this so the next one fails at once
 const std = @import("std");
 const shell = @import("shell.zig");
+
+const usage =
+    \\usage: zig run agent/tools/decls.zig -- [--max-ms n] [--top n]
+    \\  runs the rpg compile line of zig build check --verbose again alone (fresh cache dir: a
+    \\  cache hit reports nothing, no binary, --time-report over --listen=-) and prints the top
+    \\  slowest decls; exit 1 when one passes --max-ms (2000)
+    \\
+;
 
 const cache_dir = ".zig-cache-decls";
 const default_max_ms = 2000;
@@ -15,14 +20,19 @@ pub const Decl = struct { name: []const u8, file: []const u8, sema_ns: u64 };
 pub const Report = struct { sema_ns: u64, decls: []Decl };
 
 pub fn main(init: std.process.Init) !void {
+    run(init) catch |err| return shell.end(err, usage);
+}
+
+fn run(init: std.process.Init) !void {
     const io = init.io;
     const gpa = init.arena.allocator();
     const args = try init.minimal.args.toSlice(gpa);
+    if (shell.asks_help(args)) return error.Help;
     var max_ms: u64 = default_max_ms;
     var top: usize = 12;
     var i: usize = 1;
     while (i + 1 < args.len) : (i += 2) {
-        const n = try std.fmt.parseInt(u64, args[i + 1], 10);
+        const n = std.fmt.parseInt(u64, args[i + 1], 10) catch return error.Usage;
         if (std.mem.eql(u8, args[i], "--max-ms")) {
             max_ms = n;
         } else if (std.mem.eql(u8, args[i], "--top")) {
@@ -72,7 +82,7 @@ pub fn main(init: std.process.Init) !void {
         .{ over, max_ms },
     );
     try out.flush();
-    if (over > 0) std.process.exit(1);
+    if (over > 0) return error.Failed;
 }
 
 fn slower(_: void, a: Decl, b: Decl) bool {

@@ -1,9 +1,7 @@
 //! moving and changing sprites with the y they sort by
 
 const std = @import("std");
-const overworld = @import("../world/overworld.zig");
 const particles = @import("../fx/particles.zig");
-const Mobs = @import("../entities/Mobs.zig");
 const tripod = @import("mobs/tripod.zig");
 const mobs = @import("mobs.zig");
 const fatigue = @import("fight/fatigue.zig");
@@ -13,7 +11,6 @@ const thunder = @import("fight/thunder.zig");
 const wellchain = @import("fight/wellchain.zig");
 const engine = @import("engine");
 const mob_types = @import("../entities/mobs/types.zig");
-const terrain = @import("../world/overworld/terrain.zig");
 
 const Sorted = @This();
 pub const Keyed = struct { s: engine.layout.Sprite, key: f32 };

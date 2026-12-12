@@ -211,14 +211,15 @@ fn unused(out: *std.Io.Writer, path: []const u8, data: []const u8) !usize {
     var lines = std.mem.splitScalar(u8, data, '\n');
     while (lines.next()) |line| {
         const name = alias_name(line) orelse continue;
-        if (word_count(data, name) > word_count(line, name)) continue;
+        if (code_count(data, name) > code_count(line, name)) continue;
         try out.print("{s}/{s}: {s} is never used\n", .{ root, path, name });
         hits += 1;
     }
     return hits;
 }
 
-// `const name = @import("x").y;` or `const name = a.b;` at the top level: the name
+// `const name = @import("x");`, `const name = @import("x").y;` or `const name = a.b;` at the top
+// level: the name
 fn alias_name(line: []const u8) ?[]const u8 {
     const head = "const ";
     if (!std.mem.startsWith(u8, line, head) or !std.mem.endsWith(u8, line, ";")) return null;
@@ -228,7 +229,8 @@ fn alias_name(line: []const u8) ?[]const u8 {
     const value = line[eq + 3 .. line.len - 1];
     if (std.mem.startsWith(u8, value, "@import(\"")) {
         const close = std.mem.indexOf(u8, value, "\")") orelse return null;
-        return if (is_path(value[close + 2 ..])) name else null;
+        const rest = value[close + 2 ..];
+        return if (rest.len == 0 or is_path(rest)) name else null;
     }
     return if (value.len > 0 and is_path(value)) name else null;
 }
@@ -238,6 +240,21 @@ fn is_path(text: []const u8) bool {
     if (text.len == 0 or std.ascii.isDigit(text[0])) return false;
     for (text) |c| if (!std.ascii.isAlphanumeric(c) and c != '_' and c != '.') return false;
     return true;
+}
+
+// uses of `word` in code: outside string literals and comments
+fn code_count(data: []const u8, word: []const u8) usize {
+    var n: usize = 0;
+    var lines = std.mem.splitScalar(u8, data, '\n');
+    while (lines.next()) |line| {
+        const code = line[0 .. std.mem.indexOf(u8, line, "//") orelse line.len];
+        var parts = std.mem.splitScalar(u8, code, '"');
+        var inside = false;
+        while (parts.next()) |part| : (inside = !inside) {
+            if (!inside) n += word_count(part, word);
+        }
+    }
+    return n;
 }
 
 fn word_count(data: []const u8, word: []const u8) usize {
@@ -282,14 +299,16 @@ test "ranks: a system may import art and its peers, never Game or view" {
     try t.expectEqual(@as(usize, 1), try check(t.allocator, &w.writer, "art/player.zig", base));
 }
 
-test "unused: an alias no other line names is reported, a used one or a pub one is not" {
+test "unused: an alias no code names is reported (paths and comments are no use), pub kept" {
     const t = std.testing;
     var w: std.Io.Writer.Allocating = .init(t.allocator);
     defer w.deinit();
     const text = "const std = @import(\"std\");\nconst Vec2 = @import(\"engine\").vec.Vec2;\n" ++
         "const max = types.max;\npub const Kept = @import(\"k.zig\");\nconst n = 3;\n" ++
-        "fn f() void { _ = std; }\n";
-    try t.expectEqual(@as(usize, 2), try unused(&w.writer, "x.zig", text));
+        "const grid = @import(\"grid.zig\");\nconst cells = @import(\"grid/cells.zig\");\n" ++
+        "// grid and cells in a comment\nfn f() void { _ = std; _ = cells.x; }\n";
+    try t.expectEqual(@as(usize, 3), try unused(&w.writer, "x.zig", text));
+    try t.expect(std.mem.indexOf(u8, w.written(), "grid is never used") != null);
     try t.expect(std.mem.indexOf(u8, w.written(), "Vec2 is never used") != null);
 }
 

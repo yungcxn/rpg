@@ -1,7 +1,7 @@
 //! Dreck, the never washed knife: stabs, the flurry, the stuck heavy and the rip
 
 // Dreck, the never washed knife (kb/design/weapons.txt Dreck): the fastest lights and the shortest
-// reach. Three quick stabs and a backhand rip; light still held after the rip keeps stabbing
+// reach; three quick stabs and a backhand rip; light still held after the rip keeps stabbing
 // (a stab every 6 ticks, `flurry_stamina` each) until the bar runs dry; the heavy stab sticks
 // in a struck mob up to `rip_window` ticks, a heavy press rips it out; the second heavy drags
 // the blade across the whole body (the gunk is Game/weapons/dreck.zig)

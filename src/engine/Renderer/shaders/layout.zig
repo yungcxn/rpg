@@ -17,7 +17,7 @@ pub const binding_menu = 7;
 // on): every sprite is drawn as its silhouette projected onto the ground along the sun,
 // turned to face the sun (sprites count as round, like trees and people); a texel keeps the
 // highest point that throws shadow onto it and its sprite's feet row (max blend, `sun.key`),
-// in g the nearest one (`sun.near`).
+// in g the nearest one (`sun.near`)
 // it covers the view plus how far a shadow can reach: sprites stand up to `max_lift` px, a
 // shadow falls at most `max_sun_shadow` px sideways per px of height
 pub const max_lift = 80;
@@ -46,7 +46,7 @@ pub fn shadow_origin(cam: [2]f32) @Vector(2, f32) {
 }
 
 // one sheet tile reference. animation runs on the gpu: frame f shows the tile f steps along
-// `axis_y` (step = sprite size in tiles), each frame lasts `ticks` ticks.
+// `axis_y` (step = sprite size in tiles), each frame lasts `ticks` ticks
 pub const Cell = packed struct(u32) {
     tx: u8,
     ty: u8,
@@ -241,7 +241,7 @@ pub const ramp_shift = 24;
 
 // cam and view in art pixels, `scale` screen pixels per art pixel, the art starts at
 // screen point `viewport_x`, `viewport_y`. palette entries are 0xRRGGBB with the ramp in the
-// top byte. vulkan only promises 128 bytes of push constants: this block is exactly that.
+// top byte. vulkan only promises 128 bytes of push constants: this block is exactly that
 pub const Push = extern struct {
     palette: [16]u32,
     cam: [2]f32,

@@ -101,8 +101,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     const mode = if (rest.len > 4) try art.cli.choice(Mode, rest[4]) else .anim;
     const lowest = try report(ctx.arena, out, grid, cell_w, cell_h, ground, mode);
     if (lowest < min) {
-        out.flush() catch {};
-        std.process.exit(1);
+        return error.Failed;
     }
 }
 

@@ -52,7 +52,7 @@ pub const WeaponSounds = weapons.Pick;
 pub const weapon_sounds = weapons.picks;
 
 // every sound by name; its recipe is a decl of that name in one family file (segments checks
-// both ways). Kept by hand: the ambience's jitter seeds by an Id's index (kb sound)
+// both ways); kept by hand: the ambience's jitter seeds by an Id's index (kb sound)
 pub const Id = enum {
     step,
     step_b,

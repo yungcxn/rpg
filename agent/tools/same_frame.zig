@@ -1,12 +1,17 @@
 //! checks the offscreen frame equals the window's frame, pixel for pixel
 
-// runs tests/ctl/same_frame.txt once in a window (ctl --float, on the real gpu) and once
-// offscreen at the size the window really got, compares both png shots, exit 1 on a
-// difference. One encoder writes both, so equal pixels are equal bytes (px diff shows where
-// two differ). Needs a display: run it by hand after render path changes, not in the gate.
-// usage: zig run agent/tools/same_frame.zig -- [--driver <icd json>]
-//   --driver: both runs on that vulkan driver (VK_DRIVER_FILES), e.g. lavapipe
+// one encoder writes both shots, so equal pixels are equal bytes
 const std = @import("std");
+const shell = @import("shell.zig");
+
+const usage =
+    \\usage: zig run agent/tools/same_frame.zig -- [--driver <icd json>]
+    \\  runs tests/ctl/same_frame.txt once in a window (ctl --float, the real gpu) and once
+    \\  offscreen at the size the window got, compares both png shots; exit 1 on a difference
+    \\  (px diff shows where); needs a display: by hand after render path changes, not in the gate
+    \\  --driver: both runs on that vulkan driver (VK_DRIVER_FILES), e.g. lavapipe
+    \\
+;
 
 const script = "@tests/ctl/same_frame.txt";
 const shot_path = ".zig-cache/same_frame.png";
@@ -19,9 +24,14 @@ const Shot = struct { w: u32, h: u32, bytes: []const u8 };
 const size_at = 16;
 
 pub fn main(init: std.process.Init) !void {
+    run(init) catch |err| return shell.end(err, usage);
+}
+
+fn run(init: std.process.Init) !void {
     const io = init.io;
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
+    if (shell.asks_help(args)) return error.Help;
     var env = try init.environ_map.clone(arena);
     if (args.len > 2 and std.mem.eql(u8, args[1], "--driver")) {
         try env.put("VK_DRIVER_FILES", args[2]);
@@ -47,7 +57,7 @@ pub fn main(init: std.process.Init) !void {
     try out.print("same_frame: window {d}x{d} offscreen {d}x{d} {s}\n", .{
         window.w, window.h, offscreen.w, offscreen.h, verdict,
     });
-    if (!same) std.process.exit(1);
+    if (!same) return error.Failed;
 }
 
 fn run_ctl(

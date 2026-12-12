@@ -12,7 +12,6 @@ const particles = @import("../fx/particles.zig");
 const flora = @import("../world/flora.zig");
 const tripod = @import("mobs/tripod.zig");
 const zaps = @import("fight/zaps.zig");
-const wellchain = @import("fight/wellchain.zig");
 const thunder = @import("fight/thunder.zig");
 const Sorted = @import("Sorted.zig");
 const weather = @import("world/weather.zig");
@@ -20,7 +19,6 @@ const kite = @import("mobs/kite.zig");
 const mobs = @import("mobs.zig");
 const fatigue = @import("fight/fatigue.zig");
 const status = @import("fight/status.zig");
-const lettering = @import("ui/lettering.zig");
 const hud = @import("ui/hud.zig");
 const windows = @import("ui/windows.zig");
 const skilltree_menu = @import("ui/skilltree_menu.zig");
@@ -121,8 +119,6 @@ pub fn sprites(
 const art_hud = @import("../art/hud.zig");
 const art_props = @import("../art/props.zig");
 const art_sheet = @import("../art/base/sheet.zig");
-const combat = @import("../fight/combat.zig");
-const terrain = @import("../world/overworld/terrain.zig");
 const grid = @import("../world/overworld/grid.zig");
 const player_look = @import("../player/look.zig");
 

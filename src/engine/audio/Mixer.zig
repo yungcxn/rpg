@@ -8,7 +8,6 @@ const cricket = @import("makers/cricket.zig");
 const rustle = @import("makers/rustle.zig");
 const Limiter = @import("Limiter.zig");
 const audio_pan = @import("pan.zig");
-const Rng = @import("../Rng.zig");
 const call = @import("makers/call.zig");
 const adpcm = @import("adpcm");
 

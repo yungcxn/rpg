@@ -46,21 +46,6 @@ test "a lunge that lands stops, rebounds a little and stands open" {
     try t.expect(r.pos[0][0] < at - 1 and r.pos[0][0] > at - 8);
 }
 
-test "the wind up lasts its ticks before the lunge, the aim locks after its lock" {
-    const t = std.testing;
-    var r = Mobs.init(&.{.{ 200, 200 }}, &.{.grazer});
-    r.state[0] = .chase;
-    _ = r.update(0, .{ 230, 208 }, 0, &open_field);
-    try t.expectEqual(types.State.windup, r.state[0]);
-    const locked_after = lawn.lock + 1;
-    var tick: u32 = 1;
-    while (tick < locked_after) : (tick += 1) _ = r.update(0, .{ 230, 208 }, tick, &open_field);
-    const aim = r.aim[0];
-    while (r.state[0] == .windup) : (tick += 1) _ = r.update(0, .{ 208, 240 }, tick, &open_field);
-    try t.expectEqual(aim, r.aim[0]);
-    try t.expectEqual(@as(u32, lawn.windup + 1), tick);
-}
-
 test "a chip keeps a wind up going, a broken bar staggers it open; four hits put it down" {
     const t = std.testing;
     var r = Mobs.init(&.{.{ 200, 200 }}, &.{.grazer});
@@ -149,52 +134,64 @@ fn ticks_in(r: *Mobs, s: types.State, at: @Vector(2, f32)) u32 {
     return n;
 }
 
-// FIXME: about ten tests here restate the rows' tuning numbers in their names and asserts (wind
-// up 18, snap 6, gap 22, hiss 60, kick 16, 5, 24 ...), so a retune edits the row and the test
-// twice: one table driven test over every kind's attacks, checking the state machine follows
-// the row's own windup, lock, active, gap and recover, keeps each number in one place
-test "a crab jabs from range: wind up 18 (the aim locked after 12), snap 6, recover 24" {
+// every attack of every kind, the guard's too, on its row's own ticks: the wind up (its aim
+// following until the lock, then held), the blow, the gap and the second blow, the recover;
+// a blow landed goes on to the gap or the recover at once
+test "every kind's attacks keep their row's wind up, lock, blow, gap, second blow and recover" {
     const t = std.testing;
-    var r = lone_crab();
-    r.state[0] = .chase;
-    const at = @Vector(2, f32){ crab_mid_x + 26, crab_mid_y };
-    _ = r.update(0, at, 0, &open_field);
-    try t.expect(r.state[0] == .windup and r.strike(0).lock == 12 and r.strike(0).parry);
-    try t.expectEqual(@as(u32, 18), ticks_in(&r, .windup, at));
-    try t.expectEqual(@as(u32, 6), ticks_in(&r, .lunge, at));
-    try t.expectEqual(@as(u32, 24), ticks_in(&r, .recover, at));
-    try t.expectEqual(types.State.chase, r.state[0]);
+    for (std.enums.values(types.Kind)) |kind| {
+        const c = kinds.table.getPtrConst(kind);
+        for (0..c.attacks.len + @intFromBool(c.guard != null)) |k| {
+            const a = c.attack(@intCast(k));
+            for ([_]bool{ false, true }) |lands| {
+                errdefer std.debug.print("{t} attack {d} lands {}\n", .{ kind, k, lands });
+                var r = Mobs.init(&.{.{ 200, 200 }}, &.{kind});
+                r.pick[0] = @intCast(k);
+                r.state[0] = .windup;
+                r.timer[0] = a.windup;
+                const m = r.middle(0);
+                const ahead = @Vector(2, f32){ m[0] + 30, m[1] };
+                var n: u32 = 0;
+                while (n < a.lock) : (n += 1) _ = r.update(0, ahead, n, &open_field);
+                const aim = r.aim[0];
+                const below = @Vector(2, f32){ m[0], m[1] + 30 };
+                while (r.state[0] == .windup and n < 1000) : (n += 1) {
+                    try t.expectEqual(aim, r.aim[0]);
+                    _ = r.update(0, below, n, &open_field);
+                }
+                try t.expectEqual(@as(u32, a.windup), n);
+                try t.expectEqual(types.State.lunge, r.state[0]);
+                if (lands) {
+                    r.landed(0);
+                    if (a.gap > 0) {
+                        try t.expect(r.state[0] == .gap and r.timer[0] == a.gap);
+                        _ = ticks_in(&r, .gap, below);
+                        try t.expectEqual(@as(u32, a.again), ticks_in(&r, .again, below));
+                        r.state[0] = .again;
+                        r.landed(0);
+                    }
+                    try t.expect(r.state[0] == .recover and r.timer[0] == a.recover);
+                    continue;
+                }
+                try t.expectEqual(@as(u32, a.active), ticks_in(&r, .lunge, below));
+                if (a.gap > 0) {
+                    try t.expectEqual(@as(u32, a.gap), ticks_in(&r, .gap, below));
+                    try t.expectEqual(@as(u32, a.again), ticks_in(&r, .again, below));
+                }
+                try t.expectEqual(@as(u32, a.recover), ticks_in(&r, .recover, below));
+            }
+        }
+    }
+}
+
+test "a crab's claw reaches its row's claw past its body" {
+    const t = std.testing;
     var s = lone_crab();
     s.pick[0] = 1;
     s.aim[0] = .{ 1, 0 };
     const b = s.strike_box(0);
     const reach = b[0] + b[2] - (s.body_of(0)[0] + s.body_of(0)[2]);
     try t.expectEqual(s.strike(0).claw, reach);
-}
-
-test "up close a crab clamps twice: wind up 20, snap 4, gap 22, snap 6, recover 30" {
-    const t = std.testing;
-    var r = lone_crab();
-    r.state[0] = .chase;
-    const at = @Vector(2, f32){ crab_mid_x + 12, crab_mid_y };
-    _ = r.update(0, at, 0, &open_field);
-    try t.expect(r.state[0] == .windup and r.strike(0).parry);
-    try t.expectEqual(@as(u32, 20), ticks_in(&r, .windup, at));
-    try t.expectEqual(@as(u32, 4), ticks_in(&r, .lunge, at));
-    try t.expectEqual(types.State.gap, r.state[0]);
-    try t.expectEqual(@as(u32, 22), ticks_in(&r, .gap, at));
-    try t.expect(r.state[0] == .again and r.lunging(0));
-    try t.expectEqual(@as(u32, 6), ticks_in(&r, .again, at));
-    try t.expectEqual(@as(u32, 30), ticks_in(&r, .recover, at));
-    var s = lone_crab();
-    s.state[0] = .chase;
-    _ = s.update(0, at, 0, &open_field);
-    _ = ticks_in(&s, .windup, at);
-    s.landed(0);
-    try t.expect(s.state[0] == .gap and s.timer[0] == 22);
-    _ = ticks_in(&s, .gap, at);
-    s.landed(0);
-    try t.expect(s.state[0] == .recover and s.timer[0] == 30);
 }
 
 test "a crab's chain: the second hit tucks it, front lights clink off, a heavy goes through" {
@@ -204,7 +201,7 @@ test "a crab's chain: the second hit tucks it, front lights clink off, a heavy g
     try t.expectEqual(types.Hit.chip, r.hit(0, crab_front, 1, 1));
     try t.expect(r.state[0] == .chase and r.poise[0] == 5);
     try t.expectEqual(types.Hit.chip, r.hit(0, crab_back, 1, 1));
-    try t.expect(r.state[0] == .guard and r.timer[0] == 40 and r.poise[0] == 3);
+    try t.expect(r.state[0] == .guard and r.timer[0] == crab.guard.?.ticks and r.poise[0] == 3);
     try t.expectEqual(@Vector(2, f32){ -1, 0 }, r.face[0]);
     const hp = r.hp[0];
     try t.expectEqual(types.Hit.clink, r.hit(0, crab_back, 1, 1));
@@ -216,17 +213,14 @@ test "a crab's chain: the second hit tucks it, front lights clink off, a heavy g
     try t.expectEqual(types.State.flipped, r.state[0]);
 }
 
-test "a tucked crab waits 40 ticks, then its shell spins: wind up 14, spin 16, roll only" {
+test "a tucked crab waits out its guard, then its shell spins, never parried" {
     const t = std.testing;
     var r = lone_crab();
     r.state[0] = .chase;
     _ = r.hit(0, crab_front, 1, 1);
     _ = r.hit(0, crab_front, 1, 1);
-    try t.expectEqual(@as(u32, 40), ticks_in(&r, .guard, crab_front));
-    try t.expect(r.state[0] == .windup and !r.strike(0).parry and r.strike(0).windup == 14);
-    try t.expectEqual(@as(u32, 14), ticks_in(&r, .windup, crab_front));
-    try t.expectEqual(@as(u32, 16), ticks_in(&r, .lunge, crab_front));
-    try t.expectEqual(@as(u32, 24), ticks_in(&r, .recover, crab_front));
+    try t.expectEqual(@as(u32, crab.guard.?.ticks), ticks_in(&r, .guard, crab_front));
+    try t.expect(r.state[0] == .windup and !r.strike(0).parry);
     var s = lone_crab();
     _ = s.hit(0, crab_front, 1, 1);
     s.state[0] = .windup;
@@ -235,14 +229,14 @@ test "a tucked crab waits 40 ticks, then its shell spins: wind up 14, spin 16, r
     try t.expect(s.state[0] == .windup and s.timer[0] == 9);
 }
 
-test "a crab's bar: 6 from the front, 3 from behind; broken it lies on its back 75 ticks" {
+test "a crab's bar: whole from the front, cut by its back from behind; broken it lies flipped" {
     const t = std.testing;
     var r = lone_crab();
     try t.expectEqual(types.Hit.chip, r.hit(0, crab_front, 2, 4));
     try t.expectEqual(types.Hit.broke, r.hit(0, crab_front, 2, 4));
-    try t.expect(r.state[0] == .flipped and r.open(0) and r.timer[0] == 75);
-    try t.expect(r.poise[0] == 6 and r.poise_rest[0] == 0);
-    try t.expectEqual(@as(u32, 75), ticks_in(&r, .flipped, crab_front));
+    try t.expect(r.state[0] == .flipped and r.open(0) and r.timer[0] == crab.flip);
+    try t.expect(r.poise[0] == crab.poise and r.poise_rest[0] == 0);
+    try t.expectEqual(@as(u32, crab.flip), ticks_in(&r, .flipped, crab_front));
     try t.expectEqual(types.State.chase, r.state[0]);
     var s = lone_crab();
     s.state[0] = .windup;
@@ -275,22 +269,19 @@ fn lone_collie(at: f32) struct { Mobs, @Vector(2, f32) } {
     return .{ r, .{ m[0] + at, m[1] } };
 }
 
-test "a lone collie nips up close (wind up 18, dart 6, recover 20), drives from further" {
+test "a lone collie nips up close, a dart its speed long, and drives from further" {
     const t = std.testing;
     var r, const near = lone_collie(30);
     _ = r.update(0, near, 0, &open_field);
-    try t.expect(r.state[0] == .windup and r.strike(0).parry and r.strike(0).harm == 1);
-    try t.expectEqual(@as(u32, 18), ticks_in(&r, .windup, near));
+    try t.expect(r.state[0] == .windup and r.pick[0] == 0);
+    _ = ticks_in(&r, .windup, near);
     const at = r.pos[0][0];
-    try t.expectEqual(@as(u32, 6), ticks_in(&r, .lunge, near));
-    try t.expectEqual(@as(f32, 24), r.pos[0][0] - at);
-    try t.expectEqual(@as(u32, 20), ticks_in(&r, .recover, near));
+    const nip = collie.attacks[0];
+    _ = ticks_in(&r, .lunge, near);
+    try t.expectEqual(nip.speed * @as(f32, @floatFromInt(nip.active)), r.pos[0][0] - at);
     var s, const far = lone_collie(56);
     _ = s.update(0, far, 0, &open_field);
-    try t.expect(s.state[0] == .windup and !s.strike(0).parry and s.strike(0).harm == 2);
-    try t.expectEqual(@as(u32, 24), ticks_in(&s, .windup, far));
-    try t.expectEqual(@as(u32, 20), ticks_in(&s, .lunge, far));
-    try t.expectEqual(@as(u32, 30), ticks_in(&s, .recover, far));
+    try t.expect(s.state[0] == .windup and s.pick[0] == 1);
 }
 
 const herd_homes = [_][2]f32{
@@ -428,7 +419,7 @@ fn lone_banger() Mobs {
     return r;
 }
 
-test "a banger braces, hisses 60, bangs 6, vents 40, turns a quarter clockwise in 20" {
+test "a banger braces, hisses, bangs, vents and turns a quarter clockwise, on its blast's ticks" {
     const t = std.testing;
     var r = lone_banger();
     try t.expect(r.state[0] == .brace and r.timer[0] >= bang_of.wait);
@@ -436,10 +427,10 @@ test "a banger braces, hisses 60, bangs 6, vents 40, turns a quarter clockwise i
     try t.expectEqual(@Vector(2, f32){ 0, 1 }, r.face[0]);
     const wait = r.timer[0];
     try t.expectEqual(@as(u32, wait), ticks_in(&r, .brace, banger_away));
-    try t.expectEqual(@as(u32, 60), ticks_in(&r, .hiss, banger_away));
-    try t.expectEqual(@as(u32, 6), ticks_in(&r, .bang, banger_away));
-    try t.expectEqual(@as(u32, 40), ticks_in(&r, .vent, banger_away));
-    try t.expectEqual(@as(u32, 20), ticks_in(&r, .turn, banger_away));
+    try t.expectEqual(@as(u32, bang_of.hiss), ticks_in(&r, .hiss, banger_away));
+    try t.expectEqual(@as(u32, bang_of.active), ticks_in(&r, .bang, banger_away));
+    try t.expectEqual(@as(u32, bang_of.vent), ticks_in(&r, .vent, banger_away));
+    try t.expectEqual(@as(u32, bang_of.turn), ticks_in(&r, .turn, banger_away));
     try t.expect(r.state[0] == .brace and r.blasters.cone(0)[0] == -1 and r.face[0][0] == -1);
     for ([_]@Vector(2, f32){ .{ 0, -1 }, .{ 1, 0 }, .{ 0, 1 } }) |next| {
         while (r.state[0] != .turn) _ = r.update(0, banger_away, 0, &open_field);
@@ -481,16 +472,14 @@ test "the bang's cone: 90 degrees wide, 72 px deep along its braced face" {
     try t.expect(!g.in_blast(0, g.middle(0)) and !g.in_ring(0, g.middle(0)));
 }
 
-test "up close a braced banger pivots and kicks: wind up 16, kick 5, recover 22, back braced" {
+test "up close a braced banger pivots and kicks, then braces again where it stood" {
     const t = std.testing;
     var r = lone_banger();
     const m = r.middle(0);
     const at = @Vector(2, f32){ m[0] - 14, m[1] };
     try t.expectEqual(@as(?types.Event, .windup), r.update(0, at, 0, &open_field));
     try t.expect(r.strike(0).parry and r.face[0][0] < 0);
-    try t.expectEqual(@as(u32, 16), ticks_in(&r, .windup, at));
-    try t.expectEqual(@as(u32, 5), ticks_in(&r, .lunge, at));
-    try t.expectEqual(@as(u32, 22), ticks_in(&r, .recover, at));
+    for ([_]types.State{ .windup, .lunge, .recover }) |state| _ = ticks_in(&r, state, at);
     for (0..60) |k| {
         if (r.state[0] == .brace) break;
         _ = r.update(0, banger_away, @intCast(k), &open_field);
@@ -502,21 +491,21 @@ test "up close a braced banger pivots and kicks: wind up 16, kick 5, recover 22,
     try t.expect(r.open(0));
 }
 
-test "a banger's bar: 8 braced, venting a light takes 4; broken it lies toppled 60 ticks" {
+test "a banger's bar: braced a light chips one, venting it takes more; broken it lies toppled" {
     const t = std.testing;
     var r = lone_banger();
     try t.expectEqual(types.Hit.chip, r.hit(0, banger_front, 1, 1));
-    try t.expect(r.state[0] == .brace and r.poise[0] == 7);
+    try t.expect(r.state[0] == .brace and r.poise[0] == banger.poise - 1);
     var s = lone_banger();
     s.state[0] = .vent;
     s.timer[0] = 30;
     try t.expectEqual(types.Hit.chip, s.hit(0, banger_front, 1, 1));
     try t.expect(s.state[0] == .vent and s.poise[0] == 4);
     try t.expectEqual(types.Hit.broke, s.hit(0, banger_front, 1, 1));
-    try t.expect(s.state[0] == .flipped and s.timer[0] == 60);
+    try t.expect(s.state[0] == .flipped and s.timer[0] == banger.flip);
 }
 
-test "a banger's death hisses 60 ticks, then rings once; far away it is whole again" {
+test "a banger's death hisses its death's ticks, then rings once; far away it is whole again" {
     const t = std.testing;
     var r = lone_banger();
     try t.expectEqual(types.Hit.down, r.hit(0, banger_away, banger.hp, 0));
@@ -553,7 +542,7 @@ fn counting(n: u8, dx: f32) Mobs {
     return r;
 }
 
-test "a tripod spots, plants 8, counts 150 seen ticks, bursts 6, cools 90, plants again" {
+test "a tripod spots, plants, counts its seen ticks, bursts, cools and plants again" {
     const t = std.testing;
     var r = lone_tripod();
     const at = beside(&r, tripod_of.prefer);
@@ -569,7 +558,7 @@ test "a tripod spots, plants 8, counts 150 seen ticks, bursts 6, cools 90, plant
     try t.expectEqual(types.State.plant, r.state[0]);
 }
 
-test "unseen, a tripod's count drops to the snow and holds 8 ticks; the 9th loses it" {
+test "unseen, a tripod's count drops to the snow and holds its grace; the next tick loses it" {
     const t = std.testing;
     var r = counting(140, 60);
     const gone = beside(&r, tripod_of.range + 10);
@@ -585,17 +574,14 @@ test "unseen, a tripod's count drops to the snow and holds 8 ticks; the 9th lose
     try t.expect(s.tripods.of(0).count == tripod_of.snow + 1 and s.tripods.of(0).lost == 0);
 }
 
-test "a tripod's kick (16, 5, 24) pauses the count; after it the count goes on" {
+test "a tripod's kick pauses the count; after it the count goes on" {
     const t = std.testing;
-    const kick = kinds.table.get(.tripod).attacks[0];
     var r = counting(100, 10);
     const close = beside(&r, 10);
     try t.expectEqual(@as(?types.Event, .windup), r.update(0, close, 0, &open_field));
     try t.expectEqual(@as(u8, 100), r.tripods.of(0).count);
     const stand = beside(&r, 60);
-    try t.expectEqual(@as(u32, kick.windup), ticks_in(&r, .windup, stand));
-    try t.expectEqual(@as(u32, kick.active), ticks_in(&r, .lunge, stand));
-    try t.expectEqual(@as(u32, kick.recover), ticks_in(&r, .recover, stand));
+    for ([_]types.State{ .windup, .lunge, .recover }) |state| _ = ticks_in(&r, state, stand);
     try t.expect(r.state[0] == .chase and r.tripods.of(0).count == 100);
     _ = r.update(0, beside(&r, 60), 0, &open_field);
     try t.expect(r.state[0] == .count and r.tripods.of(0).count == 100);

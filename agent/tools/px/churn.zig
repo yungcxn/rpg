@@ -76,7 +76,7 @@ pub fn strip_frames(gpa: std.mem.Allocator, strip: Strip) ![]Frame {
 
 pub const Blob = struct { box: art.Rect, px: usize };
 
-// The sheet's background is the corner px (a gif without a transparent index) or alpha 0.
+// the sheet's background is the corner px (a gif without a transparent index) or alpha 0
 pub fn blobs(gpa: std.mem.Allocator, img: png.Rgba, rect: art.Rect) ![]Blob {
     if (rect.x + rect.w > img.w or rect.y + rect.h > img.h) return error.OutsideSheet;
     const drawn: Drawn = .{
@@ -128,7 +128,7 @@ fn blob_before(_: void, a: Blob, b: Blob) bool {
     return a.box.x < b.box.x;
 }
 
-// The first n blobs of the rect as frames, each pasted bottom centre into one common cell.
+// the first n blobs of the rect as frames, each pasted bottom centre into one common cell
 pub fn blob_frames(gpa: std.mem.Allocator, img: png.Rgba, rect: art.Rect, n: u32) ![]Frame {
     const found = try blobs(gpa, img, rect);
     if (found.len < n or n == 0) return error.Frames;
@@ -175,8 +175,8 @@ fn moved(gpa: std.mem.Allocator, f: Frame, dx: i64, dy: i64) !Frame {
     return out;
 }
 
-// Each frame moves by the shift within +-shift that changes the fewest px against the one
-// before it (blobs cut from a sheet sit a px or two apart; our grid strips use 0).
+// each frame moves by the shift within +-shift that changes the fewest px against the one
+// before it (blobs cut from a sheet sit a px or two apart; our grid strips use 0)
 pub fn aligned(gpa: std.mem.Allocator, frames: []const Frame, shift: u32) ![]Frame {
     const out = try gpa.dupe(Frame, frames);
     const s: i64 = shift;
@@ -199,8 +199,8 @@ pub fn aligned(gpa: std.mem.Allocator, frames: []const Frame, shift: u32) ![]Fra
     return out;
 }
 
-// A frame held for more slots is one pose: drop a frame equal to the one before it, and a last
-// one equal to the first (the cycle closes on it).
+// a frame held for more slots is one pose: drop a frame equal to the one before it, and a last
+// one equal to the first (the cycle closes on it)
 pub fn distinct(gpa: std.mem.Allocator, frames: []const Frame) ![]Frame {
     var out: std.ArrayList(Frame) = .empty;
     for (frames) |f| {
@@ -453,8 +453,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
         bar, refs.len, if (over) "over" else "pass",
     });
     if (over) {
-        out.flush() catch {};
-        std.process.exit(1);
+        return error.Failed;
     }
 }
 
@@ -474,8 +473,7 @@ fn print_refs(ctx: *Ctx, out: *std.Io.Writer, refs: []const Ref, bar: u32) !void
     }
     try out.print("bar {d}\n", .{bar});
     if (stale) {
-        out.flush() catch {};
-        std.process.exit(1);
+        return error.Failed;
     }
 }
 

@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const sfx = @import("../sfx.zig");
-const ambience = @import("../ambience.zig");
 const recipes = @import("recipes");
 const engine = @import("engine");
 const ambience_beds = @import("beds.zig");

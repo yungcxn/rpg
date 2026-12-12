@@ -242,3 +242,7 @@ test {
     _ = sim;
     _ = engine.golden;
 }
+
+test "every src/game file's tests are compiled" {
+    try engine.test_reach.check(@import("builtin").test_functions, "src/game", &.{});
+}

@@ -3,7 +3,6 @@
 const std = @import("std");
 const Clouds = @import("../../world/Clouds.zig");
 const Game = @import("../../Game.zig");
-const grid = @import("../../world/overworld/grid.zig");
 const engine = @import("engine");
 const game_sound = @import("../sound.zig");
 

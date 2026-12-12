@@ -76,18 +76,18 @@ const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
 const engine = @import("engine");
 const game_sound = @import("../sound.zig");
+const test_util = @import("../test_util.zig");
 
 fn two_mobs(gap: f32) Game {
     var g = Game.init_plain(&overworld.baked);
-    g.mobs = .init(g.overworld.mob_homes[0..2], &.{ .grazer, .grazer });
+    test_util.arena(&g, g.overworld.mob_homes[0..2], &.{ .grazer, .grazer });
     const m0 = g.mobs.middle(0);
     const m1 = g.mobs.middle(1);
     g.mobs.pos[1][0] += m0[0] + gap - m1[0];
     g.mobs.pos[1][1] += m0[1] - m1[1];
     for (0..2) |i| {
         g.mobs.hp[i] = 100;
-        g.mobs.state[i] = .recover;
-        g.mobs.timer[i] = 60_000;
+        test_util.still(&g, i);
     }
     return g;
 }

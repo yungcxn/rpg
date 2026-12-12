@@ -1,7 +1,6 @@
 //! cell and animation packing helpers for sheet tiles
 
 const std = @import("std");
-const engine_frame = @import("../frame.zig");
 const layout = @import("../Renderer/shaders/layout.zig");
 
 pub fn at(tx: u8, ty: u8) u32 {

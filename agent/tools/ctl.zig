@@ -1,27 +1,5 @@
 //! talks to the game over its control socket, one command line and one reply each
 
-// sends each argument as one command line and prints the one reply line per command.
-// `@file` sends a scenario file line by line (blank lines and `#` comments skipped).
-// retries the connect for a few seconds so it can run right after the game starts.
-// usage:
-//   zig run agent/tools/ctl.zig -- <socket> <cmd|@file>...
-//       talk to a running game, exit 1 if any reply is a `fail` or `err`
-//   zig run agent/tools/ctl.zig -- --launch [--float|--headless] [--offscreen] [--size WxH]
-//       [--no-build] [--arg <game arg>]... <cmd|@file>...
-//       build (zig build install, unless --no-build: the caller built ./rpg, as gate and perf
-//       do), start ./rpg (window title `rpg-test`) with its own socket and log under
-//       .zig-cache, run the commands, quit it, then check its exit code and the vulkan
-//       validation log; exit 1 on any problem, the log kept then (deleted on a clean run).
-//       --float: a visible test window at 1280x720 (or --size), centered on the
-//       leftmost monitor (xrandr; the game places itself there too, any window manager),
-//       never taking the focus (rpg --quiet-window; on i3 also floated there, the focus
-//       handed back to the window that had it).
-//       --headless: no window at all, the game renders on lavapipe (mesa's cpu vulkan,
-//       `lavapipe_icd`) at 320x180 with few threads; `golden` checks are on there.
-//       --offscreen: no window either, but the real gpu (RPG_OFFSCREEN: the renderer draws
-//       into its own images, no surface or swap chain) at 1280x720 or --size; `golden`
-//       checks stay off (they hold on lavapipe only). VK_DRIVER_FILES in the environment
-//       still picks the driver.
 const std = @import("std");
 const shell = @import("shell.zig");
 
@@ -37,17 +15,46 @@ const lavapipe_icd = "/usr/share/vulkan/icd.d/lvp_icd.json";
 const lavapipe_threads = "2";
 const headless_args = [_][]const u8{ "--headless", "--width", "320", "--height", "180" };
 const offscreen_env = "RPG_OFFSCREEN";
+
+const usage =
+    \\usage:
+    \\  zig run agent/tools/ctl.zig -- <socket> <cmd|@file>...
+    \\      talk to a running game, exit 1 if any reply is a `fail` or `err`
+    \\  zig run agent/tools/ctl.zig -- --launch [--float|--headless] [--offscreen] [--size WxH]
+    \\      [--no-build] [--arg <game arg>]... <cmd|@file>...
+    \\      build (zig build install, unless --no-build: the caller built ./rpg, as gate and perf
+    \\      do), start ./rpg (window title `rpg-test`) with its own socket and log under
+    \\      .zig-cache, run the commands, quit it, then check its exit code and the vulkan
+    \\      validation log; exit 1 on any problem, the log kept then (deleted on a clean run)
+    \\      --float: a visible test window at 1280x720 (or --size), centered on the
+    \\      leftmost monitor (xrandr; the game places itself there too, any window manager),
+    \\      never taking the focus (rpg --quiet-window; on i3 also floated there, the focus
+    \\      handed back to the window that had it)
+    \\      --headless: no window at all, the game renders on lavapipe (mesa's cpu vulkan,
+    \\      `lavapipe_icd`) at 320x180 with few threads; `golden` checks are on there
+    \\      --offscreen: no window either, but the real gpu (RPG_OFFSCREEN: the renderer draws
+    \\      into its own images, no surface or swap chain) at 1280x720 or --size; `golden`
+    \\      checks stay off (they hold on lavapipe only); VK_DRIVER_FILES in the environment
+    \\      still picks the driver
+    \\general:
+    \\  sends each argument as one command line and prints the one reply line per command
+    \\  `@file` sends a scenario file line by line (blank lines and `#` comments skipped)
+    \\  retries the connect for a few seconds so it can run right after the game starts
+    \\
+;
+
 const validation_marks = [_][]const u8{ "VUID", "SYNC-HAZARD", "spirv-val" };
 
 pub fn main(init: std.process.Init) !void {
+    run(init) catch |err| return shell.end(err, usage);
+}
+
+fn run(init: std.process.Init) !void {
     const io = init.io;
     const arena = init.arena.allocator();
     const argv = try init.minimal.args.toSlice(arena);
-    if (argv.len < 3) {
-        std.log.err("usage: ctl <socket> <cmd|@file>... | ctl --launch [--float|--headless] " ++
-            "[--offscreen] [--size WxH] [--no-build] [--arg <game arg>]... <cmd|@file>...", .{});
-        std.process.exit(2);
-    }
+    if (shell.asks_help(argv)) return error.Help;
+    if (argv.len < 3) return error.Usage;
     var obuf: [4096]u8 = undefined;
     var stdout = std.Io.File.stdout().writerStreaming(io, &obuf);
     const out = &stdout.interface;
@@ -57,9 +64,7 @@ pub fn main(init: std.process.Init) !void {
         const cmds = try commands(io, arena, argv[2..]);
         const stream = try connect(io, argv[1]);
         defer stream.close(io);
-        const failed = try talk(io, stream, cmds, out);
-        try out.flush();
-        if (failed) std.process.exit(1);
+        if (try talk(io, stream, cmds, out)) return error.Failed;
         return;
     }
 
@@ -111,19 +116,15 @@ pub fn main(init: std.process.Init) !void {
         const built = try std.process.run(arena, io, .{ .argv = &.{ "zig", "build", "install" } });
         if (built.term != .exited or built.term.exited != 0) {
             try out.print("zig build install failed:\n{s}\n", .{built.stderr});
-            try out.flush();
-            std.process.exit(1);
+            return error.Failed;
         }
     }
     if (float) if (try stale_test_game(io, arena)) |pid| {
         try out.print("a stale {s} game runs (pid {d}): a second window hangs in " ++
             "glfwCreateWindow; stop it first\n", .{ test_title, pid });
-        try out.flush();
-        std.process.exit(1);
+        return error.Failed;
     };
-    const ok = try launch(io, arena, float_cmd, env_ptr, game_args.items, cmds, out);
-    try out.flush();
-    if (!ok) std.process.exit(1);
+    if (!try launch(io, arena, float_cmd, env_ptr, game_args.items, cmds, out)) return error.Failed;
 }
 
 fn commands(io: std.Io, arena: std.mem.Allocator, args: []const [:0]const u8) ![]const []const u8 {

@@ -7,7 +7,7 @@
 # does; or the user's head itself in another ramp. sheet.txt places the grids (px put).
 set -e
 out=${1:?out dir}
-PX=${PX:-/tmp/flora2-px}
+PX=${PX:-$PWD/zig-out/bin/px}
 F=agent/workfiles/art/flora/flowers
 mkdir -p "$out"
 $PX get 0 11 3 2 | grep -v '^#' | grep -v '^$' | tr -d ' ' > "$out/sun.txt"

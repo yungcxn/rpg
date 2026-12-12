@@ -85,35 +85,16 @@ fn expect_step_holds(f: *Fill, tick: u32, strength: f32) !void {
     try t.expect(f.clouds.slide >= 0 and f.clouds.slide < Clouds.slide_period);
 }
 
-// FIXME: this and the property test below run the same expect_step_holds over random fills,
-// the second over a minute of steps calm and windy, which covers these single steps: one test
-test "fuzz: a step never makes mass, never fills cover, never touches the free slots" {
-    try t.fuzz({}, struct {
-        fn one(_: void, smith: *t.Smith) !void {
-            var f = random_fill(
-                smith.value(u64),
-                smith.value(u8) / 4,
-                smith.value(u8) / 8,
-                smith.value(u8),
-            );
-            const strength = 1 + @as(f32, @floatFromInt(smith.valueRangeAtMost(u8, 0, 10))) / 10;
-            var tick = smith.value(u32) / engine.wind.wind_ticks * engine.wind.wind_ticks;
-            while (!smith.eosWeightedSimple(3, 1)) {
-                try expect_step_holds(&f, tick, strength);
-                tick +%= engine.wind.wind_ticks;
-            }
-        }
-    }.one, .{});
-}
-
-test "property: random grids over a minute of steps, calm and windy, never gain mass" {
-    for (0..6) |seed| {
-        var f = random_fill(seed, 30, 10, 80);
-        const strength: f32 = if (seed % 2 == 0) 1 else 2;
-        var tick: u32 = @intCast(seed * 977 * engine.wind.wind_ticks);
+test "random grids a minute of steps, calm to windy: no mass made, cover and free slots empty" {
+    for (0..8) |seed| {
+        var prng = std.Random.DefaultPrng.init(seed);
+        const rand = prng.random();
+        var f = random_fill(seed, rand.int(u8) / 4, rand.int(u8) / 8, rand.int(u8));
+        const strength = 1 + @as(f32, @floatFromInt(rand.uintAtMost(u8, 10))) / 10;
+        var tick = rand.int(u32) / engine.wind.wind_ticks * engine.wind.wind_ticks;
         for (0..600) |_| {
             try expect_step_holds(&f, tick, strength);
-            tick += 1;
+            tick +%= 1;
         }
     }
 }

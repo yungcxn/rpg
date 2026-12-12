@@ -3,7 +3,7 @@
 # every game frame (6 ticks apart). poses only: travel, flames, beams, bolts and the target
 # dummy are 2d overlays composed by px page (agent/tools/px/page.zig). mockups, not final art.
 # export: blender -b --factory-startup -P agent/workfiles/blender/export.py -- agent/workfiles/blender/cyborg/kits.py
-#         /tmp/kits_cyborg.tri (cyborg/rig.py itself is loaded, never changed)
+#         agent/scratch/kits_cyborg.tri (cyborg/rig.py itself is loaded, never changed)
 
 import importlib.util
 import math

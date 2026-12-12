@@ -1,6 +1,5 @@
 //! Wren, the relic: quick and light, more against mobs
 
-const combat = @import("../combat.zig");
 const branch_moves = @import("../branch_moves.zig");
 
 // the relic: quick, light and short to recover, little damage and poise (heavies 3, charged

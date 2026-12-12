@@ -223,7 +223,7 @@ fn oldest_standing(h: *const Hedge) usize {
 
 // one grazer and a wall of one bramble the tile right of its feet
 fn grazer_by_wall(g: *Game) void {
-    g.mobs = .init(g.overworld.mob_homes[0..1], &.{.grazer});
+    test_util.arena(g, g.overworld.mob_homes[0..1], &.{.grazer});
     g.mobs.hp[0] = 100;
     const b = g.mobs.base_of(0);
     const at = [2]u8{

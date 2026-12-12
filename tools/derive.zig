@@ -4,8 +4,8 @@
 // normals under the rects of assets/derived.txt (derive/flat_normals.zig), the plateau stamps'
 // elevation (src/game/art/base/stamps.zig, derive/elevate.zig), the card binder
 // (derive/cards.zig) under the menu's drawn rows and the blade pack (derive/blade_pack.zig,
-// assets/blades) under the sheet's. Each region is build output: the drawn pngs keep it empty,
-// a drawn px there fails the build.
+// assets/blades) under the sheet's; each region is build output: the drawn pngs keep it empty,
+// a drawn px there fails the build
 // usage: derive --<path>=<file> for every field of Paths, --blade=<spec> per blade spec in
 // blade_pack order
 const std = @import("std");

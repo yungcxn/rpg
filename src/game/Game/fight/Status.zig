@@ -3,7 +3,6 @@
 // a hit adds a stack, each stack runs its own clock and drops alone, so an effect fades step by
 // step (kb/design/combat.txt statuses); one table for every carrier, sized so it never runs full
 const std = @import("std");
-const Mobs = @import("../../entities/Mobs.zig");
 const status = @import("../../fight/status.zig");
 
 const Status = @This();

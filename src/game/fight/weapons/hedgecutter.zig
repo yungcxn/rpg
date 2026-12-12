@@ -5,7 +5,7 @@ const wolf = @import("../forms/wolf.zig");
 const dreck = @import("dreck.zig");
 const branch_moves = @import("../branch_moves.zig");
 
-// the plain sword (Hedgecutter): damage, poise and motions every class starts from.
+// the plain sword (Hedgecutter): damage, poise and motions every class starts from
 // lights chip 1 poise, heavies 4, the charged swing 8; a heavy chains into the second heavy
 // and back
 pub const moves = combat.Table.init(.{

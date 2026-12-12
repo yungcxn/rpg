@@ -1,6 +1,6 @@
 # the banger on the sheet (agent/workfiles/blender/banger.py, look b): `BANGER=b blender -b
-# --factory-startup -P agent/workfiles/blender/export.py -- agent/workfiles/blender/banger.py /tmp/banger/b.tri`,
-# then `zig build px -- rasterize /tmp/banger/b.tri agent/workfiles/art/banger/sheet.txt`. every shot
+# --factory-startup -P agent/workfiles/blender/export.py -- agent/workfiles/blender/banger.py agent/scratch/banger/b.tri`,
+# then `zig build px -- rasterize agent/scratch/banger/b.tri agent/workfiles/art/banger/sheet.txt`. every shot
 # keeps the export's 64x32 cell (4x2 tiles, root at 32,28: the feet 4 px over the cell's
 # bottom edge). facings down, up, right (the game mirrors right for left), the horn points
 # the facing; the turns, the topple and the death are facing free. the hiss frame 0 is also

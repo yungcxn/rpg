@@ -8,7 +8,7 @@
 # sand, joined in a new order and turned along their own repeat.
 set -e
 out=${1:?out dir}
-PX=${PX:-/tmp/ground2-px}
+PX=${PX:-$PWD/zig-out/bin/px}
 mkdir -p "$out"
 $PX get 3 0 2 6 | grep -v '^#' | grep . > "$out/user.txt"
 # tile <tx> <ty>: the user's tile as 16 lines

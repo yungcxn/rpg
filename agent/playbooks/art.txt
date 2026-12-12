@@ -120,9 +120,9 @@ agent/workfiles/art/rounds/<asset>.txt
 - self critique, a score 1-5 each, fix anything under 4: reads at 1x on grass; poses
   intentional and distinct; arcs and spacing; weight and volume; clean pixels; style
   match next to the user's art.
-- guard, a change to approved art: zig build px -- view <area> /tmp/base.png 1 before the
-  edit, the same to /tmp/cand.png after, then zig build px -- diff /tmp/base.png
-  /tmp/cand.png <cw>x<ch> <x,y,w,h>... (the named parts, cell px): exit 1 when a pixel
+- guard, a change to approved art: zig build px -- view <area> agent/scratch/base.png 1 before the
+  edit, the same to agent/scratch/cand.png after, then zig build px -- diff agent/scratch/base.png
+  agent/scratch/cand.png <cw>x<ch> <x,y,w,h>... (the named parts, cell px): exit 1 when a pixel
   outside them changed. Outside changes: undo them, or name them to the user as asked-for.
 - in game: ctl --launch --headless with probe + shot agent/scratch/<name>.png at the moments
   that matter, zig build px -- shots <strip.png> <x> <y> <size> 1 <png>... for a 1x crop strip
@@ -152,12 +152,13 @@ tools while drawing:
 - Motion reference: zig build px -- pose <file.bvh> info (frames, joints), pose <bvh>
   strokes (the hand's moves: frames, fast part, travel, hip turn), then pose <file.bvh>
   <facing> keys <f1,f2,..> (one frame per phase) or <from> <to> <count> [inplace] >
-  /tmp/g.txt for stick figure guides at the game's scale (film them; grids of the four
+  agent/scratch/g.txt for stick figure guides at the game's scale (film them; grids of the four
   facings stacked film as rows); its # frame hand .. ang .. lines are a first blade spec
   (forearm angle: tune by eye). kb/art.txt has the studied clips.
 - Weapon overlays: a blade spec (assets/blades/<weapon>/*.txt, one line per frame: hand on the
   body pose's hand, blade angle, length, optional band smear) and
-  zig build px -- blade <spec> > /tmp/o.txt && zig build px -- put <tx> <ty> /tmp/o.txt.
+  zig build px -- blade <spec> > agent/scratch/o.txt && zig build px -- put <tx> <ty>
+  agent/scratch/o.txt.
   Tune numbers, not pixels; hand fixes after put are lost on the next regeneration.
 - Composition as in the game: a compose spec (body + blade + effect at their offsets)
   so the film shows what the player will see.

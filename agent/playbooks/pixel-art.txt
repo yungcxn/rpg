@@ -136,7 +136,7 @@ procedure:
    - turn f.txt r90|r180|r270|flip: quarter turns are lossless, so a rolling ball or a
      4 way prop keeps its volume. Re-shade after turning (light stays upper left).
    Start frame n+1 as a copy of frame n so volume does not drift. Scratch composition
-   (offsets, shadows) in python3 -I on grid text is fine, keep it in /tmp.
+   (offsets, shadows) in python3 -I on grid text is fine, keep it in agent/scratch.
 3. Rules while drawing:
    - one light direction everywhere: upper left
    - silhouette must read as a flat fill, selective outline (dark outside, none inside)

@@ -4,11 +4,7 @@
 // speed a tick, and is spent after the last (kb/design/combat.txt shots)
 const std = @import("std");
 const fight_status = @import("../../fight/status.zig");
-const sfx = @import("../../audio/sfx.zig");
-const particles = @import("../../fx/particles.zig");
 const overworld = @import("../../world/overworld.zig");
-const Mobs = @import("../../entities/Mobs.zig");
-const combat = @import("../../fight/combat.zig");
 const Game = @import("../../Game.zig");
 const fight_hits = @import("hits.zig");
 const Dummy = @import("../../entities/Dummy.zig");
@@ -454,8 +450,7 @@ fn two_grazers(g: *Game) @Vector(2, f32) {
     g.mobs.n = 2;
     g.mobs.kind[1] = g.mobs.kind[0];
     g.mobs.hp[1] = g.mobs.hp[0];
-    g.mobs.state[1] = .recover;
-    g.mobs.timer[1] = 60_000;
+    test_util.still(g, 1);
     g.mobs.pos[1] = .{ g.mobs.pos[0][0] + 24, g.mobs.pos[0][1] };
     return m;
 }
@@ -524,8 +519,7 @@ test "shots: fuzz, a live shot's bodies hit and its pierce left always sum to it
     const random = prng.random();
     const around = g.player.feet_middle();
     for (0..g.mobs.n) |r| {
-        g.mobs.state[r] = .recover;
-        g.mobs.timer[r] = 60_000;
+        test_util.still(&g, r);
         const dx = random.float(f32) * 120 - 60;
         const dy = random.float(f32) * 80 - 40;
         g.mobs.pos[r] = .{ around[0] + dx, around[1] + dy };

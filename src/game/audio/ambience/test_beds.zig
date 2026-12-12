@@ -5,7 +5,6 @@ const engine = @import("engine");
 const air = @import("../../world/air.zig");
 const calls = @import("calls.zig");
 const particles = @import("../../fx/particles.zig");
-const sfx = @import("../sfx.zig");
 const weather = @import("../../world/weather.zig");
 const overworld = @import("../../world/overworld.zig");
 const ambience = @import("../ambience.zig");
