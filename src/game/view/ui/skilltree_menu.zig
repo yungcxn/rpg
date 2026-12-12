@@ -7,8 +7,8 @@ const nodes = @import("../../skilltree/nodes.zig");
 const SkilltreeMenu = @import("../../ui/SkilltreeMenu.zig");
 const Game = @import("../../Game.zig");
 const Skilltree = @import("../../Skilltree.zig");
+const text = @import("../../ui/text.zig");
 const Menu = SkilltreeMenu;
-const fit = @import("../../ui/text/fit.zig");
 const words = skilltree_words;
 const lettering = @import("lettering.zig");
 const art_hud = @import("../../art/hud.zig");
@@ -262,7 +262,7 @@ fn cursor(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32) usize {
     return 4;
 }
 
-const tag_look: fit.Look = .{ .plain = .gild };
+const tag_look: text.Look = .{ .plain = .gild };
 
 const tag_middles = blk: {
     @setEvalBranchQuota(200_000);
@@ -271,21 +271,21 @@ const tag_middles = blk: {
         const all = owned_in(&.{}, branch)[1];
         const name = branch_names[@backingInt(branch)];
         const line = std.fmt.comptimePrint("{s} {d} of {d}", .{ name, all, all });
-        widest = @max(widest, @as(u32, @intCast(fit.extent(line, tag_look).width())));
+        widest = @max(widest, @as(u32, @intCast(text.layout.extent(line, tag_look).width())));
     }
     const room = parts.tag_size[0] - 2 * parts.tag_text_inset;
     break :blk parts.tag_middles + (widest -| room + 15) / 16;
 };
 const tag_w = 16 + tag_middles * 16 + parts.tag_end_w;
 
-const plank: fit.Space = .{ .w = parts.board_text_x[1] - parts.board_text_x[0], .edge = 0 };
-const count_space: fit.Space = .{ .w = plank.w - capsule_pitch, .edge = 0 };
-const board_name_look: fit.Look = .{ .plain = .gild };
+const plank: text.layout.Space = .{ .w = parts.board_text_x[1] - parts.board_text_x[0], .edge = 0 };
+const count_space: text.layout.Space = .{ .w = plank.w - capsule_pitch, .edge = 0 };
+const board_name_look: text.Look = .{ .plain = .gild };
 
 // a dark branch's tag and board: no name until its ring is found
 const unknown = "Unknown";
 
-const tag_space: fit.Space = .{ .w = tag_w, .edge = parts.tag_text_inset };
+const tag_space: text.layout.Space = .{ .w = tag_w, .edge = parts.tag_text_inset };
 
 fn tag(out: []engine.layout.Sprite, skilltree: *const Skilltree, node: nodes.Id, dy: f32) usize {
     const branch = nodes.info(node).branch;
@@ -331,7 +331,7 @@ fn board(out: []engine.layout.Sprite, game: *const Game, view: [2]f32, dy: f32) 
     var have_buf: [16]u8 = undefined;
     const have = std.fmt.bufPrint(&have_buf, "{d} x", .{skilltree.enhancers}) catch unreachable;
     const have_x = x0 + @as(f32, @floatFromInt(count_space.x_of(have, .{}, .right)));
-    const have_left = have_x + @as(f32, @floatFromInt(fit.extent(have, .{}).left));
+    const have_left = have_x + @as(f32, @floatFromInt(text.layout.extent(have, .{}).left));
     n += lettering.text_at(out[n..], have, have_x, y1, .{});
     out[n] = parts.small(.capsule_pink, x0 + @as(f32, @floatFromInt(plank.w)) - 2, y1 + 5);
     n += 1;
@@ -431,9 +431,9 @@ test "the board's lines stay on the planks: about inside, the name clear of the 
     const have = try std.fmt.bufPrint(&have_buf, "{d} x", .{999});
     for (std.enums.values(nodes.Id)) |node| {
         const cost: i32 = nodes.info(node).cost;
-        const have_left = count_space.x_of(have, .{}, .right) + fit.extent(have, .{}).left;
+        const have_left = count_space.x_of(have, .{}, .right) + text.layout.extent(have, .{}).left;
         const room = have_left - 8 - cost * capsule_pitch - 4;
-        const name_space: fit.Space = .{ .w = @intCast(room), .edge = 0 };
+        const name_space: text.layout.Space = .{ .w = @intCast(room), .edge = 0 };
         try std.testing.expect(name_space.fits(words.table.get(node).name, board_name_look, .left));
     }
 }

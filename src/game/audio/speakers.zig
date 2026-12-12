@@ -206,7 +206,7 @@ fn sentence_at(page: []const u8, i: usize) Sentence {
 fn style_at(page: []const u8, i: usize) text.Style {
     var s: text.Style = .plain;
     for (page[0..i]) |ch| if (text.marker(ch)) |m| {
-        s = text.toggle(s, m);
+        s = text.layout.toggle(s, m);
     };
     return s;
 }

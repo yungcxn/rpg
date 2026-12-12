@@ -1,5 +1,4 @@
-//! the particle kinds: how each looks (its steps of color and shape) and moves (its Spec), the
-// pool in fx/particles.zig steps and draws them
+//! the particle kinds: how each looks (its steps of color and shape) and moves (its Spec)
 
 const std = @import("std");
 const palette = @import("palette");
@@ -9,7 +8,7 @@ const art_fx = @import("../../art/fx.zig");
 const art_props = @import("../../art/props.zig");
 const engine = @import("engine");
 
-pub const Kind = enum(u8) {
+pub const Id = enum(u8) {
     dust,
     grain,
     clod,
@@ -57,13 +56,9 @@ pub fn look(color: palette.Color, shape: particles.Shape) Step {
 }
 
 // how a kind looks and moves. steps share its life evenly; a cell kind shows `cell` instead.
-// per tick: speed times `drag`, z speed minus `gravity`; landing it bounces back up with
-// `bounce` of its fall (only falls faster than `min_bounce`) and keeps `grip` of its ground
-// speed; `splash`: it dies landing into two of those. streak: fast, it shows the 2 px shape
-// along its motion; tumble: a cell flips every few ticks; sway: px it wobbles sideways;
-// wind: the share of the gap to the wind's speed it takes up a tick while in the air;
-// flutter: a falling leaf, swinging that many px side to side as it sinks `fall` px a tick
-// (fastest through the swing's middle, rising a little at its ends), turning with the swing
+// streak: fast, it shows the 2 px shape along its motion; tumble: a cell flips every few
+// ticks; sway: px it wobbles sideways; glow: lit at night. life, gravity, drag, bounce, grip,
+// splash, wind, flutter and fall move it (engine.particles.Pool says how)
 pub const Spec = struct {
     steps: []const Step = &.{},
     cell: u32 = engine.cell.empty,
@@ -76,7 +71,7 @@ pub const Spec = struct {
     streak: bool = false,
     tumble: bool = false,
     sway: f32 = 0,
-    splash: ?Kind = null,
+    splash: ?Id = null,
     wind: f32 = 0,
     flutter: f32 = 0,
     fall: f32 = 0,
@@ -104,7 +99,7 @@ fn leaf(comptime color: palette.Color) Spec {
     };
 }
 
-pub const specs = std.enums.EnumArray(Kind, Spec).init(.{
+pub const specs = std.enums.EnumArray(Id, Spec).init(.{
     // a puff of dust, pale against the ground, rising a little as it thins into its color
     // (snow: shade turns it the gray blue of the sky; peach turned pink there)
     .dust = .{

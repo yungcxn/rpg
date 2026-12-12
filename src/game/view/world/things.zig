@@ -6,6 +6,7 @@ const catalog = @import("../../items/catalog.zig");
 const Sorted = @import("../Sorted.zig");
 const timings = @import("../timings.zig");
 const art_dummy = @import("../../art/dummy.zig");
+const particles = @import("../../fx/particles.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_props = @import("../../art/props.zig");
 const engine = @import("engine");
@@ -35,7 +36,7 @@ pub fn add_objects(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32
 pub fn add_loose(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     const parts = &game.parts;
     for (0..parts.n) |i| {
-        const s = parts.sprite(i);
+        const s = particles.sprite(parts, i);
         if (engine.cull.visible(s, cam, view)) sorted.add_keyed(s, parts.ground(i)[1]);
     }
 

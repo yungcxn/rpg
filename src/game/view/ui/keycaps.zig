@@ -6,7 +6,6 @@ const controls = @import("../../input/controls.zig");
 const pad = @import("../../input/pad.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
-const fit = @import("../../ui/text/fit.zig");
 const art_hud = @import("../../art/hud.zig");
 const engine = @import("engine");
 
@@ -36,7 +35,10 @@ const note_gap = 3;
 comptime {
     for (pad_notes.values) |note| {
         if (note.len == 0) continue;
-        const box: fit.Space = .{ .w = text.line_px(note) + 3, .h = art_hud.plate.key_h + 2 };
+        const box: text.layout.Space = .{
+            .w = text.layout.line_px(note) + 3,
+            .h = art_hud.plate.key_h + 2,
+        };
         box.require_at(1, 1, note, .{}, "pad note");
     }
 }
@@ -51,7 +53,7 @@ pub fn caps_px(e: controls.Entry, ctx: pad.Context, glyphs: bool) u16 {
     }
 
     const note = pad_notes.get(a);
-    if (note.len > 0) w += note_gap + text.line_px(note);
+    if (note.len > 0) w += note_gap + text.layout.line_px(note);
     return w;
 }
 
@@ -63,7 +65,7 @@ fn keys_px(keys: []const []const u8) u16 {
 
 fn key_w(name: []const u8) u16 {
     const P = art_hud.plate;
-    return @max(2 * P.end_px + P.mid_px, text.line_px(name) + 2 * key_pad);
+    return @max(2 * P.end_px + P.mid_px, text.layout.line_px(name) + 2 * key_pad);
 }
 
 pub fn caps(
@@ -94,8 +96,8 @@ fn keycaps(out: []engine.layout.Sprite, keys: []const []const u8, x0: f32, y: f3
     for (keys) |k| {
         const w = key_w(k);
         n += plate.strip(out[n..], art_hud.plate.key, x, y, w);
-        const space: fit.Space = .{ .w = w };
-        const look: fit.Look = .{ .plain = .dark };
+        const space: text.layout.Space = .{ .w = w };
+        const look: text.Look = .{ .plain = .dark };
         const in: f32 = @floatFromInt(space.x_of(k, look, .center));
         n += lettering.text_at(out[n..], k, x + in, y + 1, .{ .plain = look.plain });
         x += @floatFromInt(w + key_gap);
@@ -106,13 +108,13 @@ fn keycaps(out: []engine.layout.Sprite, keys: []const []const u8, x0: f32, y: f3
 
 comptime {
     @setEvalBranchQuota(1_000_000);
-    const look: fit.Look = .{ .plain = .dark };
+    const look: text.Look = .{ .plain = .dark };
     for (controls.menu_groups) |group| for (group.entries) |e| for (e.keys) |k| {
-        const space: fit.Space = .{ .w = key_w(k) - key_rim };
+        const space: text.layout.Space = .{ .w = key_w(k) - key_rim };
         space.require(k, look, .center, "keycap " ++ k);
     };
     for (controls.menu_footer) |e| for (e.keys) |k| {
-        const space: fit.Space = .{ .w = key_w(k) - key_rim };
+        const space: text.layout.Space = .{ .w = key_w(k) - key_rim };
         space.require(k, look, .center, "keycap " ++ k);
     };
 }

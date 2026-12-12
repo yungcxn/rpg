@@ -66,7 +66,7 @@ pub fn footer(
         n += keycaps.caps(out[n..], e, ctx, glyphs, x, y);
         x += @floatFromInt(keycaps.caps_px(e, ctx, glyphs) + windows.footer_label_gap);
         n += lettering.text_at(out[n..], e.label, x, y + 1, .{});
-        x += @floatFromInt(text.line_px(e.label) + windows.footer_item_gap);
+        x += @floatFromInt(text.layout.line_px(e.label) + windows.footer_item_gap);
     }
     return n;
 }

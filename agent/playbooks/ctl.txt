@@ -29,8 +29,8 @@ starts the game with --quiet-window (GLFW: no focus on show, centered on the mon
 the smallest x) titled rpg-test (the user's RPG window rules stay out of it); ctl also
 reads the leftmost monitor from xrandr --listactivemonitors and on i3 floats the window
 there and hands the focus back (i3 mark rpg-prev). Checked 2026-12-02: the focus stayed on
-the user's window through a whole run. Pictures: probe then shot /tmp/x.ppm (the probed
-frame, binary ppm); never import or screen grabs. --size WxH opens the game at that size.
+the user's window through a whole run. Pictures: probe then shot agent/scratch/x.png (the
+probed frame, png); never import or screen grabs. --size WxH opens the game at that size.
 
 1. start: ctl --launch does it (above). By hand on i3: pkill -x rpg (a leftover instance
   would answer on the socket), rm the socket, ./rpg --ctl <sock> &, wait for the window in

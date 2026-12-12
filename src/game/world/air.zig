@@ -28,7 +28,7 @@ const leaf_sway = 0.05;
 // a crown's middle from its top left: the trunk's column, the trunk's foot row
 const crown_middle = [2]f32{ engine.layout.tile_px, 3 * engine.layout.tile_px };
 // leaf colors, late summer going on autumn: lime and sand the most, orange and rust
-const leaf_kinds = [_]particle_kinds.Kind{
+const leaf_kinds = [_]particle_kinds.Id{
     .leaf_lime, .leaf_lime,   .leaf_lime,   .leaf_sand, .leaf_sand,
     .leaf_sand, .leaf_orange, .leaf_orange, .leaf_rust, .leaf_rust,
 };
@@ -104,17 +104,18 @@ pub fn spawn(pool: *particles.Pool, world: *const overworld_types.Overworld, now
 // the crown top at `at` just leaned a px further (the wind changes every `wind.wind_ticks`)
 fn tips(tick: u32, at: [2]f32, strength: f32) bool {
     if (tick < engine.wind.wind_ticks) return false;
-    const before_wind = particles.wind_at(tick - engine.wind.wind_ticks, at, strength);
+    const before_wind = engine.wind.blow(tick - engine.wind.wind_ticks, at[0], at[1], strength);
     const before = engine.wind.lean(before_wind, lean_gust_px, lean_strong_px);
-    const now_wind = particles.wind_at(tick, at, strength);
+    const now_wind = engine.wind.blow(tick, at[0], at[1], strength);
     return @abs(engine.wind.lean(now_wind, lean_gust_px, lean_strong_px)) > @abs(before);
 }
 
 // what the wind blows at `at` just picked up to `stream_speed`
 fn picks_up(tick: u32, at: [2]f32, strength: f32) bool {
     if (tick < engine.wind.wind_ticks) return false;
-    const before = @abs(particles.blown(tick - engine.wind.wind_ticks, at, strength));
-    return before < stream_speed and @abs(particles.blown(tick, at, strength)) >= stream_speed;
+    const before = @abs(engine.particles.blown(tick - engine.wind.wind_ticks, at, strength));
+    const after = @abs(engine.particles.blown(tick, at, strength));
+    return before < stream_speed and after >= stream_speed;
 }
 
 fn close_by(a: [2]f32, b: [2]f32, box: [2]f32) bool {
@@ -123,7 +124,7 @@ fn close_by(a: [2]f32, b: [2]f32, box: [2]f32) bool {
 
 const map = [2]f32{ grid.w * engine.layout.tile_px, grid.h * engine.layout.tile_px };
 
-fn crown_leaf(kind: particle_kinds.Kind) bool {
+fn crown_leaf(kind: particle_kinds.Id) bool {
     return switch (kind) {
         .leaf_lime, .leaf_sand, .leaf_orange, .leaf_rust => true,
         else => false,
@@ -193,7 +194,7 @@ fn shed(pool: *particles.Pool, now: Now, strength: f32, top_left: [2]f32, shape:
         const at = [2]f32{ top_left[0] + dx, top_left[1] + dy };
         const z = at[1] - top_left[1] - pool.range(start_y[0], start_y[1]);
         const kind = leaf_kinds[pool.rand() % leaf_kinds.len];
-        const drift = particles.blown(now.tick, at, strength) * leaf_wind_share;
+        const drift = engine.particles.blown(now.tick, at, strength) * leaf_wind_share;
         pool.emit(kind, at, z, .{ drift, pool.range(-leaf_sway, leaf_sway), 0 });
     }
 }
@@ -225,7 +226,8 @@ fn fluff(
     } else false;
     if (!meadow or !pool.chance(fluff_every)) return;
     const at = in_view(pool, now.at, fluff_box);
-    const drift = [3]f32{ particles.blown(now.tick, at, strength), pool.range(-0.03, 0.03), 0 };
+    const blown = engine.particles.blown(now.tick, at, strength);
+    const drift = [3]f32{ blown, pool.range(-0.03, 0.03), 0 };
     pool.emit(.mote, at, pool.range(5, 14), .{ drift[0], drift[1], pool.range(-0.02, 0.02) });
 }
 
@@ -239,7 +241,7 @@ fn specks(
     if (!pool.chance(every) or pool.count(.speck) >= max_specks) return;
     const at = in_view(pool, now.at, view_half);
     if (!open(world, at)) return;
-    const drift = particles.blown(now.tick, at, strength);
+    const drift = engine.particles.blown(now.tick, at, strength);
     const height = pool.range(4, 16);
     pool.emit(.speck, at, height, .{ drift, pool.range(-0.02, 0.02), pool.range(-0.01, 0.015) });
 }
@@ -255,7 +257,7 @@ fn streams(
         const head = in_view(pool, now.at, view_half);
         if (!open(world, head) or !picks_up(now.tick, head, strength)) continue;
         if (pool.count(.speck) >= max_blown) return;
-        const drift = particles.blown(now.tick, head, strength);
+        const drift = engine.particles.blown(now.tick, head, strength);
         const back: f32 = if (drift < 0) 1 else -1;
         const length = stream_len[0] + pool.rand() % (stream_len[1] - stream_len[0] + 1);
         const height = pool.range(4, 12);

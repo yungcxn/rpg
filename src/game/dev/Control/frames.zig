@@ -43,7 +43,7 @@ pub fn cmd_probe(
     _ = game;
     _ = v;
     _ = buf;
-    self.probe_pending = true;
+    self.probe = .{};
     return null;
 }
 
@@ -84,11 +84,7 @@ pub fn cmd_shot(
     _ = v;
     _ = buf;
     const path = it.next() orelse return "err shot needs a path";
-    if (path.len > self.shot_path.len) return "err path too long";
-    @memcpy(self.shot_path[0..path.len], path);
-    self.shot_len = path.len;
-    self.probe_pending = true;
-    return null;
+    return probe_for(self, .shot, path) catch "err path too long";
 }
 
 pub fn cmd_golden(
@@ -104,12 +100,17 @@ pub fn cmd_golden(
     _ = v;
     _ = buf;
     const name = it.next() orelse return "err golden needs a name";
-    if (name.len > self.golden_name.len) return "err name too long";
     for (name) |ch| if (!std.ascii.isAlphanumeric(ch) and ch != '_')
         return "err golden names are letters, digits and _";
-    @memcpy(self.golden_name[0..name.len], name);
-    self.golden_len = name.len;
-    self.probe_pending = true;
+    return probe_for(self, .golden, name) catch "err name too long";
+}
+
+fn probe_for(self: *Control, then: Control.Probe.Then, arg: []const u8) error{TooLong}!?[]const u8 {
+    var probe: Control.Probe = .{ .then = then };
+    if (arg.len > probe.arg_buf.len) return error.TooLong;
+    @memcpy(probe.arg_buf[0..arg.len], arg);
+    probe.arg_len = @intCast(arg.len);
+    self.probe = probe;
     return null;
 }
 

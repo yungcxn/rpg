@@ -294,7 +294,7 @@ fn age_spikes(game: *Game) void {
     }
 }
 
-fn rubble(level: u2) particle_kinds.Kind {
+fn rubble(level: u2) particle_kinds.Id {
     return switch (level) {
         0 => .clod,
         1 => .shard,

@@ -39,7 +39,8 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   object", the common game words): interactables.zig (sign chest vending well dish door: the use
   key) and objects.zig (pot rock bush: lifted or cut); one Target type over them comes in the
   code pass. The particle pool is the whole game's fx: src/game/fx/particles.zig (rank 1, q and
-  a 2026-12-11) until cx-engine-particles takes its pool, its recipes Game/world/particles.zig.
+  a 2026-12-11) holds its kinds, shapes, cells and blade hit picks over engine/particles.zig
+  (the fixed point pool and its motion, generic over the kinds); recipes Game/world/particles.zig.
   Game/ (q and a 2026-12-11, cx-st-game): subfolders mirroring the systems, weapons/ scrolls/
   forms/ fight/ world/ cards/, each test beside the part it drives, test_util at the top; the
   worn cards in play are Game/cards/Worn.zig (Binder is the binder). input/ (rank 1) holds the
@@ -50,7 +51,8 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   base/ for the blob readers and shared leaves; audio/sounds becomes recipes/ (weapons scrolls
   mobs forms world; the engine keeps Sounds), speakers.zig and speech.zig, calls in ambience/;
   view/ flat (no scene/), grouped player/ mobs/ ui/ world/ fight/; fight/ flat, its per
-  weapon files in fight/weapons/; the text chain art/font, ui/text, view/ui/text.
+  weapon files in fight/weapons/; the text chain art/font, ui/text (the Font engine/text.zig
+  Layout runs over: styles, markers, looks, widths, inked boxes), view/ui/lettering.
   tests/ (q and a 2026-12-11, cx-st-tests, confirmed): only tests; scene folders named for
   their runner (sim/ ctl/ perf/); zig build listen is a tool: tools/listen.zig, the clip files
   and scenes in tools/listen/; the grade floors in tests/grades/; every walk sim reaches in
@@ -113,7 +115,10 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   offscreen; lights lose their capture pads (capture version up, captures reblessed, images
   equal); the light pass is measured at 1440p before any change. Every tick seeded roll is
   engine.Rng.hash(tick, salt) with its own spaced salt (q and a 2026-12-12: same odds, other
-  dice; the sim goldens' sound lines moved), the u32 hashes in shaders/hash.zig.
+  dice; the sim goldens' sound lines moved), the u32 hashes in shaders/hash.zig. Main loop (q
+  and a 2026-12-12, cx-engine-main): the golden harness (check, bless, capture, replay, png
+  shots) lives in engine/dev/golden.zig, main.zig keeps its loop (tick pacing, recorder,
+  scene and overlay are game rules); no engine owned loop with game hooks.
 - tests that drive Game.step through its internals stay in src: test_<topic>.zig beside the
   part they drive, names unique game wide; tests/ holds what sim's public api reaches (the user
   2026-12-11, keeps sim's surface small). Positions become @Vector(2, f32) (the user

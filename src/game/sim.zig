@@ -57,7 +57,7 @@ pub const dialogue = @import("ui/dialogue.zig");
 pub const reactions = @import("ui/dialogue/reactions.zig");
 pub const mob_types = @import("entities/mobs/types.zig");
 pub const text = @import("ui/text.zig");
-pub const fit = @import("ui/text/fit.zig");
+pub const measure = @import("art/base/measure.zig");
 pub const motion = @import("ui/motion.zig");
 pub const CardsMenu = @import("ui/CardsMenu.zig");
 

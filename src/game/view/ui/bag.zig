@@ -31,7 +31,7 @@ pub fn bag(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
     const iy = at.y + plate.inset;
     const gild: lettering.Ink = .{ .plain = .gild };
     n += lettering.text_at(out[n..], windows.bag_hands_heads[0], ix, iy, gild);
-    const right_w: f32 = @floatFromInt(text.bold_px(windows.bag_hands_heads[1]));
+    const right_w: f32 = @floatFromInt(text.layout.line_px_from(windows.bag_hands_heads[1], .bold));
     n += lettering.text_at(
         out[n..],
         windows.bag_hands_heads[1],

@@ -1,9 +1,12 @@
-//! words in the one font: markup picks a style, the pen places glyphs
+//! the game's font for engine.text: markup styles, looks, glyph widths and inked boxes
 
-// the pen and the row breaks over its widths are proven in proofs/Proofs/Wrap.lean
-// (tests/vectors.zig ties the model to this code).
 const std = @import("std");
+const engine = @import("engine");
 const art_font = @import("../art/font.zig");
+const font_faces = @import("../art/base/font_faces.zig");
+const art_ink = @import("../art/base/ink.zig");
+
+pub const layout = engine.text.Layout(@This());
 
 pub const Style = enum { plain, bold, cursive };
 pub const gap = 1;
@@ -12,6 +15,15 @@ pub const kern = 1;
 pub const wave_rise = 1;
 pub const drop_px = 1;
 pub const space = gap + art_font.space;
+pub const glyph_count = art_font.chars.len;
+
+// the faces a box draws its plain and bold runs in; drop: letters may sink a px as they type
+pub const Look = struct {
+    plain: font_faces.Face = .plain,
+    bold: font_faces.Face = .bold,
+    drop: bool = false,
+    line: u8 = art_font.line,
+};
 
 comptime {
     for (art_font.cursive, art_font.upright) |cursive, upright| {
@@ -21,22 +33,6 @@ comptime {
     }
 }
 
-pub const Pen = struct {
-    x: u16 = 0,
-    right: u16 = 0,
-    prev: ?Style = null,
-
-    pub fn put(self: *Pen, glyph_width: u8, style: Style) u16 {
-        if (self.prev == .cursive and style != .cursive) self.x += kern;
-
-        const glyph_x = self.x;
-        self.x += glyph_width + gap;
-        self.right = glyph_x + glyph_width + @as(u16, if (style == .cursive) slant else 0);
-        self.prev = style;
-        return glyph_x;
-    }
-};
-
 pub fn marker(ch: u8) ?Style {
     return switch (ch) {
         '*' => .bold,
@@ -45,82 +41,80 @@ pub fn marker(ch: u8) ?Style {
     };
 }
 
-pub fn toggle(current: Style, marked: Style) Style {
-    return if (current == marked) .plain else marked;
+pub fn glyph_index(ch: u8) ?u8 {
+    return art_font.glyph_index(ch);
 }
 
 pub fn width(glyph: u8, style: Style) u8 {
     return if (style == .bold) art_font.bold[glyph] else art_font.upright[glyph];
 }
 
-pub fn word_px(word: []const u8, style: *Style) u16 {
-    var pen: Pen = .{};
-    for (word) |ch| {
-        if (marker(ch)) |marked| {
-            style.* = toggle(style.*, marked);
-            continue;
+// a gild plain face is drawn on bold widths
+pub fn pen_style(style: Style, look: Look) Style {
+    return if (style == .plain and look.plain == .gild) .bold else style;
+}
+
+pub fn lean(style: Style) u8 {
+    return if (style == .cursive) slant else 0;
+}
+
+pub fn lead(style: Style) i32 {
+    return if (style == .cursive) art_font.cursive_lead else 0;
+}
+
+// a cursive run waves a px up
+pub fn rise(style: Style) i32 {
+    return if (style == .cursive) wave_rise else 0;
+}
+
+pub fn drop(look: Look) i32 {
+    return if (look.drop) drop_px else 0;
+}
+
+// bold in the bold face glints gild along the run
+pub fn faces(style: Style, look: Look) [2]?font_faces.Face {
+    return switch (style) {
+        .plain => .{ look.plain, null },
+        .bold => .{ look.bold, if (look.bold == .bold) .gild else null },
+        .cursive => .{ .cursive, null },
+    };
+}
+
+const Inked = struct { x0: u8, x1: u8, y0: u8, y1: u8 };
+
+const inked = blk: {
+    @setEvalBranchQuota(100_000);
+    var table: std.EnumArray(font_faces.Face, [glyph_count]Inked) = .initUndefined();
+    for (std.enums.values(font_faces.Face)) |face| {
+        var row: [glyph_count]Inked = undefined;
+        for (&row, 0..) |*box_of, i| {
+            const t = art_ink.tile(i, art_font.rows.get(face));
+            box_of.* = .{ .x0 = t.x0, .x1 = t.x1, .y0 = t.y0, .y1 = t.y1 };
         }
-
-        const glyph = art_font.glyph_index(ch) orelse continue;
-        _ = pen.put(width(glyph, style.*), style.*);
+        table.set(face, row);
     }
-    return pen.right;
-}
+    break :blk table;
+};
 
-pub fn line_px(line: []const u8) u16 {
-    return line_px_from(line, .plain);
-}
-
-pub fn bold_px(line: []const u8) u16 {
-    return line_px_from(line, .bold);
-}
-
-fn line_px_from(line: []const u8, from: Style) u16 {
-    var style = from;
-    var px: u16 = 0;
-    var words = std.mem.tokenizeScalar(u8, line, ' ');
-    var first = true;
-    while (words.next()) |word| {
-        if (!first) px += space;
-        px += word_px(word, &style);
-        first = false;
-    }
-    return px;
-}
-
-pub fn check(comptime text: []const u8) void {
-    comptime var style: Style = .plain;
-    inline for (text) |ch| {
-        if (comptime marker(ch)) |marked| {
-            if (style != .plain and style != marked) {
-                @compileError("a style run inside another in: " ++ text);
-            }
-            style = toggle(style, marked);
-        } else if (ch != ' ' and ch != '\n' and art_font.glyph_index(ch) == null) {
-            @compileError("no glyph for '" ++ [_]u8{ch} ++ "' in: " ++ text);
-        }
-    }
-    if (style != .plain) @compileError("a style run left open in: " ++ text);
-}
-
-test "pen: gaps between glyphs, the cursive lean at a run's end" {
-    var pen: Pen = .{};
-    try std.testing.expectEqual(@as(u16, 0), pen.put(4, .plain));
-    try std.testing.expectEqual(@as(u16, 5), pen.put(3, .cursive));
-    try std.testing.expectEqual(@as(u16, 10), pen.right);
-    try std.testing.expectEqual(@as(u16, 9), pen.put(2, .cursive));
-    try std.testing.expectEqual(@as(u16, 13), pen.put(1, .bold));
-    try std.testing.expectEqual(@as(u16, 14), pen.right);
+pub fn box(face: font_faces.Face, glyph: usize) Inked {
+    return inked.get(face)[glyph];
 }
 
 test "words: markers take no px, styles carry over to the next word" {
     var s: Style = .plain;
     const a = art_font.glyph_index('a').?;
-    try std.testing.expectEqual(@as(u16, art_font.upright[a]), word_px("a", &s));
-    try std.testing.expectEqual(@as(u16, art_font.bold[a]), word_px("*a", &s));
+    try std.testing.expectEqual(@as(u16, art_font.upright[a]), layout.word_px("a", &s));
+    try std.testing.expectEqual(@as(u16, art_font.bold[a]), layout.word_px("*a", &s));
     try std.testing.expectEqual(Style.bold, s);
-    try std.testing.expectEqual(@as(u16, art_font.bold[a]), word_px("a*", &s));
+    try std.testing.expectEqual(@as(u16, art_font.bold[a]), layout.word_px("a*", &s));
     try std.testing.expectEqual(Style.plain, s);
     const two = 2 * @as(u16, art_font.upright[a]) + space;
-    try std.testing.expectEqual(two, line_px("a a"));
+    try std.testing.expectEqual(two, layout.line_px("a a"));
+}
+
+test "extent: a shadow face reaches one px past the pen, a dark one does not" {
+    const a = art_font.glyph_index('A').?;
+    const pen: i32 = width(a, .plain);
+    try std.testing.expectEqual(pen + 1, layout.extent("A", .{}).right);
+    try std.testing.expectEqual(pen, layout.extent("A", .{ .plain = .dark }).right);
 }

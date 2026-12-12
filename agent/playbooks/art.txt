@@ -124,8 +124,8 @@ agent/workfiles/art/rounds/<asset>.txt
   edit, the same to /tmp/cand.png after, then zig build px -- diff /tmp/base.png
   /tmp/cand.png <cw>x<ch> <x,y,w,h>... (the named parts, cell px): exit 1 when a pixel
   outside them changed. Outside changes: undo them, or name them to the user as asked-for.
-- in game: ctl --launch --headless with probe + shot /tmp/<name>.ppm at the moments that
-  matter, zig build px -- shots <strip.png> <x> <y> <size> 1 <ppm>... for a 1x crop strip
+- in game: ctl --launch --headless with probe + shot agent/scratch/<name>.png at the moments
+  that matter, zig build px -- shots <strip.png> <x> <y> <size> 1 <png>... for a 1x crop strip
   of the base and of the candidate on the real ground and light; a golden frame when the
   look should hold.
 - critic role, its known bias (kb/art.txt: a critic picks the change every time,

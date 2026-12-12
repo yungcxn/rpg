@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const grid = @import("overworld/grid.zig");
-const particles = @import("../fx/particles.zig");
 const engine = @import("engine");
 
 const Clouds = @This();
@@ -26,7 +25,7 @@ pub const Bodies = std.StaticBitSet(cells_n);
 // chaff, 9 s scent and musk), and the share that spreads to the rows above and below
 const thin_256: Lanes = .{ 3, 6, 4, 5, 2, 2, 0, 0 };
 const spread_256: Lanes = .{ 18, 12, 18, 9, 32, 32, 0, 0 };
-// a cloud holds still under this much wind (px a tick, `particles.blown`): the calm day's
+// a cloud holds still under this much wind (px a tick, `engine.particles.blown`): the calm day's
 // breeze barely stirs it, a gust or a windy spell carries it
 pub const hold_px = 0.1;
 const share_most = 255;
@@ -210,7 +209,7 @@ pub const Now = struct {
 };
 
 pub fn step(self: *Clouds, now: Now) void {
-    const blown_here = particles.blown(now.tick, now.at, now.strength);
+    const blown_here = engine.particles.blown(now.tick, now.at, now.strength);
     self.slide = @mod(self.slide - @min(0, blown_here + hold_px), slide_period);
     if (now.tick % engine.wind.wind_ticks != 0) return;
     var next: Cells = @splat(0);
@@ -223,7 +222,7 @@ pub fn step(self: *Clouds, now: Now) void {
             @as(f32, @floatFromInt(tx)) * engine.layout.tile_px + engine.layout.tile_px / 2,
             @as(f32, @floatFromInt(ty)) * engine.layout.tile_px + engine.layout.tile_px / 2,
         };
-        const carry = carry_of(particles.blown(now.tick, mid, now.strength));
+        const carry = carry_of(engine.particles.blown(now.tick, mid, now.strength));
         const s = split(unpack(cell), carry, hash(beat, @intCast(t)));
         spill(&next, now, t, s);
     }

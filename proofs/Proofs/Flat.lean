@@ -1,5 +1,5 @@
 /-!
-flat_rect (src/game/ui/text/fit.zig runs_around): from a seed px, the run of the seed's color along
+flat_rect (src/game/art/base/measure.zig runs_around): from a seed px, the run of the seed's color along
 its row and along its column, the rect is the two runs' bounding box. Over any line of px
 (`f : Nat → Nat`, the colors) the walks find the maximal run of the seed's color around the
 seed. What the zig search assumes, and the theorems say so: (1) the line holds a px of

@@ -1,2 +1,0 @@
-FIXME: the golden harness is split: its pixel half in the engine (engine dev/golden.zig), its
-file, bless and replay half in main.zig (main.zig FIXME, cx-engine-main): one place

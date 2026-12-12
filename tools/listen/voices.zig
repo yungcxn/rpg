@@ -166,7 +166,7 @@ fn json(
         var s: sim.text.Style = .plain;
         for (page) |ch| {
             if (sim.text.marker(ch)) |m| {
-                s = sim.text.toggle(s, m);
+                s = sim.text.layout.toggle(s, m);
                 continue;
             }
             try w.writeByte(switch (s) {
