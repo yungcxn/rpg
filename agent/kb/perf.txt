@@ -86,4 +86,4 @@ step's ticks at once when windowless (dev/Control.zig due_ticks): 28 s -> 1.4 s.
 A/B (2026-12-12): one perf run drifts +-25% between runs (clock, heat of the build before it);
 compare trees only interleaved, rounds alternating per mode (agent/scratch/ab.sh did start and
 now x 3 rounds x 2 modes, about 20 min). The old perf tool's fast lines measured a debug
-build (ctl rebuilt debug; fixed 12d664f with ctl --no-build).
+build (ctl rebuilt debug; fixed 2026-12-12 with ctl --no-build).
