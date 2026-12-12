@@ -3,6 +3,7 @@
 const std = @import("std");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
+const fx = @import("fx.zig");
 const Rig = @import("Rig.zig");
 const art = @import("art");
 
@@ -18,11 +19,6 @@ const dummy_top = ground - 11;
 pub const Look = enum { cold, dusk };
 
 const pulse = [_]f64{ 0.3, 0.5, 0.7, 0.5 };
-
-// FIXME: fx.zig f again (punch.zig and Wren.zig import that one)
-fn f(value: anytype) f64 {
-    return @floatFromInt(value);
-}
 
 fn lerp(a: f64, b: f64, t: f64) f64 {
     return a + (b - a) * t;
@@ -41,7 +37,7 @@ fn eye_at(rig: Rig, frame: usize, cx: f64) [2]f64 {
     const ox: f64 = @floatFromInt(art.Grid.half_even(cx - rig.spec.center));
     const oy: f64 = @floatFromInt(art.Grid.half_even(ground - rig.spec.ground));
     for (rig.frames[frame], 0..) |row, y| for (row, 0..) |glyph, x| {
-        if (glyph == 'o') return .{ ox + f(x), oy + f(y) };
+        if (glyph == 'o') return .{ ox + fx.float(x), oy + fx.float(y) };
     };
     return .{ cx, ground - 36 };
 }
@@ -82,7 +78,7 @@ fn dark_cloud(c: Canvas, cx: f64, cy: f64, w: f64, h: f64, keep: f64, i: usize, 
             const ex = (xf - cx) / w;
             const ey = (yf - cy) / h;
             var e = ex * ex + ey * ey;
-            e += 0.18 * @sin(xf * 0.9 + f(i)) * @cos(yf * 1.3 + f(i) * 2);
+            e += 0.18 * @sin(xf * 0.9 + fx.float(i)) * @cos(yf * 1.3 + fx.float(i) * 2);
             if (e > 1) continue;
             const glyph: u8 = if (e < 0.3) g[0] else if (e < 0.7) g[1] else g[2];
             if (e > 0.6 and !Canvas.keep_at(xf, yf, 0.8 - 0.3 * e)) continue;
@@ -95,7 +91,7 @@ fn dark_cloud(c: Canvas, cx: f64, cy: f64, w: f64, h: f64, keep: f64, i: usize, 
 fn ribbon(c: Canvas, x0: f64, x1: f64, y: f64, phase: f64, thick: f64) void {
     const n: usize = 28;
     for (0..n) |k| {
-        const t = f(k) / f(n - 1);
+        const t = fx.float(k) / fx.float(n - 1);
         const yy = y + @sin(t * 9 + phase) * 2.2;
         c.disc(lerp(x0, x1, t), yy, 0.8 + (1 - @abs(t - 0.5) * 2) * thick, 'r', 1.0);
     }
@@ -127,24 +123,24 @@ pub fn look_strip(env: Env, look: Look) ![]Canvas {
     const out = try env.arena.alloc(Canvas, frames);
     for (out[0..4], 0..) |*c, i| {
         c.* = try env.canvas(7);
-        try env.dummy(c.*, 50, dummy_top, .{});
+        try c.dummy(env.arena, 50, dummy_top, .{});
         const frame: usize = if (i >= 2) 1 else 0;
         const at = eye_at(idle, frame, 20);
         red_eye(c.*, at, pulse[i]);
         c.shadow(20, ground + 1);
-        try env.put(idle, c.*, frame, 20, ground, .{});
+        try idle.put(env.arena, c.*, frame, 20, ground, .{});
         red_eye_top(c.*, at);
     }
     for (out[4..], mist_plan, 0..) |*c, step, i| {
         c.* = try env.canvas(7);
-        try env.dummy(c.*, 50, dummy_top, .{});
+        try c.dummy(env.arena, 50, dummy_top, .{});
         if (step.body_x) |bx| {
             const at = eye_at(mist, i, bx);
             if (step.keep > 0.7) {
                 c.shadow(bx, ground + 1);
                 red_eye(c.*, at, 0.5);
             }
-            try env.put(mist, c.*, i, bx, ground, .{ .keep = step.keep });
+            try mist.put(env.arena, c.*, i, bx, ground, .{ .keep = step.keep });
             if (step.keep > 0.3) red_eye_top(c.*, at);
         }
         const cloud = step.cloud orelse continue;
@@ -154,11 +150,11 @@ pub fn look_strip(env: Env, look: Look) ![]Canvas {
         const ry = @max(2.5, cloud[2] * 0.55);
         dark_cloud(c.*, cx, ground - 4, rx, ry, cloud[3], i + 5, glyphs);
         if (cloud[1] > 9) {
-            ribbon(c.*, cx - len * 1.2, cx + len * 0.9, ground - 8, f(i) * 1.3, 0.5);
+            ribbon(c.*, cx - len * 1.2, cx + len * 0.9, ground - 8, fx.float(i) * 1.3, 0.5);
             eyes_pair(c.*, cx + cloud[1] * 0.7, ground - 6);
             c.line(cx - len * 1.2 - 8, ground - 8, cx - len * 1.2 + 2, ground - 8, "ri");
         }
-        if (i >= 3 and i <= 5) try env.dummy(c.*, 50, dummy_top, .{});
+        if (i >= 3 and i <= 5) try c.dummy(env.arena, 50, dummy_top, .{});
     }
     return out;
 }
@@ -171,9 +167,9 @@ pub fn blend_frame(env: Env, night: f64, i: usize) !Canvas {
     const at = eye_at(cold, frame, 24);
     red_eye(c, at, pulse[(i / 2) % 4]);
     c.shadow(24, ground + 1);
-    try env.put(cold, c, frame, 24, ground, .{});
+    try cold.put(env.arena, c, frame, 24, ground, .{});
     const keep = dusk_keep(night);
-    if (keep > 0) try env.put(dusk, c, frame, 24, ground, .{ .keep = keep });
+    if (keep > 0) try dusk.put(env.arena, c, frame, 24, ground, .{ .keep = keep });
     red_eye_top(c, at);
     return c;
 }
@@ -186,10 +182,10 @@ pub fn blend(env: Env, night: f64, from: usize) ![]Canvas {
 
 test "the dither shows exactly as many cells of a 4x4 block as the level says" {
     for (0..17) |level| {
-        const night = f(level) / 16.0;
+        const night = fx.float(level) / 16.0;
         var shown: usize = 0;
         for (0..4) |y| for (0..4) |x| {
-            if (dusk_shows(f(x), f(y), night)) shown += 1;
+            if (dusk_shows(fx.float(x), fx.float(y), night)) shown += 1;
         };
         try std.testing.expectEqual(level, shown);
     }
@@ -197,10 +193,12 @@ test "the dither shows exactly as many cells of a 4x4 block as the level says" {
 
 test "every level keeps the cells of the level below: the blend only adds dusk" {
     for (0..16) |level| {
-        const low = f(level) / 16.0;
-        const high = f(level + 1) / 16.0;
+        const low = fx.float(level) / 16.0;
+        const high = fx.float(level + 1) / 16.0;
         for (0..4) |y| for (0..4) |x| {
-            if (dusk_shows(f(x), f(y), low)) try std.testing.expect(dusk_shows(f(x), f(y), high));
+            const at = .{ fx.float(x), fx.float(y) };
+            if (!dusk_shows(at[0], at[1], low)) continue;
+            try std.testing.expect(dusk_shows(at[0], at[1], high));
         };
     }
 }
@@ -212,8 +210,8 @@ test "the factor is clamped: nothing below 0 or past 1, never a bad value" {
         try std.testing.expectEqual(@as(f64, 1), dusk_keep(night));
     }
     for (0..4) |y| for (0..4) |x| {
-        try std.testing.expect(!dusk_shows(f(x), f(y), std.math.nan(f64)));
-        try std.testing.expect(dusk_shows(f(x), f(y), 2));
+        try std.testing.expect(!dusk_shows(fx.float(x), fx.float(y), std.math.nan(f64)));
+        try std.testing.expect(dusk_shows(fx.float(x), fx.float(y), 2));
     };
 }
 
@@ -221,8 +219,8 @@ test "the dither runs the same across the whole canvas, 4 px blocks" {
     const night = 0.5;
     for (0..8) |y| for (0..8) |x| {
         try std.testing.expectEqual(
-            dusk_shows(f(x), f(y), night),
-            dusk_shows(f(x % 4), f(y % 4), night),
+            dusk_shows(fx.float(x), fx.float(y), night),
+            dusk_shows(fx.float(x % 4), fx.float(y % 4), night),
         );
     };
 }

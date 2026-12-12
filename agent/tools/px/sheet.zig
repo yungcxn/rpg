@@ -16,7 +16,7 @@ pub const sheet_path = "assets/sheet.png";
 pub const elevation_path = "assets/elevation.png";
 pub const normals_path = "assets/normals.png";
 
-pub fn read(gpa: std.mem.Allocator, img: png.Rgba, rect: args.Rect) !art.Grid {
+pub fn read(gpa: std.mem.Allocator, img: png.Rgba, rect: art.Rect) !art.Grid {
     return art.Grid.of_image(gpa, img, .{ rect.x, rect.y, rect.w, rect.h });
 }
 
@@ -28,9 +28,6 @@ pub fn write(img: png.Rgba, x0: usize, y0: usize, grid: art.Grid) !void {
     };
 }
 
-// FIXME: encodes normals as (v + 1) / 2 * 255 while tools/sheet.zig painted() decodes them as
-// b / 127.5 - 1: one side of the normal map format each; the texel layout file (tools/sheet.zig
-// FIXME) holds both directions
 pub fn write_relief(
     maps: [2]png.Rgba,
     x0: usize,
@@ -47,8 +44,7 @@ pub fn write_relief(
         const drawn = cell.drawn;
         const lift: [4]u8 = if (cell.lift == 0) @splat(0) else .{ cell.lift, 0, 0, 255 };
         elevation.at(x0 + x, y0 + y).* = lift;
-        var rgb: [3]u8 = undefined;
-        for (&rgb, cell.normal) |*channel, v| channel.* = @intFromFloat(@round((v + 1) / 2 * 255));
+        const rgb = art.normal_rgb.encode(cell.normal);
         const normal: [4]u8 = if (drawn) .{ rgb[0], rgb[1], rgb[2], 255 } else @splat(0);
         normal_map.at(x0 + x, y0 + y).* = normal;
     };
@@ -70,15 +66,6 @@ pub fn print_legend(out: *std.Io.Writer) !void {
         try out.print(" {c}={s}", .{ art.Grid.glyphs[i], @tagName(color) });
     }
     try out.writeAll(" ?=hole\n");
-}
-
-// FIXME: a test of Grid.zig's glyph table living in sheet.zig: beside the table
-test "glyphs cover the palette once each, then the hole" {
-    try std.testing.expectEqual(palette.rgb.len + 1, art.Grid.glyphs.len);
-    for (art.Grid.glyphs, 0..) |glyph, i| {
-        try std.testing.expectEqual(@as(?u8, @intCast(i)), art.Grid.glyph_index(glyph));
-    }
-    try std.testing.expectEqual(@as(?u8, art.Grid.hole), art.Grid.glyph_index('?'));
 }
 
 fn pad_rows(gpa: std.mem.Allocator, img: png.Rgba, h: usize) !png.Rgba {
@@ -150,12 +137,11 @@ pub fn free_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !
     const tiles_w = sheet.w / art.Grid.tile_px;
     const tiles_h = sheet.h / art.Grid.tile_px;
     const clear = try tile_clear(arena, sheet);
+    const need_w = try art.cli.number(usize, words[0]);
+    const need_h = try art.cli.number(usize, words[1]);
     var found: usize = 0;
     for (0..tiles_h) |ty| for (0..tiles_w) |tx| {
         if (found == max_free_listed) break;
-        // FIXME: both numbers are parsed again for every tile: parse once before the loop
-        const need_w = try art.cli.number(usize, words[0]);
-        const need_h = try art.cli.number(usize, words[1]);
         if (!rect_clear(clear, tiles_w, tiles_h, .{ tx, ty, need_w, need_h })) continue;
         try out.print("{d} {d}\n", .{ tx, ty });
         found += 1;

@@ -1,6 +1,7 @@
 //! px treebuds: the skill tree's node sprites rendered into the menu atlas
 
 const std = @import("std");
+const palette = @import("palette");
 const png = @import("png");
 const raster = @import("raster.zig");
 const Ctx = @import("Ctx.zig");
@@ -10,8 +11,8 @@ const render = @import("raster/render.zig");
 
 // FIXME: the bud layout (first_row 45, rows_per_branch, slots, petal_tx 30, petal_tiles) is
 // src/game/art/menu/skilltree.zig's again (tree_rows, node_rows, slots, petal_tx) and branches the
-// game's branch list by name: import art/menu/skilltree.zig as derive.zig imports chunk; sand 9 is
-// palette.Color by hand, rimmed() is px/grid_ops.zig outline in one colour
+// game's branch list by name: import art/menu/skilltree.zig as derive.zig imports chunk; rimmed()
+// is px/grid_ops.zig outline in one colour
 const branches = [_][]const u8{
     "blade", "body", "signal", "hands", "forms", "cyborg", "vampire", "werewolf",
 };
@@ -24,7 +25,7 @@ const petal_tx = 30;
 const petal_tiles = 4;
 const stages = 7;
 const levels = 5;
-const sand = 9;
+const sand = @backingInt(palette.Color.sand);
 
 const Cut = struct { x: usize, y: usize, w: usize, h: usize };
 const slot_cut: Cut = .{ .x = 112, .y = 0, .w = slot_w, .h = slot_h };

@@ -1,15 +1,15 @@
 //! flat normals at height 0 under the drawn px of assets/derived.txt's rects
 
 const std = @import("std");
+const art = @import("art");
 const png = @import("png");
-const Rect = @import("Rect.zig");
 
 // particles and tiny art cast no shadow
 const flat_normal = [4]u8{ 128, 128, 255, 1 };
 
 // `flatnormals <tx> <ty> <w> <h>` lines, # comments
-pub fn rects(arena: std.mem.Allocator, text: []const u8) ![]Rect {
-    var list: std.ArrayList(Rect) = .empty;
+pub fn rects(arena: std.mem.Allocator, text: []const u8) ![]art.Rect {
+    var list: std.ArrayList(art.Rect) = .empty;
     var lines = std.mem.splitScalar(u8, text, '\n');
     while (lines.next()) |line| {
         if (line.len == 0 or line[0] == '#') continue;
@@ -18,12 +18,12 @@ pub fn rects(arena: std.mem.Allocator, text: []const u8) ![]Rect {
         var n: [4]usize = undefined;
         for (&n) |*v| v.* = try std.fmt.parseInt(usize, words.next() orelse
             return error.BadDerivedLine, 10);
-        try list.append(arena, Rect.tiles(n[0], n[1], n[2], n[3]));
+        try list.append(arena, art.Rect.tiles(n[0], n[1], n[2], n[3]));
     }
     return list.toOwnedSlice(arena);
 }
 
-pub fn flatten(sheet: png.Rgba, normals: png.Rgba, r: Rect) void {
+pub fn flatten(sheet: png.Rgba, normals: png.Rgba, r: art.Rect) void {
     for (r.y..r.y + r.h) |y| for (r.x..r.x + r.w) |x| {
         if (sheet.at(x, y)[3] != 0) normals.at(x, y).* = flat_normal;
     };
@@ -38,5 +38,5 @@ test "flat normals only under drawn px, the rects by tiles" {
     try std.testing.expectEqualSlices(u8, &(.{ 0, 0, 0, 0 } ++ flat_normal), &m);
     const found = try rects(std.testing.allocator, "# c\nflatnormals 1 2 3 4\n");
     defer std.testing.allocator.free(found);
-    try std.testing.expectEqual(Rect.tiles(1, 2, 3, 4), found[0]);
+    try std.testing.expectEqual(art.Rect.tiles(1, 2, 3, 4), found[0]);
 }

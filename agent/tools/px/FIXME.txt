@@ -1,3 +1,2 @@
-FIXME: palette colours are written as numbers (grade grass 6, shadows navy 3, tree_bake 13
-and 15, tree_buds sand 9, shape ramps) or letters ('g', 'l', 'W' in forms/): palette.Color
-names everywhere, letters only where a grid is printed
+FIXME: palette colours are written as glyph letters ('g', 'l', 'W' in forms/): palette.Color
+names everywhere, letters only where a grid is printed (cx-px-canvas)

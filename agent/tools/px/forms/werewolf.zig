@@ -3,6 +3,7 @@
 const std = @import("std");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
+const fx = @import("fx.zig");
 const Rig = @import("Rig.zig");
 
 pub const width = 80;
@@ -37,11 +38,6 @@ const beats = [frames]Beat{
     .{ .claw = true, .frame = 3 },  .{ .claw = false, .frame = 0 },
 };
 
-// FIXME: fx.zig f again (punch.zig and Wren.zig import that one)
-fn f(value: anytype) f64 {
-    return @floatFromInt(value);
-}
-
 fn eye_of(rig: Rig, frame: usize) [2]f64 {
     const m = rig.mark("face", frame, body_x, ground);
     return .{ m.x - cut + 2, m.y - 3 };
@@ -63,12 +59,13 @@ pub fn level(env: Env, lv: usize) ![]Canvas {
         const hit = beat.claw and beat.frame == 2;
         const stagger: f64 = if (beat.claw and beat.frame == 3) 2 else 0;
         c.shadow(body_x + 2, ground + 1);
-        try env.dummy(c.*, dummy_x + stagger, ground - 11, .{ .flash = hit });
+        try c.dummy(env.arena, dummy_x + stagger, ground - 11, .{ .flash = hit });
         const rig = if (beat.claw) claws else idle;
         const eye = eye_of(rig, beat.frame);
-        if (look.glow != '.') c.disc(eye[0] - 1, eye[1], 2.6, look.glow, 0.25 + 0.1 * f(i % 3));
+        const flicker = 0.1 * fx.float(i % 3);
+        if (look.glow != '.') c.disc(eye[0] - 1, eye[1], 2.6, look.glow, 0.25 + flicker);
         if (look.wisp.len > 0) wisps(c.*, shoulder_of(rig, beat.frame), i, look.wisp);
-        try env.put(rig, c.*, beat.frame, body_x, ground, .{});
+        try rig.put(env.arena, c.*, beat.frame, body_x, ground, .{});
         if (look.core != '.') c.put(eye[0], eye[1], look.core);
         if (beat.claw and (beat.frame == 1 or beat.frame == 2)) {
             const now = rig.mark("paw", beat.frame, body_x, ground);
@@ -85,14 +82,15 @@ pub fn level(env: Env, lv: usize) ![]Canvas {
 
 fn wisps(c: Canvas, at: Rig.Mark, i: usize, glyphs: []const u8) void {
     for (0..5) |w| {
-        const phase = f((i + w * 3) % 8) / 8.0;
-        const x = at.x + 1 - f(w) * 1.4 - phase * 3;
-        const y = at.y - 9 - phase * 8 + f(w % 2);
+        const phase = fx.float((i + w * 3) % 8) / 8.0;
+        const x = at.x + 1 - fx.float(w) * 1.4 - phase * 3;
+        const y = at.y - 9 - phase * 8 + fx.float(w % 2);
         const len: usize = if (phase < 0.6) 3 else 2;
         for (0..len) |j| {
             const glyph = glyphs[@min(glyphs.len - 1, j)];
-            const gx = x - f(j) * 0.5;
-            if (Canvas.keep_at(gx, y + f(j), 0.9 - phase * 0.5)) c.put(gx, y + f(j), glyph);
+            const gx = x - fx.float(j) * 0.5;
+            const gy = y + fx.float(j);
+            if (Canvas.keep_at(gx, gy, 0.9 - phase * 0.5)) c.put(gx, gy, glyph);
         }
     }
 }

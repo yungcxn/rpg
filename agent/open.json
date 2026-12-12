@@ -87,7 +87,7 @@
       "id": "complexity",
       "title": "repo complexity reduction: fresh eyes write FIXMEs, then fix every one",
       "topic": "dev-loop",
-      "state": "ready",
+      "state": "waits",
       "at": "2026-12-11 17:40",
       "after": [],
       "notes": [
@@ -464,13 +464,49 @@
           ]
         },
         {
-          "id": "cx-code-px",
-          "title": "agent/tools/px FIXMEs (~55): palette.Color names, Grid in px, forms Canvas gone",
+          "id": "cx-px-small",
+          "title": "px small FIXMEs: unused imports, fx.float, palette.Color names, one art Rect, crisp drop",
+          "state": "waits",
+          "notes": [
+            "built: fx.float, palette names, art.Rect, art.normal_rgb, materials map, turn, Env",
+            "waits: confirm crisp drop and shape on raster (both answers were the recommended)",
+            "px byte check: agent/scratch/pxbase.sh vs pxbase.before (17 outputs, no cyborg)"
+          ]
+        },
+        {
+          "id": "cx-px-raster",
+          "title": "px raster FIXMEs: facade gone, tests beside their files, Shot parse once, shape on raster",
           "state": "ready",
           "notes": [
-            "px/FIXME.txt",
-            "forms/werewolf.zig and its names become wolf (decided 2026-12-11)",
-            "a px raster structure test prints to stderr: zig build shows a failed command line"
+            "materials tie rule, Rig Mark, bvh split, smear/rake sweep, rake spec print, compose",
+            "shape on raster materials and light (q and a 2026-12-12); blade.zig aliases, phase"
+          ]
+        },
+        {
+          "id": "cx-px-canvas",
+          "title": "px forms Canvas onto art.Grid; wolf rename; strips per form; film, shot, flora on Grid",
+          "state": "ready",
+          "notes": [
+            "bayer from dither, letters only at print; saber beam copy, punch drive stages, kitframes",
+            "forms/werewolf.zig and its names become wolf (decided 2026-12-11); page outputs equal"
+          ]
+        },
+        {
+          "id": "cx-px-shared",
+          "title": "px shared parts: one flood fill, strip, frame, crop, median; kinks into grade",
+          "state": "ready",
+          "notes": [
+            "pair diff own file, spots via pair, structure and botany names, distance transform",
+            "shadows: lint rename, named regions; one ground for grade and film"
+          ]
+        },
+        {
+          "id": "cx-px-cmds",
+          "title": "px.zig: command groups, help in command files, tests by refAllDecls, game layouts",
+          "state": "ready",
+          "notes": [
+            "tree_buds and tree_bake import the game's layout; font Style is the hud Face",
+            "the px raster structure test prints to stderr: zig build shows a failed command line"
           ]
         },
         {

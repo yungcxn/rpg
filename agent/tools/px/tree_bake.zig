@@ -1,6 +1,7 @@
 //! px tree: the skill tree (tree_menu.py) rendered over its baked sky into the menu atlas top
 
 const std = @import("std");
+const palette = @import("palette");
 const png = @import("png");
 const raster = @import("raster.zig");
 const Ctx = @import("Ctx.zig");
@@ -10,11 +11,11 @@ const structure = @import("raster/structure.zig");
 const render = @import("raster/render.zig");
 
 // FIXME: 960 is the menu atlas width again (tools/derive/cards.zig atlas_w, the gate's structure
-// line), sky 13 and mist 15 palette.Color by hand: import them
+// line)
 const tree_w = 960;
 const tree_h = 720;
-const sky = 13;
-const mist = 15;
+const sky = @backingInt(palette.Color.sky);
+const mist = @backingInt(palette.Color.snow);
 const haze_first = 612;
 const haze_period = 4;
 

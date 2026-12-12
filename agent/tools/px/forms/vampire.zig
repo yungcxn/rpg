@@ -1,16 +1,10 @@
 //! the vampire form's strip frames: shadow step, latch and heal
 
-// FIXME: std is imported and never used
-const std = @import("std");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
+const fx = @import("fx.zig");
 
 const dummy_top = Canvas.ground_y - 11;
-
-// FIXME: fx.zig f again (punch.zig and Wren.zig import that one)
-fn f(value: anytype) f64 {
-    return @floatFromInt(value);
-}
 
 fn in_range(value: usize, low: usize, high: usize) bool {
     return value >= low and value <= high;
@@ -24,33 +18,33 @@ pub fn shadow_step(env: Env) ![]Canvas {
     const bx: f64 = 88;
     for (out, 0..) |*c, i| {
         c.* = try env.canvas(8);
-        try env.dummy(c.*, 58, dummy_top, .{});
+        try c.dummy(env.arena, 58, dummy_top, .{});
         switch (i) {
             0 => {
                 c.shadow(ax, Canvas.ground_y + 1);
-                try env.put(right, c.*, 0, ax, Canvas.ground_y, .{});
+                try right.put(env.arena, c.*, 0, ax, Canvas.ground_y, .{});
             },
             1 => {
-                try env.put(right, c.*, 1, ax, Canvas.ground_y, .{ .keep = 0.55 });
+                try right.put(env.arena, c.*, 1, ax, Canvas.ground_y, .{ .keep = 0.55 });
                 c.mist(ax, Canvas.ground_y - 4, 8, 4, 0.8, 1);
             },
             2 => c.mist(ax, Canvas.ground_y - 3, 7, 3, 0.55, 2),
             3 => {
                 c.mist(bx, Canvas.ground_y - 3, 6, 3, 0.7, 3);
-                for (0..7) |k| c.put(ax + 12 + f(k) * 6, Canvas.ground_y - 1, 'n');
+                for (0..7) |k| c.put(ax + 12 + fx.float(k) * 6, Canvas.ground_y - 1, 'n');
             },
             4 => {
-                try env.put(left, c.*, 4, bx, Canvas.ground_y, .{ .keep = 0.5 });
+                try left.put(env.arena, c.*, 4, bx, Canvas.ground_y, .{ .keep = 0.5 });
                 c.mist(bx, Canvas.ground_y - 5, 8, 5, 0.7, 4);
             },
             5 => {
                 c.shadow(bx, Canvas.ground_y + 1);
-                try env.put(left, c.*, 5, bx, Canvas.ground_y, .{ .keep = 0.85 });
+                try left.put(env.arena, c.*, 5, bx, Canvas.ground_y, .{ .keep = 0.85 });
                 c.mist(bx, Canvas.ground_y - 1, 7, 2, 0.6, 5);
             },
             else => {
                 c.shadow(bx, Canvas.ground_y + 1);
-                try env.put(left, c.*, i, bx, Canvas.ground_y, .{});
+                try left.put(env.arena, c.*, i, bx, Canvas.ground_y, .{});
             },
         }
     }
@@ -83,14 +77,14 @@ pub fn latch(env: Env) ![]Canvas {
             pale = if (i == 9) 0.9 else 0;
         }
         c.shadow(cx, Canvas.ground_y + 1);
-        try env.put(rig, c.*, i, cx, Canvas.ground_y, .{});
-        try env.dummy(c.*, dx0, dy0, .{ .flash = flash, .pale = pale });
+        try rig.put(env.arena, c.*, i, cx, Canvas.ground_y, .{});
+        try c.dummy(env.arena, dx0, dy0, .{ .flash = flash, .pale = pale });
         if (i == 2) c.spark(hand.x + 3, hand.y - 2, 1);
         if (in_range(i, 4, 8)) {
             const from = [2]f64{ dx0 + 5, dy0 + 6 };
             const to = [2]f64{ neck.x + 2, neck.y + 6 };
             for (0..3) |k| {
-                const t = @mod(f(i - 4) * 0.22 + f(k) * 0.33, 1.0) + 0.05;
+                const t = @mod(fx.float(i - 4) * 0.22 + fx.float(k) * 0.33, 1.0) + 0.05;
                 c.wisp(from, to, t, .{ .trail = 3, .lift = 9 });
             }
         }
@@ -116,24 +110,26 @@ pub fn heal(env: Env) ![]Canvas {
         const cx = cxs[i];
         const neck = rig.mark("neck", i, cx, Canvas.ground_y);
         c.shadow(cx, Canvas.ground_y + 1);
-        try env.put(rig, c.*, i, cx, Canvas.ground_y, .{});
+        try rig.put(env.arena, c.*, i, cx, Canvas.ground_y, .{});
         const shifted: f64 = if (i == 3) 1 else 0;
-        try env.dummy(c.*, 50 + shifted, dummy_top, .{ .flash = i == 3 });
+        try c.dummy(env.arena, 50 + shifted, dummy_top, .{ .flash = i == 3 });
         const center = [2]f64{ 56, Canvas.ground_y - 6 };
         const chest = [2]f64{ neck.x + 2, neck.y + 6 };
         if (i == 3) {
             for (0..3) |k| {
-                const step = f(k) * 3;
+                const step = fx.float(k) * 3;
                 c.line(
                     52 + step,
-                    Canvas.ground_y - 13 + f(k),
+                    Canvas.ground_y - 13 + fx.float(k),
                     59 + step,
-                    Canvas.ground_y - 2 + f(k),
+                    Canvas.ground_y - 2 + fx.float(k),
                     "rr",
                 );
             }
             c.spark(52, Canvas.ground_y - 7, 3);
-            for (0..6) |k| c.put(48 + f(k * 2 % 7), Canvas.ground_y - 15 + f(k * 5 % 9), 'r');
+            for (0..6) |k| {
+                c.put(48 + fx.float(k * 2 % 7), Canvas.ground_y - 15 + fx.float(k * 5 % 9), 'r');
+            }
         }
         if (in_range(i, 4, 6)) {
             const heads = [_]f64{ 0.12, 0.5, 0.92 };

@@ -308,6 +308,14 @@ pub fn orphans(g: Grid, out: []usize) usize {
     return n;
 }
 
+test "glyphs cover the palette once each, then the hole" {
+    try std.testing.expectEqual(palette.rgb.len + 1, glyphs.len);
+    for (glyphs, 0..) |glyph, i| {
+        try std.testing.expectEqual(@as(?u8, @intCast(i)), glyph_index(glyph));
+    }
+    try std.testing.expectEqual(@as(?u8, hole), glyph_index('?'));
+}
+
 test "parse ignores spaces and comments, rejects ragged rows" {
     const gpa = std.testing.allocator;
     var bad: usize = 0;

@@ -19,7 +19,6 @@ const blade_pack = @import("derive/blade_pack.zig");
 const derive_cards = @import("derive/cards.zig");
 const elevate = @import("derive/elevate.zig");
 const flat_normals = @import("derive/flat_normals.zig");
-const Rect = @import("derive/Rect.zig");
 
 const Paths = struct {
     sheet: []const u8,
@@ -35,14 +34,14 @@ const Paths = struct {
     blades: []const []const u8,
 };
 
-const afterimage_rect = Rect.tiles(
+const afterimage_rect = art.Rect.tiles(
     0,
     cyborg_band.afterimage_row,
     cyborg_band.afterimage_tiles,
     cyborg_band.cell_h,
 );
 
-const Plateau = struct { name: []const u8, rect: Rect };
+const Plateau = struct { name: []const u8, rect: art.Rect };
 
 const plateaus = blk: {
     var out: []const Plateau = &.{};
@@ -132,7 +131,7 @@ fn parse(arena: std.mem.Allocator, args: []const []const u8, bad: *[]const u8) !
     return paths;
 }
 
-fn keep_empty(img: png.Rgba, r: Rect, path: []const u8, what: []const u8) !void {
+fn keep_empty(img: png.Rgba, r: art.Rect, path: []const u8, what: []const u8) !void {
     const drawn = first_drawn(img, r) orelse return;
     const t = [4]usize{
         r.x / art.Grid.tile_px,
@@ -145,7 +144,7 @@ fn keep_empty(img: png.Rgba, r: Rect, path: []const u8, what: []const u8) !void 
     return error.DerivedRegionDrawn;
 }
 
-fn first_drawn(img: png.Rgba, r: Rect) ?[2]usize {
+fn first_drawn(img: png.Rgba, r: art.Rect) ?[2]usize {
     for (r.y..r.y + r.h) |y| for (r.x..r.x + r.w) |x| {
         if (img.at(x, y)[3] != 0) return .{ x, y };
     };
@@ -155,7 +154,7 @@ fn first_drawn(img: png.Rgba, r: Rect) ?[2]usize {
 test "a drawn px in a derived region is refused; paths by name, blades in order" {
     var s = [_]u8{ 0, 0, 0, 0, 9, 9, 9, 255 };
     const sheet: png.Rgba = .{ .w = 2, .h = 1, .px = &s };
-    const both: Rect = .{ .x = 0, .y = 0, .w = 2, .h = 1 };
+    const both: art.Rect = .{ .x = 0, .y = 0, .w = 2, .h = 1 };
     try std.testing.expectEqual([2]usize{ 1, 0 }, first_drawn(sheet, both).?);
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();

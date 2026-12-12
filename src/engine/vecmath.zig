@@ -47,7 +47,7 @@ pub fn unit_or(v: @Vector(2, f32), none: @Vector(2, f32)) @Vector(2, f32) {
 }
 
 /// the signed turn from one angle to another the short way, degrees in -180..180
-pub fn turn(from_deg: f32, to_deg: f32) f32 {
+pub fn turn(from_deg: anytype, to_deg: @TypeOf(from_deg)) @TypeOf(from_deg) {
     return @mod(to_deg - from_deg + 540, 360) - 180;
 }
 

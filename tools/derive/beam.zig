@@ -5,9 +5,8 @@ const png = @import("png");
 const art = @import("art");
 const image = @import("image");
 const chunk = @import("chunk");
-const Rect = @import("Rect.zig");
 
-pub const rect = Rect.tiles(chunk.tx, chunk.ty, chunk.rises, chunk.colors.len * 2);
+pub const rect = art.Rect.tiles(chunk.tx, chunk.ty, chunk.rises, chunk.colors.len * 2);
 
 // one px per step along the major axis, a flat and a steep row per color, a cell per rise
 pub fn draw(img: png.Rgba) void {

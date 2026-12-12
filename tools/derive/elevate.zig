@@ -4,7 +4,6 @@ const std = @import("std");
 const art = @import("art");
 const png = @import("png");
 const palette = @import("palette");
-const Rect = @import("Rect.zig");
 
 pub const Elevation = struct { lift: []u8, face: usize };
 
@@ -27,7 +26,7 @@ fn is_rock(i: u8) bool {
 }
 
 /// the elevation map's px under one plateau stamp's rect, from the sheet's drawn rock
-pub fn bake(arena: std.mem.Allocator, sheet: png.Rgba, map: png.Rgba, r: Rect) !void {
+pub fn bake(arena: std.mem.Allocator, sheet: png.Rgba, map: png.Rgba, r: art.Rect) !void {
     const grid = try art.Grid.of_image(arena, sheet, .{ r.x, r.y, r.w, r.h });
     const result = try elevate(arena, grid);
     for (0..r.h) |y| for (0..r.w) |x| {
