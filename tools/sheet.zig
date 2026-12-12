@@ -123,8 +123,7 @@ fn normal_height(normal: u32, height: u32) u32 {
 // a painted override: rgb is a normal map color, alpha 1..255 sets the height 0..3
 fn painted(px: *const [4]u8) ?u8 {
     if (px[3] == 0) return null;
-    var v: [3]f32 = undefined;
-    for (&v, px[0..3]) |*c, b| c.* = @as(f32, @floatFromInt(b)) / 127.5 - 1;
+    var v = art.normal_rgb.decode(px[0..3].*);
     const len = @sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
     if (len > 0) for (&v) |*c| {
         c.* /= len;

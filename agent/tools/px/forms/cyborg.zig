@@ -3,13 +3,9 @@
 const std = @import("std");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
+const fx = @import("fx.zig");
 
 const dummy_top = Canvas.ground_y - 11;
-
-// FIXME: fx.zig f again (punch.zig and saber.zig import that one)
-fn f(value: anytype) f64 {
-    return @floatFromInt(value);
-}
 
 fn in_set(value: usize, comptime set: []const usize) bool {
     return std.mem.indexOfScalar(usize, set, value) != null;
@@ -28,15 +24,15 @@ pub fn ram(env: Env) ![]Canvas {
         const hit = in_set(i, &.{ 3, 4 });
         const dummy_dx: f64 = if (i < 3) 0 else 3;
         const behind = dy[i] < 0;
-        if (behind) try env.put(rig, c.*, i, cx, gy, .{});
-        try env.dummy(c.*, 55 + dummy_dx, dummy_top, .{ .flash = hit });
+        if (behind) try rig.put(env.arena, c.*, i, cx, gy, .{});
+        try c.dummy(env.arena, 55 + dummy_dx, dummy_top, .{ .flash = hit });
         if (!behind) {
             c.shadow(cx, gy + 1);
-            try env.put(rig, c.*, i, cx, gy, .{});
+            try rig.put(env.arena, c.*, i, cx, gy, .{});
         }
         if (in_set(i, &.{ 1, 2, 3 })) c.jet(cx - 6, gy - 16, -1, 0.1, lengths[i - 1], 2.4);
         if (in_set(i, &.{ 5, 6, 7 })) c.jet(cx - 6, gy - 15, -1, 0.55, lengths[i - 5], 2.4);
-        if (i == 1) for (0..3) |k| c.disc(cx - 8 - f(k) * 3, gy - 1, 1.2, 'e', 0.7);
+        if (i == 1) for (0..3) |k| c.disc(cx - 8 - fx.float(k) * 3, gy - 1, 1.2, 'e', 0.7);
         if (i == 3) c.spark(54, Canvas.ground_y - 8, 2);
         if (i == 4) c.spark(55, Canvas.ground_y - 7, 1);
     }
@@ -61,12 +57,12 @@ pub fn hover(env: Env) ![]Canvas {
         for (0..c.w) |x| c.cells[pond * c.w + x] = 'y';
         const cx = 54;
         const gy: f64 = Canvas.ground_y - 4 + (if (i % 2 == 1) @as(f64, -1) else 0);
-        try env.put(rig, c.*, i, cx, gy, .{});
+        try rig.put(env.arena, c.*, i, cx, gy, .{});
         for ([_]f64{ -4, 3 }) |ox| {
             c.disc(cx + ox, Canvas.ground_y - 1, 1.3, 's', 1.0);
             c.put(cx + ox, Canvas.ground_y, 'o');
         }
-        c.ring(cx - 1, Canvas.ground_y + 3, 8 + f(i % 4) * 2, 'W', 0.6);
+        c.ring(cx - 1, Canvas.ground_y + 3, 8 + fx.float(i % 4) * 2, 'W', 0.6);
     }
     return out;
 }
@@ -85,23 +81,23 @@ pub fn rail(env: Env) ![]Canvas {
         if (i == 4) c.ring(x1, Canvas.ground_y - 1, 9, 'W', 0.5);
         if (i == 0 or i == 1) {
             c.shadow(x0, Canvas.ground_y + 1);
-            try env.put(rig, c.*, i, x0, Canvas.ground_y, .{});
+            try rig.put(env.arena, c.*, i, x0, Canvas.ground_y, .{});
             if (i == 1) {
                 const neck = rig.mark("neck", i, x0, Canvas.ground_y);
                 c.spark(neck.x + 3, neck.y - 3, 2);
             }
         } else if (i == 2) {
-            try env.put(rig, c.*, i, x0 + 3, Canvas.ground_y, .{ .keep = 0.45 });
+            try rig.put(env.arena, c.*, i, x0 + 3, Canvas.ground_y, .{ .keep = 0.45 });
             var x: usize = 26;
             while (x < 64) : (x += 1) {
                 if (x % 3 == 0) continue;
-                c.put(f(x), Canvas.ground_y - 14, 'W');
-                if (x % 2 != 0) c.put(f(x), Canvas.ground_y - 15, 'i');
+                c.put(fx.float(x), Canvas.ground_y - 14, 'W');
+                if (x % 2 != 0) c.put(fx.float(x), Canvas.ground_y - 15, 'i');
             }
         } else {
             c.shadow(x1, Canvas.ground_y + 1);
-            try env.put(
-                rig,
+            try rig.put(
+                env.arena,
                 c.*,
                 i,
                 x1,
@@ -110,7 +106,7 @@ pub fn rail(env: Env) ![]Canvas {
             );
             if (i == 3) {
                 c.spark(x1 + 4, Canvas.ground_y - 14, 3);
-                for (0..4) |k| c.put(x1 - 6 - f(k), Canvas.ground_y - 14, 'W');
+                for (0..4) |k| c.put(x1 - 6 - fx.float(k), Canvas.ground_y - 14, 'W');
             }
         }
     }
@@ -129,9 +125,9 @@ pub fn saber(env: Env) ![]Canvas {
         const gy: f64 = Canvas.ground_y;
         const struck = in_set(i, &.{ 2, 3, 5, 7, 8 });
         const nudge: f64 = if (in_set(i, &.{ 2, 5 })) 1 else 0;
-        try env.dummy(c.*, 62 + push[i] + nudge, dummy_top, .{ .flash = struck });
+        try c.dummy(env.arena, 62 + push[i] + nudge, dummy_top, .{ .flash = struck });
         c.shadow(cx, gy + 1);
-        try env.put(rig, c.*, i, cx, gy, .{});
+        try rig.put(env.arena, c.*, i, cx, gy, .{});
         const fist = rig.mark("fist", i, cx, gy);
         if (i >= 1 and i <= 8) {
             const length: f64 = if (i == 7 or i == 8) 19 else 14;
@@ -144,7 +140,7 @@ pub fn saber(env: Env) ![]Canvas {
             if (sweep) |range| {
                 const n = 14;
                 for (0..n + 1) |k| {
-                    const sweep_angle = range[0] + (range[1] - range[0]) * f(k) / n;
+                    const sweep_angle = range[0] + (range[1] - range[0]) * fx.float(k) / n;
                     const bands = [2]struct { f64, u8 }{
                         .{ length - 1, 'i' },
                         .{ length - 3, 'p' },
@@ -155,7 +151,7 @@ pub fn saber(env: Env) ![]Canvas {
                     }
                 }
             }
-            if (i == 7 or i == 8) for (0..4) |k| c.put(fist.x - 6 - f(k) * 3, fist.y, 'i');
+            if (i == 7 or i == 8) for (0..4) |k| c.put(fist.x - 6 - fx.float(k) * 3, fist.y, 'i');
             c.beam(fist.x, fist.y, angle[i], length, struck);
         }
         if (i == 2 or i == 5) c.spark(60, Canvas.ground_y - 8, 1);
@@ -171,10 +167,10 @@ pub fn cannon(env: Env) ![]Canvas {
         c.* = try env.canvas(5);
         const cx: f64 = 24;
         const gy: f64 = Canvas.ground_y;
-        try env.dummy(c.*, 66, dummy_top, .{ .flash = i == 5 or i == 6 });
-        try env.dummy(c.*, 92, dummy_top, .{ .flash = i == 6 });
+        try c.dummy(env.arena, 66, dummy_top, .{ .flash = i == 5 or i == 6 });
+        try c.dummy(env.arena, 92, dummy_top, .{ .flash = i == 6 });
         c.shadow(cx, gy + 1);
-        try env.put(rig, c.*, i, cx, gy, .{});
+        try rig.put(env.arena, c.*, i, cx, gy, .{});
         const fist = rig.mark("fist", i, cx, gy);
         const muzzle = Canvas.tip(fist.x, fist.y, fist.angle, 4);
         const mx = muzzle[0];
@@ -185,8 +181,8 @@ pub fn cannon(env: Env) ![]Canvas {
             c.disc(mx + 1, my, 1.2, 'W', 1.0);
             c.spark(mx + 5, my, 2);
             for (0..3) |k| {
-                const rise = f(k) * 2;
-                c.disc(fist.x - 2 + rise, fist.y - 6 - rise, 1.3 + f(k) * 0.3, 'W', 0.8);
+                const rise = fx.float(k) * 2;
+                c.disc(fist.x - 2 + rise, fist.y - 6 - rise, 1.3 + fx.float(k) * 0.3, 'W', 0.8);
             }
         }
         const bolt: ?f64 = switch (i) {
@@ -197,17 +193,21 @@ pub fn cannon(env: Env) ![]Canvas {
         };
         if (bolt) |hx| {
             c.line(hx - 18, my, hx, my, "oWo");
-            for (0..6) |k| if (k % 2 == 0) c.put(hx - 18 - f(k) * 2, my, 's');
+            for (0..6) |k| if (k % 2 == 0) c.put(hx - 18 - fx.float(k) * 2, my, 's');
             c.disc(hx + 1, my, 1.6, 'W', 1.0);
             c.put(hx + 3, my, 's');
         }
         if (i == 4 or i == 5) {
             for (0..3) |k| {
-                const rise = f(k) * 3 + f(i - 4) * 2;
-                c.disc(fist.x + 1 + f(k), fist.y - 8 - rise, 1.4 + 0.3 * f(k), 'W', 0.7);
+                const rise = fx.float(k) * 3 + fx.float(i - 4) * 2;
+                const kf = fx.float(k);
+                c.disc(fist.x + 1 + kf, fist.y - 8 - rise, 1.4 + 0.3 * kf, 'W', 0.7);
             }
         }
-        if (i == 7) for (0..3) |k| c.disc(fist.x - f(k), fist.y - 8 - f(k) * 2, 1.2, 'y', 0.6);
+        if (i == 7) for (0..3) |k| {
+            const kf = fx.float(k);
+            c.disc(fist.x - kf, fist.y - 8 - kf * 2, 1.2, 'y', 0.6);
+        };
     }
     return out;
 }
@@ -223,9 +223,9 @@ pub fn punch(env: Env) ![]Canvas {
         const shake: f64 = if (i < 4) shakes[i] else 0;
         const cx = 34 + dx[i] + shake;
         const gy: f64 = Canvas.ground_y;
-        try env.dummy(c.*, 64 + dxs[i], dummy_top, .{ .flash = i == 5 or i == 6 });
+        try c.dummy(env.arena, 64 + dxs[i], dummy_top, .{ .flash = i == 5 or i == 6 });
         c.shadow(cx, gy + 1);
-        try env.put(rig, c.*, i, cx, gy, .{});
+        try rig.put(env.arena, c.*, i, cx, gy, .{});
         const fist = rig.mark("fist", i, cx, gy);
         const x = fist.x;
         const y = fist.y;
@@ -235,12 +235,12 @@ pub fn punch(env: Env) ![]Canvas {
             c.ring(x, y + 1, r, 'o', 1.0);
             if (i >= 2) c.ring(x, y + 1, r - 2, 's', 0.7);
             for (0..i * 3) |k| {
-                const angle = f(k) * 2.3 + f(i);
+                const angle = fx.float(k) * 2.3 + fx.float(i);
                 const px = x + @cos(angle) * (r + 2);
                 const py = y + 1 + @sin(angle) * (r + 2) * 0.7;
                 c.put(px, py, if (k % 2 == 1) 'W' else 'r');
             }
-            c.disc(x, y + 1, 1.2 + 0.6 * f(i), if (i < 3) 's' else 'W', 1.0);
+            c.disc(x, y + 1, 1.2 + 0.6 * fx.float(i), if (i < 3) 's' else 'W', 1.0);
         }
         if (i == 4) {
             c.line(x - 10, y, x + 1, y, "rsr");
@@ -257,8 +257,8 @@ pub fn punch(env: Env) ![]Canvas {
         }
         if (i == 8 or i == 9) {
             for (0..3) |k| {
-                const rise = f(k) * 2 + f(i - 8) * 2;
-                c.disc(x - 2 + f(k) * 2, y - 7 - rise, 1.4, 'W', 0.7);
+                const rise = fx.float(k) * 2 + fx.float(i - 8) * 2;
+                c.disc(x - 2 + fx.float(k) * 2, y - 7 - rise, 1.4, 'W', 0.7);
             }
         }
     }

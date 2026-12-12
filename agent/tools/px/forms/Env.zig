@@ -44,12 +44,3 @@ pub fn rig(env: Env, name: []const u8, spec: Rig.Spec) !Rig {
 pub fn canvas(env: Env, seed: usize) !Canvas {
     return Canvas.init_size(env.arena, seed, env.width, env.height);
 }
-
-// FIXME: dummy and put only pass env.arena on to Canvas and Rig: callers call those directly
-pub fn dummy(env: Env, c: Canvas, x: f64, y: f64, how: Canvas.Dummy) !void {
-    try c.dummy(env.arena, x, y, how);
-}
-
-pub fn put(env: Env, r: Rig, c: Canvas, frame: usize, cx: f64, gy: f64, how: Rig.Put) !void {
-    try r.put(env.arena, c, frame, cx, gy, how);
-}

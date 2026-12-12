@@ -1,6 +1,7 @@
 //! px unshadow and lint: baked ground shadows and orphan pixels
 
 const std = @import("std");
+const palette = @import("palette");
 const png = @import("png");
 const Ctx = @import("Ctx.zig");
 const sheet = @import("sheet.zig");
@@ -8,11 +9,10 @@ const args = @import("args.zig");
 const art = @import("art");
 
 // FIXME: the px command "lint" (orphans, colour use, baked shadows) shares its name with work
-// lint and the line tool's checks; navy = 3 is palette.Color by hand; ground_shadows is one
-// more flood fill (churn.zig FIXME)
+// lint and the line tool's checks; ground_shadows is one more flood fill (churn.zig FIXME)
 const max_orphans_listed = 24;
 
-const navy = 3;
+const navy = @backingInt(palette.Color.navy);
 
 const ground_rows = 5;
 
@@ -152,7 +152,7 @@ test "sprites carry no baked ground shadows" {
         const grid = try sheet.read(
             gpa,
             img,
-            args.tiles(region[0], region[1], region[2], region[3]),
+            art.Rect.tiles(region[0], region[1], region[2], region[3]),
         );
         defer gpa.free(grid.px);
         const mask = try gpa.alloc(bool, grid.px.len);

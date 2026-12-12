@@ -458,7 +458,7 @@ pub fn patch_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) 
             const sx = line.x + x;
             owned[y * raw.w + x] = !painted_later(lines[i + 1 ..], grids[i + 1 ..], sx, line.y + y);
         };
-        const rect: args.Rect = .{ .x = line.x, .y = line.y, .w = raw.w, .h = raw.h };
+        const rect: art.Rect = .{ .x = line.x, .y = line.y, .w = raw.w, .h = raw.h };
         const rec = try patch.diff(arena, raw, try px_sheet.read(arena, img, rect), owned);
         if (rec.n == 0) continue;
         const path = try std.fmt.allocPrint(arena, "{s}/{s}_{d}_{d}.txt", .{

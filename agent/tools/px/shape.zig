@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const Ctx = @import("Ctx.zig");
-const args = @import("args.zig");
 const art = @import("art");
 
 // FIXME: a second material system beside raster/materials.zig (ramps as bare palette indices
@@ -11,7 +10,6 @@ const art = @import("art");
 // one light; is px shape still used beside the blender raster? if not, cut it
 pub const Material = enum { plaster, roof, wood, stone, leaf, metal, glass, earth, brass, ink };
 
-// FIXME: args is imported and never used
 const ramps = std.enums.EnumArray(Material, []const u8).init(.{
     .plaster = &.{ 5, 7, 14, 15 },
     .roof = &.{ 2, 4, 12, 14 },

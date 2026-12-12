@@ -3,12 +3,10 @@
 const std = @import("std");
 const raster = @import("raster.zig");
 const Ctx = @import("Ctx.zig");
-const args = @import("args.zig");
 const art = @import("art");
 const vecmath = @import("vecmath");
 const Shot = @import("raster/Shot.zig");
 
-// FIXME: args is imported and never used
 const rake_thick = 4;
 
 const rake_gap = 5;

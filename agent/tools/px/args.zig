@@ -1,20 +1,7 @@
-//! px argument types shared by the commands: tile size and rects
+//! px argument parsing shared by the commands: rects
 
 const std = @import("std");
 const art = @import("art");
-
-// FIXME: Rect and tiles() are tools/derive.zig's Rect and tiles again (and churn, pair have
-// theirs): one rect the art tools share
-pub const Rect = struct { x: usize, y: usize, w: usize, h: usize };
-
-pub fn tiles(tx: usize, ty: usize, w: usize, h: usize) Rect {
-    return .{
-        .x = tx * art.Grid.tile_px,
-        .y = ty * art.Grid.tile_px,
-        .w = w * art.Grid.tile_px,
-        .h = h * art.Grid.tile_px,
-    };
-}
 
 /// A px rect written x,y,w,h.
 pub fn comma_rect(comptime T: type, text: []const u8) ![4]T {
@@ -24,9 +11,9 @@ pub fn comma_rect(comptime T: type, text: []const u8) ![4]T {
     return v;
 }
 
-pub fn rect(words: []const []const u8) !Rect {
+pub fn rect(words: []const []const u8) !art.Rect {
     if (words.len < 4) return error.Usage;
-    const x = try art.cli.number(usize, words[0]);
-    const y = try art.cli.number(usize, words[1]);
-    return tiles(x, y, try art.cli.number(usize, words[2]), try art.cli.number(usize, words[3]));
+    var n: [4]usize = undefined;
+    for (&n, words[0..4]) |*v, word| v.* = try art.cli.number(usize, word);
+    return art.Rect.tiles(n[0], n[1], n[2], n[3]);
 }

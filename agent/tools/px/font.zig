@@ -11,14 +11,15 @@
 //            read as underlines at 1x
 //   dark     navy, no shadow (on sand labels and sky keycaps)
 const std = @import("std");
+const palette = @import("palette");
 const Ctx = @import("Ctx.zig");
 const sheet = @import("sheet.zig");
 const art = @import("art");
 const args = @import("args.zig");
 
 // FIXME: the same five faces as src/game/art/hud.zig Face (plain bold cursive gild dark) in
-// another order and name: one enum; cell = 16 is tile_px again, ink navy sand snow below are
-// palette.Color by hand, and on() hard codes 16 for the u16 row bits
+// another order and name: one enum; cell = 16 is tile_px again, and on() hard codes 16 for the
+// u16 row bits
 pub const Style = enum { plain, bold, gild, cursive, dark };
 pub const cell = 16;
 // grid rows a glyph may have (the cell's last row takes the shadow), its descender rows
@@ -132,10 +133,10 @@ pub fn shape(g: Glyph, style: Style, shear: Shear) Glyph {
     return out;
 }
 
-const ink = 1;
-const navy = 3;
-const sand = 9;
-const snow = 15;
+const ink = @backingInt(palette.Color.ink);
+const navy = @backingInt(palette.Color.navy);
+const sand = @backingInt(palette.Color.sand);
+const snow = @backingInt(palette.Color.snow);
 
 // palette indices of one cell, row major
 pub fn bake(s: Glyph, style: Style) [cell * cell]u8 {

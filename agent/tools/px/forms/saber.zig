@@ -7,6 +7,7 @@ const Rig = @import("Rig.zig");
 const fx = @import("fx.zig");
 const slash = @import("slash.zig");
 const art = @import("art");
+const vecmath = @import("vecmath");
 
 const floor = fx.ground - 1;
 const rad = std.math.pi / 180.0;
@@ -157,17 +158,12 @@ fn timeline(lv: Level, move: Move) [frames]Pose {
 
 const Phase = struct { hand: [2]f64, deg: f64 };
 
-// FIXME: tools/art/blade/overlay.zig turn again
-fn turn(from: f64, to: f64) f64 {
-    return @mod(to - from + 540, 360) - 180;
-}
-
 fn phases(rig: Rig, cx: f64) [5]Phase {
     var hands: [4]Rig.Mark = undefined;
     for (&hands, 0..) |*h, i| h.* = rig.mark("hand", i, cx, fx.ground);
     const drive = (hands[1].x - hands[0].x) * @cos(hands[1].angle * rad) +
         (hands[1].y - hands[0].y) * @sin(hands[1].angle * rad);
-    const stab = @abs(turn(hands[0].angle, hands[1].angle)) < 40 and drive >= 3;
+    const stab = @abs(vecmath.turn(hands[0].angle, hands[1].angle)) < 40 and drive >= 3;
     const body = [5]usize{ 0, 1, 1, 2, 3 };
     var out: [5]Phase = undefined;
     for (&out, body, 0..) |*p, b, i| {
@@ -175,7 +171,7 @@ fn phases(rig: Rig, cx: f64) [5]Phase {
         if (i == 2) deg = if (stab)
             @round(hands[1].angle)
         else
-            @round(hands[1].angle + turn(hands[1].angle, hands[2].angle) / 2);
+            @round(hands[1].angle + vecmath.turn(hands[1].angle, hands[2].angle) / 2);
         p.* = .{ .hand = .{ @round(hands[b].x), @round(hands[b].y) }, .deg = deg };
     }
     return out;
@@ -423,7 +419,7 @@ pub fn level(env: Env, lv_n: usize, move: Move) ![]Canvas {
         const struck = k != null and k.? <= lv.stop;
         if (li == 2 and k != null and k.? == 0) fx.dim(cv.*);
         const shake: f64 = if (pose.frozen and t % 2 == 0) 1 else 0;
-        try env.dummy(cv.*, dummy_x + shake, fx.ground - 11, .{ .flash = struck });
+        try cv.dummy(env.arena, dummy_x + shake, fx.ground - 11, .{ .flash = struck });
         if (li == 2 and move == .chop and k != null) cut_mark(
             cv.*,
             k.?,

@@ -67,6 +67,8 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   all art under px/ (a lib lives in its px command file, raster/, kitframes and flora are px
   commands); sound/ (loud refsound). Two ways to run, one rule: std only tools zig run, a tool
   needing a build module one zig build step made by one build.zig helper (px loud listen).
+  px (q and a 2026-12-12, cx-code-px): raster/crisp.zig dropped (no command reached it); px
+  shape stays the prop route and shades from raster/materials.zig and render.zig's light.
   linecap is textlint (it checks columns, markdown, merge markers, //! lines), review is board
   (it serves the board and the pages; q and a 2026-12-11).
   Ready means the folder and its rule (a new kind is a file there plus its Target arm), never

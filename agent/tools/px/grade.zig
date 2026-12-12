@@ -1,13 +1,12 @@
 //! px grade: the strip grades command
 
 const std = @import("std");
+const palette = @import("palette");
 const film = @import("film.zig");
 const Ctx = @import("Ctx.zig");
 const art = @import("art");
 
-// FIXME: grass is palette index 6 by hand (palette.Color.green), and px film takes its ground
-// from sheet tile 1,0 instead: one ground the critic tools share
-const grass = 6;
+const grass = @backingInt(palette.Color.green);
 
 pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     var rest: []const []const u8 = &.{};
