@@ -288,7 +288,7 @@ fn seen(tile: [2]f32, hour: f32, wx: weather.State, ticks: u32) Seen {
     for (0..ticks) |i| {
         const tick: u32 = @intCast(i);
         pool.seed(tick);
-        pool.step();
+        _ = pool.step();
         const kept = pool.n;
         const now: Now = .{ .tick = tick, .at = at, .hour = hour, .weather = wx };
         _ = spawn(&pool, &overworld.baked, now);

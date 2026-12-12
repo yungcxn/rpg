@@ -65,7 +65,12 @@ the land (built: ambience/, calls, beds; the proofs a rework must pass: plans/so
 voices: babble for every person (the user's pick); people 2 ticks a letter, a comma +6, . ! ? +12
 (pokemon gen 1-2 text speeds 5 / 3 / 1 frames a letter, emerald 8 / 4 / 1); a blip is a baked
 sound at a pitch (-12 to +7 semitones). Alone: people -25.2 lufs, dish -27.2, machine -26.8, sign
--30.8.
+-30.8. The princess's gasp alone -26 (just under her talk), her step -33 (3 under the player's).
+
+touchdowns (2026-12-12, each alone in its clip, one shots only): a leaf -28.3 in the windy forest
+(scene -24.2; at -36.5 the user could not hear it), the crown drip patter -34.9 in rain (scene
+-22.7), a thrown drop -32.2 (the splash step -27.6), a spark -30.7 (the clank -25.7). Short ticks
+(under 20 ms) vanish 12 lu or more under their neighbour: keep them about 4-5 lu under it.
 
 character sounds (lessons from the crab, wolf and cyborg passes)
 - the crab: a skitter tap 6 lu under a player step, four in 400 ms hold a step's loudness; the

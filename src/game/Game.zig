@@ -31,6 +31,7 @@ const Worn = @import("Game/cards/Worn.zig");
 
 const Game = @This();
 const world_interact = @import("Game/world/interact.zig");
+const world_onlooker = @import("Game/world/onlooker.zig");
 const Bag = @import("ui/Bag.zig");
 const player_sounds = @import("Game/world/player_sounds.zig");
 const listener = @import("Game/world/listener.zig");
@@ -42,6 +43,7 @@ const leopard = @import("Game/forms/leopard.zig");
 const cyborg = @import("Game/forms/cyborg.zig");
 const hits = @import("Game/fight/hits.zig");
 const world_particles = @import("Game/world/particles.zig");
+const particle_sounds = @import("Game/world/particle_sounds.zig");
 const fight_carry = @import("Game/fight/carry.zig");
 const Grip = @import("Game/fight/Grip.zig");
 const heart_pieces = @import("Game/world/heart_pieces.zig");
@@ -346,14 +348,16 @@ fn step_tick(self: *Game, actions: controls.Actions) void {
 }
 
 // what moves on its own: the shake, the ring, the hush, the dummy, the princess, particles
+// and the sounds of their touchdowns
 fn step_props(self: *Game) void {
     self.shake -|= 1;
     self.ring.step();
     self.hush.step();
     self.dummy.step();
-    self.princess.step(.princess, self.player.form, world_interact.near_princess(self));
+    world_onlooker.step(self);
     self.parts.seed(self.tick);
-    self.parts.step();
+    const touches = self.parts.step();
+    particle_sounds.hear(self, touches.slice());
     laps.lap(.particles);
 }
 
@@ -824,6 +828,7 @@ test {
     _ = @import("Game/forms/test_wolf.zig");
     _ = @import("Game/forms/test_cyborg.zig");
     _ = @import("Game/world/test_particles.zig");
+    _ = @import("Game/world/test_particle_sounds.zig");
     _ = @import("Game/world/test_clouds.zig");
 }
 

@@ -9,13 +9,15 @@ const Clip = @This();
 const view = [2]f32{ 320, 180 };
 
 pub const Ground = enum { grass, path, sand, wood, wet, shallow };
-// mob: a still mob that many px ahead of the player (hits land, nothing answers)
+// mob: a still mob that many px ahead of the player (hits land, nothing answers); princess:
+// out of her reach to her right, facing her
 pub const Place = union(enum) {
     ground: Ground,
     thing: sim.objects.Object,
     dummy,
     hazard,
     mob: f32,
+    princess,
 };
 
 name: []const u8,
@@ -28,6 +30,9 @@ stamina: ?f32 = null,
 health: ?u8 = null,
 human: bool = false,
 answered: bool = false,
+// a/b pages: sounds left out, and one sound heard as another in its place
+mute: std.EnumSet(sim.recipes.Id) = .empty,
+swap: ?[2]sim.recipes.Id = null,
 
 pub fn times(comptime s: []const u8, comptime n: usize) []const u8 {
     var out: []const u8 = "";
@@ -117,7 +122,10 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
             }
             while (true) {
                 game.step(ctl.actions());
-                game.sounds = game.sounds.without(ambient);
+                game.sounds = game.sounds.without(ambient.unionWith(clip.mute));
+                if (clip.swap) |pair| for (game.sounds.entries[0..game.sounds.len]) |*e| {
+                    if (e.sound == pair[0]) e.sound = pair[1];
+                };
                 try log(&game, events);
                 game.hear(Dry{ .mixer = &mixer });
                 const frames = engine.Mixer.tick_frames(game.tick);
@@ -184,6 +192,12 @@ fn place(game: *sim.Game, at: Place) void {
             const move = [2]f32{ f[0] + dx - m[0], f[1] - 8 - m[1] };
             r.pos[0] = .{ r.pos[0][0] + move[0], r.pos[0][1] + move[1] };
             r.home[0] = r.pos[0];
+        },
+        .princess => {
+            const tx: usize = @intFromFloat(wd.princess[0] / engine.layout.tile_px);
+            const ty: usize = @intFromFloat(wd.princess[1] / engine.layout.tile_px);
+            stand(game, tx + 4, ty + 1);
+            game.player.dir = .left;
         },
         .hazard => for (wd.hazards) |r| {
             const tx: usize = @intFromFloat((r[0] + r[2] / 2) / engine.layout.tile_px);

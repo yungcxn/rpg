@@ -243,7 +243,7 @@ test "leaves rustle only near crowns, never in still air, swelling the tick a cr
         for (0..60 * engine.layout.ticks_per_second) |i| {
             w.tick = @intCast(i);
             p.seed(w.tick);
-            p.step();
+            _ = p.step();
             const kept = p.n;
             const now: air.Now = .{ .tick = w.tick, .at = w.at, .hour = 12, .weather = w.weather };
             w.crowns = air.spawn(&p, &overworld.baked, now);

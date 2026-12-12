@@ -690,3 +690,6 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   kept), reaches 2 px shorter, the hop back even in speed under a parabola, its 30 px kept.
 2026-12-12 no px shape house.txt on the raster table (page, before | after): "the house is
   ugly"; postponed outside the complexity job, the old look is in git history.
+2026-12-12 yes the princess startles (page 2026-12-12-princess-startle): 1 b (the voiced
+  "oh!"), 2 right (swish and steps). Touchdowns (page 2026-12-12-touchdowns): "all other sounds
+  are nice ... i fear particle sounds (1) is not hearable": leaves raised 8 lu, no new review.

@@ -4,7 +4,6 @@ const dialogue = @import("../../ui/dialogue.zig");
 const Game = @import("../../Game.zig");
 const engine = @import("engine");
 const interactables = @import("../../entities/interactables.zig");
-const Onlooker = @import("../../entities/Onlooker.zig");
 const reactions = @import("../../ui/dialogue/reactions.zig");
 pub const talk_reach_px = 12;
 
@@ -22,19 +21,6 @@ pub fn in_tile(p: @Vector(2, f32), top_left: @Vector(2, f32)) bool {
 pub fn can_talk(self: *const Game) bool {
     const pr = self.overworld.princess;
     return in_tile(feet_and_reach(self)[1], .{ pr[0], pr[1] + engine.layout.tile_px });
-}
-
-// the princess's body tile, the middle of her lower half
-fn princess_middle(self: *const Game) @Vector(2, f32) {
-    const pr = self.overworld.princess;
-    return .{ pr[0] + engine.layout.tile_px / 2, pr[1] + engine.layout.tile_px * 3 / 2 };
-}
-
-pub fn near_princess(self: *const Game) bool {
-    const mid = princess_middle(self);
-    const feet = self.player.feet_middle();
-    const d = feet - mid;
-    return @reduce(.Add, d * d) < Onlooker.near_px * Onlooker.near_px;
 }
 
 // one path for every speaker: the words for the player's form, a gift handed over once

@@ -32,6 +32,8 @@ const ui = @import("recipes/ui.zig");
 const items = @import("recipes/items.zig");
 const cards = @import("recipes/cards.zig");
 const objects = @import("recipes/world/objects.zig");
+const people = @import("recipes/world/people.zig");
+const touches = @import("recipes/world/touches.zig");
 const speech = @import("recipes/speech.zig");
 const player = @import("recipes/player.zig");
 const parts = @import("recipes/parts.zig");
@@ -344,6 +346,12 @@ pub const Id = enum {
     circle_off,
     circle_burn,
     fork_crackle,
+    princess_gasp,
+    princess_swish,
+    princess_step,
+    leaf_land,
+    drop_land,
+    spark_land,
 };
 
 const families = .{
@@ -353,6 +361,8 @@ const families = .{
     items,
     cards,
     objects,
+    people,
+    touches,
     weapons,
     mobs,
     fatigue,

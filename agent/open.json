@@ -17,73 +17,6 @@
   ],
   "jobs": [
     {
-      "id": "reference",
-      "title": "the art reference folder: done by the user; a deep rescan later",
-      "topic": "kb",
-      "state": "idea",
-      "at": "2026-12-06 01:55",
-      "after": [],
-      "notes": [],
-      "begun": "2026-12-06 01:55",
-      "subs": [
-        {
-          "id": "ref-redo",
-          "title": "you rebuild agent/reference by hand and write its catalog",
-          "state": "done",
-          "notes": [
-            "many done (the user 2026-12-06), the rest later",
-            "say \"art reference folder done\" when finished",
-            "keep kitframes/, README.txt, fetch.py"
-          ]
-        },
-        {
-          "id": "ref-rescan",
-          "title": "rescan agent/reference into a workable reference",
-          "state": "idea",
-          "notes": [
-            "the user 2026-12-10: not now; refs by file name until a deep analysis is asked",
-            "index per asset kind, crops, picks; kb/references.txt and churn refs"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "small-sounds",
-      "title": "missing small sounds: the princess's startle, particle sounds",
-      "topic": "audio",
-      "state": "idea",
-      "at": "2026-12-09 02:36",
-      "after": [],
-      "notes": [],
-      "est": 160,
-      "begun": "2026-12-09 02:36",
-      "subs": [
-        {
-          "id": "princess-startle-sound",
-          "title": "the princess's startle and step back have no sound",
-          "state": "idea",
-          "notes": [
-            "Onlooker flinch (vampire, leopard) is silent: a small gasp or a skid step",
-            "seen porting npc-form-react"
-          ]
-        },
-        {
-          "id": "particle-sounds",
-          "title": "particle sounds: leaf shed ticks, spark and splash drops",
-          "state": "idea",
-          "notes": [
-            "plan in plans/sound.txt (not built): a sim event list per tick, poisson by kind",
-            "first ask which particles the user wants heard"
-          ]
-        },
-        {
-          "id": "master-volume",
-          "title": "the whole game quieter: a master volume on the bus ahead of the limiter",
-          "state": "done"
-        }
-      ]
-    },
-    {
       "id": "state-dump",
       "title": "full game state dump: ram dump save and restore, comptime coverage",
       "topic": "dev-loop",
@@ -144,11 +77,31 @@
       "title": "every player string in one table under ui/text/, English the default",
       "topic": "dev-loop",
       "state": "idea",
-      "at": "2026-12-11 20:12",
+      "at": "2026-12-12 17:08",
       "after": [],
       "notes": [
         "tree words, cards/info, item names and about, dialogue signs, speeches; fit checks too",
         "decided 2026-12-11 (kb/design/dev.txt player region; game.txt picked the table)"
+      ],
+      "subs": [
+        {
+          "id": "strings-table",
+          "title": "the table: every player string by id, English the default, one column per language",
+          "state": "idea",
+          "notes": [
+            "an entry names the ui box it is drawn in (strings-fit reads it)"
+          ]
+        },
+        {
+          "id": "strings-fit",
+          "title": "comptime fit: every language's strings against their drawn box, a build error on overflow",
+          "state": "idea",
+          "notes": [
+            "the user 2026-12-12: a translation that would overflow fails the build",
+            "general: each text box is bound by the ui art behind it (bag, tree, cards, hud...)",
+            "boxes measured from that art (like card_text plates), one fit pass over all languages"
+          ]
+        }
       ]
     },
     {
@@ -1436,6 +1389,23 @@
       ]
     },
     {
+      "id": "dragon-form",
+      "title": "dragon form: a fearsome four legged dragon that ages with its levels",
+      "topic": "forms",
+      "state": "idea",
+      "at": "2026-12-12 17:08",
+      "after": [
+        "fighter-form",
+        "turtle-form"
+      ],
+      "notes": [
+        "the user 2026-12-12: on all fours, far scarier; levels grow it old and fearsome",
+        "original design: Spyro only as the genre idea, no look, colors or shape of it",
+        "ask at start: ring, moves, level count, palette within the 16, tree nodes"
+      ],
+      "est": 600
+    },
+    {
       "id": "difficulty",
       "title": "harder game: hp x4, weapon band, much tougher mobs, quarter hearts",
       "topic": "difficulty",
@@ -1752,6 +1722,38 @@
         "the same round as tree-new-weapons, once their weapons exist"
       ],
       "est": 180
+    },
+    {
+      "id": "reference",
+      "title": "the art reference folder: done by the user; a deep rescan later",
+      "topic": "kb",
+      "state": "idea",
+      "at": "2026-12-12 17:20",
+      "after": [],
+      "notes": [],
+      "postponed": "the rescan only when the user asks for a deep analysis (2026-12-10)",
+      "begun": "2026-12-06 01:55",
+      "subs": [
+        {
+          "id": "ref-redo",
+          "title": "you rebuild agent/reference by hand and write its catalog",
+          "state": "done",
+          "notes": [
+            "many done (the user 2026-12-06), the rest later",
+            "say \"art reference folder done\" when finished",
+            "keep kitframes/, README.txt, fetch.py"
+          ]
+        },
+        {
+          "id": "ref-rescan",
+          "title": "rescan agent/reference into a workable reference",
+          "state": "idea",
+          "notes": [
+            "the user 2026-12-10: not now; refs by file name until a deep analysis is asked",
+            "index per asset kind, crops, picks; kb/references.txt and churn refs"
+          ]
+        }
+      ]
     },
     {
       "id": "non-machine-mobs",

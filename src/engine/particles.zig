@@ -120,6 +120,17 @@ pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
     return struct {
         const Self = @This();
 
+        // a step's touchdowns: falls and bounces reaching the ground, at ground x, y
+        pub const Touch = struct { x: u16, y: u16, kind: Id };
+        pub const Touches = struct {
+            at: [max]Touch = undefined,
+            n: u8 = 0,
+
+            pub fn slice(self: *const Touches) []const Touch {
+                return self.at[0..self.n];
+            }
+        };
+
         x: [max]u16 = undefined,
         y: [max]u16 = undefined,
         z: [max]u16 = undefined,
@@ -237,11 +248,10 @@ pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
         }
 
         // one tick in integers (the wind aside): move, ride the wind, swing, fall, bounce,
-        // age; the dead leave (the rest keep their order), drops that landed burst into flecks
-        pub fn step(self: *Self) void {
-            var landed: [max][2]u16 = undefined;
-            var landed_kind: [max]Id = undefined;
-            var n_landed: usize = 0;
+        // age; the dead leave (the rest keep their order), drops that landed burst into flecks;
+        // what touched down this tick
+        pub fn step(self: *Self) Touches {
+            var touches: Touches = .{};
             var keep: u8 = 0;
 
             for (0..self.n) |i| {
@@ -274,12 +284,12 @@ pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
                 var alive = self.age[i] < self.life[i];
 
                 if (z <= 0 and (moves.gravity > 0 or moves.flutter > 0)) {
-                    if (moves.splash) |splash_kind| {
-                        landed[n_landed] = .{ self.x[i], self.y[i] };
-                        landed_kind[n_landed] = splash_kind;
-                        n_landed += 1;
-                        alive = false;
+                    if (airborne) {
+                        const at: Touch = .{ .x = self.x[i], .y = self.y[i], .kind = self.kind[i] };
+                        touches.at[touches.n] = at;
+                        touches.n += 1;
                     }
+                    if (moves.splash != null) alive = false;
                     const bounces = moves.bounce > 0 and vz < -min_bounce_q;
                     vx = vx * moves.grip >> share_bits;
                     vy = vy * moves.grip >> share_bits;
@@ -298,12 +308,16 @@ pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
             }
             self.n = keep;
 
-            for (landed[0..n_landed], landed_kind[0..n_landed]) |pos, kind| {
-                const ground_px = [2]f32{ @floatFromInt(pos[0]), @floatFromInt(pos[1]) };
-                const spot = [2]f32{ ground_px[0] / pos_one, ground_px[1] / pos_one };
-                self.emit(kind, spot, 0, .{ -fleck_speed, 0, fleck_up });
-                self.emit(kind, spot, 0, .{ fleck_speed, 0, fleck_up });
+            for (touches.slice()) |t| {
+                const splash_kind = motion.get(t.kind).splash orelse continue;
+                const spot = [2]f32{
+                    @as(f32, @floatFromInt(t.x)) / pos_one,
+                    @as(f32, @floatFromInt(t.y)) / pos_one,
+                };
+                self.emit(splash_kind, spot, 0, .{ -fleck_speed, 0, fleck_up });
+                self.emit(splash_kind, spot, 0, .{ fleck_speed, 0, fleck_up });
             }
+            return touches;
         }
 
         fn move(self: *Self, to: usize, from: usize) void {
@@ -348,8 +362,8 @@ test "the pool: no more than max, same seed same particles, the dead leave in or
     b.burst(.spark, .{ 100, 100 }, 4, 200, 1.5, 1);
     try t.expectEqual(@as(usize, test_max), a.n);
     for (0..40) |_| {
-        a.step();
-        b.step();
+        _ = a.step();
+        _ = b.step();
         try t.expectEqual(a.n, b.n);
         for (0..a.n) |i| try t.expectEqual(a.ground(i), b.ground(i));
     }
@@ -367,7 +381,7 @@ test "the pool: no more than max, same seed same particles, the dead leave in or
     p.emit(.mote, .{ 1, 0 }, 9, .{ 0, 0, 0 });
     p.emit(.fleck, .{ 2, 0 }, 9, .{ 0, 0, 0 });
     p.emit(.ember, .{ 3, 0 }, 9, .{ 0, 0, 0 });
-    for (0..10) |_| p.step();
+    for (0..10) |_| _ = p.step();
     try t.expectEqual(@as(usize, 2), p.n);
     try t.expectEqual(TestId.mote, p.kind[0]);
     try t.expectEqual(TestId.ember, p.kind[1]);
@@ -385,7 +399,7 @@ test "light things ride the one wind: west on the breeze, faster in a gust" {
         p.seed(tick);
         const at = [2]f32{ 300 + @as(f32, @floatFromInt(tick % 400)), 200 };
         p.emit(.speck, at, 10, .{ 0, 0, 0 });
-        p.step();
+        _ = p.step();
         const want = blown(tick, p.ground(0), 1);
         try t.expect(want < 0);
         if (want < -0.1) try t.expect(p.vx[0] < 0);
@@ -406,20 +420,36 @@ test "particles fall, bounce smaller, settle; drops burst into flecks; embers ri
     p.life[0] = 200;
     var bounced = false;
     var peak_after: f32 = 0;
+    var falls: u8 = 0;
+    var touches: u8 = 0;
     for (0..40) |_| {
         const before = p.vz[0];
-        p.step();
+        const up = p.height(0) > 0;
+        const touched = p.step().n;
         if (before < 0 and p.vz[0] > 0) bounced = true;
         if (bounced) peak_after = @max(peak_after, p.height(0));
+        falls += @intFromBool(up and p.height(0) == 0);
+        touches += touched;
     }
     try t.expect(bounced and peak_after > 0 and peak_after < 10);
+    try t.expect(falls >= 2);
+    try t.expectEqual(falls, touches);
+    try t.expectEqual(@as(u8, 0), p.step().n);
     var d: TestPool = .{};
     d.emit(.drop, .{ 5, 5 }, 2, .{ 0, 0, 0 });
-    for (0..6) |_| d.step();
+    touches = 0;
+    for (0..6) |_| {
+        const landed = d.step();
+        touches += landed.n;
+        if (landed.n > 0) try t.expectEqual(TestId.drop, landed.at[0].kind);
+    }
+    try t.expectEqual(@as(u8, 1), touches);
     try t.expectEqual(@as(usize, 2), d.count(.fleck));
     try t.expectEqual(@as(usize, 0), d.count(.drop));
     var e: TestPool = .{};
     e.emit(.ember, .{ 5, 5 }, 2, .{ 0, 0, 0.1 });
-    for (0..20) |_| e.step();
+    for (0..20) |_| {
+        try t.expectEqual(@as(u8, 0), e.step().n);
+    }
     try t.expect(e.height(0) > 2);
 }

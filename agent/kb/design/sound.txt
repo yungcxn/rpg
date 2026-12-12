@@ -18,3 +18,8 @@ design sound: the user's decisions on sound
   kit A per form as Form data (plans/forms.txt).
 - master bus: a soft limiter on the final mix; single sounds stay as approved (2026-12-05,
   approved).
+- particle sounds (2026-12-12): heard on landing or bounce only, each its own quiet one shot,
+  thinned so a burst never rattles: leaves (all tints), drips and drops, sparks (embers rise
+  and never land). Shards, scrap and clods stay silent (their break sound carries them).
+- the princess (2026-12-12): a voiced "oh!" as she startles (of a breathy hah, an oh, an eep),
+  her skirt's swish and a light step as she steps back, a softer one home.

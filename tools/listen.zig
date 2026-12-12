@@ -28,6 +28,8 @@ const clip_files = .{
     @import("listen/reach.zig"),
     @import("listen/cards.zig"),
     @import("listen/scrolls.zig"),
+    @import("listen/princess.zig"),
+    @import("listen/touches.zig"),
 };
 
 /// a still scene's script, for the tests that hold the scenes to a loudness

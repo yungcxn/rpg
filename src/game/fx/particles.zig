@@ -173,7 +173,7 @@ test "a leaf swings side to side as it sinks, turning; it lands, lies a while, t
                 lo = @min(lo, p.ground(0)[0]);
                 hi = @max(hi, p.ground(0)[0]);
             } else if (landed == null) landed = p.age[0];
-            p.step();
+            _ = p.step();
             if (p.n == 1 and p.height(0) > z and z > 0) rose = true;
             if (landed != null and p.n == 1) try t.expect(p.height(0) == 0);
         }
