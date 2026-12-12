@@ -84,7 +84,7 @@ pub fn main(init: std.process.Init) !void {
         try out.writeFile(io, .{ .sub_path = wav_name, .data = all });
         const at = lines.written().len;
         const ticks = (all.len - wav.header_bytes) / wav.frame_bytes *
-            sim.Game.ticks_per_second / engine.synth.rate;
+            engine.layout.ticks_per_second / engine.synth.rate;
         const alike = try engine.Meter.likeness(
             gpa,
             pcm,

@@ -22,8 +22,9 @@ project:
 
 layout (the code says the rest; each .zig opens with one //! line, textlint checks):
 - src/engine/: the reusable base for any 2d top down game (module engine, kb/design/dev.txt
-  engine): the vulkan Renderer (Renderer/, its shaders/), frame.zig and input.zig (what the game
-  hands it, what the window reports), cull.zig, daylight.zig, vecmath.zig and Rng.zig, sheet/
+  engine): Platform.zig (the glfw window, keys, pad, clock), the vulkan Renderer (Renderer/, its
+  shaders/; shaders/hash.zig the u32 hashes cpu and gpu share), frame.zig and input.zig (what the
+  game hands it, what the platform reports), cull.zig, daylight.zig, vecmath.zig and Rng.zig, sheet/
   (cells, strips), tiles/ (grid, band, sight), data/, audio/ (makers/: the live sound makers; the
   per tick sound set), dev/ (captures, perf, meter, golden, exhaustive: what only checks).
   Never imports game code (zig rejects imports outside a module root); the math the shaders

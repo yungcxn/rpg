@@ -14,8 +14,7 @@ pub fn sound_kit(self: *const Game) *const kit.Kit {
 }
 
 pub fn play_at(self: *Game, s: recipes.Id, x: f32) void {
-    self.sounds.insert(s);
-    self.sounds.set_pan(s, sfx.pan_of(x - self.player.feet_middle()[0]));
+    self.sounds.put(s, engine.Mixer.full, sfx.pan_of(x - self.player.feet_middle()[0]), 0);
 }
 
 pub fn put(self: *Game, s: recipes.Id, gain: u8, pan: i8, pitch: i8) void {

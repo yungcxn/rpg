@@ -1,43 +1,78 @@
-//! sprite art shared by the scene and caster fragment shaders: sheet, wind sway and flip
+//! sprite art shared by the scene and shadow shaders: quad corners and words, sheet, sway, flip
 
 const layout = @import("layout.zig");
 const fetch = @import("fetch.zig");
 const wind = @import("wind.zig");
 const push = @import("push.zig");
 
-pub const sheet = @extern(*addrspace(.constant) fetch.Image, .{
+pub const sheet = @extern(*addrspace(.constant) fetch.Image(u32), .{
     .name = "sheet",
     .decoration = .{ .descriptor = .{ .set = 0, .binding = layout.binding_sheet } },
 });
 
-const menu = @extern(*addrspace(.constant) fetch.Image, .{
+const menu = @extern(*addrspace(.constant) fetch.Image(u32), .{
     .name = "menu",
     .decoration = .{ .descriptor = .{ .set = 0, .binding = layout.binding_menu } },
 });
 
 pub const outside: u32 = 0xffff_ffff;
 
-pub fn sheet_index(x: u32, y: u32) u32 {
-    const t = fetch.texel(sheet, .{ @bitCast(x >> 3), @bitCast(y) })[0];
+/// this vertex's corner of a quad drawn as two triangles: 0 or 1 on each axis
+pub fn corner(vertex: u32) @Vector(2, f32) {
+    return .{
+        @floatFromInt(@intFromBool(vertex == 1 or vertex == 4 or vertex == 5)),
+        @floatFromInt(@intFromBool(vertex == 2 or vertex == 3 or vertex == 5)),
+    };
+}
+
+/// a sprite's size in tiles and px and its animation phase (by where it stands)
+pub const Shape = struct { w: u32, h: u32, px: @Vector(2, f32), phase: u32 };
+
+pub fn shape(s: layout.Sprite) Shape {
+    const w = layout.get(layout.Size, "w", s.size);
+    const h = layout.get(layout.Size, "h", s.size);
+    return .{
+        .w = w,
+        .h = h,
+        .px = .{ @floatFromInt(w * layout.tile_px), @floatFromInt(h * layout.tile_px) },
+        .phase = @intFromFloat(@abs(s.x + s.y) / layout.tile_px),
+    };
+}
+
+/// the Quad bits both passes hand their fragment shader; each pass adds its own
+pub fn quad_of(s: layout.Sprite, w: u32, h: u32) u32 {
+    return layout.put(layout.Quad, "w_tiles", w) |
+        layout.put(layout.Quad, "h_tiles", h) |
+        layout.put(layout.Quad, "flip", layout.get(layout.Cell, "flip", s.cell)) |
+        layout.put(layout.Quad, "sway", layout.get(layout.Cell, "sway", s.cell)) |
+        layout.put(layout.Quad, "flat", layout.get(layout.Size, "flat", s.size)) |
+        layout.put(layout.Quad, "feet_up", layout.get(layout.Size, "feet_up", s.size)) |
+        layout.put(layout.Quad, "menu", layout.get(layout.Size, "menu", s.size));
+}
+
+// an atlas texel holds eight 4 bit palette indices side by side
+fn index_in(atlas: *addrspace(.constant) fetch.Image(u32), x: u32, y: u32) u32 {
+    const t = fetch.texel(u32, atlas, .{ @bitCast(x >> 3), @bitCast(y) })[0];
     return t >> @intCast((x & 7) * 4) & 15;
 }
 
-// FIXME: quad_index repeats sheet_index's fetch and 4 bit unpack for the menu atlas: pick the
-// image, then one unpack
+pub fn sheet_index(x: u32, y: u32) u32 {
+    return index_in(sheet, x, y);
+}
+
 pub fn quad_index(quad: u32, x: u32, y: u32) u32 {
-    if (layout.get(layout.Quad, "menu", quad) == 0) return sheet_index(x, y);
-    const t = fetch.texel(menu, .{ @bitCast(x >> 3), @bitCast(y) })[0];
-    return t >> @intCast((x & 7) * 4) & 15;
+    if (layout.get(layout.Quad, "menu", quad) == 0) return index_in(sheet, x, y);
+    return index_in(menu, x, y);
 }
 
 pub fn gust(wx: f32, wy: f32) f32 {
-    const level: f32 = @floatFromInt(push.pc.flags >> layout.gust_shift & layout.gust_levels);
+    const level: f32 = @floatFromInt(layout.get(layout.Flags, "gust", push.pc.flags));
     return wind.gust(push.pc.time, wx, wy) * (1 + level / layout.gust_levels);
 }
 
 // whole art pixels a row leans now (0 with wind off)
 pub fn lean(g: f32, up: f32, most: i32) i32 {
-    if (push.pc.flags & layout.flag_no_wind != 0) return 0;
+    if (layout.get(layout.Flags, "no_wind", push.pc.flags) != 0) return 0;
     return wind.lean(g, up, most);
 }
 

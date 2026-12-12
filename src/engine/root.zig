@@ -1,8 +1,9 @@
-//! module engine: the renderer, control socket, capture, audio and shared helpers the game imports
+//! module engine: platform, renderer, control socket, capture, audio and the helpers games import
 
 const std = @import("std");
 
 pub const Renderer = @import("Renderer.zig");
+pub const Platform = @import("Platform.zig");
 pub const frame = @import("frame.zig");
 pub const input = @import("input.zig");
 pub const Ctl = @import("Ctl.zig");
@@ -18,6 +19,7 @@ pub const adpcm = @import("adpcm");
 // the wind the grass sways in, for sound to follow it; it stays beside the shaders that also
 // import it (a shader's module root is its own folder)
 pub const wind = @import("Renderer/shaders/wind.zig");
+pub const hash = @import("Renderer/shaders/hash.zig");
 pub const args = @import("args.zig");
 pub const vecmath = @import("vecmath.zig");
 pub const cell = @import("sheet/cell.zig");

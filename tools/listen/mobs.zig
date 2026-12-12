@@ -138,7 +138,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
     var pcm: [engine.Mixer.tick_frames_most * engine.Mixer.channels]i16 = undefined;
     var played: std.EnumSet(sim.recipes.Id) = .empty;
     var tick: u32 = 0;
-    while (tick < move.ticks + sim.Game.ticks_per_second) : (tick += 1) {
+    while (tick < move.ticks + engine.layout.ticks_per_second) : (tick += 1) {
         var heard: std.EnumSet(sim.recipes.Id) = .empty;
         if (tick < move.ticks) {
             for (move.blows) |b| if (b.tick == tick) {

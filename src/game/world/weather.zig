@@ -1,6 +1,7 @@
 //! the weather: a spell per in game day picked from the day number, no rng state
 
 const std = @import("std");
+const engine = @import("engine");
 
 pub const Kind = enum { clear, rain, storm, fog, windy };
 
@@ -34,12 +35,6 @@ const storm_percent = 8;
 const fog_percent = 12;
 const windy_percent = 10;
 
-const hash_seed_mul = 0x9E3779B1;
-const hash_salt_mul = 0x85EBCA77;
-const hash_fold_mul = 0x2C1B3C6D;
-const hash_shift_first = 15;
-const hash_shift_last = 12;
-
 const day_salt = 21;
 const strike_salt = 22;
 const thunder_salt = 23;
@@ -56,14 +51,8 @@ const fog_length_span = 2;
 const spell_length_min = 2;
 const spell_length_span = 4;
 
-fn mix(seed: u32, salt: u32) u32 {
-    var hash = seed *% hash_seed_mul +% salt *% hash_salt_mul;
-    hash = (hash ^ hash >> hash_shift_first) *% hash_fold_mul;
-    return hash ^ hash >> hash_shift_last;
-}
-
 fn spell_of(day: u32) Spell {
-    const hash = mix(day, day_salt);
+    const hash = engine.Rng.mix(day, day_salt);
     const roll = hash % 100;
     const kind: Kind = if (roll < rain_percent)
         .rain
@@ -148,12 +137,12 @@ const thunder_delay_min = 24;
 const thunder_delay_span = 126;
 
 fn strike_in(window: u32) u32 {
-    return mix(window, strike_salt) % (strike_window - strike_margin);
+    return engine.Rng.mix(window, strike_salt) % (strike_window - strike_margin);
 }
 
 // ticks from the flash to its thunder: 0.4 s (overhead) to 2.5 s (far)
 pub fn thunder_delay(window: u32) u32 {
-    return thunder_delay_min + mix(window, thunder_salt) % thunder_delay_span;
+    return thunder_delay_min + engine.Rng.mix(window, thunder_salt) % thunder_delay_span;
 }
 
 pub fn flashing(state: State, tick: u32) bool {

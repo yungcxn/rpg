@@ -5,7 +5,7 @@ const engine = @import("engine");
 const sim = @import("sim");
 const wav = @import("wav.zig");
 
-const read_ticks = sim.Game.ticks_per_second / 2;
+const read_ticks = engine.layout.ticks_per_second / 2;
 const max_pages = 8;
 
 const Demo = struct { name: []const u8, said: []const *const sim.dialogue.Speech };
@@ -96,9 +96,9 @@ fn play(
             if (idle == read_ticks) act = .initOne(.interact);
         } else {
             gap += 1;
-            const wait: u32 = if (next == 0) sim.Game.ticks_per_second else read_ticks;
+            const wait: u32 = if (next == 0) engine.layout.ticks_per_second else read_ticks;
             if (next < said.len and gap >= wait) act = .initOne(.interact);
-            if (next == said.len and gap >= sim.Game.ticks_per_second) break;
+            if (next == said.len and gap >= engine.layout.ticks_per_second) break;
         }
         const page_was: ?u8 = if (g.talk) |t| t.page else null;
         const shown_was = if (g.talk) |t| t.text().len else 0;
@@ -124,7 +124,7 @@ fn play(
         while (it.next()) |s| {
             const fired = &g.sounds;
             const clip = sim.sfx.clip(s);
-            alone.play(clip, fired.gain_of(s), fired.pan_of(s), fired.pitch_of(s));
+            alone.play(clip, fired.of(s).?.gain, fired.of(s).?.pan, fired.of(s).?.pitch);
         }
         const frames = engine.Mixer.tick_frames(g.tick);
         const out = pcm[0 .. frames * engine.Mixer.channels];
@@ -149,7 +149,7 @@ fn json(
     said: []const *const sim.dialogue.Speech,
     pages: *const [max_pages]Page,
 ) !void {
-    try w.print("{{\"tps\":{d},\"pages\":[", .{sim.Game.ticks_per_second});
+    try w.print("{{\"tps\":{d},\"pages\":[", .{engine.layout.ticks_per_second});
     var k: usize = 0;
     for (said) |sp| for (sp.pages) |page| {
         const p = pages[k];

@@ -7,6 +7,8 @@ const Game = @import("../../Game.zig");
 const hits = @import("../fight/hits.zig");
 const Status = @import("../fight/Status.zig");
 
+const arc_salt = 0x300;
+
 const Zaps = @This();
 
 pub const max = 8;
@@ -55,7 +57,7 @@ fn nearest(game: *const Game, i: usize, from: @Vector(2, f32), reach: f32) ?usiz
 /// strike's column
 pub fn arc(game: *Game, from: @Vector(2, f32), to: @Vector(2, f32), bold: bool) void {
     const z = &game.zaps;
-    const seed: u16 = @truncate((game.tick +% z.arcs.next) *% 2654435761);
+    const seed: u16 = @truncate(engine.Rng.hash(game.tick, arc_salt +% @as(u32, z.arcs.next)));
     z.arcs.take().* = .{ .from = from, .to = to, .age = 0, .seed = seed, .bold = bold };
 }
 

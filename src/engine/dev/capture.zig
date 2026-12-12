@@ -5,7 +5,7 @@ const builtin = @import("builtin");
 const engine_frame = @import("../frame.zig");
 const layout = @import("../Renderer/shaders/layout.zig");
 
-pub const version: u32 = 3;
+pub const version: u32 = 4;
 const magic = "rpgf".*;
 
 comptime {
@@ -13,15 +13,11 @@ comptime {
     if (builtin.cpu.arch.endian() != .little) @compileError("capture files are little endian");
 }
 
-// FIXME: Head and Flags restate engine_frame.Frame field by field and frame() and encode() map
-// them by hand: a new Frame field that misses the three places is silently not captured. A
-// comptime check that every engine_frame.Frame field has its Head or Flags twin (slices: a
-// count) catches it
 pub const Head = extern struct {
     magic: [4]u8 = magic,
     version: u32 = version,
-    // wyhash of the sheet, material, map and menu images (engine_frame.Config)
-    assets: [4]u64,
+    // wyhash of each atlas (engine_frame.Atlas)
+    assets: Assets,
     view: [2]f32,
     cam: [2]f32,
     time: u32,
@@ -48,6 +44,15 @@ pub const Flags = packed struct(u8) {
     impact: bool,
     _: u3 = 0,
 };
+
+comptime {
+    // every Frame field is captured: a Head or Flags field of its name, a slice by its count
+    for (@typeInfo(engine_frame.Frame).@"struct".field_names) |name| {
+        const count = name[0 .. name.len - 1] ++ "_count";
+        if (@hasField(Head, name) or @hasField(Flags, name) or @hasField(Head, count)) continue;
+        @compileError("the capture misses Frame." ++ name);
+    }
+}
 
 comptime {
     // no padding: every byte of a file is defined
@@ -89,14 +94,11 @@ pub const Capture = struct {
     }
 };
 
-pub fn assets(
-    sheet: engine_frame.Image,
-    material: engine_frame.Image,
-    map: engine_frame.Image,
-    menu: engine_frame.Image,
-) [4]u64 {
-    var out: [4]u64 = undefined;
-    for (&out, [_]engine_frame.Image{ sheet, material, map, menu }) |*o, img| {
+pub const Assets = [engine_frame.Atlases.len]u64;
+
+pub fn assets(atlases: *const engine_frame.Atlases) Assets {
+    var out: Assets = undefined;
+    for (&out, &atlases.values) |*o, img| {
         var h = std.hash.Wyhash.init(0);
         h.update(std.mem.asBytes(&[2]u32{ img.w, img.h }));
         h.update(std.mem.sliceAsBytes(img.texels));
@@ -105,7 +107,7 @@ pub fn assets(
     return out;
 }
 
-pub fn encode(gpa: std.mem.Allocator, f: engine_frame.Frame, view: [2]f32, hashes: [4]u64) ![]u8 {
+pub fn encode(gpa: std.mem.Allocator, f: engine_frame.Frame, view: [2]f32, hashes: Assets) ![]u8 {
     var head: Head = .{
         .assets = hashes,
         .view = view,
@@ -229,7 +231,7 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
         .impact = true,
     };
     const bytes = try encode(arena, f, .{ 320, 180 }, .{ 1, 2, 3, 4 });
-    try t.expectEqual(@sizeOf(Head) + 2 * 16 + 32, bytes.len);
+    try t.expectEqual(@sizeOf(Head) + 2 * 16 + 20, bytes.len);
     const c = try decode(arena, bytes);
     const g = c.frame();
     try t.expectEqualDeep(f.palette.*, g.palette.*);
@@ -259,13 +261,16 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
     try t.expectEqualStrings(" time sprites(2->2, 1 differ, first #1: y)", w.buffered());
 }
 
-test "the hash covers the menu atlas: another menu image is another capture" {
+test "each atlas has its own hash: another menu image is another capture" {
     const a: [1]u32 = .{1};
     const b: [1]u32 = .{2};
     const img = engine_frame.Image{ .w = 1, .h = 1, .texels = &a };
-    const other = engine_frame.Image{ .w = 1, .h = 1, .texels = &b };
-    const same = assets(img, img, img, img);
-    const changed = assets(img, img, img, other);
-    try std.testing.expectEqual(same[2], changed[2]);
-    try std.testing.expect(same[3] != changed[3]);
+    var atlases: engine_frame.Atlases = .initFill(img);
+    const same = assets(&atlases);
+    atlases.set(.menu, .{ .w = 1, .h = 1, .texels = &b });
+    const changed = assets(&atlases);
+    const map = @backingInt(engine_frame.Atlas.map);
+    const menu = @backingInt(engine_frame.Atlas.menu);
+    try std.testing.expectEqual(same[map], changed[map]);
+    try std.testing.expect(same[menu] != changed[menu]);
 }

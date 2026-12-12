@@ -11,6 +11,8 @@ const Status = @import("../fight/Status.zig");
 const Zaps = @import("Zaps.zig");
 const combat = @import("../../fight/combat.zig");
 
+const echo_salt = 0x200;
+
 const Thunder = @This();
 
 pub const max = 4;
@@ -239,7 +241,7 @@ fn echoes_of(game: *Game, s: Strike) void {
     const n: usize = @intFromFloat(@round(s.charge * echo_most));
     for (0..n) |placed| {
         const e = game.thunder.echoes.take_free() orelse return;
-        const h = std.hash.int(game.tick *% 31 +% @as(u32, @intCast(placed)));
+        const h = engine.Rng.hash(game.tick, echo_salt +% @as(u32, @intCast(placed)));
         const dx = @as(f32, @floatFromInt(h % (2 * echo_stray + 1))) - echo_stray;
         const dy = @as(f32, @floatFromInt((h >> 8) % (echo_stray + 1))) - echo_stray / 2;
         e.* = .{ .at = .{ s.at[0] + dx, s.at[1] + dy }, .left = echo_late[placed] };

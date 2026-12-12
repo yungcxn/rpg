@@ -135,15 +135,15 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
 
 fn log(game: *const sim.Game, w: *std.Io.Writer) !void {
     var it = game.sounds.iterator();
-    while (it.next()) |s| try w.print("{d} {t} gain={d} pitch={d} pan={d}\n", .{
-        game.tick, s, game.sounds.gain_of(s), game.sounds.pitch_of(s), game.sounds.pan_of(s),
+    while (it.next()) |e| try w.print("{d} {t} gain={d} pitch={d} pan={d}\n", .{
+        game.tick, e.sound, e.gain, e.pitch, e.pan,
     });
     for (game.calls.slice()) |c| if (std.mem.eql(u8, sim.ambience.call_name(c.call), "fox"))
         try w.print("{d} fox far={d}\n", .{ game.tick, c.far });
 }
 
 const howl_in = 10;
-const tail = std.fmt.comptimePrint("{d}", .{sim.Game.ticks_per_second});
+const tail = std.fmt.comptimePrint("{d}", .{engine.layout.ticks_per_second});
 
 fn stand(game: *sim.Game, tx: usize, ty: usize) void {
     const x: f32 = @floatFromInt(tx * engine.layout.tile_px);

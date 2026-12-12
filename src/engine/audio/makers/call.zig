@@ -282,8 +282,8 @@ pub const Voice = struct {
             const before = v.phase;
             v.phase +%= @truncate(@as(u64, @intCast(@as(i64, v.inc) + bend)));
             if (n.wave == .noise) {
-                if (v.phase < before) v.step_noise();
-            } else if (n.rasp > 0) v.step_noise();
+                if (v.phase < before) v.lfsr = synth.noise_step(v.lfsr);
+            } else if (n.rasp > 0) v.lfsr = synth.noise_step(v.lfsr);
             const noise: i32 = if (v.lfsr & 1 == 0) one else -one;
             var tone: i32 = switch (n.wave) {
                 .sine => synth.sine[v.phase >> 24],
@@ -307,11 +307,6 @@ pub const Voice = struct {
             v.inc = @intCast(@as(i64, v.inc) + v.step);
             v.left -= 1;
         }
-    }
-
-    fn step_noise(v: *Voice) void {
-        const bit = (v.lfsr ^ (v.lfsr >> 1)) & 1;
-        v.lfsr = (v.lfsr >> 1) | (bit << 14);
     }
 };
 

@@ -7,29 +7,12 @@ const vk_result = @import("vk_result.zig");
 graphics: ?u32 = null,
 present: ?u32 = null,
 
-// FIXME: an allocated ArrayList for a set of at most two ids (graphics, present): return a
-// fixed [2]u32 and a count, so FeatDeviceCreateInfo's alloc chain goes with it
-pub fn alloc_unique_set(
-    self: @This(),
-    alloc: std.mem.Allocator,
-) vk_result.Error!std.ArrayList(u32) {
-    if (!self.complete()) return vk_result.Error.ErrorInitializationFailed;
-
-    var set = std.ArrayList(u32).empty;
-
-    inline for (comptime std.meta.fieldNames(@This())) |name| {
-        const family_id = @field(self, name).?;
-        var should_add = true;
-        for (set.items) |id| {
-            if (id == family_id) {
-                should_add = false;
-                break;
-            }
-        }
-        if (should_add) set.append(alloc, family_id) catch
-            return vk_result.Error.ErrorOutOfHostMemory;
-    }
-    return set;
+/// the distinct ids (graphics and present may share one family)
+pub fn unique(self: @This(), out: *[2]u32) vk_result.Error![]const u32 {
+    const graphics = self.graphics orelse return vk_result.Error.ErrorInitializationFailed;
+    const present = self.present orelse return vk_result.Error.ErrorInitializationFailed;
+    out.* = .{ graphics, present };
+    return out[0 .. @as(usize, 1) + @intFromBool(graphics != present)];
 }
 
 fn find_ids(

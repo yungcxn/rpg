@@ -244,7 +244,7 @@ const Voiced = struct { hash: u64, sound: engine.Meter.Stretch, most: u32 };
 fn voiced(speech: *const sim.dialogue.Speech) Voiced {
     const rate = engine.synth.rate;
     const channels = engine.Mixer.channels;
-    const tps = sim.Game.ticks_per_second;
+    const tps = engine.layout.ticks_per_second;
     const unit = engine.Mixer.pitch_unit;
     var game = sim.Game.init(&sim.overworld.baked);
     game.talk = .{ .speech = speech, .wait = 0 };
@@ -266,8 +266,8 @@ fn voiced(speech: *const sim.dialogue.Speech) Voiced {
         var iterator = game.sounds.as_set().intersectWith(sim.speakers.sounds).iterator();
         while (iterator.next()) |sound| {
             const clip = sim.sfx.clip(sound);
-            const pitch: i32 = game.sounds.pitch_of(sound);
-            mixer.play(clip, game.sounds.gain_of(sound), 0, game.sounds.pitch_of(sound));
+            const pitch: i32 = game.sounds.of(sound).?.pitch;
+            mixer.play(clip, game.sounds.of(sound).?.gain, 0, game.sounds.of(sound).?.pitch);
             var live: u32 = 1;
             for (ends) |end_at| live += @intFromBool(end_at > sample_at);
             most = @max(most, live);

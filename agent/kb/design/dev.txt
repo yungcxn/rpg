@@ -77,7 +77,13 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   and exhaustive), small generalizations (tile grid, band, sight, slots, sound events, cull) and
   splits (particle pool from its kinds, text layout from the font, light keyframes from their
   colours, pad mapping, the main loop scaffold); the particle, text and loop splits run as
-  their own subjobs (q and a, sizes 4, 3 and 2 h).
+  their own subjobs (q and a, sizes 4, 3 and 2 h). Engine pass (q and a 2026-12-12,
+  cx-code-engine, confirmed): Platform.zig owns the glfw window, input poll and clock, the
+  Renderer only draws on its surface; one ranked gpu pick (discrete first) for window and
+  offscreen; lights lose their capture pads (capture version up, captures reblessed, images
+  equal); the light pass is measured at 1440p before any change. Every tick seeded roll is
+  engine.Rng.hash(tick, salt) with its own spaced salt (q and a 2026-12-12: same odds, other
+  dice; the sim goldens' sound lines moved), the u32 hashes in shaders/hash.zig.
 - tests that drive Game.step through its internals stay in src: test_<topic>.zig beside the
   part they drive, names unique game wide; tests/ holds what sim's public api reaches (the user
   2026-12-11, keeps sim's surface small). Positions become @Vector(2, f32) (the user

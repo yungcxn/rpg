@@ -1,7 +1,7 @@
 //! build step: the sprite sheet png and its normal and elevation pngs to gpu texel files
 
 // colors:   4 bit palette indices, 8 pixels per little endian u32 texel
-// material: 16 bits per pixel (normal index | height << 5 | elevation << 7), 2 pixels per
+// material: 16 bits per pixel (layout.Material: normal index, height, elevation), 2 pixels per
 //           u32 texel; normal and height computed from each tile's silhouette, overridden
 //           where normals.png is painted; elevation (art px a terrain pixel stands above its
 //           ground point, plateau tops and cliffs) is the red of elevation.png where opaque
@@ -9,14 +9,15 @@
 // usage: sheet <sheet.png> <normals.png> <elevation.png> <colors.bin> <material.bin>
 // the sheet comes from tools/derive.zig with the blade pack's rows under the drawn ones;
 // normals.png and elevation.png cover the drawn rows alone, the pack's rows are unpainted
-// FIXME: the texel layouts live as magic numbers here (per = 8, per = 2, shifts 5 and 7, the
-// two u32 header) and again in src/game/art/base/sheet.zig, tools/ink.zig and the scene shader
-// (scene_fragment.zig FIXME): one layout file every side imports
+// FIXME: the color texel layout lives as magic numbers here (per = 8, per = 2, the two u32
+// header) and again in src/game/art/base/sheet.zig and tools/ink.zig: one layout every side
+// imports (the material word is layout.Material)
 // FIXME: colors.bin and material.bin carry no layout stamp while every other bake does
 // (blob.zig): a changed bit layout on one side reads garbage instead of failing the build
 const std = @import("std");
 const palette = @import("palette");
 const normals = @import("normals");
+const layout = @import("layout");
 
 const png = @import("png");
 const image = @import("image");
@@ -25,8 +26,6 @@ const art = @import("art");
 pub const Error = error{ ColorNotInPalette, SizeMismatch } || png.Error;
 
 const max_height = 3;
-const height_shift = 5;
-pub const elevation_shift = 7;
 pub const max_elevation = 127;
 
 pub const Texels = struct {
@@ -109,11 +108,17 @@ pub fn pack_material(
             const m: u32 = (if (drawn) painted(paint.at(sx, sy)) else null) orelse tile[y][x];
             const l = if (drawn) lift.at(sx, sy) else &[4]u8{ 0, 0, 0, 0 };
             const e: u32 = if (l[3] == 0) 0 else @min(l[0], max_elevation);
-            const word = m | e << elevation_shift;
+            const word = m | layout.put(layout.Material, "elevation", e);
             texels[sy * (sheet.w / per) + sx / per] |= word << @intCast(sx % per * 16);
         };
     };
     return .{ .w_texels = sheet.w / per, .h = sheet.h, .texels = texels };
+}
+
+// the low byte of a material: normal and height (elevation sits above it)
+fn normal_height(normal: u32, height: u32) u32 {
+    return layout.put(layout.Material, "normal", normal) |
+        layout.put(layout.Material, "height", height);
 }
 
 // a painted override: rgb is a normal map color, alpha 1..255 sets the height 0..3
@@ -126,7 +131,7 @@ fn painted(px: *const [4]u8) ?u8 {
         c.* /= len;
     };
     const height: u8 = @intFromFloat(@round(@as(f32, @floatFromInt(px[3])) / 255 * max_height));
-    return @as(u8, @intCast(normals.nearest(v))) | height << height_shift;
+    return @intCast(normal_height(@intCast(normals.nearest(v)), height));
 }
 
 // silhouette bevel of one tile: height is the distance to the nearest clear pixel of the
@@ -198,7 +203,7 @@ fn tile_material(
             @min(py + 1, art.Grid.tile_px - 1),
         ) - capped.at(&d, px, py -| 1);
         const n = if (h == max_height) normals.flat else normals.index(-gx, -gy, h == 1);
-        out[py][px] = @as(u8, @intCast(n)) | @as(u8, h) << height_shift;
+        out[py][px] = @intCast(normal_height(@intCast(n), h));
     };
 }
 
@@ -239,10 +244,10 @@ test "material: opaque tiles are flat ground, silhouettes bevel" {
     try t.expectEqual(@as(u8, 0), at(m.texels, 5, 5));
     // square edge: height 1, steep, facing left
     const left_edge = at(m.texels, art.Grid.tile_px + 4, 8);
-    try t.expectEqual(@as(u8, 1), left_edge >> height_shift);
-    try t.expectEqual(@as(u8, @intCast(normals.index(-1, 0, true))), left_edge & 31);
+    try t.expectEqual(1, layout.get(layout.Material, "height", left_edge));
+    try t.expectEqual(normals.index(-1, 0, true), layout.get(layout.Material, "normal", left_edge));
     // square middle: height 3 plateau, flat
-    try t.expectEqual(@as(u8, 3 << height_shift), at(m.texels, art.Grid.tile_px + 8, 8));
+    try t.expectEqual(normal_height(0, 3), at(m.texels, art.Grid.tile_px + 8, 8));
     // clear pixels stay 0
     try t.expectEqual(@as(u8, 0), at(m.texels, art.Grid.tile_px + 1, 1));
 
@@ -258,8 +263,8 @@ test "material: opaque tiles are flat ground, silhouettes bevel" {
     );
     defer gpa.free(m2.texels);
     const v = at(m2.texels, art.Grid.tile_px + 8, 8);
-    try t.expectEqual(@as(u8, 3), v >> height_shift & 3);
-    try t.expect(normals.vector(v & 31)[0] > 0.4);
+    try t.expectEqual(3, layout.get(layout.Material, "height", v));
+    try t.expect(normals.vector(layout.get(layout.Material, "normal", v))[0] > 0.4);
 
     // elevation: the red of an opaque elevation pixel, clamped, in the top bits
     var lift: [w * art.Grid.tile_px * 4]u8 = @splat(0);
@@ -273,9 +278,15 @@ test "material: opaque tiles are flat ground, silhouettes bevel" {
             return tx[y * (w / 2) + x / 2] >> @intCast(x % 2 * 16) & 0xffff;
         }
     }.f;
-    try t.expectEqual(@as(u32, 40), word(m3.texels, 5, 3) >> elevation_shift);
-    try t.expectEqual(@as(u32, max_elevation), word(m3.texels, 6, 3) >> elevation_shift);
-    try t.expectEqual(@as(u32, 0), word(m3.texels, 7, 3) >> elevation_shift);
+    try t.expectEqual(
+        @as(u32, 40),
+        layout.get(layout.Material, "elevation", word(m3.texels, 5, 3)),
+    );
+    try t.expectEqual(
+        @as(u32, max_elevation),
+        layout.get(layout.Material, "elevation", word(m3.texels, 6, 3)),
+    );
+    try t.expectEqual(@as(u32, 0), layout.get(layout.Material, "elevation", word(m3.texels, 7, 3)));
 }
 
 test "the pack's rows under the painted maps get the computed bevel and no elevation" {
@@ -290,6 +301,6 @@ test "the pack's rows under the painted maps get the computed bevel and no eleva
     defer gpa.free(m.texels);
     const at = art.Grid.tile_px + 8;
     const word = m.texels[at * (art.Grid.tile_px / 2) + 4] & 0xffff;
-    try t.expectEqual(@as(u32, 0), word >> elevation_shift);
-    try t.expectEqual(@as(u32, 1), word >> height_shift & 3);
+    try t.expectEqual(0, layout.get(layout.Material, "elevation", word));
+    try t.expectEqual(1, layout.get(layout.Material, "height", word));
 }

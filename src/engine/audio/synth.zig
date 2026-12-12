@@ -66,9 +66,12 @@ pub fn samples_of(segments: []const Segment) usize {
 
 // 15 bit noise register, as on the nes: feedback from bits 0 and 1. a mixed seed: from 1 the
 // first 14 steps all read the same, a flat start then a lone flip
-// FIXME: the 15 bit register step (bit 0 ^ bit 1 fed back at 14) is written three times: twice
-// in render below and as call.zig step_noise: one pub fn step(lfsr) beside this seed
 const noise_seed: u16 = 0b110_0101_1011_0001;
+
+pub fn noise_step(lfsr: u16) u16 {
+    const bit = (lfsr ^ (lfsr >> 1)) & 1;
+    return (lfsr >> 1) | (bit << 14);
+}
 
 fn wave_at(w: Wave, phase: f32, duty: f32, noise: f32) f32 {
     return switch (w) {
@@ -123,16 +126,10 @@ pub fn render(segments: []const Segment, out: []i16) void {
             phase = @mod(phase + frequency / rate, 1.0);
             detuned_phase = @mod(detuned_phase + frequency * cents / rate, 1.0);
 
-            if (segment.breath > 0 and segment.wave != .noise) {
-                const bit = (lfsr ^ (lfsr >> 1)) & 1;
-                lfsr = (lfsr >> 1) | (bit << 14);
-            }
+            if (segment.breath > 0 and segment.wave != .noise) lfsr = noise_step(lfsr);
             if (segment.wave == .noise) {
                 noise_clock += frequency / rate;
-                while (noise_clock >= 1) : (noise_clock -= 1) {
-                    const bit = (lfsr ^ (lfsr >> 1)) & 1;
-                    lfsr = (lfsr >> 1) | (bit << 14);
-                }
+                while (noise_clock >= 1) : (noise_clock -= 1) lfsr = noise_step(lfsr);
             }
             const noise: f32 = if (lfsr & 1 == 0) 1.0 else -1.0;
 

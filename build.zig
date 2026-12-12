@@ -86,12 +86,16 @@ pub fn build(b: *std.Build) void {
     const normals = b.createModule(.{
         .root_source_file = b.path("src/engine/Renderer/shaders/normals.zig"),
     });
+    const gpu_layout = b.createModule(.{
+        .root_source_file = b.path("src/engine/Renderer/shaders/layout.zig"),
+    });
     const bake_imports = [_]std.Build.Module.Import{
         .{ .name = "png", .module = png },
         .{ .name = "image", .module = image },
         .{ .name = "art", .module = art },
         .{ .name = "palette", .module = palette },
         .{ .name = "normals", .module = normals },
+        .{ .name = "layout", .module = gpu_layout },
     };
 
     const sheet_tool_mod = b.createModule(.{

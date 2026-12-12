@@ -9,7 +9,7 @@ const ambience_beds = @import("beds.zig");
 
 const Heard = @This();
 
-shots: Shots = .{},
+shots: engine.Sounds(recipes.Id) = .empty,
 beds: ambience_beds.Levels = .initFill(.{}),
 room: engine.Mixer.Room = .{},
 calls: Calls = .{},
@@ -24,18 +24,7 @@ pub fn add_pitched(self: *Heard, s: recipes.Id, gain: u8, pan: i8, pitch: i32) v
     const off: i32 = @as(i32, @intCast(bits % (2 * pitch_jitter + 1))) - pitch_jitter;
     const down = @as(f32, @floatFromInt(bits >> 8 & 255)) / 255 * gain_jitter;
     const g = gain_of(@as(f32, @floatFromInt(gain)) / engine.Mixer.full * (1 - down));
-    self.put(s, g, pan, @intCast(std.math.clamp(pitch + off, -127, 127)));
-}
-
-pub fn put(self: *Heard, s: recipes.Id, gain: u8, pan: i8, pitch: i8) void {
-    const shot: Shot = .{ .sound = s, .gain = gain, .pan = pan, .pitch = pitch };
-    for (self.shots.items[0..self.shots.len]) |*held| if (held.sound == s) {
-        held.* = shot;
-        return;
-    };
-    std.debug.assert(self.shots.len < shots_most);
-    self.shots.items[self.shots.len] = shot;
-    self.shots.len += 1;
+    self.shots.put(s, g, pan, @intCast(std.math.clamp(pitch + off, -127, 127)));
 }
 
 pub fn add_at(self: *Heard, s: recipes.Id, offset: [2]f32, reach: f32) void {
@@ -99,21 +88,3 @@ pub fn falloff(d: f32, reach: f32) u8 {
 pub fn closeness(tiles: u8, reach: f32) f32 {
     return @as(f32, @floatFromInt(falloff(@floatFromInt(tiles), reach))) / engine.Mixer.full;
 }
-
-pub const shots_most = 16;
-
-pub const Shot = struct { sound: recipes.Id, gain: u8, pan: i8, pitch: i8 };
-
-pub const Shots = struct {
-    items: [shots_most]Shot = undefined,
-    len: u8 = 0,
-
-    pub fn slice(self: *const Shots) []const Shot {
-        return self.items[0..self.len];
-    }
-
-    pub fn of(self: *const Shots, s: recipes.Id) ?Shot {
-        for (self.slice()) |shot| if (shot.sound == s) return shot;
-        return null;
-    }
-};

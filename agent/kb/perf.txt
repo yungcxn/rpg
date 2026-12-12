@@ -23,6 +23,10 @@ under 0.1 ms).
 - sun: the shadow map 0.08-0.10 ms against the 64 step march 0.30-0.37; soft shadows (9 taps, 9
   more in penumbras) 0.11-0.48 ms by the plateaus. Cheaper if needed: the light pass per art
   pixel (a 4x4 screen block shares one).
+- light pass at 2560x1440 (2026-12-12, offscreen, night at the lantern, stress 0 32): 0.47 ms
+  plain, 1.0-1.1 with 32 lights, 0.87 with shadows off: the per light march is ~0.55 ms at
+  worst, 6 % of a 60 hz frame at low clocks; a per art pixel march or tiled light culling
+  waits until a scene shows it (night_lights.txt at the lantern, stress 0 32, probes).
 - light pass on luma and rg16 gbuf and shadow map (2026-12-03): light_fx 0.12-0.14 -> 0.09-0.11.
 - gbuf seams: a plain 4+4 bit offset lit an art pixel row as its neighbour (12-16 lone px in 4
   of 14 frames at scale 6 and 8); back bits (the scene pass computes the light pass's cell and

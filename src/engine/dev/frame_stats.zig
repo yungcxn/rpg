@@ -1,6 +1,7 @@
 //! numbers about a rendered frame, so tests can check the look without screenshots
 
 const std = @import("std");
+const layout = @import("../Renderer/shaders/layout.zig");
 
 pub const Stats = struct {
     // % of pixels exactly on a palette color (indices 1..15)
@@ -102,12 +103,9 @@ pub fn compute(
     };
 }
 
-// FIXME: the same weights as shaders/layout.zig luma_of: one luma, the other calls it
 fn luma(bgra: *const [4]u8) f64 {
-    const r: f64 = @floatFromInt(bgra[2]);
-    const g: f64 = @floatFromInt(bgra[1]);
-    const b: f64 = @floatFromInt(bgra[0]);
-    return (0.3 * r + 0.59 * g + 0.11 * b) / 255;
+    const rgb = @as(u32, bgra[2]) << 16 | @as(u32, bgra[1]) << 8 | bgra[0];
+    return layout.luma_of(rgb);
 }
 
 fn mean(sum: f64, n: usize) f32 {

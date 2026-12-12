@@ -1,15 +1,14 @@
 //! the one wind shared by shaders, particles and sound: pure math of tick and spot
 
-// FIXME: the tick rate is declared six times (here, scene_fragment, light_fragment, Game.zig,
-// engine Rng.zig, fight/balance.zig): one engine constant, shader safe (here
-// or layout.zig), every other file imports it
-pub const ticks_per_second = 60.0;
+const layout = @import("layout.zig");
+const hash = @import("hash.zig");
+
 // a lean past this tips a row one art pixel
 const lean_tip = 0.45;
 // the wind changes every this many ticks, so a leaning row holds at least that long
 // (a smooth gust near the tip would otherwise toggle a row tick by tick: flicker)
 pub const wind_ticks = 6;
-const step_s: f32 = @as(f32, wind_ticks) / ticks_per_second;
+const step_s: f32 = @as(f32, wind_ticks) / layout.ticks_per_second;
 
 // gusts roll west at `roll_px_s`, their fronts slanted by `slant` px of x a px of y; a gust
 // covers a band of rows, centered at one of 16 spots in `band_px`, `width` of it
@@ -68,7 +67,7 @@ fn drift(steps: u32, ahead: f32) f32 {
 }
 
 fn knot(n: u32) f32 {
-    return base[0] + (base[1] - base[0]) * unit(hash(n ^ knot_salt), 0, 255);
+    return base[0] + (base[1] - base[0]) * unit(hash.scramble(n ^ knot_salt), 0, 255);
 }
 
 // the strongest gust blowing here: a slot's hash draws whether it holds one, when in the
@@ -78,7 +77,7 @@ fn gusts(steps: u32, ahead: f32, across: f32) f32 {
     var most: f32 = 0;
     inline for (0..slots_back) |b| {
         const back: u32 = b;
-        const h = hash((at.index -% back) ^ gust_salt);
+        const h = hash.scramble((at.index -% back) ^ gust_salt);
         if (h & 63 < occupied) {
             const since = at.into + @as(f32, b) * slot_s - unit(h, 8, 255) * slot_s;
             const up = rise[0] + (rise[1] - rise[0]) * unit(h, 16, 15);
@@ -121,13 +120,6 @@ fn band(across: f32, h: u32) f32 {
 }
 
 // lowbias32 (Wellons): every input bit reaches every output bit
-fn hash(v0: u32) u32 {
-    var v = v0 *% 0x9E3779B1;
-    v = (v ^ v >> 16) *% 0x7FEB352D;
-    v = (v ^ v >> 15) *% 0x846CA68B;
-    return v ^ v >> 16;
-}
-
 // whole art pixels a row leans: `up` is 0 at the base, 1 at the top; `most` px at most
 // (tall trees bend 2 px at the crown in strong gusts)
 pub fn lean(g: f32, up: f32, most: i32) i32 {

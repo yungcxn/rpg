@@ -1,5 +1,6 @@
 //! sums the voices and beds into one stereo stream with a gliding room echo, pure, no allocation
 
+const layout = @import("../Renderer/shaders/layout.zig");
 const std = @import("std");
 const synth = @import("synth");
 const bed = @import("makers/bed.zig");
@@ -16,7 +17,7 @@ const Mixer = @This();
 pub const voices = 16;
 pub const channels = 2;
 // the most frames one fixed tick renders (tick_frames), a buffer's size
-pub const tick_frames_most = synth.rate / Rng.ticks_per_second + 1;
+pub const tick_frames_most = synth.rate / layout.ticks_per_second + 1;
 const lowpass_hz = 7000;
 const lowpass = 1 - @exp(-std.math.tau * lowpass_hz / @as(f32, synth.rate));
 pub const block_frames = 256;
@@ -80,8 +81,8 @@ pub fn set_beds(self: *Mixer, specs: []const Bed) void {
     };
 }
 
-pub fn set_levels(self: *Mixer, levels: []const Level) void {
-    @memcpy(self.bed_level[0..levels.len], levels);
+pub fn set_levels(self: *Mixer, levels: *const [bed.max]Level) void {
+    self.bed_level = levels.*;
 }
 
 // a live call takes a free call voice; with none free it is not heard
@@ -109,14 +110,10 @@ fn start(self: *Mixer, gain: u8, pan: i8, pitch: i8) usize {
             pick = voice;
         }
     }
-    const shares = audio_pan.sides(std.math.clamp(pan, -audio_pan.side, audio_pan.side));
     self.stream[pick] = .{};
     self.pos[pick] = 0;
     self.speed[pick] = @intCast(pitch_unit + @as(i32, pitch));
-    self.gain[pick] = .{
-        @divTrunc(@as(i32, gain) * shares[0], audio_pan.side),
-        @divTrunc(@as(i32, gain) * shares[1], audio_pan.side),
-    };
+    self.gain[pick] = audio_pan.gains(gain, pan);
     return pick;
 }
 
@@ -249,16 +246,16 @@ fn encoded(pcm: []const i16, data: []u8) adpcm.Clip {
 
 // the whole frames fixed tick `tick` (from 1) renders: a second of ticks sums to the rate
 pub fn tick_frames(tick: u64) usize {
-    const end = tick * synth.rate / Rng.ticks_per_second;
-    const begin = (tick - 1) * synth.rate / Rng.ticks_per_second;
+    const end = tick * synth.rate / layout.ticks_per_second;
+    const begin = (tick - 1) * synth.rate / layout.ticks_per_second;
     return @intCast(end - begin);
 }
 
 test "a second of ticks renders exactly a second of sound" {
     var count: usize = 0;
-    for (1..Rng.ticks_per_second + 1) |tick| count += tick_frames(tick);
+    for (1..layout.ticks_per_second + 1) |tick| count += tick_frames(tick);
     try std.testing.expectEqual(@as(usize, synth.rate), count);
-    for (1..Rng.ticks_per_second + 1) |tick| try std.testing.expect(
+    for (1..layout.ticks_per_second + 1) |tick| try std.testing.expect(
         tick_frames(tick) <= tick_frames_most,
     );
 }

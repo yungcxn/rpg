@@ -20,7 +20,7 @@ const Worn = @This();
 
 // how long a fired trigger lies face down before it stands up again (open question:
 // plans/ui.txt says only "until ready"; one number for every trigger until the user picks)
-pub const face_down_ticks = 10 * Game.ticks_per_second;
+pub const face_down_ticks = 10 * engine.layout.ticks_per_second;
 const clang_reach_px = 24;
 const soak_sparks = 10;
 const stagger_sparks = 6;
@@ -149,7 +149,7 @@ pub fn rewinding(game: *Game) bool {
 }
 
 comptime {
-    const per_tick = 1.0 / @as(f32, Game.ticks_per_second);
+    const per_tick = 1.0 / @as(f32, engine.layout.ticks_per_second);
     const freeze: f32 = Rewind.freeze_ticks * per_tick;
     const trace: f32 = Rewind.trace_ticks * per_tick;
     const off = @abs(seconds(.home_freeze) - freeze) + @abs(seconds(.home_rewind) - trace);

@@ -9,17 +9,12 @@ pub const Image = struct {
     texels: []const u32,
 };
 
+// the images the renderer samples, uploaded once; capture hashes them in this order
+pub const Atlas = enum { sheet, material, map, menu };
+pub const Atlases = std.EnumArray(Atlas, Image);
+
 pub const Config = struct {
-    title: [:0]const u8,
-    io: std.Io,
-    sheet: Image,
-    material: Image,
-    map: Image,
-    menu: Image,
-    window: [2]u32 = .{ 1280, 720 },
-    headless: bool = false,
-    offscreen: bool = false,
-    quiet_window: bool = false,
+    atlases: Atlases,
     // each palette index's counterpart under each status tint (Cell.tint): the game's maps
     tints: [layout.tints_max][16]u4 = @splat(std.simd.iota(u4, 16)),
 };
@@ -55,7 +50,6 @@ pub const Fit = struct {
 };
 
 pub const base_view = [2]u32{ 320, 180 };
-pub const max_view = [2]u32{ 420, 240 };
 pub const min_view_h = 160;
 
 pub fn fit(extent: [2]u32) Fit {
@@ -70,10 +64,10 @@ pub fn fit(extent: [2]u32) Fit {
     var rows_max = base_view[1];
     if (width / scale < base_view[0]) {
         scale = @max(width / base_view[0], 1);
-        rows_max = max_view[1];
+        rows_max = layout.max_view[1];
     }
 
-    const view_w = std.math.clamp(width / scale, base_view[0], max_view[0]);
+    const view_w = std.math.clamp(width / scale, base_view[0], layout.max_view[0]);
     const view_h = std.math.clamp(height / scale, min_view_h, rows_max);
     const bar_x = @divFloor(@as(i64, width) - view_w * scale, 2);
     const bar_y = @divFloor(@as(i64, height) - view_h * scale, 2);

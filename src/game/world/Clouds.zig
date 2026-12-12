@@ -257,10 +257,7 @@ fn put(next: *Cells, t: usize, more: Lanes) void {
 
 // lowbias32 (Wellons) of the step and the tile: the rounding draws
 fn hash(beat: u32, t: u32) u32 {
-    var v = (beat *% 0x9E3779B1) ^ (t *% 0x85EBCA77);
-    v = (v ^ v >> 16) *% 0x7FEB352D;
-    v = (v ^ v >> 15) *% 0x846CA68B;
-    return v ^ v >> 16;
+    return engine.hash.lowbias32((beat *% engine.hash.golden) ^ (t *% 0x85EBCA77));
 }
 
 pub fn total(cells: *const Cells) [slots]u32 {

@@ -4,8 +4,7 @@
 // balance
 const std = @import("std");
 const combat = @import("combat.zig");
-
-const ticks_per_second = 60;
+const engine = @import("engine");
 
 pub const Row = struct {
     weapon: combat.Weapon,
@@ -17,7 +16,7 @@ pub const Row = struct {
     chain_area: f32 = 0,
 
     pub fn chain_dps(r: Row) f32 {
-        return r.chain_damage / r.chain_ticks * ticks_per_second;
+        return r.chain_damage / r.chain_ticks * engine.layout.ticks_per_second;
     }
 
     pub fn stamina_per_hp(r: Row) f32 {

@@ -148,7 +148,8 @@ pub const FrameUbo = struct {
     ) vk_result.Error!FrameUbo {
         var props: c.VkPhysicalDeviceProperties = undefined;
         c.vkGetPhysicalDeviceProperties(phys, &props);
-        const slot_bytes = aligned_up(size, @intCast(props.limits.minUniformBufferOffsetAlignment));
+        const alignment: u32 = @intCast(props.limits.minUniformBufferOffsetAlignment);
+        const slot_bytes = std.mem.alignForward(u32, size, alignment);
         const buf = try Buffer.init(
             device,
             phys,
@@ -180,16 +181,3 @@ pub const FrameUbo = struct {
         self.buf.deinit(device);
     }
 };
-
-// FIXME: std.mem.alignForward does this (vulkan's offset alignment is a power of two): use it,
-// the fn and its test go
-fn aligned_up(n: u32, alignment: u32) u32 {
-    const a = @max(alignment, 1);
-    return (n + a - 1) / a * a;
-}
-
-test "frame slots round up to the offset alignment" {
-    try std.testing.expectEqual(@as(u32, 576), aligned_up(528, 64));
-    try std.testing.expectEqual(@as(u32, 512), aligned_up(512, 64));
-    try std.testing.expectEqual(@as(u32, 528), aligned_up(528, 0));
-}

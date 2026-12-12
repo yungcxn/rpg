@@ -10,6 +10,9 @@ const Game = @import("../../Game.zig");
 const engine = @import("engine");
 const game_sound = @import("../sound.zig");
 const player_look = @import("../../player/look.zig");
+
+const wander_salt = 0x500;
+const growl_salt = 0x600;
 const step_pan = 6;
 const foot_b_pitch = 6;
 const turn_gain = 170;
@@ -26,8 +29,8 @@ const pant_every = 18;
 pub const step_wander = 5;
 pub const step_quiet = 6;
 pub const wet_ground = 0.3;
-pub const winded_ticks = 3 * Game.ticks_per_second;
-pub const winded_after = 3 * Game.ticks_per_second;
+pub const winded_ticks = 3 * engine.layout.ticks_per_second;
+pub const winded_after = 3 * engine.layout.ticks_per_second;
 
 pub fn step_sound(self: *Game, foot: u1, scale: u8) void {
     self.stepped_at = self.tick;
@@ -54,7 +57,7 @@ pub fn body_pan(self: *const Game, p: i8) i8 {
 }
 
 pub fn wander(self: *const Game, comptime most: u8) i8 {
-    const v = std.hash.int(self.tick *% 31 +% @as(u32, @intCast(self.sounds.count())));
+    const v = engine.Rng.hash(self.tick, wander_salt +% @as(u32, @intCast(self.sounds.count())));
     return @intCast(@as(i16, @intCast(v % (2 * most + 1))) - most);
 }
 
@@ -89,7 +92,7 @@ pub fn breathe(self: *Game, ran: u16) void {
     const per = self.player.shape().idle_ticks;
     if (t == 0 or t % per != 0) return;
     const out = t / per % 2 == 1;
-    if (!out and std.hash.int(self.tick) % idle_growl_odds == 0) if (k.growl) |g|
+    if (!out and engine.Rng.hash(self.tick, growl_salt) % idle_growl_odds == 0) if (k.growl) |g|
         return game_sound.put(self, g, idle_growl_gain, 0, idle_growl_pitch);
     if (k.breath[@intFromBool(out)]) |b| game_sound.put(self, b, engine.Mixer.full, 0, 0);
 }

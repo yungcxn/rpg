@@ -29,9 +29,7 @@ const leaf_fall_ratio = 6;
 const leaf_bob_rate = 0.08;
 
 fn rain_hash(i: usize, salt: u32) u32 {
-    var v = @as(u32, @intCast(i)) *% 0x9E3779B1 +% salt *% 0x85EBCA77;
-    v = (v ^ v >> 15) *% 0x2C1B3C6D;
-    return v ^ v >> 12;
+    return engine.Rng.mix(@intCast(i), salt);
 }
 
 pub fn drops(out: []engine.layout.Sprite, rain: f32, t: f32, cam: [2]f32, view: [2]f32) usize {

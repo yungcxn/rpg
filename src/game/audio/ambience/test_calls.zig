@@ -12,7 +12,7 @@ const Heard = @import("Heard.zig");
 
 test "birds by day, the night's callers and crickets at night, water only near water" {
     const t = std.testing;
-    const ten = 10 * 60 * engine.Rng.ticks_per_second;
+    const ten = 10 * 60 * engine.layout.ticks_per_second;
     const noon = probe.called(0, ten, .{ .tick = 0, .hour = 12, .at = .{ 0, 0 } });
     try t.expect(probe.total(noon, &probe.day_birds) >= 5);
     try t.expectEqual(@as(u32, 0), probe.total(noon, &probe.night_calls));
@@ -21,7 +21,7 @@ test "birds by day, the night's callers and crickets at night, water only near w
     const dark: ambience.Where = .{ .tick = 0, .hour = 23, .water = .{ 0, 0 }, .at = .{ 0, 0 } };
     const night = probe.called(0, ten, dark);
     try t.expectEqual(@as(u32, 0), probe.total(night, &probe.day_birds));
-    try t.expect(probe.heard(0, 60 * engine.Rng.ticks_per_second, dark).get(.water) >= 10);
+    try t.expect(probe.heard(0, 60 * engine.layout.ticks_per_second, dark).get(.water) >= 10);
     for (beds.crickets) |c| try t.expect(probe.bed_gain(ambience.sounds(dark), c) > 0);
     var day = dark;
     day.hour = 12;
@@ -30,7 +30,7 @@ test "birds by day, the night's callers and crickets at night, water only near w
 
 test "species by place: lark over the field, wren in the forest, reed bird at the pond" {
     const t = std.testing;
-    const ten = 10 * 60 * engine.Rng.ticks_per_second;
+    const ten = 10 * 60 * engine.layout.ticks_per_second;
     const field = probe.called(0, ten, .{ .tick = 0, .hour = 9, .at = .{ 0, 0 } });
     try t.expect(
         field[probe.index_of(&calls.lark)] >= 3 and field[probe.index_of(&calls.yellowhammer)] >= 2,
@@ -58,7 +58,7 @@ test "species by place: lark over the field, wren in the forest, reed bird at th
 
 test "a dawn chorus, a midday lull" {
     const t = std.testing;
-    const ten = 10 * 60 * engine.Rng.ticks_per_second;
+    const ten = 10 * 60 * engine.layout.ticks_per_second;
     const at = struct {
         fn birds(hour: f32) u32 {
             const w = probe.at_hour(hour, probe.near_to(.forest, 3));
@@ -87,7 +87,7 @@ test "callers start at random ticks: gaps short and long (poisson), some answere
     var gaps: u32 = 0;
     var answered: u32 = 0;
     var x = w;
-    for (0..60 * 60 * engine.Rng.ticks_per_second) |i| {
+    for (0..60 * 60 * engine.layout.ticks_per_second) |i| {
         x.tick = @intCast(i);
         for (ambience.sounds(x).calls.slice()) |e| {
             if (e.call != &calls.wren) continue;
@@ -108,7 +108,7 @@ test "callers start at random ticks: gaps short and long (poisson), some answere
 
 test "the night: owl pairs and steps by the forest, a nightjar over the field, a far fox" {
     const t = std.testing;
-    const half_hour = 30 * 60 * engine.Rng.ticks_per_second;
+    const half_hour = 30 * 60 * engine.layout.ticks_per_second;
     const woods = probe.called(0, half_hour, .{
         .tick = 0,
         .hour = 23,
@@ -156,7 +156,7 @@ test "one shots wander a little in pitch and loudness" {
     defer pitches.deinit(t.allocator);
     var gains = std.AutoHashMapUnmanaged(u8, void).empty;
     defer gains.deinit(t.allocator);
-    for (0..5 * 60 * engine.Rng.ticks_per_second) |i| {
+    for (0..5 * 60 * engine.layout.ticks_per_second) |i| {
         const h = ambience.sounds(
             .{ .tick = @intCast(i), .hour = 23, .water = .{ 0, 0 }, .at = .{ 0, 0 } },
         );
@@ -196,7 +196,7 @@ test "cicadas sing in choruses by day, never as a drone, the higurashi at dusk" 
 
 test "cicada calls never overlap each other" {
     var last: ?u32 = null;
-    for (0..20 * 60 * engine.Rng.ticks_per_second) |i| {
+    for (0..20 * 60 * engine.layout.ticks_per_second) |i| {
         const tick: u32 = @intCast(i);
         if (ambience.cicada(tick, 12) == null) continue;
         if (last) |l| try std.testing.expect(tick - l >= ambience.call_gap_ticks);
@@ -220,14 +220,14 @@ test "a cicada call ends before the next one of its chorus starts" {
             most = @max(most, frames);
         }
         try std.testing.expect(
-            most * engine.Rng.ticks_per_second < ambience.call_gap_ticks * engine.synth.rate,
+            most * engine.layout.ticks_per_second < ambience.call_gap_ticks * engine.synth.rate,
         );
     }
 }
 
 test "places: frogs and water louder nearer the pond, woodpecker by day" {
     const t = std.testing;
-    const minutes = 5 * 60 * engine.Rng.ticks_per_second;
+    const minutes = 5 * 60 * engine.layout.ticks_per_second;
     const pond: ambience.Where = .{ .tick = 0, .hour = 22, .water = .{ 16, 0 }, .at = .{ 0, 0 } };
     const frogs = probe.called(0, minutes, pond);
     try t.expect(
@@ -278,7 +278,7 @@ test "sounds from a place come from its side, louder nearer" {
     const t = std.testing;
     var left: ?Heard = null;
     var right: ?Heard = null;
-    for (0..10 * 60 * engine.Rng.ticks_per_second) |i| {
+    for (0..10 * 60 * engine.layout.ticks_per_second) |i| {
         const tick: u32 = @intCast(i);
         const far_left: [2]f32 = .{ -60, 0 };
         const l = ambience.sounds(
@@ -297,7 +297,7 @@ test "sounds from a place come from its side, louder nearer" {
 
 test "a bang near: the day's birds keep quiet, the other sounds go on" {
     const t = std.testing;
-    const ten = 10 * 60 * engine.Rng.ticks_per_second;
+    const ten = 10 * 60 * engine.layout.ticks_per_second;
     const noon: ambience.Where = .{ .tick = 0, .hour = 12, .at = .{ 0, 0 } };
     var scared = noon;
     scared.scared = true;
@@ -309,7 +309,7 @@ test "a bang near: the day's birds keep quiet, the other sounds go on" {
     );
 }
 
-const ten_minutes = 10 * 60 * engine.Rng.ticks_per_second;
+const ten_minutes = 10 * 60 * engine.layout.ticks_per_second;
 
 fn live(s: ambience.RelicSound) *const engine.call.Call {
     return switch (s) {
@@ -433,7 +433,7 @@ fn takes_lufs(s: ambience.RelicSound, tiles: u8, is_live: bool) !f32 {
                 Heard.falloff(@floatFromInt(tiles), ambience.relic_heard),
                 pan,
             );
-            const shot = h.shots.items[0];
+            const shot = h.shots.slice()[0];
             mixer.play(sfx.clip(shot.sound), shot.gain, shot.pan, shot.pitch);
         }
         mixer.mix(out);

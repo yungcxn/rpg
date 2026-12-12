@@ -6,6 +6,7 @@ const layout = @import("layout.zig");
 const anim = @import("anim.zig");
 const sun = @import("sun.zig");
 const push = @import("push.zig");
+const sprite = @import("sprite.zig");
 
 const sprites = @extern(*addrspace(.uniform) layout.Sprites, .{
     .name = "sprites",
@@ -32,20 +33,15 @@ const feet_out = @extern(*addrspace(.output) f32, .{
     .decoration = .{ .location = 4 },
 });
 
-// FIXME: a near copy of scene_vertex.zig: the quad corner from vertex_index, the size in px,
-// the animation phase and the Quad word packed by eight put calls: one shared fn (corner,
-// quad of a sprite) in sprite.zig both vertex shaders call, so a new Quad bit lands in both
 export fn main() callconv(.spirv_vertex) void {
     const s = sprites.items[spv.instance_index - 1];
-    const vid = spv.vertex_index;
-    const cx: f32 = @floatFromInt(@intFromBool(vid == 1 or vid == 4 or vid == 5));
-    const cy: f32 = @floatFromInt(@intFromBool(vid == 2 or vid == 3 or vid == 5));
-    const w = layout.get(layout.Size, "w", s.size);
-    const h = layout.get(layout.Size, "h", s.size);
-    const w_px: f32 = @floatFromInt(w * layout.tile_px);
-    const h_px: f32 = @floatFromInt(h * layout.tile_px);
-    const phase: u32 = @intFromFloat(@abs(s.x + s.y) / layout.tile_px);
-    const uv: @Vector(2, f32) = .{ cx * w_px, cy * h_px };
+    const at_corner = sprite.corner(spv.vertex_index);
+    const cx = at_corner[0];
+    const cy = at_corner[1];
+    const shape = sprite.shape(s);
+    const w_px = shape.px[0];
+    const h_px = shape.px[1];
+    const uv = at_corner * shape.px;
 
     const up = layout.get_signed(layout.Size, "feet_up", s.size);
     const right = layout.get_signed(layout.Size, "feet_x", s.size);
@@ -91,13 +87,10 @@ export fn main() callconv(.spirv_vertex) void {
     uv_out.* = if (block) block_uv else uv;
     origin_out.* = .{ s.x, s.y };
     feet_out.* = feet[1];
-    org_out.* = if (block) s.cell else anim.origin(s.cell, w, h, push.pc.time, phase);
-    quad_out.* = layout.put(layout.Quad, "w_tiles", w) |
-        layout.put(layout.Quad, "h_tiles", h) |
-        layout.put(layout.Quad, "flip", layout.get(layout.Cell, "flip", s.cell)) |
-        layout.put(layout.Quad, "sway", layout.get(layout.Cell, "sway", s.cell)) |
-        layout.put(layout.Quad, "flat", layout.get(layout.Size, "flat", s.size)) |
-        layout.put(layout.Quad, "feet_up", layout.get(layout.Size, "feet_up", s.size)) |
-        layout.put(layout.Quad, "menu", layout.get(layout.Size, "menu", s.size)) |
+    org_out.* = if (block)
+        s.cell
+    else
+        anim.origin(s.cell, shape.w, shape.h, push.pc.time, shape.phase);
+    quad_out.* = sprite.quad_of(s, shape.w, shape.h) |
         layout.put(layout.Quad, "block", @intFromBool(block));
 }

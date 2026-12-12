@@ -84,7 +84,6 @@ const ambience_beds = @import("audio/ambience/beds.zig");
 const player_look = @import("player/look.zig");
 const build_options = @import("build_options");
 
-pub const ticks_per_second = 60;
 const last_heart = 2;
 pub const hurt_ticks = 60;
 const hurt_knock_speed = 3.0;
@@ -319,9 +318,7 @@ pub fn tile_under_feet(self: *const Game) usize {
 pub fn hear(self: *const Game, sink: anytype) void {
     const sound = &self.sounds;
     var it = sound.iterator();
-    while (it.next()) |s| {
-        sink.play(sfx.clip(s), sound.gain_of(s), sound.pan_of(s), sound.pitch_of(s));
-    }
+    while (it.next()) |e| sink.play(sfx.clip(e.sound), e.gain, e.pan, e.pitch);
     sink.set_levels(&self.beds.values);
     sink.set_room(self.room);
     for (self.calls.slice()) |c| sink.play_call(c);
@@ -396,9 +393,7 @@ fn hands(self: *Game, actions: controls.Actions) Player.Input {
     if (self.talk) |*t| {
         in = .{};
         if (t.step()) |i| if (speakers.blip(t.speech.speaker, t.full_text(), i)) |b| {
-            self.sounds.insert(b.sound);
-            self.sounds.set_gain(b.sound, b.gain);
-            self.sounds.set_pitch(b.sound, b.pitch);
+            self.sounds.put(b.sound, b.gain, 0, b.pitch);
         };
         if (interact) {
             const page = t.page;

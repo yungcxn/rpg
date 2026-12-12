@@ -1,16 +1,8 @@
-//! one graphics pipeline built from spirv shader modules
+//! one graphics pipeline built from spirv shader modules, drawing into one attachment
 
 const c = @import("c_vk_glfw");
 const vk_result = @import("vk_result.zig");
-const layout = @import("shaders/layout.zig");
-const Command = @import("Command.zig");
 
-// FIXME: each of the three pipelines makes its own pipeline layout from the same set layout and
-// push range, so Command.Pass carries a layout per pass: one shared layout made once; and the
-// formats slice and max_attachments serve a multi attachment case no pass has: one format
-pub const max_attachments = 1;
-
-pipeline_layout: c.VkPipelineLayout,
 pipeline: c.VkPipeline,
 device: c.VkDevice,
 
@@ -19,8 +11,8 @@ pub const Blend = enum { none, premultiplied, max };
 // `blend`: plain writes, premultiplied alpha over the attachments, or the larger value
 pub fn init(
     device: c.VkDevice,
-    formats: []const c.VkFormat,
-    set_layout: c.VkDescriptorSetLayout,
+    format: c.VkFormat,
+    pipeline_layout: c.VkPipelineLayout,
     vert_spv: []const u8,
     frag_spv: []const u8,
     blend: Blend,
@@ -115,38 +107,18 @@ pub fn init(
         .alphaBlendOp = if (blend == .max) c.VK_BLEND_OP_MAX else c.VK_BLEND_OP_ADD,
     };
 
-    const blend_attachments: [max_attachments]c.VkPipelineColorBlendAttachmentState =
-        @splat(color_blend_attachment);
     const color_blending = c.VkPipelineColorBlendStateCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO,
         .logicOpEnable = c.VK_FALSE,
         .logicOp = c.VK_LOGIC_OP_COPY,
-        .attachmentCount = @intCast(formats.len),
-        .pAttachments = &blend_attachments,
+        .attachmentCount = 1,
+        .pAttachments = &color_blend_attachment,
     };
-
-    const push_range = c.VkPushConstantRange{
-        .stageFlags = c.VK_SHADER_STAGE_VERTEX_BIT | c.VK_SHADER_STAGE_FRAGMENT_BIT,
-        .offset = 0,
-        .size = @sizeOf(layout.Push),
-    };
-    const pipeline_layout_ci = c.VkPipelineLayoutCreateInfo{
-        .sType = c.VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
-        .setLayoutCount = 1,
-        .pSetLayouts = &set_layout,
-        .pushConstantRangeCount = 1,
-        .pPushConstantRanges = &push_range,
-    };
-    var pipeline_layout: c.VkPipelineLayout = null;
-    try vk_result.require_success(
-        c.vkCreatePipelineLayout(device, &pipeline_layout_ci, null, &pipeline_layout),
-    );
-    errdefer c.vkDestroyPipelineLayout(device, pipeline_layout, null);
 
     const pipeline_render_ci = c.VkPipelineRenderingCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO,
-        .colorAttachmentCount = @intCast(formats.len),
-        .pColorAttachmentFormats = formats.ptr,
+        .colorAttachmentCount = 1,
+        .pColorAttachmentFormats = &format,
     };
 
     const pipeline_info = c.VkGraphicsPipelineCreateInfo{
@@ -174,20 +146,11 @@ pub fn init(
         c.vkCreateGraphicsPipelines(device, null, 1, &pipeline_info, null, &graphics_pipeline),
     );
 
-    return @This(){
-        .pipeline_layout = pipeline_layout,
-        .pipeline = graphics_pipeline,
-        .device = device,
-    };
-}
-
-pub fn pass(self: @This()) Command.Pass {
-    return .{ .pipeline = self.pipeline, .layout = self.pipeline_layout };
+    return @This(){ .pipeline = graphics_pipeline, .device = device };
 }
 
 pub fn deinit(self: @This()) void {
     c.vkDestroyPipeline(self.device, self.pipeline, null);
-    c.vkDestroyPipelineLayout(self.device, self.pipeline_layout, null);
 }
 
 fn create_shader_mod(

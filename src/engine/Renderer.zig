@@ -1,14 +1,15 @@
-//! the vulkan renderer: window, device, swap chain and the draw of one frame
+//! the vulkan renderer: device, swap chain and the draw of one frame on the platform's window
 
 const c = @import("c_vk_glfw");
 const std = @import("std");
 const engine_frame = @import("frame.zig");
-const input = @import("input.zig");
+const Platform = @import("Platform.zig");
 const alloc = std.heap.page_allocator;
 const vk_result = @import("Renderer/vk_result.zig");
 const Base = @import("Renderer/Base.zig");
 const Queue = @import("Renderer/Queue.zig");
-const swap_chain = @import("Renderer/swap_chain.zig");
+const SwapChain = @import("Renderer/SwapChain.zig");
+const Offscreen = @import("Renderer/Offscreen.zig");
 const Pipeline = @import("Renderer/Pipeline.zig");
 const Sync = @import("Renderer/Sync.zig");
 const Command = @import("Renderer/Command.zig");
@@ -35,7 +36,7 @@ const shadow_frag align(@alignOf(u32)) = @embedFile("shadow_fragment_shader").*;
 
 base: Base,
 queue: Queue,
-swap_chain_data: swap_chain.Data,
+output: union(enum) { chain: SwapChain, offscreen: Offscreen },
 shadow_pipeline: Pipeline,
 scene_pipeline: Pipeline,
 light_pipeline: Pipeline,
@@ -50,62 +51,48 @@ ms_per_timestamp_tick: f32,
 gpu_ms: f32 = 0,
 probe: Probe = .{},
 tints: [layout.tints_max][16]u4,
-io: std.Io,
 
-comptime {
-    if (!std.meta.eql(engine_frame.max_view, layout.max_view)) @compileError(
-        "shadow map not the view",
-    );
-}
-
-pub fn init(config: engine_frame.Config) vk_result.Error!@This() {
-    const base = try Base.init(
-        alloc,
-        config.title,
-        config.window,
-        Base.Mode.choose(config.headless, config.offscreen),
-        config.quiet_window,
-    );
+pub fn init(config: engine_frame.Config, platform: *const Platform) vk_result.Error!@This() {
+    const base = try Base.init(alloc, platform, platform.title);
     const queue = try Queue.init(&base);
 
-    const swap_chain_data = if (base.mode == .offscreen)
-        try swap_chain.Data.init_offscreen(alloc, &base, config.window, Command.max_flightframes)
+    const output: @FieldType(@This(), "output") = if (platform.mode == .offscreen)
+        .{ .offscreen = try Offscreen.init(alloc, &base, Command.max_flightframes) }
     else
-        try swap_chain.Data.init(alloc, &base);
+        .{ .chain = try SwapChain.init(alloc, &base) };
+    const out_images = switch (output) {
+        inline else => |o| o.images,
+    };
 
     const command = try Command.init(base.device, base.family_ids);
     const resources = try Resources.init(
         &base,
         queue.graphics,
         command,
-        config.sheet,
-        config.material,
-        config.map,
-        config.menu,
-        swap_chain_data.extent,
+        &config.atlases,
+        out_images.extent,
     );
 
     const shadow_pipeline = try Pipeline.init(
         base.device,
-        &.{Resources.shadow_format},
-        resources.set_layout,
+        Resources.shadow_format,
+        resources.pipeline_layout,
         &shadow_vert,
         &shadow_frag,
         .max,
     );
-    const scene_formats = [_]c.VkFormat{Resources.gbuf_format};
     const scene_pipeline = try Pipeline.init(
         base.device,
-        &scene_formats,
-        resources.set_layout,
+        Resources.gbuf_format,
+        resources.pipeline_layout,
         &scene_vert,
         &scene_frag,
         .premultiplied,
     );
     const light_pipeline = try Pipeline.init(
         base.device,
-        &.{swap_chain_data.img_format},
-        resources.set_layout,
+        out_images.format,
+        resources.pipeline_layout,
         &light_vert,
         &light_frag,
         .none,
@@ -114,7 +101,7 @@ pub fn init(config: engine_frame.Config) vk_result.Error!@This() {
     const sync = try Sync.init(
         alloc,
         base.device,
-        @intCast(swap_chain_data.imgs.len),
+        @intCast(out_images.imgs.len),
     );
     const timestamp_pool = try init_timestamp_pool(base.device, command, queue.graphics);
     var props: c.VkPhysicalDeviceProperties = undefined;
@@ -123,7 +110,7 @@ pub fn init(config: engine_frame.Config) vk_result.Error!@This() {
     return @This(){
         .base = base,
         .queue = queue,
-        .swap_chain_data = swap_chain_data,
+        .output = output,
         .shadow_pipeline = shadow_pipeline,
         .scene_pipeline = scene_pipeline,
         .light_pipeline = light_pipeline,
@@ -133,7 +120,6 @@ pub fn init(config: engine_frame.Config) vk_result.Error!@This() {
         .timestamp_pool = timestamp_pool,
         .ms_per_timestamp_tick = props.limits.timestampPeriod / ns_per_ms,
         .tints = config.tints,
-        .io = config.io,
     };
 }
 
@@ -148,7 +134,9 @@ pub fn deinit(self: *@This()) vk_result.Error!void {
     self.scene_pipeline.deinit();
     self.shadow_pipeline.deinit();
     self.resources.deinit();
-    self.swap_chain_data.destroy(alloc);
+    switch (self.output) {
+        inline else => |*o| o.deinit(alloc, self.base.device),
+    }
     self.base.deinit();
 }
 
@@ -210,14 +198,14 @@ pub fn gpu_frame_ms(self: *const @This()) f32 {
     return self.gpu_ms;
 }
 
-pub fn poll(self: *@This()) bool {
-    if (self.base.window == null) return false;
-    c.glfwPollEvents();
-    return c.glfwWindowShouldClose(self.base.window) != 0;
+fn images(self: *const @This()) *const SwapChain.Images {
+    return switch (self.output) {
+        inline else => |*o| &o.images,
+    };
 }
 
 fn extent(self: *const @This()) [2]u32 {
-    const swap_extent = self.swap_chain_data.extent;
+    const swap_extent = self.images().extent;
     return .{ swap_extent.width, swap_extent.height };
 }
 
@@ -227,76 +215,6 @@ fn fit(self: *const @This()) engine_frame.Fit {
 
 pub fn view(self: *const @This()) [2]f32 {
     return self.fit().view;
-}
-
-const key_codes = blk: {
-    var codes = std.enums.EnumArray(input.Key, c_int).initUndefined();
-    for (std.enums.values(input.Key)) |key| {
-        const name = @tagName(key);
-        var upper: [name.len]u8 = undefined;
-        for (&upper, name) |*out, char| out.* = std.ascii.toUpper(char);
-        codes.set(key, @field(c, "GLFW_KEY_" ++ upper));
-    }
-    break :blk codes;
-};
-
-pub fn key_down(self: *const @This(), key: input.Key) bool {
-    if (self.base.window == null) return false;
-    return c.glfwGetKey(self.base.window, key_codes.get(key)) == c.GLFW_PRESS;
-}
-
-const pad_buttons = std.enums.EnumArray(input.PadButton, c_int).init(.{
-    .cross = c.GLFW_GAMEPAD_BUTTON_CROSS,
-    .circle = c.GLFW_GAMEPAD_BUTTON_CIRCLE,
-    .square = c.GLFW_GAMEPAD_BUTTON_SQUARE,
-    .triangle = c.GLFW_GAMEPAD_BUTTON_TRIANGLE,
-    .l1 = c.GLFW_GAMEPAD_BUTTON_LEFT_BUMPER,
-    .r1 = c.GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER,
-    .share = c.GLFW_GAMEPAD_BUTTON_BACK,
-    .options = c.GLFW_GAMEPAD_BUTTON_START,
-    .ps = c.GLFW_GAMEPAD_BUTTON_GUIDE,
-    .l3 = c.GLFW_GAMEPAD_BUTTON_LEFT_THUMB,
-    .r3 = c.GLFW_GAMEPAD_BUTTON_RIGHT_THUMB,
-    .dpad_up = c.GLFW_GAMEPAD_BUTTON_DPAD_UP,
-    .dpad_right = c.GLFW_GAMEPAD_BUTTON_DPAD_RIGHT,
-    .dpad_down = c.GLFW_GAMEPAD_BUTTON_DPAD_DOWN,
-    .dpad_left = c.GLFW_GAMEPAD_BUTTON_DPAD_LEFT,
-});
-const pad_axes = std.enums.EnumArray(input.PadAxis, c_int).init(.{
-    .lx = c.GLFW_GAMEPAD_AXIS_LEFT_X,
-    .ly = c.GLFW_GAMEPAD_AXIS_LEFT_Y,
-    .rx = c.GLFW_GAMEPAD_AXIS_RIGHT_X,
-    .ry = c.GLFW_GAMEPAD_AXIS_RIGHT_Y,
-    .l2 = c.GLFW_GAMEPAD_AXIS_LEFT_TRIGGER,
-    .r2 = c.GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER,
-});
-
-pub fn pad(self: *const @This()) ?input.Pad {
-    if (self.base.window == null) return null;
-    var st: c.GLFWgamepadstate = undefined;
-    for (c.GLFW_JOYSTICK_1..c.GLFW_JOYSTICK_LAST + 1) |jid| {
-        if (c.glfwGetGamepadState(@intCast(jid), &st) != c.GLFW_TRUE) continue;
-        var p: input.Pad = .{};
-        for (std.enums.values(input.PadButton)) |b| {
-            p.buttons.setPresent(b, st.buttons[@intCast(pad_buttons.get(b))] == c.GLFW_PRESS);
-        }
-        for (std.enums.values(input.PadAxis)) |a| {
-            const v = st.axes[@intCast(pad_axes.get(a))];
-            p.axes.set(a, if (a == .l2 or a == .r2) (v + 1) / 2 else v);
-        }
-        return p;
-    }
-    return null;
-}
-
-pub fn windowless(self: *const @This()) bool {
-    return self.base.window == null;
-}
-
-pub fn seconds(self: *const @This()) f64 {
-    if (self.base.window != null) return c.glfwGetTime();
-    const ns = std.Io.Clock.awake.now(self.io).nanoseconds;
-    return @as(f64, @floatFromInt(ns)) / std.time.ns_per_s;
 }
 
 fn rgb_word(rgb: [3]f32) u32 {
@@ -323,14 +241,14 @@ fn draw_frame(
     try self.sync.draw_fence_wait(frame_idx);
     perf.waited_since(fence_from);
 
-    const offscreen = self.base.mode == .offscreen;
+    const offscreen = self.output == .offscreen;
     var img_idx: u32 = 0;
     const acquire_from = perf.now();
     if (offscreen) {
         img_idx = frame_idx;
     } else if (vk_result.check(c.vkAcquireNextImageKHR(
         self.sync.device,
-        self.swap_chain_data.swap_chain,
+        self.output.chain.handle,
         std.math.maxInt(u64),
         self.sync.present_complete_sems[frame_idx],
         null,
@@ -362,13 +280,14 @@ fn draw_frame(
 
     try self.command.record_command_buffer(
         frame_idx,
-        self.swap_chain_data.imgs[img_idx],
-        self.swap_chain_data.img_views[img_idx],
-        self.swap_chain_data.extent,
+        self.images().imgs[img_idx],
+        self.images().views[img_idx],
+        self.images().extent,
         .{
-            .shadow = self.shadow_pipeline.pass(),
-            .scene = self.scene_pipeline.pass(),
-            .light = self.light_pipeline.pass(),
+            .shadow = self.shadow_pipeline.pipeline,
+            .scene = self.scene_pipeline.pipeline,
+            .light = self.light_pipeline.pipeline,
+            .pipeline_layout = resources.pipeline_layout,
             .set = resources.set,
             .ubo_offsets = .{ sprite_slot[0], light_slot[0] },
             .instances = 1 + sprite_slot[1],
@@ -379,7 +298,7 @@ fn draw_frame(
             .query_first = frame_idx * timestamps_per_frame,
             .readback = readback,
             .present = !offscreen,
-            .targets = resources.targets,
+            .gbuf = resources.gbuf,
             .shadow_img = resources.shadow_map.img,
             .shadow_view = resources.shadow_map.view,
         },
@@ -409,7 +328,7 @@ fn draw_frame(
         .waitSemaphoreCount = 1,
         .pWaitSemaphores = &self.sync.render_finished_sems[img_idx],
         .swapchainCount = 1,
-        .pSwapchains = &self.swap_chain_data.swap_chain,
+        .pSwapchains = &self.output.chain.handle,
         .pImageIndices = &img_idx,
     };
 
@@ -442,32 +361,31 @@ fn draw_frame(
 }
 
 fn recreate_swap_chain(self: *@This()) vk_result.Error!void {
-    try self.swap_chain_data.reinit(alloc, self.base.window);
-    try self.sync.reinit(alloc, @intCast(self.swap_chain_data.imgs.len));
-    try self.resources.resize_targets(self.swap_chain_data.extent);
+    try self.output.chain.reinit(alloc, &self.base);
+    try self.sync.reinit(alloc, @intCast(self.images().imgs.len));
+    try self.resources.resize_gbuf(self.images().extent);
 }
 
 fn pace_offscreen(self: *@This()) void {
-    const now = self.seconds();
+    const now = self.base.platform.seconds();
     if (now < self.next_frame_s) {
         const wait_ns: u64 = @intFromFloat((self.next_frame_s - now) * std.time.ns_per_s);
         const from = perf.now();
-        self.io.sleep(.fromNanoseconds(wait_ns), .awake) catch {};
+        self.base.platform.io.sleep(.fromNanoseconds(wait_ns), .awake) catch {};
         perf.waited_since(from);
     }
     self.next_frame_s = @max(self.next_frame_s + offscreen_frame_s, now);
 }
 
-// FIXME: self.fit() is computed twice
 pub fn render(self: *@This(), frame: engine_frame.Frame) vk_result.Error!void {
-    defer if (self.base.mode == .offscreen) self.pace_offscreen();
-    const framebuffer = Base.framebuffer_size(self.base.window);
+    defer if (self.output == .offscreen) self.pace_offscreen();
+    const framebuffer = self.base.platform.framebuffer_size();
     const swap_extent = self.extent();
     if (framebuffer[0] != swap_extent[0] or framebuffer[1] != swap_extent[1]) self.resized = true;
 
     self.read_queries();
     const fit_now = self.fit();
-    const probing = self.probe.wanted and self.swap_chain_data.readable;
+    const probing = self.probe.wanted and self.images().readable;
     const readback: ?c.VkBuffer = if (probing)
         try self.probe.target(
             self.base.device,
@@ -491,15 +409,17 @@ pub fn render(self: *@This(), frame: engine_frame.Frame) vk_result.Error!void {
         .sun = layout.luma_of(rgb_word(frame.sun)),
         .sun_shadow = frame.sun_shadow,
         .light_count = 0,
-        .flags = @as(u32, frame.glow) << layout.glow_mask_shift |
-            @as(u32, frame.clear_color) << layout.clear_shift |
-            level(frame.fog, layout.fog_levels) << layout.fog_shift |
-            level(frame.gust - 1, layout.gust_levels) << layout.gust_shift |
-            (if (frame.shadows) 0 else layout.flag_no_shadows) |
-            (if (frame.normals) 0 else layout.flag_no_normals) |
-            (if (frame.clouds) 0 else layout.flag_no_clouds) |
-            (if (frame.wind) 0 else layout.flag_no_wind) |
-            (if (frame.impact) layout.flag_impact else 0),
+        .flags = @bitCast(layout.Flags{
+            .impact = frame.impact,
+            .no_shadows = !frame.shadows,
+            .no_normals = !frame.normals,
+            .no_clouds = !frame.clouds,
+            .no_wind = !frame.wind,
+            .gust = @intCast(level(frame.gust - 1, layout.gust_levels)),
+            .clear = frame.clear_color,
+            .fog = @intCast(level(frame.fog, layout.fog_levels)),
+            .glow = frame.glow,
+        }),
         .viewport_x = fit_now.viewport[0],
         .viewport_y = fit_now.viewport[1],
     };
@@ -526,7 +446,7 @@ pub fn render(self: *@This(), frame: engine_frame.Frame) vk_result.Error!void {
             swap_extent,
             frame.palette,
             frame.cam,
-            self.fit().scale,
+            fit_now.scale,
         );
 }
 
