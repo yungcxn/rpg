@@ -4,7 +4,7 @@ const std = @import("std");
 const engine = @import("engine");
 const palette = @import("palette");
 const lighting = @import("../world/lighting.zig");
-const weather_light = @import("../world/weather.zig");
+const world_weather = @import("../world/weather.zig");
 const overworld = @import("../world/overworld.zig");
 const Game = @import("../Game.zig");
 const controls = @import("../input/controls.zig");
@@ -17,7 +17,7 @@ const thunder = @import("fight/thunder.zig");
 const Sorted = @import("Sorted.zig");
 const weather = @import("world/weather.zig");
 const kite = @import("mobs/kite.zig");
-const mob = @import("mobs.zig");
+const mobs = @import("mobs.zig");
 const fatigue = @import("fight/fatigue.zig");
 const status = @import("fight/status.zig");
 const lettering = @import("ui/lettering.zig");
@@ -25,13 +25,13 @@ const hud = @import("ui/hud.zig");
 const windows = @import("ui/windows.zig");
 const skilltree_menu = @import("ui/skilltree_menu.zig");
 const binder = @import("ui/binder.zig");
-const player_sprites = @import("player.zig");
+const player = @import("player.zig");
 const night = @import("world/night.zig");
 const lights = @import("world/lights.zig");
 const clouds = @import("world/clouds.zig");
 const effects = @import("fight/effects.zig");
-const hedge_view = @import("fight/hedge.zig");
-const boulderhead_view = @import("fight/boulderhead.zig");
+const hedge = @import("fight/hedge.zig");
+const boulderhead = @import("fight/boulderhead.zig");
 const things = @import("world/things.zig");
 const princess = @import("world/princess.zig");
 
@@ -66,14 +66,14 @@ pub fn sprites(
     if (game.open(.skilltree)) return out[0..skilltree_menu.draw(out, game, view)];
     if (game.open(.cards)) return out[0..binder.draw(out, game, view)];
     var sorted: Sorted = .{};
-    const wade = player_sprites.add(&sorted, game, look);
+    const wade = player.add(&sorted, game, look);
     effects.add_shots(&sorted, game);
     effects.add_nova(&sorted, game);
-    player_sprites.add_ripple(&sorted, game, look);
+    player.add_ripple(&sorted, game, look);
     things.add_objects(&sorted, game, cam, view);
-    hedge_view.add_hedges(&sorted, game, cam, view);
-    boulderhead_view.add_spikes(&sorted, game, cam, view);
-    boulderhead_view.add_roll(&sorted, game, cam, view);
+    hedge.add_hedges(&sorted, game, cam, view);
+    boulderhead.add_spikes(&sorted, game, cam, view);
+    boulderhead.add_roll(&sorted, game, cam, view);
     zaps.add(&sorted, game);
     thunder.add(&sorted, game);
     effects.add_fire_circle(&sorted, game);
@@ -141,15 +141,15 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
                 sorted.add_keyed(status.tinted(game, i, h), key + Sorted.key_bias.tripod_head);
             }
             if (drawn.lens) |l| sorted.add_keyed(l, key + Sorted.key_bias.tripod_lens);
-            mob.poise_bar(sorted, &game.mobs, i, key);
+            mobs.poise_bar(sorted, &game.mobs, i, key);
             fatigue.add(sorted, &game.mobs, i, key, game.tick);
             status.add(sorted, game, i, key);
             continue;
         }
-        const sp = status.tinted(game, i, mob.sprite(game, i));
+        const sp = status.tinted(game, i, mobs.sprite(game, i));
         if (!engine.cull.casts_in(sp, cam, view)) continue;
         sorted.add_keyed(sp, engine.cull.feet(sp));
-        mob.poise_bar(sorted, &game.mobs, i, engine.cull.feet(sp));
+        mobs.poise_bar(sorted, &game.mobs, i, engine.cull.feet(sp));
         fatigue.add(sorted, &game.mobs, i, engine.cull.feet(sp), game.tick);
         status.add(sorted, game, i, engine.cull.feet(sp));
         if (game.mobs.kind[i] == .kite) kite.add_flight(sorted, game, i);
@@ -345,7 +345,7 @@ test {
     _ = clouds;
     _ = skilltree_menu;
     _ = binder;
-    _ = mob;
+    _ = mobs;
     _ = fatigue;
     _ = @import("player/vampire.zig");
     _ = @import("fight/wellchain.zig");
@@ -370,7 +370,7 @@ pub fn frame(
 ) engine.frame.Frame {
     const wx = game.weather();
     const day = .{ lighting.ambient(game.hour()), lighting.sun(game.hour()) };
-    const lit = weather_light.light(wx, game.tick, day[0], day[1]);
+    const lit = world_weather.light(wx, game.tick, day[0], day[1]);
     return .{
         .cam = cam,
         .time = game.tick,

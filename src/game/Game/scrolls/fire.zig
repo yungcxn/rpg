@@ -6,7 +6,7 @@
 const std = @import("std");
 const Game = @import("../../Game.zig");
 const Player = @import("../../Player.zig");
-const Hits = @import("../fight/Hits.zig");
+const hits = @import("../fight/hits.zig");
 const Shots = @import("../fight/Shots.zig");
 const Status = @import("../fight/Status.zig");
 const combat = @import("../../fight/combat.zig");
@@ -74,11 +74,11 @@ pub fn blast(game: *Game, ground: @Vector(2, f32), damage: u8) void {
     game.parts.burst(.ember, ground, 2, bomb_embers, 1.2, 1.2);
     game.parts.burst(.spark, ground, 2, 12, 2.0, 1.6);
     game.parts.burst(.clod, ground, 1, 8, 1.6, 1.4);
-    Clouds.puff(game, .smoke, ground, Clouds.arc_smoke * 3);
+    clouds.puff(game, .smoke, ground, clouds.arc_smoke * 3);
     game_sound.play_at(game, .inferno_blast, ground[0]);
     game.shake = @max(game.shake, Game.leap_shake_charged + 3);
-    game.impact = Hits.impact_ticks;
-    ignite_all(game, Hits.burst_at(game, ground, bomb_radius, damage, poise), bomb_stacks);
+    game.impact = hits.impact_ticks;
+    ignite_all(game, hits.burst_at(game, ground, bomb_radius, damage, poise), bomb_stacks);
 }
 
 fn ignite_all(game: *Game, standing: Mobs.Set, stacks: u3) void {
@@ -153,7 +153,7 @@ pub fn step(game: *Game, _: ?[4]f32) void {
         if (!game.mobs.alive(i) or game.tick < c.caught[i]) continue;
         if (!in_ring(mid, game.mobs.feet(i))) continue;
         c.caught[i] = game.tick + circle_again;
-        _ = Hits.hit_mob(game, i, s.damage, s.poise, mid, .clank);
+        _ = hits.hit_mob(game, i, s.damage, s.poise, mid, .clank);
         ignite(game, i, 1);
     }
 }
@@ -199,16 +199,16 @@ fn trail(game: *Game) void {
 
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
-const util = @import("../test_util.zig");
+const test_util = @import("../test_util.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
-const Clouds = @import("../world/Clouds.zig");
+const clouds = @import("../world/clouds.zig");
 const game_sound = @import("../sound.zig");
 
 // the fire scroll in hand, a mob `dx` px to the right, mana full
 fn scroll_at(dx: f32, kind: mob_types.Kind) Game {
     var g = Game.init_plain(&overworld.baked);
     g.mobs = .init(g.overworld.mob_homes[0..1], &.{kind});
-    _ = util.mob_target(&g, dx);
+    _ = test_util.mob_target(&g, dx);
     g.mobs.hp[0] = 100;
     g.player.weapon = .fire;
     g.vitals.mana = combat.max_mana;
@@ -227,7 +227,7 @@ fn count(g: *const Game, kind: Shots.Kind) usize {
 
 test "fire: a tap throws two small fireballs at once; they set what they hit burning" {
     var g = scroll_at(30, .grazer);
-    g.step(util.press(.attack));
+    g.step(test_util.press(.attack));
     var most: usize = 0;
     for (0..60) |_| {
         g.step(.empty);
@@ -240,7 +240,7 @@ test "fire: a tap throws two small fireballs at once; they set what they hit bur
 
 // the attack key held `held` ticks from its press, then let go, then 120 ticks
 fn attack_held(g: *Game, held: usize) struct { bomb: bool, balls: bool } {
-    const hold = util.press(.attack);
+    const hold = test_util.press(.attack);
     var bomb = false;
     var balls = false;
     g.step(hold);
@@ -268,17 +268,17 @@ test "fire: held past a full charge the attack throws the bomb; it bursts, two b
 
 test "fire: the heavy lights the ring; it draws mana, catches a mob in it, goes out" {
     var g = scroll_at(24, .grazer);
-    g.step(util.press(.heavy));
+    g.step(test_util.press(.heavy));
     for (0..30) |_| g.step(.empty);
     try t.expect(g.fire_circle.on);
     const before = g.vitals.mana;
     for (0..60) |_| g.step(.empty);
     try t.expect(g.vitals.mana < before);
     try t.expect(burn_of(&g) >= 1 and g.mobs.hp[0] < 100);
-    g.step(util.press(.heavy));
+    g.step(test_util.press(.heavy));
     for (0..30) |_| g.step(.empty);
     try t.expect(!g.fire_circle.on);
-    g.step(util.press(.heavy));
+    g.step(test_util.press(.heavy));
     for (0..30) |_| g.step(.empty);
     g.vitals.mana = 0.1;
     g.step(.empty);

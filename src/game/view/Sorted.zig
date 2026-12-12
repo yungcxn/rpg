@@ -5,7 +5,7 @@ const overworld = @import("../world/overworld.zig");
 const particles = @import("../fx/particles.zig");
 const Mobs = @import("../entities/Mobs.zig");
 const tripod = @import("mobs/tripod.zig");
-const poise = @import("mobs.zig");
+const mobs = @import("mobs.zig");
 const fatigue = @import("fight/fatigue.zig");
 const vampire = @import("player/vampire.zig");
 const zaps = @import("fight/zaps.zig");
@@ -18,7 +18,7 @@ const terrain = @import("../world/overworld/terrain.zig");
 const Sorted = @This();
 pub const Keyed = struct { s: engine.layout.Sprite, key: f32 };
 
-pub const max = 192 + particles.max + mob_types.max * (2 * poise.bar_w + 2) +
+pub const max = 192 + particles.max + mob_types.max * (2 * mobs.bar_w + 2) +
     mob_types.max * fatigue.sprites_most + tripod.max_sprites + vampire.max_sprites +
     zaps.max_sprites + wellchain.max_sprites;
 

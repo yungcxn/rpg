@@ -2,14 +2,14 @@
 
 const std = @import("std");
 const spv = std.spirv;
-const L = @import("layout.zig");
+const layout = @import("layout.zig");
 const anim = @import("anim.zig");
 const sun = @import("sun.zig");
 const push = @import("push.zig");
 
-const sprites = @extern(*addrspace(.uniform) L.Sprites, .{
+const sprites = @extern(*addrspace(.uniform) layout.Sprites, .{
     .name = "sprites",
-    .decoration = .{ .descriptor = .{ .set = 0, .binding = L.binding_sprites } },
+    .decoration = .{ .descriptor = .{ .set = 0, .binding = layout.binding_sprites } },
 });
 const uv_out = @extern(*addrspace(.output) @Vector(2, f32), .{
     .name = "uv",
@@ -40,27 +40,27 @@ export fn main() callconv(.spirv_vertex) void {
     const vid = spv.vertex_index;
     const cx: f32 = @floatFromInt(@intFromBool(vid == 1 or vid == 4 or vid == 5));
     const cy: f32 = @floatFromInt(@intFromBool(vid == 2 or vid == 3 or vid == 5));
-    const w = L.get(L.Size, "w", s.size);
-    const h = L.get(L.Size, "h", s.size);
-    const w_px: f32 = @floatFromInt(w * L.tile_px);
-    const h_px: f32 = @floatFromInt(h * L.tile_px);
-    const phase: u32 = @intFromFloat(@abs(s.x + s.y) / L.tile_px);
+    const w = layout.get(layout.Size, "w", s.size);
+    const h = layout.get(layout.Size, "h", s.size);
+    const w_px: f32 = @floatFromInt(w * layout.tile_px);
+    const h_px: f32 = @floatFromInt(h * layout.tile_px);
+    const phase: u32 = @intFromFloat(@abs(s.x + s.y) / layout.tile_px);
     const uv: @Vector(2, f32) = .{ cx * w_px, cy * h_px };
 
-    const up = L.get_signed(L.Size, "feet_up", s.size);
-    const right = L.get_signed(L.Size, "feet_x", s.size);
+    const up = layout.get_signed(layout.Size, "feet_up", s.size);
+    const right = layout.get_signed(layout.Size, "feet_x", s.size);
     const feet = [2]f32{ s.x + w_px / 2.0 + right, s.y + h_px - up };
-    const flat = L.get(L.Size, "flat", s.size) != 0;
+    const flat = layout.get(layout.Size, "flat", s.size) != 0;
     const lift = sun.cast_lift(h_px - up - uv[1], flat);
     var at = sun.thrown(feet, uv[0] - w_px / 2.0 - right, lift, push.pc.sun_shadow);
 
     // a terrain block covers its footprint swept along the shadow up to its top
-    const block = L.get(L.Size, "block", s.size) != 0;
+    const block = layout.get(layout.Size, "block", s.size) != 0;
     var block_uv: @Vector(2, f32) = .{ 0, 0 };
     if (block) {
-        const bw: f32 = @floatFromInt(L.get(L.Block, "w", s.cell));
-        const bh: f32 = @floatFromInt(L.get(L.Block, "h", s.cell));
-        const top: f32 = @floatFromInt(L.get(L.Block, "top", s.cell));
+        const bw: f32 = @floatFromInt(layout.get(layout.Block, "w", s.cell));
+        const bh: f32 = @floatFromInt(layout.get(layout.Block, "h", s.cell));
+        const top: f32 = @floatFromInt(layout.get(layout.Block, "top", s.cell));
         const sx = top * push.pc.sun_shadow[0];
         const sy = top * push.pc.sun_shadow[1];
         const x0 = s.x + @min(sx, 0.0);
@@ -70,17 +70,21 @@ export fn main() callconv(.spirv_vertex) void {
         at = .{ x0 + cx * (x1 - x0), y0 + cy * (y1 - y0) };
         block_uv = .{ at[0], at[1] };
     }
-    const o = L.shadow_origin(push.pc.cam);
+    const o = layout.shadow_origin(push.pc.cam);
     const x = at[0] - o[0];
     const y = at[1] - o[1];
 
-    const unlit = L.get(L.Size, "screen", s.size) != 0 or L.get(L.Size, "unlit", s.size) != 0;
-    const present = block or L.get(L.Cell, "present", s.cell) != 0;
-    const tinted = L.get(L.Size, "tint", s.size) != 0;
+    const unlit = layout.get(
+        layout.Size,
+        "screen",
+        s.size,
+    ) != 0 or layout.get(layout.Size, "unlit", s.size) != 0;
+    const present = block or layout.get(layout.Cell, "present", s.cell) != 0;
+    const tinted = layout.get(layout.Size, "tint", s.size) != 0;
     const on: f32 = if (unlit or tinted or !present or push.pc.sun == 0) 0.0 else 1.0;
     spv.position_out.* = .{
-        on * (x / L.shadow_w * 2.0 - 1.0),
-        on * (y / L.shadow_h * 2.0 - 1.0),
+        on * (x / layout.shadow_w * 2.0 - 1.0),
+        on * (y / layout.shadow_h * 2.0 - 1.0),
         0.0,
         1.0,
     };
@@ -88,12 +92,12 @@ export fn main() callconv(.spirv_vertex) void {
     origin_out.* = .{ s.x, s.y };
     feet_out.* = feet[1];
     org_out.* = if (block) s.cell else anim.origin(s.cell, w, h, push.pc.time, phase);
-    quad_out.* = L.put(L.Quad, "w_tiles", w) |
-        L.put(L.Quad, "h_tiles", h) |
-        L.put(L.Quad, "flip", L.get(L.Cell, "flip", s.cell)) |
-        L.put(L.Quad, "sway", L.get(L.Cell, "sway", s.cell)) |
-        L.put(L.Quad, "flat", L.get(L.Size, "flat", s.size)) |
-        L.put(L.Quad, "feet_up", L.get(L.Size, "feet_up", s.size)) |
-        L.put(L.Quad, "menu", L.get(L.Size, "menu", s.size)) |
-        L.put(L.Quad, "block", @intFromBool(block));
+    quad_out.* = layout.put(layout.Quad, "w_tiles", w) |
+        layout.put(layout.Quad, "h_tiles", h) |
+        layout.put(layout.Quad, "flip", layout.get(layout.Cell, "flip", s.cell)) |
+        layout.put(layout.Quad, "sway", layout.get(layout.Cell, "sway", s.cell)) |
+        layout.put(layout.Quad, "flat", layout.get(layout.Size, "flat", s.size)) |
+        layout.put(layout.Quad, "feet_up", layout.get(layout.Size, "feet_up", s.size)) |
+        layout.put(layout.Quad, "menu", layout.get(layout.Size, "menu", s.size)) |
+        layout.put(layout.Quad, "block", @intFromBool(block));
 }

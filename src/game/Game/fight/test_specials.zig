@@ -4,9 +4,9 @@ const std = @import("std");
 const overworld = @import("../../world/overworld.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
-const Skilltree = @import("../../skilltree.zig");
+const Skilltree = @import("../../Skilltree.zig");
 const sfx = @import("../../audio/sfx.zig");
-const Hits = @import("Hits.zig");
+const hits = @import("hits.zig");
 const recipes = @import("recipes");
 const mob_types = @import("../../entities/mobs/types.zig");
 const mob_kinds = @import("../../entities/mobs/kinds.zig");
@@ -58,7 +58,7 @@ test "a hit that knocks a grazer over its line blinds it: lost signal sound and 
     g.mobs.timer[0] = 50;
     const m = g.mobs.middle(0);
     player_at(&g, m, -30, 0);
-    _ = Hits.hit_mob(&g, 0, 1, 1, g.player.feet_middle(), .clank);
+    _ = hits.hit_mob(&g, 0, 1, 1, g.player.feet_middle(), .clank);
     var lost = false;
     for (0..40) |_| {
         g.sounds = .empty;
@@ -81,7 +81,7 @@ test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a
     const m = g.mobs.middle(0);
     player_at(&g, m, -30, 0);
     g.sounds = .empty;
-    _ = Hits.hit_mob(&g, 0, 1, 1, g.player.feet_middle(), .clank);
+    _ = hits.hit_mob(&g, 0, 1, 1, g.player.feet_middle(), .clank);
     try t.expectEqual(mob_types.State.roll, g.mobs.state[0]);
     try t.expect(heard(&g, .wheel_roll));
     try t.expect(g.mobs.aim[0][0] > 0 and g.mobs.aim[0][1] == 0);
@@ -181,7 +181,7 @@ test "a side hit turns a banger and its next bang fires into its own herd" {
     const m = g.mobs.middle(0);
     player_at(&g, m, 30, 0);
     g.sounds = .empty;
-    _ = Hits.hit_mob(&g, 0, 1, 1, g.player.feet_middle(), .clank);
+    _ = hits.hit_mob(&g, 0, 1, 1, g.player.feet_middle(), .clank);
     try t.expect(heard(&g, .banger_turn));
     try t.expectEqual(mob_types.State.turn, g.mobs.state[0]);
     const turn = mob_kinds.table.get(.banger).blast.?.turn;
@@ -204,12 +204,12 @@ test "a tripod knocked off its stepping legs slips, then topples on the second k
     const from = g.player.feet_middle();
     g.mobs.walked[0] = true;
     g.sounds = .empty;
-    _ = Hits.hit_mob(&g, 0, 1, 1, from, .clank);
+    _ = hits.hit_mob(&g, 0, 1, 1, from, .clank);
     try t.expect(heard(&g, .tripod_slip));
     try t.expectEqual(@as(u8, 1), g.mobs.tripods.of(0).legs);
     g.mobs.walked[0] = true;
     g.sounds = .empty;
-    _ = Hits.hit_mob(&g, 0, 1, 1, from, .clank);
+    _ = hits.hit_mob(&g, 0, 1, 1, from, .clank);
     try t.expectEqual(mob_types.State.flipped, g.mobs.state[0]);
     try t.expect(heard(&g, .tripod_slip));
 }

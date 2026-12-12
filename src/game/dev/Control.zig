@@ -2,7 +2,7 @@
 // the commands, their usage and which change the sim: `commands` below; `help` lists them
 const std = @import("std");
 const Control = @This();
-const stress_load = @import("stress.zig");
+const dev_stress = @import("stress.zig");
 const cards = @import("../cards.zig");
 const Binder = @import("../cards/Binder.zig");
 const controls = @import("../input/controls.zig");
@@ -12,11 +12,11 @@ const scene = @import("../view/scene.zig");
 const weather = @import("../world/weather.zig");
 const laps = @import("../Game/laps.zig");
 const Clouds = @import("../world/Clouds.zig");
-const input_cmds = @import("Control/input.zig");
-const world_cmds = @import("Control/world.zig");
-const player_cmds = @import("Control/player.zig");
-const mobs_cmds = @import("Control/mobs.zig");
-const frames_cmds = @import("Control/frames.zig");
+const control_input = @import("Control/input.zig");
+const control_world = @import("Control/world.zig");
+const control_player = @import("Control/player.zig");
+const control_mobs = @import("Control/mobs.zig");
+const control_frames = @import("Control/frames.zig");
 const engine = @import("engine");
 const player_look = @import("../player/look.zig");
 
@@ -60,7 +60,7 @@ shot_len: usize = 0,
 // `golden`: hold the probed frame against this golden image once it arrives
 golden_name: [64]u8 = undefined,
 golden_len: usize = 0,
-stress: stress_load.Stress = .{},
+stress: dev_stress.Stress = .{},
 fx: scene.Fx = .{},
 debug: @import("debug.zig").Toggle = .{},
 probe_buf: [max_state]u8 = undefined,
@@ -591,24 +591,24 @@ pub const commands = [_]Command{
     .{
         .name = "state",
         .usage = "state one line of game state, the nearest awake mob's fields last",
-        .run = input_cmds.cmd_state,
+        .run = control_input.cmd_state,
     },
     .{
         .name = "hold",
         .usage = "hold <action..> keep actions pressed (up down left right run roll interact " ++
             "attack heavy parry spell swap morph item bag)",
-        .run = input_cmds.cmd_hold,
+        .run = control_input.cmd_hold,
     },
     .{
         .name = "tap",
         .usage = "tap <action..> press for one tick, queued: taps run in order, a release tick " ++
             "between two taps that share an action",
-        .run = input_cmds.cmd_hold,
+        .run = control_input.cmd_hold,
     },
     .{
         .name = "release",
         .usage = "release [action..] let go of the given actions, or all",
-        .run = input_cmds.cmd_hold,
+        .run = control_input.cmd_hold,
     },
     .{
         .name = "pad",
@@ -616,37 +616,37 @@ pub const commands = [_]Command{
             "circle square triangle l1 r1 share options ps l3 r3 dpad_up dpad_right " ++
             "dpad_down dpad_left), the rest up, axes at v (lx ly rx ry -1..1, l2 r2 0..1) " ++
             "or rest; `pad off` pulls it out (a real one counts again)",
-        .run = input_cmds.cmd_pad,
+        .run = control_input.cmd_pad,
     },
     .{
         .name = "step",
         .usage = "step <n> advance n ticks (real time in a window, at once without), then reply " ++
             "with state",
-        .run = input_cmds.cmd_step,
+        .run = control_input.cmd_step,
     },
     .{
         .name = "pause",
         .usage = "pause | resume stop or continue free running ticks",
-        .run = input_cmds.cmd_pause,
+        .run = control_input.cmd_pause,
     },
     .{
         .name = "resume",
         .usage = "pause | resume stop or continue free running ticks",
-        .run = input_cmds.cmd_resume,
+        .run = control_input.cmd_resume,
     },
     .{
         .name = "tp",
         .scene = true,
         .usage = "tp <tx> <ty> move the player to a tile",
         .sim = true,
-        .run = world_cmds.cmd_tp,
+        .run = control_world.cmd_tp,
     },
     .{
         .name = "clock",
         .scene = true,
         .usage = "clock <hour> set the time of day, 0 to 24",
         .sim = true,
-        .run = world_cmds.cmd_clock,
+        .run = control_world.cmd_clock,
     },
     .{
         .name = "weather",
@@ -654,65 +654,65 @@ pub const commands = [_]Command{
         .usage = "weather <clear|rain|storm|fog|windy> [strength 0..1] | weather auto force the " ++
             "weather (full strength by default) or give it back to the day's own",
         .sim = true,
-        .run = world_cmds.cmd_weather,
+        .run = control_world.cmd_weather,
     },
     .{
         .name = "give",
         .usage = "give <item> [n] put an item into the inventory (lantern apple), left items in " ++
             "hand",
         .sim = true,
-        .run = player_cmds.cmd_give,
+        .run = control_player.cmd_give,
     },
     .{
         .name = "scariness",
         .usage = "scariness <1..3> own the werewolf's scariness upgrades up to that level (the " ++
             "look)",
         .sim = true,
-        .run = player_cmds.cmd_scariness,
+        .run = control_player.cmd_scariness,
     },
     .{
         .name = "node",
         .usage = "node <name> [off] own a skill tree node (red_eyes ..: nodes.Id tags), off " ++
             "drops it",
-        .run = player_cmds.cmd_node,
+        .run = control_player.cmd_node,
     },
     .{
         .name = "cards",
         .usage = "cards <all|none|name..> own every card, none (worn ones come off), or add the " ++
             "named ones (slow_soul short_fuse ..: the Card tags)",
         .sim = true,
-        .run = player_cmds.cmd_cards,
+        .run = control_player.cmd_cards,
     },
     .{
         .name = "wear",
         .usage = "wear <card> [slot] own and wear that card in slot 0..2 (0 by default), " ++
             "anywhere",
-        .run = player_cmds.cmd_wear,
+        .run = control_player.cmd_wear,
     },
     .{
         .name = "hit",
         .usage = "hit <half_hearts> [dx dy] a mob's hit on the player from dx, dy px off its " ++
             "feet (8 0 by default), as a lunge lands it: worn cards may take it",
-        .run = player_cmds.cmd_hit,
+        .run = control_player.cmd_hit,
     },
     .{
         .name = "weapon",
         .usage = "weapon <class> the right hand holds that class now, one the bag cannot hold " ++
             "yet too (combat.Weapon tags: review captures of a class before its bag slot)",
-        .run = player_cmds.cmd_weapon,
+        .run = control_player.cmd_weapon,
     },
     .{
         .name = "level",
         .usage = "level <class> <1-3> a class's blade level: owns its twig's nodes up to it, " ++
             "none past",
         .sim = true,
-        .run = player_cmds.cmd_level,
+        .run = control_player.cmd_level,
     },
     .{
         .name = "status",
         .usage = "status",
         .sim = true,
-        .run = player_cmds.cmd_status,
+        .run = control_player.cmd_status,
     },
     .{
         .name = "form",
@@ -720,20 +720,20 @@ pub const commands = [_]Command{
             "key changes by the rules, with the gauge and the change; this is for play and " ++
             "tests)",
         .sim = true,
-        .run = player_cmds.cmd_form,
+        .run = control_player.cmd_form,
     },
     .{
         .name = "fresh",
         .usage = "fresh a new game as a player starts it: no dev items, no rings or scrolls",
         .sim = true,
-        .run = player_cmds.cmd_fresh,
+        .run = control_player.cmd_fresh,
     },
     .{
         .name = "dev",
         .usage = "dev a new game as zig build run starts it (Game.init: the dev start); a " ++
             "recording opens with it so the replay starts where the play did",
         .sim = true,
-        .run = player_cmds.cmd_dev,
+        .run = control_player.cmd_dev,
     },
     .{
         .name = "mob",
@@ -741,80 +741,80 @@ pub const commands = [_]Command{
             "in its attack k (mobs.KindRow.attack), down: no hp left; it goes on by its " ++
             "own rules (review pages, frame tests)",
         .sim = true,
-        .run = mobs_cmds.cmd_mob,
+        .run = control_mobs.cmd_mob,
     },
     .{
         .name = "cloud",
         .usage = "cloud <kind> <tx> <ty> [amount] more of a cloud kind (Clouds.Kind: smoke dust " ++
             "mist chaff scent musk) on a tile, 15 by default (review captures, tests)",
-        .run = world_cmds.cmd_cloud,
+        .run = control_world.cmd_cloud,
     },
     .{
         .name = "kind",
         .usage = "kind <i> <kind> [hp] mob i becomes that kind where it stands (review captures " ++
             "of a kind no world places yet), with its row's hp or the given",
         .sim = true,
-        .run = mobs_cmds.cmd_kind,
+        .run = control_mobs.cmd_kind,
     },
     .{
         .name = "stress",
         .usage = "stress <sprites> <lights> extra render load spread over the view (perf tests)",
-        .run = world_cmds.cmd_stress,
+        .run = control_world.cmd_stress,
     },
     .{
         .name = "fx",
         .usage = "fx <shadows|normals|sun|clouds|wind|impact> <on|off> switch an effect, for " ++
             "comparing frames",
-        .run = world_cmds.cmd_fx,
+        .run = control_world.cmd_fx,
     },
     .{
         .name = "debug",
         .usage = "debug [on|off|all|actors|world] the debug view (F3, debug.zig): on (the last " ++
             "layer, `debug` alone too), off, or on with that layer",
-        .run = frames_cmds.cmd_debug,
+        .run = control_frames.cmd_debug,
     },
     .{
         .name = "perf",
         .usage = "perf [frames|off] cost per system: frames runs that many unpaced frames (a " ++
             "tick, scene and render each) then replies one line avg/max ms per part; none: " ++
             "the line now",
-        .run = frames_cmds.cmd_perf,
+        .run = control_frames.cmd_perf,
     },
     .{
         .name = "probe",
         .usage = "probe stats of the next rendered frame (live game only): palette %, " ++
             "brightness overall, center, sides, % changed, center change since the last " ++
             "probe, gpu ms",
-        .run = frames_cmds.cmd_probe,
+        .run = control_frames.cmd_probe,
     },
     .{
         .name = "shot",
         .usage = "shot <path> probe, and write the frame as a ppm image (works with the window " ++
             "hidden: the game copies it, not the window manager)",
-        .run = frames_cmds.cmd_shot,
+        .run = control_frames.cmd_shot,
     },
     .{
         .name = "golden",
         .usage = "golden <name> probe, and hold the frame against tests/golden/img/<name>.png " ++
             "and its render input against tests/golden/frames/<name>.bin (headless runs on " ++
             "lavapipe only, `rpg --bless` rewrites both)",
-        .run = frames_cmds.cmd_golden,
+        .run = control_frames.cmd_golden,
     },
     .{
         .name = "expect",
         .usage = "expect <k=v|k<n|k>n..> check fields of the state line or the last probe, ok " ++
             "or fail",
-        .run = frames_cmds.cmd_expect,
+        .run = control_frames.cmd_expect,
     },
     .{
         .name = "quit",
         .usage = "quit close the game",
-        .run = frames_cmds.cmd_quit,
+        .run = control_frames.cmd_quit,
     },
     .{
         .name = "help",
         .usage = "help",
-        .run = frames_cmds.cmd_help,
+        .run = control_frames.cmd_help,
     },
 };
 

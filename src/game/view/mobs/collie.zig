@@ -2,7 +2,7 @@
 const Game = @import("../../Game.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const timings = @import("../timings.zig");
-const sounds = @import("../../entities/mobs/cues.zig");
+const mob_cues = @import("../../entities/mobs/cues.zig");
 
 const gallop_ticks = 3;
 
@@ -40,7 +40,7 @@ pub fn sprite(game: *const Game, i: usize) engine.layout.Sprite {
             .{ art_collie.crouch.get(dir), 0 }
         else
             .{ art_collie.trot.get(dir), tick / timings.walk_ticks },
-        .chase => .{ art_collie.trot.get(dir), tick / sounds.collie_run_ticks },
+        .chase => .{ art_collie.trot.get(dir), tick / mob_cues.collie_run_ticks },
         .alert => .{ art_collie.whistle.get(dir), @backingInt(art_collie.Whistle.lit) + blink },
         .windup => switch (move) {
             .nip => .{ art_collie.crouch.get(dir), tick / timings.shiver_ticks % 2 },

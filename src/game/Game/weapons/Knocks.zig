@@ -5,7 +5,7 @@ const combat = @import("../../fight/combat.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const grid = @import("../../world/overworld/grid.zig");
 const Game = @import("../../Game.zig");
-const Hits = @import("../fight/Hits.zig");
+const hits = @import("../fight/hits.zig");
 const mob_turn = @import("../fight/mob_turn.zig");
 const Boulderhead = @import("Boulderhead.zig");
 const engine = @import("engine");
@@ -56,13 +56,13 @@ pub fn step(game: *Game) void {
         if (into_mob(r, i)) |j| {
             k.flying.unset(i);
             const at = r.middle(i);
-            Hits.mob_blow(game, j, k.harm[i], at, 0);
-            Hits.mob_blow(game, i, k.harm[i], r.middle(j), 0);
+            hits.mob_blow(game, j, k.harm[i], at, 0);
+            hits.mob_blow(game, i, k.harm[i], r.middle(j), 0);
             mob_turn.bumped(game, i, false);
             game_sound.play_at(game, .mob_clash, at[0]);
         } else if (into_wall(game, i)) |wall| {
             k.flying.unset(i);
-            Hits.mob_blow(game, i, k.harm[i], wall, 0);
+            hits.mob_blow(game, i, k.harm[i], wall, 0);
             mob_turn.bumped(game, i, false);
             game_sound.play_at(game, .wall_slam, wall[0]);
         }

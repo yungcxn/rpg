@@ -2,8 +2,8 @@
 const Game = @import("../../Game.zig");
 const overworld = @import("../../world/overworld.zig");
 const lighting = @import("../../world/lighting.zig");
-const Bound = @import("../../player/Bound.zig");
-const Particles = @import("../world/Particles.zig");
+const bound = @import("../../player/bound.zig");
+const particles = @import("../world/particles.zig");
 const engine = @import("engine");
 const terrain = @import("../../world/overworld/terrain.zig");
 
@@ -16,12 +16,12 @@ pub fn step(game: *Game) void {
     const p = &game.player;
     if (p.form != .leopard or p.mode != .roll) return;
     const at = p.feet_middle();
-    if (p.mode_ticks == Bound.first_landing) {
+    if (p.mode_ticks == bound.first_landing) {
         game.sounds.insert(.leo_thump);
-        Particles.kick_up_ground(game, at, Particles.behind_roll(game), 0.9, 4);
-    } else if (p.mode_ticks == Bound.turn_tick) {
+        particles.kick_up_ground(game, at, particles.behind_roll(game), 0.9, 4);
+    } else if (p.mode_ticks == bound.turn_tick) {
         game.sounds.insert(.leo_bound);
-        Particles.kick_up_ground(game, at, Particles.behind_roll(game), 0.7, 3);
+        particles.kick_up_ground(game, at, particles.behind_roll(game), 0.7, 3);
     }
 }
 

@@ -57,8 +57,8 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
 }
 
 fn by_relic(tiles: u8) sim.ambience.Where {
-    var near: sim.types.Near = @splat(sim.types.far);
-    near[@backingInt(sim.types.Place.relic)] = tiles;
+    var near: sim.overworld_types.Near = @splat(sim.overworld_types.far);
+    near[@backingInt(sim.overworld_types.Place.relic)] = tiles;
     return .{ .tick = 0, .hour = 12, .near = near, .at = .{ 0, 0 } };
 }
 
@@ -108,7 +108,7 @@ fn play(
         .live => mixer.play_call(event),
         .baked => {
             var old: sim.Heard = .{ .tick = tick };
-            const tiles = where.near[@backingInt(sim.types.Place.relic)];
+            const tiles = where.near[@backingInt(sim.overworld_types.Place.relic)];
             const gain = sim.Heard.falloff(@floatFromInt(tiles), sim.ambience.relic_heard);
             const sound: sim.recipes.Id = switch (s) {
                 .ping => .ping,

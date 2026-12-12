@@ -56,7 +56,7 @@ pub fn step(game: *Game, _: ?[4]f32) void {
 
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
-const util = @import("../test_util.zig");
+const test_util = @import("../test_util.zig");
 const dreck = @import("../../fight/weapons/dreck.zig");
 const game_sound = @import("../sound.zig");
 
@@ -66,7 +66,7 @@ fn gunked(g: *const Game) u3 {
 
 test "dreck: a stab gunks by chance, never past the level; many stabs gunk at least once" {
     var g = Game.init_plain(&overworld.baked);
-    _ = util.mob_target(&g, 12);
+    _ = test_util.mob_target(&g, 12);
     g.player.weapon = .dreck;
     g.player.move = .light1;
     var cuts: u32 = 0;
@@ -82,7 +82,7 @@ test "dreck: a stab gunks by chance, never past the level; many stabs gunk at le
 
 test "dreck: the rip out of the twist fills the gunk to the max, none on the immune kite" {
     var g = Game.init_plain(&overworld.baked);
-    _ = util.mob_target(&g, 12);
+    _ = test_util.mob_target(&g, 12);
     g.player.weapon = .dreck;
     g.player.move = .rip;
     cut(&g, 0, .{ 0, 0 }, false);
@@ -95,10 +95,10 @@ test "dreck: the rip out of the twist fills the gunk to the max, none on the imm
 
 test "dreck: the twist sticks in a struck mob, a heavy press rips it out for +2 damage" {
     var g = Game.init_plain(&overworld.baked);
-    _ = util.mob_target(&g, 12);
+    _ = test_util.mob_target(&g, 12);
     g.player.weapon = .dreck;
     g.mobs.hp[0] = 200;
-    g.step(util.press(.heavy));
+    g.step(test_util.press(.heavy));
     const twist = combat.spec(.dreck, .heavy);
     for (0..twist.windup + twist.active + 10) |_| g.step(.empty);
     try t.expectEqual(.heavy, g.player.move);
@@ -106,7 +106,7 @@ test "dreck: the twist sticks in a struck mob, a heavy press rips it out for +2 
     const at = g.mobs.middle(0);
     for (0..10) |_| g.step(.empty);
     try t.expectEqual(at, g.mobs.middle(0));
-    g.step(util.press(.heavy));
+    g.step(test_util.press(.heavy));
     try t.expectEqual(.rip, g.player.move);
     for (0..30) |_| g.step(.empty);
     try t.expectEqual(200 - twist.damage - combat.spec(.dreck, .rip).damage, g.mobs.hp[0]);
@@ -114,10 +114,10 @@ test "dreck: the twist sticks in a struck mob, a heavy press rips it out for +2 
 
 test "dreck: a twist left alone slips out after its window" {
     var g = Game.init_plain(&overworld.baked);
-    _ = util.mob_target(&g, 12);
+    _ = test_util.mob_target(&g, 12);
     g.player.weapon = .dreck;
     g.mobs.hp[0] = 200;
-    g.step(util.press(.heavy));
+    g.step(test_util.press(.heavy));
     const twist = combat.spec(.dreck, .heavy);
     var ticks: u32 = 0;
     while (g.player.mode == .attack and ticks < 200) : (ticks += 1) g.step(.empty);

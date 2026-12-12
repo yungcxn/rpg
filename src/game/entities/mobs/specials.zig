@@ -3,7 +3,7 @@
 const grid = @import("../../world/overworld/grid.zig");
 const types = @import("types.zig");
 const kinds = @import("kinds.zig");
-const Knock = @import("Roll.zig");
+const Roll = @import("Roll.zig");
 const engine = @import("engine");
 
 pub const push_fade = 0.82;
@@ -153,7 +153,7 @@ pub fn rolling(
     const axis: usize = if (aim[0] != 0) 0 else 1;
     const sign: f32 = if (aim[axis] > 0) 1 else -1;
     const speed: i32 = @intFromFloat(f.speed);
-    const s = Knock.step(speed, gap_ahead(r, i, axis, sign, speed, solid));
+    const s = Roll.step(speed, gap_ahead(r, i, axis, sign, speed, solid));
     const moved = sign * @as(f32, @floatFromInt(s.moved));
     if (axis == 0) r.pos[i][0] += moved else r.pos[i][1] += moved;
     r.walked[i] = s.moved > 0;

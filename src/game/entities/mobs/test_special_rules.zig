@@ -4,7 +4,7 @@ const std = @import("std");
 const Mobs = @import("../Mobs.zig");
 const grid = @import("../../world/overworld/grid.zig");
 
-const Moves = @import("Specials.zig");
+const specials = @import("specials.zig");
 const kinds = @import("kinds.zig");
 const types = @import("types.zig");
 const t = std.testing;
@@ -24,7 +24,7 @@ fn at_x(r: *const Mobs, dx: f32) @Vector(2, f32) {
 }
 
 fn ring_distance(r: *const Mobs, i: usize) f32 {
-    const ring = Moves.lawn(r, i);
+    const ring = specials.lawn(r, i);
     const m = r.middle(i);
     return std.math.hypot(m[0] - ring.center[0], m[1] - ring.center[1]);
 }

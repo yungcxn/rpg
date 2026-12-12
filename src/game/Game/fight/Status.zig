@@ -7,11 +7,11 @@ const Mobs = @import("../../entities/Mobs.zig");
 const status = @import("../../fight/status.zig");
 
 const Status = @This();
-const Slow = @import("Status/slow.zig");
-const Poison = @import("Status/poison.zig");
-const Burn = @import("Status/burn.zig");
-const Charge = @import("Status/charge.zig");
-const Stun = @import("Status/stun.zig");
+const Slow = @import("Status/Slow.zig");
+const Poison = @import("Status/Poison.zig");
+const Burn = @import("Status/Burn.zig");
+const Charge = @import("Status/Charge.zig");
+const Stun = @import("Status/Stun.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const mob_kinds = @import("../../entities/mobs/kinds.zig");
 

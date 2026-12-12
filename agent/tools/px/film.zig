@@ -7,7 +7,7 @@ const png = @import("png");
 const palette = @import("palette");
 
 const Ctx = @import("Ctx.zig");
-const Sheet = @import("Sheet.zig");
+const sheet = @import("sheet.zig");
 const args = @import("args.zig");
 const art = @import("art");
 const image = @import("image");
@@ -206,7 +206,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     var rest: []const []const u8 = &.{};
     const grid = try ctx.area(words, &rest);
     if (rest.len < 3) return error.Usage;
-    const ground = try Sheet.read(ctx.arena, try ctx.sheet(), args.tiles(1, 0, 1, 1));
+    const ground = try sheet.read(ctx.arena, try ctx.sheet(), args.tiles(1, 0, 1, 1));
     const scale = if (rest.len > 3) try art.cli.number(usize, rest[3]) else default_scale;
     const cell_w = try art.cli.number(usize, rest[0]);
     const cell_h = try art.cli.number(usize, rest[1]);

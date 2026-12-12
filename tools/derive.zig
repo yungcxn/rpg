@@ -20,8 +20,8 @@ const chunk = @import("chunk");
 const stamps = @import("stamps");
 const afterimages = @import("derive/afterimages.zig");
 const blade_pack = @import("derive/blade_pack.zig");
-const binder = @import("derive/cards.zig");
-const plateau = @import("derive/elevate.zig");
+const derive_cards = @import("derive/cards.zig");
+const derive_elevate = @import("derive/elevate.zig");
 const image = @import("image");
 
 const flat_normal = [4]u8{ 128, 128, 255, 1 };
@@ -74,7 +74,7 @@ pub fn main(init: std.process.Init) !void {
             try elevate(arena, sheet, elevation, stamp_rect(@field(stamps, name)));
         }
     }
-    const cards = try binder.draw(arena, menu);
+    const cards = try derive_cards.draw(arena, menu);
     const blades = try blade_pack.pack_blades(arena, io, sheet.w, sheet.h, argv[11..]);
     const full = try blade_pack.under(arena, sheet, blades.img);
 
@@ -146,7 +146,7 @@ fn flatten(sheet: png.Rgba, normals: png.Rgba, r: Rect) void {
 
 fn elevate(arena: std.mem.Allocator, sheet: png.Rgba, map: png.Rgba, r: Rect) !void {
     const grid = try art.Grid.of_image(arena, sheet, .{ r.x, r.y, r.w, r.h });
-    const result = try plateau.elevate(arena, grid);
+    const result = try derive_elevate.elevate(arena, grid);
     for (0..r.h) |y| for (0..r.w) |x| {
         const v = result.lift[y * r.w + x];
         map.at(r.x + x, r.y + y).* = if (v == 0) .{ 0, 0, 0, 0 } else .{ v, 0, 0, 255 };

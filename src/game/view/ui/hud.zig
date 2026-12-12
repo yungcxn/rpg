@@ -14,9 +14,9 @@ const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
 const fit = @import("../../ui/text/fit.zig");
 const scene = @import("../scene.zig");
-const Skilltree = @import("../../skilltree.zig");
+const Skilltree = @import("../../Skilltree.zig");
 const keycaps = @import("keycaps.zig");
-const health_rules = @import("../../player/health.zig");
+const player_health = @import("../../player/health.zig");
 const Player = @import("../../Player.zig");
 const art_font = @import("../../art/font.zig");
 const art_hud = @import("../../art/hud.zig");
@@ -44,7 +44,7 @@ fn bars_x_for(hearts: usize) i32 {
 }
 
 pub fn bar_pieces(stamina_max: u16) usize {
-    return health_rules.bar_middles(stamina_max) + 2;
+    return player_health.bar_middles(stamina_max) + 2;
 }
 
 fn bars_w_for(stamina_max: u16) u32 {
@@ -274,7 +274,7 @@ fn stamina_bar(out: []engine.layout.Sprite, bars_x: i32, y: f32, game: *const Ga
     const S = art_hud.stamina;
     const h = &game.ui.hud;
     const pieces = bar_pieces(game.skilltree.stamina_max);
-    const fill = health_rules.stamina_px(game.vitals.stamina, game.skilltree.stamina_max);
+    const fill = player_health.stamina_px(game.vitals.stamina, game.skilltree.stamina_max);
     const box = if (h.red > 0) S.red_box else S.box;
     const x0: f32 = @floatFromInt(bars_x + @as(i32, h.shake()));
     var n: usize = 0;
@@ -381,7 +381,7 @@ comptime {
             if (minis_x < hearts_end) @compileError("the card minis over the hearts");
             const edge = minis_x + Binder.slots * mini_pitch + hud_margin;
             if (edge > scene.min_view_w) @compileError("the hud row off the narrowest view");
-            const fill = health_rules.bar_fill_total(vessel);
+            const fill = player_health.bar_fill_total(vessel);
             if (fill > std.math.maxInt(u8)) @compileError("fill over u8");
         }
     }
@@ -472,22 +472,22 @@ test "stamina per px: whole pieces, then the last one cut" {
     try t.expectEqual(S.fill[2], buf[S.pieces - 1].cell);
     try t.expectEqual(
         @as(u8, S.fill_total),
-        health_rules.stamina_px(Skilltree.start_stamina, Skilltree.start_stamina),
+        player_health.stamina_px(Skilltree.start_stamina, Skilltree.start_stamina),
     );
-    try t.expectEqual(@as(u8, 0), health_rules.stamina_px(-1, Skilltree.start_stamina));
+    try t.expectEqual(@as(u8, 0), player_health.stamina_px(-1, Skilltree.start_stamina));
 }
 
 test "stamina px: every vessel, whole bar at full, monotone, never past the bar" {
     const t = std.testing;
     var vessel: u16 = Skilltree.start_stamina;
     while (vessel <= Skilltree.vessel_cap) : (vessel += Skilltree.vessel_step) {
-        const total = health_rules.bar_fill_total(vessel);
-        try t.expectEqual(total, health_rules.stamina_px(@floatFromInt(vessel), vessel));
-        try t.expectEqual(@as(u8, 0), health_rules.stamina_px(0, vessel));
-        try t.expectEqual(total, health_rules.stamina_px(@floatFromInt(vessel + 50), vessel));
+        const total = player_health.bar_fill_total(vessel);
+        try t.expectEqual(total, player_health.stamina_px(@floatFromInt(vessel), vessel));
+        try t.expectEqual(@as(u8, 0), player_health.stamina_px(0, vessel));
+        try t.expectEqual(total, player_health.stamina_px(@floatFromInt(vessel + 50), vessel));
         var last: u8 = 0;
         for (0..vessel + 1) |stamina| {
-            const px = health_rules.stamina_px(@floatFromInt(stamina), vessel);
+            const px = player_health.stamina_px(@floatFromInt(stamina), vessel);
             try t.expect(px >= last and px <= total);
             last = px;
         }

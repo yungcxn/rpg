@@ -19,10 +19,10 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   ui (state, rank 1), Game, view (drawing only) and dev. The structure is used for better code
   too (the user: "make use of it"): one way, base to top. Never x/x.zig (a hard rule, the user
   2026-12-11: "its horrible"; layers checks it): x.zig sits beside x/, one level up (Mobs.zig in
-  entities/, Player.zig, View.zig, items.zig, cards.zig, skilltree.zig at the src/game top,
+  entities/, Player.zig, View.zig, items.zig, cards.zig, Skilltree.zig at the src/game top,
   Audio.zig in engine/). Systems of their own, not the player's (q and a 2026-12-11): items
   (items.zig the Id leaf the map reads, items/ the table), cards (cards.zig Id and table,
-  cards/Binder.zig the binder), skilltree (skilltree.zig, skilltree/ nodes spots words; the word
+  cards/Binder.zig the binder), skilltree (Skilltree.zig, skilltree/ nodes spots words; the word
   tree alone is ambiguous: skilltree everywhere). The inventory is the player's
   (player/Inventory.zig).
 - names (the user 2026-12-11, q and a, job complexity): one name per thing over src, tests,
@@ -39,7 +39,7 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   object", the common game words): interactables.zig (sign chest vending well dish door: the use
   key) and objects.zig (pot rock bush: lifted or cut); one Target type over them comes in the
   code pass. The particle pool is the whole game's fx: src/game/fx/particles.zig (rank 1, q and
-  a 2026-12-11) until cx-engine-particles takes its pool, its recipes Game/world/Particles.zig.
+  a 2026-12-11) until cx-engine-particles takes its pool, its recipes Game/world/particles.zig.
   Game/ (q and a 2026-12-11, cx-st-game): subfolders mirroring the systems, weapons/ scrolls/
   forms/ fight/ world/ cards/, each test beside the part it drives, test_util at the top; the
   worn cards in play are Game/cards/Worn.zig (Binder is the binder). input/ (rank 1) holds the
@@ -168,7 +168,11 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   reaches it through its root). A role named constant (max_objects = objects.max) is no alias.
   A generic file name imported from outside its folder carries the folder (the user
   2026-12-12: "you import as mob_types ALWAYS then if your outside of mobs"): mob_types,
-  mob_kinds, particle_kinds; inside the folder plain types, kinds.
+  mob_kinds, particle_kinds; inside the folder plain types, kinds. Every import is named after
+  its file (cx-import-names, 2026-12-12), the folder prefix only for a generic name outside its
+  folder or on a clash (control_input, WorldClouds). File case follows zig (q and a
+  2026-12-12): a file with top level fields is TitleCase, a namespace of functions lowercase
+  (weapons/fallow.zig); a function returning a type stays TitleCase (Pool, Sounds). layers checks.
   Names (the user 2026-12-11): an enum naming each single thing of a set is <set>.Id (recipes.Id:
   the sound enum stays in the recipes module root, q and a 2026-12-11; cards.Id, nodes.Id,
   items.Id), a category enum is Kind in a file not named kind; plural file names so locals

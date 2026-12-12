@@ -4,8 +4,7 @@ const std = @import("std");
 const Game = @import("../../Game.zig");
 const Sorted = @import("../Sorted.zig");
 const fatigue = @import("fatigue.zig");
-const poise = @import("../mobs.zig");
-const mob = @import("../mobs.zig");
+const view_mobs = @import("../mobs.zig");
 const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
 const art_fx = @import("../../art/fx.zig");
@@ -82,7 +81,7 @@ pub fn tinted(game: *const Game, i: usize, s: engine.layout.Sprite) engine.layou
     return out;
 }
 
-// a burning mob's hp: a thin bar the row under the poise bar's, its end draining smoothly (a
+// a burning mob's hp: a thin bar the row under the mob bar's, its end draining smoothly (a
 // part burnt off shows the end px darker)
 fn hp_bar(sorted: *Sorted, game: *const Game, i: usize, key: f32) void {
     const mobs = &game.mobs;
@@ -90,11 +89,13 @@ fn hp_bar(sorted: *Sorted, game: *const Game, i: usize, key: f32) void {
     if (game.statuses.stacks(c, .burn) == 0) return;
     const hp = @as(f32, @floatFromInt(mobs.hp[i])) - game.statuses.burning(c);
     const most: f32 = @floatFromInt(mobs.row(i).hp);
-    const fill = @min(poise.bar_w * hp / most, poise.bar_w);
+    const fill = @min(view_mobs.bar_w * hp / most, view_mobs.bar_w);
     const pos = mobs.pos[i];
-    const left = pos[0] + (mobs.row(i).size - poise.bar_w) / 2 - particles.origin[0];
-    const top = pos[1] + mob.tops.get(mobs.kind[i]) - poise.bar_dy + 1 - particles.origin[1];
-    for (0..poise.bar_w) |x| {
+    const left = pos[0] + (mobs.row(i).size - view_mobs.bar_w) / 2 - particles.origin[0];
+    const top = pos[1] + view_mobs.tops.get(
+        mobs.kind[i],
+    ) - view_mobs.bar_dy + 1 - particles.origin[1];
+    for (0..view_mobs.bar_w) |x| {
         const at: f32 = @floatFromInt(x);
         const color: palette.Color = if (at + 1 <= fill) .red else if (at < fill) .wine else .ink;
         const cell = particles.shape_cell(.dot, color, color != .ink);
@@ -131,7 +132,7 @@ pub fn add(sorted: *Sorted, game: *const Game, i: usize, key: f32) void {
     flames(sorted, game, i, key);
     const mid = [2]f32{
         mobs.pos[i][0] + mobs.row(i).size / 2,
-        mobs.pos[i][1] + mob.tops.get(mobs.kind[i]) - poise.bar_dy - fatigue.lift_px,
+        mobs.pos[i][1] + view_mobs.tops.get(mobs.kind[i]) - view_mobs.bar_dy - fatigue.lift_px,
     };
     const c = Status.Carrier.mob(i);
     var count: f32 = 0;
@@ -162,7 +163,7 @@ test "a pip per stack, slow, annoying and poison, none for the player's mend" {
     try t.expectEqual(null, cell_of(.mend));
 }
 
-test "a mob's tint: cold slowed, sap poisoned, both in turn, none annoying" {
+test "a view_mobs's tint: cold slowed, sap poisoned, both in turn, none annoying" {
     const t = std.testing;
     const overworld = @import("../../world/overworld.zig");
     var g = Game.init_plain(&overworld.baked);
@@ -180,11 +181,11 @@ test "a mob's tint: cold slowed, sap poisoned, both in turn, none annoying" {
         seen.insert(tint(&g, 0));
     }
     try t.expect(seen.eql(.initMany(&.{ .cold, .sap })));
-    const cell: engine.layout.Cell = @bitCast(tinted(&g, 0, mob.sprite(&g, 0)).cell);
+    const cell: engine.layout.Cell = @bitCast(tinted(&g, 0, view_mobs.sprite(&g, 0)).cell);
     try t.expect(cell.tint != 0);
 }
 
-test "a burning mob's hp bar: red to its hp, the burning px darker, none unburnt" {
+test "a burning view_mobs's hp bar: red to its hp, the burning px darker, none unburnt" {
     const t = std.testing;
     const overworld = @import("../../world/overworld.zig");
     var g = Game.init_plain(&overworld.baked);
@@ -197,13 +198,13 @@ test "a burning mob's hp bar: red to its hp, the burning px darker, none unburnt
     g.mobs.hp[0] = most / 2;
     for (0..30) |_| _ = g.statuses.burn(c);
     hp_bar(&sorted, &g, 0, 0);
-    try t.expectEqual(poise.bar_w, sorted.n);
+    try t.expectEqual(view_mobs.bar_w, sorted.n);
     var reds: usize = 0;
     var wines: usize = 0;
     for (sorted.items[0..sorted.n]) |k| {
         reds += @intFromBool(k.s.cell == particles.shape_cell(.dot, .red, true));
         wines += @intFromBool(k.s.cell == particles.shape_cell(.dot, .wine, true));
     }
-    try t.expect(reds >= 3 and reds <= poise.bar_w / 2);
+    try t.expect(reds >= 3 and reds <= view_mobs.bar_w / 2);
     try t.expect(wines <= 1);
 }

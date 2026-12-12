@@ -5,7 +5,7 @@ const synth = @import("synth");
 const Rng = @import("../../Rng.zig");
 
 pub const voices = 12;
-const pan_split = @import("../pan.zig");
+const audio_pan = @import("../pan.zig");
 const Mixer = @import("../Mixer.zig");
 const one = 32767;
 // samples every note fades out over at its end (against clicks), a power of two
@@ -199,9 +199,9 @@ pub const Voice = struct {
         v.fall = if (n.decay == 0) 0 else @intCast(65536 / @max(samples_of(n.decay), 1));
         v.lp = 0;
         const vol: i32 = @intCast(@as(u32, v.now.level) * n.level / 255 * v.gain / 255);
-        const shares = pan_split.sides(v.pan);
-        for (&v.dry, shares) |*d, s| d.* = @divTrunc(vol * s * v.dry_share, pan_split.side);
-        v.send = @divTrunc(vol * (shares[0] + shares[1]) * (256 - v.dry_share), 2 * pan_split.side);
+        const shares = audio_pan.sides(v.pan);
+        for (&v.dry, shares) |*d, s| d.* = @divTrunc(vol * s * v.dry_share, audio_pan.side);
+        v.send = @divTrunc(vol * (shares[0] + shares[1]) * (256 - v.dry_share), 2 * audio_pan.side);
     }
 
     // the next note or silence; false when the call and its answers are over
@@ -239,10 +239,10 @@ pub const Voice = struct {
         v.answers -= 1;
         const first = v.first.?;
         v.now = if (v.now == first) first.mate orelse first else first;
-        const spread: i32 = pan_split.side / 4;
+        const spread: i32 = audio_pan.side / 4;
         const jitter = @as(i32, @intCast(v.rng.next() % (2 * spread + 1))) - spread;
         const mirrored = -@as(i32, v.pan) + jitter;
-        v.pan = @intCast(std.math.clamp(mirrored, -pan_split.side, pan_split.side));
+        v.pan = @intCast(std.math.clamp(mirrored, -audio_pan.side, audio_pan.side));
         v.gap = samples_of(answer_ms[0] + v.rng.next() % (answer_ms[1] - answer_ms[0]));
         v.begin();
         return true;
@@ -369,7 +369,7 @@ test "a call plays and frees its voice; a seed is one singer, another seed anoth
 
 // the strongest upper harmonic against the strongest root (the singer's pitch is drawn)
 fn brightness(x: []const i16) f64 {
-    const Meter = @import("../../dev/meter.zig");
+    const Meter = @import("../../dev/Meter.zig");
     var root: f64 = 0;
     var f: f64 = 700;
     while (f < 1400) : (f += 10) root = @max(root, Meter.tone_power(x, f, synth.rate));
@@ -413,7 +413,7 @@ test "a far call plays duller and wetter" {
 
 test "an answer comes 0.4 to 2 s after the call, from the other side; a mate answers" {
     const t = std.testing;
-    const Meter = @import("../../dev/meter.zig");
+    const Meter = @import("../../dev/Meter.zig");
     const mate: Call = .{
         .phrases = &.{.{ .notes = &.{.{ .hz = 900, .ms = 100 }} }},
         .level = 200,
@@ -454,7 +454,7 @@ test "an answer comes 0.4 to 2 s after the call, from the other side; a mate ans
 
 test "a bubble's pitch rises as it dies: goertzel at 6 khz early, higher late" {
     const t = std.testing;
-    const Meter = @import("../../dev/meter.zig");
+    const Meter = @import("../../dev/Meter.zig");
     const bubble: Call = .{
         .phrases = &.{.{ .notes = &.{.{
             .hz = 6000,

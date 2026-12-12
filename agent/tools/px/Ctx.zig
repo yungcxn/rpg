@@ -3,7 +3,7 @@
 const std = @import("std");
 const png = @import("png");
 const font = @import("font.zig");
-const Sheet = @import("Sheet.zig");
+const px_sheet = @import("sheet.zig");
 const args = @import("args.zig");
 const art = @import("art");
 const image = @import("image");
@@ -14,7 +14,7 @@ io: std.Io,
 arena: std.mem.Allocator,
 environ: *const std.process.Environ.Map,
 img: ?png.Rgba = null,
-sheet_path: []const u8 = Sheet.sheet_path,
+sheet_path: []const u8 = px_sheet.sheet_path,
 
 pub fn sheet(ctx: *Ctx) !png.Rgba {
     if (ctx.img == null) ctx.img = try image.file.read_png(ctx.io, ctx.arena, ctx.sheet_path);
@@ -89,5 +89,5 @@ pub fn area(ctx: *Ctx, words: []const []const u8, rest: *[]const []const u8) !ar
         return ctx.grid_file(words[0]);
     };
     rest.* = words[@min(4, words.len)..];
-    return Sheet.read(ctx.arena, try ctx.sheet(), try args.rect(words));
+    return px_sheet.read(ctx.arena, try ctx.sheet(), try args.rect(words));
 }

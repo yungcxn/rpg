@@ -4,7 +4,7 @@
 // reach. Three quick stabs and a backhand rip; light still held after the rip keeps stabbing
 // (a stab every 6 ticks, `flurry_stamina` each) until the bar runs dry; the heavy stab sticks
 // in a struck mob up to `rip_window` ticks, a heavy press rips it out; the second heavy drags
-// the blade across the whole body (the gunk is Game/weapons/Dreck.zig)
+// the blade across the whole body (the gunk is Game/weapons/dreck.zig)
 pub const flurry_stamina = 4;
 pub const rip_window = 40;
 pub const moves = .{

@@ -1,11 +1,11 @@
-//! tests: the pigeonhole's Decoy Parcel, a throw into the open V caught and filed, the jam
+//! tests: the pigeonhole's decoy Parcel, a throw into the open V caught and filed, the jam
 
 const std = @import("std");
 const overworld = @import("../../world/overworld.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
 const Grip = @import("Grip.zig");
-const Decoy = @import("../../entities/mobs/Decoy.zig");
+const mob_decoy = @import("../../entities/mobs/decoy.zig");
 const engine = @import("engine");
 const mob_kinds = @import("../../entities/mobs/kinds.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
@@ -42,7 +42,7 @@ test "a pot thrown into the open V is caught and filed, back turned, the slot gr
     const t = std.testing;
     var g = Game.init_plain(&overworld.baked);
     winding(&g);
-    throw_at(&g, Decoy.mouth(&g.mobs, 0, decoy));
+    throw_at(&g, mob_decoy.mouth(&g.mobs, 0, decoy));
     for (0..12) |_| {
         g.step(.empty);
         if (g.mobs.state[0] == .file) break;
@@ -62,19 +62,21 @@ test "the V shut: a pot thrown at a rolling pigeonhole is not caught" {
     var g = Game.init_plain(&overworld.baked);
     winding(&g);
     g.mobs.state[0] = .chase;
-    try t.expect(Decoy.catches(&g.mobs, 0, Decoy.mouth(&g.mobs, 0, decoy), .{ 0, 0 }) == null);
+    try t.expect(
+        mob_decoy.catches(&g.mobs, 0, mob_decoy.mouth(&g.mobs, 0, decoy), .{ 0, 0 }) == null,
+    );
     try t.expectEqual(mob_types.State.chase, g.mobs.state[0]);
 }
 
 // FIXME: this test needs no Game, only mobs/mobs (Mobs.init, update): it belongs
-// with the mobs' own tests, as does the Decoy check in the test above
+// with the mobs' own tests, as does the decoy check in the test above
 test "a knocked grazer flying into the V jams the tongs: open for the jam's time" {
     const t = std.testing;
     var r = Mobs.init(&.{ .{ 100, 100 }, .{ 100, 140 } }, &.{ .pigeonhole, .grazer });
     r.face[0] = .{ 0, 1 };
     r.state[0] = .windup;
     r.timer[0] = post.windup;
-    const at = Decoy.mouth(&r, 0, decoy);
+    const at = mob_decoy.mouth(&r, 0, decoy);
     const g_mid = r.middle(1);
     r.pos[1] = .{ r.pos[1][0] + at[0] - g_mid[0], r.pos[1][1] + at[1] - g_mid[1] };
     r.state[1] = .stagger;
@@ -92,7 +94,7 @@ fn posting(g: *Game) void {
     g.solid = @splat(false);
     g.mobs.state[0] = .lunge;
     g.mobs.timer[0] = post.active;
-    const mouth = Decoy.mouth(&g.mobs, 0, decoy);
+    const mouth = mob_decoy.mouth(&g.mobs, 0, decoy);
     const off = @Vector(2, f32){
         g.player.pos[0] - g.player.feet_middle()[0],
         g.player.pos[1] - g.player.feet_middle()[1],

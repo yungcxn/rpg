@@ -72,7 +72,7 @@ pub fn print_legend(out: *std.Io.Writer) !void {
     try out.writeAll(" ?=hole\n");
 }
 
-// FIXME: a test of Grid.zig's glyph table living in Sheet.zig: beside the table
+// FIXME: a test of Grid.zig's glyph table living in sheet.zig: beside the table
 test "glyphs cover the palette once each, then the hole" {
     try std.testing.expectEqual(palette.rgb.len + 1, art.Grid.glyphs.len);
     for (art.Grid.glyphs, 0..) |glyph, i| {

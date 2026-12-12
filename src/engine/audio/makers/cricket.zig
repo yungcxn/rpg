@@ -4,7 +4,7 @@ const std = @import("std");
 const synth = @import("synth");
 const Rng = @import("../../Rng.zig");
 
-const pan_split = @import("../pan.zig");
+const audio_pan = @import("../pan.zig");
 const Mixer = @import("../Mixer.zig");
 // each syllable rises and falls over this many samples (against clicks)
 const ramp = 96;
@@ -81,10 +81,10 @@ pub const State = struct {
                 k += skip;
                 if (st.until > 0) continue;
                 const vol: i32 = @as(i32, spec.level) * gain;
-                const shares = pan_split.sides(pan);
+                const shares = audio_pan.sides(pan);
                 st.gain = .{
-                    @divTrunc(vol * shares[0], pan_split.side),
-                    @divTrunc(vol * shares[1], pan_split.side),
+                    @divTrunc(vol * shares[0], audio_pan.side),
+                    @divTrunc(vol * shares[1], audio_pan.side),
                 };
                 st.sounding = true;
                 st.syllable = 0;
@@ -163,7 +163,7 @@ test "hushed it falls silent; let sing again each waits its own while: one by on
 }
 
 test "a cricket chorus is click free, its pace drifts" {
-    const Meter = @import("../../dev/meter.zig");
+    const Meter = @import("../../dev/Meter.zig");
     var st: State = .init(7);
     var meter: Meter = .init(synth.rate, 2);
     var dry: [2 * Mixer.block_frames]i32 = undefined;

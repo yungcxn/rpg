@@ -10,7 +10,7 @@ const overworld = @import("../../world/overworld.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const combat = @import("../../fight/combat.zig");
 const Game = @import("../../Game.zig");
-const Hits = @import("Hits.zig");
+const fight_hits = @import("hits.zig");
 const Dummy = @import("../../entities/Dummy.zig");
 const Status = @import("Status.zig");
 
@@ -52,7 +52,7 @@ pub const Spec = struct {
     // and walls and fades out with its curve (drawn as puffs, view/scene.zig)
     cloud: bool = false,
     // a bomb: it stops at a wall, the first body or the end of its flight and bursts there
-    // (Fire.blast) instead of hitting
+    // (fire.blast) instead of hitting
     blast: bool = false,
     // it hops along the ground as it flies (the view lifts it, `hop`), a puff at each landing
     bounce: bool = false,
@@ -292,7 +292,7 @@ pub fn step(game: *Game) void {
         if (spec.blast) {
             const damage = s.damage[i];
             s.kill(i);
-            Fire.blast(game, ground, damage);
+            fire.blast(game, ground, damage);
             continue;
         }
         game.parts.burst(spec.trail, ground, spec.glow_z, 8, 1.2, 0);
@@ -322,16 +322,16 @@ fn strike(game: *Game, i: usize) bool {
     while (target(game, b, s.struck[i])) |body| {
         switch (body) {
             .object => |o| {
-                if (!Hits.hit_object(game, o) or spec.pierce == 0) return true;
+                if (!fight_hits.hit_object(game, o) or spec.pierce == 0) return true;
                 continue;
             },
             .dummy => {
                 const side: i8 = if (s.dir[i][0] < 0) -1 else 1;
-                Hits.hit_dummy(game, side, s.damage[i], 0);
+                fight_hits.hit_dummy(game, side, s.damage[i], 0);
                 s.struck[i].set(dummy_bit);
             },
             .mob => |r| {
-                _ = Hits.hit_mob(game, r, s.damage[i], spec.poise, s.back(i), spec.hit.?);
+                _ = fight_hits.hit_mob(game, r, s.damage[i], spec.poise, s.back(i), spec.hit.?);
                 _ = inflict(game, r, spec);
                 s.struck[i].set(r);
             },
@@ -379,7 +379,7 @@ fn settle(game: *Game, i: usize, spec: Spec) void {
 }
 
 /// the first body in `area` the shot has not hit yet: the dummy, a mob, a standing object
-pub fn target(game: *const Game, area: [4]f32, struck: Struck) ?Hits.Target {
+pub fn target(game: *const Game, area: [4]f32, struck: Struck) ?fight_hits.Target {
     if (!struck.isSet(dummy_bit) and engine.vecmath.overlaps(
         area,
         Dummy.body(game.overworld.dummy),
@@ -392,7 +392,9 @@ pub fn target(game: *const Game, area: [4]f32, struck: Struck) ?Hits.Target {
     }
     for (game.overworld.obj_pos, 0..) |p, o| {
         if (game.progress.gone.isSet(o)) continue;
-        if (engine.vecmath.overlaps(area, Hits.object_box(p))) return .{ .object = @intCast(o) };
+        if (engine.vecmath.overlaps(area, fight_hits.object_box(p))) return .{
+            .object = @intCast(o),
+        };
     }
     return null;
 }
@@ -438,17 +440,17 @@ test "shots: no kind moves further than its own box in a tick: none skips a thin
     }
 }
 
-const util = @import("../test_util.zig");
+const test_util = @import("../test_util.zig");
 const recipes = @import("recipes");
 const engine = @import("engine");
 const mob_types = @import("../../entities/mobs/types.zig");
-const Fire = @import("../scrolls/Fire.zig");
+const fire = @import("../scrolls/fire.zig");
 const grid = @import("../../world/overworld/grid.zig");
 const particle_kinds = @import("../../fx/particles/kinds.zig");
 const game_sound = @import("../sound.zig");
 
 fn two_grazers(g: *Game) @Vector(2, f32) {
-    const m = util.mob_target(g, 70);
+    const m = test_util.mob_target(g, 70);
     g.mobs.n = 2;
     g.mobs.kind[1] = g.mobs.kind[0];
     g.mobs.hp[1] = g.mobs.hp[0];

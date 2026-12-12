@@ -5,13 +5,13 @@ const half_tile = engine.layout.tile_px / 2;
 const ambience = @import("../../audio/ambience.zig");
 const particles = @import("../../fx/particles.zig");
 const combat = @import("../../fight/combat.zig");
-const Lantern = @import("../forms/Lantern.zig");
+const lantern = @import("../forms/lantern.zig");
 const Game = @import("../../Game.zig");
 const overworld = @import("../../world/overworld.zig");
 const player_sounds = @import("player_sounds.zig");
 const engine = @import("engine");
 const particle_kinds = @import("../../fx/particles/kinds.zig");
-const Clouds = @import("Clouds.zig");
+const clouds = @import("clouds.zig");
 const Status = @import("../fight/Status.zig");
 const player_look = @import("../../player/look.zig");
 const fight_status = @import("../../fight/status.zig");
@@ -249,7 +249,7 @@ pub fn spawn_cable_sparks(self: *Game) void {
         const end = b + cable_end;
         p.emit(.arc, end, arc_z, .{ 0, 0, 0 });
         p.burst(.zap, end, arc_z, 4 + p.rand() % (zap_extra + 1), 1, 2.3);
-        Clouds.puff(self, .smoke, end, Clouds.arc_smoke);
+        clouds.puff(self, .smoke, end, clouds.arc_smoke);
     }
 }
 
@@ -280,7 +280,7 @@ pub fn spawn_embers(self: *Game) void {
     const h = self.hour();
     const dark = h >= dusk_hour or h < dawn_hour;
     if (!dark or self.tick % ember_every != 0) return;
-    const fl = Lantern.flame(self) orelse return;
+    const fl = lantern.flame(self) orelse return;
     const v = [3]f32{ p.range(-0.2, 0.2), 0, p.range(0.25, 0.4) };
     p.emit(.ember, .{ fl.at[0] + p.range(-1, 1), fl.foot }, fl.foot - fl.at[1], v);
 }

@@ -6,7 +6,7 @@
 const std = @import("std");
 const Mobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
-const Hits = @import("../fight/Hits.zig");
+const hits = @import("../fight/hits.zig");
 const Status = @import("../fight/Status.zig");
 const Zaps = @import("Zaps.zig");
 const combat = @import("../../fight/combat.zig");
@@ -89,7 +89,7 @@ pub fn fork(game: *Game, jumps: u2) void {
     const to = game.mobs.middle(target);
     Zaps.arc(game, from, to, false);
     game_sound.play_at(game, .fork_crackle, to[0]);
-    _ = Hits.hit_mob(game, target, s.damage, s.poise, from, .bolt_hit);
+    _ = hits.hit_mob(game, target, s.damage, s.poise, from, .bolt_hit);
     charge(game, target, 1);
     jump(game, target, jumps, s.damage);
 }
@@ -126,7 +126,7 @@ pub fn jump(game: *Game, from: usize, jumps: u2, damage: u8) void {
         struck.set(to);
         const a = r.middle(at);
         Zaps.arc(game, a, r.middle(to), false);
-        _ = Hits.hit_mob(game, to, damage, thunder.bolt_poise, a, .charge_zap);
+        _ = hits.hit_mob(game, to, damage, thunder.bolt_poise, a, .charge_zap);
         charge(game, to, 1);
         at = to;
     }
@@ -222,11 +222,11 @@ fn land(game: *Game, s: Strike) void {
     game_sound.play_at(game, .lightning_strike, s.at[0]);
     const jolt: u8 = if (big) Game.leap_shake_charged else Game.leap_shake;
     game.shake = @max(game.shake, jolt);
-    game.impact = Hits.impact_ticks;
+    game.impact = hits.impact_ticks;
     const hold: u8 = if (big) freeze_big else freeze;
     game.hit_stop = @max(game.hit_stop, hold);
     echoes_of(game, s);
-    const standing = Hits.burst_at(game, s.at, r, s.damage, s.poise);
+    const standing = hits.burst_at(game, s.at, r, s.damage, s.poise);
     const stacks: u3 = if (big) 2 else 1;
     for (0..game.mobs.n) |i| {
         if (standing.isSet(i)) charge(game, i, stacks);
@@ -286,7 +286,7 @@ pub fn marker(game: *const Game) ?struct { at: @Vector(2, f32), radius: f32 } {
 
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
-const util = @import("../test_util.zig");
+const test_util = @import("../test_util.zig");
 const engine = @import("engine");
 const thunder = @import("../../fight/weapons/thunder.zig");
 const game_sound = @import("../sound.zig");
@@ -353,7 +353,7 @@ test "thunder: the charge pushes the mark out and widens it; the strike lands af
 
 test "thunder: the held heavy's charge grows with the hold and reaches full at full_hold" {
     var g = scroll_with(reach_most, 0);
-    const hold = util.press(.heavy);
+    const hold = test_util.press(.heavy);
     g.step(hold);
     for (0..full_hold + 4) |_| g.step(hold);
     try t.expectEqual(@as(f32, 1), g.thunder.held);

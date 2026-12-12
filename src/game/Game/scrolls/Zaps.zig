@@ -4,7 +4,7 @@
 // each zap leaves a lightning arc the view draws for a few ticks, re-forked as it flickers
 const std = @import("std");
 const Game = @import("../../Game.zig");
-const Hits = @import("../fight/Hits.zig");
+const hits = @import("../fight/hits.zig");
 const Status = @import("../fight/Status.zig");
 
 const Zaps = @This();
@@ -67,7 +67,7 @@ fn strike(game: *Game, from: @Vector(2, f32), j: usize) void {
     game.parts.burst(.zap, .{ to[0], foot }, foot - to[1], sparks, 1.2, 1.8);
     game.parts.emit(.arc, .{ to[0], foot }, foot - to[1], .{ 0, 0, 0 });
     game_sound.play_at(game, .charge_zap, to[0]);
-    if (game.mobs.drain(j, charge_hp)) Hits.wreck(game, j);
+    if (game.mobs.drain(j, charge_hp)) hits.wreck(game, j);
 }
 
 const t = std.testing;

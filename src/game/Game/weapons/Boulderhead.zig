@@ -6,10 +6,10 @@ const combat = @import("../../fight/combat.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const grid = @import("../../world/overworld/grid.zig");
 const Game = @import("../../Game.zig");
-const Hits = @import("../fight/Hits.zig");
+const hits = @import("../fight/hits.zig");
 const Knocks = @import("Knocks.zig");
 const Dummy = @import("../../entities/Dummy.zig");
-const Particles = @import("../world/Particles.zig");
+const particles = @import("../world/particles.zig");
 
 const Boulderhead = @This();
 
@@ -211,24 +211,24 @@ fn run_crack(game: *Game) void {
 fn spike_strike(game: *Game, c: *Crack, s: Spike) void {
     const box = s.foot();
     const r = &game.mobs;
-    const sound = Hits.sounds_of(.boulderhead).hit;
+    const sound = hits.sounds_of(.boulderhead).hit;
     const honed = c.damage + c.gain;
     var met = r.meet(box, .base, &c.struck);
     while (met.next()) |i| {
         const holds = if (r.row(i).guard) |g| g.holds else 0;
         const topple = @max(c.poise, r.poise[i], holds);
-        _ = Hits.hit_mob_plain(game, i, toppling, honed, c.gain, topple, s.at, sound);
+        _ = hits.hit_mob_plain(game, i, toppling, honed, c.gain, topple, s.at, sound);
     }
     if (!c.dummy and engine.vecmath.overlaps(box, Dummy.body(game.overworld.dummy))) {
         c.dummy = true;
-        Hits.hit_dummy(game, if (c.way[0] < 0) -1 else 1, honed, c.gain);
+        hits.hit_dummy(game, if (c.way[0] < 0) -1 else 1, honed, c.gain);
     }
     for (game.overworld.obj_pos, 0..) |o, i| {
         if (game.progress.gone.isSet(i) or !engine.vecmath.overlaps(
             box,
-            Hits.object_box(o),
+            hits.object_box(o),
         )) continue;
-        _ = Hits.hit_object(game, i);
+        _ = hits.hit_object(game, i);
     }
 }
 
@@ -343,7 +343,7 @@ fn roll_on(game: *Game) void {
         const m = rb.middle(i);
         const off = (m[0] - at[0]) * across[0] + (m[1] - at[1]) * across[1];
         const side: f32 = if (off < 0) -1 else 1;
-        _ = Hits.hit_mob_plain(game, i, .push, r.harm, 0, rb.row(i).poise, at, .boulderhead_hit);
+        _ = hits.hit_mob_plain(game, i, .push, r.harm, 0, rb.row(i).poise, at, .boulderhead_hit);
         const lean = boulderhead.roll_lean;
         const aside = @Vector(2, f32){
             across[0] * side + r.way[0] * lean,
@@ -368,7 +368,7 @@ const crack_step = 2;
 
 // the stone lands: the ground kicks up all round, clods and dust thrown out, a jolt
 fn ground_blow(game: *Game, at: @Vector(2, f32), clods: usize, jolt: u8) void {
-    Particles.kick_up_ground(game, at, 0, std.math.pi * 2, clods);
+    particles.kick_up_ground(game, at, 0, std.math.pi * 2, clods);
     game.parts.burst(.clod, at, 1, clods, 1.4, 1.4);
     game.parts.burst(.dust, at, 1, clods, 1.0, 0.3);
     game.shake = @max(game.shake, jolt);
@@ -389,13 +389,13 @@ fn lay_crack(game: *Game, c: Crack, to: f32) void {
         game.parts.emit(if (k % 2 == 0) .crack_up else .crack, side, 0, .{ 0, 0, 0 });
     }
     const front = @Vector(2, f32){ c.at[0] + c.way[0] * to, c.at[1] + c.way[1] * to };
-    Particles.kick_up_ground(game, front, std.math.atan2(c.way[1], c.way[0]), 0.9, 2);
+    particles.kick_up_ground(game, front, std.math.atan2(c.way[1], c.way[0]), 0.9, 2);
     if (k % 2 == 0) game.parts.burst(.clod, front, 1, 1, 0.8, 1.0);
 }
 
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
-const util = @import("../test_util.zig");
+const test_util = @import("../test_util.zig");
 const engine = @import("engine");
 const recipes = @import("recipes");
 const boulderhead = @import("../../fight/weapons/boulderhead.zig");
@@ -405,7 +405,7 @@ const particle_kinds = @import("../../fx/particles/kinds.zig");
 // Boulderhead in hand on open ground, mob 0 `dx` px right of the player, facing left at it
 fn boulderhead_at(g: *Game, dx: f32) void {
     g.solid = @splat(false);
-    _ = util.mob_target(g, dx);
+    _ = test_util.mob_target(g, dx);
     g.player.weapon = .boulderhead;
     g.mobs.hp[0] = 200;
     g.mobs.face[0] = .{ -1, 0 };
@@ -434,7 +434,7 @@ fn wall_above(g: *Game) void {
 
 // steps until the swing is over; true when mob 0 stood open on some tick
 fn swing_opens(g: *Game) bool {
-    g.step(util.press(.attack));
+    g.step(test_util.press(.attack));
     var opened = false;
     for (0..40) |_| {
         g.step(.empty);
@@ -458,7 +458,7 @@ test "boulderhead: the forehand swing throws a mob sideways and drags the player
     boulderhead_at(&g, 30);
     const at = g.mobs.middle(0);
     const feet = g.player.feet_middle();
-    g.step(util.press(.attack));
+    g.step(test_util.press(.attack));
     run(&g, 40);
     try t.expect(g.mobs.hp[0] < 200);
     const moved = g.mobs.middle(0) - at;
@@ -473,7 +473,7 @@ test "boulderhead: a mob thrown into a wall takes the slam and stands open" {
     boulderhead_at(&walled, 30);
     wall_above(&walled);
     _ = swing_opens(&hit_only);
-    walled.step(util.press(.attack));
+    walled.step(test_util.press(.attack));
     var opened = false;
     var crunched = false;
     for (0..40) |_| {
@@ -510,7 +510,7 @@ test "knocks: a plain stagger push into a wall never slams" {
     boulderhead_at(&g, 18);
     g.player.weapon = .hedgecutter;
     wall_by(&g, .{ 1, 0 }, 1);
-    g.step(util.press(.attack));
+    g.step(test_util.press(.attack));
     run(&g, 40);
     try t.expectEqual(200 - combat.spec(.hedgecutter, .light1).damage, g.mobs.hp[0]);
     try t.expectEqual(0, g.knocks.flying.count());
@@ -523,7 +523,7 @@ test "boulderhead: the crush shoves a mob near its impact outward, unhurt outsid
     const impact_x = g.player.feet_middle()[0] + s.reach;
     g.mobs.pos[0][0] += impact_x + boulderhead.crush_radius - 4 - g.mobs.middle(0)[0];
     const at = g.mobs.middle(0);
-    g.step(util.press(.heavy));
+    g.step(test_util.press(.heavy));
     try t.expect(heard(&g, s.total() + 10, .boulderhead_crush_land));
     try t.expectEqual(@as(u8, 200), g.mobs.hp[0]);
     try t.expect(g.mobs.middle(0)[0] > at[0] + 8);
@@ -537,7 +537,7 @@ test "boulderhead: the drop's crack topples what stands on its line ahead, not b
     g.mobs.state[1] = .recover;
     g.mobs.timer[1] = 60_000;
     g.mobs.hp[1] = 200;
-    for (0..combat.charge_full + 4) |_| g.step(util.press(.attack));
+    for (0..combat.charge_full + 4) |_| g.step(test_util.press(.attack));
     try t.expect(heard(&g, 61, .boulderhead_quake));
     try t.expect(g.mobs.hp[0] < 200);
     try t.expect(g.mobs.state[0] == .open or g.mobs.state[0] == .flipped);
@@ -550,7 +550,7 @@ test "boulderhead: the crack stops at a wall: a mob past it stands" {
     var g = Game.init_plain(&overworld.baked);
     boulderhead_at(&g, 56);
     wall_by(&g, .{ -1, 0 }, 1);
-    for (0..combat.charge_full + 4) |_| g.step(util.press(.attack));
+    for (0..combat.charge_full + 4) |_| g.step(test_util.press(.attack));
     g.step(.empty);
     run(&g, 60);
     try t.expectEqual(@as(u8, 200), g.mobs.hp[0]);
@@ -560,7 +560,7 @@ test "boulderhead: the drop raises spikes along the crack from short of the ston
     var g = Game.init_plain(&overworld.baked);
     boulderhead_at(&g, 90);
     g.mobs.n = 0;
-    for (0..combat.charge_full + 4) |_| g.step(util.press(.attack));
+    for (0..combat.charge_full + 4) |_| g.step(test_util.press(.attack));
     run(&g, 20);
     var up: usize = 0;
     var nearest = std.math.floatMax(f32);
@@ -585,7 +585,7 @@ test "boulderhead: Millstone roll throws a mob on the line aside, then is reeled
         boulderhead_at(&g, 70);
         g.skilltree.set_blade_level(.boulderhead, level);
         const at = g.mobs.middle(0);
-        for (0..combat.charge_full + 4) |_| g.step(util.press(.attack));
+        for (0..combat.charge_full + 4) |_| g.step(test_util.press(.attack));
         g.step(.empty);
         const rolled = g.boulder.roll != null;
         try t.expectEqual(level == 3, rolled);
@@ -605,7 +605,7 @@ test "boulderhead: dying while the millstone rolls leaves no stone or rope behin
     boulderhead_at(&g, 90);
     g.mobs.n = 0;
     g.skilltree.set_blade_level(.boulderhead, 3);
-    for (0..combat.charge_full + 4) |_| g.step(util.press(.attack));
+    for (0..combat.charge_full + 4) |_| g.step(test_util.press(.attack));
     var ticks: usize = 0;
     while (!rolling(&g) and ticks < 40) : (ticks += 1) g.step(.empty);
     try t.expect(rolling(&g));

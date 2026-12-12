@@ -6,7 +6,7 @@ const bed = @import("makers/bed.zig");
 const cricket = @import("makers/cricket.zig");
 const rustle = @import("makers/rustle.zig");
 const Limiter = @import("Limiter.zig");
-const pan_split = @import("pan.zig");
+const audio_pan = @import("pan.zig");
 const Rng = @import("../Rng.zig");
 const call = @import("makers/call.zig");
 const adpcm = @import("adpcm");
@@ -109,13 +109,13 @@ fn start(self: *Mixer, gain: u8, pan: i8, pitch: i8) usize {
             pick = voice;
         }
     }
-    const shares = pan_split.sides(std.math.clamp(pan, -pan_split.side, pan_split.side));
+    const shares = audio_pan.sides(std.math.clamp(pan, -audio_pan.side, audio_pan.side));
     self.stream[pick] = .{};
     self.pos[pick] = 0;
     self.speed[pick] = @intCast(pitch_unit + @as(i32, pitch));
     self.gain[pick] = .{
-        @divTrunc(@as(i32, gain) * shares[0], pan_split.side),
-        @divTrunc(@as(i32, gain) * shares[1], pan_split.side),
+        @divTrunc(@as(i32, gain) * shares[0], audio_pan.side),
+        @divTrunc(@as(i32, gain) * shares[1], audio_pan.side),
     };
     return pick;
 }
@@ -165,7 +165,7 @@ fn mix_block(self: *Mixer, out: []i16) void {
     | switch (spec) {
         .noise => |noise| {
             const gain = @as(f32, @floatFromInt(level.gain)) / full * ambience_gain;
-            const pan = @as(f32, @floatFromInt(level.pan)) / pan_split.side;
+            const pan = @as(f32, @floatFromInt(level.pan)) / audio_pan.side;
             state.noise.add(noise, beds[0..out.len], gain, pan, level.drive);
         },
         .cricket => |spec_cricket| {
@@ -282,7 +282,7 @@ test "mix sums voices on both sides and voices end" {
 
 test "a stack of loud sounds stays under the limiter's top, a quiet clip is untouched" {
     const t = std.testing;
-    const Meter = @import("../dev/meter.zig");
+    const Meter = @import("../dev/Meter.zig");
     var tone: [3000]i16 = undefined;
     for (&tone, 0..) |*s, i| {
         const x: f32 = @floatFromInt(i);
@@ -369,12 +369,12 @@ test "pan: a hard side silences the other, halfway keeps the near side full" {
     const clip = encoded(&steady, &data);
     var out: [300 * channels]i16 = undefined;
     var left: Mixer = .{};
-    left.play(clip, full, -pan_split.side, 0);
+    left.play(clip, full, -audio_pan.side, 0);
     left.mix(&out);
     try t.expect(@abs(out[200 * channels] - 10240) <= 2);
     try t.expect(@abs(out[200 * channels + 1]) <= 2);
     var half: Mixer = .{};
-    half.play(clip, full, pan_split.side / 2 + 1, 0);
+    half.play(clip, full, audio_pan.side / 2 + 1, 0);
     half.mix(&out);
     try t.expect(@abs(out[200 * channels] - 5120) <= 100);
     try t.expect(@abs(out[200 * channels + 1] - 10240) <= 2);
@@ -427,7 +427,7 @@ test "the room glides: the delay moves a few samples a block toward its target" 
 }
 
 test "an echo tail stays click free while its delay glides, in tick sized pieces" {
-    const Meter = @import("../dev/meter.zig");
+    const Meter = @import("../dev/Meter.zig");
     var tone: [synth.rate / 5]i16 = undefined;
     for (&tone, 0..) |*s, i| {
         const x: f32 = @as(f32, @floatFromInt(i)) / tone.len;

@@ -1,12 +1,12 @@
 //! the clouds over the world: each kind's dithered 8 px patches, musk only to the wolf's nose
 
 const std = @import("std");
-const cells = @import("../../art/clouds.zig");
+const art_clouds = @import("../../art/clouds.zig");
 const Clouds = @import("../../world/Clouds.zig");
 const Game = @import("../../Game.zig");
 
 // each kind's patches: smoke and mist share the haze patches; scent shows to nobody
-const looks = std.EnumArray(Clouds.Kind, ?cells.Look).init(.{
+const looks = std.EnumArray(Clouds.Kind, ?art_clouds.Look).init(.{
     .smoke = .{ .first = 0, .levels = 4, .tint = .snow },
     .dust = .{ .first = 4, .levels = 3, .tint = .sand },
     .mist = .{ .first = 0, .levels = 4, .tint = .sky },
@@ -20,9 +20,9 @@ const faint = 1.0;
 
 pub fn draw(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
     const d = &game.clouds;
-    const frame: u8 = @intFromFloat(@floor(d.slide / cells.slide_px));
+    const frame: u8 = @intFromFloat(@floor(d.slide / art_clouds.slide_px));
     const wolf = game.player.form == .wolf;
-    const p: f32 = cells.patch_px;
+    const p: f32 = art_clouds.patch_px;
     var n: usize = 0;
     var y = @floor(cam[1] / p) * p;
     while (y < cam[1] + view[1]) : (y += p) {
@@ -36,7 +36,7 @@ pub fn draw(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32, view: [
                 const v = d.sample(kind, mid);
                 if (v < faint) continue;
                 if (n == out.len) return n;
-                const c = cells.patch(look, level_of(v, look.levels), frame);
+                const c = art_clouds.patch(look, level_of(v, look.levels), frame);
                 const s = engine.cell.sprite(x, y, c, 1, 1);
                 out[n] = tinted(engine.cell.flat(s), look.tint);
                 n += 1;
@@ -116,7 +116,7 @@ const Source = struct { kind: Clouds.Kind, amount: u4, ticks: u32, most: usize }
 
 // drawn 8 px patches of a kind round `at` (the view's rule: the sampled density at least faint)
 fn footprint(d: *const Clouds, kind: Clouds.Kind, at: [2]f32) usize {
-    const p: f32 = cells.patch_px;
+    const p: f32 = art_clouds.patch_px;
     var n: usize = 0;
     var y = @floor((at[1] - 160) / p) * p;
     while (y < at[1] + 160) : (y += p) {

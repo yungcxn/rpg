@@ -5,9 +5,9 @@ const cards = @import("../../cards.zig");
 const Game = @import("../../Game.zig");
 const Binder = @import("../../cards/Binder.zig");
 const Player = @import("../../Player.zig");
-const health_rules = @import("../../player/health.zig");
+const player_health = @import("../../player/health.zig");
 const combat = @import("../../fight/combat.zig");
-const Particles = @import("../world/Particles.zig");
+const particles = @import("../world/particles.zig");
 const recipes = @import("recipes");
 const SlowSoul = @import("../../cards/SlowSoul.zig");
 const Homesick = @import("../../cards/Homesick.zig");
@@ -108,7 +108,7 @@ pub fn moved(game: *Game) void {
         .hit = game.vitals.health < self.health_was,
     });
     if (out.home != null) {
-        Particles.burst_off(game, .dust, p.feet_middle(), p.feet_middle()[1], snap_dust, 0.6);
+        particles.burst_off(game, .dust, p.feet_middle(), p.feet_middle()[1], snap_dust, 0.6);
         p.place(p.pos);
         const feet = p.feet_middle();
         self.rewind.begin(&self.home, feet - p.pos);
@@ -140,9 +140,9 @@ pub fn rewinding(game: *Game) bool {
         p.set_mode(.idle);
         const full = game.skilltree.max_health;
         const back = Homesick.returns_half_hearts;
-        game.vitals.health = health_rules.heal(game.vitals.health, back, full);
+        game.vitals.health = player_health.heal(game.vitals.health, back, full);
         game.vitals.stamina = 0;
-        Particles.burst_off(game, .dust, p.feet_middle(), p.feet_middle()[1], snap_dust, 0.6);
+        particles.burst_off(game, .dust, p.feet_middle(), p.feet_middle()[1], snap_dust, 0.6);
         game.sounds.insert(.home_snap);
     }
     return true;
@@ -173,7 +173,7 @@ pub fn parried(game: *Game, opened: usize) void {
         const d = m - me;
         if (@reduce(.Add, d * d) > clang_reach_px * clang_reach_px) continue;
         if (!r.stagger(i, me)) continue;
-        Particles.spark_off(game, m, r.foot_y(i), me, stagger_sparks);
+        particles.spark_off(game, m, r.foot_y(i), me, stagger_sparks);
     }
 }
 
@@ -200,7 +200,7 @@ pub fn soaks(game: *Game, from: @Vector(2, f32)) bool {
         .spared => return true,
         .took => {
             const m = at.?;
-            Particles.spark_off(game, m, m[1] + 8, from, soak_sparks);
+            particles.spark_off(game, m, m[1] + 8, from, soak_sparks);
             game_sound.play_at(game, .soul_break, m[0]);
             return true;
         },

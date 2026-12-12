@@ -5,7 +5,7 @@ const nodes = @import("../../skilltree/nodes.zig");
 const Game = @import("../../Game.zig");
 const combat = @import("../../fight/combat.zig");
 const Player = @import("../../Player.zig");
-const Skilltree = @import("../../skilltree.zig");
+const Skilltree = @import("../../Skilltree.zig");
 
 const Control = @import("../Control.zig");
 const items = @import("../../items.zig");

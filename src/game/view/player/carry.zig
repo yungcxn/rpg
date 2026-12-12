@@ -1,6 +1,6 @@
 //! the human's lift, carry and throw: its body frames and the carried object held at the chest
 const Game = @import("../../Game.zig");
-const Carry = @import("../../Game/fight/Carry.zig");
+const carry = @import("../../Game/fight/carry.zig");
 const timings = @import("../timings.zig");
 const Sorted = @import("../Sorted.zig");
 const art_player = @import("../../art/player.zig");
@@ -29,9 +29,9 @@ fn frame(game: *const Game) ?Frame {
     if (p.form != .human or p.flinching()) return null;
     if (p.mode != .idle and p.mode != .walk and p.mode != .run) return null;
     const throw = game.carry.hold.throw;
-    if (throw > 0) return .{ .pose = .throw, .at = @intFromBool(throw <= Carry.throw_ticks / 2) };
+    if (throw > 0) return .{ .pose = .throw, .at = @intFromBool(throw <= carry.throw_ticks / 2) };
     if (game.carry.held == null) return null;
-    if (game.carry.hold.lift > Carry.lift_ticks / 2) return .{ .pose = .squat, .at = 0 };
+    if (game.carry.hold.lift > carry.lift_ticks / 2) return .{ .pose = .squat, .at = 0 };
     if (p.mode == .idle) return .{ .pose = .hold, .at = 1 };
     return .{ .pose = .walk, .at = player_look.frame(p) % @as(u32, walk_head_top.len) };
 }

@@ -3,7 +3,7 @@
 const std = @import("std");
 const nodes = @import("../skilltree/nodes.zig");
 const spots = @import("../skilltree/spots.zig");
-const Skilltree = @import("../skilltree.zig");
+const Skilltree = @import("../Skilltree.zig");
 
 const Menu = @This();
 

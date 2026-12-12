@@ -1,13 +1,13 @@
 //! sun shadow math shared by the shadow pass, the light pass and cpu tests
 
-const L = @import("layout.zig");
+const layout = @import("layout.zig");
 
 const feet_bits = 9;
 const feet_mask = (1 << feet_bits) - 1;
 const unorm16 = 65535.0;
 
 comptime {
-    if (L.max_lift << feet_bits | feet_mask > unorm16) @compileError("key overflows 16 bits");
+    if (layout.max_lift << feet_bits | feet_mask > unorm16) @compileError("key overflows 16 bits");
 }
 // a receiver counts as shadowed when a point higher than itself by this lands on it
 pub const above = 1.0;
@@ -69,11 +69,11 @@ pub fn block_span(q: [2]f32, rect: [4]f32, top: f32, d: [2]f32) [2]f32 {
 // the nearest caster point's height in the shadow map's second channel: the max blend
 // keeps the lowest landing point, whose distance sets how soft the shadow edge is
 pub fn near(h: f32) f32 {
-    return 1.0 - @min(h, L.max_lift) / L.max_lift;
+    return 1.0 - @min(h, layout.max_lift) / layout.max_lift;
 }
 
 pub fn near_height(texel: f32) f32 {
-    return (1.0 - texel) * L.max_lift;
+    return (1.0 - texel) * layout.max_lift;
 }
 
 // penumbra radius on the ground of a caster point h px up seen from a receiver lift px up:
@@ -87,7 +87,7 @@ pub fn penumbra(h: f32, lift: f32, d: [2]f32) f32 {
 
 // a shadow map texel value: height in the high bits, the caster's feet row in the low bits
 pub fn key(h: f32, feet_y: f32) f32 {
-    const hi: u32 = @intFromFloat(@min(h, L.max_lift));
+    const hi: u32 = @intFromFloat(@min(h, layout.max_lift));
     const row: u32 = @as(u32, @intFromFloat(@mod(@floor(feet_y), 1 << feet_bits)));
     return @as(f32, @floatFromInt(hi << feet_bits | row)) / unorm16;
 }

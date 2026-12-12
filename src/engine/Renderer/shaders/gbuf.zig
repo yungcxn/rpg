@@ -7,7 +7,7 @@
 // 1/16 art px and the screen point pushed `slack` forward, so a screen pixel lands in its art pixel
 // or the next one, never the one before (float noise between the passes included): `back` moves it
 // back (the scene pass maps the screen pixel to the world like the light pass does)
-const L = @import("layout.zig");
+const layout = @import("layout.zig");
 const push = @import("push.zig");
 
 pub const Bits = packed struct(u16) {
@@ -61,7 +61,11 @@ pub fn encode(
     const y = axis(grid[1], n[1], at[1]);
     const r: f32 = @floatFromInt(bits | put("back_x", x[1]) | put("back_y", y[1]));
     const rows = @min(lift, max_rows);
-    const place = L.put(Place, "lift", rows) | L.put(Place, "x", x[0]) | L.put(Place, "y", y[0]);
+    const place = layout.put(
+        Place,
+        "lift",
+        rows,
+    ) | layout.put(Place, "x", x[0]) | layout.put(Place, "y", y[0]);
     const g: f32 = @floatFromInt(place);
     const b: f32 = @floatFromInt(tint);
     return @Vector(4, f32){ r / unorm16, g / unorm16, b / unorm16, 1.0 } *
@@ -95,15 +99,15 @@ pub fn tint_of(texel: @Vector(4, f32)) u32 {
 
 // art px rows above the quad's bottom edge, 0 for the map
 pub fn lift_of(texel: @Vector(4, f32)) f32 {
-    return @floatFromInt(L.get(Place, "lift", word(texel[1])));
+    return @floatFromInt(layout.get(Place, "lift", word(texel[1])));
 }
 
 // center of the art pixel under world point `at` (a screen pixel center in world art px)
 pub fn center_of(texel: @Vector(4, f32), at: @Vector(2, f32)) @Vector(2, f32) {
     const place = word(texel[1]);
     const bits = bits_of(texel);
-    const sx: f32 = @floatFromInt(L.get(Place, "x", place));
-    const sy: f32 = @floatFromInt(L.get(Place, "y", place));
+    const sx: f32 = @floatFromInt(layout.get(Place, "x", place));
+    const sy: f32 = @floatFromInt(layout.get(Place, "y", place));
     const bx: f32 = @floatFromInt(get("back_x", bits));
     const by: f32 = @floatFromInt(get("back_y", bits));
     return .{
@@ -113,9 +117,9 @@ pub fn center_of(texel: @Vector(4, f32), at: @Vector(2, f32)) @Vector(2, f32) {
 }
 
 pub fn get(comptime name: []const u8, bits: u32) u32 {
-    return L.get(Bits, name, bits);
+    return layout.get(Bits, name, bits);
 }
 
 pub fn put(comptime name: []const u8, v: u32) u32 {
-    return L.put(Bits, name, v);
+    return layout.put(Bits, name, v);
 }

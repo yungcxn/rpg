@@ -3,7 +3,7 @@
 const std = @import("std");
 const nodes = @import("skilltree/nodes.zig");
 const spots = @import("skilltree/spots.zig");
-const skilltree_menu = @import("ui/skilltree_menu.zig");
+const SkilltreeMenu = @import("ui/SkilltreeMenu.zig");
 const skilltree_words = @import("skilltree/words.zig");
 
 const Skilltree = @This();
@@ -285,6 +285,6 @@ test "every node has a spot inside the atlas, on its twig's end" {
 
 test {
     _ = spots;
-    _ = skilltree_menu;
+    _ = SkilltreeMenu;
     _ = skilltree_words;
 }

@@ -2,7 +2,7 @@
 // audio/recipes/player.zig)
 
 const std = @import("std");
-const Particles = @import("Particles.zig");
+const particles = @import("particles.zig");
 const sfx = @import("../../audio/sfx.zig");
 const combat = @import("../../fight/combat.zig");
 const kit = @import("../../audio/kit.zig");
@@ -121,18 +121,18 @@ pub fn footfalls(self: *Game, frame: u32, strode: bool, was_facing: engine.Strip
         const second = stride == contacts[1];
         step_sound(self, @intFromBool(second), engine.Mixer.full);
         const pl = &self.player;
-        const foot = Particles.dust_at(pl.feet(), pl.feet_middle(), pl.dir, second);
+        const foot = particles.dust_at(pl.feet(), pl.feet_middle(), pl.dir, second);
         const back = self.player.dir.angle() + std.math.pi;
         const n: usize = if (self.player.mode == .walk) 1 else 2;
-        Particles.kick_up_ground(self, foot, back, 0.6, n);
+        particles.kick_up_ground(self, foot, back, 0.6, n);
     }
 }
 
 test "step dust kicks from the side the foot is on, mirrored for walking down" {
     const f = [4]f32{ 0, 0, 4, 4 };
     const m = @Vector(2, f32){ 10, 2 };
-    try std.testing.expectEqual(@as(f32, 8), Particles.dust_at(f, m, .up, false)[0]);
-    try std.testing.expectEqual(@as(f32, 12), Particles.dust_at(f, m, .up, true)[0]);
-    try std.testing.expectEqual(@as(f32, 12), Particles.dust_at(f, m, .down, false)[0]);
-    try std.testing.expectEqual(@as(f32, 8), Particles.dust_at(f, m, .down, true)[0]);
+    try std.testing.expectEqual(@as(f32, 8), particles.dust_at(f, m, .up, false)[0]);
+    try std.testing.expectEqual(@as(f32, 12), particles.dust_at(f, m, .up, true)[0]);
+    try std.testing.expectEqual(@as(f32, 12), particles.dust_at(f, m, .down, false)[0]);
+    try std.testing.expectEqual(@as(f32, 8), particles.dust_at(f, m, .down, true)[0]);
 }

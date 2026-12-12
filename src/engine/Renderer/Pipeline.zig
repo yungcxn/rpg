@@ -1,8 +1,8 @@
 //! one graphics pipeline built from spirv shader modules
 
 const c = @import("c_vk_glfw");
-const vk_result = @import("result.zig");
-const L = @import("shaders/layout.zig");
+const vk_result = @import("vk_result.zig");
+const layout = @import("shaders/layout.zig");
 const Command = @import("Command.zig");
 
 // FIXME: each of the three pipelines makes its own pipeline layout from the same set layout and
@@ -128,7 +128,7 @@ pub fn init(
     const push_range = c.VkPushConstantRange{
         .stageFlags = c.VK_SHADER_STAGE_VERTEX_BIT | c.VK_SHADER_STAGE_FRAGMENT_BIT,
         .offset = 0,
-        .size = @sizeOf(L.Push),
+        .size = @sizeOf(layout.Push),
     };
     const pipeline_layout_ci = c.VkPipelineLayoutCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,

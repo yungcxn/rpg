@@ -225,7 +225,7 @@ pub const Hud = struct {
 };
 
 // the plain windows' motion (talk, bag, menu); the skill tree rises and the binder pulls cards by
-// their own (ui/skilltree_menu.zig, ui/cards_menu.zig)
+// their own (ui/SkilltreeMenu.zig, ui/CardsMenu.zig)
 pub const State = struct {
     talk: Window = .{},
     bag: Window = .{},

@@ -5,8 +5,7 @@ const particles = @import("../../fx/particles.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const Sorted = @import("../Sorted.zig");
-const poise = @import("../mobs.zig");
-const mob_view = @import("../mobs.zig");
+const view_mobs = @import("../mobs.zig");
 const engine = @import("engine");
 
 pub const cells = struct {
@@ -21,7 +20,7 @@ pub const cells = struct {
 // the diamond's middle pixel inside its tile, both axes
 pub const mid_px = 4;
 pub const gap_px = 6;
-// the pips' middle over the poise bar's row
+// the pips' middle over the view_mobs bar's row
 pub const lift_px = 5;
 pub const pop_ticks = 6;
 pub const blink_ticks = 12;
@@ -38,7 +37,7 @@ pub fn add(sorted: *Sorted, mobs: *const Mobs, i: usize, key: f32, tick: u32) vo
     const f = mobs.fatigue[i];
     const mid = [2]f32{
         mobs.pos[i][0] + mobs.row(i).size / 2,
-        mobs.pos[i][1] + mob_view.tops.get(mobs.kind[i]) - poise.bar_dy - lift_px,
+        mobs.pos[i][1] + view_mobs.tops.get(mobs.kind[i]) - view_mobs.bar_dy - lift_px,
     };
     const k = key + Sorted.key_bias.poise_bar;
     if (f.news == .snapped and f.ago < split_ticks) return split(sorted, f.ago, mid, k);

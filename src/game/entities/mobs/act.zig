@@ -4,11 +4,11 @@
 const std = @import("std");
 const grid = @import("../../world/overworld/grid.zig");
 const Mobs = @import("../Mobs.zig");
-const Moves = @import("Specials.zig");
-const Decoy = @import("Decoy.zig");
+const specials = @import("specials.zig");
+const decoy = @import("decoy.zig");
 const types = @import("types.zig");
 const kinds = @import("kinds.zig");
-const bend = @import("collie_drive.zig");
+const collie_drive = @import("collie_drive.zig");
 const stale_px = 1.5 * Mobs.tile_px;
 pub const patrol_radius = 36.0;
 const circle_steer = 2;
@@ -48,8 +48,8 @@ pub fn act(
     r.bump[i] = Mobs.no_bump;
     const before = r.timer[i];
     r.timer[i] -|= 1;
-    if (c.footing != null) Moves.tick_legs(r, i);
-    if (c.lawn != null) Moves.homecoming(r, i);
+    if (c.footing != null) specials.tick_legs(r, i);
+    if (c.lawn != null) specials.homecoming(r, i);
     if (c.winding) _ = r.reels[i].tick();
     r.fatigue[i].tick();
     if (c.herd == .member) r.herd.tick_call(i);
@@ -59,9 +59,9 @@ pub fn act(
     }
     if (c.shed) |d| switch (r.state[i]) {
         .patrol, .alert, .chase => if (r.herd.nearest_stray(r, i)) |s| {
-            return Moves.fetch_start(r, i, d, s);
+            return specials.fetch_start(r, i, d, s);
         },
-        .fetch => return Moves.fetching(r, i, d, solid),
+        .fetch => return specials.fetching(r, i, d, solid),
         else => {},
     };
     if (c.blast) |b| switch (r.state[i]) {
@@ -79,8 +79,8 @@ pub fn act(
         else => {},
     };
     if (c.decoy) |d| switch (r.state[i]) {
-        .windup => if (Decoy.flying_in(r, i, d)) |_| return Decoy.jam(r, i, d),
-        .file => return Decoy.filing(r, i),
+        .windup => if (decoy.flying_in(r, i, d)) |_| return decoy.jam(r, i, d),
+        .file => return decoy.filing(r, i),
         else => {},
     };
     if (c.beam) |b| switch (r.state[i]) {
@@ -116,10 +116,10 @@ pub fn act(
             return .lunge;
         },
         .recover, .stagger, .open, .flipped => return recovering(turn, c),
-        .blind => if (c.lawn) |l| Moves.blind(r, i, l, solid),
+        .blind => if (c.lawn) |l| specials.blind(r, i, l, solid),
         .roll => if (c.freewheel) |f| {
             const recover = c.guard.?.then.recover;
-            return Moves.rolling(r, i, f, recover, solid);
+            return specials.rolling(r, i, f, recover, solid);
         },
         .guard => if (c.guard) |g| if (r.timer[i] == 0) {
             r.pick[i] = c.attacks.len;
@@ -377,7 +377,7 @@ pub fn stride(
     v: @Vector(2, f32),
     solid: *const grid.Tiles.Solid,
 ) void {
-    if (c.lawn != null and Moves.lawn_blocks(r, i, v)) return;
+    if (c.lawn != null and specials.lawn_blocks(r, i, v)) return;
     r.move(i, v, solid);
 }
 
@@ -461,7 +461,7 @@ fn windup(t: Turn) ?types.Event {
     if (r.timer[i] == 0) {
         r.state[i] = .lunge;
         r.timer[i] = a.active;
-        if (a.curve > 0) bend.start(r, i, a.curve, a.active);
+        if (a.curve > 0) collie_drive.start(r, i, a.curve, a.active);
         return .lunge;
     }
     return null;
@@ -472,9 +472,9 @@ fn lunging(t: Turn, comptime c: kinds.KindRow) ?types.Event {
     const i = t.i;
     const a = t.a;
     const solid = t.solid;
-    if (a.curve > 0) bend.step(r, i);
+    if (a.curve > 0) collie_drive.step(r, i);
     const v = engine.vecmath.scale(r.aim[i], a.speed);
-    if (c.lawn) |l| if (Moves.lawn_blocks(r, i, v)) return Moves.brake(r, i, l);
+    if (c.lawn) |l| if (specials.lawn_blocks(r, i, v)) return specials.brake(r, i, l);
     r.move(i, v, solid);
     if (r.timer[i] == 0) {
         if (r.state[i] == .lunge and a.gap > 0) {
@@ -495,9 +495,9 @@ fn recovering(t: Turn, comptime c: kinds.KindRow) ?types.Event {
     const target = t.target;
     const solid = t.solid;
     r.move(i, r.aim[i], solid);
-    r.aim[i] = engine.vecmath.scale(r.aim[i], Moves.push_fade);
+    r.aim[i] = engine.vecmath.scale(r.aim[i], specials.push_fade);
     if (c.lawn) |l| if (r.state[i] != .recover) {
-        if (Moves.knocked_out(r, i, l)) |e| return e;
+        if (specials.knocked_out(r, i, l)) |e| return e;
     };
     if (r.timer[i] == 0) {
         r.state[i] = .chase;

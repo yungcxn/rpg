@@ -8,7 +8,7 @@ const engine = @import("engine");
 const palette = @import("palette");
 const Shots = @import("../../Game/fight/Shots.zig");
 const Ring = @import("../../Game/fight/Ring.zig");
-const Fire = @import("../../Game/scrolls/Fire.zig");
+const fire = @import("../../Game/scrolls/fire.zig");
 
 const nova_lift = 10;
 const shot_frame_ticks = 4;
@@ -117,7 +117,7 @@ pub fn add_nova(sorted: *Sorted, game: *const Game) void {
 // flickering out of step, sorted with what stands near it
 pub fn add_fire_circle(sorted: *Sorted, game: *const Game) void {
     if (!game.fire_circle.on) return;
-    for (Fire.flames(game), 0..) |f, k| {
+    for (fire.flames(game), 0..) |f, k| {
         const frame = art_fx.flame[(game.tick / circle_frame_ticks + k) % art_fx.flame.len];
         const sp = engine.cell.sprite(
             @round(f[0] - engine.layout.tile_px / 2),

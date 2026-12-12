@@ -93,7 +93,7 @@ fn table_header(buf: []u8) ![]const u8 {
     return buf[0..len];
 }
 
-fn buy_code(result: sim.skilltree.Buy) u8 {
+fn buy_code(result: sim.Skilltree.Buy) u8 {
     return switch (result) {
         .bought => 'b',
         .owned => 'o',
@@ -103,7 +103,7 @@ fn buy_code(result: sim.skilltree.Buy) u8 {
 }
 
 test "skilltree.buy matches the proven lean model: codes, enhancers and owned set per step" {
-    const Skilltree = sim.skilltree;
+    const Skilltree = sim.Skilltree;
     var lines = std.mem.splitScalar(u8, skilltree_cases, '\n');
     var header_buf: [2048]u8 = undefined;
     try std.testing.expectEqualStrings(try table_header(&header_buf), lines.next().?);
@@ -144,7 +144,7 @@ test "skilltree.buy matches the proven lean model: codes, enhancers and owned se
 }
 
 test "heart and stamina pieces match the proven lean model after every piece" {
-    const Skilltree = sim.skilltree;
+    const Skilltree = sim.Skilltree;
     var lines = std.mem.splitScalar(u8, pieces_cases, '\n');
     var header_buf: [128]u8 = undefined;
     const header = try std.fmt.bufPrint(
@@ -179,7 +179,7 @@ test "heart and stamina pieces match the proven lean model after every piece" {
 }
 
 test "health.hit and health.heal match the proven lean model" {
-    const health = sim.health;
+    const health = sim.player_health;
     var lines = std.mem.splitScalar(u8, health_cases, '\n');
     _ = lines.next().?;
     var n: usize = 0;
@@ -223,7 +223,7 @@ fn replay_game(events: []const u8, want: *std.mem.TokenIterator(u8, .any)) !void
         const amount = if (e.len > 1) try std.fmt.parseInt(u8, e[1..], 10) else 0;
         switch (e[0]) {
             'h' => g.hurt(amount, .{ 0, 0 }),
-            'a' => g.vitals.health = sim.health.heal(
+            'a' => g.vitals.health = sim.player_health.heal(
                 g.vitals.health,
                 amount,
                 g.skilltree.max_health,
@@ -360,7 +360,7 @@ test "fit.runs_around matches the proven lean walks on every grid" {
 }
 
 test "Knock.step, travelled and slam_tick match the proven lean model of the roll" {
-    const knock = sim.Knock;
+    const knock = sim.Roll;
     var lines = std.mem.splitScalar(u8, roll_cases, '\n');
     _ = lines.next().?;
     var n: usize = 0;

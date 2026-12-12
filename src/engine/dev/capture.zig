@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const builtin = @import("builtin");
-const types = @import("../frame.zig");
+const engine_frame = @import("../frame.zig");
 const layout = @import("../Renderer/shaders/layout.zig");
 
 pub const version: u32 = 3;
@@ -13,13 +13,14 @@ comptime {
     if (builtin.cpu.arch.endian() != .little) @compileError("capture files are little endian");
 }
 
-// FIXME: Head and Flags restate types.Frame field by field and frame() and encode() map them by
-// hand: a new Frame field that misses the three places is silently not captured. A comptime
-// check that every types.Frame field has its Head or Flags twin (slices: a count) catches it
+// FIXME: Head and Flags restate engine_frame.Frame field by field and frame() and encode() map
+// them by hand: a new Frame field that misses the three places is silently not captured. A
+// comptime check that every engine_frame.Frame field has its Head or Flags twin (slices: a
+// count) catches it
 pub const Head = extern struct {
     magic: [4]u8 = magic,
     version: u32 = version,
-    // wyhash of the sheet, material, map and menu images (types.Config)
+    // wyhash of the sheet, material, map and menu images (engine_frame.Config)
     assets: [4]u64,
     view: [2]f32,
     cam: [2]f32,
@@ -62,7 +63,7 @@ pub const Capture = struct {
     warm: [16]u4,
 
     // the frame to render; points into `self`
-    pub fn frame(self: *const Capture) types.Frame {
+    pub fn frame(self: *const Capture) engine_frame.Frame {
         const h = &self.head;
         return .{
             .cam = h.cam,
@@ -89,13 +90,13 @@ pub const Capture = struct {
 };
 
 pub fn assets(
-    sheet: types.Image,
-    material: types.Image,
-    map: types.Image,
-    menu: types.Image,
+    sheet: engine_frame.Image,
+    material: engine_frame.Image,
+    map: engine_frame.Image,
+    menu: engine_frame.Image,
 ) [4]u64 {
     var out: [4]u64 = undefined;
-    for (&out, [_]types.Image{ sheet, material, map, menu }) |*o, img| {
+    for (&out, [_]engine_frame.Image{ sheet, material, map, menu }) |*o, img| {
         var h = std.hash.Wyhash.init(0);
         h.update(std.mem.asBytes(&[2]u32{ img.w, img.h }));
         h.update(std.mem.sliceAsBytes(img.texels));
@@ -104,7 +105,7 @@ pub fn assets(
     return out;
 }
 
-pub fn encode(gpa: std.mem.Allocator, f: types.Frame, view: [2]f32, hashes: [4]u64) ![]u8 {
+pub fn encode(gpa: std.mem.Allocator, f: engine_frame.Frame, view: [2]f32, hashes: [4]u64) ![]u8 {
     var head: Head = .{
         .assets = hashes,
         .view = view,
@@ -214,7 +215,7 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
         .{ .x = -3, .y = 4, .cell = 8, .size = 10 },
     };
     const lights = [_]layout.Light{.{ .x = 5, .y = 6, .radius = 40, .color = 0xffaa00 }};
-    const f: types.Frame = .{
+    const f: engine_frame.Frame = .{
         .cam = .{ 10, 20 },
         .time = 77,
         .palette = &palette,
@@ -261,8 +262,8 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
 test "the hash covers the menu atlas: another menu image is another capture" {
     const a: [1]u32 = .{1};
     const b: [1]u32 = .{2};
-    const img = types.Image{ .w = 1, .h = 1, .texels = &a };
-    const other = types.Image{ .w = 1, .h = 1, .texels = &b };
+    const img = engine_frame.Image{ .w = 1, .h = 1, .texels = &a };
+    const other = engine_frame.Image{ .w = 1, .h = 1, .texels = &b };
     const same = assets(img, img, img, img);
     const changed = assets(img, img, img, other);
     try std.testing.expectEqual(same[2], changed[2]);

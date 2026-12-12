@@ -5,7 +5,7 @@ const std = @import("std");
 const Game = @import("../Game.zig");
 const controls = @import("../input/controls.zig");
 const catalog = @import("../items/catalog.zig");
-const health_rules = @import("../player/health.zig");
+const player_health = @import("../player/health.zig");
 const items = @import("../items.zig");
 const Bag = @import("../ui/Bag.zig");
 
@@ -146,7 +146,7 @@ pub fn ui(self: *Game) void {
     u.menu.set(self.open(.menu));
     u.step();
     const bar_max = self.skilltree.stamina_max;
-    const fill = health_rules.stamina_px(self.vitals.stamina, bar_max);
+    const fill = player_health.stamina_px(self.vitals.stamina, bar_max);
     u.hud.stamina(fill, bar_max, self.player.events.denied);
     u.hud.hearts(self.vitals.health);
     u.hud.wield(@backingInt(self.player.weapon));
@@ -167,7 +167,7 @@ pub fn eat(self: *Game, slot: u8) void {
     const info = catalog.table.get(it);
     const full = self.vitals.health >= self.skilltree.max_health;
     if (info.heals == 0 or full or !self.inventory.take(it)) return;
-    self.vitals.health = health_rules.heal(
+    self.vitals.health = player_health.heal(
         self.vitals.health,
         info.heals,
         self.skilltree.max_health,

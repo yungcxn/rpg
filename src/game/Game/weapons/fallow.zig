@@ -36,7 +36,7 @@ pub fn step(game: *Game, _: ?[4]f32) void {
 
 const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
-const util = @import("../test_util.zig");
+const test_util = @import("../test_util.zig");
 const fallow = @import("../../fight/weapons/fallow.zig");
 const game_sound = @import("../sound.zig");
 
@@ -45,8 +45,8 @@ fn poisoned(g: *const Game) u3 {
 }
 
 fn cut_once(g: *Game) void {
-    _ = util.mob_target(g, 20);
-    g.step(util.press(.attack));
+    _ = test_util.mob_target(g, 20);
+    g.step(test_util.press(.attack));
     for (0..60) |_| g.step(.empty);
 }
 
@@ -65,7 +65,7 @@ test "fallow: a landed cut poisons up to its level: level 1 one stack, level 2 t
 
 test "fallow: the hook drags a staggered mob its px toward the player" {
     var g = Game.init_plain(&overworld.baked);
-    _ = util.mob_target(&g, 30);
+    _ = test_util.mob_target(&g, 30);
     g.player.weapon = .fallow;
     g.player.move = .light3;
     const me = g.player.feet_middle();
@@ -79,11 +79,11 @@ test "fallow: the hook drags a staggered mob its px toward the player" {
 
 test "fallow: the heavy dashes the player through a mob, cutting it once" {
     var g = Game.init_plain(&overworld.baked);
-    _ = util.mob_target(&g, 24);
+    _ = test_util.mob_target(&g, 24);
     g.player.weapon = .fallow;
     g.mobs.hp[0] = 200;
     const x = g.player.pos[0];
-    g.step(util.press(.heavy));
+    g.step(test_util.press(.heavy));
     for (0..80) |_| g.step(.empty);
     try t.expectApproxEqAbs(x + fallow.dash_px, g.player.pos[0], 1);
     try t.expectEqual(200 - combat.spec(.fallow, .heavy).damage, g.mobs.hp[0]);
@@ -92,12 +92,12 @@ test "fallow: the heavy dashes the player through a mob, cutting it once" {
 
 test "fallow: at level 3 one heavy press dashes there and straight back, cutting twice" {
     var g = Game.init_plain(&overworld.baked);
-    _ = util.mob_target(&g, 24);
+    _ = test_util.mob_target(&g, 24);
     g.player.weapon = .fallow;
     g.skilltree.set_blade_level(.fallow, 3);
     g.mobs.hp[0] = 200;
     const x = g.player.pos[0];
-    g.step(util.press(.heavy));
+    g.step(test_util.press(.heavy));
     var went: f32 = 0;
     for (0..120) |_| {
         g.step(.empty);

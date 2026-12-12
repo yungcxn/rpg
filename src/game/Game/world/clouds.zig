@@ -1,7 +1,7 @@
 //! the clouds' turn: what breathes, smokes and steams into the air, the wind, what bodies feel
 
 const std = @import("std");
-const clouds_mod = @import("../../world/Clouds.zig");
+const Clouds = @import("../../world/Clouds.zig");
 const Game = @import("../../Game.zig");
 const particles = @import("../../fx/particles.zig");
 const grid = @import("../../world/overworld/grid.zig");
@@ -30,13 +30,13 @@ pub fn step(self: *Game) void {
     const cover = &self.overworld.cover;
     const me = self.player.feet_middle();
     const beat = self.tick % engine.wind.wind_ticks == 0;
-    var bodies: clouds_mod.Bodies = .empty;
-    if (clouds_mod.tile_at(me)) |t| bodies.set(t);
+    var bodies: Clouds.Bodies = .empty;
+    if (Clouds.tile_at(me)) |t| bodies.set(t);
     const r = &self.mobs;
     for (0..r.n) |i| {
         if (!r.alive(i)) continue;
         const f = r.feet(i);
-        if (clouds_mod.tile_at(f)) |t| bodies.set(t);
+        if (Clouds.tile_at(f)) |t| bodies.set(t);
         if (beat and r.row(i).senses.nose) d.add(cover, .musk, f, breath);
     }
     if (beat) d.add(cover, .scent, me, breath);
@@ -87,7 +87,7 @@ pub fn cut(self: *Game, box: [4]f32) void {
         var x = @floor(box[0] / tile) * tile;
         while (x < box[0] + box[2]) : (x += tile) {
             const mid = @Vector(2, f32){ x + tile / 2, y + tile / 2 };
-            const t = clouds_mod.tile_at(mid) orelse continue;
+            const t = Clouds.tile_at(mid) orelse continue;
             if (self.overworld.tall[t] == .none) continue;
             self.clouds.add(&self.overworld.cover, .chaff, mid, chaff_cut);
             cut_any = true;
@@ -108,7 +108,7 @@ pub fn bang(self: *Game, i: usize) void {
         while (x <= m[0] + b.depth) : (x += tile) {
             const mid = @Vector(2, f32){ x + tile / 2, y + tile / 2 };
             if (!r.in_blast(i, mid)) continue;
-            if (clouds_mod.tile_at(mid)) |t| self.clouds.clear_tile(t);
+            if (Clouds.tile_at(mid)) |t| self.clouds.clear_tile(t);
         }
     }
     const c = r.blasters.cone(i);
@@ -123,6 +123,6 @@ pub fn bang(self: *Game, i: usize) void {
     }
 }
 
-pub fn puff(self: *Game, kind: clouds_mod.Kind, at: @Vector(2, f32), amount: u4) void {
+pub fn puff(self: *Game, kind: Clouds.Kind, at: @Vector(2, f32), amount: u4) void {
     self.clouds.add(&self.overworld.cover, kind, at, amount);
 }

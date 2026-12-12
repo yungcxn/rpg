@@ -17,7 +17,7 @@ setup facts:
   fails, replay red), a capture diff a game change (run_speed: capture differs, replay green).
   The window fit and the Config images come from the build (view and asset hashes), not replay.
 
-sound checks (engine/dev/meter.zig; the thresholds cost time to find):
+sound checks (engine/dev/Meter.zig; the thresholds cost time to find):
 - click = a 1 ms block's max |first diff| > 300 and > 3x the max of the blocks +-5 ms (a median
   fails: pulses under 250 hz edge under half the blocks; buzz edges hit 2.3x, real cuts 3-44x).
   goertzel note / semitone >= 8 (talk 30 ms: 18, the rest 128+).

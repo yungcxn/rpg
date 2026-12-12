@@ -5,16 +5,16 @@ const scene = @import("../scene.zig");
 const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const View = @import("../../View.zig");
-const Lantern = @import("../../Game/forms/Lantern.zig");
-const VampireChange = @import("../../Game/forms/VampireChange.zig");
-const Leopard = @import("../../Game/forms/Leopard.zig");
-const Particles = @import("../../Game/world/Particles.zig");
+const forms_lantern = @import("../../Game/forms/lantern.zig");
+const vampire_change = @import("../../Game/forms/vampire_change.zig");
+const leopard = @import("../../Game/forms/leopard.zig");
+const particles = @import("../../Game/world/particles.zig");
 const zaps = @import("../fight/zaps.zig");
 const lighting = @import("../../world/lighting.zig");
 const catalog = @import("../../items/catalog.zig");
 const ambience = @import("../../audio/ambience.zig");
 const tripod = @import("../mobs/tripod.zig");
-const mob = @import("../mobs.zig");
+const view_mobs = @import("../mobs.zig");
 const player = @import("../player.zig");
 const night = @import("night.zig");
 const Uses = @import("../../Game/world/Uses.zig");
@@ -93,8 +93,8 @@ pub fn lights(
             me.x + engine.layout.tile_px / 2,
             engine.cull.bottom(me) - foot_row,
         };
-        const height = if (Lantern.held(game, me)) |s|
-            ground[1] - (s.y + Lantern.flame_at[1])
+        const height = if (forms_lantern.held(game, me)) |s|
+            ground[1] - (s.y + forms_lantern.flame_at[1])
         else
             engine.layout.tile_px;
         const color = lighting.by_night(held.color, game.hour());
@@ -154,8 +154,8 @@ pub fn lights(
         });
     }
     for (game.zaps.arcs.items) |a| if (zaps.light(a)) |light| lit.add(light);
-    if (VampireChange.light(game, me)) |light| lit.add(light);
-    if (Leopard.light(game, me)) |light| lit.add(light);
+    if (vampire_change.light(game, me)) |light| lit.add(light);
+    if (leopard.light(game, me)) |light| lit.add(light);
 
     if (game.player.weapon == .wren) {
         lit.add(.{
@@ -196,7 +196,7 @@ pub fn lights(
     }
 
     if (arc_flash(game.tick)) |radius| for (game.overworld.buzz) |b| {
-        const end = [2]f32{ b[0] + Particles.cable_end[0], b[1] + Particles.cable_end[1] };
+        const end = [2]f32{ b[0] + particles.cable_end[0], b[1] + particles.cable_end[1] };
         if (!engine.cull.near(end[0], end[1], radius, cam, view)) continue;
         lit.add(.{
             .x = end[0],
@@ -213,7 +213,7 @@ pub fn lights(
         if (mobs.kind[i] == .tripod and awake) {
             lit.n += tripod.lights(lit.out[lit.n..], mobs, i, game.hour());
         }
-        lit.add(mob.eye_light(game, i) orelse continue);
+        lit.add(view_mobs.eye_light(game, i) orelse continue);
     }
 
     var flies: [night.max_fireflies][2]f32 = undefined;

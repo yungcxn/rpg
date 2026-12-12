@@ -332,7 +332,7 @@
           "title": "weapon spread in Game/: one weapon table and hooks, shared reel, sweep, mob set type",
           "state": "done",
           "notes": [
-            "Game.zig:564, Hits.zig hooks and perks, Particles weapon switch, Wellchain/Shots union",
+            "Game.zig:564, hits.zig hooks and perks, Particles weapon switch, Wellchain/Shots union",
             "Knocks u16 mob sets, Boulderhead sweep, Dreck/Fallow cut, Moon is_heavy, Shears opposite"
           ]
         },
@@ -386,10 +386,10 @@
         {
           "id": "cx-import-names",
           "title": "every import named after its file (folder prefix outside a generic name or on a clash)",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "138 found 2026-12-12: Knock = Roll.zig, Moves = Specials.zig, *_cmds, util",
-            "scan import names against file names; a layers check keeps it after"
+            "built: 128 imports renamed, 31 files recased; layers checks names and file case",
+            "waits on the full gate (--gpu --full) before work done"
           ]
         },
         {
@@ -423,7 +423,7 @@
           "title": "src/engine FIXMEs (~40, Renderer 26)",
           "state": "ready",
           "notes": [
-            "with the rng hash: Dreck.zig and the five other tick rolls (its FIXME)"
+            "with the rng hash: dreck.zig and the five other tick rolls (its FIXME)"
           ]
         },
         {
@@ -1126,7 +1126,7 @@
           "title": "perks waiting on systems: Bank Shot, Short Fuse, Tinder, Grain, more",
           "state": "idea",
           "notes": [
-            "fire is in (Game/scrolls/Fire.zig); check cannon, charge levels, Fatigue faces",
+            "fire is in (Game/scrolls/fire.zig); check cannon, charge levels, Fatigue faces",
             "Nose: a head turn pose and how near; Parasol: shade known to the sim"
           ]
         }
@@ -1640,7 +1640,7 @@
           "title": "plans/forms.txt: plans vs the built cyborg, vampire, leopard kits",
           "state": "idea",
           "notes": [
-            "the plans (2026-12-04) predate the built kits (audio/kit.zig, forms/VampireChange.zig)",
+            "the plans (2026-12-04) predate the built kits (audio/kit.zig, forms/vampire_change.zig)",
             "cut what the code says, keep the unbuilt cues as plans or move them to an entry"
           ]
         },
@@ -1929,7 +1929,7 @@
           "state": "ready",
           "notes": [
             "the user 2026-12-10: \"not regenerating by itself, i want that\"",
-            "today only hits fill it (Game/fight/Hits.zig gain_mana): ask the rate, do hits still add"
+            "today only hits fill it (Game/fight/hits.zig gain_mana): ask the rate, do hits still add"
           ]
         },
         {
@@ -2114,7 +2114,7 @@
         },
         {
           "id": "class-copy-cold",
-          "title": "Hits.zig and Edge.zig read combat classes by value",
+          "title": "hits.zig and Edge.zig read combat classes by value",
           "state": "idea",
           "notes": [
             "classes.get(w) copies a whole Class on cold paths; getPtrConst like Player now",
