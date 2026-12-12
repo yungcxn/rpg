@@ -4,9 +4,6 @@ const std = @import("std");
 const png = @import("png");
 const gif = @import("gif.zig");
 
-// FIXME: not_rgba8 has no reader
-pub const not_rgba8 = "png not 8 bit rgba";
-
 pub fn read_png(io: std.Io, gpa: std.mem.Allocator, path: []const u8) !png.Rgba {
     const bytes = try std.Io.Dir.cwd().readFileAlloc(io, path, gpa, .unlimited);
     defer gpa.free(bytes);

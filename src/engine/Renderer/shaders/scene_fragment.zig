@@ -59,8 +59,9 @@ fn texel_word(index: u32, mat: u32, glow: u32, shimmer: u32) u32 {
 }
 
 fn sheet_material(x: u32, y: u32) u32 {
-    const t = fetch.texel(u32, material, .{ @bitCast(x >> 1), @bitCast(y) })[0];
-    return t >> @intCast((x & 1) * 16) & 0xffff;
+    const bits = @bitSizeOf(layout.Material);
+    const t = fetch.texel(u32, material, .{ @bitCast(x / layout.material_px), @bitCast(y) })[0];
+    return t >> @intCast(x % layout.material_px * bits) & (1 << bits) - 1;
 }
 
 fn sprite_texel(x: i32, y: i32, org: u32, quad: u32, base: @Vector(2, f32)) u32 {

@@ -5,6 +5,7 @@ const std = @import("std");
 const sheet = @import("sheet.zig");
 const image = @import("image");
 const art = @import("art");
+const layout = @import("layout");
 
 pub fn main(init: std.process.Init) !void {
     const argv = try init.minimal.args.toSlice(init.arena.allocator());
@@ -17,7 +18,7 @@ pub fn main(init: std.process.Init) !void {
         return err;
     };
     defer gpa.free(colors.texels);
-    try sheet.write(init.io, argv[2], colors);
+    try sheet.write(init.io, argv[2], layout.ColorTexel, colors);
 }
 
 test "the menu atlas is in the palette and fits a sprite" {
@@ -27,11 +28,11 @@ test "the menu atlas is in the palette and fits a sprite" {
     defer gpa.free(img.px);
     const colors = try sheet.pack_colors(gpa, img);
     defer gpa.free(colors.texels);
-    try std.testing.expectEqual(img.w / 8, colors.w_texels);
+    try std.testing.expectEqual(img.w / layout.color_px, colors.w_texels);
     try std.testing.expect(img.w % art.Grid.tile_px == 0 and img.h % art.Grid.tile_px == 0);
     var seen: u16 = 0;
-    for (colors.texels) |t| for (0..8) |k| {
-        seen |= @as(u16, 1) << @intCast(t >> @intCast(k * 4) & 15);
+    for (colors.texels) |t| for (0..layout.color_px) |k| {
+        seen |= @as(u16, 1) << @intCast(t >> @intCast(k * layout.color_bits) & 15);
     };
     try std.testing.expect(seen & 1 != 0 and @popCount(seen) > 8);
 }

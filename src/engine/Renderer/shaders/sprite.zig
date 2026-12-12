@@ -50,10 +50,9 @@ pub fn quad_of(s: layout.Sprite, w: u32, h: u32) u32 {
         layout.put(layout.Quad, "menu", layout.get(layout.Size, "menu", s.size));
 }
 
-// an atlas texel holds eight 4 bit palette indices side by side
 fn index_in(atlas: *addrspace(.constant) fetch.Image(u32), x: u32, y: u32) u32 {
-    const t = fetch.texel(u32, atlas, .{ @bitCast(x >> 3), @bitCast(y) })[0];
-    return t >> @intCast((x & 7) * 4) & 15;
+    const t = fetch.texel(u32, atlas, .{ @bitCast(x / layout.color_px), @bitCast(y) })[0];
+    return t >> @intCast(x % layout.color_px * layout.color_bits) & (1 << layout.color_bits) - 1;
 }
 
 pub fn sheet_index(x: u32, y: u32) u32 {
