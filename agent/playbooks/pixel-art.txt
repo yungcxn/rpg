@@ -34,7 +34,7 @@ facts of this sheet:
 - Catalog of what is used where: the files of src/game/art/ (a file per actor, props, hud,
   ground); new art is live once a file names it (art/test_catalog.zig checks each frame).
 - No painted ground shadows: the sun and lights throw them. px audit reports baked ones,
-  px unshadow clears them, a px test guards the sprite regions (sprite_regions).
+  px unshadow clears them, art/test_catalog.zig fails on one in any strip or sized cell.
 - Thin art (grass blades, small items) gets flat normal overrides in assets/normals.png,
   computed bevels make 1 px blades shade navy.
 - Sheet bands (the user 2026-12-06: grown to 160 rows, one band per art lane, no claims clash):

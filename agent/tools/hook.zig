@@ -14,6 +14,7 @@ const tools_board = @import("board.zig");
 const debt = @import("debt.zig");
 const gate = @import("gate.zig");
 const shell = @import("shell.zig");
+const store = @import("store.zig");
 const work = @import("work.zig");
 
 const nagged_path = ".zig-cache/agent-gate-nagged";
@@ -48,7 +49,7 @@ pub fn main(init: std.process.Init) !void {
     }
     const root = std.Io.Dir.cwd();
     var out_buf: [4096]u8 = undefined;
-    var fw = std.Io.File.stdout().writer(io, &out_buf);
+    var fw = std.Io.File.stdout().writerStreaming(io, &out_buf);
     const out = &fw.interface;
     defer out.flush() catch {};
 
@@ -63,41 +64,42 @@ pub fn main(init: std.process.Init) !void {
     const input = try std.json.parseFromSliceLeaky(Input, arena, raw, .{
         .ignore_unknown_fields = true,
     });
-    // FIXME: start is a function, post and stop are 30 lines inline in main: one function each,
-    // main only dispatches
-    if (std.mem.eql(u8, args[1], "post")) {
-        const ms = input.duration_ms orelse return;
-        if (input.tool_input.run_in_background or input.tool_input.command.len == 0) return;
-        if (input.agent_id.len > 0) return;
-        if (try shared_cpu(io, arena)) return;
-        try debt.check(io, arena, root, input.tool_input.command, ms / 1000);
-    } else if (std.mem.eql(u8, args[1], "stop")) {
-        if (input.stop_hook_active) return;
-        if (try unlisted_page(io, arena, root)) |page| {
-            std.debug.print(
-                "review page {s}/{s} has no open.json entry, so the board does not link " ++
-                    "it: add a review entry with its page, or trash it, then say so.\n",
-                .{ work.pages_path, page },
-            );
-            std.process.exit(2);
-        }
-        if (!try code_changed(io, arena)) return;
-        // FIXME: gate.zig hex_fingerprint again: make that one pub
-        const fp = try gate.fingerprint(io, arena, root);
-        var hex: [16]u8 = undefined;
-        _ = try std.fmt.bufPrint(&hex, "{x:0>16}", .{fp});
-        const stamp = root.readFileAlloc(io, gate.stamp_path, arena, .unlimited) catch "";
-        const nagged = root.readFileAlloc(io, nagged_path, arena, .unlimited) catch "";
-        if (std.mem.eql(u8, stamp, &hex) or std.mem.eql(u8, nagged, &hex)) return;
-        try root.writeFile(io, .{ .sub_path = nagged_path, .data = &hex });
+    if (std.mem.eql(u8, args[1], "post")) return post(io, arena, root, input);
+    if (std.mem.eql(u8, args[1], "stop")) return stop(io, arena, root, input);
+}
+
+fn post(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, input: Input) !void {
+    const ms = input.duration_ms orelse return;
+    if (input.tool_input.run_in_background or input.tool_input.command.len == 0) return;
+    if (input.agent_id.len > 0) return;
+    if (try shared_cpu(io, gpa)) return;
+    try debt.check(io, gpa, root, input.tool_input.command, ms / 1000);
+}
+
+fn stop(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, input: Input) !void {
+    if (input.stop_hook_active) return;
+    const unlisted = try unlisted_pages(io, gpa, root);
+    if (unlisted.len > 0) {
         std.debug.print(
-            "code changed and the gate has not passed on it: run " ++
-                "zig run agent/tools/gate.zig (add --gpu after render changes), or say " ++
-                "why not. asked once per tree state.\n",
-            .{},
+            "review page {s}/{s} has no open.json entry, so the board does not link " ++
+                "it: add a review entry with its page, or trash it, then say so.\n",
+            .{ work.pages_path, unlisted[0] },
         );
         std.process.exit(2);
     }
+    if (!try code_changed(io, gpa)) return;
+    const hex = try gate.hex_fingerprint(io, gpa, root);
+    const stamp = root.readFileAlloc(io, gate.stamp_path, gpa, .unlimited) catch "";
+    const nagged = root.readFileAlloc(io, nagged_path, gpa, .unlimited) catch "";
+    if (std.mem.eql(u8, stamp, &hex) or std.mem.eql(u8, nagged, &hex)) return;
+    try root.writeFile(io, .{ .sub_path = nagged_path, .data = &hex });
+    std.debug.print(
+        "code changed and the gate has not passed on it: run " ++
+            "zig run agent/tools/gate.zig (add --gpu after render changes), or say " ++
+            "why not. asked once per tree state.\n",
+        .{},
+    );
+    std.process.exit(2);
 }
 
 // another build, blender or game still runs (an agent's): a time measured beside it is
@@ -122,13 +124,6 @@ fn shared_cpu(io: std.Io, gpa: std.mem.Allocator) !bool {
 fn is_heavy(name: []const u8) bool {
     for (heavy) |h| if (std.mem.eql(u8, name, h)) return true;
     return false;
-}
-
-// FIXME: this test and "hook input parses the fields" (std.json with ignore_unknown_fields)
-// check a list membership and std: they prove nothing the hook's runs do not, cut both
-test "builds, blender and the game share the cpu, the shell does not" {
-    try std.testing.expect(is_heavy("zig") and is_heavy("blender") and is_heavy("rpg"));
-    try std.testing.expect(!is_heavy("bash") and !is_heavy("hook"));
 }
 
 fn code_changed(io: std.Io, gpa: std.mem.Allocator) !bool {
@@ -170,19 +165,21 @@ fn board(io: std.Io) !void {
 }
 
 fn start(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, out: *std.Io.Writer) !void {
-    if (work.load(work.Open, io, gpa, root, work.open_path)) |open| {
+    if (store.load(work.Open, io, gpa, root, work.open_path)) |open| {
         try out.print("== {s} (work tree --short; the board shows the whole list)\n", .{
             work.open_path,
         });
         work.tree(gpa, open, true, out) catch |e| try out.print("{s}\n", .{@errorName(e)});
     } else |e| try out.print("{s}: {s}\n", .{ work.open_path, @errorName(e) });
-    if (work.load(work.Debt, io, gpa, root, work.debt_path)) |d| {
-        try out.print("== {s}\n", .{work.debt_path});
+    if (store.load(debt.Debt, io, gpa, root, debt.debt_path)) |d| {
+        try out.print("== {s}\n", .{debt.debt_path});
         for (d.entries) |e| if (e.cmd) |cmd| {
             try out.print("- slow {s}: {d:.0}s ({s})\n", .{ cmd, e.secs orelse 0, e.at[0..10] });
         } else try out.print("- {s}\n", .{clip(e.what orelse e.note, 96)});
     } else |_| {}
-    try stale_pages(io, gpa, root, out);
+    for (try unlisted_pages(io, gpa, root)) |page| {
+        try out.print("stale review page (no entry): {s}/{s}\n", .{ work.pages_path, page });
+    }
     const done = root.readFileAlloc(io, work.done_path, gpa, .unlimited) catch return;
     try out.print("== {s} (last {d})\n", .{ work.done_path, done_tail });
     var lines = std.mem.tokenizeScalar(u8, shell.tail(done, done_tail), '\n');
@@ -200,40 +197,22 @@ fn clip(text: []const u8, n: usize) []const u8 {
     return text[0..end];
 }
 
-// FIXME: stale_pages and unlisted_page walk the same dir with the same filter: one function
-// returning the unlisted pages, start prints them all, stop takes the first
-// review pages no open.json entry names: answered or stale, they go (playbooks/review.txt)
-fn stale_pages(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, out: *std.Io.Writer) !void {
-    const open = work.load(work.Open, io, gpa, root, work.open_path) catch return;
-    var dir = root.openDir(io, work.pages_path, .{ .iterate = true }) catch return;
+// review pages no open.json entry names: answered or stale, they go (playbooks/review.txt);
+// the board does not link them (the user 2026-12-05: pages were forgotten)
+fn unlisted_pages(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir) ![]const []const u8 {
+    const open = store.load(work.Open, io, gpa, root, work.open_path) catch return &.{};
+    var dir = root.openDir(io, work.pages_path, .{ .iterate = true }) catch return &.{};
     defer dir.close(io);
+    var pages: std.ArrayList([]const u8) = .empty;
     var it = dir.iterate();
     while (try it.next(io)) |e| {
-        if (e.kind != .directory or e.name[0] == '.') continue;
-        if (listed(open, e.name)) continue;
-        try out.print("stale review page (no entry): {s}/{s}\n", .{ work.pages_path, e.name });
+        if (e.kind != .directory or e.name[0] == '.' or listed(open, e.name)) continue;
+        try pages.append(gpa, try gpa.dupe(u8, e.name));
     }
+    return pages.items;
 }
 
-// a page on disk the board does not link (the user 2026-12-05: pages were forgotten)
-fn unlisted_page(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir) !?[]const u8 {
-    const open = work.load(work.Open, io, gpa, root, work.open_path) catch return null;
-    var dir = root.openDir(io, work.pages_path, .{ .iterate = true }) catch return null;
-    defer dir.close(io);
-    var it = dir.iterate();
-    while (try it.next(io)) |e| {
-        if (e.kind != .directory or e.name[0] == '.') continue;
-        if (listed(open, e.name)) continue;
-        return try gpa.dupe(u8, e.name);
-    }
-    return null;
-}
-
-// FIXME: the listen clips are written among the review pages and excused here by name: they
-// move out of agent/pages with the listen tool (tests/FIXME.txt) and the special case goes
-// listen/ is the clip dir zig build listen writes (tools/listen.zig), never a page
 fn listed(open: work.Open, page: []const u8) bool {
-    if (std.mem.eql(u8, page, "listen")) return true;
     for (open.jobs) |job| {
         if (job.page) |p| if (std.mem.eql(u8, p, page)) return true;
         for (work.subs_of(job)) |s| if (s.page) |p| if (std.mem.eql(u8, p, page)) return true;
@@ -260,22 +239,6 @@ test "a page counts as asked only when an entry names it whole" {
     try std.testing.expect(listed(open, "2026-12-05-cards-3"));
     try std.testing.expect(listed(open, "2026-12-05-cards-2"));
     try std.testing.expect(!listed(open, "2026-12-05-cards"));
-    try std.testing.expect(listed(open, "listen"));
-}
-
-test "hook input parses the fields it needs, ignores the rest" {
-    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
-    defer arena.deinit();
-    const json =
-        \\{"session_id":"x","tool_name":"Bash","tool_input":{"command":"zig build",
-        \\"description":"d"},"tool_response":{"stdout":""},"duration_ms":45000.5}
-    ;
-    const in = try std.json.parseFromSliceLeaky(Input, arena.allocator(), json, .{
-        .ignore_unknown_fields = true,
-    });
-    try std.testing.expectEqualStrings("zig build", in.tool_input.command);
-    try std.testing.expectEqual(0, in.agent_id.len);
-    try std.testing.expectEqual(45000.5, in.duration_ms.?);
 }
 
 test {

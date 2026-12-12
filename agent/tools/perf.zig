@@ -14,14 +14,11 @@ const scene_dir = "tests/perf";
 const baseline_path = "tests/perf/baseline.txt";
 const default_runs = 3;
 
-// FIXME: the part names are src/game/Game/laps.zig Part again by hand (a renamed part makes every
-// line "no perf line"), and limit_of picks by string compare: the Part enum plus gpu and cpu, a
-// limit per entry in one table
-pub const metrics = [_][]const u8{
-    "player", "mobs", "particles", "ambience", "world", "scene", "overlay", "submit",
-    "audio",  "gpu",  "cpu",
-};
-pub const Numbers = [metrics.len]f32;
+// the pairs of the game's perf line no budget holds: the vsync wait and the frame count
+const skipped = [_][]const u8{ "wait", "frames" };
+
+/// one part's average ms (or gpu, cpu); the names come from the game's perf line
+pub const Metric = struct { name: []const u8, ms: f32 };
 
 const Mode = struct { name: []const u8, build: []const u8 };
 const modes = [_]Mode{
@@ -32,65 +29,105 @@ const modes = [_]Mode{
 pub const Limit = struct { factor: f32, floor_ms: f32 };
 
 // the cpu sum is the steadiest number, a single part jitters more, the gpu clock most
-pub fn limit_of(metric: []const u8) Limit {
-    if (std.mem.eql(u8, metric, "cpu")) return .{ .factor = 1.3, .floor_ms = 0.05 };
-    if (std.mem.eql(u8, metric, "gpu")) return .{ .factor = 2.0, .floor_ms = 0.1 };
-    return .{ .factor = 1.6, .floor_ms = 0.03 };
+const limits = [_]struct { name: []const u8, limit: Limit }{
+    .{ .name = "cpu", .limit = .{ .factor = 1.3, .floor_ms = 0.05 } },
+    .{ .name = "gpu", .limit = .{ .factor = 2.0, .floor_ms = 0.1 } },
+};
+const part_limit: Limit = .{ .factor = 1.6, .floor_ms = 0.03 };
+
+pub fn limit_of(name: []const u8) Limit {
+    for (limits) |l| if (std.mem.eql(u8, l.name, name)) return l.limit;
+    return part_limit;
 }
 
-/// The averages of a `perf part=avg/max ... gpu=x cpu=y` reply line; null for any other line.
-pub fn parse_line(line: []const u8) ?Numbers {
-    if (!std.mem.startsWith(u8, line, "perf ")) return null;
-    var out: Numbers = @splat(0);
-    var found: usize = 0;
-    var it = std.mem.tokenizeScalar(u8, line["perf ".len..], ' ');
+/// The averages of `name=avg[/max] ...` pairs, the skipped ones left out.
+pub fn parse_pairs(gpa: std.mem.Allocator, text: []const u8) ![]Metric {
+    var out: std.ArrayList(Metric) = .empty;
+    var it = std.mem.tokenizeScalar(u8, text, ' ');
     while (it.next()) |pair| {
-        const eq = std.mem.indexOfScalar(u8, pair, '=') orelse continue;
+        const eq = std.mem.indexOfScalar(u8, pair, '=') orelse return error.NotAPair;
+        const name = pair[0..eq];
+        if (is_skipped(name)) continue;
         const slash = std.mem.indexOfScalar(u8, pair, '/') orelse pair.len;
-        const value = std.fmt.parseFloat(f32, pair[eq + 1 .. slash]) catch continue;
-        for (metrics, 0..) |m, i| if (std.mem.eql(u8, m, pair[0..eq])) {
-            out[i] = value;
-            found += 1;
-        };
+        const ms = try std.fmt.parseFloat(f32, pair[eq + 1 .. slash]);
+        try out.append(gpa, .{ .name = name, .ms = ms });
     }
-    return if (found == metrics.len) out else null;
+    return out.items;
 }
 
-pub fn median(runs: []const Numbers) Numbers {
-    var out: Numbers = @splat(0);
-    for (&out, 0..) |*o, i| {
-        var col: [16]f32 = undefined;
-        for (runs, 0..) |r, k| col[k] = r[i];
-        o.* = shell.median(f32, col[0..runs.len]);
+fn is_skipped(name: []const u8) bool {
+    for (skipped) |s| if (std.mem.eql(u8, s, name)) return true;
+    return false;
+}
+
+/// The metrics of a `perf ...` reply line; null for any other line.
+pub fn parse_line(gpa: std.mem.Allocator, line: []const u8) !?[]Metric {
+    if (!std.mem.startsWith(u8, line, "perf ")) return null;
+    return try parse_pairs(gpa, line["perf ".len..]);
+}
+
+/// Each metric's median over runs of one binary (the same names in the same order).
+pub fn median(gpa: std.mem.Allocator, runs: []const []const Metric) ![]Metric {
+    const out = try gpa.dupe(Metric, runs[0]);
+    for (out, 0..) |*o, i| {
+        var column: [16]f32 = undefined;
+        for (runs, 0..) |r, k| {
+            if (r.len != out.len or !std.mem.eql(u8, r[i].name, o.name)) return error.RunsDiffer;
+            column[k] = r[i].ms;
+        }
+        o.ms = shell.median(f32, column[0..runs.len]);
     }
     return out;
 }
 
-/// The metrics of `got` over their limit against `base`, as a bit mask over `metrics`.
-pub fn regressions(base: Numbers, got: Numbers) u32 {
-    var mask: u32 = 0;
-    for (metrics, base, got, 0..) |m, b, g, i| {
-        const l = limit_of(m);
-        if (g > b * l.factor + l.floor_ms) mask |= @as(u32, 1) << @intCast(i);
+fn find(metrics: []const Metric, name: []const u8) ?f32 {
+    for (metrics) |m| if (std.mem.eql(u8, m.name, name)) return m.ms;
+    return null;
+}
+
+/// Prints a FAIL line per metric over its limit against the baseline, per metric only one
+/// side has (a renamed or new part: perf bless); true when any did.
+pub fn regressed(
+    out: *std.Io.Writer,
+    label: []const u8,
+    base: []const Metric,
+    got: []const Metric,
+) !bool {
+    var failed = false;
+    for (got) |g| {
+        const b = find(base, g.name) orelse {
+            try out.print("FAIL {s} {s}: no baseline (perf bless)\n", .{ label, g.name });
+            failed = true;
+            continue;
+        };
+        const l = limit_of(g.name);
+        if (g.ms <= b * l.factor + l.floor_ms) continue;
+        try out.print("FAIL {s} {s}: {d:.3} ms over baseline {d:.3}\n", .{
+            label, g.name, g.ms, b,
+        });
+        failed = true;
     }
-    return mask;
+    for (base) |b| if (find(got, b.name) == null) {
+        try out.print("FAIL {s} {s}: in the baseline, not measured (perf bless)\n", .{
+            label, b.name,
+        });
+        failed = true;
+    };
+    return failed;
 }
 
-pub fn format_numbers(w: *std.Io.Writer, n: Numbers) !void {
-    for (metrics, n) |m, v| try w.print(" {s}={d:.3}", .{ m, v });
+pub fn format_metrics(w: *std.Io.Writer, metrics: []const Metric) !void {
+    for (metrics) |m| try w.print(" {s}={d:.3}", .{ m.name, m.ms });
 }
 
-const BaseLine = struct { mode: []const u8, scene: []const u8, n: Numbers };
+const BaseLine = struct { mode: []const u8, scene: []const u8, metrics: []Metric };
 
-// FIXME: prints "perf " + rest into a 256 byte buffer to reuse parse_line (a long line silently
-// fails): parse_line takes the pairs text, both callers pass it
-pub fn parse_baseline_line(line: []const u8) ?BaseLine {
+/// `<mode> <scene> name=ms ...`
+pub fn parse_baseline_line(gpa: std.mem.Allocator, line: []const u8) !?BaseLine {
     var it = std.mem.tokenizeScalar(u8, line, ' ');
     const mode = it.next() orelse return null;
     const scene = it.next() orelse return null;
-    var fake: [256]u8 = undefined;
-    const body = std.fmt.bufPrint(&fake, "perf {s}", .{it.rest()}) catch return null;
-    return .{ .mode = mode, .scene = scene, .n = parse_line(body) orelse return null };
+    return .{ .mode = mode, .scene = scene, .metrics = try parse_pairs(gpa, it.rest()) };
 }
 
 fn scenes(io: std.Io, gpa: std.mem.Allocator) ![]const []const u8 {
@@ -111,107 +148,33 @@ fn scenes(io: std.Io, gpa: std.mem.Allocator) ![]const []const u8 {
     return names.items;
 }
 
-// FIXME: main is 100 lines holding the arg loop, the runs, check and bless inline: a function per
-// verb reads as the usage line does
+const Verb = enum { check, bless, show };
+const Options = struct { verb: Verb, only: ?[]const u8 = null, runs: usize = default_runs };
+const max_runs = 15;
+
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const gpa = init.arena.allocator();
-    const args = try init.minimal.args.toSlice(gpa);
-    if (args.len < 2) {
+    const o = options(try init.minimal.args.toSlice(gpa)) catch {
         std.log.err("usage: perf check|bless|show [--mode fast|debug] [--runs N]", .{});
         std.process.exit(2);
-    }
-    const verb = args[1];
-    var only: ?[]const u8 = null;
-    var runs: usize = default_runs;
-    var i: usize = 2;
-    while (i + 1 < args.len) : (i += 2) {
-        if (std.mem.eql(u8, args[i], "--mode")) only = args[i + 1];
-        if (std.mem.eql(u8, args[i], "--runs")) runs = try std.fmt.parseInt(usize, args[i + 1], 10);
-    }
-    runs = std.math.clamp(runs, 1, 15);
-
+    };
     var buf: [4096]u8 = undefined;
-    var fw = std.Io.File.stdout().writer(io, &buf);
+    var fw = std.Io.File.stdout().writerStreaming(io, &buf);
     const out = &fw.interface;
     defer out.flush() catch {};
 
     const base_text = std.Io.Dir.cwd().readFileAlloc(io, baseline_path, gpa, .unlimited) catch "";
-    var fresh: std.ArrayList(u8) = .empty;
-    var failed = false;
-    const names = try scenes(io, gpa);
-    for (modes) |mode| {
-        if (only) |o| if (!std.mem.eql(u8, o, mode.name)) continue;
-        const built = try shell.run(io, gpa, mode.build);
-        if (!built.ok) {
-            try out.print("FAIL build {s}\n{s}\n", .{ mode.name, built.out });
-            std.process.exit(1);
-        }
-        for (names) |scene| {
-            var got_runs: [16]Numbers = undefined;
-            for (0..runs) |k| {
-                const cmd = try std.fmt.allocPrint(
-                    gpa,
-                    "zig run agent/tools/ctl.zig -- --launch --offscreen @{s}/{s}.txt",
-                    .{ scene_dir, scene },
-                );
-                const r = try shell.run(io, gpa, cmd);
-                var lines = std.mem.splitScalar(u8, r.out, '\n');
-                got_runs[k] = while (lines.next()) |l| {
-                    if (parse_line(l)) |n| break n;
-                } else {
-                    try out.print("FAIL {s} {s}: no perf line\n{s}\n", .{
-                        mode.name, scene, r.out,
-                    });
-                    std.process.exit(1);
-                };
-            }
-            const got = median(got_runs[0..runs]);
-            var line: std.Io.Writer.Allocating = .init(gpa);
-            try line.writer.print("{s} {s}", .{ mode.name, scene });
-            try format_numbers(&line.writer, got);
-            try out.print("{s}\n", .{line.written()});
-            try fresh.appendSlice(gpa, line.written());
-            try fresh.append(gpa, '\n');
-            if (!std.mem.eql(u8, verb, "check")) continue;
-            var base: ?Numbers = null;
-            var lines = std.mem.splitScalar(u8, base_text, '\n');
-            while (lines.next()) |l| if (parse_baseline_line(l)) |b| {
-                const same = std.mem.eql(u8, b.mode, mode.name) and
-                    std.mem.eql(u8, b.scene, scene);
-                if (same) base = b.n;
-            };
-            const b = base orelse {
-                try out.print("FAIL {s} {s}: no baseline line (perf bless)\n", .{
-                    mode.name, scene,
-                });
-                failed = true;
-                continue;
-            };
-            const mask = regressions(b, got);
-            for (metrics, b, got, 0..) |m, bv, gv, k| if (mask >> @intCast(k) & 1 != 0) {
-                try out.print("FAIL {s} {s} {s}: {d:.3} ms over baseline {d:.3}\n", .{
-                    mode.name, scene, m, gv, bv,
-                });
-                failed = true;
-            };
-        }
-    }
-    if (std.mem.eql(u8, verb, "bless")) {
-        var keep: std.Io.Writer.Allocating = .init(gpa);
-        var lines = std.mem.splitScalar(u8, base_text, '\n');
-        while (lines.next()) |l| {
-            const b = parse_baseline_line(l) orelse continue;
-            const replaced = for (modes) |m| {
-                const ran = only == null or std.mem.eql(u8, only.?, m.name);
-                if (ran and std.mem.eql(u8, m.name, b.mode)) break true;
-            } else false;
-            if (!replaced) try keep.writer.print("{s}\n", .{l});
-        }
-        try keep.writer.writeAll(fresh.items);
-        try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = baseline_path, .data = keep.written() });
-        try out.print("perf: baseline written\n", .{});
-    }
+    const fresh = try measure(io, gpa, o, out);
+    const failed = switch (o.verb) {
+        .check => try check(gpa, out, base_text, fresh),
+        .bless => blk: {
+            try bless(io, gpa, base_text, fresh, o.only);
+            try out.print("perf: baseline written\n", .{});
+            break :blk false;
+        },
+        .show => false,
+    };
     try out.print("perf: {s}\n", .{if (failed) "red" else "ok"});
     if (failed) {
         try out.flush();
@@ -219,49 +182,167 @@ pub fn main(init: std.process.Init) !void {
     }
 }
 
-test "a perf reply line parses to the averages, any other line is null" {
-    const line = "perf player=0.009/0.012 mobs=0.016/0.020 particles=0.021/0.034 " ++
-        "ambience=0.009/0.012 world=0.007/0.009 scene=0.080/0.117 overlay=0.000/0.000 " ++
-        "submit=0.275/0.391 audio=0.091/0.192 wait=16.245/16.373 gpu=0.120 cpu=0.415 frames=300";
-    const n = parse_line(line).?;
-    try std.testing.expectEqual(@as(f32, 0.009), n[0]);
-    try std.testing.expectEqual(@as(f32, 0.120), n[9]);
-    try std.testing.expectEqual(@as(f32, 0.415), n[10]);
-    try std.testing.expect(parse_line("tick=3 hour=12") == null);
-    try std.testing.expect(parse_line("perf player=0.1/0.2") == null);
+fn options(args: []const [:0]const u8) !Options {
+    if (args.len < 2) return error.Usage;
+    var o: Options = .{ .verb = std.meta.stringToEnum(Verb, args[1]) orelse return error.Usage };
+    var i: usize = 2;
+    while (i + 1 < args.len) : (i += 2) {
+        if (std.mem.eql(u8, args[i], "--mode")) {
+            o.only = args[i + 1];
+        } else if (std.mem.eql(u8, args[i], "--runs")) {
+            o.runs = std.math.clamp(try std.fmt.parseInt(usize, args[i + 1], 10), 1, max_runs);
+        } else return error.Usage;
+    }
+    if (i != args.len) return error.Usage;
+    return o;
+}
+
+const Measured = struct { mode: []const u8, scene: []const u8, metrics: []Metric };
+
+// builds each mode, runs each scene o.runs times on that binary, prints and returns the medians
+fn measure(io: std.Io, gpa: std.mem.Allocator, o: Options, out: *std.Io.Writer) ![]Measured {
+    var fresh: std.ArrayList(Measured) = .empty;
+    const names = try scenes(io, gpa);
+    for (modes) |mode| {
+        if (o.only) |only| if (!std.mem.eql(u8, only, mode.name)) continue;
+        const built = try shell.run(io, gpa, mode.build);
+        if (!built.ok) {
+            try out.print("FAIL build {s}\n{s}\n", .{ mode.name, built.out });
+            try out.flush();
+            std.process.exit(1);
+        }
+        for (names) |scene| {
+            var runs: [max_runs][]Metric = undefined;
+            for (runs[0..o.runs]) |*run| run.* = try scene_run(io, gpa, mode.name, scene, out);
+            const m: Measured = .{
+                .mode = mode.name,
+                .scene = scene,
+                .metrics = try median(gpa, runs[0..o.runs]),
+            };
+            try out.print("{s} {s}", .{ m.mode, m.scene });
+            try format_metrics(out, m.metrics);
+            try out.writeAll("\n");
+            try fresh.append(gpa, m);
+        }
+    }
+    return fresh.items;
+}
+
+// one ctl run of a scene on the built ./rpg (--no-build: ctl's own build would put debug back)
+fn scene_run(
+    io: std.Io,
+    gpa: std.mem.Allocator,
+    mode: []const u8,
+    scene: []const u8,
+    out: *std.Io.Writer,
+) ![]Metric {
+    const cmd = try std.fmt.allocPrint(
+        gpa,
+        "zig run agent/tools/ctl.zig -- --launch --offscreen --no-build @{s}/{s}.txt",
+        .{ scene_dir, scene },
+    );
+    const r = try shell.run(io, gpa, cmd);
+    var lines = std.mem.splitScalar(u8, r.out, '\n');
+    while (lines.next()) |l| if (try parse_line(gpa, l)) |metrics| return metrics;
+    try out.print("FAIL {s} {s}: no perf line\n{s}\n", .{ mode, scene, r.out });
+    try out.flush();
+    std.process.exit(1);
+}
+
+fn check(
+    gpa: std.mem.Allocator,
+    out: *std.Io.Writer,
+    base_text: []const u8,
+    fresh: []const Measured,
+) !bool {
+    var failed = false;
+    for (fresh) |m| {
+        const label = try std.fmt.allocPrint(gpa, "{s} {s}", .{ m.mode, m.scene });
+        var lines = std.mem.splitScalar(u8, base_text, '\n');
+        const base = while (lines.next()) |l| {
+            const b = try parse_baseline_line(gpa, l) orelse continue;
+            if (std.mem.eql(u8, b.mode, m.mode) and std.mem.eql(u8, b.scene, m.scene)) break b;
+        } else {
+            try out.print("FAIL {s}: no baseline line (perf bless)\n", .{label});
+            failed = true;
+            continue;
+        };
+        failed = try regressed(out, label, base.metrics, m.metrics) or failed;
+    }
+    return failed;
+}
+
+// the baseline with the lines of the modes run replaced by the fresh ones
+fn bless(
+    io: std.Io,
+    gpa: std.mem.Allocator,
+    base_text: []const u8,
+    fresh: []const Measured,
+    only: ?[]const u8,
+) !void {
+    var text: std.Io.Writer.Allocating = .init(gpa);
+    var lines = std.mem.splitScalar(u8, base_text, '\n');
+    while (lines.next()) |l| {
+        const b = try parse_baseline_line(gpa, l) orelse continue;
+        const ran = only == null or std.mem.eql(u8, only.?, b.mode);
+        if (!ran) try text.writer.print("{s}\n", .{l});
+    }
+    for (fresh) |m| {
+        try text.writer.print("{s} {s}", .{ m.mode, m.scene });
+        try format_metrics(&text.writer, m.metrics);
+        try text.writer.writeAll("\n");
+    }
+    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = baseline_path, .data = text.written() });
+}
+
+test "a perf reply line parses to the averages, skipped pairs out, any other line is null" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    const line = "perf player=0.009/0.012 mobs=0.016/0.020 wait=16.245/16.373 gpu=0.120 " ++
+        "cpu=0.415 frames=300";
+    const got = (try parse_line(gpa, line)).?;
+    try std.testing.expectEqual(4, got.len);
+    try std.testing.expectEqualStrings("mobs", got[1].name);
+    try std.testing.expectEqual(@as(f32, 0.016), got[1].ms);
+    try std.testing.expectEqual(@as(f32, 0.415), find(got, "cpu").?);
+    try std.testing.expect(try parse_line(gpa, "tick=3 hour=12") == null);
 }
 
 test "the median of runs drops the outlier, a regression needs factor and floor" {
-    var a: Numbers = @splat(0.1);
-    var b: Numbers = @splat(0.1);
-    var c: Numbers = @splat(9.0);
-    a[10] = 0.40;
-    b[10] = 0.42;
-    c[10] = 7.0;
-    const m = median(&.{ a, c, b });
-    try std.testing.expectEqual(@as(f32, 0.42), m[10]);
-    var base: Numbers = @splat(0.02);
-    base[10] = 0.42;
-    var got = base;
-    try std.testing.expectEqual(@as(u32, 0), regressions(base, got));
-    got[10] = 0.42 * 1.3 + 0.06;
-    try std.testing.expectEqual(@as(u32, 1 << 10), regressions(base, got));
-    got = base;
-    got[0] = 0.02 * 1.6 + 0.02;
-    try std.testing.expectEqual(@as(u32, 0), regressions(base, got));
-    got[0] = 0.02 * 1.6 + 0.04;
-    try std.testing.expectEqual(@as(u32, 1), regressions(base, got));
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    const a = try parse_pairs(gpa, "player=0.1 cpu=0.40");
+    const b = try parse_pairs(gpa, "player=0.1 cpu=0.42");
+    const c = try parse_pairs(gpa, "player=9 cpu=7");
+    try std.testing.expectEqual(@as(f32, 0.42), find(try median(gpa, &.{ a, c, b }), "cpu").?);
+    const other = try parse_pairs(gpa, "x=1 cpu=1");
+    try std.testing.expectError(error.RunsDiffer, median(gpa, &.{ a, other }));
+
+    var sink: std.Io.Writer.Discarding = .init(&.{});
+    const base = try parse_pairs(gpa, "player=0.02 cpu=0.42");
+    try std.testing.expect(!try regressed(&sink.writer, "x", base, base));
+    const cpu_over = try parse_pairs(gpa, "player=0.02 cpu=0.612");
+    try std.testing.expect(try regressed(&sink.writer, "x", base, cpu_over));
+    const part_under = try parse_pairs(gpa, "player=0.05 cpu=0.42");
+    try std.testing.expect(!try regressed(&sink.writer, "x", base, part_under));
+    const part_over = try parse_pairs(gpa, "player=0.08 cpu=0.42");
+    try std.testing.expect(try regressed(&sink.writer, "x", base, part_over));
+    const renamed = try parse_pairs(gpa, "players=0.02 cpu=0.42");
+    try std.testing.expect(try regressed(&sink.writer, "x", base, renamed));
 }
 
 test "a baseline line parses back from its own format" {
-    var n: Numbers = @splat(0.5);
-    n[3] = 0.25;
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
     var buf: [512]u8 = undefined;
     var w: std.Io.Writer = .fixed(&buf);
     try w.writeAll("fast field_noon");
-    try format_numbers(&w, n);
-    const got = parse_baseline_line(w.buffered()).?;
+    try format_metrics(&w, try parse_pairs(gpa, "player=0.5 mobs=0.25"));
+    const got = (try parse_baseline_line(gpa, w.buffered())).?;
     try std.testing.expectEqualStrings("fast", got.mode);
     try std.testing.expectEqualStrings("field_noon", got.scene);
-    try std.testing.expectEqual(@as(f32, 0.25), got.n[3]);
+    try std.testing.expectEqual(@as(f32, 0.25), find(got.metrics, "mobs").?);
 }

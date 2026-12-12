@@ -51,7 +51,6 @@ pub fn build(b: *std.Build) void {
     menu_tests.addAnonymousImport("menu_png", .{ .root_source_file = pngs.menu });
     menu_tests.addAnonymousImport("sheet_png", .{ .root_source_file = pngs.sheet });
     const px_tests = twin(b, on_demand.px, optimize);
-    px_tests.addAnonymousImport("sheet_png", .{ .root_source_file = pngs.sheet });
     const scenario_tests = b.createModule(.{
         .root_source_file = b.path("tests/root.zig"),
         .target = target,
@@ -379,6 +378,7 @@ fn game_module(
             .{ .name = "blade_room", .module = libs.blade_room },
             .{ .name = "recipes", .module = libs.recipes },
             .{ .name = "blob", .module = libs.blob },
+            .{ .name = "art", .module = libs.art },
         },
     });
     blobs.embed(m);

@@ -21,5 +21,5 @@ cost more than they give (the user 2026-11-28); unpicked ideas go to kb/decided-
 - 16 colors final (the user 2026-12-03: "lets keep my number of colors of my base 16 lets
   finish that ... so no reshade!"): no 32 palette, no modes, no reshade.
   Again 2026-12-12: "no colors outside of original palette from me allowed EVER!": every px,
-  tool output and ramp is one of the 16 colors.
+  tool output and ramp is one of the 16 colors; previews too, no blends (px film, pair).
 - never run stress tests or big loads unless the user asks (README gates).

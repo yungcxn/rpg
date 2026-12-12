@@ -34,7 +34,7 @@ pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const gpa = init.gpa;
     var buf: [4096]u8 = undefined;
-    var fw = std.Io.File.stdout().writer(io, &buf);
+    var fw = std.Io.File.stdout().writerStreaming(io, &buf);
     const out = &fw.interface;
 
     var hits: usize = 0;

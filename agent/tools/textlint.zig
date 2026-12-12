@@ -14,7 +14,7 @@ pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const gpa = init.gpa;
     var buf: [4096]u8 = undefined;
-    var fw = std.Io.File.stdout().writer(io, &buf);
+    var fw = std.Io.File.stdout().writerStreaming(io, &buf);
     const out = &fw.interface;
 
     var hits: usize = 0;
@@ -120,9 +120,7 @@ fn is_conflict(line: []const u8) bool {
         std.mem.startsWith(u8, line, ">>>>>>> ") or std.mem.startsWith(u8, line, "||||||| ");
 }
 
-// FIXME: "log entries" and the test's open.txt name things that no longer exist (no log dir,
-// open.json): the comment and test say what is checked today
-/// A path below agent/: status files at the top, kb, playbooks and log entries.
+/// A path below agent/: the txt files at the top (rules, README, taste), kb and playbooks.
 fn is_doc(sub: []const u8) bool {
     if (std.mem.indexOfScalar(u8, sub, '/') == null) return true;
     for (doc_dirs) |d| if (std.mem.startsWith(u8, sub, d)) return true;
@@ -140,7 +138,7 @@ fn has_ext(name: []const u8) bool {
 }
 
 test "agent docs: markdown is reported, art specs and scenarios are not docs" {
-    try std.testing.expect(is_doc("open.txt"));
+    try std.testing.expect(is_doc("rules.txt"));
     try std.testing.expect(is_doc("kb/perf.txt"));
     try std.testing.expect(!is_doc("art/player/sheet.txt"));
     try std.testing.expectEqualStrings("heading", markdown_in("## x").?);

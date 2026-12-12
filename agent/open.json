@@ -512,10 +512,25 @@
         {
           "id": "cx-px-shadow-cells",
           "title": "px audit's sprite regions from the game's sheet cells, not 23 hand kept tile tuples",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "shadows.zig sprite_regions drift as the sheet grows (FIXME there)",
             "verified: onlooker 0,33; dummy 0,42; props 0,47 4,47 0,50 0..3,51 0,55 7,55 4,57 6,57"
+          ]
+        },
+        {
+          "id": "cx-px-palette-previews",
+          "title": "px previews palette only (the user 2026-12-12): film onion skin, pair bars and diff",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "cx-sheet-unnamed",
+          "title": "sheet art no src file names: rows 35, 37 (player), 41 tx 0..10, house 0,59, row 63",
+          "state": "ready",
+          "notes": [
+            "found by cx-px-shadow-cells: the old px regions; used another way, or dead art?",
+            "deleting art is the user's call: list it with a crop page, ask"
           ]
         },
         {
@@ -531,7 +546,7 @@
         {
           "id": "cx-code-agent-tools",
           "title": "agent/tools FIXMEs outside px (~35): work.zig + work/ split, hook, gate, ctl, perf, debt",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "ctl --float hangs in glfwCreateWindow while a stale rpg-test window lives",
             "stdout File.writer writes at offset 0 into files: use writerStreaming (px fixed)"
@@ -560,7 +575,8 @@
           "state": "ready",
           "notes": [
             "~2 h: main() is 200 lines of window, replay, golden and ctl wiring",
-            "also main.zig's golden FIXMEs (ppm shots, /tmp) and control's probe request pairs"
+            "also main.zig's golden FIXMEs (ppm shots, /tmp) and control's probe request pairs",
+            "shots as png: same_frame.zig drops parse_ppm and px/shot.zig ppm_crop (FIXME there)"
           ]
         },
         {

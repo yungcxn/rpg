@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-12 05:19",
-      "secs": 22.639919151,
+      "at": "2026-12-12 14:21",
+      "secs": 23.103795121,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -64,8 +64,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-12 05:22",
-      "secs": 125.205655049,
+      "at": "2026-12-12 14:24",
+      "secs": 23.072886071,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -83,8 +83,8 @@
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-12 04:41",
-      "secs": 28.652,
+      "at": "2026-12-12 14:20",
+      "secs": 24.094,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -100,8 +100,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-12 04:21",
-      "secs": 189.885,
+      "at": "2026-12-12 14:18",
+      "secs": 186.009,
       "budget": 180,
       "cmd": "zig run agent/tools/gate.zig -- --gpu",
       "note": ""

@@ -139,8 +139,9 @@ passed on it, and while a review page in agent/pages has no open.json entry (the
 2026-12-05, pages were forgotten).
 
 tools (kb/design/dev.txt agent/tools): the dev loop at the top (zig run agent/tools/<tool>.zig --
-..., test: zig test agent/tools/<tool>.zig; shell.zig the lib they share), the art in px/ (zig
-build px -- <cmd>), sound/ (refsound zig run, loud zig build loud).
+..., test: zig test agent/tools/<tool>.zig, a tool's folder by its tool; shell.zig and store.zig,
+the json files' load and print, the libs they share), the art in px/ (zig build px -- <cmd>),
+sound/ (refsound zig run, loud zig build loud).
 - decls: [--max-ms n] [--top n]: the rpg compile alone with --time-report (its own cache
   .zig-cache-decls), the slowest decls; exit 1 when one passes 2000 ms (a gate step, run alone
   after the parallel steps: beside them it measured their load).
@@ -165,8 +166,9 @@ build px -- <cmd>), sound/ (refsound zig run, loud zig build loud).
 - layers: src/game imports run one way by folder rank (kb/design/dev.txt game folders), and no
   file in src keeps an unused top level alias; a gate step, exit 1 on either.
 - ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless]
-  [--offscreen] [--size WxH] [--arg x] builds (zig build install), starts the game paused,
-  checks exit and validation log (playbooks/ctl.txt). --offscreen: the real gpu, no
+  [--offscreen] [--size WxH] [--no-build] [--arg x] builds (zig build install; --no-build
+  when the caller built, as gate and perf), starts the game paused, checks exit and
+  validation log (playbooks/ctl.txt). --offscreen: the real gpu, no
   window (RPG_OFFSCREEN: own images, no surface or swap chain).
   debug [on|off|all|actors|world]: the debug
   view (F3 in game; boxes, senses, states) for shots with boxes on (kb/debug-view.txt).
