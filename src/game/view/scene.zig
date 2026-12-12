@@ -170,7 +170,7 @@ fn merge_world(
 ) usize {
     var n: usize = 0;
     var dyn_next: usize = 0;
-    for (game.overworld.props) |prop| {
+    for (overworld.baked.props) |prop| {
         if (n == out.len) break;
         if (!engine.cull.is_flat(prop) or !engine.cull.casts_in(prop, cam, view)) continue;
         out[n] = prop;
@@ -185,7 +185,7 @@ fn merge_world(
     n += weather.splashes(out[n..], rain, game.tick, cam, view);
     n += weather.puddles(out[n..], game, cam, view);
 
-    for (game.overworld.props) |prop| {
+    for (overworld.baked.props) |prop| {
         if (n == out.len) break;
         if (engine.cull.is_flat(prop) or !engine.cull.casts_in(prop, cam, view)) continue;
         const drawn = flora.shown(prop, wade) orelse continue;
@@ -236,7 +236,7 @@ fn add_markers(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32, view
 }
 
 test "props just outside the view stay in the list for their sun shadows" {
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     g.teleport(56, 24);
     var buf: [2048]engine.layout.Sprite = undefined;
     const view = [2]f32{ 329, 180 };
@@ -279,7 +279,7 @@ fn expect_flat_first(
 }
 
 test "sprites: flat ground first, standing back to front, the hud last" {
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     g.weather_forced = .{};
     var buf: [2048]engine.layout.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
@@ -297,7 +297,7 @@ test "sprites: flat ground first, standing back to front, the hud last" {
 }
 
 test "sprites: a kite in the cast reach keeps its shadow and wire dots in the order" {
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     g.weather_forced = .{};
     const kite_at = for (overworld.baked.mob_kinds, 0..) |kind, i| {
         if (kind == .kite) break g.mobs.middle(i);
@@ -317,7 +317,7 @@ test "sprites: a kite in the cast reach keeps its shadow and wire dots in the or
 }
 
 test "particles draw with the world, keyed by their ground y, inside the view" {
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     g.weather_forced = .{};
     g.teleport(24, 30);
     var run: controls.Actions = .empty;

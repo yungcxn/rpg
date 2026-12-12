@@ -67,7 +67,7 @@ test "held actions become hold, release and step lines; sim commands are kept" {
     for (0..5) |_| try recorder.tick(right_run);
     try recorder.tick(.empty);
 
-    var game = Game.init(&@import("../world/overworld.zig").baked);
+    var game = Game.init();
     try recorder.finish(&game);
     try t.expectEqualStrings(
         "step 3\ntp 40 30\nrelease\nhold right run\nstep 5\nrelease\nstep 1\n" ++

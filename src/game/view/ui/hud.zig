@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const cards = @import("../../cards.zig");
-const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const Binder = @import("../../cards/Binder.zig");
 const text = @import("../../ui/text.zig");
@@ -428,7 +427,7 @@ pub fn toast(out: []engine.layout.Sprite, game: *const Game, view_h: f32) usize 
 
 test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks" {
     const t = std.testing;
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     g.step(.empty);
     var buf: [128]engine.layout.Sprite = undefined;
     const at: f32 = @floatFromInt(sign_x_for(g.skilltree.max_health / 2, g.skilltree.stamina_max));
@@ -499,7 +498,7 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
     while (health_max <= Skilltree.heart_cap) : (health_max += 2) {
         var vessel: u16 = Skilltree.start_stamina;
         while (vessel <= Skilltree.vessel_cap) : (vessel += Skilltree.vessel_step) {
-            var g = Game.init_plain(&overworld.baked);
+            var g = Game.init_plain();
             g.skilltree.max_health = health_max;
             g.skilltree.stamina_max = vessel;
             g.vitals.health = health_max;
@@ -549,7 +548,7 @@ test "the card minis: three worn stay right of the hearts and hands at every hea
     var buf: [256]engine.layout.Sprite = undefined;
     var health_max: u8 = Skilltree.start_health;
     while (health_max <= Skilltree.heart_cap) : (health_max += 2) {
-        var g = Game.init_plain(&overworld.baked);
+        var g = Game.init_plain();
         g.skilltree.max_health = health_max;
         g.vitals.health = health_max;
         for (&g.cards.worn, 0..) |*w, k| w.* = std.enums.values(cards.Id)[k];

@@ -1,7 +1,6 @@
 //! tests: the player's moves: swings, chains, stamina, mana, blade levels, presses in hit stop
 
 const std = @import("std");
-const overworld = @import("../../world/overworld.zig");
 const Player = @import("../../Player.zig");
 const combat = @import("../../fight/combat.zig");
 const Game = @import("../../Game.zig");
@@ -15,7 +14,7 @@ const controls = @import("../../input/controls.zig");
 
 test "a sword swing: wind up, the blade out for its middle ticks, then back to idle" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.step(test_util.press(.attack));
     try t.expectEqual(Player.Mode.attack, g.player.mode);
     try t.expect(g.sounds.contains(.swing));
@@ -37,7 +36,7 @@ test "a sword swing: wind up, the blade out for its middle ticks, then back to i
 
 test "stamina: swings and rolls spend it, an empty bar starts nothing, rest refills it" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.step(test_util.press(.attack));
     try t.expectEqual(@as(f32, max_stamina - test_util.light1.stamina), g.vitals.stamina);
     for (0..test_util.light1.total()) |_| g.step(.empty);
@@ -59,7 +58,7 @@ test "stamina: swings and rolls spend it, an empty bar starts nothing, rest refi
 
 test "the light chain spends stamina per hit; the heavy key swings heavy" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.step(test_util.press(.attack));
     for (0..test_util.light1.chain_from - 1) |_| g.step(.empty);
     g.step(test_util.press(.attack));
@@ -68,7 +67,7 @@ test "the light chain spends stamina per hit; the heavy key swings heavy" {
     try t.expect(g.sounds.contains(.swing));
     const l2 = combat.spec(.hedgecutter, .light2).stamina;
     try t.expectEqual(@as(f32, max_stamina - test_util.light1.stamina - l2), g.vitals.stamina);
-    var h = Game.init_plain(&overworld.baked);
+    var h = Game.init_plain();
     h.step(test_util.press(.heavy));
     try t.expectEqual(combat.Move.heavy, h.player.move);
     const heavy = combat.spec(.hedgecutter, .heavy).stamina;
@@ -77,7 +76,7 @@ test "the light chain spends stamina per hit; the heavy key swings heavy" {
 
 test "the thunder scroll's key casts a fork at once; it costs mana" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.player.weapon = .thunder;
     g.step(test_util.press(.attack));
     try t.expectEqual(combat.Cast.fork, g.player.spec().cast);
@@ -87,7 +86,7 @@ test "the thunder scroll's key casts a fork at once; it costs mana" {
 
 test "blade hits fill mana; Wren takes more from mobs" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     _ = test_util.mob_target(&g, 26);
     g.vitals.mana = 0;
     g.player.weapon = .wren;
@@ -101,7 +100,7 @@ test "blade hits fill mana; Wren takes more from mobs" {
 
 test "a blade level deals +1 and shows its next look, on its own class only" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     _ = test_util.mob_target(&g, 26);
     g.skilltree.owned.insert(.blade_root);
     g.skilltree.owned.insert(.wren_rule);
@@ -119,7 +118,7 @@ test "a blade level deals +1 and shows its next look, on its own class only" {
 
 test "hit during a Bridgebreaker swing: hearts lost, the swing goes on; swaps keep on respawn" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.step(test_util.press(.swap));
     try t.expect(g.sounds.contains(.switch_item) and g.player.weapon == .bridgebreaker);
     g.step(.empty);
@@ -133,7 +132,7 @@ test "hit during a Bridgebreaker swing: hearts lost, the swing goes on; swaps ke
 
 test "a tap's roll lands when its release falls in the longest hit stop" {
     const pad = @import("../../input/pad.zig");
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     var r = pad.plugged(.world);
     const c = engine.input.Pad.of(&.{.circle});
     for (0..3) |_| g.step(r.sample(c, .world, .empty));
@@ -144,7 +143,7 @@ test "a tap's roll lands when its release falls in the longest hit stop" {
 
 test "a press tapped in the hit stop starts its move as the stop ends" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.hit_stop = 4;
     g.step(test_util.press(.attack));
     g.step(.empty);
@@ -156,7 +155,7 @@ test "a press tapped in the hit stop starts its move as the stop ends" {
 
 test "roll needs a fresh press" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     var roll: controls.Actions = .empty;
     roll.insert(.roll);
     g.step(roll);

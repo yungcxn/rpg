@@ -36,9 +36,42 @@ var light_buf: [engine.layout.max_lights]engine.layout.Light = undefined;
 var stress_buf: [engine.layout.max_sprites]engine.layout.Sprite = undefined;
 var block_buf: [terrain.max_blocks]engine.layout.Sprite = undefined;
 
+// what F1 and the ctl `dump` keep in ram (kb/design/dev.txt state dump): one slot
+const Live = struct { game: *sim.Game, look: *View, remote: *sim.Control };
+var dump_buf: [engine.dump.size(Live)]u8 = undefined;
+
 fn remote_view(game: *const sim.Game, look: View, view: [2]f32) sim.Control.View {
     return .{ .cam = overworld.camera(sim.scene.focus(game, look), view), .view = view };
 }
+
+// the one ram slot of F1, F2 and ctl dump and restore; the replies say size and time
+const Slot = struct {
+    live: Live,
+    platform: *const engine.Platform,
+    len: usize = 0,
+
+    fn keep(slot: *Slot, reply: []u8) []const u8 {
+        const started = slot.platform.seconds();
+        var w: std.Io.Writer = .fixed(&dump_buf);
+        engine.dump.write(&w, slot.live) catch unreachable;
+        slot.len = w.buffered().len;
+        const us = (slot.platform.seconds() - started) * 1e6;
+        const line = "ok dump bytes={d} us={d:.0}";
+        return std.fmt.bufPrint(reply, line, .{ slot.len, us }) catch reply;
+    }
+
+    fn put_back(slot: *const Slot, reply: []u8) []const u8 {
+        if (slot.len == 0) return "err restore: no dump yet";
+        const started = slot.platform.seconds();
+        const report = engine.dump.read(dump_buf[0..slot.len], slot.live) catch |err| {
+            return std.fmt.bufPrint(reply, "err restore: {s}", .{@errorName(err)}) catch reply;
+        };
+        const us = (slot.platform.seconds() - started) * 1e6;
+        return std.fmt.bufPrint(reply, "ok restore us={d:.0} added={d} gone={d} retyped={d}", .{
+            us, report.added, report.gone, report.retyped,
+        }) catch reply;
+    }
+};
 
 fn crash(err: anyerror) noreturn {
     std.log.err("Crashed: {s}", .{@errorName(err)});
@@ -89,7 +122,7 @@ pub fn main(init: std.process.Init) !void {
     }
     defer if (ctl) |*c| c.deinit();
 
-    var game = sim.Game.init(&sim.overworld.baked);
+    var game = sim.Game.init();
     var look: View = .{};
     var recording: ?sim.Recorder.ToFile = null;
     if (opts.record.len > 0) {
@@ -105,6 +138,11 @@ pub fn main(init: std.process.Init) !void {
     var last = platform.seconds();
     var pending: f64 = 0;
     var debug_key_was = false;
+    var dump_keys_was: [2]bool = .{ false, false };
+    var slot: Slot = .{
+        .live = .{ .game = &game, .look = &look, .remote = &remote },
+        .platform = &platform,
+    };
     var frame_clock: sim.debug.Clock = .{};
     var frame_last: ?f64 = null;
 
@@ -120,6 +158,13 @@ pub fn main(init: std.process.Init) !void {
             remote.debug.press(platform.key_down(.left_shift) or platform.key_down(.right_shift));
         }
         debug_key_was = debug_key;
+        const dump_keys = [2]bool{
+            platform.key_down(sim.controls.dump_key),
+            platform.key_down(sim.controls.restore_key),
+        };
+        if (dump_keys[0] and !dump_keys_was[0]) std.log.info("{s}", .{slot.keep(&reply_buf)});
+        if (dump_keys[1] and !dump_keys_was[1]) std.log.info("{s}", .{slot.put_back(&reply_buf)});
+        dump_keys_was = dump_keys;
         if (ctl) |*c| while (!remote.busy()) {
             const line = c.next() orelse break;
             if (std.mem.eql(u8, line, "replay")) {
@@ -127,6 +172,14 @@ pub fn main(init: std.process.Init) !void {
                     engine.golden.replay(init.io, &renderer, golden, &reply_buf)
                 else
                     "ok replay skipped: golden frames are checked headless only");
+                continue;
+            }
+            if (std.mem.eql(u8, line, "dump")) {
+                c.reply(slot.keep(&reply_buf));
+                continue;
+            }
+            if (std.mem.eql(u8, line, "restore")) {
+                c.reply(slot.put_back(&reply_buf));
                 continue;
             }
             const v = remote_view(&game, look, view);

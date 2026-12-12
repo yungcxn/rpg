@@ -42,8 +42,8 @@ const Status = @import("../fight/Status.zig");
 
 // a tucked crab facing the player takes Bridgebreaker's heavy: the open ticks as it breaks
 fn broken_open_ticks(blade: u2) !struct { u16, bool } {
-    var g = Game.init_plain(&overworld.baked);
-    test_util.arena(&g, g.overworld.mob_homes[0..1], &.{.crab});
+    var g = Game.init_plain();
+    test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{.crab});
     _ = test_util.mob_target(&g, 22);
     g.mobs.hp[0] = 100;
     g.mobs.state[0] = .guard;
@@ -69,8 +69,8 @@ test "Long collapse: a guard the Bridgebreaker's heavy breaks stays open twice a
 
 // a crab struck by Wren's lunge: whether it came out of a parry, whether Wren's art is bought
 fn swift_burn(far: bool, bought: bool) u3 {
-    var g = Game.init_plain(&overworld.baked);
-    test_util.arena(&g, g.overworld.mob_homes[0..1], &.{.crab});
+    var g = Game.init_plain();
+    test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{.crab});
     g.mobs.hp[0] = 100;
     g.player.weapon = .wren;
     g.player.move = .lunge;

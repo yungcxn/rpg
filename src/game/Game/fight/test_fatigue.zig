@@ -10,7 +10,7 @@ const mob_types = @import("../../entities/mobs/types.zig");
 const t = std.testing;
 
 fn banger_target(g: *Game) void {
-    test_util.arena(g, g.overworld.mob_homes[0..1], &.{.banger});
+    test_util.arena(g, overworld.baked.mob_homes[0..1], &.{.banger});
     _ = test_util.mob_target(g, 22);
     g.mobs.hp[0] = 100;
 }
@@ -25,7 +25,7 @@ fn crack_heard(g: *Game, ticks: usize) bool {
 }
 
 test "Hedgecutter's swing then its backhand crack the struck face; the crack ticks, pips show it" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     banger_target(&g);
     g.step(test_util.press(.attack));
     for (0..test_util.light1.chain_from - 1) |_| g.step(.empty);
@@ -39,7 +39,7 @@ test "Hedgecutter's swing then its backhand crack the struck face; the crack tic
 }
 
 test "a heavy into a crazed face snaps the plate loud, and the bare face takes one hp more" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     banger_target(&g);
     g.mobs.fatigue[0].plates = .initFill(.{ .cracks = Fatigue.crazed_at });
     g.step(test_util.press(.heavy));
@@ -58,7 +58,7 @@ test "a heavy into a crazed face snaps the plate loud, and the bare face takes o
 }
 
 test "a mob's own slam leaves its plates alone, a clink never reaches them, rest forgets" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     banger_target(&g);
     const from = g.player.feet_middle();
     _ = g.mobs.hit(0, from, 1, 0);
@@ -75,8 +75,8 @@ test "a mob's own slam leaves its plates alone, a clink never reaches them, rest
 
 test "every mob kind keeps fatigue: a crack from a reversal on each" {
     for (std.enums.values(mob_types.Kind)) |k| {
-        var g = Game.init_plain(&overworld.baked);
-        test_util.arena(&g, g.overworld.mob_homes[0..1], &.{k});
+        var g = Game.init_plain();
+        test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{k});
         g.mobs.hp[0] = 100;
         test_util.still(&g, 0);
         const m = g.mobs.middle(0);

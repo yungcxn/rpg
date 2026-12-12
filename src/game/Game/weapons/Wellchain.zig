@@ -56,9 +56,9 @@ fn aim(game: *Game, line: [4]f32) void {
         if (!game.mobs.alive(i) or !engine.vecmath.overlaps(line, body)) continue;
         nearer(game, .{ .mob = @intCast(i) }, body, 1);
     }
-    const dummy = Dummy.body(game.overworld.dummy);
+    const dummy = Dummy.body(overworld.baked.dummy);
     if (engine.vecmath.overlaps(line, dummy)) nearer(game, .dummy, dummy, 1);
-    for (game.overworld.obj_pos, game.overworld.obj_kind, 0..) |at, kind, i| {
+    for (overworld.baked.obj_pos, overworld.baked.obj_kind, 0..) |at, kind, i| {
         if (kind == .bush or game.progress.gone.isSet(i)) continue;
         const box = fight_hits.object_box(at);
         if (engine.vecmath.overlaps(line, box)) nearer(game, .{ .object = @intCast(i) }, box, -1);
@@ -194,7 +194,7 @@ fn take_hold(game: *Game) void {
             };
         },
         .dummy => if (game.swing.landed) .leap else return,
-        .object => |i| if (game.overworld.obj_kind[i] == .rock) .leap else into: {
+        .object => |i| if (overworld.baked.obj_kind[i] == .rock) .leap else into: {
             if (!fling_pot(game, i)) return;
             break :into .reel;
         },
@@ -251,8 +251,8 @@ fn leap(game: *Game) void {
     const hold = game.well.target orelse return;
     const box = switch (hold) {
         .mob => |i| if (game.mobs.alive(i)) game.mobs.body_of(i) else return,
-        .dummy => Dummy.body(game.overworld.dummy),
-        .object => |i| fight_hits.object_box(game.overworld.obj_pos[i]),
+        .dummy => Dummy.body(overworld.baked.dummy),
+        .object => |i| fight_hits.object_box(overworld.baked.obj_pos[i]),
     };
     const left = out_to(game, box) - leap_gap;
     if (left <= 0) return;
@@ -329,7 +329,7 @@ const objects = @import("../../entities/objects.zig");
 const game_sound = @import("../sound.zig");
 
 fn wellchain_game(kind: mob_types.Kind, dx: f32) Game {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.mobs.kind[0] = kind;
     _ = test_util.mob_target(&g, dx);
     g.player.weapon = .wellchain;
@@ -426,15 +426,15 @@ test "wellchain: the slam lands far ahead, not at the feet" {
 fn below(g: *Game, kind: objects.Object, tiles: f32) @Vector(2, f32) {
     g.mobs.n = 0;
     g.player.weapon = .wellchain;
-    const i = test_util.first_object(g, kind);
-    const p = g.overworld.obj_pos[i];
+    const i = test_util.first_object(kind);
+    const p = overworld.baked.obj_pos[i];
     g.player.place(.{ p[0], p[1] + engine.layout.tile_px * (1 + tiles) - Player.box_y });
     g.player.dir = .up;
     return p;
 }
 
 test "wellchain: a hooked pot flies off its tile and breaks at the feet" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     const p = below(&g, .pot, 2);
     hold_heavy(&g);
     var flew = false;
@@ -448,7 +448,7 @@ test "wellchain: a hooked pot flies off its tile and breaks at the feet" {
 }
 
 test "wellchain: a hooked rock draws the player to it" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     _ = below(&g, .rock, 2);
     const from = g.player.feet_middle()[1];
     hold_heavy(&g);

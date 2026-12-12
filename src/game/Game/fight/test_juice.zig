@@ -1,7 +1,6 @@
 //! tests: the juice of a hit: hit stop, shake, flash, sounds and scrap per weapon
 
 const std = @import("std");
-const overworld = @import("../../world/overworld.zig");
 const controls = @import("../../input/controls.zig");
 const combat = @import("../../fight/combat.zig");
 const Game = @import("../../Game.zig");
@@ -11,7 +10,7 @@ const recipes = @import("recipes");
 
 test "a level's damage is taken, not felt: a light stays a light in stop, shake and flash" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     _ = test_util.mob_target(&g, 20);
     g.mobs.hp[0] = 100;
     _ = fight_hits.hit_mob(&g, 0, 1, 0, .{ 0, 0 }, .clank);
@@ -29,7 +28,7 @@ test "a level's damage is taken, not felt: a light stays a light in stop, shake 
 
 test "juice: harder hits hold longer and flash; a mob going down bursts into scrap" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     _ = test_util.mob_target(&g, 20);
     g.mobs.hp[0] = 100;
     _ = fight_hits.hit_mob(&g, 0, 1, 0, .{ 0, 0 }, .clank);
@@ -62,7 +61,7 @@ test "juice: each weapon swings and hits mobs with its own sound" {
         .{ .dreck_shiv, .dreck_hit, .dreck_hit },
     };
     for (std.enums.values(combat.Weapon)[0..combat.blades], want) |w, snd| {
-        var g = Game.init_plain(&overworld.baked);
+        var g = Game.init_plain();
         _ = test_util.mob_target(&g, 22);
         g.mobs.hp[0] = 100;
         g.player.weapon = w;
@@ -97,7 +96,7 @@ test "juice: the old blades' branch moves start with their own swings" {
         .{ .w = .moon, .key = .heavy, .stick = .down, .want = .moon_lunge },
     };
     for (cases) |c| {
-        var g = Game.init_plain(&overworld.baked);
+        var g = Game.init_plain();
         g.player.weapon = c.w;
         g.player.dir = .down;
         g.step(test_util.press(.attack));
@@ -111,7 +110,7 @@ test "juice: the old blades' branch moves start with their own swings" {
 
 test "juice: a parry clangs and flashes, a fork with nobody ahead crackles into the ground" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     test_util.until_lunge(&g);
     g.step(test_util.press(.parry));
     var flashed = false;
@@ -123,7 +122,7 @@ test "juice: a parry clangs and flashes, a fork with nobody ahead crackles into 
         if (g.mobs.open(0)) break;
     }
     try t.expect(flashed and clang);
-    var b = Game.init_plain(&overworld.baked);
+    var b = Game.init_plain();
     b.player.weapon = .thunder;
     b.step(test_util.press(.attack));
     var crackled = false;

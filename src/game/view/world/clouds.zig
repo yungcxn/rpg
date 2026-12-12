@@ -59,7 +59,6 @@ fn tinted(s: engine.layout.Sprite, color: @import("palette").Color) engine.layou
     return out;
 }
 
-const overworld = @import("../../world/overworld.zig");
 const engine = @import("engine");
 const grid = @import("../../world/overworld/grid.zig");
 
@@ -79,7 +78,7 @@ fn count_tint(list: []const engine.layout.Sprite, color: @import("palette").Colo
 
 test "each cloud kind draws flat patches in its own tint; scent never, musk only to the wolf" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.clouds = .{};
     const me = g.player.feet_middle();
     const open: grid.Tiles.Solid = @splat(false);

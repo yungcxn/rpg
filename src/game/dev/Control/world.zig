@@ -7,6 +7,7 @@ const Clouds = @import("../../world/Clouds.zig");
 
 const Control = @import("../Control.zig");
 const scene = @import("../../view/scene.zig");
+const overworld = @import("../../world/overworld.zig");
 
 pub fn cmd_tp(
     self: *Control,
@@ -87,7 +88,7 @@ pub fn cmd_cloud(
     const amount = std.fmt.parseInt(u4, it.next() orelse "15", 10) catch
         return "err bad amount";
     const mid = [2]f32{ @floatFromInt(tx * 16 + 8), @floatFromInt(ty * 16 + 8) };
-    game.clouds.add(&game.overworld.cover, kind, mid, amount);
+    game.clouds.add(&overworld.baked.cover, kind, mid, amount);
     return "ok";
 }
 

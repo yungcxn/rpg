@@ -5,6 +5,7 @@ const Clouds = @import("../../world/Clouds.zig");
 const Game = @import("../../Game.zig");
 const engine = @import("engine");
 const game_sound = @import("../sound.zig");
+const overworld = @import("../../world/overworld.zig");
 
 // every body breathes its scent into its tile once a cloud step (the player scent, the
 // mobs with a nose musk)
@@ -25,7 +26,7 @@ const bang_rays = 5;
 
 pub fn step(self: *Game) void {
     const d = &self.clouds;
-    const cover = &self.overworld.cover;
+    const cover = &overworld.baked.cover;
     const me = self.player.feet_middle();
     const beat = self.tick % engine.wind.wind_ticks == 0;
     var bodies: Clouds.Bodies = .empty;
@@ -87,8 +88,8 @@ pub fn cut(self: *Game, box: [4]f32) void {
         while (x < box[0] + box[2]) : (x += tile) {
             const mid = @Vector(2, f32){ x + tile / 2, y + tile / 2 };
             const t = Clouds.tile_at(mid) orelse continue;
-            if (self.overworld.tall[t] == .none) continue;
-            self.clouds.add(&self.overworld.cover, .chaff, mid, chaff_cut);
+            if (overworld.baked.tall[t] == .none) continue;
+            self.clouds.add(&overworld.baked.cover, .chaff, mid, chaff_cut);
             cut_any = true;
         }
     }
@@ -118,10 +119,10 @@ pub fn bang(self: *Game, i: usize) void {
         const a = dir + spread * half_cone;
         const reach = b.depth + tile / 2;
         const at = @Vector(2, f32){ m[0] + @cos(a) * reach, m[1] + @sin(a) * reach };
-        self.clouds.add(&self.overworld.cover, .dust, at, bang_dust);
+        self.clouds.add(&overworld.baked.cover, .dust, at, bang_dust);
     }
 }
 
 pub fn puff(self: *Game, kind: Clouds.Kind, at: @Vector(2, f32), amount: u4) void {
-    self.clouds.add(&self.overworld.cover, kind, at, amount);
+    self.clouds.add(&overworld.baked.cover, kind, at, amount);
 }

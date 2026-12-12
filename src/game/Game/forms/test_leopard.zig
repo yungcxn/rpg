@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const t = std.testing;
-const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const bound = @import("../../player/bound.zig");
 const forms_leopard = @import("leopard.zig");
@@ -11,7 +10,7 @@ const Form = @import("../../player/Form.zig");
 const player_look = @import("../../player/look.zig");
 
 fn leopard() Game {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     test_util.hold(&g, .animal_ring);
     g.step(test_util.press(.morph));
     while (g.player.mode == .morph) g.step(.empty);
@@ -56,6 +55,6 @@ test "the eyes light only as the leopard, and only by night" {
     const me = player_look.sprite(&g.player);
     const l = forms_leopard.light(&g, me) orelse return error.NoLight;
     try t.expect(l.radius > 0);
-    var h = Game.init_plain(&overworld.baked);
+    var h = Game.init_plain();
     try t.expect(forms_leopard.light(&h, player_look.sprite(&h.player)) == null);
 }

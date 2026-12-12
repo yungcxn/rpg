@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const t = std.testing;
-const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const vampire_change = @import("vampire_change.zig");
 const test_util = @import("../test_util.zig");
@@ -41,7 +40,7 @@ fn watch(g: *Game) Seen {
 }
 
 fn ready() Game {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     test_util.hold(&g, .blood_ring);
     return g;
 }
@@ -73,7 +72,7 @@ test "the vampire's change is untouchable and the wolf's change keeps its own cu
     var g = ready();
     g.step(test_util.press(.morph));
     try t.expect(g.player.invulnerable());
-    var w = Game.init_plain(&overworld.baked);
+    var w = Game.init_plain();
     _ = w.inventory.add(.moon_ring, 1);
     w.step(test_util.press(.morph));
     try t.expect(w.sounds.contains(.morph_in) and !vampire_change.active(&w));

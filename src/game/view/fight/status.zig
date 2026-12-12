@@ -165,8 +165,7 @@ test "a pip per stack, slow, annoying and poison, none for the player's mend" {
 
 test "a view_mobs's tint: cold slowed, sap poisoned, both in turn, none annoying" {
     const t = std.testing;
-    const overworld = @import("../../world/overworld.zig");
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     const c = Status.Carrier.mob(0);
     try t.expectEqual(palette.Tint.none, tint(&g, 0));
     g.statuses.add(c, .annoying, 60, 1);
@@ -187,8 +186,7 @@ test "a view_mobs's tint: cold slowed, sap poisoned, both in turn, none annoying
 
 test "a burning view_mobs's hp bar: red to its hp, the burning px darker, none unburnt" {
     const t = std.testing;
-    const overworld = @import("../../world/overworld.zig");
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     const c = Status.Carrier.mob(0);
     var sorted: Sorted = .{};
     hp_bar(&sorted, &g, 0, 0);

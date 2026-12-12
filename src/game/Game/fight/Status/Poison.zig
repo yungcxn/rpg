@@ -1,7 +1,6 @@
 //! poison: each stack drains a hp per `px` the carrier moves (its own steps, knocks, pulls)
 const std = @import("std");
 const Status = @import("../Status.zig");
-const overworld = @import("../../../world/overworld.zig");
 const Game = @import("../../../Game.zig");
 const test_util = @import("../../test_util.zig");
 const engine = @import("engine");
@@ -86,7 +85,7 @@ test "poison fuzz: the drain never loses or invents a px" {
 }
 
 test "poison in the game: a mob moved poisoned falls at 0, mob_down heard" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     _ = test_util.mob_target(&g, 60);
     for (0..3) |_| g.statuses.add(Status.Carrier.mob(0), .poison, 60_000, 3);
     var fell = false;
@@ -99,7 +98,7 @@ test "poison in the game: a mob moved poisoned falls at 0, mob_down heard" {
 }
 
 test "poison: a mob left behind rests at home fresh, its stacks gone, the trip not drained" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     _ = test_util.mob_target(&g, 60);
     const c = Status.Carrier.mob(0);
     for (0..3) |_| g.statuses.add(c, .poison, 60_000, 3);

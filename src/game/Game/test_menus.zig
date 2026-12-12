@@ -3,7 +3,6 @@
 const std = @import("std");
 const cards = @import("../cards.zig");
 const SkilltreeMenu = @import("../ui/SkilltreeMenu.zig");
-const overworld = @import("../world/overworld.zig");
 const Player = @import("../Player.zig");
 const controls = @import("../input/controls.zig");
 const Game = @import("../Game.zig");
@@ -13,7 +12,7 @@ const Bag = @import("../ui/Bag.zig");
 
 test "the bag opens and closes with I, the world waits meanwhile" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.step(test_util.press(.bag));
     try t.expect(g.open(.bag));
     const before = g.player.pos;
@@ -28,7 +27,7 @@ test "the bag opens and closes with I, the world waits meanwhile" {
 
 test "the bag: opens on the first grid thing, E lifts it onto a slot, food is eaten, Esc closes" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     _ = g.inventory.add(.lantern, 1);
     _ = g.inventory.add(.apple, 2);
     g.inventory.left = @splat(null);
@@ -72,7 +71,7 @@ test "the controls menu lists a Tree row bound to the skilltree action" {
 
 test "the skill tree opens from the world and the controls menu, walks, refuses, buys and closes" {
     const t = std.testing;
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     test_util.tap(&g, .skilltree);
     try t.expect(g.open(.skilltree) and !g.open(.menu));
     try t.expectEqual(Player.Mode.idle, g.player.mode);
@@ -111,7 +110,7 @@ test "the skill tree opens from the world and the controls menu, walks, refuses,
 
 test "the controls menu holds the world, closes on its key, quits on the item key" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     const esc = controls.Actions.initOne(.menu);
     const right = controls.Actions.initOne(.right);
     g.step(esc);
@@ -131,7 +130,7 @@ test "the controls menu holds the world, closes on its key, quits on the item ke
     g.step(.empty);
     g.step(controls.Actions.initOne(.quit));
     try t.expect(g.windows.quit);
-    var h = Game.init_plain(&overworld.baked);
+    var h = Game.init_plain();
     h.step(controls.Actions.initOne(.quit));
     try t.expect(!h.windows.quit);
 }

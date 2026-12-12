@@ -10,8 +10,8 @@ const grid = @import("../../world/overworld/grid.zig");
 
 test "a ledge: walking south hops down it, from below it is a wall" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
-    const li = std.mem.indexOfScalar(bool, &g.overworld.ledge, true).?;
+    var g = Game.init_plain();
+    const li = std.mem.indexOfScalar(bool, &overworld.baked.ledge, true).?;
     const lx: f32 = @floatFromInt(li % grid.w * engine.layout.tile_px);
     const ly: f32 = @floatFromInt(li / grid.w * engine.layout.tile_px);
     g.player.place(.{ lx + 16, ly - 32 });
@@ -27,15 +27,15 @@ test "a ledge: walking south hops down it, from below it is a wall" {
 
 test "shallow water slows the player down" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
-    const si = std.mem.indexOfScalar(bool, &g.overworld.shallow, true).?;
+    var g = Game.init_plain();
+    const si = std.mem.indexOfScalar(bool, &overworld.baked.shallow, true).?;
     const sx: f32 = @floatFromInt(si % grid.w * engine.layout.tile_px);
     const sy: f32 = @floatFromInt(si / grid.w * engine.layout.tile_px);
     g.player.place(.{ sx + 16, sy + 16 - 28 });
     const x0 = g.player.pos[0];
     for (0..10) |_| g.step(test_util.press(.right));
     const in_water = g.player.pos[0] - x0;
-    g.player.place(g.overworld.spawn);
+    g.player.place(overworld.baked.spawn);
     const x1 = g.player.pos[0];
     for (0..10) |_| g.step(test_util.press(.right));
     try t.expect(in_water < g.player.pos[0] - x1);
@@ -43,7 +43,7 @@ test "shallow water slows the player down" {
 
 test "the ground soaks up in rain and dries slowly after" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.weather_forced = .{ .kind = .rain, .strength = 1 };
     for (0..700) |_| g.step(.empty);
     try t.expect(g.vitals.wetness > 0.95);

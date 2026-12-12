@@ -68,7 +68,7 @@ test "a recorded session replays headless to the same tick and place" {
         try rec.start();
         var prng = std.Random.DefaultPrng.init(seed);
         const rand = prng.random();
-        var game = sim.Game.init(&sim.overworld.baked);
+        var game = sim.Game.init();
         var held: sim.controls.Actions = .empty;
         for (0..3000) |tick_index| {
             if (tick_index % 45 == 0) held = .{ .bits = .{ .mask = rand.int(u6) } };
@@ -96,7 +96,7 @@ test "every sim command a live session uses replays to the same state" {
     defer out.deinit();
     var rec: sim.Recorder = .{ .out = &out.writer };
     try rec.start();
-    var game = sim.Game.init(&sim.overworld.baked);
+    var game = sim.Game.init();
     var control: sim.Control = .{};
     var reply_buf: [512]u8 = undefined;
     const right: sim.controls.Actions = .initMany(&.{.right});
@@ -129,7 +129,7 @@ test "random walk keeps every invariant" {
     for (seeds) |seed| {
         var prng = std.Random.DefaultPrng.init(seed);
         const rand = prng.random();
-        var game = sim.Game.init(&sim.overworld.baked);
+        var game = sim.Game.init();
         var held: sim.controls.Actions = .empty;
         var hold_ticks: u32 = 0;
         for (0..20_000) |_| {
@@ -181,13 +181,13 @@ test "voices: click free, under clipping, never piling up, the same every time" 
 
 const Voiced = struct { hash: u64, sound: engine.Meter.Stretch, most: u32 };
 
+// the speech typed out alone, as the game's talk types it, its blips mixed tick by tick
 fn voiced(speech: *const sim.dialogue.Speech) Voiced {
     const rate = engine.synth.rate;
     const channels = engine.Mixer.channels;
     const tps = engine.layout.ticks_per_second;
     const unit = engine.Mixer.pitch_unit;
-    var game = sim.Game.init(&sim.overworld.baked);
-    game.talk = .{ .speech = speech, .wait = 0 };
+    var talk: ?sim.Talk = .{ .said = .{ .sign = .east_road }, .wait = 0 };
     var mixer: engine.Mixer = .{};
     var meter: engine.Meter = .init(rate, channels);
     var hash: std.hash.Wyhash = .init(0);
@@ -198,24 +198,26 @@ fn voiced(speech: *const sim.dialogue.Speech) Voiced {
     var sound_count: usize = 0;
     var idle: u32 = 0;
     var tail: u32 = 0;
+    var tick: u64 = 0;
     while (tail < tps / 2) {
-        if (game.talk) |talk| {
-            idle = if (talk.done()) idle + 1 else 0;
+        tick += 1;
+        var blip: ?sim.speakers.Blip = null;
+        if (talk) |*t| {
+            idle = if (t.done(speech)) idle + 1 else 0;
+            blip = t.step(speech);
+            if (idle == 20 and !t.press(speech)) talk = null;
         } else tail += 1;
-        game.step(if (idle == 20) .initOne(.interact) else .empty);
-        var iterator = game.sounds.as_set().intersectWith(sim.speakers.sounds).iterator();
-        while (iterator.next()) |sound| {
-            const clip = sim.sfx.clip(sound);
-            const pitch: i32 = game.sounds.of(sound).?.pitch;
-            mixer.play(clip, game.sounds.of(sound).?.gain, 0, game.sounds.of(sound).?.pitch);
+        if (blip) |b| {
+            const clip = sim.sfx.clip(b.sound);
+            mixer.play(clip, b.gain, 0, b.pitch);
             var live: u32 = 1;
             for (ends) |end_at| live += @intFromBool(end_at > sample_at);
             most = @max(most, live);
-            const length = @as(u64, clip.len) * unit / @as(u64, @intCast(unit + pitch));
+            const length = @as(u64, clip.len) * unit / @as(u64, @intCast(unit + @as(i32, b.pitch)));
             ends[sound_count % ends.len] = sample_at + length;
             sound_count += 1;
         }
-        const frames: usize = @intCast(game.tick * rate / tps - (game.tick - 1) * rate / tps);
+        const frames: usize = @intCast(tick * rate / tps - (tick - 1) * rate / tps);
         const out = pcm[0 .. frames * channels];
         mixer.mix(out);
         meter.add(out);
@@ -234,7 +236,7 @@ test {
 test "fuzz: any held actions keep every invariant" {
     try std.testing.fuzz({}, struct {
         fn one(_: void, smith: *std.testing.Smith) !void {
-            var game = sim.Game.init(&sim.overworld.baked);
+            var game = sim.Game.init();
             const all_bits = std.math.maxInt(@FieldType(sim.controls.Actions, "bits").MaskInt);
             while (!smith.eosWeightedSimple(15, 1)) {
                 const mask = smith.valueRangeAtMost(u32, 0, all_bits);
@@ -251,7 +253,7 @@ test "fuzz: any held actions keep every invariant" {
 test "fuzz: control lines never crash" {
     try std.testing.fuzz({}, struct {
         fn one(_: void, smith: *std.testing.Smith) !void {
-            var game = sim.Game.init(&sim.overworld.baked);
+            var game = sim.Game.init();
             var ctl: sim.Control = .{};
             var line: [96]u8 = undefined;
             var reply: [512]u8 = undefined;

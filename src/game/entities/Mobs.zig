@@ -5,6 +5,7 @@
 const std = @import("std");
 const Mobs = @This();
 const grid = @import("../world/overworld/grid.zig");
+const overworld = @import("../world/overworld.zig");
 const Herd = @import("mobs/Herd.zig");
 const Blasters = @import("mobs/Blasters.zig");
 const Reel = @import("mobs/Reel.zig");
@@ -70,7 +71,8 @@ walked: [mob_types.max]bool = @splat(false),
 bump: [mob_types.max]u8 = @splat(no_bump),
 quiet: bool = false,
 band: engine.Band = engine.Band.everywhere,
-cover: *const grid.Tiles.Solid = &no_cover,
+// what blocks a beam's sight: open ground alone, or the overworld's cover
+cover: Cover = .open,
 drift: @Vector(2, f32) = .{ 0, 0 },
 was: ?@Vector(2, f32) = null,
 // the clouds each body stands in and the target's (Game/world/clouds.zig sets them each tick)
@@ -248,7 +250,7 @@ pub fn sees(r: *const Mobs, i: usize, target: @Vector(2, f32)) bool {
     const f = r.feet(i);
     if (!r.alive(i) or engine.vecmath.distance(f, target) > b.range) return false;
     if (!in_view(b, f, target)) return false;
-    return grid.Sight.clear(r.cover, f, target);
+    return grid.Sight.clear(r.cover_tiles(), f, target);
 }
 
 pub fn beam_held(r: *const Mobs, i: usize) bool {
@@ -267,7 +269,7 @@ pub fn lookout(r: *const Mobs, i: usize, target: @Vector(2, f32)) Lookout {
     const len = engine.vecmath.len(lead);
     const ahead = if (len > b.lead_most) engine.vecmath.scale(lead, b.lead_most / len) else lead;
     return .{
-        .cover = r.cover,
+        .cover = r.cover_tiles(),
         .beam = b,
         .kick = c.attacks[0].reach,
         .ear = target,
@@ -292,7 +294,7 @@ pub fn beam_line(r: *const Mobs, i: usize) [2]@Vector(2, f32) {
     if (r.tripods.of(i).spent) return .{ f, r.tripods.of(i).beam };
     const dir = engine.vecmath.unit(r.tripods.of(i).beam - f);
     const far = @Vector(2, f32){ f[0] + dir[0] * b.length, f[1] + dir[1] * b.length };
-    const t = grid.Sight.cast(r.cover, f, far) orelse 1;
+    const t = grid.Sight.cast(r.cover_tiles(), f, far) orelse 1;
     return .{ f, .{ f[0] + (far[0] - f[0]) * t, f[1] + (far[1] - f[1]) * t } };
 }
 
@@ -671,6 +673,15 @@ fn in_view(b: mob_kinds.Beam, at: @Vector(2, f32), target: @Vector(2, f32)) bool
 
 pub const tile_px = 16;
 const no_cover: grid.Tiles.Solid = @splat(false);
+
+pub const Cover = enum { open, overworld };
+
+pub fn cover_tiles(r: *const Mobs) *const grid.Tiles.Solid {
+    return switch (r.cover) {
+        .open => &no_cover,
+        .overworld => &overworld.baked.cover,
+    };
+}
 
 pub fn tile_index(t: [2]i32) u16 {
     return @intCast(t[1] * grid.w + t[0]);

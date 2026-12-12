@@ -6,6 +6,7 @@ const Sorted = @import("../Sorted.zig");
 const art_player = @import("../../art/player.zig");
 const engine = @import("engine");
 const player_look = @import("../../player/look.zig");
+const overworld = @import("../../world/overworld.zig");
 
 const Pose = enum { squat, hold, walk, throw };
 const Frame = struct { pose: Pose, at: u32 };
@@ -54,7 +55,7 @@ pub fn add_object(
     i: usize,
 ) void {
     const key = feet_key + Sorted.key_bias.carried;
-    const cell = timings.object_cell(game.overworld.obj_kind[i]);
+    const cell = timings.object_cell(overworld.baked.obj_kind[i]);
     const f = frame(game) orelse {
         sorted.add_keyed(engine.cell.sprite(me.x, me.y - float_dy, cell, 1, 1), key);
         return;

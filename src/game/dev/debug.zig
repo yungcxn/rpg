@@ -95,7 +95,7 @@ pub fn overlay(
     var cv: Canvas = .{ .out = out, .cam = cam, .view = view };
     if (layer != .actors) the_world(&cv, game);
     if (layer != .world) {
-        cv.rect(Dummy.body(game.overworld.dummy), hurt);
+        cv.rect(Dummy.body(overworld.baked.dummy), hurt);
         for (0..game.shots.n) |i| cv.bold(game.shots.box(i), striking);
         for (0..game.mobs.n) |i| mob_boxes(&cv, game, i);
         the_player(&cv, game, look);
@@ -105,7 +105,7 @@ pub fn overlay(
 }
 
 fn the_world(cv: *Canvas, game: *const Game) void {
-    const w = game.overworld;
+    const w = &overworld.baked;
     cv.edges(&game.solid, wall);
     var under: grid.Tiles.Solid = undefined;
     for (&under, game.solid, w.cover) |*u, s, c| u.* = s and !c;
@@ -376,7 +376,7 @@ fn beam_kind(cv: *Canvas, game: *const Game, i: usize, b: mob_kinds.Beam) void {
     const me = ear(game);
     const d: @Vector(2, f32) = .{ me[0] - f[0], me[1] - f[1] };
     if (@reduce(.Add, d * d) <= b.range * b.range) {
-        if (grid.Sight.cast(r.cover, f, me)) |s| {
+        if (grid.Sight.cast(r.cover_tiles(), f, me)) |s| {
             const at = [2]f32{ f[0] + d[0] * s, f[1] + d[1] * s };
             cv.line(f, at, blocked);
             const len = @max(engine.vecmath.len(d), 1);
@@ -392,7 +392,7 @@ fn beam_kind(cv: *Canvas, game: *const Game, i: usize, b: mob_kinds.Beam) void {
             for (rated.tile[0..rated.n], rated.score[0..rated.n]) |t, v| {
                 if (v <= Mobs.Lookout.closing / 2) continue;
                 const m = Mobs.tile_mid(t);
-                cv.dot(m, if (grid.Sight.clear(r.cover, m, me)) sees else spots);
+                cv.dot(m, if (grid.Sight.clear(r.cover_tiles(), m, me)) sees else spots);
             }
             const goal_tile = Mobs.tile_xy(r.tripods.of(i).goal);
             cv.rect(tile_around(Mobs.tile_mid(goal_tile)), goal);
@@ -735,7 +735,7 @@ fn fight(k: usize) controls.Actions {
 
 test "drawn every tick in every layer, the overlay changes nothing in the game" {
     const t = std.testing;
-    var drawn = Game.init(&overworld.baked);
+    var drawn = Game.init();
     drawn.teleport(21, 23);
     var hedge: Hedge.Wall = .{ .age = 0, .at = .{ .{ 23, 22 }, .{ 23, 23 }, .{ 23, 24 } } };
     hedge.up.set(0);
@@ -761,7 +761,7 @@ test "drawn every tick in every layer, the overlay changes nothing in the game" 
 
 test "layers: walls only in world and all, the mobs' boxes only in actors and all" {
     const t = std.testing;
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     g.teleport(21, 23);
     var buf: [4096]engine.layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
@@ -811,8 +811,8 @@ test "every kind in every state, burning and charged, draws its view and changes
     var buf: [4096]engine.layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
     for (std.enums.values(mob_types.Kind)) |k| {
-        var g = Game.init_plain(&overworld.baked);
-        test_util.arena(&g, g.overworld.mob_homes[0..1], &.{k});
+        var g = Game.init_plain();
+        test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{k});
         const m = g.mobs.middle(0);
         g.player.place(.{ m[0] - 8, m[1] + 24 });
         const cam = overworld.camera(scene.focus(&g, .{}), view);
@@ -833,8 +833,8 @@ test "the pigeonhole's V is drawn in its own color while open" {
     const t = std.testing;
     var buf: [4096]engine.layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
-    var g = Game.init_plain(&overworld.baked);
-    test_util.arena(&g, g.overworld.mob_homes[0..1], &.{.pigeonhole});
+    var g = Game.init_plain();
+    test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
     g.player.place(g.mobs.middle(0));
     const cam = overworld.camera(scene.focus(&g, .{}), view);
     const open_dot = particles.shape_cell(.dot, open_mouth, false);

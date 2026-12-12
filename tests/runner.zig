@@ -87,7 +87,7 @@ pub fn run_into(
     script: []const u8,
     sink: ?Sink,
 ) !Outcome {
-    var game = sim.Game.init_plain(&sim.overworld.baked);
+    var game = sim.Game.init_plain();
     var control: sim.Control = .{};
     var reply_buf: [512]u8 = undefined;
     var trace: std.Io.Writer.Allocating = .init(gpa);
@@ -212,7 +212,7 @@ const Place = struct {
 
 fn place_name(game: *const sim.Game) []const u8 {
     const feet = game.player.feet();
-    const near = game.overworld.near[sim.overworld.tile_index(.{ feet[0], feet[1] })];
+    const near = sim.overworld.baked.near[sim.overworld.tile_index(.{ feet[0], feet[1] })];
     var best: ?usize = null;
     for (near, 0..) |distance, index| {
         if (distance <= place_tiles and (best == null or distance < near[best.?])) best = index;

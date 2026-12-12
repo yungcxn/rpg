@@ -15,6 +15,8 @@ pub const Key = enum {
     right_control,
     left_shift,
     right_shift,
+    f1,
+    f2,
     f3,
     space,
     escape,

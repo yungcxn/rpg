@@ -14,7 +14,7 @@ const decoy = mob_kinds.table.get(.pigeonhole).decoy.?;
 const post = mob_kinds.table.get(.pigeonhole).attacks[0];
 
 fn winding(g: *Game) void {
-    test_util.arena(g, g.overworld.mob_homes[0..1], &.{.pigeonhole});
+    test_util.arena(g, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
     const m = g.mobs.middle(0);
     g.player.place(.{ m[0] - 8, m[1] + 24 });
     g.mobs.face[0] = .{ 0, 1 };
@@ -30,13 +30,13 @@ fn throw_at(g: *Game, to: @Vector(2, f32)) void {
     const d = @Vector(2, f32){ v[0] / n, v[1] / n };
     const speed = 3.2;
     const vel = @Vector(2, f32){ d[0] * speed, d[1] * speed };
-    const pot = test_util.first_object(g, .pot);
+    const pot = test_util.first_object(.pot);
     g.carry.shot = .{ .obj = pot, .pos = from, .vel = vel, .z = 18, .vz = 0 };
 }
 
 test "a pot thrown into the open V is caught and filed, back turned, the slot grid weak" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     winding(&g);
     throw_at(&g, mob_decoy.mouth(&g.mobs, 0, decoy));
     for (0..12) |_| {
@@ -63,7 +63,7 @@ fn posting(g: *Game) void {
 
 test "the post grips the player, shakes it for its harm once, throws it 64 px, lands untouchable" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     posting(&g);
     const health = g.vitals.health;
     g.step(.empty);
@@ -82,7 +82,7 @@ test "the post grips the player, shakes it for its harm once, throws it 64 px, l
 
 test "a rolling player slips the post; a post knocked out of its hold drops the player" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     posting(&g);
     g.player.set_mode(.roll);
     g.player.mode_ticks = 5;
@@ -108,8 +108,8 @@ test "a player standing just inside the post's reach, any side, is gripped by it
         .{ 0.7071, 0.7071 }, .{ -0.7071, 0.7071 }, .{ 0.7071, -0.7071 }, .{ -0.7071, -0.7071 },
     };
     for (sides) |side| {
-        var g = Game.init_plain(&overworld.baked);
-        test_util.arena(&g, g.overworld.mob_homes[0..1], &.{.pigeonhole});
+        var g = Game.init_plain();
+        test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
         g.solid = @splat(false);
         const reach: @Vector(2, f32) = @splat(post.reach - 0.5);
         test_util.feet_at(&g, g.mobs.middle(0) + side * reach);
@@ -132,7 +132,7 @@ test "fuzz: thrown at walls from beside them, the gripped feet never stand in so
     const rand = prng.random();
     var cases: u32 = 0;
     while (cases < 200) {
-        var g = Game.init_plain(&overworld.baked);
+        var g = Game.init_plain();
         const wall = rand.uintLessThan(usize, grid.w * grid.h);
         if (!g.solid[wall]) continue;
         const wall_at = @Vector(2, f32){
@@ -148,7 +148,7 @@ test "fuzz: thrown at walls from beside them, the gripped feet never stand in so
         test_util.feet_at(&g, feet);
         if (grid.Tiles.first_solid_in(&g.solid, g.player.feet()) != null) continue;
         cases += 1;
-        test_util.arena(&g, g.overworld.mob_homes[0..1], &.{.pigeonhole});
+        test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
         const face = @Vector(2, f32){ @cos(turn), @sin(turn) };
         const m = g.mobs.middle(0);
         g.mobs.pos[0][0] += feet[0] - face[0] * decoy.mouth_out - m[0];

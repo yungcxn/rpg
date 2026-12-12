@@ -9,8 +9,8 @@ const objects = @import("../../entities/objects.zig");
 
 test "the sword hits the dummy once a swing: it leans, sheds straw, the world holds a moment" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
-    const d = g.overworld.dummy;
+    var g = Game.init_plain();
+    const d = overworld.baked.dummy;
     g.player.place(.{ d[0] - 18, d[1] });
     g.player.dir = .right;
     g.step(test_util.press(.attack));
@@ -36,10 +36,10 @@ test "the sword hits the dummy once a swing: it leans, sheds straw, the world ho
 
 test "the sword cuts bushes and breaks pots in its sweep" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     for ([_]objects.Object{ .bush, .pot }) |kind| {
-        const i = test_util.first_object(&g, kind);
-        const p = g.overworld.obj_pos[i];
+        const i = test_util.first_object(kind);
+        const p = overworld.baked.obj_pos[i];
         g.player.place(.{ p[0] - 16, p[1] - 24 + 4 });
         g.player.dir = .right;
         g.step(.empty);
@@ -51,9 +51,9 @@ test "the sword cuts bushes and breaks pots in its sweep" {
 
 test "the sword rings off a rock: sparks, a clink and the look's hit, once a swing" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
-    const i = test_util.first_object(&g, .rock);
-    const p = g.overworld.obj_pos[i];
+    var g = Game.init_plain();
+    const i = test_util.first_object(.rock);
+    const p = overworld.baked.obj_pos[i];
     g.player.place(.{ p[0] - 16, p[1] - 24 + 4 });
     g.player.dir = .right;
     g.step(test_util.press(.attack));
@@ -74,9 +74,9 @@ test "the sword rings off a rock: sparks, a clink and the look's hit, once a swi
 
 test "a bush is cut with no look's hit: soft things keep their own" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
-    const i = test_util.first_object(&g, .bush);
-    const p = g.overworld.obj_pos[i];
+    var g = Game.init_plain();
+    const i = test_util.first_object(.bush);
+    const p = overworld.baked.obj_pos[i];
     g.player.place(.{ p[0] - 16, p[1] - 24 + 4 });
     g.player.dir = .right;
     g.step(test_util.press(.attack));
@@ -89,9 +89,9 @@ test "a bush is cut with no look's hit: soft things keep their own" {
 
 test "rolling into a bush cuts it, leaves fly, the way opens" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
-    const i = test_util.first_object(&g, .bush);
-    const p = g.overworld.obj_pos[i];
+    var g = Game.init_plain();
+    const i = test_util.first_object(.bush);
+    const p = overworld.baked.obj_pos[i];
     test_util.face_from_below(&g, p);
     g.step(test_util.press(.roll));
     var cut = false;

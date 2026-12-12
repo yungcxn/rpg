@@ -13,8 +13,8 @@ const interactables = @import("../../entities/interactables.zig");
 
 test "rolling through thorns: the middle of the roll takes no harm" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
-    const r = g.overworld.hazards[0];
+    var g = Game.init_plain();
+    const r = overworld.baked.hazards[0];
     g.player.place(.{ r[0] + r[2] / 2 - 8, r[1] + r[3] - 24 - 3 });
     g.player.mode = .roll;
     g.player.mode_ticks = 5;
@@ -25,8 +25,8 @@ test "rolling through thorns: the middle of the roll takes no harm" {
 
 test "thorns hurt: half a heart, knockback, blink, then hurt again; apples heal" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
-    const r = g.overworld.hazards[0];
+    var g = Game.init_plain();
+    const r = overworld.baked.hazards[0];
     g.player.place(.{ r[0] + r[2] / 2 - 8, r[1] + r[3] - 24 - 3 });
     g.step(.empty);
     try t.expectEqual(@as(u8, Skilltree.start_health - 1), g.vitals.health);
@@ -44,7 +44,7 @@ test "thorns hurt: half a heart, knockback, blink, then hurt again; apples heal"
 
 test "a hit breaks a swing and the player flinches, then stands again" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.step(test_util.press(.attack));
     try t.expectEqual(Player.Mode.attack, g.player.mode);
     g.hurt(1, .{ g.player.pos[0] + 8, g.player.pos[1] + 40 });
@@ -55,25 +55,25 @@ test "a hit breaks a swing and the player flinches, then stands again" {
 
 test "falling to 0 hearts: back at the start, full health" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
-    const r = g.overworld.hazards[0];
+    var g = Game.init_plain();
+    const r = overworld.baked.hazards[0];
     g.vitals.health = 1;
     g.player.place(.{ r[0] + r[2] / 2 - 8, r[1] + r[3] - 24 - 3 });
     g.step(.empty);
     try t.expectEqual(@as(u8, Skilltree.start_health), g.vitals.health);
-    try t.expectEqual(g.overworld.spawn, g.player.pos);
+    try t.expectEqual(overworld.baked.spawn, g.player.pos);
     try t.expect(g.sounds.contains(.respawn));
 }
 
 test "the well heals fully" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     const i = std.mem.indexOfScalar(
         interactables.Interactable,
-        g.overworld.interactable_kind,
+        overworld.baked.interactable_kind,
         .well,
     ).?;
-    const p = g.overworld.interactable_pos[i];
+    const p = overworld.baked.interactable_pos[i];
     g.vitals.health = 1;
     test_util.face_from_below(&g, .{ p[0], p[1] + engine.layout.tile_px });
     g.step(test_util.press(.interact));
@@ -83,7 +83,7 @@ test "the well heals fully" {
 
 test "a whole new heart or vessel refills to the new max; a lone piece does not" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.vitals.health = 1;
     g.vitals.stamina = 10;
     for (0..Skilltree.pieces_per - 1) |_| {
@@ -112,7 +112,7 @@ test "health and stamina cap at the skill tree: pieces bought, hurt, heal, well,
         if (kind == .well) break i;
     } else unreachable;
     for (0..21) |pieces| {
-        var g = Game.init_plain(&overworld.baked);
+        var g = Game.init_plain();
         for (0..pieces) |_| {
             g.add_heart_piece();
             g.add_stamina_piece();

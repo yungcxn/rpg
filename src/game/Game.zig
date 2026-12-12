@@ -4,12 +4,11 @@ const std = @import("std");
 const CardsMenu = @import("ui/CardsMenu.zig");
 const nodes = @import("skilltree/nodes.zig");
 const SkilltreeMenu = @import("ui/SkilltreeMenu.zig");
-const world_overworld = @import("world/overworld.zig");
+const overworld = @import("world/overworld.zig");
 const Player = @import("Player.zig");
 const controls = @import("input/controls.zig");
 const pad = @import("input/pad.zig");
 const lighting = @import("world/lighting.zig");
-const speakers = @import("audio/speakers.zig");
 const catalog = @import("items/catalog.zig");
 const Inventory = @import("player/Inventory.zig");
 const sfx = @import("audio/sfx.zig");
@@ -62,6 +61,7 @@ const Zaps = @import("Game/scrolls/Zaps.zig");
 const fire = @import("Game/scrolls/fire.zig");
 const Thunder = @import("Game/scrolls/Thunder.zig");
 const Talk = @import("ui/dialogue/Talk.zig");
+const dialogue = @import("ui/dialogue.zig");
 const Sounds = @import("engine").Sounds(recipes.Id);
 const Ring = @import("Game/fight/Ring.zig");
 const Hush = @import("Game/fight/Hush.zig");
@@ -139,7 +139,6 @@ pub const Windows = struct {
     quit: bool = false,
 };
 
-overworld: *const overworld_types.Overworld,
 solid: grid.Tiles.Solid,
 tick: u32 = 0,
 day_tick: u32 = lighting.start_hour * lighting.ticks_per_hour,
@@ -204,6 +203,11 @@ beds: ambience_beds.Levels = .initFill(.{}),
 room: engine.Mixer.Room = .{},
 calls: Heard.Calls = .{},
 
+/// what a state dump leaves out (engine/dump.zig), each with its reason
+pub const dump_skip = .{
+    .calls = "the tick's calls out: heard as the tick ends, rebuilt the next",
+};
+
 pub const Hint = enum { ring, scroll, cycle, use, no_ring, cold_ring };
 
 /// what the pad's buttons mean now: the window on top, or the world
@@ -222,8 +226,8 @@ pub fn open(self: *const Game, w: Window) bool {
     return self.windows.top == w or (w == .menu and self.windows.menu_under);
 }
 
-pub fn init(world: *const overworld_types.Overworld) Game {
-    var game = init_with(world, .start());
+pub fn init() Game {
+    var game = init_with(.start());
     if (build_options.dev_start) game.dev_items();
     return game;
 }
@@ -263,7 +267,7 @@ pub fn step(self: *Game, raw: controls.Actions) void {
 /// statuses on the player, no boulder rolling; progress (skill tree, bag, cards, world) stays
 pub fn respawn(self: *Game) void {
     const w = self.player.weapon;
-    self.player = .init(self.overworld.spawn);
+    self.player = .init(overworld.baked.spawn);
     self.player.weapon = w;
     self.vitals.health = self.skilltree.max_health;
     self.vitals.mana = combat.max_mana;
@@ -273,17 +277,17 @@ pub fn respawn(self: *Game) void {
     self.sounds.insert(.respawn);
 }
 
-pub fn init_plain(world: *const overworld_types.Overworld) Game {
-    return init_with(world, .{});
+pub fn init_plain() Game {
+    return init_with(.{});
 }
 
-fn init_with(world: *const overworld_types.Overworld, skilltree: Skilltree) Game {
+fn init_with(skilltree: Skilltree) Game {
+    const world = &overworld.baked;
     var solid = world.solid;
-    for (world.obj_pos) |p| solid[world_overworld.tile_index(p)] = true;
+    for (world.obj_pos) |p| solid[overworld.tile_index(p)] = true;
     var mobs: Mobs = .init(world.mob_homes, world.mob_kinds);
-    mobs.cover = &world.cover;
+    mobs.cover = .overworld;
     return .{
-        .overworld = world,
         .player = .init(world.spawn),
         .solid = solid,
         .mobs = mobs,
@@ -309,8 +313,19 @@ pub fn add_stamina_piece(self: *Game) void {
     );
 }
 
+/// one tick of a talk: typing blips, a press turns the page (its sound) or ends it (false);
+/// the listen tool types its own speeches through it
+pub fn talk_tick(self: *Game, t: *Talk, speech: *const dialogue.Speech, press: bool) bool {
+    if (t.step(speech)) |b| self.sounds.put(b.sound, b.gain, 0, b.pitch);
+    if (!press) return true;
+    const page = t.page;
+    const going = t.press(speech);
+    if (!going or t.page != page) self.sounds.insert(.page);
+    return going;
+}
+
 pub fn tile_under_feet(self: *const Game) usize {
-    return world_overworld.tile_index(self.player.feet_middle());
+    return overworld.tile_index(self.player.feet_middle());
 }
 
 pub fn hear(self: *const Game, sink: anytype) void {
@@ -392,14 +407,7 @@ fn hands(self: *Game, actions: controls.Actions) Player.Input {
     }
     if (self.talk) |*t| {
         in = .{};
-        if (t.step()) |i| if (speakers.blip(t.speech.speaker, t.full_text(), i)) |b| {
-            self.sounds.put(b.sound, b.gain, 0, b.pitch);
-        };
-        if (interact) {
-            const page = t.page;
-            if (!t.press()) self.talk = null;
-            if (self.talk == null or self.talk.?.page != page) self.sounds.insert(.page);
-        }
+        if (!self.talk_tick(t, t.speech(), interact)) self.talk = null;
     } else if (bag or self.open(.bag)) {
         in = .{};
         menus.bag(self, bag, esc, nav, interact);
@@ -411,7 +419,7 @@ fn hands(self: *Game, actions: controls.Actions) Player.Input {
             fight_carry.lift(self, i);
             in = .{};
         } else if (world_interact.pickup_in_reach(self)) |i| {
-            const it = self.overworld.pickup_item[i];
+            const it = overworld.baked.pickup_item[i];
             const about = catalog.table.get(it);
             if (self.inventory.add(it, 1)) {
                 self.progress.taken.set(i);
@@ -454,7 +462,7 @@ fn step_player(self: *Game, input: Player.Input) Stride {
     }
     const forced = changed and self.vitals.wolf_time <= 0 and self.player.mode != .morph;
     if (forced) in.morph = true;
-    in.wade = self.overworld.shallow[self.tile_under_feet()];
+    in.wade = overworld.baked.shallow[self.tile_under_feet()];
     in.carry = world_clouds.mist_carry(self);
     if (in.y > 0 and self.player.ledge_hop == null and self.player.mode != .roll) self.ledge_hop();
     const frame = player_look.frame(&self.player);
@@ -594,7 +602,7 @@ fn step_body(self: *Game, stride: Stride) air.Crowns {
     world_particles.spawn_drips(self);
     world_particles.spawn_embers(self);
     world_particles.spawn_status_parts(self);
-    const crowns = air.spawn(&self.parts, self.overworld, .{
+    const crowns = air.spawn(&self.parts, &overworld.baked, .{
         .tick = self.tick,
         .at = self.player.feet_middle(),
         .hour = self.hour(),
@@ -619,9 +627,9 @@ fn step_ambience(self: *Game, crowns: air.Crowns) void {
     const heard = ambience.sounds(.{
         .tick = self.tick,
         .hour = self.hour(),
-        .water = listener.nearest(self.overworld.water, ear),
-        .buzz = listener.nearest(self.overworld.buzz, ear),
-        .near = self.overworld.near[ty * grid.w + tx],
+        .water = listener.nearest(overworld.baked.water, ear),
+        .buzz = listener.nearest(overworld.baked.buzz, ear),
+        .near = overworld.baked.near[ty * grid.w + tx],
         .forest_pan = listener.forest_side(tx, ty),
         .weather = self.weather(),
         .at = .{ f[0], f[1] },
@@ -664,7 +672,7 @@ fn regen_stamina(self: *Game) void {
 
 pub fn near_well(self: *const Game) bool {
     const feet = self.player.feet_middle();
-    for (self.overworld.interactable_pos, self.overworld.interactable_kind) |p, k| {
+    for (overworld.baked.interactable_pos, overworld.baked.interactable_kind) |p, k| {
         if (k != .well) continue;
         const r = interactables.foot(k, p);
         const to_well = feet - engine.vecmath.middle(r);
@@ -676,7 +684,7 @@ pub fn near_well(self: *const Game) bool {
 pub fn wade(self: *const Game) flora.Wade {
     if (self.player.ledge_hop != null) return .none;
 
-    return flora.wade_at(&self.overworld.tall, grid.w, self.player.feet_middle());
+    return flora.wade_at(&overworld.baked.tall, grid.w, self.player.feet_middle());
 }
 
 pub fn card_context(self: *const Game) Binder.Context {
@@ -706,8 +714,8 @@ pub fn blade_look(self: *const Game) art_player.sword.BladeLook {
 fn ledge_hop(self: *Game) void {
     const f = self.player.feet();
     const below = @Vector(2, f32){ f[0] + f[2] / 2, f[1] + f[3] + 1 };
-    const i = world_overworld.tile_index(below);
-    if (!self.overworld.ledge[i]) return;
+    const i = overworld.tile_index(below);
+    if (!overworld.baked.ledge[i]) return;
     const ty: f32 = @floatFromInt(i / grid.w);
     const land_feet_top = (ty + 1) * engine.layout.tile_px + 1;
     self.player.start_hop(land_feet_top - hop_height);
@@ -726,7 +734,7 @@ fn hazards(self: *Game) void {
     }
     if (self.player.invulnerable()) return;
     const f = self.player.feet();
-    for (self.overworld.hazards) |r| {
+    for (overworld.baked.hazards) |r| {
         if (!engine.vecmath.overlaps(f, r)) continue;
         self.hurt(1, .{ r[0] + r[2] / 2, r[1] + r[3] / 2 });
         return;
@@ -830,33 +838,22 @@ test {
     _ = @import("Game/world/test_particles.zig");
     _ = @import("Game/world/test_particle_sounds.zig");
     _ = @import("Game/world/test_clouds.zig");
+    _ = @import("Game/test_dump.zig");
 }
 
 test "same inputs, same game: every field of the whole state, particles, sounds and all" {
-    var a = Game.init(&world_overworld.baked);
-    var b = Game.init(&world_overworld.baked);
-    for ([_]*Game{ &a, &b }) |g| {
-        g.teleport(26, 30);
-        g.day_tick = 22 * lighting.ticks_per_hour;
-        test_util.hold(g, .lantern);
-        g.weather_forced = .{ .kind = .rain, .strength = 1 };
-    }
-    var run = test_util.press(.right);
-    run.insert(.run);
-    for (0..300) |i| {
-        var in: controls.Actions = if (i < 150) run else .empty;
-        if (i % 11 < 3) in.insert(.up);
-        if (i % 50 == 10) in = test_util.press(.roll);
-        if (i % 70 == 30) in = test_util.press(.attack);
-        a.step(in);
-        b.step(in);
+    var a = test_util.night_walk();
+    var b = test_util.night_walk();
+    for (0..test_util.night_walk_ticks) |i| {
+        a.step(test_util.night_walk_input(i));
+        b.step(test_util.night_walk_input(i));
         try std.testing.expect(std.meta.eql(a, b));
     }
 }
 
 test "no ring in hand: the morph key huffs, the left slot blinks, a hint says why" {
     const t = std.testing;
-    var g = Game.init_plain(&world_overworld.baked);
+    var g = Game.init_plain();
     _ = g.inventory.add(.lantern, 1);
     g.step(test_util.press(.morph));
     try t.expect(g.player.mode != .morph and g.player.form == .human);
@@ -870,7 +867,7 @@ test "no ring in hand: the morph key huffs, the left slot blinks, a hint says wh
 
 test "dev start: every ring and scroll, the moon-ring active, their branches open; none bare" {
     const t = std.testing;
-    var g = Game.init_plain(&world_overworld.baked);
+    var g = Game.init_plain();
     try t.expect(g.inventory.ring() == null and !g.skilltree.branch_open(.wolf));
     try t.expect(g.skilltree.branch_open(.blade));
     g.dev_items();

@@ -1,5 +1,7 @@
 //! the talk box: a speaker's page typed out on its plate, the arrow when it waits
 const Game = @import("../../Game.zig");
+const Talk = @import("../../ui/dialogue/Talk.zig");
+const dialogue = @import("../../ui/dialogue.zig");
 const motion = @import("../../ui/motion.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
@@ -11,18 +13,28 @@ const arrow_blink_ticks = 20;
 const arrow_dx = 6;
 
 pub fn talk_box(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
+    const shown: ?Shown = if (game.talk) |t| .{ .talk = t, .speech = t.speech() } else null;
+    return box(out, game, view, shown);
+}
+
+/// a talk with its speech given apart, so a test can type out a speech the game has not
+pub const Shown = struct { talk: Talk, speech: *const dialogue.Speech };
+
+pub fn box(out: []engine.layout.Sprite, game: *const Game, view: [2]f32, shown: ?Shown) usize {
     const w = &game.ui.talk;
     const size = windows.talk_size;
     const mid = view[1] - windows.talk_edge - @as(f32, @floatFromInt(size.h / 2));
     const at = plate.window(out, w.*, size, view, mid);
     var n = at.n;
-    const talk = game.talk orelse return n;
+    const on = shown orelse return n;
+    const talk = on.talk;
+    const speech = on.speech;
     if (!w.ready()) return n;
-    n += plate.tab(out[n..], at.x, at.y, talk.speech.who, talk.speech.voice == .person);
+    n += plate.tab(out[n..], at.x, at.y, speech.who, speech.voice == .person);
     const text_x = at.x + plate.inset;
     const text_y = at.y + windows.talk_text_dy;
     if (talk.turning()) |turn_tick| {
-        const old = talk.speech.pages[talk.page - 1];
+        const old = speech.pages[talk.page - 1];
         const scroll: u8 = if (turn_tick < motion.dip_ticks)
             0
         else
@@ -33,17 +45,17 @@ pub fn talk_box(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) us
         return n;
     }
 
-    const page = talk.speech.pages[talk.page];
+    const page = speech.pages[talk.page];
     const typing: lettering.Typing = .{
         .ticks = talk.ticks,
-        .voice = talk.speech.voice,
-        .pace = talk.speech.pace(),
+        .voice = speech.voice,
+        .pace = speech.pace(),
     };
 
     const style: lettering.Ink = .{ .tick = game.tick, .typing = typing };
     n += lettering.text_at(out[n..], page, text_x, text_y, style);
 
-    if (talk.done() and !talk.last_page() and game.tick / arrow_blink_ticks % 2 == 0) {
+    if (talk.done(speech) and !talk.last_page(speech) and game.tick / arrow_blink_ticks % 2 == 0) {
         n += arrow(out[n..], at, size.w, 0);
     }
 

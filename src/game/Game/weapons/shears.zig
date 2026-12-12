@@ -127,7 +127,6 @@ pub fn cut(game: *Game, i: usize, from: @Vector(2, f32), back: bool) void {
 }
 
 const t = std.testing;
-const overworld = @import("../../world/overworld.zig");
 const test_util = @import("../test_util.zig");
 const engine = @import("engine");
 const shears = @import("../../fight/weapons/shears.zig");
@@ -146,16 +145,16 @@ fn swing(g: *Game, key: @import("../../input/controls.zig").Action, ticks: usize
 }
 
 test "shears: a snip cuts twice, one blade then the other" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     shears_at(&g, 18, .{ -1, 0 });
     swing(&g, .attack, 40);
     try t.expectEqual(200 - 2 * combat.spec(.shears, .light1).damage, g.mobs.hp[0]);
 }
 
 test "shears: a blow into a mob's back cuts twice as deep, its front as plain" {
-    var front = Game.init_plain(&overworld.baked);
+    var front = Game.init_plain();
     shears_at(&front, 18, .{ -1, 0 });
-    var back = Game.init_plain(&overworld.baked);
+    var back = Game.init_plain();
     shears_at(&back, 18, .{ 1, 0 });
     swing(&front, .attack, 40);
     swing(&back, .attack, 40);
@@ -163,7 +162,7 @@ test "shears: a blow into a mob's back cuts twice as deep, its front as plain" {
 }
 
 test "shears: the scissor snap grips a mob: it stands still for the grip" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     shears_at(&g, 18, .{ -1, 0 });
     g.mobs.state[0] = .chase;
     const s = combat.spec(.shears, .heavy);
@@ -201,7 +200,7 @@ fn beyond(g: *const Game) f32 {
 
 test "shears: the run through ends just past the mob ahead, however wide, and turns round" {
     for ([_]@import("../../entities/mobs/types.zig").Kind{ .grazer, .crab }) |kind| {
-        var g = Game.init_plain(&overworld.baked);
+        var g = Game.init_plain();
         g.mobs.kind[0] = kind;
         shears_at(&g, 30, .{ -1, 0 });
         charged_run(&g);
@@ -212,7 +211,7 @@ test "shears: the run through ends just past the mob ahead, however wide, and tu
 }
 
 test "shears: with no mob in reach the run through is a plain dash, no turn" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     shears_at(&g, 30, .{ -1, 0 });
     g.mobs.n = 0;
     const x = g.player.pos[0];
@@ -226,7 +225,7 @@ test "shears: with Snap shut a back cut stuns the mob, lamp out; a front cut or 
     const faces = [_]@Vector(2, f32){ .{ 1, 0 }, .{ -1, 0 }, .{ 1, 0 } };
     const stuns = [_]bool{ true, false, false };
     for (levels, faces, stuns) |level, face, want| {
-        var g = Game.init_plain(&overworld.baked);
+        var g = Game.init_plain();
         shears_at(&g, 18, face);
         g.skilltree.set_blade_level(.shears, level);
         g.step(test_util.press(.attack));

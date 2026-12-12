@@ -378,7 +378,7 @@ fn settle(game: *Game, i: usize, spec: Spec) void {
 pub fn target(game: *const Game, area: [4]f32, struck: Struck) ?fight_hits.Target {
     if (!struck.isSet(dummy_bit) and engine.vecmath.overlaps(
         area,
-        Dummy.body(game.overworld.dummy),
+        Dummy.body(overworld.baked.dummy),
     )) {
         return .dummy;
     }
@@ -386,7 +386,7 @@ pub fn target(game: *const Game, area: [4]f32, struck: Struck) ?fight_hits.Targe
         if (struck.isSet(r) or !game.mobs.alive(r)) continue;
         if (engine.vecmath.overlaps(area, game.mobs.body_of(r))) return .{ .mob = @intCast(r) };
     }
-    for (game.overworld.obj_pos, 0..) |p, o| {
+    for (overworld.baked.obj_pos, 0..) |p, o| {
         if (game.progress.gone.isSet(o)) continue;
         if (engine.vecmath.overlaps(area, fight_hits.object_box(p))) return .{
             .object = @intCast(o),
@@ -456,7 +456,7 @@ fn two_grazers(g: *Game) @Vector(2, f32) {
 }
 
 test "shots: the moon slash passes two mobs, hits each once and slows them" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     const m = two_grazers(&g);
     const hp = g.mobs.hp[0];
     g.shots.spawn(.moon, .player, .{ m[0] - 40, m[1] }, .{ 1, 0 }, 1);
@@ -469,7 +469,7 @@ test "shots: the moon slash passes two mobs, hits each once and slows them" {
 }
 
 test "shots: the mist hisses as it slows a mob, never over one immune to it" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     const m = two_grazers(&g);
     g.mobs.kind[1] = .kite;
     try t.expectEqual(0, Status.max_for(.kite, .slow));
@@ -484,7 +484,7 @@ test "shots: the mist hisses as it slows a mob, never over one immune to it" {
 }
 
 test "shots: a fireball stops at the first mob" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     const m = two_grazers(&g);
     const hp = g.mobs.hp[0];
     g.shots.spawn(.fire_ball, .player, .{ m[0] - 40, m[1] }, .{ 1, 0 }, 1);
@@ -495,7 +495,7 @@ test "shots: a fireball stops at the first mob" {
 }
 
 test "shots: a mob's shot hurts the player, not while the player is spared" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     const feet = g.player.feet_middle();
     const up = specs.get(.fire_ball).up;
     const health = g.vitals.health;
@@ -514,7 +514,7 @@ test "shots: a mob's shot hurts the player, not while the player is spared" {
 }
 
 test "shots: fuzz, a live shot's bodies hit and its pierce left always sum to its kind's pierce" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     var prng = std.Random.DefaultPrng.init(0x5407);
     const random = prng.random();
     const around = g.player.feet_middle();

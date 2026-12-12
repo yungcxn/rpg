@@ -106,7 +106,7 @@ pub fn lights(
         });
     }
 
-    for (game.overworld.lamps) |lamp| {
+    for (overworld.baked.lamps) |lamp| {
         if (!engine.cull.near(lamp[0], lamp[1], night.lamp_light_radius, cam, view)) continue;
         lit.add(.{
             .x = lamp[0],
@@ -117,7 +117,7 @@ pub fn lights(
         });
     }
 
-    for (game.overworld.houses) |house| for (house.windows) |win| {
+    for (overworld.baked.houses) |house| for (house.windows) |win| {
         const radius: f32 = @floatFromInt(win.radius);
         const x = house.at[0] + @as(f32, @floatFromInt(win.light[0]));
         const y = house.at[1] + @as(f32, @floatFromInt(win.light[1]));
@@ -194,7 +194,7 @@ pub fn lights(
         });
     }
 
-    if (arc_flash(game.tick)) |radius| for (game.overworld.buzz) |b| {
+    if (arc_flash(game.tick)) |radius| for (overworld.baked.buzz) |b| {
         const end = [2]f32{ b[0] + particles.cable_end[0], b[1] + particles.cable_end[1] };
         if (!engine.cull.near(end[0], end[1], radius, cam, view)) continue;
         lit.add(.{
@@ -226,7 +226,7 @@ pub fn lights(
         });
     }
 
-    for (game.overworld.props) |prop| {
+    for (overworld.baked.props) |prop| {
         if (prop.cell != art_ground.props.sunflower or !engine.cull.visible(
             prop,
             cam,
@@ -245,7 +245,7 @@ pub fn lights(
 }
 
 test "lights: a burning flare lights its spot by night, none once burnt out" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.day_tick = 0;
     var buf: [engine.layout.max_lights]engine.layout.Light = undefined;
     const view = [2]f32{ 427, 180 };
@@ -267,7 +267,7 @@ test "lights: a burning flare lights its spot by night, none once burnt out" {
 }
 
 test "lights: the lantern only while held, first; only visible sunflowers" {
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     var buf: [engine.layout.max_lights]engine.layout.Light = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = overworld.camera(scene.focus(&g, .{}), view);
@@ -297,7 +297,7 @@ test "lights: the cable's crackle flashes its end, shrinking, then goes out" {
 }
 
 test "lights: Wren's lamp glows from the player at night, every shot in flight" {
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     g.day_tick = 21 * lighting.ticks_per_hour;
     var buf: [engine.layout.max_lights]engine.layout.Light = undefined;
     const view = [2]f32{ 427, 180 };

@@ -95,7 +95,7 @@ pub fn splashes(
 
 pub fn puddles(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
     var n: usize = 0;
-    const w = game.overworld;
+    const w = &overworld.baked;
     for (w.puddle_pos, w.puddle_fill, 0..) |p, fill, i| {
         if (n == out.len) break;
         if (game.vitals.wetness < fill) continue;
@@ -137,7 +137,7 @@ pub fn leaves(out: []engine.layout.Sprite, windy: f32, t: f32, cam: [2]f32, view
 
 test "rain falls as drops over the view and splashes on the ground, none when clear" {
     const t = std.testing;
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     var buf: [2048]engine.layout.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = overworld.camera(scene.focus(&g, .{}), view);
@@ -174,7 +174,7 @@ test "rain falls as drops over the view and splashes on the ground, none when cl
 
 test "puddles fill with the wet, leaves fly only in a windy spell" {
     const t = std.testing;
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     g.weather_forced = .{};
     var buf: [2432]engine.layout.Sprite = undefined;
     const view = [2]f32{ 4000, 4000 };

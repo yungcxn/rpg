@@ -35,7 +35,6 @@ pub fn step(game: *Game, _: ?[4]f32) void {
 }
 
 const t = std.testing;
-const overworld = @import("../../world/overworld.zig");
 const test_util = @import("../test_util.zig");
 const fallow = @import("../../fight/weapons/fallow.zig");
 const game_sound = @import("../sound.zig");
@@ -51,7 +50,7 @@ fn cut_once(g: *Game) void {
 }
 
 test "fallow: a landed cut poisons up to its level: level 1 one stack, level 2 two" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.player.weapon = .fallow;
     g.mobs.hp[0] = 200;
     cut_once(&g);
@@ -64,7 +63,7 @@ test "fallow: a landed cut poisons up to its level: level 1 one stack, level 2 t
 }
 
 test "fallow: the hook drags a staggered mob its px toward the player" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     _ = test_util.mob_target(&g, 30);
     g.player.weapon = .fallow;
     g.player.move = .light3;
@@ -78,7 +77,7 @@ test "fallow: the hook drags a staggered mob its px toward the player" {
 }
 
 test "fallow: the heavy dashes the player through a mob, cutting it once" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     _ = test_util.mob_target(&g, 24);
     g.player.weapon = .fallow;
     g.mobs.hp[0] = 200;
@@ -91,7 +90,7 @@ test "fallow: the heavy dashes the player through a mob, cutting it once" {
 }
 
 test "fallow: at level 3 one heavy press dashes there and straight back, cutting twice" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     _ = test_util.mob_target(&g, 24);
     g.player.weapon = .fallow;
     g.skilltree.set_blade_level(.fallow, 3);

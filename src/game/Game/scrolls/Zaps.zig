@@ -79,8 +79,8 @@ const game_sound = @import("../sound.zig");
 const test_util = @import("../test_util.zig");
 
 fn two_mobs(gap: f32) Game {
-    var g = Game.init_plain(&overworld.baked);
-    test_util.arena(&g, g.overworld.mob_homes[0..2], &.{ .grazer, .grazer });
+    var g = Game.init_plain();
+    test_util.arena(&g, overworld.baked.mob_homes[0..2], &.{ .grazer, .grazer });
     const m0 = g.mobs.middle(0);
     const m1 = g.mobs.middle(1);
     g.mobs.pos[1][0] += m0[0] + gap - m1[0];

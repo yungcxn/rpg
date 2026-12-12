@@ -22,7 +22,7 @@ const lighting = @import("../../world/lighting.zig");
 const grid = @import("../../world/overworld/grid.zig");
 
 fn wearing(card: cards.Id) Game {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.cards.owned = Binder.full();
     _ = g.cards.wear(card, 0, true);
     return g;
@@ -76,7 +76,7 @@ test "Slow Soul: the image fades 40 ticks after the roll; unworn, a roll leaves 
     try t.expect(g.worn.soul.image == null);
     g.mob_hit(2, .{ 0, 0 });
     try t.expectEqual(@as(u8, Skilltree.start_health - 2), g.vitals.health);
-    var bare = Game.init_plain(&overworld.baked);
+    var bare = Game.init_plain();
     bare.step(test_util.press(.roll));
     try t.expect(bare.player.mode == .roll and bare.worn.soul.image == null);
     try t.expect(bare.worn.soul.shown() == null);
@@ -85,7 +85,7 @@ test "Slow Soul: the image fades 40 ticks after the roll; unworn, a roll leaves 
 test "Slow Soul in a fight: a grazer's lunge just after a roll hits the image, not the player" {
     const t = std.testing;
     var g = wearing(.slow_soul);
-    const h = g.overworld.mob_homes[0];
+    const h = overworld.baked.mob_homes[0];
     const spot = @Vector(2, f32){ h[0] + 24, h[1] - 14 };
     g.player.place(spot);
     var rolled = false;
@@ -198,7 +198,7 @@ test "Homesick: a roll past the 20 ticks, or with the card off, is a plain roll"
     g.step(test_util.press(.roll));
     try t.expect(g.player.mode == .roll and !g.cards.is_down(.homesick));
     try t.expectEqual(@as(u8, Skilltree.start_health - 2), g.vitals.health);
-    var bare = Game.init_plain(&overworld.baked);
+    var bare = Game.init_plain();
     walked_right(&bare, 80, &trail);
     bare.hurt(2, .{ 0, 0 });
     for (0..10) |_| bare.step(.empty);
@@ -210,8 +210,8 @@ test "Homesick: a roll past the 20 ticks, or with the card off, is a plain roll"
 test "Ring True: a landed parry staggers a mob beside the player, then the card lies down" {
     const t = std.testing;
     for ([_]?cards.Id{ .ring_true, null }) |card| {
-        var g = if (card) |c| wearing(c) else Game.init_plain(&overworld.baked);
-        const homes = g.overworld.mob_homes;
+        var g = if (card) |c| wearing(c) else Game.init_plain();
+        const homes = overworld.baked.mob_homes;
         const far = [2]f32{ homes[0][0], homes[0][1] + 200 };
         test_util.arena(&g, &.{ homes[0], far }, &.{ .grazer, .crab });
         test_util.until_lunge(&g);
@@ -236,8 +236,8 @@ test "Ring True: a landed parry staggers a mob beside the player, then the card 
 test "Ring True's stagger: plain kinds out of a free or attacking stance, chasing again after" {
     const t = std.testing;
     for (std.enums.values(mob_types.Kind)) |k| for (std.enums.values(mob_types.State)) |s| {
-        var g = Game.init_plain(&overworld.baked);
-        test_util.arena(&g, g.overworld.mob_homes[0..1], &.{k});
+        var g = Game.init_plain();
+        test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{k});
         g.player.place(.{ 0, 0 });
         g.mobs.state[0] = s;
         g.mobs.timer[0] = 5;
@@ -265,7 +265,7 @@ test "Ring True's stagger: plain kinds out of a free or attacking stance, chasin
 test "Featherweight: knockback doubles, the flight stays inside the hit's untouchable ticks" {
     const t = std.testing;
     var g = wearing(.featherweight);
-    var bare = Game.init_plain(&overworld.baked);
+    var bare = Game.init_plain();
     g.step(.empty);
     bare.step(.empty);
     g.hurt(1, .{ g.player.pos[0] - 20, g.player.feet_middle()[1] });
@@ -282,7 +282,7 @@ test "Featherweight: knockback doubles, the flight stays inside the hit's untouc
 test "Featherweight: a roll pressed in flight starts at once; bare, the flight locks it out" {
     const t = std.testing;
     var g = wearing(.featherweight);
-    var bare = Game.init_plain(&overworld.baked);
+    var bare = Game.init_plain();
     for ([_]*Game{ &g, &bare }) |x| {
         x.step(.empty);
         x.hurt(1, .{ x.player.pos[0] - 20, x.player.feet_middle()[1] });
@@ -296,13 +296,13 @@ test "Featherweight: a roll pressed in flight starts at once; bare, the flight l
 
 test "the binder opens from the world or the pause menu, wears a card at the well, hud shows it" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.weather_forced = .{};
     test_util.tap(&g, .cards);
     try t.expect(g.open(.cards) and !g.open(.menu));
     test_util.tap(&g, .cards);
     try t.expect(!g.open(.cards) and !g.open(.menu));
-    test_util.feet_at(&g, test_util.by_well(&g));
+    test_util.feet_at(&g, test_util.by_well());
     try t.expect(g.near_well());
     test_util.tap(&g, .menu);
     test_util.tap(&g, .cards);
@@ -327,8 +327,8 @@ test "the binder opens from the world or the pause menu, wears a card at the wel
 
 test "away from the well the binder refuses a swap" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
-    test_util.feet_at(&g, test_util.by_well(&g) + @Vector(2, f32){ 0, 200 });
+    var g = Game.init_plain();
+    test_util.feet_at(&g, test_util.by_well() + @Vector(2, f32){ 0, 200 });
     try t.expect(!g.near_well());
     test_util.tap(&g, .menu);
     test_util.tap(&g, .cards);
@@ -340,8 +340,8 @@ test "away from the well the binder refuses a swap" {
 
 test "two cards worn one after the other through the game" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
-    test_util.feet_at(&g, test_util.by_well(&g));
+    var g = Game.init_plain();
+    test_util.feet_at(&g, test_util.by_well());
     test_util.tap(&g, .menu);
     test_util.tap(&g, .cards);
     test_util.tap(&g, .interact);
@@ -357,7 +357,7 @@ test "two cards worn one after the other through the game" {
 
 test "card context: night is the lighting's night, tall plants are the tile under the feet" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
 
     g.day_tick = @intFromFloat(20.6 * lighting.ticks_per_hour);
     try t.expect(g.card_context().night);
@@ -367,7 +367,7 @@ test "card context: night is the lighting's night, tall plants are the tile unde
     try t.expect(!g.card_context().night);
 
     var spot: ?usize = null;
-    for (g.overworld.tall, 0..) |plant, i| {
+    for (overworld.baked.tall, 0..) |plant, i| {
         if (plant != .none) {
             spot = i;
             break;

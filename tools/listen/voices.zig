@@ -68,10 +68,10 @@ fn play(
     var all_pages: usize = 0;
     for (said) |sp| all_pages += sp.pages.len;
     std.debug.assert(all_pages <= max_pages);
-    var g = sim.Game.init(&sim.overworld.baked);
+    var g = sim.Game.init();
     g.set_hour(12);
     g.weather_forced = .{ .kind = .clear, .strength = 1 };
-    const pr = g.overworld.princess;
+    const pr = sim.overworld.baked.princess;
     g.player.pos = .{ pr[0] - 13, pr[1] };
     g.player.dir = .right;
     var mixer: engine.Mixer = .{};
@@ -83,42 +83,42 @@ fn play(
     var pages: [max_pages]Page = @splat(.{});
     var pcm: [engine.Mixer.tick_frames_most * engine.Mixer.channels]i16 = undefined;
     var solo: [engine.Mixer.tick_frames_most * engine.Mixer.channels]i16 = undefined;
+    var talk: ?sim.Talk = null;
     var tick: u64 = 0;
     var idle: u32 = 0;
     var gap: u32 = 0;
     var next: usize = 0;
     var base: usize = 0;
     while (true) : (tick += 1) {
-        var act: sim.controls.Actions = .empty;
-        if (g.talk) |t| {
-            gap = 0;
-            idle = if (t.done()) idle + 1 else 0;
-            if (idle == read_ticks) act = .initOne(.interact);
+        g.step(.empty);
+        if (talk) |*t| {
+            const sp = said[next - 1];
+            idle = if (t.done(sp)) idle + 1 else 0;
+            const page_was = t.page;
+            const shown_was = t.text(sp).len;
+            if (!g.talk_tick(t, sp, idle == read_ticks)) {
+                pages[base + page_was].to = tick;
+                talk = null;
+            } else if (page_was != t.page) {
+                pages[base + page_was].to = tick;
+                pages[base + t.page].from = tick;
+            } else {
+                for (shown_was..t.text(sp).len) |i| pages[base + t.page].at[i] = tick;
+            }
         } else {
             gap += 1;
             const wait: u32 = if (next == 0) engine.layout.ticks_per_second else read_ticks;
-            if (next < said.len and gap >= wait) act = .initOne(.interact);
             if (next == said.len and gap >= engine.layout.ticks_per_second) break;
-        }
-        const page_was: ?u8 = if (g.talk) |t| t.page else null;
-        const shown_was = if (g.talk) |t| t.text().len else 0;
-        g.step(act);
-        if (page_was == null and g.talk != null) {
-            g.talk.?.speech = said[next];
-            if (next > 0) base += said[next - 1].pages.len;
-            next += 1;
-            pages[base].from = tick;
-        }
-        if (g.talk) |t| {
-            if (page_was != null and page_was.? != t.page) {
-                pages[base + page_was.?].to = tick;
-                pages[base + t.page].from = tick;
+            if (next < said.len and gap >= wait) {
+                talk = .{ .said = .{ .sign = .east_road } };
+                g.sounds.insert(.page);
+                if (next > 0) base += said[next - 1].pages.len;
+                next += 1;
+                pages[base].from = tick;
+                gap = 0;
+                idle = 0;
             }
-            const now = t.text().len;
-            if (now > shown_was and page_was == t.page) {
-                for (shown_was..now) |i| pages[base + t.page].at[i] = tick;
-            }
-        } else if (page_was) |p| pages[base + p].to = tick;
+        }
         g.hear(&mixer);
         var it = g.sounds.as_set().intersectWith(sim.speakers.sounds).iterator();
         while (it.next()) |s| {

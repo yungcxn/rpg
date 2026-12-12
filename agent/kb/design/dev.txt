@@ -153,8 +153,19 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
 - combat.Spec (the user 2026-12-11: "bring them somewhere under"): the fields only some classes
   use (held, area, walk, back_hop, stance, let_go, steers, stick, lance, ease) live in Spec.niche,
   a nested struct with defaults; class() merges a niche delta field by field.
-- the baked map (q and a 2026-12-11): type overworld.Overworld (was World), Game field
-  game.overworld (was game.world); inside Game.zig the module import is overworld_file.
+- the baked map (q and a 2026-12-11): type overworld.Overworld (was World); code reads it as
+  module data, overworld.baked (no Game field since state dump, 2026-12-12).
+- state dump (q and a 2026-12-12, state-qa): a ram dump for F1/F2 and the hot reload, never a
+  file. Scope: Game, View, the dev toggles (paused, debug view, fx) and the mixer (voices, echo,
+  beds, limiter: sounds go on mid note); window, gpu, sockets, recorder and perf buffers are
+  platform, rebuilt. Format: comptime reflection tags each field by name and type; a load
+  matches by name, a new field takes its default, a gone one drops, a retyped one defaults with
+  a log line (struct edits survive a reload; only F1/F2 and reloads pay). Coverage: by value
+  by default, the build fails on a field no value dump fits (pointer, slice, untagged union,
+  allocator) until its type names a rule (handle, rebuilt, skipped with a reason). Pointers in
+  the state become handles in the game code (overworld and cover read as module data, Talk a
+  dialogue id and page), not fix ups. One ram slot (F1 overwrites, F2 loads, nothing without a
+  dump), every build until hot-reload gates it; ctl dump and restore for tests (confirmed).
 - agent/ stays lean (the user 2026-12-11): one web/ folder (board, page assets) beside pages/,
   the user's art words in taste.txt, work lint keeps it (every doc in README's index, a kb file
   says knowledge, decision or plan, a draft named by an open job). A txt grown huge or used as

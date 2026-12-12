@@ -14,8 +14,8 @@ pub const Target = union(enum) {
     pub fn middle(t: Target, game: *const Game) @Vector(2, f32) {
         return switch (t) {
             .mob => |i| game.mobs.middle(i),
-            .dummy => engine.vecmath.middle(Dummy.body(game.overworld.dummy)),
-            .object => |i| engine.vecmath.middle(object_box(game.overworld.obj_pos[i])),
+            .dummy => engine.vecmath.middle(Dummy.body(overworld.baked.dummy)),
+            .object => |i| engine.vecmath.middle(object_box(overworld.baked.obj_pos[i])),
         };
     }
 };
@@ -106,14 +106,14 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         particles.graze(self, box);
         clouds.cut(self, box);
     }
-    if (!self.swing.landed and engine.vecmath.overlaps(box, Dummy.body(self.overworld.dummy))) {
+    if (!self.swing.landed and engine.vecmath.overlaps(box, Dummy.body(overworld.baked.dummy))) {
         self.swing.landed = true;
         hit_dummy(self, switch (self.player.dir) {
             .left => -1,
             .right => 1,
             else => if (self.dummy.hits % 2 == 0) -1 else 1,
         }, honed, gain);
-        const d = self.overworld.dummy;
+        const d = overworld.baked.dummy;
         const at = d + Dummy.hit_at;
         particles.blade_hit(self, at, d[1] + Dummy.foot_dy, self.player.feet_middle());
         gain_mana(self, 1);
@@ -140,9 +140,9 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         self.edge.landed(w, self.player.move);
         if (self.edge.honed and perks.hedge_wall(self, w)) Hedge.raise(self, box);
     }
-    for (self.overworld.obj_pos, 0..) |p, i| {
+    for (overworld.baked.obj_pos, 0..) |p, i| {
         if (self.progress.gone.isSet(i) or !engine.vecmath.overlaps(box, object_box(p))) continue;
-        if (self.overworld.obj_kind[i] == .rock) {
+        if (overworld.baked.obj_kind[i] == .rock) {
             if (self.swing.rang) continue;
             self.swing.rang = true;
             const foot = p[1] + engine.layout.tile_px - 1;
@@ -156,7 +156,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
 // gain: the damage the hone and the blade level add, taken but never felt (kb/design/combat.txt hit
 // feel): stop, shake and flash read the move's own
 pub fn hit_dummy(self: *Game, side: i8, damage: u8, gain: u8) void {
-    const d = self.overworld.dummy;
+    const d = overworld.baked.dummy;
     self.dummy.hit(side);
     impact_by(self, damage -| gain, false);
     const at = d + Dummy.hit_at;
@@ -313,8 +313,8 @@ pub const shake_ticks = 6;
 
 test "exhaustive: guard break: only a class's heavies into a tuck or brace break the bar" {
     try @import("engine").exhaustive.optimized_only();
-    var g = Game.init_plain(&overworld.baked);
-    test_util.arena(&g, g.overworld.mob_homes[0..1], &.{.crab});
+    var g = Game.init_plain();
+    test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{.crab});
     const holds = g.mobs.row(0).guard.?.holds;
     for (std.enums.values(combat.Weapon)) |w| for (std.enums.values(combat.Move)) |m| {
         for (std.enums.values(mob_types.State)) |state| for (0..13) |poise| for (0..13) |bar| {
@@ -336,7 +336,7 @@ test "exhaustive: guard break: only a class's heavies into a tuck or brace break
 /// every body within `radius` of `at` takes a blast: the dummy, the mobs, the objects; the
 /// mobs still standing after it, as bits
 pub fn burst_at(self: *Game, at: @Vector(2, f32), radius: f32, damage: u8, poise: u8) Mobs.Set {
-    const b = Dummy.body(self.overworld.dummy);
+    const b = Dummy.body(overworld.baked.dummy);
     if (engine.vecmath.near(.{ b[0] + b[2] / 2, b[1] + b[3] - 4 }, at, radius)) {
         hit_dummy(self, if (b[0] + b[2] / 2 > at[0]) 1 else -1, damage, 0);
     }
@@ -346,7 +346,7 @@ pub fn burst_at(self: *Game, at: @Vector(2, f32), radius: f32, damage: u8, poise
         _ = hit_mob(self, i, damage, poise, at, .clank);
         if (self.mobs.alive(i)) standing.set(i);
     }
-    for (self.overworld.obj_pos, 0..) |p, i| {
+    for (overworld.baked.obj_pos, 0..) |p, i| {
         const middle = @Vector(2, f32){ p[0] + half_tile, p[1] + 10 };
         if (self.progress.gone.isSet(i) or !engine.vecmath.near(middle, at, radius)) continue;
         _ = hit_object(self, i);
@@ -371,8 +371,8 @@ pub fn impact_by(self: *Game, damage: u8, felled: bool) void {
 }
 
 pub fn hit_object(self: *Game, i: usize) bool {
-    const p = self.overworld.obj_pos[i];
-    switch (self.overworld.obj_kind[i]) {
+    const p = overworld.baked.obj_pos[i];
+    switch (overworld.baked.obj_kind[i]) {
         .bush => carry.cut_bush(self, i),
         .pot => {
             carry.remove_object(self, i);

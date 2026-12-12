@@ -18,8 +18,8 @@ const mob_kinds = @import("../../entities/mobs/kinds.zig");
 
 test "a mob's lunge costs a full heart; a roll through it costs nothing" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
-    const h = g.overworld.mob_homes[0];
+    var g = Game.init_plain();
+    const h = overworld.baked.mob_homes[0];
     g.player.place(.{ h[0] + 24, h[1] - 14 });
     var hurt_at: ?usize = null;
     for (0..200) |k| {
@@ -36,7 +36,7 @@ test "a mob's lunge costs a full heart; a roll through it costs nothing" {
     );
     try t.expectEqual(mob_types.State.recover, g.mobs.state[0]);
     try t.expect(g.player.flinching());
-    var r = Game.init_plain(&overworld.baked);
+    var r = Game.init_plain();
     r.player.place(.{ h[0] + 24, h[1] - 14 });
     var rolled = false;
     for (0..200) |_| {
@@ -52,7 +52,7 @@ test "a mob's lunge costs a full heart; a roll through it costs nothing" {
 
 test "four sword hits put a mob down with a clank each and a power down" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.mobs.n = 1;
     test_util.still(&g, 0);
     const m = g.mobs.middle(0);
@@ -81,7 +81,7 @@ test "four sword hits put a mob down with a clank each and a power down" {
 
 test "two light hits break a grazer's bar: it stands open, the riposte puts it down" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     _ = test_util.mob_target(&g, 26);
     g.vitals.mana = 0;
     g.step(test_util.press(.attack));
@@ -109,7 +109,7 @@ test "two light hits break a grazer's bar: it stands open, the riposte puts it d
 
 test "a parried lunge costs nothing and leaves the mob open; the riposte puts it down" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     test_util.until_lunge(&g);
     g.step(test_util.press(.parry));
     for (0..20) |_| {
@@ -134,8 +134,8 @@ test "a parried lunge costs nothing and leaves the mob open; the riposte puts it
 }
 
 test "a parry too early is no parry: the lunge lands in its recovery" {
-    var g = Game.init_plain(&overworld.baked);
-    const h = g.overworld.mob_homes[0];
+    var g = Game.init_plain();
+    const h = overworld.baked.mob_homes[0];
     g.player.place(.{ h[0] + 24, h[1] - 14 });
     for (0..200) |_| {
         if (g.mobs.state[0] == .windup) break;
@@ -156,7 +156,7 @@ test "a parry too early is no parry: the lunge lands in its recovery" {
 const crab = mob_kinds.table.get(.crab);
 
 fn lone_crab(g: *Game) void {
-    test_util.arena(g, g.overworld.mob_homes[0..1], &.{.crab});
+    test_util.arena(g, overworld.baked.mob_homes[0..1], &.{.crab});
     const m = g.mobs.middle(0);
     g.player.place(.{ m[0] + 4, m[1] - 26 });
     g.player.dir = .left;
@@ -164,7 +164,7 @@ fn lone_crab(g: *Game) void {
 
 test "a crab's first snap parried costs nothing, opens it and the second never comes" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     lone_crab(&g);
     for (0..200) |_| {
         if (g.mobs.state[0] == .windup and g.mobs.timer[0] <= 3) break;
@@ -193,7 +193,7 @@ test "the clamp's gap outlasts a roll's untouchable ticks; unparried, a snap hur
         p.update(.{}, &overworld.baked.solid);
     }
     try t.expect(safe > 0 and safe < crab.attacks[0].gap);
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     lone_crab(&g);
     for (0..200) |_| {
         if (g.vitals.health < Skilltree.start_health) break;
@@ -205,8 +205,8 @@ test "the clamp's gap outlasts a roll's untouchable ticks; unparried, a snap hur
 
 test "a crab's chain: the second hit tucks it, a light clinks off its shell, its hubcap rings" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
-    test_util.arena(&g, g.overworld.mob_homes[0..1], &.{.crab});
+    var g = Game.init_plain();
+    test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{.crab});
     _ = test_util.mob_target(&g, 22);
     const from = g.player.feet_middle();
     try t.expectEqual(@as(u8, 1), fight_hits.hit_mob(&g, 0, 1, 1, from, .clank));
@@ -224,7 +224,7 @@ test "a crab's chain: the second hit tucks it, a light clinks off its shell, its
 const banger_harm = mob_kinds.table.get(.banger).blast.?.harm;
 
 fn lone_banger(g: *Game, d: @Vector(2, f32)) void {
-    test_util.arena(g, g.overworld.mob_homes[0..1], &.{.banger});
+    test_util.arena(g, overworld.baked.mob_homes[0..1], &.{.banger});
     test_util.feet_at(g, g.mobs.middle(0) + d);
     g.mobs.state[0] = .brace;
     g.mobs.timer[0] = 1;
@@ -240,16 +240,16 @@ fn bang(g: *Game, roll: bool) void {
 
 test "a banger's bang hurts the player in its cone once; beside it or rolling, nothing" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     lone_banger(&g, .{ 0, 40 });
     bang(&g, false);
     try t.expectEqual(@as(u8, Skilltree.start_health - banger_harm), g.vitals.health);
     try t.expect(g.hush.age < 10);
-    var side = Game.init_plain(&overworld.baked);
+    var side = Game.init_plain();
     lone_banger(&side, .{ 40, 0 });
     bang(&side, false);
     try t.expectEqual(@as(u8, Skilltree.start_health), side.vitals.health);
-    var rolled = Game.init_plain(&overworld.baked);
+    var rolled = Game.init_plain();
     lone_banger(&rolled, .{ 0, 40 });
     bang(&rolled, true);
     try t.expectEqual(@as(u8, Skilltree.start_health), rolled.vitals.health);
@@ -257,9 +257,9 @@ test "a banger's bang hurts the player in its cone once; beside it or rolling, n
 
 test "a bang breaks the bar of a mob in its cone and hurts it; the birds keep quiet" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     lone_banger(&g, .{ 60, 0 });
-    const h = g.overworld.mob_homes[0];
+    const h = overworld.baked.mob_homes[0];
     test_util.arena(&g, &.{ h, .{ h[0], h[1] + 40 } }, &.{ .banger, .grazer });
     g.mobs.state[0] = .brace;
     g.mobs.timer[0] = 1;
@@ -275,7 +275,7 @@ test "a bang breaks the bar of a mob in its cone and hurts it; the birds keep qu
 
 test "at night a banger holds its fire" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.day_tick = 23 * lighting.ticks_per_hour;
     lone_banger(&g, .{ 0, 40 });
     for (0..400) |_| g.step(.empty);
@@ -283,8 +283,8 @@ test "at night a banger holds its fire" {
 }
 
 fn lone_tripod(g: *Game, d: @Vector(2, f32)) void {
-    const k = std.mem.indexOfScalar(mob_types.Kind, g.overworld.mob_kinds, .tripod).?;
-    test_util.arena(g, g.overworld.mob_homes[k .. k + 1], &.{.tripod});
+    const k = std.mem.indexOfScalar(mob_types.Kind, overworld.baked.mob_kinds, .tripod).?;
+    test_util.arena(g, overworld.baked.mob_homes[k .. k + 1], &.{.tripod});
     test_util.feet_at(g, g.mobs.feet(0) + d);
     g.mobs.state[0] = .count;
     g.mobs.tripods.at(0).count = tripod.beam.count - 1;
@@ -293,14 +293,14 @@ fn lone_tripod(g: *Game, d: @Vector(2, f32)) void {
 
 test "a tripod's burst hurts the player on its line once; a mob on the line takes it" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     lone_tripod(&g, .{ -96, 0 });
     g.step(.empty);
     try t.expect(g.mobs.state[0] == .burst and g.sounds.contains(.tripod_crack));
     try t.expectEqual(@as(u8, Skilltree.start_health - tripod.beam.harm), g.vitals.health);
     for (0..tripod.beam.active) |_| g.step(.empty);
     try t.expectEqual(@as(u8, Skilltree.start_health - tripod.beam.harm), g.vitals.health);
-    var m = Game.init_plain(&overworld.baked);
+    var m = Game.init_plain();
     lone_tripod(&m, .{ -96, 0 });
     const f = m.mobs.feet(0);
     const home = m.mobs.home[0];
@@ -317,7 +317,7 @@ test "a tripod's burst hurts the player on its line once; a mob on the line take
 
 test "hit sparks land on the tripod's own ground, not eleven px above it" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     lone_tripod(&g, .{ 0, 0 });
     g.mobs.hp[0] = 100;
     const base = g.mobs.base_of(0);
@@ -337,7 +337,7 @@ test "every kite the overworld places reaches its gust flight and its wire sweep
     for (overworld.baked.mob_kinds, 0..) |kind, i| {
         if (kind != .kite) continue;
         placed += 1;
-        var g = Game.init_plain(&overworld.baked);
+        var g = Game.init_plain();
         const m = g.mobs.middle(i);
         g.player.place(.{ m[0] + 20, m[1] - 26 });
         var swept = false;

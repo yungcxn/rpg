@@ -90,7 +90,7 @@ const Dry = struct {
 };
 
 pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result {
-    var game = sim.Game.init(&sim.overworld.baked);
+    var game = sim.Game.init();
     game.set_hour(clip.hour);
     if (!clip.human) game.player.form = clip.form;
     if (clip.answered) while (sim.ambience.fox_answer(game.tick + howl_in) == null) {
@@ -161,7 +161,7 @@ fn stand(game: *sim.Game, tx: usize, ty: usize) void {
 }
 
 fn place(game: *sim.Game, at: Place) void {
-    const wd = game.overworld;
+    const wd = &sim.overworld.baked;
     switch (at) {
         .ground => |g| {
             const s = stretch(game, g);
@@ -209,7 +209,7 @@ fn place(game: *sim.Game, at: Place) void {
 }
 
 fn stretch(game: *const sim.Game, g: Ground) [2]usize {
-    const wd = game.overworld;
+    const wd = &sim.overworld.baked;
     var best = [3]usize{ 0, 0, 0 };
     for (0..sim.grid.h) |ty| {
         var run: usize = 0;

@@ -17,7 +17,7 @@ const Annoy = @import("../fight/Annoy.zig");
 const noon = 12 * lighting.ticks_per_hour;
 
 fn quiet_game() Game {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.mobs.n = 0;
     g.day_tick = noon;
     return g;
@@ -119,13 +119,13 @@ test "flares: lit ahead, burn four hours; a fifth takes the one nearest burning 
 }
 
 fn lone(g: *Game, k: mob_types.Kind) void {
-    test_util.arena(g, g.overworld.mob_homes[0..1], &.{k});
+    test_util.arena(g, overworld.baked.mob_homes[0..1], &.{k});
 }
 
 test "by night a crab chasing you breaks off in a flare's light; by day it keeps on" {
     const t = std.testing;
     for ([_]bool{ true, false }) |night| {
-        var g = Game.init_plain(&overworld.baked);
+        var g = Game.init_plain();
         g.day_tick = if (night) 0 else noon;
         lone(&g, .crab);
         const m = g.mobs.middle(0);
@@ -152,7 +152,7 @@ test "by night a crab chasing you breaks off in a flare's light; by day it keeps
 
 test "the bait: a grazer swings at it, not you, and the blows do nothing; gone, you again" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.day_tick = noon;
     lone(&g, .grazer);
     const m = g.mobs.middle(0);
@@ -175,7 +175,7 @@ test "the bait: a grazer swings at it, not you, and the blows do nothing; gone, 
 
 test "the bait's stacks drop on the status clock, its reach with them" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.day_tick = noon;
     lone(&g, .grazer);
     const m = g.mobs.middle(0);
@@ -191,8 +191,8 @@ test "the bait's stacks drop on the status clock, its reach with them" {
 
 test "the bait reaching the collie draws its whole herd, a member far from it too" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
-    const home = g.overworld.mob_homes[0];
+    var g = Game.init_plain();
+    const home = overworld.baked.mob_homes[0];
     const far = @Vector(2, f32){ home[0] + 140, home[1] };
     test_util.arena(&g, &.{ home, far }, &.{ .collie, .grazer });
     try t.expectEqual(@as(?usize, 0), g.mobs.herd.leader(&g.mobs, 1));
@@ -207,9 +207,9 @@ test "the bait reaching the collie draws its whole herd, a member far from it to
 
 test "mobs near an annoying one swing at it, full hits; it takes them and keeps on you" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.day_tick = noon;
-    const home = g.overworld.mob_homes[0];
+    const home = overworld.baked.mob_homes[0];
     test_util.arena(&g, &.{ home, .{ home[0] + 30, home[1] } }, &.{ .grazer, .grazer });
     const m = g.mobs.middle(0);
     g.player.place(.{ m[0] - 50, m[1] + 20 });

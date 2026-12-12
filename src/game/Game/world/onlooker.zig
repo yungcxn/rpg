@@ -5,18 +5,19 @@ const engine = @import("engine");
 const Onlooker = @import("../../entities/Onlooker.zig");
 const sfx = @import("../../audio/sfx.zig");
 const game_sound = @import("../sound.zig");
+const overworld = @import("../../world/overworld.zig");
 
 // her foot coming home, a semitone under the one stepping back
 const home_pitch = -15;
 
 // her body tile, the middle of her lower half
-fn middle(self: *const Game) @Vector(2, f32) {
-    const pr = self.overworld.princess;
+fn middle() @Vector(2, f32) {
+    const pr = overworld.baked.princess;
     return .{ pr[0] + engine.layout.tile_px / 2, pr[1] + engine.layout.tile_px * 3 / 2 };
 }
 
 pub fn near(self: *const Game) bool {
-    const d = self.player.feet_middle() - middle(self);
+    const d = self.player.feet_middle() - middle();
     return @reduce(.Add, d * d) < Onlooker.near_px * Onlooker.near_px;
 }
 
@@ -25,7 +26,7 @@ pub fn step(self: *Game) void {
     const was = self.princess;
     self.princess.step(.princess, self.player.form, near(self));
     const now = self.princess;
-    const spot = middle(self);
+    const spot = middle();
     const pan = sfx.pan_of(spot[0] - self.player.feet_middle()[0]);
     if (now.flinch == Onlooker.flinch_ticks) {
         game_sound.put(self, .princess_gasp, engine.Mixer.full, pan, 0);

@@ -65,6 +65,9 @@ probed frame, png); never import or screen grabs. --size WxH opens the game at t
   screenshots; frame checks live in tests/ctl/.
 - debug on (or all, actors, world; debug off) draws the debug view: hit, hurt and collision
   boxes, robot senses and states, walls and zones (kb/debug-view.txt); shot then keeps them.
+- dump keeps the whole running state in one ram slot (as F1; replies bytes= us=), restore
+  puts it back (as F2; added= gone= retyped= count fields a struct edit changed). Game, the
+  view and the toggles (paused, fx, debug); the mixer not yet (state-audio).
 - stress <sprites> <lights> adds render load for measuring; --size 2560x1440 on
   --launch --float for a big window. Results go to agent/kb/perf.txt.
 - expect mode=run x>700 checks fields of the state line (= exact text, < > numbers;

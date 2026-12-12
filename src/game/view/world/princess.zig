@@ -12,7 +12,7 @@ const player_look = @import("../../player/look.zig");
 const bubble_dy = 4;
 
 pub fn add_princess(sorted: *Sorted, game: *const Game) void {
-    const spot = game.overworld.princess;
+    const spot = overworld.baked.princess;
     const looker = game.princess;
     const player_at = player_look.sprite(&game.player);
     const toward = [2]f32{ player_at.x - spot[0], player_at.y - spot[1] };

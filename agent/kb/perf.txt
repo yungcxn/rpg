@@ -45,6 +45,10 @@ adpcm (brr style, 16 samples in 9 bytes), snr 23-58 db (median 33), clicks equal
 bus (q15 low pass, i16 echo ring, int limiter) ran the same as float: dropped. The bake tries
 only the shifts next to the fitting one (1.8 s -> 0.5 s, same size and snr).
 
+state dump (2026-12-12, engine/dump.zig, ctl dump and restore, headless, Game View Control):
+ReleaseFast 48 KB, dump 60 us and restore 60 us warm (160 us the first time); debug 52 KB
+(safety tags), dump 65-85 us, restore 180-200 us. Only F1, F2 and a reload pay; no frame does.
+
 compile loop (zig 0.17.1, 20 cpus; numbers under load, +-10 %):
 - analysis (comptime and sema) is the whole cost, codegen ~0-5 s; the backend (self hosted or
   llvm) does not matter. The texels trap: comptime reads of an embedded blob through a u32 view

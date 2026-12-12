@@ -7,6 +7,10 @@ const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const View = @import("../../View.zig");
 const dialogue = @import("../../ui/dialogue.zig");
+const Talk = @import("../../ui/dialogue/Talk.zig");
+const reactions = @import("../../ui/dialogue/reactions.zig");
+const interactables = @import("../../entities/interactables.zig");
+const Form = @import("../../player/Form.zig");
 const text = @import("../../ui/text.zig");
 const motion = @import("../../ui/motion.zig");
 const Bag = @import("../../ui/Bag.zig");
@@ -132,8 +136,9 @@ pub fn draw(out: []engine.layout.Sprite, game: *const Game, look: View, view: [2
 }
 
 test "talking: every glyph of the page and the label inside the 320 view" {
-    var g = Game.init(&overworld.baked);
-    g.talk = .{ .speech = &dialogue.princess, .ticks = 10_000, .wait = 0 };
+    var g = Game.init();
+    const hello: Talk.Said = .{ .reply = .{ .who = .princess, .form = .human } };
+    g.talk = .{ .said = hello, .ticks = 10_000, .wait = 0 };
     g.ui.talk = .{ .open = true };
     var buf: [2048]engine.layout.Sprite = undefined;
     const view = [2]f32{ talk_w + 2 * talk_edge, scene.view_h };
@@ -165,17 +170,28 @@ test "windows: the ones ready at once stay under scene.max_ui, inside the narrow
     }
 }
 
+// every speech the game can say, by its handle
+const every_said = blk: {
+    var out: []const Talk.Said = &.{};
+    for (std.enums.values(interactables.Text)) |text_id| {
+        out = out ++ [_]Talk.Said{.{ .sign = text_id }};
+    }
+    for (std.enums.values(reactions.Person)) |who| for (std.enums.values(Form.FormId)) |form| {
+        out = out ++ [_]Talk.Said{.{ .reply = .{ .who = who, .form = form } }};
+    };
+    break :blk out[0..out.len].*;
+};
+
 fn all_windows(glyphs: bool, open: motion.State) !void {
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     const look: View = .{ .pad_glyphs = glyphs };
     _ = g.inventory.add(.lantern, 1);
     for (0..Inventory.bag_slots) |_| _ = g.inventory.add(.apple, 9);
-    const others = [_]dialogue.Speech{ dialogue.princess, dialogue.vending_empty };
-    const all = dialogue.signs.values ++ others;
     var most: usize = 0;
-    for (all, 0..) |sp, i| for (sp.pages, 0..) |page, k| if (page.len > most) {
+    for (every_said) |said| for (Talk.speech(.{ .said = said }).pages, 0..) |page, k| {
+        if (page.len <= most) continue;
         most = page.len;
-        g.talk = .{ .speech = &all[i], .page = @intCast(k), .ticks = 10_000, .wait = 0 };
+        g.talk = .{ .said = said, .page = @intCast(k), .ticks = 10_000, .wait = 0 };
     };
     g.ui = open;
     g.ui.hud.toast_t = motion.toast_in;
@@ -197,7 +213,7 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
     var buf: [scene.max_ui]engine.layout.Sprite = undefined;
     var look: View = .{};
     const view = [2]f32{ talk_w + 2 * talk_edge, scene.view_h };
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     const tall = comptime blk: {
         const y_advance = art_font.upright[art_font.glyph_index('y').?] + text.gap;
         const row: [@as(u16, dialogue.width) / y_advance]u8 =
@@ -211,16 +227,22 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
         .speaker = sign.speaker,
         .pages = &.{ tall, "y" },
     };
-    const all = dialogue.signs.values ++ [_]dialogue.Speech{
-        dialogue.princess, dialogue.vending_empty, full,
-    };
+    var shown: [every_said.len + 1]ui_talk.Shown = undefined;
+    for (every_said, shown[0..every_said.len]) |said, *s| {
+        s.* = .{ .talk = .{ .said = said }, .speech = Talk.speech(.{ .said = said }) };
+    }
+    shown[every_said.len] = .{ .talk = .{ .said = .{ .sign = .east_road } }, .speech = &full };
     g.ui.talk = .{ .open = true };
-    for (&all) |*sp| for (sp.pages, 0..) |page, k| {
+    for (shown) |s| for (s.speech.pages, 0..) |page, k| {
         const wave_ticks = lettering.wave_every * lettering.wave_step;
-        for (0..dialogue.type_ticks(page, sp.pace()) + wave_ticks) |t| {
-            g.talk = .{ .speech = sp, .page = @intCast(k), .ticks = @intCast(t), .wait = 0 };
+        for (0..dialogue.type_ticks(page, s.speech.pace()) + wave_ticks) |t| {
+            var talk = s.talk;
+            talk.page = @intCast(k);
+            talk.ticks = @intCast(t);
+            talk.wait = 0;
             g.tick = @intCast(t);
-            try text_inside(buf[0..draw(&buf, &g, look, view)], &inks);
+            const n = ui_talk.box(&buf, &g, view, .{ .talk = talk, .speech = s.speech });
+            try text_inside(buf[0..n], &inks);
         }
     };
     g.ui.talk = .{};
@@ -256,7 +278,7 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
 
 test "the toast with the bag out sits below the bag's slots, clear of the whole bag at 180" {
     const t = std.testing;
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     g.ui.hud.toast_t = motion.toast_in;
     g.ui.hud.toast_n = 9;
     g.ui.bag = .{ .open = true };

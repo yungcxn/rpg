@@ -64,8 +64,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-12 17:43",
-      "secs": 23.023176079,
+      "at": "2026-12-12 18:19",
+      "secs": 136.831799187,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -83,8 +83,8 @@
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-12 17:41",
-      "secs": 23.219,
+      "at": "2026-12-12 18:10",
+      "secs": 23.898,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -150,6 +150,11 @@
     {
       "at": "2026-12-12 16:50",
       "what": "perf: debug night_lights cpu +8% (mobs +17%, scene +15%, ~0.06 ms) since the complexity job start, steady over 3 interleaved A/B rounds; ReleaseFast within noise. Baseline re-blessed to the A/B medians (the user 2026-12-12); a profiler would pin it",
+      "note": ""
+    },
+    {
+      "at": "2026-12-12 18:14",
+      "what": "shortcut: F2 or ctl restore during --record leaves the recording replaying wrong (the Recorder logs inputs, not the restore); record the restore or refuse it when a recording needs it",
       "note": ""
     }
   ]

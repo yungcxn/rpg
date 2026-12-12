@@ -2,29 +2,47 @@
 
 const dialogue = @import("../dialogue.zig");
 const motion = @import("../motion.zig");
+const reactions = @import("reactions.zig");
+const interactables = @import("../../entities/interactables.zig");
+const Form = @import("../../player/Form.zig");
+const speakers = @import("../../audio/speakers.zig");
 
 const Talk = @This();
 
-speech: *const dialogue.Speech,
+said: Said,
 page: u8 = 0,
 ticks: u16 = 0,
 wait: u8 = motion.open_ticks,
 
-pub fn full_text(t: Talk) []const u8 {
-    return t.speech.pages[t.page];
+/// which speech is said: a handle, so the talk state holds no pointer; only speech() reads it,
+/// the rest takes the speech, so a test or tool can type out one the game has not
+pub const Said = union(enum) {
+    sign: interactables.Text,
+    reply: struct { who: reactions.Person, form: Form.FormId },
+};
+
+pub fn speech(t: Talk) *const dialogue.Speech {
+    return switch (t.said) {
+        .sign => |text_id| dialogue.signs.getPtrConst(text_id),
+        .reply => |r| &reactions.reaction(r.who, r.form).says,
+    };
 }
 
-pub fn text(t: Talk) []const u8 {
-    const all = t.full_text();
-    return all[0..dialogue.shown(all, t.ticks, t.speech.pace())];
+pub fn full_text(t: Talk, sp: *const dialogue.Speech) []const u8 {
+    return sp.pages[t.page];
 }
 
-pub fn done(t: Talk) bool {
-    return t.text().len == t.full_text().len;
+pub fn text(t: Talk, sp: *const dialogue.Speech) []const u8 {
+    const all = t.full_text(sp);
+    return all[0..dialogue.shown(all, t.ticks, sp.pace())];
 }
 
-pub fn last_page(t: Talk) bool {
-    return t.page + 1 == t.speech.pages.len;
+pub fn done(t: Talk, sp: *const dialogue.Speech) bool {
+    return t.text(sp).len == t.full_text(sp).len;
+}
+
+pub fn last_page(t: Talk, sp: *const dialogue.Speech) bool {
+    return t.page + 1 == sp.pages.len;
 }
 
 pub fn turning(t: Talk) ?u8 {
@@ -32,23 +50,25 @@ pub fn turning(t: Talk) ?u8 {
     return motion.turn_ticks - t.wait;
 }
 
-pub fn step(t: *Talk) ?usize {
+/// one tick of typing: the blip of the letter typed now, when it sounds
+pub fn step(t: *Talk, sp: *const dialogue.Speech) ?speakers.Blip {
     if (t.wait > 0) {
         t.wait -= 1;
         return null;
     }
-    const before = t.text().len;
+    const before = t.text(sp).len;
     t.ticks +|= 1;
-    return if (t.text().len > before) before else null;
+    if (t.text(sp).len == before) return null;
+    return speakers.blip(sp.speaker, t.full_text(sp), before);
 }
 
-pub fn press(t: *Talk) bool {
-    if (!t.done()) {
+pub fn press(t: *Talk, sp: *const dialogue.Speech) bool {
+    if (!t.done(sp)) {
         t.wait = 0;
-        t.ticks = dialogue.type_ticks(t.full_text(), t.speech.pace());
+        t.ticks = dialogue.type_ticks(t.full_text(sp), sp.pace());
         return true;
     }
-    if (t.last_page()) return false;
+    if (t.last_page(sp)) return false;
     t.page += 1;
     t.ticks = 0;
     t.wait = motion.turn_ticks;

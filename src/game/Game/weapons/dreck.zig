@@ -64,7 +64,7 @@ fn gunked(g: *const Game) u3 {
 }
 
 test "dreck: a stab gunks by chance, never past the level; many stabs gunk at least once" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     _ = test_util.mob_target(&g, 12);
     g.player.weapon = .dreck;
     g.player.move = .light1;
@@ -80,7 +80,7 @@ test "dreck: a stab gunks by chance, never past the level; many stabs gunk at le
 }
 
 test "dreck: the rip out of the twist fills the gunk to the max, none on the immune kite" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     _ = test_util.mob_target(&g, 12);
     g.player.weapon = .dreck;
     g.player.move = .rip;
@@ -93,7 +93,7 @@ test "dreck: the rip out of the twist fills the gunk to the max, none on the imm
 }
 
 test "dreck: the twist sticks in a struck mob, a heavy press rips it out for +2 damage" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     _ = test_util.mob_target(&g, 12);
     g.player.weapon = .dreck;
     g.mobs.hp[0] = 200;
@@ -112,7 +112,7 @@ test "dreck: the twist sticks in a struck mob, a heavy press rips it out for +2 
 }
 
 test "dreck: a twist left alone slips out after its window" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     _ = test_util.mob_target(&g, 12);
     g.player.weapon = .dreck;
     g.mobs.hp[0] = 200;
@@ -126,12 +126,12 @@ test "dreck: a twist left alone slips out after its window" {
 }
 
 test "gunk: a gunked mob's lunge misfires, stalls and hurts itself by the stacks it held" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     const c = Status.Carrier.mob(0);
     for (0..2) |_| g.statuses.add(c, .gunk, 1, 3);
     const hp = g.mobs.hp[0];
     const health = g.vitals.health;
-    const h = g.overworld.mob_homes[0];
+    const h = overworld.baked.mob_homes[0];
     g.player.place(.{ h[0] + 24, h[1] - 14 });
     g.player.dir = .left;
     for (0..200) |_| {

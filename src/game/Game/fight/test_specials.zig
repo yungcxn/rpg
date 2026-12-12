@@ -16,8 +16,8 @@ fn heard(g: *const Game, s: recipes.Id) bool {
 }
 
 test "a grazer skids at its lawn's line, heard, and the player past it stays unhurt" {
-    var g = Game.init_plain(&overworld.baked);
-    test_util.arena(&g, g.overworld.mob_homes[0..1], &.{.grazer});
+    var g = Game.init_plain();
+    test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{.grazer});
     test_util.feet_at(&g, g.mobs.middle(0) + @Vector(2, f32){ 70, 0 });
     var skids: u32 = 0;
     for (0..400) |_| {
@@ -30,8 +30,8 @@ test "a grazer skids at its lawn's line, heard, and the player past it stays unh
 }
 
 test "a hit that knocks a grazer over its line blinds it: the lost signal sound" {
-    var g = Game.init_plain(&overworld.baked);
-    const h = g.overworld.mob_homes[0];
+    var g = Game.init_plain();
+    const h = overworld.baked.mob_homes[0];
     test_util.arena(&g, &.{h}, &.{.grazer});
     const lawn = mob_kinds.table.get(.grazer).lawn.?;
     g.mobs.pos[0][0] += lawn.lone_px - 4;
@@ -50,8 +50,8 @@ test "a hit that knocks a grazer over its line blinds it: the lost signal sound"
 }
 
 test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a roll passes it" {
-    var g = Game.init_plain(&overworld.baked);
-    const h = g.overworld.mob_homes[0];
+    var g = Game.init_plain();
+    const h = overworld.baked.mob_homes[0];
     test_util.arena(&g, &.{h}, &.{.crab});
     const roll = mob_kinds.table.get(.crab).freewheel.?;
     g.mobs.state[0] = .guard;
@@ -74,7 +74,7 @@ test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a
     try t.expect(hurt_at != null);
     try t.expectEqual(@as(u8, Skilltree.start_health - roll.hit_harm), g.vitals.health);
     try t.expectEqual(mob_types.State.recover, g.mobs.state[0]);
-    var r = Game.init_plain(&overworld.baked);
+    var r = Game.init_plain();
     test_util.arena(&r, &.{h}, &.{.crab});
     r.mobs.state[0] = .roll;
     r.mobs.timer[0] = roll.ticks;
@@ -86,8 +86,8 @@ test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a
 }
 
 test "a bowled crab into a grazer: sparks and the slam sound" {
-    var g = Game.init_plain(&overworld.baked);
-    const h = g.overworld.mob_homes[0];
+    var g = Game.init_plain();
+    const h = overworld.baked.mob_homes[0];
     test_util.arena(&g, &.{ h, .{ h[0] + 40, h[1] } }, &.{ .crab, .grazer });
     const roll = mob_kinds.table.get(.crab).freewheel.?;
     g.mobs.state[0] = .roll;
@@ -110,8 +110,8 @@ test "a bowled crab into a grazer: sparks and the slam sound" {
 }
 
 test "a collie's fetch of a stray is heard: the gallop out, the bump of its drive" {
-    var g = Game.init_plain(&overworld.baked);
-    const h = g.overworld.mob_homes[0];
+    var g = Game.init_plain();
+    const h = overworld.baked.mob_homes[0];
     test_util.arena(&g, &.{ h, .{ h[0] + 60, h[1] } }, &.{ .collie, .grazer });
     const lawn = mob_kinds.table.get(.grazer).lawn.?;
     const shed = mob_kinds.table.get(.collie).shed.?;
@@ -142,8 +142,8 @@ test "a collie's fetch of a stray is heard: the gallop out, the bump of its driv
 }
 
 test "a side hit turns a banger and its next bang fires into its own herd" {
-    var g = Game.init_plain(&overworld.baked);
-    const h = g.overworld.mob_homes[0];
+    var g = Game.init_plain();
+    const h = overworld.baked.mob_homes[0];
     test_util.arena(&g, &.{ h, .{ h[0] - 44, h[1] } }, &.{ .banger, .grazer });
     g.mobs.state[0] = .brace;
     g.mobs.timer[0] = 600;
@@ -165,8 +165,8 @@ test "a side hit turns a banger and its next bang fires into its own herd" {
 }
 
 test "a tripod's slip is heard on both knocks off its stepping legs, the toppling one too" {
-    var g = Game.init_plain(&overworld.baked);
-    const h = g.overworld.mob_homes[0];
+    var g = Game.init_plain();
+    const h = overworld.baked.mob_homes[0];
     test_util.arena(&g, &.{h}, &.{.tripod});
     const m = g.mobs.middle(0);
     test_util.feet_at(&g, m + @Vector(2, f32){ 30, 0 });

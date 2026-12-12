@@ -142,8 +142,8 @@ fn bar_dots(list: []const engine.layout.Sprite, row: f32, c: palette.Color) usiz
 
 test "a grazer out of its lawn blinks its lamp dark, lit only a short flicker of each blink" {
     const t = std.testing;
-    var g = Game.init(&overworld.baked);
-    test_util.arena(&g, &.{g.overworld.mob_homes[0]}, &.{.grazer});
+    var g = Game.init();
+    test_util.arena(&g, &.{overworld.baked.mob_homes[0]}, &.{.grazer});
     g.mobs.state[0] = .blind;
     var lit: u32 = 0;
     for (0..lost_blink_ticks) |k| {
@@ -160,8 +160,8 @@ test "a grazer out of its lawn blinks its lamp dark, lit only a short flicker of
 test "a crab shows its move's frame on its feet, left mirroring right, its death held" {
     const t = std.testing;
     const c = art_crab;
-    var g = Game.init(&overworld.baked);
-    test_util.arena(&g, g.overworld.mob_homes[0..1], &.{.crab});
+    var g = Game.init();
+    test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{.crab});
     const r = &g.mobs;
     r.state[0] = .guard;
     r.face[0] = .{ -1, 0.5 };
@@ -187,8 +187,8 @@ test "a crab shows its move's frame on its feet, left mirroring right, its death
 test "a collie shows its move's frame on its feet; its whistle blinks with the called lamp" {
     const t = std.testing;
     const c = art_collie;
-    var g = Game.init(&overworld.baked);
-    const h = g.overworld.mob_homes[0];
+    var g = Game.init();
+    const h = overworld.baked.mob_homes[0];
     test_util.arena(&g, &.{ h, .{ h[0] + 40, h[1] } }, &.{ .collie, .grazer });
     const r = &g.mobs;
     try t.expectEqual(@as(?usize, 0), r.herd.leader(r, 1));
@@ -220,8 +220,8 @@ test "a collie shows its move's frame on its feet; its whistle blinks with the c
 test "a banger shows its state's frame on its feet: the snow lamp, asleep, the turn, the wreck" {
     const t = std.testing;
     const c = art_banger;
-    var g = Game.init(&overworld.baked);
-    test_util.arena(&g, g.overworld.mob_homes[0..1], &.{.banger});
+    var g = Game.init();
+    test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{.banger});
     const r = &g.mobs;
     r.state[0] = .hiss;
     r.timer[0] = banger.snow_ticks;
@@ -252,7 +252,7 @@ test "a banger shows its state's frame on its feet: the snow lamp, asleep, the t
 
 test "a chipped mob shows its poise bar over it, dimming at the end, gone when whole" {
     const t = std.testing;
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     g.mobs.n = 1;
     const p = g.mobs.pos[0];
     const view = [2]f32{ 320, 180 };

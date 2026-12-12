@@ -115,13 +115,13 @@ pub fn sounds(g: *const sim.Game) Error!void {
 }
 
 test "a fresh game holds every invariant" {
-    var g = sim.Game.init(&sim.overworld.baked);
+    var g = sim.Game.init();
     try all(&g);
     try std.testing.expect(!in(-1, 1) and !in(2, 1) and !in(std.math.nan(f32), 1));
 }
 
 test "a mob pushed into a wall is caught" {
-    var g = sim.Game.init(&sim.overworld.baked);
+    var g = sim.Game.init();
     try std.testing.expect(g.mobs.n > 0);
     var wall: usize = 0;
     for (g.solid, 0..) |solid, i| {

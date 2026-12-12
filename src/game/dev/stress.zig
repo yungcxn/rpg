@@ -62,7 +62,7 @@ test "stress sprites go before the hud, stress lights fill up to the cap" {
     const overworld = @import("../world/overworld.zig");
     const scene = @import("../view/scene.zig");
     const world_lights = @import("../view/world/lights.zig");
-    const g = Game.init(&overworld.baked);
+    const g = Game.init();
     const view = [2]f32{ 427, 180 };
     const cam = overworld.camera(scene.focus(&g, .{}), view);
     var sbuf: [2048]engine.layout.Sprite = undefined;

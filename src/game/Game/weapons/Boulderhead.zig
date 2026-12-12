@@ -219,11 +219,11 @@ fn spike_strike(game: *Game, c: *Crack, s: Spike) void {
         const topple = @max(c.poise, r.poise[i], holds);
         _ = hits.hit_mob_plain(game, i, toppling, honed, c.gain, topple, s.at, sound);
     }
-    if (!c.dummy and engine.vecmath.overlaps(box, Dummy.body(game.overworld.dummy))) {
+    if (!c.dummy and engine.vecmath.overlaps(box, Dummy.body(overworld.baked.dummy))) {
         c.dummy = true;
         hits.hit_dummy(game, if (c.way[0] < 0) -1 else 1, honed, c.gain);
     }
-    for (game.overworld.obj_pos, 0..) |o, i| {
+    for (overworld.baked.obj_pos, 0..) |o, i| {
         if (game.progress.gone.isSet(i) or !engine.vecmath.overlaps(
             box,
             hits.object_box(o),
@@ -447,7 +447,7 @@ fn heard(g: *Game, ticks: usize, sound: recipes.Id) bool {
 }
 
 test "boulderhead: the forehand swing throws a mob sideways and drags the player with it" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     boulderhead_at(&g, 30);
     const at = g.mobs.middle(0);
     const feet = g.player.feet_middle();
@@ -460,9 +460,9 @@ test "boulderhead: the forehand swing throws a mob sideways and drags the player
 }
 
 test "boulderhead: a mob thrown into a wall takes the slam and stands open" {
-    var hit_only = Game.init_plain(&overworld.baked);
+    var hit_only = Game.init_plain();
     boulderhead_at(&hit_only, 30);
-    var walled = Game.init_plain(&overworld.baked);
+    var walled = Game.init_plain();
     boulderhead_at(&walled, 30);
     wall_above(&walled);
     _ = swing_opens(&hit_only);
@@ -480,7 +480,7 @@ test "boulderhead: a mob thrown into a wall takes the slam and stands open" {
 }
 
 test "boulderhead: the crush shoves a mob near its impact outward, unhurt outside the blow" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     boulderhead_at(&g, 60);
     const s = combat.spec(.boulderhead, .heavy);
     const impact_x = g.player.feet_middle()[0] + s.reach;
@@ -493,7 +493,7 @@ test "boulderhead: the crush shoves a mob near its impact outward, unhurt outsid
 }
 
 test "boulderhead: the drop's crack topples what stands on its line ahead, not beside it" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     boulderhead_at(&g, 56);
     g.mobs.n = 2;
     g.mobs.pos[1] = .{ g.mobs.pos[0][0], g.mobs.pos[0][1] + 40 };
@@ -509,7 +509,7 @@ test "boulderhead: the drop's crack topples what stands on its line ahead, not b
 }
 
 test "boulderhead: the crack stops at a wall: a mob past it stands" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     boulderhead_at(&g, 56);
     test_util.wall_by(&g, .{ -1, 0 }, 1);
     for (0..combat.charge_full + 4) |_| g.step(test_util.press(.attack));
@@ -519,7 +519,7 @@ test "boulderhead: the crack stops at a wall: a mob past it stands" {
 }
 
 test "boulderhead: the drop raises spikes along the crack from short of the stone, gone after" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     boulderhead_at(&g, 90);
     g.mobs.n = 0;
     for (0..combat.charge_full + 4) |_| g.step(test_util.press(.attack));
@@ -543,7 +543,7 @@ test "boulderhead: the drop raises spikes along the crack from short of the ston
 
 test "boulderhead: Millstone roll throws a mob on the line aside, then is reeled back" {
     for ([_]u2{ 3, 1 }) |level| {
-        var g = Game.init_plain(&overworld.baked);
+        var g = Game.init_plain();
         boulderhead_at(&g, 70);
         g.skilltree.set_blade_level(.boulderhead, level);
         const at = g.mobs.middle(0);
@@ -563,7 +563,7 @@ test "boulderhead: Millstone roll throws a mob on the line aside, then is reeled
 }
 
 test "boulderhead: dying while the millstone rolls leaves no stone or rope behind" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     boulderhead_at(&g, 90);
     g.mobs.n = 0;
     g.skilltree.set_blade_level(.boulderhead, 3);

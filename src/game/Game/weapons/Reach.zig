@@ -185,7 +185,6 @@ fn rake(game: *Game, passed: u32) void {
 }
 
 const t = std.testing;
-const overworld = @import("../../world/overworld.zig");
 const test_util = @import("../test_util.zig");
 const recipes = @import("recipes");
 const reach = @import("../../fight/weapons/reach.zig");
@@ -195,7 +194,7 @@ const engine = @import("engine");
 const player_look = @import("../../player/look.zig");
 
 fn reach_at(kind: mob_types.Kind, dx: f32, level: u2) Game {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.mobs.kind[0] = kind;
     _ = test_util.mob_target(&g, dx);
     g.mobs.hp[0] = 200;

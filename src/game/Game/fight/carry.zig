@@ -67,7 +67,7 @@ pub fn step(self: *Game) void {
 
 pub fn object_in_reach(self: *const Game) ?usize {
     const ahead = interact.feet_and_reach(self)[1];
-    for (self.overworld.obj_pos, self.overworld.obj_kind, 0..) |p, k, i| {
+    for (overworld.baked.obj_pos, overworld.baked.obj_kind, 0..) |p, k, i| {
         if (self.progress.gone.isSet(i) or !k.liftable()) continue;
         if (interact.in_tile(ahead, p)) return i;
     }
@@ -76,8 +76,8 @@ pub fn object_in_reach(self: *const Game) ?usize {
 
 pub fn remove_object(self: *Game, i: usize) void {
     self.progress.gone.set(i);
-    const t = overworld.tile_index(self.overworld.obj_pos[i]);
-    self.solid[t] = self.overworld.solid[t];
+    const t = overworld.tile_index(overworld.baked.obj_pos[i]);
+    self.solid[t] = overworld.baked.solid[t];
 }
 
 pub fn throw(self: *Game) void {
@@ -122,7 +122,7 @@ fn step_shot(self: *Game) void {
         return;
     };
     if (s.z > 0 and !self.solid[overworld.tile_index(s.pos)]) return;
-    const kind = self.overworld.obj_kind[s.obj];
+    const kind = overworld.baked.obj_kind[s.obj];
     self.parts.burst(.shard, s.pos, 1, 6, 1, 1.2);
     self.parts.burst(.dust, s.pos, 1, 3, 0.4, 0.2);
     const landed: recipes.Id = if (kind == .rock) .thud else .shatter;
@@ -138,7 +138,7 @@ pub fn spawn_drop(self: *Game, at: @Vector(2, f32), item: items.Id) void {
 }
 
 pub fn cut_bush(self: *Game, i: usize) void {
-    const p = self.overworld.obj_pos[i];
+    const p = overworld.baked.obj_pos[i];
     remove_object(self, i);
     particles.bush_bits(self, p);
     game_sound.hit_cue(self, .rustle, game_sound.sound_kit(self).hit.get(.bush), 0);
@@ -147,7 +147,7 @@ pub fn cut_bush(self: *Game, i: usize) void {
 
 pub fn cut_bush_ahead(self: *Game) void {
     const ahead = interact.feet_and_reach(self)[1];
-    for (self.overworld.obj_pos, self.overworld.obj_kind, 0..) |p, k, i| {
+    for (overworld.baked.obj_pos, overworld.baked.obj_kind, 0..) |p, k, i| {
         if (k != .bush or self.progress.gone.isSet(i) or !interact.in_tile(ahead, p)) continue;
         cut_bush(self, i);
     }

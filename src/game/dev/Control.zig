@@ -58,6 +58,25 @@ perf_buf: [laps.max_line]u8 = undefined,
 probe_len: usize = 0,
 last_center: ?f32 = null,
 
+/// a state dump keeps the toggles (paused, fx, debug); the rest is a ctl run's own
+pub const dump_skip = .{
+    .steps_left = "a ctl run's step count",
+    .held = "a ctl run's held keys",
+    .taps = "a ctl run's taps",
+    .taps_len = "a ctl run's taps",
+    .tapped = "a ctl run's taps",
+    .pad = "a ctl run's stand in pad",
+    .quit = "a quit asked for stays asked",
+    .probe = "a frame probe a ctl run waits on",
+    .perf_left = "a perf run under way",
+    .perf_on = "a perf run under way",
+    .stress = "a stress load is a ctl run's own",
+    .probe_buf = "a probe's reply text",
+    .perf_buf = "a perf run's reply text",
+    .probe_len = "a probe's reply text",
+    .last_center = "the last probe's center, for the next probe's delta",
+};
+
 // what the probed frame is for: its stats, written as a png at the path, or held against the
 // golden of that name
 pub const Probe = struct {
@@ -288,8 +307,7 @@ pub fn wear_card(binder: *Binder, it: *std.mem.TokenIterator(u8, .scalar)) []con
 
 test "wear puts a card on a slot anywhere, hit lands a mob's hit; bad words change nothing" {
     const t = std.testing;
-    const overworld = @import("../world/overworld.zig");
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     var c: Control = .{};
     var buf: [512]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
@@ -323,8 +341,7 @@ test "help names every command the header lists" {
 
 test "cards owns every card, none, or the named ones; a bad name changes nothing" {
     const t = std.testing;
-    const overworld = @import("../world/overworld.zig");
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     var c: Control = .{};
     var buf: [512]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
@@ -348,8 +365,7 @@ test "cards owns every card, none, or the named ones; a bad name changes nothing
 
 test "node owns a skill tree node, off drops it, a bad name is an error" {
     const t = std.testing;
-    const overworld = @import("../world/overworld.zig");
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     var c: Control = .{};
     var buf: [512]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
@@ -362,8 +378,7 @@ test "node owns a skill tree node, off drops it, a bad name is an error" {
 
 test "kind turns a mob into a blaster or a tripod with its side table row; it acts unharmed" {
     const t = std.testing;
-    const overworld = @import("../world/overworld.zig");
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     var c: Control = .{};
     var buf: [512]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
@@ -378,8 +393,7 @@ test "kind turns a mob into a blaster or a tripod with its side table row; it ac
 
 test "commands drive the sim" {
     const t = std.testing;
-    const overworld = @import("../world/overworld.zig");
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     var c: Control = .{};
     var buf: [512]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
@@ -437,7 +451,7 @@ test "commands drive the sim" {
 
 test "pad plugs in a fake pad holding the named buttons and axes, off pulls it out" {
     const t = std.testing;
-    var g = Game.init(&@import("../world/overworld.zig").baked);
+    var g = Game.init();
     var c: Control = .{};
     var buf: [256]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
@@ -457,8 +471,7 @@ test "pad plugs in a fake pad holding the named buttons and axes, off pulls it o
 
 test "mob puts a mob into a state, its attack checked against its row" {
     const t = std.testing;
-    const overworld = @import("../world/overworld.zig");
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     var c: Control = .{};
     var buf: [512]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
@@ -472,7 +485,7 @@ test "mob puts a mob into a state, its attack checked against its row" {
 
 test "the state line names the nearest awake mob's kind, state, timer, hp and poise" {
     const t = std.testing;
-    var g = Game.init(&@import("../world/overworld.zig").baked);
+    var g = Game.init();
     var c: Control = .{};
     var buf: [max_state]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
@@ -488,7 +501,7 @@ test "the state line names the nearest awake mob's kind, state, timer, hp and po
 
 test "taps run one per tick in order, a release tick between taps sharing an action" {
     const t = std.testing;
-    var g = Game.init(&@import("../world/overworld.zig").baked);
+    var g = Game.init();
     var c: Control = .{};
     var buf: [64]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
@@ -507,7 +520,7 @@ test "taps run one per tick in order, a release tick between taps sharing an act
 
 test "a full tap queue refuses the tap, every queued tap still runs" {
     const t = std.testing;
-    var g = Game.init(&@import("../world/overworld.zig").baked);
+    var g = Game.init();
     var c: Control = .{};
     var buf: [64]u8 = undefined;
     const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };

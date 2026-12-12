@@ -3,7 +3,6 @@
 const std = @import("std");
 const palette = @import("palette");
 const Game = @import("../../Game.zig");
-const overworld = @import("../../world/overworld.zig");
 const lighting = @import("../../world/lighting.zig");
 const particles = @import("../../fx/particles.zig");
 const Sorted = @import("../Sorted.zig");
@@ -227,7 +226,7 @@ fn count_unlit(sorted: *const Sorted) usize {
 
 test "every form, node and hour: the face on any vampire, its glows with red_eyes" {
     const t = std.testing;
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     g.player.form = .vampire;
     const body = player_look.drawn(&g.player, player_look.sprite_at(&g.player, 0));
     var buf: [max_sprites]Placed = undefined;

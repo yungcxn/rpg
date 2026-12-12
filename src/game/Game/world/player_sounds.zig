@@ -9,6 +9,7 @@ const Game = @import("../../Game.zig");
 const engine = @import("engine");
 const game_sound = @import("../sound.zig");
 const player_look = @import("../../player/look.zig");
+const overworld = @import("../../world/overworld.zig");
 
 const wander_salt = 0x500;
 const growl_salt = 0x600;
@@ -36,7 +37,7 @@ pub fn step_sound(self: *Game, foot: u1, scale: u8) void {
     self.foot_next = ~foot;
     const t = self.tile_under_feet();
     const wet = self.vitals.wetness > wet_ground;
-    const g = kit.ground_of(self.overworld.surface[t], wet, self.overworld.shallow[t]);
+    const g = kit.ground_of(overworld.baked.surface[t], wet, overworld.baked.shallow[t]);
     const c = game_sound.sound_kit(self).step.get(g);
     const off: i16 = wander(self, step_wander);
     const pan = body_pan(self, if (foot == 0) -step_pan else step_pan);

@@ -127,7 +127,7 @@ fn at_phase(p: *Player, f: usize) bool {
 }
 
 test "the sword overlay stands on the player's feet (its shadow and light count from there)" {
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     g.player.mode = .attack;
     for ([_]engine.Strip.Dir{
         .right,
@@ -205,7 +205,7 @@ test "facing up no blade reaches below the feet: behind the body it reads as thr
 }
 
 test "every blade frame's box lies in the blade cell at its place, the left facing mirrored" {
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     g.player.mode = .attack;
     for ([_]engine.Strip.Dir{
         .right,
@@ -413,7 +413,7 @@ pub fn add_ripple(sorted: *Sorted, game: *const Game, look: View) void {
             std.math.clamp((feet_box[1] + feet_box[3] / 2) / engine.layout.tile_px, 0, max_tile[1]),
         ),
     };
-    const wading = game.overworld.shallow[feet_tile[1] * grid.w + feet_tile[0]];
+    const wading = overworld.baked.shallow[feet_tile[1] * grid.w + feet_tile[0]];
 
     if (wading and game.player.ledge_hop == null) {
         const ripple = engine.cell.sprite(
@@ -432,7 +432,7 @@ test {
 }
 
 test "a scroll is read aloud: no blade overlay through any phase of a cast" {
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     g.player.mode = .attack;
     for ([_]@import("../fight/combat.zig").Weapon{ .fire, .thunder }) |w| {
         g.player.weapon = w;
@@ -448,7 +448,7 @@ test "a scroll is read aloud: no blade overlay through any phase of a cast" {
 }
 
 test "Reach's rake: its blade turns with the body, the left one's trail its own frame" {
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     g.player.weapon = .reach;
     g.player.mode = .attack;
     g.player.move = .charged;

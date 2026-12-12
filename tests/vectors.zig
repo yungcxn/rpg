@@ -216,7 +216,7 @@ test "health.hit and health.heal match the proven lean model" {
 }
 
 fn replay_game(events: []const u8, want: *std.mem.TokenIterator(u8, .any)) !void {
-    var g = sim.Game.init_plain(&sim.overworld.baked);
+    var g = sim.Game.init_plain();
     var list = std.mem.tokenizeScalar(u8, events, ',');
     while (list.next()) |e| {
         const amount = if (e.len > 1) try std.fmt.parseInt(u8, e[1..], 10) else 0;

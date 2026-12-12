@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const engine = @import("engine");
-const overworld = @import("../../world/overworld.zig");
 const particles = @import("../../fx/particles.zig");
 const kinds = @import("../../fx/particles/kinds.zig");
 const sfx = @import("../../audio/sfx.zig");
@@ -21,7 +20,7 @@ fn touch(g: *const Game, kind: kinds.Id, dx: f32) particles.Pool.Touch {
 
 test "touchdowns: a burst is one sound to its side, a lone one sometimes, far and embers never" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     const ticks = 300;
     var burst_heard: u32 = 0;
     var lone_heard: u32 = 0;
@@ -50,7 +49,7 @@ test "touchdowns: a burst is one sound to its side, a lone one sometimes, far an
 }
 
 test "touchdowns: a spark burst thrown up beside the player is heard as it lands" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.weather_forced = .{};
     const feet = g.player.feet_middle();
     for (0..8) |i| {

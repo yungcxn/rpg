@@ -10,21 +10,21 @@ const test_util = @import("../test_util.zig");
 const Form = @import("../../player/Form.zig");
 
 fn beside_princess(g: *Game) void {
-    const pr = g.overworld.princess;
+    const pr = overworld.baked.princess;
     g.player.pos = .{ pr[0] - 13, pr[1] };
     g.player.dir = .right;
 }
 
 test "talk: the princess says the table's line for the form, the apple comes once" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     beside_princess(&g);
     const apples = g.inventory.count_of(.apple);
     for (std.enums.values(Form.FormId)) |form| {
         g.player.form = form;
         try t.expect(interact.can_talk(&g));
         g.step(test_util.press(.interact));
-        try t.expectEqual(&reactions.reaction(.princess, form).says, g.talk.?.speech);
+        try t.expectEqual(&reactions.reaction(.princess, form).says, g.talk.?.speech());
         g.talk = null;
         g.step(.empty);
     }
@@ -36,10 +36,10 @@ test "talk: the princess says the table's line for the form, the apple comes onc
 
 test "stance: near in the form she steps back, startles and turns as the table says" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     for ([_]Form.FormId{ .human, .wolf, .vampire, .leopard }) |form| {
         g.player.form = form;
-        g.player.pos = .{ g.overworld.princess[0] + 6 * 16, g.overworld.princess[1] };
+        g.player.pos = .{ overworld.baked.princess[0] + 6 * 16, overworld.baked.princess[1] };
         for (0..30) |_| g.step(.empty);
         try t.expect(!onlooker.near(&g));
         try t.expectEqual(@as(u8, 0), g.princess.back);
@@ -56,15 +56,15 @@ test "stance: near in the form she steps back, startles and turns as the table s
 
 test "sounds: a gasp on her startle, the swish and a foot on her step back, a foot once home" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
-    const pr = g.overworld.princess;
+    var g = Game.init_plain();
+    const pr = overworld.baked.princess;
     const feet_tile = overworld.tile_index(.{ pr[0] + 8, pr[1] + 24 });
     // her step is a grass step (recipes/world/people.zig): other ground needs its own
-    try t.expectEqual(.grass, g.overworld.surface[feet_tile]);
+    try t.expectEqual(.grass, overworld.baked.surface[feet_tile]);
     for (std.enums.values(Form.FormId)) |form| {
         g.player.form = form;
         const s = reactions.stance(.princess, form);
-        const far = .{ g.overworld.princess[0] + 6 * 16, g.overworld.princess[1] };
+        const far = .{ overworld.baked.princess[0] + 6 * 16, overworld.baked.princess[1] };
         g.player.pos = far;
         for (0..30) |_| g.step(.empty);
         var gasps: u8 = 0;

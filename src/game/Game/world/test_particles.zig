@@ -25,7 +25,7 @@ test "particles: a run kicks up the ground behind the feet, by what it is made o
         .{ .ground = .{ .surface = .grass }, .kind = .blade },
         .{ .ground = .shallow, .kind = .drop },
     }) |c| {
-        var g = Game.init(&overworld.baked);
+        var g = Game.init();
         g.weather_forced = .{};
         test_util.feet_at(&g, test_util.ground_run(&g, c.ground, run_tiles));
         var run = test_util.press(.right);
@@ -44,7 +44,7 @@ test "particles: a run kicks up the ground behind the feet, by what it is made o
         try t.expect(seen > 0);
         try t.expect(behind);
     }
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     test_util.feet_at(&g, test_util.ground_run(&g, .{ .surface = .path }, run_tiles));
     g.step(test_util.press(.roll));
     try t.expect(g.parts.count(.dust) >= 2);
@@ -52,7 +52,7 @@ test "particles: a run kicks up the ground behind the feet, by what it is made o
 
 test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks with its crackle" {
     const t = std.testing;
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     g.weather_forced = .{};
     test_util.feet_at(&g, test_util.ground_run(&g, .{ .surface = .grass }, run_tiles));
     g.player.form = .wolf;
@@ -64,7 +64,7 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
         clods = @max(clods, g.parts.count(.clod));
     }
     try t.expect(clods >= 4);
-    var h = Game.init(&overworld.baked);
+    var h = Game.init();
     h.weather_forced = .{};
     test_util.feet_at(&h, test_util.ground_run(&h, .{ .surface = .grass }, run_tiles));
     h.step(test_util.press(.attack));
@@ -74,9 +74,9 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
         blades = @max(blades, h.parts.count(.blade));
     }
     try t.expect(blades >= 2);
-    var c = Game.init(&overworld.baked);
+    var c = Game.init();
     c.weather_forced = .{};
-    test_util.feet_at(&c, c.overworld.buzz[0]);
+    test_util.feet_at(&c, overworld.baked.buzz[0]);
     c.mobs.n = 0;
     while (!ambience.cable_spark(c.tick)) c.step(.empty);
     c.step(.empty);
@@ -87,9 +87,9 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
 
 test "particles: wet crowns drip after rain, the lantern spits embers after dark" {
     const t = std.testing;
-    var g = Game.init(&overworld.baked);
+    var g = Game.init();
     g.weather_forced = .{ .kind = .rain, .strength = 1 };
-    const tree = g.overworld.trees[0];
+    const tree = overworld.baked.trees[0];
     const tile = engine.layout.tile_px;
     test_util.feet_at(&g, .{ tree[0] + tile, tree[1] + 3 * tile });
     for (0..480) |_| g.step(.empty);
@@ -112,9 +112,9 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
         embers = @max(embers, g.parts.count(.ember));
     }
     try t.expect(embers > 0);
-    var m = Game.init(&overworld.baked);
+    var m = Game.init();
     m.weather_forced = .{};
-    test_util.feet_at(&m, m.overworld.fireflies[0]);
+    test_util.feet_at(&m, overworld.baked.fireflies[0]);
     m.day_tick = 9 * lighting.ticks_per_hour;
     for (0..400) |_| m.step(.empty);
     try t.expect(m.parts.count(.mote) >= 3);
@@ -132,7 +132,7 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
     };
     const blades = [_]combat.Weapon{ .hedgecutter, .bridgebreaker, .wren };
     for (blades, twigs) |w, twig| for (0..3) |level| {
-        var g = Game.init_plain(&overworld.baked);
+        var g = Game.init_plain();
         g.player.weapon = w;
         g.player.dir = if (level == 1) .left else .right;
         for (twig[0..level]) |node| g.skilltree.owned.insert(node);
@@ -150,7 +150,7 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
         }
         try t.expect(cells[0] != cells[1] and cells[1] != cells[2]);
     };
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.player.weapon = .fire;
     world_particles.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
     try t.expectEqual(@as(usize, 0), g.parts.count(.blade_hit));
@@ -161,7 +161,7 @@ test "Reach's heavies ring the bell's hit at every level, its jabs hit as their 
     for (0..art_player.sword.looks) |level| for (
         [_]combat.Move{ .light1, .heavy, .heavy2 },
     ) |move| {
-        var g = Game.init_plain(&overworld.baked);
+        var g = Game.init_plain();
         g.player.weapon = .reach;
         g.player.move = move;
         g.player.dir = .right;

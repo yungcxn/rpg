@@ -12,9 +12,7 @@ const home = @Vector(2, f32){ 400, 400 };
 const open_ground: grid.Tiles.Solid = @splat(false);
 
 fn lone(kind: types.Kind) Mobs {
-    var r = Mobs.init(&.{home}, &.{kind});
-    r.cover = &open_ground;
-    return r;
+    return Mobs.init(&.{home}, &.{kind});
 }
 
 // one patrol tick with the target `dx` px east of the mob's middle, in the given air

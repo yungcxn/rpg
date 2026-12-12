@@ -143,6 +143,9 @@ const bag_lift: Entry = .{
 };
 
 pub const debug_key: engine.input.Key = .f3;
+// the state dump in ram: one slot, F1 keeps the running state, F2 puts it back
+pub const dump_key: engine.input.Key = .f1;
+pub const restore_key: engine.input.Key = .f2;
 pub const menu_footer = [_]Entry{
     entry(.menu),
     entry(.quit),

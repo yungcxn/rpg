@@ -296,9 +296,9 @@ const game_sound = @import("../sound.zig");
 // the thunder scroll in hand, facing right, grazers at `dx` px right of the feet (and a second
 // `gap` px beyond the first when gap > 0), mana full
 fn scroll_with(dx: f32, gap: f32) Game {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     const two = gap > 0;
-    test_util.arena(&g, g.overworld.mob_homes[0..2], &.{ .grazer, .grazer });
+    test_util.arena(&g, overworld.baked.mob_homes[0..2], &.{ .grazer, .grazer });
     g.mobs.n = if (two) 2 else 1;
     g.player.dir = .right;
     const f = g.player.feet_middle();

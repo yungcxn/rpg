@@ -213,7 +213,7 @@ pub fn cmd_fresh(
     _ = it;
     _ = v;
     _ = buf;
-    game.* = Game.init_plain(game.overworld);
+    game.* = Game.init_plain();
     return "ok";
 }
 
@@ -230,6 +230,6 @@ pub fn cmd_dev(
     _ = it;
     _ = v;
     _ = buf;
-    game.* = Game.init(game.overworld);
+    game.* = Game.init();
     return "ok";
 }

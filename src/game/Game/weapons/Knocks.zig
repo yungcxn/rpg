@@ -110,7 +110,6 @@ fn into_wall(game: *const Game, i: usize) ?@Vector(2, f32) {
 }
 
 const t = std.testing;
-const overworld = @import("../../world/overworld.zig");
 const test_util = @import("../test_util.zig");
 
 // mob 0 `dx` px right of the player on open ground, at 200 hp
@@ -122,7 +121,7 @@ fn mob_ahead(g: *Game, dx: f32) void {
 
 test "knocks: a mob thrown into another: both take the slam, at speed only" {
     for ([_]f32{ 6, 0.5 }, [_]bool{ true, false }) |speed, slams| {
-        var g = Game.init_plain(&overworld.baked);
+        var g = Game.init_plain();
         mob_ahead(&g, 60);
         g.mobs.n = 2;
         g.mobs.kind[1] = g.mobs.kind[0];
@@ -138,7 +137,7 @@ test "knocks: a mob thrown into another: both take the slam, at speed only" {
 }
 
 test "knocks: a plain stagger push into a wall never slams" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     mob_ahead(&g, 18);
     g.player.weapon = .hedgecutter;
     test_util.wall_by(&g, .{ 1, 0 }, 1);

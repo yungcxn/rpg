@@ -187,10 +187,10 @@ pub fn kick_up_ground(self: *Game, at: @Vector(2, f32), dir: f32, spread: f32, n
     const t = overworld.tile_index(at);
     const p = &self.parts;
     const heel = @Vector(2, f32){ at[0] + @cos(dir) * heel_px, at[1] + @sin(dir) * heel_px / 2 };
-    if (self.overworld.shallow[t]) {
+    if (overworld.baked.shallow[t]) {
         return p.spray(.drop, heel, 1, n + 4, dir, spread + 0.9, 0.7, 1.8);
     }
-    const under = self.overworld.surface[t];
+    const under = overworld.baked.surface[t];
     if (under == .wood) return;
     if (self.vitals.wetness > player_sounds.wet_ground) return p.spray(
         .drop,
@@ -223,14 +223,14 @@ pub fn behind_roll(self: *const Game) f32 {
 pub fn graze(self: *Game, box: [4]f32) void {
     const at = @Vector(2, f32){ box[0] + box[2] / 2, box[1] + box[3] / 2 };
     const t = overworld.tile_index(at);
-    if (self.solid[t] or self.overworld.shallow[t]) return;
+    if (self.solid[t] or overworld.baked.shallow[t]) return;
     const out = self.player.dir.angle();
     if (self.player.shape().digs) {
         self.parts.spray(.clod, at, 1, 3, out, 0.8, 0.7, 1.1);
         kick_up_ground(self, at, out, 0.8, 2);
         return;
     }
-    if (self.overworld.surface[t] != .grass) return;
+    if (overworld.baked.surface[t] != .grass) return;
     self.parts.spray(.blade, at, 2, 3, out, 1.2, 0.5, 1.1);
 }
 
@@ -244,7 +244,7 @@ pub fn spawn_cable_sparks(self: *Game) void {
     const me = self.player.feet_middle();
     const p = &self.parts;
     if (!ambience.cable_spark(self.tick)) return;
-    for (self.overworld.buzz) |b| {
+    for (overworld.baked.buzz) |b| {
         if (!close_by(b, me, drip_reach)) continue;
         const end = b + cable_end;
         p.emit(.arc, end, arc_z, .{ 0, 0, 0 });
@@ -258,7 +258,7 @@ pub fn spawn_drips(self: *Game) void {
     const p = &self.parts;
     const wet = @max(self.weather().rain(), self.vitals.wetness);
     if (wet <= 0) return;
-    for (self.overworld.trees) |t| {
+    for (overworld.baked.trees) |t| {
         if (!close_by(
             .{ t[0] + engine.layout.tile_px, t[1] + 3 * engine.layout.tile_px },
             me,

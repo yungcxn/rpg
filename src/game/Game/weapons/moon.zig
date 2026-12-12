@@ -55,7 +55,6 @@ pub fn slam(game: *Game, reach: [4]f32) void {
 const crescent_out = 12;
 
 const t = std.testing;
-const overworld = @import("../../world/overworld.zig");
 const test_util = @import("../test_util.zig");
 const game_sound = @import("../sound.zig");
 
@@ -69,7 +68,7 @@ fn slowed(g: *const Game) u3 {
 }
 
 test "moon: a level 1 swing leaves thin mist: one stack, once a swing, however long it hangs" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     _ = test_util.mob_target(&g, 22);
     g.player.weapon = .moon;
     g.step(test_util.press(.attack));
@@ -85,7 +84,7 @@ test "moon: a level 1 swing leaves thin mist: one stack, once a swing, however l
 }
 
 test "moon: from level 2 the mist stacks twice, a swing each" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     _ = test_util.mob_target(&g, 22);
     g.player.weapon = .moon;
     g.skilltree.set_blade_level(.moon, 2);
@@ -97,7 +96,7 @@ test "moon: from level 2 the mist stacks twice, a swing each" {
 }
 
 test "moon: at level 3 the heavy shoots the crescent, a light does not" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     _ = test_util.mob_target(&g, 60);
     g.player.weapon = .moon;
     g.skilltree.set_blade_level(.moon, 3);
@@ -120,7 +119,7 @@ test "moon: at level 3 the heavy shoots the crescent, a light does not" {
 }
 
 test "moon: the mist harms nothing, drifts forward slowing down and fades out" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     const m = test_util.mob_target(&g, 22);
     const hp = g.mobs.hp[0];
     g.shots.spawn(.mist, .player, .{ m[0] - 20, m[1] }, .{ 1, 0 }, 9);

@@ -9,9 +9,9 @@ const engine = @import("engine");
 
 test "lift a pot: its tile opens; throw it: it flies, shatters, the sound plays" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
-    const i = test_util.first_object(&g, .pot);
-    const p = g.overworld.obj_pos[i];
+    var g = Game.init_plain();
+    const i = test_util.first_object(.pot);
+    const p = overworld.baked.obj_pos[i];
     try t.expect(g.solid[overworld.tile_index(p)]);
     test_util.face_from_below(&g, p);
     g.step(test_util.press(.interact));
@@ -34,8 +34,8 @@ test "lift a pot: its tile opens; throw it: it flies, shatters, the sound plays"
 test "a throw leaves the hands at mouth height and lands as far out as the head height throw" {
     const t = std.testing;
     const Carry = @import("../fight/carry.zig");
-    var g = Game.init_plain(&overworld.baked);
-    const p = g.overworld.obj_pos[test_util.first_object(&g, .pot)];
+    var g = Game.init_plain();
+    const p = overworld.baked.obj_pos[test_util.first_object(.pot)];
     test_util.face_from_below(&g, p);
     g.step(test_util.press(.interact));
     g.step(.empty);
@@ -68,8 +68,8 @@ fn airborne_ticks(z0: f32, vz0: f32, gravity: f32) u32 {
 test "a lift holds the player still, then the carry walks; a throw plays its frames out" {
     const t = std.testing;
     const Carry = @import("../fight/carry.zig");
-    var g = Game.init_plain(&overworld.baked);
-    const p = g.overworld.obj_pos[test_util.first_object(&g, .pot)];
+    var g = Game.init_plain();
+    const p = overworld.baked.obj_pos[test_util.first_object(.pot)];
     test_util.face_from_below(&g, p);
     g.step(test_util.press(.interact));
     try t.expectEqual(Carry.lift_ticks - 1, g.carry.hold.lift);

@@ -3,6 +3,7 @@ const Game = @import("../../Game.zig");
 const View = @import("../../View.zig");
 const lighting = @import("../../world/lighting.zig");
 const engine = @import("engine");
+const overworld = @import("../../world/overworld.zig");
 
 pub const max_fireflies = 8;
 
@@ -34,7 +35,7 @@ pub fn fireflies(game: *const Game, look: View, out: *[max_fireflies][2]f32) [][
     if (hour < night_from and hour >= night_to) return out[0..0];
     const t = (@as(f32, @floatFromInt(game.tick)) + look.world_t) / engine.layout.ticks_per_second;
     var n: usize = 0;
-    const flies = game.overworld.fireflies;
+    const flies = overworld.baked.fireflies;
     for (flies[0..@min(flies.len, max_fireflies)], 0..) |a, i| {
         const fi: f32 = @floatFromInt(i);
         if (@sin(t * firefly_fade_rate + fi * firefly_fade_phase) < firefly_fade_below) continue;
@@ -56,7 +57,7 @@ pub fn window_glass(
 ) usize {
     if (lighting.by_night(0xff, game.hour()) < glass_from) return 0;
     var n: usize = 0;
-    for (game.overworld.houses) |house| for (house.windows) |win| {
+    for (overworld.baked.houses) |house| for (house.windows) |win| {
         if (win.tiles == 0) continue;
         const x = house.at[0] + @as(f32, @floatFromInt(win.x));
         const y = house.at[1] + @as(f32, @floatFromInt(win.y));

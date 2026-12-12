@@ -28,28 +28,38 @@
         "state in ram only, never a file; gui state counts too"
       ],
       "est": 600,
+      "begun": "2026-12-09 21:18",
       "subs": [
         {
           "id": "state-qa",
           "title": "Q&A with the user first: how detailed the state is, format, extensibility",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "a ram dump, not a save game: everything running, gui too (agent/drafts/dev-loop.txt)",
             "answers to kb/design/dev.txt; reuse Recorder, captures, explorer state first"
           ]
         },
         {
+          "id": "state-handles",
+          "title": "pointers in the state become handles: overworld, mobs cover, Talk speaker and pages",
+          "state": "done",
+          "notes": [
+            "kb/design/dev.txt state dump; no mechanic changes, the eql test still holds"
+          ]
+        },
+        {
           "id": "state-serialize",
           "title": "serialize and deserialize the whole state: easy to dump and construct, fast",
-          "state": "ready",
+          "state": "done",
           "notes": [
+            "tagged by field name and type, load matches by name (kb/design/dev.txt)",
             "measure both directions, numbers to kb/perf.txt"
           ]
         },
         {
           "id": "state-coverage",
           "title": "comptime check: every running state field is covered, a missed one fails build",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "the user's idea: comptime keeps the serializer up to date with the game"
           ]
@@ -57,17 +67,26 @@
         {
           "id": "state-tests",
           "title": "tests: round trip equal, restore then run equals the uninterrupted run",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "every system and the gui; fixed seed and timestep; perf in the test or perf tool"
           ]
         },
         {
           "id": "state-keys",
-          "title": "F1 saves, F2 loads the state in ram, apart from hot reload (debug flag only)",
+          "title": "F1 saves, F2 loads the state in ram, every build until hot-reload gates it",
+          "state": "done",
+          "notes": [
+            "F3 stays the debug view; ctl dump and restore drive the same"
+          ]
+        },
+        {
+          "id": "state-audio",
+          "title": "the mixer in the dump: voices, echo, beds go on mid note after F2",
           "state": "ready",
           "notes": [
-            "F3 stays the debug view; a ctl command for the same so tests drive it"
+            "audio thread handshake at the mix loop top; clip and call pointers become handles",
+            "bed_state is an untagged union: tag it or a raw rule; engine/Mixer.zig, Audio.zig"
           ]
         }
       ]

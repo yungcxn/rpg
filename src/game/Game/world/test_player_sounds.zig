@@ -12,7 +12,7 @@ const engine = @import("engine");
 
 test "sounds: steps while walking, roll, pickup, bag, item switch" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     var heard: sfx.Set = .empty;
     for (0..60) |_| {
         g.step(test_util.press(.right));
@@ -30,15 +30,16 @@ test "sounds: steps while walking, roll, pickup, bag, item switch" {
     _ = g.inventory.add(.lantern, 1);
     g.step(test_util.press(.left_hand));
     try t.expect(g.sounds.contains(.switch_item));
-    const i = std.mem.indexOfScalar(items.Id, g.overworld.pickup_item, .apple).?;
-    g.player.place(.{ g.overworld.pickup_pos[i][0] - 2, g.overworld.pickup_pos[i][1] - 16 });
+    const i = std.mem.indexOfScalar(items.Id, overworld.baked.pickup_item, .apple).?;
+    const at = overworld.baked.pickup_pos[i];
+    g.player.place(.{ at[0] - 2, at[1] - 16 });
     g.step(test_util.press(.interact));
     try t.expect(g.sounds.contains(.pickup));
 }
 
 test "a turn on the move plants a foot (the wolf's claws dig in), a stop the trailing one" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.player.form = .wolf;
     g.mobs.n = 0;
     var right: controls.Actions = .empty;
@@ -59,7 +60,7 @@ test "a turn on the move plants a foot (the wolf's claws dig in), a stop the tra
 
 test "every hit a little off in pitch: within a semitone, many values" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     var seen: std.StaticBitSet(2 * Game.hit_wander + 1) = .empty;
     for (0..200) |k| {
         g.tick = @intCast(k);
@@ -72,7 +73,7 @@ test "every hit a little off in pitch: within a semitone, many values" {
 
 test "the wolf breathes at rest, pants after a long run; the human is silent" {
     const t = std.testing;
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.player.form = .wolf;
     g.mobs.n = 0;
     const still = test_util.heard_over(&g, .empty, 10 * engine.layout.ticks_per_second);
@@ -84,7 +85,7 @@ test "the wolf breathes at rest, pants after a long run; the human is silent" {
     _ = test_util.heard_over(&g, run, player_sounds.winded_after + 10);
     const after = test_util.heard_over(&g, .empty, player_sounds.winded_ticks);
     try t.expect(after.get(.wolf_pant) >= 8 and after.get(.wolf_breath_out) == 0);
-    var h = Game.init_plain(&overworld.baked);
+    var h = Game.init_plain();
     const human = test_util.heard_over(&h, .empty, 10 * engine.layout.ticks_per_second);
     try t.expect(human.get(.wolf_breath_in) + human.get(.tired) == 0);
 }

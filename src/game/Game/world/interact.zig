@@ -1,6 +1,5 @@
 //! what is in the player's reach: interactables, pickups and their use
 const overworld = @import("../../world/overworld.zig");
-const dialogue = @import("../../ui/dialogue.zig");
 const Game = @import("../../Game.zig");
 const engine = @import("engine");
 const interactables = @import("../../entities/interactables.zig");
@@ -19,14 +18,14 @@ pub fn in_tile(p: @Vector(2, f32), top_left: @Vector(2, f32)) bool {
 }
 
 pub fn can_talk(self: *const Game) bool {
-    const pr = self.overworld.princess;
+    const pr = overworld.baked.princess;
     return in_tile(feet_and_reach(self)[1], .{ pr[0], pr[1] + engine.layout.tile_px });
 }
 
 // one path for every speaker: the words for the player's form, a gift handed over once
 pub fn talk_to(self: *Game, who: reactions.Person) void {
     const r = reactions.reaction(who, self.player.form);
-    self.talk = .{ .speech = &r.says };
+    self.talk = .{ .said = .{ .reply = .{ .who = who, .form = self.player.form } } };
     const gift = r.gift orelse return;
     if (self.progress.gifts.contains(who) or !self.inventory.add(gift, 1)) return;
     self.progress.gifts.insert(who);
@@ -35,7 +34,7 @@ pub fn talk_to(self: *Game, who: reactions.Person) void {
 
 pub fn pickup_in_reach(self: *const Game) ?usize {
     const at = feet_and_reach(self);
-    for (self.overworld.pickup_pos, 0..) |p, i| {
+    for (overworld.baked.pickup_pos, 0..) |p, i| {
         if (self.progress.taken.isSet(i)) continue;
         if (in_tile(at[0], p) or in_tile(at[1], p)) return i;
     }
@@ -44,7 +43,7 @@ pub fn pickup_in_reach(self: *const Game) ?usize {
 
 pub fn interactable_in_reach(self: *const Game) ?usize {
     const ahead = feet_and_reach(self)[1];
-    for (self.overworld.interactable_pos, self.overworld.interactable_kind, 0..) |p, k, i| {
+    for (overworld.baked.interactable_pos, overworld.baked.interactable_kind, 0..) |p, k, i| {
         const r = interactables.foot(k, p);
         const inside = ahead[0] >= r[0] and ahead[0] < r[0] + r[2] and
             ahead[1] >= r[1] and ahead[1] < r[1] + r[3];
@@ -54,11 +53,11 @@ pub fn interactable_in_reach(self: *const Game) ?usize {
 }
 
 pub fn use_interactable(self: *Game, i: usize) void {
-    const map = self.overworld;
+    const map = &overworld.baked;
     const placed: interactables.Placed = .of(map.interactable_kind[i], map.interactable_arg[i]);
     switch (placed) {
         .sign => |text| {
-            self.talk = .{ .speech = dialogue.signs.getPtrConst(text) };
+            self.talk = .{ .said = .{ .sign = text } };
             self.sounds.insert(.page);
         },
         .chest => |apples| if (!self.progress.used.isSet(i) and
@@ -69,11 +68,11 @@ pub fn use_interactable(self: *Game, i: usize) void {
         },
         .well => |text| {
             self.vitals.health = self.skilltree.max_health;
-            self.talk = .{ .speech = dialogue.signs.getPtrConst(text) };
+            self.talk = .{ .said = .{ .sign = text } };
             self.sounds.insert(.bucket);
         },
         .dish, .door => |text| {
-            self.talk = .{ .speech = dialogue.signs.getPtrConst(text) };
+            self.talk = .{ .said = .{ .sign = text } };
             self.sounds.insert(.page);
         },
         .vending => if (!self.progress.used.isSet(i) and self.inventory.add(.soda, 1)) {

@@ -24,7 +24,7 @@ fn tall_tile() @Vector(2, f32) {
 test "the Hedgecutter through tall plants throws chaff and a whisk; other blades do not" {
     const at = tall_tile();
     const box = [4]f32{ at[0] - 4, at[1] - 4, 8, 8 };
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.player.weapon = .bridgebreaker;
     clouds.cut(&g, box);
     try t.expectEqual(@as(u4, 0), g.clouds.density_at(.chaff, at));
@@ -35,7 +35,7 @@ test "the Hedgecutter through tall plants throws chaff and a whisk; other blades
 }
 
 test "every body breathes: scent under the player, musk under a nose, none under a mob" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.weather_forced = .{};
     for (0..engine.wind.wind_ticks * 4) |_| g.step(.empty);
     try t.expect(g.clouds.density_at(.scent, g.player.feet_middle()) > 0);
@@ -53,7 +53,7 @@ const Step = struct { reach: f32, mist: u4 };
 // how far a vampire's mist step carries it with the stick `dir` in a windy spell, the mist
 // it leaves
 fn mist_step(dir: controls.Action, start: u32) Step {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     g.weather_forced = .{ .kind = .windy, .strength = 1 };
     g.player.form = .vampire;
     g.tick = start;
@@ -98,7 +98,7 @@ test "the mist step rides the wind: far downwind (west), short upwind, and leave
 }
 
 test "the bang blows its cone clear and leaves a dust front at its far edge" {
-    var g = Game.init_plain(&overworld.baked);
+    var g = Game.init_plain();
     const i = for (0..g.mobs.n) |k| {
         if (g.mobs.kind[k] == .banger) break k;
     } else return error.NoBanger;
