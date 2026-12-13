@@ -21,7 +21,7 @@
       "id": "combat-fix",
       "title": "combat fixes and playtest rounds: ring, mana, charge, round 1",
       "topic": "combat-fix",
-      "state": "review",
+      "state": "ready",
       "at": "2026-12-13 03:40",
       "after": [],
       "notes": [
@@ -269,13 +269,12 @@
         {
           "id": "parry-sound",
           "title": "parry: one better shared parry sound, a page with options against today's ring",
-          "state": "review",
+          "state": "done",
           "notes": [
             "round 1: b ching \"okay\" but sad, not creative (taste.txt); a and c dropped",
             "round 2 page: b against ting, shwing, pop (parry_<x> + _body, tools/listen/blades.zig)",
             "after the verdict: the winner named parry/parry_body, drop the rest"
-          ],
-          "page": "2026-12-13-parry-sound"
+          ]
         },
         {
           "id": "weapon-key-map",

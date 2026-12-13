@@ -173,3 +173,5 @@ statuses (the user 2026-12-07, q and a; none built yet):
   starts from any held light. Reach (hold L run, hold H rake), Well Chain (hold L on the 1st or
   2nd light: slam; on the 3rd: whirl) and the scrolls stay as they were. Scroll levels are
   planned in the weapon jobs after the forms.
+- parry sound (2026-12-13, round 2 page): each landed parry plays one of ting, blend or shwing
+  (a rising ring over a thud), picked by the tick, at the hits' pitch wander.

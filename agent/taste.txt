@@ -716,3 +716,5 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   window?" (q and a: window 200 ms; one better shared parry sound on a page).
 2026-12-13 parry-sound page (a today's ring, b ching, c clang): "B ching is okay but i still dont
   like this sound its not creative nor satisfying and sounding sad" (round 2: rising, bright).
+2026-12-13 parry-sound round 2 (b, ting, shwing, pop): "could we use ting and shwing and whats in
+  between flexibly randomized?" (built: ting, a blend, shwing picked per parry, pitch wandered).

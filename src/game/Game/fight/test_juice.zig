@@ -5,6 +5,7 @@ const controls = @import("../../input/controls.zig");
 const combat = @import("../../fight/combat.zig");
 const Game = @import("../../Game.zig");
 const fight_hits = @import("hits.zig");
+const mob_turn = @import("mob_turn.zig");
 const test_util = @import("../test_util.zig");
 const recipes = @import("recipes");
 
@@ -141,7 +142,7 @@ test "juice: a parry clangs and flashes, a fork with nobody ahead crackles into 
     for (0..20) |_| {
         g.step(.empty);
         flashed = flashed or g.impact > 0;
-        clang = clang or g.sounds.contains(.parry);
+        for (mob_turn.parry_rings) |r| clang = clang or g.sounds.contains(r[0]);
         if (g.mobs.open(0)) break;
     }
     try t.expect(flashed and clang);

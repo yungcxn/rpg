@@ -22,9 +22,12 @@ const Worn = @import("../cards/Worn.zig");
 const Reel = @import("../../entities/mobs/Reel.zig");
 const clouds = @import("../world/clouds.zig");
 const game_sound = @import("../sound.zig");
+const recipes = @import("recipes");
+const player_sounds = @import("../world/player_sounds.zig");
 
 // the tick rolls' salts, a mob or a step apart below the next
 const crackle_salt = 0x100;
+const parry_salt = 0x180;
 const banger_from = 6;
 const banger_until = 20;
 pub const banger_mouth_px: f32 = 10;
@@ -142,8 +145,7 @@ fn lunge(self: *Game, i: usize, aim: Annoy.Aim) void {
         self.player.set_mode(.idle);
         const dy = self.mobs.row(i).feet_dy;
         self.parts.burst(.spark, .{ m[0], m[1] + dy + 1 }, dy, 12, 1.8, 1.4);
-        game_sound.play_at(self, .parry, m[0]);
-        game_sound.play_at(self, .parry_body, m[0]);
+        parry_sound(self, m[0]);
         self.hit_stop = parry_stop_ticks;
         self.shake = hits.shake_ticks;
         self.impact = hits.impact_ticks;
@@ -393,6 +395,30 @@ pub fn tripod_hit(self: *Game, i: usize) void {
 
 const beam_sparks = 8;
 const parry_stop_ticks = 5;
+
+/// a landed parry's ring and its body, ting, blend or shwing by the tick, at a wandered pitch
+pub const parry_rings = [_][2]recipes.Id{
+    .{ .parry_ting, .parry_ting_body },
+    .{ .parry_blend, .parry_blend_body },
+    .{ .parry_shwing, .parry_shwing_body },
+};
+
+fn parry_ring(tick: u32) usize {
+    return engine.Rng.hash(tick, parry_salt) % parry_rings.len;
+}
+
+test "a landed parry rings each of its three sounds within a few parries" {
+    var seen: [parry_rings.len]bool = @splat(false);
+    for (0..16) |tick| seen[parry_ring(@intCast(tick))] = true;
+    for (seen) |s| try std.testing.expect(s);
+}
+
+fn parry_sound(self: *Game, x: f32) void {
+    const pick = parry_rings[parry_ring(self.tick)];
+    const pan = sfx.pan_of(x - self.player.feet_middle()[0]);
+    const pitch = player_sounds.wander(self, Game.hit_wander);
+    for (pick) |s| game_sound.put(self, s, engine.Mixer.full, pan, pitch);
+}
 
 pub fn steam(self: *Game, i: usize) void {
     const r = &self.mobs;
