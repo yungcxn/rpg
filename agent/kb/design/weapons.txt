@@ -109,9 +109,10 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   wake). A class on the great sword's motions, slower, own look and smear per level; its own
   heavies (the user 2026-12-08, 'heavy?'; Chrono Trigger Frog's Weapons studied): the cleave
   (heavy, charge: a hop, the stone held long overhead, a slam that jolts the screen and kicks up
-  ground) and the broad low sweep (heavy2), arcs cleave and broad_sweep; round 1 read too close to
-  the chop, the user asked a bigger difference and a slower hit: windup x1.5, the blade out x1.25,
-  step x1.5 (combat.moon_heavies; page moon-heavies waits on round 2). References: Chrono Trigger
+  ground, then the stone rests tip down: the user 2026-12-13) and the broad low sweep (heavy2),
+  arcs cleave and broad_sweep; round 1 read too close to the chop, the user asked a bigger
+  difference and a slower hit: windup x1.5, the blade out x1.25, step x1.5 (combat.moon_heavies;
+  playtest round 2 2026-12-13: the hold and carries read). References: Chrono Trigger
   crescents (47, 48, 79), Terranigma's blue streaks (4), Kirby's crescent beam (16), Ghouls'n
   Ghosts smoke (9).
 - poison scythe: poison; its heavy moves the whole player in a dash; moves and levels proposed.

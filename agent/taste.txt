@@ -720,3 +720,5 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   between flexibly randomized?" (built: ting, a blend, shwing picked per parry, pitch wandered).
 2026-12-13 chain-rest page (1 hook at rest, 2 slam landing): picked B "on the line" and C: "dust
   wave, but should be aligned to hit points, its a bit too much top/right" (centred on the claw).
+2026-12-13 moon-rest page (the stone after the cleave: a upright, b resting, c level): "resting
+  1b nice".
