@@ -153,8 +153,8 @@ pub const bridgebreaker = .{
     }),
 };
 
-// Wren's: quick, short to recover, light on poise
-pub const wren = .{
+// Glowy's: quick, short to recover, light on poise
+pub const glowy = .{
     .late_light = tuned(late_light, .{
         .windup = 3,
         .active = 5,

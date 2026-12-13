@@ -150,7 +150,7 @@ test "the chain shows its own arcs: swing, backhand, chop; the wolf keeps its cl
     try testing.expectEqual(art_wolf.level_1.look.swing.get(.right), look.strip(&p));
 }
 
-test "own frames: the second heavy sweeps wide, Wren's stab lunges" {
+test "own frames: the second heavy sweeps wide, Glowy's stab lunges" {
     const testing = std.testing;
     var p = Player.init(.{ 100, 100 });
     p.mode = .attack;
@@ -158,9 +158,9 @@ test "own frames: the second heavy sweeps wide, Wren's stab lunges" {
     const cases = [_]struct { w: combat.Weapon, m: combat.Move, a: engine.Strip.Arc }{
         .{ .w = .hedgecutter, .m = .heavy2, .a = .sweep },
         .{ .w = .bridgebreaker, .m = .heavy2, .a = .sweep },
-        .{ .w = .wren, .m = .light4, .a = .stab },
-        .{ .w = .wren, .m = .heavy2, .a = .stab },
-        .{ .w = .wren, .m = .sprint_attack, .a = .thrust },
+        .{ .w = .glowy, .m = .light4, .a = .stab },
+        .{ .w = .glowy, .m = .heavy2, .a = .stab },
+        .{ .w = .glowy, .m = .sprint_attack, .a = .thrust },
         .{ .w = .hedgecutter, .m = .light1, .a = .swing },
     };
     for (cases) |c| {
@@ -178,9 +178,9 @@ test "own frames: the second heavy sweeps wide, Wren's stab lunges" {
     for ([_]engine.Strip.Arc{ .swing, .back, .chop, .thrust }) |a| {
         const plain = art_player.sword.block(@backingInt(combat.Weapon.hedgecutter), a);
         try testing.expect(!std.meta.eql(sweep, plain));
-        const stab = art_player.sword.block(@backingInt(combat.Weapon.wren), .stab);
+        const stab = art_player.sword.block(@backingInt(combat.Weapon.glowy), .stab);
         try testing.expect(
-            !std.meta.eql(stab, art_player.sword.block(@backingInt(combat.Weapon.wren), a)),
+            !std.meta.eql(stab, art_player.sword.block(@backingInt(combat.Weapon.glowy), a)),
         );
     }
 }
@@ -201,9 +201,9 @@ test "the old blades' branch moves: their own bodies, blades and crescents" {
             .body = art_player.arcs.get(.back_cut),
             .a = .back_cut,
         },
-        .{ .w = .wren, .m = .back_cut, .body = art_player.arcs.get(.back_cut), .a = .back_cut },
+        .{ .w = .glowy, .m = .back_cut, .body = art_player.arcs.get(.back_cut), .a = .back_cut },
         .{ .w = .hedgecutter, .m = .side_cut, .body = art_player.arcs.get(.turn), .a = .turn },
-        .{ .w = .wren, .m = .side_cut, .body = art_player.arcs.get(.turn), .a = .turn },
+        .{ .w = .glowy, .m = .side_cut, .body = art_player.arcs.get(.turn), .a = .turn },
         .{
             .w = .bridgebreaker,
             .m = .lunge,
@@ -211,7 +211,7 @@ test "the old blades' branch moves: their own bodies, blades and crescents" {
             .a = .long_lunge,
         },
         .{ .w = .hedgecutter, .m = .late_light, .body = art_player.held, .a = .chop },
-        .{ .w = .wren, .m = .late_light, .body = art_player.held, .a = .chop },
+        .{ .w = .glowy, .m = .late_light, .body = art_player.held, .a = .chop },
     };
     for (cases) |c| for (std.enums.values(engine.Strip.Dir)) |d| {
         p.weapon = c.w;
@@ -243,7 +243,7 @@ fn reached(w: combat.Weapon) std.EnumSet(combat.Move) {
 
 test "every own crescent a reachable blade move shows is drawn, on the slash and contact only" {
     const testing = std.testing;
-    for ([_]combat.Weapon{ .hedgecutter, .bridgebreaker, .wren }) |w| {
+    for ([_]combat.Weapon{ .hedgecutter, .bridgebreaker, .glowy }) |w| {
         var it = reached(w).iterator();
         while (it.next()) |m| {
             const s = combat.spec(w, m);

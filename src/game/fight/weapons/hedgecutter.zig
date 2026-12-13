@@ -50,7 +50,7 @@ pub const moves = combat.Table.init(.{
         .cancel_from = 22,
         .charges = true,
     },
-    // a stab to end a long chain (Wren's)
+    // a stab to end a long chain (Glowy's)
     .light4 = .{
         .windup = 6,
         .active = 6,
@@ -201,6 +201,8 @@ pub const moves = combat.Table.init(.{
     .back_cut = branch_moves.back_cut,
     .side_cut = branch_moves.side_cut,
     .finisher = branch_moves.finisher,
+    .caught = combat.unreleased,
+    .catch_cut = combat.unreleased,
     .whirl = combat.unreleased,
     .reel = combat.unreleased,
     .leap = combat.unreleased,

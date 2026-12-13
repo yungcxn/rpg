@@ -137,7 +137,7 @@ const hit_sprays = std.EnumArray(combat.Weapon, [3][]const Spray).init(.{
         &.{spray(.spark, 2, 1.2, 1.6, 1.0)},
         &.{ spray(.paint, span_flakes, 1.4, 1.2, 1.4), spray(.spark, 3, 0.8, 1.6, 1.2) },
     },
-    .wren = .{ &.{}, &.{}, &.{spray(.ember, 3, 0.8, 0.5, 0.6)} },
+    .glowy = .{ &.{}, &.{}, &.{spray(.ember, 3, 0.8, 0.5, 0.6)} },
     // the split half throws steel slivers, the needle and spring shears fleece
     .shears = .{
         &.{spray(.spark, 2, 0.6, 1.2, 1.0)},

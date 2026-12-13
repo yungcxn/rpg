@@ -9,6 +9,8 @@ const palette = @import("palette");
 const Shots = @import("../../Game/fight/Shots.zig");
 const Ring = @import("../../Game/fight/Ring.zig");
 const fire = @import("../../Game/scrolls/fire.zig");
+const art_player = @import("../../art/player.zig");
+const blade_room = @import("blade_room");
 
 const nova_lift = 10;
 const shot_frame_ticks = 4;
@@ -29,6 +31,10 @@ pub fn add_shots(sorted: *Sorted, game: *const Game) void {
         }
         if (shots.kind[i] == .moon) {
             add_crescent(sorted, game, i);
+            continue;
+        }
+        if (shots.kind[i] == .glowy) {
+            add_thrown(sorted, game, i);
             continue;
         }
         const frames = shot_frames.get(shots.kind[i]);
@@ -70,6 +76,38 @@ pub fn add_crescent(sorted: *Sorted, game: *const Game, i: usize) void {
     );
     sorted.add_keyed(sprite, at[1] + up);
 }
+
+// Glowy thrown: a turn of the blade about its middle per `thrown_turn_px` flown, so it spins
+// with its speed, slowly at rest and not at all stuck in a body
+fn add_thrown(sorted: *Sorted, game: *const Game, i: usize) void {
+    const shots = &game.shots;
+    const spec = Shots.specs.get(.glowy);
+    const resting = shots.age[i] >= spec.speeds.len and !shots.homing(i);
+    const until = if (resting and shots.struck[i].count() > 0) spec.speeds.len else shots.age[i];
+    var flown: f32 = 0;
+    for (1..until + 1) |k| flown += Shots.speed_at(spec, @intCast(k)) + thrown_idle_px;
+    const turn = @as(u32, @intFromFloat(flown / thrown_turn_px)) % thrown_turns;
+
+    const facings = [_]engine.Strip.Dir{ .right, .down, .up };
+    const per_facing: u32 = thrown_turns / facings.len;
+    const look = game.blade_gain(.glowy);
+    const sword = art_player.sword;
+    const facing = facings[turn / per_facing];
+    const frame = sword.frame(sword.thrown, null, look, facing, turn % per_facing) orelse return;
+    const room = blade_room.room;
+    const at = shots.pos[i];
+    const box = [2]f32{ @floatFromInt(frame.at[0]), @floatFromInt(frame.at[1]) };
+    const x = at[0] - thrown_middle - @as(f32, @floatFromInt(room.left)) + box[0];
+    const y = at[1] - thrown_middle - @as(f32, @floatFromInt(room.up)) + box[1];
+    const sprite = engine.cell.sprite(@round(x), @round(y), frame.cell, frame.w, frame.h);
+    sorted.add_keyed(sprite, at[1] + spec.up);
+}
+
+const thrown_turns = 12;
+const thrown_turn_px = 3.5;
+const thrown_idle_px = 0.6;
+// the blade's middle in its spec frames (assets/blades/glowy/thrown_<facing>.txt)
+const thrown_middle = 24;
 
 pub fn add_cloud(sorted: *Sorted, game: *const Game, i: usize) void {
     const shots = &game.shots;
@@ -150,6 +188,7 @@ const shot_frames = std.EnumArray(Shots.Kind, []const u32).init(.{
     .wake = &.{},
     .inferno = &art_fx.inferno,
     .fire_ball = &art_fx.fire_ball,
+    .glowy = &.{},
 });
 
 test "effects: a flying shot is drawn on its box, every heading (the crescent sat 8 px over it)" {

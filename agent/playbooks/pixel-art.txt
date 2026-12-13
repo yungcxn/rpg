@@ -42,7 +42,7 @@ facts of this sheet:
   clusters; 152-155 robot verdicts (pigeonhole grab, kite); 156-159 spare. A lane draws new tiles
   only in its band; a full band: stop and say so.
   Cols 104-207 (widened 2026-12-06, the user: combat class bands, 16 rows each, rows from 0):
-  0-15 old three (Hedgecutter, Bridgebreaker, Wren); 16-31 spear; 32-47 daggers; 48-63 maul;
+  0-15 old three (Hedgecutter, Bridgebreaker, Glowy); 16-31 spear; 32-47 daggers; 48-63 maul;
   64-79 chain; 80-143 spare (the blade overlays left it 2026-12-07: never drawn into the sheet,
   the build packs assets/blades specs under it, kb/blade-atlas.txt); 144-159 the leopard
   (src/game/art/forms/leopard.zig; 104-169 rows 144-155 used). Tile coordinates are u8 (255 max per

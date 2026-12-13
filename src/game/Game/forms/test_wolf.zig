@@ -225,7 +225,7 @@ test "the howl breaks a grazer's bar around and costs wolf time; claws rake" {
     _ = test_util.mob_target(&g, 30);
     g.mobs.state[0] = .chase;
     g.player.form = .wolf;
-    g.player.weapon = .wren;
+    g.player.weapon = .glowy;
     g.player.mode = .attack;
     g.player.move = .howl;
     const before = g.vitals.wolf_time;
@@ -237,7 +237,7 @@ test "the howl breaks a grazer's bar around and costs wolf time; claws rake" {
     _ = test_util.mob_target(&c, 22);
     c.mobs.hp[0] = 1000;
     c.player.form = .wolf;
-    c.player.weapon = .wren;
+    c.player.weapon = .glowy;
     c.step(test_util.press(.attack));
     try t.expect(c.sounds.contains(.claw));
     var raked = false;

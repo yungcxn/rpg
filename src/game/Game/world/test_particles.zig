@@ -128,9 +128,9 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
     const twigs = [3][2]@import("../../skilltree/nodes.zig").Id{
         .{ .hedgecutter_rule, .hedgecutter_art },
         .{ .bridgebreaker_rule, .bridgebreaker_art },
-        .{ .wren_rule, .wren_art },
+        .{ .glowy_rule, .glowy_art },
     };
-    const blades = [_]combat.Weapon{ .hedgecutter, .bridgebreaker, .wren };
+    const blades = [_]combat.Weapon{ .hedgecutter, .bridgebreaker, .glowy };
     for (blades, twigs) |w, twig| for (0..3) |level| {
         var g = Game.init_plain();
         g.player.weapon = w;

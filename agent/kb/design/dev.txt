@@ -26,7 +26,7 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   tree alone is ambiguous: skilltree everywhere). The inventory is the player's
   (player/Inventory.zig).
 - names (the user 2026-12-11, q and a, job complexity): one name per thing over src, tests,
-  assets, tools. Weapons: one stem each, the item name (hedgecutter bridgebreaker wren reach
+  assets, tools. Weapons: one stem each, the item name (hedgecutter bridgebreaker glowy reach
   shears boulderhead wellchain moon fallow dreck), no class beside it (weapons share none).
   Enemies are mobs (machines/, robots, creatures go). Clouds (not drift), cards (not perks).
   land/ becomes world/, its map overworld (world/overworld/map.zig). The fix runs folders first,

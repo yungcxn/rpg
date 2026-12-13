@@ -1,4 +1,4 @@
-//! Wren form's strip frames
+//! the cyborg's beam saber kit: its review strips
 
 const std = @import("std");
 const palette = @import("palette");

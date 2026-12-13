@@ -117,7 +117,7 @@ test "bladespec: a stab streaks its extension, holds its angle, stays off the ce
     const deep = [4]Shot.Mark{
         mark(4, 40, 90), mark(7, 48, 90), mark(24, 25, 0), mark(4, 25, -90),
     };
-    for ([_]art.looks.Weapon{ .hedgecutter, .bridgebreaker, .wren }) |weapon| {
+    for ([_]art.looks.Weapon{ .hedgecutter, .bridgebreaker, .glowy }) |weapon| {
         var spec_buf: [512]u8 = undefined;
         var spec: std.Io.Writer = .fixed(&spec_buf);
         try art.blade.print(&spec, try blade_spec(arena, deep, weapon, swing_frames.four));

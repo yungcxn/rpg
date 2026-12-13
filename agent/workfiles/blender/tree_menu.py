@@ -698,7 +698,7 @@ def blade():
                34, 8, "bark", seed=3, flare=0.3, sink=4,
                power=0.8, bumps=((150, 4, 10),), gnarl=0.1)
     node("blade_root", "blade", pts, 46)
-    twigs = [("hedgecutter", 74, 1), ("bridgebreaker", 106, -1), ("wren", 138, 1),
+    twigs = [("hedgecutter", 74, 1), ("bridgebreaker", 106, -1), ("glowy", 138, 1),
              ("reach", 170, -1), ("shears", 204, 1), ("boulderhead", 236, -1), ("chain", 270, 1),
              ("fallow", 316, 1), ("moon", 352, -1), ("dreck", 172, 1)]
     for i, (cls, s0, up) in enumerate(twigs):
@@ -739,7 +739,7 @@ def blade():
             fork_end = P(0.6, -16 * up)
             tube(f"{name}_fork", [P(0.25), P(0.42, -12 * up), fork_end], 4, 2, "bark", seed=73)
             blob(f"{name}_stone", P(0.47, -7 * up, -20), 8, "stone", squash=(1.0, 0.8, 0.85))
-        elif cls == "wren":
+        elif cls == "glowy":
             main = tube(name, [P(tt, 0, -24) for tt in (0, 0.33, 0.66, 1.0)], 4.6, 2.4, "bark",
                         seed=74)
         else:
@@ -780,7 +780,7 @@ def blade():
                 for sg in (1, -1):
                     blob(f"{name}_rivet{k}{sg}", add(add(q, mul(n, 4.3 * sg)), (0, -10, 0)), 1.2,
                          "iron", squash=(1, 1, 1))
-        elif cls == "wren":
+        elif cls == "glowy":
             p, tt = at_s(main, Lm * 0.6)
             for k, (dx_, dz_) in enumerate(((-3.5, -9), (4.5, -7))):
                 c = add(p, (dx_ * 0.6, -7, dz_ * 0.6 - 1))

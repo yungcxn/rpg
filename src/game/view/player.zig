@@ -27,6 +27,7 @@ const blade_room = @import("blade_room");
 const art_props = @import("../art/props.zig");
 const engine = @import("engine");
 const Boulderhead = @import("../Game/weapons/Boulderhead.zig");
+const Glowy = @import("../Game/weapons/Glowy.zig");
 const Wellchain = @import("../Game/weapons/Wellchain.zig");
 const grid = @import("../world/overworld/grid.zig");
 const player_look = @import("../player/look.zig");
@@ -214,7 +215,7 @@ test "a charge come full glints on its blade's tip in every facing, then stops" 
     p.mode = .attack;
     p.move = .charge;
     p.charge_from = .light1;
-    for ([_]combat.Weapon{ .hedgecutter, .bridgebreaker, .wren, .moon, .wellchain }) |w| {
+    for ([_]combat.Weapon{ .hedgecutter, .bridgebreaker, .glowy, .moon, .wellchain }) |w| {
         p.weapon = w;
         for ([_]engine.Strip.Dir{ .right, .left, .down, .up }) |d| {
             p.dir = d;
@@ -383,6 +384,8 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View) flora.Wade {
         const blade_key = feet_key + if (behind) bias.sword_behind else bias.sword_front;
         if (game.player.fighter() == .wellchain and game.player.mode == .attack) {
             add_chain(sorted, game, me, blade_key);
+        } else if (Glowy.thrown(game) != null) {
+            // the blade flies (view/fight/effects.zig add_thrown): the hand is bare
         } else if (Boulderhead.rolling(game)) {
             // shortcut: the mast is not drawn while its millstone rolls on the rope (the look is
             // mast and stone in one), a mast alone look when Boulderhead gets one

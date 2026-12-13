@@ -56,6 +56,7 @@ const Knocks = @import("Game/weapons/Knocks.zig");
 const Wellchain = @import("Game/weapons/Wellchain.zig");
 const world_clouds = @import("Game/world/clouds.zig");
 const Hedge = @import("Game/weapons/Hedge.zig");
+const Glowy = @import("Game/weapons/Glowy.zig");
 const Zaps = @import("Game/scrolls/Zaps.zig");
 const fire = @import("Game/scrolls/fire.zig");
 const Thunder = @import("Game/scrolls/Thunder.zig");
@@ -178,6 +179,7 @@ well: Wellchain = .{},
 reach: Reach = .{},
 shears: weapons_shears.Run = .{},
 boulder: Boulderhead = .{},
+glowy: Glowy = .{},
 knocks: Knocks = .{},
 zaps: Zaps = .{},
 thunder: Thunder = .{},
@@ -441,6 +443,7 @@ fn hands(self: *Game, actions: controls.Actions) Player.Input {
         }
     }
     if (self.carry.held != null) in.press = .none;
+    in.press = Glowy.bare(self, in.press);
     if (self.grip != null) in = .{};
     if (self.carry.hold.lift > 0) in = .{ .x = 0, .y = 0, .wade = in.wade };
     in.tired = self.vitals.stamina <= 0;
@@ -537,7 +540,7 @@ fn step_player(self: *Game, input: Player.Input) Stride {
             k.strike.get(m),
             0,
         );
-        self.edge.started(self.player.fighter(), m, self.tick);
+        self.edge.started(self.player.fighter(), m);
         if (self.player.events.spend > 0) self.spend(self.player.events.spend);
         self.swing = .{};
     }

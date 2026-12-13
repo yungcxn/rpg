@@ -3,7 +3,7 @@
 const std = @import("std");
 const hedgecutter = @import("weapons/hedgecutter.zig");
 const bridgebreaker = @import("weapons/bridgebreaker.zig");
-const wren = @import("weapons/wren.zig");
+const glowy = @import("weapons/glowy.zig");
 const dreck = @import("weapons/dreck.zig");
 const fallow = @import("weapons/fallow.zig");
 const thunder = @import("weapons/thunder.zig");
@@ -27,7 +27,7 @@ const engine = @import("engine");
 pub const Weapon = enum(u8) {
     hedgecutter,
     bridgebreaker,
-    wren,
+    glowy,
     moon,
     fallow,
     dreck,
@@ -134,6 +134,9 @@ pub const Move = enum(u8) {
     back_cut,
     side_cut,
     finisher,
+    // Glowy's: the thrown blade caught plain, or caught into a cut (Game/weapons/Glowy.zig)
+    caught,
+    catch_cut,
     // the cyborg's cannon and punch let go at each charge level (fight/forms/cyborg.zig)
     level1,
     level2,
@@ -169,8 +172,9 @@ pub fn weight(m: Move) Weight {
         .flurry => .graze,
         .light1, .light2, .light3, .light4, .late_light, .roll_attack, .sprint_attack => .light,
         .back_cut, .side_cut, .whirl, .reel, .level, .level1, .level2 => .light,
-        .parry, .charge, .howl, .ram_hop => .light,
+        .parry, .charge, .howl, .ram_hop, .caught => .light,
         .heavy, .heavy2, .late_heavy, .lunge, .rip, .leap, .ram, .level3, .level4 => .heavy,
+        .catch_cut => .heavy,
         .charged, .riposte, .finisher, .level5 => .big,
     };
 }
@@ -190,7 +194,7 @@ pub const Cast = enum(u8) {
 };
 
 // the body a move shows (Player.poses): the blade arcs (the second heavy's wide sweep, the
-// Wren's fencing stab), a parry and a cast holding their wind up, the beast's claws, pounce
+// Glowy's fencing stab), a parry and a cast holding their wind up, the beast's claws, pounce
 // and howl
 pub const Motion = enum(u8) {
     swing,
@@ -257,6 +261,9 @@ pub const Motion = enum(u8) {
     rip_back,
     twist,
     drag,
+    // Glowy's: the blade thrown off the hand, the hand catching it
+    glowy_throw,
+    glowy_catch,
     // the cyborg's own: the cannon's aim and recoil, the overdrive punch's lunge
     shoot,
     punch,
@@ -385,13 +392,10 @@ pub const Class = struct {
     armor: bool = false,
     mob_bonus: u16 = 0,
     casts: bool = false,
-    // the specialties `Edge` runs: mob hp a light chain landed whole adds to the next
-    // landed swing; heavies open a tucked or braced mob in one blow; stamina a landed parry
-    // gives back and px the lunge reaches further soon after it
+    // the specialties: mob hp a light chain landed whole adds to the next landed swing
+    // (`Edge`); heavies open a tucked or braced mob in one blow
     hone: u16 = 0,
     guard_break: bool = false,
-    parry_refund: f32 = 0,
-    parry_reach: f32 = 0,
     // the attack key charges while held in any mode, its release goes off at the level the
     // hold reached (`Move.level1` on; the cyborg's cannon and punch)
     released: bool = false,
@@ -470,13 +474,7 @@ pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
         .{ .lights = 2, .armor = true, .guard_break = true, .bag = true, .roll = heavy_roll },
         bridgebreaker.moves,
     )),
-    .wren = heavy_charges(class(.{
-        .bag = true,
-        .lights = 4,
-        .mob_bonus = 10,
-        .parry_refund = 15,
-        .parry_reach = 8,
-    }, wren.moves)),
+    .glowy = heavy_charges(class(.{ .bag = true, .lights = 4 }, glowy.moves)),
     .moon = heavy_charges(
         moon_heavies(slower(class(
             .{ .lights = 2, .bag = true, .roll = heavy_roll },
@@ -500,24 +498,25 @@ pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
     .wellchain = class(wellchain.class, wellchain.moves),
 });
 
-// class identity: Wren quickest and lightest, Bridgebreaker slowest, hardest, widest and the
+// class identity: Glowy quickest and lightest, Bridgebreaker slowest, hardest, widest and the
 // only armored blade
 comptime {
     for ([_]Move{ .light1, .heavy, .heavy2, .charged, .roll_attack, .sprint_attack }) |m| {
-        const s = spec(.wren, m);
+        const s = spec(.glowy, m);
         const r = spec(.hedgecutter, m);
         const g = spec(.bridgebreaker, m);
         const quick = s.total() < r.total() and r.total() < g.total() and
             s.recover <= r.recover and r.recover < g.recover;
         const hard = s.damage <= r.damage and r.damage < g.damage and
             s.poise <= r.poise and r.poise < g.poise;
-        if (!quick or !hard) @compileError(@tagName(m) ++ ": Wren, sword, Bridgebreaker unordered");
+        const order = ": Glowy, sword, Bridgebreaker unordered";
+        if (!quick or !hard) @compileError(@tagName(m) ++ order);
     }
     const r = spec(.hedgecutter, .light1);
     const g = spec(.bridgebreaker, .light1);
-    const s = spec(.wren, .light1);
+    const s = spec(.glowy, .light1);
     if (!(g.reach > r.reach and s.stamina < r.stamina and g.armor and !r.armor and !s.armor))
-        @compileError("light1: Bridgebreaker wide and armored, Wren cheap");
+        @compileError("light1: Bridgebreaker wide and armored, Glowy cheap");
     if (spec(.bridgebreaker, .parry).armor) @compileError("Bridgebreaker's parry is armored");
 }
 
@@ -750,12 +749,12 @@ test "heavier moves wind up and recover longer, hit harder and chip more poise" 
     }
 }
 
-test "light chains per class: Wren 4, sword 3, Bridgebreaker 2, the last one starts over" {
+test "light chains per class: Glowy 4, sword 3, Bridgebreaker 2, the last one starts over" {
     const t = std.testing;
     const want = std.enums.EnumArray(Weapon, u8).init(.{
         .hedgecutter = 3,
         .bridgebreaker = 2,
-        .wren = 4,
+        .glowy = 4,
         .moon = 2,
         .fallow = 3,
         .dreck = 4,
@@ -834,7 +833,7 @@ test "the claws: quick, the spell key howls, more stamina for less, a pounce" {
 
 test "a class takes the hedgecutter.moves where its deltas are silent" {
     const a = hedgecutter.moves.get(.light1);
-    const s = spec(.wren, .light1);
+    const s = spec(.glowy, .light1);
     try std.testing.expectEqual(a.sweep, s.sweep);
     try std.testing.expectEqual(a.poise, s.poise);
     try std.testing.expectEqual(a.motion, s.motion);
@@ -878,9 +877,9 @@ test "the right hand cycles its filled slots, round to the first; a class not he
     try t.expectEqual(Weapon.moon, start.next(.hedgecutter));
     try t.expectEqual(Weapon.hedgecutter, start.next(.moon));
     try t.expectEqual(Weapon.hedgecutter, start.next(.thunder));
-    const gap: Cycle = .{ .slots = .{ null, .fire, .wren } };
-    try t.expectEqual(Weapon.wren, gap.next(.fire));
-    try t.expectEqual(Weapon.fire, gap.next(.wren));
+    const gap: Cycle = .{ .slots = .{ null, .fire, .glowy } };
+    try t.expectEqual(Weapon.glowy, gap.next(.fire));
+    try t.expectEqual(Weapon.fire, gap.next(.glowy));
     try t.expectEqual(Weapon.fire, gap.next(.dreck));
     try t.expectEqual(@as(usize, 2), gap.filled());
     const lone: Cycle = .{ .slots = .{ null, null, .moon } };

@@ -337,7 +337,7 @@ test "the cell's room only adds px: cropped to the frame, every frame draws as w
         \\size 48 48
         \\frame hand 30 31 ang -45 smear 30 31 14 -140 -45 5
         \\frame hand 23 18 ang 87 len 14 style bridgebreaker streak
-        \\frame hand 29 26 ang -86 style wren smear 29 26 18 -108 -64 3
+        \\frame hand 29 26 ang -86 style glowy smear 29 26 18 -108 -64 3
         \\frame rake 23.4 20.4 25.0 3 35 4 5 2 iWWi glint 38.2 30.9
     ;
     const plain = try blades(arena, spec, .{}, 0);
@@ -388,7 +388,7 @@ test "blade spec: print writes what parse reads back" {
         \\size 48 48
         \\frame
         \\frame rake 7.2 5.5 31 25 47 4 5 2 iWWi glint 23.7 23 hand 20 29 ang 85 len 3
-        \\frame rake 7.2 5.5 31 25 47 3 5 2 ii 0.5 hand 23 33 ang 90 style wren streak
+        \\frame rake 7.2 5.5 31 25 47 3 5 2 ii 0.5 hand 23 33 ang 90 style glowy streak
         \\frame hand 1 2 ang 3 smear 20 29 21 85 160 3 from 40 edge -1 fist 4 5 fist 6 7
         \\
     ;

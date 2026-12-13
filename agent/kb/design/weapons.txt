@@ -5,23 +5,28 @@ design weapons: the user's decisions on each weapon, its looks, levels, moves an
   the machines; cuts tall plants and brambles in one sweep; a finished 3 hit chain hones it: +1
   damage on the next hit until the player is hit). Bridgebreaker (the great sword: a girder of the
   collapsed old world bridge hammered to an edge; its heavy breaks guards, the crab's tuck and the
-  banger's brace open in one blow). Errand (the saber, Wren until 2026-12-13: a courier's saber of
-  the old post road, so light it flew ahead of the rider; its specialty the thrown saber, below).
+  banger's brace open in one blow). Glowy (the light blade, Wren, then Errand, until 2026-12-13: the
+  user, names come from the look like the others, and saber is the cyborg's; a courier's blade of
+  the old post road, a groove of light down it, a hooded lamp its guard; its specialty the
+  boomerang throw, below).
   Shepherd's Reach (the spear: a herder's crook re-forged with a blade; its sweep pushes enemies
   apart, breaking herds). Shears (the twin daggers: a sheep shear split in two, ground to points;
   hits from behind cut twice as deep). Boulderhead (the maul: a field stone bound to a ship's
   mast; huge knockback, an enemy hurled into a wall or rock takes a wall slam hit). Well Chain
   (the chain: the village well's chain with its bucket hook; pulls small machines and pickups to
   the player).
-- Errand (the user 2026-12-13, page saber-concepts, picked b over Postmark and Return To
-  Sender): the charged heavy throws the saber, it spins out and back through what it meets and
-  drops into the hand; its lamp light flies with it (it scouts the dark). The user: "i want that
-  nice skilled and i want the throw be much heavier and not so far, use a better acceleration
-  curve there much nicer". Replaces the flat machine bonus, the parry refund and the parry lunge.
-  Q and a (2026-12-13): the skill is the catch cut and homing (a light pressed as it reaches the
-  hand: an instant slash and the stamina back; it homes to where the player walks or rolls);
-  3.5 tiles (56 px); walk and roll while it is out, light recalls; it stops at the first mob it
-  meets (one heavy hit) and flies back. Numbers and the rest: plans/combat.txt Errand.
+- the boomerang throw (Glowy's; the user 2026-12-13, page saber-concepts, picked b over Postmark and
+  Return To Sender): the charged heavy throws the blade, it spins out and back through what it meets
+  and drops into the hand; its lamp light flies with it (it scouts the dark). The user: "i want that
+  nice skilled and i want the throw be much heavier and not so far, use a better acceleration curve
+  there much nicer". Replaces the flat machine bonus, the parry refund and the parry lunge. Q and a
+  (2026-12-13): the skill is the catch cut and homing (a light pressed as it reaches the hand: an
+  instant slash and the stamina back; it homes to where the player walks or rolls); 3.5 tiles (56
+  px); walk and roll while it is out, light recalls; it stops at the first mob it meets (one heavy
+  hit) and flies back. Q and a (2026-12-13, build): the way back strikes every mob it passes, each
+  once; the flight is a Shots kind (one projectile system, the user's pick over an own file). Levels
+  (q and a 2026-12-13): 2 the stick steers the thrown saber, out and home; 3 every mob it strikes
+  takes a burn stack. Numbers and the rest: plans/combat.txt Glowy.
 - combat art (the user 2026-12-06, q and a): the sheet widens to 208 cols for the class bands;
   a motion's body frame count is flexible per strip (4 or 5, its phase map in the table).
 - weapons (the user 2026-12-07, q and a, page weapon-look): blades show only while swinging, no
@@ -30,13 +35,13 @@ design weapons: the user's decisions on each weapon, its looks, levels, moves an
   2 with the class twig's rule node, 3 with its second node; each level also +1 damage. Mockups
   on the weapon-look page (options a b c per blade, built). Hedgecutter: a billhook, b wire
   slasher, c saw back. Bridgebreaker: a girder 2 px narrower (1 each side), b truss 1 px narrower,
-  c painted span with its hit particles stronger still. Wren grows in fire: 1 the lamp (b) in the
+  c painted span with its hit particles stronger still. Glowy grows in fire: 1 the lamp (b) in the
   swift's (a) colors, 2 the lamp as drawn, 3 the swift redrawn far redder and fierier than the
   lamp; smears: 1 the lamp's recolored to level 1, 2 the lamp's, 3 the swift's recolored to fire.
-  Wren round 2026-12-08 (the user: "nice"): glow blades shaded by a darker rim on the side away
+  Glowy round 2026-12-08 (the user: "nice"): glow blades shaded by a darker rim on the side away
   from the light, a white hot root fading to the tint, an edge glint sliding per frame, a tip
   sparkle on contact; the fire swift's tongues rise up the screen (fire rises), its smear a
-  sickle wing of fire with teeth licking back (tools/art/blade/wren.zig).
+  sickle wing of fire with teeth licking back (tools/art/blade/glowy.zig).
   The four new classes too (the user 2026-12-07, page weapon-look-4), levels a b c as drawn
   (tools/art/blade/<weapon>.zig): Shepherd's Reach crook, bell crook, reach; Shears split, needle,
   spring shear; Boulderhead field stone, hooped stone, millstone; Well Chain bucket hook,
@@ -61,20 +66,19 @@ design weapons: the user's decisions on each weapon, its looks, levels, moves an
   class's light chain within 15% of the sword's damage per second; stamina per hp rises with the
   ground a hit covers (reach x sweep). The hp scale is x10 with a level +10% a hit
   (kb/design/combat.txt numbers; it replaced x4 and +1, as integer damages 1 to 3 had no room
-  to balance 7 classes and +1 a hit gave 40 to 80% a level, most to the fast ones). Wren's machine
-  bonus only on its finisher and lunge (on every hit it dealt 2.5x the others: nearly every foe
-  is a machine).
+  to balance 7 classes and +1 a hit gave 40 to 80% a level, most to the fast ones). Glowy has
+  no machine bonus (2026-12-13: the throw replaced it; on every hit it dealt 2.5x the others).
 - weapon sounds (the user 2026-12-07): "really nice and fitting and satisfying sounds" for the
   weapon levels: each class and level its own swing and hit, told from its look (the billhook's
-  hook tear, the girder's rivet clang, Wren's fire, the millstone's grind, the magnet's hum).
+  hook tear, the girder's rivet clang, Glowy's fire, the millstone's grind, the magnet's hum).
 - class perks (the user 2026-12-09, q and a; the first options were "not creative enough", "way
   crazier"): each class's level 3 node (its _art node: the level 3 look, +1 damage) adds one
   perk that deepens the class's own specialty, no new move. Hedgecutter Hedge wall: a honed
   finisher throws up a 3 tile line of cut brambles along its swing for 5 s, machines cannot
   pass and walking in snags them for thorn damage. Bridgebreaker Long collapse: a guard its
   heavy breaks stays open twice as long (Rock cracker, the tier 1 rock gate, leaves the node).
-  Wren Fire swift: the lunge after a parry sets the target burning, 1 stack of the fire
-  scroll's burn. Shepherd's Reach: the annoying status (the user's idea and word, 2026-12-10:
+  Glowy's level 3 (its path burns, the Fire swift's heir): saber-tree. Shepherd's Reach: the
+  annoying status (the user's idea and word, 2026-12-10:
   "its not annoyed stack, its annoying as it annoys others and draws their attention"): at most
   3 stacks; every awake machine within 32 / 48 / 64 px (by stacks) of an annoying one turns its
   lamps on it and attacks it instead of the player, each with its own melee attack; a landed

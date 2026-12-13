@@ -19,10 +19,10 @@
   "jobs": [
     {
       "id": "saber-redo",
-      "title": "saber redo: Errand, the thrown saber (was Wren)",
+      "title": "light blade redo: Glowy and its boomerang throw (was Wren)",
       "topic": "combat-fix",
       "state": "ready",
-      "at": "2026-12-13 22:40",
+      "at": "2026-12-13 20:16",
       "after": [],
       "notes": [
         "the user 2026-12-13: specialties not done, a better name; \"get really creative\"",
@@ -43,30 +43,37 @@
           "title": "concept page: three creative directions with names, moves, specialties",
           "state": "done",
           "notes": [
-            "a Postmark (stamp, deliver), b Errand (thrown saber, lamp scouts), c Return To Sender",
+            "a Postmark (stamp), b Errand (thrown blade, lamp scouts; now Glowy), c Return To Sender",
             "page redone as in game mockups (the user: never text only pages)"
           ]
         },
         {
           "id": "saber-build",
-          "title": "build Errand: the throw (heavy, short, eased), catch, skill, rename wren",
-          "state": "ready",
+          "title": "build the boomerang throw (heavy, short, eased), catch, skill, rename wren",
+          "state": "done",
           "notes": [
-            "plan: agent/plans/combat.txt Errand; decisions kb/design/weapons.txt",
-            "audit: mob_bonus on every hit, wren.zig:5 stale numbers, Wren chain no code"
+            "plan: agent/plans/combat.txt Glowy; decisions kb/design/weapons.txt",
+            "way back hits every mob once; a Shots kind (the user 2026-12-13)",
+            "steps: specialties out, rename, Shots kind, throw, recall, catch cut, tests"
+          ]
+        },
+        {
+          "id": "saber-tree",
+          "title": "levels: 2 the stick steers the throw, 3 its strikes burn; tree words; kb",
+          "state": "done",
+          "notes": [
+            "the user 2026-12-13: steer, then burn (kb/design/weapons.txt Glowy)",
+            "en.zig words already promise both: build before saber-look's page"
           ]
         },
         {
           "id": "saber-look",
           "title": "art and sound of the pick: blade levels, smears, hits; review page",
           "state": "ready",
-          "notes": []
-        },
-        {
-          "id": "saber-tree",
-          "title": "tree nodes and words for the pick; kb",
-          "state": "ready",
-          "notes": []
+          "notes": [
+            "throw and catch poses borrow the thrust, sounds are placeholders (debt)",
+            "spin: 12 turns from assets/blades/glowy/thrown_*.txt, a turn per 3.5 px flown"
+          ]
         }
       ]
     },
@@ -213,7 +220,7 @@
           "title": "level 2 rule words of 7 classes have no code (hone +2, Bridge slam...)",
           "state": "idea",
           "notes": [
-            "only Moon, Fallow, Dreck read blade_gain; words.zig promises hone +2, bridge slam, wren",
+            "only Moon, Fallow, Dreck read blade_gain; words.zig promises hone +2, bridge slam,",
             "chain, shepherd's pin, shears behind, boulder shove, long chain: none read in play",
             "seen planning perk-hedge-wall; ask which stay as words before building"
           ]
@@ -1655,7 +1662,7 @@
           "notes": [
             "rules kb/design/weapons.txt 2026-12-09: chain dps within 15% of the sword, st/hp by area",
             "ratchet balance.zig: off_band saber dreck daggers (snips count twice), off_reach 4",
-            "Wren's bonus to its finisher and lunge; placeholders get targets in their entries"
+            "Glowy: no machine bonus since 2026-12-13 (the throw); placeholders get targets"
           ]
         },
         {

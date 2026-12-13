@@ -9,7 +9,7 @@ const Pen = @import("Pen.zig");
 const files = struct {
     const hedgecutter = @import("hedgecutter.zig");
     const bridgebreaker = @import("bridgebreaker.zig");
-    const wren = @import("wren.zig");
+    const glowy = @import("glowy.zig");
     const moon = @import("moon.zig");
     const fallow = @import("fallow.zig");
     const dreck = @import("dreck.zig");
@@ -22,7 +22,7 @@ const files = struct {
 pub const Weapon = enum {
     hedgecutter,
     bridgebreaker,
-    wren,
+    glowy,
     moon,
     fallow,
     dreck,
@@ -42,7 +42,7 @@ const long_arcs: Arcs = .{ .len = 14, .smear_radius = 18, .thick = 6 };
 pub const arcs = std.enums.EnumArray(Weapon, Arcs).init(.{
     .hedgecutter = sword_arcs,
     .bridgebreaker = long_arcs,
-    .wren = sword_arcs,
+    .glowy = sword_arcs,
     .moon = long_arcs,
     .fallow = long_arcs,
     .dreck = sword_arcs,
@@ -138,7 +138,7 @@ test "a thrust band lies along the blade and runs past the point" {
     var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const l = look(.wren, 2);
+    const l = look(.glowy, 2);
     const grid = try Grid.init(arena, 48, 16);
     try paint.thrust(arena, grid, l, .{ .hand = .{ 4, 8 }, .deg = 0 });
     var right: usize = 0;

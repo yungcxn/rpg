@@ -116,22 +116,21 @@ test "the lit fire circle goes out for free, even with an empty bar" {
     try t.expect(!g.fire_circle.on);
 }
 
-test "a blade hit gives no mana, hit stop holds the refill; Wren takes more from mobs" {
+test "a blade hit gives no mana, hit stop holds the refill" {
     const t = std.testing;
     var g = Game.init_plain();
     var idle = Game.init_plain();
     _ = test_util.mob_target(&g, 26);
     g.vitals.mana = 0;
     idle.vitals.mana = 0;
-    g.player.weapon = .wren;
+    g.player.weapon = .glowy;
     g.step(test_util.press(.attack));
     idle.step(.empty);
     for (0..30) |_| {
         g.step(.empty);
         idle.step(.empty);
     }
-    const dealt = combat.spec(.wren, .light1).damage + combat.classes.get(.wren).mob_bonus;
-    try t.expectEqual(test_util.grazer.hp - dealt, g.mobs.hp[0]);
+    try t.expectEqual(test_util.grazer.hp - combat.spec(.glowy, .light1).damage, g.mobs.hp[0]);
     try t.expect(g.vitals.mana > 0 and g.vitals.mana < idle.vitals.mana);
 }
 
@@ -152,17 +151,16 @@ test "a blade level deals a tenth more and shows its next look, on its own class
     var g = Game.init_plain();
     _ = test_util.mob_target(&g, 26);
     g.skilltree.owned.insert(.blade_root);
-    g.skilltree.owned.insert(.wren_rule);
-    g.skilltree.owned.insert(.wren_art);
-    g.player.weapon = .wren;
+    g.skilltree.owned.insert(.glowy_rule);
+    g.skilltree.owned.insert(.glowy_art);
+    g.player.weapon = .glowy;
     try t.expectEqual(@as(art_player.sword.BladeLook, 2), g.blade_look());
     g.player.weapon = .hedgecutter;
     try t.expectEqual(@as(art_player.sword.BladeLook, 0), g.blade_look());
-    g.player.weapon = .wren;
+    g.player.weapon = .glowy;
     g.step(test_util.press(.attack));
     for (0..30) |_| g.step(.empty);
-    const leveled = combat.leveled(combat.spec(.wren, .light1).damage, 2);
-    const dealt = leveled + combat.classes.get(.wren).mob_bonus;
+    const dealt = combat.leveled(combat.spec(.glowy, .light1).damage, 2);
     try t.expectEqual(test_util.grazer.hp - dealt, g.mobs.hp[0]);
 }
 

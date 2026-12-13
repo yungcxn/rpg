@@ -15,7 +15,7 @@ design combat: the user's decisions on combat systems, statuses, magic and shots
   stamina above 0 starts a move; a charge let go on an empty bar comes out as the light.
 - every weapon unique: a creative name, a small story, own specialties, never generic;
   the user picks names and stories (no polytheistic content). Named 2026-12-04: Hedgecutter
-  (rusty sword), Bridgebreaker (great sword), Wren (saber), Shepherd's Reach (spear),
+  (rusty sword), Bridgebreaker (great sword), Glowy (saber), Shepherd's Reach (spear),
   Shears (twin daggers), Boulderhead (maul), Well Chain (chain); stories and specialties in
   plans/combat.txt.
 - combos: branch table per class (delayed press, direction, heavy at a step; finishers need
@@ -157,7 +157,7 @@ statuses (the user 2026-12-07, q and a; none built yet):
   roll (2026-12-13, q and a, per plans): a roll out of a run, or 20 ticks after one (the pad lets
   go of the run to tap), 1.3x as long, 1.4x as fast, 10 more stamina, i frames still 3 to 20;
   the human only (the forms keep their dash). Sprint is on Shift, Ctrl is free (the user
-  2026-12-13). Wren's
+  2026-12-13). Glowy's
   lunge on heavy plus forward like the sword's. A blade charge at charge_full: a glint on the
   blade and a small sound, nothing more. Built and accepted 2026-12-13: a white star twinkles
   on the tip (0.2 s), a ting a fifth up rung on (the shing lost). The thunder's held heavy
@@ -189,7 +189,7 @@ statuses (the user 2026-12-07, q and a; none built yet):
   class, a whiff still recovers in full; one better shared parry sound for every class (a page
   with options), not one per class.
 - weapon key map (2026-12-13, the user, page and q and a): no implemented attack is lost, only
-  reshuffled. Hedgecutter, Bridgebreaker, Wren, Moon, Fallow, Shears and Boulderhead charge on
+  reshuffled. Hedgecutter, Bridgebreaker, Glowy, Moon, Fallow, Shears and Boulderhead charge on
   the held heavy key (let go early: the heavy); a held light only swings. Dreck's flurry
   starts from any held light. Reach (hold L run, hold H rake), Well Chain (hold L on the 1st or
   2nd light: slam; on the 3rd: whirl) and the scrolls stay as they were. Scroll levels are

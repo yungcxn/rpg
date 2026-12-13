@@ -10,6 +10,7 @@ const hits = @import("fight/hits.zig");
 const systems = .{
     @import("weapons/shears.zig"),
     @import("weapons/Wellchain.zig"),
+    @import("weapons/Glowy.zig"),
     @import("weapons/Boulderhead.zig"),
     @import("weapons/Reach.zig"),
     @import("weapons/moon.zig"),

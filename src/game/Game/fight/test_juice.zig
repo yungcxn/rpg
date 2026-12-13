@@ -75,7 +75,7 @@ test "juice: each weapon swings and hits mobs with its own sound" {
     const want = [_][3]recipes.Id{
         .{ .swing, .clank, .clank },
         .{ .swing_bridgebreaker, .clank_heavy, .clank_heavy },
-        .{ .swing_wren, .sizzle_hit, .sizzle_hit },
+        .{ .swing_glowy, .sizzle_hit, .sizzle_hit },
         .{ .moon_swing, .moon_hit, .moon_hit },
         .{ .fallow_reap, .fallow_hit, .fallow_hit },
         .{ .dreck_shiv, .dreck_hit, .dreck_hit },
@@ -113,9 +113,9 @@ test "juice: the old blades' branch moves start with their own swings" {
         .{ .w = .hedgecutter, .stick = .up, .want = .swing_flick },
         .{ .w = .hedgecutter, .stick = .right, .want = .swing_whirl },
         .{ .w = .hedgecutter, .late = 4, .want = .swing_late },
-        .{ .w = .wren, .stick = .up, .want = .wren_flick },
-        .{ .w = .wren, .stick = .left, .want = .wren_whirl },
-        .{ .w = .wren, .late = 4, .want = .wren_late },
+        .{ .w = .glowy, .stick = .up, .want = .glowy_flick },
+        .{ .w = .glowy, .stick = .left, .want = .glowy_whirl },
+        .{ .w = .glowy, .late = 4, .want = .glowy_late },
         .{ .w = .bridgebreaker, .key = .heavy, .stick = .down, .want = .lunge_bridgebreaker },
         .{ .w = .moon, .key = .heavy, .stick = .down, .want = .moon_lunge },
     };

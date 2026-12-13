@@ -30,7 +30,7 @@ len: u8 = 0,
 pub const Thing = union(enum) { item: items.Id, weapon: combat.Weapon };
 
 const start_arms: combat.Arms = .initMany(&.{
-    .hedgecutter, .bridgebreaker, .wren, .moon, .fallow, .dreck,
+    .hedgecutter, .bridgebreaker, .glowy, .moon, .fallow, .dreck,
 });
 
 // every thing the grid may keep: the items, then the right hand's classes

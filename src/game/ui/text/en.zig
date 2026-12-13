@@ -61,7 +61,7 @@ pub const strings: Strings = .{
         .left_hand = "Left hand",
         .right_hand = "Right hand",
         .blades = .{
-            "Sword", "Greatsword",       "Saber",  "Moon sword",  "Fallow",
+            "Sword", "Greatsword",       "Glowy",  "Moon sword",  "Fallow",
             "Dreck", "Shepherd's Reach", "Shears", "Boulderhead", "Well Chain",
         },
         .left_slot = "Left hand, slot {d}",
@@ -214,13 +214,13 @@ pub const strings: Strings = .{
             .name = "Long collapse",
             .about = "Painted span, +1 damage. Guard breaks last 2x.",
         },
-        .wren_rule = .{
-            .name = "Wren chain",
-            .about = "Lamp, +1 damage. A parried lunge chains a second.",
+        .glowy_rule = .{
+            .name = "Steered flight",
+            .about = "Lamp, +1 damage. The stick steers the throw.",
         },
-        .wren_art = .{
-            .name = "Fire swift",
-            .about = "Fire swift, +1 damage. A parried lunge burns.",
+        .glowy_art = .{
+            .name = "Burning path",
+            .about = "Fire, +1 damage. The throw sets mobs burning.",
         },
         .reach_rule = .{
             .name = "Long rake",

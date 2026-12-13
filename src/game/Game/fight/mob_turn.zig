@@ -140,7 +140,6 @@ fn lunge(self: *Game, i: usize, aim: Annoy.Aim) void {
     if (self.player.parrying() and self.mobs.strike(i).parry) {
         const m = self.mobs.middle(i);
         self.mobs.parried(i, self.player.feet_middle());
-        hits.parried(self);
         Worn.parried(self, i);
         self.player.set_mode(.idle);
         const dy = self.mobs.row(i).feet_dy;

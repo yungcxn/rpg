@@ -1,4 +1,4 @@
-//! the lights of the frame: lantern, lamps, windows, Wren's lamp, flares, shots, cable, eyes, glows
+//! the frame's lights: lantern, lamps, windows, Glowy's lamp, flares, shots, cable, eyes, glows
 
 const std = @import("std");
 const scene = @import("../scene.zig");
@@ -21,6 +21,7 @@ const Uses = @import("../../Game/world/Uses.zig");
 const art_ground = @import("../../art/ground.zig");
 const engine = @import("engine");
 const Shots = @import("../../Game/fight/Shots.zig");
+const Glowy = @import("../../Game/weapons/Glowy.zig");
 const overworld_types = @import("../../world/overworld/types.zig");
 const player_look = @import("../../player/look.zig");
 
@@ -32,9 +33,11 @@ const shot_lights = std.EnumArray(Shots.Kind, ShotLight).init(.{
     .wake = .{ .radius = 0, .color = 0 },
     .inferno = .{ .radius = 30, .color = 0xffa040 },
     .fire_ball = .{ .radius = 16, .color = 0xff9038 },
+    // its lamp flies with it (the lamp's light, below)
+    .glowy = .{ .radius = 0, .color = 0 },
 });
 
-const wren_light_radius = 44;
+const glowy_light_radius = 44;
 // a fire nova's or the inferno's ring lights the ground warm for its first ticks
 const fire_flash_ticks = 6;
 const fire_light_radius = 48;
@@ -43,7 +46,7 @@ const circle_light_radius = 40;
 // a thunder strike lights the ground white blue for its flash
 const strike_light_radius = 72;
 const strike_color = 0xd8f0ff;
-const wren_color = 0xb0f0ff;
+const glowy_color = 0xb0f0ff;
 
 const arc_flash_ticks = 4;
 const arc_light_radius = 26;
@@ -159,12 +162,19 @@ pub fn lights(
     if (vampire_change.light(game, me)) |light| lit.add(light);
     if (leopard.light(game, me)) |light| lit.add(light);
 
-    if (game.player.weapon == .wren) {
+    const flying = Glowy.thrown(game);
+    if (game.player.weapon == .glowy or flying != null) {
+        // the lamp flies with the thrown blade, lighting the ground under it (it scouts the dark)
+        const held = [2]f32{ me.x + engine.layout.tile_px / 2, engine.cull.bottom(me) - foot_row };
+        const at = if (flying) |i| [2]f32{
+            game.shots.pos[i][0],
+            game.shots.pos[i][1] + Shots.specs.get(.glowy).up,
+        } else held;
         lit.add(.{
-            .x = me.x + engine.layout.tile_px / 2,
-            .y = engine.cull.bottom(me) - foot_row,
-            .radius = wren_light_radius,
-            .color = lighting.by_night(wren_color, game.hour()),
+            .x = at[0],
+            .y = at[1],
+            .radius = glowy_light_radius,
+            .color = lighting.by_night(glowy_color, game.hour()),
             .height = engine.layout.tile_px,
         });
     }
@@ -318,19 +328,19 @@ test "lights: the cable's crackle flashes its end, shrinking, then goes out" {
     try std.testing.expectEqual(null, arc_flash(t + arc_flash_ticks + 1));
 }
 
-test "lights: Wren's lamp glows from the player at night, every shot in flight" {
+test "lights: Glowy's lamp glows from the player at night, every shot in flight" {
     var g = Game.init();
     g.day_tick = 21 * lighting.ticks_per_hour;
     var buf: [engine.layout.max_lights]engine.layout.Light = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = overworld.camera(scene.focus(&g, .{}), view);
     const without = lights(&buf, &g, .{}, cam, view).len;
-    g.player.weapon = .wren;
+    g.player.weapon = .glowy;
     g.shots.spawn(.fire_ball, .player, .{ 100, 100 }, .{ 1, 0 }, 10);
     const ls = lights(&buf, &g, .{}, cam, view);
     try std.testing.expectEqual(without + 2, ls.len);
     var lamp = false;
-    for (ls) |l| lamp = lamp or (l.radius == wren_light_radius and l.color != 0);
+    for (ls) |l| lamp = lamp or (l.radius == glowy_light_radius and l.color != 0);
     try std.testing.expect(lamp);
 }
 

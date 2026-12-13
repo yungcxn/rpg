@@ -1,0 +1,7 @@
+# Glowy thrown (Shots glowy): twelve turns 30 deg apart over the three facings, the blade's
+# middle held at 24,24 so it spins about its middle (the view picks the turn by distance flown)
+size 48 48
+frame hand 28 17 ang 120 style glowy
+frame hand 31 20 ang 150 style glowy
+frame hand 32 24 ang 180 style glowy
+frame hand 31 28 ang -150 style glowy

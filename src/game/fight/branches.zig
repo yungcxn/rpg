@@ -73,8 +73,8 @@ fn rows(w: combat.Weapon) []const Row {
             .{ .from = .last_light, .press = .heavy, .hit = true, .to = .finisher },
             .{ .from = .heavies, .press = .heavy, .at = 6, .to = .late_heavy },
         },
-        // Wren: quick stick tricks on the lights, a late cut, the lunge as the sword's
-        .wren => &.{
+        // Glowy: quick stick tricks on the lights, a late cut, the lunge as the sword's
+        .glowy => &.{
             .{ .from = .lights, .press = .light, .want = .back, .to = .back_cut },
             .{ .from = .lights, .press = .light, .want = .side, .to = .side_cut, .turn = true },
             .{ .from = .lights, .press = .heavy, .want = .forward, .to = .lunge },
@@ -225,14 +225,14 @@ test "a finisher needs a landed blow" {
     );
 }
 
-test "the claws have no rows, Wren's forward light keeps the chain, forward heavy lunges" {
+test "the claws have no rows, Glowy's forward light keeps the chain, forward heavy lunges" {
     const t = std.testing;
     for (std.enums.values(combat.Move)) |m| try t.expectEqual(@as(usize, 0), of(.claws, m).len);
 
-    const at = combat.spec(.wren, .light1).chain_from;
-    try t.expectEqual(@as(?Branch, null), pick(.wren, .light1, .light, .forward, at, false));
-    for (combat.lights[0..combat.classes.getPtrConst(.wren).lights]) |m| try t.expectEqual(
+    const at = combat.spec(.glowy, .light1).chain_from;
+    try t.expectEqual(@as(?Branch, null), pick(.glowy, .light1, .light, .forward, at, false));
+    for (combat.lights[0..combat.classes.getPtrConst(.glowy).lights]) |m| try t.expectEqual(
         combat.Move.lunge,
-        pick(.wren, m, .heavy, .forward, combat.spec(.wren, m).chain_from, false).?.to,
+        pick(.glowy, m, .heavy, .forward, combat.spec(.glowy, m).chain_from, false).?.to,
     );
 }

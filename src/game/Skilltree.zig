@@ -201,14 +201,14 @@ test "levels read the highest owned node over the base" {
     try t.expectEqual(Buy.bought, skilltree.buy(.cannon_3));
     try t.expectEqual(@as(u3, 3), skilltree.level(.cannon));
     try t.expectEqual(@as(u3, 0), skilltree.level(.claws));
-    try t.expect(!skilltree.has_class_rule(.wren));
-    try t.expectEqual(@as(u2, 1), skilltree.blade_level(.wren));
+    try t.expect(!skilltree.has_class_rule(.glowy));
+    try t.expectEqual(@as(u2, 1), skilltree.blade_level(.glowy));
     _ = skilltree.buy(.blade_root);
-    _ = skilltree.buy(.wren_rule);
-    try t.expect(skilltree.has_class_rule(.wren) and !skilltree.has_class_art(.wren));
-    try t.expectEqual(@as(u2, 2), skilltree.blade_level(.wren));
-    try t.expectEqual(Buy.bought, skilltree.buy(.wren_art));
-    try t.expectEqual(@as(u2, 3), skilltree.blade_level(.wren));
+    _ = skilltree.buy(.glowy_rule);
+    try t.expect(skilltree.has_class_rule(.glowy) and !skilltree.has_class_art(.glowy));
+    try t.expectEqual(@as(u2, 2), skilltree.blade_level(.glowy));
+    try t.expectEqual(Buy.bought, skilltree.buy(.glowy_art));
+    try t.expectEqual(@as(u2, 3), skilltree.blade_level(.glowy));
     try t.expectEqual(@as(u2, 1), skilltree.blade_level(.hedgecutter));
 }
 

@@ -69,10 +69,10 @@ pub const picks = .{
         .twist = .dreck_twist,
         .drag = .dreck_drag,
     } },
-    .wren = Pick{ .swing = .swing_wren, .hit = .sizzle_hit, .motions = .{
-        .back_cut = .wren_flick,
-        .turn = .wren_whirl,
-        .held = .wren_late,
+    .glowy = Pick{ .swing = .swing_glowy, .hit = .sizzle_hit, .motions = .{
+        .back_cut = .glowy_flick,
+        .turn = .glowy_whirl,
+        .held = .glowy_late,
     } },
     .thunder = Pick{ .swing = .claw, .hit = .rake },
     .fire = Pick{ .swing = .claw, .hit = .rake },
@@ -177,7 +177,7 @@ pub const swing_bridgebreaker: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.14, .freq = 5000, .freq_end = 1200, .vol = 0.2, .soft = 0.4 },
     .{ .wave = .triangle, .dur = 0.1, .freq = 400, .freq_end = 300, .vol = 0.06 },
 };
-pub const swing_wren: []const synth.Segment = &.{
+pub const swing_glowy: []const synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.5,
@@ -285,8 +285,8 @@ pub const lunge_bridgebreaker: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.13, .freq = 5500, .freq_end = 1000, .vol = 0.22, .soft = 0.4 },
     .{ .wave = .triangle, .dur = 0.08, .freq = 380, .freq_end = 280, .vol = 0.06 },
 };
-// Wren's: its hum bent by the move (a quick rise, a doppler, a gathering)
-pub const wren_flick: []const synth.Segment = &.{
+// Glowy's: its hum bent by the move (a quick rise, a doppler, a gathering)
+pub const glowy_flick: []const synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.5,
@@ -301,7 +301,7 @@ pub const wren_flick: []const synth.Segment = &.{
     },
     .{ .wave = .noise, .dur = 0.04, .freq = 9000, .vol = 0.05, .soft = 0.5 },
 };
-pub const wren_whirl: []const synth.Segment = &.{
+pub const glowy_whirl: []const synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.5,
@@ -328,7 +328,7 @@ pub const wren_whirl: []const synth.Segment = &.{
     },
     .{ .wave = .noise, .dur = 0.05, .freq = 9000, .vol = 0.04, .soft = 0.5 },
 };
-pub const wren_late: []const synth.Segment = &.{
+pub const glowy_late: []const synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.5,

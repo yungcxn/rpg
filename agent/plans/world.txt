@@ -81,7 +81,7 @@ bosses ignore); combo partners of Ram Boots, Pop Caps and fire.
   it sees you, a vane, a day lamp, a plate) to an input (doors, lifts, conveyors, lamps, a
   sleeping mob's wake). L1 one lead 6 tiles; L2 two leads and an inverter; L3 a latch, 12 tiles, a
   pulse runs visibly. The biggest systems cost: build last.
-- Post Stamp: a courier's franking stamp (Wren's sister); stamped objects ride the old post network
+- Post Stamp: a courier's franking stamp (Glowy's sister); stamped objects ride the old post network
   (wall tubes, sorting arms, a hook line) to the box with that mark (a stamped lit Pop Cap into a
   sealed room). L2 three marks, big parcels; L3 stunned or tucked mobs, return to sender. Network
   art in many places.

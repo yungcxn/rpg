@@ -100,10 +100,9 @@ pub fn swing_of(w: combat.Weapon, m: combat.Motion) recipes.Id {
     return swings.get(w).get(m);
 }
 
-pub fn strike(self: *Game, blade: [4]f32) void {
+pub fn strike(self: *Game, box: [4]f32) void {
     const s = self.player.spec();
     const w = self.player.fighter();
-    const box = further(blade, self.player.dir, self.edge.reach(w));
     const had = self.swing.landed or self.swing.mobs.count() != 0;
     const honed = combat.leveled(s.damage, self.blade_gain(w)) + self.edge.bonus(w);
     if (!self.swing.kicked) {
@@ -141,7 +140,6 @@ pub fn strike(self: *Game, blade: [4]f32) void {
             self.mobs.keep_down(i, left + combat.riposte_lead);
         }
         if (breaks and self.mobs.open(i) and perks.long_collapse(self, w)) perks.collapse(self, i);
-        if (taken > 0 and perks.fire_swift(self, w)) fire.ignite(self, i, perks.fire_swift_stacks);
         self.player.landed = true;
         if (taken > 0) weapons.cut(self, w, i, from, back);
         if (taken > 0) Knocks.struck(self, i, s, from);
@@ -294,16 +292,6 @@ fn plate_off(
     }
 }
 
-// `box` reaching `px` further ahead
-fn further(box: [4]f32, dir: engine.Strip.Dir, px: f32) [4]f32 {
-    return switch (dir) {
-        .right => .{ box[0], box[1], box[2] + px, box[3] },
-        .left => .{ box[0] - px, box[1], box[2] + px, box[3] },
-        .down => .{ box[0], box[1], box[2], box[3] + px },
-        .up => .{ box[0], box[1] - px, box[2], box[3] + px },
-    };
-}
-
 // a guard breaking class's heavy into a tucked or braced mob
 fn breaks_guard(w: combat.Weapon, m: combat.Move, state: mob_types.State) bool {
     const guarded = state == .guard or state == .brace;
@@ -363,14 +351,6 @@ pub fn burst_at(self: *Game, at: @Vector(2, f32), radius: f32, damage: u16, pois
         _ = hit_object(self, i);
     }
     return standing;
-}
-
-// a landed parry: the class's stamina back, its lunge reaching further for a while
-pub fn parried(self: *Game) void {
-    const w = self.player.fighter();
-    const full: f32 = @floatFromInt(self.skilltree.stamina_max);
-    self.vitals.stamina = @min(full, self.vitals.stamina + combat.classes.get(w).parry_refund);
-    self.edge.parried(w, self.tick);
 }
 
 pub fn impact_by(self: *Game, weight: combat.Weight, felled: bool) void {

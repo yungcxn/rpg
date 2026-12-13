@@ -1,0 +1,8 @@
+# saber from thrust_down hand marks (`px bladespec`)
+# put at tile 124,120
+size 48 48
+frame hand 20 29 ang 82 style glowy
+frame hand 23 33 ang 87 style glowy streak
+frame hand 23 33 ang 87 style glowy
+frame hand 21 31 ang 88 style glowy
+frame hand 20 33 ang -89 style glowy

@@ -30,6 +30,8 @@ pub const Kind = enum(u8) {
     inferno,
     // Back To Ashes' small fireballs, thrown two at a time: each sets what it hits burning
     fire_ball,
+    // Glowy's boomerang throw (its charged heavy, kb/design/weapons.txt): out, a rest, home
+    glowy,
 };
 
 /// a status a shot leaves on a body: `ticks` a stack, up to `max` (one more on a weak mob)
@@ -55,6 +57,12 @@ pub const Spec = struct {
     blast: bool = false,
     // it hops along the ground as it flies (the view lifts it, `hop`), a puff at each landing
     bounce: bool = false,
+    // a returning blade: going out it rests `hang` ticks where its curve, a wall or the first body
+    // stops it, then homes to the hand on `home` (its last speed held) striking every body it
+    // passes once, a light blow at `home_share` of the damage (Game/weapons/Glowy.zig catches it)
+    home: []const f32 = &.{},
+    hang: u8 = 0,
+    weight: combat.Weight = .light,
     launch: ?recipes.Id = null,
     hit: ?recipes.Id = null,
     trail: particle_kinds.Id,
@@ -116,7 +124,27 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .shards = .ember,
         .glow_z = 10,
     },
+    // the user 2026-12-13: "much heavier and not so far, use a better acceleration curve": 56 px
+    // out slowing hard (ease out cubic), a rest, home speeding up (ease in quad) to its top
+    .glowy = .{
+        .speeds = &launched(56, 16),
+        .home = &rising(7.5, 14),
+        .hang = 5,
+        .along = 12,
+        .across = 12,
+        .up = 10,
+        .poise = 6,
+        .weight = .heavy,
+        .launch = .swing_glowy,
+        .hit = .sizzle_hit,
+        .trail = .glint,
+        .shards = .spark,
+        .glow_z = 10,
+    },
 });
+
+pub const home_share = 2;
+const art_burn = 1;
 
 /// a lobbed bomb's height over the ground through its flight: up and down, highest halfway,
 /// the arc steep (the view and the flames it sheds share it)
@@ -173,6 +201,27 @@ fn mist_of(status: Inflict) Spec {
     };
 }
 
+// `ticks` speeds covering `px` after the unused first, fastest at once and slowing to a stop
+// (ease out cubic)
+fn launched(comptime px: f32, comptime ticks: usize) [ticks + 1]f32 {
+    var out: [ticks + 1]f32 = undefined;
+    out[0] = 0;
+    const n: f32 = ticks;
+    for (out[1..], 0..) |*speed, k| {
+        const left = 1 - k / n;
+        const next = 1 - (k + 1) / n;
+        speed.* = px * (left * left * left - next * next * next);
+    }
+    return out;
+}
+
+// speeds rising evenly to `top` over `ticks`: the distance grows with the square (ease in quad)
+fn rising(comptime top: f32, comptime ticks: usize) [ticks]f32 {
+    var out: [ticks]f32 = undefined;
+    for (&out, 1..) |*speed, k| speed.* = top * k / ticks;
+    return out;
+}
+
 fn steady(comptime px: f32, comptime ticks: usize) [ticks]f32 {
     return @splat(px);
 }
@@ -222,21 +271,46 @@ pub fn spawn(
     s.n += 1;
 }
 
-/// one tick of flight on each shot's curve; spent shots are gone
+/// one tick of flight on each shot's curve; spent shots are gone, a returning one homes on
 pub fn fly(s: *Shots) void {
     var i: usize = 0;
     while (i < s.n) {
-        const speeds = specs.get(s.kind[i]).speeds;
-        s.age[i] += 1;
-        if (s.age[i] >= speeds.len) {
+        const spec = specs.get(s.kind[i]);
+        s.age[i] +|= 1;
+        if (s.age[i] >= spec.speeds.len and spec.home.len == 0) {
             s.kill(i);
             continue;
         }
 
-        const speed = speeds[s.age[i]];
+        const speed = speed_at(spec, s.age[i]);
         s.pos[i] = .{ s.pos[i][0] + s.dir[i][0] * speed, s.pos[i][1] + s.dir[i][1] * speed };
         i += 1;
     }
+}
+
+/// px a shot of `spec` flies at `age`: its curve, a returning one's rest, then its way home
+pub fn speed_at(spec: Spec, age: u16) f32 {
+    if (age < spec.speeds.len) return spec.speeds[age];
+    const home = age - spec.speeds.len;
+    if (home < spec.hang) return 0;
+    return spec.home[@min(home - spec.hang, spec.home.len - 1)];
+}
+
+/// a returning shot on its way to the hand
+pub fn homing(s: *const Shots, i: usize) bool {
+    const spec = specs.get(s.kind[i]);
+    return spec.home.len > 0 and s.age[i] >= spec.speeds.len + spec.hang;
+}
+
+/// a returning shot stops where it is and rests, then homes
+pub fn rest(s: *Shots, i: usize) void {
+    s.age[i] = @intCast(specs.get(s.kind[i]).speeds.len);
+}
+
+/// a returning shot turns home at once
+pub fn recall(s: *Shots, i: usize) void {
+    const spec = specs.get(s.kind[i]);
+    s.age[i] = @max(s.age[i], @as(u16, @intCast(spec.speeds.len + spec.hang)));
 }
 
 /// removes the shot at `i`, keeping the order of the rest
@@ -272,7 +346,7 @@ fn core(s: *const Shots, i: usize) [4]f32 {
 
 /// where the shot came from this tick: hits push away from it
 fn back(s: *const Shots, i: usize) @Vector(2, f32) {
-    const speed = specs.get(s.kind[i]).speeds[s.age[i]];
+    const speed = @max(1, speed_at(specs.get(s.kind[i]), s.age[i]));
     return .{ s.pos[i][0] - s.dir[i][0] * speed, s.pos[i][1] - s.dir[i][1] * speed };
 }
 
@@ -342,6 +416,10 @@ fn strike(game: *Game, i: usize) bool {
         return last or grid.Tiles.first_solid_in(&game.solid, s.core(i)) != null or
             target(game, b, s.struck[i]) != null;
     }
+    if (spec.home.len > 0) {
+        strike_returning(game, i, spec);
+        return false;
+    }
     if (grid.Tiles.first_solid_in(&game.solid, s.core(i)) != null) return true;
     if (s.side[i] == .mob) return strike_player(game, i, spec);
 
@@ -367,6 +445,44 @@ fn strike(game: *Game, i: usize) bool {
         s.pierce[i] -= 1;
     }
     return false;
+}
+
+// going out the first body or wall stops it (it rests there), a heavy blow; homing it passes
+// walls and objects and strikes each body once, a light blow at a share of the damage
+fn strike_returning(game: *Game, i: usize, spec: Spec) void {
+    const s = &game.shots;
+    const out = s.age[i] < spec.speeds.len;
+    if (out and grid.Tiles.first_solid_in(&game.solid, s.core(i)) != null) {
+        s.rest(i);
+        return;
+    }
+    if (!out and !s.homing(i)) return;
+
+    const weight: combat.Weight = if (out) spec.weight else .light;
+    const damage = if (out) s.damage[i] else s.damage[i] / home_share;
+    while (target(game, s.box(i), s.struck[i])) |body| {
+        switch (body) {
+            .object => |o| {
+                if (!out) return;
+                _ = fight_hits.hit_object(game, o);
+            },
+            .dummy => {
+                const side: i8 = if (s.dir[i][0] < 0) -1 else 1;
+                fight_hits.hit_dummy(game, side, damage, weight);
+                s.struck[i].set(dummy_bit);
+            },
+            .mob => |r| {
+                _ = fight_hits.hit_mob(game, r, weight, damage, spec.poise, s.back(i), spec.hit.?);
+                s.struck[i].set(r);
+                // Glowy's level 3: what the thrown blade strikes burns
+                if (game.skilltree.has_class_art(.glowy)) fire.ignite(game, r, art_burn);
+            },
+        }
+        if (out) {
+            s.rest(i);
+            return;
+        }
+    }
 }
 
 // a mob's shot hits the player's feet under it; a roll lets it pass
@@ -464,6 +580,7 @@ test "shots: no kind moves further than its own box in a tick: none skips a thin
         const spec = specs.get(kind);
         try t.expect(spec.speeds.len > 1);
         for (spec.speeds) |speed| try t.expect(speed >= 0 and speed <= spec.along);
+        for (spec.home) |speed| try t.expect(speed > 0 and speed <= spec.along);
     }
 }
 
@@ -475,6 +592,7 @@ const fire = @import("../scrolls/fire.zig");
 const grid = @import("../../world/overworld/grid.zig");
 const particle_kinds = @import("../../fx/particles/kinds.zig");
 const game_sound = @import("../sound.zig");
+const combat = @import("../../fight/combat.zig");
 
 fn two_grazers(g: *Game) @Vector(2, f32) {
     const m = test_util.mob_target(g, 70);
@@ -566,9 +684,10 @@ test "shots: fuzz, a live shot's bodies hit and its pierce left always sum to it
         }
         step(&g);
         for (0..g.shots.n) |i| {
-            if (specs.get(g.shots.kind[i]).cloud) continue;
+            const spec = specs.get(g.shots.kind[i]);
+            if (spec.cloud or spec.home.len > 0) continue;
             const bodies = g.shots.struck[i].count();
-            try t.expectEqual(specs.get(g.shots.kind[i]).pierce, bodies + g.shots.pierce[i]);
+            try t.expectEqual(spec.pierce, bodies + g.shots.pierce[i]);
         }
     }
 }

@@ -59,11 +59,11 @@ step 1
 expect move=heavy
 step 200
 # the saber: swing, backhand, swing, stab
-weapon wren
+weapon glowy
 step 1
 tap attack
 step 1
-expect move=light1 weapon=wren
+expect move=light1 weapon=glowy
 step 8
 tap attack
 step 1

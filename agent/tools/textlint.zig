@@ -60,7 +60,7 @@ fn scan(io: std.Io, gpa: std.mem.Allocator, out: *std.Io.Writer, path: []const u
 }
 
 // sentence words a comment may not open with: comments are lower case (kb/design/dev.txt);
-// names (Wren, Player) keep their capital
+// names (Glowy, Player) keep their capital
 const sentence_openers = [_][]const u8{
     "The",   "A",     "An",   "This", "That", "These", "It",     "Its",  "One",     "Each",
     "Every", "Where", "When", "If",   "Then", "First", "Prints", "Runs", "Returns", "Notes",
@@ -251,7 +251,7 @@ test "comment style: lower case, no full stop; names, ellipses and code untouche
     try t.expect(comment_problem("// the pool steps.") != null);
     try t.expect(comment_problem("/// The pool steps") != null);
     try t.expect(comment_problem("//! a pool. It steps") != null);
-    try t.expect(comment_problem("    // Wren lunges further after a parry") == null);
+    try t.expect(comment_problem("    // Glowy lunges further after a parry") == null);
     try t.expect(comment_problem("// part=ms ...") == null);
     try t.expect(comment_problem("// kb/perf.txt and 0.5 s") == null);
     try t.expect(comment_problem("const x = 1; // The") == null);

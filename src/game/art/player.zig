@@ -217,7 +217,7 @@ pub const sword = struct {
     pub const looks = blade_room.looks;
     // per class its weapon's spec names (blade_pack.zig names); the wolf claws every arc
     pub const weapons = [_][]const u8{
-        "hedgecutter", "bridgebreaker", "wren",  "moon",        "fallow",
+        "hedgecutter", "bridgebreaker", "glowy", "moon",        "fallow",
         "dreck",       "shears",        "reach", "boulderhead", "wellchain",
     };
     comptime {
@@ -244,6 +244,11 @@ pub const sword = struct {
         for (weapons, 0..) |weapon, i| out[i] = blocks_of(weapon);
         out[weapons.len] = .initFill(blade_pack.source("claws/swing"));
         break :blk out;
+    };
+    // Glowy thrown: twelve turns of the blade about its middle, four a facing
+    pub const thrown = blk: {
+        @setEvalBranchQuota(10_000);
+        break :blk blade_pack.source("glowy/thrown");
     };
     pub const pounce = blk: {
         @setEvalBranchQuota(10_000);
