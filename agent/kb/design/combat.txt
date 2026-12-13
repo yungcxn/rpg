@@ -180,7 +180,9 @@ statuses (the user 2026-12-07, q and a; none built yet):
   per 10 points, one a vessel (2 at 25, 14 at 145).
 - charging while moving (the user 2026-12-13, a bug report, q and a): every class but the heavy
   ones (Bridgebreaker, Moon, Boulderhead stay rooted) walks slowly while its charge builds; the
-  facing is kept for all charged moving, only the cyborg turns with the stick.
+  facing is kept for all charged moving, only the cyborg turns with the stick. Built
+  2026-12-13 (q and a): the walk is a share of the form's run (30%, about half the walk), a
+  step lifts the body 1 px every other walk frame; the cyborg keeps its full walk.
 - parry (2026-12-13, q and a): the active window 12 ticks (200 ms, souls games' size) on every
   class, a whiff still recovers in full; one better shared parry sound for every class (a page
   with options), not one per class.

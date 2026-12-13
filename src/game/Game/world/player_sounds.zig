@@ -19,6 +19,7 @@ const foot_b_pitch = 6;
 const turn_gain = 170;
 const settle_gain = 140;
 const pivot_gain = 90;
+const charge_step_gain = 150;
 const growl_every = 30;
 const growl_rise = 10;
 pub const growl_top = 40;
@@ -126,6 +127,13 @@ pub fn footfalls(self: *Game, frame: u32, strode: bool, was_facing: engine.Strip
     }
     if (!footfall and quiet and strode and !moving and self.player.mode == .idle)
         step_sound(self, self.foot_next, settle_gain);
+    if (self.player.charge_footfall()) |foot| {
+        step_sound(self, foot, charge_step_gain);
+        const pl = &self.player;
+        const at = particles.dust_at(pl.feet(), pl.feet_middle(), pl.dir, foot == 1);
+        const back = pl.prev_pos - pl.pos;
+        particles.kick_up_ground(self, at, std.math.atan2(back[1], back[0]), 0.4, 1);
+    }
     if (footfall) {
         const second = stride == contacts[1];
         step_sound(self, @intFromBool(second), engine.Mixer.full);

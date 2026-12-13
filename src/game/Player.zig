@@ -31,6 +31,9 @@ const invulnerable_to_tick = 20;
 pub const walk_frame_ticks = 8;
 pub const run_frame_ticks = 5;
 pub const idle_frame_ticks = 40;
+// a charge building walks at this share of the form's run, facing kept; a step lifts the body
+pub const charge_walk_share = 0.3;
+const charge_step_lift = 1;
 
 const box_x = 3;
 pub const box_y = 24;
@@ -84,7 +87,7 @@ pub const Arms = struct {
 };
 
 /// what one class keeps on the body: a stuck blade's ticks in its mob (Dreck, Spec.stick), the
-/// lights in a row (Well Chain, Class.momentum), the steered run, whether this move hops
+/// lights in a row (Well Chain, Class.momentum), the steered run or charge walk, whether it hops
 /// back (Reach: only off a heavy body) and whether the move before it did (Spec.niche.spring)
 pub const Niche = struct {
     stuck: u16 = 0,
@@ -308,7 +311,7 @@ fn next_move(
 }
 
 fn attack_tick(self: *Player, input: Input, solid: *const grid.Tiles.Solid) bool {
-    if (self.move == .charge) return self.charging(input);
+    if (self.move == .charge) return self.charging(input, solid);
     if (self.move == .level) return self.leveling(input);
     const move_spec = self.spec();
     if (carries(self.move) and self.mode_ticks < move_spec.windup) {
@@ -420,9 +423,18 @@ fn leveling(self: *Player, input: Input) bool {
     return true;
 }
 
-fn charging(self: *Player, input: Input) bool {
+fn charging(self: *Player, input: Input, solid: *const grid.Tiles.Solid) bool {
     self.mode_ticks += 1;
+    const walking = (input.x != 0 or input.y != 0) and !self.rooted();
+    self.niche.running = if (walking) self.niche.running +| 1 else 0;
+    if (walking) {
+        const way = direction(input.x, input.y, self.dir);
+        const pace = self.shape().run * charge_walk_share;
+        const speed = if (input.wade) pace * wade_factor else pace;
+        self.move_by(.{ way[0] * speed, way[1] * speed }, solid);
+    }
     if (held_key(self, input) and self.mode_ticks < combat.charge_max) return true;
+    self.niche.running = 0;
     const held = self.mode_ticks;
     const broke = input.mana < self.charged_price(input);
     if (broke and held >= combat.charge_full) self.events.no_mana = true;
@@ -439,6 +451,11 @@ fn charging(self: *Player, input: Input) bool {
         self.events.spend = @max(0, combat.spec(self.fighter(), into).stamina - paid);
     }
     return true;
+}
+
+// the heavy classes (their own heavy roll) stand rooted while a charge builds
+fn rooted(self: *const Player) bool {
+    return combat.classes.getPtrConst(self.fighter()).roll != null;
 }
 
 fn free(self: *Player, input: Input, solid: *const grid.Tiles.Solid) void {
@@ -837,9 +854,25 @@ pub fn hop_lift(self: *const Player) f32 {
         const share = @as(f32, @floatFromInt(n + 1)) / combat.back_hop_ticks;
         return 4 * share * (1 - share) * back_hop_height;
     };
-    const hop = self.ledge_hop orelse return 0;
-    const progress = 1 - @as(f32, @floatFromInt(hop.ticks)) / ledge_hop_ticks;
-    return @sin(progress * std.math.pi) * hop_height;
+    if (self.ledge_hop) |hop| {
+        const progress = 1 - @as(f32, @floatFromInt(hop.ticks)) / ledge_hop_ticks;
+        return @sin(progress * std.math.pi) * hop_height;
+    }
+    const step = self.charge_steps() orelse return 0;
+    return @floatFromInt(step % 2 * charge_step_lift);
+}
+
+/// the steps a charge has walked so far, null while it stands or no charge builds
+fn charge_steps(self: *const Player) ?u16 {
+    if (self.mode != .attack or self.move != .charge or self.niche.running == 0) return null;
+    return self.niche.running / walk_frame_ticks;
+}
+
+/// the foot that comes down this tick of a charge walk, null between steps
+pub fn charge_footfall(self: *const Player) ?u1 {
+    const step = self.charge_steps() orelse return null;
+    if (step == 0 or self.niche.running % walk_frame_ticks != 0) return null;
+    return @intCast(step % 2);
 }
 
 pub fn place(self: *Player, pos: @Vector(2, f32)) void {

@@ -257,6 +257,38 @@ test "holding heavy: held past the wind up still the heavy, long a charged swing
     }
 }
 
+test "a charge walks slowly with its facing kept and steps up; a heavy class stays rooted" {
+    const testing = std.testing;
+    const walk = combat.charge_full;
+    for ([_]combat.Weapon{ .hedgecutter, .bridgebreaker }) |w| {
+        var p = Player.init(overworld.spawn);
+        p.weapon = w;
+        p.dir = .up;
+        p.update(.{ .press = .heavy, .heavy_held = true }, &overworld.solid);
+        run_ticks(&p, .{ .heavy_held = true }, combat.spec(w, .heavy).windup);
+        try testing.expectEqual(combat.Move.charge, p.move);
+        const from = p.pos;
+        var lifted = false;
+        var steps: [2]u32 = .{ 0, 0 };
+        for (0..walk) |_| {
+            p.update(.{ .heavy_held = true, .x = 1 }, &overworld.solid);
+            lifted = lifted or p.hop_lift() > 0;
+            if (p.charge_footfall()) |foot| steps[foot] += 1;
+        }
+        const feet: u32 = if (w == .hedgecutter) walk / Player.walk_frame_ticks else 0;
+        try testing.expectEqual(feet, steps[0] + steps[1]);
+        try testing.expect(steps[1] -% steps[0] <= 1);
+        try testing.expectEqual(combat.Move.charge, p.move);
+        try testing.expectEqual(engine.Strip.Dir.up, p.dir);
+        const pace: f32 = if (w == .hedgecutter) Player.run_speed * Player.charge_walk_share else 0;
+        try testing.expectApproxEqAbs(from[0] + walk * pace, p.pos[0], 0.01);
+        try testing.expectEqual(w == .hedgecutter, lifted);
+        p.update(.{ .x = 1 }, &overworld.solid);
+        try testing.expectEqual(combat.Move.charged, p.move);
+        try testing.expectEqual(@as(f32, 0), p.hop_lift());
+    }
+}
+
 test "a held light only swings: it never charges (the heavy key does)" {
     var p = Player.init(overworld.spawn);
     p.update(.{ .press = .light, .attack_held = true }, &overworld.solid);
