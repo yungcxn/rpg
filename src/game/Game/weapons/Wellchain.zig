@@ -310,10 +310,23 @@ fn caught_at(game: *const Game, hold: fight_hits.Target) @Vector(2, f32) {
     };
 }
 
-// the hook lands far ahead: the ground kicks up in a ring, clods, a jolt
+// the claw bites the ground past the blow's middle and below it (measured on the drawn hook);
+// the dust wave's motes and their speed out, px a tick
+const slam_bite_ahead = 2;
+const slam_bite_drop = 3;
+const slam_motes = 24;
+const slam_wave_speed = 2.6;
+
+// the hook lands far ahead: a dust wave rolls out flat round its bite, clods, a jolt
 fn slam(game: *Game, box: [4]f32) void {
-    const at = engine.vecmath.middle(box);
+    const ahead = game.player.dir.ahead();
+    const middle = engine.vecmath.middle(box);
+    const at = @Vector(2, f32){
+        middle[0] + ahead[0] * slam_bite_ahead,
+        middle[1] + ahead[1] * slam_bite_ahead + slam_bite_drop,
+    };
     particles.kick_up_ground(game, at, 0, std.math.pi * 2, 10);
+    particles.dust_wave(game, at, slam_motes, slam_wave_speed);
     game.parts.burst(.clod, at, 1, 8, 1.6, 1.4);
     game_sound.play_at(game, .wellchain_slam_land, at[0]);
     game.shake = @max(game.shake, Game.leap_shake_charged);
@@ -421,6 +434,31 @@ test "wellchain: the slam lands far ahead, not at the feet" {
     const box = g.player.sword_box().?;
     try t.expect(!engine.vecmath.overlaps(box, g.mobs.body_of(0)));
     try t.expect(box[0] > g.player.feet()[0] + 20);
+}
+
+test "wellchain: the slam's dust wave rings the claw's bite, not the blow's middle" {
+    var g = wellchain_game(.grazer, 60);
+    g.parts.n = 0;
+    g.player.move = .charged;
+    g.player.mode = .attack;
+    g.player.mode_ticks = combat.spec(.wellchain, .charged).windup;
+    const middle = engine.vecmath.middle(g.player.sword_box().?);
+    step(&g, g.player.sword_box());
+    var sum = @Vector(2, f32){ 0, 0 };
+    var motes: f32 = 0;
+    for (0..g.parts.n) |i| if (g.parts.kind[i] == .dust) {
+        sum += g.parts.ground(i);
+        motes += 1;
+    };
+    try t.expect(motes >= slam_motes);
+    const ahead = g.player.dir.ahead();
+    const bite = middle + @Vector(2, f32){
+        ahead[0] * slam_bite_ahead,
+        ahead[1] * slam_bite_ahead + slam_bite_drop,
+    };
+    const centre = sum / @as(@Vector(2, f32), @splat(motes));
+    try t.expectApproxEqAbs(bite[0], centre[0], 0.5);
+    try t.expectApproxEqAbs(bite[1], centre[1], 0.5);
 }
 
 fn below(g: *Game, kind: objects.Object, tiles: f32) @Vector(2, f32) {

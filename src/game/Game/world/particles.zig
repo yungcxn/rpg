@@ -186,7 +186,9 @@ const span_flakes = 8;
 pub fn kick_up_ground(self: *Game, at: @Vector(2, f32), dir: f32, spread: f32, n: usize) void {
     const t = overworld.tile_index(at);
     const p = &self.parts;
-    const heel = @Vector(2, f32){ at[0] + @cos(dir) * heel_px, at[1] + @sin(dir) * heel_px / 2 };
+    const round = spread >= std.math.pi;
+    const lead: f32 = if (round) 0 else heel_px;
+    const heel = @Vector(2, f32){ at[0] + @cos(dir) * lead, at[1] + @sin(dir) * lead / 2 };
     if (overworld.baked.shallow[t]) {
         return p.spray(.drop, heel, 1, n + 4, dir, spread + 0.9, 0.7, 1.8);
     }
@@ -211,6 +213,17 @@ pub fn kick_up_ground(self: *Game, at: @Vector(2, f32), dir: f32, spread: f32, n
         .grass => if (n >= 2 or p.chance(3))
             p.spray(.blade, heel, 0, 1 + n / 3, dir, spread, 0.6, 1.3),
         .wood => {},
+    }
+}
+
+/// a flat ring of dust rolling out from `at`, none on water or wet ground
+pub fn dust_wave(self: *Game, at: @Vector(2, f32), motes: usize, speed: f32) void {
+    const t = overworld.tile_index(at);
+    if (overworld.baked.shallow[t] or self.vitals.wetness > player_sounds.wet_ground) return;
+    for (0..motes) |i| {
+        const turn = @as(f32, @floatFromInt(i)) * std.math.tau / @as(f32, @floatFromInt(motes));
+        const out = [2]f32{ @cos(turn) * speed, @sin(turn) * speed * engine.particles.view_squash };
+        self.parts.emit(.dust, at, 0, .{ out[0], out[1], 0 });
     }
 }
 

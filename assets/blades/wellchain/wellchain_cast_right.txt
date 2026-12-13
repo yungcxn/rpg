@@ -4,4 +4,4 @@ frame hand 18 34 ang 120 style wellchain
 frame hand 32 31 ang 0 style wellchain
 frame hand 32 31 ang 0 style wellchain
 frame hand 32 31 ang 0 style wellchain
-frame hand 24 31 ang 95 style wellchain
+frame hand 24 31 ang 28 style wellchain

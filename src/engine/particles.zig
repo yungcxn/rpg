@@ -30,7 +30,7 @@ const share_one = 1 << share_bits;
 const pace_base = 224;
 const pace_pick_shift = 2;
 // ground motion is squashed in y like the view
-const view_squash = 0.6;
+pub const view_squash = 0.6;
 // a spray's picks are a third either side of what was asked
 const spray_low = 0.67;
 const spray_high = 1.33;

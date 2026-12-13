@@ -21,7 +21,7 @@
       "id": "combat-fix",
       "title": "combat fixes and playtest rounds: ring, mana, charge, round 1",
       "topic": "combat-fix",
-      "state": "review",
+      "state": "ready",
       "at": "2026-12-13 03:40",
       "after": [],
       "notes": [
@@ -323,13 +323,20 @@
         {
           "id": "minors-art",
           "title": "well chain: recover frames rest the hook on the ground; the slam's shock ring",
-          "state": "review",
+          "state": "done",
           "notes": [
             "1: right recover ang lash/back/cast B 25/22/28, C 42/39/46 (assets/blades/wellchain)",
             "2: B game.ring kind slam in Tint.grime; C 24 dust emits round, 2.6 px out, 1.3 down",
             "tree holds today's look; shots agent/scratch/p2/v0 va vb (shoot.sh)"
-          ],
-          "page": "2026-12-13-chain-rest"
+          ]
+        },
+        {
+          "id": "minors-art-build",
+          "title": "chain rests on the feet line (B); slam dust wave on the claw's bite, heel only when aimed",
+          "state": "done",
+          "notes": [
+            "built: specs 25/22/28; Wellchain.slam bite 2 ahead 3 down; dust_wave; round kicks no heel"
+          ]
         },
         {
           "id": "playtest-round2",
