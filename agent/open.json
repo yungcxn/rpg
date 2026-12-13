@@ -21,7 +21,7 @@
       "id": "saber-redo",
       "title": "light blade redo: Glowy and its boomerang throw (was Wren)",
       "topic": "combat-fix",
-      "state": "ready",
+      "state": "review",
       "at": "2026-12-13 20:16",
       "after": [],
       "notes": [
@@ -79,11 +79,13 @@
         {
           "id": "saber-fire-sound",
           "title": "fire in Glowy's slashes and throw: a burn at level 2, exaggerated at 3; listen page",
-          "state": "ready",
+          "state": "review",
           "notes": [
-            "the user 2026-12-13: a real burn at level 2, more advanced and exaggerated at 3",
-            "find how sounds pick by blade level (weapon picks, kit) before building"
-          ]
+            "built: a fire layer per swing sound and spin (Glowy.fire), 3 characters a b c",
+            "page: level 2 and 3, a torch b roar c flare; the game plays a until the pick",
+            "after the pick: rename the winner glowy_fire_<move>_<lv>, drop the others' 24 ids"
+          ],
+          "page": "2026-12-13-glowy-fire"
         }
       ]
     },

@@ -7,6 +7,7 @@ const Game = @import("../../Game.zig");
 const Shots = @import("../fight/Shots.zig");
 const game_sound = @import("../sound.zig");
 const particles = @import("../world/particles.zig");
+const recipes = @import("recipes");
 
 const Glowy = @This();
 
@@ -32,6 +33,24 @@ const whoosh_top = 10;
 const catch_glints = 5;
 
 pub const Cut = enum { open, armed, missed };
+
+/// the fire burning under Glowy's swing or spin sound `swing` at its blade level
+/// (kb/design/weapons.txt weapon sounds; the page's character a until the user picks), null at
+/// level 1 and for every other sound
+pub fn fire(game: *const Game, swing: recipes.Id) ?recipes.Id {
+    const gain = game.blade_gain(.glowy);
+    if (gain == 0) return null;
+    const row: [2]recipes.Id = switch (swing) {
+        .swing_glowy => .{ .glowy_fire_a_swing_2, .glowy_fire_a_swing_3 },
+        .glowy_flick => .{ .glowy_fire_a_flick_2, .glowy_fire_a_flick_3 },
+        .glowy_whirl => .{ .glowy_fire_a_whirl_2, .glowy_fire_a_whirl_3 },
+        .glowy_late => .{ .glowy_fire_a_late_2, .glowy_fire_a_late_3 },
+        .glowy_throw => .{ .glowy_fire_a_throw_2, .glowy_fire_a_throw_3 },
+        .glowy_spin => .{ .glowy_fire_a_spin_2, .glowy_fire_a_spin_3 },
+        else => return null,
+    };
+    return row[gain - 1];
+}
 
 cut: Cut = .open,
 // px flown so far plus the slow turn at rest; it stands while the blade is stuck in a body
@@ -120,6 +139,7 @@ fn spin(game: *Game, i: usize) void {
     const gain: u8 = @intFromFloat(@round(engine.Mixer.full * (0.45 + 0.55 * share)));
     const pitch: i8 = @intFromFloat(@round(-40 + 90 * share));
     game_sound.play_pitched(game, .glowy_spin, s.pos[i][0], gain, pitch);
+    if (fire(game, .glowy_spin)) |f| game_sound.play_pitched(game, f, s.pos[i][0], gain, pitch);
 }
 
 // the stick held this tick as a unit vector, null when let go
@@ -239,6 +259,39 @@ test "glowy: the full charge throws it 3.5 tiles, fast then slowing, it rests an
     while (thrown(&g) != null and home < 60) : (home += 1) g.step(.empty);
     try t.expect(thrown(&g) == null and home < 20);
     try t.expectEqual(combat.Move.caught, g.player.move);
+}
+
+// the tick's sounds into `heard`
+fn listen(g: *const Game, heard: *std.EnumSet(recipes.Id)) void {
+    for (std.enums.values(recipes.Id)) |s| if (g.sounds.contains(s)) heard.insert(s);
+}
+
+test "glowy: from level 2 fire burns under its swing and its spinning blade, none at level 1" {
+    const swing_fires = [_]recipes.Id{ .glowy_fire_a_swing_2, .glowy_fire_a_swing_3 };
+    const spin_fires = [_]recipes.Id{ .glowy_fire_a_spin_2, .glowy_fire_a_spin_3 };
+    for (1..4) |level| {
+        var g = field();
+        g.skilltree.set_blade_level(.glowy, @intCast(level));
+        var heard: std.EnumSet(recipes.Id) = .empty;
+        g.step(test_util.press(.attack));
+        for (0..3) |_| {
+            listen(&g, &heard);
+            g.step(.empty);
+        }
+        try t.expect(heard.contains(.swing_glowy));
+        for (swing_fires, 2..) |f, at| try t.expectEqual(level == at, heard.contains(f));
+
+        var h = field();
+        h.skilltree.set_blade_level(.glowy, @intCast(level));
+        try throw(&h);
+        heard = .empty;
+        for (0..20) |_| {
+            listen(&h, &heard);
+            h.step(.empty);
+        }
+        try t.expect(heard.contains(.glowy_spin));
+        for (spin_fires, 2..) |f, at| try t.expectEqual(level == at, heard.contains(f));
+    }
 }
 
 test "glowy: while it flies the hands are bare, a light calls it home at once" {

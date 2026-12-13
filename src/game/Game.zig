@@ -534,12 +534,14 @@ fn step_player(self: *Game, input: Player.Input) Stride {
         const own = cyborg.release_sound(self.player.fighter(), m);
         const swing = own orelse hits.swing_of(self.player.fighter(), spec.motion);
         const again = striding == m;
-        if (m != .parry and spec.cast == .none and !again) game_sound.cue(
-            self,
-            swing,
-            k.strike.get(m),
-            0,
-        );
+        if (m != .parry and spec.cast == .none and !again) {
+            const strike = k.strike.get(m);
+            game_sound.cue(self, swing, strike, 0);
+            var burn = strike;
+            burn.own = null;
+            burn.layer = null;
+            if (Glowy.fire(self, swing)) |f| game_sound.cue(self, f, burn, 0);
+        }
         self.edge.started(self.player.fighter(), m);
         if (self.player.events.spend > 0) self.spend(self.player.events.spend);
         self.swing = .{};

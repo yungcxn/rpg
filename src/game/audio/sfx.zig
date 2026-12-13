@@ -177,6 +177,7 @@ test "held notes play at their pitch: goertzel power beats a semitone either sid
 test "every sound is click free by the meter, its tail into silence too, the crackle capped" {
     const Meter = @import("engine").Meter;
     const silence: [engine.synth.rate / 50]i16 = @splat(0);
+    var clicking: usize = 0;
     for (std.enums.values(recipes.Id)) |s| {
         // low clocked noise steps (the change, rumble) read as clicks to the meter: lone steps,
         // not pulses; the user wants the crackle (2026-12-03), so those read at most its count
@@ -192,9 +193,11 @@ test "every sound is click free by the meter, its tail into silence too, the cra
         m.add(decoded(s));
         m.add(&silence);
         const clicks = m.result().clicks;
-        if (clicks > crackle) std.debug.print("{t}: {d} clicks\n", .{ s, clicks });
-        try std.testing.expect(clicks <= crackle);
+        if (clicks <= crackle) continue;
+        std.debug.print("{t}: {d} clicks\n", .{ s, clicks });
+        clicking += 1;
     }
+    try std.testing.expectEqual(0, clicking);
 }
 
 const snr_floor_db = 21.0;
