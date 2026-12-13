@@ -754,3 +754,5 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   in more directions. with stylize i mean not just not colors but proper outline etc. it does
   not fit the rest"; q and a: chaff and pink line go, drawn outlined spurt cells, spurts all
   around the body (all recommended, confirmed).
+2026-12-14 fallow-drops page round 6 (drawn outlined drops; B purple, C ink outline): "purple
+  outline is nice".

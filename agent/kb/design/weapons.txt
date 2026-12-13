@@ -148,7 +148,7 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   a 2026-12-14): no chaff, no under line; drawn outlined drops picked by the drop's motion
   (long and short streak, round; two droplets hop off a landing), all around the body, most
   away from the player; the lime body vanished on lime grass (green body, lime crescent);
-  round 6 asks purple or ink outline; a poisoned body drips lime
+  round 6 the user picked the purple outline ("nice"); a poisoned body drips lime
   and bubbles, bursting purple: "the poisoned effect walk is nice").
   Machines take poison (blood and poison were never ruled out for them). Poison: max 3, a
   landed hit adds a stack (level 1 up to 1,

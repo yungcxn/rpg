@@ -22,7 +22,7 @@
       "id": "scythe-redo",
       "title": "scythe redo (Fallow): creative specialties and moves, finished whole",
       "topic": "combat-fix",
-      "state": "review",
+      "state": "running",
       "at": "2026-12-14 02:10",
       "after": [],
       "notes": [
@@ -66,13 +66,12 @@
         {
           "id": "scythe-poison",
           "title": "poison squirts out of Fallow's cuts and drips off poisoned bodies (was sap)",
-          "state": "review",
+          "state": "done",
           "notes": [
             "round 6: drawn outlined drops (art_fx.poison_drop) by motion; no chaff, no pink line",
             "page: A round 5 | B purple outline | C ink outline (in the build); sides, facings",
             "spurts 3, 4, 6 of 2 drops all around the body, most away; droplets hop where one lands"
-          ],
-          "page": "2026-12-14-fallow-drops"
+          ]
         },
         {
           "id": "scythe-build",
