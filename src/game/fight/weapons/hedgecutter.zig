@@ -159,7 +159,7 @@ pub const moves = combat.Table.init(.{
     // guard stands
     .parry = .{
         .windup = 1,
-        .active = 8,
+        .active = 12,
         .recover = 18,
         .motion = .guard,
         .step = 0,

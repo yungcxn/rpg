@@ -143,6 +143,7 @@ fn lunge(self: *Game, i: usize, aim: Annoy.Aim) void {
         const dy = self.mobs.row(i).feet_dy;
         self.parts.burst(.spark, .{ m[0], m[1] + dy + 1 }, dy, 12, 1.8, 1.4);
         game_sound.play_at(self, .parry, m[0]);
+        game_sound.play_at(self, .parry_body, m[0]);
         self.hit_stop = parry_stop_ticks;
         self.shake = hits.shake_ticks;
         self.impact = hits.impact_ticks;

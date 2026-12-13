@@ -1,7 +1,6 @@
 plan combat: the decided but unbuilt parts of the combat overhaul (kb/design/combat.txt
-movement line, 2026-12-04) with the concept's numbers (proposals), and the bag hooks of the four
-new classes (job classes-bag-tree). Built: fight/combat.zig (classes, branches, cancel_hit),
-Game/weapons/ (specialties).
+movement line, 2026-12-04) with the concept's numbers (proposals). Built: fight/combat.zig
+(classes, branches, cancel_hit), Game/weapons/ (specialties).
 
 why (souls, sekiro, hollow knight, hades, death's door, tunic, crosscode, alttp): the same few
 keys mean something new per class (a found weapon is a new rhythm, not a number); the tree is
@@ -34,13 +33,8 @@ data for it (the concept, not built)
   sounds, particles and smear fire on a tick compare as it runs, never per frame.
 - hit feel (stop, shake, spark size) derives from damage and poise unless a move overrides it.
 
-bag hooks for the four new classes (combat-bag-hooks; from the class build 2026-12-07)
-- Cycle.order is [in_hand]Weapon with in_hand 5, Bag.right_n = in_hand: room is needed for 9.
-- ui weapon_sign [5][3] and hud.wield(@backingInt(weapon)) index by the Weapon int (6-9 for the
-  new classes): a sign per class (3 tiles) and a table, not the raw int.
-- items: a found item per class that adds it to the Cycle, plus an icon; Bag starts arms at
-  blade_arms, found classes join it; the right ring needs their slots.
-- then drop combat.not_in_bag; the walks reach the four by swap.
+the four new classes: in the bag since combat-bag-hooks (2026-12-13); left: a found item per
+class for a player start (Inventory.own adds it), plus its icon.
 - open from that build: the hone is one swing (as built) or every hit until hurt? Wren's refund
   15, window 120 ticks, +8 px reach (hit box only, not the drawn blade)? late_heavy counts as the
   guard breaking heavy? the dummy feeds and spends the hone? Great's light2 wind up 12 equals

@@ -8,6 +8,7 @@ const catalog = @import("../items/catalog.zig");
 const player_health = @import("../player/health.zig");
 const items = @import("../items.zig");
 const Bag = @import("../ui/Bag.zig");
+const combat = @import("../fight/combat.zig");
 
 // the skill tree or the binder up, over the pause menu when it was up
 fn over(self: *Game, w: Game.Window) void {
@@ -42,10 +43,12 @@ pub fn bag(self: *Game, key: bool, esc: bool, nav: [2]i8, use: bool) void {
         return;
     }
     const was = Bag.px_of(self.windows.bag.at);
+    const right = &self.inventory.right;
+    const held_at = std.mem.indexOfScalar(?combat.Weapon, &right.slots, self.player.weapon);
     const ev: Bag.Event = if (key or esc)
         self.windows.bag.back()
     else if (nav[0] != 0 or nav[1] != 0)
-        self.windows.bag.nav(nav, &self.inventory)
+        self.windows.bag.nav(nav)
     else if (use)
         self.windows.bag.press(&self.inventory)
     else
@@ -59,6 +62,10 @@ pub fn bag(self: *Game, key: bool, esc: bool, nav: [2]i8, use: bool) void {
         .lifted, .dropped, .put_back => {
             self.sounds.insert(.switch_item);
             self.ui.cursor.used = 0;
+            // the class in hand moved out: the one now in its slot comes up, else the next
+            const p = &self.player;
+            const there = if (held_at) |k| right.slots[k] else null;
+            if (!right.holds(p.weapon)) p.weapon = there orelse right.next(p.weapon);
         },
         .refused => self.sounds.insert(.clunk),
         .use => eat(self, Bag.food_index(&self.inventory, self.windows.bag.at).?),

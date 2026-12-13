@@ -43,7 +43,7 @@ pub fn pendulum(m: combat.Move) bool {
 // a chain of two pendulum swings, armored while the stone comes; the heavy crushes just ahead,
 // shoving all around the impact outward, the second heavy hauls the stone round in a full spin;
 // the charged heavy raises it high and drops it, the ground cracking ahead
-pub const class: combat.Class = .{ .lights = 2, .armor = true };
+pub const class: combat.Class = .{ .lights = 2, .armor = true, .bag = true };
 pub const moves = .{
     .light1 = .{
         .windup = 11,
@@ -148,4 +148,5 @@ pub const moves = .{
         .niche = .{ .area = 14 },
     },
     .riposte = .{ .motion = .boulderhead_slam },
+    .parry = .{ .motion = .boulderhead_guard },
 };

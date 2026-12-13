@@ -34,6 +34,7 @@ test "thorns hurt: half a heart, knockback, blink, then hurt again; apples heal"
     const before = g.player.pos;
     g.step(.empty);
     try t.expect(g.player.pos[1] > before[1]);
+    g.inventory.owned = .initMany(&.{ .hedgecutter, .moon });
     _ = g.inventory.add(.apple, 1);
     g.step(test_util.press(.bag));
     g.step(.empty);

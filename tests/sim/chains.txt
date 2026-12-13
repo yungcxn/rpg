@@ -32,7 +32,7 @@ step 1
 expect move=heavy stamina=10.0
 step 200
 # the greatsword: sweep, backhand finisher
-tap swap
+weapon bridgebreaker
 step 1
 tap attack
 step 1
@@ -59,7 +59,7 @@ step 1
 expect move=heavy
 step 200
 # the saber: swing, backhand, swing, stab
-tap swap
+weapon wren
 step 1
 tap attack
 step 1

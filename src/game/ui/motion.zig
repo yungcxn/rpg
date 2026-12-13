@@ -87,17 +87,25 @@ pub const Cursor = struct {
     dx: i16 = 0,
     dy: i16 = 0,
     used: u8 = long_ago,
+    landed: u8 = long_ago,
 
     // the place moved by `by` px: the cursor glides there from where it was drawn
     pub fn glide(self: *Cursor, by: [2]i16) void {
         self.dx -= by[0];
         self.dy -= by[1];
+        self.landed = 0;
     }
 
     pub fn step(self: *Cursor) void {
         self.dx = @divTrunc(self.dx, 2);
         self.dy = @divTrunc(self.dy, 2);
         self.used +|= 1;
+        self.landed +|= 1;
+    }
+
+    // a class sign under the cursor turns once as the cursor lands on it or uses it
+    pub fn sign_pose(self: Cursor) Pose {
+        return flip_pose(@min(self.used, self.landed));
     }
 };
 
@@ -114,6 +122,13 @@ pub const toast_out = 6;
 pub const toast_ticks = toast_in + toast_hold + toast_out;
 pub const flip_ticks = 6;
 pub const Pose = enum(u2) { full, half, edge };
+
+/// a sign's one turn, `ticks` since it began: half, edge on, half, then whole
+pub fn flip_pose(ticks: u8) Pose {
+    if (ticks >= flip_ticks) return .full;
+    const half = flip_ticks / 2;
+    return if (ticks == half - 1 or ticks == half) .edge else .half;
+}
 
 pub const Hud = struct {
     counts: std.enums.EnumArray(items.Id, u8) = .initFill(0),
@@ -206,9 +221,8 @@ pub const Hud = struct {
         const ticks = self.flip_t;
         if (ticks >= flip_ticks) return .{ .class = now, .pose = .full };
 
-        const half = flip_ticks / 2;
-        const pose: Pose = if (ticks == half - 1 or ticks == half) .edge else .half;
-        return .{ .class = if (ticks < half) self.old_weapon else self.weapon, .pose = pose };
+        const old = ticks < flip_ticks / 2;
+        return .{ .class = if (old) self.old_weapon else self.weapon, .pose = flip_pose(ticks) };
     }
 
     pub fn toast_out_px(self: Hud, width: u32) ?u32 {
@@ -287,6 +301,20 @@ test "a window: a line widens 4 ticks, the plate unrolls 6, glints 2, closes in 
         w.step();
     }
     try t.expectEqual(@as(?Size, null), w.shape(full));
+}
+
+test "a sign under the bag cursor turns once as it lands there, and again as it is used" {
+    const t = std.testing;
+    var c: Cursor = .{};
+    try t.expectEqual(Pose.full, c.sign_pose());
+    c.glide(.{ 22, 0 });
+    const want = [flip_ticks + 1]Pose{ .half, .half, .edge, .edge, .half, .half, .full };
+    for (want) |w| {
+        try t.expectEqual(w, c.sign_pose());
+        c.step();
+    }
+    c.used = 0;
+    try t.expectEqual(Pose.half, c.sign_pose());
 }
 
 test "the bag cursor glides home in 5 ticks" {

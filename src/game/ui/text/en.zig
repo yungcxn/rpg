@@ -60,10 +60,12 @@ pub const strings: Strings = .{
         .tab = "Bag",
         .left_hand = "Left hand",
         .right_hand = "Right hand",
-        .blades = .{ "Sword", "Greatsword", "Saber", "Moon sword", "Fallow", "Dreck" },
+        .blades = .{
+            "Sword", "Greatsword",       "Saber",  "Moon sword",  "Fallow",
+            "Dreck", "Shepherd's Reach", "Shears", "Boulderhead", "Well Chain",
+        },
         .left_slot = "Left hand, slot {d}",
-        .right_slot = "Right hand, {s}",
-        .ordinals = .{ "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th" },
+        .right_slot = "Right hand, slot {d}",
         .toast = "*+{d}* {s}",
     },
     .cards = .init(.{
@@ -230,7 +232,7 @@ pub const strings: Strings = .{
         },
         .shears_rule = .{
             .name = "Shears behind",
-            .about = "Roll through an enemy, hit it from behind.",
+            .about = "Needle, +1 damage. A roll through hits the back.",
         },
         .shears_art = .{
             .name = "Snap shut",
@@ -238,7 +240,7 @@ pub const strings: Strings = .{
         },
         .boulderhead_rule = .{
             .name = "Boulder shove",
-            .about = "A slam shoves the target into a second enemy.",
+            .about = "Hooped stone, +1 damage. A slam shoves into one.",
         },
         .boulderhead_art = .{
             .name = "Millstone roll",
@@ -246,7 +248,7 @@ pub const strings: Strings = .{
         },
         .wellchain_rule = .{
             .name = "Long chain",
-            .about = "More reach, and it pulls enemies off ledges.",
+            .about = "Grapnel, +1 damage. More reach, pulls off ledges.",
         },
         .wellchain_art = .{
             .name = "Wrecking ball",

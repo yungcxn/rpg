@@ -706,3 +706,11 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 2026-12-13 moon-wake page (crescent from the swing's middle, wake, longer mist): "now nice".
 2026-12-13 charge-cue page (a star twinkles on the blade tip as the charge comes full; ting
   or shing): "review done is nice"; sound picked: the ting.
+2026-12-13 crack-wall page (the drop's crack meeting a wall: its own thud and clods): "nice, done".
+2026-12-13 class-signs page (the four new classes' bag icons and hud signs): "nice! could they
+  have their turn animation when selected or hovered?" (q and a: one turn on hover and on pick).
+2026-12-13 moon-cleave page (the stone planted ahead in its box, not at the feet): "i dont get
+  what changed" (explained in chat; q and a: kept, round 2 judges it in play).
+2026-12-13 fallow-frames page (scythe in charge, parry, riposte; boulderhead's guard): "nice,
+  but how do we parry again? and do we have a really satisfying parry sound and nice parry
+  window?" (q and a: window 200 ms; one better shared parry sound on a page).

@@ -131,6 +131,8 @@ pub fn blow_of(motion: combat.Motion, move: combat.Move) Blow {
         .thrust,
         .stab,
         .guard,
+        .fallow_guard,
+        .boulderhead_guard,
         .read_fire,
         .read_thunder,
         .read_fire_hold,

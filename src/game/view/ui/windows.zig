@@ -82,9 +82,9 @@ fn left_where_of(comptime l: *const Strings) [Inventory.quickslots][]const u8 {
     return out;
 }
 
-fn right_where_of(comptime l: *const Strings) [combat.in_hand][]const u8 {
-    var out: [combat.in_hand][]const u8 = undefined;
-    for (&out, l.bag.ordinals) |*w, o| w.* = std.fmt.comptimePrint(l.bag.right_slot, .{o});
+fn right_where_of(comptime l: *const Strings) [combat.right_slots][]const u8 {
+    var out: [combat.right_slots][]const u8 = undefined;
+    for (&out, 0..) |*w, k| w.* = std.fmt.comptimePrint(l.bag.right_slot, .{k + 1});
     return out;
 }
 

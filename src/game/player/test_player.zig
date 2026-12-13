@@ -300,22 +300,19 @@ test "a riposte goes on an empty bar and cannot be hurt; other moves need stamin
     try testing.expect(p.invulnerable() and p.events.spend == 0);
 }
 
-test "the right hand swaps only while free, round the blades and the owned scrolls" {
+test "the right hand swaps only while free, round its filled slots" {
     const testing = std.testing;
     var p = Player.init(overworld.spawn);
     p.update(.{ .swap = true }, &overworld.solid);
-    try testing.expect(p.events.swapped and p.weapon == .bridgebreaker);
+    try testing.expect(p.events.swapped and p.weapon == .moon);
     p.update(.{ .press = .light }, &overworld.solid);
     p.update(.{ .swap = true }, &overworld.solid);
-    try testing.expect(!p.events.swapped and p.weapon == .bridgebreaker);
+    try testing.expect(!p.events.swapped and p.weapon == .moon);
     _ = until_free(&p, .{}, 200);
-    for (0..combat.blades - 1) |_| p.update(.{ .swap = true }, &overworld.solid);
+    p.update(.{ .swap = true }, &overworld.solid);
     try testing.expectEqual(combat.Weapon.hedgecutter, p.weapon);
-    const order = [_]combat.Weapon{
-        .hedgecutter, .bridgebreaker, .wren, .thunder, .fire, .moon, .fallow, .dreck,
-    };
-    const cycle: combat.Cycle = .{ .order = order, .len = 4 };
-    for ([_]combat.Weapon{ .bridgebreaker, .wren, .thunder, .hedgecutter }) |want| {
+    const cycle: combat.Cycle = .{ .slots = .{ .thunder, null, .shears } };
+    for ([_]combat.Weapon{ .thunder, .shears, .thunder }) |want| {
         p.update(.{ .swap = true, .cycle = cycle }, &overworld.solid);
         try testing.expectEqual(want, p.weapon);
     }

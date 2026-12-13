@@ -98,6 +98,18 @@ const others = struct {
         .frames = swing_frames.snips,
         .arc = .shears_back,
     };
+    pub const boulderhead_guard: Pose = .{
+        .body = art_player.arcs.get(.boulderhead_back),
+        .frames = still,
+        .arc = .boulderhead_back,
+        .held = true,
+    };
+    pub const fallow_guard: Pose = .{
+        .body = art_player.arcs.get(.hook),
+        .frames = still,
+        .arc = .hook,
+        .held = true,
+    };
     pub const boulderhead_brace: Pose = .{
         .body = art_player.arcs.get(.swing),
         .frames = still,

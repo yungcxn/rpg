@@ -230,13 +230,15 @@ pub fn init() Game {
 }
 
 // every hand thing for play and tests: the lantern, all rings (three in the quickslots, the
-// rest in the bag) and the scrolls, no toast for them
+// rest in the bag), the scrolls (fire in the right hand's third slot) and every blade, no toast
+// for them
 fn dev_items(self: *Game) void {
     const all = [_]items.Id{
-        .moon_ring,   .plated_ring,    .lantern,     .blood_ring,
-        .animal_ring, .thunder_scroll, .fire_scroll,
+        .moon_ring,   .plated_ring, .lantern,        .blood_ring,
+        .animal_ring, .fire_scroll, .thunder_scroll,
     };
     for (all) |it| _ = self.inventory.add(it, 1);
+    for (combat.all_blades) |w| self.inventory.own(w);
     self.sync_strains();
     for (all) |it| self.ui.hud.counts.set(it, 1);
 }
@@ -873,13 +875,15 @@ test "no ring in hand: the morph key huffs, the left slot blinks, a hint says wh
     try t.expect(g.player.mode == .morph and g.player.morph_to == .leopard);
 }
 
-test "dev start: every ring and scroll, the moon-ring active, their branches open; none bare" {
+test "dev start: every ring, scroll and class, the moon-ring active, their branches open" {
     const t = std.testing;
     var g = Game.init_plain();
     try t.expect(g.inventory.ring() == null and !g.skilltree.branch_open(.wolf));
-    try t.expect(g.skilltree.branch_open(.blade));
+    try t.expect(g.skilltree.branch_open(.blade) and !g.inventory.owned.contains(.shears));
     g.dev_items();
     try t.expectEqual(@as(?items.Id, .moon_ring), g.inventory.held());
-    try t.expect(g.inventory.arms().contains(.thunder) and g.inventory.arms().contains(.fire));
+    try t.expectEqual(@as(usize, combat.in_hand), g.inventory.owned.count());
+    const W = combat.Weapon;
+    try t.expectEqual([3]?W{ .hedgecutter, .moon, .fire }, g.inventory.right.slots);
     try t.expect(g.skilltree.branch_open(.vampire));
 }

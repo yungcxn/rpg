@@ -25,6 +25,10 @@ design ui: the user's decisions on the hud, menus, bag, controls and text
   back; the right row orders the cycle the same way. Right hand three slots (the user
   2026-12-13, q and a): like the left hand, the player chooses 3 classes for the right hand, the
   rest wait in the inventory (the bag); a fresh start holds Hedgecutter, Moon and the fire scroll.
+  The four new classes (the user 2026-12-13, q and a): the dev start owns them from the start,
+  waiting in the bag; a player start does not own them until a found item hands one over.
+  Built 2026-12-13: a class set down in the grid leaves the hand (the last one stays), the grid
+  grew to 10 x 4 (every class out of the hand keeps a place; 4 rows fit the 160 px view).
 - carry and throw (the user 2026-12-06, q and a): the pot held at the chest; a throw leaves the
   hands at about mouth height; the release arms hand-drawn (the render's head hides them).
   bag items (the user 2026-12-06, page ui-bag): no split of food and other items: one concise
@@ -41,3 +45,5 @@ design ui: the user's decisions on the hud, menus, bag, controls and text
   follows); the gold card whole bright gold with sparkle pixels. Taking one off: the reverse tug
   (out, a beat, back to its pocket in a small arc with one flip, ~14 ticks, crinkle then
   card_snap).
+- bag class signs (2026-12-13, q and a): a sign turns once (the hud's flip: full, half, edge)
+  when the bag cursor lands on its slot and when it is picked up; never a loop.

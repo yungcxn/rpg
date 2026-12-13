@@ -21,7 +21,7 @@
       "id": "combat-fix",
       "title": "combat fixes and playtest rounds: ring, mana, charge, round 1",
       "topic": "combat-fix",
-      "state": "ready",
+      "state": "review",
       "at": "2026-12-13 03:40",
       "after": [],
       "notes": [
@@ -159,9 +159,10 @@
         {
           "id": "crack-wall-sound",
           "title": "the drop's crack meeting a wall: its own short sound (heave, clods) beside the look",
-          "state": "idea",
+          "state": "done",
           "notes": [
-            "dummy-targets 2026-12-13: the wall heave has clods and dust, no sound; a sound page"
+            "built: boulderhead_crack_wall (earth thud, clods) where the crack meets a wall",
+            "listen clips boulderhead crack_wall and crack_wall_mute (tools/listen)"
           ]
         },
         {
@@ -173,19 +174,48 @@
           ]
         },
         {
+          "id": "right-hand-three",
+          "title": "the right hand holds three classes; the rest wait in the bag",
+          "state": "done",
+          "notes": [
+            "the user 2026-12-13: \"reduce right hand to three items\" (kb/design/ui.txt bag)",
+            "today combat.Cycle holds every owned class (Bag.zig right_x, in_hand slots)",
+            "answered: chosen 3 like the left hand, rest in the bag; start hedgecutter, moon, fire"
+          ]
+        },
+        {
           "id": "combat-bag-hooks",
           "title": "the four new classes (reach, shears, boulderhead, wellchain) in bag, cycle, dev start",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "the user 2026-12-13: moved into combat-fix; \"add them to the dev start inv\"",
+            "the user 2026-12-13: in the dev start's bag from the start; a player start: not owned",
             "hooks in plans/combat.txt (Cycle in_hand, Bag arms); drop combat.not_in_bag",
-            "own bag looks and hud hand signs (debt: art.weapon_sign has 8): a review page"
+            "Weapon enum: blades first (the four after dreck) so bag and hud index by class"
+          ]
+        },
+        {
+          "id": "bag-looks",
+          "title": "the four's own bag icons and hud hand signs (art.weapon_sign has 8): a review page",
+          "state": "done",
+          "notes": [
+            "drawn 2026-12-13: sheet cells 107-118 row 45, grids agent/workfiles/art/ui/signs/",
+            "question: do the four read at 1x beside the sword and Fallow (page step 1)"
+          ]
+        },
+        {
+          "id": "tree-weapon-levels",
+          "title": "tree: the four new twigs' words, blade previews, damage per balance",
+          "state": "done",
+          "notes": [
+            "done 12-07 in weapon-levels: Tree.blade_level, +1 dmg, the old three's words",
+            "left: menu previews the blade at the node's level; the four's rule words as old 3",
+            "damage step per level as weapon-balance sets it (now +1 a level)"
           ]
         },
         {
           "id": "reach-run-still",
           "title": "reach's levelled run stands still with no stick held: run along the facing",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "costs 5 stamina a stride and its box is out (Player.zig niche walk)"
           ]
@@ -193,27 +223,68 @@
         {
           "id": "moon-cleave",
           "title": "moon cleave: stone drawn at the feet, box a body ahead; charged slides; slow stacks",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "contact frames heavy mt 48-53; charged 2.7 px a tick (combat.zig:494 moon_carry)",
-            "pace 1.25x times heavy 1.5x: 42 tick wind up on one frame (combat.zig:482-523)"
+            "built: cleave right 35 deg, up -105 deg, the stone lands in its hit box (page)",
+            "kept as picked 2026-12-08: the 42 tick hang, the charged carry (38 px): round 2 judges",
+            "slow stacks: tests hold one stack at level 1, two from 2; nothing off found"
           ]
         },
         {
           "id": "fallow-frames",
           "title": "fallow shows no scythe in charge, parry, riposte wind up; boulderhead parry no guard",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "fallow.zig defines no charge, parry, riposte: inherits motions its blade art lacks",
-            "art: pose and look go to a review page"
+            "built: Fallow's charge holds the spin's wind up, parry the hook's (held), riposte dash",
+            "Boulderhead's parry boulderhead_guard: the back swing's wind up held, stone raised",
+            "question: do the three read (page steps 1-3)"
           ]
         },
         {
           "id": "fire-circle-look",
           "title": "fire circle: back flames drawn over the player; its noon light a dot checker",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "view/fight/effects.zig:118-131 flame y; view/world/lights.zig:143-146"
+          ]
+        },
+        {
+          "id": "bag-sign-turn",
+          "title": "bag: a class sign turns once (the hud's flip) as the cursor lands on it or picks it",
+          "state": "done",
+          "notes": [
+            "the user 2026-12-13 (class-signs page); kb/design/ui.txt bag class signs",
+            "hud flip: ui/motion.zig Hud.sign; bag draws pose full only (view/ui/bag.zig thing_px)"
+          ]
+        },
+        {
+          "id": "parry-window",
+          "title": "parry: the active window 12 ticks (200 ms) on every class, a whiff recovers in full",
+          "state": "done",
+          "notes": [
+            "q and a 2026-12-13 (kb/design/combat.txt parry); today hedgecutter active 8",
+            "classes inherit hedgecutter's parry; tests naming 8 ticks move with it"
+          ]
+        },
+        {
+          "id": "parry-sound",
+          "title": "parry: one better shared parry sound, a page with options against today's ring",
+          "state": "review",
+          "notes": [
+            "q and a 2026-12-13: shared, not per class; a today (parry_old), b ching, c clang",
+            "game plays b now: parry + parry_body layered (mob_turn.zig); clips tools/listen/blades.zig",
+            "after the verdict: winner named parry/parry_body, drop the rest and Clip swap slice stays"
+          ],
+          "page": "2026-12-13-parry-sound"
+        },
+        {
+          "id": "weapon-key-map",
+          "title": "remap every weapon's attacks to one key and level scheme (signature heavy never a charge)",
+          "state": "waits",
+          "notes": [
+            "the user 2026-12-13: lose no attack, only reshuffle keys; weapon for weapon in chat",
+            "the session shows a class's current keys and levels, the user says what moves",
+            "shown: hedgecutter (waits); then bridgebreaker wren moon fallow dreck reach shears boulder"
           ]
         },
         {
@@ -614,19 +685,6 @@
       ]
     },
     {
-      "id": "right-hand-three",
-      "title": "the right hand holds three classes; the rest wait in the bag",
-      "topic": "items-ui",
-      "state": "ready",
-      "at": "2026-12-13 01:05",
-      "after": [],
-      "notes": [
-        "the user 2026-12-13: \"reduce right hand to three items\" (kb/design/ui.txt bag)",
-        "today combat.Cycle holds every owned class (Bag.zig right_x, in_hand slots)",
-        "answered: chosen 3 like the left hand, rest in the bag; start hedgecutter, moon, fire"
-      ]
-    },
-    {
       "id": "death-screen",
       "title": "death screen (still air), hands and tree",
       "topic": "items-ui",
@@ -718,6 +776,14 @@
           "state": "idea",
           "notes": [
             "s = along, not i * step: tree changes, a hole at 686,694 (4 px); an art round"
+          ]
+        },
+        {
+          "id": "tree-blade-preview",
+          "title": "the tree shows a class node's blade look at its level (no room on the 38 px board)",
+          "state": "idea",
+          "notes": [
+            "from tree-weapon-levels 2026-12-13: a layout and a review page of its own"
           ]
         }
       ]
@@ -1340,7 +1406,7 @@
         },
         {
           "id": "bag-walk-shelf-key",
-          "title": "bag state walk: its dedupe key leaves out Inventory.shelf",
+          "title": "bag state walk: its dedupe key leaves out Inventory.shelf and rack",
           "state": "idea",
           "notes": [
             "small-game-1: the full key was judged too many states; placements may go unwalked",
@@ -1503,32 +1569,6 @@
       ]
     },
     {
-      "id": "classes-bag-tree",
-      "title": "the four new classes in the bag and the tree: looks, words, previews",
-      "topic": "weapons",
-      "state": "ready",
-      "at": "2026-12-07 02:15",
-      "after": [
-        "combat-fix"
-      ],
-      "notes": [
-        "before difficulty (the user 2026-12-10): weapon-balance retunes the damage step later"
-      ],
-      "est": 170,
-      "subs": [
-        {
-          "id": "tree-weapon-levels",
-          "title": "tree: the four new twigs' words, blade previews, damage per balance",
-          "state": "ready",
-          "notes": [
-            "done 12-07 in weapon-levels: Tree.blade_level, +1 dmg, the old three's words",
-            "left: menu previews the blade at the node's level; the four's rule words as old 3",
-            "damage step per level as weapon-balance sets it (now +1 a level)"
-          ]
-        }
-      ]
-    },
-    {
       "id": "weapon-sounds",
       "title": "own swing and hit sounds per class and level, fitting the looks",
       "topic": "weapons",
@@ -1630,6 +1670,20 @@
             "seen by lane cyborg-moves"
           ]
         }
+      ]
+    },
+    {
+      "id": "weapon-finds",
+      "title": "a found item per new class, so a player start can own the four",
+      "topic": "weapons",
+      "state": "idea",
+      "at": "2026-12-13 04:27",
+      "after": [
+        "combat-fix"
+      ],
+      "notes": [
+        "the user 2026-12-13: dev start owns all; a player start only once found (Inventory.own)",
+        "where each lies in the world and its icon: a decision and a page"
       ]
     },
     {

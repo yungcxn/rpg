@@ -30,9 +30,9 @@ stamina: ?f32 = null,
 health: ?u8 = null,
 human: bool = false,
 answered: bool = false,
-// a/b pages: sounds left out, and one sound heard as another in its place
+// a/b pages: sounds left out, and sounds heard as others in their place
 mute: std.EnumSet(sim.recipes.Id) = .empty,
-swap: ?[2]sim.recipes.Id = null,
+swap: []const [2]sim.recipes.Id = &.{},
 
 pub fn times(comptime s: []const u8, comptime n: usize) []const u8 {
     var out: []const u8 = "";
@@ -123,7 +123,7 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
             while (true) {
                 game.step(ctl.actions());
                 game.sounds = game.sounds.without(ambient.unionWith(clip.mute));
-                if (clip.swap) |pair| for (game.sounds.entries[0..game.sounds.len]) |*e| {
+                for (clip.swap) |pair| for (game.sounds.entries[0..game.sounds.len]) |*e| {
                     if (e.sound == pair[0]) e.sound = pair[1];
                 };
                 try log(&game, events);

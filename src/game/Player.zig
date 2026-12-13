@@ -308,12 +308,14 @@ fn attack_tick(self: *Player, input: Input, solid: *const grid.Tiles.Solid) bool
         const px = move_spec.step + move_spec.lance_step(self.mode_ticks);
         self.move_by(.{ ahead[0] * px, ahead[1] * px }, solid);
     }
-    const walking = move_spec.niche.walk > 0 and (input.x != 0 or input.y != 0);
+    // a steered run goes on along the facing with no stick held (Reach's levelled run)
+    const steered = input.x != 0 or input.y != 0;
+    const walking = move_spec.niche.walk > 0 and (steered or move_spec.niche.steers);
     if (move_spec.niche.steers) self.niche.running = if (walking) self.niche.running +| 1 else 0;
     if (walking) {
         const way = direction(input.x, input.y, self.dir);
         self.move_by(.{ way[0] * move_spec.niche.walk, way[1] * move_spec.niche.walk }, solid);
-        if (move_spec.niche.steers) self.dir = facing(self.dir, input.x, input.y);
+        if (move_spec.niche.steers and steered) self.dir = facing(self.dir, input.x, input.y);
     }
     const let_go = if (self.hold) null else move_spec.niche.let_go;
     if (let_go != null and input.tired) {

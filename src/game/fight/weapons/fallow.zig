@@ -79,6 +79,10 @@ pub const moves = .{
         .stamina = 45,
         .cancel_from = 36,
     },
+    // the charge holds the spin's wind up, the parry the scythe up, the riposte a reaping dash
+    .charge = .{ .motion = .spin },
+    .parry = .{ .motion = .fallow_guard },
+    .riposte = .{ .motion = .dash },
     .roll_attack = .{ .motion = .reap, .reach = 16, .sweep = 40, .step = 1.2, .stamina = 22 },
     .sprint_attack = .{
         .windup = 6,

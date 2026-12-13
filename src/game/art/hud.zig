@@ -50,13 +50,19 @@ pub const static = [4]u32{
 pub const separator = engine.cell.at(79, 45);
 pub const heart_flash = engine.cell.at(80, 45);
 pub const heart_chips = [2]u32{ engine.cell.at(81, 45), engine.cell.at(82, 45) };
-pub const weapon_sign = [8][3]u32{
+// a sign per class the bag holds, in the classes' order (the blades, then the scrolls): full,
+// half and edge on
+pub const weapon_sign = [12][3]u32{
     .{ engine.cell.at(83, 45), engine.cell.at(84, 45), engine.cell.at(85, 45) },
     .{ engine.cell.at(86, 45), engine.cell.at(87, 45), engine.cell.at(88, 45) },
     .{ engine.cell.at(89, 45), engine.cell.at(90, 45), engine.cell.at(91, 45) },
     .{ engine.cell.at(98, 45), engine.cell.at(99, 45), engine.cell.at(100, 45) },
     .{ engine.cell.at(101, 45), engine.cell.at(102, 45), engine.cell.at(103, 45) },
     .{ engine.cell.at(104, 45), engine.cell.at(105, 45), engine.cell.at(106, 45) },
+    .{ engine.cell.at(107, 45), engine.cell.at(108, 45), engine.cell.at(109, 45) },
+    .{ engine.cell.at(110, 45), engine.cell.at(111, 45), engine.cell.at(112, 45) },
+    .{ engine.cell.at(113, 45), engine.cell.at(114, 45), engine.cell.at(115, 45) },
+    .{ engine.cell.at(116, 45), engine.cell.at(117, 45), engine.cell.at(118, 45) },
     .{ engine.cell.at(92, 45), engine.cell.at(93, 45), engine.cell.at(94, 45) },
     .{ engine.cell.at(95, 45), engine.cell.at(96, 45), engine.cell.at(97, 45) },
 };

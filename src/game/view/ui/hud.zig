@@ -163,7 +163,6 @@ pub fn draw(out: []engine.layout.Sprite, game: *const Game, glyphs: bool, view_h
     const vessel = game.skilltree.stamina_max;
     n += left_hand(out[n..], game, @floatFromInt(left_x_for(hearts, vessel)));
     const sign = h.sign(@backingInt(game.player.weapon));
-    // shortcut: the four new classes have no sign drawn yet, none shows; combat-bag-hooks
     if (shows_sign(game.player.shape()) and sign.class < art_hud.weapon_sign.len) {
         const sign_cell = art_hud.weapon_sign[sign.class][@backingInt(sign.pose)];
         const sign_x: f32 = @floatFromInt(sign_x_for(hearts, vessel));
@@ -451,16 +450,14 @@ test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks
         }
     }.of;
     const first = buf[0..draw(&buf, &g, false, scene.view_h)];
-    try t.expectEqual(art_hud.weapon_sign[0][0], sign_cell(first, at));
+    const sword = art_hud.weapon_sign[@backingInt(combat.Weapon.hedgecutter)];
+    const moon = art_hud.weapon_sign[@backingInt(combat.Weapon.moon)];
+    try t.expectEqual(sword[0], sign_cell(first, at));
     var swap: controls.Actions = .empty;
     swap.insert(.swap);
     g.step(swap);
-    try t.expectEqual(combat.Weapon.bridgebreaker, g.player.weapon);
-    const want = [_]u32{
-        art_hud.weapon_sign[0][1], art_hud.weapon_sign[0][1], art_hud.weapon_sign[0][2],
-        art_hud.weapon_sign[1][2], art_hud.weapon_sign[1][1], art_hud.weapon_sign[1][1],
-        art_hud.weapon_sign[1][0],
-    };
+    try t.expectEqual(combat.Weapon.moon, g.player.weapon);
+    const want = [_]u32{ sword[1], sword[1], sword[2], moon[2], moon[1], moon[1], moon[0] };
     for (want) |c| {
         try t.expectEqual(c, sign_cell(buf[0..draw(&buf, &g, false, scene.view_h)], at));
         g.step(.empty);

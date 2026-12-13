@@ -164,3 +164,8 @@ statuses (the user 2026-12-07, q and a; none built yet):
   draws cracked (the user: "halfs are cracked when below 10"), so a half is full, cracked or
   empty. Stamina and mana 25 at the start, +10 a vessel, cap 150; costs rescaled to that. Mob
   hp and damage, burn and zap on the same hp scale in the same job; arpg or terraria numbers.
+- parry (2026-12-13, q and a): the active window 12 ticks (200 ms, souls games' size) on every
+  class, a whiff still recovers in full; one better shared parry sound for every class (a page
+  with options), not one per class.
+- weapon key map (2026-12-13, the user): no implemented attack is lost; the moves are only
+  reshuffled onto keys, class by class as the user decides from each class's current map.

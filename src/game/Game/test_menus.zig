@@ -28,6 +28,7 @@ test "the bag opens and closes with I, the world waits meanwhile" {
 test "the bag: opens on the first grid thing, E lifts it onto a slot, food is eaten, Esc closes" {
     const t = std.testing;
     var g = Game.init_plain();
+    g.inventory.owned = .initMany(&.{ .hedgecutter, .moon });
     _ = g.inventory.add(.lantern, 1);
     _ = g.inventory.add(.apple, 2);
     g.inventory.left = @splat(null);

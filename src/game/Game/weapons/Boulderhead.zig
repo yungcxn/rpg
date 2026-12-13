@@ -231,6 +231,7 @@ fn meets_wall(game: *Game, c: Crack, px: f32) void {
     particles.kick_up_ground(game, at, back, 1.2, 4);
     game.parts.spray(.clod, at, 1, wall_clods, back, 1.0, 1.2, 1.4);
     game.parts.burst(.dust, at, 1, wall_clods, 0.8, 0.3);
+    game_sound.play_at(game, .boulderhead_crack_wall, at[0]);
 }
 
 // a rising spike strikes what stands on its foot: the drop's blow with the whole bar, past any
@@ -548,7 +549,7 @@ test "boulderhead: the crack stops at a wall: a mob past it stands" {
     try t.expectEqual(@as(u8, 200), g.mobs.hp[0]);
 }
 
-test "boulderhead: the crack runs up to a wall's foot a step short of it and heaves the ground" {
+test "boulderhead: the crack runs up to a wall's foot a step short of it, heaves, is heard" {
     var g = Game.init_plain();
     g.solid = @splat(false);
     g.mobs.n = 0;
@@ -566,6 +567,7 @@ test "boulderhead: the crack runs up to a wall's foot a step short of it and hea
     };
     run_crack(&g);
     try t.expect(g.parts.count(.crack) > 0 and g.parts.count(.clod) > 0);
+    try t.expect(g.sounds.contains(.boulderhead_crack_wall));
     try t.expectEqual(boulderhead.crack_px, g.boulder.crack.?.run);
 }
 

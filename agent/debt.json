@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-13 02:53",
-      "secs": 27.104,
+      "at": "2026-12-13 14:09",
+      "secs": 28.47,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -64,8 +64,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-13 03:29",
-      "secs": 24.149307037,
+      "at": "2026-12-13 14:24",
+      "secs": 132.99118395,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -83,8 +83,8 @@
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-13 03:33",
-      "secs": 22.856,
+      "at": "2026-12-13 14:01",
+      "secs": 23.264,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -100,8 +100,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-13 03:14",
-      "secs": 188.879,
+      "at": "2026-12-13 14:24",
+      "secs": 191.697,
       "budget": 180,
       "cmd": "zig run agent/tools/gate.zig -- --gpu",
       "note": ""
@@ -116,11 +116,6 @@
       "secs": 49.63,
       "budget": 30,
       "cmd": "blender",
-      "note": ""
-    },
-    {
-      "at": "2026-12-10 01:30",
-      "what": "shortcut: the hud shows no hand sign for spear, daggers, maul and chain (view/ui/hud.zig, art.weapon_sign has 8); drawn in combat-bag-hooks",
       "note": ""
     },
     {

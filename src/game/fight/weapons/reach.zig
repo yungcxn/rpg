@@ -24,7 +24,7 @@ pub const ram_stamina = 5;
 // end; light held levels Reach for a run through the herd while stamina lasts, let go into a
 // thrust; the heavy strikes one with the bell, the held heavy rakes a full round into one heap,
 // both hopping back out
-pub const class: combat.Class = .{};
+pub const class: combat.Class = .{ .bag = true };
 pub const moves = .{
     .light1 = .{
         .windup = 6,

@@ -162,6 +162,7 @@ test "a blade level deals +1 and shows its next look, on its own class only" {
 test "hit during a Bridgebreaker swing: hearts lost, the swing goes on; swaps keep on respawn" {
     const t = std.testing;
     var g = Game.init_plain();
+    g.inventory.put_right_at(.bridgebreaker, 1);
     g.step(test_util.press(.swap));
     try t.expect(g.sounds.contains(.switch_item) and g.player.weapon == .bridgebreaker);
     g.step(.empty);

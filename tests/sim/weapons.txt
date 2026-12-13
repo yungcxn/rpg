@@ -1,7 +1,11 @@
-# weapons and scrolls (src/game/fight/combat.zig): the right hand cycles while free
+# weapons and scrolls (src/game/fight/combat.zig): the right hand cycles its filled slots while
+# free (a player start holds the sword and the moon sword, the third slot empty)
 pause
 expect weapon=hedgecutter mana=100.0
 tap swap
+step 1
+expect weapon=moon
+weapon bridgebreaker
 step 1
 expect weapon=bridgebreaker
 tap attack
@@ -10,20 +14,14 @@ expect move=light1 stamina=70.0
 step 80
 tap swap
 step 1
-expect weapon=wren
-# a scroll in the right hand casts on the attack key: A Billion Volt's fork, fork in its chain
-# window, the big fork
+expect weapon=hedgecutter
+# a scroll found joins the free third slot; in the right hand it casts on the attack key: A
+# Billion Volt's fork, fork in its chain window, the big fork
 give thunder_scroll
 step 1
 tap swap
 step 2
-expect weapon=moon
-tap swap
-step 2
-expect weapon=fallow
-tap swap
-step 2
-expect weapon=dreck
+expect weapon=bridgebreaker
 tap swap
 step 1
 expect weapon=thunder

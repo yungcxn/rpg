@@ -31,6 +31,10 @@ pub const Weapon = enum(u8) {
     moon,
     fallow,
     dreck,
+    reach,
+    shears,
+    boulderhead,
+    wellchain,
     thunder,
     fire,
     claws,
@@ -40,10 +44,6 @@ pub const Weapon = enum(u8) {
     beam_green,
     cannon,
     punch,
-    reach,
-    shears,
-    boulderhead,
-    wellchain,
 };
 pub const Arms = std.EnumSet(Weapon);
 
@@ -63,44 +63,42 @@ fn listed(comptime kind: ?Kind, comptime in_bag: ?bool) []const Weapon {
     return out;
 }
 
-/// the blades the bag holds, first in the right hand's order
-pub const blades: comptime_int = listed(.blade, true).len;
-/// every class the right hand can hold through the bag
+/// every blade, first in the enum
+pub const all_blades = listed(.blade, true);
+pub const blades: comptime_int = all_blades.len;
+/// every class the right hand can hold through the bag: the blades, then the scrolls
 pub const in_hand: comptime_int = listed(null, true).len;
-pub const blade_arms: Arms = .initMany(listed(.blade, true));
-/// every blade, the bag's or not (balance.zig checks them all)
-pub const all_blades = listed(.blade, null);
+pub const blade_arms: Arms = .initMany(all_blades);
 
 pub fn is_scroll(w: Weapon) bool {
     return classes.getPtrConst(w).kind == .scroll;
 }
 
-// the right hand's cycle: the owned in hand classes in the order the bag set, blades first
-// until the player moves them
+/// the right hand's slots, as many as the left hand's
+pub const right_slots = 3;
+
+// the right hand: three slots of classes the bag set (an empty one is skipped); swap goes on
+// to the next filled slot
 pub const Cycle = struct {
-    order: [in_hand]Weapon = listed(null, true)[0..in_hand].*,
-    len: u8 = blades,
+    slots: [right_slots]?Weapon = .{ .hedgecutter, .moon, null },
 
-    pub fn owned(self: *const Cycle) []const Weapon {
-        return self.order[0..self.len];
+    pub fn holds(self: *const Cycle, w: Weapon) bool {
+        return std.mem.indexOfScalar(?Weapon, &self.slots, w) != null;
     }
 
-    pub fn arms(self: *const Cycle) Arms {
-        var out: Arms = .empty;
-        for (self.owned()) |w| out.insert(w);
-        return out;
-    }
-
-    // the class after `w` in the order, back to the first; one not in the order: the first
+    // the class in the filled slot after `w`'s, round to the first; one not held: the first
     pub fn next(self: *const Cycle, w: Weapon) Weapon {
-        const k = std.mem.indexOfScalar(Weapon, self.owned(), w) orelse return self.order[0];
-        return self.order[(k + 1) % self.len];
+        const k = std.mem.indexOfScalar(?Weapon, &self.slots, w) orelse right_slots - 1;
+        for (1..right_slots + 1) |step| {
+            if (self.slots[(k + step) % right_slots]) |out| return out;
+        }
+        return w;
+    }
+
+    pub fn filled(self: *const Cycle) usize {
+        return right_slots - std.mem.count(?Weapon, &self.slots, &.{null});
     }
 };
-
-pub const all_in_hand: Cycle = .{ .len = in_hand };
-// the classes the bag cannot hold yet: only a test hands them over
-pub const not_in_bag = listed(.blade, false)[0..4].*;
 
 pub const Move = enum(u8) {
     light1,
@@ -231,6 +229,8 @@ pub const Motion = enum(u8) {
     boulderhead_spin,
     boulderhead_drop,
     boulderhead_brace,
+    // the maul's parry: the haft held across, the stone up ahead
+    boulderhead_guard,
     wellchain_lash,
     wellchain_back,
     wellchain_whirl,
@@ -247,6 +247,8 @@ pub const Motion = enum(u8) {
     hook,
     dash,
     spin,
+    // the scythe's parry: held up as the hook winds up
+    fallow_guard,
     // Dreck's own: the quick shiv high and low, the backhand rip, the twist in, the smear
     shiv,
     shiv_low,
@@ -273,7 +275,7 @@ pub const Niche = struct {
     // the move that follows at once when the key held through a move is let go (Reach's run
     // into a thrust)
     let_go: ?Move = null,
-    // the stick turns the body while the move runs
+    // the stick turns the body while the move runs; with no stick it runs on along the facing
     steers: bool = false,
     // ticks a landed blade stays stuck in the mob at its end, waiting for the heavy press that
     // rips it out (`.rip`, Dreck's twist and rip); 0: it never sticks
@@ -809,26 +811,19 @@ test "spells only from scrolls: the attack keys cast, blades have no spell link"
     try t.expectEqual(thunder.bolt_poise, spec(.thunder, .light2).poise);
 }
 
-test "the right hand cycles its order, back to the first; a new class from the first" {
+test "the right hand cycles its filled slots, round to the first; a class not held the first" {
     const t = std.testing;
-    const blades_only: Cycle = .{};
-    try t.expectEqual(Weapon.bridgebreaker, blades_only.next(.hedgecutter));
-    try t.expectEqual(Weapon.moon, blades_only.next(.wren));
-    try t.expectEqual(Weapon.fallow, blades_only.next(.moon));
-    try t.expectEqual(Weapon.dreck, blades_only.next(.fallow));
-    try t.expectEqual(Weapon.hedgecutter, blades_only.next(.dreck));
-    try t.expectEqual(Weapon.hedgecutter, blades_only.next(.thunder));
-    const moved: Cycle = .{
-        .order = .{ .hedgecutter, .thunder, .bridgebreaker, .wren, .moon, .fallow, .dreck, .fire },
-        .len = 7,
-    };
-    try t.expectEqual(Weapon.thunder, moved.next(.hedgecutter));
-    try t.expectEqual(Weapon.bridgebreaker, moved.next(.thunder));
-    try t.expectEqual(Weapon.moon, moved.next(.wren));
-    try t.expectEqual(Weapon.fallow, moved.next(.moon));
-    try t.expectEqual(Weapon.dreck, moved.next(.fallow));
-    try t.expectEqual(Weapon.hedgecutter, moved.next(.dreck));
-    try t.expect(moved.arms().eql(blade_arms.unionWith(.initOne(.thunder))));
+    const start: Cycle = .{};
+    try t.expectEqual(Weapon.moon, start.next(.hedgecutter));
+    try t.expectEqual(Weapon.hedgecutter, start.next(.moon));
+    try t.expectEqual(Weapon.hedgecutter, start.next(.thunder));
+    const gap: Cycle = .{ .slots = .{ null, .fire, .wren } };
+    try t.expectEqual(Weapon.wren, gap.next(.fire));
+    try t.expectEqual(Weapon.fire, gap.next(.wren));
+    try t.expectEqual(Weapon.fire, gap.next(.dreck));
+    try t.expectEqual(@as(usize, 2), gap.filled());
+    const lone: Cycle = .{ .slots = .{ null, null, .moon } };
+    try t.expectEqual(Weapon.moon, lone.next(.moon));
 }
 
 test {
@@ -836,10 +831,12 @@ test {
     _ = @import("balance.zig");
 }
 
-test "the classes not in the bag are the ones after the forms' own" {
-    const after = std.enums.values(Weapon)[@backingInt(Weapon.punch) + 1 ..];
-    try std.testing.expectEqualSlices(Weapon, after, &not_in_bag);
-    for (not_in_bag) |w| try std.testing.expect(!is_scroll(w));
+test "the bag holds the blades, then the scrolls, first in the enum; the forms' own after" {
+    for (std.enums.values(Weapon), 0..) |w, i| {
+        const c = classes.get(w);
+        try std.testing.expectEqual(i < in_hand, c.bag);
+        try std.testing.expectEqual(i < blades, c.bag and c.kind == .blade);
+    }
 }
 
 test "swing phases follow the move's own timing" {

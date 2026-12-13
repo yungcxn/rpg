@@ -178,6 +178,14 @@ pub fn cmd_weapon(
     _ = buf;
     const w = std.meta.stringToEnum(combat.Weapon, it.next() orelse "") orelse
         return "err no such class";
+    // a class the bag holds comes into the right hand, in the slot of the one in hand
+    const inv = &game.inventory;
+    if (@backingInt(w) < combat.in_hand) {
+        inv.own(w);
+        const slots = &inv.right.slots;
+        const k = std.mem.indexOfScalar(?combat.Weapon, slots, game.player.weapon) orelse 0;
+        if (!inv.right.holds(w)) inv.put_right_at(w, @intCast(k));
+    }
     game.player.weapon = w;
     return "ok";
 }

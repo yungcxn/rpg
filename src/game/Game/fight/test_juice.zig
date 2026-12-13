@@ -78,6 +78,10 @@ test "juice: each weapon swings and hits mobs with its own sound" {
         .{ .moon_swing, .moon_hit, .moon_hit },
         .{ .fallow_reap, .fallow_hit, .fallow_hit },
         .{ .dreck_shiv, .dreck_hit, .dreck_hit },
+        .{ .reach_jab, .reach_stab, .reach_stab },
+        .{ .shears_snip, .shears_hit, .shears_hit },
+        .{ .boulderhead_swing, .boulderhead_hit, .boulderhead_hit },
+        .{ .wellchain_lash, .wellchain_hit, .wellchain_hit },
     };
     for (std.enums.values(combat.Weapon)[0..combat.blades], want) |w, snd| {
         var g = Game.init_plain();

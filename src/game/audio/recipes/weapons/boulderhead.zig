@@ -212,6 +212,30 @@ pub const boulderhead_spike: []const synth.Segment = &.{
     },
 };
 
+// the crack's front runs into a wall: earth heaving against stone, a low dull thud, then clods
+// pattering back off it
+pub const boulderhead_crack_wall: []const synth.Segment = &([_]synth.Segment{
+    .{ .wave = .noise, .dur = 0.03, .freq = 2400, .freq_end = 900, .vol = 0.2, .soft = 0.55 },
+    .{
+        .wave = .triangle,
+        .dur = 0.12,
+        .freq = 110,
+        .freq_end = 55,
+        .vol = 0.3,
+        .vol_end = 0.04,
+        .detune = 20,
+        .attack = 0.004,
+    },
+} ++ parts.tremolo(.{
+    .wave = .noise,
+    .dur = 0.16,
+    .freq = 3200,
+    .freq_end = 1800,
+    .vol = 0.07,
+    .vol_end = 0.01,
+    .soft = 0.7,
+}, 30, 0.8));
+
 // Millstone roll: the stone let off the mast rolls away on its rope, grinding over the ground
 pub const boulderhead_grind: []const synth.Segment = &(parts.tremolo(.{
     .wave = .noise,

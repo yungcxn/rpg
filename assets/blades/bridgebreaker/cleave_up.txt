@@ -3,7 +3,7 @@
 # further, a wider smear over the top, the blade planted low at the left
 size 48 48
 frame hand 29 27 ang -35 len 14 style bridgebreaker
-frame hand 26 32 ang 172 len 14 style bridgebreaker smear 27 27 18 -35 -188 6
-frame hand 26 32 ang 172 len 14 style bridgebreaker
-frame hand 26 32 ang 170 len 14 style bridgebreaker
+frame hand 26 32 ang -105 len 14 style bridgebreaker smear 27 27 18 -35 -105 6
+frame hand 26 32 ang -105 len 14 style bridgebreaker
+frame hand 26 32 ang -103 len 14 style bridgebreaker
 frame hand 28 32 ang -90 len 14 style bridgebreaker

@@ -46,5 +46,5 @@ step 200
 tap parry
 step 20
 expect mode=attack move=parry
-step 10
+step 12
 expect mode=idle

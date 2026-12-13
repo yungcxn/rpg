@@ -5,6 +5,7 @@ const Game = @import("../../Game.zig");
 const text = @import("../../ui/text.zig");
 const motion = @import("../../ui/motion.zig");
 const Bag = @import("../../ui/Bag.zig");
+const Inventory = @import("../../player/Inventory.zig");
 const catalog = @import("../../items/catalog.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
@@ -49,7 +50,6 @@ pub fn bag(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
         const p: u8 = @intCast(i);
         const row = Bag.row_of(p);
         const k = Bag.index_in_row(p);
-        if (row == .right and k >= inv.right.len) continue;
         const px = Bag.px_of(p);
         const sx = ix + @as(f32, @floatFromInt(px[0]));
         const sy = iy + @as(f32, @floatFromInt(px[1]));
@@ -57,7 +57,10 @@ pub fn bag(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
         n += 1;
         const mark: ?usize = switch (row) {
             .left => if (k == inv.left_at) 2 else @intFromBool(inv.left[k] != null),
-            .right => if (inv.right.order[k] == game.player.weapon) 2 else 1,
+            .right => if (inv.right.slots[k]) |class|
+                @as(usize, if (class == game.player.weapon) 2 else 1)
+            else
+                0,
             .grid => null,
         };
         if (mark) |m| {
@@ -66,10 +69,11 @@ pub fn bag(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
         }
         if (bg.lift == p) continue;
         const thing = Bag.thing_at(inv, p) orelse continue;
-        const hopping = p == bg.at and cursor.used < motion.hop_ticks;
-        const hop: f32 = @floatFromInt(@intFromBool(hopping));
+        const here = p == bg.at;
+        const hop: f32 = @floatFromInt(@intFromBool(here and cursor.used < motion.hop_ticks));
         const count = if (Bag.food_index(inv, p)) |f| inv.count[f] else 0;
-        n += thing_px(out[n..], thing, count, sx, sy, hop);
+        const pose: motion.Pose = if (here) cursor.sign_pose() else .full;
+        n += thing_px(out[n..], thing, count, sx, sy, hop, pose);
     }
 
     const cpx = Bag.px_of(bg.at);
@@ -86,10 +90,11 @@ pub fn bag(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
 
     const shown = if (bg.lift) |from| Bag.thing_at(inv, from) else Bag.thing_at(inv, bg.at);
     if (bg.lift != null) if (shown) |thing| {
+        const picked = motion.flip_pose(cursor.used);
         const shadow = art_hud.ground_shadow[@intFromBool(thing == .item)];
         out[n] = engine.cell.hud(cursor_x, cursor_y + shadow_dy, shadow);
         n += 1;
-        n += thing_px(out[n..], thing, 0, cursor_x, cursor_y, lift_px);
+        n += thing_px(out[n..], thing, 0, cursor_x, cursor_y, lift_px, picked);
     };
     if (shown) |thing| {
         const l = line_of(thing);
@@ -106,14 +111,15 @@ pub fn bag(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
 }
 
 // a thing in its slot: an item with its stack's count over the corner, a right hand class
-// by its sign
-pub fn thing_px(
+// by its sign in `pose`
+fn thing_px(
     out: []engine.layout.Sprite,
-    thing: Bag.Thing,
+    thing: Inventory.Thing,
     count: u8,
     x: f32,
     y: f32,
     lift: f32,
+    pose: motion.Pose,
 ) usize {
     switch (thing) {
         .item => |it| {
@@ -129,13 +135,14 @@ pub fn thing_px(
             );
         },
         .weapon => |wp| {
-            out[0] = engine.cell.hud(x, y - lift, art_hud.weapon_sign[@backingInt(wp)][0]);
+            const sign = art_hud.weapon_sign[@backingInt(wp)][@backingInt(pose)];
+            out[0] = engine.cell.hud(x, y - lift, sign);
             return 1;
         },
     }
 }
 
-pub fn line_of(thing: Bag.Thing) windows.Line {
+pub fn line_of(thing: Inventory.Thing) windows.Line {
     return switch (thing) {
         .item => |it| windows.item_lines.get(it),
         .weapon => |w| if (catalog.scroll_of(w)) |it|

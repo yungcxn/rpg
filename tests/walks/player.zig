@@ -148,7 +148,6 @@ fn input_at(i: usize) sim.Player.Input {
         .mana = b.mana,
         .riposte_ok = riposte,
         .swap = extra == .swap,
-        .cycle = sim.combat.all_in_hand,
         .morph = extra != .none and extra != .swap,
         .ring = switch (extra) {
             .morph_wolf => .wolf,
@@ -404,7 +403,7 @@ fn check_free_press(p: sim.Player) walks.Fail!void {
 const Worker = struct {
     states: []const sim.Player,
     seen: *const KeySet,
-    stay: bool,
+    hands: Hands,
     found: std.ArrayList(sim.Player) = .empty,
     mine: KeySet = .empty,
     steps: usize = 0,
@@ -423,9 +422,10 @@ const Worker = struct {
             p.dir = .down;
             try check_free_press(p);
             for (0..input_count()) |i| {
-                const in = input_at(i);
+                var in = input_at(i);
+                in.cycle = w.hands.cycle;
                 if (!relevant(p, in)) continue;
-                if (w.stay and (in.swap or in.morph)) continue;
+                if ((in.swap and !w.hands.swaps) or (in.morph and !w.hands.morphs)) continue;
                 var holds: [sim.cyborg.charge_levels + 1]u16 = undefined;
                 for (releases_at(p, in, &holds)) |held| {
                     const n = step_held(p, in, held);
@@ -450,22 +450,33 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
     var cover: Cover = Cover.empty;
     var start = sim.Player.init(walks.center);
     start.arms.levels = sim.cyborg.full;
-    const all = try walk_from(start, false, &cover);
-    std.debug.print("player walk: {d} states, {d} transitions\n", .{ all.states, all.steps });
-    try std.testing.expect(all.states > 100_000 and all.steps > 100_000_000);
-    // a class outside the bag walks without swap and morph: both leave it into the cycle
-    // the first walk covers (`Cycle.next` of a class not in the order is the first)
-    for (sim.combat.not_in_bag) |w| {
+    // the bag's classes in hands of three, each hand walked with its swaps; the first also
+    // morphs (a change back ends idle, a state every hand's swaps reach)
+    const bag_classes = std.enums.values(sim.combat.Weapon)[0..sim.combat.in_hand];
+    const slots = sim.combat.right_slots;
+    comptime std.debug.assert(bag_classes.len % slots == 0);
+    var states: usize = 0;
+    var steps: usize = 0;
+    var first: usize = 0;
+    while (first < bag_classes.len) : (first += slots) {
+        var hand: sim.combat.Cycle = .{ .slots = @splat(null) };
+        for (bag_classes[first..][0..slots], &hand.slots) |w, *slot| slot.* = w;
         var p = start;
-        p.weapon = w;
-        const own = try walk_from(p, true, &cover);
-        std.debug.print("{t} walk: {d} states, {d} transitions\n", .{ w, own.states, own.steps });
+        p.weapon = bag_classes[first];
+        const hands: Hands = .{ .cycle = hand, .swaps = true, .morphs = first == 0 };
+        const own = try walk_from(p, hands, &cover);
+        std.debug.print("{t} hand walk: {d} states, {d} transitions\n", .{
+            p.weapon, own.states, own.steps,
+        });
+        states += own.states;
+        steps += own.steps;
     }
+    try std.testing.expect(states > 100_000 and steps > 100_000_000);
     // the cyborg with no arm owned (none drawn yet in the game: Game/forms/cyborg.zig)
     var bare = start;
     bare.form = .cyborg;
     bare.arms.levels = .initFill(0);
-    const unarmed = try walk_from(bare, true, &cover);
+    const unarmed = try walk_from(bare, .{}, &cover);
     std.debug.print("unarmed cyborg walk: {d} states, {d} transitions\n", .{
         unarmed.states, unarmed.steps,
     });
@@ -474,7 +485,7 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
         var p = start;
         p.form = .cyborg;
         p.arms.levels.set(.saber, @intCast(level));
-        const own = try walk_from(p, true, &cover);
+        const own = try walk_from(p, .{}, &cover);
         std.debug.print("{t} walk: {d} states, {d} transitions\n", .{
             p.fighter(), own.states, own.steps,
         });
@@ -546,7 +557,10 @@ test "the cyborg's hold: every charge of cannon and punch at every arm level, wa
 
 const Walked = struct { states: usize, steps: usize };
 
-fn walk_from(start: sim.Player, stay: bool, cover: *Cover) !Walked {
+// what a walk's swaps go round, and whether it swaps and morphs at all
+const Hands = struct { cycle: sim.combat.Cycle = .{}, swaps: bool = false, morphs: bool = false };
+
+fn walk_from(start: sim.Player, hands: Hands, cover: *Cover) !Walked {
     const gpa = std.heap.smp_allocator;
     var seen: KeySet = .empty;
     defer seen.deinit(gpa);
@@ -569,7 +583,7 @@ fn walk_from(start: sim.Player, stay: bool, cover: *Cover) !Walked {
         for (0..n_workers) |t| {
             const from = @min(end, level + t * share);
             const to = @min(end, from + share);
-            workers[t] = .{ .states = queue.items[from..to], .seen = &seen, .stay = stay };
+            workers[t] = .{ .states = queue.items[from..to], .seen = &seen, .hands = hands };
             threads[t] = try std.Thread.spawn(.{}, Worker.run, .{ &workers[t], gpa });
         }
         for (threads[0..n_workers]) |t| t.join();

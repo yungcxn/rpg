@@ -141,9 +141,11 @@ pub fn lights(
             .color = fire_color,
         });
     }
+    // the ring burns on: its glow fades in daylight as a lamp's does (at noon it dithered dots)
     if (game.fire_circle.on) {
         const f = game.player.feet_middle();
-        lit.add(.{ .x = f[0], .y = f[1], .radius = circle_light_radius, .color = fire_color });
+        const color = lighting.by_night(fire_color, game.hour());
+        lit.add(.{ .x = f[0], .y = f[1], .radius = circle_light_radius, .color = color });
     }
     if (game.thunder.flash_left > 0) {
         lit.add(.{
@@ -286,6 +288,25 @@ test "lights: the lantern only while held, first; only visible sunflowers" {
     }
     g.inventory.cycle_held();
     try std.testing.expectEqual(without, lights(&buf, &g, .{}, cam, view).len);
+}
+
+test "lights: the fire circle glows by night, not at noon (it dithered dots on the ground)" {
+    var buf: [engine.layout.max_lights]engine.layout.Light = undefined;
+    const view = [2]f32{ 427, 180 };
+    var colors: [2]u32 = @splat(0xdead);
+    for ([_]f32{ 0, 12 }, &colors) |hour, *color| {
+        var g = Game.init_plain();
+        g.set_hour(hour);
+        g.fire_circle.on = true;
+        const cam = overworld.camera(scene.focus(&g, .{}), view);
+        const at = g.player.feet_middle();
+        for (lights(&buf, &g, .{}, cam, view)) |l| {
+            const ring = l.x == at[0] and l.y == at[1] and l.radius == circle_light_radius;
+            if (ring) color.* = l.color;
+        }
+    }
+    try std.testing.expect(colors[0] != 0);
+    try std.testing.expectEqual(@as(u32, 0), colors[1]);
 }
 
 test "lights: the cable's crackle flashes its end, shrinking, then goes out" {

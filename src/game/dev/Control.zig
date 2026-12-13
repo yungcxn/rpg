@@ -714,8 +714,9 @@ pub const commands = [_]Command{
     },
     .{
         .name = "weapon",
-        .usage = "weapon <class> the right hand holds that class now, one the bag cannot hold " ++
-            "yet too (combat.Weapon tags: review captures of a class before its bag slot)",
+        .usage = "weapon <class> the hand holds that class now (combat.Weapon tags); one the " ++
+            "bag holds is owned and takes the slot of the one in hand",
+        .sim = true,
         .run = control_player.cmd_weapon,
     },
     .{

@@ -27,7 +27,7 @@ pub fn snips(m: combat.Move) bool {
 // an X; the heavy spreads them wide and snaps them shut, gripping what it caught, the second
 // heavy snaps again; the charged heavy runs through the mob in front and turns round
 // behind it
-pub const class: combat.Class = .{ .lights = 4 };
+pub const class: combat.Class = .{ .lights = 4, .bag = true };
 pub const moves = .{
     .light1 = .{
         .windup = 4,

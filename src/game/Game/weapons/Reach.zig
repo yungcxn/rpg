@@ -342,11 +342,10 @@ test "reach: the raking body turns through every facing once, then hops up and l
     try t.expect(highest > 5 and g.player.hop_lift() == 0);
 }
 
-test "reach: the levelled run strides through its six frames and stands on the first" {
+test "reach: the levelled run strides through its six frames, on along the facing unsteered" {
     var g = reach_at(.grazer, 200, 1);
     var keys = test_util.press(.attack);
     hold(&g, .attack, combat.charge_min + 4, 0);
-    try t.expectEqual(0, player_look.frame(&g.player));
     keys.insert(.right);
     var seen: u8 = 0;
     for (0..40) |_| {
@@ -354,8 +353,16 @@ test "reach: the levelled run strides through its six frames and stands on the f
         seen |= @as(u8, 1) << @intCast(player_look.frame(&g.player));
     }
     try t.expectEqual(0b111_1110, seen);
-    g.step(test_util.press(.attack));
-    try t.expectEqual(0, player_look.frame(&g.player));
+    g.player.dir = .down;
+    const at = g.player.pos;
+    var strode: u8 = 0;
+    for (0..20) |_| {
+        g.step(test_util.press(.attack));
+        strode |= @as(u8, 1) << @intCast(player_look.frame(&g.player));
+    }
+    try t.expect(g.player.move == .ram and g.player.pos[1] > at[1] + 20);
+    try t.expectEqual(at[0], g.player.pos[0]);
+    try t.expect(strode & ~@as(u8, 1) != 0);
 }
 
 test "reach: the rake leaves a fresh light herd alive at every level" {

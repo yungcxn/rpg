@@ -24,7 +24,7 @@ step 60
 expect mode=idle hp=6
 # the greatsword's light breaks a whole bar at once: riposte the second mob (far away
 # first, so it waits at home)
-tap swap
+weapon bridgebreaker
 step 1
 expect weapon=bridgebreaker
 tp 60 30

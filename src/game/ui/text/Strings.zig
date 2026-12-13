@@ -45,7 +45,6 @@ pub const Bag = struct {
     // formats: the slot number; the ordinal of the right hand's place
     left_slot: []const u8,
     right_slot: []const u8,
-    ordinals: [combat.in_hand][]const u8,
     // a pickup: the count taken and the item's name
     toast: []const u8,
 };

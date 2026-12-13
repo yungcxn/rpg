@@ -375,7 +375,9 @@ pub const nova: []const synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.25, .freq = 160, .freq_end = 50, .vol = 0.35, .detune = 20 },
     .{ .wave = .noise, .dur = 0.3, .freq = 3000, .freq_end = 400, .vol = 0.16, .soft = 0.4 },
 };
-pub const parry: []const synth.Segment = &.{
+// a landed parry, review page: a today's ring; b a bright strike over a short thud (parry and
+// parry_body play together); c a lower beating clang over a heavier thud
+pub const parry_old: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.015, .freq = 12000, .vol = 0.18, .soft = 0.7 },
     .{
         .wave = .pulse,
@@ -389,4 +391,60 @@ pub const parry: []const synth.Segment = &.{
         .vibrato = 0.003,
     },
     .{ .wave = .pulse, .duty = 0.25, .dur = 0.2, .freq = 2400, .vol = 0.05 },
+};
+pub const parry: []const synth.Segment = &.{
+    .{ .wave = .noise, .dur = 0.012, .freq = 14000, .vol = 0.24, .vol_end = 0.16, .soft = 0.8 },
+    .{
+        .wave = .pulse,
+        .duty = 0.125,
+        .dur = 0.04,
+        .freq = 2350,
+        .vol = 0.24,
+        .vol_end = 0.17,
+        .detune = 22,
+    },
+    .{
+        .wave = .pulse,
+        .duty = 0.125,
+        .duty_end = 0.25,
+        .dur = 0.45,
+        .freq = 2350,
+        .freq_end = 2320,
+        .vol = 0.17,
+        .detune = 22,
+        .vibrato_hz = 30,
+        .vibrato = 0.002,
+    },
+};
+pub const parry_body: []const synth.Segment = &.{
+    .{ .wave = .triangle, .dur = 0.09, .freq = 240, .freq_end = 70, .vol = 0.34, .vol_end = 0.08 },
+    .{ .wave = .noise, .dur = 0.07, .freq = 2500, .freq_end = 600, .vol = 0.12, .soft = 0.4 },
+};
+pub const parry_clang: []const synth.Segment = &.{
+    .{ .wave = .noise, .dur = 0.015, .freq = 10000, .vol = 0.24, .vol_end = 0.16, .soft = 0.6 },
+    .{
+        .wave = .pulse,
+        .duty = 0.25,
+        .dur = 0.05,
+        .freq = 1250,
+        .vol = 0.26,
+        .vol_end = 0.19,
+        .detune = 35,
+    },
+    .{
+        .wave = .pulse,
+        .duty = 0.125,
+        .dur = 0.5,
+        .freq = 1250,
+        .freq_end = 1236,
+        .vol = 0.19,
+        .detune = 35,
+        .vibrato_hz = 24,
+        .vibrato = 0.003,
+    },
+};
+pub const parry_clang_body: []const synth.Segment = &.{
+    .{ .wave = .pulse, .duty = 0.125, .dur = 0.025, .freq = 3300, .vol = 0.12, .vol_end = 0.06 },
+    .{ .wave = .triangle, .dur = 0.14, .freq = 180, .freq_end = 50, .vol = 0.38, .vol_end = 0.08 },
+    .{ .wave = .noise, .dur = 0.08, .freq = 1800, .freq_end = 400, .vol = 0.1, .soft = 0.35 },
 };
