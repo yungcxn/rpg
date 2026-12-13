@@ -21,25 +21,38 @@
       "id": "scythe-redo",
       "title": "scythe redo (Fallow): creative specialties and moves, finished whole",
       "topic": "combat-fix",
-      "state": "ready",
-      "at": "2026-12-13 19:55",
+      "state": "review",
+      "at": "2026-12-13 22:40",
       "after": [],
       "notes": [
         "the user 2026-12-13: \"i fear the scythe is not done\"; \"get really creative\"",
         "kb/design/weapons.txt poison scythe holds the old picks: audit against them"
       ],
+      "begun": "2026-12-13 22:40",
       "subs": [
         {
           "id": "scythe-audit",
           "title": "audit: what Fallow has in code, art, sound, tree, kb today vs its picks",
-          "state": "ready",
+          "state": "done",
           "notes": []
         },
         {
           "id": "scythe-concepts",
           "title": "concept page: three creative directions, moves, specialties",
-          "state": "ready",
-          "notes": []
+          "state": "review",
+          "notes": [
+            "a Harvest (spin reaps stacks), b Ripe (hook executes), c Reaper's Draw (dash drags)",
+            "clips: agent/scratch/scythe (gen.py, build.py; temp state fields and drag reverted)"
+          ],
+          "page": "2026-12-13-scythe-concepts"
+        },
+        {
+          "id": "scythe-whirl",
+          "title": "the charged spin whirls twice round over its dash, not a quarter turn",
+          "state": "done",
+          "notes": [
+            "the user 2026-12-13: \"its like a quarter turn. in that distance we could spin twice\""
+          ]
         },
         {
           "id": "scythe-build",
@@ -51,7 +64,11 @@
           "id": "scythe-look",
           "title": "art and sound of the pick: blade levels, smears, hits; review page",
           "state": "ready",
-          "notes": []
+          "notes": [
+            "sap lime and green are the two grass colors: drips vanish on grass (ink rim reads)",
+            "no hit sprays (particles.zig .fallow = no_sprays); no stick branches either",
+            "whirl: only the down and left quarters (frames 1, 3) smear; up and right show bare"
+          ]
         },
         {
           "id": "scythe-tree",

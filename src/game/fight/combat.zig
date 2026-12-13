@@ -299,6 +299,9 @@ pub const Niche = struct {
     // before it hopped back (Reach's heavy2 springs in over the hop's ground); 0: `step`
     spring: f32 = 0,
     ease: Ease = .cubic,
+    // whole turns the body and blade make while the blade is out, through the facing's own
+    // strip a quarter a frame (Fallow's spin); 0: the plain slash and contact
+    whirls: u8 = 0,
 };
 
 pub const Spec = struct {
@@ -706,14 +709,20 @@ pub const mana_refill_s = 20;
 
 // the frame of a swing: wind up, slash (first half of the blade out), contact (second
 // half), follow through, recover; one that hops back holds its contact to the jump, then shows
-// the hop and the landing
+// the hop and the landing; a whirl turns through slash, follow, recover and wind up again, a
+// quarter turn each, its last quarter the slash so it runs on into the follow and recover
 pub const phases = 5;
 const follow_ticks = 5;
+const whirl_quarters = [4]u32{ 1, 3, 4, 0 };
+const whirl_turn_quarters: u32 = whirl_quarters.len;
 
 pub fn phase(s: Spec, ticks: u32) u32 {
     const slash_end = s.windup + s.active / 2;
     const out_end = s.windup + s.active;
     if (ticks < s.windup) return 0;
+    if (s.niche.whirls > 0 and ticks < out_end) {
+        return whirl_quarters[whirl_quarter(s, ticks) % whirl_turn_quarters];
+    }
     if (ticks < slash_end) return 1;
     if (ticks < out_end) return 2;
     if (s.niche.back_hop > 0) return if (ticks < out_end + hop_wait)
@@ -721,6 +730,44 @@ pub fn phase(s: Spec, ticks: u32) u32 {
     else if (s.hopped(ticks) != null) 3 else 4;
     if (ticks < out_end + follow_ticks) return 3;
     return 4;
+}
+
+// the quarter turn a whirl is on, counted from the blade coming out
+fn whirl_quarter(s: Spec, ticks: u32) u32 {
+    const quarters = whirl_turn_quarters * s.niche.whirls + 1;
+    return (ticks - s.windup) * quarters / s.active;
+}
+
+/// the turn of a whirl that begins on this tick, past the first (that one is the move's swing);
+/// null on every other tick
+pub fn whirl_turn(s: Spec, ticks: u32) ?u32 {
+    if (s.niche.whirls == 0 or !s.out(ticks) or ticks == s.windup) return null;
+    const quarter = whirl_quarter(s, ticks);
+    if (quarter % whirl_turn_quarters != 0 or whirl_quarter(s, ticks - 1) == quarter) return null;
+    return quarter / whirl_turn_quarters;
+}
+
+test "a whirl steps a quarter turn a frame, its turns spread over the blade's time out" {
+    const s: Spec = .{
+        .windup = 4,
+        .active = 9,
+        .recover = 9,
+        .motion = .spin,
+        .niche = .{ .whirls = 2 },
+    };
+    var seen: [9]u32 = undefined;
+    for (&seen, 0..) |*f, k| f.* = phase(s, @intCast(s.windup + k));
+    try std.testing.expectEqualSlices(u32, &.{ 1, 3, 4, 0, 1, 3, 4, 0, 1 }, &seen);
+    try std.testing.expectEqual(0, phase(s, 0));
+    try std.testing.expectEqual(3, phase(s, s.windup + s.active));
+
+    var turns: [2]u32 = undefined;
+    var n: usize = 0;
+    for (0..s.windup + s.active + 4) |k| if (whirl_turn(s, @intCast(k))) |turn| {
+        turns[n] = turn;
+        n += 1;
+    };
+    try std.testing.expectEqualSlices(u32, &.{ 1, 2 }, turns[0..n]);
 }
 
 test "a riposte never needs a cancel, a whiffed parry is punished in full" {

@@ -146,8 +146,10 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   facing, blade trailing low, cutting each machine passed once, stops at walls, no i frames), heavy2
   dashes back, the charged a long dash; motions reap, back reap, hook, dash, spin. Level 3: one
   heavy press dashes there and straight back, cutting twice. The spin is the charged long dash (the
-  user 2026-12-08, q and a): the scythe a full circle round the body while carried; heavy the dash,
-  heavy2 the dash played backwards. +1 damage and a look a level as every blade.
+  user 2026-12-08, q and a): the scythe whirls round the body while carried (the user 2026-12-13:
+  it read as a quarter turn, "in that distance we could spin like twice": two turns over the dash,
+  each later turn reaps again a bit higher); heavy the dash, heavy2 the dash played backwards. +1
+  damage and a look a level as every blade.
 - Dreck: a never washed knife, dirty blood splatters everywhere on slashes. Picks (the user
   2026-12-08, q and a): the debuff Gunk (jammed joints; max stacks the level): each stack makes
   the machine's next attack misfire, it stalls, sparks and hurts itself. Lights: the shiv chain
