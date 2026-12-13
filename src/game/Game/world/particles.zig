@@ -21,7 +21,8 @@ const crown_bottom = 31;
 const ember_every = 30;
 // a slowed mob's mist: one wisp this many ticks apart, halved with two stacks
 const status_mist_every = 12;
-const status_sap_every = 18;
+const status_drip_every = 18;
+const status_bubble_every = 26;
 const status_ember_every = 9;
 const status_spark_every = 24;
 pub const zap_extra = 4;
@@ -122,6 +123,14 @@ fn spray(kind: particle_kinds.Id, n: usize, spread: f32, speed: f32, lift: f32) 
     return .{ .kind = kind, .n = n, .spread = spread, .speed = speed, .lift = lift };
 }
 
+// Fallow's jet out of the cut: narrow and fast, green with purple flecks
+fn squirt(comptime n: usize) [2]Spray {
+    return .{
+        spray(.poison_squirt, n, 0.35, 3.0, 1.3),
+        spray(.poison_fleck, n / 2, 0.45, 2.6, 1.1),
+    };
+}
+
 const no_sprays: [3][]const Spray = .{ &.{}, &.{}, &.{} };
 
 /// per weapon, per blade look (0, 1, 2 and up) the bits its hit throws (kb/design/weapons.txt
@@ -163,12 +172,15 @@ const hit_sprays = std.EnumArray(combat.Weapon, [3][]const Spray).init(.{
         &.{spray(.scrap, 4, 1.0, 1.0, 1.2)},
         &.{spray(.spark, 3, 0.8, 1.4, 1.0)},
     },
-    // the rusty iron throws dry chaff of the resting field, the sap edge sap, the glass sap and
-    // withered leaves of its vine
+    // every cut squirts poison, more a look: the rusty iron with dry chaff of the resting
+    // field, the glass with withered leaves of its vine
     .fallow = .{
-        &.{ spray(.chaff, 6, 1.4, 1.0, 1.2), spray(.sap, 1, 0.6, 0.9, 1.2) },
-        &.{ spray(.sap, 3, 1.0, 1.0, 1.4), spray(.chaff, 3, 1.4, 1.0, 1.2) },
-        &.{ spray(.sap, 4, 1.2, 1.1, 1.6), spray(.leaf_orange, 3, 1.2, 0.9, 1.4) },
+        &(squirt(4) ++ .{ spray(.poison, 1, 0.6, 0.9, 1.2), spray(.chaff, 4, 1.4, 1.0, 1.2) }),
+        &(squirt(6) ++ .{ spray(.poison, 2, 0.8, 1.0, 1.4), spray(.chaff, 2, 1.4, 1.0, 1.2) }),
+        &(squirt(8) ++ .{
+            spray(.poison, 3, 1.0, 1.1, 1.6),
+            spray(.leaf_orange, 3, 1.2, 0.9, 1.4),
+        }),
     },
     .moon = no_sprays,
     .dreck = no_sprays,
@@ -305,9 +317,8 @@ pub fn spawn_embers(self: *Game) void {
 }
 
 // a mob under a status sheds its own particles, more a stack: the moon's cold mist
-// sinking off its body, Fallow's sap dripping from it, embers off a burning one (its flames are
-// drawn, view/fight/status.zig), sparks
-// crawling on a charged one
+// sinking off its body, Fallow's poison dripping and bubbling off it, embers off a burning
+// one (its flames are drawn, view/fight/status.zig), sparks crawling on a charged one
 // what each status sheds off a mob's body: every `every` ticks over its stacks, offset by the
 // mob's index times `phase`; a spray drifts `drift`, rises (or sinks) in `rise`, starts at a
 // share of the body's height in `z`; charge bursts instead
@@ -337,12 +348,22 @@ const status_parts = [_]StatusParts{
     },
     .{
         .status = .poison,
-        .part = .sap,
-        .every = status_sap_every,
+        .part = .poison,
+        .every = status_drip_every,
         .phase = 5,
         .inset = 1,
         .drift = 0.05,
         .z = .{ 0.3, 0.7 },
+    },
+    .{
+        .status = .poison,
+        .part = .poison_bubble,
+        .every = status_bubble_every,
+        .phase = 7,
+        .inset = 2,
+        .drift = 0.03,
+        .rise = .{ 0.12, 0.2 },
+        .z = .{ 0.5, 0.9 },
     },
     .{
         .status = .burn,

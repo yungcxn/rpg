@@ -1,4 +1,4 @@
-//! chip recipes of Fallow, the scythe of a field left to rest: dry stalks, old iron, sap
+//! chip recipes of Fallow, the scythe of a field left to rest: dry stalks, old iron, poison
 
 const synth = @import("synth");
 
@@ -71,7 +71,7 @@ pub const fallow_dash: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.1, .freq = 1400, .freq_end = 500, .vol = 0.1, .soft = 0.3 },
 };
 
-// old iron biting a mob: a dull crack, a wet give, the sap in the cut
+// old iron biting a mob: a dull crack, a wet give, the poison in the cut
 pub const fallow_hit: []const synth.Segment = &.{
     .{
         .wave = .noise,
@@ -108,8 +108,8 @@ pub const fallow_clink: []const synth.Segment = &.{
     },
 };
 
-// the sap takes: a short hush, then a wet bubbling sinking low (plays under the hit)
-pub const sap_hiss: []const synth.Segment = &.{
+// the poison takes: a short hush, then a wet bubbling sinking low (plays under the hit)
+pub const poison_hiss: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.06, .freq = 2000, .vol = 0, .soft = 0.3 },
     .{
         .wave = .pulse,

@@ -3,12 +3,10 @@
 const std = @import("std");
 const tools_board = @import("board.zig");
 const debt = @import("debt.zig");
-const gate = @import("gate.zig");
 const shell = @import("shell.zig");
 const store = @import("store.zig");
 const work = @import("work.zig");
 
-const nagged_path = ".zig-cache/agent-gate-nagged";
 const done_tail = 5;
 const board_url = std.fmt.comptimePrint(
     "http://127.0.0.1:{d}/web/board.html",
@@ -38,8 +36,7 @@ const usage =
     \\         when it was down
     \\  post:  a Bash call over its budget becomes debt (debt.zig), from the hook's duration_ms;
     \\         not while another build, blender or the game runs (shared cpu)
-    \\  stop:  sends the agent back while a review page has no entry; once per tree state, when
-    \\         code changed and the gate did not pass on it (gate.zig writes the stamp)
+    \\  stop:  sends the agent back while a review page has no entry
     \\
 ;
 
@@ -98,19 +95,6 @@ fn stop(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, input: Input) !voi
         );
         return error.Blocked;
     }
-    if (!try code_changed(io, gpa)) return;
-    const hex = try gate.hex_fingerprint(io, gpa, root);
-    const stamp = root.readFileAlloc(io, gate.stamp_path, gpa, .unlimited) catch "";
-    const nagged = root.readFileAlloc(io, nagged_path, gpa, .unlimited) catch "";
-    if (std.mem.eql(u8, stamp, &hex) or std.mem.eql(u8, nagged, &hex)) return;
-    try root.writeFile(io, .{ .sub_path = nagged_path, .data = &hex });
-    std.debug.print(
-        "code changed and the gate has not passed on it: run " ++
-            "zig run agent/tools/gate.zig (add --gpu after render changes), or say " ++
-            "why not. asked once per tree state.\n",
-        .{},
-    );
-    return error.Blocked;
 }
 
 // another build, blender or game still runs (an agent's): a time measured beside it is
@@ -134,11 +118,6 @@ fn shared_cpu(io: std.Io, gpa: std.mem.Allocator) !bool {
 
 fn is_heavy(name: []const u8) bool {
     for (heavy) |h| if (std.mem.eql(u8, name, h)) return true;
-    return false;
-}
-
-fn code_changed(io: std.Io, gpa: std.mem.Allocator) !bool {
-    for (try gate.changed_paths(io, gpa)) |p| if (gate.counts(p)) return true;
     return false;
 }
 

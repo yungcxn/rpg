@@ -207,7 +207,7 @@ fn misfire(self: *Game, i: usize) bool {
     return true;
 }
 
-// the sap drains each mob by how far it moved this tick, steps and knocks alike; one
+// the poison drains each mob by how far it moved this tick, steps and knocks alike; one
 // drained to nothing falls as a blow would fell it
 fn poison(self: *Game) void {
     for (0..self.mobs.n) |i| {

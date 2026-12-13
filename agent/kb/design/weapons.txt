@@ -136,8 +136,10 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   Ghosts smoke (9).
 - poison scythe: poison; its heavy moves the whole player in a dash; moves and levels proposed.
   Fallow (the user 2026-12-08, q and a): the scythe of a field left to rest that never woke up;
-  whatever it cuts slowly stops; its blade sweats a green sap. Machines take poison (blood and
-  poison were never ruled out for them). Poison: max 3, a landed hit adds a stack (level 1 up to 1,
+  whatever it cuts slowly stops; its cuts squirt poison (the user 2026-12-13: "poison particles
+  not sap", q and a: green droplets with a purple fleck and splash; a poisoned body drips and
+  bubbles the same poison). Machines take poison (blood and poison were never ruled out for
+  them). Poison: max 3, a landed hit adds a stack (level 1 up to 1,
   2 up to 2, 3 up to 3), a stack 4 s; each stack drains 10 hp (a half heart) per 48 px the target
   moves, its own steps and knocks or pulls alike; it can kill. Collie weak (a lean runner, its lines
   run hot), crab immune (the shell seals the cuts), the rest normal. Moves, the reaper: lights 3, a
@@ -149,7 +151,8 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   user 2026-12-08, q and a): the scythe whirls round the body while carried (the user 2026-12-13:
   it read as a quarter turn, "in that distance we could spin like twice": two turns over the dash,
   each later turn reaps again a bit higher); heavy the dash, heavy2 the dash played backwards. +1
-  damage and a look a level as every blade.
+  damage and a look a level as every blade. The spin is Fallow's creative pick (the user
+  2026-12-13, q and a): Harvest, Ripe and Reaper's Draw dropped; the spin reads as a full ring.
 - Dreck: a never washed knife, dirty blood splatters everywhere on slashes. Picks (the user
   2026-12-08, q and a): the debuff Gunk (jammed joints; max stacks the level): each stack makes
   the machine's next attack misfire, it stalls, sparks and hurts itself. Lights: the shiv chain

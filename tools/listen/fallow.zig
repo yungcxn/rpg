@@ -17,8 +17,8 @@ const clips = [_]Clip{
     .{ .name = "swings", .human = true, .script = draw ++ "level fallow 1\n" ++ chain },
     .{ .name = "hits", .human = true, .at = .{ .mob = 20 }, .script = draw ++
         "level fallow 1\n" ++ landed },
-    // three stacks, then the mob walks off and the sap drips its hp away
-    .{ .name = "sap", .human = true, .at = .{ .mob = 20 }, .script = draw ++
+    // three stacks, then the mob walks off and the poison drips its hp away
+    .{ .name = "poison", .human = true, .at = .{ .mob = 20 }, .script = draw ++
         "level fallow 3\ntap attack\nstep 40\ntap attack\nstep 40\ntap attack\nstep 20\n" ++
         "mob 0 recover 1\nstep 200\n" },
 };

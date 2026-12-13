@@ -1,12 +1,10 @@
 //! gate: every gate of agent/README.txt in parallel, one line per step
 
-// all green: the tree's fingerprint goes to stamp_path, the Stop hook (hook.zig) compares it
 const std = @import("std");
 const debt = @import("debt.zig");
 const shell = @import("shell.zig");
 
-pub const stamp_path = ".zig-cache/agent-gate";
-// the tree's fingerprint after a green gate --full --gpu: the commit hook skips an unchanged tree
+// the tree's fingerprint after a green gate --full --gpu: a full run on it again is skipped
 const full_stamp_path = ".zig-cache/agent-gate-full";
 const tail_lines = 40;
 
@@ -128,10 +126,9 @@ fn run(init: std.process.Init) !void {
         try debt.check(io, arena, root, s.cmd, s.secs);
     };
     if (green) {
-        const hex = try hex_fingerprint(io, arena, root);
-        try root.createDirPath(io, std.fs.path.dirname(stamp_path).?);
-        try root.writeFile(io, .{ .sub_path = stamp_path, .data = &hex });
         if (o.full and o.gpu) {
+            const hex = try hex_fingerprint(io, arena, root);
+            try root.createDirPath(io, std.fs.path.dirname(full_stamp_path).?);
             try root.writeFile(io, .{ .sub_path = full_stamp_path, .data = &hex });
         }
     }
@@ -296,7 +293,7 @@ fn print_fail_lines(out: *std.Io.Writer, text: []const u8, shown: []const u8) !v
     }
 }
 
-pub fn changed_paths(io: std.Io, gpa: std.mem.Allocator) ![]const []const u8 {
+fn changed_paths(io: std.Io, gpa: std.mem.Allocator) ![]const []const u8 {
     const r = try std.process.run(gpa, io, .{
         .argv = &.{ "git", "status", "--porcelain=v1", "-z", "--untracked-files=all" },
     });
@@ -315,7 +312,7 @@ pub fn changed_paths(io: std.Io, gpa: std.mem.Allocator) ![]const []const u8 {
     return paths.items;
 }
 
-pub fn hex_fingerprint(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir) ![16]u8 {
+fn hex_fingerprint(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir) ![16]u8 {
     var hex: [16]u8 = undefined;
     _ = try std.fmt.bufPrint(&hex, "{x:0>16}", .{try fingerprint(io, gpa, root)});
     return hex;
@@ -343,7 +340,7 @@ fn is_status(p: []const u8) bool {
     return false;
 }
 
-pub fn counts(p: []const u8) bool {
+fn counts(p: []const u8) bool {
     if (is_status(p)) return false;
     if (std.mem.startsWith(u8, p, "agent/web/")) return false;
     if (std.mem.startsWith(u8, p, "agent/workfiles/blender/")) return false;

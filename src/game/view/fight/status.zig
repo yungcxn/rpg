@@ -43,7 +43,7 @@ fn cell_of(kind: status.Kind) ?u32 {
 fn tint_of(kind: status.Kind) palette.Tint {
     return switch (kind) {
         .slow => .cold,
-        .poison => .sap,
+        .poison => .poison,
         .gunk => .grime,
         .burn => .burn,
         .charge => .charge,
@@ -163,7 +163,7 @@ test "a pip per stack, slow, annoying and poison, none for the player's mend" {
     try t.expectEqual(null, cell_of(.mend));
 }
 
-test "a view_mobs's tint: cold slowed, sap poisoned, both in turn, none annoying" {
+test "a view_mobs's tint: cold slowed, green poisoned, both in turn, none annoying" {
     const t = std.testing;
     var g = Game.init_plain();
     const c = Status.Carrier.mob(0);
@@ -179,7 +179,7 @@ test "a view_mobs's tint: cold slowed, sap poisoned, both in turn, none annoying
         g.tick = @intCast(k);
         seen.insert(tint(&g, 0));
     }
-    try t.expect(seen.eql(.initMany(&.{ .cold, .sap })));
+    try t.expect(seen.eql(.initMany(&.{ .cold, .poison })));
     const cell: engine.layout.Cell = @bitCast(tinted(&g, 0, view_mobs.sprite(&g, 0)).cell);
     try t.expect(cell.tint != 0);
 }

@@ -140,18 +140,18 @@ gates (all green before done): zig run agent/tools/gate.zig
   window, 1280x720) in parallel. If the gpu is unwell, run them with
   --headless and say so. A window run (--float) only for the user's eyes; same_frame (a
   window once, then offscreen) proves both draw the same pixels.
-- prints one line per step and the tail of a failure; green writes the stamp the Stop
-  hook checks. Run it into agent/scratch/gate.log and read the lines not starting ok (a tail
-  over its output hid the failing step, 2026-12-13). Over budget (budgets.json): a debt entry
-  by itself.
+- prints one line per step and the tail of a failure; a green --gpu --full run stamps the
+  tree, so a full run on it again is skipped. Run it into agent/scratch/gate.log and read the
+  lines not starting ok (a tail over its output hid the failing step, 2026-12-13). Over budget
+  (budgets.json): a debt entry by itself.
 - never run tests/ctl/stress.txt or big stress loads unless the user asks (a heavy run
   crashed the user's system, 2026-11-28).
 
 hooks (.claude/settings.json, agent/tools/hook.zig): SessionStart prints work tree --short,
 debt and the last done lines and brings up the board; PostToolUse notes slow Bash calls as debt;
-Stop sends the agent back once per tree state when code changed and the gate has not
-passed on it, and while a review page in agent/pages has no open.json entry (the user
-2026-12-05, pages were forgotten).
+Stop sends the agent back while a review page in agent/pages has no open.json entry (the user
+2026-12-05, pages were forgotten); no gate check there (the user 2026-12-13: the session runs
+the gate itself when work finishes, rules.txt every task 7).
 
 tools (kb/design/dev.txt agent/tools): the dev loop at the top (zig run agent/tools/<tool>.zig --
 ..., test: zig test agent/tools/<tool>.zig, a tool's folder by its tool; shell.zig and store.zig,

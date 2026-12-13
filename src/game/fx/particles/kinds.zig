@@ -43,7 +43,10 @@ pub const Id = enum(u8) {
     huff,
     blade_hit,
     paint,
-    sap,
+    poison,
+    poison_squirt,
+    poison_fleck,
+    poison_bubble,
     flame,
     crack,
     crack_up,
@@ -347,11 +350,42 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .sway = 1,
         .wind = 0.01,
     },
-    // Fallow's sap dripping off a poisoned body and thrown by its cuts
-    .sap = .{
-        .cell = art_fx.sap,
+    // Fallow's poison: a drop thrown by its cuts and dripping off a poisoned body, bursting
+    // purple where it lands
+    .poison = .{
+        .cell = art_fx.poison,
         .life = .{ 24, 32 },
         .gravity = 0.07,
+        .grip = 0,
+        .splash = .poison_fleck,
+    },
+    // the jet out of a fresh cut: a white glint, then fast green streaks slowing to drops that
+    // burst purple
+    .poison_squirt = .{
+        .steps = &.{
+            look(.snow, .blob), look(.lime, .blob), look(.lime, .blob), look(.green, .dot),
+        },
+        .life = .{ 20, 28 },
+        .gravity = 0.12,
+        .drag = 0.97,
+        .grip = 0,
+        .streak = true,
+        .splash = .poison_fleck,
+    },
+    // purple flecks: bursting off a landed drop and thrown along the jet
+    .poison_fleck = .{
+        .steps = &.{ look(.pink, .blob), look(.purple, .dot), look(.purple, .dot) },
+        .life = .{ 10, 16 },
+        .grip = 0,
+    },
+    // a bubble rising off a poisoned body, popping purple
+    .poison_bubble = .{
+        .steps = &.{
+            look(.lime, .blob),  look(.lime, .blob), look(.green, .blob), look(.lime, .dot),
+            look(.purple, .dot),
+        },
+        .life = .{ 20, 28 },
+        .gravity = 0,
         .grip = 0,
     },
     // red flung off the coat's lining as it flares: a short arc, darkening as it lands

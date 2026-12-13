@@ -249,7 +249,7 @@ pub const table = std.enums.EnumArray(types.Kind, KindRow).init(.{
         .resist = status.resist(.{
             // many little sprung legs: the cold mist stiffens the springs
             .slow = .weak,
-            // the shell seals the cuts: the sap never gets in
+            // the shell seals the cuts: the poison never gets in
             .poison = .immune,
             // one whole metal shell: the charge runs all over it
             .charge = .weak,
@@ -276,7 +276,7 @@ pub const table = std.enums.EnumArray(types.Kind, KindRow).init(.{
         },
     }),
     .collie = kind_row(.{
-        // a lean runner: its lines run hot and carry the sap fast
+        // a lean runner: its lines run hot and carry the poison fast
         .resist = status.resist(.{ .poison = .weak }),
         .sound_falls_off = true,
         .hp = 60,

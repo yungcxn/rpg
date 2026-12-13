@@ -270,7 +270,7 @@ pub const Id = enum {
     fallow_dash,
     fallow_hit,
     fallow_clink,
-    sap_hiss,
+    poison_hiss,
     sap_drip,
     dreck_shiv,
     dreck_shiv_low,

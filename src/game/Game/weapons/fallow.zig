@@ -1,4 +1,4 @@
-//! Fallow, the scythe: sap on its cuts, the hook's drag, the way back
+//! Fallow, the scythe: poison in its cuts, the hook's drag, the way back
 // kb/design/weapons.txt Fallow
 
 const std = @import("std");
@@ -23,7 +23,7 @@ pub fn cut(game: *Game, i: usize, _: @Vector(2, f32), _: bool) void {
     const most = Status.max_of(game.mobs.kind[i], .poison, level);
     if (game.statuses.inflict(i, .poison, most, 1)) game_sound.play_at(
         game,
-        .sap_hiss,
+        .poison_hiss,
         game.mobs.middle(i)[0],
     );
     if (game.player.move == .light3) game.mobs.pull(i, game.player.feet_middle(), hook_px);

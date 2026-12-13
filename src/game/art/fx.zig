@@ -1,11 +1,11 @@
-//! sheet cells of effects: oil, scrap and sap sprays, fire, the moon sword's mist, nova and howl
+//! sheet cells of effects: oil, scrap and poison sprays, fire, the moon sword's mist, nova and howl
 
 const engine = @import("engine");
 
 pub const oil = engine.cell.at(14, 42);
 pub const scrap = engine.cell.at(15, 42);
-// Fallow's sap: a lime bead ringed in ink, as the sap's lime and green are the grass's own
-pub const sap = engine.cell.at(205, 6);
+// Fallow's poison: a green drop with a purple fleck ringed in ink, as green is the grass's own
+pub const poison = engine.cell.at(205, 6);
 // Back To Ashes' inferno bomb in flight: a ball of flame, flickering
 pub const inferno = [2]u32{
     engine.cell.glowing(engine.cell.at(26, 48)),

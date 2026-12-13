@@ -10,7 +10,7 @@ pub const Kind = enum(u3) {
     mend,
     // a spear's hook or the bait: the mobs in reach swing at the carrier, not the player
     annoying,
-    // Fallow's sap: each stack drains hp by the distance the carrier moves
+    // Fallow's poison: each stack drains hp by the distance the carrier moves
     poison,
     // Dreck's gunk in the joints: no clock, the carrier's next attacks spend it, each misfiring
     gunk,

@@ -22,7 +22,7 @@
       "title": "scythe redo (Fallow): creative specialties and moves, finished whole",
       "topic": "combat-fix",
       "state": "review",
-      "at": "2026-12-13 22:40",
+      "at": "2026-12-13 23:23",
       "after": [],
       "notes": [
         "the user 2026-12-13: \"i fear the scythe is not done\"; \"get really creative\"",
@@ -39,12 +39,11 @@
         {
           "id": "scythe-concepts",
           "title": "concept page: three creative directions, moves, specialties",
-          "state": "review",
+          "state": "done",
           "notes": [
             "a Harvest (spin reaps stacks), b Ripe (hook executes), c Reaper's Draw (dash drags)",
             "clips: agent/scratch/scythe (gen.py, build.py; temp state fields and drag reverted)"
-          ],
-          "page": "2026-12-13-scythe-concepts"
+          ]
         },
         {
           "id": "scythe-whirl",
@@ -57,33 +56,46 @@
         {
           "id": "scythe-sap",
           "title": "hit sprays per level and a sap drop that shows on grass (built, judged)",
-          "state": "review",
+          "state": "done",
           "notes": [
             "built in main: sap cell (205,6) ringed in ink; chaff, sap, withered leaves by level",
             "drips of a poisoned mob use the same cell; page before | after per level"
+          ]
+        },
+        {
+          "id": "scythe-poison",
+          "title": "poison squirts out of Fallow's cuts and drips off poisoned bodies (was sap)",
+          "state": "review",
+          "notes": [
+            "built in main: drop cell (205,6) redrawn, squirt, fleck, bubble kinds; tint poison",
+            "page: A sap | B green jet (in code) | C purple jet (shot only: squirt steps pink)",
+            "the jet is ~16 px at 1x; green bits vanish on green grass, drops read by ink ring"
           ],
-          "page": "2026-12-13-fallow-sap"
+          "page": "2026-12-13-fallow-poison"
         },
         {
           "id": "scythe-build",
           "title": "build the pick: moves, poison, specialty, tests, walks",
-          "state": "ready",
+          "state": "done",
           "notes": []
         },
         {
           "id": "scythe-look",
           "title": "art and sound of the pick: blade levels, smears, hits; review page",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "no stick branches (fight/branches.zig .fallow empty)",
-            "whirl: only the down and left quarters (frames 1, 3) smear; up and right show bare"
+            "whirl: phases 4, 0 (up, right) bare; the spin spec's 5 frames serve wind up and recover",
+            "plan: a fallow/spin_whirl spec (right, up smeared) picked for whirl quarters 4, 0",
+            "no stick branches (fight/branches.zig .fallow empty)"
           ]
         },
         {
           "id": "scythe-tree",
           "title": "tree nodes and words for the pick; kb",
           "state": "ready",
-          "notes": []
+          "notes": [
+            "tree words still say sap: Running sap, Sap edge, Sap glass (blade looks keep sap)"
+          ]
         }
       ]
     },
