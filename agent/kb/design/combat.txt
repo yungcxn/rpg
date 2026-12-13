@@ -149,7 +149,10 @@ statuses (the user 2026-12-07, q and a; none built yet):
   roll attacks carry the speed through the wind up into their step, no dead stop. A roll with
   no stick is a backstep; roll weight by class (heavy classes shorter and slower). Wren's
   lunge on heavy plus forward like the sword's. A blade charge at charge_full: a glint on the
-  blade and a small sound, nothing more.
+  blade and a small sound, nothing more. Built and accepted 2026-12-13: a white star twinkles
+  on the tip (0.2 s), a ting a fifth up rung on (the shing lost). The thunder's held heavy
+  has one threshold, charge_full: the mark's full reach, the ready snap, the charged strike and
+  its big jolt (2026-12-13; before: 45, half a charge, 90).
 - spell costs (2026-12-12): a cast pays its mana when it goes off (the release), only the
   move that comes out; a charge only starts with mana for the charged move, never negative.
   Built 2026-12-13: a charged cast's price is the old press plus release total (bomb 45, big

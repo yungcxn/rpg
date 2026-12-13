@@ -1,5 +1,3 @@
-{"at":"2026-12-11 00:03","id":"cx-scan-play","title":"scan src/game/Game/: write its FIXMEs","how":"built in main: 62 FIXMEs, Game/FIXME.txt; next: cx-scan-player"}
-{"at":"2026-12-11 00:22","id":"cx-scan-player","title":"scan src/game/player/ and src/game/fight/: write its FIXMEs","how":"built in main: 44 FIXMEs, 2 FIXME.txt; next: cx-scan-view"}
 {"at":"2026-12-11 00:33","id":"cx-scan-view","title":"scan src/game/view/, ui/, dev/: write its FIXMEs","how":"built in main: 19 FIXMEs, 3 FIXME.txt; next: cx-scan-sound"}
 {"at":"2026-12-11 00:35","id":"cx-scan-sound","title":"scan src/game/audio/ and src/game/art/: write its FIXMEs","how":"built in main: 8 FIXMEs, 2 FIXME.txt; next: cx-scan-land"}
 {"at":"2026-12-11 00:38","id":"cx-scan-land","title":"scan src/game/land/ and src/game/machines/: write its FIXMEs","how":"built in main: 9 FIXMEs, 2 FIXME.txt; next: cx-scan-tests"}
@@ -98,3 +96,5 @@
 {"at":"2026-12-13 02:14","id":"moon-crescent-box","title":"the flying crescent has no real hitbox: its box sits 8 px under the drawn crescent","how":"built in main: shots drawn on their box (up = drawn height, no second lift), walls stop a shot by its core on its ground line; tests: drawn on box, wall beside passes"}
 {"at":"2026-12-13 02:39","id":"moon-slash-trail","title":"moon: swing mist further out; the level 3 crescent heavy leaves its mist as a trail","how":"answered: page moon-wake accepted (now nice); nothing to build"}
 {"at":"2026-12-13 02:43","id":"wren-lunge","title":"Wren: forward + light keeps the chain, the lunge on heavy + forward","how":"built in main: Wren's lunge on heavy + forward from every light (the sword's row); forward + light keeps the chain; test in branches.zig"}
+{"at":"2026-12-13 03:06","id":"charge-cue","title":"a blade charge reaching charge_full: a glint on the blade and a small sound","how":"answered: page accepted (star glint on the tip, the ting); built in main, the shing recipe dropped; nothing to build"}
+{"at":"2026-12-13 03:10","id":"thunder-thresholds","title":"thunder held heavy: one threshold for the charged, the big strike and the ready sound","how":"built in main: thunder's mark, ready snap, charged and big strike on charge_full; marker dots spaced by ring length; tests"}

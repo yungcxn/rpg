@@ -42,7 +42,8 @@ at"): per step one "look" line (what to look at, in plain words, before the imag
 motion animated, not image walls; no onion skins, no mixed zoom. A change must be visible
 at 1x: measure the changed pixels first (the palette try, 29 px of 28900: "literally no
 change visible"); show nothing the user can't see. Build the strips with a script from
-the 1x frames (nearest, on grass). Before opening it for the user:
+the 1x frames (nearest, on grass), the crop around the subject as measured in one frame, never
+a guessed rect (charge-cue 2026-12-13 cut the player off). Before opening it for the user:
 MOZ_CRASHREPORTER_DISABLE=1 firefox --headless --no-remote --profile <kept dir> --screenshot
 <png> <url> (#n opens step n), and look at the shot. A fresh empty profile crashes at
 shutdown ("No database found") and its crash dumps and reporter land in the user's

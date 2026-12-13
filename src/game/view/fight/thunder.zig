@@ -1,7 +1,7 @@
 //! A Billion Volt's marks: a crackling ring where a strike is called and while the heavy is held
 
 // a called strike's ring closes in from wider as its beat runs out; the held heavy's ring
-// pulses on the mark, wider once the charge is full
+// pulses on the mark, growing with the charge
 const std = @import("std");
 const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
@@ -10,8 +10,12 @@ const Sorted = @import("../Sorted.zig");
 const engine = @import("engine");
 const Thunder = @import("../../Game/scrolls/Thunder.zig");
 
-const ring_dots = 24;
-pub const max_sprites = (Thunder.max + 1) * ring_dots;
+// a ring's dots: one every `dot_gap` px of its length, never fewer than `dots_least` (a storm's
+// full ring reaches `dots_most`)
+const dot_gap = 4;
+const dots_least = 24;
+const dots_most = 96;
+pub const max_sprites = (Thunder.max + 1) * dots_most;
 const flicker_ticks = 3;
 
 pub fn add(sorted: *Sorted, game: *const Game) void {
@@ -38,14 +42,35 @@ fn lit_at(tick: u32, beat: u32) palette.Color {
 
 // the closing ring's last size, a share of the strike's reach
 const tight = 0.45;
+// a ring lies on the ground: this much as tall as wide
+const flat = 0.6;
 
-// a ring of dots lying flat on the ground around `at`
+// a ring of dots lying flat on the ground around `at`, as dense at every width
 fn ring(sorted: *Sorted, at: [2]f32, r: f32, color: palette.Color) void {
     const cell = particles.shape_cell(.dot, color, true);
-    for (0..ring_dots) |k| {
-        const a = std.math.tau * @as(f32, @floatFromInt(k)) / ring_dots;
+    const n = dots_of(r);
+    for (0..n) |k| {
+        const a = std.math.tau * @as(f32, @floatFromInt(k)) / @as(f32, @floatFromInt(n));
         const x = @round(at[0] + @cos(a) * r) - particles.origin[0];
-        const y = @round(at[1] + @sin(a) * r * 0.6) - particles.origin[1];
+        const y = @round(at[1] + @sin(a) * r * flat) - particles.origin[1];
         sorted.add_ground(engine.cell.flat(engine.cell.sprite(x, y, cell, 1, 1)));
     }
+}
+
+// the dots a ring of radius `r` takes: its length (the flat ellipse, ramanujan's) over the gap
+fn dots_of(r: f32) usize {
+    const a = r;
+    const b = r * flat;
+    const length = std.math.pi * (3 * (a + b) - @sqrt((3 * a + b) * (a + 3 * b)));
+    const n: usize = @intFromFloat(@round(length / dot_gap));
+    return std.math.clamp(n, dots_least, dots_most);
+}
+
+test "a ring keeps its dots about a gap apart at every width, the widest within the cap" {
+    try std.testing.expectEqual(@as(usize, dots_least), dots_of(4));
+    const wide = dots_of(32);
+    try std.testing.expect(wide > dots_least);
+    var storm = Game.init();
+    storm.weather_forced = .{ .kind = .storm, .strength = 1 };
+    try std.testing.expect(dots_of(Thunder.radius(&storm, 1)) < dots_most);
 }

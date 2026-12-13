@@ -21,7 +21,7 @@
       "id": "combat-fix",
       "title": "combat fixes and playtest rounds: ring, mana, charge, round 1",
       "topic": "combat-fix",
-      "state": "review",
+      "state": "ready",
       "at": "2026-12-13 03:40",
       "after": [],
       "notes": [
@@ -131,18 +131,17 @@
         {
           "id": "charge-cue",
           "title": "a blade charge reaching charge_full: a glint on the blade and a small sound",
-          "state": "review",
+          "state": "done",
           "notes": [
             "the user 2026-12-12: only glint and small sound; review page for look and sound",
             "built: star twinkle on the blade tip (pack tips), 12 ticks; sound a or b",
             "after the verdict: drop the losing recipe (blade_ready_b or rename b)"
-          ],
-          "page": "2026-12-13-charge-cue"
+          ]
         },
         {
           "id": "thunder-thresholds",
           "title": "thunder held heavy: one threshold for the charged, the big strike and the ready sound",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "today charged at 45, big at charge >= 0.5 (~51), ready and full mark at 90 (Thunder.zig)",
             "the strike marker thins to specks when charged: keep it readable"

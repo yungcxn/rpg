@@ -9,30 +9,6 @@ pub const blade_ready: []const synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.2, .freq = 3951, .vol = 0.09, .detune = 7 },
 };
 
-// the same moment as a shing: a short steel hiss rising into a thin ring
-pub const blade_ready_b: []const synth.Segment = &.{
-    .{
-        .wave = .noise,
-        .dur = 0.05,
-        .freq = 6000,
-        .freq_end = 11000,
-        .vol = 0.03,
-        .vol_end = 0.08,
-        .soft = 0.6,
-    },
-    .{
-        .wave = .pulse,
-        .duty = 0.125,
-        .dur = 0.16,
-        .freq = 3100,
-        .freq_end = 3180,
-        .vol = 0.08,
-        .detune = 12,
-        .vibrato_hz = 18,
-        .vibrato = 0.004,
-    },
-};
-
 // per weapon class (combat.Weapon, by name): its swing, its blow on a mob, the ring of a
 // blow a guard turns (null: the plain clink, the crab's own), and the swings of its own
 // motions (combat.Motion, by name) where they differ from the plain one

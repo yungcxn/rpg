@@ -704,3 +704,5 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   tip; mist 3.5 s, wake 2.5 s, slow mist particles twice as long)
 2026-12-13 moon crescent start at the swing tip: "still too far now" (now the reach's middle).
 2026-12-13 moon-wake page (crescent from the swing's middle, wake, longer mist): "now nice".
+2026-12-13 charge-cue page (a star twinkles on the blade tip as the charge comes full; ting
+  or shing): "review done is nice"; sound picked: the ting.

@@ -417,7 +417,7 @@ pub fn cast(self: *Game, c: combat.Cast) void {
         .none, .shot => {},
         .fork => Thunder.fork(self, 1),
         .fork_big => Thunder.fork(self, 2),
-        .strike, .strike_big => Thunder.call(self),
+        .strike, .strike_big => Thunder.call(self, c == .strike_big),
         .twin_balls => fire.twin(self),
         .fire_circle => fire.toggle(self),
         .inferno => fire.throw(self),
