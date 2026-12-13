@@ -308,7 +308,7 @@ const StatusParts = struct {
 const status_parts = [_]StatusParts{
     .{
         .status = .slow,
-        .part = .mist,
+        .part = .slow_mist,
         .every = status_mist_every,
         .phase = 3,
         .drift = 0.08,

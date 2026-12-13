@@ -54,8 +54,8 @@ agent/workfiles/art/rounds/<asset>.txt
   (held), follow through, recovery. Linger on extremes, rush in betweens.
 - check against kb/hard-rules.txt (hard rules: no polytheistic content, no angels) and the
   direction (plans/ideas.txt C with A's mood, kb/design/game.txt).
-- pick 1-3 release quality references for the problem (plans/ideas.txt), study what
-  makes them read (proportion, silhouette, cluster size, timing), never copy.
+- pick every release quality reference that fits the problem (never asked, rules.txt art),
+  study what makes them read (proportion, silhouette, cluster size, timing), never copy.
 - read taste.txt and the user's rules (kb/art.txt top): what the user said about
   similar work.
 - key poses or shapes as words first: line of action, where weight sits, what leads;

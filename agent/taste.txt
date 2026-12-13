@@ -693,3 +693,14 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 2026-12-12 yes the princess startles (page 2026-12-12-princess-startle): 1 b (the voiced
   "oh!"), 2 right (swish and steps). Touchdowns (page 2026-12-12-touchdowns): "all other sounds
   are nice ... i fear particle sounds (1) is not hearable": leaves raised 8 lu, no new review.
+2026-12-13 moon mist q and a: "the mist slows, it should be ofset a bit more far away from the
+  player but its good how it is. but if the slash attack is done, the mist should not be from the
+  sword slash but be a trail behind the projectile slash"; shape: arc shedding specks; "the
+  flying crescent has somehow no real hitbox its bugged"; references: "never asked and as much as
+  possible from the references folder which might fit is considered".
+2026-12-13 moon-wake built: "nice, but the halfmoon projectile starts in the body and not
+  correctly at the swing mid or tip ( you decide ). you can also enhance duration of those
+  slowness particles for longer, in every state globally they vanish too quickly" (picked: the
+  tip; mist 3.5 s, wake 2.5 s, slow mist particles twice as long)
+2026-12-13 moon crescent start at the swing tip: "still too far now" (now the reach's middle).
+2026-12-13 moon-wake page (crescent from the swing's middle, wake, longer mist): "now nice".

@@ -12,7 +12,8 @@ const Status = @import("Status.zig");
 
 const Shots = @This();
 
-pub const max = 16;
+// a long chain's mists (3.5 s each) and a crescent's wakes (one each 8 ticks, 2.5 s) all hang
+pub const max = 32;
 
 pub const Side = enum(u1) { player, mob };
 
@@ -23,6 +24,8 @@ pub const Kind = enum(u8) {
     // full
     mist_thin,
     mist,
+    // the mist the moon's crescent sheds behind it as it flies, specks off its rim
+    wake,
     // Back To Ashes' inferno bomb: lobbed a short way, it bursts where it comes down
     inferno,
     // Back To Ashes' small fireballs, thrown two at a time: each sets what it hits burning
@@ -64,23 +67,35 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .speeds = &ramp(2.4, 0.8, 70),
         .along = 6,
         .across = 28,
-        .up = 8,
+        .up = 16,
         .pierce = 3,
         .poise = 2,
         .status = full_mist,
         .launch = .moon_shot,
         .hit = .moon_shot_hit,
-        .trail = .mist,
-        .shards = .mist,
+        .trail = .slow_mist,
+        .shards = .slow_mist,
         .glow_z = 16,
     },
     .mist_thin = mist_of(.{ .kind = .slow, .ticks = 2 * 60, .max = 1 }),
     .mist = mist_of(full_mist),
+    .wake = .{
+        .speeds = &steady(0, wake_ticks),
+        .along = 8,
+        .across = 24,
+        .up = 16,
+        .status = full_mist,
+        .cloud = true,
+        .hit = .mist_hiss,
+        .trail = .slow_mist,
+        .shards = .slow_mist,
+        .glow_z = 16,
+    },
     .inferno = .{
         .speeds = &eased(34, 28),
         .along = 8,
         .across = 8,
-        .up = 8,
+        .up = 16,
         .blast = true,
         .launch = .inferno_throw,
         .trail = .ember,
@@ -91,7 +106,7 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .speeds = &steady(3.0, 36),
         .along = 5,
         .across = 5,
-        .up = 4,
+        .up = 8,
         .bounce = true,
         .poise = 1,
         .status = .{ .kind = .burn, .ticks = Status.rules.get(.burn).ticks, .max = 3 },
@@ -137,19 +152,23 @@ fn eased(comptime px: f32, comptime ticks: usize) [ticks]f32 {
 
 // the moon sword's mist drifts a little forward, slowing to a stop as it fades (the user
 // 2026-12-08: "a bit projectily"), about 20 px over 2 s
+// how long a swing's mist and a crescent's wake hang (the user 2026-12-13: they vanished too
+// quickly at 2 s and 1.25 s)
+const mist_ticks = 3.5 * 60;
+const wake_ticks = 2.5 * 60;
 const full_mist: Inflict = .{ .kind = .slow, .ticks = Status.rules.get(.slow).ticks, .max = 2 };
 
 fn mist_of(status: Inflict) Spec {
     return .{
-        .speeds = &ramp(0.4, 0.02, 2 * 60),
+        .speeds = &ramp(0.3, 0.01, mist_ticks),
         .along = 14,
         .across = 30,
         .up = 6,
         .status = status,
         .cloud = true,
         .hit = .mist_hiss,
-        .trail = .mist,
-        .shards = .mist,
+        .trail = .slow_mist,
+        .shards = .slow_mist,
         .glow_z = 6,
     };
 }
@@ -240,6 +259,17 @@ pub fn box(s: *const Shots, i: usize) [4]f32 {
     return .{ middle[0] - w / 2, middle[1] - h / 2, w, h };
 }
 
+/// where a wall stops it, its reach passing wall edges: on the ground line a level flight runs
+/// along, at its drawn middle up or down the screen (it stops where it is seen to reach)
+fn core(s: *const Shots, i: usize) [4]f32 {
+    const spec = specs.get(s.kind[i]);
+    const level = @abs(s.dir[i][0]) >= @abs(s.dir[i][1]);
+    const drop: f32 = if (level) spec.up else 0;
+    const x = s.pos[i][0] - spec.along / 2;
+    const y = s.pos[i][1] + drop - spec.along / 2;
+    return .{ x, y, spec.along, spec.along };
+}
+
 /// where the shot came from this tick: hits push away from it
 fn back(s: *const Shots, i: usize) @Vector(2, f32) {
     const speed = specs.get(s.kind[i]).speeds[s.age[i]];
@@ -309,10 +339,10 @@ fn strike(game: *Game, i: usize) bool {
     }
     if (spec.blast) {
         const last = s.age[i] + 1 >= spec.speeds.len;
-        return last or grid.Tiles.first_solid_in(&game.solid, b) != null or
+        return last or grid.Tiles.first_solid_in(&game.solid, s.core(i)) != null or
             target(game, b, s.struck[i]) != null;
     }
-    if (grid.Tiles.first_solid_in(&game.solid, b) != null) return true;
+    if (grid.Tiles.first_solid_in(&game.solid, s.core(i)) != null) return true;
     if (s.side[i] == .mob) return strike_player(game, i, spec);
 
     while (target(game, b, s.struck[i])) |body| {
@@ -433,7 +463,7 @@ test "shots: no kind moves further than its own box in a tick: none skips a thin
     for (std.enums.values(Kind)) |kind| {
         const spec = specs.get(kind);
         try t.expect(spec.speeds.len > 1);
-        for (spec.speeds) |speed| try t.expect(speed > 0 and speed <= spec.along);
+        for (spec.speeds) |speed| try t.expect(speed >= 0 and speed <= spec.along);
     }
 }
 
@@ -541,4 +571,26 @@ test "shots: fuzz, a live shot's bodies hit and its pierce left always sum to it
             try t.expectEqual(specs.get(g.shots.kind[i]).pierce, bodies + g.shots.pierce[i]);
         }
     }
+}
+
+test "shots: a wall beside the crescent's line lets it pass, a wall on the line stops it" {
+    var g = Game.init_plain();
+    g.solid = @splat(false);
+    g.progress.gone = .full;
+    g.mobs.n = 0;
+    const tile = engine.layout.tile_px;
+    const row = 20;
+    const ground_y = row * tile + tile / 2;
+    const up = specs.get(.moon).up;
+    const above = overworld.tile_index(.{ 10 * tile, (row - 1) * tile });
+    g.solid[above] = true;
+    g.shots.spawn(.moon, .player, .{ 7 * tile, ground_y - up }, .{ 1, 0 }, 1);
+    for (0..40) |_| step(&g);
+    try t.expectEqual(@as(usize, 1), g.shots.n);
+
+    g.solid[overworld.tile_index(.{ 10 * tile, row * tile })] = true;
+    g.shots.n = 0;
+    g.shots.spawn(.moon, .player, .{ 7 * tile, ground_y - up }, .{ 1, 0 }, 1);
+    for (0..40) |_| step(&g);
+    try t.expectEqual(@as(usize, 0), g.shots.n);
 }

@@ -101,16 +101,19 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   it slowly vanishes: a bit like a slow projectile (the user 2026-12-08). The slowed look as
   built. It joins the right hand's cycle after the three blades, owned from the dev start; its
   twig (tree round 2026-12-08, with Fallow's): Full mist (level 2), Moonshot (level 3).
-  Only the mist slows (a hit deals damage only): the arc leaves mist that hangs and
-  fades, a machine in it takes a stack once a swing; the level 3 shot is a crescent of that mist
-  (a stack to each body it passes). A class on the great sword's motions, slower, own look and
-  smear per level; its own heavies (the user 2026-12-08, 'heavy?'; Chrono Trigger Frog's
-  Weapons studied): the cleave (heavy, charge: a hop, the stone held long overhead, a slam
-  that jolts the screen and kicks up ground) and the broad low sweep (heavy2), arcs cleave and
-  broad_sweep; round 1 read too close to the chop, the user asked a bigger difference and a
-  slower hit: windup x1.5, the blade out x1.25, step x1.5 (combat.moon_heavies; page
-  moon-heavies waits on round 2). References: Chrono Trigger crescents (47, 48, 79),
-  Terranigma's blue streaks (4), Kirby's crescent beam (16), Ghouls'n Ghosts smoke (9).
+  Only the mist slows (a hit deals damage only): the arc leaves mist that hangs and fades, a
+  machine in it takes a stack once a swing; the level 3 shot is a crescent of that mist (a stack
+  to each body it passes). Q and a 2026-12-13: the swing's mist stays as it is, set a bit further
+  out from the player; a heavy that shoots the crescent leaves no swing mist: its mist trails
+  behind the flying crescent instead, specks shed off its rim, and that trail slows (built: Shots
+  wake). A class on the great sword's motions, slower, own look and smear per level; its own
+  heavies (the user 2026-12-08, 'heavy?'; Chrono Trigger Frog's Weapons studied): the cleave
+  (heavy, charge: a hop, the stone held long overhead, a slam that jolts the screen and kicks up
+  ground) and the broad low sweep (heavy2), arcs cleave and broad_sweep; round 1 read too close to
+  the chop, the user asked a bigger difference and a slower hit: windup x1.5, the blade out x1.25,
+  step x1.5 (combat.moon_heavies; page moon-heavies waits on round 2). References: Chrono Trigger
+  crescents (47, 48, 79), Terranigma's blue streaks (4), Kirby's crescent beam (16), Ghouls'n
+  Ghosts smoke (9).
 - poison scythe: poison; its heavy moves the whole player in a dash; moves and levels proposed.
   Fallow (the user 2026-12-08, q and a): the scythe of a field left to rest that never woke up;
   whatever it cuts slowly stops; its blade sweats a green sap. Machines take poison (blood and

@@ -106,9 +106,9 @@ art (the game is a commercial release; art quality is the top priority):
 - never propose redesigning the user's own characters or palette (16 colors final); improve
   within their design: pose, motion, read.
 - style targets: the whole game sheet (fit) plus agent/reference (technique), never one
-  sprite alone; before visual work ask which references to draw from (picked by file name:
-  find agent/reference -ipath '*<word>*'; kb/references.txt).
-  Study only, never copy (no recreation of existing games).
+  sprite alone. References are never asked (the user 2026-12-13): the session draws from as
+  many files in agent/reference as fit (find agent/reference -ipath '*<word>*';
+  kb/references.txt) and names them on the page. Study only, never copy (no recreation).
 - before a page goes up: the pick and the game frame at 8x side by side, every element.
 - visual and sound choices: a local page (127.0.0.1), one numbered step at a time, LEFT |
   RIGHT for before | after, all options of a slot side by side (a, b, c), the answer in chat.

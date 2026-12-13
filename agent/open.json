@@ -84,12 +84,23 @@
           ]
         },
         {
-          "id": "moon-slash-trail",
-          "title": "moon sword: the slash swing leaves a trail of the slash, not slowness particles",
-          "state": "ready",
+          "id": "moon-crescent-box",
+          "title": "the flying crescent has no real hitbox: its box sits 8 px under the drawn crescent",
+          "state": "done",
           "notes": [
-            "the user 2026-12-13: the updated swing with the slash emits the slow mist; trail instead",
-            "look and trail shape go to a review page"
+            "the user 2026-12-13: \"the flying crescent has somehow no real hitbox its bugged\"",
+            "every shot drawn up px over its box (view lifts twice); walls test the air box",
+            "fix: up = drawn height, no second lift, walls stop a shot by its core on the ground"
+          ]
+        },
+        {
+          "id": "moon-slash-trail",
+          "title": "moon: swing mist further out; the level 3 crescent heavy leaves its mist as a trail",
+          "state": "done",
+          "notes": [
+            "q and a 2026-12-13 (kb/design/weapons.txt): swing mist stays, pushed a bit out",
+            "built: mist 6 px out, 3.5 s; crescent from the swing middle, no swing mist; wake 2.5 s",
+            "slow mist particles twice as long (slow_mist kind); page reshot 2026-12-13 02:20"
           ]
         },
         {
@@ -1017,6 +1028,72 @@
       ]
     },
     {
+      "id": "dev-tool-nits",
+      "title": "ctl, review page and recorder nits",
+      "topic": "tools",
+      "state": "ready",
+      "at": "2026-12-05 00:00",
+      "after": [],
+      "notes": [],
+      "est": 140,
+      "subs": [
+        {
+          "id": "tool-nits",
+          "title": "tool nits: px free, ctl, bless",
+          "state": "idea",
+          "notes": [
+            "px free: no reserved blank frames, 20 rects only; ctl cannot hide hud",
+            "ctl --launch leaves /tmp files; shot scripts need a creature hold",
+            "-Dbless rewrites 8 passing goldens' sound lines; banger never at night"
+          ]
+        },
+        {
+          "id": "restore-enum-change",
+          "title": "ctl restore of a dump into a library with a changed enum panics (index 170, len 37)",
+          "state": "ready",
+          "notes": [
+            "2026-12-13: dump with particle kind slow_mist added, reload HEAD lib, restore: panic",
+            "dump.zig should drop or default a value the new enum lacks, never index with it"
+          ]
+        },
+        {
+          "id": "ctl-pad-first-press",
+          "title": "ctl pad: a d-pad press just after plugging did not move the cursor",
+          "state": "idea",
+          "notes": [
+            "pad dpad_down, step 1, pad: cursor stayed; a later pad cross lifted fine",
+            "unchecked: plug edge in pad.Reader or ctl; seen in lane hud-bag shots"
+          ]
+        },
+        {
+          "id": "recorder-sim-commands",
+          "title": "recorder: node, wear and hit change the sim but are not recorded",
+          "state": "idea",
+          "notes": [
+            "src/game/dev/Recorder.zig sim_commands; a recording with them replays wrong",
+            "status and level added 12-08 (fallow-scythe)"
+          ]
+        },
+        {
+          "id": "review-nits",
+          "title": "review pages and board nits",
+          "state": "idea",
+          "notes": [
+            "panes stack under ~1500 px: keep LEFT | RIGHT, scale down",
+            "review.js scenes mode; px grade lacks house stamps; no night or motion"
+          ]
+        },
+        {
+          "id": "review-pane-letters",
+          "title": "review.js letters panes a-d: take a pane label field",
+          "state": "idea",
+          "notes": [
+            "weapon-look page carries a wl_relabel helper for now / a / b / c"
+          ]
+        }
+      ]
+    },
+    {
       "id": "code-health",
       "title": "code health: dead code, undefined fields, structure, comments",
       "topic": "tools",
@@ -1148,63 +1225,6 @@
             "lane combat-old3: bless rewrites sound rms/peak in 13 scenarios, drops kite grades",
             "kite lane: wolf level_1 hurt_flash.down 90 -> 100 on bless (ratchet), reverted by hand",
             "12-08 again: -Dbless rewrote 12 sound lines and cyborg grades 34 to 70; reverted"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "dev-tool-nits",
-      "title": "ctl, review page and recorder nits",
-      "topic": "tools",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [],
-      "est": 140,
-      "subs": [
-        {
-          "id": "tool-nits",
-          "title": "tool nits: px free, ctl, bless",
-          "state": "idea",
-          "notes": [
-            "px free: no reserved blank frames, 20 rects only; ctl cannot hide hud",
-            "ctl --launch leaves /tmp files; shot scripts need a creature hold",
-            "-Dbless rewrites 8 passing goldens' sound lines; banger never at night"
-          ]
-        },
-        {
-          "id": "ctl-pad-first-press",
-          "title": "ctl pad: a d-pad press just after plugging did not move the cursor",
-          "state": "idea",
-          "notes": [
-            "pad dpad_down, step 1, pad: cursor stayed; a later pad cross lifted fine",
-            "unchecked: plug edge in pad.Reader or ctl; seen in lane hud-bag shots"
-          ]
-        },
-        {
-          "id": "recorder-sim-commands",
-          "title": "recorder: node, wear and hit change the sim but are not recorded",
-          "state": "idea",
-          "notes": [
-            "src/game/dev/Recorder.zig sim_commands; a recording with them replays wrong",
-            "status and level added 12-08 (fallow-scythe)"
-          ]
-        },
-        {
-          "id": "review-nits",
-          "title": "review pages and board nits",
-          "state": "idea",
-          "notes": [
-            "panes stack under ~1500 px: keep LEFT | RIGHT, scale down",
-            "review.js scenes mode; px grade lacks house stamps; no night or motion"
-          ]
-        },
-        {
-          "id": "review-pane-letters",
-          "title": "review.js letters panes a-d: take a pane label field",
-          "state": "idea",
-          "notes": [
-            "weapon-look page carries a wl_relabel helper for now / a / b / c"
           ]
         }
       ]

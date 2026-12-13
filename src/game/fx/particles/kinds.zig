@@ -36,6 +36,7 @@ pub const Id = enum(u8) {
     oil,
     scrap,
     mist,
+    slow_mist,
     blood,
     balm,
     scent,
@@ -46,6 +47,11 @@ pub const Id = enum(u8) {
     flame,
     crack,
     crack_up,
+};
+
+const mist_steps: []const Step = &.{
+    look(.snow, .blob), look(.sky, .blob),  look(.sky, .blob),  look(.sky, .wide),
+    look(.blue, .wide), look(.blue, .wide), look(.navy, .wide), look(.navy, .dot),
 };
 
 // a palette color and a shape in one byte
@@ -324,11 +330,18 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
     },
     // the vampire's change: cold mist pooling low at the feet, thinning from sky into navy
     .mist = .{
-        .steps = &.{
-            look(.snow, .blob), look(.sky, .blob),  look(.sky, .blob),  look(.sky, .wide),
-            look(.blue, .wide), look(.blue, .wide), look(.navy, .wide), look(.navy, .dot),
-        },
+        .steps = mist_steps,
         .life = .{ 34, 50 },
+        .gravity = 0,
+        .drag = 0.93,
+        .sway = 1,
+        .wind = 0.01,
+    },
+    // the moon's slowing mist (its swings, its crescent, a slowed body): the same mist, lingering
+    // twice as long (the user 2026-12-13: it vanished too quickly)
+    .slow_mist = .{
+        .steps = mist_steps,
+        .life = .{ 70, 100 },
         .gravity = 0,
         .drag = 0.93,
         .sway = 1,
