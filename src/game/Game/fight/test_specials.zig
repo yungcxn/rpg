@@ -39,7 +39,7 @@ test "a hit that knocks a grazer over its line blinds it: the lost signal sound"
     g.mobs.timer[0] = 50;
     const m = g.mobs.middle(0);
     test_util.feet_at(&g, m + @Vector(2, f32){ -30, 0 });
-    _ = hits.hit_mob(&g, 0, 1, 1, g.player.feet_middle(), .clank);
+    _ = hits.hit_mob(&g, 0, .light, 1, 1, g.player.feet_middle(), .clank);
     var lost = false;
     for (0..40) |_| {
         g.sounds = .empty;
@@ -60,7 +60,7 @@ test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a
     const m = g.mobs.middle(0);
     test_util.feet_at(&g, m + @Vector(2, f32){ -30, 0 });
     g.sounds = .empty;
-    _ = hits.hit_mob(&g, 0, 1, 1, g.player.feet_middle(), .clank);
+    _ = hits.hit_mob(&g, 0, .light, 1, 1, g.player.feet_middle(), .clank);
     try t.expect(heard(&g, .wheel_roll));
     test_util.feet_at(&g, m + @Vector(2, f32){ 60, 0 });
     var hurt_at: ?usize = null;
@@ -151,7 +151,7 @@ test "a side hit turns a banger and its next bang fires into its own herd" {
     const m = g.mobs.middle(0);
     test_util.feet_at(&g, m + @Vector(2, f32){ 30, 0 });
     g.sounds = .empty;
-    _ = hits.hit_mob(&g, 0, 1, 1, g.player.feet_middle(), .clank);
+    _ = hits.hit_mob(&g, 0, .light, 1, 1, g.player.feet_middle(), .clank);
     try t.expect(heard(&g, .banger_turn));
     const turn = mob_kinds.table.get(.banger).blast.?.turn;
     var waited: u32 = 0;
@@ -173,10 +173,10 @@ test "a tripod's slip is heard on both knocks off its stepping legs, the topplin
     const from = g.player.feet_middle();
     g.mobs.walked[0] = true;
     g.sounds = .empty;
-    _ = hits.hit_mob(&g, 0, 1, 1, from, .clank);
+    _ = hits.hit_mob(&g, 0, .light, 1, 1, from, .clank);
     try t.expect(heard(&g, .tripod_slip));
     g.mobs.walked[0] = true;
     g.sounds = .empty;
-    _ = hits.hit_mob(&g, 0, 1, 1, from, .clank);
+    _ = hits.hit_mob(&g, 0, .light, 1, 1, from, .clank);
     try t.expect(heard(&g, .tripod_slip));
 }

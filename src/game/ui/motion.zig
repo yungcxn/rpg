@@ -123,6 +123,7 @@ pub const Hud = struct {
     held: u8 = 0,
     hold: u8 = 0,
     red: u8 = 0,
+    mana_red: u8 = 0,
     health: u8 = unseen,
     heart: u8 = 0,
     heart_t: u8 = long_ago,
@@ -218,11 +219,17 @@ pub const Hud = struct {
         return width * (ticks - toast_in - toast_hold + 1) / toast_out;
     }
 
-    pub fn shake(self: Hud) i8 {
-        if (self.red <= empty_flash - shake_ticks) return 0;
-        return if (self.red % 2 == 0) 1 else -1;
+    // a cast or charge refused for want of mana: the mana bar flashes as an empty stamina bar
+    pub fn mana(self: *Hud, refused: bool) void {
+        self.mana_red = if (refused) empty_flash else self.mana_red -| 1;
     }
 };
+
+/// a bar's sideways jolt, `red` ticks left of its flash
+pub fn shake(red: u8) i8 {
+    if (red <= empty_flash - shake_ticks) return 0;
+    return if (red % 2 == 0) 1 else -1;
+}
 
 // the plain windows' motion (talk, bag, menu); the skill tree rises and the binder pulls cards by
 // their own (ui/SkilltreeMenu.zig, ui/CardsMenu.zig)
@@ -337,14 +344,18 @@ test "an empty bar flashes red 8 ticks and shakes in the first 5" {
     h.stamina(3, 100, false);
     h.stamina(0, 100, false);
     try t.expectEqual(@as(u8, empty_flash), h.red);
-    try t.expect(h.shake() != 0);
+    try t.expect(shake(h.red) != 0);
     for (0..shake_ticks) |_| h.stamina(0, 100, false);
-    try t.expectEqual(@as(i8, 0), h.shake());
+    try t.expectEqual(@as(i8, 0), shake(h.red));
     try t.expect(h.red > 0);
     for (0..empty_flash) |_| h.stamina(0, 100, false);
     try t.expectEqual(@as(u8, 0), h.red);
     h.stamina(0, 100, true);
     try t.expectEqual(@as(u8, empty_flash), h.red);
+    h.mana(true);
+    try t.expectEqual(@as(u8, empty_flash), h.mana_red);
+    for (0..empty_flash) |_| h.mana(false);
+    try t.expectEqual(@as(u8, 0), h.mana_red);
 }
 
 test "hearts: a lost half marks its heart; the toast slides in, holds, slides out" {

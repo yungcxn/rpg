@@ -152,6 +152,12 @@ statuses (the user 2026-12-07, q and a; none built yet):
   blade and a small sound, nothing more.
 - spell costs (2026-12-12): a cast pays its mana when it goes off (the release), only the
   move that comes out; a charge only starts with mana for the charged move, never negative.
-- numbers (2026-12-12, open: job vitals-scale): bars show only shares; health an int for
-  every body (a half heart 5 or 10 hp, to decide); stamina and mana 25 at the start, growing
-  to 50 and past; costs rescaled to that; arpg or terraria like numbers.
+  Built 2026-12-13: a charged cast's price is the old press plus release total (bomb 45, big
+  strike 60), so no cast got cheaper; under it the hold casts the light and the mana bar
+  flashes. The bomb "failing" (the user 2026-12-13) was the old split: a full charge under
+  30 left at the release silently threw the twin balls.
+- numbers (2026-12-12, q and a 2026-12-13; job vitals-scale): bars show only shares; health an
+  int for every body, a half heart 10 hp, damage any int (not tens); a half heart under 10 hp
+  draws cracked (the user: "halfs are cracked when below 10"), so a half is full, cracked or
+  empty. Stamina and mana 25 at the start, +10 a vessel, cap 150; costs rescaled to that. Mob
+  hp and damage, burn and zap on the same hp scale in the same job; arpg or terraria numbers.

@@ -32,8 +32,9 @@ design weapons: the user's decisions on each weapon, its looks, levels, moves an
   (tools/art/blade/<weapon>.zig): Shepherd's Reach crook, bell crook, reach; Shears split, needle,
   spring shear; Boulderhead field stone, hooped stone, millstone; Well Chain bucket hook,
   grapnel, crane magnet. Shears' off hand gets its own body frames (no stand-in; agent's call).
-  Hit feel (the user 2026-12-07, q and a): hit stop, shake and the impact flash read the move's
-  own damage, never the level or the hone: a light stays a light, levels only take more hp.
+  Hit feel (the user 2026-12-07, q and a; by weight since 2026-12-12, combat.txt round 1): hit
+  stop, shake and the impact flash read the move, never the level or the hone: a light stays a
+  light, levels only take more hp.
   A look's hit shows on fighters and on hard things (rocks, rock gates), not on bushes or pots.
 - the chop facing up (the user 2026-12-07, pages up-chop and up-chop-2): from the right
   shoulder a long arc over the top, ending level at the left, never down past the legs (today's

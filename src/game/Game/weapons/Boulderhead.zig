@@ -217,11 +217,11 @@ fn spike_strike(game: *Game, c: *Crack, s: Spike) void {
     while (met.next()) |i| {
         const holds = if (r.row(i).guard) |g| g.holds else 0;
         const topple = @max(c.poise, r.poise[i], holds);
-        _ = hits.hit_mob_plain(game, i, toppling, honed, c.gain, topple, s.at, sound);
+        _ = hits.hit_mob_plain(game, i, toppling, .heavy, honed, topple, s.at, sound);
     }
     if (!c.dummy and engine.vecmath.overlaps(box, Dummy.body(overworld.baked.dummy))) {
         c.dummy = true;
-        hits.hit_dummy(game, if (c.way[0] < 0) -1 else 1, honed, c.gain);
+        hits.hit_dummy(game, if (c.way[0] < 0) -1 else 1, honed, .heavy);
     }
     for (overworld.baked.obj_pos, 0..) |o, i| {
         if (game.progress.gone.isSet(i) or !engine.vecmath.overlaps(
@@ -343,7 +343,8 @@ fn roll_on(game: *Game) void {
         const m = rb.middle(i);
         const off = (m[0] - at[0]) * across[0] + (m[1] - at[1]) * across[1];
         const side: f32 = if (off < 0) -1 else 1;
-        _ = hits.hit_mob_plain(game, i, .push, r.harm, 0, rb.row(i).poise, at, .boulderhead_hit);
+        const poise = rb.row(i).poise;
+        _ = hits.hit_mob_plain(game, i, .push, .heavy, r.harm, poise, at, .boulderhead_hit);
         const lean = boulderhead.roll_lean;
         const aside = @Vector(2, f32){
             across[0] * side + r.way[0] * lean,

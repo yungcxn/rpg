@@ -160,6 +160,21 @@ pub fn is_light(m: Move) bool {
     };
 }
 
+// how hard a landed hit feels (hit stop, shake, flash: Game/fight/hits.zig feels), never by the hp
+// it takes (kb/design/combat.txt playtest round 1); graze: a repeat that must not stall the hand
+pub const Weight = enum(u2) { graze, light, heavy, big };
+
+pub fn weight(m: Move) Weight {
+    return switch (m) {
+        .flurry => .graze,
+        .light1, .light2, .light3, .light4, .late_light, .roll_attack, .sprint_attack => .light,
+        .back_cut, .side_cut, .whirl, .reel, .level, .level1, .level2 => .light,
+        .parry, .charge, .howl => .light,
+        .heavy, .heavy2, .late_heavy, .lunge, .rip, .leap, .ram, .level3, .level4 => .heavy,
+        .charged, .riposte, .finisher, .level5 => .big,
+    };
+}
+
 // what goes off when a move's active part starts, instead of a blade
 pub const Cast = enum(u8) {
     none,
@@ -628,6 +643,12 @@ pub const sprint_min = 20;
 
 pub const Press = enum(u8) { none, light, heavy, roll, parry, spell };
 pub const max_mana = 100.0;
+
+/// the mana a cast takes as it goes off (kb/design/combat.txt spell costs): a charged cast its
+/// whole price, never the pressed one's too; putting the lit fire circle out is free
+pub fn mana_price(s: Spec, circle_lit: bool) f32 {
+    return if (s.cast == .fire_circle and circle_lit) 0 else s.mana;
+}
 // seconds the mana bar takes to fill by itself from empty; blade hits give none
 pub const mana_refill_s = 20;
 

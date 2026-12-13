@@ -22,6 +22,8 @@ comptime {
         .prev_pos = "every step starts at walks.center (step_held)",
         .dir = "every step faces down; the four sticks of `dirs` stand for every stick",
         .roll_vel = "the roll's motion: position only",
+        .last_px = "last tick's travel, read only as a carried attack's speed: position only",
+        .entry_px = "a carried attack's wind up speed: position only",
         .knock = "the walk hurts nothing: no knock ever starts",
         .ledge_hop = "the walk's open ground has no ledge",
         .grip = "the walk has no mob to grip the player",

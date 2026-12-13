@@ -55,6 +55,8 @@ pub const Input = struct {
     // the blade of the running move landed a hit this tick
     landed: bool = false,
     mana: f32 = 0,
+    // the fire circle burns round the player: its heavy puts it out for free
+    circle_lit: bool = false,
     // the right hand's cycle key and what it cycles through (blades and owned scrolls)
     swap: bool = false,
     cycle: combat.Cycle = .{},
@@ -93,6 +95,8 @@ pub const Events = struct {
     started: ?combat.Move = null,
     spend: f32 = 0,
     denied: bool = false,
+    // a cast or a charge refused for want of mana: the mana bar flashes, no tired sound
+    no_mana: bool = false,
     swapped: bool = false,
     morphing: bool = false,
     // the morph key with no working ring in the active left slot: nothing changes
@@ -107,6 +111,9 @@ dir: engine.Strip.Dir = .down,
 mode: Mode = .idle,
 mode_ticks: u32 = 0,
 roll_vel: @Vector(2, f32) = .{ 0, 0 },
+// px the body went last tick; a sprint or roll attack enters its wind up at that speed
+last_px: f32 = 0,
+entry_px: f32 = 0,
 knock: @Vector(2, f32) = .{ 0, 0 },
 ledge_hop: ?Hop = null,
 // held by a mob (Game/fight/carry.zig Grip): the height it holds the body at; no input acts
@@ -139,6 +146,8 @@ const knock_control = 0.6;
 const flinch_knock = 0.2;
 
 pub fn update(self: *Player, raw_input: Input, solid: *const grid.Tiles.Solid) void {
+    const went = self.pos - self.prev_pos;
+    self.last_px = std.math.hypot(went[0], went[1]);
     self.prev_pos = self.pos;
 
     self.events = .{};
@@ -290,6 +299,10 @@ fn attack_tick(self: *Player, input: Input, solid: *const grid.Tiles.Solid) bool
     if (self.move == .charge) return self.charging(input);
     if (self.move == .level) return self.leveling(input);
     const move_spec = self.spec();
+    if (carries(self.move) and self.mode_ticks < move_spec.windup) {
+        const done: f32 = @floatFromInt(self.mode_ticks + 1);
+        self.carry_on(move_spec, done / @as(f32, @floatFromInt(move_spec.windup)), solid);
+    }
     if (move_spec.out(self.mode_ticks)) {
         const ahead = self.dir.ahead();
         const px = move_spec.step + move_spec.lance_step(self.mode_ticks);
@@ -331,6 +344,11 @@ fn attack_tick(self: *Player, input: Input, solid: *const grid.Tiles.Solid) bool
     self.mode_ticks += 1;
     // held through the wind up it charges from the tick the blade would come out
     if (move_spec.charges and self.hold and self.mode_ticks == move_spec.windup) {
+        if (input.mana < self.charged_price(input)) {
+            self.hold = false;
+            self.events.no_mana = true;
+            return true;
+        }
         self.charge_from = self.move;
         self.move = if (self.hold_heavy) .charge else move_spec.niche.stance;
         return true;
@@ -392,7 +410,8 @@ fn charging(self: *Player, input: Input) bool {
     self.mode_ticks += 1;
     if (held_key(self, input) and self.mode_ticks < combat.charge_max) return true;
     const held = self.mode_ticks;
-    const broke = input.mana < combat.spec(self.fighter(), .charged).mana;
+    const broke = input.mana < self.charged_price(input);
+    if (broke and held >= combat.charge_full) self.events.no_mana = true;
     // a blade's hold short of full is its heavy; a scroll's stays the spell it was pressed for
     const short: combat.Move = if (self.casts()) self.charge_from else .heavy;
     const into: combat.Move = if (held < combat.charge_min or input.tired or broke)
@@ -513,11 +532,11 @@ fn begin(
     const chosen_spec = if (chosen_move) |move| combat.spec(self.fighter(), move) else null;
     const roll_costs = 1;
     const cost = if (chosen_spec) |chosen| chosen.stamina else roll_costs;
-    const mana = if (chosen_spec) |chosen| chosen.mana else 0;
+    const mana = if (chosen_spec) |chosen| combat.mana_price(chosen, input.circle_lit) else 0;
 
     if ((input.tired and cost > 0) or mana > input.mana) {
         self.buffered = .none;
-        self.events.denied = true;
+        if (mana > input.mana) self.events.no_mana = true else self.events.denied = true;
         return false;
     }
 
@@ -549,7 +568,27 @@ fn begin(
     self.niche.stuck = 0;
     self.events.started = move;
     self.events.spend = cost;
+    if (carries(move)) {
+        self.entry_px = @min(self.last_px, self.shape().dash);
+        // a roll's last tick has gone its dash already
+        if (@reduce(.And, self.pos == self.prev_pos)) self.carry_on(self.spec(), 0, solid);
+    }
     return true;
+}
+
+fn charged_price(self: *const Player, input: Input) f32 {
+    return combat.mana_price(combat.spec(self.fighter(), .charged), input.circle_lit);
+}
+
+fn carries(move: combat.Move) bool {
+    return move == .sprint_attack or move == .roll_attack;
+}
+
+// `share` of the way from the entry speed to the move's own step, along the facing
+fn carry_on(self: *Player, s: combat.Spec, share: f32, solid: *const grid.Tiles.Solid) void {
+    const px = std.math.lerp(self.entry_px, s.step, share);
+    const ahead = self.dir.ahead();
+    self.move_by(.{ ahead[0] * px, ahead[1] * px }, solid);
 }
 
 pub fn spec(self: *const Player) combat.Spec {

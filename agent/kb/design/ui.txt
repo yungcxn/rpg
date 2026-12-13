@@ -22,7 +22,9 @@ design ui: the user's decisions on the hud, menus, bag, controls and text
 - bag (the user 2026-12-06, page hud-inventory, asked as q and a): lift and drop: a hands row on
   top (left hand 3 slots, right hand weapons in their cycle order), E / cross lifts an item, it
   rides the cursor, E / cross drops it on a slot (the old item goes back), Esc / circle puts it
-  back; the right row orders the cycle the same way.
+  back; the right row orders the cycle the same way. Right hand three slots (the user
+  2026-12-13, q and a): like the left hand, the player chooses 3 classes for the right hand, the
+  rest wait in the inventory (the bag); a fresh start holds Hedgecutter, Moon and the fire scroll.
 - carry and throw (the user 2026-12-06, q and a): the pot held at the chest; a throw leaves the
   hands at about mouth height; the release arms hand-drawn (the render's head hides them).
   bag items (the user 2026-12-06, page ui-bag): no split of food and other items: one concise

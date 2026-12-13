@@ -91,7 +91,7 @@ pub fn fork(game: *Game, jumps: u2) void {
     const to = game.mobs.middle(target);
     Zaps.arc(game, from, to, false);
     game_sound.play_at(game, .fork_crackle, to[0]);
-    _ = hits.hit_mob(game, target, s.damage, s.poise, from, .bolt_hit);
+    _ = hits.hit_mob(game, target, .light, s.damage, s.poise, from, .bolt_hit);
     charge(game, target, 1);
     jump(game, target, jumps, s.damage);
 }
@@ -128,7 +128,7 @@ pub fn jump(game: *Game, from: usize, jumps: u2, damage: u8) void {
         struck.set(to);
         const a = r.middle(at);
         Zaps.arc(game, a, r.middle(to), false);
-        _ = hits.hit_mob(game, to, damage, thunder.bolt_poise, a, .charge_zap);
+        _ = hits.hit_mob(game, to, .graze, damage, thunder.bolt_poise, a, .charge_zap);
         charge(game, to, 1);
         at = to;
     }

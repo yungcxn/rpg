@@ -323,11 +323,12 @@ fn strike(game: *Game, i: usize) bool {
             },
             .dummy => {
                 const side: i8 = if (s.dir[i][0] < 0) -1 else 1;
-                fight_hits.hit_dummy(game, side, s.damage[i], 0);
+                fight_hits.hit_dummy(game, side, s.damage[i], .light);
                 s.struck[i].set(dummy_bit);
             },
             .mob => |r| {
-                _ = fight_hits.hit_mob(game, r, s.damage[i], spec.poise, s.back(i), spec.hit.?);
+                const damage = s.damage[i];
+                _ = fight_hits.hit_mob(game, r, .light, damage, spec.poise, s.back(i), spec.hit.?);
                 _ = inflict(game, r, spec);
                 s.struck[i].set(r);
             },

@@ -8,42 +8,61 @@ const fight_hits = @import("hits.zig");
 const test_util = @import("../test_util.zig");
 const recipes = @import("recipes");
 
-test "a level's damage is taken, not felt: a light stays a light in stop, shake and flash" {
-    const t = std.testing;
-    var g = Game.init_plain();
-    _ = test_util.mob_target(&g, 20);
-    g.mobs.hp[0] = 100;
-    _ = fight_hits.hit_mob(&g, 0, 1, 0, .{ 0, 0 }, .clank);
-    const light = .{ g.hit_stop, g.shake };
+const Felt = struct { stop: u8, shake: u8, flash: bool };
+
+fn felt(g: *Game, weight: combat.Weight, damage: u8, dummy: bool) Felt {
     g.hit_stop = 0;
     g.shake = 0;
-    const taken = fight_hits.hit_mob_plain(&g, 0, .push, 3, 2, 0, .{ 0, 0 }, .clank);
-    try t.expectEqual(@as(u8, 3), taken);
-    try t.expectEqual(light, .{ g.hit_stop, g.shake });
-    try t.expectEqual(@as(u8, 0), g.impact);
-    fight_hits.hit_dummy(&g, 1, 3, 2);
-    try t.expectEqual(light, .{ g.hit_stop, g.shake });
-    try t.expectEqual(@as(u8, 0), g.impact);
+    g.impact = 0;
+    g.mobs.hp[0] = 100;
+    if (dummy) fight_hits.hit_dummy(g, 1, damage, weight);
+    if (!dummy) _ = fight_hits.hit_mob(g, 0, weight, damage, 0, .{ 0, 0 }, .clank);
+    return .{ .stop = g.hit_stop, .shake = g.shake, .flash = g.impact > 0 };
 }
 
-test "juice: harder hits hold longer and flash; a mob going down bursts into scrap" {
+test "juice: a hit feels its move's weight, never the hp it takes; heavier holds longer" {
     const t = std.testing;
     var g = Game.init_plain();
     _ = test_util.mob_target(&g, 20);
-    g.mobs.hp[0] = 100;
-    _ = fight_hits.hit_mob(&g, 0, 1, 0, .{ 0, 0 }, .clank);
-    const light_stop = g.hit_stop;
-    try t.expect(g.impact == 0 and g.sounds.contains(.clank));
-    _ = fight_hits.hit_mob(&g, 0, 3, 0, .{ 0, 0 }, .clank_heavy);
-    try t.expect(g.hit_stop > light_stop and g.impact == fight_hits.impact_ticks);
-    try t.expect(g.sounds.contains(.clank_heavy));
+    for ([_]bool{ false, true }) |dummy| {
+        var last: ?Felt = null;
+        for (std.enums.values(combat.Weight)) |w| {
+            const one = felt(&g, w, 1, dummy);
+            try t.expectEqual(one, felt(&g, w, 9, dummy));
+            try t.expectEqual(w == .heavy or w == .big, one.flash);
+            if (last) |l| try t.expect(one.stop > l.stop and one.shake > l.shake);
+            last = one;
+        }
+    }
+    const graze = felt(&g, .graze, 3, false);
+    try t.expect(graze.stop == 0 and graze.shake == 0 and !graze.flash);
+}
+
+test "juice: the moves' weights: lights light, flurry repeats graze, charged and riposte big" {
+    const t = std.testing;
+    try t.expectEqual(combat.Weight.graze, combat.weight(.flurry));
+    for (combat.lights) |m| try t.expectEqual(combat.Weight.light, combat.weight(m));
+    for ([_]combat.Move{ .heavy, .heavy2, .late_heavy }) |m| {
+        try t.expectEqual(combat.Weight.heavy, combat.weight(m));
+    }
+    for ([_]combat.Move{ .charged, .riposte, .finisher }) |m| {
+        try t.expectEqual(combat.Weight.big, combat.weight(m));
+    }
+}
+
+test "juice: a felling or breaking blow holds longer, capped; a mob going down bursts into scrap" {
+    const t = std.testing;
+    var g = Game.init_plain();
+    _ = test_util.mob_target(&g, 20);
+    const big = felt(&g, .big, 1, false);
+    try t.expect(g.sounds.contains(.clank));
     var oil: usize = 0;
     oil += g.parts.count(.oil);
     try t.expect(oil > 0);
     g.mobs.hp[0] = 1;
-    g.impact = 0;
-    _ = fight_hits.hit_mob(&g, 0, 1, 0, .{ 0, 0 }, .clank);
-    try t.expect(!g.mobs.alive(0) and g.impact == fight_hits.impact_ticks);
+    g.hit_stop = 0;
+    _ = fight_hits.hit_mob(&g, 0, .big, 1, 0, .{ 0, 0 }, .clank);
+    try t.expect(!g.mobs.alive(0) and g.hit_stop > big.stop and g.hit_stop <= fight_hits.max_stop);
     try t.expect(g.sounds.contains(.mob_down) and g.sounds.contains(.scrap));
     var scrap: usize = 0;
     scrap += g.parts.count(.scrap);

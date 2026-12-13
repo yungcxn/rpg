@@ -255,11 +255,11 @@ test "claws that glance off a guard scrape, they do not ring like the sword" {
     _ = test_util.mob_target(&g, 22);
     g.player.form = .wolf;
     const from = g.player.feet_middle();
-    _ = hits.hit_mob(&g, 0, 1, 1, from, .rake);
-    _ = hits.hit_mob(&g, 0, 1, 1, from, .rake);
+    _ = hits.hit_mob(&g, 0, .light, 1, 1, from, .rake);
+    _ = hits.hit_mob(&g, 0, .light, 1, 1, from, .rake);
     try t.expectEqual(mob_types.State.guard, g.mobs.state[0]);
     g.sounds = .empty;
-    try t.expectEqual(@as(u8, 0), hits.hit_mob(&g, 0, 1, 1, from, .rake));
+    try t.expectEqual(@as(u8, 0), hits.hit_mob(&g, 0, .light, 1, 1, from, .rake));
     try t.expect(g.sounds.contains(.wolf_scrape));
     try t.expect(!g.sounds.contains(.crab_clink) and !g.sounds.contains(.clink));
 }

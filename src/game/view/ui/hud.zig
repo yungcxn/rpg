@@ -146,12 +146,13 @@ pub fn draw(out: []engine.layout.Sprite, game: *const Game, glyphs: bool, view_h
     n += stamina_bar(out[n..], bars_x, row_y, game);
     const mana_share = game.vitals.mana / combat.max_mana;
     const mana_y = row_y + bar_pitch;
+    const mana_red = game.ui.hud.mana_red;
     n += gauge_in(
         out[n..],
-        bars_x,
+        bars_x + motion.shake(mana_red),
         mana_y,
         mana_share,
-        art_hud.stamina.box,
+        if (mana_red > 0) art_hud.stamina.red_box else art_hud.stamina.box,
         art_hud.stamina.mana_fill,
     );
     const wolf_share = game.vitals.wolf_time / Game.wolf_max;
@@ -274,7 +275,7 @@ fn stamina_bar(out: []engine.layout.Sprite, bars_x: i32, y: f32, game: *const Ga
     const pieces = bar_pieces(game.skilltree.stamina_max);
     const fill = player_health.stamina_px(game.vitals.stamina, game.skilltree.stamina_max);
     const box = if (h.red > 0) S.red_box else S.box;
-    const x0: f32 = @floatFromInt(bars_x + @as(i32, h.shake()));
+    const x0: f32 = @floatFromInt(bars_x + @as(i32, motion.shake(h.red)));
     var n: usize = 0;
     var x = x0;
     for (0..pieces) |i| {

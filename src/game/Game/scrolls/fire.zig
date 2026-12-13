@@ -154,7 +154,7 @@ pub fn step(game: *Game, _: ?[4]f32) void {
         if (!game.mobs.alive(i) or game.tick < c.caught[i]) continue;
         if (!in_ring(mid, game.mobs.feet(i))) continue;
         c.caught[i] = game.tick + circle_again;
-        _ = hits.hit_mob(game, i, s.damage, s.poise, mid, .clank);
+        _ = hits.hit_mob(game, i, .graze, s.damage, s.poise, mid, .clank);
         ignite(game, i, 1);
     }
 }
@@ -239,19 +239,34 @@ test "fire: a tap throws two small fireballs at once; they set what they hit bur
     try t.expect(g.mobs.hp[0] < 100);
 }
 
-// the attack key held `held` ticks from its press, then let go, then 120 ticks
+// the attack key held `held` ticks from its press, then let go, then 120 ticks: what came out
 fn attack_held(g: *Game, held: usize) struct { bomb: bool, balls: bool } {
     const hold = test_util.press(.attack);
     var bomb = false;
     var balls = false;
     g.step(hold);
-    for (0..held) |_| g.step(hold);
+    for (0..held) |_| {
+        g.step(hold);
+        balls = balls or count(g, .fire_ball) > 0;
+    }
     for (0..120) |_| {
         g.step(.empty);
         bomb = bomb or g.sounds.contains(.inferno_throw);
         balls = balls or count(g, .fire_ball) > 0;
     }
     return .{ .bomb = bomb, .balls = balls };
+}
+
+test "fire: the bomb pays its own price as it goes; under it the charge never starts" {
+    const price = combat.spec(.fire, .charged).mana;
+    var g = scroll_at(30, .grazer);
+    g.vitals.mana = price + 5;
+    const full = attack_held(&g, combat.charge_full + 4);
+    try t.expect(full.bomb and !full.balls and g.vitals.mana < price);
+    var poor = scroll_at(30, .grazer);
+    poor.vitals.mana = price - 5;
+    const short = attack_held(&poor, combat.charge_full + 4);
+    try t.expect(short.balls and !short.bomb);
 }
 
 test "fire: held past a full charge the attack throws the bomb; it bursts, two burn stacks" {

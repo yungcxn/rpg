@@ -148,6 +148,7 @@ pub fn ui(self: *Game) void {
     const bar_max = self.skilltree.stamina_max;
     const fill = player_health.stamina_px(self.vitals.stamina, bar_max);
     u.hud.stamina(fill, bar_max, self.player.events.denied);
+    u.hud.mana(self.player.events.no_mana);
     u.hud.hearts(self.vitals.health);
     u.hud.wield(@backingInt(self.player.weapon));
     self.hint_t +|= 1;

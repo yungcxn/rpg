@@ -74,14 +74,40 @@ test "the light chain spends stamina per hit; the heavy key swings heavy" {
     try t.expectEqual(@as(f32, max_stamina - heavy), h.vitals.stamina);
 }
 
-test "the thunder scroll's key casts a fork at once; it costs mana" {
+test "a cast pays its mana as it goes off, not at the press" {
     const t = std.testing;
     var g = Game.init_plain();
     g.player.weapon = .thunder;
+    g.vitals.mana = 50;
     g.step(test_util.press(.attack));
     try t.expectEqual(combat.Cast.fork, g.player.spec().cast);
-    const cast = combat.spec(.thunder, .light1).mana;
-    try t.expectEqual(combat.max_mana - cast + Game.mana_per_tick, g.vitals.mana);
+    while (g.player.cast_now() == .none) {
+        try t.expect(g.vitals.mana >= 50);
+        g.step(.empty);
+    }
+    try t.expect(g.vitals.mana < 50 - combat.spec(.thunder, .light1).mana + 1);
+}
+
+test "a refused cast flashes the mana bar, never the stamina bar or the tired sound" {
+    const t = std.testing;
+    var g = Game.init_plain();
+    g.player.weapon = .fire;
+    g.vitals.mana = 2;
+    g.step(test_util.press(.attack));
+    try t.expect(g.ui.hud.mana_red > 0 and g.ui.hud.red == 0 and !g.sounds.contains(.tired));
+}
+
+test "the lit fire circle goes out for free, even with an empty bar" {
+    const t = std.testing;
+    var g = Game.init_plain();
+    g.player.weapon = .fire;
+    g.step(test_util.press(.heavy));
+    for (0..30) |_| g.step(.empty);
+    try t.expect(g.fire_circle.on);
+    g.vitals.mana = 0;
+    g.step(test_util.press(.heavy));
+    for (0..30) |_| g.step(.empty);
+    try t.expect(!g.fire_circle.on);
 }
 
 test "a blade hit gives no mana, hit stop holds the refill; Wren takes more from mobs" {

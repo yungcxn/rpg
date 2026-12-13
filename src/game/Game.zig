@@ -442,6 +442,7 @@ fn hands(self: *Game, actions: controls.Actions) Player.Input {
     if (self.carry.hold.lift > 0) in = .{ .x = 0, .y = 0, .wade = in.wade };
     in.tired = self.vitals.stamina <= 0;
     in.mana = self.vitals.mana;
+    in.circle_lit = self.fire_circle.on;
     in.riposte_ok = hits.riposte_target(self) != null;
     return in;
 }
@@ -535,7 +536,6 @@ fn step_player(self: *Game, input: Player.Input) Stride {
         );
         self.edge.started(self.player.fighter(), m, self.tick);
         if (self.player.events.spend > 0) self.spend(self.player.events.spend);
-        self.vitals.mana -= spec.mana;
         self.swing = .{};
     }
     return .{ .frame = frame, .strode = strode, .was_facing = was_facing, .ran = ran };
@@ -571,7 +571,12 @@ fn step_weapons(self: *Game) void {
     self.blade_was_out = blade != null;
     player_sounds.charge_growl(self);
     cyborg.hold(self);
-    hits.cast(self, self.player.cast_now());
+    const cast = self.player.cast_now();
+    if (cast != .none) {
+        const price = combat.mana_price(self.player.spec(), self.fire_circle.on);
+        self.vitals.mana = @max(0, self.vitals.mana - price);
+    }
+    hits.cast(self, cast);
     Shots.step(self);
     var drops: [Status.capacity]Status.Drop = undefined;
     for (self.statuses.tick(&drops)) |d| Uses.dropped(self, d);

@@ -51,10 +51,15 @@ const Hedge = @import("../weapons/Hedge.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const game_sound = @import("../sound.zig");
 const test_util = @import("../test_util.zig");
-const stop_per_hp = 1;
-const shake_per_hp = 2;
 const down_stop = 3;
-const impact_damage = 3;
+pub const max_stop = 9;
+const Feel = struct { stop: u8, shake: u8, flash: bool };
+const feels = std.EnumArray(combat.Weight, Feel).init(.{
+    .graze = .{ .stop = 0, .shake = 0, .flash = false },
+    .light = .{ .stop = hit_stop_ticks, .shake = shake_ticks, .flash = false },
+    .heavy = .{ .stop = 5, .shake = 9, .flash = true },
+    .big = .{ .stop = 7, .shake = 12, .flash = true },
+});
 const clink_stop_ticks = 2;
 // the nova reaches this far from the caster's feet
 const object_inset = 2;
@@ -112,7 +117,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
             .left => -1,
             .right => 1,
             else => if (self.dummy.hits % 2 == 0) -1 else 1,
-        }, honed, gain);
+        }, honed, combat.weight(self.player.move));
         const d = overworld.baked.dummy;
         const at = d + Dummy.hit_at;
         particles.blade_hit(self, at, d[1] + Dummy.foot_dy, self.player.feet_middle());
@@ -129,7 +134,8 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         const blow = Fatigue.blow_of(s.motion, self.player.move);
         const m = self.mobs.middle(i);
         particles.blade_hit(self, m, self.mobs.foot_y(i), from);
-        const taken = hit_mob_plain(self, i, blow, damage, gain, poise, from, sound);
+        const weight = combat.weight(self.player.move);
+        const taken = hit_mob_plain(self, i, blow, weight, damage, poise, from, sound);
         if (breaks and self.mobs.open(i) and perks.long_collapse(self, w)) perks.collapse(self, i);
         if (taken > 0 and perks.fire_swift(self, w)) fire.ignite(self, i, perks.fire_swift_stacks);
         self.player.landed = true;
@@ -153,12 +159,10 @@ pub fn strike(self: *Game, blade: [4]f32) void {
     }
 }
 
-// gain: the damage the hone and the blade level add, taken but never felt (kb/design/combat.txt hit
-// feel): stop, shake and flash read the move's own
-pub fn hit_dummy(self: *Game, side: i8, damage: u8, gain: u8) void {
+pub fn hit_dummy(self: *Game, side: i8, damage: u8, weight: combat.Weight) void {
     const d = overworld.baked.dummy;
     self.dummy.hit(side);
-    impact_by(self, damage -| gain, false);
+    impact_by(self, weight, false);
     const at = d + Dummy.hit_at;
     const foot = d[1] + Dummy.foot_dy;
     const from = @Vector(2, f32){
@@ -174,20 +178,21 @@ pub fn hit_dummy(self: *Game, side: i8, damage: u8, gain: u8) void {
 pub fn hit_mob(
     self: *Game,
     i: usize,
+    weight: combat.Weight,
     damage: u8,
     poise: u8,
     from: @Vector(2, f32),
     sound: recipes.Id,
 ) u8 {
-    return hit_mob_plain(self, i, .push, damage, 0, poise, from, sound);
+    return hit_mob_plain(self, i, .push, weight, damage, poise, from, sound);
 }
 
 pub fn hit_mob_plain(
     self: *Game,
     i: usize,
     blow: Fatigue.Blow,
+    weight: combat.Weight,
     damage: u8,
-    gain: u8,
     poise: u8,
     from: @Vector(2, f32),
     sound: recipes.Id,
@@ -221,7 +226,7 @@ pub fn hit_mob_plain(
     const down = hit == .down;
     const plates = self.mobs.fatigue[i];
     if (plates.ago == 0) plate_off(self, plates.news, m, foot, from);
-    impact_by(self, taken -| gain, down or hit == .broke);
+    impact_by(self, weight, down or hit == .broke);
     particles.spark_off(self, m, foot, from, 5 + taken);
     particles.spray_off(self, .oil, m, foot, from, 2 + @as(usize, taken));
     const pan = sfx.pan_of(m[0] - self.player.feet_middle()[0]);
@@ -338,12 +343,12 @@ test "exhaustive: guard break: only a class's heavies into a tuck or brace break
 pub fn burst_at(self: *Game, at: @Vector(2, f32), radius: f32, damage: u8, poise: u8) Mobs.Set {
     const b = Dummy.body(overworld.baked.dummy);
     if (engine.vecmath.near(.{ b[0] + b[2] / 2, b[1] + b[3] - 4 }, at, radius)) {
-        hit_dummy(self, if (b[0] + b[2] / 2 > at[0]) 1 else -1, damage, 0);
+        hit_dummy(self, if (b[0] + b[2] / 2 > at[0]) 1 else -1, damage, .heavy);
     }
     var standing: Mobs.Set = .empty;
     for (0..self.mobs.n) |i| {
         if (!self.mobs.alive(i) or !engine.vecmath.near(self.mobs.middle(i), at, radius)) continue;
-        _ = hit_mob(self, i, damage, poise, at, .clank);
+        _ = hit_mob(self, i, .heavy, damage, poise, at, .clank);
         if (self.mobs.alive(i)) standing.set(i);
     }
     for (overworld.baked.obj_pos, 0..) |p, i| {
@@ -362,12 +367,12 @@ pub fn parried(self: *Game) void {
     self.edge.parried(w, self.tick);
 }
 
-pub fn impact_by(self: *Game, damage: u8, felled: bool) void {
-    const more = damage -| 1;
+pub fn impact_by(self: *Game, weight: combat.Weight, felled: bool) void {
+    const feel = feels.get(weight);
     const extra: u8 = if (felled) down_stop else 0;
-    self.hit_stop = hit_stop_ticks + more * stop_per_hp + extra;
-    self.shake = shake_ticks + more * shake_per_hp;
-    if (felled or damage >= impact_damage) self.impact = impact_ticks;
+    self.hit_stop = @max(self.hit_stop, @min(feel.stop + extra, max_stop));
+    self.shake = @max(self.shake, feel.shake);
+    if (feel.flash) self.impact = impact_ticks;
 }
 
 pub fn hit_object(self: *Game, i: usize) bool {

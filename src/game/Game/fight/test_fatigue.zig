@@ -53,7 +53,7 @@ test "a heavy into a crazed face snaps the plate loud, and the bare face takes o
     try t.expect(f.plates.get(f.last_face).snapped);
     const from = g.player.feet_middle();
     const before = g.mobs.hp[0];
-    try t.expectEqual(@as(u8, 2), hits.hit_mob(&g, 0, 1, 0, from, .clank));
+    try t.expectEqual(@as(u8, 2), hits.hit_mob(&g, 0, .light, 1, 0, from, .clank));
     try t.expectEqual(before - 2, g.mobs.hp[0]);
 }
 
@@ -64,10 +64,10 @@ test "a mob's own slam leaves its plates alone, a clink never reaches them, rest
     _ = g.mobs.hit(0, from, 1, 0);
     try t.expect(!g.mobs.fatigue[0].marked());
     g.mobs.state[0] = .roll;
-    _ = hits.hit_mob(&g, 0, 1, 0, from, .clank);
+    _ = hits.hit_mob(&g, 0, .light, 1, 0, from, .clank);
     try t.expect(!g.mobs.fatigue[0].marked());
     g.mobs.state[0] = .recover;
-    _ = hits.hit_mob(&g, 0, 1, 0, from, .clank);
+    _ = hits.hit_mob(&g, 0, .light, 1, 0, from, .clank);
     try t.expect(g.mobs.fatigue[0].marked());
     g.mobs.rest(0);
     try t.expectEqual(Fatigue{}, g.mobs.fatigue[0]);
@@ -83,8 +83,8 @@ test "every mob kind keeps fatigue: a crack from a reversal on each" {
         const from = @Vector(2, f32){ m[0], m[1] + 20 };
         g.mobs.face[0] = .{ 0, 1 };
         g.sounds = .empty;
-        _ = hits.hit_mob_plain(&g, 0, .{ .way = .left }, 1, 0, 0, from, .clank);
-        _ = hits.hit_mob_plain(&g, 0, .{ .way = .right }, 1, 0, 0, from, .clank);
+        _ = hits.hit_mob_plain(&g, 0, .{ .way = .left }, .light, 1, 0, from, .clank);
+        _ = hits.hit_mob_plain(&g, 0, .{ .way = .right }, .light, 1, 0, from, .clank);
         try t.expectEqual(@as(u2, 1), g.mobs.fatigue[0].plates.get(.front).cracks);
         try t.expect(g.sounds.contains(.plate_crack));
     }

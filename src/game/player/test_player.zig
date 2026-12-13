@@ -221,6 +221,46 @@ test "a light attack right after a roll is a roll attack, after a sprint a sprin
     try testing.expectEqual(combat.Move.light1, p.move);
 }
 
+// the px of each tick from the press to the end of the wind up
+fn carried(p: *Player, press: Player.Input) [16]f32 {
+    var px: [16]f32 = @splat(0);
+    p.update(press, &overworld.solid);
+    const windup = p.spec().windup;
+    for (px[0 .. windup + 1], 0..) |*one, k| {
+        if (k > 0) p.update(.{ .x = press.x, .run = press.run }, &overworld.solid);
+        one.* = @reduce(.Add, @abs(p.pos - p.prev_pos));
+    }
+    return px;
+}
+
+test "sprint and roll attacks carry the speed through the wind up into their step" {
+    const testing = std.testing;
+    for ([_]combat.Weapon{ .hedgecutter, .bridgebreaker, .dreck }) |w| {
+        var p = Player.init(overworld.spawn);
+        p.weapon = w;
+        run_ticks(&p, .{ .x = 1, .run = true }, combat.sprint_min + 1);
+        const run = @reduce(.Add, @abs(p.pos - p.prev_pos));
+        const sprint = carried(&p, .{ .x = 1, .run = true, .press = .light });
+        try testing.expectEqual(combat.Move.sprint_attack, p.move);
+        try testing.expectApproxEqAbs(run, sprint[0], 0.01);
+        const s = p.spec();
+        for (sprint[0..s.windup], sprint[1 .. s.windup + 1]) |a, b| {
+            try testing.expect(b > 0 and (b - a) * (s.step - run) >= -0.001);
+        }
+
+        p = Player.init(overworld.spawn);
+        p.weapon = w;
+        p.dir = .right;
+        p.update(.{ .press = .roll, .x = 1 }, &overworld.solid);
+        run_ticks(&p, .{ .x = 1 }, Player.roll_ticks - 2);
+        const dash = @reduce(.Add, @abs(p.pos - p.prev_pos));
+        const roll = carried(&p, .{ .x = 1, .press = .light });
+        try testing.expectEqual(combat.Move.roll_attack, p.move);
+        try testing.expectApproxEqAbs(dash, roll[0], 0.01);
+        for (roll[1 .. p.spec().windup + 1]) |b| try testing.expect(b > 0);
+    }
+}
+
 test "Dreck's rip held on goes into the flurry with an opened mob in reach; a press ripostes" {
     const testing = std.testing;
     for ([_]bool{ true, false }) |held| {
@@ -298,7 +338,7 @@ test "a spell without the mana for it is turned down; the cast comes as the wind
     var p = Player.init(overworld.spawn);
     p.weapon = .thunder;
     p.update(.{ .press = .light, .mana = 5 }, &overworld.solid);
-    try testing.expect(p.events.denied and p.mode != .attack);
+    try testing.expect(p.events.no_mana and !p.events.denied and p.mode != .attack);
     p.update(.{ .press = .light, .mana = 50 }, &overworld.solid);
     var casts: u32 = 0;
     var at: u32 = 0;

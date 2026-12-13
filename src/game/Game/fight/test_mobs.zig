@@ -79,7 +79,7 @@ test "four sword hits put a mob down with a clank each and a power down" {
     try t.expect(!g.mobs.alive(0));
 }
 
-test "two light hits break a grazer's bar: it stands open, the riposte puts it down" {
+test "two light hits break a grazer's bar: a longer hold, no flash, the riposte puts it down" {
     const t = std.testing;
     var g = Game.init_plain();
     _ = test_util.mob_target(&g, 26);
@@ -88,12 +88,14 @@ test "two light hits break a grazer's bar: it stands open, the riposte puts it d
     try t.expect(g.mobs.state[0] == .recover and g.mobs.poise_rest[0] > 0);
     try t.expectEqual(test_util.grazer.poise - 1, g.mobs.poise[0]);
     g.step(test_util.press(.attack));
+    var held: u8 = 0;
     var flashed = false;
     for (0..30) |_| {
         g.step(.empty);
+        held = @max(held, g.hit_stop);
         flashed = flashed or g.impact > 0;
     }
-    try t.expect(flashed and g.mobs.open(0));
+    try t.expect(held > fight_hits.hit_stop_ticks and !flashed and g.mobs.open(0));
     try t.expectEqual(@as(u8, test_util.grazer.hp - 2), g.mobs.hp[0]);
     g.step(test_util.press(.attack));
     try t.expectEqual(combat.Move.riposte, g.player.move);
@@ -207,14 +209,15 @@ test "a crab's chain: the second hit tucks it, a light clinks off its shell, its
     test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{.crab});
     _ = test_util.mob_target(&g, 22);
     const from = g.player.feet_middle();
-    try t.expectEqual(@as(u8, 1), fight_hits.hit_mob(&g, 0, 1, 1, from, .clank));
-    try t.expectEqual(@as(u8, 1), fight_hits.hit_mob(&g, 0, 1, 1, from, .clank));
+    try t.expectEqual(@as(u8, 1), fight_hits.hit_mob(&g, 0, .light, 1, 1, from, .clank));
+    try t.expectEqual(@as(u8, 1), fight_hits.hit_mob(&g, 0, .light, 1, 1, from, .clank));
     try t.expectEqual(mob_types.State.guard, g.mobs.state[0]);
     g.sounds = .empty;
-    try t.expectEqual(@as(u8, 0), fight_hits.hit_mob(&g, 0, 1, 1, from, .clank));
+    try t.expectEqual(@as(u8, 0), fight_hits.hit_mob(&g, 0, .light, 1, 1, from, .clank));
     try t.expect(g.sounds.contains(.crab_clink) and !g.sounds.contains(.clank));
     try t.expectEqual(@as(u8, crab.hp - 2), g.mobs.hp[0]);
-    try t.expectEqual(@as(u8, crab.hp - 2), fight_hits.hit_mob(&g, 0, crab.hp, 9, from, .clank));
+    const taken = fight_hits.hit_mob(&g, 0, .light, crab.hp, 9, from, .clank);
+    try t.expectEqual(@as(u8, crab.hp - 2), taken);
     try t.expect(g.sounds.contains(.mob_down) and g.sounds.contains(.crab_ring));
     try t.expect(!g.sounds.contains(.scrap));
 }
@@ -319,7 +322,7 @@ test "hit sparks land on the tripod's own ground, not eleven px above it" {
     lone_tripod(&g, .{ 0, 0 });
     g.mobs.hp[0] = 100;
     const base = g.mobs.base_of(0);
-    _ = fight_hits.hit_mob(&g, 0, 1, 0, g.player.feet_middle(), .clank);
+    _ = fight_hits.hit_mob(&g, 0, .light, 1, 0, g.player.feet_middle(), .clank);
     var seen = false;
     for (0..g.parts.n) |i| {
         if (g.parts.kind[i] != .glint) continue;

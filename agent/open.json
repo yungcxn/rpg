@@ -7,6 +7,7 @@
     "enemy-hud",
     "items-ui",
     "tree",
+    "detail",
     "difficulty",
     "mobs",
     "card-perks",
@@ -68,16 +69,33 @@
         {
           "id": "hit-weight",
           "title": "hit stop, shake and flash by the move's weight, capped; a flurry's repeat stabs no stop",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "q and a 2026-12-12 (kb/design/combat.txt): flash only heavy, charged, riposte, parry",
             "today by hp taken: hits.zig impact_by 224, 365-371; poise break adds 3"
           ]
         },
         {
+          "id": "fireball-broken",
+          "title": "the fire scroll's fireballs do not work",
+          "state": "done",
+          "notes": [
+            "the user 2026-12-13: \"the scroll fire ball is not working\"; find what fails first"
+          ]
+        },
+        {
+          "id": "moon-slash-trail",
+          "title": "moon sword: the slash swing leaves a trail of the slash, not slowness particles",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-13: the updated swing with the slash emits the slow mist; trail instead",
+            "look and trail shape go to a review page"
+          ]
+        },
+        {
           "id": "carry-speed",
           "title": "sprint and roll attacks carry the run or roll speed through the wind up",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "today a dead stop 4 to 14 ticks, then the lunge (Player.attack_tick moves only while out)"
           ]
@@ -93,7 +111,7 @@
         {
           "id": "cast-on-release",
           "title": "spells pay mana when they go off; charge only with mana for it; circle off free",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "a refused cast flashes the mana bar, not stamina, no tired sound (events.denied)",
             "today: bomb 15 + 30, big strike 40 + 20; circle off costs 10, refused under 10"
@@ -190,12 +208,13 @@
       "id": "vitals-scale",
       "title": "numbers redo: int health, stamina and mana from 25, bars as shares",
       "topic": "combat-fix",
-      "state": "waits",
-      "at": "2026-12-12 23:30",
+      "state": "ready",
+      "at": "2026-12-13 00:10",
       "after": [],
       "notes": [
         "the user 2026-12-12: arpg or terraria like numbers, costs rescaled (kb/design/combat.txt)",
-        "q: a half heart 5 or 10 hp; growth curve past 50; mob hp and damage on the same scale"
+        "answered 2026-12-13: half heart 10 hp, cracked under 10; +10 a vessel cap 150; mobs too",
+        "the cracked half heart is new hud art: a review page"
       ]
     },
     {
@@ -561,6 +580,19 @@
             "the new heart_piece chime has no loudness pin in the sfx tests"
           ]
         }
+      ]
+    },
+    {
+      "id": "right-hand-three",
+      "title": "the right hand holds three classes; the rest wait in the bag",
+      "topic": "items-ui",
+      "state": "ready",
+      "at": "2026-12-13 01:05",
+      "after": [],
+      "notes": [
+        "the user 2026-12-13: \"reduce right hand to three items\" (kb/design/ui.txt bag)",
+        "today combat.Cycle holds every owned class (Bag.zig right_x, in_hand slots)",
+        "answered: chosen 3 like the left hand, rest in the bag; start hedgecutter, moon, fire"
       ]
     },
     {
@@ -1625,6 +1657,40 @@
         "ask at start: ring, moves, level count, palette within the 16, tree nodes"
       ],
       "est": 600
+    },
+    {
+      "id": "love-in-detail",
+      "title": "love in detail: what lacks its own animation and sound, then add it",
+      "topic": "detail",
+      "state": "idea",
+      "at": "2026-12-13 01:10",
+      "after": [
+        "tree-node-effects",
+        "skill-tree-redo"
+      ],
+      "notes": [
+        "the user 2026-12-13: many things lack the animation and sound aaa titles give them",
+        "analysis in code and in game, each finding a subjob, worked, then a quality pass"
+      ],
+      "subs": [
+        {
+          "id": "detail-audit",
+          "title": "audit every action, pickup, menu, world thing: what has no own effect or sound",
+          "state": "idea",
+          "notes": [
+            "sweep the code (events without a cue or particle) and play each system via ctl",
+            "compare against references (kb/references.txt); each gap becomes a subjob here"
+          ]
+        },
+        {
+          "id": "detail-quality",
+          "title": "quality pass over the added details: critic role at 1x and 8x, sound checks",
+          "state": "idea",
+          "notes": [
+            "review pages for what the user's eye and ear decide"
+          ]
+        }
+      ]
     },
     {
       "id": "difficulty",
