@@ -1,0 +1,8 @@
+# Glowy's throw (glowy-look): laid back in the coiled hand, then gone (Shots glowy flies it);
+# the hand's whip from behind round the near side to the front, then its fading tail
+size 48 48
+frame hand 17 33 ang -162 style glowy
+frame smear 26 8 24 130 50 4
+frame smear 26 8 24 78 50 2
+frame
+frame

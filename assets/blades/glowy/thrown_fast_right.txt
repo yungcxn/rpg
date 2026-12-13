@@ -1,0 +1,7 @@
+# Glowy thrown fast (Shots glowy at speed): the turns of thrown_right.txt, the tip's path over the
+# last turns trailing it as an arc about the middle (the view picks it by the tick's speed)
+size 48 48
+frame hand 16 24 ang 0 style glowy smear 24 24 10 -80 0 6
+frame hand 17 20 ang 30 style glowy smear 24 24 10 -50 30 6
+frame hand 20 17 ang 60 style glowy smear 24 24 10 -20 60 6
+frame hand 24 16 ang 90 style glowy smear 24 24 10 10 90 6

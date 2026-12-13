@@ -19,6 +19,7 @@ const dreck = @import("recipes/weapons/dreck.zig");
 const shears = @import("recipes/weapons/shears.zig");
 const boulderhead = @import("recipes/weapons/boulderhead.zig");
 const reach = @import("recipes/weapons/reach.zig");
+const glowy = @import("recipes/weapons/glowy.zig");
 const wellchain = @import("recipes/weapons/wellchain.zig");
 const mobs = @import("recipes/mobs.zig");
 const fatigue = @import("recipes/mobs/fatigue.zig");
@@ -359,6 +360,13 @@ pub const Id = enum {
     drop_land,
     spark_land,
     blade_ready,
+    glowy_throw,
+    glowy_spin,
+    glowy_stick,
+    glowy_wall,
+    glowy_recall,
+    glowy_catch,
+    glowy_catch_cut,
 };
 
 const families = .{
@@ -388,6 +396,7 @@ const families = .{
     shears,
     boulderhead,
     reach,
+    glowy,
     wellchain,
     crab,
     places,

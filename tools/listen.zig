@@ -27,6 +27,7 @@ const clip_files = .{
     @import("listen/shears.zig"),
     @import("listen/boulderhead.zig"),
     @import("listen/reach.zig"),
+    @import("listen/glowy.zig"),
     @import("listen/cards.zig"),
     @import("listen/scrolls.zig"),
     @import("listen/princess.zig"),

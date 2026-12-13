@@ -7,6 +7,7 @@ const art_fx = @import("../../art/fx.zig");
 const engine = @import("engine");
 const palette = @import("palette");
 const Shots = @import("../../Game/fight/Shots.zig");
+const Glowy = @import("../../Game/weapons/Glowy.zig");
 const Ring = @import("../../Game/fight/Ring.zig");
 const fire = @import("../../Game/scrolls/fire.zig");
 const art_player = @import("../../art/player.zig");
@@ -77,23 +78,24 @@ pub fn add_crescent(sorted: *Sorted, game: *const Game, i: usize) void {
     sorted.add_keyed(sprite, at[1] + up);
 }
 
-// Glowy thrown: a turn of the blade about its middle per `thrown_turn_px` flown, so it spins
-// with its speed, slowly at rest and not at all stuck in a body
+// Glowy thrown: its turns about the middle drawn by the px it has flown (Glowy.flown), so it
+// spins with its speed, slowly at rest and not at all stuck in a body; flying fast its tip's
+// path trails it
 fn add_thrown(sorted: *Sorted, game: *const Game, i: usize) void {
     const shots = &game.shots;
     const spec = Shots.specs.get(.glowy);
+    const turn_px = Glowy.turn_px / @as(f32, thrown_turns);
+    const turn = @as(u32, @intFromFloat(game.glowy.flown / turn_px)) % thrown_turns;
     const resting = shots.age[i] >= spec.speeds.len and !shots.homing(i);
-    const until = if (resting and shots.struck[i].count() > 0) spec.speeds.len else shots.age[i];
-    var flown: f32 = 0;
-    for (1..until + 1) |k| flown += Shots.speed_at(spec, @intCast(k)) + thrown_idle_px;
-    const turn = @as(u32, @intFromFloat(flown / thrown_turn_px)) % thrown_turns;
 
     const facings = [_]engine.Strip.Dir{ .right, .down, .up };
     const per_facing: u32 = thrown_turns / facings.len;
     const look = game.blade_gain(.glowy);
     const sword = art_player.sword;
     const facing = facings[turn / per_facing];
-    const frame = sword.frame(sword.thrown, null, look, facing, turn % per_facing) orelse return;
+    const fast = !resting and Shots.speed_at(spec, shots.age[i]) >= thrown_fast_px;
+    const turns = if (fast) sword.thrown_fast else sword.thrown;
+    const frame = sword.frame(turns, null, look, facing, turn % per_facing) orelse return;
     const room = blade_room.room;
     const at = shots.pos[i];
     const box = [2]f32{ @floatFromInt(frame.at[0]), @floatFromInt(frame.at[1]) };
@@ -104,8 +106,7 @@ fn add_thrown(sorted: *Sorted, game: *const Game, i: usize) void {
 }
 
 const thrown_turns = 12;
-const thrown_turn_px = 3.5;
-const thrown_idle_px = 0.6;
+const thrown_fast_px = 4;
 // the blade's middle in its spec frames (assets/blades/glowy/thrown_<facing>.txt)
 const thrown_middle = 24;
 

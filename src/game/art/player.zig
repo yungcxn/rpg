@@ -154,6 +154,10 @@ pub const arcs = std.enums.EnumArray(engine.Strip.Arc, engine.Strip.Strips).init
     .reach_level = row(104, 40, 7),
     .reach_hook = row(104, 42, 5),
     .reach_rake = four(104, 46),
+    // Glowy's own (kb/design/weapons.txt the boomerang throw): the sidearm throw, the catch's
+    // jolt and the low guard it rolls into
+    .glowy_throw = four(116, 15),
+    .glowy_catch = row(164, 15, 2),
 });
 // the late chop: a held coil, then the chop's own frames (its blade is the chop's)
 pub const held = std.enums.EnumArray(engine.Strip.Dir, engine.Strip).init(.{
@@ -250,6 +254,11 @@ pub const sword = struct {
         @setEvalBranchQuota(10_000);
         break :blk blade_pack.source("glowy/thrown");
     };
+    // the same turns flown fast: the tip's path trails it
+    pub const thrown_fast = blk: {
+        @setEvalBranchQuota(10_000);
+        break :blk blade_pack.source("glowy/thrown_fast");
+    };
     pub const pounce = blk: {
         @setEvalBranchQuota(10_000);
         break :blk blade_pack.source("claws/pounce");
@@ -298,6 +307,8 @@ pub const sword = struct {
         .reach_level = .thrust,
         .reach_hook = .chop,
         .reach_rake = .sweep,
+        .glowy_throw = .thrust,
+        .glowy_catch = .thrust,
     });
 
     fn blocks_of(comptime weapon: []const u8) Blocks {
@@ -451,8 +462,10 @@ test "every arc has drawn bodies and blades for every facing and weapon" {
         )) |d| {
             for (0..sword.frames) |f| {
                 const b = sword.block(@intCast(w), a);
+                // Glowy's throw leaves the hand bare once the blade is gone
+                const bare = a == .glowy_throw and f > 0;
                 const shown = sword.frame(b, null, @intCast(blade_look), d, @intCast(f)) orelse
-                    return error.NoBlade;
+                    if (bare) continue else return error.NoBlade;
                 const c: engine.layout.Cell = @bitCast(shown.cell);
                 try std.testing.expect(art_sheet.block_drawn(c.tx, c.ty, shown.w, shown.h));
             }

@@ -1095,6 +1095,42 @@ ACTIONS["spear_rake"] = keyed(SPEAR_RAKE, [
 ])
 SPEAR = ("spear_jab", "spear_thrust", "spear_level", "spear_hook", "spear_rake")
 
+# Glowy's boomerang throw (glowy-look): a sidearm throw from the hip, coiled low with the blade
+# laid back (held through the wind up), the snap out with the hand open as it leaves, the arm
+# across the body, settling; the catch: the spinning blade jolts the open hand back and the
+# body rolls with its spin into a low guard
+GLOWY_THROW = 62000
+GLOWY_CATCH = 63000
+ACTIONS["glowy_throw"] = keyed(GLOWY_THROW, [
+    dict(root=("loc", 0, 1.2, -1.1), spine=(8, -55, 6), head=(-4, 38, 0),
+         upperarm_R=(34, 0, 72), forearm_R=(-30, 0, 0), upperarm_L=(-72, 0, -10),
+         forearm_L=(-10, 0, 0), thigh_L=(-34, 0, 0), shin_L=(34, 0, 0), thigh_R=(26, 0, 0),
+         shin_R=(30, 0, 0), cape=(-4, 26, 0), cape_low=(-8, 0, 0)),
+    dict(root=("loc", 0, -2.4, -1.2), spine=(16, 30, 0), head=(-6, -18, 0),
+         upperarm_R=(-92, 0, 8), forearm_R=(0, 0, 0), upperarm_L=(20, 0, -30),
+         forearm_L=(-20, 0, 0), thigh_L=(-56, 0, 0), shin_L=(40, 0, 0), thigh_R=(44, 0, 0),
+         shin_R=(14, 0, 0), cape=(26, -14, 0), cape_low=(18, 0, 0)),
+    dict(root=("loc", 0, -3.0, -1.4), spine=(30, 62, 0), head=(-14, -36, 0),
+         upperarm_R=(-40, 0, -50), forearm_R=(-20, 0, 0), upperarm_L=(36, 0, -24),
+         forearm_L=(-20, 0, 0), thigh_L=(-52, 0, 0), shin_L=(44, 0, 0), thigh_R=(50, 0, 0),
+         shin_R=(70, 0, 0), cape=(36, -28, 0), cape_low=(26, 0, 0)),
+    dict(root=("loc", 0, -1.4, -0.5), spine=(6, 18, 0), head=(-2, -10, 0),
+         upperarm_R=(-22, 0, -6), forearm_R=(-36, 0, 0), thigh_L=(-22, 0, 0),
+         shin_L=(20, 0, 0), thigh_R=(14, 0, 0), shin_R=(10, 0, 0), cape=(12, -6, 0),
+         cape_low=(8, 0, 0)),
+], [(0, 0, 180), None, None, None])
+ACTIONS["glowy_catch"] = keyed(GLOWY_CATCH, [
+    dict(root=("loc", 0, 0.5, -0.7), spine=(-10, -24, 0), head=(-6, 14, 0),
+         upperarm_R=(-96, 0, 18), forearm_R=(-8, 0, 0), upperarm_L=(20, 0, -26),
+         forearm_L=(-30, 0, 0), thigh_L=(10, 0, 0), shin_L=(14, 0, 0), thigh_R=(-22, 0, 0),
+         shin_R=(16, 0, 0), cape=(-18, 14, 0), cape_low=(-12, 0, 0)),
+    dict(root=("loc", 0, 0.2, -0.8), spine=(10, -40, 2), head=(-4, 26, 0),
+         upperarm_R=(-20, 0, 24), forearm_R=(-64, 0, 0), upperarm_L=(-10, 0, -20),
+         forearm_L=(-30, 0, 0), thigh_L=(-26, 0, 0), shin_L=(30, 0, 0), thigh_R=(24, 0, 0),
+         shin_R=(28, 0, 0), cape=(-6, 20, 0), cape_low=(-8, 0, 0)),
+], [(-150, 0, 0), (60, 0, 0)])
+GLOWY = ("glowy_throw", "glowy_catch")
+
 # a pose seen in a mirror: left and right bones swap, turns about y and z and sideways moves
 # flip; the chain's left facing is the right one mirrored, so the chain hand is the near one
 # there too and stays where the game mirrors the right facing's grips (the user 2026-12-10:
@@ -1115,10 +1151,10 @@ def mirrored(action):
 
 
 for arc in ("chain_lash", "chain_back", "chain_whirl", "chain_cast", "chain_slam") + SHEARS + MAUL \
-        + SPEAR:
+        + SPEAR + GLOWY:
     ACTIONS[f"{arc}_left"] = [(t + 500, p) for t, p in mirrored(ACTIONS[arc])]
 
-OWN_FRAMES = {"turn": 5, "spin": 1, "spear_level": 7, "spear_hook": 5}
+OWN_FRAMES = {"turn": 5, "spin": 1, "spear_level": 7, "spear_hook": 5, "glowy_catch": 2}
 LEGS = ("root", "thigh.L", "thigh.R", "shin.L", "shin.R", "cape", "cape_low")
 
 
@@ -1148,7 +1184,7 @@ for f in FACINGS:
                 "long_lunge", "held", "cleave", "broad_sweep", "reap", "back_reap", "hook",
                 "dash", "spin", "shiv", "shiv_low", "rip_back", "twist", "drag",
                 "chain_lash", "chain_back", "chain_whirl", "chain_cast", "chain_slam") + SHEARS \
-            + MAUL + SPEAR:
+            + MAUL + SPEAR + GLOWY:
         act = f"{arc}_{f}" if f"{arc}_{f}" in ACTIONS else arc
         at = ACTIONS[act][0][0]
         n = OWN_FRAMES.get(arc, 4)

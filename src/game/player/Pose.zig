@@ -126,12 +126,11 @@ const others = struct {
         .body = art_player.arcs.get(.long_lunge),
         .arc = .wellchain_cast,
     };
-    // shortcut: Glowy's throw and catch borrow the thrust until saber-look draws their own
-    pub const glowy_throw: Pose = .{ .body = art_player.arcs.get(.thrust), .arc = .thrust };
+    // the catch has no wind up or slash (phases 3 and 4): the jolt, then the guard
     pub const glowy_catch: Pose = .{
-        .body = art_player.arcs.get(.thrust),
-        .frames = .{ 2, 2, 3, 3, 3 },
-        .arc = .thrust,
+        .body = art_player.arcs.get(.glowy_catch),
+        .frames = .{ 0, 0, 0, 0, 1 },
+        .arc = .glowy_catch,
     };
     // the cyborg draws its own (Form.Cells.bodies); no human body reaches them
     pub const shoot: Pose = .{

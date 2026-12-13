@@ -45,6 +45,7 @@ pub const Motions = struct {
     wellchain_whirl: ?recipes.Id = null,
     wellchain_cast: ?recipes.Id = null,
     wellchain_slam: ?recipes.Id = null,
+    glowy_throw: ?recipes.Id = null,
 };
 pub const picks = .{
     .hedgecutter = Pick{ .swing = .swing, .hit = .clank, .motions = .{
@@ -73,6 +74,7 @@ pub const picks = .{
         .back_cut = .glowy_flick,
         .turn = .glowy_whirl,
         .held = .glowy_late,
+        .glowy_throw = .glowy_throw,
     } },
     .thunder = Pick{ .swing = .claw, .hit = .rake },
     .fire = Pick{ .swing = .claw, .hit = .rake },
@@ -177,21 +179,6 @@ pub const swing_bridgebreaker: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.14, .freq = 5000, .freq_end = 1200, .vol = 0.2, .soft = 0.4 },
     .{ .wave = .triangle, .dur = 0.1, .freq = 400, .freq_end = 300, .vol = 0.06 },
 };
-pub const swing_glowy: []const synth.Segment = &.{
-    .{
-        .wave = .pulse,
-        .duty = 0.5,
-        .dur = 0.18,
-        .freq = 230,
-        .freq_end = 170,
-        .vol = 0.1,
-        .vol_end = 0.02,
-        .detune = 30,
-        .vibrato_hz = 35,
-        .vibrato = 0.03,
-    },
-    .{ .wave = .noise, .dur = 0.06, .freq = 9000, .vol = 0.05, .soft = 0.5 },
-};
 // the back cut: a short high flick as the blade whips up and away
 pub const swing_flick: []const synth.Segment = &.{
     .{
@@ -284,76 +271,6 @@ pub const lunge_bridgebreaker: []const synth.Segment = &.{
     },
     .{ .wave = .noise, .dur = 0.13, .freq = 5500, .freq_end = 1000, .vol = 0.22, .soft = 0.4 },
     .{ .wave = .triangle, .dur = 0.08, .freq = 380, .freq_end = 280, .vol = 0.06 },
-};
-// Glowy's: its hum bent by the move (a quick rise, a doppler, a gathering)
-pub const glowy_flick: []const synth.Segment = &.{
-    .{
-        .wave = .pulse,
-        .duty = 0.5,
-        .dur = 0.12,
-        .freq = 260,
-        .freq_end = 340,
-        .vol = 0.1,
-        .vol_end = 0.02,
-        .detune = 30,
-        .vibrato_hz = 35,
-        .vibrato = 0.03,
-    },
-    .{ .wave = .noise, .dur = 0.04, .freq = 9000, .vol = 0.05, .soft = 0.5 },
-};
-pub const glowy_whirl: []const synth.Segment = &.{
-    .{
-        .wave = .pulse,
-        .duty = 0.5,
-        .dur = 0.12,
-        .freq = 190,
-        .freq_end = 260,
-        .vol = 0.05,
-        .vol_end = 0.11,
-        .detune = 30,
-        .vibrato_hz = 35,
-        .vibrato = 0.03,
-    },
-    .{
-        .wave = .pulse,
-        .duty = 0.5,
-        .dur = 0.14,
-        .freq = 260,
-        .freq_end = 160,
-        .vol = 0.11,
-        .vol_end = 0.02,
-        .detune = 30,
-        .vibrato_hz = 35,
-        .vibrato = 0.03,
-    },
-    .{ .wave = .noise, .dur = 0.05, .freq = 9000, .vol = 0.04, .soft = 0.5 },
-};
-pub const glowy_late: []const synth.Segment = &.{
-    .{
-        .wave = .pulse,
-        .duty = 0.5,
-        .dur = 0.08,
-        .freq = 140,
-        .freq_end = 170,
-        .vol = 0,
-        .vol_end = 0.06,
-        .detune = 30,
-        .vibrato_hz = 20,
-        .vibrato = 0.02,
-    },
-    .{
-        .wave = .pulse,
-        .duty = 0.5,
-        .dur = 0.16,
-        .freq = 240,
-        .freq_end = 165,
-        .vol = 0.11,
-        .vol_end = 0.02,
-        .detune = 30,
-        .vibrato_hz = 35,
-        .vibrato = 0.03,
-    },
-    .{ .wave = .noise, .dur = 0.06, .freq = 9000, .vol = 0.05, .soft = 0.5 },
 };
 pub const bolt: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.03, .freq = 10000, .vol = 0.08, .soft = 0.6 },

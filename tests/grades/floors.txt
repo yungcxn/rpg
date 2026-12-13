@@ -326,6 +326,14 @@ art.player.arcs.reach_rake.down 92
 art.player.arcs.reach_rake.up 100
 art.player.arcs.reach_rake.right 100
 art.player.arcs.reach_rake.left 100
+art.player.arcs.glowy_throw.down 100
+art.player.arcs.glowy_throw.up 100
+art.player.arcs.glowy_throw.right 100
+art.player.arcs.glowy_throw.left 100
+art.player.arcs.glowy_catch.down 100
+art.player.arcs.glowy_catch.up 100
+art.player.arcs.glowy_catch.right 96
+art.player.arcs.glowy_catch.left 96
 art.player.held.down 100
 art.player.held.up 100
 art.player.held.right 100

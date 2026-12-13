@@ -226,3 +226,12 @@ spear_rake_down 104 46 wide 3 paste neck agent/workfiles/art/player/head_down.tx
 spear_rake_up 116 46 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
 spear_rake_right 128 46 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
 spear_rake_left 140 46 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+# Glowy's boomerang throw (glowy-look): the sidearm throw, the catch (two beats)
+glowy_throw_down 116 15 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+glowy_throw_up 128 15 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+glowy_throw_right 140 15 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+glowy_throw_left 152 15 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+glowy_catch_down 164 15 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+glowy_catch_up 170 15 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+glowy_catch_right 176 15 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+glowy_catch_left 182 15 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11

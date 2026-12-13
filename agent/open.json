@@ -21,7 +21,7 @@
       "id": "saber-redo",
       "title": "light blade redo: Glowy and its boomerang throw (was Wren)",
       "topic": "combat-fix",
-      "state": "ready",
+      "state": "review",
       "at": "2026-12-13 20:16",
       "after": [],
       "notes": [
@@ -69,11 +69,13 @@
         {
           "id": "saber-look",
           "title": "art and sound of the pick: blade levels, smears, hits; review page",
-          "state": "ready",
+          "state": "review",
           "notes": [
-            "throw and catch poses borrow the thrust, sounds are placeholders (debt)",
-            "spin: 12 turns from assets/blades/glowy/thrown_*.txt, a turn per 3.5 px flown"
-          ]
+            "built: coil stance, sidearm throw + whip smear, catch jolt + guard, fast spin trail",
+            "sounds: throw, whoosh each half turn by speed, stick, wall, recall, catch, cut chime",
+            "not on the page: the wall clang (tests only); the cut keeps the swing's smear"
+          ],
+          "page": "2026-12-13-glowy-look"
         }
       ]
     },

@@ -1,0 +1,16 @@
+glowy-throw round log (saber-look, job saber-redo; playbooks/art.txt step 0)
+
+round 1 (2026-12-13), page 2026-12-13-glowy-look
+- drafts: rig.py glowy_throw (4 frames) and glowy_catch (2 frames), sheet.txt rows 15-16 cols
+  116-187; blades assets/blades/glowy/glowy_throw_*, glowy_catch_*, thrown_fast_*.
+- what: the held heavy shows the throw's coil (glowy.zig .charge motion), the release frame
+  draws only a whip smear across the waist (the blade already flies), the catch has no wind
+  up so only phases 3 and 4 show (jolt 5 ticks, guard 9); a fast spin (4 px a tick and up)
+  draws a trailing arc behind the tip.
+- references: secret-of-mana/weapons/Boomerang Var. B (Randi).png (regular attack: low
+  sidearm coil, the release arm straight ahead, the body leaning in).
+- critic: coil reads strongly at 1x; release reads by the swoosh, the arm itself is 1 to 2 px;
+  the spin trail is faint at level 1 (the glowy smear look is broken flecks); catch jolt reads
+  with the blade up over the shoulder. Clip ratchet caught the catch's feet and cape hem on
+  the cell's last row (root moved toward the camera): keep root y small for the up facing.
+- verdict: (waits)

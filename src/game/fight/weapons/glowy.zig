@@ -71,6 +71,8 @@ pub const moves = .{
         .chain_from = 15,
         .cancel_from = 20,
     },
+    // the held heavy coils for the throw, the blade laid back at the hip
+    .charge = .{ .motion = .glowy_throw },
     // the throw: the blade leaves the hand as the release comes (Shots glowy), the arm follows
     // through; its blow is the blade's (Shots.specs glowy poise)
     .charged = .{

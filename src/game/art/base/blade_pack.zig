@@ -33,6 +33,8 @@ pub const names = [_][]const u8{
     "glowy/chop",
     "glowy/thrust",
     "glowy/stab",
+    "glowy/glowy_throw",
+    "glowy/glowy_catch",
     "glowy/back_cut",
     "glowy/turn",
     "moon/swing",
@@ -95,6 +97,7 @@ pub const names = [_][]const u8{
     "glowy/smear_finisher",
     "glowy/smear_lunge",
     "glowy/thrown",
+    "glowy/thrown_fast",
     "moon/smear_finisher",
     "moon/smear_late_heavy",
 };

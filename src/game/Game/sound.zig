@@ -1,5 +1,5 @@
 //! the tick's sound out: a sound placed where it happens, a form's cue with its pan and pitch
-// Game's methods sound_kit, play_at, put, cue and hit_cue
+// Game's methods sound_kit, play_at, play_pitched, put, cue and hit_cue
 
 const std = @import("std");
 const Game = @import("../Game.zig");
@@ -14,7 +14,12 @@ pub fn sound_kit(self: *const Game) *const kit.Kit {
 }
 
 pub fn play_at(self: *Game, s: recipes.Id, x: f32) void {
-    self.sounds.put(s, engine.Mixer.full, sfx.pan_of(x - self.player.feet_middle()[0]), 0);
+    play_pitched(self, s, x, engine.Mixer.full, 0);
+}
+
+/// `s` where it happens at `gain` and `pitch` (a moving thing's speed)
+pub fn play_pitched(self: *Game, s: recipes.Id, x: f32, gain: u8, pitch: i8) void {
+    self.sounds.put(s, gain, sfx.pan_of(x - self.player.feet_middle()[0]), pitch);
 }
 
 pub fn put(self: *Game, s: recipes.Id, gain: u8, pan: i8, pitch: i8) void {

@@ -135,7 +135,6 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .up = 10,
         .poise = 6,
         .weight = .heavy,
-        .launch = .swing_glowy,
         .hit = .sizzle_hit,
         .trail = .glint,
         .shards = .spark,
@@ -144,6 +143,8 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
 });
 
 pub const home_share = 2;
+// sparks the thrown blade strikes off a wall
+const wall_sparks = 4;
 const art_burn = 1;
 
 /// a lobbed bomb's height over the ground through its flight: up and down, highest halfway,
@@ -454,6 +455,9 @@ fn strike_returning(game: *Game, i: usize, spec: Spec) void {
     const out = s.age[i] < spec.speeds.len;
     if (out and grid.Tiles.first_solid_in(&game.solid, s.core(i)) != null) {
         s.rest(i);
+        const ground = s.pos[i] + @Vector(2, f32){ 0, spec.up };
+        game.parts.burst(spec.shards, ground, spec.glow_z, wall_sparks, 1, 0.8);
+        game_sound.play_at(game, .glowy_wall, ground[0]);
         return;
     }
     if (!out and !s.homing(i)) return;
@@ -472,7 +476,8 @@ fn strike_returning(game: *Game, i: usize, spec: Spec) void {
                 s.struck[i].set(dummy_bit);
             },
             .mob => |r| {
-                _ = fight_hits.hit_mob(game, r, weight, damage, spec.poise, s.back(i), spec.hit.?);
+                const bite: recipes.Id = if (out) .glowy_stick else spec.hit.?;
+                _ = fight_hits.hit_mob(game, r, weight, damage, spec.poise, s.back(i), bite);
                 s.struck[i].set(r);
                 // Glowy's level 3: what the thrown blade strikes burns
                 if (game.skilltree.has_class_art(.glowy)) fire.ignite(game, r, art_burn);

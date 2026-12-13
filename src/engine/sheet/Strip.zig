@@ -95,6 +95,8 @@ pub const Arc = enum {
     reach_level,
     reach_hook,
     reach_rake,
+    glowy_throw,
+    glowy_catch,
 };
 
 // the crescent a move shows: the one baked into its blade's slash frame, or a move's own (the

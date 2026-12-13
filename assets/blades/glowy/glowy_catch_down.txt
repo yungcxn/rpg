@@ -1,0 +1,8 @@
+# Glowy's catch (glowy-look): the spinning blade jolts into the open hand, swept on by its spin,
+# then held low behind as the body rolls with it (phases 3 and 4 only: the catch has no wind up)
+size 48 48
+frame hand 20.7 28.9 ang -110 style glowy
+frame hand 20.7 28.9 ang -110 style glowy
+frame hand 20.7 28.9 ang -110 style glowy
+frame hand 20.7 28.9 ang -110 style glowy
+frame hand 18.2 32.2 ang 150 style glowy

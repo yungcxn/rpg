@@ -384,8 +384,11 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View) flora.Wade {
         const blade_key = feet_key + if (behind) bias.sword_behind else bias.sword_front;
         if (game.player.fighter() == .wellchain and game.player.mode == .attack) {
             add_chain(sorted, game, me, blade_key);
-        } else if (Glowy.thrown(game) != null) {
-            // the blade flies (view/fight/effects.zig add_thrown): the hand is bare
+        } else if (Glowy.thrown(game) != null and
+            player_look.pose(&game.player).arc != .glowy_throw)
+        {
+            // the blade flies (view/fight/effects.zig add_thrown): the hand is bare; the throw's
+            // own frames past the coil hold only the hand's whip
         } else if (Boulderhead.rolling(game)) {
             // shortcut: the mast is not drawn while its millstone rolls on the rope (the look is
             // mast and stone in one), a mast alone look when Boulderhead gets one
