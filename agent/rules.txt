@@ -37,7 +37,8 @@ speed: the user waits gladly for the better result.
 chat (hard rule, the user 2026-12-07): reduced summaries. Say the outcome, what waits on the
 user, the save point line, risks; no narration of steps, no lists where one line does. The work
 itself is never cut. Replies in English. End a reply with one or two lines: what was skipped
-or not checked, and any risk.
+or not checked, and any risk. A job's end summary (the user 2026-12-13: "much more concised"):
+a few short lines, one per subjob done at most; details live in the kb and the commit.
 - questions: always with the Q&A tool (options, the recommendation first); a result where
   every answer is the recommended one looks unattended: say so, confirm before building.
 - review pages: under agent/pages/ (git ignored); never open a browser; the entry's page
@@ -74,6 +75,7 @@ every task:
    finishes, always before the line (the user 2026-12-12; the commit hook no longer gates, it
    only refuses files of 50 MB or more). The line:
    ! bash -ic 'cd ~/Documents/rpg && xgit "<terse message>"' 2>&1 | tail -3
+   The message is 5 to 7 words (the user 2026-12-13), never a list of everything done.
    "proceed all" means take the stated recommendations and work to running code without stops.
 
 the agent folder: plain .txt, no markdown, 100 cols (textlint), only what costs time to find
