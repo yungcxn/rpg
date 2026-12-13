@@ -1,5 +1,10 @@
 review: visual choices for the user (kb/design/dev.txt 2026-12-02): a local page to look at,
-the answers in chat.
+the answers in chat. Never a text only page (the user 2026-12-13: "your reviews should never be
+only text based, either visual or with sound"): concepts and ideas get mockups first (in game
+shots with the idea drawn in, animated), a few text lines beside them at most. Saber concepts
+(2026-12-13): ctl clips per idea, overlays drawn palette exact by a scratch script from the
+shots' state lines (rx ry: a temporary state line field), what the renderer must show (a moving
+light) by a temporary env driven patch, reverted after the capture; hit stop repeats ticks.
 
 1. page dir agent/pages/<date>-<topic>/ (git ignored: pages never enter history): index.html sets
    title and questions (id, title, look, why, cell, frames, names, ms, hold, tabs: name,
