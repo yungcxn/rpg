@@ -148,8 +148,11 @@ test "heart and stamina pieces match the proven lean model after every piece" {
     var header_buf: [128]u8 = undefined;
     const header = try std.fmt.bufPrint(
         &header_buf,
-        "# per={d} heart cap={d} step=2 start=6 stamina cap={d} step={d} start=100",
-        .{ Skilltree.pieces_per, Skilltree.heart_cap, Skilltree.vessel_cap, Skilltree.vessel_step },
+        "# per={d} heart cap={d} step={d} start={d} stamina cap={d} step={d} start=100",
+        .{
+            Skilltree.pieces_per,   Skilltree.heart_cap,  sim.player_health.heart,
+            Skilltree.start_health, Skilltree.vessel_cap, Skilltree.vessel_step,
+        },
     );
     try std.testing.expectEqualStrings(header, lines.next().?);
     var skilltree: Skilltree = .{};
@@ -159,7 +162,7 @@ test "heart and stamina pieces match the proven lean model after every piece" {
         var fields = std.mem.tokenizeAny(u8, line, " =>");
         try std.testing.expectEqual(n, try std.fmt.parseInt(usize, fields.next().?, 10));
         try std.testing.expectEqual(
-            try std.fmt.parseInt(u8, fields.next().?, 10),
+            try std.fmt.parseInt(u16, fields.next().?, 10),
             skilltree.max_health,
         );
         const heart_pieces = try std.fmt.parseInt(u8, fields.next().?, 10);
@@ -198,16 +201,16 @@ test "health.hit and health.heal match the proven lean model" {
             n += 1;
             continue;
         }
-        var args: [3]u8 = undefined;
+        var args: [3]u16 = undefined;
         const is_hit = std.mem.eql(u8, kind, "hit");
         const count: usize = if (is_hit) 2 else 3;
-        for (0..count) |i| args[i] = try std.fmt.parseInt(u8, fields.next().?, 10);
+        for (0..count) |i| args[i] = try std.fmt.parseInt(u16, fields.next().?, 10);
         if (is_hit) {
             const got = health.hit(args[0], args[1]);
-            try std.testing.expectEqual(try std.fmt.parseInt(u8, fields.next().?, 10), got.left);
+            try std.testing.expectEqual(try std.fmt.parseInt(u16, fields.next().?, 10), got.left);
             try std.testing.expectEqual(fields.next().?[0] == '1', got.died);
         } else {
-            const want = try std.fmt.parseInt(u8, fields.next().?, 10);
+            const want = try std.fmt.parseInt(u16, fields.next().?, 10);
             try std.testing.expectEqual(want, health.heal(args[0], args[1], args[2]));
         }
         n += 1;
@@ -219,7 +222,7 @@ fn replay_game(events: []const u8, want: *std.mem.TokenIterator(u8, .any)) !void
     var g = sim.Game.init_plain();
     var list = std.mem.tokenizeScalar(u8, events, ',');
     while (list.next()) |e| {
-        const amount = if (e.len > 1) try std.fmt.parseInt(u8, e[1..], 10) else 0;
+        const amount = if (e.len > 1) try std.fmt.parseInt(u16, e[1..], 10) else 0;
         switch (e[0]) {
             'h' => g.hurt(amount, .{ 0, 0 }),
             'a' => g.vitals.health = sim.player_health.heal(
@@ -232,8 +235,8 @@ fn replay_game(events: []const u8, want: *std.mem.TokenIterator(u8, .any)) !void
         }
     }
     const t = std.testing;
-    try t.expectEqual(try std.fmt.parseInt(u8, want.next().?, 10), g.skilltree.max_health);
-    try t.expectEqual(try std.fmt.parseInt(u8, want.next().?, 10), g.vitals.health);
+    try t.expectEqual(try std.fmt.parseInt(u16, want.next().?, 10), g.skilltree.max_health);
+    try t.expectEqual(try std.fmt.parseInt(u16, want.next().?, 10), g.vitals.health);
     try t.expectEqual(try std.fmt.parseInt(u8, want.next().?, 10), g.skilltree.heart_pieces);
 }
 

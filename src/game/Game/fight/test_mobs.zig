@@ -31,7 +31,7 @@ test "a mob's lunge costs a full heart; a roll through it costs nothing" {
     }
     try t.expect(hurt_at != null);
     try t.expectEqual(
-        @as(u8, Skilltree.start_health - test_util.grazer.attacks[0].harm),
+        @as(u16, Skilltree.start_health - test_util.grazer.attacks[0].harm),
         g.vitals.health,
     );
     try t.expectEqual(mob_types.State.recover, g.mobs.state[0]);
@@ -47,7 +47,7 @@ test "a mob's lunge costs a full heart; a roll through it costs nothing" {
         if (rolled and r.player.mode != .roll) break;
     }
     try t.expect(rolled);
-    try t.expectEqual(@as(u8, Skilltree.start_health), r.vitals.health);
+    try t.expectEqual(@as(u16, Skilltree.start_health), r.vitals.health);
 }
 
 test "four sword hits put a mob down with a clank each and a power down" {
@@ -58,7 +58,8 @@ test "four sword hits put a mob down with a clank each and a power down" {
     const m = g.mobs.middle(0);
     var clanks: u32 = 0;
     var downs: u32 = 0;
-    for (0..test_util.grazer.hp) |_| {
+    const blows = test_util.grazer.hp / test_util.light1.damage;
+    for (0..blows) |_| {
         g.mobs.pos[0] = g.mobs.home[0];
         if (g.mobs.alive(0)) {
             test_util.still(&g, 0);
@@ -74,7 +75,7 @@ test "four sword hits put a mob down with a clank each and a power down" {
             downs += @intFromBool(g.sounds.contains(.mob_down));
         }
     }
-    try t.expectEqual(@as(u32, test_util.grazer.hp - 1), clanks);
+    try t.expectEqual(@as(u32, blows - 1), clanks);
     try t.expectEqual(@as(u32, 1), downs);
     try t.expect(!g.mobs.alive(0));
 }
@@ -96,7 +97,7 @@ test "two light hits break a grazer's bar: a longer hold, no flash, the riposte 
         flashed = flashed or g.impact > 0;
     }
     try t.expect(held > fight_hits.hit_stop_ticks and !flashed and g.mobs.open(0));
-    try t.expectEqual(@as(u8, test_util.grazer.hp - 2), g.mobs.hp[0]);
+    try t.expectEqual(test_util.grazer.hp - 2 * test_util.light1.damage, g.mobs.hp[0]);
     g.step(test_util.press(.attack));
     try t.expectEqual(combat.Move.riposte, g.player.move);
     var downs: u32 = 0;
@@ -111,7 +112,7 @@ test "a mob the riposte leaves alive stays staggered past the riposte's end" {
     const t = std.testing;
     var g = Game.init_plain();
     test_util.until_lunge(&g);
-    g.mobs.hp[0] = 60;
+    g.mobs.hp[0] = 600;
     g.step(test_util.press(.parry));
     while (!g.mobs.open(0)) g.step(.empty);
     for (0..fight_hits.hit_stop_ticks + 3) |_| g.step(.empty);
@@ -121,7 +122,7 @@ test "a mob the riposte leaves alive stays staggered past the riposte's end" {
         g.step(.empty);
         try t.expect(g.mobs.state[0] != .windup and g.mobs.state[0] != .lunge);
     }
-    try t.expect(g.mobs.alive(0) and g.mobs.hp[0] < 60);
+    try t.expect(g.mobs.alive(0) and g.mobs.hp[0] < 600);
     for (0..combat.riposte_lead - 1) |_| g.step(.empty);
     try t.expectEqual(mob_types.State.stagger, g.mobs.state[0]);
     g.step(.empty);
@@ -138,7 +139,7 @@ test "a parried lunge costs nothing and leaves the mob open; the riposte puts it
         g.step(.empty);
     }
     try t.expect(g.mobs.open(0));
-    try t.expectEqual(@as(u8, Skilltree.start_health), g.vitals.health);
+    try t.expectEqual(@as(u16, Skilltree.start_health), g.vitals.health);
     try t.expect(g.player.mode != .attack);
     for (0..fight_hits.hit_stop_ticks + 3) |_| g.step(.empty);
     const before = g.vitals.stamina;
@@ -168,7 +169,7 @@ test "a parry too early is no parry: the lunge lands in its recovery" {
         g.step(.empty);
     }
     try std.testing.expectEqual(
-        @as(u8, Skilltree.start_health - test_util.grazer.attacks[0].harm),
+        @as(u16, Skilltree.start_health - test_util.grazer.attacks[0].harm),
         g.vitals.health,
     );
     try std.testing.expect(!g.mobs.open(0));
@@ -220,7 +221,7 @@ test "the clamp's gap outlasts a roll's untouchable ticks; unparried, a snap hur
         if (g.vitals.health < Skilltree.start_health) break;
         g.step(.empty);
     }
-    try t.expectEqual(@as(u8, Skilltree.start_health - crab.attacks[0].harm), g.vitals.health);
+    try t.expectEqual(@as(u16, Skilltree.start_health - crab.attacks[0].harm), g.vitals.health);
     try t.expectEqual(mob_types.State.gap, g.mobs.state[0]);
 }
 
@@ -230,15 +231,15 @@ test "a crab's chain: the second hit tucks it, a light clinks off its shell, its
     test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{.crab});
     _ = test_util.mob_target(&g, 22);
     const from = g.player.feet_middle();
-    try t.expectEqual(@as(u8, 1), fight_hits.hit_mob(&g, 0, .light, 1, 1, from, .clank));
-    try t.expectEqual(@as(u8, 1), fight_hits.hit_mob(&g, 0, .light, 1, 1, from, .clank));
+    try t.expectEqual(@as(u16, 10), fight_hits.hit_mob(&g, 0, .light, 10, 1, from, .clank));
+    try t.expectEqual(@as(u16, 10), fight_hits.hit_mob(&g, 0, .light, 10, 1, from, .clank));
     try t.expectEqual(mob_types.State.guard, g.mobs.state[0]);
     g.sounds = .empty;
-    try t.expectEqual(@as(u8, 0), fight_hits.hit_mob(&g, 0, .light, 1, 1, from, .clank));
+    try t.expectEqual(@as(u16, 0), fight_hits.hit_mob(&g, 0, .light, 10, 1, from, .clank));
     try t.expect(g.sounds.contains(.crab_clink) and !g.sounds.contains(.clank));
-    try t.expectEqual(@as(u8, crab.hp - 2), g.mobs.hp[0]);
+    try t.expectEqual(crab.hp - 20, g.mobs.hp[0]);
     const taken = fight_hits.hit_mob(&g, 0, .light, crab.hp, 9, from, .clank);
-    try t.expectEqual(@as(u8, crab.hp - 2), taken);
+    try t.expectEqual(crab.hp - 20, taken);
     try t.expect(g.sounds.contains(.mob_down) and g.sounds.contains(.crab_ring));
     try t.expect(!g.sounds.contains(.scrap));
 }
@@ -265,16 +266,16 @@ test "a banger's bang hurts the player in its cone once; beside it or rolling, n
     var g = Game.init_plain();
     lone_banger(&g, .{ 0, 40 });
     bang(&g, false);
-    try t.expectEqual(@as(u8, Skilltree.start_health - banger_harm), g.vitals.health);
+    try t.expectEqual(@as(u16, Skilltree.start_health - banger_harm), g.vitals.health);
     try t.expect(g.hush.age < 10);
     var side = Game.init_plain();
     lone_banger(&side, .{ 40, 0 });
     bang(&side, false);
-    try t.expectEqual(@as(u8, Skilltree.start_health), side.vitals.health);
+    try t.expectEqual(@as(u16, Skilltree.start_health), side.vitals.health);
     var rolled = Game.init_plain();
     lone_banger(&rolled, .{ 0, 40 });
     bang(&rolled, true);
-    try t.expectEqual(@as(u8, Skilltree.start_health), rolled.vitals.health);
+    try t.expectEqual(@as(u16, Skilltree.start_health), rolled.vitals.health);
 }
 
 test "a bang breaks the bar of a mob in its cone and hurts it; the birds keep quiet" {
@@ -319,9 +320,9 @@ test "a tripod's burst hurts the player on its line once; a mob on the line take
     lone_tripod(&g, .{ -96, 0 });
     g.step(.empty);
     try t.expect(g.mobs.state[0] == .burst and g.sounds.contains(.tripod_crack));
-    try t.expectEqual(@as(u8, Skilltree.start_health - tripod.beam.harm), g.vitals.health);
+    try t.expectEqual(@as(u16, Skilltree.start_health - tripod.beam.harm), g.vitals.health);
     for (0..tripod.beam.active) |_| g.step(.empty);
-    try t.expectEqual(@as(u8, Skilltree.start_health - tripod.beam.harm), g.vitals.health);
+    try t.expectEqual(@as(u16, Skilltree.start_health - tripod.beam.harm), g.vitals.health);
     var m = Game.init_plain();
     lone_tripod(&m, .{ -96, 0 });
     const f = m.mobs.feet(0);
@@ -341,7 +342,7 @@ test "hit sparks land on the tripod's own ground, not eleven px above it" {
     const t = std.testing;
     var g = Game.init_plain();
     lone_tripod(&g, .{ 0, 0 });
-    g.mobs.hp[0] = 100;
+    g.mobs.hp[0] = 1000;
     const base = g.mobs.base_of(0);
     _ = fight_hits.hit_mob(&g, 0, .light, 1, 0, g.player.feet_middle(), .clank);
     var seen = false;

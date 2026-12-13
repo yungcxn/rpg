@@ -194,8 +194,8 @@ side: [max]Side = undefined,
 pos: [max]@Vector(2, f32) = undefined,
 dir: [max]@Vector(2, f32) = undefined,
 age: [max]u16 = undefined,
-// the player's in damage, a mob's in half hearts
-damage: [max]u8 = undefined,
+// the hp it takes from what it strikes
+damage: [max]u16 = undefined,
 pierce: [max]u4 = undefined,
 struck: [max]Struck = undefined,
 
@@ -207,7 +207,7 @@ pub fn spawn(
     side: Side,
     at: @Vector(2, f32),
     dir: @Vector(2, f32),
-    damage: u8,
+    damage: u16,
 ) void {
     if (s.n == max) s.kill(0);
 
@@ -283,7 +283,7 @@ pub fn shoot(
     side: Side,
     at: @Vector(2, f32),
     dir: @Vector(2, f32),
-    damage: u8,
+    damage: u16,
 ) void {
     game.shots.spawn(kind, side, at, dir, damage);
     const launch = specs.get(kind).launch orelse return;
@@ -430,7 +430,7 @@ const t = std.testing;
 
 test "shots: a steady one flies straight and runs out, the oldest makes room" {
     var s: Shots = .{};
-    s.spawn(.fire_ball, .player, .{ 10, 10 }, .{ 1, 0 }, 1);
+    s.spawn(.fire_ball, .player, .{ 10, 10 }, .{ 1, 0 }, 10);
     s.fly();
     const speed = specs.get(.fire_ball).speeds[1];
     try t.expectEqual(@Vector(2, f32){ 10 + speed, 10 }, s.pos[0]);
@@ -490,10 +490,10 @@ test "shots: the moon slash passes two mobs, hits each once and slows them" {
     var g = Game.init_plain();
     const m = two_grazers(&g);
     const hp = g.mobs.hp[0];
-    g.shots.spawn(.moon, .player, .{ m[0] - 40, m[1] }, .{ 1, 0 }, 1);
+    g.shots.spawn(.moon, .player, .{ m[0] - 40, m[1] }, .{ 1, 0 }, 10);
     for (0..specs.get(.moon).speeds.len) |_| step(&g);
     for (0..2) |r| {
-        try t.expectEqual(hp - 1, g.mobs.hp[r]);
+        try t.expectEqual(hp - 10, g.mobs.hp[r]);
         const most = Status.max_for(g.mobs.kind[r], .slow);
         try t.expectEqual(@min(most, 1), g.statuses.stacks(.mob(r), .slow));
     }
@@ -518,9 +518,9 @@ test "shots: a fireball stops at the first mob" {
     var g = Game.init_plain();
     const m = two_grazers(&g);
     const hp = g.mobs.hp[0];
-    g.shots.spawn(.fire_ball, .player, .{ m[0] - 40, m[1] }, .{ 1, 0 }, 1);
+    g.shots.spawn(.fire_ball, .player, .{ m[0] - 40, m[1] }, .{ 1, 0 }, 10);
     for (0..specs.get(.fire_ball).speeds.len) |_| step(&g);
-    try t.expectEqual(hp - 1, g.mobs.hp[0]);
+    try t.expectEqual(hp - 10, g.mobs.hp[0]);
     try t.expectEqual(hp, g.mobs.hp[1]);
     try t.expectEqual(@as(usize, 0), g.shots.n);
 }
@@ -531,16 +531,16 @@ test "shots: a mob's shot hurts the player, not while the player is spared" {
     const up = specs.get(.fire_ball).up;
     const health = g.vitals.health;
     g.vitals.hurt_cool = 60_000;
-    g.shots.spawn(.fire_ball, .mob, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 2);
+    g.shots.spawn(.fire_ball, .mob, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 20);
     for (0..12) |_| step(&g);
     try t.expectEqual(health, g.vitals.health);
     try t.expectEqual(@as(usize, 1), g.shots.n);
 
     g.vitals.hurt_cool = 0;
     g.shots.n = 0;
-    g.shots.spawn(.fire_ball, .mob, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 2);
+    g.shots.spawn(.fire_ball, .mob, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 20);
     for (0..12) |_| step(&g);
-    try t.expectEqual(health - 2, g.vitals.health);
+    try t.expectEqual(health - 20, g.vitals.health);
     try t.expectEqual(@as(usize, 0), g.shots.n);
 }
 
@@ -562,7 +562,7 @@ test "shots: fuzz, a live shot's bodies hit and its pierce left always sum to it
             const angle = random.float(f32) * std.math.tau;
             const at = @Vector(2, f32){ around[0] + random.float(f32) * 40 - 20, around[1] - 10 };
             const kind = kinds[random.uintLessThan(usize, kinds.len)];
-            g.shots.spawn(kind, .player, at, .{ @cos(angle), @sin(angle) }, 1);
+            g.shots.spawn(kind, .player, at, .{ @cos(angle), @sin(angle) }, 10);
         }
         step(&g);
         for (0..g.shots.n) |i| {
@@ -584,13 +584,13 @@ test "shots: a wall beside the crescent's line lets it pass, a wall on the line 
     const up = specs.get(.moon).up;
     const above = overworld.tile_index(.{ 10 * tile, (row - 1) * tile });
     g.solid[above] = true;
-    g.shots.spawn(.moon, .player, .{ 7 * tile, ground_y - up }, .{ 1, 0 }, 1);
+    g.shots.spawn(.moon, .player, .{ 7 * tile, ground_y - up }, .{ 1, 0 }, 10);
     for (0..40) |_| step(&g);
     try t.expectEqual(@as(usize, 1), g.shots.n);
 
     g.solid[overworld.tile_index(.{ 10 * tile, row * tile })] = true;
     g.shots.n = 0;
-    g.shots.spawn(.moon, .player, .{ 7 * tile, ground_y - up }, .{ 1, 0 }, 1);
+    g.shots.spawn(.moon, .player, .{ 7 * tile, ground_y - up }, .{ 1, 0 }, 10);
     for (0..40) |_| step(&g);
     try t.expectEqual(@as(usize, 0), g.shots.n);
 }

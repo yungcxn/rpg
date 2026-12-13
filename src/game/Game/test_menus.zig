@@ -1,6 +1,7 @@
 //! tests: the menus over the world: the bag, the controls menu, the skill tree
 
 const std = @import("std");
+const player_health = @import("../player/health.zig");
 const cards = @import("../cards.zig");
 const SkilltreeMenu = @import("../ui/SkilltreeMenu.zig");
 const Player = @import("../Player.zig");
@@ -51,7 +52,7 @@ test "the bag: opens on the first grid thing, E lifts it onto a slot, food is ea
     g.step(.empty);
     g.step(test_util.press(.interact));
     try t.expect(g.sounds.contains(.eat) and g.ui.cursor.used == 1);
-    try t.expectEqual(@as(u8, 3), g.vitals.health);
+    try t.expectEqual(1 + player_health.heart, g.vitals.health);
     try t.expectEqual(@as(u8, 1), g.inventory.count_of(.apple));
     g.step(test_util.press(.right));
     g.step(.empty);

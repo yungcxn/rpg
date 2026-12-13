@@ -96,7 +96,7 @@ test "dreck: the twist sticks in a struck mob, a heavy press rips it out for +2 
     var g = Game.init_plain();
     _ = test_util.mob_target(&g, 12);
     g.player.weapon = .dreck;
-    g.mobs.hp[0] = 200;
+    g.mobs.hp[0] = 2000;
     g.step(test_util.press(.heavy));
     const twist = combat.spec(.dreck, .heavy);
     for (0..twist.windup + twist.active + 10) |_| g.step(.empty);
@@ -108,21 +108,21 @@ test "dreck: the twist sticks in a struck mob, a heavy press rips it out for +2 
     g.step(test_util.press(.heavy));
     try t.expectEqual(.rip, g.player.move);
     for (0..30) |_| g.step(.empty);
-    try t.expectEqual(200 - twist.damage - combat.spec(.dreck, .rip).damage, g.mobs.hp[0]);
+    try t.expectEqual(2000 - twist.damage - combat.spec(.dreck, .rip).damage, g.mobs.hp[0]);
 }
 
 test "dreck: a twist left alone slips out after its window" {
     var g = Game.init_plain();
     _ = test_util.mob_target(&g, 12);
     g.player.weapon = .dreck;
-    g.mobs.hp[0] = 200;
+    g.mobs.hp[0] = 2000;
     g.step(test_util.press(.heavy));
     const twist = combat.spec(.dreck, .heavy);
     var ticks: u32 = 0;
     while (g.player.mode == .attack and ticks < 200) : (ticks += 1) g.step(.empty);
     try t.expect(g.player.mode != .attack);
     try t.expect(ticks > twist.total() + dreck.rip_window);
-    try t.expectEqual(200 - twist.damage, g.mobs.hp[0]);
+    try t.expectEqual(2000 - twist.damage, g.mobs.hp[0]);
 }
 
 test "gunk: a gunked mob's lunge misfires, stalls and hurts itself by the stacks it held" {
@@ -142,7 +142,7 @@ test "gunk: a gunked mob's lunge misfires, stalls and hurts itself by the stacks
     try t.expectEqual(.recover, g.mobs.state[0]);
     try t.expectEqual(1, g.statuses.stacks(c, .gunk));
     const harm: f32 = @floatFromInt(test_util.grazer.attack(0).harm);
-    try t.expectEqual(hp - @as(u8, @intFromFloat(@round(harm * 0.75))), g.mobs.hp[0]);
+    try t.expectEqual(hp - @as(u16, @intFromFloat(@round(harm * 0.75))), g.mobs.hp[0]);
     try t.expect(g.sounds.contains(.gunk_misfire));
     for (0..60) |_| g.step(.empty);
     try t.expectEqual(health, g.vitals.health);

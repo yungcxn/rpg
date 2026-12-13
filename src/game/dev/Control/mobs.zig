@@ -55,7 +55,7 @@ pub fn cmd_kind(
         return "err bad kind";
     r.kind[i] = k;
     r.join_tables(i);
-    r.hp[i] = if (it.next()) |hp| std.fmt.parseInt(u8, hp, 10) catch
+    r.hp[i] = if (it.next()) |hp| std.fmt.parseInt(u16, hp, 10) catch
         return "err bad hp" else r.row(i).hp;
     r.poise[i] = r.row(i).poise;
     r.state[i] = .patrol;

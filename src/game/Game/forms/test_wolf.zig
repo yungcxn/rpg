@@ -1,6 +1,7 @@
 //! tests: the wolf's kit, its time and its howl
 
 const std = @import("std");
+const player_health = @import("../../player/health.zig");
 const overworld = @import("../../world/overworld.zig");
 const Player = @import("../../Player.zig");
 const calls = @import("../../audio/ambience/calls.zig");
@@ -81,12 +82,12 @@ test "the wolf's kit: its own yelp, pant, swipes from alternate paws, the maul's
     var g = Game.init_plain();
     g.player.form = .wolf;
     g.mobs.n = 0;
-    g.vitals.health = 4;
-    g.hurt(1, .{ 0, 0 });
+    g.vitals.health = 2 * player_health.heart;
+    g.hurt(player_health.half_heart, .{ 0, 0 });
     try t.expect(g.sounds.contains(.wolf_yelp) and !g.sounds.contains(.hurt));
     try t.expect(!g.sounds.contains(.wolf_whine));
     g.vitals.hurt_cool = 0;
-    g.hurt(1, .{ 0, 0 });
+    g.hurt(player_health.half_heart, .{ 0, 0 });
     try t.expect(g.sounds.contains(.wolf_whine));
     g.player.knock = .{ 0, 0 };
     g.player.dir = .up;
@@ -107,7 +108,7 @@ test "the wolf's kit: its own yelp, pant, swipes from alternate paws, the maul's
     g.step(test_util.press(.attack));
     try t.expect(g.sounds.contains(.wolf_pant) and !g.sounds.contains(.tired));
     var h = Game.init_plain();
-    h.hurt(1, .{ 0, 0 });
+    h.hurt(player_health.half_heart, .{ 0, 0 });
     try t.expect(h.sounds.contains(.hurt) and !h.sounds.contains(.wolf_yelp));
 }
 
@@ -230,11 +231,11 @@ test "the howl breaks a grazer's bar around and costs wolf time; claws rake" {
     const before = g.vitals.wolf_time;
     hits.cast(&g, .howl);
     try t.expect(g.mobs.open(0));
-    try t.expectEqual(@as(u8, test_util.grazer.hp), g.mobs.hp[0]);
+    try t.expectEqual(test_util.grazer.hp, g.mobs.hp[0]);
     try t.expect(g.vitals.wolf_time < before and g.sounds.contains(.howl) and g.ring.kind == .howl);
     var c = Game.init_plain();
     _ = test_util.mob_target(&c, 22);
-    c.mobs.hp[0] = 100;
+    c.mobs.hp[0] = 1000;
     c.player.form = .wolf;
     c.player.weapon = .wren;
     c.step(test_util.press(.attack));
@@ -245,7 +246,7 @@ test "the howl breaks a grazer's bar around and costs wolf time; claws rake" {
         raked = raked or c.sounds.contains(.rake);
     }
     try t.expect(raked);
-    try t.expectEqual(@as(u8, 100 - combat.spec(.claws, .light1).damage), c.mobs.hp[0]);
+    try t.expectEqual(@as(u16, 1000 - combat.spec(.claws, .light1).damage), c.mobs.hp[0]);
 }
 
 test "claws that glance off a guard scrape, they do not ring like the sword" {

@@ -43,7 +43,7 @@ pub fn parried(e: *Edge, w: combat.Weapon, now: u32) void {
 }
 
 // mob hp the next landed swing adds
-pub fn bonus(e: Edge, w: combat.Weapon) u8 {
+pub fn bonus(e: Edge, w: combat.Weapon) u16 {
     return if (e.honed) combat.classes.get(w).hone else 0;
 }
 

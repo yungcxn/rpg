@@ -1,6 +1,7 @@
 //! tests: the player's moves: swings, chains, stamina, mana, blade levels, presses in hit stop
 
 const std = @import("std");
+const player_health = @import("../../player/health.zig");
 const Player = @import("../../Player.zig");
 const combat = @import("../../fight/combat.zig");
 const Game = @import("../../Game.zig");
@@ -130,7 +131,7 @@ test "a blade hit gives no mana, hit stop holds the refill; Wren takes more from
         idle.step(.empty);
     }
     const dealt = combat.spec(.wren, .light1).damage + combat.classes.get(.wren).mob_bonus;
-    try t.expectEqual(@as(u8, test_util.grazer.hp - dealt), g.mobs.hp[0]);
+    try t.expectEqual(test_util.grazer.hp - dealt, g.mobs.hp[0]);
     try t.expect(g.vitals.mana > 0 and g.vitals.mana < idle.vitals.mana);
 }
 
@@ -146,7 +147,7 @@ test "mana refills by itself, empty to full in mana_refill_s seconds" {
     try t.expectEqual(combat.max_mana, g.vitals.mana);
 }
 
-test "a blade level deals +1 and shows its next look, on its own class only" {
+test "a blade level deals a tenth more and shows its next look, on its own class only" {
     const t = std.testing;
     var g = Game.init_plain();
     _ = test_util.mob_target(&g, 26);
@@ -160,8 +161,9 @@ test "a blade level deals +1 and shows its next look, on its own class only" {
     g.player.weapon = .wren;
     g.step(test_util.press(.attack));
     for (0..30) |_| g.step(.empty);
-    const dealt = combat.spec(.wren, .light1).damage + combat.classes.get(.wren).mob_bonus + 2;
-    try t.expectEqual(@as(u8, test_util.grazer.hp - dealt), g.mobs.hp[0]);
+    const leveled = combat.leveled(combat.spec(.wren, .light1).damage, 2);
+    const dealt = leveled + combat.classes.get(.wren).mob_bonus;
+    try t.expectEqual(test_util.grazer.hp - dealt, g.mobs.hp[0]);
 }
 
 test "hit during a Bridgebreaker swing: hearts lost, the swing goes on; swaps keep on respawn" {
@@ -172,8 +174,8 @@ test "hit during a Bridgebreaker swing: hearts lost, the swing goes on; swaps ke
     try t.expect(g.sounds.contains(.switch_item) and g.player.weapon == .bridgebreaker);
     g.step(.empty);
     g.step(test_util.press(.attack));
-    g.hurt(1, .{ g.player.pos[0] + 8, g.player.pos[1] + 40 });
-    try t.expectEqual(@as(u8, Skilltree.start_health - 1), g.vitals.health);
+    g.hurt(player_health.half_heart, .{ g.player.pos[0] + 8, g.player.pos[1] + 40 });
+    try t.expectEqual(@as(u16, Skilltree.start_health - player_health.half_heart), g.vitals.health);
     try t.expect(g.player.mode == .attack and !g.player.flinching());
     g.hurt(Skilltree.start_health, .{ 0, 0 });
     try t.expectEqual(combat.Weapon.bridgebreaker, g.player.weapon);

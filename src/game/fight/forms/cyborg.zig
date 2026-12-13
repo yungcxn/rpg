@@ -91,13 +91,13 @@ pub fn rock_tier(level: u3) u2 {
 // of 2026-12-05: 14 px cubic, 22 quartic, 32 expo); quick and good on mobs like the relic
 // Light chop then thrust; the heavy key thrusts, a second heavy chops; out of a roll, a run
 // and into an open mob the lance; no charge stance (the hold charges only cannon and punch)
-pub const beam_class: combat.Class = .{ .kind = .arm, .lights = 2, .mob_bonus = 1 };
+pub const beam_class: combat.Class = .{ .kind = .arm, .lights = 2, .mob_bonus = 10 };
 
 const Beam = struct {
     windup: u16,
     active: u16,
     recover: u16,
-    damage: u8,
+    damage: u16,
     poise: u8,
     reach: f32,
     sweep: f32,
@@ -110,7 +110,7 @@ const blue: Beam = .{
     .windup = 4,
     .active = 6,
     .recover = 10,
-    .damage = 1,
+    .damage = 10,
     .poise = 1,
     .reach = 22,
     .sweep = 28,
@@ -122,7 +122,7 @@ const red: Beam = .{
     .windup = 5,
     .active = 7,
     .recover = 11,
-    .damage = 2,
+    .damage = 20,
     .poise = 2,
     .reach = 26,
     .sweep = 32,
@@ -134,7 +134,7 @@ const green: Beam = .{
     .windup = 6,
     .active = 8,
     .recover = 12,
-    .damage = 3,
+    .damage = 30,
     .poise = 3,
     .reach = 30,
     .sweep = 36,
@@ -153,7 +153,7 @@ fn chop(b: Beam, more: u8) combat.Spec {
         .active = b.active,
         .recover = b.recover + more * 4,
         .motion = .chop,
-        .damage = b.damage + more,
+        .damage = b.damage + 10 * @as(u16, more),
         .poise = b.poise * (1 + 2 * more),
         .reach = b.reach,
         .sweep = b.sweep,
@@ -173,7 +173,7 @@ fn thrust(b: Beam, more: u8) combat.Spec {
         .active = active,
         .recover = b.recover + 4 + more * 4,
         .motion = .thrust,
-        .damage = b.damage + 1 + more,
+        .damage = b.damage + 10 + 10 * @as(u16, more),
         .poise = b.poise * (1 + 2 * more),
         .reach = b.reach + 2,
         .sweep = 16,
@@ -235,7 +235,7 @@ pub const cannon = blk: {
     } = undefined;
     const open = [charge_levels]u16{ 6, 6, 9, 9, 12 };
     const recoil = [charge_levels]u16{ 10, 12, 16, 22, 30 };
-    const damage = [charge_levels]u8{ 1, 2, 3, 4, 6 };
+    const damage = [charge_levels]u16{ 10, 20, 30, 40, 60 };
     const poise = [charge_levels]u8{ 1, 2, 4, 6, 10 };
     for (0..charge_levels) |k| {
         @field(out, std.fmt.comptimePrint("level{d}", .{k + 1})) = .{
@@ -261,7 +261,7 @@ pub const punch = blk: {
     const lunge_ticks = [charge_levels]u16{ 6, 9, 12, 15, 18 };
     const windup = [charge_levels]u16{ 3, 4, 5, 6, 8 };
     const recover = [charge_levels]u16{ 12, 14, 18, 22, 28 };
-    const damage = [charge_levels]u8{ 2, 3, 4, 5, 7 };
+    const damage = [charge_levels]u16{ 20, 30, 40, 50, 70 };
     const poise = [charge_levels]u8{ 2, 4, 6, 8, 12 };
     const stamina = [charge_levels]f32{ 10, 15, 20, 25, 30 };
     for (0..charge_levels) |k| {

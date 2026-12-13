@@ -1,14 +1,16 @@
-//! poison: each stack drains a hp per `px` the carrier moves (its own steps, knocks, pulls)
+//! poison: each stack drains `drained_hp` per `px` the carrier moves (steps, knocks, pulls)
 const std = @import("std");
 const Status = @import("../Status.zig");
 const Game = @import("../../../Game.zig");
 const test_util = @import("../../test_util.zig");
 const engine = @import("engine");
 const grid = @import("../../../world/overworld/grid.zig");
+const player_health = @import("../../../player/health.zig");
 
 const Poison = @This();
 
 pub const px = 48;
+pub const drained_hp = player_health.half_heart;
 
 // where each carrier stood last tick, and the poisoned px times stacks not yet drained; a
 // carrier freshly poisoned is unplaced until its next drain notes where it stands
@@ -17,7 +19,7 @@ walked: [Status.carriers]f32 = @splat(0),
 unplaced: std.StaticBitSet(Status.carriers) = .empty,
 
 /// the hp carrier k loses moving to `at` with `stacks` of poison
-pub fn drain(self: *Poison, k: usize, stacks: u3, at: @Vector(2, f32)) u8 {
+pub fn drain(self: *Poison, k: usize, stacks: u3, at: @Vector(2, f32)) u16 {
     const from = self.last[k];
     self.last[k] = at;
     const placed = !self.unplaced.isSet(k);
@@ -28,26 +30,26 @@ pub fn drain(self: *Poison, k: usize, stacks: u3, at: @Vector(2, f32)) u8 {
     }
     const moved = std.math.hypot(at[0] - from[0], at[1] - from[1]);
     self.walked[k] += moved * @as(f32, @floatFromInt(stacks));
-    const hp = @floor(self.walked[k] / px);
-    self.walked[k] -= hp * px;
-    return @intFromFloat(@min(hp, 255));
+    const steps = @floor(self.walked[k] / px);
+    self.walked[k] -= steps * px;
+    return @intFromFloat(@min(steps * drained_hp, std.math.maxInt(u16)));
 }
 
 const t = std.testing;
 
-test "poison drains a hp per 48 px a stack, nothing standing still; collie weak, crab immune" {
+test "poison drains 10 hp per 48 px a stack, nothing standing still; collie weak, crab immune" {
     var s: Status = .{};
     const c = Status.Carrier.mob(1);
     try t.expectEqual(0, s.drain(c, .{ 100, 100 }));
     s.add(c, .poison, 600, 3);
     try t.expectEqual(0, s.drain(c, .{ 900, 900 }));
     try t.expectEqual(0, s.drain(c, .{ 930, 900 }));
-    try t.expectEqual(1, s.drain(c, .{ 930, 920 }));
+    try t.expectEqual(drained_hp, s.drain(c, .{ 930, 920 }));
     for (0..50) |_| try t.expectEqual(0, s.drain(c, .{ 930, 920 }));
     s.add(c, .poison, 600, 3);
     s.add(c, .poison, 600, 3);
-    try t.expectEqual(1, s.drain(c, .{ 930, 936 }));
-    try t.expectEqual(3, s.drain(c, .{ 930, 888 }));
+    try t.expectEqual(drained_hp, s.drain(c, .{ 930, 936 }));
+    try t.expectEqual(3 * drained_hp, s.drain(c, .{ 930, 888 }));
     s.clear(c);
     try t.expectEqual(0, s.drain(c, .{ 0, 0 }));
     try t.expectEqual(4, Status.max_for(.collie, .poison));
@@ -77,7 +79,7 @@ test "poison fuzz: the drain never loses or invents a px" {
         was = n;
         weighted = if (n == 0 or fresh) 0 else weighted + @abs(dx) * n;
         if (n == 0 or fresh) drained = 0;
-        drained += @floatFromInt(s.drain(c, at));
+        drained += @floatFromInt(s.drain(c, at) / drained_hp);
         const held = s.poison.walked[@backingInt(c)];
         try t.expect(held >= 0 and held < px);
         try t.expectEqual(weighted, drained * px + held);

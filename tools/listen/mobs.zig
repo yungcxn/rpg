@@ -8,7 +8,7 @@ const wav = @import("wav.zig");
 // ticks mixed after the mob stops, so the last sound rings out
 
 // a hit at `tick` from the player: hp and poise it takes
-const Blow = struct { tick: u32, damage: u8, poise: u8 };
+const Blow = struct { tick: u32, damage: u16, poise: u8 };
 
 const Move = struct {
     kind: sim.mob_types.Kind,
@@ -39,9 +39,9 @@ const moves = [_]Move{
         .timer = 22,
         .ticks = 110,
         .blows = &.{
-            .{ .tick = 0, .damage = 1, .poise = 1 },
-            .{ .tick = 12, .damage = 1, .poise = 1 },
-            .{ .tick = 30, .damage = 1, .poise = 1 },
+            .{ .tick = 0, .damage = 10, .poise = 1 },
+            .{ .tick = 12, .damage = 10, .poise = 1 },
+            .{ .tick = 30, .damage = 10, .poise = 1 },
         },
     },
     // one blow takes its last hp

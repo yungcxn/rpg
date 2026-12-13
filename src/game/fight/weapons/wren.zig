@@ -2,8 +2,8 @@
 
 const branch_moves = @import("../branch_moves.zig");
 
-// the relic: quick, light and short to recover, little damage and poise (heavies 3, charged
-// 6) but more against mobs (`mob_bonus`), it glows; a chain of four: swing, backhand,
+// the relic: quick, light and short to recover, little damage and poise (heavies 30, charged
+// 60) but more against mobs (`mob_bonus`), it glows; a chain of four: swing, backhand,
 // swing, a stab to finish
 pub const moves = .{
     .light1 = .{
@@ -31,7 +31,7 @@ pub const moves = .{
         .active = 5,
         .recover = 10,
         .motion = .swing,
-        .damage = 1,
+        .damage = 10,
         .reach = 20,
         .sweep = 26,
         .step = 0.6,

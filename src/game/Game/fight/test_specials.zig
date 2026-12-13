@@ -26,7 +26,7 @@ test "a grazer skids at its lawn's line, heard, and the player past it stays unh
         skids += @intFromBool(heard(&g, .grazer_skid));
     }
     try t.expect(skids >= 2);
-    try t.expectEqual(@as(u8, Skilltree.start_health), g.vitals.health);
+    try t.expectEqual(@as(u16, Skilltree.start_health), g.vitals.health);
 }
 
 test "a hit that knocks a grazer over its line blinds it: the lost signal sound" {
@@ -72,7 +72,7 @@ test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a
         }
     }
     try t.expect(hurt_at != null);
-    try t.expectEqual(@as(u8, Skilltree.start_health - roll.hit_harm), g.vitals.health);
+    try t.expectEqual(@as(u16, Skilltree.start_health - roll.hit_harm), g.vitals.health);
     try t.expectEqual(mob_types.State.recover, g.mobs.state[0]);
     var r = Game.init_plain();
     test_util.arena(&r, &.{h}, &.{.crab});
@@ -82,7 +82,7 @@ test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a
     test_util.feet_at(&r, r.mobs.middle(0) + @Vector(2, f32){ 40, 0 });
     r.player.mode = .roll;
     for (0..4) |_| r.step(.empty);
-    try t.expectEqual(@as(u8, Skilltree.start_health), r.vitals.health);
+    try t.expectEqual(@as(u16, Skilltree.start_health), r.vitals.health);
 }
 
 test "a bowled crab into a grazer: sparks and the slam sound" {

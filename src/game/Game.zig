@@ -81,7 +81,7 @@ const Heard = @import("audio/ambience/Heard.zig");
 const ambience_beds = @import("audio/ambience/beds.zig");
 const player_look = @import("player/look.zig");
 
-const last_heart = 2;
+const last_heart = player_health.heart;
 pub const hurt_ticks = 60;
 const hurt_knock_speed = 3.0;
 pub const wolf_max = 40.0 * 60.0;
@@ -112,7 +112,7 @@ const roll_kick_ticks = 4;
 pub const Window = enum { bag, menu, skilltree, cards };
 
 pub const Vitals = struct {
-    health: u8 = Skilltree.start_health,
+    health: u16 = Skilltree.start_health,
     hurt_cool: u16 = 0,
     stamina: f32 = Skilltree.start_stamina,
     stamina_rest: u32 = 0,
@@ -710,7 +710,7 @@ pub fn card_context(self: *const Game) Binder.Context {
     };
 }
 
-/// the levels a weapon has over its first: each +1 damage and its next look
+/// the levels a weapon has over its first: each a tenth more damage (combat.leveled), a look
 pub fn blade_gain(self: *const Game, w: combat.Weapon) u2 {
     return self.skilltree.blade_level(w) - 1;
 }
@@ -747,20 +747,20 @@ fn hazards(self: *Game) void {
     const f = self.player.feet();
     for (overworld.baked.hazards) |r| {
         if (!engine.vecmath.overlaps(f, r)) continue;
-        self.hurt(1, .{ r[0] + r[2] / 2, r[1] + r[3] / 2 });
+        self.hurt(player_health.half_heart, .{ r[0] + r[2] / 2, r[1] + r[3] / 2 });
         return;
     }
 }
 
 // a mob's hit aimed at the player: a worn perk may take it instead
-pub fn mob_hit(self: *Game, half_hearts: u8, from: @Vector(2, f32)) void {
+pub fn mob_hit(self: *Game, hp: u16, from: @Vector(2, f32)) void {
     if (Worn.soaks(self, from)) return;
-    self.hurt(half_hearts, from);
+    self.hurt(hp, from);
 }
 
-pub fn hurt(self: *Game, half_hearts: u8, from: @Vector(2, f32)) void {
+pub fn hurt(self: *Game, hp: u16, from: @Vector(2, f32)) void {
     const middle = self.player.feet_middle();
-    const struck = player_health.hit(self.vitals.health, half_hearts);
+    const struck = player_health.hit(self.vitals.health, hp);
     self.vitals.health = struck.left;
     self.vitals.hurt_cool = hurt_ticks;
     self.edge.hurt();

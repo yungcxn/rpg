@@ -168,7 +168,7 @@ const MobKey = struct {
     kind: sim.mob_types.Kind,
     state: sim.mob_types.State,
     timer: u16,
-    hp: u8,
+    hp: u16,
     poise: u8,
     rest: u8,
     pick: u8,
@@ -200,7 +200,7 @@ fn mob_key(r: *const sim.Mobs) MobKey {
     };
 }
 
-const Blow = struct { damage: u8 = 0, poise: u8 = 0, side: Side = .front };
+const Blow = struct { damage: u16 = 0, poise: u8 = 0, side: Side = .front };
 
 fn mob_target(r: *const sim.Mobs, band: f32) [2]f32 {
     var n = r.*;
@@ -297,7 +297,7 @@ fn pinned(c: *const sim.mob_kinds.KindRow, r: sim.Mobs) sim.Mobs {
     return n;
 }
 
-fn damage_class(c: *const sim.mob_kinds.KindRow, hp: u8, damage: u8) u8 {
+fn damage_class(c: *const sim.mob_kinds.KindRow, hp: u16, damage: u16) u16 {
     return if (damage >= hp) c.hp else @min(damage, 1);
 }
 
@@ -655,7 +655,9 @@ fn explore_mob(gpa: std.mem.Allocator, k: sim.mob_types.Kind, comptime walk: Wal
     const flanks = c.freewheel != null or c.turnabout != null;
     const sides: usize = if (flanks) 3 else if (c.back > 1 or c.guard != null) 2 else 1;
     const bar = @as(usize, c.poise) + 1;
-    const damages: usize = if (walk == .main) 3 else @as(usize, c.hp) + 1;
+    // the exact walk deals whole half hearts: the step reads hp only as 0 or more (verify.txt)
+    const halves_max = c.hp / sim.player_health.half_heart;
+    const damages: usize = if (walk == .main) 3 else @as(usize, halves_max) + 1;
     const blows = damages * bar * sides;
     const nights: usize = if (c.beam != null) 2 else 1;
     var head: usize = 0;
@@ -686,9 +688,10 @@ fn explore_mob(gpa: std.mem.Allocator, k: sim.mob_types.Kind, comptime walk: Wal
                 const sighted = mob_sees(from, at);
                 const ticked = mob_tick(from, at, ex);
                 for (std.enums.values(MobEvent)) |ev| for (0..if (ev == .hit) blows else 1) |x| {
-                    const d: u8 = @intCast(x / sides / bar);
+                    const d: u16 = @intCast(x / sides / bar);
+                    const halves = d * sim.player_health.half_heart;
                     const blow: Blow = .{
-                        .damage = if (walk == .main) ([3]u8{ 0, 1, c.hp })[d] else d,
+                        .damage = if (walk == .main) ([3]u16{ 0, 1, c.hp })[d] else halves,
                         .poise = @intCast(x / sides % bar),
                         .side = @fromBackingInt(@intCast(x % sides)),
                     };

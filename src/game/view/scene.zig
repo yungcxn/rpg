@@ -121,6 +121,7 @@ const art_props = @import("../art/props.zig");
 const art_sheet = @import("../art/base/sheet.zig");
 const grid = @import("../world/overworld/grid.zig");
 const player_look = @import("../player/look.zig");
+const player_health = @import("../player/health.zig");
 
 fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (0..game.mobs.n) |i| {
@@ -286,7 +287,7 @@ test "sprites: flat ground first, standing back to front, the hud last" {
     const list = sprites(&buf, &g, .{}, overworld.camera(focus(&g, .{}), view), view, &.{}, &.{});
     const order = try expect_flat_first(list);
     const flats, const world_part = .{ order.flats, order.world_part };
-    const hearts = g.skilltree.max_health / 2;
+    const hearts = g.skilltree.max_health / player_health.heart;
     const hud_count = hearts + 2 * hud.bar_pieces(
         g.skilltree.stamina_max,
     ) + 4 * art_hud.stamina.pieces +

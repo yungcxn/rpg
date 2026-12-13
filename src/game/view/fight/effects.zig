@@ -157,7 +157,7 @@ test "effects: a flying shot is drawn on its box, every heading (the crescent sa
     const headings = [_]@Vector(2, f32){ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } };
     for ([_]Shots.Kind{ .moon, .fire_ball, .inferno }) |kind| for (headings) |dir| {
         g.shots.n = 0;
-        g.shots.spawn(kind, .player, .{ 200, 200 }, dir, 1);
+        g.shots.spawn(kind, .player, .{ 200, 200 }, dir, 10);
         var sorted: Sorted = .{};
         add_shots(&sorted, &g);
         const s = sorted.items[0].s;

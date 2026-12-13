@@ -22,7 +22,7 @@ pub const Blow = struct {
 pub const Mark = enum { none, loaded, hardened, softened, cracked, crazed, snapped, bare };
 
 pub const crazed_at = 3;
-pub const snap_damage = 1;
+pub const snap_damage = 10;
 
 pub const Plate = struct {
     last: Way = .none,
@@ -72,8 +72,8 @@ news: Mark = .none,
 /// ticks since the last blow, held at its top: the pips' pop and the snap's split plate
 ago: u8 = std.math.maxInt(u8),
 
-/// the hp a blow takes: one more on a face whose plate is already gone
-pub fn land(f: *Fatigue, face: Face, b: Blow, damage: u8) u8 {
+/// the hp a blow takes: `snap_damage` more on a face whose plate is already gone
+pub fn land(f: *Fatigue, face: Face, b: Blow, damage: u16) u16 {
     if (b.way == .none) return damage;
     const p = f.plates.getPtr(face);
     const taken = if (p.snapped) damage +| snap_damage else damage;
@@ -283,7 +283,7 @@ test "every reachable plate steps by the rules and can still be snapped" {
 test "a blow changes only the face it lands on and adds the snap's hp only past the snap" {
     const found = try reachable_plates();
     for (found.slice()) |p| for (found.slice()) |other| for (std.enums.values(Face)) |face| {
-        for (all_blows()) |b| for ([_]u8{ 0, 1, 255 }) |damage| {
+        for (all_blows()) |b| for ([_]u16{ 0, 1, std.math.maxInt(u16) }) |damage| {
             var f: Fatigue = .{ .plates = .initFill(other) };
             f.plates.set(face, p);
             const taken = f.land(face, b, damage);
@@ -340,18 +340,18 @@ test "forehand then backhand cracks, three cycles craze, a heavy snaps, the bare
     const fore: Blow = .{ .way = .left };
     const back: Blow = .{ .way = .right };
     for (0..crazed_at) |k| {
-        try t.expectEqual(@as(u8, 2), f.land(.front, fore, 2));
+        try t.expectEqual(@as(u16, 20), f.land(.front, fore, 20));
         try t.expectEqual(Mark.loaded, f.news);
-        _ = f.land(.front, back, 2);
+        _ = f.land(.front, back, 20);
         try t.expectEqual(if (k + 1 == crazed_at) Mark.crazed else Mark.cracked, f.news);
     }
-    _ = f.land(.front, fore, 2);
+    _ = f.land(.front, fore, 20);
     try t.expectEqual(Mark.none, f.news);
-    _ = f.land(.front, .{ .way = .in, .heavy = true }, 3);
+    _ = f.land(.front, .{ .way = .in, .heavy = true }, 30);
     try t.expectEqual(Mark.snapped, f.news);
-    try t.expectEqual(@as(u8, 2), f.land(.front, fore, 1));
+    try t.expectEqual(@as(u16, 10 + snap_damage), f.land(.front, fore, 10));
     try t.expectEqual(Mark.bare, f.news);
-    try t.expectEqual(@as(u8, 1), f.land(.back, fore, 1));
+    try t.expectEqual(@as(u16, 10), f.land(.back, fore, 10));
 }
 
 test "the same way twice hardens a face, and a hard face spends its next reversal softening" {

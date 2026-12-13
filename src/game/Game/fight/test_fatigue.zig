@@ -12,7 +12,7 @@ const t = std.testing;
 fn banger_target(g: *Game) void {
     test_util.arena(g, overworld.baked.mob_homes[0..1], &.{.banger});
     _ = test_util.mob_target(g, 22);
-    g.mobs.hp[0] = 100;
+    g.mobs.hp[0] = 1000;
 }
 
 fn crack_heard(g: *Game, ticks: usize) bool {
@@ -38,7 +38,7 @@ test "Hedgecutter's swing then its backhand crack the struck face; the crack tic
     try t.expectEqual(f.last_face, f.shown().?);
 }
 
-test "a heavy into a crazed face snaps the plate loud, and the bare face takes one hp more" {
+test "a heavy into a crazed face snaps the plate loud, the bare face takes the snap's hp more" {
     var g = Game.init_plain();
     banger_target(&g);
     g.mobs.fatigue[0].plates = .initFill(.{ .cracks = Fatigue.crazed_at });
@@ -53,21 +53,22 @@ test "a heavy into a crazed face snaps the plate loud, and the bare face takes o
     try t.expect(f.plates.get(f.last_face).snapped);
     const from = g.player.feet_middle();
     const before = g.mobs.hp[0];
-    try t.expectEqual(@as(u8, 2), hits.hit_mob(&g, 0, .light, 1, 0, from, .clank));
-    try t.expectEqual(before - 2, g.mobs.hp[0]);
+    const taken = hits.hit_mob(&g, 0, .light, 10, 0, from, .clank);
+    try t.expectEqual(10 + Fatigue.snap_damage, taken);
+    try t.expectEqual(before - taken, g.mobs.hp[0]);
 }
 
 test "a mob's own slam leaves its plates alone, a clink never reaches them, rest forgets" {
     var g = Game.init_plain();
     banger_target(&g);
     const from = g.player.feet_middle();
-    _ = g.mobs.hit(0, from, 1, 0);
+    _ = g.mobs.hit(0, from, 10, 0);
     try t.expect(!g.mobs.fatigue[0].marked());
     g.mobs.state[0] = .roll;
-    _ = hits.hit_mob(&g, 0, .light, 1, 0, from, .clank);
+    _ = hits.hit_mob(&g, 0, .light, 10, 0, from, .clank);
     try t.expect(!g.mobs.fatigue[0].marked());
     g.mobs.state[0] = .recover;
-    _ = hits.hit_mob(&g, 0, .light, 1, 0, from, .clank);
+    _ = hits.hit_mob(&g, 0, .light, 10, 0, from, .clank);
     try t.expect(g.mobs.fatigue[0].marked());
     g.mobs.rest(0);
     try t.expectEqual(Fatigue{}, g.mobs.fatigue[0]);
@@ -77,7 +78,7 @@ test "every mob kind keeps fatigue: a crack from a reversal on each" {
     for (std.enums.values(mob_types.Kind)) |k| {
         var g = Game.init_plain();
         test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{k});
-        g.mobs.hp[0] = 100;
+        g.mobs.hp[0] = 1000;
         test_util.still(&g, 0);
         const m = g.mobs.middle(0);
         const from = @Vector(2, f32){ m[0], m[1] + 20 };

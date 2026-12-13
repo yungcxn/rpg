@@ -31,8 +31,8 @@ pub const Info = struct {
     stack: u8 = 1,
     // light it gives while held
     light: ?Light = null,
-    // half hearts it gives back when eaten (consumables)
-    heals: u8 = 0,
+    // hp it gives back when eaten (consumables)
+    heals: u16 = 0,
     hand: Hand = .none,
     ring: ?Ring = null,
     // the weapon class a scroll is in the right hand
@@ -51,14 +51,14 @@ pub const table = std.enums.EnumArray(items.Id, Info).init(.{
         .icon = art_props.items.apple,
         .kind = .consumable,
         .stack = 9,
-        .heals = 2,
+        .heals = 20,
     },
     // from the old vending machine, still fizzy
     .soda = .{
         .icon = art_props.items.soda,
         .kind = .consumable,
         .stack = 9,
-        .heals = 1,
+        .heals = 10,
     },
     .moon_ring = ring(art_props.items.moon_ring, .{
         .strain = .wolf,

@@ -71,7 +71,7 @@ pub fn throw(game: *Game) void {
 
 /// the bomb comes down at `ground`: a wide blast, every mob left standing in it burning two
 /// stacks, a burning ring, smoke, embers and a heavy jolt
-pub fn blast(game: *Game, ground: @Vector(2, f32), damage: u8) void {
+pub fn blast(game: *Game, ground: @Vector(2, f32), damage: u16) void {
     const poise = combat.spec(.fire, .charged).poise;
     game.ring.start(ground, .fire);
     game.parts.burst(.flame, ground, 2, 24, 2.0, 2.4);
@@ -218,7 +218,7 @@ fn scroll_at(dx: f32, kind: mob_types.Kind) Game {
     var g = Game.init_plain();
     test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{kind});
     _ = test_util.mob_target(&g, dx);
-    g.mobs.hp[0] = 100;
+    g.mobs.hp[0] = 1000;
     g.player.weapon = .fire;
     g.vitals.mana = combat.max_mana;
     return g;
@@ -244,7 +244,7 @@ test "fire: a tap throws two small fireballs at once; they set what they hit bur
     }
     try t.expectEqual(2, most);
     try t.expect(burn_of(&g) >= 1);
-    try t.expect(g.mobs.hp[0] < 100);
+    try t.expect(g.mobs.hp[0] < 1000);
 }
 
 // the attack key held `held` ticks from its press, then let go, then 120 ticks: what came out
@@ -298,7 +298,7 @@ test "fire: the heavy lights the ring; it draws mana, catches a mob in it, goes 
     const before = g.vitals.mana;
     for (0..60) |_| g.step(.empty);
     try t.expect(g.vitals.mana < before);
-    try t.expect(burn_of(&g) >= 1 and g.mobs.hp[0] < 100);
+    try t.expect(burn_of(&g) >= 1 and g.mobs.hp[0] < 1000);
     g.step(test_util.press(.heavy));
     for (0..30) |_| g.step(.empty);
     try t.expect(!g.fire_circle.on);
@@ -326,7 +326,7 @@ test "fire: the bomb's blast spares what stands outside it; a banger never burns
     var far = scroll_at(30, .grazer);
     blast(&far, .{ far.mobs.middle(0)[0] + bomb_radius + 4, far.mobs.middle(0)[1] }, 4);
     try t.expectEqual(0, burn_of(&far));
-    try t.expectEqual(@as(u8, 100), far.mobs.hp[0]);
+    try t.expectEqual(@as(u16, 1000), far.mobs.hp[0]);
     var boiler = scroll_at(30, .banger);
     blast(&boiler, boiler.mobs.middle(0), 4);
     try t.expectEqual(0, burn_of(&boiler));

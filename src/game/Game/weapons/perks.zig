@@ -45,7 +45,7 @@ fn broken_open_ticks(blade: u2) !struct { u16, bool } {
     var g = Game.init_plain();
     test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{.crab});
     _ = test_util.mob_target(&g, 22);
-    g.mobs.hp[0] = 100;
+    g.mobs.hp[0] = 1000;
     g.mobs.state[0] = .guard;
     g.mobs.face[0] = .{ -1, 0 };
     g.player.weapon = .bridgebreaker;
@@ -71,7 +71,7 @@ test "Long collapse: a guard the Bridgebreaker's heavy breaks stays open twice a
 fn swift_burn(far: bool, bought: bool) u3 {
     var g = Game.init_plain();
     test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{.crab});
-    g.mobs.hp[0] = 100;
+    g.mobs.hp[0] = 1000;
     g.player.weapon = .wren;
     g.player.move = .lunge;
     g.skilltree.set_blade_level(.wren, if (bought) 3 else 2);

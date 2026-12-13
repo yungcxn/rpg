@@ -1,6 +1,7 @@
 //! tests: the held consumables in play: the slow heal's clock, the flare's scare, the bait
 
 const std = @import("std");
+const player_health = @import("../../player/health.zig");
 const overworld = @import("../../world/overworld.zig");
 const lighting = @import("../../world/lighting.zig");
 const mend_every = Status.rules.get(.mend).ticks;
@@ -52,7 +53,7 @@ test "slowheal: refused at full health; then a half heart a second, six, through
     // the start tick and the second press's two ran the clock three times
     var since: u32 = 3;
     while (since < Uses.mend_halves * mend_every + 30) : (since += 1) {
-        if (since == 150) g.mob_hit(1, g.player.feet_middle());
+        if (since == 150) g.mob_hit(player_health.half_heart, g.player.feet_middle());
         g.vitals.hurt_cool = 0;
         g.step(.empty);
         if (g.vitals.health > was) {
@@ -62,7 +63,7 @@ test "slowheal: refused at full health; then a half heart a second, six, through
         was = g.vitals.health;
     }
     try t.expectEqual(@as(usize, 6), n);
-    try t.expectEqual(@as(u8, 6), g.vitals.health);
+    try t.expectEqual(1 + (Uses.mend_halves - 1) * player_health.half_heart, g.vitals.health);
     for (gained_at[0..n], 1..) |at, k| try t.expectEqual(@as(u32, @intCast(k * mend_every)), at);
     try t.expect(!Uses.mending(&g));
 }

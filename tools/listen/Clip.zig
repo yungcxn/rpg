@@ -27,7 +27,7 @@ hour: f32 = 12,
 script: []const u8,
 gauge: f32 = sim.Game.wolf_max,
 stamina: ?f32 = null,
-health: ?u8 = null,
+health: ?u16 = null,
 human: bool = false,
 answered: bool = false,
 // a/b pages: sounds left out, and sounds heard as others in their place

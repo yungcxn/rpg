@@ -4,6 +4,7 @@ const std = @import("std");
 const Game = @import("../../Game.zig");
 const Shots = @import("../fight/Shots.zig");
 const Status = @import("../fight/Status.zig");
+const combat = @import("../../fight/combat.zig");
 const particles = @import("../world/particles.zig");
 
 /// as a blow of the moon first comes out: its mist or its crescent, and its slam; every tick
@@ -29,7 +30,7 @@ pub fn leave_mist(game: *Game, reach: [4]f32) void {
             reach[0] + reach[2] / 2,
             if (dir[1] == 0) level_y else reach[1] + reach[3] / 2,
         };
-        const damage = game.player.spec().damage + game.blade_gain(.moon);
+        const damage = combat.leveled(game.player.spec().damage, game.blade_gain(.moon));
         Shots.shoot(game, .moon, .player, from, dir, damage);
         return;
     }
@@ -119,7 +120,7 @@ test "moon: from level 2 the mist stacks twice, a swing each" {
     _ = test_util.mob_target(&g, 22);
     g.player.weapon = .moon;
     g.skilltree.set_blade_level(.moon, 2);
-    g.mobs.hp[0] = 100;
+    g.mobs.hp[0] = 1000;
     swing(&g);
     try t.expectEqual(@as(u3, 1), slowed(&g));
     swing(&g);
@@ -182,7 +183,7 @@ test "moon: the crescent heavy leaves no swing mist; its wake slows only what it
     _ = test_util.mob_target(&g, 100);
     g.solid = @splat(false);
     g.progress.gone = .full;
-    g.mobs.hp[0] = 100;
+    g.mobs.hp[0] = 1000;
     g.player.weapon = .moon;
     g.skilltree.set_blade_level(.moon, 3);
     g.step(test_util.press(.heavy));

@@ -326,7 +326,7 @@ test "lights: Wren's lamp glows from the player at night, every shot in flight" 
     const cam = overworld.camera(scene.focus(&g, .{}), view);
     const without = lights(&buf, &g, .{}, cam, view).len;
     g.player.weapon = .wren;
-    g.shots.spawn(.fire_ball, .player, .{ 100, 100 }, .{ 1, 0 }, 1);
+    g.shots.spawn(.fire_ball, .player, .{ 100, 100 }, .{ 1, 0 }, 10);
     const ls = lights(&buf, &g, .{}, cam, view);
     try std.testing.expectEqual(without + 2, ls.len);
     var lamp = false;

@@ -112,7 +112,7 @@ pub fn cmd_hit(
     _ = cmd;
     _ = v;
     _ = buf;
-    const n = std.fmt.parseInt(u8, it.next() orelse "", 10) catch return "err bad hit";
+    const n = std.fmt.parseInt(u16, it.next() orelse "", 10) catch return "err bad hit";
     const dx = std.fmt.parseFloat(f32, it.next() orelse "8") catch return "err bad dx";
     const dy = std.fmt.parseFloat(f32, it.next() orelse "0") catch return "err bad dy";
     const f = game.player.feet_middle();

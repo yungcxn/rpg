@@ -20,7 +20,7 @@ const dry_from = ticks - 60;
 const sag_from = ticks - 24;
 // the stubs no longer hold a mob
 const stubs_from = ticks - 10;
-const thorn_hp = 1;
+const thorn_hp = 10;
 const rise_clods = 4;
 const snag_bits = 6;
 const wither_bits = 3;
@@ -224,7 +224,7 @@ fn oldest_standing(h: *const Hedge) usize {
 // one grazer and a wall of one bramble the tile right of its feet
 fn grazer_by_wall(g: *Game) void {
     test_util.arena(g, overworld.baked.mob_homes[0..1], &.{.grazer});
-    g.mobs.hp[0] = 100;
+    g.mobs.hp[0] = 1000;
     const b = g.mobs.base_of(0);
     const at = [2]u8{
         @intCast(engine.grid.tile_of(b[0] + b[2]) + 1),
@@ -247,10 +247,10 @@ test "hedge wall: a mob cannot walk through, it snags once a wall for thorn dama
     try t.expect(b[0] + b[2] <= wall_x and b[0] + b[2] > wall_x - 1);
     g.sounds = .empty;
     step(&g);
-    try t.expectEqual(@as(u8, 100 - thorn_hp), g.mobs.hp[0]);
+    try t.expectEqual(@as(u16, 1000 - thorn_hp), g.mobs.hp[0]);
     try t.expect(g.sounds.contains(.thorn_snag));
     for (0..20) |_| step(&g);
-    try t.expectEqual(@as(u8, 100 - thorn_hp), g.mobs.hp[0]);
+    try t.expectEqual(@as(u16, 1000 - thorn_hp), g.mobs.hp[0]);
 }
 
 test "hedge wall: a bramble on a mob waits, snagging it, and rises once the tile is clear" {
@@ -263,7 +263,7 @@ test "hedge wall: a bramble on a mob waits, snagging it, and rises once the tile
     g.hedge.walls.items[0] = w;
     step(&g);
     try t.expect(!g.hedge.walls.items[0].up.isSet(0));
-    try t.expectEqual(@as(u8, 100 - thorn_hp), g.mobs.hp[0]);
+    try t.expectEqual(@as(u16, 1000 - thorn_hp), g.mobs.hp[0]);
     g.mobs.pos[0][1] += 3 * engine.layout.tile_px;
     g.sounds = .empty;
     step(&g);

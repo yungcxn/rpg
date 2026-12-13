@@ -123,7 +123,7 @@ fn aside(game: *Game, i: usize) void {
     if (game.skilltree.has_class_art(.reach)) draw_onto(game, i, 1);
 }
 
-fn harm_of(game: *const Game) u8 {
+fn harm_of(game: *const Game) u16 {
     return Knocks.slam_harm(game.player.spec().damage);
 }
 
@@ -228,7 +228,7 @@ fn reach_at(kind: mob_types.Kind, dx: f32, level: u2) Game {
     var g = Game.init_plain();
     g.mobs.kind[0] = kind;
     _ = test_util.mob_target(&g, dx);
-    g.mobs.hp[0] = 200;
+    g.mobs.hp[0] = 2000;
     g.mobs.poise[0] = 200;
     g.player.weapon = .reach;
     g.skilltree.set_blade_level(.reach, level);
@@ -249,13 +249,13 @@ test "reach: a jab holds a light mob off at the point, a heavy one stays" {
     var g = reach_at(.grazer, 22, 1);
     hold(&g, .attack, 1, 30);
     const jab_reach = combat.spec(.reach, .light1).reach;
-    try t.expect(g.mobs.hp[0] < 200);
+    try t.expect(g.mobs.hp[0] < 2000);
     const gap = Wellchain.out_to(&g, g.mobs.body_of(0));
     try t.expectApproxEqAbs(jab_reach - reach.bay_short, gap, 3);
     var big = reach_at(.banger, 22, 1);
     const home = big.mobs.middle(0);
     hold(&big, .attack, 1, 30);
-    try t.expect(big.mobs.hp[0] < 200);
+    try t.expect(big.mobs.hp[0] < 2000);
     try t.expectApproxEqAbs(home[0], big.mobs.middle(0)[0], 3);
 }
 
@@ -289,7 +289,7 @@ test "reach: the run throws a light mob aside and passes, a heavy one is only st
             var keys = test_util.press(.attack);
             keys.insert(.right);
             for (0..50) |_| g.step(keys);
-            try t.expect(g.mobs.hp[0] < 200);
+            try t.expect(g.mobs.hp[0] < 2000);
             const off = @abs(g.mobs.middle(0)[1] - home[1]);
             try t.expectEqual(thrown, off > 8);
             try t.expectEqual(thrown and level == 3, annoying(&g, 0) > 0);
@@ -336,7 +336,7 @@ fn ring(level: u2) Game {
         g.mobs.pos[i][0] += homes[i][0] - m[0];
         g.mobs.pos[i][1] += homes[i][1] - m[1];
         test_util.still(&g, i);
-        g.mobs.hp[i] = 200;
+        g.mobs.hp[i] = 2000;
     }
     g.player.place(.{ at[0] - 8, at[1] - 28 });
     g.player.dir = .right;

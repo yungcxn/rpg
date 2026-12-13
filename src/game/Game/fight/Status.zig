@@ -26,12 +26,9 @@ pub const rules = std.EnumArray(status.Kind, Rule).init(.{
     .charge = .{ .max = 3, .ticks = 3 * 60 },
     .stun = .{ .max = 3, .ticks = 4 * 60 },
 });
-/// ticks a stun lasts for each stun stack held when it starts (the user 2026-12-09: 0.5 s)
 /// the share of its own attack's harm a gunked mob's misfire deals itself, by the stacks it
 /// held: 1 50%, 2 75%, 3 100% (the user 2026-12-08)
 pub const misfire_share = [_]f32{ 0, 0.5, 0.75, 1 };
-/// px a carrier moves for one poison stack to drain a hp
-/// hp a burn stack takes a second, a share of it every tick, counted in sixtieths of a hp
 /// how near a mob must be to turn on an annoying source, by its stacks
 pub const annoy_reach = [_]f32{ 0, 32, 48, 64 };
 comptime {
@@ -156,13 +153,13 @@ pub fn clear(s: *Status, c: Carrier) void {
 /// the hp poison drains as the carrier moves to `at` (every px alike: its own steps, knocks,
 /// pulls); called every tick for every carrier; a fresh poison counts from where its first
 /// drain finds the carrier
-pub fn drain(s: *Status, c: Carrier, at: @Vector(2, f32)) u8 {
+pub fn drain(s: *Status, c: Carrier, at: @Vector(2, f32)) u16 {
     return s.poison.drain(@backingInt(c), s.stacks(c, .poison), at);
 }
 
 /// the whole hp a burning carrier loses this tick: every tick a share by its stacks, the rest
 /// kept for the next (an unburnt carrier keeps none)
-pub fn burn(s: *Status, c: Carrier) u8 {
+pub fn burn(s: *Status, c: Carrier) u16 {
     return s.fire.burn(@backingInt(c), s.stacks(c, .burn));
 }
 

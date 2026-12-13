@@ -50,9 +50,9 @@ design weapons: the user's decisions on each weapon, its looks, levels, moves an
   paid for: a huge weapon (Boulderhead) costs much stamina for its huge reach.
   The rules (the user 2026-12-09, q and a, confirmed; model: fight/balance.zig): every
   class's light chain within 15% of the sword's damage per second; stamina per hp rises with the
-  ground a hit covers (reach x sweep). hp scale x4: every damage and every mob hp times 4, a
-  level +1 a hit (about +20% a level for every class; integer damages 1 to 3 had no room to
-  balance 7 classes, and +1 a hit gave 40 to 80% a level, most to the fast ones). Wren's machine
+  ground a hit covers (reach x sweep). The hp scale is x10 with a level +10% a hit
+  (kb/design/combat.txt numbers; it replaced x4 and +1, as integer damages 1 to 3 had no room
+  to balance 7 classes and +1 a hit gave 40 to 80% a level, most to the fast ones). Wren's machine
   bonus only on its finisher and lunge (on every hit it dealt 2.5x the others: nearly every foe
   is a machine).
 - weapon sounds (the user 2026-12-07): "really nice and fitting and satisfying sounds" for the
@@ -118,18 +118,17 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
 - poison scythe: poison; its heavy moves the whole player in a dash; moves and levels proposed.
   Fallow (the user 2026-12-08, q and a): the scythe of a field left to rest that never woke up;
   whatever it cuts slowly stops; its blade sweats a green sap. Machines take poison (blood and
-  poison were never ruled out for them). Poison: max 3, a landed hit adds a stack (level 1 up
-  to 1, 2 up to 2, 3 up to 3), a stack 4 s; each stack drains 1 hp per 48 px the target moves,
-  its own steps and knocks or pulls alike; it can kill. Collie weak (a lean runner, its lines
-  run hot), crab immune (the shell seals the cuts), the rest normal. Moves, the reaper: lights
-  3, a low wide reap (the widest sweep, short reach), a backhand reap, the hook (the tip drags
-  the machine 10 px toward the player); heavy the reaping dash (the player shoots ~48 px along
-  the facing, blade trailing low, cutting each machine passed once, stops at walls, no i
-  frames), heavy2 dashes back, the charged a long dash; motions reap, back reap, hook, dash,
-  spin. Level 3: one heavy press dashes there and straight back, cutting twice. The spin is
-  the charged long dash (the user 2026-12-08, q and a): the scythe a full circle round the
-  body while carried; heavy the dash, heavy2 the dash played backwards. +1 damage and
-  a look a level as every blade.
+  poison were never ruled out for them). Poison: max 3, a landed hit adds a stack (level 1 up to 1,
+  2 up to 2, 3 up to 3), a stack 4 s; each stack drains 10 hp (a half heart) per 48 px the target
+  moves, its own steps and knocks or pulls alike; it can kill. Collie weak (a lean runner, its lines
+  run hot), crab immune (the shell seals the cuts), the rest normal. Moves, the reaper: lights 3, a
+  low wide reap (the widest sweep, short reach), a backhand reap, the hook (the tip drags the
+  machine 10 px toward the player); heavy the reaping dash (the player shoots ~48 px along the
+  facing, blade trailing low, cutting each machine passed once, stops at walls, no i frames), heavy2
+  dashes back, the charged a long dash; motions reap, back reap, hook, dash, spin. Level 3: one
+  heavy press dashes there and straight back, cutting twice. The spin is the charged long dash (the
+  user 2026-12-08, q and a): the scythe a full circle round the body while carried; heavy the dash,
+  heavy2 the dash played backwards. +1 damage and a look a level as every blade.
 - Dreck: a never washed knife, dirty blood splatters everywhere on slashes. Picks (the user
   2026-12-08, q and a): the debuff Gunk (jammed joints; max stacks the level): each stack makes
   the machine's next attack misfire, it stalls, sparks and hurts itself. Lights: the shiv chain

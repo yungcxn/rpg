@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const items = @import("../items.zig");
+const player_health = @import("../player/health.zig");
 
 pub const line_ticks = 4;
 pub const unroll_ticks = 6;
@@ -14,6 +15,7 @@ pub const turn_ticks = dip_ticks + scroll_ticks;
 pub const scroll_px = 2;
 const long_ago: u8 = 255;
 const unseen: u8 = 255;
+const health_unseen = std.math.maxInt(u16);
 const min_plate_width = 16;
 const min_plate_height = 12;
 const fold_tick = close_ticks - 2;
@@ -139,7 +141,7 @@ pub const Hud = struct {
     hold: u8 = 0,
     red: u8 = 0,
     mana_red: u8 = 0,
-    health: u8 = unseen,
+    health: u16 = health_unseen,
     heart: u8 = 0,
     heart_t: u8 = long_ago,
     toast_item: u8 = 0,
@@ -178,10 +180,10 @@ pub const Hud = struct {
         self.trail -= @min(trail_drain, self.trail - px);
     }
 
-    pub fn hearts(self: *Hud, health: u8) void {
+    pub fn hearts(self: *Hud, health: u16) void {
         self.heart_t +|= 1;
-        if (self.health != unseen and health < self.health) {
-            self.heart = health / 2;
+        if (self.health != health_unseen and health < self.health) {
+            self.heart = @intCast(health / player_health.heart);
             self.heart_t = 0;
         }
         self.health = health;
@@ -389,12 +391,12 @@ test "an empty bar flashes red 8 ticks and shakes in the first 5" {
 test "hearts: a lost half marks its heart; the toast slides in, holds, slides out" {
     const t = std.testing;
     var h: Hud = .{};
-    h.hearts(6);
+    h.hearts(3 * player_health.heart);
     try t.expectEqual(@as(u8, 255), h.heart_t);
-    h.hearts(5);
+    h.hearts(3 * player_health.heart - player_health.half_heart);
     try t.expectEqual(@as(u8, 2), h.heart);
     try t.expectEqual(@as(u8, 0), h.heart_t);
-    h.hearts(3);
+    h.hearts(player_health.heart + player_health.half_heart);
     try t.expectEqual(@as(u8, 1), h.heart);
     h.got(1, 1);
     try t.expectEqual(@as(?u32, 40), h.toast_out_px(40));

@@ -13,12 +13,13 @@ pub const Owned = std.EnumSet(nodes.Id);
 /// the dev start (zig build -Ddev-start, on by default)
 const art_sheet = @import("art/base/sheet.zig");
 const combat = @import("fight/combat.zig");
+const health = @import("player/health.zig");
 pub const world_enhancers = 105;
 pub const pieces_per = 4;
-pub const heart_cap = 16;
+pub const heart_cap = 8 * health.heart;
 pub const vessel_cap = 200;
 pub const vessel_step = 25;
-pub const start_health = 6;
+pub const start_health = 3 * health.heart;
 pub const start_stamina = 100;
 
 pub const Buy = enum { bought, owned, locked, too_dear };
@@ -28,7 +29,7 @@ tools: std.EnumSet(nodes.Tool) = .empty,
 // the forms whose ring is owned: their branches open, the rest stay blacked out
 strains: std.EnumSet(nodes.Form) = .empty,
 enhancers: u16 = 0,
-max_health: u8 = start_health,
+max_health: u16 = start_health,
 heart_pieces: u8 = 0,
 stamina_max: u16 = start_stamina,
 stamina_pieces: u8 = 0,
@@ -91,7 +92,7 @@ pub fn add_heart_piece(self: *Skilltree) void {
     self.heart_pieces += 1;
     if (self.heart_pieces < pieces_per) return;
     self.heart_pieces = 0;
-    self.max_health = @min(self.max_health + 2, heart_cap);
+    self.max_health = @min(self.max_health + health.heart, heart_cap);
 }
 
 pub fn add_stamina_piece(self: *Skilltree) void {
@@ -215,12 +216,12 @@ test "pieces combine: 4 a heart, 4 a vessel, with caps" {
     const t = std.testing;
     var skilltree: Skilltree = .{};
     for (0..3) |_| skilltree.add_heart_piece();
-    try t.expectEqual(@as(u8, 6), skilltree.max_health);
+    try t.expectEqual(start_health, skilltree.max_health);
     skilltree.add_heart_piece();
-    try t.expectEqual(@as(u8, 8), skilltree.max_health);
+    try t.expectEqual(start_health + health.heart, skilltree.max_health);
     try t.expectEqual(@as(u8, 0), skilltree.heart_pieces);
     for (0..40) |_| skilltree.add_heart_piece();
-    try t.expectEqual(@as(u8, heart_cap), skilltree.max_health);
+    try t.expectEqual(heart_cap, skilltree.max_health);
     for (0..3) |_| skilltree.add_stamina_piece();
     try t.expectEqual(@as(u16, 100), skilltree.stamina_max);
     skilltree.add_stamina_piece();
@@ -233,7 +234,7 @@ test "the development start holds every upgrade item" {
     const t = std.testing;
     const skilltree = dev();
     try t.expectEqual(@as(u16, world_enhancers), skilltree.enhancers);
-    try t.expectEqual(@as(u8, 16), skilltree.max_health);
+    try t.expectEqual(heart_cap, skilltree.max_health);
     try t.expectEqual(@as(u16, vessel_cap), skilltree.stamina_max);
     try t.expectEqual(@as(usize, std.enums.values(nodes.Tool).len), skilltree.tools.count());
 }

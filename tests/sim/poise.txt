@@ -21,7 +21,7 @@ tap attack
 step 1
 expect move=riposte stamina<61
 step 60
-expect mode=idle hp=6
+expect mode=idle hp=60
 # the greatsword's light breaks a whole bar at once: riposte the second mob (far away
 # first, so it waits at home)
 weapon bridgebreaker
@@ -38,4 +38,4 @@ tap attack
 step 1
 expect move=riposte
 step 80
-expect mode=idle hp=6
+expect mode=idle hp=60

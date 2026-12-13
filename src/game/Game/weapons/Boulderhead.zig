@@ -20,8 +20,8 @@ pub const Crack = struct {
     at: @Vector(2, f32),
     way: @Vector(2, f32),
     run: f32 = 0,
-    damage: u8,
-    gain: u8,
+    damage: u16,
+    gain: u16,
     poise: u8,
     struck: Mobs.Set,
     dummy: bool = false,
@@ -76,7 +76,7 @@ pub const Roll = struct {
     out: f32 = 0,
     back: bool = false,
     struck: Mobs.Set = .empty,
-    harm: u8,
+    harm: u16,
 
     pub fn at(r: Roll) @Vector(2, f32) {
         return .{ r.from[0] + r.way[0] * r.out, r.from[1] + r.way[1] * r.out };
@@ -138,8 +138,8 @@ pub fn step(game: *Game, box: ?[4]f32) void {
         },
         .way = way,
         .level = game.blade_gain(.boulderhead),
-        .damage = s.damage,
-        .gain = game.edge.bonus(.boulderhead) + game.blade_gain(.boulderhead),
+        .damage = combat.leveled(s.damage, game.blade_gain(.boulderhead)),
+        .gain = game.edge.bonus(.boulderhead),
         .poise = s.poise,
         .struck = game.swing.mobs,
         .dummy = game.swing.landed,
@@ -438,7 +438,7 @@ fn boulderhead_at(g: *Game, dx: f32) void {
     g.solid = @splat(false);
     _ = test_util.mob_target(g, dx);
     g.player.weapon = .boulderhead;
-    g.mobs.hp[0] = 200;
+    g.mobs.hp[0] = 2000;
     g.mobs.face[0] = .{ -1, 0 };
 }
 
@@ -484,7 +484,7 @@ test "boulderhead: the forehand swing throws a mob sideways and drags the player
     const feet = g.player.feet_middle();
     g.step(test_util.press(.attack));
     run(&g, 40);
-    try t.expect(g.mobs.hp[0] < 200);
+    try t.expect(g.mobs.hp[0] < 2000);
     const moved = g.mobs.middle(0) - at;
     try t.expect(moved[1] < -10 and @abs(moved[1]) > @abs(moved[0]));
     try t.expect(g.player.feet_middle()[1] < feet[1] - boulderhead.drag_px / 2);
@@ -519,7 +519,7 @@ test "boulderhead: the crush shoves a mob near its impact outward, unhurt outsid
     const at = g.mobs.middle(0);
     g.step(test_util.press(.heavy));
     try t.expect(heard(&g, s.total() + 10, .boulderhead_crush_land));
-    try t.expectEqual(@as(u8, 200), g.mobs.hp[0]);
+    try t.expectEqual(@as(u16, 2000), g.mobs.hp[0]);
     try t.expect(g.mobs.middle(0)[0] > at[0] + 8);
 }
 
@@ -529,12 +529,12 @@ test "boulderhead: the drop's crack topples what stands on its line ahead, not b
     g.mobs.n = 2;
     g.mobs.pos[1] = .{ g.mobs.pos[0][0], g.mobs.pos[0][1] + 40 };
     test_util.still(&g, 1);
-    g.mobs.hp[1] = 200;
+    g.mobs.hp[1] = 2000;
     for (0..combat.charge_full + 4) |_| g.step(test_util.press(.heavy));
     try t.expect(heard(&g, 61, .boulderhead_quake));
-    try t.expect(g.mobs.hp[0] < 200);
+    try t.expect(g.mobs.hp[0] < 2000);
     try t.expect(g.mobs.state[0] == .open or g.mobs.state[0] == .flipped);
-    try t.expectEqual(@as(u8, 200), g.mobs.hp[1]);
+    try t.expectEqual(@as(u16, 2000), g.mobs.hp[1]);
     try t.expect(g.boulder.crack == null);
     try t.expect(g.parts.count(.crack) > 0 and g.parts.count(.crack_up) > 0);
 }
@@ -546,7 +546,7 @@ test "boulderhead: the crack stops at a wall: a mob past it stands" {
     for (0..combat.charge_full + 4) |_| g.step(test_util.press(.heavy));
     g.step(.empty);
     run(&g, 60);
-    try t.expectEqual(@as(u8, 200), g.mobs.hp[0]);
+    try t.expectEqual(@as(u16, 2000), g.mobs.hp[0]);
 }
 
 test "boulderhead: the crack runs up to a wall's foot a step short of it, heaves, is heard" {
@@ -559,7 +559,7 @@ test "boulderhead: the crack runs up to a wall's foot a step short of it, heaves
     g.boulder.crack = .{
         .at = at,
         .way = .{ 1, 0 },
-        .damage = 1,
+        .damage = 10,
         .gain = 0,
         .poise = 0,
         .struck = .empty,

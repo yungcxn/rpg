@@ -11,11 +11,11 @@ const recipes = @import("recipes");
 
 const Felt = struct { stop: u8, shake: u8, flash: bool };
 
-fn felt(g: *Game, weight: combat.Weight, damage: u8, dummy: bool) Felt {
+fn felt(g: *Game, weight: combat.Weight, damage: u16, dummy: bool) Felt {
     g.hit_stop = 0;
     g.shake = 0;
     g.impact = 0;
-    g.mobs.hp[0] = 100;
+    g.mobs.hp[0] = 1000;
     if (dummy) fight_hits.hit_dummy(g, 1, damage, weight);
     if (!dummy) _ = fight_hits.hit_mob(g, 0, weight, damage, 0, .{ 0, 0 }, .clank);
     return .{ .stop = g.hit_stop, .shake = g.shake, .flash = g.impact > 0 };
@@ -28,14 +28,14 @@ test "juice: a hit feels its move's weight, never the hp it takes; heavier holds
     for ([_]bool{ false, true }) |dummy| {
         var last: ?Felt = null;
         for (std.enums.values(combat.Weight)) |w| {
-            const one = felt(&g, w, 1, dummy);
-            try t.expectEqual(one, felt(&g, w, 9, dummy));
+            const one = felt(&g, w, 10, dummy);
+            try t.expectEqual(one, felt(&g, w, 90, dummy));
             try t.expectEqual(w == .heavy or w == .big, one.flash);
             if (last) |l| try t.expect(one.stop > l.stop and one.shake > l.shake);
             last = one;
         }
     }
-    const graze = felt(&g, .graze, 3, false);
+    const graze = felt(&g, .graze, 30, false);
     try t.expect(graze.stop == 0 and graze.shake == 0 and !graze.flash);
 }
 
@@ -55,7 +55,7 @@ test "juice: a felling or breaking blow holds longer, capped; a mob going down b
     const t = std.testing;
     var g = Game.init_plain();
     _ = test_util.mob_target(&g, 20);
-    const big = felt(&g, .big, 1, false);
+    const big = felt(&g, .big, 10, false);
     try t.expect(g.sounds.contains(.clank));
     var oil: usize = 0;
     oil += g.parts.count(.oil);
@@ -87,7 +87,7 @@ test "juice: each weapon swings and hits mobs with its own sound" {
     for (std.enums.values(combat.Weapon)[0..combat.blades], want) |w, snd| {
         var g = Game.init_plain();
         _ = test_util.mob_target(&g, 22);
-        g.mobs.hp[0] = 100;
+        g.mobs.hp[0] = 1000;
         g.player.weapon = w;
         g.step(test_util.press(.attack));
         try t.expect(g.sounds.contains(snd[0]));

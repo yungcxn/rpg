@@ -143,7 +143,8 @@ pub fn mending(game: *const Game) bool {
 // stacks that ran out this tick: each of Slowheal's gives its half heart
 pub fn dropped(game: *Game, d: Status.Drop) void {
     if (d.kind != .mend or d.carrier != .player) return;
-    game.vitals.health = player_health.heal(game.vitals.health, d.n, game.skilltree.max_health);
+    const hp = @as(u16, d.n) * player_health.half_heart;
+    game.vitals.health = player_health.heal(game.vitals.health, hp, game.skilltree.max_health);
     game.parts.burst(.balm, game.player.feet_middle(), 10, 4, 0.5, 0.5);
 }
 

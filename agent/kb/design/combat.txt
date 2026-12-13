@@ -123,8 +123,9 @@ statuses (the user 2026-12-07, q and a; none built yet):
   set both the rhythm (1, 2, 3 zaps a second) and the reach (32, 48, 64 px); stacks are not spent by
   zapping; only the zapped mobs take damage. The agent's picks (open to the user's word): max 3
   stacks, 3 s each, as the others; a zap hits the nearest other mob in reach; burn 1 hp a second a
-  stack and a zap 1 hp (x4 with hp-scale-4); weak and immune: kite weak to burn (cloth sail), banger
-  immune (a boiler), crab weak to charge (one metal shell), kite immune (the reel line grounds it).
+  stack and a zap 1 hp (x10 with vitals-scale); weak and immune: kite weak to burn (cloth
+  sail), banger immune (a boiler), crab weak to charge (one metal shell), kite immune (the reel
+  line grounds it).
   Round 3 (the user 2026-12-09, pages scrolls-2 and cast-concepts): casting is concept a, read aloud
   (the roll opened at the chest, the paper flaring), the face polished, not the raw render's; the
   twin fireballs closer together and bouncing along the ground; the bomb's arc lower again; the fire
@@ -171,6 +172,15 @@ statuses (the user 2026-12-07, q and a; none built yet):
   draws cracked (the user: "halfs are cracked when below 10"), so a half is full, cracked or
   empty. Stamina and mana 25 at the start, +10 a vessel, cap 150; costs rescaled to that. Mob
   hp and damage, burn and zap on the same hp scale in the same job; arpg or terraria numbers.
+  The scale (2026-12-13, q and a): mob hp, harm, blade damage, burn and zap x10, a blade level
+  +10% a hit, rounded (was +1); stamina and mana costs x0.25 in whole numbers, the roll 5 (the
+  user's pick; so the heavy roll 6, the sprint roll +2), regen and the mana refill keep their
+  time; 12 vessels of +10, cap 145; a vessel raises both stamina and mana. The bars grow
+  linearly, no cap (the user: "grow in some metric quotient that makes sense"): one 3 px middle
+  per 10 points, one a vessel (2 at 25, 14 at 145).
+- charging while moving (the user 2026-12-13, a bug report, q and a): every class but the heavy
+  ones (Bridgebreaker, Moon, Boulderhead stay rooted) walks slowly while its charge builds; the
+  facing is kept for all charged moving, only the cyborg turns with the stick.
 - parry (2026-12-13, q and a): the active window 12 ticks (200 ms, souls games' size) on every
   class, a whiff still recovers in full; one better shared parry sound for every class (a page
   with options), not one per class.

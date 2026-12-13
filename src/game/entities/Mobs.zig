@@ -55,7 +55,7 @@ home: [mob_types.max]@Vector(2, f32) = @splat(.{ 0, 0 }),
 pos: [mob_types.max]@Vector(2, f32) = @splat(.{ 0, 0 }),
 state: [mob_types.max]mob_types.State = @splat(.patrol),
 timer: [mob_types.max]u16 = @splat(0),
-hp: [mob_types.max]u8 = @splat(mob_kinds.grazer.hp),
+hp: [mob_types.max]u16 = @splat(mob_kinds.grazer.hp),
 poise: [mob_types.max]u8 = @splat(mob_kinds.grazer.poise),
 poise_rest: [mob_types.max]u8 = @splat(0),
 pick: [mob_types.max]u8 = @splat(0),
@@ -429,7 +429,7 @@ pub fn parried(r: *Mobs, i: usize, from: @Vector(2, f32)) void {
     r.aim[i] = engine.vecmath.scale(engine.vecmath.unit(mid - from), parry_push);
 }
 
-pub fn hit(r: *Mobs, i: usize, from: @Vector(2, f32), damage: u8, poise: u8) mob_types.Hit {
+pub fn hit(r: *Mobs, i: usize, from: @Vector(2, f32), damage: u16, poise: u8) mob_types.Hit {
     return r.hit_by(i, from, damage, poise, .none);
 }
 
@@ -542,7 +542,7 @@ pub fn reel(
 }
 
 /// hp a status drains (poison): no blow, no poise or stagger; true when it falls
-pub fn drain(r: *Mobs, i: usize, hp: u8) bool {
+pub fn drain(r: *Mobs, i: usize, hp: u16) bool {
     if (!r.alive(i) or hp == 0) return false;
     r.hp[i] -|= hp;
     if (r.hp[i] > 0) return false;
@@ -562,7 +562,7 @@ pub fn hit_by(
     r: *Mobs,
     i: usize,
     from: @Vector(2, f32),
-    damage: u8,
+    damage: u16,
     poise: u8,
     b: Fatigue.Blow,
 ) mob_types.Hit {

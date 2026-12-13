@@ -5,4 +5,4 @@ clock 12
 weather clear
 tp 30 35
 step 300
-expect hp=6
+expect hp=60

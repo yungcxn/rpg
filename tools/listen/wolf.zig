@@ -31,7 +31,7 @@ const clips = [_]Clip{
     .{ .name = "hit_rock", .at = .{ .thing = .rock }, .script = three_swipes },
     .{ .name = "hit_dummy", .at = .dummy, .script = three_swipes },
     .{ .name = "hit_bush", .at = .{ .thing = .bush }, .script = "tap attack\nstep 50" },
-    .{ .name = "hurt", .at = .hazard, .health = 4, .script = into_thorns },
+    .{ .name = "hurt", .at = .hazard, .health = 40, .script = into_thorns },
     .{ .name = "tired", .stamina = 0, .script = three_swipes },
     .{ .name = "idle", .script = "step 600" },
     .{ .name = "howl_night", .hour = 23, .answered = true, .script = "tap heavy\nstep 280" },
@@ -41,7 +41,7 @@ const clips = [_]Clip{
     .{ .name = "human_walk_grass", .human = true, .script = walk_legs },
     .{ .name = "human_walk_path", .human = true, .at = .{ .ground = .path }, .script = walk_legs },
     .{ .name = "human_swings", .human = true, .script = three_swipes },
-    .{ .name = "human_hurt", .human = true, .at = .hazard, .health = 4, .script = into_thorns },
+    .{ .name = "human_hurt", .human = true, .at = .hazard, .health = 40, .script = into_thorns },
 };
 
 const into_thorns = "hold right\nstep 150";

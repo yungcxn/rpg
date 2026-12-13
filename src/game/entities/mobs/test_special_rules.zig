@@ -53,7 +53,7 @@ test "a grazer knocked over the line is blind 60, turns in place, then crawls ba
     r.pos[0][0] += lawn.lone_px - 4;
     r.state[0] = .open;
     r.timer[0] = 50;
-    try t.expectEqual(types.Hit.chip, r.hit(0, at_x(&r, -30), 1, 1));
+    try t.expectEqual(types.Hit.chip, r.hit(0, at_x(&r, -30), 10, 1));
     var blind_at: ?usize = null;
     for (0..40) |k| {
         if (r.update(0, far, @intCast(k), &open_field) == types.Event.blind) {
@@ -93,25 +93,25 @@ fn rolled(r: *Mobs, solid: *const grid.Tiles.Solid) struct { ?types.Event, u32 }
 
 test "a tucked crab: a front hit still clinks, a side hit on the rim stands it on edge" {
     var front = tucked_crab(null);
-    try t.expectEqual(types.Hit.clink, front.hit(0, at_x(&front, 30), 1, 1));
+    try t.expectEqual(types.Hit.clink, front.hit(0, at_x(&front, 30), 10, 1));
     try t.expectEqual(types.State.guard, front.state[0]);
     var side = tucked_crab(null);
     const m = side.middle(0);
-    try t.expectEqual(types.Hit.rolled, side.hit(0, .{ m[0], m[1] - 30 }, 1, 1));
+    try t.expectEqual(types.Hit.rolled, side.hit(0, .{ m[0], m[1] - 30 }, 10, 1));
     try t.expectEqual(types.State.roll, side.state[0]);
     try t.expectEqual(@as(f32, 0), side.aim[0][0]);
     try t.expectEqual(roll.speed, side.aim[0][1]);
     try t.expectEqual(crab.hp, side.hp[0]);
     var back = tucked_crab(null);
-    try t.expect(back.hit(0, at_x(&back, -30), 1, 1) != types.Hit.rolled);
+    try t.expect(back.hit(0, at_x(&back, -30), 10, 1) != types.Hit.rolled);
 }
 
 test "a rolling crab clinks every hit and takes no harm" {
     var r = tucked_crab(null);
     const m = r.middle(0);
-    _ = r.hit(0, .{ m[0], m[1] - 30 }, 1, 1);
-    try t.expectEqual(types.Hit.clink, r.hit(0, at_x(&r, 30), 3, 3));
-    try t.expectEqual(types.Hit.clink, r.hit(0, at_x(&r, -30), 3, 3));
+    _ = r.hit(0, .{ m[0], m[1] - 30 }, 10, 1);
+    try t.expectEqual(types.Hit.clink, r.hit(0, at_x(&r, 30), 30, 3));
+    try t.expectEqual(types.Hit.clink, r.hit(0, at_x(&r, -30), 30, 3));
     try t.expectEqual(types.State.roll, r.state[0]);
     try t.expectEqual(crab.hp, r.hp[0]);
 }
@@ -119,7 +119,7 @@ test "a rolling crab clinks every hit and takes no harm" {
 test "a bowled crab rolls 2 px a tick along the hit line and runs out after 120 ticks" {
     var r = tucked_crab(null);
     const m = r.middle(0);
-    _ = r.hit(0, .{ m[0], m[1] - 30 }, 1, 1);
+    _ = r.hit(0, .{ m[0], m[1] - 30 }, 10, 1);
     const from = r.pos[0][1];
     const end, const ticks = rolled(&r, &open_field);
     try t.expectEqual(@as(?types.Event, null), end);
@@ -133,7 +133,7 @@ test "a bowled crab into a wall stops flush, both take the slam and it stands op
     for (10..16) |tx| solid[15 * grid.w + tx] = true;
     var r = tucked_crab(null);
     const m = r.middle(0);
-    _ = r.hit(0, .{ m[0], m[1] - 30 }, 1, 1);
+    _ = r.hit(0, .{ m[0], m[1] - 30 }, 10, 1);
     const end, _ = rolled(&r, &solid);
     try t.expectEqual(@as(?types.Event, .slam), end);
     const base = r.base_of(0);
@@ -146,7 +146,7 @@ test "a bowled crab into a wall stops flush, both take the slam and it stands op
 test "a bowled crab into a mob: both take the slam, the mob breaks open, the crab stops" {
     var r = tucked_crab(.grazer);
     const m = r.middle(0);
-    _ = r.hit(0, .{ m[0], m[1] - 30 }, 1, 1);
+    _ = r.hit(0, .{ m[0], m[1] - 30 }, 10, 1);
     const end, _ = rolled(&r, &open_field);
     try t.expectEqual(@as(?types.Event, .bump), end);
     try t.expectEqual(@as(u8, 1), r.bump[0]);
@@ -221,23 +221,23 @@ fn braced_banger() Mobs {
 
 test "a side hit turns a braced banger away from the hitter, a front hit does not" {
     var east = braced_banger();
-    try t.expectEqual(types.Hit.turned, east.hit(0, side_of_banger(&east, true), 1, 1));
+    try t.expectEqual(types.Hit.turned, east.hit(0, side_of_banger(&east, true), 10, 1));
     try t.expectEqual(@as(@Vector(2, f32), .{ -1, 0 }), east.blasters.cone(0));
     try t.expectEqual(types.State.turn, east.state[0]);
     var west = braced_banger();
-    try t.expectEqual(types.Hit.turned, west.hit(0, side_of_banger(&west, false), 1, 1));
+    try t.expectEqual(types.Hit.turned, west.hit(0, side_of_banger(&west, false), 10, 1));
     try t.expectEqual(@as(@Vector(2, f32), .{ 1, 0 }), west.blasters.cone(0));
     var front = braced_banger();
     const m = front.middle(0);
-    try t.expectEqual(types.Hit.chip, front.hit(0, .{ m[0], m[1] + 30 }, 1, 1));
+    try t.expectEqual(types.Hit.chip, front.hit(0, .{ m[0], m[1] + 30 }, 10, 1));
     var venting = braced_banger();
     venting.state[0] = .vent;
-    try t.expectEqual(types.Hit.chip, venting.hit(0, side_of_banger(&venting, true), 1, 1));
+    try t.expectEqual(types.Hit.chip, venting.hit(0, side_of_banger(&venting, true), 10, 1));
 }
 
 test "a turned banger keeps its new face through the turn and braces again" {
     var r = braced_banger();
-    _ = r.hit(0, side_of_banger(&r, true), 1, 1);
+    _ = r.hit(0, side_of_banger(&r, true), 10, 1);
     const turn_ticks = kinds.table.get(.banger).blast.?.turn;
     for (0..turn_ticks + 2) |k| _ = r.update(0, far, @intCast(k), &open_field);
     try t.expectEqual(types.State.brace, r.state[0]);
@@ -255,20 +255,20 @@ test "a tripod knocked off its feet while stepping: one leg slips, a second in 9
     const tripod = kinds.table.get(.tripod);
     var r = walking_tripod();
     const from = at_x(&r, 30);
-    try t.expectEqual(types.Hit.slipped, r.hit(0, from, 1, 1));
+    try t.expectEqual(types.Hit.slipped, r.hit(0, from, 10, 1));
     try t.expectEqual(@as(u8, 1), r.tripods.of(0).legs);
     r.walked[0] = true;
-    try t.expectEqual(types.Hit.toppled, r.hit(0, from, 1, 1));
+    try t.expectEqual(types.Hit.toppled, r.hit(0, from, 10, 1));
     try t.expectEqual(types.State.flipped, r.state[0]);
     try t.expectEqual(tripod.flip, r.timer[0]);
     try t.expectEqual(@as(u8, 0), r.tripods.of(0).legs);
     var late = walking_tripod();
-    _ = late.hit(0, from, 1, 1);
+    _ = late.hit(0, from, 10, 1);
     for (0..footing.window + 1) |k| _ = late.update(0, far, @intCast(k), &open_field);
     late.walked[0] = true;
-    try t.expectEqual(types.Hit.slipped, late.hit(0, from, 1, 1));
+    try t.expectEqual(types.Hit.slipped, late.hit(0, from, 10, 1));
     var planted = Mobs.init(&.{.{ 200, 200 }}, &.{.tripod});
-    try t.expectEqual(types.Hit.chip, planted.hit(0, from, 1, 1));
+    try t.expectEqual(types.Hit.chip, planted.hit(0, from, 10, 1));
 }
 
 const pigeonhole = kinds.table.get(.pigeonhole).decoy.?;

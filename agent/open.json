@@ -18,17 +18,17 @@
   ],
   "jobs": [
     {
-      "id": "vitals-scale",
-      "title": "numbers redo: int health, stamina and mana from 25, bars as shares",
+      "id": "charge-move",
+      "title": "charge while moving: a slow walk, facing kept, heavies rooted",
       "topic": "combat-fix",
       "state": "ready",
-      "at": "2026-12-13 00:10",
+      "at": "2026-12-13 19:55",
       "after": [],
       "notes": [
-        "the user 2026-12-12: arpg or terraria like numbers, costs rescaled (kb/design/combat.txt)",
-        "answered 2026-12-13: half heart 10 hp, cracked under 10; +10 a vessel cap 150; mobs too",
-        "cracked half heart: hud art, a review page; then Shears' 2nd cut a bit weaker"
-      ]
+        "the user 2026-12-13 bug report; kb/design/combat.txt charging while moving",
+        "the cyborg turns with the stick; Bridgebreaker, Moon, Boulderhead stay rooted"
+      ],
+      "begun": "2026-12-13 19:40"
     },
     {
       "id": "player-frames",
@@ -1370,6 +1370,98 @@
       ]
     },
     {
+      "id": "saber-redo",
+      "title": "saber redo (Wren): a new name, creative specialties and moves",
+      "topic": "combat-fix",
+      "state": "ready",
+      "at": "2026-12-13 19:55",
+      "after": [
+        "charge-move"
+      ],
+      "notes": [
+        "the user 2026-12-13: specialties not done, a better name; \"get really creative\"",
+        "take in account what the game has (forms, statuses, scrolls, cards, mobs)"
+      ],
+      "subs": [
+        {
+          "id": "saber-audit",
+          "title": "audit: what Wren has in code, art, sound, tree, kb today",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "saber-concepts",
+          "title": "concept page: three creative directions with names, moves, specialties",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "saber-build",
+          "title": "build the pick: moves, specialty, statuses, tests, walks",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "saber-look",
+          "title": "art and sound of the pick: blade levels, smears, hits; review page",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "saber-tree",
+          "title": "tree nodes and words for the pick; kb",
+          "state": "ready",
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "scythe-redo",
+      "title": "scythe redo (Fallow): creative specialties and moves, finished whole",
+      "topic": "combat-fix",
+      "state": "ready",
+      "at": "2026-12-13 19:55",
+      "after": [
+        "charge-move"
+      ],
+      "notes": [
+        "the user 2026-12-13: \"i fear the scythe is not done\"; \"get really creative\"",
+        "kb/design/weapons.txt poison scythe holds the old picks: audit against them"
+      ],
+      "subs": [
+        {
+          "id": "scythe-audit",
+          "title": "audit: what Fallow has in code, art, sound, tree, kb today vs its picks",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "scythe-concepts",
+          "title": "concept page: three creative directions, moves, specialties",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "scythe-build",
+          "title": "build the pick: moves, poison, specialty, tests, walks",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "scythe-look",
+          "title": "art and sound of the pick: blade levels, smears, hits; review page",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "scythe-tree",
+          "title": "tree nodes and words for the pick; kb",
+          "state": "ready",
+          "notes": []
+        }
+      ]
+    },
+    {
       "id": "ebur-bow",
       "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
       "topic": "weapons",
@@ -1489,7 +1581,7 @@
     },
     {
       "id": "difficulty",
-      "title": "harder game: hp x4, weapon band, much tougher mobs, quarter hearts",
+      "title": "harder game: weapon band, much tougher mobs, the gold hp perks",
       "topic": "difficulty",
       "state": "ready",
       "at": "2026-12-07 02:40",
@@ -1500,22 +1592,12 @@
       "est": 420,
       "subs": [
         {
-          "id": "hp-scale-4",
-          "title": "hp scale x4: every damage and mob hp times 4, a level +1 a hit",
-          "state": "ready",
-          "notes": [
-            "kb/design/weapons.txt weapon balance 2026-12-09; place list agent/scratch/hp-scale.txt",
-            "hit feel reads damage: impact thresholds x4; mana per hp /4; poison px per hp /4",
-            "explorer states grow with hp: measure before and after (verify.txt)"
-          ]
-        },
-        {
           "id": "health-quarters",
-          "title": "health in quarter hearts: Don't Stop and Short Fuse cost 1/4 and 3/4",
+          "title": "Don't Stop and Short Fuse cost 5 and 15 hp (quarter hearts, free with hp)",
           "state": "idea",
           "notes": [
-            "plans/ui.txt: hearts are numbers inside (quarter hearts and less); code counts halves",
-            "health.zig, hud hearts, lean Health.lean; then both gold perks"
+            "vitals-scale makes hp ints (a half heart 10): quarters need no new unit",
+            "plans/ui.txt hearts as numbers inside; then both gold perks"
           ]
         },
         {
@@ -1534,7 +1616,62 @@
           "state": "ready",
           "notes": [
             "the user 2026-12-09: \"increase them by a lot as i want my game much harder\"",
-            "ask how much at start (on top of x4); balance.zig ratchet and explorer states"
+            "ask how much at start (on top of x10); balance.zig ratchet and explorer states"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vitals-rest",
+      "title": "numbers redo, step 2: stamina and mana from 25, cracked half heart",
+      "topic": "combat-fix",
+      "state": "ready",
+      "at": "2026-12-13 19:55",
+      "after": [
+        "saber-redo",
+        "scythe-redo"
+      ],
+      "notes": [
+        "the scale in kb/design/combat.txt numbers (2026-12-13)"
+      ],
+      "subs": [
+        {
+          "id": "stamina-quarter",
+          "title": "stamina and mana: 25 start, vessels +10 both bars, cap 145, costs x0.25",
+          "state": "ready",
+          "notes": [
+            "whole costs, roll 5 heavy 6 sprint +2; regen and refill keep their time",
+            "bars: one middle per 10 points; heart pieces and vessel pickups checked"
+          ]
+        },
+        {
+          "id": "cracked-half",
+          "title": "a half heart under 10 hp draws cracked: hud art, review page",
+          "state": "ready",
+          "notes": [
+            "a half is full, cracked or empty (the user: \"halfs are cracked when below 10\")"
+          ]
+        },
+        {
+          "id": "shears-second",
+          "title": "Shears' second cut a bit weaker (on the x10 scale)",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "hp-vectors",
+          "title": "lean vectors: random hp cases cover only half of u16 (high s < 32768)",
+          "state": "ready",
+          "notes": [
+            "proofs/Vectors.lean, seen in the hp port"
+          ]
+        },
+        {
+          "id": "sure-foot",
+          "title": "Sure foot perk text (\"no flinch from a half heart hit\") has no code",
+          "state": "ready",
+          "notes": [
+            "seen in the hp port; check its card or node and build or cut the text"
           ]
         }
       ]

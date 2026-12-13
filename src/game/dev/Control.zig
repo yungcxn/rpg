@@ -319,8 +319,8 @@ test "wear puts a card on a slot anywhere, hit lands a mob's hit; bad words chan
     try t.expect(std.mem.startsWith(u8, c.command("wear haki 3", &g, v, &buf).?, "err"));
     try t.expectEqual(@as(u8, 2), g.cards.worn_count());
     const hp = g.vitals.health;
-    try t.expectEqualStrings("ok", c.command("hit 2 -10 0", &g, v, &buf).?);
-    try t.expectEqual(hp - 2, g.vitals.health);
+    try t.expectEqualStrings("ok", c.command("hit 20 -10 0", &g, v, &buf).?);
+    try t.expectEqual(hp - 20, g.vitals.health);
     try t.expect(g.player.knock[0] > 0);
     try t.expect(std.mem.startsWith(u8, c.command("hit x", &g, v, &buf).?, "err"));
 }
@@ -708,7 +708,7 @@ pub const commands = [_]Command{
     },
     .{
         .name = "hit",
-        .usage = "hit <half_hearts> [dx dy] a mob's hit on the player from dx, dy px off its " ++
+        .usage = "hit <hp> [dx dy] a mob's hit on the player from dx, dy px off its " ++
             "feet (8 0 by default), as a lunge lands it: worn cards may take it",
         .run = control_player.cmd_hit,
     },

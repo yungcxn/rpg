@@ -1,6 +1,6 @@
 /-! skilltree.add_heart_piece and add_stamina_piece: `per` pieces make one step of the value, the
-value stops at `cap`. Heart: step 2 half hearts, cap 16, start 6; stamina: step 25, cap 200,
-start 100. Both over unbounded counts of pieces. -/
+value stops at `cap`. Heart: step 20 hp (a heart), cap 160, start 60; stamina: step 25, cap
+200, start 100. Both over unbounded counts of pieces. -/
 
 namespace Pieces
 
@@ -61,13 +61,13 @@ theorem per_pieces_one_step (per step cap v : Nat) (hp : 0 < per) :
 theorem no_overflow (step cap bits v : Nat) (h : v ≤ cap) (hc : cap + step < 2 ^ bits) :
     v + step < 2 ^ bits := by omega
 
-/-- the hearts: 6 half hearts at the start, 2 a heart, 16 at most, always even -/
-theorem heart_even (n : Nat) :
-    (addN 4 2 16 ⟨6, 0⟩ n).value % 2 = 0 ∧ 6 ≤ (addN 4 2 16 ⟨6, 0⟩ n).value ∧
-    (addN 4 2 16 ⟨6, 0⟩ n).value ≤ 16 := by
-  suffices ∀ s : P, s.value % 2 = 0 → Ok 4 16 6 s → ∀ n,
-      (addN 4 2 16 s n).value % 2 = 0 ∧ Ok 4 16 6 (addN 4 2 16 s n) by
-    have := this ⟨6, 0⟩ (by rfl) (by simp [Ok]) n
+/-- the hearts: 60 hp at the start, 20 a heart, 160 at most, always whole hearts -/
+theorem heart_whole (n : Nat) :
+    (addN 4 20 160 ⟨60, 0⟩ n).value % 20 = 0 ∧ 60 ≤ (addN 4 20 160 ⟨60, 0⟩ n).value ∧
+    (addN 4 20 160 ⟨60, 0⟩ n).value ≤ 160 := by
+  suffices ∀ s : P, s.value % 20 = 0 → Ok 4 160 60 s → ∀ n,
+      (addN 4 20 160 s n).value % 20 = 0 ∧ Ok 4 160 60 (addN 4 20 160 s n) by
+    have := this ⟨60, 0⟩ (by rfl) (by simp [Ok]) n
     obtain ⟨a, _, b, c⟩ := this
     exact ⟨a, b, c⟩
   intro s he ho n
@@ -77,7 +77,7 @@ theorem heart_even (n : Nat) :
     apply ih
     · obtain ⟨_, _, _⟩ := ho
       unfold add; split <;> simp_all <;> omega
-    · exact (add_ok 4 2 16 6 s ho (by omega)).1
+    · exact (add_ok 4 20 160 60 s ho (by omega)).1
 
 /-- the vessels: 100 at the start, 25 a vessel, 200 at most, always a multiple of 25 -/
 theorem vessel_steps (n : Nat) :

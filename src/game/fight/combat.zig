@@ -301,7 +301,7 @@ pub const Spec = struct {
     motion: Motion,
     // mob hp a hit takes (the blade, or the cast), 0: no hit (charge, parry); poise it
     // chips off the mob's bar
-    damage: u8 = 0,
+    damage: u16 = 0,
     poise: u8 = 0,
     // how far past the feet box the blade reaches and how wide it sweeps, px
     reach: f32 = 18,
@@ -383,12 +383,12 @@ pub const Class = struct {
     spell: ?Move = null,
     finale: ?Move = null,
     armor: bool = false,
-    mob_bonus: u8 = 0,
+    mob_bonus: u16 = 0,
     casts: bool = false,
     // the specialties `Edge` runs: mob hp a light chain landed whole adds to the next
     // landed swing; heavies open a tucked or braced mob in one blow; stamina a landed parry
     // gives back and px the lunge reaches further soon after it
-    hone: u8 = 0,
+    hone: u16 = 0,
     guard_break: bool = false,
     parry_refund: f32 = 0,
     parry_reach: f32 = 0,
@@ -454,13 +454,18 @@ pub fn spec(w: Weapon, m: Move) Spec {
     return classes.getPtrConst(w).moves.get(m);
 }
 
+/// `damage` a blade `gain` levels over its first deals: +10% of it a level, rounded
+pub fn leveled(damage: u16, gain: u2) u16 {
+    return @intCast((@as(u32, damage) * (10 + @as(u32, gain)) + 5) / 10);
+}
+
 // the last light of a class's chain: the finisher, the chain starts over after it
 pub fn last_light(w: Weapon) Move {
     return lights[classes.getPtrConst(w).lights - 1];
 }
 
 pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
-    .hedgecutter = heavy_charges(class(.{ .hone = 1, .bag = true }, .{})),
+    .hedgecutter = heavy_charges(class(.{ .hone = 10, .bag = true }, .{})),
     .bridgebreaker = heavy_charges(class(
         .{ .lights = 2, .armor = true, .guard_break = true, .bag = true, .roll = heavy_roll },
         bridgebreaker.moves,
@@ -468,7 +473,7 @@ pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
     .wren = heavy_charges(class(.{
         .bag = true,
         .lights = 4,
-        .mob_bonus = 1,
+        .mob_bonus = 10,
         .parry_refund = 15,
         .parry_reach = 8,
     }, wren.moves)),
@@ -801,8 +806,18 @@ test "a riposte deals three of the class's heavies, untouchable and free" {
         try std.testing.expectEqual(riposte_heavies * spec(w, .heavy).damage, r.damage);
         try std.testing.expect(r.invulnerable and r.stamina == 0 and r.blade());
     }
-    try std.testing.expectEqual(@as(u8, 6), spec(.hedgecutter, .riposte).damage);
-    try std.testing.expectEqual(@as(u8, 9), spec(.bridgebreaker, .riposte).damage);
+    try std.testing.expectEqual(@as(u16, 60), spec(.hedgecutter, .riposte).damage);
+    try std.testing.expectEqual(@as(u16, 90), spec(.bridgebreaker, .riposte).damage);
+}
+
+test "a blade level adds a tenth of the move's damage, rounded" {
+    const t = std.testing;
+    try t.expectEqual(@as(u16, 10), leveled(10, 0));
+    try t.expectEqual(@as(u16, 13), leveled(10, 3));
+    try t.expectEqual(@as(u16, 33), leveled(30, 1));
+    try t.expectEqual(@as(u16, 6), leveled(5, 1));
+    try t.expectEqual(@as(u16, 4), leveled(4, 1));
+    try t.expectEqual(@as(u16, 0), leveled(0, 3));
 }
 
 test "the claws: quick, the spell key howls, more stamina for less, a pounce" {

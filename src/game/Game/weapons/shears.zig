@@ -147,7 +147,7 @@ pub fn behind(game: *const Game, i: usize, from: @Vector(2, f32)) bool {
 }
 
 /// the damage of a blow, twice as deep into the back
-pub fn damage(base: u8, back: bool) u8 {
+pub fn damage(base: u16, back: bool) u16 {
     return if (back) base *| 2 else base;
 }
 
@@ -179,7 +179,7 @@ const game_sound = @import("../sound.zig");
 fn shears_at(g: *Game, dx: f32, mob_faces: @Vector(2, f32)) void {
     _ = test_util.mob_target(g, dx);
     g.player.weapon = .shears;
-    g.mobs.hp[0] = 200;
+    g.mobs.hp[0] = 2000;
     g.mobs.face[0] = mob_faces;
 }
 
@@ -192,7 +192,7 @@ test "shears: a snip cuts twice, one blade then the other" {
     var g = Game.init_plain();
     shears_at(&g, 18, .{ -1, 0 });
     swing(&g, .attack, 40);
-    try t.expectEqual(200 - 2 * combat.spec(.shears, .light1).damage, g.mobs.hp[0]);
+    try t.expectEqual(2000 - 2 * combat.spec(.shears, .light1).damage, g.mobs.hp[0]);
 }
 
 test "shears: a blow into a mob's back cuts twice as deep, its front as plain" {
@@ -202,7 +202,7 @@ test "shears: a blow into a mob's back cuts twice as deep, its front as plain" {
     shears_at(&back, 18, .{ 1, 0 });
     swing(&front, .attack, 40);
     swing(&back, .attack, 40);
-    try t.expectEqual(2 * (200 - front.mobs.hp[0]), 200 - back.mobs.hp[0]);
+    try t.expectEqual(2 * (2000 - front.mobs.hp[0]), 2000 - back.mobs.hp[0]);
 }
 
 test "shears: the scissor snap grips a mob: it stands still for the grip" {
@@ -214,7 +214,7 @@ test "shears: the scissor snap grips a mob: it stands still for the grip" {
     var caught: usize = 0;
     for (0..s.total()) |k| {
         g.step(.empty);
-        if (g.mobs.hp[0] < 200) {
+        if (g.mobs.hp[0] < 2000) {
             caught = k;
             break;
         }
@@ -250,7 +250,7 @@ test "shears: the run through ends just past the mob ahead, however wide, and tu
         charged_run(&g);
         try t.expectApproxEqAbs(shears.run_past, beyond(&g), 1);
         try t.expectEqual(.left, g.player.dir);
-        try t.expect(g.mobs.hp[0] < 200);
+        try t.expect(g.mobs.hp[0] < 2000);
     }
 }
 

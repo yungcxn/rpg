@@ -121,7 +121,7 @@ one buy sequence per line: `enhancers n,n,... => <code><enhancers left>,... / ow
 b bought, o owned, l locked, d too dear. pieces.txt: the state after n heart and stamina pieces.
 health.txt: `hit h d => left died`, `heal h a full => value`, `bar max => middles` and
 `game e,e,... => full health pieces` (events `h<d>` hurt, `a<n>` heal, `p` heart piece, from a
-fresh game: full 6, health 6). -/
+fresh game: full 60, health 60). -/
 
 def tableSpec : String :=
   "-1,-1,1 0,-1,1 1,-1,2 0,-1,1 3,-1,2 0,-1,1 5,-1,2 0,-1,1 7,-1,2 0,-1,1 9,-1,2 0,-1,1 11,-1,2 0,-1,1 13,-1,2 0,-1,1 15,-1,2 0,-1,1 17,-1,2 0,-1,1 19,-1,2 -1,-1,1 21,-1,1 22,-1,2 21,-1,1 24,-1,2 22,24,3 -1,-1,1 27,-1,1 28,-1,2 27,-1,1 30,-1,2 28,30,3 -1,-1,1 33,-1,1 34,-1,2 33,-1,1 36,-1,2 34,36,3 -1,-1,1 39,-1,1 -1,-1,1 41,-1,2 42,-1,2 43,-1,3 -1,-1,1 45,-1,2 46,-1,2 47,-1,3 -1,-1,1 49,-1,3 -1,-1,1 -1,-1,2 -1,-1,2 -1,-1,2 -1,-1,1 55,-1,3 -1,-1,1 57,-1,3 -1,-1,1 59,-1,3"
@@ -178,15 +178,18 @@ def skilltreeCases : List (Nat × List Nat) :=
   (List.range 300).map randomBuys
 
 def piecesLine (n : Nat) : String :=
-  let h := Pieces.addN 4 2 16 ⟨6, 0⟩ n
+  let h := Pieces.addN 4 20 160 ⟨60, 0⟩ n
   let v := Pieces.addN 4 25 200 ⟨100, 0⟩ n
   s!"{n} => {h.value} {h.pieces} {v.value} {v.pieces}"
 
 def piecesText : String :=
-  "# per=4 heart cap=16 step=2 start=6 stamina cap=200 step=25 start=100\n" ++
+  "# per=4 heart cap=160 step=20 start=60 stamina cap=200 step=25 start=100\n" ++
   "\n".intercalate ((List.range 81).map piecesLine) ++ "\n"
 
-def byteEdges : List Nat := [0, 1, 2, 5, 6, 16, 127, 128, 254, 255]
+def hpEdges : List Nat := [0, 1, 2, 9, 10, 11, 20, 60, 160, 255, 256, 1000, 65534, 65535]
+
+/-- every whole half heart up to past the cap, and the hp beside a few -/
+def fullEdges : List Nat := (List.range 18).map (· * 10) ++ [1, 9, 11, 19, 21, 59, 61, 159, 161]
 
 def healthLine (kind : Nat) (a b c : Nat) : String :=
   if kind = 0 then
@@ -200,7 +203,7 @@ def evText : Health.Ev → String
   | .piece => "p"
 
 def gameLine (es : List Health.Ev) : String :=
-  let g := Health.run 4 16 ⟨6, 6, 0⟩ es
+  let g := Health.run 4 160 ⟨60, 60, 0⟩ es
   s!"game {",".intercalate (es.map evText)} => {g.full} {g.health} {g.pieces}"
 
 def randomEvents (seed : Nat) : List Health.Ev := Id.run do
@@ -210,7 +213,7 @@ def randomEvents (seed : Nat) : List Health.Ev := Id.run do
     s := lcg s
     let k := high s % 6
     s := lcg s
-    let n := high s % 9
+    let n := high s % 90
     es := es ++ [match k with
       | 0 | 1 => Health.Ev.hurt n
       | 2 => Health.Ev.heal n
@@ -218,31 +221,31 @@ def randomEvents (seed : Nat) : List Health.Ev := Id.run do
   return es
 
 def gameCases : List (List Health.Ev) :=
-  [[.hurt 6], [.hurt 5, .piece, .piece, .piece, .piece], [.hurt 2, .heal 1, .heal 9],
-   List.replicate 40 .piece, List.replicate 40 .piece ++ [.hurt 16, .hurt 3],
-   [.piece, .piece, .piece, .hurt 1, .piece], [.hurt 0, .heal 0]] ++
+  [[.hurt 60], [.hurt 50, .piece, .piece, .piece, .piece], [.hurt 20, .heal 10, .heal 90],
+   List.replicate 40 .piece, List.replicate 40 .piece ++ [.hurt 160, .hurt 30],
+   [.piece, .piece, .piece, .hurt 10, .piece], [.hurt 0, .heal 0], [.hurt 59, .heal 1]] ++
   (List.range 60).map (fun i => randomEvents (i + 1))
 
 def healthText : String := Id.run do
   let mut out := ["# hit health damage => left died; heal health amount full => value"]
-  for a in byteEdges do
-    for b in byteEdges do
+  for a in hpEdges do
+    for b in hpEdges do
       out := out ++ [healthLine 0 a b 0]
-  for a in byteEdges do
-    for b in byteEdges do
-      out := out ++ [healthLine 1 a b 16, healthLine 1 a b 6, healthLine 1 a b 255]
+  for a in hpEdges do
+    for b in hpEdges do
+      out := out ++ [healthLine 1 a b 160, healthLine 1 a b 60, healthLine 1 a b 65535]
   let mut s := 7
   for _ in [0:300] do
     s := lcg s
-    let a := high s % 256
+    let a := high s % 65536
     s := lcg s
-    let b := (if high s % 2 = 0 then high s / 2 % 8 else high s / 2 % 256)
+    let b := (if high s % 2 = 0 then high s / 2 % 80 else high s / 2 % 65536)
     s := lcg s
-    let c := high s % 256
+    let c := high s % 65536
     out := out ++ [healthLine 0 a b 0, healthLine 1 a b c]
-  for full in [6, 8, 10, 12, 14, 16] do
-    for a in List.range 17 do
-      for b in List.range 17 do
+  for full in [60, 80, 100, 120, 140, 160] do
+    for a in fullEdges do
+      for b in fullEdges do
         out := out ++ [healthLine 0 a b 0, healthLine 1 a b full]
   for m in [0, 24, 25, 99, 100, 112, 125, 150, 175, 199, 200, 255] do
     out := out ++ [s!"bar {m} => {Health.barMiddles m}"]

@@ -22,7 +22,7 @@ pub const total = hoist_ticks + shake_ticks + fly_ticks;
 pub const throw_px = 64;
 pub const tong_z = 12;
 pub const fly_z = 14;
-pub const harm = 2;
+pub const harm = 20;
 pub const land_cool = 30;
 pub const most_step = 4;
 

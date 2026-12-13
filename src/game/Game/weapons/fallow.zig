@@ -52,7 +52,7 @@ fn cut_once(g: *Game) void {
 test "fallow: a landed cut poisons up to its level: level 1 one stack, level 2 two" {
     var g = Game.init_plain();
     g.player.weapon = .fallow;
-    g.mobs.hp[0] = 200;
+    g.mobs.hp[0] = 2000;
     cut_once(&g);
     try t.expectEqual(1, poisoned(&g));
     cut_once(&g);
@@ -80,12 +80,12 @@ test "fallow: the heavy dashes the player through a mob, cutting it once" {
     var g = Game.init_plain();
     _ = test_util.mob_target(&g, 24);
     g.player.weapon = .fallow;
-    g.mobs.hp[0] = 200;
+    g.mobs.hp[0] = 2000;
     const x = g.player.pos[0];
     g.step(test_util.press(.heavy));
     for (0..80) |_| g.step(.empty);
     try t.expectApproxEqAbs(x + fallow.dash_px, g.player.pos[0], 1);
-    try t.expectEqual(200 - combat.spec(.fallow, .heavy).damage, g.mobs.hp[0]);
+    try t.expectEqual(2000 - combat.spec(.fallow, .heavy).damage, g.mobs.hp[0]);
     try t.expectEqual(1, poisoned(&g));
 }
 
@@ -94,7 +94,7 @@ test "fallow: at level 3 one heavy press dashes there and straight back, cutting
     _ = test_util.mob_target(&g, 24);
     g.player.weapon = .fallow;
     g.skilltree.set_blade_level(.fallow, 3);
-    g.mobs.hp[0] = 200;
+    g.mobs.hp[0] = 2000;
     const x = g.player.pos[0];
     g.step(test_util.press(.heavy));
     var went: f32 = 0;

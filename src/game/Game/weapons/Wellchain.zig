@@ -165,7 +165,7 @@ fn fly(game: *Game) void {
 }
 
 // every other awake mob the catch's body meets takes a mob blow, once a swing
-fn strike_near(game: *Game, i: u8, harm: u8) void {
+fn strike_near(game: *Game, i: u8, harm: u16) void {
     const r = &game.mobs;
     const body = r.body_of(i);
     for (0..r.n) |j| {
@@ -535,7 +535,7 @@ test "wellchain: the hook the game holds flies out along the line, then rides th
 
 test "wellchain: its own sounds: the lash and its clank, the hook taking hold, the slam landing" {
     var g = wellchain_game(.grazer, 30);
-    g.mobs.hp[0] = 100;
+    g.mobs.hp[0] = 1000;
     g.step(test_util.press(.attack));
     try t.expect(g.sounds.contains(.wellchain_lash));
     var heard = false;
@@ -588,7 +588,7 @@ fn second_mob_above(g: *Game) void {
     r.kind[1] = .crab;
     r.state[1] = .recover;
     r.timer[1] = 60_000;
-    r.hp[1] = 200;
+    r.hp[1] = 2000;
     const feet = g.player.feet_middle();
     const m = r.middle(1);
     r.pos[1] = .{ r.pos[1][0] + feet[0] - m[0], r.pos[1][1] + feet[1] - swing_px - m[1] };
@@ -596,7 +596,7 @@ fn second_mob_above(g: *Game) void {
 
 test "wrecking ball: the round swings the reeled catch into a mob, then flings it" {
     var g = wellchain_game(.grazer, 44);
-    g.mobs.hp[0] = 200;
+    g.mobs.hp[0] = 2000;
     g.skilltree.set_blade_level(.wellchain, 3);
     try reel_then_round(&g);
     second_mob_above(&g);
@@ -624,7 +624,7 @@ test "wrecking ball: the round swings the reeled catch into a mob, then flings i
 
 test "wrecking ball: without the perk the round leaves the catch where the reel put it" {
     var g = wellchain_game(.grazer, 44);
-    g.mobs.hp[0] = 200;
+    g.mobs.hp[0] = 2000;
     try reel_then_round(&g);
     const at = g.mobs.middle(0);
     run(&g, 20);
@@ -634,7 +634,7 @@ test "wrecking ball: without the perk the round leaves the catch where the reel 
 
 test "wellchain: a heavy pressed as the hook bites swings the round after the reel" {
     var g = wellchain_game(.grazer, 44);
-    g.mobs.hp[0] = 200;
+    g.mobs.hp[0] = 2000;
     hold_heavy(&g);
     for (0..60) |_| if (g.player.move != .reel) g.step(.empty);
     g.step(test_util.press(.heavy));

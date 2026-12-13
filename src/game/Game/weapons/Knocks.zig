@@ -10,6 +10,7 @@ const mob_turn = @import("../fight/mob_turn.zig");
 const Boulderhead = @import("Boulderhead.zig");
 const engine = @import("engine");
 const mob_types = @import("../../entities/mobs/types.zig");
+const player_health = @import("../../player/health.zig");
 const game_sound = @import("../sound.zig");
 
 const Knocks = @This();
@@ -19,7 +20,7 @@ const slam_speed = 1.0;
 
 // the mobs in flight and the hp the slam each one meets takes
 flying: Mobs.Set = .empty,
-harm: [mob_types.max]u8 = @splat(0),
+harm: [mob_types.max]u16 = @splat(0),
 
 /// mob i struck from `from` by the player's move `s`: its knock hurls it straight away from
 /// the blow, or along Boulderhead's pendulum swing
@@ -30,15 +31,15 @@ pub fn struck(game: *Game, i: usize, s: combat.Spec, from: @Vector(2, f32)) void
 
 /// mob i thrown along the unit `way` at `speed` px a tick; what it meets in flight takes
 /// `harm`
-pub fn hurl(game: *Game, i: usize, way: @Vector(2, f32), speed: f32, harm: u8) void {
+pub fn hurl(game: *Game, i: usize, way: @Vector(2, f32), speed: f32, harm: u16) void {
     if (!game.mobs.hurl(i, .{ way[0] * speed, way[1] * speed })) return;
     game.knocks.flying.set(i);
     game.knocks.harm[i] = harm;
 }
 
-// a slam takes half the blow's own hp, at least one
-pub fn slam_harm(damage: u8) u8 {
-    return @max(1, (damage + 1) / 2);
+// a slam takes half the blow's own hp, at least a half heart
+pub fn slam_harm(damage: u16) u16 {
+    return @max(player_health.half_heart, (damage + 1) / 2);
 }
 
 /// before the mobs move: one flying into another mob this tick slams both, one flying
@@ -112,11 +113,11 @@ fn into_wall(game: *const Game, i: usize) ?@Vector(2, f32) {
 const t = std.testing;
 const test_util = @import("../test_util.zig");
 
-// mob 0 `dx` px right of the player on open ground, at 200 hp
+// mob 0 `dx` px right of the player on open ground, at 2000 hp
 fn mob_ahead(g: *Game, dx: f32) void {
     g.solid = @splat(false);
     _ = test_util.mob_target(g, dx);
-    g.mobs.hp[0] = 200;
+    g.mobs.hp[0] = 2000;
 }
 
 test "knocks: a mob thrown into another: both take the slam, at speed only" {
@@ -127,10 +128,10 @@ test "knocks: a mob thrown into another: both take the slam, at speed only" {
         g.mobs.kind[1] = g.mobs.kind[0];
         g.mobs.pos[1] = .{ g.mobs.pos[0][0], g.mobs.pos[0][1] - 20 };
         test_util.still(&g, 1);
-        g.mobs.hp[1] = 200;
-        hurl(&g, 0, .{ 0, -1 }, speed, 7);
+        g.mobs.hp[1] = 2000;
+        hurl(&g, 0, .{ 0, -1 }, speed, 70);
         for (0..20) |_| g.step(.empty);
-        const want: u8 = if (slams) 200 - 7 else 200;
+        const want: u16 = if (slams) 2000 - 70 else 2000;
         try t.expectEqual(want, g.mobs.hp[0]);
         try t.expectEqual(want, g.mobs.hp[1]);
     }
@@ -143,6 +144,6 @@ test "knocks: a plain stagger push into a wall never slams" {
     test_util.wall_by(&g, .{ 1, 0 }, 1);
     g.step(test_util.press(.attack));
     for (0..40) |_| g.step(.empty);
-    try t.expectEqual(200 - combat.spec(.hedgecutter, .light1).damage, g.mobs.hp[0]);
+    try t.expectEqual(2000 - combat.spec(.hedgecutter, .light1).damage, g.mobs.hp[0]);
     try t.expectEqual(0, g.knocks.flying.count());
 }

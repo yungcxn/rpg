@@ -31,7 +31,7 @@ home: Homesick = .{},
 rewind: Rewind = .{},
 // the body as drawn the tick before, where a roll's image may take its pose from
 stood: ?engine.layout.Sprite = null,
-health_was: u8 = 0,
+health_was: u16 = 0,
 down_left: std.EnumArray(cards.Id, u16) = .initFill(0),
 
 // what happened to the player this tick, as the worn cards read it
@@ -141,7 +141,7 @@ pub fn rewinding(game: *Game) bool {
     if (r.landed()) {
         p.set_mode(.idle);
         const full = game.skilltree.max_health;
-        const back = Homesick.returns_half_hearts;
+        const back = Homesick.returns_hp;
         game.vitals.health = player_health.heal(game.vitals.health, back, full);
         game.vitals.stamina = 0;
         particles.burst_off(game, .dust, p.feet_middle(), p.feet_middle()[1], snap_dust, 0.6);

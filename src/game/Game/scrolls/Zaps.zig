@@ -13,7 +13,7 @@ const Zaps = @This();
 
 pub const max = 8;
 pub const ticks = 8;
-const charge_hp = 1;
+const charge_hp = 10;
 const sparks = 6;
 
 pub const Arc = struct {
@@ -86,7 +86,7 @@ fn two_mobs(gap: f32) Game {
     g.mobs.pos[1][0] += m0[0] + gap - m1[0];
     g.mobs.pos[1][1] += m0[1] - m1[1];
     for (0..2) |i| {
-        g.mobs.hp[i] = 100;
+        g.mobs.hp[i] = 1000;
         test_util.still(&g, i);
     }
     return g;
@@ -97,14 +97,14 @@ test "zaps: one charge stack zaps the mob 30 px off once a second, never itself,
     g.statuses.add(Status.Carrier.mob(0), .charge, 6000, 3);
     g.sounds = .empty;
     step(&g);
-    try t.expectEqual(@as(u8, 100 - charge_hp), g.mobs.hp[1]);
-    try t.expectEqual(@as(u8, 100), g.mobs.hp[0]);
+    try t.expectEqual(@as(u16, 1000 - charge_hp), g.mobs.hp[1]);
+    try t.expectEqual(@as(u16, 1000), g.mobs.hp[0]);
     try t.expect(g.sounds.contains(.charge_zap));
     var live: usize = 0;
     for (g.zaps.arcs.items) |a| live += @intFromBool(a.live());
     try t.expectEqual(1, live);
     for (0..60) |_| step(&g);
-    try t.expectEqual(@as(u8, 100 - 2 * charge_hp), g.mobs.hp[1]);
+    try t.expectEqual(@as(u16, 1000 - 2 * charge_hp), g.mobs.hp[1]);
 }
 
 test "zaps: the reach grows with the stacks, 40 px needs two; nobody near, no zap" {
@@ -112,10 +112,10 @@ test "zaps: the reach grows with the stacks, 40 px needs two; nobody near, no za
     const c = Status.Carrier.mob(0);
     g.statuses.add(c, .charge, 6000, 3);
     for (0..60) |_| step(&g);
-    try t.expectEqual(@as(u8, 100), g.mobs.hp[1]);
+    try t.expectEqual(@as(u16, 1000), g.mobs.hp[1]);
     g.statuses.add(c, .charge, 6000, 3);
     for (0..60) |_| step(&g);
-    try t.expectEqual(@as(u8, 100 - 2 * charge_hp), g.mobs.hp[1]);
+    try t.expectEqual(@as(u16, 1000 - 2 * charge_hp), g.mobs.hp[1]);
 }
 
 test "zaps: three stacks zap three times a second; a zap can fell its target" {
@@ -123,7 +123,7 @@ test "zaps: three stacks zap three times a second; a zap can fell its target" {
     const c = Status.Carrier.mob(0);
     for (0..3) |_| g.statuses.add(c, .charge, 6000, 3);
     for (0..60) |_| step(&g);
-    try t.expectEqual(@as(u8, 100 - 3 * charge_hp), g.mobs.hp[1]);
+    try t.expectEqual(@as(u16, 1000 - 3 * charge_hp), g.mobs.hp[1]);
     g.mobs.hp[1] = charge_hp;
     g.sounds = .empty;
     for (0..20) |_| step(&g);

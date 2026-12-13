@@ -1,7 +1,8 @@
 import Proofs.Pieces
 
-/-! the player's health in half hearts (src/game/player/health.zig): a hit takes away saturating,
-a death is a hit that leaves nothing and the respawn refills to full, healing stops at full. -/
+/-! the player's health in hp (src/game/player/health.zig, a heart 20): a hit takes away
+saturating, a death is a hit that leaves nothing and the respawn refills to full, healing stops at
+full. -/
 
 namespace Health
 
@@ -24,7 +25,7 @@ theorem hit_saturates (h d : Nat) (hd : h ≤ d) : (hit h d).1 = 0 := by simp [h
 
 theorem died_iff (h d : Nat) : (hit h d).2 = true ↔ h ≤ d := by simp [hit]; omega
 
-/-- a hit on a living player leaves one or more half hearts, never above full: never at
+/-- a hit on a living player leaves one or more hp, never above full: never at
 zero, so the death fires once per drop to zero -/
 theorem after_pos (full h d : Nat) (hf : 0 < full) : 0 < after full h d := by
   unfold after hit; simp only []; split <;> simp_all <;> omega
@@ -72,12 +73,12 @@ inductive Ev where
   | heal (amount : Nat)
   | piece
 
-/-- a heart piece: the skill tree adds (Pieces.add, step 2, cap 16) and a risen max refills -/
+/-- a heart piece: the skill tree adds (Pieces.add, step 20, cap 160) and a risen max refills -/
 def step (per cap : Nat) (g : G) : Ev → G
   | .hurt d => { g with health := after g.full g.health d }
   | .heal a => { g with health := heal g.health a g.full }
   | .piece =>
-    let t := Pieces.add per 2 cap ⟨g.full, g.pieces⟩
+    let t := Pieces.add per 20 cap ⟨g.full, g.pieces⟩
     { full := t.value, pieces := t.pieces,
       health := if g.full < t.value then t.value else g.health }
 

@@ -51,17 +51,17 @@ test "a chip keeps a wind up going, a broken bar staggers it open; four hits put
     var r = Mobs.init(&.{.{ 200, 200 }}, &.{.grazer});
     r.state[0] = .windup;
     r.timer[0] = 9;
-    try t.expectEqual(types.Hit.chip, r.hit(0, .{ 180, 208 }, 1, 1));
+    try t.expectEqual(types.Hit.chip, r.hit(0, .{ 180, 208 }, 10, 1));
     try t.expect(r.state[0] == .windup and r.timer[0] == 9);
     try t.expectEqual(@as(u8, grazer.poise - 1), r.poise[0]);
-    try t.expectEqual(types.Hit.broke, r.hit(0, .{ 180, 208 }, 1, 1));
+    try t.expectEqual(types.Hit.broke, r.hit(0, .{ 180, 208 }, 10, 1));
     try t.expect(r.open(0) and r.timer[0] == Mobs.open_ticks and r.aim[0][0] > 0);
     try t.expect(r.poise[0] == grazer.poise and r.poise_rest[0] == 0);
-    try t.expectEqual(types.Hit.chip, r.hit(0, .{ 180, 208 }, 1, 1));
+    try t.expectEqual(types.Hit.chip, r.hit(0, .{ 180, 208 }, 10, 1));
     try t.expectEqual(types.State.stagger, r.state[0]);
-    try t.expectEqual(types.Hit.down, r.hit(0, .{ 180, 208 }, 1, 1));
+    try t.expectEqual(types.Hit.down, r.hit(0, .{ 180, 208 }, 10, 1));
     try t.expect(!r.alive(0));
-    try t.expectEqual(types.Hit.none, r.hit(0, .{ 180, 208 }, 1, 1));
+    try t.expectEqual(types.Hit.none, r.hit(0, .{ 180, 208 }, 10, 1));
 }
 
 test "a chipped bar is whole again after a quiet while; a hit wakes a patrolling mob" {
@@ -74,7 +74,7 @@ test "a chipped bar is whole again after a quiet while; a hit wakes a patrolling
     try t.expectEqual(@as(u8, grazer.poise - 1), r.poise[0]);
     _ = r.update(0, away, grazer.rest, &open_field);
     try t.expect(r.poise[0] == grazer.poise and r.poise_rest[0] == 0);
-    try t.expectEqual(types.Hit.broke, r.hit(0, .{ 180, 208 }, 2, 4));
+    try t.expectEqual(types.Hit.broke, r.hit(0, .{ 180, 208 }, 20, 4));
     try t.expect(r.open(0));
 }
 
@@ -198,18 +198,18 @@ test "a crab's chain: the second hit tucks it, front lights clink off, a heavy g
     const t = std.testing;
     var r = lone_crab();
     r.state[0] = .chase;
-    try t.expectEqual(types.Hit.chip, r.hit(0, crab_front, 1, 1));
+    try t.expectEqual(types.Hit.chip, r.hit(0, crab_front, 10, 1));
     try t.expect(r.state[0] == .chase and r.poise[0] == 5);
-    try t.expectEqual(types.Hit.chip, r.hit(0, crab_back, 1, 1));
+    try t.expectEqual(types.Hit.chip, r.hit(0, crab_back, 10, 1));
     try t.expect(r.state[0] == .guard and r.timer[0] == crab.guard.?.ticks and r.poise[0] == 3);
     try t.expectEqual(@Vector(2, f32){ -1, 0 }, r.face[0]);
     const hp = r.hp[0];
-    try t.expectEqual(types.Hit.clink, r.hit(0, crab_back, 1, 1));
-    try t.expectEqual(types.Hit.clink, r.hit(0, crab_back, 3, 3));
+    try t.expectEqual(types.Hit.clink, r.hit(0, crab_back, 10, 1));
+    try t.expectEqual(types.Hit.clink, r.hit(0, crab_back, 30, 3));
     try t.expect(r.hp[0] == hp and r.poise[0] == 3 and r.state[0] == .guard);
-    try t.expectEqual(types.Hit.chip, r.hit(0, crab_front, 1, 1));
-    try t.expect(r.state[0] == .guard and r.poise[0] == 1 and r.hp[0] == hp - 1);
-    try t.expectEqual(types.Hit.broke, r.hit(0, crab_back, 2, 4));
+    try t.expectEqual(types.Hit.chip, r.hit(0, crab_front, 10, 1));
+    try t.expect(r.state[0] == .guard and r.poise[0] == 1 and r.hp[0] == hp - 10);
+    try t.expectEqual(types.Hit.broke, r.hit(0, crab_back, 20, 4));
     try t.expectEqual(types.State.flipped, r.state[0]);
 }
 
@@ -217,23 +217,23 @@ test "a tucked crab waits out its guard, then its shell spins, never parried" {
     const t = std.testing;
     var r = lone_crab();
     r.state[0] = .chase;
-    _ = r.hit(0, crab_front, 1, 1);
-    _ = r.hit(0, crab_front, 1, 1);
+    _ = r.hit(0, crab_front, 10, 1);
+    _ = r.hit(0, crab_front, 10, 1);
     try t.expectEqual(@as(u32, crab.guard.?.ticks), ticks_in(&r, .guard, crab_front));
     try t.expect(r.state[0] == .windup and !r.strike(0).parry);
     var s = lone_crab();
-    _ = s.hit(0, crab_front, 1, 1);
+    _ = s.hit(0, crab_front, 10, 1);
     s.state[0] = .windup;
     s.timer[0] = 9;
-    try t.expectEqual(types.Hit.chip, s.hit(0, crab_front, 1, 1));
+    try t.expectEqual(types.Hit.chip, s.hit(0, crab_front, 10, 1));
     try t.expect(s.state[0] == .windup and s.timer[0] == 9);
 }
 
 test "a crab's bar: whole from the front, cut by its back from behind; broken it lies flipped" {
     const t = std.testing;
     var r = lone_crab();
-    try t.expectEqual(types.Hit.chip, r.hit(0, crab_front, 2, 4));
-    try t.expectEqual(types.Hit.broke, r.hit(0, crab_front, 2, 4));
+    try t.expectEqual(types.Hit.chip, r.hit(0, crab_front, 20, 4));
+    try t.expectEqual(types.Hit.broke, r.hit(0, crab_front, 20, 4));
     try t.expect(r.state[0] == .flipped and r.open(0) and r.timer[0] == crab.flip);
     try t.expect(r.poise[0] == crab.poise and r.poise_rest[0] == 0);
     try t.expectEqual(@as(u32, crab.flip), ticks_in(&r, .flipped, crab_front));
@@ -241,12 +241,12 @@ test "a crab's bar: whole from the front, cut by its back from behind; broken it
     var s = lone_crab();
     s.state[0] = .windup;
     s.timer[0] = 20;
-    try t.expectEqual(types.Hit.chip, s.hit(0, crab_back, 1, 1));
-    try t.expectEqual(types.Hit.chip, s.hit(0, crab_back, 1, 1));
+    try t.expectEqual(types.Hit.chip, s.hit(0, crab_back, 10, 1));
+    try t.expectEqual(types.Hit.chip, s.hit(0, crab_back, 10, 1));
     try t.expect(s.state[0] == .windup and s.poise[0] == 2);
-    try t.expectEqual(types.Hit.broke, s.hit(0, crab_back, 1, 1));
+    try t.expectEqual(types.Hit.broke, s.hit(0, crab_back, 10, 1));
     try t.expectEqual(types.State.flipped, s.state[0]);
-    try t.expectEqual(types.Hit.chip, s.hit(0, crab_front, 1, 0));
+    try t.expectEqual(types.Hit.chip, s.hit(0, crab_front, 10, 0));
     try t.expectEqual(types.State.stagger, s.state[0]);
 }
 
@@ -360,7 +360,7 @@ test "a member hit wakes its collie; a downed collie's herd scatters, then each 
     const t = std.testing;
     var r = with_herd();
     const m = r.middle(1);
-    try t.expectEqual(types.Hit.chip, r.hit(1, .{ m[0] + 20, m[1] }, 1, 1));
+    try t.expectEqual(types.Hit.chip, r.hit(1, .{ m[0] + 20, m[1] }, 10, 1));
     try t.expectEqual(types.State.alert, r.state[0]);
     try t.expectEqual(@as(u8, Herd.call_ticks + 1), r.herd.call_of(1));
     try t.expectEqual(types.Hit.down, r.hit(0, .{ 180, 210 }, collie.hp, 0));
@@ -397,7 +397,7 @@ test "a sleeping collie stays home and whole while a member in the band wanders"
     }
     try t.expect(moved);
     const m = r.middle(1);
-    if (!r.asleep(1)) try t.expectEqual(types.Hit.chip, r.hit(1, .{ m[0] + 20, m[1] }, 1, 1));
+    if (!r.asleep(1)) try t.expectEqual(types.Hit.chip, r.hit(1, .{ m[0] + 20, m[1] }, 10, 1));
     _ = r.update(0, player, 120, &open_field);
     try t.expectEqual(types.State.patrol, r.state[0]);
     try t.expectEqual(herd_homes[0], r.pos[0]);
@@ -494,14 +494,14 @@ test "up close a braced banger pivots and kicks, then braces again where it stoo
 test "a banger's bar: braced a light chips one, venting it takes more; broken it lies toppled" {
     const t = std.testing;
     var r = lone_banger();
-    try t.expectEqual(types.Hit.chip, r.hit(0, banger_front, 1, 1));
+    try t.expectEqual(types.Hit.chip, r.hit(0, banger_front, 10, 1));
     try t.expect(r.state[0] == .brace and r.poise[0] == banger.poise - 1);
     var s = lone_banger();
     s.state[0] = .vent;
     s.timer[0] = 30;
-    try t.expectEqual(types.Hit.chip, s.hit(0, banger_front, 1, 1));
+    try t.expectEqual(types.Hit.chip, s.hit(0, banger_front, 10, 1));
     try t.expect(s.state[0] == .vent and s.poise[0] == 4);
-    try t.expectEqual(types.Hit.broke, s.hit(0, banger_front, 1, 1));
+    try t.expectEqual(types.Hit.broke, s.hit(0, banger_front, 10, 1));
     try t.expect(s.state[0] == .flipped and s.timer[0] == banger.flip);
 }
 

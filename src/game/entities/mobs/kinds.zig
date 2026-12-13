@@ -17,7 +17,7 @@ pub const Attack = struct {
     again: u16 = 0,
     recover: u16,
     speed: f32,
-    harm: u8,
+    harm: u16,
     claw: f32 = 0,
     parry: bool = true,
     curve: f32 = 0,
@@ -37,12 +37,12 @@ pub const Blast = struct {
     turn: u16,
     cone: f32,
     depth: f32,
-    harm: u8,
+    harm: u16,
     soft: u8,
     hush_px: f32,
     hush_ticks: u16,
     ring: f32,
-    ring_harm: u8,
+    ring_harm: u16,
 };
 
 pub const Beam = struct {
@@ -62,7 +62,7 @@ pub const Beam = struct {
     active: u16,
     cool: u16,
     length: f32,
-    harm: u8,
+    harm: u16,
     soft: u8,
     plan: u8,
     lead: f32,
@@ -82,9 +82,9 @@ pub const Freewheel = struct {
     speed: f32,
     ticks: u16,
     side: f32,
-    slam_harm: u8,
+    slam_harm: u16,
     slam_poise: u8,
-    hit_harm: u8,
+    hit_harm: u16,
     stun: u16,
 };
 
@@ -92,8 +92,8 @@ pub const Shed = struct {
     speed: f32,
     reach: f32,
     ticks: u16,
-    stray_harm: u8,
-    self_harm: u8,
+    stray_harm: u16,
+    self_harm: u16,
     recover: u16,
 };
 
@@ -119,7 +119,7 @@ pub const CrabMove = enum(u8) { clamp, jab, spin };
 pub const CollieMove = enum(u8) { nip, drive };
 
 pub const KindRow = struct {
-    hp: u8,
+    hp: u16,
     poise: u8,
     rest: u8,
     back: u8 = 1,
@@ -162,7 +162,7 @@ pub const KindRow = struct {
 pub const grazer: KindRow = .{
     .shies_light = true,
     .sound_falls_off = false,
-    .hp = 4,
+    .hp = 40,
     .poise = 2,
     .rest = 90,
     .senses = .{ .spot = 72, .give_up = 150 },
@@ -175,7 +175,7 @@ pub const grazer: KindRow = .{
         .active = 10,
         .recover = 34,
         .speed = 2.6,
-        .harm = 2,
+        .harm = 20,
     }},
 };
 
@@ -188,7 +188,7 @@ const crab_clamp: Attack = .{
     .again = 6,
     .recover = 30,
     .speed = 0.5,
-    .harm = 2,
+    .harm = 20,
     .claw = 10,
 };
 
@@ -199,7 +199,7 @@ const crab_jab: Attack = .{
     .active = 6,
     .recover = 24,
     .speed = 1,
-    .harm = 2,
+    .harm = 20,
     .claw = 14,
 };
 
@@ -210,7 +210,7 @@ const crab_spin: Attack = .{
     .active = 16,
     .recover = 24,
     .speed = 1.5,
-    .harm = 2,
+    .harm = 20,
     .claw = 4,
     .parry = false,
 };
@@ -222,7 +222,7 @@ const collie_nip: Attack = .{
     .active = 6,
     .recover = 20,
     .speed = 4,
-    .harm = 1,
+    .harm = 10,
     .claw = 4,
 };
 
@@ -233,7 +233,7 @@ const collie_drive: Attack = .{
     .active = 20,
     .recover = 30,
     .speed = 2.6,
-    .harm = 2,
+    .harm = 20,
     .claw = 4,
     .parry = false,
     .curve = 0.7,
@@ -255,7 +255,7 @@ pub const table = std.enums.EnumArray(types.Kind, KindRow).init(.{
             .charge = .weak,
         }),
         .heft = .big,
-        .hp = 10,
+        .hp = 100,
         .poise = 6,
         .back = 2,
         .size = 32,
@@ -269,9 +269,9 @@ pub const table = std.enums.EnumArray(types.Kind, KindRow).init(.{
             .speed = 2,
             .ticks = 120,
             .side = 0.7,
-            .slam_harm = 2,
+            .slam_harm = 20,
             .slam_poise = 2,
-            .hit_harm = 3,
+            .hit_harm = 30,
             .stun = 30,
         },
     }),
@@ -279,7 +279,7 @@ pub const table = std.enums.EnumArray(types.Kind, KindRow).init(.{
         // a lean runner: its lines run hot and carry the sap fast
         .resist = status.resist(.{ .poison = .weak }),
         .sound_falls_off = true,
-        .hp = 6,
+        .hp = 60,
         .poise = 3,
         .senses = .{ .spot = 88, .give_up = 160, .nose = true },
         .size = 32,
@@ -294,8 +294,8 @@ pub const table = std.enums.EnumArray(types.Kind, KindRow).init(.{
             .speed = 1.9,
             .reach = 18,
             .ticks = 240,
-            .stray_harm = 1,
-            .self_harm = 1,
+            .stray_harm = 10,
+            .self_harm = 10,
             .recover = 30,
         },
     }),
@@ -305,7 +305,7 @@ pub const table = std.enums.EnumArray(types.Kind, KindRow).init(.{
         .heft = .big,
         .shies_light = false,
         .sound_falls_off = true,
-        .hp = 10,
+        .hp = 100,
         .poise = 8,
         .size = 32,
         .body = .{ 10, 8, 12, 20 },
@@ -322,7 +322,7 @@ pub const table = std.enums.EnumArray(types.Kind, KindRow).init(.{
         .heft = .big,
         .shies_light = false,
         .sound_falls_off = true,
-        .hp = 8,
+        .hp = 80,
         .poise = 5,
         .back = 2,
         .senses = .{ .spot = 128, .give_up = 224 },
@@ -348,7 +348,7 @@ pub const table = std.enums.EnumArray(types.Kind, KindRow).init(.{
         }),
         .shies_light = false,
         .sound_falls_off = true,
-        .hp = 6,
+        .hp = 60,
         .poise = 3,
         .senses = .{ .spot = 96, .give_up = 160 },
         .size = 32,
@@ -362,7 +362,7 @@ pub const table = std.enums.EnumArray(types.Kind, KindRow).init(.{
         .heft = .big,
         .shies_light = false,
         .sound_falls_off = true,
-        .hp = 9,
+        .hp = 90,
         .poise = 4,
         .back = 2,
         .senses = .{ .spot = 80, .give_up = 160 },
@@ -391,7 +391,7 @@ const kite_sweep: Attack = .{
     .active = 10,
     .recover = 24,
     .speed = 0.1,
-    .harm = 2,
+    .harm = 20,
 };
 
 const pigeon_post: Attack = .{
@@ -401,7 +401,7 @@ const pigeon_post: Attack = .{
     .active = 8,
     .recover = 30,
     .speed = 0.5,
-    .harm = 2,
+    .harm = 20,
     // body 11 + lunge 4 fall 12 short of a player's feet at reach; 6 spare (test_pigeonhole)
     .claw = 18,
     .parry = false,
@@ -414,7 +414,7 @@ const tripod_kick: Attack = .{
     .active = 5,
     .recover = 24,
     .speed = 0.6,
-    .harm = 1,
+    .harm = 10,
     .claw = 10,
 };
 
@@ -435,7 +435,7 @@ const tripod_beam: Beam = .{
     .active = 6,
     .cool = 90,
     .length = 160,
-    .harm = 3,
+    .harm = 30,
     .soft = 2,
     .plan = 12,
     .lead = 30,
@@ -450,7 +450,7 @@ const banger_shove: Attack = .{
     .active = 5,
     .recover = 22,
     .speed = 0.5,
-    .harm = 1,
+    .harm = 10,
     .claw = 6,
 };
 
@@ -463,12 +463,12 @@ const banger_blast: Blast = .{
     .turn = 20,
     .cone = 90,
     .depth = 72,
-    .harm = 2,
+    .harm = 20,
     .soft = 4,
     .hush_px = 160,
     .hush_ticks = 1200,
     .ring = 48,
-    .ring_harm = 1,
+    .ring_harm = 10,
 };
 
 pub fn kind_row(comptime deltas: anytype) KindRow {

@@ -61,7 +61,7 @@ pub const Strike = struct {
     charge: f32 = 0,
     // the charged strike's: the bigger jolt, hold, charge and echoes
     big: bool = false,
-    damage: u8 = 0,
+    damage: u16 = 0,
     poise: u8 = 0,
 
     pub fn live(s: Strike) bool {
@@ -139,7 +139,7 @@ fn in_cone(from: @Vector(2, f32), way: @Vector(2, f32), to: @Vector(2, f32), rea
 
 /// from mob `from` it jumps `jumps` times, each to the nearest charged mob in reach not yet
 /// struck by it: an arc, the fork's damage, another charge stack
-pub fn jump(game: *Game, from: usize, jumps: u2, damage: u8) void {
+pub fn jump(game: *Game, from: usize, jumps: u2, damage: u16) void {
     const r = &game.mobs;
     var struck: Mobs.Set = .empty;
     struck.set(from);
@@ -330,7 +330,7 @@ fn scroll_with(dx: f32, gap: f32) Game {
         const x = f[0] + dx + @as(f32, @floatFromInt(i)) * gap;
         g.mobs.pos[i][0] += x - m[0];
         g.mobs.pos[i][1] += f[1] - m[1];
-        g.mobs.hp[i] = 100;
+        g.mobs.hp[i] = 1000;
         test_util.still(&g, i);
     }
     g.player.weapon = .thunder;
@@ -346,14 +346,14 @@ test "thunder: a fork leaps at once to the mob ahead, charges it, jumps on to a 
     var g = scroll_with(40, 40);
     charge(&g, 1, 1);
     fork(&g, 1);
-    try t.expect(g.mobs.hp[0] < 100 and charge_of_mob(&g, 0) >= 1);
-    try t.expect(g.mobs.hp[1] < 100);
+    try t.expect(g.mobs.hp[0] < 1000 and charge_of_mob(&g, 0) >= 1);
+    try t.expect(g.mobs.hp[1] < 1000);
     var lone = scroll_with(40, 40);
     fork(&lone, 1);
-    try t.expectEqual(@as(u8, 100), lone.mobs.hp[1]);
+    try t.expectEqual(@as(u16, 1000), lone.mobs.hp[1]);
     var behind = scroll_with(-40, 0);
     fork(&behind, 1);
-    try t.expectEqual(@as(u8, 100), behind.mobs.hp[0]);
+    try t.expectEqual(@as(u16, 1000), behind.mobs.hp[0]);
 }
 
 test "thunder: a fork with only the dummy ahead strikes it" {
@@ -373,16 +373,16 @@ test "thunder: the charge pushes the mark out and widens it; the strike lands af
     g.thunder.held = 1;
     call(&g, true);
     for (0..delay - 1) |_| step(&g, null);
-    try t.expectEqual(@as(u8, 100), g.mobs.hp[0]);
+    try t.expectEqual(@as(u16, 1000), g.mobs.hp[0]);
     g.sounds = .empty;
     step(&g, null);
-    try t.expect(g.mobs.hp[0] < 100 and g.sounds.contains(.lightning_strike));
+    try t.expect(g.mobs.hp[0] < 1000 and g.sounds.contains(.lightning_strike));
     try t.expectEqual(2, charge_of_mob(&g, 0));
     var tap = scroll_with(reach_most, 0);
     tap.thunder.held = 0;
     call(&tap, false);
     for (0..delay) |_| step(&tap, null);
-    try t.expectEqual(@as(u8, 100), tap.mobs.hp[0]);
+    try t.expectEqual(@as(u16, 1000), tap.mobs.hp[0]);
 }
 
 test "thunder: the held heavy's charge is full, ready and charged on the one tick, charge_full" {
@@ -402,7 +402,7 @@ test "thunder: the held heavy's charge is full, ready and charged on the one tic
         g.step(.empty);
         called = called or g.sounds.contains(.strike_call);
     }
-    try t.expect(called and g.mobs.hp[0] < 100);
+    try t.expect(called and g.mobs.hp[0] < 1000);
     try t.expectEqual(2, charge_of_mob(&g, 0));
 }
 

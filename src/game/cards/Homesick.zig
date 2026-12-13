@@ -6,7 +6,7 @@ const Homesick = @This();
 
 pub const window_ticks = 20;
 pub const back_ticks = 60;
-pub const returns_half_hearts = 1;
+pub const returns_hp = 10;
 
 // ticks since the last hit, held at `window_ticks` once the window is shut
 since_hit: u8 = window_ticks,

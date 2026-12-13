@@ -51,6 +51,7 @@ const Hedge = @import("../weapons/Hedge.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const game_sound = @import("../sound.zig");
 const test_util = @import("../test_util.zig");
+const player_health = @import("../../player/health.zig");
 const down_stop = 3;
 pub const max_stop = 9;
 const Feel = struct { stop: u8, shake: u8, flash: bool };
@@ -104,8 +105,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
     const w = self.player.fighter();
     const box = further(blade, self.player.dir, self.edge.reach(w));
     const had = self.swing.landed or self.swing.mobs.count() != 0;
-    const gain = self.edge.bonus(w) + self.blade_gain(w);
-    const honed = s.damage + gain;
+    const honed = combat.leveled(s.damage, self.blade_gain(w)) + self.edge.bonus(w);
     if (!self.swing.kicked) {
         self.swing.kicked = true;
         particles.graze(self, box);
@@ -163,7 +163,7 @@ pub fn strike(self: *Game, blade: [4]f32) void {
     }
 }
 
-pub fn hit_dummy(self: *Game, side: i8, damage: u8, weight: combat.Weight) void {
+pub fn hit_dummy(self: *Game, side: i8, damage: u16, weight: combat.Weight) void {
     const d = overworld.baked.dummy;
     self.dummy.hit(side);
     impact_by(self, weight, false);
@@ -173,8 +173,9 @@ pub fn hit_dummy(self: *Game, side: i8, damage: u8, weight: combat.Weight) void 
         at[0] - @as(f32, @floatFromInt(side)) * engine.layout.tile_px,
         at[1],
     };
-    particles.spray_off(self, .straw, at, foot, from, 4 + 2 * @as(usize, damage));
-    particles.spray_off(self, .chaff, at, foot, from, 3 + @as(usize, damage));
+    const halves = damage / player_health.half_heart;
+    particles.spray_off(self, .straw, at, foot, from, 4 + 2 * @as(usize, halves));
+    particles.spray_off(self, .chaff, at, foot, from, 3 + @as(usize, halves));
     const pan = sfx.pan_of(at[0] - self.player.feet_middle()[0]);
     game_sound.hit_cue(self, .thwack, game_sound.sound_kit(self).hit.get(.dummy), pan);
 }
@@ -183,11 +184,11 @@ pub fn hit_mob(
     self: *Game,
     i: usize,
     weight: combat.Weight,
-    damage: u8,
+    damage: u16,
     poise: u8,
     from: @Vector(2, f32),
     sound: recipes.Id,
-) u8 {
+) u16 {
     return hit_mob_plain(self, i, .push, weight, damage, poise, from, sound);
 }
 
@@ -196,11 +197,11 @@ pub fn hit_mob_plain(
     i: usize,
     blow: Fatigue.Blow,
     weight: combat.Weight,
-    damage: u8,
+    damage: u16,
     poise: u8,
     from: @Vector(2, f32),
     sound: recipes.Id,
-) u8 {
+) u16 {
     const m = self.mobs.middle(i);
     const before = self.mobs.hp[i];
     const hit = self.mobs.hit_by(i, from, damage, poise, blow);
@@ -231,8 +232,9 @@ pub fn hit_mob_plain(
     const plates = self.mobs.fatigue[i];
     if (plates.ago == 0) plate_off(self, plates.news, m, foot, from);
     impact_by(self, weight, down or hit == .broke);
-    particles.spark_off(self, m, foot, from, 5 + taken);
-    particles.spray_off(self, .oil, m, foot, from, 2 + @as(usize, taken));
+    const halves = taken / player_health.half_heart;
+    particles.spark_off(self, m, foot, from, 5 + @as(usize, halves));
+    particles.spray_off(self, .oil, m, foot, from, 2 + @as(usize, halves));
     const pan = sfx.pan_of(m[0] - self.player.feet_middle()[0]);
     if (!down) {
         game_sound.hit_cue(self, sound, game_sound.sound_kit(self).hit.get(.mob), pan);
@@ -244,7 +246,7 @@ pub fn hit_mob_plain(
 
 /// mob j struck by another's blow, blast or beam from `from`: a full hit through its poise;
 /// felled it falls as a player's blow would fell it
-pub fn mob_blow(self: *Game, j: usize, harm: u8, from: @Vector(2, f32), sparks: usize) void {
+pub fn mob_blow(self: *Game, j: usize, harm: u16, from: @Vector(2, f32), sparks: usize) void {
     const r = &self.mobs;
     if (!r.alive(j)) return;
     const at = r.middle(j);
@@ -344,7 +346,7 @@ test "exhaustive: guard break: only a class's heavies into a tuck or brace break
 
 /// every body within `radius` of `at` takes a blast: the dummy, the mobs, the objects; the
 /// mobs still standing after it, as bits
-pub fn burst_at(self: *Game, at: @Vector(2, f32), radius: f32, damage: u8, poise: u8) Mobs.Set {
+pub fn burst_at(self: *Game, at: @Vector(2, f32), radius: f32, damage: u16, poise: u8) Mobs.Set {
     const dummy = Dummy.feet(overworld.baked.dummy);
     if (engine.vecmath.near(dummy, at, radius)) {
         hit_dummy(self, if (dummy[0] > at[0]) 1 else -1, damage, .heavy);
