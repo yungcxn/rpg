@@ -2,6 +2,7 @@
   "topics": [
     "dev-loop",
     "combat-fix",
+    "code-style",
     "weapons",
     "forms",
     "enemy-hud",
@@ -22,7 +23,7 @@
       "title": "scythe redo (Fallow): creative specialties and moves, finished whole",
       "topic": "combat-fix",
       "state": "review",
-      "at": "2026-12-13 23:59",
+      "at": "2026-12-14 00:20",
       "after": [],
       "notes": [
         "the user 2026-12-13: \"i fear the scythe is not done\"; \"get really creative\"",
@@ -67,8 +68,8 @@
           "title": "poison squirts out of Fallow's cuts and drips off poisoned bodies (was sap)",
           "state": "review",
           "notes": [
-            "round 3 (\"physically wrong\"; walk kept): Pool.fling along the blade tip's swing",
-            "page: LEFT round 2 drawn spurt | RIGHT physics jet (lime over purple lines, globs)",
+            "round 4: white leaving the cut (shows on the tinted body), lime, green; pink-purple line",
+            "page: LEFT round 2 drawn spurt | RIGHT physics jet; facings",
             "open: a crab (immune) still gets the jet; a reap flings it back toward the player"
           ],
           "page": "2026-12-13-fallow-poison"
@@ -96,6 +97,60 @@
           "notes": [
             "tree words still say sap: Running sap, Sap edge, Sap glass (blade looks keep sap)"
           ]
+        }
+      ]
+    },
+    {
+      "id": "src-structure",
+      "title": "src structure: clear folder and file names, one category a folder",
+      "topic": "code-style",
+      "state": "ready",
+      "at": "2026-12-14 00:30",
+      "after": [],
+      "notes": [
+        "the user 2026-12-14: why src/game/Game (ambiguous)? why player, cards outside Game?",
+        "folders share equal categories of source files; global reconciliation, no logic change",
+        "layout and names are the user's: options + recommendation, popular code bases as refs"
+      ],
+      "est": 360,
+      "subs": [
+        {
+          "id": "structure-audit",
+          "title": "audit src/: every folder's category, ambiguous names, files outside where they belong",
+          "state": "ready",
+          "notes": [
+            "refs: zig std, TigerBeetle, Ghostty, Mach layouts; how a game splits sim, view, content"
+          ]
+        },
+        {
+          "id": "structure-ask",
+          "title": "proposal to the user: a target tree (names, categories) with options, q and a",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "code-structure",
+          "title": "code structure: engine names; ui mixes text layout and hud state",
+          "state": "idea",
+          "notes": [
+            "done 12-07 (game-folders): tripod drawn vs played split, View, FramePixels, Lookout",
+            "left: engine &base into Queue, SwapChain, Resources; chunk vs block frame names",
+            "ui/: text, fit (base text layout, player words use them) beside ui.zig hud state"
+          ]
+        },
+        {
+          "id": "structure-move",
+          "title": "move and rename to the picked tree: imports, build, layers ranks, tools, tests, kb",
+          "state": "idea",
+          "notes": [
+            "no logic change: tests, goldens, captures and perf baseline the same"
+          ]
+        },
+        {
+          "id": "structure-rules",
+          "title": "layout rules updated: README layout, kb/design/dev.txt, layers.zig enforces",
+          "state": "idea",
+          "notes": []
         }
       ]
     },
@@ -1097,82 +1152,6 @@
       ]
     },
     {
-      "id": "code-health",
-      "title": "code health: dead code, undefined fields, structure, comments",
-      "topic": "tools",
-      "state": "ready",
-      "at": "2026-12-05 23:20",
-      "after": [],
-      "notes": [],
-      "est": 130,
-      "subs": [
-        {
-          "id": "cold-ring-hint-dead",
-          "title": "no ring is cold any more: no item reaches the cold_ring hint",
-          "state": "idea",
-          "notes": [
-            "animal-ring now changes into the leopard (leopard-game); test_cyborg checks the change"
-          ]
-        },
-        {
-          "id": "dashfx-line-dead",
-          "title": "DashFx ground line: no form sets Trail.line any more",
-          "state": "idea",
-          "notes": [
-            "the user 2026-12-04: the line is ugly; cyborg line off in lane cyborg-3",
-            "cut Trail.line and DashFx.line, or keep for a later form"
-          ]
-        },
-        {
-          "id": "bolt-cells-free",
-          "title": "sheet cells 16,42 and 17,42 (the old spark bolt) are unused now",
-          "state": "idea",
-          "notes": [
-            "the thunder fork is an instant arc since 12-09; reuse or clear the two cells"
-          ]
-        },
-        {
-          "id": "undefined-in-game",
-          "title": "Game copies compared by value still hold undefined floats (spells.pos)",
-          "state": "idea",
-          "notes": [
-            "debug.zig test expectEqual(twin, g): NaN garbage in Player.trail failed it",
-            "lane fatigue zeroed Player.trail and Robots home, pos; spells.pos is still undefined",
-            "the fail came only from a stack layout change: fill the rest or compare bytes"
-          ]
-        },
-        {
-          "id": "adpcm-lean-bounds",
-          "title": "adpcm codec: lean proof that every decode step stays in i16",
-          "state": "idea",
-          "notes": [
-            "sfx-adpcm-1: corner histories plus linearity, argued next to the test",
-            "verify.txt: unbounded input wants lean"
-          ]
-        },
-        {
-          "id": "code-structure",
-          "title": "code structure: engine names; ui mixes text layout and hud state",
-          "state": "idea",
-          "notes": [
-            "done 12-07 (game-folders): tripod drawn vs played split, View, FramePixels, Lookout",
-            "left: engine &base into Queue, SwapChain, Resources; chunk vs block frame names",
-            "ui/: text, fit (base text layout, player words use them) beside ui.zig hud state"
-          ]
-        },
-        {
-          "id": "comments-pass",
-          "title": "src comment pass: ~1177 comment lines in 139 files",
-          "state": "ready",
-          "notes": [
-            "ui.zig 33, tools/listen/wolf.zig 23, tools/listen/voices.zig 13, debug.zig 5",
-            "//! headers done (headers-1); 14 agent/tools keep usage docs under it: trim?",
-            "why lines allowed (the user 2026-12-06)"
-          ]
-        }
-      ]
-    },
-    {
       "id": "gate-flakes",
       "title": "gate: name every flake, stale captures, bless drift",
       "topic": "tools",
@@ -1228,6 +1207,62 @@
             "lane combat-old3: bless rewrites sound rms/peak in 13 scenarios, drops kite grades",
             "kite lane: wolf level_1 hurt_flash.down 90 -> 100 on bless (ratchet), reverted by hand",
             "12-08 again: -Dbless rewrote 12 sound lines and cyborg grades 34 to 70; reverted"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "code-health",
+      "title": "code health: dead code, unused cells, undefined fields, a lean bound",
+      "topic": "tools",
+      "state": "idea",
+      "at": "2026-12-05 23:20",
+      "after": [],
+      "notes": [],
+      "est": 130,
+      "subs": [
+        {
+          "id": "cold-ring-hint-dead",
+          "title": "no ring is cold any more: no item reaches the cold_ring hint",
+          "state": "idea",
+          "notes": [
+            "animal-ring now changes into the leopard (leopard-game); test_cyborg checks the change"
+          ]
+        },
+        {
+          "id": "dashfx-line-dead",
+          "title": "DashFx ground line: no form sets Trail.line any more",
+          "state": "idea",
+          "notes": [
+            "the user 2026-12-04: the line is ugly; cyborg line off in lane cyborg-3",
+            "cut Trail.line and DashFx.line, or keep for a later form"
+          ]
+        },
+        {
+          "id": "bolt-cells-free",
+          "title": "sheet cells 16,42 and 17,42 (the old spark bolt) are unused now",
+          "state": "idea",
+          "notes": [
+            "the thunder fork is an instant arc since 12-09; reuse or clear the two cells"
+          ]
+        },
+        {
+          "id": "undefined-in-game",
+          "title": "Game copies compared by value still hold undefined floats (spells.pos)",
+          "state": "idea",
+          "notes": [
+            "debug.zig test expectEqual(twin, g): NaN garbage in Player.trail failed it",
+            "lane fatigue zeroed Player.trail and Robots home, pos; spells.pos is still undefined",
+            "the fail came only from a stack layout change: fill the rest or compare bytes"
+          ]
+        },
+        {
+          "id": "adpcm-lean-bounds",
+          "title": "adpcm codec: lean proof that every decode step stays in i16",
+          "state": "idea",
+          "notes": [
+            "sfx-adpcm-1: corner histories plus linearity, argued next to the test",
+            "verify.txt: unbounded input wants lean"
           ]
         }
       ]
@@ -1489,6 +1524,60 @@
           "state": "ready",
           "notes": [
             "seen in the hp port; check its card or node and build or cut the text"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "readability",
+      "title": "readability: enum literals, blank lines, no inline tangles",
+      "topic": "code-style",
+      "state": "ready",
+      "at": "2026-12-14 00:30",
+      "after": [
+        "src-structure"
+      ],
+      "notes": [
+        "the user 2026-12-14: EnumLiteral overuse, no spacing, inline complex logic; reconsider",
+        "no logic change, no bug, no perf loss (ReleaseFast .text compare where names allow)",
+        "style rules updated adequately; guessed design asked or looked up in popular code bases"
+      ],
+      "est": 600,
+      "subs": [
+        {
+          "id": "style-audit",
+          "title": "audit: where enum literals hide the type, steps run together, logic is inlined",
+          "state": "ready",
+          "notes": [
+            "counts per file plus worst examples; zig std, TigerBeetle TIGER_STYLE, Ghostty as refs"
+          ]
+        },
+        {
+          "id": "style-ask",
+          "title": "proposal to the user: rules with before | after examples, q and a",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "style-rules",
+          "title": "rules.txt style updated; a lint for what is mechanical (blank lines, literal reach)",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "style-pass",
+          "title": "apply folder by folder: same tests, goldens, perf; no behavior change",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "comments-pass",
+          "title": "src comment pass: ~1177 comment lines in 139 files",
+          "state": "ready",
+          "notes": [
+            "ui.zig 33, tools/listen/wolf.zig 23, tools/listen/voices.zig 13, debug.zig 5",
+            "//! headers done (headers-1); 14 agent/tools keep usage docs under it: trim?",
+            "why lines allowed (the user 2026-12-06)"
           ]
         }
       ]

@@ -743,3 +743,6 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 2026-12-13 fallow-poison page round 2 (drawn spurt out of the far side; drips lime streaks):
   "the poison spurt idea becomes nice now but its fully physically wrong, not making any sense.
   the poisoned effect walk is nice" (drips and bubbles kept).
+2026-12-14 fallow-poison page round 3 (physics jet, lime over purple): "its still fully offset,
+  and the coloring is a bit boring"; q and a: offset = not from the cut; colors: white glint,
+  lime, pink (recommended). Asked whether the game holds the 16 colors: yes, 0 off px measured.

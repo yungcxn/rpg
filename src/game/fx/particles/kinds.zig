@@ -360,10 +360,14 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .grip = 0,
         .splash = .poison_fleck,
     },
-    // Fallow's poison flung out of a cut along the swing (Pool.fling): a line of lime drops over
-    // a line of purple (poison_under), one of them shows on either grass; bursting purple
+    // Fallow's poison flung out of a cut along the swing (Pool.fling): a line of drops white
+    // as they leave the cut (they show on the tinted body), lime, green as they fall, over a
+    // line pink then purple (poison_under): one shows on either grass; bursting pink and purple
     .poison_jet = .{
-        .steps = &.{look(.lime, .dot)},
+        .steps = &.{
+            look(.snow, .dot), look(.lime, .dot), look(.lime, .dot),  look(.lime, .dot),
+            look(.lime, .dot), look(.lime, .dot), look(.green, .dot), look(.green, .dot),
+        },
         .life = .{ 60, 60 },
         .gravity = 0.14,
         .drag = 0.985,
@@ -371,7 +375,10 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .splash = .poison_fleck,
     },
     .poison_under = .{
-        .steps = &.{look(.purple, .dot)},
+        .steps = &.{
+            look(.pink, .dot),   look(.pink, .dot),   look(.purple, .dot), look(.purple, .dot),
+            look(.purple, .dot), look(.purple, .dot), look(.purple, .dot), look(.purple, .dot),
+        },
         .life = .{ 60, 60 },
         .gravity = 0.14,
         .drag = 0.985,
@@ -380,7 +387,10 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
     },
     // the jet's lead: a 2 px glob, the thickest of it
     .poison_glob = .{
-        .steps = &.{ look(.lime, .blob), look(.lime, .blob), look(.green, .blob) },
+        .steps = &.{
+            look(.snow, .blob), look(.lime, .blob), look(.lime, .blob),  look(.lime, .blob),
+            look(.lime, .blob), look(.lime, .blob), look(.green, .blob), look(.green, .blob),
+        },
         .life = .{ 60, 60 },
         .gravity = 0.14,
         .drag = 0.985,
@@ -389,7 +399,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
     },
     // purple flecks bursting off a landed drop
     .poison_fleck = .{
-        .steps = &.{ look(.pink, .blob), look(.purple, .dot), look(.purple, .dot) },
+        .steps = &.{ look(.pink, .blob), look(.purple, .dot), look(.wine, .dot) },
         .life = .{ 10, 16 },
         .grip = 0,
     },
