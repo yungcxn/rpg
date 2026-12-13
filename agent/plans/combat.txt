@@ -50,5 +50,5 @@ Glowy's boomerang throw (decided 2026-12-13, kb/design/weapons.txt; job saber-re
   Code renamed wren to glowy (assets/blades/glowy, tools/art/blade/glowy.zig, sounds,
   nodes, text: shown name Glowy; Errand was the concept's name, dropped 2026-12-13). Levels (the user 2026-12-13): 2 the stick steers it in
   flight, out and home; 3 each mob it strikes takes a burn stack. balance.zig: off_band ratchet.
-- art and sound (saber-look): a spinning blade per level, a throw body pose, a catch beat, the
-  catch cut's smear; whoosh by flight speed, a stick thunk, a catch clap.
+- fire in its sounds (saber-fire-sound, the user 2026-12-13): the slashes and the throw burn from
+  level 2, more advanced and exaggerated at level 3; level 1 stays the plain hum.

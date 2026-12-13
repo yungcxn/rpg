@@ -727,3 +727,7 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   postmarks, and it stacks and stack 3 returns as a heavy clap with sound to the enemy. but wren
   should be errand, i want that nice skilled and i want the throw be much heavier and not so far,
   use a better acceleration curve there much nicer".
+2026-12-13 glowy-look page (throw body, swoosh, spin trail, catch jolt; coil; catch cut; seven
+  throw sounds): step 1 after, step 3 the catch cut, sounds after: "the afters are really cool,
+  but id like fire sounds worked in on slashing and throwing, a real burn that is there at level
+  2 and even more advanced and exaggerated at 3".
