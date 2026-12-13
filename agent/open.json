@@ -18,18 +18,6 @@
   ],
   "jobs": [
     {
-      "id": "roll-weight",
-      "title": "rolls: a backstep with no stick, roll weight by class",
-      "topic": "combat-fix",
-      "state": "ready",
-      "at": "2026-12-12 23:30",
-      "after": [],
-      "notes": [
-        "q and a 2026-12-12 (kb/design/combat.txt): heavy classes shorter and slower",
-        "today one roll for all: 2.5 px a tick, 27 ticks, 25 stamina, no stick rolls forward"
-      ]
-    },
-    {
       "id": "vitals-scale",
       "title": "numbers redo: int health, stamina and mana from 25, bars as shares",
       "topic": "combat-fix",

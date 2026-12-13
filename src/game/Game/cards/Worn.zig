@@ -38,6 +38,7 @@ down_left: std.EnumArray(cards.Id, u16) = .initFill(0),
 pub const Events = struct {
     // the body as it stood when a roll began now
     rolled: ?engine.layout.Sprite = null,
+    roll_ticks: u16 = Player.roll_ticks,
     at: @Vector(2, f32) = .{ 0, 0 },
     // health lost since the tick before
     hit: bool = false,
@@ -71,7 +72,7 @@ pub fn tick(self: *Worn, binder: *Binder, ctx: Binder.Context, ev: Events) Out {
     self.soul.step();
     if (binder.slot_of(.slow_soul) == null) self.soul = .{};
     if (ev.rolled) |image| if (armed(binder, .slow_soul, ctx)) {
-        self.soul.leave(image, Player.roll_ticks);
+        self.soul.leave(image, ev.roll_ticks);
     };
     self.home.step(ev.at, ev.hit);
     if (ev.rolled != null and armed(binder, .homesick, ctx) and self.home.open()) {
@@ -104,6 +105,7 @@ pub fn moved(game: *Game) void {
     const pose = self.stood orelse first;
     const out = self.tick(&game.cards, game.card_context(), .{
         .rolled = if (p.events.rolled) pose else null,
+        .roll_ticks = p.rolling.ticks,
         .at = p.pos,
         .hit = game.vitals.health < self.health_was,
     });

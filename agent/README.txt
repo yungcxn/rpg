@@ -141,7 +141,9 @@ gates (all green before done): zig run agent/tools/gate.zig
   --headless and say so. A window run (--float) only for the user's eyes; same_frame (a
   window once, then offscreen) proves both draw the same pixels.
 - prints one line per step and the tail of a failure; green writes the stamp the Stop
-  hook checks. Over budget (budgets.json): a debt entry by itself.
+  hook checks. Run it into agent/scratch/gate.log and read the lines not starting ok (a tail
+  over its output hid the failing step, 2026-12-13). Over budget (budgets.json): a debt entry
+  by itself.
 - never run tests/ctl/stress.txt or big stress loads unless the user asks (a heavy run
   crashed the user's system, 2026-11-28).
 

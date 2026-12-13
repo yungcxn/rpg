@@ -551,7 +551,7 @@ pub const strings: Strings = .{
         .debug = "Debug",
         .hold = "hold",
         .tap = "tap",
-        .ctrl = "Ctrl",
+        .shift = "Shift",
         .esc = "Esc",
         .arrows = "Arrows",
     },

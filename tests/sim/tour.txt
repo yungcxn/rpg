@@ -10,9 +10,9 @@ hold run
 step 90
 expect mode=run x>840
 release
-# two rolls to the right
+# a sprint roll out of the run, then a roll, to the right
 tap roll
-step 30
+step 40
 expect mode=idle dir=right
 tap roll
 step 30

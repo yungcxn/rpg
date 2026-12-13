@@ -6,6 +6,7 @@ const Player = @import("../Player.zig");
 const art_player = @import("../art/player.zig");
 const engine = @import("engine");
 const look = @import("look.zig");
+const Form = @import("Form.zig");
 const overworld = &@import("../world/overworld.zig").baked;
 
 fn run_ticks(p: *Player, input: Player.Input, n: usize) void {
@@ -44,6 +45,59 @@ test "roll runs its full animation, then idles" {
     try testing.expectEqual(Player.Mode.idle, p.mode);
     const rolled: f32 = @as(f32, @floatFromInt(Player.roll_ticks)) * Player.roll_speed;
     try testing.expectApproxEqAbs(overworld.spawn[1] + rolled, p.pos[1], 0.001);
+}
+
+test "a heavy class rolls shorter and slower through the whole strip" {
+    const testing = std.testing;
+    const heavy = combat.heavy_roll;
+    const ticks: f32 = @floatFromInt(heavy.ticks);
+    try testing.expect(heavy.ticks > Player.roll_ticks and heavy.speed < Player.roll_speed);
+    try testing.expect(ticks * heavy.speed < @as(f32, Player.roll_ticks) * Player.roll_speed);
+
+    var p = Player.init(overworld.spawn);
+    p.weapon = .bridgebreaker;
+    p.update(.{ .press = .roll }, &overworld.solid);
+    run_ticks(&p, .{}, heavy.ticks - 2);
+    try testing.expectEqual(Player.Mode.roll, p.mode);
+    try testing.expectEqual(@as(u32, art_player.roll.get(.down).frames - 1), look.frame(&p));
+    p.update(.{}, &overworld.solid);
+    try testing.expectEqual(Player.Mode.idle, p.mode);
+    try testing.expectApproxEqAbs(overworld.spawn[1] + ticks * heavy.speed, p.pos[1], 0.001);
+
+    p = Player.init(overworld.spawn);
+    p.weapon = .bridgebreaker;
+    p.form = .vampire;
+    p.update(.{ .press = .roll }, &overworld.solid);
+    try testing.expectEqual(Form.forms.get(.vampire).dash, p.rolling.speed);
+}
+
+test "a roll out of a run, or soon after one, goes further and faster" {
+    const testing = std.testing;
+    const plain: combat.Roll = .{
+        .ticks = Player.roll_ticks,
+        .speed = Player.roll_speed,
+        .stamina = 0,
+    };
+    const sprint = combat.sprinted(plain);
+    try testing.expect(sprint.ticks > Player.roll_ticks and sprint.speed > Player.roll_speed);
+
+    var p = Player.init(overworld.spawn);
+    run_ticks(&p, .{ .y = 1, .run = true }, 5);
+    p.update(.{ .y = 1, .run = true, .press = .roll }, &overworld.solid);
+    try testing.expectEqual(sprint.speed, p.rolling.speed);
+    run_ticks(&p, .{}, sprint.ticks - 2);
+    try testing.expectEqual(Player.Mode.roll, p.mode);
+    p.update(.{}, &overworld.solid);
+    try testing.expectEqual(Player.Mode.idle, p.mode);
+
+    for ([_]u16{ combat.sprint_roll_grace - 1, combat.sprint_roll_grace }) |idle| {
+        p = Player.init(overworld.spawn);
+        run_ticks(&p, .{ .y = 1, .run = true }, 5);
+        run_ticks(&p, .{}, idle);
+        p.update(.{ .press = .roll }, &overworld.solid);
+        const sprinted = idle < combat.sprint_roll_grace;
+        try testing.expectEqual(sprinted, p.rolling.ticks == sprint.ticks);
+    }
 }
 
 test "the roll shows each pose of its strip in order and signals its start once" {

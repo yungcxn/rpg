@@ -93,7 +93,7 @@ pub const Controls = struct {
     // the pad's notes beside run and roll
     hold: []const u8,
     tap: []const u8,
-    ctrl: []const u8,
+    shift: []const u8,
     esc: []const u8,
     arrows: []const u8,
 };

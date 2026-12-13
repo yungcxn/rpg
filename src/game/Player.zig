@@ -139,6 +139,10 @@ hold_heavy: bool = false,
 landed: bool = false,
 charge_from: combat.Move = .light1,
 since_roll: u16 = std.math.maxInt(u16),
+// ticks since the body last ran free: a roll this soon is a sprint roll
+since_run: u16 = std.math.maxInt(u16),
+// the roll under way, as it was picked when it began
+rolling: combat.Roll = .{ .ticks = roll_ticks, .speed = roll_speed, .stamina = 0 },
 niche: Niche = .{},
 events: Events = .{},
 
@@ -178,6 +182,7 @@ pub fn update(self: *Player, raw_input: Input, solid: *const grid.Tiles.Solid) v
     if (!held_key(self, input)) self.hold = false;
     if (input.landed) self.landed = true;
     self.since_roll +|= 1;
+    self.since_run +|= 1;
 
     switch (self.mode) {
         .roll => {
@@ -185,7 +190,7 @@ pub fn update(self: *Player, raw_input: Input, solid: *const grid.Tiles.Solid) v
             self.move_by(.{ self.roll_vel[0] + input.carry, self.roll_vel[1] }, solid);
             self.remember_trail();
             self.mode_ticks += 1;
-            if (self.mode_ticks < roll_ticks) return;
+            if (self.mode_ticks < self.rolling.ticks) return;
             self.set_mode(.idle);
             self.since_roll = 0;
         },
@@ -471,6 +476,7 @@ fn free(self: *Player, input: Input, solid: *const grid.Tiles.Solid) void {
     const dir = direction(input.x, input.y, self.dir);
     const next: Mode = if (!moving) .idle else if (input.run) .run else .walk;
     self.niche.running = if (next == .run) self.niche.running +| 1 else 0;
+    if (next == .run) self.since_run = 0;
     self.set_mode(next);
     self.mode_ticks += 1;
 
@@ -551,10 +557,12 @@ fn begin(
 
     self.buffered = .none;
     const move = chosen_move orelse {
+        self.rolling = self.next_roll();
+        self.since_run = std.math.maxInt(u16);
         self.set_mode(.roll);
         self.events.rolled = true;
         const dir = direction(input.x, input.y, self.dir);
-        const speed = self.shape().dash;
+        const speed = self.rolling.speed;
         self.roll_vel = .{ dir[0] * speed, dir[1] * speed };
         self.move_by(.{ self.roll_vel[0] + input.carry, self.roll_vel[1] }, solid);
         self.mode_ticks = 1;
@@ -566,6 +574,7 @@ fn begin(
     const step_up = @min(combat.momentum_steps, self.niche.momentum +| 1);
     self.niche.momentum = if (quickens and in_row) step_up else 0;
     self.set_mode(.attack);
+    self.since_run = std.math.maxInt(u16);
     self.mode_ticks = 0;
     self.move = move;
     const heavy_charge = press == .heavy and input.heavy_held and
@@ -580,7 +589,7 @@ fn begin(
     self.events.started = move;
     self.events.spend = cost;
     if (carries(move)) {
-        self.entry_px = @min(self.last_px, self.shape().dash);
+        self.entry_px = @min(self.last_px, self.rolling.speed);
         // a roll's last tick has gone its dash already
         if (@reduce(.And, self.pos == self.prev_pos)) self.carry_on(self.spec(), 0, solid);
     }
@@ -623,6 +632,17 @@ pub fn fighter(self: *const Player) combat.Weapon {
     const s = self.shape();
     if (s.arms) return cyborg.weapon(self.in_hand() orelse .saber, self.arms.levels);
     return s.weapon orelse self.weapon;
+}
+
+// the form's own roll or a heavy class's; the human's goes further out of a run
+fn next_roll(self: *const Player) combat.Roll {
+    const s = self.shape();
+    const own: combat.Roll = .{ .ticks = roll_ticks, .speed = s.dash, .stamina = s.dash_cost };
+    // an unarmed form keeps the human's blade in its fighter, not in its hands
+    const held = if (s.armed) combat.classes.getPtrConst(self.fighter()).roll else null;
+    const roll = held orelse own;
+    const sprint = self.form == .human and self.since_run <= combat.sprint_roll_grace;
+    return if (sprint) combat.sprinted(roll) else roll;
 }
 
 // the cyborg's arm in hand (null: none owned, or another form)

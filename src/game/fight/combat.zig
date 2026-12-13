@@ -398,7 +398,28 @@ pub const Class = struct {
     // each light in a row comes sooner and reaches further, up to `momentum_steps`; any other
     // move or a pause drops it (Well Chain)
     momentum: bool = false,
+    // a heavy class's own roll; null rolls as the form does
+    roll: ?Roll = null,
 };
+
+pub const Roll = struct { ticks: u16, speed: f32, stamina: f32 };
+// the heavy classes roll shorter and slower (kb/design/combat.txt roll weight)
+pub const heavy_roll: Roll = .{ .ticks = 30, .speed = 2.1, .stamina = 30 };
+// a roll out of a run goes further, faster, dearer; the pad lets go of its run to tap the roll,
+// so a run this many ticks back still counts
+pub const sprint_roll_grace = 20;
+const sprint_roll_length = 1.3;
+const sprint_roll_pace = 1.4;
+const sprint_roll_stamina = 10;
+
+pub fn sprinted(r: Roll) Roll {
+    const ticks: f32 = @floatFromInt(r.ticks);
+    return .{
+        .ticks = @intFromFloat(@round(ticks * sprint_roll_length)),
+        .speed = r.speed * sprint_roll_pace,
+        .stamina = r.stamina + sprint_roll_stamina,
+    };
+}
 
 pub const momentum_steps = 3;
 pub const momentum_ticks = 1;
@@ -441,7 +462,7 @@ pub fn last_light(w: Weapon) Move {
 pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
     .hedgecutter = heavy_charges(class(.{ .hone = 1, .bag = true }, .{})),
     .bridgebreaker = heavy_charges(class(
-        .{ .lights = 2, .armor = true, .guard_break = true, .bag = true },
+        .{ .lights = 2, .armor = true, .guard_break = true, .bag = true, .roll = heavy_roll },
         bridgebreaker.moves,
     )),
     .wren = heavy_charges(class(.{
@@ -452,7 +473,10 @@ pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
         .parry_reach = 8,
     }, wren.moves)),
     .moon = heavy_charges(
-        moon_heavies(slower(class(.{ .lights = 2, .bag = true }, bridgebreaker.moves))),
+        moon_heavies(slower(class(
+            .{ .lights = 2, .bag = true, .roll = heavy_roll },
+            bridgebreaker.moves,
+        ))),
     ),
     .fallow = heavy_charges(class(.{ .bag = true }, fallow.moves)),
     .dreck = class(.{ .lights = 4, .bag = true }, dreck.moves),

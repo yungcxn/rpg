@@ -17,7 +17,7 @@ comptime {
         "mode",         "mode_ticks", "move",       "buffered", "buffer_age",
         "buffer_waits", "hold",       "hold_heavy", "landed",   "charge_from",
         "since_roll",   "niche",      "form",       "morph_to", "weapon",
-        "arms",
+        "arms",         "since_run",  "rolling",
     }, .{
         .pos = "every step starts at walks.center (step_held): the logic is position free",
         .prev_pos = "every step starts at walks.center (step_held)",
@@ -47,6 +47,8 @@ const Key = struct {
     landed: bool,
     charge_from: sim.combat.Move,
     since_roll: u16,
+    since_run: u16,
+    roll_ticks: u16,
     running: u16,
     form: sim.Form.FormId,
     morph_to: sim.Form.FormId,
@@ -74,6 +76,10 @@ fn key(p: *const sim.Player) Key {
         .landed = attack and p.landed,
         .charge_from = if (attack and p.move == .charge) p.charge_from else .light1,
         .since_roll = @min(p.since_roll, sim.combat.roll_attack_grace + 1),
+        // an attack or a roll starts the count over past the grace; a morph outlasts it
+        .since_run = if (free(p.mode)) @min(p.since_run, sim.combat.sprint_roll_grace + 1) else 0,
+        // the roll's speed and stamina are position and the game's: only its length is logic
+        .roll_ticks = if (p.mode == .roll) p.rolling.ticks else 0,
         .running = if (p.mode == .run) @min(p.niche.running, sim.combat.sprint_min) else 0,
         .form = p.form,
         .morph_to = if (p.mode == .morph) p.morph_to else .human,
@@ -226,7 +232,7 @@ fn check_step(p: sim.Player, in: sim.Player.Input, n: sim.Player) walks.Fail!voi
         if (n.move == .parry and !n.shape().can_parry)
             return fail("a form parries that cannot", p, in, n);
     }
-    if (n.mode == .roll and n.mode_ticks >= sim.Player.roll_ticks)
+    if (n.mode == .roll and n.mode_ticks >= n.rolling.ticks)
         return fail("a roll past its end", p, in, n);
     try check_forms(p, in, n);
     if (n.events.started) |m| {
@@ -358,7 +364,14 @@ fn check_branch(p: sim.Player, in: sim.Player.Input, n: sim.Player, cover: *Cove
         return fail("a turning row did not turn", p, in, n);
 }
 
-const busy_max = sim.combat.charge_max + 200 + sim.Player.morph_in_ticks + sim.Player.roll_ticks;
+comptime {
+    const shortest_morph = @min(sim.Player.morph_in_ticks, sim.Player.morph_out_ticks);
+    if (shortest_morph <= sim.combat.sprint_roll_grace)
+        @compileError("the key drops since_run in a morph: a morph must outlast the grace");
+}
+
+const longest_roll: u32 = sim.combat.sprinted(sim.combat.heavy_roll).ticks;
+const busy_max = sim.combat.charge_max + 200 + sim.Player.morph_in_ticks + longest_roll;
 
 const KeySet = std.AutoHashMapUnmanaged(Key, void);
 

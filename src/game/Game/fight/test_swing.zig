@@ -54,6 +54,11 @@ test "stamina: swings and rolls spend it, an empty bar starts nothing, rest refi
     try t.expectEqual(@as(f32, max_stamina), g.vitals.stamina);
     g.step(test_util.press(.roll));
     try t.expectEqual(@as(f32, max_stamina - Form.forms.get(.human).dash_cost), g.vitals.stamina);
+
+    for (0..Game.stamina_rest_ticks + 100) |_| g.step(.empty);
+    g.player.weapon = .boulderhead;
+    g.step(test_util.press(.roll));
+    try t.expectEqual(@as(f32, max_stamina - combat.heavy_roll.stamina), g.vitals.stamina);
 }
 
 test "the light chain spends stamina per hit; the heavy key swings heavy" {

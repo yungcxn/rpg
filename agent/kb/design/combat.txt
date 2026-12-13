@@ -19,8 +19,8 @@ design combat: the user's decisions on combat systems, statuses, magic and shots
   Shears (twin daggers), Boulderhead (maul), Well Chain (chain); stories and specialties in
   plans/combat.txt.
 - combos: branch table per class (delayed press, direction, heavy at a step; finishers need
-  a hit), cancels into a roll on hit plus the late cancel; roll with no stick a backstep,
-  sprint roll longer, roll weight by class; soft lock assist now, hard lock later;
+  a hit), cancels into a roll on hit plus the late cancel; sprint roll longer, roll weight
+  by class; soft lock assist now, hard lock later;
   knockback and wall slams now, launches and plunges later; guard brace for great and maul;
   no weapon arts (the user 2026-12-06: "i thought heavy is that"): the heavy is a class's
   signature; chargeable or not is a flag per attack type; the tree _art nodes need new perks;
@@ -146,8 +146,15 @@ statuses (the user 2026-12-07, q and a; none built yet):
 - playtest round 1 (2026-12-12, q and a): hit stop, shake and the impact flash by the move's
   weight, not the hp taken: light short, heavy more, charged and riposte most, capped; the flash
   only on heavy, charged, riposte and parry; a held flurry's repeat stabs no stop. Sprint and
-  roll attacks carry the speed through the wind up into their step, no dead stop. A roll with
-  no stick is a backstep; roll weight by class (heavy classes shorter and slower). Wren's
+  roll attacks carry the speed through the wind up into their step, no dead stop. Roll weight
+  by class (heavy classes shorter and slower; 2026-12-13, q and a: two tiers, Bridgebreaker,
+  Moon and Boulderhead roll 30 ticks at 2.1 px, 63 px, 30 stamina, i frames still 3 to 20; the
+  rest as before, 27 ticks at 2.5 px, 25 stamina). No backstep (the user 2026-12-13: "i dont
+  need backstep tho, forward roll on no directed roll"): no stick rolls along the facing. Sprint
+  roll (2026-12-13, q and a, per plans): a roll out of a run, or 20 ticks after one (the pad lets
+  go of the run to tap), 1.3x as long, 1.4x as fast, 10 more stamina, i frames still 3 to 20;
+  the human only (the forms keep their dash). Sprint is on Shift, Ctrl is free (the user
+  2026-12-13). Wren's
   lunge on heavy plus forward like the sword's. A blade charge at charge_full: a glint on the
   blade and a small sound, nothing more. Built and accepted 2026-12-13: a white star twinkles
   on the tip (0.2 s), a ting a fifth up rung on (the shing lost). The thunder's held heavy

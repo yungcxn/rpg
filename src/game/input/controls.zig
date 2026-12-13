@@ -34,7 +34,7 @@ pub const bindings = std.enums.EnumArray(Action, []const engine.input.Key).init(
     .down = &.{.s},
     .left = &.{.a},
     .right = &.{.d},
-    .run = &.{ .left_control, .right_control },
+    .run = &.{ .left_shift, .right_shift },
     .roll = &.{.space},
     .interact = &.{ .e, .enter },
     .quit = &.{.q},
@@ -56,7 +56,7 @@ const moves = [_]Action{ .up, .left, .down, .right };
 
 pub fn key_name(comptime l: *const Strings, comptime key: engine.input.Key) []const u8 {
     return switch (key) {
-        .left_control, .right_control => l.controls.ctrl,
+        .left_shift, .right_shift => l.controls.shift,
         .escape => l.controls.esc,
         else => blk: {
             var name = @tagName(key)[0..].*;
@@ -174,7 +174,7 @@ test "the menu lists every action with its bound keys" {
         }
         try t.expect(found);
     }
-    try t.expectEqualStrings("Ctrl", menu_groups[0].entries[1].keys[0]);
+    try t.expectEqualStrings("Shift", menu_groups[0].entries[1].keys[0]);
     try t.expectEqualStrings("Space", menu_groups[0].entries[2].keys[0]);
     try t.expectEqual(@as(usize, 1), menu_groups[0].entries[1].keys.len);
 }
@@ -198,7 +198,7 @@ test "sample maps keys to actions" {
             return std.mem.indexOfScalar(engine.input.Key, self.down, key) != null;
         }
     };
-    const actions = sample(Fake{ .down = &.{ .w, .right_control, .space } });
+    const actions = sample(Fake{ .down = &.{ .w, .right_shift, .space } });
     try std.testing.expect(actions.contains(.up) and actions.contains(.run));
     try std.testing.expect(actions.contains(.roll));
     try std.testing.expect(!actions.contains(.down) and !actions.contains(.left));

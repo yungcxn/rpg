@@ -9,14 +9,9 @@ from silhouette and reach alone: one unmistakable shape per class and a long sme
 frames. Names of moves are plain words (cut, step, break), never another game's.
 
 movement (decided, not built)
-- backstep (the roll key with no stick): a short hop away, i frames ticks 3 to 12, stamina 15,
-  the body keeps facing the target; one strip, 5 frames x 3 facings.
-- sprint roll (run plus roll): the roll strip 1.3x as long and 1.4x as fast, a longer vulnerable
-  end, more stamina; no art (a slide strip only if the user wants the look).
-- roll weight by class: great and maul roll 10 % longer and cost 5 more stamina (no armor load).
 - soft lock assist: an attack turns to the nearest target in a cone of about 50 degrees (alttp).
   Hard lock later (a key): a small reticle, the body faces the target, walking sideways or back
-  plays the walk strip reversed, rolls and backsteps relative to it; a sidestep (roll key plus a
+  plays the walk strip reversed, rolls relative to it; a sidestep (roll key plus a
   side stick, the roll strip slower) comes with it.
 - launches later: small kinds pop 12 px for about 20 ticks (sprite lifted, shadow stays), a
   rising move can follow; heavy kinds ignore it (a weight tier per mob); player launches (banger
@@ -26,7 +21,7 @@ movement (decided, not built)
   damage, stamina drain per hit, a guard break); one hold frame per facing per class.
 
 data for it (the concept, not built)
-- a Dodge table: EnumArray(Dodge, Row) for roll, back, side, long roll, slide: ticks, speed,
+- a Dodge table: EnumArray(Dodge, Row) for roll, side, long roll, slide: ticks, speed,
   i_from, i_to, stamina, facing kept or turned; Player.begin() picks the row; a Form owns its row
   set (the wolf's dash is a row), so forms stay data. Class gains weight, guard, a dodge row set.
 - an Event table per move: { tick, kind (sound, spark, dust, smear, shake), id }: a move's

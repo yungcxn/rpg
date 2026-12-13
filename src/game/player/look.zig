@@ -96,7 +96,7 @@ pub fn frame(self: *const Player) u32 {
         .idle => self.shape().idle_ticks,
         .walk => Player.walk_frame_ticks,
         .run => Player.run_frame_ticks,
-        .roll => return self.mode_ticks * strip(self).frames / Player.roll_ticks,
+        .roll => return self.mode_ticks * strip(self).frames / self.rolling.ticks,
         .attack => {
             const at = pose(self);
             if (!at.strides) return at.frames[combat.phase(self.spec(), self.mode_ticks)];

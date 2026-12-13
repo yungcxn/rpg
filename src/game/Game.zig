@@ -103,8 +103,9 @@ const hop_height = 24;
 
 comptime {
     const follow = tripod.beam.follow;
-    if (!(follow > Player.run_speed and follow < Player.roll_speed))
-        @compileError("the beam must outrun a run and lose a roll");
+    const slowest_roll = @min(Player.roll_speed, combat.heavy_roll.speed);
+    if (!(follow > Player.run_speed and follow < slowest_roll))
+        @compileError("the beam must outrun a run and lose every roll");
 }
 const roll_kick_ticks = 4;
 
@@ -498,7 +499,7 @@ fn step_player(self: *Game, input: Player.Input) Stride {
     if (dash_over) if (k.dash_land) |c| game_sound.cue(self, .thud, c, 0);
     if (self.player.events.rolled) {
         game_sound.cue(self, .roll, k.roll, 0);
-        self.spend(self.player.shape().dash_cost);
+        self.spend(self.player.rolling.stamina);
         const feet = self.player.feet_middle();
         world_particles.kick_up_ground(self, feet, world_particles.behind_roll(self), 0.7, 3);
     } else if (self.player.mode == .roll and self.player.mode_ticks % roll_kick_ticks == 0) {
