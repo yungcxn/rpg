@@ -35,18 +35,17 @@ const catch_glints = 5;
 pub const Cut = enum { open, armed, missed };
 
 /// the fire burning under Glowy's swing or spin sound `swing` at its blade level
-/// (kb/design/weapons.txt weapon sounds; the page's character a until the user picks), null at
-/// level 1 and for every other sound
+/// (kb/design/weapons.txt weapon sounds), null at level 1 and for every other sound
 pub fn fire(game: *const Game, swing: recipes.Id) ?recipes.Id {
     const gain = game.blade_gain(.glowy);
     if (gain == 0) return null;
     const row: [2]recipes.Id = switch (swing) {
-        .swing_glowy => .{ .glowy_fire_a_swing_2, .glowy_fire_a_swing_3 },
-        .glowy_flick => .{ .glowy_fire_a_flick_2, .glowy_fire_a_flick_3 },
-        .glowy_whirl => .{ .glowy_fire_a_whirl_2, .glowy_fire_a_whirl_3 },
-        .glowy_late => .{ .glowy_fire_a_late_2, .glowy_fire_a_late_3 },
-        .glowy_throw => .{ .glowy_fire_a_throw_2, .glowy_fire_a_throw_3 },
-        .glowy_spin => .{ .glowy_fire_a_spin_2, .glowy_fire_a_spin_3 },
+        .swing_glowy => .{ .glowy_fire_swing_2, .glowy_fire_swing_3 },
+        .glowy_flick => .{ .glowy_fire_flick_2, .glowy_fire_flick_3 },
+        .glowy_whirl => .{ .glowy_fire_whirl_2, .glowy_fire_whirl_3 },
+        .glowy_late => .{ .glowy_fire_late_2, .glowy_fire_late_3 },
+        .glowy_throw => .{ .glowy_fire_throw_2, .glowy_fire_throw_3 },
+        .glowy_spin => .{ .glowy_fire_spin_2, .glowy_fire_spin_3 },
         else => return null,
     };
     return row[gain - 1];
@@ -267,8 +266,8 @@ fn listen(g: *const Game, heard: *std.EnumSet(recipes.Id)) void {
 }
 
 test "glowy: from level 2 fire burns under its swing and its spinning blade, none at level 1" {
-    const swing_fires = [_]recipes.Id{ .glowy_fire_a_swing_2, .glowy_fire_a_swing_3 };
-    const spin_fires = [_]recipes.Id{ .glowy_fire_a_spin_2, .glowy_fire_a_spin_3 };
+    const swing_fires = [_]recipes.Id{ .glowy_fire_swing_2, .glowy_fire_swing_3 };
+    const spin_fires = [_]recipes.Id{ .glowy_fire_spin_2, .glowy_fire_spin_3 };
     for (1..4) |level| {
         var g = field();
         g.skilltree.set_blade_level(.glowy, @intCast(level));

@@ -36,50 +36,20 @@ fn pair(comptime name: []const u8, comptime at: Clip.Place, comptime script: []c
     };
 }
 
-// the fire of the levels: the chain of four, a heavy, the throw; level 1 the plain hum, levels
-// 2 and 3 in each fire character (the game plays a; b and c heard in its place)
+// the fire of the levels: the chain of four, a heavy, the throw; level 1 the plain hum
 const fight = "tap attack\nstep 12\ntap attack\nstep 12\ntap attack\nstep 12\ntap attack\n" ++
     "step 40\ntap heavy\nstep 40\n" ++ throw;
-const moves = [_][]const u8{ "swing", "flick", "whirl", "late", "throw", "spin" };
 
-fn fire_swaps(comptime to: u8) [moves.len * 2][2]sim.recipes.Id {
-    @setEvalBranchQuota(200_000);
-    var out: [moves.len * 2][2]sim.recipes.Id = undefined;
-    for (moves, 0..) |move, i| for ([_][]const u8{ "2", "3" }, 0..) |level, k| {
-        const own = "glowy_fire_{c}_" ++ move ++ "_" ++ level;
-        out[i * 2 + k] = .{
-            @field(sim.recipes.Id, std.fmt.comptimePrint(own, .{'a'})),
-            @field(sim.recipes.Id, std.fmt.comptimePrint(own, .{to})),
-        };
-    };
-    return out;
-}
-
-fn fire(comptime level: u8, comptime style: u8) Clip {
-    const swaps = comptime fire_swaps(style);
+fn fire(comptime level: u8) Clip {
     return .{
-        .name = std.fmt.comptimePrint("fire_{d}_{c}", .{ level, style }),
+        .name = std.fmt.comptimePrint("fire_{d}", .{level}),
         .human = true,
         .at = .{ .ground = .sand },
         .script = draw ++ std.fmt.comptimePrint("level glowy {d}\n", .{level}) ++ fight,
-        .swap = &swaps,
     };
 }
 
-const fires = [_]Clip{
-    .{
-        .name = "fire_1",
-        .human = true,
-        .at = .{ .ground = .sand },
-        .script = draw ++ "level glowy 1\n" ++ fight,
-    },
-    fire(2, 'a'),
-    fire(2, 'b'),
-    fire(2, 'c'),
-    fire(3, 'a'),
-    fire(3, 'b'),
-    fire(3, 'c'),
-};
+const fires = [_]Clip{ fire(1), fire(2), fire(3) };
 
 const clips = fires ++ pair("throw", .{ .ground = .sand }, throw) ++
     pair("stick", .{ .mob = 40 }, throw) ++

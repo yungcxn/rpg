@@ -18,78 +18,6 @@
   ],
   "jobs": [
     {
-      "id": "saber-redo",
-      "title": "light blade redo: Glowy and its boomerang throw (was Wren)",
-      "topic": "combat-fix",
-      "state": "review",
-      "at": "2026-12-13 20:16",
-      "after": [],
-      "notes": [
-        "the user 2026-12-13: specialties not done, a better name; \"get really creative\"",
-        "take in account what the game has (forms, statuses, scrolls, cards, mobs)"
-      ],
-      "begun": "2026-12-13 20:45",
-      "subs": [
-        {
-          "id": "saber-audit",
-          "title": "audit: what Wren has in code, art, sound, tree, kb today",
-          "state": "done",
-          "notes": [
-            "a sonnet scan agent sweeps code, art, sound, tree, kb (2026-12-13 20:45)"
-          ]
-        },
-        {
-          "id": "saber-concepts",
-          "title": "concept page: three creative directions with names, moves, specialties",
-          "state": "done",
-          "notes": [
-            "a Postmark (stamp), b Errand (thrown blade, lamp scouts; now Glowy), c Return To Sender",
-            "page redone as in game mockups (the user: never text only pages)"
-          ]
-        },
-        {
-          "id": "saber-build",
-          "title": "build the boomerang throw (heavy, short, eased), catch, skill, rename wren",
-          "state": "done",
-          "notes": [
-            "plan: agent/plans/combat.txt Glowy; decisions kb/design/weapons.txt",
-            "way back hits every mob once; a Shots kind (the user 2026-12-13)",
-            "steps: specialties out, rename, Shots kind, throw, recall, catch cut, tests"
-          ]
-        },
-        {
-          "id": "saber-tree",
-          "title": "levels: 2 the stick steers the throw, 3 its strikes burn; tree words; kb",
-          "state": "done",
-          "notes": [
-            "the user 2026-12-13: steer, then burn (kb/design/weapons.txt Glowy)",
-            "en.zig words already promise both: build before saber-look's page"
-          ]
-        },
-        {
-          "id": "saber-look",
-          "title": "art and sound of the pick: blade levels, smears, hits; review page",
-          "state": "done",
-          "notes": [
-            "built: coil stance, sidearm throw + whip smear, catch jolt + guard, fast spin trail",
-            "sounds: throw, whoosh each half turn by speed, stick, wall, recall, catch, cut chime",
-            "not on the page: the wall clang (tests only); the cut keeps the swing's smear"
-          ]
-        },
-        {
-          "id": "saber-fire-sound",
-          "title": "fire in Glowy's slashes and throw: a burn at level 2, exaggerated at 3; listen page",
-          "state": "review",
-          "notes": [
-            "built: a fire layer per swing sound and spin (Glowy.fire), 3 characters a b c",
-            "page: level 2 and 3, a torch b roar c flare; the game plays a until the pick",
-            "after the pick: rename the winner glowy_fire_<move>_<lv>, drop the others' 24 ids"
-          ],
-          "page": "2026-12-13-glowy-fire"
-        }
-      ]
-    },
-    {
       "id": "scythe-redo",
       "title": "scythe redo (Fallow): creative specialties and moves, finished whole",
       "topic": "combat-fix",
@@ -1480,7 +1408,6 @@
       "state": "ready",
       "at": "2026-12-13 19:55",
       "after": [
-        "saber-redo",
         "scythe-redo"
       ],
       "notes": [

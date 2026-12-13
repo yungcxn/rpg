@@ -73,7 +73,10 @@ design weapons: the user's decisions on each weapon, its looks, levels, moves an
   hook tear, the girder's rivet clang, Glowy's fire, the millstone's grind, the magnet's hum).
   Glowy's throw look and sounds (the user 2026-12-13, page glowy-look: all as built): the coil,
   the sidearm throw with its swoosh, the spin trail, the catch jolt, the catch cut; a real burn
-  in the slashes and the throw at level 2, more exaggerated at 3 (saber-fire-sound).
+  in the slashes and the throw at level 2, more exaggerated at 3. The fire (2026-12-13, page
+  glowy-fire: the gas flare over a torch crackle and a roaring flame): a bright flare hiss under
+  each swing and each half turn of the spin; level 3 opens on a crack, burns lower, pops more,
+  leaves embers, about 2 lu over level 1.
 - class perks (the user 2026-12-09, q and a; the first options were "not creative enough", "way
   crazier"): each class's level 3 node (its _art node: the level 3 look, +1 damage) adds one
   perk that deepens the class's own specialty, no new move. Hedgecutter Hedge wall: a honed

@@ -247,9 +247,8 @@ pub const glowy_catch_cut: []const synth.Segment = &.{
 // the fire of the levels (the user 2026-12-13: "a real burn" at level 2, "more advanced and
 // exaggerated" at 3): a layer under each move's hum that follows its whoosh, level 3 opening on
 // a flare's crack, hotter and lower, popping more, leaving embers; the spin's without the crack
-// and the embers; three characters for the page: a a torch's crackle, b a flame's roar, c a
-// gas flare's hiss
-const FireStyle = enum { torch, roar, flare };
+// and the embers; a gas flare's hiss (the user's pick over a torch's crackle and a roar)
+
 // seconds the fire swells to the whoosh's loudest, then dies away (the whirl passes twice)
 const Pass = struct { rise: f32, fall: f32 };
 
@@ -280,17 +279,16 @@ const embers = [_]synth.Segment{
     .{ .wave = .noise, .dur = 0.08, .freq = 1000, .vol = 0.02, .soft = 0.5 },
 };
 const pop_s = 0.007;
+const flame_vol = 0.07;
+// level 3 burns this much louder: with its crack and embers about 2 lu over level 1
+const hot_gain = 1.3;
 const crack_s = flare_crack[0].dur + flare_crack[1].dur;
 
-fn fire(
-    comptime style: FireStyle,
-    comptime hot: bool,
-    comptime passes: []const Pass,
-) []const synth.Segment {
+fn fire(comptime hot: bool, comptime passes: []const Pass) []const synth.Segment {
     var out: []const synth.Segment = if (hot) &flare_crack else &.{};
     for (passes, 0..) |pass, i| {
         const cut: f32 = if (hot and i == 0) crack_s else 0;
-        out = out ++ flame(style, hot, .{ .rise = @max(pass.rise - cut, 0.01), .fall = pass.fall });
+        out = out ++ flame(hot, .{ .rise = @max(pass.rise - cut, 0.01), .fall = pass.fall });
     }
     if (hot) out = out ++ &embers;
     const final = out[0..out.len].*;
@@ -298,33 +296,18 @@ fn fire(
 }
 
 // one swell of fire: up to the whoosh's loudest, then down in pieces, each opening on a pop
-fn flame(comptime style: FireStyle, comptime hot: bool, comptime pass: Pass) []const synth.Segment {
+fn flame(comptime hot: bool, comptime pass: Pass) []const synth.Segment {
     const pops = if (hot) 3 else 2;
     const pop_share = 0.7;
-    const top = @as(f32, if (hot) 1.3 else 1) * switch (style) {
-        .torch => 0.085,
-        .roar => 0.16,
-        .flare => 0.07,
-    };
-    const rise = body(style, hot, pass.rise, .{ 0.4, 1 }, .{ 0.15 * top, top });
+    const top: f32 = if (hot) hot_gain * flame_vol else flame_vol;
+    const rise = body(hot, pass.rise, .{ 0.4, 1 }, .{ 0.15 * top, top });
     var out: []const synth.Segment = &parts.tremolo(rise, flutter(hot), flutter_depth);
     const piece = (pass.fall - pops * pop_s) / pops;
     for (0..pops) |k| {
         const from = 1 - @as(f32, @floatFromInt(k)) / pops;
         const to = 1 - @as(f32, @floatFromInt(k + 1)) / pops;
         const loud = pop_share * top * from;
-        // the roar's pop stays in its throat, its mouth opened bright (a jump to bare noise
-        // clicks)
-        const pop: synth.Segment = if (style == .roar) .{
-            .wave = .triangle,
-            .dur = pop_s,
-            .freq = 140,
-            .vol = loud,
-            .vol_end = loud,
-            .breath = 1,
-            .formants = .{ 2400, 3800 },
-            .formant_q = 2.5,
-        } else .{
+        const pop: synth.Segment = .{
             .wave = .noise,
             .dur = pop_s,
             .freq = 6500 - 700 * @as(f32, @floatFromInt(k)),
@@ -332,7 +315,7 @@ fn flame(comptime style: FireStyle, comptime hot: bool, comptime pass: Pass) []c
             .vol_end = loud,
             .soft = 0.2,
         };
-        const fall = body(style, hot, piece, .{ from, to }, .{ top * from, top * to });
+        const fall = body(hot, piece, .{ from, to }, .{ top * from, top * to });
         out = out ++ [_]synth.Segment{pop} ++ &parts.tremolo(fall, flutter(hot), flutter_depth);
     }
     const final = out[0..out.len].*;
@@ -349,80 +332,33 @@ fn flutter(comptime hot: bool) f32 {
 // the fire's own sound over `dur`, `heat` 1 at the whoosh's loudest, 0 died away; hot burns
 // lower and rougher
 fn body(
-    comptime style: FireStyle,
     comptime hot: bool,
     comptime dur: f32,
     comptime heat: [2]f32,
     comptime vol: [2]f32,
 ) synth.Segment {
     const low: f32 = if (hot) 0.8 else 1;
-    return switch (style) {
-        .torch => .{
-            .wave = .noise,
-            .dur = dur,
-            .freq = low * (900 + 500 * heat[0]),
-            .freq_end = low * (900 + 500 * heat[1]),
-            .vol = vol[0],
-            .vol_end = vol[1],
-            .soft = 0.5,
-        },
-        .roar => .{
-            .wave = .triangle,
-            .dur = dur,
-            .freq = low * 140,
-            .vol = vol[0],
-            .vol_end = vol[1],
-            .breath = if (hot) 0.8 else 1,
-            .formants = .{ low * 380, low * 610 },
-            .formant_q = 2.5,
-            .chest = if (hot) 0.3 else 0,
-        },
-        .flare => .{
-            .wave = .noise,
-            .dur = dur,
-            .freq = low * (2000 + 4000 * heat[0]),
-            .freq_end = low * (2000 + 4000 * heat[1]),
-            .vol = vol[0],
-            .vol_end = vol[1],
-            .soft = 0.45,
-        },
+    return .{
+        .wave = .noise,
+        .dur = dur,
+        .freq = low * (2000 + 4000 * heat[0]),
+        .freq_end = low * (2000 + 4000 * heat[1]),
+        .vol = vol[0],
+        .vol_end = vol[1],
+        .soft = 0.45,
     };
 }
 
-// the page's characters a b c (FireStyle), each move at levels 2 and 3
-pub const glowy_fire_a_swing_2 = fire(.torch, false, &swing_fire);
-pub const glowy_fire_a_swing_3 = fire(.torch, true, &swing_fire);
-pub const glowy_fire_a_flick_2 = fire(.torch, false, &flick_fire);
-pub const glowy_fire_a_flick_3 = fire(.torch, true, &flick_fire);
-pub const glowy_fire_a_whirl_2 = fire(.torch, false, &whirl_fire);
-pub const glowy_fire_a_whirl_3 = fire(.torch, true, &whirl_fire);
-pub const glowy_fire_a_late_2 = fire(.torch, false, &late_fire);
-pub const glowy_fire_a_late_3 = fire(.torch, true, &late_fire);
-pub const glowy_fire_a_throw_2 = fire(.torch, false, &throw_fire);
-pub const glowy_fire_a_throw_3 = fire(.torch, true, &throw_fire);
-pub const glowy_fire_a_spin_2 = flame(.torch, false, spin_fire);
-pub const glowy_fire_a_spin_3 = flame(.torch, true, spin_fire);
-pub const glowy_fire_b_swing_2 = fire(.roar, false, &swing_fire);
-pub const glowy_fire_b_swing_3 = fire(.roar, true, &swing_fire);
-pub const glowy_fire_b_flick_2 = fire(.roar, false, &flick_fire);
-pub const glowy_fire_b_flick_3 = fire(.roar, true, &flick_fire);
-pub const glowy_fire_b_whirl_2 = fire(.roar, false, &whirl_fire);
-pub const glowy_fire_b_whirl_3 = fire(.roar, true, &whirl_fire);
-pub const glowy_fire_b_late_2 = fire(.roar, false, &late_fire);
-pub const glowy_fire_b_late_3 = fire(.roar, true, &late_fire);
-pub const glowy_fire_b_throw_2 = fire(.roar, false, &throw_fire);
-pub const glowy_fire_b_throw_3 = fire(.roar, true, &throw_fire);
-pub const glowy_fire_b_spin_2 = flame(.roar, false, spin_fire);
-pub const glowy_fire_b_spin_3 = flame(.roar, true, spin_fire);
-pub const glowy_fire_c_swing_2 = fire(.flare, false, &swing_fire);
-pub const glowy_fire_c_swing_3 = fire(.flare, true, &swing_fire);
-pub const glowy_fire_c_flick_2 = fire(.flare, false, &flick_fire);
-pub const glowy_fire_c_flick_3 = fire(.flare, true, &flick_fire);
-pub const glowy_fire_c_whirl_2 = fire(.flare, false, &whirl_fire);
-pub const glowy_fire_c_whirl_3 = fire(.flare, true, &whirl_fire);
-pub const glowy_fire_c_late_2 = fire(.flare, false, &late_fire);
-pub const glowy_fire_c_late_3 = fire(.flare, true, &late_fire);
-pub const glowy_fire_c_throw_2 = fire(.flare, false, &throw_fire);
-pub const glowy_fire_c_throw_3 = fire(.flare, true, &throw_fire);
-pub const glowy_fire_c_spin_2 = flame(.flare, false, spin_fire);
-pub const glowy_fire_c_spin_3 = flame(.flare, true, spin_fire);
+// each move at levels 2 and 3
+pub const glowy_fire_swing_2 = fire(false, &swing_fire);
+pub const glowy_fire_swing_3 = fire(true, &swing_fire);
+pub const glowy_fire_flick_2 = fire(false, &flick_fire);
+pub const glowy_fire_flick_3 = fire(true, &flick_fire);
+pub const glowy_fire_whirl_2 = fire(false, &whirl_fire);
+pub const glowy_fire_whirl_3 = fire(true, &whirl_fire);
+pub const glowy_fire_late_2 = fire(false, &late_fire);
+pub const glowy_fire_late_3 = fire(true, &late_fire);
+pub const glowy_fire_throw_2 = fire(false, &throw_fire);
+pub const glowy_fire_throw_3 = fire(true, &throw_fire);
+pub const glowy_fire_spin_2 = flame(false, spin_fire);
+pub const glowy_fire_spin_3 = flame(true, spin_fire);
