@@ -374,9 +374,9 @@ pub const sword = struct {
         };
     }
 
-    /// a frame as drawn: its packed box (cell bits, size in tiles) and the box's px offset in
-    /// the right facing blade cell
-    pub const Shown = struct { cell: u32, w: u8, h: u8, at: [2]u32 };
+    /// a frame as drawn: its packed box (cell bits, size in tiles), the box's px offset in
+    /// the right facing blade cell and the blade's tip there (a hit has none: 0, 0)
+    pub const Shown = struct { cell: u32, w: u8, h: u8, at: [2]u32, tip: [2]u32 = .{ 0, 0 } };
 
     // the blade a phase shows: the block's, or on the slash and contact the move's own
     // smear's; null where nothing is inked
@@ -408,6 +408,7 @@ pub const sword = struct {
                 @as(u32, p.cell_tx) * engine.layout.tile_px,
                 @as(u32, p.cell_ty) * engine.layout.tile_px,
             },
+            .tip = .{ p.tip_x, p.tip_y },
         };
     }
 };

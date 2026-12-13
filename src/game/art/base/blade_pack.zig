@@ -139,9 +139,18 @@ pub fn source(comptime name: []const u8) Source {
 pub const FeetX = i5;
 pub const FeetUp = i6;
 
-/// a frame's box: sheet tile x, y and its size in tiles (w 0: nothing inked), and its tile
-/// offset in the blade cell
-pub const Frame = struct { tx: u8, ty: u8, w: u8, h: u8, cell_tx: u8, cell_ty: u8 };
+/// a frame's box: sheet tile x, y and its size in tiles (w 0: nothing inked), its tile offset
+/// in the blade cell and the blade's tip there (px; the inked px farthest from the hand)
+pub const Frame = struct {
+    tx: u8,
+    ty: u8,
+    w: u8,
+    h: u8,
+    cell_tx: u8,
+    cell_ty: u8,
+    tip_x: u8,
+    tip_y: u8,
+};
 pub const Table = [names.len][blade_room.looks][facings.len][max_frames]Frame;
 pub const Hits = [weapons][blade_room.looks][blade_room.hit_frames]Frame;
 

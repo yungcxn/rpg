@@ -10,7 +10,21 @@ const engine = @import("engine");
 pub const max = 160;
 
 // leaf, tilt, edge: a leaf face on, turned, edge on, its stem the ramp step down
-pub const Shape = enum(u4) { dot, wide, tall, blob, slash, lash, plus, seed, leaf, tilt, edge };
+// the star sits in slot 12: slot 11's cells hold other art
+pub const Shape = enum(u4) {
+    dot,
+    wide,
+    tall,
+    blob,
+    slash,
+    lash,
+    plus,
+    seed,
+    leaf,
+    tilt,
+    edge,
+    star = 12,
+};
 const first_row = 6;
 // the origin pixel of every shape in its cell (2 px margins: the sheet bevels nothing there)
 pub const origin = [2]f32{ 2, 13 };
@@ -238,6 +252,7 @@ test "every shape cell holds its shape, every color in the palette's place" {
         .leaf = 5,
         .tilt = 4,
         .edge = 3,
+        .star = 9,
     });
     for (std.enums.values(Shape)) |s| for (1..16) |ci| {
         const color: palette.Color = @fromBackingInt(@intCast(ci));

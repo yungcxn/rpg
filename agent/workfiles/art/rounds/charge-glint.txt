@@ -1,0 +1,14 @@
+charge-glint: the blade charge come full (combat-fix charge-cue); a star on the tip, a small sound
+
+round 1 (2026-12-13, page 2026-12-13-charge-cue)
+- drafts: agent/scratch/charge-cue/{before,after} shots, strips on the page; sounds blade_ready
+  (ting) and blade_ready_b (shing) in audio/recipes/weapons.zig, clips tools/listen/blades.zig
+- built: particle shape star (5x5 plus, sheet row 8 cols 33-47, slot 12), view/player.zig
+  charge_glint: dot plus star star plus dot, 2 ticks a step, snow, glowing; the tip is the
+  frame's inked px farthest from the hand (derive, blade pack Frame.tip_x, tip_y)
+- critic: reads at 1x on light grass and in cloud shade; on the tip in all facings of
+  Hedgecutter, Wren, Bridgebreaker (the test holds five classes); no stray px; the pink px
+  above the tip is a world mote (there before too). Pass.
+- the user's verdict: waits
+kept: white star, short (0.2 s), nothing while the hold goes on (the user: nothing more)
+never again: a crop for a page centered by guess (round 1 cut the player off: measure first)

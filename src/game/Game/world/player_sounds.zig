@@ -9,6 +9,7 @@ const Game = @import("../../Game.zig");
 const engine = @import("engine");
 const game_sound = @import("../sound.zig");
 const player_look = @import("../../player/look.zig");
+const test_util = @import("../test_util.zig");
 const overworld = @import("../../world/overworld.zig");
 
 const wander_salt = 0x500;
@@ -76,6 +77,11 @@ pub fn charge_growl(self: *Game) void {
     );
 }
 
+// a blade's held charge comes full: a small ring (the view glints its tip)
+pub fn charge_ready(self: *Game) void {
+    if (self.player.charge_full_for() == 0) self.sounds.insert(.blade_ready);
+}
+
 pub fn breathe(self: *Game, ran: u16) void {
     const k = game_sound.sound_kit(self);
     if (self.player.mode != .idle) {
@@ -138,4 +144,24 @@ test "step dust kicks from the side the foot is on, mirrored for walking down" {
     try std.testing.expectEqual(@as(f32, 12), particles.dust_at(f, m, .up, true)[0]);
     try std.testing.expectEqual(@as(f32, 12), particles.dust_at(f, m, .down, false)[0]);
     try std.testing.expectEqual(@as(f32, 8), particles.dust_at(f, m, .down, true)[0]);
+}
+
+test "a blade's charge rings once, on the tick it comes full; a scroll's hold never" {
+    const t = std.testing;
+    var g = Game.init();
+    var rang_at: ?u32 = null;
+    for (0..combat.charge_full + 20) |_| {
+        g.step(test_util.press(.attack));
+        if (!g.sounds.contains(.blade_ready)) continue;
+        try t.expectEqual(@as(?u32, null), rang_at);
+        rang_at = g.player.mode_ticks;
+    }
+    try t.expectEqual(@as(?u32, combat.charge_full), rang_at);
+
+    var scroll = Game.init();
+    scroll.player.weapon = .fire;
+    for (0..combat.charge_full + 20) |_| {
+        scroll.step(test_util.press(.attack));
+        try t.expect(!scroll.sounds.contains(.blade_ready));
+    }
 }

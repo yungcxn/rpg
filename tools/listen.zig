@@ -19,6 +19,7 @@ const clip_files = .{
     @import("listen/wolf.zig"),
     @import("listen/relics.zig"),
     @import("listen/leopard.zig"),
+    @import("listen/blades.zig"),
     @import("listen/moon.zig"),
     @import("listen/fallow.zig"),
     @import("listen/dreck.zig"),

@@ -570,6 +570,7 @@ fn step_weapons(self: *Game) void {
     }
     self.blade_was_out = blade != null;
     player_sounds.charge_growl(self);
+    player_sounds.charge_ready(self);
     cyborg.hold(self);
     const cast = self.player.cast_now();
     if (cast != .none) {

@@ -352,6 +352,8 @@ pub const Id = enum {
     leaf_land,
     drop_land,
     spark_land,
+    blade_ready,
+    blade_ready_b,
 };
 
 const families = .{

@@ -778,6 +778,15 @@ pub fn invulnerable(self: *const Player) bool {
         self.mode_ticks < invulnerable_to_tick;
 }
 
+/// ticks since a blade's held charge came full (let go now, it swings charged); null while it
+/// fills and for a cast's, a form's or an arm's hold
+pub fn charge_full_for(self: *const Player) ?u32 {
+    const blade = combat.classes.getPtrConst(self.fighter()).kind == .blade;
+    if (self.mode != .attack or self.move != .charge or !blade) return null;
+    if (self.mode_ticks < combat.charge_full) return null;
+    return self.mode_ticks - combat.charge_full;
+}
+
 pub fn swing_phase(self: *const Player) u32 {
     if (look.pose(self).held) return 0;
     return combat.phase(self.spec(), self.mode_ticks);

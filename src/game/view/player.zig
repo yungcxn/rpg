@@ -11,6 +11,8 @@ const lantern = @import("../Game/forms/lantern.zig");
 const carry = @import("player/carry.zig");
 const rewind = @import("fight/rewind.zig");
 const vampire = @import("player/vampire.zig");
+const particles = @import("../fx/particles.zig");
+const combat = @import("../fight/combat.zig");
 const wellchain = @import("fight/wellchain.zig");
 
 // the body's 48 px frame in the overlay: its corner from the body cell
@@ -20,6 +22,7 @@ const art_blade_pack = @import("../art/base/blade_pack.zig");
 const art_cyborg = @import("../art/forms/cyborg.zig");
 const art_ink = @import("../art/base/ink.zig");
 const art_player = @import("../art/player.zig");
+const art_sheet = @import("../art/base/sheet.zig");
 const blade_room = @import("blade_room");
 const art_props = @import("../art/props.zig");
 const engine = @import("engine");
@@ -103,6 +106,39 @@ fn blade_at(
     return engine.cell.feet_x(engine.cell.feet_up(s, @intCast(feet[1])), feet_x);
 }
 
+// a blade's charge come full: a star twinkles on its tip, a step every `glint_step_ticks`
+const glint_steps = [_]particles.Shape{ .dot, .plus, .star, .star, .plus, .dot };
+const glint_step_ticks = 2;
+
+fn charge_glint(
+    p: *const Player,
+    look: art_player.sword.BladeLook,
+    me: engine.layout.Sprite,
+) ?engine.layout.Sprite {
+    const since = p.charge_full_for() orelse return null;
+    const step = since / glint_step_ticks;
+    if (step >= glint_steps.len) return null;
+    const dir = player_look.shown_dir(p);
+    const shown = art_player.sword.frame(
+        player_look.blade_block(p),
+        null,
+        look,
+        dir,
+        p.swing_phase(),
+    ) orelse return null;
+    const cell_w = blade_room.cell_px[0];
+    const tip_x = if (dir == .left) cell_w - 1 - shown.tip[0] else shown.tip[0];
+    const corner = cell_corner(p, me);
+    const cell = particles.shape_cell(glint_steps[step], .snow, true);
+    return engine.cell.sprite(
+        corner[0] + @as(f32, @floatFromInt(tip_x)) - particles.origin[0],
+        corner[1] + @as(f32, @floatFromInt(shown.tip[1])) - particles.origin[1],
+        cell,
+        1,
+        1,
+    );
+}
+
 // the blade cell's top left corner, the left facing mirrored about the body's frame
 fn cell_corner(p: *const Player, me: engine.layout.Sprite) [2]f32 {
     const room = blade_room.room;
@@ -170,6 +206,37 @@ test "every packed blade frame's feet fit the sprite's feet fields, either facin
             try std.testing.expect(feet[1] <= std.math.maxInt(art_blade_pack.FeetUp));
         }
     };
+}
+
+test "a charge come full glints on its blade's tip in every facing, then stops" {
+    var g = Game.init();
+    const p = &g.player;
+    p.mode = .attack;
+    p.move = .charge;
+    p.charge_from = .light1;
+    for ([_]combat.Weapon{ .hedgecutter, .bridgebreaker, .wren, .moon, .wellchain }) |w| {
+        p.weapon = w;
+        for ([_]engine.Strip.Dir{ .right, .left, .down, .up }) |d| {
+            p.dir = d;
+            p.mode_ticks = combat.charge_full - 1;
+            const me = player_look.sprite_at(p, 0);
+            try std.testing.expectEqual(@as(?engine.layout.Sprite, null), charge_glint(p, 0, me));
+            p.mode_ticks = combat.charge_full + 2 * glint_step_ticks;
+            const glint = charge_glint(p, 0, me).?;
+            const blade = sword_sprite(p, 0, me).?;
+            const c: engine.layout.Cell = @bitCast(blade.cell);
+            const size: engine.layout.Size = @bitCast(blade.size);
+            const box_w = @as(usize, size.w) * engine.layout.tile_px;
+            const in_x: usize = @intFromFloat(glint.x + particles.origin[0] - blade.x);
+            const in_y: usize = @intFromFloat(glint.y + particles.origin[1] - blade.y);
+            const sheet_x = @as(usize, c.tx) * engine.layout.tile_px +
+                if (c.flip) box_w - 1 - in_x else in_x;
+            const sheet_y = @as(usize, c.ty) * engine.layout.tile_px + in_y;
+            try std.testing.expect(art_sheet.pixel(sheet_x, sheet_y) != 0);
+            p.mode_ticks = combat.charge_full + glint_steps.len * glint_step_ticks;
+            try std.testing.expectEqual(@as(?engine.layout.Sprite, null), charge_glint(p, 0, me));
+        }
+    }
 }
 
 // the lowest inked px of a frame's box, from the box's top (the sheet's ink per tile)
@@ -321,6 +388,8 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View) flora.Wade {
             // mast and stone in one), a mast alone look when Boulderhead gets one
         } else if (sword_sprite(&game.player, game.blade_look(), me)) |sw| {
             sorted.add_keyed(sw, blade_key);
+            const glint = charge_glint(&game.player, game.blade_look(), me);
+            if (glint) |g| sorted.add_keyed(g, blade_key);
         }
         if (off_sprite(&game.player, game.blade_look(), me)) |sw| {
             const far = game.player.dir != .down;
@@ -372,6 +441,7 @@ fn add_chain(sorted: *Sorted, game: *const Game, me: engine.layout.Sprite, key: 
         shift,
     );
     if (sw) |s| sorted.add_keyed(s, key);
+    if (charge_glint(p, look, me)) |g| sorted.add_keyed(g, key);
 }
 
 // a chain frame's hand in the world and where its head starts, the left facing mirrored
@@ -434,7 +504,7 @@ test {
 test "a scroll is read aloud: no blade overlay through any phase of a cast" {
     var g = Game.init();
     g.player.mode = .attack;
-    for ([_]@import("../fight/combat.zig").Weapon{ .fire, .thunder }) |w| {
+    for ([_]combat.Weapon{ .fire, .thunder }) |w| {
         g.player.weapon = w;
         g.player.move = .light1;
         for (0..g.player.spec().total()) |k| {

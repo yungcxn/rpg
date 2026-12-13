@@ -21,8 +21,8 @@
       "id": "combat-fix",
       "title": "combat fixes and playtest rounds: ring, mana, charge, round 1",
       "topic": "combat-fix",
-      "state": "ready",
-      "at": "2026-12-12 21:10",
+      "state": "review",
+      "at": "2026-12-13 03:40",
       "after": [],
       "notes": [
         "the user 2026-12-10: after weapon batch, complexity, state-dump, hot-reload, live-testing",
@@ -114,7 +114,7 @@
         {
           "id": "wren-lunge",
           "title": "Wren: forward + light keeps the chain, the lunge on heavy + forward",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "fight/branches.zig:80 early_lights light forward -> lunge"
           ]
@@ -131,10 +131,13 @@
         {
           "id": "charge-cue",
           "title": "a blade charge reaching charge_full: a glint on the blade and a small sound",
-          "state": "ready",
+          "state": "review",
           "notes": [
-            "the user 2026-12-12: only glint and small sound; review page for look and sound"
-          ]
+            "the user 2026-12-12: only glint and small sound; review page for look and sound",
+            "built: star twinkle on the blade tip (pack tips), 12 ticks; sound a or b",
+            "after the verdict: drop the losing recipe (blade_ready_b or rename b)"
+          ],
+          "page": "2026-12-13-charge-cue"
         },
         {
           "id": "thunder-thresholds",

@@ -42,6 +42,7 @@ const Box = struct {
     w: usize,
     h: usize,
     px: []const u8,
+    tip: [2]u8 = .{ 0, 0 },
     x: usize = 0,
     y: usize = 0,
 };
@@ -88,11 +89,18 @@ pub fn pack_blades(
             }
             const frames = grid.w / cell_px[0];
             if (frames > pack.max_frames) return error.TooManyFrames;
+            var hand: [2]f64 = .{ blade_room.feet[0], blade_room.feet[1] };
             for (0..frames) |f| {
+                if (spec.frames[f].parts.hand) |at| hand = .{
+                    at[0] + blade_room.room.left,
+                    at[1] + blade_room.room.up,
+                };
                 var tiles = inked_tiles(grid, f, cell_tiles) orelse continue;
                 try grow_feet(&tiles[0], &tiles[1]);
                 const of: Of = .{ .blade = .{ s, look, facing, f } };
-                try boxes.append(arena, try boxed(arena, grid, f, cell_tiles, tiles, of));
+                var box = try boxed(arena, grid, f, cell_tiles, tiles, of);
+                box.tip = tip_of(grid, f, hand);
+                try boxes.append(arena, box);
             }
         }
     };
@@ -118,7 +126,16 @@ pub fn pack_blades(
         .px = try arena.alloc(u8, sheet_w * @max(rows, 1) * art.Grid.tile_px * 4),
     };
     @memset(img.px, 0);
-    const empty: pack.Frame = .{ .tx = 0, .ty = 0, .w = 0, .h = 0, .cell_tx = 0, .cell_ty = 0 };
+    const empty: pack.Frame = .{
+        .tx = 0,
+        .ty = 0,
+        .w = 0,
+        .h = 0,
+        .cell_tx = 0,
+        .cell_ty = 0,
+        .tip_x = 0,
+        .tip_y = 0,
+    };
     var table: pack.Table = @splat(@splat(@splat(@splat(empty))));
     var hits: pack.Hits = @splat(@splat(@splat(empty)));
     for (boxes.items) |b| {
@@ -136,6 +153,8 @@ pub fn pack_blades(
             .h = @intCast(b.h),
             .cell_tx = @intCast(b.cell[0]),
             .cell_ty = @intCast(b.cell[1]),
+            .tip_x = b.tip[0],
+            .tip_y = b.tip[1],
         };
         switch (b.of) {
             .blade => |at| table[at[0]][at[1]][at[2]][at[3]] = placed,
@@ -219,6 +238,33 @@ fn inked_tiles(grid: art.Grid, f: usize, cell: [2]usize) ?[2][2]usize {
         .{ (ink.x0 - left) / tile, ink.y0 / tile },
         .{ (ink.x1 - left + tile - 1) / tile, (ink.y1 + tile - 1) / tile },
     };
+}
+
+// frame f's inked px farthest from its hand (cell px): where the blade's tip is
+fn tip_of(grid: art.Grid, f: usize, hand: [2]f64) [2]u8 {
+    var tip: [2]u8 = .{ 0, 0 };
+    var most: f64 = -1;
+    for (0..cell_px[1]) |y| for (0..cell_px[0]) |x| {
+        if (grid.at(f * cell_px[0] + x, y) == 0) continue;
+        const along = [2]f64{
+            @as(f64, @floatFromInt(x)) - hand[0],
+            @as(f64, @floatFromInt(y)) - hand[1],
+        };
+        const far = along[0] * along[0] + along[1] * along[1];
+        if (far <= most) continue;
+        most = far;
+        tip = .{ @intCast(x), @intCast(y) };
+    };
+    return tip;
+}
+
+test "a tip is the inked px farthest from the hand" {
+    const grid = try art.Grid.init(std.testing.allocator, cell_px[0] * 2, cell_px[1]);
+    defer std.testing.allocator.free(grid.px);
+    grid.px[20 * grid.w + cell_px[0] + 30] = 1;
+    grid.px[22 * grid.w + cell_px[0] + 50] = 1;
+    grid.px[40 * grid.w + 70] = 1;
+    try std.testing.expectEqual([2]u8{ 50, 22 }, tip_of(grid, 1, .{ 30, 20 }));
 }
 
 // frame f's tiles lo to hi as a box, its px cropped out of the grid
