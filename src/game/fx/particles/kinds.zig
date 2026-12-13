@@ -7,6 +7,8 @@ const art_dummy = @import("../../art/dummy.zig");
 const art_fx = @import("../../art/fx.zig");
 const art_props = @import("../../art/props.zig");
 const engine = @import("engine");
+// ticks a poison spurt's drop may fly: more than its arc, it bursts as it lands
+const spurt_life = 60;
 
 pub const Id = enum(u8) {
     dust,
@@ -44,9 +46,8 @@ pub const Id = enum(u8) {
     blade_hit,
     paint,
     poison,
-    poison_jet,
-    poison_under,
-    poison_glob,
+    poison_spurt,
+    poison_droplet,
     poison_fleck,
     poison_bubble,
     flame,
@@ -360,42 +361,19 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .grip = 0,
         .splash = .poison_fleck,
     },
-    // Fallow's poison flung out of a cut along the swing (Pool.fling): a line of drops white
-    // as they leave the cut (they show on the tinted body), lime, green as they fall, over a
-    // line pink then purple (poison_under): one shows on either grass; bursting pink and purple
-    .poison_jet = .{
-        .steps = &.{
-            look(.snow, .dot), look(.lime, .dot), look(.lime, .dot),  look(.lime, .dot),
-            look(.lime, .dot), look(.lime, .dot), look(.green, .dot), look(.green, .dot),
-        },
-        .life = .{ 60, 60 },
+    // Fallow's poison spurting out of a cut body (poison_spurts): an ink outlined drop drawn
+    // by its motion (particles.drop_cell), two droplets hopping off where it lands
+    .poison_spurt = .{
+        .life = .{ spurt_life, spurt_life },
         .gravity = 0.14,
         .drag = 0.985,
         .grip = 0,
-        .splash = .poison_fleck,
+        .splash = .poison_droplet,
     },
-    .poison_under = .{
-        .steps = &.{
-            look(.pink, .dot),   look(.pink, .dot),   look(.purple, .dot), look(.purple, .dot),
-            look(.purple, .dot), look(.purple, .dot), look(.purple, .dot), look(.purple, .dot),
-        },
-        .life = .{ 60, 60 },
-        .gravity = 0.14,
-        .drag = 0.985,
+    .poison_droplet = .{
+        .life = .{ 7, 10 },
+        .gravity = 0.12,
         .grip = 0,
-        .splash = .poison_fleck,
-    },
-    // the jet's lead: a 2 px glob, the thickest of it
-    .poison_glob = .{
-        .steps = &.{
-            look(.snow, .blob), look(.lime, .blob), look(.lime, .blob),  look(.lime, .blob),
-            look(.lime, .blob), look(.lime, .blob), look(.green, .blob), look(.green, .blob),
-        },
-        .life = .{ 60, 60 },
-        .gravity = 0.14,
-        .drag = 0.985,
-        .grip = 0,
-        .splash = .poison_fleck,
     },
     // purple flecks bursting off a landed drop
     .poison_fleck = .{

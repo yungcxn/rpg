@@ -746,3 +746,11 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 2026-12-14 fallow-poison page round 3 (physics jet, lime over purple): "its still fully offset,
   and the coloring is a bit boring"; q and a: offset = not from the cut; colors: white glint,
   lime, pink (recommended). Asked whether the game holds the 16 colors: yes, 0 off px measured.
+2026-12-14 fallow-poison round 4 (one jet along the swing, white glint): "poison jet is still
+  offset, especially on the side attack. how about you make spurts from the enemy, that are many,
+  and not so huge?"
+2026-12-14 fallow-poison round 5 (many small spurts out of the body): "remove these other
+  particles what are they fore? and then stylize the new small spurts, they should also splash
+  in more directions. with stylize i mean not just not colors but proper outline etc. it does
+  not fit the rest"; q and a: chaff and pink line go, drawn outlined spurt cells, spurts all
+  around the body (all recommended, confirmed).

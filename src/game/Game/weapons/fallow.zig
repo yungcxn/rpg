@@ -6,6 +6,7 @@ const Game = @import("../../Game.zig");
 const Status = @import("../fight/Status.zig");
 const combat = @import("../../fight/combat.zig");
 const engine = @import("engine");
+const particles = @import("../world/particles.zig");
 
 // px the hook drags a struck mob toward the player
 const hook_px = 10;
@@ -13,14 +14,15 @@ const hook_px = 10;
 const turn_pitch = 16;
 const turn_gain = engine.Mixer.full * 4 / 5;
 
-/// a cut landed on mob i: a poison stack up to the level (one more on a weak mob, none on
-/// an immune one); the hook also drags it in
 pub const weapon: combat.Weapon = .fallow;
 
-pub fn cut(game: *Game, i: usize, _: @Vector(2, f32), _: bool) void {
+/// a cut landed on mob i: its poison spurts out, the killing cut's too, and a poison stack up
+/// to the level (one more on a weak mob, none on an immune one); the hook also drags it in
+pub fn cut(game: *Game, i: usize, from: @Vector(2, f32), _: bool) void {
+    const gain = game.blade_gain(.fallow);
+    const most = Status.max_of(game.mobs.kind[i], .poison, 1 + @as(u3, gain));
+    if (most > 0) particles.poison_spurts(game, i, from, gain);
     if (!game.mobs.alive(i)) return;
-    const level = 1 + @as(u3, game.blade_gain(.fallow));
-    const most = Status.max_of(game.mobs.kind[i], .poison, level);
     if (game.statuses.inflict(i, .poison, most, 1)) game_sound.play_at(
         game,
         .poison_hiss,
@@ -46,6 +48,7 @@ pub fn step(game: *Game, _: ?[4]f32) void {
 
 const t = std.testing;
 const test_util = @import("../test_util.zig");
+const mob_types = @import("../../entities/mobs/types.zig");
 const fallow = @import("../../fight/weapons/fallow.zig");
 const game_sound = @import("../sound.zig");
 
@@ -70,6 +73,30 @@ test "fallow: a landed cut poisons up to its level: level 1 one stack, level 2 t
     g.skilltree.set_blade_level(.fallow, 2);
     cut_once(&g);
     try t.expectEqual(2, poisoned(&g));
+}
+
+test "fallow: a cut spurts poison out of the body, more a level, most away from the player" {
+    var last: usize = 0;
+    for (1..4) |level| for ([_]mob_types.Kind{ .grazer, .crab }) |kind| {
+        var g = Game.init_plain();
+        _ = test_util.mob_target(&g, 20);
+        g.mobs.kind[0] = kind;
+        g.skilltree.set_blade_level(.fallow, @intCast(level));
+        cut(&g, 0, g.player.feet_middle(), false);
+        const drops = g.parts.count(.poison_spurt);
+        if (kind == .crab) {
+            try t.expectEqual(0, drops);
+            continue;
+        }
+        try t.expect(drops > last);
+        last = drops;
+        var toward_away: i32 = 0;
+        for (0..g.parts.n) |i| if (g.parts.kind[i] == .poison_spurt) {
+            try t.expect(g.parts.vz[i] > 0);
+            toward_away += g.parts.vx[i];
+        };
+        try t.expect(toward_away > 0);
+    };
 }
 
 test "fallow: the hook drags a staggered mob its px toward the player" {

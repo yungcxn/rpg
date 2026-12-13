@@ -23,7 +23,7 @@
       "title": "scythe redo (Fallow): creative specialties and moves, finished whole",
       "topic": "combat-fix",
       "state": "review",
-      "at": "2026-12-14 00:20",
+      "at": "2026-12-14 02:10",
       "after": [],
       "notes": [
         "the user 2026-12-13: \"i fear the scythe is not done\"; \"get really creative\"",
@@ -68,11 +68,11 @@
           "title": "poison squirts out of Fallow's cuts and drips off poisoned bodies (was sap)",
           "state": "review",
           "notes": [
-            "round 4: white leaving the cut (shows on the tinted body), lime, green; pink-purple line",
-            "page: LEFT round 2 drawn spurt | RIGHT physics jet; facings",
-            "open: a crab (immune) still gets the jet; a reap flings it back toward the player"
+            "round 6: drawn outlined drops (art_fx.poison_drop) by motion; no chaff, no pink line",
+            "page: A round 5 | B purple outline | C ink outline (in the build); sides, facings",
+            "spurts 3, 4, 6 of 2 drops all around the body, most away; droplets hop where one lands"
           ],
-          "page": "2026-12-13-fallow-poison"
+          "page": "2026-12-14-fallow-drops"
         },
         {
           "id": "scythe-build",

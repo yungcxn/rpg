@@ -14,8 +14,6 @@ const particle_kinds = @import("../../fx/particles/kinds.zig");
 const clouds = @import("clouds.zig");
 const Status = @import("../fight/Status.zig");
 const player_look = @import("../../player/look.zig");
-const Player = @import("../../Player.zig");
-const art_player = @import("../../art/player.zig");
 const fight_status = @import("../../fight/status.zig");
 const drip_reach = @Vector(2, f32){ 240, 140 };
 const drip_rate = 0.08;
@@ -30,16 +28,17 @@ const status_spark_every = 24;
 pub const zap_extra = 4;
 const arc_z = 5;
 const contact_px = 6;
-// Fallow's poison jet a blade look: drops, the lead's px a tick, its rise; the share of the
-// away from the player mixed into the swing's way
-// a line of lime drops over one of purple a px under (the jet's body), globs leading it
-const jet_drops = [3]usize{ 10, 14, 18 };
-const jet_globs = [3]usize{ 2, 3, 4 };
-const jet_speed = [3]f32{ 2.0, 2.4, 2.8 };
-const jet_tail = 0.2;
-const jet_glob_tail = 0.85;
-const jet_up = 2.1;
-const jet_away = 0.35;
+// Fallow's poison spurts out of a cut body: spurts a level, each a few drops leaving the body's
+// outline where it points; one in `spurt_anywhere` any way round, the rest fanned this far
+// (radians) either side of the away from the player
+const spurts = [3]usize{ 3, 4, 6 };
+const spurt_drops = 2;
+const spurt_anywhere = 2;
+const spurt_fan = 1.2;
+const spurt_speed = [2]f32{ 0.8, 2.0 };
+const spurt_up = [2]f32{ 0.6, 1.8 };
+const spurt_tail = 0.55;
+const spurt_z = [2]f32{ 0.3, 0.8 };
 const heel_px = 3;
 const crown_rim_left = @Vector(2, f32){ 1, 8 };
 const crown_rim_right = @Vector(2, f32){ 25, 31 };
@@ -119,43 +118,26 @@ pub fn blade_hit(self: *Game, at: @Vector(2, f32), foot: f32, from: @Vector(2, f
         const toward = if (b.up) std.math.pi / 2.0 else away;
         p.spray(b.kind, ground, z, b.n, toward, b.spread, b.speed, b.lift);
     }
-    if (w == .fallow) poison_jet(self, ground, z, away, @min(look, 2));
 }
 
-// Fallow's cut flings poison out along the blade's swing (tipped a little away from the player,
-// so it never flies back into them), more of it a level
-fn poison_jet(self: *Game, ground: @Vector(2, f32), z: f32, away: f32, level: usize) void {
-    const along = swing_dir(&self.player) orelse away;
-    const mixed = [2]f32{
-        @cos(along) + @cos(away) * jet_away,
-        @sin(along) + @sin(away) * jet_away,
-    };
-    const dir = std.math.atan2(mixed[1], mixed[0]);
-    const speed = jet_speed[level];
+/// poison spurting out of mob i cut from `from`, more spurts a level: each from the spot on the
+/// body's outline it points out of, all around it, most away from the player
+pub fn poison_spurts(self: *Game, i: usize, from: @Vector(2, f32), level: u2) void {
     const p = &self.parts;
-    p.fling(.poison_glob, ground, z, jet_globs[level], dir, speed, jet_glob_tail, jet_up);
-    const n = jet_drops[level];
-    p.fling(.poison_jet, ground, z, n, dir, speed, jet_tail, jet_up);
-    p.fling(.poison_under, ground, z - 1, n, dir, speed, jet_tail, jet_up);
-}
-
-// the way the blade's tip moves on screen into this frame (the frame before to this one), the
-// view's y as the ground's; null with no tip drawn in either
-fn swing_dir(p: *const Player) ?f32 {
-    const phase = p.swing_phase();
-    if (phase == 0) return null;
-    const block = player_look.blade_block(p);
-    const own = player_look.smeared(p);
-    const dir = player_look.shown_dir(p);
-    const now = art_player.sword.frame(block, own, 0, dir, phase) orelse return null;
-    const before = art_player.sword.frame(block, own, 0, dir, phase - 1) orelse return null;
-    const moved = [2]f32{
-        @as(f32, @floatFromInt(now.tip[0])) - @as(f32, @floatFromInt(before.tip[0])),
-        @as(f32, @floatFromInt(now.tip[1])) - @as(f32, @floatFromInt(before.tip[1])),
-    };
-    if (moved[0] == 0 and moved[1] == 0) return null;
-    const x = if (dir == .left) -moved[0] else moved[0];
-    return std.math.atan2(moved[1], x);
+    const b = self.mobs.body_of(i);
+    const half_width = b[2] / 2;
+    const middle = b[0] + half_width;
+    const foot = b[1] + b[3];
+    const away = std.math.atan2(foot - from[1], middle - from[0]);
+    for (0..spurts[level]) |_| {
+        const fan: f32 = if (p.chance(spurt_anywhere)) std.math.pi else spurt_fan;
+        const dir = away + p.range(-fan, fan);
+        const at = [2]f32{ middle + @cos(dir) * half_width, foot };
+        const z = p.range(b[3] * spurt_z[0], b[3] * spurt_z[1]);
+        const speed = p.range(spurt_speed[0], spurt_speed[1]);
+        const up = p.range(spurt_up[0], spurt_up[1]);
+        p.fling(.poison_spurt, at, z, spurt_drops, dir, speed, spurt_tail, up);
+    }
 }
 
 /// a spray of bits a blade look throws on a hit; up: straight down the screen, not away
@@ -213,13 +195,8 @@ const hit_sprays = std.EnumArray(combat.Weapon, [3][]const Spray).init(.{
         &.{spray(.scrap, 4, 1.0, 1.0, 1.2)},
         &.{spray(.spark, 3, 0.8, 1.4, 1.0)},
     },
-    // beside its poison spurts (poison_spurts) the rusty iron throws dry chaff of the resting
-    // field, the glass withered leaves of its vine
-    .fallow = .{
-        &.{spray(.chaff, 5, 1.4, 1.0, 1.2)},
-        &.{spray(.chaff, 3, 1.4, 1.0, 1.2)},
-        &.{spray(.leaf_orange, 3, 1.2, 0.9, 1.4)},
-    },
+    // its poison spurts out of the body instead (poison_spurts)
+    .fallow = no_sprays,
     .moon = no_sprays,
     .dreck = no_sprays,
     .thunder = no_sprays,

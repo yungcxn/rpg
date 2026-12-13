@@ -4,6 +4,7 @@ const std = @import("std");
 const palette = @import("palette");
 const kinds = @import("particles/kinds.zig");
 const art_player = @import("../art/player.zig");
+const art_fx = @import("../art/fx.zig");
 const art_sheet = @import("../art/base/sheet.zig");
 const engine = @import("engine");
 
@@ -49,6 +50,17 @@ const flip_bit = 2;
 // a shape runs along its motion when one axis beats the other by this factor
 const streak_ratio = 2;
 
+// a poison drop's cells (art_fx.poison_drop): per aim (up, up right, right, down right, down) a
+// long and a short streak, then the round drop and its splash's droplet; on screen it streaks
+// long over `drop_fast` px a tick, short over `drop_slow`, round below; a slope under 2/5
+// (about 22 degrees) off an axis keeps to the axis
+const drop_round = 10;
+const drop_droplet = 11;
+const drop_fast = 1.1;
+const drop_slow = 0.55;
+const aim_near = 2;
+const aim_far = 5;
+
 // how a leaf in the air shows through its swing, an eighth of it a pose: a rocking one
 // tilts with the swing, edge on at the turns and mirrored on the way back; a tumbling one
 // turns over twice a swing, its paler back catching the sun half the time
@@ -91,6 +103,15 @@ pub fn sprite(pool: *const Pool, i: usize) engine.layout.Sprite {
     const x = @floor(ground_xy[0] + wobble);
     const y = @floor(ground_xy[1] - pool.height(i));
     if (pool.kind[i] == .blade_hit) return hit_sprite_at(pool, i, .{ x, y });
+    if (pool.kind[i] == .poison_spurt or pool.kind[i] == .poison_droplet) {
+        return engine.cell.flat(engine.cell.sprite(
+            x - engine.layout.tile_px / 2,
+            y - engine.layout.tile_px / 2,
+            drop_cell(pool, i),
+            1,
+            1,
+        ));
+    }
     if (spec.steps.len == 0) {
         var cell: engine.layout.Cell = @bitCast(spec.cell);
         cell.flip = spec.tumble and (pool.age[i] / tumble_ticks +% pool.vary[i]) % 2 == 0;
@@ -116,6 +137,30 @@ pub fn sprite(pool: *const Pool, i: usize) engine.layout.Sprite {
     return engine.cell.flat(
         engine.cell.sprite(x - origin_x, y - origin[1], @bitCast(cell), 1, 1),
     );
+}
+
+// a poison drop's cell by its motion on screen (its ground y plus its fall), mirrored going left
+fn drop_cell(pool: *const Pool, i: usize) u32 {
+    if (pool.kind[i] == .poison_droplet) return art_fx.poison_drop.cell(drop_droplet);
+    const across: i64 = pool.vx[i];
+    const down: i64 = @as(i64, pool.vy[i]) - pool.vz[i];
+    const run = @abs(across);
+    const rise = @abs(down);
+    const vel: f32 = engine.particles.vel_one;
+    const fast: u64 = @intFromFloat(drop_fast * vel);
+    const slow: u64 = @intFromFloat(drop_slow * vel);
+    const speed_squared = run * run + rise * rise;
+    if (speed_squared < slow * slow) return art_fx.poison_drop.cell(drop_round);
+    const up = down < 0;
+    const aim: u32 = if (rise * aim_far < run * aim_near)
+        2
+    else if (run * aim_far < rise * aim_near)
+        (if (up) 0 else 4)
+    else if (up) 1 else 3;
+    const short: u32 = @intFromBool(speed_squared < fast * fast);
+    var cell: engine.layout.Cell = @bitCast(art_fx.poison_drop.cell(aim * 2 + short));
+    cell.flip = across < 0;
+    return @bitCast(cell);
 }
 
 const HitPick = packed struct(u8) { weapon: u4, level: u2, mirrored: bool, rest: u1 = 0 };
@@ -236,6 +281,34 @@ test "a particle draws as its shape's cell, on whole px, origin pixel on its spo
     try t.expectEqual(Shape.tall, streak(.{ 0, 0, 512 }).?);
     try t.expectEqual(Shape.lash, streak(.{ 384, 0, 384 }).?);
     try t.expectEqual(@as(?Shape, null), streak(.{ 50, 0, 50 }));
+}
+
+test "a poison drop streaks the way it flies on screen, round when slow, mirrored going left" {
+    const t = std.testing;
+    const Case = struct { vel: [3]f32, frame: u32, flip: bool };
+    const cases = [_]Case{
+        .{ .vel = .{ 2, 0, 0 }, .frame = 4, .flip = false },
+        .{ .vel = .{ -2, 0, 0 }, .frame = 4, .flip = true },
+        .{ .vel = .{ 0.8, 0, 0 }, .frame = 5, .flip = false },
+        .{ .vel = .{ 0, 0, 2 }, .frame = 0, .flip = false },
+        .{ .vel = .{ 1.5, 0, 1.5 }, .frame = 2, .flip = false },
+        .{ .vel = .{ -1.5, 0, -1.5 }, .frame = 6, .flip = true },
+        .{ .vel = .{ 0, 0.5, -2 }, .frame = 8, .flip = false },
+        .{ .vel = .{ 0.2, 0, 0.3 }, .frame = drop_round, .flip = false },
+    };
+    for (cases) |c| {
+        var p: Pool = .{};
+        p.emit(.poison_spurt, .{ 100, 100 }, 10, c.vel);
+        const shown: engine.layout.Cell = @bitCast(sprite(&p, 0).cell);
+        const drawn: engine.layout.Cell = @bitCast(art_fx.poison_drop.cell(c.frame));
+        try t.expectEqual([3]u32{ drawn.tx, drawn.ty, @intFromBool(c.flip) }, [3]u32{
+            shown.tx, shown.ty, @intFromBool(shown.flip),
+        });
+    }
+    var p: Pool = .{};
+    p.emit(.poison_droplet, .{ 100, 100 }, 0, .{ -2, 0, 1 });
+    const droplet: engine.layout.Cell = @bitCast(sprite(&p, 0).cell);
+    try t.expectEqual(art_fx.poison_drop.tx + drop_droplet, droplet.tx);
 }
 
 test "every shape cell holds its shape, every color in the palette's place" {

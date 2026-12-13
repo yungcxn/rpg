@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-13 23:05",
-      "secs": 23.886,
+      "at": "2026-12-14 00:39",
+      "secs": 21.546,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -64,8 +64,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-14 00:12",
-      "secs": 97.966866007,
+      "at": "2026-12-14 00:28",
+      "secs": 96.448497481,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -79,12 +79,12 @@
     },
     {
       "at": "2026-12-07 19:25",
-      "what": "flake: the px test binary (test-quick) failed once on 2026-12-07 with no failing test kept in the output; it passed 3 times alone and in the next test-quick. Again 2026-12-08: two test binaries, output cut by a grep; next 3 runs green. Keep the full output next time.",
+      "what": "flake: the px test binary (test-quick) failed once on 2026-12-07 with no failing test kept in the output; it passed 3 times alone and in the next test-quick. Again 2026-12-08: two test binaries, output cut by a grep; next 3 runs green. Again 2026-12-14: the art tools binary (art.cli tests), only its usage stderr and \"failed command\" shown (tail -15), green on the rerun. Keep the full output next time.",
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-13 23:56",
-      "secs": 24.283,
+      "at": "2026-12-14 00:41",
+      "secs": 24.284,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""

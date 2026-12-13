@@ -142,7 +142,13 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   pool's physics: flung from the cut along the swing in one line of graded speeds, landing on
   the ground drop by drop, more liquid a level; round 3 "not from the cut", "boring" colors
   (q and a): drops white leaving the cut, lime, green, over a pink then purple line, bursting
-  pink, purple, wine (the 16 colors only: hard-rules); a poisoned body drips lime
+  pink, purple, wine (the 16 colors only: hard-rules); round 4 "still offset, especially on
+  the side": the user asked many small spurts out of the enemy (round 5, the body, not the
+  blade's contact point, only on a body that takes poison); round 5 "not fit the rest" (q and
+  a 2026-12-14): no chaff, no under line; drawn outlined drops picked by the drop's motion
+  (long and short streak, round; two droplets hop off a landing), all around the body, most
+  away from the player; the lime body vanished on lime grass (green body, lime crescent);
+  round 6 asks purple or ink outline; a poisoned body drips lime
   and bubbles, bursting purple: "the poisoned effect walk is nice").
   Machines take poison (blood and poison were never ruled out for them). Poison: max 3, a
   landed hit adds a stack (level 1 up to 1,
