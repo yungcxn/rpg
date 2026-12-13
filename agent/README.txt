@@ -182,11 +182,14 @@ sound/ (refsound zig run, loud zig build loud).
   file in src keeps an unused top level import or alias (a name in a string or comment is no
   use); a gate step, exit 1 on either.
 - ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless]
-  [--offscreen] [--size WxH] [--no-build] [--stay] [--arg x] builds (zig build install; --no-build
-  when the caller built, as gate and perf), starts the game paused, checks exit and
-  validation log (playbooks/ctl.txt). --offscreen: the real gpu, no
-  window (RPG_OFFSCREEN: own images, no surface or swap chain). --stay: the game keeps
-  running at .zig-cache/rpg-stay.sock for later calls (live testing, hot reload).
+  [--offscreen] [--size WxH] [--no-build] [--stay] [--sound file] [--arg x] builds (zig build
+  install; --no-build when the caller built, as gate and perf), starts the game paused, checks
+  exit and validation log (playbooks/ctl.txt). Its games never play on the device (the user
+  2026-12-13): the sound goes into a raw s16 stereo 32 kHz file (rpg --sound-file), deleted
+  after the run; --sound keeps it (zig build loud -- <file> 32000 2; cut it for a page).
+  --offscreen: the real gpu, no window (RPG_OFFSCREEN: own images, no surface or swap chain).
+  --stay: the game keeps running at .zig-cache/rpg-stay.sock for later calls (live testing,
+  hot reload).
   debug [on|off|all|actors|world]: the debug
   view (F3 in game; boxes, senses, states) for shots with boxes on (kb/debug-view.txt).
 - px (zig build px -- <cmd>): pixel art on assets/sheet.png: get put view audit turn

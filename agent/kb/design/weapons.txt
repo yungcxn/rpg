@@ -137,9 +137,13 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
 - poison scythe: poison; its heavy moves the whole player in a dash; moves and levels proposed.
   Fallow (the user 2026-12-08, q and a): the scythe of a field left to rest that never woke up;
   whatever it cuts slowly stops; its cuts squirt poison (the user 2026-12-13: "poison particles
-  not sap", q and a: green droplets with a purple fleck and splash; a poisoned body drips and
-  bubbles the same poison). Machines take poison (blood and poison were never ruled out for
-  them). Poison: max 3, a landed hit adds a stack (level 1 up to 1,
+  not sap", q and a: green with purple; round 1 of loose dots and ringed drops "just circles",
+  round 2 a drawn spurt "fully physically wrong"; q and a 2026-12-13: the spurt is the particle
+  pool's physics: flung from the cut along the swing in one line of graded speeds, landing on
+  the ground drop by drop in purple splashes, more liquid a level; a poisoned body drips lime
+  and bubbles, bursting purple: "the poisoned effect walk is nice").
+  Machines take poison (blood and poison were never ruled out for them). Poison: max 3, a
+  landed hit adds a stack (level 1 up to 1,
   2 up to 2, 3 up to 3), a stack 4 s; each stack drains 10 hp (a half heart) per 48 px the target
   moves, its own steps and knocks or pulls alike; it can kill. Collie weak (a lean runner, its lines
   run hot), crab immune (the shell seals the cuts), the rest normal. Moves, the reaper: lights 3, a

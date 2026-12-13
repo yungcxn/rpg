@@ -22,7 +22,7 @@
       "title": "scythe redo (Fallow): creative specialties and moves, finished whole",
       "topic": "combat-fix",
       "state": "review",
-      "at": "2026-12-13 23:23",
+      "at": "2026-12-13 23:59",
       "after": [],
       "notes": [
         "the user 2026-12-13: \"i fear the scythe is not done\"; \"get really creative\"",
@@ -67,9 +67,9 @@
           "title": "poison squirts out of Fallow's cuts and drips off poisoned bodies (was sap)",
           "state": "review",
           "notes": [
-            "built in main: drop cell (205,6) redrawn, squirt, fleck, bubble kinds; tint poison",
-            "page: A sap | B green jet (in code) | C purple jet (shot only: squirt steps pink)",
-            "the jet is ~16 px at 1x; green bits vanish on green grass, drops read by ink ring"
+            "round 3 (\"physically wrong\"; walk kept): Pool.fling along the blade tip's swing",
+            "page: LEFT round 2 drawn spurt | RIGHT physics jet (lime over purple lines, globs)",
+            "open: a crab (immune) still gets the jet; a reap flings it back toward the player"
           ],
           "page": "2026-12-13-fallow-poison"
         },

@@ -1,4 +1,4 @@
-//! sound out through alsa loaded at run time: a mixing thread fed lock free by the game
+//! sound out through alsa loaded at run time, or into a file: a mix thread fed lock free
 
 const std = @import("std");
 const Mixer = @import("audio/Mixer.zig");
@@ -47,9 +47,16 @@ trade_slot: ?*Mixer = null,
 mixing: std.atomic.Value(bool) = .init(false),
 // the mix thread's time since a frame last took it (the frame's audio lap)
 mixed_ns: std.atomic.Value(u64) = .init(0),
+// where the mix goes instead of the device: raw s16 stereo at synth.rate, written at the pace a
+// device would take it (ctl's test games: the desktop never hears them)
+sink: ?Sink = null,
 
-pub fn start(self: *Audio, tables: Mixer.Tables) void {
+const Sink = struct { io: std.Io, file: std.Io.File, started_ns: u64, frames: u64 = 0 };
+
+/// sound_file: the mix goes there instead of the device ("" plays it)
+pub fn start(self: *Audio, tables: Mixer.Tables, io: std.Io, sound_file: []const u8) void {
     self.* = .{ .mixer = .init(tables) };
+    if (sound_file.len > 0) return self.start_sink(io, sound_file);
     var lib = std.DynLib.open("libasound.so.2") catch {
         std.log.info("audio: no libasound.so.2, sound off", .{});
         return;
@@ -74,6 +81,23 @@ pub fn start(self: *Audio, tables: Mixer.Tables) void {
     self.lib = lib;
     self.pcm = pcm;
     std.log.info("audio: on, alsa default, {d} hz stereo", .{synth.rate});
+    self.spawn();
+}
+
+fn start_sink(self: *Audio, io: std.Io, path: []const u8) void {
+    const file = std.Io.Dir.cwd().createFile(io, path, .{}) catch |err| {
+        std.log.info("audio: {s} ({s}), sound off", .{ path, @errorName(err) });
+        return;
+    };
+    self.sink = .{ .io = io, .file = file, .started_ns = perf.now() };
+    std.log.info("audio: into {s}, raw s16 stereo {d} hz, none on the device", .{
+        path,
+        synth.rate,
+    });
+    self.spawn();
+}
+
+fn spawn(self: *Audio) void {
     self.mixing.store(true, .release);
     self.thread = std.Thread.spawn(.{}, run, .{self}) catch {
         self.mixing.store(false, .release);
@@ -86,6 +110,8 @@ pub fn stop(self: *Audio) void {
     self.quit.store(true, .release);
     if (self.thread) |thread| thread.join();
     self.thread = null;
+    if (self.sink) |s| s.file.close(s.io);
+    self.sink = null;
     if (self.pcm) |pcm| _ = self.api.close(pcm);
     self.pcm = null;
     if (self.lib) |*lib| lib.close();
@@ -169,6 +195,19 @@ fn unpack_room(v: u32) Mixer.Room {
     };
 }
 
+// a block into the file, then the wait until a device would want the next; false: lost
+fn sink_write(s: *Sink, buf: []const i16) bool {
+    s.file.writeStreamingAll(s.io, std.mem.sliceAsBytes(buf)) catch {
+        std.log.info("audio: sound file lost, sound off", .{});
+        return false;
+    };
+    s.frames += buf.len / Mixer.channels;
+    const due = s.started_ns + s.frames * std.time.ns_per_s / synth.rate;
+    const now = perf.now();
+    if (due > now) s.io.sleep(.fromNanoseconds(due - now), .awake) catch {};
+    return true;
+}
+
 fn run(self: *Audio) void {
     defer self.mixing.store(false, .release);
     var buf: [Mixer.block_frames * Mixer.channels]i16 = undefined;
@@ -194,6 +233,10 @@ fn run(self: *Audio) void {
         const started = perf.now();
         self.mixer.mix(&buf);
         _ = self.mixed_ns.fetchAdd(perf.now() - started, .monotonic);
+        if (self.sink) |*s| {
+            if (!sink_write(s, &buf)) return;
+            continue;
+        }
         const pcm = self.pcm.?;
         const wrote = self.api.writei(pcm, &buf, Mixer.block_frames);
         if (wrote < 0 and self.api.recover(pcm, @intCast(wrote), 1) < 0) {

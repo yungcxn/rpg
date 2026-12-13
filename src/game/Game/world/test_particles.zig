@@ -156,6 +156,27 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
     try t.expectEqual(@as(usize, 0), g.parts.count(.blade_hit));
 }
 
+test "Fallow's cut flings poison in a line, more a level, never back at the player" {
+    const t = std.testing;
+    var last: usize = 0;
+    for (0..art_player.sword.looks) |level| {
+        var g = Game.init_plain();
+        g.player.weapon = .fallow;
+        g.player.dir = .right;
+        g.skilltree.set_blade_level(.fallow, @intCast(level + 1));
+        world_particles.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
+        const drops = g.parts.count(.poison_jet) + g.parts.count(.poison_glob);
+        try t.expectEqual(g.parts.count(.poison_jet), g.parts.count(.poison_under));
+        try t.expect(drops > last);
+        last = drops;
+        for (0..g.parts.n) |i| if (g.parts.kind[i] == .poison_jet or
+            g.parts.kind[i] == .poison_glob)
+        {
+            try t.expect(g.parts.vx[i] > 0 and g.parts.vz[i] > 0);
+        };
+    }
+}
+
 test "Reach's heavies ring the bell's hit at every level, its jabs hit as their level" {
     const t = std.testing;
     for (0..art_player.sword.looks) |level| for (

@@ -737,3 +737,9 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   to you i want a spin": the spin is the pick, the three concepts dropped (q and a).
 2026-12-13 fallow-sap page (hit sprays per level, the sap bead): "it should really squirt poison
   particles not sap"; q and a: green with purple, the drips off a poisoned body the same poison.
+2026-12-13 fallow-poison page round 1 (green jet of loose dots, ink-ringed drops): "its not a
+  squirt/spurt, its just circles. redo"; redone as a drawn spurt (an ink-edged arcing jet
+  breaking into drops) out of the body's far side; drips thin lime streaks, no ringed circles.
+2026-12-13 fallow-poison page round 2 (drawn spurt out of the far side; drips lime streaks):
+  "the poison spurt idea becomes nice now but its fully physically wrong, not making any sense.
+  the poisoned effect walk is nice" (drips and bubbles kept).

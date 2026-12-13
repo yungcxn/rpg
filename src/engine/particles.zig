@@ -35,6 +35,10 @@ pub const view_squash = 0.6;
 const spray_low = 0.67;
 const spray_high = 1.33;
 const range_steps = 1024;
+// a fling's drops stray up to this far (radians) off its line, each by its place in it, so two
+// flings alike lie one on the other
+const fling_stray = 0.06;
+const fling_stray_step = 2.4;
 // a landed drop's flecks: sideways and up, px a tick
 const fleck_speed = 0.3;
 const fleck_up = 0.6;
@@ -213,6 +217,32 @@ pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
                 const vz = up * self.range(spray_low, spray_high);
                 const ground_vel = [2]f32{ @cos(angle) * along, @sin(angle) * along * view_squash };
                 self.emit(kind, at, z, .{ ground_vel[0], ground_vel[1], vz });
+            }
+        }
+
+        /// `n` flung along `dir` at once in one line: the lead at `speed`, each next one slower
+        /// down to the `tail` share and rising less, so the jet stretches out as it flies and
+        /// comes down drop by drop, the slowest first and nearest
+        pub fn fling(
+            self: *Self,
+            kind: Id,
+            at: [2]f32,
+            z: f32,
+            n: usize,
+            dir: f32,
+            speed: f32,
+            tail: f32,
+            up: f32,
+        ) void {
+            for (0..n) |k| {
+                const along_line: f32 = if (n == 1) 0 else @as(f32, @floatFromInt(k)) /
+                    @as(f32, @floatFromInt(n - 1));
+                const share = 1 - (1 - tail) * along_line;
+                const stray = @sin(@as(f32, @floatFromInt(k)) * fling_stray_step) * fling_stray;
+                const angle = dir + stray;
+                const along = speed * share;
+                const ground_vel = [2]f32{ @cos(angle) * along, @sin(angle) * along * view_squash };
+                self.emit(kind, at, z, .{ ground_vel[0], ground_vel[1], up * @sqrt(share) });
             }
         }
 
@@ -410,6 +440,28 @@ test "light things ride the one wind: west on the breeze, faster in a gust" {
     try t.expect(slow > swept * 3 and swept > 0);
     // a windy spell blows harder
     try t.expect(@abs(blown(100, .{ 300, 200 }, 2)) > @abs(blown(100, .{ 300, 200 }, 1)));
+}
+
+test "a fling lines its drops up fastest first, and they come down the slowest first" {
+    const t = std.testing;
+    var p: TestPool = .{};
+    p.fling(.drop, .{ 100, 100 }, 10, 6, 0, 2, 0.3, 1);
+    for (1..6) |k| try t.expect(p.vx[k] < p.vx[k - 1] and p.vz[k] < p.vz[k - 1]);
+    // a drop bursts as it lands (its flecks are no drops): the slowest leaves first
+    var slowest_before: i32 = 0;
+    for (0..200) |_| {
+        _ = p.step();
+        var slowest_flying: i32 = std.math.maxInt(i32);
+        var drops: usize = 0;
+        for (0..p.n) |i| if (p.kind[i] == .drop) {
+            drops += 1;
+            slowest_flying = @min(slowest_flying, p.vx[i]);
+        };
+        if (drops == 0) break;
+        try t.expect(slowest_flying >= slowest_before);
+        slowest_before = slowest_flying;
+    }
+    try t.expectEqual(@as(usize, 0), p.count(.drop));
 }
 
 test "particles fall, bounce smaller, settle; drops burst into flecks; embers rise" {

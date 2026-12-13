@@ -63,7 +63,7 @@ pub fn main(init: std.process.Init) !void {
     var tables: engine.Mixer.Tables = undefined;
     api.mixer_tables(&tables);
     var audio: engine.Audio = .{};
-    audio.start(tables);
+    audio.start(tables, init.io, opts.sound_file);
 
     var ctl: ?engine.Ctl = null;
     if (build_options.dev and opts.ctl.len > 0) {

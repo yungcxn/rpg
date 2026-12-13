@@ -21,7 +21,7 @@ const usage =
     \\  zig run agent/tools/ctl.zig -- <socket> <cmd|@file>...
     \\      talk to a running game, exit 1 if any reply is a `fail` or `err`
     \\  zig run agent/tools/ctl.zig -- --launch [--float|--headless] [--offscreen] [--size WxH]
-    \\      [--no-build] [--stay] [--arg <game arg>]... <cmd|@file>...
+    \\      [--no-build] [--stay] [--sound <file>] [--arg <game arg>]... <cmd|@file>...
     \\      build (zig build install, unless --no-build: the caller built ./rpg, as gate and perf
     \\      do), start ./rpg (window title `rpg-test`) with its own socket and log under
     \\      .zig-cache, run the commands, quit it, then check its exit code and the vulkan
@@ -36,6 +36,9 @@ const usage =
     \\      into its own images, no surface or swap chain) at 1280x720 or --size; `golden`
     \\      checks stay off (they hold on lavapipe only); VK_DRIVER_FILES in the environment
     \\      still picks the driver
+    \\      the game's sound never reaches the device (the user 2026-12-13: never on the
+    \\      desktop): it goes into a raw s16 stereo file (rpg --sound-file), deleted after the
+    \\      run; --sound <file> keeps it there to listen to (zig build loud) or cut for a page
     \\      --stay: the game keeps running at .zig-cache/rpg-stay.sock after the commands (no
     \\      quit, no exit or log check); drive it with `ctl <that socket> <cmd>...`, a rebuild
     \\      (zig build install) swaps its library in (hot reload), `quit` ends it
@@ -74,6 +77,7 @@ fn run(init: std.process.Init) !void {
     var float = false;
     var build = true;
     var stay = false;
+    var sound: ?[]const u8 = null;
     var env: ?std.process.Environ.Map = null;
     var size: [2]i32 = .{ 1280, 720 };
     var game_args: std.ArrayList([]const u8) = .empty;
@@ -101,6 +105,9 @@ fn run(init: std.process.Init) !void {
             const x = std.mem.indexOfScalar(u8, argv[i], 'x').?;
             try game_args.appendSlice(arena, &.{ "--width", argv[i][0..x] });
             try game_args.appendSlice(arena, &.{ "--height", argv[i][x + 1 ..] });
+        } else if (std.mem.eql(u8, argv[i], "--sound") and i + 1 < argv.len) {
+            i += 1;
+            sound = argv[i];
         } else if (std.mem.eql(u8, argv[i], "--arg") and i + 1 < argv.len) {
             i += 1;
             try game_args.append(arena, argv[i]);
@@ -130,7 +137,7 @@ fn run(init: std.process.Init) !void {
             "glfwCreateWindow; stop it first\n", .{ test_title, pid });
         return error.Failed;
     };
-    const how: Launch = .{ .float_cmd = float_cmd, .env = env_ptr, .stay = stay };
+    const how: Launch = .{ .float_cmd = float_cmd, .env = env_ptr, .stay = stay, .sound = sound };
     if (!try launch(io, arena, how, game_args.items, cmds, out)) return error.Failed;
 }
 
@@ -197,9 +204,12 @@ const Launch = struct {
     float_cmd: ?[]const u8,
     env: ?*const std.process.Environ.Map,
     stay: bool,
+    // where the game's sound goes and stays; null: a file of the launch's own, deleted after
+    sound: ?[]const u8,
 };
 const stay_sock = ".zig-cache/rpg-stay.sock";
 const stay_log = ".zig-cache/rpg-stay.log";
+const stay_sound = ".zig-cache/rpg-stay.raw";
 
 fn launch(
     io: std.Io,
@@ -219,6 +229,10 @@ fn launch(
         stay_log
     else
         try std.fmt.allocPrint(arena, ".zig-cache/rpg-live-{d}.log", .{pid});
+    const sound_path = how.sound orelse if (how.stay)
+        stay_sound
+    else
+        try std.fmt.allocPrint(arena, ".zig-cache/rpg-live-{d}.raw", .{pid});
     const cwd = std.Io.Dir.cwd();
     try cwd.createDirPath(io, ".zig-cache");
     if (how.stay) if (cwd.access(io, sock, .{})) |_| {
@@ -233,6 +247,7 @@ fn launch(
     if (float_cmd != null) i3_run(io, arena, i3_mark);
     var argv: std.ArrayList([]const u8) = .empty;
     try argv.appendSlice(arena, &.{ game_exe, "--ctl", sock, "--title", test_title, "--paused" });
+    try argv.appendSlice(arena, &.{ "--sound-file", sound_path });
     try argv.appendSlice(arena, game_args);
     var child = try std.process.spawn(io, .{
         .argv = argv.items,
@@ -250,9 +265,8 @@ fn launch(
     var failed = try talk(io, stream, cmds, out);
     if (how.stay) {
         stream.close(io);
-        try out.print("live: stays socket={s} log={s} failed={d} (ctl {s} quit ends it)\n", .{
-            sock, log_path, @intFromBool(failed), sock,
-        });
+        try out.print("live: stays socket={s} log={s} sound={s} failed={d} (ctl {s} quit ends " ++
+            "it)\n", .{ sock, log_path, sound_path, @intFromBool(failed), sock });
         return !failed;
     }
     if (cmds.len == 0 or !std.mem.eql(u8, cmds[cmds.len - 1], "quit"))
@@ -260,6 +274,7 @@ fn launch(
     stream.close(io);
 
     const term = try child.wait(io);
+    if (how.sound == null) cwd.deleteFile(io, sound_path) catch {};
     const text = try cwd.readFileAlloc(io, log_path, arena, .unlimited);
     var marks: usize = 0;
     for (validation_marks) |m| marks += std.mem.count(u8, text, m);

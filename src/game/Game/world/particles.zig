@@ -14,6 +14,8 @@ const particle_kinds = @import("../../fx/particles/kinds.zig");
 const clouds = @import("clouds.zig");
 const Status = @import("../fight/Status.zig");
 const player_look = @import("../../player/look.zig");
+const Player = @import("../../Player.zig");
+const art_player = @import("../../art/player.zig");
 const fight_status = @import("../../fight/status.zig");
 const drip_reach = @Vector(2, f32){ 240, 140 };
 const drip_rate = 0.08;
@@ -28,6 +30,16 @@ const status_spark_every = 24;
 pub const zap_extra = 4;
 const arc_z = 5;
 const contact_px = 6;
+// Fallow's poison jet a blade look: drops, the lead's px a tick, its rise; the share of the
+// away from the player mixed into the swing's way
+// a line of lime drops over one of purple a px under (the jet's body), globs leading it
+const jet_drops = [3]usize{ 10, 14, 18 };
+const jet_globs = [3]usize{ 2, 3, 4 };
+const jet_speed = [3]f32{ 2.0, 2.4, 2.8 };
+const jet_tail = 0.2;
+const jet_glob_tail = 0.85;
+const jet_up = 1.5;
+const jet_away = 0.35;
 const heel_px = 3;
 const crown_rim_left = @Vector(2, f32){ 1, 8 };
 const crown_rim_right = @Vector(2, f32){ 25, 31 };
@@ -107,6 +119,43 @@ pub fn blade_hit(self: *Game, at: @Vector(2, f32), foot: f32, from: @Vector(2, f
         const toward = if (b.up) std.math.pi / 2.0 else away;
         p.spray(b.kind, ground, z, b.n, toward, b.spread, b.speed, b.lift);
     }
+    if (w == .fallow) poison_jet(self, ground, z, away, @min(look, 2));
+}
+
+// Fallow's cut flings poison out along the blade's swing (tipped a little away from the player,
+// so it never flies back into them), more of it a level
+fn poison_jet(self: *Game, ground: @Vector(2, f32), z: f32, away: f32, level: usize) void {
+    const along = swing_dir(&self.player) orelse away;
+    const mixed = [2]f32{
+        @cos(along) + @cos(away) * jet_away,
+        @sin(along) + @sin(away) * jet_away,
+    };
+    const dir = std.math.atan2(mixed[1], mixed[0]);
+    const speed = jet_speed[level];
+    const p = &self.parts;
+    p.fling(.poison_glob, ground, z, jet_globs[level], dir, speed, jet_glob_tail, jet_up);
+    const n = jet_drops[level];
+    p.fling(.poison_jet, ground, z, n, dir, speed, jet_tail, jet_up);
+    p.fling(.poison_under, ground, z - 1, n, dir, speed, jet_tail, jet_up);
+}
+
+// the way the blade's tip moves on screen into this frame (the frame before to this one), the
+// view's y as the ground's; null with no tip drawn in either
+fn swing_dir(p: *const Player) ?f32 {
+    const phase = p.swing_phase();
+    if (phase == 0) return null;
+    const block = player_look.blade_block(p);
+    const own = player_look.smeared(p);
+    const dir = player_look.shown_dir(p);
+    const now = art_player.sword.frame(block, own, 0, dir, phase) orelse return null;
+    const before = art_player.sword.frame(block, own, 0, dir, phase - 1) orelse return null;
+    const moved = [2]f32{
+        @as(f32, @floatFromInt(now.tip[0])) - @as(f32, @floatFromInt(before.tip[0])),
+        @as(f32, @floatFromInt(now.tip[1])) - @as(f32, @floatFromInt(before.tip[1])),
+    };
+    if (moved[0] == 0 and moved[1] == 0) return null;
+    const x = if (dir == .left) -moved[0] else moved[0];
+    return std.math.atan2(moved[1], x);
 }
 
 /// a spray of bits a blade look throws on a hit; up: straight down the screen, not away
@@ -121,14 +170,6 @@ const Spray = struct {
 
 fn spray(kind: particle_kinds.Id, n: usize, spread: f32, speed: f32, lift: f32) Spray {
     return .{ .kind = kind, .n = n, .spread = spread, .speed = speed, .lift = lift };
-}
-
-// Fallow's jet out of the cut: narrow and fast, green with purple flecks
-fn squirt(comptime n: usize) [2]Spray {
-    return .{
-        spray(.poison_squirt, n, 0.35, 3.0, 1.3),
-        spray(.poison_fleck, n / 2, 0.45, 2.6, 1.1),
-    };
 }
 
 const no_sprays: [3][]const Spray = .{ &.{}, &.{}, &.{} };
@@ -172,15 +213,12 @@ const hit_sprays = std.EnumArray(combat.Weapon, [3][]const Spray).init(.{
         &.{spray(.scrap, 4, 1.0, 1.0, 1.2)},
         &.{spray(.spark, 3, 0.8, 1.4, 1.0)},
     },
-    // every cut squirts poison, more a look: the rusty iron with dry chaff of the resting
-    // field, the glass with withered leaves of its vine
+    // beside its poison spurts (poison_spurts) the rusty iron throws dry chaff of the resting
+    // field, the glass withered leaves of its vine
     .fallow = .{
-        &(squirt(4) ++ .{ spray(.poison, 1, 0.6, 0.9, 1.2), spray(.chaff, 4, 1.4, 1.0, 1.2) }),
-        &(squirt(6) ++ .{ spray(.poison, 2, 0.8, 1.0, 1.4), spray(.chaff, 2, 1.4, 1.0, 1.2) }),
-        &(squirt(8) ++ .{
-            spray(.poison, 3, 1.0, 1.1, 1.6),
-            spray(.leaf_orange, 3, 1.2, 0.9, 1.4),
-        }),
+        &.{spray(.chaff, 5, 1.4, 1.0, 1.2)},
+        &.{spray(.chaff, 3, 1.4, 1.0, 1.2)},
+        &.{spray(.leaf_orange, 3, 1.2, 0.9, 1.4)},
     },
     .moon = no_sprays,
     .dreck = no_sprays,
