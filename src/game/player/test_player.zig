@@ -155,6 +155,17 @@ test "a roll cuts a swing only late in its recovery, a parry recovers in full" {
     try testing.expectEqual(@as(usize, combat.spec(.hedgecutter, .parry).total() - 1), used);
 }
 
+test "a parry stands: the guard never steps the player on, whatever the class" {
+    for (std.enums.values(combat.Weapon)) |w| {
+        var p = Player.init(overworld.spawn);
+        p.weapon = w;
+        const at = p.pos;
+        p.update(.{ .press = .parry }, &overworld.solid);
+        _ = until_free(&p, .{}, 200);
+        try std.testing.expectEqual(at, p.pos);
+    }
+}
+
 test "holding light: a short hold slashes, longer a heavy, long a charged swing" {
     const testing = std.testing;
     const cases = [_]struct { hold: u32, want: combat.Move }{

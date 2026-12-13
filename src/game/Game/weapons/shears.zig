@@ -6,10 +6,14 @@ const Game = @import("../../Game.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const combat = @import("../../fight/combat.zig");
 const Status = @import("../fight/Status.zig");
+const hits = @import("../fight/hits.zig");
+const Dummy = @import("../../entities/Dummy.zig");
+const Player = @import("../../Player.zig");
+const overworld = @import("../../world/overworld.zig");
 
-/// the run through under way: px a tick of a plain dash, or the mob it runs past and the px
-/// it may still carry the player
-pub const Run = struct { px: f32 = 0, past: ?u8 = null, left: f32 = 0 };
+/// the run through under way: px a tick of a plain dash, or the mob or dummy it runs past and
+/// the px it may still carry the player
+pub const Run = struct { px: f32 = 0, past: ?hits.Target = null, left: f32 = 0 };
 
 /// the off hand's blade on a snip and the run through: a snip's second blade cuts again what the
 /// first one cut; the run measures the mob ahead as its blades come out, carries the player
@@ -26,14 +30,20 @@ pub fn lead(game: *Game) void {
     if (p.mode_ticks == s.windup) game.shears = plan(game, s.active);
     if (s.out(p.mode_ticks)) {
         const ticks_left: f32 = @floatFromInt(s.windup + s.active - p.mode_ticks);
-        const px = if (game.shears.past) |i| to_past(game, i) / ticks_left else game.shears.px;
+        const past = game.shears.past;
+        const px = if (past) |it| to_past(game, it) / ticks_left else game.shears.px;
         const ahead = p.dir.ahead();
         game.shears.left -= px;
+        // the dummy's foot tile opens for the run's own steps past it
+        const through = if (past) |it| it == .dummy else false;
+        const foot = overworld.tile_index(overworld.baked.dummy + Dummy.foot_tile);
+        if (through) game.solid[foot] = false;
         p.move_by(.{ ahead[0] * px, ahead[1] * px }, &game.solid);
+        if (through) game.solid[foot] = true;
     }
     if (p.mode_ticks != s.windup + s.active) return;
-    const i = game.shears.past orelse return;
-    if (passed(game, i)) p.dir = p.dir.opposite();
+    const past = game.shears.past orelse return;
+    if (passed(game, past)) p.dir = p.dir.opposite();
 }
 
 // the axis of the facing (0 across the screen, 1 down it) and its sign
@@ -53,45 +63,79 @@ fn span(box: [4]f32, a: usize, sign: f32) @Vector(2, f32) {
     return .{ @min(lo, hi), @max(lo, hi) };
 }
 
-// px still to run to end `run_past` beyond mob i's far edge where it stands now (a struck
-// one is knocked on ahead), never back and never past the run's most
-fn to_past(game: *const Game, i: u8) f32 {
+// the body the run aims past: a mob's (a struck one is knocked on ahead) or the dummy's
+fn body_of(game: *const Game, past: hits.Target) [4]f32 {
+    return switch (past) {
+        .mob => |i| game.mobs.body_of(i),
+        .dummy => Dummy.body(overworld.baked.dummy),
+        .object => unreachable,
+    };
+}
+
+// px still to run to end `run_past` beyond the far edge of what the run aims past where it
+// stands now, never back and never past the run's most
+fn to_past(game: *const Game, past: hits.Target) f32 {
     const ax = axis_of(game.player.dir);
     const me = span(game.player.feet(), ax.a, ax.sign);
-    const far = span(game.mobs.body_of(i), ax.a, ax.sign)[1];
+    const far = span(body_of(game, past), ax.a, ax.sign)[1];
     return std.math.clamp(far + shears.run_past - me[0], 0, game.shears.left);
 }
 
-// the nearest live mob whose near edge lies within the run's reach in its lane (the run
-// then aims past it); none, a plain dash
+// the run's lane across the facing and the player's span along it
+const Lane = struct {
+    a: usize,
+    sign: f32,
+    across: @Vector(2, f32),
+    me: @Vector(2, f32),
+
+    fn of(p: *const Player) Lane {
+        const ax = axis_of(p.dir);
+        const feet = p.feet();
+        const x = 1 - ax.a;
+        return .{
+            .a = ax.a,
+            .sign = ax.sign,
+            .across = .{ feet[x], feet[x] + feet[x + 2] },
+            .me = span(feet, ax.a, ax.sign),
+        };
+    }
+
+    // px from the player's front edge to `body`'s near edge when it stands in the lane ahead
+    // within the run's reach and nearer than `best`
+    fn gap(lane: Lane, body: [4]f32, best: f32) ?f32 {
+        const x = 1 - lane.a;
+        if (body[x] >= lane.across[1] or body[x] + body[x + 2] <= lane.across[0]) return null;
+        const it = span(body, lane.a, lane.sign);
+        const px = it[0] - lane.me[1];
+        if (it[1] <= lane.me[1] or px > shears.run_reach or px >= best) return null;
+        return px;
+    }
+};
+
+// the nearest live mob or the dummy whose near edge lies within the run's reach in its lane
+// (the run then aims past it); none, a plain dash
 fn plan(game: *const Game, ticks: u16) Run {
-    const p = &game.player;
-    const ax = axis_of(p.dir);
-    const across = 1 - ax.a;
-    const feet = p.feet();
-    const me = span(feet, ax.a, ax.sign);
-    const lane = @Vector(2, f32){ feet[across], feet[across] + feet[across + 2] };
-    var best: ?u8 = null;
+    const lane: Lane = .of(&game.player);
+    var best: ?hits.Target = null;
     var best_gap = std.math.floatMax(f32);
+    if (lane.gap(Dummy.body(overworld.baked.dummy), best_gap)) |px| {
+        best = .dummy;
+        best_gap = px;
+    }
     for (0..game.mobs.n) |i| {
         if (!game.mobs.alive(i)) continue;
-        const body = game.mobs.body_of(i);
-        if (body[across] >= lane[1] or body[across] + body[across + 2] <= lane[0]) continue;
-        const it = span(body, ax.a, ax.sign);
-        const gap = it[0] - me[1];
-        if (it[1] <= me[1] or gap > shears.run_reach or gap >= best_gap) continue;
-        best = @intCast(i);
-        best_gap = gap;
+        best_gap = lane.gap(game.mobs.body_of(i), best_gap) orelse continue;
+        best = .{ .mob = @intCast(i) };
     }
     const plain = shears.run_px / @as(f32, @floatFromInt(ticks));
     return .{ .px = plain, .past = best, .left = shears.run_most };
 }
 
-// the player's back edge has gone past mob i's far edge
-fn passed(game: *const Game, i: usize) bool {
+// the player's back edge has gone past the far edge of what the run aimed past
+fn passed(game: *const Game, past: hits.Target) bool {
     const ax = axis_of(game.player.dir);
     const me = span(game.player.feet(), ax.a, ax.sign);
-    return me[0] > span(game.mobs.body_of(i), ax.a, ax.sign)[1];
+    return me[0] > span(body_of(game, past), ax.a, ax.sign)[1];
 }
 
 /// a Shears blow from `from` lands in mob i's back (before the blow turns it round)
@@ -208,6 +252,21 @@ test "shears: the run through ends just past the mob ahead, however wide, and tu
         try t.expectEqual(.left, g.player.dir);
         try t.expect(g.mobs.hp[0] < 200);
     }
+}
+
+test "shears: the run through takes the dummy like a mob: past it, turned round, struck" {
+    var g = Game.init_plain();
+    g.mobs.n = 0;
+    g.player.weapon = .shears;
+    const body = Dummy.body(overworld.baked.dummy);
+    test_util.feet_at(&g, .{ body[0] - 30, body[1] + body[3] - 4 });
+    g.player.dir = .right;
+    charged_run(&g);
+    const feet = g.player.feet();
+    try t.expectApproxEqAbs(shears.run_past, feet[0] - (body[0] + body[2]), 1);
+    try t.expectEqual(.left, g.player.dir);
+    try t.expect(g.dummy.hits >= 1);
+    try t.expect(g.solid[overworld.tile_index(overworld.baked.dummy + Dummy.foot_tile)]);
 }
 
 test "shears: with no mob in reach the run through is a plain dash, no turn" {

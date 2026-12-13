@@ -341,9 +341,9 @@ test "exhaustive: guard break: only a class's heavies into a tuck or brace break
 /// every body within `radius` of `at` takes a blast: the dummy, the mobs, the objects; the
 /// mobs still standing after it, as bits
 pub fn burst_at(self: *Game, at: @Vector(2, f32), radius: f32, damage: u8, poise: u8) Mobs.Set {
-    const b = Dummy.body(overworld.baked.dummy);
-    if (engine.vecmath.near(.{ b[0] + b[2] / 2, b[1] + b[3] - 4 }, at, radius)) {
-        hit_dummy(self, if (b[0] + b[2] / 2 > at[0]) 1 else -1, damage, .heavy);
+    const dummy = Dummy.feet(overworld.baked.dummy);
+    if (engine.vecmath.near(dummy, at, radius)) {
+        hit_dummy(self, if (dummy[0] > at[0]) 1 else -1, damage, .heavy);
     }
     var standing: Mobs.Set = .empty;
     for (0..self.mobs.n) |i| {

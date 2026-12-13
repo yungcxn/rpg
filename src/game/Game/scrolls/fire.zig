@@ -11,6 +11,7 @@ const Shots = @import("../fight/Shots.zig");
 const Status = @import("../fight/Status.zig");
 const combat = @import("../../fight/combat.zig");
 const Mobs = @import("../../entities/Mobs.zig");
+const Dummy = @import("../../entities/Dummy.zig");
 const engine = @import("engine");
 
 const bomb_radius = 40;
@@ -32,11 +33,13 @@ const circle_turn = 240;
 const circle_mana_s = 12;
 const circle_again = 40;
 
-/// the fire circle's state: lit or not, how far it has turned, when each mob last caught
+/// the fire circle's state: lit or not, how far it has turned, the tick each mob and the dummy
+/// may next be caught
 pub const Circle = struct {
     on: bool = false,
     turn: u16 = 0,
     caught: [mob_types.max]u32 = @splat(0),
+    dummy_caught: u32 = 0,
 };
 
 /// the attack key: two small fireballs out of the hands in a narrow V the way the player faces
@@ -157,6 +160,11 @@ pub fn step(game: *Game, _: ?[4]f32) void {
         _ = hits.hit_mob(game, i, .graze, s.damage, s.poise, mid, .clank);
         ignite(game, i, 1);
     }
+    const dummy = Dummy.feet(overworld.baked.dummy);
+    if (game.tick < c.dummy_caught or !in_ring(mid, dummy)) return;
+    c.dummy_caught = game.tick + circle_again;
+    hits.hit_dummy(game, if (dummy[0] < mid[0]) -1 else 1, s.damage, .graze);
+    game.parts.burst(.flame, dummy, 3, 5, 0.8, 1.0);
 }
 
 // the fireballs hop along the ground, a puff of embers where they land
@@ -299,6 +307,19 @@ test "fire: the heavy lights the ring; it draws mana, catches a mob in it, goes 
     g.vitals.mana = 0.1;
     g.step(.empty);
     try t.expect(!g.fire_circle.on);
+}
+
+test "fire: the ring catches the dummy standing in it, then not again for a while" {
+    var g = Game.init_plain();
+    g.mobs.n = 0;
+    g.player.weapon = .fire;
+    g.vitals.mana = combat.max_mana;
+    test_util.feet_at(&g, Dummy.feet(overworld.baked.dummy) - @Vector(2, f32){ circle_px, 0 });
+    g.fire_circle.on = true;
+    step(&g, null);
+    try t.expectEqual(@as(u32, 1), g.dummy.hits);
+    step(&g, null);
+    try t.expectEqual(@as(u32, 1), g.dummy.hits);
 }
 
 test "fire: the bomb's blast spares what stands outside it; a banger never burns" {

@@ -185,7 +185,8 @@ fn crush(game: *Game, at: @Vector(2, f32), s: combat.Spec) void {
 const toppling: Fatigue.Blow = .{ .way = .in, .heavy = true };
 
 // the crack's front runs on until its length or a wall, raising spikes as it passes their
-// spots; the rising spikes strike, the crack ends once its last ones are up
+// spots (up to the wall's foot, where the ground heaves); the rising spikes strike, the crack
+// ends once its last ones are up
 fn run_crack(game: *Game) void {
     const c = &(game.boulder.crack orelse return);
     defer game.boulder.crack = if (c.run >= boulderhead.crack_px and c.tail ==
@@ -194,16 +195,42 @@ fn run_crack(game: *Game) void {
         c.tail -|= 1;
     } else {
         const next = @min(c.run + boulderhead.crack_speed, boulderhead.crack_px);
-        const front = @Vector(2, f32){ c.at[0] + c.way[0] * next, c.at[1] + c.way[1] * next };
-        if (grid.Tiles.first_solid_in(&game.solid, .{ front[0] - 1, front[1] - 1, 2, 2 }) != null) {
-            c.run = boulderhead.crack_px;
-        } else {
-            lay_crack(game, c.*, next);
-            raise_spikes(game, c.*, next);
-            c.run = next;
+        const open = open_to(game, c.*, next);
+        if (open > c.run) {
+            lay_crack(game, c.*, open);
+            raise_spikes(game, c.*, open);
         }
+        if (open < next) meets_wall(game, c.*, open);
+        c.run = if (open < next) boulderhead.crack_px else next;
     }
     for (game.boulder.spikes.items) |s| if (s.up() and s.age < spike_hits) spike_strike(game, c, s);
+}
+
+// the crack's front `px` along its run
+fn front_of(c: Crack, px: f32) @Vector(2, f32) {
+    return .{ c.at[0] + c.way[0] * px, c.at[1] + c.way[1] * px };
+}
+
+// px the front can run on toward `to`, a px at a time, before a wall stops it (`to`: none)
+fn open_to(game: *const Game, c: Crack, to: f32) f32 {
+    var px = c.run;
+    while (px < to) {
+        const next = @min(px + 1, to);
+        const f = front_of(c, next);
+        const box = [4]f32{ f[0] - 1, f[1] - 1, 2, 2 };
+        if (grid.Tiles.first_solid_in(&game.solid, box) != null) return px;
+        px = next;
+    }
+    return to;
+}
+
+// the front meets a wall: the ground at its foot heaves, clods and dust thrown back off it
+fn meets_wall(game: *Game, c: Crack, px: f32) void {
+    const at = front_of(c, px);
+    const back = std.math.atan2(-c.way[1], -c.way[0]);
+    particles.kick_up_ground(game, at, back, 1.2, 4);
+    game.parts.spray(.clod, at, 1, wall_clods, back, 1.0, 1.2, 1.4);
+    game.parts.burst(.dust, at, 1, wall_clods, 0.8, 0.3);
 }
 
 // a rising spike strikes what stands on its foot: the drop's blow with the whole bar, past any
@@ -363,6 +390,8 @@ fn roll_on(game: *Game) void {
 // clods the crush and the drop throw up around the impact
 const crush_clods = 6;
 const drop_clods = 10;
+// clods the crack's front throws back off a wall it meets
+const wall_clods = 4;
 // px apart the crack's pieces lie, each a 2 px diagonal, `\` and `/` in turn, a second row
 // beside it the other way round: a zig-zag two px wide
 const crack_step = 2;
@@ -389,7 +418,7 @@ fn lay_crack(game: *Game, c: Crack, to: f32) void {
         game.parts.emit(if (k % 2 == 0) .crack else .crack_up, at, 0, .{ 0, 0, 0 });
         game.parts.emit(if (k % 2 == 0) .crack_up else .crack, side, 0, .{ 0, 0, 0 });
     }
-    const front = @Vector(2, f32){ c.at[0] + c.way[0] * to, c.at[1] + c.way[1] * to };
+    const front = front_of(c, to);
     particles.kick_up_ground(game, front, std.math.atan2(c.way[1], c.way[0]), 0.9, 2);
     if (k % 2 == 0) game.parts.burst(.clod, front, 1, 1, 0.8, 1.0);
 }
@@ -517,6 +546,27 @@ test "boulderhead: the crack stops at a wall: a mob past it stands" {
     g.step(.empty);
     run(&g, 60);
     try t.expectEqual(@as(u8, 200), g.mobs.hp[0]);
+}
+
+test "boulderhead: the crack runs up to a wall's foot a step short of it and heaves the ground" {
+    var g = Game.init_plain();
+    g.solid = @splat(false);
+    g.mobs.n = 0;
+    const tile = engine.layout.tile_px;
+    const at = @Vector(2, f32){ 21 * tile - 3, 20 * tile + 8 };
+    g.solid[overworld.tile_index(.{ 21 * tile, at[1] })] = true;
+    g.boulder.crack = .{
+        .at = at,
+        .way = .{ 1, 0 },
+        .damage = 1,
+        .gain = 0,
+        .poise = 0,
+        .struck = .empty,
+        .level = 0,
+    };
+    run_crack(&g);
+    try t.expect(g.parts.count(.crack) > 0 and g.parts.count(.clod) > 0);
+    try t.expectEqual(boulderhead.crack_px, g.boulder.crack.?.run);
 }
 
 test "boulderhead: the drop raises spikes along the crack from short of the stone, gone after" {

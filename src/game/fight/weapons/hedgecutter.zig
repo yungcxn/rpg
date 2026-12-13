@@ -155,8 +155,16 @@ pub const moves = combat.Table.init(.{
         .step = 0.3,
         .invulnerable = true,
     },
-    // the parry window is the active part; a missed parry recovers in full (no cancel)
-    .parry = .{ .windup = 1, .active = 8, .recover = 18, .motion = .guard, .stamina = 15 },
+    // the parry window is the active part; a missed parry recovers in full (no cancel); the
+    // guard stands
+    .parry = .{
+        .windup = 1,
+        .active = 8,
+        .recover = 18,
+        .motion = .guard,
+        .step = 0,
+        .stamina = 15,
+    },
     .howl = wolf.howl,
     .flurry = .{
         .windup = 1,

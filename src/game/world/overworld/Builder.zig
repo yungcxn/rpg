@@ -265,6 +265,11 @@ pub fn mob(b: *Builder, kind: mob_types.Kind, x: i32, y: i32) void {
 pub fn dummy(b: *Builder, x: i32, y: i32) void {
     b.require_free(x, y);
     b.require_free(x, y + 1);
+    // room on every side for the shears' run through it to end free
+    for ([_][2]i32{ .{ x - 1, y + 1 }, .{ x + 1, y + 1 }, .{ x, y + 2 }, .{ x, y - 1 } }) |t| {
+        const taken = b.solid[@intCast(t[1])][@intCast(t[0])];
+        if (taken) fail("no room by the dummy at {d},{d}", .{ t[0], t[1] });
+    }
     b.set_low(x, y + 1);
     b.dummy_at = .{ x, y };
 }

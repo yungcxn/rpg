@@ -6,6 +6,7 @@
 const std = @import("std");
 const Mobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
+const Dummy = @import("../../entities/Dummy.zig");
 const hits = @import("../fight/hits.zig");
 const Status = @import("../fight/Status.zig");
 const Zaps = @import("Zaps.zig");
@@ -76,8 +77,8 @@ flash_left: u8 = 0,
 // the held heavy's charge so far, 0 to 1 (kept through the release for the call)
 held: f32 = 0,
 
-/// a fork: lightning leaps from the hands to the nearest mob ahead in reach, then jumps on to
-/// charged mobs near it (`jumps` times); with nobody ahead it crackles into the ground
+/// a fork: lightning leaps from the hands to the nearest mob ahead in reach (or the dummy), then
+/// jumps on to charged mobs near it (`jumps` times); with nobody ahead it crackles into the ground
 pub fn fork(game: *Game, jumps: u2) void {
     const from = game.player.hands();
     const s = game.player.spec();
@@ -90,32 +91,50 @@ pub fn fork(game: *Game, jumps: u2) void {
         game_sound.play_at(game, .fork_crackle, ground[0]);
         return;
     };
-    const to = game.mobs.middle(target);
+    const to = target.middle(game);
     Zaps.arc(game, from, to, false);
     game_sound.play_at(game, .fork_crackle, to[0]);
-    _ = hits.hit_mob(game, target, .light, s.damage, s.poise, from, .bolt_hit);
-    charge(game, target, 1);
-    jump(game, target, jumps, s.damage);
+    switch (target) {
+        .mob => |i| {
+            _ = hits.hit_mob(game, i, .light, s.damage, s.poise, from, .bolt_hit);
+            charge(game, i, 1);
+            jump(game, i, jumps, s.damage);
+        },
+        .dummy => {
+            hits.hit_dummy(game, if (to[0] < from[0]) -1 else 1, s.damage, .light);
+            game.parts.burst(.zap, to, 1, 4, 1.0, 1.2);
+        },
+        .object => unreachable,
+    }
 }
 
-// the nearest living mob in the fork's cone and reach
-fn ahead(game: *const Game) ?usize {
-    const d = game.player.dir.ahead();
-    const f = game.player.feet_middle();
+// the nearest living mob in the fork's cone and reach, or the dummy when it stands nearer
+fn ahead(game: *const Game) ?hits.Target {
+    const way = game.player.dir.ahead();
+    const feet = game.player.feet_middle();
+    var best: ?hits.Target = null;
+    var best_px: f32 = fork_px;
+    if (in_cone(feet, way, Dummy.feet(overworld.baked.dummy), best_px)) |px| {
+        best = .dummy;
+        best_px = px;
+    }
     const r = &game.mobs;
-    var best: ?usize = null;
-    var best_d: f32 = fork_px;
     for (0..r.n) |i| {
         if (!r.alive(i)) continue;
-        const m = r.feet(i);
-        const v = m - f;
-        const dist = std.math.hypot(v[0], v[1]);
-        if (dist > best_d or dist < 1) continue;
-        if (@reduce(.Add, v * d) / dist < fork_cone) continue;
-        best_d = dist;
-        best = i;
+        const px = in_cone(feet, way, r.feet(i), best_px) orelse continue;
+        best = .{ .mob = @intCast(i) };
+        best_px = px;
     }
     return best;
+}
+
+// px from `from` to `to` when it lies nearer than `reach` inside the fork's cone round `way`
+fn in_cone(from: @Vector(2, f32), way: @Vector(2, f32), to: @Vector(2, f32), reach: f32) ?f32 {
+    const v = to - from;
+    const px = std.math.hypot(v[0], v[1]);
+    if (px > reach or px < 1) return null;
+    if (@reduce(.Add, v * way) / px < fork_cone) return null;
+    return px;
 }
 
 /// from mob `from` it jumps `jumps` times, each to the nearest charged mob in reach not yet
@@ -335,6 +354,16 @@ test "thunder: a fork leaps at once to the mob ahead, charges it, jumps on to a 
     var behind = scroll_with(-40, 0);
     fork(&behind, 1);
     try t.expectEqual(@as(u8, 100), behind.mobs.hp[0]);
+}
+
+test "thunder: a fork with only the dummy ahead strikes it" {
+    var g = Game.init_plain();
+    g.mobs.n = 0;
+    g.player.weapon = .thunder;
+    test_util.feet_at(&g, Dummy.feet(overworld.baked.dummy) - @Vector(2, f32){ 40, 0 });
+    g.player.dir = .right;
+    fork(&g, 1);
+    try t.expectEqual(@as(u32, 1), g.dummy.hits);
 }
 
 test "thunder: the charge pushes the mark out and widens it; the strike lands after its beat" {

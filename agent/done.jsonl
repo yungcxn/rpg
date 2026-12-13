@@ -1,5 +1,3 @@
-{"at":"2026-12-11 00:33","id":"cx-scan-view","title":"scan src/game/view/, ui/, dev/: write its FIXMEs","how":"built in main: 19 FIXMEs, 3 FIXME.txt; next: cx-scan-sound"}
-{"at":"2026-12-11 00:35","id":"cx-scan-sound","title":"scan src/game/audio/ and src/game/art/: write its FIXMEs","how":"built in main: 8 FIXMEs, 2 FIXME.txt; next: cx-scan-land"}
 {"at":"2026-12-11 00:38","id":"cx-scan-land","title":"scan src/game/land/ and src/game/machines/: write its FIXMEs","how":"built in main: 9 FIXMEs, 2 FIXME.txt; next: cx-scan-tests"}
 {"at":"2026-12-11 00:39","id":"cx-scan-tests","title":"scan tests/: write its FIXMEs","how":"built in main: 8 FIXMEs, tests/FIXME.txt; next: cx-scan-bakes"}
 {"at":"2026-12-11 10:37","id":"cx-scan-bakes","title":"scan tools/ (bakes and the art lib): write its FIXMEs","how":"built in main: 135 FIXME lines in 25 files, tools/FIXME.txt; next: cx-scan-tools"}
@@ -98,3 +96,5 @@
 {"at":"2026-12-13 02:43","id":"wren-lunge","title":"Wren: forward + light keeps the chain, the lunge on heavy + forward","how":"built in main: Wren's lunge on heavy + forward from every light (the sword's row); forward + light keeps the chain; test in branches.zig"}
 {"at":"2026-12-13 03:06","id":"charge-cue","title":"a blade charge reaching charge_full: a glint on the blade and a small sound","how":"answered: page accepted (star glint on the tip, the ting); built in main, the shing recipe dropped; nothing to build"}
 {"at":"2026-12-13 03:10","id":"thunder-thresholds","title":"thunder held heavy: one threshold for the charged, the big strike and the ready sound","how":"built in main: thunder's mark, ready snap, charged and big strike on charge_full; marker dots spaced by ring length; tests"}
+{"at":"2026-12-13 03:29","id":"dummy-targets","title":"the dummy takes the thunder fork, the fire circle and the shears run; a crack at a wall","how":"built in main: the fork aims at the dummy (nearest wins), the fire ring catches it, the shears run passes it (its foot tile open for the run; map needs room round it), the crack lays up to a wall and heaves there; tests"}
+{"at":"2026-12-13 03:35","id":"parry-slide","title":"the parry slides the player 0.5 px a tick forward: the guard stands","how":"built in main: the parry stands (step 0 on the base parry, every class inherits); test in test_player.zig; combat golden moved 4 px"}

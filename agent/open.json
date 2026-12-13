@@ -150,18 +150,36 @@
         {
           "id": "dummy-targets",
           "title": "the dummy takes the thunder fork, the fire circle and the shears run; a crack at a wall",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "Thunder.ahead and fire circle look only at mobs; shears plan() mobs only",
             "boulderhead drop: crack ends on its first tick when a solid tile is right ahead"
           ]
         },
         {
+          "id": "crack-wall-sound",
+          "title": "the drop's crack meeting a wall: its own short sound (heave, clods) beside the look",
+          "state": "idea",
+          "notes": [
+            "dummy-targets 2026-12-13: the wall heave has clods and dust, no sound; a sound page"
+          ]
+        },
+        {
           "id": "parry-slide",
           "title": "the parry slides the player 0.5 px a tick forward: the guard stands",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "no step set, inherits (hedgecutter.zig:159 spec); 2 px on a landed parry, 4 on a miss"
+          ]
+        },
+        {
+          "id": "combat-bag-hooks",
+          "title": "the four new classes (reach, shears, boulderhead, wellchain) in bag, cycle, dev start",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-13: moved into combat-fix; \"add them to the dev start inv\"",
+            "hooks in plans/combat.txt (Cycle in_hand, Bag arms); drop combat.not_in_bag",
+            "own bag looks and hud hand signs (debt: art.weapon_sign has 8): a review page"
           ]
         },
         {
@@ -1498,15 +1516,6 @@
       ],
       "est": 170,
       "subs": [
-        {
-          "id": "combat-bag-hooks",
-          "title": "the bag and cycle hold the new classes; drop combat.not_in_bag",
-          "state": "ready",
-          "notes": [
-            "hooks listed in plans/combat.txt (Cycle in_hand, Bag arms)",
-            "held 12-07: the 4 classes draw the rusty blade; bag them with own looks"
-          ]
-        },
         {
           "id": "tree-weapon-levels",
           "title": "tree: the four new twigs' words, blade previews, damage per balance",

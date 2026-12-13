@@ -6,8 +6,12 @@ const Dummy = @This();
 pub const wobble_ticks = 18;
 pub const hit_at = @Vector(2, f32){ 8, 14 };
 pub const foot_dy = 2 * engine.layout.tile_px - 1;
+/// its solid foot tile's offset from where it stands (the head tile over it is free)
+pub const foot_tile = @Vector(2, f32){ 0, engine.layout.tile_px };
 const inset = @Vector(2, f32){ 3, 4 };
 const size = @Vector(2, f32){ 10, 26 };
+// px over its body's bottom edge the middle of its foot sits
+const foot_up = 4;
 
 wobble: u8 = 0,
 side: i8 = 1,
@@ -15,6 +19,12 @@ hits: u32 = 0,
 
 pub fn body(at: @Vector(2, f32)) [4]f32 {
     return .{ at[0] + inset[0], at[1] + inset[1], size[0], size[1] };
+}
+
+/// the middle of its foot standing at `at`: where blasts, rings and bolts find it
+pub fn feet(at: @Vector(2, f32)) @Vector(2, f32) {
+    const b = body(at);
+    return .{ b[0] + b[2] / 2, b[1] + b[3] - foot_up };
 }
 
 pub fn step(d: *Dummy) void {
