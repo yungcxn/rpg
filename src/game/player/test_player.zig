@@ -99,6 +99,22 @@ test "light chain: a press late in a swing starts the next hit, the third starts
     }
 }
 
+test "a press once the blade is out waits for the chain, one in the wind up ages out" {
+    const testing = std.testing;
+    const heavy = combat.spec(.reach, .heavy);
+    try testing.expect(heavy.chain_from - heavy.windup > combat.buffer_ticks);
+    for ([_]u16{ heavy.windup, 1 }) |at| {
+        var p = Player.init(overworld.spawn);
+        p.weapon = .reach;
+        p.update(.{ .press = .heavy }, &overworld.solid);
+        while (p.mode_ticks < at) p.update(.{}, &overworld.solid);
+        p.update(.{ .press = .heavy }, &overworld.solid);
+        while (p.move == .heavy and p.mode == .attack) p.update(.{}, &overworld.solid);
+        const waited = at >= heavy.windup;
+        try testing.expectEqual(waited, p.move == .heavy2 and p.mode == .attack);
+    }
+}
+
 fn chain_press(p: *Player, press: combat.Press) combat.Move {
     while (p.mode_ticks < p.spec().chain_from) p.update(.{}, &overworld.solid);
     p.update(.{ .press = press }, &overworld.solid);

@@ -288,6 +288,9 @@ pub const Niche = struct {
     // px the body hops back out of reach once the blade is done (the spear's heavies), over
     // `hop_ticks` from `hop_wait` after its end
     back_hop: f32 = 0,
+    // px per tick the body steps while the blade is out, in place of `step`, when the move
+    // before it hopped back (Reach's heavy2 springs in over the hop's ground); 0: `step`
+    spring: f32 = 0,
     ease: Ease = .cubic,
 };
 
@@ -489,8 +492,10 @@ comptime {
     if (spec(.bridgebreaker, .parry).armor) @compileError("Bridgebreaker's parry is armored");
 }
 
-// a riposte deals this many of the class's heavies
+// a riposte deals this many of the class's heavies; a mob it leaves alive stays staggered
+// this many ticks past the riposte's end, so the player acts first
 pub const riposte_heavies = 3;
+pub const riposte_lead = 10;
 
 // the moon sword: Bridgebreaker's chain a quarter slower and 2 px shorter (broad, not long),
 // no armor and no guard break: its mist slows, not its hits (kb/design/weapons.txt moon sword)
@@ -646,7 +651,8 @@ fn after_blade(s: Spec, tick: u16) bool {
 // a move the class never starts: a release with no arm, another class's own
 pub const unreleased: Spec = .{ .windup = 0, .active = 0, .recover = 1, .motion = .shoot };
 
-// a press waits this long for its move to be able to start
+// a press waits this long for its move to be able to start; one made once the running move's
+// blade is out waits for its chain (Player.buffer_waits)
 pub const buffer_ticks = 10;
 // a held light attack turns into the charge stance at the end of its wind up; let go before
 // `charge_min` ticks of holding: the light slash, before `charge_full`: a heavy, after: the

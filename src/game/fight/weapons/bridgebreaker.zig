@@ -82,10 +82,12 @@ pub const moves = .{
         .chain_from = 13,
         .cancel_from = 22,
     },
+    // out of a sprint: the greatsword raised back over the shoulder, brought down ahead
     .sprint_attack = .{
         .windup = 10,
         .active = 9,
         .recover = 22,
+        .motion = .chop,
         .damage = 3,
         .poise = 4,
         .reach = 26,

@@ -136,6 +136,10 @@ pub fn strike(self: *Game, blade: [4]f32) void {
         particles.blade_hit(self, m, self.mobs.foot_y(i), from);
         const weight = combat.weight(self.player.move);
         const taken = hit_mob_plain(self, i, blow, weight, damage, poise, from, sound);
+        if (self.player.move == .riposte) {
+            const left: u16 = @intCast(s.total() - self.player.mode_ticks);
+            self.mobs.keep_down(i, left + combat.riposte_lead);
+        }
         if (breaks and self.mobs.open(i) and perks.long_collapse(self, w)) perks.collapse(self, i);
         if (taken > 0 and perks.fire_swift(self, w)) fire.ignite(self, i, perks.fire_swift_stacks);
         self.player.landed = true;

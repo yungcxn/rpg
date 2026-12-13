@@ -21,7 +21,7 @@
       "id": "combat-fix",
       "title": "combat fixes and playtest rounds: ring, mana, charge, round 1",
       "topic": "combat-fix",
-      "state": "ready",
+      "state": "review",
       "at": "2026-12-13 03:40",
       "after": [],
       "notes": [
@@ -305,11 +305,31 @@
         {
           "id": "playtest-minors",
           "title": "judge in round 2: buffer drops heavy2 press, reach heavy2 drift, riposte recover",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "also: wellchain leap overlap, chain hangs, slam no ring; shears run freeze and stuck mob",
-            "bridgebreaker sprint no wind back; shears cut 2 not weaker; whirl needs third press held"
+            "seen 12-13: buffer, drift, riposte (mob up at 27, riposte ends 39), leap overlap, slam",
+            "chain hangs: recover frames 80-95 deg, hook 12 px under feet; bb sprint thrust held",
+            "dropped: shears run (fixed, open by design), whirl (key map); 2nd cut to vitals-scale"
           ]
+        },
+        {
+          "id": "minors-build",
+          "title": "buffer waits once out, riposted mob down, reach heavy2 spring, bb sprint chop, leap gap",
+          "state": "done",
+          "notes": [
+            "q and a 2026-12-13 (kb/design/combat.txt press buffer, riposte recovery; weapons.txt)"
+          ]
+        },
+        {
+          "id": "minors-art",
+          "title": "well chain: recover frames rest the hook on the ground; the slam's shock ring",
+          "state": "review",
+          "notes": [
+            "1: right recover ang lash/back/cast B 25/22/28, C 42/39/46 (assets/blades/wellchain)",
+            "2: B game.ring kind slam in Tint.grime; C 24 dust emits round, 2.6 px out, 1.3 down",
+            "tree holds today's look; shots agent/scratch/p2/v0 va vb (shoot.sh)"
+          ],
+          "page": "2026-12-13-chain-rest"
         },
         {
           "id": "playtest-round2",
@@ -331,7 +351,7 @@
       "notes": [
         "the user 2026-12-12: arpg or terraria like numbers, costs rescaled (kb/design/combat.txt)",
         "answered 2026-12-13: half heart 10 hp, cracked under 10; +10 a vessel cap 150; mobs too",
-        "the cracked half heart is new hud art: a review page"
+        "cracked half heart: hud art, a review page; then Shears' 2nd cut a bit weaker"
       ]
     },
     {

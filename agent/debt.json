@@ -64,8 +64,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-13 15:25",
-      "secs": 22.801939569,
+      "at": "2026-12-13 16:41",
+      "secs": 90.42298319,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -83,8 +83,8 @@
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-13 15:20",
-      "secs": 50.909,
+      "at": "2026-12-13 16:32",
+      "secs": 23.703,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""

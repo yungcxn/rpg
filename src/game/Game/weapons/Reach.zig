@@ -307,6 +307,21 @@ test "reach: the heavy makes its target annoying by blade level and hops back ou
     }
 }
 
+test "reach: the second heavy springs in only over the ground a hop back gave" {
+    for ([_]mob_types.Kind{ .banger, .grazer }) |kind| {
+        var g = reach_at(kind, 30, 1);
+        g.step(test_util.press(.heavy));
+        while (g.player.mode_ticks < combat.spec(.reach, .heavy).chain_from) g.step(.empty);
+        g.step(test_util.press(.heavy));
+        try t.expectEqual(combat.Move.heavy2, g.player.move);
+        const from = g.player.feet_middle()[0];
+        const s = combat.spec(.reach, .heavy2);
+        while (g.player.mode_ticks < s.windup + s.active) g.step(.empty);
+        const went = g.player.feet_middle()[0] - from;
+        try t.expect(if (kind == .banger) went > 15 else went < 6);
+    }
+}
+
 // three light mobs round the player and one heavy, all awake and standing
 fn ring(level: u2) Game {
     var g = reach_at(.grazer, 0, level);

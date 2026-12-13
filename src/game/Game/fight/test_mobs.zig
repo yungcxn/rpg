@@ -107,6 +107,27 @@ test "two light hits break a grazer's bar: a longer hold, no flash, the riposte 
     try t.expect(downs == 1 and !g.mobs.alive(0));
 }
 
+test "a mob the riposte leaves alive stays staggered past the riposte's end" {
+    const t = std.testing;
+    var g = Game.init_plain();
+    test_util.until_lunge(&g);
+    g.mobs.hp[0] = 60;
+    g.step(test_util.press(.parry));
+    while (!g.mobs.open(0)) g.step(.empty);
+    for (0..fight_hits.hit_stop_ticks + 3) |_| g.step(.empty);
+    g.step(test_util.press(.attack));
+    try t.expectEqual(combat.Move.riposte, g.player.move);
+    while (g.player.mode == .attack) {
+        g.step(.empty);
+        try t.expect(g.mobs.state[0] != .windup and g.mobs.state[0] != .lunge);
+    }
+    try t.expect(g.mobs.alive(0) and g.mobs.hp[0] < 60);
+    for (0..combat.riposte_lead - 1) |_| g.step(.empty);
+    try t.expectEqual(mob_types.State.stagger, g.mobs.state[0]);
+    g.step(.empty);
+    try t.expect(g.mobs.state[0] != .stagger);
+}
+
 test "a parried lunge costs nothing and leaves the mob open; the riposte puts it down" {
     const t = std.testing;
     var g = Game.init_plain();

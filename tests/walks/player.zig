@@ -14,9 +14,10 @@ const max_states = 1 << 21;
 
 comptime {
     walks.covers(sim.Player, &.{
-        "mode",  "mode_ticks", "move",     "buffered",    "buffer_age",
-        "hold",  "hold_heavy", "landed",   "charge_from", "since_roll",
-        "niche", "form",       "morph_to", "weapon",      "arms",
+        "mode",         "mode_ticks", "move",       "buffered", "buffer_age",
+        "buffer_waits", "hold",       "hold_heavy", "landed",   "charge_from",
+        "since_roll",   "niche",      "form",       "morph_to", "weapon",
+        "arms",
     }, .{
         .pos = "every step starts at walks.center (step_held): the logic is position free",
         .prev_pos = "every step starts at walks.center (step_held)",
@@ -40,6 +41,7 @@ const Key = struct {
     move: sim.combat.Move,
     buffered: sim.combat.Press,
     buffer_age: u8,
+    buffer_waits: bool,
     hold: bool,
     hold_heavy: bool,
     landed: bool,
@@ -66,6 +68,7 @@ fn key(p: *const sim.Player) Key {
             p.buffer_age,
             sim.combat.buffer_ticks + 1,
         ),
+        .buffer_waits = p.buffered != .none and p.buffer_waits,
         .hold = attack and p.hold,
         .hold_heavy = attack and p.hold and p.hold_heavy,
         .landed = attack and p.landed,
@@ -331,7 +334,7 @@ fn check_branch(p: sim.Player, in: sim.Player.Input, n: sim.Player, cover: *Cove
         if (branch_start) return fail("a branch move outside a move", p, in, n);
         return;
     }
-    const waiting = p.buffer_age + 1 <= sim.combat.buffer_ticks;
+    const waiting = p.buffer_waits or p.buffer_age + 1 <= sim.combat.buffer_ticks;
     const press = if (in.press != .none) in.press else if (waiting) p.buffered else .none;
     const landed = p.landed or in.landed;
     const w = p.fighter();

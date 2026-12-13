@@ -106,11 +106,11 @@ pub const moves = .{
         .motion = .reach_hook,
         .reach = 32,
         .sweep = 20,
-        .step = 3.0,
+        .step = 0.8,
         .stamina = 32,
         .chain_from = 34,
         .cancel_from = 22,
-        .niche = .{ .back_hop = hop_px },
+        .niche = .{ .back_hop = hop_px, .spring = 3.0 },
     },
     .charge = .{ .motion = .reach_rake },
     // `area` is the widest level's ring; the rake itself strikes by `rake_reach`, lightly: at no

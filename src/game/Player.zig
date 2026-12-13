@@ -84,13 +84,14 @@ pub const Arms = struct {
 };
 
 /// what one class keeps on the body: a stuck blade's ticks in its mob (Dreck, Spec.stick), the
-/// lights in a row (Well Chain, Class.momentum), the steered run and whether this move hops
-/// back (Reach: only off a heavy body)
+/// lights in a row (Well Chain, Class.momentum), the steered run, whether this move hops
+/// back (Reach: only off a heavy body) and whether the move before it did (Spec.niche.spring)
 pub const Niche = struct {
     stuck: u16 = 0,
     momentum: u2 = 0,
     running: u16 = 0,
     hops: bool = false,
+    sprung: bool = false,
 };
 
 pub const Events = struct {
@@ -130,6 +131,8 @@ arms: Arms = .{},
 move: combat.Move = .light1,
 buffered: combat.Press = .none,
 buffer_age: u8 = 0,
+// pressed once the running move's blade was out: it waits for the move's chain, never ages
+buffer_waits: bool = false,
 hold: bool = false,
 // the hold is the heavy key's (a scroll's heavy), not the attack key's
 hold_heavy: bool = false,
@@ -264,10 +267,12 @@ fn remember(self: *Player, press: combat.Press) void {
     if (press != .none) {
         self.buffered = press;
         self.buffer_age = 0;
+        self.buffer_waits = self.mode == .attack and self.mode_ticks >= self.spec().windup;
         return;
     }
     // a let go hold waits out the dash or move it was let go in: the charge is spent
     if (self.buffered == .light and self.releases()) return;
+    if (self.buffer_waits and self.mode == .attack) return;
     self.buffer_age +|= 1;
     if (self.buffer_age > combat.buffer_ticks) self.buffered = .none;
 }
@@ -570,6 +575,7 @@ fn begin(
     self.hold_heavy = heavy_charge;
     self.landed = false;
     self.niche.stuck = 0;
+    self.niche.sprung = self.niche.hops;
     self.niche.hops = false;
     self.events.started = move;
     self.events.spend = cost;
@@ -599,6 +605,7 @@ fn carry_on(self: *Player, s: combat.Spec, share: f32, solid: *const grid.Tiles.
 pub fn spec(self: *const Player) combat.Spec {
     var s = combat.spec(self.fighter(), self.move);
     if (!self.niche.hops) s.niche.back_hop = 0;
+    if (self.niche.sprung and s.niche.spring > 0) s.step = s.niche.spring;
     if (self.niche.momentum == 0 or !combat.is_light(self.move)) return s;
     return combat.hastened(s, self.niche.momentum);
 }

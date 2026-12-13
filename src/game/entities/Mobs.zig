@@ -214,6 +214,12 @@ pub fn lunging(r: *const Mobs, i: usize) bool {
     return r.state[i] == .lunge or r.state[i] == .again;
 }
 
+/// a staggered mob stays staggered at least `ticks` ticks after this one (struck before the
+/// mobs step: this tick's step counts one off)
+pub fn keep_down(r: *Mobs, i: usize, ticks: u16) void {
+    if (r.state[i] == .stagger) r.timer[i] = @max(r.timer[i], ticks + 1);
+}
+
 pub fn open(r: *const Mobs, i: usize) bool {
     return r.state[i] == .open or r.state[i] == .flipped or r.state[i] == .blind;
 }

@@ -18,7 +18,7 @@ const Wellchain = @This();
 // px a reeled mob stops short of the feet, a leap short of what it leaps to (past half
 // their bodies), and the ticks a reeled one stays staggered at the feet
 const reel_gap = 6;
-const leap_gap = 4;
+const leap_gap = 10;
 const reeled_stagger = 24;
 // px a tick the leap carries the body at most (under half a tile: never past a wall)
 const leap_step = 5;
