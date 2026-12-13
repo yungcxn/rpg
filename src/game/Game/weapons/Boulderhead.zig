@@ -530,7 +530,7 @@ test "boulderhead: the drop's crack topples what stands on its line ahead, not b
     g.mobs.pos[1] = .{ g.mobs.pos[0][0], g.mobs.pos[0][1] + 40 };
     test_util.still(&g, 1);
     g.mobs.hp[1] = 200;
-    for (0..combat.charge_full + 4) |_| g.step(test_util.press(.attack));
+    for (0..combat.charge_full + 4) |_| g.step(test_util.press(.heavy));
     try t.expect(heard(&g, 61, .boulderhead_quake));
     try t.expect(g.mobs.hp[0] < 200);
     try t.expect(g.mobs.state[0] == .open or g.mobs.state[0] == .flipped);
@@ -543,7 +543,7 @@ test "boulderhead: the crack stops at a wall: a mob past it stands" {
     var g = Game.init_plain();
     boulderhead_at(&g, 56);
     test_util.wall_by(&g, .{ -1, 0 }, 1);
-    for (0..combat.charge_full + 4) |_| g.step(test_util.press(.attack));
+    for (0..combat.charge_full + 4) |_| g.step(test_util.press(.heavy));
     g.step(.empty);
     run(&g, 60);
     try t.expectEqual(@as(u8, 200), g.mobs.hp[0]);
@@ -575,7 +575,7 @@ test "boulderhead: the drop raises spikes along the crack from short of the ston
     var g = Game.init_plain();
     boulderhead_at(&g, 90);
     g.mobs.n = 0;
-    for (0..combat.charge_full + 4) |_| g.step(test_util.press(.attack));
+    for (0..combat.charge_full + 4) |_| g.step(test_util.press(.heavy));
     run(&g, 20);
     var up: usize = 0;
     var nearest = std.math.floatMax(f32);
@@ -600,7 +600,7 @@ test "boulderhead: Millstone roll throws a mob on the line aside, then is reeled
         boulderhead_at(&g, 70);
         g.skilltree.set_blade_level(.boulderhead, level);
         const at = g.mobs.middle(0);
-        for (0..combat.charge_full + 4) |_| g.step(test_util.press(.attack));
+        for (0..combat.charge_full + 4) |_| g.step(test_util.press(.heavy));
         g.step(.empty);
         const rolled = g.boulder.roll != null;
         try t.expectEqual(level == 3, rolled);
@@ -620,7 +620,7 @@ test "boulderhead: dying while the millstone rolls leaves no stone or rope behin
     boulderhead_at(&g, 90);
     g.mobs.n = 0;
     g.skilltree.set_blade_level(.boulderhead, 3);
-    for (0..combat.charge_full + 4) |_| g.step(test_util.press(.attack));
+    for (0..combat.charge_full + 4) |_| g.step(test_util.press(.heavy));
     var ticks: usize = 0;
     while (!rolling(&g) and ticks < 40) : (ticks += 1) g.step(.empty);
     try t.expect(rolling(&g));

@@ -714,3 +714,5 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 2026-12-13 fallow-frames page (scythe in charge, parry, riposte; boulderhead's guard): "nice,
   but how do we parry again? and do we have a really satisfying parry sound and nice parry
   window?" (q and a: window 200 ms; one better shared parry sound on a page).
+2026-12-13 parry-sound page (a today's ring, b ching, c clang): "B ching is okay but i still dont
+  like this sound its not creative nor satisfying and sounding sad" (round 2: rising, bright).

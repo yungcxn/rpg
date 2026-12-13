@@ -42,11 +42,15 @@ fn rake_angle(game: *const Game, n: u32) f32 {
 }
 
 /// a Reach blow landed on mob i: a thrust holds a light one off at the point, the run throws
-/// it aside, the bell makes it annoying, the rake catches it; a heavy one is only struck
+/// it aside, the bell makes it annoying, the rake catches it; a heavy one is only struck, and
+/// a heavy or the rake landed on it hops back out after
 pub const weapon: combat.Weapon = .reach;
 
 pub fn cut(game: *Game, i: usize, _: @Vector(2, f32), _: bool) void {
     const light = game.mobs.row(i).heft == .small;
+    const hopping = game.player.move == .heavy or game.player.move == .heavy2 or
+        game.player.move == .charged;
+    if (hopping and !light) game.player.niche.hops = true;
     switch (game.player.move) {
         .light1, .light2, .light3, .roll_attack, .sprint_attack => if (light) hold_off(game, i),
         .ram => if (light) aside(game, i),
@@ -123,11 +127,19 @@ fn harm_of(game: *const Game) u8 {
     return Knocks.slam_harm(game.player.spec().damage);
 }
 
-/// after the blade's hits: the rake carries its catch round into one heap ahead and makes all it
-/// struck annoying, then every heavy hops back out of reach
+/// after the blade's hits: the run stops short of a heavy body, the rake carries its catch round
+/// into one heap ahead and makes all it struck annoying, then a heavy that met a heavy body
+/// hops back out of reach
 pub fn step(game: *Game, _: ?[4]f32) void {
     const p = &game.player;
     if (p.fighter() != .reach or p.mode != .attack) return;
+    if (p.move == .ram and heavy_ahead(game)) {
+        p.move = .ram_hop;
+        p.mode_ticks = 0;
+        p.hold = false;
+        p.niche.running = 0;
+        p.niche.hops = true;
+    }
     const s = p.spec();
     if (p.move == .charged and s.out(p.mode_ticks)) rake(game, p.mode_ticks - s.windup + 1);
     const hop = s.hopped(p.mode_ticks) orelse return;
@@ -137,6 +149,25 @@ pub fn step(game: *Game, _: ?[4]f32) void {
     const px = s.niche.back_hop / combat.back_hop_ticks;
     const ahead = p.dir.ahead();
     p.move_by(.{ -ahead[0] * px, -ahead[1] * px }, &game.solid);
+}
+
+// a body the run cannot throw aside within `bump_px` ahead of the feet, before it touches
+fn heavy_ahead(game: *const Game) bool {
+    const f = game.player.feet();
+    const ahead = game.player.dir.ahead();
+    const gap = reach.bump_px;
+    const box = [4]f32{
+        f[0] + @min(0, ahead[0] * gap),
+        f[1] + @min(0, ahead[1] * gap),
+        f[2] + @abs(ahead[0]) * gap,
+        f[3] + @abs(ahead[1]) * gap,
+    };
+    const r = &game.mobs;
+    for (0..r.n) |i| {
+        if (!r.alive(i) or r.row(i).heft == .small) continue;
+        if (engine.vecmath.overlaps(box, r.body_of(i))) return true;
+    }
+    return false;
 }
 
 // both feet come down together out of the hop, a puff of dust round them
@@ -369,7 +400,8 @@ test "reach: the rake leaves a fresh light herd alive at every level" {
     for ([_]u2{ 1, 2, 3 }) |level| {
         var g = ring(level);
         for (0..3) |i| g.mobs.hp[i] = g.mobs.row(i).hp;
-        hold(&g, .heavy, combat.charge_full + 4, 30);
+        const round = combat.spec(.reach, .charged);
+        hold(&g, .heavy, combat.charge_full + 4, round.windup + round.active + 10);
         for (0..3) |i| try t.expect(g.mobs.alive(i) and annoying(&g, i) > 0);
     }
 }
@@ -433,8 +465,8 @@ test "reach: the run is heard once as it levels, then only its strides' footfall
     try t.expectEqual(@as(u32, 4), steps);
 }
 
-test "reach: the heavy hops back with a scuff and lands on both feet" {
-    var g = reach_at(.banger, 200, 1);
+test "reach: the heavy hops back off a heavy body with a scuff and lands on both feet" {
+    var g = reach_at(.banger, 22, 1);
     g.step(test_util.press(.heavy));
     const s = combat.spec(.reach, .heavy);
     while (g.player.mode_ticks + 1 < s.windup + s.active + combat.hop_wait) g.step(.empty);
@@ -443,4 +475,32 @@ test "reach: the heavy hops back with a scuff and lands on both feet" {
     const last = g.stepped_at;
     try t.expectEqual(@as(u32, 1), heard(&g, .empty, 1, .reach_land));
     try t.expect(g.stepped_at != last);
+}
+
+test "reach: the heavy stands its ground on a miss and off a light body: no hop" {
+    for ([_]struct { mob_types.Kind, f32 }{ .{ .banger, 200 }, .{ .grazer, 22 } }) |c| {
+        var g = reach_at(c[0], c[1], 1);
+        const at = g.player.pos;
+        g.step(test_util.press(.heavy));
+        const s = combat.spec(.reach, .heavy);
+        const end = s.windup + s.active + combat.hop_wait + combat.back_hop_ticks;
+        try t.expectEqual(@as(u32, 0), heard(&g, .empty, end, .reach_hop));
+        try t.expect(g.player.pos[0] >= at[0]);
+    }
+}
+
+test "reach: the run stops short of a heavy body and hops back, unhurt" {
+    var g = reach_at(.banger, 70, 1);
+    const hp = g.vitals.health;
+    var hopped = false;
+    for (0..120) |_| {
+        g.step(test_util.press(.attack));
+        try t.expect(!engine.vecmath.overlaps(g.player.feet(), g.mobs.body_of(0)));
+        if (g.player.move == .ram_hop) hopped = true;
+        if (hopped) break;
+    }
+    try t.expect(hopped);
+    for (0..40) |_| g.step(.empty);
+    try t.expectEqual(hp, g.vitals.health);
+    try t.expect(g.mobs.body_of(0)[0] - (g.player.feet()[0] + g.player.feet()[2]) > reach.bump_px);
 }

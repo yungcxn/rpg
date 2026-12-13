@@ -9,8 +9,10 @@ pub const bay_short = 4.0;
 // (1: as much ahead as aside)
 pub const aside_knock = 4.0;
 pub const aside_ahead = 0.4;
-// px the heavies hop back
+// px the heavies hop back off a heavy body, and the gap short of one that ends the run in a
+// hop back
 const hop_px = 30.0;
+pub const bump_px = 4.0;
 // the rake: px it reaches round the feet by blade level, px out its catch is heaped ahead, px
 // apart in the heap across and behind
 pub const rake_reach = [3]f32{ 34, 48, 48 };
@@ -22,8 +24,8 @@ pub const ram_stamina = 5;
 
 // long and narrow: two jabs and a stepping thrust, the point holding light mobs off at its
 // end; light held levels Reach for a run through the herd while stamina lasts, let go into a
-// thrust; the heavy strikes one with the bell, the held heavy rakes a full round into one heap,
-// both hopping back out
+// thrust, or a hop back just short of a heavy body; the heavy strikes one with the bell, the
+// held heavy rakes a slow full round into one heap, both hopping back out off a heavy body
 pub const class: combat.Class = .{ .bag = true };
 pub const moves = .{
     .light1 = .{
@@ -115,15 +117,27 @@ pub const moves = .{
     // level may it fell the light herd it heaps to fight itself
     .charged = .{
         .windup = 8,
-        .active = 16,
+        .active = 32,
         .recover = 26,
         .motion = .reach_rake,
         .damage = 1,
         .reach = 0,
         .step = 0,
-        .stamina = 45,
-        .cancel_from = 28,
+        .stamina = 70,
+        .cancel_from = 44,
         .niche = .{ .area = rake_reach[2], .back_hop = hop_px },
+    },
+    // the run stopped short of a heavy body: the level spear held, a hop back out of its reach
+    .ram_hop = .{
+        .windup = 1,
+        .active = 1,
+        .recover = combat.hop_wait + combat.back_hop_ticks + 2,
+        .motion = .reach_level,
+        .damage = 0,
+        .reach = 0,
+        .step = 0,
+        .stamina = 0,
+        .niche = .{ .back_hop = hop_px },
     },
     .roll_attack = .{ .motion = .reach_jab, .reach = 28, .sweep = 12 },
     .sprint_attack = .{ .motion = .reach_thrust, .reach = 32, .sweep = 14 },

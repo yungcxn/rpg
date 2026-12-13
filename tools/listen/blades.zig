@@ -4,28 +4,35 @@ const std = @import("std");
 const Clip = @import("Clip.zig");
 
 // the dev start holds Hedgecutter: a hold past the full charge, let go into the charged swing
-const charge = Clip.times("hold attack\nstep 70\nrelease\nstep 60\n", 2);
-// a crab ahead clamps in, the parry meets it: today's ring (a), the bright strike over a
-// thud (b, as the game plays it), the low clang over a heavier thud (c)
+const charge = Clip.times("hold heavy\nstep 70\nrelease\nstep 60\n", 2);
+// a crab ahead clamps in, the parry meets it: the bright ching (b, as the game plays it),
+// then round 2's ting, shwing and pop
 const parry = "kind 0 crab 250\nmob 0 windup 20 0\nstep 17\ntap parry\nstep 40\n" ++
     "mob 0 recover 60000\nstep 40\n";
+const crab = Clip.Place{ .mob = 14 };
 const clips = [_]Clip{
     .{ .name = "charge", .human = true, .script = charge },
+    .{ .name = "parry_b", .human = true, .at = crab, .script = parry },
     .{
-        .name = "parry_a",
+        .name = "parry_ting",
         .human = true,
-        .at = .{ .mob = 14 },
+        .at = crab,
         .script = parry,
-        .mute = .initOne(.parry_body),
-        .swap = &.{.{ .parry, .parry_old }},
+        .swap = &.{ .{ .parry, .parry_ting }, .{ .parry_body, .parry_ting_body } },
     },
-    .{ .name = "parry_b", .human = true, .at = .{ .mob = 14 }, .script = parry },
     .{
-        .name = "parry_c",
+        .name = "parry_shwing",
         .human = true,
-        .at = .{ .mob = 14 },
+        .at = crab,
         .script = parry,
-        .swap = &.{ .{ .parry, .parry_clang }, .{ .parry_body, .parry_clang_body } },
+        .swap = &.{ .{ .parry, .parry_shwing }, .{ .parry_body, .parry_shwing_body } },
+    },
+    .{
+        .name = "parry_pop",
+        .human = true,
+        .at = crab,
+        .script = parry,
+        .swap = &.{ .{ .parry, .parry_pop }, .{ .parry_body, .parry_pop_body } },
     },
 };
 

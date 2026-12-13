@@ -230,3 +230,7 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   study common archer attack patterns (Ashe-like volley, slow, charged shot), no copy.
 - a cat that shoots bullets (modern, ak47 like): light mid range bursts, heavy a shotgun; levels
   change its color or shrink it toward a kitten.
+- Reach round 2 (the user 2026-12-13, q and a): the heavies and the rake hop back only off a
+  heavy body (one the run cannot throw aside), never on a light one or a miss; the held run
+  stops 4 px short of a heavy body and hops back (ram_hop), so running into one never hurts.
+  The rake's round lasts 32 ticks and costs 70 stamina ("really consume stamina").

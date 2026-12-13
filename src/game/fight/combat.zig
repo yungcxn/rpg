@@ -122,9 +122,11 @@ pub const Move = enum(u8) {
     whirl,
     reel,
     leap,
-    // Reach's: a held light levels it (the stance), then runs on through the herd
+    // Reach's: a held light levels it (the stance), then runs on through the herd; a heavy
+    // body just ahead ends the run in a hop back
     level,
     ram,
+    ram_hop,
     // only a branch reaches these (branches.zig)
     late_light,
     late_heavy,
@@ -167,7 +169,7 @@ pub fn weight(m: Move) Weight {
         .flurry => .graze,
         .light1, .light2, .light3, .light4, .late_light, .roll_attack, .sprint_attack => .light,
         .back_cut, .side_cut, .whirl, .reel, .level, .level1, .level2 => .light,
-        .parry, .charge, .howl => .light,
+        .parry, .charge, .howl, .ram_hop => .light,
         .heavy, .heavy2, .late_heavy, .lunge, .rip, .leap, .ram, .level3, .level4 => .heavy,
         .charged, .riposte, .finisher, .level5 => .big,
     };
@@ -434,20 +436,22 @@ pub fn last_light(w: Weapon) Move {
 }
 
 pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
-    .hedgecutter = class(.{ .hone = 1, .bag = true }, .{}),
-    .bridgebreaker = class(
+    .hedgecutter = heavy_charges(class(.{ .hone = 1, .bag = true }, .{})),
+    .bridgebreaker = heavy_charges(class(
         .{ .lights = 2, .armor = true, .guard_break = true, .bag = true },
         bridgebreaker.moves,
-    ),
-    .wren = class(.{
+    )),
+    .wren = heavy_charges(class(.{
         .bag = true,
         .lights = 4,
         .mob_bonus = 1,
         .parry_refund = 15,
         .parry_reach = 8,
-    }, wren.moves),
-    .moon = moon_heavies(slower(class(.{ .lights = 2, .bag = true }, bridgebreaker.moves))),
-    .fallow = class(.{ .bag = true }, fallow.moves),
+    }, wren.moves)),
+    .moon = heavy_charges(
+        moon_heavies(slower(class(.{ .lights = 2, .bag = true }, bridgebreaker.moves))),
+    ),
+    .fallow = heavy_charges(class(.{ .bag = true }, fallow.moves)),
     .dreck = class(.{ .lights = 4, .bag = true }, dreck.moves),
     .thunder = class(.{ .casts = true, .kind = .scroll, .bag = true }, thunder.moves),
     .fire = class(.{ .lights = 2, .casts = true, .kind = .scroll, .bag = true }, fire.moves),
@@ -459,8 +463,8 @@ pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
     .cannon = class(cyborg.cannon_class, cyborg.cannon),
     .punch = class(cyborg.punch_class, cyborg.punch),
     .reach = class(reach.class, reach.moves),
-    .shears = class(shears.class, shears.moves),
-    .boulderhead = class(boulderhead.class, boulderhead.moves),
+    .shears = heavy_charges(class(shears.class, shears.moves)),
+    .boulderhead = heavy_charges(class(boulderhead.class, boulderhead.moves)),
     .wellchain = class(wellchain.class, wellchain.moves),
 });
 
@@ -496,6 +500,18 @@ const moon_shorter = 2;
 // the moon sword's heavies in its own bodies: the charge and its release and the first heavy
 // cleave, the second sweeps broad; the stone hangs longer overhead, lands later and carries the
 // body further (the user 2026-12-08: a bigger difference, a slower hit)
+// the held heavy key charges the class's charged move and a held light only swings (the user
+// 2026-12-13, kb/design/combat.txt weapon key map); Reach, Well Chain, Dreck, the scrolls and
+// the forms keep their own holds
+fn heavy_charges(comptime c: Class) Class {
+    var out = c;
+    for (lights) |m| out.moves.getPtr(m).charges = false;
+    const heavy = out.moves.getPtr(.heavy);
+    if (heavy.windup >= charge_full) @compileError("a heavy that charges past its start");
+    heavy.charges = true;
+    return out;
+}
+
 fn moon_heavies(comptime c: Class) Class {
     var out = c;
     for ([_]Move{ .heavy, .charge, .charged }) |m| out.moves.getPtr(m).motion = .cleave;

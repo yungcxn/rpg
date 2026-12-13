@@ -7,7 +7,7 @@ const Clip = @import("Clip.zig");
 const draw = "weapon shears\nstep 2\n";
 // the snip chain to its snap, the scissor shear, the charged run through
 const swings = "tap attack\nstep 12\ntap attack\nstep 12\ntap attack\nstep 12\ntap attack\n" ++
-    "step 50\ntap heavy\nstep 50\nhold attack\nstep 70\nrelease\nstep 60\n";
+    "step 50\ntap heavy\nstep 50\nhold heavy\nstep 70\nrelease\nstep 60\n";
 // a crab that stands for each press, faced away for the back cuts
 const still = "mob 0 recover 60000\n";
 const snips = "tap attack\nstep 12\n" ++ still ++ "tap attack\nstep 12\n" ++ still ++

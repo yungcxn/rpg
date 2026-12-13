@@ -271,20 +271,36 @@
           "title": "parry: one better shared parry sound, a page with options against today's ring",
           "state": "review",
           "notes": [
-            "q and a 2026-12-13: shared, not per class; a today (parry_old), b ching, c clang",
-            "game plays b now: parry + parry_body layered (mob_turn.zig); clips tools/listen/blades.zig",
-            "after the verdict: winner named parry/parry_body, drop the rest and Clip swap slice stays"
+            "round 1: b ching \"okay\" but sad, not creative (taste.txt); a and c dropped",
+            "round 2 page: b against ting, shwing, pop (parry_<x> + _body, tools/listen/blades.zig)",
+            "after the verdict: the winner named parry/parry_body, drop the rest"
           ],
           "page": "2026-12-13-parry-sound"
         },
         {
           "id": "weapon-key-map",
           "title": "remap every weapon's attacks to one key and level scheme (signature heavy never a charge)",
-          "state": "waits",
+          "state": "done",
           "notes": [
-            "the user 2026-12-13: lose no attack, only reshuffle keys; weapon for weapon in chat",
-            "the session shows a class's current keys and levels, the user says what moves",
-            "shown: hedgecutter (waits); then bridgebreaker wren moon fallow dreck reach shears boulder"
+            "the user 2026-12-13: lose no attack, only reshuffle keys; class by class",
+            "page: a small table per class (no pictures); the user answers per number in chat",
+            "checked in code: fight/weapons/*.zig moves, Player.charging, branches.zig rows"
+          ]
+        },
+        {
+          "id": "weapon-key-build",
+          "title": "key map built: seven classes charge on hold H, Dreck flurry from any held light",
+          "state": "done",
+          "notes": [
+            "q and a 2026-12-13 (kb/design/combat.txt weapon key map)"
+          ]
+        },
+        {
+          "id": "reach-hop-rule",
+          "title": "Reach: hop back only off a heavy body; the run hops back short of one; rake 32 ticks, 70",
+          "state": "done",
+          "notes": [
+            "the user 2026-12-13 (kb/design/weapons.txt Reach round 2)"
           ]
         },
         {
@@ -1684,6 +1700,19 @@
       "notes": [
         "the user 2026-12-13: dev start owns all; a player start only once found (Inventory.own)",
         "where each lies in the world and its icon: a decision and a page"
+      ]
+    },
+    {
+      "id": "scroll-levels",
+      "title": "scroll levels: Thunder and Fire get 3 levels like the blades",
+      "topic": "weapons",
+      "state": "idea",
+      "at": "2026-12-13 15:30",
+      "after": [
+        "fighter-form"
+      ],
+      "notes": [
+        "the user 2026-12-13: scrolls done as keyed; their levels planned after the forms"
       ]
     },
     {

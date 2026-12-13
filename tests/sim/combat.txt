@@ -8,15 +8,15 @@ tap attack
 step 3
 expect mode=attack move=light2 stamina=60.0
 step 200
-# holding the light key past its wind up charges; let go: a heavy, held long: charged
-hold attack
+# holding the heavy key past its wind up charges; let go: the heavy, held long: charged
+hold heavy
 step 30
 expect mode=attack move=charge
 release
 step 1
 expect move=heavy
 step 200
-hold attack
+hold heavy
 step 60
 release
 step 1

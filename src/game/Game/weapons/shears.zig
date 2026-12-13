@@ -226,9 +226,9 @@ test "shears: the scissor snap grips a mob: it stands still for the grip" {
     try t.expectEqual(at, g.mobs.middle(0));
 }
 
-// holds the attack key into the charged heavy, then steps to the end of the run's active part
+// holds the heavy key into the charged heavy, then steps to the end of the run's active part
 fn charged_run(g: *Game) void {
-    for (0..combat.charge_full + 4) |_| g.step(test_util.press(.attack));
+    for (0..combat.charge_full + 4) |_| g.step(test_util.press(.heavy));
     const s = combat.spec(.shears, .charged);
     g.step(.empty);
     while (g.player.move == .charged and g.player.mode_ticks <= s.windup + s.active)

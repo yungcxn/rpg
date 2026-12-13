@@ -84,11 +84,13 @@ pub const Arms = struct {
 };
 
 /// what one class keeps on the body: a stuck blade's ticks in its mob (Dreck, Spec.stick), the
-/// lights in a row (Well Chain, Class.momentum), the steered run (Reach)
+/// lights in a row (Well Chain, Class.momentum), the steered run and whether this move hops
+/// back (Reach: only off a heavy body)
 pub const Niche = struct {
     stuck: u16 = 0,
     momentum: u2 = 0,
     running: u16 = 0,
+    hops: bool = false,
 };
 
 pub const Events = struct {
@@ -568,6 +570,7 @@ fn begin(
     self.hold_heavy = heavy_charge;
     self.landed = false;
     self.niche.stuck = 0;
+    self.niche.hops = false;
     self.events.started = move;
     self.events.spend = cost;
     if (carries(move)) {
@@ -594,7 +597,8 @@ fn carry_on(self: *Player, s: combat.Spec, share: f32, solid: *const grid.Tiles.
 }
 
 pub fn spec(self: *const Player) combat.Spec {
-    const s = combat.spec(self.fighter(), self.move);
+    var s = combat.spec(self.fighter(), self.move);
+    if (!self.niche.hops) s.niche.back_hop = 0;
     if (self.niche.momentum == 0 or !combat.is_light(self.move)) return s;
     return combat.hastened(s, self.niche.momentum);
 }

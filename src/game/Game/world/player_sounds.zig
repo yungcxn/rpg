@@ -151,7 +151,7 @@ test "a blade's charge rings once, on the tick it comes full; a scroll's hold ne
     var g = Game.init();
     var rang_at: ?u32 = null;
     for (0..combat.charge_full + 20) |_| {
-        g.step(test_util.press(.attack));
+        g.step(test_util.press(.heavy));
         if (!g.sounds.contains(.blade_ready)) continue;
         try t.expectEqual(@as(?u32, null), rang_at);
         rang_at = g.player.mode_ticks;

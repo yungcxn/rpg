@@ -20,6 +20,7 @@ pub const moves = .{
         .chain_from = 8,
         .cancel_from = 10,
         .charges = false,
+        .niche = .{ .held = .flurry },
     },
     .light2 = .{
         .windup = 3,
@@ -33,6 +34,7 @@ pub const moves = .{
         .chain_from = 8,
         .cancel_from = 10,
         .charges = false,
+        .niche = .{ .held = .flurry },
     },
     .light3 = .{
         .windup = 3,
@@ -47,6 +49,7 @@ pub const moves = .{
         .chain_from = 8,
         .cancel_from = 10,
         .charges = false,
+        .niche = .{ .held = .flurry },
     },
     .light4 = .{
         .windup = 6,

@@ -7,11 +7,11 @@ const Clip = @import("Clip.zig");
 const draw = "weapon boulderhead\nstep 2\n";
 // the pendulum and its back swing, the crush and the spin, the charged drop and its crack
 const swings = "tap attack\nstep 30\ntap attack\nstep 70\ntap heavy\nstep 40\ntap heavy\n" ++
-    "step 70\nhold attack\nstep 70\nrelease\nstep 80\n";
+    "step 70\nhold heavy\nstep 70\nrelease\nstep 80\n";
 // a crab that stands for each press: the stone's hit, the crush on it, then one thrown into
 // the wall behind it
 const still = "mob 0 recover 60000\n";
-const at_rock = "hold left\nstep 40\nrelease\ntap right\nstep 3\nhold attack\nstep 70\n" ++
+const at_rock = "hold left\nstep 40\nrelease\ntap right\nstep 3\nhold heavy\nstep 70\n" ++
     "release\nstep 80\n";
 const clips = [_]Clip{
     .{ .name = "swings", .human = true, .script = draw ++ swings },

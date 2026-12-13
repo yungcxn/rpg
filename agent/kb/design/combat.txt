@@ -167,5 +167,9 @@ statuses (the user 2026-12-07, q and a; none built yet):
 - parry (2026-12-13, q and a): the active window 12 ticks (200 ms, souls games' size) on every
   class, a whiff still recovers in full; one better shared parry sound for every class (a page
   with options), not one per class.
-- weapon key map (2026-12-13, the user): no implemented attack is lost; the moves are only
-  reshuffled onto keys, class by class as the user decides from each class's current map.
+- weapon key map (2026-12-13, the user, page and q and a): no implemented attack is lost, only
+  reshuffled. Hedgecutter, Bridgebreaker, Wren, Moon, Fallow, Shears and Boulderhead charge on
+  the held heavy key (let go early: the heavy); a held light only swings. Dreck's flurry
+  starts from any held light. Reach (hold L run, hold H rake), Well Chain (hold L on the 1st or
+  2nd light: slam; on the 3rd: whirl) and the scrolls stay as they were. Scroll levels are
+  planned in the weapon jobs after the forms.

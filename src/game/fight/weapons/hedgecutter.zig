@@ -206,6 +206,7 @@ pub const moves = combat.Table.init(.{
     .leap = combat.unreleased,
     .level = combat.unreleased,
     .ram = combat.unreleased,
+    .ram_hop = combat.unreleased,
     .level1 = combat.unreleased,
     .level2 = combat.unreleased,
     .level3 = combat.unreleased,

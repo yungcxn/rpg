@@ -41,7 +41,7 @@ pub const strings: Strings = .{
         },
         .fire_scroll = .{
             .name = "Back To Ashes",
-            .about = "In hand: fire bursts; hold heavy, a bomb.",
+            .about = "In hand: fire bursts; hold attack, a bomb.",
         },
         .scare_em = .{
             .name = "Scare 'em",

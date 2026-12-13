@@ -166,40 +166,45 @@ test "a parry stands: the guard never steps the player on, whatever the class" {
     }
 }
 
-test "holding light: a short hold slashes, longer a heavy, long a charged swing" {
+test "holding heavy: held past the wind up still the heavy, long a charged swing" {
     const testing = std.testing;
     const cases = [_]struct { hold: u32, want: combat.Move }{
-        .{ .hold = combat.charge_min - 2, .want = .light1 },
-        .{ .hold = combat.charge_min + 4, .want = .heavy },
+        .{ .hold = combat.spec(.hedgecutter, .heavy).windup + 4, .want = .heavy },
         .{ .hold = combat.charge_full + 4, .want = .charged },
     };
     for (cases) |c| {
         var p = Player.init(overworld.spawn);
-        p.update(.{ .press = .light, .attack_held = true }, &overworld.solid);
+        p.update(.{ .press = .heavy, .heavy_held = true }, &overworld.solid);
         var k: u32 = 1;
-        while (k < c.hold) : (k += 1) p.update(.{ .attack_held = true }, &overworld.solid);
-        const windup = combat.spec(.hedgecutter, .light1).windup;
-        try testing.expect(p.move == .charge or p.mode_ticks < windup);
+        while (k < c.hold) : (k += 1) p.update(.{ .heavy_held = true }, &overworld.solid);
+        try testing.expectEqual(combat.Move.charge, p.move);
         p.update(.{}, &overworld.solid);
         try testing.expectEqual(c.want, p.move);
         try testing.expectEqual(@as(u32, combat.spec(.hedgecutter, c.want).windup), p.mode_ticks);
-        const paid = combat.spec(.hedgecutter, .light1).stamina;
+        const paid = combat.spec(.hedgecutter, .heavy).stamina;
         const extra = combat.spec(.hedgecutter, c.want).stamina - paid;
-        try testing.expectEqual(if (c.want == .light1) @as(f32, 0) else extra, p.events.spend);
+        try testing.expectEqual(if (c.want == .heavy) @as(f32, 0) else extra, p.events.spend);
     }
-    var p = Player.init(overworld.spawn);
-    p.update(.{ .press = .light, .attack_held = true }, &overworld.solid);
-    _ = until_free(&p, .{}, 200);
-    try testing.expectEqual(combat.Move.light1, p.move);
 }
 
-test "a charge let go on an empty bar comes out as the light it started from, for free" {
+test "a held light only swings: it never charges (the heavy key does)" {
     var p = Player.init(overworld.spawn);
     p.update(.{ .press = .light, .attack_held = true }, &overworld.solid);
-    run_ticks(&p, .{ .attack_held = true }, combat.charge_full + 4);
+    for (0..combat.charge_full + 4) |_| {
+        try std.testing.expect(p.move != .charge and p.move != .charged);
+        p.update(.{ .attack_held = true }, &overworld.solid);
+    }
+    _ = until_free(&p, .{}, 200);
+    try std.testing.expectEqual(combat.Move.light1, p.move);
+}
+
+test "a charge let go on an empty bar comes out as the heavy it started from, for free" {
+    var p = Player.init(overworld.spawn);
+    p.update(.{ .press = .heavy, .heavy_held = true }, &overworld.solid);
+    run_ticks(&p, .{ .heavy_held = true }, combat.charge_full + 4);
     try std.testing.expectEqual(combat.Move.charge, p.move);
     p.update(.{ .tired = true }, &overworld.solid);
-    try std.testing.expectEqual(combat.Move.light1, p.move);
+    try std.testing.expectEqual(combat.Move.heavy, p.move);
     try std.testing.expectEqual(@as(f32, 0), p.events.spend);
     try std.testing.expectEqual(@as(?combat.Move, null), p.events.started);
 }
@@ -209,8 +214,8 @@ test "the heavy key swings at once, the charged swing goes off by itself" {
     p.update(.{ .press = .heavy }, &overworld.solid);
     try std.testing.expectEqual(combat.Move.heavy, p.move);
     p = Player.init(overworld.spawn);
-    p.update(.{ .press = .light, .attack_held = true }, &overworld.solid);
-    run_ticks(&p, .{ .attack_held = true }, combat.charge_max + 2);
+    p.update(.{ .press = .heavy, .heavy_held = true }, &overworld.solid);
+    run_ticks(&p, .{ .heavy_held = true }, combat.charge_max + 2);
     try std.testing.expectEqual(combat.Move.charged, p.move);
 }
 
