@@ -19,9 +19,9 @@
   "jobs": [
     {
       "id": "saber-redo",
-      "title": "saber redo (Wren): a new name, creative specialties and moves",
+      "title": "saber redo: Errand, the thrown saber (was Wren)",
       "topic": "combat-fix",
-      "state": "review",
+      "state": "ready",
       "at": "2026-12-13 22:40",
       "after": [],
       "notes": [
@@ -41,20 +41,19 @@
         {
           "id": "saber-concepts",
           "title": "concept page: three creative directions with names, moves, specialties",
-          "state": "review",
+          "state": "done",
           "notes": [
             "a Postmark (stamp, deliver), b Errand (thrown saber, lamp scouts), c Return To Sender",
             "page redone as in game mockups (the user: never text only pages)"
-          ],
-          "page": "2026-12-13-saber-concepts"
+          ]
         },
         {
           "id": "saber-build",
-          "title": "build the pick: moves, specialty, statuses, tests, walks",
+          "title": "build Errand: the throw (heavy, short, eased), catch, skill, rename wren",
           "state": "ready",
           "notes": [
-            "audit: mob_bonus 10 lands on every mob hit (hits.zig); goes with the pick",
-            "audit: wren.zig:5 says heavies 30, charged 60 (stale); Wren chain no code"
+            "plan: agent/plans/combat.txt Errand; decisions kb/design/weapons.txt",
+            "audit: mob_bonus on every hit, wren.zig:5 stale numbers, Wren chain no code"
           ]
         },
         {
@@ -180,7 +179,8 @@
       "after": [],
       "notes": [
         "the user 2026-12-10: the hand is a white glove; own shape and moves, no known glove",
-        "ideas first"
+        "ideas first",
+        "loop: claps stack, stack 3 a heavy clap with sound (kb combat.txt magic)"
       ],
       "est": 300
     },

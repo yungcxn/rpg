@@ -30,7 +30,25 @@ data for it (the concept, not built)
 
 the four new classes: in the bag since combat-bag-hooks (2026-12-13); left: a found item per
 class for a player start (Inventory.own adds it), plus its icon.
-- open from that build: the hone is one swing (as built) or every hit until hurt? Wren's refund
-  15, window 120 ticks, +8 px reach (hit box only, not the drawn blade)? late_heavy counts as the
-  guard breaking heavy? the dummy feeds and spends the hone? Great's light2 wind up 12 equals
-  charge_min, so a held light2 is always a heavy.
+- open from that build: the hone is one swing (as built) or every hit until hurt? late_heavy
+  counts as the guard breaking heavy? the dummy feeds and spends the hone? Great's light2 wind up
+  12 equals charge_min, so a held light2 is always a heavy.
+
+Errand, the thrown saber (decided 2026-12-13, kb/design/weapons.txt; job saber-redo)
+- the throw: a full charge's release throws instead of the charged swing (a short hold stays
+  the heavy). Out 56 px along the facing, launched fast and slowing hard (ease out cubic, about
+  16 ticks), a hang of about 5 ticks at its far point with the spin slowing, then it homes to the
+  hand speeding up (ease in quad, about 14 ticks); the spin rate follows the flight speed. One
+  Shots kind (Game/fight/Shots.zig), its lamp light on the blade (view/world/lights.zig).
+- stops at the first mob it meets: a heavy hit (hit stop, knock), it sticks a beat, then flies
+  back from there. Open: whether the way back hits too (proposal: the first mob met, no stop).
+- while out: walk and roll, bare hands (no attacks); a light press recalls it at once.
+- catch cut: a light pressed in a short window before it reaches the hand catches it into an
+  instant slash (bonus damage) and refunds the throw's stamina; a plain catch costs a short
+  heavy recovery.
+- goes: mob_bonus 10, parry_refund, parry_reach (Edge.zig parry lunge), Wren chain's empty
+  promise. Code rename wren to errand (assets/blades/wren, tools/art/blade/wren.zig, sounds,
+  nodes, text: shown name Errand). Levels: 2 the stick steers it in flight, 3 its path burns
+  (the concept's; recheck with the user on the tree step). balance.zig: off_band ratchet.
+- art and sound (saber-look): a spinning blade per level, a throw body pose, a catch beat, the
+  catch cut's smear; whoosh by flight speed, a stick thunk, a catch clap.

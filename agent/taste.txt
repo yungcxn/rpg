@@ -722,3 +722,8 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   wave, but should be aligned to hit points, its a bit too much top/right" (centred on the claw).
 2026-12-13 moon-rest page (the stone after the cleave: a upright, b resting, c level): "resting
   1b nice".
+2026-12-13 saber-concepts page (in game mockups: a Postmark, b Errand, c Return To Sender):
+  "postmark should be in another way used by the planned white glove, where its claps not
+  postmarks, and it stacks and stack 3 returns as a heavy clap with sound to the enemy. but wren
+  should be errand, i want that nice skilled and i want the throw be much heavier and not so far,
+  use a better acceleration curve there much nicer".
