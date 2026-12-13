@@ -347,11 +347,9 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .sway = 1,
         .wind = 0.01,
     },
-    // Fallow's sap dripping off a poisoned body: a lime bead stretching as it falls, gone green
+    // Fallow's sap dripping off a poisoned body and thrown by its cuts
     .sap = .{
-        .steps = &.{
-            look(.lime, .dot), look(.lime, .tall), look(.green, .tall), look(.green, .dot),
-        },
+        .cell = art_fx.sap,
         .life = .{ 24, 32 },
         .gravity = 0.07,
         .grip = 0,

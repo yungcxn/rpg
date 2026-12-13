@@ -163,8 +163,14 @@ const hit_sprays = std.EnumArray(combat.Weapon, [3][]const Spray).init(.{
         &.{spray(.scrap, 4, 1.0, 1.0, 1.2)},
         &.{spray(.spark, 3, 0.8, 1.4, 1.0)},
     },
+    // the rusty iron throws dry chaff of the resting field, the sap edge sap, the glass sap and
+    // withered leaves of its vine
+    .fallow = .{
+        &.{ spray(.chaff, 6, 1.4, 1.0, 1.2), spray(.sap, 1, 0.6, 0.9, 1.2) },
+        &.{ spray(.sap, 3, 1.0, 1.0, 1.4), spray(.chaff, 3, 1.4, 1.0, 1.2) },
+        &.{ spray(.sap, 4, 1.2, 1.1, 1.6), spray(.leaf_orange, 3, 1.2, 0.9, 1.4) },
+    },
     .moon = no_sprays,
-    .fallow = no_sprays,
     .dreck = no_sprays,
     .thunder = no_sprays,
     .fire = no_sprays,
