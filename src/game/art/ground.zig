@@ -142,9 +142,9 @@ pub const flora = struct {
     });
     fn plant(comptime tx: u8, comptime n: u8, comptime front_tx: u8) Tall {
         const stand = comptime blk: {
-            var s: [n]u32 = undefined;
-            for (&s, 0..) |*c, i| c.* = engine.cell.swaying(engine.cell.at(tx + i, 48));
-            break :blk s;
+            var cells: [n]u32 = undefined;
+            for (&cells, 0..) |*cell, i| cell.* = engine.cell.swaying(engine.cell.at(tx + i, 48));
+            break :blk cells;
         };
         return .{
             .stand = &stand,

@@ -148,21 +148,22 @@ fn trunk(branch: Branch, root: Id, a1: Id, b1: Id) [6]Info {
 }
 
 pub const table = blk: {
-    var t: std.enums.EnumArray(Id, Info) = .initUndefined();
-    t.set(.blade_root, .{ .branch = .blade, .cost = 1 });
-    for (std.enums.values(Id)) |node| if (twig_info(node)) |one| t.set(node, one);
+    var by_node: std.enums.EnumArray(Id, Info) = .initUndefined();
+    by_node.set(.blade_root, .{ .branch = .blade, .cost = 1 });
+    for (std.enums.values(Id)) |node| if (twig_info(node)) |one| by_node.set(node, one);
     const trunks = [_]struct { Branch, [3]Id }{
         .{ .body, .{ .body_root, .body_a1, .body_b1 } },
         .{ .signal, .{ .signal_root, .signal_a1, .signal_b1 } },
         .{ .hands, .{ .hands_root, .hands_a1, .hands_b1 } },
     };
-    for (trunks) |tr| {
-        const infos = trunk(tr[0], tr[1][0], tr[1][1], tr[1][2]);
-        const first = @backingInt(tr[1][0]);
-        for (infos, 0..) |one, i| t.set(@fromBackingInt(@intCast(first + i)), one);
+    for (trunks) |row| {
+        const branch, const ids = row;
+        const infos = trunk(branch, ids[0], ids[1], ids[2]);
+        const first = @backingInt(ids[0]);
+        for (infos, 0..) |one, i| by_node.set(@fromBackingInt(@intCast(first + i)), one);
     }
-    t.set(.change_fast, .{ .branch = .forms, .cost = 1, .needs = .any_form });
-    t.set(.change_kept, .{
+    by_node.set(.change_fast, .{ .branch = .forms, .cost = 1, .needs = .any_form });
+    by_node.set(.change_kept, .{
         .branch = .forms,
         .parent = .change_fast,
         .cost = 1,
@@ -172,31 +173,31 @@ pub const table = blk: {
     const cyb: Needs = .{ .form = .cyborg };
     const punch: Needs = .{ .tool = .overdrive_punch };
     const saber: Needs = .{ .tool = .beam_saber };
-    t.set(.cannon_2, level(.cannon, 2, .cyborg, null, 1, cyb));
-    t.set(.cannon_3, level(.cannon, 3, .cyborg, .cannon_2, 2, cyb));
-    t.set(.cannon_4, level(.cannon, 4, .cyborg, .cannon_3, 2, cyb));
-    t.set(.cannon_5, level(.cannon, 5, .cyborg, .cannon_4, 3, cyb));
-    t.set(.punch_2, level(.punch, 2, .cyborg, null, 1, punch));
-    t.set(.punch_3, level(.punch, 3, .cyborg, .punch_2, 2, punch));
-    t.set(.punch_4, level(.punch, 4, .cyborg, .punch_3, 2, punch));
-    t.set(.punch_5, level(.punch, 5, .cyborg, .punch_4, 3, punch));
-    t.set(.saber_2, level(.saber, 2, .cyborg, null, 1, saber));
-    t.set(.saber_3, level(.saber, 3, .cyborg, .saber_2, 3, saber));
+    by_node.set(.cannon_2, level(.cannon, 2, .cyborg, null, 1, cyb));
+    by_node.set(.cannon_3, level(.cannon, 3, .cyborg, .cannon_2, 2, cyb));
+    by_node.set(.cannon_4, level(.cannon, 4, .cyborg, .cannon_3, 2, cyb));
+    by_node.set(.cannon_5, level(.cannon, 5, .cyborg, .cannon_4, 3, cyb));
+    by_node.set(.punch_2, level(.punch, 2, .cyborg, null, 1, punch));
+    by_node.set(.punch_3, level(.punch, 3, .cyborg, .punch_2, 2, punch));
+    by_node.set(.punch_4, level(.punch, 4, .cyborg, .punch_3, 2, punch));
+    by_node.set(.punch_5, level(.punch, 5, .cyborg, .punch_4, 3, punch));
+    by_node.set(.saber_2, level(.saber, 2, .cyborg, null, 1, saber));
+    by_node.set(.saber_3, level(.saber, 3, .cyborg, .saber_2, 3, saber));
 
-    t.set(.red_eyes, level(.eyes, 1, .vampire, null, 1, .{ .form = .vampire }));
-    t.set(.swarm_2, level(.swarm, 2, .vampire, null, 2, .{ .tool = .bat_swarm }));
-    t.set(.shield_2, level(.shield, 2, .vampire, null, 2, .{ .tool = .blood_shield }));
-    t.set(.vampire_drain, level(.drain, 2, .vampire, null, 2, .{ .form = .vampire }));
+    by_node.set(.red_eyes, level(.eyes, 1, .vampire, null, 1, .{ .form = .vampire }));
+    by_node.set(.swarm_2, level(.swarm, 2, .vampire, null, 2, .{ .tool = .bat_swarm }));
+    by_node.set(.shield_2, level(.shield, 2, .vampire, null, 2, .{ .tool = .blood_shield }));
+    by_node.set(.vampire_drain, level(.drain, 2, .vampire, null, 2, .{ .form = .vampire }));
 
     const wolf: Needs = .{ .form = .wolf };
     const howl: Needs = .{ .tool = .howl };
-    t.set(.scariness_2, level(.scariness, 2, .wolf, null, 1, wolf));
-    t.set(.scariness_3, level(.scariness, 3, .wolf, .scariness_2, 3, wolf));
-    t.set(.howl_2, level(.howl, 2, .wolf, null, 1, howl));
-    t.set(.howl_3, level(.howl, 3, .wolf, .howl_2, 3, howl));
-    t.set(.claws_1, level(.claws, 1, .wolf, null, 1, wolf));
-    t.set(.claws_2, level(.claws, 2, .wolf, .claws_1, 3, wolf));
-    break :blk t;
+    by_node.set(.scariness_2, level(.scariness, 2, .wolf, null, 1, wolf));
+    by_node.set(.scariness_3, level(.scariness, 3, .wolf, .scariness_2, 3, wolf));
+    by_node.set(.howl_2, level(.howl, 2, .wolf, null, 1, howl));
+    by_node.set(.howl_3, level(.howl, 3, .wolf, .howl_2, 3, howl));
+    by_node.set(.claws_1, level(.claws, 1, .wolf, null, 1, wolf));
+    by_node.set(.claws_2, level(.claws, 2, .wolf, .claws_1, 3, wolf));
+    break :blk by_node;
 };
 
 pub fn info(node: Id) Info {
@@ -211,17 +212,21 @@ pub const total_cost = blk: {
 
 comptime {
     for (std.enums.values(Id)) |node| {
-        const i = table.get(node);
-        for ([_]?Id{ i.parent, i.alt }) |link| {
-            if (link) |p| {
-                if (@backingInt(p) >= @backingInt(node)) @compileError("parent after child");
-                if (table.get(p).branch != i.branch) @compileError("parent in another branch");
+        const about = table.get(node);
+        for ([_]?Id{ about.parent, about.alt }) |link| {
+            if (link) |linked| {
+                if (@backingInt(linked) >= @backingInt(node)) @compileError("parent after child");
+                if (table.get(linked).branch != about.branch) {
+                    @compileError("parent in another branch");
+                }
             }
         }
-        if (i.cost == 0) @compileError("a free node");
-        if (i.alt != null and i.parent == null) @compileError("alt without parent");
-        switch (i.unlocks) {
-            .level => |l| if (l.at <= base_level.get(l.track)) @compileError("level at base"),
+        if (about.cost == 0) @compileError("a free node");
+        if (about.alt != null and about.parent == null) @compileError("alt without parent");
+        switch (about.unlocks) {
+            .level => |unlock| {
+                if (unlock.at <= base_level.get(unlock.track)) @compileError("level at base");
+            },
             else => {},
         }
     }

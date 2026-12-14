@@ -393,15 +393,18 @@ pub const sword = struct {
 
     /// a look's hit frame f (tools/art/blade/looks.zig hit): its box and the box's offset in the
     /// hit cell
-    pub fn hit(weapon: u4, blade_look: BladeLook, f: usize) Shown {
-        const p = blade_pack.hit(weapon, blade_look, f);
+    pub fn hit(weapon: u4, blade_look: BladeLook, frame_index: usize) Shown {
+        return shown(blade_pack.hit(weapon, blade_look, frame_index));
+    }
+
+    fn shown(box: blade_pack.Frame) Shown {
         return .{
-            .cell = engine.cell.glowing(engine.cell.at(p.tx, p.ty)),
-            .w = p.w,
-            .h = p.h,
+            .cell = engine.cell.glowing(engine.cell.at(box.tx, box.ty)),
+            .w = box.w,
+            .h = box.h,
             .at = .{
-                @as(u32, p.cell_tx) * engine.layout.tile_px,
-                @as(u32, p.cell_ty) * engine.layout.tile_px,
+                @as(u32, box.cell_tx) * engine.layout.tile_px,
+                @as(u32, box.cell_ty) * engine.layout.tile_px,
             },
         };
     }
@@ -413,7 +416,7 @@ pub const sword = struct {
     // the blade a phase shows: the block's, or on the slash and contact the move's own
     // smear's; null where nothing is inked
     pub fn frame(
-        b: Source,
+        block_source: Source,
         own: ?Source,
         blade_look: BladeLook,
         dir: engine.Strip.Dir,
@@ -424,24 +427,22 @@ pub const sword = struct {
             .down => 1,
             .up => 2,
         };
-        var source = b;
-        var f = phase;
-        if (own) |s| if (phase >= smeared_phases[0] and phase <= smeared_phases[1]) {
-            source = s;
-            f = phase - smeared_phases[0];
-        };
-        const p = blade_pack.frame(source, blade_look, facing, f);
-        if (p.w == 0) return null;
-        return .{
-            .cell = engine.cell.glowing(engine.cell.at(p.tx, p.ty)),
-            .w = p.w,
-            .h = p.h,
-            .at = .{
-                @as(u32, p.cell_tx) * engine.layout.tile_px,
-                @as(u32, p.cell_ty) * engine.layout.tile_px,
-            },
-            .tip = .{ p.tip_x, p.tip_y },
-        };
+
+        var source = block_source;
+        var frame_index = phase;
+        if (own) |smear_source| {
+            const smeared_phase = phase >= smeared_phases[0] and phase <= smeared_phases[1];
+            if (smeared_phase) {
+                source = smear_source;
+                frame_index = phase - smeared_phases[0];
+            }
+        }
+
+        const box = blade_pack.frame(source, blade_look, facing, frame_index);
+        if (box.w == 0) return null;
+        var drawn = shown(box);
+        drawn.tip = .{ box.tip_x, box.tip_y };
+        return drawn;
     }
 };
 

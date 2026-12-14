@@ -61,13 +61,17 @@ fn tile_empty(tx: usize, ty: usize) bool {
     return sheet.menu_tile_empty(tx, card_rows.first_ty + ty);
 }
 
-fn area_filled(p: card_rows.Place) bool {
-    for (0..p.h) |dy| for (0..p.w) |dx| if (tile_empty(p.tx + dx, p.ty + dy)) return false;
+fn area_filled(place: card_rows.Place) bool {
+    for (0..place.h) |dy| for (0..place.w) |dx| {
+        if (tile_empty(place.tx + dx, place.ty + dy)) return false;
+    };
     return true;
 }
 
-fn area_any(p: card_rows.Place) bool {
-    for (0..p.h) |dy| for (0..p.w) |dx| if (!tile_empty(p.tx + dx, p.ty + dy)) return true;
+fn area_any(place: card_rows.Place) bool {
+    for (0..place.h) |dy| for (0..place.w) |dx| {
+        if (!tile_empty(place.tx + dx, place.ty + dy)) return true;
+    };
     return false;
 }
 

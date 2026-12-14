@@ -40,20 +40,20 @@ pub fn soak(self: *SlowSoul) Soak {
 }
 
 pub fn middle(self: *const SlowSoul) ?@Vector(2, f32) {
-    const s = self.image orelse return null;
-    const size: engine.layout.Size = @bitCast(s.size);
-    const w: f32 = @floatFromInt(@as(u32, size.w) * engine.layout.tile_px);
-    return .{ s.x + w / 2, engine.cull.bottom(s) - engine.layout.tile_px / 2 };
+    const image = self.image orelse return null;
+    const size: engine.layout.Size = @bitCast(image.size);
+    const width: f32 = @floatFromInt(@as(u32, size.w) * engine.layout.tile_px);
+    return .{ image.x + width / 2, engine.cull.bottom(image) - engine.layout.tile_px / 2 };
 }
 
 // the image in the card's color, blinking out over its last ticks
 pub fn shown(self: *const SlowSoul) ?engine.layout.Sprite {
-    var s = self.image orelse return null;
+    var image = self.image orelse return null;
     if (self.left < fade_ticks and self.left / fade_blink_ticks % 2 == 1) return null;
-    var size: engine.layout.Size = @bitCast(s.size);
+    var size: engine.layout.Size = @bitCast(image.size);
     size.tint = @backingInt(color);
-    s.size = @bitCast(size);
-    return s;
+    image.size = @bitCast(size);
+    return image;
 }
 
 test "shown in the card color, blinking out over the last ticks, gone when spent" {

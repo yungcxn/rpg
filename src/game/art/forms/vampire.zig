@@ -25,7 +25,7 @@ fn part_at(part: Part) struct { tx: u8, frames: u8 } {
 }
 
 fn body(part: Part) engine.Strip.Strips {
-    const at = part_at(part);
+    const part_strip = part_at(part);
     var out: engine.Strip.Strips = undefined;
     for (std.enums.values(engine.Strip.Dir)) |d| {
         const block: u8 = switch (d) {
@@ -34,9 +34,9 @@ fn body(part: Part) engine.Strip.Strips {
             .right, .left => 2,
         };
         out.set(d, .{
-            .tx = block * facing_tiles + at.tx,
+            .tx = block * facing_tiles + part_strip.tx,
             .ty = band_row,
-            .frames = at.frames,
+            .frames = part_strip.frames,
             .flip = d == .left,
             .w = cell_w,
             .h = cell_h,
@@ -77,40 +77,42 @@ fn scan(tx: u8) Face {
     var face: Face = .{ .mid = undefined };
     var sum = [2]f32{ 0, 0 };
     rows: for (face_rows[0]..face_rows[1]) |y| for (0..cell_px[0]) |x| {
-        const at = [2]usize{
+        const pixel = [2]usize{
             @as(usize, tx) * engine.layout.tile_px + x,
             band_row * engine.layout.tile_px + y,
         };
-        if (sheet.pixel(at[0], at[1]) != eye_color) continue;
+        if (sheet.pixel(pixel[0], pixel[1]) != eye_color) continue;
         face.eyes[face.eye_count] = .{ @intCast(x), @intCast(y) };
         face.eye_count += 1;
         sum = .{ sum[0] + @as(f32, @floatFromInt(x)), sum[1] + @as(f32, @floatFromInt(y)) };
         if (face.eye_count == face.eyes.len) break :rows;
     };
-    const n: f32 = @floatFromInt(face.eye_count);
-    if (face.eye_count > 0) face.mid = .{ sum[0] / n, sum[1] / n };
+
+    const count: f32 = @floatFromInt(face.eye_count);
+    if (face.eye_count > 0) face.mid = .{ sum[0] / count, sum[1] / count };
     return face;
 }
 
 fn part_of(local_tx: u8) ?Part {
     for (std.enums.values(Part)) |part| {
-        const at = part_at(part);
-        if (local_tx < at.tx or local_tx >= at.tx + at.frames * cell_w) continue;
-        return if ((local_tx - at.tx) % cell_w == 0) part else null;
+        const part_strip = part_at(part);
+        const strip_end = part_strip.tx + part_strip.frames * cell_w;
+        if (local_tx < part_strip.tx or local_tx >= strip_end) continue;
+        return if ((local_tx - part_strip.tx) % cell_w == 0) part else null;
     }
     return null;
 }
 
 // the face of a drawn look cell; null for any other cell (the change, other forms)
 pub fn face_of(cell_bits: u32) ?Face {
-    const c: engine.layout.Cell = @bitCast(cell_bits);
-    if (c.ty != band_row or c.tx >= 3 * facing_tiles) return null;
-    const local = c.tx % facing_tiles;
+    const cell: engine.layout.Cell = @bitCast(cell_bits);
+    if (cell.ty != band_row or cell.tx >= 3 * facing_tiles) return null;
+    const local = cell.tx % facing_tiles;
     const part = part_of(local) orelse return null;
-    const up = c.tx / facing_tiles == 1;
+    const up = cell.tx / facing_tiles == 1;
     const flash = part == .hurt_flash;
     const lit = if (flash) part_at(.hurt).tx else local;
-    const twin = (if (up) 0 else c.tx - local) + lit;
+    const twin = (if (up) 0 else cell.tx - local) + lit;
     const seen = scan(twin);
     if (seen.eye_count == 0) return null;
     var face: Face = if (up or flash) .{ .mid = undefined } else seen;

@@ -35,7 +35,7 @@ pub fn back(self: *const Homesick) @Vector(2, f32) {
 // the trail from where the player stands now back to `back`, a point a tick
 pub fn path(self: *const Homesick, out: *[back_ticks]@Vector(2, f32)) []const @Vector(2, f32) {
     const newest = self.next + back_ticks - 1;
-    for (out[0..self.len], 0..) |*p, k| p.* = self.trail[(newest - k) % back_ticks];
+    for (out[0..self.len], 0..) |*point, k| point.* = self.trail[(newest - k) % back_ticks];
     return out[0..self.len];
 }
 
@@ -45,17 +45,17 @@ pub fn spend(self: *Homesick) void {
 
 test "the path walked whole: every reachable ring state reads newest first, ends on back" {
     const t = std.testing;
-    var h: Homesick = .{};
+    var homesick: Homesick = .{};
     var out: [back_ticks]@Vector(2, f32) = undefined;
-    try t.expectEqual(@as(usize, 0), h.path(&out).len);
+    try t.expectEqual(@as(usize, 0), homesick.path(&out).len);
     // (next, len) is (n % back_ticks, min(n, back_ticks)) after n steps: three laps reach
     // every pair the ring can hold, the full ring at every next twice
     for (1..3 * back_ticks + 1) |n| {
-        h.step(.{ @floatFromInt(n), 0 }, false);
-        const got = h.path(&out);
+        homesick.step(.{ @floatFromInt(n), 0 }, false);
+        const got = homesick.path(&out);
         try t.expectEqual(@min(n, back_ticks), got.len);
-        for (got, 0..) |p, k| try t.expectEqual(@as(f32, @floatFromInt(n - k)), p[0]);
-        try t.expectEqual(h.back(), got[got.len - 1]);
+        for (got, 0..) |point, k| try t.expectEqual(@as(f32, @floatFromInt(n - k)), point[0]);
+        try t.expectEqual(homesick.back(), got[got.len - 1]);
     }
 }
 

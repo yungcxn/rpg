@@ -69,38 +69,38 @@ fn shown(grid_things: []const ?Thing, thing: Thing) bool {
 /// free places, items first
 pub fn grid(self: *const Inventory) [grid_n]?Thing {
     var out: [grid_n]?Thing = @splat(null);
-    for (things) |th| {
-        const g = self.place_of(th);
-        if (self.kept(th) and g < grid_n and out[g] == null) out[g] = th;
+    for (things) |thing| {
+        const place = self.place_of(thing);
+        if (self.kept(thing) and place < grid_n and out[place] == null) out[place] = thing;
     }
     var free: usize = 0;
-    for (things) |th| {
-        if (!self.kept(th) or shown(&out, th)) continue;
+    for (things) |thing| {
+        if (!self.kept(thing) or shown(&out, thing)) continue;
         while (out[free] != null) free += 1;
-        out[free] = th;
+        out[free] = thing;
     }
     return out;
 }
 
 /// the kept thing at grid place g
-pub fn kept_at(self: *const Inventory, g: u8) ?Thing {
-    return self.grid()[g];
+pub fn kept_at(self: *const Inventory, place: u8) ?Thing {
+    return self.grid()[place];
 }
 
 /// the bag sets a kept thing down at grid place g (no_place: the first free place)
-pub fn set_place(self: *Inventory, thing: Thing, g: u8) void {
+pub fn set_place(self: *Inventory, thing: Thing, place: u8) void {
     switch (thing) {
-        .item => |it| self.shelf.set(it, g),
-        .weapon => |w| self.rack.set(w, g),
+        .item => |item| self.shelf.set(item, place),
+        .weapon => |weapon| self.rack.set(weapon, place),
     }
 }
 
 /// a class owned from now on, into the first free right slot
-pub fn own(self: *Inventory, w: combat.Weapon) void {
-    if (self.owned.contains(w)) return;
-    self.owned.insert(w);
+pub fn own(self: *Inventory, weapon: combat.Weapon) void {
+    if (self.owned.contains(weapon)) return;
+    self.owned.insert(weapon);
     const free = std.mem.indexOfScalar(?combat.Weapon, &self.right.slots, null) orelse return;
-    self.right.slots[free] = w;
+    self.right.slots[free] = weapon;
 }
 
 // all or nothing: false (and no change) when the bag has no room for all of amount
@@ -122,7 +122,9 @@ pub fn add(self: *Inventory, item: items.Id, amount: u8) bool {
         if (slot_item == item) room += about.stack - slot_count;
     }
     if (room < amount) return false;
-    if (about.hand == .left and amount > 0 and !self.has(item)) {
+
+    const first_of_left_item = about.hand == .left and amount > 0 and !self.has(item);
+    if (first_of_left_item) {
         const free = std.mem.indexOfScalar(?items.Id, &self.left, null);
         if (free) |slot| self.left[slot] = item;
     }
@@ -188,20 +190,24 @@ pub fn count_of(self: *const Inventory, item: items.Id) u8 {
 /// item owned, none twice
 pub fn sound(self: *const Inventory) bool {
     if (self.len > bag_slots) return false;
-    for (self.count, 0..) |c, i| {
+    for (self.count, 0..) |count, i| {
         const used = i < self.len;
-        if (used and (c == 0 or c > catalog.table.get(self.item[i]).stack)) return false;
-        if (!used and c != 0) return false;
+        if (!used) {
+            if (count != 0) return false;
+            continue;
+        }
+        const stack = catalog.table.get(self.item[i]).stack;
+        if (count == 0 or count > stack) return false;
     }
-    for (self.left, 0..) |slot, k| if (slot) |it| {
-        if (!self.has(it)) return false;
-        if (std.mem.indexOfScalar(?items.Id, self.left[k + 1 ..], it) != null) return false;
+    for (self.left, 0..) |slot, k| if (slot) |item| {
+        if (!self.has(item)) return false;
+        if (std.mem.indexOfScalar(?items.Id, self.left[k + 1 ..], item) != null) return false;
     };
     const right = &self.right.slots;
     if (self.right.filled() == 0) return false;
-    for (right, 0..) |slot, k| if (slot) |w| {
-        if (!self.owned.contains(w)) return false;
-        if (std.mem.indexOfScalar(?combat.Weapon, right[k + 1 ..], w) != null) return false;
+    for (right, 0..) |slot, k| if (slot) |weapon| {
+        if (!self.owned.contains(weapon)) return false;
+        if (std.mem.indexOfScalar(?combat.Weapon, right[k + 1 ..], weapon) != null) return false;
     };
     return true;
 }
@@ -240,11 +246,11 @@ pub fn unslot(self: *Inventory, k: u8) void {
 
 // an owned class into right slot k: from another right slot the two change places, else k's
 // old class goes back to the bag
-pub fn put_right_at(self: *Inventory, w: combat.Weapon, k: u8) void {
-    if (!self.owned.contains(w)) return;
+pub fn put_right_at(self: *Inventory, weapon: combat.Weapon, k: u8) void {
+    if (!self.owned.contains(weapon)) return;
     const slots = &self.right.slots;
-    if (std.mem.indexOfScalar(?combat.Weapon, slots, w)) |was| slots[was] = slots[k];
-    slots[k] = w;
+    if (std.mem.indexOfScalar(?combat.Weapon, slots, weapon)) |was| slots[was] = slots[k];
+    slots[k] = weapon;
 }
 
 // right slot k's class back to the bag, the slot empty
@@ -258,14 +264,14 @@ pub fn slotted(self: *const Inventory, item: items.Id) bool {
 
 // the light of the held item, if it gives one
 pub fn light(self: *const Inventory) ?catalog.Light {
-    const it = self.held() orelse return null;
-    return catalog.table.get(it).light;
+    const item = self.held() orelse return null;
+    return catalog.table.get(item).light;
 }
 
 // the ring in the active quickslot
 pub fn ring(self: *const Inventory) ?catalog.Ring {
-    const it = self.held() orelse return null;
-    return catalog.table.get(it).ring;
+    const item = self.held() orelse return null;
+    return catalog.table.get(item).ring;
 }
 
 pub const quickslots = 3;

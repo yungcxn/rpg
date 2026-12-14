@@ -32,11 +32,11 @@ const files = .{
     .{ "leopard", @import("forms/leopard.zig") },
 };
 
-fn check_strip(path: []const u8, s: engine.Strip) !void {
-    for (0..s.frames) |f| {
-        const tx = s.tx + f * s.w;
-        const ty: usize = s.ty;
-        if (art_sheet.block_drawn(tx, ty, s.w, @min(s.h, sheet_rows - ty))) continue;
+fn check_strip(path: []const u8, strip: engine.Strip) !void {
+    for (0..strip.frames) |f| {
+        const tx = strip.tx + f * strip.w;
+        const ty: usize = strip.ty;
+        if (art_sheet.block_drawn(tx, ty, strip.w, @min(strip.h, sheet_rows - ty))) continue;
         std.debug.print("{s}: frame {d} at {d},{d} is empty\n", .{ path, f, tx, ty });
         return error.EmptyFrame;
     }
@@ -46,23 +46,22 @@ const StripCheck = fn ([]const u8, engine.Strip) anyerror!void;
 
 fn check_catalog(comptime T: type, comptime path: []const u8, comptime check: StripCheck) !void {
     inline for (comptime std.meta.declarations(T)) |name| {
-        const v = @field(T, name);
-        const V = @TypeOf(v);
-        const at = path ++ "." ++ name;
-        if (V == engine.Strip) {
-            try check(at, v);
-        } else if (V == engine.Strip.Strips) {
-            for (std.enums.values(engine.Strip.Dir)) |d| try check(at, v.get(d));
-        } else if (V == std.enums.EnumArray(engine.Strip.Arc, engine.Strip.Strips)) {
+        const value = @field(T, name);
+        const Value = @TypeOf(value);
+        const decl_path = path ++ "." ++ name;
+        if (Value == engine.Strip) {
+            try check(decl_path, value);
+        } else if (Value == engine.Strip.Strips) {
+            for (std.enums.values(engine.Strip.Dir)) |d| try check(decl_path, value.get(d));
+        } else if (Value == std.enums.EnumArray(engine.Strip.Arc, engine.Strip.Strips)) {
             for (std.enums.values(
                 engine.Strip.Arc,
             )) |a| for (std.enums.values(engine.Strip.Dir)) |d| {
-                try check(at, v.get(a).get(d));
+                try check(decl_path, value.get(a).get(d));
             };
-        } else if (V == type and @typeInfo(v) == .@"struct" and v != engine.Strip and
-            v != engine.layout.Cell)
-        {
-            try check_catalog(v, at, check);
+        } else if (Value == type and @typeInfo(value) == .@"struct") {
+            const nested = value != engine.Strip and value != engine.layout.Cell;
+            if (nested) try check_catalog(value, decl_path, check);
         }
     }
 }
@@ -82,15 +81,16 @@ fn shadow_free(path: []const u8, tx: usize, ty: usize, w: usize, h: usize) !void
     };
     const mask = try gpa.alloc(bool, grid.px.len);
     defer gpa.free(mask);
-    const n = try art.shadows.ground(gpa, grid, grid.w, grid.h, mask);
-    if (n == 0) return;
-    std.debug.print("{s}: a baked ground shadow at {d},{d}: {d} px\n", .{ path, tx, ty, n });
+    const shadow_px = try art.shadows.ground(gpa, grid, grid.w, grid.h, mask);
+    if (shadow_px == 0) return;
+    const message = "{s}: a baked ground shadow at {d},{d}: {d} px\n";
+    std.debug.print(message, .{ path, tx, ty, shadow_px });
     return error.BakedShadow;
 }
 
-fn strip_shadow_free(path: []const u8, s: engine.Strip) !void {
-    const h = @min(s.h, sheet_rows - s.ty);
-    for (0..s.frames) |f| try shadow_free(path, s.tx + f * s.w, s.ty, s.w, h);
+fn strip_shadow_free(path: []const u8, strip: engine.Strip) !void {
+    const h = @min(strip.h, sheet_rows - strip.ty);
+    for (0..strip.frames) |f| try shadow_free(path, strip.tx + f * strip.w, strip.ty, strip.w, h);
 }
 
 // a single cell's size lives where it is drawn (view/, world/overworld/fields.zig)

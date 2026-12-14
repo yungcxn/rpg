@@ -15,13 +15,13 @@ fn one(tx: u8, ty: u8, frames: u8, glow: bool) engine.Strip {
     return .{ .tx = tx, .ty = ty, .frames = frames, .w = w, .glow = glow };
 }
 
-fn strips(at: [3][2]u8, frames: u8) engine.Strip.Strips {
+fn strips(places: [3][2]u8, frames: u8) engine.Strip.Strips {
     var out: engine.Strip.Strips = undefined;
     for (std.enums.values(engine.Strip.Dir)) |d| {
-        const a = at[@min(@backingInt(d), 2)];
-        var s = one(a[0], a[1], frames, true);
-        s.flip = d == .left;
-        out.set(d, s);
+        const place = places[@min(@backingInt(d), 2)];
+        var strip = one(place[0], place[1], frames, true);
+        strip.flip = d == .left;
+        out.set(d, strip);
     }
     return out;
 }

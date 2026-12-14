@@ -85,9 +85,9 @@ pub const pad = struct {
     pub const dpad_left = engine.cell.at(95, 85);
     pub const dpad_right = engine.cell.at(96, 85);
 
-    pub fn width(c: u32) u8 {
-        const at: engine.layout.Cell = @bitCast(c);
-        return ink.tile(at.tx, at.ty).x1;
+    pub fn width(cell_bits: u32) u8 {
+        const cell: engine.layout.Cell = @bitCast(cell_bits);
+        return ink.tile(cell.tx, cell.ty).x1;
     }
 };
 
@@ -128,10 +128,10 @@ pub const stamina = struct {
 
     fn cuts(tx: u8) [3][3]u32 {
         var out: [3][3]u32 = @splat(@splat(engine.cell.empty));
-        var at = tx;
-        for (&out, fill_px) |*kind, n| for (kind[0 .. n - 1]) |*c| {
-            c.* = engine.cell.at(at, 44);
-            at += 1;
+        var next_tx = tx;
+        for (&out, fill_px) |*kind, n| for (kind[0 .. n - 1]) |*cell| {
+            cell.* = engine.cell.at(next_tx, 44);
+            next_tx += 1;
         };
         return out;
     }

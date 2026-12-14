@@ -23,7 +23,7 @@
       "title": "readability: enum literals, blank lines, no inline tangles",
       "topic": "code-style",
       "state": "running",
-      "at": "2026-12-14 12:40",
+      "at": "2026-12-14 16:30",
       "after": [],
       "notes": [
         "the user 2026-12-14: EnumLiteral overuse, no spacing, inline complex logic; reconsider",
@@ -63,9 +63,9 @@
           "title": "apply folder by folder: same tests, goldens, perf; no behavior change",
           "state": "running",
           "notes": [
-            "done: self, if values; by eye: all src/engine (shaders, vecmath keep math names)",
-            "next: src/game (979 finder hits): parts, systems, view, dev; then tools, tests",
-            "noticed: pub const weapon sits between cut's doc comment and cut (Reach, dreck)"
+            "done: all src/engine; src/game art player items cards skilltree (Player.zig too)",
+            "next: fight entities world fx input audio ui, then systems, view, dev; tools, tests",
+            "renames: agent/scratch/style/ren.py <file> <line|0> old=new (scoped, skips comments)"
           ]
         },
         {

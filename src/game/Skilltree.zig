@@ -104,11 +104,11 @@ pub fn add_vessel_piece(self: *Skilltree) void {
 
 pub fn level(self: *const Skilltree, track: nodes.Track) u3 {
     var best = nodes.base_level.get(track);
-    var it = self.owned.iterator();
-    while (it.next()) |node| {
+    var owned_nodes = self.owned.iterator();
+    while (owned_nodes.next()) |node| {
         switch (nodes.info(node).unlocks) {
-            .level => |l| if (l.track == track) {
-                best = @max(best, l.at);
+            .level => |unlock| if (unlock.track == track) {
+                best = @max(best, unlock.at);
             },
             else => {},
         }
@@ -121,12 +121,10 @@ pub fn level(self: *const Skilltree, track: nodes.Track) u3 {
 pub const twigs = blk: {
     var out: std.EnumArray(combat.Weapon, ?[2]nodes.Id) = .initFill(null);
     var count = 0;
-    for (std.enums.values(combat.Weapon)) |w| {
-        if (!@hasField(nodes.Id, @tagName(w) ++ "_rule")) continue;
-        out.set(
-            w,
-            .{ @field(nodes.Id, @tagName(w) ++ "_rule"), @field(nodes.Id, @tagName(w) ++ "_art") },
-        );
+    for (std.enums.values(combat.Weapon)) |weapon| {
+        const name = @tagName(weapon);
+        if (!@hasField(nodes.Id, name ++ "_rule")) continue;
+        out.set(weapon, .{ @field(nodes.Id, name ++ "_rule"), @field(nodes.Id, name ++ "_art") });
         count += 1;
     }
     for (std.enums.values(nodes.Id)) |node| {
@@ -136,8 +134,8 @@ pub const twigs = blk: {
     break :blk out;
 };
 
-/// a weapon's blade level (kb/design/weapons.txt blade levels): 1, 2 with its rule node, 3 with its
-//second; / a weapon without a twig stays 1
+/// a weapon's blade level (kb/design/weapons.txt blade levels): 1, 2 with its rule node, 3 with
+/// its second; a weapon without a twig stays 1
 pub fn blade_level(self: *const Skilltree, class: combat.Weapon) u2 {
     return 1 + @as(u2, @intFromBool(self.has_class_rule(class))) +
         @intFromBool(self.has_class_art(class));
@@ -161,9 +159,10 @@ pub fn has_class_art(self: *const Skilltree, class: combat.Weapon) bool {
 }
 
 fn reaches(owned: Owned, node: nodes.Id) bool {
-    const i = nodes.info(node);
-    if (i.parent) |p| return owned.contains(p) or (i.alt != null and owned.contains(i.alt.?));
-    return true;
+    const about = nodes.info(node);
+    const parent = about.parent orelse return true;
+    const by_alt = if (about.alt) |alt| owned.contains(alt) else false;
+    return owned.contains(parent) or by_alt;
 }
 
 test "buying checks the parent, then the cost, and refuses a second time" {

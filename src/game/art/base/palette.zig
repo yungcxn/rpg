@@ -107,8 +107,8 @@ pub const dark = [16]Color{
     .green, .orange, .navy, .navy, .purple, .blue, .sand, .sky,
 };
 
-pub fn map_of(t: Tint) [16]Color {
-    return switch (t) {
+pub fn map_of(tint: Tint) [16]Color {
+    return switch (tint) {
         .none => same: {
             var out: [16]Color = undefined;
             for (&out, 0..) |*o, i| o.* = @fromBackingInt(@as(u4, @intCast(i)));

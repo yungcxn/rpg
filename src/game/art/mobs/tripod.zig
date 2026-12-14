@@ -26,24 +26,24 @@ fn one(tx: u8, ty: u8, frames: u8) engine.Strip {
     return .{ .tx = tx, .ty = ty, .frames = frames, .w = w, .h = 3 };
 }
 
-pub fn strips(at: [3][2]u8, frames: u8, width: u8) engine.Strip.Strips {
+pub fn strips(places: [3][2]u8, frames: u8, width: u8) engine.Strip.Strips {
     var out: engine.Strip.Strips = undefined;
     for (std.enums.values(engine.Strip.Dir)) |d| {
-        const a = at[@min(@backingInt(d), 2)];
-        var s = one(a[0], a[1], frames);
-        s.w = width;
-        s.flip = d == .left;
-        out.set(d, s);
+        const place = places[@min(@backingInt(d), 2)];
+        var strip = one(place[0], place[1], frames);
+        strip.w = width;
+        strip.flip = d == .left;
+        out.set(d, strip);
     }
     return out;
 }
 
-pub fn chunk_cell(c: usize, r: u32, steep: bool, flip: bool) u32 {
-    const at = engine.cell.at(
-        @intCast(chunk.tx + r),
-        @intCast(chunk.ty + 2 * c + @intFromBool(steep)),
+pub fn chunk_cell(color_row: usize, rise: u32, steep: bool, flip: bool) u32 {
+    const cell = engine.cell.at(
+        @intCast(chunk.tx + rise),
+        @intCast(chunk.ty + 2 * color_row + @intFromBool(steep)),
     );
-    var out: engine.layout.Cell = @bitCast(engine.cell.glowing(at));
+    var out: engine.layout.Cell = @bitCast(engine.cell.glowing(cell));
     out.flip = flip;
     return @bitCast(out);
 }

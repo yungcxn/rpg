@@ -86,8 +86,8 @@ pub const table = std.enums.EnumArray(items.Id, Info).init(.{
 });
 
 // a consumable used from the left hand: it sits in a quickslot, E uses one
-fn held(e: Effect) Info {
-    const icon = switch (e) {
+fn held(effect: Effect) Info {
+    const icon = switch (effect) {
         .flare => art_props.items.scare_em,
         .mend => art_props.items.slowheal,
         .bait => art_props.items.ragebait,
@@ -98,21 +98,22 @@ fn held(e: Effect) Info {
         .kind = .consumable,
         .stack = 9,
         .hand = .left,
-        .effect = e,
+        .effect = effect,
     };
 }
 
-fn ring(icon: u32, r: Ring) Info {
-    return .{ .icon = icon, .kind = .key, .hand = .left, .ring = r };
+fn ring(icon: u32, ring_info: Ring) Info {
+    return .{ .icon = icon, .kind = .key, .hand = .left, .ring = ring_info };
 }
 
-fn scroll(w: combat.Weapon) Info {
-    const icon = if (w == .thunder) art_props.items.thunder_scroll else art_props.items.fire_scroll;
+fn scroll(weapon: combat.Weapon) Info {
+    const items_art = art_props.items;
+    const icon = if (weapon == .thunder) items_art.thunder_scroll else items_art.fire_scroll;
     return .{
         .icon = icon,
         .kind = .key,
         .hand = .right,
-        .scroll = w,
+        .scroll = weapon,
     };
 }
 
@@ -124,36 +125,44 @@ pub fn ring_of(strain: nodes.Form) items.Id {
 }
 
 const rings = blk: {
-    var t: std.EnumArray(nodes.Form, items.Id) = .initUndefined();
+    var by_strain: std.EnumArray(nodes.Form, items.Id) = .initUndefined();
     var seen: std.EnumSet(nodes.Form) = .empty;
-    for (std.enums.values(items.Id)) |it| if (table.get(it).ring) |r| {
-        t.set(r.strain, it);
-        seen.insert(r.strain);
+    for (std.enums.values(items.Id)) |item| if (table.get(item).ring) |ring_info| {
+        by_strain.set(ring_info.strain, item);
+        seen.insert(ring_info.strain);
     };
     if (seen.count() != std.enums.values(nodes.Form).len) @compileError("a strain without a ring");
-    break :blk t;
+    break :blk by_strain;
 };
 
 /// the scroll item of a scroll weapon, null for every other weapon
-pub fn scroll_of(w: combat.Weapon) ?items.Id {
-    return scrolls.get(w);
+pub fn scroll_of(weapon: combat.Weapon) ?items.Id {
+    return scrolls.get(weapon);
 }
 
 const scrolls = blk: {
-    var t: std.EnumArray(combat.Weapon, ?items.Id) = .initFill(null);
-    for (std.enums.values(items.Id)) |it| if (table.get(it).scroll) |w| t.set(w, it);
-    break :blk t;
+    var by_weapon: std.EnumArray(combat.Weapon, ?items.Id) = .initFill(null);
+    for (std.enums.values(items.Id)) |item| {
+        if (table.get(item).scroll) |weapon| by_weapon.set(weapon, item);
+    }
+    break :blk by_weapon;
 };
 
 comptime {
-    for (std.enums.values(items.Id)) |it| {
-        const i = table.get(it);
-        if ((i.ring != null or i.scroll != null) and i.kind != .key)
-            @compileError(@tagName(it) ++ ": a ring or scroll is a key item");
-        if (i.ring != null and i.hand != .left) @compileError(@tagName(it) ++ ": a ring not left");
-        if (i.scroll) |w| if (!combat.is_scroll(w) or i.hand != .right)
-            @compileError(@tagName(it) ++ ": a scroll that is no scroll class");
-        if ((i.effect != .none) != (i.kind == .consumable and i.hand == .left))
-            @compileError(@tagName(it) ++ ": a left hand consumable needs its effect");
+    for (std.enums.values(items.Id)) |item| {
+        const about = table.get(item);
+        const name = @tagName(item);
+        const ring_or_scroll = about.ring != null or about.scroll != null;
+        if (ring_or_scroll and about.kind != .key) {
+            @compileError(name ++ ": a ring or scroll is a key item");
+        }
+        if (about.ring != null and about.hand != .left) @compileError(name ++ ": a ring not left");
+        if (about.scroll) |weapon| if (!combat.is_scroll(weapon) or about.hand != .right) {
+            @compileError(name ++ ": a scroll that is no scroll class");
+        };
+        const left_consumable = about.kind == .consumable and about.hand == .left;
+        if ((about.effect != .none) != left_consumable) {
+            @compileError(name ++ ": a left hand consumable needs its effect");
+        }
     }
 }

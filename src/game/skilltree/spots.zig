@@ -33,8 +33,8 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8) !Spots {
         var twig: std.ArrayList([2]u16) = .empty;
         while (words.next()) |pair| {
             const comma = std.mem.indexOfScalar(u8, pair, ',') orelse fail("{s}", .{line});
-            const at = .{ number(pair[0..comma], line), number(pair[comma + 1 ..], line) };
-            try twig.append(gpa, at);
+            const point = .{ number(pair[0..comma], line), number(pair[comma + 1 ..], line) };
+            try twig.append(gpa, point);
         }
         if (seen.contains(node)) fail("two spots for {s}", .{line});
         seen.insert(node);

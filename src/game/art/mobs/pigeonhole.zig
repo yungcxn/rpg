@@ -15,11 +15,11 @@ pub const catch_ = taller(.{ 0, 123 }, 2, 130, 138);
 fn taller(down: [2]u8, frames: u8, up_tx: u8, right_tx: u8) engine.Strip.Strips {
     var out = tripod.strips(.{ down, down, down }, frames, w);
     for ([_]engine.Strip.Dir{ .up, .right, .left }) |d| {
-        var s = out.get(d);
-        s.tx = if (d == .up) up_tx else right_tx;
-        s.ty = 1;
-        s.h = h + 1;
-        out.set(d, s);
+        var strip = out.get(d);
+        strip.tx = if (d == .up) up_tx else right_tx;
+        strip.ty = 1;
+        strip.h = h + 1;
+        out.set(d, strip);
     }
     return out;
 }

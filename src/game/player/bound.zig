@@ -24,10 +24,10 @@ pub fn turn(vel: @Vector(2, f32), x: i2, y: i2) @Vector(2, f32) {
     if (speed == 0) return vel;
     const have = std.math.atan2(vel[1], vel[0]);
     const want = std.math.atan2(@as(f32, @floatFromInt(y)), @as(f32, @floatFromInt(x)));
-    var by = want - have;
-    if (by > std.math.pi) by -= 2 * std.math.pi;
-    if (by < -std.math.pi) by += 2 * std.math.pi;
-    const angle = have + std.math.clamp(by, -max_turn, max_turn);
+    var delta = want - have;
+    if (delta > std.math.pi) delta -= 2 * std.math.pi;
+    if (delta < -std.math.pi) delta += 2 * std.math.pi;
+    const angle = have + std.math.clamp(delta, -max_turn, max_turn);
     return .{ @cos(angle) * speed, @sin(angle) * speed };
 }
 
@@ -40,10 +40,10 @@ pub fn facing_of(vel: @Vector(2, f32), current: engine.Strip.Dir) engine.Strip.D
     return if (vel[1] > 0) .down else .up;
 }
 
-pub fn step(p: *Player, x: i2, y: i2) void {
-    if (!p.shape().bounds or p.mode_ticks != turn_tick) return;
-    p.roll_vel = turn(p.roll_vel, x, y);
-    p.dir = facing_of(p.roll_vel, p.dir);
+pub fn step(player: *Player, x: i2, y: i2) void {
+    if (!player.shape().bounds or player.mode_ticks != turn_tick) return;
+    player.roll_vel = turn(player.roll_vel, x, y);
+    player.dir = facing_of(player.roll_vel, player.dir);
 }
 
 test "the second push comes after the first landing and inside the roll" {

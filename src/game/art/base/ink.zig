@@ -51,8 +51,8 @@ pub fn column_top(x: usize, ty: usize) u8 {
 pub fn top_of(x0: usize, x1: usize, ty: usize, rows: usize) usize {
     for (0..rows) |r| {
         const at = (ty + r) * ink.tiles_w * tile_px;
-        const t = std.mem.min(u8, ink.column_top[at + x0 .. at + x1]);
-        if (t != none) return r * tile_px + t;
+        const top = std.mem.min(u8, ink.column_top[at + x0 .. at + x1]);
+        if (top != none) return r * tile_px + top;
     }
     return rows * tile_px;
 }

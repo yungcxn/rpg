@@ -59,18 +59,28 @@ pub fn flat_rect(
     return runs_around(pixels, seed_x, seed_y);
 }
 
-pub fn px_bounds(s: engine.layout.Sprite) [4]f32 {
-    const at: engine.layout.Cell = @bitCast(s.cell);
-    var b = [4]f32{ engine.layout.tile_px, engine.layout.tile_px, 0, 0 };
+pub fn px_bounds(sprite: engine.layout.Sprite) [4]f32 {
+    const cell: engine.layout.Cell = @bitCast(sprite.cell);
+    const left = @as(usize, cell.tx) * engine.layout.tile_px;
+    const top = @as(usize, cell.ty) * engine.layout.tile_px;
+    var bounds = [4]f32{ engine.layout.tile_px, engine.layout.tile_px, 0, 0 };
     for (0..engine.layout.tile_px) |y| for (0..engine.layout.tile_px) |x| {
-        const left = @as(usize, at.tx) * engine.layout.tile_px;
-        const top = @as(usize, at.ty) * engine.layout.tile_px;
         if (art_sheet.pixel(left + x, top + y) == 0) continue;
         const fx: f32 = @floatFromInt(x);
         const fy: f32 = @floatFromInt(y);
-        b = .{ @min(b[0], fx), @min(b[1], fy), @max(b[2], fx + 1), @max(b[3], fy + 1) };
+        bounds = .{
+            @min(bounds[0], fx),
+            @min(bounds[1], fy),
+            @max(bounds[2], fx + 1),
+            @max(bounds[3], fy + 1),
+        };
     };
-    return .{ s.x + b[0], s.y + b[1], s.x + b[2], s.y + b[3] };
+    return .{
+        sprite.x + bounds[0],
+        sprite.y + bounds[1],
+        sprite.x + bounds[2],
+        sprite.y + bounds[3],
+    };
 }
 
 test "flat_rect: the run of one color around a seed, in sprite px" {

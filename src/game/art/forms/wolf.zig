@@ -29,18 +29,18 @@ const facings = [3]Facing{
     .{ .base = 66, .howl = 20, .roll = 24, .hurt = 30, .howl_w = 2, .roll_w = 3 },
 };
 
-fn strip_at(f: Facing, row: u8, part: Part, frames: u8, flip: bool) engine.Strip {
+fn strip_at(facing: Facing, row: u8, part: Part, frames: u8, flip: bool) engine.Strip {
     const tx: u8, const w: u8 = switch (part) {
         .idle => .{ 0, 2 },
         .move => .{ 4, 2 },
         .swing => .{ 12, 2 },
-        .howl => .{ f.howl, f.howl_w },
-        .roll => .{ f.roll, f.roll_w },
-        .hurt => .{ f.hurt, 2 },
-        .hurt_flash => .{ f.hurt + 2, 2 },
+        .howl => .{ facing.howl, facing.howl_w },
+        .roll => .{ facing.roll, facing.roll_w },
+        .hurt => .{ facing.hurt, 2 },
+        .hurt_flash => .{ facing.hurt + 2, 2 },
     };
     return .{
-        .tx = f.base + tx,
+        .tx = facing.base + tx,
         .ty = row,
         .frames = frames,
         .flip = flip,
@@ -53,12 +53,12 @@ fn strip_at(f: Facing, row: u8, part: Part, frames: u8, flip: bool) engine.Strip
 fn body(row: u8, part: Part, frames: u8) engine.Strip.Strips {
     var out: engine.Strip.Strips = undefined;
     for (std.enums.values(engine.Strip.Dir)) |d| {
-        const f = switch (d) {
+        const facing = switch (d) {
             .down => facings[0],
             .up => facings[1],
             .right, .left => facings[2],
         };
-        out.set(d, strip_at(f, row, part, frames, d == .left));
+        out.set(d, strip_at(facing, row, part, frames, d == .left));
     }
     return out;
 }
@@ -85,21 +85,21 @@ fn pounce_strips(row: u8) engine.Strip.Strips {
 }
 
 fn level_cells(comptime level: usize) Cells {
-    const at_rows = rows[level];
+    const level_rows = rows[level];
     return .{
         .look = .{
-            .idle = body(at_rows.body, .idle, 2),
-            .move = body(at_rows.body, .move, 4),
-            .run = body(at_rows.body, .move, 4),
-            .swing = body(at_rows.body, .swing, 4),
-            .roll = body(at_rows.body, .roll, dash_frames),
-            .hurt = body(at_rows.body, .hurt, 1),
-            .hurt_flash = body(at_rows.body, .hurt_flash, 1),
+            .idle = body(level_rows.body, .idle, 2),
+            .move = body(level_rows.body, .move, 4),
+            .run = body(level_rows.body, .move, 4),
+            .swing = body(level_rows.body, .swing, 4),
+            .roll = body(level_rows.body, .roll, dash_frames),
+            .hurt = body(level_rows.body, .hurt, 1),
+            .hurt_flash = body(level_rows.body, .hurt_flash, 1),
             .steps = .{ 0, 2 },
         },
-        .pounce = pounce_strips(at_rows.pounce),
-        .howl = body(at_rows.body, .howl, 2),
-        .morph = .{ .tx = 0, .ty = at_rows.morph, .frames = 5, .w = 2, .h = 3, .glow = true },
+        .pounce = pounce_strips(level_rows.pounce),
+        .howl = body(level_rows.body, .howl, 2),
+        .morph = .{ .tx = 0, .ty = level_rows.morph, .frames = 5, .w = 2, .h = 3, .glow = true },
     };
 }
 
@@ -129,12 +129,14 @@ pub fn index(scariness: u3) usize {
 
 const Rect = struct { tx: usize, ty: usize, w: usize, h: usize };
 
-fn rect_of(s: engine.Strip) Rect {
-    return .{ .tx = s.tx, .ty = s.ty, .w = s.frames * s.w, .h = s.h };
+fn rect_of(strip: engine.Strip) Rect {
+    return .{ .tx = strip.tx, .ty = strip.ty, .w = strip.frames * strip.w, .h = strip.h };
 }
 
 fn overlaps(a: Rect, b: Rect) bool {
-    return a.tx < b.tx + b.w and b.tx < a.tx + a.w and a.ty < b.ty + b.h and b.ty < a.ty + a.h;
+    const across = a.tx < b.tx + b.w and b.tx < a.tx + a.w;
+    const along = a.ty < b.ty + b.h and b.ty < a.ty + a.h;
+    return across and along;
 }
 
 fn all_strips(

@@ -37,12 +37,13 @@ pub fn strip(player: *const Player) engine.Strip {
 pub fn shown_dir(player: *const Player) engine.Strip.Dir {
     const rounds = pose(player).rounds;
     if (player.mode != .attack or rounds == 0) return player.dir;
-    const s = player.spec();
-    if (!s.out(player.mode_ticks)) return player.dir;
+    const move_spec = player.spec();
+    if (!move_spec.out(player.mode_ticks)) return player.dir;
     const clockwise = [_]engine.Strip.Dir{ .right, .down, .left, .up };
     const from = std.mem.indexOfScalar(engine.Strip.Dir, &clockwise, player.dir).?;
-    const passed = player.mode_ticks - s.windup;
-    return clockwise[(from + (passed * 4 * rounds + s.active / 2) / s.active) % 4];
+    const passed = player.mode_ticks - move_spec.windup;
+    const quarters = (passed * 4 * rounds + move_spec.active / 2) / move_spec.active;
+    return clockwise[(from + quarters) % 4];
 }
 
 pub fn attack_body(player: *const Player) engine.Strip.Strips {
@@ -58,7 +59,7 @@ pub fn blade_block(player: *const Player) art_player.sword.Source {
     if (player.spec().motion == .pounce) return art_player.sword.pounce;
     const class = blade_class(player);
     const whirling = player.mode == .attack and player.spec().whirling(player.mode_ticks);
-    if (whirling) if (art_player.sword.whirl(class)) |w| return w;
+    if (whirling) if (art_player.sword.whirl(class)) |whirl| return whirl;
     return art_player.sword.block(class, pose(player).arc);
 }
 
@@ -68,14 +69,14 @@ pub fn blade_class(player: *const Player) u8 {
 
 // each class's blade art row: its own by name, a scroll the hedgecutter's, the rest the claws'
 const blade_rows = blk: {
-    var t: std.EnumArray(combat.Weapon, u8) = .initFill(art_player.sword.claws);
-    for (std.enums.values(combat.Weapon)) |w| {
-        const name = if (combat.is_scroll(w)) "hedgecutter" else @tagName(w);
+    var rows: std.EnumArray(combat.Weapon, u8) = .initFill(art_player.sword.claws);
+    for (std.enums.values(combat.Weapon)) |weapon| {
+        const name = if (combat.is_scroll(weapon)) "hedgecutter" else @tagName(weapon);
         for (art_player.sword.weapons, 0..) |row, i| {
-            if (std.mem.eql(u8, row, name)) t.set(w, i);
+            if (std.mem.eql(u8, row, name)) rows.set(weapon, i);
         }
     }
-    break :blk t;
+    break :blk rows;
 };
 
 /// Shears' second blade, in the off hand (none for every other fighter)
@@ -102,18 +103,21 @@ pub fn frame(player: *const Player) u32 {
         .run => Player.run_frame_ticks,
         .roll => return player.mode_ticks * strip(player).frames / player.rolling.ticks,
         .attack => {
-            const at = pose(player);
-            if (!at.strides) return at.frames[combat.phase(player.spec(), player.mode_ticks)];
+            const move_pose = pose(player);
+            if (!move_pose.strides) {
+                return move_pose.frames[combat.phase(player.spec(), player.mode_ticks)];
+            }
             if (player.niche.running == 0) return 0;
-            return 1 + player.niche.running / Player.run_frame_ticks % (strip(player).frames - 1);
+            const stride_frames = strip(player).frames - 1;
+            return 1 + player.niche.running / Player.run_frame_ticks % stride_frames;
         },
         .morph => {
             if (player.change_beats()) |beats| {
                 return beats[engine.Strip.beat_at(beats, player.mode_ticks -| 1)].frame;
             }
-            const n = strip(player).frames;
-            const f = player.mode_ticks * n / player.morph_len();
-            return if (player.morph_to == .human) n - 1 - f else f;
+            const frames = strip(player).frames;
+            const index = player.mode_ticks * frames / player.morph_len();
+            return if (player.morph_to == .human) frames - 1 - index else index;
         },
     };
     return (player.mode_ticks / per) % strip(player).frames;
@@ -135,10 +139,10 @@ pub fn overhang(player: *const Player) f32 {
     return @as(f32, @floatFromInt(player.drawn_form().tiles_wide - 1)) * engine.layout.tile_px / 2;
 }
 
-pub fn drawn(player: *const Player, at: engine.layout.Sprite) engine.layout.Sprite {
-    const s = strip(player);
-    const size: engine.layout.Size = @bitCast(at.size);
-    const dx = @as(f32, @floatFromInt(@as(i32, s.w) - size.w)) * engine.layout.tile_px / 2;
-    const dy = @as(f32, @floatFromInt(@as(i32, s.h) - size.h)) * engine.layout.tile_px;
-    return engine.cell.sprite(at.x - dx, at.y - dy, at.cell, s.w, s.h);
+pub fn drawn(player: *const Player, placed: engine.layout.Sprite) engine.layout.Sprite {
+    const body = strip(player);
+    const size: engine.layout.Size = @bitCast(placed.size);
+    const dx = @as(f32, @floatFromInt(@as(i32, body.w) - size.w)) * engine.layout.tile_px / 2;
+    const dy = @as(f32, @floatFromInt(@as(i32, body.h) - size.h)) * engine.layout.tile_px;
+    return engine.cell.sprite(placed.x - dx, placed.y - dy, placed.cell, body.w, body.h);
 }

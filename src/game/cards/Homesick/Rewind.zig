@@ -92,30 +92,31 @@ pub fn length(self: *const Rewind) f32 {
 }
 
 // the point `s` of the trail's length from where the rewind began; home exactly at 1
-pub fn along(self: *const Rewind, s: f32) @Vector(2, f32) {
+pub fn along(self: *const Rewind, fraction: f32) @Vector(2, f32) {
     var out: Line = undefined;
-    const drawn = self.upto(s, &out);
+    const drawn = self.upto(fraction, &out);
     return drawn[drawn.len - 1];
 }
 
 // the trail from where the rewind began to the point `s` of its length, corners kept
-fn upto(self: *const Rewind, s: f32, out: *Line) []const @Vector(2, f32) {
-    const pts = self.path[0..self.len];
-    out[0] = pts[0];
-    if (s >= 1) {
-        @memcpy(out[0..pts.len], pts);
-        return out[0..pts.len];
+fn upto(self: *const Rewind, fraction: f32, out: *Line) []const @Vector(2, f32) {
+    const points = self.path[0..self.len];
+    out[0] = points[0];
+    if (fraction >= 1) {
+        @memcpy(out[0..points.len], points);
+        return out[0..points.len];
     }
-    var left = s * self.length();
+
+    var left = fraction * self.length();
     var n: usize = 1;
-    for (pts[0 .. pts.len - 1], pts[1..]) |a, b| {
+    for (points[0 .. points.len - 1], points[1..]) |a, b| {
         if (left <= 0) break;
-        const d = engine.vecmath.distance(a, b);
-        if (left < d) {
-            out[n] = engine.vecmath.lerp(a, b, left / d);
+        const segment = engine.vecmath.distance(a, b);
+        if (left < segment) {
+            out[n] = engine.vecmath.lerp(a, b, left / segment);
             return out[0 .. n + 1];
         }
-        left -= d;
+        left -= segment;
         out[n] = b;
         n += 1;
     }
@@ -137,11 +138,11 @@ pub fn line(self: *const Rewind, out: *Line, draw_t: f32) []const @Vector(2, f32
 }
 
 fn begun(trail: []const @Vector(2, f32)) Rewind {
-    var h: Homesick = .{};
-    for (trail) |p| h.step(p, false);
-    var r: Rewind = .{};
-    r.begin(&h, .{ 0, 0 });
-    return r;
+    var homesick: Homesick = .{};
+    for (trail) |point| homesick.step(point, false);
+    var rewind: Rewind = .{};
+    rewind.begin(&homesick, .{ 0, 0 });
+    return rewind;
 }
 
 test "the beats walked whole: held exactly freeze then trace, home once on the last held tick" {
@@ -202,9 +203,10 @@ fn on_trail(r: *const Rewind, p: @Vector(2, f32)) bool {
     for (r.path[0 .. r.len - 1], r.path[1..r.len]) |a, b| {
         const ab = b - a;
         const ap = p - a;
-        const ll = @reduce(.Add, ab * ab);
-        const f = if (ll == 0) 0 else std.math.clamp(@reduce(.Add, ap * ab) / ll, 0, 1);
-        if (engine.vecmath.distance(engine.vecmath.lerp(a, b, f), p) < 1e-3) return true;
+        const length_sq = @reduce(.Add, ab * ab);
+        const dot = @reduce(.Add, ap * ab);
+        const projected = if (length_sq == 0) 0 else std.math.clamp(dot / length_sq, 0, 1);
+        if (engine.vecmath.distance(engine.vecmath.lerp(a, b, projected), p) < 1e-3) return true;
     }
     return engine.vecmath.distance(r.path[0], p) < 1e-3;
 }

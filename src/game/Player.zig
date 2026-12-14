@@ -77,8 +77,8 @@ const back_hop_height = 7.0;
 
 const Hop = struct { ticks: u8, from: f32, to: f32 };
 
-/// the cyborg's arms: the one in hand and the level of each (the skill tree's, set by the game; 0:
-//not / owned), the ticks the attack key has charged the cannon or punch, the release waiting
+/// the cyborg's arms: the one in hand and the level of each (the skill tree's, set by the game;
+/// 0: not owned), the ticks the attack key has charged the cannon or punch, the release waiting
 pub const Arms = struct {
     held: cyborg.Arm = .saber,
     levels: cyborg.Levels = cyborg.base,
@@ -229,9 +229,12 @@ pub fn afterimages(
 ) []@Vector(2, f32) {
     var n: usize = 0;
     while (n < self.shape().trail.images and (n + 1) * trail_gap + 1 < self.trail_len) : (n += 1) {
-        const at = self.trail[(n + 1) * trail_gap];
+        const newer = self.trail[(n + 1) * trail_gap];
         const older = self.trail[(n + 1) * trail_gap + 1];
-        out[n] = .{ older[0] + (at[0] - older[0]) * alpha, older[1] + (at[1] - older[1]) * alpha };
+        out[n] = .{
+            older[0] + (newer[0] - older[0]) * alpha,
+            older[1] + (newer[1] - older[1]) * alpha,
+        };
     }
     return out[0..n];
 }
@@ -291,15 +294,15 @@ fn remember(self: *Player, press: combat.Press) void {
 fn next_move(
     self: *const Player,
     input: Input,
-    s: combat.Spec,
+    move_spec: combat.Spec,
     branch: ?branches.Branch,
     let_go: ?combat.Move,
     cancel: u16,
 ) ?combat.Move {
-    const chained = self.mode_ticks >= s.chain_from;
+    const chained = self.mode_ticks >= move_spec.chain_from;
     switch (self.buffered) {
         .none => return null,
-        .spell => return if (chained) s.spell else null,
+        .spell => return if (chained) move_spec.spell else null,
         .roll, .parry => return if (self.mode_ticks >= cancel) self.pick(input) else null,
         .light, .heavy => {},
     }
@@ -307,24 +310,26 @@ fn next_move(
     const light = self.buffered == .light;
     if (let_go != null and light) return let_go;
     if (!chained) return null;
-    if (!light) return if (self.stuck_in(s)) .rip else s.chain_heavy;
-    if (s.niche.held != null and self.hold) return s.niche.held;
-    return s.chain;
+    if (!light) return if (self.stuck_in(move_spec)) .rip else move_spec.chain_heavy;
+    if (move_spec.niche.held != null and self.hold) return move_spec.niche.held;
+    return move_spec.chain;
 }
 
 fn attack_tick(self: *Player, input: Input, solid: *const grid.Tiles.Solid) bool {
     if (self.move == .charge) return self.charging(input, solid);
     if (self.move == .level) return self.leveling(input);
     const move_spec = self.spec();
+
     if (carries(self.move) and self.mode_ticks < move_spec.windup) {
         const done: f32 = @floatFromInt(self.mode_ticks + 1);
         self.carry_on(move_spec, done / @as(f32, @floatFromInt(move_spec.windup)), solid);
     }
     if (move_spec.out(self.mode_ticks)) {
         const ahead = self.dir.ahead();
-        const px = move_spec.step + move_spec.lance_step(self.mode_ticks);
-        self.move_by(.{ ahead[0] * px, ahead[1] * px }, solid);
+        const step_px = move_spec.step + move_spec.lance_step(self.mode_ticks);
+        self.move_by(.{ ahead[0] * step_px, ahead[1] * step_px }, solid);
     }
+
     // a steered run goes on along the facing with no stick held (Reach's levelled run)
     const steered = input.x != 0 or input.y != 0;
     const walking = move_spec.niche.walk > 0 and (steered or move_spec.niche.steers);
@@ -334,6 +339,7 @@ fn attack_tick(self: *Player, input: Input, solid: *const grid.Tiles.Solid) bool
         self.move_by(.{ way[0] * move_spec.niche.walk, way[1] * move_spec.niche.walk }, solid);
         if (move_spec.niche.steers and steered) self.dir = facing(self.dir, input.x, input.y);
     }
+
     const let_go = if (self.hold) null else move_spec.niche.let_go;
     if (let_go != null and input.tired) {
         self.set_mode(.idle);
@@ -341,13 +347,16 @@ fn attack_tick(self: *Player, input: Input, solid: *const grid.Tiles.Solid) bool
     }
     if (let_go != null and self.buffered == .none) self.buffered = .light;
     const ticks = self.mode_ticks;
-    if (move_spec.niche.held != null and self.buffered == .none and self.hold and
-        ticks == move_spec.chain_from) self.buffered = .light;
+    const holds_into_chain = move_spec.niche.held != null and self.hold;
+    if (holds_into_chain and self.buffered == .none and ticks == move_spec.chain_from) {
+        self.buffered = .light;
+    }
+
     const cancel = move_spec.cancel_at(self.landed);
     const branch = self.branch_row(input);
     const next = self.next_move(input, move_spec, branch, let_go, cancel);
-
-    if (next != null or (self.buffered == .roll and ticks >= cancel)) {
+    const rolls_out = self.buffered == .roll and ticks >= cancel;
+    if (next != null or rolls_out) {
         if (self.begin(input, next, solid)) {
             if (branch) |b| if (b.turn and next == b.to) {
                 self.dir = facing(self.dir, input.x, input.y);
@@ -378,9 +387,10 @@ fn attack_tick(self: *Player, input: Input, solid: *const grid.Tiles.Solid) bool
 }
 
 /// a landed sticking blade (Dreck's twist) waits at its end in the mob for the rip's press
-pub fn stuck_in(self: *const Player, s: combat.Spec) bool {
-    return s.niche.stick > 0 and self.landed and self.mode_ticks == s.windup + s.active and
-        self.niche.stuck < s.niche.stick;
+pub fn stuck_in(self: *const Player, move_spec: combat.Spec) bool {
+    const at_end = self.mode_ticks == move_spec.windup + move_spec.active;
+    const twists_left = self.niche.stuck < move_spec.niche.stick;
+    return move_spec.niche.stick > 0 and self.landed and at_end and twists_left;
 }
 
 fn branch_row(self: *const Player, input: Input) ?branches.Branch {
@@ -438,6 +448,7 @@ fn charging(self: *Player, input: Input, solid: *const grid.Tiles.Solid) bool {
         self.move_by(.{ way[0] * speed, way[1] * speed }, solid);
     }
     if (held_key(self, input) and self.mode_ticks < combat.charge_max) return true;
+
     self.niche.running = 0;
     const held = self.mode_ticks;
     const broke = input.mana < self.charged_price(input);
@@ -451,6 +462,7 @@ fn charging(self: *Player, input: Input, solid: *const grid.Tiles.Solid) bool {
     };
     self.move = into;
     self.mode_ticks = self.spec().windup;
+
     if (into != self.charge_from) {
         self.events.started = into;
         const paid = combat.spec(self.fighter(), self.charge_from).stamina;
@@ -481,6 +493,7 @@ fn free(self: *Player, input: Input, solid: *const grid.Tiles.Solid) void {
         self.events.no_ring = true;
     }
 
+    const swaps_weapon = self.shape().weapon == null and self.shape().armed;
     if (input.swap and self.shape().arms) {
         if (self.in_hand()) |at| {
             self.arms.held = cyborg.next(at, self.arms.levels).?;
@@ -489,7 +502,7 @@ fn free(self: *Player, input: Input, solid: *const grid.Tiles.Solid) void {
             self.buffered = .none;
             self.events.swapped = true;
         }
-    } else if (input.swap and self.shape().weapon == null and self.shape().armed) {
+    } else if (input.swap and swaps_weapon) {
         self.weapon = input.cycle.next(self.weapon);
         self.events.swapped = true;
     }
@@ -574,9 +587,10 @@ fn begin(
     const cost = if (chosen_spec) |chosen| chosen.stamina else roll_costs;
     const mana = if (chosen_spec) |chosen| combat.mana_price(chosen, input.circle_lit) else 0;
 
-    if ((input.tired and cost > 0) or mana > input.mana) {
+    const short_of_mana = mana > input.mana;
+    if ((input.tired and cost > 0) or short_of_mana) {
         self.buffered = .none;
-        if (mana > input.mana) self.events.no_mana = true else self.events.denied = true;
+        if (short_of_mana) self.events.no_mana = true else self.events.denied = true;
         return false;
     }
 
@@ -598,10 +612,12 @@ fn begin(
     const quickens = combat.classes.getPtrConst(self.fighter()).momentum and combat.is_light(move);
     const step_up = @min(combat.momentum_steps, self.niche.momentum +| 1);
     self.niche.momentum = if (quickens and in_row) step_up else 0;
+
     self.set_mode(.attack);
     self.since_run = std.math.maxInt(u16);
     self.mode_ticks = 0;
     self.move = move;
+
     const heavy_charge = press == .heavy and input.heavy_held and
         (self.casts() or self.spec().charges);
     const light_charge = !self.casts() or combat.charges(self.fighter());
@@ -613,6 +629,7 @@ fn begin(
     self.niche.hops = false;
     self.events.started = move;
     self.events.spend = cost;
+
     if (carries(move)) {
         self.entry_px = @min(self.last_px, self.rolling.speed);
         // a roll's last tick has gone its dash already
@@ -630,19 +647,24 @@ fn carries(move: combat.Move) bool {
 }
 
 // `share` of the way from the entry speed to the move's own step, along the facing
-fn carry_on(self: *Player, s: combat.Spec, share: f32, solid: *const grid.Tiles.Solid) void {
-    const px = std.math.lerp(self.entry_px, s.step, share);
+fn carry_on(
+    self: *Player,
+    move_spec: combat.Spec,
+    share: f32,
+    solid: *const grid.Tiles.Solid,
+) void {
+    const step_px = std.math.lerp(self.entry_px, move_spec.step, share);
     const ahead = self.dir.ahead();
-    self.move_by(.{ ahead[0] * px, ahead[1] * px }, solid);
+    self.move_by(.{ ahead[0] * step_px, ahead[1] * step_px }, solid);
 }
 
 pub fn spec(self: *const Player) combat.Spec {
-    var s = combat.spec(self.fighter(), self.move);
-    if (!self.niche.hops) s.niche.back_hop = 0;
-    if (self.niche.sprung and s.niche.spring > 0) s.step = s.niche.spring;
-    if (s.niche.whirls > 0) s = combat.whirled(s, self.niche.more_turns);
-    if (self.niche.momentum == 0 or !combat.is_light(self.move)) return s;
-    return combat.hastened(s, self.niche.momentum);
+    var move_spec = combat.spec(self.fighter(), self.move);
+    if (!self.niche.hops) move_spec.niche.back_hop = 0;
+    if (self.niche.sprung and move_spec.niche.spring > 0) move_spec.step = move_spec.niche.spring;
+    if (move_spec.niche.whirls > 0) move_spec = combat.whirled(move_spec, self.niche.more_turns);
+    if (self.niche.momentum == 0 or !combat.is_light(self.move)) return move_spec;
+    return combat.hastened(move_spec, self.niche.momentum);
 }
 
 /// the game turns the running move into `move` from its start, no press and no cost (Well
@@ -655,17 +677,21 @@ pub fn follow(self: *Player, move: combat.Move) void {
 }
 
 pub fn fighter(self: *const Player) combat.Weapon {
-    const s = self.shape();
-    if (s.arms) return cyborg.weapon(self.in_hand() orelse .saber, self.arms.levels);
-    return s.weapon orelse self.weapon;
+    const own_form = self.shape();
+    if (own_form.arms) return cyborg.weapon(self.in_hand() orelse .saber, self.arms.levels);
+    return own_form.weapon orelse self.weapon;
 }
 
 // the form's own roll or a heavy class's; the human's goes further out of a run
 fn next_roll(self: *const Player) combat.Roll {
-    const s = self.shape();
-    const own: combat.Roll = .{ .ticks = roll_ticks, .speed = s.dash, .stamina = s.dash_cost };
+    const own_form = self.shape();
+    const own: combat.Roll = .{
+        .ticks = roll_ticks,
+        .speed = own_form.dash,
+        .stamina = own_form.dash_cost,
+    };
     // an unarmed form keeps the human's blade in its fighter, not in its hands
-    const held = if (s.armed) combat.classes.getPtrConst(self.fighter()).roll else null;
+    const held = if (own_form.armed) combat.classes.getPtrConst(self.fighter()).roll else null;
     const roll = held orelse own;
     const sprint = self.form == .human and self.since_run <= combat.sprint_roll_grace;
     return if (sprint) combat.sprinted(roll) else roll;
@@ -703,22 +729,23 @@ pub fn morph_len(self: *const Player) u32 {
 }
 
 pub fn change_beats(self: *const Player) ?[]const engine.Strip.Beat {
-    const c = self.drawn_form().cells(self.scariness);
-    return if (self.morph_to == .human) c.change_out else c.change_in;
+    const cells = self.drawn_form().cells(self.scariness);
+    return if (self.morph_to == .human) cells.change_out else cells.change_in;
 }
 
 /// the spell the move lets go this tick; a charging cast still held at its wind up's end waits:
 /// the charge takes it over (Back To Ashes' heavy into the bomb)
 pub fn cast_now(self: *const Player) combat.Cast {
-    const s = self.spec();
-    if (self.mode != .attack or self.mode_ticks != s.windup) return .none;
-    if (s.charges and self.hold) return .none;
-    return s.cast;
+    const move_spec = self.spec();
+    if (self.mode != .attack or self.mode_ticks != move_spec.windup) return .none;
+    if (move_spec.charges and self.hold) return .none;
+    return move_spec.cast;
 }
 
 pub fn armored(self: *const Player) bool {
-    const s = self.spec();
-    return self.mode == .attack and s.armor and self.mode_ticks < s.windup + s.active;
+    const move_spec = self.spec();
+    const before_end = self.mode_ticks < move_spec.windup + move_spec.active;
+    return self.mode == .attack and move_spec.armor and before_end;
 }
 
 pub fn set_mode(self: *Player, next: Mode) void {
@@ -781,8 +808,8 @@ pub fn feet(self: *const Player) [4]f32 {
 }
 
 pub fn feet_middle(self: *const Player) @Vector(2, f32) {
-    const f = self.feet();
-    return .{ f[0] + f[2] / 2, f[1] + f[3] / 2 };
+    const feet_box = self.feet();
+    return .{ feet_box[0] + feet_box[2] / 2, feet_box[1] + feet_box[3] / 2 };
 }
 
 /// the casting hands: hands_out px ahead of the feet along the facing, hands_up px over them
@@ -790,16 +817,16 @@ pub const hands_out = 6;
 pub const hands_up = 10;
 
 pub fn hands(self: *const Player) @Vector(2, f32) {
-    const d = self.dir.ahead();
-    const f = self.feet_middle();
-    return .{ f[0] + d[0] * hands_out, f[1] - hands_up + d[1] * hands_out };
+    const ahead = self.dir.ahead();
+    const middle = self.feet_middle();
+    return .{ middle[0] + ahead[0] * hands_out, middle[1] - hands_up + ahead[1] * hands_out };
 }
 
 /// the ground under the casting hands
 pub fn hands_ground(self: *const Player) @Vector(2, f32) {
-    const d = self.dir.ahead();
-    const f = self.feet_middle();
-    return .{ f[0] + d[0] * hands_out, f[1] + d[1] * hands_out };
+    const ahead = self.dir.ahead();
+    const middle = self.feet_middle();
+    return .{ middle[0] + ahead[0] * hands_out, middle[1] + ahead[1] * hands_out };
 }
 
 pub fn flinching(self: *const Player) bool {
@@ -807,8 +834,8 @@ pub fn flinching(self: *const Player) bool {
 }
 
 pub fn swing_out(self: *const Player) bool {
-    const s = self.spec();
-    return self.mode == .attack and s.blade() and s.out(self.mode_ticks);
+    const move_spec = self.spec();
+    return self.mode == .attack and move_spec.blade() and move_spec.out(self.mode_ticks);
 }
 
 pub fn sword_box(self: *const Player) ?[4]f32 {
@@ -816,20 +843,24 @@ pub fn sword_box(self: *const Player) ?[4]f32 {
     return self.reach_box(self.spec());
 }
 
-pub fn reach_box(self: *const Player, s: combat.Spec) [4]f32 {
-    const f = self.feet();
-    const mid = @Vector(2, f32){ f[0] + f[2] / 2, f[1] + f[3] / 2 };
-    if (s.niche.area > 0) {
+pub fn reach_box(self: *const Player, move_spec: combat.Spec) [4]f32 {
+    const feet_box = self.feet();
+    const mid = @Vector(2, f32){ feet_box[0] + feet_box[2] / 2, feet_box[1] + feet_box[3] / 2 };
+    const reach = move_spec.reach;
+    const sweep = move_spec.sweep;
+    const area = move_spec.niche.area;
+    if (area > 0) {
         const ahead = self.dir.ahead();
-        const at = @Vector(2, f32){ mid[0] + ahead[0] * s.reach, mid[1] + ahead[1] * s.reach };
-        return .{ at[0] - s.niche.area, at[1] - s.niche.area, s.niche.area * 2, s.niche.area * 2 };
+        const center = @Vector(2, f32){ mid[0] + ahead[0] * reach, mid[1] + ahead[1] * reach };
+        return .{ center[0] - area, center[1] - area, area * 2, area * 2 };
     }
-    const half = s.sweep / 2;
+
+    const half = sweep / 2;
     return switch (self.dir) {
-        .right => .{ f[0] + f[2], mid[1] - half - blade_rise_side, s.reach, s.sweep },
-        .left => .{ f[0] - s.reach, mid[1] - half - blade_rise_side, s.reach, s.sweep },
-        .down => .{ mid[0] - half, f[1] + f[3], s.sweep, s.reach },
-        .up => .{ mid[0] - half, f[1] - s.reach - blade_rise_up, s.sweep, s.reach },
+        .right => .{ feet_box[0] + feet_box[2], mid[1] - half - blade_rise_side, reach, sweep },
+        .left => .{ feet_box[0] - reach, mid[1] - half - blade_rise_side, reach, sweep },
+        .down => .{ mid[0] - half, feet_box[1] + feet_box[3], sweep, reach },
+        .up => .{ mid[0] - half, feet_box[1] - reach - blade_rise_up, sweep, reach },
     };
 }
 
@@ -841,15 +872,17 @@ pub fn invulnerable(self: *const Player) bool {
     if (self.grip != null) return true;
     if (self.mode == .morph) return true;
     if (self.mode == .attack) return self.spec().invulnerable;
-    return self.mode == .roll and self.mode_ticks >= invulnerable_from_tick and
+    const in_window = self.mode_ticks >= invulnerable_from_tick and
         self.mode_ticks < invulnerable_to_tick;
+    return self.mode == .roll and in_window;
 }
 
 /// ticks since a blade's held charge came full (let go now, it swings charged); null while it
 /// fills and for a cast's, a form's or an arm's hold
 pub fn charge_full_for(self: *const Player) ?u32 {
     const blade = combat.classes.getPtrConst(self.fighter()).kind == .blade;
-    if (self.mode != .attack or self.move != .charge or !blade) return null;
+    const blade_charging = self.mode == .attack and self.move == .charge and blade;
+    if (!blade_charging) return null;
     if (self.mode_ticks < combat.charge_full) return null;
     return self.mode_ticks - combat.charge_full;
 }
@@ -881,7 +914,8 @@ pub fn hop_lift(self: *const Player) f32 {
 
 /// the steps a charge has walked so far, null while it stands or no charge builds
 fn charge_steps(self: *const Player) ?u16 {
-    if (self.mode != .attack or self.move != .charge or self.niche.running == 0) return null;
+    const walking_charge = self.mode == .attack and self.move == .charge and self.niche.running > 0;
+    if (!walking_charge) return null;
     return self.niche.running / walk_frame_ticks;
 }
 
