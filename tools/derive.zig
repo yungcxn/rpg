@@ -75,13 +75,15 @@ pub fn main(init: std.process.Init) !void {
         try keep_empty(img, afterimage_rect, path, "the cyborg's afterimages");
     }
     try keep_empty(sheet, beam.rect, paths.sheet, "the beam chunks");
-    for (flats) |r| try keep_empty(normals, r, paths.normals, "flat normals (assets/derived.txt)");
-    for (plateaus) |p| try keep_empty(elevation, p.rect, paths.elevation, p.name);
+    for (flats) |rect| {
+        try keep_empty(normals, rect, paths.normals, "flat normals (assets/derived.txt)");
+    }
+    for (plateaus) |plateau| try keep_empty(elevation, plateau.rect, paths.elevation, plateau.name);
 
     beam.draw(sheet);
     try afterimages.bake(arena, .{ sheet, normals, elevation });
-    for (flats) |r| flat_normals.flatten(sheet, normals, r);
-    for (plateaus) |p| try elevate.bake(arena, sheet, elevation, p.rect);
+    for (flats) |rect| flat_normals.flatten(sheet, normals, rect);
+    for (plateaus) |plateau| try elevate.bake(arena, sheet, elevation, plateau.rect);
     const cards = try derive_cards.draw(arena, menu);
     const blades = try blade_pack.pack_blades(arena, io, sheet.w, sheet.h, paths.blades);
     const full = try blade_pack.under(arena, sheet, blades.img);
@@ -131,29 +133,29 @@ fn parse(arena: std.mem.Allocator, args: []const []const u8, bad: *[]const u8) !
     return paths;
 }
 
-fn keep_empty(img: png.Rgba, r: art.Rect, path: []const u8, what: []const u8) !void {
-    const drawn = first_drawn(img, r) orelse return;
+fn keep_empty(img: png.Rgba, rect: art.Rect, path: []const u8, what: []const u8) !void {
+    const drawn = first_drawn(img, rect) orelse return;
     const t = [4]usize{
-        r.x / art.Grid.tile_px,
-        r.y / art.Grid.tile_px,
-        r.w / art.Grid.tile_px,
-        r.h / art.Grid.tile_px,
+        rect.x / art.Grid.tile_px,
+        rect.y / art.Grid.tile_px,
+        rect.w / art.Grid.tile_px,
+        rect.h / art.Grid.tile_px,
     };
     std.log.err("{s}: px {d},{d} is drawn where the build derives {s}: keep tiles {d},{d} " ++
         "{d}x{d} empty", .{ path, drawn[0], drawn[1], what, t[0], t[1], t[2], t[3] });
     return error.DerivedRegionDrawn;
 }
 
-fn first_drawn(img: png.Rgba, r: art.Rect) ?[2]usize {
-    for (r.y..r.y + r.h) |y| for (r.x..r.x + r.w) |x| {
+fn first_drawn(img: png.Rgba, rect: art.Rect) ?[2]usize {
+    for (rect.y..rect.y + rect.h) |y| for (rect.x..rect.x + rect.w) |x| {
         if (img.at(x, y)[3] != 0) return .{ x, y };
     };
     return null;
 }
 
 test "a drawn px in a derived region is refused; paths by name, blades in order" {
-    var s = [_]u8{ 0, 0, 0, 0, 9, 9, 9, 255 };
-    const sheet: png.Rgba = .{ .w = 2, .h = 1, .px = &s };
+    var sheet_px = [_]u8{ 0, 0, 0, 0, 9, 9, 9, 255 };
+    const sheet: png.Rgba = .{ .w = 2, .h = 1, .px = &sheet_px };
     const both: art.Rect = .{ .x = 0, .y = 0, .w = 2, .h = 1 };
     try std.testing.expectEqual([2]usize{ 1, 0 }, first_drawn(sheet, both).?);
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);

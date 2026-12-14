@@ -23,19 +23,19 @@ pub fn rects(arena: std.mem.Allocator, text: []const u8) ![]art.Rect {
     return list.toOwnedSlice(arena);
 }
 
-pub fn flatten(sheet: png.Rgba, normals: png.Rgba, r: art.Rect) void {
-    for (r.y..r.y + r.h) |y| for (r.x..r.x + r.w) |x| {
+pub fn flatten(sheet: png.Rgba, normals: png.Rgba, rect: art.Rect) void {
+    for (rect.y..rect.y + rect.h) |y| for (rect.x..rect.x + rect.w) |x| {
         if (sheet.at(x, y)[3] != 0) normals.at(x, y).* = flat_normal;
     };
 }
 
 test "flat normals only under drawn px, the rects by tiles" {
-    var s = [_]u8{ 0, 0, 0, 0, 9, 9, 9, 255 };
-    var m: [8]u8 = @splat(0);
-    const sheet: png.Rgba = .{ .w = 2, .h = 1, .px = &s };
-    const normals: png.Rgba = .{ .w = 2, .h = 1, .px = &m };
+    var sheet_px = [_]u8{ 0, 0, 0, 0, 9, 9, 9, 255 };
+    var normal_px: [8]u8 = @splat(0);
+    const sheet: png.Rgba = .{ .w = 2, .h = 1, .px = &sheet_px };
+    const normals: png.Rgba = .{ .w = 2, .h = 1, .px = &normal_px };
     flatten(sheet, normals, .{ .x = 0, .y = 0, .w = 2, .h = 1 });
-    try std.testing.expectEqualSlices(u8, &(.{ 0, 0, 0, 0 } ++ flat_normal), &m);
+    try std.testing.expectEqualSlices(u8, &(.{ 0, 0, 0, 0 } ++ flat_normal), &normal_px);
     const found = try rects(std.testing.allocator, "# c\nflatnormals 1 2 3 4\n");
     defer std.testing.allocator.free(found);
     try std.testing.expectEqual(art.Rect.tiles(1, 2, 3, 4), found[0]);

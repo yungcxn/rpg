@@ -479,13 +479,13 @@ test "still: an outlined lit ball beats a pillow shaded one" {
         1, 3, 3,  3,  3, 1,
         0, 1, 1,  1,  1, 0,
     };
-    const a = try still(gpa, .{ .w = 6, .h = 6, .px = &lit_px }, 6);
-    const b = try still(gpa, .{ .w = 6, .h = 6, .px = &pillow_px }, 6);
-    try std.testing.expect(a.lit > 0.5);
-    try std.testing.expect(b.pillow > 0.25);
-    try std.testing.expect(b.pillow - b.lit > a.pillow - a.lit);
-    try std.testing.expectEqual(a.edge, a.edge_dark);
-    try std.testing.expectEqual(@as(usize, 0), a.orphans);
+    const lit = try still(gpa, .{ .w = 6, .h = 6, .px = &lit_px }, 6);
+    const pillow = try still(gpa, .{ .w = 6, .h = 6, .px = &pillow_px }, 6);
+    try std.testing.expect(lit.lit > 0.5);
+    try std.testing.expect(pillow.pillow > 0.25);
+    try std.testing.expect(pillow.pillow - pillow.lit > lit.pillow - lit.lit);
+    try std.testing.expectEqual(lit.edge, lit.edge_dark);
+    try std.testing.expectEqual(@as(usize, 0), lit.orphans);
 }
 
 test "specks count pixels in clusters of one or two" {
@@ -496,23 +496,23 @@ test "specks count pixels in clusters of one or two" {
         9, 9, 0, 4,
         0, 0, 0, 0,
     };
-    const c = try clusters(gpa, .{ .w = 4, .h = 4, .px = &px });
-    try std.testing.expectEqual(@as(usize, 4), c.specks);
-    try std.testing.expectEqual(@as(usize, 4), c.count);
+    const specks = try clusters(gpa, .{ .w = 4, .h = 4, .px = &px });
+    try std.testing.expectEqual(@as(usize, 4), specks.specks);
+    try std.testing.expectEqual(@as(usize, 4), specks.count);
 }
 
 test "solidity: a square is solid, an L is not" {
     const gpa = std.testing.allocator;
-    var sq = [_]u8{ 1, 1, 1, 1 };
-    const full = try solidity(gpa, .{ .w = 2, .h = 2, .px = &sq }, 4);
+    var square = [_]u8{ 1, 1, 1, 1 };
+    const full = try solidity(gpa, .{ .w = 2, .h = 2, .px = &square }, 4);
     try std.testing.expectApproxEqAbs(@as(f32, 1), full, 1e-4);
-    var l = [_]u8{
+    var ell = [_]u8{
         1, 0, 0,
         1, 0, 0,
         1, 1, 1,
     };
-    const v = try solidity(gpa, .{ .w = 3, .h = 3, .px = &l }, 5);
-    try std.testing.expect(v < 0.8);
+    const measured = try solidity(gpa, .{ .w = 3, .h = 3, .px = &ell }, 5);
+    try std.testing.expect(measured < 0.8);
 }
 
 test "jaggies: a steady curve passes, a lump is found" {
@@ -526,7 +526,7 @@ test "jaggies: a steady curve passes, a lump is found" {
 }
 
 test "change: a moved head only changes the top third" {
-    var a = [_]u8{
+    var before = [_]u8{
         1, 1, 0,
         5, 5, 0,
         5, 5, 0,
@@ -534,7 +534,7 @@ test "change: a moved head only changes the top third" {
         7, 7, 0,
         9, 9, 0,
     };
-    var b = [_]u8{
+    var after = [_]u8{
         0, 1, 1,
         5, 5, 0,
         5, 5, 0,
@@ -542,7 +542,7 @@ test "change: a moved head only changes the top third" {
         7, 7, 0,
         9, 9, 0,
     };
-    const c = change(.{ .w = 3, .h = 6, .px = &a }, .{ .w = 3, .h = 6, .px = &b });
-    try std.testing.expect(c.ratio > 0 and c.ratio < 0.2);
-    try std.testing.expectEqual(@as(f32, 1), c.thirds[0]);
+    const changed = change(.{ .w = 3, .h = 6, .px = &before }, .{ .w = 3, .h = 6, .px = &after });
+    try std.testing.expect(changed.ratio > 0 and changed.ratio < 0.2);
+    try std.testing.expectEqual(@as(f32, 1), changed.thirds[0]);
 }

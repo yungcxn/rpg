@@ -109,11 +109,11 @@ fn millstone(uu: f32, v: f32, c: paint.Shade) palette.Color {
 fn smear_clods(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
     const thick = 2 + 6.5 * std.math.pow(f32, t, 1.1);
     if (d < -0.4 or d > thick) return .clear;
-    const h = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
-    if (t < 0.45) return if (h % 3 == 0) clod(h) else .clear;
+    const noise = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
+    if (t < 0.45) return if (noise % 3 == 0) clod(noise) else .clear;
     if (d < 0.8) return .sand;
-    if (d < 3.0) return if (h % 5 == 0) .wine else .orange;
-    if (d < 5.5) return if (h % 4 == 0) .wine else .rust;
+    if (d < 3.0) return if (noise % 5 == 0) .wine else .orange;
+    if (d < 5.5) return if (noise % 4 == 0) .wine else .rust;
     return .wine;
 }
 
@@ -128,9 +128,9 @@ fn clod(h: u32) palette.Color {
 fn smear_slab(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     const thick: f32 = 9;
     if (d < -0.4 or d > thick) return .clear;
-    const h = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
+    const noise = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
     if (t < 0.5) {
-        if (@mod(d, 2.5) > 1.0) return if (t < 0.35 and h % 5 == 0) clod(h) else .clear;
+        if (@mod(d, 2.5) > 1.0) return if (t < 0.35 and noise % 5 == 0) clod(noise) else .clear;
         if (t < 0.5 - 0.35 * (1 - d / thick)) return .clear;
         if (d < 1) return .snow;
         if (d < 4) return .blue;
@@ -147,9 +147,9 @@ fn smear_slab(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
 fn smear_mill(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     const thick = 2 + 9 * std.math.pow(f32, t, 0.9);
     if (t < 0.4 and d > -2.5 and d < thick + 1) {
-        const h = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
-        if (h % 3 != 0) return .clear;
-        return if (h % 2 == 0) .snow else .sand;
+        const noise = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
+        if (noise % 3 != 0) return .clear;
+        return if (noise % 2 == 0) .snow else .sand;
     }
     if (d < -0.4 or d > thick) return .clear;
     if (d < 1) return .navy;
@@ -158,51 +158,51 @@ fn smear_mill(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
 }
 
 // Boulderhead 1: the ground cracks under the stone, clods of earth thrown up
-fn clods(p: Pen, k: u2) void {
+fn clods(pen: Pen, k: u2) void {
     switch (k) {
         0 => {
-            p.ring(3, 180, 360, .snow);
-            p.seg(.{ -5, 3 }, .{ 5, 3 }, .navy);
-            p.puff(-3, -4, .rust, .wine);
-            p.puff(3, -5, .rust, .wine);
+            pen.ring(3, 180, 360, .snow);
+            pen.seg(.{ -5, 3 }, .{ 5, 3 }, .navy);
+            pen.puff(-3, -4, .rust, .wine);
+            pen.puff(3, -5, .rust, .wine);
         },
         1 => {
-            p.seg(.{ -6, 3 }, .{ 6, 3 }, .navy);
-            p.seg(.{ -6, 3 }, .{ -8, 5 }, .navy);
-            p.puff(-5, -7, .rust, .wine);
-            p.puff(5, -8, .rust, .wine);
-            p.puff(-8, 0, .sand, .orange);
-            p.puff(7, 0, .sand, .orange);
+            pen.seg(.{ -6, 3 }, .{ 6, 3 }, .navy);
+            pen.seg(.{ -6, 3 }, .{ -8, 5 }, .navy);
+            pen.puff(-5, -7, .rust, .wine);
+            pen.puff(5, -8, .rust, .wine);
+            pen.puff(-8, 0, .sand, .orange);
+            pen.puff(7, 0, .sand, .orange);
         },
         else => {
-            p.seg(.{ -6, 3 }, .{ 6, 3 }, .navy);
-            p.puff(-7, -4, .rust, .wine);
-            p.puff(7, -4, .rust, .wine);
-            p.puff(-10, 1, .sand, .sand);
-            p.puff(10, 1, .sand, .sand);
+            pen.seg(.{ -6, 3 }, .{ 6, 3 }, .navy);
+            pen.puff(-7, -4, .rust, .wine);
+            pen.puff(7, -4, .rust, .wine);
+            pen.puff(-10, 1, .sand, .sand);
+            pen.puff(10, 1, .sand, .sand);
         },
     }
 }
 
 // Boulderhead 2: a flattened shock ring on the ground, stone chips flying
-fn shock(p: Pen, k: u2) void {
-    const ground: Pen = .{ .grid = p.grid, .c = .{ p.c[0], p.c[1] + 2 } };
+fn shock(pen: Pen, k: u2) void {
+    const ground: Pen = .{ .grid = pen.grid, .c = .{ pen.c[0], pen.c[1] + 2 } };
     switch (k) {
         0 => {
             ground.ellipse(6, 3, 0, 360, .snow);
-            for ([_]f32{ -150, -110, -70, -30 }) |a| p.ray(3, 7, a, .snow);
+            for ([_]f32{ -150, -110, -70, -30 }) |a| pen.ray(3, 7, a, .snow);
         },
         1 => {
             ground.ellipse(10, 4, 0, 360, .sky);
             ground.ellipse(6, 2, 0, 360, .snow);
-            p.puff(-7, -6, .sky, .blue);
-            p.puff(6, -7, .sky, .blue);
-            p.puff(2, -9, .snow, .blue);
+            pen.puff(-7, -6, .sky, .blue);
+            pen.puff(6, -7, .sky, .blue);
+            pen.puff(2, -9, .snow, .blue);
         },
         else => {
             ground.ellipse(13, 5, 0, 180, .blue);
-            p.puff(-10, -7, .sky, .blue);
-            p.puff(9, -9, .sky, .blue);
+            pen.puff(-10, -7, .sky, .blue);
+            pen.puff(9, -9, .sky, .blue);
         },
     }
 }
@@ -210,37 +210,37 @@ fn shock(p: Pen, k: u2) void {
 // Boulderhead 3: the millstone's blow, a white burst, the ground cracked in rays, flour blowing
 const flour_rays = [_]f32{ 10, 60, 120, 170, 220, 320 };
 
-fn flour(p: Pen, k: u2) void {
+fn flour(pen: Pen, k: u2) void {
     switch (k) {
         0 => {
-            p.box(-1, -2, 3, 5, .snow);
-            p.box(-2, -1, 5, 3, .snow);
-            p.ring(3, 0, 360, .snow);
-            for (flour_rays) |a| p.ray(5, 10, a, .navy);
+            pen.box(-1, -2, 3, 5, .snow);
+            pen.box(-2, -1, 5, 3, .snow);
+            pen.ring(3, 0, 360, .snow);
+            for (flour_rays) |a| pen.ray(5, 10, a, .navy);
         },
         1 => {
-            for (flour_rays) |a| p.ray(5, 11, a, .navy);
+            for (flour_rays) |a| pen.ray(5, 11, a, .navy);
             for ([_]f32{ 35, 90, 145, 195, 270, 345 }) |a| {
                 const q = Pen.polar(7, a);
-                p.puff(q[0], q[1], .snow, .sand);
-                p.set(q[0] + 2, q[1], .snow);
+                pen.puff(q[0], q[1], .snow, .sand);
+                pen.set(q[0] + 2, q[1], .snow);
             }
         },
         else => {
-            for (flour_rays) |a| p.ray(7, 11, a, .navy);
+            for (flour_rays) |a| pen.ray(7, 11, a, .navy);
             for ([_]f32{ 40, 95, 150, 200, 265, 340 }) |a| {
                 const q = Pen.polar(10, a);
-                p.puff(q[0], q[1], .sand, .sand);
+                pen.puff(q[0], q[1], .sand, .sand);
             }
         },
     }
 }
 
 /// frame k of the hit of a look of `level`
-pub fn hit(p: Pen, level: blade_room.Look, k: u2) void {
+pub fn hit(pen: Pen, level: blade_room.Look, k: u2) void {
     switch (level) {
-        0 => clods(p, k),
-        1 => shock(p, k),
-        else => flour(p, k),
+        0 => clods(pen, k),
+        1 => shock(pen, k),
+        else => flour(pen, k),
     }
 }

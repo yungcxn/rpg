@@ -56,10 +56,10 @@ pub fn main(init: std.process.Init) !void {
     defer scenes.close(io);
 
     var names: std.ArrayList([]const u8) = .empty;
-    var it = scenes.iterate();
-    while (try it.next(io)) |e| {
-        if (e.kind != .file or !std.mem.endsWith(u8, e.name, ".txt")) continue;
-        try names.append(arena, try arena.dupe(u8, e.name[0 .. e.name.len - ".txt".len]));
+    var entries = scenes.iterate();
+    while (try entries.next(io)) |entry| {
+        if (entry.kind != .file or !std.mem.endsWith(u8, entry.name, ".txt")) continue;
+        try names.append(arena, try arena.dupe(u8, entry.name[0 .. entry.name.len - ".txt".len]));
     }
     std.mem.sort([]const u8, names.items, {}, less);
 
@@ -79,11 +79,11 @@ pub fn main(init: std.process.Init) !void {
             .calls = &heard.writer,
             .split = &split,
         };
-        const o = try runner.run_into(gpa, name, script, sink);
+        const result = try runner.run_into(gpa, name, script, sink);
         const calls_name = try std.fmt.allocPrint(arena, "{s}.calls.txt", .{name});
         try out.writeFile(io, .{ .sub_path = calls_name, .data = heard.written() });
-        gpa.free(o.trace);
-        defer gpa.free(o.places);
+        gpa.free(result.trace);
+        defer gpa.free(result.places);
         const all = wav.finish(&samples);
         const pcm: []const i16 = @alignCast(std.mem.bytesAsSlice(i16, all[wav.header_bytes..]));
         var loudness: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels);
@@ -104,11 +104,11 @@ pub fn main(init: std.process.Init) !void {
         try lines.writer.print(line, .{
             wav_name,
             loudness.integrated() orelse -std.math.inf(f32),
-            o.sound.peak_db,
-            o.sound.clicks,
+            result.sound.peak_db,
+            result.sound.clicks,
             alike,
-            @as(f64, @floatFromInt(o.mix_ns)) / 1000 / @as(f64, @floatFromInt(@max(ticks, 1))),
-            if (o.places.len == 0) " moved" else "",
+            @as(f64, @floatFromInt(result.mix_ns)) / 1000 / @as(f64, @floatFromInt(@max(ticks, 1))),
+            if (result.places.len == 0) " moved" else "",
         });
         std.debug.print("{s}", .{lines.written()[at..]});
         const split_line = "{s} ambience_lufs={d:.1} foreground_lufs={d:.1} " ++

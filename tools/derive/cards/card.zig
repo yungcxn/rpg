@@ -31,83 +31,83 @@ const looks = std.enums.EnumArray(cards.Kind, Look).init(.{
     .gold = .{ .main = .sand, .light = .peach, .dark = .orange, .ground = .orange, .plate = .sand },
 });
 
-fn rounded(c: art.Grid, x: i32, y: i32, rw: i32, rh: i32, color: palette.Color) void {
-    c.rect(x, y, rw, rh, color);
-    c.put(x, y, .clear);
-    c.put(x + rw - 1, y, .clear);
-    c.put(x, y + rh - 1, .clear);
-    c.put(x + rw - 1, y + rh - 1, .clear);
+fn rounded(canvas: art.Grid, x: i32, y: i32, rw: i32, rh: i32, color: palette.Color) void {
+    canvas.rect(x, y, rw, rh, color);
+    canvas.put(x, y, .clear);
+    canvas.put(x + rw - 1, y, .clear);
+    canvas.put(x, y + rh - 1, .clear);
+    canvas.put(x + rw - 1, y + rh - 1, .clear);
 }
 
 pub fn face(arena: std.mem.Allocator, card: cards.Id, kind: cards.Kind) !art.Grid {
     const look = looks.get(kind);
     const gold = kind == .gold;
-    const c = try art.Grid.init(arena, w, h);
-    rounded(c, 0, 0, w, h, .ink);
-    rounded(c, 1, 1, w - 2, h - 2, if (gold) .peach else .sky);
-    c.rect(2, 2, w - 4, h - 4, look.main);
-    c.rect(2, 2, w - 4, 1, look.light);
-    c.rect(2, 2, 1, h - 4, look.light);
-    c.rect(2, h - 3, w - 4, 1, look.dark);
-    c.rect(w - 3, 2, 1, h - 4, look.dark);
-    c.rect(3, 3, w - 6, 28, .ink);
-    c.rect(4, 4, 36, 26, look.plate);
+    const canvas = try art.Grid.init(arena, w, h);
+    rounded(canvas, 0, 0, w, h, .ink);
+    rounded(canvas, 1, 1, w - 2, h - 2, if (gold) .peach else .sky);
+    canvas.rect(2, 2, w - 4, h - 4, look.main);
+    canvas.rect(2, 2, w - 4, 1, look.light);
+    canvas.rect(2, 2, 1, h - 4, look.light);
+    canvas.rect(2, h - 3, w - 4, 1, look.dark);
+    canvas.rect(w - 3, 2, 1, h - 4, look.dark);
+    canvas.rect(3, 3, w - 6, 28, .ink);
+    canvas.rect(4, 4, 36, 26, look.plate);
     const scene = try art.Grid.init(arena, arts.window_w, arts.window_h);
     arts.ground(scene, look.ground);
     try arts.scenes.get(card)(arena, scene);
-    c.blit(scene, 4, 4);
+    canvas.blit(scene, 4, 4);
     const rows: i32 = if (gold) card_rows.gold_plate_h else card_rows.plate_size[1];
-    c.rect(plate_x - 1, plate_y - 1, plate_w + 2, rows + 2, .ink);
-    c.rect(plate_x, plate_y, plate_w, rows, if (gold) .ink else look.plate);
+    canvas.rect(plate_x - 1, plate_y - 1, plate_w + 2, rows + 2, .ink);
+    canvas.rect(plate_x, plate_y, plate_w, rows, if (gold) .ink else look.plate);
     if (gold) {
-        c.rect(plate_x, plate_y, plate_w, 1, .sand);
-        c.rect(plate_x, plate_y + rows - 1, plate_w, 1, .sand);
+        canvas.rect(plate_x, plate_y, plate_w, 1, .sand);
+        canvas.rect(plate_x, plate_y + rows - 1, plate_w, 1, .sand);
     }
-    c.put(3, 56, look.light);
-    c.put(w - 4, 56, look.light);
-    c.put(3, 3, look.light);
-    c.put(w - 4, 3, look.light);
+    canvas.put(3, 56, look.light);
+    canvas.put(w - 4, 56, look.light);
+    canvas.put(3, 3, look.light);
+    canvas.put(w - 4, 3, look.light);
     const crack = [_][2]i32{
         .{ 28, 56 }, .{ 29, 57 }, .{ 30, 56 }, .{ 31, 57 }, .{ 33, 56 }, .{ 34, 57 },
     };
-    for (crack) |q| c.put(q[0], q[1], .snow);
-    if (gold) sparkle(c, @backingInt(card));
-    return c;
+    for (crack) |dot| canvas.put(dot[0], dot[1], .snow);
+    if (gold) sparkle(canvas, @backingInt(card));
+    return canvas;
 }
 
-fn sparkle(c: art.Grid, seed: usize) void {
+fn sparkle(canvas: art.Grid, seed: usize) void {
     var marked: [w * h]bool = @splat(false);
     var y: i32 = 2;
     while (y < h - 2) : (y += 1) {
         var x: i32 = 2;
         while (x < w - 2) : (x += 1) {
-            const sand = c.get(x, y) == @backingInt(palette.Color.sand);
+            const sand = canvas.get(x, y) == @backingInt(palette.Color.sand);
             if (!sand or marked[@intCast(y * w + x)]) continue;
             const roll = art.hash.at(x, y, @intCast(seed + 41)) % 1000;
             if (roll >= sparkle_per_mille) continue;
-            c.put(x, y, if (roll % 4 == 0) .snow else .peach);
-            for ([_][2]i32{ .{ -1, 0 }, .{ 1, 0 }, .{ 0, -1 }, .{ 0, 1 } }) |d| {
-                marked[@intCast((y + d[1]) * w + x + d[0])] = true;
+            canvas.put(x, y, if (roll % 4 == 0) .snow else .peach);
+            for ([_][2]i32{ .{ -1, 0 }, .{ 1, 0 }, .{ 0, -1 }, .{ 0, 1 } }) |side| {
+                marked[@intCast((y + side[1]) * w + x + side[0])] = true;
             }
         }
     }
 }
 
 pub fn back(arena: std.mem.Allocator) !art.Grid {
-    const c = try art.Grid.init(arena, w, h);
-    rounded(c, 0, 0, w, h, .ink);
-    rounded(c, 1, 1, w - 2, h - 2, .snow);
-    c.rect(2, 2, w - 4, h - 4, .sky);
-    c.rect(2, h - 3, w - 4, 1, .blue);
-    c.rect(w - 3, 2, 1, h - 4, .blue);
-    c.rect(3, 3, w - 6, h - 6, .ink);
-    c.rect(4, 4, w - 8, h - 8, .navy);
+    const canvas = try art.Grid.init(arena, w, h);
+    rounded(canvas, 0, 0, w, h, .ink);
+    rounded(canvas, 1, 1, w - 2, h - 2, .snow);
+    canvas.rect(2, 2, w - 4, h - 4, .sky);
+    canvas.rect(2, h - 3, w - 4, 1, .blue);
+    canvas.rect(w - 3, 2, 1, h - 4, .blue);
+    canvas.rect(3, 3, w - 6, h - 6, .ink);
+    canvas.rect(4, 4, w - 8, h - 8, .navy);
     var y: i32 = 4;
     while (y < h - 4) : (y += 1) {
         var x: i32 = 4;
         while (x < w - 4) : (x += 1) {
-            if (@mod(x + y, 6) == 0 or @mod(x - y, 6) == 0) c.put(x, y, .blue);
-            if (@mod(x + y, 6) == 0 and @mod(x - y, 12) == 0) c.put(x, y, .sky);
+            if (@mod(x + y, 6) == 0 or @mod(x - y, 6) == 0) canvas.put(x, y, .blue);
+            if (@mod(x + y, 6) == 0 and @mod(x - y, 12) == 0) canvas.put(x, y, .sky);
         }
     }
     y = 4;
@@ -125,43 +125,43 @@ pub fn back(arena: std.mem.Allocator) !art.Grid {
                 if (rim < 4) break :chance 18;
                 break :chance 0;
             };
-            if (roll < chance) c.put(x, y, if (roll % 3 == 0) .snow else .sky);
+            if (roll < chance) canvas.put(x, y, if (roll % 3 == 0) .snow else .sky);
         }
     }
     var k: i32 = 0;
     while (k < 34) : (k += 1) {
         const px = 5 + k;
         const py = 51 - @divTrunc(k * 42, 34);
-        c.put(px, py, if (@mod(k, 4) == 3) .navy else .sky);
-        c.put(px + 1, py, .ink);
+        canvas.put(px, py, if (@mod(k, 4) == 3) .navy else .sky);
+        canvas.put(px + 1, py, .ink);
     }
-    return c;
+    return canvas;
 }
 
 pub fn thumb(arena: std.mem.Allocator, face_src: art.Grid, gold: bool) !art.Grid {
     const src = if (gold) try sand_plate(arena, face_src) else face_src;
-    const c = try art.Grid.init(arena, card_rows.thumb_w, card_rows.thumb_h);
-    for (0..c.h) |j| for (0..c.w) |i| {
-        c.put(@intCast(i), @intCast(j), pick(src, @intCast(i * 2), @intCast(j * 2), 2, 2));
+    const canvas = try art.Grid.init(arena, card_rows.thumb_w, card_rows.thumb_h);
+    for (0..canvas.h) |j| for (0..canvas.w) |i| {
+        canvas.put(@intCast(i), @intCast(j), pick(src, @intCast(i * 2), @intCast(j * 2), 2, 2));
     };
-    return c;
+    return canvas;
 }
 
 // the gold name plate is dark to hold the gold name; a thumb shows no name, so at half size
 // the plate would read as a dark slab instead of a gold card
 fn sand_plate(arena: std.mem.Allocator, src: art.Grid) !art.Grid {
-    const c = try art.Grid.init(arena, w, h);
-    @memcpy(c.px, src.px);
-    c.rect(plate_x, plate_y, plate_w, card_rows.gold_plate_h, .sand);
-    return c;
+    const canvas = try art.Grid.init(arena, w, h);
+    @memcpy(canvas.px, src.px);
+    canvas.rect(plate_x, plate_y, plate_w, card_rows.gold_plate_h, .sand);
+    return canvas;
 }
 
 pub fn half(arena: std.mem.Allocator, src: art.Grid) !art.Grid {
-    const c = try art.Grid.init(arena, card_rows.half_w, h);
-    for (0..c.h) |j| for (0..c.w) |i| {
-        c.put(@intCast(i), @intCast(j), pick(src, @intCast(i * 2), @intCast(j), 2, 1));
+    const canvas = try art.Grid.init(arena, card_rows.half_w, h);
+    for (0..canvas.h) |j| for (0..canvas.w) |i| {
+        canvas.put(@intCast(i), @intCast(j), pick(src, @intCast(i * 2), @intCast(j), 2, 1));
     };
-    return c;
+    return canvas;
 }
 
 fn pick(src: art.Grid, x: i32, y: i32, bw: i32, bh: i32) palette.Color {
@@ -185,43 +185,43 @@ fn pick(src: art.Grid, x: i32, y: i32, bw: i32, bh: i32) palette.Color {
 
 pub fn edge(arena: std.mem.Allocator, kind: cards.Kind) !art.Grid {
     const look = looks.get(kind);
-    const c = try art.Grid.init(arena, card_rows.edge_w, h);
-    c.rect(0, 1, 4, h - 2, .ink);
-    c.rect(1, 1, 2, h - 2, look.main);
-    c.rect(1, 1, 1, h - 2, look.light);
-    return c;
+    const canvas = try art.Grid.init(arena, card_rows.edge_w, h);
+    canvas.rect(0, 1, 4, h - 2, .ink);
+    canvas.rect(1, 1, 2, h - 2, look.main);
+    canvas.rect(1, 1, 1, h - 2, look.light);
+    return canvas;
 }
 
 pub fn mini(arena: std.mem.Allocator, kind: cards.Kind, lit: bool) !art.Grid {
     const look = looks.get(kind);
-    const c = try art.Grid.init(arena, card_rows.mini_w, card_rows.mini_h);
-    rounded(c, 0, 0, 10, 14, .ink);
-    c.rect(1, 1, 8, 12, look.main);
-    c.rect(1, 1, 8, 1, look.light);
-    c.rect(2, 2, 6, 6, if (lit) look.plate else .navy);
+    const canvas = try art.Grid.init(arena, card_rows.mini_w, card_rows.mini_h);
+    rounded(canvas, 0, 0, 10, 14, .ink);
+    canvas.rect(1, 1, 8, 12, look.main);
+    canvas.rect(1, 1, 8, 1, look.light);
+    canvas.rect(2, 2, 6, 6, if (lit) look.plate else .navy);
     if (lit) {
-        c.rect(4, 3, 2, 4, .ink);
-        c.rect(3, 6, 1, 1, .ink);
-        c.rect(6, 6, 1, 1, .ink);
+        canvas.rect(4, 3, 2, 4, .ink);
+        canvas.rect(3, 6, 1, 1, .ink);
+        canvas.rect(6, 6, 1, 1, .ink);
     }
-    c.rect(2, 9, 6, 3, if (lit) look.plate else .navy);
-    if (lit and kind == .gold) c.rect(2, 9, 6, 3, .ink);
-    if (lit and kind == .gold) c.rect(3, 10, 4, 1, .sand);
-    return c;
+    canvas.rect(2, 9, 6, 3, if (lit) look.plate else .navy);
+    if (lit and kind == .gold) canvas.rect(2, 9, 6, 3, .ink);
+    if (lit and kind == .gold) canvas.rect(3, 10, 4, 1, .sand);
+    return canvas;
 }
 
 pub fn mini_back(arena: std.mem.Allocator) !art.Grid {
-    const c = try art.Grid.init(arena, card_rows.mini_w, card_rows.mini_h);
-    rounded(c, 0, 0, 10, 14, .ink);
-    c.rect(1, 1, 8, 12, .sky);
-    c.rect(2, 2, 6, 10, .navy);
-    c.checker(2, 2, 6, 10, .blue, 0);
-    return c;
+    const canvas = try art.Grid.init(arena, card_rows.mini_w, card_rows.mini_h);
+    rounded(canvas, 0, 0, 10, 14, .ink);
+    canvas.rect(1, 1, 8, 12, .sky);
+    canvas.rect(2, 2, 6, 10, .navy);
+    canvas.checker(2, 2, 6, 10, .blue, 0);
+    return canvas;
 }
 
 pub fn mini_empty(arena: std.mem.Allocator) !art.Grid {
-    const c = try art.Grid.init(arena, card_rows.mini_w, card_rows.mini_h);
-    c.frame(0, 0, 10, 14, .wine);
-    c.checker(1, 1, 8, 12, .navy, 0);
-    return c;
+    const canvas = try art.Grid.init(arena, card_rows.mini_w, card_rows.mini_h);
+    canvas.frame(0, 0, 10, 14, .wine);
+    canvas.checker(1, 1, 8, 12, .navy, 0);
+    return canvas;
 }

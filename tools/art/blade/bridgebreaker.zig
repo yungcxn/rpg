@@ -118,35 +118,35 @@ fn smear_span(t: f32, d: f32, len: f32, _: i32, _: i32) palette.Color {
 }
 
 // Bridgebreaker 1: a flat heavy shock, wide arms along the ground, rubble thrown up, dust after
-fn girder_hit(p: Pen, k: u2) void {
+fn girder_hit(pen: Pen, k: u2) void {
     switch (k) {
         0 => {
-            p.box(-9, 0, 19, 1, .snow);
-            p.box(-5, -1, 11, 3, .snow);
-            p.box(-1, -4, 3, 9, .snow);
-            p.box(-12, 0, 3, 1, .sky);
-            p.box(10, 0, 3, 1, .sky);
-            p.box(-1, -6, 3, 2, .sky);
+            pen.box(-9, 0, 19, 1, .snow);
+            pen.box(-5, -1, 11, 3, .snow);
+            pen.box(-1, -4, 3, 9, .snow);
+            pen.box(-12, 0, 3, 1, .sky);
+            pen.box(10, 0, 3, 1, .sky);
+            pen.box(-1, -6, 3, 2, .sky);
         },
         1 => {
-            p.box(-15, 0, 5, 1, .sky);
-            p.box(11, 0, 5, 1, .sky);
-            p.box(-1, -1, 3, 3, .snow);
+            pen.box(-15, 0, 5, 1, .sky);
+            pen.box(11, 0, 5, 1, .sky);
+            pen.box(-1, -1, 3, 3, .snow);
             for ([_]i32{ -1, 1 }) |side| {
-                p.box(side * 6 - 1, -6, 2, 2, .sand);
-                p.set(side * 6, -5, .rust);
-                p.box(side * 3 - 1, -9, 2, 2, .sand);
-                p.set(side * 3, -8, .rust);
+                pen.box(side * 6 - 1, -6, 2, 2, .sand);
+                pen.set(side * 6, -5, .rust);
+                pen.box(side * 3 - 1, -9, 2, 2, .sand);
+                pen.set(side * 3, -8, .rust);
             }
         },
         else => {
             for ([_]i32{ -1, 1 }) |side| {
-                p.box(side * 8 - 1, -3, 2, 2, .rust);
-                p.box(side * 4 - 1, -5, 2, 2, .sand);
-                p.set(side * 12, 1, .peach);
+                pen.box(side * 8 - 1, -3, 2, 2, .rust);
+                pen.box(side * 4 - 1, -5, 2, 2, .sand);
+                pen.set(side * 12, 1, .peach);
             }
-            p.box(-18, 1, 3, 1, .peach);
-            p.box(16, 1, 3, 1, .peach);
+            pen.box(-18, 1, 3, 1, .peach);
+            pen.box(16, 1, 3, 1, .peach);
         },
     }
 }
@@ -154,28 +154,28 @@ fn girder_hit(p: Pen, k: u2) void {
 const rivet_angles = [_]f32{ -150, -90, -30, 30, 90, 150 };
 
 // Bridgebreaker 2: a hard flash and the rivets shot out of the span
-fn truss_hit(p: Pen, k: u2) void {
+fn truss_hit(pen: Pen, k: u2) void {
     switch (k) {
         0 => {
-            p.box(-1, -3, 3, 7, .snow);
-            p.box(-3, -1, 7, 3, .snow);
+            pen.box(-1, -3, 3, 7, .snow);
+            pen.box(-3, -1, 7, 3, .snow);
             for (rivet_angles) |a| {
                 const q = Pen.polar(6, a);
-                p.box(q[0], q[1], 2, 2, .sky);
+                pen.box(q[0], q[1], 2, 2, .sky);
             }
         },
         1 => {
-            p.box(-1, -1, 2, 2, .sky);
+            pen.box(-1, -1, 2, 2, .sky);
             for (rivet_angles) |a| {
                 const q = Pen.polar(10, a);
-                p.box(q[0], q[1], 2, 2, .snow);
+                pen.box(q[0], q[1], 2, 2, .snow);
                 const near = Pen.polar(8, a);
-                p.set(near[0], near[1], .sky);
+                pen.set(near[0], near[1], .sky);
             }
         },
         else => for (rivet_angles) |a| {
             const q = Pen.polar(13, a);
-            p.box(q[0], q[1] + 2, 2, 1, .blue);
+            pen.box(q[0], q[1] + 2, 2, 1, .blue);
         },
     }
 }
@@ -186,42 +186,42 @@ const flakes = [_][2]i32{ .{ 5, -5 }, .{ -7, 4 }, .{ 8, 1 }, .{ -3, -7 }, .{ 2, 
 
 // Bridgebreaker 3: a crack snapping across the target and red paint flakes, stronger than the
 // mockup's (the user 2026-12-07): a flash at its heart, five flakes a frame flying out
-fn span_hit(p: Pen, k: u2) void {
+fn span_hit(pen: Pen, k: u2) void {
     switch (k) {
         0 => {
             for (crack[0 .. crack.len - 1], crack[1..]) |a, z| {
-                p.seg(a, z, .snow);
-                p.seg(.{ a[0] + 1, a[1] }, .{ z[0] + 1, z[1] }, .peach);
+                pen.seg(a, z, .snow);
+                pen.seg(.{ a[0] + 1, a[1] }, .{ z[0] + 1, z[1] }, .peach);
             }
-            p.box(-1, -1, 3, 3, .snow);
-            for (flakes) |f| p.box(f[0], f[1], 2, 1, .red);
+            pen.box(-1, -1, 3, 3, .snow);
+            for (flakes) |f| pen.box(f[0], f[1], 2, 1, .red);
         },
         1 => {
             for (crack[0 .. crack.len - 1], crack[1..]) |a, z| {
-                p.seg(a, z, .sky);
-                p.seg(.{ a[0] + 1, a[1] }, .{ z[0] + 1, z[1] }, .red);
+                pen.seg(a, z, .sky);
+                pen.seg(.{ a[0] + 1, a[1] }, .{ z[0] + 1, z[1] }, .red);
             }
             for (flakes, 0..) |f, i| {
                 const color: palette.Color = if (i % 2 == 0) .red else .wine;
-                p.box(@divTrunc(f[0] * 3, 2), @divTrunc(f[1] * 3, 2), 2, 1, color);
+                pen.box(@divTrunc(f[0] * 3, 2), @divTrunc(f[1] * 3, 2), 2, 1, color);
             }
-            p.set(10, 2, .sand);
-            p.set(-10, -2, .sand);
+            pen.set(10, 2, .sand);
+            pen.set(-10, -2, .sand);
         },
         else => {
             for (flakes, 0..) |f, i| {
-                p.box(f[0] * 2, f[1] * 2 + 2, 2, 1, if (i % 2 == 0) .red else .wine);
+                pen.box(f[0] * 2, f[1] * 2 + 2, 2, 1, if (i % 2 == 0) .red else .wine);
             }
-            p.set(1, 0, .red);
+            pen.set(1, 0, .red);
         },
     }
 }
 
 /// frame k of the hit of a look of `level`
-pub fn hit(p: Pen, level: blade_room.Look, k: u2) void {
+pub fn hit(pen: Pen, level: blade_room.Look, k: u2) void {
     switch (level) {
-        0 => girder_hit(p, k),
-        1 => truss_hit(p, k),
-        else => span_hit(p, k),
+        0 => girder_hit(pen, k),
+        1 => truss_hit(pen, k),
+        else => span_hit(pen, k),
     }
 }

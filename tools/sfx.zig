@@ -13,20 +13,20 @@ pub fn main(init: std.process.Init) !void {
     const gpa = init.arena.allocator();
     var size: usize = 0;
     var longest: usize = 0;
-    for (std.enums.values(recipes.Id)) |s| {
-        const n = synth.samples_of(recipes.segments.get(s));
-        size += adpcm.bytes_of(n);
-        longest = @max(longest, n);
+    for (std.enums.values(recipes.Id)) |sound| {
+        const sample_count = synth.samples_of(recipes.segments.get(sound));
+        size += adpcm.bytes_of(sample_count);
+        longest = @max(longest, sample_count);
     }
     const out = try gpa.alloc(u8, size);
     const pcm = try gpa.alloc(i16, longest);
     var at: usize = 0;
-    for (std.enums.values(recipes.Id)) |s| {
-        const segs = recipes.segments.get(s);
-        const n = synth.samples_of(segs);
-        synth.render(segs, pcm[0..n]);
-        const bytes = adpcm.bytes_of(n);
-        adpcm.encode(pcm[0..n], out[at..][0..bytes]);
+    for (std.enums.values(recipes.Id)) |sound| {
+        const segs = recipes.segments.get(sound);
+        const sample_count = synth.samples_of(segs);
+        synth.render(segs, pcm[0..sample_count]);
+        const bytes = adpcm.bytes_of(sample_count);
+        adpcm.encode(pcm[0..sample_count], out[at..][0..bytes]);
         at += bytes;
     }
     std.debug.assert(at == out.len);

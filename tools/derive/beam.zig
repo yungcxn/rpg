@@ -14,8 +14,8 @@ pub fn draw(img: png.Rgba) void {
         const cx = rect.x + rise * art.Grid.tile_px;
         const cy = rect.y + (2 * row + steep) * art.Grid.tile_px;
         for (0..chunk.len) |k| {
-            const o = chunk.offset(@intCast(k), @intCast(rise));
-            const x, const y = if (steep == 1) .{ o, k } else .{ k, o };
+            const offset = chunk.offset(@intCast(k), @intCast(rise));
+            const x, const y = if (steep == 1) .{ offset, k } else .{ k, offset };
             img.at(cx + x, cy + y).* = image.palette.rgba_of(color);
         }
     };
@@ -36,10 +36,10 @@ test "beam cells: one px per step along the major axis, all in the chunk's color
             var on: usize = 0;
             for (0..art.Grid.tile_px) |minor| {
                 const x, const y = if (steep == 1) .{ minor, major } else .{ major, minor };
-                const p = img.at(cx + x, cy + y).*;
-                if (p[3] == 0) continue;
+                const pixel = img.at(cx + x, cy + y).*;
+                if (pixel[3] == 0) continue;
                 on += 1;
-                try std.testing.expectEqual(image.palette.rgba_of(color), p);
+                try std.testing.expectEqual(image.palette.rgba_of(color), pixel);
             }
             try std.testing.expectEqual(@as(usize, 1), on);
         }

@@ -165,31 +165,31 @@ fn smear_sap(comptime level: blade_room.Look) paint.SmearFn {
 
 // Fallow: a hooked cut that flares (Final Fantasy 6 weapon hits studied), then breaks into sap
 // drops that fall; the drops turn green from level 2, the hook too at 3
-fn sap(p: Pen, k: u2, level: blade_room.Look) void {
+fn sap(pen: Pen, k: u2, level: blade_room.Look) void {
     const cut: palette.Color = if (level == 2) .lime else .sand;
     const drop: palette.Color = if (level == 0) .rust else .green;
     switch (k) {
         0 => {
-            p.ring(6, 200, 330, .snow);
-            p.ring(5, 210, 320, cut);
-            p.seg(.{ 5, -3 }, .{ 7, 1 }, cut);
-            p.set(0, 0, .snow);
+            pen.ring(6, 200, 330, .snow);
+            pen.ring(5, 210, 320, cut);
+            pen.seg(.{ 5, -3 }, .{ 7, 1 }, cut);
+            pen.set(0, 0, .snow);
         },
         1 => {
-            p.ring(6, 230, 320, cut);
-            p.set(-3, 1, drop);
-            p.set(1, 2, .lime);
-            p.set(4, 1, drop);
+            pen.ring(6, 230, 320, cut);
+            pen.set(-3, 1, drop);
+            pen.set(1, 2, .lime);
+            pen.set(4, 1, drop);
         },
         else => {
-            p.set(-3, 4, drop);
-            p.set(1, 6, drop);
-            p.set(4, 4, .lime);
+            pen.set(-3, 4, drop);
+            pen.set(1, 6, drop);
+            pen.set(4, 4, .lime);
         },
     }
 }
 
 /// frame k of the hit of a look of `level`
-pub fn hit(p: Pen, level: blade_room.Look, k: u2) void {
-    sap(p, k, level);
+pub fn hit(pen: Pen, level: blade_room.Look, k: u2) void {
+    sap(pen, k, level);
 }

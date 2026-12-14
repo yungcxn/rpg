@@ -72,29 +72,29 @@ fn smear_basalt(t: f32, d: f32, _: f32, _: i32, _: i32) palette.Color {
 
 // the moon sword: a cold flash, a snow cross in a sky ring, the ring breaking into puffs, the
 // last of them sleepy purple
-fn moon(p: Pen, k: u2) void {
+fn moon(pen: Pen, k: u2) void {
     switch (k) {
         0 => {
-            p.seg(.{ -2, 0 }, .{ 2, 0 }, .snow);
-            p.seg(.{ 0, -2 }, .{ 0, 2 }, .snow);
-            p.ring(4, 0, 360, .sky);
+            pen.seg(.{ -2, 0 }, .{ 2, 0 }, .snow);
+            pen.seg(.{ 0, -2 }, .{ 0, 2 }, .snow);
+            pen.ring(4, 0, 360, .sky);
         },
         1 => {
-            p.ring(6, -60, 60, .sky);
-            p.ring(6, 120, 240, .sky);
-            p.box(-1, -1, 2, 2, .snow);
-            p.box(7, -3, 2, 2, .sky);
-            p.box(-8, 3, 2, 2, .navy);
+            pen.ring(6, -60, 60, .sky);
+            pen.ring(6, 120, 240, .sky);
+            pen.box(-1, -1, 2, 2, .snow);
+            pen.box(7, -3, 2, 2, .sky);
+            pen.box(-8, 3, 2, 2, .navy);
         },
         else => {
-            p.box(8, -1, 2, 2, .blue);
-            p.box(-9, 5, 2, 2, .purple);
-            p.set(2, -7, .blue);
+            pen.box(8, -1, 2, 2, .blue);
+            pen.box(-9, 5, 2, 2, .purple);
+            pen.set(2, -7, .blue);
         },
     }
 }
 
 /// frame k of the hit, one for every level
-pub fn hit(p: Pen, _: blade_room.Look, k: u2) void {
-    moon(p, k);
+pub fn hit(pen: Pen, _: blade_room.Look, k: u2) void {
+    moon(pen, k);
 }

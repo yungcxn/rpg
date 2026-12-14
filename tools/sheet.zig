@@ -54,16 +54,16 @@ pub fn main(init: std.process.Init) !void {
     try write(io, argv[5], layout.MaterialTexel, mat);
 }
 
-pub fn write(io: std.Io, path: []const u8, comptime Texel: type, t: Texels) !void {
-    const f = try std.Io.Dir.cwd().createFile(io, path, .{});
-    defer f.close(io);
+pub fn write(io: std.Io, path: []const u8, comptime Texel: type, texels: Texels) !void {
+    const file = try std.Io.Dir.cwd().createFile(io, path, .{});
+    defer file.close(io);
     var buf: [4096]u8 = undefined;
-    var w = f.writer(io, &buf);
-    try w.interface.writeInt(u64, blob.stamp(Texel), .little);
-    try w.interface.writeInt(u32, t.w_texels, .little);
-    try w.interface.writeInt(u32, t.h, .little);
-    try w.interface.writeAll(std.mem.sliceAsBytes(t.texels));
-    try w.interface.flush();
+    var writer = file.writer(io, &buf);
+    try writer.interface.writeInt(u64, blob.stamp(Texel), .little);
+    try writer.interface.writeInt(u32, texels.w_texels, .little);
+    try writer.interface.writeInt(u32, texels.h, .little);
+    try writer.interface.writeAll(std.mem.sliceAsBytes(texels.texels));
+    try writer.interface.flush();
 }
 
 pub fn pack_colors(gpa: std.mem.Allocator, img: png.Rgba) Error!Texels {
@@ -104,8 +104,8 @@ pub fn pack_material(
             const sy = ty * art.Grid.tile_px + y;
             const drawn = sy < paint.h;
             const m: u32 = (if (drawn) painted(paint.at(sx, sy)) else null) orelse tile[y][x];
-            const l = if (drawn) lift.at(sx, sy) else &[4]u8{ 0, 0, 0, 0 };
-            const e: u32 = if (l[3] == 0) 0 else @min(l[0], max_elevation);
+            const lift_px = if (drawn) lift.at(sx, sy) else &[4]u8{ 0, 0, 0, 0 };
+            const e: u32 = if (lift_px[3] == 0) 0 else @min(lift_px[0], max_elevation);
             const word = m | layout.put(layout.Material, "elevation", e);
             const shift = sx % per * @bitSizeOf(layout.Material);
             texels[sy * (sheet.w / per) + sx / per] |= word << @intCast(shift);
@@ -160,15 +160,18 @@ fn tile_material(
     const distance: art.Grid = .{ .w = tile, .h = tile, .px = &d };
     distance.chebyshev();
     for (0..tile) |py| for (0..tile) |px| {
-        const h = @min(distance.at(px, py), max_height);
-        if (h == 0) {
+        const height = @min(distance.at(px, py), max_height);
+        if (height == 0) {
             out[py][px] = 0;
             continue;
         }
         const gx = capped(distance, @min(px + 1, tile - 1), py) - capped(distance, px -| 1, py);
         const gy = capped(distance, px, @min(py + 1, tile - 1)) - capped(distance, px, py -| 1);
-        const n = if (h == max_height) normals.flat else normals.index(-gx, -gy, h == 1);
-        out[py][px] = @intCast(normal_height(@intCast(n), h));
+        const normal = if (height == max_height)
+            normals.flat
+        else
+            normals.index(-gx, -gy, height == 1);
+        out[py][px] = @intCast(normal_height(@intCast(normal), height));
     };
 }
 
@@ -176,13 +179,13 @@ test "decode the game sheet, the blade pack under its drawn rows" {
     const gpa = std.testing.allocator;
     const img = try png.decode(gpa, @embedFile("sheet_png"));
     defer gpa.free(img.px);
-    const s = try pack_colors(gpa, img);
-    defer gpa.free(s.texels);
-    try std.testing.expectEqual(@as(u32, 3328 / 8), s.w_texels);
-    try std.testing.expect(s.h > 2560);
+    const colors = try pack_colors(gpa, img);
+    defer gpa.free(colors.texels);
+    try std.testing.expectEqual(@as(u32, 3328 / 8), colors.w_texels);
+    try std.testing.expect(colors.h > 2560);
     // tile (0,0) is solid ink, tile (1,0) is lime grass at its first pixel
-    try std.testing.expectEqual(@as(u32, 0x11111111), s.texels[0]);
-    try std.testing.expectEqual(@as(u4, 8), @as(u4, @truncate(s.texels[2])));
+    try std.testing.expectEqual(@as(u32, 0x11111111), colors.texels[0]);
+    try std.testing.expectEqual(@as(u4, 8), @as(u4, @truncate(colors.texels[2])));
 }
 
 test "material: opaque tiles are flat ground, silhouettes bevel" {
@@ -199,22 +202,22 @@ test "material: opaque tiles are flat ground, silhouettes bevel" {
     var none: [w * art.Grid.tile_px * 4]u8 = @splat(0);
     const sheet: png.Rgba = .{ .w = w, .h = art.Grid.tile_px, .px = &px };
     const flat: png.Rgba = .{ .w = w, .h = art.Grid.tile_px, .px = &none };
-    const m = try pack_material(gpa, sheet, flat, flat);
-    defer gpa.free(m.texels);
+    const material = try pack_material(gpa, sheet, flat, flat);
+    defer gpa.free(material.texels);
     const at = struct {
         fn f(tx: []const u32, x: usize, y: usize) u8 {
             return @truncate(tx[y * (w / 2) + x / 2] >> @intCast(x % 2 * 16));
         }
     }.f;
-    try t.expectEqual(@as(u8, 0), at(m.texels, 5, 5));
+    try t.expectEqual(@as(u8, 0), at(material.texels, 5, 5));
     // square edge: height 1, steep, facing left
-    const left_edge = at(m.texels, art.Grid.tile_px + 4, 8);
+    const left_edge = at(material.texels, art.Grid.tile_px + 4, 8);
     try t.expectEqual(1, layout.get(layout.Material, "height", left_edge));
     try t.expectEqual(normals.index(-1, 0, true), layout.get(layout.Material, "normal", left_edge));
     // square middle: height 3 plateau, flat
-    try t.expectEqual(normal_height(0, 3), at(m.texels, art.Grid.tile_px + 8, 8));
+    try t.expectEqual(normal_height(0, 3), at(material.texels, art.Grid.tile_px + 8, 8));
     // clear pixels stay 0
-    try t.expectEqual(@as(u8, 0), at(m.texels, art.Grid.tile_px + 1, 1));
+    try t.expectEqual(@as(u8, 0), at(material.texels, art.Grid.tile_px + 1, 1));
 
     // a painted pixel overrides: normal pointing right, full height
     var paint: [w * art.Grid.tile_px * 4]u8 = @splat(0);
@@ -262,10 +265,10 @@ test "the pack's rows under the painted maps get the computed bevel and no eleva
     var paint_px: [art.Grid.tile_px * art.Grid.tile_px * 4]u8 = @splat(255);
     const sheet: png.Rgba = .{ .w = art.Grid.tile_px, .h = 2 * art.Grid.tile_px, .px = &sheet_px };
     const paint: png.Rgba = .{ .w = art.Grid.tile_px, .h = art.Grid.tile_px, .px = &paint_px };
-    const m = try pack_material(gpa, sheet, paint, paint);
-    defer gpa.free(m.texels);
+    const material = try pack_material(gpa, sheet, paint, paint);
+    defer gpa.free(material.texels);
     const at = art.Grid.tile_px + 8;
-    const word = m.texels[at * (art.Grid.tile_px / 2) + 4] & 0xffff;
+    const word = material.texels[at * (art.Grid.tile_px / 2) + 4] & 0xffff;
     try t.expectEqual(0, layout.get(layout.Material, "elevation", word));
     try t.expectEqual(1, layout.get(layout.Material, "height", word));
 }

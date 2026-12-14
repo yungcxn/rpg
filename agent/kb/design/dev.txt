@@ -275,7 +275,7 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   forms are written inline. No math/ folder: vecmath.zig and Rng.zig (the xorshift state plus
   the hash rolls, roll.zig merged in) at the engine top. The zig cache goes whole after a commit
   once it passes 10 GB (the user 2026-12-11: no other check; .githooks/post-commit).
-- readability (q and a 2026-12-14, style-ask; audit counts in open.json readability): enum
+- readability (q and a 2026-12-14, style-ask; audit counts in open.json advanced-refactor): enum
   literals spell their type where the reader cannot see it (a call's bare .side, .light: write
   branches.Stick.side; a switch prong, a compare with a typed value, a typed field or decl keep
   the literal); blank lines between steps where they make sense, no fixed line count, no lint;

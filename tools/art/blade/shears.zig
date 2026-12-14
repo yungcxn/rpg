@@ -117,8 +117,8 @@ fn smear_snip(t: f32, d: f32, _: f32, _: i32, _: i32) palette.Color {
 // 2: the sliver, fleece shed off its tail
 fn smear_fleece(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
     if (t < 0.55 and d > -3.5 and d < 1) {
-        const h = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
-        if (h % 5 == 0) return if (h % 2 == 0) .snow else .sand;
+        const noise = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
+        if (noise % 5 == 0) return if (noise % 2 == 0) .snow else .sand;
     }
     const thick = 0.6 + 2.0 * t;
     if (d < -0.3 or d > thick or t < 0.3) return .clear;
@@ -128,8 +128,8 @@ fn smear_fleece(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
 // 3: a jaw, a bright crescent closing to a snap at its head, more fleece shed off its tail
 fn smear_jaw(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     if (t < 0.6 and d > -4 and d < 0.5) {
-        const h = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
-        if (h % 4 == 0) return if (h % 2 == 0) .snow else .sand;
+        const noise = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
+        if (noise % 4 == 0) return if (noise % 2 == 0) .snow else .sand;
     }
     var thick = 0.7 + 2.8 * std.math.pow(f32, t, 1.4);
     if (len < 2.5) thick += 2.0;
@@ -140,78 +140,78 @@ fn smear_jaw(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
 }
 
 // Shears 1: a snip, two edges closing on the contact
-fn snip(p: Pen, k: u2) void {
+fn snip(pen: Pen, k: u2) void {
     switch (k) {
         0 => {
-            p.seg(.{ -5, -4 }, .{ 0, 0 }, .snow);
-            p.seg(.{ -5, 4 }, .{ 0, 0 }, .snow);
+            pen.seg(.{ -5, -4 }, .{ 0, 0 }, .snow);
+            pen.seg(.{ -5, 4 }, .{ 0, 0 }, .snow);
         },
         1 => {
-            p.seg(.{ -6, -1 }, .{ 2, 0 }, .snow);
-            p.seg(.{ -6, 1 }, .{ 2, 0 }, .sky);
-            p.box(4, -3, 1, 2, .sky);
+            pen.seg(.{ -6, -1 }, .{ 2, 0 }, .snow);
+            pen.seg(.{ -6, 1 }, .{ 2, 0 }, .sky);
+            pen.box(4, -3, 1, 2, .sky);
         },
         else => {
-            p.box(6, -4, 1, 2, .blue);
-            p.box(3, 3, 1, 2, .blue);
+            pen.box(6, -4, 1, 2, .blue);
+            pen.box(3, 3, 1, 2, .blue);
         },
     }
 }
 
 // Shears 2: an x cut, fleece tufts flying
-fn cross(p: Pen, k: u2) void {
+fn cross(pen: Pen, k: u2) void {
     switch (k) {
         0 => {
-            p.seg(.{ -4, -4 }, .{ 4, 4 }, .snow);
-            p.seg(.{ -4, 4 }, .{ 4, -4 }, .snow);
-            p.seg(.{ -3, -4 }, .{ 4, 3 }, .sky);
+            pen.seg(.{ -4, -4 }, .{ 4, 4 }, .snow);
+            pen.seg(.{ -4, 4 }, .{ 4, -4 }, .snow);
+            pen.seg(.{ -3, -4 }, .{ 4, 3 }, .sky);
         },
         1 => {
-            p.seg(.{ -5, -5 }, .{ 5, 5 }, .sky);
-            p.seg(.{ -5, 5 }, .{ 5, -5 }, .sky);
-            p.puff(5, -7, .snow, .sand);
-            p.puff(-7, -4, .snow, .sand);
-            p.puff(6, 4, .snow, .sand);
+            pen.seg(.{ -5, -5 }, .{ 5, 5 }, .sky);
+            pen.seg(.{ -5, 5 }, .{ 5, -5 }, .sky);
+            pen.puff(5, -7, .snow, .sand);
+            pen.puff(-7, -4, .snow, .sand);
+            pen.puff(6, 4, .snow, .sand);
         },
         else => {
-            p.puff(7, -6, .snow, .sand);
-            p.puff(-9, -1, .snow, .sand);
-            p.puff(8, 7, .sand, .sand);
+            pen.puff(7, -6, .snow, .sand);
+            pen.puff(-9, -1, .snow, .sand);
+            pen.puff(8, 7, .sand, .sand);
         },
     }
 }
 
 // Shears 3: cut twice, one deep slash and a second beside it, fleece thrown off
-fn deep(p: Pen, k: u2) void {
+fn deep(pen: Pen, k: u2) void {
     switch (k) {
         0 => {
-            p.seg(.{ -5, -5 }, .{ 4, 4 }, .snow);
-            p.seg(.{ -4, -5 }, .{ 5, 4 }, .snow);
-            p.ray(6, 9, -45, .sky);
+            pen.seg(.{ -5, -5 }, .{ 4, 4 }, .snow);
+            pen.seg(.{ -4, -5 }, .{ 5, 4 }, .snow);
+            pen.ray(6, 9, -45, .sky);
         },
         1 => {
-            p.seg(.{ -5, -5 }, .{ 4, 4 }, .sky);
-            p.seg(.{ -2, -7 }, .{ 7, 2 }, .snow);
-            p.seg(.{ -1, -7 }, .{ 8, 2 }, .snow);
-            const beside: Pen = .{ .grid = p.grid, .c = .{ p.c[0] + 2, p.c[1] - 2 } };
+            pen.seg(.{ -5, -5 }, .{ 4, 4 }, .sky);
+            pen.seg(.{ -2, -7 }, .{ 7, 2 }, .snow);
+            pen.seg(.{ -1, -7 }, .{ 8, 2 }, .snow);
+            const beside: Pen = .{ .grid = pen.grid, .c = .{ pen.c[0] + 2, pen.c[1] - 2 } };
             beside.ray(7, 10, 45, .snow);
             beside.ray(7, 10, -100, .sky);
-            p.puff(8, -8, .snow, .sand);
-            p.puff(-8, -3, .snow, .sand);
+            pen.puff(8, -8, .snow, .sand);
+            pen.puff(-8, -3, .snow, .sand);
         },
         else => {
-            p.seg(.{ -2, -7 }, .{ 7, 2 }, .blue);
-            p.puff(10, -7, .snow, .sand);
-            p.puff(-10, -1, .sand, .sand);
+            pen.seg(.{ -2, -7 }, .{ 7, 2 }, .blue);
+            pen.puff(10, -7, .snow, .sand);
+            pen.puff(-10, -1, .sand, .sand);
         },
     }
 }
 
 /// frame k of the hit of a look of `level`
-pub fn hit(p: Pen, level: blade_room.Look, k: u2) void {
+pub fn hit(pen: Pen, level: blade_room.Look, k: u2) void {
     switch (level) {
-        0 => snip(p, k),
-        1 => cross(p, k),
-        else => deep(p, k),
+        0 => snip(pen, k),
+        1 => cross(pen, k),
+        else => deep(pen, k),
     }
 }

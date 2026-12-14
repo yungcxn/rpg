@@ -117,7 +117,7 @@ fn smear_grime(comptime level: blade_room.Look) paint.SmearFn {
 
 // Dreck: dirty blood splatter, a short cut, the blood thrown off it dark and grimed (rust,
 // then rot green by level), the drops falling
-fn splatter(p: Pen, k: u2, level: blade_room.Look) void {
+fn splatter(pen: Pen, k: u2, level: blade_room.Look) void {
     const grime: palette.Color = switch (level) {
         0 => .wine,
         1 => .rust,
@@ -125,28 +125,28 @@ fn splatter(p: Pen, k: u2, level: blade_room.Look) void {
     };
     switch (k) {
         0 => {
-            p.seg(.{ -3, 2 }, .{ 3, -2 }, .snow);
-            p.seg(.{ -2, 3 }, .{ 4, -1 }, .red);
+            pen.seg(.{ -3, 2 }, .{ 3, -2 }, .snow);
+            pen.seg(.{ -2, 3 }, .{ 4, -1 }, .red);
             for ([_][2]i32{ .{ 5, -3 }, .{ 7, -1 }, .{ 6, 2 }, .{ 9, -4 }, .{ 4, -5 } }) |d|
-                p.set(d[0], d[1], .red);
-            p.box(7, -2, 2, 2, grime);
-            p.set(10, 0, .wine);
+                pen.set(d[0], d[1], .red);
+            pen.box(7, -2, 2, 2, grime);
+            pen.set(10, 0, .wine);
         },
         1 => {
             for ([_][2]i32{ .{ 7, -2 }, .{ 9, 0 }, .{ 8, 3 }, .{ 11, -3 }, .{ 6, -5 } }) |d|
-                p.set(d[0], d[1], .red);
-            p.box(9, -1, 2, 2, grime);
-            p.set(12, 1, .wine);
-            p.set(-1, 1, .wine);
+                pen.set(d[0], d[1], .red);
+            pen.box(9, -1, 2, 2, grime);
+            pen.set(12, 1, .wine);
+            pen.set(-1, 1, .wine);
         },
         else => {
-            for ([_][2]i32{ .{ 8, 2 }, .{ 10, 4 }, .{ 12, 1 } }) |d| p.set(d[0], d[1], .wine);
-            p.set(10, 2, grime);
+            for ([_][2]i32{ .{ 8, 2 }, .{ 10, 4 }, .{ 12, 1 } }) |d| pen.set(d[0], d[1], .wine);
+            pen.set(10, 2, grime);
         },
     }
 }
 
 /// frame k of the hit of a look of `level`
-pub fn hit(p: Pen, level: blade_room.Look, k: u2) void {
-    splatter(p, k, level);
+pub fn hit(pen: Pen, level: blade_room.Look, k: u2) void {
+    splatter(pen, k, level);
 }

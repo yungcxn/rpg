@@ -18,12 +18,12 @@ const Side = enum { baked, live };
 pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
     const mixer = try gpa.create(engine.Mixer);
     defer gpa.destroy(mixer);
-    for ([_]sim.ambience.RelicSound{ .ping, .creak }) |s| for (spots) |spot| {
+    for ([_]sim.ambience.RelicSound{ .ping, .creak }) |relic| for (spots) |spot| {
         const where = by_relic(spot.tiles);
         var ticks: [takes]u32 = undefined;
         var from: u32 = 0;
         for (&ticks) |*tick| {
-            tick.* = next_event(s, where, from);
+            tick.* = next_event(relic, where, from);
             from = tick.* + 1;
         }
         for ([_]Side{ .baked, .live }) |side| {
@@ -31,7 +31,7 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
             defer samples.deinit();
             var meter: engine.Meter = .init(engine.synth.rate, engine.Mixer.channels);
             var loud: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels);
-            for (ticks) |tick| try play(mixer, s, side, where, tick, .{
+            for (ticks) |tick| try play(mixer, relic, side, where, tick, .{
                 .pcm = &samples.writer,
                 .meter = &meter,
                 .loud = &loud,
@@ -39,7 +39,7 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
             const all = wav.finish(&samples);
             var name_buf: [64]u8 = undefined;
             const name = try std.fmt.bufPrint(&name_buf, "relic_{t}_{s}_{t}.wav", .{
-                s, spot.name, side,
+                relic, spot.name, side,
             });
             try out.writeFile(io, .{ .sub_path = name, .data = all });
             const at = lines.end;
@@ -62,21 +62,21 @@ fn by_relic(tiles: u8) sim.ambience.Where {
     return .{ .tick = 0, .hour = 12, .near = near, .at = .{ 0, 0 } };
 }
 
-fn live_call(s: sim.ambience.RelicSound) *const engine.call.Call {
-    return switch (s) {
+fn live_call(relic: sim.ambience.RelicSound) *const engine.call.Call {
+    return switch (relic) {
         .ping => &sim.calls.relic_ping,
         .creak => &sim.calls.relic_creak,
     };
 }
 
 // the first tick from `from` on that the game plays `s` at `where`
-fn next_event(s: sim.ambience.RelicSound, where: sim.ambience.Where, from: u32) u32 {
-    var w = where;
+fn next_event(relic: sim.ambience.RelicSound, where: sim.ambience.Where, from: u32) u32 {
+    var place = where;
     var tick = from;
-    const wanted = sim.call_ids.id(live_call(s));
+    const wanted = sim.call_ids.id(live_call(relic));
     while (true) : (tick += 1) {
-        w.tick = tick;
-        for (sim.ambience.sounds(w).calls.slice()) |c| if (c.call == wanted) return tick;
+        place.tick = tick;
+        for (sim.ambience.sounds(place).calls.slice()) |call| if (call.call == wanted) return tick;
     }
 }
 
@@ -96,13 +96,13 @@ fn play(
     tick: u32,
     out: Out,
 ) !void {
-    var w = where;
-    w.tick = tick;
-    const heard = sim.ambience.sounds(w);
+    var place = where;
+    place.tick = tick;
+    const heard = sim.ambience.sounds(place);
     const wanted = sim.call_ids.id(live_call(s));
     var event: engine.call.Event = undefined;
-    for (heard.calls.slice()) |c| if (c.call == wanted) {
-        event = c;
+    for (heard.calls.slice()) |call| if (call.call == wanted) {
+        event = call;
     };
     mixer.* = .init(sim.audio_tables.no_beds);
     mixer.set_room(heard.room);
@@ -124,10 +124,10 @@ fn play(
     var pcm: [engine.Mixer.tick_frames_most * engine.Mixer.channels]i16 = undefined;
     for (0..take_seconds.get(s) * engine.layout.ticks_per_second) |i| {
         const frames = engine.Mixer.tick_frames(i + 1);
-        const o = pcm[0 .. frames * engine.Mixer.channels];
-        mixer.mix(o);
-        out.meter.add(o);
-        out.loud.add(o);
-        try out.pcm.writeAll(std.mem.sliceAsBytes(o));
+        const block = pcm[0 .. frames * engine.Mixer.channels];
+        mixer.mix(block);
+        out.meter.add(block);
+        out.loud.add(block);
+        try out.pcm.writeAll(std.mem.sliceAsBytes(block));
     }
 }

@@ -10,10 +10,10 @@ pub fn decode(gpa: std.mem.Allocator, bytes: []const u8) !png.Rgba {
     var at: usize = 13;
     var global: []const u8 = &.{};
     if (flags & 0x80 != 0) {
-        const n = (@as(usize, 2) << @intCast(flags & 7)) * 3;
-        if (at + n > bytes.len) return error.Truncated;
-        global = bytes[at..][0..n];
-        at += n;
+        const table_size = (@as(usize, 2) << @intCast(flags & 7)) * 3;
+        if (at + table_size > bytes.len) return error.Truncated;
+        global = bytes[at..][0..table_size];
+        at += table_size;
     }
     var transparent: ?u8 = null;
     while (at < bytes.len) {
@@ -39,10 +39,10 @@ fn skip_blocks(bytes: []const u8, start: usize) !usize {
     var at = start;
     while (true) {
         if (at >= bytes.len) return error.Truncated;
-        const n = bytes[at];
+        const block_len = bytes[at];
         at += 1;
-        if (n == 0) return at;
-        at += n;
+        if (block_len == 0) return at;
+        at += block_len;
     }
 }
 
@@ -144,27 +144,27 @@ fn lzw(gpa: std.mem.Allocator, data: []const u8, min_code: u4, want: usize) ![]u
             continue;
         }
         if (code == end) return out;
-        if (prev) |p| {
+        if (prev) |previous| {
             if (code > next or (code == next and next >= 4096)) return error.BadCode;
-            var c = if (code < next) code else p;
-            while (length[c] > 1) c = prefix[c];
+            var entry = if (code < next) code else previous;
+            while (length[entry] > 1) entry = prefix[entry];
             if (next < 4096) {
-                prefix[next] = p;
-                suffix[next] = suffix[c];
-                length[next] = length[p] + 1;
+                prefix[next] = previous;
+                suffix[next] = suffix[entry];
+                length[next] = length[previous] + 1;
                 next += 1;
                 if (next == (@as(u16, 1) << bits) and bits < 12) bits += 1;
             }
         } else if (code >= clear) return error.BadCode;
-        var c = code;
-        const n = length[c];
-        var k: usize = n;
+        var entry = code;
+        const entry_len = length[entry];
+        var k: usize = entry_len;
         while (k > 0) {
             k -= 1;
-            if (pos + k < want) out[pos + k] = suffix[c];
-            c = prefix[c];
+            if (pos + k < want) out[pos + k] = suffix[entry];
+            entry = prefix[entry];
         }
-        pos += n;
+        pos += entry_len;
         prev = code;
     }
     return out;

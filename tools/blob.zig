@@ -11,39 +11,39 @@ pub const stamp_bytes = 8;
 pub fn stamp(comptime T: type) u64 {
     return comptime blk: {
         @setEvalBranchQuota(100_000);
-        var h = std.hash.Fnv1a_64.init();
-        describe(&h, T);
-        break :blk h.final();
+        var hasher = std.hash.Fnv1a_64.init();
+        describe(&hasher, T);
+        break :blk hasher.final();
     };
 }
 
-fn describe(comptime h: *std.hash.Fnv1a_64, comptime T: type) void {
+fn describe(comptime hasher: *std.hash.Fnv1a_64, comptime T: type) void {
     switch (@typeInfo(T)) {
-        .int, .float, .bool => h.update(@typeName(T)),
-        .array => |a| {
-            h.update(std.fmt.comptimePrint("[{d}]", .{a.len}));
-            describe(h, a.child);
+        .int, .float, .bool => hasher.update(@typeName(T)),
+        .array => |info| {
+            hasher.update(std.fmt.comptimePrint("[{d}]", .{info.len}));
+            describe(hasher, info.child);
         },
-        .pointer => |p| {
-            if (p.size != .slice) @compileError("blob: only slices, not " ++ @typeName(T));
-            h.update("[]");
-            describe(h, p.child);
+        .pointer => |info| {
+            if (info.size != .slice) @compileError("blob: only slices, not " ++ @typeName(T));
+            hasher.update("[]");
+            describe(hasher, info.child);
         },
-        .@"enum" => |e| {
-            h.update("enum");
-            describe(h, e.tag_type);
-            for (e.field_names, e.field_values) |n, v| {
-                h.update(std.fmt.comptimePrint("{s}={d};", .{ n, v }));
+        .@"enum" => |info| {
+            hasher.update("enum");
+            describe(hasher, info.tag_type);
+            for (info.field_names, info.field_values) |field_name, field_value| {
+                hasher.update(std.fmt.comptimePrint("{s}={d};", .{ field_name, field_value }));
             }
         },
-        .@"struct" => |s| {
-            h.update(if (s.layout == .@"packed") "packed{" else "struct{");
-            for (s.field_names, s.field_types) |n, t| {
-                h.update(n);
-                h.update(":");
-                describe(h, t);
+        .@"struct" => |info| {
+            hasher.update(if (info.layout == .@"packed") "packed{" else "struct{");
+            for (info.field_names, info.field_types) |field_name, field_type| {
+                hasher.update(field_name);
+                hasher.update(":");
+                describe(hasher, field_type);
             }
-            h.update("}");
+            hasher.update("}");
         },
         else => @compileError("blob: no layout for " ++ @typeName(T)),
     }
@@ -55,7 +55,7 @@ fn Bits(comptime T: type) type {
 
 fn Scalar(comptime T: type) type {
     return switch (@typeInfo(T)) {
-        .@"enum" => |e| @Int(.unsigned, @sizeOf(e.tag_type) * 8),
+        .@"enum" => |info| @Int(.unsigned, @sizeOf(info.tag_type) * 8),
         .bool => u8,
         else => Bits(T),
     };
@@ -64,7 +64,7 @@ fn Scalar(comptime T: type) type {
 fn scalar(comptime T: type) bool {
     return switch (@typeInfo(T)) {
         .int, .float, .bool, .@"enum" => true,
-        .@"struct" => |s| s.layout == .@"packed",
+        .@"struct" => |info| info.layout == .@"packed",
         else => false,
     };
 }
@@ -75,8 +75,8 @@ fn plain(comptime T: type) bool {
     if (@import("builtin").cpu.arch.endian() != .little) return false;
     return switch (@typeInfo(T)) {
         .int => @sizeOf(T) * 8 == @bitSizeOf(T),
-        .@"enum" => |e| plain(e.tag_type),
-        .array => |a| plain(a.child),
+        .@"enum" => |info| plain(info.tag_type),
+        .array => |info| plain(info.child),
         else => false,
     };
 }
@@ -94,12 +94,14 @@ pub fn write(gpa: std.mem.Allocator, out: *std.ArrayList(u8), value: anytype) !v
         return out.appendSlice(gpa, &buf);
     }
     switch (@typeInfo(T)) {
-        .array => for (value) |v| try write(gpa, out, v),
+        .array => for (value) |item| try write(gpa, out, item),
         .pointer => {
             try write(gpa, out, @as(u32, @intCast(value.len)));
-            for (value) |v| try write(gpa, out, v);
+            for (value) |item| try write(gpa, out, item);
         },
-        .@"struct" => |s| inline for (s.field_names) |n| try write(gpa, out, @field(value, n)),
+        .@"struct" => |info| inline for (info.field_names) |field| {
+            try write(gpa, out, @field(value, field));
+        },
         else => comptime unreachable,
     }
 }
@@ -122,58 +124,58 @@ pub fn bake(gpa: std.mem.Allocator, io: std.Io, path: []const u8, value: anytype
 pub fn read(comptime T: type, bytes: []const u8, gpa: ?std.mem.Allocator) !T {
     if (std.mem.readInt(u64, bytes[0..stamp_bytes], .little) != stamp(T)) return error.Stamp;
     var at: usize = stamp_bytes;
-    const v = try value_of(T, bytes, &at, gpa);
+    const value = try value_of(T, bytes, &at, gpa);
     if (at != bytes.len) return error.Trailing;
-    return v;
+    return value;
 }
 
 fn value_of(comptime T: type, bytes: []const u8, at: *usize, gpa: ?std.mem.Allocator) !T {
     if (comptime scalar(T)) {
-        const n = @sizeOf(Scalar(T));
-        const raw = std.mem.readInt(Scalar(T), bytes[at.*..][0..n], .little);
-        at.* += n;
+        const size = @sizeOf(Scalar(T));
+        const raw = std.mem.readInt(Scalar(T), bytes[at.*..][0..size], .little);
+        at.* += size;
         return switch (@typeInfo(T)) {
-            .@"enum" => |e| @fromBackingInt(@intCast(@as(e.tag_type, @intCast(raw)))),
+            .@"enum" => |info| @fromBackingInt(@intCast(@as(info.tag_type, @intCast(raw)))),
             .bool => raw != 0,
             else => @bitCast(raw),
         };
     }
     switch (@typeInfo(T)) {
-        .array => |a| {
-            var v: T = undefined;
+        .array => |info| {
+            var value: T = undefined;
             if (comptime plain(T)) {
-                v = @bitCast(bytes[at.*..][0..@sizeOf(T)].*);
+                value = @bitCast(bytes[at.*..][0..@sizeOf(T)].*);
                 at.* += @sizeOf(T);
-            } else if (a.child == bool) {
-                const raw: [a.len]u8 = bytes[at.*..][0..a.len].*;
-                for (&v, raw) |*e, r| e.* = r != 0;
-                at.* += a.len;
-            } else for (&v) |*e| {
-                e.* = try value_of(a.child, bytes, at, gpa);
+            } else if (info.child == bool) {
+                const raw: [info.len]u8 = bytes[at.*..][0..info.len].*;
+                for (&value, raw) |*item, byte| item.* = byte != 0;
+                at.* += info.len;
+            } else for (&value) |*item| {
+                item.* = try value_of(info.child, bytes, at, gpa);
             }
-            return v;
+            return value;
         },
-        .pointer => |p| {
+        .pointer => |info| {
             const len = try value_of(u32, bytes, at, gpa);
             if (!@inComptime()) {
-                const v = try gpa.?.alloc(p.child, len);
-                for (v) |*e| e.* = try value_of(p.child, bytes, at, gpa);
-                return v;
+                const value = try gpa.?.alloc(info.child, len);
+                for (value) |*item| item.* = try value_of(info.child, bytes, at, gpa);
+                return value;
             }
-            var v: [len]p.child = undefined;
-            if (comptime plain(p.child)) {
-                v = @bitCast(bytes[at.*..][0..@sizeOf([len]p.child)].*);
-                at.* += @sizeOf([len]p.child);
-            } else for (&v) |*e| e.* = try value_of(p.child, bytes, at, gpa);
-            const final = v;
+            var value: [len]info.child = undefined;
+            if (comptime plain(info.child)) {
+                value = @bitCast(bytes[at.*..][0..@sizeOf([len]info.child)].*);
+                at.* += @sizeOf([len]info.child);
+            } else for (&value) |*item| item.* = try value_of(info.child, bytes, at, gpa);
+            const final = value;
             return &final;
         },
-        .@"struct" => |s| {
-            var v: T = undefined;
-            inline for (s.field_names, s.field_types) |n, t| {
-                @field(v, n) = try value_of(t, bytes, at, gpa);
+        .@"struct" => |info| {
+            var value: T = undefined;
+            inline for (info.field_names, info.field_types) |field_name, field_type| {
+                @field(value, field_name) = try value_of(field_type, bytes, at, gpa);
             }
-            return v;
+            return value;
         },
         else => comptime unreachable,
     }

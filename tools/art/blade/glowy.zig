@@ -150,52 +150,52 @@ fn smear_fire(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
 }
 
 // Glowy 1 and 2: a burst of light, a ring of dots spreading like a signal; level 1 cool, 2 warm
-fn lamp(p: Pen, k: u2, colors: [2]palette.Color) void {
+fn lamp(pen: Pen, k: u2, colors: [2]palette.Color) void {
     switch (k) {
         0 => {
-            p.box(-1, -1, 3, 3, .snow);
+            pen.box(-1, -1, 3, 3, .snow);
             for (0..8) |q| {
                 const at = Pen.polar(5, @as(f32, @floatFromInt(q)) * 45);
-                p.box(at[0], at[1], 2, 2, colors[0]);
+                pen.box(at[0], at[1], 2, 2, colors[0]);
             }
         },
         1 => {
-            p.set(0, 0, colors[0]);
+            pen.set(0, 0, colors[0]);
             for (0..8) |q| {
                 const at = Pen.polar(8, @as(f32, @floatFromInt(q)) * 45 + 22);
-                p.box(at[0], at[1], 2, 1, colors[1]);
+                pen.box(at[0], at[1], 2, 1, colors[1]);
             }
         },
         else => for (0..8) |q| {
             const at = Pen.polar(11, @as(f32, @floatFromInt(q)) * 45);
-            if (q % 2 == 0) p.set(at[0], at[1], colors[1]);
+            if (q % 2 == 0) pen.set(at[0], at[1], colors[1]);
         },
     }
 }
 
 // Glowy 3: the swift's long thin cross cut in fire, its heart white hot
-fn fire(p: Pen, k: u2) void {
+fn fire(pen: Pen, k: u2) void {
     switch (k) {
         0 => {
-            p.seg(.{ -8, -6 }, .{ 8, 6 }, .sand);
-            p.seg(.{ -8, 6 }, .{ 8, -6 }, .orange);
-            p.seg(.{ -7, -6 }, .{ 9, 6 }, .red);
-            p.box(-1, -1, 3, 3, .snow);
+            pen.seg(.{ -8, -6 }, .{ 8, 6 }, .sand);
+            pen.seg(.{ -8, 6 }, .{ 8, -6 }, .orange);
+            pen.seg(.{ -7, -6 }, .{ 9, 6 }, .red);
+            pen.box(-1, -1, 3, 3, .snow);
         },
         1 => {
-            p.seg(.{ -5, -4 }, .{ 5, 4 }, .orange);
-            p.seg(.{ -5, 4 }, .{ 5, -4 }, .red);
-            p.set(0, 0, .sand);
+            pen.seg(.{ -5, -4 }, .{ 5, 4 }, .orange);
+            pen.seg(.{ -5, 4 }, .{ 5, -4 }, .red);
+            pen.set(0, 0, .sand);
         },
-        else => p.set(0, 0, .red),
+        else => pen.set(0, 0, .red),
     }
 }
 
 /// frame k of the hit of a look of `level`
-pub fn hit(p: Pen, level: blade_room.Look, k: u2) void {
+pub fn hit(pen: Pen, level: blade_room.Look, k: u2) void {
     switch (level) {
-        0 => lamp(p, k, .{ .sky, .blue }),
-        1 => lamp(p, k, .{ .sand, .orange }),
-        else => fire(p, k),
+        0 => lamp(pen, k, .{ .sky, .blue }),
+        1 => lamp(pen, k, .{ .sand, .orange }),
+        else => fire(pen, k),
     }
 }

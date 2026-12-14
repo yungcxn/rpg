@@ -41,8 +41,8 @@ fn parse_style(name: []const u8) !Style {
     return .{ .beam = std.meta.stringToEnum(saber.Style, name) orelse return error.Usage };
 }
 
-fn next_float(it: anytype) !f64 {
-    return cli.float(f64, it.next() orelse return error.Usage);
+fn next_float(words: anytype) !f64 {
+    return cli.float(f64, words.next() orelse return error.Usage);
 }
 
 pub fn parse(gpa: std.mem.Allocator, text: []const u8) !Spec {
@@ -54,31 +54,31 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8) !Spec {
     while (lines.next()) |raw| {
         const line = std.mem.trim(u8, raw, " \r\t");
         if (line.len == 0 or line[0] == '#') continue;
-        var it = std.mem.tokenizeScalar(u8, line, ' ');
-        const op = it.next().?;
-        if (std.mem.eql(u8, op, "size")) {
-            w = try cli.number(usize, it.next() orelse return error.Usage);
-            h = try cli.number(usize, it.next() orelse return error.Usage);
+        var words = std.mem.tokenizeScalar(u8, line, ' ');
+        const word = words.next().?;
+        if (std.mem.eql(u8, word, "size")) {
+            w = try cli.number(usize, words.next() orelse return error.Usage);
+            h = try cli.number(usize, words.next() orelse return error.Usage);
             continue;
         }
-        if (!std.mem.eql(u8, op, "frame") or w == 0) return error.Usage;
+        if (!std.mem.eql(u8, word, "frame") or w == 0) return error.Usage;
         var marks: std.ArrayList(Mark) = .empty;
         var parts: Parts = .{};
-        while (it.next()) |key| {
+        while (words.next()) |key| {
             if (std.mem.eql(u8, key, "hand")) {
-                parts.hand = .{ try next_float(&it), try next_float(&it) };
+                parts.hand = .{ try next_float(&words), try next_float(&words) };
             } else if (std.mem.eql(u8, key, "rake")) {
                 var params: [8]f64 = undefined;
-                for (&params) |*value| value.* = try next_float(&it);
-                const names = it.next() orelse return error.Usage;
+                for (&params) |*value| value.* = try next_float(&words);
+                const names = words.next() orelse return error.Usage;
                 const colors = try gpa.alloc(palette.Color, names.len);
                 for (names, colors) |glyph, *color| {
                     const index = Grid.glyph_index(glyph) orelse return error.Usage;
                     if (index == Grid.hole) return error.Usage;
                     color.* = @fromBackingInt(@intCast(index));
                 }
-                const erode = std.fmt.parseFloat(f64, it.peek() orelse "") catch null;
-                if (erode != null) _ = it.next();
+                const erode = std.fmt.parseFloat(f64, words.peek() orelse "") catch null;
+                if (erode != null) _ = words.next();
                 try marks.append(gpa, .{ .rake = .{
                     .erode = erode orelse 0,
                     .cx = params[0],
@@ -92,26 +92,27 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8) !Spec {
                     .bands = colors,
                 } });
             } else if (std.mem.eql(u8, key, "glint")) {
-                try marks.append(gpa, .{ .glint = .{ try next_float(&it), try next_float(&it) } });
+                const glint = .{ try next_float(&words), try next_float(&words) };
+                try marks.append(gpa, .{ .glint = glint });
             } else if (std.mem.eql(u8, key, "ang")) {
-                parts.deg = try next_float(&it);
+                parts.deg = try next_float(&words);
             } else if (std.mem.eql(u8, key, "style")) {
-                parts.style = try parse_style(it.next() orelse return error.Usage);
+                parts.style = try parse_style(words.next() orelse return error.Usage);
             } else if (std.mem.eql(u8, key, "len")) {
-                parts.len = try cli.number(usize, it.next() orelse return error.Usage);
+                parts.len = try cli.number(usize, words.next() orelse return error.Usage);
             } else if (std.mem.eql(u8, key, "from")) {
-                parts.from = @floatCast(try next_float(&it));
+                parts.from = @floatCast(try next_float(&words));
             } else if (std.mem.eql(u8, key, "edge")) {
-                parts.edge = @floatCast(try next_float(&it));
+                parts.edge = @floatCast(try next_float(&words));
             } else if (std.mem.eql(u8, key, "fist")) {
                 const k: usize = @intFromBool(parts.fists[0] != null);
                 if (parts.fists[k] != null) return error.Usage;
-                parts.fists[k] = .{ try next_float(&it), try next_float(&it) };
+                parts.fists[k] = .{ try next_float(&words), try next_float(&words) };
             } else if (std.mem.eql(u8, key, "streak")) {
                 parts.streak = true;
             } else if (std.mem.eql(u8, key, "smear")) {
                 var params: [6]f32 = undefined;
-                for (&params) |*value| value.* = @floatCast(try next_float(&it));
+                for (&params) |*value| value.* = @floatCast(try next_float(&words));
                 parts.smear = params;
                 if (edge == null) edge = if (params[4] < params[3]) -1 else 1;
             } else return error.Usage;
@@ -172,8 +173,8 @@ pub fn draw(
     const h = spec.h + room.up + room.down;
     const left: f64 = @floatFromInt(room.left);
     const up: f64 = @floatFromInt(room.up);
-    const n = spec.frames.len;
-    const strip = try Grid.init(gpa, w * n, h);
+    const frame_count = spec.frames.len;
+    const strip = try Grid.init(gpa, w * frame_count, h);
     const grid = try Grid.init(gpa, w, h);
     for (spec.frames, 0..) |frame, i| {
         @memset(grid.px, 0);
@@ -306,23 +307,23 @@ test "blade spec: frames side by side, the smear under the blade, bad lines reje
         \\frame hand 10 28 ang 0 streak
         \\frame rake 10 10 30 0 90 2.5 4 0 Wi
     ;
-    const g = try blades(arena, frames, .{}, 0);
-    try std.testing.expectEqual(@as(usize, 192), g.w);
+    const grid = try blades(arena, frames, .{}, 0);
+    try std.testing.expectEqual(@as(usize, 192), grid.w);
     var raked: usize = 0;
     for (0..48) |y| for (144..192) |x| {
-        raked += @intFromBool(g.at(x, y) == Grid.glyph_index('W').?);
+        raked += @intFromBool(grid.at(x, y) == Grid.glyph_index('W').?);
     };
     try std.testing.expect(raked > 10);
     const unstreaked = try std.mem.replaceOwned(u8, arena, frames, " streak", "");
     const plain = try blades(arena, unstreaked, .{}, 0);
     var banded: usize = 0;
     for (0..48) |y| for (96..144) |x| {
-        banded += @intFromBool(g.at(x, y) != plain.at(x, y));
+        banded += @intFromBool(grid.at(x, y) != plain.at(x, y));
     };
     try std.testing.expect(banded > 10);
     var rim: usize = 0;
     for (0..48) |y| for (48..96) |x| {
-        rim += @intFromBool(g.at(x, y) == Grid.glyph_index('W').? and g.at(x - 48, y) == 0);
+        rim += @intFromBool(grid.at(x, y) == Grid.glyph_index('W').? and grid.at(x - 48, y) == 0);
     };
     try std.testing.expect(rim > 10);
     try std.testing.expectError(error.Usage, blades(arena, "frame hand 1 2\n", .{}, 0));
@@ -361,19 +362,19 @@ test "blade spec: from hides the haft behind it, edge turns the hook over, fists
         \\frame hand 20 24 ang 0 style reach edge -1
         \\frame hand 20 24 ang 0 style reach fist 14 24
     ;
-    const g = try blades(arena, text, .{}, 0);
+    const grid = try blades(arena, text, .{}, 0);
     var left: [4]usize = @splat(48);
     var under: [4]usize = @splat(0);
     for (0..4) |f| for (0..48) |y| for (0..48) |x| {
-        if (g.px[y * g.w + f * 48 + x] == 0) continue;
+        if (grid.px[y * grid.w + f * 48 + x] == 0) continue;
         left[f] = @min(left[f], x);
         if (y > 27) under[f] += 1;
     };
     try std.testing.expect(left[0] < 10 and left[1] >= 20 and left[2] == left[0]);
     try std.testing.expect(under[0] > 0 and under[2] == 0);
     const skin = @backingInt(palette.Color.orange);
-    try std.testing.expectEqual(skin, g.px[24 * g.w + 3 * 48 + 13]);
-    try std.testing.expect(g.px[24 * g.w + 13] != skin);
+    try std.testing.expectEqual(skin, grid.px[24 * grid.w + 3 * 48 + 13]);
+    try std.testing.expect(grid.px[24 * grid.w + 13] != skin);
     try std.testing.expectError(error.Usage, blades(arena,
         \\size 48 48
         \\frame hand 20 24 ang 0 style reach fist 1 1 fist 2 2 fist 3 3

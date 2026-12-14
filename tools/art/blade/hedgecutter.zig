@@ -121,81 +121,81 @@ fn smear_saw(t: f32, d: f32, len: f32, _: i32, _: i32) palette.Color {
 }
 
 // Hedgecutter 1: a hooked tear and warm sparks, rust flakes falling after
-fn hook_hit(p: Pen, k: u2) void {
+fn hook_hit(pen: Pen, k: u2) void {
     switch (k) {
         0 => {
-            p.ring(5, -70, 190, .snow);
-            p.ring(4, -70, 190, .snow);
-            p.ring(3, -40, 160, .sand);
-            for ([_]f32{ -30, 35 }) |a| p.ray(7, 10, a, .orange);
-            p.ray(7, 9, 100, .orange);
+            pen.ring(5, -70, 190, .snow);
+            pen.ring(4, -70, 190, .snow);
+            pen.ring(3, -40, 160, .sand);
+            for ([_]f32{ -30, 35 }) |a| pen.ray(7, 10, a, .orange);
+            pen.ray(7, 9, 100, .orange);
         },
         1 => {
-            p.ring(6, -50, 150, .sand);
-            for ([_]f32{ -30, 35 }) |a| p.ray(10, 12, a, .orange);
-            p.box(-6, 6, 2, 1, .rust);
-            p.box(8, -2, 1, 2, .rust);
+            pen.ring(6, -50, 150, .sand);
+            for ([_]f32{ -30, 35 }) |a| pen.ray(10, 12, a, .orange);
+            pen.box(-6, 6, 2, 1, .rust);
+            pen.box(8, -2, 1, 2, .rust);
         },
         else => {
-            p.box(-7, 9, 2, 1, .rust);
-            p.box(9, 2, 1, 2, .rust);
-            p.set(13, 3, .orange);
+            pen.box(-7, 9, 2, 1, .rust);
+            pen.box(9, 2, 1, 2, .rust);
+            pen.set(13, 3, .orange);
         },
     }
 }
 
 // Hedgecutter 2: the wire's twang, a zigzag snapping straight
-fn slash(p: Pen, k: u2) void {
+fn slash(pen: Pen, k: u2) void {
     switch (k) {
         0 => {
-            p.zig(0, 9, 3, .snow);
-            p.zig(1, 9, 3, .sky);
-            p.ray(11, 13, 0, .sand);
-            p.ray(11, 13, 180, .sand);
+            pen.zig(0, 9, 3, .snow);
+            pen.zig(1, 9, 3, .sky);
+            pen.ray(11, 13, 0, .sand);
+            pen.ray(11, 13, 180, .sand);
         },
         1 => {
-            p.zig(0, 12, 1, .sky);
-            p.set(15, -1, .sand);
-            p.set(-15, 1, .sand);
+            pen.zig(0, 12, 1, .sky);
+            pen.set(15, -1, .sand);
+            pen.set(-15, 1, .sand);
         },
         else => {
-            p.set(17, -1, .sand);
-            p.set(-17, 2, .sky);
+            pen.set(17, -1, .sand);
+            pen.set(-17, 2, .sky);
         },
     }
 }
 
 // Hedgecutter 3: a bite, a row of teeth flashing, sparks thrown down off them
-fn saw(p: Pen, k: u2) void {
+fn saw(pen: Pen, k: u2) void {
     switch (k) {
         0 => {
             var t: i32 = -6;
             while (t <= 6) : (t += 4) {
-                p.seg(.{ t - 2, 1 }, .{ t, -2 }, .snow);
-                p.seg(.{ t, -2 }, .{ t + 2, 1 }, .snow);
+                pen.seg(.{ t - 2, 1 }, .{ t, -2 }, .snow);
+                pen.seg(.{ t, -2 }, .{ t + 2, 1 }, .snow);
             }
-            p.seg(.{ -8, 2 }, .{ 8, 2 }, .sky);
-            for ([_]f32{ 60, 100, 140 }) |a| p.ray(5, 8, a, .orange);
+            pen.seg(.{ -8, 2 }, .{ 8, 2 }, .sky);
+            for ([_]f32{ 60, 100, 140 }) |a| pen.ray(5, 8, a, .orange);
         },
         1 => {
             var t: i32 = -6;
-            while (t <= 6) : (t += 4) p.set(t, -2, .sky);
-            p.ray(9, 11, 60, .orange);
-            p.ray(9, 11, 100, .orange);
-            p.ray(9, 11, 140, .sand);
+            while (t <= 6) : (t += 4) pen.set(t, -2, .sky);
+            pen.ray(9, 11, 60, .orange);
+            pen.ray(9, 11, 100, .orange);
+            pen.ray(9, 11, 140, .sand);
         },
         else => {
-            p.set(7, 12, .orange);
-            p.set(-5, 13, .rust);
+            pen.set(7, 12, .orange);
+            pen.set(-5, 13, .rust);
         },
     }
 }
 
 /// frame k of the hit of a look of `level`
-pub fn hit(p: Pen, level: blade_room.Look, k: u2) void {
+pub fn hit(pen: Pen, level: blade_room.Look, k: u2) void {
     switch (level) {
-        0 => hook_hit(p, k),
-        1 => slash(p, k),
-        else => saw(p, k),
+        0 => hook_hit(pen, k),
+        1 => slash(pen, k),
+        else => saw(pen, k),
     }
 }

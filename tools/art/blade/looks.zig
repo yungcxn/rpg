@@ -72,20 +72,20 @@ test "every look draws a blade with its outline, longer for the great, the strok
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     for (std.enums.values(Weapon)) |weapon| for (0..blade_room.looks) |level| {
-        const l = look(weapon, @intCast(level));
+        const blade_look = look(weapon, @intCast(level));
         const grid = try Grid.init(arena, 48, 16);
-        try paint.blade(arena, grid, l, .{ .hand = .{ 6, 8 }, .deg = 0 });
+        try paint.blade(arena, grid, blade_look, .{ .hand = .{ 6, 8 }, .deg = 0 });
         var right: usize = 0;
         var outlined: usize = 0;
         for (0..grid.h) |py| for (0..grid.w) |px| {
-            const c = grid.px[py * grid.w + px];
-            if (c != 0) right = @max(right, px);
-            outlined += @intFromBool(c == @backingInt(l.outline));
+            const pixel = grid.px[py * grid.w + px];
+            if (pixel != 0) right = @max(right, px);
+            outlined += @intFromBool(pixel == @backingInt(blade_look.outline));
         };
-        const reach: usize = @intFromFloat(paint.tip(l));
+        const reach: usize = @intFromFloat(paint.tip(blade_look));
         try std.testing.expect(right >= 6 + reach - 1 and right <= 6 + reach + 2);
         try std.testing.expect(outlined > 10);
-        if (weapon == .bridgebreaker) try std.testing.expect(paint.tip(l) > 20);
+        if (weapon == .bridgebreaker) try std.testing.expect(paint.tip(blade_look) > 20);
     };
 }
 
@@ -93,11 +93,11 @@ test "a shortened blade ends sooner, its hilt the same" {
     var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const l = look(.bridgebreaker, 0);
+    const blade_look = look(.bridgebreaker, 0);
     const full = try Grid.init(arena, 48, 16);
     const short = try Grid.init(arena, 48, 16);
-    try paint.blade(arena, full, l, .{ .hand = .{ 6, 8 }, .deg = 0 });
-    try paint.blade(arena, short, l, .{ .hand = .{ 6, 8 }, .deg = 0, .scale = 0.5 });
+    try paint.blade(arena, full, blade_look, .{ .hand = .{ 6, 8 }, .deg = 0 });
+    try paint.blade(arena, short, blade_look, .{ .hand = .{ 6, 8 }, .deg = 0, .scale = 0.5 });
     for (0..full.h) |py| for (0..10) |px| {
         try std.testing.expectEqual(full.px[py * 48 + px], short.px[py * 48 + px]);
     };
@@ -113,12 +113,12 @@ test "a smear fills only its sweep, rim bright, none outside the tip's path" {
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     for (std.enums.values(Weapon)) |weapon| for (0..blade_room.looks) |level| {
-        const l = look(weapon, @intCast(level));
+        const blade_look = look(weapon, @intCast(level));
         const grid = try Grid.init(arena, 64, 64);
         try paint.smear(
             arena,
             grid,
-            l,
+            blade_look,
             .{ .center = .{ 32, 32 }, .tail = -90, .head = 0, .radius = 20 },
         );
         var inked: usize = 0;
@@ -138,16 +138,17 @@ test "a thrust band lies along the blade and runs past the point" {
     var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const l = look(.glowy, 2);
+    const blade_look = look(.glowy, 2);
     const grid = try Grid.init(arena, 48, 16);
-    try paint.thrust(arena, grid, l, .{ .hand = .{ 4, 8 }, .deg = 0 });
+    try paint.thrust(arena, grid, blade_look, .{ .hand = .{ 4, 8 }, .deg = 0 });
     var right: usize = 0;
     for (0..grid.h) |py| for (0..grid.w) |px| {
         if (grid.px[py * grid.w + px] == 0) continue;
         right = @max(right, px);
         try std.testing.expect(py >= 5 and py <= 10);
     };
-    try std.testing.expect(@as(f32, @floatFromInt(right)) >= 4 + paint.tip(l) + l.lead - 1);
+    const blade_end = 4 + paint.tip(blade_look) + blade_look.lead - 1;
+    try std.testing.expect(@as(f32, @floatFromInt(right)) >= blade_end);
 }
 
 test "every hit draws in its cell on every frame, the first the fullest" {
@@ -160,8 +161,8 @@ test "every hit draws in its cell on every frame, the first the fullest" {
             hit(grid, weapon, @intCast(level), @intCast(k));
             inked[k] = 0;
             for (0..blade_room.hit_cell_px) |yy| for (0..blade_room.hit_cell_px) |x| {
-                const c = px[yy * blade_room.hit_cell_px + x];
-                if (c == 0) continue;
+                const pixel = px[yy * blade_room.hit_cell_px + x];
+                if (pixel == 0) continue;
                 inked[k] += 1;
                 const last = blade_room.hit_cell_px - 1;
                 const inside = x > 0 and yy > 0 and x < last and yy < last;

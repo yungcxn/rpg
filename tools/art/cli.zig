@@ -7,23 +7,23 @@ pub fn fail(comptime fmt: []const u8, args: anytype) noreturn {
     std.process.exit(2);
 }
 
-pub fn number(comptime T: type, s: []const u8) !T {
-    return std.fmt.parseInt(T, s, 10) catch {
-        std.debug.print("not a number: {s}\n", .{s});
+pub fn number(comptime T: type, text: []const u8) !T {
+    return std.fmt.parseInt(T, text, 10) catch {
+        std.debug.print("not a number: {s}\n", .{text});
         return error.Usage;
     };
 }
 
-pub fn float(comptime T: type, s: []const u8) !T {
-    return std.fmt.parseFloat(T, s) catch {
-        std.debug.print("not a number: {s}\n", .{s});
+pub fn float(comptime T: type, text: []const u8) !T {
+    return std.fmt.parseFloat(T, text) catch {
+        std.debug.print("not a number: {s}\n", .{text});
         return error.Usage;
     };
 }
 
-pub fn choice(comptime E: type, s: []const u8) !E {
-    return std.meta.stringToEnum(E, s) orelse {
-        std.debug.print("not one of {s}: {s}\n", .{ @typeName(E), s });
+pub fn choice(comptime E: type, text: []const u8) !E {
+    return std.meta.stringToEnum(E, text) orelse {
+        std.debug.print("not one of {s}: {s}\n", .{ @typeName(E), text });
         return error.Usage;
     };
 }

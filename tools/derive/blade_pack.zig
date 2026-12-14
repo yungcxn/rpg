@@ -71,35 +71,41 @@ pub fn pack_blades(
     var boxes: std.ArrayList(Box) = .empty;
     const Shared = [pack.names.len][blade_room.looks][pack.facings.len]bool;
     var shared: Shared = @splat(@splat(@splat(false)));
-    for (0..pack.names.len) |s| for (0..pack.facings.len) |facing| {
-        const spec = specs[s * pack.facings.len + facing];
-        const borrowed = pack.specs[s].as;
-        const as = if (borrowed) |name| std.meta.stringToEnum(
+    for (0..pack.names.len) |name_index| for (0..pack.facings.len) |facing| {
+        const spec = specs[name_index * pack.facings.len + facing];
+        const borrowed = pack.specs[name_index].as;
+        const borrowed_weapon = if (borrowed) |name| std.meta.stringToEnum(
             art.looks.Weapon,
             name,
         ) else null;
         var first: art.Grid = undefined;
         for (0..blade_room.looks) |look| {
-            const grid = try art.blade.draw(arena, spec, blade_room.room, @intCast(look), as);
+            const grid = try art.blade.draw(
+                arena,
+                spec,
+                blade_room.room,
+                @intCast(look),
+                borrowed_weapon,
+            );
             if (grid.h != cell_px[1] or grid.w % cell_px[0] != 0) return error.CellSize;
             if (look == 0) first = grid;
             if (look > 0 and std.mem.eql(u8, grid.px, first.px)) {
-                shared[s][look][facing] = true;
+                shared[name_index][look][facing] = true;
                 continue;
             }
             const frames = grid.w / cell_px[0];
             if (frames > pack.max_frames) return error.TooManyFrames;
             var hand: [2]f64 = .{ blade_room.feet[0], blade_room.feet[1] };
-            for (0..frames) |f| {
-                if (spec.frames[f].parts.hand) |at| hand = .{
+            for (0..frames) |frame| {
+                if (spec.frames[frame].parts.hand) |at| hand = .{
                     at[0] + blade_room.room.left,
                     at[1] + blade_room.room.up,
                 };
-                var tiles = inked_tiles(grid, f, cell_tiles) orelse continue;
+                var tiles = inked_tiles(grid, frame, cell_tiles) orelse continue;
                 try grow_feet(&tiles[0], &tiles[1]);
-                const of: Of = .{ .blade = .{ s, look, facing, f } };
-                var box = try boxed(arena, grid, f, cell_tiles, tiles, of);
-                box.tip = tip_of(grid, f, hand);
+                const of: Of = .{ .blade = .{ name_index, look, facing, frame } };
+                var box = try boxed(arena, grid, frame, cell_tiles, tiles, of);
+                box.tip = tip_of(grid, frame, hand);
                 try boxes.append(arena, box);
             }
         }
@@ -107,12 +113,12 @@ pub fn pack_blades(
     const hit_px = blade_room.hit_cell_px;
     const hit_tiles = hit_px / art.Grid.tile_px;
     for (0..pack.weapons) |weapon| for (0..blade_room.looks) |look| {
-        for (0..blade_room.hit_frames) |f| {
+        for (0..blade_room.hit_frames) |frame| {
             const grid = try art.Grid.init(arena, hit_px, hit_px);
-            art.looks.hit(grid, @fromBackingInt(@intCast(weapon)), @intCast(look), @intCast(f));
+            art.looks.hit(grid, @fromBackingInt(@intCast(weapon)), @intCast(look), @intCast(frame));
             const cell = [2]usize{ hit_tiles, hit_tiles };
             const tiles = inked_tiles(grid, 0, cell) orelse return error.EmptyHit;
-            const of: Of = .{ .hit = .{ weapon, look, f } };
+            const of: Of = .{ .hit = .{ weapon, look, frame } };
             try boxes.append(arena, try boxed(arena, grid, 0, cell, tiles, of));
         }
     };
@@ -138,31 +144,31 @@ pub fn pack_blades(
     };
     var table: pack.Table = @splat(@splat(@splat(@splat(empty))));
     var hits: pack.Hits = @splat(@splat(@splat(empty)));
-    for (boxes.items) |b| {
-        for (0..b.h * art.Grid.tile_px) |y| for (0..b.w * art.Grid.tile_px) |x| {
-            const i = b.px[y * b.w * art.Grid.tile_px + x];
+    for (boxes.items) |box| {
+        for (0..box.h * art.Grid.tile_px) |y| for (0..box.w * art.Grid.tile_px) |x| {
+            const i = box.px[y * box.w * art.Grid.tile_px + x];
             if (i != 0) img.at(
-                b.x * art.Grid.tile_px + x,
-                b.y * art.Grid.tile_px + y,
+                box.x * art.Grid.tile_px + x,
+                box.y * art.Grid.tile_px + y,
             ).* = image.palette.rgba_of(i);
         };
         const placed: pack.Frame = .{
-            .tx = @intCast(b.x),
-            .ty = @intCast(first_row + b.y),
-            .w = @intCast(b.w),
-            .h = @intCast(b.h),
-            .cell_tx = @intCast(b.cell[0]),
-            .cell_ty = @intCast(b.cell[1]),
-            .tip_x = b.tip[0],
-            .tip_y = b.tip[1],
+            .tx = @intCast(box.x),
+            .ty = @intCast(first_row + box.y),
+            .w = @intCast(box.w),
+            .h = @intCast(box.h),
+            .cell_tx = @intCast(box.cell[0]),
+            .cell_ty = @intCast(box.cell[1]),
+            .tip_x = box.tip[0],
+            .tip_y = box.tip[1],
         };
-        switch (b.of) {
+        switch (box.of) {
             .blade => |at| table[at[0]][at[1]][at[2]][at[3]] = placed,
             .hit => |at| hits[at[0]][at[1]][at[2]] = placed,
         }
     }
-    for (shared, 0..) |spec, s| for (spec, 0..) |look, l| for (look, 0..) |same, facing| {
-        if (same) table[s][l][facing] = table[s][0][facing];
+    for (shared, 0..) |spec, name_index| for (spec, 0..) |look, l| for (look, 0..) |same, facing| {
+        if (same) table[name_index][l][facing] = table[name_index][0][facing];
     };
     var grips: pack.Grips = undefined;
     inline for (pack.wellchain_specs, 0..) |name, k| for (0..pack.facings.len) |facing| {
@@ -201,10 +207,10 @@ test "grips: each frame's hand and angle, in order; a frame without keeps the on
         "frame hand 18 31 ang -125 style wellchain\n" ++
         "frame hand 30 31 ang 0 style wellchain smear 30 31 14 -160 -40 5\n" ++
         "frame style wellchain\n");
-    const g = try grips_of(spec);
-    try std.testing.expectEqual(pack.Grip{ .x = 18, .y = 31, .ang = -125 }, g[0]);
-    try std.testing.expectEqual(pack.Grip{ .x = 30, .y = 31, .ang = 0 }, g[1]);
-    try std.testing.expectEqual(g[1], g[2]);
+    const grips = try grips_of(spec);
+    try std.testing.expectEqual(pack.Grip{ .x = 18, .y = 31, .ang = -125 }, grips[0]);
+    try std.testing.expectEqual(pack.Grip{ .x = 30, .y = 31, .ang = 0 }, grips[1]);
+    try std.testing.expectEqual(grips[1], grips[2]);
 }
 
 /// the pack's rows under the drawn sheet
@@ -230,9 +236,9 @@ test "the pack's rows go under the sheet, a width mismatch is refused" {
 
 // frame f's inked tiles of a cell `cell` tiles wide and high: the lo and hi tile corners, null
 // when nothing is inked
-fn inked_tiles(grid: art.Grid, f: usize, cell: [2]usize) ?[2][2]usize {
+fn inked_tiles(grid: art.Grid, frame: usize, cell: [2]usize) ?[2][2]usize {
     const tile = art.Grid.tile_px;
-    const left = f * cell[0] * tile;
+    const left = frame * cell[0] * tile;
     const ink = grid.inked(.{ left, 0, cell[0] * tile, cell[1] * tile }) orelse return null;
     return .{
         .{ (ink.x0 - left) / tile, ink.y0 / tile },
@@ -241,11 +247,11 @@ fn inked_tiles(grid: art.Grid, f: usize, cell: [2]usize) ?[2][2]usize {
 }
 
 // frame f's inked px farthest from its hand (cell px): where the blade's tip is
-fn tip_of(grid: art.Grid, f: usize, hand: [2]f64) [2]u8 {
+fn tip_of(grid: art.Grid, frame: usize, hand: [2]f64) [2]u8 {
     var tip: [2]u8 = .{ 0, 0 };
     var most: f64 = -1;
     for (0..cell_px[1]) |y| for (0..cell_px[0]) |x| {
-        if (grid.at(f * cell_px[0] + x, y) == 0) continue;
+        if (grid.at(frame * cell_px[0] + x, y) == 0) continue;
         const along = [2]f64{
             @as(f64, @floatFromInt(x)) - hand[0],
             @as(f64, @floatFromInt(y)) - hand[1],

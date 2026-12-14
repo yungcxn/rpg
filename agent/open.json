@@ -19,16 +19,16 @@
   ],
   "jobs": [
     {
-      "id": "readability",
-      "title": "readability: enum literals, blank lines, no inline tangles",
+      "id": "advanced-refactor",
+      "title": "advanced refactor: readability, layers, import names, tools, pointers",
       "topic": "code-style",
       "state": "running",
       "at": "2026-12-14 13:50",
       "after": [],
       "notes": [
-        "the user 2026-12-14: EnumLiteral overuse, no spacing, inline complex logic; reconsider",
-        "no logic change, no bug, no perf loss (ReleaseFast .text compare where names allow)",
-        "style rules updated adequately; guessed design asked or looked up in popular code bases"
+        "the user 2026-12-14: literal overuse, no spacing, inline logic; then the refactor brief",
+        "brief and order: agent/plans/advanced-refactor.txt (rules, lints, 3a-3d, tools, pointers)",
+        "no logic change, bug or perf loss: textcheck vs HEAD; guessed design asked or looked up"
       ],
       "est": 600,
       "begun": "2026-12-14 03:10",
@@ -63,10 +63,60 @@
           "title": "apply folder by folder: same tests, goldens, perf; no behavior change",
           "state": "running",
           "notes": [
-            "done: src/engine, src/game parts, systems, view, dev, top files (2026-12-14)",
-            "next tools (proof: derived assets same), agent/tools, tests; dev code: textcheck DEV=1",
+            "done: src/engine, src/game parts, systems, view, dev, top files, tools (2026-12-14)",
+            "next agent/tools, tests; proof: textcheck (DEV=1 for dev code; data = baked assets)",
             "kept: one letter fields (Mobs.n, Anim.t), n as the out[n..] sprite cursor in view"
           ]
+        },
+        {
+          "id": "refactor-rules",
+          "title": "rules in dev.txt and rules.txt: parameters, Game one way, folder cycles, import names",
+          "state": "ready"
+        },
+        {
+          "id": "refactor-lints",
+          "title": "layers.zig lints: no *Game below Game, folder cycles + allow-list ratchet, import names",
+          "state": "ready"
+        },
+        {
+          "id": "game-one-way",
+          "title": "3a Game one way: systems take the pieces, types and methods move down, outputs explicit",
+          "state": "ready"
+        },
+        {
+          "id": "params-elsewhere",
+          "title": "3b the parameter rule outside systems: no huge parent container a function does not need",
+          "state": "ready"
+        },
+        {
+          "id": "folder-cycles",
+          "title": "3c folder cycles broken; justified same-rank edges allow-listed after the user's OK",
+          "state": "ready"
+        },
+        {
+          "id": "import-names",
+          "title": "3d import naming sweep over all imports until its lint is green",
+          "state": "ready"
+        },
+        {
+          "id": "import-graph",
+          "title": "tool: import graph in agent/pages: folders collapse, file:line edges, cycles, new in red",
+          "state": "ready"
+        },
+        {
+          "id": "dupes-dead",
+          "title": "tool: token based duplicates, dead pub decls (used nowhere or only in their own file)",
+          "state": "ready"
+        },
+        {
+          "id": "pointer-audit",
+          "title": "stored pointer inventory tool (file:line, struct size, hot or cold), perf.zig baseline",
+          "state": "ready"
+        },
+        {
+          "id": "pointer-indices",
+          "title": "stored pointers to indices: arrays, hot fields, index widths; each measured; then a lint",
+          "state": "ready"
         },
         {
           "id": "comments-pass",

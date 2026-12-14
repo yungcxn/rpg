@@ -14,11 +14,11 @@ const card_rows = @import("card_rows");
 const Atlas = struct {
     img: png.Rgba,
 
-    fn set(self: Atlas, c: art.Grid, place: card_rows.Place) void {
+    fn set(self: Atlas, canvas: art.Grid, place: card_rows.Place) void {
         const left = place.tx * art.Grid.tile_px + place.dx;
         const top = (card_rows.first_ty + place.ty) * art.Grid.tile_px + place.dy;
-        for (0..c.h) |j| for (0..c.w) |i| {
-            self.img.at(left + i, top + j).* = image.palette.rgba_of(c.at(i, j));
+        for (0..canvas.h) |j| for (0..canvas.w) |i| {
+            self.img.at(left + i, top + j).* = image.palette.rgba_of(canvas.at(i, j));
         };
     }
 };

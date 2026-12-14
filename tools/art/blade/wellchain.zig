@@ -121,86 +121,86 @@ fn smear_filings(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
 }
 
 // Well Chain 1: a clank of iron, a splash of well water
-fn clank(p: Pen, k: u2) void {
+fn clank(pen: Pen, k: u2) void {
     switch (k) {
         0 => {
-            for ([_]f32{ -45, 45, 135, 225 }) |a| p.ray(1, 4, a, .snow);
-            p.box(-4, -4, 1, 2, .sky);
-            p.box(4, -5, 1, 2, .sky);
+            for ([_]f32{ -45, 45, 135, 225 }) |a| pen.ray(1, 4, a, .snow);
+            pen.box(-4, -4, 1, 2, .sky);
+            pen.box(4, -5, 1, 2, .sky);
         },
         1 => {
-            for ([_]f32{ -45, 45, 135, 225 }) |a| p.ray(4, 6, a, .sand);
-            p.box(-6, -7, 1, 2, .sky);
-            p.box(6, -8, 1, 2, .snow);
-            p.box(1, -9, 1, 2, .sky);
-            p.box(-2, -7, 1, 2, .snow);
+            for ([_]f32{ -45, 45, 135, 225 }) |a| pen.ray(4, 6, a, .sand);
+            pen.box(-6, -7, 1, 2, .sky);
+            pen.box(6, -8, 1, 2, .snow);
+            pen.box(1, -9, 1, 2, .sky);
+            pen.box(-2, -7, 1, 2, .snow);
         },
         else => {
-            p.box(-8, -5, 1, 2, .sky);
-            p.box(8, -4, 1, 2, .sky);
-            p.box(1, -6, 1, 2, .blue);
+            pen.box(-8, -5, 1, 2, .sky);
+            pen.box(8, -4, 1, 2, .sky);
+            pen.box(1, -6, 1, 2, .blue);
         },
     }
 }
 
 // Well Chain 2: the grapnel's three claw rakes and rust flakes
-fn rakes(p: Pen, k: u2) void {
+fn rakes(pen: Pen, k: u2) void {
     const colors = [3]palette.Color{ .snow, .orange, .rust };
     const reach: i32 = if (k == 2) 3 else 4;
     const short: i32 = @intFromBool(k == 2);
     for (0..3) |j| {
         const dj: i32 = @as(i32, @intCast(j)) * 3 - 3;
-        p.seg(.{ -reach, -3 + dj + short }, .{ reach, 2 + dj - short }, colors[k]);
+        pen.seg(.{ -reach, -3 + dj + short }, .{ reach, 2 + dj - short }, colors[k]);
     }
     switch (k) {
         0 => {},
         1 => {
-            p.puff(7, -4, .orange, .rust);
-            p.puff(-6, 6, .orange, .rust);
+            pen.puff(7, -4, .orange, .rust);
+            pen.puff(-6, 6, .orange, .rust);
         },
-        else => p.puff(9, -2, .rust, .wine),
+        else => pen.puff(9, -2, .rust, .wine),
     }
 }
 
 // Well Chain 3: the pull, field lines bending in to the magnet, loose bolts dragged to the player
-fn pull(p: Pen, k: u2) void {
+fn pull(pen: Pen, k: u2) void {
     switch (k) {
         0 => {
             for ([_]f32{ 0, 45, 90, 135, 180, 225, 270, 315 }) |a| {
-                p.ray(1, if (@mod(a, 90) == 0) 5 else 3, a, .snow);
+                pen.ray(1, if (@mod(a, 90) == 0) 5 else 3, a, .snow);
             }
-            p.ring_at(7, 7, 135, 225, .snow);
-            p.ring_at(11, 11, 145, 215, .sky);
-            p.ring_at(15, 15, 152, 208, .blue);
-            p.puff(12, -6, .navy, .navy);
-            p.puff(14, 4, .navy, .navy);
-            p.puff(9, 8, .navy, .navy);
+            pen.ring_at(7, 7, 135, 225, .snow);
+            pen.ring_at(11, 11, 145, 215, .sky);
+            pen.ring_at(15, 15, 152, 208, .blue);
+            pen.puff(12, -6, .navy, .navy);
+            pen.puff(14, 4, .navy, .navy);
+            pen.puff(9, 8, .navy, .navy);
         },
         1 => {
-            p.ring_at(5, 5, 130, 230, .snow);
-            p.ring_at(8, 8, 140, 220, .snow);
-            p.ring_at(12, 12, 148, 212, .sky);
-            p.puff(7, -4, .blue, .navy);
-            p.puff(9, 3, .blue, .navy);
-            p.puff(6, 6, .blue, .navy);
-            p.zig(-8, 5, 1, .snow);
+            pen.ring_at(5, 5, 130, 230, .snow);
+            pen.ring_at(8, 8, 140, 220, .snow);
+            pen.ring_at(12, 12, 148, 212, .sky);
+            pen.puff(7, -4, .blue, .navy);
+            pen.puff(9, 3, .blue, .navy);
+            pen.puff(6, 6, .blue, .navy);
+            pen.zig(-8, 5, 1, .snow);
         },
         else => {
-            p.ring_at(3, 4, 125, 235, .snow);
-            p.ring_at(6, 7, 140, 220, .sky);
-            p.puff(2, -2, .sky, .blue);
-            p.puff(3, 2, .sky, .blue);
-            p.puff(2, 4, .sky, .blue);
-            p.set(0, 0, .snow);
+            pen.ring_at(3, 4, 125, 235, .snow);
+            pen.ring_at(6, 7, 140, 220, .sky);
+            pen.puff(2, -2, .sky, .blue);
+            pen.puff(3, 2, .sky, .blue);
+            pen.puff(2, 4, .sky, .blue);
+            pen.set(0, 0, .snow);
         },
     }
 }
 
 /// frame k of the hit of a look of `level`
-pub fn hit(p: Pen, level: blade_room.Look, k: u2) void {
+pub fn hit(pen: Pen, level: blade_room.Look, k: u2) void {
     switch (level) {
-        0 => clank(p, k),
-        1 => rakes(p, k),
-        else => pull(p, k),
+        0 => clank(pen, k),
+        1 => rakes(pen, k),
+        else => pull(pen, k),
     }
 }

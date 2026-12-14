@@ -66,14 +66,14 @@ fn play(
     typing: *std.Io.Writer,
 ) !Result {
     var all_pages: usize = 0;
-    for (said) |sp| all_pages += sp.pages.len;
+    for (said) |speech| all_pages += speech.pages.len;
     std.debug.assert(all_pages <= max_pages);
-    var g = sim.Game.init();
-    g.set_hour(12);
-    g.weather_forced = .{ .kind = .clear, .strength = 1 };
+    var game = sim.Game.init();
+    game.set_hour(12);
+    game.weather_forced = .{ .kind = .clear, .strength = 1 };
     const pr = sim.overworld.baked.princess;
-    g.player.pos = .{ pr[0] - 13, pr[1] };
-    g.player.dir = .right;
+    game.player.pos = .{ pr[0] - 13, pr[1] };
+    game.player.dir = .right;
     var mixer: engine.Mixer = .init(sim.audio_tables.all);
     var alone: engine.Mixer = .init(sim.audio_tables.no_beds);
     var meter: engine.Meter = .init(engine.synth.rate, engine.Mixer.channels);
@@ -89,20 +89,21 @@ fn play(
     var next: usize = 0;
     var base: usize = 0;
     while (true) : (tick += 1) {
-        g.step(.empty);
-        if (talk) |*t| {
-            const sp = said[next - 1];
-            idle = if (t.done(sp)) idle + 1 else 0;
-            const page_was = t.page;
-            const shown_was = t.text(sp).len;
-            if (!g.talk_tick(t, sp, idle == read_ticks)) {
+        game.step(.empty);
+        if (talk) |*talking| {
+            const speech = said[next - 1];
+            idle = if (talking.done(speech)) idle + 1 else 0;
+            const page_was = talking.page;
+            const shown_was = talking.text(speech).len;
+            if (!game.talk_tick(talking, speech, idle == read_ticks)) {
                 pages[base + page_was].to = tick;
                 talk = null;
-            } else if (page_was != t.page) {
+            } else if (page_was != talking.page) {
                 pages[base + page_was].to = tick;
-                pages[base + t.page].from = tick;
+                pages[base + talking.page].from = tick;
             } else {
-                for (shown_was..t.text(sp).len) |i| pages[base + t.page].at[i] = tick;
+                const page = &pages[base + talking.page];
+                for (shown_was..talking.text(speech).len) |i| page.at[i] = tick;
             }
         } else {
             gap += 1;
@@ -110,7 +111,7 @@ fn play(
             if (next == said.len and gap >= engine.layout.ticks_per_second) break;
             if (next < said.len and gap >= wait) {
                 talk = .{ .said = .{ .sign = .east_road } };
-                g.sounds.insert(.page);
+                game.sounds.insert(.page);
                 if (next > 0) base += said[next - 1].pages.len;
                 next += 1;
                 pages[base].from = tick;
@@ -118,13 +119,13 @@ fn play(
                 idle = 0;
             }
         }
-        g.hear(&mixer);
-        var it = g.sounds.as_set().intersectWith(sim.speakers.sounds).iterator();
+        game.hear(&mixer);
+        var it = game.sounds.as_set().intersectWith(sim.speakers.sounds).iterator();
         while (it.next()) |s| {
-            const fired = &g.sounds;
+            const fired = &game.sounds;
             alone.play(@backingInt(s), fired.of(s).?.gain, fired.of(s).?.pan, fired.of(s).?.pitch);
         }
-        const frames = engine.Mixer.tick_frames(g.tick);
+        const frames = engine.Mixer.tick_frames(game.tick);
         const out = pcm[0 .. frames * engine.Mixer.channels];
         mixer.mix(out);
         meter.add(out);
@@ -143,45 +144,45 @@ fn play(
 }
 
 fn json(
-    w: *std.Io.Writer,
+    writer: *std.Io.Writer,
     said: []const *const sim.dialogue.Speech,
     pages: *const [max_pages]Page,
 ) !void {
-    try w.print("{{\"tps\":{d},\"pages\":[", .{engine.layout.ticks_per_second});
+    try writer.print("{{\"tps\":{d},\"pages\":[", .{engine.layout.ticks_per_second});
     var k: usize = 0;
     for (said) |sp| for (sp.pages) |page| {
         const p = pages[k];
-        if (k > 0) try w.writeByte(',');
+        if (k > 0) try writer.writeByte(',');
         k += 1;
-        try w.print("{{\"from\":{d},\"to\":{d},\"text\":\"", .{ p.from, p.to });
-        for (page) |ch| switch (ch) {
+        try writer.print("{{\"from\":{d},\"to\":{d},\"text\":\"", .{ p.from, p.to });
+        for (page) |char| switch (char) {
             '*', '_' => {},
-            '\n' => try w.writeAll("\\n"),
-            '"', '\\' => try w.print("\\{c}", .{ch}),
-            else => try w.writeByte(ch),
+            '\n' => try writer.writeAll("\\n"),
+            '"', '\\' => try writer.print("\\{c}", .{char}),
+            else => try writer.writeByte(char),
         };
-        try w.writeAll("\",\"style\":\"");
+        try writer.writeAll("\",\"style\":\"");
         var s: sim.text.Style = .plain;
-        for (page) |ch| {
-            if (sim.text.marker(ch)) |m| {
-                s = sim.text.layout.toggle(s, m);
+        for (page) |char| {
+            if (sim.text.marker(char)) |mark| {
+                s = sim.text.layout.toggle(s, mark);
                 continue;
             }
-            try w.writeByte(switch (s) {
+            try writer.writeByte(switch (s) {
                 .plain => 'p',
                 .bold => 'b',
                 .cursive => 'c',
             });
         }
-        try w.writeAll("\",\"at\":[");
+        try writer.writeAll("\",\"at\":[");
         var first = true;
-        for (page, 0..) |ch, i| {
-            if (sim.text.marker(ch) != null) continue;
-            if (!first) try w.writeByte(',');
+        for (page, 0..) |char, i| {
+            if (sim.text.marker(char) != null) continue;
+            if (!first) try writer.writeByte(',');
             first = false;
-            try w.print("{d}", .{p.at[i]});
+            try writer.print("{d}", .{p.at[i]});
         }
-        try w.writeAll("]}");
+        try writer.writeAll("]}");
     };
-    try w.writeAll("]}\n");
+    try writer.writeAll("]}\n");
 }

@@ -17,30 +17,31 @@ const Format = struct {
     plte: []const u8 = "",
     trns: []const u8 = "",
 
-    fn bits(f: Format) u32 {
-        const channels: u32 = switch (f.color) {
+    fn bits(format: Format) u32 {
+        const channels: u32 = switch (format.color) {
             .gray, .palette => 1,
             .gray_alpha => 2,
             .rgb => 3,
             .rgba => 4,
         };
-        return channels * f.depth;
+        return channels * format.depth;
     }
 
-    fn pixel(f: Format, row: []const u8, x: usize) Error![4]u8 {
-        return switch (f.color) {
+    fn pixel(format: Format, row: []const u8, x: usize) Error![4]u8 {
+        return switch (format.color) {
             .rgba => row[x * 4 ..][0..4].*,
             .rgb => .{ row[x * 3], row[x * 3 + 1], row[x * 3 + 2], 255 },
             .gray => .{ row[x], row[x], row[x], 255 },
             .gray_alpha => .{ row[x * 2], row[x * 2], row[x * 2], row[x * 2 + 1] },
             .palette => {
-                const bit = x * f.depth;
-                const shift: u3 = @intCast(8 - f.depth - bit % 8);
-                const mask: u8 = @intCast((@as(u16, 1) << @intCast(f.depth)) - 1);
+                const bit = x * format.depth;
+                const shift: u3 = @intCast(8 - format.depth - bit % 8);
+                const mask: u8 = @intCast((@as(u16, 1) << @intCast(format.depth)) - 1);
                 const i: usize = (row[bit / 8] >> shift) & mask;
-                if (i * 3 + 3 > f.plte.len) return error.Unsupported;
-                const a = if (i < f.trns.len) f.trns[i] else 255;
-                return .{ f.plte[i * 3], f.plte[i * 3 + 1], f.plte[i * 3 + 2], a };
+                if (i * 3 + 3 > format.plte.len) return error.Unsupported;
+                const alpha = if (i < format.trns.len) format.trns[i] else 255;
+                const rgb = format.plte[i * 3 ..][0..3];
+                return .{ rgb[0], rgb[1], rgb[2], alpha };
             },
         };
     }
@@ -56,8 +57,8 @@ pub const Rgba = struct {
     }
 };
 
-fn be32(b: []const u8) u32 {
-    return std.mem.readInt(u32, b[0..4], .big);
+fn be32(bytes: []const u8) u32 {
+    return std.mem.readInt(u32, bytes[0..4], .big);
 }
 
 pub fn decode(gpa: std.mem.Allocator, png: []const u8) Error!Rgba {
@@ -126,14 +127,14 @@ pub fn decode(gpa: std.mem.Allocator, png: []const u8) Error!Rgba {
 fn unfilter(filter: u8, bpp: usize, src: []const u8, prev: []const u8, out: []u8) Error!void {
     for (src, 0..) |x, i| {
         const a: u8 = if (i >= bpp) out[i - bpp] else 0;
-        const b = prev[i];
+        const above = prev[i];
         const c: u8 = if (i >= bpp) prev[i - bpp] else 0;
         out[i] = x +% switch (filter) {
             0 => 0,
             1 => a,
-            2 => b,
-            3 => @as(u8, @intCast((@as(u16, a) + b) / 2)),
-            4 => paeth(a, b, c),
+            2 => above,
+            3 => @as(u8, @intCast((@as(u16, a) + above) / 2)),
+            4 => paeth(a, above, c),
             else => return error.BadFilter,
         };
     }

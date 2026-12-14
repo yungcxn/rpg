@@ -82,8 +82,8 @@ const moves = [_]Move{
 
 // what played before each kind had its own: the mobs' shared three, the banger's borrowed
 // hiss, thunder and nova, no vent
-fn stand_in(e: sim.mob_types.Event) ?sim.recipes.Id {
-    return switch (e) {
+fn stand_in(event: sim.mob_types.Event) ?sim.recipes.Id {
+    return switch (event) {
         .alert => .mob_beep,
         .windup => .mob_whine,
         .lunge => .mob_lunge,
@@ -101,7 +101,7 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
     for (moves) |move| for ([_]Side{ .today, .new }) |side| {
         var samples = try wav.begin(gpa);
         defer samples.deinit();
-        const r = try play(move, side, &samples.writer);
+        const result = try play(move, side, &samples.writer);
         const all = wav.finish(&samples);
         var name_buf: [64]u8 = undefined;
         const name = try std.fmt.bufPrint(&name_buf, "{t}_{s}_{t}.wav", .{
@@ -110,10 +110,10 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
         try out.writeFile(io, .{ .sub_path = name, .data = all });
         const at = lines.end;
         try lines.print("{s} lufs={d:.1} peak_db={d:.1} clicks={d} plays:", .{
-            name, r.lufs, r.sound.peak_db, r.sound.clicks,
+            name, result.lufs, result.sound.peak_db, result.sound.clicks,
         });
-        var it = r.played.iterator();
-        while (it.next()) |s| try lines.print(" {t}", .{s});
+        var played_sounds = result.played.iterator();
+        while (played_sounds.next()) |sound| try lines.print(" {t}", .{sound});
         try lines.writeByte('\n');
         std.debug.print("{s}", .{lines.buffered()[at..]});
     };
@@ -127,11 +127,11 @@ const Result = struct {
 
 fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
     const world = &sim.overworld.baked;
-    var r: sim.Mobs = .init(world.mob_homes[0..1], &.{move.kind});
-    r.state[0] = move.state;
-    r.timer[0] = move.timer;
-    const m = r.middle(0);
-    const at = [2]f32{ m[0] + move.dx, m[1] };
+    var mobs: sim.Mobs = .init(world.mob_homes[0..1], &.{move.kind});
+    mobs.state[0] = move.state;
+    mobs.timer[0] = move.timer;
+    const middle = mobs.middle(0);
+    const at = [2]f32{ middle[0] + move.dx, middle[1] };
     var mixer: engine.Mixer = .init(sim.audio_tables.no_beds);
     var meter: engine.Meter = .init(engine.synth.rate, engine.Mixer.channels);
     var loud: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels);
@@ -141,8 +141,8 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
     while (tick < move.ticks + engine.layout.ticks_per_second) : (tick += 1) {
         var heard: std.EnumSet(sim.recipes.Id) = .empty;
         if (tick < move.ticks) {
-            for (move.blows) |b| if (b.tick == tick) {
-                switch (r.hit(0, at, b.damage, b.poise)) {
+            for (move.blows) |blow| if (blow.tick == tick) {
+                switch (mobs.hit(0, at, blow.damage, blow.poise)) {
                     .clink => heard.insert(if (side == .new and move.kind == .crab)
                         .crab_clink
                     else
@@ -157,23 +157,26 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
                     .turned, .rolled, .slipped, .toppled, .wound, .cracked, .hauled, .none => {},
                 }
             };
-            const e = r.update(0, at, tick, &world.solid);
-            const s = switch (side) {
-                .new => if (sim.mob_cues.mob_sound(&r, 0, e, tick + 1)) |cue| cue.sound else null,
-                .today => if (e) |ev| stand_in(ev) else null,
+            const event = mobs.update(0, at, tick, &world.solid);
+            const sound = switch (side) {
+                .new => if (sim.mob_cues.mob_sound(&mobs, 0, event, tick + 1)) |cue|
+                    cue.sound
+                else
+                    null,
+                .today => if (event) |happened| stand_in(happened) else null,
             };
-            if (s) |x| heard.insert(x);
+            if (sound) |id| heard.insert(id);
         }
-        const pan = sim.sfx.pan_of(r.middle(0)[0] - at[0]);
+        const pan = sim.sfx.pan_of(mobs.middle(0)[0] - at[0]);
         played.setUnion(heard);
-        var it = heard.iterator();
-        while (it.next()) |s| mixer.play(@backingInt(s), engine.Mixer.full, pan, 0);
+        var sounds = heard.iterator();
+        while (sounds.next()) |sound| mixer.play(@backingInt(sound), engine.Mixer.full, pan, 0);
         const frames = engine.Mixer.tick_frames(tick + 1);
-        const o = pcm[0 .. frames * engine.Mixer.channels];
-        mixer.mix(o);
-        meter.add(o);
-        loud.add(o);
-        try pcm_out.writeAll(std.mem.sliceAsBytes(o));
+        const block = pcm[0 .. frames * engine.Mixer.channels];
+        mixer.mix(block);
+        meter.add(block);
+        loud.add(block);
+        try pcm_out.writeAll(std.mem.sliceAsBytes(block));
     }
     return .{
         .lufs = loud.integrated() orelse -std.math.inf(f32),

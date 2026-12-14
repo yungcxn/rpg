@@ -160,86 +160,86 @@ fn smear_ribbon(t: f32, d: f32, len: f32, _: i32, _: i32) palette.Color {
 }
 
 // Shepherd's Reach 1: the herd parted, two brackets thrown apart, dust kicked up
-fn parted(p: Pen, k: u2) void {
+fn parted(pen: Pen, k: u2) void {
     switch (k) {
         0 => {
-            p.box(-1, -2, 3, 5, .snow);
-            p.box(-2, -1, 5, 3, .snow);
-            p.moved(-3).ring(4, 110, 250, .snow);
-            p.moved(3).ring(4, -70, 70, .snow);
-            p.moved(-4).ring(4, 130, 230, .sand);
-            p.moved(4).ring(4, -50, 50, .sand);
+            pen.box(-1, -2, 3, 5, .snow);
+            pen.box(-2, -1, 5, 3, .snow);
+            pen.moved(-3).ring(4, 110, 250, .snow);
+            pen.moved(3).ring(4, -70, 70, .snow);
+            pen.moved(-4).ring(4, 130, 230, .sand);
+            pen.moved(4).ring(4, -50, 50, .sand);
         },
         1 => {
-            p.moved(-5).ring(4, 125, 235, .sand);
-            p.moved(5).ring(4, -55, 55, .sand);
-            p.puff(-2, 4, .sand, .rust);
-            p.puff(1, 5, .sand, .rust);
+            pen.moved(-5).ring(4, 125, 235, .sand);
+            pen.moved(5).ring(4, -55, 55, .sand);
+            pen.puff(-2, 4, .sand, .rust);
+            pen.puff(1, 5, .sand, .rust);
         },
         else => {
-            p.moved(-8).ring(4, 135, 225, .sand);
-            p.moved(8).ring(4, -45, 45, .sand);
-            p.box(-3, 7, 2, 1, .sand);
+            pen.moved(-8).ring(4, 135, 225, .sand);
+            pen.moved(8).ring(4, -45, 45, .sand);
+            pen.box(-3, 7, 2, 1, .sand);
         },
     }
 }
 
 // Shepherd's Reach 2: the bell's ring rolling out from the contact
-fn peal_hit(p: Pen, k: u2) void {
+fn peal_hit(pen: Pen, k: u2) void {
     switch (k) {
         0 => {
-            p.ring(6, 0, 360, .sand);
-            p.ring(5, 0, 360, .snow);
-            for ([_]f32{ 0, 90, 180, 270 }) |deg| p.ray(0, 3, deg, .snow);
-            p.moved(-4).ring(5, 120, 240, .orange);
-            p.moved(4).ring(5, -60, 60, .orange);
+            pen.ring(6, 0, 360, .sand);
+            pen.ring(5, 0, 360, .snow);
+            for ([_]f32{ 0, 90, 180, 270 }) |deg| pen.ray(0, 3, deg, .snow);
+            pen.moved(-4).ring(5, 120, 240, .orange);
+            pen.moved(4).ring(5, -60, 60, .orange);
         },
         1 => {
-            p.ring(6, 0, 360, .sand);
-            p.ring(3, 0, 360, .sky);
-            p.moved(-6).ring(4, 130, 230, .snow);
-            p.moved(6).ring(4, -50, 50, .snow);
+            pen.ring(6, 0, 360, .sand);
+            pen.ring(3, 0, 360, .sky);
+            pen.moved(-6).ring(4, 130, 230, .snow);
+            pen.moved(6).ring(4, -50, 50, .snow);
         },
         else => {
-            p.ring(9, 0, 360, .sand);
-            p.moved(-10).ring(4, 140, 220, .sand);
-            p.moved(10).ring(4, -40, 40, .sand);
+            pen.ring(9, 0, 360, .sand);
+            pen.moved(-10).ring(4, 140, 220, .sand);
+            pen.moved(10).ring(4, -40, 40, .sand);
         },
     }
 }
 
 // Shepherd's Reach 3: a long white flash, two ram's horn curls thrown apart, ribbon flecks
-fn horns(p: Pen, k: u2) void {
+fn horns(pen: Pen, k: u2) void {
     switch (k) {
         0 => {
-            p.seg(.{ -8, 0 }, .{ 8, 0 }, .snow);
-            p.seg(.{ -9, -1 }, .{ 9, -1 }, .sky);
-            p.seg(.{ -9, 1 }, .{ 9, 1 }, .sky);
-            p.spiral(.{ 0, -3 }, .{ 1, 4 }, 90, 300, .snow);
-            p.spiral(.{ 0, 3 }, .{ 1, 4 }, -90, -300, .snow);
+            pen.seg(.{ -8, 0 }, .{ 8, 0 }, .snow);
+            pen.seg(.{ -9, -1 }, .{ 9, -1 }, .sky);
+            pen.seg(.{ -9, 1 }, .{ 9, 1 }, .sky);
+            pen.spiral(.{ 0, -3 }, .{ 1, 4 }, 90, 300, .snow);
+            pen.spiral(.{ 0, 3 }, .{ 1, 4 }, -90, -300, .snow);
         },
         1 => {
-            p.ray(3, 10, 0, .sky);
-            p.ray(3, 10, 180, .sky);
-            p.spiral(.{ 0, -5 }, .{ 1, 5 }, 90, 320, .snow);
-            p.spiral(.{ 0, 5 }, .{ 1, 5 }, -90, -320, .snow);
-            p.box(6, -6, 2, 1, .red);
-            p.box(-7, 6, 2, 1, .red);
+            pen.ray(3, 10, 0, .sky);
+            pen.ray(3, 10, 180, .sky);
+            pen.spiral(.{ 0, -5 }, .{ 1, 5 }, 90, 320, .snow);
+            pen.spiral(.{ 0, 5 }, .{ 1, 5 }, -90, -320, .snow);
+            pen.box(6, -6, 2, 1, .red);
+            pen.box(-7, 6, 2, 1, .red);
         },
         else => {
-            p.spiral(.{ 0, -7 }, .{ 2, 5 }, 90, 300, .sand);
-            p.spiral(.{ 0, 7 }, .{ 2, 5 }, -90, -300, .sand);
-            p.box(9, -8, 2, 1, .red);
-            p.box(-9, 9, 2, 1, .wine);
+            pen.spiral(.{ 0, -7 }, .{ 2, 5 }, 90, 300, .sand);
+            pen.spiral(.{ 0, 7 }, .{ 2, 5 }, -90, -300, .sand);
+            pen.box(9, -8, 2, 1, .red);
+            pen.box(-9, 9, 2, 1, .wine);
         },
     }
 }
 
 /// frame k of the hit of a look of `level`
-pub fn hit(p: Pen, level: blade_room.Look, k: u2) void {
+pub fn hit(pen: Pen, level: blade_room.Look, k: u2) void {
     switch (level) {
-        0 => parted(p, k),
-        1 => peal_hit(p, k),
-        else => horns(p, k),
+        0 => parted(pen, k),
+        1 => peal_hit(pen, k),
+        else => horns(pen, k),
     }
 }

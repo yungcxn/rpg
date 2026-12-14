@@ -111,7 +111,7 @@ fn axes(deg: f64, edge: f32) [2][2]f32 {
 }
 
 /// the blade drawn over the grid: shape, stroke, outline
-pub fn blade(gpa: std.mem.Allocator, grid: Grid, l: *const Look, pose: Pose) !void {
+pub fn blade(gpa: std.mem.Allocator, grid: Grid, look: *const Look, pose: Pose) !void {
     const tmp = try Grid.init(gpa, grid.w, grid.h);
     const ax = axes(pose.deg, pose.edge);
     const dir = ax[0];
@@ -124,20 +124,23 @@ pub fn blade(gpa: std.mem.Allocator, grid: Grid, l: *const Look, pose: Pose) !vo
         var uu = dx * dir[0] + dy * dir[1];
         const v = dx * side[0] + dy * side[1];
         if (uu < pose.from) continue;
-        if (uu > l.start) uu = l.start + (uu - l.start) / pose.scale;
-        if (l.stroke) |stroke| if (uu >= stroke.start) continue;
-        const c = l.blade(uu, v, shade);
+        if (uu > look.start) uu = look.start + (uu - look.start) / pose.scale;
+        if (look.stroke) |stroke| if (uu >= stroke.start) continue;
+        const c = look.blade(uu, v, shade);
         if (c != .clear) tmp.px[py * grid.w + px] = @backingInt(c);
     };
-    if (l.stroke) |stroke| paint_stroke(tmp, stroke, hand, ax, pose);
+    if (look.stroke) |stroke| paint_stroke(tmp, stroke, hand, ax, pose);
     tidy(tmp);
     const lit_side: f32 = if (shade.lit) 1 else -1;
-    try outline(gpa, tmp, .{ .shadow = l.rim_shadow orelse l.outline, .lit = l.outline }, .{
+    try outline(gpa, tmp, .{
+        .shadow = look.rim_shadow orelse look.outline,
+        .lit = look.outline,
+    }, .{
         .hand = hand,
         .side = side,
         .lit_side = lit_side,
     });
-    if (l.stroke) |stroke| if (stroke.spark) |arm| if (pose.frame == contact_frame) {
+    if (look.stroke) |stroke| if (stroke.spark) |arm| if (pose.frame == contact_frame) {
         sparkle(tmp, stroke_tip(stroke, hand, ax, pose.scale), arm);
     };
     grid.blit(tmp, 0, 0);
@@ -219,13 +222,13 @@ fn stroke_tip(stroke: Stroke, hand: [2]f32, ax: [2][2]f32, scale: f32) [2]i32 {
 }
 
 /// the blade's reach from the hand at full length, px
-pub fn tip(l: *const Look) f32 {
-    var reach: f32 = if (l.stroke) |stroke| stroke.start + stroke.len else 0;
+pub fn tip(look: *const Look) f32 {
+    var reach: f32 = if (look.stroke) |stroke| stroke.start + stroke.len else 0;
     var uu: f32 = 40;
     const shade: Shade = .{ .lit = true, .tick = 0, .hone = false };
     scan: while (uu > reach) : (uu -= 0.25) {
         var v: f32 = -6;
-        while (v < 6) : (v += 0.25) if (l.blade(uu, v, shade) != .clear) {
+        while (v < 6) : (v += 0.25) if (look.blade(uu, v, shade) != .clear) {
             reach = uu;
             break :scan;
         };
@@ -237,7 +240,7 @@ pub fn tip(l: *const Look) f32 {
 /// tip's path `radius` out; depths scaled by `thick` (1 the look's own)
 pub const Arc = struct { center: [2]f32, tail: f32, head: f32, radius: f32, thick: f32 = 1 };
 
-pub fn smear(gpa: std.mem.Allocator, grid: Grid, l: *const Look, arc: Arc) !void {
+pub fn smear(gpa: std.mem.Allocator, grid: Grid, look: *const Look, arc: Arc) !void {
     const tmp = try Grid.init(gpa, grid.w, grid.h);
     const sweep = arc.head - arc.tail;
     for (0..grid.h) |py| for (0..grid.w) |px| {
@@ -248,14 +251,14 @@ pub fn smear(gpa: std.mem.Allocator, grid: Grid, l: *const Look, arc: Arc) !void
         const t = arc_share(std.math.atan2(dy, dx) * 180 / std.math.pi, arc.tail, sweep) orelse
             continue;
         var rim = arc.radius;
-        if (l.facet > 0) {
+        if (look.facet > 0) {
             const back = (1 - t) * @abs(sweep);
-            const off = @mod(back, l.facet) - l.facet / 2;
-            rim = arc.radius * @cos(rad(l.facet / 2)) / @cos(rad(off));
+            const off = @mod(back, look.facet) - look.facet / 2;
+            rim = arc.radius * @cos(rad(look.facet / 2)) / @cos(rad(off));
         }
         const d = (rim - @sqrt(dx * dx + dy * dy)) / arc.thick;
         const len = (1 - t) * @abs(sweep) * std.math.pi / 180 * arc.radius;
-        const c = l.smear(t, d, len, x, yy);
+        const c = look.smear(t, d, len, x, yy);
         if (c != .clear) tmp.px[py * grid.w + px] = @backingInt(c);
     };
     tidy(tmp);
@@ -285,13 +288,13 @@ const cone_spread = 0.42;
 
 /// a stab's band: the look's smear laid straight along the blade from the hand to past the
 /// point, its rim along the back; past the point a 1 px lead
-pub fn thrust(gpa: std.mem.Allocator, grid: Grid, l: *const Look, pose: Pose) !void {
+pub fn thrust(gpa: std.mem.Allocator, grid: Grid, look: *const Look, pose: Pose) !void {
     const tmp = try Grid.init(gpa, grid.w, grid.h);
     const ax = axes(pose.deg, 1);
-    const reach = (tip(l) - l.start) * pose.scale + l.start;
+    const reach = (tip(look) - look.start) * pose.scale + look.start;
     const from: f32 = 3;
-    const to = reach + l.lead;
-    const half = l.band / 2;
+    const to = reach + look.lead;
+    const half = look.band / 2;
     const hand = [2]f32{ @floatCast(pose.hand[0]), @floatCast(pose.hand[1]) };
     for (0..grid.h) |py| for (0..grid.w) |px| {
         const dx = @as(f32, @floatFromInt(px)) - hand[0];
@@ -299,18 +302,18 @@ pub fn thrust(gpa: std.mem.Allocator, grid: Grid, l: *const Look, pose: Pose) !v
         const uu = dx * ax[0][0] + dy * ax[0][1];
         const v = dx * ax[1][0] + dy * ax[1][1];
         if (uu < from or uu > to) continue;
-        if (l.cone) |cone| {
+        if (look.cone) |cone| {
             const back = to - uu;
             if (back < cone_px and @abs(@abs(v) - 0.8 - back * cone_spread) < 0.5) {
                 tmp.px[py * grid.w + px] = @backingInt(cone[@intFromBool(back > cone_px / 2)]);
                 continue;
             }
         }
-        if (l.band == 0) continue;
+        if (look.band == 0) continue;
         if (uu > reach - 1 and @abs(v) > 0.6) continue;
         const t = @min(1, (uu - from) / (to - from) * 1.15);
-        if (v + half > l.band_max) continue;
-        const c = l.smear(t, v + half, to - uu, @intCast(px), @intCast(py));
+        if (v + half > look.band_max) continue;
+        const c = look.smear(t, v + half, to - uu, @intCast(px), @intCast(py));
         if (c != .clear) tmp.px[py * grid.w + px] = @backingInt(c);
     };
     tidy(tmp);
