@@ -1,5 +1,5 @@
 zig-spirv: knowledge, what the zig 0.17.1 spir-v backend does for shaders (CodeGen.zig and the
-khronos validation layer, 2026-11-28; src/engine/Renderer/shaders/ shows the working forms)
+khronos validation layer, 2026-11-28; src/engine/shaders/ shows the working forms)
 
 works:
 - push constants: @extern(*addrspace(.push_constant) T, .{ .name = .. }) with an extern struct.

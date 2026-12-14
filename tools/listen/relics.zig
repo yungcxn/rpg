@@ -56,9 +56,9 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
     };
 }
 
-fn by_relic(tiles: u8) sim.ambience.Where {
-    var near: sim.overworld_types.Near = @splat(sim.overworld_types.far);
-    near[@backingInt(sim.overworld_types.Place.relic)] = tiles;
+fn by_relic(tiles: u8) sim.AudioAmbienceWhere {
+    var near: sim.world_ground.Near = @splat(sim.world_ground.far);
+    near[@backingInt(sim.world_ground.Place.relic)] = tiles;
     return .{ .tick = 0, .hour = 12, .near = near, .at = .{ 0, 0 } };
 }
 
@@ -70,7 +70,7 @@ fn live_call(relic: sim.ambience.RelicSound) *const engine.call.Call {
 }
 
 // the first tick from `from` on that the game plays `s` at `where`
-fn next_event(relic: sim.ambience.RelicSound, where: sim.ambience.Where, from: u32) u32 {
+fn next_event(relic: sim.ambience.RelicSound, where: sim.AudioAmbienceWhere, from: u32) u32 {
     var place = where;
     var tick = from;
     const wanted = sim.call_ids.id(live_call(relic));
@@ -92,7 +92,7 @@ fn play(
     mixer: *engine.Mixer,
     s: sim.ambience.RelicSound,
     side: Side,
-    where: sim.ambience.Where,
+    where: sim.AudioAmbienceWhere,
     tick: u32,
     out: Out,
 ) !void {
@@ -110,7 +110,7 @@ fn play(
         .live => mixer.play_call(event),
         .baked => {
             var old: sim.Heard = .{ .tick = tick };
-            const tiles = where.near[@backingInt(sim.overworld_types.Place.relic)];
+            const tiles = where.near[@backingInt(sim.world_ground.Place.relic)];
             const gain = sim.Heard.falloff(@floatFromInt(tiles), sim.ambience.relic_heard);
             const sound: sim.recipes.Id = switch (s) {
                 .ping => .ping,

@@ -2,16 +2,17 @@
 
 const std = @import("std");
 const engine = @import("engine");
-const calls = @import("calls.zig");
-const ambience = @import("../ambience.zig");
+const ambience_calls = @import("ambience/calls.zig");
+const ambience = @import("ambience.zig");
+const AmbienceWhere = @import("ambience/Where.zig");
 const recipes = @import("recipes");
-const beds = @import("beds.zig");
-const overworld_types = @import("../../world/overworld/types.zig");
-const Heard = @import("Heard.zig");
-const call_ids = @import("call_ids.zig");
-const tables = @import("../tables.zig");
+const ambience_beds = @import("ambience/beds.zig");
+const world_ground = @import("../world/ground.zig");
+const AmbienceHeard = @import("ambience/Heard.zig");
+const ambience_call_ids = @import("ambience/call_ids.zig");
+const tables = @import("tables.zig");
 
-pub fn heard(from: u32, ticks: u32, where: ambience.Where) std.enums.EnumArray(recipes.Id, u32) {
+pub fn heard(from: u32, ticks: u32, where: AmbienceWhere) std.enums.EnumArray(recipes.Id, u32) {
     var counts = std.enums.EnumArray(recipes.Id, u32).initFill(0);
     var moment = where;
     for (from..from + ticks) |t| {
@@ -21,13 +22,13 @@ pub fn heard(from: u32, ticks: u32, where: ambience.Where) std.enums.EnumArray(r
     return counts;
 }
 
-pub const Counts = [call_ids.table.len]u32;
+pub const Counts = [ambience_call_ids.table.len]u32;
 
 pub fn index_of(call: *const engine.call.Call) usize {
-    return call_ids.id(call);
+    return ambience_call_ids.id(call);
 }
 
-pub fn called(from: u32, ticks: u32, where: ambience.Where) Counts {
+pub fn called(from: u32, ticks: u32, where: AmbienceWhere) Counts {
     var counts: Counts = @splat(0);
     var moment = where;
     for (from..from + ticks) |t| {
@@ -44,7 +45,7 @@ pub fn total(counts: Counts, of: []const *const engine.call.Call) u32 {
     return sum;
 }
 
-pub fn render(gpa: std.mem.Allocator, where: ambience.Where, seconds: u32) ![]i16 {
+pub fn render(gpa: std.mem.Allocator, where: AmbienceWhere, seconds: u32) ![]i16 {
     const Mixer = engine.Mixer;
     const frames = engine.synth.rate / engine.layout.ticks_per_second;
     const out = try gpa.alloc(
@@ -67,24 +68,27 @@ pub fn render(gpa: std.mem.Allocator, where: ambience.Where, seconds: u32) ![]i1
     return out;
 }
 
-pub fn near_to(place: overworld_types.Place, tiles: u8) overworld_types.Near {
-    var near: overworld_types.Near = @splat(overworld_types.far);
+pub fn near_to(place: world_ground.Place, tiles: u8) world_ground.Near {
+    var near: world_ground.Near = @splat(world_ground.far);
     near[@backingInt(place)] = tiles;
     return near;
 }
 
-pub fn at_hour(hour: f32, near: overworld_types.Near) ambience.Where {
+pub fn at_hour(hour: f32, near: world_ground.Near) AmbienceWhere {
     return .{ .tick = 0, .hour = hour, .near = near, .at = @splat(0) };
 }
 
-pub fn bed_gain(sounds: Heard, which: beds.Bed) u8 {
+pub fn bed_gain(sounds: AmbienceHeard, which: ambience_beds.Bed) u8 {
     return sounds.beds.get(which).gain;
 }
 
 pub const day_birds = [_]*const engine.call.Call{
-    &calls.lark,      &calls.yellowhammer, &calls.wren,         &calls.chaffinch, &calls.great_tit,
-    &calls.blackbird, &calls.pigeon,       &calls.reed_warbler, &calls.coot,      &calls.crow,
+    &ambience_calls.lark,      &ambience_calls.yellowhammer,
+    &ambience_calls.wren,      &ambience_calls.chaffinch,
+    &ambience_calls.great_tit, &ambience_calls.blackbird,
+    &ambience_calls.pigeon,    &ambience_calls.reed_warbler,
+    &ambience_calls.coot,      &ambience_calls.crow,
 };
 pub const night_calls = [_]*const engine.call.Call{
-    &calls.owl, &calls.ke_wick, &calls.fox, &calls.nightjar,
+    &ambience_calls.owl, &ambience_calls.ke_wick, &ambience_calls.fox, &ambience_calls.nightjar,
 };

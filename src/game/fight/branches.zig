@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const combat = @import("combat.zig");
+const classes = @import("classes.zig");
 
 // the stick against the player's facing; a diagonal counts by its part along the facing
 pub const Stick = enum(u8) { none, forward, back, side };
@@ -91,7 +92,7 @@ fn rows(weapon: combat.Weapon) []const Row {
 }
 
 fn in_group(comptime weapon: combat.Weapon, group: Group, move: combat.Move) bool {
-    const light_count = combat.classes.getPtrConst(weapon).lights;
+    const light_count = classes.by_weapon.getPtrConst(weapon).lights;
     const light_index = std.mem.indexOfScalar(combat.Move, &combat.lights, move);
     return switch (group) {
         .lights => light_index != null and light_index.? < light_count,
@@ -114,7 +115,7 @@ fn build(comptime weapon: combat.Weapon) std.enums.EnumArray(combat.Move, List) 
             if (!in_group(weapon, row.from, move)) continue;
             hit = true;
 
-            const spec = combat.spec(weapon, move);
+            const spec = classes.spec(weapon, move);
             const list = out.getPtr(move);
             if (list.len == max_per_move) @compileError(@tagName(move) ++ ": too many branches");
             const from = spec.chain_from + row.at;
@@ -191,16 +192,16 @@ test "every row's target is reachable from its sources, in a window with room to
     for (std.enums.values(
         combat.Weapon,
     )) |w| for (std.enums.values(combat.Move)) |m| for (of(w, m)) |b| {
-        const s = combat.spec(w, m);
+        const s = classes.spec(w, m);
         try std.testing.expect(b.from_tick >= s.chain_from);
         try std.testing.expect(b.from_tick + min_window <= s.total());
-        try std.testing.expect(combat.spec(w, b.to).blade());
+        try std.testing.expect(classes.spec(w, b.to).blade());
     };
 }
 
 test "a late press comes after the chain window, an early one is the plain chain" {
     const t = std.testing;
-    const at = combat.spec(.hedgecutter, .light1).chain_from;
+    const at = classes.spec(.hedgecutter, .light1).chain_from;
     try t.expectEqual(@as(?Branch, null), pick(.hedgecutter, .light1, .light, .none, at, false));
     const late = pick(.hedgecutter, .light1, .light, .none, at + 4, false).?;
     try t.expectEqual(combat.Move.late_light, late.to);
@@ -220,13 +221,13 @@ test "a late press comes after the chain window, an early one is the plain chain
 
 test "a finisher needs a landed blow" {
     const t = std.testing;
-    const at = combat.spec(.hedgecutter, .heavy).chain_from;
+    const at = classes.spec(.hedgecutter, .heavy).chain_from;
     try t.expectEqual(@as(?Branch, null), pick(.hedgecutter, .heavy, .light, .none, at, false));
     try t.expectEqual(
         combat.Move.finisher,
         pick(.hedgecutter, .heavy, .light, .none, at, true).?.to,
     );
-    const last = combat.last_light(.bridgebreaker);
+    const last = classes.last_light(.bridgebreaker);
     try t.expectEqual(
         combat.Move.finisher,
         pick(.bridgebreaker, last, .heavy, .none, 99, true).?.to,
@@ -237,10 +238,10 @@ test "the claws have no rows, Glowy's forward light keeps the chain, forward hea
     const t = std.testing;
     for (std.enums.values(combat.Move)) |m| try t.expectEqual(@as(usize, 0), of(.claws, m).len);
 
-    const at = combat.spec(.glowy, .light1).chain_from;
+    const at = classes.spec(.glowy, .light1).chain_from;
     try t.expectEqual(@as(?Branch, null), pick(.glowy, .light1, .light, .forward, at, false));
-    for (combat.lights[0..combat.classes.getPtrConst(.glowy).lights]) |m| try t.expectEqual(
+    for (combat.lights[0..classes.by_weapon.getPtrConst(.glowy).lights]) |m| try t.expectEqual(
         combat.Move.lunge,
-        pick(.glowy, m, .heavy, .forward, combat.spec(.glowy, m).chain_from, false).?.to,
+        pick(.glowy, m, .heavy, .forward, classes.spec(.glowy, m).chain_from, false).?.to,
     );
 }

@@ -5,7 +5,7 @@ const art_clouds = @import("../../art/clouds.zig");
 const Clouds = @import("../../world/Clouds.zig");
 const Game = @import("../../Game.zig");
 const engine = @import("engine");
-const grid = @import("../../world/overworld/grid.zig");
+const grid = @import("../../world/grid.zig");
 const Player = @import("../../Player.zig");
 
 // each kind's patches: smoke and mist share the haze patches; scent shows to nobody

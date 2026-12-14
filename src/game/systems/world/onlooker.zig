@@ -3,9 +3,10 @@
 const FightScene = @import("../fight/Scene.zig");
 const engine = @import("engine");
 const Onlooker = @import("../../entities/Onlooker.zig");
+const ui_dialogue_reactions = @import("../../ui/dialogue/reactions.zig");
 const sfx = @import("../../audio/sfx.zig");
 const Player = @import("../../Player.zig");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 
 // her foot coming home, a semitone under the one stepping back
 const home_pitch = -15;
@@ -25,7 +26,8 @@ pub fn near(player: *const Player) bool {
 // a gasp as she startles, her skirt's swish and a foot as she steps back, a foot once home
 pub fn step(scene: FightScene, princess: *Onlooker) void {
     const was = princess.*;
-    princess.step(.princess, scene.player.form, near(scene.player));
+    const stance = ui_dialogue_reactions.stance(.princess, scene.player.form);
+    princess.step(stance, scene.player.form, near(scene.player));
     const now = princess.*;
     const spot = middle();
     const pan = sfx.pan_of(spot[0] - scene.player.feet_middle()[0]);

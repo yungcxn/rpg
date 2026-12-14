@@ -10,28 +10,12 @@ const engine = @import("engine");
 
 pub const max = 160;
 
-// leaf, tilt, edge: a leaf face on, turned, edge on, its stem the ramp step down
-// the star sits in slot 12: slot 11's cells hold other art
-pub const Shape = enum(u4) {
-    dot,
-    wide,
-    tall,
-    blob,
-    slash,
-    lash,
-    plus,
-    seed,
-    leaf,
-    tilt,
-    edge,
-    star = 12,
-};
 const first_row = 6;
 // the origin pixel of every shape in its cell (2 px margins: the sheet bevels nothing there)
 pub const origin = [2]f32{ 2, 13 };
 
 // shapes 8.. sit right of the first eight, in the same four rows
-pub fn shape_cell(shape: Shape, color: palette.Color, glow: bool) u32 {
+pub fn shape_cell(shape: kinds.Shape, color: palette.Color, glow: bool) u32 {
     const index: u8 = @backingInt(shape);
     const column = index / 8 * 32 + index % 2 * 16 + @backingInt(color);
     const cell = engine.cell.at(@intCast(column), @intCast(first_row + index % 8 / 2));
@@ -64,7 +48,7 @@ const aim_far = 5;
 // how a leaf in the air shows through its swing, an eighth of it a pose: a rocking one
 // tilts with the swing, edge on at the turns and mirrored on the way back; a tumbling one
 // turns over twice a swing, its paler back catching the sun half the time
-const Pose = struct { shape: Shape, flip: bool = false, back: bool = false };
+const Pose = struct { shape: kinds.Shape, flip: bool = false, back: bool = false };
 const rocking = [8]Pose{
     .{ .shape = .leaf },               .{ .shape = .tilt },
     .{ .shape = .edge },               .{ .shape = .tilt, .flip = true },
@@ -194,7 +178,7 @@ fn hit_sprite_at(pool: *const Pool, i: usize, at: [2]f32) engine.layout.Sprite {
 }
 
 // the 2 px shape along a fast motion on screen (z up is screen y up), null when slow
-fn streak(velocity: [3]i32) ?Shape {
+fn streak(velocity: [3]i32) ?kinds.Shape {
     const screen_x = velocity[0];
     const screen_y = velocity[1] - velocity[2];
     const fast: i32 = @round(streak_speed * engine.particles.vel_one);
@@ -280,10 +264,10 @@ test "a particle draws as its shape's cell, on whole px, origin pixel on its spo
         }
     }
     // a fast spark streaks along its motion
-    try t.expectEqual(Shape.wide, streak(.{ 512, 0, 0 }).?);
-    try t.expectEqual(Shape.tall, streak(.{ 0, 0, 512 }).?);
-    try t.expectEqual(Shape.lash, streak(.{ 384, 0, 384 }).?);
-    try t.expectEqual(@as(?Shape, null), streak(.{ 50, 0, 50 }));
+    try t.expectEqual(kinds.Shape.wide, streak(.{ 512, 0, 0 }).?);
+    try t.expectEqual(kinds.Shape.tall, streak(.{ 0, 0, 512 }).?);
+    try t.expectEqual(kinds.Shape.lash, streak(.{ 384, 0, 384 }).?);
+    try t.expectEqual(@as(?kinds.Shape, null), streak(.{ 50, 0, 50 }));
 }
 
 test "a poison drop streaks the way it flies on screen, round when slow, mirrored going left" {
@@ -316,7 +300,7 @@ test "a poison drop streaks the way it flies on screen, round when slow, mirrore
 
 test "every shape cell holds its shape, every color in the palette's place" {
     @setEvalBranchQuota(100_000);
-    const pixels = std.enums.EnumArray(Shape, u8).init(.{
+    const pixels = std.enums.EnumArray(kinds.Shape, u8).init(.{
         .dot = 1,
         .wide = 2,
         .tall = 2,
@@ -330,7 +314,7 @@ test "every shape cell holds its shape, every color in the palette's place" {
         .edge = 3,
         .star = 9,
     });
-    for (std.enums.values(Shape)) |shape| for (1..16) |color_index| {
+    for (std.enums.values(kinds.Shape)) |shape| for (1..16) |color_index| {
         const color: palette.Color = @fromBackingInt(@intCast(color_index));
         const cell: engine.layout.Cell = @bitCast(shape_cell(shape, color, false));
         const left = @as(usize, cell.tx) * engine.layout.tile_px;

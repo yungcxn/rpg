@@ -5,7 +5,7 @@ const sfx = @import("../../audio/sfx.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const mob_cues = @import("../../entities/mobs/cues.zig");
 const tripod = @import("../../entities/mobs/tripod.zig");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const Scene = @import("Scene.zig");
 const Hedge = @import("../weapons/Hedge.zig");
 const hurt = @import("hurt.zig");
@@ -16,7 +16,7 @@ const hits = @import("hits.zig");
 const Annoy = @import("Annoy.zig");
 const Uses = @import("../world/Uses.zig");
 const engine = @import("engine");
-const grid = @import("../../world/overworld/grid.zig");
+const grid = @import("../../world/grid.zig");
 const mob_kinds = @import("../../entities/mobs/kinds.zig");
 const EntitiesStatus = @import("../../entities/Status.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
@@ -52,8 +52,9 @@ pub fn step(scene: Scene, hedge: *const Hedge) void {
     scene.mobs.quiet = hour < banger_from or hour >= banger_until;
     scene.mobs.track(player_at);
     const view = @Vector(2, f32){ engine.layout.max_view[0], engine.layout.max_view[1] };
-    scene.mobs.band = .of_view(overworld.camera(player_at, view), view, Mobs.band_padding_px);
+    scene.mobs.band = .of_view(overworld.camera(player_at, view), view, mob_types.band_padding_px);
     var fenced: grid.Tiles.Solid = undefined;
+    const cover = &overworld.baked.cover;
     const solid = if (hedge.holding()) blk: {
         fenced = scene.solid.*;
         hedge.fence(&fenced);
@@ -68,7 +69,13 @@ pub fn step(scene: Scene, hedge: *const Hedge) void {
         }
         if (!scene.statuses.acts(EntitiesStatus.Carrier.mob(i))) continue;
         const aim = annoy.aim(scene, i, player_at);
-        const event = scene.mobs.update(i, Annoy.point(scene, aim, player_at), scene.tick, solid);
+        const event = scene.mobs.update(
+            i,
+            Annoy.point(scene, aim, player_at),
+            scene.tick,
+            solid,
+            cover,
+        );
         const attacks = if (event) |fired| fired == .lunge or fired == .bang else false;
         if (attacks and misfire(scene, i)) continue;
         voice(scene, i, event, player_at);
@@ -356,7 +363,7 @@ pub fn tripod_tick(scene: Scene, i: usize, event: ?mob_types.Event) void {
     if (mobs.state[i] != .burst) return;
     if (!mobs.tripods.of(i).spent) tripod_hit(scene, i);
     if (event != .burst) return;
-    const line = mobs.beam_line(i);
+    const line = mobs.beam_line(i, &overworld.baked.cover);
     const delta = line[1] - line[0];
     const len = engine.vecmath.len(delta);
     var along: f32 = tripod_dust_px;
@@ -375,7 +382,7 @@ pub fn tripod_tick(scene: Scene, i: usize, event: ?mob_types.Event) void {
 pub fn tripod_hit(scene: Scene, i: usize) void {
     const mobs = scene.mobs;
     const mob_feet = mobs.feet(i);
-    const line = mobs.beam_line(i);
+    const line = mobs.beam_line(i, &overworld.baked.cover);
     var first: f32 = 2;
     var struck: ?usize = null;
     for (0..mobs.n) |j| {

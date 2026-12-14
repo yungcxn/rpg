@@ -3,11 +3,10 @@
 const std = @import("std");
 const particles = @import("../fx/particles.zig");
 const weather = @import("weather.zig");
-const overworld = @import("overworld.zig");
 const engine = @import("engine");
 const particle_kinds = @import("../fx/particles/kinds.zig");
-const overworld_types = @import("overworld/types.zig");
-const grid = @import("overworld/grid.zig");
+const ground = @import("ground.zig");
+const grid = @import("grid.zig");
 
 // the air leaves this much of the pool to what steps and hits throw
 const room = particles.max - 64;
@@ -87,17 +86,25 @@ pub const Now = struct {
 // side they stand on (-1..1)
 pub const Crowns = struct { around: f32 = 0, tipped: f32 = 0, side: f32 = 0 };
 
-pub fn spawn(pool: *particles.Pool, world: *const overworld_types.Overworld, now: Now) Crowns {
+// the map as the air reads it: the tree tops, the walls, what lies near a tile, the meadows
+pub const Land = struct {
+    trees: []const [2]f32,
+    solid: *const grid.Tiles.Solid,
+    near: *const [grid.w * grid.h]ground.Near,
+    fireflies: []const [2]f32,
+};
+
+pub fn spawn(pool: *particles.Pool, land: Land, now: Now) Crowns {
     const strength = now.weather.gusts();
     pool.gusts = strength;
-    const heard = crowns(pool, world, now, strength);
+    const heard = crowns(pool, land, now, strength);
     if (pool.n >= room) return heard;
     const wet = now.weather.rain() > 0;
     const day = now.hour >= sun_hours[0] and now.hour < sun_hours[1];
     if (wet or !day) return heard;
-    fluff(pool, world, now, strength);
-    specks(pool, world, now, strength);
-    if (now.tick % engine.wind.wind_ticks == 0) streams(pool, world, now, strength);
+    fluff(pool, land, now, strength);
+    specks(pool, land, now, strength);
+    if (now.tick % engine.wind.wind_ticks == 0) streams(pool, land, now, strength);
     return heard;
 }
 
@@ -135,7 +142,7 @@ fn crown_leaf(kind: particle_kinds.Id) bool {
 // shed leaves while the pool has room for them
 fn crowns(
     pool: *particles.Pool,
-    world: *const overworld_types.Overworld,
+    land: Land,
     now: Now,
     strength: f32,
 ) Crowns {
@@ -145,7 +152,7 @@ fn crowns(
     for (pool.kind[0..pool.n]) |kind| leaves += @intFromBool(crown_leaf(kind));
     const sheds = step and pool.n < room and leaves < max_leaves;
     const walk: Walk = .{ .now = now, .strength = strength, .step = step, .sheds = sheds };
-    for (world.trees) |top_left| crown(pool, &heard, walk, top_left, lone);
+    for (land.trees) |top_left| crown(pool, &heard, walk, top_left, lone);
 
     const listener = now.at;
     const band: f32 = grid.forest_band * engine.layout.tile_px;
@@ -200,14 +207,14 @@ fn shed(pool: *particles.Pool, now: Now, strength: f32, top_left: [2]f32, shape:
 }
 
 // open ground: in the map, nothing standing there, clear of the forest band
-fn open(world: *const overworld_types.Overworld, at: [2]f32) bool {
+fn open(land: Land, at: [2]f32) bool {
     const off_map = at[0] < 0 or at[1] < 0 or at[0] >= map[0] or at[1] >= map[1];
     if (off_map) return false;
     const tile_x: usize = @intFromFloat(at[0] / engine.layout.tile_px);
     const tile_y: usize = @intFromFloat(at[1] / engine.layout.tile_px);
     const index = tile_y * grid.w + tile_x;
-    return !world.solid[index] and
-        world.near[index][@backingInt(overworld_types.Place.forest)] >= open_tiles;
+    return !land.solid[index] and
+        land.near[index][@backingInt(ground.Place.forest)] >= open_tiles;
 }
 
 fn in_view(pool: *particles.Pool, center: [2]f32, half: [2]f32) [2]f32 {
@@ -217,12 +224,12 @@ fn in_view(pool: *particles.Pool, center: [2]f32, half: [2]f32) [2]f32 {
 
 fn fluff(
     pool: *particles.Pool,
-    world: *const overworld_types.Overworld,
+    land: Land,
     now: Now,
     strength: f32,
 ) void {
     if (pool.count(.mote) >= max_fluff) return;
-    const meadow = for (world.fireflies) |spot| {
+    const meadow = for (land.fireflies) |spot| {
         if (close_by(spot, now.at, meadow_reach)) break true;
     } else false;
     if (!meadow or !pool.chance(fluff_every)) return;
@@ -234,14 +241,14 @@ fn fluff(
 
 fn specks(
     pool: *particles.Pool,
-    world: *const overworld_types.Overworld,
+    land: Land,
     now: Now,
     strength: f32,
 ) void {
     const every: u32 = if (now.weather.of(.fog) > fog_dense) 2 * speck_every else speck_every;
     if (!pool.chance(every) or pool.count(.speck) >= max_specks) return;
     const at = in_view(pool, now.at, view_half);
-    if (!open(world, at)) return;
+    if (!open(land, at)) return;
     const drift = engine.particles.blown(now.tick, at, strength);
     const height = pool.range(4, 16);
     pool.emit(.speck, at, height, .{ drift, pool.range(-0.02, 0.02), pool.range(-0.01, 0.015) });
@@ -249,14 +256,14 @@ fn specks(
 
 fn streams(
     pool: *particles.Pool,
-    world: *const overworld_types.Overworld,
+    land: Land,
     now: Now,
     strength: f32,
 ) void {
     const spots: usize = @intFromFloat(stream_spots + windy_spots * now.weather.of(.windy));
     for (0..spots) |_| {
         const head = in_view(pool, now.at, view_half);
-        if (!open(world, head) or !picks_up(now.tick, head, strength)) continue;
+        if (!open(land, head) or !picks_up(now.tick, head, strength)) continue;
         if (pool.count(.speck) >= max_blown) return;
         const drift = engine.particles.blown(now.tick, head, strength);
         const back: f32 = if (drift < 0) 1 else -1;
@@ -282,7 +289,7 @@ fn streams(
 // in one tick
 const Seen = struct { leaves: usize = 0, specks: usize = 0, fluff: usize = 0, burst: usize = 0 };
 
-fn seen(tile: [2]f32, hour: f32, conditions: weather.State, ticks: u32) Seen {
+fn seen(land: Land, tile: [2]f32, hour: f32, conditions: weather.State, ticks: u32) Seen {
     var pool: particles.Pool = .{};
     var out: Seen = .{};
     const at = [2]f32{ tile[0] * engine.layout.tile_px, tile[1] * engine.layout.tile_px };
@@ -292,7 +299,7 @@ fn seen(tile: [2]f32, hour: f32, conditions: weather.State, ticks: u32) Seen {
         _ = pool.step();
         const kept = pool.n;
         const now: Now = .{ .tick = tick, .at = at, .hour = hour, .weather = conditions };
-        _ = spawn(&pool, &overworld.baked, now);
+        _ = spawn(&pool, land, now);
         var motes: usize = 0;
         for (pool.kind[kept..pool.n]) |kind| {
             out.leaves += @intFromBool(crown_leaf(kind));
@@ -306,25 +313,27 @@ fn seen(tile: [2]f32, hour: f32, conditions: weather.State, ticks: u32) Seen {
 }
 
 test "crowns shed leaves as gusts tip them, more in a windy spell, none far from trees" {
+    const land = @import("../overworld.zig").baked.air_land();
     const t = std.testing;
     // a minute under the lone tree at tile 44, 22; by the west forest; out in the middle
     const minute = 3600;
-    const calm = seen(.{ 46, 27 }, 22, .{}, minute);
-    const windy = seen(.{ 46, 27 }, 22, .{ .kind = .windy, .strength = 1 }, minute);
+    const calm = seen(land, .{ 46, 27 }, 22, .{}, minute);
+    const windy = seen(land, .{ 46, 27 }, 22, .{ .kind = .windy, .strength = 1 }, minute);
     try t.expect(calm.leaves >= 3);
     try t.expect(windy.leaves > calm.leaves * 2);
-    try t.expect(seen(.{ 6, 30 }, 22, .{}, minute).leaves >= 3);
-    try t.expectEqual(@as(usize, 0), seen(.{ 50, 40 }, 22, .{}, minute).leaves);
+    try t.expect(seen(land, .{ 6, 30 }, 22, .{}, minute).leaves >= 3);
+    try t.expectEqual(@as(usize, 0), seen(land, .{ 50, 40 }, 22, .{}, minute).leaves);
 }
 
 test "motes hang in the sun by day, the gusts blow streams of them; none at night or in rain" {
+    const land = @import("../overworld.zig").baked.air_land();
     const t = std.testing;
-    const day = seen(.{ 46, 30 }, 11, .{}, 1200);
+    const day = seen(land, .{ 46, 30 }, 11, .{}, 1200);
     try t.expect(day.specks >= 20);
     // a stream sets off: several motes in one tick
-    const gusty = seen(.{ 46, 30 }, 11, .{ .kind = .windy, .strength = 1 }, 1200);
+    const gusty = seen(land, .{ 46, 30 }, 11, .{ .kind = .windy, .strength = 1 }, 1200);
     try t.expect(gusty.burst >= stream_len[0] and gusty.specks > day.specks);
-    try t.expectEqual(@as(usize, 0), seen(.{ 46, 30 }, 22, .{}, 1200).specks);
-    const rain = seen(.{ 46, 30 }, 11, .{ .kind = .rain, .strength = 1 }, 1200);
+    try t.expectEqual(@as(usize, 0), seen(land, .{ 46, 30 }, 22, .{}, 1200).specks);
+    const rain = seen(land, .{ 46, 30 }, 11, .{ .kind = .rain, .strength = 1 }, 1200);
     try t.expectEqual(@as(usize, 0), rain.specks + rain.fluff);
 }

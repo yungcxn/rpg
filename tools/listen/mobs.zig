@@ -125,6 +125,9 @@ const Result = struct {
     played: std.EnumSet(sim.recipes.Id),
 };
 
+// a mob heard alone sees through everything: no map cover
+const no_cover: sim.grid.Tiles.Solid = @splat(false);
+
 fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
     const world = &sim.overworld.baked;
     var mobs: sim.Mobs = .init(world.mob_homes[0..1], &.{move.kind});
@@ -157,7 +160,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
                     .turned, .rolled, .slipped, .toppled, .wound, .cracked, .hauled, .none => {},
                 }
             };
-            const event = mobs.update(0, at, tick, &world.solid);
+            const event = mobs.update(0, at, tick, &world.solid, &no_cover);
             const sound = switch (side) {
                 .new => if (sim.mob_cues.mob_sound(&mobs, 0, event, tick + 1)) |cue|
                     cue.sound

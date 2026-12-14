@@ -19,7 +19,7 @@ const audio_kit = @import("../../audio/kit.zig");
 const audio_sfx = @import("../../audio/sfx.zig");
 const WorldClouds = @import("../../world/Clouds.zig");
 const world_weather = @import("../../world/weather.zig");
-const world_overworld_grid = @import("../../world/overworld/grid.zig");
+const world_grid = @import("../../world/grid.zig");
 const FightEdge = @import("../../fight/Edge.zig");
 const CardsBinder = @import("../../cards/Binder.zig");
 const input_controls = @import("../../input/controls.zig");
@@ -48,7 +48,7 @@ dummy: *EntitiesDummy,
 statuses: *EntitiesStatus,
 shots: *EntitiesShots,
 progress: *EntitiesProgress,
-solid: *world_overworld_grid.Tiles.Solid,
+solid: *world_grid.Tiles.Solid,
 clouds: *WorldClouds,
 carrying: *carry.State,
 grip: *?Grip,

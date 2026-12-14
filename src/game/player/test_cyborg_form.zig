@@ -6,17 +6,18 @@ const Player = @import("../Player.zig");
 const art_cyborg = @import("../art/forms/cyborg.zig");
 const engine = @import("engine");
 const Form = @import("Form.zig");
+const fight_forms = @import("../fight/forms.zig");
 const cyborg = @import("../fight/forms/cyborg.zig");
 const look = @import("look.zig");
-const overworld_grid = @import("../world/overworld/grid.zig");
-const overworld = &@import("../world/overworld.zig").baked;
+const overworld_grid = @import("../world/grid.zig");
+const overworld = &@import("../overworld.zig").baked;
 const empty: overworld_grid.Tiles.Solid = @splat(false);
 
 fn run(player: *Player, input: Player.Input, n: usize) void {
     for (0..n) |_| player.update(input, &overworld.solid);
 }
 
-fn change_into(player: *Player, target: Form.FormId) void {
+fn change_into(player: *Player, target: fight_forms.Id) void {
     player.form = if (target == .human) .wolf else .human;
     player.update(.{ .morph = true, .ring = target }, &overworld.solid);
     while (player.mode == .morph) player.update(.{}, &overworld.solid);
@@ -69,7 +70,7 @@ test "afterimages: three behind the cyborg's dash a stride apart, none for the o
     }
     try std.testing.expectEqual(@as(usize, 3), most);
     try std.testing.expectEqual(@as(usize, 0), player.afterimages(&found, 1).len);
-    for ([_]Form.FormId{ .human, .wolf }) |id| {
+    for ([_]fight_forms.Id{ .human, .wolf }) |id| {
         var other = Player.init(overworld.spawn);
         other.form = id;
         other.update(.{ .press = .roll, .x = 1 }, &overworld.solid);

@@ -3,10 +3,10 @@
 const EntitiesStatus = @import("../../entities/Status.zig");
 const Game = @import("../../Game.zig");
 const dreck = @import("dreck.zig");
-const fight_combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
-const world_overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const fight_weapons_dreck = @import("../../fight/weapons/dreck.zig");
 
 const t = std.testing;
@@ -50,7 +50,7 @@ test "dreck: the twist sticks in a struck mob, a heavy press rips it out for +2 
     game.player.weapon = .dreck;
     game.mobs.hp[0] = 2000;
     game.step(test_util.press(.heavy));
-    const twist = fight_combat.spec(.dreck, .heavy);
+    const twist = fight_classes.spec(.dreck, .heavy);
     for (0..twist.windup + twist.active + 10) |_| game.step(.empty);
     try t.expectEqual(.heavy, game.player.move);
     try t.expect(game.player.stuck_in(twist));
@@ -60,7 +60,7 @@ test "dreck: the twist sticks in a struck mob, a heavy press rips it out for +2 
     game.step(test_util.press(.heavy));
     try t.expectEqual(.rip, game.player.move);
     for (0..30) |_| game.step(.empty);
-    const rip = fight_combat.spec(.dreck, .rip);
+    const rip = fight_classes.spec(.dreck, .rip);
     try t.expectEqual(2000 - twist.damage - rip.damage, game.mobs.hp[0]);
 }
 
@@ -70,7 +70,7 @@ test "dreck: a twist left alone slips out after its window" {
     game.player.weapon = .dreck;
     game.mobs.hp[0] = 2000;
     game.step(test_util.press(.heavy));
-    const twist = fight_combat.spec(.dreck, .heavy);
+    const twist = fight_classes.spec(.dreck, .heavy);
     var ticks: u32 = 0;
     while (game.player.mode == .attack and ticks < 200) : (ticks += 1) game.step(.empty);
     try t.expect(game.player.mode != .attack);
@@ -84,7 +84,7 @@ test "gunk: a gunked mob's lunge misfires, stalls and hurts itself by the stacks
     for (0..2) |_| game.statuses.add(carrier, .gunk, 1, 3);
     const hp = game.mobs.hp[0];
     const health = game.vitals.health;
-    const home = world_overworld.baked.mob_homes[0];
+    const home = overworld.baked.mob_homes[0];
     game.player.place(.{ home[0] + 24, home[1] - 14 });
     game.player.dir = .left;
     for (0..200) |_| {

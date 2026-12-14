@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const text = @import("text.zig");
-const speakers = @import("../audio/speakers.zig");
+const speakers = @import("speakers.zig");
 const Strings = @import("text/Strings.zig");
 
 pub const width = 298;

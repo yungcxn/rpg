@@ -1,6 +1,6 @@
 //! which sprites the view and its sun shadows reach, where a sprite stands and its y sort
 
-const layout = @import("Renderer/shaders/layout.zig");
+const layout = @import("shaders/layout.zig");
 
 pub fn visible(sprite: layout.Sprite, cam: [2]f32, view: [2]f32) bool {
     return overlaps(sprite, .{ cam[0], cam[1], cam[0] + view[0], cam[1] + view[1] });

@@ -4,6 +4,7 @@
 // balance
 const std = @import("std");
 const combat = @import("combat.zig");
+const classes = @import("classes.zig");
 const engine = @import("engine");
 
 pub const Row = struct {
@@ -29,7 +30,7 @@ fn float(x: anytype) f32 {
 }
 
 pub fn row(comptime weapon: combat.Weapon) Row {
-    const class = combat.classes.getPtrConst(weapon);
+    const class = classes.by_weapon.getPtrConst(weapon);
     var out: Row = .{ .weapon = weapon };
     for (combat.lights[0..class.lights], 0..) |move, index| {
         const spec = class.moves.get(move);
@@ -44,7 +45,7 @@ pub fn row(comptime weapon: combat.Weapon) Row {
 }
 
 pub const rows = blk: {
-    const blades = combat.all_blades;
+    const blades = classes.all_blades;
     var out: [blades.len]Row = undefined;
     for (blades, 0..) |w, i| out[i] = row(w);
     break :blk out;

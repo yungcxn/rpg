@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const lighting = @import("../world/lighting.zig");
-const overworld = @import("../world/overworld.zig");
+const overworld = @import("../overworld.zig");
 const Game = @import("../Game.zig");
 const particles = @import("../fx/particles.zig");
 const Mobs = @import("../entities/Mobs.zig");
@@ -282,7 +282,7 @@ fn crab_heard(mobs: *Mobs, at: [2]f32, until: mob_types.State) [200]?recipes.Id 
     for (&out, 0..) |*slot, tick_index| {
         if (tick_index > 0 and mobs.state[0] == until) break;
         const tick: u32 = @intCast(tick_index);
-        const event = mobs.update(0, at, tick, &overworld.baked.solid);
+        const event = mobs.update(0, at, tick, &overworld.baked.solid, &overworld.baked.cover);
         slot.* = mob_cues.crab_sound(mobs, 0, event, tick);
     }
     return out;

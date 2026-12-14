@@ -6,10 +6,10 @@ const Player = @import("../Player.zig");
 const player_bound = @import("bound.zig");
 const art_leopard = @import("../art/forms/leopard.zig");
 const engine = @import("engine");
-const Form = @import("Form.zig");
+const fight_forms = @import("../fight/forms.zig");
 const look = @import("look.zig");
 
-const overworld = &@import("../world/overworld.zig").baked;
+const overworld = &@import("../overworld.zig").baked;
 
 fn leopard() Player {
     var player = Player.init(overworld.spawn);
@@ -24,7 +24,7 @@ fn run(player: *Player, input: Player.Input, n: usize) void {
 
 test "the animal ring's tap changes into the leopard, who fights with strikes and no blade" {
     const player = leopard();
-    try std.testing.expectEqual(Form.FormId.leopard, player.form);
+    try std.testing.expectEqual(fight_forms.Id.leopard, player.form);
     try std.testing.expectEqual(combat.Weapon.strikes, player.fighter());
     try std.testing.expect(!player.shape().can_parry and player.shape().bounds);
 }

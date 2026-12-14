@@ -3,7 +3,7 @@
 
 const player_health = @import("../../player/health.zig");
 const fight_hp = @import("../../fight/hp.zig");
-const world_overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const Scene = @import("Scene.zig");
 const CardsWorn = @import("../cards/Worn.zig");
 const engine = @import("engine");
@@ -50,7 +50,7 @@ pub fn hazards(scene: Scene) void {
     }
     if (scene.player.invulnerable()) return;
     const feet = scene.player.feet();
-    for (world_overworld.baked.hazards) |box| {
+    for (overworld.baked.hazards) |box| {
         if (!engine.vecmath.overlaps(feet, box)) continue;
         take(scene, fight_hp.half_heart, .{ box[0] + box[2] / 2, box[1] + box[3] / 2 });
         return;

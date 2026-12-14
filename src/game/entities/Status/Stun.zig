@@ -1,13 +1,13 @@
 //! stun: Shears' Snap shut stands the carrier still `ticks` a stack held
 const std = @import("std");
-const Status = @import("../Status.zig");
+const carriers = @import("carriers.zig");
 
 const Stun = @This();
 
 pub const ticks = 30;
 
 // ticks a stunned carrier still stands
-left: [Status.carriers]u16 = @splat(0),
+left: [carriers.count]u16 = @splat(0),
 
 pub fn tick(self: *Stun) void {
     for (&self.left) |*left| left.* -|= 1;
@@ -16,6 +16,7 @@ pub fn tick(self: *Stun) void {
 const t = std.testing;
 
 test "a stun stack stands its carrier still half a second a stack held, none added while stunned" {
+    const Status = @import("../Status.zig");
     var statuses: Status = .{};
     var out: [Status.capacity]Status.Drop = undefined;
     const carrier = Status.Carrier.mob(2);

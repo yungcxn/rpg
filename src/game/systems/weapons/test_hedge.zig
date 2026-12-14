@@ -6,7 +6,7 @@ const art_props = @import("../../art/props.zig");
 const engine = @import("engine");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
-const world_overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 
 const t = std.testing;
 
@@ -15,7 +15,7 @@ fn chain_at_dummy(blade: u2) Game {
     var game = Game.init_plain();
     game.mobs.n = 0;
     game.skilltree.set_blade_level(.hedgecutter, blade);
-    const dummy = world_overworld.baked.dummy;
+    const dummy = overworld.baked.dummy;
     game.player.place(.{ dummy[0] - 18, dummy[1] });
     game.player.dir = .right;
     for (0..240) |k| {
@@ -43,7 +43,7 @@ fn oldest_standing(hedge: *const Hedge) usize {
 
 // one grazer and a wall of one bramble the tile right of its feet
 fn grazer_by_wall(game: *Game) void {
-    test_util.arena(game, world_overworld.baked.mob_homes[0..1], &.{.grazer});
+    test_util.arena(game, overworld.baked.mob_homes[0..1], &.{.grazer});
     game.mobs.hp[0] = 1000;
     const base = game.mobs.base_of(0);
     const at = [2]u8{
@@ -102,7 +102,7 @@ const flip_bit: u32 = @bitCast(
 test "hedge wall: the player walks through the brambles" {
     var game = Game.init_plain();
     game.mobs.n = 0;
-    const dummy = world_overworld.baked.dummy;
+    const dummy = overworld.baked.dummy;
     game.player.place(.{ dummy[0] - 64, dummy[1] + 24 });
     const feet = game.player.feet();
     var wall: Hedge.Wall = .{ .age = 2 * Hedge.rise_frame };

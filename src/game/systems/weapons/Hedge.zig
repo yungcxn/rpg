@@ -5,13 +5,13 @@
 const std = @import("std");
 const Mobs = @import("../../entities/Mobs.zig");
 const half_tile = engine.layout.tile_px / 2;
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const FightScene = @import("../fight/Scene.zig");
 const hits = @import("../fight/hits.zig");
 const art_ground = @import("../../art/ground.zig");
 const art_props = @import("../../art/props.zig");
 const engine = @import("engine");
-const grid = @import("../../world/overworld/grid.zig");
+const grid = @import("../../world/grid.zig");
 
 const Hedge = @This();
 

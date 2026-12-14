@@ -7,9 +7,10 @@ const engine = @import("engine");
 const entities_mobs_types = @import("../../entities/mobs/types.zig");
 const entities_objects = @import("../../entities/objects.zig");
 const fight_combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
-const world_overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 
 const t = std.testing;
 
@@ -81,7 +82,7 @@ test "wellchain: lights in a row quicken, a pause drops the momentum" {
         momentum.* = game.player.niche.momentum;
     }
     try t.expectEqualSlices(u2, &.{ 1, 2, 3 }, &steps);
-    const plain = fight_combat.spec(.wellchain, game.player.move);
+    const plain = fight_classes.spec(.wellchain, game.player.move);
     try t.expect(game.player.spec().windup < plain.windup);
     run(&game, 90);
     game.step(test_util.press(.attack));
@@ -94,7 +95,7 @@ test "wellchain: the whirl hits all around the feet, behind too" {
     game.player.dir = .right;
     game.player.move = .whirl;
     game.player.mode = .attack;
-    game.player.mode_ticks = fight_combat.spec(.wellchain, .whirl).windup;
+    game.player.mode_ticks = fight_classes.spec(.wellchain, .whirl).windup;
     const box = game.player.sword_box().?;
     try t.expect(engine.vecmath.overlaps(box, game.mobs.body_of(0)));
 }
@@ -103,7 +104,7 @@ test "wellchain: the slam lands far ahead, not at the feet" {
     var game = wellchain_game(.grazer, 14);
     game.player.move = .charged;
     game.player.mode = .attack;
-    game.player.mode_ticks = fight_combat.spec(.wellchain, .charged).windup;
+    game.player.mode_ticks = fight_classes.spec(.wellchain, .charged).windup;
     const box = game.player.sword_box().?;
     try t.expect(!engine.vecmath.overlaps(box, game.mobs.body_of(0)));
     try t.expect(box[0] > game.player.feet()[0] + 20);
@@ -114,7 +115,7 @@ test "wellchain: the slam's dust wave rings the claw's bite, not the blow's midd
     game.parts.n = 0;
     game.player.move = .charged;
     game.player.mode = .attack;
-    game.player.mode_ticks = fight_combat.spec(.wellchain, .charged).windup;
+    game.player.mode_ticks = fight_classes.spec(.wellchain, .charged).windup;
     const middle = engine.vecmath.middle(game.player.sword_box().?);
     game.runs.well.step(game.make_scene(), game.player.sword_box());
     var sum = @Vector(2, f32){ 0, 0 };
@@ -138,7 +139,7 @@ fn below(game: *Game, kind: entities_objects.Object, tiles: f32) @Vector(2, f32)
     game.mobs.n = 0;
     game.player.weapon = .wellchain;
     const i = test_util.first_object(kind);
-    const spot = world_overworld.baked.obj_pos[i];
+    const spot = overworld.baked.obj_pos[i];
     game.player.place(.{ spot[0], spot[1] + engine.layout.tile_px * (1 + tiles) - Player.box_y });
     game.player.dir = .up;
     return spot;
@@ -157,7 +158,7 @@ test "wellchain: a hooked pot flies off its tile and breaks at the feet" {
     }
     try t.expect(flew);
     try t.expect(broke);
-    try t.expect(!game.solid[world_overworld.tile_index(spot)]);
+    try t.expect(!game.solid[overworld.tile_index(spot)]);
 }
 
 test "wellchain: a hooked rock draws the player to it" {
@@ -238,7 +239,7 @@ test "wellchain: its own sounds: the lash and its clank, the hook taking hold, t
     try t.expect(hooked and reeled);
     game.player.move = .charged;
     game.player.mode = .attack;
-    game.player.mode_ticks = fight_combat.spec(.wellchain, .charged).windup;
+    game.player.mode_ticks = fight_classes.spec(.wellchain, .charged).windup;
     game.blade_was_out = false;
     game.runs.well.step(game.make_scene(), game.player.sword_box());
     try t.expect(game.sounds.contains(.wellchain_slam_land));
@@ -288,7 +289,7 @@ test "wrecking ball: the round swings the reeled catch into a mob, then flings i
     var clashed = false;
     var angles: u32 = 0;
     var last = game.mobs.middle(0);
-    const round = fight_combat.spec(.wellchain, .heavy2);
+    const round = fight_classes.spec(.wellchain, .heavy2);
     var released: ?f32 = null;
     for (0..60) |_| {
         if (game.player.move != .heavy2 or game.player.mode != .attack) break;

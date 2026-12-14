@@ -7,7 +7,7 @@ const Game = @import("../../Game.zig");
 const ui_hint = @import("../../ui/hint.zig");
 const test_util = @import("../test_util.zig");
 const items = @import("../../items.zig");
-const Form = @import("../../player/Form.zig");
+const fight_forms = @import("../../fight/forms.zig");
 
 // no line on the ground, the circle only on landing (the user 2026-12-04)
 test "the cyborg dash leaves no line while it runs and rings the ground where it lands" {
@@ -48,7 +48,7 @@ test "the cyborg dash: the jet and its servo at the start, the small landing onc
 
 test "the human roll and the wolf dash leave no line and no ring" {
     const t = std.testing;
-    for ([_]Form.FormId{ .human, .wolf }) |form| {
+    for ([_]fight_forms.Id{ .human, .wolf }) |form| {
         var game = Game.init_plain();
         game.player.form = form;
         game.step(test_util.press(.roll));
@@ -67,11 +67,11 @@ test "the plated-ring in the active left slot: a tap changes into the cyborg, ga
     try t.expectEqual(ui_hint.Hint.cycle, game.hint);
     game.step(.empty);
     game.step(test_util.press(.morph));
-    try t.expectEqual(Form.FormId.cyborg, game.player.morph_to);
+    try t.expectEqual(fight_forms.Id.cyborg, game.player.morph_to);
     while (game.player.mode == .morph) game.step(.empty);
     try t.expect(game.player.form == .cyborg and game.vitals.wolf_time < player_health.wolf_max);
     game.step(test_util.press(.morph));
-    try t.expectEqual(Form.FormId.human, game.player.morph_to);
+    try t.expectEqual(fight_forms.Id.human, game.player.morph_to);
 }
 
 test "the skill tree's arm levels reach the cyborg only for arms already drawn" {

@@ -7,7 +7,7 @@ const art_font = @import("../../art/font.zig");
 const font_faces = @import("../../art/base/font_faces.zig");
 const art_hud = @import("../../art/hud.zig");
 const engine = @import("engine");
-const speakers = @import("../../audio/speakers.zig");
+const speakers = @import("../../ui/speakers.zig");
 
 const drop_ticks = 2;
 

@@ -1,14 +1,14 @@
 //! tests: the pigeonhole in the game: a throw into the open V caught and filed, the post's grip
 
 const std = @import("std");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
 const Grip = @import("Grip.zig");
 const mob_decoy = @import("../../entities/mobs/decoy.zig");
 const engine = @import("engine");
 const mob_kinds = @import("../../entities/mobs/kinds.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
-const grid = @import("../../world/overworld/grid.zig");
+const grid = @import("../../world/grid.zig");
 const test_util = @import("../test_util.zig");
 const decoy = mob_kinds.table.get(.pigeonhole).decoy.?;
 const post = mob_kinds.table.get(.pigeonhole).attacks[0];

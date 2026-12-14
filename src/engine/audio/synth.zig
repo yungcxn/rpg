@@ -4,6 +4,8 @@ const std = @import("std");
 
 // the snes rate (22050 before 2026-11-30)
 pub const rate = 32000;
+// the frames the mixer renders at a time, the step every maker runs in
+pub const block_frames = 256;
 // `soft` values were tuned at this rate; render keeps their cutoff
 const soft_rate = 22050;
 // samples the last segment fades out over, so a sound that ends loud ends at 0

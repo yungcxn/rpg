@@ -7,7 +7,7 @@ const Game = @import("../../Game.zig");
 const bound = @import("../../player/bound.zig");
 const forms_leopard = @import("leopard.zig");
 const test_util = @import("../test_util.zig");
-const Form = @import("../../player/Form.zig");
+const fight_forms = @import("../../fight/forms.zig");
 const player_look = @import("../../player/look.zig");
 
 fn leopard() Game {
@@ -20,12 +20,12 @@ fn leopard() Game {
 
 test "the animal-ring worn: the morph key changes into the leopard, a tap changes back" {
     var game = leopard();
-    try t.expectEqual(Form.FormId.leopard, game.player.form);
+    try t.expectEqual(fight_forms.Id.leopard, game.player.form);
     game.step(.empty);
     game.step(test_util.press(.morph));
-    try t.expectEqual(Form.FormId.human, game.player.morph_to);
+    try t.expectEqual(fight_forms.Id.human, game.player.morph_to);
     while (game.player.mode == .morph) game.step(.empty);
-    try t.expectEqual(Form.FormId.human, game.player.form);
+    try t.expectEqual(fight_forms.Id.human, game.player.form);
 }
 
 test "the roll on the world: the push, a thump on the first landing, the second push" {

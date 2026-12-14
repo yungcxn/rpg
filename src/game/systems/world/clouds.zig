@@ -4,7 +4,7 @@ const std = @import("std");
 const Clouds = @import("../../world/Clouds.zig");
 const FightScene = @import("../fight/Scene.zig");
 const engine = @import("engine");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 
 // every body breathes its scent into its tile once a cloud step (the player scent, the
 // mobs with a nose musk)

@@ -359,42 +359,46 @@ fn first_owned(levels: Levels) Arm {
 }
 
 test "the saber's level picks its blade; levels differ in far more than color" {
+    const classes = @import("../classes.zig");
     const t = std.testing;
     try t.expectEqual(combat.Weapon.beam_blue, weapon(.saber, base));
     try t.expectEqual(combat.Weapon.beam_green, weapon(.saber, full));
     for (beams[0 .. beams.len - 1], beams[1..]) |weaker, stronger| {
         for ([_]combat.Move{ .light1, .light2, .heavy }) |move| {
-            const weaker_spec = combat.spec(weaker, move);
-            const stronger_spec = combat.spec(stronger, move);
+            const weaker_spec = classes.spec(weaker, move);
+            const stronger_spec = classes.spec(stronger, move);
             try t.expect(stronger_spec.damage > weaker_spec.damage);
             try t.expect(stronger_spec.poise > weaker_spec.poise);
             try t.expect(stronger_spec.reach > weaker_spec.reach);
         }
-        const lance = combat.spec(stronger, .light2).niche.lance;
-        try t.expect(lance > combat.spec(weaker, .light2).niche.lance);
+        const lance = classes.spec(stronger, .light2).niche.lance;
+        try t.expect(lance > classes.spec(weaker, .light2).niche.lance);
     }
 }
 
 test "cannon and punch: each level hits harder; the punch lunges, the cannon recoils longer" {
+    const classes = @import("../classes.zig");
     const t = std.testing;
     for (1..charge_levels) |k| {
         const weaker = release(@intCast(k));
         const stronger = release(@intCast(k + 1));
         for ([_]combat.Weapon{ .cannon, .punch }) |arm_class| {
-            const stronger_spec = combat.spec(arm_class, stronger);
-            const weaker_spec = combat.spec(arm_class, weaker);
+            const stronger_spec = classes.spec(arm_class, stronger);
+            const weaker_spec = classes.spec(arm_class, weaker);
             try t.expect(stronger_spec.damage > weaker_spec.damage);
             try t.expect(stronger_spec.poise > weaker_spec.poise);
         }
-        const lance = combat.spec(.punch, stronger).niche.lance;
-        try t.expect(lance > combat.spec(.punch, weaker).niche.lance);
-        try t.expect(combat.spec(.cannon, stronger).recover > combat.spec(.cannon, weaker).recover);
+        const lance = classes.spec(.punch, stronger).niche.lance;
+        try t.expect(lance > classes.spec(.punch, weaker).niche.lance);
+        try t.expect(
+            classes.spec(.cannon, stronger).recover > classes.spec(.cannon, weaker).recover,
+        );
     }
     for (1..6) |k| {
-        const shot = combat.spec(.cannon, release(@intCast(k)));
+        const shot = classes.spec(.cannon, release(@intCast(k)));
         try t.expect(shot.cast == .shot and !shot.blade());
         try t.expect(shot.stamina == 0 and shot.mana == 0);
-        try t.expect(combat.spec(.punch, release(@intCast(k))).blade());
+        try t.expect(classes.spec(.punch, release(@intCast(k))).blade());
     }
 }
 

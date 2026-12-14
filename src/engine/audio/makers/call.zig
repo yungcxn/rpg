@@ -6,7 +6,6 @@ const Rng = @import("../../Rng.zig");
 
 pub const voices = 12;
 const audio_pan = @import("../pan.zig");
-const Mixer = @import("../Mixer.zig");
 const one = 32767;
 // samples every note fades out over at its end (against clicks), a power of two
 const release_bits = 7;
@@ -336,8 +335,8 @@ fn solo(specs: []const Call, e: Event, dry: []i32, send: []i32) usize {
     var v: Voice = .{};
     v.start(specs, e);
     var at: usize = 0;
-    while (v.on and at + Mixer.block_frames <= send.len) : (at += Mixer.block_frames) {
-        const block = Mixer.block_frames;
+    while (v.on and at + synth.block_frames <= send.len) : (at += synth.block_frames) {
+        const block = synth.block_frames;
         v.add(specs, dry[2 * at ..][0 .. 2 * block], send[at..][0..block]);
     }
     return at;
@@ -384,20 +383,9 @@ test "a call plays and frees its voice; a seed is one singer, another seed anoth
     try t.expect(loud > 10000);
 }
 
-// the strongest upper harmonic against the strongest root (the singer's pitch is drawn)
-fn brightness(x: []const i16) f64 {
-    const Meter = @import("../../dev/Meter.zig");
-    var root: f64 = 0;
-    var f: f64 = 700;
-    while (f < 1400) : (f += 10) root = @max(root, Meter.tone_power(x, f, synth.rate));
-    var top: f64 = 0;
-    f = 3500;
-    while (f < 7000) : (f += 10) top = @max(top, Meter.tone_power(x, f, synth.rate));
-    return top / root;
-}
-
 test "a far call plays duller and wetter" {
     const t = std.testing;
+    const Meter = @import("../../dev/Meter.zig");
     var dry_n: [2 * synth.rate]i32 = @splat(0);
     var send_n: [synth.rate]i32 = @splat(0);
     var dry_f: [2 * synth.rate]i32 = @splat(0);
@@ -411,7 +399,19 @@ test "a far call plays duller and wetter" {
     var far: [synth.rate / 8]i16 = undefined;
     mono(&dry_n, &near);
     mono(&dry_f, &far);
-    try t.expect(brightness(&far) < brightness(&near) / 4);
+    // brightness: the strongest upper harmonic against the strongest root (the pitch is drawn)
+    var brightness: [2]f64 = undefined;
+    for ([_][]const i16{ &near, &far }, &brightness) |x, *bright| {
+        var root: f64 = 0;
+        var f: f64 = 700;
+        while (f < 1400) : (f += 10) root = @max(root, Meter.tone_power(x, f, synth.rate));
+        var top: f64 = 0;
+        f = 3500;
+        while (f < 7000) : (f += 10) top = @max(top, Meter.tone_power(x, f, synth.rate));
+        bright.* = top / root;
+    }
+    const near_bright, const far_bright = brightness;
+    try t.expect(far_bright < near_bright / 4);
     var dry_near: u64 = 0;
     var dry_far: u64 = 0;
     var wet_near: u64 = 0;

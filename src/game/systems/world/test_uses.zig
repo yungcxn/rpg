@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const fight_hp = @import("../../fight/hp.zig");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const lighting = @import("../../world/lighting.zig");
 const mend_every = Status.rules.get(.mend).ticks;
 const Game = @import("../../Game.zig");

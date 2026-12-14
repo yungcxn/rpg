@@ -7,17 +7,18 @@ const FightScene = @import("../fight/Scene.zig");
 const Game = @import("../../Game.zig");
 const entities_mobs_types = @import("../../entities/mobs/types.zig");
 const fight_combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const fire = @import("fire.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
-const world_overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 
 const t = std.testing;
 
 // the fire scroll in hand, a mob `dx` px to the right, mana full
 fn scroll_at(dx: f32, kind: entities_mobs_types.Kind) Game {
     var game = Game.init_plain();
-    test_util.arena(&game, world_overworld.baked.mob_homes[0..1], &.{kind});
+    test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{kind});
     _ = test_util.mob_target(&game, dx);
     game.mobs.hp[0] = 1000;
     game.player.weapon = .fire;
@@ -67,7 +68,7 @@ fn attack_held(game: *Game, held: usize) struct { bomb: bool, balls: bool } {
 }
 
 test "fire: the bomb pays its own price as it goes; under it the charge never starts" {
-    const price = fight_combat.spec(.fire, .charged).mana;
+    const price = fight_classes.spec(.fire, .charged).mana;
     var game = scroll_at(30, .grazer);
     game.vitals.mana = price + 5;
     const full = attack_held(&game, fight_combat.charge_full + 4);
@@ -119,7 +120,7 @@ test "fire: the ring catches the dummy standing in it, then not again for a whil
     game.mobs.n = 0;
     game.player.weapon = .fire;
     game.vitals.mana = @floatFromInt(game.skilltree.vessel);
-    const dummy = EntitiesDummy.feet(world_overworld.baked.dummy);
+    const dummy = EntitiesDummy.feet(overworld.baked.dummy);
     test_util.feet_at(&game, dummy - @Vector(2, f32){ fire.circle_px, 0 });
     game.runs.fire_circle.on = true;
     fire.step(&game.runs.fire_circle, game.make_scene());

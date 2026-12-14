@@ -2,7 +2,7 @@
 // wind up, lunge, recover and the kind's own), and the movement it steps with
 
 const std = @import("std");
-const grid = @import("../../world/overworld/grid.zig");
+const grid = @import("../../world/grid.zig");
 const Mobs = @import("../Mobs.zig");
 const specials = @import("specials.zig");
 const decoy = @import("decoy.zig");
@@ -39,6 +39,7 @@ pub fn act(
     target: @Vector(2, f32),
     tick: u32,
     solid: *const grid.Tiles.Solid,
+    cover: *const grid.Tiles.Solid,
 ) ?types.Event {
     const attack = kind.attack(mobs.pick[i]);
     const mid = mobs.middle(i);
@@ -87,7 +88,7 @@ pub fn act(
     };
     if (kind.beam) |beam| switch (mobs.state[i]) {
         .patrol, .alert, .chase, .plant, .count, .burst, .cool, .fold => {
-            return stalk(mobs, kind, beam, i, target, tick, solid);
+            return stalk(mobs, kind, beam, i, target, tick, solid, cover);
         },
         else => {},
     };
@@ -161,6 +162,7 @@ pub fn stalk(
     target: @Vector(2, f32),
     tick: u32,
     solid: *const grid.Tiles.Solid,
+    cover: *const grid.Tiles.Solid,
 ) ?types.Event {
     const feet = mobs.feet(i);
     const to = target - feet;
@@ -179,7 +181,11 @@ pub fn stalk(
         .patrol => {
             if (mobs.quiet) return go_fold(mobs, i, solid);
             wander(mobs, i, mobs.home[i], tick, solid);
-            if (dist < mobs.spot_px(i) and mobs.sees(i, target)) return mobs.spots(i, target);
+            if (dist < mobs.spot_px(i) and mobs.sees(
+                i,
+                target,
+                cover,
+            )) return mobs.spots(i, target);
         },
         .alert => {
             mobs.face[i] = engine.vecmath.unit(to);
@@ -196,13 +202,13 @@ pub fn stalk(
                 return null;
             }
             if (kinds.pick_for(kind, dist)) |pick| return mobs.wind_up(kind, i, pick, to);
-            const seen = mobs.sees(i, target);
+            const seen = mobs.sees(i, target, cover);
             if (seen and dist >= beam.near) return plant(mobs, i, beam, to);
             const planned = Mobs.tile_mid(Mobs.tile_xy(mobs.tripods.of(i).step));
             const stale = engine.vecmath.distance(feet, planned) > stale_px;
             const replan = stale or (tick +% @as(u32, @intCast(i))) % beam.plan == 0;
             if (replan) {
-                const route = mobs.plan(i, target, solid, null);
+                const route = mobs.plan(i, target, solid, cover, null);
                 mobs.tripods.at(i).goal = Mobs.tile_index(route.goal);
                 mobs.tripods.at(i).step = Mobs.tile_index(route.first);
             }
@@ -214,7 +220,7 @@ pub fn stalk(
             }
         },
         .plant => if (done) {
-            if (!mobs.sees(i, target)) {
+            if (!mobs.sees(i, target, cover)) {
                 mobs.state[i] = .chase;
                 return null;
             }
@@ -227,7 +233,7 @@ pub fn stalk(
                 mobs.tripods.at(i).lost = 0;
                 return mobs.wind_up(kind, i, pick, to);
             }
-            if (!mobs.sees(i, target)) {
+            if (!mobs.sees(i, target, cover)) {
                 mobs.tripods.at(i).lost += 1;
                 mobs.tripods.at(i).count = @min(mobs.tripods.of(i).count, beam.snow);
                 if (mobs.tripods.of(i).lost <= beam.grace) return null;
@@ -255,7 +261,7 @@ pub fn stalk(
             return .cool;
         },
         .cool => if (done) {
-            if (mobs.sees(i, target)) return plant(mobs, i, beam, to);
+            if (mobs.sees(i, target, cover)) return plant(mobs, i, beam, to);
             mobs.state[i] = .chase;
         },
         else => unreachable,

@@ -4,8 +4,7 @@
 
 const std = @import("std");
 const Mobs = @This();
-const grid = @import("../world/overworld/grid.zig");
-const overworld = @import("../world/overworld.zig");
+const grid = @import("../world/grid.zig");
 const Herd = @import("mobs/Herd.zig");
 const Blasters = @import("mobs/Blasters.zig");
 const Reel = @import("mobs/Reel.zig");
@@ -21,8 +20,6 @@ const tripod = @import("mobs/tripod.zig");
 /// a set of mobs by index
 pub const Set = std.StaticBitSet(mob_types.max);
 pub const no_bump = 255;
-// the band around the view mobs run in: the view plus 14 tiles all round
-pub const band_padding_px: f32 = 14 * engine.layout.tile_px;
 
 // a misfired attack's extra stand on top of its recover
 pub const stall_ticks = 24;
@@ -72,7 +69,6 @@ bump: [mob_types.max]u8 = @splat(no_bump),
 quiet: bool = false,
 band: engine.Band = engine.Band.everywhere,
 // what blocks a beam's sight: open ground alone, or the overworld's cover
-cover: Cover = .open,
 drift: @Vector(2, f32) = .{ 0, 0 },
 was: ?@Vector(2, f32) = null,
 // the clouds each body stands in and the target's (systems/world/clouds.zig sets them each tick)
@@ -255,12 +251,17 @@ pub fn track(self: *Mobs, target: @Vector(2, f32)) void {
     self.was = target;
 }
 
-pub fn sees(self: *const Mobs, i: usize, target: @Vector(2, f32)) bool {
+pub fn sees(
+    self: *const Mobs,
+    i: usize,
+    target: @Vector(2, f32),
+    cover: *const grid.Tiles.Solid,
+) bool {
     const beam = self.row(i).beam orelse return false;
     const feet_at = self.feet(i);
     if (!self.alive(i) or engine.vecmath.distance(feet_at, target) > beam.range) return false;
     if (!in_view(beam, feet_at, target)) return false;
-    return grid.Sight.clear(self.cover_tiles(), feet_at, target);
+    return grid.Sight.clear(cover, feet_at, target);
 }
 
 pub fn beam_held(self: *const Mobs, i: usize) bool {
@@ -272,7 +273,12 @@ pub fn beam_held(self: *const Mobs, i: usize) bool {
     return false;
 }
 
-pub fn lookout(self: *const Mobs, i: usize, target: @Vector(2, f32)) Lookout {
+pub fn lookout(
+    self: *const Mobs,
+    i: usize,
+    target: @Vector(2, f32),
+    cover: *const grid.Tiles.Solid,
+) Lookout {
     const kind = self.row(i);
     const beam = kind.beam.?;
     const lead = engine.vecmath.scale(self.drift, beam.lead);
@@ -282,7 +288,7 @@ pub fn lookout(self: *const Mobs, i: usize, target: @Vector(2, f32)) Lookout {
     else
         lead;
     return .{
-        .cover = self.cover_tiles(),
+        .cover = cover,
         .beam = beam,
         .kick = kind.attacks[0].reach,
         .ear = target,
@@ -296,12 +302,13 @@ pub fn plan(
     i: usize,
     target: @Vector(2, f32),
     walk: *const grid.Tiles.Solid,
+    cover: *const grid.Tiles.Solid,
     out: ?*grid.Sight.Scores,
 ) grid.Sight.Pick {
-    return grid.Sight.seek(walk, tile_at(self.feet(i)), self.lookout(i, target), out).?;
+    return grid.Sight.seek(walk, tile_at(self.feet(i)), self.lookout(i, target, cover), out).?;
 }
 
-pub fn beam_line(self: *const Mobs, i: usize) [2]@Vector(2, f32) {
+pub fn beam_line(self: *const Mobs, i: usize, cover: *const grid.Tiles.Solid) [2]@Vector(2, f32) {
     const beam = self.row(i).beam.?;
     const feet_at = self.feet(i);
     if (self.tripods.of(i).spent) return .{ feet_at, self.tripods.of(i).beam };
@@ -310,7 +317,7 @@ pub fn beam_line(self: *const Mobs, i: usize) [2]@Vector(2, f32) {
         feet_at[0] + dir[0] * beam.length,
         feet_at[1] + dir[1] * beam.length,
     };
-    const clear_part = grid.Sight.cast(self.cover_tiles(), feet_at, far) orelse 1;
+    const clear_part = grid.Sight.cast(cover, feet_at, far) orelse 1;
     return .{ feet_at, .{
         feet_at[0] + (far[0] - feet_at[0]) * clear_part,
         feet_at[1] + (far[1] - feet_at[1]) * clear_part,
@@ -323,13 +330,22 @@ pub fn update(
     target: @Vector(2, f32),
     tick: u32,
     solid: *const grid.Tiles.Solid,
+    cover: *const grid.Tiles.Solid,
 ) ?mob_types.Event {
     if (self.asleep(i)) {
         self.rest(i);
         return null;
     }
     switch (self.kind[i]) {
-        inline else => |k| return act.act(self, mob_kinds.table.get(k), i, target, tick, solid),
+        inline else => |k| return act.act(
+            self,
+            mob_kinds.table.get(k),
+            i,
+            target,
+            tick,
+            solid,
+            cover,
+        ),
     }
 }
 
@@ -698,17 +714,6 @@ fn in_view(beam: mob_kinds.Beam, at: @Vector(2, f32), target: @Vector(2, f32)) b
 }
 
 pub const tile_px = 16;
-const no_cover: grid.Tiles.Solid = @splat(false);
-
-pub const Cover = enum { open, overworld };
-
-pub fn cover_tiles(self: *const Mobs) *const grid.Tiles.Solid {
-    return switch (self.cover) {
-        .open => &no_cover,
-        .overworld => &overworld.baked.cover,
-    };
-}
-
 pub fn tile_index(tile: [2]i32) u16 {
     return @intCast(tile[1] * grid.w + tile[0]);
 }

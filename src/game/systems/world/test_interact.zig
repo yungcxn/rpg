@@ -1,9 +1,9 @@
 //! tests: the player's E in the world: talk, pick ups, signs, chests, the vending machine
 
 const std = @import("std");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const dialogue = @import("../../ui/dialogue.zig");
-const speakers = @import("../../audio/speakers.zig");
+const speakers = @import("../../ui/speakers.zig");
 const motion = @import("../../ui/motion.zig");
 const Game = @import("../../Game.zig");
 const interact = @import("interact.zig");

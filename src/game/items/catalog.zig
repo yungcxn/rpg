@@ -2,11 +2,12 @@
 
 const std = @import("std");
 const combat = @import("../fight/combat.zig");
+const fight_classes = @import("../fight/classes.zig");
 const nodes = @import("../skilltree/nodes.zig");
 
 const items = @import("../items.zig");
 const art_props = @import("../art/props.zig");
-const Form = @import("../player/Form.zig");
+const fight_forms = @import("../fight/forms.zig");
 
 pub const Kind = enum { key, consumable };
 
@@ -16,7 +17,7 @@ pub const Hand = enum { none, left, right };
 
 // a ring worn in the active left quickslot: the skill tree branch it opens and the form it allows
 // (none: the form does not exist in play yet, the morph key says so)
-pub const Ring = struct { strain: nodes.Form, form: ?Form.FormId };
+pub const Ring = struct { strain: nodes.Form, form: ?fight_forms.Id };
 
 pub const Light = struct { radius: f32, color: u32 };
 
@@ -157,7 +158,7 @@ comptime {
             @compileError(name ++ ": a ring or scroll is a key item");
         }
         if (about.ring != null and about.hand != .left) @compileError(name ++ ": a ring not left");
-        if (about.scroll) |weapon| if (!combat.is_scroll(weapon) or about.hand != .right) {
+        if (about.scroll) |weapon| if (!fight_classes.is_scroll(weapon) or about.hand != .right) {
             @compileError(name ++ ": a scroll that is no scroll class");
         };
         const left_consumable = about.kind == .consumable and about.hand == .left;

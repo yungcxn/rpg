@@ -5,11 +5,12 @@ const Game = @import("../../Game.zig");
 const Knocks = @import("Knocks.zig");
 const engine = @import("engine");
 const fight_combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const fight_weapons_boulderhead = @import("../../fight/weapons/boulderhead.zig");
 const recipes = @import("recipes");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
-const world_overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 
 const t = std.testing;
 
@@ -32,7 +33,7 @@ fn wall_above(game: *Game) void {
     const row = @floor(base[1] / engine.layout.tile_px) - 1;
     for ([_]f32{ -1, 0, 1, 2 }) |k| {
         const x = base[0] + k * engine.layout.tile_px;
-        game.solid[world_overworld.tile_index(.{ x, row * engine.layout.tile_px })] = true;
+        game.solid[overworld.tile_index(.{ x, row * engine.layout.tile_px })] = true;
     }
 }
 
@@ -86,14 +87,14 @@ test "boulderhead: a mob thrown into a wall takes the slam and stands open" {
         crunched = crunched or walled.sounds.contains(.wall_slam);
     }
     try t.expect(opened and crunched);
-    const slam = Knocks.slam_harm(fight_combat.spec(.boulderhead, .light1).damage);
+    const slam = Knocks.slam_harm(fight_classes.spec(.boulderhead, .light1).damage);
     try t.expectEqual(hit_only.mobs.hp[0] - slam, walled.mobs.hp[0]);
 }
 
 test "boulderhead: the crush shoves a mob near its impact outward, unhurt outside the blow" {
     var game = Game.init_plain();
     boulderhead_at(&game, 60);
-    const spec = fight_combat.spec(.boulderhead, .heavy);
+    const spec = fight_classes.spec(.boulderhead, .heavy);
     const impact_x = game.player.feet_middle()[0] + spec.reach;
     const crush_edge = impact_x + fight_weapons_boulderhead.crush_radius - 4;
     game.mobs.pos[0][0] += crush_edge - game.mobs.middle(0)[0];
@@ -136,7 +137,7 @@ test "boulderhead: the crack runs up to a wall's foot a step short of it, heaves
     game.mobs.n = 0;
     const tile = engine.layout.tile_px;
     const at = @Vector(2, f32){ 21 * tile - 3, 20 * tile + 8 };
-    game.solid[world_overworld.tile_index(.{ 21 * tile, at[1] })] = true;
+    game.solid[overworld.tile_index(.{ 21 * tile, at[1] })] = true;
     game.runs.boulder.crack = .{
         .at = at,
         .way = .{ 1, 0 },
@@ -167,7 +168,7 @@ test "boulderhead: the drop raises spikes along the crack from short of the ston
         try t.expect(@abs(spike.at[1] - feet[1]) <= fight_weapons_boulderhead.spike_side + 1);
     };
     try t.expect(up >= 9);
-    const spec = fight_combat.spec(.boulderhead, .charged);
+    const spec = fight_classes.spec(.boulderhead, .charged);
     const crack_from = spec.reach - fight_weapons_boulderhead.crack_back;
     try t.expect(nearest < crack_from + fight_weapons_boulderhead.spike_first + 1);
     run(&game, Boulderhead.spike_life + 1);

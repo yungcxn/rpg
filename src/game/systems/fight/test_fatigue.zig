@@ -1,7 +1,7 @@
 //! tests: metal fatigue in play: the blade's ways crack a face, a heavy snaps it, rest forgets
 
 const std = @import("std");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const Game = @import("../../Game.zig");
 const hits = @import("hits.zig");

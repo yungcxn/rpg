@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const Rng = @import("Rng.zig");
-const wind = @import("Renderer/shaders/wind.zig");
+const wind = @import("shaders/wind.zig");
 
 // fixed point state, packed to what it must hold: ground x, y and the height in 1/32 px
 // (u16 holds a 2048 x 2048 px map), speeds in 1/256 px a tick (i16, up to 128 px)

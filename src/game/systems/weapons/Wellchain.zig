@@ -4,6 +4,7 @@
 const std = @import("std");
 const FxJuice = @import("../../fx/Juice.zig");
 const combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const wellchain = @import("../../fight/weapons/wellchain.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const Skilltree = @import("../../Skilltree.zig");
@@ -13,7 +14,7 @@ const fight_hits = @import("../fight/hits.zig");
 const carry = @import("../fight/carry.zig");
 const Dummy = @import("../../entities/Dummy.zig");
 const particles = @import("../fx/particles.zig");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const Player = @import("../../Player.zig");
 const engine = @import("engine");
 
@@ -183,7 +184,11 @@ fn fly(self: *Wellchain, scene: FightScene) void {
         .mob => |i| i,
         else => return,
     };
-    if (scene.mobs.alive(i)) self.strike_near(scene, i, combat.spec(.wellchain, .heavy2).damage);
+    if (scene.mobs.alive(i)) self.strike_near(
+        scene,
+        i,
+        fight_classes.spec(.wellchain, .heavy2).damage,
+    );
     if (self.flight == 0) self.* = .{};
 }
 
@@ -236,7 +241,7 @@ fn fling_pot(scene: FightScene, i: u16) bool {
     const at = (fight_hits.Target{ .object = i }).middle(scene.mobs);
     carry.remove_object(scene, i);
     const to = scene.player.feet_middle();
-    const ticks: f32 = @floatFromInt(combat.spec(.wellchain, .reel).active);
+    const ticks: f32 = @floatFromInt(fight_classes.spec(.wellchain, .reel).active);
     const height = carry.release_height;
     scene.carrying.shot = .{
         .obj = i,

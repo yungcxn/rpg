@@ -2,8 +2,9 @@
 
 const std = @import("std");
 const combat = @import("../fight/combat.zig");
+const fight_forms = @import("../fight/forms.zig");
 const audio_kit = @import("../audio/kit.zig");
-const Player = @import("../Player.zig");
+const pace = @import("pace.zig");
 const art_cyborg = @import("../art/forms/cyborg.zig");
 const art_leopard = @import("../art/forms/leopard.zig");
 const art_player = @import("../art/player.zig");
@@ -48,8 +49,6 @@ lantern: bool,
 digs: bool,
 kit: *const audio_kit.Kit,
 
-pub const FormId = enum(u8) { human, wolf, cyborg, vampire, leopard };
-
 pub fn cells(self: *const Form, scariness: u3) *const Cells {
     return &self.levels[@min(scariness -| 1, self.levels.len - 1)];
 }
@@ -83,17 +82,17 @@ fn leopard_level() Cells {
 }
 const leopard_levels = [1]Cells{leopard_level()};
 
-pub const forms = std.enums.EnumArray(FormId, Form).init(.{
+pub const forms = std.enums.EnumArray(fight_forms.Id, Form).init(.{
     .human = .{
         .weapon = null,
         .look = art_player.look,
         .levels = &human_levels,
         .tiles_wide = 1,
-        .walk = Player.walk_speed,
-        .run = Player.run_speed,
-        .dash = Player.roll_speed,
+        .walk = pace.walk_speed,
+        .run = pace.run_speed,
+        .dash = pace.roll_speed,
         .dash_cost = 5,
-        .idle_ticks = Player.idle_frame_ticks,
+        .idle_ticks = pace.idle_frame_ticks,
         .drain = -1.0 / 3.0,
         .can_parry = true,
         .lantern = true,
@@ -127,7 +126,7 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
         .dash = 3.0,
         .dash_cost = 4,
         .trail = .{ .images = 3 },
-        .idle_ticks = Player.idle_frame_ticks,
+        .idle_ticks = pace.idle_frame_ticks,
         .drain = 1,
         .can_parry = false,
         .lantern = true,
@@ -144,7 +143,7 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
         .run = 2.0,
         .dash = 3.0,
         .dash_cost = 4,
-        .idle_ticks = Player.idle_frame_ticks,
+        .idle_ticks = pace.idle_frame_ticks,
         .drain = 1,
         .can_parry = false,
         .lantern = false,
@@ -161,7 +160,7 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
         .dash = 2.6,
         .dash_cost = 3,
         .bounds = true,
-        .idle_ticks = Player.idle_frame_ticks,
+        .idle_ticks = pace.idle_frame_ticks,
         .drain = 0.75,
         .can_parry = false,
         .lantern = false,
@@ -171,7 +170,7 @@ pub const forms = std.enums.EnumArray(FormId, Form).init(.{
 });
 
 comptime {
-    for (std.enums.values(FormId)) |id| {
+    for (std.enums.values(fight_forms.Id)) |id| {
         const f = forms.get(id);
         if (f.levels.len == 0) @compileError(@tagName(id) ++ " has no level");
         if (id != .human) for (f.levels) |level| {

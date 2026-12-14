@@ -3,7 +3,7 @@
 const std = @import("std");
 const Mixer = @import("audio/Mixer.zig");
 const call = @import("audio/makers/call.zig");
-const perf = @import("dev/perf.zig");
+const perf = @import("perf.zig");
 const synth = @import("synth");
 const bed = @import("audio/makers/bed.zig");
 
@@ -210,7 +210,7 @@ fn sink_write(s: *Sink, buf: []const i16) bool {
 
 fn run(self: *Audio) void {
     defer self.mixing.store(false, .release);
-    var buf: [Mixer.block_frames * Mixer.channels]i16 = undefined;
+    var buf: [synth.block_frames * Mixer.channels]i16 = undefined;
     while (!self.quit.load(.acquire)) {
         const ask = self.trade.load(.acquire);
         switch (ask) {
@@ -238,7 +238,7 @@ fn run(self: *Audio) void {
             continue;
         }
         const pcm = self.pcm.?;
-        const wrote = self.api.writei(pcm, &buf, Mixer.block_frames);
+        const wrote = self.api.writei(pcm, &buf, synth.block_frames);
         if (wrote < 0 and self.api.recover(pcm, @intCast(wrote), 1) < 0) {
             std.log.info("audio: device lost, sound off", .{});
             return;

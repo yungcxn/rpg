@@ -1,7 +1,7 @@
 //! rain streaks and splashes, puddles and windblown leaves over the view
 
 const std = @import("std");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
 const scene = @import("../scene.zig");
 const art_props = @import("../../art/props.zig");

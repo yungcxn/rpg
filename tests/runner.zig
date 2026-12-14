@@ -218,7 +218,7 @@ fn place_name(game: *const sim.Game) []const u8 {
         if (distance <= place_tiles and (best == null or distance < near[best.?])) best = index;
     }
     const place_index = best orelse return "field";
-    return @tagName(@as(sim.overworld_types.Place, @fromBackingInt(@intCast(place_index))));
+    return @tagName(@as(sim.world_ground.Place, @fromBackingInt(@intCast(place_index))));
 }
 
 fn trace_line(

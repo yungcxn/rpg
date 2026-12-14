@@ -134,8 +134,9 @@ pub const moves = .{
 };
 
 test "every snip's second blade cuts inside its active part, after the first" {
+    const classes = @import("../classes.zig");
     const std = @import("std");
     for (std.enums.values(combat.Move)) |move| {
-        if (snips(move)) try std.testing.expect(combat.spec(.shears, move).active > second_cut);
+        if (snips(move)) try std.testing.expect(classes.spec(.shears, move).active > second_cut);
     }
 }

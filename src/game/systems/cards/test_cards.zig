@@ -5,7 +5,7 @@ const world_interact = @import("../world/interact.zig");
 const player_health = @import("../../player/health.zig");
 const fight_hp = @import("../../fight/hp.zig");
 const cards = @import("../../cards.zig");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
 const Player = @import("../../Player.zig");
 const controls = @import("../../input/controls.zig");
@@ -21,7 +21,7 @@ const Homesick_Rewind = @import("../../cards/Homesick/Rewind.zig");
 const player_look = @import("../../player/look.zig");
 const CardsMenu = @import("../../ui/CardsMenu.zig");
 const lighting = @import("../../world/lighting.zig");
-const grid = @import("../../world/overworld/grid.zig");
+const grid = @import("../../world/grid.zig");
 
 fn wearing(card: cards.Id) Game {
     var game = Game.init_plain();

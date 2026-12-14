@@ -14,7 +14,8 @@ const Zaps = @import("Zaps.zig");
 const Player = @import("../../Player.zig");
 const world_weather = @import("../../world/weather.zig");
 const combat = @import("../../fight/combat.zig");
-const overworld = @import("../../world/overworld.zig");
+const fight_classes = @import("../../fight/classes.zig");
+const overworld = @import("../../overworld.zig");
 const engine = @import("engine");
 const thunder = @import("../../fight/weapons/thunder.zig");
 
@@ -288,7 +289,7 @@ fn echo(self: *Thunder, scene: FightScene, zaps: *Zaps, at: @Vector(2, f32)) voi
 
 // the charge a hold of `ticks` (from the heavy's start) has reached, 0 to 1
 fn charge_of(ticks: u32) f32 {
-    const wind = combat.spec(.thunder, .heavy).windup;
+    const wind = fight_classes.spec(.thunder, .heavy).windup;
     if (ticks <= wind) return 0;
     const share = @as(f32, @floatFromInt(ticks - wind)) / (combat.charge_full - wind);
     return @min(share, 1);

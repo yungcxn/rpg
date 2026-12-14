@@ -5,7 +5,7 @@ const Sorted = @import("../Sorted.zig");
 const art_player = @import("../../art/player.zig");
 const engine = @import("engine");
 const player_look = @import("../../player/look.zig");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const Player = @import("../../Player.zig");
 
 const Pose = enum { squat, hold, walk, throw };

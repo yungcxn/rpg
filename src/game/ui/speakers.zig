@@ -1,8 +1,8 @@
 //! who speaks how: a row per speaker for typing pace, blips, pitch and contour
 
 const std = @import("std");
-const text = @import("../ui/text.zig");
-const sfx = @import("sfx.zig");
+const text = @import("text.zig");
+const audio_sfx = @import("../audio/sfx.zig");
 const recipes = @import("recipes");
 const engine = @import("engine");
 
@@ -94,8 +94,8 @@ pub const machine: Row = .{
 pub const rows = [_]*const Row{ &person, &sign, &dish, &machine };
 
 // every sound a voice may make
-pub const sounds: sfx.Set = blk: {
-    var set: sfx.Set = .empty;
+pub const sounds: audio_sfx.Set = blk: {
+    var set: audio_sfx.Set = .empty;
     for (rows) |row| {
         for (row.vowels) |vowel| set.insert(vowel);
         for ([_]recipes.Id{ row.stop, row.hiss, row.hum }) |sound| set.insert(sound);
@@ -311,7 +311,7 @@ test "a person's vowels sing at e5 (i and u a little higher), a chirp at a6, a d
     };
     const semitone = std.math.pow(f64, 2, 1.0 / 12.0);
     for (notes) |note| {
-        const samples = sfx.decoded(note.sound);
+        const samples = audio_sfx.decoded(note.sound);
         const part = samples[samples.len / 8 .. samples.len * 7 / 8];
         const at = engine.Meter.tone_power(part, note.hz, rate);
         const up = engine.Meter.tone_power(part, note.hz * semitone, rate);

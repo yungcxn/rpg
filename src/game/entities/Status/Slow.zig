@@ -1,11 +1,11 @@
 //! slow: 25% of the carrier's speed a stack; it owes ticks and acts once a whole one gathers
 const std = @import("std");
-const Status = @import("../Status.zig");
+const carriers = @import("carriers.zig");
 
 const Slow = @This();
 
 // the ticks a slowed carrier still owes
-owed: [Status.carriers]f32 = @splat(0),
+owed: [carriers.count]f32 = @splat(0),
 
 /// the share of speed left: 1 with no slow, 25% less a stack
 pub fn pace(stacks: u3) f32 {
@@ -24,6 +24,7 @@ pub fn acts(self: *Slow, slot: usize, share: f32) bool {
 const t = std.testing;
 
 test "a slowed mob acts on 3 of 4 ticks with one stack, 2 of 4 with two; weak and immune" {
+    const Status = @import("../Status.zig");
     var statuses: Status = .{};
     const carrier = Status.Carrier.mob(2);
     var acted: usize = 0;

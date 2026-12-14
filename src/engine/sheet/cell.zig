@@ -1,7 +1,7 @@
 //! cell and animation packing helpers for sheet tiles
 
 const std = @import("std");
-const layout = @import("../Renderer/shaders/layout.zig");
+const layout = @import("../shaders/layout.zig");
 
 pub fn at(tx: u8, ty: u8) u32 {
     return @bitCast(layout.Cell{ .tx = tx, .ty = ty });

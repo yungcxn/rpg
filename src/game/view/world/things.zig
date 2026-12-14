@@ -1,6 +1,6 @@
 //! the things lying in the world: objects, loose drops, interactables, pickups, laid items,
 // heart pieces and the dummy
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const catalog = @import("../../items/catalog.zig");
 const Sorted = @import("../Sorted.zig");
 const timings = @import("../timings.zig");

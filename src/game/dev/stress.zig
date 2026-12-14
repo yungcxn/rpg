@@ -59,7 +59,7 @@ pub fn lights(out: []engine.layout.Light, count: u32, cam: [2]f32, view: [2]f32)
 
 test "stress sprites go before the hud, stress lights fill up to the cap" {
     const Game = @import("../Game.zig");
-    const overworld = @import("../world/overworld.zig");
+    const overworld = @import("../overworld.zig");
     const scene = @import("../view/scene.zig");
     const world_lights = @import("../view/world/lights.zig");
     const game = Game.init();

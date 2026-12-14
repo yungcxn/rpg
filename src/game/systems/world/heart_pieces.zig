@@ -4,7 +4,7 @@ const interact = @import("interact.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const player_health = @import("../../player/health.zig");
 const engine = @import("engine");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 
 const glints = 8;
 const glint_speed = 0.6;

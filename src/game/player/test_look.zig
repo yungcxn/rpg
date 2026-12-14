@@ -2,7 +2,9 @@
 
 const std = @import("std");
 const combat = @import("../fight/combat.zig");
+const fight_classes = @import("../fight/classes.zig");
 const Player = @import("../Player.zig");
+const pace = @import("pace.zig");
 const art_ink = @import("../art/base/ink.zig");
 const art_player = @import("../art/player.zig");
 const blade_room = @import("blade_room");
@@ -11,9 +13,10 @@ const art_wolf = @import("../art/forms/wolf.zig");
 const engine = @import("engine");
 const Pose = @import("Pose.zig");
 const Form = @import("Form.zig");
+const fight_forms = @import("../fight/forms.zig");
 const branches = @import("../fight/branches.zig");
 const look = @import("look.zig");
-const overworld = &@import("../world/overworld.zig").baked;
+const overworld = &@import("../overworld.zig").baked;
 
 test "walk animation cycles six frames" {
     var player = Player.init(overworld.spawn);
@@ -48,12 +51,12 @@ test "the wolf idles slower than the traveler" {
     var player = Player.init(overworld.spawn);
     player.form = .wolf;
     player.mode = .idle;
-    player.mode_ticks = Player.idle_frame_ticks;
+    player.mode_ticks = pace.idle_frame_ticks;
     try std.testing.expectEqual(@as(u32, 0), look.frame(&player));
     player.mode_ticks = Form.forms.get(.wolf).idle_ticks;
     try std.testing.expectEqual(@as(u32, 1), look.frame(&player));
     player.form = .human;
-    player.mode_ticks = Player.idle_frame_ticks;
+    player.mode_ticks = pace.idle_frame_ticks;
     try std.testing.expectEqual(@as(u32, 1), look.frame(&player));
 }
 
@@ -66,7 +69,7 @@ test "drawn between ticks: even steps on a 180 hz display, no blend across a jum
         for (0..3) |k| {
             const x = look.sprite_at(&player, @as(f32, @floatFromInt(k)) / 3).x;
             if (last) |l| try testing.expectApproxEqAbs(
-                @as(f32, Player.walk_speed) / 3,
+                @as(f32, pace.walk_speed) / 3,
                 x - l,
                 1e-4,
             );
@@ -90,7 +93,7 @@ test "a hit flashes white for its first ticks, then the flinch pose shows" {
 test "a swing shows wind up, then the lunge through slash and contact, then recovers" {
     var player = Player.init(.{ 100, 100 });
     player.mode = .attack;
-    const move_spec = combat.spec(.hedgecutter, .light1);
+    const move_spec = fight_classes.spec(.hedgecutter, .light1);
     const out_end = move_spec.windup + move_spec.active;
     const mid_out = move_spec.windup + move_spec.active / 2;
     const want = [_][2]u32{
@@ -248,7 +251,7 @@ test "every own crescent a reachable blade move shows is drawn, on the slash and
     for ([_]combat.Weapon{ .hedgecutter, .bridgebreaker, .glowy }) |w| {
         var moves = reached(w).iterator();
         while (moves.next()) |m| {
-            const move_spec = combat.spec(w, m);
+            const move_spec = fight_classes.spec(w, m);
             if (move_spec.smear == .baked or !move_spec.blade()) continue;
             const own = art_player.sword.smeared(
                 @backingInt(w),
@@ -280,15 +283,15 @@ test "every own crescent a reachable blade move shows is drawn, on the slash and
 
 test "every move of every form and class shows frames its body strip has" {
     for (std.enums.values(combat.Weapon)) |w| for (std.enums.values(combat.Move)) |m| {
-        const move_spec = combat.spec(w, m);
+        const move_spec = fight_classes.spec(w, m);
         const move_pose = Pose.poses.get(move_spec.motion);
         for (std.enums.values(engine.Strip.Dir)) |d| for (move_pose.frames) |frame_index| {
             try std.testing.expect(frame_index < move_pose.body.get(d).frames);
         };
     };
-    for (std.enums.values(Form.FormId)) |id| {
+    for (std.enums.values(fight_forms.Id)) |id| {
         const form = Form.forms.get(id);
-        if (form.weapon) |w| try std.testing.expect(@backingInt(w) >= combat.in_hand);
+        if (form.weapon) |w| try std.testing.expect(@backingInt(w) >= fight_classes.in_hand);
     }
 }
 
@@ -322,7 +325,7 @@ test "no blade or smear any form or class shows is cut at its overlay cell's edg
     var hits: usize = 0;
     var player = Player.init(.{ 100, 100 });
     player.mode = .attack;
-    for (std.enums.values(Form.FormId)) |id| for (std.enums.values(combat.Weapon)) |w| {
+    for (std.enums.values(fight_forms.Id)) |id| for (std.enums.values(combat.Weapon)) |w| {
         player.form = id;
         player.weapon = w;
         const armed = Form.forms.get(id).weapon != null and w != .hedgecutter;
@@ -432,7 +435,7 @@ test "the wolf draws the cells of the skill tree's scariness level in every acti
 }
 
 test "every mode of every form shows a frame its strip has, the whole dash through" {
-    for (std.enums.values(Form.FormId)) |id| {
+    for (std.enums.values(fight_forms.Id)) |id| {
         var player = Player.init(overworld.spawn);
         player.form = id;
         player.update(.{ .press = .roll, .x = 1 }, &overworld.solid);

@@ -22,14 +22,15 @@ project:
 
 layout (the code says the rest; each .zig opens with one //! line, textlint checks):
 - src/engine/: the reusable base for any 2d top down game (module engine, kb/design/dev.txt
-  engine): Platform.zig (the glfw window, keys, pad, clock), the vulkan Renderer (Renderer/, its
-  shaders/; hash.zig and dither.zig there the u32 hashes and the 4x4 bayer cpu and gpu share),
+  engine): Platform.zig (the glfw window, keys, pad, clock), the vulkan Renderer (Renderer/),
+  shaders/ (the gpu code and its layout; hash.zig and dither.zig the u32 hashes and the 4x4
+  bayer cpu and gpu share), perf.zig and frame_stats.zig (the clock and frame numbers it ships),
   frame.zig and input.zig (what the game hands it, what the platform reports), cull.zig,
   daylight.zig, vecmath.zig and Rng.zig, particles.zig (the pool's motion over a game's
   kinds), text.zig (pen, fit and wrap over a game's font), sheet/ (cells, strips), tiles/
   (grid, band, sight), data/, audio/ (makers/: the live sound makers; the per tick sound set),
   dump.zig (the state dump by reflection), Host.zig (what an exe hands a game library, its
-  Api and layout stamp), dev/ (captures, perf, meter, golden, exhaustive, test reach: what only
+  Api and layout stamp), dev/ (captures, meter, golden, exhaustive, test reach: what only
   checks; Reload.zig the library swap).
   Never imports game code (zig rejects imports outside a module root); the math the shaders
   share with the cpu (wind, sun, normals) stays in shaders/, as a shader's module root is its
@@ -42,10 +43,11 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   (Player, View, items, cards, skilltree) stay at the top (a module imports only below its
   root's folder); never x/x.zig (layers checks); every file
   lives in its layer's folder (kb/design/dev.txt game folders): art at the bottom (sheet cells,
-  palette, Dir), then the parts player items cards skilltree fight entities world fx input audio
-  ui (rank 1, agent/tools/layers.zig), systems/ beside the Game.zig hub (what works on the whole
-  run; its folders mirror the parts), then view (drawing) and dev on top.
-  A part never imports Game, systems or view; the overworld map imports only leaf kind files.
+  palette, Dir), then the parts in their order (agent/tools/layers.zig ranks): fight fx, world
+  (terrain), entities, overworld (the map), audio, skilltree, items, player, cards, input, ui;
+  systems/ beside the Game.zig hub (what works on the whole run; its folders mirror the parts),
+  then view (drawing) and dev on top. A part never imports Game, systems, view or a part above
+  it; test blocks and test files may.
 - assets/: the game's sources, one place per asset (kb/design/dev.txt game sources): the pngs are
   the drawn art. sheet.png, normals.png, elevation.png, menu.png; tools/derive.zig adds the art
   made from them or from code (afterimages, beam chunks, plateau elevation, flat normals of
@@ -68,7 +70,7 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   Comptime data as blobs (tools/blob.zig: a layout stamp in the header the game checks):
   tools/ink.zig writes the sheet's ink per tile and pixel column (mob tops, glyph boxes and
   widths, key widths read it, src/game/art/base/ink.zig); tools/overworld.zig runs
-  src/game/world/overworld/map.zig at run time (map checks fail its run, so the build) and
+  src/game/overworld/map.zig at run time (map checks fail its run, so the build) and
   writes the overworld the game reads at comptime (overworld.zig). A map edit costs about 1 s
   of tool compile.
 - tests/: only tests, each file's header says it; a scene folder per runner: sim/ (runner.zig,

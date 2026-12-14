@@ -4,12 +4,13 @@
 const std = @import("std");
 const particles = @import("../fx/particles.zig");
 const combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const kit = @import("../../audio/kit.zig");
 const engine = @import("engine");
 const FightScene = @import("../fight/Scene.zig");
 const player_look = @import("../../player/look.zig");
 const test_util = @import("../test_util.zig");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 
 const growl_salt = 0x600;
 const step_pan = 6;
@@ -59,7 +60,10 @@ pub fn charge_growl(scene: FightScene) void {
     const player = scene.player;
     const growl = scene.kit().growl orelse return;
     if (player.mode != .attack or player.move != .charge) return;
-    const held = player.mode_ticks - combat.spec(player.fighter(), player.charge_from).windup;
+    const held = player.mode_ticks - fight_classes.spec(
+        player.fighter(),
+        player.charge_from,
+    ).windup;
     if (held % growl_every != 0) return;
     const pitch: i8 = @intCast(@min(held / growl_every * growl_rise, growl_top));
     scene.put(growl, growl_gain, 0, pitch);

@@ -6,6 +6,7 @@ const std = @import("std");
 const fight_status = @import("../fight/status.zig");
 
 const Status = @This();
+const status_carriers = @import("Status/carriers.zig");
 const StatusSlow = @import("Status/Slow.zig");
 const StatusPoison = @import("Status/Poison.zig");
 const StatusBurn = @import("Status/Burn.zig");
@@ -55,9 +56,7 @@ const Entry = struct {
 };
 
 /// a carrier index: the player, then each mob
-pub const carriers = mobs_types.max + 1;
-
-pub const capacity = (mobs_types.max + 1) * std.enums.values(fight_status.Kind).len;
+pub const capacity = status_carriers.count * std.enums.values(fight_status.Kind).len;
 
 /// stacks that ran out on a tick
 pub const Drop = struct { carrier: Carrier, kind: fight_status.Kind, n: u3 };

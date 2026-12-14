@@ -19,8 +19,8 @@ const AudioAmbienceHeard = @import("../../audio/ambience/Heard.zig");
 const audio_ambience_beds = @import("../../audio/ambience/beds.zig");
 const world_flora = @import("../../world/flora.zig");
 const world_lighting = @import("../../world/lighting.zig");
-const world_overworld = @import("../../world/overworld.zig");
-const world_overworld_grid = @import("../../world/overworld/grid.zig");
+const overworld = @import("../../overworld.zig");
+const world_grid = @import("../../world/grid.zig");
 
 const Worn = @This();
 
@@ -126,7 +126,7 @@ pub fn wade(player: *const Player) world_flora.Wade {
     if (player.ledge_hop != null) return .none;
 
     const feet = player.feet_middle();
-    return world_flora.wade_at(&world_overworld.baked.tall, world_overworld_grid.w, feet);
+    return world_flora.wade_at(&overworld.baked.tall, world_grid.w, feet);
 }
 
 // after the player's update

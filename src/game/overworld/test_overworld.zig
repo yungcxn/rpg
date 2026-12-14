@@ -2,23 +2,23 @@
 
 const std = @import("std");
 const overworld = @import("../overworld.zig");
-const grid = @import("grid.zig");
+const world_grid = @import("../world/grid.zig");
 const terrain = @import("terrain.zig");
 const bake = @import("bake.zig");
 
 const engine = @import("engine");
-const art_ground = @import("../../art/ground.zig");
-const art_props = @import("../../art/props.zig");
-const art_sheet = @import("../../art/base/sheet.zig");
-const types = @import("types.zig");
-const stamps = @import("../../art/base/stamps.zig");
+const art_ground = @import("../art/ground.zig");
+const art_props = @import("../art/props.zig");
+const art_base_sheet = @import("../art/base/sheet.zig");
+const world_ground = @import("../world/ground.zig");
+const art_base_stamps = @import("../art/base/stamps.zig");
 
 test "map invariants" {
     const t = std.testing;
     const world = &overworld.baked;
     try t.expect(world.is_solid(0, 0));
     try t.expect(world.is_solid(-1, 5));
-    try t.expect(world.is_solid(grid.w, 5));
+    try t.expect(world.is_solid(world_grid.w, 5));
     try t.expect(!world.is_solid(40, 30));
     for (world.cells) |cell| {
         const ground: engine.layout.Cell = @bitCast(cell[0]);
@@ -27,13 +27,13 @@ test "map invariants" {
     for (1..world.props.len) |i| try t.expect(
         engine.cull.bottom(world.props[i - 1]) <= engine.cull.bottom(world.props[i]),
     );
-    try t.expectEqual(engine.cell.at(64, 33), world.cells[31 * grid.w + 40][0]);
-    try t.expectEqual(engine.cell.at(69, 33), world.cells[33 * grid.w + 72][0]);
-    try t.expectEqual(engine.cell.at(72, 33), world.cells[30 * grid.w + 69][0]);
-    try t.expectEqual(engine.cell.at(66, 33), world.cells[40 * grid.w + 30][0]);
-    const middle = world.cells[32 * grid.w + 40][0];
+    try t.expectEqual(engine.cell.at(64, 33), world.cells[31 * world_grid.w + 40][0]);
+    try t.expectEqual(engine.cell.at(69, 33), world.cells[33 * world_grid.w + 72][0]);
+    try t.expectEqual(engine.cell.at(72, 33), world.cells[30 * world_grid.w + 69][0]);
+    try t.expectEqual(engine.cell.at(66, 33), world.cells[40 * world_grid.w + 30][0]);
+    const middle = world.cells[32 * world_grid.w + 40][0];
     try t.expect(std.mem.indexOfScalar(u32, &art_ground.way.middle_x, middle) != null);
-    try t.expectEqual(art_ground.water, world.cells[13 * grid.w + 51][1]);
+    try t.expectEqual(art_ground.water, world.cells[13 * world_grid.w + 51][1]);
 }
 
 test "cover: trunks, houses, cliffs and the forest block sight; low solid tiles do not" {
@@ -41,40 +41,52 @@ test "cover: trunks, houses, cliffs and the forest block sight; low solid tiles 
     const world = &overworld.baked;
     for (world.cover, world.solid) |covered, solid| try t.expect(!covered or solid);
     for ([_][2]usize{ .{ 34, 11 }, .{ 25, 17 }, .{ 0, 30 } }) |spot| {
-        try t.expect(world.cover[spot[1] * grid.w + spot[0]]);
+        try t.expect(world.cover[spot[1] * world_grid.w + spot[0]]);
     }
     var plateau: usize = 0;
-    for (world.stamps) |placed| if (std.meta.eql(placed.stamp, stamps.plateau_1)) {
+    for (world.stamps) |placed| if (std.meta.eql(placed.stamp, art_base_stamps.plateau_1)) {
         for (0..placed.stamp.h) |j| for (0..placed.stamp.w) |i| {
             const row = @as(usize, @intCast(placed.y)) + j;
-            const tile = row * grid.w + @as(usize, @intCast(placed.x)) + i;
+            const tile = row * world_grid.w + @as(usize, @intCast(placed.x)) + i;
             plateau += @intFromBool(world.cover[tile]);
         };
     };
     try t.expect(plateau > 0);
     for ([_][2]usize{ .{ 43, 34 }, .{ 21, 18 }, .{ 62, 36 }, .{ 51, 13 } }) |spot| {
-        try t.expect(world.solid[spot[1] * grid.w + spot[0]]);
-        try t.expect(!world.cover[spot[1] * grid.w + spot[0]]);
+        try t.expect(world.solid[spot[1] * world_grid.w + spot[0]]);
+        try t.expect(!world.cover[spot[1] * world_grid.w + spot[0]]);
     }
 }
 
 test "places: forest 0 in the edge band and growing inward, every place somewhere" {
     const t = std.testing;
     const world = &overworld.baked;
-    const forest = @backingInt(types.Place.forest);
-    try t.expectEqual(@as(u8, 0), world.near[30 * grid.w + 0][forest]);
-    try t.expectEqual(@as(u8, 0), world.near[30 * grid.w + grid.forest_band - 1][forest]);
-    try t.expectEqual(@as(u8, 1), world.near[30 * grid.w + grid.forest_band][forest]);
-    const above_band = (grid.h - grid.forest_band - 5) * grid.w + 40;
+    const forest = @backingInt(world_ground.Place.forest);
+    try t.expectEqual(@as(u8, 0), world.near[30 * world_grid.w + 0][forest]);
+    try t.expectEqual(
+        @as(u8, 0),
+        world.near[30 * world_grid.w + world_grid.forest_band - 1][forest],
+    );
+    try t.expectEqual(@as(u8, 1), world.near[30 * world_grid.w + world_grid.forest_band][forest]);
+    const above_band = (world_grid.h - world_grid.forest_band - 5) * world_grid.w + 40;
     try t.expectEqual(@as(u8, 5), world.near[above_band][forest]);
-    for (0..types.places) |place| {
+    for (0..world_ground.places) |place| {
         var on: usize = 0;
         for (world.near) |nearness| on += @intFromBool(nearness[place] == 0);
-        try t.expect(on > 0 and on < grid.w * grid.h / 2);
+        try t.expect(on > 0 and on < world_grid.w * world_grid.h / 2);
     }
-    try t.expectEqual(@as(u8, 0), world.near[13 * grid.w + 51][@backingInt(types.Place.water)]);
-    try t.expectEqual(@as(u8, 0), world.near[34 * grid.w + 16][@backingInt(types.Place.relic)]);
-    try t.expectEqual(@as(u8, 2), world.near[36 * grid.w + 16][@backingInt(types.Place.relic)]);
+    try t.expectEqual(
+        @as(u8, 0),
+        world.near[13 * world_grid.w + 51][@backingInt(world_ground.Place.water)],
+    );
+    try t.expectEqual(
+        @as(u8, 0),
+        world.near[34 * world_grid.w + 16][@backingInt(world_ground.Place.relic)],
+    );
+    try t.expectEqual(
+        @as(u8, 2),
+        world.near[36 * world_grid.w + 16][@backingInt(world_ground.Place.relic)],
+    );
 }
 
 const lowest_face = 11;
@@ -85,8 +97,8 @@ test "terrain blocks: the plateaus stand on the map, each face on one feet row" 
     try std.testing.expect(
         blocks.len > overworld.baked.stamps.len and blocks.len < terrain.max_blocks,
     );
-    const map_w: f32 = grid.w * engine.layout.tile_px;
-    const map_h: f32 = grid.h * engine.layout.tile_px;
+    const map_w: f32 = world_grid.w * engine.layout.tile_px;
+    const map_h: f32 = world_grid.h * engine.layout.tile_px;
     var rows: [terrain.max_blocks]f32 = undefined;
     var faces: usize = 0;
     var ramp_rows: usize = 0;
@@ -126,14 +138,14 @@ fn in_coarse(sprite: engine.layout.Sprite) bool {
     return false;
 }
 
-fn stamp_top(pattern: stamps.Stamp) u32 {
+fn stamp_top(pattern: art_base_stamps.Stamp) u32 {
     var top: u32 = 0;
     const x0 = @as(u32, pattern.tx) * engine.layout.tile_px;
     const y0 = @as(u32, pattern.ty) * engine.layout.tile_px;
     const y1 = y0 + @as(u32, pattern.h) * engine.layout.tile_px;
     const x1 = x0 + @as(u32, pattern.w) * engine.layout.tile_px;
     for (y0..y1) |y| for (x0..x1) |x| {
-        top = @max(top, art_sheet.elevation(@intCast(x), @intCast(y)));
+        top = @max(top, art_base_sheet.elevation(@intCast(x), @intCast(y)));
     };
     return top;
 }
@@ -202,7 +214,7 @@ test "puddle spots lie on free road tiles and fill at different wetness" {
     var wettest: f32 = 0;
     for (world.puddle_pos, world.puddle_fill) |pos, fill| {
         const tx: usize = @intFromFloat(pos[0] / engine.layout.tile_px);
-        const tile = @as(usize, @intFromFloat(pos[1] / engine.layout.tile_px)) * grid.w + tx;
+        const tile = @as(usize, @intFromFloat(pos[1] / engine.layout.tile_px)) * world_grid.w + tx;
         try t.expect(world.surface[tile] == .path and !world.solid[tile]);
         driest = @min(driest, fill);
         wettest = @max(wettest, fill);
@@ -214,9 +226,9 @@ test "puddle spots lie on free road tiles and fill at different wetness" {
 
 test "forest floor: no meadow grass under the south band, the meadow edge row above it" {
     const t = std.testing;
-    const floor_top = grid.h - grid.forest_band;
-    for (0..grid.h) |y| for (0..grid.w) |x| {
-        const cell = overworld.baked.cells[y * grid.w + x][0];
+    const floor_top = world_grid.h - world_grid.forest_band;
+    for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
+        const cell = overworld.baked.cells[y * world_grid.w + x][0];
         const floor = std.mem.indexOfScalar(u32, &art_ground.floor, cell) != null;
         const edge = cell == art_ground.floor_edge;
         if (y >= floor_top) try t.expect(cell != art_ground.grass and !edge);

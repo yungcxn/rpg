@@ -4,10 +4,11 @@ const std = @import("std");
 const FxJuice = @import("../../fx/Juice.zig");
 const player_health = @import("../../player/health.zig");
 const fight_hp = @import("../../fight/hp.zig");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const Player = @import("../../Player.zig");
 const calls = @import("../../audio/ambience/calls.zig");
 const combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const kit = @import("../../audio/kit.zig");
 const Game = @import("../../Game.zig");
 const player_sounds = @import("../audio/player_sounds.zig");
@@ -252,7 +253,10 @@ test "the howl breaks a grazer's bar around and costs wolf time; claws rake" {
         raked = raked or second.sounds.contains(.rake);
     }
     try t.expect(raked);
-    try t.expectEqual(@as(u16, 1000 - combat.spec(.claws, .light1).damage), second.mobs.hp[0]);
+    try t.expectEqual(
+        @as(u16, 1000 - fight_classes.spec(.claws, .light1).damage),
+        second.mobs.hp[0],
+    );
 }
 
 test "claws that glance off a guard scrape, they do not ring like the sword" {

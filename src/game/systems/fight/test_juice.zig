@@ -3,6 +3,7 @@
 const std = @import("std");
 const controls = @import("../../input/controls.zig");
 const combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const Game = @import("../../Game.zig");
 const fight_hits = @import("hits.zig");
 const mob_turn = @import("mob_turn.zig");
@@ -89,7 +90,7 @@ test "juice: each weapon swings and hits mobs with its own sound" {
         .{ .boulderhead_swing, .boulderhead_hit, .boulderhead_hit },
         .{ .wellchain_lash, .wellchain_hit, .wellchain_hit },
     };
-    for (std.enums.values(combat.Weapon)[0..combat.blades], want) |w, snd| {
+    for (std.enums.values(combat.Weapon)[0..fight_classes.blades], want) |w, snd| {
         var game = Game.init_plain();
         _ = test_util.mob_target(&game, 22);
         game.mobs.hp[0] = 1000;

@@ -1,12 +1,12 @@
 //! tests: the ground under the player: ledges, shallow water, rain soak
 
 const std = @import("std");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const lighting = @import("../../world/lighting.zig");
 const Game = @import("../../Game.zig");
 const test_util = @import("../test_util.zig");
 const engine = @import("engine");
-const grid = @import("../../world/overworld/grid.zig");
+const grid = @import("../../world/grid.zig");
 
 test "a ledge: walking south hops down it, from below it is a wall" {
     const t = std.testing;

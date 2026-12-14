@@ -3,13 +3,13 @@
 const std = @import("std");
 const controls = @import("../../input/controls.zig");
 const t = std.testing;
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const WorldClouds = @import("../../world/Clouds.zig");
 const engine = @import("engine");
 const Game = @import("../../Game.zig");
 const clouds = @import("clouds.zig");
 const test_util = @import("../test_util.zig");
-const grid = @import("../../world/overworld/grid.zig");
+const grid = @import("../../world/grid.zig");
 // a tile of tall plants with open ground round it
 fn tall_tile() @Vector(2, f32) {
     const world = &overworld.baked;

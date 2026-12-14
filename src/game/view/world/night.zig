@@ -2,7 +2,7 @@
 const View = @import("../../View.zig");
 const lighting = @import("../../world/lighting.zig");
 const engine = @import("engine");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 
 pub const max_fireflies = 8;
 

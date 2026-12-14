@@ -2,12 +2,12 @@
 // forest's side, a banger's hush
 
 const std = @import("std");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const sfx = @import("../../audio/sfx.zig");
 const mob_turn = @import("../fight/mob_turn.zig");
 const AudioHush = @import("../../audio/Hush.zig");
 const engine = @import("engine");
-const grid = @import("../../world/overworld/grid.zig");
+const grid = @import("../../world/grid.zig");
 const listener = @import("listener.zig");
 
 pub fn scared(hush: *const AudioHush, at: @Vector(2, f32)) bool {

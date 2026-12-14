@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const combat = @import("combat.zig");
+const classes = @import("classes.zig");
 
 const Edge = @This();
 
@@ -10,12 +11,12 @@ streak: u8 = 0,
 honed: bool = false,
 
 pub fn started(self: *Edge, weapon: combat.Weapon, move: combat.Move) void {
-    if (move != next_light(self.*, combat.classes.get(weapon))) self.streak = 0;
+    if (move != next_light(self.*, classes.by_weapon.get(weapon))) self.streak = 0;
 }
 
 // the swing of `m` landed its first blow: a hone spends on it, the chain counts it
 pub fn landed(self: *Edge, weapon: combat.Weapon, move: combat.Move) void {
-    const about = combat.classes.get(weapon);
+    const about = classes.by_weapon.get(weapon);
     self.honed = false;
     if (move != next_light(self.*, about)) return;
     self.streak += 1;
@@ -30,7 +31,7 @@ pub fn hurt(self: *Edge) void {
 
 // mob hp the next landed swing adds
 pub fn bonus(self: Edge, weapon: combat.Weapon) u16 {
-    return if (self.honed) combat.classes.get(weapon).hone else 0;
+    return if (self.honed) classes.by_weapon.get(weapon).hone else 0;
 }
 
 fn next_light(self: Edge, about: combat.Class) ?combat.Move {
@@ -50,7 +51,7 @@ test "edge walk: every reachable state per class keeps the hone rules" {
     }
     events[count] = .hurt;
     for (std.enums.values(combat.Weapon)) |weapon| {
-        const about = combat.classes.get(weapon);
+        const about = classes.by_weapon.get(weapon);
         var seen: [32]Edge = undefined;
         seen[0] = .{};
         var len: usize = 1;

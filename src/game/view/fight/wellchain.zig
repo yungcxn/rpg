@@ -4,6 +4,7 @@
 const std = @import("std");
 const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
+const fx_particles_kinds = @import("../../fx/particles/kinds.zig");
 const Sorted = @import("../Sorted.zig");
 const engine = @import("engine");
 
@@ -44,7 +45,7 @@ pub fn sprites(
     const links: usize = @min(@as(usize, @intFromFloat(len / link_gap)), max_links);
     if (links < 2) return out[0..0];
     var at: [max_links][2]f32 = undefined;
-    var shapes: [max_links]particles.Shape = undefined;
+    var shapes: [max_links]fx_particles_kinds.Shape = undefined;
     for (1..links) |link| {
         const share = @as(f32, @floatFromInt(link)) / @as(f32, @floatFromInt(links));
         at[link] = curve(run.hand, bend, run.head, share);
@@ -93,7 +94,7 @@ fn tangent(a: [2]f32, b: [2]f32, c: [2]f32, t: f32) [2]f32 {
 }
 
 // a flat ring's 2 px shape along the chain: across, upright or on either diagonal
-fn shape_along(direction: [2]f32) particles.Shape {
+fn shape_along(direction: [2]f32) fx_particles_kinds.Shape {
     const run_x = @abs(direction[0]);
     const run_y = @abs(direction[1]);
     if (run_x >= 2 * run_y) return .wide;
@@ -102,7 +103,7 @@ fn shape_along(direction: [2]f32) particles.Shape {
 }
 
 // the px a shape inks put at `p` (particles' shape cells, from their origin px)
-fn pixels(at: [2]f32, shape: particles.Shape) [2][2]f32 {
+fn pixels(at: [2]f32, shape: fx_particles_kinds.Shape) [2][2]f32 {
     return switch (shape) {
         .wide => .{ at, .{ at[0] + 1, at[1] } },
         .tall => .{ at, .{ at[0], at[1] - 1 } },

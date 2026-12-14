@@ -7,7 +7,7 @@ const engine = @import("engine");
 const shots = @import("shots.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
-const world_overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 
 const t = std.testing;
 
@@ -118,13 +118,13 @@ test "shots: a wall beside the crescent's line lets it pass, a wall on the line 
     const row = 20;
     const ground_y = row * tile + tile / 2;
     const up = EntitiesShots.specs.get(.moon).up;
-    const above = world_overworld.tile_index(.{ 10 * tile, (row - 1) * tile });
+    const above = overworld.tile_index(.{ 10 * tile, (row - 1) * tile });
     game.solid[above] = true;
     game.shots.spawn(.moon, .player, .{ 7 * tile, ground_y - up }, .{ 1, 0 }, 10);
     for (0..40) |_| shots.step(game.make_scene());
     try t.expectEqual(@as(usize, 1), game.shots.n);
 
-    game.solid[world_overworld.tile_index(.{ 10 * tile, row * tile })] = true;
+    game.solid[overworld.tile_index(.{ 10 * tile, row * tile })] = true;
     game.shots.n = 0;
     game.shots.spawn(.moon, .player, .{ 7 * tile, ground_y - up }, .{ 1, 0 }, 10);
     for (0..40) |_| shots.step(game.make_scene());

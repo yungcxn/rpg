@@ -7,7 +7,7 @@ const Thunder = @import("Thunder.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
-const world_overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 
 const t = std.testing;
 
@@ -16,7 +16,7 @@ const t = std.testing;
 fn scroll_with(dx: f32, gap: f32) Game {
     var game = Game.init_plain();
     const two = gap > 0;
-    test_util.arena(&game, world_overworld.baked.mob_homes[0..2], &.{ .grazer, .grazer });
+    test_util.arena(&game, overworld.baked.mob_homes[0..2], &.{ .grazer, .grazer });
     game.mobs.n = if (two) 2 else 1;
     game.player.dir = .right;
     const feet = game.player.feet_middle();
@@ -55,7 +55,7 @@ test "thunder: a fork with only the dummy ahead strikes it" {
     var game = Game.init_plain();
     game.mobs.n = 0;
     game.player.weapon = .thunder;
-    const dummy = EntitiesDummy.feet(world_overworld.baked.dummy);
+    const dummy = EntitiesDummy.feet(overworld.baked.dummy);
     test_util.feet_at(&game, dummy - @Vector(2, f32){ 40, 0 });
     game.player.dir = .right;
     Thunder.fork(game.make_scene(), &game.runs.zaps, 1);

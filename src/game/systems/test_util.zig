@@ -4,13 +4,13 @@ const std = @import("std");
 const engine = @import("engine");
 const objects = @import("../entities/objects.zig");
 const interactables = @import("../entities/interactables.zig");
-const grid = @import("../world/overworld/grid.zig");
-const overworld = @import("../world/overworld.zig");
-const overworld_types = @import("../world/overworld/types.zig");
+const grid = @import("../world/grid.zig");
+const overworld = @import("../overworld.zig");
+const world_ground = @import("../world/ground.zig");
 const controls = @import("../input/controls.zig");
 const lighting = @import("../world/lighting.zig");
 const recipes = @import("recipes");
-const combat = @import("../fight/combat.zig");
+const fight_classes = @import("../fight/classes.zig");
 const Game = @import("../Game.zig");
 const mob_kinds = @import("../entities/mobs/kinds.zig");
 const mob_types = @import("../entities/mobs/types.zig");
@@ -44,7 +44,6 @@ pub fn mob_target(game: *Game, dx: f32) @Vector(2, f32) {
 // mobs of `kinds` on `homes` behind the game's own cover: the world every hand made test stands in
 pub fn arena(game: *Game, homes: []const [2]f32, kinds: []const mob_types.Kind) void {
     game.mobs = .init(homes, kinds);
-    game.mobs.cover = .overworld;
 }
 
 // mob `i` stands still: a recover that never runs out
@@ -71,7 +70,7 @@ pub fn until_lunge(game: *Game) void {
 
 pub const grazer = mob_kinds.table.get(.grazer);
 
-pub const light1 = combat.spec(.hedgecutter, .light1);
+pub const light1 = fight_classes.spec(.hedgecutter, .light1);
 
 pub fn first_object(kind: objects.Object) usize {
     return std.mem.indexOfScalar(objects.Object, overworld.baked.obj_kind, kind).?;
@@ -89,7 +88,7 @@ pub fn tap(game: *Game, action: controls.Action) void {
     game.step(.empty);
 }
 
-pub const Ground = union(enum) { surface: overworld_types.Surface, shallow };
+pub const Ground = union(enum) { surface: world_ground.Surface, shallow };
 
 // the feet middle of the first tile starting `len` open tiles of `ground` to its right: tests
 // find their ground, so a map edit moves them and never breaks them

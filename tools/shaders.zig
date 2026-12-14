@@ -2,7 +2,7 @@
 
 const std = @import("std");
 
-const dir = "src/engine/Renderer/shaders/";
+const dir = "src/engine/shaders/";
 // each importable as <name>_shader
 const stages = [_][]const u8{ "_vertex.zig", "_fragment.zig" };
 

@@ -2,10 +2,11 @@
 
 const std = @import("std");
 const calls = @import("calls.zig");
-const ambience = @import("../ambience.zig");
 const engine = @import("engine");
-const overworld_types = @import("../../world/overworld/types.zig");
+const world_ground = @import("../../world/ground.zig");
 const Heard = @import("Heard.zig");
+const Where = @import("Where.zig");
+const hours = @import("hours.zig");
 
 pub const forest_callers_heard = 16;
 pub const pond_callers_heard = 14;
@@ -15,7 +16,7 @@ pub fn chorus(hour: f32) f32 {
         0,   0.15, 0.8, 1.9, 2.4, 2.4, 2.0, 1.6, 1.3, 1.1, 1.0, 1.0, 0.9, 0.7, 0.55, 0.5, 0.5,
         0.5, 0.5,  0.5, 0.6, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.3, 1.3, 1.1, 0.7, 0.3,  0.1, 0,
     };
-    const at = (hour - ambience.Hours.chorus_from) * 2;
+    const at = (hour - hours.chorus_from) * 2;
     if (at < 0 or at >= knots.len - 1) return 0;
     const i: usize = @intFromFloat(at);
     const t = at - @as(f32, @floatFromInt(i));
@@ -123,19 +124,19 @@ pub const night_callers = [_]Caller{
     .{ .call = &calls.coot, .habitat = .pond, .per_minute = 0.5, .far = .{ 60, 180 } },
 };
 
-pub fn habitats(where: ambience.Where) std.enums.EnumArray(Habitat, f32) {
+pub fn habitats(where: Where) std.enums.EnumArray(Habitat, f32) {
     const forest = Heard.closeness(
-        where.near[@backingInt(overworld_types.Place.forest)],
+        where.near[@backingInt(world_ground.Place.forest)],
         forest_callers_heard,
     );
     const pond = Heard.closeness(
-        where.near[@backingInt(overworld_types.Place.water)],
+        where.near[@backingInt(world_ground.Place.water)],
         pond_callers_heard,
     );
     return .init(.{ .field = 1 - @max(forest, pond), .forest = forest, .pond = pond, .any = 1 });
 }
 
-pub fn side_of(habitat: Habitat, where: ambience.Where, bits: u32) i8 {
+pub fn side_of(habitat: Habitat, where: Where, bits: u32) i8 {
     if (habitat != .forest or where.forest_pan == 0) return Heard.scatter(bits);
     const pan_off: i32 = @as(i32, @intCast(bits % 41)) - 20;
     return @intCast(
@@ -145,7 +146,7 @@ pub fn side_of(habitat: Habitat, where: ambience.Where, bits: u32) i8 {
 
 pub fn callers(
     out: *Heard,
-    where: ambience.Where,
+    where: Where,
     list: []const Caller,
     rate: f32,
     salt: u32,

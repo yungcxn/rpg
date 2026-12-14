@@ -1,7 +1,7 @@
 //! lifting, throwing and dropping: the carried object, shots in flight, drops, the gripped player
 
 const Scene = @import("Scene.zig");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const interact = @import("../world/interact.zig");
 const particles = @import("../fx/particles.zig");
 const Grip = @import("Grip.zig");

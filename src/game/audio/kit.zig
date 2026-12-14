@@ -6,7 +6,7 @@
 const std = @import("std");
 const combat = @import("../fight/combat.zig");
 const recipes = @import("recipes");
-const overworld_types = @import("../world/overworld/types.zig");
+const world_ground = @import("../world/ground.zig");
 const engine = @import("engine");
 
 pub const Cue = struct {
@@ -68,7 +68,7 @@ pub const steps = std.enums.EnumArray(Ground, [2]recipes.Id).init(.{
     .shallow = .{ .splash, .splash },
 });
 
-pub fn ground_of(surface: overworld_types.Surface, wet: bool, shallow: bool) Ground {
+pub fn ground_of(surface: world_ground.Surface, wet: bool, shallow: bool) Ground {
     if (shallow) return .shallow;
     if (wet and surface != .wood) return .wet;
     return switch (surface) {

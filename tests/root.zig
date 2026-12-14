@@ -147,13 +147,13 @@ test "random walk keeps every invariant" {
 test "voices: click free, under clipping, never piling up, the same every time" {
     const testing = std.testing;
     const dialogue = sim.dialogue;
-    const forms = std.enums.values(sim.Form.FormId);
-    const cells = std.enums.values(sim.reactions.Person).len * forms.len;
+    const forms = std.enums.values(sim.fight_forms.Id);
+    const cells = std.enums.values(sim.EntitiesOnlooker.Person).len * forms.len;
     var all: [dialogue.signs.values.len + 6 + cells]dialogue.Speech = undefined;
     const named = [_]dialogue.Speech{ dialogue.princess, dialogue.vending_empty };
     for (dialogue.signs.values ++ named, 0..) |sign, index| all[index] = sign;
     var count: usize = dialogue.signs.values.len + 2;
-    for (std.enums.values(sim.reactions.Person)) |who| for (forms) |form| {
+    for (std.enums.values(sim.EntitiesOnlooker.Person)) |who| for (forms) |form| {
         if (form == .human or sim.reactions.table.get(who).get(form) == .same) continue;
         all[count] = sim.reactions.reaction(who, form).says;
         count += 1;

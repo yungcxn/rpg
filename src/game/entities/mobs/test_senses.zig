@@ -4,7 +4,7 @@ const std = @import("std");
 const t = std.testing;
 const Mobs = @import("../Mobs.zig");
 const Clouds = @import("../../world/Clouds.zig");
-const grid = @import("../../world/overworld/grid.zig");
+const grid = @import("../../world/grid.zig");
 const types = @import("types.zig");
 const kinds = @import("kinds.zig");
 
@@ -29,7 +29,7 @@ fn patrol_once(
     mobs.air[0] = own;
     mobs.target_air = target;
     const mid = mobs.middle(0);
-    const event = mobs.update(0, .{ mid[0] + dx, mid[1] }, 0, &open_ground);
+    const event = mobs.update(0, .{ mid[0] + dx, mid[1] }, 0, &open_ground, &open_ground);
     return .{ .state = mobs.state[0], .event = event };
 }
 
@@ -68,10 +68,10 @@ test "a tracked nose keeps the chase past its give up; out of the scent it lets 
     mobs.air[0] = tracked;
     const mid = mobs.middle(0);
     const far = @Vector(2, f32){ mid[0] + kinds.table.get(.grazer).senses.give_up * 2, mid[1] };
-    _ = mobs.update(0, far, 0, &open_ground);
+    _ = mobs.update(0, far, 0, &open_ground, &open_ground);
     try t.expectEqual(types.State.chase, mobs.state[0]);
     mobs.air[0] = .{};
-    _ = mobs.update(0, far, 1, &open_ground);
+    _ = mobs.update(0, far, 1, &open_ground, &open_ground);
     try t.expectEqual(types.State.patrol, mobs.state[0]);
 }
 
@@ -87,7 +87,7 @@ fn lock_miss(chaff: u4, ticks: u32) f32 {
     var most: f32 = 0;
     for (0..ticks) |k| {
         mobs.tripods.at(0).count = 1;
-        _ = mobs.update(0, target, @intCast(k), &open_ground);
+        _ = mobs.update(0, target, @intCast(k), &open_ground, &open_ground);
         const beam_end = mobs.tripods.of(0).beam;
         most = @max(most, @abs(beam_end[0] - target[0]) + @abs(beam_end[1] - target[1]));
     }

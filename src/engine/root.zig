@@ -8,7 +8,7 @@ pub const frame = @import("frame.zig");
 pub const input = @import("input.zig");
 pub const Ctl = @import("Ctl.zig");
 pub const capture = @import("dev/capture.zig");
-pub const perf = @import("dev/perf.zig");
+pub const perf = @import("perf.zig");
 pub const Meter = @import("dev/Meter.zig");
 pub const Audio = @import("Audio.zig");
 pub const synth = @import("synth");
@@ -18,9 +18,9 @@ pub const call = @import("audio/makers/call.zig");
 pub const adpcm = @import("adpcm");
 // the wind the grass sways in, for sound to follow it; it stays beside the shaders that also
 // import it (a shader's module root is its own folder)
-pub const wind = @import("Renderer/shaders/wind.zig");
-pub const hash = @import("Renderer/shaders/hash.zig");
-pub const dither = @import("Renderer/shaders/dither.zig");
+pub const wind = @import("shaders/wind.zig");
+pub const hash = @import("shaders/hash.zig");
+pub const dither = @import("shaders/dither.zig");
 pub const args = @import("args.zig");
 pub const dump = @import("dump.zig");
 pub const Host = @import("Host.zig");
@@ -42,19 +42,19 @@ pub const particles = @import("particles.zig");
 pub const text = @import("text.zig");
 pub const daylight = @import("daylight.zig");
 pub const sight = @import("tiles/sight.zig");
-pub const layout = @import("Renderer/shaders/layout.zig");
+pub const layout = @import("shaders/layout.zig");
 pub const pan = @import("audio/pan.zig");
 
 test {
     std.testing.refAllDecls(@This());
     _ = @import("audio/makers/cricket.zig");
     _ = @import("audio/makers/rustle.zig");
-    _ = @import("dev/frame_stats.zig");
-    _ = @import("Renderer/shaders/sun.zig");
-    _ = @import("Renderer/shaders/layout.zig");
+    _ = @import("frame_stats.zig");
+    _ = @import("shaders/sun.zig");
+    _ = @import("shaders/layout.zig");
     _ = @import("Renderer/mem.zig");
     _ = @import("Renderer/SwapChain.zig");
-    _ = @import("Renderer/shaders/normals.zig");
+    _ = @import("shaders/normals.zig");
 }
 
 // synth and adpcm are modules of their own: their twins compile their tests (build.zig)

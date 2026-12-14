@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const Mobs = @import("../Mobs.zig");
-const grid = @import("../../world/overworld/grid.zig");
+const grid = @import("../../world/grid.zig");
 
 const specials = @import("specials.zig");
 const decoy = @import("decoy.zig");
@@ -36,7 +36,7 @@ test "a grazer never leaves its lawn by itself: a lunge at the line brakes and s
     var brakes: u32 = 0;
     var reach: f32 = 0;
     for (0..600) |k| {
-        const event = mobs.update(0, player, @intCast(k), &open_field);
+        const event = mobs.update(0, player, @intCast(k), &open_field, &open_field);
         reach = @max(reach, ring_distance(&mobs, 0));
         if (event != types.Event.brake) continue;
         brakes += 1;
@@ -56,7 +56,7 @@ test "a grazer knocked over the line is blind 60, turns in place, then crawls ba
     try t.expectEqual(types.Hit.chip, mobs.hit(0, at_x(&mobs, -30), 10, 1));
     var blind_at: ?usize = null;
     for (0..40) |k| {
-        if (mobs.update(0, far, @intCast(k), &open_field) == types.Event.blind) {
+        if (mobs.update(0, far, @intCast(k), &open_field, &open_field) == types.Event.blind) {
             blind_at = k;
             break;
         }
@@ -65,11 +65,11 @@ test "a grazer knocked over the line is blind 60, turns in place, then crawls ba
     try t.expectEqual(lawn.blind, mobs.timer[0]);
     try t.expect(mobs.open(0) and ring_distance(&mobs, 0) > lawn.lone_px);
     const face = mobs.face[0];
-    for (0..lawn.turn_ticks) |k| _ = mobs.update(0, far, @intCast(k), &open_field);
+    for (0..lawn.turn_ticks) |k| _ = mobs.update(0, far, @intCast(k), &open_field, &open_field);
     try t.expect(!std.meta.eql(face, mobs.face[0]));
-    for (0..lawn.blind) |k| _ = mobs.update(0, far, @intCast(k), &open_field);
+    for (0..lawn.blind) |k| _ = mobs.update(0, far, @intCast(k), &open_field, &open_field);
     try t.expectEqual(types.State.patrol, mobs.state[0]);
-    for (0..1500) |k| _ = mobs.update(0, far, @intCast(k), &open_field);
+    for (0..1500) |k| _ = mobs.update(0, far, @intCast(k), &open_field, &open_field);
     try t.expect(ring_distance(&mobs, 0) <= lawn.lone_px);
 }
 
@@ -84,7 +84,7 @@ fn tucked_crab(other: ?types.Kind) Mobs {
 
 fn rolled(mobs: *Mobs, solid: *const grid.Tiles.Solid) struct { ?types.Event, u32 } {
     for (0..roll.ticks + 2) |k| {
-        const event = mobs.update(0, far, @intCast(k), solid);
+        const event = mobs.update(0, far, @intCast(k), solid, &open_field);
         if (event != null) return .{ event, @intCast(k + 1) };
         if (mobs.state[0] != .roll) return .{ null, @intCast(k + 1) };
     }
@@ -172,7 +172,7 @@ test "a collie fetches a stray: out at a gallop, a drive into it, both take dama
     var event: ?types.Event = null;
     var fetched = false;
     for (0..shed.ticks) |k| {
-        event = mobs.update(0, far, @intCast(k), &open_field);
+        event = mobs.update(0, far, @intCast(k), &open_field, &open_field);
         if (event == types.Event.fetch) fetched = true;
         if (event == types.Event.bump) break;
     }
@@ -192,7 +192,7 @@ test "with two strays the collie fetches the nearer, the other goes off as a lon
     mobs.state[2] = .blind;
     mobs.pos[2][0] = 200 - lawn.herd_px - 60;
     mobs.herd.set_stray(2, true);
-    try t.expectEqual(@as(?types.Event, .fetch), mobs.update(0, far, 0, &open_field));
+    try t.expectEqual(@as(?types.Event, .fetch), mobs.update(0, far, 0, &open_field, &open_field));
     try t.expectEqual(@as(?usize, 0), mobs.herd.leader(&mobs, 1));
     try t.expectEqual(@as(?usize, null), mobs.herd.leader(&mobs, 2));
     try t.expect(!mobs.herd.is_stray(2));
@@ -201,9 +201,9 @@ test "with two strays the collie fetches the nearer, the other goes off as a lon
 test "a fetch that never reaches its stray ends after its time, the stray goes lone" {
     var mobs = with_strays();
     mobs.pos[1] = .{ 200 + 2000, 200 };
-    _ = mobs.update(0, far, 0, &open_field);
+    _ = mobs.update(0, far, 0, &open_field, &open_field);
     try t.expectEqual(types.State.fetch, mobs.state[0]);
-    for (1..shed.ticks + 3) |k| _ = mobs.update(0, far, @intCast(k), &open_field);
+    for (1..shed.ticks + 3) |k| _ = mobs.update(0, far, @intCast(k), &open_field, &open_field);
     try t.expect(mobs.state[0] != .fetch);
     try t.expectEqual(@as(?usize, null), mobs.herd.leader(&mobs, 1));
 }
@@ -215,7 +215,7 @@ fn side_of_banger(mobs: *const Mobs, from_east: bool) @Vector(2, f32) {
 
 fn braced_banger() Mobs {
     var mobs = Mobs.init(&.{.{ 200, 200 }}, &.{.banger});
-    _ = mobs.update(0, far, 0, &open_field);
+    _ = mobs.update(0, far, 0, &open_field, &open_field);
     return mobs;
 }
 
@@ -239,7 +239,7 @@ test "a turned banger keeps its new face through the turn and braces again" {
     var mobs = braced_banger();
     _ = mobs.hit(0, side_of_banger(&mobs, true), 10, 1);
     const turn_ticks = kinds.table.get(.banger).blast.?.turn;
-    for (0..turn_ticks + 2) |k| _ = mobs.update(0, far, @intCast(k), &open_field);
+    for (0..turn_ticks + 2) |k| _ = mobs.update(0, far, @intCast(k), &open_field, &open_field);
     try t.expectEqual(types.State.brace, mobs.state[0]);
     try t.expectEqual(@as(@Vector(2, f32), .{ -1, 0 }), mobs.blasters.cone(0));
 }
@@ -264,7 +264,7 @@ test "a tripod knocked off its feet while stepping: one leg slips, a second in 9
     try t.expectEqual(@as(u8, 0), mobs.tripods.of(0).legs);
     var late = walking_tripod();
     _ = late.hit(0, from, 10, 1);
-    for (0..footing.window + 1) |k| _ = late.update(0, far, @intCast(k), &open_field);
+    for (0..footing.window + 1) |k| _ = late.update(0, far, @intCast(k), &open_field, &open_field);
     late.walked[0] = true;
     try t.expectEqual(types.Hit.slipped, late.hit(0, from, 10, 1));
     var planted = Mobs.init(&.{.{ 200, 200 }}, &.{.tripod});
@@ -291,7 +291,10 @@ test "a knocked grazer flying into the V jams the tongs: open for the jam's time
     mobs.state[1] = .stagger;
     mobs.timer[1] = 10;
     mobs.aim[1] = .{ 0, -1.8 };
-    try t.expectEqual(types.Event.jammed, mobs.update(0, .{ 100, 200 }, 0, &open_field).?);
+    try t.expectEqual(
+        types.Event.jammed,
+        mobs.update(0, .{ 100, 200 }, 0, &open_field, &open_field).?,
+    );
     try t.expectEqual(types.State.open, mobs.state[0]);
     try t.expectEqual(pigeonhole.jam, mobs.timer[0]);
 }

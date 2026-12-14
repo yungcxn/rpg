@@ -7,7 +7,7 @@ const Clouds = @import("../../world/Clouds.zig");
 
 const Control = @import("../Control.zig");
 const scene = @import("../../view/scene.zig");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 
 pub fn cmd_tp(
     control: *Control,

@@ -1,6 +1,6 @@
 //! charge: the carrier zaps the nearest other mob, the stacks set how often and how far
 const std = @import("std");
-const Status = @import("../Status.zig");
+const carriers = @import("carriers.zig");
 
 const Charge = @This();
 
@@ -9,7 +9,7 @@ pub const every = [_]u16{ 0, 60, 30, 20, 15 };
 pub const reach = [_]f32{ 0, 32, 48, 64, 80 };
 
 // ticks until a charged carrier's next zap
-zap_in: [Status.carriers]u16 = @splat(0),
+zap_in: [carriers.count]u16 = @splat(0),
 
 /// carrier k zaps this tick with `stacks` held: the reach, null between zaps; a fresh charge
 /// zaps on its first tick
@@ -29,6 +29,7 @@ pub fn zap(self: *Charge, slot: usize, stacks: u3) ?f32 {
 const t = std.testing;
 
 test "charge zaps on its first tick, then once, twice, three times a second, further each stack" {
+    const Status = @import("../Status.zig");
     var statuses: Status = .{};
     const carrier = Status.Carrier.mob(5);
     try t.expectEqual(null, statuses.zap(carrier));
@@ -55,6 +56,7 @@ test "charge zaps on its first tick, then once, twice, three times a second, fur
 }
 
 test "a charge gaining a stack between zaps zaps no later than the faster rhythm allows" {
+    const Status = @import("../Status.zig");
     var statuses: Status = .{};
     const carrier = Status.Carrier.mob(0);
     statuses.add(carrier, .charge, 6000, 3);

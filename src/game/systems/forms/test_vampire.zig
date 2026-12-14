@@ -8,7 +8,7 @@ const test_util = @import("../test_util.zig");
 const art_vampire = @import("../../art/forms/vampire.zig");
 const engine = @import("engine");
 const recipes = @import("recipes");
-const Form = @import("../../player/Form.zig");
+const fight_forms = @import("../../fight/forms.zig");
 const player_look = @import("../../player/look.zig");
 
 const Seen = struct {
@@ -52,9 +52,9 @@ fn ready() Game {
 test "the blood-ring changes into the vampire over the slow flash flare and sinks back" {
     var game = ready();
     game.step(test_util.press(.morph));
-    try t.expectEqual(Form.FormId.vampire, game.player.morph_to);
+    try t.expectEqual(fight_forms.Id.vampire, game.player.morph_to);
     const into = watch(&game);
-    try t.expectEqual(Form.FormId.vampire, game.player.form);
+    try t.expectEqual(fight_forms.Id.vampire, game.player.form);
     try t.expectEqual(engine.Strip.ticks_of(&art_vampire.change_in) - 1, into.ticks);
     for (vampire_change.in_cues) |cue| try t.expect(into.sounds.contains(cue.sfx));
     try t.expect(!into.sounds.contains(.morph_in) and !into.sounds.contains(.vamp_out_heart));
@@ -66,9 +66,9 @@ test "the blood-ring changes into the vampire over the slow flash flare and sink
     try t.expectEqual(@as(usize, art_vampire.morph.frames), into.frames.count());
 
     game.step(test_util.press(.morph));
-    try t.expectEqual(Form.FormId.human, game.player.morph_to);
+    try t.expectEqual(fight_forms.Id.human, game.player.morph_to);
     const out = watch(&game);
-    try t.expectEqual(Form.FormId.human, game.player.form);
+    try t.expectEqual(fight_forms.Id.human, game.player.form);
     try t.expect(out.ticks < into.ticks);
     for (vampire_change.out_cues) |cue| try t.expect(out.sounds.contains(cue.sfx));
     try t.expect(!out.sounds.contains(.morph_out) and !out.sounds.contains(.vamp_in_flare));

@@ -1,7 +1,7 @@
 //! the controls menu: every action with its keys or pad glyphs, the footer
 const View = @import("../../View.zig");
 const text = @import("../../ui/text.zig");
-const controls = @import("../../input/controls.zig");
+const ui_controls_menu = @import("../../ui/controls_menu.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
 const keycaps = @import("keycaps.zig");
@@ -21,7 +21,7 @@ pub fn controls_menu(
     if (!window.ready()) return n;
     n += plate.tab(out[n..], at.x, at.y, text.lang.controls.tab, false);
     var col_x = at.x + plate.inset;
-    for (controls.menu_groups, windows.menu_col_w) |group, column_w| {
+    for (ui_controls_menu.menu_groups, windows.menu_col_w) |group, column_w| {
         n += lettering.text_at(
             out[n..],
             group.title,
@@ -47,13 +47,20 @@ pub fn controls_menu(
     const rule_w = windows.menu_size.w - 2 * plate.rule_inset;
     n += plate.rule(out[n..], at.x + plate.rule_inset, at.y + windows.menu_rule_dy, rule_w);
     const y = at.y + windows.menu_footer_dy;
-    n += footer(out[n..], &controls.menu_footer, .menu, look.pad_glyphs, at.x + plate.inset, y);
+    n += footer(
+        out[n..],
+        &ui_controls_menu.menu_footer,
+        .menu,
+        look.pad_glyphs,
+        at.x + plate.inset,
+        y,
+    );
     return n;
 }
 
 pub fn footer(
     out: []engine.layout.Sprite,
-    entries: []const controls.Entry,
+    entries: []const ui_controls_menu.Entry,
     ctx: pad.Context,
     glyphs: bool,
     start_x: f32,

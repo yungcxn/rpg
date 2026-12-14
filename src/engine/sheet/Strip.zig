@@ -3,7 +3,7 @@
 const std = @import("std");
 const Strip = @This();
 const frame = @import("../frame.zig");
-const layout = @import("../Renderer/shaders/layout.zig");
+const layout = @import("../shaders/layout.zig");
 
 tx: u8,
 ty: u8,

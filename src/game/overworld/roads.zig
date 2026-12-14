@@ -1,19 +1,20 @@
 //! roads and paths over the builder's tiles: the way brush and road lookups
 
 const std = @import("std");
-const grid = @import("grid.zig");
+const world_grid = @import("../world/grid.zig");
 const Builder = @import("Builder.zig");
 
 const bake = @import("bake.zig");
-const art_ground = @import("../../art/ground.zig");
+const art_ground = @import("../art/ground.zig");
 
 pub fn way(builder: *Builder, x0: i32, y0: i32, x1: i32, y1: i32) void {
     var y = y0;
     while (y <= y1) : (y += 1) {
         var x = x0;
         while (x <= x1) : (x += 1) {
-            const band = x < grid.forest_band or y < grid.forest_band or
-                x >= grid.w - grid.forest_band or y >= grid.h - grid.forest_band;
+            const forest_band = world_grid.forest_band;
+            const band = x < forest_band or y < forest_band or
+                x >= world_grid.w - forest_band or y >= world_grid.h - forest_band;
             if (!band) builder.require_free(x, y);
             builder.kind[@intCast(y)][@intCast(x)] = .path;
         }
@@ -21,8 +22,8 @@ pub fn way(builder: *Builder, x0: i32, y0: i32, x1: i32, y1: i32) void {
 }
 
 pub fn road_at(builder: *const Builder, x: i32, y: i32) bool {
-    const column: usize = @intCast(std.math.clamp(x, 0, grid.w - 1));
-    const row: usize = @intCast(std.math.clamp(y, 0, grid.h - 1));
+    const column: usize = @intCast(std.math.clamp(x, 0, world_grid.w - 1));
+    const row: usize = @intCast(std.math.clamp(y, 0, world_grid.h - 1));
     return builder.kind[row][column] == .path;
 }
 
@@ -95,7 +96,7 @@ pub fn ground_cell(builder: *const Builder, x: i32, y: i32) u32 {
 // the south band's ground: a moss and litter floor under the crowns, its top row the meadow
 // edge, so no meadow grass shows between the trunks
 fn grass_cell(x: i32, y: i32) u32 {
-    const floor_top = grid.h - grid.forest_band;
+    const floor_top = world_grid.h - world_grid.forest_band;
     if (y == floor_top - 1) return art_ground.floor_edge;
     if (y < floor_top) return art_ground.grass;
     const pick = bake.hash(@intCast(x), @intCast(y)) % art_ground.floor.len;

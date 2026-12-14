@@ -8,7 +8,7 @@ const Status = @import("../../entities/Status.zig");
 const hits = @import("../fight/hits.zig");
 const Dummy = @import("../../entities/Dummy.zig");
 const Player = @import("../../Player.zig");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const engine = @import("engine");
 const shears = @import("../../fight/weapons/shears.zig");
 

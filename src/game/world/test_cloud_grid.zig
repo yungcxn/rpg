@@ -3,7 +3,7 @@
 const std = @import("std");
 const t = std.testing;
 const Clouds = @import("Clouds.zig");
-const grid = @import("overworld/grid.zig");
+const grid = @import("grid.zig");
 const engine = @import("engine");
 
 const no_cover: grid.Tiles.Solid = @splat(false);

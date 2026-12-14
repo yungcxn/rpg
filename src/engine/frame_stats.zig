@@ -1,7 +1,7 @@
 //! numbers about a rendered frame, so tests can check the look without screenshots
 
 const std = @import("std");
-const layout = @import("../Renderer/shaders/layout.zig");
+const layout = @import("shaders/layout.zig");
 
 pub const Stats = struct {
     // % of pixels exactly on a palette color (indices 1..15)

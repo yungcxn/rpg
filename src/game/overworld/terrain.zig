@@ -71,7 +71,7 @@ const max_stamp_rows = 256;
 fn column_heights(heights: []u8, sx: u32, sy: u32) void {
     for (0..heights.len) |row| {
         const y: u32 = @intCast(row);
-        const rise = art_sheet.elevation(sx, sy + y);
+        const rise = art_base_sheet.elevation(sx, sy + y);
         if (rise == 0 or y + rise >= heights.len) continue;
         heights[y + rise] = @max(heights[y + rise], @as(u8, @intCast(rise)));
     }
@@ -110,5 +110,5 @@ fn emit_column(
     return count;
 }
 
-const art_sheet = @import("../../art/base/sheet.zig");
+const art_base_sheet = @import("../art/base/sheet.zig");
 const engine = @import("engine");

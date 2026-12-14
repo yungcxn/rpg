@@ -14,31 +14,35 @@ const allow_path = "agent/tools/layers/allow.txt";
 const usage = "usage: zig run agent/tools/layers.zig [-- --lower]\n" ++
     "--lower: writes the allow-list counts down to the hits left (never up)\n";
 
-// kb/design/dev.txt game folders: a file imports only its own rank or below
+// kb/design/dev.txt game folders: a file imports only its own rank or below; the parts keep
+// one order, fight and fx first, ui last (q and a 2026-12-14, 3c)
 const ranks = [_]struct { []const u8, u8 }{
     .{ "art", 0 },
-    .{ "player", 1 },
-    .{ "items", 1 },
-    .{ "cards", 1 },
-    .{ "skilltree", 1 },
+    .{ "items.zig", 1 },
     .{ "fight", 1 },
-    .{ "entities", 1 },
-    .{ "world", 1 },
     .{ "fx", 1 },
-    .{ "input", 1 },
-    .{ "audio", 1 },
-    .{ "ui", 1 },
-    .{ "systems", 2 },
-    .{ "Game.zig", 2 },
-    .{ "view", 3 },
-    .{ "dev", 3 },
-    .{ "main.zig", 4 },
-    .{ "sim.zig", 4 },
-    .{ "Session.zig", 4 },
-    .{ "Options.zig", 4 },
-    .{ "lib.zig", 4 },
+    .{ "world", 2 },
+    .{ "entities", 3 },
+    .{ "overworld", 4 },
+    .{ "audio", 5 },
+    .{ "skilltree", 6 },
+    .{ "items", 7 },
+    .{ "player", 8 },
+    .{ "Skilltree.zig", 8 },
+    .{ "cards", 9 },
+    .{ "input", 10 },
+    .{ "ui", 11 },
+    .{ "systems", 12 },
+    .{ "Game.zig", 12 },
+    .{ "view", 13 },
+    .{ "dev", 13 },
+    .{ "main.zig", 14 },
+    .{ "sim.zig", 14 },
+    .{ "Session.zig", 14 },
+    .{ "Options.zig", 14 },
+    .{ "lib.zig", 14 },
 };
-const game_rank = 2;
+const game_rank = 12;
 
 // the rules that ratchet: a count per file (per folder edge for cycle) may only drop
 const Kind = enum { name, game, @"test", cycle };
@@ -160,7 +164,7 @@ fn imports(scan: *Scan, out: *std.Io.Writer, path: []const u8, data: []const u8)
             if (!std.mem.endsWith(u8, name, ".zig")) continue;
             const target = try std.fs.path.resolvePosix(arena, &.{ dir, name });
 
-            if (in_game and std.mem.startsWith(u8, target, game)) {
+            if (shipped and in_game and std.mem.startsWith(u8, target, game)) {
                 const to_rank = rank_of(target[game.len..]);
                 if (to_rank != null and to_rank.? > from_rank.?) {
                     try out.print("{s}:{d}: imports {s} above its rank (kb/design/dev.txt " ++
@@ -569,7 +573,7 @@ fn count_kind(scan: Scan, kind: Kind) usize {
     return count;
 }
 
-test "ranks: a part may import art and its peers, never Game or view" {
+test "ranks: a part imports art and parts below it, never Game or view; tests may" {
     var state: std.heap.ArenaAllocator = .init(std.testing.allocator);
     defer state.deinit();
     const ok = "const art = @import(\"../art/art.zig\");\n" ++
@@ -577,12 +581,14 @@ test "ranks: a part may import art and its peers, never Game or view" {
     const up = "const Game = @import(\"../Game.zig\");\n" ++
         "const view_scene = @import(\"../view/scene.zig\");";
     const dev = "const dev_debug = @import(\"../dev/debug.zig\");";
+    const tested = "test \"up\" {\n    const view_scene = @import(\"../view/scene.zig\");\n}\n";
     const base = "const fight_combat = @import(\"../fight/combat.zig\");";
     const arena = state.allocator();
     const t = std.testing;
     try t.expectEqual(0, (try test_scan(arena, &.{.{ "src/game/player/items.zig", ok }}))[1]);
     try t.expectEqual(2, (try test_scan(arena, &.{.{ "src/game/player/items.zig", up }}))[1]);
     try t.expectEqual(1, (try test_scan(arena, &.{.{ "src/game/input/pad.zig", dev }}))[1]);
+    try t.expectEqual(0, (try test_scan(arena, &.{.{ "src/game/input/pad.zig", tested }}))[1]);
     try t.expectEqual(1, (try test_scan(arena, &.{.{ "src/game/art/player.zig", base }}))[1]);
 }
 
@@ -706,6 +712,6 @@ test "x/x.zig is flagged, x.zig beside x/ and a module root's own file are not" 
     try t.expect(is_nested("engine/audio/Audio.zig"));
     try t.expect(!is_nested("game/entities/Mobs.zig"));
     try t.expect(!is_nested("game/Game.zig"));
-    try t.expectEqual(@as(?u8, 1), rank_of("Player.zig"));
-    try t.expectEqual(@as(?u8, 3), rank_of("View.zig"));
+    try t.expectEqual(@as(?u8, 8), rank_of("Player.zig"));
+    try t.expectEqual(@as(?u8, 13), rank_of("View.zig"));
 }

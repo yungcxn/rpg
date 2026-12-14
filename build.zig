@@ -194,7 +194,7 @@ fn derive(b: *std.Build, libs: Libs) Pngs {
         .{ .name = "art", .module = libs.art },
         .{ .name = "chunk", .module = file_module(b, "src/game/art/base/chunk.zig") },
         .{ .name = "stamps", .module = file_module(b, "src/game/art/base/stamps.zig") },
-        .{ .name = "dither", .module = file_module(b, "src/engine/Renderer/shaders/dither.zig") },
+        .{ .name = "dither", .module = file_module(b, "src/engine/shaders/dither.zig") },
         .{ .name = "cyborg_band", .module = file_module(b, "src/game/art/forms/cyborg_band.zig") },
         .{ .name = "card_rows", .module = file_module(b, "src/game/art/menu/card_rows.zig") },
         .{ .name = "menu_atlas", .module = file_module(b, "src/game/art/menu/atlas.zig") },
@@ -252,8 +252,8 @@ fn bake(b: *std.Build, libs: Libs, pngs: Pngs) Bakers {
         .{ .name = "image", .module = libs.image },
         .{ .name = "art", .module = libs.art },
         .{ .name = "palette", .module = libs.palette },
-        .{ .name = "normals", .module = file_module(b, "src/engine/Renderer/shaders/normals.zig") },
-        .{ .name = "layout", .module = file_module(b, "src/engine/Renderer/shaders/layout.zig") },
+        .{ .name = "normals", .module = file_module(b, "src/engine/shaders/normals.zig") },
+        .{ .name = "layout", .module = file_module(b, "src/engine/shaders/layout.zig") },
         .{ .name = "blob", .module = libs.blob },
     };
     const sheet_tool = host_module(b, "tools/sheet.zig", .fast, bake_imports);
@@ -465,7 +465,7 @@ fn tools(
         .{ .name = "blade_room", .module = libs.blade_room },
         .{ .name = "vecmath", .module = file_module(b, "src/engine/vecmath.zig") },
         .{ .name = "swing_frames", .module = file_module(b, "src/game/art/base/swing_frames.zig") },
-        .{ .name = "dither", .module = file_module(b, "src/engine/Renderer/shaders/dither.zig") },
+        .{ .name = "dither", .module = file_module(b, "src/engine/shaders/dither.zig") },
         .{ .name = "menu_atlas", .module = file_module(b, "src/game/art/menu/atlas.zig") },
         .{ .name = "font_faces", .module = file_module(b, "src/game/art/base/font_faces.zig") },
     });

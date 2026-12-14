@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const player_health = @import("../../player/health.zig");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
 const hits = @import("hits.zig");
 const recipes = @import("recipes");

@@ -6,11 +6,12 @@ const air = @import("../../world/air.zig");
 const calls = @import("calls.zig");
 const call_ids = @import("call_ids.zig");
 const particles = @import("../../fx/particles.zig");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const ambience = @import("../ambience.zig");
-const probe = @import("probe.zig");
+const Where = @import("Where.zig");
+const probe = @import("../probe.zig");
 const beds = @import("beds.zig");
-const overworld_types = @import("../../world/overworld/types.zig");
+const world_ground = @import("../../world/ground.zig");
 const Heard = @import("Heard.zig");
 const particle_kinds = @import("../../fx/particles/kinds.zig");
 
@@ -19,7 +20,7 @@ test "crickets: faster when warm, near ones hush for a moving player, all after 
     try t.expect(beds.dolbear(beds.warmth(20, 0)) > beds.dolbear(beds.warmth(3, 0)));
     try t.expect(beds.dolbear(beds.warmth(23, 1)) < beds.dolbear(beds.warmth(23, 0)));
     try t.expectEqual(@as(u8, 112), beds.dolbear(20));
-    const still: ambience.Where = .{ .tick = 0, .hour = 23, .at = .{ 0, 0 } };
+    const still: Where = .{ .tick = 0, .hour = 23, .at = .{ 0, 0 } };
     var moving = still;
     moving.still = false;
     var quiet_still: u32 = 0;
@@ -56,7 +57,7 @@ test "crickets: faster when warm, near ones hush for a moving player, all after 
 
 test "trunks creak only in the gusts, bubbles only close to the water" {
     const t = std.testing;
-    var where: ambience.Where = .{
+    var where: Where = .{
         .tick = 0,
         .hour = 14,
         .near = probe.near_to(.forest, 1),
@@ -98,8 +99,8 @@ test "a minute of night and day never repeats: no two 5 s windows alike, no clic
     var gusty = probe.at_hour(10, probe.near_to(.forest, 1));
     gusty.weather = .{ .kind = .windy, .strength = 1 };
     gusty.crowns = .{ .around = 1, .side = -0.6 };
-    const scenes = [_]ambience.Where{
-        probe.at_hour(23, @splat(overworld_types.far)),
+    const scenes = [_]Where{
+        probe.at_hour(23, @splat(world_ground.far)),
         woods,
         probe.at_hour(5.5, probe.near_to(.forest, 2)),
         shore,
@@ -126,7 +127,7 @@ test "beds: air always, swelling with the gusts; the rest by place, night and ra
             try t.expectEqual(@as(u8, 0), probe.bed_gain(heard, b));
     }
     try t.expect(hi > lo + 60);
-    const noon: ambience.Where = .{ .tick = 0, .hour = 12, .at = .{ 0, 0 } };
+    const noon: Where = .{ .tick = 0, .hour = 12, .at = .{ 0, 0 } };
     var where = noon;
     where.crowns = .{ .around = 0.5 };
     try t.expect(probe.bed_gain(ambience.sounds(where), .rustle) > 0);
@@ -148,7 +149,7 @@ test "beds: air always, swelling with the gusts; the rest by place, night and ra
 
 test "the room follows the place: long by the relics, short and damped in the forest" {
     const t = std.testing;
-    const open = beds.room_of(@splat(overworld_types.far));
+    const open = beds.room_of(@splat(world_ground.far));
     try t.expectEqual(beds.meadow_room.delay_ms, open.delay_ms);
     const relic = beds.room_of(probe.near_to(.relic, 0));
     try t.expect(relic.delay_ms > open.delay_ms and relic.feedback > open.feedback);
@@ -161,7 +162,7 @@ test "the room follows the place: long by the relics, short and damped in the fo
 test "weather: rain hushes the birds and hisses, storms thunder, fog muffles" {
     const t = std.testing;
     const minute = 60 * engine.layout.ticks_per_second;
-    const noon: ambience.Where = .{ .tick = 0, .hour = 12, .at = .{ 0, 0 } };
+    const noon: Where = .{ .tick = 0, .hour = 12, .at = .{ 0, 0 } };
     var wet = noon;
     wet.weather = .{ .kind = .rain, .strength = 1 };
     const rainy = probe.heard(0, minute, wet);
@@ -195,7 +196,7 @@ test "the wind's beds follow the one wind: the whistle only in strong gusts, mor
     var windy = calm;
     windy.weather = .{ .kind = .windy, .strength = 1 };
     var whistles = [2]u32{ 0, 0 };
-    for ([_]ambience.Where{ calm, windy }, &whistles) |weather_at, *count| {
+    for ([_]Where{ calm, windy }, &whistles) |weather_at, *count| {
         var where = weather_at;
         for (0..10 * 60 * engine.layout.ticks_per_second) |i| {
             where.tick = @intCast(i);
@@ -223,7 +224,7 @@ fn crown_leaves(kinds: []const particle_kinds.Id) u32 {
 
 test "leaves rustle only near crowns, never in still air, swelling the tick a crown sheds" {
     const t = std.testing;
-    var still = probe.at_hour(12, @splat(overworld_types.far));
+    var still = probe.at_hour(12, @splat(world_ground.far));
     still.crowns = .{ .around = 1 };
     var bare = still;
     bare.crowns = .{};
@@ -239,7 +240,7 @@ test "leaves rustle only near crowns, never in still air, swelling the tick a cr
     }
     for ([_][2]f32{ .{ 46, 27 }, .{ 6, 30 } }) |tile| for ([_]f32{ 0, 1 }) |windy| {
         var p: particles.Pool = .{};
-        var where = probe.at_hour(12, @splat(overworld_types.far));
+        var where = probe.at_hour(12, @splat(world_ground.far));
         where.at = .{ tile[0] * 16, tile[1] * 16 };
         where.weather = .{ .kind = .windy, .strength = windy };
         var shed: u32 = 0;
@@ -254,7 +255,7 @@ test "leaves rustle only near crowns, never in still air, swelling the tick a cr
                 .hour = 12,
                 .weather = where.weather,
             };
-            where.crowns = air.spawn(&p, &overworld.baked, now);
+            where.crowns = air.spawn(&p, overworld.baked.air_land(), now);
             if (crown_leaves(p.kind[kept..p.n]) == 0) continue;
             shed += 1;
             var wind_alone = where;

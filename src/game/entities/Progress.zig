@@ -4,11 +4,14 @@
 const std = @import("std");
 const objects = @import("objects.zig");
 const interactables = @import("interactables.zig");
-const world_overworld_types = @import("../world/overworld/types.zig");
-const ui_dialogue_reactions = @import("../ui/dialogue/reactions.zig");
+const Onlooker = @import("Onlooker.zig");
+
+// the most pickups and heart pieces the map places
+pub const max_pickups = 32;
+pub const max_heart_pieces = 8;
 
 gone: std.StaticBitSet(objects.max) = .empty,
-taken: std.StaticBitSet(world_overworld_types.max_pickups) = .empty,
-pieces_taken: std.StaticBitSet(world_overworld_types.max_heart_pieces) = .empty,
+taken: std.StaticBitSet(max_pickups) = .empty,
+pieces_taken: std.StaticBitSet(max_heart_pieces) = .empty,
 used: std.StaticBitSet(interactables.max) = .empty,
-gifts: std.EnumSet(ui_dialogue_reactions.Person) = .empty,
+gifts: std.EnumSet(Onlooker.Person) = .empty,

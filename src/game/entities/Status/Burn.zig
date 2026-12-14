@@ -1,6 +1,6 @@
 //! burn: hp_per_s a second a stack, a share every tick; the share left shows on the hp bar
 const std = @import("std");
-const Status = @import("../Status.zig");
+const carriers = @import("carriers.zig");
 
 const Burn = @This();
 
@@ -8,7 +8,7 @@ const hp_per_s = 10;
 const unit = 60;
 
 // the burnt share of a hp not yet taken (in `unit` parts), per carrier
-burnt: [Status.carriers]u16 = @splat(0),
+burnt: [carriers.count]u16 = @splat(0),
 
 /// the whole hp carrier k loses this tick with `stacks` burning; the rest kept for the next
 pub fn burn(self: *Burn, slot: usize, stacks: u3) u16 {
@@ -31,6 +31,7 @@ pub fn share(self: *const Burn, slot: usize) f32 {
 const t = std.testing;
 
 test "burn takes its hp a second a stack, every tick a share; the meter clears with the burn" {
+    const Status = @import("../Status.zig");
     var statuses: Status = .{};
     const carrier = Status.Carrier.mob(2);
     var hp: u32 = 0;

@@ -5,13 +5,13 @@ const Game = @import("../../Game.zig");
 const Zaps = @import("Zaps.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
-const world_overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 
 const t = std.testing;
 
 fn two_mobs(gap: f32) Game {
     var game = Game.init_plain();
-    test_util.arena(&game, world_overworld.baked.mob_homes[0..2], &.{ .grazer, .grazer });
+    test_util.arena(&game, overworld.baked.mob_homes[0..2], &.{ .grazer, .grazer });
     const first = game.mobs.middle(0);
     const second = game.mobs.middle(1);
     game.mobs.pos[1][0] += first[0] + gap - second[0];

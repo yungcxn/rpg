@@ -1,7 +1,7 @@
 //! tests: the particles the world and the player throw up
 
 const std = @import("std");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const lighting = @import("../../world/lighting.zig");
 const ambience = @import("../../audio/ambience.zig");
 const combat = @import("../../fight/combat.zig");

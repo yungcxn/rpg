@@ -107,7 +107,7 @@ fn start_of(k: sim.mob_types.Kind) sim.Mobs {
 var last_hit: sim.mob_types.Hit = .none;
 
 const view = [2]f32{ 420, 240 };
-const sleep_px = view[0] / 2 + sim.Mobs.band_padding_px;
+const sleep_px = view[0] / 2 + sim.mob_types.band_padding_px;
 
 const Bands = struct {
     all: [8]f32 = undefined,
@@ -153,7 +153,6 @@ comptime {
         .band = "set from the view each tick (mob_tick)",
         .air = "set by the scene each tick (mob_tick)",
         .target_air = "set clear each tick (mob_tick)",
-        .cover = "never set: the scene's ground goes in as the solid grid",
         .quiet = "never set: not proven for the night's quiet",
         .herd = "the partner's reset each tick (mob_tick); not proven for the leader's calls",
         .aim = "not proven: the lunge's way and a knock's push",
@@ -215,7 +214,7 @@ fn mob_target(mobs: *const sim.Mobs, band: f32) [2]f32 {
 fn mob_tick(mobs: sim.Mobs, at: [2]f32, scene: Scene) sim.Mobs {
     var next = mobs;
     const cam = [2]f32{ at[0] - view[0] / 2, at[1] - view[1] / 2 };
-    next.band = sim.Band.of_view(cam, view, sim.Mobs.band_padding_px);
+    next.band = sim.Band.of_view(cam, view, sim.mob_types.band_padding_px);
     next.pos[0] = mob_home;
     switch (scene.place) {
         .inside => {},
@@ -242,14 +241,15 @@ fn mob_tick(mobs: sim.Mobs, at: [2]f32, scene: Scene) sim.Mobs {
         else
             .{ mob_home[0] + apart_px, mob_home[1] };
     }
-    _ = next.update(0, at, 0, if (scene.walled) &walled_ground else &walks.empty);
+    const ground = if (scene.walled) &walled_ground else &walks.empty;
+    _ = next.update(0, at, 0, ground, &walks.empty);
     return next;
 }
 
 fn mob_sees(mobs: sim.Mobs, at: [2]f32) bool {
     var next = mobs;
     next.pos[0] = mob_home;
-    return next.sees(0, at);
+    return next.sees(0, at, &walks.empty);
 }
 
 fn mob_event(mobs: sim.Mobs, at: [2]f32, event: MobEvent, blow: Blow) sim.Mobs {

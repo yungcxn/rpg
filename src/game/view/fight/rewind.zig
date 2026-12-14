@@ -3,6 +3,7 @@
 const std = @import("std");
 const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
+const fx_particles_kinds = @import("../../fx/particles/kinds.zig");
 const Rewind = @import("../../cards/Homesick/Rewind.zig");
 const Homesick = @import("../../cards/Homesick.zig");
 const Sorted = @import("../Sorted.zig");
@@ -120,7 +121,7 @@ fn bresenham(out: *[max_px]Px, start: usize, to: Px) usize {
     return n;
 }
 
-const Cover = struct { shape: particles.Shape, origin: Px };
+const Cover = struct { shape: fx_particles_kinds.Shape, origin: Px };
 
 // the particle shape over one px or two neighbors; each 2 px shape has its origin on the
 // pair's left column and lower row (the sheet, `covers`)
@@ -128,7 +129,7 @@ fn cover(pair: []const Px) Cover {
     const first = pair[0];
     if (pair.len == 1) return .{ .shape = .dot, .origin = first };
     const second = pair[1];
-    const shape: particles.Shape = shape: {
+    const shape: fx_particles_kinds.Shape = shape: {
         if (first[1] == second[1]) break :shape .wide;
         if (first[0] == second[0]) break :shape .tall;
         if ((second[0] - first[0]) * (second[1] - first[1]) > 0) break :shape .slash;
@@ -145,7 +146,7 @@ fn at(px: Px, cell: u32) engine.layout.Sprite {
 }
 
 // the px each 2 px shape draws, off its origin px
-const covers = [_]struct { particles.Shape, [2]Px }{
+const covers = [_]struct { fx_particles_kinds.Shape, [2]Px }{
     .{ .wide, .{ .{ 0, 0 }, .{ 1, 0 } } },
     .{ .tall, .{ .{ 0, -1 }, .{ 0, 0 } } },
     .{ .slash, .{ .{ 0, -1 }, .{ 1, 0 } } },

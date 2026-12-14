@@ -7,7 +7,7 @@ const sim = @import("sim.zig");
 const View = @import("View.zig");
 const Options = @import("Options.zig");
 const stress = @import("dev/stress.zig");
-const terrain = @import("world/overworld/terrain.zig");
+const terrain = @import("overworld/terrain.zig");
 const lights = @import("view/world/lights.zig");
 const tables = @import("audio/tables.zig");
 

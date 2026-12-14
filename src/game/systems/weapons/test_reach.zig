@@ -7,6 +7,7 @@ const Wellchain = @import("Wellchain.zig");
 const engine = @import("engine");
 const entities_mobs_types = @import("../../entities/mobs/types.zig");
 const fight_combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const fight_weapons_reach = @import("../../fight/weapons/reach.zig");
 const player_look = @import("../../player/look.zig");
 const recipes = @import("recipes");
@@ -44,7 +45,7 @@ fn hold(
 test "reach: a jab holds a light mob off at the point, a heavy one stays" {
     var game = reach_at(.grazer, 22, 1);
     hold(&game, .attack, 1, 30);
-    const jab_reach = fight_combat.spec(.reach, .light1).reach;
+    const jab_reach = fight_classes.spec(.reach, .light1).reach;
     try t.expect(game.mobs.hp[0] < 2000);
     const gap = Wellchain.out_to(game.make_scene(), game.mobs.body_of(0));
     try t.expectApproxEqAbs(jab_reach - fight_weapons_reach.bay_short, gap, 3);
@@ -107,12 +108,12 @@ test "reach: the second heavy springs in only over the ground a hop back gave" {
     for ([_]entities_mobs_types.Kind{ .banger, .grazer }) |kind| {
         var game = reach_at(kind, 30, 1);
         game.step(test_util.press(.heavy));
-        const chain_from = fight_combat.spec(.reach, .heavy).chain_from;
+        const chain_from = fight_classes.spec(.reach, .heavy).chain_from;
         while (game.player.mode_ticks < chain_from) game.step(.empty);
         game.step(test_util.press(.heavy));
         try t.expectEqual(fight_combat.Move.heavy2, game.player.move);
         const from = game.player.feet_middle()[0];
-        const spec = fight_combat.spec(.reach, .heavy2);
+        const spec = fight_classes.spec(.reach, .heavy2);
         while (game.player.mode_ticks < spec.windup + spec.active) game.step(.empty);
         const went = game.player.feet_middle()[0] - from;
         try t.expect(if (kind == .banger) went > 15 else went < 6);
@@ -144,7 +145,7 @@ test "reach: the held heavy rakes the light ones round into one annoying heap ah
     var game = ring(2);
     hold(&game, .heavy, fight_combat.charge_full + 4, 0);
     const feet = game.player.feet_middle();
-    const spec = fight_combat.spec(.reach, .charged);
+    const spec = fight_classes.spec(.reach, .charged);
     game.step(.empty);
     var ticks: usize = 0;
     while (game.player.mode_ticks < spec.windup + spec.active) : (ticks += 1) {
@@ -164,7 +165,7 @@ test "reach: the held heavy rakes the light ones round into one annoying heap ah
 test "reach: the raking body turns through every facing each round, then hops up and lands" {
     var game = ring(1);
     hold(&game, .heavy, fight_combat.charge_full + 4, 1);
-    const spec = fight_combat.spec(.reach, .charged);
+    const spec = fight_classes.spec(.reach, .charged);
     while (game.player.mode_ticks < spec.windup) game.step(.empty);
     const Dir = @import("engine").Strip.Dir;
     const quarters = 4 * fight_weapons_reach.rake_rounds + 1;
@@ -230,7 +231,7 @@ test "reach: the rake leaves a fresh light herd alive at every level" {
     for ([_]u2{ 1, 2, 3 }) |level| {
         var game = ring(level);
         for (0..3) |i| game.mobs.hp[i] = game.mobs.row(i).hp;
-        const round = fight_combat.spec(.reach, .charged);
+        const round = fight_classes.spec(.reach, .charged);
         hold(&game, .heavy, fight_combat.charge_full + 4, round.windup + round.active + 10);
         for (0..3) |i| try t.expect(game.mobs.alive(i) and annoying(&game, i) > 0);
     }
@@ -318,7 +319,7 @@ test "reach: the run is heard once as it levels, then only its strides' footfall
 test "reach: the heavy hops back off a heavy body with a scuff and lands on both feet" {
     var game = reach_at(.banger, 22, 1);
     game.step(test_util.press(.heavy));
-    const spec = fight_combat.spec(.reach, .heavy);
+    const spec = fight_classes.spec(.reach, .heavy);
     const hop_at = spec.windup + spec.active + fight_combat.hop_wait;
     while (game.player.mode_ticks + 1 < hop_at) game.step(.empty);
     try t.expectEqual(@as(u32, 1), heard(&game, .empty, 1, .reach_hop));
@@ -336,7 +337,7 @@ test "reach: the heavy stands its ground on a miss and off a light body: no hop"
         var game = reach_at(case[0], case[1], 1);
         const at = game.player.pos;
         game.step(test_util.press(.heavy));
-        const spec = fight_combat.spec(.reach, .heavy);
+        const spec = fight_classes.spec(.reach, .heavy);
         const end = spec.windup + spec.active + fight_combat.hop_wait + fight_combat.back_hop_ticks;
         try t.expectEqual(@as(u32, 0), heard(&game, .empty, end, .reach_hop));
         try t.expect(game.player.pos[0] >= at[0]);

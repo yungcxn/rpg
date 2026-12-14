@@ -22,7 +22,7 @@
       "id": "advanced-refactor",
       "title": "advanced refactor: readability, layers, import names, tools, pointers",
       "topic": "code-style",
-      "state": "ready",
+      "state": "running",
       "at": "2026-12-15 00:30",
       "after": [],
       "notes": [
@@ -116,6 +116,41 @@
         {
           "id": "folder-cycles",
           "title": "3c folder cycles broken; justified same-rank edges allow-listed after the user's OK",
+          "state": "running",
+          "notes": [
+            "decided 2026-12-14 (dev.txt structure folder cycles, fight); 121 lines at start",
+            "done: engine, pairs, parts (subs below); left: systems 26 lines, view 22",
+            "tools: agent/scratch/cycles/ now.sh (hits), mv.py, names.py, retarget.py"
+          ]
+        },
+        {
+          "id": "cycles-engine",
+          "title": "3c engine: shaders/ to engine/shaders/, perf and frame_stats out of dev/, Mixer leaf",
+          "state": "done"
+        },
+        {
+          "id": "cycles-pairs",
+          "title": "3c parent pairs: leaf for constants and small types; type-taking files allow-listed",
+          "state": "done"
+        },
+        {
+          "id": "cycles-parts",
+          "title": "3c rank 1 order in layers.zig, back edges cut; the map to src/game/overworld/",
+          "state": "done",
+          "notes": [
+            "map: overworld.zig+overworld/ to src/game top; grid, Surface/Place/Near to world/",
+            "Mobs cover enum goes: sight fns take the cover grid like solid; air takes Land",
+            "then FormId down, Player consts leaf, text/Strings users up into ui, menus' reach"
+          ]
+        },
+        {
+          "id": "cycles-systems",
+          "title": "3c systems: Scene at the top over parts, states down, hit base, weapons.zig dispatch",
+          "state": "ready"
+        },
+        {
+          "id": "cycles-view",
+          "title": "3c view: Sorted keys and scene focus to a leaf, scene.zig on top",
           "state": "ready"
         },
         {

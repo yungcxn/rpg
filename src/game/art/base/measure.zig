@@ -3,7 +3,6 @@
 const std = @import("std");
 const engine = @import("engine");
 const art_sheet = @import("sheet.zig");
-const art_hud = @import("../hud.zig");
 
 pub const Rect = struct { x: u16, y: u16, w: u16, h: u16 };
 
@@ -84,7 +83,7 @@ pub fn px_bounds(sprite: engine.layout.Sprite) [4]f32 {
 }
 
 test "flat_rect: the run of one color around a seed, in sprite px" {
-    const P = art_hud.plate;
+    const P = @import("../hud.zig").plate;
     const left = comptime flat_rect(.sheet, P.middle[0][0], 15, 8);
     try std.testing.expectEqual(@as(u16, 5), left.x);
 }

@@ -1,7 +1,7 @@
 //! tests: lifting, carrying and throwing pots
 
 const std = @import("std");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const controls = @import("../../input/controls.zig");
 const Game = @import("../../Game.zig");
 const test_util = @import("../test_util.zig");

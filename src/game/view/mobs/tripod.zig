@@ -3,7 +3,9 @@
 const std = @import("std");
 const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
+const fx_particles_kinds = @import("../../fx/particles/kinds.zig");
 const Mobs = @import("../../entities/Mobs.zig");
+const overworld = @import("../../overworld.zig");
 const tripod = @import("../../entities/mobs/tripod.zig");
 const lighting = @import("../../world/lighting.zig");
 const timings = @import("../timings.zig");
@@ -102,7 +104,7 @@ pub fn drawn(mobs: *const Mobs, tick: u32, i: usize) Drawn {
     const core = tripod.lens_px.get(turn)[@backingInt(head_frame)] orelse
         return .{ .legs = legs_sprite, .head = head_sprite, .lens = null };
     const color = lens_color(mobs, i);
-    const shape: particles.Shape = if (color == .snow) .plus else .dot;
+    const shape: fx_particles_kinds.Shape = if (color == .snow) .plus else .dot;
     const origin = particles.origin;
     const dot = particles.shape_cell(shape, color, color != .navy);
     const lens_sprite = engine.cell.flat(
@@ -135,7 +137,7 @@ pub fn beam_sprites(out: []engine.layout.Sprite, mobs: *const Mobs, i: usize, ti
     const phase = tripod.phase(mobs, i) orelse return .{ 0, 0 };
     const flickered_off = mobs.tripods.of(i).lost > 0 and tick % 2 == 1;
     if (phase == .blink or flickered_off) return .{ 0, 0 };
-    const line = mobs.beam_line(i);
+    const line = mobs.beam_line(i, &overworld.baked.cover);
     const feet = line[0];
     const lens = tripod.lens_at(mobs, i);
     const lift = feet[1] - lens[1];
@@ -297,7 +299,7 @@ pub fn lights(out: []engine.layout.Light, mobs: *const Mobs, i: usize, hour: f32
         .height = feet[1] - lens[1],
     };
     if (phase != .burst or out.len < 2) return 1;
-    const end = mobs.beam_line(i)[1];
+    const end = mobs.beam_line(i, &overworld.baked.cover)[1];
     out[1] = .{ .x = end[0], .y = end[1], .radius = flash_radius, .color = color, .height = chest };
     return 2;
 }

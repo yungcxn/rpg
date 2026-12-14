@@ -1,14 +1,15 @@
 //! tests: the mobs' lunges, parries, crabs, bangers and tripods
 
 const std = @import("std");
-const world_overworld_grid = @import("../../world/overworld/grid.zig");
+const world_overworld_grid = @import("../../world/grid.zig");
 const engine = @import("engine");
 const EntitiesStatus = @import("../../entities/Status.zig");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const Player = @import("../../Player.zig");
 const lighting = @import("../../world/lighting.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const tripod = @import("../../entities/mobs/tripod.zig");
 const Game = @import("../../Game.zig");
 const listener = @import("../audio/listener.zig");
@@ -106,7 +107,7 @@ test "two light hits break a grazer's bar: a longer hold, no flash, the riposte 
     game.step(test_util.press(.attack));
     try t.expectEqual(combat.Move.riposte, game.player.move);
     var downs: u32 = 0;
-    for (0..combat.spec(.hedgecutter, .riposte).total() + 10) |_| {
+    for (0..fight_classes.spec(.hedgecutter, .riposte).total() + 10) |_| {
         game.step(.empty);
         downs += @intFromBool(game.sounds.contains(.mob_down));
     }
@@ -151,7 +152,7 @@ test "a parried lunge costs nothing and leaves the mob open; the riposte puts it
     game.step(test_util.press(.attack));
     try t.expectEqual(combat.Move.riposte, game.player.move);
     var downs: u32 = 0;
-    for (0..combat.spec(.hedgecutter, .riposte).total() + 10) |_| {
+    for (0..fight_classes.spec(.hedgecutter, .riposte).total() + 10) |_| {
         game.step(.empty);
         downs += @intFromBool(game.sounds.contains(.mob_down));
     }

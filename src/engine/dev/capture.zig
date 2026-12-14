@@ -3,7 +3,7 @@
 const std = @import("std");
 const builtin = @import("builtin");
 const engine_frame = @import("../frame.zig");
-const layout = @import("../Renderer/shaders/layout.zig");
+const layout = @import("../shaders/layout.zig");
 
 pub const version: u32 = 4;
 const magic = "rpgf".*;

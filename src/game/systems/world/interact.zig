@@ -1,5 +1,5 @@
 //! what is in the player's reach: interactables, pickups and their use
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const Player = @import("../../Player.zig");
 const EntitiesProgress = @import("../../entities/Progress.zig");
 const UiDialogueTalk = @import("../../ui/dialogue/Talk.zig");
@@ -7,6 +7,7 @@ const FightScene = @import("../fight/Scene.zig");
 const engine = @import("engine");
 const interactables = @import("../../entities/interactables.zig");
 const reactions = @import("../../ui/dialogue/reactions.zig");
+const EntitiesOnlooker = @import("../../entities/Onlooker.zig");
 pub const talk_reach_px = 12;
 const well_reach_px = 40;
 
@@ -30,7 +31,7 @@ pub fn can_talk(player: *const Player) bool {
 }
 
 // one path for every speaker: the words for the player's form, a gift handed over once
-pub fn talk_to(scene: FightScene, talk: *?UiDialogueTalk, who: reactions.Person) void {
+pub fn talk_to(scene: FightScene, talk: *?UiDialogueTalk, who: EntitiesOnlooker.Person) void {
     const reaction = reactions.reaction(who, scene.player.form);
     talk.* = .{ .said = .{ .reply = .{ .who = who, .form = scene.player.form } } };
     const gift = reaction.gift orelse return;

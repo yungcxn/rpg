@@ -6,7 +6,8 @@ const calls = @import("calls.zig");
 const call_ids = @import("call_ids.zig");
 const tables = @import("../tables.zig");
 const ambience = @import("../ambience.zig");
-const probe = @import("probe.zig");
+const Where = @import("Where.zig");
+const probe = @import("../probe.zig");
 const recipes = @import("recipes");
 const beds = @import("beds.zig");
 const Heard = @import("Heard.zig");
@@ -19,7 +20,7 @@ test "birds by day, the night's callers and crickets at night, water only near w
     try t.expectEqual(@as(u32, 0), probe.total(noon, &probe.night_calls));
     try t.expectEqual(@as(u32, 0), probe.heard(0, ten, .{ .tick = 0, .hour = 12, .at = .{ 0, 0 } })
         .get(.water));
-    const dark: ambience.Where = .{ .tick = 0, .hour = 23, .water = .{ 0, 0 }, .at = .{ 0, 0 } };
+    const dark: Where = .{ .tick = 0, .hour = 23, .water = .{ 0, 0 }, .at = .{ 0, 0 } };
     const night = probe.called(0, ten, dark);
     try t.expectEqual(@as(u32, 0), probe.total(night, &probe.day_birds));
     try t.expect(probe.heard(0, 60 * engine.layout.ticks_per_second, dark).get(.water) >= 10);
@@ -75,7 +76,7 @@ test "a dawn chorus, a midday lull" {
 
 test "callers start at random ticks: gaps short and long (poisson), some answered" {
     const t = std.testing;
-    const where: ambience.Where = .{
+    const where: Where = .{
         .tick = 0,
         .hour = 9,
         .near = probe.near_to(.forest, 0),
@@ -133,7 +134,7 @@ test "the night: owl pairs and steps by the forest, a nightjar over the field, a
     );
     const fox = woods[probe.index_of(&calls.fox)] + field[probe.index_of(&calls.fox)];
     try t.expect(fox >= 2 and fox <= 30);
-    var x: ambience.Where = .{ .tick = 0, .hour = 1, .at = .{ 0, 0 } };
+    var x: Where = .{ .tick = 0, .hour = 1, .at = .{ 0, 0 } };
     for (0..half_hour) |i| {
         x.tick = @intCast(i);
         const fox_id = call_ids.id(&calls.fox);
@@ -237,7 +238,7 @@ test "a cicada call ends before the next one of its chorus starts" {
 test "places: frogs and water louder nearer the pond, woodpecker by day" {
     const t = std.testing;
     const minutes = 5 * 60 * engine.layout.ticks_per_second;
-    const pond: ambience.Where = .{ .tick = 0, .hour = 22, .water = .{ 16, 0 }, .at = .{ 0, 0 } };
+    const pond: Where = .{ .tick = 0, .hour = 22, .water = .{ 16, 0 }, .at = .{ 0, 0 } };
     const frogs = probe.called(0, minutes, pond);
     try t.expect(
         frogs[probe.index_of(&calls.frog)] + frogs[probe.index_of(&calls.frog_trill)] >= 30,
@@ -247,14 +248,14 @@ test "places: frogs and water louder nearer the pond, woodpecker by day" {
     const pond_noon = probe.called(0, minutes, pond_day);
     try t.expectEqual(@as(u32, 0), pond_noon[probe.index_of(&calls.frog)] +
         pond_noon[probe.index_of(&calls.frog_trill)]);
-    const dry_where: ambience.Where = .{ .tick = 0, .hour = 22, .at = .{ 0, 0 } };
+    const dry_where: Where = .{ .tick = 0, .hour = 22, .at = .{ 0, 0 } };
     const dry = probe.called(0, minutes, dry_where);
     try t.expectEqual(
         @as(u32, 0),
         dry[probe.index_of(&calls.frog)] + dry[probe.index_of(&calls.frog_trill)],
     );
     try t.expectEqual(@as(u32, 0), probe.heard(0, minutes, dry_where).get(.water));
-    const woods: ambience.Where = .{
+    const woods: Where = .{
         .tick = 0,
         .hour = 10,
         .near = probe.near_to(.forest, 2),
@@ -308,7 +309,7 @@ test "sounds from a place come from its side, louder nearer" {
 test "a bang near: the day's birds keep quiet, the other sounds go on" {
     const t = std.testing;
     const ten = 10 * 60 * engine.layout.ticks_per_second;
-    const noon: ambience.Where = .{ .tick = 0, .hour = 12, .at = .{ 0, 0 } };
+    const noon: Where = .{ .tick = 0, .hour = 12, .at = .{ 0, 0 } };
     var scared = noon;
     scared.scared = true;
     try t.expect(probe.total(probe.called(0, ten, noon), &probe.day_birds) >= 5);
@@ -337,7 +338,7 @@ fn baked(s: ambience.RelicSound) recipes.Id {
 
 test "relics: pings and creaks only near them, never a baked shot, creaks twice as often in wind" {
     const t = std.testing;
-    const by: ambience.Where = .{
+    const by: Where = .{
         .tick = 0,
         .hour = 12,
         .near = probe.near_to(.relic, 1),
@@ -385,7 +386,7 @@ test "relics: each tile away duller, wetter and quieter, every call its own sing
     }
     var seeds: [2]?u32 = .{ null, null };
     var same_seed: u32 = 0;
-    const by: ambience.Where = .{
+    const by: Where = .{
         .tick = 0,
         .hour = 12,
         .near = probe.near_to(.relic, 0),
@@ -424,7 +425,7 @@ fn takes_lufs(s: ambience.RelicSound, tiles: u8, is_live: bool) !f32 {
     const mixer = try std.testing.allocator.create(engine.Mixer);
     defer std.testing.allocator.destroy(mixer);
     var loudness: engine.Meter.Loudness = .init(rate, channels);
-    const by: ambience.Where = .{
+    const by: Where = .{
         .tick = 0,
         .hour = 12,
         .near = probe.near_to(.relic, tiles),

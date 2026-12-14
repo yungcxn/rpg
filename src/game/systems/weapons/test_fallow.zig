@@ -5,6 +5,7 @@ const Game = @import("../../Game.zig");
 const entities_mobs_types = @import("../../entities/mobs/types.zig");
 const fallow = @import("fallow.zig");
 const fight_combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
 const fight_weapons_fallow = @import("../../fight/weapons/fallow.zig");
@@ -81,7 +82,7 @@ test "fallow: the heavy dashes the player through a mob, cutting it once" {
     game.step(test_util.press(.heavy));
     for (0..80) |_| game.step(.empty);
     try t.expectApproxEqAbs(start_x + fight_weapons_fallow.dash_px, game.player.pos[0], 1);
-    try t.expectEqual(2000 - fight_combat.spec(.fallow, .heavy).damage, game.mobs.hp[0]);
+    try t.expectEqual(2000 - fight_classes.spec(.fallow, .heavy).damage, game.mobs.hp[0]);
     try t.expectEqual(1, poisoned(&game));
 }
 

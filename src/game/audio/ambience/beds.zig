@@ -4,9 +4,10 @@ const std = @import("std");
 const engine = @import("engine");
 const air = @import("../../world/air.zig");
 const sfx = @import("../sfx.zig");
-const ambience = @import("../ambience.zig");
-const overworld_types = @import("../../world/overworld/types.zig");
+const world_ground = @import("../../world/ground.zig");
 const Heard = @import("Heard.zig");
+const Where = @import("Where.zig");
+const hours = @import("hours.zig");
 
 pub const gust_full = 2.0;
 pub const whistle_from = 0.9;
@@ -132,27 +133,27 @@ pub const cliff_room_heard = 4;
 pub const relic_room_heard = 4;
 
 pub fn nightness(hour: f32) f32 {
-    if (hour >= ambience.Hours.dark_from or hour < ambience.Hours.dark_to) return 1;
-    if (hour >= ambience.Hours.dusk_fade_from) {
-        return (hour - ambience.Hours.dusk_fade_from) / ambience.Hours.dusk_fade_hours;
+    if (hour >= hours.dark_from or hour < hours.dark_to) return 1;
+    if (hour >= hours.dusk_fade_from) {
+        return (hour - hours.dusk_fade_from) / hours.dusk_fade_hours;
     }
-    if (hour < ambience.Hours.dawn_fade_to) return ambience.Hours.dawn_fade_to - hour;
+    if (hour < hours.dawn_fade_to) return hours.dawn_fade_to - hour;
     return 0;
 }
 
-pub fn room_of(near: overworld_types.Near) engine.Mixer.Room {
+pub fn room_of(near: world_ground.Near) engine.Mixer.Room {
     const parts = [_]struct { engine.Mixer.Room, f32 }{
         .{
             forest_room,
-            Heard.closeness(near[@backingInt(overworld_types.Place.forest)], forest_room_heard),
+            Heard.closeness(near[@backingInt(world_ground.Place.forest)], forest_room_heard),
         },
         .{
             cliff_room,
-            Heard.closeness(near[@backingInt(overworld_types.Place.cliff)], cliff_room_heard),
+            Heard.closeness(near[@backingInt(world_ground.Place.cliff)], cliff_room_heard),
         },
         .{
             relic_room,
-            Heard.closeness(near[@backingInt(overworld_types.Place.relic)], relic_room_heard),
+            Heard.closeness(near[@backingInt(world_ground.Place.relic)], relic_room_heard),
         },
     };
     var sum: f32 = 0;
@@ -175,12 +176,12 @@ pub fn room_of(near: overworld_types.Near) engine.Mixer.Room {
     return room;
 }
 
-pub fn set_beds(out: *Heard, where: ambience.Where, blow: f32) void {
+pub fn set_beds(out: *Heard, where: Where, blow: f32) void {
     const rain = where.weather.rain();
     const near = where.near;
-    const water = Heard.closeness(near[@backingInt(overworld_types.Place.water)], water_bed_heard);
-    const cliff = Heard.closeness(near[@backingInt(overworld_types.Place.cliff)], cliff_heard);
-    const relic = Heard.closeness(near[@backingInt(overworld_types.Place.relic)], hum_heard);
+    const water = Heard.closeness(near[@backingInt(world_ground.Place.water)], water_bed_heard);
+    const cliff = Heard.closeness(near[@backingInt(world_ground.Place.cliff)], cliff_heard);
+    const relic = Heard.closeness(near[@backingInt(world_ground.Place.relic)], hum_heard);
     const water_pan = if (where.water) |offset| sfx.pan_of(offset[0]) else 0;
     const dry = 1 - std.math.clamp(rain / quiet_in_rain, 0, 1);
     const drive = wind_drive(blow);
@@ -217,11 +218,11 @@ pub fn dolbear(celsius: f32) u8 {
     return @intFromFloat(std.math.clamp(7.2 * celsius - 32, 0, 255));
 }
 
-pub fn set_crickets(out: *Heard, where: ambience.Where, snapped: bool) void {
+pub fn set_crickets(out: *Heard, where: Where, snapped: bool) void {
     const rain = where.weather.rain();
     const dry = 1 - std.math.clamp(rain / quiet_in_rain, 0, 1);
     const pond = Heard.closeness(
-        where.near[@backingInt(overworld_types.Place.water)],
+        where.near[@backingInt(world_ground.Place.water)],
         water_bed_heard,
     );
     const sing = nightness(where.hour) * dry * (1 - 0.5 * pond);

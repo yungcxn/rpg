@@ -5,7 +5,6 @@ const synth = @import("synth");
 const Rng = @import("../../Rng.zig");
 
 const audio_pan = @import("../pan.zig");
-const Mixer = @import("../Mixer.zig");
 // each syllable rises and falls over this many samples (against clicks)
 const ramp = 96;
 // the pace drifts by up to `drift_step`/256 a chirp, `drift_most`/256 at most; each chirp
@@ -118,10 +117,10 @@ const test_spec: Spec = .{ .hz = 4800, .level = 40 };
 
 // seconds of one cricket in blocks of 256 frames: the chirps it began, the frame each began
 fn sing(st: *State, seconds: u32, gain: u8, per_minute: u8, starts: ?[]u32) u32 {
-    var dry: [2 * Mixer.block_frames]i32 = undefined;
+    var dry: [2 * synth.block_frames]i32 = undefined;
     var chirps: u32 = 0;
     var frame: u32 = 0;
-    while (frame < seconds * synth.rate) : (frame += Mixer.block_frames) {
+    while (frame < seconds * synth.rate) : (frame += synth.block_frames) {
         const was = st.sounding;
         @memset(&dry, 0);
         st.add(test_spec, &dry, gain, 0, per_minute);
@@ -166,11 +165,11 @@ test "a cricket chorus is click free, its pace drifts" {
     const Meter = @import("../../dev/Meter.zig");
     var st: State = .init(7);
     var meter: Meter = .init(synth.rate, 2);
-    var dry: [2 * Mixer.block_frames]i32 = undefined;
-    var out: [2 * Mixer.block_frames]i16 = undefined;
+    var dry: [2 * synth.block_frames]i32 = undefined;
+    var out: [2 * synth.block_frames]i16 = undefined;
     var periods: std.AutoHashMapUnmanaged(i16, void) = .empty;
     defer periods.deinit(std.testing.allocator);
-    for (0..30 * synth.rate / Mixer.block_frames) |_| {
+    for (0..30 * synth.rate / synth.block_frames) |_| {
         @memset(&dry, 0);
         st.add(test_spec, &dry, 255, 30, 100);
         for (&out, dry) |*o, d| o.* = @intCast(d);

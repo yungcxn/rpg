@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const palette = @import("palette");
-const particles = @import("../particles.zig");
 const art_dummy = @import("../../art/dummy.zig");
 const art_fx = @import("../../art/fx.zig");
 const art_props = @import("../../art/props.zig");
@@ -60,10 +59,27 @@ const mist_steps: []const Step = &.{
     look(.blue, .wide), look(.blue, .wide), look(.navy, .wide), look(.navy, .dot),
 };
 
-// a palette color and a shape in one byte
-pub const Step = packed struct(u8) { color: palette.Color, shape: particles.Shape };
+// leaf, tilt, edge: a leaf face on, turned, edge on, its stem the ramp step down
+// the star sits in slot 12: slot 11's cells hold other art
+pub const Shape = enum(u4) {
+    dot,
+    wide,
+    tall,
+    blob,
+    slash,
+    lash,
+    plus,
+    seed,
+    leaf,
+    tilt,
+    edge,
+    star = 12,
+};
 
-pub fn look(color: palette.Color, shape: particles.Shape) Step {
+// a palette color and a shape in one byte
+pub const Step = packed struct(u8) { color: palette.Color, shape: Shape };
+
+pub fn look(color: palette.Color, shape: Shape) Step {
     return .{ .color = color, .shape = shape };
 }
 

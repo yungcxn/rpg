@@ -3,6 +3,7 @@
 const std = @import("std");
 const catalog = @import("../items/catalog.zig");
 const combat = @import("../fight/combat.zig");
+const fight_classes = @import("../fight/classes.zig");
 const Inventory = @import("../player/Inventory.zig");
 const items = @import("../items.zig");
 const engine = @import("engine");
@@ -277,7 +278,7 @@ const Walk = struct {
         }
         // every owned class once, in the right hand or the grid; the right hand never empty
         try t.expect(inventory.right.filled() > 0);
-        for (std.enums.values(combat.Weapon)[0..combat.in_hand]) |weapon| {
+        for (std.enums.values(combat.Weapon)[0..fight_classes.in_hand]) |weapon| {
             var count: usize = 0;
             for (0..places) |place| {
                 if (row_of(@intCast(place)) == .left) continue;
@@ -432,7 +433,7 @@ test "exhaustive: the bag: every lift and drop keeps each thing once, reaches ev
     // each set down in hand or grid
     for (0..scrolls.len + 1) |owned| {
         var start = Walk.owning(&all_left, 1);
-        start.owned = .initMany(combat.all_blades[0..5]);
+        start.owned = .initMany(fight_classes.all_blades[0..5]);
         for (scrolls[0..owned]) |item| _ = start.add(item, 1);
         const right = try Walk.run(start, .right);
         try t.expectEqual(Walk.legal_rights(5 + owned), right.rights);

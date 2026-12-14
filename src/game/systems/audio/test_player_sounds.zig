@@ -1,7 +1,7 @@
 //! tests: the player's own sounds in any form: steps, turns, rolls, hits, breath
 
 const std = @import("std");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const sfx = @import("../../audio/sfx.zig");
 const Game = @import("../../Game.zig");
 const test_util = @import("../test_util.zig");

@@ -1,7 +1,7 @@
 //! tests: knock slams into walls, rocks and mobs
 
 const Game = @import("../../Game.zig");
-const fight_combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
 
@@ -38,6 +38,6 @@ test "knocks: a plain stagger push into a wall never slams" {
     test_util.wall_by(&game, .{ 1, 0 }, 1);
     game.step(test_util.press(.attack));
     for (0..40) |_| game.step(.empty);
-    try t.expectEqual(2000 - fight_combat.spec(.hedgecutter, .light1).damage, game.mobs.hp[0]);
+    try t.expectEqual(2000 - fight_classes.spec(.hedgecutter, .light1).damage, game.mobs.hp[0]);
     try t.expectEqual(0, game.runs.knocks.flying.count());
 }

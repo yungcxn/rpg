@@ -1,7 +1,7 @@
 //! the skill tree menu: the atlas as a view through the tree, nodes, bloom, cursor, board
 
 const std = @import("std");
-const skilltree_words = @import("../../skilltree/words.zig");
+const ui_skilltree_words = @import("../../ui/skilltree_words.zig");
 const skilltree_spots = @import("../../skilltree/spots.zig");
 const nodes = @import("../../skilltree/nodes.zig");
 const SkilltreeMenu = @import("../../ui/SkilltreeMenu.zig");
@@ -453,7 +453,7 @@ test "the tag's line fits between its nails at every branch's full count" {
 }
 
 test "the board's lines stay on the planks: about inside, the name clear of the cost" {
-    try std.testing.expect(skilltree_words.max_about_px <= plank.w);
+    try std.testing.expect(ui_skilltree_words.max_about_px <= plank.w);
     var have_buf: [16]u8 = undefined;
     inline for (text.languages) |lang| {
         const have = try std.fmt.bufPrint(&have_buf, lang.tree_menu.enhancers, .{999});

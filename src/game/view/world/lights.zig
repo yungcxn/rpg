@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const scene = @import("../scene.zig");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
 const View = @import("../../View.zig");
 const world_lantern = @import("../../systems/world/lantern.zig");
@@ -21,7 +21,7 @@ const art_ground = @import("../../art/ground.zig");
 const engine = @import("engine");
 const Shots = @import("../../entities/Shots.zig");
 const Glowy = @import("../../systems/weapons/Glowy.zig");
-const overworld_types = @import("../../world/overworld/types.zig");
+const overworld_types = @import("../../overworld/types.zig");
 const player_look = @import("../../player/look.zig");
 
 const ShotLight = struct { radius: f32, color: u32 };

@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const combat = @import("../fight/combat.zig");
+const fight_classes = @import("../fight/classes.zig");
 const catalog = @import("../items/catalog.zig");
 const items = @import("../items.zig");
 
@@ -37,7 +38,7 @@ const start_arms: combat.Arms = .initMany(&.{
 const things = blk: {
     var out: []const Thing = &.{};
     for (std.enums.values(items.Id)) |it| out = out ++ .{Thing{ .item = it }};
-    for (std.enums.values(combat.Weapon)[0..combat.in_hand]) |w| {
+    for (std.enums.values(combat.Weapon)[0..fight_classes.in_hand]) |w| {
         out = out ++ .{Thing{ .weapon = w }};
     }
     break :blk out;
@@ -288,7 +289,7 @@ pub const kept_n = blk: {
     }
     break :blk n;
 };
-pub const grid_n = kept_n + combat.in_hand - 1 + bag_slots;
+pub const grid_n = kept_n + fight_classes.in_hand - 1 + bag_slots;
 
 pub const no_place = 255;
 

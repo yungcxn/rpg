@@ -50,8 +50,8 @@ const Key = struct {
     since_run: u16,
     roll_ticks: u16,
     running: u16,
-    form: sim.Form.FormId,
-    morph_to: sim.Form.FormId,
+    form: sim.fight_forms.Id,
+    morph_to: sim.fight_forms.Id,
     weapon: sim.combat.Weapon,
     arm: sim.cyborg.Arm,
     released: u3,
@@ -252,7 +252,7 @@ fn check_step(was: sim.Player, input: sim.Player.Input, now: sim.Player) walks.F
         return fail("a roll past its end", was, input, now);
     try check_forms(was, input, now);
     if (now.events.started) |move| {
-        const spec = sim.combat.spec(now.fighter(), move);
+        const spec = sim.fight_classes.spec(now.fighter(), move);
         const upgrade = was.mode == .attack and was.move == .charge;
         if (!upgrade and spec.mana > input.mana) {
             return fail("a spell without mana", was, input, now);
@@ -275,7 +275,7 @@ fn check_forms(was: sim.Player, input: sim.Player.Input, now: sim.Player) walks.
         return fail("a form changed outside the end of a change", was, input, now);
     if (now.events.morphing) {
         if (was.mode == .morph) return fail("a change turned mid change", was, input, now);
-        const want: ?sim.Form.FormId = if (was.form == .human) input.ring else .human;
+        const want: ?sim.fight_forms.Id = if (was.form == .human) input.ring else .human;
         if (!input.morph or want == null or now.morph_to != want.?)
             return fail("a tap changed into the wrong form", was, input, now);
         if (now.mode != .morph or now.mode_ticks != 1)
@@ -292,7 +292,7 @@ fn check_forms(was: sim.Player, input: sim.Player.Input, now: sim.Player) walks.
     if (now.casts()) {
         if (now.events.started != null and now.spec().cast == .none)
             return fail("a scroll started a blade move", was, input, now);
-        const from = sim.combat.spec(now.fighter(), now.charge_from);
+        const from = sim.fight_classes.spec(now.fighter(), now.charge_from);
         if (now.mode == .attack and now.move == .charge and !from.charges) {
             const why = "a scroll held into a charge from a move that does not charge";
             return fail(why, was, input, now);
@@ -431,7 +431,7 @@ fn check_free_press(player: sim.Player) walks.Fail!void {
     for (presses) |press| {
         const no_parry = player.casts() or !player.shape().can_parry;
         if (press == .none or (press == .parry and no_parry)) continue;
-        const no_spell = sim.combat.classes.get(player.fighter()).spell == null;
+        const no_spell = sim.fight_classes.by_weapon.get(player.fighter()).spell == null;
         if (press == .spell and no_spell) continue;
         if (press != .roll and !player.armed()) continue;
         // the attack keys of a class that releases charge it: the release starts the move
@@ -506,7 +506,7 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
     start.arms.levels = sim.cyborg.full;
     // the bag's classes in hands of three, each hand walked with its swaps; the first also
     // morphs (a change back ends idle, a state every hand's swaps reach)
-    const bag_classes = std.enums.values(sim.combat.Weapon)[0..sim.combat.in_hand];
+    const bag_classes = std.enums.values(sim.combat.Weapon)[0..sim.fight_classes.in_hand];
     const slots = sim.combat.right_slots;
     comptime std.debug.assert(bag_classes.len % slots == 0);
     var states: usize = 0;

@@ -4,12 +4,12 @@ const Game = @import("../../Game.zig");
 const perks = @import("perks.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
-const world_overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 
 // a tucked crab facing the player takes Bridgebreaker's heavy: the open ticks as it breaks
 fn broken_open_ticks(blade: u2) !struct { u16, bool } {
     var game = Game.init_plain();
-    test_util.arena(&game, world_overworld.baked.mob_homes[0..1], &.{.crab});
+    test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.crab});
     _ = test_util.mob_target(&game, 22);
     game.mobs.hp[0] = 1000;
     game.mobs.state[0] = .guard;

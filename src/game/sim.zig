@@ -29,6 +29,7 @@ pub const cards = @import("cards.zig");
 pub const Binder = @import("cards/Binder.zig");
 
 pub const combat = @import("fight/combat.zig");
+pub const fight_classes = @import("fight/classes.zig");
 pub const fight_hp = @import("fight/hp.zig");
 
 pub const Mobs = @import("entities/Mobs.zig");
@@ -37,7 +38,7 @@ pub const Roll = @import("entities/mobs/Roll.zig");
 pub const decoy = @import("entities/mobs/decoy.zig");
 pub const mob_specials = @import("entities/mobs/specials.zig");
 
-pub const overworld = @import("world/overworld.zig");
+pub const overworld = @import("overworld.zig");
 pub const lighting = @import("world/lighting.zig");
 pub const weather = @import("world/weather.zig");
 pub const flora = @import("world/flora.zig");
@@ -51,11 +52,12 @@ pub const pad = @import("input/pad.zig");
 pub const sfx = @import("audio/sfx.zig");
 pub const recipes = @import("recipes");
 pub const ambience = @import("audio/ambience.zig");
-pub const speakers = @import("audio/speakers.zig");
+pub const speakers = @import("ui/speakers.zig");
 pub const kit = @import("audio/kit.zig");
 
 pub const dialogue = @import("ui/dialogue.zig");
 pub const reactions = @import("ui/dialogue/reactions.zig");
+pub const EntitiesOnlooker = @import("entities/Onlooker.zig");
 pub const Talk = @import("ui/dialogue/Talk.zig");
 pub const audio_tables = @import("audio/tables.zig");
 pub const call_ids = @import("audio/ambience/call_ids.zig");
@@ -76,9 +78,11 @@ pub const Recorder = @import("dev/Recorder.zig");
 pub const give = @import("dev/give.zig");
 pub const debug = @import("dev/debug.zig");
 pub const Form = @import("player/Form.zig");
+pub const fight_forms = @import("fight/forms.zig");
 pub const beds = @import("audio/ambience/beds.zig");
-pub const overworld_types = @import("world/overworld/types.zig");
-pub const grid = @import("world/overworld/grid.zig");
+pub const overworld_types = @import("overworld/types.zig");
+pub const world_ground = @import("world/ground.zig");
+pub const grid = @import("world/grid.zig");
 pub const lights = @import("view/world/lights.zig");
 pub const cyborg = @import("fight/forms/cyborg.zig");
 pub const branches = @import("fight/branches.zig");
@@ -88,7 +92,8 @@ pub const objects = @import("entities/objects.zig");
 pub const mob_cues = @import("entities/mobs/cues.zig");
 pub const calls = @import("audio/ambience/calls.zig");
 pub const Heard = @import("audio/ambience/Heard.zig");
-pub const map = @import("world/overworld/map.zig");
+pub const AudioAmbienceWhere = @import("audio/ambience/Where.zig");
+pub const map = @import("overworld/map.zig");
 pub const SlowSoul = @import("cards/SlowSoul.zig");
 pub const Homesick = @import("cards/Homesick.zig");
 

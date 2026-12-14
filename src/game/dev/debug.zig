@@ -5,7 +5,7 @@
 const std = @import("std");
 const palette = @import("palette");
 const Game = @import("../Game.zig");
-const overworld = @import("../world/overworld.zig");
+const overworld = @import("../overworld.zig");
 const Mobs = @import("../entities/Mobs.zig");
 const particles = @import("../fx/particles.zig");
 const scene = @import("../view/scene.zig");
@@ -423,7 +423,7 @@ fn beam_kind(
     const target = heard_at;
     const delta: @Vector(2, f32) = .{ target[0] - feet[0], target[1] - feet[1] };
     if (@reduce(.Add, delta * delta) <= beam.range * beam.range) {
-        if (grid.Sight.cast(mobs.cover_tiles(), feet, target)) |clear_part| {
+        if (grid.Sight.cast(&overworld.baked.cover, feet, target)) |clear_part| {
             const at = [2]f32{ feet[0] + delta[0] * clear_part, feet[1] + delta[1] * clear_part };
             canvas.line(feet, at, blocked);
             const len = @max(engine.vecmath.len(delta), 1);
@@ -435,18 +435,18 @@ fn beam_kind(
         .count, .burst => canvas.plus(mobs.tripods.of(mob).beam, beam_end),
         .chase => {
             var rated: grid.Sight.Scores = .{};
-            _ = mobs.plan(mob, target, solid, &rated);
+            _ = mobs.plan(mob, target, solid, &overworld.baked.cover, &rated);
             for (rated.tile[0..rated.n], rated.score[0..rated.n]) |rated_tile, score| {
                 if (score <= Mobs.Lookout.closing / 2) continue;
                 const middle = Mobs.tile_mid(rated_tile);
                 canvas.dot(
                     middle,
-                    if (grid.Sight.clear(mobs.cover_tiles(), middle, target)) sees else spots,
+                    if (grid.Sight.clear(&overworld.baked.cover, middle, target)) sees else spots,
                 );
             }
             const goal_tile = Mobs.tile_xy(mobs.tripods.of(mob).goal);
             canvas.rect(tile_around(Mobs.tile_mid(goal_tile)), goal);
-            canvas.plus(mobs.lookout(mob, target).ahead, ahead);
+            canvas.plus(mobs.lookout(mob, target, &overworld.baked.cover).ahead, ahead);
         },
         else => {},
     }
@@ -707,7 +707,7 @@ const art_font = @import("../art/font.zig");
 const art_sheet = @import("../art/base/sheet.zig");
 const engine = @import("engine");
 const mob_kinds = @import("../entities/mobs/kinds.zig");
-const grid = @import("../world/overworld/grid.zig");
+const grid = @import("../world/grid.zig");
 const View = @import("../View.zig");
 const Dummy = @import("../entities/Dummy.zig");
 const interactables = @import("../entities/interactables.zig");

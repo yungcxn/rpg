@@ -1,7 +1,7 @@
 //! clouds the one wind carries west: smoke, dust, mist, chaff and scents, 4 bits a kind a tile
 
 const std = @import("std");
-const grid = @import("overworld/grid.zig");
+const grid = @import("grid.zig");
 const engine = @import("engine");
 
 const Clouds = @This();

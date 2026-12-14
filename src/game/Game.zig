@@ -2,8 +2,9 @@
 
 const std = @import("std");
 const systems_fight_shots = @import("systems/fight/shots.zig");
-const overworld = @import("world/overworld.zig");
+const overworld = @import("overworld.zig");
 const Player = @import("Player.zig");
+const player_pace = @import("player/pace.zig");
 const controls = @import("input/controls.zig");
 const pad = @import("input/pad.zig");
 const lighting = @import("world/lighting.zig");
@@ -13,6 +14,7 @@ const ambience = @import("audio/ambience.zig");
 const world_weather = @import("world/weather.zig");
 const Mobs = @import("entities/Mobs.zig");
 const combat = @import("fight/combat.zig");
+const fight_classes = @import("fight/classes.zig");
 const particles = @import("fx/particles.zig");
 const air = @import("world/air.zig");
 const tripod = @import("entities/mobs/tripod.zig");
@@ -63,10 +65,11 @@ const art_player = @import("art/player.zig");
 const engine = @import("engine");
 const recipes = @import("recipes");
 const items = @import("items.zig");
-const grid = @import("world/overworld/grid.zig");
+const grid = @import("world/grid.zig");
 const Edge = @import("fight/Edge.zig");
 const Heard = @import("audio/ambience/Heard.zig");
 const ambience_beds = @import("audio/ambience/beds.zig");
+const AudioAmbienceWhere = @import("audio/ambience/Where.zig");
 const player_look = @import("player/look.zig");
 
 const soak_per_tick = 1.0 / 600.0;
@@ -78,8 +81,8 @@ const hop_height = 24;
 
 comptime {
     const follow = tripod.beam.follow;
-    const slowest_roll = @min(Player.roll_speed, combat.heavy_roll.speed);
-    if (!(follow > Player.run_speed and follow < slowest_roll))
+    const slowest_roll = @min(player_pace.roll_speed, combat.heavy_roll.speed);
+    if (!(follow > player_pace.run_speed and follow < slowest_roll))
         @compileError("the beam must outrun a run and lose every roll");
 }
 const roll_kick_ticks = 4;
@@ -219,7 +222,7 @@ fn dev_items(self: *Game) void {
         .animal_ring, .fire_scroll, .thunder_scroll,
     };
     for (all) |item| _ = self.inventory.add(item, 1);
-    for (combat.all_blades) |weapon| self.inventory.own(weapon);
+    for (fight_classes.all_blades) |weapon| self.inventory.own(weapon);
     menus.sync_strains(&self.skilltree, &self.inventory);
     for (all) |item| self.ui.hud.counts.set(item, 1);
 }
@@ -258,8 +261,7 @@ fn init_with(skilltree: Skilltree) Game {
     const world = &overworld.baked;
     var solid = world.solid;
     for (world.obj_pos) |pos| solid[overworld.tile_index(pos)] = true;
-    var mobs: Mobs = .init(world.mob_homes, world.mob_kinds);
-    mobs.cover = .overworld;
+    const mobs: Mobs = .init(world.mob_homes, world.mob_kinds);
     return .{
         .player = .init(world.spawn),
         .solid = solid,
@@ -589,7 +591,7 @@ fn step_body(self: *Game, stride: Stride) air.Crowns {
     systems_particles.spawn_drips(&self.parts, feet, wet);
     systems_particles.spawn_embers(scene);
     systems_particles.spawn_status_parts(&self.parts, &self.mobs, &self.statuses, self.tick);
-    const crowns = air.spawn(&self.parts, &overworld.baked, .{
+    const crowns = air.spawn(&self.parts, overworld.baked.air_land(), .{
         .tick = self.tick,
         .at = self.player.feet_middle(),
         .hour = self.hour(),
@@ -624,7 +626,7 @@ fn step_ambience(self: *Game, crowns: air.Crowns) void {
         .still = self.player.mode == .idle,
         .crowns = crowns,
         .scared = listener.scared(&self.hush, ear),
-        .howled = if (self.ring.kind == .howl) self.ring.age else ambience.long_ago,
+        .howled = if (self.ring.kind == .howl) self.ring.age else AudioAmbienceWhere.long_ago,
     });
     for (heard.shots.slice()) |shot| {
         scene.put(shot.sound, shot.gain, shot.pan, shot.pitch);
@@ -799,7 +801,7 @@ test "dev start: every ring, scroll and class, the moon-ring active, their branc
     try t.expect(game.skilltree.branch_open(.blade) and !game.inventory.owned.contains(.shears));
     game.dev_items();
     try t.expectEqual(@as(?items.Id, .moon_ring), game.inventory.held());
-    try t.expectEqual(@as(usize, combat.in_hand), game.inventory.owned.count());
+    try t.expectEqual(@as(usize, fight_classes.in_hand), game.inventory.owned.count());
     const Weapon = combat.Weapon;
     try t.expectEqual([3]?Weapon{ .hedgecutter, .moon, .fire }, game.inventory.right.slots);
     try t.expect(game.skilltree.branch_open(.vampire));

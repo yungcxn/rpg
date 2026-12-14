@@ -5,6 +5,7 @@ const fight_hp = @import("../fight/hp.zig");
 const SkilltreeMenu = @import("../ui/SkilltreeMenu.zig");
 const Player = @import("../Player.zig");
 const controls = @import("../input/controls.zig");
+const ui_controls_menu = @import("../ui/controls_menu.zig");
 const Game = @import("../Game.zig");
 const test_util = @import("test_util.zig");
 const items = @import("../items.zig");
@@ -66,7 +67,7 @@ test "the bag: opens on the first grid thing, E lifts it onto a slot, food is ea
 
 test "the controls menu lists a Tree row bound to the skilltree action" {
     var found = false;
-    for (controls.menu_groups) |group| for (group.entries) |entry| {
+    for (ui_controls_menu.menu_groups) |group| for (group.entries) |entry| {
         found = found or entry.act == .skilltree;
     };
     try std.testing.expect(found);
@@ -142,7 +143,7 @@ test "the controls menu holds the world, closes on its key, quits on the item ke
 
 test "the controls menu lists a Cards row bound to the cards action" {
     var found = false;
-    for (controls.menu_groups) |group| for (group.entries) |entry| {
+    for (ui_controls_menu.menu_groups) |group| for (group.entries) |entry| {
         found = found or entry.act == .cards;
     };
     try std.testing.expect(found);

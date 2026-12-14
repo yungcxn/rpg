@@ -1,7 +1,7 @@
 //! the player as sprites: body, vampire eyes, sword overlay, held lantern, carried thing, wading
 
 const std = @import("std");
-const overworld = @import("../world/overworld.zig");
+const overworld = @import("../overworld.zig");
 const Game = @import("../Game.zig");
 const View = @import("../View.zig");
 const Player = @import("../Player.zig");
@@ -12,6 +12,7 @@ const carry = @import("player/carry.zig");
 const rewind = @import("fight/rewind.zig");
 const vampire = @import("player/vampire.zig");
 const particles = @import("../fx/particles.zig");
+const fx_particles_kinds = @import("../fx/particles/kinds.zig");
 const combat = @import("../fight/combat.zig");
 const wellchain = @import("fight/wellchain.zig");
 const art_blade_pack = @import("../art/base/blade_pack.zig");
@@ -25,7 +26,7 @@ const engine = @import("engine");
 const Glowy = @import("../systems/weapons/Glowy.zig");
 const Wellchain = @import("../systems/weapons/Wellchain.zig");
 const SystemsCardsWorn = @import("../systems/cards/Worn.zig");
-const grid = @import("../world/overworld/grid.zig");
+const grid = @import("../world/grid.zig");
 const player_look = @import("../player/look.zig");
 
 // the body's 48 px frame in the overlay: its corner from the body cell
@@ -112,7 +113,7 @@ fn blade_at(
 }
 
 // a blade's charge come full: a star twinkles on its tip, a step every `glint_step_ticks`
-const glint_steps = [_]particles.Shape{ .dot, .plus, .star, .star, .plus, .dot };
+const glint_steps = [_]fx_particles_kinds.Shape{ .dot, .plus, .star, .star, .plus, .dot };
 const glint_step_ticks = 2;
 
 fn charge_glint(

@@ -5,6 +5,7 @@ const std = @import("std");
 const fight_shots = @import("../fight/shots.zig");
 const input_controls = @import("../../input/controls.zig");
 const combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const FightScene = @import("../fight/Scene.zig");
 const Shots = @import("../../entities/Shots.zig");
 const Player = @import("../../Player.zig");
@@ -274,7 +275,7 @@ fn catch_it(self: *Glowy, scene: FightScene, i: usize) void {
     if (cuts) {
         start(scene, .catch_cut);
         const full: f32 = @floatFromInt(scene.skilltree.vessel);
-        const back = combat.spec(.glowy, .charged).stamina;
+        const back = fight_classes.spec(.glowy, .charged).stamina;
         scene.vitals.stamina = @min(full, scene.vitals.stamina + back);
     } else if (player.mode != .roll) start(scene, .caught);
 }

@@ -3,21 +3,22 @@
 // file each, their shared sizes stay here
 
 const std = @import("std");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
 const View = @import("../../View.zig");
 const dialogue = @import("../../ui/dialogue.zig");
 const Talk = @import("../../ui/dialogue/Talk.zig");
 const reactions = @import("../../ui/dialogue/reactions.zig");
+const EntitiesOnlooker = @import("../../entities/Onlooker.zig");
 const interactables = @import("../../entities/interactables.zig");
-const Form = @import("../../player/Form.zig");
+const fight_forms = @import("../../fight/forms.zig");
 const text = @import("../../ui/text.zig");
 const Strings = @import("../../ui/text/Strings.zig");
 const motion = @import("../../ui/motion.zig");
 const Bag = @import("../../ui/Bag.zig");
 const Inventory = @import("../../player/Inventory.zig");
 const combat = @import("../../fight/combat.zig");
-const controls = @import("../../input/controls.zig");
+const ui_controls_menu = @import("../../ui/controls_menu.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
 const keycaps = @import("keycaps.zig");
@@ -100,7 +101,7 @@ pub const menu_col_gap = 10;
 pub const menu_label_w = blk: {
     @setEvalBranchQuota(1_000_000);
     var width: u16 = 0;
-    for (text.languages) |lang| for (controls.menu_groups_of(lang)) |group| {
+    for (text.languages) |lang| for (ui_controls_menu.menu_groups_of(lang)) |group| {
         for (group.entries) |entry| width = @max(width, text.layout.line_px(entry.label));
     };
 
@@ -109,8 +110,10 @@ pub const menu_label_w = blk: {
 
 pub const menu_col_w = blk: {
     @setEvalBranchQuota(1_000_000);
-    var widths: [controls.menu_groups.len]u16 = @splat(0);
-    for (text.languages) |lang| for (controls.menu_groups_of(lang), &widths) |group, *width| {
+    var widths: [ui_controls_menu.menu_groups.len]u16 = @splat(0);
+    for (text.languages) |lang| for (ui_controls_menu.menu_groups_of(
+        lang,
+    ), &widths) |group, *width| {
         for (group.entries) |entry| {
             const keys_w = keycaps.caps_px(entry, .world, false);
             const glyphs_w = keycaps.caps_px(entry, .world, true);
@@ -122,8 +125,8 @@ pub const menu_col_w = blk: {
 };
 
 const menu_entries: u32 = @max(
-    controls.menu_groups[0].entries.len,
-    controls.menu_groups[1].entries.len,
+    ui_controls_menu.menu_groups[0].entries.len,
+    ui_controls_menu.menu_groups[1].entries.len,
 );
 pub const menu_head_dy = plate.inset + 3;
 pub const menu_rows_dy = menu_head_dy + art_font.line + 3;
@@ -185,7 +188,8 @@ const every_said = blk: {
     for (std.enums.values(interactables.Text)) |text_id| {
         out = out ++ [_]Talk.Said{.{ .sign = text_id }};
     }
-    for (std.enums.values(reactions.Person)) |who| for (std.enums.values(Form.FormId)) |form| {
+    const people = std.enums.values(EntitiesOnlooker.Person);
+    for (people) |who| for (std.enums.values(fight_forms.Id)) |form| {
         out = out ++ [_]Talk.Said{.{ .reply = .{ .who = who, .form = form } }};
     };
     break :blk out[0..out.len].*;
@@ -452,7 +456,7 @@ comptime {
 fn menu_fits(comptime lang: *const Strings) void {
     const menu_space = plate.inner(menu_size);
     var col_x: i32 = plate.in_inner(plate.inset, 0)[0];
-    for (controls.menu_groups_of(lang), menu_col_w) |group, column_w| {
+    for (ui_controls_menu.menu_groups_of(lang), menu_col_w) |group, column_w| {
         const head_y = plate.in_inner(0, menu_head_dy)[1];
         menu_space.require_at(col_x, head_y, group.title, .{ .plain = .gild }, "menu title");
         for (group.entries, 0..) |entry, row| {
@@ -465,7 +469,7 @@ fn menu_fits(comptime lang: *const Strings) void {
     for ([_]bool{ false, true }) |glyphs| {
         var x: i32 = plate.in_inner(plate.inset, 0)[0];
         const y = plate.in_inner(0, menu_footer_dy + 1)[1];
-        for (controls.menu_footer_of(lang)) |entry| {
+        for (ui_controls_menu.menu_footer_of(lang)) |entry| {
             x += keycaps.caps_px(entry, .menu, glyphs) + footer_label_gap;
             menu_space.require_at(x, y, entry.label, .{}, "menu footer");
             x += text.layout.line_px(entry.label) + footer_item_gap;

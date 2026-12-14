@@ -4,6 +4,7 @@ const std = @import("std");
 const text = @import("../../ui/text.zig");
 const Strings = @import("../../ui/text/Strings.zig");
 const controls = @import("../../input/controls.zig");
+const ui_controls_menu = @import("../../ui/controls_menu.zig");
 const pad = @import("../../input/pad.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
@@ -52,7 +53,7 @@ comptime {
     };
 }
 
-pub fn caps_px(entry: controls.Entry, ctx: pad.Context, glyphs: bool) u16 {
+pub fn caps_px(entry: ui_controls_menu.Entry, ctx: pad.Context, glyphs: bool) u16 {
     @setEvalBranchQuota(100_000);
     const action = entry.act orelse return keys_px(entry.keys);
     if (!glyphs) return keys_px(entry.keys);
@@ -79,7 +80,7 @@ fn key_w(name: []const u8) u16 {
 
 pub fn caps(
     out: []engine.layout.Sprite,
-    entry: controls.Entry,
+    entry: ui_controls_menu.Entry,
     ctx: pad.Context,
     glyphs: bool,
     x: f32,
@@ -119,12 +120,12 @@ fn keycaps(out: []engine.layout.Sprite, keys: []const []const u8, start_x: f32, 
 comptime {
     @setEvalBranchQuota(1_000_000);
     for (text.languages) |lang| {
-        for (controls.menu_groups_of(lang)) |group| require_keycaps_fit(group.entries);
-        require_keycaps_fit(&controls.menu_footer_of(lang));
+        for (ui_controls_menu.menu_groups_of(lang)) |group| require_keycaps_fit(group.entries);
+        require_keycaps_fit(&ui_controls_menu.menu_footer_of(lang));
     }
 }
 
-fn require_keycaps_fit(comptime entries: []const controls.Entry) void {
+fn require_keycaps_fit(comptime entries: []const ui_controls_menu.Entry) void {
     const look: text.Look = .{ .plain = .dark };
     for (entries) |entry| for (entry.keys) |key| {
         const space: text.layout.Space = .{ .w = key_w(key) - key_rim };

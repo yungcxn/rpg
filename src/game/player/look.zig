@@ -3,6 +3,7 @@
 
 const std = @import("std");
 const combat = @import("../fight/combat.zig");
+const fight_classes = @import("../fight/classes.zig");
 const Player = @import("../Player.zig");
 const Pose = @import("Pose.zig");
 const art_player = @import("../art/player.zig");
@@ -71,7 +72,7 @@ pub fn blade_class(player: *const Player) u8 {
 const blade_rows = blk: {
     var rows: std.EnumArray(combat.Weapon, u8) = .initFill(art_player.sword.claws);
     for (std.enums.values(combat.Weapon)) |weapon| {
-        const name = if (combat.is_scroll(weapon)) "hedgecutter" else @tagName(weapon);
+        const name = if (fight_classes.is_scroll(weapon)) "hedgecutter" else @tagName(weapon);
         for (art_player.sword.weapons, 0..) |row, i| {
             if (std.mem.eql(u8, row, name)) rows.set(weapon, i);
         }
@@ -87,7 +88,7 @@ pub fn off_blade(player: *const Player) ?art_player.sword.Source {
 
 /// the fighter draws its own blade art (its level looks and hits), not a borrowed one
 pub fn own_blade(player: *const Player) bool {
-    return combat.classes.get(player.fighter()).kind == .blade;
+    return fight_classes.by_weapon.get(player.fighter()).kind == .blade;
 }
 
 // the move's own crescent, when its class has one drawn

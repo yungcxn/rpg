@@ -1,6 +1,6 @@
 //! the mobs' specialties over the mob table: lawn, roll, fetch, turn and tripod legs
 
-const grid = @import("../../world/overworld/grid.zig");
+const grid = @import("../../world/grid.zig");
 const types = @import("types.zig");
 const kinds = @import("kinds.zig");
 const Roll = @import("Roll.zig");

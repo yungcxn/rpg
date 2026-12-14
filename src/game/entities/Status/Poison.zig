@@ -1,6 +1,6 @@
 //! poison: each stack drains `drained_hp` per `px` the carrier moves (steps, knocks, pulls)
 const std = @import("std");
-const Status = @import("../Status.zig");
+const carriers = @import("carriers.zig");
 const fight_hp = @import("../../fight/hp.zig");
 
 const Poison = @This();
@@ -10,9 +10,9 @@ pub const drained_hp = fight_hp.half_heart;
 
 // where each carrier stood last tick, and the poisoned px times stacks not yet drained; a
 // carrier freshly poisoned is unplaced until its next drain notes where it stands
-last: [Status.carriers]@Vector(2, f32) = @splat(.{ 0, 0 }),
-walked: [Status.carriers]f32 = @splat(0),
-unplaced: std.StaticBitSet(Status.carriers) = .empty,
+last: [carriers.count]@Vector(2, f32) = @splat(.{ 0, 0 }),
+walked: [carriers.count]f32 = @splat(0),
+unplaced: std.StaticBitSet(carriers.count) = .empty,
 
 /// the hp carrier k loses moving to `at` with `stacks` of poison
 pub fn drain(self: *Poison, slot: usize, stacks: u3, at: @Vector(2, f32)) u16 {
@@ -34,6 +34,7 @@ pub fn drain(self: *Poison, slot: usize, stacks: u3, at: @Vector(2, f32)) u16 {
 const t = std.testing;
 
 test "poison drains 10 hp per 48 px a stack, nothing standing still; collie weak, crab immune" {
+    const Status = @import("../Status.zig");
     var statuses: Status = .{};
     const carrier = Status.Carrier.mob(1);
     try t.expectEqual(0, statuses.drain(carrier, .{ 100, 100 }));
@@ -54,6 +55,7 @@ test "poison drains 10 hp per 48 px a stack, nothing standing still; collie weak
 }
 
 test "poison fuzz: the drain never loses or invents a px" {
+    const Status = @import("../Status.zig");
     var prng = std.Random.DefaultPrng.init(0x5a9);
     const random = prng.random();
     var statuses: Status = .{};

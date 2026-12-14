@@ -1,6 +1,6 @@
 //! the princess, the onlooker, as drawn: facing the player or away
 
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const Sorted = @import("../Sorted.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_onlooker = @import("../../art/onlooker.zig");
@@ -9,6 +9,7 @@ const interact = @import("../../systems/world/interact.zig");
 const player_look = @import("../../player/look.zig");
 const Player = @import("../../Player.zig");
 const EntitiesOnlooker = @import("../../entities/Onlooker.zig");
+const ui_dialogue_reactions = @import("../../ui/dialogue/reactions.zig");
 
 const bubble_dy = 4;
 
@@ -27,7 +28,8 @@ pub fn add_princess(
     const startle = looker.startle_px();
     const x = spot[0] - toward[0] / len * back + startle[0];
     const y = spot[1] - toward[1] / len * back + startle[1];
-    const faces = if (looker.turned(.princess)) to_player.opposite() else to_player;
+    const seen_stance = ui_dialogue_reactions.stance(.princess, looker.seen);
+    const faces = if (looker.turned(seen_stance)) to_player.opposite() else to_player;
     sorted.add(engine.cell.sprite(x, y, art_onlooker.princess.get(faces), 1, 2));
 
     if (!talk_open and interact.can_talk(player)) {

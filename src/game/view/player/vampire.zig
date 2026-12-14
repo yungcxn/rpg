@@ -9,7 +9,7 @@ const Sorted = @import("../Sorted.zig");
 const art_sheet = @import("../../art/base/sheet.zig");
 const art_vampire = @import("../../art/forms/vampire.zig");
 const engine = @import("engine");
-const Form = @import("../../player/Form.zig");
+const fight_forms = @import("../../fight/forms.zig");
 const player_look = @import("../../player/look.zig");
 const Skilltree = @import("../../Skilltree.zig");
 
@@ -234,7 +234,7 @@ test "every form, node and hour: the face on any vampire, its glows with red_eye
     const body = player_look.drawn(&game.player, player_look.sprite_at(&game.player, 0));
     var buf: [max_sprites]Placed = undefined;
     const face_px = place(art_vampire.face_of(body.cell).?, body.cell, false, false, 0, &buf);
-    for (std.enums.values(Form.FormId)) |form| {
+    for (std.enums.values(fight_forms.Id)) |form| {
         for ([_]bool{ false, true }) |owned| {
             var counts: [2]usize = undefined;
             for ([_]f32{ 12, 23 }, &counts) |hour, *count| {

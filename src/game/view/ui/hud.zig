@@ -9,6 +9,7 @@ const ui_hint = @import("../../ui/hint.zig");
 const motion = @import("../../ui/motion.zig");
 const catalog = @import("../../items/catalog.zig");
 const controls = @import("../../input/controls.zig");
+const ui_controls_menu = @import("../../ui/controls_menu.zig");
 const combat = @import("../../fight/combat.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
@@ -24,6 +25,7 @@ const art_props = @import("../../art/props.zig");
 const engine = @import("engine");
 const items = @import("../../items.zig");
 const Form = @import("../../player/Form.zig");
+const fight_forms = @import("../../fight/forms.zig");
 const PlayerInventory = @import("../../player/Inventory.zig");
 
 pub const max_hearts = Skilltree.heart_cap / fight_hp.heart;
@@ -212,9 +214,9 @@ const hint_keys = std.enums.EnumArray(ui_hint.Hint, ?controls.Action).init(.{
     .cold_ring = null,
 });
 
-fn entry_of(act: controls.Action) controls.Entry {
+fn entry_of(act: controls.Action) ui_controls_menu.Entry {
     inline for (comptime std.enums.values(controls.Action)) |action| if (action == act) {
-        return comptime controls.entry(text.lang, action);
+        return comptime ui_controls_menu.entry(text.lang, action);
     };
     unreachable;
 }
@@ -441,7 +443,7 @@ comptime {
         const words = lang.hints.get(hint_id);
         text.layout.check(words);
         const key_w: u32 = if (hint_keys.get(hint_id)) |action| key_w: {
-            const entry = controls.entry(lang, action);
+            const entry = ui_controls_menu.entry(lang, action);
             const keys_w = keycaps.caps_px(entry, .world, false);
             break :key_w @max(keys_w, keycaps.caps_px(entry, .world, true)) + 4;
         } else 0;
@@ -582,7 +584,7 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
 }
 
 test "the weapon sign only in a form that holds the right hand: human yes, wolf and cyborg no" {
-    for (std.enums.values(Form.FormId)) |id| {
+    for (std.enums.values(fight_forms.Id)) |id| {
         try std.testing.expectEqual(id == .human, shows_sign(Form.forms.getPtrConst(id)));
     }
 }

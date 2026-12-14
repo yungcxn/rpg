@@ -4,10 +4,11 @@ const EntitiesDummy = @import("../../entities/Dummy.zig");
 const EntitiesStatus = @import("../../entities/Status.zig");
 const Game = @import("../../Game.zig");
 const fight_combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const fight_weapons_shears = @import("../../fight/weapons/shears.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
-const world_overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 
 const t = std.testing;
 
@@ -27,7 +28,7 @@ test "shears: a snip cuts twice, one blade then the other" {
     var game = Game.init_plain();
     shears_at(&game, 18, .{ -1, 0 });
     swing(&game, .attack, 40);
-    const first = fight_combat.spec(.shears, .light1).damage;
+    const first = fight_classes.spec(.shears, .light1).damage;
     try t.expect(fight_weapons_shears.second(first) < first);
     try t.expectEqual(2000 - first - fight_weapons_shears.second(first), game.mobs.hp[0]);
 }
@@ -46,7 +47,7 @@ test "shears: the scissor snap grips a mob: it stands still for the grip" {
     var game = Game.init_plain();
     shears_at(&game, 18, .{ -1, 0 });
     game.mobs.state[0] = .chase;
-    const spec = fight_combat.spec(.shears, .heavy);
+    const spec = fight_classes.spec(.shears, .heavy);
     game.step(test_util.press(.heavy));
     var caught: usize = 0;
     for (0..spec.total()) |k| {
@@ -66,7 +67,7 @@ test "shears: the scissor snap grips a mob: it stands still for the grip" {
 // holds the heavy key into the charged heavy, then steps to the end of the run's active part
 fn charged_run(game: *Game) void {
     for (0..fight_combat.charge_full + 4) |_| game.step(test_util.press(.heavy));
-    const spec = fight_combat.spec(.shears, .charged);
+    const spec = fight_classes.spec(.shears, .charged);
     game.step(.empty);
     while (game.player.move == .charged and game.player.mode_ticks <= spec.windup + spec.active)
         game.step(.empty);
@@ -95,7 +96,7 @@ test "shears: the run through takes the dummy like a mob: past it, turned round,
     var game = Game.init_plain();
     game.mobs.n = 0;
     game.player.weapon = .shears;
-    const body = EntitiesDummy.body(world_overworld.baked.dummy);
+    const body = EntitiesDummy.body(overworld.baked.dummy);
     test_util.feet_at(&game, .{ body[0] - 30, body[1] + body[3] - 4 });
     game.player.dir = .right;
     charged_run(&game);
@@ -103,8 +104,8 @@ test "shears: the run through takes the dummy like a mob: past it, turned round,
     try t.expectApproxEqAbs(fight_weapons_shears.run_past, feet[0] - (body[0] + body[2]), 1);
     try t.expectEqual(.left, game.player.dir);
     try t.expect(game.dummy.hits >= 1);
-    const dummy_foot = world_overworld.baked.dummy + EntitiesDummy.foot_tile;
-    try t.expect(game.solid[world_overworld.tile_index(dummy_foot)]);
+    const dummy_foot = overworld.baked.dummy + EntitiesDummy.foot_tile;
+    try t.expect(game.solid[overworld.tile_index(dummy_foot)]);
 }
 
 test "shears: with no mob in reach the run through is a plain dash, no turn" {

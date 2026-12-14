@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const Mobs = @import("../Mobs.zig");
-const grid = @import("../../world/overworld/grid.zig");
+const grid = @import("../../world/grid.zig");
 const Herd = @import("Herd.zig");
 const collie_drive = @import("collie_drive.zig");
 const types = @import("types.zig");
@@ -28,11 +28,11 @@ fn drive_run(chord: @Vector(2, f32), drift: @Vector(2, f32)) !Run {
     mobs.aim[0] = chord;
     mobs.drift = drift;
     const from = mobs.pos[0];
-    try t.expectEqual(types.Event.lunge, mobs.update(0, far, 0, &open_field).?);
+    try t.expectEqual(types.Event.lunge, mobs.update(0, far, 0, &open_field, &open_field).?);
     var run: Run = .{ .end = from, .bulge = 0, .length = 0, .ticks = 0 };
     while (mobs.state[0] == .lunge) : (run.ticks += 1) {
         const was = mobs.pos[0];
-        _ = mobs.update(0, far, 0, &open_field);
+        _ = mobs.update(0, far, 0, &open_field, &open_field);
         const off = cross(chord, mobs.pos[0] - from);
         if (@abs(off) > @abs(run.bulge)) run.bulge = off;
         run.length += std.math.hypot(mobs.pos[0][0] - was[0], mobs.pos[0][1] - was[1]);
@@ -114,7 +114,7 @@ test "at night the herd beds down, the collie lies at home watching; day wakes t
     var mobs = herd_of(4);
     mobs.quiet = true;
     for (0..600) |k| for (0..mobs.n) |i| {
-        _ = mobs.update(i, far, @intCast(k), &open_field);
+        _ = mobs.update(i, far, @intCast(k), &open_field, &open_field);
     };
     try t.expectEqual(home, mobs.pos[0]);
     try t.expectEqual(Herd.watch, mobs.face[0]);
@@ -125,17 +125,17 @@ test "at night the herd beds down, the collie lies at home watching; day wakes t
         try t.expect(!mobs.walked[i]);
     }
     const near = @Vector(2, f32){ mobs.middle(0)[0], mobs.middle(0)[1] + 60 };
-    try t.expectEqual(types.Event.alert, mobs.update(0, near, 600, &open_field).?);
+    try t.expectEqual(types.Event.alert, mobs.update(0, near, 600, &open_field, &open_field).?);
     try t.expectEqual(@as(?@Vector(2, f32), null), mobs.herd.bed(&mobs, 1));
     mobs = herd_of(4);
     mobs.quiet = true;
     for (0..600) |k| for (0..mobs.n) |i| {
-        _ = mobs.update(i, far, @intCast(k), &open_field);
+        _ = mobs.update(i, far, @intCast(k), &open_field, &open_field);
     };
     mobs.quiet = false;
     var moved = false;
     for (600..900) |k| for (1..mobs.n) |i| {
-        _ = mobs.update(i, far, @intCast(k), &open_field);
+        _ = mobs.update(i, far, @intCast(k), &open_field, &open_field);
         moved = moved or mobs.walked[i];
     };
     try t.expect(moved);

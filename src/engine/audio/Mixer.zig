@@ -1,6 +1,6 @@
 //! sums the voices and beds into one stereo stream with a gliding room echo, pure, no allocation
 
-const layout = @import("../Renderer/shaders/layout.zig");
+const layout = @import("../shaders/layout.zig");
 const std = @import("std");
 const synth = @import("synth");
 const bed = @import("makers/bed.zig");
@@ -19,11 +19,10 @@ pub const channels = 2;
 pub const tick_frames_most = synth.rate / layout.ticks_per_second + 1;
 const lowpass_hz = 7000;
 const lowpass = 1 - @exp(-std.math.tau * lowpass_hz / @as(f32, synth.rate));
-pub const block_frames = 256;
 const longest_echo_ms = 250;
 const echo_cap = synth.rate * longest_echo_ms / 1000;
 // samples the echo delay may move per sample (a slight pitch bend, no clicks)
-const delay_glide: f32 = 4.0 / @as(f32, block_frames);
+const delay_glide: f32 = 4.0 / @as(f32, synth.block_frames);
 // seconds the other room values take to settle most of the way
 const room_glide_s = 1.0;
 
@@ -137,7 +136,7 @@ fn start(self: *Mixer, gain: u8, pan: i8, pitch: i8) usize {
 pub fn mix(self: *Mixer, out: []i16) void {
     var at: usize = 0;
     while (at < out.len) {
-        const count = @min(block_frames * channels, out.len - at);
+        const count = @min(synth.block_frames * channels, out.len - at);
         self.mix_block(out[at..][0..count]);
         at += count;
     }
@@ -145,7 +144,7 @@ pub fn mix(self: *Mixer, out: []i16) void {
 
 fn mix_block(self: *Mixer, out: []i16) void {
     const frames = out.len / channels;
-    var dry: [block_frames * channels]i32 = @splat(0);
+    var dry: [synth.block_frames * channels]i32 = @splat(0);
     for (&self.stream, &self.pos, self.speed, self.gain, self.clip) |
         *stream,
         *pos,
@@ -168,14 +167,14 @@ fn mix_block(self: *Mixer, out: []i16) void {
         }
     }
 
-    var send: [block_frames]i32 = @splat(0);
-    var wild: [block_frames * channels]i32 = @splat(0);
-    var wild_send: [block_frames]i32 = @splat(0);
+    var send: [synth.block_frames]i32 = @splat(0);
+    var wild: [synth.block_frames * channels]i32 = @splat(0);
+    var wild_send: [synth.block_frames]i32 = @splat(0);
     for (&self.calls) |*voice| {
         if (voice.on) voice.add(self.tables.calls, wild[0..out.len], wild_send[0..frames]);
     }
 
-    var beds: [block_frames * channels]f32 = @splat(0);
+    var beds: [synth.block_frames * channels]f32 = @splat(0);
     const bed_count = self.tables.beds.len;
     for (self.tables.beds, self.bed_state[0..bed_count], self.bed_level[0..bed_count]) |
         spec,
@@ -430,7 +429,7 @@ test "beds join the mix at their gain, silent at 0" {
     const t = std.testing;
     const specs = [_]Bed{.{ .noise = .{ .freq = 600, .level = 0.3 } }};
     var m: Mixer = .init(.{ .beds = &specs });
-    var out: [block_frames * channels]i16 = undefined;
+    var out: [synth.block_frames * channels]i16 = undefined;
     m.mix(&out);
     for (out) |s| try t.expectEqual(@as(i16, 0), s);
     m.bed_level[0].gain = full;
@@ -447,9 +446,9 @@ test "the room glides: the delay moves a few samples a block toward its target" 
     var m: Mixer = .{};
     const before = m.echo_delay_samples;
     m.room = .{ .delay_ms = 200, .wet = 0.1 };
-    var out: [block_frames * channels]i16 = undefined;
+    var out: [synth.block_frames * channels]i16 = undefined;
     m.mix(&out);
-    try t.expectApproxEqAbs(before + delay_glide * block_frames, m.echo_delay_samples, 1e-3);
+    try t.expectApproxEqAbs(before + delay_glide * synth.block_frames, m.echo_delay_samples, 1e-3);
     for (0..2000) |_| m.mix(&out);
     try t.expectApproxEqAbs(@as(f32, 200.0 * synth.rate / 1000), m.echo_delay_samples, 1e-3);
     try t.expectApproxEqAbs(@as(f32, 0.1), m.room_now.wet, 1e-3);
@@ -499,8 +498,8 @@ test "a mixer dumped mid note mixes on sample for sample: voices, calls, beds an
     a.room = .{ .delay_ms = 120, .wet = 0.4 };
     a.play(0, full, 30, 20);
     a.play_call(.{ .call = 0, .seed = 7, .gain = 200, .pan = -40, .far = 90 });
-    var out_a: [block_frames * channels]i16 = undefined;
-    var out_b: [block_frames * channels]i16 = undefined;
+    var out_a: [synth.block_frames * channels]i16 = undefined;
+    var out_b: [synth.block_frames * channels]i16 = undefined;
     for (0..20) |_| a.mix(&out_a);
     const Root = struct { mixer: *Mixer };
     var buf: [dump.size(Root)]u8 = undefined;

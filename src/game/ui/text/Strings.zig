@@ -5,10 +5,10 @@ const game_items = @import("../../items.zig");
 const game_cards = @import("../../cards.zig");
 const nodes = @import("../../skilltree/nodes.zig");
 const interactables = @import("../../entities/interactables.zig");
-const reactions = @import("../dialogue/reactions.zig");
-const Form = @import("../../player/Form.zig");
+const EntitiesOnlooker = @import("../../entities/Onlooker.zig");
+const fight_forms = @import("../../fight/forms.zig");
 const input_controls = @import("../../input/controls.zig");
-const combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const hint = @import("../hint.zig");
 
 items: std.EnumArray(game_items.Id, Named),
@@ -19,7 +19,7 @@ tree: std.EnumArray(nodes.Id, Named),
 tree_menu: TreeMenu,
 signs: std.EnumArray(interactables.Text, Said),
 // each person's words to the player in a form; null where the human column's words stand
-replies: std.EnumArray(reactions.Person, std.EnumArray(Form.FormId, ?Said)),
+replies: std.EnumArray(EntitiesOnlooker.Person, std.EnumArray(fight_forms.Id, ?Said)),
 controls: Controls,
 hints: std.EnumArray(hint.Hint, []const u8),
 
@@ -41,7 +41,7 @@ pub const Bag = struct {
     tab: []const u8,
     left_hand: []const u8,
     right_hand: []const u8,
-    blades: [combat.blades][]const u8,
+    blades: [fight_classes.blades][]const u8,
     // formats: the slot number; the ordinal of the right hand's place
     left_slot: []const u8,
     right_slot: []const u8,

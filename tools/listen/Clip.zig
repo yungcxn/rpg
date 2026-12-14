@@ -21,7 +21,7 @@ pub const Place = union(enum) {
 };
 
 name: []const u8,
-form: sim.Form.FormId = .wolf,
+form: sim.fight_forms.Id = .wolf,
 at: Place = .{ .ground = .grass },
 hour: f32 = 12,
 script: []const u8,
@@ -220,7 +220,7 @@ fn stretch(game: *const sim.Game, ground: Ground) [2]usize {
                 .shallow => shallow,
                 .wet => !shallow and world.surface[i] == .grass,
                 inline else => |tag| !shallow and
-                    world.surface[i] == @field(sim.overworld_types.Surface, @tagName(tag)),
+                    world.surface[i] == @field(sim.world_ground.Surface, @tagName(tag)),
             };
             run = if (ok) run + 1 else 0;
             if (run > best[2]) best = .{ tx + 1 - run, ty, run };

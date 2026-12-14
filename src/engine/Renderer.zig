@@ -14,10 +14,10 @@ const Pipeline = @import("Renderer/Pipeline.zig");
 const Sync = @import("Renderer/Sync.zig");
 const Command = @import("Renderer/Command.zig");
 const Resources = @import("Renderer/Resources.zig");
-const layout = @import("Renderer/shaders/layout.zig");
+const layout = @import("shaders/layout.zig");
 const Probe = @import("Renderer/Probe.zig");
-const frame_stats = @import("dev/frame_stats.zig");
-const perf = @import("dev/perf.zig");
+const frame_stats = @import("frame_stats.zig");
+const perf = @import("perf.zig");
 
 const channel_max = 255;
 const rgb_mask = 0xffffff;

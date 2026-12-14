@@ -1,5 +1,10 @@
 //! the mob kinds, states, events and hit results
 
+const engine = @import("engine");
+
+// the band around the view mobs run in: the view plus 14 tiles all round
+pub const band_padding_px: f32 = 14 * engine.layout.tile_px;
+
 pub const max = 16;
 pub const State = enum(u8) {
     patrol,

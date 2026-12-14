@@ -6,10 +6,11 @@ const Game = @import("../../Game.zig");
 const Glowy = @import("Glowy.zig");
 const engine = @import("engine");
 const fight_combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const recipes = @import("recipes");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
-const world_overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 
 const t = std.testing;
 
@@ -20,7 +21,7 @@ fn field() Game {
     game.progress.gone = .full;
     game.mobs.n = 0;
     const below_dummy = @Vector(2, f32){ 0, 4 * engine.layout.tile_px };
-    test_util.feet_at(&game, world_overworld.baked.dummy + below_dummy);
+    test_util.feet_at(&game, overworld.baked.dummy + below_dummy);
     game.player.weapon = .glowy;
     game.player.dir = .right;
     return game;
@@ -124,7 +125,7 @@ test "glowy: the swing sheds light glints at level 1, fire from 2, more fire at 
 test "glowy: while it flies the hands are bare, a light calls it home at once" {
     var game = field();
     try throw(&game);
-    const throw_spec = fight_combat.spec(.glowy, .charged);
+    const throw_spec = fight_classes.spec(.glowy, .charged);
     const throw_ticks = throw_spec.total() - throw_spec.windup;
     for (0..throw_ticks) |_| game.step(.empty);
     try t.expect(game.player.mode != .attack);
@@ -158,7 +159,7 @@ fn caught_after(before: ?usize) !struct { fight_combat.Move, f32, bool } {
 test "glowy: a light just before the catch cuts at once and gives the stamina back, early misses" {
     const cut, const gained, const chimed = try caught_after(Glowy.cut_window / 2);
     try t.expectEqual(fight_combat.Move.catch_cut, cut);
-    try t.expect(gained >= fight_combat.spec(.glowy, .charged).stamina - 1 and chimed);
+    try t.expect(gained >= fight_classes.spec(.glowy, .charged).stamina - 1 and chimed);
     const early, _, const early_chimed = try caught_after(Glowy.cut_window + 6);
     try t.expectEqual(fight_combat.Move.caught, early);
     const plain, _, const plain_chimed = try caught_after(null);
@@ -217,7 +218,7 @@ test "glowy: a wall stops it going out, home it passes walls" {
     try throw(&game);
     const at = game.shots.pos[Glowy.thrown(&game.shots).?];
     const ground_y = at[1] + EntitiesShots.specs.get(.glowy).up;
-    game.solid[world_overworld.tile_index(.{ at[0] + 2 * tile, ground_y })] = true;
+    game.solid[overworld.tile_index(.{ at[0] + 2 * tile, ground_y })] = true;
     const spec = EntitiesShots.specs.get(.glowy);
     var clang = false;
     while (game.shots.age[Glowy.thrown(&game.shots).?] < spec.speeds.len) {
@@ -226,7 +227,7 @@ test "glowy: a wall stops it going out, home it passes walls" {
     }
     try t.expect(game.shots.pos[Glowy.thrown(&game.shots).?][0] < at[0] + 2 * tile and clang);
     const ahead = Glowy.hand(&game.player) + @Vector(2, f32){ tile, 0 };
-    game.solid[world_overworld.tile_index(ahead)] = true;
+    game.solid[overworld.tile_index(ahead)] = true;
     for (0..60) |_| game.step(.empty);
     try t.expect(Glowy.thrown(&game.shots) == null);
 }

@@ -1,6 +1,6 @@
 //! shots in the run: launched with their sound, flying, striking mobs, the dummy and the player
 
-const world_overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const Scene = @import("Scene.zig");
 const hurt = @import("hurt.zig");
 const hits = @import("hits.zig");
@@ -10,7 +10,7 @@ const EntitiesShots = @import("../../entities/Shots.zig");
 const recipes = @import("recipes");
 const engine = @import("engine");
 const scrolls_fire = @import("../scrolls/fire.zig");
-const world_overworld_grid = @import("../../world/overworld/grid.zig");
+const world_grid = @import("../../world/grid.zig");
 const fight_combat = @import("../../fight/combat.zig");
 
 // sparks the thrown blade strikes off a wall
@@ -86,14 +86,14 @@ fn strike(scene: Scene, i: usize) bool {
     if (spec.blast) {
         if (shots.age[i] + 1 >= spec.speeds.len) return true;
         const solid = scene.solid;
-        if (world_overworld_grid.Tiles.first_solid_in(solid, shots.core(i)) != null) return true;
+        if (world_grid.Tiles.first_solid_in(solid, shots.core(i)) != null) return true;
         return target(scene, bounds, shots.struck[i]) != null;
     }
     if (spec.home.len > 0) {
         strike_returning(scene, i, spec);
         return false;
     }
-    if (world_overworld_grid.Tiles.first_solid_in(scene.solid, shots.core(i)) != null) return true;
+    if (world_grid.Tiles.first_solid_in(scene.solid, shots.core(i)) != null) return true;
     if (shots.side[i] == .mob) return strike_player(scene, i, spec);
 
     while (target(scene, bounds, shots.struck[i])) |body| {
@@ -126,7 +126,7 @@ fn strike(scene: Scene, i: usize) bool {
 fn strike_returning(scene: Scene, i: usize, spec: EntitiesShots.Spec) void {
     const shots = scene.shots;
     const out = shots.age[i] < spec.speeds.len;
-    if (out and world_overworld_grid.Tiles.first_solid_in(scene.solid, shots.core(i)) != null) {
+    if (out and world_grid.Tiles.first_solid_in(scene.solid, shots.core(i)) != null) {
         shots.rest(i);
         const ground = shots.pos[i] + @Vector(2, f32){ 0, spec.up };
         scene.parts.burst(spec.shards, ground, spec.glow_z, wall_sparks, 1, 0.8);
@@ -204,7 +204,7 @@ fn settle(scene: Scene, i: usize, spec: EntitiesShots.Spec) void {
 /// the first body in `area` the shot has not hit yet: the dummy, a mob, a standing object
 pub fn target(scene: Scene, area: [4]f32, struck: EntitiesShots.Struck) ?hits.Target {
     const on_dummy = !struck.isSet(EntitiesShots.dummy_bit) and
-        engine.vecmath.overlaps(area, EntitiesDummy.body(world_overworld.baked.dummy));
+        engine.vecmath.overlaps(area, EntitiesDummy.body(overworld.baked.dummy));
     if (on_dummy) return .dummy;
 
     for (0..scene.mobs.n) |mob| {
@@ -212,7 +212,7 @@ pub fn target(scene: Scene, area: [4]f32, struck: EntitiesShots.Struck) ?hits.Ta
         const meets = engine.vecmath.overlaps(area, scene.mobs.body_of(mob));
         if (meets) return .{ .mob = @intCast(mob) };
     }
-    for (world_overworld.baked.obj_pos, 0..) |spot, object| {
+    for (overworld.baked.obj_pos, 0..) |spot, object| {
         if (scene.progress.gone.isSet(object)) continue;
         if (engine.vecmath.overlaps(area, hits.object_box(spot))) {
             return .{ .object = @intCast(object) };

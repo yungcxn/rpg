@@ -4,12 +4,13 @@ const std = @import("std");
 const nodes = @import("../../skilltree/nodes.zig");
 const Game = @import("../../Game.zig");
 const combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const Skilltree = @import("../../Skilltree.zig");
 
 const Control = @import("../Control.zig");
 const items = @import("../../items.zig");
 const Status = @import("../../entities/Status.zig");
-const Form = @import("../../player/Form.zig");
+const fight_forms = @import("../../fight/forms.zig");
 const status = @import("../../fight/status.zig");
 
 pub fn cmd_give(
@@ -180,7 +181,7 @@ pub fn cmd_weapon(
         return "err no such class";
     // a class the bag holds comes into the right hand, in the slot of the one in hand
     const inventory = &game.inventory;
-    if (@backingInt(weapon) < combat.in_hand) {
+    if (@backingInt(weapon) < fight_classes.in_hand) {
         inventory.own(weapon);
         const slots = &inventory.right.slots;
         const slot = std.mem.indexOfScalar(?combat.Weapon, slots, game.player.weapon) orelse 0;
@@ -202,7 +203,7 @@ pub fn cmd_form(
     _ = command_name;
     _ = view;
     _ = buf;
-    const form = std.meta.stringToEnum(Form.FormId, args.next() orelse "") orelse
+    const form = std.meta.stringToEnum(fight_forms.Id, args.next() orelse "") orelse
         return "err no such form";
     game.player.form = form;
     return "ok";

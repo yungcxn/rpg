@@ -30,12 +30,13 @@ pub const Swing = struct {
     mobs: Mobs.Set = .empty,
 };
 const half_tile = engine.layout.tile_px / 2;
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const sfx = @import("../../audio/sfx.zig");
 const recipes = @import("recipes");
 const Mobs = @import("../../entities/Mobs.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const tripod = @import("../../entities/mobs/tripod.zig");
 const particles = @import("../fx/particles.zig");
 const shears = @import("../weapons/shears.zig");
@@ -132,7 +133,7 @@ pub fn strike(scene: Scene, runs: *weapons.Runs, box: [4]f32) void {
     while (met.next()) |i| {
         const from = scene.player.feet_middle();
         const back = shears.behind(scene, i, from);
-        const base = honed + combat.classes.get(weapon).mob_bonus;
+        const base = honed + fight_classes.by_weapon.get(weapon).mob_bonus;
         const damage = shears.damage(base, back, scene.swing.second);
         const breaks = breaks_guard(weapon, scene.player.move, scene.mobs.state[i]);
         const poise = guard_break(scene, i, breaks, spec.poise);
@@ -307,7 +308,7 @@ fn plate_off(
 // a guard breaking class's heavy into a tucked or braced mob
 fn breaks_guard(weapon: combat.Weapon, move: combat.Move, state: mob_types.State) bool {
     const guarded = state == .guard or state == .brace;
-    return combat.classes.get(weapon).guard_break and combat.is_heavy(move) and guarded;
+    return fight_classes.by_weapon.get(weapon).guard_break and combat.is_heavy(move) and guarded;
 }
 
 // a breaking blow takes the mob's whole bar and more than its guard holds
@@ -335,14 +336,14 @@ test "exhaustive: guard break: only a class's heavies into a tuck or brace break
             const breaks = breaks_guard(weapon, move, state);
             const out = guard_break(game.make_scene(), 0, breaks, blow_poise);
             const guarded = state == .guard or state == .brace;
-            const class_breaks = combat.classes.get(weapon).guard_break;
+            const class_breaks = fight_classes.by_weapon.get(weapon).guard_break;
             try std.testing.expectEqual(breaks, class_breaks and combat.is_heavy(move) and guarded);
             try std.testing.expect(out >= blow_poise);
             if (!breaks) try std.testing.expectEqual(blow_poise, out);
             if (breaks) try std.testing.expect(out >= bar and out >= holds);
         };
     };
-    try std.testing.expect(combat.classes.get(.bridgebreaker).guard_break);
+    try std.testing.expect(fight_classes.by_weapon.get(.bridgebreaker).guard_break);
 }
 
 /// every body within `radius` of `at` takes a blast: the dummy, the mobs, the objects; the
@@ -429,7 +430,7 @@ pub fn object_box(spot: @Vector(2, f32)) [4]f32 {
 }
 
 pub fn riposte_target(scene: Scene) ?usize {
-    const box = scene.player.reach_box(combat.spec(scene.player.fighter(), .riposte));
+    const box = scene.player.reach_box(fight_classes.spec(scene.player.fighter(), .riposte));
     for (0..scene.mobs.n) |i| {
         if (scene.mobs.open(i) and engine.vecmath.overlaps(box, scene.mobs.body_of(i))) return i;
     }

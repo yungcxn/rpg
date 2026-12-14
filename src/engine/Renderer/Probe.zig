@@ -3,7 +3,7 @@
 const c = @import("c_vk_glfw");
 const std = @import("std");
 const frame = @import("../frame.zig");
-const frame_stats = @import("../dev/frame_stats.zig");
+const frame_stats = @import("../frame_stats.zig");
 const mem = @import("mem.zig");
 const vk_result = @import("vk_result.zig");
 

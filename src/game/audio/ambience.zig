@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const engine = @import("engine");
-const air = @import("../world/air.zig");
 const calls = @import("ambience/calls.zig");
 const sfx = @import("sfx.zig");
 const weather = @import("../world/weather.zig");
@@ -12,8 +11,10 @@ const callers = @import("ambience/callers.zig");
 
 const Heard = @import("ambience/Heard.zig");
 const recipes = @import("recipes");
-const overworld_types = @import("../world/overworld/types.zig");
+const world_ground = @import("../world/ground.zig");
 const call_ids = @import("ambience/call_ids.zig");
+const AmbienceWhere = @import("ambience/Where.zig");
+const ambience_hours = @import("ambience/hours.zig");
 const water_every = 2;
 const buzz_ticks = 24;
 const spark_every = 3;
@@ -52,21 +53,6 @@ const drip_every = 1;
 const near_strike = 0.6;
 pub const fog_muffle = 0.4;
 
-pub const Where = struct {
-    tick: u32,
-    hour: f32,
-    water: ?@Vector(2, f32) = null,
-    buzz: ?@Vector(2, f32) = null,
-    near: overworld_types.Near = @splat(overworld_types.far),
-    forest_pan: i8 = 0,
-    weather: weather.State = .{},
-    at: [2]f32,
-    still: bool = true,
-    crowns: air.Crowns = .{},
-    scared: bool = false,
-    howled: u8 = long_ago,
-};
-pub const long_ago = std.math.maxInt(u8);
 const fox_odds = 3;
 const fox_wait = [2]u32{ 90, 190 };
 const fox_far = [2]u32{ 200, 240 };
@@ -125,9 +111,9 @@ pub fn cable_spark(tick: u32) bool {
 }
 
 pub fn cicada(tick: u32, hour: f32) ?*const engine.call.Call {
-    const dawn = hour >= Hours.dawn_from and hour < Hours.dawn_to;
-    const dusk = hour >= Hours.dusk_from and hour < Hours.dusk_to;
-    const warm = hour >= Hours.warm_from and hour < Hours.dusk_from;
+    const dawn = hour >= ambience_hours.dawn_from and hour < ambience_hours.dawn_to;
+    const dusk = hour >= ambience_hours.dusk_from and hour < ambience_hours.dusk_to;
+    const warm = hour >= ambience_hours.warm_from and hour < ambience_hours.dusk_from;
     if (!dawn and !dusk and !warm) return null;
     const bits = engine.Rng.mix(tick / chorus_ticks, @backingInt(Salt.cicada_chorus));
     if (bits % 100 >= chorus_percent) return null;
@@ -140,31 +126,13 @@ pub fn cicada(tick: u32, hour: f32) ?*const engine.call.Call {
     return if (bits >> 20 & 1 == 0) &calls.cicada else &calls.cicada_abura;
 }
 
-pub const Hours = struct {
-    pub const dawn_from = 4.5;
-    pub const dawn_to = 6;
-    pub const dusk_from = 16.5;
-    pub const dusk_to = 19;
-    pub const warm_from = 8;
-    pub const dark_from = 21;
-    pub const dark_to = 4;
-    pub const dusk_fade_from = 19.5;
-    pub const dusk_fade_hours = 1.5;
-    pub const dawn_fade_to = 5;
-    pub const night_calls_to = 4.5;
-    pub const frogs_from = 18.5;
-    pub const frogs_to = 5;
-    pub const night_callers_from = 20.5;
-    pub const woodpecker_from = 7;
-    pub const woodpecker_to = 17;
-    pub const chorus_from = 4.0;
-};
-
-pub fn sounds(where: Where) Heard {
+pub fn sounds(where: AmbienceWhere) Heard {
     const tick = where.tick;
     var out: Heard = .{ .tick = tick };
-    const night = where.hour >= Hours.dark_from or where.hour < Hours.night_calls_to;
-    const evening_on = where.hour >= Hours.frogs_from or where.hour < Hours.frogs_to;
+    const night = where.hour >= ambience_hours.dark_from or
+        where.hour < ambience_hours.night_calls_to;
+    const evening_on = where.hour >= ambience_hours.frogs_from or
+        where.hour < ambience_hours.frogs_to;
     const rain = where.weather.rain();
     const windy = where.weather.of(.windy);
     const around = Heard.scatter(engine.Rng.mix(tick, @backingInt(Salt.drip_pan)));
@@ -174,7 +142,7 @@ pub fn sounds(where: Where) Heard {
         const chorus = callers.chorus(where.hour);
         callers.callers(&out, where, &callers.day_callers, chorus, day_salt);
     }
-    const night_birds = night or where.hour >= Hours.night_callers_from;
+    const night_birds = night or where.hour >= ambience_hours.night_callers_from;
     if (!hushed and night_birds) {
         callers.callers(&out, where, &callers.night_callers, 1, night_salt);
     }
@@ -220,10 +188,10 @@ pub fn sounds(where: Where) Heard {
         if (cable_spark(tick)) out.add_at(.spark, offset, buzz_heard);
     }
 
-    const forest_tiles = where.near[@backingInt(overworld_types.Place.forest)];
+    const forest_tiles = where.near[@backingInt(world_ground.Place.forest)];
 
-    const pecking_hours = where.hour >= Hours.woodpecker_from and
-        where.hour < Hours.woodpecker_to;
+    const pecking_hours = where.hour >= ambience_hours.woodpecker_from and
+        where.hour < ambience_hours.woodpecker_to;
     if (pecking_hours and !hushed and forest_tiles < woodpecker_heard and
         engine.Rng.chance(tick, @backingInt(Salt.woodpecker), woodpecker_every))
     {
@@ -251,7 +219,7 @@ pub fn sounds(where: Where) Heard {
         );
     }
 
-    const howling = where.howled < long_ago;
+    const howling = where.howled < AmbienceWhere.long_ago;
     const crickets_hush = howling or if (snap) |s| s < twig_hush else false;
     if (!hushed) beds.set_crickets(&out, where, crickets_hush);
 
@@ -281,7 +249,7 @@ pub fn sounds(where: Where) Heard {
         );
     }
 
-    const relic_tiles = where.near[@backingInt(overworld_types.Place.relic)];
+    const relic_tiles = where.near[@backingInt(world_ground.Place.relic)];
     if (relic_tiles < relic_heard) {
         if (engine.Rng.chance(tick, @backingInt(Salt.ping), ping_every)) {
             const pan = Heard.scatter(engine.Rng.mix(tick, @backingInt(Salt.ping_pan)));

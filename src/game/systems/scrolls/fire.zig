@@ -12,10 +12,11 @@ const hits = @import("../fight/hits.zig");
 const Shots = @import("../../entities/Shots.zig");
 const Status = @import("../../entities/Status.zig");
 const combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const Dummy = @import("../../entities/Dummy.zig");
 const engine = @import("engine");
-const overworld = @import("../../world/overworld.zig");
+const overworld = @import("../../overworld.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const clouds = @import("../world/clouds.zig");
 
@@ -77,7 +78,7 @@ pub fn throw(scene: FightScene) void {
 /// the bomb comes down at `ground`: a wide blast, every mob left standing in it burning two
 /// stacks, a burning ring, smoke, embers and a heavy jolt
 pub fn blast(scene: FightScene, ground: @Vector(2, f32), damage: u16) void {
-    const poise = combat.spec(.fire, .charged).poise;
+    const poise = fight_classes.spec(.fire, .charged).poise;
     scene.ring.start(ground, .fire);
     scene.parts.burst(.flame, ground, 2, 24, 2.0, 2.4);
     scene.parts.burst(.ember, ground, 2, bomb_embers, 1.2, 1.2);
@@ -155,7 +156,7 @@ pub fn step(circle: *Circle, scene: FightScene) void {
         const flame = flames(circle, scene.player.feet_middle())[scene.tick / 4 % circle_flames];
         scene.parts.emit(.flame, flame, 6, .{ 0, 0, 0.3 });
     }
-    const spec = combat.spec(.fire, .heavy);
+    const spec = fight_classes.spec(.fire, .heavy);
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i) or scene.tick < circle.caught[i]) continue;
         if (!in_ring(mid, scene.mobs.feet(i))) continue;

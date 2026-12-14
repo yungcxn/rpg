@@ -5,6 +5,7 @@ const player_health = @import("../../player/health.zig");
 const fight_hp = @import("../../fight/hp.zig");
 const Player = @import("../../Player.zig");
 const combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const Game = @import("../../Game.zig");
 const start_vessel: f32 = player_health.start_vessel;
 const test_util = @import("../test_util.zig");
@@ -72,13 +73,13 @@ test "the light chain spends stamina per hit; the heavy key swings heavy" {
     game.step(.empty);
     try t.expectEqual(combat.Move.light2, game.player.move);
     try t.expect(game.sounds.contains(.swing));
-    const light2_cost = combat.spec(.hedgecutter, .light2).stamina;
+    const light2_cost = fight_classes.spec(.hedgecutter, .light2).stamina;
     const left: f32 = start_vessel - test_util.light1.stamina - light2_cost;
     try t.expectEqual(left, game.vitals.stamina);
     var heavy_game = Game.init_plain();
     heavy_game.step(test_util.press(.heavy));
     try t.expectEqual(combat.Move.heavy, heavy_game.player.move);
-    const heavy = combat.spec(.hedgecutter, .heavy).stamina;
+    const heavy = fight_classes.spec(.hedgecutter, .heavy).stamina;
     try t.expectEqual(@as(f32, start_vessel - heavy), heavy_game.vitals.stamina);
 }
 
@@ -92,7 +93,7 @@ test "a cast pays its mana as it goes off, not at the press" {
         try t.expectEqual(start_vessel, game.vitals.mana);
         game.step(.empty);
     }
-    try t.expect(game.vitals.mana < start_vessel - combat.spec(.thunder, .light1).mana + 1);
+    try t.expect(game.vitals.mana < start_vessel - fight_classes.spec(.thunder, .light1).mana + 1);
 }
 
 test "a refused cast flashes the mana bar, never the stamina bar or the tired sound" {
@@ -133,7 +134,10 @@ test "a blade hit gives no mana, hit stop holds the refill" {
         game.step(.empty);
         idle.step(.empty);
     }
-    try t.expectEqual(test_util.grazer.hp - combat.spec(.glowy, .light1).damage, game.mobs.hp[0]);
+    try t.expectEqual(
+        test_util.grazer.hp - fight_classes.spec(.glowy, .light1).damage,
+        game.mobs.hp[0],
+    );
     try t.expect(game.vitals.mana > 0 and game.vitals.mana < idle.vitals.mana);
 }
 
@@ -163,7 +167,7 @@ test "a blade level deals a tenth more and shows its next look, on its own class
     game.player.weapon = .glowy;
     game.step(test_util.press(.attack));
     for (0..30) |_| game.step(.empty);
-    const dealt = combat.leveled(combat.spec(.glowy, .light1).damage, 2);
+    const dealt = combat.leveled(fight_classes.spec(.glowy, .light1).damage, 2);
     try t.expectEqual(test_util.grazer.hp - dealt, game.mobs.hp[0]);
 }
 
