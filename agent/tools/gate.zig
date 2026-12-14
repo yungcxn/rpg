@@ -20,7 +20,7 @@ const usage =
     \\
 ;
 
-// every gate runs test-quick; --full (the commit hook, .githooks/pre-commit) runs test: the
+// every gate runs test-quick; --full (the session, whenever work finishes) runs test: the
 // walk shards (tests/walks.zig) and the exhaustive src tests too (the user 2026-12-07)
 const build = "zig build install test-quick";
 const full_build = "zig build install test";
@@ -28,7 +28,7 @@ const full_build = "zig build install test";
 const decls = "zig run agent/tools/decls.zig";
 const docs = [_][]const u8{
     "zig fmt --check src tools build.zig agent tests",
-    "zig run -O ReleaseFast agent/tools/textlint.zig -- src tools build.zig agent cdeps tests",
+    "zig run agent/tools/textlint.zig -- src tools build.zig agent cdeps tests",
     "zig run agent/tools/work.zig -- lint",
     "zig run agent/tools/layers.zig",
     "zig run agent/tools/style.zig",
@@ -277,13 +277,17 @@ fn standalone(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, path: []cons
     if (std.mem.startsWith(u8, path, "agent/tools/px")) return false;
     const src = root.readFileAlloc(io, path, gpa, .unlimited) catch return false;
     const import = "@import(\"";
-    var rest = src;
-    while (std.mem.indexOf(u8, rest, import)) |at| {
-        rest = rest[at + import.len ..];
-        const name = rest[0 .. std.mem.indexOfScalar(u8, rest, '"') orelse return false];
-        const file = std.mem.endsWith(u8, name, ".zig");
-        if (!file and !std.mem.eql(u8, name, "std") and !std.mem.eql(u8, name, "builtin"))
-            return false;
+    var lines = std.mem.splitScalar(u8, src, '\n');
+    while (lines.next()) |line| {
+        // an import named in a comment is no import (layers.zig's tests never ran, 2026-12-14)
+        var rest = line[0 .. std.mem.indexOf(u8, line, "//") orelse line.len];
+        while (std.mem.indexOf(u8, rest, import)) |at| {
+            rest = rest[at + import.len ..];
+            const name = rest[0 .. std.mem.indexOfScalar(u8, rest, '"') orelse return false];
+            const file = std.mem.endsWith(u8, name, ".zig");
+            if (!file and !std.mem.eql(u8, name, "std") and !std.mem.eql(u8, name, "builtin"))
+                return false;
+        }
     }
     return true;
 }
@@ -428,6 +432,7 @@ test "a tool tests alone unless a build step makes it" {
     const root = std.Io.Dir.cwd();
     try std.testing.expect(standalone(io, arena, root, "agent/tools/gate.zig"));
     try std.testing.expect(standalone(io, arena, root, "agent/tools/sound/refsound.zig"));
+    try std.testing.expect(standalone(io, arena, root, "agent/tools/layers.zig"));
     try std.testing.expect(!standalone(io, arena, root, "agent/tools/sound/loud.zig"));
     try std.testing.expect(!standalone(io, arena, root, "agent/tools/px/flora.zig"));
     const lint = (try tool_test_root(io, arena, root, "agent/tools/work/lint.zig")).?;

@@ -1,11 +1,30 @@
 #!/bin/sh
 # the full gate runs in the session whenever work finishes (the user 2026-12-12), not here; the
-# hook only refuses a staged file of 50 MB or more (the remote refuses 100 MB; librpg.so slipped
-# in once). on: git config core.hooksPath .githooks
+# hook refuses a staged file of 50 MB or more (the remote refuses 100 MB; librpg.so slipped in
+# once) and code that breaks the fast lints, for human code too (kb/design/dev.txt structure)
+# on: git config core.hooksPath .githooks
 cd "$(git rev-parse --show-toplevel)" || exit 1
 big=$(git diff --cached --name-only --diff-filter=AM -z | xargs -0 -r du -m -- 2>/dev/null |
     awk '$1 >= 50 { print $1 " MB " $2 }')
 if [ -n "$big" ]; then
     printf 'pre-commit: too big to commit (ignore it, or keep it out of git):\n%s\n' "$big"
+    exit 1
+fi
+
+# the lints read the work tree; each hit is file:line: what is wrong (the rule's doc)
+hits=""
+lint() {
+    if ! out=$("$@" 2>&1); then
+        hits="$hits$out
+"
+    fi
+}
+zig_files=$(git diff --cached --name-only --diff-filter=AM -- '*.zig')
+[ -z "$zig_files" ] || lint zig fmt --check $zig_files
+lint zig run agent/tools/textlint.zig -- src tools build.zig agent cdeps tests
+lint zig run agent/tools/layers.zig
+lint zig run agent/tools/style.zig
+if [ -n "$hits" ]; then
+    printf 'you code wrong (fix it, or ask why the rule is there):\n%s' "$hits"
     exit 1
 fi

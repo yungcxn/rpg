@@ -71,12 +71,17 @@
         {
           "id": "refactor-rules",
           "title": "rules in dev.txt and rules.txt: parameters, Game one way, folder cycles, import names",
-          "state": "ready"
+          "state": "done"
         },
         {
           "id": "refactor-lints",
           "title": "layers.zig lints: no *Game below Game, folder cycles + allow-list ratchet, import names",
-          "state": "ready"
+          "state": "done",
+          "notes": [
+            "decided: ratchet all new lints; cycles per folder level, files and subfolders nodes",
+            "baseline 2026-12-14: 127 cycle edges (464 imports), 80 Game imports, 1097 names, 22 test",
+            "also: textlint skips agent/plans (5 lines over 100), plans/ joins doc_dirs"
+          ]
         },
         {
           "id": "game-one-way",
@@ -92,6 +97,15 @@
           "id": "folder-cycles",
           "title": "3c folder cycles broken; justified same-rank edges allow-listed after the user's OK",
           "state": "ready"
+        },
+        {
+          "id": "engine-direct",
+          "title": "game imports engine files directly (engine_sheet_cell): research the build way, ask",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-14: no exposure through engine/root.zig; zig rejects imports past a root",
+            "a file in two modules is an error; options with costs, then ask (kb/design/dev.txt)"
+          ]
         },
         {
           "id": "import-names",

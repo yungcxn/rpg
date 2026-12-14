@@ -118,8 +118,10 @@ gates (all green before done): zig run agent/tools/gate.zig
   the headless golden run and its replay when src, assets or tests changed.
 - every test in the full gate, gate --gpu --full (zig build test: test-quick plus tests/walks.zig in
   three shards and the exhaustive walks optimized), run by the session whenever work finishes (the
-  user 2026-12-12, rules.txt every task 7). .githooks/pre-commit only refuses a staged file of 50 MB
-  or more; on with git config core.hooksPath .githooks. .githooks/post-commit clears .zig-cache and
+  user 2026-12-12, rules.txt every task 7). .githooks/pre-commit refuses a staged file of 50 MB
+  or more and any hit of the fast lints (zig fmt on the staged .zig files, textlint, layers,
+  style; about 2 s) with "you code wrong" and the hits; on with git config core.hooksPath
+  .githooks. .githooks/post-commit clears .zig-cache and
   .zig-cache-decls once .zig-cache passes 10 GB (the stamps stay; the next build is cold). A test
   walking every state calls src/engine/dev/exhaustive.zig optimized_only() and its name starts
   "exhaustive: " (kb/perf.txt gate 2026-12-07: one such test in debug was 665 s of a 13 min gate).
@@ -177,11 +179,13 @@ sound/ (refsound zig run, loud zig build loud).
 - sound/refsound: search <words> | fetch: real cc0 recordings to study (freesound api, the
   user's token in ~/.config/rpg/freesound.token, never printed); manifest
   agent/reference/sounds.txt (committed), files agent/reference/sounds/ (ignored).
-- textlint: lines over 100 cols, markdown in agent docs, merge markers, the //! line of every
-  .zig file; exit 1 on hits.
-- layers: src/game imports run one way by folder rank (kb/design/dev.txt game folders), and no
-  file in src keeps an unused top level import or alias (a name in a string or comment is no
-  use); a gate step, exit 1 on either.
+- textlint: lines over 100 cols, markdown in agent docs (top, kb, playbooks, plans), merge
+  markers, the //! line of every .zig file; exit 1 on hits.
+- layers [--lower]: src/game imports run one way by folder rank, no file in src keeps an unused
+  top level import or alias, file case; ratcheted (kb/design/dev.txt structure, counts per file
+  or folder edge in agent/tools/layers/allow.txt, only down; --lower writes them down to the hits
+  left): import names by path, no Game import or *Game below Game, no shipped import of a test
+  file, no import cycle through a folder in src/game and src/engine. A gate step, exit 1 on any.
 - style: a self parameter of a type not its container's, an if-else value of 3+ branches
   (kb/design/dev.txt readability); a gate step, exit 1 on either.
 - ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless]

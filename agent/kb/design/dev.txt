@@ -28,6 +28,27 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   cards/Binder.zig the binder), skilltree (Skilltree.zig, skilltree/ nodes spots words; the word
   tree alone is ambiguous: skilltree everywhere). The inventory is the player's
   (player/Inventory.zig).
+- structure (the user 2026-12-14, advanced-refactor brief; plan agent/plans/advanced-refactor.txt):
+  parameters: a function takes the state it needs, never a parent container much bigger and of
+  much wider responsibility than it uses, nor one whose import breaks the import rules (a
+  system takes &game.player, &game.mobs, not game; replaces "a free function over Game names it
+  game"). Game one way: only Game.zig imports systems/, never back; the types, constants and
+  methods systems read from Game move to their owners, what they write back is an explicit
+  output. No import cycle across folder levels, at any level (q and a 2026-12-14: "the import
+  rule is global, we only start with Game"): in each folder of src/game and src/engine its
+  files and subfolders are the nodes, and a cycle through a subfolder fails (Game.zig and
+  systems/, Mobs.zig and mobs/, ui/ and player/); a cycle of files in one folder is no
+  violation. Where a cycle makes sense its edges go on the allow-list with the user's OK.
+  Test files (test_*.zig) and test blocks are exempt: nothing tested imports a test, so their
+  imports are no dependency; a shipped file importing a test file outside a test block fails.
+  The new lints ratchet (q and a 2026-12-14): one checked-in allow-list holds the counts per
+  file and per edge, counts only go down, the sweeps (plan 3a-3d) drive them to zero.
+  Engine (the user 2026-12-14): no exposure through engine/root.zig either; the game imports
+  the engine file it uses, named by the path rule (engine_sheet_cell); zig rejects an import
+  outside a module root, so the build's way is researched and asked first (engine-direct).
+  The rules hold for human code too: every lint prints file:line: message, and a pre-commit
+  hook runs the fast lints and refuses with "you code wrong" plus the rule broken (the full
+  gate stays the session's, rules.txt every task 7).
 - names (the user 2026-12-11, q and a, job complexity): one name per thing over src, tests,
   assets, tools. Weapons: one stem each, the item name (hedgecutter bridgebreaker glowy reach
   shears boulderhead wellchain moon fallow dreck), no class beside it (weapons share none).
@@ -222,8 +243,6 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
 - the agent's own sprites read as amateur: art quality is the release bar (2026-11-30);
   art and animation are the core of the game, with a framework for generation, detail
   work, verification and grading before anything ships (2026-11-29).
-- gates (2026-12-06): jobs never run the full gate, a lane the quick gate, main the full
-  gate once per merge batch (README).
 - references: agent/reference is rebuilt by hand by the user, who writes its catalog; after
   "art reference folder done" it is rescanned and visual work starts by asking which
   references to draw from (2026-12-06). A second source is yes: the user fetches sheets by
@@ -250,11 +269,13 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   no hub or vocabulary surface (Game's system files, combat's weapon files, Mobs' words, overworld,
   engine frame over the shader layout: callers import the defining file; another module
   reaches it through its root). A role named constant (max_objects = objects.max) is no alias.
-  A generic file name imported from outside its folder carries the folder (the user
-  2026-12-12: "you import as mob_types ALWAYS then if your outside of mobs"): mob_types,
-  mob_kinds, particle_kinds; inside the folder plain types, kinds. Every import is named after
-  its file (cx-import-names, 2026-12-12), the folder prefix only for a generic name outside its
-  folder or on a clash (control_input, WorldClouds). File case follows zig (q and a
+  Every import is named after its path (the user 2026-12-14, advanced-refactor; the prefix is
+  no longer optional, it replaces 2026-12-12's "only for a generic name or a clash"): the stem
+  plus every folder below the folder the importer and the file share, in path order.
+  view/mobs.zig imports art/mobs/crab.zig as art_mobs_crab (shared src/game), a file in
+  entities/ imports entities/mobs/types.zig as mobs_types, a file in the same folder plain
+  types; a TitleCase file joins TitleCase (entities/mobs/Roll.zig from entities/ is MobsRoll).
+  Modules keep their name (engine, sim, art, image). File case follows zig (q and a
   2026-12-12): a file with top level fields is TitleCase, a namespace of functions lowercase
   (weapons/fallow.zig); a function returning a type stays TitleCase (Pool, Sounds). layers checks.
   Names (the user 2026-12-11): an enum naming each single thing of a set is <set>.Id (recipes.Id:
@@ -282,7 +303,7 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   an if-else expression of 3+ branches becomes a switch or named locals, a condition of 3+
   and/or terms a named const; casts split only where a line grows extremely tangled (Heard
   scatter's three nested casts); full local names (single letters only in short loops and
-  math); self only for a method's own type (a free function over Game names it game); imports
+  math); self only for a method's own type (parameters: structure below); imports
   need not sit at the top, an import used once may be written inline at its one use site.
   The 3+ branch value form (2026-12-14, style-pass): a switch when one value is matched
   (ranges for unsigned thresholds), else a labeled block of plain ifs, one branch a line

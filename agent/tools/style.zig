@@ -67,8 +67,7 @@ fn container_names(gpa: std.mem.Allocator, tree: *const Ast) ![]?[]const u8 {
     return names;
 }
 
-// kb/design/dev.txt readability: a parameter named self has its container's type (a free
-// function over Game names it game)
+// kb/design/dev.txt readability: a parameter named self has its container's type
 fn self_types(
     out: *std.Io.Writer,
     path: []const u8,

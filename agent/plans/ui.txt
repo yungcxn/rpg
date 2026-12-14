@@ -55,8 +55,9 @@ the right hand's use (decided 2026-12-04, not built)
 finds (placed as regions land; the tree costs 102, the world holds 105 enhancers, a test checks)
 - heart pieces: 4 make a heart, 3 hearts to 8 (20 pieces): secrets 12, chores 4, big creatures 4.
   Vessel pieces: 4 make a vessel of +10 stamina and mana, 25 to 145 (48 pieces), both bars 3 px
-  longer a vessel; at places hard to reach on foot (ledge routes, timed crossings). Pieces combine by themselves (no
-  statue, no trade): a toast with the heart in quarters, the 4th pops a new heart into the row.
+  longer a vessel; at places hard to reach on foot (ledge routes, timed crossings). Pieces combine
+  by themselves (no statue, no trade): a toast with the heart in quarters, the 4th pops a new heart
+  into the row.
 - enhancers (a palm sized old world cell, a capsule with a pulsing pink core, a low hum; a tool,
   nothing revered; a toast with the count, a sand dot on the tree tab while one is unspent):
   32 secrets, 14 the first fall of each mob kind (each new kind teaches and pays once), 28 chests

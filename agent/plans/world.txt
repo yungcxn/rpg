@@ -97,9 +97,11 @@ bosses ignore); combo partners of Ram Boots, Pop Caps and fire.
   L3 iron filings line up on live current. Flour plus fire is a dust blast. Rooms must hint where.
 - Reel Recorder: records one world sound and plays it back where set down; mobs react as if real
   (the collie's whistle drives its own herd). L2 a delay, two slots; L3 reverse play does the
-  reverse (an alarm backwards calms a mob to sleep). World sounds only; a visible ring for sound off.
-- Wreck Fob: wakes wrecked cars in range: L1 blink and unlock (caches); L2 alarm (draws mobs 6 s) and
-  lights (a cone that stuns lamp eyed mobs); L3 the starter creeps the car 4 tiles (never riding).
+  reverse (an alarm backwards calms a mob to sleep). World sounds only; a visible ring for sound
+  off.
+- Wreck Fob: wakes wrecked cars in range: L1 blink and unlock (caches); L2 alarm (draws mobs 6 s)
+  and lights (a cone that stuns lamp eyed mobs); L3 the starter creeps the car 4 tiles (never
+  riding).
 - Scarecrow: a straw stand-in in the human's old coat that mobs take for the human (plates, sight
   lines, aggro, across the forms: set up as the human, morph, it keeps working). L2 holds the
   lantern or a Scare 'em; L3 a wind-up key walks your last 5 s path. A farm tool nobody honors; mobs
@@ -108,10 +110,10 @@ bosses ignore); combo partners of Ram Boots, Pop Caps and fire.
   laid on the land shows the drain); pictures only, a knowledge gate. Needs overlay ui.
 - Sighting Rods: two striped rods; the line through them runs to the view's edge; where survey lines
   cross lies a hatch. Shines only with the map screen (later).
-- combos: Sign Wrench + Splice Leads + Scarecrow (a STOP parks the patrol, a lead clips its eye to the
-  vault door, the scarecrow feeds its gaze); kite + flour + leads (flour shows a dead socket's wire,
-  the kite catches a strike, a lead carries it); stamp + recorder + fence (a reversed alarm posted
-  into a fenced pen of mobs).
+- combos: Sign Wrench + Splice Leads + Scarecrow (a STOP parks the patrol, a lead clips its eye to
+  the vault door, the scarecrow feeds its gaze); kite + flour + leads (flour shows a dead socket's
+  wire, the kite catches a strike, a lead carries it); stamp + recorder + fence (a reversed alarm
+  posted into a fenced pen of mobs).
 - recommended six, in find order: Flour Puff, Fence Reel, Sign Wrench, Storm Kite, Scarecrow,
   Splice Leads (six verbs: seeing, territory, rules, wind, identity, cause and effect); then Reel
   Recorder and Post Stamp; then Wreck Fob, Rubbing Sheets, Sighting Rods.

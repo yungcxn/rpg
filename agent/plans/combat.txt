@@ -46,9 +46,10 @@ Glowy's boomerang throw (decided 2026-12-13, kb/design/weapons.txt; job saber-re
 - catch cut: a light pressed in a short window before it reaches the hand catches it into an
   instant slash (bonus damage) and refunds the throw's stamina; a plain catch costs a short
   heavy recovery.
-- gone (saber-build): mob_bonus 10, parry_refund, parry_reach (the parry lunge), Fire swift.
-  Code renamed wren to glowy (assets/blades/glowy, tools/art/blade/glowy.zig, sounds,
-  nodes, text: shown name Glowy; Errand was the concept's name, dropped 2026-12-13). Levels (the user 2026-12-13): 2 the stick steers it in
-  flight, out and home; 3 each mob it strikes takes a burn stack. balance.zig: off_band ratchet.
+- gone (saber-build): mob_bonus 10, parry_refund, parry_reach (the parry lunge), Fire swift. Code
+  renamed wren to glowy (assets/blades/glowy, tools/art/blade/glowy.zig, sounds, nodes, text: shown
+  name Glowy; Errand was the concept's name, dropped 2026-12-13). Levels (the user 2026-12-13): 2
+  the stick steers it in flight, out and home; 3 each mob it strikes takes a burn stack.
+  balance.zig: off_band ratchet.
 - fire in its sounds (saber-fire-sound, the user 2026-12-13): the slashes and the throw burn from
   level 2, more advanced and exaggerated at level 3; level 1 stays the plain hum.

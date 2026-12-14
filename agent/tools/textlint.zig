@@ -9,7 +9,7 @@ const skip_dirs = [_][]const u8{ ".git", ".zig-cache", "zig-out", "drafts", "scr
 const exts = [_][]const u8{ ".zig", ".zon", ".h", ".txt" };
 // agent docs are plain text: none of these (markdown costs tokens and invites formatting)
 const markdown = [_][]const u8{ "`", "**", "```" };
-const doc_dirs = [_][]const u8{ "kb/", "playbooks/" };
+const doc_dirs = [_][]const u8{ "kb/", "playbooks/", "plans/" };
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
@@ -161,7 +161,7 @@ fn is_conflict(line: []const u8) bool {
         std.mem.startsWith(u8, line, ">>>>>>> ") or std.mem.startsWith(u8, line, "||||||| ");
 }
 
-/// a path below agent/: the txt files at the top (rules, README, taste), kb and playbooks
+/// a path below agent/: the txt files at the top (rules, README, taste), kb, playbooks, plans
 fn is_doc(sub: []const u8) bool {
     if (std.mem.indexOfScalar(u8, sub, '/') == null) return true;
     for (doc_dirs) |dir| if (std.mem.startsWith(u8, sub, dir)) return true;
@@ -181,6 +181,7 @@ fn has_ext(name: []const u8) bool {
 test "agent docs: markdown is reported, art specs and scenarios are not docs" {
     try std.testing.expect(is_doc("rules.txt"));
     try std.testing.expect(is_doc("kb/perf.txt"));
+    try std.testing.expect(is_doc("plans/world.txt"));
     try std.testing.expect(!is_doc("art/player/sheet.txt"));
     try std.testing.expectEqualStrings("heading", markdown_in("## x").?);
     try std.testing.expectEqualStrings("`", markdown_in("run `zig`").?);
