@@ -44,8 +44,10 @@ pub const MarkLine = struct {
 pub const Part = struct { name: []const u8, weld: u64 = 0 };
 pub const Shots = std.StringArrayHashMapUnmanaged(Shot);
 
-fn floats(it: *std.mem.TokenIterator(u8, .scalar), out: []f32) !void {
-    for (out) |*value| value.* = try std.fmt.parseFloat(f32, it.next() orelse return error.Short);
+fn floats(words: *std.mem.TokenIterator(u8, .scalar), out: []f32) !void {
+    for (out) |*value| {
+        value.* = try std.fmt.parseFloat(f32, words.next() orelse return error.Short);
+    }
 }
 
 // one shot's frames as the parse collects them
@@ -78,20 +80,20 @@ pub fn parse_all(gpa: std.mem.Allocator, text: []const u8) !Shots {
     var welds: std.ArrayList([]const u8) = .empty;
     var lines = std.mem.tokenizeScalar(u8, text, '\n');
     while (lines.next()) |line| {
-        var it = std.mem.tokenizeScalar(u8, line, ' ');
-        const kind = it.next() orelse continue;
+        var words = std.mem.tokenizeScalar(u8, line, ' ');
+        const kind = words.next() orelse continue;
         if (std.mem.eql(u8, kind, "cell")) {
-            w = try std.fmt.parseInt(usize, it.next() orelse "", 10);
-            h = try std.fmt.parseInt(usize, it.next() orelse "", 10);
+            w = try std.fmt.parseInt(usize, words.next() orelse "", 10);
+            h = try std.fmt.parseInt(usize, words.next() orelse "", 10);
         } else if (std.mem.eql(u8, kind, "ground")) {
             var point: [3]f32 = undefined;
-            try floats(&it, &point);
+            try floats(&words, &point);
             ground = point;
         } else if (std.mem.eql(u8, kind, "part")) {
-            const index = try std.fmt.parseInt(u16, it.next() orelse "", 10);
+            const index = try std.fmt.parseInt(u16, words.next() orelse "", 10);
             if (index != parts.items.len) return error.PartOrder;
-            var part: Part = .{ .name = it.next() orelse return error.Short };
-            var groups = std.mem.tokenizeScalar(u8, it.next() orelse "", ',');
+            var part: Part = .{ .name = words.next() orelse return error.Short };
+            var groups = std.mem.tokenizeScalar(u8, words.next() orelse "", ',');
             while (groups.next()) |group| {
                 const known = for (welds.items, 0..) |name, n| {
                     if (std.mem.eql(u8, name, group)) break n;
@@ -105,24 +107,24 @@ pub fn parse_all(gpa: std.mem.Allocator, text: []const u8) !Shots {
             try parts.append(gpa, part);
         } else if (std.mem.eql(u8, kind, "frame")) {
             if (current) |frames| try frames.end(gpa, &cur_tris, &cur_marks);
-            const entry = try by_name.getOrPutValue(gpa, it.next() orelse "", .{});
+            const entry = try by_name.getOrPutValue(gpa, words.next() orelse "", .{});
             current = entry.value_ptr;
         } else if (current == null) {
             continue;
         } else if (std.mem.eql(u8, kind, "mark")) {
             var pose: [3]f32 = undefined;
-            const key = it.next() orelse return error.Short;
-            try floats(&it, &pose);
+            const key = words.next() orelse return error.Short;
+            try floats(&words, &pose);
             try cur_marks.append(gpa, .{ .key = key, .x = pose[0], .y = pose[1], .ang = pose[2] });
         } else if (std.mem.eql(u8, kind, "tri")) {
-            const part = try std.fmt.parseInt(u16, it.next() orelse "", 10);
+            const part = try std.fmt.parseInt(u16, words.next() orelse "", 10);
             const mat = materials.material_index(
-                it.next() orelse "",
+                words.next() orelse "",
             ) orelse return error.NoMaterial;
             var tri: Tri = .{ .part = part, .mat = mat, .v = undefined };
             for (&tri.v) |*vertex| {
                 var f: [6]f32 = undefined;
-                try floats(&it, &f);
+                try floats(&words, &f);
                 vertex.* = .{ .x = f[0], .y = f[1], .d = f[2], .n = .{ f[3], f[4], f[5] } };
             }
             try cur_tris.append(gpa, tri);

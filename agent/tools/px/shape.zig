@@ -143,19 +143,19 @@ fn parse_spec(
     while (lines.next()) |raw| {
         const line = std.mem.trim(u8, raw, " \t\r");
         if (line.len == 0 or line[0] == '#') continue;
-        var it = std.mem.tokenizeScalar(u8, line, ' ');
-        const first = it.next().?;
+        var words = std.mem.tokenizeScalar(u8, line, ' ');
+        const first = words.next().?;
         if (std.mem.eql(u8, first, "size")) {
-            size[0] = try std.fmt.parseInt(usize, it.next() orelse return error.BadSpec, 10);
-            size[1] = try std.fmt.parseInt(usize, it.next() orelse return error.BadSpec, 10);
+            size[0] = try std.fmt.parseInt(usize, words.next() orelse return error.BadSpec, 10);
+            size[1] = try std.fmt.parseInt(usize, words.next() orelse return error.BadSpec, 10);
             continue;
         }
         if (n_parts.* == parts.len) return error.TooManyParts;
         var part: Part = .{
             .material = materials.material_index(first) orelse return error.BadMaterial,
-            .pattern = std.meta.stringToEnum(Pattern, it.next() orelse "") orelse
+            .pattern = std.meta.stringToEnum(Pattern, words.next() orelse "") orelse
                 return error.BadPattern,
-            .facing = std.meta.stringToEnum(Facing, it.next() orelse "") orelse
+            .facing = std.meta.stringToEnum(Facing, words.next() orelse "") orelse
                 return error.BadFacing,
             .x0 = 0,
             .y0 = 0,
@@ -163,10 +163,10 @@ fn parse_spec(
             .y1 = 0,
             .shape = .rect,
         };
-        const kind = it.next() orelse return error.BadSpec;
+        const kind = words.next() orelse return error.BadSpec;
         var nums: [32]f32 = undefined;
         var n: usize = 0;
-        while (it.next()) |tok| {
+        while (words.next()) |tok| {
             var pair = std.mem.splitScalar(u8, tok, ',');
             while (pair.next()) |v| {
                 if (n == nums.len) return error.BadSpec;

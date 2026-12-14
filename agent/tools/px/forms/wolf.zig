@@ -57,10 +57,10 @@ fn shoulder_of(rig: Rig, frame: usize) Rig.Mark {
     return m;
 }
 
-pub fn level(env: Env, lv: usize) ![]Canvas {
-    const look = looks[lv - 1];
-    const idle = try env.rig(try std.fmt.allocPrint(env.arena, "wolf_{d}_idle", .{lv}), spec);
-    const claws = try env.rig(try std.fmt.allocPrint(env.arena, "wolf_{d}_claws", .{lv}), spec);
+pub fn level_frames(env: Env, level: usize) ![]Canvas {
+    const look = looks[level - 1];
+    const idle = try env.rig(try std.fmt.allocPrint(env.arena, "wolf_{d}_idle", .{level}), spec);
+    const claws = try env.rig(try std.fmt.allocPrint(env.arena, "wolf_{d}_claws", .{level}), spec);
     const out = try env.arena.alloc(Canvas, frames);
     for (out, beats, 0..) |*c, beat, i| {
         c.* = try env.canvas(15);
@@ -103,13 +103,13 @@ fn wisps(c: Canvas, at: Rig.Mark, i: usize, colors: []const palette.Color) void 
     }
 }
 
-fn strip(comptime lv: usize) Strip {
+fn strip(comptime level: usize) Strip {
     const make = struct {
         fn make(env: Env) anyerror![]Canvas {
-            return level(env, lv);
+            return level_frames(env, level);
         }
     }.make;
-    const name = std.fmt.comptimePrint("wolf_{d}", .{lv});
+    const name = std.fmt.comptimePrint("wolf_{d}", .{level});
     return .{ .name = name, .frames = frames, .make = make, .w = width, .h = height };
 }
 

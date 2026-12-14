@@ -92,8 +92,8 @@ fn send_file(
     const no_store: std.http.Header = .{ .name = "cache-control", .value = "no-store" };
     var range_header: ?[]const u8 = null;
     var headers = req.iterateHeaders();
-    while (headers.next()) |h| {
-        if (std.ascii.eqlIgnoreCase(h.name, "range")) range_header = h.value;
+    while (headers.next()) |header| {
+        if (std.ascii.eqlIgnoreCase(header.name, "range")) range_header = header.value;
     }
     const range = if (range_header) |value| parse_range(value, total) else .whole;
     switch (range) {
@@ -114,11 +114,11 @@ fn send_file(
                 .extra_headers = &.{ content_type, no_store },
             });
         },
-        .part => |p| {
-            const data = try arena.alloc(u8, @intCast(p.end - p.start));
-            const got = try file.readPositionalAll(io, data, p.start);
+        .part => |part| {
+            const data = try arena.alloc(u8, @intCast(part.end - part.start));
+            const got = try file.readPositionalAll(io, data, part.start);
             const content_range = try std.fmt.allocPrint(arena, "bytes {d}-{d}/{d}", .{
-                p.start, p.start + got - 1, total,
+                part.start, part.start + got - 1, total,
             });
             return req.respond(data[0..got], .{
                 .status = .partial_content,
@@ -180,9 +180,9 @@ fn list(
         return refuse(req, .not_found, "not found");
     defer sub.close(io);
     var names: std.ArrayList(u8) = .empty;
-    var it = sub.iterate();
-    while (try it.next(io)) |e| if (e.kind == .directory) {
-        try names.appendSlice(arena, e.name);
+    var entries = sub.iterate();
+    while (try entries.next(io)) |entry| if (entry.kind == .directory) {
+        try names.appendSlice(arena, entry.name);
         try names.append(arena, '\n');
     };
     try req.respond(names.items, .{ .keep_alive = false, .extra_headers = &.{
@@ -211,8 +211,8 @@ fn answer_dir_of(target: []const u8) ?[]const u8 {
 fn append_answer(io: std.Io, dir: std.Io.Dir, body: []const u8) !void {
     var line: [max_body + 2]u8 = undefined;
     var n: usize = 0;
-    for (body) |c| {
-        line[n] = if (c == '\n' or c == '\r') ' ' else c;
+    for (body) |char| {
+        line[n] = if (char == '\n' or char == '\r') ' ' else char;
         n += 1;
     }
     line[n] = '\n';
@@ -250,11 +250,11 @@ test "only files inside the page dir" {
 
 test "ranges: from, bounded, suffix, past the end, junk" {
     const t = std.testing;
-    const p = parse_range("bytes=10-", 100).part;
-    try t.expectEqual(@as(u64, 10), p.start);
-    try t.expectEqual(@as(u64, 100), p.end);
-    const b = parse_range("bytes=0-9", 100).part;
-    try t.expectEqual(@as(u64, 10), b.end);
+    const from_start = parse_range("bytes=10-", 100).part;
+    try t.expectEqual(@as(u64, 10), from_start.start);
+    try t.expectEqual(@as(u64, 100), from_start.end);
+    const bounded = parse_range("bytes=0-9", 100).part;
+    try t.expectEqual(@as(u64, 10), bounded.end);
     const tail = parse_range("bytes=-30", 100).part;
     try t.expectEqual(@as(u64, 70), tail.start);
     const big = parse_range("bytes=-500", 100).part;

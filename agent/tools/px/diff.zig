@@ -17,8 +17,8 @@ pub fn changes(
 ) ![]Change {
     if (base.cw != cand.cw or base.ch != cand.ch) return error.Cell;
     const out = try gpa.alloc(Change, @min(base.frames(), cand.frames()));
-    for (out, 0..) |*c, i| {
-        c.* = .{};
+    for (out, 0..) |*change, i| {
+        change.* = .{};
         var x0: u32 = base.cw;
         var y0: u32 = base.ch;
         var x1: u32 = 0;
@@ -28,17 +28,21 @@ pub fn changes(
             const x: u32 = @intCast(xi);
             const y: u32 = @intCast(yi);
             if (std.mem.eql(u8, &base.px(k, x, y), &cand.px(k, x, y))) continue;
-            c.changed += 1;
+            change.changed += 1;
             var inside = false;
-            for (allow) |r| inside = inside or
-                (x >= r.x and x < r.x + r.w and y >= r.y and y < r.y + r.h);
-            if (!inside) c.outside += 1;
+            for (allow) |allowed| {
+                const in_columns = x >= allowed.x and x < allowed.x + allowed.w;
+                inside = inside or (in_columns and y >= allowed.y and y < allowed.y + allowed.h);
+            }
+            if (!inside) change.outside += 1;
             x0 = @min(x0, x);
             y0 = @min(y0, y);
             x1 = @max(x1, x);
             y1 = @max(y1, y);
         };
-        if (c.changed > 0) c.box = .{ .x = x0, .y = y0, .w = x1 - x0 + 1, .h = y1 - y0 + 1 };
+        if (change.changed > 0) {
+            change.box = .{ .x = x0, .y = y0, .w = x1 - x0 + 1, .h = y1 - y0 + 1 };
+        }
     }
     return out;
 }
@@ -57,18 +61,18 @@ fn run_diff(
         const v = try args.comma_rect(u32, r);
         try allow.append(gpa, .{ .x = v[0], .y = v[1], .w = v[2], .h = v[3] });
     }
-    const cs = try changes(gpa, base, cand, allow.items);
+    const found = try changes(gpa, base, cand, allow.items);
     var total: u32 = 0;
     var outside: u32 = 0;
-    for (cs, 0..) |c, k| {
-        total += c.changed;
-        outside += c.outside;
-        if (c.box) |b| try out.print(
+    for (found, 0..) |change, k| {
+        total += change.changed;
+        outside += change.outside;
+        if (change.box) |box| try out.print(
             "frame {d}: {d} px changed, {d} outside, box {d},{d} {d}x{d}\n",
-            .{ k, c.changed, c.outside, b.x, b.y, b.w, b.h },
+            .{ k, change.changed, change.outside, box.x, box.y, box.w, box.h },
         ) else try out.print("frame {d}: same\n", .{k});
     }
-    const area = base.cw * base.ch * @as(u32, @intCast(cs.len));
+    const area = base.cw * base.ch * @as(u32, @intCast(found.len));
     try out.print("changed {d} px ({d}% of the cells), outside the named parts {d}\n", .{
         total, total * 100 / @max(area, 1), outside,
     });

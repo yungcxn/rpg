@@ -21,7 +21,7 @@ fn on(x: f64, y: f64, rx: f64, ry: f64, tilt: f64, a: f64) [2]f64 {
 const Ring = struct { rx: f64, ry: f64, tilt: f64, dash: usize = 0, turn: f64 = 0 };
 
 fn ring_half(
-    cv: Canvas,
+    canvas: Canvas,
     x: f64,
     y: f64,
     ring: Ring,
@@ -37,20 +37,20 @@ fn ring_half(
         if (ring.dash > 0 and ((s + shift) / ring.dash) % 2 == 1) continue;
         const outer = on(x, y, ring.rx, ring.ry, ring.tilt, a);
         const inner = on(x, y, ring.rx - 1, ring.ry - 1, ring.tilt, a);
-        cv.put(inner[0], inner[1], rim);
-        cv.put(outer[0], outer[1], edge);
+        canvas.put(inner[0], inner[1], rim);
+        canvas.put(outer[0], outer[1], edge);
     }
 }
 
-fn moon(cv: Canvas, x: f64, y: f64, depth: f64, s: f64) void {
+fn moon(canvas: Canvas, x: f64, y: f64, depth: f64, s: f64) void {
     if (depth >= 0) {
-        cv.disc(x, y, 3.7 * s, .wine, 1.0);
-        cv.disc(x, y, 2.9 * s, .red, 1.0);
-        cv.disc(x - 0.5, y - 0.5, 1.6 * s, .pink, 1.0);
-        cv.put(x - 0.5, y - 0.5, .snow);
+        canvas.disc(x, y, 3.7 * s, .wine, 1.0);
+        canvas.disc(x, y, 2.9 * s, .red, 1.0);
+        canvas.disc(x - 0.5, y - 0.5, 1.6 * s, .pink, 1.0);
+        canvas.put(x - 0.5, y - 0.5, .snow);
     } else {
-        cv.disc(x, y, 3 * s, .wine, 1.0);
-        cv.disc(x, y, 1.8 * s, .purple, 1.0);
+        canvas.disc(x, y, 3 * s, .wine, 1.0);
+        canvas.disc(x, y, 1.8 * s, .purple, 1.0);
     }
 }
 
@@ -66,7 +66,7 @@ fn moons_at(k: usize, s: f64) [3][3]f64 {
     return out;
 }
 
-fn moon_track(cv: Canvas, x: f64, y: f64, k: usize, m: usize, s: f64) void {
+fn moon_track(canvas: Canvas, x: f64, y: f64, k: usize, m: usize, s: f64) void {
     const ring = m % 2;
     const dir: f64 = if (ring == 0) 1 else -1.15;
     for (1..4) |b| {
@@ -75,11 +75,11 @@ fn moon_track(cv: Canvas, x: f64, y: f64, k: usize, m: usize, s: f64) void {
             fx.float(k) * moon_speed * dir + fx.float(m) * 2.1,
         ) >= 0)) continue;
         const p = on(x, y, ring_rx * s, ring_ry * s, tilts[ring], a);
-        cv.put(p[0], p[1], if (b == 1) .red else .wine);
+        canvas.put(p[0], p[1], if (b == 1) .red else .wine);
     }
 }
 
-fn tail(cv: Canvas, x: f64, y: f64, r: f64, k: usize, v: f64, s: f64) void {
+fn tail(canvas: Canvas, x: f64, y: f64, r: f64, k: usize, v: f64, s: f64) void {
     const kf = fx.float(k);
     var i: usize = 0;
     while (i < 8) : (i += 1) {
@@ -91,51 +91,51 @@ fn tail(cv: Canvas, x: f64, y: f64, r: f64, k: usize, v: f64, s: f64) void {
             2...5 => .purple,
             else => .wine,
         };
-        fx.ragged(cv, x - d, y + wave, rr, 1.3, outer, k * 7 + i, 1.0);
+        fx.ragged(canvas, x - d, y + wave, rr, 1.3, outer, k * 7 + i, 1.0);
         if (i < 5) {
             const g: palette.Color = switch (i) {
                 0, 1 => .pink,
                 2, 3 => .red,
                 else => .purple,
             };
-            fx.ragged(cv, x - d + 1, y + wave, rr * 0.5, 0.8, g, k * 3 + i, 1.0);
+            fx.ragged(canvas, x - d + 1, y + wave, rr * 0.5, 0.8, g, k * 3 + i, 1.0);
         }
     }
     for (0..6) |e| {
         const age = fx.float((k + e * 3) % 6);
         const dx = x - r - 4 - fx.float(e) * 3 - age * 1.5;
         const dy = y + (fx.noise(e, 3) - 0.5) * r + age * age * 0.35;
-        cv.put(dx, dy, if (e % 2 == 0) .pink else .red);
-        cv.put(dx + 1, dy, .red);
+        canvas.put(dx, dy, if (e % 2 == 0) .pink else .red);
+        canvas.put(dx + 1, dy, .red);
     }
 }
 
-fn head(cv: Canvas, x: f64, y: f64, r: f64, k: usize, v: f64) void {
+fn head(canvas: Canvas, x: f64, y: f64, r: f64, k: usize, v: f64) void {
     const stretch = 1 + @min(v, 14) * 0.035;
     const squash = (stretch - 1) * 3;
-    fx.oval(cv, x, y, (r + 1) * stretch, r + 1 - squash, .wine, 1.0);
-    fx.oval(cv, x + 0.5, y, r * stretch, r - squash, .purple, 1.0);
-    fx.ragged(cv, x + 1.5, y, r * 0.72, 0.8, .red, k + 17, 1.0);
-    fx.oval(cv, x + 2.5, y, r * 0.5 * stretch, r * 0.45, .pink, 1.0);
-    cv.disc(x + 3.2, y, r * 0.26, .snow, 1.0);
+    fx.oval(canvas, x, y, (r + 1) * stretch, r + 1 - squash, .wine, 1.0);
+    fx.oval(canvas, x + 0.5, y, r * stretch, r - squash, .purple, 1.0);
+    fx.ragged(canvas, x + 1.5, y, r * 0.72, 0.8, .red, k + 17, 1.0);
+    fx.oval(canvas, x + 2.5, y, r * 0.5 * stretch, r * 0.45, .pink, 1.0);
+    canvas.disc(x + 3.2, y, r * 0.26, .snow, 1.0);
     if (v <= 1) return;
     const bow = r + 3 + v * 0.15;
     var a: f64 = -1.15;
     while (a <= 1.15) : (a += 0.08) {
         const bx = x + @cos(a) * bow * stretch * 0.85 + 1;
         const by = y + @sin(a) * bow;
-        cv.put(bx, by, if (@abs(a) < 0.6) .snow else .pink);
-        if (@abs(a) < 0.8) cv.put(bx - 1, by, .pink);
+        canvas.put(bx, by, if (@abs(a) < 0.6) .snow else .pink);
+        if (@abs(a) < 0.8) canvas.put(bx - 1, by, .pink);
     }
 }
 
-fn shot(cv: Canvas, x: f64, y: f64, s: f64, k: usize, v: f64) void {
+fn shot(canvas: Canvas, x: f64, y: f64, s: f64, k: usize, v: f64) void {
     const r = 10 * s;
     const moons = moons_at(k, s);
-    tail(cv, x, y, r, k, v, s);
+    tail(canvas, x, y, r, k, v, s);
     for (tilts) |t| {
         ring_half(
-            cv,
+            canvas,
             x,
             y,
             .{ .rx = ring_rx * s, .ry = ring_ry * s, .tilt = t },
@@ -145,44 +145,45 @@ fn shot(cv: Canvas, x: f64, y: f64, s: f64, k: usize, v: f64) void {
         );
     }
     for (moons, 0..) |m, i| if (m[2] < 0) {
-        moon_track(cv, x, y, k, i, s);
-        moon(cv, x + m[0], y + m[1], m[2], s);
+        moon_track(canvas, x, y, k, i, s);
+        moon(canvas, x + m[0], y + m[1], m[2], s);
     };
-    head(cv, x, y, r, k, v);
+    head(canvas, x, y, r, k, v);
     for (tilts, 0..) |t, i| {
         const edge: palette.Color = if (i == 0) .pink else .red;
-        ring_half(cv, x, y, .{ .rx = ring_rx * s, .ry = ring_ry * s, .tilt = t }, true, edge, .red);
+        const ring: Ring = .{ .rx = ring_rx * s, .ry = ring_ry * s, .tilt = t };
+        ring_half(canvas, x, y, ring, true, edge, .red);
     }
     for (moons, 0..) |m, i| if (m[2] >= 0) {
-        moon_track(cv, x, y, k, i, s);
-        moon(cv, x + m[0], y + m[1], m[2], s);
+        moon_track(canvas, x, y, k, i, s);
+        moon(canvas, x + m[0], y + m[1], m[2], s);
     };
 }
 
-fn pop(cv: Canvas, x: f64, y: f64, a: usize) void {
+fn pop(canvas: Canvas, x: f64, y: f64, a: usize) void {
     const af = fx.float(a);
     switch (a) {
         0 => {
-            cv.disc(x, y, 3.5, .pink, 1.0);
-            cv.disc(x, y, 2.2, .snow, 1.0);
-            fx.star(cv, x, y, 7, 5, &.{ .snow, .pink, .red });
+            canvas.disc(x, y, 3.5, .pink, 1.0);
+            canvas.disc(x, y, 2.2, .snow, 1.0);
+            fx.star(canvas, x, y, 7, 5, &.{ .snow, .pink, .red });
         },
         1, 2 => {
-            fx.loop(cv, x, y, 3 + af * 2, 3 + af * 2, .pink, 0, 0);
-            fx.loop(cv, x, y, 2 + af * 2, 2 + af * 2, .red, 0, 0);
+            fx.loop(canvas, x, y, 3 + af * 2, 3 + af * 2, .pink, 0, 0);
+            fx.loop(canvas, x, y, 2 + af * 2, 2 + af * 2, .red, 0, 0);
             for (0..6) |q| {
                 const qa = fx.float(q) * tau / 6 + af;
-                cv.put(x + @cos(qa) * (4 + af * 2.5), y + @sin(qa) * (4 + af * 2.5), .snow);
+                canvas.put(x + @cos(qa) * (4 + af * 2.5), y + @sin(qa) * (4 + af * 2.5), .snow);
             }
         },
-        3, 4, 5 => fx.loop(cv, x, y, 6 + af * 1.5, 6 + af * 1.5, .purple, 5, af),
+        3, 4, 5 => fx.loop(canvas, x, y, 6 + af * 1.5, 6 + af * 1.5, .purple, 5, af),
         else => {},
     }
 }
 
 const throws = [3][3]f64{ .{ -0.9, 6, 3 }, .{ -2.3, 5, 5 }, .{ 0.25, 7, 7 } };
 
-fn fling(cv: Canvas, k: usize, x: f64, y: f64) void {
+fn fling(canvas: Canvas, k: usize, x: f64, y: f64) void {
     const kf = fx.float(k);
     for (throws) |th| {
         const at: usize = @intFromFloat(th[2]);
@@ -191,14 +192,14 @@ fn fling(cv: Canvas, k: usize, x: f64, y: f64) void {
         const mx = x + @cos(th[0]) * d;
         const my = @min(fx.ground - 3, y + @sin(th[0]) * d + 0.25 * go * go);
         if (k >= 1 and k < at) {
-            cv.line(mx - @cos(th[0]) * 6, my - @sin(th[0]) * 6, mx, my, &.{.wine});
-            cv.line(mx - @cos(th[0]) * 3, my - @sin(th[0]) * 3, mx, my, &.{.red});
-            moon(cv, mx, my, 1, 1);
-        } else if (k >= at) pop(cv, mx, my, k - at);
+            canvas.line(mx - @cos(th[0]) * 6, my - @sin(th[0]) * 6, mx, my, &.{.wine});
+            canvas.line(mx - @cos(th[0]) * 3, my - @sin(th[0]) * 3, mx, my, &.{.red});
+            moon(canvas, mx, my, 1, 1);
+        } else if (k >= at) pop(canvas, mx, my, k - at);
     }
 }
 
-fn burst(cv: Canvas, k: usize, x: f64, y: f64) void {
+fn burst(canvas: Canvas, k: usize, x: f64, y: f64) void {
     const s = fx.float(k) - 2;
     const inner: f64 = switch (k) {
         2, 3 => 8 + s * 1.6,
@@ -209,7 +210,7 @@ fn burst(cv: Canvas, k: usize, x: f64, y: f64) void {
         const a = fx.float(q) * tau / 14 + 0.2;
         const from = inner + 2;
         fx.ray(
-            cv,
+            canvas,
             x + @cos(a) * from,
             y + @sin(a) * from,
             a,
@@ -219,35 +220,35 @@ fn burst(cv: Canvas, k: usize, x: f64, y: f64) void {
     };
     switch (k) {
         2, 3 => {
-            fx.ragged(cv, x, y, inner + 4, 2.0, .red, k, 1.0);
-            fx.ragged(cv, x, y, inner + 2, 1.6, .pink, k + 9, 1.0);
-            cv.disc(x, y, inner, .snow, 1.0);
+            fx.ragged(canvas, x, y, inner + 4, 2.0, .red, k, 1.0);
+            fx.ragged(canvas, x, y, inner + 2, 1.6, .pink, k + 9, 1.0);
+            canvas.disc(x, y, inner, .snow, 1.0);
         },
         4, 5 => {
-            fx.loop(cv, x, y, inner + 1, inner + 1, .red, 0, 0);
-            fx.loop(cv, x, y, inner, inner, .snow, 0, 0);
-            fx.loop(cv, x, y, inner - 1, inner - 1, .snow, 0, 0);
-            fx.loop(cv, x, y, inner - 2, inner - 2, .pink, 0, 0);
-            if (k == 4) cv.disc(x, y, 3, .pink, 1.0);
+            fx.loop(canvas, x, y, inner + 1, inner + 1, .red, 0, 0);
+            fx.loop(canvas, x, y, inner, inner, .snow, 0, 0);
+            fx.loop(canvas, x, y, inner - 1, inner - 1, .snow, 0, 0);
+            fx.loop(canvas, x, y, inner - 2, inner - 2, .pink, 0, 0);
+            if (k == 4) canvas.disc(x, y, 3, .pink, 1.0);
         },
         6 => {
-            fx.loop(cv, x, y, 20, 20, .pink, 9, 0);
-            fx.loop(cv, x, y, 19, 19, .red, 9, 0.4);
+            fx.loop(canvas, x, y, 20, 20, .pink, 9, 0);
+            fx.loop(canvas, x, y, 19, 19, .red, 9, 0.4);
         },
         else => {},
     }
 }
 
 pub fn end(cv_in: Canvas, k: usize, x: f64, y: f64) void {
-    var cv = cv_in;
-    cv.remap = null;
+    var canvas = cv_in;
+    canvas.remap = null;
     const kf = fx.float(k);
     if (k < 2) {
         for (0..12) |q| {
             const a = fx.float(q) * tau / 12 + kf * 0.3;
             const d0 = 24 - kf * 8;
             fx.ray(
-                cv,
+                canvas,
                 x + @cos(a) * d0,
                 y + @sin(a) * d0 * 0.85,
                 a + std.math.pi,
@@ -258,7 +259,7 @@ pub fn end(cv_in: Canvas, k: usize, x: f64, y: f64) void {
         const tight = 12 - kf * 2;
         for (tilts) |t| {
             ring_half(
-                cv,
+                canvas,
                 x,
                 y,
                 .{ .rx = tight, .ry = tight * 0.32, .tilt = t },
@@ -267,11 +268,11 @@ pub fn end(cv_in: Canvas, k: usize, x: f64, y: f64) void {
                 .red,
             );
         }
-        cv.disc(x, y, 6 - kf * 2.5, .red, 1.0);
-        cv.disc(x, y, 4.5 - kf * 2.5, .snow, 1.0);
+        canvas.disc(x, y, 6 - kf * 2.5, .red, 1.0);
+        canvas.disc(x, y, 4.5 - kf * 2.5, .snow, 1.0);
         for (tilts) |t| {
             ring_half(
-                cv,
+                canvas,
                 x,
                 y,
                 .{ .rx = tight, .ry = tight * 0.32, .tilt = t },
@@ -280,15 +281,15 @@ pub fn end(cv_in: Canvas, k: usize, x: f64, y: f64) void {
                 .pink,
             );
         }
-        moon(cv, x + tight - 1, y - 3, 1, 1);
-        moon(cv, x - tight + 1, y + 2, 1, 1);
-        moon(cv, x + 2, y + 4, 1, 1);
+        moon(canvas, x + tight - 1, y - 3, 1, 1);
+        moon(canvas, x - tight + 1, y + 2, 1, 1);
+        moon(canvas, x + 2, y + 4, 1, 1);
         return;
     }
     if (k > 6 and k < 24) {
         const cool = @max(0.0, kf - 12) * 0.7;
-        fx.oval(cv, x, fx.ground - 1, 17 - cool, 3 - cool * 0.15, .wine, 1.0);
-        if (k < 18) fx.oval(cv, x, fx.ground - 1, 9 - cool, 1.6, .ink, 1.0);
+        fx.oval(canvas, x, fx.ground - 1, 17 - cool, 3 - cool * 0.15, .wine, 1.0);
+        if (k < 18) fx.oval(canvas, x, fx.ground - 1, 9 - cool, 1.6, .ink, 1.0);
     }
     if (k < 10) for (tilts, 0..) |t, i| {
         const g: palette.Color = if (k < 5) (if (i == 0) .pink else .red) else .purple;
@@ -299,15 +300,15 @@ pub fn end(cv_in: Canvas, k: usize, x: f64, y: f64) void {
             .dash = if (k > 4) 3 else 0,
             .turn = kf,
         };
-        ring_half(cv, x, y, ring, false, g, g);
-        ring_half(cv, x, y, ring, true, g, g);
+        ring_half(canvas, x, y, ring, false, g, g);
+        ring_half(canvas, x, y, ring, true, g, g);
     };
-    burst(cv, k, x, y);
-    fling(cv, k, x, y);
+    burst(canvas, k, x, y);
+    fling(canvas, k, x, y);
     if (k >= 3 and k < 18) {
         const s = kf - 3;
         fx.loop(
-            cv,
+            canvas,
             x,
             fx.ground - 2,
             12 + s * 7,
@@ -317,7 +318,7 @@ pub fn end(cv_in: Canvas, k: usize, x: f64, y: f64) void {
             0,
         );
         if (k >= 5) fx.loop(
-            cv,
+            canvas,
             x,
             fx.ground - 2,
             6 + (s - 2) * 5,
@@ -326,11 +327,11 @@ pub fn end(cv_in: Canvas, k: usize, x: f64, y: f64) void {
             9,
             s,
         );
-        sparks(cv, x, y, s, 22, 41);
+        sparks(canvas, x, y, s, 22, 41);
     }
 }
 
-fn sparks(cv: Canvas, x: f64, y: f64, kf: f64, n: usize, seed: usize) void {
+fn sparks(canvas: Canvas, x: f64, y: f64, kf: f64, n: usize, seed: usize) void {
     for (0..n) |e| {
         const a = -std.math.pi * (0.05 + 0.9 * fx.noise(e, seed));
         const v = 2 + fx.noise(seed, e) * 2.2;
@@ -342,28 +343,28 @@ fn sparks(cv: Canvas, x: f64, y: f64, kf: f64, n: usize, seed: usize) void {
             1 => .pink,
             else => .red,
         };
-        cv.put(ex, ey, g);
-        if (kf < 4) cv.put(ex - @cos(a), ey - @sin(a), g);
+        canvas.put(ex, ey, g);
+        if (kf < 4) canvas.put(ex - @cos(a), ey - @sin(a), g);
     }
 }
 
 pub fn fly(cv_in: Canvas, k: usize, x: f64, y: f64, v: f64) void {
-    var cv = cv_in;
-    cv.remap = null;
-    shot(cv, x, y, 1, k, v);
+    var canvas = cv_in;
+    canvas.remap = null;
+    shot(canvas, x, y, 1, k, v);
 }
 
 pub fn swell(cv_in: Canvas, k: usize, x: f64, y: f64) void {
-    var cv = cv_in;
-    cv.remap = null;
+    var canvas = cv_in;
+    canvas.remap = null;
     const kf = fx.float(k);
     const s = 0.45 + kf * 0.17;
     for (0..8) |q| {
         const a = fx.float(q) * tau / 8 + kf * 0.25;
-        fx.ray(cv, x, y, a, 9 * s + 8 + fx.float(q % 2) * 6, &.{ .snow, .pink, .red });
+        fx.ray(canvas, x, y, a, 9 * s + 8 + fx.float(q % 2) * 6, &.{ .snow, .pink, .red });
     }
-    fx.loop(cv, x, y, 14 * s + 4, 14 * s + 4, .red, if (k > 0) 8 else 0, 0);
-    shot(cv, x, y, s, k, 0);
+    fx.loop(canvas, x, y, 14 * s + 4, 14 * s + 4, .red, if (k > 0) 8 else 0, 0);
+    shot(canvas, x, y, s, k, 0);
 }
 
 test "the moons stay on their rings, front and back by depth" {

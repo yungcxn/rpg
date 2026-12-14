@@ -62,16 +62,16 @@ pub fn derived(job: Job) State {
     const subs = subs_of(job);
     if (subs.len == 0) return job.state;
     var best: ?State = null;
-    for (subs) |s| {
-        if (s.state == .done) continue;
-        if (best == null or @backingInt(s.state) < @backingInt(best.?)) best = s.state;
+    for (subs) |sub| {
+        if (sub.state == .done) continue;
+        if (best == null or @backingInt(sub.state) < @backingInt(best.?)) best = sub.state;
     }
     return best orelse .running;
 }
 
 fn ticked(job: Job) usize {
     var n: usize = 0;
-    for (subs_of(job)) |s| n += @intFromBool(s.state == .done);
+    for (subs_of(job)) |sub| n += @intFromBool(sub.state == .done);
     return n;
 }
 
@@ -96,8 +96,8 @@ fn run(init: std.process.Init) !void {
     const args = try init.minimal.args.toSlice(arena);
     if (shell.asks_help(args)) return error.Help;
     var buf: [4096]u8 = undefined;
-    var fw = std.Io.File.stdout().writerStreaming(io, &buf);
-    const out = &fw.interface;
+    var stdout = std.Io.File.stdout().writerStreaming(io, &buf);
+    const out = &stdout.interface;
     defer out.flush() catch {};
     const root = std.Io.Dir.cwd();
     const cmd = if (args.len > 1) args[1] else "";
@@ -121,8 +121,8 @@ const Edge = struct { job: usize, on: usize };
 
 fn edges_of(gpa: std.mem.Allocator, jobs: []const Job) ![]Edge {
     var edges: std.ArrayList(Edge) = .empty;
-    for (jobs, 0..) |job, i| for (job.after) |a| {
-        try edges.append(gpa, .{ .job = i, .on = index_of(jobs, a) orelse continue });
+    for (jobs, 0..) |job, i| for (job.after) |after| {
+        try edges.append(gpa, .{ .job = i, .on = index_of(jobs, after) orelse continue });
     };
     return edges.items;
 }
@@ -132,7 +132,7 @@ fn edges_of(gpa: std.mem.Allocator, jobs: []const Job) ![]Edge {
 fn propagate(edges: []const Edge, jobs: usize, relax: anytype) bool {
     for (0..jobs + 1) |_| {
         var changed = false;
-        for (edges) |e| changed = relax.edge(e) or changed;
+        for (edges) |link| changed = relax.edge(link) or changed;
         if (!changed) return true;
     }
     return false;
@@ -147,9 +147,9 @@ pub fn levels(gpa: std.mem.Allocator, jobs: []const Job) !Levels {
     @memset(level, 0);
     const Deeper = struct {
         level: []u8,
-        fn edge(d: @This(), e: Edge) bool {
-            if (d.level[e.on] + 1 <= d.level[e.job]) return false;
-            d.level[e.job] = d.level[e.on] + 1;
+        fn edge(self: @This(), link: Edge) bool {
+            if (self.level[link.on] + 1 <= self.level[link.job]) return false;
+            self.level[link.job] = self.level[link.on] + 1;
             return true;
         }
     };
@@ -173,7 +173,7 @@ const Place = struct { job: usize, sub: ?usize };
 pub fn find(jobs: []const Job, id: []const u8) ?Place {
     for (jobs, 0..) |job, i| {
         if (std.mem.eql(u8, job.id, id)) return .{ .job = i, .sub = null };
-        for (subs_of(job), 0..) |s, k| if (std.mem.eql(u8, s.id, id))
+        for (subs_of(job), 0..) |sub, k| if (std.mem.eql(u8, sub.id, id))
             return .{ .job = i, .sub = k };
     }
     return null;
@@ -186,11 +186,11 @@ fn work_lines(gpa: std.mem.Allocator, jobs: []const Job) ![]?[]const u8 {
     for (jobs, begun) |job, *b| b.* = job.begun;
     const Earlier = struct {
         begun: []?[]const u8,
-        fn edge(w: @This(), e: Edge) bool {
-            const mine = w.begun[e.job] orelse return false;
-            const theirs = w.begun[e.on];
+        fn edge(self: @This(), link: Edge) bool {
+            const mine = self.begun[link.job] orelse return false;
+            const theirs = self.begun[link.on];
             if (theirs != null and std.mem.order(u8, mine, theirs.?) != .lt) return false;
-            w.begun[e.on] = mine;
+            self.begun[link.on] = mine;
             return true;
         }
     };
@@ -204,8 +204,8 @@ fn work_lines(gpa: std.mem.Allocator, jobs: []const Job) ![]?[]const u8 {
 /// "dont prio with estimated time, prio with what was started")
 pub fn sorted(gpa: std.mem.Allocator, open: Open) !Open {
     const jobs = try settled(gpa, open.jobs);
-    const lv = try levels(gpa, jobs);
-    if (lv.cyclic != null) return error.Cycle;
+    const depth = try levels(gpa, jobs);
+    if (depth.cyclic != null) return error.Cycle;
     const line = try work_lines(gpa, jobs);
     const idx = try gpa.alloc(usize, jobs.len);
     for (idx, 0..) |*x, i| x.* = i;
@@ -214,33 +214,33 @@ pub fn sorted(gpa: std.mem.Allocator, open: Open) !Open {
         topics: []const []const u8,
         level: []const u8,
         line: []const ?[]const u8,
-        fn less(c: @This(), a: usize, b: usize) bool {
-            const ja = c.jobs[a];
-            const jb = c.jobs[b];
+        fn less(self: @This(), a: usize, b: usize) bool {
+            const ja = self.jobs[a];
+            const jb = self.jobs[b];
             const pa = ja.postponed != null;
             const pb = jb.postponed != null;
             if (pa != pb) return pb;
-            if (c.level[a] != c.level[b]) return c.level[a] < c.level[b];
-            const la = c.line[a];
-            const lb = c.line[b];
+            if (self.level[a] != self.level[b]) return self.level[a] < self.level[b];
+            const la = self.line[a];
+            const lb = self.line[b];
             if ((la == null) != (lb == null)) return la != null;
             if (la != null) {
-                const o = std.mem.order(u8, la.?, lb.?);
-                if (o != .eq) return o == .lt;
+                const order = std.mem.order(u8, la.?, lb.?);
+                if (order != .eq) return order == .lt;
             }
             const ua = on_user(ja.state);
             const ub = on_user(jb.state);
             if (ua != ub) return ua;
-            const ta = topic_rank(c.topics, ja.topic);
-            const tb = topic_rank(c.topics, jb.topic);
+            const ta = topic_rank(self.topics, ja.topic);
+            const tb = topic_rank(self.topics, jb.topic);
             if (ta != tb) return ta < tb;
             if (ja.state != jb.state) return @backingInt(ja.state) < @backingInt(jb.state);
-            const o = std.mem.order(u8, ja.at, jb.at);
-            if (o != .eq) return o == .lt;
+            const order = std.mem.order(u8, ja.at, jb.at);
+            if (order != .eq) return order == .lt;
             return std.mem.order(u8, ja.id, jb.id) == .lt;
         }
     };
-    const ctx: Ctx = .{ .jobs = jobs, .topics = open.topics, .level = lv.level, .line = line };
+    const ctx: Ctx = .{ .jobs = jobs, .topics = open.topics, .level = depth.level, .line = line };
     std.mem.sort(usize, idx, ctx, Ctx.less);
     const out = try gpa.alloc(Job, idx.len);
     for (idx, out) |i, *job| job.* = jobs[i];
@@ -285,9 +285,9 @@ pub fn tree(gpa: std.mem.Allocator, open: Open, short: bool, out: *std.Io.Writer
     const sort = try sorted(gpa, open);
     var ready: std.ArrayList([]const u8) = .empty;
     for (sort.jobs) |job| {
-        const in = section(job);
+        const job_section = section(job);
         if (short) {
-            if (in != .next or job.state == .idea) continue;
+            if (job_section != .next or job.state == .idea) continue;
             if (job.state == .ready and job.begun == null) {
                 if (ready.items.len < short_ready) try ready.append(gpa, job.id);
                 continue;
@@ -295,18 +295,18 @@ pub fn tree(gpa: std.mem.Allocator, open: Open, short: bool, out: *std.Io.Writer
         }
         const subs = subs_of(job);
         try out.print("{s:<9} {s} {s:<7} {s} {s}", .{
-            @tagName(in), job.at, @tagName(job.state), job.topic, job.id,
+            @tagName(job_section), job.at, @tagName(job.state), job.topic, job.id,
         });
         if (subs.len != 0) try out.print(" {d}/{d}", .{ ticked(job), subs.len });
         try out.print(": {s}\n", .{job.title});
         if (!short) continue;
         var said = false;
-        for (subs) |s| if (s.state == .running or on_user(s.state)) {
-            try print_sub(out, s);
+        for (subs) |sub| if (sub.state == .running or on_user(sub.state)) {
+            try print_sub(out, sub);
             said = true;
         };
-        if (!said) for (subs) |s| if (s.state != .done) {
-            try print_sub(out, s);
+        if (!said) for (subs) |sub| if (sub.state != .done) {
+            try print_sub(out, sub);
             break;
         };
     }
@@ -314,8 +314,8 @@ pub fn tree(gpa: std.mem.Allocator, open: Open, short: bool, out: *std.Io.Writer
     try out.print("next ready: {s}\n", .{try std.mem.join(gpa, ", ", ready.items)});
 }
 
-fn print_sub(out: *std.Io.Writer, s: Sub) !void {
-    try out.print("  > {s:<7} {s}: {s}\n", .{ @tagName(s.state), s.id, s.title });
+fn print_sub(out: *std.Io.Writer, sub: Sub) !void {
+    try out.print("  > {s:<7} {s}: {s}\n", .{ @tagName(sub.state), sub.id, sub.title });
 }
 
 const short_ready = 8;
@@ -385,14 +385,14 @@ pub fn finish(
         var copy = other;
         if (copy.begun == null and names_next(how, other.id)) copy.begun = began;
         var after: std.ArrayList([]const u8) = .empty;
-        for (other.after) |a| {
-            if (!closing or !std.mem.eql(u8, a, job.id)) try after.append(gpa, a);
+        for (other.after) |waits_on| {
+            if (!closing or !std.mem.eql(u8, waits_on, job.id)) try after.append(gpa, waits_on);
         }
         copy.after = after.items;
         try keep.append(gpa, copy);
     }
     var text: []const u8 = root.readFileAlloc(io, done_path, gpa, .unlimited) catch "";
-    for (lines.items) |l| text = try appended(gpa, text, l);
+    for (lines.items) |line| text = try appended(gpa, text, line);
     const updated = try sorted(gpa, .{ .topics = open.topics, .jobs = keep.items });
     try root.writeFile(io, .{ .sub_path = done_path, .data = text });
     try root.writeFile(io, .{ .sub_path = open_path, .data = try store.render(gpa, updated) });
@@ -418,7 +418,7 @@ fn next_ids(how: []const u8) std.mem.TokenIterator(u8, .any) {
 
 fn names_next(how: []const u8, id: []const u8) bool {
     var ids = next_ids(how);
-    while (ids.next()) |n| if (std.mem.eql(u8, n, id)) return true;
+    while (ids.next()) |named| if (std.mem.eql(u8, named, id)) return true;
     return false;
 }
 
@@ -442,13 +442,13 @@ fn follow_up_named(jobs: []const Job, id: []const u8, state: State, how: []const
 /// the lines plus one more, the newest last, only the last max_done kept
 fn appended(gpa: std.mem.Allocator, text: []const u8, line: []const u8) ![]u8 {
     var lines: std.ArrayList([]const u8) = .empty;
-    var it = std.mem.tokenizeScalar(u8, text, '\n');
-    while (it.next()) |l| try lines.append(gpa, l);
+    var tokens = std.mem.tokenizeScalar(u8, text, '\n');
+    while (tokens.next()) |kept| try lines.append(gpa, kept);
     try lines.append(gpa, line);
     const from = lines.items.len -| max_done;
     var out: std.ArrayList(u8) = .empty;
-    for (lines.items[from..]) |l| {
-        try out.appendSlice(gpa, l);
+    for (lines.items[from..]) |kept| {
+        try out.appendSlice(gpa, kept);
         try out.append(gpa, '\n');
     }
     return out.items;
@@ -480,49 +480,49 @@ fn expect_ids(jobs: []const Job, want: []const []const u8) !void {
 test "levels: a dependency is one level deeper than its deepest after" {
     var arena: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena.deinit();
-    const js = [_]Job{
+    const jobs = [_]Job{
         job_of("c", &.{ "a", "b" }), job_of("a", &.{}), job_of("b", &.{"a"}), job_of("d", &.{}),
     };
-    const lv = try levels(arena.allocator(), &js);
-    try t.expectEqualSlices(u8, &.{ 2, 0, 1, 0 }, lv.level);
-    try t.expect(lv.cyclic == null);
+    const depths = try levels(arena.allocator(), &jobs);
+    try t.expectEqualSlices(u8, &.{ 2, 0, 1, 0 }, depths.level);
+    try t.expect(depths.cyclic == null);
     const cyc = [_]Job{ job_of("a", &.{"b"}), job_of("b", &.{"a"}), job_of("c", &.{"zz"}) };
-    const lc = try levels(arena.allocator(), &cyc);
-    try t.expect(lc.cyclic != null and lc.cyclic.? < 2);
-    try t.expectEqual(0, lc.level[2]);
+    const cyclic_depths = try levels(arena.allocator(), &cyc);
+    try t.expect(cyclic_depths.cyclic != null and cyclic_depths.cyclic.? < 2);
+    try t.expectEqual(0, cyclic_depths.level[2]);
 }
 
 test "sorted: begun first, then the user's waits, topic order, state; never the estimate" {
     var arena: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena.deinit();
-    var js = [_]Job{
+    var jobs = [_]Job{
         job_of("late-topic", &.{}), job_of("early", &.{}),  job_of("asks", &.{}),
         job_of("begun", &.{}),      job_of("needed", &.{}), job_of("rest", &.{"needed"}),
     };
-    js[0].topic = "b";
-    js[0].state = .ready;
-    js[1].est = 300;
-    js[2].topic = "b";
-    js[2].state = .waits;
-    js[3].topic = "b";
-    js[3].begun = "2";
-    js[4].topic = "b";
-    js[5].begun = "1";
-    const out = try sorted(arena.allocator(), .{ .topics = &.{ "a", "b" }, .jobs = &js });
+    jobs[0].topic = "b";
+    jobs[0].state = .ready;
+    jobs[1].est = 300;
+    jobs[2].topic = "b";
+    jobs[2].state = .waits;
+    jobs[3].topic = "b";
+    jobs[3].begun = "2";
+    jobs[4].topic = "b";
+    jobs[5].begun = "1";
+    const out = try sorted(arena.allocator(), .{ .topics = &.{ "a", "b" }, .jobs = &jobs });
     try expect_ids(out.jobs, &.{ "needed", "begun", "asks", "early", "late-topic", "rest" });
 }
 
 test "settled: subs set the job's state, a tick begins it, empty subs go" {
     var arena: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena.deinit();
-    var js = [_]Job{ job_of("a", &.{}), job_of("b", &.{}), job_of("c", &.{}) };
-    js[0].subs = &.{ sub_of("a1", .done), sub_of("a2", .review), sub_of("a3", .running) };
-    js[1].state = .running;
-    js[2].subs = &.{};
-    const out = try settled(arena.allocator(), &js);
+    var jobs = [_]Job{ job_of("a", &.{}), job_of("b", &.{}), job_of("c", &.{}) };
+    jobs[0].subs = &.{ sub_of("a1", .done), sub_of("a2", .review), sub_of("a3", .running) };
+    jobs[1].state = .running;
+    jobs[2].subs = &.{};
+    const out = try settled(arena.allocator(), &jobs);
     try t.expectEqual(.review, out[0].state);
-    try t.expectEqualStrings(js[0].at, out[0].begun.?);
-    try t.expectEqualStrings(js[1].at, out[1].begun.?);
+    try t.expectEqualStrings(jobs[0].at, out[0].begun.?);
+    try t.expectEqualStrings(jobs[1].at, out[1].begun.?);
     try t.expect(out[2].subs == null and out[2].begun == null);
 }
 
@@ -530,15 +530,15 @@ test "tree: one line a job with its ticks; short shows the open sub of what runs
     var arena: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    var js = [_]Job{
+    var jobs = [_]Job{
         job_of("b", &.{"a"}), job_of("p", &.{}), job_of("a", &.{}), job_of("z", &.{}),
     };
-    js[1].postponed = "later";
-    js[3].at = "2026-12-04 09:00";
-    js[2].subs = &.{ sub_of("a1", .done), sub_of("a2", .ready) };
+    jobs[1].postponed = "later";
+    jobs[3].at = "2026-12-04 09:00";
+    jobs[2].subs = &.{ sub_of("a1", .done), sub_of("a2", .ready) };
     var buf: [1024]u8 = undefined;
     var w: std.Io.Writer = .fixed(&buf);
-    const open: Open = .{ .topics = &.{"a"}, .jobs = &js };
+    const open: Open = .{ .topics = &.{"a"}, .jobs = &jobs };
     try tree(gpa, open, false, &w);
     const want =
         "next      2026-12-05 00:00 ready   a a 1/2: t\n" ++
@@ -547,7 +547,7 @@ test "tree: one line a job with its ticks; short shows the open sub of what runs
         "postponed 2026-12-05 00:00 idea    a p: t\n";
     try t.expectEqualStrings(want, w.buffered());
     w = .fixed(&buf);
-    js[3].state = .ready;
+    jobs[3].state = .ready;
     try tree(gpa, open, true, &w);
     const short =
         "next      2026-12-05 00:00 ready   a a 1/2: t\n" ++
@@ -615,9 +615,9 @@ test "done ticks a sub, the last tick closes the job and frees the after lists" 
     defer arena.deinit();
     const gpa = arena.allocator();
     try tmp.dir.createDirPath(io, "agent");
-    var js = [_]Job{ job_of("a", &.{}), job_of("b", &.{"a"}) };
-    js[0].subs = &.{ sub_of("a1", .ready), sub_of("a2", .ready) };
-    const open: Open = .{ .topics = &.{"a"}, .jobs = &js };
+    var jobs = [_]Job{ job_of("a", &.{}), job_of("b", &.{"a"}) };
+    jobs[0].subs = &.{ sub_of("a1", .ready), sub_of("a2", .ready) };
+    const open: Open = .{ .topics = &.{"a"}, .jobs = &jobs };
     try tmp.dir.writeFile(io, .{ .sub_path = open_path, .data = try store.render(gpa, open) });
     try t.expectError(error.OpenSubs, finish(io, gpa, tmp.dir, "a", "built in main"));
     try finish(io, gpa, tmp.dir, "a1", "built in main");
@@ -637,17 +637,17 @@ test "done ticks a sub, the last tick closes the job and frees the after lists" 
 }
 
 test "done: a judged job or sub names its follow up or says nothing to build" {
-    var js = [_]Job{ job_of("job", &.{}), job_of("build", &.{}) };
-    js[0].subs = &.{ sub_of("page", .review), sub_of("sound", .ready) };
-    try t.expect(!follow_up_named(&js, "page", .review, "answered: nice"));
-    try t.expect(!follow_up_named(&js, "page", .review, "built in main"));
-    try t.expect(!follow_up_named(&js, "page", .review, "answered: nice; next: gone"));
-    try t.expect(!follow_up_named(&js, "page", .review, "answered: nice; next: page"));
-    try t.expect(follow_up_named(&js, "page", .review, "answered: nice; next: sound"));
-    try t.expect(follow_up_named(&js, "page", .review, "built in main; next: build, sound"));
-    try t.expect(follow_up_named(&js, "page", .review, "answered: nothing to build"));
-    try t.expect(!follow_up_named(&js, "build", .ready, "answered: q settled"));
-    try t.expect(follow_up_named(&js, "build", .ready, "built in main"));
+    var jobs = [_]Job{ job_of("job", &.{}), job_of("build", &.{}) };
+    jobs[0].subs = &.{ sub_of("page", .review), sub_of("sound", .ready) };
+    try t.expect(!follow_up_named(&jobs, "page", .review, "answered: nice"));
+    try t.expect(!follow_up_named(&jobs, "page", .review, "built in main"));
+    try t.expect(!follow_up_named(&jobs, "page", .review, "answered: nice; next: gone"));
+    try t.expect(!follow_up_named(&jobs, "page", .review, "answered: nice; next: page"));
+    try t.expect(follow_up_named(&jobs, "page", .review, "answered: nice; next: sound"));
+    try t.expect(follow_up_named(&jobs, "page", .review, "built in main; next: build, sound"));
+    try t.expect(follow_up_named(&jobs, "page", .review, "answered: nothing to build"));
+    try t.expect(!follow_up_named(&jobs, "build", .ready, "answered: q settled"));
+    try t.expect(follow_up_named(&jobs, "build", .ready, "built in main"));
     try t.expect(names_next("answered: yes; next: a, b", "b"));
     try t.expect(!names_next("answered; next: ab", "b"));
 }

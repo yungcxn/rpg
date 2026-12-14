@@ -45,12 +45,20 @@ pub const maps = blk: {
     break :blk out;
 };
 
-pub fn aura_of(cv: Canvas, rig: Rig, frame: usize, cx: f64, gy: f64, t: usize, stage: usize) void {
+pub fn aura_of(
+    canvas: Canvas,
+    rig: Rig,
+    frame: usize,
+    cx: f64,
+    gy: f64,
+    t: usize,
+    stage: usize,
+) void {
     switch (stage) {
-        2 => fx.aura(cv, rig, frame, cx, gy, t, &.{ .orange, .orange, .sand }, 1, 3, 0.55),
-        3 => fx.aura(cv, rig, frame, cx, gy, t, &.{ .blue, .purple, .sky }, 2, 5, 0.8),
+        2 => fx.aura(canvas, rig, frame, cx, gy, t, &.{ .orange, .orange, .sand }, 1, 3, 0.55),
+        3 => fx.aura(canvas, rig, frame, cx, gy, t, &.{ .blue, .purple, .sky }, 2, 5, 0.8),
         4 => fx.aura(
-            cv,
+            canvas,
             rig,
             frame,
             cx,
@@ -84,27 +92,27 @@ pub fn stage_at(c: usize) usize {
     return s;
 }
 
-pub fn travel(li: usize, j: f64) f64 {
-    const t = @min(1.0, j / fx.float(flight[li]));
-    return range[li] * (0.08 * t + 0.92 * std.math.pow(f64, t, heavy[li]));
+pub fn travel(level_index: usize, j: f64) f64 {
+    const t = @min(1.0, j / fx.float(flight[level_index]));
+    return range[level_index] * (0.08 * t + 0.92 * std.math.pow(f64, t, heavy[level_index]));
 }
 
-pub fn standing(env: Env, lv: usize) ![]Canvas {
+pub fn standing(env: Env, level: usize) ![]Canvas {
     const gun = try env.rig("cannon", Env.cyborg_spec);
     const brace = try env.rig("brace", Env.cyborg_spec);
     const out = try env.arena.alloc(Canvas, frames);
-    const li = lv - 1;
-    const rel = release_of(lv);
+    const level_index = level - 1;
+    const rel = release_of(level);
     const cx: f64 = 22;
     const aim = gun.mark("fist", 2, cx, fx.ground);
     const mx = aim.x + 3;
     const my = aim.y - 0.5;
     const after = [_]usize{ 3, 3, 4, 4, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7 };
-    const ol = open_len[li];
-    const fl = flight[li];
+    const ol = open_len[level_index];
+    const fl = flight[level_index];
     const kick = [5]f64{ 0, 0, 2, 3, 7 };
-    for (out, 0..) |*cv, t| {
-        cv.* = try env.canvas(7);
+    for (out, 0..) |*canvas, t| {
+        canvas.* = try env.canvas(7);
         var body_frame: usize = 0;
         var rig = gun;
         var bx = cx;
@@ -119,7 +127,7 @@ pub fn standing(env: Env, lv: usize) ![]Canvas {
             const m = brace.mark("fist", body_frame, cx, fx.ground);
             cpt = .{ m.x + 2.5, m.y - 1 };
             tint = charge.flash_of(stage, t, c, cpt[0], cpt[1]);
-            charge.pool(cv.*, c, stage, cx);
+            charge.pool(canvas.*, c, stage, cx);
         } else if (t >= rel) {
             const a = t - rel;
             body_frame = if (a < after.len) after[a] else 0;
@@ -128,16 +136,16 @@ pub fn standing(env: Env, lv: usize) ![]Canvas {
                 3...13 => 1,
                 else => @max(0.0, 1 - fx.float(a - 13) / 8),
             };
-            bx = cx - @round(kick[li] * back);
-            if (lv >= 4 and a < 2) tint = .{
-                .ramp = ramps[li],
+            bx = cx - @round(kick[level_index] * back);
+            if (level >= 4 and a < 2) tint = .{
+                .ramp = ramps[level_index],
                 .shift = 1,
                 .x = mx,
                 .y = my,
                 .radius = 6,
             };
-            if (kick[li] >= 2 and a >= 1 and a < 6) fx.ragged(
-                cv.*,
+            if (kick[level_index] >= 2 and a >= 1 and a < 6) fx.ragged(
+                canvas.*,
                 bx + 6,
                 fx.ground - 1,
                 1 + fx.float(a) * 0.4,
@@ -147,45 +155,51 @@ pub fn standing(env: Env, lv: usize) ![]Canvas {
                 0.8,
             );
         }
-        if ((lv == 5 and t >= rel and t < rel + 3) or (lv == 4 and t == rel)) fx.dim(cv.*);
-        fx.shade(cv.*, bx, fx.ground + 1, 7);
+        const dims = (level == 5 and t >= rel and t < rel + 3) or (level == 4 and t == rel);
+        if (dims) fx.dim(canvas.*);
+        fx.shade(canvas.*, bx, fx.ground + 1, 7);
         const k = if (t >= rel) t - rel else 0;
         const flying = t >= rel and k >= ol and k - ol <= fl;
         const j = if (flying) fx.float(k - ol) else 0;
         const lead = [5]f64{ 2, 5, 6, 8, 15 };
-        const sx = mx + lead[li] + travel(li, j);
-        const v = if (flying and j > 0) travel(li, j) - travel(li, j - 1) else 0;
-        if (flying and lv >= 3) fx.oval(cv.*, sx, fx.ground, 2 + fx.float(lv), 1.2, .navy, 0.55);
-        cv.remap = if (charging) &maps[stage] else &maps[li];
-        if (charging) aura_of(cv.*, rig, body_frame, bx, fx.ground, t, stage);
-        fx.body(cv.*, rig, body_frame, bx, fx.ground, tint);
-        if (charging) charge.charge(cv.*, t, c, stage, cpt[0], cpt[1], cx, fx.ground);
+        const sx = mx + lead[level_index] + travel(level_index, j);
+        const v = if (flying and j > 0) travel(level_index, j) - travel(level_index, j - 1) else 0;
+        if (flying and level >= 3) {
+            fx.oval(canvas.*, sx, fx.ground, 2 + fx.float(level), 1.2, .navy, 0.55);
+        }
+        canvas.remap = if (charging) &maps[stage] else &maps[level_index];
+        if (charging) aura_of(canvas.*, rig, body_frame, bx, fx.ground, t, stage);
+        fx.body(canvas.*, rig, body_frame, bx, fx.ground, tint);
+        if (charging) charge.charge(canvas.*, t, c, stage, cpt[0], cpt[1], cx, fx.ground);
         if (t >= rel) {
             if (k < ol) {
-                if (lv == 5) top_shot.swell(
-                    cv.*,
+                if (level == 5) top_shot.swell(
+                    canvas.*,
                     k,
-                    mx + lead[li],
+                    mx + lead[level_index],
                     my,
-                ) else open.open(cv.*, lv, k, mx, my, t);
+                ) else open.open(canvas.*, level, k, mx, my, t);
             } else if (k - ol < fl) {
-                if (lv == 5) top_shot.fly(cv.*, k, sx, my, v) else shot.fly(cv.*, lv, k, sx, my, v);
+                if (level == 5) {
+                    top_shot.fly(canvas.*, k, sx, my, v);
+                } else shot.fly(canvas.*, level, k, sx, my, v);
             } else {
-                shot.end(cv.*, lv, k - ol - fl, mx + lead[li] + range[li], my);
+                const end_x = mx + lead[level_index] + range[level_index];
+                shot.end(canvas.*, level, k - ol - fl, end_x, my);
             }
         }
-        cv.remap = null;
+        canvas.remap = null;
     }
     return out;
 }
 
-fn strip(comptime lv: usize) Strip {
+fn strip(comptime level: usize) Strip {
     const make = struct {
         fn make(env: Env) anyerror![]Canvas {
-            return standing(env, lv);
+            return standing(env, level);
         }
     }.make;
-    const name = std.fmt.comptimePrint("cannon_{d}", .{lv});
+    const name = std.fmt.comptimePrint("cannon_{d}", .{level});
     return .{ .name = name, .frames = frames, .make = make, .w = width };
 }
 

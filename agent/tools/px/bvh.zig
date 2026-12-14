@@ -22,39 +22,39 @@ pub const Motion = struct {
     values: []f64,
     channels: usize,
 
-    pub fn frame(m: Motion, f: usize) []const f64 {
-        return m.values[f * m.channels ..][0..m.channels];
+    pub fn frame(self: Motion, index: usize) []const f64 {
+        return self.values[index * self.channels ..][0..self.channels];
     }
 };
 
 // joints in file order (parents first); end sites are joints named `<parent>_end`
 pub fn parse(gpa: std.mem.Allocator, text: []const u8) !Motion {
-    var it = std.mem.tokenizeAny(u8, text, " \t\r\n");
+    var words = std.mem.tokenizeAny(u8, text, " \t\r\n");
     var joints: std.ArrayList(Joint) = .empty;
     var stack: std.ArrayList(usize) = .empty;
     defer stack.deinit(gpa);
     var channels: usize = 0;
-    try expect(&it, "HIERARCHY");
-    while (it.next()) |word| {
+    try expect(&words, "HIERARCHY");
+    while (words.next()) |word| {
         if (eql(word, "ROOT") or eql(word, "JOINT") or eql(word, "End")) {
             const end = eql(word, "End");
-            const name_word = it.next() orelse return error.Bvh;
+            const name_word = words.next() orelse return error.Bvh;
             const parent: ?usize = if (stack.items.len > 0) stack.getLast() else null;
             const name = if (end)
                 try std.fmt.allocPrint(gpa, "{s}_end", .{joints.items[parent.?].name})
             else
                 name_word;
-            try expect(&it, "{");
-            try expect(&it, "OFFSET");
+            try expect(&words, "{");
+            try expect(&words, "OFFSET");
             var j: Joint = .{ .name = name, .parent = parent, .offset = undefined };
-            for (&j.offset) |*o| o.* = try number(&it);
+            for (&j.offset) |*o| o.* = try number(&words);
             if (!end) {
-                try expect(&it, "CHANNELS");
-                j.n_channels = @intFromFloat(try number(&it));
+                try expect(&words, "CHANNELS");
+                j.n_channels = @intFromFloat(try number(&words));
                 if (j.n_channels > 6) return error.Bvh;
                 j.first = channels;
                 channels += j.n_channels;
-                for (j.channels[0..j.n_channels]) |*c| c.* = try channel(it.next());
+                for (j.channels[0..j.n_channels]) |*c| c.* = try channel(words.next());
             }
             try joints.append(gpa, j);
             try stack.append(gpa, joints.items.len - 1);
@@ -62,14 +62,14 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8) !Motion {
             _ = stack.pop() orelse return error.Bvh;
         } else if (eql(word, "MOTION")) break else return error.Bvh;
     }
-    try expect(&it, "Frames:");
-    const frames: usize = @intFromFloat(try number(&it));
-    try expect(&it, "Frame");
-    try expect(&it, "Time:");
-    const frame_time = try number(&it);
+    try expect(&words, "Frames:");
+    const frames: usize = @intFromFloat(try number(&words));
+    try expect(&words, "Frame");
+    try expect(&words, "Time:");
+    const frame_time = try number(&words);
     if (!(frame_time > 0)) return error.Bvh;
     const values = try gpa.alloc(f64, frames * channels);
-    for (values) |*v| v.* = try number(&it);
+    for (values) |*v| v.* = try number(&words);
     return .{
         .joints = try joints.toOwnedSlice(gpa),
         .frames = frames,
@@ -83,12 +83,12 @@ fn eql(a: []const u8, b: []const u8) bool {
     return std.mem.eql(u8, a, b);
 }
 
-fn expect(it: anytype, word: []const u8) !void {
-    if (!eql(it.next() orelse return error.Bvh, word)) return error.Bvh;
+fn expect(words: anytype, word: []const u8) !void {
+    if (!eql(words.next() orelse return error.Bvh, word)) return error.Bvh;
 }
 
-fn number(it: anytype) !f64 {
-    return std.fmt.parseFloat(f64, it.next() orelse return error.Bvh) catch error.Bvh;
+fn number(words: anytype) !f64 {
+    return std.fmt.parseFloat(f64, words.next() orelse return error.Bvh) catch error.Bvh;
 }
 
 fn channel(word: ?[]const u8) !Channel {
@@ -130,23 +130,23 @@ fn rotation(axis: Channel, deg: f64) Mat {
 }
 
 // world positions of every joint at frame f (y up); rotations apply in channel order
-pub fn positions(gpa: std.mem.Allocator, m: Motion, f: usize) ![][3]f64 {
-    return solve(gpa, m, m.frame(f));
+pub fn positions(gpa: std.mem.Allocator, motion: Motion, frame_index: usize) ![][3]f64 {
+    return solve(gpa, motion, motion.frame(frame_index));
 }
 
 // the skeleton with every channel at zero (cmu: a t pose, standing height)
-pub fn rest_positions(gpa: std.mem.Allocator, m: Motion) ![][3]f64 {
-    const zero = try gpa.alloc(f64, m.channels);
+pub fn rest_positions(gpa: std.mem.Allocator, motion: Motion) ![][3]f64 {
+    const zero = try gpa.alloc(f64, motion.channels);
     defer gpa.free(zero);
     @memset(zero, 0);
-    return solve(gpa, m, zero);
+    return solve(gpa, motion, zero);
 }
 
-fn solve(gpa: std.mem.Allocator, m: Motion, v: []const f64) ![][3]f64 {
-    const out = try gpa.alloc([3]f64, m.joints.len);
-    const rot = try gpa.alloc(Mat, m.joints.len);
+fn solve(gpa: std.mem.Allocator, motion: Motion, v: []const f64) ![][3]f64 {
+    const out = try gpa.alloc([3]f64, motion.joints.len);
+    const rot = try gpa.alloc(Mat, motion.joints.len);
     defer gpa.free(rot);
-    for (m.joints, 0..) |j, i| {
+    for (motion.joints, 0..) |j, i| {
         var local = identity;
         var shift = j.offset;
         for (j.channels[0..j.n_channels], 0..) |c, k| {
@@ -184,18 +184,18 @@ pub fn side(name: []const u8) Side {
     return .center;
 }
 
-pub fn find(m: Motion, suffix: []const u8) ?usize {
-    for (m.joints, 0..) |j, i| if (std.mem.endsWith(u8, j.name, suffix)) return i;
+pub fn find(motion: Motion, suffix: []const u8) ?usize {
+    for (motion.joints, 0..) |j, i| if (std.mem.endsWith(u8, j.name, suffix)) return i;
     return null;
 }
 
 // the body's forward on the ground (x, z), unit length: up x the hip line, from the
 // shallowest left and right joints off the root's vertical (cmu: LHipJoint sits on the
 // root, so LeftUpLeg); a skeleton without sides faces +z
-pub fn forward(m: Motion, pos: []const [3]f64) [2]f64 {
+pub fn forward(motion: Motion, pos: []const [3]f64) [2]f64 {
     var pick = [2]?usize{ null, null };
     var depth = [2]usize{ std.math.maxInt(usize), std.math.maxInt(usize) };
-    for (m.joints, pos, 0..) |j, p, i| {
+    for (motion.joints, pos, 0..) |j, p, i| {
         const s: usize = switch (side(j.name)) {
             .left => 0,
             .right => 1,
@@ -204,7 +204,7 @@ pub fn forward(m: Motion, pos: []const [3]f64) [2]f64 {
         if (@abs(p[0] - pos[0][0]) + @abs(p[2] - pos[0][2]) < 1e-6) continue;
         var d: usize = 0;
         var at = j.parent;
-        while (at) |k| : (at = m.joints[k].parent) d += 1;
+        while (at) |k| : (at = motion.joints[k].parent) d += 1;
         if (d >= depth[s]) continue;
         pick[s] = i;
         depth[s] = d;
@@ -230,8 +230,8 @@ fn top(pos: []const [3]f64) f64 {
 }
 
 // the rest skeleton from its lowest to its highest joint (the unit of strokes and views)
-pub fn rest_height(gpa: std.mem.Allocator, m: Motion) !f64 {
-    const still = try rest_positions(gpa, m);
+pub fn rest_height(gpa: std.mem.Allocator, motion: Motion) !f64 {
+    const still = try rest_positions(gpa, motion);
     defer gpa.free(still);
     return top(still) - floor(still);
 }
@@ -301,25 +301,25 @@ pub const sample =
 test "parse: joints in order with end sites, channels counted, frames read" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
-    const m = try parse(arena.allocator(), sample);
-    try std.testing.expectEqual(@as(usize, 11), m.joints.len);
-    try std.testing.expectEqualStrings("LeftUpLeg_end", m.joints[2].name);
-    try std.testing.expectEqual(@as(usize, 27), m.channels);
-    try std.testing.expectEqual(@as(usize, 2), m.frames);
+    const motion = try parse(arena.allocator(), sample);
+    try std.testing.expectEqual(@as(usize, 11), motion.joints.len);
+    try std.testing.expectEqualStrings("LeftUpLeg_end", motion.joints[2].name);
+    try std.testing.expectEqual(@as(usize, 27), motion.channels);
+    try std.testing.expectEqual(@as(usize, 2), motion.frames);
     try std.testing.expectError(error.Bvh, parse(arena.allocator(), "HIERARCHY ROOT"));
 }
 
 test "forward kinematics: the arm hangs, then points forward after -90 about x" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
-    const a = arena.allocator();
-    const m = try parse(a, sample);
-    const hand = find(m, "RightHand").?;
-    const rest = try positions(a, m, 0);
+    const allocator = arena.allocator();
+    const motion = try parse(allocator, sample);
+    const hand = find(motion, "RightHand").?;
+    const rest = try positions(allocator, motion, 0);
     try std.testing.expectEqual([3]f64{ -2, 10, 0 }, .{
         @round(rest[hand][0]), @round(rest[hand][1]), @round(rest[hand][2]),
     });
-    const up = try positions(a, m, 1);
+    const up = try positions(allocator, motion, 1);
     // rotating the hanging arm -90 about x swings it toward +z (forward)
     try std.testing.expectApproxEqAbs(@as(f64, 16), up[hand][1], 1e-9);
     try std.testing.expectApproxEqAbs(@as(f64, 6), up[hand][2], 1e-9);
@@ -373,14 +373,14 @@ const cmu_head =
 test "cmu: facing from the legs past the zero offset hip joints, leading dot frame time" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
-    const a = arena.allocator();
-    const m = try parse(a, cmu_head);
-    try std.testing.expectApproxEqAbs(@as(f64, 1.0 / 120.0), m.frame_time, 1e-6);
-    const still = forward(m, try positions(a, m, 0));
+    const allocator = arena.allocator();
+    const motion = try parse(allocator, cmu_head);
+    try std.testing.expectApproxEqAbs(@as(f64, 1.0 / 120.0), motion.frame_time, 1e-6);
+    const still = forward(motion, try positions(allocator, motion, 0));
     try std.testing.expectApproxEqAbs(@as(f64, 1), still[1], 1e-2);
     // turned +90 about y the body faces +x (the old hip line, both hip joints on the
     // root, had no direction)
-    const turned = forward(m, try positions(a, m, 1));
+    const turned = forward(motion, try positions(allocator, motion, 1));
     try std.testing.expectApproxEqAbs(@as(f64, 1), turned[0], 1e-2);
     try std.testing.expectApproxEqAbs(@as(f64, 0), turned[1], 1e-2);
 }

@@ -34,7 +34,8 @@ pub fn split_sheet(argv: []const []const u8, env: ?[]const u8) !Argv {
         if (argv.len < 3) return error.Usage;
         return .{ .sheet_path = argv[2], .rest = argv[3..] };
     }
-    return .{ .sheet_path = if (env) |e| if (e.len > 0) e else null else null, .rest = argv[1..] };
+    const sheet_path = if (env) |value| if (value.len > 0) value else null else null;
+    return .{ .sheet_path = sheet_path, .rest = argv[1..] };
 }
 
 test "split_sheet: the flag wins over RPG_SHEET, none keeps the real sheet" {

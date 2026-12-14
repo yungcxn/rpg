@@ -36,9 +36,9 @@ pub const Glyph = struct {
     // bit x of row y: pixel set
     bits: [max_rows]Row,
 
-    pub fn on(g: Glyph, x: isize, y: isize) bool {
-        if (x < 0 or y < 0 or y >= g.h or x >= cell) return false;
-        return g.bits[@intCast(y)] >> @intCast(x) & 1 == 1;
+    pub fn on(self: Glyph, x: isize, y: isize) bool {
+        if (x < 0 or y < 0 or y >= self.h or x >= cell) return false;
+        return self.bits[@intCast(y)] >> @intCast(x) & 1 == 1;
     }
 };
 
@@ -50,8 +50,8 @@ pub const Font = struct {
     // a `shear <px per row>` line, else 1 px per 2 rows up from the bottom
     shear: Shear,
 
-    pub fn find(f: Font, ch: u8) ?*Glyph {
-        for (f.glyphs) |*g| if (g.ch == ch) return g;
+    pub fn find(self: Font, char: u8) ?*Glyph {
+        for (self.glyphs) |*glyph| if (glyph.ch == char) return glyph;
         return null;
     }
 };
@@ -69,9 +69,9 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8) !Font {
         if (line.len == 0 or line[0] == '#') continue;
         if (std.mem.startsWith(u8, line, "shear ")) {
             var s: Shear = @splat(0);
-            var it = std.mem.tokenizeScalar(u8, line[6..], ' ');
+            var words = std.mem.tokenizeScalar(u8, line[6..], ' ');
             shear_rows = 0;
-            while (it.next()) |n| : (shear_rows += 1) {
+            while (words.next()) |n| : (shear_rows += 1) {
                 if (shear_rows == max_rows) return error.TooManyRows;
                 s[shear_rows] = try std.fmt.parseInt(u8, n, 10);
             }
@@ -110,24 +110,27 @@ fn halves(h: usize) Shear {
 }
 
 // every glyph of a font has the same rows: a cap row at least, then the descenders
-fn whole(g: Glyph, before: []const Glyph) !Glyph {
-    if (g.h <= descender) return error.ShortGlyph;
-    if (before.len > 0 and before[0].h != g.h) return error.UnevenRows;
-    return g;
+fn whole(glyph: Glyph, before: []const Glyph) !Glyph {
+    if (glyph.h <= descender) return error.ShortGlyph;
+    if (before.len > 0 and before[0].h != glyph.h) return error.UnevenRows;
+    return glyph;
 }
 
 // the style's shape of a glyph in cell px (before the shadow); cursive rows move by `shear`
-pub fn shape(g: Glyph, style: font_faces.Face, shear: Shear) Glyph {
-    var out: Glyph = .{ .ch = g.ch, .w = g.w, .h = g.h, .bits = @splat(0) };
+pub fn shape(glyph: Glyph, style: font_faces.Face, shear: Shear) Glyph {
+    var out: Glyph = .{ .ch = glyph.ch, .w = glyph.w, .h = glyph.h, .bits = @splat(0) };
     switch (style) {
-        .plain, .dark => out.bits = g.bits,
+        .plain, .dark => out.bits = glyph.bits,
         .bold, .gild => {
-            for (g.bits, &out.bits) |b, *o| o.* = b | b << 1;
-            out.w = g.w + 1;
+            for (glyph.bits, &out.bits) |b, *o| o.* = b | b << 1;
+            out.w = glyph.w + 1;
         },
         .cursive => {
-            for (g.bits[0..g.h], out.bits[0..g.h], shear[0..g.h]) |b, *o, s| o.* = b << @intCast(s);
-            out.w = g.w + shear[0];
+            const rows = glyph.h;
+            for (glyph.bits[0..rows], out.bits[0..rows], shear[0..rows]) |b, *o, s| {
+                o.* = b << @intCast(s);
+            }
+            out.w = glyph.w + shear[0];
         },
     }
     return out;
@@ -139,24 +142,25 @@ const sand = @backingInt(palette.Color.sand);
 const snow = @backingInt(palette.Color.snow);
 
 // palette indices of one cell, row major
-pub fn bake(s: Glyph, style: font_faces.Face) [cell * cell]u8 {
+pub fn bake(glyph: Glyph, style: font_faces.Face) [cell * cell]u8 {
     var px: [cell * cell]u8 = @splat(0);
     const body: u8 = switch (style) {
         .dark => navy,
         .gild => sand,
         else => snow,
     };
-    for (0..s.h) |y| for (0..cell) |x| {
+    for (0..glyph.h) |y| for (0..cell) |x| {
         const xi: isize = @intCast(x);
         const yi: isize = @intCast(y);
-        if (s.on(xi, yi)) {
+        if (glyph.on(xi, yi)) {
             px[y * cell + x] = body;
-        } else if (style != .dark and s.on(xi - 1, yi - 1)) {
+        } else if (style != .dark and glyph.on(xi - 1, yi - 1)) {
             px[y * cell + x] = ink;
         }
     };
     if (style != .dark) for (0..cell) |x| {
-        if (s.on(@as(isize, @intCast(x)) - 1, @intCast(s.h - 1))) px[s.h * cell + x] = ink;
+        const left: isize = @as(isize, @intCast(x)) - 1;
+        if (glyph.on(left, @intCast(glyph.h - 1))) px[glyph.h * cell + x] = ink;
     };
     return px;
 }

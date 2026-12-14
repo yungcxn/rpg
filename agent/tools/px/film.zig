@@ -106,9 +106,9 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     const cell_w = try art.cli.number(usize, rest[0]);
     const cell_h = try art.cli.number(usize, rest[1]);
     const strip = try film(ctx.arena, grid, cell_w, cell_h, ground.px, scale);
-    const p = try view.preview(ctx.arena, strip, 1, 1);
-    try image.file.write_png(ctx.io, ctx.arena, rest[2], p);
-    try out.print("wrote {s} {d}x{d}\n", .{ rest[2], p.w, p.h });
+    const preview = try view.preview(ctx.arena, strip, 1, 1);
+    try image.file.write_png(ctx.io, ctx.arena, rest[2], preview);
+    try out.print("wrote {s} {d}x{d}\n", .{ rest[2], preview.w, preview.h });
 }
 
 test "film: the onion skin is the frame before on a checker, the rest the backdrop" {

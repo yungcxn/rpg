@@ -24,8 +24,8 @@ pub const Stroke = struct {
 // the strokes of `joint` whose speed peaks over `min` rest heights per second; a peak is
 // the fastest frame within 0.15 s, the stroke between it and its neighbours ends at the
 // slowest frame between them
-pub fn strokes(gpa: std.mem.Allocator, m: bvh.Motion, joint: usize, min: f64) ![]Stroke {
-    const n = m.frames;
+pub fn strokes(gpa: std.mem.Allocator, motion: bvh.Motion, joint: usize, min: f64) ![]Stroke {
+    const n = motion.frames;
     const rel = try gpa.alloc([3]f64, n);
     defer gpa.free(rel);
     const fwd = try gpa.alloc([2]f64, n);
@@ -33,22 +33,22 @@ pub fn strokes(gpa: std.mem.Allocator, m: bvh.Motion, joint: usize, min: f64) ![
     const root = try gpa.alloc([3]f64, n);
     defer gpa.free(root);
     for (0..n) |f| {
-        const pos = try bvh.positions(gpa, m, f);
+        const pos = try bvh.positions(gpa, motion, f);
         defer gpa.free(pos);
         for (&rel[f], pos[joint], pos[0]) |*r, p, o| r.* = p - o;
-        fwd[f] = bvh.forward(m, pos);
+        fwd[f] = bvh.forward(motion, pos);
         root[f] = pos[0];
     }
-    const tall = try bvh.rest_height(gpa, m);
+    const tall = try bvh.rest_height(gpa, motion);
     const speed = try gpa.alloc(f64, n);
     defer gpa.free(speed);
     speed[0] = 0;
     for (1..n) |f| {
         var d: f64 = 0;
         for (rel[f], rel[f - 1]) |a, b| d += (a - b) * (a - b);
-        speed[f] = @sqrt(d) / m.frame_time / tall;
+        speed[f] = @sqrt(d) / motion.frame_time / tall;
     }
-    const half = frames_in(m, 0.05);
+    const half = frames_in(motion, 0.05);
     const smooth = try gpa.alloc(f64, n);
     defer gpa.free(smooth);
     for (smooth, 0..) |*s, f| {
@@ -58,7 +58,7 @@ pub fn strokes(gpa: std.mem.Allocator, m: bvh.Motion, joint: usize, min: f64) ![
         for (speed[lo..hi]) |x| sum += x;
         s.* = sum / @as(f64, @floatFromInt(hi - lo));
     }
-    const reach = frames_in(m, 0.15);
+    const reach = frames_in(motion, 0.15);
     var peaks: std.ArrayList(usize) = .empty;
     defer peaks.deinit(gpa);
     for (1..n) |f| {
@@ -109,28 +109,28 @@ pub fn strokes(gpa: std.mem.Allocator, m: bvh.Motion, joint: usize, min: f64) ![
     return out;
 }
 
-fn frames_in(m: bvh.Motion, seconds: f64) usize {
-    return @max(1, @as(usize, @intFromFloat(@round(seconds / m.frame_time))));
+fn frames_in(motion: bvh.Motion, seconds: f64) usize {
+    return @max(1, @as(usize, @intFromFloat(@round(seconds / motion.frame_time))));
 }
 
 test "strokes: one fast arm raise between still frames, its travel forward and up" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
-    const a = arena.allocator();
-    var m = try bvh.parse(a, bvh.sample);
+    const allocator = arena.allocator();
+    var motion = try bvh.parse(allocator, bvh.sample);
     const frames = 60;
-    const values = try a.alloc(f64, frames * m.channels);
+    const values = try allocator.alloc(f64, frames * motion.channels);
     // the right arm's x rotation (its second channel): still, 0 to -90 in frames 20 to 30
     // (smoothed over 0.1 s the fast part spreads 6 frames each way)
-    const arm_x = m.joints[bvh.find(m, "RightArm").?].first + 1;
+    const arm_x = motion.joints[bvh.find(motion, "RightArm").?].first + 1;
     for (0..frames) |f| {
-        const v = values[f * m.channels ..][0..m.channels];
-        @memcpy(v, m.frame(0));
+        const v = values[f * motion.channels ..][0..motion.channels];
+        @memcpy(v, motion.frame(0));
         v[arm_x] = -90 * @min(1, @as(f64, @floatFromInt(f -| 20)) / 10);
     }
-    m.values = values;
-    m.frames = frames;
-    const s = try strokes(a, m, bvh.find(m, "RightHand").?, 0.5);
+    motion.values = values;
+    motion.frames = frames;
+    const s = try strokes(allocator, motion, bvh.find(motion, "RightHand").?, 0.5);
     try std.testing.expectEqual(@as(usize, 1), s.len);
     try std.testing.expect(s[0].from <= 20 and s[0].to >= 30);
     try std.testing.expect(s[0].peak > 20 and s[0].peak < 30);

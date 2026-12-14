@@ -62,11 +62,11 @@ pub fn lint(gpa: std.mem.Allocator, io: std.Io, root: std.Io.Dir, out: *std.Io.W
 
     var drafts = root.openDir(io, drafts_path, .{ .iterate = true }) catch return hits;
     defer drafts.close(io);
-    var it = drafts.iterate();
-    while (try it.next(io)) |e| {
-        if (e.kind != .file or std.mem.indexOf(u8, open, e.name) != null) continue;
+    var entries = drafts.iterate();
+    while (try entries.next(io)) |entry| {
+        if (entry.kind != .file or std.mem.indexOf(u8, open, entry.name) != null) continue;
         const say = "{s}/{s}: no open.json entry names it (delete it)\n";
-        try out.print(say, .{ drafts_path, e.name });
+        try out.print(say, .{ drafts_path, entry.name });
         hits += 1;
     }
     return hits;
@@ -81,10 +81,10 @@ fn txt_files(
     var names: std.ArrayList([]const u8) = .empty;
     var dir = root.openDir(io, path, .{ .iterate = true }) catch return names.items;
     defer dir.close(io);
-    var it = dir.iterate();
-    while (try it.next(io)) |e| {
-        if (e.kind == .file and std.mem.endsWith(u8, e.name, ".txt"))
-            try names.append(gpa, try gpa.dupe(u8, e.name));
+    var entries = dir.iterate();
+    while (try entries.next(io)) |entry| {
+        if (entry.kind == .file and std.mem.endsWith(u8, entry.name, ".txt"))
+            try names.append(gpa, try gpa.dupe(u8, entry.name));
     }
     return names.items;
 }
@@ -118,8 +118,8 @@ fn has_word(text: []const u8, word: []const u8) bool {
     return false;
 }
 
-fn is_word_char(c: u8) bool {
-    return std.ascii.isAlphanumeric(c) or c == '-' or c == '_';
+fn is_word_char(char: u8) bool {
+    return std.ascii.isAlphanumeric(char) or char == '-' or char == '_';
 }
 
 fn first_line(text: []const u8) []const u8 {
@@ -171,9 +171,9 @@ test "lint names unindexed docs, a missing kind, a draft no job names" {
         .{ "agent/drafts/kept.txt", "x\n" },
         .{ "agent/drafts/old.txt", "x\n" },
     };
-    for (files) |f| {
-        try tmp.dir.createDirPath(io, std.fs.path.dirname(f[0]).?);
-        try tmp.dir.writeFile(io, .{ .sub_path = f[0], .data = f[1] });
+    for (files) |file| {
+        try tmp.dir.createDirPath(io, std.fs.path.dirname(file[0]).?);
+        try tmp.dir.writeFile(io, .{ .sub_path = file[0], .data = file[1] });
     }
     var buf: [2048]u8 = undefined;
     var w: std.Io.Writer = .fixed(&buf);

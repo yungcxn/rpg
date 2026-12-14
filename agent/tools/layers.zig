@@ -38,8 +38,8 @@ pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const gpa = init.gpa;
     var buf: [4096]u8 = undefined;
-    var fw = std.Io.File.stdout().writerStreaming(io, &buf);
-    const out = &fw.interface;
+    var stdout = std.Io.File.stdout().writerStreaming(io, &buf);
+    const out = &stdout.interface;
 
     var hits: usize = 0;
     for (roots) |top| {
@@ -47,19 +47,19 @@ pub fn main(init: std.process.Init) !void {
         defer dir.close(io);
         var walker = try dir.walk(gpa);
         defer walker.deinit();
-        while (try walker.next(io)) |e| {
-            if (e.kind != .file or !std.mem.endsWith(u8, e.basename, ".zig")) continue;
-            const data = try dir.readFileAlloc(io, e.path, gpa, .unlimited);
+        while (try walker.next(io)) |entry| {
+            if (entry.kind != .file or !std.mem.endsWith(u8, entry.basename, ".zig")) continue;
+            const data = try dir.readFileAlloc(io, entry.path, gpa, .unlimited);
             defer gpa.free(data);
-            const path = try std.fs.path.join(gpa, &.{ top, e.path });
+            const path = try std.fs.path.join(gpa, &.{ top, entry.path });
             defer gpa.free(path);
             hits += try import_names(gpa, out, path, data);
             hits += try file_case(out, path, data);
             if (top.ptr != root.ptr) continue;
-            const in_game = std.mem.startsWith(u8, e.path, game);
-            if (in_game) hits += try check(gpa, out, e.path[game.len..], data);
-            hits += try unused(out, e.path, data);
-            hits += try nested(out, e.path);
+            const in_game = std.mem.startsWith(u8, entry.path, game);
+            if (in_game) hits += try check(gpa, out, entry.path[game.len..], data);
+            hits += try unused(out, entry.path, data);
+            hits += try nested(out, entry.path);
         }
     }
     try out.flush();
@@ -120,11 +120,11 @@ fn import_names(
         const open = " = @import(\"";
         const tail = ".zig\");";
         if (!std.mem.startsWith(u8, body, head) or !std.mem.endsWith(u8, body, tail)) continue;
-        const eq = std.mem.indexOf(u8, body, open) orelse continue;
-        const name = body[head.len..eq];
+        const equals_at = std.mem.indexOf(u8, body, open) orelse continue;
+        const name = body[head.len..equals_at];
         const target = try std.fs.path.resolvePosix(gpa, &.{
             std.fs.path.dirname(path) orelse "",
-            body[eq + open.len .. body.len - 3],
+            body[equals_at + open.len .. body.len - 3],
         });
         defer gpa.free(target);
         if (named_after(name, target)) continue;
@@ -146,10 +146,11 @@ fn named_after(name: []const u8, target: []const u8) bool {
     }
     var bare_name: [128]u8 = undefined;
     var bare_stem: [128]u8 = undefined;
-    const n = unscored(&bare_name, name) orelse return false;
-    const s = unscored(&bare_stem, stem) orelse return false;
-    if (n.len <= s.len or !std.ascii.endsWithIgnoreCase(n, s)) return false;
-    return prefixed_by(n[0 .. n.len - s.len], folders[0..count]);
+    const plain_name = unscored(&bare_name, name) orelse return false;
+    const plain_stem = unscored(&bare_stem, stem) orelse return false;
+    if (plain_name.len <= plain_stem.len) return false;
+    if (!std.ascii.endsWithIgnoreCase(plain_name, plain_stem)) return false;
+    return prefixed_by(plain_name[0 .. plain_name.len - plain_stem.len], folders[0..count]);
 }
 
 // the prefix is folder words in path order, each whole or without its plural s
@@ -170,10 +171,10 @@ fn prefixed_by(prefix: []const u8, folders: []const []const u8) bool {
 
 fn unscored(buf: *[128]u8, text: []const u8) ?[]const u8 {
     var len: usize = 0;
-    for (text) |c| {
-        if (c == '_') continue;
+    for (text) |char| {
+        if (char == '_') continue;
         if (len == buf.len) return null;
-        buf[len] = c;
+        buf[len] = char;
         len += 1;
     }
     return buf[0..len];
@@ -197,8 +198,8 @@ fn has_fields(data: []const u8) bool {
         const body = if (std.mem.startsWith(u8, line, "pub ")) line[4..] else line;
         const colon = std.mem.indexOf(u8, body, ": ") orelse continue;
         if (colon == 0 or !std.ascii.isLower(body[0]) and body[0] != '_') continue;
-        for (body[0..colon]) |c| {
-            if (!std.ascii.isLower(c) and !std.ascii.isDigit(c) and c != '_') break;
+        for (body[0..colon]) |char| {
+            if (!std.ascii.isLower(char) and !std.ascii.isDigit(char) and char != '_') break;
         } else return true;
     }
     return false;
@@ -227,10 +228,10 @@ fn unused(out: *std.Io.Writer, path: []const u8, data: []const u8) !usize {
 fn alias_name(line: []const u8) ?[]const u8 {
     const head = "const ";
     if (!std.mem.startsWith(u8, line, head) or !std.mem.endsWith(u8, line, ";")) return null;
-    const eq = std.mem.indexOf(u8, line, " = ") orelse return null;
-    const typed = line[head.len..eq];
+    const equals_at = std.mem.indexOf(u8, line, " = ") orelse return null;
+    const typed = line[head.len..equals_at];
     const name = typed[0 .. std.mem.indexOfScalar(u8, typed, ':') orelse typed.len];
-    const value = line[eq + 3 .. line.len - 1];
+    const value = line[equals_at + 3 .. line.len - 1];
     if (std.mem.startsWith(u8, value, "@import(\"")) {
         const close = std.mem.indexOf(u8, value, "\")") orelse return null;
         const rest = value[close + 2 ..];
@@ -242,7 +243,10 @@ fn alias_name(line: []const u8) ?[]const u8 {
 // identifiers joined by dots, nothing else
 fn is_path(text: []const u8) bool {
     if (text.len == 0 or std.ascii.isDigit(text[0])) return false;
-    for (text) |c| if (!std.ascii.isAlphanumeric(c) and c != '_' and c != '.') return false;
+    for (text) |char| {
+        const path_char = std.ascii.isAlphanumeric(char) or char == '_' or char == '.';
+        if (!path_char) return false;
+    }
     return true;
 }
 
@@ -273,16 +277,16 @@ fn word_count(data: []const u8, word: []const u8) usize {
     return n;
 }
 
-fn is_word(c: u8) bool {
-    return std.ascii.isAlphanumeric(c) or c == '_';
+fn is_word(char: u8) bool {
+    return std.ascii.isAlphanumeric(char) or char == '_';
 }
 
 fn rank_of(path: []const u8) ?u8 {
     const top = path[0 .. std.mem.indexOfScalar(u8, path, '/') orelse path.len];
-    for (ranks) |r| if (std.mem.eql(u8, r[0], top)) return r[1];
+    for (ranks) |rank| if (std.mem.eql(u8, rank[0], top)) return rank[1];
     if (top.len == path.len) {
         const stem = std.fs.path.stem(top);
-        for (ranks) |r| if (std.ascii.eqlIgnoreCase(r[0], stem)) return r[1];
+        for (ranks) |rank| if (std.ascii.eqlIgnoreCase(rank[0], stem)) return rank[1];
     }
     return null;
 }

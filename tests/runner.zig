@@ -41,7 +41,9 @@ pub const Split = struct {
 
         fn add(self: *Side, out: []const i16) void {
             self.loudness.add(out);
-            for (out) |v| self.peak = @max(self.peak, @as(i32, @intCast(@abs(@as(i32, v)))));
+            for (out) |sample| {
+                self.peak = @max(self.peak, @as(i32, @intCast(@abs(@as(i32, sample)))));
+            }
         }
     };
 };
@@ -54,19 +56,19 @@ const Part = struct {
         .water, .buzz, .spark, .ping, .creak, .drip, .thunder, .thunder_near,
     };
 
-    fn is_ambient(s: sim.recipes.Id) bool {
-        return std.mem.indexOfScalar(sim.recipes.Id, &ambient_sounds, s) != null;
+    fn is_ambient(sound: sim.recipes.Id) bool {
+        return std.mem.indexOfScalar(sim.recipes.Id, &ambient_sounds, sound) != null;
     }
 
     fn hear(self: Part, game: *const sim.Game) void {
-        var it = game.sounds.iterator();
-        while (it.next()) |e| {
-            if (is_ambient(e.sound) != self.ambient) continue;
-            self.mixer.play(@backingInt(e.sound), e.gain, e.pan, e.pitch);
+        var queued = game.sounds.iterator();
+        while (queued.next()) |entry| {
+            if (is_ambient(entry.sound) != self.ambient) continue;
+            self.mixer.play(@backingInt(entry.sound), entry.gain, entry.pan, entry.pitch);
         }
         if (!self.ambient) return;
         self.mixer.set_levels(&game.beds.values);
-        for (game.calls.slice()) |c| self.mixer.play_call(c);
+        for (game.calls.slice()) |call| self.mixer.play_call(call);
     }
 
     fn mix(self: Part, game: *const sim.Game, side: *Split.Side, out: []i16) void {
@@ -135,20 +137,20 @@ pub fn run_into(
                 mix_ns += @intCast(start.untilNow(out_sink.io, .awake).nanoseconds);
             } else mixer.mix(out);
             if (sink) |out_sink| if (out_sink.split) |split| {
-                const n = out.len;
+                const count = out.len;
                 const amb: Part = .{ .mixer = &amb_mixer, .ambient = true };
                 const fg: Part = .{ .mixer = &fg_mixer, .ambient = false };
-                amb.mix(&game, &split.ambience, split_pcm[0..n]);
-                fg.mix(&game, &split.foreground, split_pcm[0..n]);
+                amb.mix(&game, &split.ambience, split_pcm[0..count]);
+                fg.mix(&game, &split.foreground, split_pcm[0..count]);
             };
             meter.add(out);
             place.add(&game, out);
             hash.update(std.mem.sliceAsBytes(out));
             if (sink) |out_sink| try out_sink.pcm.writeAll(std.mem.sliceAsBytes(out));
-            if (sink) |out_sink| if (out_sink.calls) |w| for (game.calls.slice()) |call| {
+            if (sink) |out_sink| if (out_sink.calls) |writer| for (game.calls.slice()) |call| {
                 const seconds = @as(f32, @floatFromInt(game.tick)) / engine.layout.ticks_per_second;
                 const what = sim.ambience.call_name(call.call);
-                try w.print("{d:.1} {s} far={d} answers={d}\n", .{
+                try writer.print("{d:.1} {s} far={d} answers={d}\n", .{
                     seconds, what, call.far, call.answers,
                 });
             };

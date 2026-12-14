@@ -182,12 +182,12 @@ pub fn run_pair(io: std.Io, gpa: std.mem.Allocator, out: *std.Io.Writer, list: [
     const text = try std.Io.Dir.cwd().readFileAlloc(io, list, gpa, .unlimited);
     var lines = std.mem.tokenizeScalar(u8, text, '\n');
     while (lines.next()) |line| {
-        var it = std.mem.tokenizeScalar(u8, line, ' ');
-        const path = it.next() orelse continue;
-        const base = std.meta.stringToEnum(Base, it.next() orelse return error.Line) orelse
+        var words = std.mem.tokenizeScalar(u8, line, ' ');
+        const path = words.next() orelse continue;
+        const base = std.meta.stringToEnum(Base, words.next() orelse return error.Line) orelse
             return error.Line;
         var tabs: std.ArrayList(Tab) = .empty;
-        while (it.next()) |t| {
+        while (words.next()) |t| {
             const colon = std.mem.indexOfScalar(u8, t, ':') orelse return error.Line;
             var sides: std.ArrayList(Strip) = .empty;
             var files = std.mem.tokenizeScalar(u8, t[colon + 1 ..], '+');

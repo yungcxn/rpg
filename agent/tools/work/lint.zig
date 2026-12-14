@@ -24,14 +24,14 @@ pub fn all(
     out: *std.Io.Writer,
 ) !usize {
     var hits: usize = 0;
-    const open_text = root.readFileAlloc(io, open_path, gpa, .unlimited) catch |e| {
-        try out.print("{s}: {s}\n", .{ open_path, @errorName(e) });
+    const open_text = root.readFileAlloc(io, open_path, gpa, .unlimited) catch |err| {
+        try out.print("{s}: {s}\n", .{ open_path, @errorName(err) });
         return 1;
     };
     if (std.json.parseFromSliceLeaky(work.Open, gpa, open_text, .{})) |open| {
         hits += try lint_jobs(gpa, open, pages, io, out);
-    } else |e| {
-        try out.print("{s}: {s}\n", .{ open_path, @errorName(e) });
+    } else |err| {
+        try out.print("{s}: {s}\n", .{ open_path, @errorName(err) });
         hits += 1;
     }
     hits += try lint_pretty(work.Open, gpa, open_text, open_path, true, out);
@@ -50,8 +50,8 @@ fn lint_file(
     path: []const u8,
     out: *std.Io.Writer,
 ) !usize {
-    const text = root.readFileAlloc(io, path, gpa, .unlimited) catch |e| {
-        try out.print("{s}: {s}\n", .{ path, @errorName(e) });
+    const text = root.readFileAlloc(io, path, gpa, .unlimited) catch |err| {
+        try out.print("{s}: {s}\n", .{ path, @errorName(err) });
         return 1;
     };
     return lint_pretty(T, gpa, text, path, false, out);
@@ -66,8 +66,8 @@ fn lint_pretty(
     comptime sort: bool,
     out: *std.Io.Writer,
 ) !usize {
-    var value = std.json.parseFromSliceLeaky(T, gpa, text, .{}) catch |e| {
-        try out.print("{s}: {s}\n", .{ path, @errorName(e) });
+    var value = std.json.parseFromSliceLeaky(T, gpa, text, .{}) catch |err| {
+        try out.print("{s}: {s}\n", .{ path, @errorName(err) });
         return 1;
     };
     if (sort) value = work.sorted(gpa, value) catch return 0; // lint_jobs names the cycle
@@ -80,11 +80,11 @@ fn lint_done(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, out: *std.Io.
     const text = root.readFileAlloc(io, done_path, gpa, .unlimited) catch return 0;
     var hits: usize = 0;
     var n: usize = 0;
-    var it = std.mem.tokenizeScalar(u8, text, '\n');
-    while (it.next()) |l| {
+    var lines = std.mem.tokenizeScalar(u8, text, '\n');
+    while (lines.next()) |line| {
         n += 1;
-        _ = std.json.parseFromSliceLeaky(work.Done, gpa, l, .{}) catch |e| {
-            try out.print("{s}:{d}: {s}\n", .{ done_path, n, @errorName(e) });
+        _ = std.json.parseFromSliceLeaky(work.Done, gpa, line, .{}) catch |err| {
+            try out.print("{s}:{d}: {s}\n", .{ done_path, n, @errorName(err) });
             hits += 1;
         };
     }
@@ -107,41 +107,43 @@ fn lint_jobs(
         out: *std.Io.Writer,
         id: []const u8,
         hits: *usize,
-        fn say(p: @This(), comptime fmt: []const u8, args: anytype) !void {
-            try p.out.print(open_path ++ ": {s}: " ++ fmt ++ "\n", .{p.id} ++ args);
-            p.hits.* += 1;
+        fn say(self: @This(), comptime fmt: []const u8, args: anytype) !void {
+            try self.out.print(open_path ++ ": {s}: " ++ fmt ++ "\n", .{self.id} ++ args);
+            self.hits.* += 1;
         }
     };
     for (open.topics, 0..) |topic, i| {
-        const p: Problem = .{ .out = out, .id = topic, .hits = &hits };
-        if (!kebab(topic)) try p.say("topic is not kebab case", .{});
+        const problem: Problem = .{ .out = out, .id = topic, .hits = &hits };
+        if (!kebab(topic)) try problem.say("topic is not kebab case", .{});
         for (open.topics[0..i]) |o| {
-            if (std.mem.eql(u8, o, topic)) try p.say("duplicate topic", .{});
+            if (std.mem.eql(u8, o, topic)) try problem.say("duplicate topic", .{});
         }
     }
     for (open.jobs, 0..) |job, i| {
-        const p: Problem = .{ .out = out, .id = job.id, .hits = &hits };
-        try lint_id(open.jobs, job.id, i, null, p);
+        const problem: Problem = .{ .out = out, .id = job.id, .hits = &hits };
+        try lint_id(open.jobs, job.id, i, null, problem);
         if (job.title.len == 0 or chars(job.title) > max_title)
-            try p.say("title empty or over {d} chars", .{max_title});
+            try problem.say("title empty or over {d} chars", .{max_title});
         if (work.topic_rank(open.topics, job.topic) == open.topics.len)
-            try p.say("topic {s} is not in topics", .{job.topic});
-        if (!stamp(job.at)) try p.say("at is not YYYY-MM-DD HH:MM", .{});
-        try lint_notes(job.notes, max_notes, p);
+            try problem.say("topic {s} is not in topics", .{job.topic});
+        if (!stamp(job.at)) try problem.say("at is not YYYY-MM-DD HH:MM", .{});
+        try lint_notes(job.notes, max_notes, problem);
         for (job.after) |a| {
-            if (std.mem.eql(u8, a, job.id)) try p.say("after itself", .{});
-            if (work.index_of(open.jobs, a) == null) try p.say("after {s} is not a job", .{a});
+            if (std.mem.eql(u8, a, job.id)) try problem.say("after itself", .{});
+            if (work.index_of(open.jobs, a) == null) {
+                try problem.say("after {s} is not a job", .{a});
+            }
         }
-        if (job.postponed) |why| if (why.len == 0) try p.say("postponed with no reason", .{});
-        if (job.state == .done) try p.say("a job is never done: work done closes it", .{});
+        if (job.postponed) |why| if (why.len == 0) try problem.say("postponed with no reason", .{});
+        if (job.state == .done) try problem.say("a job is never done: work done closes it", .{});
         // what waits on the user is always in next, and work blocked on the user lists the
         // question job in its after list
         if (work.on_user(work.derived(job)) and job.after.len != 0)
-            try p.say("a {s} job waits on the user alone: its after stays empty, work that " ++
-                "needs the answer lists this job instead", .{@tagName(work.derived(job))});
+            try problem.say("a {s} job waits on the user alone: its after stays empty, work " ++
+                "that needs the answer lists this job instead", .{@tagName(work.derived(job))});
         if (job.subs != null and job.page != null)
-            try p.say("a job with subs keeps its pages on the subs", .{});
-        if (job.subs == null) try lint_page(job.state, job.page, reviews, io, p);
+            try problem.say("a job with subs keeps its pages on the subs", .{});
+        if (job.subs == null) try lint_page(job.state, job.page, reviews, io, problem);
         for (work.subs_of(job), 0..) |s, k| {
             const q: Problem = .{ .out = out, .id = s.id, .hits = &hits };
             try lint_id(open.jobs, s.id, i, k, q);
@@ -161,15 +163,23 @@ fn lint_jobs(
 }
 
 // ids are kebab case and unique over jobs and subs alike (work done takes either)
-fn lint_id(jobs: []const work.Job, id: []const u8, job: usize, sub: ?usize, p: anytype) !void {
-    if (!kebab(id)) try p.say("id is not kebab case", .{});
+fn lint_id(
+    jobs: []const work.Job,
+    id: []const u8,
+    job: usize,
+    sub: ?usize,
+    problem: anytype,
+) !void {
+    if (!kebab(id)) try problem.say("id is not kebab case", .{});
     const first = work.find(jobs, id) orelse return;
-    if (first.job != job or !std.meta.eql(first.sub, sub)) try p.say("duplicate id", .{});
+    if (first.job != job or !std.meta.eql(first.sub, sub)) try problem.say("duplicate id", .{});
 }
 
-fn lint_notes(notes: []const []const u8, most: usize, p: anytype) !void {
-    if (notes.len > most) try p.say("more than {d} notes", .{most});
-    for (notes) |n| if (chars(n) > max_note) try p.say("a note over {d} chars", .{max_note});
+fn lint_notes(notes: []const []const u8, most: usize, problem: anytype) !void {
+    if (notes.len > most) try problem.say("more than {d} notes", .{most});
+    for (notes) |note| {
+        if (chars(note) > max_note) try problem.say("a note over {d} chars", .{max_note});
+    }
 }
 
 fn lint_page(
@@ -177,24 +187,24 @@ fn lint_page(
     page: ?[]const u8,
     reviews: ?std.Io.Dir,
     io: std.Io,
-    p: anytype,
+    problem: anytype,
 ) !void {
     if ((state == .review) != (page != null))
-        try p.say("a page goes with state review, and only there", .{});
+        try problem.say("a page goes with state review, and only there", .{});
     const name = page orelse return;
     if (std.mem.indexOfScalar(u8, name, '/') != null)
-        try p.say("page {s} is a path: the dir name alone (the hook matches it)", .{name});
+        try problem.say("page {s} is a path: the dir name alone (the hook matches it)", .{name});
     if (reviews) |dir| _ = dir.statFile(io, name, .{}) catch
-        try p.say("page {s} is not in " ++ pages_path, .{name});
+        try problem.say("page {s} is not in " ++ pages_path, .{name});
 }
 
-fn chars(s: []const u8) usize {
-    return std.unicode.utf8CountCodepoints(s) catch s.len;
+fn chars(text: []const u8) usize {
+    return std.unicode.utf8CountCodepoints(text) catch text.len;
 }
 
 fn kebab(id: []const u8) bool {
     if (id.len == 0) return false;
-    for (id) |c| switch (c) {
+    for (id) |char| switch (char) {
         'a'...'z', '0'...'9', '-' => {},
         else => return false,
     };
@@ -203,11 +213,11 @@ fn kebab(id: []const u8) bool {
 
 fn stamp(at: []const u8) bool {
     if (at.len != 16) return false;
-    for (at, 0..) |c, i| switch (i) {
-        4, 7 => if (c != '-') return false,
-        10 => if (c != ' ') return false,
-        13 => if (c != ':') return false,
-        else => if (!std.ascii.isDigit(c)) return false,
+    for (at, 0..) |char, i| switch (i) {
+        4, 7 => if (char != '-') return false,
+        10 => if (char != ' ') return false,
+        13 => if (char != ':') return false,
+        else => if (!std.ascii.isDigit(char)) return false,
     };
     return true;
 }
@@ -264,8 +274,8 @@ test "lint names the job or sub and the problem" {
     var pathed = [_]work.Job{work.job_of("r", &.{})};
     pathed[0].state = .review;
     pathed[0].page = "agent/pages/2026-12-08-x";
-    const p = try lint_text(gpa, tmp.dir, null, .{ .topics = &.{"a"}, .jobs = &pathed });
-    try t.expect(std.mem.indexOf(u8, p, "r: page agent/pages/2026-12-08-x is a path") != null);
+    const found = try lint_text(gpa, tmp.dir, null, .{ .topics = &.{"a"}, .jobs = &pathed });
+    try t.expect(std.mem.indexOf(u8, found, "r: page agent/pages/2026-12-08-x is a path") != null);
     var good = [_]work.Job{ work.job_of("a", &.{}), work.job_of("b", &.{"a"}) };
     good[0].subs = &.{work.sub_of("a1", .ready)};
     good[0].state = .ready;

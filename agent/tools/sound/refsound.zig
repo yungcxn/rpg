@@ -54,7 +54,7 @@ fn run(init: std.process.Init) !void {
     const io = init.io;
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
-    for (args) |a| if (std.mem.eql(u8, a, "--help")) return error.Help;
+    for (args) |arg| if (std.mem.eql(u8, arg, "--help")) return error.Help;
     if (args.len < 2) return error.Usage;
 
     const home = init.environ_map.get("HOME") orelse return fail("no HOME", .{});
@@ -164,10 +164,10 @@ fn query_of(arena: std.mem.Allocator, words: []const []const u8) ![]const u8 {
     var q: std.ArrayList(u8) = .empty;
     for (words, 0..) |word, i| {
         if (i > 0) try q.append(arena, '+');
-        for (word) |c| {
-            if (std.ascii.isAlphanumeric(c) or c == '-' or c == '_') {
-                try q.append(arena, c);
-            } else try q.print(arena, "%{X:0>2}", .{c});
+        for (word) |char| {
+            if (std.ascii.isAlphanumeric(char) or char == '-' or char == '_') {
+                try q.append(arena, char);
+            } else try q.print(arena, "%{X:0>2}", .{char});
         }
     }
     return q.items;
@@ -207,14 +207,14 @@ test "a manifest line: id, sha or -, then license, author and name" {
 test "query words joined by +, the rest percent encoded" {
     var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
     defer arena.deinit();
-    const q = try query_of(arena.allocator(), &.{ "wolf", "howl&x" });
-    try std.testing.expectEqualStrings("wolf+howl%26x", q);
+    const query = try query_of(arena.allocator(), &.{ "wolf", "howl&x" });
+    try std.testing.expectEqualStrings("wolf+howl%26x", query);
 }
 
 test "sha256 as lower hex" {
-    const h = hex_sha256("abc");
+    const hex = hex_sha256("abc");
     try std.testing.expectEqualStrings(
         "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
-        &h,
+        &hex,
     );
 }

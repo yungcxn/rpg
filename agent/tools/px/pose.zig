@@ -100,8 +100,8 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     var frames: std.ArrayList(usize) = .empty;
     const keys = std.mem.eql(u8, words[2], "keys");
     if (keys) {
-        var it = std.mem.splitScalar(u8, words[3], ',');
-        while (it.next()) |key| try frames.append(arena, try art.cli.number(usize, key));
+        var tokens = std.mem.splitScalar(u8, words[3], ',');
+        while (tokens.next()) |key| try frames.append(arena, try art.cli.number(usize, key));
     } else {
         if (words.len < 5) return error.Usage;
         const from = try art.cli.number(usize, words[2]);

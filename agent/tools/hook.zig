@@ -56,8 +56,8 @@ fn run(init: std.process.Init) !void {
     if (args.len < 2) return error.Usage;
     const root = std.Io.Dir.cwd();
     var out_buf: [4096]u8 = undefined;
-    var fw = std.Io.File.stdout().writerStreaming(io, &out_buf);
-    const out = &fw.interface;
+    var stdout = std.Io.File.stdout().writerStreaming(io, &out_buf);
+    const out = &stdout.interface;
     defer out.flush() catch {};
 
     if (std.mem.eql(u8, args[1], "start")) {
@@ -66,8 +66,8 @@ fn run(init: std.process.Init) !void {
     }
 
     var in_buf: [4096]u8 = undefined;
-    var in = std.Io.File.stdin().reader(io, &in_buf);
-    const raw = try in.interface.allocRemaining(arena, .unlimited);
+    var stdin = std.Io.File.stdin().reader(io, &in_buf);
+    const raw = try stdin.interface.allocRemaining(arena, .unlimited);
     const input = try std.json.parseFromSliceLeaky(Input, arena, raw, .{
         .ignore_unknown_fields = true,
     });
@@ -105,11 +105,11 @@ fn shared_cpu(io: std.Io, gpa: std.mem.Allocator) !bool {
     const parent = std.os.linux.getppid();
     var proc = try std.Io.Dir.openDirAbsolute(io, "/proc", .{ .iterate = true });
     defer proc.close(io);
-    var it = proc.iterate();
-    while (try it.next(io)) |e| {
-        const pid = std.fmt.parseInt(i32, e.name, 10) catch continue;
+    var entries = proc.iterate();
+    while (try entries.next(io)) |entry| {
+        const pid = std.fmt.parseInt(i32, entry.name, 10) catch continue;
         if (pid == parent) continue;
-        const path = try std.fmt.allocPrint(gpa, "{s}/comm", .{e.name});
+        const path = try std.fmt.allocPrint(gpa, "{s}/comm", .{entry.name});
         const comm = proc.readFileAlloc(io, path, gpa, .limited(64)) catch continue;
         if (is_heavy(std.mem.trimEnd(u8, comm, "\n"))) return true;
     }
@@ -117,7 +117,7 @@ fn shared_cpu(io: std.Io, gpa: std.mem.Allocator) !bool {
 }
 
 fn is_heavy(name: []const u8) bool {
-    for (heavy) |h| if (std.mem.eql(u8, name, h)) return true;
+    for (heavy) |heavy_name| if (std.mem.eql(u8, name, heavy_name)) return true;
     return false;
 }
 
@@ -159,13 +159,14 @@ fn start(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, out: *std.Io.Writ
         try out.print("== {s} (work tree --short; the board shows the whole list)\n", .{
             work.open_path,
         });
-        work.tree(gpa, open, true, out) catch |e| try out.print("{s}\n", .{@errorName(e)});
-    } else |e| try out.print("{s}: {s}\n", .{ work.open_path, @errorName(e) });
-    if (store.load(debt.Debt, io, gpa, root, debt.debt_path)) |d| {
+        work.tree(gpa, open, true, out) catch |err| try out.print("{s}\n", .{@errorName(err)});
+    } else |err| try out.print("{s}: {s}\n", .{ work.open_path, @errorName(err) });
+    if (store.load(debt.Debt, io, gpa, root, debt.debt_path)) |debt_file| {
         try out.print("== {s}\n", .{debt.debt_path});
-        for (d.entries) |e| if (e.cmd) |cmd| {
-            try out.print("- slow {s}: {d:.0}s ({s})\n", .{ cmd, e.secs orelse 0, e.at[0..10] });
-        } else try out.print("- {s}\n", .{clip(e.what orelse e.note, 96)});
+        for (debt_file.entries) |entry| if (entry.cmd) |cmd| {
+            const secs = entry.secs orelse 0;
+            try out.print("- slow {s}: {d:.0}s ({s})\n", .{ cmd, secs, entry.at[0..10] });
+        } else try out.print("- {s}\n", .{clip(entry.what orelse entry.note, 96)});
     } else |_| {}
     for (try unlisted_pages(io, gpa, root)) |page| {
         try out.print("stale review page (no entry): {s}/{s}\n", .{ work.pages_path, page });
@@ -173,16 +174,16 @@ fn start(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, out: *std.Io.Writ
     const done = root.readFileAlloc(io, work.done_path, gpa, .unlimited) catch return;
     try out.print("== {s} (last {d})\n", .{ work.done_path, done_tail });
     var lines = std.mem.tokenizeScalar(u8, shell.tail(done, done_tail), '\n');
-    while (lines.next()) |l| {
-        const d = std.json.parseFromSliceLeaky(work.Done, gpa, l, .{}) catch continue;
-        try out.print("{s} {s} ({s})\n", .{ d.at, d.title, d.how });
+    while (lines.next()) |line| {
+        const done_entry = std.json.parseFromSliceLeaky(work.Done, gpa, line, .{}) catch continue;
+        try out.print("{s} {s} ({s})\n", .{ done_entry.at, done_entry.title, done_entry.how });
     }
 }
 
 // at most n bytes, cut at a char boundary
-fn clip(text: []const u8, n: usize) []const u8 {
-    if (text.len <= n) return text;
-    var end = n;
+fn clip(text: []const u8, limit: usize) []const u8 {
+    if (text.len <= limit) return text;
+    var end = limit;
     while (end > 0 and (text[end] & 0xc0) == 0x80) end -= 1;
     return text[0..end];
 }
@@ -194,18 +195,20 @@ fn unlisted_pages(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir) ![]const
     var dir = root.openDir(io, work.pages_path, .{ .iterate = true }) catch return &.{};
     defer dir.close(io);
     var pages: std.ArrayList([]const u8) = .empty;
-    var it = dir.iterate();
-    while (try it.next(io)) |e| {
-        if (e.kind != .directory or e.name[0] == '.' or listed(open, e.name)) continue;
-        try pages.append(gpa, try gpa.dupe(u8, e.name));
+    var entries = dir.iterate();
+    while (try entries.next(io)) |entry| {
+        if (entry.kind != .directory or entry.name[0] == '.' or listed(open, entry.name)) continue;
+        try pages.append(gpa, try gpa.dupe(u8, entry.name));
     }
     return pages.items;
 }
 
 fn listed(open: work.Open, page: []const u8) bool {
     for (open.jobs) |job| {
-        if (job.page) |p| if (std.mem.eql(u8, p, page)) return true;
-        for (work.subs_of(job)) |s| if (s.page) |p| if (std.mem.eql(u8, p, page)) return true;
+        if (job.page) |page_name| if (std.mem.eql(u8, page_name, page)) return true;
+        for (work.subs_of(job)) |sub| if (sub.page) |page_name| {
+            if (std.mem.eql(u8, page_name, page)) return true;
+        };
     }
     return false;
 }

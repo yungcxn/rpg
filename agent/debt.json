@@ -47,8 +47,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-14 14:38",
-      "secs": 24.057637205,
+      "at": "2026-12-14 17:44",
+      "secs": 23.574,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -59,8 +59,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-14 17:11",
-      "secs": 97.750542093,
+      "at": "2026-12-14 17:51",
+      "secs": 102.575852198,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -152,6 +152,11 @@
       "secs": 87.583,
       "budget": 10,
       "cmd": "zig fmt",
+      "note": ""
+    },
+    {
+      "at": "2026-12-14 18:00",
+      "what": "bug: zig build px -- page <kitframes> <out> <name> crashes (SEGV) for ram, saber, punch, cannon_2..5, punch_1..5 and every saber_<level>_<move> at HEAD 9c45d267 too; hover, rail, cannon, cannon_1, shadow, latch, heal draw (found in style-pass, not yet looked into)",
       "note": ""
     }
   ]

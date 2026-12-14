@@ -64,24 +64,24 @@ fn walk(
     comptime path: []const u8,
 ) !void {
     inline for (comptime std.meta.declarations(T)) |name| {
-        const v = @field(T, name);
-        const V = @TypeOf(v);
+        const value = @field(T, name);
+        const V = @TypeOf(value);
         const at = path ++ "." ++ name;
         if (V == engine.Strip.Look) {
             inline for (comptime std.meta.fieldNames(engine.Strip.Look)) |field| {
-                if (@TypeOf(@field(v, field)) != engine.Strip.Strips) continue;
+                if (@TypeOf(@field(value, field)) != engine.Strip.Strips) continue;
                 for (std.enums.values(engine.Strip.Dir)) |dir| {
                     const format = at ++ "." ++ field ++ ".{t}";
                     const full_path = try std.fmt.allocPrint(gpa, format, .{dir});
-                    try out.append(gpa, try entry(gpa, full_path, @field(v, field).get(dir)));
+                    try out.append(gpa, try entry(gpa, full_path, @field(value, field).get(dir)));
                 }
             }
         } else if (V == engine.Strip) {
-            try out.append(gpa, try entry(gpa, at, v));
+            try out.append(gpa, try entry(gpa, at, value));
         } else if (V == engine.Strip.Strips) {
             for (std.enums.values(engine.Strip.Dir)) |dir| {
                 const full_path = try std.fmt.allocPrint(gpa, at ++ ".{t}", .{dir});
-                try out.append(gpa, try entry(gpa, full_path, v.get(dir)));
+                try out.append(gpa, try entry(gpa, full_path, value.get(dir)));
             }
         } else if (V == std.enums.EnumArray(engine.Strip.Arc, engine.Strip.Strips)) {
             for (
@@ -90,12 +90,12 @@ fn walk(
                 ),
             ) |arc| for (std.enums.values(engine.Strip.Dir)) |dir| {
                 const full_path = try std.fmt.allocPrint(gpa, at ++ ".{t}.{t}", .{ arc, dir });
-                try out.append(gpa, try entry(gpa, full_path, v.get(arc).get(dir)));
+                try out.append(gpa, try entry(gpa, full_path, value.get(arc).get(dir)));
             };
-        } else if (V == type and @typeInfo(v) == .@"struct" and v != engine.Strip and
-            v != engine.layout.Cell)
+        } else if (V == type and @typeInfo(value) == .@"struct" and value != engine.Strip and
+            value != engine.layout.Cell)
         {
-            try walk(gpa, out, v, at);
+            try walk(gpa, out, value, at);
         }
     }
 }

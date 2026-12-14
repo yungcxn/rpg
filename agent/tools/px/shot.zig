@@ -46,8 +46,8 @@ fn texture_of(gpa: std.mem.Allocator, mat: u8, grid: art.Grid) !render.Texture {
 
 fn frame_set(csv: []const u8) !u64 {
     var set: u64 = 0;
-    var it = std.mem.tokenizeScalar(u8, csv, ',');
-    while (it.next()) |f| {
+    var words = std.mem.tokenizeScalar(u8, csv, ',');
+    while (words.next()) |f| {
         const i = try art.cli.number(usize, f);
         if (i >= 64) return error.BadPaste;
         set |= @as(u64, 1) << @intCast(i);
@@ -277,8 +277,8 @@ fn spec_lines(arena: std.mem.Allocator, spec: []const u8) ![]SpecLine {
         const t = std.mem.trim(u8, line, " \r");
         if (t.len == 0 or t[0] == '#') continue;
         var fields_list: std.ArrayList([]const u8) = .empty;
-        var it = std.mem.tokenizeScalar(u8, t, ' ');
-        while (it.next()) |word| try fields_list.append(arena, word);
+        var words = std.mem.tokenizeScalar(u8, t, ' ');
+        while (words.next()) |word| try fields_list.append(arena, word);
         const fields = fields_list.items;
         if (fields.len < 3) return error.BadSpecLine;
         var opts = fields[3..];

@@ -73,8 +73,8 @@ const Parts = struct {
     fn next(self: *Parts) ?[]const u8 {
         while (true) {
             if (self.parts) |*parts| while (parts.next()) |part| {
-                const c = unwrap(part);
-                if (c.len > 0) return c;
+                const command = unwrap(part);
+                if (command.len > 0) return command;
             };
             const line = self.lines.next() orelse return null;
             self.parts = std.mem.tokenizeAny(u8, line, "&;|");
@@ -89,50 +89,50 @@ pub fn budget_for_compound(budgets: []const BudgetLine, cmd: []const u8) Budget 
     var first: ?[]const u8 = null;
     var count: usize = 0;
     var parts: Parts = .of(cmd);
-    while (parts.next()) |c| {
-        if (std.mem.startsWith(u8, c, "cd ")) continue;
-        if (first == null) first = c;
+    while (parts.next()) |part| {
+        if (std.mem.startsWith(u8, part, "cd ")) continue;
+        if (first == null) first = part;
         count += 1;
-        const b = budget_for(budgets, c);
-        if (b.named and (best == null or b.secs > best.?.secs)) best = b;
+        const budget = budget_for(budgets, part);
+        if (budget.named and (best == null or budget.secs > best.?.secs)) best = budget;
     }
-    var b = best orelse budget_for(budgets, first orelse cmd);
-    b.compound = count > 1;
-    return b;
+    var budget = best orelse budget_for(budgets, first orelse cmd);
+    budget.compound = count > 1;
+    return budget;
 }
 
 /// a shell loop runs its body many times on purpose, flock waits on a lock: either total is no
 /// single runtime
 fn looped(cmd: []const u8) bool {
     var parts: Parts = .of(cmd);
-    while (parts.next()) |c| {
-        for ([_][]const u8{ "for ", "while ", "until ", "flock " }) |kw|
-            if (std.mem.startsWith(u8, c, kw)) return true;
+    while (parts.next()) |part| {
+        for ([_][]const u8{ "for ", "while ", "until ", "flock " }) |keyword|
+            if (std.mem.startsWith(u8, part, keyword)) return true;
     }
     return false;
 }
 
 /// the command inside `time`, `timeout <n>`, `(` wrappers
 fn unwrap(part: []const u8) []const u8 {
-    var c = std.mem.trim(u8, part, " \t()");
+    var trimmed = std.mem.trim(u8, part, " \t()");
     while (true) {
-        if (std.mem.startsWith(u8, c, "time ")) {
-            c = std.mem.trimStart(u8, c[5..], " (");
-        } else if (std.mem.startsWith(u8, c, "timeout ")) {
-            const rest = std.mem.trimStart(u8, c[8..], " ");
-            const end = std.mem.indexOfScalar(u8, rest, ' ') orelse return c;
-            c = std.mem.trimStart(u8, rest[end..], " ");
-        } else return c;
+        if (std.mem.startsWith(u8, trimmed, "time ")) {
+            trimmed = std.mem.trimStart(u8, trimmed[5..], " (");
+        } else if (std.mem.startsWith(u8, trimmed, "timeout ")) {
+            const rest = std.mem.trimStart(u8, trimmed[8..], " ");
+            const end = std.mem.indexOfScalar(u8, rest, ' ') orelse return trimmed;
+            trimmed = std.mem.trimStart(u8, rest[end..], " ");
+        } else return trimmed;
     }
 }
 
-fn first_words(s: []const u8, n: usize) []const u8 {
+fn first_words(text: []const u8, count: usize) []const u8 {
     var seen: usize = 0;
-    for (s, 0..) |c, i| if (c == ' ') {
+    for (text, 0..) |char, i| if (char == ' ') {
         seen += 1;
-        if (seen == n) return s[0..i];
+        if (seen == count) return text[0..i];
     };
-    return s;
+    return text;
 }
 
 /// notes the command as debt when it ran over its budget
@@ -146,9 +146,9 @@ pub fn check(
     if (looped(cmd)) return;
     const budgets = store.load(Budgets, io, gpa, root, budgets_path) catch
         Budgets{};
-    const b = budget_for_compound(budgets.budgets, cmd);
-    if (secs <= b.secs or (b.compound and !b.named)) return;
-    try note(io, gpa, root, b.key, secs, b.secs);
+    const budget = budget_for_compound(budgets.budgets, cmd);
+    if (secs <= budget.secs or (budget.compound and !budget.named)) return;
+    try note(io, gpa, root, budget.key, secs, budget.secs);
 }
 
 pub fn note(
@@ -163,12 +163,12 @@ pub fn note(
     const at = try store.now(io, gpa);
     var entries: std.ArrayList(DebtEntry) = .empty;
     try entries.appendSlice(gpa, debt.entries);
-    for (entries.items) |*e| {
-        const cmd = e.cmd orelse continue;
+    for (entries.items) |*entry| {
+        const cmd = entry.cmd orelse continue;
         if (!std.mem.eql(u8, cmd, key)) continue;
-        e.at = at;
-        e.secs = secs;
-        e.budget = budget;
+        entry.at = at;
+        entry.secs = secs;
+        entry.budget = budget;
         break;
     } else try entries.append(gpa, .{ .at = at, .secs = secs, .budget = budget, .cmd = key });
     const text = try store.render(gpa, Debt{ .entries = entries.items });
@@ -196,8 +196,8 @@ test "compound commands: the part with a named budget decides" {
         .{ .prefix = "*", .secs = 30 },
     };
     const cmd = "python3 -I - <<'X'\nprint(1)\nX\nzig fmt x; zig build test 2>&1 | tail";
-    const c = budget_for_compound(b, cmd);
-    try std.testing.expectEqualStrings("zig build test", c.key);
+    const found = budget_for_compound(b, cmd);
+    try std.testing.expectEqualStrings("zig build test", found.key);
     const python = budget_for_compound(b, "python3 -I - x");
     try std.testing.expectEqualStrings("python3 -I -", python.key);
     const wrapped = "sed -i x f && time (timeout 600 zig build test 2>&1 | head)";

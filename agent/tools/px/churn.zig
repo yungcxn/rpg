@@ -22,9 +22,9 @@ pub const Frame = struct {
     h: u32,
     px: []u32,
 
-    fn at(f: Frame, x: i64, y: i64) u32 {
-        if (x < 0 or y < 0 or x >= f.w or y >= f.h) return 0;
-        return f.px[@as(usize, @intCast(y)) * f.w + @as(usize, @intCast(x))];
+    fn at(frame: Frame, x: i64, y: i64) u32 {
+        if (x < 0 or y < 0 or x >= frame.w or y >= frame.h) return 0;
+        return frame.px[@as(usize, @intCast(y)) * frame.w + @as(usize, @intCast(x))];
     }
 };
 
@@ -49,26 +49,26 @@ pub fn whole_frame(gpa: std.mem.Allocator, img: png.Rgba) !Frame {
     return .{ .w = img.w, .h = img.h, .px = px };
 }
 
-pub fn crop(gpa: std.mem.Allocator, img: png.Rgba, r: art.Rect) !png.Rgba {
-    if (r.x + r.w > img.w or r.y + r.h > img.h) return error.OutsideSheet;
+pub fn crop(gpa: std.mem.Allocator, img: png.Rgba, rect: art.Rect) !png.Rgba {
+    if (rect.x + rect.w > img.w or rect.y + rect.h > img.h) return error.OutsideSheet;
     const out: png.Rgba = .{
-        .w = @intCast(r.w),
-        .h = @intCast(r.h),
-        .px = try gpa.alloc(u8, r.w * r.h * 4),
+        .w = @intCast(rect.w),
+        .h = @intCast(rect.h),
+        .px = try gpa.alloc(u8, rect.w * rect.h * 4),
     };
-    for (0..r.h) |y| for (0..r.w) |x| {
-        out.at(x, y).* = img.at(r.x + x, r.y + y).*;
+    for (0..rect.h) |y| for (0..rect.w) |x| {
+        out.at(x, y).* = img.at(rect.x + x, rect.y + y).*;
     };
     return out;
 }
 
 pub fn strip_frames(gpa: std.mem.Allocator, strip: Strip) ![]Frame {
     const out = try gpa.alloc(Frame, strip.frames());
-    for (out, 0..) |*f, k| {
-        f.* = .{ .w = strip.cw, .h = strip.ch, .px = try gpa.alloc(u32, strip.cw * strip.ch) };
+    for (out, 0..) |*frame, k| {
+        frame.* = .{ .w = strip.cw, .h = strip.ch, .px = try gpa.alloc(u32, strip.cw * strip.ch) };
         for (0..strip.ch) |y| for (0..strip.cw) |x| {
             const px = strip.px(@intCast(k), @intCast(x), @intCast(y));
-            f.px[y * strip.cw + x] = pack(&px);
+            frame.px[y * strip.cw + x] = pack(&px);
         };
     }
     return out;
@@ -129,27 +129,27 @@ fn blob_before(_: void, a: Blob, b: Blob) bool {
 }
 
 // the first n blobs of the rect as frames, each pasted bottom centre into one common cell
-pub fn blob_frames(gpa: std.mem.Allocator, img: png.Rgba, rect: art.Rect, n: u32) ![]Frame {
+pub fn blob_frames(gpa: std.mem.Allocator, img: png.Rgba, rect: art.Rect, count: u32) ![]Frame {
     const found = try blobs(gpa, img, rect);
-    if (found.len < n or n == 0) return error.Frames;
+    if (found.len < count or count == 0) return error.Frames;
     var cw: u32 = 0;
     var ch: u32 = 0;
-    for (found[0..n]) |b| {
+    for (found[0..count]) |b| {
         cw = @max(cw, @as(u32, @intCast(b.box.w)));
         ch = @max(ch, @as(u32, @intCast(b.box.h)));
     }
     cw += 2 * ref_shift;
     ch += 2 * ref_shift;
-    const bg = pack(img.at(0, 0));
-    const out = try gpa.alloc(Frame, n);
-    for (out, found[0..n]) |*f, b| {
+    const background = pack(img.at(0, 0));
+    const out = try gpa.alloc(Frame, count);
+    for (out, found[0..count]) |*f, b| {
         f.* = .{ .w = cw, .h = ch, .px = try gpa.alloc(u32, cw * ch) };
         @memset(f.px, 0);
         const ox = (cw - b.box.w) / 2;
         const oy = ch - ref_shift - b.box.h;
         for (0..b.box.h) |y| for (0..b.box.w) |x| {
             const v = pack(img.at(b.box.x + x, b.box.y + y));
-            if (v != bg) f.px[(oy + y) * cw + ox + x] = v;
+            if (v != background) f.px[(oy + y) * cw + ox + x] = v;
         };
     }
     return out;
@@ -165,12 +165,12 @@ fn differs(a: Frame, b: Frame, dx: i64, dy: i64) u32 {
     return n;
 }
 
-fn moved(gpa: std.mem.Allocator, f: Frame, dx: i64, dy: i64) !Frame {
-    const out: Frame = .{ .w = f.w, .h = f.h, .px = try gpa.alloc(u32, f.px.len) };
-    for (0..f.h) |y| for (0..f.w) |x| {
+fn moved(gpa: std.mem.Allocator, frame: Frame, dx: i64, dy: i64) !Frame {
+    const out: Frame = .{ .w = frame.w, .h = frame.h, .px = try gpa.alloc(u32, frame.px.len) };
+    for (0..frame.h) |y| for (0..frame.w) |x| {
         const xi: i64 = @intCast(x);
         const yi: i64 = @intCast(y);
-        out.px[y * f.w + x] = f.at(xi - dx, yi - dy);
+        out.px[y * frame.w + x] = frame.at(xi - dx, yi - dy);
     };
     return out;
 }
@@ -215,9 +215,9 @@ pub fn distinct(gpa: std.mem.Allocator, frames: []const Frame) ![]Frame {
 pub fn steps(gpa: std.mem.Allocator, frames: []const Frame, shift: u32) ![]u32 {
     if (frames.len < 2) return error.Frames;
     for (frames) |f| if (f.w != frames[0].w or f.h != frames[0].h) return error.Cell;
-    const al = try aligned(gpa, frames, shift);
-    const out = try gpa.alloc(u32, al.len);
-    for (out, 0..) |*s, i| s.* = differs(al[i], al[(i + 1) % al.len], 0, 0);
+    const shifted = try aligned(gpa, frames, shift);
+    const out = try gpa.alloc(u32, shifted.len);
+    for (out, 0..) |*cost, i| cost.* = differs(shifted[i], shifted[(i + 1) % shifted.len], 0, 0);
     return out;
 }
 
@@ -238,11 +238,11 @@ pub fn parse_manifest(gpa: std.mem.Allocator, text: []const u8) ![]Ref {
     while (lines.next()) |raw| {
         const line = std.mem.trim(u8, raw, " \r");
         if (line.len == 0 or line[0] == ';') continue;
-        var it = std.mem.tokenizeScalar(u8, line, ' ');
-        const name = it.next() orelse return error.Line;
-        const sheet = it.next() orelse return error.Line;
+        var words = std.mem.tokenizeScalar(u8, line, ' ');
+        const name = words.next() orelse return error.Line;
+        const sheet = words.next() orelse return error.Line;
         var v: [6]u32 = undefined;
-        for (&v) |*n| n.* = std.fmt.parseInt(u32, it.next() orelse return error.Line, 10) catch
+        for (&v) |*n| n.* = std.fmt.parseInt(u32, words.next() orelse return error.Line, 10) catch
             return error.Line;
         try out.append(gpa, .{
             .name = name,
@@ -262,18 +262,23 @@ pub fn reference_bar(gpa: std.mem.Allocator, refs: []const Ref) !u32 {
     return shell.median(u32, all);
 }
 
-pub fn measure_ref(io: std.Io, gpa: std.mem.Allocator, r: Ref) !Stats {
-    const path = try std.mem.concat(gpa, u8, &.{ reference_dir, r.sheet });
+pub fn measure_ref(io: std.Io, gpa: std.mem.Allocator, ref: Ref) !Stats {
+    const path = try std.mem.concat(gpa, u8, &.{ reference_dir, ref.sheet });
     const img = try image.file.read(io, gpa, path);
-    const frames = try blob_frames(gpa, img, r.rect, r.frames);
+    const frames = try blob_frames(gpa, img, ref.rect, ref.frames);
     return stats(gpa, try steps(gpa, frames, ref_shift));
 }
 
-pub fn print_steps(out: *std.Io.Writer, name: []const u8, s: []const u32, st: Stats) !void {
+pub fn print_steps(
+    out: *std.Io.Writer,
+    name: []const u8,
+    costs: []const u32,
+    summary: Stats,
+) !void {
     try out.print("{s}: steps", .{name});
-    for (s) |v| try out.print(" {d}", .{v});
+    for (costs) |v| try out.print(" {d}", .{v});
     try out.print(" | min {d} median {d} max {d} mean {d}\n", .{
-        st.min, st.median, st.max, st.mean,
+        summary.min, summary.median, summary.max, summary.mean,
     });
 }
 
@@ -331,9 +336,9 @@ test "blobs: sorted by row then x, specks dropped, frames pasted bottom centre" 
     try std.testing.expectEqual(@as(usize, 2), found.len);
     try std.testing.expectEqual(@as(u32, 1), found[0].box.x);
     try std.testing.expectEqual(@as(u32, 7), found[1].box.w);
-    const fr = try blob_frames(gpa, img, .{ .x = 0, .y = 0, .w = 20, .h = 8 }, 2);
-    try std.testing.expectEqual(fr[0].w, fr[1].w);
-    try std.testing.expectEqual(fr[0].h, fr[1].h);
+    const pasted = try blob_frames(gpa, img, .{ .x = 0, .y = 0, .w = 20, .h = 8 }, 2);
+    try std.testing.expectEqual(pasted[0].w, pasted[1].w);
+    try std.testing.expectEqual(pasted[0].h, pasted[1].h);
 }
 
 test "manifest: a line per cycle, comments skipped, the bar is the median of the medians" {
@@ -444,11 +449,11 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
         );
         frames = list;
     }
-    const s = try steps(ctx.arena, try distinct(ctx.arena, frames), shift);
-    const st = try stats(ctx.arena, s);
-    try print_steps(out, files.items[0], s, st);
+    const costs = try steps(ctx.arena, try distinct(ctx.arena, frames), shift);
+    const summary = try stats(ctx.arena, costs);
+    try print_steps(out, files.items[0], costs, summary);
     if (refs.len == 0) return;
-    const over = st.median > bar;
+    const over = summary.median > bar;
     try out.print("bar {d} (median of {d} reference cycles): {s}\n", .{
         bar, refs.len, if (over) "over" else "pass",
     });
@@ -459,16 +464,16 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
 
 fn print_refs(ctx: *Ctx, out: *std.Io.Writer, refs: []const Ref, bar: u32) !void {
     var stale = false;
-    for (refs) |r| {
-        const st = measure_ref(ctx.io, ctx.arena, r) catch |err| {
-            try out.print("{s}: {s}\n", .{ r.name, @errorName(err) });
+    for (refs) |ref| {
+        const summary = measure_ref(ctx.io, ctx.arena, ref) catch |err| {
+            try out.print("{s}: {s}\n", .{ ref.name, @errorName(err) });
             stale = true;
             continue;
         };
-        const note = if (st.median == r.median) "" else " STALE";
-        stale = stale or st.median != r.median;
+        const note = if (summary.median == ref.median) "" else " STALE";
+        stale = stale or summary.median != ref.median;
         try out.print("{s}: median {d} (manifest {d}) min {d} max {d} mean {d}{s}\n", .{
-            r.name, st.median, r.median, st.min, st.max, st.mean, note,
+            ref.name, summary.median, ref.median, summary.min, summary.max, summary.mean, note,
         });
     }
     try out.print("bar {d}\n", .{bar});

@@ -36,7 +36,7 @@ pub fn main(init: std.process.Init) !void {
 fn run(init: std.process.Init) !void {
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
-    for (args) |a| if (std.mem.eql(u8, a, "--help")) return error.Help;
+    for (args) |arg| if (std.mem.eql(u8, arg, "--help")) return error.Help;
     if (args.len < 4) return error.Usage;
     const rate = try std.fmt.parseInt(u32, args[2], 10);
     const channels = try std.fmt.parseInt(u32, args[3], 10);
@@ -50,24 +50,28 @@ fn run(init: std.process.Init) !void {
     var line: u32 = 0;
     const row = "rms {d:>6.1} db peak {d:>6.1} db silent {d:>3.0}% lufs {d:>6.1} clicks {d}";
     while (at < samples.len) : (at += step) {
-        const r = measure(samples[at..@min(samples.len, at + step)], rate, channels);
-        const s = r.stretch;
+        const result = measure(samples[at..@min(samples.len, at + step)], rate, channels);
+        const stretch = result.stretch;
         std.debug.print("{d:>6.1}s " ++ row ++ "\n", .{
-            @as(f32, @floatFromInt(line)) * secs, s.rms_db, s.peak_db, s.silent * 100, r.lufs,
-            s.clicks,
+            @as(f32, @floatFromInt(line)) * secs,
+            stretch.rms_db,
+            stretch.peak_db,
+            stretch.silent * 100,
+            result.lufs,
+            stretch.clicks,
         });
         line += 1;
     }
-    const r = measure(samples, rate, channels);
-    const all = r.stretch;
+    const result = measure(samples, rate, channels);
+    const all = result.stretch;
     std.debug.print("all    " ++ row ++ " clipped {d}\n", .{
-        all.rms_db, all.peak_db, all.silent * 100, r.lufs, all.clicks, all.clipped,
+        all.rms_db, all.peak_db, all.silent * 100, result.lufs, all.clicks, all.clipped,
     });
 }
 
 test "half the time quiet reads as half silent" {
     var x: [6400]i16 = @splat(0);
-    for (x[0..3200]) |*s| s.* = 8000;
+    for (x[0..3200]) |*sample| sample.* = 8000;
     try std.testing.expectApproxEqAbs(@as(f32, 0.5), measure(&x, 32000, 1).stretch.silent, 0.01);
 }
 
@@ -83,7 +87,7 @@ test "a -23 dbfs 1 khz stereo sine reads -23 lufs, no clicks" {
         wave[2 * i] = @intFromFloat(@round(@sin(x) * amp));
         wave[2 * i + 1] = wave[2 * i];
     }
-    const r = measure(&wave, rate, 2);
-    try std.testing.expectApproxEqAbs(@as(f32, -23), r.lufs, 0.1);
-    try std.testing.expectEqual(@as(u64, 0), r.stretch.clicks);
+    const result = measure(&wave, rate, 2);
+    try std.testing.expectApproxEqAbs(@as(f32, -23), result.lufs, 0.1);
+    try std.testing.expectEqual(@as(u64, 0), result.stretch.clicks);
 }

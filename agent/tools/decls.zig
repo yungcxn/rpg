@@ -112,14 +112,14 @@ pub fn compile_line(verbose: []const u8) ?[]const u8 {
 /// the line with its own cache dir, no binary and the time report
 pub fn retarget(gpa: std.mem.Allocator, line: []const u8) ![]const u8 {
     var out: std.ArrayList(u8) = .empty;
-    var it = std.mem.tokenizeScalar(u8, line, ' ');
-    while (it.next()) |a| {
-        if (std.mem.eql(u8, a, "--cache-dir")) {
-            _ = it.next() orelse return error.Usage;
+    var words = std.mem.tokenizeScalar(u8, line, ' ');
+    while (words.next()) |word| {
+        if (std.mem.eql(u8, word, "--cache-dir")) {
+            _ = words.next() orelse return error.Usage;
             try out.appendSlice(gpa, "--cache-dir " ++ cache_dir ++ " ");
             continue;
         }
-        try out.appendSlice(gpa, a);
+        try out.appendSlice(gpa, word);
         try out.append(gpa, ' ');
     }
     try out.appendSlice(gpa, "-fno-emit-bin --time-report");
@@ -163,17 +163,17 @@ fn report_of(gpa: std.mem.Allocator, body: []const u8) !Report {
     const head: Head = std.mem.bytesToValue(Head, body[0..@sizeOf(Head)]);
     var at: usize = @sizeOf(Head) + head.llvm_pass_timings_len;
     const files = try gpa.alloc([]const u8, head.files_len);
-    for (files) |*f| {
+    for (files) |*file| {
         const end = std.mem.indexOfScalarPos(u8, body, at, 0) orelse return error.Truncated;
-        f.* = body[at..end];
+        file.* = body[at..end];
         at = end + 1;
     }
     const decls = try gpa.alloc(Decl, head.decls_len);
-    for (decls) |*d| {
+    for (decls) |*decl| {
         const end = std.mem.indexOfScalarPos(u8, body, at, 0) orelse return error.Truncated;
         if (end + 1 + @sizeOf(DeclRecord) > body.len) return error.Truncated;
         const record = std.mem.bytesToValue(DeclRecord, body[end + 1 ..][0..@sizeOf(DeclRecord)]);
-        d.* = .{
+        decl.* = .{
             .name = body[at..end],
             .file = if (record.file < files.len) files[record.file] else "?",
             .sema_ns = record.sema_ns,
@@ -205,11 +205,11 @@ test "the rpg line is found and retargeted, a report parsed, the limit counted" 
     head.stats.cpu_ns_sema = 5 * std.time.ns_per_s;
     try body.appendSlice(gpa, std.mem.asBytes(&head));
     try body.appendSlice(gpa, "src/game/world/overworld.zig\x00");
-    for ([_]struct { []const u8, u64 }{ .{ "overworld", 3 }, .{ "w", 0 } }) |d| {
-        try body.appendSlice(gpa, d[0]);
+    for ([_]struct { []const u8, u64 }{ .{ "overworld", 3 }, .{ "w", 0 } }) |case| {
+        try body.appendSlice(gpa, case[0]);
         try body.append(gpa, 0);
         var record = std.mem.zeroes(DeclRecord);
-        record.sema_ns = d[1] * std.time.ns_per_s;
+        record.sema_ns = case[1] * std.time.ns_per_s;
         try body.appendSlice(gpa, std.mem.asBytes(&record));
     }
     var stream: std.ArrayList(u8) = .empty;

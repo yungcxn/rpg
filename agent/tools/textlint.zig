@@ -15,8 +15,8 @@ pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const gpa = init.gpa;
     var buf: [4096]u8 = undefined;
-    var fw = std.Io.File.stdout().writerStreaming(io, &buf);
-    const out = &fw.interface;
+    var stdout = std.Io.File.stdout().writerStreaming(io, &buf);
+    const out = &stdout.interface;
 
     var hits: usize = 0;
     var args = init.minimal.args.iterate();
@@ -34,8 +34,8 @@ pub fn main(init: std.process.Init) !void {
 
 fn scan(io: std.Io, gpa: std.mem.Allocator, out: *std.Io.Writer, path: []const u8) !usize {
     const cwd = std.Io.Dir.cwd();
-    const st = try cwd.statFile(io, path, .{});
-    if (st.kind != .directory) return check(io, gpa, out, cwd, path, path);
+    const stat = try cwd.statFile(io, path, .{});
+    if (stat.kind != .directory) return check(io, gpa, out, cwd, path, path);
     const in_agent = std.mem.eql(u8, std.mem.trimEnd(u8, path, "/"), "agent");
 
     var dir = try cwd.openDir(io, path, .{ .iterate = true });
@@ -44,15 +44,15 @@ fn scan(io: std.Io, gpa: std.mem.Allocator, out: *std.Io.Writer, path: []const u
     defer walker.deinit();
 
     var hits: usize = 0;
-    while (try walker.next(io)) |e| switch (e.kind) {
-        .directory => if (!is_skipped(e.basename))
-            try walker.enter(io, e),
-        .file => if (has_ext(e.basename)) {
-            const txt = std.mem.endsWith(u8, e.basename, ".txt");
-            if (txt and !(in_agent and is_doc(e.path))) continue;
-            const full = try std.fs.path.join(gpa, &.{ path, e.path });
+    while (try walker.next(io)) |entry| switch (entry.kind) {
+        .directory => if (!is_skipped(entry.basename))
+            try walker.enter(io, entry),
+        .file => if (has_ext(entry.basename)) {
+            const txt = std.mem.endsWith(u8, entry.basename, ".txt");
+            if (txt and !(in_agent and is_doc(entry.path))) continue;
+            const full = try std.fs.path.join(gpa, &.{ path, entry.path });
             defer gpa.free(full);
-            hits += try check(io, gpa, out, e.dir, e.basename, full);
+            hits += try check(io, gpa, out, entry.dir, entry.basename, full);
         },
         else => {},
     };
@@ -89,7 +89,7 @@ fn comment_problem(line: []const u8) ?[]const u8 {
     const word_end = std.mem.indexOfAny(u8, text, " :,;(") orelse text.len;
     // an opener before a capital is part of a name (A Billion Volt)
     const named = word_end + 1 < text.len and std.ascii.isUpper(text[word_end + 1]);
-    for (sentence_openers) |w| if (!named and std.mem.eql(u8, text[0..word_end], w))
+    for (sentence_openers) |opener| if (!named and std.mem.eql(u8, text[0..word_end], opener))
         return "a comment opens with a capital";
     return null;
 }
@@ -106,7 +106,7 @@ fn check(
     defer gpa.free(data);
 
     var hits: usize = 0;
-    var it = std.mem.splitScalar(u8, data, '\n');
+    var lines = std.mem.splitScalar(u8, data, '\n');
     var n: usize = 1;
     const doc = std.mem.endsWith(u8, shown, ".txt");
     const zig = std.mem.endsWith(u8, shown, ".zig");
@@ -114,13 +114,13 @@ fn check(
         try out.print("{s}:1: {s}\n", .{ shown, why });
         hits += 1;
     };
-    while (it.next()) |line| : (n += 1) {
+    while (lines.next()) |line| : (n += 1) {
         if (is_conflict(line)) {
             try out.print("{s}:{d}: merge conflict marker\n", .{ shown, n });
             hits += 1;
         }
-        if (doc) if (markdown_in(line)) |m| {
-            try out.print("{s}:{d}: markdown {s}\n", .{ shown, n, m });
+        if (doc) if (markdown_in(line)) |mark| {
+            try out.print("{s}:{d}: markdown {s}\n", .{ shown, n, mark });
             hits += 1;
         };
         if (zig) if (comment_problem(line)) |why| {
@@ -142,17 +142,17 @@ fn check(
 /// every .zig file opens with exactly one `//!` line saying what the file is or does, so
 /// `grep -h '^//!'` maps the code; nothing is exempt: build.zig has one, cdeps/ holds no zig
 fn header_problem(data: []const u8) ?[]const u8 {
-    var it = std.mem.splitScalar(u8, data, '\n');
-    const first = it.next() orelse "";
+    var lines = std.mem.splitScalar(u8, data, '\n');
+    const first = lines.next() orelse "";
     if (!std.mem.startsWith(u8, first, "//! ") or first.len == 4) return "no //! first line";
-    if (it.next()) |next| if (std.mem.startsWith(u8, next, "//!")) return "second //! line";
+    if (lines.next()) |next| if (std.mem.startsWith(u8, next, "//!")) return "second //! line";
     return null;
 }
 
 fn markdown_in(line: []const u8) ?[]const u8 {
     if (std.mem.startsWith(u8, line, "#")) return "heading";
     if (std.mem.startsWith(u8, line, "|")) return "table";
-    for (markdown) |m| if (std.mem.indexOf(u8, line, m) != null) return m;
+    for (markdown) |mark| if (std.mem.indexOf(u8, line, mark) != null) return mark;
     return null;
 }
 
@@ -164,12 +164,12 @@ fn is_conflict(line: []const u8) bool {
 /// a path below agent/: the txt files at the top (rules, README, taste), kb and playbooks
 fn is_doc(sub: []const u8) bool {
     if (std.mem.indexOfScalar(u8, sub, '/') == null) return true;
-    for (doc_dirs) |d| if (std.mem.startsWith(u8, sub, d)) return true;
+    for (doc_dirs) |dir| if (std.mem.startsWith(u8, sub, dir)) return true;
     return false;
 }
 
 fn is_skipped(name: []const u8) bool {
-    for (skip_dirs) |d| if (std.mem.eql(u8, name, d)) return true;
+    for (skip_dirs) |dir| if (std.mem.eql(u8, name, dir)) return true;
     return false;
 }
 

@@ -22,7 +22,7 @@
       "id": "advanced-refactor",
       "title": "advanced refactor: readability, layers, import names, tools, pointers",
       "topic": "code-style",
-      "state": "running",
+      "state": "ready",
       "at": "2026-12-14 13:50",
       "after": [],
       "notes": [
@@ -61,7 +61,7 @@
         {
           "id": "style-pass",
           "title": "apply folder by folder: same tests, goldens, perf; no behavior change",
-          "state": "running",
+          "state": "done",
           "notes": [
             "done: src/engine, src/game parts, systems, view, dev, top files, tools (2026-12-14)",
             "next agent/tools, tests; proof: textcheck (DEV=1 for dev code; data = baked assets)",

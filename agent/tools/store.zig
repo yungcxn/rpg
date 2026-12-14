@@ -4,8 +4,8 @@ const std = @import("std");
 
 /// the local time stamp "YYYY-MM-DD HH:MM" (std has no time zones: the date tool knows)
 pub fn now(io: std.Io, gpa: std.mem.Allocator) ![]const u8 {
-    const r = try std.process.run(gpa, io, .{ .argv = &.{ "date", "+%Y-%m-%d %H:%M" } });
-    return std.mem.trimEnd(u8, r.stdout, "\n");
+    const result = try std.process.run(gpa, io, .{ .argv = &.{ "date", "+%Y-%m-%d %H:%M" } });
+    return std.mem.trimEnd(u8, result.stdout, "\n");
 }
 
 pub fn load(

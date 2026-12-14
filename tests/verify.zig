@@ -13,118 +13,125 @@ pub const Error = error{
     TooManySounds,
 };
 
-pub fn all(g: *const sim.Game) Error!void {
-    try finite(g);
-    try on_map(g);
-    try feet_clear(g);
-    try stats(g);
-    try bag(g);
-    try mobs(g);
-    try sounds(g);
-    try lights(g);
+pub fn all(game: *const sim.Game) Error!void {
+    try finite(game);
+    try on_map(game);
+    try feet_clear(game);
+    try stats(game);
+    try bag(game);
+    try mobs(game);
+    try sounds(game);
+    try lights(game);
 }
 
-pub fn finite(g: *const sim.Game) Error!void {
-    try finite_xy(g.player.pos);
-    try finite_xy(sim.scene.focus(g, .{}));
-    for (g.carry.drops.items) |d| try finite_xy(d.pos);
+pub fn finite(game: *const sim.Game) Error!void {
+    try finite_xy(game.player.pos);
+    try finite_xy(sim.scene.focus(game, .{}));
+    for (game.carry.drops.items) |drop| try finite_xy(drop.pos);
 }
 
-fn finite_xy(v: [2]f32) Error!void {
-    if (!std.math.isFinite(v[0]) or !std.math.isFinite(v[1])) return error.NotFinite;
+fn finite_xy(point: [2]f32) Error!void {
+    if (!std.math.isFinite(point[0]) or !std.math.isFinite(point[1])) return error.NotFinite;
 }
 
 fn map_px() [2]f32 {
     return .{ sim.grid.w * engine.layout.tile_px, sim.grid.h * engine.layout.tile_px };
 }
 
-pub fn on_map(g: *const sim.Game) Error!void {
-    if (!inside(g.player.feet())) return error.OffMap;
+pub fn on_map(game: *const sim.Game) Error!void {
+    if (!inside(game.player.feet())) return error.OffMap;
 }
 
-fn inside(r: [4]f32) bool {
-    const m = map_px();
-    return r[0] >= 0 and r[1] >= 0 and r[0] + r[2] <= m[0] and r[1] + r[3] <= m[1];
+fn inside(box: [4]f32) bool {
+    const map = map_px();
+    return box[0] >= 0 and box[1] >= 0 and box[0] + box[2] <= map[0] and box[1] + box[3] <= map[1];
 }
 
-pub fn feet_clear(g: *const sim.Game) Error!void {
-    if (g.player.ledge_hop != null) return;
-    if (sim.grid.Tiles.first_solid_in(&g.solid, g.player.feet())) |t| {
+pub fn feet_clear(game: *const sim.Game) Error!void {
+    if (game.player.ledge_hop != null) return;
+    if (sim.grid.Tiles.first_solid_in(&game.solid, game.player.feet())) |t| {
         std.log.err("tick {d}: feet {any} overlap solid tile {d},{d}", .{
-            g.tick, g.player.feet(), t[0], t[1],
+            game.tick, game.player.feet(), t[0], t[1],
         });
         return error.FeetInSolid;
     }
 }
 
-pub fn stats(g: *const sim.Game) Error!void {
-    const ok = g.vitals.health <= g.skilltree.max_health and
-        in(g.vitals.stamina, @floatFromInt(g.skilltree.vessel)) and
-        in(g.vitals.mana, @floatFromInt(g.skilltree.vessel)) and
-        in(g.vitals.wolf_time, sim.Game.wolf_max);
+pub fn stats(game: *const sim.Game) Error!void {
+    const ok = game.vitals.health <= game.skilltree.max_health and
+        in(game.vitals.stamina, @floatFromInt(game.skilltree.vessel)) and
+        in(game.vitals.mana, @floatFromInt(game.skilltree.vessel)) and
+        in(game.vitals.wolf_time, sim.Game.wolf_max);
     if (!ok) {
         std.log.err("tick {d}: hp {d} stamina {d} mana {d} wolf {d}", .{
-            g.tick, g.vitals.health, g.vitals.stamina, g.vitals.mana, g.vitals.wolf_time,
+            game.tick,
+            game.vitals.health,
+            game.vitals.stamina,
+            game.vitals.mana,
+            game.vitals.wolf_time,
         });
         return error.OutOfRange;
     }
 }
 
-fn in(v: f32, max: f32) bool {
-    return std.math.isFinite(v) and v >= 0 and v <= max;
+fn in(value: f32, max: f32) bool {
+    return std.math.isFinite(value) and value >= 0 and value <= max;
 }
 
-pub fn bag(g: *const sim.Game) Error!void {
-    try bag_of(&g.inventory);
+pub fn bag(game: *const sim.Game) Error!void {
+    try bag_of(&game.inventory);
 }
 
 fn bag_of(inv: *const sim.Inventory) Error!void {
     if (!inv.sound()) return error.BadBag;
 }
 
-pub fn mobs(g: *const sim.Game) Error!void {
-    const r = &g.mobs;
-    for (0..r.n) |i| {
-        const whole = r.row(i).poise;
-        try finite_xy(r.pos[i]);
-        try finite_xy(r.face[i]);
-        const guarded = @intFromBool(r.row(i).guard != null);
-        if (r.pick[i] >= r.row(i).attacks.len + guarded) return error.OutOfRange;
-        if (!inside(r.body_of(i))) return error.OffMap;
-        if (r.hp[i] > r.row(i).hp) return error.OutOfRange;
-        if (r.poise[i] == 0 or r.poise[i] > whole) return error.OutOfRange;
-        if ((r.poise[i] < whole) != (r.poise_rest[i] > 0)) return error.OutOfRange;
-        if (sim.grid.Tiles.first_solid_in(&g.solid, r.base_of(i)) != null) return error.FeetInSolid;
+pub fn mobs(game: *const sim.Game) Error!void {
+    const table = &game.mobs;
+    for (0..table.n) |i| {
+        const whole = table.row(i).poise;
+        try finite_xy(table.pos[i]);
+        try finite_xy(table.face[i]);
+        const guarded = @intFromBool(table.row(i).guard != null);
+        if (table.pick[i] >= table.row(i).attacks.len + guarded) return error.OutOfRange;
+        if (!inside(table.body_of(i))) return error.OffMap;
+        if (table.hp[i] > table.row(i).hp) return error.OutOfRange;
+        if (table.poise[i] == 0 or table.poise[i] > whole) return error.OutOfRange;
+        if ((table.poise[i] < whole) != (table.poise_rest[i] > 0)) return error.OutOfRange;
+        if (sim.grid.Tiles.first_solid_in(&game.solid, table.base_of(i)) != null) {
+            return error.FeetInSolid;
+        }
     }
 }
 
-pub fn lights(g: *const sim.Game) Error!void {
+pub fn lights(game: *const sim.Game) Error!void {
     var buf: [engine.layout.max_lights]engine.layout.Light = undefined;
     const view = [2]f32{ 320, 180 };
-    const f = sim.scene.focus(g, .{});
-    const cam = [2]f32{ f[0] - view[0] / 2, f[1] - view[1] / 2 };
-    for (sim.lights.lights(&buf, g, .{}, cam, view)) |l| {
-        const ok = std.math.isFinite(l.x) and std.math.isFinite(l.y) and
-            std.math.isFinite(l.height) and std.math.isFinite(l.radius) and l.radius > 0;
+    const focus = sim.scene.focus(game, .{});
+    const cam = [2]f32{ focus[0] - view[0] / 2, focus[1] - view[1] / 2 };
+    for (sim.lights.lights(&buf, game, .{}, cam, view)) |light| {
+        const all_finite = std.math.isFinite(light.x) and std.math.isFinite(light.y) and
+            std.math.isFinite(light.height) and std.math.isFinite(light.radius);
+        const ok = all_finite and light.radius > 0;
         if (!ok) return error.NotFinite;
     }
 }
 
-pub fn sounds(g: *const sim.Game) Error!void {
-    if (g.sounds.count() > engine.Mixer.voices) return error.TooManySounds;
+pub fn sounds(game: *const sim.Game) Error!void {
+    if (game.sounds.count() > engine.Mixer.voices) return error.TooManySounds;
 }
 
 test "a fresh game holds every invariant" {
-    var g = sim.Game.init();
-    try all(&g);
+    var game = sim.Game.init();
+    try all(&game);
     try std.testing.expect(!in(-1, 1) and !in(2, 1) and !in(std.math.nan(f32), 1));
 }
 
 test "a mob pushed into a wall is caught" {
-    var g = sim.Game.init();
-    try std.testing.expect(g.mobs.n > 0);
+    var game = sim.Game.init();
+    try std.testing.expect(game.mobs.n > 0);
     var wall: usize = 0;
-    for (g.solid, 0..) |solid, i| {
+    for (game.solid, 0..) |solid, i| {
         const x = i % sim.grid.w;
         const y = i / sim.grid.w;
         if (solid and x > 2 and y > 2 and x + 3 < sim.grid.w and y + 3 < sim.grid.h) {
@@ -137,7 +144,8 @@ test "a mob pushed into a wall is caught" {
         @as(f32, @floatFromInt(wall % sim.grid.w)) * tile,
         @as(f32, @floatFromInt(wall / sim.grid.w)) * tile,
     };
-    const b = g.mobs.base_of(0);
-    g.mobs.pos[0] = .{ at[0] - (b[0] - g.mobs.pos[0][0]), at[1] - (b[1] - g.mobs.pos[0][1]) };
-    try std.testing.expectError(error.FeetInSolid, mobs(&g));
+    const base = game.mobs.base_of(0);
+    const pos = game.mobs.pos[0];
+    game.mobs.pos[0] = .{ at[0] - (base[0] - pos[0]), at[1] - (base[1] - pos[1]) };
+    try std.testing.expectError(error.FeetInSolid, mobs(&game));
 }

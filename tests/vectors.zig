@@ -30,10 +30,14 @@ fn replay(cases: []const u8) !usize {
     var max_rows: u8 = 0;
     var fields = std.mem.tokenizeScalar(u8, header[2..], ' ');
     while (fields.next()) |field| {
-        const eq = std.mem.find(u8, field, "=").?;
-        const value = field[eq + 1 ..];
-        if (std.mem.eql(u8, field[0..eq], "cols")) limit = try std.fmt.parseInt(u16, value, 10);
-        if (std.mem.eql(u8, field[0..eq], "rows")) max_rows = try std.fmt.parseInt(u8, value, 10);
+        const equals_at = std.mem.find(u8, field, "=").?;
+        const value = field[equals_at + 1 ..];
+        if (std.mem.eql(u8, field[0..equals_at], "cols")) {
+            limit = try std.fmt.parseInt(u16, value, 10);
+        }
+        if (std.mem.eql(u8, field[0..equals_at], "rows")) {
+            max_rows = try std.fmt.parseInt(u8, value, 10);
+        }
     }
     var header_buf: [96]u8 = undefined;
     const want = try std.fmt.bufPrint(
@@ -68,8 +72,8 @@ fn replay(cases: []const u8) !usize {
                 .row => '/',
                 .page => '|',
             };
-            if (mark) |c| {
-                buf[len] = c;
+            if (mark) |marked| {
+                buf[len] = marked;
                 len += 1;
             }
             @memcpy(buf[len..][0..word.len], word);
@@ -85,8 +89,8 @@ fn table_header(buf: []u8) ![]const u8 {
     var len = (try std.fmt.bufPrint(buf, "# table", .{})).len;
     for (std.enums.values(sim.nodes.Id)) |node| {
         const i = sim.nodes.info(node);
-        const parent: i32 = if (i.parent) |p| @intCast(@backingInt(p)) else -1;
-        const alt: i32 = if (i.alt) |a| @intCast(@backingInt(a)) else -1;
+        const parent: i32 = if (i.parent) |parent_id| @intCast(@backingInt(parent_id)) else -1;
+        const alt: i32 = if (i.alt) |alt_id| @intCast(@backingInt(alt_id)) else -1;
         len += (try std.fmt.bufPrint(buf[len..], " {d},{d},{d}", .{ parent, alt, i.cost })).len;
     }
     return buf[0..len];
@@ -221,25 +225,25 @@ test "health.hit and health.heal match the proven lean model" {
 }
 
 fn replay_game(events: []const u8, want: *std.mem.TokenIterator(u8, .any)) !void {
-    var g = sim.Game.init_plain();
+    var game = sim.Game.init_plain();
     var list = std.mem.tokenizeScalar(u8, events, ',');
-    while (list.next()) |e| {
-        const amount = if (e.len > 1) try std.fmt.parseInt(u16, e[1..], 10) else 0;
-        switch (e[0]) {
-            'h' => g.hurt(amount, .{ 0, 0 }),
-            'a' => g.vitals.health = sim.player_health.heal(
-                g.vitals.health,
+    while (list.next()) |event| {
+        const amount = if (event.len > 1) try std.fmt.parseInt(u16, event[1..], 10) else 0;
+        switch (event[0]) {
+            'h' => game.hurt(amount, .{ 0, 0 }),
+            'a' => game.vitals.health = sim.player_health.heal(
+                game.vitals.health,
                 amount,
-                g.skilltree.max_health,
+                game.skilltree.max_health,
             ),
-            'p' => g.add_heart_piece(),
+            'p' => game.add_heart_piece(),
             else => return error.UnknownEvent,
         }
     }
     const t = std.testing;
-    try t.expectEqual(try std.fmt.parseInt(u16, want.next().?, 10), g.skilltree.max_health);
-    try t.expectEqual(try std.fmt.parseInt(u16, want.next().?, 10), g.vitals.health);
-    try t.expectEqual(try std.fmt.parseInt(u8, want.next().?, 10), g.skilltree.heart_pieces);
+    try t.expectEqual(try std.fmt.parseInt(u16, want.next().?, 10), game.skilltree.max_health);
+    try t.expectEqual(try std.fmt.parseInt(u16, want.next().?, 10), game.vitals.health);
+    try t.expectEqual(try std.fmt.parseInt(u8, want.next().?, 10), game.skilltree.heart_pieces);
 }
 
 fn parse_ints(comptime count: usize, text: []const u8) ![count]i32 {
@@ -263,30 +267,49 @@ test "fit placement: x_at, y_at, across and the row stack match the proven lean 
         const head = line[space + 1 .. arrow];
         const answer = line[arrow + 4 ..];
         if (std.mem.eql(u8, kind, "x")) {
-            const v = try parse_ints(5, head);
+            const values = try parse_ints(5, head);
             const want = try parse_ints(2, answer);
-            const how: @import("engine").text.Align = @fromBackingInt(@intCast(v[2]));
-            const box: layout.Space = .{ .w = @intCast(v[0]), .edge = @intCast(v[1]) };
-            const e: layout.Extent = .{ .left = v[3], .right = v[4], .top = 0, .bottom = 0 };
+            const how: @import("engine").text.Align = @fromBackingInt(@intCast(values[2]));
+            const box: layout.Space = .{ .w = @intCast(values[0]), .edge = @intCast(values[1]) };
+            const e: layout.Extent = .{
+                .left = values[3],
+                .right = values[4],
+                .top = 0,
+                .bottom = 0,
+            };
             const x = box.x_at(e, how);
             try std.testing.expectEqual(want[0], x);
             try std.testing.expectEqual(want[1] == 1, box.across(x, e));
             counts[0] += 1;
         } else if (std.mem.eql(u8, kind, "y")) {
-            const v = try parse_ints(4, head);
+            const values = try parse_ints(4, head);
             const want = try parse_ints(2, answer);
-            const box: layout.Space = .{ .w = 0, .h = @intCast(v[0]), .edge = @intCast(v[1]) };
-            const e: layout.Extent = .{ .left = 0, .right = 0, .top = v[2], .bottom = v[3] };
+            const box: layout.Space = .{
+                .w = 0,
+                .h = @intCast(values[0]),
+                .edge = @intCast(values[1]),
+            };
+            const e: layout.Extent = .{
+                .left = 0,
+                .right = 0,
+                .top = values[2],
+                .bottom = values[3],
+            };
             const y = box.y_at(e);
             try std.testing.expectEqual(want[0], y);
-            const inside = y + e.top >= v[1] and y + e.bottom <= v[0] - v[1];
+            const inside = y + e.top >= values[1] and y + e.bottom <= values[0] - values[1];
             try std.testing.expectEqual(want[1] == 1, inside);
             counts[1] += 1;
         } else if (std.mem.eql(u8, kind, "across")) {
-            const v = try parse_ints(5, head);
-            const box: layout.Space = .{ .w = @intCast(v[0]), .edge = @intCast(v[1]) };
-            const e: layout.Extent = .{ .left = v[3], .right = v[4], .top = 0, .bottom = 0 };
-            try std.testing.expectEqual(answer[0] == '1', box.across(v[2], e));
+            const values = try parse_ints(5, head);
+            const box: layout.Space = .{ .w = @intCast(values[0]), .edge = @intCast(values[1]) };
+            const e: layout.Extent = .{
+                .left = values[3],
+                .right = values[4],
+                .top = 0,
+                .bottom = 0,
+            };
+            try std.testing.expectEqual(answer[0] == '1', box.across(values[2], e));
             counts[2] += 1;
         } else {
             var fields = std.mem.tokenizeScalar(u8, head, ' ');
@@ -305,8 +328,13 @@ test "fit placement: x_at, y_at, across and the row stack match the proven lean 
             var rows = std.mem.splitScalar(u8, fields.next().?, ';');
             while (rows.next()) |token| {
                 const e: layout.Extent = if (std.mem.eql(u8, token, "-")) .{} else blk: {
-                    const v = try parse_ints(4, token);
-                    break :blk .{ .left = v[0], .right = v[1], .top = v[2], .bottom = v[3] };
+                    const values = try parse_ints(4, token);
+                    break :blk .{
+                        .left = values[0],
+                        .right = values[1],
+                        .top = values[2],
+                        .bottom = values[3],
+                    };
                 };
                 ok = stack.push(box, e, how, numbers[3]) and ok;
             }
@@ -343,9 +371,9 @@ test "measure.runs_around matches the proven lean walks on every grid" {
         const cols = try std.fmt.parseInt(usize, head.next().?, 10);
         const rows = try std.fmt.parseInt(usize, head.next().?, 10);
         var len: usize = 0;
-        for (head.next().?) |ch| {
-            if (ch == '/') continue;
-            cells[len] = ch - '0';
+        for (head.next().?) |char| {
+            if (char == '/') continue;
+            cells[len] = char - '0';
             len += 1;
         }
         try std.testing.expectEqual(cols * rows, len);
@@ -372,7 +400,7 @@ test "Knock.step, travelled and slam_tick match the proven lean model of the rol
         if (line.len == 0) continue;
         var fields = std.mem.tokenizeAny(u8, line, " =>");
         var args: [6]i32 = undefined;
-        for (&args) |*a| a.* = try std.fmt.parseInt(i32, fields.next().?, 10);
+        for (&args) |*arg| arg.* = try std.fmt.parseInt(i32, fields.next().?, 10);
         const speed, const gap, const ticks, const total, const left, const slam = args;
         try std.testing.expectEqual(total, knock.travelled(speed, gap, ticks));
         try std.testing.expectEqual(gap - total, left);
@@ -380,10 +408,10 @@ test "Knock.step, travelled and slam_tick match the proven lean model of the rol
         var rest = gap;
         var k: i32 = 0;
         while (k < slam + 3) : (k += 1) {
-            const s = knock.step(speed, rest);
-            try std.testing.expectEqual(k >= slam, s.stopped);
-            if (k > slam) try std.testing.expectEqual(@as(i32, 0), s.moved);
-            rest -= s.moved;
+            const stepped = knock.step(speed, rest);
+            try std.testing.expectEqual(k >= slam, stepped.stopped);
+            if (k > slam) try std.testing.expectEqual(@as(i32, 0), stepped.moved);
+            rest -= stepped.moved;
         }
         n += 1;
     }
@@ -399,7 +427,7 @@ test "frame.fit matches the proven lean model of the view fit" {
         if (line.len == 0) continue;
         var fields = std.mem.tokenizeAny(u8, line, " =>");
         var args: [7]i32 = undefined;
-        for (&args) |*a| a.* = try std.fmt.parseInt(i32, fields.next().?, 10);
+        for (&args) |*arg| arg.* = try std.fmt.parseInt(i32, fields.next().?, 10);
         const w, const h, const scale, const view_w, const view_h, const bar_x, const bar_y =
             args;
         const got = fit(.{ @intCast(w), @intCast(h) });

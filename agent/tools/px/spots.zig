@@ -45,14 +45,14 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8, asset: []const u8) ![]Spo
         }
         words = .empty;
         if (!std.mem.startsWith(u8, line, "spot ")) continue;
-        var it = std.mem.tokenizeScalar(u8, line["spot ".len..], ' ');
-        if (!std.mem.eql(u8, it.next() orelse return error.Spot, asset)) continue;
-        const name = it.next() orelse return error.Spot;
-        const strip = it.next() orelse return error.Spot;
-        const cw, const ch = try shell.size(usize, it.next() orelse return error.Spot);
-        const frame = try art.cli.number(usize, it.next() orelse return error.Spot);
-        const v = try args.comma_rect(usize, it.next() orelse return error.Spot);
-        const date = it.next() orelse return error.Spot;
+        var tokens = std.mem.tokenizeScalar(u8, line["spot ".len..], ' ');
+        if (!std.mem.eql(u8, tokens.next() orelse return error.Spot, asset)) continue;
+        const name = tokens.next() orelse return error.Spot;
+        const strip = tokens.next() orelse return error.Spot;
+        const cw, const ch = try shell.size(usize, tokens.next() orelse return error.Spot);
+        const frame = try art.cli.number(usize, tokens.next() orelse return error.Spot);
+        const v = try args.comma_rect(usize, tokens.next() orelse return error.Spot);
+        const date = tokens.next() orelse return error.Spot;
         try list.append(gpa, .{
             .name = name,
             .strip = strip,
@@ -64,7 +64,7 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8, asset: []const u8) ![]Spo
             .w = v[2],
             .h = v[3],
             .date = date,
-            .words = std.mem.trim(u8, it.rest(), " "),
+            .words = std.mem.trim(u8, tokens.rest(), " "),
         });
         try words.appendSlice(gpa, list.items[list.items.len - 1].words);
     }

@@ -112,8 +112,8 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, names: []const []const u8) !void 
         for (job.shots) |s| {
             var words: std.ArrayList([]const u8) = .empty;
             try words.appendSlice(arena, &.{ tri, s.shot });
-            var it = std.mem.tokenizeScalar(u8, s.options, ' ');
-            while (it.next()) |w| try words.append(arena, w);
+            var tokens = std.mem.tokenizeScalar(u8, s.options, ' ');
+            while (tokens.next()) |w| try words.append(arena, w);
             var grid: std.Io.Writer.Allocating = .init(arena);
             // the raster prints the whole grid, then fails on seam lint: the grid is kept, loudly
             shot.raster_command(ctx, &grid.writer, words.items) catch |err| {

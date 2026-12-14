@@ -92,15 +92,15 @@ fn run(init: std.process.Init) !void {
         } else if (std.mem.eql(u8, argv[i], "--stay")) {
             stay = true;
         } else if (std.mem.eql(u8, argv[i], "--headless")) {
-            var e = try init.environ_map.clone(arena);
-            try e.put("VK_DRIVER_FILES", lavapipe_icd);
-            try e.put("LP_NUM_THREADS", lavapipe_threads);
-            env = e;
+            var environ = try init.environ_map.clone(arena);
+            try environ.put("VK_DRIVER_FILES", lavapipe_icd);
+            try environ.put("LP_NUM_THREADS", lavapipe_threads);
+            env = environ;
             try game_args.appendSlice(arena, &headless_args);
         } else if (std.mem.eql(u8, argv[i], "--offscreen")) {
-            var e = if (env) |existing| existing else try init.environ_map.clone(arena);
-            try e.put(offscreen_env, "1");
-            env = e;
+            var environ = if (env) |existing| existing else try init.environ_map.clone(arena);
+            try environ.put(offscreen_env, "1");
+            env = environ;
         } else if (std.mem.eql(u8, argv[i], "--size") and i + 1 < argv.len) {
             i += 1;
             size = try shell.size(i32, argv[i]);
@@ -117,16 +117,16 @@ fn run(init: std.process.Init) !void {
     }
     const cmds = try commands(io, arena, argv[i..]);
     if (float) try game_args.append(arena, "--quiet-window");
-    const where = if (leftmost(io, arena)) |m|
+    const where = if (leftmost(io, arena)) |monitor|
         try std.fmt.allocPrint(arena, "move position {d} px {d} px", .{
-            m[0] + @divTrunc(m[2] - size[0], 2),
-            m[1] + @divTrunc(m[3] - size[1], 2),
+            monitor[0] + @divTrunc(monitor[2] - size[0], 2),
+            monitor[1] + @divTrunc(monitor[3] - size[1], 2),
         })
     else
         i3_center;
     const float_cmd: ?[]const u8 =
         if (float) try std.fmt.allocPrint(arena, i3_place, .{ size[0], size[1], where }) else null;
-    const env_ptr: ?*const std.process.Environ.Map = if (env) |*e| e else null;
+    const env_ptr: ?*const std.process.Environ.Map = if (env) |*environ| environ else null;
     if (build) {
         const built = try std.process.run(arena, io, .{ .argv = &.{ "zig", "build", "install" } });
         if (built.term != .exited or built.term.exited != 0) {
@@ -149,16 +149,18 @@ fn commands(io: std.Io, arena: std.mem.Allocator, args: []const [:0]const u8) ![
         if (arg.len > 1 and arg[0] == '@') {
             const text = try std.Io.Dir.cwd().readFileAlloc(io, arg[1..], arena, .unlimited);
             var lines = std.mem.splitScalar(u8, text, '\n');
-            while (lines.next()) |raw| if (script_command(raw)) |c| try cmds.append(arena, c);
+            while (lines.next()) |raw| {
+                if (script_command(raw)) |command| try cmds.append(arena, command);
+            }
         } else try cmds.append(arena, arg);
     }
     return cmds.items;
 }
 
 fn leftmost(io: std.Io, arena: std.mem.Allocator) ?[4]i32 {
-    const r = std.process.run(arena, io, .{ .argv = &.{ "xrandr", "--listactivemonitors" } }) catch
-        return null;
-    return parse_leftmost(r.stdout);
+    const argv: []const []const u8 = &.{ "xrandr", "--listactivemonitors" };
+    const result = std.process.run(arena, io, .{ .argv = argv }) catch return null;
+    return parse_leftmost(result.stdout);
 }
 
 fn parse_leftmost(text: []const u8) ?[4]i32 {
@@ -166,24 +168,24 @@ fn parse_leftmost(text: []const u8) ?[4]i32 {
     var lines = std.mem.splitScalar(u8, text, '\n');
     while (lines.next()) |line| {
         var words = std.mem.tokenizeScalar(u8, line, ' ');
-        while (words.next()) |w| {
-            const m = parse_geometry(w) orelse continue;
-            if (best == null or m[0] < best.?[0]) best = m;
+        while (words.next()) |word| {
+            const monitor = parse_geometry(word) orelse continue;
+            if (best == null or monitor[0] < best.?[0]) best = monitor;
         }
     }
     return best;
 }
 
-fn parse_geometry(w: []const u8) ?[4]i32 {
-    const x_at = std.mem.indexOfScalar(u8, w, 'x') orelse return null;
-    const plus = std.mem.indexOfScalar(u8, w, '+') orelse return null;
-    const plus2 = std.mem.indexOfScalarPos(u8, w, plus + 1, '+') orelse return null;
-    const slash1 = std.mem.indexOfScalar(u8, w[0..x_at], '/') orelse return null;
-    const slash2 = std.mem.indexOfScalarPos(u8, w, x_at, '/') orelse return null;
-    const width = std.fmt.parseInt(i32, w[0..slash1], 10) catch return null;
-    const height = std.fmt.parseInt(i32, w[x_at + 1 .. slash2], 10) catch return null;
-    const x = std.fmt.parseInt(i32, w[plus + 1 .. plus2], 10) catch return null;
-    const y = std.fmt.parseInt(i32, w[plus2 + 1 ..], 10) catch return null;
+fn parse_geometry(word: []const u8) ?[4]i32 {
+    const x_at = std.mem.indexOfScalar(u8, word, 'x') orelse return null;
+    const plus = std.mem.indexOfScalar(u8, word, '+') orelse return null;
+    const plus2 = std.mem.indexOfScalarPos(u8, word, plus + 1, '+') orelse return null;
+    const slash1 = std.mem.indexOfScalar(u8, word[0..x_at], '/') orelse return null;
+    const slash2 = std.mem.indexOfScalarPos(u8, word, x_at, '/') orelse return null;
+    const width = std.fmt.parseInt(i32, word[0..slash1], 10) catch return null;
+    const height = std.fmt.parseInt(i32, word[x_at + 1 .. slash2], 10) catch return null;
+    const x = std.fmt.parseInt(i32, word[plus + 1 .. plus2], 10) catch return null;
+    const y = std.fmt.parseInt(i32, word[plus2 + 1 ..], 10) catch return null;
     return .{ x, y, width, height };
 }
 
@@ -261,8 +263,8 @@ fn launch(
     errdefer child.kill(io);
 
     const stream = try connect(io, sock);
-    if (float_cmd) |f| {
-        i3_run(io, arena, f);
+    if (float_cmd) |window_command| {
+        i3_run(io, arena, window_command);
         i3_run(io, arena, i3_refocus);
     }
     var failed = try talk(io, stream, cmds, out);
@@ -280,7 +282,7 @@ fn launch(
     if (how.sound == null) cwd.deleteFile(io, sound_path) catch {};
     const text = try cwd.readFileAlloc(io, log_path, arena, .unlimited);
     var marks: usize = 0;
-    for (validation_marks) |m| marks += std.mem.count(u8, text, m);
+    for (validation_marks) |mark| marks += std.mem.count(u8, text, mark);
     const exited_ok = term.success();
     try out.print("live: failed={d} exit_ok={d} validation={d} log={s}\n", .{
         @intFromBool(failed),
@@ -297,10 +299,10 @@ fn launch(
 fn stale_test_game(io: std.Io, gpa: std.mem.Allocator) !?i32 {
     var proc = try std.Io.Dir.openDirAbsolute(io, "/proc", .{ .iterate = true });
     defer proc.close(io);
-    var it = proc.iterate();
-    while (try it.next(io)) |e| {
-        const pid = std.fmt.parseInt(i32, e.name, 10) catch continue;
-        const path = try std.fmt.allocPrint(gpa, "{s}/cmdline", .{e.name});
+    var entries = proc.iterate();
+    while (try entries.next(io)) |entry| {
+        const pid = std.fmt.parseInt(i32, entry.name, 10) catch continue;
+        const path = try std.fmt.allocPrint(gpa, "{s}/cmdline", .{entry.name});
         const cmdline = proc.readFileAlloc(io, path, gpa, .limited(4096)) catch continue;
         if (is_test_game(cmdline)) return pid;
     }
@@ -311,7 +313,7 @@ fn is_test_game(cmdline: []const u8) bool {
     var words = std.mem.splitScalar(u8, cmdline, 0);
     const exe = words.next() orelse return false;
     if (!std.mem.endsWith(u8, exe, "rpg")) return false;
-    while (words.next()) |w| if (std.mem.eql(u8, w, "--title")) {
+    while (words.next()) |word| if (std.mem.eql(u8, word, "--title")) {
         return std.mem.eql(u8, words.next() orelse "", test_title);
     };
     return false;
@@ -333,7 +335,7 @@ fn connect(io: std.Io, path: []const u8) !std.Io.net.Stream {
     const addr = try std.Io.net.UnixAddress.init(path);
     var tries: usize = 0;
     while (true) : (tries += 1) {
-        if (addr.connect(io)) |s| return s else |err| {
+        if (addr.connect(io)) |stream| return stream else |err| {
             if (tries + 1 == connect_tries) return err;
             try io.sleep(.fromMilliseconds(retry_ms), .awake);
         }
@@ -349,13 +351,13 @@ fn talk(
     var failed = false;
     var wbuf: [512]u8 = undefined;
     var rbuf: [4096]u8 = undefined;
-    var w = stream.writer(io, &wbuf);
-    var r = stream.reader(io, &rbuf);
+    var writer = stream.writer(io, &wbuf);
+    var reader = stream.reader(io, &rbuf);
     for (cmds) |cmd| {
-        try w.interface.print("{s}\n", .{cmd});
-        try w.interface.flush();
-        const reply = try r.interface.takeDelimiterExclusive('\n');
-        r.interface.toss(1);
+        try writer.interface.print("{s}\n", .{cmd});
+        try writer.interface.flush();
+        const reply = try reader.interface.takeDelimiterExclusive('\n');
+        reader.interface.toss(1);
         try out.print("> {s}\n{s}\n", .{ cmd, reply });
         if (std.mem.startsWith(u8, reply, "fail") or std.mem.startsWith(u8, reply, "err"))
             failed = true;
@@ -368,8 +370,8 @@ test "talk sends lines and pairs replies" {
     var tmp = t.tmpDir(.{});
     defer tmp.cleanup();
     var pbuf: [std.Io.Dir.max_path_bytes]u8 = undefined;
-    const n = try tmp.dir.realPath(t.io, &pbuf);
-    const path = try std.fmt.allocPrint(t.allocator, "{s}/s", .{pbuf[0..n]});
+    const real_path = try tmp.dir.realPath(t.io, &pbuf);
+    const path = try std.fmt.allocPrint(t.allocator, "{s}/s", .{pbuf[0..real_path]});
     defer t.allocator.free(path);
 
     const addr = try std.Io.net.UnixAddress.init(path);
@@ -382,13 +384,13 @@ test "talk sends lines and pairs replies" {
             defer conn.close(io);
             var rb: [256]u8 = undefined;
             var wb: [256]u8 = undefined;
-            var rr = conn.reader(io, &rb);
-            var ww = conn.writer(io, &wb);
+            var reader = conn.reader(io, &rb);
+            var writer = conn.writer(io, &wb);
             for (0..2) |_| {
-                const line = try rr.interface.takeDelimiterExclusive('\n');
-                rr.interface.toss(1);
-                try ww.interface.print("re {s}\n", .{line});
-                try ww.interface.flush();
+                const line = try reader.interface.takeDelimiterExclusive('\n');
+                reader.interface.toss(1);
+                try writer.interface.print("re {s}\n", .{line});
+                try writer.interface.flush();
             }
         }
     };

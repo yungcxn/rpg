@@ -17,20 +17,20 @@ fn compose(ctx: *Ctx, text: []const u8) !art.Grid {
         if (line.len == 0 or line[0] == '#') continue;
         var words: [10][]const u8 = undefined;
         var n: usize = 0;
-        var it = std.mem.tokenizeScalar(u8, line, ' ');
-        while (it.next()) |word| : (n += 1) {
+        var tokens = std.mem.tokenizeScalar(u8, line, ' ');
+        while (tokens.next()) |word| : (n += 1) {
             if (n == words.len) return error.Usage;
             words[n] = word;
         }
-        const op = words[0];
-        if (std.mem.eql(u8, op, "size")) {
+        const word = words[0];
+        if (std.mem.eql(u8, word, "size")) {
             w = try art.cli.number(usize, words[1]);
             h = try art.cli.number(usize, words[2]);
-        } else if (std.mem.eql(u8, op, "frame")) {
+        } else if (std.mem.eql(u8, word, "frame")) {
             try frames.append(ctx.arena, try art.Grid.init(ctx.arena, w, h));
         } else {
             if (frames.items.len == 0) return error.Usage;
-            const sheet_layer = std.mem.eql(u8, op, "sheet");
+            const sheet_layer = std.mem.eql(u8, word, "sheet");
             const offset_at: usize = if (sheet_layer) 5 else 2;
             const layer = if (sheet_layer)
                 try px_sheet.read(ctx.arena, try ctx.sheet(), try args.rect(words[1..5]))

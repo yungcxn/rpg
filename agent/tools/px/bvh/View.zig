@@ -23,7 +23,7 @@ const depth_squash = 0.5;
 // the floor and the root's ground point from frame `from`
 pub fn of(
     gpa: std.mem.Allocator,
-    m: bvh.Motion,
+    motion: bvh.Motion,
     from: usize,
     to: usize,
     facing: Facing,
@@ -32,9 +32,9 @@ pub fn of(
 ) !View {
     var fwd = [2]f64{ 0, 0 };
     for (from..to + 1) |f| {
-        const pos = try bvh.positions(gpa, m, f);
+        const pos = try bvh.positions(gpa, motion, f);
         defer gpa.free(pos);
-        const d = bvh.forward(m, pos);
+        const d = bvh.forward(motion, pos);
         fwd = .{ fwd[0] + d[0], fwd[1] + d[1] };
     }
     const want: [2]f64 = switch (facing) {
@@ -43,9 +43,9 @@ pub fn of(
         .right => .{ 1, 0 },
         .left => .{ -1, 0 },
     };
-    const ref = try bvh.positions(gpa, m, from);
+    const ref = try bvh.positions(gpa, motion, from);
     defer gpa.free(ref);
-    const tall = try bvh.rest_height(gpa, m);
+    const tall = try bvh.rest_height(gpa, motion);
     const v: View = .{
         .yaw = std.math.atan2(want[1], want[0]) - std.math.atan2(fwd[1], fwd[0]),
         .ground = .{ 0, 0 },
@@ -57,27 +57,27 @@ pub fn of(
 }
 
 // the same view with the ground point under `root` on the feet (a cycle in place)
-pub fn anchored(v: View, root: [3]f64) View {
-    const g = v.turn(root);
-    var out = v;
-    out.ground = .{ g[0], g[2] };
+pub fn anchored(self: View, root: [3]f64) View {
+    const turned = self.turn(root);
+    var out = self;
+    out.ground = .{ turned[0], turned[2] };
     return out;
 }
 
 // a point turned about the vertical axis by the view's yaw
-fn turn(v: View, p: [3]f64) [3]f64 {
-    const c = @cos(v.yaw);
-    const s = @sin(v.yaw);
+fn turn(self: View, p: [3]f64) [3]f64 {
+    const c = @cos(self.yaw);
+    const s = @sin(self.yaw);
     return .{ p[0] * c - p[2] * s, p[1], p[0] * s + p[2] * c };
 }
 
 // canvas x, y of a world point, and its depth (larger: nearer the viewer)
-pub fn project(v: View, p: [3]f64) [3]f64 {
-    const t = v.turn(p);
-    const gx = (t[0] - v.ground[0]) * v.scale;
-    const gy = (t[2] - v.ground[1]) * v.scale * depth_squash;
-    const h = (t[1] - v.floor) * v.scale;
-    return .{ v.feet[0] + gx, v.feet[1] + gy - h, t[2] };
+pub fn project(self: View, p: [3]f64) [3]f64 {
+    const t = self.turn(p);
+    const gx = (t[0] - self.ground[0]) * self.scale;
+    const gy = (t[2] - self.ground[1]) * self.scale * depth_squash;
+    const h = (t[1] - self.floor) * self.scale;
+    return .{ self.feet[0] + gx, self.feet[1] + gy - h, t[2] };
 }
 
 pub const Colors = struct {
@@ -129,18 +129,18 @@ fn px_middle(p: [3]f64) [2]f32 {
 test "view: feet on the canvas spot, the body scaled to the height, facing turned" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
-    const a = arena.allocator();
-    const m = try bvh.parse(a, bvh.sample);
-    const pos = try bvh.positions(a, m, 1);
+    const allocator = arena.allocator();
+    const motion = try bvh.parse(allocator, bvh.sample);
+    const pos = try bvh.positions(allocator, motion, 1);
     const feet = [2]f64{ 24, 40 };
-    const down = try of(a, m, 1, 1, .down, 30, feet);
+    const down = try of(allocator, motion, 1, 1, .down, 30, feet);
     const foot = down.project(pos[2]);
     try std.testing.expectApproxEqAbs(@as(f64, 40), foot[1], 1e-9);
-    const right = try of(a, m, 1, 1, .right, 30, feet);
+    const right = try of(allocator, motion, 1, 1, .right, 30, feet);
     // facing right, the arm held forward reaches right of the hips
-    const hand = right.project(pos[bvh.find(m, "RightHand").?]);
+    const hand = right.project(pos[bvh.find(motion, "RightHand").?]);
     try std.testing.expect(hand[0] > feet[0] + 8);
-    const head = down.project(pos[bvh.find(m, "Head_end").?]);
+    const head = down.project(pos[bvh.find(motion, "Head_end").?]);
     try std.testing.expectApproxEqAbs(@as(f64, 10), head[1], 1e-9);
     // in place: the hips moved 5 forward (down on screen), anchored they stay put
     var moved = pos[0];

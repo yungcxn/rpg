@@ -207,13 +207,14 @@ fn voiced(speech: *const sim.dialogue.Speech) Voiced {
             blip = t.step(speech);
             if (idle == 20 and !t.press(speech)) talk = null;
         } else tail += 1;
-        if (blip) |b| {
-            const clip = sim.sfx.clip(b.sound);
-            mixer.play(@backingInt(b.sound), b.gain, 0, b.pitch);
+        if (blip) |typed| {
+            const clip = sim.sfx.clip(typed.sound);
+            mixer.play(@backingInt(typed.sound), typed.gain, 0, typed.pitch);
             var live: u32 = 1;
             for (ends) |end_at| live += @intFromBool(end_at > sample_at);
             most = @max(most, live);
-            const length = @as(u64, clip.len) * unit / @as(u64, @intCast(unit + @as(i32, b.pitch)));
+            const pitched: u64 = @intCast(unit + @as(i32, typed.pitch));
+            const length = @as(u64, clip.len) * unit / pitched;
             ends[sound_count % ends.len] = sample_at + length;
             sound_count += 1;
         }

@@ -5,19 +5,19 @@ const palette = @import("palette");
 const Canvas = @import("../Canvas.zig");
 const fx = @import("../fx.zig");
 
-pub fn open(cv: Canvas, level: usize, k: usize, x: f64, y: f64, t: usize) void {
+pub fn open(canvas: Canvas, level: usize, k: usize, x: f64, y: f64, t: usize) void {
     const kf = fx.float(k);
     switch (level) {
         1 => if (k == 0) {
-            fx.star(cv, x, y, 4, 3, &.{ .snow, .sand, .orange });
-            cv.disc(x, y, 1.2, .snow, 1.0);
+            fx.star(canvas, x, y, 4, 3, &.{ .snow, .sand, .orange });
+            canvas.disc(x, y, 1.2, .snow, 1.0);
         } else {
-            fx.loop(cv, x + 1, y, 3, 3, .sand, 0, 0);
-            cv.put(x + 1, y, .snow);
+            fx.loop(canvas, x + 1, y, 3, 3, .sand, 0, 0);
+            canvas.put(x + 1, y, .snow);
         },
         2 => {
             fx.loop(
-                cv,
+                canvas,
                 x + 2,
                 y,
                 4 + kf * 3,
@@ -26,15 +26,15 @@ pub fn open(cv: Canvas, level: usize, k: usize, x: f64, y: f64, t: usize) void {
                 if (k == 1) 6 else 0,
                 kf,
             );
-            fx.oval(cv, x + 2, y, 3.5 - kf, 4.5 - kf, .sky, 1.0);
-            fx.oval(cv, x + 2, y, 2.2 - kf * 0.5, 3 - kf, .snow, 1.0);
-            fx.star(cv, x + 2, y, 7 - kf * 2, 5 - kf, &.{ .snow, .sky });
+            fx.oval(canvas, x + 2, y, 3.5 - kf, 4.5 - kf, .sky, 1.0);
+            fx.oval(canvas, x + 2, y, 2.2 - kf * 0.5, 3 - kf, .snow, 1.0);
+            fx.star(canvas, x + 2, y, 7 - kf * 2, 5 - kf, &.{ .snow, .sky });
         },
         3 => {
             for (0..8) |r| {
                 const a = fx.float(r) * std.math.tau / 8 + kf * 0.4;
                 fx.ray(
-                    cv,
+                    canvas,
                     x + 1,
                     y,
                     a,
@@ -42,20 +42,21 @@ pub fn open(cv: Canvas, level: usize, k: usize, x: f64, y: f64, t: usize) void {
                     &.{ .snow, .sand, .orange },
                 );
             }
-            fx.ragged(cv, x + 1, y, 3.5 + kf * 2.2, 1.2, .orange, t, 1.0);
-            fx.orb(cv, x + 1, y, 1.5 + kf, &.{ .sand, .snow }, 0);
+            fx.ragged(canvas, x + 1, y, 3.5 + kf * 2.2, 1.2, .orange, t, 1.0);
+            fx.orb(canvas, x + 1, y, 1.5 + kf, &.{ .sand, .snow }, 0);
         },
         4 => {
             const w = 6 + kf * 3;
-            fx.ray(cv, x, y, -0.7, w, &.{ .snow, .peach, .pink });
-            fx.ray(cv, x, y, 0.7, w, &.{ .snow, .peach, .pink });
-            fx.ray(cv, x, y, std.math.pi - 0.7, w * 0.6, &.{ .peach, .pink });
-            fx.ray(cv, x, y, std.math.pi + 0.7, w * 0.6, &.{ .peach, .pink });
-            fx.loop(cv, x + 2, y, 4 + kf * 3, 3 + kf * 3, .pink, if (k > 0) 6 else 0, 0);
-            fx.orb(cv, x + 1, y, 4 - kf * 0.8, &.{ .purple, .pink, .peach, .snow }, 0);
+            fx.ray(canvas, x, y, -0.7, w, &.{ .snow, .peach, .pink });
+            fx.ray(canvas, x, y, 0.7, w, &.{ .snow, .peach, .pink });
+            fx.ray(canvas, x, y, std.math.pi - 0.7, w * 0.6, &.{ .peach, .pink });
+            fx.ray(canvas, x, y, std.math.pi + 0.7, w * 0.6, &.{ .peach, .pink });
+            fx.loop(canvas, x + 2, y, 4 + kf * 3, 3 + kf * 3, .pink, if (k > 0) 6 else 0, 0);
+            fx.orb(canvas, x + 1, y, 4 - kf * 0.8, &.{ .purple, .pink, .peach, .snow }, 0);
             if (k >= 1) {
-                fx.orb(cv, x + 3 + kf, y - kf * 2.5, 3, &.{ .purple, .pink, .peach, .snow }, 0.6);
-                fx.orb(cv, x + 3 + kf, y + kf * 2.5, 2.4, &.{ .purple, .pink }, 0);
+                const ramp: []const palette.Color = &.{ .purple, .pink, .peach, .snow };
+                fx.orb(canvas, x + 3 + kf, y - kf * 2.5, 3, ramp, 0.6);
+                fx.orb(canvas, x + 3 + kf, y + kf * 2.5, 2.4, &.{ .purple, .pink }, 0);
             }
         },
         else => {
@@ -63,7 +64,7 @@ pub fn open(cv: Canvas, level: usize, k: usize, x: f64, y: f64, t: usize) void {
             for (0..8) |q| {
                 const a = fx.float(q) * std.math.tau / 8 + kf * 0.25;
                 fx.ray(
-                    cv,
+                    canvas,
                     x + 2,
                     y,
                     a,
@@ -71,13 +72,13 @@ pub fn open(cv: Canvas, level: usize, k: usize, x: f64, y: f64, t: usize) void {
                     &.{ .snow, .sky, .blue, .clear },
                 );
             }
-            fx.loop(cv, x + 2, y, r + 3, r + 3, .sky, if (k > 0) 8 else 0, 0);
-            fx.orb(cv, x + 2, y, r, &.{ .blue, .sky, .snow, .snow }, 1);
+            fx.loop(canvas, x + 2, y, r + 3, r + 3, .sky, if (k > 0) 8 else 0, 0);
+            fx.orb(canvas, x + 2, y, r, &.{ .blue, .sky, .snow, .snow }, 1);
         },
     }
 }
 
-pub fn comet(cv: Canvas, x: f64, y: f64, k: usize, s: f64, tail: f64) void {
+pub fn comet(canvas: Canvas, x: f64, y: f64, k: usize, s: f64, tail: f64) void {
     var d: f64 = 1;
     while (d <= tail) : (d += 1) {
         const t = d / tail;
@@ -95,13 +96,13 @@ pub fn comet(cv: Canvas, x: f64, y: f64, k: usize, s: f64, tail: f64) void {
                 break :g .red;
             };
             if (t > 0.6 and !Canvas.keep_at(x - d, y + dy, 1.4 - t)) continue;
-            cv.put(x - d, y + dy, g);
+            canvas.put(x - d, y + dy, g);
         }
     }
-    fx.ragged(cv, x, y, s * 4.2, 0.9, .red, k, 1.0);
-    cv.disc(x + 0.5, y, s * 3.3, .orange, 1.0);
-    cv.disc(x + 1, y, s * 2.3, .sand, 1.0);
-    cv.disc(x + 1.5, y, s * 1.2, .snow, 1.0);
+    fx.ragged(canvas, x, y, s * 4.2, 0.9, .red, k, 1.0);
+    canvas.disc(x + 0.5, y, s * 3.3, .orange, 1.0);
+    canvas.disc(x + 1, y, s * 2.3, .sand, 1.0);
+    canvas.disc(x + 1.5, y, s * 1.2, .snow, 1.0);
 }
 
 fn helix_pos(x: f64, y: f64, k: f64, o: usize) [3]f64 {
@@ -109,7 +110,7 @@ fn helix_pos(x: f64, y: f64, k: f64, o: usize) [3]f64 {
     return .{ x, y + @sin(ph) * 10, @cos(ph) };
 }
 
-pub fn helix(cv: Canvas, x: f64, y: f64, k: usize, sp: f64) void {
+pub fn helix(canvas: Canvas, x: f64, y: f64, k: usize, sp: f64) void {
     var d: f64 = 0;
     while (d < 30) : (d += 1) {
         const h = 5.4 * std.math.pow(
@@ -126,10 +127,10 @@ pub fn helix(cv: Canvas, x: f64, y: f64, k: usize, sp: f64) void {
                 if (e < 0.9) break :color .pink;
                 break :color .purple;
             };
-            cv.put(x - d, y + dy, color);
+            canvas.put(x - d, y + dy, color);
         }
     }
-    fx.orb(cv, x + 1, y, 4.6, &.{ .purple, .pink, .peach, .snow }, 1.2);
+    fx.orb(canvas, x + 1, y, 4.6, &.{ .purple, .pink, .peach, .snow }, 1.2);
     var j: usize = 12;
     while (j >= 1) : (j -= 1) {
         for (0..2) |o| {
@@ -142,9 +143,9 @@ pub fn helix(cv: Canvas, x: f64, y: f64, k: usize, sp: f64) void {
             );
             if (j > 9 and !Canvas.keep_at(p[0], p[1], 0.5)) continue;
             if (j < 7) {
-                cv.line(p[0], p[1], q[0], q[1], &.{ .pink, .pink });
-                cv.line(p[0], p[1], q[0], q[1], if (j < 4) &.{.snow} else &.{.peach});
-            } else cv.line(p[0], p[1], q[0], q[1], &.{.purple});
+                canvas.line(p[0], p[1], q[0], q[1], &.{ .pink, .pink });
+                canvas.line(p[0], p[1], q[0], q[1], if (j < 4) &.{.snow} else &.{.peach});
+            } else canvas.line(p[0], p[1], q[0], q[1], &.{.purple});
         }
     }
     const a = helix_pos(x, y, fx.float(k), 0);
@@ -155,20 +156,20 @@ pub fn helix(cv: Canvas, x: f64, y: f64, k: usize, sp: f64) void {
         var yy = top + 2;
         while (yy < bot - 1) : (yy += 1) {
             const jx = (fx.noise(@intFromFloat(yy + 40), k) - 0.5) * 3;
-            cv.put(
+            canvas.put(
                 x + 1 + jx,
                 yy,
                 if (fx.noise(k, @intFromFloat(yy + 40)) > 0.5) .snow else .peach,
             );
         }
-    } else fx.star(cv, x + 1, y, 6, 4, &.{ .snow, .peach });
+    } else fx.star(canvas, x + 1, y, 6, 4, &.{ .snow, .peach });
     const back = if (a[2] < b[2]) a else b;
     const fore = if (a[2] < b[2]) b else a;
-    fx.orb(cv, back[0], back[1], 5.0, &.{ .purple, .pink, .peach }, 0.6);
-    fx.orb(cv, fore[0], fore[1], 6.6, &.{ .purple, .pink, .peach, .snow }, 1.4);
+    fx.orb(canvas, back[0], back[1], 5.0, &.{ .purple, .pink, .peach }, 0.6);
+    fx.orb(canvas, fore[0], fore[1], 6.6, &.{ .purple, .pink, .peach, .snow }, 1.4);
     for (0..6) |m| {
         const age = fx.float((k + m * 3) % 8);
-        cv.put(
+        canvas.put(
             x - 6 - age * 3 - fx.float(m),
             y + (fx.noise(m, k / 2) - 0.5) * (8 + age * 2),
             if (m % 2 == 0) .snow else .peach,

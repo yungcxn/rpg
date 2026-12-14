@@ -21,33 +21,33 @@ pub fn end(err: anyerror, usage: []const u8) anyerror!void {
 
 /// --help or -h among the arguments
 pub fn asks_help(args: []const []const u8) bool {
-    for (args) |a| if (std.mem.eql(u8, a, "--help") or std.mem.eql(u8, a, "-h")) return true;
+    for (args) |arg| if (std.mem.eql(u8, arg, "--help") or std.mem.eql(u8, arg, "-h")) return true;
     return false;
 }
 
 /// a command line split on spaces (no quoting: the tools' own command lines need none)
 pub fn argv(gpa: std.mem.Allocator, line: []const u8) ![]const []const u8 {
     var words: std.ArrayList([]const u8) = .empty;
-    var it = std.mem.tokenizeScalar(u8, line, ' ');
-    while (it.next()) |word| try words.append(gpa, word);
+    var tokens = std.mem.tokenizeScalar(u8, line, ' ');
+    while (tokens.next()) |word| try words.append(gpa, word);
     return words.items;
 }
 
 /// runs a command line; out is its stdout then its stderr
 pub fn run(io: std.Io, gpa: std.mem.Allocator, line: []const u8) !Ran {
-    const r = try std.process.run(gpa, io, .{ .argv = try argv(gpa, line) });
-    const ok = r.term == .exited and r.term.exited == 0;
-    return .{ .ok = ok, .out = try std.mem.concat(gpa, u8, &.{ r.stdout, r.stderr }) };
+    const result = try std.process.run(gpa, io, .{ .argv = try argv(gpa, line) });
+    const ok = result.term == .exited and result.term.exited == 0;
+    return .{ .ok = ok, .out = try std.mem.concat(gpa, u8, &.{ result.stdout, result.stderr }) };
 }
 
 /// the last n lines of a text, without its final newline
-pub fn tail(text: []const u8, n: usize) []const u8 {
+pub fn tail(text: []const u8, count: usize) []const u8 {
     const t = std.mem.trimEnd(u8, text, "\n");
     var seen: usize = 0;
     var i = t.len;
     while (i > 0) : (i -= 1) if (t[i - 1] == '\n') {
         seen += 1;
-        if (seen == n) return t[i..];
+        if (seen == count) return t[i..];
     };
     return t;
 }
