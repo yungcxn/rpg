@@ -88,13 +88,15 @@ pub const Arms = struct {
 
 /// what one class keeps on the body: a stuck blade's ticks in its mob (Dreck, Spec.stick), the
 /// lights in a row (Well Chain, Class.momentum), the steered run or charge walk, whether it hops
-/// back (Reach: only off a heavy body) and whether the move before it did (Spec.niche.spring)
+/// back (Reach: only off a heavy body) and whether the move before it did (Spec.niche.spring),
+/// the turns a whirl adds (Fallow's level, combat.whirled)
 pub const Niche = struct {
     stuck: u16 = 0,
     momentum: u2 = 0,
     running: u16 = 0,
     hops: bool = false,
     sprung: bool = false,
+    more_turns: u2 = 0,
 };
 
 pub const Events = struct {
@@ -632,6 +634,7 @@ pub fn spec(self: *const Player) combat.Spec {
     var s = combat.spec(self.fighter(), self.move);
     if (!self.niche.hops) s.niche.back_hop = 0;
     if (self.niche.sprung and s.niche.spring > 0) s.step = s.niche.spring;
+    if (s.niche.whirls > 0) s = combat.whirled(s, self.niche.more_turns);
     if (self.niche.momentum == 0 or !combat.is_light(self.move)) return s;
     return combat.hastened(s, self.niche.momentum);
 }

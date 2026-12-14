@@ -350,6 +350,22 @@ pub const sword = struct {
         }
     }
 
+    // a whirling move's turns (combat Spec.whirling): <weapon>/whirl, by phase as its arc's
+    const whirls = blk: {
+        @setEvalBranchQuota(20_000);
+        var out: [weapons.len]?Source = undefined;
+        for (weapons, &out) |weapon, *w| {
+            const name = weapon ++ "/whirl";
+            w.* = if (blade_pack.has(name)) blade_pack.source(name) else null;
+        }
+        break :blk out;
+    };
+
+    pub fn whirl(class: u8) ?Source {
+        if (class >= whirls.len) return null;
+        return whirls[class];
+    }
+
     // a move's own crescent: the blade's slash and contact frames (phases 1 and 2) redrawn
     // with it
     pub const smeared_phases = [2]u32{ 1, 2 };

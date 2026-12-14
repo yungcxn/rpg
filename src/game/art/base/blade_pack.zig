@@ -13,7 +13,8 @@ pub const max_frames = 5;
 // shares its boxes
 
 /// a spec per facing: assets/blades/<name>_<facing>.txt, a name <weapon>/<arc>: swing is swung by
-/// every arc without its own spec, smear_<smear> a move's crescent, <arc>_off Shears' off hand
+/// every arc without its own spec, smear_<smear> a move's crescent, <arc>_off Shears' off hand,
+/// whirl a whirling move's turns
 pub const names = [_][]const u8{
     "hedgecutter/swing",
     "hedgecutter/back",
@@ -51,6 +52,7 @@ pub const names = [_][]const u8{
     "fallow/hook",
     "fallow/dash",
     "fallow/spin",
+    "fallow/whirl",
     "dreck/swing",
     "dreck/shiv",
     "dreck/shiv_low",

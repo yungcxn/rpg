@@ -164,7 +164,11 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   it read as a quarter turn, "in that distance we could spin like twice": two turns over the dash,
   each later turn reaps again a bit higher); heavy the dash, heavy2 the dash played backwards. +1
   damage and a look a level as every blade. The spin is Fallow's creative pick (the user
-  2026-12-13, q and a): Harvest, Ripe and Reaper's Draw dropped; the spin reads as a full ring.
+  2026-12-13, q and a): Harvest, Ripe and Reaper's Draw dropped; the spin reads as a full ring
+  (2026-12-14: every quarter trails its ring, "finally nice"). The spin grows a level (the user
+  2026-12-14, q and a): 2, 3, 4 turns over 80, 100, 120 px at the same pace, each turn a reap a
+  step higher. Tree words blight, not sap (q and a 2026-12-14): Creeping blight, Blight edge,
+  Blight glass; the green blade art keeps its sap.
 - Dreck: a never washed knife, dirty blood splatters everywhere on slashes. Picks (the user
   2026-12-08, q and a): the debuff Gunk (jammed joints; max stacks the level): each stack makes
   the machine's next attack misfire, it stalls, sparks and hurts itself. Lights: the shiv chain

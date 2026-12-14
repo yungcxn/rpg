@@ -31,11 +31,15 @@ pub fn cut(game: *Game, i: usize, from: @Vector(2, f32), _: bool) void {
     if (game.player.move == .light3) game.mobs.pull(i, game.player.feet_middle(), hook_px);
 }
 
-/// each new turn of the whirling spin reaps again; level 3: the heavy's own press carries on into
-/// the dash back as its chain opens
+/// the spin whirls a turn more a level (set outside the spin, never mid whirl); each new turn
+/// of the whirling spin reaps again; level 3: the heavy's own press carries on into the dash
+/// back as its chain opens
 pub fn step(game: *Game, _: ?[4]f32) void {
     const p = &game.player;
-    if (p.fighter() != .fallow or p.mode != .attack) return;
+    if (p.fighter() != .fallow) return;
+    const spinning = p.mode == .attack and p.move == .charged;
+    if (!spinning) p.niche.more_turns = game.blade_gain(.fallow);
+    if (p.mode != .attack) return;
     if (combat.whirl_turn(p.spec(), p.mode_ticks)) |turn| {
         const pitch: i8 = @intCast(turn_pitch * turn);
         game_sound.play_pitched(game, .fallow_reap, p.feet_middle()[0], turn_gain, pitch);
@@ -126,17 +130,22 @@ test "fallow: the heavy dashes the player through a mob, cutting it once" {
     try t.expectEqual(1, poisoned(&g));
 }
 
-test "fallow: the charged spin reaps at its start and again at each later turn" {
-    var g = Game.init_plain();
-    g.player.weapon = .fallow;
-    for (0..combat.charge_full + 2) |_| g.step(test_util.press(.heavy));
-    var reaps: u32 = 0;
-    for (0..80) |_| {
-        g.step(.empty);
-        if (g.sounds.contains(.fallow_reap)) reaps += 1;
+test "fallow: the charged spin reaps at its start and each later turn, a turn and px more a level" {
+    for ([_]u32{ 3, 4, 5 }, [_]f32{ 80, 100, 120 }, 1..) |want, px, level| {
+        var g = Game.init_plain();
+        g.player.weapon = .fallow;
+        g.skilltree.set_blade_level(.fallow, @intCast(level));
+        for (0..combat.charge_full + 2) |_| g.step(test_util.press(.heavy));
+        var reaps: u32 = 0;
+        for (0..100) |_| {
+            g.step(.empty);
+            if (g.sounds.contains(.fallow_reap)) reaps += 1;
+        }
+        try t.expectEqual(.charged, g.player.move);
+        try t.expectEqual(want, reaps);
+        const s = g.player.spec();
+        try t.expectApproxEqAbs(px, s.step * @as(f32, @floatFromInt(s.active)), 1e-3);
     }
-    try t.expectEqual(.charged, g.player.move);
-    try t.expectEqual(3, reaps);
 }
 
 test "fallow: at level 3 one heavy press dashes there and straight back, cutting twice" {

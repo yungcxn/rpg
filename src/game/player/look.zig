@@ -55,7 +55,10 @@ pub fn pose(self: *const Player) *const Pose {
 
 pub fn blade_block(self: *const Player) art_player.sword.Source {
     if (self.spec().motion == .pounce) return art_player.sword.pounce;
-    return art_player.sword.block(blade_class(self), pose(self).arc);
+    const class = blade_class(self);
+    const whirling = self.mode == .attack and self.spec().whirling(self.mode_ticks);
+    if (whirling) if (art_player.sword.whirl(class)) |w| return w;
+    return art_player.sword.block(class, pose(self).arc);
 }
 
 pub fn blade_class(self: *const Player) u8 {

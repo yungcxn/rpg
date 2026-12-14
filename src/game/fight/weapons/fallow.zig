@@ -3,7 +3,7 @@
 // Fallow, the scythe (kb/design/weapons.txt Fallow): the reaper; low wide reaps (the widest sweep,
 // short reach), the hook last (the tip reaches, the drag is Game/weapons/fallow.zig); the heavy is
 // the reaping dash, the whole player carried along the facing with the blade out, the second
-// heavy dashes back, the charged one long, whirling twice round
+// heavy dashes back, the charged one long, whirling twice round and a turn more a level
 pub const moves = .{
     .light1 = .{
         .windup = 7,
@@ -76,7 +76,7 @@ pub const moves = .{
         .reach = 16,
         .sweep = 32,
         .step = 80.0 / 18.0,
-        .niche = .{ .whirls = 2 },
+        .niche = .{ .whirls = 2, .turn_px = 20 },
         .stamina = 45,
         .cancel_from = 36,
     },

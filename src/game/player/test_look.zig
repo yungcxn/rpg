@@ -439,3 +439,25 @@ test "every mode of every form shows a frame its strip has, the whole dash throu
         try std.testing.expectEqual(@as(usize, frames), shown);
     }
 }
+
+test "Fallow's charged spin draws its whirl's ring on every turn, the spin's frames round it" {
+    const testing = std.testing;
+    var p = Player.init(.{ 100, 100 });
+    p.mode = .attack;
+    p.weapon = .fallow;
+    p.move = .charged;
+    const s = p.spec();
+    const class = look.blade_class(&p);
+    const whirl = art_player.sword.whirl(class).?;
+    const spin = art_player.sword.block(class, .spin);
+    for (0..s.windup + s.active + s.recover) |k| {
+        p.mode_ticks = @intCast(k);
+        const want = if (s.out(p.mode_ticks)) whirl else spin;
+        try testing.expectEqual(want, look.blade_block(&p));
+    }
+    p.move = .charge;
+    p.mode_ticks = s.windup;
+    try testing.expectEqual(spin, look.blade_block(&p));
+    p.weapon = .hedgecutter;
+    try testing.expectEqual(null, art_player.sword.whirl(look.blade_class(&p)));
+}

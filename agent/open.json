@@ -22,8 +22,8 @@
       "id": "scythe-redo",
       "title": "scythe redo (Fallow): creative specialties and moves, finished whole",
       "topic": "combat-fix",
-      "state": "running",
-      "at": "2026-12-14 02:10",
+      "state": "review",
+      "at": "2026-12-14 01:50",
       "after": [],
       "notes": [
         "the user 2026-12-13: \"i fear the scythe is not done\"; \"get really creative\"",
@@ -82,19 +82,31 @@
         {
           "id": "scythe-look",
           "title": "art and sound of the pick: blade levels, smears, hits; review page",
-          "state": "running",
+          "state": "done",
           "notes": [
-            "whirl: phases 4, 0 (up, right) bare; the spin spec's 5 frames serve wind up and recover",
-            "plan: a fallow/spin_whirl spec (right, up smeared) picked for whirl quarters 4, 0",
-            "no stick branches (fight/branches.zig .fallow empty)"
+            "built: fallow/whirl spec (every quarter trails its ring), Spec.whirling picks it",
+            "page: 1 before | after per facing and level 3; 2 the whirl's rising reaps heard",
+            "listen clips drew weapons by swap count (wrong since moon): now weapon <class>"
           ]
+        },
+        {
+          "id": "scythe-levels",
+          "title": "the spin grows a level: 2, 3, 4 turns over 80, 100, 120 px",
+          "state": "review",
+          "notes": [
+            "the user 2026-12-14: \"a difference between levels that is more obvious, spin length?\"",
+            "built: combat.whirled, Niche.turn_px 20, Player more_turns from the level",
+            "page: 1 levels a b c on one ground; 2 the spin heard a level"
+          ],
+          "page": "2026-12-14-fallow-spin-levels"
         },
         {
           "id": "scythe-tree",
           "title": "tree nodes and words for the pick; kb",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "tree words still say sap: Running sap, Sap edge, Sap glass (blade looks keep sap)"
+            "q and a 2026-12-14: Blight (Creeping blight, Blight edge, Blight glass)",
+            "the about lines name the spin's turns a level"
           ]
         }
       ]

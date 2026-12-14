@@ -756,3 +756,6 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   around the body (all recommended, confirmed).
 2026-12-14 fallow-drops page round 6 (drawn outlined drops; B purple, C ink outline): "purple
   outline is nice".
+2026-12-14 fallow-whirl page (1 the whirl's ring per facing, 2 the rising reaps heard): "sound is
+  nice, after is finally nice, but i want a difference between levels that is more obvious
+  somehow, spin length?" (q and a: turns and dash grow, 2 3 4 turns over 80 100 120 px)

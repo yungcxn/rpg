@@ -3,8 +3,7 @@
 const std = @import("std");
 const Clip = @import("Clip.zig");
 
-// the dev start holds Hedgecutter; Fallow is the fifth in the right hand's cycle
-const draw = "tap swap\nstep 2\ntap swap\nstep 2\ntap swap\nstep 2\ntap swap\nstep 2\n";
+const draw = "weapon fallow\nstep 2\n";
 // the reaps and the hook, the dash out and back
 const chain = "tap attack\nstep 16\ntap attack\nstep 16\ntap attack\nstep 60\n" ++
     "tap heavy\nstep 26\ntap heavy\nstep 70\n";
@@ -13,10 +12,15 @@ const landed = "tap attack\nstep 5\ntap attack\nstep 5\ntap attack\nstep 5\n" ++
     "tap attack\nstep 5\ntap attack\nstep 5\ntap attack\nstep 5\n" ++
     "tap attack\nstep 5\ntap attack\nstep 5\ntap attack\nstep 50\n" ++
     "tap heavy\nstep 8\ntap heavy\nstep 8\ntap heavy\nstep 8\ntap heavy\nstep 60\n";
+const spin = "hold heavy\nstep 50\nrelease\nstep 90\n";
 const clips = [_]Clip{
     .{ .name = "swings", .human = true, .script = draw ++ "level fallow 1\n" ++ chain },
     .{ .name = "hits", .human = true, .at = .{ .mob = 20 }, .script = draw ++
         "level fallow 1\n" ++ landed },
+    // the charged spin, a turn more a level: its whirl's later turns reap again, each a step higher
+    .{ .name = "whirl_1", .human = true, .script = draw ++ "level fallow 1\n" ++ spin },
+    .{ .name = "whirl_2", .human = true, .script = draw ++ "level fallow 2\n" ++ spin },
+    .{ .name = "whirl_3", .human = true, .script = draw ++ "level fallow 3\n" ++ spin },
     // three stacks, then the mob walks off and the poison drips its hp away
     .{ .name = "poison", .human = true, .at = .{ .mob = 20 }, .script = draw ++
         "level fallow 3\ntap attack\nstep 40\ntap attack\nstep 40\ntap attack\nstep 20\n" ++

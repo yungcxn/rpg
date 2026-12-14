@@ -3,10 +3,8 @@
 const std = @import("std");
 const Clip = @import("Clip.zig");
 
-// the dev start holds Hedgecutter; the thunder scroll comes after the six blades, the fire
-// scroll (given) after it
-const draw = "give fire_scroll\nstep 1\n" ++ Clip.times("tap swap\nstep 2\n", 7);
-const draw_thunder = Clip.times("tap swap\nstep 2\n", 6);
+const draw = "weapon fire\nstep 2\n";
+const draw_thunder = "weapon thunder\nstep 2\n";
 const clips = [_]Clip{
     // two pairs of fireballs on a grazer: the throws, the hits, the catch, its burning crackle
     .{ .name = "fire_twin", .human = true, .at = .{ .mob = 30 }, .script = draw ++

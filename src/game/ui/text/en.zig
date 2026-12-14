@@ -263,12 +263,12 @@ pub const strings: Strings = .{
             .about = "Pale limb, +1 damage. Heavies shoot a crescent.",
         },
         .fallow_rule = .{
-            .name = "Running sap",
-            .about = "Sap edge, +1 damage. A cut poisons up to 2.",
+            .name = "Creeping blight",
+            .about = "Blight edge, +1 damage. Poison 2, the spin 3 turns.",
         },
         .fallow_art = .{
             .name = "Reap and return",
-            .about = "Sap glass, +1 damage. Poison 3, the dash returns.",
+            .about = "Blight glass, +1 damage. Poison 3, spin 4, dash back.",
         },
         .dreck_rule = .{
             .name = "Eaten through",

@@ -3,9 +3,7 @@
 const std = @import("std");
 const Clip = @import("Clip.zig");
 
-// the dev start holds Hedgecutter; Dreck is the sixth in the right hand's cycle
-const draw = "tap swap\nstep 2\ntap swap\nstep 2\ntap swap\nstep 2\ntap swap\nstep 2\n" ++
-    "tap swap\nstep 2\n";
+const draw = "weapon dreck\nstep 2\n";
 // three shivs, the backhand rip held into the flurry; the twist, then the smear
 const chain = "tap attack\nstep 11\ntap attack\nstep 11\ntap attack\nstep 11\nhold attack\n" ++
     "step 60\nrelease\nstep 40\ntap heavy\nstep 26\ntap heavy\nstep 70\n";

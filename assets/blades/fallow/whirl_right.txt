@@ -1,0 +1,8 @@
+# the whirl (the charged spin's turns while the blade is out, combat.whirling): the spin's poses
+# by phase, every quarter trailing the ring behind it; phase 2 never shows in a whirl
+size 48 48
+frame hand 29 33 ang 0 len 14 style fallow smear 24 30 18 225 360 6
+frame hand 21 33 ang 90 len 14 style fallow smear 24 30 18 -45 90 6
+frame
+frame hand 19 31 ang -180 len 14 style fallow smear 24 30 18 45 180 6
+frame hand 27 31 ang -90 len 14 style fallow smear 24 30 18 135 270 6

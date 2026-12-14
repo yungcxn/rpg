@@ -302,6 +302,8 @@ pub const Niche = struct {
     // whole turns the body and blade make while the blade is out, through the facing's own
     // strip a quarter a frame (Fallow's spin); 0: the plain slash and contact
     whirls: u8 = 0,
+    // px each turn a level adds to a whirl carries the body further (`whirled`)
+    turn_px: f32 = 0,
 };
 
 pub const Spec = struct {
@@ -346,6 +348,11 @@ pub const Spec = struct {
 
     pub fn out(s: Spec, ticks: u32) bool {
         return ticks >= s.windup and ticks < s.windup + s.active;
+    }
+
+    /// the blade whirls round on its turns (a whirl's time out)
+    pub fn whirling(s: Spec, ticks: u32) bool {
+        return s.niche.whirls > 0 and s.out(ticks);
     }
 
     // the tick a roll or parry may cut the move
@@ -443,6 +450,44 @@ pub fn hastened(s: Spec, steps: u2) Spec {
     out.cancel_hit -|= if (s.cancel_hit == never) 0 else k;
     out.reach += @as(f32, @floatFromInt(steps)) * momentum_px;
     return out;
+}
+
+/// a whirl `more` turns longer at the same pace, its carry `Niche.turn_px` further a turn
+pub fn whirled(s: Spec, more: u2) Spec {
+    const quarter_ticks = s.active / (whirl_turn_quarters * s.niche.whirls + 1);
+    const added: u16 = @intCast(whirl_turn_quarters * more * quarter_ticks);
+    const carry = s.step * @as(f32, @floatFromInt(s.active)) + s.niche.turn_px * @as(f32, more);
+    var out = s;
+    out.niche.whirls += more;
+    out.active += added;
+    out.step = carry / @as(f32, @floatFromInt(out.active));
+    out.cancel_from +|= if (s.cancel_from == never) 0 else added;
+    out.cancel_hit +|= if (s.cancel_hit == never) 0 else added;
+    out.chain_from +|= if (s.chain_from == never) 0 else added;
+    return out;
+}
+
+test "a whirl a level longer: a turn more at the same pace, carried a turn's px further" {
+    const s: Spec = .{
+        .windup = 12,
+        .active = 18,
+        .recover = 22,
+        .motion = .spin,
+        .step = 80.0 / 18.0,
+        .cancel_from = 36,
+        .niche = .{ .whirls = 2, .turn_px = 20 },
+    };
+    try std.testing.expectEqual(s, whirled(s, 0));
+    for ([_]u2{ 1, 2 }, [_]u16{ 26, 34 }, [_]f32{ 100, 120 }) |more, active, px| {
+        const w = whirled(s, more);
+        try std.testing.expectEqual(active, w.active);
+        try std.testing.expectEqual(2 + @as(u8, more), w.niche.whirls);
+        try std.testing.expectApproxEqAbs(px, w.step * @as(f32, @floatFromInt(w.active)), 1e-3);
+        try std.testing.expectEqual(s.cancel_from + active - s.active, w.cancel_from);
+        var turns: u32 = 0;
+        for (0..w.windup + w.active) |k| turns += @intFromBool(whirl_turn(w, @intCast(k)) != null);
+        try std.testing.expectEqual(@as(u32, w.niche.whirls), turns);
+    }
 }
 
 // the lance's curves: fast first, slower after, at 1 the whole way
@@ -720,7 +765,7 @@ pub fn phase(s: Spec, ticks: u32) u32 {
     const slash_end = s.windup + s.active / 2;
     const out_end = s.windup + s.active;
     if (ticks < s.windup) return 0;
-    if (s.niche.whirls > 0 and ticks < out_end) {
+    if (s.whirling(ticks)) {
         return whirl_quarters[whirl_quarter(s, ticks) % whirl_turn_quarters];
     }
     if (ticks < slash_end) return 1;
@@ -741,7 +786,7 @@ fn whirl_quarter(s: Spec, ticks: u32) u32 {
 /// the turn of a whirl that begins on this tick, past the first (that one is the move's swing);
 /// null on every other tick
 pub fn whirl_turn(s: Spec, ticks: u32) ?u32 {
-    if (s.niche.whirls == 0 or !s.out(ticks) or ticks == s.windup) return null;
+    if (!s.whirling(ticks) or ticks == s.windup) return null;
     const quarter = whirl_quarter(s, ticks);
     if (quarter % whirl_turn_quarters != 0 or whirl_quarter(s, ticks - 1) == quarter) return null;
     return quarter / whirl_turn_quarters;
