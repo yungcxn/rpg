@@ -379,6 +379,12 @@ pub const Id = enum {
     glowy_fire_throw_3,
     glowy_fire_spin_2,
     glowy_fire_spin_3,
+    reach_tap_1,
+    reach_tap_2,
+    reach_tap_3,
+    reach_ring_1,
+    reach_ring_2,
+    reach_ring_3,
 };
 
 const families = .{

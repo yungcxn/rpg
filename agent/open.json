@@ -19,6 +19,57 @@
   ],
   "jobs": [
     {
+      "id": "weapon-hotfixes",
+      "title": "weapon hotfixes: Glowy fire heard and swing fx, Reach light hit sound",
+      "topic": "combat-fix",
+      "state": "review",
+      "at": "2026-12-14 02:20",
+      "after": [],
+      "notes": [
+        "the user 2026-12-14: \"these steps need to be in weapon-hotfixes done NOW\""
+      ],
+      "begun": "2026-12-14 02:20",
+      "subs": [
+        {
+          "id": "glowy-fire-heard",
+          "title": "Glowy: the picked gas flare under swings and throw is not heard in play; trace and fix",
+          "state": "done",
+          "notes": [
+            "cause: the flare 3-8 lu under its hum; now level 2 as loud, level 3 +3 lu (test)",
+            "page: 1 level 2 before | after, 2 level 3 before | after"
+          ]
+        },
+        {
+          "id": "glowy-swing-fx",
+          "title": "Glowy: swing particles, growing with the level (\"boring without such\")",
+          "state": "review",
+          "notes": [
+            "built: glints, flames, embers off the outer arc by level; throw trails flame",
+            "page: 1 the chain at levels 1 2 3, 2 the throw at levels 1 2 3"
+          ],
+          "page": "2026-12-14-glowy-swing-fx"
+        },
+        {
+          "id": "reach-light-sound",
+          "title": "Shepherd's Reach: a lighter version of the heavy hit sound on lights, the whole weapon",
+          "state": "review",
+          "notes": [
+            "built: the level's bell tapped under jabs, run, catch; rung under thrusts",
+            "page: 1 bells per level before | after, 2 the rake seen and heard"
+          ],
+          "page": "2026-12-14-reach-bells-rake"
+        },
+        {
+          "id": "reach-spin-turns",
+          "title": "Shepherd's Reach charged heavy: a faster turn, many more rounds",
+          "state": "done",
+          "notes": [
+            "the user 2026-12-14: \"one turn is too boring\""
+          ]
+        }
+      ]
+    },
+    {
       "id": "readability",
       "title": "readability: enum literals, blank lines, no inline tangles",
       "topic": "code-style",

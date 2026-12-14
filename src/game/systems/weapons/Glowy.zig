@@ -7,6 +7,7 @@ const Game = @import("../../Game.zig");
 const Shots = @import("../fight/Shots.zig");
 const game_sound = @import("../audio/sound.zig");
 const particles = @import("../fx/particles.zig");
+const particle_kinds = @import("../../fx/particles/kinds.zig");
 const recipes = @import("recipes");
 
 const Glowy = @This();
@@ -104,7 +105,8 @@ pub fn bare(game: *Game, press: combat.Press) combat.Press {
 
 /// the homing blade turns to the hand, caught once it would reach it this tick; from level 2
 /// the stick steers it: going out it turns toward the stick, homing it bows that way
-pub fn step(game: *Game, _: ?[4]f32) void {
+pub fn step(game: *Game, blade_box: ?[4]f32) void {
+    if (blade_box) |box| shed(game, box);
     const i = thrown(game) orelse return;
     spin(game, i);
     const s = &game.shots;
@@ -122,12 +124,66 @@ pub fn step(game: *Game, _: ?[4]f32) void {
     s.dir[i] = engine.vecmath.unit_or(home + bow, home);
 }
 
+// what the swinging blade sheds each tick it is out, by blade level (the user 2026-12-14: "the
+// sword seems boring without such", "especially when leveled"): the lamp's light glints, the
+// drawn lamp licks of flame and an ember now and then, the fire swift far more of both; fire
+// rises up the screen; embers live long in a small pool: one every `ember_every` ticks
+const Shed = struct { glints: u8 = 0, flames: u8 = 0, ember_every: u8 = 0 };
+const sheds = [3]Shed{
+    .{ .glints = 2 },
+    .{ .glints = 1, .flames = 4, .ember_every = 2 },
+    .{ .glints = 1, .flames = 8, .ember_every = 1 },
+};
+// px above the ground the blade passes, the share of the box's far reach the edge sweeps
+// (the fire rides the edge, not the haft), px a tick fire rises and drifts with the swing
+const blade_z = [2]f32{ 6, 16 };
+const edge_share = [2]f32{ 0.65, 1 };
+const flame_rise = [2]f32{ 0.3, 0.8 };
+const flame_drift = 0.35;
+// the thrown blade trails a lick of flame every this many ticks from level 2
+const trail_every = 2;
+
+fn shed(game: *Game, box: [4]f32) void {
+    if (game.player.fighter() != .glowy) return;
+    const p = &game.parts;
+    const each = sheds[game.blade_gain(.glowy)];
+    const facing = game.player.dir.ahead();
+    const drift = facing * @as(@Vector(2, f32), @splat(flame_drift));
+    const ember = each.ember_every > 0 and game.player.mode_ticks % each.ember_every == 0;
+    const total = each.glints + each.flames + @intFromBool(ember);
+    const feet = game.player.feet_middle();
+    const reach_x = @max(@abs(box[0] - feet[0]), @abs(box[0] + box[2] - feet[0]));
+    const reach_y = @max(@abs(box[1] - feet[1]), @abs(box[1] + box[3] - feet[1]));
+    const far = std.math.hypot(reach_x, reach_y);
+    for (0..total) |k| {
+        const in_box = @Vector(2, f32){ box[0] + p.range(0, box[2]), box[1] + p.range(0, box[3]) };
+        // a point behind the body is mirrored in front of it: the blade sweeps the facing's side
+        const any = engine.vecmath.unit_or(in_box - feet, facing);
+        const behind = @min(any[0] * facing[0] + any[1] * facing[1], 0);
+        const out = any - facing * @as(@Vector(2, f32), @splat(2 * behind));
+        const along = far * p.range(edge_share[0], edge_share[1]);
+        const edge = out * @as(@Vector(2, f32), @splat(along));
+        const at = [2]f32{ feet[0] + edge[0], feet[1] + edge[1] };
+        const z = p.range(blade_z[0], blade_z[1]);
+        const kind: particle_kinds.Id = if (k < each.glints)
+            .glint
+        else if (k < each.glints + each.flames) .flame else .ember;
+        const rise = if (kind == .glint) 0 else p.range(flame_rise[0], flame_rise[1]);
+        p.emit(kind, at, z, .{ drift[0], drift[1], rise });
+    }
+}
+
 // the blade turns as it flies; each half turn at speed whooshes past, higher and louder the faster
 fn spin(game: *Game, i: usize) void {
     const s = &game.shots;
     const spec = Shots.specs.get(.glowy);
     const resting = s.age[i] >= spec.speeds.len and !s.homing(i);
     if (resting and s.struck[i].count() > 0) return;
+    if (game.blade_gain(.glowy) > 0 and s.age[i] % trail_every == 0) {
+        const ground = [2]f32{ s.pos[i][0], s.pos[i][1] + spec.up };
+        const rise = game.parts.range(flame_rise[0], flame_rise[1]);
+        game.parts.emit(.flame, ground, spec.up, .{ 0, 0, rise });
+    }
 
     const speed = Shots.speed_at(spec, s.age[i]);
     const before = @floor(game.glowy.flown / whoosh_px);
@@ -291,6 +347,30 @@ test "glowy: from level 2 fire burns under its swing and its spinning blade, non
         try t.expect(heard.contains(.glowy_spin));
         for (spin_fires, 2..) |f, at| try t.expectEqual(level == at, heard.contains(f));
     }
+}
+
+test "glowy: the swing sheds light glints at level 1, fire from 2, more fire at 3, all ahead" {
+    var flames: [3]usize = undefined;
+    for (1..4) |level| {
+        var g = field();
+        g.skilltree.set_blade_level(.glowy, @intCast(level));
+        g.step(test_util.press(.attack));
+        const s = g.player.spec();
+        while (g.player.mode_ticks < s.windup + s.active) g.step(.empty);
+        const p = &g.parts;
+        flames[level - 1] = p.count(.flame);
+        try t.expectEqual(level == 1, p.count(.glint) > p.count(.flame));
+        for (p.kind[0..p.n], 0..) |kind, i| {
+            if (kind == .flame) try t.expect(p.ground(i)[0] > g.player.feet_middle()[0]);
+        }
+    }
+    try t.expect(flames[0] == 0 and flames[1] > 0 and flames[2] > flames[1] * 3 / 2);
+
+    var other = field();
+    other.player.weapon = .hedgecutter;
+    other.step(test_util.press(.attack));
+    for (0..20) |_| other.step(.empty);
+    try t.expectEqual(@as(usize, 0), other.parts.count(.glint) + other.parts.count(.flame));
 }
 
 test "glowy: while it flies the hands are bare, a light calls it home at once" {

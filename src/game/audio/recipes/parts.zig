@@ -50,6 +50,16 @@ pub fn with(comptime s: synth.Segment, comptime changes: anytype) synth.Segment 
     return out;
 }
 
+// every segment's loudness times `g`
+pub fn at_gain(comptime s: anytype, comptime g: f32) [s.len]synth.Segment {
+    var out = s;
+    for (&out) |*o| {
+        o.vol *= g;
+        o.vol_end *= g;
+    }
+    return out;
+}
+
 pub fn relay(comptime hz: f32, comptime vol: f32) [2]synth.Segment {
     return .{
         .{

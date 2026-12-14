@@ -138,6 +138,7 @@ pub fn strike(self: *Game, box: [4]f32) void {
         particles.blade_hit(self, m, self.mobs.foot_y(i), from);
         const weight = combat.weight(self.player.move);
         const taken = hit_mob_plain(self, i, blow, weight, damage, poise, from, sound);
+        if (taken > 0) if (Reach.bell_under(self)) |bell| game_sound.play_at(self, bell, m[0]);
         if (self.player.move == .riposte) {
             const left: u16 = @intCast(s.total() - self.player.mode_ticks);
             self.mobs.keep_down(i, left + combat.riposte_lead);

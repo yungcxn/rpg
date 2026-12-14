@@ -259,6 +259,13 @@ const late_fire = [_]Pass{.{ .rise = 0.1, .fall = 0.16 }};
 const throw_fire = [_]Pass{.{ .rise = 0.05, .fall = 0.3 }};
 const spin_fire = Pass{ .rise = 0.04, .fall = 0.06 };
 
+// each move's fire times this sits level 2 about as loud as its hum (test_mix.zig Glowy's fire;
+// the user 2026-12-14: 3 to 8 lu under it was lost in play)
+const fire_gain = 1.86;
+const late_gain = 0.8 * fire_gain;
+const throw_gain = 1.4 * fire_gain;
+const spin_gain = 1.2 * fire_gain;
+
 const flare_crack = [_]synth.Segment{
     .{
         .wave = .noise,
@@ -280,18 +287,22 @@ const embers = [_]synth.Segment{
 };
 const pop_s = 0.007;
 const flame_vol = 0.07;
-// level 3 burns this much louder: with its crack and embers about 2 lu over level 1
-const hot_gain = 1.3;
+// level 3 burns this much louder: with its crack and embers 3 lu or more over level 2
+const hot_gain = 1.5;
 const crack_s = flare_crack[0].dur + flare_crack[1].dur;
 
-fn fire(comptime hot: bool, comptime passes: []const Pass) []const synth.Segment {
+fn fire(
+    comptime hot: bool,
+    comptime passes: []const Pass,
+    comptime gain: f32,
+) []const synth.Segment {
     var out: []const synth.Segment = if (hot) &flare_crack else &.{};
     for (passes, 0..) |pass, i| {
         const cut: f32 = if (hot and i == 0) crack_s else 0;
         out = out ++ flame(hot, .{ .rise = @max(pass.rise - cut, 0.01), .fall = pass.fall });
     }
     if (hot) out = out ++ &embers;
-    const final = out[0..out.len].*;
+    const final = parts.at_gain(out[0..out.len].*, gain);
     return &final;
 }
 
@@ -350,15 +361,20 @@ fn body(
 }
 
 // each move at levels 2 and 3
-pub const glowy_fire_swing_2 = fire(false, &swing_fire);
-pub const glowy_fire_swing_3 = fire(true, &swing_fire);
-pub const glowy_fire_flick_2 = fire(false, &flick_fire);
-pub const glowy_fire_flick_3 = fire(true, &flick_fire);
-pub const glowy_fire_whirl_2 = fire(false, &whirl_fire);
-pub const glowy_fire_whirl_3 = fire(true, &whirl_fire);
-pub const glowy_fire_late_2 = fire(false, &late_fire);
-pub const glowy_fire_late_3 = fire(true, &late_fire);
-pub const glowy_fire_throw_2 = fire(false, &throw_fire);
-pub const glowy_fire_throw_3 = fire(true, &throw_fire);
-pub const glowy_fire_spin_2 = flame(false, spin_fire);
-pub const glowy_fire_spin_3 = flame(true, spin_fire);
+pub const glowy_fire_swing_2 = fire(false, &swing_fire, fire_gain);
+pub const glowy_fire_swing_3 = fire(true, &swing_fire, fire_gain);
+pub const glowy_fire_flick_2 = fire(false, &flick_fire, fire_gain);
+pub const glowy_fire_flick_3 = fire(true, &flick_fire, fire_gain);
+pub const glowy_fire_whirl_2 = fire(false, &whirl_fire, fire_gain);
+pub const glowy_fire_whirl_3 = fire(true, &whirl_fire, fire_gain);
+pub const glowy_fire_late_2 = fire(false, &late_fire, late_gain);
+pub const glowy_fire_late_3 = fire(true, &late_fire, late_gain);
+pub const glowy_fire_throw_2 = fire(false, &throw_fire, throw_gain);
+pub const glowy_fire_throw_3 = fire(true, &throw_fire, throw_gain);
+pub const glowy_fire_spin_2 = spin(false);
+pub const glowy_fire_spin_3 = spin(true);
+
+fn spin(comptime hot: bool) []const synth.Segment {
+    const final = parts.at_gain(flame(hot, spin_fire)[0..].*, spin_gain);
+    return &final;
+}

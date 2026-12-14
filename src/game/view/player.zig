@@ -47,7 +47,8 @@ fn sword_sprite(
 ) ?engine.layout.Sprite {
     // turning through the facings, the left one's trail comes from below: its frame is the other
     const swung = p.swing_phase();
-    const turning = p.mode == .attack and player_look.pose(p).round and (swung == 1 or swung == 2);
+    const rounds = player_look.pose(p).rounds;
+    const turning = p.mode == .attack and rounds > 0 and (swung == 1 or swung == 2);
     const phase = if (!turning) swung else if (player_look.shown_dir(p) == .left) @as(
         u32,
         2,

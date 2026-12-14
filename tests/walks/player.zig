@@ -340,7 +340,7 @@ fn check_branch(p: sim.Player, in: sim.Player.Input, n: sim.Player, cover: *Cove
         if (branch_start) return fail("a branch move outside a move", p, in, n);
         return;
     }
-    const waiting = p.buffer_waits or p.buffer_age + 1 <= sim.combat.buffer_ticks;
+    const waiting = p.buffer_waits or p.buffer_age < sim.combat.buffer_ticks;
     const press = if (in.press != .none) in.press else if (waiting) p.buffered else .none;
     const landed = p.landed or in.landed;
     const w = p.fighter();

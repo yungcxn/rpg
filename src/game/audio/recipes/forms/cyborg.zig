@@ -207,15 +207,6 @@ fn share(comptime level: u8, comptime top: u8) f32 {
     return @as(f32, @floatFromInt(level - 1)) / @as(f32, @floatFromInt(top - 1));
 }
 
-// every level times `g`
-fn at_gain(comptime s: anytype, comptime g: f32) [s.len]synth.Segment {
-    var out = s;
-    for (&out) |*o| {
-        o.vol *= g;
-        o.vol_end *= g;
-    }
-    return out;
-}
 // per level: the integrated loudness climbs about 1.7 lu a level (sfx.zig test: at least 1);
 // the user 2026-12-04: the foreground must not grow over the ambience, so the size comes from
 // the crack, the drop and the tail, not from level alone
@@ -294,7 +285,7 @@ fn cannon(comptime level: u8) []const synth.Segment {
         parts.tremolo(tail, 24 - 4 * t, 0.45)
     else
         [_]synth.Segment{tail};
-    return &at_gain(start ++ body ++ end, cannon_gain[level - 1]);
+    return &parts.at_gain(start ++ body ++ end, cannon_gain[level - 1]);
 }
 pub const cyborg_cannon_1 = cannon(1);
 pub const cyborg_cannon_2 = cannon(2);
@@ -417,11 +408,11 @@ const cave_in = [_]synth.Segment{.{
 }} ++ parts.relay(460, 0.26) ++ first_blow ++
     [_]synth.Segment{ crack(130, 0.45), blow(150, 0.1, 0.5), boom(85, 0.3) } ++
     parts.tremolo(rubble(0.26, 1300, 0.26), 11, 0.5) ++ [_]synth.Segment{ring(330, 0.15, 0.12)};
-pub const cyborg_punch_1: []const synth.Segment = &at_gain(jab, punch_gain[0]);
-pub const cyborg_punch_2: []const synth.Segment = &at_gain(hook, punch_gain[1]);
-pub const cyborg_punch_3: []const synth.Segment = &at_gain(breaker, punch_gain[2]);
-pub const cyborg_punch_4: []const synth.Segment = &at_gain(drive, punch_gain[3]);
-pub const cyborg_punch_5: []const synth.Segment = &at_gain(cave_in, punch_gain[4]);
+pub const cyborg_punch_1: []const synth.Segment = &parts.at_gain(jab, punch_gain[0]);
+pub const cyborg_punch_2: []const synth.Segment = &parts.at_gain(hook, punch_gain[1]);
+pub const cyborg_punch_3: []const synth.Segment = &parts.at_gain(breaker, punch_gain[2]);
+pub const cyborg_punch_4: []const synth.Segment = &parts.at_gain(drive, punch_gain[3]);
+pub const cyborg_punch_5: []const synth.Segment = &parts.at_gain(cave_in, punch_gain[4]);
 
 // the beam saber's swing (16 bit saber direction, own design): the blade is a square with
 // noise riding on it (breath), so the swish and the beam's buzz sound at once; it whips up,
@@ -463,7 +454,7 @@ fn whip(comptime w: Whip, comptime breath: f32, comptime vol: f32) [2]synth.Segm
 }
 // blue by the human saber's swing, red and green over it (sfx.zig tests)
 const saber_gain = [3]f32{ 0.53, 0.45, 0.51 };
-pub const cyborg_saber_1: []const synth.Segment = &at_gain(whip(.{
+pub const cyborg_saber_1: []const synth.Segment = &parts.at_gain(whip(.{
     .low = 360,
     .high = 900,
     .rise = 0.035,
@@ -484,7 +475,7 @@ pub const cyborg_saber_1: []const synth.Segment = &at_gain(whip(.{
         .vibrato = 0.02,
     },
 }, saber_gain[0]);
-pub const cyborg_saber_2: []const synth.Segment = &at_gain([_]synth.Segment{
+pub const cyborg_saber_2: []const synth.Segment = &parts.at_gain([_]synth.Segment{
     crack(150, 0.4),
 } ++ whip(.{
     .low = 170,
@@ -505,7 +496,7 @@ pub const cyborg_saber_2: []const synth.Segment = &at_gain([_]synth.Segment{
     .breath = 0.35,
     .soft = 0.45,
 }, 13, 0.55), saber_gain[1]);
-pub const cyborg_saber_3: []const synth.Segment = &at_gain([_]synth.Segment{.{
+pub const cyborg_saber_3: []const synth.Segment = &parts.at_gain([_]synth.Segment{.{
     .wave = .triangle,
     .dur = 0.04,
     .freq = 880,

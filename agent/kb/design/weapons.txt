@@ -76,7 +76,13 @@ design weapons: the user's decisions on each weapon, its looks, levels, moves an
   in the slashes and the throw at level 2, more exaggerated at 3. The fire (2026-12-13, page
   glowy-fire: the gas flare over a torch crackle and a roaring flame): a bright flare hiss under
   each swing and each half turn of the spin; level 3 opens on a crack, burns lower, pops more,
-  leaves embers, about 2 lu over level 1.
+  leaves embers. The mix (the user 2026-12-14, the fire was lost in play): level 2 as loud as its
+  hum, level 3 3 lu or more over level 2 (test_mix.zig). The swing sheds (the user 2026-12-14:
+  "boring without such", page glowy-swing-fx): 1 light glints, 2 licks of flame and embers, 3
+  twice the flame, on the blade's outer arc ahead; the thrown blade trails flame from level 2.
+  Reach's bell (the user 2026-12-14, page reach-bells-rake): the level's bell struck smaller
+  under every other blow, a tap under the jabs, the run and the rake's catch, a ring under the
+  thrusts (test_mix.zig pins them under the heavies' bell).
 - class perks (the user 2026-12-09, q and a; the first options were "not creative enough", "way
   crazier"): each class's level 3 node (its _art node: the level 3 look, +1 damage) adds one
   perk that deepens the class's own specialty, no new move. Hedgecutter Hedge wall: a honed
@@ -274,7 +280,9 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
 - Reach round 2 (the user 2026-12-13, q and a): the heavies and the rake hop back only off a
   heavy body (one the run cannot throw aside), never on a light one or a miss; the held run
   stops 4 px short of a heavy body and hops back (ram_hop), so running into one never hurts.
-  The rake's round lasts 32 ticks and costs 70 stamina ("really consume stamina").
+  The rake really consumes stamina (the user); since 2026-12-14 ("a bit faster and a lot
+  more rounds, one turn is too boring") it turns 4 rounds of 24 ticks (was one of 32), a whoosh
+  each round, each higher.
 - Bridgebreaker sprint attack (2026-12-13, q and a): a running overhead chop on its chop arc,
   the greatsword raised back over the shoulder in the wind up (the thrust it inherited held
   the blade forward, no wind back). Reach's heavy2 springs in only after the heavy hopped back.

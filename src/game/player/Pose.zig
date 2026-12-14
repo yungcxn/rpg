@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const combat = @import("../fight/combat.zig");
+const reach = @import("../fight/weapons/reach.zig");
 const art_player = @import("../art/player.zig");
 const art_wolf = @import("../art/forms/wolf.zig");
 const engine = @import("engine");
@@ -17,8 +18,8 @@ arc: engine.Strip.Arc = .swing,
 held: bool = false,
 // the strip's first frame stands, the rest run while the stick moves the body (Reach's run)
 strides: bool = false,
-// the body turns through the facings once while the blade is out (Reach's rake)
-round: bool = false,
+// times the body turns through the facings while the blade is out (Reach's rake)
+rounds: u8 = 0,
 // which side of the body the wound up blade lies on: behind it seen from the side, or always
 // before it (a levelled haft) or behind it (a haft over the shoulder)
 wound: enum { side, before, behind } = .side,
@@ -85,7 +86,7 @@ const others = struct {
         .body = art_player.arcs.get(.reach_rake),
         .frames = hauled,
         .arc = .reach_rake,
-        .round = true,
+        .rounds = reach.rake_rounds,
         .wound = .behind,
     };
     pub const shears_cross: Pose = .{

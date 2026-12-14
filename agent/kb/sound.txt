@@ -17,6 +17,9 @@ checking without ears
   not; a 7 ms pop of bare noise right after a formant voice clicks (keep it in the throat, the
   mouth opened bright); a pulse thump falling to 55 hz clicks, a triangle does not. The sfx
   click test lists every clicking sound; where: feed Meter 1 ms blocks, print where it counts.
+- a layer riding on another sound (a level's fire under a swing) is pinned in lu against the
+  sound it rides on, never judged only in a clip beside its rival options: Glowy's fire was picked
+  on a page (2026-12-13) at 3 to 8 lu under its hum and the user never heard it in play.
 - every sound gets a click and loudness test line; the decoded crackle the user wants (morph_in,
   thunder, thunder_near) reads at most its counted clicks.
 

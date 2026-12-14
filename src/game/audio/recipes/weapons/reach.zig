@@ -284,6 +284,37 @@ pub const reach_bell_3: []const synth.Segment = &([_]synth.Segment{
     .detune = 1516,
 }, 7, 0.35));
 
+// the same bell struck smaller under every other Reach blow (the user 2026-12-14: "a
+// lower-exaggerated sound should play when hitting light ... similar ones for the whole
+// weapon"): a tap under the jabs, the run and the rake's catch, a ring under the thrusts
+pub const reach_tap_1 = struck(reach_bell_1, tap_force, tap_ring);
+pub const reach_tap_2 = struck(reach_bell_2, tap_force, tap_ring);
+pub const reach_tap_3 = struck(reach_bell_3, tap_force, tap_ring);
+pub const reach_ring_1 = struck(reach_bell_1, ring_force, ring_ring);
+pub const reach_ring_2 = struck(reach_bell_2, ring_force, ring_ring);
+pub const reach_ring_3 = struck(reach_bell_3, ring_force, ring_ring);
+
+// how hard each is struck against the heavies' bell, and how long it rings of the bell's time
+const tap_force = 0.62;
+const tap_ring = 0.55;
+const ring_force = 0.75;
+const ring_ring = 0.7;
+// the strike's own click keeps its length
+const click_s = 0.02;
+
+fn struck(
+    comptime bell: []const synth.Segment,
+    comptime force: f32,
+    comptime ring: f32,
+) []const synth.Segment {
+    var out = parts.at_gain(bell[0..bell.len].*, force);
+    for (&out) |*s| {
+        if (s.dur > click_s) s.dur *= ring;
+    }
+    const final = out;
+    return &final;
+}
+
 // the crook catches a mob in the rake: a hooked scrape, rising as it drags
 pub const reach_catch: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.03, .freq = 6000, .freq_end = 3000, .vol = 0.14, .soft = 0.5 },

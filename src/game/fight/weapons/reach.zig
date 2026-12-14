@@ -16,6 +16,11 @@ pub const bump_px = 4.0;
 // the rake: px it reaches round the feet by blade level, px out its catch is heaped ahead, px
 // apart in the heap across and behind
 pub const rake_reach = [3]f32{ 34, 48, 48 };
+// the rake turns this many rounds of `rake_round` ticks each (the user 2026-12-14: "a bit faster
+// and a lot more rounds, one turn is too boring"; was one round of 32)
+pub const rake_rounds = 4;
+pub const rake_round = 24;
+const rake_windup = 8;
 pub const heap_px = 24.0;
 pub const heap_across = 10.0;
 pub const heap_behind = 8.0;
@@ -116,15 +121,15 @@ pub const moves = .{
     // `area` is the widest level's ring; the rake itself strikes by `rake_reach`, lightly: at no
     // level may it fell the light herd it heaps to fight itself
     .charged = .{
-        .windup = 8,
-        .active = 32,
+        .windup = rake_windup,
+        .active = rake_rounds * rake_round,
         .recover = 26,
         .motion = .reach_rake,
         .damage = 10,
         .reach = 0,
         .step = 0,
         .stamina = 18,
-        .cancel_from = 44,
+        .cancel_from = rake_windup + rake_rounds * rake_round + 4,
         .niche = .{ .area = rake_reach[2], .back_hop = hop_px },
     },
     // the run stopped short of a heavy body: the level spear held, a hop back out of its reach

@@ -10,6 +10,8 @@ const Knocks = @import("Knocks.zig");
 const Status = @import("../fight/Status.zig");
 const player_sounds = @import("../audio/player_sounds.zig");
 const Wellchain = @import("Wellchain.zig");
+const reach = @import("../../fight/weapons/reach.zig");
+const engine = @import("engine");
 
 const Reach = @This();
 
@@ -35,10 +37,10 @@ pub fn blade(game: *Game, box: ?[4]f32) ?[4]f32 {
     return .{ lo[0], lo[1], hi[0] - lo[0], hi[1] - lo[1] };
 }
 
-// the rake's angle `n` ticks into its round: once about the feet, from the facing back to it
+// the rake's angle `n` ticks into its rounds about the feet, from the facing back to it each
 fn rake_angle(game: *const Game, n: u32) f32 {
     const share = @as(f32, @floatFromInt(n)) / @as(f32, @floatFromInt(game.player.spec().active));
-    return game.player.dir.angle() + std.math.tau * share;
+    return game.player.dir.angle() + std.math.tau * reach.rake_rounds * share;
 }
 
 /// a Reach blow landed on mob i: a thrust holds a light one off at the point, the run throws
@@ -84,6 +86,22 @@ pub fn hit_sound(game: *const Game) ?recipes.Id {
 }
 
 const bells = [3]recipes.Id{ .reach_bell_1, .reach_bell_2, .reach_bell_3 };
+
+/// the bell struck smaller under every other Reach blow on a mob, by blade level: a tap under
+/// the jabs, the run and the rake's catch, a ring under the thrusts; null under the heavies
+/// (their own bell) and for every other class
+pub fn bell_under(game: *const Game) ?recipes.Id {
+    if (game.player.fighter() != .reach) return null;
+    const level = game.blade_gain(.reach);
+    return switch (game.player.move) {
+        .light1, .light2, .roll_attack, .ram, .charged => taps[level],
+        .light3, .sprint_attack, .riposte => rings[level],
+        else => null,
+    };
+}
+
+const taps = [3]recipes.Id{ .reach_tap_1, .reach_tap_2, .reach_tap_3 };
+const rings = [3]recipes.Id{ .reach_ring_1, .reach_ring_2, .reach_ring_3 };
 
 fn stacks(game: *const Game) u3 {
     return @as(u3, game.blade_gain(.reach)) + 1;
@@ -186,7 +204,15 @@ const drag_steps = 4;
 // ticks the heap stays off balance once the rake lets go
 const heap_stagger = 30;
 
+// pitch each round of the rake whooshes higher than the one before
+const round_pitch = 6;
+
 fn rake(game: *Game, passed: u32) void {
+    const into = passed - 1;
+    if (into > 0 and into % reach.rake_round == 0) {
+        const round: i8 = @intCast(into / reach.rake_round);
+        game.sounds.put(.reach_rake, engine.Mixer.full, 0, round * round_pitch);
+    }
     const a = rake_angle(game, passed);
     const out = @Vector(2, f32){ @cos(a), @sin(a) };
     const feet = game.player.feet_middle();
@@ -218,10 +244,8 @@ fn rake(game: *Game, passed: u32) void {
 const t = std.testing;
 const test_util = @import("../test_util.zig");
 const recipes = @import("recipes");
-const reach = @import("../../fight/weapons/reach.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const Annoy = @import("../fight/Annoy.zig");
-const engine = @import("engine");
 const player_look = @import("../../player/look.zig");
 
 fn reach_at(kind: mob_types.Kind, dx: f32, level: u2) Game {
@@ -364,13 +388,14 @@ test "reach: the held heavy rakes the light ones round into one annoying heap ah
     try t.expect(g.player.feet_middle()[0] < feet[0] - 18);
 }
 
-test "reach: the raking body turns through every facing once, then hops up and lands" {
+test "reach: the raking body turns through every facing each round, then hops up and lands" {
     var g = ring(1);
     hold(&g, .heavy, combat.charge_full + 4, 1);
     const s = combat.spec(.reach, .charged);
     while (g.player.mode_ticks < s.windup) g.step(.empty);
     const Dir = @import("engine").Strip.Dir;
-    var seen: [5]Dir = undefined;
+    const quarters = 4 * reach.rake_rounds + 1;
+    var seen: [quarters]Dir = undefined;
     var turns: usize = 0;
     var highest: f32 = 0;
     while (g.player.mode == .attack) : (g.step(.empty)) {
@@ -384,8 +409,24 @@ test "reach: the raking body turns through every facing once, then hops up and l
         try t.expectEqual(s.hopped(g.player.mode_ticks) != null, player_look.frame(&g.player) == 2);
         highest = @max(highest, lift);
     }
-    try t.expectEqualSlices(Dir, &.{ .right, .down, .left, .up, .right }, seen[0..turns]);
+    try t.expectEqual(quarters, turns);
+    const clockwise = [_]Dir{ .right, .down, .left, .up };
+    for (seen, 0..) |dir, k| try t.expectEqual(clockwise[k % 4], dir);
     try t.expect(highest > 5 and g.player.hop_lift() == 0);
+}
+
+test "reach: the rake whooshes once a round, each round higher" {
+    var g = ring(1);
+    hold(&g, .heavy, combat.charge_full + 4, 1);
+    var whooshes: usize = 0;
+    var last_pitch: i8 = std.math.minInt(i8);
+    while (g.player.mode == .attack) : (g.step(.empty)) {
+        const whoosh = g.sounds.of(.reach_rake) orelse continue;
+        try t.expect(whoosh.pitch > last_pitch);
+        last_pitch = whoosh.pitch;
+        whooshes += 1;
+    }
+    try t.expectEqual(reach.rake_rounds, whooshes);
 }
 
 test "reach: the levelled run strides through its six frames, on along the facing unsteered" {
@@ -459,6 +500,21 @@ test "reach: a jab stabs, the thrust pierces, the heavy rings the bell of its bl
             for (bells_of, 1..) |b, l| if (g.sounds.contains(b)) try t.expectEqual(level, l);
         }
         try t.expect(annoying(&g, 0) == level);
+    }
+}
+
+test "reach: under a jab the level's bell taps, under the heavy only its own bell rings" {
+    for ([_]u2{ 1, 2, 3 }, taps) |level, tap| {
+        var jab = reach_at(.grazer, 22, level);
+        jab.step(test_util.press(.attack));
+        try t.expectEqual(@as(u32, 1), heard(&jab, .empty, 30, tap));
+
+        var heavy = reach_at(.banger, 30, level);
+        heavy.step(test_util.press(.heavy));
+        for (0..45) |_| {
+            heavy.step(.empty);
+            for (taps ++ rings) |small| try t.expect(!heavy.sounds.contains(small));
+        }
     }
 }
 

@@ -379,3 +379,46 @@ test "level up: a second long, nearly as loud as a pickup, no clipping, the knoc
     try pinned(&.{.{ .s = .level_up, .like = .pickup, .over = -1.5 }});
     try std.testing.expect(lufs_of(.skilltree_knock) < lufs_of(.level_up) - 6);
 }
+
+// the user 2026-12-14 ("you miss the sounds still"): the flare under each swing was 9 lu under
+// its hum, lost in play; level 2 burns about as loud as the hum, level 3 well over it
+test "Glowy's fire is heard: level 2 by its hum, level 3 well over level 2" {
+    const fires = [_][3]recipes.Id{
+        .{ .swing_glowy, .glowy_fire_swing_2, .glowy_fire_swing_3 },
+        .{ .glowy_flick, .glowy_fire_flick_2, .glowy_fire_flick_3 },
+        .{ .glowy_whirl, .glowy_fire_whirl_2, .glowy_fire_whirl_3 },
+        .{ .glowy_late, .glowy_fire_late_2, .glowy_fire_late_3 },
+        .{ .glowy_throw, .glowy_fire_throw_2, .glowy_fire_throw_3 },
+        .{ .glowy_spin, .glowy_fire_spin_2, .glowy_fire_spin_3 },
+    };
+    var bad = false;
+    for (fires) |row| {
+        const by_hum = lufs_of(row[1]) - lufs_of(row[0]);
+        const hotter = lufs_of(row[2]) - lufs_of(row[1]);
+        if (by_hum > -2 and hotter > 2.5) continue;
+        std.debug.print("{t}: {d:.1} lu by its hum, {d:.1} hotter\n", .{ row[1], by_hum, hotter });
+        bad = true;
+    }
+    try std.testing.expect(!bad);
+}
+
+// the user 2026-12-14: the heavies' bell under every Reach blow, smaller: the tap well under
+// the bell, the thrusts' ring between them, each level louder than the one before
+test "Reach's smaller bells: a tap under the ring under the heavies' bell, by level" {
+    const t = std.testing;
+    const levels = [_][3]recipes.Id{
+        .{ .reach_tap_1, .reach_ring_1, .reach_bell_1 },
+        .{ .reach_tap_2, .reach_ring_2, .reach_bell_2 },
+        .{ .reach_tap_3, .reach_ring_3, .reach_bell_3 },
+    };
+    for (levels) |row| {
+        const tap_under = lufs_of(row[2]) - lufs_of(row[0]);
+        const ring_under = lufs_of(row[2]) - lufs_of(row[1]);
+        if (tap_under > 5 and ring_under > 2 and ring_under < tap_under) continue;
+        std.debug.print("{t}: {d:.1} lu under, {t}: {d:.1} lu under\n", .{
+            row[0], tap_under, row[1], ring_under,
+        });
+        return error.TestUnexpectedResult;
+    }
+    for (levels[0..2], levels[1..]) |a, b| try t.expect(lufs_of(b[0]) > lufs_of(a[0]));
+}

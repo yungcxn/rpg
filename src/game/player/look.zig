@@ -35,13 +35,14 @@ pub fn strip(self: *const Player) engine.Strip {
 /// the facing drawn: the body's own, or the quarter a round move has turned to (from the facing
 /// clockwise back to it, as the rake strikes)
 pub fn shown_dir(self: *const Player) engine.Strip.Dir {
-    if (self.mode != .attack or !pose(self).round) return self.dir;
+    const rounds = pose(self).rounds;
+    if (self.mode != .attack or rounds == 0) return self.dir;
     const s = self.spec();
     if (!s.out(self.mode_ticks)) return self.dir;
     const clockwise = [_]engine.Strip.Dir{ .right, .down, .left, .up };
     const from = std.mem.indexOfScalar(engine.Strip.Dir, &clockwise, self.dir).?;
     const passed = self.mode_ticks - s.windup;
-    return clockwise[(from + (passed * 4 + s.active / 2) / s.active) % 4];
+    return clockwise[(from + (passed * 4 * rounds + s.active / 2) / s.active) % 4];
 }
 
 pub fn attack_body(self: *const Player) engine.Strip.Strips {

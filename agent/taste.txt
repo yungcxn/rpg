@@ -766,3 +766,11 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   space between hearts id like and more to top all"
 2026-12-14 hud-align page (a 1 px heart gap and the row 1 px from the top, b also top aligned,
   c touching, d now): "gap 1 pls. review done" (a)
+2026-12-14 the user: "did you work in what we said in the glowy work? you miss the sounds still
+  somehow?" (the flare sat 3 to 8 lu under its hum); glowy-fire-heard page (1 level 2, 2 level 3,
+  as built | louder): "louder is nice. done".
+2026-12-14 the user: "glowy misses swing particles especially when leveled. the sword seems boring
+  without such"; "the shepheards weapon does a nice sound sadly only when hit heavy, a
+  lower-exaggerated sound should play when hitting light. i really like that heavy sound and want
+  similar ones for the whole weapon"; "the turn around from the charged shepheards heavy is too
+  slow, i want it turning around a bit faaster nd a lot more rounds, one turn is too boring".
