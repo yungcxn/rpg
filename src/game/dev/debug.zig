@@ -61,12 +61,12 @@ pub const Toggle = struct {
     on: bool = false,
     layer: Layer = .all,
 
-    pub fn press(t: *Toggle, shift: bool) void {
-        if (!shift or !t.on) {
-            t.on = !t.on;
+    pub fn press(self: *Toggle, shift: bool) void {
+        if (!shift or !self.on) {
+            self.on = !self.on;
             return;
         }
-        t.layer = switch (t.layer) {
+        self.layer = switch (self.layer) {
             .all => .actors,
             .actors => .world,
             .world => .all,
@@ -77,9 +77,9 @@ pub const Toggle = struct {
 pub const Clock = struct {
     frame_ms: ?f32 = 0,
 
-    pub fn follow(c: *Clock, ms: f32) void {
-        const was = c.frame_ms orelse 0;
-        c.frame_ms = if (was == 0) ms else was + (ms - was) * ms_follow;
+    pub fn follow(self: *Clock, ms: f32) void {
+        const was = self.frame_ms orelse 0;
+        self.frame_ms = if (was == 0) ms else was + (ms - was) * ms_follow;
     }
 };
 
@@ -92,89 +92,95 @@ pub fn overlay(
     layer: Layer,
     clock: Clock,
 ) usize {
-    var cv: Canvas = .{ .out = out, .cam = cam, .view = view };
-    if (layer != .actors) the_world(&cv, game);
+    var canvas: Canvas = .{ .out = out, .cam = cam, .view = view };
+    if (layer != .actors) the_world(&canvas, game);
     if (layer != .world) {
-        cv.rect(Dummy.body(overworld.baked.dummy), hurt);
-        for (0..game.shots.n) |i| cv.bold(game.shots.box(i), striking);
-        for (0..game.mobs.n) |i| mob_boxes(&cv, game, i);
-        the_player(&cv, game, look);
+        canvas.rect(Dummy.body(overworld.baked.dummy), hurt);
+        for (0..game.shots.n) |i| canvas.bold(game.shots.box(i), striking);
+        for (0..game.mobs.n) |i| mob_boxes(&canvas, game, i);
+        the_player(&canvas, game, look);
     }
-    corner(&cv, game, layer, clock);
-    return cv.n;
+    corner(&canvas, game, layer, clock);
+    return canvas.n;
 }
 
-fn the_world(cv: *Canvas, game: *const Game) void {
-    const w = &overworld.baked;
-    cv.edges(&game.solid, wall);
+fn the_world(canvas: *Canvas, game: *const Game) void {
+    const world = &overworld.baked;
+    canvas.edges(&game.solid, wall);
     var under: grid.Tiles.Solid = undefined;
-    for (&under, game.solid, w.cover) |*u, s, c| u.* = s and !c;
-    cv.edges(&under, low);
-    cv.edges(&w.shallow, water);
-    cv.edges(&w.ledge, ledge);
-    for (w.hazards) |r| cv.rect(r, hazard);
-    clouds(cv, &game.clouds);
-    hedges(cv, &game.hedge);
-    for (w.interactable_pos, w.interactable_kind) |p, k| {
-        cv.rect(interactables.foot(k, p), reach);
+    for (&under, game.solid, world.cover) |*low_tile, solid, cover| low_tile.* = solid and !cover;
+    canvas.edges(&under, low);
+    canvas.edges(&world.shallow, water);
+    canvas.edges(&world.ledge, ledge);
+    for (world.hazards) |box| canvas.rect(box, hazard);
+    clouds(canvas, &game.clouds);
+    hedges(canvas, &game.hedge);
+    for (world.interactable_pos, world.interactable_kind) |pos, kind| {
+        canvas.rect(interactables.foot(kind, pos), reach);
     }
-    for (w.pickup_pos, 0..) |p, i| if (!game.progress.taken.isSet(i)) cv.rect(tile(p), reach);
-    cv.rect(tile(.{ w.princess[0], w.princess[1] + engine.layout.tile_px }), reach);
+    for (world.pickup_pos, 0..) |pos, i| {
+        if (!game.progress.taken.isSet(i)) canvas.rect(tile(pos), reach);
+    }
+    canvas.rect(tile(.{ world.princess[0], world.princess[1] + engine.layout.tile_px }), reach);
 }
 
 // the Hedgecutter's brambles: bold while they hold mobs, thin at the stubs, a waiting tile
 // in sand, the ticks the wall still stands over its middle
-fn hedges(cv: *Canvas, h: *const Hedge) void {
-    for (h.walls.items) |w| {
-        if (!w.stands()) continue;
-        var up = w.up.iterator(.{});
-        while (up.next()) |k| {
-            const b = Hedge.tile_box(w.at[k]);
-            if (w.holds()) cv.bold(b, hazard) else cv.rect(b, hazard);
+fn hedges(canvas: *Canvas, hedge: *const Hedge) void {
+    for (hedge.walls.items) |hedge_wall| {
+        if (!hedge_wall.stands()) continue;
+        var up = hedge_wall.up.iterator(.{});
+        while (up.next()) |tile_index| {
+            const box = Hedge.tile_box(hedge_wall.at[tile_index]);
+            if (hedge_wall.holds()) canvas.bold(box, hazard) else canvas.rect(box, hazard);
         }
-        var waiting = w.waiting.iterator(.{});
-        while (waiting.next()) |k| cv.rect(Hedge.tile_box(w.at[k]), spots);
-        const b = Hedge.tile_box(w.at[Hedge.tiles / 2]);
+        var waiting = hedge_wall.waiting.iterator(.{});
+        while (waiting.next()) |tile_index| {
+            canvas.rect(Hedge.tile_box(hedge_wall.at[tile_index]), spots);
+        }
+        const box = Hedge.tile_box(hedge_wall.at[Hedge.tiles / 2]);
         var row: [16]u8 = undefined;
-        const left = Hedge.ticks - w.age;
+        const left = Hedge.ticks - hedge_wall.age;
         const words = std.fmt.bufPrint(&row, "hedge {d}", .{left}) catch "hedge";
-        cv.label(.{ b[0] + b[2] / 2, b[1] - 2 }, &.{words});
+        canvas.label(.{ box[0] + box[2] / 2, box[1] - 2 }, &.{words});
     }
 }
 
 // every clouded tile in the color of its thickest kind, scent too (nobody sees it): a plus
 // where the air does something to a body, a dot where it is thinner (the overlay shares the
 // sprite budget: a plus on every tile pushed the corner's lines out)
-fn clouds(cv: *Canvas, d: *const Clouds) void {
-    for (d.cells, 0..) |cell, t| {
+fn clouds(canvas: *Canvas, cloud_field: *const Clouds) void {
+    for (cloud_field.cells, 0..) |cell, tile_index| {
         if (cell == 0) continue;
         var thickest: Clouds.Kind = .smoke;
-        for (std.enums.values(Clouds.Kind)) |k| {
-            if (Clouds.density(cell, k) > Clouds.density(cell, thickest)) thickest = k;
+        for (std.enums.values(Clouds.Kind)) |kind| {
+            if (Clouds.density(cell, kind) > Clouds.density(cell, thickest)) thickest = kind;
         }
         const mid = [2]f32{
-            @as(f32, @floatFromInt(t % grid.w)) * engine.layout.tile_px + engine.layout.tile_px / 2,
-            @as(f32, @floatFromInt(t / grid.w)) * engine.layout.tile_px + engine.layout.tile_px / 2,
+            @as(f32, @floatFromInt(tile_index % grid.w)) * engine.layout.tile_px +
+                engine.layout.tile_px / 2,
+            @as(f32, @floatFromInt(tile_index / grid.w)) * engine.layout.tile_px +
+                engine.layout.tile_px / 2,
         };
         const color = cloud_colors.get(thickest);
         const felt = Clouds.density(cell, thickest) >= felt_at.get(thickest);
-        if (felt) cv.plus(mid, color) else cv.dot(mid, color);
+        if (felt) canvas.plus(mid, color) else canvas.dot(mid, color);
     }
 }
 
 // the scrolls' statuses: a charged mob's zap reach and the ticks to its next zap, a burning
 // mob's stacks and the share of a hp burning off
-fn scrolls_view(cv: *Canvas, game: *const Game, i: usize, more: *Extra) void {
-    const c = Status.Carrier.mob(i);
-    const burn = game.statuses.stacks(c, .burn);
-    const charge = game.statuses.stacks(c, .charge);
-    if (charge > 0) cv.circle(game.mobs.middle(i), status_charge.reach[charge], zap_ring);
+fn scrolls_view(canvas: *Canvas, game: *const Game, mob: usize, more: *Extra) void {
+    const carrier = Status.Carrier.mob(mob);
+    const burn = game.statuses.stacks(carrier, .burn);
+    const charge = game.statuses.stacks(carrier, .charge);
+    if (charge > 0) canvas.circle(game.mobs.middle(mob), status_charge.reach[charge], zap_ring);
     if (burn == 0 and charge == 0) return;
     more.add("burn {d} {d:.2} charge {d} zap {d}", .{
         burn,
-        game.statuses.burning(c),
+        game.statuses.burning(carrier),
         charge,
-        game.statuses.charge.zap_in[@backingInt(c)],
+        game.statuses.charge.zap_in[@backingInt(carrier)],
     });
 }
 
@@ -196,52 +202,52 @@ const cloud_colors = std.EnumArray(Clouds.Kind, palette.Color).init(.{
     .musk = .pink,
 });
 
-fn mob_boxes(cv: *Canvas, game: *const Game, i: usize) void {
-    const r = &game.mobs;
-    const mid = r.middle(i);
-    const head = [2]f32{ mid[0], r.body_of(i)[1] - 1 };
-    const state = r.state[i];
+fn mob_boxes(canvas: *Canvas, game: *const Game, mob: usize) void {
+    const mobs = &game.mobs;
+    const mid = mobs.middle(mob);
+    const head = [2]f32{ mid[0], mobs.body_of(mob)[1] - 1 };
+    const state = mobs.state[mob];
     var more: Extra = .{};
-    kind_view(cv, game, i, &more);
-    if (!r.alive(i)) return cv.label(head, &.{@tagName(state)});
-    scrolls_view(cv, game, i, &more);
-    const off = [2]f32{ mid[0] - r.pos[i][0], mid[1] - r.pos[i][1] };
-    const home = [2]f32{ r.home[i][0] + off[0], r.home[i][1] + off[1] };
-    cv.plus(home, homes);
-    cv.circle(home, @import("../entities/mobs/act.zig").patrol_radius, homes);
-    const senses = r.row(i).senses;
+    kind_view(canvas, game, mob, &more);
+    if (!mobs.alive(mob)) return canvas.label(head, &.{@tagName(state)});
+    scrolls_view(canvas, game, mob, &more);
+    const offset = [2]f32{ mid[0] - mobs.pos[mob][0], mid[1] - mobs.pos[mob][1] };
+    const home = [2]f32{ mobs.home[mob][0] + offset[0], mobs.home[mob][1] + offset[1] };
+    canvas.plus(home, homes);
+    canvas.circle(home, @import("../entities/mobs/act.zig").patrol_radius, homes);
+    const senses = mobs.row(mob).senses;
     if (state == .patrol) {
-        cv.circle(mid, r.spot_px(i), spots);
-    } else cv.circle(mid, senses.give_up, lets_go);
-    cv.rect(r.base_of(i), collide);
-    cv.rect(r.body_of(i), hurt);
-    const aim = [2]f32{ mid[0] + r.aim[i][0] * aim_px, mid[1] + r.aim[i][1] * aim_px };
-    if (r.lunging(i)) {
-        cv.bold(r.strike_box(i), striking);
-        cv.line(mid, aim, striking);
+        canvas.circle(mid, mobs.spot_px(mob), spots);
+    } else canvas.circle(mid, senses.give_up, lets_go);
+    canvas.rect(mobs.base_of(mob), collide);
+    canvas.rect(mobs.body_of(mob), hurt);
+    const aim = [2]f32{ mid[0] + mobs.aim[mob][0] * aim_px, mid[1] + mobs.aim[mob][1] * aim_px };
+    if (mobs.lunging(mob)) {
+        canvas.bold(mobs.strike_box(mob), striking);
+        canvas.line(mid, aim, striking);
     } else if (state == .windup) {
-        cv.rect(r.strike_box(i), winding);
-        cv.line(mid, aim, winding);
-    } else if (state == .alert or state == .chase) cv.line(mid, ear(game), chases);
+        canvas.rect(mobs.strike_box(mob), winding);
+        canvas.line(mid, aim, winding);
+    } else if (state == .alert or state == .chase) canvas.line(mid, ear(game), chases);
     var rows: [2][40]u8 = undefined;
     const name = @tagName(state);
-    const now = if (r.timer[i] == 0) name else std.fmt.bufPrint(&rows[0], "{s} {d}", .{
+    const now = if (mobs.timer[mob] == 0) name else std.fmt.bufPrint(&rows[0], "{s} {d}", .{
         name,
-        r.timer[i],
+        mobs.timer[mob],
     }) catch name;
-    const air = r.air[i];
+    const air = mobs.air[mob];
     const bar = std.fmt.bufPrint(&rows[1], "hp {d} po {d}{s}{s}{s}", .{
-        r.hp[i],
-        r.poise[i],
-        if (air.smoked or r.target_air.smoked) " smoked" else "",
-        if (r.tracked(i)) " tracked" else "",
-        if (r.chaffed(i)) " chaffed" else "",
+        mobs.hp[mob],
+        mobs.poise[mob],
+        if (air.smoked or mobs.target_air.smoked) " smoked" else "",
+        if (mobs.tracked(mob)) " tracked" else "",
+        if (mobs.chaffed(mob)) " chaffed" else "",
     }) catch "";
     var list: [2 + Extra.most][]const u8 = undefined;
     list[0] = now;
     list[1] = bar;
-    for (more.rows[0..more.n], 2..) |row, k| list[k] = row;
-    cv.label(head, list[0 .. 2 + more.n]);
+    for (more.rows[0..more.n], 2..) |row, index| list[index] = row;
+    canvas.label(head, list[0 .. 2 + more.n]);
 }
 
 const Extra = struct {
@@ -251,82 +257,85 @@ const Extra = struct {
 
     const most = 3;
 
-    fn add(e: *Extra, comptime fmt: []const u8, args: anytype) void {
-        if (e.n == most) return;
-        const s = std.fmt.bufPrint(&e.bufs[e.n], fmt, args) catch "";
-        e.rows[e.n] = s;
-        e.n += 1;
+    fn add(self: *Extra, comptime fmt: []const u8, args: anytype) void {
+        if (self.n == most) return;
+        const row = std.fmt.bufPrint(&self.bufs[self.n], fmt, args) catch "";
+        self.rows[self.n] = row;
+        self.n += 1;
     }
 };
 
 // no else: a new mob kind fails to compile here until its hidden state has a view
 // (kb/debug-view.txt, F3 coverage)
-fn kind_view(cv: *Canvas, game: *const Game, i: usize, more: *Extra) void {
-    const r = &game.mobs;
-    if (r.row(i).blast) |b| blast_area(cv, r, i, b);
-    if (!r.alive(i)) return;
-    switch (r.kind[i]) {
-        .grazer => grazer_view(cv, r, i, more),
-        .crab => crab_view(cv, r, i, more),
-        .collie => collie_view(cv, r, i, more),
+fn kind_view(canvas: *Canvas, game: *const Game, mob: usize, more: *Extra) void {
+    const mobs = &game.mobs;
+    if (mobs.row(mob).blast) |blast| blast_area(canvas, mobs, mob, blast);
+    if (!mobs.alive(mob)) return;
+    switch (mobs.kind[mob]) {
+        .grazer => grazer_view(canvas, mobs, mob, more),
+        .crab => crab_view(canvas, mobs, mob, more),
+        .collie => collie_view(canvas, mobs, mob, more),
         .banger => {},
-        .tripod => tripod_view(cv, game, i, more),
-        .kite => kite_view(r, i, more),
-        .pigeonhole => pigeonhole_view(cv, r, i, more),
+        .tripod => tripod_view(canvas, game, mob, more),
+        .kite => kite_view(mobs, mob, more),
+        .pigeonhole => pigeonhole_view(canvas, mobs, mob, more),
     }
 }
 
-fn grazer_view(cv: *Canvas, r: *const Mobs, i: usize, more: *Extra) void {
-    const ring = mob_specials.lawn(r, i);
-    cv.circle(ring.center, ring.radius, lawn_ring);
-    const h = &r.herd;
+fn grazer_view(canvas: *Canvas, mobs: *const Mobs, mob: usize, more: *Extra) void {
+    const ring = mob_specials.lawn(mobs, mob);
+    canvas.circle(ring.center, ring.radius, lawn_ring);
+    const herd = &mobs.herd;
     more.add("call {d} scatter {d} {s}", .{
-        h.call_of(i),
-        h.scatter_of(i),
-        if (h.is_stray(i)) "stray" else "home",
+        herd.call_of(mob),
+        herd.scatter_of(mob),
+        if (herd.is_stray(mob)) "stray" else "home",
     });
 }
 
-fn crab_view(cv: *Canvas, r: *const Mobs, i: usize, more: *Extra) void {
-    const mid = r.middle(i);
-    switch (r.state[i]) {
+fn crab_view(canvas: *Canvas, mobs: *const Mobs, mob: usize, more: *Extra) void {
+    const mid = mobs.middle(mob);
+    switch (mobs.state[mob]) {
         .roll => {
-            const a = r.aim[i];
-            const len = @max(engine.vecmath.len(a), 1);
-            const e = [2]f32{ mid[0] + a[0] / len * 2 * aim_px, mid[1] + a[1] / len * 2 * aim_px };
-            cv.line(mid, e, striking);
+            const aim = mobs.aim[mob];
+            const len = @max(engine.vecmath.len(aim), 1);
+            const tip = [2]f32{
+                mid[0] + aim[0] / len * 2 * aim_px,
+                mid[1] + aim[1] / len * 2 * aim_px,
+            };
+            canvas.line(mid, tip, striking);
         },
-        .guard => more.add("clinks under poise {d}", .{r.row(i).guard.?.holds}),
+        .guard => more.add("clinks under poise {d}", .{mobs.row(mob).guard.?.holds}),
         else => {},
     }
 }
 
-fn collie_view(cv: *Canvas, r: *const Mobs, i: usize, more: *Extra) void {
+fn collie_view(canvas: *Canvas, mobs: *const Mobs, mob: usize, more: *Extra) void {
     var members: usize = 0;
     var strays: usize = 0;
-    for (r.herd.slots.used()) |row| {
-        if (row.lead != i or !r.alive(row.mob)) continue;
+    for (mobs.herd.slots.used()) |row| {
+        if (row.lead != mob or !mobs.alive(row.mob)) continue;
         members += 1;
         strays += @intFromBool(row.stray);
     }
     more.add("herd {d} strays {d}", .{ members, strays });
-    if (r.state[i] != .fetch) return;
-    const mid = r.middle(i);
-    cv.circle(mid, r.row(i).shed.?.reach, fetch_ring);
-    if (r.herd.nearest_stray(r, i)) |s| cv.line(mid, r.middle(s), chases);
+    if (mobs.state[mob] != .fetch) return;
+    const mid = mobs.middle(mob);
+    canvas.circle(mid, mobs.row(mob).shed.?.reach, fetch_ring);
+    if (mobs.herd.nearest_stray(mobs, mob)) |stray| canvas.line(mid, mobs.middle(stray), chases);
 }
 
-fn tripod_view(cv: *Canvas, game: *const Game, i: usize, more: *Extra) void {
-    const r = &game.mobs;
-    const b = r.row(i).beam.?;
-    beam_kind(cv, game, i, b);
-    const t = r.tripods.of(i);
-    more.add("count {d} of {d} lost {d}", .{ t.count, b.count, t.lost });
-    more.add("legs {d}", .{t.legs});
+fn tripod_view(canvas: *Canvas, game: *const Game, mob: usize, more: *Extra) void {
+    const mobs = &game.mobs;
+    const beam = mobs.row(mob).beam.?;
+    beam_kind(canvas, game, mob, beam);
+    const tripod = mobs.tripods.of(mob);
+    more.add("count {d} of {d} lost {d}", .{ tripod.count, beam.count, tripod.lost });
+    more.add("legs {d}", .{tripod.legs});
 }
 
-fn kite_view(r: *const Mobs, i: usize, more: *Extra) void {
-    const reel = r.reels[i];
+fn kite_view(mobs: *const Mobs, mob: usize, more: *Extra) void {
+    const reel = mobs.reels[mob];
     more.add("reel {d} of {d} {s}", .{
         reel.notch,
         Reel.notches,
@@ -340,103 +349,116 @@ fn kite_view(r: *const Mobs, i: usize, more: *Extra) void {
     });
 }
 
-fn pigeonhole_view(cv: *Canvas, r: *const Mobs, i: usize, more: *Extra) void {
-    const d = r.row(i).decoy.?;
-    const open = r.state[i] == .windup;
-    cv.circle(decoy.mouth(r, i, d), d.mouth_px, if (open) open_mouth else shut_mouth);
+fn pigeonhole_view(canvas: *Canvas, mobs: *const Mobs, mob: usize, more: *Extra) void {
+    const spec = mobs.row(mob).decoy.?;
+    const open = mobs.state[mob] == .windup;
+    canvas.circle(
+        decoy.mouth(mobs, mob, spec),
+        spec.mouth_px,
+        if (open) open_mouth else shut_mouth,
+    );
     const mouth: []const u8 = mouth: {
         if (open) break :mouth "open";
-        if (r.state[i] == .file) break :mouth "filing";
+        if (mobs.state[mob] == .file) break :mouth "filing";
         break :mouth "shut";
     };
     more.add("V {s}", .{mouth});
 }
 
-fn blast_area(cv: *Canvas, r: *const Mobs, i: usize, b: mob_kinds.Blast) void {
-    const mid = r.middle(i);
-    const c: palette.Color = switch (r.state[i]) {
-        .down => return if (b.ring_harm > 0 and r.timer[i] > 0) cv.circle(mid, b.ring, winding),
+fn blast_area(canvas: *Canvas, mobs: *const Mobs, mob: usize, blast: mob_kinds.Blast) void {
+    const mid = mobs.middle(mob);
+    const color: palette.Color = switch (mobs.state[mob]) {
+        .down => return if (blast.ring_harm > 0 and mobs.timer[mob] > 0)
+            canvas.circle(mid, blast.ring, winding),
         .brace, .vent, .turn => blast_field,
         .hiss => winding,
         .bang => striking,
         else => return,
     };
-    const half = std.math.degreesToRadians(b.cone / 2);
-    const dir = r.blasters.cone(i);
-    for ([2]f32{ -half, half }) |a| {
-        const e = collie_drive.turn(dir, a);
-        cv.line(mid, .{ mid[0] + e[0] * b.depth, mid[1] + e[1] * b.depth }, c);
+    const half = std.math.degreesToRadians(blast.cone / 2);
+    const dir = mobs.blasters.cone(mob);
+    for ([2]f32{ -half, half }) |angle| {
+        const ray = collie_drive.turn(dir, angle);
+        canvas.line(mid, .{ mid[0] + ray[0] * blast.depth, mid[1] + ray[1] * blast.depth }, color);
     }
-    const n = @max(2, @round(2 * half * b.depth / circle_gap));
+    const n = @max(2, @round(2 * half * blast.depth / circle_gap));
     var k: f32 = 0;
     while (k <= n) : (k += 1) {
-        const e = collie_drive.turn(dir, -half + 2 * half * k / n);
-        cv.dot(.{ @floor(mid[0] + e[0] * b.depth), @floor(mid[1] + e[1] * b.depth) }, c);
+        const ray = collie_drive.turn(dir, -half + 2 * half * k / n);
+        canvas.dot(.{
+            @floor(mid[0] + ray[0] * blast.depth),
+            @floor(mid[1] + ray[1] * blast.depth),
+        }, color);
     }
 }
 
-fn beam_kind(cv: *Canvas, game: *const Game, i: usize, b: mob_kinds.Beam) void {
-    const r = &game.mobs;
-    const f = r.feet(i);
-    const me = ear(game);
-    const d: @Vector(2, f32) = .{ me[0] - f[0], me[1] - f[1] };
-    if (@reduce(.Add, d * d) <= b.range * b.range) {
-        if (grid.Sight.cast(r.cover_tiles(), f, me)) |s| {
-            const at = [2]f32{ f[0] + d[0] * s, f[1] + d[1] * s };
-            cv.line(f, at, blocked);
-            const len = @max(engine.vecmath.len(d), 1);
-            const in = [2]f32{ at[0] + d[0] / len, at[1] + d[1] / len };
-            cv.rect(tile_around(in), blocked);
-        } else cv.line(f, me, sees);
+fn beam_kind(canvas: *Canvas, game: *const Game, mob: usize, beam: mob_kinds.Beam) void {
+    const mobs = &game.mobs;
+    const feet = mobs.feet(mob);
+    const target = ear(game);
+    const delta: @Vector(2, f32) = .{ target[0] - feet[0], target[1] - feet[1] };
+    if (@reduce(.Add, delta * delta) <= beam.range * beam.range) {
+        if (grid.Sight.cast(mobs.cover_tiles(), feet, target)) |clear_part| {
+            const at = [2]f32{ feet[0] + delta[0] * clear_part, feet[1] + delta[1] * clear_part };
+            canvas.line(feet, at, blocked);
+            const len = @max(engine.vecmath.len(delta), 1);
+            const inside = [2]f32{ at[0] + delta[0] / len, at[1] + delta[1] / len };
+            canvas.rect(tile_around(inside), blocked);
+        } else canvas.line(feet, target, sees);
     }
-    switch (r.state[i]) {
-        .count, .burst => cv.plus(r.tripods.of(i).beam, beam_end),
+    switch (mobs.state[mob]) {
+        .count, .burst => canvas.plus(mobs.tripods.of(mob).beam, beam_end),
         .chase => {
             var rated: grid.Sight.Scores = .{};
-            _ = r.plan(i, me, &game.solid, &rated);
-            for (rated.tile[0..rated.n], rated.score[0..rated.n]) |t, v| {
-                if (v <= Mobs.Lookout.closing / 2) continue;
-                const m = Mobs.tile_mid(t);
-                cv.dot(m, if (grid.Sight.clear(r.cover_tiles(), m, me)) sees else spots);
+            _ = mobs.plan(mob, target, &game.solid, &rated);
+            for (rated.tile[0..rated.n], rated.score[0..rated.n]) |rated_tile, score| {
+                if (score <= Mobs.Lookout.closing / 2) continue;
+                const middle = Mobs.tile_mid(rated_tile);
+                canvas.dot(
+                    middle,
+                    if (grid.Sight.clear(mobs.cover_tiles(), middle, target)) sees else spots,
+                );
             }
-            const goal_tile = Mobs.tile_xy(r.tripods.of(i).goal);
-            cv.rect(tile_around(Mobs.tile_mid(goal_tile)), goal);
-            cv.plus(r.lookout(i, me).ahead, ahead);
+            const goal_tile = Mobs.tile_xy(mobs.tripods.of(mob).goal);
+            canvas.rect(tile_around(Mobs.tile_mid(goal_tile)), goal);
+            canvas.plus(mobs.lookout(mob, target).ahead, ahead);
         },
         else => {},
     }
 }
 
-fn the_player(cv: *Canvas, game: *const Game, look: View) void {
-    const p = &game.player;
-    const now = player_look.sprite(p);
-    const drawn = player_look.sprite_at(p, look.draw_t);
+fn the_player(canvas: *Canvas, game: *const Game, look: View) void {
+    const player = &game.player;
+    const now = player_look.sprite(player);
+    const drawn = player_look.sprite_at(player, look.draw_t);
     const lag = [2]f32{ drawn.x - now.x, drawn.y - now.y };
-    const f = moved(p.feet(), lag);
+    const feet = moved(player.feet(), lag);
     const top = drawn.y + body_top;
-    const body: Box = .{ f[0] - body_pad, top, f[2] + 2 * body_pad, f[1] + f[3] - top };
-    if (p.parrying()) cv.rect(body, parry) else if (p.invulnerable()) cv.rect(body, safe);
-    cv.rect(f, hurt);
-    if (p.mode == .attack) {
-        const s = p.spec();
-        if (p.sword_box()) |b| {
-            cv.bold(moved(b, lag), striking);
-        } else if (s.blade() and p.mode_ticks < s.windup) {
-            cv.rect(moved(p.reach_box(s), lag), winding);
+    const body: Box = .{ feet[0] - body_pad, top, feet[2] + 2 * body_pad, feet[1] + feet[3] - top };
+    if (player.parrying()) {
+        canvas.rect(body, parry);
+    } else if (player.invulnerable()) canvas.rect(body, safe);
+    canvas.rect(feet, hurt);
+    if (player.mode == .attack) {
+        const spec = player.spec();
+        if (player.sword_box()) |sword| {
+            canvas.bold(moved(sword, lag), striking);
+        } else if (spec.blade() and player.mode_ticks < spec.windup) {
+            canvas.rect(moved(player.reach_box(spec), lag), winding);
         }
     }
     var buf: [40]u8 = undefined;
-    const mode = @tagName(p.mode);
-    const line = if (p.mode == .attack)
-        std.fmt.bufPrint(&buf, "{s} {s} {d}", .{ mode, @tagName(p.move), p.mode_ticks })
+    const mode = @tagName(player.mode);
+    const line = if (player.mode == .attack)
+        std.fmt.bufPrint(&buf, "{s} {s} {d}", .{ mode, @tagName(player.move), player.mode_ticks })
     else
-        std.fmt.bufPrint(&buf, "{s} {d}", .{ mode, p.mode_ticks });
-    cv.label(.{ f[0] + f[2] / 2, top - 1 }, &.{line catch mode});
+        std.fmt.bufPrint(&buf, "{s} {d}", .{ mode, player.mode_ticks });
+    canvas.label(.{ feet[0] + feet[2] / 2, top - 1 }, &.{line catch mode});
 }
 
-fn corner(cv: *Canvas, game: *const Game, layer: Layer, clock: Clock) void {
-    var up: usize = 0;
-    for (0..game.mobs.n) |i| up += @intFromBool(game.mobs.alive(i));
+fn corner(canvas: *Canvas, game: *const Game, layer: Layer, clock: Clock) void {
+    var awake: usize = 0;
+    for (0..game.mobs.n) |i| awake += @intFromBool(game.mobs.alive(i));
     const heard = ear(game);
     const gust = engine.wind.blow(game.tick, heard[0], heard[1], game.weather().gusts());
     var rate_buf: [24]u8 = undefined;
@@ -447,47 +469,51 @@ fn corner(cv: *Canvas, game: *const Game, layer: Layer, clock: Clock) void {
         const fps = 1000 / ms;
         break :rate std.fmt.bufPrint(&rate_buf, "fps {d:.0} {d:.1} ms", .{ fps, ms }) catch "";
     };
-    var a: [48]u8 = undefined;
-    var b: [48]u8 = undefined;
+    var first_buf: [48]u8 = undefined;
+    var second_buf: [48]u8 = undefined;
     const tag = @tagName(layer);
-    const first = std.fmt.bufPrint(&a, "{s}, tick {d}, {s}", .{ tag, game.tick, rate }) catch tag;
-    const second = std.fmt.bufPrint(&b, "bots {d} of {d}, parts {d}, wind {d:.2}", .{
-        up,
+    const first = std.fmt.bufPrint(&first_buf, "{s}, tick {d}, {s}", .{
+        tag,
+        game.tick,
+        rate,
+    }) catch tag;
+    const second = std.fmt.bufPrint(&second_buf, "bots {d} of {d}, parts {d}, wind {d:.2}", .{
+        awake,
         game.mobs.n,
         game.parts.n,
         gust,
     }) catch "";
-    var c: [80]u8 = undefined;
-    var d: [80]u8 = undefined;
-    var e: [80]u8 = undefined;
-    const costs = laps.rows(&c, &d, &e);
-    for ([_][]const u8{ first, second, costs[0], costs[1], costs[2] }, 0..) |row, k| {
-        const w: f32 = @floatFromInt(text.layout.line_px(row));
-        const y: f32 = @floatFromInt(margin + k * art_font.line);
-        cv.write(row, cv.view[0] - margin - w, y);
+    var cost_0: [80]u8 = undefined;
+    var cost_1: [80]u8 = undefined;
+    var cost_2: [80]u8 = undefined;
+    const costs = laps.rows(&cost_0, &cost_1, &cost_2);
+    for ([_][]const u8{ first, second, costs[0], costs[1], costs[2] }, 0..) |row, line_index| {
+        const width: f32 = @floatFromInt(text.layout.line_px(row));
+        const y: f32 = @floatFromInt(margin + line_index * art_font.line);
+        canvas.write(row, canvas.view[0] - margin - width, y);
     }
 }
 
 fn ear(game: *const Game) [2]f32 {
-    const f = game.player.feet();
-    return .{ f[0] + f[2] / 2, f[1] + f[3] / 2 };
+    const feet = game.player.feet();
+    return .{ feet[0] + feet[2] / 2, feet[1] + feet[3] / 2 };
 }
 
-fn tile(p: [2]f32) Box {
-    return .{ p[0], p[1], engine.layout.tile_px, engine.layout.tile_px };
+fn tile(pos: [2]f32) Box {
+    return .{ pos[0], pos[1], engine.layout.tile_px, engine.layout.tile_px };
 }
 
-fn tile_around(p: [2]f32) Box {
+fn tile_around(pos: [2]f32) Box {
     return tile(
         .{
-            @floor(p[0] / engine.layout.tile_px) * engine.layout.tile_px,
-            @floor(p[1] / engine.layout.tile_px) * engine.layout.tile_px,
+            @floor(pos[0] / engine.layout.tile_px) * engine.layout.tile_px,
+            @floor(pos[1] / engine.layout.tile_px) * engine.layout.tile_px,
         },
     );
 }
 
-fn moved(b: Box, d: [2]f32) Box {
-    return .{ b[0] + d[0], b[1] + d[1], b[2], b[3] };
+fn moved(box: Box, offset: [2]f32) Box {
+    return .{ box[0] + offset[0], box[1] + offset[1], box[2], box[3] };
 }
 
 const Canvas = struct {
@@ -496,32 +522,32 @@ const Canvas = struct {
     cam: [2]f32,
     view: [2]f32,
 
-    fn put(cv: *Canvas, x: f32, y: f32, cell: u32) void {
-        if (cv.n == cv.out.len) return;
-        cv.out[cv.n] = engine.cell.hud(x, y, cell);
-        cv.n += 1;
+    fn put(self: *Canvas, x: f32, y: f32, cell: u32) void {
+        if (self.n == self.out.len) return;
+        self.out[self.n] = engine.cell.hud(x, y, cell);
+        self.n += 1;
     }
 
-    fn shows(cv: *const Canvas, x: f32, y: f32, w: f32, h: f32) bool {
-        return x + w > 0 and y + h > 0 and x < cv.view[0] and y < cv.view[1];
+    fn shows(self: *const Canvas, x: f32, y: f32, width: f32, height: f32) bool {
+        return x + width > 0 and y + height > 0 and x < self.view[0] and y < self.view[1];
     }
 
-    fn dot(cv: *Canvas, at: [2]f32, c: palette.Color) void {
-        const x = at[0] - cv.cam[0];
-        const y = at[1] - cv.cam[1];
-        if (!cv.shows(x, y, 1, 1)) return;
-        const o = particles.origin;
-        cv.put(x - o[0], y - o[1], particles.shape_cell(.dot, c, false));
+    fn dot(self: *Canvas, at: [2]f32, color: palette.Color) void {
+        const x = at[0] - self.cam[0];
+        const y = at[1] - self.cam[1];
+        if (!self.shows(x, y, 1, 1)) return;
+        const origin = particles.origin;
+        self.put(x - origin[0], y - origin[1], particles.shape_cell(.dot, color, false));
     }
 
-    fn run(cv: *Canvas, at: [2]f32, len: f32, down: bool, c: palette.Color) void {
+    fn run(self: *Canvas, at: [2]f32, len: f32, down: bool, color: palette.Color) void {
         const axis: usize = @intFromBool(down);
         var k: f32 = 0;
         if (len < engine.layout.tile_px) {
             while (k < len) : (k += 1) {
-                var p = at;
-                p[axis] += k;
-                cv.dot(p, c);
+                var point = at;
+                point[axis] += k;
+                self.dot(point, color);
             }
             return;
         }
@@ -530,115 +556,123 @@ const Canvas = struct {
             engine.layout.tile_px,
         } else .{ engine.layout.tile_px, 1 };
         while (k < len) : (k += engine.layout.tile_px) {
-            const x = at[0] - cv.cam[0] + if (down) 0 else @min(k, len - engine.layout.tile_px);
-            const y = at[1] - cv.cam[1] + if (down) @min(k, len - engine.layout.tile_px) else 0;
-            if (cv.shows(x, y, long[0], long[1])) cv.put(x, y, debug_line(c, down));
+            const x = at[0] - self.cam[0] + if (down) 0 else @min(k, len - engine.layout.tile_px);
+            const y = at[1] - self.cam[1] + if (down) @min(k, len - engine.layout.tile_px) else 0;
+            if (self.shows(x, y, long[0], long[1])) self.put(x, y, debug_line(color, down));
         }
     }
 
-    fn rect(cv: *Canvas, b: Box, c: palette.Color) void {
-        if (b[2] < 1 or b[3] < 1) return;
-        if (!cv.shows(b[0] - cv.cam[0], b[1] - cv.cam[1], b[2], b[3])) return;
-        cv.run(.{ b[0], b[1] }, b[2], false, c);
-        if (b[3] < 2) return;
-        cv.run(.{ b[0], b[1] + b[3] - 1 }, b[2], false, c);
-        if (b[3] < 3) return;
-        cv.run(.{ b[0], b[1] + 1 }, b[3] - 2, true, c);
-        if (b[2] >= 2) cv.run(.{ b[0] + b[2] - 1, b[1] + 1 }, b[3] - 2, true, c);
+    fn rect(self: *Canvas, box: Box, color: palette.Color) void {
+        if (box[2] < 1 or box[3] < 1) return;
+        if (!self.shows(box[0] - self.cam[0], box[1] - self.cam[1], box[2], box[3])) return;
+        self.run(.{ box[0], box[1] }, box[2], false, color);
+        if (box[3] < 2) return;
+        self.run(.{ box[0], box[1] + box[3] - 1 }, box[2], false, color);
+        if (box[3] < 3) return;
+        self.run(.{ box[0], box[1] + 1 }, box[3] - 2, true, color);
+        if (box[2] >= 2) self.run(.{ box[0] + box[2] - 1, box[1] + 1 }, box[3] - 2, true, color);
     }
 
-    fn bold(cv: *Canvas, b: Box, c: palette.Color) void {
-        cv.rect(b, c);
-        cv.rect(.{ b[0] + 1, b[1] + 1, b[2] - 2, b[3] - 2 }, c);
+    fn bold(self: *Canvas, box: Box, color: palette.Color) void {
+        self.rect(box, color);
+        self.rect(.{ box[0] + 1, box[1] + 1, box[2] - 2, box[3] - 2 }, color);
     }
 
-    fn circle(cv: *Canvas, mid: [2]f32, r: f32, c: palette.Color) void {
-        if (!cv.shows(mid[0] - r - cv.cam[0], mid[1] - r - cv.cam[1], 2 * r + 1, 2 * r + 1)) return;
-        const n = @max(12, @round(2 * std.math.pi * r / circle_gap));
+    fn circle(self: *Canvas, mid: [2]f32, radius: f32, color: palette.Color) void {
+        const left = mid[0] - radius - self.cam[0];
+        const top = mid[1] - radius - self.cam[1];
+        if (!self.shows(left, top, 2 * radius + 1, 2 * radius + 1)) return;
+        const n = @max(12, @round(2 * std.math.pi * radius / circle_gap));
         var k: f32 = 0;
         while (k < n) : (k += 1) {
-            const a = k * 2 * std.math.pi / n;
-            cv.dot(.{ @floor(mid[0] + r * @cos(a)), @floor(mid[1] + r * @sin(a)) }, c);
+            const angle = k * 2 * std.math.pi / n;
+            self.dot(.{
+                @floor(mid[0] + radius * @cos(angle)),
+                @floor(mid[1] + radius * @sin(angle)),
+            }, color);
         }
     }
 
-    fn line(cv: *Canvas, a: [2]f32, b: [2]f32, c: palette.Color) void {
-        const d = [2]f32{ b[0] - a[0], b[1] - a[1] };
-        const n = @max(1, @floor(engine.vecmath.len(d) / line_gap));
+    fn line(self: *Canvas, from: [2]f32, to: [2]f32, color: palette.Color) void {
+        const delta = [2]f32{ to[0] - from[0], to[1] - from[1] };
+        const n = @max(1, @floor(engine.vecmath.len(delta) / line_gap));
         var k: f32 = 0;
         while (k <= n) : (k += 1) {
-            cv.dot(.{ @floor(a[0] + d[0] * k / n), @floor(a[1] + d[1] * k / n) }, c);
+            self.dot(.{
+                @floor(from[0] + delta[0] * k / n),
+                @floor(from[1] + delta[1] * k / n),
+            }, color);
         }
     }
 
-    fn plus(cv: *Canvas, at: [2]f32, c: palette.Color) void {
-        const p = [2]f32{ @floor(at[0]), @floor(at[1]) };
-        cv.dot(p, c);
+    fn plus(self: *Canvas, at: [2]f32, color: palette.Color) void {
+        const pixel = [2]f32{ @floor(at[0]), @floor(at[1]) };
+        self.dot(pixel, color);
         for ([_]f32{ 1, 2 }) |k| {
-            cv.dot(.{ p[0] - k, p[1] }, c);
-            cv.dot(.{ p[0] + k, p[1] }, c);
-            cv.dot(.{ p[0], p[1] - k }, c);
-            cv.dot(.{ p[0], p[1] + k }, c);
+            self.dot(.{ pixel[0] - k, pixel[1] }, color);
+            self.dot(.{ pixel[0] + k, pixel[1] }, color);
+            self.dot(.{ pixel[0], pixel[1] - k }, color);
+            self.dot(.{ pixel[0], pixel[1] + k }, color);
         }
     }
 
-    fn edges(cv: *Canvas, mask: *const [grid.w * grid.h]bool, c: palette.Color) void {
-        const W = grid.w;
-        const first = tile_of(cv.cam);
-        const last = tile_of(.{ cv.cam[0] + cv.view[0] - 1, cv.cam[1] + cv.view[1] - 1 });
+    fn edges(self: *Canvas, mask: *const [grid.w * grid.h]bool, color: palette.Color) void {
+        const columns = grid.w;
+        const first = tile_of(self.cam);
+        const last = tile_of(.{ self.cam[0] + self.view[0] - 1, self.cam[1] + self.view[1] - 1 });
         for (first[1]..last[1] + 1) |ty| for (first[0]..last[0] + 1) |tx| {
-            if (!mask[ty * W + tx]) continue;
+            if (!mask[ty * columns + tx]) continue;
             const x: f32 = @floatFromInt(tx * engine.layout.tile_px);
             const y: f32 = @floatFromInt(ty * engine.layout.tile_px);
             const edge = engine.layout.tile_px - 1;
-            if (ty > 0 and !mask[(ty - 1) * W + tx]) cv.run(
+            if (ty > 0 and !mask[(ty - 1) * columns + tx]) self.run(
                 .{ x, y },
                 engine.layout.tile_px,
                 false,
-                c,
+                color,
             );
-            if (ty + 1 < grid.h and !mask[(ty + 1) * W + tx]) {
-                cv.run(.{ x, y + edge }, engine.layout.tile_px, false, c);
+            if (ty + 1 < grid.h and !mask[(ty + 1) * columns + tx]) {
+                self.run(.{ x, y + edge }, engine.layout.tile_px, false, color);
             }
-            if (tx > 0 and !mask[ty * W + tx - 1]) cv.run(
+            if (tx > 0 and !mask[ty * columns + tx - 1]) self.run(
                 .{ x, y },
                 engine.layout.tile_px,
                 true,
-                c,
+                color,
             );
-            if (tx + 1 < W and !mask[ty * W + tx + 1]) cv.run(
+            if (tx + 1 < columns and !mask[ty * columns + tx + 1]) self.run(
                 .{ x + edge, y },
                 engine.layout.tile_px,
                 true,
-                c,
+                color,
             );
         };
     }
 
-    fn label(cv: *Canvas, at: [2]f32, rows: []const []const u8) void {
+    fn label(self: *Canvas, at: [2]f32, rows: []const []const u8) void {
         const line_h: f32 = art_font.line;
-        var y = @round(at[1] - cv.cam[1]) - line_h * @as(f32, @floatFromInt(rows.len));
+        var y = @round(at[1] - self.cam[1]) - line_h * @as(f32, @floatFromInt(rows.len));
         for (rows) |row| {
-            const w: f32 = @floatFromInt(text.layout.line_px(row));
-            cv.write(row, @round(at[0] - cv.cam[0] - w / 2), y);
+            const width: f32 = @floatFromInt(text.layout.line_px(row));
+            self.write(row, @round(at[0] - self.cam[0] - width / 2), y);
             y += line_h;
         }
     }
 
-    fn write(cv: *Canvas, s: []const u8, x: f32, y: f32) void {
-        if (cv.out.len - cv.n < s.len) return;
-        const w: f32 = @floatFromInt(text.layout.line_px(s));
-        if (!cv.shows(x, y, w, art_font.line)) return;
-        cv.n += lettering.text_at(cv.out[cv.n..], s, x, y, .{});
+    fn write(self: *Canvas, words: []const u8, x: f32, y: f32) void {
+        if (self.out.len - self.n < words.len) return;
+        const width: f32 = @floatFromInt(text.layout.line_px(words));
+        if (!self.shows(x, y, width, art_font.line)) return;
+        self.n += lettering.text_at(self.out[self.n..], words, x, y, .{});
     }
 };
 
-fn tile_of(p: [2]f32) [2]usize {
+fn tile_of(pos: [2]f32) [2]usize {
     var out: [2]usize = undefined;
     const size = [2]f32{ grid.w, grid.h };
     inline for (0..2) |i| {
         out[i] = @intFromFloat(
-            std.math.clamp(@floor(p[i] / engine.layout.tile_px), 0, size[i] - 1),
+            std.math.clamp(@floor(pos[i] / engine.layout.tile_px), 0, size[i] - 1),
         );
     }
     return out;
@@ -664,53 +698,59 @@ const test_util = @import("../systems/test_util.zig");
 
 test "the key turns it on and off, shift cycles the layers only while it is on" {
     const t = std.testing;
-    var k: Toggle = .{};
-    k.press(true);
-    try t.expect(k.on and k.layer == .all);
+    var toggle: Toggle = .{};
+    toggle.press(true);
+    try t.expect(toggle.on and toggle.layer == .all);
     for ([_]Layer{ .actors, .world, .all }) |want| {
-        k.press(true);
-        try t.expect(k.on and k.layer == want);
+        toggle.press(true);
+        try t.expect(toggle.on and toggle.layer == want);
     }
-    k.press(false);
-    try t.expect(!k.on);
-    var c: Clock = .{ .frame_ms = 0 };
-    c.follow(20);
-    try t.expectEqual(@as(?f32, 20), c.frame_ms);
-    c.follow(10);
-    try t.expectEqual(@as(?f32, 20 - 10 * ms_follow), c.frame_ms);
+    toggle.press(false);
+    try t.expect(!toggle.on);
+    var clock: Clock = .{ .frame_ms = 0 };
+    clock.follow(20);
+    try t.expectEqual(@as(?f32, 20), clock.frame_ms);
+    clock.follow(10);
+    try t.expectEqual(@as(?f32, 20 - 10 * ms_follow), clock.frame_ms);
 }
 
-fn covered(list: []const engine.layout.Sprite, c: palette.Color) [64][64]bool {
+fn covered(list: []const engine.layout.Sprite, color: palette.Color) [64][64]bool {
     var px: [64][64]bool = @splat(@splat(false));
-    const o = particles.origin;
-    for (list) |s| {
-        const x: i32 = @intFromFloat(s.x);
-        const y: i32 = @intFromFloat(s.y);
-        const down = s.cell == debug_line(c, true);
-        if (s.cell == particles.shape_cell(.dot, c, false)) {
-            mark(&px, x + @as(i32, @intFromFloat(o[0])), y + @as(i32, @intFromFloat(o[1])));
-        } else if (down or s.cell == debug_line(c, false)) for (0..engine.layout.tile_px) |k| {
-            const d: i32 = @intCast(k);
-            if (down) mark(&px, x, y + d) else mark(&px, x + d, y);
-        };
+    const origin = particles.origin;
+    for (list) |sprite| {
+        const x: i32 = @intFromFloat(sprite.x);
+        const y: i32 = @intFromFloat(sprite.y);
+        const down = sprite.cell == debug_line(color, true);
+        if (sprite.cell == particles.shape_cell(.dot, color, false)) {
+            const origin_x: i32 = @intFromFloat(origin[0]);
+            const origin_y: i32 = @intFromFloat(origin[1]);
+            mark(&px, x + origin_x, y + origin_y);
+        } else if (down or sprite.cell == debug_line(color, false)) {
+            for (0..engine.layout.tile_px) |k| {
+                const offset: i32 = @intCast(k);
+                if (down) mark(&px, x, y + offset) else mark(&px, x + offset, y);
+            }
+        }
     }
     return px;
 }
 
 fn mark(px: *[64][64]bool, x: i32, y: i32) void {
-    if (x >= 0 and y >= 0 and x < 64 and y < 64) px[@intCast(y)][@intCast(x)] = true;
+    const inside = x >= 0 and y >= 0 and x < 64 and y < 64;
+    if (inside) px[@intCast(y)][@intCast(x)] = true;
 }
 
 test "a box's rim covers its edge px and nothing else, every size up to 40 x 40" {
     var buf: [64]engine.layout.Sprite = undefined;
-    for (1..41) |w| for (1..41) |h| {
-        var cv: Canvas = .{ .out = &buf, .cam = .{ 0, 0 }, .view = .{ 64, 64 } };
-        cv.rect(.{ 3, 5, @floatFromInt(w), @floatFromInt(h) }, .lime);
-        try std.testing.expect(cv.n <= 2 * @as(usize, @min(w, 15)) + 2 * @as(usize, @min(h, 15)));
-        const px = covered(buf[0..cv.n], .lime);
+    for (1..41) |width| for (1..41) |height| {
+        var canvas: Canvas = .{ .out = &buf, .cam = .{ 0, 0 }, .view = .{ 64, 64 } };
+        canvas.rect(.{ 3, 5, @floatFromInt(width), @floatFromInt(height) }, .lime);
+        const most = 2 * @as(usize, @min(width, 15)) + 2 * @as(usize, @min(height, 15));
+        try std.testing.expect(canvas.n <= most);
+        const px = covered(buf[0..canvas.n], .lime);
         for (0..64) |y| for (0..64) |x| {
-            const in_box = x >= 3 and x < 3 + w and y >= 5 and y < 5 + h;
-            const rim = in_box and (x == 3 or x == 2 + w or y == 5 or y == 4 + h);
+            const in_box = x >= 3 and x < 3 + width and y >= 5 and y < 5 + height;
+            const rim = in_box and (x == 3 or x == 2 + width or y == 5 or y == 4 + height);
             try std.testing.expectEqual(rim, px[y][x]);
         };
     };
@@ -718,24 +758,24 @@ test "a box's rim covers its edge px and nothing else, every size up to 40 x 40"
 
 test "culled to the view: nothing drawn that does not show, a full buffer stops it" {
     var buf: [8]engine.layout.Sprite = undefined;
-    var cv: Canvas = .{ .out = &buf, .cam = .{ 100, 100 }, .view = .{ 64, 64 } };
-    cv.rect(.{ 0, 0, 40, 40 }, .red);
-    cv.circle(.{ 0, 0 }, 30, .red);
-    cv.line(.{ 0, 0 }, .{ 90, 90 }, .red);
-    try std.testing.expectEqual(@as(usize, 0), cv.n);
-    cv.rect(.{ 90, 90, 40, 40 }, .red);
-    try std.testing.expectEqual(@as(usize, 6), cv.n);
-    cv.circle(.{ 132, 132 }, 30, .red);
-    try std.testing.expectEqual(buf.len, cv.n);
+    var canvas: Canvas = .{ .out = &buf, .cam = .{ 100, 100 }, .view = .{ 64, 64 } };
+    canvas.rect(.{ 0, 0, 40, 40 }, .red);
+    canvas.circle(.{ 0, 0 }, 30, .red);
+    canvas.line(.{ 0, 0 }, .{ 90, 90 }, .red);
+    try std.testing.expectEqual(@as(usize, 0), canvas.n);
+    canvas.rect(.{ 90, 90, 40, 40 }, .red);
+    try std.testing.expectEqual(@as(usize, 6), canvas.n);
+    canvas.circle(.{ 132, 132 }, 30, .red);
+    try std.testing.expectEqual(buf.len, canvas.n);
 }
 
-fn fight(k: usize) controls.Actions {
-    var acts: controls.Actions = .empty;
-    if (k % 37 == 0) acts.insert(.attack);
-    if (k % 70 == 20) acts.insert(.parry);
-    if (k % 90 == 60) acts.insert(.roll);
-    if (k % 200 < 20) acts.insert(.left);
-    return acts;
+fn fight(tick: usize) controls.Actions {
+    var actions: controls.Actions = .empty;
+    if (tick % 37 == 0) actions.insert(.attack);
+    if (tick % 70 == 20) actions.insert(.parry);
+    if (tick % 90 == 60) actions.insert(.roll);
+    if (tick % 200 < 20) actions.insert(.left);
+    return actions;
 }
 
 test "drawn every tick in every layer, the overlay changes nothing in the game" {
@@ -755,8 +795,8 @@ test "drawn every tick in every layer, the overlay changes nothing in the game" 
         drawn.step(fight(k));
         plain.step(fight(k));
         const cam = overworld.camera(scene.focus(&drawn, .{}), view);
-        for (std.enums.values(Layer)) |l| {
-            most = @max(most, overlay(&buf, &drawn, .{}, cam, view, l, .{ .frame_ms = 16 }));
+        for (std.enums.values(Layer)) |layer| {
+            most = @max(most, overlay(&buf, &drawn, .{}, cam, view, layer, .{ .frame_ms = 16 }));
         }
         for (0..drawn.mobs.n) |i| lunges += @intFromBool(drawn.mobs.lunging(i));
     }
@@ -766,23 +806,23 @@ test "drawn every tick in every layer, the overlay changes nothing in the game" 
 
 test "layers: walls only in world and all, the mobs' boxes only in actors and all" {
     const t = std.testing;
-    var g = Game.init();
-    g.teleport(21, 23);
+    var game = Game.init();
+    game.teleport(21, 23);
     var buf: [4096]engine.layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
-    const cam = overworld.camera(scene.focus(&g, .{}), view);
+    const cam = overworld.camera(scene.focus(&game, .{}), view);
     const walls = [_]u32{ debug_line(wall, false), debug_line(wall, true) };
     const bodies = [_]u32{particles.shape_cell(.dot, hurt, false)};
-    for (std.enums.values(Layer)) |l| {
-        const list = buf[0..overlay(&buf, &g, .{}, cam, view, l, .{})];
+    for (std.enums.values(Layer)) |layer| {
+        const list = buf[0..overlay(&buf, &game, .{}, cam, view, layer, .{})];
         var seen = [2]bool{ false, false };
-        for (list) |s| {
-            try t.expect(@as(engine.layout.Size, @bitCast(s.size)).screen);
-            seen[0] = seen[0] or std.mem.indexOfScalar(u32, &walls, s.cell) != null;
-            seen[1] = seen[1] or std.mem.indexOfScalar(u32, &bodies, s.cell) != null;
+        for (list) |sprite| {
+            try t.expect(@as(engine.layout.Size, @bitCast(sprite.size)).screen);
+            seen[0] = seen[0] or std.mem.indexOfScalar(u32, &walls, sprite.cell) != null;
+            seen[1] = seen[1] or std.mem.indexOfScalar(u32, &bodies, sprite.cell) != null;
         }
-        try t.expectEqual(l != .actors, seen[0]);
-        try t.expectEqual(l != .world, seen[1]);
+        try t.expectEqual(layer != .actors, seen[0]);
+        try t.expectEqual(layer != .world, seen[1]);
     }
 }
 
@@ -791,8 +831,8 @@ test "the corner lines fit the narrowest view at their longest" {
         "actors, tick 4294967295, fps 1000 999.9 ms",
         "bots 8 of 8, parts 160, wind -2.00",
     };
-    for (longest) |s| {
-        try std.testing.expect(text.layout.line_px(s) + 2 * margin <= scene.min_view_w);
+    for (longest) |line| {
+        try std.testing.expect(text.layout.line_px(line) + 2 * margin <= scene.min_view_w);
     }
 }
 
@@ -801,13 +841,13 @@ test "the cost rows fit the narrowest view and use only glyphs the font has" {
     laps.laps.peak = @splat(99.9);
     laps.gpu_ms = 99.9;
     defer laps.laps.reset();
-    var a: [80]u8 = undefined;
-    var b: [80]u8 = undefined;
-    var c: [80]u8 = undefined;
-    for (laps.rows(&a, &b, &c)) |s| {
-        try std.testing.expect(text.layout.line_px(s) + 2 * margin <= scene.min_view_w);
-        for (s) |ch| try std.testing.expect(ch == ' ' or
-            std.mem.indexOfScalar(u8, art_font.chars, ch) != null);
+    var cost_0: [80]u8 = undefined;
+    var cost_1: [80]u8 = undefined;
+    var cost_2: [80]u8 = undefined;
+    for (laps.rows(&cost_0, &cost_1, &cost_2)) |row| {
+        try std.testing.expect(text.layout.line_px(row) + 2 * margin <= scene.min_view_w);
+        for (row) |char| try std.testing.expect(char == ' ' or
+            std.mem.indexOfScalar(u8, art_font.chars, char) != null);
     }
 }
 
@@ -815,21 +855,21 @@ test "every kind in every state, burning and charged, draws its view and changes
     const t = std.testing;
     var buf: [4096]engine.layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
-    for (std.enums.values(mob_types.Kind)) |k| {
-        var g = Game.init_plain();
-        test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{k});
-        const m = g.mobs.middle(0);
-        g.player.place(.{ m[0] - 8, m[1] + 24 });
-        const cam = overworld.camera(scene.focus(&g, .{}), view);
-        for ([_]status.Kind{ .burn, .charge }) |kind| {
-            g.statuses.add(Status.Carrier.mob(0), kind, 600, 3);
+    for (std.enums.values(mob_types.Kind)) |kind| {
+        var game = Game.init_plain();
+        test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{kind});
+        const middle = game.mobs.middle(0);
+        game.player.place(.{ middle[0] - 8, middle[1] + 24 });
+        const cam = overworld.camera(scene.focus(&game, .{}), view);
+        for ([_]status.Kind{ .burn, .charge }) |status_kind| {
+            game.statuses.add(Status.Carrier.mob(0), status_kind, 600, 3);
         }
-        for (std.enums.values(mob_types.State)) |s| {
-            g.mobs.state[0] = s;
-            g.mobs.timer[0] = 5;
-            const twin = g;
-            try t.expect(overlay(&buf, &g, .{}, cam, view, .actors, .{}) > 0);
-            try t.expectEqual(twin, g);
+        for (std.enums.values(mob_types.State)) |state| {
+            game.mobs.state[0] = state;
+            game.mobs.timer[0] = 5;
+            const twin = game;
+            try t.expect(overlay(&buf, &game, .{}, cam, view, .actors, .{}) > 0);
+            try t.expectEqual(twin, game);
         }
     }
 }
@@ -838,38 +878,38 @@ test "the pigeonhole's V is drawn in its own color while open" {
     const t = std.testing;
     var buf: [4096]engine.layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
-    var g = Game.init_plain();
-    test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
-    g.player.place(g.mobs.middle(0));
-    const cam = overworld.camera(scene.focus(&g, .{}), view);
+    var game = Game.init_plain();
+    test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
+    game.player.place(game.mobs.middle(0));
+    const cam = overworld.camera(scene.focus(&game, .{}), view);
     const open_dot = particles.shape_cell(.dot, open_mouth, false);
     var seen: [2]usize = undefined;
-    for ([2]mob_types.State{ .patrol, .windup }, &seen) |s, *n| {
-        g.mobs.state[0] = s;
-        n.* = 0;
-        for (buf[0..overlay(&buf, &g, .{}, cam, view, .actors, .{})]) |sp| {
-            n.* += @intFromBool(sp.cell == open_dot);
+    for ([2]mob_types.State{ .patrol, .windup }, &seen) |state, *count| {
+        game.mobs.state[0] = state;
+        count.* = 0;
+        for (buf[0..overlay(&buf, &game, .{}, cam, view, .actors, .{})]) |sprite| {
+            count.* += @intFromBool(sprite.cell == open_dot);
         }
     }
     try t.expect(seen[0] == 0 and seen[1] > 0);
 }
 
 // the debug view's line cells: a row of one color a palette entry, flat or down
-fn debug_line(c: @import("palette").Color, down: bool) u32 {
+fn debug_line(color: palette.Color, down: bool) u32 {
     const first: u8 = if (down) 80 else 64;
-    return engine.cell.at(first + @backingInt(c), 2);
+    return engine.cell.at(first + @backingInt(color), 2);
 }
 
 test "the debug lines: 16 px of one color along the cell's top or left, the rest clear" {
-    for (1..16) |c| for ([_]bool{ false, true }) |down| {
+    for (1..16) |color| for ([_]bool{ false, true }) |down| {
         const at: engine.layout.Cell = @bitCast(
-            debug_line(@fromBackingInt(@as(u4, @intCast(c))), down),
+            debug_line(@fromBackingInt(@as(u4, @intCast(color))), down),
         );
         for (0..engine.layout.tile_px) |y| for (0..engine.layout.tile_px) |x| {
             const on = if (down) x == 0 else y == 0;
-            const tx = @as(usize, at.tx) * engine.layout.tile_px;
-            const px = art_sheet.pixel(tx + x, @as(usize, at.ty) * engine.layout.tile_px + y);
-            try std.testing.expectEqual(if (on) c else 0, px);
+            const tile_x = @as(usize, at.tx) * engine.layout.tile_px;
+            const px = art_sheet.pixel(tile_x + x, @as(usize, at.ty) * engine.layout.tile_px + y);
+            try std.testing.expectEqual(if (on) color else 0, px);
         };
     };
 }

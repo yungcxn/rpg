@@ -45,10 +45,10 @@ pub fn lights(out: []engine.layout.Light, count: u32, cam: [2]f32, view: [2]f32)
     var n: usize = 0;
     for (0..count) |i| {
         if (n == out.len) break;
-        const fi: f32 = @floatFromInt(i);
+        const step: f32 = @floatFromInt(i);
         out[n] = .{
-            .x = cam[0] + @mod(fi * walk[0], view[0]),
-            .y = cam[1] + @mod(fi * walk[1], view[1]),
+            .x = cam[0] + @mod(step * walk[0], view[0]),
+            .y = cam[1] + @mod(step * walk[1], view[1]),
             .radius = light_radius,
             .color = light_color,
         };
@@ -62,19 +62,19 @@ test "stress sprites go before the hud, stress lights fill up to the cap" {
     const overworld = @import("../world/overworld.zig");
     const scene = @import("../view/scene.zig");
     const world_lights = @import("../view/world/lights.zig");
-    const g = Game.init();
+    const game = Game.init();
     const view = [2]f32{ 427, 180 };
-    const cam = overworld.camera(scene.focus(&g, .{}), view);
-    var sbuf: [2048]engine.layout.Sprite = undefined;
+    const cam = overworld.camera(scene.focus(&game, .{}), view);
+    var sprite_buf: [2048]engine.layout.Sprite = undefined;
     var load_buf: [100]engine.layout.Sprite = undefined;
-    const plain = scene.sprites(&sbuf, &g, .{}, cam, view, &.{}, &.{}).len;
+    const plain = scene.sprites(&sprite_buf, &game, .{}, cam, view, &.{}, &.{}).len;
     const load = sprites(&load_buf, 100, cam, view);
-    const loaded = scene.sprites(&sbuf, &g, .{}, cam, view, &.{}, load);
+    const loaded = scene.sprites(&sprite_buf, &game, .{}, cam, view, &.{}, load);
     try std.testing.expectEqual(plain + 100, loaded.len);
     const last: engine.layout.Size = @bitCast(loaded[loaded.len - 1].size);
     try std.testing.expect(last.screen);
-    var lbuf: [engine.layout.max_lights]engine.layout.Light = undefined;
-    const own = world_lights.lights(&lbuf, &g, .{}, cam, view);
-    const more = lights(lbuf[own.len..], 99, cam, view);
+    var light_buf: [engine.layout.max_lights]engine.layout.Light = undefined;
+    const own = world_lights.lights(&light_buf, &game, .{}, cam, view);
+    const more = lights(light_buf[own.len..], 99, cam, view);
     try std.testing.expectEqual(engine.layout.max_lights, own.len + more);
 }

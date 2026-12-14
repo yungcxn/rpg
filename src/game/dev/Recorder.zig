@@ -83,32 +83,32 @@ pub const ToFile = struct {
     file: std.Io.File,
     buf: [4096]u8 = undefined,
     writer: std.Io.File.Writer = undefined,
-    rec: ?Recorder = null,
+    recorder: ?Recorder = null,
 
     /// call in place: the writer points into buf
     pub fn start(self: *ToFile) void {
         self.writer = self.file.writer(self.io, &self.buf);
-        self.rec = .{ .out = &self.writer.interface };
-        self.check(self.rec.?.start());
+        self.recorder = .{ .out = &self.writer.interface };
+        self.check(self.recorder.?.start());
     }
 
     pub fn tick(self: *ToFile, actions: controls.Actions) void {
-        if (self.rec) |*r| self.check(r.tick(actions));
+        if (self.recorder) |*recorder| self.check(recorder.tick(actions));
     }
 
     pub fn command(self: *ToFile, line: []const u8) void {
-        if (self.rec) |*r| self.check(r.command(line));
+        if (self.recorder) |*recorder| self.check(recorder.command(line));
     }
 
     pub fn finish(self: *ToFile, game: *const Game) void {
-        if (self.rec) |*r| self.check(r.finish(game));
+        if (self.recorder) |*recorder| self.check(recorder.finish(game));
         self.file.close(self.io);
     }
 
-    fn check(self: *ToFile, err: anyerror!void) void {
-        err catch |e| {
-            std.log.err("record: {s}, recording stopped", .{@errorName(e)});
-            self.rec = null;
+    fn check(self: *ToFile, result: anyerror!void) void {
+        result catch |err| {
+            std.log.err("record: {s}, recording stopped", .{@errorName(err)});
+            self.recorder = null;
         };
     }
 };

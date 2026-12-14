@@ -14,195 +14,195 @@ const status = @import("../../fight/status.zig");
 
 pub fn cmd_give(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = control;
-    _ = cmd;
-    _ = v;
+    _ = command_name;
+    _ = view;
     _ = buf;
-    const name = it.next() orelse "";
+    const name = args.next() orelse "";
     const item = std.meta.stringToEnum(items.Id, name) orelse return "err no such item";
-    const n = std.fmt.parseInt(u8, it.next() orelse "1", 10) catch return "err bad count";
-    if (!game.inventory.add(item, n)) return "err the bag is full";
+    const count = std.fmt.parseInt(u8, args.next() orelse "1", 10) catch return "err bad count";
+    if (!game.inventory.add(item, count)) return "err the bag is full";
     if (game.inventory.held() != item) game.inventory.put_left(item);
     return "ok";
 }
 
 pub fn cmd_scariness(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = control;
-    _ = cmd;
-    _ = v;
+    _ = command_name;
+    _ = view;
     _ = buf;
-    const n = std.fmt.parseInt(u8, it.next() orelse "", 10) catch return "err bad level";
-    if (n < 1 or n > 3) return "err level 1 to 3";
-    game.skilltree.owned.setPresent(.scariness_2, n >= 2);
-    game.skilltree.owned.setPresent(.scariness_3, n >= 3);
+    const level = std.fmt.parseInt(u8, args.next() orelse "", 10) catch return "err bad level";
+    if (level < 1 or level > 3) return "err level 1 to 3";
+    game.skilltree.owned.setPresent(.scariness_2, level >= 2);
+    game.skilltree.owned.setPresent(.scariness_3, level >= 3);
     return "ok";
 }
 
 pub fn cmd_node(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = control;
-    _ = cmd;
-    _ = v;
+    _ = command_name;
+    _ = view;
     _ = buf;
-    const node = std.meta.stringToEnum(nodes.Id, it.next() orelse "") orelse
+    const node = std.meta.stringToEnum(nodes.Id, args.next() orelse "") orelse
         return "err no such node";
-    const off = std.mem.eql(u8, it.next() orelse "", "off");
+    const off = std.mem.eql(u8, args.next() orelse "", "off");
     game.skilltree.owned.setPresent(node, !off);
     return "ok";
 }
 
 pub fn cmd_cards(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = control;
-    _ = cmd;
-    _ = v;
+    _ = command_name;
+    _ = view;
     _ = buf;
-    return Control.own_cards(&game.cards, it);
+    return Control.own_cards(&game.cards, args);
 }
 
 pub fn cmd_wear(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = control;
-    _ = cmd;
-    _ = v;
+    _ = command_name;
+    _ = view;
     _ = buf;
-    return Control.wear_card(&game.cards, it);
+    return Control.wear_card(&game.cards, args);
 }
 
 pub fn cmd_hit(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = control;
-    _ = cmd;
-    _ = v;
+    _ = command_name;
+    _ = view;
     _ = buf;
-    const n = std.fmt.parseInt(u16, it.next() orelse "", 10) catch return "err bad hit";
-    const dx = std.fmt.parseFloat(f32, it.next() orelse "8") catch return "err bad dx";
-    const dy = std.fmt.parseFloat(f32, it.next() orelse "0") catch return "err bad dy";
-    const f = game.player.feet_middle();
-    game.mob_hit(n, .{ f[0] + dx, f[1] + dy });
+    const damage = std.fmt.parseInt(u16, args.next() orelse "", 10) catch return "err bad hit";
+    const dx = std.fmt.parseFloat(f32, args.next() orelse "8") catch return "err bad dx";
+    const dy = std.fmt.parseFloat(f32, args.next() orelse "0") catch return "err bad dy";
+    const feet = game.player.feet_middle();
+    game.mob_hit(damage, .{ feet[0] + dx, feet[1] + dy });
     return "ok";
 }
 
 pub fn cmd_status(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = control;
-    _ = cmd;
-    _ = v;
+    _ = command_name;
+    _ = view;
     _ = buf;
-    const i = std.fmt.parseInt(usize, it.next() orelse "", 10) catch return "err bad mob";
-    if (i >= game.mobs.n) return "err no such mob";
-    const kind = std.meta.stringToEnum(status.Kind, it.next() orelse "") orelse
+    const mob = std.fmt.parseInt(usize, args.next() orelse "", 10) catch return "err bad mob";
+    if (mob >= game.mobs.n) return "err no such mob";
+    const kind = std.meta.stringToEnum(status.Kind, args.next() orelse "") orelse
         return "err no such status";
-    const n = std.fmt.parseInt(u8, it.next() orelse "1", 10) catch return "err bad count";
-    const c = Status.Carrier.mob(i);
-    const max = Status.max_for(game.mobs.kind[i], kind);
-    for (0..n) |_| game.statuses.add(c, kind, Status.rules.get(kind).ticks, max);
+    const count = std.fmt.parseInt(u8, args.next() orelse "1", 10) catch return "err bad count";
+    const carrier = Status.Carrier.mob(mob);
+    const max = Status.max_for(game.mobs.kind[mob], kind);
+    for (0..count) |_| game.statuses.add(carrier, kind, Status.rules.get(kind).ticks, max);
     return "ok";
 }
 
 pub fn cmd_level(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = control;
-    _ = cmd;
-    _ = v;
+    _ = command_name;
+    _ = view;
     _ = buf;
-    const class = std.meta.stringToEnum(combat.Weapon, it.next() orelse "") orelse
+    const class = std.meta.stringToEnum(combat.Weapon, args.next() orelse "") orelse
         return "err no such class";
     if (Skilltree.twigs.get(class) == null) return "err no levels";
-    const n = std.fmt.parseInt(u2, it.next() orelse "", 10) catch return "err bad level";
-    if (n == 0) return "err levels 1 to 3";
-    game.skilltree.set_blade_level(class, n);
+    const level = std.fmt.parseInt(u2, args.next() orelse "", 10) catch return "err bad level";
+    if (level == 0) return "err levels 1 to 3";
+    game.skilltree.set_blade_level(class, level);
     return "ok";
 }
 
 pub fn cmd_weapon(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = control;
-    _ = cmd;
-    _ = v;
+    _ = command_name;
+    _ = view;
     _ = buf;
-    const w = std.meta.stringToEnum(combat.Weapon, it.next() orelse "") orelse
+    const weapon = std.meta.stringToEnum(combat.Weapon, args.next() orelse "") orelse
         return "err no such class";
     // a class the bag holds comes into the right hand, in the slot of the one in hand
-    const inv = &game.inventory;
-    if (@backingInt(w) < combat.in_hand) {
-        inv.own(w);
-        const slots = &inv.right.slots;
-        const k = std.mem.indexOfScalar(?combat.Weapon, slots, game.player.weapon) orelse 0;
-        if (!inv.right.holds(w)) inv.put_right_at(w, @intCast(k));
+    const inventory = &game.inventory;
+    if (@backingInt(weapon) < combat.in_hand) {
+        inventory.own(weapon);
+        const slots = &inventory.right.slots;
+        const slot = std.mem.indexOfScalar(?combat.Weapon, slots, game.player.weapon) orelse 0;
+        if (!inventory.right.holds(weapon)) inventory.put_right_at(weapon, @intCast(slot));
     }
-    game.player.weapon = w;
+    game.player.weapon = weapon;
     return "ok";
 }
 
 pub fn cmd_form(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = control;
-    _ = cmd;
-    _ = v;
+    _ = command_name;
+    _ = view;
     _ = buf;
-    const form = std.meta.stringToEnum(Form.FormId, it.next() orelse "") orelse
+    const form = std.meta.stringToEnum(Form.FormId, args.next() orelse "") orelse
         return "err no such form";
     game.player.form = form;
     return "ok";
@@ -210,16 +210,16 @@ pub fn cmd_form(
 
 pub fn cmd_fresh(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = control;
-    _ = cmd;
-    _ = it;
-    _ = v;
+    _ = command_name;
+    _ = args;
+    _ = view;
     _ = buf;
     game.* = Game.init_plain();
     return "ok";
@@ -227,16 +227,16 @@ pub fn cmd_fresh(
 
 pub fn cmd_dev(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = control;
-    _ = cmd;
-    _ = it;
-    _ = v;
+    _ = command_name;
+    _ = args;
+    _ = view;
     _ = buf;
     game.* = Game.init();
     return "ok";

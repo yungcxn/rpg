@@ -121,7 +121,7 @@ test "every sim command a live session uses replays to the same state" {
 
 fn view_of(game: *const sim.Game) sim.Control.View {
     const view = runner.view;
-    return .{ .cam = sim.overworld.camera(sim.scene.focus(game, .{}), view), .view = view };
+    return .{ .cam = sim.overworld.camera(sim.scene.focus(game, .{}), view), .size = view };
 }
 
 test "random walk keeps every invariant" {
@@ -257,7 +257,7 @@ test "fuzz: control lines never crash" {
             var ctl: sim.Control = .{};
             var line: [96]u8 = undefined;
             var reply: [512]u8 = undefined;
-            const view: sim.Control.View = .{ .cam = .{ 0, 0 }, .view = runner.view };
+            const view: sim.Control.View = .{ .cam = .{ 0, 0 }, .size = runner.view };
             while (!smith.eosWeightedSimple(7, 1)) {
                 const len = smith.slice(&line);
                 _ = ctl.command(line[0..len], &game, view, &reply);

@@ -158,7 +158,7 @@ fn slot_put_back(s: *Session, host: *engine.Host) []const u8 {
 }
 
 fn remote_view(s: *const Session, view: [2]f32) sim.Control.View {
-    return .{ .cam = sim.overworld.camera(sim.scene.focus(&s.game, s.look), view), .view = view };
+    return .{ .cam = sim.overworld.camera(sim.scene.focus(&s.game, s.look), view), .size = view };
 }
 
 /// one frame: keys, ctl lines, the ticks due, the scene and its render, probes

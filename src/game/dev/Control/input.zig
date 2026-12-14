@@ -9,36 +9,40 @@ const engine = @import("engine");
 
 pub fn cmd_state(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = cmd;
-    _ = it;
-    return Control.state_line(game, control, v, buf);
+    _ = command_name;
+    _ = args;
+    return Control.state_line(game, control, view, buf);
 }
 
 pub fn cmd_hold(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = game;
-    _ = v;
-    const is_tap = Control.eql(cmd, "tap");
-    const set: ?*controls.Actions = if (Control.eql(cmd, "hold")) &control.held else null;
+    _ = view;
+    const is_tap = Control.eql(command_name, "tap");
+    const set: ?*controls.Actions = if (Control.eql(command_name, "hold")) &control.held else null;
     var tap: controls.Actions = .empty;
     var any = false;
-    while (it.next()) |name| {
+    while (args.next()) |name| {
         any = true;
-        const a = controls.parse(name) orelse
+        const action = controls.parse(name) orelse
             return Control.fmt(buf, "err unknown action {s}", .{name});
-        if (is_tap) tap.insert(a) else if (set) |s| s.insert(a) else control.held.remove(a);
+        if (is_tap) {
+            tap.insert(action);
+        } else if (set) |held| {
+            held.insert(action);
+        } else control.held.remove(action);
     }
     if (is_tap and any) {
         if (control.taps_len == Control.max_taps) return "err tap queue full";
@@ -51,17 +55,17 @@ pub fn cmd_hold(
 
 pub fn cmd_pad(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = cmd;
+    _ = command_name;
     _ = game;
-    _ = v;
-    var p: engine.input.Pad = .{};
-    while (it.next()) |word| {
+    _ = view;
+    var pad: engine.input.Pad = .{};
+    while (args.next()) |word| {
         if (Control.eql(word, "off")) {
             control.pad = null;
             return "ok";
@@ -69,48 +73,48 @@ pub fn cmd_pad(
         if (std.mem.indexOfScalar(u8, word, '=')) |at| {
             const axis = std.meta.stringToEnum(engine.input.PadAxis, word[0..at]) orelse
                 return Control.fmt(buf, "err unknown axis {s}", .{word[0..at]});
-            const val = std.fmt.parseFloat(f32, word[at + 1 ..]) catch
+            const value = std.fmt.parseFloat(f32, word[at + 1 ..]) catch
                 return "err bad axis value";
-            if (std.math.isNan(val)) return "err bad axis value";
-            const lo: f32 = if (axis == .l2 or axis == .r2) 0 else -1;
-            p.axes.set(axis, std.math.clamp(val, lo, 1));
+            if (std.math.isNan(value)) return "err bad axis value";
+            const low: f32 = if (axis == .l2 or axis == .r2) 0 else -1;
+            pad.axes.set(axis, std.math.clamp(value, low, 1));
         } else {
-            const b = std.meta.stringToEnum(engine.input.PadButton, word) orelse
+            const button = std.meta.stringToEnum(engine.input.PadButton, word) orelse
                 return Control.fmt(buf, "err unknown pad button {s}", .{word});
-            p.buttons.insert(b);
+            pad.buttons.insert(button);
         }
     }
-    control.pad = p;
+    control.pad = pad;
     return "ok";
 }
 
 pub fn cmd_step(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = cmd;
-    const n = std.fmt.parseInt(u32, it.next() orelse "1", 10) catch return "err bad count";
-    if (n == 0) return Control.state_line(game, control, v, buf);
-    control.steps_left = n;
+    _ = command_name;
+    const count = std.fmt.parseInt(u32, args.next() orelse "1", 10) catch return "err bad count";
+    if (count == 0) return Control.state_line(game, control, view, buf);
+    control.steps_left = count;
     return null;
 }
 
 pub fn cmd_pause(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = cmd;
-    _ = it;
+    _ = command_name;
+    _ = args;
     _ = game;
-    _ = v;
+    _ = view;
     _ = buf;
     control.paused = true;
     return "ok";
@@ -118,16 +122,16 @@ pub fn cmd_pause(
 
 pub fn cmd_resume(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = cmd;
-    _ = it;
+    _ = command_name;
+    _ = args;
     _ = game;
-    _ = v;
+    _ = view;
     _ = buf;
     control.paused = false;
     return "ok";

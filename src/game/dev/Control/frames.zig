@@ -9,17 +9,17 @@ const Control = @import("../Control.zig");
 
 pub fn cmd_debug(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = cmd;
+    _ = command_name;
     _ = game;
-    _ = v;
+    _ = view;
     _ = buf;
-    const word = it.next() orelse "on";
+    const word = args.next() orelse "on";
     if (Control.eql(word, "on") or Control.eql(word, "off")) {
         control.debug.on = Control.eql(word, "on");
         return "ok";
@@ -32,16 +32,16 @@ pub fn cmd_debug(
 
 pub fn cmd_probe(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = cmd;
-    _ = it;
+    _ = command_name;
+    _ = args;
     _ = game;
-    _ = v;
+    _ = view;
     _ = buf;
     control.probe = .{};
     return null;
@@ -49,17 +49,17 @@ pub fn cmd_probe(
 
 pub fn cmd_perf(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = cmd;
+    _ = command_name;
     _ = game;
-    _ = v;
+    _ = view;
     _ = buf;
-    const word = it.next() orelse return laps.line(&control.perf_buf);
+    const word = args.next() orelse return laps.line(&control.perf_buf);
     if (Control.eql(word, "off")) {
         control.perf_on = false;
         return "ok";
@@ -73,34 +73,34 @@ pub fn cmd_perf(
 
 pub fn cmd_shot(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = cmd;
+    _ = command_name;
     _ = game;
-    _ = v;
+    _ = view;
     _ = buf;
-    const path = it.next() orelse return "err shot needs a path";
+    const path = args.next() orelse return "err shot needs a path";
     return probe_for(control, .shot, path) catch "err path too long";
 }
 
 pub fn cmd_golden(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = cmd;
+    _ = command_name;
     _ = game;
-    _ = v;
+    _ = view;
     _ = buf;
-    const name = it.next() orelse return "err golden needs a name";
-    for (name) |ch| if (!std.ascii.isAlphanumeric(ch) and ch != '_')
+    const name = args.next() orelse return "err golden needs a name";
+    for (name) |char| if (!std.ascii.isAlphanumeric(char) and char != '_')
         return "err golden names are letters, digits and _";
     return probe_for(control, .golden, name) catch "err name too long";
 }
@@ -120,30 +120,31 @@ fn probe_for(
 
 pub fn cmd_expect(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = cmd;
+    _ = command_name;
     var state_buf: [Control.max_state]u8 = undefined;
     const probe_line = control.probe_buf[0..control.probe_len];
-    return Control.expect(it, Control.state_line(game, control, v, &state_buf), probe_line, buf);
+    const state = Control.state_line(game, control, view, &state_buf);
+    return Control.expect(args, state, probe_line, buf);
 }
 
 pub fn cmd_quit(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = cmd;
-    _ = it;
+    _ = command_name;
+    _ = args;
     _ = game;
-    _ = v;
+    _ = view;
     _ = buf;
     control.quit = true;
     return "bye";
@@ -151,17 +152,17 @@ pub fn cmd_quit(
 
 pub fn cmd_help(
     control: *Control,
-    cmd: []const u8,
-    it: *Control.Args,
+    command_name: []const u8,
+    args: *Control.Args,
     game: *Game,
-    v: Control.View,
+    view: Control.View,
     buf: []u8,
 ) ?[]const u8 {
     _ = control;
-    _ = cmd;
-    _ = it;
+    _ = command_name;
+    _ = args;
     _ = game;
-    _ = v;
+    _ = view;
     _ = buf;
     return Control.help;
 }

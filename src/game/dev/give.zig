@@ -12,20 +12,20 @@ pub const card_names = names(cards.Id);
 
 fn names(comptime E: type) []const u8 {
     comptime var out: []const u8 = "";
-    inline for (@typeInfo(E).@"enum".field_names, 0..) |n, i| {
-        out = out ++ (if (i > 0) " " else "") ++ n;
+    inline for (@typeInfo(E).@"enum".field_names, 0..) |name, i| {
+        out = out ++ (if (i > 0) " " else "") ++ name;
     }
     return out;
 }
 
 /// adds each `name[=count]` of the comma list; a card is owned once whatever the count
 pub fn give(game: *Game, list: []const u8) Error!void {
-    var it = std.mem.tokenizeScalar(u8, list, ',');
-    while (it.next()) |entry| {
-        const eq = std.mem.indexOfScalar(u8, entry, '=');
-        const name = entry[0 .. eq orelse entry.len];
-        const count = if (eq) |e|
-            std.fmt.parseInt(u8, entry[e + 1 ..], 10) catch return error.BadCount
+    var entries = std.mem.tokenizeScalar(u8, list, ',');
+    while (entries.next()) |entry| {
+        const equals_index = std.mem.indexOfScalar(u8, entry, '=');
+        const name = entry[0 .. equals_index orelse entry.len];
+        const count = if (equals_index) |index|
+            std.fmt.parseInt(u8, entry[index + 1 ..], 10) catch return error.BadCount
         else
             1;
         if (std.meta.stringToEnum(items.Id, name)) |item| {
@@ -40,10 +40,10 @@ pub fn give(game: *Game, list: []const u8) Error!void {
 
 test "give: items by count, cards owned, rings open their branch; bad names and counts fail" {
     const t = std.testing;
-    var g = Game.init_plain();
-    try give(&g, "apple=9,moon_ring,haki");
-    try t.expectEqual(@as(u8, 9), g.inventory.count_of(.apple));
-    try t.expect(g.cards.owned.contains(.haki) and g.skilltree.branch_open(.wolf));
-    try t.expectError(error.UnknownName, give(&g, "sword"));
-    try t.expectError(error.BadCount, give(&g, "apple=lots"));
+    var game = Game.init_plain();
+    try give(&game, "apple=9,moon_ring,haki");
+    try t.expectEqual(@as(u8, 9), game.inventory.count_of(.apple));
+    try t.expect(game.cards.owned.contains(.haki) and game.skilltree.branch_open(.wolf));
+    try t.expectError(error.UnknownName, give(&game, "sword"));
+    try t.expectError(error.BadCount, give(&game, "apple=lots"));
 }

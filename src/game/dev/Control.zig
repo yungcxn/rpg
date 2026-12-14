@@ -23,7 +23,7 @@ fn shares(a: controls.Actions, b: controls.Actions) bool {
     return a.intersectWith(b).count() > 0;
 }
 
-pub const View = struct { cam: [2]f32, view: [2]f32 };
+pub const View = struct { cam: [2]f32, size: [2]f32 };
 
 // a scenario file line as a command: trimmed, null for blank lines and `#` comments
 pub fn script_command(raw: []const u8) ?[]const u8 {
@@ -117,7 +117,7 @@ pub fn busy(self: *const Control) bool {
 pub fn probed(self: *Control, stats: anytype, gpu_ms: f32) []const u8 {
     self.probe = null;
     const center: f32 = stats.center;
-    const dcenter = if (self.last_center) |last| center - last else 0;
+    const center_delta = if (self.last_center) |last| center - last else 0;
     self.last_center = center;
     const line = fmt(&self.probe_buf, "probe palette={d:.2} luma={d:.3} center={d:.3} " ++
         "edge={d:.3} diff={d:.2} flicker={d:.3} dcenter={d:.3} gpu_ms={d:.3}", .{
@@ -127,7 +127,7 @@ pub fn probed(self: *Control, stats: anytype, gpu_ms: f32) []const u8 {
         stats.edge,
         stats.diff,
         stats.flicker,
-        dcenter,
+        center_delta,
         gpu_ms,
     });
     self.probe_len = line.len;
@@ -155,46 +155,51 @@ pub fn ticked(self: *Control) bool {
 }
 
 // runs one command line, returns the reply or null when the reply comes later
-pub fn command(self: *Control, line: []const u8, game: *Game, v: View, buf: []u8) ?[]const u8 {
-    var it = std.mem.tokenizeScalar(u8, line, ' ');
-    const cmd = it.next() orelse return "err empty";
-    for (commands) |c| if (eql(c.name, cmd)) return c.run(self, cmd, &it, game, v, buf);
-    return fmt(buf, "err unknown command {s}; {s}", .{ cmd, help });
+pub fn command(self: *Control, line: []const u8, game: *Game, view: View, buf: []u8) ?[]const u8 {
+    var args = std.mem.tokenizeScalar(u8, line, ' ');
+    const name = args.next() orelse return "err empty";
+    for (commands) |entry| {
+        if (eql(entry.name, name)) return entry.run(self, name, &args, game, view, buf);
+    }
+    return fmt(buf, "err unknown command {s}; {s}", .{ name, help });
 }
 
 pub const max_state = 384;
 
 // space separated key=value fields, the keys `expect` can check
-pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u8 {
-    const p = &game.player;
-    const s = player_look.sprite(p);
-    const feet = [2]f32{ s.x + engine.layout.tile_px / 2, s.y + engine.layout.tile_px * 1.5 };
+pub fn state(game: *const Game, control: *const Control, view: View, buf: []u8) []const u8 {
+    const player = &game.player;
+    const sprite = player_look.sprite(player);
+    const feet = [2]f32{
+        sprite.x + engine.layout.tile_px / 2,
+        sprite.y + engine.layout.tile_px * 1.5,
+    };
     return fmt(buf, "tick={d} hour={d:.2} x={d:.1} y={d:.1} tile={d},{d} dir={t} mode={t} " ++
         "move={t} weapon={t} mana={d:.1} wolf={d} wolf_time={d:.0} " ++
         "frame={d} cam={d:.1},{d:.1} view={d:.1},{d:.1} paused={d} held={d} talk={d} " ++
         "hand={s} bag={d} hp={d} stamina={d:.1}", .{
         game.tick,
         game.hour(),
-        p.pos[0],
-        p.pos[1],
+        player.pos[0],
+        player.pos[1],
         @floor(feet[0] / engine.layout.tile_px),
         @floor(feet[1] / engine.layout.tile_px),
-        p.dir,
-        p.mode,
-        p.move,
-        p.weapon,
+        player.dir,
+        player.mode,
+        player.move,
+        player.weapon,
         game.vitals.mana,
-        @intFromBool(p.form == .wolf),
+        @intFromBool(player.form == .wolf),
         game.vitals.wolf_time,
-        player_look.frame(p),
-        v.cam[0],
-        v.cam[1],
-        v.view[0],
-        v.view[1],
-        @intFromBool(c.paused),
-        c.held.bits.mask,
-        if (game.talk) |t| @as(i32, t.page) else -1,
-        if (game.inventory.held()) |h| @tagName(h) else "-",
+        player_look.frame(player),
+        view.cam[0],
+        view.cam[1],
+        view.size[0],
+        view.size[1],
+        @intFromBool(control.paused),
+        control.held.bits.mask,
+        if (game.talk) |talk| @as(i32, talk.page) else -1,
+        if (game.inventory.held()) |item| @tagName(item) else "-",
         game.inventory.len,
         game.vitals.health,
         game.vitals.stamina,
@@ -202,29 +207,30 @@ pub fn state(game: *const Game, c: *const Control, v: View, buf: []u8) []const u
 }
 
 // the state line plus the nearest awake mob's fields (the runner's traces keep `state` alone)
-pub fn state_line(game: *const Game, c: *const Control, v: View, buf: []u8) []const u8 {
-    const line = state(game, c, v, buf);
+pub fn state_line(game: *const Game, control: *const Control, view: View, buf: []u8) []const u8 {
+    const line = state(game, control, view, buf);
     if (line.ptr != buf.ptr) return line;
-    const i = nearest_awake_mob(game) orelse return line;
-    const r = &game.mobs;
+    const mob = nearest_awake_mob(game) orelse return line;
+    const mobs = &game.mobs;
     const mob_format = " mob={t}:{d} rstate={t} rtimer={d} rhp={d} rpoise={d}";
     const fields = std.fmt.bufPrint(buf[line.len..], mob_format, .{
-        r.kind[i], i, r.state[i], r.timer[i], r.hp[i], r.poise[i],
+        mobs.kind[mob], mob, mobs.state[mob], mobs.timer[mob], mobs.hp[mob], mobs.poise[mob],
     }) catch return line;
     return buf[0 .. line.len + fields.len];
 }
 
 fn nearest_awake_mob(game: *const Game) ?usize {
-    const me = game.player.feet_middle();
+    const feet = game.player.feet_middle();
     var best: ?usize = null;
-    var best_d: f32 = std.math.inf(f32);
+    var best_distance: f32 = std.math.inf(f32);
     for (0..game.mobs.n) |i| {
         if (game.mobs.asleep(i)) continue;
-        const m = game.mobs.middle(i);
-        const d = (m[0] - me[0]) * (m[0] - me[0]) + (m[1] - me[1]) * (m[1] - me[1]);
-        if (d < best_d) {
+        const middle = game.mobs.middle(i);
+        const distance = (middle[0] - feet[0]) * (middle[0] - feet[0]) +
+            (middle[1] - feet[1]) * (middle[1] - feet[1]);
+        if (distance < best_distance) {
             best = i;
-            best_d = d;
+            best_distance = distance;
         }
     }
     return best;
@@ -232,8 +238,8 @@ fn nearest_awake_mob(game: *const Game) ?usize {
 
 // each wanted field is `key=text` (exact), `key<number` or `key>number`
 pub fn expect(
-    wants: *std.mem.TokenIterator(u8, .scalar),
-    st: []const u8,
+    wants: *Args,
+    state_text: []const u8,
     probe_line: []const u8,
     buf: []u8,
 ) []const u8 {
@@ -242,15 +248,18 @@ pub fn expect(
             return fmt(buf, "err bad expectation {s}", .{want});
         const key = want[0..op_at];
         const wanted = want[op_at + 1 ..];
-        const got = field(st, key) orelse field(probe_line, key) orelse
+        const got = field(state_text, key) orelse field(probe_line, key) orelse
             return fmt(buf, "err unknown field {s}", .{key});
         const ok = switch (want[op_at]) {
             '=' => eql(got, wanted),
             else => cmp: {
-                const g = std.fmt.parseFloat(f64, got) catch break :cmp false;
-                const w = std.fmt.parseFloat(f64, wanted) catch
+                const got_number = std.fmt.parseFloat(f64, got) catch break :cmp false;
+                const wanted_number = std.fmt.parseFloat(f64, wanted) catch
                     return fmt(buf, "err not a number {s}", .{wanted});
-                break :cmp if (want[op_at] == '<') g < w else g > w;
+                break :cmp if (want[op_at] == '<')
+                    got_number < wanted_number
+                else
+                    got_number > wanted_number;
             },
         };
         if (!ok) return fmt(buf, "fail {s} got {s}={s}", .{ want, key, got });
@@ -258,11 +267,11 @@ pub fn expect(
     return "ok";
 }
 
-fn field(st: []const u8, key: []const u8) ?[]const u8 {
-    var it = std.mem.tokenizeScalar(u8, st, ' ');
-    while (it.next()) |kv| {
-        if (kv.len > key.len and kv[key.len] == '=' and std.mem.startsWith(u8, kv, key))
-            return kv[key.len + 1 ..];
+fn field(line: []const u8, key: []const u8) ?[]const u8 {
+    var pairs = std.mem.tokenizeScalar(u8, line, ' ');
+    while (pairs.next()) |pair| {
+        if (pair.len > key.len and pair[key.len] == '=' and std.mem.startsWith(u8, pair, key))
+            return pair[key.len + 1 ..];
     }
     return null;
 }
@@ -275,8 +284,8 @@ pub fn eql(a: []const u8, b: []const u8) bool {
     return std.mem.eql(u8, a, b);
 }
 
-pub fn own_cards(binder: *Binder, it: *std.mem.TokenIterator(u8, .scalar)) []const u8 {
-    const first = it.peek() orelse return "err cards all, none or card names";
+pub fn own_cards(binder: *Binder, args: *Args) []const u8 {
+    const first = args.peek() orelse return "err cards all, none or card names";
     if (eql(first, "all")) {
         binder.owned = Binder.full();
         return "ok";
@@ -286,17 +295,17 @@ pub fn own_cards(binder: *Binder, it: *std.mem.TokenIterator(u8, .scalar)) []con
         return "ok";
     }
     var named: Binder.Set = .empty;
-    while (it.next()) |name| {
+    while (args.next()) |name| {
         named.insert(std.meta.stringToEnum(cards.Id, name) orelse return "err no such card");
     }
     binder.owned.setUnion(named);
     return "ok";
 }
 
-pub fn wear_card(binder: *Binder, it: *std.mem.TokenIterator(u8, .scalar)) []const u8 {
-    const name = it.next() orelse return "err wear <card> [slot]";
+pub fn wear_card(binder: *Binder, args: *Args) []const u8 {
+    const name = args.next() orelse return "err wear <card> [slot]";
     const card = std.meta.stringToEnum(cards.Id, name) orelse return "err no such card";
-    const slot = std.fmt.parseInt(u8, it.next() orelse "0", 10) catch return "err slot 0..2";
+    const slot = std.fmt.parseInt(u8, args.next() orelse "0", 10) catch return "err slot 0..2";
     binder.owned.insert(card);
     return switch (binder.wear(card, slot, true)) {
         .worn, .already => "ok",
@@ -305,24 +314,28 @@ pub fn wear_card(binder: *Binder, it: *std.mem.TokenIterator(u8, .scalar)) []con
     };
 }
 
+fn refused(reply: ?[]const u8) bool {
+    return std.mem.startsWith(u8, reply.?, "err");
+}
+
 test "wear puts a card on a slot anywhere, hit lands a mob's hit; bad words change nothing" {
     const t = std.testing;
-    var g = Game.init();
-    var c: Control = .{};
+    var game = Game.init();
+    var control: Control = .{};
     var buf: [512]u8 = undefined;
-    const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
-    try t.expectEqualStrings("ok", c.command("wear ring_true 2", &g, v, &buf).?);
-    try t.expectEqual(@as(?cards.Id, .ring_true), g.cards.worn[2]);
-    try t.expectEqualStrings("ok", c.command("wear slow_soul", &g, v, &buf).?);
-    try t.expectEqual(@as(?cards.Id, .slow_soul), g.cards.worn[0]);
-    try t.expect(std.mem.startsWith(u8, c.command("wear joker", &g, v, &buf).?, "err"));
-    try t.expect(std.mem.startsWith(u8, c.command("wear haki 3", &g, v, &buf).?, "err"));
-    try t.expectEqual(@as(u8, 2), g.cards.worn_count());
-    const hp = g.vitals.health;
-    try t.expectEqualStrings("ok", c.command("hit 20 -10 0", &g, v, &buf).?);
-    try t.expectEqual(hp - 20, g.vitals.health);
-    try t.expect(g.player.knock[0] > 0);
-    try t.expect(std.mem.startsWith(u8, c.command("hit x", &g, v, &buf).?, "err"));
+    const view: View = .{ .cam = .{ 0, 0 }, .size = .{ 320, 180 } };
+    try t.expectEqualStrings("ok", control.command("wear ring_true 2", &game, view, &buf).?);
+    try t.expectEqual(@as(?cards.Id, .ring_true), game.cards.worn[2]);
+    try t.expectEqualStrings("ok", control.command("wear slow_soul", &game, view, &buf).?);
+    try t.expectEqual(@as(?cards.Id, .slow_soul), game.cards.worn[0]);
+    try t.expect(refused(control.command("wear joker", &game, view, &buf)));
+    try t.expect(refused(control.command("wear haki 3", &game, view, &buf)));
+    try t.expectEqual(@as(u8, 2), game.cards.worn_count());
+    const hp = game.vitals.health;
+    try t.expectEqualStrings("ok", control.command("hit 20 -10 0", &game, view, &buf).?);
+    try t.expectEqual(hp - 20, game.vitals.health);
+    try t.expect(game.player.knock[0] > 0);
+    try t.expect(refused(control.command("hit x", &game, view, &buf)));
 }
 
 test "help names every command the header lists" {
@@ -341,93 +354,97 @@ test "help names every command the header lists" {
 
 test "cards owns every card, none, or the named ones; a bad name changes nothing" {
     const t = std.testing;
-    var g = Game.init();
-    var c: Control = .{};
+    var game = Game.init();
+    var control: Control = .{};
     var buf: [512]u8 = undefined;
-    const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
-    try t.expectEqualStrings("ok", c.command("cards none", &g, v, &buf).?);
-    try t.expectEqual(@as(usize, 0), g.cards.owned.count());
-    try t.expectEqualStrings("ok", c.command("cards short_fuse tinder", &g, v, &buf).?);
-    try t.expect(g.cards.owned.contains(.short_fuse) and g.cards.owned.contains(.tinder));
-    try t.expectEqual(@as(usize, 2), g.cards.owned.count());
-    try t.expect(std.mem.startsWith(u8, c.command("cards haki joker", &g, v, &buf).?, "err"));
-    try t.expect(std.mem.startsWith(u8, c.command("cards", &g, v, &buf).?, "err"));
-    try t.expectEqual(@as(usize, 2), g.cards.owned.count());
-    _ = g.cards.wear(.short_fuse, 0, true);
-    g.cards.fire(.short_fuse);
-    try t.expectEqualStrings("ok", c.command("cards all", &g, v, &buf).?);
-    try t.expectEqual(cards.count, g.cards.owned.count());
-    try t.expectEqual(@as(?cards.Id, .short_fuse), g.cards.worn[0]);
-    try t.expectEqualStrings("ok", c.command("cards none", &g, v, &buf).?);
-    try t.expectEqual(@as(u8, 0), g.cards.worn_count());
-    try t.expectEqual(@as(usize, 0), g.cards.down.count());
+    const view: View = .{ .cam = .{ 0, 0 }, .size = .{ 320, 180 } };
+    try t.expectEqualStrings("ok", control.command("cards none", &game, view, &buf).?);
+    try t.expectEqual(@as(usize, 0), game.cards.owned.count());
+    try t.expectEqualStrings("ok", control.command("cards short_fuse tinder", &game, view, &buf).?);
+    try t.expect(game.cards.owned.contains(.short_fuse) and game.cards.owned.contains(.tinder));
+    try t.expectEqual(@as(usize, 2), game.cards.owned.count());
+    try t.expect(refused(control.command("cards haki joker", &game, view, &buf)));
+    try t.expect(refused(control.command("cards", &game, view, &buf)));
+    try t.expectEqual(@as(usize, 2), game.cards.owned.count());
+    _ = game.cards.wear(.short_fuse, 0, true);
+    game.cards.fire(.short_fuse);
+    try t.expectEqualStrings("ok", control.command("cards all", &game, view, &buf).?);
+    try t.expectEqual(cards.count, game.cards.owned.count());
+    try t.expectEqual(@as(?cards.Id, .short_fuse), game.cards.worn[0]);
+    try t.expectEqualStrings("ok", control.command("cards none", &game, view, &buf).?);
+    try t.expectEqual(@as(u8, 0), game.cards.worn_count());
+    try t.expectEqual(@as(usize, 0), game.cards.down.count());
 }
 
 test "node owns a skill tree node, off drops it, a bad name is an error" {
     const t = std.testing;
-    var g = Game.init();
-    var c: Control = .{};
+    var game = Game.init();
+    var control: Control = .{};
     var buf: [512]u8 = undefined;
-    const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
-    try t.expectEqualStrings("ok", c.command("node red_eyes", &g, v, &buf).?);
-    try t.expectEqual(@as(u3, 1), g.skilltree.level(.eyes));
-    try t.expectEqualStrings("ok", c.command("node red_eyes off", &g, v, &buf).?);
-    try t.expectEqual(@as(u3, 0), g.skilltree.level(.eyes));
-    try t.expect(std.mem.startsWith(u8, c.command("node blue_eyes", &g, v, &buf).?, "err"));
+    const view: View = .{ .cam = .{ 0, 0 }, .size = .{ 320, 180 } };
+    try t.expectEqualStrings("ok", control.command("node red_eyes", &game, view, &buf).?);
+    try t.expectEqual(@as(u3, 1), game.skilltree.level(.eyes));
+    try t.expectEqualStrings("ok", control.command("node red_eyes off", &game, view, &buf).?);
+    try t.expectEqual(@as(u3, 0), game.skilltree.level(.eyes));
+    try t.expect(refused(control.command("node blue_eyes", &game, view, &buf)));
 }
 
 test "kind turns a mob into a blaster or a tripod with its side table row; it acts unharmed" {
     const t = std.testing;
-    var g = Game.init();
-    var c: Control = .{};
+    var game = Game.init();
+    var control: Control = .{};
     var buf: [512]u8 = undefined;
-    const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
-    try t.expectEqualStrings("ok", c.command("kind 0 banger", &g, v, &buf).?);
-    try t.expect(g.mobs.blasters.has(0));
-    try t.expectEqualStrings("ok", c.command("kind 1 tripod 200", &g, v, &buf).?);
-    try t.expect(g.mobs.tripods.has(1) and g.mobs.hp[1] == 200);
-    try t.expectEqualStrings("ok", c.command("kind 0 banger", &g, v, &buf).?);
-    _ = c.command("mob 0 windup 4", &g, v, &buf);
-    for (0..200) |_| g.step(.empty);
+    const view: View = .{ .cam = .{ 0, 0 }, .size = .{ 320, 180 } };
+    try t.expectEqualStrings("ok", control.command("kind 0 banger", &game, view, &buf).?);
+    try t.expect(game.mobs.blasters.has(0));
+    try t.expectEqualStrings("ok", control.command("kind 1 tripod 200", &game, view, &buf).?);
+    try t.expect(game.mobs.tripods.has(1) and game.mobs.hp[1] == 200);
+    try t.expectEqualStrings("ok", control.command("kind 0 banger", &game, view, &buf).?);
+    _ = control.command("mob 0 windup 4", &game, view, &buf);
+    for (0..200) |_| game.step(.empty);
 }
 
 test "commands drive the sim" {
     const t = std.testing;
-    var g = Game.init();
-    var c: Control = .{};
+    var game = Game.init();
+    var control: Control = .{};
     var buf: [512]u8 = undefined;
-    const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
+    const view: View = .{ .cam = .{ 0, 0 }, .size = .{ 320, 180 } };
 
-    try t.expectEqualStrings("ok", c.command("pause", &g, v, &buf).?);
-    try t.expect(!c.may_tick());
-    try t.expectEqualStrings("ok", c.command("hold right run", &g, v, &buf).?);
-    try t.expect(c.command("step 3", &g, v, &buf) == null);
+    try t.expectEqualStrings("ok", control.command("pause", &game, view, &buf).?);
+    try t.expect(!control.may_tick());
+    try t.expectEqualStrings("ok", control.command("hold right run", &game, view, &buf).?);
+    try t.expect(control.command("step 3", &game, view, &buf) == null);
     var replies: usize = 0;
-    while (c.may_tick()) {
-        g.step(c.actions());
-        if (c.ticked()) replies += 1;
+    while (control.may_tick()) {
+        game.step(control.actions());
+        if (control.ticked()) replies += 1;
     }
     try t.expectEqual(@as(usize, 1), replies);
-    try t.expectEqual(@as(u32, 3), g.tick);
-    try t.expect(std.mem.indexOf(u8, state(&g, &c, v, &buf), "mode=run") != null);
-    try t.expectEqualStrings("ok", c.command("release", &g, v, &buf).?);
-    try t.expect(c.held.count() == 0);
-    try t.expect(std.mem.startsWith(u8, c.command("hold jump", &g, v, &buf).?, "err"));
-    try t.expect(std.mem.startsWith(u8, c.command("fly", &g, v, &buf).?, "err"));
-    try t.expectEqualStrings("ok", c.command("expect mode=run x>640 tick=3", &g, v, &buf).?);
-    const miss = c.command("expect dir=left x<0", &g, v, &buf).?;
+    try t.expectEqual(@as(u32, 3), game.tick);
+    try t.expect(std.mem.indexOf(u8, state(&game, &control, view, &buf), "mode=run") != null);
+    try t.expectEqualStrings("ok", control.command("release", &game, view, &buf).?);
+    try t.expect(control.held.count() == 0);
+    try t.expect(refused(control.command("hold jump", &game, view, &buf)));
+    try t.expect(refused(control.command("fly", &game, view, &buf)));
+    const expected = control.command("expect mode=run x>640 tick=3", &game, view, &buf).?;
+    try t.expectEqualStrings("ok", expected);
+    const miss = control.command("expect dir=left x<0", &game, view, &buf).?;
     try t.expectEqualStrings("fail dir=left got dir=right", miss);
-    try t.expect(std.mem.startsWith(u8, c.command("expect magic=3", &g, v, &buf).?, "err"));
-    try t.expect(std.mem.startsWith(u8, c.command("perf", &g, v, &buf).?, "perf player="));
-    try t.expect(std.mem.startsWith(u8, c.command("perf lots", &g, v, &buf).?, "err"));
-    try t.expect(std.mem.startsWith(u8, c.command("perf 0", &g, v, &buf).?, "err"));
-    try t.expect(c.command("perf 3", &g, v, &buf) == null);
-    try t.expect(c.busy() and c.perf_left == 3 and c.perf_on);
-    c.perf_left = 0;
-    try t.expectEqualStrings("ok", c.command("perf off", &g, v, &buf).?);
-    try t.expect(!c.perf_on);
-    try t.expect(c.command("probe", &g, v, &buf) == null);
-    try t.expect(c.busy());
+    try t.expect(refused(control.command("expect magic=3", &game, view, &buf)));
+    const perf_line = control.command("perf", &game, view, &buf).?;
+    try t.expect(std.mem.startsWith(u8, perf_line, "perf player="));
+    try t.expect(refused(control.command("perf lots", &game, view, &buf)));
+    try t.expect(refused(control.command("perf 0", &game, view, &buf)));
+    try t.expect(control.command("perf 3", &game, view, &buf) == null);
+    try t.expect(control.busy());
+    try t.expect(control.perf_left == 3);
+    try t.expect(control.perf_on);
+    control.perf_left = 0;
+    try t.expectEqualStrings("ok", control.command("perf off", &game, view, &buf).?);
+    try t.expect(!control.perf_on);
+    try t.expect(control.command("probe", &game, view, &buf) == null);
+    try t.expect(control.busy());
     const stats = .{
         .palette = 100.0,
         .luma = 0.5,
@@ -436,132 +453,142 @@ test "commands drive the sim" {
         .diff = 1.0,
         .flicker = 0.0,
     };
-    try t.expect(std.mem.startsWith(u8, c.probed(stats, 0.25), "probe palette=100.00"));
-    try t.expect(!c.busy());
+    try t.expect(std.mem.startsWith(u8, control.probed(stats, 0.25), "probe palette=100.00"));
+    try t.expect(!control.busy());
     const check = "expect palette=100.00 center>0.5 gpu_ms<1";
-    try t.expectEqualStrings("ok", c.command(check, &g, v, &buf).?);
-    try t.expectEqualStrings("ok", c.command("debug world", &g, v, &buf).?);
-    try t.expect(c.debug.on and c.debug.layer == .world);
-    try t.expectEqualStrings("ok", c.command("debug off", &g, v, &buf).?);
-    try t.expect(!c.debug.on and c.debug.layer == .world);
-    try t.expect(std.mem.startsWith(u8, c.command("debug boxes", &g, v, &buf).?, "err"));
-    try t.expectEqualStrings("bye", c.command("quit", &g, v, &buf).?);
-    try t.expect(c.quit);
+    try t.expectEqualStrings("ok", control.command(check, &game, view, &buf).?);
+    try t.expectEqualStrings("ok", control.command("debug world", &game, view, &buf).?);
+    try t.expect(control.debug.on and control.debug.layer == .world);
+    try t.expectEqualStrings("ok", control.command("debug off", &game, view, &buf).?);
+    try t.expect(!control.debug.on and control.debug.layer == .world);
+    try t.expect(refused(control.command("debug boxes", &game, view, &buf)));
+    try t.expectEqualStrings("bye", control.command("quit", &game, view, &buf).?);
+    try t.expect(control.quit);
 }
 
 test "pad plugs in a fake pad holding the named buttons and axes, off pulls it out" {
     const t = std.testing;
-    var g = Game.init();
-    var c: Control = .{};
+    var game = Game.init();
+    var control: Control = .{};
     var buf: [256]u8 = undefined;
-    const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
-    try t.expectEqualStrings("ok", c.command("pad circle lx=-2 r2=0.5", &g, v, &buf).?);
-    const p = c.pad.?;
-    try t.expect(p.buttons.contains(.circle) and p.buttons.count() == 1);
-    try t.expectEqual(@as(f32, -1), p.axes.get(.lx));
-    try t.expectEqual(@as(f32, 0.5), p.axes.get(.r2));
-    try t.expectEqualStrings("ok", c.command("pad", &g, v, &buf).?);
-    try t.expect(c.pad.?.buttons.count() == 0);
+    const view: View = .{ .cam = .{ 0, 0 }, .size = .{ 320, 180 } };
+    try t.expectEqualStrings("ok", control.command("pad circle lx=-2 r2=0.5", &game, view, &buf).?);
+    const pad = control.pad.?;
+    try t.expect(pad.buttons.contains(.circle) and pad.buttons.count() == 1);
+    try t.expectEqual(@as(f32, -1), pad.axes.get(.lx));
+    try t.expectEqual(@as(f32, 0.5), pad.axes.get(.r2));
+    try t.expectEqualStrings("ok", control.command("pad", &game, view, &buf).?);
+    try t.expect(control.pad.?.buttons.count() == 0);
     for ([_][]const u8{ "pad jump", "pad lx=nan", "pad tilt=1", "pad lx=" }) |bad| {
-        try t.expect(std.mem.startsWith(u8, c.command(bad, &g, v, &buf).?, "err"));
+        try t.expect(refused(control.command(bad, &game, view, &buf)));
     }
-    try t.expectEqualStrings("ok", c.command("pad off", &g, v, &buf).?);
-    try t.expect(c.pad == null);
+    try t.expectEqualStrings("ok", control.command("pad off", &game, view, &buf).?);
+    try t.expect(control.pad == null);
 }
 
 test "mob puts a mob into a state, its attack checked against its row" {
     const t = std.testing;
-    var g = Game.init();
-    var c: Control = .{};
+    var game = Game.init();
+    var control: Control = .{};
     var buf: [512]u8 = undefined;
-    const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
-    try t.expectEqualStrings("ok", c.command("mob 0 windup 9", &g, v, &buf).?);
-    try t.expect(g.mobs.state[0] == .windup and g.mobs.timer[0] == 9);
-    try t.expect(std.mem.startsWith(u8, c.command("mob 0 windup 9 1", &g, v, &buf).?, "err"));
-    try t.expect(std.mem.startsWith(u8, c.command("mob 0 nap 9", &g, v, &buf).?, "err"));
-    try t.expectEqualStrings("ok", c.command("mob 0 down 0", &g, v, &buf).?);
-    try t.expect(!g.mobs.alive(0) and g.mobs.hp[0] == 0);
+    const view: View = .{ .cam = .{ 0, 0 }, .size = .{ 320, 180 } };
+    try t.expectEqualStrings("ok", control.command("mob 0 windup 9", &game, view, &buf).?);
+    try t.expect(game.mobs.state[0] == .windup and game.mobs.timer[0] == 9);
+    try t.expect(refused(control.command("mob 0 windup 9 1", &game, view, &buf)));
+    try t.expect(refused(control.command("mob 0 nap 9", &game, view, &buf)));
+    try t.expectEqualStrings("ok", control.command("mob 0 down 0", &game, view, &buf).?);
+    try t.expect(!game.mobs.alive(0) and game.mobs.hp[0] == 0);
 }
 
 test "the state line names the nearest awake mob's kind, state, timer, hp and poise" {
     const t = std.testing;
-    var g = Game.init();
-    var c: Control = .{};
+    var game = Game.init();
+    var control: Control = .{};
     var buf: [max_state]u8 = undefined;
-    const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
-    g.player.pos = g.mobs.pos[0];
-    g.step(c.actions());
-    const i = nearest_awake_mob(&g).?;
-    var cmd_buf: [32]u8 = undefined;
-    const put = try std.fmt.bufPrint(&cmd_buf, "mob {d} open 30", .{i});
-    try t.expectEqualStrings("ok", c.command(put, &g, v, &buf).?);
-    try t.expectEqualStrings("ok", c.command("expect rstate=open rtimer=30", &g, v, &buf).?);
-    try t.expect(std.mem.indexOf(u8, state_line(&g, &c, v, &buf), " mob=") != null);
+    const view: View = .{ .cam = .{ 0, 0 }, .size = .{ 320, 180 } };
+    game.player.pos = game.mobs.pos[0];
+    game.step(control.actions());
+    const mob = nearest_awake_mob(&game).?;
+    var command_buf: [32]u8 = undefined;
+    const put = try std.fmt.bufPrint(&command_buf, "mob {d} open 30", .{mob});
+    try t.expectEqualStrings("ok", control.command(put, &game, view, &buf).?);
+    const expected = control.command("expect rstate=open rtimer=30", &game, view, &buf).?;
+    try t.expectEqualStrings("ok", expected);
+    try t.expect(std.mem.indexOf(u8, state_line(&game, &control, view, &buf), " mob=") != null);
 }
 
 test "taps run one per tick in order, a release tick between taps sharing an action" {
     const t = std.testing;
-    var g = Game.init();
-    var c: Control = .{};
+    var game = Game.init();
+    var control: Control = .{};
     var buf: [64]u8 = undefined;
-    const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
-    for ([_][]const u8{ "tap attack", "tap attack", "tap roll", "tap up down" }) |cmd| {
-        try t.expectEqualStrings("ok", c.command(cmd, &g, v, &buf).?);
+    const view: View = .{ .cam = .{ 0, 0 }, .size = .{ 320, 180 } };
+    for ([_][]const u8{ "tap attack", "tap attack", "tap roll", "tap up down" }) |line| {
+        try t.expectEqualStrings("ok", control.command(line, &game, view, &buf).?);
     }
-    const A = controls.Action;
-    const want = [_][]const A{ &.{.attack}, &.{}, &.{.attack}, &.{.roll}, &.{ .up, .down }, &.{} };
-    for (want) |w| {
-        const got = c.actions();
-        try t.expectEqual(w.len, got.count());
-        for (w) |a| try t.expect(got.contains(a));
+    const Action = controls.Action;
+    const want = [_][]const Action{
+        &.{.attack},
+        &.{},
+        &.{.attack},
+        &.{.roll},
+        &.{ .up, .down },
+        &.{},
+    };
+    for (want) |wanted| {
+        const got = control.actions();
+        try t.expectEqual(wanted.len, got.count());
+        for (wanted) |action| try t.expect(got.contains(action));
     }
-    try t.expectEqual(@as(u8, 0), c.taps_len);
+    try t.expectEqual(@as(u8, 0), control.taps_len);
 }
 
 test "a full tap queue refuses the tap, every queued tap still runs" {
     const t = std.testing;
-    var g = Game.init();
-    var c: Control = .{};
+    var game = Game.init();
+    var control: Control = .{};
     var buf: [64]u8 = undefined;
-    const v: View = .{ .cam = .{ 0, 0 }, .view = .{ 320, 180 } };
-    for (0..max_taps) |_| try t.expectEqualStrings("ok", c.command("tap roll", &g, v, &buf).?);
-    try t.expect(std.mem.startsWith(u8, c.command("tap roll", &g, v, &buf).?, "err"));
+    const view: View = .{ .cam = .{ 0, 0 }, .size = .{ 320, 180 } };
+    for (0..max_taps) |_| {
+        try t.expectEqualStrings("ok", control.command("tap roll", &game, view, &buf).?);
+    }
+    try t.expect(refused(control.command("tap roll", &game, view, &buf)));
     var pressed: u32 = 0;
     for (0..2 * max_taps) |_| {
-        if (c.actions().contains(.roll)) pressed += 1;
+        if (control.actions().contains(.roll)) pressed += 1;
     }
     try t.expectEqual(@as(u32, max_taps), pressed);
 }
 
 test "every tap queue state is walked: presses never lost, never two in a row on one action" {
-    const A = controls.Action;
-    const n = @typeInfo(A).@"enum".field_names.len;
+    const Action = controls.Action;
+    const action_count = @typeInfo(Action).@"enum".field_names.len;
     // all sequences of 4 single-action taps (a set is no new class: `shares` reads any one
     // action); each run presses every entry in order, none twice in a row without a release
     {
         const depth = 4;
         var total: usize = 1;
-        for (0..depth) |_| total *= n;
+        for (0..depth) |_| total *= action_count;
         for (0..total) |code| {
-            var c: Control = .{};
-            var x = code;
-            var seq: [depth]A = undefined;
-            for (&seq) |*s| {
-                s.* = @fromBackingInt(@intCast(x % n));
-                x /= n;
+            var control: Control = .{};
+            var rest = code;
+            var sequence: [depth]Action = undefined;
+            for (&sequence) |*slot| {
+                slot.* = @fromBackingInt(@intCast(rest % action_count));
+                rest /= action_count;
                 var one: controls.Actions = .empty;
-                one.insert(s.*);
-                c.taps[c.taps_len] = one;
-                c.taps_len += 1;
+                one.insert(slot.*);
+                control.taps[control.taps_len] = one;
+                control.taps_len += 1;
             }
             var next: usize = 0;
             var prev: controls.Actions = .empty;
             for (0..2 * depth) |_| {
-                const got = c.actions();
+                const got = control.actions();
                 if (got.count() > 1) return error.TwoPressesInOneTick;
                 if (got.count() == 1) {
                     if (shares(got, prev)) return error.PressWithoutRelease;
-                    if (!got.contains(seq[next])) return error.OrderLost;
+                    if (!got.contains(sequence[next])) return error.OrderLost;
                     next += 1;
                 }
                 prev = got;
@@ -573,21 +600,21 @@ test "every tap queue state is walked: presses never lost, never two in a row on
 
 test "a windowless paused step runs its ticks at once, no wall clock needed" {
     const t = std.testing;
-    var c: Control = .{ .paused = true, .steps_left = 1000 };
+    var control: Control = .{ .paused = true, .steps_left = 1000 };
     var pending: f64 = 0;
-    try t.expectEqual(@as(u32, 1000), c.due_ticks(&pending, 0, true));
-    c.steps_left = 0;
-    try t.expectEqual(@as(u32, 0), c.due_ticks(&pending, 0, true));
+    try t.expectEqual(@as(u32, 1000), control.due_ticks(&pending, 0, true));
+    control.steps_left = 0;
+    try t.expectEqual(@as(u32, 0), control.due_ticks(&pending, 0, true));
 }
 
 test "a window keeps real time: ticks follow the elapsed seconds, capped" {
     const t = std.testing;
-    var c: Control = .{ .paused = true, .steps_left = 1000 };
+    var control: Control = .{ .paused = true, .steps_left = 1000 };
     var pending: f64 = 0;
-    try t.expectEqual(@as(u32, 0), c.due_ticks(&pending, 0, false));
-    try t.expectEqual(@as(u32, max_catchup_ticks), c.due_ticks(&pending, 10, false));
-    c.paused = false;
-    try t.expectEqual(@as(u32, 0), c.due_ticks(&pending, 0, true));
+    try t.expectEqual(@as(u32, 0), control.due_ticks(&pending, 0, false));
+    try t.expectEqual(@as(u32, max_catchup_ticks), control.due_ticks(&pending, 10, false));
+    control.paused = false;
+    try t.expectEqual(@as(u32, 0), control.due_ticks(&pending, 0, true));
 }
 
 pub const Args = std.mem.TokenIterator(u8, .scalar);
@@ -837,20 +864,20 @@ pub const commands = [_]Command{
 };
 
 pub const help = blk: {
-    var h: []const u8 = "cmds:";
-    for (commands) |c| h = h ++ " " ++ c.name;
-    break :blk h ++ "; actions: up down left right run roll interact attack heavy parry spell " ++
-        "swap morph item bag";
+    var list: []const u8 = "cmds:";
+    for (commands) |entry| list = list ++ " " ++ entry.name;
+    break :blk list ++ "; actions: up down left right run roll interact attack heavy parry " ++
+        "spell swap morph item bag";
 };
 
 /// a command that moves the player to another place or hour
 pub fn changes_scene(name: []const u8) bool {
-    for (commands) |c| if (eql(c.name, name)) return c.scene;
+    for (commands) |entry| if (eql(entry.name, name)) return entry.scene;
     return false;
 }
 
 /// a sim changing command (a recording writes it)
 pub fn changes_sim(name: []const u8) bool {
-    for (commands) |c| if (eql(c.name, name)) return c.sim;
+    for (commands) |entry| if (eql(entry.name, name)) return entry.sim;
     return false;
 }

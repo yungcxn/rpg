@@ -114,7 +114,7 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
             const line = sim.Control.script_command(raw) orelse continue;
             const v: sim.Control.View = .{
                 .cam = sim.overworld.camera(sim.scene.focus(&game, .{}), view),
-                .view = view,
+                .size = view,
             };
             if (ctl.command(line, &game, v, &buf)) |reply| {
                 if (std.mem.startsWith(u8, reply, "err")) return error.BadScript;
