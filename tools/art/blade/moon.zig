@@ -65,7 +65,8 @@ fn smear_basalt(t: f32, d: f32, _: f32, _: i32, _: i32) palette.Color {
     const limb = 0.8 + 1.8 * t;
     if (d < limb * 0.5) return .snow;
     if (d < limb) return .sky;
-    if (d > thick - 1.2) return if (t > 0.62) .purple else if (t > 0.4) .navy else .blue;
+    if (d > thick - 1.2 and t > 0.62) return .purple;
+    if (d > thick - 1.2 and t > 0.4) return .navy;
     return .blue;
 }
 

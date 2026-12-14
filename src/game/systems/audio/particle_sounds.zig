@@ -36,8 +36,8 @@ fn group_of(kind: kinds.Id) ?Group {
     };
 }
 
-pub fn hear(self: *Game, touches: []const particles.Pool.Touch) void {
-    const ear = self.player.feet_middle();
+pub fn hear(game: *Game, touches: []const particles.Pool.Touch) void {
+    const ear = game.player.feet_middle();
     const far: @Vector(2, f32) = @splat(std.math.inf(f32));
     var count = std.EnumArray(Group, u8).initFill(0);
     var nearest = std.EnumArray(Group, @Vector(2, f32)).initFill(far);
@@ -53,12 +53,12 @@ pub fn hear(self: *Game, touches: []const particles.Pool.Touch) void {
     for (std.enums.values(Group)) |group| {
         const touched = count.get(group);
         const h = heard.get(group);
-        const roll = engine.Rng.hash(self.tick, salt + @as(u32, @backingInt(group)));
+        const roll = engine.Rng.hash(game.tick, salt + @as(u32, @backingInt(group)));
         if (touched == 0 or roll % h.odds >= touched) continue;
         const d = nearest.get(group);
         const gain = @as(u16, sfx.gain_of(engine.vecmath.len(d))) * h.gain / engine.Mixer.full;
         if (gain == 0) continue;
         const pitch: i8 = @intCast(@as(i32, @intCast((roll >> 8) % (2 * wander + 1))) - wander);
-        game_sound.put(self, h.sound, @intCast(gain), sfx.pan_of(d[0]), pitch);
+        game_sound.put(game, h.sound, @intCast(gain), sfx.pan_of(d[0]), pitch);
     }
 }

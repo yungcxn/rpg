@@ -180,13 +180,13 @@ fn drive_trail(cv: Canvas, lv: usize, k: usize, x: f64, y: f64) void {
                 var dy = -h;
                 while (dy <= h) : (dy += 1) {
                     const e = @abs(dy) / @max(h, 0.5);
-                    cv.put(
-                        x - 1 - d,
-                        y + dy,
-                        if (e < 0.35 and d < 5)
-                            .snow
-                        else if (e < 0.6) .sand else if (e < 0.85) .orange else .red,
-                    );
+                    const color: palette.Color = color: {
+                        if (e < 0.35 and d < 5) break :color .snow;
+                        if (e < 0.6) break :color .sand;
+                        if (e < 0.85) break :color .orange;
+                        break :color .red;
+                    };
+                    cv.put(x - 1 - d, y + dy, color);
                 }
             }
         },
@@ -199,7 +199,11 @@ fn drive_trail(cv: Canvas, lv: usize, k: usize, x: f64, y: f64) void {
                     y,
                     1.8,
                     5 + fx.float(r) * 1.8,
-                    if (r == 0) .peach else if (r == 1) .pink else .purple,
+                    switch (r) {
+                        0 => .peach,
+                        1 => .pink,
+                        else => .purple,
+                    },
                     0,
                     0,
                 );
@@ -260,9 +264,12 @@ fn drive_flash(cv: Canvas, lv: usize, k: usize, x: f64, y: f64) void {
                 var dy = -h;
                 while (dy <= h) : (dy += 1) {
                     const band = @mod(dy + d * 0.8 + kf * 2, 4);
-                    const g: palette.Color = if (@abs(dy) > h - 1)
-                        .purple
-                    else if (band < 1.5) .peach else if (band < 3) .pink else .snow;
+                    const g: palette.Color = g: {
+                        if (@abs(dy) > h - 1) break :g .purple;
+                        if (band < 1.5) break :g .peach;
+                        if (band < 3) break :g .pink;
+                        break :g .snow;
+                    };
                     cv.put(x + 2 + d, y + dy, g);
                 }
             }
@@ -319,9 +326,11 @@ fn rock(cv: Canvas, lv: usize, target: Target, struck: bool, k: usize) void {
                 cv,
                 left + rw / 2,
                 kf,
-                if (tier == 1)
-                    &.{ .rust, .wine, .sand }
-                else if (tier == 2) &.{ .blue, .sky, .navy } else &.{ .purple, .navy, .wine },
+                switch (tier) {
+                    1 => &.{ .rust, .wine, .sand },
+                    2 => &.{ .blue, .sky, .navy },
+                    else => &.{ .purple, .navy, .wine },
+                },
                 4 + lv,
                 5,
             );

@@ -8,7 +8,7 @@ const Control = @import("../Control.zig");
 const engine = @import("engine");
 
 pub fn cmd_state(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
@@ -17,11 +17,11 @@ pub fn cmd_state(
 ) ?[]const u8 {
     _ = cmd;
     _ = it;
-    return Control.state_line(game, self, v, buf);
+    return Control.state_line(game, control, v, buf);
 }
 
 pub fn cmd_hold(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
@@ -31,26 +31,26 @@ pub fn cmd_hold(
     _ = game;
     _ = v;
     const is_tap = Control.eql(cmd, "tap");
-    const set: ?*controls.Actions = if (Control.eql(cmd, "hold")) &self.held else null;
+    const set: ?*controls.Actions = if (Control.eql(cmd, "hold")) &control.held else null;
     var tap: controls.Actions = .empty;
     var any = false;
     while (it.next()) |name| {
         any = true;
         const a = controls.parse(name) orelse
             return Control.fmt(buf, "err unknown action {s}", .{name});
-        if (is_tap) tap.insert(a) else if (set) |s| s.insert(a) else self.held.remove(a);
+        if (is_tap) tap.insert(a) else if (set) |s| s.insert(a) else control.held.remove(a);
     }
     if (is_tap and any) {
-        if (self.taps_len == Control.max_taps) return "err tap queue full";
-        self.taps[self.taps_len] = tap;
-        self.taps_len += 1;
+        if (control.taps_len == Control.max_taps) return "err tap queue full";
+        control.taps[control.taps_len] = tap;
+        control.taps_len += 1;
     }
-    if (set == null and !any) self.held = .empty;
+    if (set == null and !any) control.held = .empty;
     return "ok";
 }
 
 pub fn cmd_pad(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
@@ -63,7 +63,7 @@ pub fn cmd_pad(
     var p: engine.input.Pad = .{};
     while (it.next()) |word| {
         if (Control.eql(word, "off")) {
-            self.pad = null;
+            control.pad = null;
             return "ok";
         }
         if (std.mem.indexOfScalar(u8, word, '=')) |at| {
@@ -80,12 +80,12 @@ pub fn cmd_pad(
             p.buttons.insert(b);
         }
     }
-    self.pad = p;
+    control.pad = p;
     return "ok";
 }
 
 pub fn cmd_step(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
@@ -94,13 +94,13 @@ pub fn cmd_step(
 ) ?[]const u8 {
     _ = cmd;
     const n = std.fmt.parseInt(u32, it.next() orelse "1", 10) catch return "err bad count";
-    if (n == 0) return Control.state_line(game, self, v, buf);
-    self.steps_left = n;
+    if (n == 0) return Control.state_line(game, control, v, buf);
+    control.steps_left = n;
     return null;
 }
 
 pub fn cmd_pause(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
@@ -112,12 +112,12 @@ pub fn cmd_pause(
     _ = game;
     _ = v;
     _ = buf;
-    self.paused = true;
+    control.paused = true;
     return "ok";
 }
 
 pub fn cmd_resume(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
@@ -129,6 +129,6 @@ pub fn cmd_resume(
     _ = game;
     _ = v;
     _ = buf;
-    self.paused = false;
+    control.paused = false;
     return "ok";
 }

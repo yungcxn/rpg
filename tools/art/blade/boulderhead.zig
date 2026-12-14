@@ -46,7 +46,9 @@ fn mast(uu: f32, v: f32, c: paint.Shade, to: f32) palette.Color {
 fn stone_shade(du: f32, v: f32, c: paint.Shade, radius: f32) palette.Color {
     const lv = if (c.lit) v else -v;
     const q = (lv - du * 0.5) / radius;
-    return if (q > 0.45) .sky else if (q > -0.35) .blue else .navy;
+    if (q > 0.45) return .sky;
+    if (q > -0.35) return .blue;
+    return .navy;
 }
 
 fn field_stone(uu: f32, v: f32, c: paint.Shade) palette.Color {
@@ -77,7 +79,9 @@ fn hooped_stone(uu: f32, v: f32, c: paint.Shade) palette.Color {
         }
         const lv = if (c.lit) v else -v;
         const light = (lv - du * 0.5) / 5;
-        return if (light > 0.3) .sky else if (light > -0.5) .blue else .navy;
+        if (light > 0.3) return .sky;
+        if (light > -0.5) return .blue;
+        return .navy;
     }
     // the mast's iron cap
     if (uu > 12 and uu < 14.2 and @abs(v) < 1.5) return .navy;
@@ -128,11 +132,15 @@ fn smear_slab(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     if (t < 0.5) {
         if (@mod(d, 2.5) > 1.0) return if (t < 0.35 and h % 5 == 0) clod(h) else .clear;
         if (t < 0.5 - 0.35 * (1 - d / thick)) return .clear;
-        return if (d < 1) .snow else if (d < 4) .blue else .navy;
+        if (d < 1) return .snow;
+        if (d < 4) return .blue;
+        return .navy;
     }
     if (d < 0.8) return if (@mod(len, 5) < 1.2) .sand else .snow;
     if (@abs(d - 2.8) < 0.6 or @abs(d - 6.4) < 0.6) return .rust;
-    return if (d < 2.2) .sky else if (d < 4.6) .blue else .navy;
+    if (d < 2.2) return .sky;
+    if (d < 4.6) return .blue;
+    return .navy;
 }
 
 // 3: the millstone turning, furrows streaking through a wide band, flour blowing out of its tail

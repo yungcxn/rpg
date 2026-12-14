@@ -24,14 +24,14 @@ pub const arc_smoke = 3;
 const bang_dust = 5;
 const bang_rays = 5;
 
-pub fn step(self: *Game) void {
-    const d = &self.clouds;
+pub fn step(game: *Game) void {
+    const d = &game.clouds;
     const cover = &overworld.baked.cover;
-    const me = self.player.feet_middle();
-    const beat = self.tick % engine.wind.wind_ticks == 0;
+    const me = game.player.feet_middle();
+    const beat = game.tick % engine.wind.wind_ticks == 0;
     var bodies: Clouds.Bodies = .empty;
     if (Clouds.tile_at(me)) |t| bodies.set(t);
-    const r = &self.mobs;
+    const r = &game.mobs;
     for (0..r.n) |i| {
         if (!r.alive(i)) continue;
         const f = r.feet(i);
@@ -39,47 +39,47 @@ pub fn step(self: *Game) void {
         if (beat and r.row(i).senses.nose) d.add(cover, .musk, f, breath);
     }
     if (beat) d.add(cover, .scent, me, breath);
-    if (misting(self)) d.add(cover, .mist, me, mist_trail);
+    if (misting(game)) d.add(cover, .mist, me, mist_trail);
     d.step(.{
-        .tick = self.tick,
-        .strength = self.weather().gusts(),
+        .tick = game.tick,
+        .strength = game.weather().gusts(),
         .at = me,
         .cover = cover,
         .bodies = &bodies,
     });
-    feel(self);
+    feel(game);
 }
 
-fn misting(self: *const Game) bool {
-    return self.player.form == .vampire and self.player.mode == .roll;
+fn misting(game: *const Game) bool {
+    return game.player.form == .vampire and game.player.mode == .roll;
 }
 
 // how far the wind pushes the vampire's mist step this tick, px (+ right): far downwind,
 // short upwind
-pub fn mist_carry(self: *const Game) f32 {
-    if (self.player.form != .vampire) return 0;
-    const feet = self.player.feet_middle();
-    const blown = engine.particles.blown(self.tick, feet, self.weather().gusts());
-    const most = self.player.shape().dash * mist_ride_most;
+pub fn mist_carry(game: *const Game) f32 {
+    if (game.player.form != .vampire) return 0;
+    const feet = game.player.feet_middle();
+    const blown = engine.particles.blown(game.tick, feet, game.weather().gusts());
+    const most = game.player.shape().dash * mist_ride_most;
     return std.math.clamp(blown * mist_ride, -most, most);
 }
 
 // each body's air for the mobs' next turn; a lock counting at the player crackles when
 // chaff first scatters it
-fn feel(self: *Game) void {
-    const r = &self.mobs;
-    r.target_air = self.clouds.air(self.player.feet_middle());
+fn feel(game: *Game) void {
+    const r = &game.mobs;
+    r.target_air = game.clouds.air(game.player.feet_middle());
     for (0..r.n) |i| {
         const was = r.chaffed(i);
-        r.air[i] = self.clouds.air(r.feet(i));
+        r.air[i] = game.clouds.air(r.feet(i));
         const scattered = !was and r.chaffed(i) and r.state[i] == .count;
-        if (scattered) game_sound.play_at(self, .lock_scatter, r.feet(i)[0]);
+        if (scattered) game_sound.play_at(game, .lock_scatter, r.feet(i)[0]);
     }
 }
 
 // the Hedgecutter through tall plants: chaff over every cut tile and a dry whisk
-pub fn cut(self: *Game, box: [4]f32) void {
-    if (self.player.fighter() != .hedgecutter) return;
+pub fn cut(game: *Game, box: [4]f32) void {
+    if (game.player.fighter() != .hedgecutter) return;
     const tile: f32 = engine.layout.tile_px;
     var cut_any = false;
     var y = @floor(box[1] / tile) * tile;
@@ -89,16 +89,16 @@ pub fn cut(self: *Game, box: [4]f32) void {
             const mid = @Vector(2, f32){ x + tile / 2, y + tile / 2 };
             const t = Clouds.tile_at(mid) orelse continue;
             if (overworld.baked.tall[t] == .none) continue;
-            self.clouds.add(&overworld.baked.cover, .chaff, mid, chaff_cut);
+            game.clouds.add(&overworld.baked.cover, .chaff, mid, chaff_cut);
             cut_any = true;
         }
     }
-    if (cut_any) game_sound.play_at(self, .chaff_whisk, box[0] + box[2] / 2);
+    if (cut_any) game_sound.play_at(game, .chaff_whisk, box[0] + box[2] / 2);
 }
 
 // the bang blows its cone clear; its dust front settles at the cone's far edge
-pub fn bang(self: *Game, i: usize) void {
-    const r = &self.mobs;
+pub fn bang(game: *Game, i: usize) void {
+    const r = &game.mobs;
     const b = r.row(i).blast.?;
     const m = r.middle(i);
     const tile: f32 = engine.layout.tile_px;
@@ -108,7 +108,7 @@ pub fn bang(self: *Game, i: usize) void {
         while (x <= m[0] + b.depth) : (x += tile) {
             const mid = @Vector(2, f32){ x + tile / 2, y + tile / 2 };
             if (!r.in_blast(i, mid)) continue;
-            if (Clouds.tile_at(mid)) |t| self.clouds.clear_tile(t);
+            if (Clouds.tile_at(mid)) |t| game.clouds.clear_tile(t);
         }
     }
     const c = r.blasters.cone(i);
@@ -119,10 +119,10 @@ pub fn bang(self: *Game, i: usize) void {
         const a = dir + spread * half_cone;
         const reach = b.depth + tile / 2;
         const at = @Vector(2, f32){ m[0] + @cos(a) * reach, m[1] + @sin(a) * reach };
-        self.clouds.add(&overworld.baked.cover, .dust, at, bang_dust);
+        game.clouds.add(&overworld.baked.cover, .dust, at, bang_dust);
     }
 }
 
-pub fn puff(self: *Game, kind: Clouds.Kind, at: @Vector(2, f32), amount: u4) void {
-    self.clouds.add(&overworld.baked.cover, kind, at, amount);
+pub fn puff(game: *Game, kind: Clouds.Kind, at: @Vector(2, f32), amount: u4) void {
+    game.clouds.add(&overworld.baked.cover, kind, at, amount);
 }

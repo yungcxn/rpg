@@ -33,7 +33,11 @@ pub fn cut(game: *Game, i: usize, _: @Vector(2, f32), _: bool) void {
     const most = Status.max_of(game.mobs.kind[i], .gunk, level);
     if (most == 0) return;
     const move = game.player.move;
-    const rolls: u32 = if (move == .rip) most else if (move == .heavy2) 2 else 1;
+    const rolls: u32 = switch (move) {
+        .rip => most,
+        .heavy2 => 2,
+        else => 1,
+    };
     var took = false;
     for (0..rolls) |k| {
         const roll = engine.Rng.hash(game.tick, gunk_salt +% @as(u32, @intCast(i * 7 + k)));

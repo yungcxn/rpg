@@ -51,7 +51,9 @@ fn bucket_hook(uu: f32, v: f32, _: paint.Shade) palette.Color {
 fn grapnel(uu: f32, v: f32, _: paint.Shade) palette.Color {
     const h = uu - blade_room.wellchain_len;
     if (h >= -0.5 and h < 7.5 and @abs(v) < 0.6) {
-        return if (h > 6.5) .snow else if (paint.fl(h) == 1) .orange else .rust;
+        if (h > 6.5) return .snow;
+        if (paint.fl(h) == 1) return .orange;
+        return .rust;
     }
     // the arms bent back from the crown like an anchor's, the barbs bright
     const d = @sqrt(paint.sq(h - 3.2) + paint.sq(v));

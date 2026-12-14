@@ -125,14 +125,12 @@ fn cover(pair: []const Px) Cover {
     const a = pair[0];
     if (pair.len == 1) return .{ .shape = .dot, .origin = a };
     const b = pair[1];
-    const shape: particles.Shape = if (a[1] == b[1])
-        .wide
-    else if (a[0] == b[0])
-        .tall
-    else if ((b[0] - a[0]) * (b[1] - a[1]) > 0)
-        .slash
-    else
-        .lash;
+    const shape: particles.Shape = shape: {
+        if (a[1] == b[1]) break :shape .wide;
+        if (a[0] == b[0]) break :shape .tall;
+        if ((b[0] - a[0]) * (b[1] - a[1]) > 0) break :shape .slash;
+        break :shape .lash;
+    };
     return .{ .shape = shape, .origin = .{ @min(a[0], b[0]), @max(a[1], b[1]) } };
 }
 

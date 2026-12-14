@@ -774,3 +774,6 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   lower-exaggerated sound should play when hitting light. i really like that heavy sound and want
   similar ones for the whole weapon"; "the turn around from the charged shepheards heavy is too
   slow, i want it turning around a bit faaster nd a lot more rounds, one turn is too boring".
+2026-12-14 reach-bells-rake page (1 the level's bell tapped on lights before | after, 2 the
+  rake's four rounds seen and heard) and glowy-swing-fx page (1 glints, flames, embers off the
+  arc at levels 1 2 3, 2 the throw's flame trail): "both reviews nice" (after kept).

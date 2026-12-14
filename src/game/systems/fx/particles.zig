@@ -49,18 +49,18 @@ const dawn_hour = 5.5;
 pub const cable_end = @Vector(2, f32){ 5, 4 };
 
 pub fn burst_off(
-    self: *Game,
+    game: *Game,
     kind: particle_kinds.Id,
     at: @Vector(2, f32),
     foot: f32,
     n: usize,
     speed: f32,
 ) void {
-    self.parts.burst(kind, .{ at[0], foot + 1 }, foot - at[1], n, speed, 1.2);
+    game.parts.burst(kind, .{ at[0], foot + 1 }, foot - at[1], n, speed, 1.2);
 }
 
 pub fn spray_off(
-    self: *Game,
+    game: *Game,
     kind: particle_kinds.Id,
     at: @Vector(2, f32),
     foot: f32,
@@ -68,19 +68,19 @@ pub fn spray_off(
     n: usize,
 ) void {
     const dir = std.math.atan2(at[1] - from[1], at[0] - from[0]);
-    self.parts.spray(kind, .{ at[0], foot + 1 }, foot - at[1], n, dir, 0.9, 1.1, 1.2);
+    game.parts.spray(kind, .{ at[0], foot + 1 }, foot - at[1], n, dir, 0.9, 1.1, 1.2);
 }
 
 pub fn spark_off(
-    self: *Game,
+    game: *Game,
     at: @Vector(2, f32),
     foot: f32,
     from: @Vector(2, f32),
     n: usize,
 ) void {
     const c = contact(at, foot, from);
-    self.parts.emit(.glint, c.ground, c.z, .{ 0, 0, 0 });
-    self.parts.spray(.spark, c.ground, c.z, n, c.dir + std.math.pi, 1.3, 1.5, 1.7);
+    game.parts.emit(.glint, c.ground, c.z, .{ 0, 0, 0 });
+    game.parts.spray(.spark, c.ground, c.z, n, c.dir + std.math.pi, 1.3, 1.5, 1.7);
 }
 
 // where a blow from `from` meets a body at `at` with its feet at `foot`: the ground under the
@@ -99,20 +99,20 @@ fn contact(at: @Vector(2, f32), foot: f32, from: @Vector(2, f32)) Contact {
 // a blade look's hit where the blade meets a target at `at` (its feet at `foot`), struck from
 // `from`, with the bits its look throws (kb/design/weapons.txt blade levels); weapons without their
 // own blade art show none
-pub fn blade_hit(self: *Game, at: @Vector(2, f32), foot: f32, from: @Vector(2, f32)) void {
-    const w = self.player.fighter();
-    if (!player_look.own_blade(&self.player)) return;
-    const look = self.blade_look();
+pub fn blade_hit(game: *Game, at: @Vector(2, f32), foot: f32, from: @Vector(2, f32)) void {
+    const w = game.player.fighter();
+    if (!player_look.own_blade(&game.player)) return;
+    const look = game.blade_look();
     const c = contact(at, foot, from);
     const ground = c.ground;
     const z = c.z;
-    const p = &self.parts;
-    const weapon: u4 = @intCast(player_look.blade_class(&self.player));
+    const p = &game.parts;
+    const weapon: u4 = @intCast(player_look.blade_class(&game.player));
     // Shepherd's Reach's heavy and heavy2 ring at every level (not its charged or late heavy):
     // the bell is what makes its target annoying
-    const bell = w == .reach and (self.player.move == .heavy or self.player.move == .heavy2);
+    const bell = w == .reach and (game.player.move == .heavy or game.player.move == .heavy2);
     const shown = if (bell) bell_look else look;
-    particles.blade_hit(p, ground, z, weapon, shown, self.player.dir == .left);
+    particles.blade_hit(p, ground, z, weapon, shown, game.player.dir == .left);
     const away = c.dir + std.math.pi;
     for (hit_sprays.get(w)[@min(look, 2)]) |b| {
         const toward = if (b.up) std.math.pi / 2.0 else away;
@@ -122,9 +122,9 @@ pub fn blade_hit(self: *Game, at: @Vector(2, f32), foot: f32, from: @Vector(2, f
 
 /// poison spurting out of mob i cut from `from`, more spurts a level: each from the spot on the
 /// body's outline it points out of, all around it, most away from the player
-pub fn poison_spurts(self: *Game, i: usize, from: @Vector(2, f32), level: u2) void {
-    const p = &self.parts;
-    const b = self.mobs.body_of(i);
+pub fn poison_spurts(game: *Game, i: usize, from: @Vector(2, f32), level: u2) void {
+    const p = &game.parts;
+    const b = game.mobs.body_of(i);
     const half_width = b[2] / 2;
     const middle = b[0] + half_width;
     const foot = b[1] + b[3];
@@ -216,9 +216,9 @@ const bell_look = 1;
 // the painted span's flakes: its hit stronger than the others (the user 2026-12-07)
 const span_flakes = 8;
 
-pub fn kick_up_ground(self: *Game, at: @Vector(2, f32), dir: f32, spread: f32, n: usize) void {
+pub fn kick_up_ground(game: *Game, at: @Vector(2, f32), dir: f32, spread: f32, n: usize) void {
     const t = overworld.tile_index(at);
-    const p = &self.parts;
+    const p = &game.parts;
     const round = spread >= std.math.pi;
     const lead: f32 = if (round) 0 else heel_px;
     const heel = @Vector(2, f32){ at[0] + @cos(dir) * lead, at[1] + @sin(dir) * lead / 2 };
@@ -227,7 +227,7 @@ pub fn kick_up_ground(self: *Game, at: @Vector(2, f32), dir: f32, spread: f32, n
     }
     const under = overworld.baked.surface[t];
     if (under == .wood) return;
-    if (self.vitals.wetness > player_sounds.wet_ground) return p.spray(
+    if (game.vitals.wetness > player_sounds.wet_ground) return p.spray(
         .drop,
         heel,
         0,
@@ -250,59 +250,59 @@ pub fn kick_up_ground(self: *Game, at: @Vector(2, f32), dir: f32, spread: f32, n
 }
 
 /// a flat ring of dust rolling out from `at`, none on water or wet ground
-pub fn dust_wave(self: *Game, at: @Vector(2, f32), motes: usize, speed: f32) void {
+pub fn dust_wave(game: *Game, at: @Vector(2, f32), motes: usize, speed: f32) void {
     const t = overworld.tile_index(at);
-    if (overworld.baked.shallow[t] or self.vitals.wetness > player_sounds.wet_ground) return;
+    if (overworld.baked.shallow[t] or game.vitals.wetness > player_sounds.wet_ground) return;
     for (0..motes) |i| {
         const turn = @as(f32, @floatFromInt(i)) * std.math.tau / @as(f32, @floatFromInt(motes));
         const out = [2]f32{ @cos(turn) * speed, @sin(turn) * speed * engine.particles.view_squash };
-        self.parts.emit(.dust, at, 0, .{ out[0], out[1], 0 });
+        game.parts.emit(.dust, at, 0, .{ out[0], out[1], 0 });
     }
 }
 
-pub fn behind_roll(self: *const Game) f32 {
-    const v = self.player.roll_vel;
-    if (v[0] == 0 and v[1] == 0) return self.player.dir.angle() + std.math.pi;
+pub fn behind_roll(game: *const Game) f32 {
+    const v = game.player.roll_vel;
+    if (v[0] == 0 and v[1] == 0) return game.player.dir.angle() + std.math.pi;
     return std.math.atan2(-v[1], -v[0]);
 }
 
-pub fn graze(self: *Game, box: [4]f32) void {
+pub fn graze(game: *Game, box: [4]f32) void {
     const at = @Vector(2, f32){ box[0] + box[2] / 2, box[1] + box[3] / 2 };
     const t = overworld.tile_index(at);
-    if (self.solid[t] or overworld.baked.shallow[t]) return;
-    const out = self.player.dir.angle();
-    if (self.player.shape().digs) {
-        self.parts.spray(.clod, at, 1, 3, out, 0.8, 0.7, 1.1);
-        kick_up_ground(self, at, out, 0.8, 2);
+    if (game.solid[t] or overworld.baked.shallow[t]) return;
+    const out = game.player.dir.angle();
+    if (game.player.shape().digs) {
+        game.parts.spray(.clod, at, 1, 3, out, 0.8, 0.7, 1.1);
+        kick_up_ground(game, at, out, 0.8, 2);
         return;
     }
     if (overworld.baked.surface[t] != .grass) return;
-    self.parts.spray(.blade, at, 2, 3, out, 1.2, 0.5, 1.1);
+    game.parts.spray(.blade, at, 2, 3, out, 1.2, 0.5, 1.1);
 }
 
-pub fn bush_bits(self: *Game, p: @Vector(2, f32)) void {
+pub fn bush_bits(game: *Game, p: @Vector(2, f32)) void {
     const foot = p[1] + engine.layout.tile_px - 1;
-    burst_off(self, .leaf, .{ p[0] + half_tile, p[1] + 9 }, foot, 6, 1);
-    burst_off(self, .blade, .{ p[0] + half_tile, p[1] + 9 }, foot, 4, 0.7);
+    burst_off(game, .leaf, .{ p[0] + half_tile, p[1] + 9 }, foot, 6, 1);
+    burst_off(game, .blade, .{ p[0] + half_tile, p[1] + 9 }, foot, 4, 0.7);
 }
 
-pub fn spawn_cable_sparks(self: *Game) void {
-    const me = self.player.feet_middle();
-    const p = &self.parts;
-    if (!ambience.cable_spark(self.tick)) return;
+pub fn spawn_cable_sparks(game: *Game) void {
+    const me = game.player.feet_middle();
+    const p = &game.parts;
+    if (!ambience.cable_spark(game.tick)) return;
     for (overworld.baked.buzz) |b| {
         if (!close_by(b, me, drip_reach)) continue;
         const end = b + cable_end;
         p.emit(.arc, end, arc_z, .{ 0, 0, 0 });
         p.burst(.zap, end, arc_z, 4 + p.rand() % (zap_extra + 1), 1, 2.3);
-        clouds.puff(self, .smoke, end, clouds.arc_smoke);
+        clouds.puff(game, .smoke, end, clouds.arc_smoke);
     }
 }
 
-pub fn spawn_drips(self: *Game) void {
-    const me = self.player.feet_middle();
-    const p = &self.parts;
-    const wet = @max(self.weather().rain(), self.vitals.wetness);
+pub fn spawn_drips(game: *Game) void {
+    const me = game.player.feet_middle();
+    const p = &game.parts;
+    const wet = @max(game.weather().rain(), game.vitals.wetness);
     if (wet <= 0) return;
     for (overworld.baked.trees) |t| {
         if (!close_by(
@@ -321,12 +321,12 @@ pub fn spawn_drips(self: *Game) void {
     }
 }
 
-pub fn spawn_embers(self: *Game) void {
-    const p = &self.parts;
-    const h = self.hour();
+pub fn spawn_embers(game: *Game) void {
+    const p = &game.parts;
+    const h = game.hour();
     const dark = h >= dusk_hour or h < dawn_hour;
-    if (!dark or self.tick % ember_every != 0) return;
-    const fl = lantern.flame(self) orelse return;
+    if (!dark or game.tick % ember_every != 0) return;
+    const fl = lantern.flame(game) orelse return;
     const v = [3]f32{ p.range(-0.2, 0.2), 0, p.range(0.25, 0.4) };
     p.emit(.ember, .{ fl.at[0] + p.range(-1, 1), fl.foot }, fl.foot - fl.at[1], v);
 }
@@ -400,16 +400,16 @@ const status_parts = [_]StatusParts{
     },
 };
 
-pub fn spawn_status_parts(self: *Game) void {
-    const p = &self.parts;
-    const r = &self.mobs;
+pub fn spawn_status_parts(game: *Game) void {
+    const p = &game.parts;
+    const r = &game.mobs;
     for (0..r.n) |i| {
         if (!r.alive(i)) continue;
         const c = Status.Carrier.mob(i);
         const b = r.body_of(i);
         for (status_parts) |s| {
-            const stacks: u32 = self.statuses.stacks(c, s.status);
-            if (stacks == 0 or (self.tick + i * s.phase) % (s.every / stacks) != 0) continue;
+            const stacks: u32 = game.statuses.stacks(c, s.status);
+            if (stacks == 0 or (game.tick + i * s.phase) % (s.every / stacks) != 0) continue;
             const at = @Vector(2, f32){ b[0] + p.range(s.inset, b[2] - s.inset), b[1] + b[3] };
             if (s.burst) {
                 p.burst(s.part, at, p.range(b[3] * s.z[0], b[3] * s.z[1]), 2, 0.6, 1.0);

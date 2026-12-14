@@ -770,9 +770,11 @@ pub fn phase(s: Spec, ticks: u32) u32 {
     }
     if (ticks < slash_end) return 1;
     if (ticks < out_end) return 2;
-    if (s.niche.back_hop > 0) return if (ticks < out_end + hop_wait)
-        2
-    else if (s.hopped(ticks) != null) 3 else 4;
+    if (s.niche.back_hop > 0) {
+        if (ticks < out_end + hop_wait) return 2;
+        if (s.hopped(ticks) != null) return 3;
+        return 4;
+    }
     if (ticks < out_end + follow_ticks) return 3;
     return 4;
 }

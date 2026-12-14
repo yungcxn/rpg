@@ -10,14 +10,14 @@ const scene = @import("../../view/scene.zig");
 const overworld = @import("../../world/overworld.zig");
 
 pub fn cmd_tp(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
     v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = self;
+    _ = control;
     _ = cmd;
     _ = v;
     _ = buf;
@@ -28,14 +28,14 @@ pub fn cmd_tp(
 }
 
 pub fn cmd_clock(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
     v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = self;
+    _ = control;
     _ = cmd;
     _ = v;
     _ = buf;
@@ -45,14 +45,14 @@ pub fn cmd_clock(
 }
 
 pub fn cmd_weather(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
     v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = self;
+    _ = control;
     _ = cmd;
     _ = v;
     _ = buf;
@@ -70,14 +70,14 @@ pub fn cmd_weather(
 }
 
 pub fn cmd_cloud(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
     v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = self;
+    _ = control;
     _ = cmd;
     _ = v;
     _ = buf;
@@ -93,7 +93,7 @@ pub fn cmd_cloud(
 }
 
 pub fn cmd_stress(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
@@ -108,12 +108,12 @@ pub fn cmd_stress(
         return "err bad sprite count";
     const lights = std.fmt.parseInt(u32, it.next() orelse "0", 10) catch
         return "err bad light count";
-    self.stress = .{ .sprites = sprites, .lights = lights };
+    control.stress = .{ .sprites = sprites, .lights = lights };
     return "ok";
 }
 
 pub fn cmd_fx(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
@@ -129,7 +129,7 @@ pub fn cmd_fx(
     const on = Control.eql(state_word, "on");
     if (!on and !Control.eql(state_word, "off")) return "err fx needs on or off";
     inline for (comptime std.meta.fieldNames(scene.Fx)) |name| if (Control.eql(what, name)) {
-        @field(self.fx, name) = on;
+        @field(control.fx, name) = on;
         return "ok";
     };
     return "err fx shadows normals sun clouds wind impact";

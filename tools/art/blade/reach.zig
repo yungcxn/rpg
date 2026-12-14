@@ -87,7 +87,9 @@ fn bell_crook(uu: f32, v: f32, c: paint.Shade) palette.Color {
         const half = 1.9 * @sin(std.math.pi * @min(1, t * 1.25)) * (1 - 0.6 * t) + 0.15;
         if (@abs(v) < half) {
             const lv = if (c.lit) v else -v;
-            return if (lv > half - 0.9) .snow else if (lv < -half + 0.8) .navy else .blue;
+            if (lv > half - 0.9) return .snow;
+            if (lv < -half + 0.8) return .navy;
+            return .blue;
         }
     }
     const bell = herd_bell(uu, v, .{ 11.8, 6.6 });
@@ -152,7 +154,9 @@ fn smear_ribbon(t: f32, d: f32, len: f32, _: i32, _: i32) palette.Color {
     const wave = -1.8 + 1.3 * @sin(len * 0.55);
     if (t > 0.15 and @abs(d - wave) < 0.7) return if (d < wave) .red else .wine;
     if (d < -0.4 or d > thick) return .clear;
-    return if (d < 0.7) .snow else if (d < 2.2) .sky else .blue;
+    if (d < 0.7) return .snow;
+    if (d < 2.2) return .sky;
+    return .blue;
 }
 
 // Shepherd's Reach 1: the herd parted, two brackets thrown apart, dust kicked up

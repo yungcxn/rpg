@@ -275,3 +275,16 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   forms are written inline. No math/ folder: vecmath.zig and Rng.zig (the xorshift state plus
   the hash rolls, roll.zig merged in) at the engine top. The zig cache goes whole after a commit
   once it passes 10 GB (the user 2026-12-11: no other check; .githooks/post-commit).
+- readability (q and a 2026-12-14, style-ask; audit counts in open.json readability): enum
+  literals spell their type where the reader cannot see it (a call's bare .side, .light: write
+  branches.Stick.side; a switch prong, a compare with a typed value, a typed field or decl keep
+  the literal); blank lines between steps where they make sense, no fixed line count, no lint;
+  an if-else expression of 3+ branches becomes a switch or named locals, a condition of 3+
+  and/or terms a named const; casts split only where a line grows extremely tangled (Heard
+  scatter's three nested casts); full local names (single letters only in short loops and
+  math); self only for a method's own type (a free function over Game names it game); imports
+  need not sit at the top, an import used once may be written inline at its one use site.
+  The 3+ branch value form (2026-12-14, style-pass): a switch when one value is matched
+  (ranges for unsigned thresholds), else a labeled block of plain ifs, one branch a line
+  (kind: { if (a) break :kind .x; ... }); proof: ReleaseFast -Ddev=false .text vs HEAD, the
+  renames byte identical, the chains 288 bytes smaller, no function grew.

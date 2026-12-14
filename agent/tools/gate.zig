@@ -31,6 +31,7 @@ const docs = [_][]const u8{
     "zig run -O ReleaseFast agent/tools/textlint.zig -- src tools build.zig agent cdeps tests",
     "zig run agent/tools/work.zig -- lint",
     "zig run agent/tools/layers.zig",
+    "zig run agent/tools/style.zig",
 };
 const structure = [_][]const u8{
     "zig build px -- structure assets/menu.png 0 0 960 720 13 15",

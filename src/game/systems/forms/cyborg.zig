@@ -15,8 +15,8 @@ pub const drawn: std.EnumSet(cyborg.Arm) = .empty;
 
 // the skill tree's levels: the saber and the punch only with their tools, the cannon comes with the
 // form; an arm not drawn yet is not owned
-pub fn levels(self: *const Game) cyborg.Levels {
-    const t = &self.skilltree;
+pub fn levels(game: *const Game) cyborg.Levels {
+    const t = &game.skilltree;
     var out: cyborg.Levels = .init(.{
         .saber = if (t.tools.contains(.beam_saber)) t.level(.saber) else 0,
         .cannon = t.level(.cannon),
@@ -48,12 +48,12 @@ const level_step = 31;
 
 // the hold: the arm loading each time it reaches a level from 2 on, a whole step higher each
 // (level 1 is the tap, it loads nothing)
-pub fn hold(self: *Game) void {
-    const p = &self.player;
+pub fn hold(game: *Game) void {
+    const p = &game.player;
     const level = p.charge_level();
     if (level < 2 or p.arms.charge != cyborg.charge_at[level - 1]) return;
     const pitch: i8 = @intCast(@as(i16, level - 2) * level_step);
-    game_sound.put(self, .cyborg_charge, engine.Mixer.full, 0, pitch);
+    game_sound.put(game, .cyborg_charge, engine.Mixer.full, 0, pitch);
 }
 
 test "every release has its level's own sound, cannon and punch apart" {

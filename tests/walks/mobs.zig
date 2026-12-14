@@ -653,7 +653,11 @@ fn explore_mob(gpa: std.mem.Allocator, k: sim.mob_types.Kind, comptime walk: Wal
     try queue.append(gpa, start);
     const bnd = bands(c);
     const flanks = c.freewheel != null or c.turnabout != null;
-    const sides: usize = if (flanks) 3 else if (c.back > 1 or c.guard != null) 2 else 1;
+    const sides: usize = sides: {
+        if (flanks) break :sides 3;
+        if (c.back > 1 or c.guard != null) break :sides 2;
+        break :sides 1;
+    };
     const bar = @as(usize, c.poise) + 1;
     // the exact walk deals whole half hearts: the step reads hp only as 0 or more (verify.txt)
     const halves_max = c.hp / sim.player_health.half_heart;

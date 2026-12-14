@@ -6,14 +6,14 @@ const Game = @import("../../Game.zig");
 const Control = @import("../Control.zig");
 
 pub fn cmd_mob(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
     v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = self;
+    _ = control;
     _ = cmd;
     _ = v;
     _ = buf;
@@ -37,14 +37,14 @@ pub fn cmd_mob(
 }
 
 pub fn cmd_kind(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
     v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = self;
+    _ = control;
     _ = cmd;
     _ = v;
     _ = buf;

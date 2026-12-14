@@ -589,13 +589,12 @@ pub fn hit_by(
     if (r.herd.leader(r, i)) |l| if (r.state[l] == .patrol) {
         _ = r.spots(l, from);
     };
-    const venting = c.blast != null and r.state[i] == .vent;
-    const cooling = c.beam != null and r.state[i] == .cool;
-    const filing = c.decoy != null and r.state[i] == .file;
-    const soft = if (venting) c.blast.?.soft else if (cooling) c.beam.?.soft else if (filing)
-        c.decoy.?.weak
-    else
-        1;
+    const soft = switch (r.state[i]) {
+        .vent => if (c.blast) |blast| blast.soft else 1,
+        .cool => if (c.beam) |beam| beam.soft else 1,
+        .file => if (c.decoy) |decoy| decoy.weak else 1,
+        else => 1,
+    };
     const taken = (if (behind) poise *| c.back else poise) *| soft;
     const chipped = r.poise[i] < c.poise;
     r.poise[i] -|= taken;
@@ -625,8 +624,11 @@ pub fn hit_by(
     }
     const opens = broke and !was_open;
     const flips = opens and c.flip > 0;
-    r.state[i] = if (flips) .flipped else if (opens) .open else .stagger;
-    r.timer[i] = if (flips) c.flip else if (opens) open_ticks else stagger_ticks;
+    r.state[i], r.timer[i] = reaction: {
+        if (flips) break :reaction .{ .flipped, c.flip };
+        if (opens) break :reaction .{ .open, open_ticks };
+        break :reaction .{ .stagger, stagger_ticks };
+    };
     r.aim[i] = engine.vecmath.scale(away, stagger_push);
     r.drop_count(i);
     return if (broke) .broke else .chip;

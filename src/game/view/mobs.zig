@@ -116,9 +116,11 @@ pub fn poise_bar(sorted: *Sorted, mobs: *const Mobs, i: usize, key: f32) void {
     if (rest == 0 or !mobs.alive(i)) return;
     const fill = bar_w * @as(u32, mobs.poise[i]) / mobs.row(i).poise;
     const half = fade_ticks / 2;
-    const color: palette.Color = if (rest > fade_ticks)
-        .sand
-    else if (rest > half) .orange else .rust;
+    const color: palette.Color = color: {
+        if (rest > fade_ticks) break :color .sand;
+        if (rest > half) break :color .orange;
+        break :color .rust;
+    };
     const pos = mobs.pos[i];
     const left = pos[0] + (mobs.row(i).size - bar_w) / 2 - particles.origin[0];
     const top = pos[1] + tops.get(mobs.kind[i]) - bar_dy - particles.origin[1];
@@ -346,11 +348,12 @@ pub fn eye_light(game: *const Game, i: usize) ?engine.layout.Light {
     const pos = mobs.pos[i];
     const at = eye.get(mobs.kind[i]);
     const lamp: u32 = if (flash) banger.flash_color else banger.snow_color;
-    const color: u32 = if (snow or flash)
-        lighting.by_night(lamp, game.hour())
-    else if (watching)
-        lighting.by_night(eye_color, game.hour())
-    else if (winding and !mobs.strike(i).parry) snow_color else eye_color;
+    const color: u32 = color: {
+        if (snow or flash) break :color lighting.by_night(lamp, game.hour());
+        if (watching) break :color lighting.by_night(eye_color, game.hour());
+        if (winding and !mobs.strike(i).parry) break :color snow_color;
+        break :color eye_color;
+    };
     if (color == 0) return null;
 
     return .{

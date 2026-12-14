@@ -152,11 +152,11 @@ fn drop_cell(pool: *const Pool, i: usize) u32 {
     const speed_squared = run * run + rise * rise;
     if (speed_squared < slow * slow) return art_fx.poison_drop.cell(drop_round);
     const up = down < 0;
-    const aim: u32 = if (rise * aim_far < run * aim_near)
-        2
-    else if (run * aim_far < rise * aim_near)
-        (if (up) 0 else 4)
-    else if (up) 1 else 3;
+    const aim: u32 = aim: {
+        if (rise * aim_far < run * aim_near) break :aim 2;
+        if (run * aim_far < rise * aim_near) break :aim if (up) 0 else 4;
+        break :aim if (up) 1 else 3;
+    };
     const short: u32 = @intFromBool(speed_squared < fast * fast);
     var cell: engine.layout.Cell = @bitCast(art_fx.poison_drop.cell(aim * 2 + short));
     cell.flip = across < 0;

@@ -174,9 +174,12 @@ pub fn undergrowth(b: *Builder) void {
         if (r >= log_pct or x + wide > grid.w - grid.forest_band) continue;
         if (b.occupied(x, y) or b.solid[@intCast(y)][@intCast(x)]) continue;
         if (wide == 2 and (b.occupied(x + 1, y) or b.solid[@intCast(y)][@intCast(x + 1)])) continue;
-        const c = if (r < bramble_pct)
-            art_ground.flora.brambles[r % art_ground.flora.brambles.len]
-        else if (r < stump_pct) art_ground.flora.stump else art_ground.flora.log;
+        const brambles = art_ground.flora.brambles;
+        const c = c: {
+            if (r < bramble_pct) break :c brambles[r % brambles.len];
+            if (r < stump_pct) break :c art_ground.flora.stump;
+            break :c art_ground.flora.log;
+        };
         b.prop(x, y, c, @intCast(wide), 1);
         b.set_solid(x, y);
         if (wide == 2) b.set_solid(x + 1, y);
@@ -190,16 +193,13 @@ pub fn decorate(b: *Builder) void {
         if (b.kind[y][x] != .grass or b.solid[y][x] or b.over[y][x] != engine.cell.empty) continue;
         if (b.occupied(@intCast(x), @intCast(y))) continue;
         const r = bake.hash(@intCast(x), @intCast(y)) % 100;
-        const c = if (r < hatch_lone)
-            art_ground.decor.tall_grass
-        else if (r < 6)
-            continue
-        else if (r < 10)
-            art_ground.decor.sprout
-        else if (r < 13)
-            art_ground.decor.flowers[r % art_ground.decor.flowers.len]
-        else
+        const c = c: {
+            if (r < hatch_lone) break :c art_ground.decor.tall_grass;
+            if (r < 6) continue;
+            if (r < 10) break :c art_ground.decor.sprout;
+            if (r < 13) break :c art_ground.decor.flowers[r % art_ground.decor.flowers.len];
             continue;
+        };
         b.prop(@intCast(x), @intCast(y), c, 1, 1);
         b.props[b.n_props - 1] = engine.cell.flat(b.props[b.n_props - 1]);
     };

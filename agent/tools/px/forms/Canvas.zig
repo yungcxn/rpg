@@ -196,14 +196,12 @@ pub fn mist(canvas: Canvas, cx: f64, cy: f64, w: f64, h: f64, keep: f64, seed: f
             var e = ex * ex + ey * ey;
             e += 0.18 * @sin(xf * 0.9 + seed) * @cos(yf * 1.3 + seed * 2);
             if (e > 1) continue;
-            const color: palette.Color = if (e < 0.25)
-                .snow
-            else if (e < 0.62)
-                .sky
-            else if (e < 0.88)
-                .blue
-            else
-                .navy;
+            const color: palette.Color = color: {
+                if (e < 0.25) break :color .snow;
+                if (e < 0.62) break :color .sky;
+                if (e < 0.88) break :color .blue;
+                break :color .navy;
+            };
             if (e > 0.62 and !keep_at(xf, yf, 0.8 - 0.3 * e)) continue;
             if (keep < 1.0 and !keep_at(xf + 1, yf + 2, keep)) continue;
             canvas.put(xf, yf, color);

@@ -13,14 +13,14 @@ const Form = @import("../../player/Form.zig");
 const status = @import("../../fight/status.zig");
 
 pub fn cmd_give(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
     v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = self;
+    _ = control;
     _ = cmd;
     _ = v;
     _ = buf;
@@ -33,14 +33,14 @@ pub fn cmd_give(
 }
 
 pub fn cmd_scariness(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
     v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = self;
+    _ = control;
     _ = cmd;
     _ = v;
     _ = buf;
@@ -52,14 +52,14 @@ pub fn cmd_scariness(
 }
 
 pub fn cmd_node(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
     v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = self;
+    _ = control;
     _ = cmd;
     _ = v;
     _ = buf;
@@ -71,14 +71,14 @@ pub fn cmd_node(
 }
 
 pub fn cmd_cards(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
     v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = self;
+    _ = control;
     _ = cmd;
     _ = v;
     _ = buf;
@@ -86,14 +86,14 @@ pub fn cmd_cards(
 }
 
 pub fn cmd_wear(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
     v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = self;
+    _ = control;
     _ = cmd;
     _ = v;
     _ = buf;
@@ -101,14 +101,14 @@ pub fn cmd_wear(
 }
 
 pub fn cmd_hit(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
     v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = self;
+    _ = control;
     _ = cmd;
     _ = v;
     _ = buf;
@@ -121,14 +121,14 @@ pub fn cmd_hit(
 }
 
 pub fn cmd_status(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
     v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = self;
+    _ = control;
     _ = cmd;
     _ = v;
     _ = buf;
@@ -144,14 +144,14 @@ pub fn cmd_status(
 }
 
 pub fn cmd_level(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
     v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = self;
+    _ = control;
     _ = cmd;
     _ = v;
     _ = buf;
@@ -165,14 +165,14 @@ pub fn cmd_level(
 }
 
 pub fn cmd_weapon(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
     v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = self;
+    _ = control;
     _ = cmd;
     _ = v;
     _ = buf;
@@ -191,14 +191,14 @@ pub fn cmd_weapon(
 }
 
 pub fn cmd_form(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
     v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = self;
+    _ = control;
     _ = cmd;
     _ = v;
     _ = buf;
@@ -209,14 +209,14 @@ pub fn cmd_form(
 }
 
 pub fn cmd_fresh(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
     v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = self;
+    _ = control;
     _ = cmd;
     _ = it;
     _ = v;
@@ -226,14 +226,14 @@ pub fn cmd_fresh(
 }
 
 pub fn cmd_dev(
-    self: *Control,
+    control: *Control,
     cmd: []const u8,
     it: *Control.Args,
     game: *Game,
     v: Control.View,
     buf: []u8,
 ) ?[]const u8 {
-    _ = self;
+    _ = control;
     _ = cmd;
     _ = it;
     _ = v;

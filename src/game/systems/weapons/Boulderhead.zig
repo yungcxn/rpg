@@ -275,8 +275,11 @@ fn raise_spikes(game: *Game, c: Crack, to: f32) void {
         if (d <= c.run) continue;
         game_sound.play_at(game, .boulderhead_spike, c.at[0] + c.way[0] * d);
         const third = boulderhead.crack_px / 3;
-        const size: u2 = if (d < third) 0 else if (d < boulderhead.crack_px * 2 /
-            3) 1 else 2;
+        const size: u2 = size: {
+            if (d < third) break :size 0;
+            if (d < boulderhead.crack_px * 2 / 3) break :size 1;
+            break :size 2;
+        };
         const on = @Vector(2, f32){ c.at[0] + c.way[0] * d, c.at[1] + c.way[1] * d };
         if (k % 3 == 2) {
             for ([_]f32{ -1, 1 }) |side| {

@@ -86,10 +86,18 @@ fn tail(cv: Canvas, x: f64, y: f64, r: f64, k: usize, v: f64, s: f64) void {
         const d = fx.float(i + 1) * (2.6 + v * 0.35) * s;
         const rr = r * (0.92 - fx.float(i) * 0.1);
         const wave = @sin(kf * 0.9 + fx.float(i)) * 0.8;
-        const outer: palette.Color = if (i < 2) .red else if (i < 6) .purple else .wine;
+        const outer: palette.Color = switch (i) {
+            0, 1 => .red,
+            2...5 => .purple,
+            else => .wine,
+        };
         fx.ragged(cv, x - d, y + wave, rr, 1.3, outer, k * 7 + i, 1.0);
         if (i < 5) {
-            const g: palette.Color = if (i < 2) .pink else if (i < 4) .red else .purple;
+            const g: palette.Color = switch (i) {
+                0, 1 => .pink,
+                2, 3 => .red,
+                else => .purple,
+            };
             fx.ragged(cv, x - d + 1, y + wave, rr * 0.5, 0.8, g, k * 3 + i, 1.0);
         }
     }
@@ -329,7 +337,11 @@ fn sparks(cv: Canvas, x: f64, y: f64, kf: f64, n: usize, seed: usize) void {
         const ex = x + @cos(a) * v * kf * 1.4;
         const ey = y + @sin(a) * v * kf + 0.25 * kf * kf;
         if (ey > fx.ground) continue;
-        const g: palette.Color = if (e % 3 == 0) .snow else if (e % 3 == 1) .pink else .red;
+        const g: palette.Color = switch (e % 3) {
+            0 => .snow,
+            1 => .pink,
+            else => .red,
+        };
         cv.put(ex, ey, g);
         if (kf < 4) cv.put(ex - @cos(a), ey - @sin(a), g);
     }

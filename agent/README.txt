@@ -113,9 +113,9 @@ the dev start (weapons, upgrades, rings, scrolls, lantern, cards); -- --bare sta
 gates (all green before done): zig run agent/tools/gate.zig
 - runs in parallel, each step only when its inputs changed: zig build install test-quick (no
   check: install does the same analysis) when compiled files changed, zig fmt --check,
-  textlint, work lint, layers, the tests of changed agent tools, lake build only on proofs/ or
-  tests/vectors/, px structure only on menu.png or px; then the lean vectors check, the
-  headless golden run and its replay when src, assets or tests changed.
+  textlint, work lint, layers, style, the tests of changed agent tools, lake build only on
+  proofs/ or tests/vectors/, px structure only on menu.png or px; then the lean vectors check,
+  the headless golden run and its replay when src, assets or tests changed.
 - every test in the full gate, gate --gpu --full (zig build test: test-quick plus tests/walks.zig in
   three shards and the exhaustive walks optimized), run by the session whenever work finishes (the
   user 2026-12-12, rules.txt every task 7). .githooks/pre-commit only refuses a staged file of 50 MB
@@ -181,6 +181,8 @@ sound/ (refsound zig run, loud zig build loud).
 - layers: src/game imports run one way by folder rank (kb/design/dev.txt game folders), and no
   file in src keeps an unused top level import or alias (a name in a string or comment is no
   use); a gate step, exit 1 on either.
+- style: a self parameter of a type not its container's, an if-else value of 3+ branches
+  (kb/design/dev.txt readability); a gate step, exit 1 on either.
 - ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless]
   [--offscreen] [--size WxH] [--no-build] [--stay] [--sound file] [--arg x] builds (zig build
   install; --no-build when the caller built, as gate and perf), starts the game paused, checks

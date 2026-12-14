@@ -341,7 +341,11 @@ fn check_branch(p: sim.Player, in: sim.Player.Input, n: sim.Player, cover: *Cove
         return;
     }
     const waiting = p.buffer_waits or p.buffer_age < sim.combat.buffer_ticks;
-    const press = if (in.press != .none) in.press else if (waiting) p.buffered else .none;
+    const press = press: {
+        if (in.press != .none) break :press in.press;
+        if (waiting) break :press p.buffered;
+        break :press .none;
+    };
     const landed = p.landed or in.landed;
     const w = p.fighter();
     const row = for (sim.branches.of(w, p.move), 0..) |b, i| {

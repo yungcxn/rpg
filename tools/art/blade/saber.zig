@@ -84,9 +84,11 @@ pub fn blade(grid: Grid, spec: Blade) void {
             Grid.half_even(spec.hand[0] + dir[0] * step_f),
             Grid.half_even(spec.hand[1] + dir[1] * step_f),
         };
-        const core: palette.Color = if (step < look.grip)
-            look.grip_color
-        else if (step == look.grip) look.hub else look.core;
+        const core: palette.Color = core: {
+            if (step < look.grip) break :core look.grip_color;
+            if (step == look.grip) break :core look.hub;
+            break :core look.core;
+        };
         body.first(point, core);
         if (step < first_blade or step >= spec.len + first_blade) continue;
         for (look.rows) |row| {

@@ -119,7 +119,12 @@ pub fn back(arena: std.mem.Allocator) !art.Grid {
             const dy: f32 = @floatFromInt(y - 40);
             const rub = dx * dx / 90 + dy * dy / 60 < 1;
             const roll = art.hash.at(x, y, 7) % 100;
-            const chance: u32 = if (rub) 22 else if (rim < 2) 45 else if (rim < 4) 18 else 0;
+            const chance: u32 = chance: {
+                if (rub) break :chance 22;
+                if (rim < 2) break :chance 45;
+                if (rim < 4) break :chance 18;
+                break :chance 0;
+            };
             if (roll < chance) c.put(x, y, if (roll % 3 == 0) .snow else .sky);
         }
     }

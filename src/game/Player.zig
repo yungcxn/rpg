@@ -400,7 +400,9 @@ pub fn stick(self: *const Player, input: Input) branches.Stick {
     const ahead = self.dir.ahead();
     const along = ahead[0] * @as(f32, @floatFromInt(input.x)) +
         ahead[1] * @as(f32, @floatFromInt(input.y));
-    return if (along > 0) .forward else if (along < 0) .back else .side;
+    if (along > 0) return .forward;
+    if (along < 0) return .back;
+    return .side;
 }
 
 fn held_key(self: *const Player, input: Input) bool {
@@ -442,9 +444,11 @@ fn charging(self: *Player, input: Input, solid: *const grid.Tiles.Solid) bool {
     if (broke and held >= combat.charge_full) self.events.no_mana = true;
     // a blade's hold short of full is its heavy; a scroll's stays the spell it was pressed for
     const short: combat.Move = if (self.casts()) self.charge_from else .heavy;
-    const into: combat.Move = if (held < combat.charge_min or input.tired or broke)
-        self.charge_from
-    else if (held < combat.charge_full) short else .charged;
+    const into: combat.Move = into: {
+        if (held < combat.charge_min or input.tired or broke) break :into self.charge_from;
+        if (held < combat.charge_full) break :into short;
+        break :into .charged;
+    };
     self.move = into;
     self.mode_ticks = self.spec().windup;
     if (into != self.charge_from) {
@@ -493,7 +497,11 @@ fn free(self: *Player, input: Input, solid: *const grid.Tiles.Solid) void {
     if (self.buffered != .none and self.begin(input, self.pick(input), solid)) return;
 
     const dir = direction(input.x, input.y, self.dir);
-    const next: Mode = if (!moving) .idle else if (input.run) .run else .walk;
+    const next: Mode = next: {
+        if (!moving) break :next .idle;
+        if (input.run) break :next .run;
+        break :next .walk;
+    };
     self.niche.running = if (next == .run) self.niche.running +| 1 else 0;
     if (next == .run) self.since_run = 0;
     self.set_mode(next);
@@ -508,20 +516,18 @@ fn free(self: *Player, input: Input, solid: *const grid.Tiles.Solid) void {
 
 fn pick(self: *const Player, input: Input) ?combat.Move {
     return switch (self.buffered) {
-        .light => if (self.releases())
-            (if (self.arms.release_level > 0) cyborg.release(
-                self.arms.release_level,
-            ) else null)
-        else if (self.casts())
-            .light1
-        else if (input.riposte_ok)
-            .riposte
-        else if (self.since_roll <= combat.roll_attack_grace)
-            .roll_attack
-        else if (self.mode == .run and self.niche.running >= combat.sprint_min)
-            .sprint_attack
-        else
-            .light1,
+        .light => light: {
+            if (self.releases()) {
+                if (self.arms.release_level == 0) break :light null;
+                break :light cyborg.release(self.arms.release_level);
+            }
+            if (self.casts()) break :light .light1;
+            if (input.riposte_ok) break :light .riposte;
+            if (self.since_roll <= combat.roll_attack_grace) break :light .roll_attack;
+            const sprinting = self.mode == .run and self.niche.running >= combat.sprint_min;
+            if (sprinting) break :light .sprint_attack;
+            break :light .light1;
+        },
         .heavy => .heavy,
         .parry => .parry,
         .spell => combat.classes.getPtrConst(self.fighter()).spell,
@@ -733,8 +739,16 @@ fn direction(x: i2, y: i2, dir: engine.Strip.Dir) @Vector(2, f32) {
 }
 
 fn facing(current: engine.Strip.Dir, x: i2, y: i2) engine.Strip.Dir {
-    const horizontal: ?engine.Strip.Dir = if (x > 0) .right else if (x < 0) .left else null;
-    const vertical: ?engine.Strip.Dir = if (y > 0) .down else if (y < 0) .up else null;
+    const horizontal: ?engine.Strip.Dir = switch (x) {
+        1 => .right,
+        0 => null,
+        -2, -1 => .left,
+    };
+    const vertical: ?engine.Strip.Dir = switch (y) {
+        1 => .down,
+        0 => null,
+        -2, -1 => .up,
+    };
     if (horizontal != null and vertical != null) {
         if (current == horizontal.? or current == vertical.?) return current;
         return horizontal.?;

@@ -13,21 +13,19 @@ pub fn sprite(game: *const Game, i: usize) engine.layout.Sprite {
     const me = game.player.feet();
     const lunge_left = mobs.aim[i][0] < 0;
     const turning = game.tick / mobs.row(i).lawn.?.turn_ticks % 2 == 0;
-    const left = if (mobs.state[i] == .lunge)
-        lunge_left
-    else if (mobs.state[i] == .blind)
-        turning
-    else
-        me[0] + me[2] / 2 < pos[0] + grazer_center;
+    const left = switch (mobs.state[i]) {
+        .lunge => lunge_left,
+        .blind => turning,
+        else => me[0] + me[2] / 2 < pos[0] + grazer_center,
+    };
     const step = game.tick / timings.walk_ticks % art_mobs.walk.len;
     const shiver = game.tick / timings.shiver_ticks % art_mobs.windup.len;
     var cell: engine.layout.Cell = @bitCast(switch (mobs.state[i]) {
-        .patrol, .chase => if (view_mobs.called_lit(mobs, i))
-            art_mobs.windup[0]
-        else if (mobs.quiet and !mobs.walked[i])
-            art_mobs.walk[0]
-        else
-            art_mobs.walk[step],
+        .patrol, .chase => cell: {
+            if (view_mobs.called_lit(mobs, i)) break :cell art_mobs.windup[0];
+            if (mobs.quiet and !mobs.walked[i]) break :cell art_mobs.walk[0];
+            break :cell art_mobs.walk[step];
+        },
         .alert => art_mobs.alert,
         .blind => if (view_mobs.lamp_lost_dark(game.tick)) art_mobs.alert_dark else art_mobs.alert,
         .windup => art_mobs.windup[shiver],

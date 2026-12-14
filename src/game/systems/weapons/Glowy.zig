@@ -165,9 +165,11 @@ fn shed(game: *Game, box: [4]f32) void {
         const edge = out * @as(@Vector(2, f32), @splat(along));
         const at = [2]f32{ feet[0] + edge[0], feet[1] + edge[1] };
         const z = p.range(blade_z[0], blade_z[1]);
-        const kind: particle_kinds.Id = if (k < each.glints)
-            .glint
-        else if (k < each.glints + each.flames) .flame else .ember;
+        const kind: particle_kinds.Id = kind: {
+            if (k < each.glints) break :kind .glint;
+            if (k < each.glints + each.flames) break :kind .flame;
+            break :kind .ember;
+        };
         const rise = if (kind == .glint) 0 else p.range(flame_rise[0], flame_rise[1]);
         p.emit(kind, at, z, .{ drift[0], drift[1], rise });
     }

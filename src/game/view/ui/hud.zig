@@ -290,7 +290,9 @@ fn bar_boxes(out: []engine.layout.Sprite, pieces: usize, x0: f32, y: f32, box: [
 }
 
 fn piece_kind(i: usize, pieces: usize) usize {
-    return if (i == 0) 0 else if (i + 1 == pieces) 2 else 1;
+    if (i == 0) return 0;
+    if (i + 1 == pieces) return 2;
+    return 1;
 }
 
 fn bar_px(

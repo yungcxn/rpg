@@ -272,10 +272,11 @@ pub fn head(game: *const Game) ?@Vector(2, f32) {
     return switch (p.move) {
         .heavy => if (s.out(ticks)) line_tip(game) else null,
         .reel => if (game.well.target) |hold| caught_at(game, hold) else null,
-        .leap => if (ticks >= s.windup + s.active) null else if (game.well.target) |hold|
-            hold.middle(game)
-        else
-            null,
+        .leap => leap: {
+            if (ticks >= s.windup + s.active) break :leap null;
+            const hold = game.well.target orelse break :leap null;
+            break :leap hold.middle(game);
+        },
         .charged => if (ticks >= s.windup) engine.vecmath.middle(p.reach_box(s)) else null,
         .heavy2 => if (swinging(game)) |i| game.mobs.middle(i) else null,
         else => null,

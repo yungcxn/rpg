@@ -23,7 +23,11 @@ fn padded(env: Env, strip: Strip) ![]const Canvas {
     if (made.len >= strip.frames) return made;
     const out = try env.arena.alloc(Canvas, strip.frames);
     for (out, 0..) |*slot, i| {
-        const source = if (i < made.len) i else if (strip.cycle) i % made.len else made.len - 1;
+        const source = source: {
+            if (i < made.len) break :source i;
+            if (strip.cycle) break :source i % made.len;
+            break :source made.len - 1;
+        };
         slot.* = made[source];
     }
     return out;

@@ -286,7 +286,11 @@ pub fn ledge_row(b: *Builder, x0: i32, x1: i32, y: i32) void {
     var x = x0;
     while (x <= x1) : (x += 1) {
         b.require_free(x, y);
-        const piece: usize = if (x == x0) 0 else if (x == x1) 2 else 1;
+        const piece: usize = piece: {
+            if (x == x0) break :piece 0;
+            if (x == x1) break :piece 2;
+            break :piece 1;
+        };
         b.over[@intCast(y)][@intCast(x)] = art_props.objects.ledge[piece];
         b.set_low(x, y);
         b.ledge[@intCast(y)][@intCast(x)] = true;
@@ -355,7 +359,11 @@ pub fn fence(b: *Builder, x0: i32, x1: i32, y: i32) void {
     while (x <= x1) : (x += 1) {
         b.require_free(x, y);
         b.set_low(x, y);
-        const piece: usize = if (x == x0) 0 else if (x == x1) 2 else 1;
+        const piece: usize = piece: {
+            if (x == x0) break :piece 0;
+            if (x == x1) break :piece 2;
+            break :piece 1;
+        };
         b.prop(x, y, art_props.objects.fence[piece], 1, 1);
     }
 }

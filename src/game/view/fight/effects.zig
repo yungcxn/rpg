@@ -42,9 +42,11 @@ pub fn add_shots(sorted: *Sorted, game: *const Game) void {
         const spec = Shots.specs.get(shots.kind[i]);
         const age = shots.age[i];
         const life = spec.speeds.len;
-        const arc = if (spec.blast)
-            Shots.lob(age, life)
-        else if (spec.bounce) Shots.hop(age, life) else 0;
+        const arc: f32 = arc: {
+            if (spec.blast) break :arc Shots.lob(age, life);
+            if (spec.bounce) break :arc Shots.hop(age, life);
+            break :arc 0;
+        };
         const b = shots.pos[i];
         const at = [2]f32{
             b[0] - engine.layout.tile_px / 2,

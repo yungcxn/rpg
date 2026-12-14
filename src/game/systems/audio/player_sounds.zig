@@ -34,43 +34,43 @@ pub const wet_ground = 0.3;
 pub const winded_ticks = 3 * engine.layout.ticks_per_second;
 pub const winded_after = 3 * engine.layout.ticks_per_second;
 
-pub fn step_sound(self: *Game, foot: u1, scale: u8) void {
-    self.stepped_at = self.tick;
-    self.foot_next = ~foot;
-    const t = self.tile_under_feet();
-    const wet = self.vitals.wetness > wet_ground;
+pub fn step_sound(game: *Game, foot: u1, scale: u8) void {
+    game.stepped_at = game.tick;
+    game.foot_next = ~foot;
+    const t = game.tile_under_feet();
+    const wet = game.vitals.wetness > wet_ground;
     const g = kit.ground_of(overworld.baked.surface[t], wet, overworld.baked.shallow[t]);
-    const c = game_sound.sound_kit(self).step.get(g);
-    const off: i16 = wander(self, step_wander);
-    const pan = body_pan(self, if (foot == 0) -step_pan else step_pan);
+    const c = game_sound.sound_kit(game).step.get(g);
+    const off: i16 = wander(game, step_wander);
+    const pan = body_pan(game, if (foot == 0) -step_pan else step_pan);
     const pitch: i8 = @intCast(std.math.clamp(c.pitch + off, -127, 127));
     const gain: u8 = @intCast(@as(u16, c.gain) * scale / engine.Mixer.full);
-    if (gain > 0) game_sound.put(self, c.own orelse kit.steps.get(g)[foot], gain, pan, pitch);
+    if (gain > 0) game_sound.put(game, c.own orelse kit.steps.get(g)[foot], gain, pan, pitch);
     const low = @as(i16, foot) * foot_b_pitch;
-    if (c.layer) |l| game_sound.put(self, l, scale, pan, @intCast(off - low));
+    if (c.layer) |l| game_sound.put(game, l, scale, pan, @intCast(off - low));
 }
 
-pub fn body_pan(self: *const Game, p: i8) i8 {
-    return switch (self.player.dir) {
+pub fn body_pan(game: *const Game, p: i8) i8 {
+    return switch (game.player.dir) {
         .up => p,
         .down => -p,
         .left, .right => 0,
     };
 }
 
-pub fn wander(self: *const Game, comptime most: u8) i8 {
-    const v = engine.Rng.hash(self.tick, wander_salt +% @as(u32, @intCast(self.sounds.count())));
+pub fn wander(game: *const Game, comptime most: u8) i8 {
+    const v = engine.Rng.hash(game.tick, wander_salt +% @as(u32, @intCast(game.sounds.count())));
     return @intCast(@as(i16, @intCast(v % (2 * most + 1))) - most);
 }
 
-pub fn charge_growl(self: *Game) void {
-    const p = &self.player;
-    const growl = game_sound.sound_kit(self).growl orelse return;
+pub fn charge_growl(game: *Game) void {
+    const p = &game.player;
+    const growl = game_sound.sound_kit(game).growl orelse return;
     if (p.mode != .attack or p.move != .charge) return;
     const held = p.mode_ticks - combat.spec(p.fighter(), p.charge_from).windup;
     if (held % growl_every != 0) return;
     game_sound.put(
-        self,
+        game,
         growl,
         growl_gain,
         0,
@@ -79,69 +79,69 @@ pub fn charge_growl(self: *Game) void {
 }
 
 // a blade's held charge comes full: a small ring (the view glints its tip)
-pub fn charge_ready(self: *Game) void {
-    if (self.player.charge_full_for() == 0) self.sounds.insert(.blade_ready);
+pub fn charge_ready(game: *Game) void {
+    if (game.player.charge_full_for() == 0) game.sounds.insert(.blade_ready);
 }
 
-pub fn breathe(self: *Game, ran: u16) void {
-    const k = game_sound.sound_kit(self);
-    if (self.player.mode != .idle) {
-        self.vitals.winded = 0;
+pub fn breathe(game: *Game, ran: u16) void {
+    const k = game_sound.sound_kit(game);
+    if (game.player.mode != .idle) {
+        game.vitals.winded = 0;
         return;
     }
-    if (k.pants and ran >= winded_after) self.vitals.winded = winded_ticks;
-    if (self.vitals.winded > 0) {
-        self.vitals.winded -= 1;
-        if (self.vitals.winded % pant_every == 0) game_sound.cue(self, .tired, k.tired, 0);
+    if (k.pants and ran >= winded_after) game.vitals.winded = winded_ticks;
+    if (game.vitals.winded > 0) {
+        game.vitals.winded -= 1;
+        if (game.vitals.winded % pant_every == 0) game_sound.cue(game, .tired, k.tired, 0);
         return;
     }
-    const t = self.player.mode_ticks;
-    const per = self.player.shape().idle_ticks;
+    const t = game.player.mode_ticks;
+    const per = game.player.shape().idle_ticks;
     if (t == 0 or t % per != 0) return;
     const out = t / per % 2 == 1;
-    if (!out and engine.Rng.hash(self.tick, growl_salt) % idle_growl_odds == 0) if (k.growl) |g|
-        return game_sound.put(self, g, idle_growl_gain, 0, idle_growl_pitch);
-    if (k.breath[@intFromBool(out)]) |b| game_sound.put(self, b, engine.Mixer.full, 0, 0);
+    if (!out and engine.Rng.hash(game.tick, growl_salt) % idle_growl_odds == 0) if (k.growl) |g|
+        return game_sound.put(game, g, idle_growl_gain, 0, idle_growl_pitch);
+    if (k.breath[@intFromBool(out)]) |b| game_sound.put(game, b, engine.Mixer.full, 0, 0);
 }
 
-pub fn footfalls(self: *Game, frame: u32, strode: bool, was_facing: engine.Strip.Dir) void {
-    const k = game_sound.sound_kit(self);
-    const moving = self.player.mode == .walk or self.player.mode == .run;
-    const now = player_look.frame(&self.player);
-    const contacts = self.player.shape().look.steps;
+pub fn footfalls(game: *Game, frame: u32, strode: bool, was_facing: engine.Strip.Dir) void {
+    const k = game_sound.sound_kit(game);
+    const moving = game.player.mode == .walk or game.player.mode == .run;
+    const now = player_look.frame(&game.player);
+    const contacts = game.player.shape().look.steps;
     // a striding move's frame 0 is its stance, the run's frames follow it (Reach's run)
-    const striding = self.player.mode == .attack and player_look.pose(&self.player).strides;
+    const striding = game.player.mode == .attack and player_look.pose(&game.player).strides;
     const stride = if (striding) now -% 1 else now;
     const footfall = ((moving and strode) or striding) and now != frame and
         (stride == contacts[0] or stride == contacts[1]);
-    const quiet = self.tick -% self.stepped_at >= step_quiet;
-    if (!footfall and quiet and moving and strode and self.player.dir != was_facing) {
-        step_sound(self, self.foot_next, turn_gain);
+    const quiet = game.tick -% game.stepped_at >= step_quiet;
+    if (!footfall and quiet and moving and strode and game.player.dir != was_facing) {
+        step_sound(game, game.foot_next, turn_gain);
         if (k.pivot) |p| game_sound.put(
-            self,
+            game,
             p,
             pivot_gain,
-            body_pan(self, 0),
-            wander(self, step_wander),
+            body_pan(game, 0),
+            wander(game, step_wander),
         );
     }
-    if (!footfall and quiet and strode and !moving and self.player.mode == .idle)
-        step_sound(self, self.foot_next, settle_gain);
-    if (self.player.charge_footfall()) |foot| {
-        step_sound(self, foot, charge_step_gain);
-        const pl = &self.player;
+    if (!footfall and quiet and strode and !moving and game.player.mode == .idle)
+        step_sound(game, game.foot_next, settle_gain);
+    if (game.player.charge_footfall()) |foot| {
+        step_sound(game, foot, charge_step_gain);
+        const pl = &game.player;
         const at = particles.dust_at(pl.feet(), pl.feet_middle(), pl.dir, foot == 1);
         const back = pl.prev_pos - pl.pos;
-        particles.kick_up_ground(self, at, std.math.atan2(back[1], back[0]), 0.4, 1);
+        particles.kick_up_ground(game, at, std.math.atan2(back[1], back[0]), 0.4, 1);
     }
     if (footfall) {
         const second = stride == contacts[1];
-        step_sound(self, @intFromBool(second), engine.Mixer.full);
-        const pl = &self.player;
+        step_sound(game, @intFromBool(second), engine.Mixer.full);
+        const pl = &game.player;
         const foot = particles.dust_at(pl.feet(), pl.feet_middle(), pl.dir, second);
-        const back = self.player.dir.angle() + std.math.pi;
-        const n: usize = if (self.player.mode == .walk) 1 else 2;
-        particles.kick_up_ground(self, foot, back, 0.6, n);
+        const back = game.player.dir.angle() + std.math.pi;
+        const n: usize = if (game.player.mode == .walk) 1 else 2;
+        particles.kick_up_ground(game, foot, back, 0.6, n);
     }
 }
 

@@ -88,9 +88,12 @@ pub fn comet(cv: Canvas, x: f64, y: f64, k: usize, s: f64, tail: f64) void {
         var dy = -h;
         while (dy <= h) : (dy += 1) {
             const e = @abs(dy) / @max(h, 0.6);
-            const g: palette.Color = if (e < 0.3 and d < 6)
-                .snow
-            else if (e < 0.55) .sand else if (e < 0.85) .orange else .red;
+            const g: palette.Color = g: {
+                if (e < 0.3 and d < 6) break :g .snow;
+                if (e < 0.55) break :g .sand;
+                if (e < 0.85) break :g .orange;
+                break :g .red;
+            };
             if (t > 0.6 and !Canvas.keep_at(x - d, y + dy, 1.4 - t)) continue;
             cv.put(x - d, y + dy, g);
         }
@@ -117,13 +120,13 @@ pub fn helix(cv: Canvas, x: f64, y: f64, k: usize, sp: f64) void {
         var dy = -h;
         while (dy <= h) : (dy += 1) {
             const e = @abs(dy) / @max(h, 0.5);
-            cv.put(
-                x - d,
-                y + dy,
-                if (e < 0.4 and d < 8)
-                    .snow
-                else if (e < 0.7) .peach else if (e < 0.9) .pink else .purple,
-            );
+            const color: palette.Color = color: {
+                if (e < 0.4 and d < 8) break :color .snow;
+                if (e < 0.7) break :color .peach;
+                if (e < 0.9) break :color .pink;
+                break :color .purple;
+            };
+            cv.put(x - d, y + dy, color);
         }
     }
     fx.orb(cv, x + 1, y, 4.6, &.{ .purple, .pink, .peach, .snow }, 1.2);

@@ -72,12 +72,12 @@ fn annoying(a: *const Annoy, i: usize) bool {
     return std.mem.indexOfScalar(u8, a.who[0..a.n], @intCast(i)) != null;
 }
 
-// the nearest source reaching `at`, never mob `self` itself
-fn nearest(a: *const Annoy, at: @Vector(2, f32), self: usize) ?usize {
+// the nearest source reaching `at`, never the asking mob itself
+fn nearest(a: *const Annoy, at: @Vector(2, f32), asker: usize) ?usize {
     var best: ?usize = null;
     var best_d: f32 = std.math.inf(f32);
     for (0..a.n) |k| {
-        if (a.who[k] == self) continue;
+        if (a.who[k] == asker) continue;
         const off = a.at[k] - at;
         const d = @reduce(.Add, off * off);
         if (d >= a.reach[k] * a.reach[k] or d >= best_d) continue;
@@ -106,11 +106,11 @@ test "nearest, fuzzed: in reach, not itself, none closer; null only when none qu
             a.put(at, rand.intRangeAtMost(u3, 1, 3), who);
         }
         const from = @Vector(2, f32){ rand.float(f32) * 200, rand.float(f32) * 200 };
-        const self = rand.uintLessThan(usize, mob_types.max);
-        const got = a.nearest(from, self);
+        const asker = rand.uintLessThan(usize, mob_types.max);
+        const got = a.nearest(from, asker);
         for (0..a.n) |k| {
             const d = engine.vecmath.distance(a.at[k], from);
-            const fits = a.who[k] != self and d < a.reach[k];
+            const fits = a.who[k] != asker and d < a.reach[k];
             if (got) |g| {
                 if (k == g) try t.expect(fits);
                 if (fits) try t.expect(

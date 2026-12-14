@@ -42,12 +42,11 @@ pub fn Sight(comptime G: type) type {
                 steps += 1;
                 std.debug.assert(steps <= most);
                 // the border met first: next x / n x against next y / n y, cross multiplied
-                const order: std.math.Order = if (n[0] == 0)
-                    .gt
-                else if (n[1] == 0)
-                    .lt
-                else
-                    std.math.order(next[0] * n[1], next[1] * n[0]);
+                const order: std.math.Order = order: {
+                    if (n[0] == 0) break :order .gt;
+                    if (n[1] == 0) break :order .lt;
+                    break :order std.math.order(next[0] * n[1], next[1] * n[0]);
+                };
                 const at: f32 = if (order == .gt) share(next[1], n[1]) else share(next[0], n[0]);
                 switch (order) {
                     .lt => t[0] += s[0],

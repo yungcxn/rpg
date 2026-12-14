@@ -241,7 +241,11 @@ fn distance_to_open(gpa: std.mem.Allocator, map: Map) ![]u8 {
         const x = at % w;
         const y = at / w;
         const border = x == 0 or y == 0 or x + 1 == w or y + 1 == h;
-        d.* = if (class != .wood) 0 else if (border) 1 else std.math.maxInt(u8);
+        d.* = distance: {
+            if (class != .wood) break :distance 0;
+            if (border) break :distance 1;
+            break :distance std.math.maxInt(u8);
+        };
     }
     dist.chebyshev();
     return dist.px;

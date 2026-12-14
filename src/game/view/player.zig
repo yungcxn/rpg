@@ -49,10 +49,11 @@ fn sword_sprite(
     const swung = p.swing_phase();
     const rounds = player_look.pose(p).rounds;
     const turning = p.mode == .attack and rounds > 0 and (swung == 1 or swung == 2);
-    const phase = if (!turning) swung else if (player_look.shown_dir(p) == .left) @as(
-        u32,
-        2,
-    ) else 1;
+    const phase: u32 = phase: {
+        if (!turning) break :phase swung;
+        if (player_look.shown_dir(p) == .left) break :phase 2;
+        break :phase 1;
+    };
     return blade_at(
         p,
         player_look.blade_block(p),

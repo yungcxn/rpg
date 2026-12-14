@@ -39,8 +39,8 @@ fn pattern_offset(pattern: Pattern, lx: usize, ly: usize) i32 {
             if (row == 0 and sx >= 2 and sx <= 3) break :blk 1;
             break :blk 0;
         },
-        .planks_v => if (lx % 4 == 3) -1 else if (cell_hash(lx / 4, ly / 3, 3) % 9 == 0) -1 else 0,
-        .planks_h => if (ly % 4 == 3) -1 else if (cell_hash(lx / 5, ly / 4, 4) % 9 == 0) -1 else 0,
+        .planks_v => if (lx % 4 == 3 or cell_hash(lx / 4, ly / 3, 3) % 9 == 0) -1 else 0,
+        .planks_h => if (ly % 4 == 3 or cell_hash(lx / 5, ly / 4, 4) % 9 == 0) -1 else 0,
         .bricks => blk: {
             if (ly % 4 == 3) break :blk -1;
             const joint = (lx + ly / 4 % 2 * 3) % 6 == 0;
@@ -58,11 +58,19 @@ fn pattern_offset(pattern: Pattern, lx: usize, ly: usize) i32 {
         },
         .leaves => blk: {
             const v = cell_hash(lx / 2, ly / 2, 6) % 7;
-            break :blk if (v == 0) -1 else if (v == 1) 1 else 0;
+            break :blk switch (v) {
+                0 => -1,
+                1 => 1,
+                else => 0,
+            };
         },
         .noise => blk: {
             const v = cell_hash(lx / 2, ly / 2, 7) % 17;
-            break :blk if (v == 0) -1 else if (v == 1) 1 else 0;
+            break :blk switch (v) {
+                0 => -1,
+                1 => 1,
+                else => 0,
+            };
         },
     };
 }

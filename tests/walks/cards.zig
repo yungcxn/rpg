@@ -155,10 +155,12 @@ const contexts = blk: {
 fn check_minis(c: sim.Binder) Fail!void {
     for (contexts) |ctx| for (0..sim.Binder.slots) |slot| {
         const got = c.mini_of(@intCast(slot), ctx);
-        const want: sim.Binder.Mini = if (c.worn[slot]) |card|
-            (if (c.down.contains(card)) .down else if (sim.Binder.live(card, ctx)) .lit else .dim)
-        else
-            .empty;
+        const want: sim.Binder.Mini = want: {
+            const card = c.worn[slot] orelse break :want .empty;
+            if (c.down.contains(card)) break :want .down;
+            if (sim.Binder.live(card, ctx)) break :want .lit;
+            break :want .dim;
+        };
         if (got != want) return fail("a mini state off the spec", c, .{ .ready = all_cards[0] }, c);
     };
 }

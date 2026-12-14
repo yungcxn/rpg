@@ -222,7 +222,7 @@ fn spikes(
                     grid.put(
                         x,
                         y,
-                        if (from_top == 0) .lime else if (fraction < 0.4) .green else .lime,
+                        if (from_top != 0 and fraction < 0.4) .green else .lime,
                     );
                     if (from_top >= 2 and from_top < 7) {
                         grid.put(x, y, if (from_top == 2) .rust else .wine);
@@ -276,20 +276,22 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     const arena = ctx.arena;
     if (words.len < 3) return error.Usage;
     const kind = words[0];
-    const grid = if (std.mem.eql(u8, kind, "patch") and words.len == 5) try patch(
-        arena,
-        try art.cli.number(usize, words[1]),
-        try art.cli.number(usize, words[2]),
-        try art.cli.number(u64, words[3]),
-        try art.cli.choice(Mix, words[4]),
-    ) else if (std.mem.eql(u8, kind, "spikes") and words.len == 6) try spikes(
-        arena,
-        try art.cli.number(usize, words[1]),
-        try art.cli.number(usize, words[2]),
-        try art.cli.number(u64, words[3]),
-        try art.cli.choice(Spike, words[4]),
-        try art.cli.number(u32, words[5]),
-    ) else blk: {
+    const grid = blk: {
+        if (std.mem.eql(u8, kind, "patch") and words.len == 5) break :blk try patch(
+            arena,
+            try art.cli.number(usize, words[1]),
+            try art.cli.number(usize, words[2]),
+            try art.cli.number(u64, words[3]),
+            try art.cli.choice(Mix, words[4]),
+        );
+        if (std.mem.eql(u8, kind, "spikes") and words.len == 6) break :blk try spikes(
+            arena,
+            try art.cli.number(usize, words[1]),
+            try art.cli.number(usize, words[2]),
+            try art.cli.number(u64, words[3]),
+            try art.cli.choice(Spike, words[4]),
+            try art.cli.number(u32, words[5]),
+        );
         const text = try std.Io.Dir.cwd().readFileAlloc(ctx.io, words[1], arena, .limited(1 << 20));
         const src = try read_grid(arena, text);
         if (std.mem.eql(u8, kind, "bend") and words.len == 4) {

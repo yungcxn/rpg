@@ -34,7 +34,11 @@ pub fn charge(cv: Canvas, t: usize, c: usize, stage: usize, x: f64, y: f64, bx: 
                 cv.put(
                     ex,
                     gy - 2 - climb,
-                    if (climb < 8) .sand else if (climb < 17) .orange else .red,
+                    color: {
+                        if (climb < 8) break :color .sand;
+                        if (climb < 17) break :color .orange;
+                        break :color .red;
+                    },
                 );
             }
             const pulse = fx.float(t % 6) / 6.0;
@@ -74,7 +78,11 @@ pub fn charge(cv: Canvas, t: usize, c: usize, stage: usize, x: f64, y: f64, bx: 
                     const oy = y + @sin(a) * 4.5;
                     if (j == 0) {
                         fx.orb(cv, ox, oy, 1.8, &.{ .pink, .peach, .snow }, 0);
-                    } else cv.put(ox, oy, if (j == 1) .peach else if (j == 2) .pink else .purple);
+                    } else cv.put(ox, oy, switch (j) {
+                        1 => .peach,
+                        2 => .pink,
+                        else => .purple,
+                    });
                 }
             }
             fx.converge(cv, t, 6, 9, 27, x, y, 1, &.{ .pink, .peach }, 5);

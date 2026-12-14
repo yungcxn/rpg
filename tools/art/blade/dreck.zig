@@ -42,11 +42,12 @@ fn knife(comptime level: blade_room.Look) paint.BladeFn {
                     else => if (band) .green else .wine,
                 };
             }
-            if (uu < knife_bolster + 0.8)
-                return if (@abs(v) <= 1.4)
-                    (if (level == 0) .navy else if (c.lit) .rust else .wine)
-                else
-                    .clear;
+            if (uu < knife_bolster + 0.8) {
+                if (@abs(v) > 1.4) return .clear;
+                if (level == 0) return .navy;
+                if (c.lit) return .rust;
+                return .wine;
+            }
             const t = uu - knife_bolster - 0.8;
             const len = point - knife_bolster - 0.8;
             const k = t / len;

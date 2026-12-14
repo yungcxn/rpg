@@ -278,13 +278,12 @@ fn cannon(comptime level: u8) []const synth.Segment {
         crack(240, 0.45),
     } else [_]synth.Segment{crack(240, 0.45)};
     const body = if (level >= 2) shot ++ low_boom else shot;
-    const end = if (level == 5)
-        parts.tremolo(parts.with(tail, .{ .vol_end = 0.2 }), 18, 0.5) ++
-            parts.tremolo(orbit, 13, 0.6)
-    else if (level >= 3)
-        parts.tremolo(tail, 24 - 4 * t, 0.45)
-    else
-        [_]synth.Segment{tail};
+    const end = switch (level) {
+        5 => parts.tremolo(parts.with(tail, .{ .vol_end = 0.2 }), 18, 0.5) ++
+            parts.tremolo(orbit, 13, 0.6),
+        3, 4 => parts.tremolo(tail, 24 - 4 * t, 0.45),
+        else => [_]synth.Segment{tail},
+    };
     return &parts.at_gain(start ++ body ++ end, cannon_gain[level - 1]);
 }
 pub const cyborg_cannon_1 = cannon(1);

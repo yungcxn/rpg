@@ -176,7 +176,11 @@ fn paint_stroke(tmp: Grid, stroke: Stroke, hand: [2]f32, ax: [2][2]f32, pose: Po
         if (stroke.tongues) |tongue| if (along > 1.5 and along < len - 1 and
             tongue_at(along, pose.frame))
         {
-            const trail: i32 = if (dir[0] > 0.3) -1 else if (dir[0] < -0.3) 1 else 0;
+            const trail: i32 = trail: {
+                if (dir[0] > 0.3) break :trail -1;
+                if (dir[0] < -0.3) break :trail 1;
+                break :trail 0;
+            };
             if (tmp.get(cx, cy - 2) == 0) tmp.put(cx, cy - 2, tongue[0]);
             const lit = tmp.get(cx, cy - 2) == @backingInt(tongue[0]);
             if (tmp.get(cx + trail, cy - 3) == 0 and lit) {

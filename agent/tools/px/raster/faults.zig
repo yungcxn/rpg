@@ -216,7 +216,11 @@ pub fn botany(
     defer wood_tris.deinit(gpa);
     for (tris) |tri| {
         const material = materials.table[tri.mat];
-        class_of[tri.part] = if (material.wood) .wood else if (material.clumps) .leaf else .other;
+        class_of[tri.part] = class: {
+            if (material.wood) break :class .wood;
+            if (material.clumps) break :class .leaf;
+            break :class .other;
+        };
         if (material.wood) try wood_tris.append(gpa, tri);
     }
     if (wood_tris.items.len == 0) return;

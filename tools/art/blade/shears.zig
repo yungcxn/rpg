@@ -109,7 +109,9 @@ fn spring_shear(uu: f32, v: f32, c: paint.Shade) palette.Color {
 fn smear_snip(t: f32, d: f32, _: f32, _: i32, _: i32) palette.Color {
     const thick = 0.8 + 2.6 * t;
     if (d < -0.3 or d > thick or t < 0.2) return .clear;
-    return if (d < 0.8) .snow else if (d < 2) .sky else .blue;
+    if (d < 0.8) return .snow;
+    if (d < 2) return .sky;
+    return .blue;
 }
 
 // 2: the sliver, fleece shed off its tail

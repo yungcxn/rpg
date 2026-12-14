@@ -309,7 +309,11 @@ fn spark(cv: Canvas, li: usize, k: usize, x: f64, y: f64) void {
 
 fn cut_mark(cv: Canvas, k: usize, x: f64, y: f64) void {
     if (k > 8) return;
-    const g: []const palette.Color = if (k < 3) &.{.snow} else if (k < 6) &.{.lime} else &.{.navy};
+    const g: []const palette.Color = switch (k) {
+        0...2 => &.{.snow},
+        3...5 => &.{.lime},
+        else => &.{.navy},
+    };
     cv.line(x - 5, y - 4, x + 5, y + 3, g);
 }
 

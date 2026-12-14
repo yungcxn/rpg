@@ -8,22 +8,22 @@ const game_sound = @import("../audio/sound.zig");
 pub const collapse_hold = 2;
 const collapse_dust = 10;
 
-pub fn hedge_wall(self: *const Game, w: combat.Weapon) bool {
-    return w == .hedgecutter and self.skilltree.has_class_art(.hedgecutter);
+pub fn hedge_wall(game: *const Game, w: combat.Weapon) bool {
+    return w == .hedgecutter and game.skilltree.has_class_art(.hedgecutter);
 }
 
 // Long collapse, the Bridgebreaker's level 3 perk (kb/design/weapons.txt class perks)
-pub fn long_collapse(self: *const Game, w: combat.Weapon) bool {
-    return w == .bridgebreaker and self.skilltree.has_class_art(.bridgebreaker);
+pub fn long_collapse(game: *const Game, w: combat.Weapon) bool {
+    return w == .bridgebreaker and game.skilltree.has_class_art(.bridgebreaker);
 }
 
 // the broken guard stays open twice as long; the mob sags in a groan and its dust
-pub fn collapse(self: *Game, i: usize) void {
-    self.mobs.timer[i] *|= collapse_hold;
-    const m = self.mobs.middle(i);
-    const foot = self.mobs.foot_y(i);
-    self.parts.burst(.dust, .{ m[0], foot + 1 }, 1, collapse_dust, 1.2, 0.3);
-    game_sound.play_at(self, .long_collapse, m[0]);
+pub fn collapse(game: *Game, i: usize) void {
+    game.mobs.timer[i] *|= collapse_hold;
+    const m = game.mobs.middle(i);
+    const foot = game.mobs.foot_y(i);
+    game.parts.burst(.dust, .{ m[0], foot + 1 }, 1, collapse_dust, 1.2, 0.3);
+    game_sound.play_at(game, .long_collapse, m[0]);
 }
 
 const std = @import("std");

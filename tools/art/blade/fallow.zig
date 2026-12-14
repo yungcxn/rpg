@@ -48,8 +48,11 @@ fn scythe(comptime level: blade_room.Look) paint.BladeFn {
             if (level == 1 and uu > r_.haft - 3 and uu <= r_.haft - 0.8 and v > 0.7 and v < 1.6)
                 return if (uu > r_.haft - 1.6) .green else .lime;
             const peg = r_.haft * peg_at;
-            if (uu > peg - 0.5 and uu < peg + 0.6 and v < -0.7 and v > -2.6)
-                return if (v < -2) .sand else if (c.lit) .rust else .wine;
+            if (uu > peg - 0.5 and uu < peg + 0.6 and v < -0.7 and v > -2.6) {
+                if (v < -2) return .sand;
+                if (c.lit) return .rust;
+                return .wine;
+            }
             if (uu < 0) return knob(uu, v);
             if (level == 2) if (leaf(uu, v)) |color| return color;
             if (uu > r_.haft - 0.8) return .clear;

@@ -8,18 +8,18 @@ const glints = 8;
 const glint_speed = 0.6;
 const glint_z = 6;
 
-pub fn touch(self: *Game) void {
-    const feet = self.player.feet_middle();
+pub fn touch(game: *Game) void {
+    const feet = game.player.feet_middle();
     for (overworld.baked.heart_piece_pos, 0..) |p, i| {
-        if (self.progress.pieces_taken.isSet(i) or !interact.in_tile(feet, p)) continue;
-        self.progress.pieces_taken.set(i);
-        self.add_heart_piece();
-        self.sounds.insert(.heart_piece);
+        if (game.progress.pieces_taken.isSet(i) or !interact.in_tile(feet, p)) continue;
+        game.progress.pieces_taken.set(i);
+        game.add_heart_piece();
+        game.sounds.insert(.heart_piece);
         const mid = @Vector(2, f32){
             p[0] + engine.layout.tile_px / 2,
             p[1] + engine.layout.tile_px / 2,
         };
-        self.parts.burst(.glint, mid, glint_z, glints, glint_speed, 1.2);
+        game.parts.burst(.glint, mid, glint_z, glints, glint_speed, 1.2);
     }
 }
 

@@ -74,7 +74,11 @@ pub fn init(s: *Session, host: *engine.Host, opts: *const Options) Error!void {
         .blocks = terrain.terrain_blocks(&sim.overworld.baked, &block_buf),
         .assets = engine.capture.assets(&fresh_atlases),
         .headless = opts.headless,
-        .write = if (opts.bless) .bless else if (opts.capture) .capture else .check,
+        .write = write: {
+            if (opts.bless) break :write .bless;
+            if (opts.capture) break :write .capture;
+            break :write .check;
+        },
         .last = host.platform.seconds(),
     };
     if (build_options.dev) sim.give.give(&s.game, opts.give) catch |err| {

@@ -344,7 +344,12 @@ fn pigeonhole_view(cv: *Canvas, r: *const Mobs, i: usize, more: *Extra) void {
     const d = r.row(i).decoy.?;
     const open = r.state[i] == .windup;
     cv.circle(decoy.mouth(r, i, d), d.mouth_px, if (open) open_mouth else shut_mouth);
-    more.add("V {s}", .{if (open) "open" else if (r.state[i] == .file) "filing" else "shut"});
+    const mouth: []const u8 = mouth: {
+        if (open) break :mouth "open";
+        if (r.state[i] == .file) break :mouth "filing";
+        break :mouth "shut";
+    };
+    more.add("V {s}", .{mouth});
 }
 
 fn blast_area(cv: *Canvas, r: *const Mobs, i: usize, b: mob_kinds.Blast) void {
@@ -436,12 +441,12 @@ fn corner(cv: *Canvas, game: *const Game, layer: Layer, clock: Clock) void {
     const gust = engine.wind.blow(game.tick, heard[0], heard[1], game.weather().gusts());
     var rate_buf: [24]u8 = undefined;
     const ms = clock.frame_ms orelse 0;
-    const rate: []const u8 = if (clock.frame_ms == null)
-        "paused"
-    else if (ms == 0)
-        "fps -"
-    else
-        std.fmt.bufPrint(&rate_buf, "fps {d:.0} {d:.1} ms", .{ 1000 / ms, ms }) catch "";
+    const rate: []const u8 = rate: {
+        if (clock.frame_ms == null) break :rate "paused";
+        if (ms == 0) break :rate "fps -";
+        const fps = 1000 / ms;
+        break :rate std.fmt.bufPrint(&rate_buf, "fps {d:.0} {d:.1} ms", .{ fps, ms }) catch "";
+    };
     var a: [48]u8 = undefined;
     var b: [48]u8 = undefined;
     const tag = @tagName(layer);

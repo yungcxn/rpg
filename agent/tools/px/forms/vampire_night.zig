@@ -84,7 +84,11 @@ fn dark_cloud(c: Canvas, cx: f64, cy: f64, w: f64, h: f64, keep: f64, i: usize, 
             var e = ex * ex + ey * ey;
             e += 0.18 * @sin(xf * 0.9 + fx.float(i)) * @cos(yf * 1.3 + fx.float(i) * 2);
             if (e > 1) continue;
-            const color = if (e < 0.3) g[0] else if (e < 0.7) g[1] else g[2];
+            const color = color: {
+                if (e < 0.3) break :color g[0];
+                if (e < 0.7) break :color g[1];
+                break :color g[2];
+            };
             if (e > 0.6 and !Canvas.keep_at(xf, yf, 0.8 - 0.3 * e)) continue;
             if (keep < 1.0 and !Canvas.keep_at(xf + 1, yf + 2, keep)) continue;
             c.put(xf, yf, color);

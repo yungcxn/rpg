@@ -11,59 +11,59 @@ const engine = @import("engine");
 // a knock this hard flashes the hurt body
 const flash_knock = 2.0;
 
-pub fn strip(self: *const Player) engine.Strip {
-    if (self.mode == .morph) {
-        const cells = self.drawn_form().cells(self.scariness);
+pub fn strip(player: *const Player) engine.Strip {
+    if (player.mode == .morph) {
+        const cells = player.drawn_form().cells(player.scariness);
         return cells.morph orelse cells.look.idle.get(.down);
     }
-    const look = self.shape().cells(self.scariness).look;
-    if (self.grip != null) return look.hurt_flash.get(self.dir);
-    if (self.flinching()) {
-        const flash = @abs(self.knock[0]) + @abs(self.knock[1]) > flash_knock;
-        return (if (flash) look.hurt_flash else look.hurt).get(self.dir);
+    const look = player.shape().cells(player.scariness).look;
+    if (player.grip != null) return look.hurt_flash.get(player.dir);
+    if (player.flinching()) {
+        const flash = @abs(player.knock[0]) + @abs(player.knock[1]) > flash_knock;
+        return (if (flash) look.hurt_flash else look.hurt).get(player.dir);
     }
-    return switch (self.mode) {
-        .idle => look.idle.get(self.dir),
-        .walk => look.move.get(self.dir),
-        .run => look.run.get(self.dir),
-        .roll => look.roll.get(self.dir),
-        .attack => attack_body(self).get(shown_dir(self)),
+    return switch (player.mode) {
+        .idle => look.idle.get(player.dir),
+        .walk => look.move.get(player.dir),
+        .run => look.run.get(player.dir),
+        .roll => look.roll.get(player.dir),
+        .attack => attack_body(player).get(shown_dir(player)),
         .morph => unreachable,
     };
 }
 
 /// the facing drawn: the body's own, or the quarter a round move has turned to (from the facing
 /// clockwise back to it, as the rake strikes)
-pub fn shown_dir(self: *const Player) engine.Strip.Dir {
-    const rounds = pose(self).rounds;
-    if (self.mode != .attack or rounds == 0) return self.dir;
-    const s = self.spec();
-    if (!s.out(self.mode_ticks)) return self.dir;
+pub fn shown_dir(player: *const Player) engine.Strip.Dir {
+    const rounds = pose(player).rounds;
+    if (player.mode != .attack or rounds == 0) return player.dir;
+    const s = player.spec();
+    if (!s.out(player.mode_ticks)) return player.dir;
     const clockwise = [_]engine.Strip.Dir{ .right, .down, .left, .up };
-    const from = std.mem.indexOfScalar(engine.Strip.Dir, &clockwise, self.dir).?;
-    const passed = self.mode_ticks - s.windup;
+    const from = std.mem.indexOfScalar(engine.Strip.Dir, &clockwise, player.dir).?;
+    const passed = player.mode_ticks - s.windup;
     return clockwise[(from + (passed * 4 * rounds + s.active / 2) / s.active) % 4];
 }
 
-pub fn attack_body(self: *const Player) engine.Strip.Strips {
-    const own = self.shape().cells(self.scariness).bodies.get(self.spec().motion);
-    return own orelse pose(self).body;
+pub fn attack_body(player: *const Player) engine.Strip.Strips {
+    const own = player.shape().cells(player.scariness).bodies.get(player.spec().motion);
+    return own orelse pose(player).body;
 }
 
-pub fn pose(self: *const Player) *const Pose {
-    return Pose.poses.getPtrConst(self.spec().motion);
+pub fn pose(player: *const Player) *const Pose {
+    return Pose.poses.getPtrConst(player.spec().motion);
 }
 
-pub fn blade_block(self: *const Player) art_player.sword.Source {
-    if (self.spec().motion == .pounce) return art_player.sword.pounce;
-    const class = blade_class(self);
-    const whirling = self.mode == .attack and self.spec().whirling(self.mode_ticks);
+pub fn blade_block(player: *const Player) art_player.sword.Source {
+    if (player.spec().motion == .pounce) return art_player.sword.pounce;
+    const class = blade_class(player);
+    const whirling = player.mode == .attack and player.spec().whirling(player.mode_ticks);
     if (whirling) if (art_player.sword.whirl(class)) |w| return w;
-    return art_player.sword.block(class, pose(self).arc);
+    return art_player.sword.block(class, pose(player).arc);
 }
 
-pub fn blade_class(self: *const Player) u8 {
-    return blade_rows.get(self.fighter());
+pub fn blade_class(player: *const Player) u8 {
+    return blade_rows.get(player.fighter());
 }
 
 // each class's blade art row: its own by name, a scroll the hedgecutter's, the rest the claws'
@@ -79,64 +79,64 @@ const blade_rows = blk: {
 };
 
 /// Shears' second blade, in the off hand (none for every other fighter)
-pub fn off_blade(self: *const Player) ?art_player.sword.Source {
-    if (self.fighter() != .shears) return null;
-    return art_player.sword.off_hand(pose(self).arc);
+pub fn off_blade(player: *const Player) ?art_player.sword.Source {
+    if (player.fighter() != .shears) return null;
+    return art_player.sword.off_hand(pose(player).arc);
 }
 
 /// the fighter draws its own blade art (its level looks and hits), not a borrowed one
-pub fn own_blade(self: *const Player) bool {
-    return combat.classes.get(self.fighter()).kind == .blade;
+pub fn own_blade(player: *const Player) bool {
+    return combat.classes.get(player.fighter()).kind == .blade;
 }
 
 // the move's own crescent, when its class has one drawn
-pub fn smeared(self: *const Player) ?art_player.sword.Source {
-    if (self.spec().motion == .pounce) return null;
-    return art_player.sword.smeared(blade_class(self), self.spec().smear);
+pub fn smeared(player: *const Player) ?art_player.sword.Source {
+    if (player.spec().motion == .pounce) return null;
+    return art_player.sword.smeared(blade_class(player), player.spec().smear);
 }
 
-pub fn frame(self: *const Player) u32 {
-    const per: u32 = switch (self.mode) {
-        .idle => self.shape().idle_ticks,
+pub fn frame(player: *const Player) u32 {
+    const per: u32 = switch (player.mode) {
+        .idle => player.shape().idle_ticks,
         .walk => Player.walk_frame_ticks,
         .run => Player.run_frame_ticks,
-        .roll => return self.mode_ticks * strip(self).frames / self.rolling.ticks,
+        .roll => return player.mode_ticks * strip(player).frames / player.rolling.ticks,
         .attack => {
-            const at = pose(self);
-            if (!at.strides) return at.frames[combat.phase(self.spec(), self.mode_ticks)];
-            if (self.niche.running == 0) return 0;
-            return 1 + self.niche.running / Player.run_frame_ticks % (strip(self).frames - 1);
+            const at = pose(player);
+            if (!at.strides) return at.frames[combat.phase(player.spec(), player.mode_ticks)];
+            if (player.niche.running == 0) return 0;
+            return 1 + player.niche.running / Player.run_frame_ticks % (strip(player).frames - 1);
         },
         .morph => {
-            if (self.change_beats()) |beats| {
-                return beats[engine.Strip.beat_at(beats, self.mode_ticks -| 1)].frame;
+            if (player.change_beats()) |beats| {
+                return beats[engine.Strip.beat_at(beats, player.mode_ticks -| 1)].frame;
             }
-            const n = strip(self).frames;
-            const f = self.mode_ticks * n / self.morph_len();
-            return if (self.morph_to == .human) n - 1 - f else f;
+            const n = strip(player).frames;
+            const f = player.mode_ticks * n / player.morph_len();
+            return if (player.morph_to == .human) n - 1 - f else f;
         },
     };
-    return (self.mode_ticks / per) % strip(self).frames;
+    return (player.mode_ticks / per) % strip(player).frames;
 }
 
-pub fn sprite(self: *const Player) engine.layout.Sprite {
-    return sprite_at(self, 1);
+pub fn sprite(player: *const Player) engine.layout.Sprite {
+    return sprite_at(player, 1);
 }
 
-pub fn sprite_at(self: *const Player, alpha: f32) engine.layout.Sprite {
-    const x = self.prev_pos[0] + (self.pos[0] - self.prev_pos[0]) * alpha;
-    const y = self.prev_pos[1] + (self.pos[1] - self.prev_pos[1]) * alpha;
+pub fn sprite_at(player: *const Player, alpha: f32) engine.layout.Sprite {
+    const x = player.prev_pos[0] + (player.pos[0] - player.prev_pos[0]) * alpha;
+    const y = player.prev_pos[1] + (player.pos[1] - player.prev_pos[1]) * alpha;
 
-    const cell = strip(self).cell(frame(self));
-    return engine.cell.sprite(x - overhang(self), y, cell, self.drawn_form().tiles_wide, 2);
+    const cell = strip(player).cell(frame(player));
+    return engine.cell.sprite(x - overhang(player), y, cell, player.drawn_form().tiles_wide, 2);
 }
 
-pub fn overhang(self: *const Player) f32 {
-    return @as(f32, @floatFromInt(self.drawn_form().tiles_wide - 1)) * engine.layout.tile_px / 2;
+pub fn overhang(player: *const Player) f32 {
+    return @as(f32, @floatFromInt(player.drawn_form().tiles_wide - 1)) * engine.layout.tile_px / 2;
 }
 
-pub fn drawn(self: *const Player, at: engine.layout.Sprite) engine.layout.Sprite {
-    const s = strip(self);
+pub fn drawn(player: *const Player, at: engine.layout.Sprite) engine.layout.Sprite {
+    const s = strip(player);
     const size: engine.layout.Size = @bitCast(at.size);
     const dx = @as(f32, @floatFromInt(@as(i32, s.w) - size.w)) * engine.layout.tile_px / 2;
     const dy = @as(f32, @floatFromInt(@as(i32, s.h) - size.h)) * engine.layout.tile_px;

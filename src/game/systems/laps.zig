@@ -76,9 +76,11 @@ pub fn rows(tick: []u8, frame: []u8, other: []u8) [3][]const u8 {
     o.writeAll("other") catch {};
     inline for (std.enums.values(Part), names) |part, name| {
         const r = laps.row(part);
-        const w = if (@backingInt(part) < @backingInt(Part.scene))
-            &a
-        else if (@backingInt(part) < @backingInt(Part.audio)) &b else &o;
+        const w = w: {
+            if (@backingInt(part) < @backingInt(Part.scene)) break :w &a;
+            if (@backingInt(part) < @backingInt(Part.audio)) break :w &b;
+            break :w &o;
+        };
         w.print(" {s} {d:.1}:{d:.1}", .{ name, r.avg, r.max }) catch {};
     }
     o.print(" gpu {d:.1}", .{gpu_ms}) catch {};

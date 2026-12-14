@@ -54,16 +54,13 @@ const spell_length_span = 4;
 fn spell_of(day: u32) Spell {
     const hash = engine.Rng.mix(day, day_salt);
     const roll = hash % 100;
-    const kind: Kind = if (roll < rain_percent)
-        .rain
-    else if (roll < rain_percent + storm_percent)
-        .storm
-    else if (roll < rain_percent + storm_percent + fog_percent)
-        .fog
-    else if (roll < rain_percent + storm_percent + fog_percent + windy_percent)
-        .windy
-    else
-        .clear;
+    const kind: Kind = kind: {
+        if (roll < rain_percent) break :kind .rain;
+        if (roll < rain_percent + storm_percent) break :kind .storm;
+        if (roll < rain_percent + storm_percent + fog_percent) break :kind .fog;
+        if (roll < rain_percent + storm_percent + fog_percent + windy_percent) break :kind .windy;
+        break :kind .clear;
+    };
     const start_roll: f32 = @floatFromInt(hash >> start_shift & byte_max);
     const length_roll: f32 = @floatFromInt(hash >> length_shift & byte_max);
 

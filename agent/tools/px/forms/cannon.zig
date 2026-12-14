@@ -123,10 +123,11 @@ pub fn standing(env: Env, lv: usize) ![]Canvas {
         } else if (t >= rel) {
             const a = t - rel;
             body_frame = if (a < after.len) after[a] else 0;
-            const back = if (a < 3) fx.float(a + 1) / 3 else if (a < 14) 1 else @max(
-                0.0,
-                1 - fx.float(a - 13) / 8,
-            );
+            const back = switch (a) {
+                0...2 => fx.float(a + 1) / 3,
+                3...13 => 1,
+                else => @max(0.0, 1 - fx.float(a - 13) / 8),
+            };
             bx = cx - @round(kick[li] * back);
             if (lv >= 4 and a < 2) tint = .{
                 .ramp = ramps[li],

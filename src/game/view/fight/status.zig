@@ -97,7 +97,11 @@ fn hp_bar(sorted: *Sorted, game: *const Game, i: usize, key: f32) void {
     ) - view_mobs.bar_dy + 1 - particles.origin[1];
     for (0..view_mobs.bar_w) |x| {
         const at: f32 = @floatFromInt(x);
-        const color: palette.Color = if (at + 1 <= fill) .red else if (at < fill) .wine else .ink;
+        const color: palette.Color = color: {
+            if (at + 1 <= fill) break :color .red;
+            if (at < fill) break :color .wine;
+            break :color .ink;
+        };
         const cell = particles.shape_cell(.dot, color, color != .ink);
         const dot = engine.cell.flat(engine.cell.sprite(left + at, top, cell, 1, 1));
         sorted.add_keyed(dot, key + Sorted.key_bias.poise_bar);

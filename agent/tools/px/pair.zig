@@ -158,7 +158,11 @@ pub fn pair(gpa: std.mem.Allocator, tabs: []const Tab, base: Base) !png.Rgba {
         for (t, 0..) |s, i| {
             const x = @as(u32, @intCast(i)) * (r.pane() + gap);
             const is_base = (base == .left and i == 0) or (base == .right and i == 1);
-            const mark = if (base == .none) plain_bar else if (is_base) base_bar else other_bar;
+            const mark = mark: {
+                if (base == .none) break :mark plain_bar;
+                if (is_base) break :mark base_bar;
+                break :mark other_bar;
+            };
             c.fill(x, y, r.pane(), bar, mark);
             var yy = y + bar + gap;
             if (r.game) |g| {

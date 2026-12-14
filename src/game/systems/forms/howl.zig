@@ -5,19 +5,19 @@ const hits = @import("../fight/hits.zig");
 pub const cost = 5.0 * 60.0;
 const radius = 56.0;
 
-pub fn cast(self: *Game) void {
-    const s = self.player.spec();
-    const mid = self.player.feet_middle();
-    self.ring.start(mid, .howl);
-    self.sounds.insert(.howl);
-    self.hush.start(mid);
-    self.shake = hits.shake_ticks;
-    self.vitals.wolf_time = @max(0, self.vitals.wolf_time - cost);
+pub fn cast(game: *Game) void {
+    const s = game.player.spec();
+    const mid = game.player.feet_middle();
+    game.ring.start(mid, .howl);
+    game.sounds.insert(.howl);
+    game.hush.start(mid);
+    game.shake = hits.shake_ticks;
+    game.vitals.wolf_time = @max(0, game.vitals.wolf_time - cost);
     const r2 = radius * radius;
-    for (0..self.mobs.n) |i| {
-        if (!self.mobs.alive(i)) continue;
-        const off = self.mobs.middle(i) - mid;
+    for (0..game.mobs.n) |i| {
+        if (!game.mobs.alive(i)) continue;
+        const off = game.mobs.middle(i) - mid;
         if (@reduce(.Add, off * off) >= r2) continue;
-        _ = self.mobs.hit(i, mid, 0, s.poise);
+        _ = game.mobs.hit(i, mid, 0, s.poise);
     }
 }

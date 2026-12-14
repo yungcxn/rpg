@@ -15,7 +15,12 @@ fn cap(c: art.Grid, x: i32, y: i32, sx: i32, sy: i32) void {
         var i: i32 = 0;
         while (i < 13 - j) : (i += 1) {
             const edge = i + j >= 12 or i == 0 or j == 0;
-            c.put(x + i * sx, y + j * sy, if (edge) .ink else if (i + j < 3) .peach else .sand);
+            const color: palette.Color = color: {
+                if (edge) break :color .ink;
+                if (i + j < 3) break :color .peach;
+                break :color .sand;
+            };
+            c.put(x + i * sx, y + j * sy, color);
         }
     }
     c.put(x + 3 * sx, y + 3 * sy, .orange);

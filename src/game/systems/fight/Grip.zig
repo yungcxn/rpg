@@ -58,82 +58,82 @@ pub fn height(g: Grip) f32 {
     };
 }
 
-pub fn grab(self: *Game, i: usize) void {
-    const r = &self.mobs;
-    const g: Grip = .{ .by = @intCast(i), .from = self.player.pos, .dir = r.face[i] };
+pub fn grab(game: *Game, i: usize) void {
+    const r = &game.mobs;
+    const g: Grip = .{ .by = @intCast(i), .from = game.player.pos, .dir = r.face[i] };
     r.state[i] = .recover;
     r.timer[i] = Grip.total + r.strike(i).recover;
     r.aim[i] = .{ 0, 0 };
-    self.player.set_mode(.idle);
-    self.player.knock = .{ 0, 0 };
-    self.player.ledge_hop = null;
-    self.player.grip = 0;
-    self.grip = g;
-    game_sound.play_at(self, .pigeon_catch, r.middle(i)[0]);
+    game.player.set_mode(.idle);
+    game.player.knock = .{ 0, 0 };
+    game.player.ledge_hop = null;
+    game.player.grip = 0;
+    game.grip = g;
+    game_sound.play_at(game, .pigeon_catch, r.middle(i)[0]);
 }
 
 // a tick of the grip; the post knocked out of its hold drops the player where it stands
-pub fn step(self: *Game) void {
-    if (self.grip == null) return;
-    const g = &self.grip.?;
-    const r = &self.mobs;
+pub fn step(game: *Game) void {
+    if (game.grip == null) return;
+    const g = &game.grip.?;
+    const r = &game.mobs;
     const holding = r.alive(g.by) and r.state[g.by] == .recover;
     if (g.beat() != .fly and !holding) {
         g.tick = Grip.hoist_ticks + Grip.shake_ticks;
         g.dir = .{ 0, 0 };
-        g.from = self.player.pos;
+        g.from = game.player.pos;
     }
     g.tick += 1;
     const off = @Vector(2, f32){
-        self.player.pos[0] - self.player.feet_middle()[0],
-        self.player.pos[1] - self.player.feet_middle()[1],
+        game.player.pos[0] - game.player.feet_middle()[0],
+        game.player.pos[1] - game.player.feet_middle()[1],
     };
     const d = r.row(g.by).decoy.?;
     const tongs = decoy.mouth(r, g.by, d);
     const at_tongs = tongs + off;
     const t = g.through();
     switch (g.beat()) {
-        .lift => go_to(self, engine.vecmath.lerp(g.from, at_tongs, t)),
+        .lift => go_to(game, engine.vecmath.lerp(g.from, at_tongs, t)),
         .shake => {
             if (g.tick == Grip.hoist_ticks) {
-                self.hurt(Grip.harm, r.middle(g.by));
-                if (self.player.grip == null) {
-                    self.grip = null;
+                game.hurt(Grip.harm, r.middle(g.by));
+                if (game.player.grip == null) {
+                    game.grip = null;
                     return;
                 }
-                self.player.knock = .{ 0, 0 };
-                self.player.set_mode(.idle);
+                game.player.knock = .{ 0, 0 };
+                game.player.set_mode(.idle);
             }
             const jolt: f32 = if (g.tick / 2 % 2 == 0) 1 else -1;
-            go_to(self, .{ at_tongs[0] + jolt, at_tongs[1] });
-            g.from = self.player.pos;
+            go_to(game, .{ at_tongs[0] + jolt, at_tongs[1] });
+            g.from = game.player.pos;
         },
         .fly => {
-            if (g.tick == Grip.hoist_ticks + Grip.shake_ticks) self.sounds.insert(.throw);
-            go_to(self, .{
+            if (g.tick == Grip.hoist_ticks + Grip.shake_ticks) game.sounds.insert(.throw);
+            go_to(game, .{
                 g.from[0] + g.dir[0] * Grip.throw_px * t,
                 g.from[1] + g.dir[1] * Grip.throw_px * t,
             });
         },
     }
-    self.player.grip = g.height();
+    game.player.grip = g.height();
     if (g.tick < Grip.total) return;
-    self.grip = null;
-    self.player.grip = null;
-    self.vitals.hurt_cool = Grip.land_cool;
-    self.sounds.insert(.thud);
-    const feet = self.player.feet_middle();
-    particles.kick_up_ground(self, feet, std.math.atan2(g.dir[1], g.dir[0]), 1.2, 4);
+    game.grip = null;
+    game.player.grip = null;
+    game.vitals.hurt_cool = Grip.land_cool;
+    game.sounds.insert(.thud);
+    const feet = game.player.feet_middle();
+    particles.kick_up_ground(game, feet, std.math.atan2(g.dir[1], g.dir[0]), 1.2, 4);
 }
 
 // the held body moves as feet do, under a tile a tick: walls and solid things stop it, never
 // let it jump past them
-fn go_to(self: *Game, to: @Vector(2, f32)) void {
-    const p = self.player.pos;
+fn go_to(game: *Game, to: @Vector(2, f32)) void {
+    const p = game.player.pos;
     const most = Grip.most_step;
     const d = @Vector(2, f32){
         std.math.clamp(to[0] - p[0], -most, most),
         std.math.clamp(to[1] - p[1], -most, most),
     };
-    self.player.move_by(d, &self.solid);
+    game.player.move_by(d, &game.solid);
 }

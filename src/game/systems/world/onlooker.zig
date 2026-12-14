@@ -16,27 +16,27 @@ fn middle() @Vector(2, f32) {
     return .{ pr[0] + engine.layout.tile_px / 2, pr[1] + engine.layout.tile_px * 3 / 2 };
 }
 
-pub fn near(self: *const Game) bool {
-    const d = self.player.feet_middle() - middle();
+pub fn near(game: *const Game) bool {
+    const d = game.player.feet_middle() - middle();
     return @reduce(.Add, d * d) < Onlooker.near_px * Onlooker.near_px;
 }
 
 // a gasp as she startles, her skirt's swish and a foot as she steps back, a foot once home
-pub fn step(self: *Game) void {
-    const was = self.princess;
-    self.princess.step(.princess, self.player.form, near(self));
-    const now = self.princess;
+pub fn step(game: *Game) void {
+    const was = game.princess;
+    game.princess.step(.princess, game.player.form, near(game));
+    const now = game.princess;
     const spot = middle();
-    const pan = sfx.pan_of(spot[0] - self.player.feet_middle()[0]);
+    const pan = sfx.pan_of(spot[0] - game.player.feet_middle()[0]);
     if (now.flinch == Onlooker.flinch_ticks) {
-        game_sound.put(self, .princess_gasp, engine.Mixer.full, pan, 0);
+        game_sound.put(game, .princess_gasp, engine.Mixer.full, pan, 0);
     }
 
     const steps_back = was.back == 0 and now.back > 0;
     const back_home = was.back > 0 and now.back == 0;
     if (steps_back) {
-        game_sound.put(self, .princess_swish, engine.Mixer.full, pan, 0);
-        game_sound.put(self, .princess_step, engine.Mixer.full, pan, 0);
+        game_sound.put(game, .princess_swish, engine.Mixer.full, pan, 0);
+        game_sound.put(game, .princess_step, engine.Mixer.full, pan, 0);
     }
-    if (back_home) game_sound.put(self, .princess_step, engine.Mixer.full, pan, home_pitch);
+    if (back_home) game_sound.put(game, .princess_step, engine.Mixer.full, pan, home_pitch);
 }

@@ -152,18 +152,14 @@ fn wither(game: *Game, w: *const Wall) void {
 /// the cell a bramble of `w` shows at its age; the middle one is mirrored
 pub fn cell(w: Wall, k: usize) u32 {
     const since_rose = w.age - w.rose[k];
-    const c: u32 = if (since_rose < rise_frame)
-        art_props.things.hedge_rise[0]
-    else if (since_rose < 2 * rise_frame)
-        art_props.things.hedge_rise[1]
-    else if (w.age < dry_from)
-        art_ground.flora.brambles[0]
-    else if (w.age < sag_from)
-        art_props.things.hedge_dry
-    else if (w.age < stubs_from)
-        art_props.things.hedge_sag
-    else
-        art_props.things.hedge_stubs;
+    const c: u32 = c: {
+        if (since_rose < rise_frame) break :c art_props.things.hedge_rise[0];
+        if (since_rose < 2 * rise_frame) break :c art_props.things.hedge_rise[1];
+        if (w.age < dry_from) break :c art_ground.flora.brambles[0];
+        if (w.age < sag_from) break :c art_props.things.hedge_dry;
+        if (w.age < stubs_from) break :c art_props.things.hedge_sag;
+        break :c art_props.things.hedge_stubs;
+    };
     var out: engine.layout.Cell = @bitCast(c);
     out.flip = k == tiles / 2;
     return @bitCast(out);

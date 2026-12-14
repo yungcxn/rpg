@@ -393,8 +393,11 @@ test "relics: each tile away duller, wetter and quieter, every call its own sing
         w.tick = @intCast(i);
         const h = ambience.sounds(w);
         for (h.calls.slice()) |c| {
-            const slot: usize = if (c.call == call_ids.id(&calls.relic_ping)) 0 else if (c.call ==
-                call_ids.id(&calls.relic_creak)) 1 else continue;
+            const slot: usize = slot: {
+                if (c.call == call_ids.id(&calls.relic_ping)) break :slot 0;
+                if (c.call == call_ids.id(&calls.relic_creak)) break :slot 1;
+                continue;
+            };
             if (seeds[slot] == c.seed) same_seed += 1;
             seeds[slot] = c.seed;
         }

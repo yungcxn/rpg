@@ -10,11 +10,11 @@ const engine = @import("engine");
 const grid = @import("../../world/overworld/grid.zig");
 const listener = @import("listener.zig");
 
-pub fn scared(self: *const Game, at: @Vector(2, f32)) bool {
+pub fn scared(game: *const Game, at: @Vector(2, f32)) bool {
     const blast = mob_turn.banger_blast;
-    return self.hush.age < blast.hush_ticks and engine.vecmath.near(
+    return game.hush.age < blast.hush_ticks and engine.vecmath.near(
         at,
-        self.hush.at,
+        game.hush.at,
         blast.hush_px,
     );
 }

@@ -178,12 +178,11 @@ fn bloom(out: []engine.layout.Sprite, a: Menu.Anim, cam: [2]f32) usize {
             const along = head - @as(f32, @floatFromInt(k)) * twig_step;
             if (along < 0) break;
             const p = lead_at(lead, along);
-            const which: parts.Small = if (k < 3)
-                .light_big
-            else if (k < 9)
-                .light_mid
-            else
-                .light_dot;
+            const which: parts.Small = which: {
+                if (k < 3) break :which .light_big;
+                if (k < 9) break :which .light_mid;
+                break :which .light_dot;
+            };
             out[n] = parts.small(which, p[0] - cam[0], p[1] - cam[1]);
             n += 1;
         }
@@ -350,9 +349,11 @@ fn board(out: []engine.layout.Sprite, game: *const Game, view: [2]f32, dy: f32) 
         }
     }
     var note_buf: [64]u8 = undefined;
-    const about = if (menu.note) |why|
-        refusal(text.lang, &note_buf, skilltree, node, why)
-    else if (dark) refusal(text.lang, &note_buf, skilltree, node, .dark) else w.about;
+    const about = about: {
+        if (menu.note) |why| break :about refusal(text.lang, &note_buf, skilltree, node, why);
+        if (dark) break :about refusal(text.lang, &note_buf, skilltree, node, .dark);
+        break :about w.about;
+    };
     n += lettering.text_at(out[n..], about, x0, y2, .{});
     return n;
 }
