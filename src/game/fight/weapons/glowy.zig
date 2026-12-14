@@ -1,4 +1,4 @@
-//! Glowy, the light blade: quick and light; its charged heavy throws it (Game/weapons/Glowy.zig)
+//! Glowy, the light blade: quick and light; its charged heavy throws it (systems/weapons/Glowy.zig)
 
 const branch_moves = @import("../branch_moves.zig");
 

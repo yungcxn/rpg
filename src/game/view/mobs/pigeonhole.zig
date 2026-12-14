@@ -3,7 +3,7 @@
 const std = @import("std");
 const Game = @import("../../Game.zig");
 const timings = @import("../timings.zig");
-const Grip = @import("../../Game/fight/Grip.zig");
+const Grip = @import("../../systems/fight/Grip.zig");
 const art_pigeonhole = @import("../../art/mobs/pigeonhole.zig");
 const engine = @import("engine");
 

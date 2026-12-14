@@ -14,9 +14,12 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   (the user 2026-12-04: "my code in this project should never have comments unless really
   necessary"). Every .zig opens with one //! line; a // why line is fine (2026-12-06).
 - game folders (the user 2026-12-07, q and a): src/game is never a flat tree; an x/ folder
-  beside x.zig holds x's own parts, and the files group into system folders: art (the base:
-  sheet cells, palette, chunk; 2026-12-07, q and a) player fight entities world fx input audio
-  ui (state, rank 1), Game, view (drawing only) and dev. The structure is used for better code
+  beside x.zig holds x's own parts, and the files group into layers of folders: art (the base:
+  sheet cells, palette, chunk; 2026-12-07, q and a), the parts player fight entities world fx
+  input audio ui (each its own state, rank 1), systems/ (rank 2: what works on the whole run at
+  once, beside the Game.zig hub; the user 2026-12-14, q and a: Game/ was ambiguous, systems is
+  the common game word; the parts stay at the top as they never see the run), view (drawing
+  only) and dev. The structure is used for better code
   too (the user: "make use of it"): one way, base to top. Never x/x.zig (a hard rule, the user
   2026-12-11: "its horrible"; layers checks it): x.zig sits beside x/, one level up (Mobs.zig in
   entities/, Player.zig, View.zig, items.zig, cards.zig, Skilltree.zig at the src/game top,
@@ -40,12 +43,13 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   key) and objects.zig (pot rock bush: lifted or cut); one Target type over them comes in the
   code pass. The particle pool is the whole game's fx: src/game/fx/particles.zig (rank 1, q and
   a 2026-12-11) holds its kinds, shapes, cells and blade hit picks over engine/particles.zig
-  (the fixed point pool and its motion, generic over the kinds); recipes Game/world/particles.zig.
-  Game/ (q and a 2026-12-11, cx-st-game): subfolders mirroring the systems, weapons/ scrolls/
-  forms/ fight/ world/ cards/, each test beside the part it drives, test_util at the top; the
-  worn cards in play are Game/cards/Worn.zig (Binder is the binder). input/ (rank 1) holds the
-  controls and the pad; every menu's state is in ui/ (Bag, skilltree_menu, cards_menu, motion); the
-  frame laps are Game/laps.zig; the player's form tests are test_<form>_form.zig.
+  (the fixed point pool and its motion, generic over the kinds); recipes systems/fx/particles.zig.
+  systems/ (q and a 2026-12-11, cx-st-game): subfolders mirroring the parts, weapons/ scrolls/
+  forms/ fight/ world/ cards/ audio/ fx/, each test beside the part it drives, test_util at the
+  top; the tick's sound out in systems/audio/, the particle recipes in systems/fx/; the worn
+  cards in play are systems/cards/Worn.zig (Binder is the binder). input/ (rank 1) holds the
+  controls and the pad; every menu's state is in ui/ (Bag, skilltree_menu, cards_menu, motion);
+  the frame laps are systems/laps.zig; the player's form tests are test_<form>_form.zig.
   art, audio, view, fight (q and a 2026-12-11, cx-st-art, confirmed): art/ a file per actor
   (player.zig, forms/, mobs.zig + mobs/, onlooker, dummy, fx), props, hud + font, menu/, and
   base/ for the blob readers and shared leaves; audio/sounds becomes recipes/ (weapons scrolls
@@ -134,14 +138,14 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   bakes, derive and px (bake output byte identical).
 - Game windows and names (q and a 2026-12-11, cx-game-hub): one window: ?Window (bag, menu,
   tree, cards) plus menu_under, so the tree or binder opened from the pause menu returns to it;
-  Game/fight/Mobs.zig becomes Game/fight/mob_turn.zig (functions over Game, not a type).
+  systems/fight/Mobs.zig becomes systems/fight/mob_turn.zig (functions over Game, not a type).
 - Game fields (q and a 2026-12-11): the state nests as g.vitals (health, stamina, mana, wolf
   time, wetness, hurt and winded timers), g.progress (gone, taken, pieces, used, gifts) and
   g.windows (top, menu_under, bag, tree, cards, quit); the tick's sound out (sounds, beds, room,
   calls) stays flat (rebuilt each tick, not state); the rest sorted into blocks.
 - the complexity job never changes game mechanics (the user 2026-12-11: "dont change game
   mechanics"): a cleanup that would (Moon's late heavy crescent) keeps the behaviour and names
-  why. Weapons (q and a 2026-12-11): Game/weapons.zig, a comptime tuple of the weapon files in
+  why. Weapons (q and a 2026-12-11): systems/weapons.zig, a comptime tuple of the weapon files in
   step order, each with step(game, blade) and optional on_hit / reset (@hasDecl), inline for.
 - statuses (q and a 2026-12-11): the status Kind and Affinity enums live in fight/status.zig
   (rank 1) so each mob kind row holds its resist; Status.zig keeps the stack table and each status's

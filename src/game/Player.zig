@@ -124,7 +124,7 @@ last_px: f32 = 0,
 entry_px: f32 = 0,
 knock: @Vector(2, f32) = .{ 0, 0 },
 ledge_hop: ?Hop = null,
-// held by a mob (Game/fight/carry.zig Grip): the height it holds the body at; no input acts
+// held by a mob (systems/fight/carry.zig Grip): the height it holds the body at; no input acts
 grip: ?f32 = null,
 form: Form.FormId = .human,
 scariness: u3 = 0,

@@ -40,12 +40,12 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   lib.zig (the library's entry points), Session.zig (the running game a frame at a time),
   Options.zig (the command line), sim.zig, the Game.zig hub and the x.zig of a top folder
   (Player, View, items, cards, skilltree) stay at the top (a module imports only below its
-  root's folder); never x/x.zig (layers checks); every system
-  lives in its folder (kb/design/dev.txt game folders): art at the bottom (sheet cells,
-  palette, Dir), then player items cards skilltree fight entities world fx input audio ui (rank
-  1, agent/tools/layers.zig), the Game hub (its folders mirror the systems), then view
-  (drawing) and dev on top.
-  A system never imports Game or view; the overworld map imports only leaf kind files.
+  root's folder); never x/x.zig (layers checks); every file
+  lives in its layer's folder (kb/design/dev.txt game folders): art at the bottom (sheet cells,
+  palette, Dir), then the parts player items cards skilltree fight entities world fx input audio
+  ui (rank 1, agent/tools/layers.zig), systems/ beside the Game.zig hub (what works on the whole
+  run; its folders mirror the parts), then view (drawing) and dev on top.
+  A part never imports Game, systems or view; the overworld map imports only leaf kind files.
 - assets/: the game's sources, one place per asset (kb/design/dev.txt game sources): the pngs are
   the drawn art. sheet.png, normals.png, elevation.png, menu.png; tools/derive.zig adds the art
   made from them or from code (afterimages, beam chunks, plateau elevation, flat normals of
@@ -79,7 +79,7 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   exhaustive walk sim reaches (each names every field of what it walks: keyed or left out with the
   reason, walks.covers). Each test root (src/game, src/engine, tests) fails on a file whose tests
   none compiles (engine/dev/test_reach.zig: analysis is lazy); the game tests share
-  Game/test_util.zig.
+  systems/test_util.zig.
 - proofs/: lean 4 models and theorems, Vectors.lean writes tests/vectors/ (verify.txt).
 - goldens: zig build test -Dbless rewrites tests/golden/*.txt; ctl --launch --headless
   --arg --bless @tests/ctl/golden.txt rewrites the images and captures (--arg --capture:
@@ -89,7 +89,7 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
 zig rules: comptime first; MultiArrayList for hot data; file structs: a file is the type
 (one or a few responsibilities, its state and functions together) wherever it costs no
 performance; a huge x.zig splits into x.zig plus an x/ folder beside it with its inner
-files (rules.txt, the user 2026-12-04), inside its system folder (layout above); analysis is
+files (rules.txt, the user 2026-12-04), inside its folder (layout above); analysis is
 lazy: a test must reference code for it to compile (refAllDecls in tools).
 sources stay what a human edits (png sheets, txt grids, zig recipes; the user 2026-12-05):
 never replace them with a lower form for build speed, never commit or hand sync a derived

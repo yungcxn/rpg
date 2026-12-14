@@ -9,7 +9,7 @@ const usage =
     \\usage: zig run agent/tools/perf.zig -- check|bless|show [--mode fast|debug] [--runs N]
     \\  per mode (fast = ReleaseFast, debug) zig build install, then each tests/perf/*.txt scene
     \\  through ctl --launch --offscreen (its `perf <frames>` line: avg/max ms per part,
-    \\  src/game/Game/laps.zig), the median of --runs runs (3), against tests/perf/baseline.txt
+    \\  src/game/systems/laps.zig), the median of --runs runs (3), against tests/perf/baseline.txt
     \\  (lines `<mode> <scene> part=ms ...`, the averages)
     \\  check: exit 1 on a regression; bless: rewrites the lines of the modes run; show: numbers
     \\

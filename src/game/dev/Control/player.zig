@@ -8,7 +8,7 @@ const Skilltree = @import("../../Skilltree.zig");
 
 const Control = @import("../Control.zig");
 const items = @import("../../items.zig");
-const Status = @import("../../Game/fight/Status.zig");
+const Status = @import("../../systems/fight/Status.zig");
 const Form = @import("../../player/Form.zig");
 const status = @import("../../fight/status.zig");
 

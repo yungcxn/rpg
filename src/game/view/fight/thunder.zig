@@ -8,7 +8,7 @@ const particles = @import("../../fx/particles.zig");
 const Game = @import("../../Game.zig");
 const Sorted = @import("../Sorted.zig");
 const engine = @import("engine");
-const Thunder = @import("../../Game/scrolls/Thunder.zig");
+const Thunder = @import("../../systems/scrolls/Thunder.zig");
 
 // a ring's dots: one every `dot_gap` px of its length, never fewer than `dots_least` (a storm's
 // full ring reaches `dots_most`)

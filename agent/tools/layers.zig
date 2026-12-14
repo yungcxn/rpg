@@ -1,6 +1,7 @@
 //! checks: game imports one way, none unused, no x/x.zig, imports named after files, file case
-// src: game imports run one way (art low, Game, view, dev on top), no unused top level alias of
-// an import or a decl path, no x/x.zig; src, tools, tests and agent/tools: import names, file case
+// src: game imports run one way (art low, systems and Game.zig, view, dev on top), no unused
+// top level alias of an import or a decl path, no x/x.zig; src, tools, tests and agent/tools:
+// import names, file case
 
 const std = @import("std");
 
@@ -22,7 +23,7 @@ const ranks = [_]struct { []const u8, u8 }{
     .{ "input", 1 },
     .{ "audio", 1 },
     .{ "ui", 1 },
-    .{ "Game", 2 },
+    .{ "systems", 2 },
     .{ "Game.zig", 2 },
     .{ "view", 3 },
     .{ "dev", 3 },
@@ -297,7 +298,7 @@ test "ranks: a system may import art and its peers, never Game or view" {
     try t.expectEqual(@as(usize, 2), try check(t.allocator, &w.writer, "player/items.zig", up));
     const dev = "const e = @import(\"../dev/debug.zig\");";
     try t.expectEqual(@as(usize, 1), try check(t.allocator, &w.writer, "input/pad.zig", dev));
-    try t.expectEqual(@as(usize, 0), try check(t.allocator, &w.writer, "Game/laps.zig", ok));
+    try t.expectEqual(@as(usize, 0), try check(t.allocator, &w.writer, "systems/laps.zig", ok));
     const base = "const c = @import(\"../fight/combat.zig\");";
     try t.expectEqual(@as(usize, 1), try check(t.allocator, &w.writer, "art/player.zig", base));
 }
@@ -324,7 +325,7 @@ test "import names: the file name, or ancestor folders before it" {
     try t.expect(named_after("WorldClouds", "src/game/world/Clouds.zig"));
     try t.expect(named_after("control_input", "src/game/dev/Control/input.zig"));
     try t.expect(!named_after("Knock", "src/game/entities/mobs/Roll.zig"));
-    try t.expect(!named_after("util", "src/game/Game/test_util.zig"));
+    try t.expect(!named_after("util", "src/game/systems/test_util.zig"));
     try t.expect(!named_after("cells", "src/game/art/clouds.zig"));
     try t.expect(!named_after("types", "src/engine/frame.zig"));
 }

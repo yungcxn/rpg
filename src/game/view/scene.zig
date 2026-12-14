@@ -31,7 +31,7 @@ const effects = @import("fight/effects.zig");
 const hedge = @import("fight/hedge.zig");
 const boulderhead = @import("fight/boulderhead.zig");
 const things = @import("world/things.zig");
-const princess = @import("world/princess.zig");
+const onlooker = @import("world/onlooker.zig");
 
 const View = @import("../View.zig");
 
@@ -83,7 +83,7 @@ pub fn sprites(
     things.add_pickups(&sorted, game, cam, view);
     things.add_laid(&sorted, game, cam, view);
     things.add_heart_pieces(&sorted, game, cam, view);
-    princess.add_princess(&sorted, game);
+    onlooker.add_princess(&sorted, game);
     sorted.sort();
 
     const room = out.len - max_ui;

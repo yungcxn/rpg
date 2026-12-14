@@ -6,10 +6,10 @@ const Sorted = @import("../Sorted.zig");
 const art_fx = @import("../../art/fx.zig");
 const engine = @import("engine");
 const palette = @import("palette");
-const Shots = @import("../../Game/fight/Shots.zig");
-const Glowy = @import("../../Game/weapons/Glowy.zig");
-const Ring = @import("../../Game/fight/Ring.zig");
-const fire = @import("../../Game/scrolls/fire.zig");
+const Shots = @import("../../systems/fight/Shots.zig");
+const Glowy = @import("../../systems/weapons/Glowy.zig");
+const Ring = @import("../../systems/fight/Ring.zig");
+const fire = @import("../../systems/scrolls/fire.zig");
 const art_player = @import("../../art/player.zig");
 const blade_room = @import("blade_room");
 

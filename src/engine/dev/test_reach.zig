@@ -65,14 +65,14 @@ test "compiled: a file's tests by its dotted path, named, unnamed or decltest" {
         fn f() anyerror!void {}
     }.f;
     const names = [_]std.lang.TestFn{
-        .{ .name = "Game.world.test_particles.test.particles: a run", .func = nop },
+        .{ .name = "systems.fx.test_particles.test.particles: a run", .func = nop },
         .{ .name = "audio.Mixer.test_0", .func = nop },
         .{ .name = "args.decltest.parse", .func = nop },
     };
-    try t.expect(compiled(&names, "Game/world/test_particles"));
+    try t.expect(compiled(&names, "systems/fx/test_particles"));
     try t.expect(compiled(&names, "audio/Mixer"));
     try t.expect(compiled(&names, "args"));
-    try t.expect(!compiled(&names, "Game/world"));
+    try t.expect(!compiled(&names, "systems/fx"));
     try t.expect(!compiled(&names, "audio/Mix"));
     try t.expect(declares_test("const x = 1;\ntest \"a\" {\n}\n"));
     try t.expect(declares_test("test {\n    _ = x;\n}\n"));

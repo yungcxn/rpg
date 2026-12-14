@@ -488,7 +488,7 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
         steps += own.steps;
     }
     try std.testing.expect(states > 100_000 and steps > 100_000_000);
-    // the cyborg with no arm owned (none drawn yet in the game: Game/forms/cyborg.zig)
+    // the cyborg with no arm owned (none drawn yet in the game: systems/forms/cyborg.zig)
     var bare = start;
     bare.form = .cyborg;
     bare.arms.levels = .initFill(0);

@@ -759,3 +759,5 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 2026-12-14 fallow-whirl page (1 the whirl's ring per facing, 2 the rising reaps heard): "sound is
   nice, after is finally nice, but i want a difference between levels that is more obvious
   somehow, spin length?" (q and a: turns and dash grow, 2 3 4 turns over 80 100 120 px)
+2026-12-14 fallow-spin-levels page (the spin 2, 3, 4 turns over 80, 100, 120 px; its sound a
+  level): "review is nice, done".

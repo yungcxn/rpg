@@ -139,8 +139,8 @@ statuses (the user 2026-12-07, q and a; none built yet):
   charge's walking out into the closing ring after the release; a charged strike comes down as
   several bolts on the spot, a little apart in place and time (the user's better idea, over bolts of
   different widths); the read aloud's hair and the pink spot behind the head fixed in a next round.
-- shots (the user 2026-12-08, q and a): one system for every projectile (Game/fight/Shots.zig), the
-  scroll's bolts its first kind; thrown pots stay in Carry and share its target query. A kind
+- shots (the user 2026-12-08, q and a): one system for every projectile (systems/fight/Shots.zig),
+  the scroll's bolts its first kind; thrown pots stay in Carry and share its target query. A kind
   sets its speed as a curve table (one speed a tick, it ends after the last). Pierce: a count
   of bodies, each hit once, same damage; walls stop every shot. Shots carry a side (player or
   machine) from the start; a machine shot hits the player.

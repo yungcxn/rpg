@@ -1,6 +1,6 @@
 //! the human's lift, carry and throw: its body frames and the carried object held at the chest
 const Game = @import("../../Game.zig");
-const carry = @import("../../Game/fight/carry.zig");
+const carry = @import("../../systems/fight/carry.zig");
 const timings = @import("../timings.zig");
 const Sorted = @import("../Sorted.zig");
 const art_player = @import("../../art/player.zig");

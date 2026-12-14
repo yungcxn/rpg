@@ -1,5 +1,5 @@
 //! the statuses a hit can leave and how a mob kind stands against each (the rules and the
-// stacks: Game/fight/Status.zig)
+// stacks: systems/fight/Status.zig)
 
 const std = @import("std");
 

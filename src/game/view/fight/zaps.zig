@@ -8,7 +8,7 @@ const particles = @import("../../fx/particles.zig");
 const Game = @import("../../Game.zig");
 const Sorted = @import("../Sorted.zig");
 const engine = @import("engine");
-const Zaps = @import("../../Game/scrolls/Zaps.zig");
+const Zaps = @import("../../systems/scrolls/Zaps.zig");
 
 pub const most_dots = 300;
 pub const max_sprites = Zaps.max * most_dots;

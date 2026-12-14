@@ -118,7 +118,7 @@ pub const Move = enum(u8) {
     flurry,
     rip,
     // Well Chain's: held light after the chain whirls on; a landed cast reels a small thing
-    // in, or leaps the player to a big one (Game/weapons/Wellchain.zig)
+    // in, or leaps the player to a big one (systems/weapons/Wellchain.zig)
     whirl,
     reel,
     leap,
@@ -134,7 +134,7 @@ pub const Move = enum(u8) {
     back_cut,
     side_cut,
     finisher,
-    // Glowy's: the thrown blade caught plain, or caught into a cut (Game/weapons/Glowy.zig)
+    // Glowy's: the thrown blade caught plain, or caught into a cut (systems/weapons/Glowy.zig)
     caught,
     catch_cut,
     // the cyborg's cannon and punch let go at each charge level (fight/forms/cyborg.zig)
@@ -163,8 +163,8 @@ pub fn is_light(m: Move) bool {
     };
 }
 
-// how hard a landed hit feels (hit stop, shake, flash: Game/fight/hits.zig feels), never by the hp
-// it takes (kb/design/combat.txt playtest round 1); graze: a repeat that must not stall the hand
+// how hard a landed hit feels (hit stop, shake, flash: felt in systems/fight/hits.zig), not by hp
+// taken (kb/design/combat.txt playtest round 1); graze: a repeat that must not stall the hand
 pub const Weight = enum(u2) { graze, light, heavy, big };
 
 pub fn weight(m: Move) Weight {

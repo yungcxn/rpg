@@ -1,6 +1,6 @@
 perf: knowledge, measurements (rtx 3070 ti, nvidia 550.163; gpu_ms = ctl probe timestamps)
 
-how: ctl perf <frames> (Game/laps.zig, engine/dev/perf.zig) per part, the F3 view the same;
+how: ctl perf <frames> (systems/laps.zig, engine/dev/perf.zig) per part, the F3 view the same;
 tests/perf/ scenes, agent/tools/perf.zig the check (gate --perf). wait (offscreen pace, vsync,
 fence) is not cost. No stress run (a heavy one crashed the user's system): plain scenes only;
 they keep the gpu at low clocks, so small gpu_ms gains are unmeasurable without the user's OK.

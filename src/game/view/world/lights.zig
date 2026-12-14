@@ -5,10 +5,10 @@ const scene = @import("../scene.zig");
 const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const View = @import("../../View.zig");
-const forms_lantern = @import("../../Game/forms/lantern.zig");
-const vampire_change = @import("../../Game/forms/vampire_change.zig");
-const leopard = @import("../../Game/forms/leopard.zig");
-const particles = @import("../../Game/world/particles.zig");
+const world_lantern = @import("../../systems/world/lantern.zig");
+const vampire_change = @import("../../systems/forms/vampire_change.zig");
+const leopard = @import("../../systems/forms/leopard.zig");
+const particles = @import("../../systems/fx/particles.zig");
 const zaps = @import("../fight/zaps.zig");
 const lighting = @import("../../world/lighting.zig");
 const catalog = @import("../../items/catalog.zig");
@@ -17,11 +17,11 @@ const tripod = @import("../mobs/tripod.zig");
 const view_mobs = @import("../mobs.zig");
 const player = @import("../player.zig");
 const night = @import("night.zig");
-const Uses = @import("../../Game/world/Uses.zig");
+const Uses = @import("../../systems/world/Uses.zig");
 const art_ground = @import("../../art/ground.zig");
 const engine = @import("engine");
-const Shots = @import("../../Game/fight/Shots.zig");
-const Glowy = @import("../../Game/weapons/Glowy.zig");
+const Shots = @import("../../systems/fight/Shots.zig");
+const Glowy = @import("../../systems/weapons/Glowy.zig");
 const overworld_types = @import("../../world/overworld/types.zig");
 const player_look = @import("../../player/look.zig");
 
@@ -96,8 +96,8 @@ pub fn lights(
             me.x + engine.layout.tile_px / 2,
             engine.cull.bottom(me) - foot_row,
         };
-        const height = if (forms_lantern.held(game, me)) |s|
-            ground[1] - (s.y + forms_lantern.flame_at[1])
+        const height = if (world_lantern.held(game, me)) |s|
+            ground[1] - (s.y + world_lantern.flame_at[1])
         else
             engine.layout.tile_px;
         const color = lighting.by_night(held.color, game.hour());

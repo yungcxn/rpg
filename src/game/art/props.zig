@@ -120,7 +120,7 @@ pub const things = struct {
     pub const vending = engine.cell.glowing(engine.cell.at(1, 51));
     pub const pole = engine.cell.at(2, 51);
     pub const car = engine.cell.at(3, 51);
-    // Boulderhead's drop: the rock spikes it raises (Game/weapons/Boulderhead.zig), 1x2 tiles
+    // Boulderhead's drop: the rock spikes it raises (systems/weapons/Boulderhead.zig), 1x2 tiles
     // each, per level (field stone earth, hooped stone rock, millstone pale), size and rise frame
     pub fn spike(level: u2, size: u2, frame: u2) u32 {
         return engine.cell.at(

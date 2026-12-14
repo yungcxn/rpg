@@ -14,7 +14,7 @@ const engine = @import("engine");
 const boulderhead = @import("../../fight/weapons/boulderhead.zig");
 const roll_over_spikes = 2 * boulderhead.spike_side;
 
-// the drop's rock spikes, each 1x2 tiles standing on its foot (Game/weapons/Boulderhead.zig)
+// the drop's rock spikes, each 1x2 tiles standing on its foot (systems/weapons/Boulderhead.zig)
 pub fn add_spikes(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (game.boulder.spikes.items) |s| {
         if (!s.up()) continue;

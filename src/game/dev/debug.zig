@@ -10,7 +10,7 @@ const Mobs = @import("../entities/Mobs.zig");
 const particles = @import("../fx/particles.zig");
 const scene = @import("../view/scene.zig");
 const text = @import("../ui/text.zig");
-const laps = @import("../Game/laps.zig");
+const laps = @import("../systems/laps.zig");
 const collie_drive = @import("../entities/mobs/collie_drive.zig");
 const mob_specials = @import("../entities/mobs/specials.zig");
 const decoy = @import("../entities/mobs/decoy.zig");
@@ -648,14 +648,14 @@ const grid = @import("../world/overworld/grid.zig");
 const View = @import("../View.zig");
 const Dummy = @import("../entities/Dummy.zig");
 const interactables = @import("../entities/interactables.zig");
-const Hedge = @import("../Game/weapons/Hedge.zig");
-const Status = @import("../Game/fight/Status.zig");
+const Hedge = @import("../systems/weapons/Hedge.zig");
+const Status = @import("../systems/fight/Status.zig");
 const lettering = @import("../view/ui/lettering.zig");
 const mob_types = @import("../entities/mobs/types.zig");
 const status = @import("../fight/status.zig");
 const player_look = @import("../player/look.zig");
-const status_charge = @import("../Game/fight/Status/Charge.zig");
-const test_util = @import("../Game/test_util.zig");
+const status_charge = @import("../systems/fight/Status/Charge.zig");
+const test_util = @import("../systems/test_util.zig");
 
 test "the key turns it on and off, shift cycles the layers only while it is on" {
     const t = std.testing;

@@ -22,50 +22,50 @@ const motion = @import("ui/motion.zig");
 const Skilltree = @import("Skilltree.zig");
 const player_health = @import("player/health.zig");
 const flora = @import("world/flora.zig");
-const laps = @import("Game/laps.zig");
+const laps = @import("systems/laps.zig");
 const Binder = @import("cards/Binder.zig");
 const WorldClouds = @import("world/Clouds.zig");
-const Worn = @import("Game/cards/Worn.zig");
+const Worn = @import("systems/cards/Worn.zig");
 
 const Game = @This();
-const world_interact = @import("Game/world/interact.zig");
-const world_onlooker = @import("Game/world/onlooker.zig");
+const world_interact = @import("systems/world/interact.zig");
+const world_onlooker = @import("systems/world/onlooker.zig");
 const Bag = @import("ui/Bag.zig");
-const player_sounds = @import("Game/world/player_sounds.zig");
-const listener = @import("Game/world/listener.zig");
-const game_sound = @import("Game/sound.zig");
-const menus = @import("Game/menus.zig");
-const weapons = @import("Game/weapons.zig");
-const vampire_change = @import("Game/forms/vampire_change.zig");
-const leopard = @import("Game/forms/leopard.zig");
-const cyborg = @import("Game/forms/cyborg.zig");
-const hits = @import("Game/fight/hits.zig");
-const world_particles = @import("Game/world/particles.zig");
-const particle_sounds = @import("Game/world/particle_sounds.zig");
-const fight_carry = @import("Game/fight/carry.zig");
-const Grip = @import("Game/fight/Grip.zig");
-const heart_pieces = @import("Game/world/heart_pieces.zig");
-const mob_turn = @import("Game/fight/mob_turn.zig");
-const Uses = @import("Game/world/Uses.zig");
-const Status = @import("Game/fight/Status.zig");
-const Shots = @import("Game/fight/Shots.zig");
-const weapons_shears = @import("Game/weapons/shears.zig");
-const Reach = @import("Game/weapons/Reach.zig");
-const Boulderhead = @import("Game/weapons/Boulderhead.zig");
-const Knocks = @import("Game/weapons/Knocks.zig");
-const Wellchain = @import("Game/weapons/Wellchain.zig");
-const world_clouds = @import("Game/world/clouds.zig");
-const Hedge = @import("Game/weapons/Hedge.zig");
-const Glowy = @import("Game/weapons/Glowy.zig");
-const Zaps = @import("Game/scrolls/Zaps.zig");
-const fire = @import("Game/scrolls/fire.zig");
-const Thunder = @import("Game/scrolls/Thunder.zig");
+const player_sounds = @import("systems/audio/player_sounds.zig");
+const listener = @import("systems/audio/listener.zig");
+const game_sound = @import("systems/audio/sound.zig");
+const menus = @import("systems/menus.zig");
+const weapons = @import("systems/weapons.zig");
+const vampire_change = @import("systems/forms/vampire_change.zig");
+const leopard = @import("systems/forms/leopard.zig");
+const cyborg = @import("systems/forms/cyborg.zig");
+const hits = @import("systems/fight/hits.zig");
+const systems_particles = @import("systems/fx/particles.zig");
+const particle_sounds = @import("systems/audio/particle_sounds.zig");
+const fight_carry = @import("systems/fight/carry.zig");
+const Grip = @import("systems/fight/Grip.zig");
+const heart_pieces = @import("systems/world/heart_pieces.zig");
+const mob_turn = @import("systems/fight/mob_turn.zig");
+const Uses = @import("systems/world/Uses.zig");
+const Status = @import("systems/fight/Status.zig");
+const Shots = @import("systems/fight/Shots.zig");
+const weapons_shears = @import("systems/weapons/shears.zig");
+const Reach = @import("systems/weapons/Reach.zig");
+const Boulderhead = @import("systems/weapons/Boulderhead.zig");
+const Knocks = @import("systems/weapons/Knocks.zig");
+const Wellchain = @import("systems/weapons/Wellchain.zig");
+const world_clouds = @import("systems/world/clouds.zig");
+const Hedge = @import("systems/weapons/Hedge.zig");
+const Glowy = @import("systems/weapons/Glowy.zig");
+const Zaps = @import("systems/scrolls/Zaps.zig");
+const fire = @import("systems/scrolls/fire.zig");
+const Thunder = @import("systems/scrolls/Thunder.zig");
 const Talk = @import("ui/dialogue/Talk.zig");
 const ui_hint = @import("ui/hint.zig");
 const dialogue = @import("ui/dialogue.zig");
 const Sounds = @import("engine").Sounds(recipes.Id);
-const Ring = @import("Game/fight/Ring.zig");
-const Hush = @import("Game/fight/Hush.zig");
+const Ring = @import("systems/fight/Ring.zig");
+const Hush = @import("systems/fight/Hush.zig");
 const Dummy = @import("entities/Dummy.zig");
 const Onlooker = @import("entities/Onlooker.zig");
 const art_player = @import("art/player.zig");
@@ -504,10 +504,10 @@ fn step_player(self: *Game, input: Player.Input) Stride {
         game_sound.cue(self, .roll, k.roll, 0);
         self.spend(self.player.rolling.stamina);
         const feet = self.player.feet_middle();
-        world_particles.kick_up_ground(self, feet, world_particles.behind_roll(self), 0.7, 3);
+        systems_particles.kick_up_ground(self, feet, systems_particles.behind_roll(self), 0.7, 3);
     } else if (self.player.mode == .roll and self.player.mode_ticks % roll_kick_ticks == 0) {
         const feet = self.player.feet_middle();
-        world_particles.kick_up_ground(self, feet, world_particles.behind_roll(self), 0.5, 1);
+        systems_particles.kick_up_ground(self, feet, systems_particles.behind_roll(self), 0.5, 1);
     }
     if (self.player.events.morphing and !vampire_change.active(self)) {
         const change: recipes.Id = if (self.player.morph_to == .human) .morph_out else .morph_in;
@@ -517,7 +517,7 @@ fn step_player(self: *Game, input: Player.Input) Stride {
             me.x + engine.layout.tile_px / 2,
             me.y + engine.layout.tile_px,
         };
-        world_particles.burst_off(self, .tuft, mid, engine.cull.bottom(me), 10, 0.8);
+        systems_particles.burst_off(self, .tuft, mid, engine.cull.bottom(me), 10, 0.8);
     }
     if (self.player.mode != .morph) {
         const drain = self.player.shape().drain;
@@ -569,7 +569,7 @@ fn step_weapons(self: *Game) void {
     if (self.blade_was_out and blade == null and pounce and !charging) {
         const f = self.player.feet();
         const paws = @Vector(2, f32){ f[0] + f[2] / 2, f[1] + f[3] + 1 };
-        world_particles.kick_up_ground(self, paws, 0, std.math.pi, 4);
+        systems_particles.kick_up_ground(self, paws, 0, std.math.pi, 4);
         self.parts.burst(.clod, paws, 1, 5, 1.3, 1.3);
         if (k.landing) |c| game_sound.cue(self, .thud, c, 0);
         if (k.lands) player_sounds.step_sound(self, 0, engine.Mixer.full);
@@ -610,10 +610,10 @@ fn step_body(self: *Game, stride: Stride) air.Crowns {
     self.regen_mana();
     player_sounds.breathe(self, stride.ran);
     player_sounds.footfalls(self, stride.frame, stride.strode, stride.was_facing);
-    world_particles.spawn_cable_sparks(self);
-    world_particles.spawn_drips(self);
-    world_particles.spawn_embers(self);
-    world_particles.spawn_status_parts(self);
+    systems_particles.spawn_cable_sparks(self);
+    systems_particles.spawn_drips(self);
+    systems_particles.spawn_embers(self);
+    systems_particles.spawn_status_parts(self);
     const crowns = air.spawn(&self.parts, &overworld.baked, .{
         .tick = self.tick,
         .at = self.player.feet_middle(),
@@ -828,33 +828,33 @@ pub fn teleport(self: *Game, tx: i32, ty: i32) void {
     );
 }
 
-const test_util = @import("Game/test_util.zig");
+const test_util = @import("systems/test_util.zig");
 
-// the Game/ tests no tick code reaches; the rest come with the files the tick uses
+// the systems/ tests no tick code reaches; the rest come with the files the tick uses
 test {
-    _ = @import("Game/world/test_uses.zig");
-    _ = @import("Game/world/test_onlooker.zig");
-    _ = @import("Game/world/test_interact.zig");
-    _ = @import("Game/world/test_ground.zig");
-    _ = @import("Game/world/test_player_sounds.zig");
-    _ = @import("Game/fight/test_carry.zig");
-    _ = @import("Game/test_menus.zig");
-    _ = @import("Game/forms/test_vampire.zig");
-    _ = @import("Game/forms/test_leopard.zig");
-    _ = @import("Game/fight/test_swing.zig");
-    _ = @import("Game/fight/test_juice.zig");
-    _ = @import("Game/fight/test_struck.zig");
-    _ = @import("Game/world/test_health.zig");
-    _ = @import("Game/fight/test_mobs.zig");
-    _ = @import("Game/fight/test_pigeonhole.zig");
-    _ = @import("Game/fight/test_specials.zig");
-    _ = @import("Game/fight/test_fatigue.zig");
-    _ = @import("Game/forms/test_wolf.zig");
-    _ = @import("Game/forms/test_cyborg.zig");
-    _ = @import("Game/world/test_particles.zig");
-    _ = @import("Game/world/test_particle_sounds.zig");
-    _ = @import("Game/world/test_clouds.zig");
-    _ = @import("Game/test_dump.zig");
+    _ = @import("systems/world/test_uses.zig");
+    _ = @import("systems/world/test_onlooker.zig");
+    _ = @import("systems/world/test_interact.zig");
+    _ = @import("systems/world/test_ground.zig");
+    _ = @import("systems/audio/test_player_sounds.zig");
+    _ = @import("systems/fight/test_carry.zig");
+    _ = @import("systems/test_menus.zig");
+    _ = @import("systems/forms/test_vampire.zig");
+    _ = @import("systems/forms/test_leopard.zig");
+    _ = @import("systems/fight/test_swing.zig");
+    _ = @import("systems/fight/test_juice.zig");
+    _ = @import("systems/fight/test_struck.zig");
+    _ = @import("systems/world/test_health.zig");
+    _ = @import("systems/fight/test_mobs.zig");
+    _ = @import("systems/fight/test_pigeonhole.zig");
+    _ = @import("systems/fight/test_specials.zig");
+    _ = @import("systems/fight/test_fatigue.zig");
+    _ = @import("systems/forms/test_wolf.zig");
+    _ = @import("systems/forms/test_cyborg.zig");
+    _ = @import("systems/fx/test_particles.zig");
+    _ = @import("systems/audio/test_particle_sounds.zig");
+    _ = @import("systems/world/test_clouds.zig");
+    _ = @import("systems/test_dump.zig");
 }
 
 test "same inputs, same game: every field of the whole state, particles, sounds and all" {

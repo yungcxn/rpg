@@ -1,6 +1,6 @@
 plan combat: the decided but unbuilt parts of the combat overhaul (kb/design/combat.txt
 movement line, 2026-12-04) with the concept's numbers (proposals). Built: fight/combat.zig
-(classes, branches, cancel_hit), Game/weapons/ (specialties).
+(classes, branches, cancel_hit), systems/weapons/ (specialties).
 
 why (souls, sekiro, hollow knight, hades, death's door, tunic, crosscode, alttp): the same few
 keys mean something new per class (a found weapon is a new rhythm, not a number); the tree is
@@ -39,7 +39,7 @@ Glowy's boomerang throw (decided 2026-12-13, kb/design/weapons.txt; job saber-re
   the heavy). Out 56 px along the facing, launched fast and slowing hard (ease out cubic, about
   16 ticks), a hang of about 5 ticks at its far point with the spin slowing, then it homes to the
   hand speeding up (ease in quad, about 14 ticks); the spin rate follows the flight speed. One
-  Shots kind (Game/fight/Shots.zig), its lamp light on the blade (view/world/lights.zig).
+  Shots kind (systems/fight/Shots.zig), its lamp light on the blade (view/world/lights.zig).
 - stops at the first mob it meets: a heavy hit (hit stop, knock), it sticks a beat, then flies
   back from there. The way back strikes every mob it passes, each once, no stop.
 - while out: walk and roll, bare hands (no attacks); a light press recalls it at once.

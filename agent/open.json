@@ -19,149 +19,106 @@
   ],
   "jobs": [
     {
-      "id": "scythe-redo",
-      "title": "scythe redo (Fallow): creative specialties and moves, finished whole",
+      "id": "vitals-rest",
+      "title": "numbers redo, step 2: stamina and mana from 25, cracked half heart",
       "topic": "combat-fix",
-      "state": "review",
-      "at": "2026-12-14 01:50",
+      "state": "ready",
+      "at": "2026-12-13 19:55",
       "after": [],
       "notes": [
-        "the user 2026-12-13: \"i fear the scythe is not done\"; \"get really creative\"",
-        "kb/design/weapons.txt poison scythe holds the old picks: audit against them"
+        "the scale in kb/design/combat.txt numbers (2026-12-13)"
       ],
-      "begun": "2026-12-13 22:40",
       "subs": [
         {
-          "id": "scythe-audit",
-          "title": "audit: what Fallow has in code, art, sound, tree, kb today vs its picks",
-          "state": "done",
+          "id": "stamina-quarter",
+          "title": "stamina and mana: 25 start, vessels +10 both bars, cap 145, costs x0.25",
+          "state": "ready",
+          "notes": [
+            "whole costs, roll 5 heavy 6 sprint +2; regen and refill keep their time",
+            "bars: one middle per 10 points; heart pieces and vessel pickups checked"
+          ]
+        },
+        {
+          "id": "cracked-half",
+          "title": "a half heart under 10 hp draws cracked: hud art, review page",
+          "state": "ready",
+          "notes": [
+            "a half is full, cracked or empty (the user: \"halfs are cracked when below 10\")"
+          ]
+        },
+        {
+          "id": "shears-second",
+          "title": "Shears' second cut a bit weaker (on the x10 scale)",
+          "state": "ready",
           "notes": []
         },
         {
-          "id": "scythe-concepts",
-          "title": "concept page: three creative directions, moves, specialties",
-          "state": "done",
+          "id": "hp-vectors",
+          "title": "lean vectors: random hp cases cover only half of u16 (high s < 32768)",
+          "state": "ready",
           "notes": [
-            "a Harvest (spin reaps stacks), b Ripe (hook executes), c Reaper's Draw (dash drags)",
-            "clips: agent/scratch/scythe (gen.py, build.py; temp state fields and drag reverted)"
+            "proofs/Vectors.lean, seen in the hp port"
           ]
         },
         {
-          "id": "scythe-whirl",
-          "title": "the charged spin whirls twice round over its dash, not a quarter turn",
-          "state": "done",
+          "id": "sure-foot",
+          "title": "Sure foot perk text (\"no flinch from a half heart hit\") has no code",
+          "state": "ready",
           "notes": [
-            "the user 2026-12-13: \"its like a quarter turn. in that distance we could spin twice\""
-          ]
-        },
-        {
-          "id": "scythe-sap",
-          "title": "hit sprays per level and a sap drop that shows on grass (built, judged)",
-          "state": "done",
-          "notes": [
-            "built in main: sap cell (205,6) ringed in ink; chaff, sap, withered leaves by level",
-            "drips of a poisoned mob use the same cell; page before | after per level"
-          ]
-        },
-        {
-          "id": "scythe-poison",
-          "title": "poison squirts out of Fallow's cuts and drips off poisoned bodies (was sap)",
-          "state": "done",
-          "notes": [
-            "round 6: drawn outlined drops (art_fx.poison_drop) by motion; no chaff, no pink line",
-            "page: A round 5 | B purple outline | C ink outline (in the build); sides, facings",
-            "spurts 3, 4, 6 of 2 drops all around the body, most away; droplets hop where one lands"
-          ]
-        },
-        {
-          "id": "scythe-build",
-          "title": "build the pick: moves, poison, specialty, tests, walks",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "scythe-look",
-          "title": "art and sound of the pick: blade levels, smears, hits; review page",
-          "state": "done",
-          "notes": [
-            "built: fallow/whirl spec (every quarter trails its ring), Spec.whirling picks it",
-            "page: 1 before | after per facing and level 3; 2 the whirl's rising reaps heard",
-            "listen clips drew weapons by swap count (wrong since moon): now weapon <class>"
-          ]
-        },
-        {
-          "id": "scythe-levels",
-          "title": "the spin grows a level: 2, 3, 4 turns over 80, 100, 120 px",
-          "state": "review",
-          "notes": [
-            "the user 2026-12-14: \"a difference between levels that is more obvious, spin length?\"",
-            "built: combat.whirled, Niche.turn_px 20, Player more_turns from the level",
-            "page: 1 levels a b c on one ground; 2 the spin heard a level"
-          ],
-          "page": "2026-12-14-fallow-spin-levels"
-        },
-        {
-          "id": "scythe-tree",
-          "title": "tree nodes and words for the pick; kb",
-          "state": "done",
-          "notes": [
-            "q and a 2026-12-14: Blight (Creeping blight, Blight edge, Blight glass)",
-            "the about lines name the spin's turns a level"
+            "seen in the hp port; check its card or node and build or cut the text"
           ]
         }
       ]
     },
     {
-      "id": "src-structure",
-      "title": "src structure: clear folder and file names, one category a folder",
+      "id": "readability",
+      "title": "readability: enum literals, blank lines, no inline tangles",
       "topic": "code-style",
       "state": "ready",
       "at": "2026-12-14 00:30",
       "after": [],
       "notes": [
-        "the user 2026-12-14: why src/game/Game (ambiguous)? why player, cards outside Game?",
-        "folders share equal categories of source files; global reconciliation, no logic change",
-        "layout and names are the user's: options + recommendation, popular code bases as refs"
+        "the user 2026-12-14: EnumLiteral overuse, no spacing, inline complex logic; reconsider",
+        "no logic change, no bug, no perf loss (ReleaseFast .text compare where names allow)",
+        "style rules updated adequately; guessed design asked or looked up in popular code bases"
       ],
-      "est": 360,
+      "est": 600,
       "subs": [
         {
-          "id": "structure-audit",
-          "title": "audit src/: every folder's category, ambiguous names, files outside where they belong",
+          "id": "style-audit",
+          "title": "audit: where enum literals hide the type, steps run together, logic is inlined",
           "state": "ready",
           "notes": [
-            "refs: zig std, TigerBeetle, Ghostty, Mach layouts; how a game splits sim, view, content"
+            "counts per file plus worst examples; zig std, TigerBeetle TIGER_STYLE, Ghostty as refs"
           ]
         },
         {
-          "id": "structure-ask",
-          "title": "proposal to the user: a target tree (names, categories) with options, q and a",
+          "id": "style-ask",
+          "title": "proposal to the user: rules with before | after examples, q and a",
           "state": "idea",
           "notes": []
         },
         {
-          "id": "code-structure",
-          "title": "code structure: engine names; ui mixes text layout and hud state",
-          "state": "idea",
-          "notes": [
-            "done 12-07 (game-folders): tripod drawn vs played split, View, FramePixels, Lookout",
-            "left: engine &base into Queue, SwapChain, Resources; chunk vs block frame names",
-            "ui/: text, fit (base text layout, player words use them) beside ui.zig hud state"
-          ]
-        },
-        {
-          "id": "structure-move",
-          "title": "move and rename to the picked tree: imports, build, layers ranks, tools, tests, kb",
-          "state": "idea",
-          "notes": [
-            "no logic change: tests, goldens, captures and perf baseline the same"
-          ]
-        },
-        {
-          "id": "structure-rules",
-          "title": "layout rules updated: README layout, kb/design/dev.txt, layers.zig enforces",
+          "id": "style-rules",
+          "title": "rules.txt style updated; a lint for what is mechanical (blank lines, literal reach)",
           "state": "idea",
           "notes": []
+        },
+        {
+          "id": "style-pass",
+          "title": "apply folder by folder: same tests, goldens, perf; no behavior change",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "comments-pass",
+          "title": "src comment pass: ~1177 comment lines in 139 files",
+          "state": "ready",
+          "notes": [
+            "ui.zig 33, tools/listen/wolf.zig 23, tools/listen/voices.zig 13, debug.zig 5",
+            "//! headers done (headers-1); 14 agent/tools keep usage docs under it: trim?",
+            "why lines allowed (the user 2026-12-06)"
+          ]
         }
       ]
     },
@@ -800,7 +757,7 @@
           "notes": [
             "design/combat.txt 2026-12-05; Ballast: weight sets knockback and wind push",
             "audit agent/drafts/lost-work.txt",
-            "12-10: Game/weapons/Knocks.zig slams what a Spec.knock hurls; left: into you, Billardo"
+            "12-10: systems/weapons/Knocks.zig slams what a Spec.knock hurls; left: into you, Billardo"
           ]
         },
         {
@@ -958,7 +915,7 @@
           "title": "perks waiting on systems: Bank Shot, Short Fuse, Tinder, Grain, more",
           "state": "idea",
           "notes": [
-            "fire is in (Game/scrolls/fire.zig); check cannon, charge levels, Fatigue faces",
+            "fire is in (systems/scrolls/fire.zig); check cannon, charge levels, Fatigue faces",
             "Nose: a head turn pose and how near; Parasol: shade known to the sim"
           ]
         }
@@ -1481,114 +1438,6 @@
           "notes": [
             "levels, statuses, progression, forms, magic, defeat, hands: the rules set so far",
             "the user 12-07: keep the picture clear, intuitive, never exaggerated"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "vitals-rest",
-      "title": "numbers redo, step 2: stamina and mana from 25, cracked half heart",
-      "topic": "combat-fix",
-      "state": "ready",
-      "at": "2026-12-13 19:55",
-      "after": [
-        "scythe-redo"
-      ],
-      "notes": [
-        "the scale in kb/design/combat.txt numbers (2026-12-13)"
-      ],
-      "subs": [
-        {
-          "id": "stamina-quarter",
-          "title": "stamina and mana: 25 start, vessels +10 both bars, cap 145, costs x0.25",
-          "state": "ready",
-          "notes": [
-            "whole costs, roll 5 heavy 6 sprint +2; regen and refill keep their time",
-            "bars: one middle per 10 points; heart pieces and vessel pickups checked"
-          ]
-        },
-        {
-          "id": "cracked-half",
-          "title": "a half heart under 10 hp draws cracked: hud art, review page",
-          "state": "ready",
-          "notes": [
-            "a half is full, cracked or empty (the user: \"halfs are cracked when below 10\")"
-          ]
-        },
-        {
-          "id": "shears-second",
-          "title": "Shears' second cut a bit weaker (on the x10 scale)",
-          "state": "ready",
-          "notes": []
-        },
-        {
-          "id": "hp-vectors",
-          "title": "lean vectors: random hp cases cover only half of u16 (high s < 32768)",
-          "state": "ready",
-          "notes": [
-            "proofs/Vectors.lean, seen in the hp port"
-          ]
-        },
-        {
-          "id": "sure-foot",
-          "title": "Sure foot perk text (\"no flinch from a half heart hit\") has no code",
-          "state": "ready",
-          "notes": [
-            "seen in the hp port; check its card or node and build or cut the text"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "readability",
-      "title": "readability: enum literals, blank lines, no inline tangles",
-      "topic": "code-style",
-      "state": "ready",
-      "at": "2026-12-14 00:30",
-      "after": [
-        "src-structure"
-      ],
-      "notes": [
-        "the user 2026-12-14: EnumLiteral overuse, no spacing, inline complex logic; reconsider",
-        "no logic change, no bug, no perf loss (ReleaseFast .text compare where names allow)",
-        "style rules updated adequately; guessed design asked or looked up in popular code bases"
-      ],
-      "est": 600,
-      "subs": [
-        {
-          "id": "style-audit",
-          "title": "audit: where enum literals hide the type, steps run together, logic is inlined",
-          "state": "ready",
-          "notes": [
-            "counts per file plus worst examples; zig std, TigerBeetle TIGER_STYLE, Ghostty as refs"
-          ]
-        },
-        {
-          "id": "style-ask",
-          "title": "proposal to the user: rules with before | after examples, q and a",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "style-rules",
-          "title": "rules.txt style updated; a lint for what is mechanical (blank lines, literal reach)",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "style-pass",
-          "title": "apply folder by folder: same tests, goldens, perf; no behavior change",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "comments-pass",
-          "title": "src comment pass: ~1177 comment lines in 139 files",
-          "state": "ready",
-          "notes": [
-            "ui.zig 33, tools/listen/wolf.zig 23, tools/listen/voices.zig 13, debug.zig 5",
-            "//! headers done (headers-1); 14 agent/tools keep usage docs under it: trim?",
-            "why lines allowed (the user 2026-12-06)"
           ]
         }
       ]

@@ -1,0 +1,93 @@
+//! the cyborg's arms in the game: their skill tree levels, the hold's sound, each release's
+
+const std = @import("std");
+const combat = @import("../../fight/combat.zig");
+const Game = @import("../../Game.zig");
+const recipes = @import("recipes");
+const cyborg = @import("../../fight/forms/cyborg.zig");
+const engine = @import("engine");
+const game_sound = @import("../audio/sound.zig");
+
+// the arms whose moves are drawn (own body, effect and sound as accepted); the rest stay out
+// of the hand until their art lands, never fighting with a borrowed body
+// (cyborg-phase-2-moves: the saber, then the cannon, then the punch)
+pub const drawn: std.EnumSet(cyborg.Arm) = .empty;
+
+// the skill tree's levels: the saber and the punch only with their tools, the cannon comes with the
+// form; an arm not drawn yet is not owned
+pub fn levels(self: *const Game) cyborg.Levels {
+    const t = &self.skilltree;
+    var out: cyborg.Levels = .init(.{
+        .saber = if (t.tools.contains(.beam_saber)) t.level(.saber) else 0,
+        .cannon = t.level(.cannon),
+        .punch = if (t.tools.contains(.overdrive_punch)) t.level(.punch) else 0,
+    });
+    for (std.enums.values(cyborg.Arm)) |a| if (!drawn.contains(a)) out.set(a, 0);
+    return out;
+}
+
+const cannon_sounds = [cyborg.charge_levels]recipes.Id{
+    .cyborg_cannon_1, .cyborg_cannon_2, .cyborg_cannon_3, .cyborg_cannon_4, .cyborg_cannon_5,
+};
+const punch_sounds = [cyborg.charge_levels]recipes.Id{
+    .cyborg_punch_1, .cyborg_punch_2, .cyborg_punch_3, .cyborg_punch_4, .cyborg_punch_5,
+};
+
+// a release's own sound by its level (the user 2026-12-07: each punch level its own event)
+pub fn release_sound(w: combat.Weapon, m: combat.Move) ?recipes.Id {
+    const level = cyborg.level_of_move(m) orelse return null;
+    return switch (w) {
+        .cannon => cannon_sounds[level - 1],
+        .punch => punch_sounds[level - 1],
+        else => null,
+    };
+}
+
+// semitones a level's loading plays over the one before, as pitch units
+const level_step = 31;
+
+// the hold: the arm loading each time it reaches a level from 2 on, a whole step higher each
+// (level 1 is the tap, it loads nothing)
+pub fn hold(self: *Game) void {
+    const p = &self.player;
+    const level = p.charge_level();
+    if (level < 2 or p.arms.charge != cyborg.charge_at[level - 1]) return;
+    const pitch: i8 = @intCast(@as(i16, level - 2) * level_step);
+    game_sound.put(self, .cyborg_charge, engine.Mixer.full, 0, pitch);
+}
+
+test "every release has its level's own sound, cannon and punch apart" {
+    var seen: std.EnumSet(recipes.Id) = .empty;
+    for (1..cyborg.charge_levels + 1) |k| {
+        const m = cyborg.release(@intCast(k));
+        for ([_]combat.Weapon{ .cannon, .punch }) |w| {
+            const s = release_sound(w, m).?;
+            try std.testing.expect(!seen.contains(s));
+            seen.insert(s);
+        }
+        try std.testing.expectEqual(@as(?recipes.Id, null), release_sound(.beam_blue, m));
+    }
+    try std.testing.expectEqual(@as(?recipes.Id, null), release_sound(.punch, .light1));
+}
+
+pub const ring_count = 28;
+const ring_speed = 2.2;
+const ground_squash = 0.5;
+
+/// after the player's update (`was_rolling` the mode before it): the cyborg's dash lands in a
+/// ring of light on the ground
+pub fn landing_ring(game: *Game, was_rolling: bool) void {
+    const player = &game.player;
+    const landed = was_rolling and (player.mode != .roll or player.events.rolled);
+    if (player.form != .cyborg or !landed) return;
+    const at = player.feet_middle();
+    for (0..ring_count) |i| {
+        const turn = std.math.tau * @as(f32, @floatFromInt(i)) / ring_count;
+        const vel = [3]f32{
+            @cos(turn) * ring_speed,
+            @sin(turn) * ring_speed * ground_squash,
+            0,
+        };
+        game.parts.emit(.trail, at, 0, vel);
+    }
+}

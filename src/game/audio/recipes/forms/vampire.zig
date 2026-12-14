@@ -1,4 +1,4 @@
-//! the vampire's change in and back as layered cues (Game/forms/vampire_change.zig plays them)
+//! the vampire's change in and back as layered cues (systems/forms/vampire_change.zig plays them)
 
 const synth = @import("synth");
 const parts = @import("../parts.zig");

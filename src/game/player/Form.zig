@@ -24,7 +24,7 @@ pub const Cells = struct {
     bodies: std.enums.EnumArray(combat.Motion, ?engine.Strip.Strips) = .initFill(null),
 };
 
-// what a dash leaves behind: afterimages of the body (the cyborg's landing ring: Game/forms/Cyborg)
+// what a dash leaves behind: afterimages of the body (the landing ring: systems/forms/cyborg.zig)
 pub const Trail = struct { images: u8 = 0 };
 
 weapon: ?combat.Weapon,

@@ -9,7 +9,7 @@ const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
 const art_fx = @import("../../art/fx.zig");
 const engine = @import("engine");
-const Status = @import("../../Game/fight/Status.zig");
+const Status = @import("../../systems/fight/Status.zig");
 const status = @import("../../fight/status.zig");
 
 pub const cells = struct {

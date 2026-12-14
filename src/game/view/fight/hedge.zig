@@ -2,7 +2,7 @@
 const Game = @import("../../Game.zig");
 const Sorted = @import("../Sorted.zig");
 const engine = @import("engine");
-const Hedge = @import("../../Game/weapons/Hedge.zig");
+const Hedge = @import("../../systems/weapons/Hedge.zig");
 
 pub fn add_hedges(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (game.hedge.walls.items) |w| {

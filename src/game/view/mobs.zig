@@ -33,7 +33,7 @@ const engine = @import("engine");
 const mob_types = @import("../entities/mobs/types.zig");
 const mob_kinds = @import("../entities/mobs/kinds.zig");
 const Herd = @import("../entities/mobs/Herd.zig");
-const test_util = @import("../Game/test_util.zig");
+const test_util = @import("../systems/test_util.zig");
 pub const eye_radius = 18;
 pub const eye_color = 0xff7040;
 

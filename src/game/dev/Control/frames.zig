@@ -3,7 +3,7 @@
 const std = @import("std");
 const Game = @import("../../Game.zig");
 const debug = @import("../debug.zig");
-const laps = @import("../../Game/laps.zig");
+const laps = @import("../../systems/laps.zig");
 
 const Control = @import("../Control.zig");
 

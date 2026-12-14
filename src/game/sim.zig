@@ -65,7 +65,7 @@ pub const motion = @import("ui/motion.zig");
 pub const CardsMenu = @import("ui/CardsMenu.zig");
 
 pub const Game = @import("Game.zig");
-pub const laps = @import("Game/laps.zig");
+pub const laps = @import("systems/laps.zig");
 
 pub const scene = @import("view/scene.zig");
 
@@ -80,8 +80,8 @@ pub const grid = @import("world/overworld/grid.zig");
 pub const lights = @import("view/world/lights.zig");
 pub const cyborg = @import("fight/forms/cyborg.zig");
 pub const branches = @import("fight/branches.zig");
-pub const Grip = @import("Game/fight/Grip.zig");
-pub const Worn = @import("Game/cards/Worn.zig");
+pub const Grip = @import("systems/fight/Grip.zig");
+pub const Worn = @import("systems/cards/Worn.zig");
 pub const objects = @import("entities/objects.zig");
 pub const mob_cues = @import("entities/mobs/cues.zig");
 pub const calls = @import("audio/ambience/calls.zig");

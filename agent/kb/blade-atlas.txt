@@ -33,8 +33,8 @@ blade-atlas: knowledge, the packed store of every blade, claw and smear frame (t
   fields read by u32 math and @bitCast (layout.zig get_int).
 - the Well Chain packs only its head, chain_len (blade_room.zig) past the hand; the game draws
   the links from each frame's grip (Pack.grips: hand and angle per chain spec frame) and moves
-  the head where it holds the hook (Game/weapons/Wellchain.zig head). A head 29 px out leaves little
-  room: behind the body angles go steep (left room 10), and the up facing never hangs below the
-  feet (a test); fit angles before the tests run.
+  the head where it holds the hook (systems/weapons/Wellchain.zig head). A head 29 px out leaves
+  little room: behind the body angles go steep (left room 10), and the up facing never hangs
+  below the feet (a test); fit angles before the tests run.
 Shears' off hand (2026-12-10): a second spec per arc, <arc>_shears_off, packed as any blade;
 the scene draws it beside the main one (view/player.zig off_sprite).
