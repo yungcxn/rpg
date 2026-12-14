@@ -11,6 +11,8 @@ const ink = @import("base/ink.zig");
 pub const heart_full = engine.cell.at(0, 22);
 pub const heart_half = engine.cell.at(1, 22);
 pub const heart_empty = engine.cell.at(2, 22);
+pub const heart_full_cracked = engine.cell.at(3, 22);
+pub const heart_cracked = engine.cell.at(7, 22);
 
 pub const plate = struct {
     pub const top = row3(41);
@@ -108,12 +110,10 @@ pub const stamina = struct {
         engine.cell.at(23, 42),
     };
     pub const width = [3]u8{ 5, 3, 5 };
-    pub const middles = 8;
-    pub const pieces = middles + 2;
     pub const fill_px = [3]u8{ 4, 3, 4 };
     pub const fill_in = [3]u8{ 1, 0, 0 };
-    pub const fill_total = fill_px[0] + middles * fill_px[1] + fill_px[2];
     pub const fill_cut = cuts(70);
+    pub const mana_cut = cuts(92);
     pub const trail = [3]u32{
         engine.cell.at(78, 44),
         engine.cell.at(79, 44),
@@ -147,7 +147,8 @@ test "every face draws every glyph, every ui piece is drawn" {
         try std.testing.expect(!art_sheet.tile_empty(i, art_font.rows.get(f)));
     };
     for (41..92) |tx| try std.testing.expect(!art_sheet.tile_empty(tx, 45));
-    for (70..92) |tx| try std.testing.expect(!art_sheet.tile_empty(tx, 44));
+    for (70..100) |tx| try std.testing.expect(!art_sheet.tile_empty(tx, 44));
+    for ([_]u8{ 0, 1, 2, 3, 7 }) |tx| try std.testing.expect(!art_sheet.tile_empty(tx, 22));
     inline for (comptime std.meta.declarations(pad)) |d| {
         const v = @field(pad, d);
         if (@TypeOf(v) == u32) try std.testing.expect(pad.width(v) >= 9);

@@ -1,7 +1,7 @@
 # weapons and scrolls (src/game/fight/combat.zig): the right hand cycles its filled slots while
 # free (a player start holds the sword and the moon sword, the third slot empty)
 pause
-expect weapon=hedgecutter mana=100.0
+expect weapon=hedgecutter mana=25.0
 tap swap
 step 1
 expect weapon=moon
@@ -10,7 +10,7 @@ step 1
 expect weapon=bridgebreaker
 tap attack
 step 1
-expect move=light1 stamina=70.0
+expect move=light1 stamina=17.0
 step 80
 tap swap
 step 1
@@ -27,24 +27,24 @@ step 1
 expect weapon=thunder
 tap attack
 step 1
-expect move=light1 mana=100.0
+expect move=light1 mana=25.0
 step 7
 tap attack
 step 2
-expect move=light2 mana=80.3
+expect move=light2 mana=20.1
 step 6
 tap attack
 step 2
-expect move=light3 mana=61.0
+expect move=light3 mana=15.3
 step 60
 # a fork still goes on what is left, then too little for the next
 tap attack
 step 1
-expect move=light1 mana=36.1
+expect move=light1 mana=8.5
 step 25
 tap attack
 step 1
-expect mode=idle mana=18.2
+expect mode=idle mana=4.1
 tap swap
 step 1
 expect weapon=hedgecutter

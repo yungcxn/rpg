@@ -88,9 +88,9 @@ const hurt_knock_speed = 3.0;
 pub const wolf_max = 40.0 * 60.0;
 pub const wolf_min = wolf_max / 4.0;
 pub const stamina_rest_ticks = 40;
-const stamina_regen = 1.2;
+const stamina_regen = 0.3;
 const mana_refill_ticks: f32 = combat.mana_refill_s * engine.layout.ticks_per_second;
-pub const mana_per_tick = combat.max_mana / mana_refill_ticks;
+pub const mana_per_tick = player_health.start_vessel / mana_refill_ticks;
 const soak_per_tick = 1.0 / 600.0;
 const dry_per_tick = 1.0 / (2.0 * lighting.ticks_per_hour);
 pub const hit_wander = 16;
@@ -115,9 +115,9 @@ pub const Window = enum { bag, menu, skilltree, cards };
 pub const Vitals = struct {
     health: u16 = Skilltree.start_health,
     hurt_cool: u16 = 0,
-    stamina: f32 = Skilltree.start_stamina,
+    stamina: f32 = player_health.start_vessel,
     stamina_rest: u32 = 0,
-    mana: f32 = combat.max_mana,
+    mana: f32 = player_health.start_vessel,
     wolf_time: f32 = wolf_max,
     wetness: f32 = 0,
     winded: u16 = 0,
@@ -272,7 +272,7 @@ pub fn respawn(self: *Game) void {
     self.player = .init(overworld.baked.spawn);
     self.player.weapon = w;
     self.vitals.health = self.skilltree.max_health;
-    self.vitals.mana = combat.max_mana;
+    self.vitals.mana = @floatFromInt(self.skilltree.vessel);
     self.vitals.wolf_time = wolf_max;
     self.statuses.clear(.player);
     weapons.reset(self);
@@ -296,7 +296,8 @@ fn init_with(skilltree: Skilltree) Game {
         .skilltree = skilltree,
         .vitals = .{
             .health = skilltree.max_health,
-            .stamina = @floatFromInt(skilltree.stamina_max),
+            .stamina = @floatFromInt(skilltree.vessel),
+            .mana = @floatFromInt(skilltree.vessel),
         },
     };
 }
@@ -307,12 +308,13 @@ pub fn add_heart_piece(self: *Game) void {
     if (self.skilltree.max_health > was) self.vitals.health = self.skilltree.max_health;
 }
 
-pub fn add_stamina_piece(self: *Game) void {
-    const was = self.skilltree.stamina_max;
-    self.skilltree.add_stamina_piece();
-    if (self.skilltree.stamina_max > was) self.vitals.stamina = @floatFromInt(
-        self.skilltree.stamina_max,
-    );
+pub fn add_vessel_piece(self: *Game) void {
+    const was = self.skilltree.vessel;
+    self.skilltree.add_vessel_piece();
+    if (self.skilltree.vessel == was) return;
+    const full: f32 = @floatFromInt(self.skilltree.vessel);
+    self.vitals.stamina = full;
+    self.vitals.mana = full;
 }
 
 /// one tick of a talk: typing blips, a press turns the page (its sound) or ends it (false);
@@ -678,12 +680,13 @@ fn regen_stamina(self: *Game) void {
         self.vitals.stamina_rest -= 1;
         return;
     }
-    const full: f32 = @floatFromInt(self.skilltree.stamina_max);
+    const full: f32 = @floatFromInt(self.skilltree.vessel);
     self.vitals.stamina = @min(full, self.vitals.stamina + stamina_regen);
 }
 
 fn regen_mana(self: *Game) void {
-    self.vitals.mana = @min(combat.max_mana, self.vitals.mana + mana_per_tick);
+    const full: f32 = @floatFromInt(self.skilltree.vessel);
+    self.vitals.mana = @min(full, self.vitals.mana + mana_per_tick);
 }
 
 pub fn near_well(self: *const Game) bool {

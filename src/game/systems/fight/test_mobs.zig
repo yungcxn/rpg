@@ -11,7 +11,8 @@ const Game = @import("../../Game.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const listener = @import("../audio/listener.zig");
 const fight_hits = @import("hits.zig");
-const max_stamina: f32 = Skilltree.start_stamina;
+const player_health = @import("../../player/health.zig");
+const start_vessel: f32 = player_health.start_vessel;
 const test_util = @import("../test_util.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const mob_kinds = @import("../../entities/mobs/kinds.zig");
@@ -66,7 +67,7 @@ test "four sword hits put a mob down with a clank each and a power down" {
         }
         g.player.place(.{ m[0] - 26, m[1] - 26 });
         g.player.dir = .right;
-        g.vitals.stamina = max_stamina;
+        g.vitals.stamina = start_vessel;
         g.step(.empty);
         g.step(test_util.press(.attack));
         for (0..test_util.light1.total() + fight_hits.hit_stop_ticks) |_| {

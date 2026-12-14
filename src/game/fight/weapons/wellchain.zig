@@ -3,7 +3,7 @@ const combat = @import("../combat.zig");
 // kb/design/weapons.txt Well Chain moves
 
 // stamina each turn of the held whirl
-pub const whirl_stamina = 5;
+pub const whirl_stamina = 1;
 // px a tick the cast's hook flies out; the line it flies is the heavy's reach
 pub const cast_speed = 6;
 
@@ -20,7 +20,7 @@ pub const moves = .{
         .reach = 30,
         .sweep = 36,
         .step = 0.3,
-        .stamina = 22,
+        .stamina = 6,
         .chain_from = 13,
         .cancel_from = 18,
     },
@@ -32,7 +32,7 @@ pub const moves = .{
         .reach = 30,
         .sweep = 36,
         .step = 0.3,
-        .stamina = 22,
+        .stamina = 6,
         .chain_from = 12,
         .cancel_from = 17,
     },
@@ -45,7 +45,7 @@ pub const moves = .{
         .reach = 32,
         .sweep = 40,
         .step = 0.4,
-        .stamina = 28,
+        .stamina = 7,
         .chain_from = 16,
         .cancel_from = 22,
         .charges = false,
@@ -74,7 +74,7 @@ pub const moves = .{
         .reach = cast_speed * 8,
         .sweep = 8,
         .step = 0,
-        .stamina = 30,
+        .stamina = 8,
         .chain_from = 20,
         .cancel_from = 24,
     },
@@ -115,7 +115,7 @@ pub const moves = .{
         .poise = 4,
         .reach = 0,
         .step = 0,
-        .stamina = 35,
+        .stamina = 9,
         .knock = 1.0,
         .chain_from = 22,
         .cancel_from = 26,
@@ -129,7 +129,7 @@ pub const moves = .{
         .motion = .wellchain_slam,
         .reach = cast_speed * 8,
         .step = 0,
-        .stamina = 40,
+        .stamina = 10,
         .knock = 1.4,
         .cancel_from = 30,
         .niche = .{ .area = 16 },

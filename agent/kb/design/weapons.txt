@@ -195,7 +195,7 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   back the hamstring (its next attack slow); own roll, sprint and riposte bodies. Knife throw
   and dirt flick stay out (turned down 2026-12-08).
 - Shears moves (the user 2026-12-10, q and a, confirmed): lights are snip pairs, each light cuts
-  twice (one blade, then the other ~4 ticks later, each hit a bit weaker), four in a row:
+  twice (one blade, then the other ~4 ticks later at 7 tenths, 2026-12-14), four in a row:
   cross, back cross, cross, then the snap finisher (both blades close on the target as an X,
   more poise). The heavy is the scissor snap: both blades spread wide and snap shut on the
   machine in front, one big hit, it is gripped ~20 ticks (cannot act), big poise; heavy2 a

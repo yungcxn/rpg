@@ -59,8 +59,8 @@ pub fn feet_clear(g: *const sim.Game) Error!void {
 
 pub fn stats(g: *const sim.Game) Error!void {
     const ok = g.vitals.health <= g.skilltree.max_health and
-        in(g.vitals.stamina, @floatFromInt(g.skilltree.stamina_max)) and
-        in(g.vitals.mana, sim.combat.max_mana) and
+        in(g.vitals.stamina, @floatFromInt(g.skilltree.vessel)) and
+        in(g.vitals.mana, @floatFromInt(g.skilltree.vessel)) and
         in(g.vitals.wolf_time, sim.Game.wolf_max);
     if (!ok) {
         std.log.err("tick {d}: hp {d} stamina {d} mana {d} wolf {d}", .{

@@ -142,16 +142,18 @@ test "skilltree.buy matches the proven lean model: codes, enhancers and owned se
     try std.testing.expect(n >= 200);
 }
 
-test "heart and stamina pieces match the proven lean model after every piece" {
+test "heart and vessel pieces match the proven lean model after every piece" {
     const Skilltree = sim.Skilltree;
     var lines = std.mem.splitScalar(u8, pieces_cases, '\n');
     var header_buf: [128]u8 = undefined;
     const header = try std.fmt.bufPrint(
         &header_buf,
-        "# per={d} heart cap={d} step={d} start={d} stamina cap={d} step={d} start=100",
+        "# per={d} heart cap={d} step={d} start={d} vessel cap={d} step={d} start={d}",
         .{
-            Skilltree.pieces_per,   Skilltree.heart_cap,  sim.player_health.heart,
-            Skilltree.start_health, Skilltree.vessel_cap, Skilltree.vessel_step,
+            Skilltree.pieces_per,           Skilltree.heart_cap,
+            sim.player_health.heart,        Skilltree.start_health,
+            Skilltree.vessel_cap,           Skilltree.vessel_step,
+            sim.player_health.start_vessel,
         },
     );
     try std.testing.expectEqualStrings(header, lines.next().?);
@@ -167,14 +169,14 @@ test "heart and stamina pieces match the proven lean model after every piece" {
         );
         const heart_pieces = try std.fmt.parseInt(u8, fields.next().?, 10);
         try std.testing.expectEqual(heart_pieces, skilltree.heart_pieces);
-        const stamina_max = try std.fmt.parseInt(u16, fields.next().?, 10);
-        try std.testing.expectEqual(stamina_max, skilltree.stamina_max);
+        const vessel = try std.fmt.parseInt(u16, fields.next().?, 10);
+        try std.testing.expectEqual(vessel, skilltree.vessel);
         try std.testing.expectEqual(
             try std.fmt.parseInt(u8, fields.next().?, 10),
-            skilltree.stamina_pieces,
+            skilltree.vessel_pieces,
         );
         skilltree.add_heart_piece();
-        skilltree.add_stamina_piece();
+        skilltree.add_vessel_piece();
         n += 1;
     }
     try std.testing.expect(n >= 60);
@@ -195,9 +197,9 @@ test "health.hit and health.heal match the proven lean model" {
             continue;
         }
         if (std.mem.eql(u8, kind, "bar")) {
-            const stamina_max = try std.fmt.parseInt(u16, fields.next().?, 10);
+            const vessel = try std.fmt.parseInt(u16, fields.next().?, 10);
             const want = try std.fmt.parseInt(u8, fields.next().?, 10);
-            try std.testing.expectEqual(want, health.bar_middles(stamina_max));
+            try std.testing.expectEqual(want, health.bar_middles(vessel));
             n += 1;
             continue;
         }

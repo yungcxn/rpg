@@ -292,7 +292,7 @@ pub const strings: Strings = .{
         },
         .body_b1 = .{
             .name = "Turn the blow",
-            .about = "A clean parry refills 30 stamina.",
+            .about = "A clean parry refills 8 stamina.",
         },
         .body_b2 = .{
             .name = "Sure foot",
@@ -304,7 +304,7 @@ pub const strings: Strings = .{
         },
         .signal_root = .{
             .name = "Static",
-            .about = "A clean parry gives 20 mana.",
+            .about = "A clean parry gives 5 mana.",
         },
         .signal_a1 = .{
             .name = "Arc",

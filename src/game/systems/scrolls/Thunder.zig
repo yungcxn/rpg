@@ -334,7 +334,7 @@ fn scroll_with(dx: f32, gap: f32) Game {
         test_util.still(&g, i);
     }
     g.player.weapon = .thunder;
-    g.vitals.mana = combat.max_mana;
+    g.vitals.mana = @floatFromInt(g.skilltree.vessel);
     return g;
 }
 

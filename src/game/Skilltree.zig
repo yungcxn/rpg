@@ -17,10 +17,9 @@ const health = @import("player/health.zig");
 pub const world_enhancers = 105;
 pub const pieces_per = 4;
 pub const heart_cap = 8 * health.heart;
-pub const vessel_cap = 200;
-pub const vessel_step = 25;
+pub const vessel_cap = 145;
+pub const vessel_step = 10;
 pub const start_health = 3 * health.heart;
-pub const start_stamina = 100;
 
 pub const Buy = enum { bought, owned, locked, too_dear };
 
@@ -31,8 +30,8 @@ strains: std.EnumSet(nodes.Form) = .empty,
 enhancers: u16 = 0,
 max_health: u16 = start_health,
 heart_pieces: u8 = 0,
-stamina_max: u16 = start_stamina,
-stamina_pieces: u8 = 0,
+vessel: u16 = health.start_vessel,
+vessel_pieces: u8 = 0,
 
 /// a dev run's start (kb/design/dev.txt dev mode): every weapon and upgrade
 pub fn dev() Skilltree {
@@ -45,7 +44,8 @@ fn dev_items(self: *Skilltree) void {
     self.enhancers = world_enhancers;
     self.heart_pieces = 0;
     for (0..20) |_| self.add_heart_piece();
-    for (0..16) |_| self.add_stamina_piece();
+    const vessels = (vessel_cap - health.start_vessel) / vessel_step;
+    for (0..vessels * pieces_per) |_| self.add_vessel_piece();
     self.tools = .initMany(std.enums.values(nodes.Tool));
     self.strains = .full;
 }
@@ -95,11 +95,11 @@ pub fn add_heart_piece(self: *Skilltree) void {
     self.max_health = @min(self.max_health + health.heart, heart_cap);
 }
 
-pub fn add_stamina_piece(self: *Skilltree) void {
-    self.stamina_pieces += 1;
-    if (self.stamina_pieces < pieces_per) return;
-    self.stamina_pieces = 0;
-    self.stamina_max = @min(self.stamina_max + vessel_step, vessel_cap);
+pub fn add_vessel_piece(self: *Skilltree) void {
+    self.vessel_pieces += 1;
+    if (self.vessel_pieces < pieces_per) return;
+    self.vessel_pieces = 0;
+    self.vessel = @min(self.vessel + vessel_step, vessel_cap);
 }
 
 pub fn level(self: *const Skilltree, track: nodes.Track) u3 {
@@ -222,12 +222,12 @@ test "pieces combine: 4 a heart, 4 a vessel, with caps" {
     try t.expectEqual(@as(u8, 0), skilltree.heart_pieces);
     for (0..40) |_| skilltree.add_heart_piece();
     try t.expectEqual(heart_cap, skilltree.max_health);
-    for (0..3) |_| skilltree.add_stamina_piece();
-    try t.expectEqual(@as(u16, 100), skilltree.stamina_max);
-    skilltree.add_stamina_piece();
-    try t.expectEqual(@as(u16, 125), skilltree.stamina_max);
-    for (0..40) |_| skilltree.add_stamina_piece();
-    try t.expectEqual(@as(u16, vessel_cap), skilltree.stamina_max);
+    for (0..3) |_| skilltree.add_vessel_piece();
+    try t.expectEqual(@as(u16, health.start_vessel), skilltree.vessel);
+    skilltree.add_vessel_piece();
+    try t.expectEqual(@as(u16, health.start_vessel + vessel_step), skilltree.vessel);
+    for (0..60) |_| skilltree.add_vessel_piece();
+    try t.expectEqual(@as(u16, vessel_cap), skilltree.vessel);
 }
 
 test "the development start holds every upgrade item" {
@@ -235,7 +235,7 @@ test "the development start holds every upgrade item" {
     const skilltree = dev();
     try t.expectEqual(@as(u16, world_enhancers), skilltree.enhancers);
     try t.expectEqual(heart_cap, skilltree.max_health);
-    try t.expectEqual(@as(u16, vessel_cap), skilltree.stamina_max);
+    try t.expectEqual(@as(u16, vessel_cap), skilltree.vessel);
     try t.expectEqual(@as(usize, std.enums.values(nodes.Tool).len), skilltree.tools.count());
 }
 

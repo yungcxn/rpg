@@ -400,7 +400,7 @@ fn check_free_press(p: sim.Player) walks.Fail!void {
         if (press != .roll and !p.armed()) continue;
         // the attack keys of a class that releases charge it: the release starts the move
         if (p.releases() and (press == .light or press == .heavy)) continue;
-        const in: sim.Player.Input = .{ .press = press, .mana = sim.combat.max_mana };
+        const in: sim.Player.Input = .{ .press = press, .mana = sim.player_health.start_vessel };
         const n = step(p, in);
         if (n.events.started == null and n.mode != .roll)
             return fail("a press from a free stance dropped", p, in, n);
@@ -409,7 +409,7 @@ fn check_free_press(p: sim.Player) walks.Fail!void {
     for (1..@as(usize, p.arms.levels.get(p.arms.held)) + 1) |level| {
         var held = p;
         held.arms.charge = sim.cyborg.charge_at[level - 1];
-        const in: sim.Player.Input = .{ .mana = sim.combat.max_mana };
+        const in: sim.Player.Input = .{ .mana = sim.player_health.start_vessel };
         const n = step(held, in);
         if (n.events.started != sim.cyborg.release(@intCast(level)))
             return fail("a release from a free stance not its level's move", held, in, n);

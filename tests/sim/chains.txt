@@ -17,7 +17,7 @@ expect move=light3
 step 15
 tap attack
 step 1
-expect move=light1 stamina=15.0
+expect move=light1 stamina=4.0
 step 200
 tap heavy
 step 1
@@ -29,7 +29,7 @@ expect move=heavy2
 step 23
 tap heavy
 step 1
-expect move=heavy stamina=10.0
+expect move=heavy stamina=1.0
 step 200
 # the greatsword: sweep, backhand finisher
 weapon bridgebreaker
@@ -44,7 +44,7 @@ expect move=light2
 step 20
 tap attack
 step 1
-expect move=light1 stamina=5.0
+expect move=light1 stamina=0.0
 step 200
 tap heavy
 step 1
@@ -79,7 +79,7 @@ expect move=light4
 step 11
 tap attack
 step 1
-expect move=light1 stamina=20.0
+expect move=light1 stamina=4.0
 step 200
 tap heavy
 step 1
@@ -91,6 +91,6 @@ expect move=heavy2
 step 15
 tap heavy
 step 1
-expect move=heavy stamina=25.0
+expect move=heavy stamina=7.0
 step 200
 expect mode=idle

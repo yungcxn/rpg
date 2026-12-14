@@ -14,7 +14,7 @@ step 40
 expect wolf=1 mode=idle
 tap attack
 step 1
-expect move=light1 stamina=88.0
+expect move=light1 stamina=22.0
 step 30
 tap heavy
 step 1

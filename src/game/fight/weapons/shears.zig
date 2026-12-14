@@ -3,8 +3,10 @@
 
 const combat = @import("../combat.zig");
 
-// ticks into a snip's active part the off hand's blade cuts again
+// ticks into a snip's active part the off hand's blade cuts again, a bit weaker: tenths of
+// the first cut's damage
 pub const second_cut = 4;
+pub const second_tenths = 7;
 // ticks a mob the scissor snap caught stays gripped, standing where it is
 pub const grip_ticks = 20;
 // the run through (systems/weapons/shears.zig Run): a mob or the dummy whose near edge lies within
@@ -14,6 +16,10 @@ pub const run_px = 48.0;
 pub const run_reach = 40.0;
 pub const run_past = 4.0;
 pub const run_most = 112.0;
+
+pub fn second(damage: u16) u16 {
+    return @intCast((@as(u32, damage) * second_tenths + 5) / 10);
+}
 
 // the lights that cut twice, one blade then the other
 pub fn snips(m: combat.Move) bool {
@@ -37,7 +43,7 @@ pub const moves = .{
         .reach = 14,
         .sweep = 20,
         .step = 0.5,
-        .stamina = 16,
+        .stamina = 4,
         .chain_from = 12,
         .cancel_from = 15,
     },
@@ -49,7 +55,7 @@ pub const moves = .{
         .reach = 14,
         .sweep = 20,
         .step = 0.5,
-        .stamina = 16,
+        .stamina = 4,
         .chain_from = 12,
         .cancel_from = 15,
     },
@@ -61,7 +67,7 @@ pub const moves = .{
         .reach = 14,
         .sweep = 22,
         .step = 0.5,
-        .stamina = 16,
+        .stamina = 4,
         .chain_from = 12,
         .cancel_from = 15,
     },
@@ -75,7 +81,7 @@ pub const moves = .{
         .reach = 16,
         .sweep = 18,
         .step = 0.8,
-        .stamina = 22,
+        .stamina = 6,
         .chain_from = 14,
         .cancel_from = 20,
     },
@@ -89,7 +95,7 @@ pub const moves = .{
         .reach = 16,
         .sweep = 22,
         .step = 0.4,
-        .stamina = 32,
+        .stamina = 8,
         .chain_from = 18,
         .cancel_from = 24,
     },
@@ -103,7 +109,7 @@ pub const moves = .{
         .reach = 16,
         .sweep = 22,
         .step = 0.4,
-        .stamina = 32,
+        .stamina = 8,
         .chain_from = 16,
         .cancel_from = 24,
     },
@@ -118,7 +124,7 @@ pub const moves = .{
         .reach = 16,
         .sweep = 22,
         .step = 0,
-        .stamina = 40,
+        .stamina = 10,
         .invulnerable = true,
         .cancel_from = 30,
     },

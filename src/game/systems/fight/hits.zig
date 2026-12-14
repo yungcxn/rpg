@@ -20,8 +20,10 @@ pub const Target = union(enum) {
     }
 };
 
-/// what the current swing has already hit, so a blade out for many ticks hits each thing once
+/// what the current swing has already hit, so a blade out for many ticks hits each thing once;
+/// second: Shears' off hand cutting again (systems/weapons/shears.zig)
 pub const Swing = struct {
+    second: bool = false,
     landed: bool = false,
     rang: bool = false,
     kicked: bool = false,
@@ -116,7 +118,7 @@ pub fn strike(self: *Game, box: [4]f32) void {
             .left => -1,
             .right => 1,
             else => if (self.dummy.hits % 2 == 0) -1 else 1,
-        }, honed, combat.weight(self.player.move));
+        }, shears.damage(honed, false, self.swing.second), combat.weight(self.player.move));
         const d = overworld.baked.dummy;
         const at = d + Dummy.hit_at;
         particles.blade_hit(self, at, d[1] + Dummy.foot_dy, self.player.feet_middle());
@@ -126,7 +128,8 @@ pub fn strike(self: *Game, box: [4]f32) void {
     while (met.next()) |i| {
         const from = self.player.feet_middle();
         const back = shears.behind(self, i, from);
-        const damage = shears.damage(honed + combat.classes.get(w).mob_bonus, back);
+        const base = honed + combat.classes.get(w).mob_bonus;
+        const damage = shears.damage(base, back, self.swing.second);
         const breaks = breaks_guard(w, self.player.move, self.mobs.state[i]);
         const poise = guard_break(self, i, breaks, s.poise);
         const sound = Reach.hit_sound(self) orelse sounds_of(w).hit;

@@ -6,7 +6,7 @@ const Player = @import("../../Player.zig");
 const combat = @import("../../fight/combat.zig");
 const Game = @import("../../Game.zig");
 const Skilltree = @import("../../Skilltree.zig");
-const max_stamina: f32 = Skilltree.start_stamina;
+const start_vessel: f32 = player_health.start_vessel;
 const test_util = @import("../test_util.zig");
 const art_player = @import("../../art/player.zig");
 const engine = @import("engine");
@@ -39,9 +39,9 @@ test "stamina: swings and rolls spend it, an empty bar starts nothing, rest refi
     const t = std.testing;
     var g = Game.init_plain();
     g.step(test_util.press(.attack));
-    try t.expectEqual(@as(f32, max_stamina - test_util.light1.stamina), g.vitals.stamina);
+    try t.expectEqual(@as(f32, start_vessel - test_util.light1.stamina), g.vitals.stamina);
     for (0..test_util.light1.total()) |_| g.step(.empty);
-    g.vitals.stamina = 10;
+    g.vitals.stamina = test_util.light1.stamina - 1;
     g.step(test_util.press(.attack));
     try t.expectEqual(@as(f32, 0), g.vitals.stamina);
     for (0..test_util.light1.total()) |_| g.step(.empty);
@@ -52,14 +52,14 @@ test "stamina: swings and rolls spend it, an empty bar starts nothing, rest refi
     g.step(test_util.press(.roll));
     try t.expect(g.player.mode != .roll);
     for (0..Game.stamina_rest_ticks + 100) |_| g.step(.empty);
-    try t.expectEqual(@as(f32, max_stamina), g.vitals.stamina);
+    try t.expectEqual(@as(f32, start_vessel), g.vitals.stamina);
     g.step(test_util.press(.roll));
-    try t.expectEqual(@as(f32, max_stamina - Form.forms.get(.human).dash_cost), g.vitals.stamina);
+    try t.expectEqual(@as(f32, start_vessel - Form.forms.get(.human).dash_cost), g.vitals.stamina);
 
     for (0..Game.stamina_rest_ticks + 100) |_| g.step(.empty);
     g.player.weapon = .boulderhead;
     g.step(test_util.press(.roll));
-    try t.expectEqual(@as(f32, max_stamina - combat.heavy_roll.stamina), g.vitals.stamina);
+    try t.expectEqual(@as(f32, start_vessel - combat.heavy_roll.stamina), g.vitals.stamina);
 }
 
 test "the light chain spends stamina per hit; the heavy key swings heavy" {
@@ -72,26 +72,25 @@ test "the light chain spends stamina per hit; the heavy key swings heavy" {
     try t.expectEqual(combat.Move.light2, g.player.move);
     try t.expect(g.sounds.contains(.swing));
     const l2 = combat.spec(.hedgecutter, .light2).stamina;
-    try t.expectEqual(@as(f32, max_stamina - test_util.light1.stamina - l2), g.vitals.stamina);
+    try t.expectEqual(@as(f32, start_vessel - test_util.light1.stamina - l2), g.vitals.stamina);
     var h = Game.init_plain();
     h.step(test_util.press(.heavy));
     try t.expectEqual(combat.Move.heavy, h.player.move);
     const heavy = combat.spec(.hedgecutter, .heavy).stamina;
-    try t.expectEqual(@as(f32, max_stamina - heavy), h.vitals.stamina);
+    try t.expectEqual(@as(f32, start_vessel - heavy), h.vitals.stamina);
 }
 
 test "a cast pays its mana as it goes off, not at the press" {
     const t = std.testing;
     var g = Game.init_plain();
     g.player.weapon = .thunder;
-    g.vitals.mana = 50;
     g.step(test_util.press(.attack));
     try t.expectEqual(combat.Cast.fork, g.player.spec().cast);
     while (g.player.cast_now() == .none) {
-        try t.expect(g.vitals.mana >= 50);
+        try t.expectEqual(start_vessel, g.vitals.mana);
         g.step(.empty);
     }
-    try t.expect(g.vitals.mana < 50 - combat.spec(.thunder, .light1).mana + 1);
+    try t.expect(g.vitals.mana < start_vessel - combat.spec(.thunder, .light1).mana + 1);
 }
 
 test "a refused cast flashes the mana bar, never the stamina bar or the tired sound" {
@@ -140,10 +139,10 @@ test "mana refills by itself, empty to full in mana_refill_s seconds" {
     g.vitals.mana = 0;
     const ticks = combat.mana_refill_s * engine.layout.ticks_per_second;
     for (0..ticks - 1) |_| g.step(.empty);
-    try t.expect(g.vitals.mana < combat.max_mana);
+    try t.expect(g.vitals.mana < start_vessel);
     g.step(.empty);
     g.step(.empty);
-    try t.expectEqual(combat.max_mana, g.vitals.mana);
+    try t.expectEqual(start_vessel, g.vitals.mana);
 }
 
 test "a blade level deals a tenth more and shows its next look, on its own class only" {

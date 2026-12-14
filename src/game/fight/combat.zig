@@ -418,13 +418,13 @@ pub const Class = struct {
 
 pub const Roll = struct { ticks: u16, speed: f32, stamina: f32 };
 // the heavy classes roll shorter and slower (kb/design/combat.txt roll weight)
-pub const heavy_roll: Roll = .{ .ticks = 30, .speed = 2.1, .stamina = 30 };
+pub const heavy_roll: Roll = .{ .ticks = 30, .speed = 2.1, .stamina = 6 };
 // a roll out of a run goes further, faster, dearer; the pad lets go of its run to tap the roll,
 // so a run this many ticks back still counts
 pub const sprint_roll_grace = 20;
 const sprint_roll_length = 1.3;
 const sprint_roll_pace = 1.4;
-const sprint_roll_stamina = 10;
+const sprint_roll_stamina = 2;
 
 pub fn sprinted(r: Roll) Roll {
     const ticks: f32 = @floatFromInt(r.ticks);
@@ -742,14 +742,14 @@ pub const roll_attack_grace = 6;
 pub const sprint_min = 20;
 
 pub const Press = enum(u8) { none, light, heavy, roll, parry, spell };
-pub const max_mana = 100.0;
 
 /// the mana a cast takes as it goes off (kb/design/combat.txt spell costs): a charged cast its
 /// whole price, never the pressed one's too; putting the lit fire circle out is free
 pub fn mana_price(s: Spec, circle_lit: bool) f32 {
     return if (s.cast == .fire_circle and circle_lit) 0 else s.mana;
 }
-// seconds the mana bar takes to fill by itself from empty; blade hits give none
+// seconds the start's mana bar takes to fill by itself from empty (a bigger vessel the same
+// rate, so longer); blade hits give none
 pub const mana_refill_s = 20;
 
 // the frame of a swing: wind up, slash (first half of the blade out), contact (second

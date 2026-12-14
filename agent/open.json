@@ -22,17 +22,18 @@
       "id": "vitals-rest",
       "title": "numbers redo, step 2: stamina and mana from 25, cracked half heart",
       "topic": "combat-fix",
-      "state": "ready",
+      "state": "review",
       "at": "2026-12-13 19:55",
       "after": [],
       "notes": [
         "the scale in kb/design/combat.txt numbers (2026-12-13)"
       ],
+      "begun": "2026-12-14 02:00",
       "subs": [
         {
           "id": "stamina-quarter",
           "title": "stamina and mana: 25 start, vessels +10 both bars, cap 145, costs x0.25",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "whole costs, roll 5 heavy 6 sprint +2; regen and refill keep their time",
             "bars: one middle per 10 points; heart pieces and vessel pickups checked"
@@ -41,21 +42,22 @@
         {
           "id": "cracked-half",
           "title": "a half heart under 10 hp draws cracked: hud art, review page",
-          "state": "ready",
+          "state": "review",
           "notes": [
-            "a half is full, cracked or empty (the user: \"halfs are cracked when below 10\")"
-          ]
+            "built with b in the sheet (tx 3 and 7 row 22); page: crack a b c, bars"
+          ],
+          "page": "2026-12-14-cracked-half"
         },
         {
           "id": "shears-second",
           "title": "Shears' second cut a bit weaker (on the x10 scale)",
-          "state": "ready",
+          "state": "done",
           "notes": []
         },
         {
           "id": "hp-vectors",
           "title": "lean vectors: random hp cases cover only half of u16 (high s < 32768)",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "proofs/Vectors.lean, seen in the hp port"
           ]
@@ -63,10 +65,8 @@
         {
           "id": "sure-foot",
           "title": "Sure foot perk text (\"no flinch from a half heart hit\") has no code",
-          "state": "ready",
-          "notes": [
-            "seen in the hp port; check its card or node and build or cut the text"
-          ]
+          "state": "done",
+          "notes": []
         }
       ]
     },
@@ -686,7 +686,8 @@
       "after": [],
       "notes": [
         "only scariness and the pieces read the tree today",
-        "audit agent/drafts/lost-work.txt"
+        "audit agent/drafts/lost-work.txt",
+        "Sure foot: no flinch from a half heart hit (dropped sub sure-foot)"
       ]
     },
     {

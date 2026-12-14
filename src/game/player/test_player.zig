@@ -7,6 +7,7 @@ const art_player = @import("../art/player.zig");
 const engine = @import("engine");
 const look = @import("look.zig");
 const Form = @import("Form.zig");
+const player_health = @import("health.zig");
 const overworld = &@import("../world/overworld.zig").baked;
 
 fn run_ticks(p: *Player, input: Player.Input, n: usize) void {
@@ -427,7 +428,7 @@ test "the right hand swaps only while free, round its filled slots" {
 
 test "a scroll in hand: attack casts bolt, bolt, nova; heavy a nova; no parry or charge" {
     const testing = std.testing;
-    const full: Player.Input = .{ .mana = combat.max_mana, .attack_held = true };
+    const full: Player.Input = .{ .mana = player_health.start_vessel, .attack_held = true };
     var p = Player.init(overworld.spawn);
     p.weapon = .thunder;
     var light = full;
@@ -438,12 +439,17 @@ test "a scroll in hand: attack casts bolt, bolt, nova; heavy a nova; no parry or
         try testing.expectEqual(want, p.spec().cast);
     }
     _ = until_free(&p, .{}, 200);
-    p.update(.{ .press = .heavy, .mana = combat.max_mana }, &overworld.solid);
+    p.update(.{ .press = .heavy, .mana = player_health.start_vessel }, &overworld.solid);
     try testing.expectEqual(combat.Cast.strike, p.spec().cast);
     _ = until_free(&p, .{}, 200);
     p.update(.{ .press = .parry }, &overworld.solid);
     try testing.expect(p.mode != .attack);
-    p.update(.{ .press = .light, .riposte_ok = true, .mana = combat.max_mana }, &overworld.solid);
+    const riposte: Player.Input = .{
+        .press = .light,
+        .riposte_ok = true,
+        .mana = player_health.start_vessel,
+    };
+    p.update(riposte, &overworld.solid);
     try testing.expectEqual(combat.Move.light1, p.move);
     try testing.expect(p.move != .charge);
 }
@@ -452,9 +458,10 @@ test "a spell without the mana for it is turned down; the cast comes as the wind
     const testing = std.testing;
     var p = Player.init(overworld.spawn);
     p.weapon = .thunder;
-    p.update(.{ .press = .light, .mana = 5 }, &overworld.solid);
+    const price = combat.spec(.thunder, .light1).mana;
+    p.update(.{ .press = .light, .mana = price - 1 }, &overworld.solid);
     try testing.expect(p.events.no_mana and !p.events.denied and p.mode != .attack);
-    p.update(.{ .press = .light, .mana = 50 }, &overworld.solid);
+    p.update(.{ .press = .light, .mana = price }, &overworld.solid);
     var casts: u32 = 0;
     var at: u32 = 0;
     while (p.mode == .attack) {
@@ -470,7 +477,7 @@ test "a spell without the mana for it is turned down; the cast comes as the wind
 
 test "a blade has no spell: the spell press alone does nothing" {
     var p = Player.init(overworld.spawn);
-    p.update(.{ .press = .spell, .mana = combat.max_mana }, &overworld.solid);
+    p.update(.{ .press = .spell, .mana = player_health.start_vessel }, &overworld.solid);
     try std.testing.expect(p.mode != .attack and p.mode != .roll);
 }
 
@@ -528,8 +535,8 @@ test "the wolf: no parry, heavy howls standing and pounces in a run, no swap, qu
 
 test "a press held into the charge never shows its blade, its hit box or its slash frame" {
     const testing = std.testing;
-    const light: Player.Input = .{ .attack_held = true, .mana = combat.max_mana };
-    const heavy: Player.Input = .{ .heavy_held = true, .mana = combat.max_mana };
+    const light: Player.Input = .{ .attack_held = true, .mana = player_health.start_vessel };
+    const heavy: Player.Input = .{ .heavy_held = true, .mana = player_health.start_vessel };
     const presses = [_]struct { press: combat.Press, move: combat.Move, held: Player.Input }{
         .{ .press = .light, .move = .light1, .held = light },
         .{ .press = .heavy, .move = .heavy, .held = heavy },

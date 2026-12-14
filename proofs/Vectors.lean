@@ -40,6 +40,9 @@ def lcg (s : Nat) : Nat := (s * 1103515245 + 12345) % 2147483648
 
 def high (s : Nat) : Nat := s / 65536
 
+/-- the top 16 bits of the 31 bit state: a draw over all of u16 -/
+def high16 (s : Nat) : Nat := s / 32768
+
 /-- mostly plain words of 1 to 8 glyphs, some up to 35 glyphs, some bold, cursive or mixed;
 a word ends before the glyph that would make it wider than `cols` -/
 def randomWord (limit seed : Nat) : Word × Nat := Id.run do
@@ -179,11 +182,11 @@ def skilltreeCases : List (Nat × List Nat) :=
 
 def piecesLine (n : Nat) : String :=
   let h := Pieces.addN 4 20 160 ⟨60, 0⟩ n
-  let v := Pieces.addN 4 25 200 ⟨100, 0⟩ n
+  let v := Pieces.addN 4 10 145 ⟨25, 0⟩ n
   s!"{n} => {h.value} {h.pieces} {v.value} {v.pieces}"
 
 def piecesText : String :=
-  "# per=4 heart cap=160 step=20 start=60 stamina cap=200 step=25 start=100\n" ++
+  "# per=4 heart cap=160 step=20 start=60 vessel cap=145 step=10 start=25\n" ++
   "\n".intercalate ((List.range 81).map piecesLine) ++ "\n"
 
 def hpEdges : List Nat := [0, 1, 2, 9, 10, 11, 20, 60, 160, 255, 256, 1000, 65534, 65535]
@@ -237,17 +240,19 @@ def healthText : String := Id.run do
   let mut s := 7
   for _ in [0:300] do
     s := lcg s
-    let a := high s % 65536
+    let a := high16 s
     s := lcg s
-    let b := (if high s % 2 = 0 then high s / 2 % 80 else high s / 2 % 65536)
+    let small := high s % 2 = 0
     s := lcg s
-    let c := high s % 65536
+    let b := if small then high s % 80 else high16 s
+    s := lcg s
+    let c := high16 s
     out := out ++ [healthLine 0 a b 0, healthLine 1 a b c]
   for full in [60, 80, 100, 120, 140, 160] do
     for a in fullEdges do
       for b in fullEdges do
         out := out ++ [healthLine 0 a b 0, healthLine 1 a b full]
-  for m in [0, 24, 25, 99, 100, 112, 125, 150, 175, 199, 200, 255] do
+  for m in [0, 9, 10, 24, 25, 35, 99, 100, 135, 144, 145, 200, 255] do
     out := out ++ [s!"bar {m} => {Health.barMiddles m}"]
   for es in gameCases do
     out := out ++ [gameLine es]

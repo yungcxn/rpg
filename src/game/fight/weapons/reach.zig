@@ -20,7 +20,7 @@ pub const heap_px = 24.0;
 pub const heap_across = 10.0;
 pub const heap_behind = 8.0;
 // stamina each stride of the held run
-pub const ram_stamina = 5;
+pub const ram_stamina = 1;
 
 // long and narrow: two jabs and a stepping thrust, the point holding light mobs off at its
 // end; light held levels Reach for a run through the herd while stamina lasts, let go into a
@@ -36,7 +36,7 @@ pub const moves = .{
         .reach = 28,
         .sweep = 12,
         .step = 0.5,
-        .stamina = 18,
+        .stamina = 5,
         .chain_from = 13,
         .cancel_from = 16,
         .niche = .{ .stance = .level },
@@ -49,7 +49,7 @@ pub const moves = .{
         .reach = 28,
         .sweep = 12,
         .step = 0.5,
-        .stamina = 18,
+        .stamina = 5,
         .chain_from = 12,
         .cancel_from = 16,
         .niche = .{ .stance = .level },
@@ -62,7 +62,7 @@ pub const moves = .{
         .reach = 34,
         .sweep = 14,
         .step = 1.6,
-        .stamina = 25,
+        .stamina = 6,
         .chain_from = 18,
         .cancel_from = 22,
         .niche = .{ .stance = .level },
@@ -92,7 +92,7 @@ pub const moves = .{
         .reach = 32,
         .sweep = 20,
         .step = 0.8,
-        .stamina = 32,
+        .stamina = 8,
         .charges = true,
         .chain_from = 36,
         .cancel_from = 24,
@@ -107,7 +107,7 @@ pub const moves = .{
         .reach = 32,
         .sweep = 20,
         .step = 0.8,
-        .stamina = 32,
+        .stamina = 8,
         .chain_from = 34,
         .cancel_from = 22,
         .niche = .{ .back_hop = hop_px, .spring = 3.0 },
@@ -123,7 +123,7 @@ pub const moves = .{
         .damage = 10,
         .reach = 0,
         .step = 0,
-        .stamina = 70,
+        .stamina = 18,
         .cancel_from = 44,
         .niche = .{ .area = rake_reach[2], .back_hop = hop_px },
     },

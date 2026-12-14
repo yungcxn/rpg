@@ -30,7 +30,7 @@ pub const circle_px = 24;
 const circle_px_y = 14;
 const circle_band = 0.35;
 const circle_turn = 240;
-const circle_mana_s = 12;
+const circle_mana_s = 3;
 const circle_again = 40;
 
 /// the fire circle's state: lit or not, how far it has turned, the tick each mob and the dummy
@@ -220,7 +220,7 @@ fn scroll_at(dx: f32, kind: mob_types.Kind) Game {
     _ = test_util.mob_target(&g, dx);
     g.mobs.hp[0] = 1000;
     g.player.weapon = .fire;
-    g.vitals.mana = combat.max_mana;
+    g.vitals.mana = @floatFromInt(g.skilltree.vessel);
     return g;
 }
 
@@ -304,7 +304,7 @@ test "fire: the heavy lights the ring; it draws mana, catches a mob in it, goes 
     try t.expect(!g.fire_circle.on);
     g.step(test_util.press(.heavy));
     for (0..30) |_| g.step(.empty);
-    g.vitals.mana = 0.1;
+    g.vitals.mana = 0.01;
     g.step(.empty);
     try t.expect(!g.fire_circle.on);
 }
@@ -313,7 +313,7 @@ test "fire: the ring catches the dummy standing in it, then not again for a whil
     var g = Game.init_plain();
     g.mobs.n = 0;
     g.player.weapon = .fire;
-    g.vitals.mana = combat.max_mana;
+    g.vitals.mana = @floatFromInt(g.skilltree.vessel);
     test_util.feet_at(&g, Dummy.feet(overworld.baked.dummy) - @Vector(2, f32){ circle_px, 0 });
     g.fire_circle.on = true;
     step(&g, null);

@@ -83,22 +83,25 @@ test "the well heals fully" {
     try t.expect(g.sounds.contains(.bucket));
 }
 
-test "a whole new heart or vessel refills to the new max; a lone piece does not" {
+test "a whole new heart or vessel refills to the new max, the vessel both bars; a piece not" {
     const t = std.testing;
     var g = Game.init_plain();
     g.vitals.health = 1;
     g.vitals.stamina = 10;
+    g.vitals.mana = 10;
     for (0..Skilltree.pieces_per - 1) |_| {
         g.add_heart_piece();
-        g.add_stamina_piece();
+        g.add_vessel_piece();
     }
     try t.expectEqual(@as(u16, 1), g.vitals.health);
     try t.expectEqual(@as(f32, 10), g.vitals.stamina);
     g.add_heart_piece();
     try t.expectEqual(g.skilltree.max_health, g.vitals.health);
     try t.expectEqual(@as(f32, 10), g.vitals.stamina);
-    g.add_stamina_piece();
-    try t.expectEqual(@as(f32, @floatFromInt(g.skilltree.stamina_max)), g.vitals.stamina);
+    try t.expectEqual(@as(f32, 10), g.vitals.mana);
+    g.add_vessel_piece();
+    try t.expectEqual(@as(f32, @floatFromInt(g.skilltree.vessel)), g.vitals.stamina);
+    try t.expectEqual(@as(f32, @floatFromInt(g.skilltree.vessel)), g.vitals.mana);
     try t.expect(g.skilltree.max_health > Skilltree.start_health);
 
     g.skilltree.max_health = Skilltree.heart_cap;
@@ -117,10 +120,10 @@ test "health and stamina cap at the skill tree: pieces bought, hurt, heal, well,
         var g = Game.init_plain();
         for (0..pieces) |_| {
             g.add_heart_piece();
-            g.add_stamina_piece();
+            g.add_vessel_piece();
         }
         const full = g.skilltree.max_health;
-        const vessel: f32 = @floatFromInt(g.skilltree.stamina_max);
+        const vessel: f32 = @floatFromInt(g.skilltree.vessel);
         try t.expect(full >= Skilltree.start_health and full <= Skilltree.heart_cap);
 
         g.vitals.health = 1;

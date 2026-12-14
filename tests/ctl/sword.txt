@@ -11,9 +11,9 @@ step 1
 probe
 tap attack
 step 8
-expect mode=attack stamina<181
+expect mode=attack stamina<145
 probe
 expect palette=100.00 diff>0.5
 step 120
-expect mode=idle stamina>199
+expect mode=idle stamina>144
 weather auto

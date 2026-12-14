@@ -35,7 +35,7 @@ pub fn row(comptime w: combat.Weapon) Row {
         const s = c.moves.get(m);
         const last = k == c.lights - 1;
         // a light goes on at its chain point; the finisher plays out whole
-        out.chain_damage += f((s.damage + c.mob_bonus) * cuts(w, m));
+        out.chain_damage += f(cut_damage(w, m, s.damage + c.mob_bonus));
         out.chain_ticks += if (last) f(s.total()) else f(s.chain_from);
         out.chain_stamina += s.stamina;
         out.chain_area += s.reach * s.sweep / f(c.lights);
@@ -86,7 +86,8 @@ test "balance: the classes off the band and off the reach rule are the known one
     try std.testing.expectEqualSlices(combat.Weapon, &off_reach, comptime off(pays_for_reach));
 }
 
-// the cuts a move lands on each thing in its reach: Shears' snips cut twice
-fn cuts(w: combat.Weapon, m: combat.Move) u8 {
-    return if (w == .shears and @import("weapons/shears.zig").snips(m)) 2 else 1;
+// what a move lands on each thing in its reach: Shears' snips cut twice, the second weaker
+fn cut_damage(w: combat.Weapon, m: combat.Move, damage: u16) u16 {
+    const shears = @import("weapons/shears.zig");
+    return if (w == .shears and shears.snips(m)) damage + shears.second(damage) else damage;
 }

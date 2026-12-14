@@ -116,7 +116,7 @@ const blue: Beam = .{
     .sweep = 28,
     .lance = 14,
     .ease = .cubic,
-    .stamina = 14,
+    .stamina = 4,
 };
 const red: Beam = .{
     .windup = 5,
@@ -128,7 +128,7 @@ const red: Beam = .{
     .sweep = 32,
     .lance = 22,
     .ease = .quart,
-    .stamina = 16,
+    .stamina = 4,
 };
 const green: Beam = .{
     .windup = 6,
@@ -140,7 +140,7 @@ const green: Beam = .{
     .sweep = 36,
     .lance = 32,
     .ease = .expo,
-    .stamina = 18,
+    .stamina = 5,
 };
 
 pub const beam_blue = beam_moves(blue);
@@ -263,7 +263,7 @@ pub const punch = blk: {
     const recover = [charge_levels]u16{ 12, 14, 18, 22, 28 };
     const damage = [charge_levels]u16{ 20, 30, 40, 50, 70 };
     const poise = [charge_levels]u8{ 2, 4, 6, 8, 12 };
-    const stamina = [charge_levels]f32{ 10, 15, 20, 25, 30 };
+    const stamina = [charge_levels]f32{ 3, 4, 5, 6, 8 };
     for (0..charge_levels) |k| {
         @field(out, std.fmt.comptimePrint("level{d}", .{k + 1})) = .{
             .windup = windup[k],

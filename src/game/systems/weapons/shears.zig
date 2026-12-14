@@ -23,7 +23,7 @@ pub fn lead(game: *Game) void {
     if (p.fighter() != .shears or p.mode != .attack) return;
     const s = p.spec();
     if (shears.snips(p.move) and p.mode_ticks == s.windup + shears.second_cut) {
-        game.swing = .{};
+        game.swing = .{ .second = true };
         game_sound.cue(game, .shears_snip_off, game_sound.sound_kit(game).strike.get(p.move), 0);
     }
     if (p.move != .charged) return;
@@ -146,9 +146,10 @@ pub fn behind(game: *const Game, i: usize, from: @Vector(2, f32)) bool {
     return Fatigue.face_of(away, game.mobs.face[i]) == .back;
 }
 
-/// the damage of a blow, twice as deep into the back
-pub fn damage(base: u16, back: bool) u16 {
-    return if (back) base *| 2 else base;
+/// the damage of a blow: a snip's second cut a bit weaker, twice as deep into the back
+pub fn damage(base: u16, back: bool, second: bool) u16 {
+    const bite = if (second) shears.second(base) else base;
+    return if (back) bite *| 2 else bite;
 }
 
 /// a cut landed on mob i: a back cut bites with its own sound, and with Snap shut (the
@@ -192,7 +193,9 @@ test "shears: a snip cuts twice, one blade then the other" {
     var g = Game.init_plain();
     shears_at(&g, 18, .{ -1, 0 });
     swing(&g, .attack, 40);
-    try t.expectEqual(2000 - 2 * combat.spec(.shears, .light1).damage, g.mobs.hp[0]);
+    const first = combat.spec(.shears, .light1).damage;
+    try t.expect(shears.second(first) < first);
+    try t.expectEqual(2000 - first - shears.second(first), g.mobs.hp[0]);
 }
 
 test "shears: a blow into a mob's back cuts twice as deep, its front as plain" {

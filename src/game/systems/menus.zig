@@ -152,8 +152,8 @@ pub fn ui(self: *Game) void {
     u.bag.set(self.open(.bag));
     u.menu.set(self.open(.menu));
     u.step();
-    const bar_max = self.skilltree.stamina_max;
-    const fill = player_health.stamina_px(self.vitals.stamina, bar_max);
+    const bar_max = self.skilltree.vessel;
+    const fill = player_health.bar_fill(self.vitals.stamina, bar_max);
     u.hud.stamina(fill, bar_max, self.player.events.denied);
     u.hud.mana(self.player.events.no_mana);
     u.hud.hearts(self.vitals.health);

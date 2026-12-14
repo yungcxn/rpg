@@ -59,8 +59,8 @@ design combat: the user's decisions on combat systems, statuses, magic and shots
   with enhancers; 5 branches by play style (blade, body, signal, forms, hands), respec free
   at the well, costs 1 / 1-2 / 3 by depth with 40 enhancers, everything buyable; the blade
   branch a root plus 14 class nodes, each a new move or rule, never a bare percent.
-  Stamina vessels lengthen the bar (100 to 200); a whole new heart or vessel refills, a lone
-  piece does not (2026-12-05).
+  A vessel lengthens the stamina and mana bars (numbers below); a whole new heart or vessel
+  refills, a lone piece does not (2026-12-05).
 - skill tree menu (2026-12-05, round 2 approved, plans/ui.txt): a great old tree
   rendered in 3d like the world's trees, boughs themed by whose they are, wooden boards,
   smooth gliding view, bloom; style kept when it grows; a Tree row in the pause menu with an
@@ -179,7 +179,12 @@ statuses (the user 2026-12-07, q and a; none built yet):
   user's pick; so the heavy roll 6, the sprint roll +2), regen and the mana refill keep their
   time; 12 vessels of +10, cap 145; a vessel raises both stamina and mana. The bars grow
   linearly, no cap (the user: "grow in some metric quotient that makes sense"): one 3 px middle
-  per 10 points, one a vessel (2 at 25, 14 at 145).
+  per 10 points, one a vessel (2 at 25, 14 at 145). Built 2026-12-14: every roll x0.2 like the
+  picked three (the forms' 15 and 20 to 3 and 4); mana fills at the start bar's rate (25 in 20 s),
+  so a bigger vessel takes longer, as stamina; the mana bar fills per px like stamina, the wolf
+  gauge takes the bars' length; Boulderhead's second light 15 (rounding put its stamina per hp
+  under Fallow's and Well Chain's, against the reach rule); the held moves' step costs (flurry,
+  ram, whirl) round to 1, so those holds last 20 to 25 % longer.
 - charging while moving (the user 2026-12-13, a bug report, q and a): every class but the heavy
   ones (Bridgebreaker, Moon, Boulderhead stay rooted) walks slowly while its charge builds; the
   facing is kept for all charged moving, only the cyborg turns with the stick. Built

@@ -38,7 +38,7 @@ const View = @import("../View.zig");
 pub const min_view_w = @import("engine").frame.base_view[0];
 pub const view_h = 180;
 
-pub const max_ui = 960;
+pub const max_ui = 980;
 
 pub fn shake(game: *const Game) [2]f32 {
     if (game.shake == 0) return .{ 0, 0 };
@@ -116,7 +116,6 @@ pub fn sprites(
 // hands ahead of and over the feet
 // the stone rolls along the spikes' line: it and its rope sort over every one of the run's,
 // the tall ones nearest the viewer too, read in front
-const art_hud = @import("../art/hud.zig");
 const art_props = @import("../art/props.zig");
 const art_sheet = @import("../art/base/sheet.zig");
 const grid = @import("../world/overworld/grid.zig");
@@ -288,10 +287,8 @@ test "sprites: flat ground first, standing back to front, the hud last" {
     const order = try expect_flat_first(list);
     const flats, const world_part = .{ order.flats, order.world_part };
     const hearts = g.skilltree.max_health / player_health.heart;
-    const hud_count = hearts + 2 * hud.bar_pieces(
-        g.skilltree.stamina_max,
-    ) + 4 * art_hud.stamina.pieces +
-        4 + art_props.items.pips.len;
+    const hud_count = hearts + 6 * hud.bar_pieces(g.skilltree.vessel) + 4 +
+        art_props.items.pips.len;
     try std.testing.expectEqual(list.len - hud_count, world_part);
     for (flats + 1..world_part) |i|
         try std.testing.expect(engine.cull.bottom(list[i - 1]) <= engine.cull.bottom(list[i]));

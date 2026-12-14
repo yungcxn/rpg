@@ -44,16 +44,19 @@ theorem heal_up (h a full : Nat) (hh : h ≤ full) : h ≤ heal h a full := by s
 theorem heal_exact (h a full : Nat) (ha : h + a ≤ full) : heal h a full = h + a := by
   simp [heal]; omega
 
-/-- the stamina bar's middle pieces: 8 per hundred stamina, so one vessel (25) adds two -/
-def barMiddles (stamina_max : Nat) : Nat := stamina_max * 8 / 100
+/-- the stamina and mana bars' middle pieces: one per 10 points of the vessel, so one vessel
+(10) adds one -/
+def barMiddles (vessel : Nat) : Nat := vessel / 10
 
-theorem bar_vessel_adds_two (m : Nat) (h : m % 25 = 0) :
-    barMiddles (m + 25) = barMiddles m + 2 := by unfold barMiddles; omega
+theorem bar_vessel_adds_one (m : Nat) : barMiddles (m + 10) = barMiddles m + 1 := by
+  unfold barMiddles; omega
 
 theorem bar_mono (m n : Nat) (h : m ≤ n) : barMiddles m ≤ barMiddles n := by
   unfold barMiddles; omega
 
-theorem bar_start : barMiddles 100 = 8 := by decide
+theorem bar_start : barMiddles 25 = 2 := by decide
+
+theorem bar_cap : barMiddles 145 = 14 := by decide
 
 /-- a heal at any full of the skill tree's range lands at or under that full, and a full health
 stays put -/

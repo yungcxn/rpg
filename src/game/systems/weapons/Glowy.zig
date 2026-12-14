@@ -194,7 +194,7 @@ fn catch_it(game: *Game, i: usize) void {
     if (p.fighter() != .glowy or busy) return;
     if (cuts) {
         start(game, .catch_cut);
-        const full: f32 = @floatFromInt(game.skilltree.stamina_max);
+        const full: f32 = @floatFromInt(game.skilltree.vessel);
         const back = combat.spec(.glowy, .charged).stamina;
         game.vitals.stamina = @min(full, game.vitals.stamina + back);
     } else if (p.mode != .roll) start(game, .caught);

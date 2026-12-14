@@ -5,7 +5,7 @@
 // (a stab every 6 ticks, `flurry_stamina` each) until the bar runs dry; the heavy stab sticks
 // in a struck mob up to `rip_window` ticks, a heavy press rips it out; the second heavy drags
 // the blade across the whole body (the gunk is systems/weapons/dreck.zig)
-pub const flurry_stamina = 4;
+pub const flurry_stamina = 1;
 pub const rip_window = 40;
 pub const moves = .{
     .light1 = .{
@@ -16,7 +16,7 @@ pub const moves = .{
         .reach = 14,
         .sweep = 18,
         .step = 0.8,
-        .stamina = 12,
+        .stamina = 3,
         .chain_from = 8,
         .cancel_from = 10,
         .charges = false,
@@ -30,7 +30,7 @@ pub const moves = .{
         .reach = 14,
         .sweep = 18,
         .step = 0.8,
-        .stamina = 12,
+        .stamina = 3,
         .chain_from = 8,
         .cancel_from = 10,
         .charges = false,
@@ -45,7 +45,7 @@ pub const moves = .{
         .reach = 14,
         .sweep = 18,
         .step = 0.8,
-        .stamina = 12,
+        .stamina = 3,
         .chain_from = 8,
         .cancel_from = 10,
         .charges = false,
@@ -61,7 +61,7 @@ pub const moves = .{
         .reach = 14,
         .sweep = 30,
         .step = 0.4,
-        .stamina = 18,
+        .stamina = 5,
         .chain_from = 13,
         .cancel_from = 18,
         .charges = false,
@@ -77,7 +77,7 @@ pub const moves = .{
         .reach = 14,
         .sweep = 18,
         .step = 1.0,
-        .stamina = 25,
+        .stamina = 6,
         .chain_from = 12,
         .cancel_from = 22,
         .niche = .{ .stick = rip_window },
@@ -92,7 +92,7 @@ pub const moves = .{
         .reach = 15,
         .sweep = 40,
         .step = 0.4,
-        .stamina = 30,
+        .stamina = 8,
         .chain_from = 20,
         .cancel_from = 24,
     },
