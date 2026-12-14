@@ -130,8 +130,9 @@ gates (all green before done): zig run agent/tools/gate.zig
   incremental mode). Dev loop: zig build install -fincremental --watch --cache-dir
   .zig-cache-watch in one terminal (an edit is rebuilt in 0.2 s, a map.zig edit in 2 s, both
   before bin-reps and map-native: not re-measured; the watcher has its own cache, so ctl
-  --launch and the gate never race it; both write ./rpg and ./librpg.so, so do not run a
-  golden run while an edit is rebuilding), ./rpg in the other: it swaps in each rebuilt
+  --launch and the gate never race its cache; both write ./rpg and ./librpg.so: a script's
+  game runs --no-watch and keeps its library, but a script launched after a watcher install
+  takes the new ./rpg, so stop the watcher for a gate), ./rpg in the other: it swaps in each rebuilt
   library keeping the running state (hot reload, kb/design/dev.txt dev mode; an exe side
   engine change is refused: restart). A game compile of many minutes is a regression:
   time it alone with -fno-emit-bin.

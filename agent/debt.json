@@ -12,11 +12,6 @@
     },
     {
       "at": "2026-12-02 00:00",
-      "what": "flake: tests/ctl/light_fx.txt failed twice on 2026-12-02 (a step's probe diff=0.00 where > 5 or > 0.1 was expected), both beside a parallel agent build; reruns green. Cause found 2026-12-14: a build beside the gate (there a VS Code zig build --watch) reinstalls ./librpg.so, the ctl-launched dev games hot reload mid script (rpg-live log: ok reload) and the probe line (dump_skip) is gone: motion.txt, cards.txt answered 'err unknown field'. Upgrade: ctl --launch games without the file watch, or the gate refusing while another zig build runs.",
-      "note": ""
-    },
-    {
-      "at": "2026-12-02 00:00",
       "what": "shortcut: two px raster options for poses past the cell (2026-12-02 merge): wide <tiles> pads the export (player), cell <w> <h> crops a bigger export (wolf, robot); one would do",
       "note": ""
     },
@@ -64,8 +59,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-14 16:25",
-      "secs": 100.299892987,
+      "at": "2026-12-14 16:51",
+      "secs": 22.654267807,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -131,8 +126,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-14 16:22",
-      "secs": 30.758,
+      "at": "2026-12-14 16:40",
+      "secs": 30.498,
       "budget": 20,
       "cmd": "zig build check",
       "note": ""

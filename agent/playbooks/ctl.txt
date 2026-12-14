@@ -80,7 +80,8 @@ probed frame, png); never import or screen grabs. --size WxH opens the game at t
   view, the toggles (paused, fx, debug) and the mixer: sounds go on mid note (about 10 ms each,
   the mix thread's block).
 - reload swaps in ./librpg.so as if rebuilt (dev builds; the exe does it by itself when an
-  install rewrites the file): the state comes back whole; replies ms= art= (atlases
+  install rewrites the file, except a --launch script's game: --no-watch): the state comes
+  back whole; replies ms= art= (atlases
   re-uploaded) added= gone= retyped=, or err reload ...: restart (exe side engine change).
   With a running game (./rpg --ctl <sock>) and a watcher build, a code edit shows in the
   same run: dump, edit, wait for the reload line, restore, step (tests/ctl/reload.txt).

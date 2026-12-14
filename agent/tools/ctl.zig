@@ -41,7 +41,9 @@ const usage =
     \\      run; --sound <file> keeps it there to listen to (zig build loud) or cut for a page
     \\      --stay: the game keeps running at .zig-cache/rpg-stay.sock after the commands (no
     \\      quit, no exit or log check); drive it with `ctl <that socket> <cmd>...`, a rebuild
-    \\      (zig build install) swaps its library in (hot reload), `quit` ends it
+    \\      (zig build install) swaps its library in (hot reload), `quit` ends it; without
+    \\      --stay the game runs --no-watch: a build beside the script never swaps its library
+    \\      halfway, only a `reload` line does
     \\general:
     \\  sends each argument as one command line and prints the one reply line per command
     \\  `@file` sends a scenario file line by line (blank lines and `#` comments skipped)
@@ -248,6 +250,7 @@ fn launch(
     var argv: std.ArrayList([]const u8) = .empty;
     try argv.appendSlice(arena, &.{ game_exe, "--ctl", sock, "--title", test_title, "--paused" });
     try argv.appendSlice(arena, &.{ "--sound-file", sound_path });
+    if (!how.stay) try argv.append(arena, "--no-watch");
     try argv.appendSlice(arena, game_args);
     var child = try std.process.spawn(io, .{
         .argv = argv.items,

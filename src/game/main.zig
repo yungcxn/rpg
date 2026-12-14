@@ -35,25 +35,25 @@ pub fn main(init: std.process.Init) !void {
     const arena = init.arena.allocator();
     const gpa = init.gpa;
     const argv = try init.minimal.args.toSlice(arena);
-    const opts = engine.args.parse(Options, argv[1..]) catch |err| {
+    const options = engine.args.parse(Options, argv[1..]) catch |err| {
         refuse("{s}", .{@errorName(err)});
     };
-    if (opts.dev_only()) |flag| refuse("{s} is a dev build's (zig build -Ddev)", .{flag});
+    if (options.dev_only()) |flag| refuse("{s} is a dev build's (zig build -Ddev)", .{flag});
 
     var platform = engine.Platform.init(.{
-        .title = try arena.dupeSentinel(u8, opts.title, 0),
+        .title = try arena.dupeSentinel(u8, options.title, 0),
         .io = init.io,
-        .size = .{ opts.width, opts.height },
-        .headless = opts.headless,
+        .size = .{ options.width, options.height },
+        .headless = options.headless,
         .offscreen = init.environ_map.get("RPG_OFFSCREEN") != null,
-        .quiet = opts.quiet_window,
+        .quiet = options.quiet_window,
     }) catch |err| crash(err);
     defer platform.deinit();
 
     var lib: if (build_options.dev) engine.Reload else void = undefined;
-    if (build_options.dev) lib = engine.Reload.open(init.io, opts.game, 0) catch |err| {
+    if (build_options.dev) lib = engine.Reload.open(init.io, options.game, 0) catch |err| {
         const why = @errorName(err);
-        refuse("game library {s}: {s} (zig build install writes it)", .{ opts.game, why });
+        refuse("game library {s}: {s} (zig build install writes it)", .{ options.game, why });
     };
     const api = if (build_options.dev) lib.api else in_place.api;
 
@@ -63,20 +63,20 @@ pub fn main(init: std.process.Init) !void {
     var tables: engine.Mixer.Tables = undefined;
     api.mixer_tables(&tables);
     var audio: engine.Audio = .{};
-    audio.start(tables, init.io, opts.sound_file);
+    audio.start(tables, init.io, options.sound_file);
 
     var ctl: ?engine.Ctl = null;
-    if (build_options.dev and opts.ctl.len > 0) {
-        const path = try arena.dupeSentinel(u8, opts.ctl, 0);
+    if (build_options.dev and options.ctl.len > 0) {
+        const path = try arena.dupeSentinel(u8, options.ctl, 0);
         ctl = engine.Ctl.init(path) catch |err| crash(err);
     }
-    defer if (ctl) |*c| c.deinit();
+    defer if (ctl) |*channel| channel.deinit();
 
     var host: engine.Host = .{
         .platform = &platform,
         .renderer = &renderer,
         .audio = &audio,
-        .ctl = if (ctl) |*c| c else null,
+        .ctl = if (ctl) |*channel| channel else null,
         .io = init.io,
         .gpa = gpa,
     };
@@ -87,18 +87,19 @@ pub fn main(init: std.process.Init) !void {
         .session = gpa.alignedAlloc(u8, session_align, api.session_size()) catch |err| crash(err),
         .assets = engine.capture.assets(&config.atlases),
     };
-    if (!api.init(running.session.ptr, &host, &opts)) std.process.exit(2);
+    if (!api.init(running.session.ptr, &host, &options)) std.process.exit(2);
 
     while (!platform.poll() and !running.api.quit(running.session.ptr)) {
         if (build_options.dev) {
             const asked = host.reload_asked;
             host.reload_asked = false;
-            if (asked or running.lib.changed(init.io, platform.seconds())) {
-                const reply = swap(&running, &host, &opts);
+            const watched = !options.no_watch;
+            if (asked or (watched and running.lib.changed(init.io, platform.seconds()))) {
+                const reply = swap(&running, &host, &options);
                 if (std.mem.startsWith(u8, reply, "err")) running.lib.refuse();
                 if (!asked) {
                     std.log.info("{s}", .{reply});
-                } else if (host.ctl) |c| c.reply(reply);
+                } else if (host.ctl) |channel| channel.reply(reply);
             }
         }
         if (!running.api.frame(running.session.ptr, &host)) crash(error.RenderFailed);
@@ -116,10 +117,10 @@ var reply_buf: [256]u8 = undefined;
 
 // the running game into a newly built library: its state dumped, a fresh session in the new
 // code loaded from it, the atlases re-uploaded when the art changed; a refusal keeps the old
-fn swap(running: *Running, host: *engine.Host, opts: *const Options) []const u8 {
+fn swap(running: *Running, host: *engine.Host, options: *const Options) []const u8 {
     const started = host.platform.seconds();
     running.serial += 1;
-    var next = engine.Reload.open(host.io, opts.game, running.serial) catch |err| {
+    var next = engine.Reload.open(host.io, options.game, running.serial) catch |err| {
         return switch (err) {
             error.EngineChanged => "err reload: the exe's engine changed (window, renderer, " ++
                 "audio or a type both sides share): restart",
@@ -136,7 +137,7 @@ fn swap(running: *Running, host: *engine.Host, opts: *const Options) []const u8 
         next.close();
         return "err reload: out of memory for the session";
     };
-    var fresh = opts.*;
+    var fresh = options.*;
     fresh.record = "";
     fresh.give = "";
     var report: engine.dump.Report = .{};

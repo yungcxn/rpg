@@ -63,8 +63,8 @@
           "title": "apply folder by folder: same tests, goldens, perf; no behavior change",
           "state": "running",
           "notes": [
-            "done: src/engine, src/game parts, systems, view, dev (2026-12-14); next: top files",
-            "then tools, agent/tools, tests; dev code is proved on librpg.so (textcheck DEV=1)",
+            "done: src/engine, src/game parts, systems, view, dev, top files (2026-12-14)",
+            "next tools (proof: derived assets same), agent/tools, tests; dev code: textcheck DEV=1",
             "kept: one letter fields (Mobs.n, Anim.t), n as the out[n..] sprite cursor in view"
           ]
         },

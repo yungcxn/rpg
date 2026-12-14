@@ -20,12 +20,12 @@ pub const api: engine.Host.Api = .{
 
 pub const session_align = @alignOf(Session);
 
-fn session(p: *anyopaque) *Session {
-    return @ptrCast(@alignCast(p));
+fn session(pointer: *anyopaque) *Session {
+    return @ptrCast(@alignCast(pointer));
 }
 
-fn host(p: *anyopaque) *engine.Host {
-    return @ptrCast(@alignCast(p));
+fn host(pointer: *anyopaque) *engine.Host {
+    return @ptrCast(@alignCast(pointer));
 }
 
 pub export fn rpg_stamp() callconv(.c) u64 {
@@ -36,41 +36,49 @@ pub export fn rpg_session_size() callconv(.c) usize {
     return @sizeOf(Session);
 }
 
-pub export fn rpg_init(s: *anyopaque, h: *anyopaque, o: *const anyopaque) callconv(.c) bool {
-    const options: *const Options = @ptrCast(@alignCast(o));
-    session(s).init(host(h), options) catch return false;
+pub export fn rpg_init(
+    session_ptr: *anyopaque,
+    host_ptr: *anyopaque,
+    options_ptr: *const anyopaque,
+) callconv(.c) bool {
+    const options: *const Options = @ptrCast(@alignCast(options_ptr));
+    session(session_ptr).init(host(host_ptr), options) catch return false;
     return true;
 }
 
-pub export fn rpg_frame(s: *anyopaque, h: *anyopaque) callconv(.c) bool {
-    session(s).frame(host(h)) catch return false;
+pub export fn rpg_frame(session_ptr: *anyopaque, host_ptr: *anyopaque) callconv(.c) bool {
+    session(session_ptr).frame(host(host_ptr)) catch return false;
     return true;
 }
 
-pub export fn rpg_quit(s: *const anyopaque) callconv(.c) bool {
-    const self: *const Session = @ptrCast(@alignCast(s));
-    return self.quit();
+pub export fn rpg_quit(session_ptr: *const anyopaque) callconv(.c) bool {
+    const running: *const Session = @ptrCast(@alignCast(session_ptr));
+    return running.quit();
 }
 
-pub export fn rpg_finish(s: *anyopaque) callconv(.c) void {
-    session(s).finish();
+pub export fn rpg_finish(session_ptr: *anyopaque) callconv(.c) void {
+    session(session_ptr).finish();
 }
 
-pub export fn rpg_keep(s: *anyopaque, h: *anyopaque, bytes: *anyopaque) callconv(.c) bool {
+pub export fn rpg_keep(
+    session_ptr: *anyopaque,
+    host_ptr: *anyopaque,
+    bytes: *anyopaque,
+) callconv(.c) bool {
     const out: *engine.Host.Bytes = @ptrCast(@alignCast(bytes));
-    session(s).keep(host(h), out) catch return false;
+    session(session_ptr).keep(host(host_ptr), out) catch return false;
     return true;
 }
 
 pub export fn rpg_put_back(
-    s: *anyopaque,
-    h: *anyopaque,
+    session_ptr: *anyopaque,
+    host_ptr: *anyopaque,
     bytes: *const anyopaque,
     report: *anyopaque,
 ) callconv(.c) bool {
     const in: *const engine.Host.Bytes = @ptrCast(@alignCast(bytes));
     const out: *engine.dump.Report = @ptrCast(@alignCast(report));
-    out.* = session(s).put_back(host(h), in) catch |err| {
+    out.* = session(session_ptr).put_back(host(host_ptr), in) catch |err| {
         std.log.err("put back: {s}", .{@errorName(err)});
         return false;
     };
