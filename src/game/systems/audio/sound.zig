@@ -31,7 +31,7 @@ pub fn cue(game: *Game, base: recipes.Id, kit_cue: kit.Cue, pan: i8) void {
 }
 
 pub fn hit_cue(game: *Game, base: recipes.Id, kit_cue: kit.Cue, pan: i8) void {
-    cue_off(game, base, kit_cue, pan, player_sounds.wander(game, Game.hit_wander));
+    cue_off(game, base, kit_cue, pan, player_sounds.wander(game, player_sounds.hit_wander));
 }
 
 fn cue_off(game: *Game, base: recipes.Id, kit_cue: kit.Cue, pan: i8, off: i8) void {

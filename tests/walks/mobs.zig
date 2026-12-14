@@ -676,7 +676,7 @@ fn explore_mob(gpa: std.mem.Allocator, k: sim.mob_types.Kind, comptime walk: Wal
     };
     const bar = @as(usize, kind_row.poise) + 1;
     // the exact walk deals whole half hearts: the step reads hp only as 0 or more (verify.txt)
-    const halves_max = kind_row.hp / sim.player_health.half_heart;
+    const halves_max = kind_row.hp / sim.fight_hp.half_heart;
     const damages: usize = if (walk == .main) 3 else @as(usize, halves_max) + 1;
     const blows = damages * bar * sides;
     const nights: usize = if (kind_row.beam != null) 2 else 1;
@@ -711,7 +711,7 @@ fn explore_mob(gpa: std.mem.Allocator, k: sim.mob_types.Kind, comptime walk: Wal
                     const event_blows: usize = if (event == .hit) blows else 1;
                     for (0..event_blows) |x| {
                         const d: u16 = @intCast(x / sides / bar);
-                        const halves = d * sim.player_health.half_heart;
+                        const halves = d * sim.fight_hp.half_heart;
                         const blow: Blow = .{
                             .damage = if (walk == .main)
                                 ([3]u16{ 0, 1, kind_row.hp })[d]

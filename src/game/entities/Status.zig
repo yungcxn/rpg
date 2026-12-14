@@ -3,19 +3,19 @@
 // a hit adds a stack, each stack runs its own clock and drops alone, so an effect fades step by
 // step (kb/design/combat.txt statuses); one table for every carrier, sized so it never runs full
 const std = @import("std");
-const status = @import("../../fight/status.zig");
+const fight_status = @import("../fight/status.zig");
 
 const Status = @This();
-const Slow = @import("Status/Slow.zig");
-const Poison = @import("Status/Poison.zig");
-const Burn = @import("Status/Burn.zig");
-const Charge = @import("Status/Charge.zig");
-const Stun = @import("Status/Stun.zig");
-const mob_types = @import("../../entities/mobs/types.zig");
-const mob_kinds = @import("../../entities/mobs/kinds.zig");
+const StatusSlow = @import("Status/Slow.zig");
+const StatusPoison = @import("Status/Poison.zig");
+const StatusBurn = @import("Status/Burn.zig");
+const StatusCharge = @import("Status/Charge.zig");
+const StatusStun = @import("Status/Stun.zig");
+const mobs_types = @import("mobs/types.zig");
+const mobs_kinds = @import("mobs/kinds.zig");
 
 pub const Rule = struct { max: u3, ticks: u16 };
-pub const rules = std.EnumArray(status.Kind, Rule).init(.{
+pub const rules = std.EnumArray(fight_status.Kind, Rule).init(.{
     .slow = .{ .max = 2, .ticks = 3 * 60 },
     .mend = .{ .max = 6, .ticks = 60 },
     .annoying = .{ .max = 3, .ticks = 3 * 60 },
@@ -32,7 +32,7 @@ pub const misfire_share = [_]f32{ 0, 0.5, 0.75, 1 };
 /// how near a mob must be to turn on an annoying source, by its stacks
 pub const annoy_reach = [_]f32{ 0, 32, 48, 64 };
 comptime {
-    std.debug.assert(Charge.every.len == rules.get(.charge).max + 2);
+    std.debug.assert(StatusCharge.every.len == rules.get(.charge).max + 2);
     std.debug.assert(annoy_reach.len == rules.get(.annoying).max + 1);
 }
 const max_stacks = 6;
@@ -49,39 +49,39 @@ pub const Carrier = enum(u8) {
 
 const Entry = struct {
     carrier: Carrier = .player,
-    kind: status.Kind = .slow,
+    kind: fight_status.Kind = .slow,
     stacks: u3 = 0,
     timers: [max_stacks]u16 = @splat(0),
 };
 
 /// a carrier index: the player, then each mob
-pub const carriers = mob_types.max + 1;
+pub const carriers = mobs_types.max + 1;
 
-pub const capacity = (mob_types.max + 1) * std.enums.values(status.Kind).len;
+pub const capacity = (mobs_types.max + 1) * std.enums.values(fight_status.Kind).len;
 
 /// stacks that ran out on a tick
-pub const Drop = struct { carrier: Carrier, kind: status.Kind, n: u3 };
+pub const Drop = struct { carrier: Carrier, kind: fight_status.Kind, n: u3 };
 
 entries: [capacity]Entry = @splat(.{}),
-slow: Slow = .{},
-poison: Poison = .{},
-fire: Burn = .{},
-charge: Charge = .{},
-stuns: Stun = .{},
+slow: StatusSlow = .{},
+poison: StatusPoison = .{},
+fire: StatusBurn = .{},
+charge: StatusCharge = .{},
+stuns: StatusStun = .{},
 
 /// a mob kind's standing against a status (its kind row)
-pub fn affinity(mob_kind: mob_types.Kind, kind: status.Kind) status.Affinity {
-    return mob_kinds.table.get(mob_kind).resist.get(kind);
+pub fn affinity(mob_kind: mobs_types.Kind, kind: fight_status.Kind) fight_status.Affinity {
+    return mobs_kinds.table.get(mob_kind).resist.get(kind);
 }
 
 /// the stacks a mob of kind `k` may take: none immune, one more weak
-pub fn max_for(mob_kind: mob_types.Kind, kind: status.Kind) u3 {
+pub fn max_for(mob_kind: mobs_types.Kind, kind: fight_status.Kind) u3 {
     return max_of(mob_kind, kind, rules.get(kind).max);
 }
 
 /// the stacks a mob of kind `k` may take where a source allows `max` (the moon sword's
 /// level 1 mist one)
-pub fn max_of(mob_kind: mob_types.Kind, kind: status.Kind, max: u3) u3 {
+pub fn max_of(mob_kind: mobs_types.Kind, kind: fight_status.Kind, max: u3) u3 {
     return switch (affinity(mob_kind, kind)) {
         .immune => 0,
         .normal => max,
@@ -96,7 +96,7 @@ pub fn acts(self: *Status, carrier: Carrier) bool {
     return self.slow.acts(@backingInt(carrier), self.pace(carrier));
 }
 
-fn find(self: *const Status, carrier: Carrier, kind: status.Kind) ?usize {
+fn find(self: *const Status, carrier: Carrier, kind: fight_status.Kind) ?usize {
     for (self.entries, 0..) |entry, k| {
         const held = entry.stacks > 0 and entry.carrier == carrier and entry.kind == kind;
         if (held) return k;
@@ -104,14 +104,14 @@ fn find(self: *const Status, carrier: Carrier, kind: status.Kind) ?usize {
     return null;
 }
 
-pub fn stacks(self: *const Status, carrier: Carrier, kind: status.Kind) u3 {
+pub fn stacks(self: *const Status, carrier: Carrier, kind: fight_status.Kind) u3 {
     const index = self.find(carrier, kind) orelse return 0;
     return self.entries[index].stacks;
 }
 
 /// mob i takes `count` stacks of `kind` up to `most`, each lasting the rule's ticks; false when
 /// it can carry none (a status weapon's hit is this call)
-pub fn inflict(self: *Status, i: usize, kind: status.Kind, most: u3, count: usize) bool {
+pub fn inflict(self: *Status, i: usize, kind: fight_status.Kind, most: u3, count: usize) bool {
     if (most == 0) return false;
     for (0..count) |_| self.add(.mob(i), kind, rules.get(kind).ticks, most);
     return true;
@@ -119,7 +119,7 @@ pub fn inflict(self: *Status, i: usize, kind: status.Kind, most: u3, count: usiz
 
 /// a stack of `ticks`, up to `max` (the rule's, one more on a weak mob): past it the stack
 /// nearest its end starts over
-pub fn add(self: *Status, carrier: Carrier, kind: status.Kind, ticks: u16, max: u3) void {
+pub fn add(self: *Status, carrier: Carrier, kind: fight_status.Kind, ticks: u16, max: u3) void {
     if (max == 0 or ticks == 0) return;
     const index = self.find(carrier, kind) orelse for (self.entries, 0..) |entry, free| {
         if (entry.stacks == 0) {
@@ -208,7 +208,8 @@ pub fn tick(self: *Status, out: *[capacity]Drop) []Drop {
 pub fn stun(self: *Status, carrier: Carrier, max: u3) bool {
     if (max == 0 or self.stuns.left[@backingInt(carrier)] > 0) return false;
     self.add(carrier, .stun, rules.get(.stun).ticks, max);
-    self.stuns.left[@backingInt(carrier)] = Stun.ticks * @as(u16, self.stacks(carrier, .stun));
+    const held: u16 = self.stacks(carrier, .stun);
+    self.stuns.left[@backingInt(carrier)] = StatusStun.ticks * held;
     return true;
 }
 
@@ -218,7 +219,7 @@ pub fn is_stunned(self: *const Status, carrier: Carrier) bool {
 
 /// the share of speed left: 1 with no slow, 25% less a stack
 pub fn pace(self: *const Status, carrier: Carrier) f32 {
-    return Slow.pace(self.stacks(carrier, .slow));
+    return StatusSlow.pace(self.stacks(carrier, .slow));
 }
 
 const t = std.testing;
@@ -259,17 +260,17 @@ test "carriers and kinds keep apart; a cleared carrier keeps nothing; immune tak
 
 test "the table holds every kind on every carrier at once" {
     var statuses: Status = .{};
-    for (0..mob_types.max + 1) |slot| for (std.enums.values(status.Kind)) |kind| {
+    for (0..mobs_types.max + 1) |slot| for (std.enums.values(fight_status.Kind)) |kind| {
         statuses.add(@fromBackingInt(@intCast(slot)), kind, 9, rules.get(kind).max);
     };
-    for (0..mob_types.max + 1) |slot| for (std.enums.values(status.Kind)) |kind| {
+    for (0..mobs_types.max + 1) |slot| for (std.enums.values(fight_status.Kind)) |kind| {
         try t.expectEqual(1, statuses.stacks(@fromBackingInt(@intCast(slot)), kind));
     };
 }
 
 // every state one entry reaches under adds and ticks, small clocks walked whole: stacks in
 // range, a tick drops exactly the stacks at 1, a stack never outlives the ticks it was given
-test "a status entry walked whole: stacks in range, drops exactly at their end" {
+test "a fight_status entry walked whole: stacks in range, drops exactly at their end" {
     const Seen = std.AutoHashMapUnmanaged([max_stacks + 1]u16, void);
     var seen: Seen = .empty;
     defer seen.deinit(t.allocator);

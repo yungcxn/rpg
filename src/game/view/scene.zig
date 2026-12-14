@@ -37,7 +37,7 @@ const art_props = @import("../art/props.zig");
 const art_sheet = @import("../art/base/sheet.zig");
 const grid = @import("../world/overworld/grid.zig");
 const player_look = @import("../player/look.zig");
-const player_health = @import("../player/health.zig");
+const fight_hp = @import("../fight/hp.zig");
 
 pub const min_view_w = engine.frame.base_view[0];
 pub const view_h = 180;
@@ -45,9 +45,9 @@ pub const view_h = 180;
 pub const max_ui = 980;
 
 pub fn shake(game: *const Game) [2]f32 {
-    if (game.shake == 0) return .{ 0, 0 };
-    const side: f32 = if (game.shake % 2 == 0) 1 else -1;
-    return .{ side, if (game.shake > 3) side * 0.5 else 0 };
+    if (game.juice.shake == 0) return .{ 0, 0 };
+    const side: f32 = if (game.juice.shake % 2 == 0) 1 else -1;
+    return .{ side, if (game.juice.shake > 3) side * 0.5 else 0 };
 }
 
 pub fn focus(game: *const Game, look: View) [2]f32 {
@@ -276,7 +276,7 @@ test "sprites: flat ground first, standing back to front, the hud last" {
     const list = sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     const order = try expect_flat_first(list);
     const flats, const world_part = .{ order.flats, order.world_part };
-    const hearts = game.skilltree.max_health / player_health.heart;
+    const hearts = game.skilltree.max_health / fight_hp.heart;
     const hud_count = hearts + 6 * hud.bar_pieces(game.skilltree.vessel) + 4 +
         art_props.items.pips.len;
     try std.testing.expectEqual(list.len - hud_count, world_part);
@@ -375,7 +375,7 @@ pub fn frame(
         .normals = fx.normals,
         .clouds = fx.clouds,
         .wind = fx.wind,
-        .impact = fx.impact and game.impact > 0,
+        .impact = fx.impact and game.juice.impact > 0,
         .fog = sky.of(.fog),
         .gust = sky.gusts(),
     };

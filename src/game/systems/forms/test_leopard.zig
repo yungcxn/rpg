@@ -1,7 +1,7 @@
 //! tests: the animal-ring changes into the leopard; its bounds, strikes and night eyes on the world
 
 const std = @import("std");
-const player_health = @import("../../player/health.zig");
+const fight_hp = @import("../../fight/hp.zig");
 const t = std.testing;
 const Game = @import("../../Game.zig");
 const bound = @import("../../player/bound.zig");
@@ -47,7 +47,7 @@ test "a jab plays the punch and draws no sword; a hit taken hisses" {
     var game = leopard();
     game.step(test_util.press(.attack));
     try t.expect(game.player.mode == .attack and game.sounds.contains(.leo_jab));
-    game.hurt(player_health.half_heart, .{ game.player.pos[0] - 8, game.player.pos[1] });
+    game.hurt(fight_hp.half_heart, .{ game.player.pos[0] - 8, game.player.pos[1] });
     try t.expect(game.sounds.contains(.leo_hiss));
 }
 

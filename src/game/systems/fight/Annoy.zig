@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const Game = @import("../../Game.zig");
-const Status = @import("Status.zig");
+const EntitiesStatus = @import("../../entities/Status.zig");
 const Uses = @import("../world/Uses.zig");
 const engine = @import("engine");
 const mob_types = @import("../../entities/mobs/types.zig");
@@ -28,7 +28,7 @@ pub fn gather(game: *const Game) Annoy {
     const mobs = &game.mobs;
     for (0..mobs.n) |i| {
         if (!mobs.alive(i)) continue;
-        const stacks = game.statuses.stacks(Status.Carrier.mob(i), .annoying);
+        const stacks = game.statuses.stacks(EntitiesStatus.Carrier.mob(i), .annoying);
         if (stacks > 0) sources.put(mobs.middle(i), stacks, @intCast(i));
     }
     const bait = Uses.bait_stacks(&game.uses);
@@ -38,7 +38,7 @@ pub fn gather(game: *const Game) Annoy {
 
 fn put(self: *Annoy, at: @Vector(2, f32), stacks: u3, who: u8) void {
     self.at[self.n] = at;
-    self.reach[self.n] = Status.annoy_reach[stacks];
+    self.reach[self.n] = EntitiesStatus.annoy_reach[stacks];
     self.who[self.n] = who;
     self.n += 1;
 }

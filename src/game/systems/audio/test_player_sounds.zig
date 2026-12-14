@@ -63,14 +63,14 @@ test "a turn on the move plants a foot (the wolf's claws dig in), a stop the tra
 test "every hit a little off in pitch: within a semitone, many values" {
     const t = std.testing;
     var game = Game.init_plain();
-    var seen: std.StaticBitSet(2 * Game.hit_wander + 1) = .empty;
+    var seen: std.StaticBitSet(2 * player_sounds.hit_wander + 1) = .empty;
     for (0..200) |k| {
         game.tick = @intCast(k);
-        const wander = player_sounds.wander(&game, Game.hit_wander);
-        try t.expect(wander >= -Game.hit_wander and wander <= Game.hit_wander);
-        seen.set(@intCast(@as(i16, wander) + Game.hit_wander));
+        const wander = player_sounds.wander(&game, player_sounds.hit_wander);
+        try t.expect(wander >= -player_sounds.hit_wander and wander <= player_sounds.hit_wander);
+        seen.set(@intCast(@as(i16, wander) + player_sounds.hit_wander));
     }
-    try t.expect(seen.count() > Game.hit_wander);
+    try t.expect(seen.count() > player_sounds.hit_wander);
 }
 
 test "the wolf breathes at rest, pants after a long run; the human is silent" {

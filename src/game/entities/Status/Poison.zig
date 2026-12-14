@@ -1,16 +1,12 @@
 //! poison: each stack drains `drained_hp` per `px` the carrier moves (steps, knocks, pulls)
 const std = @import("std");
 const Status = @import("../Status.zig");
-const Game = @import("../../../Game.zig");
-const test_util = @import("../../test_util.zig");
-const engine = @import("engine");
-const grid = @import("../../../world/overworld/grid.zig");
-const player_health = @import("../../../player/health.zig");
+const fight_hp = @import("../../fight/hp.zig");
 
 const Poison = @This();
 
 pub const px = 48;
-pub const drained_hp = player_health.half_heart;
+pub const drained_hp = fight_hp.half_heart;
 
 // where each carrier stood last tick, and the poisoned px times stacks not yet drained; a
 // carrier freshly poisoned is unplaced until its next drain notes where it stands
@@ -84,32 +80,4 @@ test "poison fuzz: the drain never loses or invents a px" {
         try t.expect(held >= 0 and held < px);
         try t.expectEqual(weighted, drained * px + held);
     }
-}
-
-test "poison in the game: a mob moved poisoned falls at 0, mob_down heard" {
-    var game = Game.init_plain();
-    _ = test_util.mob_target(&game, 60);
-    for (0..3) |_| game.statuses.add(Status.Carrier.mob(0), .poison, 60_000, 3);
-    var fell = false;
-    while (game.mobs.alive(0)) {
-        game.mobs.pos[0][0] += 2;
-        game.step(.empty);
-        fell = game.sounds.contains(.mob_down);
-    }
-    try t.expect(fell and game.mobs.state[0] == .down);
-}
-
-test "poison: a mob left behind rests at home fresh, its stacks gone, the trip not drained" {
-    var game = Game.init_plain();
-    _ = test_util.mob_target(&game, 60);
-    const carrier = Status.Carrier.mob(0);
-    for (0..3) |_| game.statuses.add(carrier, .poison, 60_000, 3);
-    game.step(.empty);
-    game.mobs.pos[0][0] += 120;
-    const far = engine.layout.tile_px * @as(f32, @floatFromInt(grid.w - 8));
-    game.player.place(.{ far, far / 2 });
-    game.step(.empty);
-    try t.expect(game.mobs.alive(0));
-    try t.expectEqual(game.mobs.row(0).hp, game.mobs.hp[0]);
-    try t.expectEqual(0, game.statuses.stacks(carrier, .poison));
 }

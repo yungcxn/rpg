@@ -1,6 +1,7 @@
 //! Boulderhead in play (kb/design/weapons.txt): the pendulum's drag and knock, the crush, the crack
 
 const std = @import("std");
+const FxJuice = @import("../../fx/Juice.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const combat = @import("../../fight/combat.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
@@ -121,11 +122,11 @@ pub fn step(game: *Game, box: ?[4]f32) void {
     const impact = engine.vecmath.middle(blow_box);
     if (spec.motion == .boulderhead_slam) {
         crush(game, impact, spec);
-        ground_blow(game, impact, crush_clods, Game.leap_shake);
+        ground_blow(game, impact, crush_clods, FxJuice.leap_shake);
         game_sound.play_at(game, .boulderhead_crush_land, impact[0]);
     }
     if (player.move == .charged) {
-        ground_blow(game, impact, drop_clods, Game.leap_shake_charged);
+        ground_blow(game, impact, drop_clods, FxJuice.leap_shake_charged);
         game_sound.play_at(game, .boulderhead_quake, impact[0]);
     }
     const way = player.dir.ahead();
@@ -413,7 +414,7 @@ fn ground_blow(game: *Game, at: @Vector(2, f32), clods: usize, jolt: u8) void {
     particles.kick_up_ground(game, at, 0, std.math.pi * 2, clods);
     game.parts.burst(.clod, at, 1, clods, 1.4, 1.4);
     game.parts.burst(.dust, at, 1, clods, 1.0, 0.3);
-    game.shake = @max(game.shake, jolt);
+    game.juice.shake = @max(game.juice.shake, jolt);
 }
 
 // the crack's pieces from px `from` to `to` along its run, and the ground its front breaks

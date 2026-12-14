@@ -1,7 +1,7 @@
 //! tests: the held consumables in play: the slow heal's clock, the flare's scare, the bait
 
 const std = @import("std");
-const player_health = @import("../../player/health.zig");
+const fight_hp = @import("../../fight/hp.zig");
 const overworld = @import("../../world/overworld.zig");
 const lighting = @import("../../world/lighting.zig");
 const mend_every = Status.rules.get(.mend).ticks;
@@ -10,7 +10,7 @@ const interact = @import("interact.zig");
 const items = @import("../../items.zig");
 const engine = @import("engine");
 const test_util = @import("../test_util.zig");
-const Status = @import("../fight/Status.zig");
+const Status = @import("../../entities/Status.zig");
 const Uses = @import("Uses.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const Annoy = @import("../fight/Annoy.zig");
@@ -53,7 +53,7 @@ test "slowheal: refused at full health; then a half heart a second, six, through
     // the start tick and the second press's two ran the clock three times
     var since: u32 = 3;
     while (since < Uses.mend_halves * mend_every + 30) : (since += 1) {
-        if (since == 150) game.mob_hit(player_health.half_heart, game.player.feet_middle());
+        if (since == 150) game.mob_hit(fight_hp.half_heart, game.player.feet_middle());
         game.vitals.hurt_cool = 0;
         game.step(.empty);
         if (game.vitals.health > was) {
@@ -63,7 +63,7 @@ test "slowheal: refused at full health; then a half heart a second, six, through
         was = game.vitals.health;
     }
     try t.expectEqual(@as(usize, 6), gains);
-    try t.expectEqual(1 + (Uses.mend_halves - 1) * player_health.half_heart, game.vitals.health);
+    try t.expectEqual(1 + (Uses.mend_halves - 1) * fight_hp.half_heart, game.vitals.health);
     for (gained_at[0..gains], 1..) |at, k| {
         try t.expectEqual(@as(u32, @intCast(k * mend_every)), at);
     }

@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const items = @import("../items.zig");
-const player_health = @import("../player/health.zig");
+const fight_hp = @import("../fight/hp.zig");
 
 pub const line_ticks = 4;
 pub const unroll_ticks = 6;
@@ -184,7 +184,7 @@ pub const Hud = struct {
     pub fn hearts(self: *Hud, health: u16) void {
         self.heart_t +|= 1;
         if (self.health != health_unseen and health < self.health) {
-            self.heart = @intCast(health / player_health.heart);
+            self.heart = @intCast(health / fight_hp.heart);
             self.heart_t = 0;
         }
         self.health = health;
@@ -396,12 +396,12 @@ test "an empty bar flashes red 8 ticks and shakes in the first 5" {
 test "hearts: a lost half marks its heart; the toast slides in, holds, slides out" {
     const t = std.testing;
     var hud: Hud = .{};
-    hud.hearts(3 * player_health.heart);
+    hud.hearts(3 * fight_hp.heart);
     try t.expectEqual(@as(u8, 255), hud.heart_t);
-    hud.hearts(3 * player_health.heart - player_health.half_heart);
+    hud.hearts(3 * fight_hp.heart - fight_hp.half_heart);
     try t.expectEqual(@as(u8, 2), hud.heart);
     try t.expectEqual(@as(u8, 0), hud.heart_t);
-    hud.hearts(player_health.heart + player_health.half_heart);
+    hud.hearts(fight_hp.heart + fight_hp.half_heart);
     try t.expectEqual(@as(u8, 1), hud.heart);
     hud.got(1, 1);
     try t.expectEqual(@as(?u32, 40), hud.toast_out_px(40));

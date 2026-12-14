@@ -29,6 +29,7 @@ pub const cards = @import("cards.zig");
 pub const Binder = @import("cards/Binder.zig");
 
 pub const combat = @import("fight/combat.zig");
+pub const fight_hp = @import("fight/hp.zig");
 
 pub const Mobs = @import("entities/Mobs.zig");
 pub const mob_kinds = @import("entities/mobs/kinds.zig");

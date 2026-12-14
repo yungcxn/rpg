@@ -10,7 +10,7 @@ const mob_turn = @import("../fight/mob_turn.zig");
 const Boulderhead = @import("Boulderhead.zig");
 const engine = @import("engine");
 const mob_types = @import("../../entities/mobs/types.zig");
-const player_health = @import("../../player/health.zig");
+const fight_hp = @import("../../fight/hp.zig");
 const game_sound = @import("../audio/sound.zig");
 
 const Knocks = @This();
@@ -39,7 +39,7 @@ pub fn hurl(game: *Game, i: usize, way: @Vector(2, f32), speed: f32, harm: u16) 
 
 // a slam takes half the blow's own hp, at least a half heart
 pub fn slam_harm(damage: u16) u16 {
-    return @max(player_health.half_heart, (damage + 1) / 2);
+    return @max(fight_hp.half_heart, (damage + 1) / 2);
 }
 
 /// before the mobs move: one flying into another mob this tick slams both, one flying

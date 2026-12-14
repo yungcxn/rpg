@@ -4,11 +4,12 @@
 // and on to charged mobs near it; the held heavy pushes the mark out and widens it as the charge
 // grows, lightning strikes it a beat after the release, wider in rain and wider still in a storm
 const std = @import("std");
+const FxJuice = @import("../../fx/Juice.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
 const Dummy = @import("../../entities/Dummy.zig");
 const hits = @import("../fight/hits.zig");
-const Status = @import("../fight/Status.zig");
+const Status = @import("../../entities/Status.zig");
 const Zaps = @import("Zaps.zig");
 const combat = @import("../../fight/combat.zig");
 
@@ -248,11 +249,11 @@ fn land(game: *Game, strike: Strike) void {
     game.parts.burst(.zap, strike.at, 2, 8, 1.4, 1.6);
     game.parts.burst(.clod, strike.at, 1, 5, 1.2, 1.2);
     game_sound.play_at(game, .lightning_strike, strike.at[0]);
-    const jolt: u8 = if (big) Game.leap_shake_charged else Game.leap_shake;
-    game.shake = @max(game.shake, jolt);
-    game.impact = hits.impact_ticks;
+    const jolt: u8 = if (big) FxJuice.leap_shake_charged else FxJuice.leap_shake;
+    game.juice.shake = @max(game.juice.shake, jolt);
+    game.juice.impact = hits.impact_ticks;
     const hold: u8 = if (big) freeze_big else freeze;
-    game.hit_stop = @max(game.hit_stop, hold);
+    game.juice.hit_stop = @max(game.juice.hit_stop, hold);
     echoes_of(game, strike);
     const standing = hits.burst_at(game, strike.at, burst_radius, strike.damage, strike.poise);
     const stacks: u3 = if (big) 2 else 1;

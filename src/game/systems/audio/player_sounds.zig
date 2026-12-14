@@ -29,6 +29,7 @@ const idle_growl_gain = 110;
 const idle_growl_pitch = -20;
 const pant_every = 18;
 pub const step_wander = 5;
+pub const hit_wander = 16;
 pub const step_quiet = 6;
 pub const wet_ground = 0.3;
 pub const winded_ticks = 3 * engine.layout.ticks_per_second;

@@ -1,12 +1,55 @@
 //! the player's health in hp: hits, death, healing, a heart's look; the stamina and mana bars
 
 const std = @import("std");
+const engine = @import("engine");
 const art_hud = @import("../art/hud.zig");
+const fight_combat = @import("../fight/combat.zig");
+const fight_hp = @import("../fight/hp.zig");
 
-pub const half_heart: u16 = 10;
-pub const heart: u16 = 2 * half_heart;
 // stamina and mana share the vessel: their max, raised by vessel pieces (Skilltree)
 pub const start_vessel = 25;
+pub const start_health = 3 * fight_hp.heart;
+
+pub const hurt_ticks = 60;
+pub const wolf_max = 40.0 * 60.0;
+pub const wolf_min = wolf_max / 4.0;
+pub const stamina_rest_ticks = 40;
+const stamina_regen = 0.3;
+const mana_refill_ticks: f32 = fight_combat.mana_refill_s * engine.layout.ticks_per_second;
+pub const mana_per_tick = start_vessel / mana_refill_ticks;
+
+/// the player's bars in a run: health and its hurt cool down, stamina, mana, wolf time, wetness
+pub const Vitals = struct {
+    health: u16 = start_health,
+    hurt_cool: u16 = 0,
+    stamina: f32 = start_vessel,
+    stamina_rest: u32 = 0,
+    mana: f32 = start_vessel,
+    wolf_time: f32 = wolf_max,
+    wetness: f32 = 0,
+    winded: u16 = 0,
+
+    pub fn spend(self: *Vitals, cost: f32) void {
+        self.stamina = @max(0, self.stamina - cost);
+        self.stamina_rest = stamina_rest_ticks;
+    }
+
+    /// stamina comes back after its rest, never while the player attacks or rolls
+    pub fn regen_stamina(self: *Vitals, busy: bool, vessel: u16) void {
+        if (busy) return;
+        if (self.stamina_rest > 0) {
+            self.stamina_rest -= 1;
+            return;
+        }
+        const full: f32 = @floatFromInt(vessel);
+        self.stamina = @min(full, self.stamina + stamina_regen);
+    }
+
+    pub fn regen_mana(self: *Vitals, vessel: u16) void {
+        const full: f32 = @floatFromInt(vessel);
+        self.mana = @min(full, self.mana + mana_per_tick);
+    }
+};
 
 // proofs/Proofs/Health.lean models it
 pub const Hit = struct { left: u16, died: bool };
@@ -24,10 +67,10 @@ pub fn heal(health: u16, amount: u16, full: u16) u16 {
 pub const Look = enum { empty, cracked, half, full_cracked, full };
 
 pub fn look(health: u16, i: usize) Look {
-    const held = @min(heart, health -| @as(u16, @intCast(i * heart)));
-    if (held == heart) return .full;
-    if (held > half_heart) return .full_cracked;
-    if (held == half_heart) return .half;
+    const held = @min(fight_hp.heart, health -| @as(u16, @intCast(i * fight_hp.heart)));
+    if (held == fight_hp.heart) return .full;
+    if (held > fight_hp.half_heart) return .full_cracked;
+    if (held == fight_hp.half_heart) return .half;
     return if (held > 0) .cracked else .empty;
 }
 
@@ -49,16 +92,16 @@ pub fn bar_fill(points: f32, vessel: u16) u8 {
     return @intFromFloat(@round(share * @as(f32, @floatFromInt(bar_fill_total(vessel)))));
 }
 
-test "a heart's halves: full at 10 hp, cracked under that, empty at none" {
+test "a fight_hp.heart's halves: full at 10 hp, cracked under that, empty at none" {
     const t = std.testing;
-    try t.expectEqual(.full, look(3 * heart, 2));
-    try t.expectEqual(.empty, look(3 * heart, 3));
-    try t.expectEqual(.half, look(heart + half_heart, 1));
-    try t.expectEqual(.cracked, look(heart + 1, 1));
-    try t.expectEqual(.cracked, look(heart + half_heart - 1, 1));
-    try t.expectEqual(.full_cracked, look(heart + half_heart + 1, 1));
-    try t.expectEqual(.full_cracked, look(2 * heart - 1, 1));
-    try t.expectEqual(.empty, look(heart, 1));
+    try t.expectEqual(.full, look(3 * fight_hp.heart, 2));
+    try t.expectEqual(.empty, look(3 * fight_hp.heart, 3));
+    try t.expectEqual(.half, look(fight_hp.heart + fight_hp.half_heart, 1));
+    try t.expectEqual(.cracked, look(fight_hp.heart + 1, 1));
+    try t.expectEqual(.cracked, look(fight_hp.heart + fight_hp.half_heart - 1, 1));
+    try t.expectEqual(.full_cracked, look(fight_hp.heart + fight_hp.half_heart + 1, 1));
+    try t.expectEqual(.full_cracked, look(2 * fight_hp.heart - 1, 1));
+    try t.expectEqual(.empty, look(fight_hp.heart, 1));
     try t.expectEqual(.empty, look(0, 0));
     try t.expectEqual(.full, look(std.math.maxInt(u16), 7));
 }

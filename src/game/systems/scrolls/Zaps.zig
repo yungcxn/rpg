@@ -5,7 +5,7 @@
 const std = @import("std");
 const Game = @import("../../Game.zig");
 const hits = @import("../fight/hits.zig");
-const Status = @import("../fight/Status.zig");
+const Status = @import("../../entities/Status.zig");
 
 const arc_salt = 0x300;
 

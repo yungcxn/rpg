@@ -2,6 +2,7 @@
 // and the arrow keys they take; the ui motion steps after every tick
 
 const std = @import("std");
+const UiWindows = @import("../ui/Windows.zig");
 const Game = @import("../Game.zig");
 const controls = @import("../input/controls.zig");
 const catalog = @import("../items/catalog.zig");
@@ -11,7 +12,7 @@ const Bag = @import("../ui/Bag.zig");
 const combat = @import("../fight/combat.zig");
 
 // the skill tree or the binder up, over the pause menu when it was up
-fn over(game: *Game, window: Game.Window) void {
+fn over(game: *Game, window: UiWindows.Id) void {
     game.windows.menu_under = game.windows.top == .menu;
     game.windows.top = window;
 }
@@ -163,8 +164,8 @@ pub fn ui(game: *Game) void {
 }
 
 fn arrows_moved(game: *const Game, actions: controls.Actions) [2]i8 {
-    const across = Game.axis(actions, game.prev, .left, .right);
-    return .{ across, Game.axis(actions, game.prev, .up, .down) };
+    const across = controls.axis(actions, game.prev, .left, .right);
+    return .{ across, controls.axis(actions, game.prev, .up, .down) };
 }
 
 // E on a food slot of the bag: eat one when it heals and health is not full

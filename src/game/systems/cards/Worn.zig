@@ -117,7 +117,7 @@ pub fn moved(game: *Game) void {
         player.place(player.pos);
         const feet = player.feet_middle();
         worn.rewind.begin(&worn.home, feet - player.pos);
-        game.shake = 0;
+        game.juice.shake = 0;
         game.sounds.insert(.home_freeze);
     }
     worn.health_was = game.vitals.health;
@@ -133,7 +133,7 @@ pub fn rewinding(game: *Game) bool {
     if (!rewind.holding()) return false;
     game.sounds = .empty;
     game.calls = .{};
-    game.shake = 0;
+    game.juice.shake = 0;
     for (&game.beds.values) |*bed| bed.gain = 0;
     const player = &game.player;
     if (rewind.beat() == .trace) {

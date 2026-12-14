@@ -52,6 +52,13 @@ pub const bindings = std.enums.EnumArray(Action, []const engine.input.Key).init(
     .browse_down = &.{.down},
 });
 
+/// -1, 0 or 1: the pressed edge of the positive action minus the negative's
+pub fn axis(actions: Actions, prev: Actions, negative: Action, positive: Action) i8 {
+    const negative_edge = actions.contains(negative) and !prev.contains(negative);
+    const positive_edge = actions.contains(positive) and !prev.contains(positive);
+    return @as(i8, @intFromBool(positive_edge)) - @intFromBool(negative_edge);
+}
+
 const moves = [_]Action{ .up, .left, .down, .right };
 
 pub fn key_name(comptime strings: *const Strings, comptime key: engine.input.Key) []const u8 {

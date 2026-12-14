@@ -11,7 +11,7 @@ pub fn cast(game: *Game) void {
     game.ring.start(mid, .howl);
     game.sounds.insert(.howl);
     game.hush.start(mid);
-    game.shake = hits.shake_ticks;
+    game.juice.shake = hits.shake_ticks;
     game.vitals.wolf_time = @max(0, game.vitals.wolf_time - cost);
     const radius_sq = radius * radius;
     for (0..game.mobs.n) |i| {

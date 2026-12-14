@@ -2,6 +2,7 @@
 // kb/design/weapons.txt Well Chain moves
 
 const std = @import("std");
+const FxJuice = @import("../../fx/Juice.zig");
 const combat = @import("../../fight/combat.zig");
 const wellchain = @import("../../fight/weapons/wellchain.zig");
 const Mobs = @import("../../entities/Mobs.zig");
@@ -338,7 +339,7 @@ fn slam(game: *Game, box: [4]f32) void {
     particles.dust_wave(game, at, slam_motes, slam_wave_speed);
     game.parts.burst(.clod, at, 1, 8, 1.6, 1.4);
     game_sound.play_at(game, .wellchain_slam_land, at[0]);
-    game.shake = @max(game.shake, Game.leap_shake_charged);
+    game.juice.shake = @max(game.juice.shake, FxJuice.leap_shake_charged);
 }
 
 const t = std.testing;

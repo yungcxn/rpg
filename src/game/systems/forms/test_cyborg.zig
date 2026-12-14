@@ -1,6 +1,7 @@
 //! tests: the cyborg's dash on the world (landing ring, its sounds) and its morph key
 
 const std = @import("std");
+const player_health = @import("../../player/health.zig");
 const forms_cyborg = @import("cyborg.zig");
 const Game = @import("../../Game.zig");
 const ui_hint = @import("../../ui/hint.zig");
@@ -68,7 +69,7 @@ test "the plated-ring in the active left slot: a tap changes into the cyborg, ga
     game.step(test_util.press(.morph));
     try t.expectEqual(Form.FormId.cyborg, game.player.morph_to);
     while (game.player.mode == .morph) game.step(.empty);
-    try t.expect(game.player.form == .cyborg and game.vitals.wolf_time < Game.wolf_max);
+    try t.expect(game.player.form == .cyborg and game.vitals.wolf_time < player_health.wolf_max);
     game.step(test_util.press(.morph));
     try t.expectEqual(Form.FormId.human, game.player.morph_to);
 }

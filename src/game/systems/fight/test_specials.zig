@@ -1,9 +1,9 @@
 //! tests: the mob specialties across the game: sounds, particles and the player's hurt
 
 const std = @import("std");
+const player_health = @import("../../player/health.zig");
 const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
-const Skilltree = @import("../../Skilltree.zig");
 const hits = @import("hits.zig");
 const recipes = @import("recipes");
 const mob_types = @import("../../entities/mobs/types.zig");
@@ -26,7 +26,7 @@ test "a grazer skids at its lawn's line, heard, and the player past it stays unh
         skids += @intFromBool(heard(&game, .grazer_skid));
     }
     try t.expect(skids >= 2);
-    try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
+    try t.expectEqual(@as(u16, player_health.start_health), game.vitals.health);
 }
 
 test "a hit that knocks a grazer over its line blinds it: the lost signal sound" {
@@ -66,13 +66,13 @@ test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a
     var hurt_at: ?usize = null;
     for (0..120) |k| {
         game.step(.empty);
-        if (game.vitals.health < Skilltree.start_health) {
+        if (game.vitals.health < player_health.start_health) {
             hurt_at = k;
             break;
         }
     }
     try t.expect(hurt_at != null);
-    try t.expectEqual(@as(u16, Skilltree.start_health - roll.hit_harm), game.vitals.health);
+    try t.expectEqual(@as(u16, player_health.start_health - roll.hit_harm), game.vitals.health);
     try t.expectEqual(mob_types.State.recover, game.mobs.state[0]);
     var roll_game = Game.init_plain();
     test_util.arena(&roll_game, &.{home}, &.{.crab});
@@ -82,7 +82,7 @@ test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a
     test_util.feet_at(&roll_game, roll_game.mobs.middle(0) + @Vector(2, f32){ 40, 0 });
     roll_game.player.mode = .roll;
     for (0..4) |_| roll_game.step(.empty);
-    try t.expectEqual(@as(u16, Skilltree.start_health), roll_game.vitals.health);
+    try t.expectEqual(@as(u16, player_health.start_health), roll_game.vitals.health);
 }
 
 test "a bowled crab into a grazer: sparks and the slam sound" {

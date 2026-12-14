@@ -53,7 +53,7 @@ const Hedge = @import("../weapons/Hedge.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const game_sound = @import("../audio/sound.zig");
 const test_util = @import("../test_util.zig");
-const player_health = @import("../../player/health.zig");
+const fight_hp = @import("../../fight/hp.zig");
 const down_stop = 3;
 pub const max_stop = 9;
 const Feel = struct { stop: u8, shake: u8, flash: bool };
@@ -183,7 +183,7 @@ pub fn hit_dummy(game: *Game, side: i8, damage: u16, weight: combat.Weight) void
         at[0] - @as(f32, @floatFromInt(side)) * engine.layout.tile_px,
         at[1],
     };
-    const halves = damage / player_health.half_heart;
+    const halves = damage / fight_hp.half_heart;
     particles.spray_off(game, .straw, at, foot, from, 4 + 2 * @as(usize, halves));
     particles.spray_off(game, .chaff, at, foot, from, 3 + @as(usize, halves));
     const pan = sfx.pan_of(at[0] - game.player.feet_middle()[0]);
@@ -223,7 +223,7 @@ pub fn hit_mob_plain(
         const clink = own orelse mob_clink;
         particles.spark_off(game, middle, foot, from, 8);
         game_sound.play_at(game, clink, middle[0]);
-        game.hit_stop = clink_stop_ticks;
+        game.juice.hit_stop = clink_stop_ticks;
         return 0;
     }
     const heard: ?recipes.Id = switch (hit) {
@@ -235,14 +235,14 @@ pub fn hit_mob_plain(
     if (heard) |heard_id| game_sound.play_at(game, heard_id, middle[0]);
     if (hit == .rolled) {
         game.parts.burst(.dust, .{ middle[0], foot + 1 }, 1, 6, 1.0, 0.2);
-        game.hit_stop = clink_stop_ticks;
+        game.juice.hit_stop = clink_stop_ticks;
         return 0;
     }
     const down = hit == .down;
     const plates = game.mobs.fatigue[i];
     if (plates.ago == 0) plate_off(game, plates.news, middle, foot, from);
     impact_by(game, weight, down or hit == .broke);
-    const halves = taken / player_health.half_heart;
+    const halves = taken / fight_hp.half_heart;
     particles.spark_off(game, middle, foot, from, 5 + @as(usize, halves));
     particles.spray_off(game, .oil, middle, foot, from, 2 + @as(usize, halves));
     const pan = sfx.pan_of(middle[0] - game.player.feet_middle()[0]);
@@ -368,9 +368,9 @@ pub fn burst_at(game: *Game, at: @Vector(2, f32), radius: f32, damage: u16, pois
 pub fn impact_by(game: *Game, weight: combat.Weight, felled: bool) void {
     const feel = feels.get(weight);
     const extra: u8 = if (felled) down_stop else 0;
-    game.hit_stop = @max(game.hit_stop, @min(feel.stop + extra, max_stop));
-    game.shake = @max(game.shake, feel.shake);
-    if (feel.flash) game.impact = impact_ticks;
+    game.juice.hit_stop = @max(game.juice.hit_stop, @min(feel.stop + extra, max_stop));
+    game.juice.shake = @max(game.juice.shake, feel.shake);
+    if (feel.flash) game.juice.impact = impact_ticks;
 }
 
 pub fn hit_object(game: *Game, i: usize) bool {
@@ -391,7 +391,7 @@ pub fn hit_object(game: *Game, i: usize) bool {
             particles.spark_off(game, at, foot, game.player.feet_middle(), 8);
             const pan = sfx.pan_of(spot[0] + half_tile - game.player.feet_middle()[0]);
             game_sound.hit_cue(game, .clink, game_sound.sound_kit(game).hit.get(.rock), pan);
-            game.hit_stop = clink_stop_ticks;
+            game.juice.hit_stop = clink_stop_ticks;
             return false;
         },
     }

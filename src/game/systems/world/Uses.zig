@@ -4,9 +4,10 @@ const std = @import("std");
 const catalog = @import("../../items/catalog.zig");
 const lighting = @import("../../world/lighting.zig");
 const player_health = @import("../../player/health.zig");
+const fight_hp = @import("../../fight/hp.zig");
 const Game = @import("../../Game.zig");
 const overworld = @import("../../world/overworld.zig");
-const Status = @import("../fight/Status.zig");
+const Status = @import("../../entities/Status.zig");
 const interact = @import("interact.zig");
 const engine = @import("engine");
 const game_sound = @import("../audio/sound.zig");
@@ -151,7 +152,7 @@ pub fn mending(game: *const Game) bool {
 // stacks that ran out this tick: each of Slowheal's gives its half heart
 pub fn dropped(game: *Game, drop: Status.Drop) void {
     if (drop.kind != .mend or drop.carrier != .player) return;
-    const hp = @as(u16, drop.n) * player_health.half_heart;
+    const hp = @as(u16, drop.n) * fight_hp.half_heart;
     game.vitals.health = player_health.heal(game.vitals.health, hp, game.skilltree.max_health);
     game.parts.burst(.balm, game.player.feet_middle(), 10, 4, 0.5, 0.5);
 }

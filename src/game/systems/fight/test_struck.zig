@@ -17,7 +17,7 @@ test "the sword hits the dummy once a swing: it leans, sheds straw, the world ho
     var stops: u32 = 0;
     var heard_hit = false;
     for (0..test_util.light1.total() + fight_hits.hit_stop_ticks + 2) |_| {
-        if (game.hit_stop > 0) stops += 1;
+        if (game.juice.hit_stop > 0) stops += 1;
         game.step(.empty);
         heard_hit = heard_hit or game.sounds.contains(.thwack);
     }

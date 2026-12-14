@@ -7,7 +7,7 @@ const Mobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
 const particles = @import("../fx/particles.zig");
 const Knocks = @import("Knocks.zig");
-const Status = @import("../fight/Status.zig");
+const Status = @import("../../entities/Status.zig");
 const player_sounds = @import("../audio/player_sounds.zig");
 const Wellchain = @import("Wellchain.zig");
 const reach = @import("../../fight/weapons/reach.zig");
@@ -62,8 +62,8 @@ pub fn cut(game: *Game, i: usize, _: @Vector(2, f32), _: bool) void {
         .charged => {
             // one full stop and flash a round, not one a mob
             if (game.reach.caught.count() != 0) {
-                game.hit_stop = @min(game.hit_stop, later_stop);
-                game.impact = @min(game.impact, later_stop);
+                game.juice.hit_stop = @min(game.juice.hit_stop, later_stop);
+                game.juice.impact = @min(game.juice.impact, later_stop);
             }
             if (light) game.reach.caught.set(i);
         },

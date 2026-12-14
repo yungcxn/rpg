@@ -1,9 +1,11 @@
 //! the moon sword's own: the mist its swings leave, the crescent its level 3 heavies shoot
 
 const std = @import("std");
+const fight_shots = @import("../fight/shots.zig");
+const FxJuice = @import("../../fx/Juice.zig");
 const Game = @import("../../Game.zig");
-const Shots = @import("../fight/Shots.zig");
-const Status = @import("../fight/Status.zig");
+const Shots = @import("../../entities/Shots.zig");
+const Status = @import("../../entities/Status.zig");
 const combat = @import("../../fight/combat.zig");
 const particles = @import("../fx/particles.zig");
 
@@ -31,7 +33,7 @@ pub fn leave_mist(game: *Game, reach: [4]f32) void {
             if (dir[1] == 0) level_y else reach[1] + reach[3] / 2,
         };
         const damage = combat.leveled(game.player.spec().damage, game.blade_gain(.moon));
-        Shots.shoot(game, .moon, .player, from, dir, damage);
+        fight_shots.shoot(game, .moon, .player, from, dir, damage);
         return;
     }
 
@@ -77,8 +79,9 @@ pub fn slam(game: *Game, reach: [4]f32) void {
     particles.kick_up_ground(game, at, std.math.atan2(dir[1], dir[0]), std.math.pi, 6);
     game.parts.burst(.clod, at, 1, 6, 1.4, 1.4);
     game_sound.play_at(game, .slam, at[0]);
-    const jolt: u8 = if (game.player.move == .charged) Game.leap_shake_charged else Game.leap_shake;
-    game.shake = @max(game.shake, jolt);
+    const charged = game.player.move == .charged;
+    const jolt: u8 = if (charged) FxJuice.leap_shake_charged else FxJuice.leap_shake;
+    game.juice.shake = @max(game.juice.shake, jolt);
 }
 
 // a swing's mist sits this far past the middle of its reach (q and a 2026-12-13: further out)
@@ -160,13 +163,13 @@ test "moon: the mist harms nothing, drifts forward slowing down and fades out" {
     var x = game.shots.pos[0][0];
     var step_before: f32 = std.math.inf(f32);
     for (0..life / 2) |_| {
-        Shots.step(&game);
+        fight_shots.step(&game);
         const moved = game.shots.pos[0][0] - x;
         try t.expect(moved > 0 and moved <= step_before);
         step_before = moved;
         x = game.shots.pos[0][0];
     }
-    for (0..life) |_| Shots.step(&game);
+    for (0..life) |_| fight_shots.step(&game);
     try t.expectEqual(hp, game.mobs.hp[0]);
     try t.expectEqual(@as(u3, 2), Status.max_of(game.mobs.kind[0], .slow, 2));
     try t.expectEqual(@as(u3, 1), slowed(&game));

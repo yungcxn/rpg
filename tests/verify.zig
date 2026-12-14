@@ -61,7 +61,7 @@ pub fn stats(game: *const sim.Game) Error!void {
     const ok = game.vitals.health <= game.skilltree.max_health and
         in(game.vitals.stamina, @floatFromInt(game.skilltree.vessel)) and
         in(game.vitals.mana, @floatFromInt(game.skilltree.vessel)) and
-        in(game.vitals.wolf_time, sim.Game.wolf_max);
+        in(game.vitals.wolf_time, sim.player_health.wolf_max);
     if (!ok) {
         std.log.err("tick {d}: hp {d} stamina {d} mana {d} wolf {d}", .{
             game.tick,

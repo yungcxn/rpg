@@ -4,11 +4,13 @@
 // it lets go the inferno bomb (lobbed, burning as it flies, bursting where it comes down); the
 // heavy lights or puts out a circle of flames turning round the player, drawing mana while it burns
 const std = @import("std");
+const fight_shots = @import("../fight/shots.zig");
+const FxJuice = @import("../../fx/Juice.zig");
 const Game = @import("../../Game.zig");
 const Player = @import("../../Player.zig");
 const hits = @import("../fight/hits.zig");
-const Shots = @import("../fight/Shots.zig");
-const Status = @import("../fight/Status.zig");
+const Shots = @import("../../entities/Shots.zig");
+const Status = @import("../../entities/Status.zig");
 const combat = @import("../../fight/combat.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const Dummy = @import("../../entities/Dummy.zig");
@@ -56,7 +58,7 @@ pub fn twin(game: *Game) void {
             at[0] - way[1] * side * twin_apart,
             at[1] + way[0] * side * twin_apart,
         };
-        Shots.shoot(game, .fire_ball, .player, from, dir, game.player.spec().damage);
+        fight_shots.shoot(game, .fire_ball, .player, from, dir, game.player.spec().damage);
     }
 }
 
@@ -66,7 +68,7 @@ pub fn throw(game: *Game) void {
     const mid = game.player.feet_middle();
     const up = Shots.specs.get(.inferno).up;
     const at = @Vector(2, f32){ mid[0] + way[0] * bomb_out, mid[1] - up + way[1] * bomb_out };
-    Shots.shoot(game, .inferno, .player, at, way, game.player.spec().damage);
+    fight_shots.shoot(game, .inferno, .player, at, way, game.player.spec().damage);
 }
 
 /// the bomb comes down at `ground`: a wide blast, every mob left standing in it burning two
@@ -80,8 +82,8 @@ pub fn blast(game: *Game, ground: @Vector(2, f32), damage: u16) void {
     game.parts.burst(.clod, ground, 1, 8, 1.6, 1.4);
     clouds.puff(game, .smoke, ground, clouds.arc_smoke * 3);
     game_sound.play_at(game, .inferno_blast, ground[0]);
-    game.shake = @max(game.shake, Game.leap_shake_charged + 3);
-    game.impact = hits.impact_ticks;
+    game.juice.shake = @max(game.juice.shake, FxJuice.leap_shake_charged + 3);
+    game.juice.impact = hits.impact_ticks;
     ignite_all(game, hits.burst_at(game, ground, bomb_radius, damage, poise), bomb_stacks);
 }
 

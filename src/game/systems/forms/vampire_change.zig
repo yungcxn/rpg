@@ -84,7 +84,7 @@ pub fn step(game: *Game) void {
     if (into and now == flare_tick) {
         game.parts.burst(.mist, pool, mist_up, flare_mist, 1.1, 0.05);
         game.parts.burst(.blood, feet, chest_up, flare_blood, 1.3, 0.35);
-        game.shake = @max(game.shake, flare_shake);
+        game.juice.shake = @max(game.juice.shake, flare_shake);
     }
     const sink_flash = !into and now == sink_flash_tick;
     if (sink_flash) game.parts.burst(.mist, pool, mist_up, flash_mist, 0.8, 0.05);

@@ -155,7 +155,7 @@ test "heart and vessel pieces match the proven lean model after every piece" {
         "# per={d} heart cap={d} step={d} start={d} vessel cap={d} step={d} start={d}",
         .{
             Skilltree.pieces_per,           Skilltree.heart_cap,
-            sim.player_health.heart,        Skilltree.start_health,
+            sim.fight_hp.heart,             sim.player_health.start_health,
             Skilltree.vessel_cap,           Skilltree.vessel_step,
             sim.player_health.start_vessel,
         },

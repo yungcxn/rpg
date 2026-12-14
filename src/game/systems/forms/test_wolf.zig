@@ -1,7 +1,9 @@
 //! tests: the wolf's kit, its time and its howl
 
 const std = @import("std");
+const FxJuice = @import("../../fx/Juice.zig");
 const player_health = @import("../../player/health.zig");
+const fight_hp = @import("../../fight/hp.zig");
 const overworld = @import("../../world/overworld.zig");
 const Player = @import("../../Player.zig");
 const calls = @import("../../audio/ambience/calls.zig");
@@ -21,10 +23,10 @@ test "wolf time: a change needs a quarter, drains as a wolf, forces the change b
     const t = std.testing;
     var game = Game.init_plain();
     _ = game.inventory.add(.moon_ring, 1);
-    game.vitals.wolf_time = Game.wolf_min - 1;
+    game.vitals.wolf_time = player_health.wolf_min - 1;
     game.step(test_util.press(.morph));
     try t.expect(game.player.mode != .morph and game.sounds.contains(.tired));
-    game.vitals.wolf_time = Game.wolf_max;
+    game.vitals.wolf_time = player_health.wolf_max;
     game.step(.empty);
     game.step(test_util.press(.morph));
     try t.expect(game.player.mode == .morph and game.sounds.contains(.morph_in));
@@ -84,12 +86,12 @@ test "the wolf's kit: its own yelp, pant, swipes from alternate paws, the maul's
     var game = Game.init_plain();
     game.player.form = .wolf;
     game.mobs.n = 0;
-    game.vitals.health = 2 * player_health.heart;
-    game.hurt(player_health.half_heart, .{ 0, 0 });
+    game.vitals.health = 2 * fight_hp.heart;
+    game.hurt(fight_hp.half_heart, .{ 0, 0 });
     try t.expect(game.sounds.contains(.wolf_yelp) and !game.sounds.contains(.hurt));
     try t.expect(!game.sounds.contains(.wolf_whine));
     game.vitals.hurt_cool = 0;
-    game.hurt(player_health.half_heart, .{ 0, 0 });
+    game.hurt(fight_hp.half_heart, .{ 0, 0 });
     try t.expect(game.sounds.contains(.wolf_whine));
     game.player.knock = .{ 0, 0 };
     game.player.dir = .up;
@@ -110,7 +112,7 @@ test "the wolf's kit: its own yelp, pant, swipes from alternate paws, the maul's
     game.step(test_util.press(.attack));
     try t.expect(game.sounds.contains(.wolf_pant) and !game.sounds.contains(.tired));
     var human_game = Game.init_plain();
-    human_game.hurt(player_health.half_heart, .{ 0, 0 });
+    human_game.hurt(fight_hp.half_heart, .{ 0, 0 });
     try t.expect(human_game.sounds.contains(.hurt) and !human_game.sounds.contains(.wolf_yelp));
 }
 
@@ -154,7 +156,7 @@ test "the wolf's weight: the pounce lands with a jolt, the charged one roars" {
     var jolted = false;
     for (0..60) |_| {
         game.step(.empty);
-        if (game.sounds.contains(.thud)) jolted = game.shake >= Game.leap_shake;
+        if (game.sounds.contains(.thud)) jolted = game.juice.shake >= FxJuice.leap_shake;
     }
     try t.expect(jolted);
     var second = Game.init_plain();

@@ -2,9 +2,11 @@
 // kb/design/weapons.txt Glowy; the flight is Shots' glowy kind
 
 const std = @import("std");
+const fight_shots = @import("../fight/shots.zig");
+const input_controls = @import("../../input/controls.zig");
 const combat = @import("../../fight/combat.zig");
 const Game = @import("../../Game.zig");
-const Shots = @import("../fight/Shots.zig");
+const Shots = @import("../../entities/Shots.zig");
 const game_sound = @import("../audio/sound.zig");
 const particles = @import("../fx/particles.zig");
 const particle_kinds = @import("../../fx/particles/kinds.zig");
@@ -83,7 +85,7 @@ pub fn blade(game: *Game, box: ?[4]f32) ?[4]f32 {
         const ahead = player.dir.ahead();
         const lead: @Vector(2, f32) = @splat(throw_lead);
         const damage = combat.leveled(player.spec().damage, game.blade_gain(.glowy));
-        Shots.shoot(game, .glowy, .player, hand(game) + ahead * lead, ahead, damage);
+        fight_shots.shoot(game, .glowy, .player, hand(game) + ahead * lead, ahead, damage);
         game.glowy = .{};
     }
     return null;
@@ -213,8 +215,8 @@ fn spin(game: *Game, i: usize) void {
 
 // the stick held this tick as a unit vector, null when let go
 fn stick(game: *const Game) ?@Vector(2, f32) {
-    const x: f32 = @floatFromInt(Game.axis(game.prev, .empty, .left, .right));
-    const y: f32 = @floatFromInt(Game.axis(game.prev, .empty, .up, .down));
+    const x: f32 = @floatFromInt(input_controls.axis(game.prev, .empty, .left, .right));
+    const y: f32 = @floatFromInt(input_controls.axis(game.prev, .empty, .up, .down));
     if (x == 0 and y == 0) return null;
     return engine.vecmath.unit_or(.{ x, y }, .{ x, y });
 }
@@ -534,4 +536,4 @@ test "glowy: at level 3 what the thrown blade strikes burns" {
     try t.expect(try burn_after_throw(3) > 0);
 }
 
-const Status = @import("../fight/Status.zig");
+const Status = @import("../../entities/Status.zig");

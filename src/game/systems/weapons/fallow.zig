@@ -3,7 +3,7 @@
 
 const std = @import("std");
 const Game = @import("../../Game.zig");
-const Status = @import("../fight/Status.zig");
+const Status = @import("../../entities/Status.zig");
 const combat = @import("../../fight/combat.zig");
 const engine = @import("engine");
 const particles = @import("../fx/particles.zig");

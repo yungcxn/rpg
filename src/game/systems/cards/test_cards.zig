@@ -2,11 +2,11 @@
 
 const std = @import("std");
 const player_health = @import("../../player/health.zig");
+const fight_hp = @import("../../fight/hp.zig");
 const cards = @import("../../cards.zig");
 const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
 const Player = @import("../../Player.zig");
-const Skilltree = @import("../../Skilltree.zig");
 const controls = @import("../../input/controls.zig");
 const test_util = @import("../test_util.zig");
 const Worn = @import("Worn.zig");
@@ -35,6 +35,8 @@ fn held(first: controls.Action, second: controls.Action) controls.Actions {
     return acts;
 }
 
+const one_heart_down = player_health.start_health - fight_hp.heart;
+
 test "Slow Soul: a roll leaves the image where it began; it takes one hit, then lies down" {
     const t = std.testing;
     var game = wearing(.slow_soul);
@@ -48,17 +50,17 @@ test "Slow Soul: a roll leaves the image where it began; it takes one hit, then 
     try t.expectEqual(start.cell, image.cell);
     for (0..Player.roll_ticks + SlowSoul.stays_ticks - 2) |_| game.step(.empty);
     try t.expect(game.worn.soul.image != null and game.player.mode != .roll);
-    game.mob_hit(player_health.heart, .{ 0, 0 });
-    try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
+    game.mob_hit(fight_hp.heart, .{ 0, 0 });
+    try t.expectEqual(@as(u16, player_health.start_health), game.vitals.health);
     try t.expect(game.sounds.contains(.soul_break));
     try t.expect(game.cards.is_down(.slow_soul) and game.worn.soul.image == null);
     try t.expectEqual(Binder.Mini.down, game.cards.mini_of(0, game.card_context()));
-    game.mob_hit(player_health.heart, .{ 0, 0 });
-    try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
+    game.mob_hit(fight_hp.heart, .{ 0, 0 });
+    try t.expectEqual(@as(u16, player_health.start_health), game.vitals.health);
     for (0..SlowSoul.spared_ticks) |_| game.step(.empty);
-    game.mob_hit(player_health.heart, .{ 0, 0 });
-    try t.expectEqual(@as(u16, Skilltree.start_health - player_health.heart), game.vitals.health);
-    for (0..Game.hurt_ticks) |_| game.step(.empty);
+    game.mob_hit(fight_hp.heart, .{ 0, 0 });
+    try t.expectEqual(@as(u16, one_heart_down), game.vitals.health);
+    for (0..player_health.hurt_ticks) |_| game.step(.empty);
     game.step(test_util.press(.roll));
     try t.expect(game.player.mode == .roll and game.worn.soul.image == null);
     for (0..Worn.face_down_ticks) |_| game.step(.empty);
@@ -75,8 +77,8 @@ test "Slow Soul: the image fades 40 ticks after the roll; unworn, a roll leaves 
         game.step(.empty);
     }
     try t.expect(game.worn.soul.image == null);
-    game.mob_hit(player_health.heart, .{ 0, 0 });
-    try t.expectEqual(@as(u16, Skilltree.start_health - player_health.heart), game.vitals.health);
+    game.mob_hit(fight_hp.heart, .{ 0, 0 });
+    try t.expectEqual(@as(u16, one_heart_down), game.vitals.health);
     var bare = Game.init_plain();
     bare.step(test_util.press(.roll));
     try t.expect(bare.player.mode == .roll and bare.worn.soul.image == null);
@@ -103,10 +105,11 @@ test "Slow Soul in a fight: a grazer's lunge just after a roll hits the image, n
             back = true;
         }
         game.step(.empty);
-        if (game.cards.is_down(.slow_soul) or game.vitals.health < Skilltree.start_health) break;
+        const hurt = game.vitals.health < player_health.start_health;
+        if (game.cards.is_down(.slow_soul) or hurt) break;
     }
     try t.expect(rolled and back);
-    try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
+    try t.expectEqual(@as(u16, player_health.start_health), game.vitals.health);
     try t.expect(game.cards.is_down(.slow_soul));
     try t.expect(game.sounds.contains(.soul_break));
 }
@@ -124,8 +127,8 @@ test "Homesick: a roll within 20 ticks of a hit snaps back a second, a half hear
     var game = wearing(.homesick);
     var trail: [200]@Vector(2, f32) = undefined;
     walked_right(&game, 80, &trail);
-    game.hurt(player_health.heart, .{ game.player.pos[0] + 20, game.player.pos[1] });
-    try t.expectEqual(@as(u16, Skilltree.start_health - player_health.heart), game.vitals.health);
+    game.hurt(fight_hp.heart, .{ game.player.pos[0] + 20, game.player.pos[1] });
+    try t.expectEqual(@as(u16, one_heart_down), game.vitals.health);
     for (80..90) |k| {
         game.step(.empty);
         trail[k] = game.player.pos;
@@ -136,13 +139,13 @@ test "Homesick: a roll within 20 ticks of a hit snaps back a second, a half hear
     try t.expectEqual(trail[90 - (Homesick.back_ticks - 1)], game.player.pos);
     try t.expect(game.player.mode != .roll);
     try t.expectEqual(
-        @as(u16, Skilltree.start_health - player_health.heart + Homesick.returns_hp),
+        @as(u16, one_heart_down + Homesick.returns_hp),
         game.vitals.health,
     );
     try t.expectEqual(@as(f32, 0), game.vitals.stamina);
     try t.expect(game.sounds.contains(.home_snap) and game.cards.is_down(.homesick));
-    for (0..Game.hurt_ticks) |_| game.step(.empty);
-    game.hurt(player_health.half_heart, .{ 0, 0 });
+    for (0..player_health.hurt_ticks) |_| game.step(.empty);
+    game.hurt(fight_hp.half_heart, .{ 0, 0 });
     game.step(.empty);
     for (0..40) |_| game.step(.empty);
     game.step(test_util.press(.roll));
@@ -155,7 +158,7 @@ test "Homesick's rewind: the world holds still, the player rides the bent trail 
     var game = wearing(.homesick);
     var trail: [200]@Vector(2, f32) = undefined;
     walked_right(&game, 70, &trail);
-    game.hurt(player_health.half_heart, .{ game.player.pos[0] + 20, game.player.pos[1] });
+    game.hurt(fight_hp.half_heart, .{ game.player.pos[0] + 20, game.player.pos[1] });
     for (70..80) |k| {
         game.step(test_util.press(.down));
         trail[k] = game.player.pos;
@@ -172,7 +175,7 @@ test "Homesick's rewind: the world holds still, the player rides the bent trail 
         game.step(.empty);
         try t.expectEqual(tick, game.tick);
         try t.expectEqual(day_tick, game.day_tick);
-        try t.expectEqual(@as(u8, 0), game.shake);
+        try t.expectEqual(@as(u8, 0), game.juice.shake);
         for (game.beds.values) |bed| try t.expectEqual(@as(u8, 0), bed.gain);
         for (0..parts.n) |i| try t.expectEqual(parts.ground(i), game.parts.ground(i));
         for (0..mobs.n) |i| try t.expectEqual(mobs.pos[i], game.mobs.pos[i]);
@@ -184,7 +187,7 @@ test "Homesick's rewind: the world holds still, the player rides the bent trail 
     try t.expect(game.sounds.contains(.home_snap));
     try t.expectEqual(trail[80 - (cards_Homesick.back_ticks - 1)], game.player.pos);
     try t.expect(trail[79][1] > trail[69][1]);
-    try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
+    try t.expectEqual(@as(u16, player_health.start_health), game.vitals.health);
     game.step(.empty);
     try t.expectEqual(tick + 1, game.tick);
     try t.expect(!game.worn.rewind.holding() and game.worn.rewind.beat() == .fade);
@@ -195,18 +198,18 @@ test "Homesick: a roll past the 20 ticks, or with the card off, is a plain roll"
     var game = wearing(.homesick);
     var trail: [200]@Vector(2, f32) = undefined;
     walked_right(&game, 80, &trail);
-    game.hurt(player_health.heart, .{ 0, 0 });
+    game.hurt(fight_hp.heart, .{ 0, 0 });
     for (0..cards_Homesick.window_ticks + 1) |_| game.step(.empty);
     game.step(test_util.press(.roll));
     try t.expect(game.player.mode == .roll and !game.cards.is_down(.homesick));
-    try t.expectEqual(@as(u16, Skilltree.start_health - player_health.heart), game.vitals.health);
+    try t.expectEqual(@as(u16, one_heart_down), game.vitals.health);
     var bare = Game.init_plain();
     walked_right(&bare, 80, &trail);
-    bare.hurt(player_health.heart, .{ 0, 0 });
+    bare.hurt(fight_hp.heart, .{ 0, 0 });
     for (0..10) |_| bare.step(.empty);
     bare.step(test_util.press(.roll));
     try t.expect(bare.player.mode == .roll);
-    try t.expectEqual(@as(u16, Skilltree.start_health - player_health.heart), bare.vitals.health);
+    try t.expectEqual(@as(u16, one_heart_down), bare.vitals.health);
 }
 
 test "Ring True: a landed parry staggers a mob beside the player, then the card lies down" {
@@ -270,15 +273,15 @@ test "Featherweight: knockback doubles, the flight stays inside the hit's untouc
     var bare = Game.init_plain();
     game.step(.empty);
     bare.step(.empty);
-    game.hurt(player_health.half_heart, .{ game.player.pos[0] - 20, game.player.feet_middle()[1] });
-    bare.hurt(player_health.half_heart, .{ bare.player.pos[0] - 20, bare.player.feet_middle()[1] });
+    game.hurt(fight_hp.half_heart, .{ game.player.pos[0] - 20, game.player.feet_middle()[1] });
+    bare.hurt(fight_hp.half_heart, .{ bare.player.pos[0] - 20, bare.player.feet_middle()[1] });
     try t.expectEqual(bare.player.knock[0] * Worn.feather_knock, game.player.knock[0]);
     var flew: usize = 0;
     while (game.player.flinching()) : (flew += 1) {
         try t.expect(game.vitals.hurt_cool > 0);
         game.step(.empty);
     }
-    try t.expect(flew > 0 and flew < Game.hurt_ticks);
+    try t.expect(flew > 0 and flew < player_health.hurt_ticks);
 }
 
 test "Featherweight: a roll pressed in flight starts at once; bare, the flight locks it out" {
@@ -287,7 +290,7 @@ test "Featherweight: a roll pressed in flight starts at once; bare, the flight l
     var bare = Game.init_plain();
     for ([_]*Game{ &game, &bare }) |x| {
         x.step(.empty);
-        x.hurt(player_health.half_heart, .{ x.player.pos[0] - 20, x.player.feet_middle()[1] });
+        x.hurt(fight_hp.half_heart, .{ x.player.pos[0] - 20, x.player.feet_middle()[1] });
         x.step(.empty);
         try t.expect(x.player.flinching());
         x.step(test_util.press(.roll));

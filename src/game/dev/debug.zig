@@ -688,12 +688,12 @@ const View = @import("../View.zig");
 const Dummy = @import("../entities/Dummy.zig");
 const interactables = @import("../entities/interactables.zig");
 const Hedge = @import("../systems/weapons/Hedge.zig");
-const Status = @import("../systems/fight/Status.zig");
+const Status = @import("../entities/Status.zig");
 const lettering = @import("../view/ui/lettering.zig");
 const mob_types = @import("../entities/mobs/types.zig");
 const status = @import("../fight/status.zig");
 const player_look = @import("../player/look.zig");
-const status_charge = @import("../systems/fight/Status/Charge.zig");
+const status_charge = @import("../entities/Status/Charge.zig");
 const test_util = @import("../systems/test_util.zig");
 
 test "the key turns it on and off, shift cycles the layers only while it is on" {

@@ -2,10 +2,10 @@
 
 const std = @import("std");
 const player_health = @import("../../player/health.zig");
+const fight_hp = @import("../../fight/hp.zig");
 const Player = @import("../../Player.zig");
 const combat = @import("../../fight/combat.zig");
 const Game = @import("../../Game.zig");
-const Skilltree = @import("../../Skilltree.zig");
 const start_vessel: f32 = player_health.start_vessel;
 const test_util = @import("../test_util.zig");
 const art_player = @import("../../art/player.zig");
@@ -51,13 +51,13 @@ test "stamina: swings and rolls spend it, an empty bar starts nothing, rest refi
     game.step(.empty);
     game.step(test_util.press(.roll));
     try t.expect(game.player.mode != .roll);
-    for (0..Game.stamina_rest_ticks + 100) |_| game.step(.empty);
+    for (0..player_health.stamina_rest_ticks + 100) |_| game.step(.empty);
     try t.expectEqual(@as(f32, start_vessel), game.vitals.stamina);
     game.step(test_util.press(.roll));
     const dash_cost = Form.forms.get(.human).dash_cost;
     try t.expectEqual(@as(f32, start_vessel - dash_cost), game.vitals.stamina);
 
-    for (0..Game.stamina_rest_ticks + 100) |_| game.step(.empty);
+    for (0..player_health.stamina_rest_ticks + 100) |_| game.step(.empty);
     game.player.weapon = .boulderhead;
     game.step(test_util.press(.roll));
     try t.expectEqual(@as(f32, start_vessel - combat.heavy_roll.stamina), game.vitals.stamina);
@@ -175,11 +175,11 @@ test "hit during a Bridgebreaker swing: hearts lost, the swing goes on; swaps ke
     try t.expect(game.sounds.contains(.switch_item) and game.player.weapon == .bridgebreaker);
     game.step(.empty);
     game.step(test_util.press(.attack));
-    game.hurt(player_health.half_heart, .{ game.player.pos[0] + 8, game.player.pos[1] + 40 });
-    const left = Skilltree.start_health - player_health.half_heart;
+    game.hurt(fight_hp.half_heart, .{ game.player.pos[0] + 8, game.player.pos[1] + 40 });
+    const left = player_health.start_health - fight_hp.half_heart;
     try t.expectEqual(@as(u16, left), game.vitals.health);
     try t.expect(game.player.mode == .attack and !game.player.flinching());
-    game.hurt(Skilltree.start_health, .{ 0, 0 });
+    game.hurt(player_health.start_health, .{ 0, 0 });
     try t.expectEqual(combat.Weapon.bridgebreaker, game.player.weapon);
 }
 
@@ -189,7 +189,7 @@ test "a tap's roll lands when its release falls in the longest hit stop" {
     var reader = pad.plugged(.world);
     const circle = engine.input.Pad.of(&.{.circle});
     for (0..3) |_| game.step(reader.sample(circle, .world, .empty));
-    game.hit_stop = 14;
+    game.juice.hit_stop = 14;
     for (0..pad.roll_ticks) |_| game.step(reader.sample(.{}, .world, .empty));
     try std.testing.expectEqual(Player.Mode.roll, game.player.mode);
 }
@@ -197,7 +197,7 @@ test "a tap's roll lands when its release falls in the longest hit stop" {
 test "a press tapped in the hit stop starts its move as the stop ends" {
     const t = std.testing;
     var game = Game.init_plain();
-    game.hit_stop = 4;
+    game.juice.hit_stop = 4;
     game.step(test_util.press(.attack));
     game.step(.empty);
     try t.expect(game.player.mode != .attack);

@@ -16,6 +16,7 @@ const scene = @import("../scene.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const keycaps = @import("keycaps.zig");
 const player_health = @import("../../player/health.zig");
+const fight_hp = @import("../../fight/hp.zig");
 const art_font = @import("../../art/font.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_menu_cards = @import("../../art/menu/cards.zig");
@@ -24,7 +25,7 @@ const engine = @import("engine");
 const items = @import("../../items.zig");
 const Form = @import("../../player/Form.zig");
 
-pub const max_hearts = Skilltree.heart_cap / player_health.heart;
+pub const max_hearts = Skilltree.heart_cap / fight_hp.heart;
 pub const hud_margin = 4;
 // the row sits 3 px over the margin: less empty screen above it (the user 2026-12-06, -14)
 const row_y = hud_margin - 3;
@@ -102,7 +103,7 @@ pub fn fps(out: []engine.layout.Sprite, view_w: f32, rate: f32) usize {
 pub fn draw(out: []engine.layout.Sprite, game: *const Game, glyphs: bool, view_h: f32) usize {
     const hud = &game.ui.hud;
     var n: usize = 0;
-    const hearts = game.skilltree.max_health / player_health.heart;
+    const hearts = game.skilltree.max_health / fight_hp.heart;
     for (0..hearts) |i| {
         var x: f32 = @floatFromInt(hud_margin + i * heart_pitch);
         var y: f32 = hearts_y;
@@ -143,7 +144,7 @@ pub fn draw(out: []engine.layout.Sprite, game: *const Game, glyphs: bool, view_h
     n += stamina_bar(out[n..], bars_x, row_y, game);
     n += mana_bar(out[n..], bars_x, row_y + bar_pitch, game);
     const vessel = game.skilltree.vessel;
-    const wolf_share = game.vitals.wolf_time / Game.wolf_max;
+    const wolf_share = game.vitals.wolf_time / player_health.wolf_max;
     const wolf_y = row_y + 2 * bar_pitch;
     const wolf_box = art_hud.stamina.wolf_box;
     const wolf_fill = art_hud.stamina.wolf_fill;
@@ -444,7 +445,7 @@ test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks
     var game = Game.init();
     game.step(.empty);
     var buf: [128]engine.layout.Sprite = undefined;
-    const hearts = game.skilltree.max_health / player_health.heart;
+    const hearts = game.skilltree.max_health / fight_hp.heart;
     const at: f32 = @floatFromInt(sign_x_for(hearts, game.skilltree.vessel));
     const sign_cell = struct {
         fn of(list: []const engine.layout.Sprite, x: f32) u32 {
@@ -507,8 +508,8 @@ test "stamina px: every vessel, whole bar at full, monotone, never past the bar"
 test "the hud at every max: hearts, bar pieces, trail, red box and flash at each length" {
     const t = std.testing;
     var buf: [256]engine.layout.Sprite = undefined;
-    var health_max: u16 = Skilltree.start_health;
-    while (health_max <= Skilltree.heart_cap) : (health_max += player_health.heart) {
+    var health_max: u16 = player_health.start_health;
+    while (health_max <= Skilltree.heart_cap) : (health_max += fight_hp.heart) {
         var vessel: u16 = player_health.start_vessel;
         while (vessel <= Skilltree.vessel_cap) : (vessel += Skilltree.vessel_step) {
             var game = Game.init_plain();
@@ -526,10 +527,10 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
                 if (sprite.cell == art_hud.heart_full) hearts_seen += 1;
                 for (art_hud.stamina.fill) |cell| fills += @intFromBool(sprite.cell == cell);
             }
-            try t.expectEqual(@as(usize, health_max / player_health.heart), hearts_seen);
+            try t.expectEqual(@as(usize, health_max / fight_hp.heart), hearts_seen);
             try t.expect(fills >= pieces);
 
-            game.hurt(player_health.half_heart, .{ 0, 0 });
+            game.hurt(fight_hp.half_heart, .{ 0, 0 });
             game.vitals.stamina = @as(f32, @floatFromInt(vessel)) / 2;
             game.step(.empty);
             game.ui.hud.red = 3;
@@ -558,13 +559,13 @@ test "the weapon sign only in a form that holds the right hand: human yes, wolf 
 test "the card minis: three worn stay right of the hearts and hands at every heart count" {
     const t = std.testing;
     var buf: [256]engine.layout.Sprite = undefined;
-    var health_max: u16 = Skilltree.start_health;
-    while (health_max <= Skilltree.heart_cap) : (health_max += player_health.heart) {
+    var health_max: u16 = player_health.start_health;
+    while (health_max <= Skilltree.heart_cap) : (health_max += fight_hp.heart) {
         var game = Game.init_plain();
         game.skilltree.max_health = health_max;
         game.vitals.health = health_max;
         for (&game.cards.worn, 0..) |*slot, index| slot.* = std.enums.values(cards.Id)[index];
-        const hearts = health_max / player_health.heart;
+        const hearts = health_max / fight_hp.heart;
         const all = buf[0..draw(&buf, &game, false, scene.view_h)];
         var last_heart: f32 = 0;
         for (all) |sprite| if (sprite.cell == art_hud.heart_full) {

@@ -22,7 +22,7 @@
       "id": "advanced-refactor",
       "title": "advanced refactor: readability, layers, import names, tools, pointers",
       "topic": "code-style",
-      "state": "ready",
+      "state": "running",
       "at": "2026-12-14 13:50",
       "after": [],
       "notes": [
@@ -86,7 +86,12 @@
         {
           "id": "game-one-way",
           "title": "3a Game one way: systems take the pieces, types and methods move down, outputs explicit",
-          "state": "ready"
+          "state": "running",
+          "notes": [
+            "decided (dev.txt structure): Scene ctx, death flag at tick end, run states to parts",
+            "done: Vitals Juice Windows Progress axis; Status Shots->entities, Ring fx, Hush audio, fight/hp",
+            "next: rest of states down (Grip carry Swing Uses Worn weapons), Scene, fns; scratch/mv.py"
+          ]
         },
         {
           "id": "params-elsewhere",

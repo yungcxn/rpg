@@ -1,6 +1,9 @@
 //! tests: the mobs' lunges, parries, crabs, bangers and tripods
 
 const std = @import("std");
+const world_overworld_grid = @import("../../world/overworld/grid.zig");
+const engine = @import("engine");
+const EntitiesStatus = @import("../../entities/Status.zig");
 const overworld = @import("../../world/overworld.zig");
 const Player = @import("../../Player.zig");
 const lighting = @import("../../world/lighting.zig");
@@ -8,7 +11,6 @@ const Mobs = @import("../../entities/Mobs.zig");
 const combat = @import("../../fight/combat.zig");
 const tripod = @import("../../entities/mobs/tripod.zig");
 const Game = @import("../../Game.zig");
-const Skilltree = @import("../../Skilltree.zig");
 const listener = @import("../audio/listener.zig");
 const fight_hits = @import("hits.zig");
 const player_health = @import("../../player/health.zig");
@@ -25,14 +27,14 @@ test "a mob's lunge costs a full heart; a roll through it costs nothing" {
     var hurt_at: ?usize = null;
     for (0..200) |k| {
         game.step(.empty);
-        if (game.vitals.health < Skilltree.start_health) {
+        if (game.vitals.health < player_health.start_health) {
             hurt_at = k;
             break;
         }
     }
     try t.expect(hurt_at != null);
     try t.expectEqual(
-        @as(u16, Skilltree.start_health - test_util.grazer.attacks[0].harm),
+        @as(u16, player_health.start_health - test_util.grazer.attacks[0].harm),
         game.vitals.health,
     );
     try t.expectEqual(mob_types.State.recover, game.mobs.state[0]);
@@ -48,7 +50,7 @@ test "a mob's lunge costs a full heart; a roll through it costs nothing" {
         if (rolled and roll_game.player.mode != .roll) break;
     }
     try t.expect(rolled);
-    try t.expectEqual(@as(u16, Skilltree.start_health), roll_game.vitals.health);
+    try t.expectEqual(@as(u16, player_health.start_health), roll_game.vitals.health);
 }
 
 test "four sword hits put a mob down with a clank each and a power down" {
@@ -94,8 +96,8 @@ test "two light hits break a grazer's bar: a longer hold, no flash, the riposte 
     var flashed = false;
     for (0..30) |_| {
         game.step(.empty);
-        held = @max(held, game.hit_stop);
-        flashed = flashed or game.impact > 0;
+        held = @max(held, game.juice.hit_stop);
+        flashed = flashed or game.juice.impact > 0;
     }
     try t.expect(held > fight_hits.hit_stop_ticks);
     try t.expect(!flashed);
@@ -142,7 +144,7 @@ test "a parried lunge costs nothing and leaves the mob open; the riposte puts it
         game.step(.empty);
     }
     try t.expect(game.mobs.open(0));
-    try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
+    try t.expectEqual(@as(u16, player_health.start_health), game.vitals.health);
     try t.expect(game.player.mode != .attack);
     for (0..fight_hits.hit_stop_ticks + 3) |_| game.step(.empty);
     const before = game.vitals.stamina;
@@ -168,11 +170,11 @@ test "a parry too early is no parry: the lunge lands in its recovery" {
     }
     game.step(test_util.press(.parry));
     for (0..120) |_| {
-        if (game.vitals.health < Skilltree.start_health) break;
+        if (game.vitals.health < player_health.start_health) break;
         game.step(.empty);
     }
     try std.testing.expectEqual(
-        @as(u16, Skilltree.start_health - test_util.grazer.attacks[0].harm),
+        @as(u16, player_health.start_health - test_util.grazer.attacks[0].harm),
         game.vitals.health,
     );
     try std.testing.expect(!game.mobs.open(0));
@@ -201,7 +203,7 @@ test "a crab's first snap parried costs nothing, opens it and the second never c
         if (game.mobs.open(0)) break;
         game.step(.empty);
     }
-    try t.expect(game.mobs.state[0] == .open and game.vitals.health == Skilltree.start_health);
+    try t.expect(game.mobs.state[0] == .open and game.vitals.health == player_health.start_health);
     for (0..Mobs.open_ticks) |_| {
         try t.expect(game.mobs.state[0] != .again);
         game.step(.empty);
@@ -221,10 +223,11 @@ test "the clamp's gap outlasts a roll's untouchable ticks; unparried, a snap hur
     var game = Game.init_plain();
     lone_crab(&game);
     for (0..200) |_| {
-        if (game.vitals.health < Skilltree.start_health) break;
+        if (game.vitals.health < player_health.start_health) break;
         game.step(.empty);
     }
-    try t.expectEqual(@as(u16, Skilltree.start_health - crab.attacks[0].harm), game.vitals.health);
+    const pinched = player_health.start_health - crab.attacks[0].harm;
+    try t.expectEqual(@as(u16, pinched), game.vitals.health);
     try t.expectEqual(mob_types.State.gap, game.mobs.state[0]);
 }
 
@@ -269,16 +272,16 @@ test "a banger's bang hurts the player in its cone once; beside it or rolling, n
     var game = Game.init_plain();
     lone_banger(&game, .{ 0, 40 });
     bang(&game, false);
-    try t.expectEqual(@as(u16, Skilltree.start_health - banger_harm), game.vitals.health);
+    try t.expectEqual(@as(u16, player_health.start_health - banger_harm), game.vitals.health);
     try t.expect(game.hush.age < 10);
     var side = Game.init_plain();
     lone_banger(&side, .{ 40, 0 });
     bang(&side, false);
-    try t.expectEqual(@as(u16, Skilltree.start_health), side.vitals.health);
+    try t.expectEqual(@as(u16, player_health.start_health), side.vitals.health);
     var rolled = Game.init_plain();
     lone_banger(&rolled, .{ 0, 40 });
     bang(&rolled, true);
-    try t.expectEqual(@as(u16, Skilltree.start_health), rolled.vitals.health);
+    try t.expectEqual(@as(u16, player_health.start_health), rolled.vitals.health);
 }
 
 test "a bang breaks the bar of a mob in its cone and hurts it; the birds keep quiet" {
@@ -305,7 +308,7 @@ test "at night a banger holds its fire" {
     game.day_tick = 23 * lighting.ticks_per_hour;
     lone_banger(&game, .{ 0, 40 });
     for (0..400) |_| game.step(.empty);
-    try t.expect(game.mobs.state[0] == .brace and game.vitals.health == Skilltree.start_health);
+    try t.expect(game.mobs.state[0] == .brace and game.vitals.health == player_health.start_health);
 }
 
 fn lone_tripod(game: *Game, offset: @Vector(2, f32)) void {
@@ -323,9 +326,9 @@ test "a tripod's burst hurts the player on its line once; a mob on the line take
     lone_tripod(&game, .{ -96, 0 });
     game.step(.empty);
     try t.expect(game.mobs.state[0] == .burst and game.sounds.contains(.tripod_crack));
-    try t.expectEqual(@as(u16, Skilltree.start_health - tripod.beam.harm), game.vitals.health);
+    try t.expectEqual(@as(u16, player_health.start_health - tripod.beam.harm), game.vitals.health);
     for (0..tripod.beam.active) |_| game.step(.empty);
-    try t.expectEqual(@as(u16, Skilltree.start_health - tripod.beam.harm), game.vitals.health);
+    try t.expectEqual(@as(u16, player_health.start_health - tripod.beam.harm), game.vitals.health);
     var pair = Game.init_plain();
     lone_tripod(&pair, .{ -96, 0 });
     const feet = pair.mobs.feet(0);
@@ -338,7 +341,7 @@ test "a tripod's burst hurts the player on its line once; a mob on the line take
     pair.mobs.tripods.at(0).beam = pair.player.feet_middle();
     const hp = pair.mobs.hp[1];
     pair.step(.empty);
-    try t.expect(pair.mobs.hp[1] < hp and pair.vitals.health == Skilltree.start_health);
+    try t.expect(pair.mobs.hp[1] < hp and pair.vitals.health == player_health.start_health);
 }
 
 test "hit sparks land on the tripod's own ground, not eleven px above it" {
@@ -370,10 +373,40 @@ test "every kite the overworld places reaches its gust flight and its wire sweep
         for (0..400) |_| {
             game.step(.empty);
             swept = swept or game.mobs.state[i] == .lunge;
-            if (game.vitals.health < Skilltree.start_health) break;
+            if (game.vitals.health < player_health.start_health) break;
         }
         try t.expect(swept);
-        try t.expect(game.vitals.health < Skilltree.start_health);
+        try t.expect(game.vitals.health < player_health.start_health);
     }
     try t.expect(placed >= 1);
+}
+
+test "poison in the game: a mob moved poisoned falls at 0, mob_down heard" {
+    const t = std.testing;
+    var game = Game.init_plain();
+    _ = test_util.mob_target(&game, 60);
+    for (0..3) |_| game.statuses.add(EntitiesStatus.Carrier.mob(0), .poison, 60_000, 3);
+    var fell = false;
+    while (game.mobs.alive(0)) {
+        game.mobs.pos[0][0] += 2;
+        game.step(.empty);
+        fell = game.sounds.contains(.mob_down);
+    }
+    try t.expect(fell and game.mobs.state[0] == .down);
+}
+
+test "poison: a mob left behind rests at home fresh, its stacks gone, the trip not drained" {
+    const t = std.testing;
+    var game = Game.init_plain();
+    _ = test_util.mob_target(&game, 60);
+    const carrier = EntitiesStatus.Carrier.mob(0);
+    for (0..3) |_| game.statuses.add(carrier, .poison, 60_000, 3);
+    game.step(.empty);
+    game.mobs.pos[0][0] += 120;
+    const far = engine.layout.tile_px * @as(f32, @floatFromInt(world_overworld_grid.w - 8));
+    game.player.place(.{ far, far / 2 });
+    game.step(.empty);
+    try t.expect(game.mobs.alive(0));
+    try t.expectEqual(game.mobs.row(0).hp, game.mobs.hp[0]);
+    try t.expectEqual(0, game.statuses.stacks(carrier, .poison));
 }

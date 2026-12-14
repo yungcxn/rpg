@@ -33,7 +33,7 @@ fn watch(game: *Game) Seen {
         }
         seen.mist = @max(seen.mist, game.parts.count(.mist));
         seen.blood = @max(seen.blood, game.parts.count(.blood));
-        seen.shook = seen.shook or game.shake > 0;
+        seen.shook = seen.shook or game.juice.shake > 0;
         game.step(.empty);
     }
     return seen;

@@ -1,9 +1,8 @@
 //! the whole game state of one run: player, world, mobs, menus and the tick that steps them
 
 const std = @import("std");
-const CardsMenu = @import("ui/CardsMenu.zig");
+const systems_fight_shots = @import("systems/fight/shots.zig");
 const nodes = @import("skilltree/nodes.zig");
-const SkilltreeMenu = @import("ui/SkilltreeMenu.zig");
 const overworld = @import("world/overworld.zig");
 const Player = @import("Player.zig");
 const controls = @import("input/controls.zig");
@@ -21,6 +20,7 @@ const tripod = @import("entities/mobs/tripod.zig");
 const motion = @import("ui/motion.zig");
 const Skilltree = @import("Skilltree.zig");
 const player_health = @import("player/health.zig");
+const fight_hp = @import("fight/hp.zig");
 const flora = @import("world/flora.zig");
 const laps = @import("systems/laps.zig");
 const Binder = @import("cards/Binder.zig");
@@ -28,9 +28,11 @@ const WorldClouds = @import("world/Clouds.zig");
 const Worn = @import("systems/cards/Worn.zig");
 
 const Game = @This();
+const UiWindows = @import("ui/Windows.zig");
+const SystemsWorldProgress = @import("systems/world/Progress.zig");
+const FxJuice = @import("fx/Juice.zig");
 const world_interact = @import("systems/world/interact.zig");
 const world_onlooker = @import("systems/world/onlooker.zig");
-const Bag = @import("ui/Bag.zig");
 const player_sounds = @import("systems/audio/player_sounds.zig");
 const listener = @import("systems/audio/listener.zig");
 const game_sound = @import("systems/audio/sound.zig");
@@ -47,8 +49,8 @@ const Grip = @import("systems/fight/Grip.zig");
 const heart_pieces = @import("systems/world/heart_pieces.zig");
 const mob_turn = @import("systems/fight/mob_turn.zig");
 const Uses = @import("systems/world/Uses.zig");
-const Status = @import("systems/fight/Status.zig");
-const Shots = @import("systems/fight/Shots.zig");
+const Status = @import("entities/Status.zig");
+const Shots = @import("entities/Shots.zig");
 const weapons_shears = @import("systems/weapons/shears.zig");
 const Reach = @import("systems/weapons/Reach.zig");
 const Boulderhead = @import("systems/weapons/Boulderhead.zig");
@@ -64,38 +66,25 @@ const Talk = @import("ui/dialogue/Talk.zig");
 const ui_hint = @import("ui/hint.zig");
 const dialogue = @import("ui/dialogue.zig");
 const Sounds = @import("engine").Sounds(recipes.Id);
-const Ring = @import("systems/fight/Ring.zig");
-const Hush = @import("systems/fight/Hush.zig");
+const Ring = @import("fx/Ring.zig");
+const Hush = @import("audio/Hush.zig");
 const Dummy = @import("entities/Dummy.zig");
 const Onlooker = @import("entities/Onlooker.zig");
 const art_player = @import("art/player.zig");
 const engine = @import("engine");
 const recipes = @import("recipes");
 const items = @import("items.zig");
-const objects = @import("entities/objects.zig");
-const overworld_types = @import("world/overworld/types.zig");
 const interactables = @import("entities/interactables.zig");
-const reactions = @import("ui/dialogue/reactions.zig");
 const grid = @import("world/overworld/grid.zig");
 const Edge = @import("fight/Edge.zig");
 const Heard = @import("audio/ambience/Heard.zig");
 const ambience_beds = @import("audio/ambience/beds.zig");
 const player_look = @import("player/look.zig");
 
-const last_heart = player_health.heart;
-pub const hurt_ticks = 60;
+const last_heart = fight_hp.heart;
 const hurt_knock_speed = 3.0;
-pub const wolf_max = 40.0 * 60.0;
-pub const wolf_min = wolf_max / 4.0;
-pub const stamina_rest_ticks = 40;
-const stamina_regen = 0.3;
-const mana_refill_ticks: f32 = combat.mana_refill_s * engine.layout.ticks_per_second;
-pub const mana_per_tick = player_health.start_vessel / mana_refill_ticks;
 const soak_per_tick = 1.0 / 600.0;
 const dry_per_tick = 1.0 / (2.0 * lighting.ticks_per_hour);
-pub const hit_wander = 16;
-pub const leap_shake = 4;
-pub const leap_shake_charged = 7;
 const echo_ticks = 24;
 pub const echo_gain = 101;
 const echo_pitch = -15;
@@ -110,38 +99,6 @@ comptime {
 }
 const roll_kick_ticks = 4;
 
-pub const Window = enum { bag, menu, skilltree, cards };
-
-pub const Vitals = struct {
-    health: u16 = Skilltree.start_health,
-    hurt_cool: u16 = 0,
-    stamina: f32 = player_health.start_vessel,
-    stamina_rest: u32 = 0,
-    mana: f32 = player_health.start_vessel,
-    wolf_time: f32 = wolf_max,
-    wetness: f32 = 0,
-    winded: u16 = 0,
-};
-
-pub const Progress = struct {
-    gone: std.StaticBitSet(objects.max) = .empty,
-    taken: std.StaticBitSet(overworld_types.max_pickups) = .empty,
-    pieces_taken: std.StaticBitSet(overworld_types.max_heart_pieces) = .empty,
-    used: std.StaticBitSet(interactables.max) = .empty,
-    gifts: std.EnumSet(reactions.Person) = .empty,
-};
-
-pub const Windows = struct {
-    /// the window on top, null in the world (kb/design/dev.txt Game windows)
-    top: ?Window = null,
-    /// the pause menu waits under the skill tree or the binder opened from it
-    menu_under: bool = false,
-    bag: Bag = .{},
-    skilltree: SkilltreeMenu = .{},
-    cards: CardsMenu = .{},
-    quit: bool = false,
-};
-
 solid: grid.Tiles.Solid,
 tick: u32 = 0,
 day_tick: u32 = lighting.start_hour * lighting.ticks_per_hour,
@@ -149,13 +106,13 @@ day: u32 = 0,
 weather_forced: ?world_weather.State = null,
 
 player: Player,
-vitals: Vitals = .{},
+vitals: player_health.Vitals = .{},
 prev: controls.Actions = .empty,
 inventory: Inventory = .{},
 skilltree: Skilltree = .{},
 cards: Binder = .{},
 worn: Worn = .{},
-progress: Progress = .{},
+progress: SystemsWorldProgress = .{},
 
 carry: fight_carry.State = .{},
 grip: ?Grip = null,
@@ -165,11 +122,9 @@ foot_next: u1 = 0,
 blade_was_out: bool = false,
 swing: hits.Swing = .{},
 edge: Edge = .{},
-hit_stop: u8 = 0,
+juice: FxJuice = .{},
 // a combat press tapped while the hit stop froze the hands: it goes in as the stop ends
 stop_press: combat.Press = .none,
-shake: u8 = 0,
-impact: u8 = 0,
 statuses: Status = .{},
 uses: Uses = .{},
 
@@ -193,7 +148,7 @@ princess: Onlooker = .{},
 parts: particles.Pool = .{},
 clouds: WorldClouds = .{},
 
-windows: Windows = .{},
+windows: UiWindows = .{},
 ui: motion.State = .{},
 talk: ?Talk = null,
 // the one line hint under the pickup toast: what a new hand thing does, or why the morph key
@@ -219,7 +174,7 @@ pub fn pad_context(self: *const Game) pad.Context {
 }
 
 /// the window is up, or for the menu also waiting under the skill tree or the binder
-pub fn open(self: *const Game, window: Window) bool {
+pub fn open(self: *const Game, window: UiWindows.Id) bool {
     return self.windows.top == window or (window == .menu and self.windows.menu_under);
 }
 
@@ -273,7 +228,7 @@ pub fn respawn(self: *Game) void {
     self.player.weapon = weapon;
     self.vitals.health = self.skilltree.max_health;
     self.vitals.mana = @floatFromInt(self.skilltree.vessel);
-    self.vitals.wolf_time = wolf_max;
+    self.vitals.wolf_time = player_health.wolf_max;
     self.statuses.clear(.player);
     weapons.reset(self);
     self.sounds.insert(.respawn);
@@ -350,12 +305,12 @@ fn step_tick(self: *Game, actions: controls.Actions) void {
     self.sounds = .empty;
     self.calls = .{};
     if (menus.step(self, actions)) return;
-    self.impact -|= 1;
-    if (self.hit_stop > 0) {
-        self.hit_stop -= 1;
+    self.juice.impact -|= 1;
+    if (self.juice.hit_stop > 0) {
+        self.juice.hit_stop -= 1;
         const tapped = self.pressed(actions);
         if (tapped != .none) self.stop_press = tapped;
-        self.shake -|= 1;
+        self.juice.shake -|= 1;
         return;
     }
     if (Worn.rewinding(self)) return;
@@ -371,7 +326,7 @@ fn step_tick(self: *Game, actions: controls.Actions) void {
 // what moves on its own: the shake, the ring, the hush, the dummy, the princess, particles
 // and the sounds of their touchdowns
 fn step_props(self: *Game) void {
-    self.shake -|= 1;
+    self.juice.shake -|= 1;
     self.ring.step();
     self.hush.step();
     self.dummy.step();
@@ -390,12 +345,12 @@ fn hands(self: *Game, actions: controls.Actions) Player.Input {
     const bag = actions.contains(.bag) and !self.prev.contains(.bag);
     const esc = actions.contains(.menu) and !self.prev.contains(.menu);
     const nav = [2]i8{
-        axis(actions, self.prev, .left, .right),
-        axis(actions, self.prev, .up, .down),
+        controls.axis(actions, self.prev, .left, .right),
+        controls.axis(actions, self.prev, .up, .down),
     };
     var input: Player.Input = .{
-        .x = @intCast(axis(actions, .empty, .left, .right)),
-        .y = @intCast(axis(actions, .empty, .up, .down)),
+        .x = @intCast(controls.axis(actions, .empty, .left, .right)),
+        .y = @intCast(controls.axis(actions, .empty, .up, .down)),
         .run = actions.contains(.run),
         .press = self.next_press(actions),
         .attack_held = actions.contains(.attack),
@@ -464,7 +419,8 @@ const Stride = struct { frame: u32, strode: bool, was_facing: engine.Strip.Dir, 
 fn step_player(self: *Game, given: Player.Input) Stride {
     var input = given;
     const changed = self.player.form != .human;
-    if (input.morph and !changed and input.ring != null and self.vitals.wolf_time < wolf_min) {
+    const too_tired = self.vitals.wolf_time < player_health.wolf_min;
+    if (input.morph and !changed and input.ring != null and too_tired) {
         input.morph = false;
         game_sound.cue(self, .tired, game_sound.sound_kit(self).tired, 0);
     }
@@ -507,7 +463,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     if (dash_over) if (kit.dash_land) |dash_land| game_sound.cue(self, .thud, dash_land, 0);
     if (self.player.events.rolled) {
         game_sound.cue(self, .roll, kit.roll, 0);
-        self.spend(self.player.rolling.stamina);
+        self.vitals.spend(self.player.rolling.stamina);
         const feet = self.player.feet_middle();
         systems_particles.kick_up_ground(self, feet, systems_particles.behind_roll(self), 0.7, 3);
     } else if (self.player.mode == .roll and self.player.mode_ticks % roll_kick_ticks == 0) {
@@ -526,7 +482,8 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     }
     if (self.player.mode != .morph) {
         const drain = self.player.shape().drain;
-        self.vitals.wolf_time = std.math.clamp(self.vitals.wolf_time - drain, 0, wolf_max);
+        const left = self.vitals.wolf_time - drain;
+        self.vitals.wolf_time = std.math.clamp(left, 0, player_health.wolf_max);
     }
     if (self.player.events.denied) game_sound.cue(self, .tired, kit.tired, 0);
     if (self.player.events.no_ring) {
@@ -548,7 +505,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
             if (Glowy.fire(self, swing)) |flame| game_sound.cue(self, flame, burn, 0);
         }
         self.edge.started(self.player.fighter(), move);
-        if (self.player.events.spend > 0) self.spend(self.player.events.spend);
+        if (self.player.events.spend > 0) self.vitals.spend(self.player.events.spend);
         self.swing = .{};
     }
     return .{ .frame = frame, .strode = strode, .was_facing = was_facing, .ran = ran };
@@ -567,7 +524,7 @@ fn step_weapons(self: *Game) void {
             roar_sound,
             engine.Mixer.full,
             0,
-            player_sounds.wander(self, hit_wander),
+            player_sounds.wander(self, player_sounds.hit_wander),
         );
     }
     const charging = self.player.move == .charge;
@@ -578,8 +535,9 @@ fn step_weapons(self: *Game) void {
         self.parts.burst(.clod, paws, 1, 5, 1.3, 1.3);
         if (kit.landing) |landing| game_sound.cue(self, .thud, landing, 0);
         if (kit.lands) player_sounds.step_sound(self, 0, engine.Mixer.full);
-        const jolt: u8 = if (self.player.move == .charged) leap_shake_charged else leap_shake;
-        self.shake = @max(self.shake, jolt);
+        const charged = self.player.move == .charged;
+        const jolt: u8 = if (charged) FxJuice.leap_shake_charged else FxJuice.leap_shake;
+        self.juice.shake = @max(self.juice.shake, jolt);
     }
     self.blade_was_out = blade != null;
     player_sounds.charge_growl(self);
@@ -591,7 +549,7 @@ fn step_weapons(self: *Game) void {
         self.vitals.mana = @max(0, self.vitals.mana - price);
     }
     hits.cast(self, cast);
-    Shots.step(self);
+    systems_fight_shots.step(self);
     var drops: [Status.capacity]Status.Drop = undefined;
     for (self.statuses.tick(&drops)) |drop| Uses.dropped(self, drop);
     Uses.step(self);
@@ -611,8 +569,9 @@ fn step_mobs(self: *Game) void {
 // stamina, breath, footfalls, the hazards and the particles of the world; the crowns the air
 // lifted this tick
 fn step_body(self: *Game, stride: Stride) air.Crowns {
-    self.regen_stamina();
-    self.regen_mana();
+    const busy = self.player.mode == .attack or self.player.mode == .roll;
+    self.vitals.regen_stamina(busy, self.skilltree.vessel);
+    self.vitals.regen_mana(self.skilltree.vessel);
     player_sounds.breathe(self, stride.ran);
     player_sounds.footfalls(self, stride.frame, stride.strode, stride.was_facing);
     systems_particles.spawn_cable_sparks(self);
@@ -672,26 +631,6 @@ fn step_clock(self: *Game) void {
     const rate: f32 = if (rain > self.vitals.wetness) soak_per_tick else -dry_per_tick;
     const vitals = &self.vitals;
     vitals.wetness = std.math.clamp(vitals.wetness + rate, 0, @max(rain, vitals.wetness));
-}
-
-fn spend(self: *Game, cost: f32) void {
-    self.vitals.stamina = @max(0, self.vitals.stamina - cost);
-    self.vitals.stamina_rest = stamina_rest_ticks;
-}
-
-fn regen_stamina(self: *Game) void {
-    if (self.player.mode == .attack or self.player.mode == .roll) return;
-    if (self.vitals.stamina_rest > 0) {
-        self.vitals.stamina_rest -= 1;
-        return;
-    }
-    const full: f32 = @floatFromInt(self.skilltree.vessel);
-    self.vitals.stamina = @min(full, self.vitals.stamina + stamina_regen);
-}
-
-fn regen_mana(self: *Game) void {
-    const full: f32 = @floatFromInt(self.skilltree.vessel);
-    self.vitals.mana = @min(full, self.vitals.mana + mana_per_tick);
 }
 
 pub fn near_well(self: *const Game) bool {
@@ -760,7 +699,7 @@ fn hazards(self: *Game) void {
     const feet = self.player.feet();
     for (overworld.baked.hazards) |box| {
         if (!engine.vecmath.overlaps(feet, box)) continue;
-        self.hurt(player_health.half_heart, .{ box[0] + box[2] / 2, box[1] + box[3] / 2 });
+        self.hurt(fight_hp.half_heart, .{ box[0] + box[2] / 2, box[1] + box[3] / 2 });
         return;
     }
 }
@@ -775,7 +714,7 @@ pub fn hurt(self: *Game, hp: u16, from: @Vector(2, f32)) void {
     const middle = self.player.feet_middle();
     const struck = player_health.hit(self.vitals.health, hp);
     self.vitals.health = struck.left;
-    self.vitals.hurt_cool = hurt_ticks;
+    self.vitals.hurt_cool = player_health.hurt_ticks;
     self.edge.hurt();
     const kit = game_sound.sound_kit(self);
     game_sound.cue(self, .hurt, kit.hurt, 0);
@@ -808,17 +747,6 @@ fn pressed(self: *const Game, actions: controls.Actions) combat.Press {
         if (actions.contains(pair[0]) and !self.prev.contains(pair[0])) return pair[1];
     }
     return .none;
-}
-
-pub fn axis(
-    actions: controls.Actions,
-    prev: controls.Actions,
-    negative: controls.Action,
-    positive: controls.Action,
-) i8 {
-    const negative_edge = actions.contains(negative) and !prev.contains(negative);
-    const positive_edge = actions.contains(positive) and !prev.contains(positive);
-    return @as(i8, @intFromBool(positive_edge)) - @intFromBool(negative_edge);
 }
 
 pub fn hour(self: *const Game) f32 {

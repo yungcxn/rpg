@@ -16,7 +16,7 @@ const Uses = @import("../world/Uses.zig");
 const engine = @import("engine");
 const grid = @import("../../world/overworld/grid.zig");
 const mob_kinds = @import("../../entities/mobs/kinds.zig");
-const Status = @import("Status.zig");
+const EntitiesStatus = @import("../../entities/Status.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const Worn = @import("../cards/Worn.zig");
 const Reel = @import("../../entities/mobs/Reel.zig");
@@ -63,10 +63,10 @@ pub fn step(game: *Game) void {
     for (0..game.mobs.n) |i| {
         if (game.mobs.asleep(i)) {
             game.mobs.rest(i);
-            game.statuses.clear(Status.Carrier.mob(i));
+            game.statuses.clear(EntitiesStatus.Carrier.mob(i));
             continue;
         }
-        if (!game.statuses.acts(Status.Carrier.mob(i))) continue;
+        if (!game.statuses.acts(EntitiesStatus.Carrier.mob(i))) continue;
         const aim = annoy.aim(game, i, player_at);
         const event = game.mobs.update(i, Annoy.point(game, aim, player_at), game.tick, solid);
         const attacks = if (event) |fired| fired == .lunge or fired == .bang else false;
@@ -145,9 +145,9 @@ fn lunge(game: *Game, i: usize, aim: Annoy.Aim) void {
         const dy = game.mobs.row(i).feet_dy;
         game.parts.burst(.spark, .{ middle[0], middle[1] + dy + 1 }, dy, 12, 1.8, 1.4);
         parry_sound(game, middle[0]);
-        game.hit_stop = parry_stop_ticks;
-        game.shake = hits.shake_ticks;
-        game.impact = hits.impact_ticks;
+        game.juice.hit_stop = parry_stop_ticks;
+        game.juice.shake = hits.shake_ticks;
+        game.juice.impact = hits.impact_ticks;
         return;
     }
     if (!game.hurtable()) return;
@@ -164,7 +164,7 @@ const mob_blow_sparks = 6;
 // an annoying mob fumes: a pair of steam puffs blown up and out of its top, the more often
 // the more stacks it holds
 fn huff(game: *Game, i: usize) void {
-    const stacks = game.statuses.stacks(Status.Carrier.mob(i), .annoying);
+    const stacks = game.statuses.stacks(EntitiesStatus.Carrier.mob(i), .annoying);
     if (stacks == 0 or game.tick % huff_every[stacks] != 0) return;
     const mobs = &game.mobs;
     const middle = mobs.middle(i);
@@ -195,11 +195,11 @@ fn meets(game: *const Game, i: usize, at: @Vector(2, f32), box: [4]f32) bool {
 }
 
 // a gunked mob's attack misfires as it starts: it stalls in sparks and its own blow lands on
-// itself, a share by the stacks it held (Status.misfire_share); one stack spent
+// itself, a share by the stacks it held (EntitiesStatus.misfire_share); one stack spent
 fn misfire(game: *Game, i: usize) bool {
-    const held = game.statuses.spend(Status.Carrier.mob(i));
+    const held = game.statuses.spend(EntitiesStatus.Carrier.mob(i));
     if (held == 0) return false;
-    const shares = Status.misfire_share;
+    const shares = EntitiesStatus.misfire_share;
     const share = shares[@min(held, shares.len - 1)];
     const harm: f32 = @floatFromInt(game.mobs.strike(i).harm);
     game.mobs.stall(i);
@@ -216,7 +216,7 @@ fn misfire(game: *Game, i: usize) bool {
 fn poison(game: *Game) void {
     for (0..game.mobs.n) |i| {
         const at = game.mobs.middle(i);
-        const hp = game.statuses.drain(Status.Carrier.mob(i), at);
+        const hp = game.statuses.drain(EntitiesStatus.Carrier.mob(i), at);
         if (hp > 0) game_sound.play_at(game, .sap_drip, at[0]);
         if (game.mobs.drain(i, hp)) hits.wreck(game, i);
     }
@@ -226,7 +226,7 @@ fn poison(game: *Game) void {
 // nothing falls as a blow would fell it
 fn burn(game: *Game) void {
     for (0..game.mobs.n) |i| {
-        const carrier = Status.Carrier.mob(i);
+        const carrier = EntitiesStatus.Carrier.mob(i);
         const hp = game.statuses.burn(carrier);
         if (game.statuses.stacks(carrier, .burn) == 0 or !game.mobs.alive(i)) continue;
         const roll = engine.Rng.hash(game.tick, crackle_salt +% @as(u32, @intCast(i)));
@@ -278,7 +278,7 @@ pub fn bumped(game: *Game, i: usize, partner: bool) void {
     const foot = mobs.foot_y(i);
     particles.spark_off(game, middle, foot, middle, 6);
     game.parts.burst(.dust, .{ middle[0], foot + 1 }, 1, 6, 1.0, 0.3);
-    game.shake = hits.shake_ticks;
+    game.juice.shake = hits.shake_ticks;
     if (mobs.state[i] == .down) particles.burst_off(game, .scrap, middle, foot, 8, 1.4);
     if (!partner or mobs.bump[i] == Mobs.no_bump) return;
     const j = mobs.bump[i];
@@ -304,7 +304,7 @@ pub fn blast(game: *Game, i: usize, ring: bool) void {
         hits.mob_blow(game, j, harm, middle, mob_blow_sparks);
     }
     const foot = mobs.foot_y(i);
-    game.shake = hits.shake_ticks;
+    game.juice.shake = hits.shake_ticks;
     if (ring) {
         game.parts.burst(.dust, .{ middle[0], foot }, 1, 18, banger_dust_speed / 2, 0.3);
         game.parts.burst(.zap, .{ middle[0], foot }, banger_mouth_z / 2, 10, 1.6, 1.4);
@@ -369,7 +369,7 @@ pub fn tripod_tick(game: *Game, i: usize, event: ?mob_types.Event) void {
     }
     parts.burst(.spark, line[1], 2, 10, 1.6, 1.2);
     parts.burst(.zap, .{ feet[0], feet[1] }, height, 6, 1.2, 0.4);
-    game.shake = hits.shake_ticks;
+    game.juice.shake = hits.shake_ticks;
 }
 
 pub fn tripod_hit(game: *Game, i: usize) void {
@@ -435,7 +435,7 @@ test "a landed parry rings each of its three sounds within a few parries" {
 fn parry_sound(game: *Game, x: f32) void {
     const pick = parry_rings[parry_ring(game.tick)];
     const pan = sfx.pan_of(x - game.player.feet_middle()[0]);
-    const pitch = player_sounds.wander(game, Game.hit_wander);
+    const pitch = player_sounds.wander(game, player_sounds.hit_wander);
     for (pick) |sound| game_sound.put(game, sound, engine.Mixer.full, pan, pitch);
 }
 

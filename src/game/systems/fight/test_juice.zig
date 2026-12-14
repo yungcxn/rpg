@@ -12,13 +12,14 @@ const recipes = @import("recipes");
 const Felt = struct { stop: u8, shake: u8, flash: bool };
 
 fn felt(game: *Game, weight: combat.Weight, damage: u16, dummy: bool) Felt {
-    game.hit_stop = 0;
-    game.shake = 0;
-    game.impact = 0;
+    game.juice.hit_stop = 0;
+    game.juice.shake = 0;
+    game.juice.impact = 0;
     game.mobs.hp[0] = 1000;
     if (dummy) fight_hits.hit_dummy(game, 1, damage, weight);
     if (!dummy) _ = fight_hits.hit_mob(game, 0, weight, damage, 0, .{ 0, 0 }, .clank);
-    return .{ .stop = game.hit_stop, .shake = game.shake, .flash = game.impact > 0 };
+    const juice = game.juice;
+    return .{ .stop = juice.hit_stop, .shake = juice.shake, .flash = juice.impact > 0 };
 }
 
 test "juice: a hit feels its move's weight, never the hp it takes; heavier holds longer" {
@@ -63,11 +64,11 @@ test "juice: a felling or breaking blow holds longer, capped; a mob going down b
     oil += game.parts.count(.oil);
     try t.expect(oil > 0);
     game.mobs.hp[0] = 1;
-    game.hit_stop = 0;
+    game.juice.hit_stop = 0;
     _ = fight_hits.hit_mob(&game, 0, .big, 1, 0, .{ 0, 0 }, .clank);
     try t.expect(!game.mobs.alive(0));
-    try t.expect(game.hit_stop > big.stop);
-    try t.expect(game.hit_stop <= fight_hits.max_stop);
+    try t.expect(game.juice.hit_stop > big.stop);
+    try t.expect(game.juice.hit_stop <= fight_hits.max_stop);
     try t.expect(game.sounds.contains(.mob_down) and game.sounds.contains(.scrap));
     var scrap: usize = 0;
     scrap += game.parts.count(.scrap);
@@ -146,7 +147,7 @@ test "juice: a parry clangs and flashes, a fork with nobody ahead crackles into 
     var clang = false;
     for (0..20) |_| {
         game.step(.empty);
-        flashed = flashed or game.impact > 0;
+        flashed = flashed or game.juice.impact > 0;
         for (mob_turn.parry_rings) |ring| clang = clang or game.sounds.contains(ring[0]);
         if (game.mobs.open(0)) break;
     }
