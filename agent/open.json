@@ -170,11 +170,11 @@
         },
         {
           "id": "engine-root",
-          "title": "one source root at src/: game and sim roots up, engine files by path, no engine module",
+          "title": "engine files imported as engine:<path> modules build.zig registers; root.zig goes",
           "state": "ready",
           "notes": [
-            "decided 2026-12-15 (dev.txt structure Engine); layers takes engine-never-imports-game",
-            "tools and tests reach engine files through sim; check build.zig, Host stamp, shaders"
+            "decided 2026-12-15 (dev.txt structure Engine); scratch proof agent/scratch/eimp",
+            "engine-internal imports to engine: too; shaders spirv table; layers check"
           ]
         },
         {

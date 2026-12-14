@@ -44,12 +44,14 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   The new lints ratchet (q and a 2026-12-14): one checked-in allow-list holds the counts per
   file and per edge, counts only go down, the sweeps (plan 3a-3d) drive them to zero.
   Engine (the user 2026-12-14): no exposure through engine/root.zig either; the game imports
-  the engine file it uses, named by the path rule (engine_sheet_cell). Way (q and a 2026-12-15):
-  one source root, relative paths, as the zig compiler, Ghostty and TigerBeetle do (zig 0.17
-  @import takes a relative path or a module's root file only; a module per file rejected): the
-  game and sim roots move up to src/, module engine goes, game files import ../engine/x.zig;
-  the engine never importing game code moves from the compiler to layers; tools and tests
-  outside src/ reach engine files through sim (a module root may re-export).
+  the engine file it uses, named by the path rule (engine_sheet_cell). Way (q and a
+  2026-12-15, tried in a scratch build): build.zig walks src/engine and registers every file
+  as a module named engine:<path>; every import of an engine file, inside the engine too, is
+  @import("engine:sheet/cell.zig")
+  (a relative import of a registered file fails: one file, two modules); cycles between them
+  compile; module engine and root.zig go; layers checks the engine: form; the shaders' spirv
+  builds get the same table. Rejected: one root at src/ (loses the compiler's engine to game
+  wall), hand made modules per file.
   Wide systems (q and a 2026-12-14, 3a): the weapon, scroll and fight systems take one context,
   systems/Scene.zig (pointers to the pieces they act on plus the juice outputs: sounds,
   shake, hit stop, impact), built by Game.zig each tick, and their own run state; small ones
