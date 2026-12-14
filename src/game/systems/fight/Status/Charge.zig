@@ -13,56 +13,56 @@ zap_in: [Status.carriers]u16 = @splat(0),
 
 /// carrier k zaps this tick with `stacks` held: the reach, null between zaps; a fresh charge
 /// zaps on its first tick
-pub fn zap(self: *Charge, k: usize, stacks: u3) ?f32 {
+pub fn zap(self: *Charge, slot: usize, stacks: u3) ?f32 {
     if (stacks == 0) {
-        self.zap_in[k] = 0;
+        self.zap_in[slot] = 0;
         return null;
     }
-    if (self.zap_in[k] > 1) {
-        self.zap_in[k] = @min(self.zap_in[k] - 1, every[stacks] - 1);
+    if (self.zap_in[slot] > 1) {
+        self.zap_in[slot] = @min(self.zap_in[slot] - 1, every[stacks] - 1);
         return null;
     }
-    self.zap_in[k] = every[stacks];
+    self.zap_in[slot] = every[stacks];
     return reach[stacks];
 }
 
 const t = std.testing;
 
 test "charge zaps on its first tick, then once, twice, three times a second, further each stack" {
-    var s: Status = .{};
-    const c = Status.Carrier.mob(5);
-    try t.expectEqual(null, s.zap(c));
-    for (1..4) |n| {
-        s.clear(c);
-        for (0..n) |_| s.add(c, .charge, 6000, 3);
+    var statuses: Status = .{};
+    const carrier = Status.Carrier.mob(5);
+    try t.expectEqual(null, statuses.zap(carrier));
+    for (1..4) |stacks| {
+        statuses.clear(carrier);
+        for (0..stacks) |_| statuses.add(carrier, .charge, 6000, 3);
         var zaps: usize = 0;
         var far: f32 = 0;
-        for (0..60) |_| if (s.zap(c)) |r| {
+        for (0..60) |_| if (statuses.zap(carrier)) |zap_reach| {
             zaps += 1;
-            far = r;
+            far = zap_reach;
         };
-        try t.expectEqual(n, zaps);
-        try t.expectEqual(reach[n], far);
+        try t.expectEqual(stacks, zaps);
+        try t.expectEqual(reach[stacks], far);
     }
-    s.clear(c);
-    try t.expectEqual(null, s.zap(c));
+    statuses.clear(carrier);
+    try t.expectEqual(null, statuses.zap(carrier));
     try t.expectEqual(4, Status.max_for(.crab, .charge));
-    for (0..4) |_| s.add(c, .charge, 6000, Status.max_for(.crab, .charge));
+    for (0..4) |_| statuses.add(carrier, .charge, 6000, Status.max_for(.crab, .charge));
     var zaps: usize = 0;
-    for (0..60) |_| zaps += @intFromBool(s.zap(c) != null);
+    for (0..60) |_| zaps += @intFromBool(statuses.zap(carrier) != null);
     try t.expectEqual(4, zaps);
     try t.expectEqual(0, Status.max_for(.kite, .charge));
 }
 
 test "a charge gaining a stack between zaps zaps no later than the faster rhythm allows" {
-    var s: Status = .{};
-    const c = Status.Carrier.mob(0);
-    s.add(c, .charge, 6000, 3);
-    try t.expect(s.zap(c) != null);
-    for (0..5) |_| try t.expectEqual(null, s.zap(c));
-    s.add(c, .charge, 6000, 3);
-    s.add(c, .charge, 6000, 3);
+    var statuses: Status = .{};
+    const carrier = Status.Carrier.mob(0);
+    statuses.add(carrier, .charge, 6000, 3);
+    try t.expect(statuses.zap(carrier) != null);
+    for (0..5) |_| try t.expectEqual(null, statuses.zap(carrier));
+    statuses.add(carrier, .charge, 6000, 3);
+    statuses.add(carrier, .charge, 6000, 3);
     var waited: usize = 0;
-    while (s.zap(c) == null) waited += 1;
+    while (statuses.zap(carrier) == null) waited += 1;
     try t.expect(waited < every[3]);
 }

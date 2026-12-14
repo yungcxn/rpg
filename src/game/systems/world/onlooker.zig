@@ -12,13 +12,14 @@ const home_pitch = -15;
 
 // her body tile, the middle of her lower half
 fn middle() @Vector(2, f32) {
-    const pr = overworld.baked.princess;
-    return .{ pr[0] + engine.layout.tile_px / 2, pr[1] + engine.layout.tile_px * 3 / 2 };
+    const princess = overworld.baked.princess;
+    const tile = engine.layout.tile_px;
+    return .{ princess[0] + tile / 2, princess[1] + tile * 3 / 2 };
 }
 
 pub fn near(game: *const Game) bool {
-    const d = game.player.feet_middle() - middle();
-    return @reduce(.Add, d * d) < Onlooker.near_px * Onlooker.near_px;
+    const offset = game.player.feet_middle() - middle();
+    return @reduce(.Add, offset * offset) < Onlooker.near_px * Onlooker.near_px;
 }
 
 // a gasp as she startles, her skirt's swish and a foot as she steps back, a foot once home

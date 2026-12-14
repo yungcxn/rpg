@@ -24,8 +24,8 @@ pub const Drop = struct {
     item: items.Id = .apple,
     alive: bool = false,
 
-    pub fn live(d: Drop) bool {
-        return d.alive;
+    pub fn live(self: Drop) bool {
+        return self.alive;
     }
 };
 pub const max_drops = 8;
@@ -67,17 +67,17 @@ pub fn step(game: *Game) void {
 
 pub fn object_in_reach(game: *const Game) ?usize {
     const ahead = interact.feet_and_reach(game)[1];
-    for (overworld.baked.obj_pos, overworld.baked.obj_kind, 0..) |p, k, i| {
-        if (game.progress.gone.isSet(i) or !k.liftable()) continue;
-        if (interact.in_tile(ahead, p)) return i;
+    for (overworld.baked.obj_pos, overworld.baked.obj_kind, 0..) |spot, kind, i| {
+        if (game.progress.gone.isSet(i) or !kind.liftable()) continue;
+        if (interact.in_tile(ahead, spot)) return i;
     }
     return null;
 }
 
 pub fn remove_object(game: *Game, i: usize) void {
     game.progress.gone.set(i);
-    const t = overworld.tile_index(overworld.baked.obj_pos[i]);
-    game.solid[t] = overworld.baked.solid[t];
+    const tile = overworld.tile_index(overworld.baked.obj_pos[i]);
+    game.solid[tile] = overworld.baked.solid[tile];
 }
 
 pub fn throw(game: *Game) void {
@@ -101,54 +101,58 @@ pub fn throw(game: *Game) void {
 
 pub fn collect_drops(game: *Game) void {
     const mid = game.player.feet_middle();
-    for (&game.carry.drops.items) |*d| if (d.alive) {
-        const drop_middle = d.pos + @as(@Vector(2, f32), @splat(8));
-        if (engine.vecmath.near(drop_middle, mid, drop_reach) and game.inventory.add(d.item, 1)) {
-            d.alive = false;
+    for (&game.carry.drops.items) |*drop| if (drop.alive) {
+        const drop_middle = drop.pos + @as(@Vector(2, f32), @splat(8));
+        const picked = engine.vecmath.near(drop_middle, mid, drop_reach) and
+            game.inventory.add(drop.item, 1);
+        if (picked) {
+            drop.alive = false;
             game.sounds.insert(.pickup);
         }
     };
 }
 
 fn step_shot(game: *Game) void {
-    var s = &(game.carry.shot orelse return);
-    s.pos = s.pos + s.vel;
-    s.z += s.vz;
-    s.vz -= throw_gravity;
+    var shot = &(game.carry.shot orelse return);
+    shot.pos = shot.pos + shot.vel;
+    shot.z += shot.vz;
+    shot.vz -= throw_gravity;
     const from = game.player.feet_middle();
-    for (0..game.mobs.n) |r| if (decoy.catches(&game.mobs, r, s.pos, from) != null) {
-        game_sound.play_at(game, .pigeon_catch, s.pos[0]);
+    for (0..game.mobs.n) |mob| if (decoy.catches(&game.mobs, mob, shot.pos, from) != null) {
+        game_sound.play_at(game, .pigeon_catch, shot.pos[0]);
         game.carry.shot = null;
         return;
     };
-    if (s.z > 0 and !game.solid[overworld.tile_index(s.pos)]) return;
-    const kind = overworld.baked.obj_kind[s.obj];
-    game.parts.burst(.shard, s.pos, 1, 6, 1, 1.2);
-    game.parts.burst(.dust, s.pos, 1, 3, 0.4, 0.2);
+    if (shot.z > 0 and !game.solid[overworld.tile_index(shot.pos)]) return;
+    const kind = overworld.baked.obj_kind[shot.obj];
+    game.parts.burst(.shard, shot.pos, 1, 6, 1, 1.2);
+    game.parts.burst(.dust, shot.pos, 1, 3, 0.4, 0.2);
     const landed: recipes.Id = if (kind == .rock) .thud else .shatter;
-    game_sound.play_at(game, landed, s.pos[0]);
-    const apple_at = @Vector(2, f32){ s.pos[0] - 8, s.pos[1] - 8 };
-    if (kind == .pot and s.obj % apple_every_pot == 0) spawn_drop(game, apple_at, .apple);
+    game_sound.play_at(game, landed, shot.pos[0]);
+    const apple_at = @Vector(2, f32){ shot.pos[0] - 8, shot.pos[1] - 8 };
+    if (kind == .pot and shot.obj % apple_every_pot == 0) spawn_drop(game, apple_at, .apple);
     game.carry.shot = null;
 }
 
 pub fn spawn_drop(game: *Game, at: @Vector(2, f32), item: items.Id) void {
-    const d = game.carry.drops.take_free() orelse return;
-    d.* = .{ .pos = at, .item = item, .alive = true };
+    const slot = game.carry.drops.take_free() orelse return;
+    slot.* = .{ .pos = at, .item = item, .alive = true };
 }
 
 pub fn cut_bush(game: *Game, i: usize) void {
-    const p = overworld.baked.obj_pos[i];
+    const spot = overworld.baked.obj_pos[i];
     remove_object(game, i);
-    particles.bush_bits(game, p);
+    particles.bush_bits(game, spot);
     game_sound.hit_cue(game, .rustle, game_sound.sound_kit(game).hit.get(.bush), 0);
-    if (i % apple_every_bush == 0) spawn_drop(game, p, .apple);
+    if (i % apple_every_bush == 0) spawn_drop(game, spot, .apple);
 }
 
 pub fn cut_bush_ahead(game: *Game) void {
     const ahead = interact.feet_and_reach(game)[1];
-    for (overworld.baked.obj_pos, overworld.baked.obj_kind, 0..) |p, k, i| {
-        if (k != .bush or game.progress.gone.isSet(i) or !interact.in_tile(ahead, p)) continue;
+    for (overworld.baked.obj_pos, overworld.baked.obj_kind, 0..) |spot, kind, i| {
+        const passed = kind != .bush or game.progress.gone.isSet(i) or
+            !interact.in_tile(ahead, spot);
+        if (passed) continue;
         cut_bush(game, i);
     }
 }

@@ -14,100 +14,101 @@ const interactables = @import("../../entities/interactables.zig");
 
 test "rolling through thorns: the middle of the roll takes no harm" {
     const t = std.testing;
-    var g = Game.init_plain();
-    const r = overworld.baked.hazards[0];
-    g.player.place(.{ r[0] + r[2] / 2 - 8, r[1] + r[3] - 24 - 3 });
-    g.player.mode = .roll;
-    g.player.mode_ticks = 5;
-    g.player.roll_vel = .{ 0, 0 };
-    g.step(.empty);
-    try t.expectEqual(@as(u16, Skilltree.start_health), g.vitals.health);
+    var game = Game.init_plain();
+    const hazard = overworld.baked.hazards[0];
+    game.player.place(.{ hazard[0] + hazard[2] / 2 - 8, hazard[1] + hazard[3] - 24 - 3 });
+    game.player.mode = .roll;
+    game.player.mode_ticks = 5;
+    game.player.roll_vel = .{ 0, 0 };
+    game.step(.empty);
+    try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
 }
 
 test "thorns hurt: half a heart, knockback, blink, then hurt again; apples heal" {
     const t = std.testing;
-    var g = Game.init_plain();
-    const r = overworld.baked.hazards[0];
-    g.player.place(.{ r[0] + r[2] / 2 - 8, r[1] + r[3] - 24 - 3 });
-    g.step(.empty);
-    try t.expectEqual(@as(u16, Skilltree.start_health - player_health.half_heart), g.vitals.health);
-    try t.expect(g.sounds.contains(.hurt) and g.vitals.hurt_cool > 0);
-    const before = g.player.pos;
-    g.step(.empty);
-    try t.expect(g.player.pos[1] > before[1]);
-    g.inventory.owned = .initMany(&.{ .hedgecutter, .moon });
-    _ = g.inventory.add(.apple, 1);
-    g.step(test_util.press(.bag));
-    g.step(.empty);
-    g.step(test_util.press(.interact));
-    try t.expectEqual(@as(u16, Skilltree.start_health), g.vitals.health);
-    try t.expect(g.sounds.contains(.eat));
+    var game = Game.init_plain();
+    const hazard = overworld.baked.hazards[0];
+    game.player.place(.{ hazard[0] + hazard[2] / 2 - 8, hazard[1] + hazard[3] - 24 - 3 });
+    game.step(.empty);
+    const left = Skilltree.start_health - player_health.half_heart;
+    try t.expectEqual(@as(u16, left), game.vitals.health);
+    try t.expect(game.sounds.contains(.hurt) and game.vitals.hurt_cool > 0);
+    const before = game.player.pos;
+    game.step(.empty);
+    try t.expect(game.player.pos[1] > before[1]);
+    game.inventory.owned = .initMany(&.{ .hedgecutter, .moon });
+    _ = game.inventory.add(.apple, 1);
+    game.step(test_util.press(.bag));
+    game.step(.empty);
+    game.step(test_util.press(.interact));
+    try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
+    try t.expect(game.sounds.contains(.eat));
 }
 
 test "a hit breaks a swing and the player flinches, then stands again" {
     const t = std.testing;
-    var g = Game.init_plain();
-    g.step(test_util.press(.attack));
-    try t.expectEqual(Player.Mode.attack, g.player.mode);
-    g.hurt(player_health.half_heart, .{ g.player.pos[0] + 8, g.player.pos[1] + 40 });
-    try t.expect(g.player.mode != .attack and g.player.flinching());
-    for (0..20) |_| g.step(.empty);
-    try t.expect(!g.player.flinching());
+    var game = Game.init_plain();
+    game.step(test_util.press(.attack));
+    try t.expectEqual(Player.Mode.attack, game.player.mode);
+    game.hurt(player_health.half_heart, .{ game.player.pos[0] + 8, game.player.pos[1] + 40 });
+    try t.expect(game.player.mode != .attack and game.player.flinching());
+    for (0..20) |_| game.step(.empty);
+    try t.expect(!game.player.flinching());
 }
 
 test "falling to 0 hearts: back at the start, full health" {
     const t = std.testing;
-    var g = Game.init_plain();
-    const r = overworld.baked.hazards[0];
-    g.vitals.health = 1;
-    g.player.place(.{ r[0] + r[2] / 2 - 8, r[1] + r[3] - 24 - 3 });
-    g.step(.empty);
-    try t.expectEqual(@as(u16, Skilltree.start_health), g.vitals.health);
-    try t.expectEqual(overworld.baked.spawn, g.player.pos);
-    try t.expect(g.sounds.contains(.respawn));
+    var game = Game.init_plain();
+    const hazard = overworld.baked.hazards[0];
+    game.vitals.health = 1;
+    game.player.place(.{ hazard[0] + hazard[2] / 2 - 8, hazard[1] + hazard[3] - 24 - 3 });
+    game.step(.empty);
+    try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
+    try t.expectEqual(overworld.baked.spawn, game.player.pos);
+    try t.expect(game.sounds.contains(.respawn));
 }
 
 test "the well heals fully" {
     const t = std.testing;
-    var g = Game.init_plain();
+    var game = Game.init_plain();
     const i = std.mem.indexOfScalar(
         interactables.Interactable,
         overworld.baked.interactable_kind,
         .well,
     ).?;
-    const p = overworld.baked.interactable_pos[i];
-    g.vitals.health = 1;
-    test_util.face_from_below(&g, .{ p[0], p[1] + engine.layout.tile_px });
-    g.step(test_util.press(.interact));
-    try t.expectEqual(@as(u16, Skilltree.start_health), g.vitals.health);
-    try t.expect(g.sounds.contains(.bucket));
+    const spot = overworld.baked.interactable_pos[i];
+    game.vitals.health = 1;
+    test_util.face_from_below(&game, .{ spot[0], spot[1] + engine.layout.tile_px });
+    game.step(test_util.press(.interact));
+    try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
+    try t.expect(game.sounds.contains(.bucket));
 }
 
 test "a whole new heart or vessel refills to the new max, the vessel both bars; a piece not" {
     const t = std.testing;
-    var g = Game.init_plain();
-    g.vitals.health = 1;
-    g.vitals.stamina = 10;
-    g.vitals.mana = 10;
+    var game = Game.init_plain();
+    game.vitals.health = 1;
+    game.vitals.stamina = 10;
+    game.vitals.mana = 10;
     for (0..Skilltree.pieces_per - 1) |_| {
-        g.add_heart_piece();
-        g.add_vessel_piece();
+        game.add_heart_piece();
+        game.add_vessel_piece();
     }
-    try t.expectEqual(@as(u16, 1), g.vitals.health);
-    try t.expectEqual(@as(f32, 10), g.vitals.stamina);
-    g.add_heart_piece();
-    try t.expectEqual(g.skilltree.max_health, g.vitals.health);
-    try t.expectEqual(@as(f32, 10), g.vitals.stamina);
-    try t.expectEqual(@as(f32, 10), g.vitals.mana);
-    g.add_vessel_piece();
-    try t.expectEqual(@as(f32, @floatFromInt(g.skilltree.vessel)), g.vitals.stamina);
-    try t.expectEqual(@as(f32, @floatFromInt(g.skilltree.vessel)), g.vitals.mana);
-    try t.expect(g.skilltree.max_health > Skilltree.start_health);
+    try t.expectEqual(@as(u16, 1), game.vitals.health);
+    try t.expectEqual(@as(f32, 10), game.vitals.stamina);
+    game.add_heart_piece();
+    try t.expectEqual(game.skilltree.max_health, game.vitals.health);
+    try t.expectEqual(@as(f32, 10), game.vitals.stamina);
+    try t.expectEqual(@as(f32, 10), game.vitals.mana);
+    game.add_vessel_piece();
+    try t.expectEqual(@as(f32, @floatFromInt(game.skilltree.vessel)), game.vitals.stamina);
+    try t.expectEqual(@as(f32, @floatFromInt(game.skilltree.vessel)), game.vitals.mana);
+    try t.expect(game.skilltree.max_health > Skilltree.start_health);
 
-    g.skilltree.max_health = Skilltree.heart_cap;
-    g.vitals.health = 1;
-    for (0..Skilltree.pieces_per) |_| g.add_heart_piece();
-    try t.expectEqual(@as(u16, 1), g.vitals.health);
+    game.skilltree.max_health = Skilltree.heart_cap;
+    game.vitals.health = 1;
+    for (0..Skilltree.pieces_per) |_| game.add_heart_piece();
+    try t.expectEqual(@as(u16, 1), game.vitals.health);
 }
 
 test "health and stamina cap at the skill tree: pieces bought, hurt, heal, well, apple, regen" {
@@ -117,37 +118,37 @@ test "health and stamina cap at the skill tree: pieces bought, hurt, heal, well,
         if (kind == .well) break i;
     } else unreachable;
     for (0..21) |pieces| {
-        var g = Game.init_plain();
+        var game = Game.init_plain();
         for (0..pieces) |_| {
-            g.add_heart_piece();
-            g.add_vessel_piece();
+            game.add_heart_piece();
+            game.add_vessel_piece();
         }
-        const full = g.skilltree.max_health;
-        const vessel: f32 = @floatFromInt(g.skilltree.vessel);
+        const full = game.skilltree.max_health;
+        const vessel: f32 = @floatFromInt(game.skilltree.vessel);
         try t.expect(full >= Skilltree.start_health and full <= Skilltree.heart_cap);
 
-        g.vitals.health = 1;
-        interact.use_interactable(&g, well);
-        try t.expectEqual(full, g.vitals.health);
+        game.vitals.health = 1;
+        interact.use_interactable(&game, well);
+        try t.expectEqual(full, game.vitals.health);
 
-        g.vitals.health = full - 1;
-        _ = g.inventory.add(.apple, 2);
-        menus.eat(&g, 0);
-        try t.expectEqual(full, g.vitals.health);
-        const left = g.inventory.count_of(.apple);
-        menus.eat(&g, 0);
-        try t.expectEqual(left, g.inventory.count_of(.apple));
-        try t.expectEqual(full, g.vitals.health);
+        game.vitals.health = full - 1;
+        _ = game.inventory.add(.apple, 2);
+        menus.eat(&game, 0);
+        try t.expectEqual(full, game.vitals.health);
+        const left = game.inventory.count_of(.apple);
+        menus.eat(&game, 0);
+        try t.expectEqual(left, game.inventory.count_of(.apple));
+        try t.expectEqual(full, game.vitals.health);
 
-        g.hurt(full, .{ 0, 0 });
-        try t.expectEqual(full, g.vitals.health);
+        game.hurt(full, .{ 0, 0 });
+        try t.expectEqual(full, game.vitals.health);
 
-        g.vitals.stamina = 0;
-        g.vitals.stamina_rest = 0;
+        game.vitals.stamina = 0;
+        game.vitals.stamina_rest = 0;
         for (0..400) |_| {
-            g.step(.empty);
-            try t.expect(g.vitals.stamina <= vessel);
+            game.step(.empty);
+            try t.expect(game.vitals.stamina <= vessel);
         }
-        try t.expectEqual(vessel, g.vitals.stamina);
+        try t.expectEqual(vessel, game.vitals.stamina);
     }
 }

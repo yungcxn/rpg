@@ -9,34 +9,34 @@ const controls = @import("../input/controls.zig");
 const Root = struct { game: *Game };
 const cut = test_util.night_walk_ticks / 2;
 
-fn dump(g: *Game, buf: *[engine.dump.size(Root)]u8) []const u8 {
+fn dump(game: *Game, buf: *[engine.dump.size(Root)]u8) []const u8 {
     var w: std.Io.Writer = .fixed(buf);
-    engine.dump.write(&w, Root{ .game = g }) catch unreachable;
+    engine.dump.write(&w, Root{ .game = game }) catch unreachable;
     return w.buffered();
 }
 
 test "dump: a running game comes back field for field" {
     const t = std.testing;
-    var a = test_util.night_walk();
-    for (0..cut) |i| a.step(test_util.night_walk_input(i));
+    var original = test_util.night_walk();
+    for (0..cut) |i| original.step(test_util.night_walk_input(i));
     var buf: [engine.dump.size(Root)]u8 = undefined;
-    var b = Game.init_plain();
-    const report = try engine.dump.read(dump(&a, &buf), Root{ .game = &b });
+    var restored = Game.init_plain();
+    const report = try engine.dump.read(dump(&original, &buf), Root{ .game = &restored });
     try t.expect(report.same());
-    try t.expect(std.meta.eql(a, b));
+    try t.expect(std.meta.eql(original, restored));
 }
 
 test "dump: restored halfway, the run goes on tick for tick as the uninterrupted one" {
     const t = std.testing;
-    var a = test_util.night_walk();
-    var b = Game.init_plain();
+    var original = test_util.night_walk();
+    var restored = Game.init_plain();
     var buf: [engine.dump.size(Root)]u8 = undefined;
     for (0..test_util.night_walk_ticks) |i| {
-        if (i == cut) _ = try engine.dump.read(dump(&a, &buf), Root{ .game = &b });
-        a.step(test_util.night_walk_input(i));
+        if (i == cut) _ = try engine.dump.read(dump(&original, &buf), Root{ .game = &restored });
+        original.step(test_util.night_walk_input(i));
         if (i < cut) continue;
-        b.step(test_util.night_walk_input(i));
-        try t.expect(std.meta.eql(a, b));
+        restored.step(test_util.night_walk_input(i));
+        try t.expect(std.meta.eql(original, restored));
     }
 }
 
@@ -53,17 +53,19 @@ fn gui_input(i: usize) controls.Actions {
 
 test "dump: a talk half typed and the open bag come back and run on as before" {
     const t = std.testing;
-    var a = Game.init();
-    a.talk = .{ .said = .{ .sign = .dish } };
-    var b = Game.init_plain();
+    var original = Game.init();
+    original.talk = .{ .said = .{ .sign = .dish } };
+    var restored = Game.init_plain();
     var buf: [engine.dump.size(Root)]u8 = undefined;
     for (0..240) |i| {
-        if (i == 60 or i == 175) _ = try engine.dump.read(dump(&a, &buf), Root{ .game = &b });
-        a.step(gui_input(i));
+        if (i == 60 or i == 175) {
+            _ = try engine.dump.read(dump(&original, &buf), Root{ .game = &restored });
+        }
+        original.step(gui_input(i));
         if (i < 60) continue;
-        b.step(gui_input(i));
-        try t.expect(std.meta.eql(a, b));
-        if (i == 60) try t.expect(b.talk != null and b.talk.?.ticks > 0);
-        if (i == 175) try t.expect(b.open(.bag));
+        restored.step(gui_input(i));
+        try t.expect(std.meta.eql(original, restored));
+        if (i == 60) try t.expect(restored.talk != null and restored.talk.?.ticks > 0);
+        if (i == 175) try t.expect(restored.open(.bag));
     }
 }

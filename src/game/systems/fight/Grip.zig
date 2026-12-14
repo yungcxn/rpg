@@ -33,15 +33,15 @@ comptime {
 
 pub const Beat = enum { lift, shake, fly };
 
-pub fn beat(g: Grip) Beat {
+pub fn beat(self: Grip) Beat {
     const lengths = [_]u32{ hoist_ticks, shake_ticks, fly_ticks };
-    return @import("engine").Strip.step_at(Beat, &.{ .lift, .shake, .fly }, &lengths, g.tick);
+    return @import("engine").Strip.step_at(Beat, &.{ .lift, .shake, .fly }, &lengths, self.tick);
 }
 
 /// how far through its beat, 0..1
-pub fn through(g: Grip) f32 {
-    const t: f32 = @floatFromInt(g.tick);
-    return switch (g.beat()) {
+pub fn through(self: Grip) f32 {
+    const t: f32 = @floatFromInt(self.tick);
+    return switch (self.beat()) {
         .lift => t / hoist_ticks,
         .shake => (t - hoist_ticks) / shake_ticks,
         .fly => (t - hoist_ticks - shake_ticks) / fly_ticks,
@@ -49,54 +49,54 @@ pub fn through(g: Grip) f32 {
 }
 
 /// the player's height over the ground: up to the tongs, a shudder, an arc down
-pub fn height(g: Grip) f32 {
-    const t = g.through();
-    return switch (g.beat()) {
+pub fn height(self: Grip) f32 {
+    const t = self.through();
+    return switch (self.beat()) {
         .lift => tong_z * t,
-        .shake => tong_z + @as(f32, if (g.tick / 2 % 2 == 0) 1 else -1),
+        .shake => tong_z + @as(f32, if (self.tick / 2 % 2 == 0) 1 else -1),
         .fly => tong_z * (1 - t) + @sin(t * std.math.pi) * fly_z,
     };
 }
 
 pub fn grab(game: *Game, i: usize) void {
-    const r = &game.mobs;
-    const g: Grip = .{ .by = @intCast(i), .from = game.player.pos, .dir = r.face[i] };
-    r.state[i] = .recover;
-    r.timer[i] = Grip.total + r.strike(i).recover;
-    r.aim[i] = .{ 0, 0 };
+    const mobs = &game.mobs;
+    const grip: Grip = .{ .by = @intCast(i), .from = game.player.pos, .dir = mobs.face[i] };
+    mobs.state[i] = .recover;
+    mobs.timer[i] = Grip.total + mobs.strike(i).recover;
+    mobs.aim[i] = .{ 0, 0 };
     game.player.set_mode(.idle);
     game.player.knock = .{ 0, 0 };
     game.player.ledge_hop = null;
     game.player.grip = 0;
-    game.grip = g;
-    game_sound.play_at(game, .pigeon_catch, r.middle(i)[0]);
+    game.grip = grip;
+    game_sound.play_at(game, .pigeon_catch, mobs.middle(i)[0]);
 }
 
 // a tick of the grip; the post knocked out of its hold drops the player where it stands
 pub fn step(game: *Game) void {
     if (game.grip == null) return;
-    const g = &game.grip.?;
-    const r = &game.mobs;
-    const holding = r.alive(g.by) and r.state[g.by] == .recover;
-    if (g.beat() != .fly and !holding) {
-        g.tick = Grip.hoist_ticks + Grip.shake_ticks;
-        g.dir = .{ 0, 0 };
-        g.from = game.player.pos;
+    const grip = &game.grip.?;
+    const mobs = &game.mobs;
+    const holding = mobs.alive(grip.by) and mobs.state[grip.by] == .recover;
+    if (grip.beat() != .fly and !holding) {
+        grip.tick = Grip.hoist_ticks + Grip.shake_ticks;
+        grip.dir = .{ 0, 0 };
+        grip.from = game.player.pos;
     }
-    g.tick += 1;
+    grip.tick += 1;
     const off = @Vector(2, f32){
         game.player.pos[0] - game.player.feet_middle()[0],
         game.player.pos[1] - game.player.feet_middle()[1],
     };
-    const d = r.row(g.by).decoy.?;
-    const tongs = decoy.mouth(r, g.by, d);
+    const lure = mobs.row(grip.by).decoy.?;
+    const tongs = decoy.mouth(mobs, grip.by, lure);
     const at_tongs = tongs + off;
-    const t = g.through();
-    switch (g.beat()) {
-        .lift => go_to(game, engine.vecmath.lerp(g.from, at_tongs, t)),
+    const share = grip.through();
+    switch (grip.beat()) {
+        .lift => go_to(game, engine.vecmath.lerp(grip.from, at_tongs, share)),
         .shake => {
-            if (g.tick == Grip.hoist_ticks) {
-                game.hurt(Grip.harm, r.middle(g.by));
+            if (grip.tick == Grip.hoist_ticks) {
+                game.hurt(Grip.harm, mobs.middle(grip.by));
                 if (game.player.grip == null) {
                     game.grip = null;
                     return;
@@ -104,36 +104,36 @@ pub fn step(game: *Game) void {
                 game.player.knock = .{ 0, 0 };
                 game.player.set_mode(.idle);
             }
-            const jolt: f32 = if (g.tick / 2 % 2 == 0) 1 else -1;
+            const jolt: f32 = if (grip.tick / 2 % 2 == 0) 1 else -1;
             go_to(game, .{ at_tongs[0] + jolt, at_tongs[1] });
-            g.from = game.player.pos;
+            grip.from = game.player.pos;
         },
         .fly => {
-            if (g.tick == Grip.hoist_ticks + Grip.shake_ticks) game.sounds.insert(.throw);
+            if (grip.tick == Grip.hoist_ticks + Grip.shake_ticks) game.sounds.insert(.throw);
             go_to(game, .{
-                g.from[0] + g.dir[0] * Grip.throw_px * t,
-                g.from[1] + g.dir[1] * Grip.throw_px * t,
+                grip.from[0] + grip.dir[0] * Grip.throw_px * share,
+                grip.from[1] + grip.dir[1] * Grip.throw_px * share,
             });
         },
     }
-    game.player.grip = g.height();
-    if (g.tick < Grip.total) return;
+    game.player.grip = grip.height();
+    if (grip.tick < Grip.total) return;
     game.grip = null;
     game.player.grip = null;
     game.vitals.hurt_cool = Grip.land_cool;
     game.sounds.insert(.thud);
     const feet = game.player.feet_middle();
-    particles.kick_up_ground(game, feet, std.math.atan2(g.dir[1], g.dir[0]), 1.2, 4);
+    particles.kick_up_ground(game, feet, std.math.atan2(grip.dir[1], grip.dir[0]), 1.2, 4);
 }
 
 // the held body moves as feet do, under a tile a tick: walls and solid things stop it, never
 // let it jump past them
 fn go_to(game: *Game, to: @Vector(2, f32)) void {
-    const p = game.player.pos;
+    const at = game.player.pos;
     const most = Grip.most_step;
-    const d = @Vector(2, f32){
-        std.math.clamp(to[0] - p[0], -most, most),
-        std.math.clamp(to[1] - p[1], -most, most),
+    const stride = @Vector(2, f32){
+        std.math.clamp(to[0] - at[0], -most, most),
+        std.math.clamp(to[1] - at[1], -most, most),
     };
-    game.player.move_by(d, &game.solid);
+    game.player.move_by(stride, &game.solid);
 }

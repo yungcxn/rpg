@@ -24,8 +24,8 @@ pub const Arc = struct {
     // a strike's column: drawn two px wide
     bold: bool = false,
 
-    pub fn live(a: Arc) bool {
-        return a.age < ticks;
+    pub fn live(self: Arc) bool {
+        return self.age < ticks;
     }
 };
 
@@ -34,12 +34,12 @@ arcs: engine.Pool(Arc, max) = .{},
 /// each tick: the arcs age; every charged mob whose zap comes due strikes the nearest other
 /// living mob within its reach
 pub fn step(game: *Game) void {
-    for (&game.zaps.arcs.items) |*a| a.age +|= 1;
-    const r = &game.mobs;
-    for (0..r.n) |i| {
-        if (!r.alive(i)) continue;
+    for (&game.zaps.arcs.items) |*zap_arc| zap_arc.age +|= 1;
+    const mobs = &game.mobs;
+    for (0..mobs.n) |i| {
+        if (!mobs.alive(i)) continue;
         const reach = game.statuses.zap(Status.Carrier.mob(i)) orelse continue;
-        const from = r.middle(i);
+        const from = mobs.middle(i);
         const j = nearest(game, i, from, reach) orelse continue;
         strike(game, from, j);
     }
@@ -47,18 +47,18 @@ pub fn step(game: *Game) void {
 
 fn nearest(game: *const Game, i: usize, from: @Vector(2, f32), reach: f32) ?usize {
     return game.mobs.nearest(from, reach, i, struct {
-        fn self(zapper: usize, j: usize) bool {
+        fn is_zapper(zapper: usize, j: usize) bool {
             return j == zapper;
         }
-    }.self);
+    }.is_zapper);
 }
 
 /// a lightning arc drawn from `from` to `to` for a few ticks (the oldest makes room); bold for a
 /// strike's column
 pub fn arc(game: *Game, from: @Vector(2, f32), to: @Vector(2, f32), bold: bool) void {
-    const z = &game.zaps;
-    const seed: u16 = @truncate(engine.Rng.hash(game.tick, arc_salt +% @as(u32, z.arcs.next)));
-    z.arcs.take().* = .{ .from = from, .to = to, .age = 0, .seed = seed, .bold = bold };
+    const zaps = &game.zaps;
+    const seed: u16 = @truncate(engine.Rng.hash(game.tick, arc_salt +% @as(u32, zaps.arcs.next)));
+    zaps.arcs.take().* = .{ .from = from, .to = to, .age = 0, .seed = seed, .bold = bold };
 }
 
 // the arc lands on mob j: its crackle, sparks off it, a scratch of hp
@@ -79,53 +79,53 @@ const game_sound = @import("../audio/sound.zig");
 const test_util = @import("../test_util.zig");
 
 fn two_mobs(gap: f32) Game {
-    var g = Game.init_plain();
-    test_util.arena(&g, overworld.baked.mob_homes[0..2], &.{ .grazer, .grazer });
-    const m0 = g.mobs.middle(0);
-    const m1 = g.mobs.middle(1);
-    g.mobs.pos[1][0] += m0[0] + gap - m1[0];
-    g.mobs.pos[1][1] += m0[1] - m1[1];
+    var game = Game.init_plain();
+    test_util.arena(&game, overworld.baked.mob_homes[0..2], &.{ .grazer, .grazer });
+    const first = game.mobs.middle(0);
+    const second = game.mobs.middle(1);
+    game.mobs.pos[1][0] += first[0] + gap - second[0];
+    game.mobs.pos[1][1] += first[1] - second[1];
     for (0..2) |i| {
-        g.mobs.hp[i] = 1000;
-        test_util.still(&g, i);
+        game.mobs.hp[i] = 1000;
+        test_util.still(&game, i);
     }
-    return g;
+    return game;
 }
 
 test "zaps: one charge stack zaps the mob 30 px off once a second, never itself, with an arc" {
-    var g = two_mobs(30);
-    g.statuses.add(Status.Carrier.mob(0), .charge, 6000, 3);
-    g.sounds = .empty;
-    step(&g);
-    try t.expectEqual(@as(u16, 1000 - charge_hp), g.mobs.hp[1]);
-    try t.expectEqual(@as(u16, 1000), g.mobs.hp[0]);
-    try t.expect(g.sounds.contains(.charge_zap));
+    var game = two_mobs(30);
+    game.statuses.add(Status.Carrier.mob(0), .charge, 6000, 3);
+    game.sounds = .empty;
+    step(&game);
+    try t.expectEqual(@as(u16, 1000 - charge_hp), game.mobs.hp[1]);
+    try t.expectEqual(@as(u16, 1000), game.mobs.hp[0]);
+    try t.expect(game.sounds.contains(.charge_zap));
     var live: usize = 0;
-    for (g.zaps.arcs.items) |a| live += @intFromBool(a.live());
+    for (game.zaps.arcs.items) |zap_arc| live += @intFromBool(zap_arc.live());
     try t.expectEqual(1, live);
-    for (0..60) |_| step(&g);
-    try t.expectEqual(@as(u16, 1000 - 2 * charge_hp), g.mobs.hp[1]);
+    for (0..60) |_| step(&game);
+    try t.expectEqual(@as(u16, 1000 - 2 * charge_hp), game.mobs.hp[1]);
 }
 
 test "zaps: the reach grows with the stacks, 40 px needs two; nobody near, no zap" {
-    var g = two_mobs(40);
-    const c = Status.Carrier.mob(0);
-    g.statuses.add(c, .charge, 6000, 3);
-    for (0..60) |_| step(&g);
-    try t.expectEqual(@as(u16, 1000), g.mobs.hp[1]);
-    g.statuses.add(c, .charge, 6000, 3);
-    for (0..60) |_| step(&g);
-    try t.expectEqual(@as(u16, 1000 - 2 * charge_hp), g.mobs.hp[1]);
+    var game = two_mobs(40);
+    const carrier = Status.Carrier.mob(0);
+    game.statuses.add(carrier, .charge, 6000, 3);
+    for (0..60) |_| step(&game);
+    try t.expectEqual(@as(u16, 1000), game.mobs.hp[1]);
+    game.statuses.add(carrier, .charge, 6000, 3);
+    for (0..60) |_| step(&game);
+    try t.expectEqual(@as(u16, 1000 - 2 * charge_hp), game.mobs.hp[1]);
 }
 
 test "zaps: three stacks zap three times a second; a zap can fell its target" {
-    var g = two_mobs(20);
-    const c = Status.Carrier.mob(0);
-    for (0..3) |_| g.statuses.add(c, .charge, 6000, 3);
-    for (0..60) |_| step(&g);
-    try t.expectEqual(@as(u16, 1000 - 3 * charge_hp), g.mobs.hp[1]);
-    g.mobs.hp[1] = charge_hp;
-    g.sounds = .empty;
-    for (0..20) |_| step(&g);
-    try t.expect(!g.mobs.alive(1) and g.sounds.contains(.mob_down));
+    var game = two_mobs(20);
+    const carrier = Status.Carrier.mob(0);
+    for (0..3) |_| game.statuses.add(carrier, .charge, 6000, 3);
+    for (0..60) |_| step(&game);
+    try t.expectEqual(@as(u16, 1000 - 3 * charge_hp), game.mobs.hp[1]);
+    game.mobs.hp[1] = charge_hp;
+    game.sounds = .empty;
+    for (0..20) |_| step(&game);
+    try t.expect(!game.mobs.alive(1) and game.sounds.contains(.mob_down));
 }

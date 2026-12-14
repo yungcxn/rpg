@@ -24,25 +24,25 @@ fn tall_tile() @Vector(2, f32) {
 test "the Hedgecutter through tall plants throws chaff and a whisk; other blades do not" {
     const at = tall_tile();
     const box = [4]f32{ at[0] - 4, at[1] - 4, 8, 8 };
-    var g = Game.init_plain();
-    g.player.weapon = .bridgebreaker;
-    clouds.cut(&g, box);
-    try t.expectEqual(@as(u4, 0), g.clouds.density_at(.chaff, at));
-    g.player.weapon = .hedgecutter;
-    clouds.cut(&g, box);
-    try t.expect(g.clouds.density_at(.chaff, at) >= WorldClouds.chaffed_at);
-    try t.expect(g.sounds.contains(.chaff_whisk));
+    var game = Game.init_plain();
+    game.player.weapon = .bridgebreaker;
+    clouds.cut(&game, box);
+    try t.expectEqual(@as(u4, 0), game.clouds.density_at(.chaff, at));
+    game.player.weapon = .hedgecutter;
+    clouds.cut(&game, box);
+    try t.expect(game.clouds.density_at(.chaff, at) >= WorldClouds.chaffed_at);
+    try t.expect(game.sounds.contains(.chaff_whisk));
 }
 
 test "every body breathes: scent under the player, musk under a nose, none under a mob" {
-    var g = Game.init_plain();
-    g.weather_forced = .{};
-    for (0..engine.wind.wind_ticks * 4) |_| g.step(.empty);
-    try t.expect(g.clouds.density_at(.scent, g.player.feet_middle()) > 0);
+    var game = Game.init_plain();
+    game.weather_forced = .{};
+    for (0..engine.wind.wind_ticks * 4) |_| game.step(.empty);
+    try t.expect(game.clouds.density_at(.scent, game.player.feet_middle()) > 0);
     var nosed: usize = 0;
-    for (0..g.mobs.n) |i| {
-        const nose = g.mobs.row(i).senses.nose;
-        const musk = g.clouds.density_at(.musk, g.mobs.feet(i));
+    for (0..game.mobs.n) |i| {
+        const nose = game.mobs.row(i).senses.nose;
+        const musk = game.clouds.density_at(.musk, game.mobs.feet(i));
         if (nose) nosed += @intFromBool(musk > 0) else try t.expectEqual(@as(u4, 0), musk);
     }
     try t.expect(nosed > 0);
@@ -53,31 +53,31 @@ const Step = struct { reach: f32, mist: u4 };
 // how far a vampire's mist step carries it with the stick `dir` in a windy spell, the mist
 // it leaves
 fn mist_step(dir: controls.Action, start: u32) Step {
-    var g = Game.init_plain();
-    g.weather_forced = .{ .kind = .windy, .strength = 1 };
-    g.player.form = .vampire;
-    g.tick = start;
-    g.player.place(open_spot());
-    const was = g.player.feet_middle();
+    var game = Game.init_plain();
+    game.weather_forced = .{ .kind = .windy, .strength = 1 };
+    game.player.form = .vampire;
+    game.tick = start;
+    game.player.place(open_spot());
+    const was = game.player.feet_middle();
     var acts = test_util.press(.roll);
     acts.insert(dir);
-    g.step(acts);
+    game.step(acts);
     var mist: u4 = 0;
-    while (g.player.mode == .roll) {
-        mist = @max(mist, g.clouds.density_at(.mist, g.player.feet_middle()));
-        g.step(test_util.press(dir));
+    while (game.player.mode == .roll) {
+        mist = @max(mist, game.clouds.density_at(.mist, game.player.feet_middle()));
+        game.step(test_util.press(dir));
     }
-    return .{ .reach = @abs(g.player.feet_middle()[0] - was[0]), .mist = mist };
+    return .{ .reach = @abs(game.player.feet_middle()[0] - was[0]), .mist = mist };
 }
 
 // the middle of a run of 16 open tiles in a row
 fn open_spot() @Vector(2, f32) {
     const world = &overworld.baked;
-    for (8..grid.h - 8) |ty| {
+    for (8..grid.h - 8) |tile_y| {
         var run: usize = 0;
-        for (8..grid.w - 8) |tx| {
-            run = if (world.solid[ty * grid.w + tx]) 0 else run + 1;
-            if (run == 16) return .{ @floatFromInt((tx - 8) * 16), @floatFromInt(ty * 16) };
+        for (8..grid.w - 8) |tile_x| {
+            run = if (world.solid[tile_y * grid.w + tile_x]) 0 else run + 1;
+            if (run == 16) return .{ @floatFromInt((tile_x - 8) * 16), @floatFromInt(tile_y * 16) };
         }
     }
     unreachable;
@@ -98,18 +98,21 @@ test "the mist step rides the wind: far downwind (west), short upwind, and leave
 }
 
 test "the bang blows its cone clear and leaves a dust front at its far edge" {
-    var g = Game.init_plain();
-    const i = for (0..g.mobs.n) |k| {
-        if (g.mobs.kind[k] == .banger) break k;
+    var game = Game.init_plain();
+    const i = for (0..game.mobs.n) |k| {
+        if (game.mobs.kind[k] == .banger) break k;
     } else return error.NoBanger;
-    const m = g.mobs.middle(i);
-    const c = g.mobs.blasters.cone(i);
-    const inside = @Vector(2, f32){ m[0] + c[0] * 32, m[1] + c[1] * 32 };
-    clouds.puff(&g, .smoke, inside, WorldClouds.most);
-    try t.expect(g.clouds.density_at(.smoke, inside) > 0);
-    clouds.bang(&g, i);
-    try t.expectEqual(@as(u4, 0), g.clouds.density_at(.smoke, inside));
-    const depth = g.mobs.row(i).blast.?.depth;
-    const front = @Vector(2, f32){ m[0] + c[0] * (depth + 8), m[1] + c[1] * (depth + 8) };
-    try t.expect(g.clouds.density_at(.dust, front) > 0);
+    const middle = game.mobs.middle(i);
+    const cone = game.mobs.blasters.cone(i);
+    const inside = @Vector(2, f32){ middle[0] + cone[0] * 32, middle[1] + cone[1] * 32 };
+    clouds.puff(&game, .smoke, inside, WorldClouds.most);
+    try t.expect(game.clouds.density_at(.smoke, inside) > 0);
+    clouds.bang(&game, i);
+    try t.expectEqual(@as(u4, 0), game.clouds.density_at(.smoke, inside));
+    const depth = game.mobs.row(i).blast.?.depth;
+    const front = @Vector(2, f32){
+        middle[0] + cone[0] * (depth + 8),
+        middle[1] + cone[1] * (depth + 8),
+    };
+    try t.expect(game.clouds.density_at(.dust, front) > 0);
 }

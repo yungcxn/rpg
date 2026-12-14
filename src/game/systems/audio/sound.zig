@@ -13,31 +13,31 @@ pub fn sound_kit(game: *const Game) *const kit.Kit {
     return game.player.shape().kit;
 }
 
-pub fn play_at(game: *Game, s: recipes.Id, x: f32) void {
-    play_pitched(game, s, x, engine.Mixer.full, 0);
+pub fn play_at(game: *Game, sound: recipes.Id, x: f32) void {
+    play_pitched(game, sound, x, engine.Mixer.full, 0);
 }
 
 /// `s` where it happens at `gain` and `pitch` (a moving thing's speed)
-pub fn play_pitched(game: *Game, s: recipes.Id, x: f32, gain: u8, pitch: i8) void {
-    game.sounds.put(s, gain, sfx.pan_of(x - game.player.feet_middle()[0]), pitch);
+pub fn play_pitched(game: *Game, sound: recipes.Id, x: f32, gain: u8, pitch: i8) void {
+    game.sounds.put(sound, gain, sfx.pan_of(x - game.player.feet_middle()[0]), pitch);
 }
 
-pub fn put(game: *Game, s: recipes.Id, gain: u8, pan: i8, pitch: i8) void {
-    game.sounds.put(s, gain, pan, pitch);
+pub fn put(game: *Game, sound: recipes.Id, gain: u8, pan: i8, pitch: i8) void {
+    game.sounds.put(sound, gain, pan, pitch);
 }
 
-pub fn cue(game: *Game, base: recipes.Id, c: kit.Cue, pan: i8) void {
-    cue_off(game, base, c, pan, 0);
+pub fn cue(game: *Game, base: recipes.Id, kit_cue: kit.Cue, pan: i8) void {
+    cue_off(game, base, kit_cue, pan, 0);
 }
 
-pub fn hit_cue(game: *Game, base: recipes.Id, c: kit.Cue, pan: i8) void {
-    cue_off(game, base, c, pan, player_sounds.wander(game, Game.hit_wander));
+pub fn hit_cue(game: *Game, base: recipes.Id, kit_cue: kit.Cue, pan: i8) void {
+    cue_off(game, base, kit_cue, pan, player_sounds.wander(game, Game.hit_wander));
 }
 
-fn cue_off(game: *Game, base: recipes.Id, c: kit.Cue, pan: i8, off: i8) void {
-    const side = @as(i16, pan) + player_sounds.body_pan(game, c.pan);
-    const p: i8 = @intCast(std.math.clamp(side, -engine.pan.side, engine.pan.side));
-    const pitch: i8 = @intCast(std.math.clamp(@as(i16, c.pitch) + off, -127, 127));
-    if (c.gain > 0) put(game, c.own orelse base, c.gain, p, pitch);
-    if (c.layer) |l| put(game, l, engine.Mixer.full, p, off);
+fn cue_off(game: *Game, base: recipes.Id, kit_cue: kit.Cue, pan: i8, off: i8) void {
+    const summed = @as(i16, pan) + player_sounds.body_pan(game, kit_cue.pan);
+    const panned: i8 = @intCast(std.math.clamp(summed, -engine.pan.side, engine.pan.side));
+    const pitch: i8 = @intCast(std.math.clamp(@as(i16, kit_cue.pitch) + off, -127, 127));
+    if (kit_cue.gain > 0) put(game, kit_cue.own orelse base, kit_cue.gain, panned, pitch);
+    if (kit_cue.layer) |layer| put(game, layer, engine.Mixer.full, panned, off);
 }

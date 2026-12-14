@@ -10,14 +10,14 @@ const glint_z = 6;
 
 pub fn touch(game: *Game) void {
     const feet = game.player.feet_middle();
-    for (overworld.baked.heart_piece_pos, 0..) |p, i| {
-        if (game.progress.pieces_taken.isSet(i) or !interact.in_tile(feet, p)) continue;
+    for (overworld.baked.heart_piece_pos, 0..) |spot, i| {
+        if (game.progress.pieces_taken.isSet(i) or !interact.in_tile(feet, spot)) continue;
         game.progress.pieces_taken.set(i);
         game.add_heart_piece();
         game.sounds.insert(.heart_piece);
         const mid = @Vector(2, f32){
-            p[0] + engine.layout.tile_px / 2,
-            p[1] + engine.layout.tile_px / 2,
+            spot[0] + engine.layout.tile_px / 2,
+            spot[1] + engine.layout.tile_px / 2,
         };
         game.parts.burst(.glint, mid, glint_z, glints, glint_speed, 1.2);
     }
@@ -25,19 +25,19 @@ pub fn touch(game: *Game) void {
 
 test "walking onto a piece takes it once: a piece counted, chime, glints, no second take" {
     const std = @import("std");
-    var g = Game.init_plain();
+    var game = Game.init_plain();
     try std.testing.expect(overworld.baked.heart_piece_pos.len > 0);
-    const p = overworld.baked.heart_piece_pos[0];
-    const before = g.skilltree.heart_pieces;
-    g.player.place(p);
-    const at = g.player.feet_middle();
+    const spot = overworld.baked.heart_piece_pos[0];
+    const before = game.skilltree.heart_pieces;
+    game.player.place(spot);
+    const at = game.player.feet_middle();
     const half = engine.layout.tile_px / 2;
-    g.player.place(.{ p[0] + half - (at[0] - p[0]), p[1] + half - (at[1] - p[1]) });
-    touch(&g);
-    try std.testing.expect(g.progress.pieces_taken.isSet(0));
-    try std.testing.expect(g.sounds.contains(.heart_piece));
-    try std.testing.expect(g.parts.count(.glint) > 0);
-    try std.testing.expectEqual(before + 1, g.skilltree.heart_pieces);
-    touch(&g);
-    try std.testing.expectEqual(before + 1, g.skilltree.heart_pieces);
+    game.player.place(.{ spot[0] + half - (at[0] - spot[0]), spot[1] + half - (at[1] - spot[1]) });
+    touch(&game);
+    try std.testing.expect(game.progress.pieces_taken.isSet(0));
+    try std.testing.expect(game.sounds.contains(.heart_piece));
+    try std.testing.expect(game.parts.count(.glint) > 0);
+    try std.testing.expectEqual(before + 1, game.skilltree.heart_pieces);
+    touch(&game);
+    try std.testing.expectEqual(before + 1, game.skilltree.heart_pieces);
 }

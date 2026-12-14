@@ -22,75 +22,82 @@ const Seen = struct {
     frames: std.bit_set.IntegerBitSet(16) = .empty,
 };
 
-fn watch(g: *Game) Seen {
+fn watch(game: *Game) Seen {
     var seen: Seen = .{};
-    while (g.player.mode == .morph) {
+    while (game.player.mode == .morph) {
         seen.ticks += 1;
-        for (g.sounds.entries[0..g.sounds.len]) |e| seen.sounds.insert(e.sound);
-        seen.frames.set(player_look.frame(&g.player));
-        if (vampire_change.light(g, player_look.sprite(&g.player))) |l| {
-            if (l.radius > 20) seen.flash_lit = true else seen.eyes_lit = true;
+        for (game.sounds.entries[0..game.sounds.len]) |entry| seen.sounds.insert(entry.sound);
+        seen.frames.set(player_look.frame(&game.player));
+        if (vampire_change.light(game, player_look.sprite(&game.player))) |lit| {
+            if (lit.radius > 20) seen.flash_lit = true else seen.eyes_lit = true;
         }
-        seen.mist = @max(seen.mist, g.parts.count(.mist));
-        seen.blood = @max(seen.blood, g.parts.count(.blood));
-        seen.shook = seen.shook or g.shake > 0;
-        g.step(.empty);
+        seen.mist = @max(seen.mist, game.parts.count(.mist));
+        seen.blood = @max(seen.blood, game.parts.count(.blood));
+        seen.shook = seen.shook or game.shake > 0;
+        game.step(.empty);
     }
     return seen;
 }
 
 fn ready() Game {
-    var g = Game.init_plain();
-    test_util.hold(&g, .blood_ring);
-    return g;
+    var game = Game.init_plain();
+    test_util.hold(&game, .blood_ring);
+    return game;
 }
 
 test "the blood-ring changes into the vampire over the slow flash flare and sinks back" {
-    var g = ready();
-    g.step(test_util.press(.morph));
-    try t.expectEqual(Form.FormId.vampire, g.player.morph_to);
-    const in = watch(&g);
-    try t.expectEqual(Form.FormId.vampire, g.player.form);
-    try t.expectEqual(engine.Strip.ticks_of(&art_vampire.change_in) - 1, in.ticks);
-    for (vampire_change.in_cues) |c| try t.expect(in.sounds.contains(c.sfx));
-    try t.expect(!in.sounds.contains(.morph_in) and !in.sounds.contains(.vamp_out_heart));
-    try t.expect(in.flash_lit and in.eyes_lit and in.mist > 0 and in.blood > 0 and in.shook);
-    try t.expectEqual(@as(usize, art_vampire.morph.frames), in.frames.count());
+    var game = ready();
+    game.step(test_util.press(.morph));
+    try t.expectEqual(Form.FormId.vampire, game.player.morph_to);
+    const into = watch(&game);
+    try t.expectEqual(Form.FormId.vampire, game.player.form);
+    try t.expectEqual(engine.Strip.ticks_of(&art_vampire.change_in) - 1, into.ticks);
+    for (vampire_change.in_cues) |cue| try t.expect(into.sounds.contains(cue.sfx));
+    try t.expect(!into.sounds.contains(.morph_in) and !into.sounds.contains(.vamp_out_heart));
+    try t.expect(into.flash_lit);
+    try t.expect(into.eyes_lit);
+    try t.expect(into.mist > 0);
+    try t.expect(into.blood > 0);
+    try t.expect(into.shook);
+    try t.expectEqual(@as(usize, art_vampire.morph.frames), into.frames.count());
 
-    g.step(test_util.press(.morph));
-    try t.expectEqual(Form.FormId.human, g.player.morph_to);
-    const out = watch(&g);
-    try t.expectEqual(Form.FormId.human, g.player.form);
-    try t.expect(out.ticks < in.ticks);
-    for (vampire_change.out_cues) |c| try t.expect(out.sounds.contains(c.sfx));
+    game.step(test_util.press(.morph));
+    try t.expectEqual(Form.FormId.human, game.player.morph_to);
+    const out = watch(&game);
+    try t.expectEqual(Form.FormId.human, game.player.form);
+    try t.expect(out.ticks < into.ticks);
+    for (vampire_change.out_cues) |cue| try t.expect(out.sounds.contains(cue.sfx));
     try t.expect(!out.sounds.contains(.morph_out) and !out.sounds.contains(.vamp_in_flare));
-    try t.expect(out.flash_lit and !out.eyes_lit and out.mist > 0 and out.blood == 0);
+    try t.expect(out.flash_lit);
+    try t.expect(!out.eyes_lit);
+    try t.expect(out.mist > 0);
+    try t.expect(out.blood == 0);
     try t.expect(!out.frames.isSet(@backingInt(art_vampire.Frame.flare)));
 }
 
 test "the vampire's change is untouchable and the wolf's change keeps its own cues" {
-    var g = ready();
-    g.step(test_util.press(.morph));
-    try t.expect(g.player.invulnerable());
-    var w = Game.init_plain();
-    _ = w.inventory.add(.moon_ring, 1);
-    w.step(test_util.press(.morph));
-    try t.expect(w.sounds.contains(.morph_in) and !vampire_change.active(&w));
-    try t.expect(vampire_change.light(&w, player_look.sprite(&w.player)) == null);
+    var game = ready();
+    game.step(test_util.press(.morph));
+    try t.expect(game.player.invulnerable());
+    var with_ring = Game.init_plain();
+    _ = with_ring.inventory.add(.moon_ring, 1);
+    with_ring.step(test_util.press(.morph));
+    try t.expect(with_ring.sounds.contains(.morph_in) and !vampire_change.active(&with_ring));
+    try t.expect(vampire_change.light(&with_ring, player_look.sprite(&with_ring.player)) == null);
 }
 
 test "the change's mist is drawn in front of the body, not behind its opaque coat" {
-    var g = ready();
-    g.step(test_util.press(.morph));
+    var game = ready();
+    game.step(test_util.press(.morph));
     var fresh: usize = 0;
-    while (g.player.mode == .morph) {
-        const key = engine.cull.bottom(player_look.sprite(&g.player));
-        for (0..g.parts.n) |i| {
-            if (g.parts.kind[i] != .mist or g.parts.age[i] > 1) continue;
+    while (game.player.mode == .morph) {
+        const key = engine.cull.bottom(player_look.sprite(&game.player));
+        for (0..game.parts.n) |i| {
+            if (game.parts.kind[i] != .mist or game.parts.age[i] > 1) continue;
             fresh += 1;
-            try t.expect(g.parts.ground(i)[1] > key);
+            try t.expect(game.parts.ground(i)[1] > key);
         }
-        g.step(.empty);
+        game.step(.empty);
     }
     try t.expect(fresh > 0);
 }

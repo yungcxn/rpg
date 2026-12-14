@@ -53,14 +53,14 @@ pub fn cpu_ms() f32 {
 
 // one line: every part as avg/max ms, then the gpu and the cpu sum
 pub fn line(buf: []u8) []const u8 {
-    var w: std.Io.Writer = .fixed(buf);
-    w.writeAll("perf") catch return "err perf line too long";
+    var writer: std.Io.Writer = .fixed(buf);
+    writer.writeAll("perf") catch return "err perf line too long";
     inline for (std.enums.values(Part)) |part| {
-        const r = laps.row(part);
-        w.print(" {s}={d:.3}/{d:.3}", .{ @tagName(part), r.avg, r.max }) catch {};
+        const times = laps.row(part);
+        writer.print(" {s}={d:.3}/{d:.3}", .{ @tagName(part), times.avg, times.max }) catch {};
     }
-    w.print(" gpu={d:.3} cpu={d:.3} frames={d}", .{ gpu_ms, cpu_ms(), laps.frames }) catch {};
-    return w.buffered();
+    writer.print(" gpu={d:.3} cpu={d:.3} frames={d}", .{ gpu_ms, cpu_ms(), laps.frames }) catch {};
+    return writer.buffered();
 }
 
 // the F3 block: the tick parts, then scene build, submit and the rest, each avg/max ms
@@ -68,23 +68,23 @@ pub fn rows(tick: []u8, frame: []u8, other: []u8) [3][]const u8 {
     const names = [_][]const u8{
         "plr", "bot", "prt", "amb", "wld", "scn", "ovl", "sub", "aud", "wait",
     };
-    var a: std.Io.Writer = .fixed(tick);
-    var b: std.Io.Writer = .fixed(frame);
-    var o: std.Io.Writer = .fixed(other);
-    a.writeAll("tick") catch {};
-    b.writeAll("frame") catch {};
-    o.writeAll("other") catch {};
+    var tick_line: std.Io.Writer = .fixed(tick);
+    var frame_line: std.Io.Writer = .fixed(frame);
+    var other_line: std.Io.Writer = .fixed(other);
+    tick_line.writeAll("tick") catch {};
+    frame_line.writeAll("frame") catch {};
+    other_line.writeAll("other") catch {};
     inline for (std.enums.values(Part), names) |part, name| {
-        const r = laps.row(part);
-        const w = w: {
-            if (@backingInt(part) < @backingInt(Part.scene)) break :w &a;
-            if (@backingInt(part) < @backingInt(Part.audio)) break :w &b;
-            break :w &o;
+        const times = laps.row(part);
+        const writer = writer: {
+            if (@backingInt(part) < @backingInt(Part.scene)) break :writer &tick_line;
+            if (@backingInt(part) < @backingInt(Part.audio)) break :writer &frame_line;
+            break :writer &other_line;
         };
-        w.print(" {s} {d:.1}:{d:.1}", .{ name, r.avg, r.max }) catch {};
+        writer.print(" {s} {d:.1}:{d:.1}", .{ name, times.avg, times.max }) catch {};
     }
-    o.print(" gpu {d:.1}", .{gpu_ms}) catch {};
-    return .{ a.buffered(), b.buffered(), o.buffered() };
+    other_line.print(" gpu {d:.1}", .{gpu_ms}) catch {};
+    return .{ tick_line.buffered(), frame_line.buffered(), other_line.buffered() };
 }
 
 test "the line names every part" {

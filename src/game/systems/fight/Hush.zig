@@ -7,10 +7,10 @@ const Hush = @This();
 at: @Vector(2, f32) = .{ 0, 0 },
 age: u16 = std.math.maxInt(u16),
 
-pub fn step(h: *Hush) void {
-    h.age +|= 1;
+pub fn step(self: *Hush) void {
+    self.age +|= 1;
 }
 
-pub fn start(h: *Hush, at: @Vector(2, f32)) void {
-    h.* = .{ .at = at, .age = 0 };
+pub fn start(self: *Hush, at: @Vector(2, f32)) void {
+    self.* = .{ .at = at, .age = 0 };
 }

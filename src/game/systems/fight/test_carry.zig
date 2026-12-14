@@ -9,45 +9,45 @@ const engine = @import("engine");
 
 test "lift a pot: its tile opens; throw it: it flies, shatters, the sound plays" {
     const t = std.testing;
-    var g = Game.init_plain();
+    var game = Game.init_plain();
     const i = test_util.first_object(.pot);
-    const p = overworld.baked.obj_pos[i];
-    try t.expect(g.solid[overworld.tile_index(p)]);
-    test_util.face_from_below(&g, p);
-    g.step(test_util.press(.interact));
-    try t.expectEqual(@as(?usize, i), g.carry.held);
-    try t.expect(!g.solid[overworld.tile_index(p)] and g.sounds.contains(.lift));
-    g.step(.empty);
-    g.step(test_util.press(.roll));
-    try t.expect(g.player.mode != .roll);
-    g.step(.empty);
-    g.step(test_util.press(.interact));
-    try t.expect(g.carry.held == null and g.carry.shot != null);
+    const spot = overworld.baked.obj_pos[i];
+    try t.expect(game.solid[overworld.tile_index(spot)]);
+    test_util.face_from_below(&game, spot);
+    game.step(test_util.press(.interact));
+    try t.expectEqual(@as(?usize, i), game.carry.held);
+    try t.expect(!game.solid[overworld.tile_index(spot)] and game.sounds.contains(.lift));
+    game.step(.empty);
+    game.step(test_util.press(.roll));
+    try t.expect(game.player.mode != .roll);
+    game.step(.empty);
+    game.step(test_util.press(.interact));
+    try t.expect(game.carry.held == null and game.carry.shot != null);
     var broke = false;
     for (0..60) |_| {
-        g.step(.empty);
-        if (g.sounds.contains(.shatter)) broke = true;
+        game.step(.empty);
+        if (game.sounds.contains(.shatter)) broke = true;
     }
-    try t.expect(broke and g.carry.shot == null);
+    try t.expect(broke and game.carry.shot == null);
 }
 
 test "a throw leaves the hands at mouth height and lands as far out as the head height throw" {
     const t = std.testing;
     const Carry = @import("../fight/carry.zig");
-    var g = Game.init_plain();
-    const p = overworld.baked.obj_pos[test_util.first_object(.pot)];
-    test_util.face_from_below(&g, p);
-    g.step(test_util.press(.interact));
-    g.step(.empty);
-    g.player.dir = .right;
-    g.step(test_util.press(.interact));
+    var game = Game.init_plain();
+    const spot = overworld.baked.obj_pos[test_util.first_object(.pot)];
+    test_util.face_from_below(&game, spot);
+    game.step(test_util.press(.interact));
+    game.step(.empty);
+    game.player.dir = .right;
+    game.step(test_util.press(.interact));
     const flown_its_first_tick = Carry.release_height + Carry.throw_lift;
-    try t.expectApproxEqAbs(flown_its_first_tick, g.carry.shot.?.z, 0.001);
+    try t.expectApproxEqAbs(flown_its_first_tick, game.carry.shot.?.z, 0.001);
     const mouth_below_sprite_top = 18.5;
     const ink_middle_in_cell = 10.5;
-    const release = g.player.feet_middle()[1] - engine.layout.tile_px - Carry.release_height;
+    const release = game.player.feet_middle()[1] - engine.layout.tile_px - Carry.release_height;
     const pot_middle = release + ink_middle_in_cell;
-    try t.expectApproxEqAbs(g.player.pos[1] + mouth_below_sprite_top, pot_middle, 1);
+    try t.expectApproxEqAbs(game.player.pos[1] + mouth_below_sprite_top, pot_middle, 1);
     const head_height_throw = airborne_ticks(18, 0.7, Carry.throw_gravity);
     const g_ = Carry.throw_gravity;
     const mouth = airborne_ticks(Carry.release_height, Carry.throw_lift, g_);
@@ -68,21 +68,21 @@ fn airborne_ticks(z0: f32, vz0: f32, gravity: f32) u32 {
 test "a lift holds the player still, then the carry walks; a throw plays its frames out" {
     const t = std.testing;
     const Carry = @import("../fight/carry.zig");
-    var g = Game.init_plain();
-    const p = overworld.baked.obj_pos[test_util.first_object(.pot)];
-    test_util.face_from_below(&g, p);
-    g.step(test_util.press(.interact));
-    try t.expectEqual(Carry.lift_ticks - 1, g.carry.hold.lift);
+    var game = Game.init_plain();
+    const spot = overworld.baked.obj_pos[test_util.first_object(.pot)];
+    test_util.face_from_below(&game, spot);
+    game.step(test_util.press(.interact));
+    try t.expectEqual(Carry.lift_ticks - 1, game.carry.hold.lift);
     var walk: controls.Actions = .empty;
     walk.insert(.down);
-    const still = g.player.pos;
-    for (0..Carry.lift_ticks - 1) |_| g.step(walk);
-    try t.expect(g.carry.hold.lift == 0 and g.player.pos[1] == still[1]);
-    for (0..4) |_| g.step(walk);
-    try t.expect(g.player.pos[1] > still[1] and g.carry.held != null);
-    g.step(.empty);
-    g.step(test_util.press(.interact));
-    try t.expect(g.carry.held == null and g.carry.hold.throw == Carry.throw_ticks - 1);
-    for (0..Carry.throw_ticks) |_| g.step(.empty);
-    try t.expectEqual(0, g.carry.hold.throw);
+    const still = game.player.pos;
+    for (0..Carry.lift_ticks - 1) |_| game.step(walk);
+    try t.expect(game.carry.hold.lift == 0 and game.player.pos[1] == still[1]);
+    for (0..4) |_| game.step(walk);
+    try t.expect(game.player.pos[1] > still[1] and game.carry.held != null);
+    game.step(.empty);
+    game.step(test_util.press(.interact));
+    try t.expect(game.carry.held == null and game.carry.hold.throw == Carry.throw_ticks - 1);
+    for (0..Carry.throw_ticks) |_| game.step(.empty);
+    try t.expectEqual(0, game.carry.hold.throw);
 }

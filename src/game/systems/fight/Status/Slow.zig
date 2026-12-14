@@ -13,8 +13,8 @@ pub fn pace(stacks: u3) f32 {
 }
 
 /// whether carrier k acts this tick at `share` of its speed
-pub fn acts(self: *Slow, k: usize, share: f32) bool {
-    const owed = &self.owed[k];
+pub fn acts(self: *Slow, slot: usize, share: f32) bool {
+    const owed = &self.owed[slot];
     owed.* += share;
     if (owed.* < 1) return false;
     owed.* -= 1;
@@ -24,19 +24,19 @@ pub fn acts(self: *Slow, k: usize, share: f32) bool {
 const t = std.testing;
 
 test "a slowed mob acts on 3 of 4 ticks with one stack, 2 of 4 with two; weak and immune" {
-    var s: Status = .{};
-    const c = Status.Carrier.mob(2);
-    var n: usize = 0;
-    for (0..4) |_| n += @intFromBool(s.acts(c));
-    try t.expectEqual(4, n);
-    s.add(c, .slow, 900, 2);
-    n = 0;
-    for (0..8) |_| n += @intFromBool(s.acts(c));
-    try t.expectEqual(6, n);
-    s.add(c, .slow, 900, 2);
-    n = 0;
-    for (0..8) |_| n += @intFromBool(s.acts(c));
-    try t.expectEqual(4, n);
+    var statuses: Status = .{};
+    const carrier = Status.Carrier.mob(2);
+    var acted: usize = 0;
+    for (0..4) |_| acted += @intFromBool(statuses.acts(carrier));
+    try t.expectEqual(4, acted);
+    statuses.add(carrier, .slow, 900, 2);
+    acted = 0;
+    for (0..8) |_| acted += @intFromBool(statuses.acts(carrier));
+    try t.expectEqual(6, acted);
+    statuses.add(carrier, .slow, 900, 2);
+    acted = 0;
+    for (0..8) |_| acted += @intFromBool(statuses.acts(carrier));
+    try t.expectEqual(4, acted);
     try t.expectEqual(3, Status.max_for(.crab, .slow));
     try t.expectEqual(0, Status.max_for(.kite, .slow));
     try t.expectEqual(2, Status.max_for(.grazer, .slow));

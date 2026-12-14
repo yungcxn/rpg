@@ -16,13 +16,13 @@ pub const drawn: std.EnumSet(cyborg.Arm) = .empty;
 // the skill tree's levels: the saber and the punch only with their tools, the cannon comes with the
 // form; an arm not drawn yet is not owned
 pub fn levels(game: *const Game) cyborg.Levels {
-    const t = &game.skilltree;
+    const tree = &game.skilltree;
     var out: cyborg.Levels = .init(.{
-        .saber = if (t.tools.contains(.beam_saber)) t.level(.saber) else 0,
-        .cannon = t.level(.cannon),
-        .punch = if (t.tools.contains(.overdrive_punch)) t.level(.punch) else 0,
+        .saber = if (tree.tools.contains(.beam_saber)) tree.level(.saber) else 0,
+        .cannon = tree.level(.cannon),
+        .punch = if (tree.tools.contains(.overdrive_punch)) tree.level(.punch) else 0,
     });
-    for (std.enums.values(cyborg.Arm)) |a| if (!drawn.contains(a)) out.set(a, 0);
+    for (std.enums.values(cyborg.Arm)) |arm| if (!drawn.contains(arm)) out.set(arm, 0);
     return out;
 }
 
@@ -34,9 +34,9 @@ const punch_sounds = [cyborg.charge_levels]recipes.Id{
 };
 
 // a release's own sound by its level (the user 2026-12-07: each punch level its own event)
-pub fn release_sound(w: combat.Weapon, m: combat.Move) ?recipes.Id {
-    const level = cyborg.level_of_move(m) orelse return null;
-    return switch (w) {
+pub fn release_sound(weapon: combat.Weapon, move: combat.Move) ?recipes.Id {
+    const level = cyborg.level_of_move(move) orelse return null;
+    return switch (weapon) {
         .cannon => cannon_sounds[level - 1],
         .punch => punch_sounds[level - 1],
         else => null,
@@ -49,9 +49,9 @@ const level_step = 31;
 // the hold: the arm loading each time it reaches a level from 2 on, a whole step higher each
 // (level 1 is the tap, it loads nothing)
 pub fn hold(game: *Game) void {
-    const p = &game.player;
-    const level = p.charge_level();
-    if (level < 2 or p.arms.charge != cyborg.charge_at[level - 1]) return;
+    const player = &game.player;
+    const level = player.charge_level();
+    if (level < 2 or player.arms.charge != cyborg.charge_at[level - 1]) return;
     const pitch: i8 = @intCast(@as(i16, level - 2) * level_step);
     game_sound.put(game, .cyborg_charge, engine.Mixer.full, 0, pitch);
 }
@@ -59,13 +59,13 @@ pub fn hold(game: *Game) void {
 test "every release has its level's own sound, cannon and punch apart" {
     var seen: std.EnumSet(recipes.Id) = .empty;
     for (1..cyborg.charge_levels + 1) |k| {
-        const m = cyborg.release(@intCast(k));
-        for ([_]combat.Weapon{ .cannon, .punch }) |w| {
-            const s = release_sound(w, m).?;
-            try std.testing.expect(!seen.contains(s));
-            seen.insert(s);
+        const move = cyborg.release(@intCast(k));
+        for ([_]combat.Weapon{ .cannon, .punch }) |weapon| {
+            const sound = release_sound(weapon, move).?;
+            try std.testing.expect(!seen.contains(sound));
+            seen.insert(sound);
         }
-        try std.testing.expectEqual(@as(?recipes.Id, null), release_sound(.beam_blue, m));
+        try std.testing.expectEqual(@as(?recipes.Id, null), release_sound(.beam_blue, move));
     }
     try std.testing.expectEqual(@as(?recipes.Id, null), release_sound(.punch, .light1));
 }

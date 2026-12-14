@@ -24,104 +24,106 @@ test "particles: a run kicks up the ground behind the feet, by what it is made o
         .{ .ground = .{ .surface = .sand }, .kind = .grain },
         .{ .ground = .{ .surface = .grass }, .kind = .blade },
         .{ .ground = .shallow, .kind = .drop },
-    }) |c| {
-        var g = Game.init();
-        g.weather_forced = .{};
-        test_util.feet_at(&g, test_util.ground_run(&g, c.ground, run_tiles));
+    }) |case| {
+        var game = Game.init();
+        game.weather_forced = .{};
+        test_util.feet_at(&game, test_util.ground_run(&game, case.ground, run_tiles));
         var run = test_util.press(.right);
         run.insert(.run);
         var seen: usize = 0;
         var behind = true;
         for (0..60) |_| {
-            g.step(run);
-            seen = @max(seen, g.parts.count(c.kind));
-            const x = g.player.feet_middle()[0];
-            for (0..g.parts.n) |i| {
-                const k = g.parts.kind[i];
-                if (k == c.kind and k != .drop) behind = behind and g.parts.ground(i)[0] < x + 4;
+            game.step(run);
+            seen = @max(seen, game.parts.count(case.kind));
+            const x = game.player.feet_middle()[0];
+            for (0..game.parts.n) |i| {
+                const kind = game.parts.kind[i];
+                const kicked = kind == case.kind and kind != .drop;
+                if (kicked) behind = behind and game.parts.ground(i)[0] < x + 4;
             }
         }
         try t.expect(seen > 0);
         try t.expect(behind);
     }
-    var g = Game.init();
-    test_util.feet_at(&g, test_util.ground_run(&g, .{ .surface = .path }, run_tiles));
-    g.step(test_util.press(.roll));
-    try t.expect(g.parts.count(.dust) >= 2);
+    var game = Game.init();
+    test_util.feet_at(&game, test_util.ground_run(&game, .{ .surface = .path }, run_tiles));
+    game.step(test_util.press(.roll));
+    try t.expect(game.parts.count(.dust) >= 2);
 }
 
 test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks with its crackle" {
     const t = std.testing;
-    var g = Game.init();
-    g.weather_forced = .{};
-    test_util.feet_at(&g, test_util.ground_run(&g, .{ .surface = .grass }, run_tiles));
-    g.player.form = .wolf;
-    g.player.mode = .run;
-    g.step(test_util.press(.heavy));
+    var game = Game.init();
+    game.weather_forced = .{};
+    test_util.feet_at(&game, test_util.ground_run(&game, .{ .surface = .grass }, run_tiles));
+    game.player.form = .wolf;
+    game.player.mode = .run;
+    game.step(test_util.press(.heavy));
     var clods: usize = 0;
     for (0..60) |_| {
-        g.step(.empty);
-        clods = @max(clods, g.parts.count(.clod));
+        game.step(.empty);
+        clods = @max(clods, game.parts.count(.clod));
     }
     try t.expect(clods >= 4);
-    var h = Game.init();
-    h.weather_forced = .{};
-    test_util.feet_at(&h, test_util.ground_run(&h, .{ .surface = .grass }, run_tiles));
-    h.step(test_util.press(.attack));
+    var grass_game = Game.init();
+    grass_game.weather_forced = .{};
+    const grass = test_util.ground_run(&grass_game, .{ .surface = .grass }, run_tiles);
+    test_util.feet_at(&grass_game, grass);
+    grass_game.step(test_util.press(.attack));
     var blades: usize = 0;
     for (0..20) |_| {
-        h.step(.empty);
-        blades = @max(blades, h.parts.count(.blade));
+        grass_game.step(.empty);
+        blades = @max(blades, grass_game.parts.count(.blade));
     }
     try t.expect(blades >= 2);
-    var c = Game.init();
-    c.weather_forced = .{};
-    test_util.feet_at(&c, overworld.baked.buzz[0]);
-    c.mobs.n = 0;
-    while (!ambience.cable_spark(c.tick)) c.step(.empty);
-    c.step(.empty);
-    try t.expect(c.sounds.contains(.spark));
-    try t.expectEqual(@as(usize, 1), c.parts.count(.arc));
-    const zaps = c.parts.count(.zap);
+    var cable_game = Game.init();
+    cable_game.weather_forced = .{};
+    test_util.feet_at(&cable_game, overworld.baked.buzz[0]);
+    cable_game.mobs.n = 0;
+    while (!ambience.cable_spark(cable_game.tick)) cable_game.step(.empty);
+    cable_game.step(.empty);
+    try t.expect(cable_game.sounds.contains(.spark));
+    try t.expectEqual(@as(usize, 1), cable_game.parts.count(.arc));
+    const zaps = cable_game.parts.count(.zap);
     try t.expect(zaps >= 4 and zaps <= 4 + systems_particles.zap_extra);
 }
 
 test "particles: wet crowns drip after rain, the lantern spits embers after dark" {
     const t = std.testing;
-    var g = Game.init();
-    g.weather_forced = .{ .kind = .rain, .strength = 1 };
+    var game = Game.init();
+    game.weather_forced = .{ .kind = .rain, .strength = 1 };
     const tree = overworld.baked.trees[0];
     const tile = engine.layout.tile_px;
-    test_util.feet_at(&g, .{ tree[0] + tile, tree[1] + 3 * tile });
-    for (0..480) |_| g.step(.empty);
-    g.weather_forced = .{};
+    test_util.feet_at(&game, .{ tree[0] + tile, tree[1] + 3 * tile });
+    for (0..480) |_| game.step(.empty);
+    game.weather_forced = .{};
     var drips: usize = 0;
     for (0..72) |_| {
-        g.step(.empty);
-        drips += g.parts.count(.drip);
+        game.step(.empty);
+        drips += game.parts.count(.drip);
     }
     try t.expect(drips > 0);
-    g.vitals.wetness = 0;
-    g.day_tick = 23 * lighting.ticks_per_hour;
-    for (0..60) |_| g.step(.empty);
-    try t.expectEqual(@as(usize, 0), g.parts.count(.ember));
-    _ = g.inventory.add(.lantern, 1);
-    if (g.inventory.held() != .lantern) g.inventory.put_left(.lantern);
+    game.vitals.wetness = 0;
+    game.day_tick = 23 * lighting.ticks_per_hour;
+    for (0..60) |_| game.step(.empty);
+    try t.expectEqual(@as(usize, 0), game.parts.count(.ember));
+    _ = game.inventory.add(.lantern, 1);
+    if (game.inventory.held() != .lantern) game.inventory.put_left(.lantern);
     var embers: usize = 0;
     for (0..120) |_| {
-        g.step(.empty);
-        embers = @max(embers, g.parts.count(.ember));
+        game.step(.empty);
+        embers = @max(embers, game.parts.count(.ember));
     }
     try t.expect(embers > 0);
-    var m = Game.init();
-    m.weather_forced = .{};
-    test_util.feet_at(&m, overworld.baked.fireflies[0]);
-    m.day_tick = 9 * lighting.ticks_per_hour;
-    for (0..400) |_| m.step(.empty);
-    try t.expect(m.parts.count(.mote) >= 3);
-    m.weather_forced = .{ .kind = .rain, .strength = 1 };
-    for (0..400) |_| m.step(.empty);
-    try t.expectEqual(@as(usize, 0), m.parts.count(.mote));
+    var morning = Game.init();
+    morning.weather_forced = .{};
+    test_util.feet_at(&morning, overworld.baked.fireflies[0]);
+    morning.day_tick = 9 * lighting.ticks_per_hour;
+    for (0..400) |_| morning.step(.empty);
+    try t.expect(morning.parts.count(.mote) >= 3);
+    morning.weather_forced = .{ .kind = .rain, .strength = 1 };
+    for (0..400) |_| morning.step(.empty);
+    try t.expectEqual(@as(usize, 0), morning.parts.count(.mote));
 }
 
 test "a blade hit shows its level's look at the contact, three frames, mirrored facing left" {
@@ -133,28 +135,28 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
     };
     const blades = [_]combat.Weapon{ .hedgecutter, .bridgebreaker, .glowy };
     for (blades, twigs) |w, twig| for (0..3) |level| {
-        var g = Game.init_plain();
-        g.player.weapon = w;
-        g.player.dir = if (level == 1) .left else .right;
-        for (twig[0..level]) |node| g.skilltree.owned.insert(node);
-        systems_particles.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
-        try t.expectEqual(@as(usize, 1), g.parts.count(.blade_hit));
-        try t.expectEqual(w == .bridgebreaker and level == 2, g.parts.count(.paint) > 0);
+        var game = Game.init_plain();
+        game.player.weapon = w;
+        game.player.dir = if (level == 1) .left else .right;
+        for (twig[0..level]) |node| game.skilltree.owned.insert(node);
+        systems_particles.blade_hit(&game, .{ 200, 200 }, 210, .{ 180, 204 });
+        try t.expectEqual(@as(usize, 1), game.parts.count(.blade_hit));
+        try t.expectEqual(w == .bridgebreaker and level == 2, game.parts.count(.paint) > 0);
         var i: usize = 0;
-        while (g.parts.kind[i] != .blade_hit) i += 1;
+        while (game.parts.kind[i] != .blade_hit) i += 1;
         var cells: [art_player.sword.hit_frames]u32 = undefined;
-        for (&cells, 0..) |*c, f| {
-            g.parts.age[i] = @intCast(f * g.parts.life[i] / art_player.sword.hit_frames);
-            const cell: engine.layout.Cell = @bitCast(particles.sprite(&g.parts, i).cell);
+        for (&cells, 0..) |*cell_slot, frame| {
+            game.parts.age[i] = @intCast(frame * game.parts.life[i] / art_player.sword.hit_frames);
+            const cell: engine.layout.Cell = @bitCast(particles.sprite(&game.parts, i).cell);
             try t.expectEqual(level == 1, cell.flip);
-            c.* = particles.sprite(&g.parts, i).cell;
+            cell_slot.* = particles.sprite(&game.parts, i).cell;
         }
         try t.expect(cells[0] != cells[1] and cells[1] != cells[2]);
     };
-    var g = Game.init_plain();
-    g.player.weapon = .fire;
-    systems_particles.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
-    try t.expectEqual(@as(usize, 0), g.parts.count(.blade_hit));
+    var game = Game.init_plain();
+    game.player.weapon = .fire;
+    systems_particles.blade_hit(&game, .{ 200, 200 }, 210, .{ 180, 204 });
+    try t.expectEqual(@as(usize, 0), game.parts.count(.blade_hit));
 }
 
 test "Reach's heavies ring the bell's hit at every level, its jabs hit as their level" {
@@ -162,16 +164,16 @@ test "Reach's heavies ring the bell's hit at every level, its jabs hit as their 
     for (0..art_player.sword.looks) |level| for (
         [_]combat.Move{ .light1, .heavy, .heavy2 },
     ) |move| {
-        var g = Game.init_plain();
-        g.player.weapon = .reach;
-        g.player.move = move;
-        g.player.dir = .right;
-        g.skilltree.set_blade_level(.reach, @intCast(level + 1));
-        systems_particles.blade_hit(&g, .{ 200, 200 }, 210, .{ 180, 204 });
+        var game = Game.init_plain();
+        game.player.weapon = .reach;
+        game.player.move = move;
+        game.player.dir = .right;
+        game.skilltree.set_blade_level(.reach, @intCast(level + 1));
+        systems_particles.blade_hit(&game, .{ 200, 200 }, 210, .{ 180, 204 });
         var i: usize = 0;
-        while (g.parts.kind[i] != .blade_hit) i += 1;
+        while (game.parts.kind[i] != .blade_hit) i += 1;
         const want: art_player.sword.BladeLook = if (move == .light1) @intCast(level) else 1;
-        const shown: engine.layout.Cell = @bitCast(particles.sprite(&g.parts, i).cell);
+        const shown: engine.layout.Cell = @bitCast(particles.sprite(&game.parts, i).cell);
         const drawn: engine.layout.Cell = @bitCast(
             art_player.sword.hit(art_player.sword.reach, want, 0).cell,
         );

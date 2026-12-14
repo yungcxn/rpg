@@ -47,9 +47,9 @@ const eyes_radius = 12;
 const eyes_color = 0xc01828;
 
 pub fn active(game: *const Game) bool {
-    const p = &game.player;
-    if (p.mode != .morph) return false;
-    return p.morph_to == .vampire or (p.form == .vampire and p.morph_to == .human);
+    const player = &game.player;
+    if (player.mode != .morph) return false;
+    return player.morph_to == .vampire or (player.form == .vampire and player.morph_to == .human);
 }
 
 // the change's own tick, as Player.frame reads it
@@ -62,47 +62,50 @@ fn frame(game: *const Game) art_vampire.Frame {
     return @fromBackingInt(@intCast(beats[engine.Strip.beat_at(beats, tick(game))].frame));
 }
 
-fn flashing(f: art_vampire.Frame) bool {
-    return f == .deep_flash or f == .risen_flash or f == .flare_flash;
+fn flashing(shown: art_vampire.Frame) bool {
+    return shown == .deep_flash or shown == .risen_flash or shown == .flare_flash;
 }
 
 // after the player's update, every tick of a vampire change
 pub fn step(game: *Game) void {
     if (!active(game)) return;
     const into = game.player.morph_to == .vampire;
-    const t = tick(game);
-    for (if (into) &in_cues else &out_cues) |c| if (c.tick == t) game.sounds.insert(c.sfx);
+    const now = tick(game);
+    for (if (into) &in_cues else &out_cues) |cue| if (cue.tick == now) game.sounds.insert(cue.sfx);
 
     const feet = game.player.feet_middle();
-    const f = frame(game);
+    const shown = frame(game);
     const pool = @Vector(2, f32){
         feet[0],
         engine.cull.bottom(player_look.sprite(&game.player)) + mist_front,
     };
-    const pooling = f == .curl or f == .deep or (!into and f == .deep_flash);
-    if (pooling and t % pool_every == 0) game.parts.burst(.mist, pool, mist_up, 2, 0.35, 0.02);
-    if (into and t == flare_tick) {
+    const pooling = shown == .curl or shown == .deep or (!into and shown == .deep_flash);
+    if (pooling and now % pool_every == 0) game.parts.burst(.mist, pool, mist_up, 2, 0.35, 0.02);
+    if (into and now == flare_tick) {
         game.parts.burst(.mist, pool, mist_up, flare_mist, 1.1, 0.05);
         game.parts.burst(.blood, feet, chest_up, flare_blood, 1.3, 0.35);
         game.shake = @max(game.shake, flare_shake);
     }
-    const sink_flash = !into and t == sink_flash_tick;
+    const sink_flash = !into and now == sink_flash_tick;
     if (sink_flash) game.parts.burst(.mist, pool, mist_up, flash_mist, 0.8, 0.05);
 }
 
 // the change's light: white on the flashes, the eyes' red from the flare on (into the form)
-pub fn light(game: *const Game, me: engine.layout.Sprite) ?engine.layout.Light {
+pub fn light(game: *const Game, sprite: engine.layout.Sprite) ?engine.layout.Light {
     if (!active(game)) return null;
-    const ground = @Vector(2, f32){ me.x + engine.layout.tile_px / 2, engine.cull.bottom(me) - 1 };
-    const f = frame(game);
-    if (flashing(f)) return .{
+    const ground = @Vector(2, f32){
+        sprite.x + engine.layout.tile_px / 2,
+        engine.cull.bottom(sprite) - 1,
+    };
+    const shown = frame(game);
+    if (flashing(shown)) return .{
         .x = ground[0],
         .y = ground[1],
         .radius = flash_radius,
         .color = flash_color,
         .height = chest_up,
     };
-    const lit = f == .flare or f == .billow or f == .settle or f == .stand;
+    const lit = shown == .flare or shown == .billow or shown == .settle or shown == .stand;
     if (!lit or game.player.morph_to != .vampire) return null;
     return .{
         .x = ground[0],
@@ -117,13 +120,19 @@ pub fn light(game: *const Game, me: engine.layout.Sprite) ?engine.layout.Light {
 comptime {
     const in_len = engine.Strip.ticks_of(&art_vampire.change_in);
     const out_len = engine.Strip.ticks_of(&art_vampire.change_out);
-    for (in_cues) |c| if (c.tick >= in_len) @compileError(@tagName(c.sfx) ++ ": past the change");
-    for (out_cues) |c| if (c.tick >= out_len) @compileError(@tagName(c.sfx) ++ ": past the change");
+    for (in_cues) |cue| {
+        if (cue.tick >= in_len) @compileError(@tagName(cue.sfx) ++ ": past the change");
+    }
+    for (out_cues) |cue| {
+        if (cue.tick >= out_len) @compileError(@tagName(cue.sfx) ++ ": past the change");
+    }
     const all = in_cues ++ out_cues;
-    for (all, 0..) |a, i| for (all[i + 1 ..]) |b| if (a.sfx == b.sfx)
-        @compileError(@tagName(a.sfx) ++ ": cued twice");
+    for (all, 0..) |first, i| for (all[i + 1 ..]) |second| {
+        if (first.sfx == second.sfx) @compileError(@tagName(first.sfx) ++ ": cued twice");
+    };
     const beats = &art_vampire.change_in;
     const at = engine.Strip.beat_at(beats, flare_tick);
-    if (art_vampire.frame_of(beats[at]) != .flare or engine.Strip.start_of(beats, at) != flare_tick)
-        @compileError("the flare's cues miss the flare frame's first tick");
+    const missed = art_vampire.frame_of(beats[at]) != .flare or
+        engine.Strip.start_of(beats, at) != flare_tick;
+    if (missed) @compileError("the flare's cues miss the flare frame's first tick");
 }

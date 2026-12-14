@@ -37,8 +37,8 @@ pub const Spot = struct {
     at: @Vector(2, f32) = .{ 0, 0 },
     left: u16 = 0,
 
-    pub fn live(s: Spot) bool {
-        return s.left > 0;
+    pub fn live(self: Spot) bool {
+        return self.left > 0;
     }
 };
 // Slowheal's dose: a half heart a stack, one stack ending every mend tick
@@ -48,8 +48,8 @@ flares: engine.Pool(Spot, max_flares) = .{},
 bait: Spot = .{},
 
 // the hands are free to use a thing: standing, walking or running
-fn hands_free(m: @import("../../Player.zig").Mode) bool {
-    return switch (m) {
+fn hands_free(mode: @import("../../Player.zig").Mode) bool {
+    return switch (mode) {
         .idle, .walk, .run => true,
         .roll, .attack, .morph => false,
     };
@@ -58,20 +58,22 @@ fn hands_free(m: @import("../../Player.zig").Mode) bool {
 // E with nothing else in reach: the held consumable is used, false when none is held; a
 // slow heal while one runs or at full health is refused (the tired sound, nothing taken)
 pub fn use_held(game: *Game) bool {
-    const it = game.inventory.held() orelse return false;
-    const effect = catalog.table.get(it).effect;
+    const item = game.inventory.held() orelse return false;
+    const effect = catalog.table.get(item).effect;
     if (effect == .none or !hands_free(game.player.mode)) return false;
-    const u = &game.uses;
-    if (effect == .mend and (mending(game) or game.vitals.health >= game.skilltree.max_health)) {
+    const uses = &game.uses;
+    const needless = effect == .mend and
+        (mending(game) or game.vitals.health >= game.skilltree.max_health);
+    if (needless) {
         game_sound.cue(game, .tired, game_sound.sound_kit(game).tired, 0);
         return true;
     }
-    if (!game.inventory.take(it)) return false;
+    if (!game.inventory.take(item)) return false;
     const ahead = landing(game);
     switch (effect) {
         .none => unreachable,
         .flare => {
-            u.flares.take().* = .{ .at = ahead, .left = flare_ticks };
+            uses.flares.take().* = .{ .at = ahead, .left = flare_ticks };
             game.parts.burst(.zap, ahead, flare_height, 10, 1.4, 1.2);
             game.sounds.insert(.flare_strike);
         },
@@ -84,7 +86,7 @@ pub fn use_held(game: *Game) bool {
             game.parts.burst(.balm, game.player.feet_middle(), 8, 8, 0.6, 0.4);
         },
         .bait => {
-            u.bait = .{ .at = ahead, .left = bait_ticks };
+            uses.bait = .{ .at = ahead, .left = bait_ticks };
             game.parts.burst(.scent, ahead, 2, 6, 0.5, 0.4);
             game.sounds.insert(.bait_drop);
         },
@@ -109,30 +111,36 @@ fn landing(game: *const Game) @Vector(2, f32) {
 
 // one tick: flares and the bait burn down, the slow heal gives its half hearts
 pub fn step(game: *Game) void {
-    const u = &game.uses;
-    const p = &game.parts;
-    for (&u.flares.items) |*f| if (f.left > 0) {
-        f.left -= 1;
-        if (f.left % ember_every == 0) {
-            const v = [3]f32{ p.range(-0.15, 0.15), 0, p.range(0.3, 0.5) };
-            p.emit(.ember, .{ f.at[0] + p.range(-1, 1), f.at[1] }, flare_height, v);
+    const uses = &game.uses;
+    const parts = &game.parts;
+    for (&uses.flares.items) |*flare| if (flare.left > 0) {
+        flare.left -= 1;
+        if (flare.left % ember_every == 0) {
+            const velocity = [3]f32{ parts.range(-0.15, 0.15), 0, parts.range(0.3, 0.5) };
+            const at = [2]f32{ flare.at[0] + parts.range(-1, 1), flare.at[1] };
+            parts.emit(.ember, at, flare_height, velocity);
         }
-        if (f.left % spark_every == 0) {
-            const v = [3]f32{ p.range(-0.6, 0.6), p.range(-0.3, 0.3), p.range(0.6, 1.1) };
-            p.emit(.zap, f.at, flare_height, v);
+        if (flare.left % spark_every == 0) {
+            const velocity = [3]f32{
+                parts.range(-0.6, 0.6),
+                parts.range(-0.3, 0.3),
+                parts.range(0.6, 1.1),
+            };
+            parts.emit(.zap, flare.at, flare_height, velocity);
         }
     };
-    if (u.bait.left > 0) {
-        u.bait.left -= 1;
-        if (u.bait.left % scent_every == 0) {
-            const v = [3]f32{ p.range(-0.1, 0.1), 0, p.range(0.15, 0.25) };
-            p.emit(.scent, .{ u.bait.at[0] + p.range(-2, 2), u.bait.at[1] }, 2, v);
+    if (uses.bait.left > 0) {
+        uses.bait.left -= 1;
+        if (uses.bait.left % scent_every == 0) {
+            const velocity = [3]f32{ parts.range(-0.1, 0.1), 0, parts.range(0.15, 0.25) };
+            const at = [2]f32{ uses.bait.at[0] + parts.range(-2, 2), uses.bait.at[1] };
+            parts.emit(.scent, at, 2, velocity);
         }
     }
     if (mending(game) and game.tick % shimmer_every == 0) {
-        const f = game.player.feet();
-        const at = @Vector(2, f32){ f[0] + p.range(0, f[2]), f[1] + f[3] };
-        p.emit(.balm, at, p.range(2, 14), .{ 0, 0, p.range(0.1, 0.25) });
+        const feet = game.player.feet();
+        const at = @Vector(2, f32){ feet[0] + parts.range(0, feet[2]), feet[1] + feet[3] };
+        parts.emit(.balm, at, parts.range(2, 14), .{ 0, 0, parts.range(0.1, 0.25) });
     }
 }
 
@@ -141,21 +149,21 @@ pub fn mending(game: *const Game) bool {
 }
 
 // stacks that ran out this tick: each of Slowheal's gives its half heart
-pub fn dropped(game: *Game, d: Status.Drop) void {
-    if (d.kind != .mend or d.carrier != .player) return;
-    const hp = @as(u16, d.n) * player_health.half_heart;
+pub fn dropped(game: *Game, drop: Status.Drop) void {
+    if (drop.kind != .mend or drop.carrier != .player) return;
+    const hp = @as(u16, drop.n) * player_health.half_heart;
     game.vitals.health = player_health.heal(game.vitals.health, hp, game.skilltree.max_health);
     game.parts.burst(.balm, game.player.feet_middle(), 10, 4, 0.5, 0.5);
 }
 
 /// the bait's annoying stacks: full when laid, one fewer each stack's time, none once gone
-pub fn bait_stacks(u: *const Uses) u3 {
-    return @intCast((u.bait.left + bait_stack_ticks - 1) / bait_stack_ticks);
+pub fn bait_stacks(self: *const Uses) u3 {
+    return @intCast((self.bait.left + bait_stack_ticks - 1) / bait_stack_ticks);
 }
 
-pub fn bait_box(u: *const Uses) [4]f32 {
+pub fn bait_box(self: *const Uses) [4]f32 {
     const half = bait_box_px / 2;
-    return .{ u.bait.at[0] - half, u.bait.at[1] - half, bait_box_px, bait_box_px };
+    return .{ self.bait.at[0] - half, self.bait.at[1] - half, bait_box_px, bait_box_px };
 }
 
 // a mob's blow lands on the bait: it does nothing to it, only shakes the scent loose
@@ -165,39 +173,48 @@ pub fn swatted(game: *Game) void {
 }
 
 // the burning flare lighting mob i or the player, if any
-fn lighting_flare(u: *const Uses, mid: @Vector(2, f32), me: @Vector(2, f32)) ?@Vector(2, f32) {
-    for (u.flares.items) |f| if (f.left > 0) {
+fn lighting_flare(
+    self: *const Uses,
+    mid: @Vector(2, f32),
+    player_at: @Vector(2, f32),
+) ?@Vector(2, f32) {
+    for (self.flares.items) |flare| if (flare.left > 0) {
         const lit = flare_light.radius;
-        if (engine.vecmath.near(f.at, mid, lit) or engine.vecmath.near(f.at, me, lit)) return f.at;
+        const lights = engine.vecmath.near(flare.at, mid, lit) or
+            engine.vecmath.near(flare.at, player_at, lit);
+        if (lights) return flare.at;
     };
     return null;
 }
 
 /// by night a burning flare lighting mob i or the player `me` scares a shy one off: the
 /// point it flees to
-pub fn shied(game: *const Game, i: usize, me: @Vector(2, f32)) ?@Vector(2, f32) {
-    const r = &game.mobs;
-    if (!r.row(i).shies_light or !lighting.is_night(game.hour())) return null;
-    const mid = r.middle(i);
-    const flare = lighting_flare(&game.uses, mid, me) orelse return null;
-    return away_from(r.row(i).senses.give_up, mid, flare);
+pub fn shied(game: *const Game, i: usize, player_at: @Vector(2, f32)) ?@Vector(2, f32) {
+    const mobs = &game.mobs;
+    if (!mobs.row(i).shies_light or !lighting.is_night(game.hour())) return null;
+    const mid = mobs.middle(i);
+    const flare = lighting_flare(&game.uses, mid, player_at) orelse return null;
+    return away_from(mobs.row(i).senses.give_up, mid, flare);
 }
 
 // past the give up range, straight away from the light: a chase breaks off, nothing is spotted
 fn away_from(give_up: f32, mid: @Vector(2, f32), light: @Vector(2, f32)) @Vector(2, f32) {
-    const d = mid - light;
-    const len = engine.vecmath.len(d);
-    const dir: @Vector(2, f32) = if (len < 0.001) .{ 0, 1 } else .{ d[0] / len, d[1] / len };
+    const offset = mid - light;
+    const len = engine.vecmath.len(offset);
+    const dir: @Vector(2, f32) = if (len < 0.001)
+        .{ 0, 1 }
+    else
+        .{ offset[0] / len, offset[1] / len };
     const far = give_up + shy_past_px;
     return .{ mid[0] + dir[0] * far, mid[1] + dir[1] * far };
 }
 
 test "away: past the give up range from where the mob stands, away from the light" {
     const t = std.testing;
-    const a = away_from(150, .{ 100, 100 }, .{ 90, 100 });
-    try t.expect(a[0] - 100 > 150 and a[1] == 100);
-    const on = away_from(150, .{ 5, 5 }, .{ 5, 5 });
+    const away = away_from(150, .{ 100, 100 }, .{ 90, 100 });
+    try t.expect(away[0] - 100 > 150 and away[1] == 100);
+    const stays = away_from(150, .{ 5, 5 }, .{ 5, 5 });
     try t.expect(
-        engine.vecmath.near(on, .{ 5, 5 }, 170) and !engine.vecmath.near(on, .{ 5, 5 }, 150),
+        engine.vecmath.near(stays, .{ 5, 5 }, 170) and !engine.vecmath.near(stays, .{ 5, 5 }, 150),
     );
 }

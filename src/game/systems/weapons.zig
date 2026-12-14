@@ -22,23 +22,23 @@ const systems = .{
 
 /// the blade the player's swing holds out this tick, struck before the systems step
 pub fn step(game: *Game) ?[4]f32 {
-    inline for (systems) |S| if (@hasDecl(S, "lead")) S.lead(game);
+    inline for (systems) |System| if (@hasDecl(System, "lead")) System.lead(game);
     var blade = game.player.sword_box();
-    inline for (systems) |S| if (@hasDecl(S, "blade")) {
-        blade = S.blade(game, blade);
+    inline for (systems) |System| if (@hasDecl(System, "blade")) {
+        blade = System.blade(game, blade);
     };
     if (blade) |box| hits.strike(game, box);
-    inline for (systems) |S| if (@hasDecl(S, "step")) S.step(game, blade);
+    inline for (systems) |System| if (@hasDecl(System, "step")) System.step(game, blade);
     return blade;
 }
 
 /// mob i took a landed blow of weapon w: that weapon's own cut
-pub fn cut(game: *Game, w: combat.Weapon, i: usize, from: @Vector(2, f32), back: bool) void {
-    inline for (systems) |S| if (@hasDecl(S, "cut")) {
-        if (S.weapon == w) S.cut(game, i, from, back);
+pub fn cut(game: *Game, weapon: combat.Weapon, i: usize, from: @Vector(2, f32), back: bool) void {
+    inline for (systems) |System| if (@hasDecl(System, "cut")) {
+        if (System.weapon == weapon) System.cut(game, i, from, back);
     };
 }
 
 pub fn reset(game: *Game) void {
-    inline for (systems) |S| if (@hasDecl(S, "reset")) S.reset(game);
+    inline for (systems) |System| if (@hasDecl(System, "reset")) System.reset(game);
 }

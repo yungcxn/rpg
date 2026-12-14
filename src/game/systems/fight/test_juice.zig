@@ -11,62 +11,66 @@ const recipes = @import("recipes");
 
 const Felt = struct { stop: u8, shake: u8, flash: bool };
 
-fn felt(g: *Game, weight: combat.Weight, damage: u16, dummy: bool) Felt {
-    g.hit_stop = 0;
-    g.shake = 0;
-    g.impact = 0;
-    g.mobs.hp[0] = 1000;
-    if (dummy) fight_hits.hit_dummy(g, 1, damage, weight);
-    if (!dummy) _ = fight_hits.hit_mob(g, 0, weight, damage, 0, .{ 0, 0 }, .clank);
-    return .{ .stop = g.hit_stop, .shake = g.shake, .flash = g.impact > 0 };
+fn felt(game: *Game, weight: combat.Weight, damage: u16, dummy: bool) Felt {
+    game.hit_stop = 0;
+    game.shake = 0;
+    game.impact = 0;
+    game.mobs.hp[0] = 1000;
+    if (dummy) fight_hits.hit_dummy(game, 1, damage, weight);
+    if (!dummy) _ = fight_hits.hit_mob(game, 0, weight, damage, 0, .{ 0, 0 }, .clank);
+    return .{ .stop = game.hit_stop, .shake = game.shake, .flash = game.impact > 0 };
 }
 
 test "juice: a hit feels its move's weight, never the hp it takes; heavier holds longer" {
     const t = std.testing;
-    var g = Game.init_plain();
-    _ = test_util.mob_target(&g, 20);
+    var game = Game.init_plain();
+    _ = test_util.mob_target(&game, 20);
     for ([_]bool{ false, true }) |dummy| {
         var last: ?Felt = null;
-        for (std.enums.values(combat.Weight)) |w| {
-            const one = felt(&g, w, 10, dummy);
-            try t.expectEqual(one, felt(&g, w, 90, dummy));
-            try t.expectEqual(w == .heavy or w == .big, one.flash);
-            if (last) |l| try t.expect(one.stop > l.stop and one.shake > l.shake);
+        for (std.enums.values(combat.Weight)) |weight| {
+            const one = felt(&game, weight, 10, dummy);
+            try t.expectEqual(one, felt(&game, weight, 90, dummy));
+            try t.expectEqual(weight == .heavy or weight == .big, one.flash);
+            if (last) |prev| try t.expect(one.stop > prev.stop and one.shake > prev.shake);
             last = one;
         }
     }
-    const graze = felt(&g, .graze, 30, false);
-    try t.expect(graze.stop == 0 and graze.shake == 0 and !graze.flash);
+    const graze = felt(&game, .graze, 30, false);
+    try t.expect(graze.stop == 0);
+    try t.expect(graze.shake == 0);
+    try t.expect(!graze.flash);
 }
 
 test "juice: the moves' weights: lights light, flurry repeats graze, charged and riposte big" {
     const t = std.testing;
     try t.expectEqual(combat.Weight.graze, combat.weight(.flurry));
-    for (combat.lights) |m| try t.expectEqual(combat.Weight.light, combat.weight(m));
-    for ([_]combat.Move{ .heavy, .heavy2, .late_heavy }) |m| {
-        try t.expectEqual(combat.Weight.heavy, combat.weight(m));
+    for (combat.lights) |move| try t.expectEqual(combat.Weight.light, combat.weight(move));
+    for ([_]combat.Move{ .heavy, .heavy2, .late_heavy }) |move| {
+        try t.expectEqual(combat.Weight.heavy, combat.weight(move));
     }
-    for ([_]combat.Move{ .charged, .riposte, .finisher }) |m| {
-        try t.expectEqual(combat.Weight.big, combat.weight(m));
+    for ([_]combat.Move{ .charged, .riposte, .finisher }) |move| {
+        try t.expectEqual(combat.Weight.big, combat.weight(move));
     }
 }
 
 test "juice: a felling or breaking blow holds longer, capped; a mob going down bursts into scrap" {
     const t = std.testing;
-    var g = Game.init_plain();
-    _ = test_util.mob_target(&g, 20);
-    const big = felt(&g, .big, 10, false);
-    try t.expect(g.sounds.contains(.clank));
+    var game = Game.init_plain();
+    _ = test_util.mob_target(&game, 20);
+    const big = felt(&game, .big, 10, false);
+    try t.expect(game.sounds.contains(.clank));
     var oil: usize = 0;
-    oil += g.parts.count(.oil);
+    oil += game.parts.count(.oil);
     try t.expect(oil > 0);
-    g.mobs.hp[0] = 1;
-    g.hit_stop = 0;
-    _ = fight_hits.hit_mob(&g, 0, .big, 1, 0, .{ 0, 0 }, .clank);
-    try t.expect(!g.mobs.alive(0) and g.hit_stop > big.stop and g.hit_stop <= fight_hits.max_stop);
-    try t.expect(g.sounds.contains(.mob_down) and g.sounds.contains(.scrap));
+    game.mobs.hp[0] = 1;
+    game.hit_stop = 0;
+    _ = fight_hits.hit_mob(&game, 0, .big, 1, 0, .{ 0, 0 }, .clank);
+    try t.expect(!game.mobs.alive(0));
+    try t.expect(game.hit_stop > big.stop);
+    try t.expect(game.hit_stop <= fight_hits.max_stop);
+    try t.expect(game.sounds.contains(.mob_down) and game.sounds.contains(.scrap));
     var scrap: usize = 0;
-    scrap += g.parts.count(.scrap);
+    scrap += game.parts.count(.scrap);
     try t.expect(scrap >= 6);
 }
 
@@ -85,16 +89,16 @@ test "juice: each weapon swings and hits mobs with its own sound" {
         .{ .wellchain_lash, .wellchain_hit, .wellchain_hit },
     };
     for (std.enums.values(combat.Weapon)[0..combat.blades], want) |w, snd| {
-        var g = Game.init_plain();
-        _ = test_util.mob_target(&g, 22);
-        g.mobs.hp[0] = 1000;
-        g.player.weapon = w;
-        g.step(test_util.press(.attack));
-        try t.expect(g.sounds.contains(snd[0]));
+        var game = Game.init_plain();
+        _ = test_util.mob_target(&game, 22);
+        game.mobs.hp[0] = 1000;
+        game.player.weapon = w;
+        game.step(test_util.press(.attack));
+        try t.expect(game.sounds.contains(snd[0]));
         var heard = false;
         for (0..40) |_| {
-            g.step(.empty);
-            heard = heard or g.sounds.contains(snd[1]);
+            game.step(.empty);
+            heard = heard or game.sounds.contains(snd[1]);
         }
         try t.expect(heard);
     }
@@ -119,40 +123,41 @@ test "juice: the old blades' branch moves start with their own swings" {
         .{ .w = .bridgebreaker, .key = .heavy, .stick = .down, .want = .lunge_bridgebreaker },
         .{ .w = .moon, .key = .heavy, .stick = .down, .want = .moon_lunge },
     };
-    for (cases) |c| {
-        var g = Game.init_plain();
-        g.player.weapon = c.w;
-        g.player.dir = .down;
-        g.step(test_util.press(.attack));
-        while (g.player.mode_ticks < g.player.spec().chain_from + c.late) g.step(.empty);
-        var acts = test_util.press(c.key);
-        if (c.stick) |s| acts.insert(s);
-        g.step(acts);
-        try t.expect(g.sounds.contains(c.want));
+    for (cases) |case| {
+        var game = Game.init_plain();
+        game.player.weapon = case.w;
+        game.player.dir = .down;
+        game.step(test_util.press(.attack));
+        const press_at = game.player.spec().chain_from + case.late;
+        while (game.player.mode_ticks < press_at) game.step(.empty);
+        var acts = test_util.press(case.key);
+        if (case.stick) |stick| acts.insert(stick);
+        game.step(acts);
+        try t.expect(game.sounds.contains(case.want));
     }
 }
 
 test "juice: a parry clangs and flashes, a fork with nobody ahead crackles into the ground" {
     const t = std.testing;
-    var g = Game.init_plain();
-    test_util.until_lunge(&g);
-    g.step(test_util.press(.parry));
+    var game = Game.init_plain();
+    test_util.until_lunge(&game);
+    game.step(test_util.press(.parry));
     var flashed = false;
     var clang = false;
     for (0..20) |_| {
-        g.step(.empty);
-        flashed = flashed or g.impact > 0;
-        for (mob_turn.parry_rings) |r| clang = clang or g.sounds.contains(r[0]);
-        if (g.mobs.open(0)) break;
+        game.step(.empty);
+        flashed = flashed or game.impact > 0;
+        for (mob_turn.parry_rings) |ring| clang = clang or game.sounds.contains(ring[0]);
+        if (game.mobs.open(0)) break;
     }
     try t.expect(flashed and clang);
-    var b = Game.init_plain();
-    b.player.weapon = .thunder;
-    b.step(test_util.press(.attack));
+    var thunder_game = Game.init_plain();
+    thunder_game.player.weapon = .thunder;
+    thunder_game.step(test_util.press(.attack));
     var crackled = false;
     for (0..80) |_| {
-        b.step(.empty);
-        crackled = crackled or b.sounds.contains(.fork_crackle);
+        thunder_game.step(.empty);
+        crackled = crackled or thunder_game.sounds.contains(.fork_crackle);
     }
-    try t.expect(crackled and b.shots.n == 0);
+    try t.expect(crackled and thunder_game.shots.n == 0);
 }

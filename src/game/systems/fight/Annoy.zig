@@ -24,73 +24,75 @@ n: usize = 0,
 
 /// once a tick before the mobs move: every annoying mob standing and the bait
 pub fn gather(game: *const Game) Annoy {
-    var a: Annoy = .{};
-    const r = &game.mobs;
-    for (0..r.n) |i| {
-        if (!r.alive(i)) continue;
+    var sources: Annoy = .{};
+    const mobs = &game.mobs;
+    for (0..mobs.n) |i| {
+        if (!mobs.alive(i)) continue;
         const stacks = game.statuses.stacks(Status.Carrier.mob(i), .annoying);
-        if (stacks > 0) a.put(r.middle(i), stacks, @intCast(i));
+        if (stacks > 0) sources.put(mobs.middle(i), stacks, @intCast(i));
     }
     const bait = Uses.bait_stacks(&game.uses);
-    if (bait > 0) a.put(game.uses.bait.at, bait, bait_source);
-    return a;
+    if (bait > 0) sources.put(game.uses.bait.at, bait, bait_source);
+    return sources;
 }
 
-fn put(a: *Annoy, at: @Vector(2, f32), stacks: u3, who: u8) void {
-    a.at[a.n] = at;
-    a.reach[a.n] = Status.annoy_reach[stacks];
-    a.who[a.n] = who;
-    a.n += 1;
+fn put(self: *Annoy, at: @Vector(2, f32), stacks: u3, who: u8) void {
+    self.at[self.n] = at;
+    self.reach[self.n] = Status.annoy_reach[stacks];
+    self.who[self.n] = who;
+    self.n += 1;
 }
 
 // the light first (a scared mob swings at nothing), then a source in reach of it or of the
 // collie it follows; an annoying one goes for another annoying one in reach, else it takes the
 // blows and keeps on the player
-pub fn aim(a: *const Annoy, game: *const Game, i: usize, me: @Vector(2, f32)) Aim {
-    if (Uses.shied(game, i, me)) |away| return .{ .away = away };
-    const r = &game.mobs;
-    const own = a.nearest(r.middle(i), i);
-    if (a.annoying(i) and (own == null or a.who[own.?] == bait_source)) return .player;
-    const lead = if (own == null) r.herd.leader(r, i) else null;
-    const k = own orelse (if (lead) |l| a.nearest(r.middle(l), i) else null) orelse {
-        return .player;
-    };
-    return if (a.who[k] == bait_source) .bait else .{ .mob = a.who[k] };
+pub fn aim(self: *const Annoy, game: *const Game, i: usize, player_at: @Vector(2, f32)) Aim {
+    if (Uses.shied(game, i, player_at)) |away| return .{ .away = away };
+    const mobs = &game.mobs;
+    const own = self.nearest(mobs.middle(i), i);
+    const lone = self.annoying(i) and (own == null or self.who[own.?] == bait_source);
+    if (lone) return .player;
+
+    const lead = if (own == null) mobs.herd.leader(mobs, i) else null;
+    const by_leader = if (lead) |leader| self.nearest(mobs.middle(leader), i) else null;
+    const index = own orelse by_leader orelse return .player;
+    return if (self.who[index] == bait_source) .bait else .{ .mob = self.who[index] };
 }
 
 /// the point an aim goes for
-pub fn point(game: *const Game, at: Aim, me: @Vector(2, f32)) @Vector(2, f32) {
+pub fn point(game: *const Game, at: Aim, player_at: @Vector(2, f32)) @Vector(2, f32) {
     return switch (at) {
-        .player => me,
-        .away => |p| p,
+        .player => player_at,
+        .away => |spot| spot,
         .bait => game.uses.bait.at,
         .mob => |j| game.mobs.middle(j),
     };
 }
 
-fn annoying(a: *const Annoy, i: usize) bool {
-    return std.mem.indexOfScalar(u8, a.who[0..a.n], @intCast(i)) != null;
+fn annoying(self: *const Annoy, i: usize) bool {
+    return std.mem.indexOfScalar(u8, self.who[0..self.n], @intCast(i)) != null;
 }
 
 // the nearest source reaching `at`, never the asking mob itself
-fn nearest(a: *const Annoy, at: @Vector(2, f32), asker: usize) ?usize {
+fn nearest(self: *const Annoy, at: @Vector(2, f32), asker: usize) ?usize {
     var best: ?usize = null;
-    var best_d: f32 = std.math.inf(f32);
-    for (0..a.n) |k| {
-        if (a.who[k] == asker) continue;
-        const off = a.at[k] - at;
-        const d = @reduce(.Add, off * off);
-        if (d >= a.reach[k] * a.reach[k] or d >= best_d) continue;
+    var best_distance: f32 = std.math.inf(f32);
+    for (0..self.n) |k| {
+        if (self.who[k] == asker) continue;
+        const off = self.at[k] - at;
+        const distance = @reduce(.Add, off * off);
+        const passed = distance >= self.reach[k] * self.reach[k] or distance >= best_distance;
+        if (passed) continue;
         best = k;
-        best_d = d;
+        best_distance = distance;
     }
     return best;
 }
 
 test "annoying: only a mob that is a source" {
-    var a: Annoy = .{};
-    a.put(.{ 0, 0 }, 1, 1);
-    try std.testing.expect(a.annoying(1) and !a.annoying(2));
+    var sources: Annoy = .{};
+    sources.put(.{ 0, 0 }, 1, 1);
+    try std.testing.expect(sources.annoying(1) and !sources.annoying(2));
 }
 
 test "nearest, fuzzed: in reach, not itself, none closer; null only when none qualifies" {
@@ -98,27 +100,25 @@ test "nearest, fuzzed: in reach, not itself, none closer; null only when none qu
     var prng = std.Random.DefaultPrng.init(0x5eed);
     const rand = prng.random();
     for (0..4000) |_| {
-        var a: Annoy = .{};
-        const n = rand.uintAtMost(usize, max_sources);
-        for (0..n) |k| {
+        var sources: Annoy = .{};
+        const count = rand.uintAtMost(usize, max_sources);
+        for (0..count) |k| {
             const at = @Vector(2, f32){ rand.float(f32) * 200, rand.float(f32) * 200 };
             const who: u8 = if (rand.boolean()) bait_source else @intCast(k % mob_types.max);
-            a.put(at, rand.intRangeAtMost(u3, 1, 3), who);
+            sources.put(at, rand.intRangeAtMost(u3, 1, 3), who);
         }
         const from = @Vector(2, f32){ rand.float(f32) * 200, rand.float(f32) * 200 };
         const asker = rand.uintLessThan(usize, mob_types.max);
-        const got = a.nearest(from, asker);
-        for (0..a.n) |k| {
-            const d = engine.vecmath.distance(a.at[k], from);
-            const fits = a.who[k] != asker and d < a.reach[k];
-            if (got) |g| {
-                if (k == g) try t.expect(fits);
-                if (fits) try t.expect(
-                    engine.vecmath.distance(
-                        a.at[g],
-                        from,
-                    ) <= engine.vecmath.distance(a.at[k], from),
-                );
+        const got = sources.nearest(from, asker);
+        for (0..sources.n) |k| {
+            const distance = engine.vecmath.distance(sources.at[k], from);
+            const fits = sources.who[k] != asker and distance < sources.reach[k];
+            if (got) |best_index| {
+                if (k == best_index) try t.expect(fits);
+                if (fits) {
+                    const best = engine.vecmath.distance(sources.at[best_index], from);
+                    try t.expect(best <= distance);
+                }
             } else try t.expect(!fits);
         }
     }

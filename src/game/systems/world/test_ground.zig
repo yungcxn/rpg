@@ -10,46 +10,46 @@ const grid = @import("../../world/overworld/grid.zig");
 
 test "a ledge: walking south hops down it, from below it is a wall" {
     const t = std.testing;
-    var g = Game.init_plain();
-    const li = std.mem.indexOfScalar(bool, &overworld.baked.ledge, true).?;
-    const lx: f32 = @floatFromInt(li % grid.w * engine.layout.tile_px);
-    const ly: f32 = @floatFromInt(li / grid.w * engine.layout.tile_px);
-    g.player.place(.{ lx + 16, ly - 32 });
+    var game = Game.init_plain();
+    const ledge_index = std.mem.indexOfScalar(bool, &overworld.baked.ledge, true).?;
+    const lx: f32 = @floatFromInt(ledge_index % grid.w * engine.layout.tile_px);
+    const ly: f32 = @floatFromInt(ledge_index / grid.w * engine.layout.tile_px);
+    game.player.place(.{ lx + 16, ly - 32 });
     var hopped = false;
     for (0..40) |_| {
-        g.step(test_util.press(.down));
-        if (g.sounds.contains(.hop)) hopped = true;
+        game.step(test_util.press(.down));
+        if (game.sounds.contains(.hop)) hopped = true;
     }
-    try t.expect(hopped and g.player.pos[1] > ly);
-    for (0..80) |_| g.step(test_util.press(.up));
-    try t.expect(g.player.feet()[1] >= ly + engine.layout.tile_px - 0.01);
+    try t.expect(hopped and game.player.pos[1] > ly);
+    for (0..80) |_| game.step(test_util.press(.up));
+    try t.expect(game.player.feet()[1] >= ly + engine.layout.tile_px - 0.01);
 }
 
 test "shallow water slows the player down" {
     const t = std.testing;
-    var g = Game.init_plain();
-    const si = std.mem.indexOfScalar(bool, &overworld.baked.shallow, true).?;
-    const sx: f32 = @floatFromInt(si % grid.w * engine.layout.tile_px);
-    const sy: f32 = @floatFromInt(si / grid.w * engine.layout.tile_px);
-    g.player.place(.{ sx + 16, sy + 16 - 28 });
-    const x0 = g.player.pos[0];
-    for (0..10) |_| g.step(test_util.press(.right));
-    const in_water = g.player.pos[0] - x0;
-    g.player.place(overworld.baked.spawn);
-    const x1 = g.player.pos[0];
-    for (0..10) |_| g.step(test_util.press(.right));
-    try t.expect(in_water < g.player.pos[0] - x1);
+    var game = Game.init_plain();
+    const shallow_index = std.mem.indexOfScalar(bool, &overworld.baked.shallow, true).?;
+    const sx: f32 = @floatFromInt(shallow_index % grid.w * engine.layout.tile_px);
+    const sy: f32 = @floatFromInt(shallow_index / grid.w * engine.layout.tile_px);
+    game.player.place(.{ sx + 16, sy + 16 - 28 });
+    const start_x = game.player.pos[0];
+    for (0..10) |_| game.step(test_util.press(.right));
+    const in_water = game.player.pos[0] - start_x;
+    game.player.place(overworld.baked.spawn);
+    const end_x = game.player.pos[0];
+    for (0..10) |_| game.step(test_util.press(.right));
+    try t.expect(in_water < game.player.pos[0] - end_x);
 }
 
 test "the ground soaks up in rain and dries slowly after" {
     const t = std.testing;
-    var g = Game.init_plain();
-    g.weather_forced = .{ .kind = .rain, .strength = 1 };
-    for (0..700) |_| g.step(.empty);
-    try t.expect(g.vitals.wetness > 0.95);
-    g.weather_forced = .{};
-    for (0..lighting.ticks_per_hour) |_| g.step(.empty);
-    try t.expect(g.vitals.wetness > 0.3 and g.vitals.wetness < 0.7);
-    for (0..2 * lighting.ticks_per_hour) |_| g.step(.empty);
-    try t.expectEqual(@as(f32, 0), g.vitals.wetness);
+    var game = Game.init_plain();
+    game.weather_forced = .{ .kind = .rain, .strength = 1 };
+    for (0..700) |_| game.step(.empty);
+    try t.expect(game.vitals.wetness > 0.95);
+    game.weather_forced = .{};
+    for (0..lighting.ticks_per_hour) |_| game.step(.empty);
+    try t.expect(game.vitals.wetness > 0.3 and game.vitals.wetness < 0.7);
+    for (0..2 * lighting.ticks_per_hour) |_| game.step(.empty);
+    try t.expectEqual(@as(f32, 0), game.vitals.wetness);
 }

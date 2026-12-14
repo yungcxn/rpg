@@ -61,7 +61,7 @@ pub fn fire(self: *Worn, binder: *Binder, card: cards.Id) void {
 }
 
 // one tick of the worn cards: fired triggers stand up in time, then each card reads the tick
-pub fn tick(self: *Worn, binder: *Binder, ctx: Binder.Context, ev: Events) Out {
+pub fn tick(self: *Worn, binder: *Binder, ctx: Binder.Context, events: Events) Out {
     for (std.enums.values(cards.Id)) |card| {
         const left = self.down_left.getPtr(card);
         if (left.* == 0) continue;
@@ -71,11 +71,13 @@ pub fn tick(self: *Worn, binder: *Binder, ctx: Binder.Context, ev: Events) Out {
     var out: Out = .{};
     self.soul.step();
     if (binder.slot_of(.slow_soul) == null) self.soul = .{};
-    if (ev.rolled) |image| if (armed(binder, .slow_soul, ctx)) {
-        self.soul.leave(image, ev.roll_ticks);
+    if (events.rolled) |image| if (armed(binder, .slow_soul, ctx)) {
+        self.soul.leave(image, events.roll_ticks);
     };
-    self.home.step(ev.at, ev.hit);
-    if (ev.rolled != null and armed(binder, .homesick, ctx) and self.home.open()) {
+    self.home.step(events.at, events.hit);
+    const heads_home = events.rolled != null and armed(binder, .homesick, ctx) and
+        self.home.open();
+    if (heads_home) {
         out.home = self.home.back();
         self.home.spend();
         self.fire(binder, .homesick);
@@ -98,53 +100,55 @@ pub fn take_hit(self: *Worn, binder: *Binder) SlowSoul.Soak {
 
 // after the player's update
 pub fn moved(game: *Game) void {
-    const self = &game.worn;
-    const p = &game.player;
-    const first = player_look.drawn(p, player_look.sprite_at(p, 0));
+    const worn = &game.worn;
+    const player = &game.player;
+    const first = player_look.drawn(player, player_look.sprite_at(player, 0));
     // the image takes the step before the roll, not its first frame (the user's pick, 2026-12-07)
-    const pose = self.stood orelse first;
-    const out = self.tick(&game.cards, game.card_context(), .{
-        .rolled = if (p.events.rolled) pose else null,
-        .roll_ticks = p.rolling.ticks,
-        .at = p.pos,
-        .hit = game.vitals.health < self.health_was,
+    const pose = worn.stood orelse first;
+    const out = worn.tick(&game.cards, game.card_context(), .{
+        .rolled = if (player.events.rolled) pose else null,
+        .roll_ticks = player.rolling.ticks,
+        .at = player.pos,
+        .hit = game.vitals.health < worn.health_was,
     });
     if (out.home != null) {
-        particles.burst_off(game, .dust, p.feet_middle(), p.feet_middle()[1], snap_dust, 0.6);
-        p.place(p.pos);
-        const feet = p.feet_middle();
-        self.rewind.begin(&self.home, feet - p.pos);
+        const left_from = player.feet_middle();
+        particles.burst_off(game, .dust, left_from, left_from[1], snap_dust, 0.6);
+        player.place(player.pos);
+        const feet = player.feet_middle();
+        worn.rewind.begin(&worn.home, feet - player.pos);
         game.shake = 0;
         game.sounds.insert(.home_freeze);
     }
-    self.health_was = game.vitals.health;
-    self.stood = player_look.drawn(p, player_look.sprite(p));
+    worn.health_was = game.vitals.health;
+    worn.stood = player_look.drawn(player, player_look.sprite(player));
 }
 
 // before the world steps: true while Homesick's rewind holds it still (every actor,
 // particle and clock, the ambience hushed), the player riding the line home
 pub fn rewinding(game: *Game) bool {
-    const r = &game.worn.rewind;
-    if (r.beat() == .none) return false;
-    r.step();
-    if (!r.holding()) return false;
+    const rewind = &game.worn.rewind;
+    if (rewind.beat() == .none) return false;
+    rewind.step();
+    if (!rewind.holding()) return false;
     game.sounds = .empty;
     game.calls = .{};
     game.shake = 0;
     for (&game.beds.values) |*bed| bed.gain = 0;
-    const p = &game.player;
-    if (r.beat() == .trace) {
-        if (r.traced() == 1) game.sounds.insert(.home_rewind);
-        p.prev_pos = p.pos;
-        p.pos = r.head(r.traced());
+    const player = &game.player;
+    if (rewind.beat() == .trace) {
+        if (rewind.traced() == 1) game.sounds.insert(.home_rewind);
+        player.prev_pos = player.pos;
+        player.pos = rewind.head(rewind.traced());
     }
-    if (r.landed()) {
-        p.set_mode(.idle);
+    if (rewind.landed()) {
+        player.set_mode(.idle);
         const full = game.skilltree.max_health;
         const back = Homesick.returns_hp;
         game.vitals.health = player_health.heal(game.vitals.health, back, full);
         game.vitals.stamina = 0;
-        particles.burst_off(game, .dust, p.feet_middle(), p.feet_middle()[1], snap_dust, 0.6);
+        const feet = player.feet_middle();
+        particles.burst_off(game, .dust, feet, feet[1], snap_dust, 0.6);
         game.sounds.insert(.home_snap);
     }
     return true;
@@ -167,15 +171,15 @@ fn seconds(sound: recipes.Id) f32 {
 // after a landed parry opened mob `opened`: Ring True staggers the mobs near
 pub fn parried(game: *Game, opened: usize) void {
     if (!game.worn.clang(&game.cards, game.card_context())) return;
-    const me = game.player.feet_middle();
-    const r = &game.mobs;
-    for (0..r.n) |i| {
+    const player_at = game.player.feet_middle();
+    const mobs = &game.mobs;
+    for (0..mobs.n) |i| {
         if (i == opened) continue;
-        const m = r.middle(i);
-        const d = m - me;
-        if (@reduce(.Add, d * d) > clang_reach_px * clang_reach_px) continue;
-        if (!r.stagger(i, me)) continue;
-        particles.spark_off(game, m, r.foot_y(i), me, stagger_sparks);
+        const middle = mobs.middle(i);
+        const offset = middle - player_at;
+        if (@reduce(.Add, offset * offset) > clang_reach_px * clang_reach_px) continue;
+        if (!mobs.stagger(i, player_at)) continue;
+        particles.spark_off(game, middle, mobs.foot_y(i), player_at, stagger_sparks);
     }
 }
 
@@ -184,8 +188,8 @@ pub const feather_knock = 2;
 // the player was just knocked back by a hit: Featherweight doubles it
 pub fn knocked(game: *Game) void {
     if (!armed(&game.cards, .featherweight, game.card_context())) return;
-    const k = &game.player.knock;
-    k.* = .{ k[0] * feather_knock, k[1] * feather_knock };
+    const knock = &game.player.knock;
+    knock.* = .{ knock[0] * feather_knock, knock[1] * feather_knock };
 }
 
 // before the player's update: Featherweight ends the flight so a roll starts at once
@@ -201,9 +205,9 @@ pub fn soaks(game: *Game, from: @Vector(2, f32)) bool {
         .none => return false,
         .spared => return true,
         .took => {
-            const m = at.?;
-            particles.spark_off(game, m, m[1] + 8, from, soak_sparks);
-            game_sound.play_at(game, .soul_break, m[0]);
+            const soul_at = at.?;
+            particles.spark_off(game, soul_at, soul_at[1] + 8, from, soak_sparks);
+            game_sound.play_at(game, .soul_break, soul_at[0]);
             return true;
         },
     }

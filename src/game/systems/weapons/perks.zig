@@ -8,22 +8,22 @@ const game_sound = @import("../audio/sound.zig");
 pub const collapse_hold = 2;
 const collapse_dust = 10;
 
-pub fn hedge_wall(game: *const Game, w: combat.Weapon) bool {
-    return w == .hedgecutter and game.skilltree.has_class_art(.hedgecutter);
+pub fn hedge_wall(game: *const Game, weapon: combat.Weapon) bool {
+    return weapon == .hedgecutter and game.skilltree.has_class_art(.hedgecutter);
 }
 
 // Long collapse, the Bridgebreaker's level 3 perk (kb/design/weapons.txt class perks)
-pub fn long_collapse(game: *const Game, w: combat.Weapon) bool {
-    return w == .bridgebreaker and game.skilltree.has_class_art(.bridgebreaker);
+pub fn long_collapse(game: *const Game, weapon: combat.Weapon) bool {
+    return weapon == .bridgebreaker and game.skilltree.has_class_art(.bridgebreaker);
 }
 
 // the broken guard stays open twice as long; the mob sags in a groan and its dust
 pub fn collapse(game: *Game, i: usize) void {
     game.mobs.timer[i] *|= collapse_hold;
-    const m = game.mobs.middle(i);
+    const middle = game.mobs.middle(i);
     const foot = game.mobs.foot_y(i);
-    game.parts.burst(.dust, .{ m[0], foot + 1 }, 1, collapse_dust, 1.2, 0.3);
-    game_sound.play_at(game, .long_collapse, m[0]);
+    game.parts.burst(.dust, .{ middle[0], foot + 1 }, 1, collapse_dust, 1.2, 0.3);
+    game_sound.play_at(game, .long_collapse, middle[0]);
 }
 
 const std = @import("std");
@@ -32,18 +32,18 @@ const test_util = @import("../test_util.zig");
 
 // a tucked crab facing the player takes Bridgebreaker's heavy: the open ticks as it breaks
 fn broken_open_ticks(blade: u2) !struct { u16, bool } {
-    var g = Game.init_plain();
-    test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{.crab});
-    _ = test_util.mob_target(&g, 22);
-    g.mobs.hp[0] = 1000;
-    g.mobs.state[0] = .guard;
-    g.mobs.face[0] = .{ -1, 0 };
-    g.player.weapon = .bridgebreaker;
-    g.skilltree.set_blade_level(.bridgebreaker, blade);
-    g.step(test_util.press(.heavy));
+    var game = Game.init_plain();
+    test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.crab});
+    _ = test_util.mob_target(&game, 22);
+    game.mobs.hp[0] = 1000;
+    game.mobs.state[0] = .guard;
+    game.mobs.face[0] = .{ -1, 0 };
+    game.player.weapon = .bridgebreaker;
+    game.skilltree.set_blade_level(.bridgebreaker, blade);
+    game.step(test_util.press(.heavy));
     for (0..120) |_| {
-        g.step(.empty);
-        if (g.mobs.open(0)) return .{ g.mobs.timer[0], g.sounds.contains(.long_collapse) };
+        game.step(.empty);
+        if (game.mobs.open(0)) return .{ game.mobs.timer[0], game.sounds.contains(.long_collapse) };
     }
     return error.NeverBroke;
 }

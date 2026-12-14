@@ -25,25 +25,25 @@ const bang_dust = 5;
 const bang_rays = 5;
 
 pub fn step(game: *Game) void {
-    const d = &game.clouds;
+    const clouds = &game.clouds;
     const cover = &overworld.baked.cover;
-    const me = game.player.feet_middle();
+    const player_at = game.player.feet_middle();
     const beat = game.tick % engine.wind.wind_ticks == 0;
     var bodies: Clouds.Bodies = .empty;
-    if (Clouds.tile_at(me)) |t| bodies.set(t);
-    const r = &game.mobs;
-    for (0..r.n) |i| {
-        if (!r.alive(i)) continue;
-        const f = r.feet(i);
-        if (Clouds.tile_at(f)) |t| bodies.set(t);
-        if (beat and r.row(i).senses.nose) d.add(cover, .musk, f, breath);
+    if (Clouds.tile_at(player_at)) |tile| bodies.set(tile);
+    const mobs = &game.mobs;
+    for (0..mobs.n) |i| {
+        if (!mobs.alive(i)) continue;
+        const feet = mobs.feet(i);
+        if (Clouds.tile_at(feet)) |tile| bodies.set(tile);
+        if (beat and mobs.row(i).senses.nose) clouds.add(cover, .musk, feet, breath);
     }
-    if (beat) d.add(cover, .scent, me, breath);
-    if (misting(game)) d.add(cover, .mist, me, mist_trail);
-    d.step(.{
+    if (beat) clouds.add(cover, .scent, player_at, breath);
+    if (misting(game)) clouds.add(cover, .mist, player_at, mist_trail);
+    clouds.step(.{
         .tick = game.tick,
         .strength = game.weather().gusts(),
-        .at = me,
+        .at = player_at,
         .cover = cover,
         .bodies = &bodies,
     });
@@ -67,13 +67,13 @@ pub fn mist_carry(game: *const Game) f32 {
 // each body's air for the mobs' next turn; a lock counting at the player crackles when
 // chaff first scatters it
 fn feel(game: *Game) void {
-    const r = &game.mobs;
-    r.target_air = game.clouds.air(game.player.feet_middle());
-    for (0..r.n) |i| {
-        const was = r.chaffed(i);
-        r.air[i] = game.clouds.air(r.feet(i));
-        const scattered = !was and r.chaffed(i) and r.state[i] == .count;
-        if (scattered) game_sound.play_at(game, .lock_scatter, r.feet(i)[0]);
+    const mobs = &game.mobs;
+    mobs.target_air = game.clouds.air(game.player.feet_middle());
+    for (0..mobs.n) |i| {
+        const was = mobs.chaffed(i);
+        mobs.air[i] = game.clouds.air(mobs.feet(i));
+        const scattered = !was and mobs.chaffed(i) and mobs.state[i] == .count;
+        if (scattered) game_sound.play_at(game, .lock_scatter, mobs.feet(i)[0]);
     }
 }
 
@@ -98,27 +98,30 @@ pub fn cut(game: *Game, box: [4]f32) void {
 
 // the bang blows its cone clear; its dust front settles at the cone's far edge
 pub fn bang(game: *Game, i: usize) void {
-    const r = &game.mobs;
-    const b = r.row(i).blast.?;
-    const m = r.middle(i);
+    const mobs = &game.mobs;
+    const rule = mobs.row(i).blast.?;
+    const middle = mobs.middle(i);
     const tile: f32 = engine.layout.tile_px;
-    var y = @floor((m[1] - b.depth) / tile) * tile;
-    while (y <= m[1] + b.depth) : (y += tile) {
-        var x = @floor((m[0] - b.depth) / tile) * tile;
-        while (x <= m[0] + b.depth) : (x += tile) {
+    var y = @floor((middle[1] - rule.depth) / tile) * tile;
+    while (y <= middle[1] + rule.depth) : (y += tile) {
+        var x = @floor((middle[0] - rule.depth) / tile) * tile;
+        while (x <= middle[0] + rule.depth) : (x += tile) {
             const mid = @Vector(2, f32){ x + tile / 2, y + tile / 2 };
-            if (!r.in_blast(i, mid)) continue;
-            if (Clouds.tile_at(mid)) |t| game.clouds.clear_tile(t);
+            if (!mobs.in_blast(i, mid)) continue;
+            if (Clouds.tile_at(mid)) |cell| game.clouds.clear_tile(cell);
         }
     }
-    const c = r.blasters.cone(i);
-    const dir = std.math.atan2(c[1], c[0]);
-    const half_cone = std.math.degreesToRadians(b.cone / 2);
+    const cone = mobs.blasters.cone(i);
+    const dir = std.math.atan2(cone[1], cone[0]);
+    const half_cone = std.math.degreesToRadians(rule.cone / 2);
     for (0..bang_rays) |k| {
         const spread = @as(f32, @floatFromInt(k)) / (bang_rays - 1) * 2 - 1;
-        const a = dir + spread * half_cone;
-        const reach = b.depth + tile / 2;
-        const at = @Vector(2, f32){ m[0] + @cos(a) * reach, m[1] + @sin(a) * reach };
+        const angle = dir + spread * half_cone;
+        const reach = rule.depth + tile / 2;
+        const at = @Vector(2, f32){
+            middle[0] + @cos(angle) * reach,
+            middle[1] + @sin(angle) * reach,
+        };
         game.clouds.add(&overworld.baked.cover, .dust, at, bang_dust);
     }
 }

@@ -11,9 +11,9 @@ const Bag = @import("../ui/Bag.zig");
 const combat = @import("../fight/combat.zig");
 
 // the skill tree or the binder up, over the pause menu when it was up
-fn over(game: *Game, w: Game.Window) void {
+fn over(game: *Game, window: Game.Window) void {
     game.windows.menu_under = game.windows.top == .menu;
-    game.windows.top = w;
+    game.windows.top = window;
 }
 
 fn close_over(game: *Game) void {
@@ -61,9 +61,9 @@ pub fn bag(game: *Game, key: bool, esc: bool, nav: [2]i8, use: bool) void {
             game.sounds.insert(.switch_item);
             game.ui.cursor.used = 0;
             // the class in hand moved out: the one now in its slot comes up, else the next
-            const p = &game.player;
+            const player = &game.player;
             const there = if (held_at) |k| right.slots[k] else null;
-            if (!right.holds(p.weapon)) p.weapon = there orelse right.next(p.weapon);
+            if (!right.holds(player.weapon)) player.weapon = there orelse right.next(player.weapon);
         },
         .refused => game.sounds.insert(.clunk),
         .use => eat(game, Bag.food_index(&game.inventory, game.windows.bag.at).?),
@@ -82,7 +82,8 @@ pub fn step(game: *Game, actions: controls.Actions) bool {
     const skilltree = actions.contains(.skilltree) and !game.prev.contains(.skilltree);
     const binder = actions.contains(.cards) and !game.prev.contains(.cards);
     const shown = game.open(.menu) or game.open(.skilltree) or game.open(.cards);
-    if (!toggle and !skilltree and !binder and !shown) return false;
+    const untouched = !toggle and !skilltree and !binder and !shown;
+    if (untouched) return false;
     game.sounds = .empty;
     game.calls = .{};
     if (game.open(.skilltree)) {
@@ -115,14 +116,14 @@ fn step_skilltree(game: *Game, actions: controls.Actions, leave: bool) void {
         return;
     }
     const confirm = actions.contains(.interact);
-    const ev = game.windows.skilltree.step(&game.skilltree, .{
+    const event = game.windows.skilltree.step(&game.skilltree, .{
         .dir = arrows_moved(game, actions),
         .confirm = confirm,
         .confirm_edge = confirm and !game.prev.contains(.interact),
     });
-    if (ev.moved) game.sounds.insert(.switch_item);
-    if (ev.refused) game.sounds.insert(.skilltree_knock);
-    if (ev.bought != null) game.sounds.insert(.level_up);
+    if (event.moved) game.sounds.insert(.switch_item);
+    if (event.refused) game.sounds.insert(.skilltree_knock);
+    if (event.bought != null) game.sounds.insert(.level_up);
 }
 
 fn step_cards(game: *Game, actions: controls.Actions, leave: bool) void {
@@ -133,32 +134,32 @@ fn step_cards(game: *Game, actions: controls.Actions, leave: bool) void {
         return;
     }
     const confirm = actions.contains(.interact) and !game.prev.contains(.interact);
-    const ev = game.windows.cards.step(&game.cards, game.near_well(), .{
+    const event = game.windows.cards.step(&game.cards, game.near_well(), .{
         .dir = arrows_moved(game, actions),
         .confirm = confirm,
         .back = leave,
     });
-    if (ev.moved) game.sounds.insert(if (ev.page_turned) .page else .switch_item);
-    if (ev.lifted or ev.took_off) game.sounds.insert(.sleeve_crinkle);
-    if (ev.snapped) game.sounds.insert(.card_snap);
-    if (ev.refused) game.sounds.insert(.skilltree_knock);
+    if (event.moved) game.sounds.insert(if (event.page_turned) .page else .switch_item);
+    if (event.lifted or event.took_off) game.sounds.insert(.sleeve_crinkle);
+    if (event.snapped) game.sounds.insert(.card_snap);
+    if (event.refused) game.sounds.insert(.skilltree_knock);
 }
 
 pub fn ui(game: *Game) void {
-    const u = &game.ui;
-    u.talk.set(game.talk != null);
-    u.bag.set(game.open(.bag));
-    u.menu.set(game.open(.menu));
-    u.step();
+    const screen = &game.ui;
+    screen.talk.set(game.talk != null);
+    screen.bag.set(game.open(.bag));
+    screen.menu.set(game.open(.menu));
+    screen.step();
     const bar_max = game.skilltree.vessel;
     const fill = player_health.bar_fill(game.vitals.stamina, bar_max);
-    u.hud.stamina(fill, bar_max, game.player.events.denied);
-    u.hud.mana(game.player.events.no_mana);
-    u.hud.hearts(game.vitals.health);
-    u.hud.wield(@backingInt(game.player.weapon));
+    screen.hud.stamina(fill, bar_max, game.player.events.denied);
+    screen.hud.mana(game.player.events.no_mana);
+    screen.hud.hearts(game.vitals.health);
+    screen.hud.wield(@backingInt(game.player.weapon));
     game.hint_t +|= 1;
     game.sync_strains();
-    for (std.enums.values(items.Id)) |it| u.hud.stock(it, game.inventory.count_of(it));
+    for (std.enums.values(items.Id)) |item| screen.hud.stock(item, game.inventory.count_of(item));
 }
 
 fn arrows_moved(game: *const Game, actions: controls.Actions) [2]i8 {
@@ -169,10 +170,11 @@ fn arrows_moved(game: *const Game, actions: controls.Actions) [2]i8 {
 // E on a food slot of the bag: eat one when it heals and health is not full
 pub fn eat(game: *Game, slot: u8) void {
     if (slot >= game.inventory.len) return;
-    const it = game.inventory.item[slot];
-    const info = catalog.table.get(it);
+    const item = game.inventory.item[slot];
+    const info = catalog.table.get(item);
     const full = game.vitals.health >= game.skilltree.max_health;
-    if (info.heals == 0 or full or !game.inventory.take(it)) return;
+    const refused = info.heals == 0 or full or !game.inventory.take(item);
+    if (refused) return;
     game.vitals.health = player_health.heal(
         game.vitals.health,
         info.heals,

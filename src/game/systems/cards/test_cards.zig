@@ -23,60 +23,60 @@ const lighting = @import("../../world/lighting.zig");
 const grid = @import("../../world/overworld/grid.zig");
 
 fn wearing(card: cards.Id) Game {
-    var g = Game.init_plain();
-    g.cards.owned = Binder.full();
-    _ = g.cards.wear(card, 0, true);
-    return g;
+    var game = Game.init_plain();
+    game.cards.owned = Binder.full();
+    _ = game.cards.wear(card, 0, true);
+    return game;
 }
 
-fn held(a: controls.Action, b: controls.Action) controls.Actions {
-    var acts = test_util.press(a);
-    acts.insert(b);
+fn held(first: controls.Action, second: controls.Action) controls.Actions {
+    var acts = test_util.press(first);
+    acts.insert(second);
     return acts;
 }
 
 test "Slow Soul: a roll leaves the image where it began; it takes one hit, then lies down" {
     const t = std.testing;
-    var g = wearing(.slow_soul);
-    g.step(.empty);
-    const start = player_look.drawn(&g.player, player_look.sprite(&g.player));
-    g.step(test_util.press(.roll));
-    try t.expect(g.player.mode == .roll);
-    const image = g.worn.soul.image.?;
+    var game = wearing(.slow_soul);
+    game.step(.empty);
+    const start = player_look.drawn(&game.player, player_look.sprite(&game.player));
+    game.step(test_util.press(.roll));
+    try t.expect(game.player.mode == .roll);
+    const image = game.worn.soul.image.?;
     try t.expectEqual(start.x, image.x);
     try t.expectEqual(engine.cull.bottom(start), engine.cull.bottom(image));
     try t.expectEqual(start.cell, image.cell);
-    for (0..Player.roll_ticks + SlowSoul.stays_ticks - 2) |_| g.step(.empty);
-    try t.expect(g.worn.soul.image != null and g.player.mode != .roll);
-    g.mob_hit(player_health.heart, .{ 0, 0 });
-    try t.expectEqual(@as(u16, Skilltree.start_health), g.vitals.health);
-    try t.expect(g.sounds.contains(.soul_break));
-    try t.expect(g.cards.is_down(.slow_soul) and g.worn.soul.image == null);
-    try t.expectEqual(Binder.Mini.down, g.cards.mini_of(0, g.card_context()));
-    g.mob_hit(player_health.heart, .{ 0, 0 });
-    try t.expectEqual(@as(u16, Skilltree.start_health), g.vitals.health);
-    for (0..SlowSoul.spared_ticks) |_| g.step(.empty);
-    g.mob_hit(player_health.heart, .{ 0, 0 });
-    try t.expectEqual(@as(u16, Skilltree.start_health - player_health.heart), g.vitals.health);
-    for (0..Game.hurt_ticks) |_| g.step(.empty);
-    g.step(test_util.press(.roll));
-    try t.expect(g.player.mode == .roll and g.worn.soul.image == null);
-    for (0..Worn.face_down_ticks) |_| g.step(.empty);
-    try t.expect(!g.cards.is_down(.slow_soul));
-    try t.expectEqual(Binder.Mini.lit, g.cards.mini_of(0, g.card_context()));
+    for (0..Player.roll_ticks + SlowSoul.stays_ticks - 2) |_| game.step(.empty);
+    try t.expect(game.worn.soul.image != null and game.player.mode != .roll);
+    game.mob_hit(player_health.heart, .{ 0, 0 });
+    try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
+    try t.expect(game.sounds.contains(.soul_break));
+    try t.expect(game.cards.is_down(.slow_soul) and game.worn.soul.image == null);
+    try t.expectEqual(Binder.Mini.down, game.cards.mini_of(0, game.card_context()));
+    game.mob_hit(player_health.heart, .{ 0, 0 });
+    try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
+    for (0..SlowSoul.spared_ticks) |_| game.step(.empty);
+    game.mob_hit(player_health.heart, .{ 0, 0 });
+    try t.expectEqual(@as(u16, Skilltree.start_health - player_health.heart), game.vitals.health);
+    for (0..Game.hurt_ticks) |_| game.step(.empty);
+    game.step(test_util.press(.roll));
+    try t.expect(game.player.mode == .roll and game.worn.soul.image == null);
+    for (0..Worn.face_down_ticks) |_| game.step(.empty);
+    try t.expect(!game.cards.is_down(.slow_soul));
+    try t.expectEqual(Binder.Mini.lit, game.cards.mini_of(0, game.card_context()));
 }
 
 test "Slow Soul: the image fades 40 ticks after the roll; unworn, a roll leaves none" {
     const t = std.testing;
-    var g = wearing(.slow_soul);
-    g.step(test_util.press(.roll));
+    var game = wearing(.slow_soul);
+    game.step(test_util.press(.roll));
     for (0..Player.roll_ticks + SlowSoul.stays_ticks) |_| {
-        try t.expect(g.worn.soul.image != null);
-        g.step(.empty);
+        try t.expect(game.worn.soul.image != null);
+        game.step(.empty);
     }
-    try t.expect(g.worn.soul.image == null);
-    g.mob_hit(player_health.heart, .{ 0, 0 });
-    try t.expectEqual(@as(u16, Skilltree.start_health - player_health.heart), g.vitals.health);
+    try t.expect(game.worn.soul.image == null);
+    game.mob_hit(player_health.heart, .{ 0, 0 });
+    try t.expectEqual(@as(u16, Skilltree.start_health - player_health.heart), game.vitals.health);
     var bare = Game.init_plain();
     bare.step(test_util.press(.roll));
     try t.expect(bare.player.mode == .roll and bare.worn.soul.image == null);
@@ -85,120 +85,121 @@ test "Slow Soul: the image fades 40 ticks after the roll; unworn, a roll leaves 
 
 test "Slow Soul in a fight: a grazer's lunge just after a roll hits the image, not the player" {
     const t = std.testing;
-    var g = wearing(.slow_soul);
-    const h = overworld.baked.mob_homes[0];
-    const spot = @Vector(2, f32){ h[0] + 24, h[1] - 14 };
-    g.player.place(spot);
+    var game = wearing(.slow_soul);
+    const home = overworld.baked.mob_homes[0];
+    const spot = @Vector(2, f32){ home[0] + 24, home[1] - 14 };
+    game.player.place(spot);
     var rolled = false;
     var back = false;
     for (0..300) |_| {
-        if (!rolled and g.mobs.state[0] == .windup) {
-            g.step(held(.roll, .up));
+        if (!rolled and game.mobs.state[0] == .windup) {
+            game.step(held(.roll, .up));
             rolled = true;
             continue;
         }
-        if (rolled and !back and g.player.mode != .roll) {
-            g.player.place(spot);
+        const rolled_out = rolled and !back and game.player.mode != .roll;
+        if (rolled_out) {
+            game.player.place(spot);
             back = true;
         }
-        g.step(.empty);
-        if (g.cards.is_down(.slow_soul) or g.vitals.health < Skilltree.start_health) break;
+        game.step(.empty);
+        if (game.cards.is_down(.slow_soul) or game.vitals.health < Skilltree.start_health) break;
     }
     try t.expect(rolled and back);
-    try t.expectEqual(@as(u16, Skilltree.start_health), g.vitals.health);
-    try t.expect(g.cards.is_down(.slow_soul));
-    try t.expect(g.sounds.contains(.soul_break));
+    try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
+    try t.expect(game.cards.is_down(.slow_soul));
+    try t.expect(game.sounds.contains(.soul_break));
 }
 
-fn walked_right(g: *Game, ticks: usize, trail: *[200]@Vector(2, f32)) void {
+fn walked_right(game: *Game, ticks: usize, trail: *[200]@Vector(2, f32)) void {
     for (0..ticks) |k| {
-        g.step(test_util.press(.right));
-        trail[k] = g.player.pos;
+        game.step(test_util.press(.right));
+        trail[k] = game.player.pos;
     }
 }
 
 test "Homesick: a roll within 20 ticks of a hit snaps back a second, a half heart back" {
     const t = std.testing;
     const Homesick = cards_Homesick;
-    var g = wearing(.homesick);
+    var game = wearing(.homesick);
     var trail: [200]@Vector(2, f32) = undefined;
-    walked_right(&g, 80, &trail);
-    g.hurt(player_health.heart, .{ g.player.pos[0] + 20, g.player.pos[1] });
-    try t.expectEqual(@as(u16, Skilltree.start_health - player_health.heart), g.vitals.health);
+    walked_right(&game, 80, &trail);
+    game.hurt(player_health.heart, .{ game.player.pos[0] + 20, game.player.pos[1] });
+    try t.expectEqual(@as(u16, Skilltree.start_health - player_health.heart), game.vitals.health);
     for (80..90) |k| {
-        g.step(.empty);
-        trail[k] = g.player.pos;
+        game.step(.empty);
+        trail[k] = game.player.pos;
     }
-    g.step(test_util.press(.roll));
-    try t.expect(g.sounds.contains(.home_freeze) and g.worn.rewind.holding());
-    for (0..Homesick_Rewind.held_ticks) |_| g.step(.empty);
-    try t.expectEqual(trail[90 - (Homesick.back_ticks - 1)], g.player.pos);
-    try t.expect(g.player.mode != .roll);
+    game.step(test_util.press(.roll));
+    try t.expect(game.sounds.contains(.home_freeze) and game.worn.rewind.holding());
+    for (0..Homesick_Rewind.held_ticks) |_| game.step(.empty);
+    try t.expectEqual(trail[90 - (Homesick.back_ticks - 1)], game.player.pos);
+    try t.expect(game.player.mode != .roll);
     try t.expectEqual(
         @as(u16, Skilltree.start_health - player_health.heart + Homesick.returns_hp),
-        g.vitals.health,
+        game.vitals.health,
     );
-    try t.expectEqual(@as(f32, 0), g.vitals.stamina);
-    try t.expect(g.sounds.contains(.home_snap) and g.cards.is_down(.homesick));
-    for (0..Game.hurt_ticks) |_| g.step(.empty);
-    g.hurt(player_health.half_heart, .{ 0, 0 });
-    g.step(.empty);
-    for (0..40) |_| g.step(.empty);
-    g.step(test_util.press(.roll));
-    try t.expect(g.player.mode == .roll);
+    try t.expectEqual(@as(f32, 0), game.vitals.stamina);
+    try t.expect(game.sounds.contains(.home_snap) and game.cards.is_down(.homesick));
+    for (0..Game.hurt_ticks) |_| game.step(.empty);
+    game.hurt(player_health.half_heart, .{ 0, 0 });
+    game.step(.empty);
+    for (0..40) |_| game.step(.empty);
+    game.step(test_util.press(.roll));
+    try t.expect(game.player.mode == .roll);
 }
 
 test "Homesick's rewind: the world holds still, the player rides the bent trail home, it runs on" {
     const t = std.testing;
     const Rewind = Homesick_Rewind;
-    var g = wearing(.homesick);
+    var game = wearing(.homesick);
     var trail: [200]@Vector(2, f32) = undefined;
-    walked_right(&g, 70, &trail);
-    g.hurt(player_health.half_heart, .{ g.player.pos[0] + 20, g.player.pos[1] });
+    walked_right(&game, 70, &trail);
+    game.hurt(player_health.half_heart, .{ game.player.pos[0] + 20, game.player.pos[1] });
     for (70..80) |k| {
-        g.step(test_util.press(.down));
-        trail[k] = g.player.pos;
+        game.step(test_util.press(.down));
+        trail[k] = game.player.pos;
     }
-    g.step(test_util.press(.roll));
-    try t.expect(g.worn.rewind.holding());
-    const stood = g.player.pos;
-    const tick = g.tick;
-    const day_tick = g.day_tick;
-    const parts = g.parts;
-    const mobs = g.mobs;
+    game.step(test_util.press(.roll));
+    try t.expect(game.worn.rewind.holding());
+    const stood = game.player.pos;
+    const tick = game.tick;
+    const day_tick = game.day_tick;
+    const parts = game.parts;
+    const mobs = game.mobs;
     try t.expect(parts.n > 0);
     for (0..Rewind.held_ticks) |k| {
-        g.step(.empty);
-        try t.expectEqual(tick, g.tick);
-        try t.expectEqual(day_tick, g.day_tick);
-        try t.expectEqual(@as(u8, 0), g.shake);
-        for (g.beds.values) |bed| try t.expectEqual(@as(u8, 0), bed.gain);
-        for (0..parts.n) |i| try t.expectEqual(parts.ground(i), g.parts.ground(i));
-        for (0..mobs.n) |i| try t.expectEqual(mobs.pos[i], g.mobs.pos[i]);
+        game.step(.empty);
+        try t.expectEqual(tick, game.tick);
+        try t.expectEqual(day_tick, game.day_tick);
+        try t.expectEqual(@as(u8, 0), game.shake);
+        for (game.beds.values) |bed| try t.expectEqual(@as(u8, 0), bed.gain);
+        for (0..parts.n) |i| try t.expectEqual(parts.ground(i), game.parts.ground(i));
+        for (0..mobs.n) |i| try t.expectEqual(mobs.pos[i], game.mobs.pos[i]);
         const traced = k + 1 -| Rewind.freeze_ticks;
-        const want = if (traced == 0) stood else g.worn.rewind.head(@intCast(traced));
-        try t.expectEqual(want, g.player.pos);
-        if (traced == 1) try t.expect(g.sounds.contains(.home_rewind));
+        const want = if (traced == 0) stood else game.worn.rewind.head(@intCast(traced));
+        try t.expectEqual(want, game.player.pos);
+        if (traced == 1) try t.expect(game.sounds.contains(.home_rewind));
     }
-    try t.expect(g.sounds.contains(.home_snap));
-    try t.expectEqual(trail[80 - (cards_Homesick.back_ticks - 1)], g.player.pos);
+    try t.expect(game.sounds.contains(.home_snap));
+    try t.expectEqual(trail[80 - (cards_Homesick.back_ticks - 1)], game.player.pos);
     try t.expect(trail[79][1] > trail[69][1]);
-    try t.expectEqual(@as(u16, Skilltree.start_health), g.vitals.health);
-    g.step(.empty);
-    try t.expectEqual(tick + 1, g.tick);
-    try t.expect(!g.worn.rewind.holding() and g.worn.rewind.beat() == .fade);
+    try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
+    game.step(.empty);
+    try t.expectEqual(tick + 1, game.tick);
+    try t.expect(!game.worn.rewind.holding() and game.worn.rewind.beat() == .fade);
 }
 
 test "Homesick: a roll past the 20 ticks, or with the card off, is a plain roll" {
     const t = std.testing;
-    var g = wearing(.homesick);
+    var game = wearing(.homesick);
     var trail: [200]@Vector(2, f32) = undefined;
-    walked_right(&g, 80, &trail);
-    g.hurt(player_health.heart, .{ 0, 0 });
-    for (0..cards_Homesick.window_ticks + 1) |_| g.step(.empty);
-    g.step(test_util.press(.roll));
-    try t.expect(g.player.mode == .roll and !g.cards.is_down(.homesick));
-    try t.expectEqual(@as(u16, Skilltree.start_health - player_health.heart), g.vitals.health);
+    walked_right(&game, 80, &trail);
+    game.hurt(player_health.heart, .{ 0, 0 });
+    for (0..cards_Homesick.window_ticks + 1) |_| game.step(.empty);
+    game.step(test_util.press(.roll));
+    try t.expect(game.player.mode == .roll and !game.cards.is_down(.homesick));
+    try t.expectEqual(@as(u16, Skilltree.start_health - player_health.heart), game.vitals.health);
     var bare = Game.init_plain();
     walked_right(&bare, 80, &trail);
     bare.hurt(player_health.heart, .{ 0, 0 });
@@ -211,164 +212,164 @@ test "Homesick: a roll past the 20 ticks, or with the card off, is a plain roll"
 test "Ring True: a landed parry staggers a mob beside the player, then the card lies down" {
     const t = std.testing;
     for ([_]?cards.Id{ .ring_true, null }) |card| {
-        var g = if (card) |c| wearing(c) else Game.init_plain();
+        var game = if (card) |worn_card| wearing(worn_card) else Game.init_plain();
         const homes = overworld.baked.mob_homes;
         const far = [2]f32{ homes[0][0], homes[0][1] + 200 };
-        test_util.arena(&g, &.{ homes[0], far }, &.{ .grazer, .crab });
-        test_util.until_lunge(&g);
-        try t.expectEqual(mob_types.State.lunge, g.mobs.state[0]);
-        const me = g.player.feet_middle();
-        const m = g.mobs.middle(1);
-        g.mobs.pos[1][0] += me[0] + 12 - m[0];
-        g.mobs.pos[1][1] += me[1] - m[1];
-        g.mobs.state[1] = .chase;
-        g.step(test_util.press(.parry));
+        test_util.arena(&game, &.{ homes[0], far }, &.{ .grazer, .crab });
+        test_util.until_lunge(&game);
+        try t.expectEqual(mob_types.State.lunge, game.mobs.state[0]);
+        const player_at = game.player.feet_middle();
+        const middle = game.mobs.middle(1);
+        game.mobs.pos[1][0] += player_at[0] + 12 - middle[0];
+        game.mobs.pos[1][1] += player_at[1] - middle[1];
+        game.mobs.state[1] = .chase;
+        game.step(test_util.press(.parry));
         for (0..20) |_| {
-            if (g.mobs.open(0)) break;
-            g.step(.empty);
+            if (game.mobs.open(0)) break;
+            game.step(.empty);
         }
-        try t.expect(g.mobs.open(0));
-        const staggered = g.mobs.state[1] == .stagger;
+        try t.expect(game.mobs.open(0));
+        const staggered = game.mobs.state[1] == .stagger;
         try t.expectEqual(card != null, staggered);
-        try t.expectEqual(card != null, g.cards.is_down(.ring_true));
+        try t.expectEqual(card != null, game.cards.is_down(.ring_true));
     }
 }
 
 test "Ring True's stagger: plain kinds out of a free or attacking stance, chasing again after" {
     const t = std.testing;
-    for (std.enums.values(mob_types.Kind)) |k| for (std.enums.values(mob_types.State)) |s| {
-        var g = Game.init_plain();
-        test_util.arena(&g, overworld.baked.mob_homes[0..1], &.{k});
-        g.player.place(.{ 0, 0 });
-        g.mobs.state[0] = s;
-        g.mobs.timer[0] = 5;
-        const row = g.mobs.row(0);
+    for (std.enums.values(mob_types.Kind)) |kind| for (std.enums.values(mob_types.State)) |state| {
+        var game = Game.init_plain();
+        test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{kind});
+        game.player.place(.{ 0, 0 });
+        game.mobs.state[0] = state;
+        game.mobs.timer[0] = 5;
+        const row = game.mobs.row(0);
         const plain = row.blast == null and row.beam == null and row.decoy == null and
             !row.winding;
-        const free = switch (s) {
+        const free = switch (state) {
             .patrol, .alert, .chase, .windup, .lunge, .recover => true,
             else => false,
         };
-        const m = g.mobs.middle(0);
-        try t.expectEqual(plain and free, g.mobs.stagger(0, .{ m[0] - 10, m[1] }));
+        const middle = game.mobs.middle(0);
+        try t.expectEqual(plain and free, game.mobs.stagger(0, .{ middle[0] - 10, middle[1] }));
         if (!(plain and free)) {
-            try t.expectEqual(s, g.mobs.state[0]);
+            try t.expectEqual(state, game.mobs.state[0]);
             continue;
         }
-        try t.expect(g.mobs.middle(0)[0] == m[0]);
-        for (0..Mobs.stagger_ticks + 1) |_| g.step(.empty);
-        const after = g.mobs.state[0];
+        try t.expect(game.mobs.middle(0)[0] == middle[0]);
+        for (0..Mobs.stagger_ticks + 1) |_| game.step(.empty);
+        const after = game.mobs.state[0];
         try t.expect(after != .stagger and after != .down);
-        try t.expect(g.mobs.middle(0)[0] > m[0]);
+        try t.expect(game.mobs.middle(0)[0] > middle[0]);
     };
 }
 
 test "Featherweight: knockback doubles, the flight stays inside the hit's untouchable ticks" {
     const t = std.testing;
-    var g = wearing(.featherweight);
+    var game = wearing(.featherweight);
     var bare = Game.init_plain();
-    g.step(.empty);
+    game.step(.empty);
     bare.step(.empty);
-    g.hurt(player_health.half_heart, .{ g.player.pos[0] - 20, g.player.feet_middle()[1] });
+    game.hurt(player_health.half_heart, .{ game.player.pos[0] - 20, game.player.feet_middle()[1] });
     bare.hurt(player_health.half_heart, .{ bare.player.pos[0] - 20, bare.player.feet_middle()[1] });
-    try t.expectEqual(bare.player.knock[0] * Worn.feather_knock, g.player.knock[0]);
+    try t.expectEqual(bare.player.knock[0] * Worn.feather_knock, game.player.knock[0]);
     var flew: usize = 0;
-    while (g.player.flinching()) : (flew += 1) {
-        try t.expect(g.vitals.hurt_cool > 0);
-        g.step(.empty);
+    while (game.player.flinching()) : (flew += 1) {
+        try t.expect(game.vitals.hurt_cool > 0);
+        game.step(.empty);
     }
     try t.expect(flew > 0 and flew < Game.hurt_ticks);
 }
 
 test "Featherweight: a roll pressed in flight starts at once; bare, the flight locks it out" {
     const t = std.testing;
-    var g = wearing(.featherweight);
+    var game = wearing(.featherweight);
     var bare = Game.init_plain();
-    for ([_]*Game{ &g, &bare }) |x| {
+    for ([_]*Game{ &game, &bare }) |x| {
         x.step(.empty);
         x.hurt(player_health.half_heart, .{ x.player.pos[0] - 20, x.player.feet_middle()[1] });
         x.step(.empty);
         try t.expect(x.player.flinching());
         x.step(test_util.press(.roll));
     }
-    try t.expect(g.player.mode == .roll and !g.player.flinching());
+    try t.expect(game.player.mode == .roll and !game.player.flinching());
     try t.expect(bare.player.mode != .roll);
 }
 
 test "the binder opens from the world or the pause menu, wears a card at the well, hud shows it" {
     const t = std.testing;
-    var g = Game.init_plain();
-    g.cards = .dev();
-    g.weather_forced = .{};
-    test_util.tap(&g, .cards);
-    try t.expect(g.open(.cards) and !g.open(.menu));
-    test_util.tap(&g, .cards);
-    try t.expect(!g.open(.cards) and !g.open(.menu));
-    test_util.feet_at(&g, test_util.by_well());
-    try t.expect(g.near_well());
-    test_util.tap(&g, .menu);
-    test_util.tap(&g, .cards);
-    try t.expect(g.open(.cards) and g.open(.menu));
-    try t.expectEqual(@as(u8, 0), g.cards.worn_count());
-    g.step(.initOne(.interact));
-    try t.expect(g.sounds.contains(.sleeve_crinkle));
-    g.step(.empty);
+    var game = Game.init_plain();
+    game.cards = .dev();
+    game.weather_forced = .{};
+    test_util.tap(&game, .cards);
+    try t.expect(game.open(.cards) and !game.open(.menu));
+    test_util.tap(&game, .cards);
+    try t.expect(!game.open(.cards) and !game.open(.menu));
+    test_util.feet_at(&game, test_util.by_well());
+    try t.expect(game.near_well());
+    test_util.tap(&game, .menu);
+    test_util.tap(&game, .cards);
+    try t.expect(game.open(.cards) and game.open(.menu));
+    try t.expectEqual(@as(u8, 0), game.cards.worn_count());
+    game.step(.initOne(.interact));
+    try t.expect(game.sounds.contains(.sleeve_crinkle));
+    game.step(.empty);
     var snapped = false;
     for (0..CardsMenu.anim_ticks) |_| {
-        g.step(.empty);
-        snapped = snapped or g.sounds.contains(.card_snap);
+        game.step(.empty);
+        snapped = snapped or game.sounds.contains(.card_snap);
     }
     try t.expect(snapped);
-    try t.expectEqual(@as(?cards.Id, .slow_soul), g.cards.worn[0]);
-    try t.expectEqual(Binder.Mini.lit, g.cards.mini_of(0, g.card_context()));
-    test_util.tap(&g, .menu);
-    try t.expect(!g.open(.cards) and g.open(.menu));
-    test_util.tap(&g, .menu);
-    try t.expect(!g.open(.menu));
+    try t.expectEqual(@as(?cards.Id, .slow_soul), game.cards.worn[0]);
+    try t.expectEqual(Binder.Mini.lit, game.cards.mini_of(0, game.card_context()));
+    test_util.tap(&game, .menu);
+    try t.expect(!game.open(.cards) and game.open(.menu));
+    test_util.tap(&game, .menu);
+    try t.expect(!game.open(.menu));
 }
 
 test "away from the well the binder refuses a swap" {
     const t = std.testing;
-    var g = Game.init_plain();
-    g.cards = .dev();
-    test_util.feet_at(&g, test_util.by_well() + @Vector(2, f32){ 0, 200 });
-    try t.expect(!g.near_well());
-    test_util.tap(&g, .menu);
-    test_util.tap(&g, .cards);
-    g.step(.initOne(.interact));
-    try t.expect(g.sounds.contains(.skilltree_knock));
-    try t.expectEqual(@as(u8, 0), g.cards.worn_count());
-    try t.expectEqual(@as(?CardsMenu.Note, .not_here), g.windows.cards.note);
+    var game = Game.init_plain();
+    game.cards = .dev();
+    test_util.feet_at(&game, test_util.by_well() + @Vector(2, f32){ 0, 200 });
+    try t.expect(!game.near_well());
+    test_util.tap(&game, .menu);
+    test_util.tap(&game, .cards);
+    game.step(.initOne(.interact));
+    try t.expect(game.sounds.contains(.skilltree_knock));
+    try t.expectEqual(@as(u8, 0), game.cards.worn_count());
+    try t.expectEqual(@as(?CardsMenu.Note, .not_here), game.windows.cards.note);
 }
 
 test "two cards worn one after the other through the game" {
     const t = std.testing;
-    var g = Game.init_plain();
-    g.cards = .dev();
-    test_util.feet_at(&g, test_util.by_well());
-    test_util.tap(&g, .menu);
-    test_util.tap(&g, .cards);
-    test_util.tap(&g, .interact);
-    for (0..CardsMenu.anim_ticks + 10) |_| g.step(.empty);
-    try t.expectEqual(@as(?cards.Id, .slow_soul), g.cards.worn[0]);
-    test_util.tap(&g, .right);
-    try t.expectEqual(@as(u8, 1), g.windows.cards.pocket);
-    test_util.tap(&g, .interact);
-    try t.expect(g.windows.cards.anim != null);
-    for (0..CardsMenu.anim_ticks + 10) |_| g.step(.empty);
-    try t.expectEqual(@as(?cards.Id, .homesick), g.cards.worn[1]);
+    var game = Game.init_plain();
+    game.cards = .dev();
+    test_util.feet_at(&game, test_util.by_well());
+    test_util.tap(&game, .menu);
+    test_util.tap(&game, .cards);
+    test_util.tap(&game, .interact);
+    for (0..CardsMenu.anim_ticks + 10) |_| game.step(.empty);
+    try t.expectEqual(@as(?cards.Id, .slow_soul), game.cards.worn[0]);
+    test_util.tap(&game, .right);
+    try t.expectEqual(@as(u8, 1), game.windows.cards.pocket);
+    test_util.tap(&game, .interact);
+    try t.expect(game.windows.cards.anim != null);
+    for (0..CardsMenu.anim_ticks + 10) |_| game.step(.empty);
+    try t.expectEqual(@as(?cards.Id, .homesick), game.cards.worn[1]);
 }
 
 test "card context: night is the lighting's night, tall plants are the tile under the feet" {
     const t = std.testing;
-    var g = Game.init_plain();
+    var game = Game.init_plain();
 
-    g.day_tick = @intFromFloat(20.6 * lighting.ticks_per_hour);
-    try t.expect(g.card_context().night);
-    g.day_tick = @intFromFloat(5.5 * lighting.ticks_per_hour);
-    try t.expect(!g.card_context().night);
-    g.day_tick = 12 * lighting.ticks_per_hour;
-    try t.expect(!g.card_context().night);
+    game.day_tick = @intFromFloat(20.6 * lighting.ticks_per_hour);
+    try t.expect(game.card_context().night);
+    game.day_tick = @intFromFloat(5.5 * lighting.ticks_per_hour);
+    try t.expect(!game.card_context().night);
+    game.day_tick = 12 * lighting.ticks_per_hour;
+    try t.expect(!game.card_context().night);
 
     var spot: ?usize = null;
     for (overworld.baked.tall, 0..) |plant, i| {
@@ -382,12 +383,12 @@ test "card context: night is the lighting's night, tall plants are the tile unde
         (@as(f32, @floatFromInt(index % grid.w)) + 0.5) * engine.layout.tile_px,
         (@as(f32, @floatFromInt(index / grid.w)) + 0.5) * engine.layout.tile_px,
     };
-    const offset = g.player.feet_middle();
-    g.player.place(.{
-        centre[0] - (offset[0] - g.player.pos[0]),
-        centre[1] - (offset[1] - g.player.pos[1]),
+    const offset = game.player.feet_middle();
+    game.player.place(.{
+        centre[0] - (offset[0] - game.player.pos[0]),
+        centre[1] - (offset[1] - game.player.pos[1]),
     });
-    try t.expect(g.card_context().tall_plants);
-    g.teleport(0, 0);
-    try t.expect(!g.card_context().tall_plants);
+    try t.expect(game.card_context().tall_plants);
+    game.teleport(0, 0);
+    try t.expect(!game.card_context().tall_plants);
 }

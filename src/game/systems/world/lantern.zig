@@ -18,14 +18,16 @@ pub const flame_at = @Vector(2, f32){ 3, 4 };
 pub const Flame = struct { at: @Vector(2, f32), foot: f32 };
 
 pub fn flame(game: *const Game) ?Flame {
-    const s = held(game, player_look.sprite(&game.player)) orelse return null;
-    return .{ .at = .{ s.x + flame_at[0], s.y + flame_at[1] }, .foot = engine.cull.bottom(s) };
+    const lamp = held(game, player_look.sprite(&game.player)) orelse return null;
+    const at = @Vector(2, f32){ lamp.x + flame_at[0], lamp.y + flame_at[1] };
+    return .{ .at = at, .foot = engine.cull.bottom(lamp) };
 }
 
-pub fn held(game: *const Game, me: engine.layout.Sprite) ?engine.layout.Sprite {
-    const p = &game.player;
-    const hands_free = p.mode != .roll and p.mode != .morph and p.shape().lantern;
+pub fn held(game: *const Game, sprite: engine.layout.Sprite) ?engine.layout.Sprite {
+    const player = &game.player;
+    const hands_free = player.mode != .roll and player.mode != .morph and player.shape().lantern;
     if (game.inventory.held() != .lantern or !hands_free) return null;
-    const o = hand.get(game.player.dir);
-    return engine.cell.sprite(me.x + o[0], me.y + o[1], art_props.items.lantern_held, 1, 1);
+    const offset = hand.get(game.player.dir);
+    const lantern = art_props.items.lantern_held;
+    return engine.cell.sprite(sprite.x + offset[0], sprite.y + offset[1], lantern, 1, 1);
 }

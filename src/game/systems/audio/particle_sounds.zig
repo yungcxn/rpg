@@ -44,21 +44,22 @@ pub fn hear(game: *Game, touches: []const particles.Pool.Touch) void {
     for (touches) |touch| {
         const group = group_of(touch.kind) orelse continue;
         const at = @Vector(2, f32){ @floatFromInt(touch.x), @floatFromInt(touch.y) };
-        const d = at / @as(@Vector(2, f32), @splat(engine.particles.pos_one)) - ear;
+        const offset = at / @as(@Vector(2, f32), @splat(engine.particles.pos_one)) - ear;
         count.getPtr(group).* += 1;
         const best = nearest.get(group);
-        if (@reduce(.Add, d * d) < @reduce(.Add, best * best)) nearest.set(group, d);
+        if (@reduce(.Add, offset * offset) < @reduce(.Add, best * best)) nearest.set(group, offset);
     }
 
     for (std.enums.values(Group)) |group| {
         const touched = count.get(group);
-        const h = heard.get(group);
+        const group_sound = heard.get(group);
         const roll = engine.Rng.hash(game.tick, salt + @as(u32, @backingInt(group)));
-        if (touched == 0 or roll % h.odds >= touched) continue;
-        const d = nearest.get(group);
-        const gain = @as(u16, sfx.gain_of(engine.vecmath.len(d))) * h.gain / engine.Mixer.full;
+        if (touched == 0 or roll % group_sound.odds >= touched) continue;
+        const offset = nearest.get(group);
+        const near_gain: u16 = sfx.gain_of(engine.vecmath.len(offset));
+        const gain = near_gain * group_sound.gain / engine.Mixer.full;
         if (gain == 0) continue;
         const pitch: i8 = @intCast(@as(i32, @intCast((roll >> 8) % (2 * wander + 1))) - wander);
-        game_sound.put(game, h.sound, @intCast(gain), sfx.pan_of(d[0]), pitch);
+        game_sound.put(game, group_sound.sound, @intCast(gain), sfx.pan_of(offset[0]), pitch);
     }
 }

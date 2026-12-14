@@ -150,17 +150,17 @@ const art_burn = 1;
 /// a lobbed bomb's height over the ground through its flight: up and down, highest halfway,
 /// the arc steep (the view and the flames it sheds share it)
 pub fn lob(age: u16, life: usize) f32 {
-    const f = @as(f32, @floatFromInt(age)) / @as(f32, @floatFromInt(life));
-    return lob_px * @sin(std.math.pi * f);
+    const share = @as(f32, @floatFromInt(age)) / @as(f32, @floatFromInt(life));
+    return lob_px * @sin(std.math.pi * share);
 }
 
 const lob_px = 12;
 
 /// a bouncing shot's height over the ground: hops of `hop_ticks`, each a little lower
 pub fn hop(age: u16, life: usize) f32 {
-    const f = @as(f32, @floatFromInt(age % hop_ticks)) / hop_ticks;
+    const share = @as(f32, @floatFromInt(age % hop_ticks)) / hop_ticks;
     const fade = 1 - 0.5 * @as(f32, @floatFromInt(age)) / @as(f32, @floatFromInt(life));
-    return hop_px * fade * @sin(std.math.pi * f);
+    return hop_px * fade * @sin(std.math.pi * share);
 }
 
 pub const hop_ticks = 10;
@@ -171,8 +171,8 @@ fn eased(comptime px: f32, comptime ticks: usize) [ticks]f32 {
     var out: [ticks]f32 = undefined;
     var sum: f32 = 0;
     for (&out, 0..) |*speed, k| {
-        const f = (@as(f32, @floatFromInt(k)) + 0.5) / ticks;
-        speed.* = @sin(std.math.pi * f);
+        const share = (@as(f32, @floatFromInt(k)) + 0.5) / ticks;
+        speed.* = @sin(std.math.pi * share);
         sum += speed.*;
     }
     for (&out) |*speed| speed.* *= px / sum;
@@ -207,10 +207,10 @@ fn mist_of(status: Inflict) Spec {
 fn launched(comptime px: f32, comptime ticks: usize) [ticks + 1]f32 {
     var out: [ticks + 1]f32 = undefined;
     out[0] = 0;
-    const n: f32 = ticks;
+    const steps: f32 = ticks;
     for (out[1..], 0..) |*speed, k| {
-        const left = 1 - k / n;
-        const next = 1 - (k + 1) / n;
+        const left = 1 - k / steps;
+        const next = 1 - (k + 1) / steps;
         speed.* = px * (left * left * left - next * next * next);
     }
     return out;
@@ -252,39 +252,42 @@ struck: [max]Struck = undefined,
 /// a new shot from `at` (its middle in the air) going `dir` (a unit vector); the oldest makes
 /// room
 pub fn spawn(
-    s: *Shots,
+    self: *Shots,
     kind: Kind,
     side: Side,
     at: @Vector(2, f32),
     dir: @Vector(2, f32),
     damage: u16,
 ) void {
-    if (s.n == max) s.kill(0);
+    if (self.n == max) self.kill(0);
 
-    s.kind[s.n] = kind;
-    s.side[s.n] = side;
-    s.pos[s.n] = at;
-    s.dir[s.n] = dir;
-    s.age[s.n] = 0;
-    s.damage[s.n] = damage;
-    s.pierce[s.n] = specs.get(kind).pierce;
-    s.struck[s.n] = .empty;
-    s.n += 1;
+    self.kind[self.n] = kind;
+    self.side[self.n] = side;
+    self.pos[self.n] = at;
+    self.dir[self.n] = dir;
+    self.age[self.n] = 0;
+    self.damage[self.n] = damage;
+    self.pierce[self.n] = specs.get(kind).pierce;
+    self.struck[self.n] = .empty;
+    self.n += 1;
 }
 
 /// one tick of flight on each shot's curve; spent shots are gone, a returning one homes on
-pub fn fly(s: *Shots) void {
+pub fn fly(self: *Shots) void {
     var i: usize = 0;
-    while (i < s.n) {
-        const spec = specs.get(s.kind[i]);
-        s.age[i] +|= 1;
-        if (s.age[i] >= spec.speeds.len and spec.home.len == 0) {
-            s.kill(i);
+    while (i < self.n) {
+        const spec = specs.get(self.kind[i]);
+        self.age[i] +|= 1;
+        if (self.age[i] >= spec.speeds.len and spec.home.len == 0) {
+            self.kill(i);
             continue;
         }
 
-        const speed = speed_at(spec, s.age[i]);
-        s.pos[i] = .{ s.pos[i][0] + s.dir[i][0] * speed, s.pos[i][1] + s.dir[i][1] * speed };
+        const speed = speed_at(spec, self.age[i]);
+        self.pos[i] = .{
+            self.pos[i][0] + self.dir[i][0] * speed,
+            self.pos[i][1] + self.dir[i][1] * speed,
+        };
         i += 1;
     }
 }
@@ -298,57 +301,60 @@ pub fn speed_at(spec: Spec, age: u16) f32 {
 }
 
 /// a returning shot on its way to the hand
-pub fn homing(s: *const Shots, i: usize) bool {
-    const spec = specs.get(s.kind[i]);
-    return spec.home.len > 0 and s.age[i] >= spec.speeds.len + spec.hang;
+pub fn homing(self: *const Shots, i: usize) bool {
+    const spec = specs.get(self.kind[i]);
+    return spec.home.len > 0 and self.age[i] >= spec.speeds.len + spec.hang;
 }
 
 /// a returning shot stops where it is and rests, then homes
-pub fn rest(s: *Shots, i: usize) void {
-    s.age[i] = @intCast(specs.get(s.kind[i]).speeds.len);
+pub fn rest(self: *Shots, i: usize) void {
+    self.age[i] = @intCast(specs.get(self.kind[i]).speeds.len);
 }
 
 /// a returning shot turns home at once
-pub fn recall(s: *Shots, i: usize) void {
-    const spec = specs.get(s.kind[i]);
-    s.age[i] = @max(s.age[i], @as(u16, @intCast(spec.speeds.len + spec.hang)));
+pub fn recall(self: *Shots, i: usize) void {
+    const spec = specs.get(self.kind[i]);
+    self.age[i] = @max(self.age[i], @as(u16, @intCast(spec.speeds.len + spec.hang)));
 }
 
 /// removes the shot at `i`, keeping the order of the rest
-pub fn kill(s: *Shots, i: usize) void {
-    const columns = .{ &s.kind, &s.side, &s.pos, &s.dir, &s.age, &s.damage, &s.pierce, &s.struck };
+pub fn kill(self: *Shots, i: usize) void {
+    const columns = .{
+        &self.kind, &self.side,   &self.pos,    &self.dir,
+        &self.age,  &self.damage, &self.pierce, &self.struck,
+    };
     inline for (columns) |column| {
         const Cell = @TypeOf(column[0]);
-        std.mem.copyForwards(Cell, column[i .. s.n - 1], column[i + 1 .. s.n]);
+        std.mem.copyForwards(Cell, column[i .. self.n - 1], column[i + 1 .. self.n]);
     }
-    s.n -= 1;
+    self.n -= 1;
 }
 
 /// its box in the air: `along` on the axis it mostly flies
-pub fn box(s: *const Shots, i: usize) [4]f32 {
-    const spec = specs.get(s.kind[i]);
-    const level = @abs(s.dir[i][0]) >= @abs(s.dir[i][1]);
-    const w = if (level) spec.along else spec.across;
-    const h = if (level) spec.across else spec.along;
-    const middle = s.pos[i];
-    return .{ middle[0] - w / 2, middle[1] - h / 2, w, h };
+pub fn box(self: *const Shots, i: usize) [4]f32 {
+    const spec = specs.get(self.kind[i]);
+    const level = @abs(self.dir[i][0]) >= @abs(self.dir[i][1]);
+    const width = if (level) spec.along else spec.across;
+    const height = if (level) spec.across else spec.along;
+    const middle = self.pos[i];
+    return .{ middle[0] - width / 2, middle[1] - height / 2, width, height };
 }
 
 /// where a wall stops it, its reach passing wall edges: on the ground line a level flight runs
 /// along, at its drawn middle up or down the screen (it stops where it is seen to reach)
-fn core(s: *const Shots, i: usize) [4]f32 {
-    const spec = specs.get(s.kind[i]);
-    const level = @abs(s.dir[i][0]) >= @abs(s.dir[i][1]);
+fn core(self: *const Shots, i: usize) [4]f32 {
+    const spec = specs.get(self.kind[i]);
+    const level = @abs(self.dir[i][0]) >= @abs(self.dir[i][1]);
     const drop: f32 = if (level) spec.up else 0;
-    const x = s.pos[i][0] - spec.along / 2;
-    const y = s.pos[i][1] + drop - spec.along / 2;
+    const x = self.pos[i][0] - spec.along / 2;
+    const y = self.pos[i][1] + drop - spec.along / 2;
     return .{ x, y, spec.along, spec.along };
 }
 
 /// where the shot came from this tick: hits push away from it
-fn back(s: *const Shots, i: usize) @Vector(2, f32) {
-    const speed = @max(1, speed_at(specs.get(s.kind[i]), s.age[i]));
-    return .{ s.pos[i][0] - s.dir[i][0] * speed, s.pos[i][1] - s.dir[i][1] * speed };
+fn back(self: *const Shots, i: usize) @Vector(2, f32) {
+    const speed = @max(1, speed_at(specs.get(self.kind[i]), self.age[i]));
+    return .{ self.pos[i][0] - self.dir[i][0] * speed, self.pos[i][1] - self.dir[i][1] * speed };
 }
 
 /// a shot from the player or a mob, with its launch sound
@@ -370,80 +376,86 @@ pub fn shoot(
 
 /// one tick: shots fly, trail, hit; a stopped shot bursts where it ends
 pub fn step(game: *Game) void {
-    const s = &game.shots;
-    s.fly();
+    const shots = &game.shots;
+    shots.fly();
 
-    if (game.tick % 2 == 0) for (0..s.n) |i| {
-        const spec = specs.get(s.kind[i]);
+    if (game.tick % 2 == 0) for (0..shots.n) |i| {
+        const spec = specs.get(shots.kind[i]);
         if (spec.cloud) continue;
-        const p = &game.parts;
-        const v = [3]f32{ p.range(-0.2, 0.2), p.range(-0.1, 0.1), p.range(-0.1, 0.1) };
-        p.emit(spec.trail, .{ s.pos[i][0], s.pos[i][1] + spec.up }, spec.glow_z, v);
+        const parts = &game.parts;
+        const velocity = [3]f32{
+            parts.range(-0.2, 0.2),
+            parts.range(-0.1, 0.1),
+            parts.range(-0.1, 0.1),
+        };
+        const ground = [2]f32{ shots.pos[i][0], shots.pos[i][1] + spec.up };
+        parts.emit(spec.trail, ground, spec.glow_z, velocity);
     };
 
     var i: usize = 0;
-    while (i < s.n) {
+    while (i < shots.n) {
         if (!strike(game, i)) {
             i += 1;
             continue;
         }
-        const spec = specs.get(s.kind[i]);
-        const at = s.pos[i];
+        const spec = specs.get(shots.kind[i]);
+        const at = shots.pos[i];
         const ground = @Vector(2, f32){ at[0], at[1] + spec.up };
         if (spec.blast) {
-            const damage = s.damage[i];
-            s.kill(i);
+            const damage = shots.damage[i];
+            shots.kill(i);
             fire.blast(game, ground, damage);
             continue;
         }
         game.parts.burst(spec.trail, ground, spec.glow_z, 8, 1.2, 0);
         game.parts.burst(spec.shards, ground, spec.glow_z, 3, 1, 0.8);
         if (spec.hit) |sound| game_sound.play_at(game, sound, at[0]);
-        s.kill(i);
+        shots.kill(i);
     }
 }
 
 /// what a shot hits; true when it stops
 fn strike(game: *Game, i: usize) bool {
-    const s = &game.shots;
-    const spec = specs.get(s.kind[i]);
-    const b = s.box(i);
+    const shots = &game.shots;
+    const spec = specs.get(shots.kind[i]);
+    const bounds = shots.box(i);
     if (spec.cloud) {
         settle(game, i, spec);
         return false;
     }
     if (spec.blast) {
-        const last = s.age[i] + 1 >= spec.speeds.len;
-        return last or grid.Tiles.first_solid_in(&game.solid, s.core(i)) != null or
-            target(game, b, s.struck[i]) != null;
+        const last = shots.age[i] + 1 >= spec.speeds.len;
+        return last or grid.Tiles.first_solid_in(&game.solid, shots.core(i)) != null or
+            target(game, bounds, shots.struck[i]) != null;
     }
     if (spec.home.len > 0) {
         strike_returning(game, i, spec);
         return false;
     }
-    if (grid.Tiles.first_solid_in(&game.solid, s.core(i)) != null) return true;
-    if (s.side[i] == .mob) return strike_player(game, i, spec);
+    if (grid.Tiles.first_solid_in(&game.solid, shots.core(i)) != null) return true;
+    if (shots.side[i] == .mob) return strike_player(game, i, spec);
 
-    while (target(game, b, s.struck[i])) |body| {
+    while (target(game, bounds, shots.struck[i])) |body| {
         switch (body) {
-            .object => |o| {
-                if (!fight_hits.hit_object(game, o) or spec.pierce == 0) return true;
+            .object => |object| {
+                if (!fight_hits.hit_object(game, object) or spec.pierce == 0) return true;
                 continue;
             },
             .dummy => {
-                const side: i8 = if (s.dir[i][0] < 0) -1 else 1;
-                fight_hits.hit_dummy(game, side, s.damage[i], .light);
-                s.struck[i].set(dummy_bit);
+                const side: i8 = if (shots.dir[i][0] < 0) -1 else 1;
+                fight_hits.hit_dummy(game, side, shots.damage[i], .light);
+                shots.struck[i].set(dummy_bit);
             },
-            .mob => |r| {
-                const damage = s.damage[i];
-                _ = fight_hits.hit_mob(game, r, .light, damage, spec.poise, s.back(i), spec.hit.?);
-                _ = inflict(game, r, spec);
-                s.struck[i].set(r);
+            .mob => |mob| {
+                const damage = shots.damage[i];
+                const from = shots.back(i);
+                _ = fight_hits.hit_mob(game, mob, .light, damage, spec.poise, from, spec.hit.?);
+                _ = inflict(game, mob, spec);
+                shots.struck[i].set(mob);
             },
         }
-        if (s.pierce[i] == 0) return true;
-        s.pierce[i] -= 1;
+        if (shots.pierce[i] == 0) return true;
+        shots.pierce[i] -= 1;
     }
     return false;
 }
@@ -451,40 +463,40 @@ fn strike(game: *Game, i: usize) bool {
 // going out the first body or wall stops it (it rests there), a heavy blow; homing it passes
 // walls and objects and strikes each body once, a light blow at a share of the damage
 fn strike_returning(game: *Game, i: usize, spec: Spec) void {
-    const s = &game.shots;
-    const out = s.age[i] < spec.speeds.len;
-    if (out and grid.Tiles.first_solid_in(&game.solid, s.core(i)) != null) {
-        s.rest(i);
-        const ground = s.pos[i] + @Vector(2, f32){ 0, spec.up };
+    const shots = &game.shots;
+    const out = shots.age[i] < spec.speeds.len;
+    if (out and grid.Tiles.first_solid_in(&game.solid, shots.core(i)) != null) {
+        shots.rest(i);
+        const ground = shots.pos[i] + @Vector(2, f32){ 0, spec.up };
         game.parts.burst(spec.shards, ground, spec.glow_z, wall_sparks, 1, 0.8);
         game_sound.play_at(game, .glowy_wall, ground[0]);
         return;
     }
-    if (!out and !s.homing(i)) return;
+    if (!out and !shots.homing(i)) return;
 
     const weight: combat.Weight = if (out) spec.weight else .light;
-    const damage = if (out) s.damage[i] else s.damage[i] / home_share;
-    while (target(game, s.box(i), s.struck[i])) |body| {
+    const damage = if (out) shots.damage[i] else shots.damage[i] / home_share;
+    while (target(game, shots.box(i), shots.struck[i])) |body| {
         switch (body) {
-            .object => |o| {
+            .object => |object| {
                 if (!out) return;
-                _ = fight_hits.hit_object(game, o);
+                _ = fight_hits.hit_object(game, object);
             },
             .dummy => {
-                const side: i8 = if (s.dir[i][0] < 0) -1 else 1;
+                const side: i8 = if (shots.dir[i][0] < 0) -1 else 1;
                 fight_hits.hit_dummy(game, side, damage, weight);
-                s.struck[i].set(dummy_bit);
+                shots.struck[i].set(dummy_bit);
             },
-            .mob => |r| {
+            .mob => |mob| {
                 const bite: recipes.Id = if (out) .glowy_stick else spec.hit.?;
-                _ = fight_hits.hit_mob(game, r, weight, damage, spec.poise, s.back(i), bite);
-                s.struck[i].set(r);
+                _ = fight_hits.hit_mob(game, mob, weight, damage, spec.poise, shots.back(i), bite);
+                shots.struck[i].set(mob);
                 // Glowy's level 3: what the thrown blade strikes burns
-                if (game.skilltree.has_class_art(.glowy)) fire.ignite(game, r, art_burn);
+                if (game.skilltree.has_class_art(.glowy)) fire.ignite(game, mob, art_burn);
             },
         }
         if (out) {
-            s.rest(i);
+            shots.rest(i);
             return;
         }
     }
@@ -492,57 +504,55 @@ fn strike_returning(game: *Game, i: usize, spec: Spec) void {
 
 // a mob's shot hits the player's feet under it; a roll lets it pass
 fn strike_player(game: *Game, i: usize, spec: Spec) bool {
-    const s = &game.shots;
-    const b = s.box(i);
-    const ground = [4]f32{ b[0], b[1] + spec.up, b[2], b[3] };
+    const shots = &game.shots;
+    const bounds = shots.box(i);
+    const ground = [4]f32{ bounds[0], bounds[1] + spec.up, bounds[2], bounds[3] };
     if (!engine.vecmath.overlaps(ground, game.player.feet())) return false;
     if (!game.hurtable()) return false;
 
-    game.mob_hit(s.damage[i], s.back(i));
+    game.mob_hit(shots.damage[i], shots.back(i));
     if (spec.status) |status| game.statuses.add(.player, status.kind, status.ticks, status.max);
     return true;
 }
 
 /// whether the mob took the status (an immune one does not)
-fn inflict(game: *Game, r: usize, spec: Spec) bool {
+fn inflict(game: *Game, mob: usize, spec: Spec) bool {
     const status = spec.status orelse return false;
-    if (!game.mobs.alive(r)) return false;
-    const most = Status.max_of(game.mobs.kind[r], status.kind, status.max);
-    game.statuses.add(.mob(r), status.kind, status.ticks, most);
+    if (!game.mobs.alive(mob)) return false;
+    const most = Status.max_of(game.mobs.kind[mob], status.kind, status.max);
+    game.statuses.add(.mob(mob), status.kind, status.ticks, most);
     return most > 0;
 }
 
 // a cloud over mobs: each takes its status once, heard as it settles; the dummy and
 // objects are passed by
 fn settle(game: *Game, i: usize, spec: Spec) void {
-    const s = &game.shots;
-    const area = s.box(i);
-    for (0..game.mobs.n) |r| {
-        if (s.struck[i].isSet(r) or !game.mobs.alive(r)) continue;
-        if (!engine.vecmath.overlaps(area, game.mobs.body_of(r))) continue;
-        s.struck[i].set(r);
-        if (!inflict(game, r, spec)) continue;
-        if (spec.hit) |sound| game_sound.play_at(game, sound, game.mobs.middle(r)[0]);
+    const shots = &game.shots;
+    const area = shots.box(i);
+    for (0..game.mobs.n) |mob| {
+        if (shots.struck[i].isSet(mob) or !game.mobs.alive(mob)) continue;
+        if (!engine.vecmath.overlaps(area, game.mobs.body_of(mob))) continue;
+        shots.struck[i].set(mob);
+        if (!inflict(game, mob, spec)) continue;
+        if (spec.hit) |sound| game_sound.play_at(game, sound, game.mobs.middle(mob)[0]);
     }
 }
 
 /// the first body in `area` the shot has not hit yet: the dummy, a mob, a standing object
 pub fn target(game: *const Game, area: [4]f32, struck: Struck) ?fight_hits.Target {
-    if (!struck.isSet(dummy_bit) and engine.vecmath.overlaps(
-        area,
-        Dummy.body(overworld.baked.dummy),
-    )) {
-        return .dummy;
+    const on_dummy = !struck.isSet(dummy_bit) and
+        engine.vecmath.overlaps(area, Dummy.body(overworld.baked.dummy));
+    if (on_dummy) return .dummy;
+
+    for (0..game.mobs.n) |mob| {
+        if (struck.isSet(mob) or !game.mobs.alive(mob)) continue;
+        if (engine.vecmath.overlaps(area, game.mobs.body_of(mob))) return .{ .mob = @intCast(mob) };
     }
-    for (0..game.mobs.n) |r| {
-        if (struck.isSet(r) or !game.mobs.alive(r)) continue;
-        if (engine.vecmath.overlaps(area, game.mobs.body_of(r))) return .{ .mob = @intCast(r) };
-    }
-    for (overworld.baked.obj_pos, 0..) |p, o| {
-        if (game.progress.gone.isSet(o)) continue;
-        if (engine.vecmath.overlaps(area, fight_hits.object_box(p))) return .{
-            .object = @intCast(o),
-        };
+    for (overworld.baked.obj_pos, 0..) |spot, object| {
+        if (game.progress.gone.isSet(object)) continue;
+        if (engine.vecmath.overlaps(area, fight_hits.object_box(spot))) {
+            return .{ .object = @intCast(object) };
+        }
     }
     return null;
 }
@@ -550,34 +560,36 @@ pub fn target(game: *const Game, area: [4]f32, struck: Struck) ?fight_hits.Targe
 const t = std.testing;
 
 test "shots: a steady one flies straight and runs out, the oldest makes room" {
-    var s: Shots = .{};
-    s.spawn(.fire_ball, .player, .{ 10, 10 }, .{ 1, 0 }, 10);
-    s.fly();
+    var shots: Shots = .{};
+    shots.spawn(.fire_ball, .player, .{ 10, 10 }, .{ 1, 0 }, 10);
+    shots.fly();
     const speed = specs.get(.fire_ball).speeds[1];
-    try t.expectEqual(@Vector(2, f32){ 10 + speed, 10 }, s.pos[0]);
-    for (0..specs.get(.fire_ball).speeds.len) |_| s.fly();
-    try t.expectEqual(@as(usize, 0), s.n);
+    try t.expectEqual(@Vector(2, f32){ 10 + speed, 10 }, shots.pos[0]);
+    for (0..specs.get(.fire_ball).speeds.len) |_| shots.fly();
+    try t.expectEqual(@as(usize, 0), shots.n);
 
-    for (0..max + 1) |shot| s.spawn(.fire_ball, .player, .{ @floatFromInt(shot), 0 }, .{ 0, 1 }, 1);
-    try t.expectEqual(@as(usize, max), s.n);
-    try t.expectEqual(@as(f32, 1), s.pos[0][0]);
-    s.kill(2);
-    try t.expectEqual(@as(f32, 4), s.pos[2][0]);
+    for (0..max + 1) |shot| {
+        shots.spawn(.fire_ball, .player, .{ @floatFromInt(shot), 0 }, .{ 0, 1 }, 1);
+    }
+    try t.expectEqual(@as(usize, max), shots.n);
+    try t.expectEqual(@as(f32, 1), shots.pos[0][0]);
+    shots.kill(2);
+    try t.expectEqual(@as(f32, 4), shots.pos[2][0]);
 }
 
 test "shots: the moon slash slows down over its curve and lies across its flight" {
-    var s: Shots = .{};
-    s.spawn(.moon, .player, .{ 0, 0 }, .{ 0, 1 }, 1);
-    s.fly();
-    const early = s.pos[0][1];
-    for (0..10) |_| s.fly();
-    const before = s.pos[0][1];
-    s.fly();
-    try t.expect(s.pos[0][1] - before < early);
+    var shots: Shots = .{};
+    shots.spawn(.moon, .player, .{ 0, 0 }, .{ 0, 1 }, 1);
+    shots.fly();
+    const early = shots.pos[0][1];
+    for (0..10) |_| shots.fly();
+    const before = shots.pos[0][1];
+    shots.fly();
+    try t.expect(shots.pos[0][1] - before < early);
 
-    const b = s.box(0);
-    try t.expectEqual(specs.get(.moon).across, b[2]);
-    try t.expectEqual(specs.get(.moon).along, b[3]);
+    const bounds = shots.box(0);
+    try t.expectEqual(specs.get(.moon).across, bounds[2]);
+    try t.expectEqual(specs.get(.moon).along, bounds[3]);
 }
 
 test "shots: no kind moves further than its own box in a tick: none skips a thin wall" {
@@ -599,84 +611,84 @@ const particle_kinds = @import("../../fx/particles/kinds.zig");
 const game_sound = @import("../audio/sound.zig");
 const combat = @import("../../fight/combat.zig");
 
-fn two_grazers(g: *Game) @Vector(2, f32) {
-    const m = test_util.mob_target(g, 70);
-    g.mobs.n = 2;
-    g.mobs.kind[1] = g.mobs.kind[0];
-    g.mobs.hp[1] = g.mobs.hp[0];
-    test_util.still(g, 1);
-    g.mobs.pos[1] = .{ g.mobs.pos[0][0] + 24, g.mobs.pos[0][1] };
-    return m;
+fn two_grazers(game: *Game) @Vector(2, f32) {
+    const mob_at = test_util.mob_target(game, 70);
+    game.mobs.n = 2;
+    game.mobs.kind[1] = game.mobs.kind[0];
+    game.mobs.hp[1] = game.mobs.hp[0];
+    test_util.still(game, 1);
+    game.mobs.pos[1] = .{ game.mobs.pos[0][0] + 24, game.mobs.pos[0][1] };
+    return mob_at;
 }
 
 test "shots: the moon slash passes two mobs, hits each once and slows them" {
-    var g = Game.init_plain();
-    const m = two_grazers(&g);
-    const hp = g.mobs.hp[0];
-    g.shots.spawn(.moon, .player, .{ m[0] - 40, m[1] }, .{ 1, 0 }, 10);
-    for (0..specs.get(.moon).speeds.len) |_| step(&g);
-    for (0..2) |r| {
-        try t.expectEqual(hp - 10, g.mobs.hp[r]);
-        const most = Status.max_for(g.mobs.kind[r], .slow);
-        try t.expectEqual(@min(most, 1), g.statuses.stacks(.mob(r), .slow));
+    var game = Game.init_plain();
+    const mob_at = two_grazers(&game);
+    const hp = game.mobs.hp[0];
+    game.shots.spawn(.moon, .player, .{ mob_at[0] - 40, mob_at[1] }, .{ 1, 0 }, 10);
+    for (0..specs.get(.moon).speeds.len) |_| step(&game);
+    for (0..2) |mob| {
+        try t.expectEqual(hp - 10, game.mobs.hp[mob]);
+        const most = Status.max_for(game.mobs.kind[mob], .slow);
+        try t.expectEqual(@min(most, 1), game.statuses.stacks(.mob(mob), .slow));
     }
 }
 
 test "shots: the mist hisses as it slows a mob, never over one immune to it" {
-    var g = Game.init_plain();
-    const m = two_grazers(&g);
-    g.mobs.kind[1] = .kite;
+    var game = Game.init_plain();
+    const mob_at = two_grazers(&game);
+    game.mobs.kind[1] = .kite;
     try t.expectEqual(0, Status.max_for(.kite, .slow));
-    g.shots.spawn(.mist, .player, g.mobs.middle(1), .{ 1, 0 }, 0);
-    step(&g);
-    try t.expect(!g.sounds.contains(.mist_hiss));
+    game.shots.spawn(.mist, .player, game.mobs.middle(1), .{ 1, 0 }, 0);
+    step(&game);
+    try t.expect(!game.sounds.contains(.mist_hiss));
 
-    g.shots.spawn(.mist, .player, m, .{ 1, 0 }, 0);
-    step(&g);
-    try t.expect(g.sounds.contains(.mist_hiss));
-    try t.expectEqual(1, g.statuses.stacks(.mob(0), .slow));
+    game.shots.spawn(.mist, .player, mob_at, .{ 1, 0 }, 0);
+    step(&game);
+    try t.expect(game.sounds.contains(.mist_hiss));
+    try t.expectEqual(1, game.statuses.stacks(.mob(0), .slow));
 }
 
 test "shots: a fireball stops at the first mob" {
-    var g = Game.init_plain();
-    const m = two_grazers(&g);
-    const hp = g.mobs.hp[0];
-    g.shots.spawn(.fire_ball, .player, .{ m[0] - 40, m[1] }, .{ 1, 0 }, 10);
-    for (0..specs.get(.fire_ball).speeds.len) |_| step(&g);
-    try t.expectEqual(hp - 10, g.mobs.hp[0]);
-    try t.expectEqual(hp, g.mobs.hp[1]);
-    try t.expectEqual(@as(usize, 0), g.shots.n);
+    var game = Game.init_plain();
+    const mob_at = two_grazers(&game);
+    const hp = game.mobs.hp[0];
+    game.shots.spawn(.fire_ball, .player, .{ mob_at[0] - 40, mob_at[1] }, .{ 1, 0 }, 10);
+    for (0..specs.get(.fire_ball).speeds.len) |_| step(&game);
+    try t.expectEqual(hp - 10, game.mobs.hp[0]);
+    try t.expectEqual(hp, game.mobs.hp[1]);
+    try t.expectEqual(@as(usize, 0), game.shots.n);
 }
 
 test "shots: a mob's shot hurts the player, not while the player is spared" {
-    var g = Game.init_plain();
-    const feet = g.player.feet_middle();
+    var game = Game.init_plain();
+    const feet = game.player.feet_middle();
     const up = specs.get(.fire_ball).up;
-    const health = g.vitals.health;
-    g.vitals.hurt_cool = 60_000;
-    g.shots.spawn(.fire_ball, .mob, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 20);
-    for (0..12) |_| step(&g);
-    try t.expectEqual(health, g.vitals.health);
-    try t.expectEqual(@as(usize, 1), g.shots.n);
+    const health = game.vitals.health;
+    game.vitals.hurt_cool = 60_000;
+    game.shots.spawn(.fire_ball, .mob, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 20);
+    for (0..12) |_| step(&game);
+    try t.expectEqual(health, game.vitals.health);
+    try t.expectEqual(@as(usize, 1), game.shots.n);
 
-    g.vitals.hurt_cool = 0;
-    g.shots.n = 0;
-    g.shots.spawn(.fire_ball, .mob, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 20);
-    for (0..12) |_| step(&g);
-    try t.expectEqual(health - 20, g.vitals.health);
-    try t.expectEqual(@as(usize, 0), g.shots.n);
+    game.vitals.hurt_cool = 0;
+    game.shots.n = 0;
+    game.shots.spawn(.fire_ball, .mob, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 20);
+    for (0..12) |_| step(&game);
+    try t.expectEqual(health - 20, game.vitals.health);
+    try t.expectEqual(@as(usize, 0), game.shots.n);
 }
 
 test "shots: fuzz, a live shot's bodies hit and its pierce left always sum to its kind's pierce" {
-    var g = Game.init_plain();
+    var game = Game.init_plain();
     var prng = std.Random.DefaultPrng.init(0x5407);
     const random = prng.random();
-    const around = g.player.feet_middle();
-    for (0..g.mobs.n) |r| {
-        test_util.still(&g, r);
+    const around = game.player.feet_middle();
+    for (0..game.mobs.n) |mob| {
+        test_util.still(&game, mob);
         const dx = random.float(f32) * 120 - 60;
         const dy = random.float(f32) * 80 - 40;
-        g.mobs.pos[r] = .{ around[0] + dx, around[1] + dy };
+        game.mobs.pos[mob] = .{ around[0] + dx, around[1] + dy };
     }
 
     const kinds = std.enums.values(Kind);
@@ -685,36 +697,36 @@ test "shots: fuzz, a live shot's bodies hit and its pierce left always sum to it
             const angle = random.float(f32) * std.math.tau;
             const at = @Vector(2, f32){ around[0] + random.float(f32) * 40 - 20, around[1] - 10 };
             const kind = kinds[random.uintLessThan(usize, kinds.len)];
-            g.shots.spawn(kind, .player, at, .{ @cos(angle), @sin(angle) }, 10);
+            game.shots.spawn(kind, .player, at, .{ @cos(angle), @sin(angle) }, 10);
         }
-        step(&g);
-        for (0..g.shots.n) |i| {
-            const spec = specs.get(g.shots.kind[i]);
+        step(&game);
+        for (0..game.shots.n) |i| {
+            const spec = specs.get(game.shots.kind[i]);
             if (spec.cloud or spec.home.len > 0) continue;
-            const bodies = g.shots.struck[i].count();
-            try t.expectEqual(spec.pierce, bodies + g.shots.pierce[i]);
+            const bodies = game.shots.struck[i].count();
+            try t.expectEqual(spec.pierce, bodies + game.shots.pierce[i]);
         }
     }
 }
 
 test "shots: a wall beside the crescent's line lets it pass, a wall on the line stops it" {
-    var g = Game.init_plain();
-    g.solid = @splat(false);
-    g.progress.gone = .full;
-    g.mobs.n = 0;
+    var game = Game.init_plain();
+    game.solid = @splat(false);
+    game.progress.gone = .full;
+    game.mobs.n = 0;
     const tile = engine.layout.tile_px;
     const row = 20;
     const ground_y = row * tile + tile / 2;
     const up = specs.get(.moon).up;
     const above = overworld.tile_index(.{ 10 * tile, (row - 1) * tile });
-    g.solid[above] = true;
-    g.shots.spawn(.moon, .player, .{ 7 * tile, ground_y - up }, .{ 1, 0 }, 10);
-    for (0..40) |_| step(&g);
-    try t.expectEqual(@as(usize, 1), g.shots.n);
+    game.solid[above] = true;
+    game.shots.spawn(.moon, .player, .{ 7 * tile, ground_y - up }, .{ 1, 0 }, 10);
+    for (0..40) |_| step(&game);
+    try t.expectEqual(@as(usize, 1), game.shots.n);
 
-    g.solid[overworld.tile_index(.{ 10 * tile, row * tile })] = true;
-    g.shots.n = 0;
-    g.shots.spawn(.moon, .player, .{ 7 * tile, ground_y - up }, .{ 1, 0 }, 10);
-    for (0..40) |_| step(&g);
-    try t.expectEqual(@as(usize, 0), g.shots.n);
+    game.solid[overworld.tile_index(.{ 10 * tile, row * tile })] = true;
+    game.shots.n = 0;
+    game.shots.spawn(.moon, .player, .{ 7 * tile, ground_y - up }, .{ 1, 0 }, 10);
+    for (0..40) |_| step(&game);
+    try t.expectEqual(@as(usize, 0), game.shots.n);
 }

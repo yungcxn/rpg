@@ -56,15 +56,16 @@ fn shoots_crescent(game: *const Game) bool {
 // a crescent drops a wake cloud on its own path every few ticks, wholly behind its middle; the
 // bodies it struck are struck for its wake too, so the wake slows only what the crescent missed
 fn shed_wakes(game: *Game) void {
-    const s = &game.shots;
-    const n = s.n;
-    for (0..n) |i| {
-        if (s.kind[i] != .moon or s.age[i] % wake_every != 0) continue;
-        const dir = s.dir[i];
-        const at = s.pos[i] - dir * @as(@Vector(2, f32), @splat(Shots.specs.get(.wake).along / 2));
-        const struck = s.struck[i];
-        s.spawn(.wake, .player, at, dir, 0);
-        s.struck[s.n - 1] = struck;
+    const shots = &game.shots;
+    const before = shots.n;
+    for (0..before) |i| {
+        if (shots.kind[i] != .moon or shots.age[i] % wake_every != 0) continue;
+        const dir = shots.dir[i];
+        const half_wake: @Vector(2, f32) = @splat(Shots.specs.get(.wake).along / 2);
+        const at = shots.pos[i] - dir * half_wake;
+        const struck = shots.struck[i];
+        shots.spawn(.wake, .player, at, dir, 0);
+        shots.struck[shots.n - 1] = struck;
     }
 }
 
@@ -90,146 +91,146 @@ const test_util = @import("../test_util.zig");
 const engine = @import("engine");
 const game_sound = @import("../audio/sound.zig");
 
-fn swing(g: *Game) void {
-    g.step(test_util.press(.attack));
-    for (0..90) |_| g.step(.empty);
+fn swing(game: *Game) void {
+    game.step(test_util.press(.attack));
+    for (0..90) |_| game.step(.empty);
 }
 
-fn slowed(g: *const Game) u3 {
-    return g.statuses.stacks(Status.Carrier.mob(0), .slow);
+fn slowed(game: *const Game) u3 {
+    return game.statuses.stacks(Status.Carrier.mob(0), .slow);
 }
 
 test "moon: a level 1 swing leaves thin mist: one stack, once a swing, however long it hangs" {
-    var g = Game.init_plain();
-    _ = test_util.mob_target(&g, 22);
-    g.player.weapon = .moon;
-    g.step(test_util.press(.attack));
+    var game = Game.init_plain();
+    _ = test_util.mob_target(&game, 22);
+    game.player.weapon = .moon;
+    game.step(test_util.press(.attack));
     var most: u3 = 0;
     var clouds: usize = 0;
     for (0..60) |_| {
-        g.step(.empty);
-        most = @max(most, slowed(&g));
-        for (g.shots.kind[0..g.shots.n]) |k| clouds += @intFromBool(k == .mist_thin);
+        game.step(.empty);
+        most = @max(most, slowed(&game));
+        clouds += count(&game, .mist_thin);
     }
     try t.expect(clouds > 0);
     try t.expectEqual(@as(u3, 1), most);
 }
 
 test "moon: from level 2 the mist stacks twice, a swing each" {
-    var g = Game.init_plain();
-    _ = test_util.mob_target(&g, 22);
-    g.player.weapon = .moon;
-    g.skilltree.set_blade_level(.moon, 2);
-    g.mobs.hp[0] = 1000;
-    swing(&g);
-    try t.expectEqual(@as(u3, 1), slowed(&g));
-    swing(&g);
-    try t.expectEqual(@as(u3, 2), slowed(&g));
+    var game = Game.init_plain();
+    _ = test_util.mob_target(&game, 22);
+    game.player.weapon = .moon;
+    game.skilltree.set_blade_level(.moon, 2);
+    game.mobs.hp[0] = 1000;
+    swing(&game);
+    try t.expectEqual(@as(u3, 1), slowed(&game));
+    swing(&game);
+    try t.expectEqual(@as(u3, 2), slowed(&game));
 }
 
 test "moon: at level 3 the heavy shoots the crescent, a light does not" {
-    var g = Game.init_plain();
-    _ = test_util.mob_target(&g, 60);
-    g.player.weapon = .moon;
-    g.skilltree.set_blade_level(.moon, 3);
+    var game = Game.init_plain();
+    _ = test_util.mob_target(&game, 60);
+    game.player.weapon = .moon;
+    game.skilltree.set_blade_level(.moon, 3);
     var crescents: usize = 0;
-    g.step(test_util.press(.attack));
+    game.step(test_util.press(.attack));
     for (0..90) |_| {
-        g.step(.empty);
-        for (g.shots.kind[0..g.shots.n]) |k| crescents += @intFromBool(k == .moon);
+        game.step(.empty);
+        crescents += count(&game, .moon);
     }
     try t.expectEqual(@as(usize, 0), crescents);
-    const hp = g.mobs.hp[0];
-    g.step(test_util.press(.heavy));
+    const hp = game.mobs.hp[0];
+    game.step(test_util.press(.heavy));
     for (0..90) |_| {
-        g.step(.empty);
-        for (g.shots.kind[0..g.shots.n]) |k| crescents += @intFromBool(k == .moon);
+        game.step(.empty);
+        crescents += count(&game, .moon);
     }
     try t.expect(crescents > 0);
-    try t.expect(g.mobs.hp[0] < hp);
-    try t.expect(slowed(&g) > 0);
+    try t.expect(game.mobs.hp[0] < hp);
+    try t.expect(slowed(&game) > 0);
 }
 
 test "moon: the mist harms nothing, drifts forward slowing down and fades out" {
-    var g = Game.init_plain();
-    const m = test_util.mob_target(&g, 22);
-    const hp = g.mobs.hp[0];
-    g.shots.spawn(.mist, .player, .{ m[0] - 20, m[1] }, .{ 1, 0 }, 9);
+    var game = Game.init_plain();
+    const mob_at = test_util.mob_target(&game, 22);
+    const hp = game.mobs.hp[0];
+    game.shots.spawn(.mist, .player, .{ mob_at[0] - 20, mob_at[1] }, .{ 1, 0 }, 9);
     const life = Shots.specs.get(.mist).speeds.len;
-    var x = g.shots.pos[0][0];
+    var x = game.shots.pos[0][0];
     var step_before: f32 = std.math.inf(f32);
     for (0..life / 2) |_| {
-        Shots.step(&g);
-        const moved = g.shots.pos[0][0] - x;
+        Shots.step(&game);
+        const moved = game.shots.pos[0][0] - x;
         try t.expect(moved > 0 and moved <= step_before);
         step_before = moved;
-        x = g.shots.pos[0][0];
+        x = game.shots.pos[0][0];
     }
-    for (0..life) |_| Shots.step(&g);
-    try t.expectEqual(hp, g.mobs.hp[0]);
-    try t.expectEqual(@as(u3, 2), Status.max_of(g.mobs.kind[0], .slow, 2));
-    try t.expectEqual(@as(u3, 1), slowed(&g));
-    try t.expectEqual(@as(usize, 0), g.shots.n);
+    for (0..life) |_| Shots.step(&game);
+    try t.expectEqual(hp, game.mobs.hp[0]);
+    try t.expectEqual(@as(u3, 2), Status.max_of(game.mobs.kind[0], .slow, 2));
+    try t.expectEqual(@as(u3, 1), slowed(&game));
+    try t.expectEqual(@as(usize, 0), game.shots.n);
 }
 
-fn count(g: *const Game, kind: Shots.Kind) usize {
-    var n: usize = 0;
-    for (g.shots.kind[0..g.shots.n]) |k| n += @intFromBool(k == kind);
-    return n;
+fn count(game: *const Game, kind: Shots.Kind) usize {
+    var total: usize = 0;
+    for (game.shots.kind[0..game.shots.n]) |shot_kind| total += @intFromBool(shot_kind == kind);
+    return total;
 }
 
 test "moon: the crescent heavy leaves no swing mist; its wake slows only what it missed" {
-    var g = Game.init_plain();
-    _ = test_util.mob_target(&g, 100);
-    g.solid = @splat(false);
-    g.progress.gone = .full;
-    g.mobs.hp[0] = 1000;
-    g.player.weapon = .moon;
-    g.skilltree.set_blade_level(.moon, 3);
-    g.step(test_util.press(.heavy));
+    var game = Game.init_plain();
+    _ = test_util.mob_target(&game, 100);
+    game.solid = @splat(false);
+    game.progress.gone = .full;
+    game.mobs.hp[0] = 1000;
+    game.player.weapon = .moon;
+    game.skilltree.set_blade_level(.moon, 3);
+    game.step(test_util.press(.heavy));
     var wakes: usize = 0;
     var most: u3 = 0;
     for (0..150) |_| {
-        g.step(.empty);
-        try t.expectEqual(@as(usize, 0), count(&g, .mist) + count(&g, .mist_thin));
-        wakes = @max(wakes, count(&g, .wake));
-        most = @max(most, slowed(&g));
+        game.step(.empty);
+        try t.expectEqual(@as(usize, 0), count(&game, .mist) + count(&game, .mist_thin));
+        wakes = @max(wakes, count(&game, .wake));
+        most = @max(most, slowed(&game));
     }
     try t.expect(wakes >= 4);
     try t.expectEqual(@as(u3, 1), most);
 }
 
 test "moon: a mob stepping into a crescent's wake is slowed" {
-    var g = Game.init_plain();
-    _ = test_util.mob_target(&g, 60);
-    const home = g.mobs.pos[0];
-    g.mobs.pos[0] = .{ home[0], home[1] + 200 };
-    g.player.weapon = .moon;
-    g.skilltree.set_blade_level(.moon, 3);
-    g.step(test_util.press(.heavy));
-    for (0..90) |_| g.step(.empty);
-    try t.expect(count(&g, .wake) > 0);
-    try t.expectEqual(@as(u3, 0), slowed(&g));
+    var game = Game.init_plain();
+    _ = test_util.mob_target(&game, 60);
+    const home = game.mobs.pos[0];
+    game.mobs.pos[0] = .{ home[0], home[1] + 200 };
+    game.player.weapon = .moon;
+    game.skilltree.set_blade_level(.moon, 3);
+    game.step(test_util.press(.heavy));
+    for (0..90) |_| game.step(.empty);
+    try t.expect(count(&game, .wake) > 0);
+    try t.expectEqual(@as(u3, 0), slowed(&game));
 
-    g.mobs.pos[0] = home;
-    g.step(.empty);
-    try t.expectEqual(@as(u3, 1), slowed(&g));
+    game.mobs.pos[0] = home;
+    game.step(.empty);
+    try t.expectEqual(@as(u3, 1), slowed(&game));
 }
 
 test "moon: the crescent leaves from the middle of the swing, past the body, every facing" {
     for ([_]engine.Strip.Dir{ .right, .left, .down, .up }) |facing| {
-        var g = Game.init_plain();
-        g.solid = @splat(false);
-        g.progress.gone = .full;
-        g.mobs.n = 0;
-        g.player.weapon = .moon;
-        g.skilltree.set_blade_level(.moon, 3);
-        g.player.dir = facing;
-        g.step(test_util.press(.heavy));
-        while (count(&g, .moon) == 0) g.step(.empty);
+        var game = Game.init_plain();
+        game.solid = @splat(false);
+        game.progress.gone = .full;
+        game.mobs.n = 0;
+        game.player.weapon = .moon;
+        game.skilltree.set_blade_level(.moon, 3);
+        game.player.dir = facing;
+        game.step(test_util.press(.heavy));
+        while (count(&game, .moon) == 0) game.step(.empty);
         // the body stands 16 px wide and 32 tall over the feet; the crescent's middle leaves it
         // (going up it leaves from behind the head), and stays within the swing's reach
-        const out = g.shots.pos[0] - g.player.feet_middle();
+        const out = game.shots.pos[0] - game.player.feet_middle();
         const past: f32 = switch (facing) {
             .right => out[0] - 8,
             .left => -out[0] - 8,

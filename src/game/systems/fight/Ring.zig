@@ -11,10 +11,10 @@ at: @Vector(2, f32) = .{ 0, 0 },
 age: u8 = ticks,
 kind: Kind = .nova,
 
-pub fn step(r: *Ring) void {
-    r.age +|= 1;
+pub fn step(self: *Ring) void {
+    self.age +|= 1;
 }
 
-pub fn start(r: *Ring, at: @Vector(2, f32), kind: Kind) void {
-    r.* = .{ .at = at, .age = 0, .kind = kind };
+pub fn start(self: *Ring, at: @Vector(2, f32), kind: Kind) void {
+    self.* = .{ .at = at, .age = 0, .kind = kind };
 }

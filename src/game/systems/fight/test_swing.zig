@@ -15,199 +15,204 @@ const controls = @import("../../input/controls.zig");
 
 test "a sword swing: wind up, the blade out for its middle ticks, then back to idle" {
     const t = std.testing;
-    var g = Game.init_plain();
-    g.step(test_util.press(.attack));
-    try t.expectEqual(Player.Mode.attack, g.player.mode);
-    try t.expect(g.sounds.contains(.swing));
+    var game = Game.init_plain();
+    game.step(test_util.press(.attack));
+    try t.expectEqual(Player.Mode.attack, game.player.mode);
+    try t.expect(game.sounds.contains(.swing));
     var out: u32 = 0;
     for (0..test_util.light1.total()) |_| {
-        if (g.player.sword_box() != null) out += 1;
-        g.step(.empty);
+        if (game.player.sword_box() != null) out += 1;
+        game.step(.empty);
     }
     try t.expectEqual(@as(u32, test_util.light1.active), out);
-    try t.expectEqual(Player.Mode.idle, g.player.mode);
-    g.player.dir = .right;
-    g.step(.empty);
-    g.step(test_util.press(.attack));
-    for (0..test_util.light1.windup) |_| g.step(.empty);
-    const box = g.player.sword_box().?;
-    const f = g.player.feet();
-    try t.expect(box[0] >= f[0] + f[2] - 0.01);
+    try t.expectEqual(Player.Mode.idle, game.player.mode);
+    game.player.dir = .right;
+    game.step(.empty);
+    game.step(test_util.press(.attack));
+    for (0..test_util.light1.windup) |_| game.step(.empty);
+    const box = game.player.sword_box().?;
+    const feet = game.player.feet();
+    try t.expect(box[0] >= feet[0] + feet[2] - 0.01);
 }
 
 test "stamina: swings and rolls spend it, an empty bar starts nothing, rest refills it" {
     const t = std.testing;
-    var g = Game.init_plain();
-    g.step(test_util.press(.attack));
-    try t.expectEqual(@as(f32, start_vessel - test_util.light1.stamina), g.vitals.stamina);
-    for (0..test_util.light1.total()) |_| g.step(.empty);
-    g.vitals.stamina = test_util.light1.stamina - 1;
-    g.step(test_util.press(.attack));
-    try t.expectEqual(@as(f32, 0), g.vitals.stamina);
-    for (0..test_util.light1.total()) |_| g.step(.empty);
-    g.step(test_util.press(.attack));
-    try t.expect(g.player.mode != .attack);
-    try t.expect(g.sounds.contains(.tired));
-    g.step(.empty);
-    g.step(test_util.press(.roll));
-    try t.expect(g.player.mode != .roll);
-    for (0..Game.stamina_rest_ticks + 100) |_| g.step(.empty);
-    try t.expectEqual(@as(f32, start_vessel), g.vitals.stamina);
-    g.step(test_util.press(.roll));
-    try t.expectEqual(@as(f32, start_vessel - Form.forms.get(.human).dash_cost), g.vitals.stamina);
+    var game = Game.init_plain();
+    game.step(test_util.press(.attack));
+    try t.expectEqual(@as(f32, start_vessel - test_util.light1.stamina), game.vitals.stamina);
+    for (0..test_util.light1.total()) |_| game.step(.empty);
+    game.vitals.stamina = test_util.light1.stamina - 1;
+    game.step(test_util.press(.attack));
+    try t.expectEqual(@as(f32, 0), game.vitals.stamina);
+    for (0..test_util.light1.total()) |_| game.step(.empty);
+    game.step(test_util.press(.attack));
+    try t.expect(game.player.mode != .attack);
+    try t.expect(game.sounds.contains(.tired));
+    game.step(.empty);
+    game.step(test_util.press(.roll));
+    try t.expect(game.player.mode != .roll);
+    for (0..Game.stamina_rest_ticks + 100) |_| game.step(.empty);
+    try t.expectEqual(@as(f32, start_vessel), game.vitals.stamina);
+    game.step(test_util.press(.roll));
+    const dash_cost = Form.forms.get(.human).dash_cost;
+    try t.expectEqual(@as(f32, start_vessel - dash_cost), game.vitals.stamina);
 
-    for (0..Game.stamina_rest_ticks + 100) |_| g.step(.empty);
-    g.player.weapon = .boulderhead;
-    g.step(test_util.press(.roll));
-    try t.expectEqual(@as(f32, start_vessel - combat.heavy_roll.stamina), g.vitals.stamina);
+    for (0..Game.stamina_rest_ticks + 100) |_| game.step(.empty);
+    game.player.weapon = .boulderhead;
+    game.step(test_util.press(.roll));
+    try t.expectEqual(@as(f32, start_vessel - combat.heavy_roll.stamina), game.vitals.stamina);
 }
 
 test "the light chain spends stamina per hit; the heavy key swings heavy" {
     const t = std.testing;
-    var g = Game.init_plain();
-    g.step(test_util.press(.attack));
-    for (0..test_util.light1.chain_from - 1) |_| g.step(.empty);
-    g.step(test_util.press(.attack));
-    g.step(.empty);
-    try t.expectEqual(combat.Move.light2, g.player.move);
-    try t.expect(g.sounds.contains(.swing));
-    const l2 = combat.spec(.hedgecutter, .light2).stamina;
-    try t.expectEqual(@as(f32, start_vessel - test_util.light1.stamina - l2), g.vitals.stamina);
-    var h = Game.init_plain();
-    h.step(test_util.press(.heavy));
-    try t.expectEqual(combat.Move.heavy, h.player.move);
+    var game = Game.init_plain();
+    game.step(test_util.press(.attack));
+    for (0..test_util.light1.chain_from - 1) |_| game.step(.empty);
+    game.step(test_util.press(.attack));
+    game.step(.empty);
+    try t.expectEqual(combat.Move.light2, game.player.move);
+    try t.expect(game.sounds.contains(.swing));
+    const light2_cost = combat.spec(.hedgecutter, .light2).stamina;
+    const left: f32 = start_vessel - test_util.light1.stamina - light2_cost;
+    try t.expectEqual(left, game.vitals.stamina);
+    var heavy_game = Game.init_plain();
+    heavy_game.step(test_util.press(.heavy));
+    try t.expectEqual(combat.Move.heavy, heavy_game.player.move);
     const heavy = combat.spec(.hedgecutter, .heavy).stamina;
-    try t.expectEqual(@as(f32, start_vessel - heavy), h.vitals.stamina);
+    try t.expectEqual(@as(f32, start_vessel - heavy), heavy_game.vitals.stamina);
 }
 
 test "a cast pays its mana as it goes off, not at the press" {
     const t = std.testing;
-    var g = Game.init_plain();
-    g.player.weapon = .thunder;
-    g.step(test_util.press(.attack));
-    try t.expectEqual(combat.Cast.fork, g.player.spec().cast);
-    while (g.player.cast_now() == .none) {
-        try t.expectEqual(start_vessel, g.vitals.mana);
-        g.step(.empty);
+    var game = Game.init_plain();
+    game.player.weapon = .thunder;
+    game.step(test_util.press(.attack));
+    try t.expectEqual(combat.Cast.fork, game.player.spec().cast);
+    while (game.player.cast_now() == .none) {
+        try t.expectEqual(start_vessel, game.vitals.mana);
+        game.step(.empty);
     }
-    try t.expect(g.vitals.mana < start_vessel - combat.spec(.thunder, .light1).mana + 1);
+    try t.expect(game.vitals.mana < start_vessel - combat.spec(.thunder, .light1).mana + 1);
 }
 
 test "a refused cast flashes the mana bar, never the stamina bar or the tired sound" {
     const t = std.testing;
-    var g = Game.init_plain();
-    g.player.weapon = .fire;
-    g.vitals.mana = 2;
-    g.step(test_util.press(.attack));
-    try t.expect(g.ui.hud.mana_red > 0 and g.ui.hud.red == 0 and !g.sounds.contains(.tired));
+    var game = Game.init_plain();
+    game.player.weapon = .fire;
+    game.vitals.mana = 2;
+    game.step(test_util.press(.attack));
+    try t.expect(game.ui.hud.mana_red > 0);
+    try t.expect(game.ui.hud.red == 0);
+    try t.expect(!game.sounds.contains(.tired));
 }
 
 test "the lit fire circle goes out for free, even with an empty bar" {
     const t = std.testing;
-    var g = Game.init_plain();
-    g.player.weapon = .fire;
-    g.step(test_util.press(.heavy));
-    for (0..30) |_| g.step(.empty);
-    try t.expect(g.fire_circle.on);
-    g.vitals.mana = 0;
-    g.step(test_util.press(.heavy));
-    for (0..30) |_| g.step(.empty);
-    try t.expect(!g.fire_circle.on);
+    var game = Game.init_plain();
+    game.player.weapon = .fire;
+    game.step(test_util.press(.heavy));
+    for (0..30) |_| game.step(.empty);
+    try t.expect(game.fire_circle.on);
+    game.vitals.mana = 0;
+    game.step(test_util.press(.heavy));
+    for (0..30) |_| game.step(.empty);
+    try t.expect(!game.fire_circle.on);
 }
 
 test "a blade hit gives no mana, hit stop holds the refill" {
     const t = std.testing;
-    var g = Game.init_plain();
+    var game = Game.init_plain();
     var idle = Game.init_plain();
-    _ = test_util.mob_target(&g, 26);
-    g.vitals.mana = 0;
+    _ = test_util.mob_target(&game, 26);
+    game.vitals.mana = 0;
     idle.vitals.mana = 0;
-    g.player.weapon = .glowy;
-    g.step(test_util.press(.attack));
+    game.player.weapon = .glowy;
+    game.step(test_util.press(.attack));
     idle.step(.empty);
     for (0..30) |_| {
-        g.step(.empty);
+        game.step(.empty);
         idle.step(.empty);
     }
-    try t.expectEqual(test_util.grazer.hp - combat.spec(.glowy, .light1).damage, g.mobs.hp[0]);
-    try t.expect(g.vitals.mana > 0 and g.vitals.mana < idle.vitals.mana);
+    try t.expectEqual(test_util.grazer.hp - combat.spec(.glowy, .light1).damage, game.mobs.hp[0]);
+    try t.expect(game.vitals.mana > 0 and game.vitals.mana < idle.vitals.mana);
 }
 
 test "mana refills by itself, empty to full in mana_refill_s seconds" {
     const t = std.testing;
-    var g = Game.init_plain();
-    g.vitals.mana = 0;
+    var game = Game.init_plain();
+    game.vitals.mana = 0;
     const ticks = combat.mana_refill_s * engine.layout.ticks_per_second;
-    for (0..ticks - 1) |_| g.step(.empty);
-    try t.expect(g.vitals.mana < start_vessel);
-    g.step(.empty);
-    g.step(.empty);
-    try t.expectEqual(start_vessel, g.vitals.mana);
+    for (0..ticks - 1) |_| game.step(.empty);
+    try t.expect(game.vitals.mana < start_vessel);
+    game.step(.empty);
+    game.step(.empty);
+    try t.expectEqual(start_vessel, game.vitals.mana);
 }
 
 test "a blade level deals a tenth more and shows its next look, on its own class only" {
     const t = std.testing;
-    var g = Game.init_plain();
-    _ = test_util.mob_target(&g, 26);
-    g.skilltree.owned.insert(.blade_root);
-    g.skilltree.owned.insert(.glowy_rule);
-    g.skilltree.owned.insert(.glowy_art);
-    g.player.weapon = .glowy;
-    try t.expectEqual(@as(art_player.sword.BladeLook, 2), g.blade_look());
-    g.player.weapon = .hedgecutter;
-    try t.expectEqual(@as(art_player.sword.BladeLook, 0), g.blade_look());
-    g.player.weapon = .glowy;
-    g.step(test_util.press(.attack));
-    for (0..30) |_| g.step(.empty);
+    var game = Game.init_plain();
+    _ = test_util.mob_target(&game, 26);
+    game.skilltree.owned.insert(.blade_root);
+    game.skilltree.owned.insert(.glowy_rule);
+    game.skilltree.owned.insert(.glowy_art);
+    game.player.weapon = .glowy;
+    try t.expectEqual(@as(art_player.sword.BladeLook, 2), game.blade_look());
+    game.player.weapon = .hedgecutter;
+    try t.expectEqual(@as(art_player.sword.BladeLook, 0), game.blade_look());
+    game.player.weapon = .glowy;
+    game.step(test_util.press(.attack));
+    for (0..30) |_| game.step(.empty);
     const dealt = combat.leveled(combat.spec(.glowy, .light1).damage, 2);
-    try t.expectEqual(test_util.grazer.hp - dealt, g.mobs.hp[0]);
+    try t.expectEqual(test_util.grazer.hp - dealt, game.mobs.hp[0]);
 }
 
 test "hit during a Bridgebreaker swing: hearts lost, the swing goes on; swaps keep on respawn" {
     const t = std.testing;
-    var g = Game.init_plain();
-    g.inventory.put_right_at(.bridgebreaker, 1);
-    g.step(test_util.press(.swap));
-    try t.expect(g.sounds.contains(.switch_item) and g.player.weapon == .bridgebreaker);
-    g.step(.empty);
-    g.step(test_util.press(.attack));
-    g.hurt(player_health.half_heart, .{ g.player.pos[0] + 8, g.player.pos[1] + 40 });
-    try t.expectEqual(@as(u16, Skilltree.start_health - player_health.half_heart), g.vitals.health);
-    try t.expect(g.player.mode == .attack and !g.player.flinching());
-    g.hurt(Skilltree.start_health, .{ 0, 0 });
-    try t.expectEqual(combat.Weapon.bridgebreaker, g.player.weapon);
+    var game = Game.init_plain();
+    game.inventory.put_right_at(.bridgebreaker, 1);
+    game.step(test_util.press(.swap));
+    try t.expect(game.sounds.contains(.switch_item) and game.player.weapon == .bridgebreaker);
+    game.step(.empty);
+    game.step(test_util.press(.attack));
+    game.hurt(player_health.half_heart, .{ game.player.pos[0] + 8, game.player.pos[1] + 40 });
+    const left = Skilltree.start_health - player_health.half_heart;
+    try t.expectEqual(@as(u16, left), game.vitals.health);
+    try t.expect(game.player.mode == .attack and !game.player.flinching());
+    game.hurt(Skilltree.start_health, .{ 0, 0 });
+    try t.expectEqual(combat.Weapon.bridgebreaker, game.player.weapon);
 }
 
 test "a tap's roll lands when its release falls in the longest hit stop" {
     const pad = @import("../../input/pad.zig");
-    var g = Game.init();
-    var r = pad.plugged(.world);
-    const c = engine.input.Pad.of(&.{.circle});
-    for (0..3) |_| g.step(r.sample(c, .world, .empty));
-    g.hit_stop = 14;
-    for (0..pad.roll_ticks) |_| g.step(r.sample(.{}, .world, .empty));
-    try std.testing.expectEqual(Player.Mode.roll, g.player.mode);
+    var game = Game.init();
+    var reader = pad.plugged(.world);
+    const circle = engine.input.Pad.of(&.{.circle});
+    for (0..3) |_| game.step(reader.sample(circle, .world, .empty));
+    game.hit_stop = 14;
+    for (0..pad.roll_ticks) |_| game.step(reader.sample(.{}, .world, .empty));
+    try std.testing.expectEqual(Player.Mode.roll, game.player.mode);
 }
 
 test "a press tapped in the hit stop starts its move as the stop ends" {
     const t = std.testing;
-    var g = Game.init_plain();
-    g.hit_stop = 4;
-    g.step(test_util.press(.attack));
-    g.step(.empty);
-    try t.expect(g.player.mode != .attack);
-    for (0..4) |_| g.step(.empty);
-    try t.expectEqual(Player.Mode.attack, g.player.mode);
-    try t.expectEqual(combat.Move.light1, g.player.move);
+    var game = Game.init_plain();
+    game.hit_stop = 4;
+    game.step(test_util.press(.attack));
+    game.step(.empty);
+    try t.expect(game.player.mode != .attack);
+    for (0..4) |_| game.step(.empty);
+    try t.expectEqual(Player.Mode.attack, game.player.mode);
+    try t.expectEqual(combat.Move.light1, game.player.move);
 }
 
 test "roll needs a fresh press" {
     const t = std.testing;
-    var g = Game.init_plain();
+    var game = Game.init_plain();
     var roll: controls.Actions = .empty;
     roll.insert(.roll);
-    g.step(roll);
-    try t.expectEqual(Player.Mode.roll, g.player.mode);
-    for (0..Player.roll_ticks + 5) |_| g.step(roll);
-    try t.expectEqual(Player.Mode.idle, g.player.mode);
+    game.step(roll);
+    try t.expectEqual(Player.Mode.roll, game.player.mode);
+    for (0..Player.roll_ticks + 5) |_| game.step(roll);
+    try t.expectEqual(Player.Mode.idle, game.player.mode);
 }
