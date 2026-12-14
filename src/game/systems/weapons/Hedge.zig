@@ -6,7 +6,7 @@ const std = @import("std");
 const Mobs = @import("../../entities/Mobs.zig");
 const half_tile = engine.layout.tile_px / 2;
 const overworld = @import("../../overworld.zig");
-const FightScene = @import("../fight/Scene.zig");
+const Scene = @import("../Scene.zig");
 const hits = @import("../fight/hits.zig");
 const art_ground = @import("../../art/ground.zig");
 const art_props = @import("../../art/props.zig");
@@ -66,9 +66,21 @@ pub fn fence(self: *const Hedge, solid: *grid.Tiles.Solid) void {
     }
 }
 
+/// `solid` as the mobs meet it: while a wall holds, a copy in `out` with its brambles set
+pub fn fenced(
+    self: *const Hedge,
+    solid: *const grid.Tiles.Solid,
+    out: *grid.Tiles.Solid,
+) *const grid.Tiles.Solid {
+    if (!self.holding()) return solid;
+    out.* = solid.*;
+    self.fence(out);
+    return out;
+}
+
 /// a honing finisher's blade `box` lays the line across the way the player faces, on the free
 /// tiles; a bramble whose tile has a mob on it snags it and rises once it is knocked clear
-pub fn raise(self: *Hedge, scene: FightScene, box: [4]f32) void {
+pub fn raise(self: *Hedge, scene: Scene, box: [4]f32) void {
     const mid = @Vector(2, f32){ box[0] + box[2] / 2, box[1] + box[3] / 2 };
     const center = [2]i32{ engine.grid.tile_of(mid[0]), engine.grid.tile_of(mid[1]) };
     const across: [2]i32 = switch (scene.player.dir) {
@@ -94,7 +106,7 @@ pub fn raise(self: *Hedge, scene: FightScene, box: [4]f32) void {
 
 /// each tick: the walls age, waiting brambles rise on cleared tiles, a mob pressing on a
 /// holding bramble snags on it, once a wall
-pub fn step(self: *Hedge, scene: FightScene) void {
+pub fn step(self: *Hedge, scene: Scene) void {
     for (&self.walls.items) |*wall| {
         if (!wall.stands()) continue;
         wall.age += 1;
@@ -106,7 +118,7 @@ pub fn step(self: *Hedge, scene: FightScene) void {
     }
 }
 
-fn rise_clear(scene: FightScene, wall: *Wall) void {
+fn rise_clear(scene: Scene, wall: *Wall) void {
     var waiting = wall.waiting.iterator(.{});
     while (waiting.next()) |k| {
         const box = tile_box(wall.at[k]);
@@ -120,7 +132,7 @@ fn rise_clear(scene: FightScene, wall: *Wall) void {
 }
 
 // snags each unsnagged mob whose feet touch `box`; true when one was there
-fn mob_on(scene: FightScene, wall: *Wall, box: [4]f32) bool {
+fn mob_on(scene: Scene, wall: *Wall, box: [4]f32) bool {
     var found = false;
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i) or !engine.vecmath.overlaps(box, scene.mobs.base_of(i))) continue;
@@ -133,7 +145,7 @@ fn mob_on(scene: FightScene, wall: *Wall, box: [4]f32) bool {
 }
 
 // the thorns catch it: a scratch of hp, torn bramble bits, a stagger back off the line
-fn snag(scene: FightScene, i: usize, from: @Vector(2, f32)) void {
+fn snag(scene: Scene, i: usize, from: @Vector(2, f32)) void {
     const middle = scene.mobs.middle(i);
     const foot = scene.mobs.foot_y(i);
     scene.parts.burst(.leaf_rust, .{ middle[0], foot }, foot - middle[1], snag_bits, 1.1, 1.2);
@@ -143,7 +155,7 @@ fn snag(scene: FightScene, i: usize, from: @Vector(2, f32)) void {
 }
 
 // the risen brambles shed dry bits and crackle, heard at the first
-fn wither(scene: FightScene, wall: *const Wall) void {
+fn wither(scene: Scene, wall: *const Wall) void {
     var up_tiles = wall.up.iterator(.{});
     while (up_tiles.next()) |k| {
         const box = tile_box(wall.at[k]);

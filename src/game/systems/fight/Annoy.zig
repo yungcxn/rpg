@@ -1,9 +1,10 @@
 //! the annoying status: the mobs near an annoying one or the bait go for it, not the player
 
 const std = @import("std");
-const Scene = @import("Scene.zig");
+const Scene = @import("../Scene.zig");
 const EntitiesStatus = @import("../../entities/Status.zig");
-const Uses = @import("../world/Uses.zig");
+const Uses = @import("../../items/Uses.zig");
+const world_uses = @import("../world/uses.zig");
 const engine = @import("engine");
 const mob_types = @import("../../entities/mobs/types.zig");
 
@@ -47,7 +48,7 @@ fn put(self: *Annoy, at: @Vector(2, f32), stacks: u3, who: u8) void {
 // collie it follows; an annoying one goes for another annoying one in reach, else it takes the
 // blows and keeps on the player
 pub fn aim(self: *const Annoy, scene: Scene, i: usize, player_at: @Vector(2, f32)) Aim {
-    if (scene.uses.shied(scene, i, player_at)) |away| return .{ .away = away };
+    if (world_uses.shied(scene, i, player_at)) |away| return .{ .away = away };
     const mobs = scene.mobs;
     const own = self.nearest(mobs.middle(i), i);
     const lone = self.annoying(i) and (own == null or self.who[own.?] == bait_source);

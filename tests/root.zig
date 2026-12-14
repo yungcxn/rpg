@@ -121,7 +121,8 @@ test "every sim command a live session uses replays to the same state" {
 
 fn view_of(game: *const sim.Game) sim.Control.View {
     const view = runner.view;
-    return .{ .cam = sim.overworld.camera(sim.scene.focus(&game.player, .{}), view), .size = view };
+    const focus = sim.view_camera.focus(&game.player, .{});
+    return .{ .cam = sim.overworld.camera(focus, view), .size = view };
 }
 
 test "random walk keeps every invariant" {

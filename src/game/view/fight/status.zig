@@ -218,7 +218,8 @@ test "a burning mob's hp bar: red to its hp, the burning px darker, none unburnt
     const t = std.testing;
     var game = Game.init_plain();
     const carrier = Status.Carrier.mob(0);
-    var sorted: Sorted = .{};
+    var buffers: Sorted.Buffers(2 * view_mobs.bar_w + 2, 0) = .{};
+    var sorted = buffers.sorted();
     hp_bar(&sorted, &game.mobs, &game.statuses, 0, 0);
     try t.expectEqual(0, sorted.n);
     game.statuses.add(carrier, .burn, 600, 3);

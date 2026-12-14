@@ -11,7 +11,7 @@ const items = @import("../../items.zig");
 const engine = @import("engine");
 const test_util = @import("../test_util.zig");
 const Status = @import("../../entities/Status.zig");
-const Uses = @import("Uses.zig");
+const uses = @import("uses.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const Annoy = @import("../fight/Annoy.zig");
 
@@ -40,19 +40,19 @@ test "slowheal: refused at full health; then a half heart a second, six, through
     var game = quiet_game();
     try holding(&game, .slowheal, 2);
     use(&game);
-    try t.expect(!Uses.mending(game.make_scene()) and game.inventory.count_of(.slowheal) == 2);
+    try t.expect(!uses.mending(game.make_scene()) and game.inventory.count_of(.slowheal) == 2);
     game.vitals.health = 1;
     use(&game);
-    try t.expect(Uses.mending(game.make_scene()) and game.sounds.contains(.slowheal));
+    try t.expect(uses.mending(game.make_scene()) and game.sounds.contains(.slowheal));
     try t.expectEqual(@as(u8, 1), game.inventory.count_of(.slowheal));
     use(&game);
     try t.expectEqual(@as(u8, 1), game.inventory.count_of(.slowheal));
-    var gained_at: [Uses.mend_halves]u32 = undefined;
+    var gained_at: [uses.mend_halves]u32 = undefined;
     var gains: usize = 0;
     var was = game.vitals.health;
     // the start tick and the second press's two ran the clock three times
     var since: u32 = 3;
-    while (since < Uses.mend_halves * mend_every + 30) : (since += 1) {
+    while (since < uses.mend_halves * mend_every + 30) : (since += 1) {
         if (since == 150) game.mob_hit(fight_hp.half_heart, game.player.feet_middle());
         game.vitals.hurt_cool = 0;
         game.step(.empty);
@@ -63,11 +63,11 @@ test "slowheal: refused at full health; then a half heart a second, six, through
         was = game.vitals.health;
     }
     try t.expectEqual(@as(usize, 6), gains);
-    try t.expectEqual(1 + (Uses.mend_halves - 1) * fight_hp.half_heart, game.vitals.health);
+    try t.expectEqual(1 + (uses.mend_halves - 1) * fight_hp.half_heart, game.vitals.health);
     for (gained_at[0..gains], 1..) |at, k| {
         try t.expectEqual(@as(u32, @intCast(k * mend_every)), at);
     }
-    try t.expect(!Uses.mending(game.make_scene()));
+    try t.expect(!uses.mending(game.make_scene()));
 }
 
 test "the last one used leaves its quickslot empty; nothing held, E does nothing" {
@@ -89,18 +89,18 @@ test "a toss lands toss_px ahead on open ground, short of a wall on the way" {
     game.player.dir = .down;
     const feet = game.player.feet_middle();
     try holding(&game, .ragebait, 2);
-    for (0..Uses.toss_px + 1) |down| {
+    for (0..uses.toss_px + 1) |down| {
         const spot = @Vector(2, f32){ feet[0], feet[1] + @as(f32, @floatFromInt(down)) };
         game.solid[overworld.tile_index(spot)] = false;
     }
     use(&game);
-    try t.expectEqual(@as(f32, Uses.toss_px), engine.vecmath.distance(game.uses.bait.at, feet));
+    try t.expectEqual(@as(f32, uses.toss_px), engine.vecmath.distance(game.uses.bait.at, feet));
     // a tile apart from the reach point (toss_px - 12 = 16 px past it)
-    const wall = @Vector(2, f32){ feet[0], feet[1] + Uses.toss_px };
+    const wall = @Vector(2, f32){ feet[0], feet[1] + uses.toss_px };
     game.solid[overworld.tile_index(wall)] = true;
     use(&game);
     const tossed = engine.vecmath.distance(game.uses.bait.at, feet);
-    try t.expect(tossed >= interact.talk_reach_px and tossed < Uses.toss_px);
+    try t.expect(tossed >= interact.talk_reach_px and tossed < uses.toss_px);
     try t.expect(!game.solid[overworld.tile_index(game.uses.bait.at)]);
 }
 
@@ -110,14 +110,14 @@ test "flares: lit ahead, burn four hours; a fifth takes the one nearest burning 
     try holding(&game, .scare_em, 5);
     use(&game);
     try t.expect(game.sounds.contains(.flare_strike));
-    try t.expectEqual(@as(u16, Uses.flare_ticks - 1), game.uses.flares.items[0].left);
+    try t.expectEqual(@as(u16, uses.flare_ticks - 1), game.uses.flares.items[0].left);
     for (0..3) |_| use(&game);
     for (game.uses.flares.items) |flare| try t.expect(flare.left > 0);
     use(&game);
     try t.expectEqual(@as(u8, 0), game.inventory.count_of(.scare_em));
-    try t.expectEqual(@as(u16, Uses.flare_ticks - 1), game.uses.flares.items[0].left);
-    for (game.uses.flares.items[1..]) |flare| try t.expect(flare.left < Uses.flare_ticks - 1);
-    for (0..Uses.flare_ticks) |_| game.step(.empty);
+    try t.expectEqual(@as(u16, uses.flare_ticks - 1), game.uses.flares.items[0].left);
+    for (game.uses.flares.items[1..]) |flare| try t.expect(flare.left < uses.flare_ticks - 1);
+    for (0..uses.flare_ticks) |_| game.step(.empty);
     for (game.uses.flares.items) |flare| try t.expectEqual(@as(u16, 0), flare.left);
 }
 
@@ -160,7 +160,7 @@ test "the bait: a grazer swings at it, not you, and the blows do nothing; gone, 
     lone(&game, .grazer);
     const middle = game.mobs.middle(0);
     game.player.place(.{ middle[0] + 60, middle[1] + 30 });
-    game.uses.bait = .{ .at = .{ middle[0] - 40, middle[1] }, .left = Uses.bait_ticks };
+    game.uses.bait = .{ .at = .{ middle[0] - 40, middle[1] }, .left = uses.bait_ticks };
     const player_at = game.player.feet_middle();
     try t.expectEqual(Annoy.Aim.bait, aim_of(&game, 0, player_at));
     var nearest: f32 = 1000;
@@ -185,10 +185,10 @@ test "the bait's stacks drop on the status clock, its reach with them" {
     lone(&game, .grazer);
     const middle = game.mobs.middle(0);
     const player_at = @Vector(2, f32){ 0, 0 };
-    game.uses.bait = .{ .at = .{ middle[0] - 56, middle[1] }, .left = Uses.bait_ticks };
+    game.uses.bait = .{ .at = .{ middle[0] - 56, middle[1] }, .left = uses.bait_ticks };
     const every = Status.rules.get(.annoying).ticks;
     for ([_]u3{ 3, 2, 1, 0 }) |stacks| {
-        try t.expectEqual(stacks, Uses.bait_stacks(&game.uses));
+        try t.expectEqual(stacks, game.uses.bait_stacks());
         try t.expectEqual(stacks == 3, aim_of(&game, 0, player_at) == .bait);
         game.uses.bait.left -|= every;
     }
@@ -202,7 +202,7 @@ test "the bait reaching the collie draws its whole herd, a member far from it to
     test_util.arena(&game, &.{ home, far }, &.{ .collie, .grazer });
     try t.expectEqual(@as(?usize, 0), game.mobs.herd.leader(&game.mobs, 1));
     const middle = game.mobs.middle(0);
-    game.uses.bait = .{ .at = .{ middle[0] - 40, middle[1] }, .left = Uses.bait_ticks };
+    game.uses.bait = .{ .at = .{ middle[0] - 40, middle[1] }, .left = uses.bait_ticks };
     const player_at = @Vector(2, f32){ 0, 0 };
     try t.expectEqual(Annoy.Aim.bait, aim_of(&game, 0, player_at));
     try t.expectEqual(Annoy.Aim.bait, aim_of(&game, 1, player_at));

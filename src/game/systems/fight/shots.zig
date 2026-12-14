@@ -1,7 +1,7 @@
 //! shots in the run: launched with their sound, flying, striking mobs, the dummy and the player
 
 const overworld = @import("../../overworld.zig");
-const Scene = @import("Scene.zig");
+const Scene = @import("../Scene.zig");
 const hurt = @import("hurt.zig");
 const hits = @import("hits.zig");
 const EntitiesDummy = @import("../../entities/Dummy.zig");
@@ -9,7 +9,7 @@ const EntitiesStatus = @import("../../entities/Status.zig");
 const EntitiesShots = @import("../../entities/Shots.zig");
 const recipes = @import("recipes");
 const engine = @import("engine");
-const scrolls_fire = @import("../scrolls/fire.zig");
+const burn = @import("burn.zig");
 const world_grid = @import("../../world/grid.zig");
 const fight_combat = @import("../../fight/combat.zig");
 
@@ -64,7 +64,7 @@ pub fn step(scene: Scene) void {
         if (spec.blast) {
             const damage = shots.damage[i];
             shots.kill(i);
-            scrolls_fire.blast(scene, ground, damage);
+            burn.blast(scene, ground, damage);
             continue;
         }
         scene.parts.burst(spec.trail, ground, spec.glow_z, 8, 1.2, 0);
@@ -154,7 +154,7 @@ fn strike_returning(scene: Scene, i: usize, spec: EntitiesShots.Spec) void {
                 shots.struck[i].set(mob);
                 // Glowy's level 3: what the thrown blade strikes burns
                 if (scene.skilltree.has_class_art(.glowy)) {
-                    scrolls_fire.ignite(scene, mob, art_burn);
+                    burn.ignite(scene, mob, art_burn);
                 }
             },
         }

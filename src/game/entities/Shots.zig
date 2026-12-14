@@ -53,7 +53,7 @@ pub const Spec = struct {
     // and walls and fades out with its curve (drawn as puffs, view/scene.zig)
     cloud: bool = false,
     // a bomb: it stops at a wall, the first body or the end of its flight and bursts there
-    // (fire.blast) instead of hitting
+    // (systems/fight/burn.zig blast) instead of hitting
     blast: bool = false,
     // it hops along the ground as it flies (the view lifts it, `hop`), a puff at each landing
     bounce: bool = false,

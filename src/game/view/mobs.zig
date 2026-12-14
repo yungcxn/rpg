@@ -18,8 +18,8 @@ const collie = @import("mobs/collie.zig");
 const banger = @import("mobs/banger.zig");
 const kite = @import("mobs/kite.zig");
 const pigeonhole = @import("mobs/pigeonhole.zig");
+const mobs_lamp = @import("mobs/lamp.zig");
 const Sorted = @import("Sorted.zig");
-const scene = @import("scene.zig");
 const art_banger = @import("../art/mobs/banger.zig");
 const art_collie = @import("../art/mobs/collie.zig");
 const art_crab = @import("../art/mobs/crab.zig");
@@ -98,19 +98,6 @@ pub fn sprite(game: *const Game, i: usize) engine.layout.Sprite {
     return grazer.sprite(mobs, &game.player, game.tick, i);
 }
 
-// lost its wire's signal, the lamp only catches a short flicker of every blink
-pub const lost_blink_ticks = 10;
-pub const lost_lit_ticks = 3;
-
-pub fn lamp_lost_dark(tick: u32) bool {
-    return tick % lost_blink_ticks >= lost_lit_ticks;
-}
-
-pub fn called_lit(mobs: *const Mobs, i: usize) bool {
-    const left = mobs.herd.call_of(i);
-    return left > 1 and (Herd.call_ticks + 1 - left) / timings.call_blink_ticks % 2 == 0;
-}
-
 pub fn poise_bar(sorted: *Sorted, mobs: *const Mobs, i: usize, key: f32) void {
     const rest = mobs.poise_rest[i];
     if (rest == 0 or !mobs.alive(i)) return;
@@ -148,7 +135,7 @@ test "a grazer out of its lawn blinks its lamp dark, lit only a short flicker of
     test_util.arena(&game, &.{overworld.baked.mob_homes[0]}, &.{.grazer});
     game.mobs.state[0] = .blind;
     var lit: u32 = 0;
-    for (0..lost_blink_ticks) |tick| {
+    for (0..mobs_lamp.lost_blink_ticks) |tick| {
         game.tick = @intCast(tick);
         var cell: engine.layout.Cell = @bitCast(sprite(&game, 0).cell);
         cell.flip = false;
@@ -156,7 +143,7 @@ test "a grazer out of its lawn blinks its lamp dark, lit only a short flicker of
         try t.expect(bits == art_mobs.alert or bits == art_mobs.alert_dark);
         if (bits == art_mobs.alert) lit += 1;
     }
-    try t.expectEqual(@as(u32, lost_lit_ticks), lit);
+    try t.expectEqual(@as(u32, mobs_lamp.lost_lit_ticks), lit);
 }
 
 test "a crab shows its move's frame on its feet, left mirroring right, its death held" {
@@ -252,6 +239,7 @@ test "a banger shows its state's frame on its feet: the snow lamp, asleep, the t
 }
 
 test "a chipped mob shows its poise bar over it, dimming at the end, gone when whole" {
+    const scene = @import("scene.zig");
     const t = std.testing;
     var game = Game.init();
     game.mobs.n = 1;
@@ -348,7 +336,7 @@ pub fn eye_light(
     const snow = mobs.state[i] == .hiss and mobs.timer[i] <= banger.snow_ticks;
     const flash = mobs.state[i] == .bang;
     const watching = collie.lamp_open(mobs, i);
-    const lamp_on = winding or called_lit(mobs, i) or snow or flash or watching;
+    const lamp_on = winding or mobs_lamp.called_lit(mobs, i) or snow or flash or watching;
     if (!lamp_on) return null;
 
     const pos = mobs.pos[i];

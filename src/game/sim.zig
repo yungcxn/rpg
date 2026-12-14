@@ -72,6 +72,7 @@ pub const laps = @import("systems/laps.zig");
 pub const systems_world_heart_pieces = @import("systems/world/heart_pieces.zig");
 
 pub const scene = @import("view/scene.zig");
+pub const view_camera = @import("view/camera.zig");
 
 pub const Control = @import("dev/Control.zig");
 pub const Recorder = @import("dev/Recorder.zig");
@@ -86,8 +87,8 @@ pub const grid = @import("world/grid.zig");
 pub const lights = @import("view/world/lights.zig");
 pub const cyborg = @import("fight/forms/cyborg.zig");
 pub const branches = @import("fight/branches.zig");
-pub const Grip = @import("systems/fight/Grip.zig");
-pub const Worn = @import("systems/cards/Worn.zig");
+pub const Grip = @import("player/Grip.zig");
+pub const Worn = @import("cards/Worn.zig");
 pub const objects = @import("entities/objects.zig");
 pub const mob_cues = @import("entities/mobs/cues.zig");
 pub const calls = @import("audio/ambience/calls.zig");

@@ -10,7 +10,8 @@ const Game = @import("../../Game.zig");
 const Player = @import("../../Player.zig");
 const controls = @import("../../input/controls.zig");
 const test_util = @import("../test_util.zig");
-const Worn = @import("Worn.zig");
+const CardsWorn = @import("../../cards/Worn.zig");
+const worn = @import("worn.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const Binder = @import("../../cards/Binder.zig");
 const SlowSoul = @import("../../cards/SlowSoul.zig");
@@ -64,7 +65,7 @@ test "Slow Soul: a roll leaves the image where it began; it takes one hit, then 
     for (0..player_health.hurt_ticks) |_| game.step(.empty);
     game.step(test_util.press(.roll));
     try t.expect(game.player.mode == .roll and game.worn.soul.image == null);
-    for (0..Worn.face_down_ticks) |_| game.step(.empty);
+    for (0..CardsWorn.face_down_ticks) |_| game.step(.empty);
     try t.expect(!game.cards.is_down(.slow_soul));
     try t.expectEqual(Binder.Mini.lit, game.cards.mini_of(0, game.card_context()));
 }
@@ -276,7 +277,7 @@ test "Featherweight: knockback doubles, the flight stays inside the hit's untouc
     bare.step(.empty);
     game.hurt(fight_hp.half_heart, .{ game.player.pos[0] - 20, game.player.feet_middle()[1] });
     bare.hurt(fight_hp.half_heart, .{ bare.player.pos[0] - 20, bare.player.feet_middle()[1] });
-    try t.expectEqual(bare.player.knock[0] * Worn.feather_knock, game.player.knock[0]);
+    try t.expectEqual(bare.player.knock[0] * worn.feather_knock, game.player.knock[0]);
     var flew: usize = 0;
     while (game.player.flinching()) : (flew += 1) {
         try t.expect(game.vitals.hurt_cool > 0);

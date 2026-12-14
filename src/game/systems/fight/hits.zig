@@ -1,9 +1,6 @@
 //! what the player's blows, bolts and spells hit: dummy, mobs and objects
 
 const std = @import("std");
-const weapons = @import("../weapons.zig");
-const perks = @import("../weapons/perks.zig");
-const howl = @import("../forms/howl.zig");
 
 /// a thing a blow, a chain or a shot can hit
 pub const Target = union(enum) {
@@ -20,15 +17,6 @@ pub const Target = union(enum) {
     }
 };
 
-/// what the current swing has already hit, so a blade out for many ticks hits each thing once;
-/// second: Shears' off hand cutting again (systems/weapons/shears.zig)
-pub const Swing = struct {
-    second: bool = false,
-    landed: bool = false,
-    rang: bool = false,
-    kicked: bool = false,
-    mobs: Mobs.Set = .empty,
-};
 const half_tile = engine.layout.tile_px / 2;
 const overworld = @import("../../overworld.zig");
 const sfx = @import("../../audio/sfx.zig");
@@ -39,16 +27,11 @@ const combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
 const tripod = @import("../../entities/mobs/tripod.zig");
 const particles = @import("../fx/particles.zig");
-const shears = @import("../weapons/shears.zig");
-const Reach = @import("../weapons/Reach.zig");
-const fire = @import("../scrolls/fire.zig");
-const Thunder = @import("../scrolls/Thunder.zig");
 const carry = @import("carry.zig");
-const Scene = @import("Scene.zig");
+const Scene = @import("../Scene.zig");
 const Dummy = @import("../../entities/Dummy.zig");
 const engine = @import("engine");
 const mob_cues = @import("../../entities/mobs/cues.zig");
-const clouds = @import("../world/clouds.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const test_util = @import("../test_util.zig");
 const fight_hp = @import("../../fight/hp.zig");
@@ -100,78 +83,6 @@ const swings = blk: {
 
 pub fn swing_of(weapon: combat.Weapon, motion: combat.Motion) recipes.Id {
     return swings.get(weapon).get(motion);
-}
-
-pub fn strike(scene: Scene, runs: *weapons.Runs, box: [4]f32) void {
-    const spec = scene.player.spec();
-    const weapon = scene.player.fighter();
-    const had = scene.swing.landed or scene.swing.mobs.count() != 0;
-    const honed = combat.leveled(
-        spec.damage,
-        scene.skilltree.blade_gain(weapon),
-    ) + scene.edge.bonus(weapon);
-    if (!scene.swing.kicked) {
-        scene.swing.kicked = true;
-        particles.graze(scene, box);
-        clouds.cut(scene, box);
-    }
-    if (!scene.swing.landed and engine.vecmath.overlaps(box, Dummy.body(overworld.baked.dummy))) {
-        scene.swing.landed = true;
-        const side: i8 = switch (scene.player.dir) {
-            .left => -1,
-            .right => 1,
-            else => if (scene.dummy.hits % 2 == 0) -1 else 1,
-        };
-        const damage = shears.damage(honed, false, scene.swing.second);
-        hit_dummy(scene, side, damage, combat.weight(scene.player.move));
-        const dummy = overworld.baked.dummy;
-        const at = dummy + Dummy.hit_at;
-        particles.blade_hit(scene, at, dummy[1] + Dummy.foot_dy, scene.player.feet_middle());
-        scene.player.landed = true;
-    }
-    var met = scene.mobs.meet(box, .body, &scene.swing.mobs);
-    while (met.next()) |i| {
-        const from = scene.player.feet_middle();
-        const back = shears.behind(scene, i, from);
-        const base = honed + fight_classes.by_weapon.get(weapon).mob_bonus;
-        const damage = shears.damage(base, back, scene.swing.second);
-        const breaks = breaks_guard(weapon, scene.player.move, scene.mobs.state[i]);
-        const poise = guard_break(scene, i, breaks, spec.poise);
-        const sound = Reach.hit_sound(scene) orelse sounds_of(weapon).hit;
-        const blow = Fatigue.blow_of(spec.motion, scene.player.move);
-        const middle = scene.mobs.middle(i);
-        particles.blade_hit(scene, middle, scene.mobs.foot_y(i), from);
-        const weight = combat.weight(scene.player.move);
-        const taken = hit_mob_plain(scene, i, blow, weight, damage, poise, from, sound);
-        if (taken > 0) if (Reach.bell_under(scene)) |bell| scene.play_at(bell, middle[0]);
-        if (scene.player.move == .riposte) {
-            const left: u16 = @intCast(spec.total() - scene.player.mode_ticks);
-            scene.mobs.keep_down(i, left + combat.riposte_lead);
-        }
-        const collapses = breaks and scene.mobs.open(i) and perks.long_collapse(scene, weapon);
-        if (collapses) perks.collapse(scene, i);
-        scene.player.landed = true;
-        if (taken > 0) weapons.cut(scene, runs, weapon, i, from, back);
-        if (taken > 0) runs.knocks.struck(scene, i, spec, from);
-    }
-    const first_landed = !had and (scene.swing.landed or scene.swing.mobs.count() != 0);
-    if (first_landed) {
-        scene.edge.landed(weapon, scene.player.move);
-        if (scene.edge.honed and perks.hedge_wall(scene, weapon)) runs.hedge.raise(scene, box);
-    }
-    for (overworld.baked.obj_pos, 0..) |spot, i| {
-        const missed = scene.progress.gone.isSet(i) or
-            !engine.vecmath.overlaps(box, object_box(spot));
-        if (missed) continue;
-        if (overworld.baked.obj_kind[i] == .rock) {
-            if (scene.swing.rang) continue;
-            scene.swing.rang = true;
-            const foot = spot[1] + engine.layout.tile_px - 1;
-            const middle = spot + @as(@Vector(2, f32), @splat(half_tile));
-            particles.blade_hit(scene, middle, foot, scene.player.feet_middle());
-        }
-        _ = hit_object(scene, i);
-    }
 }
 
 pub fn hit_dummy(scene: Scene, side: i8, damage: u16, weight: combat.Weight) void {
@@ -306,19 +217,18 @@ fn plate_off(
 }
 
 // a guard breaking class's heavy into a tucked or braced mob
-fn breaks_guard(weapon: combat.Weapon, move: combat.Move, state: mob_types.State) bool {
+pub fn breaks_guard(weapon: combat.Weapon, move: combat.Move, state: mob_types.State) bool {
     const guarded = state == .guard or state == .brace;
     return fight_classes.by_weapon.get(weapon).guard_break and combat.is_heavy(move) and guarded;
 }
 
 // a breaking blow takes the mob's whole bar and more than its guard holds
-fn guard_break(scene: Scene, i: usize, breaks: bool, poise: u8) u8 {
+pub fn guard_break(scene: Scene, i: usize, breaks: bool, poise: u8) u8 {
     if (!breaks) return poise;
     const holds = if (scene.mobs.row(i).guard) |guard| guard.holds else 0;
     return @max(poise, scene.mobs.poise[i], holds);
 }
 
-// Hedge wall, the Hedgecutter's level 3 perk (kb/design/weapons.txt class perks)
 pub const hit_stop_ticks = 3;
 pub const impact_ticks = 2;
 pub const shake_ticks = 6;
@@ -409,20 +319,6 @@ pub fn hit_object(scene: Scene, i: usize) bool {
         },
     }
     return true;
-}
-
-pub fn cast(scene: Scene, runs: *weapons.Runs, spell: combat.Cast) void {
-    switch (spell) {
-        // the cannon's shot flies with its art (forms/cyborg.zig drawn); until then no arm casts it
-        .none, .shot => {},
-        .fork => Thunder.fork(scene, &runs.zaps, 1),
-        .fork_big => Thunder.fork(scene, &runs.zaps, 2),
-        .strike, .strike_big => runs.thunder.call(scene, spell == .strike_big),
-        .twin_balls => fire.twin(scene),
-        .fire_circle => fire.toggle(&runs.fire_circle, scene),
-        .inferno => fire.throw(scene),
-        .howl => howl.cast(scene),
-    }
 }
 
 pub fn object_box(spot: @Vector(2, f32)) [4]f32 {

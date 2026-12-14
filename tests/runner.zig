@@ -231,7 +231,8 @@ fn trace_line(
 }
 
 fn view_of(game: *const sim.Game) sim.Control.View {
-    return .{ .cam = sim.overworld.camera(sim.scene.focus(&game.player, .{}), view), .size = view };
+    const focus = sim.view_camera.focus(&game.player, .{});
+    return .{ .cam = sim.overworld.camera(focus, view), .size = view };
 }
 
 fn golden(gpa: std.mem.Allocator, name: []const u8, outcome: Outcome) ![]u8 {

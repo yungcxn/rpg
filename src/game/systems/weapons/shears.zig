@@ -2,7 +2,7 @@
 // kb/design/weapons.txt Shears moves
 
 const std = @import("std");
-const FightScene = @import("../fight/Scene.zig");
+const Scene = @import("../Scene.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const Status = @import("../../entities/Status.zig");
 const hits = @import("../fight/hits.zig");
@@ -19,7 +19,7 @@ pub const Run = struct { px: f32 = 0, past: ?hits.Target = null, left: f32 = 0 }
 /// the off hand's blade on a snip and the run through: a snip's second blade cuts again what the
 /// first one cut; the run measures the mob ahead as its blades come out, carries the player
 /// past it and turns round behind it (with none in reach a plain dash, no turn)
-pub fn lead(run: *Run, scene: FightScene) void {
+pub fn lead(run: *Run, scene: Scene) void {
     const player = scene.player;
     if (player.fighter() != .shears or player.mode != .attack) return;
     const spec = player.spec();
@@ -66,7 +66,7 @@ fn span(box: [4]f32, axis: usize, sign: f32) @Vector(2, f32) {
 }
 
 // the body the run aims past: a mob's (a struck one is knocked on ahead) or the dummy's
-fn body_of(scene: FightScene, past: hits.Target) [4]f32 {
+fn body_of(scene: Scene, past: hits.Target) [4]f32 {
     return switch (past) {
         .mob => |i| scene.mobs.body_of(i),
         .dummy => Dummy.body(overworld.baked.dummy),
@@ -76,7 +76,7 @@ fn body_of(scene: FightScene, past: hits.Target) [4]f32 {
 
 // px still to run to end `run_past` beyond the far edge of what the run aims past where it
 // stands now, never back and never past the run's most
-fn to_past(run: *Run, scene: FightScene, past: hits.Target) f32 {
+fn to_past(run: *Run, scene: Scene, past: hits.Target) f32 {
     const axis = axis_of(scene.player.dir);
     const own = span(scene.player.feet(), axis.along, axis.sign);
     const far = span(body_of(scene, past), axis.along, axis.sign)[1];
@@ -120,7 +120,7 @@ const Lane = struct {
 
 // the nearest live mob or the dummy whose near edge lies within the run's reach in its lane
 // (the run then aims past it); none, a plain dash
-fn plan(scene: FightScene, ticks: u16) Run {
+fn plan(scene: Scene, ticks: u16) Run {
     const lane: Lane = .of(scene.player);
     var best: ?hits.Target = null;
     var best_gap = std.math.floatMax(f32);
@@ -138,14 +138,14 @@ fn plan(scene: FightScene, ticks: u16) Run {
 }
 
 // the player's back edge has gone past the far edge of what the run aimed past
-fn passed(scene: FightScene, past: hits.Target) bool {
+fn passed(scene: Scene, past: hits.Target) bool {
     const axis = axis_of(scene.player.dir);
     const own = span(scene.player.feet(), axis.along, axis.sign);
     return own[0] > span(body_of(scene, past), axis.along, axis.sign)[1];
 }
 
 /// a Shears blow from `from` lands in mob i's back (before the blow turns it round)
-pub fn behind(scene: FightScene, i: usize, from: @Vector(2, f32)) bool {
+pub fn behind(scene: Scene, i: usize, from: @Vector(2, f32)) bool {
     if (scene.player.fighter() != .shears) return false;
     const middle = scene.mobs.middle(i);
     const away = engine.vecmath.unit_or(middle - from, .{ 0, 0 });
@@ -161,7 +161,7 @@ pub fn damage(base: u16, back: bool, second: bool) u16 {
 /// a cut landed on mob i: a back cut bites with its own sound, and with Snap shut (the
 /// level 3 node) puts its lamp out, a stun stack; the scissor snap grips what it caught, it
 /// stands where it is
-pub fn cut(scene: FightScene, i: usize, from: @Vector(2, f32), back: bool) void {
+pub fn cut(scene: Scene, i: usize, from: @Vector(2, f32), back: bool) void {
     const at = scene.mobs.middle(i)[0];
     if (back) scene.play_at(.shears_back, at);
     if (back and scene.skilltree.has_class_art(.shears)) {

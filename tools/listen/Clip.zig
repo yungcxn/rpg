@@ -113,7 +113,7 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
         while (lines.next()) |raw| {
             const line = sim.Control.script_command(raw) orelse continue;
             const v: sim.Control.View = .{
-                .cam = sim.overworld.camera(sim.scene.focus(&game.player, .{}), view),
+                .cam = sim.overworld.camera(sim.view_camera.focus(&game.player, .{}), view),
                 .size = view,
             };
             if (ctl.command(line, &game, v, &buf)) |reply| {

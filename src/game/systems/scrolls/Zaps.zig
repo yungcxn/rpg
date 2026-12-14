@@ -2,7 +2,7 @@
 
 // kb/design/combat.txt magic: the stacks set how often and how far, only the zapped mob is hurt;
 // each zap leaves a lightning arc the view draws for a few ticks, re-forked as it flickers
-const FightScene = @import("../fight/Scene.zig");
+const Scene = @import("../Scene.zig");
 const hits = @import("../fight/hits.zig");
 const Status = @import("../../entities/Status.zig");
 const engine = @import("engine");
@@ -33,7 +33,7 @@ arcs: engine.Pool(Arc, max) = .{},
 
 /// each tick: the arcs age; every charged mob whose zap comes due strikes the nearest other
 /// living mob within its reach
-pub fn step(self: *Zaps, scene: FightScene) void {
+pub fn step(self: *Zaps, scene: Scene) void {
     for (&self.arcs.items) |*zap_arc| zap_arc.age +|= 1;
     const mobs = scene.mobs;
     for (0..mobs.n) |i| {
@@ -45,7 +45,7 @@ pub fn step(self: *Zaps, scene: FightScene) void {
     }
 }
 
-fn nearest(scene: FightScene, i: usize, from: @Vector(2, f32), reach: f32) ?usize {
+fn nearest(scene: Scene, i: usize, from: @Vector(2, f32), reach: f32) ?usize {
     return scene.mobs.nearest(from, reach, i, struct {
         fn is_zapper(zapper: usize, j: usize) bool {
             return j == zapper;
@@ -57,7 +57,7 @@ fn nearest(scene: FightScene, i: usize, from: @Vector(2, f32), reach: f32) ?usiz
 /// strike's column
 pub fn arc(
     self: *Zaps,
-    scene: FightScene,
+    scene: Scene,
     from: @Vector(2, f32),
     to: @Vector(2, f32),
     bold: bool,
@@ -67,7 +67,7 @@ pub fn arc(
 }
 
 // the arc lands on mob j: its crackle, sparks off it, a scratch of hp
-fn strike(self: *Zaps, scene: FightScene, from: @Vector(2, f32), j: usize) void {
+fn strike(self: *Zaps, scene: Scene, from: @Vector(2, f32), j: usize) void {
     const to = scene.mobs.middle(j);
     self.arc(scene, from, to, false);
     const foot = scene.mobs.foot_y(j);

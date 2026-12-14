@@ -4,8 +4,8 @@
 const player_health = @import("../../player/health.zig");
 const fight_hp = @import("../../fight/hp.zig");
 const overworld = @import("../../overworld.zig");
-const Scene = @import("Scene.zig");
-const CardsWorn = @import("../cards/Worn.zig");
+const Scene = @import("../Scene.zig");
+const cards_worn = @import("../cards/worn.zig");
 const engine = @import("engine");
 
 const knock_speed = 3.0;
@@ -17,7 +17,7 @@ pub fn open(scene: Scene) bool {
 
 /// a mob's hit aimed at the player: a worn perk may take it instead
 pub fn by_mob(scene: Scene, hp: u16, from: @Vector(2, f32)) void {
-    if (scene.worn.soaks(scene, from)) return;
+    if (cards_worn.soaks(scene, from)) return;
     take(scene, hp, from);
 }
 
@@ -36,7 +36,7 @@ pub fn take(scene: Scene, hp: u16, from: @Vector(2, f32)) void {
     const away = middle - from;
     const len: @Vector(2, f32) = @splat(@max(engine.vecmath.len(away), 0.01));
     player.knock = engine.vecmath.scale(away / len, knock_speed);
-    CardsWorn.knocked(scene);
+    cards_worn.knocked(scene);
     if (player.armored()) {
         player.knock = .{ 0, 0 };
     } else if (player.mode == .attack) player.set_mode(.idle);

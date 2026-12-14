@@ -3,12 +3,13 @@
 const EntitiesDummy = @import("../../entities/Dummy.zig");
 const EntitiesShots = @import("../../entities/Shots.zig");
 const EntitiesStatus = @import("../../entities/Status.zig");
-const FightScene = @import("../fight/Scene.zig");
+const Scene = @import("../Scene.zig");
 const Game = @import("../../Game.zig");
 const entities_mobs_types = @import("../../entities/mobs/types.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
 const fire = @import("fire.zig");
+const fight_burn = @import("../fight/burn.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
 const overworld = @import("../../overworld.zig");
@@ -30,7 +31,7 @@ fn burn_of(game: *const Game) u3 {
     return game.statuses.stacks(EntitiesStatus.Carrier.mob(0), .burn);
 }
 
-fn count(scene: FightScene, kind: EntitiesShots.Kind) usize {
+fn count(scene: Scene, kind: EntitiesShots.Kind) usize {
     var total: usize = 0;
     for (scene.shots.kind[0..scene.shots.n]) |shot_kind| total += @intFromBool(shot_kind == kind);
     return total;
@@ -85,7 +86,7 @@ test "fire: held past a full charge the attack throws the bomb; it bursts, two b
     var game = scroll_at(30, .grazer);
     const out = attack_held(&game, fight_combat.charge_full + 4);
     try t.expect(out.bomb and !out.balls);
-    try t.expectEqual(fire.bomb_stacks, burn_of(&game));
+    try t.expectEqual(fight_burn.bomb_stacks, burn_of(&game));
     var early = scroll_at(30, .grazer);
     const short = attack_held(&early, 4);
     try t.expect(short.balls and !short.bomb);
@@ -132,11 +133,11 @@ test "fire: the ring catches the dummy standing in it, then not again for a whil
 test "fire: the bomb's blast spares what stands outside it; a banger never burns" {
     var far = scroll_at(30, .grazer);
     const mob = far.mobs.middle(0);
-    fire.blast(far.make_scene(), .{ mob[0] + fire.bomb_radius + 4, mob[1] }, 4);
+    fight_burn.blast(far.make_scene(), .{ mob[0] + fight_burn.bomb_radius + 4, mob[1] }, 4);
     try t.expectEqual(0, burn_of(&far));
     try t.expectEqual(@as(u16, 1000), far.mobs.hp[0]);
     var boiler = scroll_at(30, .banger);
-    fire.blast(boiler.make_scene(), boiler.mobs.middle(0), 4);
+    fight_burn.blast(boiler.make_scene(), boiler.mobs.middle(0), 4);
     try t.expectEqual(0, burn_of(&boiler));
 }
 

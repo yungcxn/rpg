@@ -3,7 +3,7 @@
 const std = @import("std");
 const overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
-const scene = @import("../scene.zig");
+const camera = @import("../camera.zig");
 const art_props = @import("../../art/props.zig");
 const engine = @import("engine");
 
@@ -133,11 +133,12 @@ pub fn leaves(out: []engine.layout.Sprite, windy: f32, time: f32, cam: [2]f32, v
 }
 
 test "rain falls as drops over the view and splashes on the ground, none when clear" {
+    const scene = @import("../scene.zig");
     const t = std.testing;
     var game = Game.init();
     var buf: [2048]engine.layout.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
-    const cam = overworld.camera(scene.focus(&game.player, .{}), view);
+    const cam = overworld.camera(camera.focus(&game.player, .{}), view);
     const count = struct {
         fn cells_in(list: []const engine.layout.Sprite, cell: u32) usize {
             var found: usize = 0;
@@ -172,6 +173,7 @@ test "rain falls as drops over the view and splashes on the ground, none when cl
 }
 
 test "puddles fill with the wet, leaves fly only in a windy spell" {
+    const scene = @import("../scene.zig");
     const t = std.testing;
     var game = Game.init();
     game.weather_forced = .{};

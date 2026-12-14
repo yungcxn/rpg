@@ -8,7 +8,7 @@ const Game = @import("../Game.zig");
 const overworld = @import("../overworld.zig");
 const Mobs = @import("../entities/Mobs.zig");
 const particles = @import("../fx/particles.zig");
-const scene = @import("../view/scene.zig");
+const view_camera = @import("../view/camera.zig");
 const text = @import("../ui/text.zig");
 const laps = @import("../systems/laps.zig");
 const collie_drive = @import("../entities/mobs/collie_drive.zig");
@@ -818,7 +818,7 @@ test "drawn every tick in every layer, the overlay changes nothing in the game" 
     for (0..900) |k| {
         drawn.step(fight(k));
         plain.step(fight(k));
-        const cam = overworld.camera(scene.focus(&drawn.player, .{}), view);
+        const cam = overworld.camera(view_camera.focus(&drawn.player, .{}), view);
         for (std.enums.values(Layer)) |layer| {
             most = @max(most, overlay(&buf, &drawn, .{}, cam, view, layer, .{ .frame_ms = 16 }));
         }
@@ -834,7 +834,7 @@ test "layers: walls only in world and all, the mobs' boxes only in actors and al
     game.teleport(21, 23);
     var buf: [4096]engine.layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
-    const cam = overworld.camera(scene.focus(&game.player, .{}), view);
+    const cam = overworld.camera(view_camera.focus(&game.player, .{}), view);
     const walls = [_]u32{ debug_line(wall, false), debug_line(wall, true) };
     const bodies = [_]u32{particles.shape_cell(.dot, hurt, false)};
     for (std.enums.values(Layer)) |layer| {
@@ -856,7 +856,7 @@ test "the corner lines fit the narrowest view at their longest" {
         "bots 8 of 8, parts 160, wind -2.00",
     };
     for (longest) |line| {
-        try std.testing.expect(text.layout.line_px(line) + 2 * margin <= scene.min_view_w);
+        try std.testing.expect(text.layout.line_px(line) + 2 * margin <= view_camera.min_view_w);
     }
 }
 
@@ -869,7 +869,7 @@ test "the cost rows fit the narrowest view and use only glyphs the font has" {
     var cost_1: [80]u8 = undefined;
     var cost_2: [80]u8 = undefined;
     for (laps.rows(&cost_0, &cost_1, &cost_2)) |row| {
-        try std.testing.expect(text.layout.line_px(row) + 2 * margin <= scene.min_view_w);
+        try std.testing.expect(text.layout.line_px(row) + 2 * margin <= view_camera.min_view_w);
         for (row) |char| try std.testing.expect(char == ' ' or
             std.mem.indexOfScalar(u8, art_font.chars, char) != null);
     }
@@ -884,7 +884,7 @@ test "every kind in every state, burning and charged, draws its view and changes
         test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{kind});
         const middle = game.mobs.middle(0);
         game.player.place(.{ middle[0] - 8, middle[1] + 24 });
-        const cam = overworld.camera(scene.focus(&game.player, .{}), view);
+        const cam = overworld.camera(view_camera.focus(&game.player, .{}), view);
         for ([_]status.Kind{ .burn, .charge }) |status_kind| {
             game.statuses.add(Status.Carrier.mob(0), status_kind, 600, 3);
         }
@@ -905,7 +905,7 @@ test "the pigeonhole's V is drawn in its own color while open" {
     var game = Game.init_plain();
     test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
     game.player.place(game.mobs.middle(0));
-    const cam = overworld.camera(scene.focus(&game.player, .{}), view);
+    const cam = overworld.camera(view_camera.focus(&game.player, .{}), view);
     const open_dot = particles.shape_cell(.dot, open_mouth, false);
     var seen: [2]usize = undefined;
     for ([2]mob_types.State{ .patrol, .windup }, &seen) |state, *count| {

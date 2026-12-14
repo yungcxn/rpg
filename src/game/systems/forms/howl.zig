@@ -1,11 +1,11 @@
 //! the wolf's howl: the ring, a hush, the shake, its cost in wolf time and a stagger near it
-const FightScene = @import("../fight/Scene.zig");
+const Scene = @import("../Scene.zig");
 const hits = @import("../fight/hits.zig");
 
 pub const cost = 5.0 * 60.0;
 const radius = 56.0;
 
-pub fn cast(scene: FightScene) void {
+pub fn cast(scene: Scene) void {
     const spec = scene.player.spec();
     const mid = scene.player.feet_middle();
     scene.ring.start(mid, .howl);

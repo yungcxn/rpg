@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const Clouds = @import("../../world/Clouds.zig");
-const FightScene = @import("../fight/Scene.zig");
+const Scene = @import("../Scene.zig");
 const engine = @import("engine");
 const overworld = @import("../../overworld.zig");
 
@@ -23,7 +23,7 @@ pub const arc_smoke = 3;
 const bang_dust = 5;
 const bang_rays = 5;
 
-pub fn step(scene: FightScene) void {
+pub fn step(scene: Scene) void {
     const clouds = scene.clouds;
     const cover = &overworld.baked.cover;
     const player_at = scene.player.feet_middle();
@@ -49,13 +49,13 @@ pub fn step(scene: FightScene) void {
     feel(scene);
 }
 
-fn misting(scene: FightScene) bool {
+fn misting(scene: Scene) bool {
     return scene.player.form == .vampire and scene.player.mode == .roll;
 }
 
 // how far the wind pushes the vampire's mist step this tick, px (+ right): far downwind,
 // short upwind
-pub fn mist_carry(scene: FightScene) f32 {
+pub fn mist_carry(scene: Scene) f32 {
     if (scene.player.form != .vampire) return 0;
     const feet = scene.player.feet_middle();
     const blown = engine.particles.blown(scene.tick, feet, scene.weather.gusts());
@@ -65,7 +65,7 @@ pub fn mist_carry(scene: FightScene) f32 {
 
 // each body's air for the mobs' next turn; a lock counting at the player crackles when
 // chaff first scatters it
-fn feel(scene: FightScene) void {
+fn feel(scene: Scene) void {
     const mobs = scene.mobs;
     mobs.target_air = scene.clouds.air(scene.player.feet_middle());
     for (0..mobs.n) |i| {
@@ -77,7 +77,7 @@ fn feel(scene: FightScene) void {
 }
 
 // the Hedgecutter through tall plants: chaff over every cut tile and a dry whisk
-pub fn cut(scene: FightScene, box: [4]f32) void {
+pub fn cut(scene: Scene, box: [4]f32) void {
     if (scene.player.fighter() != .hedgecutter) return;
     const tile: f32 = engine.layout.tile_px;
     var cut_any = false;
@@ -96,7 +96,7 @@ pub fn cut(scene: FightScene, box: [4]f32) void {
 }
 
 // the bang blows its cone clear; its dust front settles at the cone's far edge
-pub fn bang(scene: FightScene, i: usize) void {
+pub fn bang(scene: Scene, i: usize) void {
     const mobs = scene.mobs;
     const rule = mobs.row(i).blast.?;
     const middle = mobs.middle(i);

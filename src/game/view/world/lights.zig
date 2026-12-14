@@ -1,7 +1,7 @@
 //! the frame's lights: lantern, lamps, windows, Glowy's lamp, flares, shots, cable, eyes, glows
 
 const std = @import("std");
-const scene = @import("../scene.zig");
+const camera = @import("../camera.zig");
 const overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
 const View = @import("../../View.zig");
@@ -16,7 +16,7 @@ const ambience = @import("../../audio/ambience.zig");
 const tripod = @import("../mobs/tripod.zig");
 const view_mobs = @import("../mobs.zig");
 const night = @import("night.zig");
-const Uses = @import("../../systems/world/Uses.zig");
+const Uses = @import("../../items/Uses.zig");
 const art_ground = @import("../../art/ground.zig");
 const engine = @import("engine");
 const Shots = @import("../../entities/Shots.zig");
@@ -263,7 +263,7 @@ test "lights: a burning flare lights its spot by night, none once burnt out" {
     game.day_tick = 0;
     var buf: [engine.layout.max_lights]engine.layout.Light = undefined;
     const view = [2]f32{ 427, 180 };
-    const cam = overworld.camera(scene.focus(&game.player, .{}), view);
+    const cam = overworld.camera(camera.focus(&game.player, .{}), view);
     const without = lights(&buf, &game, .{}, cam, view).len;
     const at = game.player.feet_middle();
     game.uses.flares.items[2] = .{ .at = at, .left = 10 };
@@ -285,7 +285,7 @@ test "lights: the lantern only while held, first; only visible sunflowers" {
     var game = Game.init();
     var buf: [engine.layout.max_lights]engine.layout.Light = undefined;
     const view = [2]f32{ 427, 180 };
-    const cam = overworld.camera(scene.focus(&game.player, .{}), view);
+    const cam = overworld.camera(camera.focus(&game.player, .{}), view);
     const without = lights(&buf, &game, .{}, cam, view).len;
     _ = game.inventory.add(.lantern, 1);
     game.inventory.put_left(.lantern);
@@ -310,7 +310,7 @@ test "lights: the fire circle glows by night, not at noon (it dithered dots on t
         var game = Game.init_plain();
         game.set_hour(hour);
         game.runs.fire_circle.on = true;
-        const cam = overworld.camera(scene.focus(&game.player, .{}), view);
+        const cam = overworld.camera(camera.focus(&game.player, .{}), view);
         const at = game.player.feet_middle();
         for (lights(&buf, &game, .{}, cam, view)) |light| {
             const here = light.x == at[0] and light.y == at[1];
@@ -335,7 +335,7 @@ test "lights: Glowy's lamp glows from the player at night, every shot in flight"
     game.day_tick = 21 * lighting.ticks_per_hour;
     var buf: [engine.layout.max_lights]engine.layout.Light = undefined;
     const view = [2]f32{ 427, 180 };
-    const cam = overworld.camera(scene.focus(&game.player, .{}), view);
+    const cam = overworld.camera(camera.focus(&game.player, .{}), view);
     const without = lights(&buf, &game, .{}, cam, view).len;
     game.player.weapon = .glowy;
     game.shots.spawn(.fire_ball, .player, .{ 100, 100 }, .{ 1, 0 }, 10);

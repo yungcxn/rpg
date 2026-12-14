@@ -3,7 +3,7 @@
 
 const std = @import("std");
 const engine = @import("engine");
-const FightScene = @import("../fight/Scene.zig");
+const Scene = @import("../Scene.zig");
 const kinds = @import("../../fx/particles/kinds.zig");
 const particles = @import("../../fx/particles.zig");
 const sfx = @import("../../audio/sfx.zig");
@@ -35,7 +35,7 @@ fn group_of(kind: kinds.Id) ?Group {
     };
 }
 
-pub fn hear(scene: FightScene, touches: []const particles.Pool.Touch) void {
+pub fn hear(scene: Scene, touches: []const particles.Pool.Touch) void {
     const ear = scene.player.feet_middle();
     const far: @Vector(2, f32) = @splat(std.math.inf(f32));
     var count = std.EnumArray(Group, u8).initFill(0);

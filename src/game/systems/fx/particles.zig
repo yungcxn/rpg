@@ -6,12 +6,12 @@ const ambience = @import("../../audio/ambience.zig");
 const particles = @import("../../fx/particles.zig");
 const combat = @import("../../fight/combat.zig");
 const lantern = @import("../world/lantern.zig");
-const FightScene = @import("../fight/Scene.zig");
+const FightScene = @import("../Scene.zig");
 const Player = @import("../../Player.zig");
 const EntitiesMobs = @import("../../entities/Mobs.zig");
 const WorldClouds = @import("../../world/Clouds.zig");
 const overworld = @import("../../overworld.zig");
-const player_sounds = @import("../audio/player_sounds.zig");
+const player_health = @import("../../player/health.zig");
 const engine = @import("engine");
 const particle_kinds = @import("../../fx/particles/kinds.zig");
 const clouds = @import("../world/clouds.zig");
@@ -241,7 +241,7 @@ pub fn kick_up_ground(
     }
     const under = overworld.baked.surface[tile];
     if (under == .wood) return;
-    if (wetness > player_sounds.wet_ground) {
+    if (wetness > player_health.wet_ground) {
         return parts.spray(.drop, heel, 0, count, dir, spread, 0.5, 0.9);
     }
     switch (under) {
@@ -265,7 +265,7 @@ pub fn dust_wave(
     speed: f32,
 ) void {
     const tile = overworld.tile_index(at);
-    if (overworld.baked.shallow[tile] or wetness > player_sounds.wet_ground) return;
+    if (overworld.baked.shallow[tile] or wetness > player_health.wet_ground) return;
     for (0..motes) |i| {
         const turn = @as(f32, @floatFromInt(i)) * std.math.tau / @as(f32, @floatFromInt(motes));
         const out = [2]f32{ @cos(turn) * speed, @sin(turn) * speed * engine.particles.view_squash };

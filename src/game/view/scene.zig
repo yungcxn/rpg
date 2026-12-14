@@ -14,6 +14,11 @@ const tripod = @import("mobs/tripod.zig");
 const zaps = @import("fight/zaps.zig");
 const thunder = @import("fight/thunder.zig");
 const Sorted = @import("Sorted.zig");
+const camera = @import("camera.zig");
+const player_vampire = @import("player/vampire.zig");
+const fight_wellchain = @import("fight/wellchain.zig");
+const fight_rewind = @import("fight/rewind.zig");
+const entities_mobs_types = @import("../entities/mobs/types.zig");
 const weather = @import("world/weather.zig");
 const kite = @import("mobs/kite.zig");
 const mobs = @import("mobs.zig");
@@ -36,26 +41,28 @@ const View = @import("../View.zig");
 const art_props = @import("../art/props.zig");
 const art_sheet = @import("../art/base/sheet.zig");
 const grid = @import("../world/grid.zig");
-const player_look = @import("../player/look.zig");
 const fight_hp = @import("../fight/hp.zig");
 const FxJuice = @import("../fx/Juice.zig");
 const Player = @import("../Player.zig");
 const EntitiesMobs = @import("../entities/Mobs.zig");
 
-pub const min_view_w = engine.frame.base_view[0];
-pub const view_h = 180;
-
 pub const max_ui = 980;
+
+// the frame's sorted list holds every drawer's most at once; the ground list the rewind's line
+// over a kite's wire
+const most_sorted = 192 + particles.max + entities_mobs_types.max * (2 * mobs.bar_w + 2) +
+    entities_mobs_types.max * fatigue.sprites_most + tripod.max_sprites +
+    player_vampire.max_sprites + zaps.max_sprites + fight_wellchain.max_sprites;
+const most_ground = 192 + thunder.max_sprites;
+
+comptime {
+    std.debug.assert(kite.max_wire_dots + 1 + fight_rewind.max_sprites <= most_ground);
+}
 
 pub fn shake(juice: *const FxJuice) [2]f32 {
     if (juice.shake == 0) return .{ 0, 0 };
     const side: f32 = if (juice.shake % 2 == 0) 1 else -1;
     return .{ side, if (juice.shake > 3) side * 0.5 else 0 };
-}
-
-pub fn focus(the_player: *const Player, look: View) [2]f32 {
-    const figure = player_look.sprite_at(the_player, look.draw_t);
-    return .{ figure.x + engine.layout.tile_px / 2, figure.y + engine.layout.tile_px };
 }
 
 pub fn sprites(
@@ -74,7 +81,8 @@ pub fn sprites(
     if (game.windows.open(.cards)) {
         return out[0..binder.draw(out, &game.windows.cards, &game.cards, view)];
     }
-    var sorted: Sorted = .{};
+    var buffers: Sorted.Buffers(most_sorted, most_ground) = .{};
+    var sorted = buffers.sorted();
     const wade = player.add(&sorted, game, look);
     effects.add_shots(&sorted, game);
     effects.add_nova(&sorted, &game.ring);
@@ -257,7 +265,7 @@ test "props just outside the view stay in the list for their sun shadows" {
     game.teleport(56, 24);
     var buf: [2048]engine.layout.Sprite = undefined;
     const view = [2]f32{ 329, 180 };
-    const cam = overworld.camera(focus(&game.player, .{}), view);
+    const cam = overworld.camera(camera.focus(&game.player, .{}), view);
     var off_screen: usize = 0;
     for (sprites(&buf, &game, .{}, cam, view, &.{}, &.{})) |sprite| {
         if (@as(engine.layout.Size, @bitCast(sprite.size)).screen) continue;
@@ -300,7 +308,7 @@ test "sprites: flat ground first, standing back to front, the hud last" {
     game.weather_forced = .{};
     var buf: [2048]engine.layout.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
-    const cam = overworld.camera(focus(&game.player, .{}), view);
+    const cam = overworld.camera(camera.focus(&game.player, .{}), view);
     const list = sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     const order = try expect_flat_first(list);
     const flats, const world_part = .{ order.flats, order.world_part };
@@ -321,7 +329,7 @@ test "sprites: a kite in the cast reach keeps its shadow and wire dots in the or
     game.player.place(.{ kite_at[0] + 20, kite_at[1] - 26 });
     var buf: [2048]engine.layout.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
-    const cam = overworld.camera(focus(&game.player, .{}), view);
+    const cam = overworld.camera(camera.focus(&game.player, .{}), view);
     const list = sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     const flats = (try expect_flat_first(list)).flats;
     const wire: engine.layout.Cell = @bitCast(particles.shape_cell(.dot, .snow, false));
@@ -345,7 +353,7 @@ test "particles draw with the world, keyed by their ground y, inside the view" {
     try std.testing.expect(game.parts.n > 0);
     var buf: [2048]engine.layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
-    const cam = overworld.camera(focus(&game.player, .{}), view);
+    const cam = overworld.camera(camera.focus(&game.player, .{}), view);
     var drawn: usize = 0;
     for (sprites(&buf, &game, .{}, cam, view, &.{}, &.{})) |sprite| {
         const cell: engine.layout.Cell = @bitCast(sprite.cell);
@@ -374,7 +382,7 @@ pub fn frame_cam(
     look: View,
     view: [2]f32,
 ) [2]f32 {
-    const still = overworld.camera(focus(the_player, look), view);
+    const still = overworld.camera(camera.focus(the_player, look), view);
     const jolt = shake(juice);
     return .{ still[0] + jolt[0], still[1] + jolt[1] };
 }

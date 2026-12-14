@@ -4,7 +4,7 @@ const std = @import("std");
 const combat = @import("../../fight/combat.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const grid = @import("../../world/grid.zig");
-const FightScene = @import("../fight/Scene.zig");
+const Scene = @import("../Scene.zig");
 const hits = @import("../fight/hits.zig");
 const mob_turn = @import("../fight/mob_turn.zig");
 const Boulderhead = @import("Boulderhead.zig");
@@ -25,7 +25,7 @@ harm: [mob_types.max]u16 = @splat(0),
 /// the blow, or along Boulderhead's pendulum swing
 pub fn struck(
     self: *Knocks,
-    scene: FightScene,
+    scene: Scene,
     i: usize,
     spec: combat.Spec,
     from: @Vector(2, f32),
@@ -38,7 +38,7 @@ pub fn struck(
 /// `harm`
 pub fn hurl(
     self: *Knocks,
-    scene: FightScene,
+    scene: Scene,
     i: usize,
     way: @Vector(2, f32),
     speed: f32,
@@ -56,7 +56,7 @@ pub fn slam_harm(damage: u16) u16 {
 
 /// before the mobs move: one flying into another mob this tick slams both, one flying
 /// into a wall or rock slams itself and bounces off; a slowed or fallen one lands
-pub fn step(self: *Knocks, scene: FightScene) void {
+pub fn step(self: *Knocks, scene: Scene) void {
     const mobs = scene.mobs;
     var left = self.flying.iterator(.{});
     while (left.next()) |i| {
@@ -103,7 +103,7 @@ fn into_mob(mobs: *const Mobs, i: usize) ?usize {
 }
 
 // where mob i's base meets a wall or rock on this tick's flight, on either axis
-fn into_wall(scene: FightScene, i: usize) ?@Vector(2, f32) {
+fn into_wall(scene: Scene, i: usize) ?@Vector(2, f32) {
     const mobs = scene.mobs;
     const velocity = mobs.aim[i];
     const middle = mobs.middle(i);

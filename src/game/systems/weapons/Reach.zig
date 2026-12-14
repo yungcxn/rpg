@@ -4,7 +4,7 @@
 const std = @import("std");
 const combat = @import("../../fight/combat.zig");
 const Mobs = @import("../../entities/Mobs.zig");
-const FightScene = @import("../fight/Scene.zig");
+const Scene = @import("../Scene.zig");
 const particles = @import("../fx/particles.zig");
 const Knocks = @import("Knocks.zig");
 const Status = @import("../../entities/Status.zig");
@@ -21,7 +21,7 @@ caught: Mobs.Set = .empty,
 
 /// the rake strikes by the slice it passes this tick, as wide as the blade level's ring; every
 /// other blow keeps its box
-pub fn blade(self: *Reach, scene: FightScene, box: ?[4]f32) ?[4]f32 {
+pub fn blade(self: *Reach, scene: Scene, box: ?[4]f32) ?[4]f32 {
     const player = scene.player;
     const no_rake = box == null or player.fighter() != .reach or player.move != .charged;
     if (no_rake) return box;
@@ -40,7 +40,7 @@ pub fn blade(self: *Reach, scene: FightScene, box: ?[4]f32) ?[4]f32 {
 }
 
 // the rake's angle `n` ticks into its rounds about the feet, from the facing back to it each
-fn rake_angle(scene: FightScene, passed: u32) f32 {
+fn rake_angle(scene: Scene, passed: u32) f32 {
     const active: f32 = @floatFromInt(scene.player.spec().active);
     const share = @as(f32, @floatFromInt(passed)) / active;
     return scene.player.dir.angle() + std.math.tau * reach.rake_rounds * share;
@@ -49,7 +49,7 @@ fn rake_angle(scene: FightScene, passed: u32) f32 {
 /// a Reach blow landed on mob i: a thrust holds a light one off at the point, the run throws
 /// it aside, the bell makes it annoying, the rake catches it; a heavy one is only struck, and
 /// a heavy or the rake landed on it hops back out after
-pub fn cut(self: *Reach, scene: FightScene, knocks: *Knocks, i: usize) void {
+pub fn cut(self: *Reach, scene: Scene, knocks: *Knocks, i: usize) void {
     const light = scene.mobs.row(i).heft == .small;
     const hopping = scene.player.move == .heavy or scene.player.move == .heavy2 or
         scene.player.move == .charged;
@@ -79,7 +79,7 @@ const later_stop = 1;
 /// what a Reach blow sounds on a mob: the thrust drives the point in, the run shoulders with
 /// the haft, the heavies ring the crook's bell by blade level, the rake's crook catches; null
 /// for the jabs (the class's own hit) and every other class
-pub fn hit_sound(scene: FightScene) ?recipes.Id {
+pub fn hit_sound(scene: Scene) ?recipes.Id {
     if (scene.player.fighter() != .reach) return null;
     return switch (scene.player.move) {
         .light3, .sprint_attack, .riposte => .reach_pierce,
@@ -95,7 +95,7 @@ const bells = [3]recipes.Id{ .reach_bell_1, .reach_bell_2, .reach_bell_3 };
 /// the bell struck smaller under every other Reach blow on a mob, by blade level: a tap under
 /// the jabs, the run and the rake's catch, a ring under the thrusts; null under the heavies
 /// (their own bell) and for every other class
-pub fn bell_under(scene: FightScene) ?recipes.Id {
+pub fn bell_under(scene: Scene) ?recipes.Id {
     if (scene.player.fighter() != .reach) return null;
     const level = scene.skilltree.blade_gain(.reach);
     return switch (scene.player.move) {
@@ -108,12 +108,12 @@ pub fn bell_under(scene: FightScene) ?recipes.Id {
 pub const taps = [3]recipes.Id{ .reach_tap_1, .reach_tap_2, .reach_tap_3 };
 pub const rings = [3]recipes.Id{ .reach_ring_1, .reach_ring_2, .reach_ring_3 };
 
-fn stacks(scene: FightScene) u3 {
+fn stacks(scene: Scene) u3 {
     return @as(u3, scene.skilltree.blade_gain(.reach)) + 1;
 }
 
 /// mob i draws the others onto it: `n` stacks, dropping one every stack's time
-fn draw_onto(scene: FightScene, i: usize, count: u3) void {
+fn draw_onto(scene: Scene, i: usize, count: u3) void {
     if (!scene.mobs.alive(i)) return;
     const each = Status.rules.get(.annoying).ticks;
     for (1..@as(usize, count) + 1) |k| {
@@ -122,7 +122,7 @@ fn draw_onto(scene: FightScene, i: usize, count: u3) void {
 }
 
 // thrown straight back until its near side stands at the point's end
-fn hold_off(scene: FightScene, knocks: *Knocks, i: usize) void {
+fn hold_off(scene: Scene, knocks: *Knocks, i: usize) void {
     const way = scene.player.dir.ahead();
     const want = scene.player.spec().reach - reach.bay_short;
     const gap = want - Wellchain.out_to(scene, scene.mobs.body_of(i));
@@ -132,7 +132,7 @@ fn hold_off(scene: FightScene, knocks: *Knocks, i: usize) void {
 
 // out of the run's way to the side it stands on, leaning ahead; with Black sheep (the level 3
 // node) the herd turns on it behind the player
-fn aside(scene: FightScene, knocks: *Knocks, i: usize) void {
+fn aside(scene: Scene, knocks: *Knocks, i: usize) void {
     const ahead = scene.player.dir.ahead();
     const feet = scene.player.feet_middle();
     const middle = scene.mobs.middle(i);
@@ -149,14 +149,14 @@ fn aside(scene: FightScene, knocks: *Knocks, i: usize) void {
     if (scene.skilltree.has_class_art(.reach)) draw_onto(scene, i, 1);
 }
 
-fn harm_of(scene: FightScene) u16 {
+fn harm_of(scene: Scene) u16 {
     return Knocks.slam_harm(scene.player.spec().damage);
 }
 
 /// after the blade's hits: the run stops short of a heavy body, the rake carries its catch round
 /// into one heap ahead and makes all it struck annoying, then a heavy that met a heavy body
 /// hops back out of reach
-pub fn step(self: *Reach, scene: FightScene) void {
+pub fn step(self: *Reach, scene: Scene) void {
     const player = scene.player;
     if (player.fighter() != .reach or player.mode != .attack) return;
     if (player.move == .ram and heavy_ahead(scene)) {
@@ -182,7 +182,7 @@ pub fn step(self: *Reach, scene: FightScene) void {
 }
 
 // a body the run cannot throw aside within `bump_px` ahead of the feet, before it touches
-fn heavy_ahead(scene: FightScene) bool {
+fn heavy_ahead(scene: Scene) bool {
     const feet = scene.player.feet();
     const ahead = scene.player.dir.ahead();
     const gap = reach.bump_px;
@@ -201,7 +201,7 @@ fn heavy_ahead(scene: FightScene) bool {
 }
 
 // both feet come down together out of the hop, a puff of dust round them
-fn land(scene: FightScene) void {
+fn land(scene: Scene) void {
     player_sounds.step_sound(scene, 0, engine.Mixer.full);
     scene.sounds.insert(.reach_land);
     particles.kick_up_ground(
@@ -226,7 +226,7 @@ const heap_stagger = 30;
 // pitch each round of the rake whooshes higher than the one before
 const round_pitch = 6;
 
-fn rake(self: *Reach, scene: FightScene, passed: u32) void {
+fn rake(self: *Reach, scene: Scene, passed: u32) void {
     const into = passed - 1;
     if (into > 0 and into % reach.rake_round == 0) {
         const round: i8 = @intCast(into / reach.rake_round);

@@ -1,5 +1,5 @@
 //! the human's lift, carry and throw: its body frames and the carried object held at the chest
-const carry = @import("../../systems/fight/carry.zig");
+const PlayerCarry = @import("../../player/Carry.zig");
 const timings = @import("../timings.zig");
 const Sorted = @import("../Sorted.zig");
 const art_player = @import("../../art/player.zig");
@@ -25,7 +25,7 @@ const squat_reach = 7;
 const squat_ground = 14;
 const squat_up_ground = 10;
 
-fn frame(player: *const Player, carrying: *const carry.State) ?Frame {
+fn frame(player: *const Player, carrying: *const PlayerCarry) ?Frame {
     if (player.form != .human or player.flinching()) return null;
     const on_feet = switch (player.mode) {
         .idle, .walk, .run => true,
@@ -33,16 +33,17 @@ fn frame(player: *const Player, carrying: *const carry.State) ?Frame {
     };
     if (!on_feet) return null;
     const throw = carrying.hold.throw;
-    if (throw > 0) return .{ .pose = .throw, .at = @intFromBool(throw <= carry.throw_ticks / 2) };
+    const late = throw <= PlayerCarry.throw_ticks / 2;
+    if (throw > 0) return .{ .pose = .throw, .at = @intFromBool(late) };
     if (carrying.held == null) return null;
-    if (carrying.hold.lift > carry.lift_ticks / 2) return .{ .pose = .squat, .at = 0 };
+    if (carrying.hold.lift > PlayerCarry.lift_ticks / 2) return .{ .pose = .squat, .at = 0 };
     if (player.mode == .idle) return .{ .pose = .hold, .at = 1 };
     return .{ .pose = .walk, .at = player_look.frame(player) % @as(u32, walk_head_top.len) };
 }
 
 pub fn body(
     player: *const Player,
-    carrying: *const carry.State,
+    carrying: *const PlayerCarry,
     figure: engine.layout.Sprite,
 ) ?engine.layout.Sprite {
     const carry_frame = frame(player, carrying) orelse return null;
@@ -58,7 +59,7 @@ pub fn body(
 pub fn add_object(
     sorted: *Sorted,
     player: *const Player,
-    carrying: *const carry.State,
+    carrying: *const PlayerCarry,
     figure: engine.layout.Sprite,
     feet_key: f32,
     object: usize,

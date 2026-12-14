@@ -6,7 +6,7 @@ const fight_shots = @import("../fight/shots.zig");
 const input_controls = @import("../../input/controls.zig");
 const combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
-const FightScene = @import("../fight/Scene.zig");
+const Scene = @import("../Scene.zig");
 const Shots = @import("../../entities/Shots.zig");
 const Player = @import("../../Player.zig");
 const particles = @import("../fx/particles.zig");
@@ -41,7 +41,7 @@ pub const Cut = enum { open, armed, missed };
 
 /// the fire burning under Glowy's swing or spin sound `swing` at its blade level
 /// (kb/design/weapons.txt weapon sounds), null at level 1 and for every other sound
-pub fn fire(scene: FightScene, swing: recipes.Id) ?recipes.Id {
+pub fn fire(scene: Scene, swing: recipes.Id) ?recipes.Id {
     const gain = scene.skilltree.blade_gain(.glowy);
     if (gain == 0) return null;
     const row: [2]recipes.Id = switch (swing) {
@@ -74,7 +74,7 @@ pub fn hand(player: *const Player) @Vector(2, f32) {
 }
 
 /// the charged heavy throws the blade as its blade would come out; it strikes nothing itself
-pub fn blade(self: *Glowy, scene: FightScene, box: ?[4]f32) ?[4]f32 {
+pub fn blade(self: *Glowy, scene: Scene, box: ?[4]f32) ?[4]f32 {
     const player = scene.player;
     const throwing = player.fighter() == .glowy and player.mode == .attack and
         player.move == .charged;
@@ -94,7 +94,7 @@ pub fn blade(self: *Glowy, scene: FightScene, box: ?[4]f32) ?[4]f32 {
 
 /// while the blade flies the hands are bare: a light calls it home, or close to the hand arms
 /// the catch's cut; the heavy, the parry and the spell do nothing, the roll goes on
-pub fn bare(self: *Glowy, scene: FightScene, press: combat.Press) combat.Press {
+pub fn bare(self: *Glowy, scene: Scene, press: combat.Press) combat.Press {
     const i = thrown(scene.shots) orelse return press;
     switch (press) {
         .none, .roll => return press,
@@ -113,7 +113,7 @@ pub fn bare(self: *Glowy, scene: FightScene, press: combat.Press) combat.Press {
 
 /// the homing blade turns to the hand, caught once it would reach it this tick; from level 2
 /// the stick steers it: going out it turns toward the stick, homing it bows that way
-pub fn step(self: *Glowy, scene: FightScene, blade_box: ?[4]f32) void {
+pub fn step(self: *Glowy, scene: Scene, blade_box: ?[4]f32) void {
     if (blade_box) |box| shed(scene, box);
     const i = thrown(scene.shots) orelse return;
     self.spin(scene, i);
@@ -153,7 +153,7 @@ const flame_drift = 0.35;
 // the thrown blade trails a lick of flame every this many ticks from level 2
 const trail_every = 2;
 
-fn shed(scene: FightScene, box: [4]f32) void {
+fn shed(scene: Scene, box: [4]f32) void {
     if (scene.player.fighter() != .glowy) return;
     const parts = scene.parts;
     const each = sheds[scene.skilltree.blade_gain(.glowy)];
@@ -189,7 +189,7 @@ fn shed(scene: FightScene, box: [4]f32) void {
 }
 
 // the blade turns as it flies; each half turn at speed whooshes past, higher and louder the faster
-fn spin(self: *Glowy, scene: FightScene, i: usize) void {
+fn spin(self: *Glowy, scene: Scene, i: usize) void {
     const shots = scene.shots;
     const spec = Shots.specs.get(.glowy);
     const resting = shots.age[i] >= spec.speeds.len and !shots.homing(i);
@@ -215,7 +215,7 @@ fn spin(self: *Glowy, scene: FightScene, i: usize) void {
 }
 
 // the stick held this tick as a unit vector, null when let go
-fn stick(scene: FightScene) ?@Vector(2, f32) {
+fn stick(scene: Scene) ?@Vector(2, f32) {
     const x: f32 = @floatFromInt(input_controls.axis(scene.held, .empty, .left, .right));
     const y: f32 = @floatFromInt(input_controls.axis(scene.held, .empty, .up, .down));
     if (x == 0 and y == 0) return null;
@@ -233,13 +233,13 @@ fn turned(dir: @Vector(2, f32), way: @Vector(2, f32), most: f32) @Vector(2, f32)
 }
 
 /// a respawn puts the blade back in the hand
-pub fn reset(self: *Glowy, scene: FightScene) void {
+pub fn reset(self: *Glowy, scene: Scene) void {
     if (thrown(scene.shots)) |i| scene.shots.kill(i);
     self.* = .{};
 }
 
 // whether it reaches the hand within the cut window, flying on at its speeds
-fn near_hand(scene: FightScene, i: usize) bool {
+fn near_hand(scene: Scene, i: usize) bool {
     const shots = scene.shots;
     const to = hand(scene.player) - shots.pos[i];
     var left = std.math.hypot(to[0], to[1]);
@@ -254,7 +254,7 @@ fn near_hand(scene: FightScene, i: usize) bool {
 
 // caught armed it goes straight into the cut and the throw's stamina comes back; caught plain
 // it costs a short recovery (a roll runs on); in another class, a morph or a hop it only lands
-fn catch_it(self: *Glowy, scene: FightScene, i: usize) void {
+fn catch_it(self: *Glowy, scene: Scene, i: usize) void {
     const at = scene.shots.pos[i][0];
     scene.shots.kill(i);
     const cut = self.cut == .armed;
@@ -281,7 +281,7 @@ fn catch_it(self: *Glowy, scene: FightScene, i: usize) void {
 }
 
 // the player's move begins here, out of the hand's catch: the cut's blade comes out at once
-fn start(scene: FightScene, move: combat.Move) void {
+fn start(scene: Scene, move: combat.Move) void {
     const player = scene.player;
     player.set_mode(.attack);
     player.move = move;

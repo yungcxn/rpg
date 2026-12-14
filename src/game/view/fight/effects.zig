@@ -203,7 +203,8 @@ test "effects: a flying shot is drawn on its box, every heading (the crescent sa
     for ([_]Shots.Kind{ .moon, .fire_ball, .inferno }) |kind| for (headings) |dir| {
         game.shots.n = 0;
         game.shots.spawn(kind, .player, .{ 200, 200 }, dir, 10);
-        var sorted: Sorted = .{};
+        var buffers: Sorted.Buffers(64, 0) = .{};
+        var sorted = buffers.sorted();
         add_shots(&sorted, &game);
         const sprite = sorted.items[0].s;
         const size: engine.layout.Size = @bitCast(sprite.size);

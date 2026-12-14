@@ -22,7 +22,7 @@
       "id": "advanced-refactor",
       "title": "advanced refactor: readability, layers, import names, tools, pointers",
       "topic": "code-style",
-      "state": "running",
+      "state": "ready",
       "at": "2026-12-15 00:30",
       "after": [],
       "notes": [
@@ -116,7 +116,7 @@
         {
           "id": "folder-cycles",
           "title": "3c folder cycles broken; justified same-rank edges allow-listed after the user's OK",
-          "state": "running",
+          "state": "done",
           "notes": [
             "decided 2026-12-14 (dev.txt structure folder cycles, fight); 121 lines at start",
             "done: engine, pairs, parts (subs below); left: systems 26 lines, view 22",
@@ -146,20 +146,35 @@
         {
           "id": "cycles-systems",
           "title": "3c systems: Scene at the top over parts, states down, hit base, weapons.zig dispatch",
-          "state": "ready"
+          "state": "done",
+          "notes": [
+            "order: Scene < world < fx < cards < fight < audio < forms scrolls weapons < weapons.zig",
+            "states down: Swing Steps Carry Grip to player/, Worn to cards/, Uses to items/",
+            "strike cast to weapons.zig; mob_turn takes solid (Hedge.fenced); blast ignite to burn"
+          ]
         },
         {
           "id": "cycles-view",
           "title": "3c view: Sorted keys and scene focus to a leaf, scene.zig on top",
-          "state": "ready"
+          "state": "done"
         },
         {
           "id": "engine-direct",
           "title": "game imports engine files directly (engine_sheet_cell): research the build way, ask",
+          "state": "done",
+          "notes": [
+            "the user 2026-12-14: no exposure through engine/root.zig; zig rejects imports past root",
+            "asked 2026-12-15: a module per engine file (rec.), one root above src, or keep the root",
+            "zig 0.17 has no module path apart from the root file; 70 engine files, 39 names used"
+          ]
+        },
+        {
+          "id": "engine-root",
+          "title": "one source root at src/: game and sim roots up, engine files by path, no engine module",
           "state": "ready",
           "notes": [
-            "the user 2026-12-14: no exposure through engine/root.zig; zig rejects imports past a root",
-            "a file in two modules is an error; options with costs, then ask (kb/design/dev.txt)"
+            "decided 2026-12-15 (dev.txt structure Engine); layers takes engine-never-imports-game",
+            "tools and tests reach engine files through sim; check build.zig, Host stamp, shaders"
           ]
         },
         {
@@ -175,7 +190,10 @@
         {
           "id": "dupes-dead",
           "title": "tool: token based duplicates, dead pub decls (used nowhere or only in their own file)",
-          "state": "ready"
+          "state": "ready",
+          "notes": [
+            "also: overworld.camera(view_camera.focus(player, look), view) in ~15 places"
+          ]
         },
         {
           "id": "pointer-audit",

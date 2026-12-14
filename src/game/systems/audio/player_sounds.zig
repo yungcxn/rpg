@@ -7,8 +7,9 @@ const combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
 const kit = @import("../../audio/kit.zig");
 const engine = @import("engine");
-const FightScene = @import("../fight/Scene.zig");
+const Scene = @import("../Scene.zig");
 const player_look = @import("../../player/look.zig");
+const player_health = @import("../../player/health.zig");
 const test_util = @import("../test_util.zig");
 const overworld = @import("../../overworld.zig");
 
@@ -28,20 +29,15 @@ const idle_growl_gain = 110;
 const idle_growl_pitch = -20;
 const pant_every = 18;
 pub const step_wander = 5;
-pub const hit_wander = 16;
 pub const step_quiet = 6;
-pub const wet_ground = 0.3;
 pub const winded_ticks = 3 * engine.layout.ticks_per_second;
 pub const winded_after = 3 * engine.layout.ticks_per_second;
 
-/// the last footfall's tick and the foot that falls next
-pub const Steps = struct { at: u32 = 0, next: u1 = 0 };
-
-pub fn step_sound(scene: FightScene, foot: u1, scale: u8) void {
+pub fn step_sound(scene: Scene, foot: u1, scale: u8) void {
     scene.steps.at = scene.tick;
     scene.steps.next = ~foot;
     const tile = overworld.tile_index(scene.player.feet_middle());
-    const wet = scene.vitals.wetness > wet_ground;
+    const wet = scene.vitals.wetness > player_health.wet_ground;
     const ground = kit.ground_of(overworld.baked.surface[tile], wet, overworld.baked.shallow[tile]);
     const cue = scene.kit().step.get(ground);
     const off: i16 = scene.wander(step_wander);
@@ -56,7 +52,7 @@ pub fn step_sound(scene: FightScene, foot: u1, scale: u8) void {
     if (cue.layer) |layer| scene.put(layer, scale, pan, @intCast(off - low));
 }
 
-pub fn charge_growl(scene: FightScene) void {
+pub fn charge_growl(scene: Scene) void {
     const player = scene.player;
     const growl = scene.kit().growl orelse return;
     if (player.mode != .attack or player.move != .charge) return;
@@ -70,11 +66,11 @@ pub fn charge_growl(scene: FightScene) void {
 }
 
 // a blade's held charge comes full: a small ring (the view glints its tip)
-pub fn charge_ready(scene: FightScene) void {
+pub fn charge_ready(scene: Scene) void {
     if (scene.player.charge_full_for() == 0) scene.sounds.insert(.blade_ready);
 }
 
-pub fn breathe(scene: FightScene, ran: u16) void {
+pub fn breathe(scene: Scene, ran: u16) void {
     const voice = scene.kit();
     if (scene.player.mode != .idle) {
         scene.vitals.winded = 0;
@@ -99,7 +95,7 @@ pub fn breathe(scene: FightScene, ran: u16) void {
     }
 }
 
-pub fn footfalls(scene: FightScene, frame: u32, strode: bool, was_facing: engine.Strip.Dir) void {
+pub fn footfalls(scene: Scene, frame: u32, strode: bool, was_facing: engine.Strip.Dir) void {
     const voice = scene.kit();
     const moving = scene.player.mode == .walk or scene.player.mode == .run;
     const now = player_look.frame(scene.player);

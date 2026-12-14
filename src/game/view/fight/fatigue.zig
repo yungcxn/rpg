@@ -113,7 +113,8 @@ test "the pips fill per crack, blink crazed, pop on the fresh crack and glint on
 test "the pips stand over a hit mob only, the split plate and its chips after a snap" {
     const t = std.testing;
     var mobs = Mobs.init(&.{.{ 64, 64 }}, &.{.banger});
-    var sorted: Sorted = .{};
+    var buffers: Sorted.Buffers(4 * sprites_most, 0) = .{};
+    var sorted = buffers.sorted();
     add(&sorted, &mobs, 0, 0, 0);
     try t.expectEqual(@as(usize, 0), sorted.n);
     _ = mobs.fatigue[0].land(.front, Fatigue.Blow.push, 1);
@@ -121,11 +122,11 @@ test "the pips stand over a hit mob only, the split plate and its chips after a 
     try t.expectEqual(@as(usize, Fatigue.crazed_at), sorted.n);
     mobs.fatigue[0].plates.set(.front, .{ .cracks = Fatigue.crazed_at });
     _ = mobs.fatigue[0].land(.front, .{ .way = .in, .heavy = true }, 1);
-    sorted = .{};
+    sorted = buffers.sorted();
     add(&sorted, &mobs, 0, 0, 0);
     try t.expectEqual(@as(usize, sprites_most), sorted.n);
     for (0..split_ticks) |_| mobs.fatigue[0].tick();
-    sorted = .{};
+    sorted = buffers.sorted();
     add(&sorted, &mobs, 0, 0, 0);
     try t.expectEqual(@as(usize, Fatigue.crazed_at), sorted.n);
     try t.expectEqual(cells.empty, sorted.items[0].s.cell);

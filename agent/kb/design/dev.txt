@@ -44,10 +44,14 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   The new lints ratchet (q and a 2026-12-14): one checked-in allow-list holds the counts per
   file and per edge, counts only go down, the sweeps (plan 3a-3d) drive them to zero.
   Engine (the user 2026-12-14): no exposure through engine/root.zig either; the game imports
-  the engine file it uses, named by the path rule (engine_sheet_cell); zig rejects an import
-  outside a module root, so the build's way is researched and asked first (engine-direct).
+  the engine file it uses, named by the path rule (engine_sheet_cell). Way (q and a 2026-12-15):
+  one source root, relative paths, as the zig compiler, Ghostty and TigerBeetle do (zig 0.17
+  @import takes a relative path or a module's root file only; a module per file rejected): the
+  game and sim roots move up to src/, module engine goes, game files import ../engine/x.zig;
+  the engine never importing game code moves from the compiler to layers; tools and tests
+  outside src/ reach engine files through sim (a module root may re-export).
   Wide systems (q and a 2026-12-14, 3a): the weapon, scroll and fight systems take one context,
-  systems/fight/Scene.zig (pointers to the pieces they act on plus the juice outputs: sounds,
+  systems/Scene.zig (pointers to the pieces they act on plus the juice outputs: sounds,
   shake, hit stop, impact), built by Game.zig each tick, and their own run state; small ones
   take plain pointers. A death in a system sets a flag; Game.zig respawns at the tick's end.
   Q and a 2026-12-14 (3a build): Scene imports states that stay in systems (carry, Swing, Grip,
@@ -73,7 +77,12 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   perf and frame_stats leave dev/ (the shipped renderer uses them); systems/Scene.zig at the
   systems top imports only parts (its states move down into parts), the hit helpers are a base
   under weapons, scrolls and forms, weapons.zig dispatches the weapon hooks; view's Sorted keys
-  and scene focus go to a leaf, scene.zig on top.
+  and scene focus go to a leaf, scene.zig on top. Built (2026-12-15): systems rank Scene.zig <
+  world < fx < cards < fight < audio < forms, scrolls, weapons < weapons.zig; a state Scene holds
+  is a part file (player/ Grip Carry Swing Steps, cards/Worn, items/Uses), its Scene taking
+  functions a lower case systems file of the same name. View: Sorted.zig is a leaf over the caller's
+  buffers (scene.zig sizes the frame's), camera.zig the view size and focus, mobs/lamp.zig the
+  lamp blinks; a test reaching scene.zig imports it inside the test.
   Fight (q and a 2026-12-14): combat.zig keeps the move vocabulary and imports no weapon or
   form; the class table built from their moves (classes, spec, the blade lists) is
   fight/classes.zig above them.
@@ -99,9 +108,10 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   systems/ (q and a 2026-12-11, cx-st-game): subfolders mirroring the parts, weapons/ scrolls/
   forms/ fight/ world/ cards/ audio/ fx/, each test beside the part it drives, test_util at the
   top; the tick's sound out in systems/audio/, the particle recipes in systems/fx/; the worn
-  cards in play are systems/cards/Worn.zig (Binder is the binder). input/ (rank 1) holds the
-  controls and the pad; every menu's state is in ui/ (Bag, skilltree_menu, cards_menu, motion);
-  the frame laps are systems/laps.zig; the player's form tests are test_<form>_form.zig.
+  cards in play are cards/Worn.zig, what they do systems/cards/worn.zig (Binder is the binder).
+  input/ (rank 1) holds the controls and the pad; every menu's state is in ui/ (Bag,
+  skilltree_menu, cards_menu, motion); the frame laps are systems/laps.zig; the player's form
+  tests are test_<form>_form.zig.
   art, audio, view, fight (q and a 2026-12-11, cx-st-art, confirmed): art/ a file per actor
   (player.zig, forms/, mobs.zig + mobs/, onlooker, dummy, fx), props, hud + font, menu/, and
   base/ for the blob readers and shared leaves; audio/sounds becomes recipes/ (weapons scrolls

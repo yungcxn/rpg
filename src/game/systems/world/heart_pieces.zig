@@ -1,5 +1,5 @@
 //! heart pieces lying in the world: taken once on touch, with a chime and a glint burst
-const FightScene = @import("../fight/Scene.zig");
+const Scene = @import("../Scene.zig");
 const interact = @import("interact.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const player_health = @import("../../player/health.zig");
@@ -10,7 +10,7 @@ const glints = 8;
 const glint_speed = 0.6;
 const glint_z = 6;
 
-pub fn touch(scene: FightScene, skilltree: *Skilltree) void {
+pub fn touch(scene: Scene, skilltree: *Skilltree) void {
     const feet = scene.player.feet_middle();
     for (overworld.baked.heart_piece_pos, 0..) |spot, i| {
         if (scene.progress.pieces_taken.isSet(i) or !interact.in_tile(feet, spot)) continue;

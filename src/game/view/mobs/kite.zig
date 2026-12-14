@@ -81,6 +81,5 @@ pub fn add_flight(sorted: *Sorted, mobs: *const EntitiesMobs, tick: u32, i: usiz
 }
 
 comptime {
-    std.debug.assert(max_wire_dots + 1 <= Sorted.ground_max);
     std.debug.assert(Reel.spread < std.math.pi);
 }

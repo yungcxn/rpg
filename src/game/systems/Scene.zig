@@ -2,33 +2,33 @@
 // the clock read once, and the sound out placed from the player; Game.zig builds it each tick
 
 const std = @import("std");
-const Player = @import("../../Player.zig");
-const Skilltree = @import("../../Skilltree.zig");
-const player_health = @import("../../player/health.zig");
-const PlayerInventory = @import("../../player/Inventory.zig");
-const EntitiesMobs = @import("../../entities/Mobs.zig");
-const EntitiesProgress = @import("../../entities/Progress.zig");
-const EntitiesStatus = @import("../../entities/Status.zig");
-const EntitiesShots = @import("../../entities/Shots.zig");
-const EntitiesDummy = @import("../../entities/Dummy.zig");
-const fx_particles = @import("../../fx/particles.zig");
-const FxJuice = @import("../../fx/Juice.zig");
-const FxRing = @import("../../fx/Ring.zig");
-const AudioHush = @import("../../audio/Hush.zig");
-const audio_kit = @import("../../audio/kit.zig");
-const audio_sfx = @import("../../audio/sfx.zig");
-const WorldClouds = @import("../../world/Clouds.zig");
-const world_weather = @import("../../world/weather.zig");
-const world_grid = @import("../../world/grid.zig");
-const FightEdge = @import("../../fight/Edge.zig");
-const CardsBinder = @import("../../cards/Binder.zig");
-const input_controls = @import("../../input/controls.zig");
-const carry = @import("carry.zig");
-const hits = @import("hits.zig");
-const Grip = @import("Grip.zig");
+const Player = @import("../Player.zig");
+const Skilltree = @import("../Skilltree.zig");
+const player_health = @import("../player/health.zig");
+const PlayerInventory = @import("../player/Inventory.zig");
+const PlayerSwing = @import("../player/Swing.zig");
+const PlayerSteps = @import("../player/Steps.zig");
+const PlayerCarry = @import("../player/Carry.zig");
+const EntitiesMobs = @import("../entities/Mobs.zig");
+const EntitiesProgress = @import("../entities/Progress.zig");
+const EntitiesStatus = @import("../entities/Status.zig");
+const EntitiesShots = @import("../entities/Shots.zig");
+const EntitiesDummy = @import("../entities/Dummy.zig");
+const fx_particles = @import("../fx/particles.zig");
+const FxJuice = @import("../fx/Juice.zig");
+const FxRing = @import("../fx/Ring.zig");
+const AudioHush = @import("../audio/Hush.zig");
+const audio_kit = @import("../audio/kit.zig");
+const audio_sfx = @import("../audio/sfx.zig");
+const WorldClouds = @import("../world/Clouds.zig");
+const world_weather = @import("../world/weather.zig");
+const world_grid = @import("../world/grid.zig");
+const FightEdge = @import("../fight/Edge.zig");
+const CardsBinder = @import("../cards/Binder.zig");
+const input_controls = @import("../input/controls.zig");
+const PlayerGrip = @import("../player/Grip.zig");
 const CardsWorn = @import("../cards/Worn.zig");
-const WorldUses = @import("../world/Uses.zig");
-const audio_player_sounds = @import("../audio/player_sounds.zig");
+const ItemsUses = @import("../items/Uses.zig");
 const recipes = @import("recipes");
 const engine = @import("engine");
 const Sounds = @import("engine").Sounds(recipes.Id);
@@ -36,6 +36,7 @@ const Sounds = @import("engine").Sounds(recipes.Id);
 const Scene = @This();
 
 const wander_salt = 0x500;
+pub const hit_wander = 16;
 
 player: *Player,
 vitals: *player_health.Vitals,
@@ -50,12 +51,12 @@ shots: *EntitiesShots,
 progress: *EntitiesProgress,
 solid: *world_grid.Tiles.Solid,
 clouds: *WorldClouds,
-carrying: *carry.State,
-grip: *?Grip,
-uses: *WorldUses,
-swing: *hits.Swing,
+carrying: *PlayerCarry,
+grip: *?PlayerGrip,
+uses: *ItemsUses,
+swing: *PlayerSwing,
 edge: *FightEdge,
-steps: *audio_player_sounds.Steps,
+steps: *PlayerSteps,
 parts: *fx_particles.Pool,
 juice: *FxJuice,
 ring: *FxRing,
@@ -91,7 +92,7 @@ pub fn cue(scene: Scene, base: recipes.Id, kit_cue: audio_kit.Cue, pan: i8) void
 }
 
 pub fn hit_cue(scene: Scene, base: recipes.Id, kit_cue: audio_kit.Cue, pan: i8) void {
-    scene.cue_off(base, kit_cue, pan, scene.wander(audio_player_sounds.hit_wander));
+    scene.cue_off(base, kit_cue, pan, scene.wander(hit_wander));
 }
 
 fn cue_off(scene: Scene, base: recipes.Id, kit_cue: audio_kit.Cue, pan: i8, off: i8) void {

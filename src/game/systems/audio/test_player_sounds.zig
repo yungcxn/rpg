@@ -8,6 +8,7 @@ const test_util = @import("../test_util.zig");
 const items = @import("../../items.zig");
 const controls = @import("../../input/controls.zig");
 const player_sounds = @import("player_sounds.zig");
+const Scene = @import("../Scene.zig");
 const engine = @import("engine");
 
 test "sounds: steps while walking, roll, pickup, bag, item switch" {
@@ -63,14 +64,14 @@ test "a turn on the move plants a foot (the wolf's claws dig in), a stop the tra
 test "every hit a little off in pitch: within a semitone, many values" {
     const t = std.testing;
     var game = Game.init_plain();
-    var seen: std.StaticBitSet(2 * player_sounds.hit_wander + 1) = .empty;
+    var seen: std.StaticBitSet(2 * Scene.hit_wander + 1) = .empty;
     for (0..200) |k| {
         game.tick = @intCast(k);
-        const wander = game.make_scene().wander(player_sounds.hit_wander);
-        try t.expect(wander >= -player_sounds.hit_wander and wander <= player_sounds.hit_wander);
-        seen.set(@intCast(@as(i16, wander) + player_sounds.hit_wander));
+        const wander = game.make_scene().wander(Scene.hit_wander);
+        try t.expect(wander >= -Scene.hit_wander and wander <= Scene.hit_wander);
+        seen.set(@intCast(@as(i16, wander) + Scene.hit_wander));
     }
-    try t.expect(seen.count() > player_sounds.hit_wander);
+    try t.expect(seen.count() > Scene.hit_wander);
 }
 
 test "the wolf breathes at rest, pants after a long run; the human is silent" {

@@ -1,6 +1,6 @@
 //! the grazer as a sprite: its frames by what it does, facing the player or its lunge
 const timings = @import("../timings.zig");
-const view_mobs = @import("../mobs.zig");
+const lamp = @import("lamp.zig");
 const art_mobs = @import("../../art/mobs.zig");
 const engine = @import("engine");
 const EntitiesMobs = @import("../../entities/Mobs.zig");
@@ -27,12 +27,12 @@ pub fn sprite(
     const shiver = tick / timings.shiver_ticks % art_mobs.windup.len;
     var cell: engine.layout.Cell = @bitCast(switch (mobs.state[i]) {
         .patrol, .chase => cell: {
-            if (view_mobs.called_lit(mobs, i)) break :cell art_mobs.windup[0];
+            if (lamp.called_lit(mobs, i)) break :cell art_mobs.windup[0];
             if (mobs.quiet and !mobs.walked[i]) break :cell art_mobs.walk[0];
             break :cell art_mobs.walk[step];
         },
         .alert => art_mobs.alert,
-        .blind => if (view_mobs.lamp_lost_dark(tick)) art_mobs.alert_dark else art_mobs.alert,
+        .blind => if (lamp.lost_dark(tick)) art_mobs.alert_dark else art_mobs.alert,
         .windup => art_mobs.windup[shiver],
         .lunge => art_mobs.lunge,
         .recover => art_mobs.recover,

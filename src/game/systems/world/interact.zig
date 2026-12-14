@@ -3,7 +3,7 @@ const overworld = @import("../../overworld.zig");
 const Player = @import("../../Player.zig");
 const EntitiesProgress = @import("../../entities/Progress.zig");
 const UiDialogueTalk = @import("../../ui/dialogue/Talk.zig");
-const FightScene = @import("../fight/Scene.zig");
+const Scene = @import("../Scene.zig");
 const engine = @import("engine");
 const interactables = @import("../../entities/interactables.zig");
 const reactions = @import("../../ui/dialogue/reactions.zig");
@@ -31,7 +31,7 @@ pub fn can_talk(player: *const Player) bool {
 }
 
 // one path for every speaker: the words for the player's form, a gift handed over once
-pub fn talk_to(scene: FightScene, talk: *?UiDialogueTalk, who: EntitiesOnlooker.Person) void {
+pub fn talk_to(scene: Scene, talk: *?UiDialogueTalk, who: EntitiesOnlooker.Person) void {
     const reaction = reactions.reaction(who, scene.player.form);
     talk.* = .{ .said = .{ .reply = .{ .who = who, .form = scene.player.form } } };
     const gift = reaction.gift orelse return;
@@ -60,7 +60,7 @@ pub fn interactable_in_reach(player: *const Player) ?usize {
     return null;
 }
 
-pub fn use_interactable(scene: FightScene, talk: *?UiDialogueTalk, i: usize) void {
+pub fn use_interactable(scene: Scene, talk: *?UiDialogueTalk, i: usize) void {
     const map = &overworld.baked;
     const placed: interactables.Placed = .of(map.interactable_kind[i], map.interactable_arg[i]);
     switch (placed) {

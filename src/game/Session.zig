@@ -164,7 +164,7 @@ fn slot_put_back(self: *Session, host: *engine.Host) []const u8 {
 
 fn remote_view(self: *const Session, view: [2]f32) sim.Control.View {
     return .{
-        .cam = sim.overworld.camera(sim.scene.focus(&self.game.player, self.look), view),
+        .cam = sim.overworld.camera(sim.view_camera.focus(&self.game.player, self.look), view),
         .size = view,
     };
 }

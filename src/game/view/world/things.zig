@@ -10,8 +10,8 @@ const art_hud = @import("../../art/hud.zig");
 const art_props = @import("../../art/props.zig");
 const engine = @import("engine");
 const EntitiesProgress = @import("../../entities/Progress.zig");
-const systems_fight_carry = @import("../../systems/fight/carry.zig");
-const SystemsWorldUses = @import("../../systems/world/Uses.zig");
+const PlayerCarry = @import("../../player/Carry.zig");
+const ItemsUses = @import("../../items/Uses.zig");
 const EntitiesDummy = @import("../../entities/Dummy.zig");
 
 const dummy_back_from = 11;
@@ -21,7 +21,7 @@ const laid_foot = [2]f32{ engine.layout.tile_px / 2, 13 };
 pub fn add_objects(
     sorted: *Sorted,
     progress: *const EntitiesProgress,
-    carry: *const systems_fight_carry.State,
+    carry: *const PlayerCarry,
     cam: [2]f32,
     view: [2]f32,
 ) void {
@@ -45,7 +45,7 @@ pub fn add_objects(
 pub fn add_loose(
     sorted: *Sorted,
     parts: *const particles.Pool,
-    carry: *const systems_fight_carry.State,
+    carry: *const PlayerCarry,
     cam: [2]f32,
     view: [2]f32,
 ) void {
@@ -97,7 +97,7 @@ pub fn add_pickups(
 }
 
 // the burning flares and the bait lie on the ground as their icons, the icon's foot at the spot
-pub fn add_laid(sorted: *Sorted, uses: *const SystemsWorldUses, cam: [2]f32, view: [2]f32) void {
+pub fn add_laid(sorted: *Sorted, uses: *const ItemsUses, cam: [2]f32, view: [2]f32) void {
     for (uses.flares.items) |flare| {
         if (flare.live()) add_laid_one(sorted, flare.at, art_props.items.scare_em, cam, view);
     }

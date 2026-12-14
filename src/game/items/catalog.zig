@@ -21,7 +21,7 @@ pub const Ring = struct { strain: nodes.Form, form: ?fight_forms.Id };
 
 pub const Light = struct { radius: f32, color: u32 };
 
-// what a consumable held in a left quickslot does when used (systems/world/Uses.zig)
+// what a consumable held in a left quickslot does when used (systems/world/uses.zig)
 pub const Effect = enum { none, flare, mend, bait };
 
 // the name and about are each language's (ui/text.zig)

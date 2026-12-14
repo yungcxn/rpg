@@ -1,36 +1,34 @@
 //! moving and changing sprites with the y they sort by
 
 const std = @import("std");
-const particles = @import("../fx/particles.zig");
-const tripod = @import("mobs/tripod.zig");
-const mobs = @import("mobs.zig");
-const fatigue = @import("fight/fatigue.zig");
-const vampire = @import("player/vampire.zig");
-const zaps = @import("fight/zaps.zig");
-const thunder = @import("fight/thunder.zig");
-const wellchain = @import("fight/wellchain.zig");
 const engine = @import("engine");
-const mob_types = @import("../entities/mobs/types.zig");
 
 const Sorted = @This();
 pub const Keyed = struct { s: engine.layout.Sprite, key: f32 };
 
-pub const max = 192 + particles.max + mob_types.max * (2 * mobs.bar_w + 2) +
-    mob_types.max * fatigue.sprites_most + tripod.max_sprites + vampire.max_sprites +
-    zaps.max_sprites + wellchain.max_sprites;
-
-pub const ground_max = 192 + thunder.max_sprites;
-
-items: [max]Keyed = undefined,
+// the room is the caller's (scene.zig sizes the frame's by every drawer's most)
+items: []Keyed,
 n: usize = 0,
-ground: [ground_max]engine.layout.Sprite = undefined,
+ground: []engine.layout.Sprite,
 n_ground: usize = 0,
+
+/// room for `most` sorted and `ground_most` ground sprites
+pub fn Buffers(comptime most: usize, comptime ground_most: usize) type {
+    return struct {
+        items: [most]Keyed = undefined,
+        ground: [ground_most]engine.layout.Sprite = undefined,
+
+        pub fn sorted(buffers: *@This()) Sorted {
+            return .{ .items = &buffers.items, .ground = &buffers.ground };
+        }
+    };
+}
 
 /// a flat sprite lying on the ground or standing for it: drawn with the flat props, under
 /// every standing sprite, whatever its y
 pub fn add_ground(sorted: *Sorted, sprite: engine.layout.Sprite) void {
     std.debug.assert(@as(engine.layout.Size, @bitCast(sprite.size)).flat);
-    if (sorted.n_ground == ground_max) return;
+    if (sorted.n_ground == sorted.ground.len) return;
     sorted.ground[sorted.n_ground] = sprite;
     sorted.n_ground += 1;
 }
@@ -40,7 +38,7 @@ pub fn add(sorted: *Sorted, sprite: engine.layout.Sprite) void {
 }
 
 pub fn add_keyed(sorted: *Sorted, sprite: engine.layout.Sprite, key: f32) void {
-    if (sorted.n == max) return;
+    if (sorted.n == sorted.items.len) return;
     sorted.items[sorted.n] = .{ .s = sprite, .key = key };
     sorted.n += 1;
 }

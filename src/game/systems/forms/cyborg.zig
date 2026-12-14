@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const combat = @import("../../fight/combat.zig");
-const FightScene = @import("../fight/Scene.zig");
+const Scene = @import("../Scene.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const recipes = @import("recipes");
 const cyborg = @import("../../fight/forms/cyborg.zig");
@@ -47,7 +47,7 @@ const level_step = 31;
 
 // the hold: the arm loading each time it reaches a level from 2 on, a whole step higher each
 // (level 1 is the tap, it loads nothing)
-pub fn hold(scene: FightScene) void {
+pub fn hold(scene: Scene) void {
     const player = scene.player;
     const level = player.charge_level();
     if (level < 2 or player.arms.charge != cyborg.charge_at[level - 1]) return;
@@ -75,7 +75,7 @@ const ground_squash = 0.5;
 
 /// after the player's update (`was_rolling` the mode before it): the cyborg's dash lands in a
 /// ring of light on the ground
-pub fn landing_ring(scene: FightScene, was_rolling: bool) void {
+pub fn landing_ring(scene: Scene, was_rolling: bool) void {
     const player = scene.player;
     const landed = was_rolling and (player.mode != .roll or player.events.rolled);
     if (player.form != .cyborg or !landed) return;

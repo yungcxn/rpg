@@ -5,24 +5,18 @@
 // heavy lights or puts out a circle of flames turning round the player, drawing mana while it burns
 const std = @import("std");
 const fight_shots = @import("../fight/shots.zig");
-const FxJuice = @import("../../fx/Juice.zig");
-const FightScene = @import("../fight/Scene.zig");
+const FightScene = @import("../Scene.zig");
 const Player = @import("../../Player.zig");
 const hits = @import("../fight/hits.zig");
+const fight_burn = @import("../fight/burn.zig");
 const Shots = @import("../../entities/Shots.zig");
-const Status = @import("../../entities/Status.zig");
 const combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
-const Mobs = @import("../../entities/Mobs.zig");
 const Dummy = @import("../../entities/Dummy.zig");
 const engine = @import("engine");
 const overworld = @import("../../overworld.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
-const clouds = @import("../world/clouds.zig");
 
-pub const bomb_radius = 40;
-pub const bomb_stacks = 2;
-const bomb_embers = 8;
 const bomb_out = 8;
 const gather_every = 4;
 // the twin balls leave this far apart in angle and px across, from the hands
@@ -73,38 +67,6 @@ pub fn throw(scene: FightScene) void {
     const up = Shots.specs.get(.inferno).up;
     const at = @Vector(2, f32){ mid[0] + way[0] * bomb_out, mid[1] - up + way[1] * bomb_out };
     fight_shots.shoot(scene, .inferno, .player, at, way, scene.player.spec().damage);
-}
-
-/// the bomb comes down at `ground`: a wide blast, every mob left standing in it burning two
-/// stacks, a burning ring, smoke, embers and a heavy jolt
-pub fn blast(scene: FightScene, ground: @Vector(2, f32), damage: u16) void {
-    const poise = fight_classes.spec(.fire, .charged).poise;
-    scene.ring.start(ground, .fire);
-    scene.parts.burst(.flame, ground, 2, 24, 2.0, 2.4);
-    scene.parts.burst(.ember, ground, 2, bomb_embers, 1.2, 1.2);
-    scene.parts.burst(.spark, ground, 2, 12, 2.0, 1.6);
-    scene.parts.burst(.clod, ground, 1, 8, 1.6, 1.4);
-    clouds.puff(scene.clouds, .smoke, ground, clouds.arc_smoke * 3);
-    scene.play_at(.inferno_blast, ground[0]);
-    scene.juice.shake = @max(scene.juice.shake, FxJuice.leap_shake_charged + 3);
-    scene.juice.impact = hits.impact_ticks;
-    ignite_all(scene, hits.burst_at(scene, ground, bomb_radius, damage, poise), bomb_stacks);
-}
-
-fn ignite_all(scene: FightScene, standing: Mobs.Set, stacks: u3) void {
-    for (0..scene.mobs.n) |i| {
-        if (standing.isSet(i)) ignite(scene, i, stacks);
-    }
-}
-
-/// `stacks` burn stacks on mob i (none on an immune one), with the catch of the flames
-pub fn ignite(scene: FightScene, i: usize, stacks: u3) void {
-    if (!scene.mobs.alive(i)) return;
-    const most = Status.max_for(scene.mobs.kind[i], .burn);
-    if (!scene.statuses.inflict(i, .burn, most, stacks)) return;
-    const middle = scene.mobs.middle(i);
-    scene.parts.burst(.flame, middle, 4, 6, 0.8, 1.2);
-    scene.play_at(.ignite, middle[0]);
 }
 
 /// the heavy: the fire circle lit, or put out
@@ -162,7 +124,7 @@ pub fn step(circle: *Circle, scene: FightScene) void {
         if (!in_ring(mid, scene.mobs.feet(i))) continue;
         circle.caught[i] = scene.tick + circle_again;
         _ = hits.hit_mob(scene, i, .graze, spec.damage, spec.poise, mid, .clank);
-        ignite(scene, i, 1);
+        fight_burn.ignite(scene, i, 1);
     }
     const dummy = Dummy.feet(overworld.baked.dummy);
     if (scene.tick < circle.dummy_caught or !in_ring(mid, dummy)) return;

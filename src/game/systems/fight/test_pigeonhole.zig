@@ -3,7 +3,8 @@
 const std = @import("std");
 const overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
-const Grip = @import("Grip.zig");
+const PlayerGrip = @import("../../player/Grip.zig");
+const grip = @import("grip.zig");
 const mob_decoy = @import("../../entities/mobs/decoy.zig");
 const engine = @import("engine");
 const mob_kinds = @import("../../entities/mobs/kinds.zig");
@@ -71,15 +72,16 @@ test "the post grips the player, shakes it for its harm once, throws it 64 px, l
     try t.expect(game.player.grip != null);
     try t.expect(game.player.invulnerable());
     var at_throw: @Vector(2, f32) = undefined;
-    while (game.grip) |grip| {
-        if (grip.tick == Grip.hoist_ticks + Grip.shake_ticks) at_throw = game.player.pos;
+    const throw_tick = PlayerGrip.hoist_ticks + PlayerGrip.shake_ticks;
+    while (game.grip) |held| {
+        if (held.tick == throw_tick) at_throw = game.player.pos;
         game.step(.empty);
     }
-    try t.expectEqual(health - Grip.harm, game.vitals.health);
+    try t.expectEqual(health - PlayerGrip.harm, game.vitals.health);
     try t.expectApproxEqAbs(at_throw[0], game.player.pos[0], 0.01);
-    try t.expectApproxEqAbs(at_throw[1] + Grip.throw_px, game.player.pos[1], 0.01);
+    try t.expectApproxEqAbs(at_throw[1] + PlayerGrip.throw_px, game.player.pos[1], 0.01);
     try t.expect(game.player.grip == null and game.player.hop_lift() == 0);
-    try t.expect(game.vitals.hurt_cool > 0 and game.vitals.hurt_cool <= Grip.land_cool);
+    try t.expect(game.vitals.hurt_cool > 0 and game.vitals.hurt_cool <= PlayerGrip.land_cool);
 }
 
 test "a rolling player slips the post; a post knocked out of its hold drops the player" {
@@ -95,7 +97,7 @@ test "a rolling player slips the post; a post knocked out of its hold drops the 
     game.player.set_mode(.idle);
     game.step(.empty);
     try t.expect(game.grip != null);
-    for (0..Grip.hoist_ticks + 4) |_| game.step(.empty);
+    for (0..PlayerGrip.hoist_ticks + 4) |_| game.step(.empty);
     const held = game.player.pos;
     game.mobs.state[0] = .open;
     game.mobs.timer[0] = decoy.jam;
@@ -156,7 +158,7 @@ test "fuzz: thrown at walls from beside them, the gripped feet never stand in so
         game.mobs.pos[0][0] += feet[0] - face[0] * decoy.mouth_out - middle[0];
         game.mobs.pos[0][1] += feet[1] - face[1] * decoy.mouth_out - middle[1];
         game.mobs.face[0] = face;
-        Grip.grab(game.make_scene(), 0);
+        grip.grab(game.make_scene(), 0);
         while (game.grip != null) {
             game.step(.empty);
             try t.expectEqual(null, grid.Tiles.first_solid_in(&game.solid, game.player.feet()));

@@ -1,6 +1,6 @@
 //! Dreck, the never washed knife (kb/design/weapons.txt Dreck): gunk on its cuts, the stuck twist
 
-const FightScene = @import("../fight/Scene.zig");
+const Scene = @import("../Scene.zig");
 const Status = @import("../../entities/Status.zig");
 const combat = @import("../../fight/combat.zig");
 const engine = @import("engine");
@@ -24,7 +24,7 @@ fn percent_of(move: combat.Move) u32 {
 
 /// a cut landed on mob i: by chance a gunk stack up to the level (one more on a weak mob, none
 /// on an immune one); the smear rolls twice, the rip out of the twist fills it
-pub fn cut(scene: FightScene, i: usize) void {
+pub fn cut(scene: Scene, i: usize) void {
     if (!scene.mobs.alive(i)) return;
     const level = 1 + @as(u3, scene.skilltree.blade_gain(.dreck));
     const most = Status.max_of(scene.mobs.kind[i], .gunk, level);
@@ -45,7 +45,7 @@ pub fn cut(scene: FightScene, i: usize) void {
 }
 
 /// the twist stuck in its mobs: each struck one stands pinned on the blade while it waits
-pub fn step(scene: FightScene) void {
+pub fn step(scene: Scene) void {
     const player = scene.player;
     if (player.mode != .attack or !player.stuck_in(player.spec())) return;
     for (0..scene.mobs.n) |i| {

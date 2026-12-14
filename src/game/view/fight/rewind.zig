@@ -7,7 +7,6 @@ const fx_particles_kinds = @import("../../fx/particles/kinds.zig");
 const Rewind = @import("../../cards/Homesick/Rewind.zig");
 const Homesick = @import("../../cards/Homesick.zig");
 const Sorted = @import("../Sorted.zig");
-const kite = @import("../mobs/kite.zig");
 const art_sheet = @import("../../art/base/sheet.zig");
 const engine = @import("engine");
 
@@ -20,10 +19,6 @@ const max_pairs = max_px / 2 + 1;
 pub const max_sprites = 2 * max_pairs + 1;
 // px behind the head drawn white hot, cooler after
 const hot_px = 40;
-
-comptime {
-    std.debug.assert(kite.max_wire_dots + 1 + max_sprites <= Sorted.ground_max);
-}
 
 pub fn add(sorted: *Sorted, rewind: *const Rewind, draw_t: f32) void {
     var out: [max_sprites]engine.layout.Sprite = undefined;

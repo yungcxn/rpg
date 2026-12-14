@@ -1,6 +1,6 @@
 //! the vampire's change in and back on the world: its cues on their ticks, mist, red, light, shake
 
-const FightScene = @import("../fight/Scene.zig");
+const Scene = @import("../Scene.zig");
 const Player = @import("../../Player.zig");
 const lighting = @import("../../world/lighting.zig");
 const art_vampire = @import("../../art/forms/vampire.zig");
@@ -67,7 +67,7 @@ fn flashing(shown: art_vampire.Frame) bool {
 }
 
 // after the player's update, every tick of a vampire change
-pub fn step(scene: FightScene) void {
+pub fn step(scene: Scene) void {
     if (!active(scene.player)) return;
     const into = scene.player.morph_to == .vampire;
     const now = tick(scene.player);

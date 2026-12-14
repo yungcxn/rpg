@@ -1,59 +1,29 @@
 //! lifting, throwing and dropping: the carried object, shots in flight, drops, the gripped player
 
-const Scene = @import("Scene.zig");
+const Scene = @import("../Scene.zig");
 const overworld = @import("../../overworld.zig");
 const interact = @import("../world/interact.zig");
 const particles = @import("../fx/particles.zig");
-const Grip = @import("Grip.zig");
+const grip = @import("grip.zig");
 const decoy = @import("../../entities/mobs/decoy.zig");
 const recipes = @import("recipes");
+const PlayerCarry = @import("../../player/Carry.zig");
 const items = @import("../../items.zig");
 const engine = @import("engine");
 
-pub const Shot = struct {
-    obj: usize,
-    pos: @Vector(2, f32),
-    vel: @Vector(2, f32),
-    z: f32,
-    vz: f32,
-};
-
-pub const Drop = struct {
-    pos: @Vector(2, f32) = .{ 0, 0 },
-    item: items.Id = .apple,
-    alive: bool = false,
-
-    pub fn live(self: Drop) bool {
-        return self.alive;
-    }
-};
-pub const max_drops = 8;
 const throw_speed = 3.2;
 // a release at the mouth starts low: the steeper lift keeps the old 77 px range
 pub const throw_lift = 1.28;
 pub const release_height = 4.0;
 pub const throw_gravity = 0.12;
 const drop_reach = 10;
-pub const lift_ticks = 16;
-pub const throw_ticks = 12;
 const apple_every_bush = 4;
 const apple_every_pot = 3;
-
-pub const Hold = struct { lift: u8 = 0, throw: u8 = 0 };
-
-/// the player's carrying: the object in the hands, the one thrown, the lift and throw poses, the
-/// apples lying about
-pub const State = struct {
-    held: ?usize = null,
-    shot: ?Shot = null,
-    hold: Hold = .{},
-    drops: @import("engine").Pool(Drop, max_drops) = .{},
-};
 
 pub fn lift(scene: Scene, i: usize) void {
     remove_object(scene, i);
     scene.carrying.held = i;
-    scene.carrying.hold = .{ .lift = lift_ticks };
+    scene.carrying.hold = .{ .lift = PlayerCarry.lift_ticks };
     scene.sounds.insert(.lift);
 }
 
@@ -61,7 +31,7 @@ pub fn step(scene: Scene) void {
     scene.carrying.hold.lift -|= 1;
     scene.carrying.hold.throw -|= 1;
     step_shot(scene);
-    Grip.step(scene);
+    grip.step(scene);
 }
 
 pub fn object_in_reach(scene: Scene) ?usize {
@@ -82,7 +52,7 @@ pub fn remove_object(scene: Scene, i: usize) void {
 pub fn throw(scene: Scene) void {
     const i = scene.carrying.held.?;
     scene.carrying.held = null;
-    scene.carrying.hold = .{ .throw = throw_ticks };
+    scene.carrying.hold = .{ .throw = PlayerCarry.throw_ticks };
     const at = interact.feet_and_reach(scene.player);
     const dir = @Vector(2, f32){
         (at[1][0] - at[0][0]) / interact.talk_reach_px,

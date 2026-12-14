@@ -8,8 +8,8 @@ const fight_classes = @import("../../fight/classes.zig");
 const wellchain = @import("../../fight/weapons/wellchain.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const Skilltree = @import("../../Skilltree.zig");
-const fight_carry = @import("../fight/carry.zig");
-const FightScene = @import("../fight/Scene.zig");
+const PlayerCarry = @import("../../player/Carry.zig");
+const Scene = @import("../Scene.zig");
 const fight_hits = @import("../fight/hits.zig");
 const carry = @import("../fight/carry.zig");
 const Dummy = @import("../../entities/Dummy.zig");
@@ -42,7 +42,7 @@ flight: u8 = 0,
 
 /// the cast's line out to where the hook flies this tick, stopped at the first thing on it;
 /// every other blow keeps its box
-pub fn blade(self: *Wellchain, scene: FightScene, box: ?[4]f32) ?[4]f32 {
+pub fn blade(self: *Wellchain, scene: Scene, box: ?[4]f32) ?[4]f32 {
     const player = scene.player;
     const line = box orelse return null;
     if (player.fighter() != .wellchain or player.move != .heavy) return line;
@@ -55,7 +55,7 @@ pub fn blade(self: *Wellchain, scene: FightScene, box: ?[4]f32) ?[4]f32 {
 }
 
 // the nearest mob, the dummy, a pot or a rock the whole line meets; bushes it cuts through
-fn aim(self: *Wellchain, scene: FightScene, line: [4]f32) void {
+fn aim(self: *Wellchain, scene: Scene, line: [4]f32) void {
     self.* = .{ .stop = scene.player.spec().reach };
     for (0..scene.mobs.n) |i| {
         const body = scene.mobs.body_of(i);
@@ -80,7 +80,7 @@ fn aim(self: *Wellchain, scene: FightScene, line: [4]f32) void {
 // edge (a mob is struck, an object only touched so the blade never breaks it)
 fn nearer(
     self: *Wellchain,
-    scene: FightScene,
+    scene: Scene,
     thing: fight_hits.Target,
     box: [4]f32,
     into: f32,
@@ -92,7 +92,7 @@ fn nearer(
 }
 
 /// px from the feet's front edge along the facing to the near edge of `box`
-pub fn out_to(scene: FightScene, box: [4]f32) f32 {
+pub fn out_to(scene: Scene, box: [4]f32) f32 {
     const feet = scene.player.feet();
     return switch (scene.player.dir) {
         .right => box[0] - (feet[0] + feet[2]),
@@ -104,7 +104,7 @@ pub fn out_to(scene: FightScene, box: [4]f32) f32 {
 
 /// after the blade's hits: the hook takes hold where it reached, the reel draws its catch
 /// in, the leap carries the player, the slam lands
-pub fn step(self: *Wellchain, scene: FightScene, box: ?[4]f32) void {
+pub fn step(self: *Wellchain, scene: Scene, box: ?[4]f32) void {
     const player = scene.player;
     if (self.flight > 0) return self.fly(scene);
     if (player.fighter() != .wellchain or player.mode != .attack) {
@@ -148,7 +148,7 @@ fn swinging(self: *const Wellchain, mobs: *const Mobs, skilltree: *const Skilltr
 
 // the round carries the catch once round the feet from the facing, striking each mob it
 // meets; at the end of its swing it lets the catch fly along the facing
-fn swing_round(self: *Wellchain, scene: FightScene, i: u8) void {
+fn swing_round(self: *Wellchain, scene: Scene, i: u8) void {
     const player = scene.player;
     const spec = player.spec();
     const ticks = player.mode_ticks;
@@ -177,7 +177,7 @@ fn swing_round(self: *Wellchain, scene: FightScene, i: u8) void {
 }
 
 // the flung catch flies on its stagger push, striking what it meets
-fn fly(self: *Wellchain, scene: FightScene) void {
+fn fly(self: *Wellchain, scene: Scene) void {
     self.flight -= 1;
     const hold = self.target orelse return;
     const i = switch (hold) {
@@ -193,7 +193,7 @@ fn fly(self: *Wellchain, scene: FightScene) void {
 }
 
 // every other awake mob the catch's body meets takes a mob blow, once a swing
-fn strike_near(self: *Wellchain, scene: FightScene, i: u8, harm: u16) void {
+fn strike_near(self: *Wellchain, scene: Scene, i: u8, harm: u16) void {
     const mobs = scene.mobs;
     const body = mobs.body_of(i);
     for (0..mobs.n) |j| {
@@ -206,7 +206,7 @@ fn strike_near(self: *Wellchain, scene: FightScene, i: u8, harm: u16) void {
     }
 }
 
-fn take_hold(self: *Wellchain, scene: FightScene) void {
+fn take_hold(self: *Wellchain, scene: Scene) void {
     const player = scene.player;
     const spec = player.spec();
     const flown: f32 = @floatFromInt((player.mode_ticks - spec.windup + 1) * wellchain.cast_speed);
@@ -236,7 +236,7 @@ fn take_hold(self: *Wellchain, scene: FightScene) void {
 }
 
 // the hooked pot flies off its tile to break at the feet over the reel
-fn fling_pot(scene: FightScene, i: u16) bool {
+fn fling_pot(scene: Scene, i: u16) bool {
     if (scene.carrying.shot != null) return false;
     const at = (fight_hits.Target{ .object = i }).middle(scene.mobs);
     carry.remove_object(scene, i);
@@ -254,7 +254,7 @@ fn fling_pot(scene: FightScene, i: u16) bool {
 }
 
 // over the reel's active part the hooked mob comes in to a step past the feet
-fn reel(self: *Wellchain, scene: FightScene) void {
+fn reel(self: *Wellchain, scene: Scene) void {
     const player = scene.player;
     const spec = player.spec();
     const hold = self.target orelse return;
@@ -271,7 +271,7 @@ fn reel(self: *Wellchain, scene: FightScene) void {
 }
 
 // over the leap's wind up the body rides the chain to just short of what it hooked
-fn leap(self: *Wellchain, scene: FightScene) void {
+fn leap(self: *Wellchain, scene: Scene) void {
     const player = scene.player;
     const spec = player.spec();
     if (player.mode_ticks >= spec.windup) return;
@@ -297,7 +297,7 @@ pub fn head(
     player: *const Player,
     mobs: *const Mobs,
     skilltree: *const Skilltree,
-    carrying: *const fight_carry.State,
+    carrying: *const PlayerCarry,
 ) ?@Vector(2, f32) {
     if (player.fighter() != .wellchain or player.mode != .attack) return null;
     const spec = player.spec();
@@ -339,7 +339,7 @@ fn line_tip(self: *const Wellchain, player: *const Player) @Vector(2, f32) {
 fn caught_at(
     player: *const Player,
     mobs: *const Mobs,
-    carrying: *const fight_carry.State,
+    carrying: *const PlayerCarry,
     hold: fight_hits.Target,
 ) @Vector(2, f32) {
     return switch (hold) {
@@ -359,7 +359,7 @@ pub const slam_motes = 24;
 const slam_wave_speed = 2.6;
 
 // the hook lands far ahead: a dust wave rolls out flat round its bite, clods, a jolt
-fn slam(scene: FightScene, box: [4]f32) void {
+fn slam(scene: Scene, box: [4]f32) void {
     const ahead = scene.player.dir.ahead();
     const middle = engine.vecmath.middle(box);
     const at = @Vector(2, f32){

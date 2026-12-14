@@ -23,7 +23,7 @@ const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
 const keycaps = @import("keycaps.zig");
 const hud = @import("hud.zig");
-const scene = @import("../scene.zig");
+const camera = @import("../camera.zig");
 const ui_bag = @import("bag.zig");
 const ui_talk = @import("talk.zig");
 const ui_controls = @import("controls.zig");
@@ -150,13 +150,14 @@ pub fn draw(out: []engine.layout.Sprite, game: *const Game, look: View, view: [2
 }
 
 test "talking: every glyph of the page and the label inside the 320 view" {
+    const scene = @import("../scene.zig");
     var game = Game.init();
     const hello: Talk.Said = .{ .reply = .{ .who = .princess, .form = .human } };
     game.talk = .{ .said = hello, .ticks = 10_000, .wait = 0 };
     game.ui.talk = .{ .open = true };
     var buf: [2048]engine.layout.Sprite = undefined;
-    const view = [2]f32{ talk_w + 2 * talk_edge, scene.view_h };
-    const cam = overworld.camera(scene.focus(&game.player, .{}), view);
+    const view = [2]f32{ talk_w + 2 * talk_edge, camera.view_h };
+    const cam = overworld.camera(camera.focus(&game.player, .{}), view);
     const list = scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     var want: usize = 0;
     for (dialogue.princess.pages[0] ++ dialogue.princess.who) |ch| {
@@ -176,9 +177,11 @@ test "talking: every glyph of the page and the label inside the 320 view" {
 // the bag opens only with no talk and no menu, and Esc in it is its back key, so the windows
 // ready at once are the talk under the menu, or the bag alone
 test "windows: the ones ready at once stay under scene.max_ui, inside the narrowest view" {
+    const scene = @import("../scene.zig");
+    var buf: [scene.max_ui]engine.layout.Sprite = undefined;
     for ([_]bool{ false, true }) |glyphs| {
-        try all_windows(glyphs, .{ .talk = .{ .open = true }, .menu = .{ .open = true } });
-        try all_windows(glyphs, .{ .bag = .{ .open = true } });
+        try all_windows(&buf, glyphs, .{ .talk = .{ .open = true }, .menu = .{ .open = true } });
+        try all_windows(&buf, glyphs, .{ .bag = .{ .open = true } });
     }
 }
 
@@ -195,7 +198,8 @@ const every_said = blk: {
     break :blk out[0..out.len].*;
 };
 
-fn all_windows(glyphs: bool, open: motion.State) !void {
+// `buf` the ui's whole room in a frame
+fn all_windows(buf: []engine.layout.Sprite, glyphs: bool, open: motion.State) !void {
     var game = Game.init();
     const look: View = .{ .pad_glyphs = glyphs };
     _ = game.inventory.add(.lantern, 1);
@@ -209,11 +213,10 @@ fn all_windows(glyphs: bool, open: motion.State) !void {
     game.ui = open;
     game.ui.hud.toast_t = motion.toast_in;
     game.hint_t = motion.toast_in;
-    var buf: [scene.max_ui]engine.layout.Sprite = undefined;
-    const view = [2]f32{ talk_w + 2 * talk_edge, scene.view_h };
-    const hud_count = hud.draw(&buf, &game, false, view[1]);
+    const view = [2]f32{ talk_w + 2 * talk_edge, camera.view_h };
+    const hud_count = hud.draw(buf, &game, false, view[1]);
     const window_count = draw(buf[hud_count..], &game, look, view);
-    try std.testing.expect(hud_count + window_count <= scene.max_ui);
+    try std.testing.expect(hud_count + window_count <= buf.len);
     for (buf[hud_count..][0..window_count]) |sprite| {
         try std.testing.expect(sprite.x >= 0);
         try std.testing.expect(sprite.y >= 0);
@@ -224,11 +227,12 @@ fn all_windows(glyphs: bool, open: motion.State) !void {
 }
 
 test "windows: every glyph inside its plate, tab or keycap, typing, waving, by the arrow" {
+    const scene = @import("../scene.zig");
     var inks: Inks = .{};
     defer inks.map.deinit(std.testing.allocator);
     var buf: [scene.max_ui]engine.layout.Sprite = undefined;
     var look: View = .{};
-    const view = [2]f32{ talk_w + 2 * talk_edge, scene.view_h };
+    const view = [2]f32{ talk_w + 2 * talk_edge, camera.view_h };
     var game = Game.init();
     const tall = comptime blk: {
         const y_advance = art_font.upright[art_font.glyph_index('y').?] + text.gap;
@@ -294,7 +298,7 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
     game.ui.hud.toast_n = 9;
     for (std.enums.values(items.Id)) |item| {
         game.ui.hud.toast_item = @backingInt(item);
-        try text_inside(buf[0..hud.toast(&buf, &game.ui, game.tick, scene.view_h)], &inks);
+        try text_inside(buf[0..hud.toast(&buf, &game.ui, game.tick, camera.view_h)], &inks);
     }
 }
 
@@ -305,24 +309,24 @@ test "the toast with the bag out sits below the bag's slots, clear of the whole 
     game.ui.hud.toast_n = 9;
     game.ui.bag = .{ .open = true };
     var buf: [64]engine.layout.Sprite = undefined;
-    for ([_]f32{ engine.frame.min_view_h, scene.view_h }) |view_h| {
+    for ([_]f32{ engine.frame.min_view_h, camera.view_h }) |view_h| {
         const list = buf[0..hud.toast(&buf, &game.ui, game.tick, view_h)];
         var top: f32 = view_h;
         for (list) |sprite| top = @min(top, sprite.y);
         const bag_h: f32 = @floatFromInt(bag_size.h);
         const plate_bottom = @floor(view_h / 2) - @as(f32, @floatFromInt(bag_size.h / 2)) + bag_h;
         try t.expect(top >= plate_bottom - plate.inset);
-        if (view_h == scene.view_h) try t.expect(top >= plate_bottom);
+        if (view_h == camera.view_h) try t.expect(top >= plate_bottom);
     }
     game.ui.bag = .{};
-    var top: f32 = scene.view_h;
+    var top: f32 = camera.view_h;
     for (buf[0..hud.toast(
         &buf,
         &game.ui,
         game.tick,
-        scene.view_h,
+        camera.view_h,
     )]) |sprite| top = @min(top, sprite.y);
-    try t.expect(top < scene.view_h / 2);
+    try t.expect(top < camera.view_h / 2);
 }
 
 fn text_inside(list: []const engine.layout.Sprite, inks: *Inks) !void {
@@ -429,12 +433,12 @@ fn tab_names(comptime speeches: anytype) [speeches.len][]const u8 {
 
 comptime {
     @setEvalBranchQuota(10_000_000);
-    if (talk_w + 2 * talk_edge > scene.min_view_w) @compileError("the talk window off its edges");
+    if (talk_w + 2 * talk_edge > camera.min_view_w) @compileError("the talk window off its edges");
     if (talk_w - 2 * plate.inset < dialogue.width) {
         @compileError("a talk row wider than the window");
     }
     for ([_]motion.Size{ bag_size, menu_size }) |size| {
-        const too_wide = size.w + 2 > scene.min_view_w;
+        const too_wide = size.w + 2 > camera.min_view_w;
         if (too_wide or size.h + tab_overhang + 2 > engine.frame.min_view_h) {
             @compileError("a window bigger than the smallest view");
         }

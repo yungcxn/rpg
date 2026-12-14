@@ -13,7 +13,7 @@ const ui_controls_menu = @import("../../ui/controls_menu.zig");
 const combat = @import("../../fight/combat.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
-const scene = @import("../scene.zig");
+const camera = @import("../camera.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const keycaps = @import("keycaps.zig");
 const player_health = @import("../../player/health.zig");
@@ -417,7 +417,7 @@ comptime {
             const hearts_end = hud_margin + (hearts - 1) * heart_pitch + heart_w;
             if (minis_x < hearts_end) @compileError("the card minis over the hearts");
             const edge = minis_x + Binder.slots * mini_pitch + hud_margin;
-            if (edge > scene.min_view_w) @compileError("the hud row off the narrowest view");
+            if (edge > camera.min_view_w) @compileError("the hud row off the narrowest view");
             const fill = player_health.bar_fill_total(vessel);
             if (fill > std.math.maxInt(u8)) @compileError("fill over u8");
         }
@@ -428,7 +428,7 @@ comptime {
     }
 
     const icon_w = toast_pad + engine.layout.tile_px + toast_icon_gap;
-    const toast_room = scene.min_view_w - 2 * hud_margin;
+    const toast_room = camera.min_view_w - 2 * hud_margin;
     const text_space: text.layout.Space = .{
         .w = toast_room - icon_w - plate.rim.right,
         .h = toast_h - plate.rim.top - plate.rim.bottom,
@@ -486,7 +486,7 @@ test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks
             return engine.cell.empty;
         }
     }.of;
-    const first = buf[0..draw(&buf, &game, false, scene.view_h)];
+    const first = buf[0..draw(&buf, &game, false, camera.view_h)];
     const sword = art_hud.weapon_sign[@backingInt(combat.Weapon.hedgecutter)];
     const moon = art_hud.weapon_sign[@backingInt(combat.Weapon.moon)];
     try t.expectEqual(sword[0], sign_cell(first, at));
@@ -496,7 +496,7 @@ test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks
     try t.expectEqual(combat.Weapon.moon, game.player.weapon);
     const want = [_]u32{ sword[1], sword[1], sword[2], moon[2], moon[1], moon[1], moon[0] };
     for (want) |cell| {
-        try t.expectEqual(cell, sign_cell(buf[0..draw(&buf, &game, false, scene.view_h)], at));
+        try t.expectEqual(cell, sign_cell(buf[0..draw(&buf, &game, false, camera.view_h)], at));
         game.step(.empty);
     }
 }
@@ -553,7 +553,7 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
             game.step(.empty);
             const pieces = bar_pieces(vessel);
 
-            const full = buf[0..draw(&buf, &game, false, scene.view_h)];
+            const full = buf[0..draw(&buf, &game, false, camera.view_h)];
             var hearts_seen: usize = 0;
             var fills: usize = 0;
             for (full) |sprite| {
@@ -567,7 +567,7 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
             game.vitals.stamina = @as(f32, @floatFromInt(vessel)) / 2;
             game.step(.empty);
             game.ui.hud.red = 3;
-            const part = buf[0..draw(&buf, &game, false, scene.view_h)];
+            const part = buf[0..draw(&buf, &game, false, camera.view_h)];
             var edge: f32 = 0;
             var box_cells: usize = 0;
             var trail_cells: usize = 0;
@@ -578,7 +578,7 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
             }
             try t.expectEqual(pieces, box_cells);
             try t.expect(trail_cells > 0);
-            try t.expect(edge < scene.min_view_w);
+            try t.expect(edge < camera.min_view_w);
         }
     }
 }
@@ -599,7 +599,7 @@ test "the card minis: three worn stay right of the hearts and hands at every hea
         game.vitals.health = health_max;
         for (&game.cards.worn, 0..) |*slot, index| slot.* = std.enums.values(cards.Id)[index];
         const hearts = health_max / fight_hp.heart;
-        const all = buf[0..draw(&buf, &game, false, scene.view_h)];
+        const all = buf[0..draw(&buf, &game, false, camera.view_h)];
         var last_heart: f32 = 0;
         for (all) |sprite| if (sprite.cell == art_hud.heart_full) {
             last_heart = @max(last_heart, sprite.x + heart_w);

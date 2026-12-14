@@ -6,7 +6,7 @@ const Mobs = @import("../../entities/Mobs.zig");
 const combat = @import("../../fight/combat.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const grid = @import("../../world/grid.zig");
-const FightScene = @import("../fight/Scene.zig");
+const Scene = @import("../Scene.zig");
 const hits = @import("../fight/hits.zig");
 const Knocks = @import("Knocks.zig");
 const Player = @import("../../Player.zig");
@@ -108,7 +108,7 @@ pub fn reset(self: *Boulderhead) void {
     self.roll = null;
 }
 
-pub fn step(self: *Boulderhead, scene: FightScene, knocks: *Knocks, box: ?[4]f32) void {
+pub fn step(self: *Boulderhead, scene: Scene, knocks: *Knocks, box: ?[4]f32) void {
     self.age_spikes(scene);
     self.run_crack(scene);
     self.roll_on(scene, knocks);
@@ -156,7 +156,7 @@ pub fn step(self: *Boulderhead, scene: FightScene, knocks: *Knocks, box: ?[4]f32
 
 /// the way a Boulderhead blow throws mob i: a pendulum swing sideways along its arc,
 /// leaning ahead; any other blow straight away from `from`
-pub fn knock_way(scene: FightScene, i: usize, from: @Vector(2, f32)) @Vector(2, f32) {
+pub fn knock_way(scene: Scene, i: usize, from: @Vector(2, f32)) @Vector(2, f32) {
     const player = scene.player;
     if (player.fighter() == .boulderhead and boulderhead.pendulum(player.move)) {
         const side = swing_side(player.dir, player.spec().motion);
@@ -176,7 +176,7 @@ fn swing_side(dir: engine.Strip.Dir, motion: combat.Motion) @Vector(2, f32) {
 }
 
 // every mob within the crush's radius of its impact thrown outward from it
-fn crush(scene: FightScene, knocks: *Knocks, at: @Vector(2, f32), spec: combat.Spec) void {
+fn crush(scene: Scene, knocks: *Knocks, at: @Vector(2, f32), spec: combat.Spec) void {
     const mobs = scene.mobs;
     const ahead = scene.player.dir.ahead();
     for (0..mobs.n) |i| {
@@ -195,7 +195,7 @@ const toppling: Fatigue.Blow = .{ .way = .in, .heavy = true };
 // the crack's front runs on until its length or a wall, raising spikes as it passes their
 // spots (up to the wall's foot, where the ground heaves); the rising spikes strike, the crack
 // ends once its last ones are up
-pub fn run_crack(self: *Boulderhead, scene: FightScene) void {
+pub fn run_crack(self: *Boulderhead, scene: Scene) void {
     const crack = &(self.crack orelse return);
     defer {
         const spent = crack.run >= boulderhead.crack_px and crack.tail == 0;
@@ -224,7 +224,7 @@ fn front_of(crack: Crack, along: f32) @Vector(2, f32) {
 }
 
 // px the front can run on toward `to`, a px at a time, before a wall stops it (`to`: none)
-fn open_to(scene: FightScene, crack: Crack, to: f32) f32 {
+fn open_to(scene: Scene, crack: Crack, to: f32) f32 {
     var along = crack.run;
     while (along < to) {
         const next = @min(along + 1, to);
@@ -237,7 +237,7 @@ fn open_to(scene: FightScene, crack: Crack, to: f32) f32 {
 }
 
 // the front meets a wall: the ground at its foot heaves, clods and dust thrown back off it
-fn meets_wall(scene: FightScene, crack: Crack, along: f32) void {
+fn meets_wall(scene: Scene, crack: Crack, along: f32) void {
     const at = front_of(crack, along);
     const back = std.math.atan2(-crack.way[1], -crack.way[0]);
     particles.kick_up_ground(scene.parts, scene.vitals.wetness, at, back, 1.2, 4);
@@ -248,7 +248,7 @@ fn meets_wall(scene: FightScene, crack: Crack, along: f32) void {
 
 // a rising spike strikes what stands on its foot: the drop's blow with the whole bar, past any
 // guard, each thing once a drop
-fn spike_strike(scene: FightScene, crack: *Crack, spike: Spike) void {
+fn spike_strike(scene: Scene, crack: *Crack, spike: Spike) void {
     const box = spike.foot();
     const mobs = scene.mobs;
     const sound = hits.sounds_of(.boulderhead).hit;
@@ -274,7 +274,7 @@ fn spike_strike(scene: FightScene, crack: *Crack, spike: Spike) void {
 // the spikes whose spots the front passes from the run's px to `to`: one on the line (a px to
 // either side by turns), a smaller pair either side of it every third spot; mid sized past a
 // third of the run, tall past two thirds
-fn raise_spikes(self: *Boulderhead, scene: FightScene, crack: Crack, to: f32) void {
+fn raise_spikes(self: *Boulderhead, scene: Scene, crack: Crack, to: f32) void {
     const across = @Vector(2, f32){ -crack.way[1], crack.way[0] };
     var k: u32 = 0;
     while (true) : (k += 1) {
@@ -311,7 +311,7 @@ fn raise_spikes(self: *Boulderhead, scene: FightScene, crack: Crack, to: f32) vo
 // in its level's stuff
 fn raise(
     self: *Boulderhead,
-    scene: FightScene,
+    scene: Scene,
     at: @Vector(2, f32),
     size: u2,
     level: u2,
@@ -332,7 +332,7 @@ fn raise(
 
 // the spikes grow old a tick: a glint at the tip as one stands full, grit as it starts to sink,
 // chips as it crumbles away
-fn age_spikes(self: *Boulderhead, scene: FightScene) void {
+fn age_spikes(self: *Boulderhead, scene: Scene) void {
     for (&self.spikes.items) |*spike| {
         if (!spike.up()) continue;
         spike.age += 1;
@@ -361,7 +361,7 @@ pub fn rolling(self: *const Boulderhead, player: *const Player) bool {
 // the millstone rolls out a tick, to the crack's length or a wall, throwing aside each mob
 // it meets once (a blow of its own, then a knock away from its line); then it is reeled back and
 // caught
-fn roll_on(self: *Boulderhead, scene: FightScene, knocks: *Knocks) void {
+fn roll_on(self: *Boulderhead, scene: Scene, knocks: *Knocks) void {
     const roll = &(self.roll orelse return);
     defer self.roll = if (roll.back and roll.out <= 0) null else roll.*;
     if (roll.back) {
@@ -421,7 +421,7 @@ const wall_clods = 4;
 const crack_step = 2;
 
 // the stone lands: the ground kicks up all round, clods and dust thrown out, a jolt
-fn ground_blow(scene: FightScene, at: @Vector(2, f32), clods: usize, jolt: u8) void {
+fn ground_blow(scene: Scene, at: @Vector(2, f32), clods: usize, jolt: u8) void {
     particles.kick_up_ground(scene.parts, scene.vitals.wetness, at, 0, std.math.pi * 2, clods);
     scene.parts.burst(.clod, at, 1, clods, 1.4, 1.4);
     scene.parts.burst(.dust, at, 1, clods, 1.0, 0.3);
@@ -430,7 +430,7 @@ fn ground_blow(scene: FightScene, at: @Vector(2, f32), clods: usize, jolt: u8) v
 
 // the crack's pieces from px `from` to `to` along its run, and the ground its front breaks
 // kicking up ahead of it
-fn lay_crack(scene: FightScene, crack: Crack, to: f32) void {
+fn lay_crack(scene: Scene, crack: Crack, to: f32) void {
     var k: u32 = @intFromFloat(@ceil(crack.run / crack_step));
     while (@as(f32, @floatFromInt(k * crack_step)) < to) : (k += 1) {
         const along: f32 = @floatFromInt(k * crack_step);

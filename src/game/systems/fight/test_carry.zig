@@ -67,22 +67,22 @@ fn airborne_ticks(z0: f32, vz0: f32, gravity: f32) u32 {
 
 test "a lift holds the player still, then the carry walks; a throw plays its frames out" {
     const t = std.testing;
-    const Carry = @import("../fight/carry.zig");
+    const PlayerCarry = @import("../../player/Carry.zig");
     var game = Game.init_plain();
     const spot = overworld.baked.obj_pos[test_util.first_object(.pot)];
     test_util.face_from_below(&game, spot);
     game.step(test_util.press(.interact));
-    try t.expectEqual(Carry.lift_ticks - 1, game.carry.hold.lift);
+    try t.expectEqual(PlayerCarry.lift_ticks - 1, game.carry.hold.lift);
     var walk: controls.Actions = .empty;
     walk.insert(.down);
     const still = game.player.pos;
-    for (0..Carry.lift_ticks - 1) |_| game.step(walk);
+    for (0..PlayerCarry.lift_ticks - 1) |_| game.step(walk);
     try t.expect(game.carry.hold.lift == 0 and game.player.pos[1] == still[1]);
     for (0..4) |_| game.step(walk);
     try t.expect(game.player.pos[1] > still[1] and game.carry.held != null);
     game.step(.empty);
     game.step(test_util.press(.interact));
-    try t.expect(game.carry.held == null and game.carry.hold.throw == Carry.throw_ticks - 1);
-    for (0..Carry.throw_ticks) |_| game.step(.empty);
+    try t.expect(game.carry.held == null and game.carry.hold.throw == PlayerCarry.throw_ticks - 1);
+    for (0..PlayerCarry.throw_ticks) |_| game.step(.empty);
     try t.expectEqual(0, game.carry.hold.throw);
 }

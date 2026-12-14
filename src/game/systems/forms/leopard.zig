@@ -1,5 +1,5 @@
 //! the leopard on the world: a thump and dust where a bound lands and pushes, its eyes at night
-const FightScene = @import("../fight/Scene.zig");
+const Scene = @import("../Scene.zig");
 const Player = @import("../../Player.zig");
 const lighting = @import("../../world/lighting.zig");
 const bound = @import("../../player/bound.zig");
@@ -11,7 +11,7 @@ const eyes_up = 28;
 const eyes_radius = 6;
 const eyes_color = 0xffc76e;
 
-pub fn step(scene: FightScene) void {
+pub fn step(scene: Scene) void {
     const player = scene.player;
     if (player.form != .leopard or player.mode != .roll) return;
     const at = player.feet_middle();

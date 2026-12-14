@@ -13,6 +13,7 @@ const kit = @import("../../audio/kit.zig");
 const Game = @import("../../Game.zig");
 const player_sounds = @import("../audio/player_sounds.zig");
 const hits = @import("../fight/hits.zig");
+const weapons = @import("../weapons.zig");
 const test_util = @import("../test_util.zig");
 const recipes = @import("recipes");
 const Form = @import("../../player/Form.zig");
@@ -234,7 +235,7 @@ test "the howl breaks a grazer's bar around and costs wolf time; claws rake" {
     game.player.mode = .attack;
     game.player.move = .howl;
     const before = game.vitals.wolf_time;
-    hits.cast(game.make_scene(), &game.runs, .howl);
+    weapons.cast(game.make_scene(), &game.runs, .howl);
     try t.expect(game.mobs.open(0));
     try t.expectEqual(test_util.grazer.hp, game.mobs.hp[0]);
     try t.expect(game.vitals.wolf_time < before);

@@ -3,14 +3,14 @@
 const std = @import("std");
 const fight_shots = @import("../fight/shots.zig");
 const FxJuice = @import("../../fx/Juice.zig");
-const FightScene = @import("../fight/Scene.zig");
+const Scene = @import("../Scene.zig");
 const Shots = @import("../../entities/Shots.zig");
 const combat = @import("../../fight/combat.zig");
 const particles = @import("../fx/particles.zig");
 
 /// as a blow of the moon first comes out: its mist or its crescent, and its slam; every tick
 /// each crescent in flight sheds its wake
-pub fn step(scene: FightScene, blade: ?[4]f32) void {
+pub fn step(scene: Scene, blade: ?[4]f32) void {
     shed_wakes(scene);
     if (scene.player.fighter() != .moon or scene.blade_was_out) return;
     const box = blade orelse return;
@@ -22,7 +22,7 @@ pub fn step(scene: FightScene, blade: ?[4]f32) void {
 /// tip too far, the feet in the body), its mist trailing as its wake;
 /// any other swing leaves a cloud of mist ahead of its reach, drifting the way it faced (level 1
 /// a thin one)
-pub fn leave_mist(scene: FightScene, reach: [4]f32) void {
+pub fn leave_mist(scene: Scene, reach: [4]f32) void {
     const dir = scene.player.dir.ahead();
     if (shoots_crescent(scene)) {
         // the reach is a ground box: a level crescent keeps its own height over the feet
@@ -49,7 +49,7 @@ pub fn leave_mist(scene: FightScene, reach: [4]f32) void {
 }
 
 // the late heavy (a chain's finisher) shoots no crescent: not combat.is_heavy
-fn shoots_crescent(scene: FightScene) bool {
+fn shoots_crescent(scene: Scene) bool {
     const heavy = switch (scene.player.move) {
         .heavy, .heavy2, .charged => true,
         else => false,
@@ -59,7 +59,7 @@ fn shoots_crescent(scene: FightScene) bool {
 
 // a crescent drops a wake cloud on its own path every few ticks, wholly behind its middle; the
 // bodies it struck are struck for its wake too, so the wake slows only what the crescent missed
-fn shed_wakes(scene: FightScene) void {
+fn shed_wakes(scene: Scene) void {
     const shots = scene.shots;
     const before = shots.n;
     for (0..before) |i| {
@@ -74,7 +74,7 @@ fn shed_wakes(scene: FightScene) void {
 }
 
 /// the cleave lands: the stone bites the ground ahead, clods fly, the screen jolts
-pub fn slam(scene: FightScene, reach: [4]f32) void {
+pub fn slam(scene: Scene, reach: [4]f32) void {
     if (scene.player.spec().motion != .cleave) return;
     const dir = scene.player.dir.ahead();
     const at = @Vector(2, f32){ reach[0] + reach[2] / 2, reach[1] + reach[3] / 2 };

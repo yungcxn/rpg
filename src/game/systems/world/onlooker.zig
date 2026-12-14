@@ -1,6 +1,6 @@
 //! the princess by the player's form: near or not, her step back and startle with their sounds
 
-const FightScene = @import("../fight/Scene.zig");
+const Scene = @import("../Scene.zig");
 const engine = @import("engine");
 const Onlooker = @import("../../entities/Onlooker.zig");
 const ui_dialogue_reactions = @import("../../ui/dialogue/reactions.zig");
@@ -24,7 +24,7 @@ pub fn near(player: *const Player) bool {
 }
 
 // a gasp as she startles, her skirt's swish and a foot as she steps back, a foot once home
-pub fn step(scene: FightScene, princess: *Onlooker) void {
+pub fn step(scene: Scene, princess: *Onlooker) void {
     const was = princess.*;
     const stance = ui_dialogue_reactions.stance(.princess, scene.player.form);
     princess.step(stance, scene.player.form, near(scene.player));

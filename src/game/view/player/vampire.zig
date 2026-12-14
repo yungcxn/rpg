@@ -241,7 +241,8 @@ test "every form, node and hour: the face on any vampire, its glows with red_eye
                 game.player.form = form;
                 game.skilltree.owned.setPresent(.red_eyes, owned);
                 game.set_hour(hour);
-                var sorted: Sorted = .{};
+                var buffers: Sorted.Buffers(max_sprites, 0) = .{};
+                var sorted = buffers.sorted();
                 const figure = player_look.sprite_at(&game.player, 0);
                 add(&sorted, &game, player_look.drawn(&game.player, figure), 0);
                 count.* = count_unlit(&sorted);

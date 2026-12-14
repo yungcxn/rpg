@@ -21,10 +21,14 @@ const tripod = @import("entities/mobs/tripod.zig");
 const motion = @import("ui/motion.zig");
 const Skilltree = @import("Skilltree.zig");
 const player_health = @import("player/health.zig");
+const PlayerSwing = @import("player/Swing.zig");
+const PlayerSteps = @import("player/Steps.zig");
+const PlayerCarry = @import("player/Carry.zig");
 const laps = @import("systems/laps.zig");
 const Binder = @import("cards/Binder.zig");
 const WorldClouds = @import("world/Clouds.zig");
-const Worn = @import("systems/cards/Worn.zig");
+const CardsWorn = @import("cards/Worn.zig");
+const systems_cards_worn = @import("systems/cards/worn.zig");
 
 const Game = @This();
 const UiWindows = @import("ui/Windows.zig");
@@ -40,15 +44,16 @@ const vampire_change = @import("systems/forms/vampire_change.zig");
 const leopard = @import("systems/forms/leopard.zig");
 const cyborg = @import("systems/forms/cyborg.zig");
 const hits = @import("systems/fight/hits.zig");
-const SystemsFightScene = @import("systems/fight/Scene.zig");
+const SystemsScene = @import("systems/Scene.zig");
 const systems_fight_hurt = @import("systems/fight/hurt.zig");
 const systems_particles = @import("systems/fx/particles.zig");
 const particle_sounds = @import("systems/audio/particle_sounds.zig");
 const fight_carry = @import("systems/fight/carry.zig");
-const Grip = @import("systems/fight/Grip.zig");
+const PlayerGrip = @import("player/Grip.zig");
 const heart_pieces = @import("systems/world/heart_pieces.zig");
 const mob_turn = @import("systems/fight/mob_turn.zig");
-const Uses = @import("systems/world/Uses.zig");
+const ItemsUses = @import("items/Uses.zig");
+const systems_world_uses = @import("systems/world/uses.zig");
 const Status = @import("entities/Status.zig");
 const Shots = @import("entities/Shots.zig");
 const world_clouds = @import("systems/world/clouds.zig");
@@ -99,21 +104,21 @@ prev: controls.Actions = .empty,
 inventory: Inventory = .{},
 skilltree: Skilltree = .{},
 cards: Binder = .{},
-worn: Worn = .{},
+worn: CardsWorn = .{},
 progress: EntitiesProgress = .{},
 
-carry: fight_carry.State = .{},
-grip: ?Grip = null,
-steps: player_sounds.Steps = .{},
+carry: PlayerCarry = .{},
+grip: ?PlayerGrip = null,
+steps: PlayerSteps = .{},
 
 blade_was_out: bool = false,
-swing: hits.Swing = .{},
+swing: PlayerSwing = .{},
 edge: Edge = .{},
 juice: FxJuice = .{},
 // a combat press tapped while the hit stop froze the hands: it goes in as the stop ends
 stop_press: combat.Press = .none,
 statuses: Status = .{},
-uses: Uses = .{},
+uses: ItemsUses = .{},
 
 shots: Shots = .{},
 runs: weapons.Runs = .{},
@@ -159,7 +164,7 @@ pub fn menu_context(self: *Game) menus.Context {
 }
 
 /// the pieces the wide systems act on this tick, the clock read once
-pub fn make_scene(self: *Game) SystemsFightScene {
+pub fn make_scene(self: *Game) SystemsScene {
     return .{
         .player = &self.player,
         .vitals = &self.vitals,
@@ -316,7 +321,7 @@ fn step_tick(self: *Game, actions: controls.Actions) void {
         self.juice.shake -|= 1;
         return;
     }
-    if (self.worn.rewinding(self.make_scene(), &self.calls, &self.beds)) return;
+    if (systems_cards_worn.rewinding(self.make_scene(), &self.calls, &self.beds)) return;
     self.step_props();
     const stride = self.step_player(self.hands(actions));
     self.step_weapons();
@@ -401,7 +406,7 @@ fn hands(self: *Game, actions: controls.Actions) Player.Input {
             world_interact.talk_to(self.make_scene(), &self.talk, .princess);
             self.sounds.insert(.page);
             input = .{};
-        } else if (self.uses.use_held(self.make_scene())) {
+        } else if (systems_world_uses.use_held(self.make_scene())) {
             input = .{};
         }
     }
@@ -450,10 +455,10 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         null;
     self.player.scariness = self.skilltree.level(.scariness);
     self.player.arms.levels = cyborg.levels(&self.skilltree);
-    Worn.roll_out(scene, input.press);
+    systems_cards_worn.roll_out(scene, input.press);
     self.player.update(input, &self.solid);
     cyborg.landing_ring(scene, rolling);
-    self.worn.moved(scene);
+    systems_cards_worn.moved(scene);
     vampire_change.step(scene);
     leopard.step(scene);
     laps.lap(.player);
@@ -532,7 +537,7 @@ fn step_weapons(self: *Game) void {
             roar_sound,
             engine.Mixer.full,
             0,
-            scene.wander(player_sounds.hit_wander),
+            scene.wander(SystemsScene.hit_wander),
         );
     }
     const charging = self.player.move == .charge;
@@ -556,11 +561,11 @@ fn step_weapons(self: *Game) void {
         const price = combat.mana_price(self.player.spec(), self.runs.fire_circle.on);
         self.vitals.mana = @max(0, self.vitals.mana - price);
     }
-    hits.cast(scene, &self.runs, cast);
+    weapons.cast(scene, &self.runs, cast);
     systems_fight_shots.step(scene);
     var drops: [Status.capacity]Status.Drop = undefined;
-    for (self.statuses.tick(&drops)) |drop| Uses.dropped(scene, drop);
-    self.uses.step(scene);
+    for (self.statuses.tick(&drops)) |drop| systems_world_uses.dropped(scene, drop);
+    systems_world_uses.step(scene);
     laps.lap(.world);
 }
 
@@ -568,7 +573,8 @@ fn step_mobs(self: *Game) void {
     const scene = self.make_scene();
     const runs = &self.runs;
     runs.knocks.step(scene);
-    mob_turn.step(scene, &runs.hedge);
+    var fenced: grid.Tiles.Solid = undefined;
+    mob_turn.step(scene, runs.hedge.fenced(scene.solid, &fenced));
     runs.hedge.step(scene);
     runs.zaps.step(scene);
     laps.lap(.mobs);
@@ -648,7 +654,7 @@ fn step_clock(self: *Game) void {
 }
 
 pub fn card_context(self: *const Game) Binder.Context {
-    return Worn.context(&self.player, &self.inventory, self.hour());
+    return CardsWorn.context(&self.player, &self.inventory, self.hour());
 }
 
 /// the look the player's blade shows: its level's, where the weapon swings its own blade art

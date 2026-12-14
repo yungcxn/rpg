@@ -13,6 +13,7 @@ pub const start_health = 3 * fight_hp.heart;
 pub const hurt_ticks = 60;
 pub const wolf_max = 40.0 * 60.0;
 pub const wolf_min = wolf_max / 4.0;
+pub const wet_ground = 0.3;
 pub const stamina_rest_ticks = 40;
 const stamina_regen = 0.3;
 const mana_refill_ticks: f32 = fight_combat.mana_refill_s * engine.layout.ticks_per_second;

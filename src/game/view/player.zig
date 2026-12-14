@@ -25,7 +25,7 @@ const art_props = @import("../art/props.zig");
 const engine = @import("engine");
 const Glowy = @import("../systems/weapons/Glowy.zig");
 const Wellchain = @import("../systems/weapons/Wellchain.zig");
-const SystemsCardsWorn = @import("../systems/cards/Worn.zig");
+const CardsWorn = @import("../cards/Worn.zig");
 const grid = @import("../world/grid.zig");
 const player_look = @import("../player/look.zig");
 
@@ -357,7 +357,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View) flora.Wade {
     // the hurt blink stops with the world: the body rides the rewind seen
     const blinked = game.vitals.hurt_cool > 0 and game.vitals.hurt_cool / blink_ticks % 2 == 1;
     const shown = !blinked or game.worn.rewind.holding();
-    const wade = SystemsCardsWorn.wade(&game.player);
+    const wade = CardsWorn.wade(&game.player);
 
     if (wade.kind != .none) {
         sorted.add_keyed(flora.parted(wade), feet_key + bias.wade_back);

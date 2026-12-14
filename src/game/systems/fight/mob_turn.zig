@@ -6,15 +6,16 @@ const Mobs = @import("../../entities/Mobs.zig");
 const mob_cues = @import("../../entities/mobs/cues.zig");
 const tripod = @import("../../entities/mobs/tripod.zig");
 const overworld = @import("../../overworld.zig");
-const Scene = @import("Scene.zig");
-const Hedge = @import("../weapons/Hedge.zig");
+const Scene = @import("../Scene.zig");
 const hurt = @import("hurt.zig");
 const particles = @import("../fx/particles.zig");
-const Grip = @import("Grip.zig");
+const grip = @import("grip.zig");
+const cards_worn = @import("../cards/worn.zig");
 const mob_specials = @import("../../entities/mobs/specials.zig");
 const hits = @import("hits.zig");
 const Annoy = @import("Annoy.zig");
-const Uses = @import("../world/Uses.zig");
+const Uses = @import("../../items/Uses.zig");
+const world_uses = @import("../world/uses.zig");
 const engine = @import("engine");
 const grid = @import("../../world/grid.zig");
 const mob_kinds = @import("../../entities/mobs/kinds.zig");
@@ -23,7 +24,6 @@ const mob_types = @import("../../entities/mobs/types.zig");
 const Reel = @import("../../entities/mobs/Reel.zig");
 const clouds = @import("../world/clouds.zig");
 const recipes = @import("recipes");
-const player_sounds = @import("../audio/player_sounds.zig");
 
 // the tick rolls' salts, a mob or a step apart below the next
 const crackle_salt = 0x100;
@@ -45,21 +45,16 @@ pub const lamp_z: f32 = 10;
 const stray_dots = 12;
 const crab_roll = mob_kinds.table.get(.crab).freewheel.?;
 
-/// the mobs' turn: each awake one acts, sounds, sheds its kind's effects, then its blows land
-pub fn step(scene: Scene, hedge: *const Hedge) void {
+/// the mobs' turn: each awake one acts, sounds, sheds its kind's effects, then its blows land;
+/// `solid` the walls as the mobs meet them (weapons/Hedge.zig fenced)
+pub fn step(scene: Scene, solid: *const grid.Tiles.Solid) void {
     const player_at = scene.player.feet_middle();
     const hour = scene.hour;
     scene.mobs.quiet = hour < banger_from or hour >= banger_until;
     scene.mobs.track(player_at);
     const view = @Vector(2, f32){ engine.layout.max_view[0], engine.layout.max_view[1] };
     scene.mobs.band = .of_view(overworld.camera(player_at, view), view, mob_types.band_padding_px);
-    var fenced: grid.Tiles.Solid = undefined;
     const cover = &overworld.baked.cover;
-    const solid = if (hedge.holding()) blk: {
-        fenced = scene.solid.*;
-        hedge.fence(&fenced);
-        break :blk &fenced;
-    } else scene.solid;
     const annoy = Annoy.gather(scene);
     for (0..scene.mobs.n) |i| {
         if (scene.mobs.asleep(i)) {
@@ -137,7 +132,7 @@ fn lunge(scene: Scene, i: usize, aim: Annoy.Aim) void {
         .bait => {
             const uses = scene.uses;
             if (!meets(scene, i, uses.bait.at, Uses.bait_box(uses))) return;
-            scene.uses.swatted(scene);
+            world_uses.swatted(scene);
             scene.mobs.landed(i);
             return;
         },
@@ -147,7 +142,7 @@ fn lunge(scene: Scene, i: usize, aim: Annoy.Aim) void {
     if (scene.player.parrying() and scene.mobs.strike(i).parry) {
         const middle = scene.mobs.middle(i);
         scene.mobs.parried(i, scene.player.feet_middle());
-        scene.worn.parried(scene, i);
+        cards_worn.parried(scene, i);
         scene.player.set_mode(.idle);
         const dy = scene.mobs.row(i).feet_dy;
         scene.parts.burst(.spark, .{ middle[0], middle[1] + dy + 1 }, dy, 12, 1.8, 1.4);
@@ -159,7 +154,7 @@ fn lunge(scene: Scene, i: usize, aim: Annoy.Aim) void {
     }
     if (!hurt.open(scene)) return;
     if (scene.mobs.row(i).decoy != null) {
-        Grip.grab(scene, i);
+        grip.grab(scene, i);
         return;
     }
     hurt.by_mob(scene, scene.mobs.strike(i).harm, scene.mobs.middle(i));
@@ -442,7 +437,7 @@ test "a landed parry rings each of its three sounds within a few parries" {
 fn parry_sound(scene: Scene, x: f32) void {
     const pick = parry_rings[parry_ring(scene.tick)];
     const pan = sfx.pan_of(x - scene.player.feet_middle()[0]);
-    const pitch = scene.wander(player_sounds.hit_wander);
+    const pitch = scene.wander(Scene.hit_wander);
     for (pick) |sound| scene.put(sound, engine.Mixer.full, pan, pitch);
 }
 
