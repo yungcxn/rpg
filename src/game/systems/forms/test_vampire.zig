@@ -28,7 +28,11 @@ fn watch(game: *Game) Seen {
         seen.ticks += 1;
         for (game.sounds.entries[0..game.sounds.len]) |entry| seen.sounds.insert(entry.sound);
         seen.frames.set(player_look.frame(&game.player));
-        if (vampire_change.light(game, player_look.sprite(&game.player))) |lit| {
+        if (vampire_change.light(
+            &game.player,
+            game.hour(),
+            player_look.sprite(&game.player),
+        )) |lit| {
             if (lit.radius > 20) seen.flash_lit = true else seen.eyes_lit = true;
         }
         seen.mist = @max(seen.mist, game.parts.count(.mist));
@@ -82,8 +86,16 @@ test "the vampire's change is untouchable and the wolf's change keeps its own cu
     var with_ring = Game.init_plain();
     _ = with_ring.inventory.add(.moon_ring, 1);
     with_ring.step(test_util.press(.morph));
-    try t.expect(with_ring.sounds.contains(.morph_in) and !vampire_change.active(&with_ring));
-    try t.expect(vampire_change.light(&with_ring, player_look.sprite(&with_ring.player)) == null);
+    try t.expect(
+        with_ring.sounds.contains(.morph_in) and !vampire_change.active(&with_ring.player),
+    );
+    try t.expect(
+        vampire_change.light(
+            &with_ring.player,
+            with_ring.hour(),
+            player_look.sprite(&with_ring.player),
+        ) == null,
+    );
 }
 
 test "the change's mist is drawn in front of the body, not behind its opaque coat" {

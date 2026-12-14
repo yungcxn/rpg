@@ -1,6 +1,7 @@
 //! tests: the worn cards in play, each through the game's own step
 
 const std = @import("std");
+const world_interact = @import("../world/interact.zig");
 const player_health = @import("../../player/health.zig");
 const fight_hp = @import("../../fight/hp.zig");
 const cards = @import("../../cards.zig");
@@ -305,14 +306,14 @@ test "the binder opens from the world or the pause menu, wears a card at the wel
     game.cards = .dev();
     game.weather_forced = .{};
     test_util.tap(&game, .cards);
-    try t.expect(game.open(.cards) and !game.open(.menu));
+    try t.expect(game.windows.open(.cards) and !game.windows.open(.menu));
     test_util.tap(&game, .cards);
-    try t.expect(!game.open(.cards) and !game.open(.menu));
+    try t.expect(!game.windows.open(.cards) and !game.windows.open(.menu));
     test_util.feet_at(&game, test_util.by_well());
-    try t.expect(game.near_well());
+    try t.expect(world_interact.near_well(&game.player));
     test_util.tap(&game, .menu);
     test_util.tap(&game, .cards);
-    try t.expect(game.open(.cards) and game.open(.menu));
+    try t.expect(game.windows.open(.cards) and game.windows.open(.menu));
     try t.expectEqual(@as(u8, 0), game.cards.worn_count());
     game.step(.initOne(.interact));
     try t.expect(game.sounds.contains(.sleeve_crinkle));
@@ -326,9 +327,9 @@ test "the binder opens from the world or the pause menu, wears a card at the wel
     try t.expectEqual(@as(?cards.Id, .slow_soul), game.cards.worn[0]);
     try t.expectEqual(Binder.Mini.lit, game.cards.mini_of(0, game.card_context()));
     test_util.tap(&game, .menu);
-    try t.expect(!game.open(.cards) and game.open(.menu));
+    try t.expect(!game.windows.open(.cards) and game.windows.open(.menu));
     test_util.tap(&game, .menu);
-    try t.expect(!game.open(.menu));
+    try t.expect(!game.windows.open(.menu));
 }
 
 test "away from the well the binder refuses a swap" {
@@ -336,7 +337,7 @@ test "away from the well the binder refuses a swap" {
     var game = Game.init_plain();
     game.cards = .dev();
     test_util.feet_at(&game, test_util.by_well() + @Vector(2, f32){ 0, 200 });
-    try t.expect(!game.near_well());
+    try t.expect(!world_interact.near_well(&game.player));
     test_util.tap(&game, .menu);
     test_util.tap(&game, .cards);
     game.step(.initOne(.interact));

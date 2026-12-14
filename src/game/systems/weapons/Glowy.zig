@@ -6,8 +6,9 @@ const fight_shots = @import("../fight/shots.zig");
 const input_controls = @import("../../input/controls.zig");
 const combat = @import("../../fight/combat.zig");
 const Game = @import("../../Game.zig");
+const FightScene = @import("../fight/Scene.zig");
 const Shots = @import("../../entities/Shots.zig");
-const game_sound = @import("../audio/sound.zig");
+const Player = @import("../../Player.zig");
 const particles = @import("../fx/particles.zig");
 const particle_kinds = @import("../../fx/particles/kinds.zig");
 const recipes = @import("recipes");
@@ -39,8 +40,8 @@ pub const Cut = enum { open, armed, missed };
 
 /// the fire burning under Glowy's swing or spin sound `swing` at its blade level
 /// (kb/design/weapons.txt weapon sounds), null at level 1 and for every other sound
-pub fn fire(game: *const Game, swing: recipes.Id) ?recipes.Id {
-    const gain = game.blade_gain(.glowy);
+pub fn fire(scene: FightScene, swing: recipes.Id) ?recipes.Id {
+    const gain = scene.skilltree.blade_gain(.glowy);
     if (gain == 0) return null;
     const row: [2]recipes.Id = switch (swing) {
         .swing_glowy => .{ .glowy_fire_swing_2, .glowy_fire_swing_3 },
@@ -59,73 +60,72 @@ cut: Cut = .open,
 flown: f32 = 0,
 
 /// the blade in flight, null while it is in the hand
-pub fn thrown(game: *const Game) ?usize {
-    const shots = &game.shots;
+pub fn thrown(shots: *const Shots) ?usize {
     return for (shots.kind[0..shots.n], 0..) |kind, i| {
         if (kind == .glowy) break i;
     } else null;
 }
 
 /// the hand the blade flies home to, in the air as the shot's middle
-pub fn hand(game: *const Game) @Vector(2, f32) {
-    const feet = game.player.feet_middle();
+pub fn hand(player: *const Player) @Vector(2, f32) {
+    const feet = player.feet_middle();
     return .{ feet[0], feet[1] - Shots.specs.get(.glowy).up };
 }
 
 /// the charged heavy throws the blade as its blade would come out; it strikes nothing itself
-pub fn blade(game: *Game, box: ?[4]f32) ?[4]f32 {
-    const player = &game.player;
+pub fn blade(self: *Glowy, scene: FightScene, box: ?[4]f32) ?[4]f32 {
+    const player = scene.player;
     const throwing = player.fighter() == .glowy and player.mode == .attack and
         player.move == .charged;
     if (!throwing) return box;
 
     const lets_go = box != null and player.mode_ticks == player.spec().windup and
-        thrown(game) == null;
+        thrown(scene.shots) == null;
     if (lets_go) {
         const ahead = player.dir.ahead();
         const lead: @Vector(2, f32) = @splat(throw_lead);
-        const damage = combat.leveled(player.spec().damage, game.blade_gain(.glowy));
-        fight_shots.shoot(game, .glowy, .player, hand(game) + ahead * lead, ahead, damage);
-        game.glowy = .{};
+        const damage = combat.leveled(player.spec().damage, scene.skilltree.blade_gain(.glowy));
+        fight_shots.shoot(scene, .glowy, .player, hand(scene.player) + ahead * lead, ahead, damage);
+        self.* = .{};
     }
     return null;
 }
 
 /// while the blade flies the hands are bare: a light calls it home, or close to the hand arms
 /// the catch's cut; the heavy, the parry and the spell do nothing, the roll goes on
-pub fn bare(game: *Game, press: combat.Press) combat.Press {
-    const i = thrown(game) orelse return press;
+pub fn bare(self: *Glowy, scene: FightScene, press: combat.Press) combat.Press {
+    const i = thrown(scene.shots) orelse return press;
     switch (press) {
         .none, .roll => return press,
         .light => {},
         .heavy, .parry, .spell => return .none,
     }
-    const shots = &game.shots;
+    const shots = scene.shots;
     if (!shots.homing(i)) {
         shots.recall(i);
-        game_sound.play_at(game, .glowy_recall, shots.pos[i][0]);
+        scene.play_at(.glowy_recall, shots.pos[i][0]);
         return .none;
     }
-    if (game.glowy.cut == .open) game.glowy.cut = if (near_hand(game, i)) .armed else .missed;
+    if (self.cut == .open) self.cut = if (near_hand(scene, i)) .armed else .missed;
     return .none;
 }
 
 /// the homing blade turns to the hand, caught once it would reach it this tick; from level 2
 /// the stick steers it: going out it turns toward the stick, homing it bows that way
-pub fn step(game: *Game, blade_box: ?[4]f32) void {
-    if (blade_box) |box| shed(game, box);
-    const i = thrown(game) orelse return;
-    spin(game, i);
-    const shots = &game.shots;
-    const steer = if (game.skilltree.has_class_rule(.glowy)) stick(game) else null;
+pub fn step(self: *Glowy, scene: FightScene, blade_box: ?[4]f32) void {
+    if (blade_box) |box| shed(scene, box);
+    const i = thrown(scene.shots) orelse return;
+    self.spin(scene, i);
+    const shots = scene.shots;
+    const steer = if (scene.skilltree.has_class_rule(.glowy)) stick(scene) else null;
     if (!shots.homing(i)) {
         if (steer) |way| shots.dir[i] = turned(shots.dir[i], way, steer_turn);
         return;
     }
-    const to = hand(game) - shots.pos[i];
+    const to = hand(scene.player) - shots.pos[i];
     const left = std.math.hypot(to[0], to[1]);
     const next_speed = Shots.speed_at(Shots.specs.get(.glowy), shots.age[i] +| 1);
-    if (left <= next_speed) return catch_it(game, i);
+    if (left <= next_speed) return self.catch_it(scene, i);
 
     const home = to / @as(@Vector(2, f32), @splat(left));
     const bend: f32 = if (steer != null) home_bow else 0;
@@ -152,15 +152,15 @@ const flame_drift = 0.35;
 // the thrown blade trails a lick of flame every this many ticks from level 2
 const trail_every = 2;
 
-fn shed(game: *Game, box: [4]f32) void {
-    if (game.player.fighter() != .glowy) return;
-    const parts = &game.parts;
-    const each = sheds[game.blade_gain(.glowy)];
-    const facing = game.player.dir.ahead();
+fn shed(scene: FightScene, box: [4]f32) void {
+    if (scene.player.fighter() != .glowy) return;
+    const parts = scene.parts;
+    const each = sheds[scene.skilltree.blade_gain(.glowy)];
+    const facing = scene.player.dir.ahead();
     const drift = facing * @as(@Vector(2, f32), @splat(flame_drift));
-    const ember = each.ember_every > 0 and game.player.mode_ticks % each.ember_every == 0;
+    const ember = each.ember_every > 0 and scene.player.mode_ticks % each.ember_every == 0;
     const total = each.glints + each.flames + @intFromBool(ember);
-    const feet = game.player.feet_middle();
+    const feet = scene.player.feet_middle();
     const reach_x = @max(@abs(box[0] - feet[0]), @abs(box[0] + box[2] - feet[0]));
     const reach_y = @max(@abs(box[1] - feet[1]), @abs(box[1] + box[3] - feet[1]));
     const far = std.math.hypot(reach_x, reach_y);
@@ -188,35 +188,35 @@ fn shed(game: *Game, box: [4]f32) void {
 }
 
 // the blade turns as it flies; each half turn at speed whooshes past, higher and louder the faster
-fn spin(game: *Game, i: usize) void {
-    const shots = &game.shots;
+fn spin(self: *Glowy, scene: FightScene, i: usize) void {
+    const shots = scene.shots;
     const spec = Shots.specs.get(.glowy);
     const resting = shots.age[i] >= spec.speeds.len and !shots.homing(i);
     if (resting and shots.struck[i].count() > 0) return;
-    if (game.blade_gain(.glowy) > 0 and shots.age[i] % trail_every == 0) {
+    if (scene.skilltree.blade_gain(.glowy) > 0 and shots.age[i] % trail_every == 0) {
         const ground = [2]f32{ shots.pos[i][0], shots.pos[i][1] + spec.up };
-        const rise = game.parts.range(flame_rise[0], flame_rise[1]);
-        game.parts.emit(.flame, ground, spec.up, .{ 0, 0, rise });
+        const rise = scene.parts.range(flame_rise[0], flame_rise[1]);
+        scene.parts.emit(.flame, ground, spec.up, .{ 0, 0, rise });
     }
 
     const speed = Shots.speed_at(spec, shots.age[i]);
-    const before = @floor(game.glowy.flown / whoosh_px);
-    game.glowy.flown += speed + idle_px;
-    if (speed < whoosh_from or @floor(game.glowy.flown / whoosh_px) == before) return;
+    const before = @floor(self.flown / whoosh_px);
+    self.flown += speed + idle_px;
+    if (speed < whoosh_from or @floor(self.flown / whoosh_px) == before) return;
 
     const share = std.math.clamp((speed - whoosh_from) / (whoosh_top - whoosh_from), 0, 1);
     const gain: u8 = @intFromFloat(@round(engine.Mixer.full * (0.45 + 0.55 * share)));
     const pitch: i8 = @intFromFloat(@round(-40 + 90 * share));
-    game_sound.play_pitched(game, .glowy_spin, shots.pos[i][0], gain, pitch);
-    if (fire(game, .glowy_spin)) |burning| {
-        game_sound.play_pitched(game, burning, shots.pos[i][0], gain, pitch);
+    scene.play_pitched(.glowy_spin, shots.pos[i][0], gain, pitch);
+    if (fire(scene, .glowy_spin)) |burning| {
+        scene.play_pitched(burning, shots.pos[i][0], gain, pitch);
     }
 }
 
 // the stick held this tick as a unit vector, null when let go
-fn stick(game: *const Game) ?@Vector(2, f32) {
-    const x: f32 = @floatFromInt(input_controls.axis(game.prev, .empty, .left, .right));
-    const y: f32 = @floatFromInt(input_controls.axis(game.prev, .empty, .up, .down));
+fn stick(scene: FightScene) ?@Vector(2, f32) {
+    const x: f32 = @floatFromInt(input_controls.axis(scene.held, .empty, .left, .right));
+    const y: f32 = @floatFromInt(input_controls.axis(scene.held, .empty, .up, .down));
     if (x == 0 and y == 0) return null;
     return engine.vecmath.unit_or(.{ x, y }, .{ x, y });
 }
@@ -232,15 +232,15 @@ fn turned(dir: @Vector(2, f32), way: @Vector(2, f32), most: f32) @Vector(2, f32)
 }
 
 /// a respawn puts the blade back in the hand
-pub fn reset(game: *Game) void {
-    if (thrown(game)) |i| game.shots.kill(i);
-    game.glowy = .{};
+pub fn reset(self: *Glowy, scene: FightScene) void {
+    if (thrown(scene.shots)) |i| scene.shots.kill(i);
+    self.* = .{};
 }
 
 // whether it reaches the hand within the cut window, flying on at its speeds
-fn near_hand(game: *const Game, i: usize) bool {
-    const shots = &game.shots;
-    const to = hand(game) - shots.pos[i];
+fn near_hand(scene: FightScene, i: usize) bool {
+    const shots = scene.shots;
+    const to = hand(scene.player) - shots.pos[i];
     var left = std.math.hypot(to[0], to[1]);
     var age = shots.age[i];
     for (0..cut_window) |_| {
@@ -253,36 +253,43 @@ fn near_hand(game: *const Game, i: usize) bool {
 
 // caught armed it goes straight into the cut and the throw's stamina comes back; caught plain
 // it costs a short recovery (a roll runs on); in another class, a morph or a hop it only lands
-fn catch_it(game: *Game, i: usize) void {
-    const at = game.shots.pos[i][0];
-    game.shots.kill(i);
-    const cut = game.glowy.cut == .armed;
-    game.glowy.cut = .open;
-    const player = &game.player;
-    const busy = player.mode == .morph or player.ledge_hop != null or game.grip != null;
+fn catch_it(self: *Glowy, scene: FightScene, i: usize) void {
+    const at = scene.shots.pos[i][0];
+    scene.shots.kill(i);
+    const cut = self.cut == .armed;
+    self.cut = .open;
+    const player = scene.player;
+    const busy = player.mode == .morph or player.ledge_hop != null or scene.grip.* != null;
     const cuts = cut and player.fighter() == .glowy and !busy;
-    game_sound.play_at(game, if (cuts) .glowy_catch_cut else .glowy_catch, at);
-    particles.burst_off(game, .glint, hand(game), player.feet_middle()[1], catch_glints, 0.7);
+    scene.play_at(if (cuts) .glowy_catch_cut else .glowy_catch, at);
+    particles.burst_off(
+        scene.parts,
+        .glint,
+        hand(scene.player),
+        player.feet_middle()[1],
+        catch_glints,
+        0.7,
+    );
     if (player.fighter() != .glowy or busy) return;
     if (cuts) {
-        start(game, .catch_cut);
-        const full: f32 = @floatFromInt(game.skilltree.vessel);
+        start(scene, .catch_cut);
+        const full: f32 = @floatFromInt(scene.skilltree.vessel);
         const back = combat.spec(.glowy, .charged).stamina;
-        game.vitals.stamina = @min(full, game.vitals.stamina + back);
-    } else if (player.mode != .roll) start(game, .caught);
+        scene.vitals.stamina = @min(full, scene.vitals.stamina + back);
+    } else if (player.mode != .roll) start(scene, .caught);
 }
 
 // the player's move begins here, out of the hand's catch: the cut's blade comes out at once
-fn start(game: *Game, move: combat.Move) void {
-    const player = &game.player;
+fn start(scene: FightScene, move: combat.Move) void {
+    const player = scene.player;
     player.set_mode(.attack);
     player.move = move;
     player.mode_ticks = player.spec().windup;
     player.hold = false;
     player.landed = false;
     player.buffered = .none;
-    game.swing = .{};
-    game.edge.started(.glowy, move);
+    scene.swing.* = .{};
+    scene.edge.started(.glowy, move);
 }
 
 const t = std.testing;
@@ -305,11 +312,11 @@ fn field() Game {
 fn throw(game: *Game) !void {
     for (0..combat.charge_full + 2) |_| game.step(test_util.press(.heavy));
     game.step(.empty);
-    try t.expect(thrown(game) != null);
+    try t.expect(thrown(&game.shots) != null);
 }
 
 fn out_px(game: *const Game) f32 {
-    return game.shots.pos[thrown(game).?][0] - hand(game)[0];
+    return game.shots.pos[thrown(&game.shots).?][0] - hand(&game.player)[0];
 }
 
 test "glowy: the full charge throws it 3.5 tiles, fast then slowing, it rests and comes home" {
@@ -318,7 +325,7 @@ test "glowy: the full charge throws it 3.5 tiles, fast then slowing, it rests an
     const first = out_px(&game);
     var far: f32 = first;
     var ticks: usize = 0;
-    while (!game.shots.homing(thrown(&game).?)) : (ticks += 1) {
+    while (!game.shots.homing(thrown(&game.shots).?)) : (ticks += 1) {
         game.step(.empty);
         far = @max(far, out_px(&game));
     }
@@ -328,8 +335,8 @@ test "glowy: the full charge throws it 3.5 tiles, fast then slowing, it rests an
     try t.expectEqual(spec.speeds.len - 1 + spec.hang, ticks);
 
     var home: usize = 0;
-    while (thrown(&game) != null and home < 60) : (home += 1) game.step(.empty);
-    try t.expect(thrown(&game) == null and home < 20);
+    while (thrown(&game.shots) != null and home < 60) : (home += 1) game.step(.empty);
+    try t.expect(thrown(&game.shots) == null and home < 20);
     try t.expectEqual(combat.Move.caught, game.player.move);
 }
 
@@ -405,9 +412,9 @@ test "glowy: while it flies the hands are bare, a light calls it home at once" {
     try t.expect(game.player.mode != .attack);
     game.step(test_util.press(.heavy));
     game.step(.empty);
-    try t.expect(game.player.mode != .attack and !game.shots.homing(thrown(&game).?));
+    try t.expect(game.player.mode != .attack and !game.shots.homing(thrown(&game.shots).?));
     game.step(test_util.press(.attack));
-    try t.expect(game.shots.homing(thrown(&game).?) and game.player.mode != .attack);
+    try t.expect(game.shots.homing(thrown(&game.shots).?) and game.player.mode != .attack);
 }
 
 // caught after a light `before` ticks ahead of the catch (null: none): the move it lands in, the
@@ -417,14 +424,14 @@ fn caught_after(before: ?usize) !struct { combat.Move, f32, bool } {
     try throw(&game);
     var probe = game;
     var ticks: usize = 0;
-    while (thrown(&probe) != null) : (ticks += 1) probe.step(.empty);
+    while (thrown(&probe.shots) != null) : (ticks += 1) probe.step(.empty);
     const press_at = if (before) |early| ticks - early else ticks + 1;
     var stamina: f32 = 0;
     for (0..ticks) |k| {
         stamina = game.vitals.stamina;
         game.step(if (k == press_at) test_util.press(.attack) else .empty);
     }
-    try t.expect(thrown(&game) == null);
+    try t.expect(thrown(&game.shots) == null);
     try t.expect(game.sounds.contains(.glowy_catch_cut) != game.sounds.contains(.glowy_catch));
     const chimed = game.sounds.contains(.glowy_catch_cut);
     return .{ game.player.move, game.vitals.stamina - stamina, chimed };
@@ -448,12 +455,15 @@ test "glowy: each half turn at speed whooshes past, often while fast, never at r
     var early: usize = 0;
     var at_rest: usize = 0;
     var ticks: usize = 0;
-    while (thrown(&game)) |i| : (ticks += 1) {
+    while (thrown(&game.shots)) |i| : (ticks += 1) {
         const before = Shots.speed_at(spec, game.shots.age[i]);
         game.step(.empty);
         const heard = @intFromBool(game.sounds.contains(.glowy_spin));
         if (ticks < 8) early += heard;
-        const after = if (thrown(&game)) |j| Shots.speed_at(spec, game.shots.age[j]) else before;
+        const after = if (thrown(&game.shots)) |j| Shots.speed_at(
+            spec,
+            game.shots.age[j],
+        ) else before;
         if (before == 0 and after == 0) at_rest += heard;
     }
     try t.expect(early >= 2 and at_rest == 0);
@@ -471,14 +481,14 @@ test "glowy: it stops at the first mob, a heavy blow, and home strikes each it p
     const hp = game.mobs.hp[0];
     try throw(&game);
     for (0..10) |_| game.step(.empty);
-    const blow = game.shots.damage[thrown(&game).?];
+    const blow = game.shots.damage[thrown(&game.shots).?];
     try t.expectEqual(hp - blow, game.mobs.hp[0]);
     try t.expectEqual(hp, game.mobs.hp[1]);
-    try t.expect(game.shots.pos[thrown(&game).?][0] < mob_at[0] + 8);
+    try t.expect(game.shots.pos[thrown(&game.shots).?][0] < mob_at[0] + 8);
 
     game.mobs.pos[1] = .{ game.mobs.pos[0][0] - 16, game.mobs.pos[0][1] };
     for (0..40) |_| game.step(.empty);
-    try t.expect(thrown(&game) == null);
+    try t.expect(thrown(&game.shots) == null);
     try t.expectEqual(hp - blow, game.mobs.hp[0]);
     try t.expectEqual(hp - blow / Shots.home_share, game.mobs.hp[1]);
 }
@@ -487,19 +497,19 @@ test "glowy: a wall stops it going out, home it passes walls" {
     var game = field();
     const tile = engine.layout.tile_px;
     try throw(&game);
-    const at = game.shots.pos[thrown(&game).?];
+    const at = game.shots.pos[thrown(&game.shots).?];
     const ground_y = at[1] + Shots.specs.get(.glowy).up;
     game.solid[overworld.tile_index(.{ at[0] + 2 * tile, ground_y })] = true;
     const spec = Shots.specs.get(.glowy);
     var clang = false;
-    while (game.shots.age[thrown(&game).?] < spec.speeds.len) {
+    while (game.shots.age[thrown(&game.shots).?] < spec.speeds.len) {
         game.step(.empty);
         clang = clang or game.sounds.contains(.glowy_wall);
     }
-    try t.expect(game.shots.pos[thrown(&game).?][0] < at[0] + 2 * tile and clang);
-    game.solid[overworld.tile_index(hand(&game) + @Vector(2, f32){ tile, 0 })] = true;
+    try t.expect(game.shots.pos[thrown(&game.shots).?][0] < at[0] + 2 * tile and clang);
+    game.solid[overworld.tile_index(hand(&game.player) + @Vector(2, f32){ tile, 0 })] = true;
     for (0..60) |_| game.step(.empty);
-    try t.expect(thrown(&game) == null);
+    try t.expect(thrown(&game.shots) == null);
 }
 
 const engine = @import("engine");
@@ -510,9 +520,9 @@ fn steered_y(level: u2) !f32 {
     var game = field();
     game.skilltree.set_blade_level(.glowy, level);
     try throw(&game);
-    const from_y = game.shots.pos[thrown(&game).?][1];
+    const from_y = game.shots.pos[thrown(&game.shots).?][1];
     for (0..10) |_| game.step(test_util.press(.down));
-    return game.shots.pos[thrown(&game).?][1] - from_y;
+    return game.shots.pos[thrown(&game.shots).?][1] - from_y;
 }
 
 test "glowy: from level 2 the stick steers the thrown blade, below it flies straight" {

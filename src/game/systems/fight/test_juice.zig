@@ -16,8 +16,8 @@ fn felt(game: *Game, weight: combat.Weight, damage: u16, dummy: bool) Felt {
     game.juice.shake = 0;
     game.juice.impact = 0;
     game.mobs.hp[0] = 1000;
-    if (dummy) fight_hits.hit_dummy(game, 1, damage, weight);
-    if (!dummy) _ = fight_hits.hit_mob(game, 0, weight, damage, 0, .{ 0, 0 }, .clank);
+    if (dummy) fight_hits.hit_dummy(game.make_scene(), 1, damage, weight);
+    if (!dummy) _ = fight_hits.hit_mob(game.make_scene(), 0, weight, damage, 0, .{ 0, 0 }, .clank);
     const juice = game.juice;
     return .{ .stop = juice.hit_stop, .shake = juice.shake, .flash = juice.impact > 0 };
 }
@@ -65,7 +65,7 @@ test "juice: a felling or breaking blow holds longer, capped; a mob going down b
     try t.expect(oil > 0);
     game.mobs.hp[0] = 1;
     game.juice.hit_stop = 0;
-    _ = fight_hits.hit_mob(&game, 0, .big, 1, 0, .{ 0, 0 }, .clank);
+    _ = fight_hits.hit_mob(game.make_scene(), 0, .big, 1, 0, .{ 0, 0 }, .clank);
     try t.expect(!game.mobs.alive(0));
     try t.expect(game.juice.hit_stop > big.stop);
     try t.expect(game.juice.hit_stop <= fight_hits.max_stop);

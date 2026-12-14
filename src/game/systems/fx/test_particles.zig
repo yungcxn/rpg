@@ -139,7 +139,7 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
         game.player.weapon = w;
         game.player.dir = if (level == 1) .left else .right;
         for (twig[0..level]) |node| game.skilltree.owned.insert(node);
-        systems_particles.blade_hit(&game, .{ 200, 200 }, 210, .{ 180, 204 });
+        systems_particles.blade_hit(game.make_scene(), .{ 200, 200 }, 210, .{ 180, 204 });
         try t.expectEqual(@as(usize, 1), game.parts.count(.blade_hit));
         try t.expectEqual(w == .bridgebreaker and level == 2, game.parts.count(.paint) > 0);
         var i: usize = 0;
@@ -155,7 +155,7 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
     };
     var game = Game.init_plain();
     game.player.weapon = .fire;
-    systems_particles.blade_hit(&game, .{ 200, 200 }, 210, .{ 180, 204 });
+    systems_particles.blade_hit(game.make_scene(), .{ 200, 200 }, 210, .{ 180, 204 });
     try t.expectEqual(@as(usize, 0), game.parts.count(.blade_hit));
 }
 
@@ -169,7 +169,7 @@ test "Reach's heavies ring the bell's hit at every level, its jabs hit as their 
         game.player.move = move;
         game.player.dir = .right;
         game.skilltree.set_blade_level(.reach, @intCast(level + 1));
-        systems_particles.blade_hit(&game, .{ 200, 200 }, 210, .{ 180, 204 });
+        systems_particles.blade_hit(game.make_scene(), .{ 200, 200 }, 210, .{ 180, 204 });
         var i: usize = 0;
         while (game.parts.kind[i] != .blade_hit) i += 1;
         const want: art_player.sword.BladeLook = if (move == .light1) @intCast(level) else 1;

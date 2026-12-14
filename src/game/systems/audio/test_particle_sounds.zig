@@ -28,13 +28,13 @@ test "touchdowns: a burst is one sound to its side, a lone one sometimes, far an
         game.tick = @intCast(tick);
         game.sounds = .empty;
         const burst: [8]particles.Pool.Touch = @splat(touch(&game, .spark, 60));
-        particle_sounds.hear(&game, &burst);
+        particle_sounds.hear(game.make_scene(), &burst);
         const landed = game.sounds.of(.spark_land).?;
         try t.expect(landed.pan > 0 and landed.gain > 0);
         burst_heard += 1;
 
         game.sounds = .empty;
-        particle_sounds.hear(&game, &.{touch(&game, .leaf_rust, -30)});
+        particle_sounds.hear(game.make_scene(), &.{touch(&game, .leaf_rust, -30)});
         if (game.sounds.of(.leaf_land)) |leaf| {
             try t.expect(leaf.pan < 0);
             lone_heard += 1;
@@ -45,7 +45,7 @@ test "touchdowns: a burst is one sound to its side, a lone one sometimes, far an
             touch(&game, .drop, sfx.hear_px + 20),
             touch(&game, .ember, 5),
         };
-        particle_sounds.hear(&game, &unheard);
+        particle_sounds.hear(game.make_scene(), &unheard);
         try t.expectEqual(@as(usize, 0), game.sounds.count());
     }
     try t.expectEqual(@as(u32, ticks), burst_heard);

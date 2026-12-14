@@ -7,10 +7,13 @@ const std = @import("std");
 const FxJuice = @import("../../fx/Juice.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
+const FightScene = @import("../fight/Scene.zig");
 const Dummy = @import("../../entities/Dummy.zig");
 const hits = @import("../fight/hits.zig");
 const Status = @import("../../entities/Status.zig");
 const Zaps = @import("Zaps.zig");
+const Player = @import("../../Player.zig");
+const world_weather = @import("../../world/weather.zig");
 const combat = @import("../../fight/combat.zig");
 
 const echo_salt = 0x200;
@@ -80,49 +83,49 @@ held: f32 = 0,
 
 /// a fork: lightning leaps from the hands to the nearest mob ahead in reach (or the dummy), then
 /// jumps on to charged mobs near it (`jumps` times); with nobody ahead it crackles into the ground
-pub fn fork(game: *Game, jumps: u2) void {
-    const from = game.player.hands();
-    const spec = game.player.spec();
-    const target = ahead(game) orelse {
-        const way = game.player.dir.ahead();
-        const feet = game.player.feet_middle();
+pub fn fork(scene: FightScene, zaps: *Zaps, jumps: u2) void {
+    const from = scene.player.hands();
+    const spec = scene.player.spec();
+    const target = ahead(scene) orelse {
+        const way = scene.player.dir.ahead();
+        const feet = scene.player.feet_middle();
         const ground = @Vector(2, f32){
             feet[0] + way[0] * fizzle_px,
             feet[1] + way[1] * fizzle_px,
         };
-        Zaps.arc(game, from, ground, false);
-        game.parts.burst(.zap, ground, 1, 6, 1.0, 1.2);
-        game_sound.play_at(game, .fork_crackle, ground[0]);
+        zaps.arc(scene, from, ground, false);
+        scene.parts.burst(.zap, ground, 1, 6, 1.0, 1.2);
+        scene.play_at(.fork_crackle, ground[0]);
         return;
     };
-    const to = target.middle(game);
-    Zaps.arc(game, from, to, false);
-    game_sound.play_at(game, .fork_crackle, to[0]);
+    const to = target.middle(scene.mobs);
+    zaps.arc(scene, from, to, false);
+    scene.play_at(.fork_crackle, to[0]);
     switch (target) {
         .mob => |i| {
-            _ = hits.hit_mob(game, i, .light, spec.damage, spec.poise, from, .bolt_hit);
-            charge(game, i, 1);
-            jump(game, i, jumps, spec.damage);
+            _ = hits.hit_mob(scene, i, .light, spec.damage, spec.poise, from, .bolt_hit);
+            charge(scene, i, 1);
+            jump(scene, zaps, i, jumps, spec.damage);
         },
         .dummy => {
-            hits.hit_dummy(game, if (to[0] < from[0]) -1 else 1, spec.damage, .light);
-            game.parts.burst(.zap, to, 1, 4, 1.0, 1.2);
+            hits.hit_dummy(scene, if (to[0] < from[0]) -1 else 1, spec.damage, .light);
+            scene.parts.burst(.zap, to, 1, 4, 1.0, 1.2);
         },
         .object => unreachable,
     }
 }
 
 // the nearest living mob in the fork's cone and reach, or the dummy when it stands nearer
-fn ahead(game: *const Game) ?hits.Target {
-    const way = game.player.dir.ahead();
-    const feet = game.player.feet_middle();
+fn ahead(scene: FightScene) ?hits.Target {
+    const way = scene.player.dir.ahead();
+    const feet = scene.player.feet_middle();
     var best: ?hits.Target = null;
     var best_px: f32 = fork_px;
     if (in_cone(feet, way, Dummy.feet(overworld.baked.dummy), best_px)) |distance| {
         best = .dummy;
         best_px = distance;
     }
-    const mobs = &game.mobs;
+    const mobs = scene.mobs;
     for (0..mobs.n) |i| {
         if (!mobs.alive(i)) continue;
         const distance = in_cone(feet, way, mobs.feet(i), best_px) orelse continue;
@@ -143,39 +146,39 @@ fn in_cone(from: @Vector(2, f32), way: @Vector(2, f32), to: @Vector(2, f32), rea
 
 /// from mob `from` it jumps `jumps` times, each to the nearest charged mob in reach not yet
 /// struck by it: an arc, the fork's damage, another charge stack
-pub fn jump(game: *Game, from: usize, jumps: u2, damage: u16) void {
-    const mobs = &game.mobs;
+pub fn jump(scene: FightScene, zaps: *Zaps, from: usize, jumps: u2, damage: u16) void {
+    const mobs = scene.mobs;
     var struck: Mobs.Set = .empty;
     struck.set(from);
     var at = from;
     for (0..jumps) |_| {
-        const to = nearest_charged(game, at, struck) orelse return;
+        const to = nearest_charged(scene, at, struck) orelse return;
         struck.set(to);
         const origin = mobs.middle(at);
-        Zaps.arc(game, origin, mobs.middle(to), false);
-        _ = hits.hit_mob(game, to, .graze, damage, thunder.bolt_poise, origin, .charge_zap);
-        charge(game, to, 1);
+        zaps.arc(scene, origin, mobs.middle(to), false);
+        _ = hits.hit_mob(scene, to, .graze, damage, thunder.bolt_poise, origin, .charge_zap);
+        charge(scene, to, 1);
         at = to;
     }
 }
 
-fn nearest_charged(game: *const Game, from: usize, struck: Mobs.Set) ?usize {
-    const Seen = struct { game: *const Game, struck: Mobs.Set };
-    const seen: Seen = .{ .game = game, .struck = struck };
-    return game.mobs.nearest(game.mobs.middle(from), jump_px, seen, struct {
+fn nearest_charged(scene: FightScene, from: usize, struck: Mobs.Set) ?usize {
+    const Seen = struct { scene: FightScene, struck: Mobs.Set };
+    const seen: Seen = .{ .scene = scene, .struck = struck };
+    return scene.mobs.nearest(scene.mobs.middle(from), jump_px, seen, struct {
         fn passed(context: Seen, j: usize) bool {
             if (context.struck.isSet(j)) return true;
-            return context.game.statuses.stacks(Status.Carrier.mob(j), .charge) == 0;
+            return context.scene.statuses.stacks(Status.Carrier.mob(j), .charge) == 0;
         }
     }.passed);
 }
 
 /// `stacks` charge stacks on mob i (none on an immune one)
-pub fn charge(game: *Game, i: usize, stacks: u3) void {
-    if (!game.mobs.alive(i)) return;
-    const most = Status.max_for(game.mobs.kind[i], .charge);
+pub fn charge(scene: FightScene, i: usize, stacks: u3) void {
+    if (!scene.mobs.alive(i)) return;
+    const most = Status.max_for(scene.mobs.kind[i], .charge);
     const carrier = Status.Carrier.mob(i);
-    for (0..stacks) |_| game.statuses.add(carrier, .charge, Status.rules.get(.charge).ticks, most);
+    for (0..stacks) |_| scene.statuses.add(carrier, .charge, Status.rules.get(.charge).ticks, most);
 }
 
 fn lerp(a: f32, b: f32, f: f32) f32 {
@@ -183,29 +186,27 @@ fn lerp(a: f32, b: f32, f: f32) f32 {
 }
 
 /// the spot a strike of charge `f` lands on: further ahead of the feet the longer the hold
-pub fn mark(game: *const Game, held: f32) @Vector(2, f32) {
-    const way = game.player.dir.ahead();
-    const feet = game.player.feet_middle();
+pub fn mark(player: *const Player, held: f32) @Vector(2, f32) {
+    const way = player.dir.ahead();
+    const feet = player.feet_middle();
     const distance = lerp(reach_least, reach_most, held);
     return .{ feet[0] + way[0] * distance, feet[1] + way[1] * distance };
 }
 
 /// a strike's width: by its charge, wider in rain, wider still in a storm
-pub fn radius(game: *const Game, held: f32) f32 {
-    const weather = game.weather();
+pub fn radius(weather: world_weather.State, held: f32) f32 {
     const wet = 1 + 0.5 * weather.rain() + 0.5 * weather.of(.storm);
     return lerp(radius_least, radius_most, held) * wet;
 }
 
 /// the heavy let go: the strike called on the mark the charge reached, a beat to come (four at
 /// most: a fifth takes the first slot); `big` the charged one
-pub fn call(game: *Game, big: bool) void {
-    const spec = game.player.spec();
-    const storm = &game.thunder;
-    const held = storm.held;
-    const at = mark(game, held);
+pub fn call(self: *Thunder, scene: FightScene, big: bool) void {
+    const spec = scene.player.spec();
+    const held = self.held;
+    const at = mark(scene.player, held);
     // all called: the first slot gives way
-    const slot = storm.strikes.take_free() orelse &storm.strikes.items[0];
+    const slot = self.strikes.take_free() orelse &self.strikes.items[0];
     slot.* = .{
         .at = at,
         .left = delay,
@@ -214,62 +215,61 @@ pub fn call(game: *Game, big: bool) void {
         .damage = spec.damage,
         .poise = spec.poise,
     };
-    storm.held = 0;
-    game_sound.play_at(game, .strike_call, at[0]);
+    self.held = 0;
+    scene.play_at(.strike_call, at[0]);
 }
 
 /// each tick: the called strikes count down and land; the heavy held, its charge grows, the
 /// mark crackles and the charge full snaps ready
-pub fn step(game: *Game, _: ?[4]f32) void {
-    const storm = &game.thunder;
-    storm.flash_left -|= 1;
+pub fn step(self: *Thunder, scene: FightScene, zaps: *Zaps) void {
+    self.flash_left -|= 1;
     // the echoes count first: one a strike queues this tick comes down at the earliest the next
-    for (&storm.echoes.items) |*pending| {
+    for (&self.echoes.items) |*pending| {
         if (pending.left == 0) continue;
         pending.left -= 1;
-        if (pending.left == 0) echo(game, pending.at);
+        if (pending.left == 0) self.echo(scene, zaps, pending.at);
     }
-    for (&storm.strikes.items) |*strike| {
+    for (&self.strikes.items) |*strike| {
         if (strike.left == 0) continue;
         strike.left -= 1;
-        if (strike.left == 0) land(game, strike.*);
+        if (strike.left == 0) self.land(scene, zaps, strike.*);
     }
-    marking(game);
+    self.marking(scene);
 }
 
 // lightning comes down on the spot: the column, a flash, the thunder, everything in reach hit
 // and charged (two stacks from the charged strike)
-fn land(game: *Game, strike: Strike) void {
-    const burst_radius = radius(game, strike.charge);
+fn land(self: *Thunder, scene: FightScene, zaps: *Zaps, strike: Strike) void {
+    const burst_radius = radius(scene.weather, strike.charge);
     const big = strike.big;
-    Zaps.arc(game, .{ strike.at[0], strike.at[1] - column_px }, strike.at, true);
-    game.thunder.flash_at = strike.at;
-    game.thunder.flash_left = flash_ticks;
-    game.parts.burst(.spark, strike.at, 1, 12, 1.8, 2.0);
-    game.parts.burst(.zap, strike.at, 2, 8, 1.4, 1.6);
-    game.parts.burst(.clod, strike.at, 1, 5, 1.2, 1.2);
-    game_sound.play_at(game, .lightning_strike, strike.at[0]);
+    zaps.arc(scene, .{ strike.at[0], strike.at[1] - column_px }, strike.at, true);
+    self.flash_at = strike.at;
+    self.flash_left = flash_ticks;
+    scene.parts.burst(.spark, strike.at, 1, 12, 1.8, 2.0);
+    scene.parts.burst(.zap, strike.at, 2, 8, 1.4, 1.6);
+    scene.parts.burst(.clod, strike.at, 1, 5, 1.2, 1.2);
+    scene.play_at(.lightning_strike, strike.at[0]);
     const jolt: u8 = if (big) FxJuice.leap_shake_charged else FxJuice.leap_shake;
-    game.juice.shake = @max(game.juice.shake, jolt);
-    game.juice.impact = hits.impact_ticks;
+    scene.juice.shake = @max(scene.juice.shake, jolt);
+    scene.juice.impact = hits.impact_ticks;
     const hold: u8 = if (big) freeze_big else freeze;
-    game.juice.hit_stop = @max(game.juice.hit_stop, hold);
-    echoes_of(game, strike);
-    const standing = hits.burst_at(game, strike.at, burst_radius, strike.damage, strike.poise);
+    scene.juice.hit_stop = @max(scene.juice.hit_stop, hold);
+    self.echoes_of(scene, strike);
+    const standing = hits.burst_at(scene, strike.at, burst_radius, strike.damage, strike.poise);
     const stacks: u3 = if (big) 2 else 1;
-    for (0..game.mobs.n) |i| {
-        if (standing.isSet(i)) charge(game, i, stacks);
+    for (0..scene.mobs.n) |i| {
+        if (standing.isSet(i)) charge(scene, i, stacks);
     }
 }
 
 // the strike's echoes queued: one from half a charge, two for the charged strike, each strayed a
 // few px off the spot by a hash and coming a few ticks later
-fn echoes_of(game: *Game, strike: Strike) void {
+fn echoes_of(self: *Thunder, scene: FightScene, strike: Strike) void {
     const by_charge: usize = @intFromFloat(@round(strike.charge * echo_most));
     const count: usize = if (strike.big) echo_most else @min(by_charge, echo_most - 1);
     for (0..count) |placed| {
-        const slot = game.thunder.echoes.take_free() orelse return;
-        const hash = engine.Rng.hash(game.tick, echo_salt +% @as(u32, @intCast(placed)));
+        const slot = self.echoes.take_free() orelse return;
+        const hash = engine.Rng.hash(scene.tick, echo_salt +% @as(u32, @intCast(placed)));
         const dx = @as(f32, @floatFromInt(hash % (2 * echo_stray + 1))) - echo_stray;
         const dy = @as(f32, @floatFromInt((hash >> 8) % (echo_stray + 1))) - echo_stray / 2;
         slot.* = .{ .at = .{ strike.at[0] + dx, strike.at[1] + dy }, .left = echo_late[placed] };
@@ -277,11 +277,11 @@ fn echoes_of(game: *Game, strike: Strike) void {
 }
 
 // an echo bolt comes down: its column, sparks, the flash again; no harm
-fn echo(game: *Game, at: @Vector(2, f32)) void {
-    Zaps.arc(game, .{ at[0], at[1] - column_px }, at, true);
-    game.parts.burst(.zap, at, 2, 5, 1.2, 1.4);
-    game.thunder.flash_at = at;
-    game.thunder.flash_left = flash_ticks;
+fn echo(self: *Thunder, scene: FightScene, zaps: *Zaps, at: @Vector(2, f32)) void {
+    zaps.arc(scene, .{ at[0], at[1] - column_px }, at, true);
+    scene.parts.burst(.zap, at, 2, 5, 1.2, 1.4);
+    self.flash_at = at;
+    self.flash_left = flash_ticks;
 }
 
 // the charge a hold of `ticks` (from the heavy's start) has reached, 0 to 1
@@ -292,30 +292,32 @@ fn charge_of(ticks: u32) f32 {
     return @min(share, 1);
 }
 
-fn marking(game: *Game) void {
-    const player = &game.player;
+fn marking(self: *Thunder, scene: FightScene) void {
+    const player = scene.player;
     const charging = player.fighter() == .thunder and player.mode == .attack and
         player.move == .charge;
     if (!charging) return;
-    const storm = &game.thunder;
-    storm.held = charge_of(player.mode_ticks);
-    const at = mark(game, storm.held);
+    self.held = charge_of(player.mode_ticks);
+    const at = mark(scene.player, self.held);
     if (player.mode_ticks == combat.charge_full) {
-        game.parts.burst(.zap, at, 2, 8, 1.2, 1.4);
-        game_sound.play_at(game, .thunder_ready, at[0]);
+        scene.parts.burst(.zap, at, 2, 8, 1.2, 1.4);
+        scene.play_at(.thunder_ready, at[0]);
     } else if (player.mode_ticks % mark_every == 0) {
-        game.parts.burst(.zap, at, 1, 2, 0.5, 0.8);
+        scene.parts.burst(.zap, at, 1, 2, 0.5, 0.8);
     }
 }
 
 /// the ring the held heavy shows: where its strike would land and how wide (null: not charging)
-pub fn marker(game: *const Game) ?struct { at: @Vector(2, f32), radius: f32 } {
-    const player = &game.player;
+pub fn marker(
+    self: *const Thunder,
+    player: *const Player,
+    weather: world_weather.State,
+) ?struct { at: @Vector(2, f32), radius: f32 } {
     const charging = player.fighter() == .thunder and player.mode == .attack and
         player.move == .charge;
     if (!charging) return null;
-    const held = game.thunder.held;
-    return .{ .at = mark(game, held), .radius = radius(game, held) };
+    const held = self.held;
+    return .{ .at = mark(player, held), .radius = radius(weather, held) };
 }
 
 const t = std.testing;
@@ -323,7 +325,6 @@ const overworld = @import("../../world/overworld.zig");
 const test_util = @import("../test_util.zig");
 const engine = @import("engine");
 const thunder = @import("../../fight/weapons/thunder.zig");
-const game_sound = @import("../audio/sound.zig");
 
 // the thunder scroll in hand, facing right, grazers at `dx` px right of the feet (and a second
 // `gap` px beyond the first when gap > 0), mana full
@@ -353,15 +354,15 @@ fn charge_of_mob(game: *const Game, i: usize) u3 {
 
 test "thunder: a fork leaps at once to the mob ahead, charges it, jumps on to a charged one" {
     var game = scroll_with(40, 40);
-    charge(&game, 1, 1);
-    fork(&game, 1);
+    charge(game.make_scene(), 1, 1);
+    fork(game.make_scene(), &game.runs.zaps, 1);
     try t.expect(game.mobs.hp[0] < 1000 and charge_of_mob(&game, 0) >= 1);
     try t.expect(game.mobs.hp[1] < 1000);
     var lone = scroll_with(40, 40);
-    fork(&lone, 1);
+    fork(lone.make_scene(), &lone.runs.zaps, 1);
     try t.expectEqual(@as(u16, 1000), lone.mobs.hp[1]);
     var behind = scroll_with(-40, 0);
-    fork(&behind, 1);
+    fork(behind.make_scene(), &behind.runs.zaps, 1);
     try t.expectEqual(@as(u16, 1000), behind.mobs.hp[0]);
 }
 
@@ -371,26 +372,26 @@ test "thunder: a fork with only the dummy ahead strikes it" {
     game.player.weapon = .thunder;
     test_util.feet_at(&game, Dummy.feet(overworld.baked.dummy) - @Vector(2, f32){ 40, 0 });
     game.player.dir = .right;
-    fork(&game, 1);
+    fork(game.make_scene(), &game.runs.zaps, 1);
     try t.expectEqual(@as(u32, 1), game.dummy.hits);
 }
 
 test "thunder: the charge pushes the mark out and widens it; the strike lands after its beat" {
     var game = scroll_with(reach_most, 0);
-    try t.expect(mark(&game, 0)[0] < mark(&game, 1)[0]);
-    try t.expect(radius(&game, 0) < radius(&game, 1));
-    game.thunder.held = 1;
-    call(&game, true);
-    for (0..delay - 1) |_| step(&game, null);
+    try t.expect(mark(&game.player, 0)[0] < mark(&game.player, 1)[0]);
+    try t.expect(radius(game.weather(), 0) < radius(game.weather(), 1));
+    game.runs.thunder.held = 1;
+    game.runs.thunder.call(game.make_scene(), true);
+    for (0..delay - 1) |_| game.runs.thunder.step(game.make_scene(), &game.runs.zaps);
     try t.expectEqual(@as(u16, 1000), game.mobs.hp[0]);
     game.sounds = .empty;
-    step(&game, null);
+    game.runs.thunder.step(game.make_scene(), &game.runs.zaps);
     try t.expect(game.mobs.hp[0] < 1000 and game.sounds.contains(.lightning_strike));
     try t.expectEqual(2, charge_of_mob(&game, 0));
     var tap = scroll_with(reach_most, 0);
-    tap.thunder.held = 0;
-    call(&tap, false);
-    for (0..delay) |_| step(&tap, null);
+    tap.runs.thunder.held = 0;
+    tap.runs.thunder.call(tap.make_scene(), false);
+    for (0..delay) |_| tap.runs.thunder.step(tap.make_scene(), &tap.runs.zaps);
     try t.expectEqual(@as(u16, 1000), tap.mobs.hp[0]);
 }
 
@@ -399,10 +400,10 @@ test "thunder: the held heavy's charge is full, ready and charged on the one tic
     const hold = test_util.press(.heavy);
     game.step(hold);
     while (game.player.mode_ticks < combat.charge_full) {
-        try t.expect(game.thunder.held < 1 and !game.sounds.contains(.thunder_ready));
+        try t.expect(game.runs.thunder.held < 1 and !game.sounds.contains(.thunder_ready));
         game.step(hold);
     }
-    try t.expectEqual(@as(f32, 1), game.thunder.held);
+    try t.expectEqual(@as(f32, 1), game.runs.thunder.held);
     try t.expect(game.sounds.contains(.thunder_ready));
     game.step(.empty);
     try t.expectEqual(combat.Move.charged, game.player.move);
@@ -418,34 +419,34 @@ test "thunder: the held heavy's charge is full, ready and charged on the one tic
 test "thunder: the strike reaches wider in rain, wider still in a storm" {
     var game = scroll_with(reach_least, 0);
     game.weather_forced = .{ .kind = .clear, .strength = 1 };
-    const dry = radius(&game, 0);
+    const dry = radius(game.weather(), 0);
     game.weather_forced = .{ .kind = .rain, .strength = 1 };
-    const wet = radius(&game, 0);
+    const wet = radius(game.weather(), 0);
     game.weather_forced = .{ .kind = .storm, .strength = 1 };
-    const storm = radius(&game, 0);
+    const storm = radius(game.weather(), 0);
     try t.expect(dry < wet and wet < storm);
     try t.expectEqual(@as(f32, radius_least * 2), storm);
 }
 
 test "thunder: a full charge brings two echo bolts a little apart and later, a tap none" {
     var game = scroll_with(reach_most, 0);
-    game.thunder.held = 1;
-    call(&game, true);
-    for (0..delay) |_| step(&game, null);
+    game.runs.thunder.held = 1;
+    game.runs.thunder.call(game.make_scene(), true);
+    for (0..delay) |_| game.runs.thunder.step(game.make_scene(), &game.runs.zaps);
     var queued: usize = 0;
-    for (game.thunder.echoes.items) |pending| if (pending.left != 0) {
+    for (game.runs.thunder.echoes.items) |pending| if (pending.left != 0) {
         queued += 1;
-        const spot = mark(&game, 1);
+        const spot = mark(&game.player, 1);
         try t.expect(@abs(pending.at[0] - spot[0]) <= echo_stray);
         try t.expect(@abs(pending.at[1] - spot[1]) <= echo_stray);
     };
     try t.expectEqual(echo_most, queued);
     const hp = game.mobs.hp[0];
-    for (0..echo_late[1]) |_| step(&game, null);
+    for (0..echo_late[1]) |_| game.runs.thunder.step(game.make_scene(), &game.runs.zaps);
     try t.expectEqual(hp, game.mobs.hp[0]);
-    for (game.thunder.echoes.items) |pending| try t.expectEqual(@as(u8, 0), pending.left);
+    for (game.runs.thunder.echoes.items) |pending| try t.expectEqual(@as(u8, 0), pending.left);
     var tap = scroll_with(reach_most, 0);
-    call(&tap, false);
-    for (0..delay) |_| step(&tap, null);
-    for (tap.thunder.echoes.items) |pending| try t.expectEqual(@as(u8, 0), pending.left);
+    tap.runs.thunder.call(tap.make_scene(), false);
+    for (0..delay) |_| tap.runs.thunder.step(tap.make_scene(), &tap.runs.zaps);
+    for (tap.runs.thunder.echoes.items) |pending| try t.expectEqual(@as(u8, 0), pending.left);
 }

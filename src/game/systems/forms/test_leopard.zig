@@ -54,8 +54,14 @@ test "a jab plays the punch and draws no sword; a hit taken hisses" {
 test "the eyes light only as the leopard, and only by night" {
     var game = leopard();
     const sprite = player_look.sprite(&game.player);
-    const eyes = forms_leopard.light(&game, sprite) orelse return error.NoLight;
+    const eyes = forms_leopard.light(&game.player, game.hour(), sprite) orelse return error.NoLight;
     try t.expect(eyes.radius > 0);
     var human_game = Game.init_plain();
-    try t.expect(forms_leopard.light(&human_game, player_look.sprite(&human_game.player)) == null);
+    try t.expect(
+        forms_leopard.light(
+            &human_game.player,
+            human_game.hour(),
+            player_look.sprite(&human_game.player),
+        ) == null,
+    );
 }

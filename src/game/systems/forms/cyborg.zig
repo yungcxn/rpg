@@ -2,11 +2,11 @@
 
 const std = @import("std");
 const combat = @import("../../fight/combat.zig");
-const Game = @import("../../Game.zig");
+const FightScene = @import("../fight/Scene.zig");
+const Skilltree = @import("../../Skilltree.zig");
 const recipes = @import("recipes");
 const cyborg = @import("../../fight/forms/cyborg.zig");
 const engine = @import("engine");
-const game_sound = @import("../audio/sound.zig");
 
 // the arms whose moves are drawn (own body, effect and sound as accepted); the rest stay out
 // of the hand until their art lands, never fighting with a borrowed body
@@ -15,8 +15,7 @@ pub const drawn: std.EnumSet(cyborg.Arm) = .empty;
 
 // the skill tree's levels: the saber and the punch only with their tools, the cannon comes with the
 // form; an arm not drawn yet is not owned
-pub fn levels(game: *const Game) cyborg.Levels {
-    const tree = &game.skilltree;
+pub fn levels(tree: *const Skilltree) cyborg.Levels {
     var out: cyborg.Levels = .init(.{
         .saber = if (tree.tools.contains(.beam_saber)) tree.level(.saber) else 0,
         .cannon = tree.level(.cannon),
@@ -48,12 +47,12 @@ const level_step = 31;
 
 // the hold: the arm loading each time it reaches a level from 2 on, a whole step higher each
 // (level 1 is the tap, it loads nothing)
-pub fn hold(game: *Game) void {
-    const player = &game.player;
+pub fn hold(scene: FightScene) void {
+    const player = scene.player;
     const level = player.charge_level();
     if (level < 2 or player.arms.charge != cyborg.charge_at[level - 1]) return;
     const pitch: i8 = @intCast(@as(i16, level - 2) * level_step);
-    game_sound.put(game, .cyborg_charge, engine.Mixer.full, 0, pitch);
+    scene.put(.cyborg_charge, engine.Mixer.full, 0, pitch);
 }
 
 test "every release has its level's own sound, cannon and punch apart" {
@@ -76,8 +75,8 @@ const ground_squash = 0.5;
 
 /// after the player's update (`was_rolling` the mode before it): the cyborg's dash lands in a
 /// ring of light on the ground
-pub fn landing_ring(game: *Game, was_rolling: bool) void {
-    const player = &game.player;
+pub fn landing_ring(scene: FightScene, was_rolling: bool) void {
+    const player = scene.player;
     const landed = was_rolling and (player.mode != .roll or player.events.rolled);
     if (player.form != .cyborg or !landed) return;
     const at = player.feet_middle();
@@ -88,6 +87,6 @@ pub fn landing_ring(game: *Game, was_rolling: bool) void {
             @sin(turn) * ring_speed * ground_squash,
             0,
         };
-        game.parts.emit(.trail, at, 0, vel);
+        scene.parts.emit(.trail, at, 0, vel);
     }
 }

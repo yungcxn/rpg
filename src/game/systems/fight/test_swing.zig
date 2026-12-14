@@ -112,11 +112,11 @@ test "the lit fire circle goes out for free, even with an empty bar" {
     game.player.weapon = .fire;
     game.step(test_util.press(.heavy));
     for (0..30) |_| game.step(.empty);
-    try t.expect(game.fire_circle.on);
+    try t.expect(game.runs.fire_circle.on);
     game.vitals.mana = 0;
     game.step(test_util.press(.heavy));
     for (0..30) |_| game.step(.empty);
-    try t.expect(!game.fire_circle.on);
+    try t.expect(!game.runs.fire_circle.on);
 }
 
 test "a blade hit gives no mana, hit stop holds the refill" {

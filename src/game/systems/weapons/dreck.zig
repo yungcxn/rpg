@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const Game = @import("../../Game.zig");
+const FightScene = @import("../fight/Scene.zig");
 const Status = @import("../../entities/Status.zig");
 const combat = @import("../../fight/combat.zig");
 const engine = @import("engine");
@@ -23,16 +24,14 @@ fn percent_of(move: combat.Move) u32 {
     };
 }
 
-pub const weapon: combat.Weapon = .dreck;
-
 /// a cut landed on mob i: by chance a gunk stack up to the level (one more on a weak mob, none
 /// on an immune one); the smear rolls twice, the rip out of the twist fills it
-pub fn cut(game: *Game, i: usize, _: @Vector(2, f32), _: bool) void {
-    if (!game.mobs.alive(i)) return;
-    const level = 1 + @as(u3, game.blade_gain(.dreck));
-    const most = Status.max_of(game.mobs.kind[i], .gunk, level);
+pub fn cut(scene: FightScene, i: usize) void {
+    if (!scene.mobs.alive(i)) return;
+    const level = 1 + @as(u3, scene.skilltree.blade_gain(.dreck));
+    const most = Status.max_of(scene.mobs.kind[i], .gunk, level);
     if (most == 0) return;
-    const move = game.player.move;
+    const move = scene.player.move;
     const rolls: u32 = switch (move) {
         .rip => most,
         .heavy2 => 2,
@@ -40,20 +39,20 @@ pub fn cut(game: *Game, i: usize, _: @Vector(2, f32), _: bool) void {
     };
     var took = false;
     for (0..rolls) |k| {
-        const roll = engine.Rng.hash(game.tick, gunk_salt +% @as(u32, @intCast(i * 7 + k)));
+        const roll = engine.Rng.hash(scene.tick, gunk_salt +% @as(u32, @intCast(i * 7 + k)));
         if (move != .rip and roll % 100 >= percent_of(move)) continue;
-        took = game.statuses.inflict(i, .gunk, most, 1);
+        took = scene.statuses.inflict(i, .gunk, most, 1);
     }
-    if (took) game_sound.play_at(game, .gunk_take, game.mobs.middle(i)[0]);
+    if (took) scene.play_at(.gunk_take, scene.mobs.middle(i)[0]);
 }
 
 /// the twist stuck in its mobs: each struck one stands pinned on the blade while it waits
-pub fn step(game: *Game, _: ?[4]f32) void {
-    const player = &game.player;
+pub fn step(scene: FightScene) void {
+    const player = scene.player;
     if (player.mode != .attack or !player.stuck_in(player.spec())) return;
-    for (0..game.mobs.n) |i| {
-        if (!game.swing.mobs.isSet(i)) continue;
-        game.mobs.pin(i, 2);
+    for (0..scene.mobs.n) |i| {
+        if (!scene.swing.mobs.isSet(i)) continue;
+        scene.mobs.pin(i, 2);
     }
 }
 
@@ -61,7 +60,6 @@ const t = std.testing;
 const overworld = @import("../../world/overworld.zig");
 const test_util = @import("../test_util.zig");
 const dreck = @import("../../fight/weapons/dreck.zig");
-const game_sound = @import("../audio/sound.zig");
 
 fn gunked(game: *const Game) u3 {
     return game.statuses.stacks(Status.Carrier.mob(0), .gunk);
@@ -75,7 +73,7 @@ test "dreck: a stab gunks by chance, never past the level; many stabs gunk at le
     var cuts: u32 = 0;
     for (0..40) |k| {
         game.tick = @intCast(k * 13);
-        cut(&game, 0, .{ 0, 0 }, false);
+        cut(game.make_scene(), 0);
         cuts += gunked(&game);
         try t.expect(gunked(&game) <= 1);
         _ = game.statuses.spend(Status.Carrier.mob(0));
@@ -88,11 +86,11 @@ test "dreck: the rip out of the twist fills the gunk to the max, none on the imm
     _ = test_util.mob_target(&game, 12);
     game.player.weapon = .dreck;
     game.player.move = .rip;
-    cut(&game, 0, .{ 0, 0 }, false);
+    cut(game.make_scene(), 0);
     try t.expectEqual(1, gunked(&game));
     game.mobs.kind[0] = .kite;
     _ = game.statuses.spend(Status.Carrier.mob(0));
-    cut(&game, 0, .{ 0, 0 }, false);
+    cut(game.make_scene(), 0);
     try t.expectEqual(0, gunked(&game));
 }
 

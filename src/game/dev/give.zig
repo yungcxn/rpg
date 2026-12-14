@@ -4,6 +4,7 @@ const std = @import("std");
 const Game = @import("../Game.zig");
 const items = @import("../items.zig");
 const cards = @import("../cards.zig");
+const systems_menus = @import("../systems/menus.zig");
 
 pub const Error = error{ UnknownName, BadCount, BagFull };
 
@@ -35,7 +36,7 @@ pub fn give(game: *Game, list: []const u8) Error!void {
             game.cards.owned.insert(card);
         } else return error.UnknownName;
     }
-    game.sync_strains();
+    systems_menus.sync_strains(&game.skilltree, &game.inventory);
 }
 
 test "give: items by count, cards owned, rings open their branch; bad names and counts fail" {

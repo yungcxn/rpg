@@ -142,6 +142,11 @@ pub fn blade_level(self: *const Skilltree, class: combat.Weapon) u2 {
 }
 
 /// own the class's twig up to that blade level, none past it (tests and ctl level)
+/// the levels a weapon has over its first: each a tenth more damage (combat.leveled), a look
+pub fn blade_gain(self: *const Skilltree, weapon: combat.Weapon) u2 {
+    return self.blade_level(weapon) - 1;
+}
+
 pub fn set_blade_level(self: *Skilltree, class: combat.Weapon, blade: u2) void {
     const twig = twigs.get(class) orelse return;
     self.owned.setPresent(twig[0], blade >= 2);

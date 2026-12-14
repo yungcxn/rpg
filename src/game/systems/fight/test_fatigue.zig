@@ -53,7 +53,7 @@ test "a heavy into a crazed face snaps the plate loud, the bare face takes the s
     try t.expect(fatigue.plates.get(fatigue.last_face).snapped);
     const from = game.player.feet_middle();
     const before = game.mobs.hp[0];
-    const taken = hits.hit_mob(&game, 0, .light, 10, 0, from, .clank);
+    const taken = hits.hit_mob(game.make_scene(), 0, .light, 10, 0, from, .clank);
     try t.expectEqual(10 + Fatigue.snap_damage, taken);
     try t.expectEqual(before - taken, game.mobs.hp[0]);
 }
@@ -65,10 +65,10 @@ test "a mob's own slam leaves its plates alone, a clink never reaches them, rest
     _ = game.mobs.hit(0, from, 10, 0);
     try t.expect(!game.mobs.fatigue[0].marked());
     game.mobs.state[0] = .roll;
-    _ = hits.hit_mob(&game, 0, .light, 10, 0, from, .clank);
+    _ = hits.hit_mob(game.make_scene(), 0, .light, 10, 0, from, .clank);
     try t.expect(!game.mobs.fatigue[0].marked());
     game.mobs.state[0] = .recover;
-    _ = hits.hit_mob(&game, 0, .light, 10, 0, from, .clank);
+    _ = hits.hit_mob(game.make_scene(), 0, .light, 10, 0, from, .clank);
     try t.expect(game.mobs.fatigue[0].marked());
     game.mobs.rest(0);
     try t.expectEqual(Fatigue{}, game.mobs.fatigue[0]);
@@ -84,8 +84,17 @@ test "every mob kind keeps fatigue: a crack from a reversal on each" {
         const from = @Vector(2, f32){ middle[0], middle[1] + 20 };
         game.mobs.face[0] = .{ 0, 1 };
         game.sounds = .empty;
-        _ = hits.hit_mob_plain(&game, 0, .{ .way = .left }, .light, 1, 0, from, .clank);
-        _ = hits.hit_mob_plain(&game, 0, .{ .way = .right }, .light, 1, 0, from, .clank);
+        _ = hits.hit_mob_plain(game.make_scene(), 0, .{ .way = .left }, .light, 1, 0, from, .clank);
+        _ = hits.hit_mob_plain(
+            game.make_scene(),
+            0,
+            .{ .way = .right },
+            .light,
+            1,
+            0,
+            from,
+            .clank,
+        );
         try t.expectEqual(@as(u2, 1), game.mobs.fatigue[0].plates.get(.front).cracks);
         try t.expect(game.sounds.contains(.plate_crack));
     }

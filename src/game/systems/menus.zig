@@ -3,7 +3,16 @@
 
 const std = @import("std");
 const UiWindows = @import("../ui/Windows.zig");
-const Game = @import("../Game.zig");
+const Skilltree = @import("../Skilltree.zig");
+const Player = @import("../Player.zig");
+const PlayerInventory = @import("../player/Inventory.zig");
+const CardsBinder = @import("../cards/Binder.zig");
+const ui_motion = @import("../ui/motion.zig");
+const AudioAmbienceHeard = @import("../audio/ambience/Heard.zig");
+const skilltree_nodes = @import("../skilltree/nodes.zig");
+const world_interact = @import("world/interact.zig");
+const recipes = @import("recipes");
+const Sounds = @import("engine").Sounds(recipes.Id);
 const controls = @import("../input/controls.zig");
 const catalog = @import("../items/catalog.zig");
 const player_health = @import("../player/health.zig");
@@ -11,20 +20,37 @@ const items = @import("../items.zig");
 const Bag = @import("../ui/Bag.zig");
 const combat = @import("../fight/combat.zig");
 
+/// what the menus act on: the windows and their motion, the keys of the last tick, what the
+/// skill tree, the binder and the bag change, and the sound out
+pub const Context = struct {
+    windows: *UiWindows,
+    ui: *ui_motion.State,
+    prev: *controls.Actions,
+    skilltree: *Skilltree,
+    cards: *CardsBinder,
+    inventory: *PlayerInventory,
+    player: *Player,
+    vitals: *player_health.Vitals,
+    sounds: *Sounds,
+    calls: *AudioAmbienceHeard.Calls,
+    hint_t: *u8,
+    talking: bool,
+};
+
 // the skill tree or the binder up, over the pause menu when it was up
-fn over(game: *Game, window: UiWindows.Id) void {
-    game.windows.menu_under = game.windows.top == .menu;
-    game.windows.top = window;
+fn over(windows: *UiWindows, window: UiWindows.Id) void {
+    windows.menu_under = windows.top == .menu;
+    windows.top = window;
 }
 
-fn close_over(game: *Game) void {
-    game.windows.top = if (game.windows.menu_under) .menu else null;
-    game.windows.menu_under = false;
+fn close_over(windows: *UiWindows) void {
+    windows.top = if (windows.menu_under) .menu else null;
+    windows.menu_under = false;
 }
 
 // in a window the arrows browse, as the d-pad does; in the world up and down do nothing yet
-pub fn arrows(game: *const Game, raw: controls.Actions) controls.Actions {
-    if (game.windows.top == null) return raw;
+pub fn arrows(windows: *const UiWindows, raw: controls.Actions) controls.Actions {
+    if (windows.top == null) return raw;
     var out = raw;
     if (raw.contains(.left_hand)) out.insert(.left);
     if (raw.contains(.swap)) out.insert(.right);
@@ -35,152 +61,166 @@ pub fn arrows(game: *const Game, raw: controls.Actions) controls.Actions {
 
 // the bag key opens it; in it the bag key and Esc go back (a carried thing first), the
 // arrows move the cursor, E lifts and drops or eats food
-pub fn bag(game: *Game, key: bool, esc: bool, nav: [2]i8, use: bool) void {
-    if (!game.open(.bag)) {
-        game.windows.top = .bag;
-        game.windows.bag = .opened(&game.inventory);
-        game.ui.cursor = .{};
-        game.sounds.insert(.bag_open);
+pub fn bag(context: Context, key: bool, esc: bool, nav: [2]i8, use: bool) void {
+    if (!context.windows.open(.bag)) {
+        context.windows.top = .bag;
+        context.windows.bag = .opened(context.inventory);
+        context.ui.cursor = .{};
+        context.sounds.insert(.bag_open);
         return;
     }
-    const was = Bag.px_of(game.windows.bag.at);
-    const right = &game.inventory.right;
-    const held_at = std.mem.indexOfScalar(?combat.Weapon, &right.slots, game.player.weapon);
+    const was = Bag.px_of(context.windows.bag.at);
+    const right = context.inventory.right;
+    const held_at = std.mem.indexOfScalar(?combat.Weapon, &right.slots, context.player.weapon);
     const ev: Bag.Event = ev: {
-        if (key or esc) break :ev game.windows.bag.back();
-        if (nav[0] != 0 or nav[1] != 0) break :ev game.windows.bag.nav(nav);
-        if (use) break :ev game.windows.bag.press(&game.inventory);
+        if (key or esc) break :ev context.windows.bag.back();
+        if (nav[0] != 0 or nav[1] != 0) break :ev context.windows.bag.nav(nav);
+        if (use) break :ev context.windows.bag.press(context.inventory);
         break :ev .none;
     };
     switch (ev) {
         .none => {},
         .moved => {
-            const now = Bag.px_of(game.windows.bag.at);
-            game.ui.cursor.glide(.{ now[0] - was[0], now[1] - was[1] });
+            const now = Bag.px_of(context.windows.bag.at);
+            context.ui.cursor.glide(.{ now[0] - was[0], now[1] - was[1] });
         },
         .lifted, .dropped, .put_back => {
-            game.sounds.insert(.switch_item);
-            game.ui.cursor.used = 0;
+            context.sounds.insert(.switch_item);
+            context.ui.cursor.used = 0;
             // the class in hand moved out: the one now in its slot comes up, else the next
-            const player = &game.player;
+            const player = context.player;
             const there = if (held_at) |k| right.slots[k] else null;
             if (!right.holds(player.weapon)) player.weapon = there orelse right.next(player.weapon);
         },
-        .refused => game.sounds.insert(.clunk),
-        .use => eat(game, Bag.food_index(&game.inventory, game.windows.bag.at).?),
+        .refused => context.sounds.insert(.clunk),
+        .use => eat(context, Bag.food_index(context.inventory, context.windows.bag.at).?),
         .close => {
-            game.windows.top = null;
-            game.sounds.insert(.bag_close);
+            context.windows.top = null;
+            context.sounds.insert(.bag_close);
         },
     }
 }
 
-pub fn step(game: *Game, actions: controls.Actions) bool {
-    const toggle = actions.contains(.menu) and !game.prev.contains(.menu);
-    const quit = actions.contains(.quit) and !game.prev.contains(.quit);
+pub fn step(context: Context, actions: controls.Actions) bool {
+    const toggle = actions.contains(.menu) and !context.prev.contains(.menu);
+    const quit = actions.contains(.quit) and !context.prev.contains(.quit);
     // in the bag Esc / options is its back key
-    if (game.open(.bag) and !game.open(.menu)) return false;
-    const skilltree = actions.contains(.skilltree) and !game.prev.contains(.skilltree);
-    const binder = actions.contains(.cards) and !game.prev.contains(.cards);
-    const shown = game.open(.menu) or game.open(.skilltree) or game.open(.cards);
+    if (context.windows.open(.bag) and !context.windows.open(.menu)) return false;
+    const skilltree = actions.contains(.skilltree) and !context.prev.contains(.skilltree);
+    const binder = actions.contains(.cards) and !context.prev.contains(.cards);
+    const shown = context.windows.open(.menu) or context.windows.open(
+        .skilltree,
+    ) or context.windows.open(.cards);
     const untouched = !toggle and !skilltree and !binder and !shown;
     if (untouched) return false;
-    game.sounds = .empty;
-    game.calls = .{};
-    if (game.open(.skilltree)) {
-        step_skilltree(game, actions, toggle or skilltree);
-    } else if (game.open(.cards)) {
-        step_cards(game, actions, toggle or binder);
+    context.sounds.* = .empty;
+    context.calls.* = .{};
+    if (context.windows.open(.skilltree)) {
+        step_skilltree(context, actions, toggle or skilltree);
+    } else if (context.windows.open(.cards)) {
+        step_cards(context, actions, toggle or binder);
     } else if (toggle) {
-        game.windows.top = if (game.windows.top == .menu) null else .menu;
-        game.sounds.insert(if (game.open(.menu)) .bag_open else .bag_close);
+        context.windows.top = if (context.windows.top == .menu) null else .menu;
+        context.sounds.insert(if (context.windows.open(.menu)) .bag_open else .bag_close);
     } else if (skilltree) {
-        over(game, .skilltree);
-        game.windows.skilltree.open();
-        game.sounds.insert(.skilltree_rise);
-        game.sounds.insert(.skilltree_breath);
+        over(context.windows, .skilltree);
+        context.windows.skilltree.open();
+        context.sounds.insert(.skilltree_rise);
+        context.sounds.insert(.skilltree_breath);
     } else if (binder) {
-        over(game, .cards);
-        game.windows.cards.open();
-        game.sounds.insert(.bag_open);
+        over(context.windows, .cards);
+        context.windows.cards.open();
+        context.sounds.insert(.bag_open);
     } else if (quit) {
-        game.windows.quit = true;
+        context.windows.quit = true;
     }
-    game.prev = actions;
-    return game.open(.menu) or toggle;
+    context.prev.* = actions;
+    return context.windows.open(.menu) or toggle;
 }
 
-fn step_skilltree(game: *Game, actions: controls.Actions, leave: bool) void {
+fn step_skilltree(context: Context, actions: controls.Actions, leave: bool) void {
     if (leave) {
-        close_over(game);
-        game.sounds.insert(.bag_close);
+        close_over(context.windows);
+        context.sounds.insert(.bag_close);
         return;
     }
     const confirm = actions.contains(.interact);
-    const event = game.windows.skilltree.step(&game.skilltree, .{
-        .dir = arrows_moved(game, actions),
+    const event = context.windows.skilltree.step(context.skilltree, .{
+        .dir = arrows_moved(context.prev.*, actions),
         .confirm = confirm,
-        .confirm_edge = confirm and !game.prev.contains(.interact),
+        .confirm_edge = confirm and !context.prev.contains(.interact),
     });
-    if (event.moved) game.sounds.insert(.switch_item);
-    if (event.refused) game.sounds.insert(.skilltree_knock);
-    if (event.bought != null) game.sounds.insert(.level_up);
+    if (event.moved) context.sounds.insert(.switch_item);
+    if (event.refused) context.sounds.insert(.skilltree_knock);
+    if (event.bought != null) context.sounds.insert(.level_up);
 }
 
-fn step_cards(game: *Game, actions: controls.Actions, leave: bool) void {
-    const picking = game.windows.cards.picking != null;
+fn step_cards(context: Context, actions: controls.Actions, leave: bool) void {
+    const picking = context.windows.cards.picking != null;
     if (leave and !picking) {
-        close_over(game);
-        game.sounds.insert(.bag_close);
+        close_over(context.windows);
+        context.sounds.insert(.bag_close);
         return;
     }
-    const confirm = actions.contains(.interact) and !game.prev.contains(.interact);
-    const event = game.windows.cards.step(&game.cards, game.near_well(), .{
-        .dir = arrows_moved(game, actions),
+    const confirm = actions.contains(.interact) and !context.prev.contains(.interact);
+    const event = context.windows.cards.step(context.cards, world_interact.near_well(
+        context.player,
+    ), .{
+        .dir = arrows_moved(context.prev.*, actions),
         .confirm = confirm,
         .back = leave,
     });
-    if (event.moved) game.sounds.insert(if (event.page_turned) .page else .switch_item);
-    if (event.lifted or event.took_off) game.sounds.insert(.sleeve_crinkle);
-    if (event.snapped) game.sounds.insert(.card_snap);
-    if (event.refused) game.sounds.insert(.skilltree_knock);
+    if (event.moved) context.sounds.insert(if (event.page_turned) .page else .switch_item);
+    if (event.lifted or event.took_off) context.sounds.insert(.sleeve_crinkle);
+    if (event.snapped) context.sounds.insert(.card_snap);
+    if (event.refused) context.sounds.insert(.skilltree_knock);
 }
 
-pub fn ui(game: *Game) void {
-    const screen = &game.ui;
-    screen.talk.set(game.talk != null);
-    screen.bag.set(game.open(.bag));
-    screen.menu.set(game.open(.menu));
+pub fn ui(context: Context) void {
+    const screen = context.ui;
+    screen.talk.set(context.talking);
+    screen.bag.set(context.windows.open(.bag));
+    screen.menu.set(context.windows.open(.menu));
     screen.step();
-    const bar_max = game.skilltree.vessel;
-    const fill = player_health.bar_fill(game.vitals.stamina, bar_max);
-    screen.hud.stamina(fill, bar_max, game.player.events.denied);
-    screen.hud.mana(game.player.events.no_mana);
-    screen.hud.hearts(game.vitals.health);
-    screen.hud.wield(@backingInt(game.player.weapon));
-    game.hint_t +|= 1;
-    game.sync_strains();
-    for (std.enums.values(items.Id)) |item| screen.hud.stock(item, game.inventory.count_of(item));
+    const bar_max = context.skilltree.vessel;
+    const fill = player_health.bar_fill(context.vitals.stamina, bar_max);
+    screen.hud.stamina(fill, bar_max, context.player.events.denied);
+    screen.hud.mana(context.player.events.no_mana);
+    screen.hud.hearts(context.vitals.health);
+    screen.hud.wield(@backingInt(context.player.weapon));
+    context.hint_t.* +|= 1;
+    sync_strains(context.skilltree, context.inventory);
+    for (std.enums.values(items.Id)) |item| screen.hud.stock(
+        item,
+        context.inventory.count_of(item),
+    );
 }
 
-fn arrows_moved(game: *const Game, actions: controls.Actions) [2]i8 {
-    const across = controls.axis(actions, game.prev, .left, .right);
-    return .{ across, controls.axis(actions, game.prev, .up, .down) };
+fn arrows_moved(prev: controls.Actions, actions: controls.Actions) [2]i8 {
+    const across = controls.axis(actions, prev, .left, .right);
+    return .{ across, controls.axis(actions, prev, .up, .down) };
 }
 
 // E on a food slot of the bag: eat one when it heals and health is not full
-pub fn eat(game: *Game, slot: u8) void {
-    if (slot >= game.inventory.len) return;
-    const item = game.inventory.item[slot];
+pub fn eat(context: Context, slot: u8) void {
+    if (slot >= context.inventory.len) return;
+    const item = context.inventory.item[slot];
     const info = catalog.table.get(item);
-    const full = game.vitals.health >= game.skilltree.max_health;
-    const refused = info.heals == 0 or full or !game.inventory.take(item);
+    const full = context.vitals.health >= context.skilltree.max_health;
+    const refused = info.heals == 0 or full or !context.inventory.take(item);
     if (refused) return;
-    game.vitals.health = player_health.heal(
-        game.vitals.health,
+    context.vitals.health = player_health.heal(
+        context.vitals.health,
         info.heals,
-        game.skilltree.max_health,
+        context.skilltree.max_health,
     );
-    game.sounds.insert(.eat);
-    game.ui.cursor.used = 0;
+    context.sounds.insert(.eat);
+    context.ui.cursor.used = 0;
+}
+
+// the skill tree opens a form's branch once its ring is owned
+pub fn sync_strains(skilltree: *Skilltree, inventory: *const PlayerInventory) void {
+    for (std.enums.values(skilltree_nodes.Form)) |strain| {
+        skilltree.strains.setPresent(strain, inventory.has(catalog.ring_of(strain)));
+    }
 }

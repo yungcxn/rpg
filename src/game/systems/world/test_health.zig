@@ -9,6 +9,7 @@ const Skilltree = @import("../../Skilltree.zig");
 const menus = @import("../menus.zig");
 const Player = @import("../../Player.zig");
 const interact = @import("interact.zig");
+const heart_pieces = @import("heart_pieces.zig");
 const test_util = @import("../test_util.zig");
 const engine = @import("engine");
 const interactables = @import("../../entities/interactables.zig");
@@ -92,23 +93,23 @@ test "a whole new heart or vessel refills to the new max, the vessel both bars; 
     game.vitals.stamina = 10;
     game.vitals.mana = 10;
     for (0..Skilltree.pieces_per - 1) |_| {
-        game.add_heart_piece();
-        game.add_vessel_piece();
+        heart_pieces.add_heart(&game.skilltree, &game.vitals);
+        heart_pieces.add_vessel(&game.skilltree, &game.vitals);
     }
     try t.expectEqual(@as(u16, 1), game.vitals.health);
     try t.expectEqual(@as(f32, 10), game.vitals.stamina);
-    game.add_heart_piece();
+    heart_pieces.add_heart(&game.skilltree, &game.vitals);
     try t.expectEqual(game.skilltree.max_health, game.vitals.health);
     try t.expectEqual(@as(f32, 10), game.vitals.stamina);
     try t.expectEqual(@as(f32, 10), game.vitals.mana);
-    game.add_vessel_piece();
+    heart_pieces.add_vessel(&game.skilltree, &game.vitals);
     try t.expectEqual(@as(f32, @floatFromInt(game.skilltree.vessel)), game.vitals.stamina);
     try t.expectEqual(@as(f32, @floatFromInt(game.skilltree.vessel)), game.vitals.mana);
     try t.expect(game.skilltree.max_health > player_health.start_health);
 
     game.skilltree.max_health = Skilltree.heart_cap;
     game.vitals.health = 1;
-    for (0..Skilltree.pieces_per) |_| game.add_heart_piece();
+    for (0..Skilltree.pieces_per) |_| heart_pieces.add_heart(&game.skilltree, &game.vitals);
     try t.expectEqual(@as(u16, 1), game.vitals.health);
 }
 
@@ -121,23 +122,23 @@ test "health and stamina cap at the skill tree: pieces bought, hurt, heal, well,
     for (0..21) |pieces| {
         var game = Game.init_plain();
         for (0..pieces) |_| {
-            game.add_heart_piece();
-            game.add_vessel_piece();
+            heart_pieces.add_heart(&game.skilltree, &game.vitals);
+            heart_pieces.add_vessel(&game.skilltree, &game.vitals);
         }
         const full = game.skilltree.max_health;
         const vessel: f32 = @floatFromInt(game.skilltree.vessel);
         try t.expect(full >= player_health.start_health and full <= Skilltree.heart_cap);
 
         game.vitals.health = 1;
-        interact.use_interactable(&game, well);
+        interact.use_interactable(game.make_scene(), &game.talk, well);
         try t.expectEqual(full, game.vitals.health);
 
         game.vitals.health = full - 1;
         _ = game.inventory.add(.apple, 2);
-        menus.eat(&game, 0);
+        menus.eat(game.menu_context(), 0);
         try t.expectEqual(full, game.vitals.health);
         const left = game.inventory.count_of(.apple);
-        menus.eat(&game, 0);
+        menus.eat(game.menu_context(), 0);
         try t.expectEqual(left, game.inventory.count_of(.apple));
         try t.expectEqual(full, game.vitals.health);
 

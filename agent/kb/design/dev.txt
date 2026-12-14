@@ -50,6 +50,12 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   systems/fight/Scene.zig (pointers to the pieces they act on plus the juice outputs: sounds,
   shake, hit stop, impact), built by Game.zig each tick, and their own run state; small ones
   take plain pointers. A death in a system sets a flag; Game.zig respawns at the tick's end.
+  Q and a 2026-12-14 (3a build): Scene imports states that stay in systems (carry, Swing, Grip,
+  Worn, Uses), so its imports raise cycle counts inside systems by hand, 3c breaks them; the
+  weapon and scroll run states sit in one Game field, runs (systems/weapons.zig Runs), and
+  weapons.zig calls each hook by name in order with the states it needs (direct calls, no
+  function pointers, no cost); the tick's sound helpers (play_at, put, cue) are Scene methods,
+  a small system that plays sounds takes Scene.
   Progress (q and a 2026-12-14) is entities/Progress.zig, one struct; its entities to world
   and to ui lines ride the cycles 3c breaks (allow-list +1 each).
   The rules hold for human code too: every lint prints file:line: message, and a pre-commit

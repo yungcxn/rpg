@@ -39,7 +39,7 @@ test "a hit that knocks a grazer over its line blinds it: the lost signal sound"
     game.mobs.timer[0] = 50;
     const middle = game.mobs.middle(0);
     test_util.feet_at(&game, middle + @Vector(2, f32){ -30, 0 });
-    _ = hits.hit_mob(&game, 0, .light, 1, 1, game.player.feet_middle(), .clank);
+    _ = hits.hit_mob(game.make_scene(), 0, .light, 1, 1, game.player.feet_middle(), .clank);
     var lost = false;
     for (0..40) |_| {
         game.sounds = .empty;
@@ -60,7 +60,7 @@ test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a
     const middle = game.mobs.middle(0);
     test_util.feet_at(&game, middle + @Vector(2, f32){ -30, 0 });
     game.sounds = .empty;
-    _ = hits.hit_mob(&game, 0, .light, 1, 1, game.player.feet_middle(), .clank);
+    _ = hits.hit_mob(game.make_scene(), 0, .light, 1, 1, game.player.feet_middle(), .clank);
     try t.expect(heard(&game, .wheel_roll));
     test_util.feet_at(&game, middle + @Vector(2, f32){ 60, 0 });
     var hurt_at: ?usize = null;
@@ -157,7 +157,7 @@ test "a side hit turns a banger and its next bang fires into its own herd" {
     const middle = game.mobs.middle(0);
     test_util.feet_at(&game, middle + @Vector(2, f32){ 30, 0 });
     game.sounds = .empty;
-    _ = hits.hit_mob(&game, 0, .light, 1, 1, game.player.feet_middle(), .clank);
+    _ = hits.hit_mob(game.make_scene(), 0, .light, 1, 1, game.player.feet_middle(), .clank);
     try t.expect(heard(&game, .banger_turn));
     const turn = mob_kinds.table.get(.banger).blast.?.turn;
     var waited: u32 = 0;
@@ -179,10 +179,10 @@ test "a tripod's slip is heard on both knocks off its stepping legs, the topplin
     const from = game.player.feet_middle();
     game.mobs.walked[0] = true;
     game.sounds = .empty;
-    _ = hits.hit_mob(&game, 0, .light, 1, 1, from, .clank);
+    _ = hits.hit_mob(game.make_scene(), 0, .light, 1, 1, from, .clank);
     try t.expect(heard(&game, .tripod_slip));
     game.mobs.walked[0] = true;
     game.sounds = .empty;
-    _ = hits.hit_mob(&game, 0, .light, 1, 1, from, .clank);
+    _ = hits.hit_mob(game.make_scene(), 0, .light, 1, 1, from, .clank);
     try t.expect(heard(&game, .tripod_slip));
 }

@@ -85,12 +85,12 @@ fn add_thrown(sorted: *Sorted, game: *const Game, i: usize) void {
     const shots = &game.shots;
     const spec = Shots.specs.get(.glowy);
     const turn_px = Glowy.turn_px / @as(f32, thrown_turns);
-    const turn = @as(u32, @intFromFloat(game.glowy.flown / turn_px)) % thrown_turns;
+    const turn = @as(u32, @intFromFloat(game.runs.glowy.flown / turn_px)) % thrown_turns;
     const resting = shots.age[i] >= spec.speeds.len and !shots.homing(i);
 
     const facings = [_]engine.Strip.Dir{ .right, .down, .up };
     const per_facing: u32 = thrown_turns / facings.len;
-    const look = game.blade_gain(.glowy);
+    const look = game.skilltree.blade_gain(.glowy);
     const sword = art_player.sword;
     const facing = facings[turn / per_facing];
     const fast = !resting and Shots.speed_at(spec, shots.age[i]) >= thrown_fast_px;
@@ -162,8 +162,8 @@ pub fn add_nova(sorted: *Sorted, game: *const Game) void {
 // Back To Ashes' fire circle: a ring of flames standing on the ground round the player, each
 // flickering out of step, sorted with what stands near it
 pub fn add_fire_circle(sorted: *Sorted, game: *const Game) void {
-    if (!game.fire_circle.on) return;
-    for (fire.flames(game), 0..) |flame, index| {
+    if (!game.runs.fire_circle.on) return;
+    for (fire.flames(&game.runs.fire_circle, game.player.feet_middle()), 0..) |flame, index| {
         const frame = art_fx.flame[(game.tick / circle_frame_ticks + index) % art_fx.flame.len];
         const sprite = engine.cell.sprite(
             @round(flame[0] - engine.layout.tile_px / 2),

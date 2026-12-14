@@ -66,6 +66,6 @@ test "dump: a talk half typed and the open bag come back and run on as before" {
         restored.step(gui_input(i));
         try t.expect(std.meta.eql(original, restored));
         if (i == 60) try t.expect(restored.talk != null and restored.talk.?.ticks > 0);
-        if (i == 175) try t.expect(restored.open(.bag));
+        if (i == 175) try t.expect(restored.windows.open(.bag));
     }
 }

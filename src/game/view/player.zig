@@ -22,9 +22,9 @@ const art_sheet = @import("../art/base/sheet.zig");
 const blade_room = @import("blade_room");
 const art_props = @import("../art/props.zig");
 const engine = @import("engine");
-const Boulderhead = @import("../systems/weapons/Boulderhead.zig");
 const Glowy = @import("../systems/weapons/Glowy.zig");
 const Wellchain = @import("../systems/weapons/Wellchain.zig");
+const SystemsCardsWorn = @import("../systems/cards/Worn.zig");
 const grid = @import("../world/overworld/grid.zig");
 const player_look = @import("../player/look.zig");
 
@@ -357,7 +357,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View) flora.Wade {
     // the hurt blink stops with the world: the body rides the rewind seen
     const blinked = game.vitals.hurt_cool > 0 and game.vitals.hurt_cool / blink_ticks % 2 == 1;
     const shown = !blinked or game.worn.rewind.holding();
-    const wade = game.wade();
+    const wade = SystemsCardsWorn.wade(&game.player);
 
     if (wade.kind != .none) {
         sorted.add_keyed(flora.parted(wade), feet_key + bias.wade_back);
@@ -391,12 +391,12 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View) flora.Wade {
         const blade_key = feet_key + if (behind) bias.sword_behind else bias.sword_front;
         if (game.player.fighter() == .wellchain and game.player.mode == .attack) {
             add_chain(sorted, game, figure, blade_key);
-        } else if (Glowy.thrown(game) != null and
+        } else if (Glowy.thrown(&game.shots) != null and
             player_look.pose(&game.player).arc != .glowy_throw)
         {
             // the blade flies (view/fight/effects.zig add_thrown): the hand is bare; the throw's
             // own frames past the coil hold only the hand's whip
-        } else if (Boulderhead.rolling(game)) {
+        } else if (game.runs.boulder.rolling(&game.player)) {
             // shortcut: the mast is not drawn while its millstone rolls on the rope (the look is
             // mast and stone in one), a mast alone look when Boulderhead gets one
         } else if (sword_sprite(&game.player, game.blade_look(), figure)) |blade| {
@@ -408,7 +408,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View) flora.Wade {
             const far = game.player.dir != .down;
             sorted.add_keyed(blade, feet_key + if (far) bias.sword_behind else bias.sword_front);
         }
-        if (lantern.held(game, figure)) |lamp| sorted.add(lamp);
+        if (lantern.held(&game.player, &game.inventory, figure)) |lamp| sorted.add(lamp);
         if (game.carry.held) |object| carry.add_object(sorted, game, figure, feet_key, object);
     }
 
@@ -434,7 +434,13 @@ fn add_chain(sorted: *Sorted, game: *const Game, figure: engine.layout.Sprite, k
     var sag = slack[@min(phase, slack.len - 1)];
     var shift = [2]f32{ 0, 0 };
     var head_phase = phase;
-    if (Wellchain.head(game)) |tip| {
+    if (Wellchain.head(
+        &game.runs.well,
+        &game.player,
+        &game.mobs,
+        &game.skilltree,
+        &game.carry,
+    )) |tip| {
         const away = player.dir.ahead();
         head = .{ tip[0] - away[0] * head_hook_px, tip[1] - away[1] * head_hook_px };
         head_phase = contact_phase;

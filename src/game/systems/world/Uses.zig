@@ -5,12 +5,11 @@ const catalog = @import("../../items/catalog.zig");
 const lighting = @import("../../world/lighting.zig");
 const player_health = @import("../../player/health.zig");
 const fight_hp = @import("../../fight/hp.zig");
-const Game = @import("../../Game.zig");
+const FightScene = @import("../fight/Scene.zig");
 const overworld = @import("../../world/overworld.zig");
 const Status = @import("../../entities/Status.zig");
 const interact = @import("interact.zig");
 const engine = @import("engine");
-const game_sound = @import("../audio/sound.zig");
 
 const Uses = @This();
 
@@ -58,38 +57,37 @@ fn hands_free(mode: @import("../../Player.zig").Mode) bool {
 
 // E with nothing else in reach: the held consumable is used, false when none is held; a
 // slow heal while one runs or at full health is refused (the tired sound, nothing taken)
-pub fn use_held(game: *Game) bool {
-    const item = game.inventory.held() orelse return false;
+pub fn use_held(self: *Uses, scene: FightScene) bool {
+    const item = scene.inventory.held() orelse return false;
     const effect = catalog.table.get(item).effect;
-    if (effect == .none or !hands_free(game.player.mode)) return false;
-    const uses = &game.uses;
+    if (effect == .none or !hands_free(scene.player.mode)) return false;
     const needless = effect == .mend and
-        (mending(game) or game.vitals.health >= game.skilltree.max_health);
+        (mending(scene) or scene.vitals.health >= scene.skilltree.max_health);
     if (needless) {
-        game_sound.cue(game, .tired, game_sound.sound_kit(game).tired, 0);
+        scene.cue(.tired, scene.kit().tired, 0);
         return true;
     }
-    if (!game.inventory.take(item)) return false;
-    const ahead = landing(game);
+    if (!scene.inventory.take(item)) return false;
+    const ahead = landing(scene);
     switch (effect) {
         .none => unreachable,
         .flare => {
-            uses.flares.take().* = .{ .at = ahead, .left = flare_ticks };
-            game.parts.burst(.zap, ahead, flare_height, 10, 1.4, 1.2);
-            game.sounds.insert(.flare_strike);
+            self.flares.take().* = .{ .at = ahead, .left = flare_ticks };
+            scene.parts.burst(.zap, ahead, flare_height, 10, 1.4, 1.2);
+            scene.sounds.insert(.flare_strike);
         },
         .mend => {
             const every = Status.rules.get(.mend).ticks;
             for (1..mend_halves + 1) |k| {
-                game.statuses.add(.player, .mend, @intCast(every * k), mend_halves);
+                scene.statuses.add(.player, .mend, @intCast(every * k), mend_halves);
             }
-            game.sounds.insert(.slowheal);
-            game.parts.burst(.balm, game.player.feet_middle(), 8, 8, 0.6, 0.4);
+            scene.sounds.insert(.slowheal);
+            scene.parts.burst(.balm, scene.player.feet_middle(), 8, 8, 0.6, 0.4);
         },
         .bait => {
-            uses.bait = .{ .at = ahead, .left = bait_ticks };
-            game.parts.burst(.scent, ahead, 2, 6, 0.5, 0.4);
-            game.sounds.insert(.bait_drop);
+            self.bait = .{ .at = ahead, .left = bait_ticks };
+            scene.parts.burst(.scent, ahead, 2, 6, 0.5, 0.4);
+            scene.sounds.insert(.bait_drop);
         },
     }
     return true;
@@ -97,24 +95,23 @@ pub fn use_held(game: *Game) bool {
 
 // where a flare or the bait lands: a short toss ahead, kept off the hands so the mobs it
 // draws are not on you; short of the first wall on the way
-fn landing(game: *const Game) @Vector(2, f32) {
-    const from = game.player.feet_middle();
-    const dir = game.player.dir.ahead();
-    var at = interact.feet_and_reach(game)[1];
+fn landing(scene: FightScene) @Vector(2, f32) {
+    const from = scene.player.feet_middle();
+    const dir = scene.player.dir.ahead();
+    var at = interact.feet_and_reach(scene.player)[1];
     var d: f32 = interact.talk_reach_px + toss_step;
     while (d <= toss_px) : (d += toss_step) {
         const next = @Vector(2, f32){ from[0] + dir[0] * d, from[1] + dir[1] * d };
-        if (game.solid[overworld.tile_index(next)]) break;
+        if (scene.solid[overworld.tile_index(next)]) break;
         at = next;
     }
     return at;
 }
 
 // one tick: flares and the bait burn down, the slow heal gives its half hearts
-pub fn step(game: *Game) void {
-    const uses = &game.uses;
-    const parts = &game.parts;
-    for (&uses.flares.items) |*flare| if (flare.left > 0) {
+pub fn step(self: *Uses, scene: FightScene) void {
+    const parts = scene.parts;
+    for (&self.flares.items) |*flare| if (flare.left > 0) {
         flare.left -= 1;
         if (flare.left % ember_every == 0) {
             const velocity = [3]f32{ parts.range(-0.15, 0.15), 0, parts.range(0.3, 0.5) };
@@ -130,31 +127,31 @@ pub fn step(game: *Game) void {
             parts.emit(.zap, flare.at, flare_height, velocity);
         }
     };
-    if (uses.bait.left > 0) {
-        uses.bait.left -= 1;
-        if (uses.bait.left % scent_every == 0) {
+    if (self.bait.left > 0) {
+        self.bait.left -= 1;
+        if (self.bait.left % scent_every == 0) {
             const velocity = [3]f32{ parts.range(-0.1, 0.1), 0, parts.range(0.15, 0.25) };
-            const at = [2]f32{ uses.bait.at[0] + parts.range(-2, 2), uses.bait.at[1] };
+            const at = [2]f32{ self.bait.at[0] + parts.range(-2, 2), self.bait.at[1] };
             parts.emit(.scent, at, 2, velocity);
         }
     }
-    if (mending(game) and game.tick % shimmer_every == 0) {
-        const feet = game.player.feet();
+    if (mending(scene) and scene.tick % shimmer_every == 0) {
+        const feet = scene.player.feet();
         const at = @Vector(2, f32){ feet[0] + parts.range(0, feet[2]), feet[1] + feet[3] };
         parts.emit(.balm, at, parts.range(2, 14), .{ 0, 0, parts.range(0.1, 0.25) });
     }
 }
 
-pub fn mending(game: *const Game) bool {
-    return game.statuses.stacks(.player, .mend) > 0;
+pub fn mending(scene: FightScene) bool {
+    return scene.statuses.stacks(.player, .mend) > 0;
 }
 
 // stacks that ran out this tick: each of Slowheal's gives its half heart
-pub fn dropped(game: *Game, drop: Status.Drop) void {
+pub fn dropped(scene: FightScene, drop: Status.Drop) void {
     if (drop.kind != .mend or drop.carrier != .player) return;
     const hp = @as(u16, drop.n) * fight_hp.half_heart;
-    game.vitals.health = player_health.heal(game.vitals.health, hp, game.skilltree.max_health);
-    game.parts.burst(.balm, game.player.feet_middle(), 10, 4, 0.5, 0.5);
+    scene.vitals.health = player_health.heal(scene.vitals.health, hp, scene.skilltree.max_health);
+    scene.parts.burst(.balm, scene.player.feet_middle(), 10, 4, 0.5, 0.5);
 }
 
 /// the bait's annoying stacks: full when laid, one fewer each stack's time, none once gone
@@ -168,9 +165,9 @@ pub fn bait_box(self: *const Uses) [4]f32 {
 }
 
 // a mob's blow lands on the bait: it does nothing to it, only shakes the scent loose
-pub fn swatted(game: *Game) void {
-    game.parts.burst(.scent, game.uses.bait.at, 2, swat_wisps, 0.6, 0.5);
-    game_sound.play_at(game, .bait_swat, game.uses.bait.at[0]);
+pub fn swatted(self: *Uses, scene: FightScene) void {
+    scene.parts.burst(.scent, self.bait.at, 2, swat_wisps, 0.6, 0.5);
+    scene.play_at(.bait_swat, self.bait.at[0]);
 }
 
 // the burning flare lighting mob i or the player, if any
@@ -190,11 +187,16 @@ fn lighting_flare(
 
 /// by night a burning flare lighting mob i or the player `me` scares a shy one off: the
 /// point it flees to
-pub fn shied(game: *const Game, i: usize, player_at: @Vector(2, f32)) ?@Vector(2, f32) {
-    const mobs = &game.mobs;
-    if (!mobs.row(i).shies_light or !lighting.is_night(game.hour())) return null;
+pub fn shied(
+    self: *Uses,
+    scene: FightScene,
+    i: usize,
+    player_at: @Vector(2, f32),
+) ?@Vector(2, f32) {
+    const mobs = scene.mobs;
+    if (!mobs.row(i).shies_light or !lighting.is_night(scene.hour)) return null;
     const mid = mobs.middle(i);
-    const flare = lighting_flare(&game.uses, mid, player_at) orelse return null;
+    const flare = lighting_flare(self, mid, player_at) orelse return null;
     return away_from(mobs.row(i).senses.give_up, mid, flare);
 }
 

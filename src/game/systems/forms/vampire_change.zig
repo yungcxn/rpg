@@ -1,6 +1,7 @@
 //! the vampire's change in and back on the world: its cues on their ticks, mist, red, light, shake
 
-const Game = @import("../../Game.zig");
+const FightScene = @import("../fight/Scene.zig");
+const Player = @import("../../Player.zig");
 const lighting = @import("../../world/lighting.zig");
 const art_vampire = @import("../../art/forms/vampire.zig");
 const engine = @import("engine");
@@ -46,20 +47,19 @@ const flash_color = 0xd8e4ff;
 const eyes_radius = 12;
 const eyes_color = 0xc01828;
 
-pub fn active(game: *const Game) bool {
-    const player = &game.player;
+pub fn active(player: *const Player) bool {
     if (player.mode != .morph) return false;
     return player.morph_to == .vampire or (player.form == .vampire and player.morph_to == .human);
 }
 
 // the change's own tick, as Player.frame reads it
-fn tick(game: *const Game) u32 {
-    return game.player.mode_ticks -| 1;
+fn tick(player: *const Player) u32 {
+    return player.mode_ticks -| 1;
 }
 
-fn frame(game: *const Game) art_vampire.Frame {
-    const beats = game.player.change_beats().?;
-    return @fromBackingInt(@intCast(beats[engine.Strip.beat_at(beats, tick(game))].frame));
+fn frame(player: *const Player) art_vampire.Frame {
+    const beats = player.change_beats().?;
+    return @fromBackingInt(@intCast(beats[engine.Strip.beat_at(beats, tick(player))].frame));
 }
 
 fn flashing(shown: art_vampire.Frame) bool {
@@ -67,37 +67,37 @@ fn flashing(shown: art_vampire.Frame) bool {
 }
 
 // after the player's update, every tick of a vampire change
-pub fn step(game: *Game) void {
-    if (!active(game)) return;
-    const into = game.player.morph_to == .vampire;
-    const now = tick(game);
-    for (if (into) &in_cues else &out_cues) |cue| if (cue.tick == now) game.sounds.insert(cue.sfx);
+pub fn step(scene: FightScene) void {
+    if (!active(scene.player)) return;
+    const into = scene.player.morph_to == .vampire;
+    const now = tick(scene.player);
+    for (if (into) &in_cues else &out_cues) |cue| if (cue.tick == now) scene.sounds.insert(cue.sfx);
 
-    const feet = game.player.feet_middle();
-    const shown = frame(game);
+    const feet = scene.player.feet_middle();
+    const shown = frame(scene.player);
     const pool = @Vector(2, f32){
         feet[0],
-        engine.cull.bottom(player_look.sprite(&game.player)) + mist_front,
+        engine.cull.bottom(player_look.sprite(scene.player)) + mist_front,
     };
     const pooling = shown == .curl or shown == .deep or (!into and shown == .deep_flash);
-    if (pooling and now % pool_every == 0) game.parts.burst(.mist, pool, mist_up, 2, 0.35, 0.02);
+    if (pooling and now % pool_every == 0) scene.parts.burst(.mist, pool, mist_up, 2, 0.35, 0.02);
     if (into and now == flare_tick) {
-        game.parts.burst(.mist, pool, mist_up, flare_mist, 1.1, 0.05);
-        game.parts.burst(.blood, feet, chest_up, flare_blood, 1.3, 0.35);
-        game.juice.shake = @max(game.juice.shake, flare_shake);
+        scene.parts.burst(.mist, pool, mist_up, flare_mist, 1.1, 0.05);
+        scene.parts.burst(.blood, feet, chest_up, flare_blood, 1.3, 0.35);
+        scene.juice.shake = @max(scene.juice.shake, flare_shake);
     }
     const sink_flash = !into and now == sink_flash_tick;
-    if (sink_flash) game.parts.burst(.mist, pool, mist_up, flash_mist, 0.8, 0.05);
+    if (sink_flash) scene.parts.burst(.mist, pool, mist_up, flash_mist, 0.8, 0.05);
 }
 
 // the change's light: white on the flashes, the eyes' red from the flare on (into the form)
-pub fn light(game: *const Game, sprite: engine.layout.Sprite) ?engine.layout.Light {
-    if (!active(game)) return null;
+pub fn light(player: *const Player, hour: f32, sprite: engine.layout.Sprite) ?engine.layout.Light {
+    if (!active(player)) return null;
     const ground = @Vector(2, f32){
         sprite.x + engine.layout.tile_px / 2,
         engine.cull.bottom(sprite) - 1,
     };
-    const shown = frame(game);
+    const shown = frame(player);
     if (flashing(shown)) return .{
         .x = ground[0],
         .y = ground[1],
@@ -106,12 +106,12 @@ pub fn light(game: *const Game, sprite: engine.layout.Sprite) ?engine.layout.Lig
         .height = chest_up,
     };
     const lit = shown == .flare or shown == .billow or shown == .settle or shown == .stand;
-    if (!lit or game.player.morph_to != .vampire) return null;
+    if (!lit or player.morph_to != .vampire) return null;
     return .{
         .x = ground[0],
         .y = ground[1],
         .radius = eyes_radius,
-        .color = lighting.by_night(eyes_color, game.hour()),
+        .color = lighting.by_night(eyes_color, hour),
         .height = eyes_up,
     };
 }

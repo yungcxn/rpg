@@ -67,6 +67,7 @@ pub const CardsMenu = @import("ui/CardsMenu.zig");
 
 pub const Game = @import("Game.zig");
 pub const laps = @import("systems/laps.zig");
+pub const systems_world_heart_pieces = @import("systems/world/heart_pieces.zig");
 
 pub const scene = @import("view/scene.zig");
 

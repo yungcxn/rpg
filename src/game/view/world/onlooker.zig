@@ -25,7 +25,7 @@ pub fn add_princess(sorted: *Sorted, game: *const Game) void {
     const faces = if (looker.turned(.princess)) to_player.opposite() else to_player;
     sorted.add(engine.cell.sprite(x, y, art_onlooker.princess.get(faces), 1, 2));
 
-    if (game.talk == null and interact.can_talk(game)) {
+    if (game.talk == null and interact.can_talk(&game.player)) {
         sorted.add(engine.cell.sprite(x, y + bubble_dy, art_hud.talk_bubble, 1, 1));
     }
 }

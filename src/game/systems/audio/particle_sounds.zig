@@ -3,12 +3,11 @@
 
 const std = @import("std");
 const engine = @import("engine");
-const Game = @import("../../Game.zig");
+const FightScene = @import("../fight/Scene.zig");
 const kinds = @import("../../fx/particles/kinds.zig");
 const particles = @import("../../fx/particles.zig");
 const sfx = @import("../../audio/sfx.zig");
 const recipes = @import("recipes");
-const game_sound = @import("sound.zig");
 
 const Group = enum { leaf, drip, drop, spark };
 const salt = 0x700;
@@ -36,8 +35,8 @@ fn group_of(kind: kinds.Id) ?Group {
     };
 }
 
-pub fn hear(game: *Game, touches: []const particles.Pool.Touch) void {
-    const ear = game.player.feet_middle();
+pub fn hear(scene: FightScene, touches: []const particles.Pool.Touch) void {
+    const ear = scene.player.feet_middle();
     const far: @Vector(2, f32) = @splat(std.math.inf(f32));
     var count = std.EnumArray(Group, u8).initFill(0);
     var nearest = std.EnumArray(Group, @Vector(2, f32)).initFill(far);
@@ -53,13 +52,13 @@ pub fn hear(game: *Game, touches: []const particles.Pool.Touch) void {
     for (std.enums.values(Group)) |group| {
         const touched = count.get(group);
         const group_sound = heard.get(group);
-        const roll = engine.Rng.hash(game.tick, salt + @as(u32, @backingInt(group)));
+        const roll = engine.Rng.hash(scene.tick, salt + @as(u32, @backingInt(group)));
         if (touched == 0 or roll % group_sound.odds >= touched) continue;
         const offset = nearest.get(group);
         const near_gain: u16 = sfx.gain_of(engine.vecmath.len(offset));
         const gain = near_gain * group_sound.gain / engine.Mixer.full;
         if (gain == 0) continue;
         const pitch: i8 = @intCast(@as(i32, @intCast((roll >> 8) % (2 * wander + 1))) - wander);
-        game_sound.put(game, group_sound.sound, @intCast(gain), sfx.pan_of(offset[0]), pitch);
+        scene.put(group_sound.sound, @intCast(gain), sfx.pan_of(offset[0]), pitch);
     }
 }

@@ -3,10 +3,10 @@
 
 const std = @import("std");
 const decoy = @import("../../entities/mobs/decoy.zig");
-const Game = @import("../../Game.zig");
+const Scene = @import("Scene.zig");
+const hurt = @import("hurt.zig");
 const particles = @import("../fx/particles.zig");
 const engine = @import("engine");
-const game_sound = @import("../audio/sound.zig");
 
 const Grip = @This();
 
@@ -58,82 +58,89 @@ pub fn height(self: Grip) f32 {
     };
 }
 
-pub fn grab(game: *Game, i: usize) void {
-    const mobs = &game.mobs;
-    const grip: Grip = .{ .by = @intCast(i), .from = game.player.pos, .dir = mobs.face[i] };
+pub fn grab(scene: Scene, i: usize) void {
+    const mobs = scene.mobs;
+    const grip: Grip = .{ .by = @intCast(i), .from = scene.player.pos, .dir = mobs.face[i] };
     mobs.state[i] = .recover;
     mobs.timer[i] = Grip.total + mobs.strike(i).recover;
     mobs.aim[i] = .{ 0, 0 };
-    game.player.set_mode(.idle);
-    game.player.knock = .{ 0, 0 };
-    game.player.ledge_hop = null;
-    game.player.grip = 0;
-    game.grip = grip;
-    game_sound.play_at(game, .pigeon_catch, mobs.middle(i)[0]);
+    scene.player.set_mode(.idle);
+    scene.player.knock = .{ 0, 0 };
+    scene.player.ledge_hop = null;
+    scene.player.grip = 0;
+    scene.grip.* = grip;
+    scene.play_at(.pigeon_catch, mobs.middle(i)[0]);
 }
 
 // a tick of the grip; the post knocked out of its hold drops the player where it stands
-pub fn step(game: *Game) void {
-    if (game.grip == null) return;
-    const grip = &game.grip.?;
-    const mobs = &game.mobs;
+pub fn step(scene: Scene) void {
+    if (scene.grip.* == null) return;
+    const grip = &scene.grip.*.?;
+    const mobs = scene.mobs;
     const holding = mobs.alive(grip.by) and mobs.state[grip.by] == .recover;
     if (grip.beat() != .fly and !holding) {
         grip.tick = Grip.hoist_ticks + Grip.shake_ticks;
         grip.dir = .{ 0, 0 };
-        grip.from = game.player.pos;
+        grip.from = scene.player.pos;
     }
     grip.tick += 1;
     const off = @Vector(2, f32){
-        game.player.pos[0] - game.player.feet_middle()[0],
-        game.player.pos[1] - game.player.feet_middle()[1],
+        scene.player.pos[0] - scene.player.feet_middle()[0],
+        scene.player.pos[1] - scene.player.feet_middle()[1],
     };
     const lure = mobs.row(grip.by).decoy.?;
     const tongs = decoy.mouth(mobs, grip.by, lure);
     const at_tongs = tongs + off;
     const share = grip.through();
     switch (grip.beat()) {
-        .lift => go_to(game, engine.vecmath.lerp(grip.from, at_tongs, share)),
+        .lift => go_to(scene, engine.vecmath.lerp(grip.from, at_tongs, share)),
         .shake => {
             if (grip.tick == Grip.hoist_ticks) {
-                game.hurt(Grip.harm, mobs.middle(grip.by));
-                if (game.player.grip == null) {
-                    game.grip = null;
+                hurt.take(scene, Grip.harm, mobs.middle(grip.by));
+                if (scene.player.grip == null) {
+                    scene.grip.* = null;
                     return;
                 }
-                game.player.knock = .{ 0, 0 };
-                game.player.set_mode(.idle);
+                scene.player.knock = .{ 0, 0 };
+                scene.player.set_mode(.idle);
             }
             const jolt: f32 = if (grip.tick / 2 % 2 == 0) 1 else -1;
-            go_to(game, .{ at_tongs[0] + jolt, at_tongs[1] });
-            grip.from = game.player.pos;
+            go_to(scene, .{ at_tongs[0] + jolt, at_tongs[1] });
+            grip.from = scene.player.pos;
         },
         .fly => {
-            if (grip.tick == Grip.hoist_ticks + Grip.shake_ticks) game.sounds.insert(.throw);
-            go_to(game, .{
+            if (grip.tick == Grip.hoist_ticks + Grip.shake_ticks) scene.sounds.insert(.throw);
+            go_to(scene, .{
                 grip.from[0] + grip.dir[0] * Grip.throw_px * share,
                 grip.from[1] + grip.dir[1] * Grip.throw_px * share,
             });
         },
     }
-    game.player.grip = grip.height();
+    scene.player.grip = grip.height();
     if (grip.tick < Grip.total) return;
-    game.grip = null;
-    game.player.grip = null;
-    game.vitals.hurt_cool = Grip.land_cool;
-    game.sounds.insert(.thud);
-    const feet = game.player.feet_middle();
-    particles.kick_up_ground(game, feet, std.math.atan2(grip.dir[1], grip.dir[0]), 1.2, 4);
+    scene.grip.* = null;
+    scene.player.grip = null;
+    scene.vitals.hurt_cool = Grip.land_cool;
+    scene.sounds.insert(.thud);
+    const feet = scene.player.feet_middle();
+    particles.kick_up_ground(
+        scene.parts,
+        scene.vitals.wetness,
+        feet,
+        std.math.atan2(grip.dir[1], grip.dir[0]),
+        1.2,
+        4,
+    );
 }
 
 // the held body moves as feet do, under a tile a tick: walls and solid things stop it, never
 // let it jump past them
-fn go_to(game: *Game, to: @Vector(2, f32)) void {
-    const at = game.player.pos;
+fn go_to(scene: Scene, to: @Vector(2, f32)) void {
+    const at = scene.player.pos;
     const most = Grip.most_step;
     const stride = @Vector(2, f32){
         std.math.clamp(to[0] - at[0], -most, most),
         std.math.clamp(to[1] - at[1], -most, most),
     };
-    game.player.move_by(stride, &game.solid);
+    scene.player.move_by(stride, scene.solid);
 }

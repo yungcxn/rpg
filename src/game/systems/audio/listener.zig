@@ -5,15 +5,15 @@ const std = @import("std");
 const overworld = @import("../../world/overworld.zig");
 const sfx = @import("../../audio/sfx.zig");
 const mob_turn = @import("../fight/mob_turn.zig");
-const Game = @import("../../Game.zig");
+const AudioHush = @import("../../audio/Hush.zig");
 const engine = @import("engine");
 const grid = @import("../../world/overworld/grid.zig");
 const listener = @import("listener.zig");
 
-pub fn scared(game: *const Game, at: @Vector(2, f32)) bool {
+pub fn scared(hush: *const AudioHush, at: @Vector(2, f32)) bool {
     const blast = mob_turn.banger_blast;
-    return game.hush.age < blast.hush_ticks and
-        engine.vecmath.near(at, game.hush.at, blast.hush_px);
+    return hush.age < blast.hush_ticks and
+        engine.vecmath.near(at, hush.at, blast.hush_px);
 }
 
 pub fn nearest(points: []const [2]f32, from: @Vector(2, f32)) ?@Vector(2, f32) {

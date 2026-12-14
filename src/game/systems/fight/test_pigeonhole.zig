@@ -156,7 +156,7 @@ test "fuzz: thrown at walls from beside them, the gripped feet never stand in so
         game.mobs.pos[0][0] += feet[0] - face[0] * decoy.mouth_out - middle[0];
         game.mobs.pos[0][1] += feet[1] - face[1] * decoy.mouth_out - middle[1];
         game.mobs.face[0] = face;
-        Grip.grab(&game, 0);
+        Grip.grab(game.make_scene(), 0);
         while (game.grip != null) {
             game.step(.empty);
             try t.expectEqual(null, grid.Tiles.first_solid_in(&game.solid, game.player.feet()));

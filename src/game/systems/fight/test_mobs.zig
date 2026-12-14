@@ -237,14 +237,23 @@ test "a crab's chain: the second hit tucks it, a light clinks off its shell, its
     test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.crab});
     _ = test_util.mob_target(&game, 22);
     const from = game.player.feet_middle();
-    try t.expectEqual(@as(u16, 10), fight_hits.hit_mob(&game, 0, .light, 10, 1, from, .clank));
-    try t.expectEqual(@as(u16, 10), fight_hits.hit_mob(&game, 0, .light, 10, 1, from, .clank));
+    try t.expectEqual(
+        @as(u16, 10),
+        fight_hits.hit_mob(game.make_scene(), 0, .light, 10, 1, from, .clank),
+    );
+    try t.expectEqual(
+        @as(u16, 10),
+        fight_hits.hit_mob(game.make_scene(), 0, .light, 10, 1, from, .clank),
+    );
     try t.expectEqual(mob_types.State.guard, game.mobs.state[0]);
     game.sounds = .empty;
-    try t.expectEqual(@as(u16, 0), fight_hits.hit_mob(&game, 0, .light, 10, 1, from, .clank));
+    try t.expectEqual(
+        @as(u16, 0),
+        fight_hits.hit_mob(game.make_scene(), 0, .light, 10, 1, from, .clank),
+    );
     try t.expect(game.sounds.contains(.crab_clink) and !game.sounds.contains(.clank));
     try t.expectEqual(crab.hp - 20, game.mobs.hp[0]);
-    const taken = fight_hits.hit_mob(&game, 0, .light, crab.hp, 9, from, .clank);
+    const taken = fight_hits.hit_mob(game.make_scene(), 0, .light, crab.hp, 9, from, .clank);
     try t.expectEqual(crab.hp - 20, taken);
     try t.expect(game.sounds.contains(.mob_down) and game.sounds.contains(.crab_ring));
     try t.expect(!game.sounds.contains(.scrap));
@@ -294,12 +303,12 @@ test "a bang breaks the bar of a mob in its cone and hurts it; the birds keep qu
     game.mobs.timer[0] = 1;
     test_util.still(&game, 1);
     const hp = game.mobs.hp[1];
-    try t.expect(!listener.scared(&game, game.player.feet_middle()));
+    try t.expect(!listener.scared(&game.hush, game.player.feet_middle()));
     bang(&game, false);
     try t.expect(game.mobs.open(1) and game.mobs.hp[1] == hp - banger_harm);
-    try t.expect(listener.scared(&game, game.player.feet_middle()));
+    try t.expect(listener.scared(&game.hush, game.player.feet_middle()));
     game.hush.age = mob_kinds.table.get(.banger).blast.?.hush_ticks;
-    try t.expect(!listener.scared(&game, game.player.feet_middle()));
+    try t.expect(!listener.scared(&game.hush, game.player.feet_middle()));
 }
 
 test "at night a banger holds its fire" {
@@ -350,7 +359,7 @@ test "hit sparks land on the tripod's own ground, not eleven px above it" {
     lone_tripod(&game, .{ 0, 0 });
     game.mobs.hp[0] = 1000;
     const base = game.mobs.base_of(0);
-    _ = fight_hits.hit_mob(&game, 0, .light, 1, 0, game.player.feet_middle(), .clank);
+    _ = fight_hits.hit_mob(game.make_scene(), 0, .light, 1, 0, game.player.feet_middle(), .clank);
     var seen = false;
     for (0..game.parts.n) |i| {
         if (game.parts.kind[i] != .glint) continue;

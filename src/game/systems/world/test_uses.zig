@@ -40,10 +40,10 @@ test "slowheal: refused at full health; then a half heart a second, six, through
     var game = quiet_game();
     try holding(&game, .slowheal, 2);
     use(&game);
-    try t.expect(!Uses.mending(&game) and game.inventory.count_of(.slowheal) == 2);
+    try t.expect(!Uses.mending(game.make_scene()) and game.inventory.count_of(.slowheal) == 2);
     game.vitals.health = 1;
     use(&game);
-    try t.expect(Uses.mending(&game) and game.sounds.contains(.slowheal));
+    try t.expect(Uses.mending(game.make_scene()) and game.sounds.contains(.slowheal));
     try t.expectEqual(@as(u8, 1), game.inventory.count_of(.slowheal));
     use(&game);
     try t.expectEqual(@as(u8, 1), game.inventory.count_of(.slowheal));
@@ -67,7 +67,7 @@ test "slowheal: refused at full health; then a half heart a second, six, through
     for (gained_at[0..gains], 1..) |at, k| {
         try t.expectEqual(@as(u32, @intCast(k * mend_every)), at);
     }
-    try t.expect(!Uses.mending(&game));
+    try t.expect(!Uses.mending(game.make_scene()));
 }
 
 test "the last one used leaves its quickslot empty; nothing held, E does nothing" {
@@ -241,6 +241,6 @@ test "mobs near an annoying one swing at it, full hits; it takes them and keeps 
     try t.expectEqual(game.mobs.hp[1], game.mobs.row(1).hp);
 }
 
-fn aim_of(game: *const Game, i: usize, player_at: @Vector(2, f32)) Annoy.Aim {
-    return Annoy.gather(game).aim(game, i, player_at);
+fn aim_of(game: *Game, i: usize, player_at: @Vector(2, f32)) Annoy.Aim {
+    return Annoy.gather(game.make_scene()).aim(game.make_scene(), i, player_at);
 }

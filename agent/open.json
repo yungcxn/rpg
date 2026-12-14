@@ -22,8 +22,8 @@
       "id": "advanced-refactor",
       "title": "advanced refactor: readability, layers, import names, tools, pointers",
       "topic": "code-style",
-      "state": "running",
-      "at": "2026-12-14 13:50",
+      "state": "ready",
+      "at": "2026-12-14 23:30",
       "after": [],
       "notes": [
         "the user 2026-12-14: literal overuse, no spacing, inline logic; then the refactor brief",
@@ -86,11 +86,21 @@
         {
           "id": "game-one-way",
           "title": "3a Game one way: systems take the pieces, types and methods move down, outputs explicit",
-          "state": "running",
+          "state": "done",
           "notes": [
-            "decided (dev.txt structure): Scene ctx, death flag at tick end",
-            "done: Vitals Juice Windows Ring Hush hp; Status Shots Progress to entities",
-            "next: Scene, each fn *Game to the pieces it needs (wide ones Scene); scratch/mv.py"
+            "done: Scene (methods play_at cue put), runs, hurt.zig, menus.Context; death at tick end",
+            "done: every systems fn takes Scene or its pieces; allow.txt systems cycles raised (ok)",
+            "left: tests-out (14 files keep Game for test helpers)"
+          ]
+        },
+        {
+          "id": "tests-out",
+          "title": "systems tests needing Game into test_<x>.zig beside their file: no Game import",
+          "state": "ready",
+          "notes": [
+            "files: scrolls Thunder Zaps fire, fight shots, weapons Knocks Wellchain Reach perks",
+            "Boulderhead moon dreck Glowy fallow Hedge shears; private decls they reach become pub",
+            "done when layers has no game hit under systems; then Game.zig systems cycle is gone"
           ]
         },
         {

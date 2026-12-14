@@ -3,6 +3,7 @@
 
 const std = @import("std");
 const Game = @import("../../Game.zig");
+const FightScene = @import("../fight/Scene.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const combat = @import("../../fight/combat.zig");
 const Status = @import("../../entities/Status.zig");
@@ -18,33 +19,33 @@ pub const Run = struct { px: f32 = 0, past: ?hits.Target = null, left: f32 = 0 }
 /// the off hand's blade on a snip and the run through: a snip's second blade cuts again what the
 /// first one cut; the run measures the mob ahead as its blades come out, carries the player
 /// past it and turns round behind it (with none in reach a plain dash, no turn)
-pub fn lead(game: *Game) void {
-    const player = &game.player;
+pub fn lead(run: *Run, scene: FightScene) void {
+    const player = scene.player;
     if (player.fighter() != .shears or player.mode != .attack) return;
     const spec = player.spec();
     if (shears.snips(player.move) and player.mode_ticks == spec.windup + shears.second_cut) {
-        game.swing = .{ .second = true };
-        const strike = game_sound.sound_kit(game).strike.get(player.move);
-        game_sound.cue(game, .shears_snip_off, strike, 0);
+        scene.swing.* = .{ .second = true };
+        const strike = scene.kit().strike.get(player.move);
+        scene.cue(.shears_snip_off, strike, 0);
     }
     if (player.move != .charged) return;
-    if (player.mode_ticks == spec.windup) game.shears = plan(game, spec.active);
+    if (player.mode_ticks == spec.windup) run.* = plan(scene, spec.active);
     if (spec.out(player.mode_ticks)) {
         const ticks_left: f32 = @floatFromInt(spec.windup + spec.active - player.mode_ticks);
-        const past = game.shears.past;
-        const stride = if (past) |target| to_past(game, target) / ticks_left else game.shears.px;
+        const past = run.past;
+        const stride = if (past) |target| to_past(run, scene, target) / ticks_left else run.px;
         const ahead = player.dir.ahead();
-        game.shears.left -= stride;
+        run.left -= stride;
         // the dummy's foot tile opens for the run's own steps past it
         const through = if (past) |target| target == .dummy else false;
         const foot = overworld.tile_index(overworld.baked.dummy + Dummy.foot_tile);
-        if (through) game.solid[foot] = false;
-        player.move_by(.{ ahead[0] * stride, ahead[1] * stride }, &game.solid);
-        if (through) game.solid[foot] = true;
+        if (through) scene.solid[foot] = false;
+        player.move_by(.{ ahead[0] * stride, ahead[1] * stride }, scene.solid);
+        if (through) scene.solid[foot] = true;
     }
     if (player.mode_ticks != spec.windup + spec.active) return;
-    const past = game.shears.past orelse return;
-    if (passed(game, past)) player.dir = player.dir.opposite();
+    const past = run.past orelse return;
+    if (passed(scene, past)) player.dir = player.dir.opposite();
 }
 
 // the axis of the facing (0 across the screen, 1 down it) and its sign
@@ -65,9 +66,9 @@ fn span(box: [4]f32, axis: usize, sign: f32) @Vector(2, f32) {
 }
 
 // the body the run aims past: a mob's (a struck one is knocked on ahead) or the dummy's
-fn body_of(game: *const Game, past: hits.Target) [4]f32 {
+fn body_of(scene: FightScene, past: hits.Target) [4]f32 {
     return switch (past) {
-        .mob => |i| game.mobs.body_of(i),
+        .mob => |i| scene.mobs.body_of(i),
         .dummy => Dummy.body(overworld.baked.dummy),
         .object => unreachable,
     };
@@ -75,11 +76,11 @@ fn body_of(game: *const Game, past: hits.Target) [4]f32 {
 
 // px still to run to end `run_past` beyond the far edge of what the run aims past where it
 // stands now, never back and never past the run's most
-fn to_past(game: *const Game, past: hits.Target) f32 {
-    const axis = axis_of(game.player.dir);
-    const own = span(game.player.feet(), axis.along, axis.sign);
-    const far = span(body_of(game, past), axis.along, axis.sign)[1];
-    return std.math.clamp(far + shears.run_past - own[0], 0, game.shears.left);
+fn to_past(run: *Run, scene: FightScene, past: hits.Target) f32 {
+    const axis = axis_of(scene.player.dir);
+    const own = span(scene.player.feet(), axis.along, axis.sign);
+    const far = span(body_of(scene, past), axis.along, axis.sign)[1];
+    return std.math.clamp(far + shears.run_past - own[0], 0, run.left);
 }
 
 // the run's lane across the facing and the player's span along it
@@ -119,17 +120,17 @@ const Lane = struct {
 
 // the nearest live mob or the dummy whose near edge lies within the run's reach in its lane
 // (the run then aims past it); none, a plain dash
-fn plan(game: *const Game, ticks: u16) Run {
-    const lane: Lane = .of(&game.player);
+fn plan(scene: FightScene, ticks: u16) Run {
+    const lane: Lane = .of(scene.player);
     var best: ?hits.Target = null;
     var best_gap = std.math.floatMax(f32);
     if (lane.gap(Dummy.body(overworld.baked.dummy), best_gap)) |distance| {
         best = .dummy;
         best_gap = distance;
     }
-    for (0..game.mobs.n) |i| {
-        if (!game.mobs.alive(i)) continue;
-        best_gap = lane.gap(game.mobs.body_of(i), best_gap) orelse continue;
+    for (0..scene.mobs.n) |i| {
+        if (!scene.mobs.alive(i)) continue;
+        best_gap = lane.gap(scene.mobs.body_of(i), best_gap) orelse continue;
         best = .{ .mob = @intCast(i) };
     }
     const plain = shears.run_px / @as(f32, @floatFromInt(ticks));
@@ -137,18 +138,18 @@ fn plan(game: *const Game, ticks: u16) Run {
 }
 
 // the player's back edge has gone past the far edge of what the run aimed past
-fn passed(game: *const Game, past: hits.Target) bool {
-    const axis = axis_of(game.player.dir);
-    const own = span(game.player.feet(), axis.along, axis.sign);
-    return own[0] > span(body_of(game, past), axis.along, axis.sign)[1];
+fn passed(scene: FightScene, past: hits.Target) bool {
+    const axis = axis_of(scene.player.dir);
+    const own = span(scene.player.feet(), axis.along, axis.sign);
+    return own[0] > span(body_of(scene, past), axis.along, axis.sign)[1];
 }
 
 /// a Shears blow from `from` lands in mob i's back (before the blow turns it round)
-pub fn behind(game: *const Game, i: usize, from: @Vector(2, f32)) bool {
-    if (game.player.fighter() != .shears) return false;
-    const middle = game.mobs.middle(i);
+pub fn behind(scene: FightScene, i: usize, from: @Vector(2, f32)) bool {
+    if (scene.player.fighter() != .shears) return false;
+    const middle = scene.mobs.middle(i);
     const away = engine.vecmath.unit_or(middle - from, .{ 0, 0 });
-    return Fatigue.face_of(away, game.mobs.face[i]) == .back;
+    return Fatigue.face_of(away, scene.mobs.face[i]) == .back;
 }
 
 /// the damage of a blow: a snip's second cut a bit weaker, twice as deep into the back
@@ -157,30 +158,27 @@ pub fn damage(base: u16, back: bool, second: bool) u16 {
     return if (back) bite *| 2 else bite;
 }
 
-pub const weapon: combat.Weapon = .shears;
-
 /// a cut landed on mob i: a back cut bites with its own sound, and with Snap shut (the
 /// level 3 node) puts its lamp out, a stun stack; the scissor snap grips what it caught, it
 /// stands where it is
-pub fn cut(game: *Game, i: usize, from: @Vector(2, f32), back: bool) void {
-    const at = game.mobs.middle(i)[0];
-    if (back) game_sound.play_at(game, .shears_back, at);
-    if (back and game.skilltree.has_class_art(.shears)) {
-        const max = Status.max_for(game.mobs.kind[i], .stun);
-        if (game.statuses.stun(.mob(i), max)) game_sound.play_at(game, .shears_stun, at);
+pub fn cut(scene: FightScene, i: usize, from: @Vector(2, f32), back: bool) void {
+    const at = scene.mobs.middle(i)[0];
+    if (back) scene.play_at(.shears_back, at);
+    if (back and scene.skilltree.has_class_art(.shears)) {
+        const max = Status.max_for(scene.mobs.kind[i], .stun);
+        if (scene.statuses.stun(.mob(i), max)) scene.play_at(.shears_stun, at);
     }
-    const move = game.player.move;
+    const move = scene.player.move;
     if (move != .heavy and move != .heavy2) return;
-    _ = game.mobs.stagger(i, from);
-    game.mobs.pin(i, shears.grip_ticks);
-    game_sound.play_at(game, .shears_grip, at);
+    _ = scene.mobs.stagger(i, from);
+    scene.mobs.pin(i, shears.grip_ticks);
+    scene.play_at(.shears_grip, at);
 }
 
 const t = std.testing;
 const test_util = @import("../test_util.zig");
 const engine = @import("engine");
 const shears = @import("../../fight/weapons/shears.zig");
-const game_sound = @import("../audio/sound.zig");
 
 fn shears_at(game: *Game, dx: f32, mob_faces: @Vector(2, f32)) void {
     _ = test_util.mob_target(game, dx);

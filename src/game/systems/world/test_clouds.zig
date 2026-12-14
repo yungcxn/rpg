@@ -26,10 +26,10 @@ test "the Hedgecutter through tall plants throws chaff and a whisk; other blades
     const box = [4]f32{ at[0] - 4, at[1] - 4, 8, 8 };
     var game = Game.init_plain();
     game.player.weapon = .bridgebreaker;
-    clouds.cut(&game, box);
+    clouds.cut(game.make_scene(), box);
     try t.expectEqual(@as(u4, 0), game.clouds.density_at(.chaff, at));
     game.player.weapon = .hedgecutter;
-    clouds.cut(&game, box);
+    clouds.cut(game.make_scene(), box);
     try t.expect(game.clouds.density_at(.chaff, at) >= WorldClouds.chaffed_at);
     try t.expect(game.sounds.contains(.chaff_whisk));
 }
@@ -105,9 +105,9 @@ test "the bang blows its cone clear and leaves a dust front at its far edge" {
     const middle = game.mobs.middle(i);
     const cone = game.mobs.blasters.cone(i);
     const inside = @Vector(2, f32){ middle[0] + cone[0] * 32, middle[1] + cone[1] * 32 };
-    clouds.puff(&game, .smoke, inside, WorldClouds.most);
+    clouds.puff(&game.clouds, .smoke, inside, WorldClouds.most);
     try t.expect(game.clouds.density_at(.smoke, inside) > 0);
-    clouds.bang(&game, i);
+    clouds.bang(game.make_scene(), i);
     try t.expectEqual(@as(u4, 0), game.clouds.density_at(.smoke, inside));
     const depth = game.mobs.row(i).blast.?.depth;
     const front = @Vector(2, f32){

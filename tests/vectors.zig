@@ -236,7 +236,7 @@ fn replay_game(events: []const u8, want: *std.mem.TokenIterator(u8, .any)) !void
                 amount,
                 game.skilltree.max_health,
             ),
-            'p' => game.add_heart_piece(),
+            'p' => sim.systems_world_heart_pieces.add_heart(&game.skilltree, &game.vitals),
             else => return error.UnknownEvent,
         }
     }

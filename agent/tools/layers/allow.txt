@@ -15,7 +15,7 @@ cycle src/engine dev frame.zig 2
 cycle src/engine frame.zig Renderer 1
 cycle src/engine/audio Mixer.zig makers 4
 cycle src/engine/audio makers Mixer.zig 2
-cycle src/game Game.zig systems 33
+cycle src/game Game.zig systems 26
 cycle src/game Player.zig player 3
 cycle src/game Player.zig world 1
 cycle src/game Skilltree.zig player 1
@@ -34,7 +34,7 @@ cycle src/game player Player.zig 3
 cycle src/game player audio 1
 cycle src/game player items 1
 cycle src/game skilltree ui 1
-cycle src/game systems Game.zig 38
+cycle src/game systems Game.zig 15
 cycle src/game ui Skilltree.zig 1
 cycle src/game ui audio 3
 cycle src/game ui cards 1
@@ -65,33 +65,29 @@ cycle src/game/fight weapons combat.zig 7
 cycle src/game/fight weapons forms 1
 cycle src/game/fx particles particles.zig 1
 cycle src/game/fx particles.zig particles 1
-cycle src/game/systems audio fight 1
+cycle src/game/systems audio fight 3
 cycle src/game/systems audio fx 1
-cycle src/game/systems cards audio 1
 cycle src/game/systems cards fx 1
-cycle src/game/systems fight audio 6
-cycle src/game/systems fight cards 1
+cycle src/game/systems fight audio 2
+cycle src/game/systems fight cards 2
 cycle src/game/systems fight forms 1
 cycle src/game/systems fight fx 4
 cycle src/game/systems fight scrolls 3
-cycle src/game/systems fight weapons 5
+cycle src/game/systems fight weapons 4
 cycle src/game/systems fight weapons.zig 1
-cycle src/game/systems fight world 5
-cycle src/game/systems forms audio 1
-cycle src/game/systems forms fight 1
+cycle src/game/systems fight world 6
+cycle src/game/systems forms fight 5
 cycle src/game/systems forms fx 1
 cycle src/game/systems fx audio 1
 cycle src/game/systems fx world 2
-cycle src/game/systems scrolls audio 3
-cycle src/game/systems scrolls fight 4
+cycle src/game/systems scrolls fight 7
 cycle src/game/systems scrolls world 1
-cycle src/game/systems weapons audio 11
-cycle src/game/systems weapons fight 10
+cycle src/game/systems weapons audio 1
+cycle src/game/systems weapons fight 22
 cycle src/game/systems weapons fx 6
-cycle src/game/systems weapons.zig fight 1
-cycle src/game/systems weapons.zig scrolls 2
-cycle src/game/systems weapons.zig weapons 8
-cycle src/game/systems world audio 3
+cycle src/game/systems weapons.zig fight 2
+cycle src/game/systems weapons.zig scrolls 3
+cycle src/game/systems weapons.zig weapons 10
 cycle src/game/entities Status Status.zig 5
 cycle src/game/entities Status.zig Status 5
 cycle src/game/ui dialogue dialogue.zig 2
@@ -123,44 +119,21 @@ cycle src/game/view world mobs 1
 cycle src/game/view world mobs.zig 1
 cycle src/game/view world player.zig 1
 cycle src/game/view world scene.zig 2
-game src/game/systems/audio/listener.zig 2
-game src/game/systems/audio/particle_sounds.zig 2
-game src/game/systems/audio/player_sounds.zig 8
-game src/game/systems/audio/sound.zig 8
-game src/game/systems/cards/Worn.zig 7
-game src/game/systems/fight/Annoy.zig 4
-game src/game/systems/fight/Grip.zig 4
-game src/game/systems/fight/carry.zig 11
-game src/game/systems/fight/hits.zig 15
-game src/game/systems/fight/mob_turn.zig 17
-game src/game/systems/forms/cyborg.zig 4
-game src/game/systems/forms/howl.zig 2
-game src/game/systems/forms/leopard.zig 3
-game src/game/systems/forms/vampire_change.zig 6
-game src/game/systems/fx/particles.zig 15
-game src/game/systems/menus.zig 11
-game src/game/systems/scrolls/Thunder.zig 17
-game src/game/systems/scrolls/Zaps.zig 5
-game src/game/systems/scrolls/fire.zig 15
-game src/game/systems/weapons.zig 4
-game src/game/systems/weapons/Boulderhead.zig 21
-game src/game/systems/weapons/Glowy.zig 17
-game src/game/systems/weapons/Hedge.zig 8
-game src/game/systems/weapons/Knocks.zig 6
-game src/game/systems/weapons/Reach.zig 18
-game src/game/systems/weapons/Wellchain.zig 23
-game src/game/systems/weapons/dreck.zig 4
-game src/game/systems/weapons/fallow.zig 5
-game src/game/systems/weapons/moon.zig 9
-game src/game/systems/weapons/perks.zig 4
-game src/game/systems/weapons/shears.zig 12
-game src/game/systems/world/Uses.zig 8
-game src/game/systems/world/clouds.zig 8
-game src/game/systems/world/heart_pieces.zig 2
-game src/game/systems/world/interact.zig 7
-game src/game/systems/world/lantern.zig 3
-game src/game/systems/world/onlooker.zig 3
-game src/game/systems/fight/shots.zig 10
+game src/game/systems/scrolls/Thunder.zig 2
+game src/game/systems/scrolls/Zaps.zig 1
+game src/game/systems/scrolls/fire.zig 3
+game src/game/systems/weapons/Boulderhead.zig 6
+game src/game/systems/weapons/Glowy.zig 4
+game src/game/systems/weapons/Hedge.zig 2
+game src/game/systems/weapons/Knocks.zig 2
+game src/game/systems/weapons/Reach.zig 4
+game src/game/systems/weapons/Wellchain.zig 6
+game src/game/systems/weapons/dreck.zig 2
+game src/game/systems/weapons/fallow.zig 3
+game src/game/systems/weapons/moon.zig 4
+game src/game/systems/weapons/perks.zig 1
+game src/game/systems/weapons/shears.zig 5
+game src/game/systems/fight/shots.zig 2
 name agent/tools/hook.zig 1
 name agent/tools/px.zig 28
 name agent/tools/px/Ctx.zig 1
@@ -200,7 +173,7 @@ name src/engine/sheet/Strip.zig 1
 name src/engine/sheet/cell.zig 1
 name src/engine/tiles/grid.zig 1
 name src/engine/tiles/sight.zig 1
-name src/game/Game.zig 61
+name src/game/Game.zig 49
 name src/game/Player.zig 7
 name src/game/Session.zig 4
 name src/game/Skilltree.zig 6
@@ -263,18 +236,17 @@ name src/game/player/test_player.zig 2
 name src/game/sim.zig 64
 name src/game/skilltree/words.zig 1
 name src/game/systems/audio/listener.zig 4
-name src/game/systems/audio/particle_sounds.zig 4
-name src/game/systems/audio/player_sounds.zig 5
-name src/game/systems/audio/sound.zig 2
+name src/game/systems/audio/particle_sounds.zig 3
+name src/game/systems/audio/player_sounds.zig 4
 name src/game/systems/audio/test_particle_sounds.zig 3
 name src/game/systems/audio/test_player_sounds.zig 3
-name src/game/systems/cards/Worn.zig 7
+name src/game/systems/cards/Worn.zig 6
 name src/game/systems/cards/test_cards.zig 11
 name src/game/systems/fight/Annoy.zig 2
-name src/game/systems/fight/Grip.zig 3
-name src/game/systems/fight/carry.zig 5
-name src/game/systems/fight/hits.zig 20
-name src/game/systems/fight/mob_turn.zig 16
+name src/game/systems/fight/Grip.zig 2
+name src/game/systems/fight/carry.zig 4
+name src/game/systems/fight/hits.zig 17
+name src/game/systems/fight/mob_turn.zig 15
 name src/game/systems/fight/test_carry.zig 4
 name src/game/systems/fight/test_fatigue.zig 3
 name src/game/systems/fight/test_juice.zig 3
@@ -283,7 +255,7 @@ name src/game/systems/fight/test_pigeonhole.zig 5
 name src/game/systems/fight/test_specials.zig 3
 name src/game/systems/fight/test_struck.zig 3
 name src/game/systems/fight/test_swing.zig 4
-name src/game/systems/forms/cyborg.zig 3
+name src/game/systems/forms/cyborg.zig 2
 name src/game/systems/forms/howl.zig 1
 name src/game/systems/forms/leopard.zig 3
 name src/game/systems/forms/test_cyborg.zig 3
@@ -294,29 +266,28 @@ name src/game/systems/forms/vampire_change.zig 2
 name src/game/systems/fx/particles.zig 9
 name src/game/systems/fx/test_particles.zig 7
 name src/game/systems/menus.zig 4
-name src/game/systems/scrolls/Thunder.zig 8
-name src/game/systems/scrolls/Zaps.zig 4
-name src/game/systems/scrolls/fire.zig 10
+name src/game/systems/scrolls/Thunder.zig 7
+name src/game/systems/scrolls/Zaps.zig 3
+name src/game/systems/scrolls/fire.zig 9
 name src/game/systems/test_dump.zig 1
 name src/game/systems/test_menus.zig 3
 name src/game/systems/test_util.zig 10
-name src/game/systems/weapons.zig 2
-name src/game/systems/weapons/Boulderhead.zig 11
-name src/game/systems/weapons/Glowy.zig 7
-name src/game/systems/weapons/Hedge.zig 5
-name src/game/systems/weapons/Knocks.zig 7
+name src/game/systems/weapons/Boulderhead.zig 10
+name src/game/systems/weapons/Glowy.zig 6
+name src/game/systems/weapons/Hedge.zig 4
+name src/game/systems/weapons/Knocks.zig 6
 name src/game/systems/weapons/Reach.zig 8
-name src/game/systems/weapons/Wellchain.zig 10
-name src/game/systems/weapons/dreck.zig 5
-name src/game/systems/weapons/fallow.zig 6
-name src/game/systems/weapons/moon.zig 5
-name src/game/systems/weapons/perks.zig 3
-name src/game/systems/weapons/shears.zig 8
-name src/game/systems/world/Uses.zig 5
-name src/game/systems/world/clouds.zig 3
+name src/game/systems/weapons/Wellchain.zig 9
+name src/game/systems/weapons/dreck.zig 4
+name src/game/systems/weapons/fallow.zig 5
+name src/game/systems/weapons/moon.zig 4
+name src/game/systems/weapons/perks.zig 2
+name src/game/systems/weapons/shears.zig 7
+name src/game/systems/world/Uses.zig 4
+name src/game/systems/world/clouds.zig 2
 name src/game/systems/world/heart_pieces.zig 1
 name src/game/systems/world/interact.zig 3
-name src/game/systems/world/onlooker.zig 4
+name src/game/systems/world/onlooker.zig 3
 name src/game/systems/world/test_clouds.zig 3
 name src/game/systems/world/test_ground.zig 3
 name src/game/systems/world/test_health.zig 2
@@ -349,7 +320,7 @@ name src/game/view/mobs/grazer.zig 1
 name src/game/view/mobs/kite.zig 3
 name src/game/view/mobs/pigeonhole.zig 2
 name src/game/view/mobs/tripod.zig 6
-name src/game/view/player.zig 17
+name src/game/view/player.zig 16
 name src/game/view/player/carry.zig 2
 name src/game/view/player/vampire.zig 5
 name src/game/view/scene.zig 26
@@ -409,3 +380,6 @@ test src/game/systems/weapons/perks.zig 1
 test src/game/systems/weapons/shears.zig 1
 test src/game/view/mobs.zig 1
 test src/game/systems/fight/shots.zig 1
+cycle src/game/systems world fight 5
+cycle src/game/systems fx fight 1
+cycle src/game/systems cards fight 1

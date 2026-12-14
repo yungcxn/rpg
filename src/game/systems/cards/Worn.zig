@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const cards = @import("../../cards.zig");
-const Game = @import("../../Game.zig");
+const FightScene = @import("../fight/Scene.zig");
 const Binder = @import("../../cards/Binder.zig");
 const Player = @import("../../Player.zig");
 const player_health = @import("../../player/health.zig");
@@ -13,8 +13,14 @@ const SlowSoul = @import("../../cards/SlowSoul.zig");
 const Homesick = @import("../../cards/Homesick.zig");
 const Rewind = @import("../../cards/Homesick/Rewind.zig");
 const engine = @import("engine");
-const game_sound = @import("../audio/sound.zig");
 const player_look = @import("../../player/look.zig");
+const PlayerInventory = @import("../../player/Inventory.zig");
+const AudioAmbienceHeard = @import("../../audio/ambience/Heard.zig");
+const audio_ambience_beds = @import("../../audio/ambience/beds.zig");
+const world_flora = @import("../../world/flora.zig");
+const world_lighting = @import("../../world/lighting.zig");
+const world_overworld = @import("../../world/overworld.zig");
+const world_overworld_grid = @import("../../world/overworld/grid.zig");
 
 const Worn = @This();
 
@@ -98,58 +104,87 @@ pub fn take_hit(self: *Worn, binder: *Binder) SlowSoul.Soak {
     return got;
 }
 
+/// what the card triggers ask of the moment: night, tall plants, the form, the hands
+pub fn context(
+    player: *const Player,
+    inventory: *const PlayerInventory,
+    hour: f32,
+) Binder.Context {
+    return .{
+        .night = world_lighting.is_night(hour),
+        .tall_plants = wade(player).kind != .none,
+        .wolf = player.form == .wolf,
+        .vampire = player.form == .vampire,
+        .cyborg = player.form == .cyborg,
+        .blades = player.form == .human and !player.casts(),
+        .lantern = inventory.held() == .lantern,
+    };
+}
+
+/// the tall plants the player wades in, none mid hop
+pub fn wade(player: *const Player) world_flora.Wade {
+    if (player.ledge_hop != null) return .none;
+
+    const feet = player.feet_middle();
+    return world_flora.wade_at(&world_overworld.baked.tall, world_overworld_grid.w, feet);
+}
+
 // after the player's update
-pub fn moved(game: *Game) void {
-    const worn = &game.worn;
-    const player = &game.player;
+pub fn moved(self: *Worn, scene: FightScene) void {
+    const player = scene.player;
     const first = player_look.drawn(player, player_look.sprite_at(player, 0));
     // the image takes the step before the roll, not its first frame (the user's pick, 2026-12-07)
-    const pose = worn.stood orelse first;
-    const out = worn.tick(&game.cards, game.card_context(), .{
+    const pose = self.stood orelse first;
+    const out = self.tick(scene.cards, context(scene.player, scene.inventory, scene.hour), .{
         .rolled = if (player.events.rolled) pose else null,
         .roll_ticks = player.rolling.ticks,
         .at = player.pos,
-        .hit = game.vitals.health < worn.health_was,
+        .hit = scene.vitals.health < self.health_was,
     });
     if (out.home != null) {
         const left_from = player.feet_middle();
-        particles.burst_off(game, .dust, left_from, left_from[1], snap_dust, 0.6);
+        particles.burst_off(scene.parts, .dust, left_from, left_from[1], snap_dust, 0.6);
         player.place(player.pos);
         const feet = player.feet_middle();
-        worn.rewind.begin(&worn.home, feet - player.pos);
-        game.juice.shake = 0;
-        game.sounds.insert(.home_freeze);
+        self.rewind.begin(&self.home, feet - player.pos);
+        scene.juice.shake = 0;
+        scene.sounds.insert(.home_freeze);
     }
-    worn.health_was = game.vitals.health;
-    worn.stood = player_look.drawn(player, player_look.sprite(player));
+    self.health_was = scene.vitals.health;
+    self.stood = player_look.drawn(player, player_look.sprite(player));
 }
 
 // before the world steps: true while Homesick's rewind holds it still (every actor,
 // particle and clock, the ambience hushed), the player riding the line home
-pub fn rewinding(game: *Game) bool {
-    const rewind = &game.worn.rewind;
+pub fn rewinding(
+    self: *Worn,
+    scene: FightScene,
+    calls: *AudioAmbienceHeard.Calls,
+    beds: *audio_ambience_beds.Levels,
+) bool {
+    const rewind = &self.rewind;
     if (rewind.beat() == .none) return false;
     rewind.step();
     if (!rewind.holding()) return false;
-    game.sounds = .empty;
-    game.calls = .{};
-    game.juice.shake = 0;
-    for (&game.beds.values) |*bed| bed.gain = 0;
-    const player = &game.player;
+    scene.sounds.* = .empty;
+    calls.* = .{};
+    scene.juice.shake = 0;
+    for (&beds.values) |*bed| bed.gain = 0;
+    const player = scene.player;
     if (rewind.beat() == .trace) {
-        if (rewind.traced() == 1) game.sounds.insert(.home_rewind);
+        if (rewind.traced() == 1) scene.sounds.insert(.home_rewind);
         player.prev_pos = player.pos;
         player.pos = rewind.head(rewind.traced());
     }
     if (rewind.landed()) {
         player.set_mode(.idle);
-        const full = game.skilltree.max_health;
+        const full = scene.skilltree.max_health;
         const back = Homesick.returns_hp;
-        game.vitals.health = player_health.heal(game.vitals.health, back, full);
-        game.vitals.stamina = 0;
+        scene.vitals.health = player_health.heal(scene.vitals.health, back, full);
+        scene.vitals.stamina = 0;
         const feet = player.feet_middle();
-        particles.burst_off(game, .dust, feet, feet[1], snap_dust, 0.6);
-        game.sounds.insert(.home_snap);
+        particles.burst_off(scene.parts, .dust, feet, feet[1], snap_dust, 0.6);
+        scene.sounds.insert(.home_snap);
     }
     return true;
 }
@@ -169,45 +204,47 @@ fn seconds(sound: recipes.Id) f32 {
 }
 
 // after a landed parry opened mob `opened`: Ring True staggers the mobs near
-pub fn parried(game: *Game, opened: usize) void {
-    if (!game.worn.clang(&game.cards, game.card_context())) return;
-    const player_at = game.player.feet_middle();
-    const mobs = &game.mobs;
+pub fn parried(self: *Worn, scene: FightScene, opened: usize) void {
+    if (!self.clang(scene.cards, context(scene.player, scene.inventory, scene.hour))) return;
+    const player_at = scene.player.feet_middle();
+    const mobs = scene.mobs;
     for (0..mobs.n) |i| {
         if (i == opened) continue;
         const middle = mobs.middle(i);
         const offset = middle - player_at;
         if (@reduce(.Add, offset * offset) > clang_reach_px * clang_reach_px) continue;
         if (!mobs.stagger(i, player_at)) continue;
-        particles.spark_off(game, middle, mobs.foot_y(i), player_at, stagger_sparks);
+        particles.spark_off(scene.parts, middle, mobs.foot_y(i), player_at, stagger_sparks);
     }
 }
 
 pub const feather_knock = 2;
 
 // the player was just knocked back by a hit: Featherweight doubles it
-pub fn knocked(game: *Game) void {
-    if (!armed(&game.cards, .featherweight, game.card_context())) return;
-    const knock = &game.player.knock;
+pub fn knocked(scene: FightScene) void {
+    const moment = context(scene.player, scene.inventory, scene.hour);
+    if (!armed(scene.cards, .featherweight, moment)) return;
+    const knock = &scene.player.knock;
     knock.* = .{ knock[0] * feather_knock, knock[1] * feather_knock };
 }
 
 // before the player's update: Featherweight ends the flight so a roll starts at once
-pub fn roll_out(game: *Game, press: combat.Press) void {
-    if (press != .roll or !game.player.flinching()) return;
-    if (armed(&game.cards, .featherweight, game.card_context())) game.player.knock = .{ 0, 0 };
+pub fn roll_out(scene: FightScene, press: combat.Press) void {
+    if (press != .roll or !scene.player.flinching()) return;
+    const moment = context(scene.player, scene.inventory, scene.hour);
+    if (armed(scene.cards, .featherweight, moment)) scene.player.knock = .{ 0, 0 };
 }
 
 // a hit aimed at the player: true when a perk takes it instead
-pub fn soaks(game: *Game, from: @Vector(2, f32)) bool {
-    const at = game.worn.soul.middle();
-    switch (game.worn.take_hit(&game.cards)) {
+pub fn soaks(self: *Worn, scene: FightScene, from: @Vector(2, f32)) bool {
+    const at = self.soul.middle();
+    switch (self.take_hit(scene.cards)) {
         .none => return false,
         .spared => return true,
         .took => {
             const soul_at = at.?;
-            particles.spark_off(game, soul_at, soul_at[1] + 8, from, soak_sparks);
-            game_sound.play_at(game, .soul_break, soul_at[0]);
+            particles.spark_off(scene.parts, soul_at, soul_at[1] + 8, from, soak_sparks);
+            scene.play_at(.soul_break, soul_at[0]);
             return true;
         },
     }

@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-14 21:09",
-      "secs": 103.868399548,
+      "at": "2026-12-14 22:14",
+      "secs": 105.300238026,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -71,8 +71,8 @@
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-14 16:14",
-      "secs": 23.351,
+      "at": "2026-12-14 22:06",
+      "secs": 28.311,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -150,6 +150,11 @@
     {
       "at": "2026-12-14 18:00",
       "what": "bug: zig build px -- page <kitframes> <out> <name> crashes (SEGV) for ram, saber, punch, cannon_2..5, punch_1..5 and every saber_<level>_<move> at HEAD 9c45d267 too; hover, rail, cannon, cannon_1, shadow, latch, heal draw (found in style-pass, not yet looked into)",
+      "note": ""
+    },
+    {
+      "at": "2026-12-14 23:50",
+      "what": "perf: debug world lap +0.007 ms (0.013-0.016 to 0.022) since 3a passes Scene by value (~240 bytes a call); release fast same; upgrade: *const Scene if it matters",
       "note": ""
     }
   ]

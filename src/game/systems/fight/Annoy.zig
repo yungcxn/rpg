@@ -1,7 +1,7 @@
 //! the annoying status: the mobs near an annoying one or the bait go for it, not the player
 
 const std = @import("std");
-const Game = @import("../../Game.zig");
+const Scene = @import("Scene.zig");
 const EntitiesStatus = @import("../../entities/Status.zig");
 const Uses = @import("../world/Uses.zig");
 const engine = @import("engine");
@@ -23,16 +23,16 @@ who: [max_sources]u8 = undefined,
 n: usize = 0,
 
 /// once a tick before the mobs move: every annoying mob standing and the bait
-pub fn gather(game: *const Game) Annoy {
+pub fn gather(scene: Scene) Annoy {
     var sources: Annoy = .{};
-    const mobs = &game.mobs;
+    const mobs = scene.mobs;
     for (0..mobs.n) |i| {
         if (!mobs.alive(i)) continue;
-        const stacks = game.statuses.stacks(EntitiesStatus.Carrier.mob(i), .annoying);
+        const stacks = scene.statuses.stacks(EntitiesStatus.Carrier.mob(i), .annoying);
         if (stacks > 0) sources.put(mobs.middle(i), stacks, @intCast(i));
     }
-    const bait = Uses.bait_stacks(&game.uses);
-    if (bait > 0) sources.put(game.uses.bait.at, bait, bait_source);
+    const bait = Uses.bait_stacks(scene.uses);
+    if (bait > 0) sources.put(scene.uses.bait.at, bait, bait_source);
     return sources;
 }
 
@@ -46,9 +46,9 @@ fn put(self: *Annoy, at: @Vector(2, f32), stacks: u3, who: u8) void {
 // the light first (a scared mob swings at nothing), then a source in reach of it or of the
 // collie it follows; an annoying one goes for another annoying one in reach, else it takes the
 // blows and keeps on the player
-pub fn aim(self: *const Annoy, game: *const Game, i: usize, player_at: @Vector(2, f32)) Aim {
-    if (Uses.shied(game, i, player_at)) |away| return .{ .away = away };
-    const mobs = &game.mobs;
+pub fn aim(self: *const Annoy, scene: Scene, i: usize, player_at: @Vector(2, f32)) Aim {
+    if (scene.uses.shied(scene, i, player_at)) |away| return .{ .away = away };
+    const mobs = scene.mobs;
     const own = self.nearest(mobs.middle(i), i);
     const lone = self.annoying(i) and (own == null or self.who[own.?] == bait_source);
     if (lone) return .player;
@@ -60,12 +60,12 @@ pub fn aim(self: *const Annoy, game: *const Game, i: usize, player_at: @Vector(2
 }
 
 /// the point an aim goes for
-pub fn point(game: *const Game, at: Aim, player_at: @Vector(2, f32)) @Vector(2, f32) {
+pub fn point(scene: Scene, at: Aim, player_at: @Vector(2, f32)) @Vector(2, f32) {
     return switch (at) {
         .player => player_at,
         .away => |spot| spot,
-        .bait => game.uses.bait.at,
-        .mob => |j| game.mobs.middle(j),
+        .bait => scene.uses.bait.at,
+        .mob => |j| scene.mobs.middle(j),
     };
 }
 

@@ -3,6 +3,7 @@
 
 const std = @import("std");
 const Game = @import("../../Game.zig");
+const FightScene = @import("../fight/Scene.zig");
 const Status = @import("../../entities/Status.zig");
 const combat = @import("../../fight/combat.zig");
 const engine = @import("engine");
@@ -14,35 +15,33 @@ const hook_px = 10;
 const turn_pitch = 16;
 const turn_gain = engine.Mixer.full * 4 / 5;
 
-pub const weapon: combat.Weapon = .fallow;
-
 /// a cut landed on mob i: its poison spurts out, the killing cut's too, and a poison stack up
 /// to the level (one more on a weak mob, none on an immune one); the hook also drags it in
-pub fn cut(game: *Game, i: usize, from: @Vector(2, f32), _: bool) void {
-    const gain = game.blade_gain(.fallow);
-    const most = Status.max_of(game.mobs.kind[i], .poison, 1 + @as(u3, gain));
-    if (most > 0) particles.poison_spurts(game, i, from, gain);
-    if (!game.mobs.alive(i)) return;
-    if (game.statuses.inflict(i, .poison, most, 1)) {
-        game_sound.play_at(game, .poison_hiss, game.mobs.middle(i)[0]);
+pub fn cut(scene: FightScene, i: usize, from: @Vector(2, f32)) void {
+    const gain = scene.skilltree.blade_gain(.fallow);
+    const most = Status.max_of(scene.mobs.kind[i], .poison, 1 + @as(u3, gain));
+    if (most > 0) particles.poison_spurts(scene.parts, scene.mobs, i, from, gain);
+    if (!scene.mobs.alive(i)) return;
+    if (scene.statuses.inflict(i, .poison, most, 1)) {
+        scene.play_at(.poison_hiss, scene.mobs.middle(i)[0]);
     }
-    if (game.player.move == .light3) game.mobs.pull(i, game.player.feet_middle(), hook_px);
+    if (scene.player.move == .light3) scene.mobs.pull(i, scene.player.feet_middle(), hook_px);
 }
 
 /// the spin whirls a turn more a level (set outside the spin, never mid whirl); each new turn
 /// of the whirling spin reaps again; level 3: the heavy's own press carries on into the dash
 /// back as its chain opens
-pub fn step(game: *Game, _: ?[4]f32) void {
-    const player = &game.player;
+pub fn step(scene: FightScene) void {
+    const player = scene.player;
     if (player.fighter() != .fallow) return;
     const spinning = player.mode == .attack and player.move == .charged;
-    if (!spinning) player.niche.more_turns = game.blade_gain(.fallow);
+    if (!spinning) player.niche.more_turns = scene.skilltree.blade_gain(.fallow);
     if (player.mode != .attack) return;
     if (combat.whirl_turn(player.spec(), player.mode_ticks)) |turn| {
         const pitch: i8 = @intCast(turn_pitch * turn);
-        game_sound.play_pitched(game, .fallow_reap, player.feet_middle()[0], turn_gain, pitch);
+        scene.play_pitched(.fallow_reap, player.feet_middle()[0], turn_gain, pitch);
     }
-    if (game.blade_gain(.fallow) < 2) return;
+    if (scene.skilltree.blade_gain(.fallow) < 2) return;
     if (player.move != .heavy or player.mode_ticks != player.spec().chain_from) return;
     player.buffered = .heavy;
     player.buffer_age = 0;
@@ -52,7 +51,6 @@ const t = std.testing;
 const test_util = @import("../test_util.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const fallow = @import("../../fight/weapons/fallow.zig");
-const game_sound = @import("../audio/sound.zig");
 
 fn poisoned(game: *const Game) u3 {
     return game.statuses.stacks(Status.Carrier.mob(0), .poison);
@@ -84,7 +82,7 @@ test "fallow: a cut spurts poison out of the body, more a level, most away from 
         _ = test_util.mob_target(&game, 20);
         game.mobs.kind[0] = kind;
         game.skilltree.set_blade_level(.fallow, @intCast(level));
-        cut(&game, 0, game.player.feet_middle(), false);
+        cut(game.make_scene(), 0, game.player.feet_middle());
         const drops = game.parts.count(.poison_spurt);
         if (kind == .crab) {
             try t.expectEqual(0, drops);
@@ -109,7 +107,7 @@ test "fallow: the hook drags a staggered mob its px toward the player" {
     const feet = game.player.feet_middle();
     try t.expect(game.mobs.stagger(0, feet));
     const before = @abs(game.mobs.middle(0)[0] - feet[0]);
-    cut(&game, 0, .{ 0, 0 }, false);
+    cut(game.make_scene(), 0, .{ 0, 0 });
     for (0..@import("../../entities/Mobs.zig").stagger_ticks) |_| game.step(.empty);
     const after = @abs(game.mobs.middle(0)[0] - game.player.feet_middle()[0]);
     try t.expect(before - after > hook_px - 2 and before - after < hook_px + 2);

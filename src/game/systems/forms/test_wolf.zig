@@ -233,7 +233,7 @@ test "the howl breaks a grazer's bar around and costs wolf time; claws rake" {
     game.player.mode = .attack;
     game.player.move = .howl;
     const before = game.vitals.wolf_time;
-    hits.cast(&game, .howl);
+    hits.cast(game.make_scene(), &game.runs, .howl);
     try t.expect(game.mobs.open(0));
     try t.expectEqual(test_util.grazer.hp, game.mobs.hp[0]);
     try t.expect(game.vitals.wolf_time < before);
@@ -262,11 +262,11 @@ test "claws that glance off a guard scrape, they do not ring like the sword" {
     _ = test_util.mob_target(&game, 22);
     game.player.form = .wolf;
     const from = game.player.feet_middle();
-    _ = hits.hit_mob(&game, 0, .light, 1, 1, from, .rake);
-    _ = hits.hit_mob(&game, 0, .light, 1, 1, from, .rake);
+    _ = hits.hit_mob(game.make_scene(), 0, .light, 1, 1, from, .rake);
+    _ = hits.hit_mob(game.make_scene(), 0, .light, 1, 1, from, .rake);
     try t.expectEqual(mob_types.State.guard, game.mobs.state[0]);
     game.sounds = .empty;
-    try t.expectEqual(@as(u8, 0), hits.hit_mob(&game, 0, .light, 1, 1, from, .rake));
+    try t.expectEqual(@as(u8, 0), hits.hit_mob(game.make_scene(), 0, .light, 1, 1, from, .rake));
     try t.expect(game.sounds.contains(.wolf_scrape));
     try t.expect(!game.sounds.contains(.crab_clink) and !game.sounds.contains(.clink));
 }

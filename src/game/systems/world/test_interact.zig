@@ -22,7 +22,7 @@ test "talk to the princess: E opens, finishes the typing, pages on, closes" {
     const princess = overworld.baked.princess;
     game.player.pos = .{ princess[0] - 13, princess[1] };
     game.player.dir = .right;
-    try t.expect(interact.can_talk(&game));
+    try t.expect(interact.can_talk(&game.player));
     game.step(test_util.press(.interact));
     try t.expectEqual(@as(u8, 0), game.talk.?.page);
     for (0..motion.open_ticks + 4) |_| game.step(test_util.press(.interact));
@@ -44,7 +44,7 @@ test "talk to the princess: E opens, finishes the typing, pages on, closes" {
     game.step(test_util.press(.interact));
     try t.expect(game.talk == null);
     game.player.dir = .left;
-    try t.expect(!interact.can_talk(&game));
+    try t.expect(!interact.can_talk(&game.player));
 }
 
 test "talk: a voice blips on the tick its letter types, rests on spaces and pauses" {
@@ -95,10 +95,10 @@ test "pick up the lantern: E takes it into the hand, Left cycles it away and bac
     const i = std.mem.indexOfScalar(items.Id, overworld.baked.pickup_item, .lantern).?;
     const at = overworld.baked.pickup_pos[i];
     game.player.place(.{ at[0] - 2, at[1] - 16 });
-    try t.expectEqual(@as(?usize, i), interact.pickup_in_reach(&game));
+    try t.expectEqual(@as(?usize, i), interact.pickup_in_reach(&game.player, &game.progress));
     game.step(test_util.press(.interact));
     try t.expect(game.progress.taken.isSet(i) and game.inventory.held() == .lantern);
-    try t.expectEqual(@as(?usize, null), interact.pickup_in_reach(&game));
+    try t.expectEqual(@as(?usize, null), interact.pickup_in_reach(&game.player, &game.progress));
     game.step(test_util.press(.left_hand));
     try t.expectEqual(@as(?items.Id, null), game.inventory.held());
     game.step(.empty);
@@ -120,7 +120,7 @@ test "interactables: a sign talks, a chest gives apples once, the vending machin
         game.talk = null;
         game.player.place(.{ spot[0], foot_y + engine.layout.tile_px - 24 });
         game.player.dir = .up;
-        try t.expectEqual(@as(?usize, i), interact.interactable_in_reach(&game));
+        try t.expectEqual(@as(?usize, i), interact.interactable_in_reach(&game.player));
         game.step(.empty);
         game.step(test_util.press(.interact));
         switch (kind) {

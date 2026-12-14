@@ -1,14 +1,18 @@
 //! what is in the player's reach: interactables, pickups and their use
 const overworld = @import("../../world/overworld.zig");
-const Game = @import("../../Game.zig");
+const Player = @import("../../Player.zig");
+const EntitiesProgress = @import("../../entities/Progress.zig");
+const UiDialogueTalk = @import("../../ui/dialogue/Talk.zig");
+const FightScene = @import("../fight/Scene.zig");
 const engine = @import("engine");
 const interactables = @import("../../entities/interactables.zig");
 const reactions = @import("../../ui/dialogue/reactions.zig");
 pub const talk_reach_px = 12;
+const well_reach_px = 40;
 
-pub fn feet_and_reach(game: *const Game) [2]@Vector(2, f32) {
-    const dir = game.player.dir.ahead();
-    const mid = game.player.feet_middle();
+pub fn feet_and_reach(player: *const Player) [2]@Vector(2, f32) {
+    const dir = player.dir.ahead();
+    const mid = player.feet_middle();
     return .{ mid, .{ mid[0] + dir[0] * talk_reach_px, mid[1] + dir[1] * talk_reach_px } };
 }
 
@@ -17,32 +21,35 @@ pub fn in_tile(point: @Vector(2, f32), top_left: @Vector(2, f32)) bool {
         point[1] >= top_left[1] and point[1] < top_left[1] + engine.layout.tile_px;
 }
 
-pub fn can_talk(game: *const Game) bool {
+pub fn can_talk(player: *const Player) bool {
     const princess = overworld.baked.princess;
-    return in_tile(feet_and_reach(game)[1], .{ princess[0], princess[1] + engine.layout.tile_px });
+    return in_tile(
+        feet_and_reach(player)[1],
+        .{ princess[0], princess[1] + engine.layout.tile_px },
+    );
 }
 
 // one path for every speaker: the words for the player's form, a gift handed over once
-pub fn talk_to(game: *Game, who: reactions.Person) void {
-    const reaction = reactions.reaction(who, game.player.form);
-    game.talk = .{ .said = .{ .reply = .{ .who = who, .form = game.player.form } } };
+pub fn talk_to(scene: FightScene, talk: *?UiDialogueTalk, who: reactions.Person) void {
+    const reaction = reactions.reaction(who, scene.player.form);
+    talk.* = .{ .said = .{ .reply = .{ .who = who, .form = scene.player.form } } };
     const gift = reaction.gift orelse return;
-    if (game.progress.gifts.contains(who) or !game.inventory.add(gift, 1)) return;
-    game.progress.gifts.insert(who);
-    game.sounds.insert(.pickup);
+    if (scene.progress.gifts.contains(who) or !scene.inventory.add(gift, 1)) return;
+    scene.progress.gifts.insert(who);
+    scene.sounds.insert(.pickup);
 }
 
-pub fn pickup_in_reach(game: *const Game) ?usize {
-    const at = feet_and_reach(game);
+pub fn pickup_in_reach(player: *const Player, progress: *const EntitiesProgress) ?usize {
+    const at = feet_and_reach(player);
     for (overworld.baked.pickup_pos, 0..) |spot, i| {
-        if (game.progress.taken.isSet(i)) continue;
+        if (progress.taken.isSet(i)) continue;
         if (in_tile(at[0], spot) or in_tile(at[1], spot)) return i;
     }
     return null;
 }
 
-pub fn interactable_in_reach(game: *const Game) ?usize {
-    const ahead = feet_and_reach(game)[1];
+pub fn interactable_in_reach(player: *const Player) ?usize {
+    const ahead = feet_and_reach(player)[1];
     for (overworld.baked.interactable_pos, overworld.baked.interactable_kind, 0..) |spot, kind, i| {
         const foot = interactables.foot(kind, spot);
         const inside = ahead[0] >= foot[0] and ahead[0] < foot[0] + foot[2] and
@@ -52,35 +59,47 @@ pub fn interactable_in_reach(game: *const Game) ?usize {
     return null;
 }
 
-pub fn use_interactable(game: *Game, i: usize) void {
+pub fn use_interactable(scene: FightScene, talk: *?UiDialogueTalk, i: usize) void {
     const map = &overworld.baked;
     const placed: interactables.Placed = .of(map.interactable_kind[i], map.interactable_arg[i]);
     switch (placed) {
         .sign => |text| {
-            game.talk = .{ .said = .{ .sign = text } };
-            game.sounds.insert(.page);
+            talk.* = .{ .said = .{ .sign = text } };
+            scene.sounds.insert(.page);
         },
-        .chest => |apples| if (!game.progress.used.isSet(i) and
-            game.inventory.add(.apple, apples))
+        .chest => |apples| if (!scene.progress.used.isSet(i) and
+            scene.inventory.add(.apple, apples))
         {
-            game.progress.used.set(i);
-            game.sounds.insert(.pickup);
+            scene.progress.used.set(i);
+            scene.sounds.insert(.pickup);
         },
         .well => |text| {
-            game.vitals.health = game.skilltree.max_health;
-            game.talk = .{ .said = .{ .sign = text } };
-            game.sounds.insert(.bucket);
+            scene.vitals.health = scene.skilltree.max_health;
+            talk.* = .{ .said = .{ .sign = text } };
+            scene.sounds.insert(.bucket);
         },
         .dish, .door => |text| {
-            game.talk = .{ .said = .{ .sign = text } };
-            game.sounds.insert(.page);
+            talk.* = .{ .said = .{ .sign = text } };
+            scene.sounds.insert(.page);
         },
-        .vending => if (!game.progress.used.isSet(i) and game.inventory.add(.soda, 1)) {
-            game.progress.used.set(i);
-            game.sounds.insert(.clunk);
+        .vending => if (!scene.progress.used.isSet(i) and scene.inventory.add(.soda, 1)) {
+            scene.progress.used.set(i);
+            scene.sounds.insert(.clunk);
         } else {
-            talk_to(game, .vending);
-            game.sounds.insert(.clunk);
+            talk_to(scene, talk, .vending);
+            scene.sounds.insert(.clunk);
         },
     }
+}
+
+/// a well within reach of the feet: the binder lets cards be changed there
+pub fn near_well(player: *const Player) bool {
+    const feet = player.feet_middle();
+    for (overworld.baked.interactable_pos, overworld.baked.interactable_kind) |pos, kind| {
+        if (kind != .well) continue;
+        const box = interactables.foot(kind, pos);
+        const to_well = feet - engine.vecmath.middle(box);
+        if (@reduce(.Add, to_well * to_well) <= well_reach_px * well_reach_px) return true;
+    }
+    return false;
 }

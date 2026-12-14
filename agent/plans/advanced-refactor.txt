@@ -5,16 +5,9 @@ style; the lints (part 2) in agent/tools/layers.zig, its ratchet layers/allow.tx
 This file keeps the plan until each part is done, then its lines go.
 
 3 apply until every lint is green, one substep at a time
-3a game-one-way (first)
-- systems functions taking *Game: few fields and nothing passed on first; ones passing game on
-  bottom up, callees first; many fields: a small context struct below systems, or a split
-- Game.zig passes the pieces in (&game.player, &game.mobs, &game.vitals, &game.sounds, ...)
-- types and constants systems read from Game move to their owners: Vitals to player/, Progress
-  to entities/, Windows to ui/; hurt_ticks, wolf_max, mana_per_tick and the like to their users
-- Game methods systems call move down into systems or parts: hurt, mob_hit, spend, regen_*,
-  hazards, ledge_hop, blade_gain
-- results systems write back become explicit outputs: sounds, calls, hit_stop, shake, statuses
-- tests import Game inline in the test block; test_util.zig stays the tests' entry
+3a game-one-way: built (Scene, runs, hurt.zig, menus.Context); left the tests-out step
+- 14 weapon and scroll files keep a Game import for test helpers: their tests move to
+  test_<x>.zig beside them, private decls they reach become pub
 - done when no systems/ file imports Game.zig and the *Game lint is green
 3b params-elsewhere: the parameter rule outside systems, wherever a function takes a huge parent
   container it does not need

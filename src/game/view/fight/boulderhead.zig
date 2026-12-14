@@ -21,7 +21,7 @@ const roll_over_spikes = 2 * boulderhead.spike_side;
 
 // the drop's rock spikes, each 1x2 tiles standing on its foot (systems/weapons/Boulderhead.zig)
 pub fn add_spikes(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
-    for (game.boulder.spikes.items) |spike| {
+    for (game.runs.boulder.spikes.items) |spike| {
         if (!spike.up()) continue;
         const frame, const lift = spike.frame();
         const look = art_props.things.spike(spike.level, spike.size, frame);
@@ -36,7 +36,7 @@ pub fn add_spikes(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32)
 
 // Millstone roll: the stone rolling on the ground, its rope from the hands to its eye
 pub fn add_roll(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
-    const roll = game.boulder.roll orelse return;
+    const roll = game.runs.boulder.roll orelse return;
     const at = roll.at();
     const turn: usize = @intFromFloat(@abs(roll.out) / roll_turn_px);
     const across = roll.way[0] != 0;

@@ -7,6 +7,7 @@ const Mobs = @import("../../entities/Mobs.zig");
 const half_tile = engine.layout.tile_px / 2;
 const overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
+const FightScene = @import("../fight/Scene.zig");
 const hits = @import("../fight/hits.zig");
 
 const Hedge = @This();
@@ -64,10 +65,10 @@ pub fn fence(self: *const Hedge, solid: *grid.Tiles.Solid) void {
 
 /// a honing finisher's blade `box` lays the line across the way the player faces, on the free
 /// tiles; a bramble whose tile has a mob on it snags it and rises once it is knocked clear
-pub fn raise(game: *Game, box: [4]f32) void {
+pub fn raise(self: *Hedge, scene: FightScene, box: [4]f32) void {
     const mid = @Vector(2, f32){ box[0] + box[2] / 2, box[1] + box[3] / 2 };
     const center = [2]i32{ engine.grid.tile_of(mid[0]), engine.grid.tile_of(mid[1]) };
-    const across: [2]i32 = switch (game.player.dir) {
+    const across: [2]i32 = switch (scene.player.dir) {
         .left, .right => .{ 0, 1 },
         .up, .down => .{ 1, 0 },
     };
@@ -81,73 +82,73 @@ pub fn raise(game: *Game, box: [4]f32) void {
         const at = [2]u8{ @intCast(tile[0]), @intCast(tile[1]) };
         wall.at[k] = at;
         const i = tile_index(at);
-        if (!game.solid[i] and !overworld.baked.shallow[i]) wall.waiting.set(k);
+        if (!scene.solid[i] and !overworld.baked.shallow[i]) wall.waiting.set(k);
     }
     if (wall.waiting.count() == 0) return;
-    rise_clear(game, &wall);
-    game.hedge.walls.take().* = wall;
+    rise_clear(scene, &wall);
+    self.walls.take().* = wall;
 }
 
 /// each tick: the walls age, waiting brambles rise on cleared tiles, a mob pressing on a
 /// holding bramble snags on it, once a wall
-pub fn step(game: *Game) void {
-    for (&game.hedge.walls.items) |*wall| {
+pub fn step(self: *Hedge, scene: FightScene) void {
+    for (&self.walls.items) |*wall| {
         if (!wall.stands()) continue;
         wall.age += 1;
-        if (wall.age == dry_from) wither(game, wall);
+        if (wall.age == dry_from) wither(scene, wall);
         if (!wall.holds()) continue;
-        if (wall.age < dry_from) rise_clear(game, wall);
+        if (wall.age < dry_from) rise_clear(scene, wall);
         var up_tiles = wall.up.iterator(.{});
-        while (up_tiles.next()) |k| _ = mob_on(game, wall, grown(tile_box(wall.at[k])));
+        while (up_tiles.next()) |k| _ = mob_on(scene, wall, grown(tile_box(wall.at[k])));
     }
 }
 
-fn rise_clear(game: *Game, wall: *Wall) void {
+fn rise_clear(scene: FightScene, wall: *Wall) void {
     var waiting = wall.waiting.iterator(.{});
     while (waiting.next()) |k| {
         const box = tile_box(wall.at[k]);
-        if (mob_on(game, wall, box)) continue;
+        if (mob_on(scene, wall, box)) continue;
         wall.waiting.unset(k);
         wall.up.set(k);
         wall.rose[k] = wall.age;
-        game.parts.burst(.clod, .{ box[0] + half_tile, box[1] + 15 }, 1, rise_clods, 1.2, 1.3);
-        game_sound.play_at(game, .hedge_rise, box[0] + half_tile);
+        scene.parts.burst(.clod, .{ box[0] + half_tile, box[1] + 15 }, 1, rise_clods, 1.2, 1.3);
+        scene.play_at(.hedge_rise, box[0] + half_tile);
     }
 }
 
 // snags each unsnagged mob whose feet touch `box`; true when one was there
-fn mob_on(game: *Game, wall: *Wall, box: [4]f32) bool {
+fn mob_on(scene: FightScene, wall: *Wall, box: [4]f32) bool {
     var found = false;
-    for (0..game.mobs.n) |i| {
-        if (!game.mobs.alive(i) or !engine.vecmath.overlaps(box, game.mobs.base_of(i))) continue;
+    for (0..scene.mobs.n) |i| {
+        if (!scene.mobs.alive(i) or !engine.vecmath.overlaps(box, scene.mobs.base_of(i))) continue;
         found = true;
         if (wall.snagged.isSet(i)) continue;
         wall.snagged.set(i);
-        snag(game, i, .{ box[0] + box[2] / 2, box[1] + box[3] / 2 });
+        snag(scene, i, .{ box[0] + box[2] / 2, box[1] + box[3] / 2 });
     }
     return found;
 }
 
 // the thorns catch it: a scratch of hp, torn bramble bits, a stagger back off the line
-fn snag(game: *Game, i: usize, from: @Vector(2, f32)) void {
-    const middle = game.mobs.middle(i);
-    const foot = game.mobs.foot_y(i);
-    game.parts.burst(.leaf_rust, .{ middle[0], foot }, foot - middle[1], snag_bits, 1.1, 1.2);
-    game_sound.play_at(game, .thorn_snag, middle[0]);
-    if (game.mobs.drain(i, thorn_hp)) return hits.wreck(game, i);
-    _ = game.mobs.stagger(i, from);
+fn snag(scene: FightScene, i: usize, from: @Vector(2, f32)) void {
+    const middle = scene.mobs.middle(i);
+    const foot = scene.mobs.foot_y(i);
+    scene.parts.burst(.leaf_rust, .{ middle[0], foot }, foot - middle[1], snag_bits, 1.1, 1.2);
+    scene.play_at(.thorn_snag, middle[0]);
+    if (scene.mobs.drain(i, thorn_hp)) return hits.wreck(scene, i);
+    _ = scene.mobs.stagger(i, from);
 }
 
 // the risen brambles shed dry bits and crackle, heard at the first
-fn wither(game: *Game, wall: *const Wall) void {
+fn wither(scene: FightScene, wall: *const Wall) void {
     var up_tiles = wall.up.iterator(.{});
     while (up_tiles.next()) |k| {
         const box = tile_box(wall.at[k]);
         const foot = [2]f32{ box[0] + half_tile, box[1] + 15 };
-        game.parts.burst(.leaf_rust, foot, 8, wither_bits, 0.5, 0.4);
+        scene.parts.burst(.leaf_rust, foot, 8, wither_bits, 0.5, 0.4);
     }
     const first = wall.up.findFirstSet() orelse return;
-    game_sound.play_at(game, .hedge_wither, tile_box(wall.at[first])[0] + half_tile);
+    scene.play_at(.hedge_wither, tile_box(wall.at[first])[0] + half_tile);
 }
 
 /// the cell a bramble of `w` shows at its age; the middle one is mirrored
@@ -185,7 +186,6 @@ const art_ground = @import("../../art/ground.zig");
 const art_props = @import("../../art/props.zig");
 const engine = @import("engine");
 const grid = @import("../../world/overworld/grid.zig");
-const game_sound = @import("../audio/sound.zig");
 
 // Hedgecutter's light chain swung at the dummy, pressed every other tick
 fn chain_at_dummy(blade: u2) Game {
@@ -197,20 +197,20 @@ fn chain_at_dummy(blade: u2) Game {
     game.player.dir = .right;
     for (0..240) |k| {
         game.step(if (k % 2 == 0) test_util.press(.attack) else .empty);
-        if (game.hedge.holding()) break;
+        if (game.runs.hedge.holding()) break;
     }
     return game;
 }
 
 test "hedge wall: a whole Hedgecutter chain lays brambles across the swing, only with the node" {
     const game = chain_at_dummy(3);
-    try t.expect(game.hedge.holding());
-    const wall = game.hedge.walls.items[oldest_standing(&game.hedge)];
+    try t.expect(game.runs.hedge.holding());
+    const wall = game.runs.hedge.walls.items[oldest_standing(&game.runs.hedge)];
     try t.expectEqual(wall.at[0][0], wall.at[2][0]);
     try t.expectEqual(wall.at[0][1] + 2, wall.at[2][1]);
     const laid = wall.up.count() + wall.waiting.count();
     try t.expect(laid >= 1 and laid <= tiles);
-    try t.expect(!chain_at_dummy(2).hedge.holding());
+    try t.expect(!chain_at_dummy(2).runs.hedge.holding());
 }
 
 fn oldest_standing(hedge: *const Hedge) usize {
@@ -230,23 +230,23 @@ fn grazer_by_wall(game: *Game) void {
     var wall: Wall = .{ .age = 2 * rise_frame };
     wall.at[1] = at;
     wall.up.set(1);
-    game.hedge.walls.items[0] = wall;
+    game.runs.hedge.walls.items[0] = wall;
 }
 
 test "hedge wall: a mob cannot walk through, it snags once a wall for thorn damage" {
     var game = Game.init_plain();
     grazer_by_wall(&game);
     var fenced = game.solid;
-    game.hedge.fence(&fenced);
-    const wall_x = tile_box(game.hedge.walls.items[0].at[1])[0];
+    game.runs.hedge.fence(&fenced);
+    const wall_x = tile_box(game.runs.hedge.walls.items[0].at[1])[0];
     for (0..40) |_| game.mobs.move(0, .{ 1, 0 }, &fenced);
     const base = game.mobs.base_of(0);
     try t.expect(base[0] + base[2] <= wall_x and base[0] + base[2] > wall_x - 1);
     game.sounds = .empty;
-    step(&game);
+    game.runs.hedge.step(game.make_scene());
     try t.expectEqual(@as(u16, 1000 - thorn_hp), game.mobs.hp[0]);
     try t.expect(game.sounds.contains(.thorn_snag));
-    for (0..20) |_| step(&game);
+    for (0..20) |_| game.runs.hedge.step(game.make_scene());
     try t.expectEqual(@as(u16, 1000 - thorn_hp), game.mobs.hp[0]);
 }
 
@@ -260,15 +260,15 @@ test "hedge wall: a bramble on a mob waits, snagging it, and rises once the tile
         @intCast(engine.grid.tile_of(base[1])),
     };
     wall.waiting.set(0);
-    game.hedge.walls.items[0] = wall;
-    step(&game);
-    try t.expect(!game.hedge.walls.items[0].up.isSet(0));
+    game.runs.hedge.walls.items[0] = wall;
+    game.runs.hedge.step(game.make_scene());
+    try t.expect(!game.runs.hedge.walls.items[0].up.isSet(0));
     try t.expectEqual(@as(u16, 1000 - thorn_hp), game.mobs.hp[0]);
     game.mobs.pos[0][1] += 3 * engine.layout.tile_px;
     game.sounds = .empty;
-    step(&game);
-    try t.expect(game.hedge.walls.items[0].up.isSet(0) and game.sounds.contains(.hedge_rise));
-    const look = cell(game.hedge.walls.items[0], 0) & ~flip_bit;
+    game.runs.hedge.step(game.make_scene());
+    try t.expect(game.runs.hedge.walls.items[0].up.isSet(0) and game.sounds.contains(.hedge_rise));
+    const look = cell(game.runs.hedge.walls.items[0], 0) & ~flip_bit;
     try t.expectEqual(art_props.things.hedge_rise[0], look);
 }
 
@@ -288,7 +288,7 @@ test "hedge wall: the player walks through the brambles" {
         @intCast(engine.grid.tile_of(feet[1])),
     };
     wall.up.set(1);
-    game.hedge.walls.items[0] = wall;
+    game.runs.hedge.walls.items[0] = wall;
     const beyond = tile_box(wall.at[1])[0] + engine.layout.tile_px;
     for (0..60) |_| game.step(test_util.press(.right));
     try t.expect(game.player.feet()[0] > beyond);
@@ -299,16 +299,16 @@ test "hedge wall: the brambles dry, sag, stop holding at the stubs and are gone 
     var wall: Wall = .{ .age = 0 };
     wall.at[1] = .{ 4, 4 };
     wall.up.set(1);
-    game.hedge.walls.items[0] = wall;
+    game.runs.hedge.walls.items[0] = wall;
     var heard_dry = false;
     for (0..ticks) |k| {
         game.sounds = .empty;
-        step(&game);
+        game.runs.hedge.step(game.make_scene());
         heard_dry = heard_dry or game.sounds.contains(.hedge_wither);
         const age = k + 1;
-        try t.expectEqual(age < stubs_from, game.hedge.holding());
-        const look = cell(game.hedge.walls.items[0], 1) & ~flip_bit;
+        try t.expectEqual(age < stubs_from, game.runs.hedge.holding());
+        const look = cell(game.runs.hedge.walls.items[0], 1) & ~flip_bit;
         if (age == sag_from) try t.expectEqual(art_props.things.hedge_sag, look);
     }
-    try t.expect(heard_dry and !game.hedge.walls.items[0].stands());
+    try t.expect(heard_dry and !game.runs.hedge.walls.items[0].stands());
 }

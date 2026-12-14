@@ -114,7 +114,7 @@ fn the_world(canvas: *Canvas, game: *const Game) void {
     canvas.edges(&world.ledge, ledge);
     for (world.hazards) |box| canvas.rect(box, hazard);
     clouds(canvas, &game.clouds);
-    hedges(canvas, &game.hedge);
+    hedges(canvas, &game.runs.hedge);
     for (world.interactable_pos, world.interactable_kind) |pos, kind| {
         canvas.rect(interactables.foot(kind, pos), reach);
     }
@@ -785,7 +785,7 @@ test "drawn every tick in every layer, the overlay changes nothing in the game" 
     var hedge: Hedge.Wall = .{ .age = 0, .at = .{ .{ 23, 22 }, .{ 23, 23 }, .{ 23, 24 } } };
     hedge.up.set(0);
     hedge.waiting.set(2);
-    drawn.hedge.walls.items[0] = hedge;
+    drawn.runs.hedge.walls.items[0] = hedge;
     var plain = drawn;
     var buf: [4096]engine.layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };

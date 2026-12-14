@@ -49,15 +49,15 @@ test "a turn on the move plants a foot (the wolf's claws dig in), a stop the tra
     var up: controls.Actions = .empty;
     up.insert(.up);
     for (0..40) |_| game.step(right);
-    while (game.tick -% game.stepped_at < player_sounds.step_quiet) game.step(right);
+    while (game.tick -% game.steps.at < player_sounds.step_quiet) game.step(right);
     game.step(up);
     try t.expect(game.sounds.contains(.wolf_scrabble));
-    try t.expectEqual(game.tick - 1, game.stepped_at);
+    try t.expectEqual(game.tick - 1, game.steps.at);
     for (0..20) |_| game.step(up);
-    while (game.tick -% game.stepped_at < player_sounds.step_quiet) game.step(up);
-    const before = game.stepped_at;
+    while (game.tick -% game.steps.at < player_sounds.step_quiet) game.step(up);
+    const before = game.steps.at;
     for (0..3) |_| game.step(.empty);
-    try t.expect(game.stepped_at != before);
+    try t.expect(game.steps.at != before);
 }
 
 test "every hit a little off in pitch: within a semitone, many values" {
@@ -66,7 +66,7 @@ test "every hit a little off in pitch: within a semitone, many values" {
     var seen: std.StaticBitSet(2 * player_sounds.hit_wander + 1) = .empty;
     for (0..200) |k| {
         game.tick = @intCast(k);
-        const wander = player_sounds.wander(&game, player_sounds.hit_wander);
+        const wander = game.make_scene().wander(player_sounds.hit_wander);
         try t.expect(wander >= -player_sounds.hit_wander and wander <= player_sounds.hit_wander);
         seen.set(@intCast(@as(i16, wander) + player_sounds.hit_wander));
     }

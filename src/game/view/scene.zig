@@ -65,8 +65,8 @@ pub fn sprites(
     // sprites a dev tool lays over the world, before the hud (dev/stress.zig)
     extra: []const engine.layout.Sprite,
 ) []engine.layout.Sprite {
-    if (game.open(.skilltree)) return out[0..skilltree_menu.draw(out, game, view)];
-    if (game.open(.cards)) return out[0..binder.draw(out, game, view)];
+    if (game.windows.open(.skilltree)) return out[0..skilltree_menu.draw(out, game, view)];
+    if (game.windows.open(.cards)) return out[0..binder.draw(out, game, view)];
     var sorted: Sorted = .{};
     const wade = player.add(&sorted, game, look);
     effects.add_shots(&sorted, game);

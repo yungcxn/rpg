@@ -22,7 +22,7 @@ test "talk: the princess says the table's line for the form, the apple comes onc
     const apples = game.inventory.count_of(.apple);
     for (std.enums.values(Form.FormId)) |form| {
         game.player.form = form;
-        try t.expect(interact.can_talk(&game));
+        try t.expect(interact.can_talk(&game.player));
         game.step(test_util.press(.interact));
         try t.expectEqual(&reactions.reaction(.princess, form).says, game.talk.?.speech());
         game.talk = null;
@@ -41,7 +41,7 @@ test "stance: near in the form she steps back, startles and turns as the table s
         game.player.form = form;
         game.player.pos = .{ overworld.baked.princess[0] + 6 * 16, overworld.baked.princess[1] };
         for (0..30) |_| game.step(.empty);
-        try t.expect(!onlooker.near(&game));
+        try t.expect(!onlooker.near(&game.player));
         try t.expectEqual(@as(u8, 0), game.princess.back);
         beside_princess(&game);
         game.step(.empty);

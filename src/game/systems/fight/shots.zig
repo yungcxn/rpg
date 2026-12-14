@@ -3,6 +3,8 @@
 const std = @import("std");
 const world_overworld = @import("../../world/overworld.zig");
 const Game = @import("../../Game.zig");
+const Scene = @import("Scene.zig");
+const hurt = @import("hurt.zig");
 const hits = @import("hits.zig");
 const EntitiesDummy = @import("../../entities/Dummy.zig");
 const EntitiesStatus = @import("../../entities/Status.zig");
@@ -14,30 +16,30 @@ const art_burn = 1;
 
 /// a shot from the player or a mob, with its launch sound
 pub fn shoot(
-    game: *Game,
+    scene: Scene,
     kind: EntitiesShots.Kind,
     side: EntitiesShots.Side,
     at: @Vector(2, f32),
     dir: @Vector(2, f32),
     damage: u16,
 ) void {
-    game.shots.spawn(kind, side, at, dir, damage);
+    scene.shots.spawn(kind, side, at, dir, damage);
     const launch = EntitiesShots.specs.get(kind).launch orelse return;
     switch (side) {
-        .player => game.sounds.insert(launch),
-        .mob => audio_sound.play_at(game, launch, at[0]),
+        .player => scene.sounds.insert(launch),
+        .mob => scene.play_at(launch, at[0]),
     }
 }
 
 /// one tick: shots fly, trail, hit; a stopped shot bursts where it ends
-pub fn step(game: *Game) void {
-    const shots = &game.shots;
+pub fn step(scene: Scene) void {
+    const shots = scene.shots;
     shots.fly();
 
-    if (game.tick % 2 == 0) for (0..shots.n) |i| {
+    if (scene.tick % 2 == 0) for (0..shots.n) |i| {
         const spec = EntitiesShots.specs.get(shots.kind[i]);
         if (spec.cloud) continue;
-        const parts = &game.parts;
+        const parts = scene.parts;
         const velocity = [3]f32{
             parts.range(-0.2, 0.2),
             parts.range(-0.1, 0.1),
@@ -49,7 +51,7 @@ pub fn step(game: *Game) void {
 
     var i: usize = 0;
     while (i < shots.n) {
-        if (!strike(game, i)) {
+        if (!strike(scene, i)) {
             i += 1;
             continue;
         }
@@ -59,54 +61,54 @@ pub fn step(game: *Game) void {
         if (spec.blast) {
             const damage = shots.damage[i];
             shots.kill(i);
-            scrolls_fire.blast(game, ground, damage);
+            scrolls_fire.blast(scene, ground, damage);
             continue;
         }
-        game.parts.burst(spec.trail, ground, spec.glow_z, 8, 1.2, 0);
-        game.parts.burst(spec.shards, ground, spec.glow_z, 3, 1, 0.8);
-        if (spec.hit) |sound| audio_sound.play_at(game, sound, at[0]);
+        scene.parts.burst(spec.trail, ground, spec.glow_z, 8, 1.2, 0);
+        scene.parts.burst(spec.shards, ground, spec.glow_z, 3, 1, 0.8);
+        if (spec.hit) |sound| scene.play_at(sound, at[0]);
         shots.kill(i);
     }
 }
 
 /// what a shot hits; true when it stops
-fn strike(game: *Game, i: usize) bool {
-    const shots = &game.shots;
+fn strike(scene: Scene, i: usize) bool {
+    const shots = scene.shots;
     const spec = EntitiesShots.specs.get(shots.kind[i]);
     const bounds = shots.box(i);
     if (spec.cloud) {
-        settle(game, i, spec);
+        settle(scene, i, spec);
         return false;
     }
     if (spec.blast) {
         if (shots.age[i] + 1 >= spec.speeds.len) return true;
-        const solid = &game.solid;
+        const solid = scene.solid;
         if (world_overworld_grid.Tiles.first_solid_in(solid, shots.core(i)) != null) return true;
-        return target(game, bounds, shots.struck[i]) != null;
+        return target(scene, bounds, shots.struck[i]) != null;
     }
     if (spec.home.len > 0) {
-        strike_returning(game, i, spec);
+        strike_returning(scene, i, spec);
         return false;
     }
-    if (world_overworld_grid.Tiles.first_solid_in(&game.solid, shots.core(i)) != null) return true;
-    if (shots.side[i] == .mob) return strike_player(game, i, spec);
+    if (world_overworld_grid.Tiles.first_solid_in(scene.solid, shots.core(i)) != null) return true;
+    if (shots.side[i] == .mob) return strike_player(scene, i, spec);
 
-    while (target(game, bounds, shots.struck[i])) |body| {
+    while (target(scene, bounds, shots.struck[i])) |body| {
         switch (body) {
             .object => |object| {
-                if (!hits.hit_object(game, object) or spec.pierce == 0) return true;
+                if (!hits.hit_object(scene, object) or spec.pierce == 0) return true;
                 continue;
             },
             .dummy => {
                 const side: i8 = if (shots.dir[i][0] < 0) -1 else 1;
-                hits.hit_dummy(game, side, shots.damage[i], .light);
+                hits.hit_dummy(scene, side, shots.damage[i], .light);
                 shots.struck[i].set(EntitiesShots.dummy_bit);
             },
             .mob => |mob| {
                 const damage = shots.damage[i];
                 const from = shots.back(i);
-                _ = hits.hit_mob(game, mob, .light, damage, spec.poise, from, spec.hit.?);
-                _ = inflict(game, mob, spec);
+                _ = hits.hit_mob(scene, mob, .light, damage, spec.poise, from, spec.hit.?);
+                _ = inflict(scene, mob, spec);
                 shots.struck[i].set(mob);
             },
         }
@@ -118,37 +120,39 @@ fn strike(game: *Game, i: usize) bool {
 
 // going out the first body or wall stops it (it rests there), a heavy blow; homing it passes
 // walls and objects and strikes each body once, a light blow at a share of the damage
-fn strike_returning(game: *Game, i: usize, spec: EntitiesShots.Spec) void {
-    const shots = &game.shots;
+fn strike_returning(scene: Scene, i: usize, spec: EntitiesShots.Spec) void {
+    const shots = scene.shots;
     const out = shots.age[i] < spec.speeds.len;
-    if (out and world_overworld_grid.Tiles.first_solid_in(&game.solid, shots.core(i)) != null) {
+    if (out and world_overworld_grid.Tiles.first_solid_in(scene.solid, shots.core(i)) != null) {
         shots.rest(i);
         const ground = shots.pos[i] + @Vector(2, f32){ 0, spec.up };
-        game.parts.burst(spec.shards, ground, spec.glow_z, wall_sparks, 1, 0.8);
-        audio_sound.play_at(game, .glowy_wall, ground[0]);
+        scene.parts.burst(spec.shards, ground, spec.glow_z, wall_sparks, 1, 0.8);
+        scene.play_at(.glowy_wall, ground[0]);
         return;
     }
     if (!out and !shots.homing(i)) return;
 
     const weight: fight_combat.Weight = if (out) spec.weight else .light;
     const damage = if (out) shots.damage[i] else shots.damage[i] / EntitiesShots.home_share;
-    while (target(game, shots.box(i), shots.struck[i])) |body| {
+    while (target(scene, shots.box(i), shots.struck[i])) |body| {
         switch (body) {
             .object => |object| {
                 if (!out) return;
-                _ = hits.hit_object(game, object);
+                _ = hits.hit_object(scene, object);
             },
             .dummy => {
                 const side: i8 = if (shots.dir[i][0] < 0) -1 else 1;
-                hits.hit_dummy(game, side, damage, weight);
+                hits.hit_dummy(scene, side, damage, weight);
                 shots.struck[i].set(EntitiesShots.dummy_bit);
             },
             .mob => |mob| {
                 const bite: recipes.Id = if (out) .glowy_stick else spec.hit.?;
-                _ = hits.hit_mob(game, mob, weight, damage, spec.poise, shots.back(i), bite);
+                _ = hits.hit_mob(scene, mob, weight, damage, spec.poise, shots.back(i), bite);
                 shots.struck[i].set(mob);
                 // Glowy's level 3: what the thrown blade strikes burns
-                if (game.skilltree.has_class_art(.glowy)) scrolls_fire.ignite(game, mob, art_burn);
+                if (scene.skilltree.has_class_art(.glowy)) {
+                    scrolls_fire.ignite(scene, mob, art_burn);
+                }
             },
         }
         if (out) {
@@ -159,53 +163,54 @@ fn strike_returning(game: *Game, i: usize, spec: EntitiesShots.Spec) void {
 }
 
 // a mob's shot hits the player's feet under it; a roll lets it pass
-fn strike_player(game: *Game, i: usize, spec: EntitiesShots.Spec) bool {
-    const shots = &game.shots;
+fn strike_player(scene: Scene, i: usize, spec: EntitiesShots.Spec) bool {
+    const shots = scene.shots;
     const bounds = shots.box(i);
     const ground = [4]f32{ bounds[0], bounds[1] + spec.up, bounds[2], bounds[3] };
-    if (!engine.vecmath.overlaps(ground, game.player.feet())) return false;
-    if (!game.hurtable()) return false;
+    if (!engine.vecmath.overlaps(ground, scene.player.feet())) return false;
+    if (!hurt.open(scene)) return false;
 
-    game.mob_hit(shots.damage[i], shots.back(i));
-    if (spec.status) |status| game.statuses.add(.player, status.kind, status.ticks, status.max);
+    hurt.by_mob(scene, shots.damage[i], shots.back(i));
+    if (spec.status) |status| scene.statuses.add(.player, status.kind, status.ticks, status.max);
     return true;
 }
 
 /// whether the mob took the status (an immune one does not)
-fn inflict(game: *Game, mob: usize, spec: EntitiesShots.Spec) bool {
+fn inflict(scene: Scene, mob: usize, spec: EntitiesShots.Spec) bool {
     const status = spec.status orelse return false;
-    if (!game.mobs.alive(mob)) return false;
-    const most = EntitiesStatus.max_of(game.mobs.kind[mob], status.kind, status.max);
-    game.statuses.add(.mob(mob), status.kind, status.ticks, most);
+    if (!scene.mobs.alive(mob)) return false;
+    const most = EntitiesStatus.max_of(scene.mobs.kind[mob], status.kind, status.max);
+    scene.statuses.add(.mob(mob), status.kind, status.ticks, most);
     return most > 0;
 }
 
 // a cloud over mobs: each takes its status once, heard as it settles; the dummy and
 // objects are passed by
-fn settle(game: *Game, i: usize, spec: EntitiesShots.Spec) void {
-    const shots = &game.shots;
+fn settle(scene: Scene, i: usize, spec: EntitiesShots.Spec) void {
+    const shots = scene.shots;
     const area = shots.box(i);
-    for (0..game.mobs.n) |mob| {
-        if (shots.struck[i].isSet(mob) or !game.mobs.alive(mob)) continue;
-        if (!engine.vecmath.overlaps(area, game.mobs.body_of(mob))) continue;
+    for (0..scene.mobs.n) |mob| {
+        if (shots.struck[i].isSet(mob) or !scene.mobs.alive(mob)) continue;
+        if (!engine.vecmath.overlaps(area, scene.mobs.body_of(mob))) continue;
         shots.struck[i].set(mob);
-        if (!inflict(game, mob, spec)) continue;
-        if (spec.hit) |sound| audio_sound.play_at(game, sound, game.mobs.middle(mob)[0]);
+        if (!inflict(scene, mob, spec)) continue;
+        if (spec.hit) |sound| scene.play_at(sound, scene.mobs.middle(mob)[0]);
     }
 }
 
 /// the first body in `area` the shot has not hit yet: the dummy, a mob, a standing object
-pub fn target(game: *const Game, area: [4]f32, struck: EntitiesShots.Struck) ?hits.Target {
+pub fn target(scene: Scene, area: [4]f32, struck: EntitiesShots.Struck) ?hits.Target {
     const on_dummy = !struck.isSet(EntitiesShots.dummy_bit) and
         engine.vecmath.overlaps(area, EntitiesDummy.body(world_overworld.baked.dummy));
     if (on_dummy) return .dummy;
 
-    for (0..game.mobs.n) |mob| {
-        if (struck.isSet(mob) or !game.mobs.alive(mob)) continue;
-        if (engine.vecmath.overlaps(area, game.mobs.body_of(mob))) return .{ .mob = @intCast(mob) };
+    for (0..scene.mobs.n) |mob| {
+        if (struck.isSet(mob) or !scene.mobs.alive(mob)) continue;
+        const meets = engine.vecmath.overlaps(area, scene.mobs.body_of(mob));
+        if (meets) return .{ .mob = @intCast(mob) };
     }
     for (world_overworld.baked.obj_pos, 0..) |spot, object| {
-        if (game.progress.gone.isSet(object)) continue;
+        if (scene.progress.gone.isSet(object)) continue;
         if (engine.vecmath.overlaps(area, hits.object_box(spot))) {
             return .{ .object = @intCast(object) };
         }
@@ -220,7 +225,6 @@ const recipes = @import("recipes");
 const engine = @import("engine");
 const scrolls_fire = @import("../scrolls/fire.zig");
 const world_overworld_grid = @import("../../world/overworld/grid.zig");
-const audio_sound = @import("../audio/sound.zig");
 const fight_combat = @import("../../fight/combat.zig");
 
 fn two_grazers(game: *Game) @Vector(2, f32) {
@@ -238,7 +242,7 @@ test "shots: the moon slash passes two mobs, hits each once and slows them" {
     const mob_at = two_grazers(&game);
     const hp = game.mobs.hp[0];
     game.shots.spawn(.moon, .player, .{ mob_at[0] - 40, mob_at[1] }, .{ 1, 0 }, 10);
-    for (0..EntitiesShots.specs.get(.moon).speeds.len) |_| step(&game);
+    for (0..EntitiesShots.specs.get(.moon).speeds.len) |_| step(game.make_scene());
     for (0..2) |mob| {
         try t.expectEqual(hp - 10, game.mobs.hp[mob]);
         const most = EntitiesStatus.max_for(game.mobs.kind[mob], .slow);
@@ -252,11 +256,11 @@ test "shots: the mist hisses as it slows a mob, never over one immune to it" {
     game.mobs.kind[1] = .kite;
     try t.expectEqual(0, EntitiesStatus.max_for(.kite, .slow));
     game.shots.spawn(.mist, .player, game.mobs.middle(1), .{ 1, 0 }, 0);
-    step(&game);
+    step(game.make_scene());
     try t.expect(!game.sounds.contains(.mist_hiss));
 
     game.shots.spawn(.mist, .player, mob_at, .{ 1, 0 }, 0);
-    step(&game);
+    step(game.make_scene());
     try t.expect(game.sounds.contains(.mist_hiss));
     try t.expectEqual(1, game.statuses.stacks(.mob(0), .slow));
 }
@@ -266,7 +270,7 @@ test "shots: a fireball stops at the first mob" {
     const mob_at = two_grazers(&game);
     const hp = game.mobs.hp[0];
     game.shots.spawn(.fire_ball, .player, .{ mob_at[0] - 40, mob_at[1] }, .{ 1, 0 }, 10);
-    for (0..EntitiesShots.specs.get(.fire_ball).speeds.len) |_| step(&game);
+    for (0..EntitiesShots.specs.get(.fire_ball).speeds.len) |_| step(game.make_scene());
     try t.expectEqual(hp - 10, game.mobs.hp[0]);
     try t.expectEqual(hp, game.mobs.hp[1]);
     try t.expectEqual(@as(usize, 0), game.shots.n);
@@ -279,14 +283,14 @@ test "shots: a mob's shot hurts the player, not while the player is spared" {
     const health = game.vitals.health;
     game.vitals.hurt_cool = 60_000;
     game.shots.spawn(.fire_ball, .mob, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 20);
-    for (0..12) |_| step(&game);
+    for (0..12) |_| step(game.make_scene());
     try t.expectEqual(health, game.vitals.health);
     try t.expectEqual(@as(usize, 1), game.shots.n);
 
     game.vitals.hurt_cool = 0;
     game.shots.n = 0;
     game.shots.spawn(.fire_ball, .mob, .{ feet[0] - 20, feet[1] - up }, .{ 1, 0 }, 20);
-    for (0..12) |_| step(&game);
+    for (0..12) |_| step(game.make_scene());
     try t.expectEqual(health - 20, game.vitals.health);
     try t.expectEqual(@as(usize, 0), game.shots.n);
 }
@@ -311,7 +315,7 @@ test "shots: fuzz, a live shot's bodies hit and its pierce left always sum to it
             const kind = kinds[random.uintLessThan(usize, kinds.len)];
             game.shots.spawn(kind, .player, at, .{ @cos(angle), @sin(angle) }, 10);
         }
-        step(&game);
+        step(game.make_scene());
         for (0..game.shots.n) |i| {
             const spec = EntitiesShots.specs.get(game.shots.kind[i]);
             if (spec.cloud or spec.home.len > 0) continue;
@@ -333,12 +337,12 @@ test "shots: a wall beside the crescent's line lets it pass, a wall on the line 
     const above = world_overworld.tile_index(.{ 10 * tile, (row - 1) * tile });
     game.solid[above] = true;
     game.shots.spawn(.moon, .player, .{ 7 * tile, ground_y - up }, .{ 1, 0 }, 10);
-    for (0..40) |_| step(&game);
+    for (0..40) |_| step(game.make_scene());
     try t.expectEqual(@as(usize, 1), game.shots.n);
 
     game.solid[world_overworld.tile_index(.{ 10 * tile, row * tile })] = true;
     game.shots.n = 0;
     game.shots.spawn(.moon, .player, .{ 7 * tile, ground_y - up }, .{ 1, 0 }, 10);
-    for (0..40) |_| step(&game);
+    for (0..40) |_| step(game.make_scene());
     try t.expectEqual(@as(usize, 0), game.shots.n);
 }

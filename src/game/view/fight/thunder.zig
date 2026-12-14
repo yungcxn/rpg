@@ -19,16 +19,16 @@ pub const max_sprites = (Thunder.max + 1) * dots_most;
 const flicker_ticks = 3;
 
 pub fn add(sorted: *Sorted, game: *const Game) void {
-    for (game.thunder.strikes.items) |strike| {
+    for (game.runs.thunder.strikes.items) |strike| {
         if (strike.left == 0) continue;
         // let go, the ring goes on from where and how wide the charge left it, then tightens
         // toward the beat, flickering faster as it closes
-        const radius = Thunder.radius(game, strike.charge);
+        const radius = Thunder.radius(game.weather(), strike.charge);
         const closing = @as(f32, @floatFromInt(strike.left)) / Thunder.delay;
         const beat: u32 = if (strike.left > Thunder.delay / 2) flicker_ticks else 1;
         ring(sorted, strike.at, radius * (tight + (1 - tight) * closing), lit_at(game.tick, beat));
     }
-    if (Thunder.marker(game)) |mark| ring(
+    if (game.runs.thunder.marker(&game.player, game.weather())) |mark| ring(
         sorted,
         mark.at,
         mark.radius,
@@ -72,5 +72,5 @@ test "a ring keeps its dots about a gap apart at every width, the widest within 
     try std.testing.expect(wide > dots_least);
     var storm = Game.init();
     storm.weather_forced = .{ .kind = .storm, .strength = 1 };
-    try std.testing.expect(dots_of(Thunder.radius(&storm, 1)) < dots_most);
+    try std.testing.expect(dots_of(Thunder.radius(storm.weather(), 1)) < dots_most);
 }

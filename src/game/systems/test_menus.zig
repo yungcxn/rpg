@@ -15,7 +15,7 @@ test "the bag opens and closes with I, the world waits meanwhile" {
     const t = std.testing;
     var game = Game.init_plain();
     game.step(test_util.press(.bag));
-    try t.expect(game.open(.bag));
+    try t.expect(game.windows.open(.bag));
     const before = game.player.pos;
     var walk = test_util.press(.right);
     walk.insert(.bag);
@@ -23,7 +23,7 @@ test "the bag opens and closes with I, the world waits meanwhile" {
     try t.expectEqual(before, game.player.pos);
     game.step(.empty);
     game.step(test_util.press(.bag));
-    try t.expect(!game.open(.bag));
+    try t.expect(!game.windows.open(.bag));
 }
 
 test "the bag: opens on the first grid thing, E lifts it onto a slot, food is eaten, Esc closes" {
@@ -60,8 +60,8 @@ test "the bag: opens on the first grid thing, E lifts it onto a slot, food is ea
     try t.expect(!game.sounds.contains(.eat) and game.inventory.count_of(.apple) == 1);
     game.step(.empty);
     game.step(test_util.press(.menu));
-    try t.expect(!game.open(.bag));
-    try t.expect(!game.open(.menu));
+    try t.expect(!game.windows.open(.bag));
+    try t.expect(!game.windows.open(.menu));
     try t.expect(game.sounds.contains(.bag_close));
 }
 
@@ -77,16 +77,16 @@ test "the skill tree opens from the world and the controls menu, walks, refuses,
     const t = std.testing;
     var game = Game.init();
     test_util.tap(&game, .skilltree);
-    try t.expect(game.open(.skilltree) and !game.open(.menu));
+    try t.expect(game.windows.open(.skilltree) and !game.windows.open(.menu));
     try t.expectEqual(Player.Mode.idle, game.player.mode);
     test_util.tap(&game, .skilltree);
-    try t.expect(!game.open(.skilltree) and !game.open(.menu));
+    try t.expect(!game.windows.open(.skilltree) and !game.windows.open(.menu));
     test_util.tap(&game, .menu);
-    try t.expect(game.open(.menu) and !game.open(.skilltree));
+    try t.expect(game.windows.open(.menu) and !game.windows.open(.skilltree));
     const tick = game.tick;
     game.step(.initOne(.skilltree));
-    try t.expect(game.open(.skilltree));
-    try t.expect(game.open(.menu));
+    try t.expect(game.windows.open(.skilltree));
+    try t.expect(game.windows.open(.menu));
     try t.expect(game.windows.skilltree.rising());
     try t.expect(game.sounds.contains(.skilltree_rise) and game.sounds.contains(.skilltree_breath));
     game.step(.empty);
@@ -108,9 +108,9 @@ test "the skill tree opens from the world and the controls menu, walks, refuses,
     try t.expect(game.skilltree.owned.contains(.blade_root));
     game.step(.empty);
     test_util.tap(&game, .menu);
-    try t.expect(!game.open(.skilltree) and game.open(.menu));
+    try t.expect(!game.windows.open(.skilltree) and game.windows.open(.menu));
     test_util.tap(&game, .menu);
-    try t.expect(!game.open(.menu));
+    try t.expect(!game.windows.open(.menu));
     try t.expectEqual(tick + 1, game.tick);
 }
 
@@ -120,7 +120,7 @@ test "the controls menu holds the world, closes on its key, quits on the item ke
     const esc = controls.Actions.initOne(.menu);
     const right = controls.Actions.initOne(.right);
     game.step(esc);
-    try t.expect(game.open(.menu) and game.sounds.contains(.bag_open));
+    try t.expect(game.windows.open(.menu) and game.sounds.contains(.bag_open));
     const tick = game.tick;
     const at = game.player.pos;
     for (0..30) |_| game.step(right);
@@ -128,7 +128,7 @@ test "the controls menu holds the world, closes on its key, quits on the item ke
     try t.expectEqual(at, game.player.pos);
     game.step(.empty);
     game.step(esc);
-    try t.expect(!game.open(.menu));
+    try t.expect(!game.windows.open(.menu));
     for (0..30) |_| game.step(right);
     try t.expect(game.tick > tick and game.player.pos[0] > at[0]);
     try t.expect(!game.windows.quit);
