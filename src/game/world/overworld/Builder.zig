@@ -74,312 +74,328 @@ pub fn fail(comptime fmt: []const u8, args: anytype) noreturn {
     std.process.exit(1);
 }
 
-pub fn mark_relic(b: *Builder, x: i32, y: i32) void {
-    b.relic[@intCast(y)][@intCast(x)] = true;
+pub fn mark_relic(self: *Builder, x: i32, y: i32) void {
+    self.relic[@intCast(y)][@intCast(x)] = true;
 }
 
-pub fn require_free(b: *Builder, x: i32, y: i32) void {
-    if (x < 0 or y < 0 or x >= grid.w or y >= grid.h) return;
-    const ux: usize = @intCast(x);
-    const uy: usize = @intCast(y);
-    if (b.kind[uy][ux] != .grass or b.solid[uy][ux] or b.over[uy][ux] != engine.cell.empty)
-        fail("tile {d},{d} is taken", .{ x, y });
+pub fn in_map(x: i32, y: i32) bool {
+    return x >= 0 and y >= 0 and x < grid.w and y < grid.h;
 }
 
-pub fn set_solid(b: *Builder, x: i32, y: i32) void {
-    if (x < 0 or y < 0 or x >= grid.w or y >= grid.h) return;
-    b.solid[@intCast(y)][@intCast(x)] = true;
+// grass with nothing on it, under it or over it
+pub fn bare_grass(self: *const Builder, x: usize, y: usize) bool {
+    const open = self.kind[y][x] == .grass and !self.solid[y][x];
+    return open and self.over[y][x] == engine.cell.empty;
 }
 
-pub fn set_low(b: *Builder, x: i32, y: i32) void {
-    b.set_solid(x, y);
-    b.low[@intCast(y)][@intCast(x)] = true;
+pub fn require_free(self: *Builder, x: i32, y: i32) void {
+    if (!in_map(x, y)) return;
+    if (!self.bare_grass(@intCast(x), @intCast(y))) fail("tile {d},{d} is taken", .{ x, y });
 }
 
-pub fn area(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, k: Kind) void {
+// every tile of the `wide` by `high` box from `x`, `y` is free
+pub fn require_free_box(self: *Builder, x: i32, y: i32, wide: usize, high: usize) void {
+    for (0..wide) |i| for (0..high) |j| {
+        self.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
+    };
+}
+
+pub fn set_solid(self: *Builder, x: i32, y: i32) void {
+    if (!in_map(x, y)) return;
+    self.solid[@intCast(y)][@intCast(x)] = true;
+}
+
+// the prop placed last lies flat on the ground
+pub fn flatten_last(self: *Builder) void {
+    const placed = &self.props[self.n_props - 1];
+    placed.* = engine.cell.flat(placed.*);
+}
+
+pub fn set_low(self: *Builder, x: i32, y: i32) void {
+    self.set_solid(x, y);
+    self.low[@intCast(y)][@intCast(x)] = true;
+}
+
+pub fn area(self: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, kind: Kind) void {
     var y = y0;
     while (y <= y1) : (y += 1) {
         var x = x0;
         while (x <= x1) : (x += 1) {
-            b.require_free(x, y);
-            b.kind[@intCast(y)][@intCast(x)] = k;
+            self.require_free(x, y);
+            self.kind[@intCast(y)][@intCast(x)] = kind;
         }
     }
 }
 
-pub fn stamp(b: *Builder, comptime s: stamps.Stamp, x: i32, y: i32) void {
-    for (0..s.h) |j| for (0..s.w) |i| {
-        const tx = s.tx + i;
-        const ty = s.ty + j;
+pub fn stamp(self: *Builder, comptime pattern: stamps.Stamp, x: i32, y: i32) void {
+    for (0..pattern.h) |j| for (0..pattern.w) |i| {
+        const tx = pattern.tx + i;
+        const ty = pattern.ty + j;
         if (art_sheet.tile_empty(tx, ty)) continue;
-        const mx = x + @as(i32, @intCast(i));
-        const my = y + @as(i32, @intCast(j));
-        b.require_free(mx, my);
-        const pond_water = s.tx == stamps.pond.tx and tx == art_ground.pond_water.tx and
-            ty >= art_ground.pond_water.ty_first and ty <= art_ground.pond_water.ty_last;
-        const c = if (pond_water) art_ground.water else engine.cell.at(@intCast(tx), @intCast(ty));
-        b.over[@intCast(my)][@intCast(mx)] = c;
-        b.set_solid(mx, my);
-        b.cliff[@intCast(my)][@intCast(mx)] = s.tx != stamps.pond.tx;
+        const map_x = x + @as(i32, @intCast(i));
+        const map_y = y + @as(i32, @intCast(j));
+        self.require_free(map_x, map_y);
+        const water = art_ground.pond_water;
+        const pond_column = pattern.tx == stamps.pond.tx and tx == water.tx;
+        const pond_water = pond_column and ty >= water.ty_first and ty <= water.ty_last;
+        const drawn = engine.cell.at(@intCast(tx), @intCast(ty));
+        const cell = if (pond_water) art_ground.water else drawn;
+        self.over[@intCast(map_y)][@intCast(map_x)] = cell;
+        self.set_solid(map_x, map_y);
+        self.cliff[@intCast(map_y)][@intCast(map_x)] = pattern.tx != stamps.pond.tx;
     };
-    if (b.n_placed == max_placed) fail("too many stamps", .{});
-    b.placed[b.n_placed] = .{ .stamp = s, .x = x, .y = y };
-    b.n_placed += 1;
+    if (self.n_placed == max_placed) fail("too many stamps", .{});
+    self.placed[self.n_placed] = .{ .stamp = pattern, .x = x, .y = y };
+    self.n_placed += 1;
 }
 
-pub fn prop(b: *Builder, x: i32, y: i32, c: u32, sw: u8, sh: u8) void {
-    if (b.n_props == max_props) fail("too many props", .{});
-    b.props[b.n_props] = engine.cell.sprite(
+pub fn prop(self: *Builder, x: i32, y: i32, cell: u32, tiles_wide: u8, tiles_high: u8) void {
+    if (self.n_props == max_props) fail("too many props", .{});
+    self.props[self.n_props] = engine.cell.sprite(
         engine.grid.tile_pos(x),
         engine.grid.tile_pos(y),
-        c,
-        sw,
-        sh,
+        cell,
+        tiles_wide,
+        tiles_high,
     );
-    b.n_props += 1;
+    self.n_props += 1;
 }
 
-pub fn tree(b: *Builder, x: i32, y: i32) void {
-    for (0..2) |i| for (0..4) |j| {
-        b.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
-    };
-    b.prop(x, y, art_ground.props.tree, 2, 4);
-    b.set_solid(x, y + 3);
-    b.set_solid(x + 1, y + 3);
+pub fn tree(self: *Builder, x: i32, y: i32) void {
+    self.require_free_box(x, y, 2, 4);
+    self.prop(x, y, art_ground.props.tree, 2, 4);
+    self.set_solid(x, y + 3);
+    self.set_solid(x + 1, y + 3);
 }
 
-pub fn flower(b: *Builder, x: i32, y: i32, cell: u32) void {
-    b.require_free(x, y);
-    b.require_free(x, y + 1);
-    b.prop(x, y, cell, 1, 2);
+pub fn flower(self: *Builder, x: i32, y: i32, cell: u32) void {
+    self.require_free(x, y);
+    self.require_free(x, y + 1);
+    self.prop(x, y, cell, 1, 2);
 }
 
-pub fn pickup(b: *Builder, x: i32, y: i32, it: items.Id) void {
-    if (b.n_pickups == types.max_pickups) fail("too many pickups", .{});
-    b.require_free(x, y);
-    b.pickup_tile[b.n_pickups] = .{ x, y };
-    b.pickup_item[b.n_pickups] = it;
-    b.n_pickups += 1;
+pub fn pickup(self: *Builder, x: i32, y: i32, item: items.Id) void {
+    if (self.n_pickups == types.max_pickups) fail("too many pickups", .{});
+    self.require_free(x, y);
+    self.pickup_tile[self.n_pickups] = .{ x, y };
+    self.pickup_item[self.n_pickups] = item;
+    self.n_pickups += 1;
 }
 
-pub fn heart_piece(b: *Builder, x: i32, y: i32) void {
-    if (b.n_heart_pieces == types.max_heart_pieces) fail("too many heart pieces", .{});
-    b.require_free(x, y);
-    b.heart_piece_tile[b.n_heart_pieces] = .{ x, y };
-    b.n_heart_pieces += 1;
+pub fn heart_piece(self: *Builder, x: i32, y: i32) void {
+    if (self.n_heart_pieces == types.max_heart_pieces) fail("too many heart pieces", .{});
+    self.require_free(x, y);
+    self.heart_piece_tile[self.n_heart_pieces] = .{ x, y };
+    self.n_heart_pieces += 1;
 }
 
-pub fn interactable(b: *Builder, x: i32, y: i32, placed: interactables.Placed) void {
-    if (b.n_interactables == max_interactables) fail("too many interactables", .{});
-    b.interactable_pos[b.n_interactables] = .{ engine.grid.tile_pos(x), engine.grid.tile_pos(y) };
-    b.interactable_kind[b.n_interactables] = placed;
-    b.interactable_arg[b.n_interactables] = placed.arg();
-    b.n_interactables += 1;
+pub fn interactable(self: *Builder, x: i32, y: i32, placed: interactables.Placed) void {
+    if (self.n_interactables == max_interactables) fail("too many interactables", .{});
+    const pos: [2]f32 = .{ engine.grid.tile_pos(x), engine.grid.tile_pos(y) };
+    self.interactable_pos[self.n_interactables] = pos;
+    self.interactable_kind[self.n_interactables] = placed;
+    self.interactable_arg[self.n_interactables] = placed.arg();
+    self.n_interactables += 1;
 }
 
-pub fn low_interactable(b: *Builder, x: i32, y: i32, placed: interactables.Placed) void {
-    b.require_free(x, y);
-    b.set_low(x, y);
-    b.interactable(x, y, placed);
+pub fn low_interactable(self: *Builder, x: i32, y: i32, placed: interactables.Placed) void {
+    self.require_free(x, y);
+    self.set_low(x, y);
+    self.interactable(x, y, placed);
 }
 
-pub fn vending(b: *Builder, x: i32, foot: i32) void {
-    b.require_free(x, foot);
-    b.set_solid(x, foot);
-    b.mark_relic(x, foot);
-    b.interactable(x, foot - 1, .vending);
+pub fn vending(self: *Builder, x: i32, foot: i32) void {
+    self.require_free(x, foot);
+    self.set_solid(x, foot);
+    self.mark_relic(x, foot);
+    self.interactable(x, foot - 1, .vending);
 }
 
-pub fn lamp_at(b: *Builder, x: i32, foot: i32) void {
-    if (b.n_lamps == max_lamps) fail("too many lamps", .{});
-    b.require_free(x, foot);
-    b.set_low(x, foot);
-    b.prop(x, foot - 2, art_props.things.lamp, 1, 3);
-    b.mark_relic(x, foot);
-    b.lamp[b.n_lamps] = .{
+pub fn lamp_at(self: *Builder, x: i32, foot: i32) void {
+    if (self.n_lamps == max_lamps) fail("too many lamps", .{});
+    self.require_free(x, foot);
+    self.set_low(x, foot);
+    self.prop(x, foot - 2, art_props.things.lamp, 1, 3);
+    self.mark_relic(x, foot);
+    self.lamp[self.n_lamps] = .{
         engine.grid.tile_pos(x) + 8,
         engine.grid.tile_pos(foot) + engine.layout.tile_px - 1,
     };
-    b.n_lamps += 1;
+    self.n_lamps += 1;
 }
 
-pub fn pole_with_cable(b: *Builder, x: i32, foot: i32) void {
-    if (b.n_buzz == max_buzz) fail("too many cables", .{});
-    b.require_free(x, foot);
-    b.set_low(x, foot);
-    b.prop(x, foot - 3, art_props.things.pole, 1, 4);
-    b.mark_relic(x, foot);
-    b.require_free(x + 1, foot);
-    b.prop(x + 1, foot, art_props.things.cable, 1, 1);
-    b.props[b.n_props - 1] = engine.cell.flat(b.props[b.n_props - 1]);
-    b.hazard_tile(x + 1, foot);
-    b.buzz[b.n_buzz] = .{ engine.grid.tile_pos(x + 1) + 8, engine.grid.tile_pos(foot) + 8 };
-    b.n_buzz += 1;
+pub fn pole_with_cable(self: *Builder, x: i32, foot: i32) void {
+    if (self.n_buzz == max_buzz) fail("too many cables", .{});
+    self.require_free(x, foot);
+    self.set_low(x, foot);
+    self.prop(x, foot - 3, art_props.things.pole, 1, 4);
+    self.mark_relic(x, foot);
+    self.require_free(x + 1, foot);
+    self.prop(x + 1, foot, art_props.things.cable, 1, 1);
+    self.flatten_last();
+    self.hazard_tile(x + 1, foot);
+    self.buzz[self.n_buzz] = .{ engine.grid.tile_pos(x + 1) + 8, engine.grid.tile_pos(foot) + 8 };
+    self.n_buzz += 1;
 }
 
-pub fn car(b: *Builder, x: i32, y: i32) void {
-    for (0..3) |i| for (0..2) |j| {
-        b.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
+pub fn car(self: *Builder, x: i32, y: i32) void {
+    self.require_free_box(x, y, 3, 2);
+    self.prop(x, y, art_props.things.car, 3, 2);
+    self.mark_relic(x + 1, y + 1);
+    for (0..3) |i| self.set_solid(x + @as(i32, @intCast(i)), y + 1);
+}
+
+pub fn thorns(self: *Builder, x: i32, y: i32) void {
+    self.require_free(x, y);
+    self.set_low(x, y);
+    self.prop(x, y, art_props.things.thorns, 1, 1);
+    self.hazard_tile(x, y);
+}
+
+pub fn mushrooms(self: *Builder, x: i32, y: i32) void {
+    self.require_free(x, y);
+    self.prop(x, y, art_props.things.mushrooms, 1, 1);
+    self.flatten_last();
+}
+
+pub fn hazard_tile(self: *Builder, x: i32, y: i32) void {
+    if (self.n_hazards == max_hazards) fail("too many hazards", .{});
+    const pad = hazard_pad;
+    self.hazard[self.n_hazards] = .{
+        engine.grid.tile_pos(x) - pad,
+        engine.grid.tile_pos(y) - pad,
+        engine.layout.tile_px + 2 * pad,
+        engine.layout.tile_px + 2 * pad,
     };
-    b.prop(x, y, art_props.things.car, 3, 2);
-    b.mark_relic(x + 1, y + 1);
-    for (0..3) |i| b.set_solid(x + @as(i32, @intCast(i)), y + 1);
+    self.n_hazards += 1;
 }
 
-pub fn thorns(b: *Builder, x: i32, y: i32) void {
-    b.require_free(x, y);
-    b.set_low(x, y);
-    b.prop(x, y, art_props.things.thorns, 1, 1);
-    b.hazard_tile(x, y);
-}
-
-pub fn mushrooms(b: *Builder, x: i32, y: i32) void {
-    b.require_free(x, y);
-    b.prop(x, y, art_props.things.mushrooms, 1, 1);
-    b.props[b.n_props - 1] = engine.cell.flat(b.props[b.n_props - 1]);
-}
-
-pub fn hazard_tile(b: *Builder, x: i32, y: i32) void {
-    if (b.n_hazards == max_hazards) fail("too many hazards", .{});
-    const p = hazard_pad;
-    b.hazard[b.n_hazards] = .{
-        engine.grid.tile_pos(x) - p,
-        engine.grid.tile_pos(y) - p,
-        engine.layout.tile_px + 2 * p,
-        engine.layout.tile_px + 2 * p,
-    };
-    b.n_hazards += 1;
-}
-
-pub fn mob(b: *Builder, kind: mob_types.Kind, x: i32, y: i32) void {
-    if (b.n_mobs == max_mobs) fail("too many mobs", .{});
+pub fn mob(self: *Builder, kind: mob_types.Kind, x: i32, y: i32) void {
+    if (self.n_mobs == max_mobs) fail("too many mobs", .{});
     const tiles: usize = @intFromFloat(mob_kinds.table.get(kind).size / engine.layout.tile_px);
-    for (0..tiles) |j| for (0..tiles) |i| {
-        b.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
-    };
-    b.mob_at[b.n_mobs] = .{ engine.grid.tile_pos(x), engine.grid.tile_pos(y) };
-    b.mob_kind[b.n_mobs] = kind;
-    b.n_mobs += 1;
+    self.require_free_box(x, y, tiles, tiles);
+    self.mob_at[self.n_mobs] = .{ engine.grid.tile_pos(x), engine.grid.tile_pos(y) };
+    self.mob_kind[self.n_mobs] = kind;
+    self.n_mobs += 1;
 }
 
-pub fn dummy(b: *Builder, x: i32, y: i32) void {
-    b.require_free(x, y);
-    b.require_free(x, y + 1);
+pub fn dummy(self: *Builder, x: i32, y: i32) void {
+    self.require_free(x, y);
+    self.require_free(x, y + 1);
     // room on every side for the shears' run through it to end free
-    for ([_][2]i32{ .{ x - 1, y + 1 }, .{ x + 1, y + 1 }, .{ x, y + 2 }, .{ x, y - 1 } }) |t| {
-        const taken = b.solid[@intCast(t[1])][@intCast(t[0])];
-        if (taken) fail("no room by the dummy at {d},{d}", .{ t[0], t[1] });
+    for ([_][2]i32{ .{ x - 1, y + 1 }, .{ x + 1, y + 1 }, .{ x, y + 2 }, .{ x, y - 1 } }) |spot| {
+        const taken = self.solid[@intCast(spot[1])][@intCast(spot[0])];
+        if (taken) fail("no room by the dummy at {d},{d}", .{ spot[0], spot[1] });
     }
-    b.set_low(x, y + 1);
-    b.dummy_at = .{ x, y };
+    self.set_low(x, y + 1);
+    self.dummy_at = .{ x, y };
 }
 
-pub fn object(b: *Builder, x: i32, y: i32, kind: objects.Object) void {
-    if (b.n_objs == max_objects) fail("too many objects", .{});
-    b.require_free(x, y);
-    b.obj_pos[b.n_objs] = .{ engine.grid.tile_pos(x), engine.grid.tile_pos(y) };
-    b.obj_kind[b.n_objs] = kind;
-    b.n_objs += 1;
+pub fn object(self: *Builder, x: i32, y: i32, kind: objects.Object) void {
+    if (self.n_objs == max_objects) fail("too many objects", .{});
+    self.require_free(x, y);
+    self.obj_pos[self.n_objs] = .{ engine.grid.tile_pos(x), engine.grid.tile_pos(y) };
+    self.obj_kind[self.n_objs] = kind;
+    self.n_objs += 1;
 }
 
-pub fn ledge_row(b: *Builder, x0: i32, x1: i32, y: i32) void {
+pub fn ledge_row(self: *Builder, x0: i32, x1: i32, y: i32) void {
     var x = x0;
     while (x <= x1) : (x += 1) {
-        b.require_free(x, y);
+        self.require_free(x, y);
         const piece: usize = piece: {
             if (x == x0) break :piece 0;
             if (x == x1) break :piece 2;
             break :piece 1;
         };
-        b.over[@intCast(y)][@intCast(x)] = art_props.objects.ledge[piece];
-        b.set_low(x, y);
-        b.ledge[@intCast(y)][@intCast(x)] = true;
+        self.over[@intCast(y)][@intCast(x)] = art_props.objects.ledge[piece];
+        self.set_low(x, y);
+        self.ledge[@intCast(y)][@intCast(x)] = true;
     }
 }
 
-pub fn puddle(b: *Builder, x: i32, y: i32) void {
-    const s = stamps.puddle;
-    for (0..s.h) |j| for (0..s.w) |i| {
-        const mx = x + @as(i32, @intCast(i));
-        const my = y + @as(i32, @intCast(j));
-        b.require_free(mx, my);
-        const c = engine.cell.at(@intCast(s.tx + i), @intCast(s.ty + j));
-        b.over[@intCast(my)][@intCast(mx)] = engine.cell.shimmering(c);
-        b.shallow[@intCast(my)][@intCast(mx)] = true;
+pub fn puddle(self: *Builder, x: i32, y: i32) void {
+    const pattern = stamps.puddle;
+    for (0..pattern.h) |j| for (0..pattern.w) |i| {
+        const map_x = x + @as(i32, @intCast(i));
+        const map_y = y + @as(i32, @intCast(j));
+        self.require_free(map_x, map_y);
+        const cell = engine.cell.at(@intCast(pattern.tx + i), @intCast(pattern.ty + j));
+        self.over[@intCast(map_y)][@intCast(map_x)] = engine.cell.shimmering(cell);
+        self.shallow[@intCast(map_y)][@intCast(map_x)] = true;
     };
 }
 
-pub fn bridge(b: *Builder, x0: i32, y: i32) void {
+pub fn bridge(self: *Builder, x0: i32, y: i32) void {
     for (0..3) |i| {
         const x = x0 + @as(i32, @intCast(i));
-        b.over[@intCast(y)][@intCast(x)] = art_props.objects.bridge[i];
-        b.solid[@intCast(y)][@intCast(x)] = false;
-        b.wood[@intCast(y)][@intCast(x)] = true;
+        self.over[@intCast(y)][@intCast(x)] = art_props.objects.bridge[i];
+        self.solid[@intCast(y)][@intCast(x)] = false;
+        self.wood[@intCast(y)][@intCast(x)] = true;
     }
 }
 
-pub fn used_2x2(b: *Builder, x: i32, y: i32, c: u32, placed: interactables.Placed) void {
-    for (0..2) |i| for (0..2) |j| {
-        b.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
-    };
-    b.prop(x, y, c, 2, 2);
-    b.set_solid(x, y + 1);
-    b.set_solid(x + 1, y + 1);
-    if (placed == .dish) b.mark_relic(x, y + 1);
-    b.interactable(x, y, placed);
+pub fn used_2x2(self: *Builder, x: i32, y: i32, cell: u32, placed: interactables.Placed) void {
+    self.require_free_box(x, y, 2, 2);
+    self.prop(x, y, cell, 2, 2);
+    self.set_solid(x, y + 1);
+    self.set_solid(x + 1, y + 1);
+    if (placed == .dish) self.mark_relic(x, y + 1);
+    self.interactable(x, y, placed);
 }
 
 pub fn house(
-    b: *Builder,
-    comptime s: art_props.House,
+    self: *Builder,
+    comptime design: art_props.House,
     x: i32,
     y: i32,
     text: interactables.Text,
 ) void {
-    const x0 = x - s.door;
-    const y0 = y - (s.stamp.h - 1);
-    b.stamp(s.stamp, x0, y0);
-    if (b.n_houses == types.max_houses) fail("too many houses", .{});
-    b.houses[b.n_houses] = .{
+    const x0 = x - design.door;
+    const y0 = y - (design.stamp.h - 1);
+    self.stamp(design.stamp, x0, y0);
+    if (self.n_houses == types.max_houses) fail("too many houses", .{});
+    self.houses[self.n_houses] = .{
         .at = .{ engine.grid.tile_pos(x0), engine.grid.tile_pos(y0) },
-        .windows = s.windows,
-        .stamp = @intCast(b.n_placed - 1),
+        .windows = design.windows,
+        .stamp = @intCast(self.n_placed - 1),
     };
-    b.n_houses += 1;
-    for (0..s.stamp.h) |j| for (0..s.stamp.w) |i| {
-        const mx: usize = @intCast(x0 + @as(i32, @intCast(i)));
-        const my: usize = @intCast(y0 + @as(i32, @intCast(j)));
-        b.cliff[my][mx] = false;
+    self.n_houses += 1;
+    for (0..design.stamp.h) |j| for (0..design.stamp.w) |i| {
+        const column: usize = @intCast(x0 + @as(i32, @intCast(i)));
+        const row: usize = @intCast(y0 + @as(i32, @intCast(j)));
+        self.cliff[row][column] = false;
     };
-    b.interactable(x, y, .{ .door = text });
+    self.interactable(x, y, .{ .door = text });
 }
 
-pub fn fence(b: *Builder, x0: i32, x1: i32, y: i32) void {
+pub fn fence(self: *Builder, x0: i32, x1: i32, y: i32) void {
     var x = x0;
     while (x <= x1) : (x += 1) {
-        b.require_free(x, y);
-        b.set_low(x, y);
+        self.require_free(x, y);
+        self.set_low(x, y);
         const piece: usize = piece: {
             if (x == x0) break :piece 0;
             if (x == x1) break :piece 2;
             break :piece 1;
         };
-        b.prop(x, y, art_props.objects.fence[piece], 1, 1);
+        self.prop(x, y, art_props.objects.fence[piece], 1, 1);
     }
 }
 
-pub fn occupied(b: *const Builder, x: i32, y: i32) bool {
-    for (b.pickup_tile[0..b.n_pickups]) |t| if (t[0] == x and t[1] == y) return true;
-    for (b.heart_piece_tile[0..b.n_heart_pieces]) |t| if (t[0] == x and t[1] == y) return true;
-    const n = b.n_interactables;
-    for (b.interactable_pos[0..n], b.interactable_kind[0..n]) |p, k| {
-        const below: f32 = if (k == .vending) engine.layout.tile_px else 0;
-        const foot = p[1] + below;
-        if (p[0] == engine.grid.tile_pos(x) and (foot == engine.grid.tile_pos(y) or p[1] ==
-            engine.grid.tile_pos(y))) return true;
+pub fn occupied(self: *const Builder, x: i32, y: i32) bool {
+    const here = [2]i32{ x, y };
+    for (self.pickup_tile[0..self.n_pickups]) |tile| if (std.meta.eql(tile, here)) return true;
+    for (self.heart_piece_tile[0..self.n_heart_pieces]) |tile| {
+        if (std.meta.eql(tile, here)) return true;
     }
-    for (b.obj_pos[0..b.n_objs]) |p| {
-        if (p[0] == engine.grid.tile_pos(x) and p[1] == engine.grid.tile_pos(y)) return true;
+    const at = [2]f32{ engine.grid.tile_pos(x), engine.grid.tile_pos(y) };
+    const count = self.n_interactables;
+    for (self.interactable_pos[0..count], self.interactable_kind[0..count]) |pos, kind| {
+        const below: f32 = if (kind == .vending) engine.layout.tile_px else 0;
+        const on_row = pos[1] + below == at[1] or pos[1] == at[1];
+        if (pos[0] == at[0] and on_row) return true;
     }
+    for (self.obj_pos[0..self.n_objs]) |pos| if (std.meta.eql(pos, at)) return true;
     return false;
 }

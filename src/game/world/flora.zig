@@ -63,7 +63,8 @@ pub fn wade_at(tall: []const art_ground.flora.Plant, map_width: usize, foot: [2]
 fn is_tall(cell_bits: u32) bool {
     const cell: engine.layout.Cell = @bitCast(cell_bits);
     const rect = art_ground.flora.tall_rect;
-    return cell.tx >= rect[0] and cell.tx <= rect[2] and cell.ty >= rect[1] and cell.ty <= rect[3];
+    const in_columns = cell.tx >= rect[0] and cell.tx <= rect[2];
+    return in_columns and cell.ty >= rect[1] and cell.ty <= rect[3];
 }
 
 // the tile a placed plant stands on (its nudge is under half a tile)
@@ -73,7 +74,7 @@ fn sprite_tile(sprite: engine.layout.Sprite) [2]i32 {
     return .{ tile_x, tile_y };
 }
 
-// a world prop as drawn while `w` wades: null for the plant they stand in (drawn parted
+// a world prop as drawn while `wade` wades: null for the plant they stand in (drawn parted
 // behind them, `parted`), its row neighbors bent away from them, everything else as is
 pub fn shown(prop: engine.layout.Sprite, wade: Wade) ?engine.layout.Sprite {
     if (wade.kind == .none or !is_tall(prop.cell)) return prop;

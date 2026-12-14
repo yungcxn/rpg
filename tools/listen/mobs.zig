@@ -159,7 +159,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
             };
             const e = r.update(0, at, tick, &world.solid);
             const s = switch (side) {
-                .new => if (sim.mob_cues.mob_sound(&r, 0, e, tick + 1)) |h| h.s else null,
+                .new => if (sim.mob_cues.mob_sound(&r, 0, e, tick + 1)) |cue| cue.sound else null,
                 .today => if (e) |ev| stand_in(ev) else null,
             };
             if (s) |x| heard.insert(x);

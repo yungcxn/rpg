@@ -54,10 +54,10 @@ pub const bindings = std.enums.EnumArray(Action, []const engine.input.Key).init(
 
 const moves = [_]Action{ .up, .left, .down, .right };
 
-pub fn key_name(comptime l: *const Strings, comptime key: engine.input.Key) []const u8 {
+pub fn key_name(comptime strings: *const Strings, comptime key: engine.input.Key) []const u8 {
     return switch (key) {
-        .left_shift, .right_shift => l.controls.shift,
-        .escape => l.controls.esc,
+        .left_shift, .right_shift => strings.controls.shift,
+        .escape => strings.controls.esc,
         else => blk: {
             var name = @tagName(key)[0..].*;
             name[0] = std.ascii.toUpper(name[0]);
@@ -67,19 +67,21 @@ pub fn key_name(comptime l: *const Strings, comptime key: engine.input.Key) []co
     };
 }
 
-pub fn keys_of(comptime l: *const Strings, comptime action: Action) []const []const u8 {
+pub fn keys_of(comptime strings: *const Strings, comptime action: Action) []const []const u8 {
     comptime var out: []const []const u8 = &.{};
     if (comptime std.mem.indexOfScalar(Action, &moves, action) != null) {
         inline for (0..bindings.get(.left).len) |slot| {
             comptime var word: []const u8 = "";
-            inline for (moves) |move| word = word ++ comptime key_name(l, bindings.get(move)[slot]);
+            inline for (moves) |move| {
+                word = word ++ comptime key_name(strings, bindings.get(move)[slot]);
+            }
             const arrows = comptime std.mem.eql(u8, word, "UpLeftDownRight");
-            out = out ++ .{if (arrows) l.controls.arrows else word};
+            out = out ++ .{if (arrows) strings.controls.arrows else word};
         }
         return out;
     }
     inline for (bindings.get(action)) |key| {
-        const name = comptime key_name(l, key);
+        const name = comptime key_name(strings, key);
         const seen = comptime for (out) |known| {
             if (std.mem.eql(u8, known, name)) break true;
         } else false;
@@ -91,51 +93,58 @@ pub fn keys_of(comptime l: *const Strings, comptime action: Action) []const []co
 pub const Entry = struct { label: []const u8, keys: []const []const u8, act: ?Action = null };
 pub const Group = struct { title: []const u8, entries: []const Entry };
 
-fn entries(comptime l: *const Strings, comptime actions: []const Action) []const Entry {
+fn entries(comptime strings: *const Strings, comptime actions: []const Action) []const Entry {
     comptime var out: []const Entry = &.{};
-    inline for (actions) |action| out = out ++ .{entry(l, action)};
+    inline for (actions) |action| out = out ++ .{entry(strings, action)};
     return out;
 }
 
-pub fn entry(comptime l: *const Strings, comptime action: Action) Entry {
-    return .{ .label = l.controls.labels.get(action), .keys = keys_of(l, action), .act = action };
+pub fn entry(comptime strings: *const Strings, comptime action: Action) Entry {
+    return .{
+        .label = strings.controls.labels.get(action),
+        .keys = keys_of(strings, action),
+        .act = action,
+    };
 }
 
 pub const menu_groups = menu_groups_of(text.lang);
 pub const menu_footer = menu_footer_of(text.lang);
 
 /// the controls menu's two columns in a language
-pub fn menu_groups_of(comptime l: *const Strings) [2]Group {
-    const w = l.controls;
+pub fn menu_groups_of(comptime strings: *const Strings) [2]Group {
+    const words = strings.controls;
     // in the bag E lifts the thing under the cursor and sets it down on a slot
     const bag_lift: Entry = .{
-        .label = w.bag_lift,
-        .keys = keys_of(l, .interact),
+        .label = words.bag_lift,
+        .keys = keys_of(strings, .interact),
         .act = .interact,
     };
     const browse: Entry = .{
-        .label = w.labels.get(.browse_up),
-        .keys = &.{ key_name(l, .up), key_name(l, .down) },
+        .label = words.labels.get(.browse_up),
+        .keys = &.{ key_name(strings, .up), key_name(strings, .down) },
     };
     return .{
         .{
-            .title = w.move,
-            .entries = entries(l, &.{ .up, .run, .roll, .interact, .bag }) ++ &[_]Entry{bag_lift} ++
-                entries(l, &.{.skilltree}) ++ &[_]Entry{browse},
+            .title = words.move,
+            .entries = entries(strings, &.{ .up, .run, .roll, .interact, .bag }) ++
+                &[_]Entry{bag_lift} ++ entries(strings, &.{.skilltree}) ++ &[_]Entry{browse},
         },
         .{
-            .title = w.fight,
-            .entries = entries(l, &.{ .attack, .heavy, .parry, .swap, .left_hand, .morph, .cards }),
+            .title = words.fight,
+            .entries = entries(
+                strings,
+                &.{ .attack, .heavy, .parry, .swap, .left_hand, .morph, .cards },
+            ),
         },
     };
 }
 
 /// the line under the menu's columns in a language
-pub fn menu_footer_of(comptime l: *const Strings) [3]Entry {
+pub fn menu_footer_of(comptime strings: *const Strings) [3]Entry {
     return .{
-        entry(l, .menu),
-        entry(l, .quit),
-        .{ .label = l.controls.debug, .keys = &.{key_name(l, debug_key)} },
+        entry(strings, .menu),
+        entry(strings, .quit),
+        .{ .label = strings.controls.debug, .keys = &.{key_name(strings, debug_key)} },
     };
 }
 
@@ -182,10 +191,10 @@ test "the menu lists every action with its bound keys" {
 // no key does two actions: the build fails at the table
 comptime {
     @setEvalBranchQuota(100_000);
-    for (std.enums.values(Action)) |a| for (std.enums.values(Action)) |b| {
-        if (@backingInt(a) >= @backingInt(b)) continue;
-        for (bindings.get(a)) |key| {
-            if (std.mem.indexOfScalar(engine.input.Key, bindings.get(b), key) != null)
+    for (std.enums.values(Action)) |first| for (std.enums.values(Action)) |second| {
+        if (@backingInt(first) >= @backingInt(second)) continue;
+        for (bindings.get(first)) |key| {
+            if (std.mem.indexOfScalar(engine.input.Key, bindings.get(second), key) != null)
                 @compileError(@tagName(key) ++ " does two actions");
         }
     };

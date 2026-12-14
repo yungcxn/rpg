@@ -15,25 +15,25 @@ room: engine.Mixer.Room = .{},
 calls: Calls = .{},
 tick: u32 = 0,
 
-pub fn add(self: *Heard, s: recipes.Id, gain: u8, pan: i8) void {
-    self.add_pitched(s, gain, pan, 0);
+pub fn add(self: *Heard, sound: recipes.Id, gain: u8, pan: i8) void {
+    self.add_pitched(sound, gain, pan, 0);
 }
 
-pub fn add_pitched(self: *Heard, s: recipes.Id, gain: u8, pan: i8, pitch: i32) void {
-    const bits = engine.Rng.mix(self.tick, @as(u32, @backingInt(s)) + 100);
-    const off: i32 = @as(i32, @intCast(bits % (2 * pitch_jitter + 1))) - pitch_jitter;
+pub fn add_pitched(self: *Heard, sound: recipes.Id, gain: u8, pan: i8, pitch: i32) void {
+    const bits = engine.Rng.mix(self.tick, @as(u32, @backingInt(sound)) + 100);
+    const pitch_off: i32 = @as(i32, @intCast(bits % (2 * pitch_jitter + 1))) - pitch_jitter;
     const down = @as(f32, @floatFromInt(bits >> 8 & 255)) / 255 * gain_jitter;
-    const g = gain_of(@as(f32, @floatFromInt(gain)) / engine.Mixer.full * (1 - down));
-    self.shots.put(s, g, pan, @intCast(std.math.clamp(pitch + off, -127, 127)));
+    const jittered = gain_of(@as(f32, @floatFromInt(gain)) / engine.Mixer.full * (1 - down));
+    self.shots.put(sound, jittered, pan, @intCast(std.math.clamp(pitch + pitch_off, -127, 127)));
 }
 
-pub fn add_at(self: *Heard, s: recipes.Id, offset: [2]f32, reach: f32) void {
+pub fn add_at(self: *Heard, sound: recipes.Id, offset: [2]f32, reach: f32) void {
     const distance = engine.vecmath.len(offset);
-    self.add(s, falloff(distance, reach), sfx.pan_of(offset[0]));
+    self.add(sound, falloff(distance, reach), sfx.pan_of(offset[0]));
 }
 
-pub fn bed(self: *Heard, b: ambience_beds.Bed, share: f32, pan: i8) void {
-    self.beds.set(b, .{ .gain = gain_of(share), .pan = pan });
+pub fn bed(self: *Heard, which: ambience_beds.Bed, share: f32, pan: i8) void {
+    self.beds.set(which, .{ .gain = gain_of(share), .pan = pan });
 }
 
 pub fn call_from(
@@ -78,16 +78,18 @@ pub const Calls = struct {
 
 pub fn scatter(bits: u32) i8 {
     const spread: i32 = @intFromFloat(sfx.widest * engine.pan.side);
-    return @intCast(@as(i32, @intCast(bits % @as(u32, @intCast(2 * spread + 1)))) - spread);
+    const width: u32 = @intCast(2 * spread + 1);
+    const offset: i32 = @intCast(bits % width);
+    return @intCast(offset - spread);
 }
 
 pub fn within(offset: ?@Vector(2, f32), reach: f32) ?@Vector(2, f32) {
-    const v = offset orelse return null;
-    return if (@reduce(.Add, v * v) < reach * reach) v else null;
+    const near_offset = offset orelse return null;
+    return if (@reduce(.Add, near_offset * near_offset) < reach * reach) near_offset else null;
 }
 
-pub fn falloff(d: f32, reach: f32) u8 {
-    const near = std.math.clamp(1 - d / reach, 0, 1);
+pub fn falloff(distance: f32, reach: f32) u8 {
+    const near = std.math.clamp(1 - distance / reach, 0, 1);
     return @intFromFloat(@round(near * near * engine.Mixer.full));
 }
 

@@ -44,27 +44,28 @@ pub const Window = struct {
     }
 
     pub fn glint(self: Window) bool {
-        return self.open and self.t >= open_ticks and self.t < open_ticks + glint_ticks;
+        const glinting = self.t >= open_ticks and self.t < open_ticks + glint_ticks;
+        return self.open and glinting;
     }
 
-    pub fn shape(self: Window, of: Size) ?Size {
+    pub fn shape(self: Window, full: Size) ?Size {
         const ticks: u32 = self.t;
-        const line: Size = .{ .w = of.w, .h = 0 };
+        const line: Size = .{ .w = full.w, .h = 0 };
 
         if (self.open) {
-            if (ticks >= open_ticks) return of;
+            if (ticks >= open_ticks) return full;
             if (ticks < line_ticks) {
-                return .{ .w = even(of.w * (ticks + 1) / line_ticks), .h = 0 };
+                return .{ .w = even(full.w * (ticks + 1) / line_ticks), .h = 0 };
             }
-            return .{ .w = of.w, .h = unrolled(of.h, ticks - line_ticks + 1, unroll_ticks) };
+            return .{ .w = full.w, .h = unrolled(full.h, ticks - line_ticks + 1, unroll_ticks) };
         }
 
         if (ticks >= close_ticks) return null;
         if (ticks < fold_tick) {
-            return .{ .w = of.w, .h = unrolled(of.h, fold_tick - ticks, fold_tick + 1) };
+            return .{ .w = full.w, .h = unrolled(full.h, fold_tick - ticks, fold_tick + 1) };
         }
         if (ticks == fold_tick) return line;
-        return .{ .w = even(of.w / 2), .h = 0 };
+        return .{ .w = even(full.w / 2), .h = 0 };
     }
 };
 
@@ -189,10 +190,10 @@ pub const Hud = struct {
         self.health = health;
     }
 
-    pub fn stock(self: *Hud, item: items.Id, n: u8) void {
+    pub fn stock(self: *Hud, item: items.Id, count: u8) void {
         const was = self.counts.get(item);
-        if (n > was) self.got(@backingInt(item), n - was);
-        self.counts.set(item, n);
+        if (count > was) self.got(@backingInt(item), count - was);
+        self.counts.set(item, count);
     }
 
     pub fn got(self: *Hud, item: u8, count: u8) void {
@@ -267,163 +268,167 @@ pub const State = struct {
 
 test "a window: a line widens 4 ticks, the plate unrolls 6, glints 2, closes in 6" {
     const t = std.testing;
-    var w: Window = .{};
+    var window: Window = .{};
     const full: Size = .{ .w = 208, .h = 48 };
-    try t.expectEqual(@as(?Size, null), w.shape(full));
-    w.set(true);
+    try t.expectEqual(@as(?Size, null), window.shape(full));
+    window.set(true);
     var last_w: u32 = 0;
     for (0..line_ticks) |_| {
-        const s = w.shape(full).?;
-        try t.expect(s.h == 0 and s.w > last_w and s.w % 2 == 0);
-        last_w = s.w;
-        w.step();
+        const shape = window.shape(full).?;
+        try t.expect(shape.h == 0);
+        try t.expect(shape.w > last_w);
+        try t.expect(shape.w % 2 == 0);
+        last_w = shape.w;
+        window.step();
     }
     try t.expectEqual(full.w, last_w);
     var last_h: u32 = 0;
     for (0..unroll_ticks) |_| {
-        try t.expect(!w.ready());
-        const s = w.shape(full).?;
-        try t.expect(s.h > last_h and s.h % 2 == 0 and s.h >= 12);
-        last_h = s.h;
-        w.step();
+        try t.expect(!window.ready());
+        const shape = window.shape(full).?;
+        try t.expect(shape.h > last_h);
+        try t.expect(shape.h % 2 == 0);
+        try t.expect(shape.h >= 12);
+        last_h = shape.h;
+        window.step();
     }
     try t.expectEqual(full.h, last_h);
-    try t.expect(w.ready() and w.glint());
-    w.step();
-    w.step();
-    try t.expect(w.ready() and !w.glint());
-    try t.expectEqual(full, w.shape(full).?);
-    w.set(false);
-    try t.expect(!w.ready());
+    try t.expect(window.ready() and window.glint());
+    window.step();
+    window.step();
+    try t.expect(window.ready() and !window.glint());
+    try t.expectEqual(full, window.shape(full).?);
+    window.set(false);
+    try t.expect(!window.ready());
     last_h = full.h + 1;
     for (0..close_ticks) |_| {
-        const s = w.shape(full).?;
-        try t.expect(s.h < last_h or s.h == 0);
-        last_h = s.h;
-        w.step();
+        const shape = window.shape(full).?;
+        try t.expect(shape.h < last_h or shape.h == 0);
+        last_h = shape.h;
+        window.step();
     }
-    try t.expectEqual(@as(?Size, null), w.shape(full));
+    try t.expectEqual(@as(?Size, null), window.shape(full));
 }
 
 test "a sign under the bag cursor turns once as it lands there, and again as it is used" {
     const t = std.testing;
-    var c: Cursor = .{};
-    try t.expectEqual(Pose.full, c.sign_pose());
-    c.glide(.{ 22, 0 });
+    var cursor: Cursor = .{};
+    try t.expectEqual(Pose.full, cursor.sign_pose());
+    cursor.glide(.{ 22, 0 });
     const want = [flip_ticks + 1]Pose{ .half, .half, .edge, .edge, .half, .half, .full };
-    for (want) |w| {
-        try t.expectEqual(w, c.sign_pose());
-        c.step();
+    for (want) |window| {
+        try t.expectEqual(window, cursor.sign_pose());
+        cursor.step();
     }
-    c.used = 0;
-    try t.expectEqual(Pose.half, c.sign_pose());
+    cursor.used = 0;
+    try t.expectEqual(Pose.half, cursor.sign_pose());
 }
 
 test "the bag cursor glides home in 5 ticks" {
     const t = std.testing;
-    var c: Cursor = .{};
-    c.glide(.{ 22, 0 });
-    try t.expectEqual(@as(i16, -22), c.dx);
+    var cursor: Cursor = .{};
+    cursor.glide(.{ 22, 0 });
+    try t.expectEqual(@as(i16, -22), cursor.dx);
     var n: usize = 0;
-    while (c.dx != 0) : (n += 1) c.step();
+    while (cursor.dx != 0) : (n += 1) cursor.step();
     try t.expectEqual(@as(usize, glide_ticks), n);
 }
 
 test "the lag trail holds 16, drains 2 a tick, holds at most 30 over spends" {
     const t = std.testing;
-    var h: Hud = .{};
-    h.stamina(32, 100, false);
-    h.stamina(20, 100, false);
-    try t.expectEqual(@as(u8, 32), h.trail);
-    for (0..trail_hold - 1) |_| h.stamina(20, 100, false);
-    try t.expectEqual(@as(u8, 32), h.trail);
-    h.stamina(20, 100, false);
-    try t.expectEqual(@as(u8, 30), h.trail);
-    for (0..5) |_| h.stamina(20, 100, false);
-    try t.expectEqual(@as(u8, 20), h.trail);
-    h.stamina(32, 100, false);
+    var hud: Hud = .{};
+    hud.stamina(32, 100, false);
+    hud.stamina(20, 100, false);
+    try t.expectEqual(@as(u8, 32), hud.trail);
+    for (0..trail_hold - 1) |_| hud.stamina(20, 100, false);
+    try t.expectEqual(@as(u8, 32), hud.trail);
+    hud.stamina(20, 100, false);
+    try t.expectEqual(@as(u8, 30), hud.trail);
+    for (0..5) |_| hud.stamina(20, 100, false);
+    try t.expectEqual(@as(u8, 20), hud.trail);
+    hud.stamina(32, 100, false);
     var ticks: usize = 0;
     var px: u8 = 32;
-    while (h.trail == 32) : (ticks += 1) {
+    while (hud.trail == 32) : (ticks += 1) {
         px -|= 1;
-        h.stamina(px, 100, false);
+        hud.stamina(px, 100, false);
     }
     try t.expectEqual(@as(usize, trail_max_hold + 1), ticks);
-    h.stamina(32, 100, false);
-    try t.expectEqual(@as(u8, 32), h.trail);
+    hud.stamina(32, 100, false);
+    try t.expectEqual(@as(u8, 32), hud.trail);
 }
 
 test "a new bar max restarts the trail at the fill: a bought vessel is no spend" {
     const t = std.testing;
-    var h: Hud = .{};
-    h.stamina(50, 100, false);
-    h.stamina(40, 100, false);
-    try t.expectEqual(@as(u8, 50), h.trail);
-    h.stamina(36, 120, false);
-    try t.expectEqual(@as(u8, 36), h.trail);
-    try t.expectEqual(@as(u8, 0), h.red);
-    h.stamina(1, 100, false);
-    h.stamina(0, 140, false);
-    try t.expectEqual(@as(u8, 0), h.red);
-    try t.expectEqual(@as(u8, 0), h.trail);
+    var hud: Hud = .{};
+    hud.stamina(50, 100, false);
+    hud.stamina(40, 100, false);
+    try t.expectEqual(@as(u8, 50), hud.trail);
+    hud.stamina(36, 120, false);
+    try t.expectEqual(@as(u8, 36), hud.trail);
+    try t.expectEqual(@as(u8, 0), hud.red);
+    hud.stamina(1, 100, false);
+    hud.stamina(0, 140, false);
+    try t.expectEqual(@as(u8, 0), hud.red);
+    try t.expectEqual(@as(u8, 0), hud.trail);
 }
 
 test "an empty bar flashes red 8 ticks and shakes in the first 5" {
     const t = std.testing;
-    var h: Hud = .{};
-    h.stamina(3, 100, false);
-    h.stamina(0, 100, false);
-    try t.expectEqual(@as(u8, empty_flash), h.red);
-    try t.expect(shake(h.red) != 0);
-    for (0..shake_ticks) |_| h.stamina(0, 100, false);
-    try t.expectEqual(@as(i8, 0), shake(h.red));
-    try t.expect(h.red > 0);
-    for (0..empty_flash) |_| h.stamina(0, 100, false);
-    try t.expectEqual(@as(u8, 0), h.red);
-    h.stamina(0, 100, true);
-    try t.expectEqual(@as(u8, empty_flash), h.red);
-    h.mana(true);
-    try t.expectEqual(@as(u8, empty_flash), h.mana_red);
-    for (0..empty_flash) |_| h.mana(false);
-    try t.expectEqual(@as(u8, 0), h.mana_red);
+    var hud: Hud = .{};
+    hud.stamina(3, 100, false);
+    hud.stamina(0, 100, false);
+    try t.expectEqual(@as(u8, empty_flash), hud.red);
+    try t.expect(shake(hud.red) != 0);
+    for (0..shake_ticks) |_| hud.stamina(0, 100, false);
+    try t.expectEqual(@as(i8, 0), shake(hud.red));
+    try t.expect(hud.red > 0);
+    for (0..empty_flash) |_| hud.stamina(0, 100, false);
+    try t.expectEqual(@as(u8, 0), hud.red);
+    hud.stamina(0, 100, true);
+    try t.expectEqual(@as(u8, empty_flash), hud.red);
+    hud.mana(true);
+    try t.expectEqual(@as(u8, empty_flash), hud.mana_red);
+    for (0..empty_flash) |_| hud.mana(false);
+    try t.expectEqual(@as(u8, 0), hud.mana_red);
 }
 
 test "hearts: a lost half marks its heart; the toast slides in, holds, slides out" {
     const t = std.testing;
-    var h: Hud = .{};
-    h.hearts(3 * player_health.heart);
-    try t.expectEqual(@as(u8, 255), h.heart_t);
-    h.hearts(3 * player_health.heart - player_health.half_heart);
-    try t.expectEqual(@as(u8, 2), h.heart);
-    try t.expectEqual(@as(u8, 0), h.heart_t);
-    h.hearts(player_health.heart + player_health.half_heart);
-    try t.expectEqual(@as(u8, 1), h.heart);
-    h.got(1, 1);
-    try t.expectEqual(@as(?u32, 40), h.toast_out_px(40));
-    for (0..toast_in) |_| h.step_toast();
-    try t.expectEqual(@as(?u32, 0), h.toast_out_px(40));
-    h.got(1, 2);
-    try t.expectEqual(@as(u8, 3), h.toast_n);
-    for (0..toast_ticks) |_| h.step_toast();
-    try t.expectEqual(@as(?u32, null), h.toast_out_px(40));
+    var hud: Hud = .{};
+    hud.hearts(3 * player_health.heart);
+    try t.expectEqual(@as(u8, 255), hud.heart_t);
+    hud.hearts(3 * player_health.heart - player_health.half_heart);
+    try t.expectEqual(@as(u8, 2), hud.heart);
+    try t.expectEqual(@as(u8, 0), hud.heart_t);
+    hud.hearts(player_health.heart + player_health.half_heart);
+    try t.expectEqual(@as(u8, 1), hud.heart);
+    hud.got(1, 1);
+    try t.expectEqual(@as(?u32, 40), hud.toast_out_px(40));
+    for (0..toast_in) |_| hud.step_toast();
+    try t.expectEqual(@as(?u32, 0), hud.toast_out_px(40));
+    hud.got(1, 2);
+    try t.expectEqual(@as(u8, 3), hud.toast_n);
+    for (0..toast_ticks) |_| hud.step_toast();
+    try t.expectEqual(@as(?u32, null), hud.toast_out_px(40));
 }
 
 test "the weapon sign flips on a swap: old half 2, edges 2, new half 2, then whole" {
     const t = std.testing;
-    var h: Hud = .{};
-    try t.expectEqual(@as(u8, 2), h.sign(2).class);
-    h.wield(0);
-    try t.expectEqual(Pose.full, h.sign(0).pose);
-    h.wield(0);
-    try t.expectEqual(@as(u8, 0), h.sign(0).class);
-    h.wield(1);
+    var hud: Hud = .{};
+    try t.expectEqual(@as(u8, 2), hud.sign(2).class);
+    hud.wield(0);
+    try t.expectEqual(Pose.full, hud.sign(0).pose);
+    hud.wield(0);
+    try t.expectEqual(@as(u8, 0), hud.sign(0).class);
+    hud.wield(1);
     const want = [flip_ticks + 1]struct { u8, Pose }{
         .{ 0, .half }, .{ 0, .half }, .{ 0, .edge }, .{ 1, .edge },
         .{ 1, .half }, .{ 1, .half }, .{ 1, .full },
     };
-    for (want) |w| {
-        try t.expectEqual(w[0], h.sign(1).class);
-        try t.expectEqual(w[1], h.sign(1).pose);
-        h.wield(1);
+    for (want) |window| {
+        try t.expectEqual(window[0], hud.sign(1).class);
+        try t.expectEqual(window[1], hud.sign(1).pose);
+        hud.wield(1);
     }
 }

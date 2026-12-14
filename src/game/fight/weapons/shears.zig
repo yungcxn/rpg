@@ -22,8 +22,8 @@ pub fn second(damage: u16) u16 {
 }
 
 // the lights that cut twice, one blade then the other
-pub fn snips(m: combat.Move) bool {
-    return switch (m) {
+pub fn snips(move: combat.Move) bool {
+    return switch (move) {
         .light1, .light2, .light3, .roll_attack => true,
         else => false,
     };
@@ -135,7 +135,7 @@ pub const moves = .{
 
 test "every snip's second blade cuts inside its active part, after the first" {
     const std = @import("std");
-    for (std.enums.values(combat.Move)) |m| {
-        if (snips(m)) try std.testing.expect(combat.spec(.shears, m).active > second_cut);
+    for (std.enums.values(combat.Move)) |move| {
+        if (snips(move)) try std.testing.expect(combat.spec(.shears, move).active > second_cut);
     }
 }

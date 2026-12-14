@@ -201,7 +201,8 @@ fn shed(pool: *particles.Pool, now: Now, strength: f32, top_left: [2]f32, shape:
 
 // open ground: in the map, nothing standing there, clear of the forest band
 fn open(world: *const overworld_types.Overworld, at: [2]f32) bool {
-    if (at[0] < 0 or at[1] < 0 or at[0] >= map[0] or at[1] >= map[1]) return false;
+    const off_map = at[0] < 0 or at[1] < 0 or at[0] >= map[0] or at[1] >= map[1];
+    if (off_map) return false;
     const tile_x: usize = @intFromFloat(at[0] / engine.layout.tile_px);
     const tile_y: usize = @intFromFloat(at[1] / engine.layout.tile_px);
     const index = tile_y * grid.w + tile_x;
@@ -281,7 +282,7 @@ fn streams(
 // in one tick
 const Seen = struct { leaves: usize = 0, specks: usize = 0, fluff: usize = 0, burst: usize = 0 };
 
-fn seen(tile: [2]f32, hour: f32, wx: weather.State, ticks: u32) Seen {
+fn seen(tile: [2]f32, hour: f32, conditions: weather.State, ticks: u32) Seen {
     var pool: particles.Pool = .{};
     var out: Seen = .{};
     const at = [2]f32{ tile[0] * engine.layout.tile_px, tile[1] * engine.layout.tile_px };
@@ -290,7 +291,7 @@ fn seen(tile: [2]f32, hour: f32, wx: weather.State, ticks: u32) Seen {
         pool.seed(tick);
         _ = pool.step();
         const kept = pool.n;
-        const now: Now = .{ .tick = tick, .at = at, .hour = hour, .weather = wx };
+        const now: Now = .{ .tick = tick, .at = at, .hour = hour, .weather = conditions };
         _ = spawn(&pool, &overworld.baked, now);
         var motes: usize = 0;
         for (pool.kind[kept..pool.n]) |kind| {

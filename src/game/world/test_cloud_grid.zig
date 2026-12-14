@@ -22,18 +22,18 @@ test "a share never takes more than there is: every density, share and draw (wal
 }
 
 test "a split keeps every kind's mass: its five parts add up to at most what came in" {
-    for (0..Clouds.most + 1) |d| for (0..256) |carry| for (0..64) |draw| {
+    for (0..Clouds.most + 1) |density| for (0..256) |carry| for (0..64) |draw| {
         const r: u32 = @truncate(draw *% 0x4F1BBCDD);
         var lanes: Clouds.Lanes = @splat(0);
-        inline for (0..Clouds.kinds) |k| lanes[k] = @intCast(d);
-        const s = Clouds.split(lanes, @intCast(carry), r);
-        const out = s.stay + s.west + s.east + s.north + s.south;
+        inline for (0..Clouds.kinds) |k| lanes[k] = @intCast(density);
+        const parts = Clouds.split(lanes, @intCast(carry), r);
+        const out = parts.stay + parts.west + parts.east + parts.north + parts.south;
         inline for (0..8) |k| {
             try t.expect(out[k] <= lanes[k]);
             if (k >= Clouds.kinds) try t.expectEqual(@as(u16, 0), out[k]);
         }
         if (carry == 0) try t.expect(
-            @reduce(.And, s.west <= s.east + @as(Clouds.Lanes, @splat(1))),
+            @reduce(.And, parts.west <= parts.east + @as(Clouds.Lanes, @splat(1))),
         );
     };
 }
@@ -41,8 +41,8 @@ test "a split keeps every kind's mass: its five parts add up to at most what cam
 test "pack and unpack are inverse on every nibble" {
     var prng = std.Random.DefaultPrng.init(7);
     for (0..10_000) |_| {
-        const c = prng.random().int(u32);
-        try t.expectEqual(c, Clouds.pack(Clouds.unpack(c)));
+        const cell = prng.random().int(u32);
+        try t.expectEqual(cell, Clouds.pack(Clouds.unpack(cell)));
     }
 }
 
@@ -67,33 +67,33 @@ fn random_fill(seed: u64, cover_share: u8, body_share: u8, busy_share: u8) Fill 
     return f;
 }
 
-fn expect_step_holds(f: *Fill, tick: u32, strength: f32) !void {
-    const before = Clouds.total(&f.clouds.cells);
-    f.clouds.step(.{
+fn expect_step_holds(fill: *Fill, tick: u32, strength: f32) !void {
+    const before = Clouds.total(&fill.clouds.cells);
+    fill.clouds.step(.{
         .tick = tick,
         .strength = strength,
         .at = mid_of(grid.w / 2, grid.h / 2),
-        .cover = &f.cover,
-        .bodies = &f.bodies,
+        .cover = &fill.cover,
+        .bodies = &fill.bodies,
     });
-    const after = Clouds.total(&f.clouds.cells);
+    const after = Clouds.total(&fill.clouds.cells);
     for (before, after, 0..) |b, a, k| {
         try t.expect(a <= b);
         if (k >= Clouds.kinds) try t.expectEqual(@as(u32, 0), a);
     }
-    for (f.clouds.cells, f.cover) |c, covered| if (covered) try t.expectEqual(@as(u32, 0), c);
-    try t.expect(f.clouds.slide >= 0 and f.clouds.slide < Clouds.slide_period);
+    for (fill.clouds.cells, fill.cover) |c, covered| if (covered) try t.expectEqual(@as(u32, 0), c);
+    try t.expect(fill.clouds.slide >= 0 and fill.clouds.slide < Clouds.slide_period);
 }
 
 test "random grids a minute of steps, calm to windy: no mass made, cover and free slots empty" {
     for (0..8) |seed| {
         var prng = std.Random.DefaultPrng.init(seed);
         const rand = prng.random();
-        var f = random_fill(seed, rand.int(u8) / 4, rand.int(u8) / 8, rand.int(u8));
+        var fill = random_fill(seed, rand.int(u8) / 4, rand.int(u8) / 8, rand.int(u8));
         const strength = 1 + @as(f32, @floatFromInt(rand.uintAtMost(u8, 10))) / 10;
         var tick = rand.int(u32) / engine.wind.wind_ticks * engine.wind.wind_ticks;
         for (0..600) |_| {
-            try expect_step_holds(&f, tick, strength);
+            try expect_step_holds(&fill, tick, strength);
             tick +%= 1;
         }
     }
@@ -102,34 +102,42 @@ test "random grids a minute of steps, calm to windy: no mass made, cover and fre
 const Spot = struct { mass: u32, x: f32 };
 
 // the mass of a kind and its middle column, in tiles
-fn weigh(d: *const Clouds, kind: Clouds.Kind) Spot {
+fn weigh(clouds: *const Clouds, kind: Clouds.Kind) Spot {
     var mass: u32 = 0;
     var x_sum: f32 = 0;
-    for (d.cells, 0..) |c, i| {
-        const v = Clouds.density(c, kind);
-        mass += v;
-        x_sum += @as(f32, @floatFromInt(v)) * @as(f32, @floatFromInt(i % grid.w));
+    for (clouds.cells, 0..) |cell, i| {
+        const density = Clouds.density(cell, kind);
+        mass += density;
+        x_sum += @as(f32, @floatFromInt(density)) * @as(f32, @floatFromInt(i % grid.w));
     }
     return .{ .mass = mass, .x = if (mass > 0) x_sum / @as(f32, @floatFromInt(mass)) else 0 };
 }
 
-fn puff(d: *Clouds, cover: *const grid.Tiles.Solid, kind: Clouds.Kind, tx: usize, ty: usize) void {
-    for (0..3) |dy| for (0..3) |dx| d.add(cover, kind, mid_of(tx + dx, ty + dy - 1), Clouds.most);
+fn puff(
+    clouds: *Clouds,
+    cover: *const grid.Tiles.Solid,
+    kind: Clouds.Kind,
+    tx: usize,
+    ty: usize,
+) void {
+    for (0..3) |dy| for (0..3) |dx| {
+        clouds.add(cover, kind, mid_of(tx + dx, ty + dy - 1), Clouds.most);
+    };
 }
 
 // where a smoke puff's middle is after `secs` seconds from `start`, how much is left
 fn carried(start: u32, strength: f32, secs: u32) [2]Spot {
-    var d: Clouds = .{};
-    puff(&d, &no_cover, .smoke, 60, 30);
-    const was = weigh(&d, .smoke);
-    for (0..secs * 60) |i| d.step(.{
+    var clouds: Clouds = .{};
+    puff(&clouds, &no_cover, .smoke, 60, 30);
+    const was = weigh(&clouds, .smoke);
+    for (0..secs * 60) |i| clouds.step(.{
         .tick = start + @as(u32, @intCast(i)),
         .strength = strength,
         .at = mid_of(60, 30),
         .cover = &no_cover,
         .bodies = &no_bodies,
     });
-    return .{ was, weigh(&d, .smoke) };
+    return .{ was, weigh(&clouds, .smoke) };
 }
 
 test "the wind carries a puff west, a windy spell far, a calm day holds it near; never east" {
@@ -150,16 +158,16 @@ test "the wind carries a puff west, a windy spell far, a calm day holds it near;
 
 test "every kind thins away to nothing when nothing feeds it" {
     for (std.enums.values(Clouds.Kind)) |kind| {
-        var d: Clouds = .{};
-        puff(&d, &no_cover, kind, 40, 30);
-        for (0..120 * 60) |i| d.step(.{
+        var clouds: Clouds = .{};
+        puff(&clouds, &no_cover, kind, 40, 30);
+        for (0..120 * 60) |i| clouds.step(.{
             .tick = @intCast(i),
             .strength = 1,
             .at = mid_of(40, 30),
             .cover = &no_cover,
             .bodies = &no_bodies,
         });
-        try t.expectEqual(@as(u32, 0), weigh(&d, kind).mass);
+        try t.expectEqual(@as(u32, 0), weigh(&clouds, kind).mass);
     }
 }
 
@@ -170,24 +178,24 @@ fn fed(
     source: [2]usize,
     probe: [2]usize,
 ) u32 {
-    var d: Clouds = .{};
+    var clouds: Clouds = .{};
     var reached: u32 = 0;
     for (0..20 * 60) |i| {
         const tick: u32 = @intCast(i);
-        if (tick % engine.wind.wind_ticks == 0) d.add(
+        if (tick % engine.wind.wind_ticks == 0) clouds.add(
             cover,
             .smoke,
             mid_of(source[0], source[1]),
             6,
         );
-        d.step(.{
+        clouds.step(.{
             .tick = tick,
             .strength = 2,
             .at = mid_of(source[0], source[1]),
             .cover = cover,
             .bodies = bodies,
         });
-        reached += Clouds.density(d.cells[Clouds.index_of(probe[0], probe[1])], .smoke);
+        reached += Clouds.density(clouds.cells[Clouds.index_of(probe[0], probe[1])], .smoke);
     }
     return reached;
 }
@@ -207,23 +215,23 @@ test "lee: a wall or a body upwind shelters the tile behind it" {
 }
 
 test "statuses: smoke, dust or mist smoke a body, scent tracks it, chaff counts" {
-    var d: Clouds = .{};
+    var clouds: Clouds = .{};
     const spot = mid_of(10, 10);
-    try t.expectEqual(Clouds.Air{}, d.air(spot));
-    d.add(&no_cover, .mist, spot, Clouds.smoked_at - 1);
-    try t.expect(!d.air(spot).smoked);
-    d.add(&no_cover, .mist, spot, 1);
-    try t.expect(d.air(spot).smoked);
-    d.add(&no_cover, .scent, spot, Clouds.tracked_at);
-    d.add(&no_cover, .chaff, spot, Clouds.chaffed_at);
-    const a = d.air(spot);
-    try t.expect(a.tracked and a.chaffed());
-    try t.expect(!d.air(mid_of(11, 10)).smoked);
-    d.add(&no_cover, .musk, mid_of(12, 10), Clouds.most);
-    try t.expectEqual(Clouds.Air{}, d.air(mid_of(12, 10)));
+    try t.expectEqual(Clouds.Air{}, clouds.air(spot));
+    clouds.add(&no_cover, .mist, spot, Clouds.smoked_at - 1);
+    try t.expect(!clouds.air(spot).smoked);
+    clouds.add(&no_cover, .mist, spot, 1);
+    try t.expect(clouds.air(spot).smoked);
+    clouds.add(&no_cover, .scent, spot, Clouds.tracked_at);
+    clouds.add(&no_cover, .chaff, spot, Clouds.chaffed_at);
+    const air_here = clouds.air(spot);
+    try t.expect(air_here.tracked and air_here.chaffed());
+    try t.expect(!clouds.air(mid_of(11, 10)).smoked);
+    clouds.add(&no_cover, .musk, mid_of(12, 10), Clouds.most);
+    try t.expectEqual(Clouds.Air{}, clouds.air(mid_of(12, 10)));
     var wall = no_cover;
     wall[Clouds.index_of(3, 3)] = true;
-    d.add(&wall, .smoke, mid_of(3, 3), Clouds.most);
-    try t.expectEqual(@as(u4, 0), d.density_at(.smoke, mid_of(3, 3)));
-    try t.expectEqual(@as(u4, 0), d.density_at(.smoke, .{ -5, 3 }));
+    clouds.add(&wall, .smoke, mid_of(3, 3), Clouds.most);
+    try t.expectEqual(@as(u4, 0), clouds.density_at(.smoke, mid_of(3, 3)));
+    try t.expectEqual(@as(u4, 0), clouds.density_at(.smoke, .{ -5, 3 }));
 }

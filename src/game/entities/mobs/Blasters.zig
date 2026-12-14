@@ -12,37 +12,37 @@ quarter: [types.max]u2 = @splat(0),
 spun: [types.max]bool = @splat(false),
 slot: [types.max]u8 = @splat(no_slot),
 
-pub fn add(b: *Blasters, i: usize) void {
-    b.slot[i] = b.n;
-    b.n += 1;
+pub fn add(self: *Blasters, i: usize) void {
+    self.slot[i] = self.n;
+    self.n += 1;
 }
 
-pub fn has(b: *const Blasters, i: usize) bool {
-    return b.slot[i] != no_slot;
+pub fn has(self: *const Blasters, i: usize) bool {
+    return self.slot[i] != no_slot;
 }
 
-pub fn cone(b: *const Blasters, i: usize) @Vector(2, f32) {
-    return faces[if (b.slot[i] == no_slot) 0 else b.quarter[b.slot[i]]];
+pub fn cone(self: *const Blasters, i: usize) @Vector(2, f32) {
+    return faces[if (self.slot[i] == no_slot) 0 else self.quarter[self.slot[i]]];
 }
 
-pub fn turn(b: *Blasters, i: usize) void {
-    b.quarter[b.slot[i]] +%= 1;
+pub fn turn(self: *Blasters, i: usize) void {
+    self.quarter[self.slot[i]] +%= 1;
 }
 
-pub fn set_quarter(b: *Blasters, i: usize, q: u2) void {
-    b.quarter[b.slot[i]] = q;
+pub fn set_quarter(self: *Blasters, i: usize, quarter: u2) void {
+    self.quarter[self.slot[i]] = quarter;
 }
 
-pub fn face_toward(b: *Blasters, i: usize, v: @Vector(2, f32)) void {
+pub fn face_toward(self: *Blasters, i: usize, direction: @Vector(2, f32)) void {
     var best: u2 = 0;
     var most: f32 = -2;
-    for (faces, 0..) |f, q| {
-        const dot = @reduce(.Add, f * v);
+    for (faces, 0..) |face, quarter| {
+        const dot = @reduce(.Add, face * direction);
         if (dot > most) {
             most = dot;
-            best = @intCast(q);
+            best = @intCast(quarter);
         }
     }
-    b.quarter[b.slot[i]] = best;
-    b.spun[b.slot[i]] = true;
+    self.quarter[self.slot[i]] = best;
+    self.spun[self.slot[i]] = true;
 }

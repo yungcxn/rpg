@@ -23,16 +23,16 @@ pub fn body(at: @Vector(2, f32)) [4]f32 {
 
 /// the middle of its foot standing at `at`: where blasts, rings and bolts find it
 pub fn feet(at: @Vector(2, f32)) @Vector(2, f32) {
-    const b = body(at);
-    return .{ b[0] + b[2] / 2, b[1] + b[3] - foot_up };
+    const box = body(at);
+    return .{ box[0] + box[2] / 2, box[1] + box[3] - foot_up };
 }
 
-pub fn step(d: *Dummy) void {
-    d.wobble -|= 1;
+pub fn step(self: *Dummy) void {
+    self.wobble -|= 1;
 }
 
-pub fn hit(d: *Dummy, side: i8) void {
-    d.hits += 1;
-    d.wobble = wobble_ticks;
-    d.side = side;
+pub fn hit(self: *Dummy, side: i8) void {
+    self.hits += 1;
+    self.wobble = wobble_ticks;
+    self.side = side;
 }

@@ -64,8 +64,13 @@ pub const sunflower_glow = struct {
 };
 
 test "night is where the sun is down" {
-    try std.testing.expect(is_night(0) and is_night(4.9) and is_night(21) and is_night(23.5));
-    try std.testing.expect(!is_night(12) and !is_night(6.5) and !is_night(19));
+    try std.testing.expect(is_night(0));
+    try std.testing.expect(is_night(4.9));
+    try std.testing.expect(is_night(21));
+    try std.testing.expect(is_night(23.5));
+    try std.testing.expect(!is_night(12));
+    try std.testing.expect(!is_night(6.5));
+    try std.testing.expect(!is_night(19));
     try std.testing.expect(is_night(20.5) and !is_night(20.4));
 }
 

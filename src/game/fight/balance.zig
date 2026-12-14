@@ -15,30 +15,30 @@ pub const Row = struct {
     // the mean ground a chain hit sweeps, reach times sweep in px squared
     chain_area: f32 = 0,
 
-    pub fn chain_dps(r: Row) f32 {
-        return r.chain_damage / r.chain_ticks * engine.layout.ticks_per_second;
+    pub fn chain_dps(self: Row) f32 {
+        return self.chain_damage / self.chain_ticks * engine.layout.ticks_per_second;
     }
 
-    pub fn stamina_per_hp(r: Row) f32 {
-        return r.chain_stamina / r.chain_damage;
+    pub fn stamina_per_hp(self: Row) f32 {
+        return self.chain_stamina / self.chain_damage;
     }
 };
 
-fn f(x: anytype) f32 {
+fn float(x: anytype) f32 {
     return @floatFromInt(x);
 }
 
-pub fn row(comptime w: combat.Weapon) Row {
-    const c = combat.classes.getPtrConst(w);
-    var out: Row = .{ .weapon = w };
-    for (combat.lights[0..c.lights], 0..) |m, k| {
-        const s = c.moves.get(m);
-        const last = k == c.lights - 1;
+pub fn row(comptime weapon: combat.Weapon) Row {
+    const class = combat.classes.getPtrConst(weapon);
+    var out: Row = .{ .weapon = weapon };
+    for (combat.lights[0..class.lights], 0..) |move, index| {
+        const spec = class.moves.get(move);
+        const last = index == class.lights - 1;
         // a light goes on at its chain point; the finisher plays out whole
-        out.chain_damage += f(cut_damage(w, m, s.damage + c.mob_bonus));
-        out.chain_ticks += if (last) f(s.total()) else f(s.chain_from);
-        out.chain_stamina += s.stamina;
-        out.chain_area += s.reach * s.sweep / f(c.lights);
+        out.chain_damage += float(cut_damage(weapon, move, spec.damage + class.mob_bonus));
+        out.chain_ticks += if (last) float(spec.total()) else float(spec.chain_from);
+        out.chain_stamina += spec.stamina;
+        out.chain_area += spec.reach * spec.sweep / float(class.lights);
     }
     return out;
 }
@@ -57,14 +57,15 @@ fn sword() Row {
     return rows[0];
 }
 
-pub fn in_band(r: Row) bool {
-    return @abs(r.chain_dps() / sword().chain_dps() - 1) <= band;
+pub fn in_band(class_row: Row) bool {
+    return @abs(class_row.chain_dps() / sword().chain_dps() - 1) <= band;
 }
 
 // sorted by ground swept, stamina per hp never falls: a bigger reach costs more
-pub fn pays_for_reach(r: Row) bool {
-    for (rows) |o| {
-        if (o.chain_area < r.chain_area and o.stamina_per_hp() > r.stamina_per_hp()) return false;
+pub fn pays_for_reach(class_row: Row) bool {
+    for (rows) |other| {
+        const smaller = other.chain_area < class_row.chain_area;
+        if (smaller and other.stamina_per_hp() > class_row.stamina_per_hp()) return false;
     }
     return true;
 }
@@ -75,8 +76,8 @@ const off_reach = [_]combat.Weapon{ .bridgebreaker, .glowy, .moon };
 
 fn off(comptime rule: fn (Row) bool) []const combat.Weapon {
     var out: []const combat.Weapon = &.{};
-    for (rows) |r| {
-        if (!rule(r)) out = out ++ .{r.weapon};
+    for (rows) |class_row| {
+        if (!rule(class_row)) out = out ++ .{class_row.weapon};
     }
     return out;
 }
@@ -87,7 +88,7 @@ test "balance: the classes off the band and off the reach rule are the known one
 }
 
 // what a move lands on each thing in its reach: Shears' snips cut twice, the second weaker
-fn cut_damage(w: combat.Weapon, m: combat.Move, damage: u16) u16 {
+fn cut_damage(weapon: combat.Weapon, move: combat.Move, damage: u16) u16 {
     const shears = @import("weapons/shears.zig");
-    return if (w == .shears and shears.snips(m)) damage + shears.second(damage) else damage;
+    return if (weapon == .shears and shears.snips(move)) damage + shears.second(damage) else damage;
 }

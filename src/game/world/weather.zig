@@ -171,19 +171,20 @@ test "most days are clear, every kind comes, spells fade in and out" {
     // find a rain day and walk through its spell
     var day: u32 = 0;
     while (spell_of(day).kind != .rain) day += 1;
-    const s = spell_of(day);
-    if (s.start + s.hours < 24) {
-        try t.expectEqual(@as(f32, 0), at(day, s.start - 0.1).strength);
-        try t.expect(at(day, s.start + 0.3).strength < 0.5);
-        try t.expect(at(day, s.start + s.hours / 2).strength > 0.9);
-        try t.expectEqual(Kind.rain, at(day, s.start + s.hours / 2).kind);
+    const spell = spell_of(day);
+    if (spell.start + spell.hours < 24) {
+        try t.expectEqual(@as(f32, 0), at(day, spell.start - 0.1).strength);
+        try t.expect(at(day, spell.start + 0.3).strength < 0.5);
+        try t.expect(at(day, spell.start + spell.hours / 2).strength > 0.9);
+        try t.expectEqual(Kind.rain, at(day, spell.start + spell.hours / 2).kind);
     }
 }
 
 test "fog lies in the morning" {
     for (0..500) |d| {
-        const s = spell_of(@intCast(d));
-        if (s.kind == .fog) try std.testing.expect(s.start >= 3 and s.start + s.hours <= 10);
+        const spell = spell_of(@intCast(d));
+        if (spell.kind != .fog) continue;
+        try std.testing.expect(spell.start >= 3 and spell.start + spell.hours <= 10);
     }
 }
 

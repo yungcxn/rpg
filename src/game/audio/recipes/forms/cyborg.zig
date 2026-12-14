@@ -118,38 +118,38 @@ pub const cyborg_land: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.1, .freq = 4200, .freq_end = 2200, .vol = 0.07, .soft = 0.35 },
 };
 
-// `s` cut into n pieces, each `r` times the one before, loud and soft in turn: a throb that
-// speeds up (r < 1) as the pitch and level run their slide
+// `base` cut into `count` pieces, each `ratio` times the one before, loud and soft in turn: a
+// throb that speeds up (ratio < 1) as the pitch and level run their slide
 fn throb(
-    comptime s: synth.Segment,
-    comptime n: usize,
-    comptime r: f32,
+    comptime base: synth.Segment,
+    comptime count: usize,
+    comptime ratio: f32,
     comptime depth: f32,
-) [n]synth.Segment {
-    var out: [n]synth.Segment = undefined;
+) [count]synth.Segment {
+    var out: [count]synth.Segment = undefined;
     var sum: f32 = 0;
-    var rk: f32 = 1;
-    for (0..n) |_| {
-        sum += rk;
-        rk *= r;
+    var weight: f32 = 1;
+    for (0..count) |_| {
+        sum += weight;
+        weight *= ratio;
     }
-    const last = s.freq_end orelse s.freq;
-    var piece = s.dur / sum;
+    const last = base.freq_end orelse base.freq;
+    var piece = base.dur / sum;
     var at: f32 = 0;
-    for (&out, 0..) |*p, k| {
-        const a = at / s.dur;
-        const b = (at + piece) / s.dur;
+    for (&out, 0..) |*each, k| {
+        const start_share = at / base.dur;
+        const end_share = (at + piece) / base.dur;
         const loud: f32 = if (k % 2 == 0) 1 else 1 - depth;
         const next: f32 = if (k % 2 == 0) 1 - depth else 1;
-        p.* = s;
-        p.dur = piece;
-        p.freq = s.freq + (last - s.freq) * a;
-        p.freq_end = s.freq + (last - s.freq) * b;
-        p.vol = (s.vol + (s.vol_end - s.vol) * a) * loud;
-        p.vol_end = (s.vol + (s.vol_end - s.vol) * b) * next;
-        p.attack = if (k == 0) s.attack else 0.002;
+        each.* = base;
+        each.dur = piece;
+        each.freq = base.freq + (last - base.freq) * start_share;
+        each.freq_end = base.freq + (last - base.freq) * end_share;
+        each.vol = (base.vol + (base.vol_end - base.vol) * start_share) * loud;
+        each.vol_end = (base.vol + (base.vol_end - base.vol) * end_share) * next;
+        each.attack = if (k == 0) base.attack else 0.002;
         at += piece;
-        piece *= r;
+        piece *= ratio;
     }
     return out;
 }

@@ -7,9 +7,9 @@ const sfx = @import("sfx.zig");
 
 // how loud a sound is alone: lufs over its 400 ms blocks, a shorter one padded with silence
 // to one block (its momentary loudness)
-fn lufs_of(s: recipes.Id) f32 {
+fn lufs_of(sound: recipes.Id) f32 {
     const block = engine.synth.rate * 2 / 5;
-    const x = sfx.decoded(s);
+    const x = sfx.decoded(sound);
     const silence: [block]i16 = @splat(0);
     var l: engine.Meter.Loudness = .init(engine.synth.rate, 1);
     l.add(x);
@@ -18,13 +18,13 @@ fn lufs_of(s: recipes.Id) f32 {
 }
 
 // a sound pinned `over` lu above the sound it sits beside, within 1 lu
-const Pin = struct { s: recipes.Id, like: recipes.Id, over: f32 = 0 };
+const Pin = struct { sound: recipes.Id, like: recipes.Id, over: f32 = 0 };
 fn pinned(pins: []const Pin) !void {
     var bad = false;
-    for (pins) |p| {
-        const gap = lufs_of(p.s) - lufs_of(p.like) - p.over;
+    for (pins) |pin| {
+        const gap = lufs_of(pin.sound) - lufs_of(pin.like) - pin.over;
         if (@abs(gap) >= 1) {
-            std.debug.print("{t}: {d:.1} lu off\n", .{ p.s, gap });
+            std.debug.print("{t}: {d:.1} lu off\n", .{ pin.sound, gap });
             bad = true;
         }
     }
@@ -35,13 +35,13 @@ fn pinned(pins: []const Pin) !void {
 // step's 400 ms; the clamp's second clack and the hubcap's ring a little over
 test "the crab's sounds sit as loud as the mob sounds they stand in for" {
     try pinned(&.{
-        .{ .s = .crab_skitter, .like = .step, .over = -6 },
-        .{ .s = .crab_skitter_b, .like = .step, .over = -6 },
-        .{ .s = .crab_clack, .like = .mob_lunge },
-        .{ .s = .crab_clack_b, .like = .mob_lunge, .over = 1 },
-        .{ .s = .crab_whirr, .like = .mob_whine },
-        .{ .s = .crab_clink, .like = .clink },
-        .{ .s = .crab_ring, .like = .scrap, .over = 1 },
+        .{ .sound = .crab_skitter, .like = .step, .over = -6 },
+        .{ .sound = .crab_skitter_b, .like = .step, .over = -6 },
+        .{ .sound = .crab_clack, .like = .mob_lunge },
+        .{ .sound = .crab_clack_b, .like = .mob_lunge, .over = 1 },
+        .{ .sound = .crab_whirr, .like = .mob_whine },
+        .{ .sound = .crab_clink, .like = .clink },
+        .{ .sound = .crab_ring, .like = .scrap, .over = 1 },
     });
 }
 
@@ -49,8 +49,8 @@ test "the crab's sounds sit as loud as the mob sounds they stand in for" {
 // the bait under its drop
 test "the annoying sounds sit by the hits and the drop they echo" {
     try pinned(&.{
-        .{ .s = .mob_clash, .like = .clank_heavy },
-        .{ .s = .bait_swat, .like = .bait_drop, .over = -3 },
+        .{ .sound = .mob_clash, .like = .clank_heavy },
+        .{ .sound = .bait_swat, .like = .bait_drop, .over = -3 },
     });
 }
 
@@ -60,22 +60,22 @@ test "the annoying sounds sit by the hits and the drop they echo" {
 // the swipe
 test "the wolf's sounds sit by the sounds they ride on or stand in for" {
     try pinned(&.{
-        .{ .s = .wolf_paw_grass, .like = .step, .over = 0 },
-        .{ .s = .wolf_paw_path, .like = .step_path, .over = -1.5 },
-        .{ .s = .wolf_paw_sand, .like = .step_sand, .over = 2.5 },
-        .{ .s = .wolf_paw_wood, .like = .step_wood, .over = -3.5 },
-        .{ .s = .wolf_paw_wet, .like = .step_wet, .over = -1 },
-        .{ .s = .wolf_scrabble, .like = .roll, .over = -8 },
-        .{ .s = .wolf_roar, .like = .claw, .over = 5 },
-        .{ .s = .wolf_growl, .like = .claw, .over = -4 },
-        .{ .s = .wolf_scrape, .like = .clink, .over = -1 },
-        .{ .s = .wolf_rip, .like = .thwack, .over = -5 },
-        .{ .s = .wolf_yelp, .like = .hurt, .over = -2 },
-        .{ .s = .wolf_whine, .like = .hurt, .over = -6 },
-        .{ .s = .wolf_pant, .like = .tired, .over = -1 },
-        .{ .s = .wolf_breath_in, .like = .step, .over = -12 },
-        .{ .s = .wolf_breath_out, .like = .step, .over = -12 },
-        .{ .s = .wolf_torn, .like = .morph_out, .over = -1 },
+        .{ .sound = .wolf_paw_grass, .like = .step, .over = 0 },
+        .{ .sound = .wolf_paw_path, .like = .step_path, .over = -1.5 },
+        .{ .sound = .wolf_paw_sand, .like = .step_sand, .over = 2.5 },
+        .{ .sound = .wolf_paw_wood, .like = .step_wood, .over = -3.5 },
+        .{ .sound = .wolf_paw_wet, .like = .step_wet, .over = -1 },
+        .{ .sound = .wolf_scrabble, .like = .roll, .over = -8 },
+        .{ .sound = .wolf_roar, .like = .claw, .over = 5 },
+        .{ .sound = .wolf_growl, .like = .claw, .over = -4 },
+        .{ .sound = .wolf_scrape, .like = .clink, .over = -1 },
+        .{ .sound = .wolf_rip, .like = .thwack, .over = -5 },
+        .{ .sound = .wolf_yelp, .like = .hurt, .over = -2 },
+        .{ .sound = .wolf_whine, .like = .hurt, .over = -6 },
+        .{ .sound = .wolf_pant, .like = .tired, .over = -1 },
+        .{ .sound = .wolf_breath_in, .like = .step, .over = -12 },
+        .{ .sound = .wolf_breath_out, .like = .step, .over = -12 },
+        .{ .sound = .wolf_torn, .like = .morph_out, .over = -1 },
     });
 }
 
@@ -84,16 +84,16 @@ test "the wolf's sounds sit by the sounds they ride on or stand in for" {
 // the charge where the user heard it (round 4 page, option b at -25.4 lufs)
 test "the cyborg's sounds sit by the human's they stand in for" {
     try pinned(&.{
-        .{ .s = .cyborg_dash, .like = .roll, .over = 1 },
-        .{ .s = .cyborg_servo, .like = .roll, .over = -6 },
-        .{ .s = .cyborg_land, .like = .step, .over = 1 },
-        .{ .s = .cyborg_charge, .like = .roll, .over = -6.7 },
+        .{ .sound = .cyborg_dash, .like = .roll, .over = 1 },
+        .{ .sound = .cyborg_servo, .like = .roll, .over = -6 },
+        .{ .sound = .cyborg_land, .like = .step, .over = 1 },
+        .{ .sound = .cyborg_charge, .like = .roll, .over = -6.7 },
     });
 }
 
 // share of a sound's energy under `hz` (its dc taken out first: a pulse's mean is no body)
-fn low_share(s: recipes.Id, hz: f32) f32 {
-    const x = sfx.decoded(s);
+fn low_share(sound: recipes.Id, hz: f32) f32 {
+    const x = sfx.decoded(sound);
     const dc_pole = 1 - @exp(-std.math.tau * 30 / @as(f32, engine.synth.rate));
     const pole = 1 - @exp(-std.math.tau * hz / @as(f32, engine.synth.rate));
     var dc: f32 = 0;
@@ -116,23 +116,24 @@ fn low_share(s: recipes.Id, hz: f32) f32 {
 // body under 400 hz (dash 0.28, servo 0.01, charge 0.05); the charge ships an octave up (the
 // user's pick of round 4): 0.13 under 400 hz, its weight is a narrow tone cap (below)
 test "the cyborg's dash, its servo and the charge carry their weight under 400 hz" {
-    const floors = [_]struct { s: recipes.Id, least: f32 }{
-        .{ .s = .cyborg_dash, .least = 0.34 },
-        .{ .s = .cyborg_servo, .least = 0.5 },
-        .{ .s = .cyborg_charge, .least = 0.1 },
+    const floors = [_]struct { sound: recipes.Id, least: f32 }{
+        .{ .sound = .cyborg_dash, .least = 0.34 },
+        .{ .sound = .cyborg_servo, .least = 0.5 },
+        .{ .sound = .cyborg_charge, .least = 0.1 },
     };
-    for (floors) |f| {
-        if (low_share(f.s, 400) >= f.least) continue;
-        std.debug.print("{t}: {d:.2} under 400 hz\n", .{ f.s, low_share(f.s, 400) });
+    for (floors) |floor| {
+        const low = low_share(floor.sound, 400);
+        if (low >= floor.least) continue;
+        std.debug.print("{t}: {d:.2} under 400 hz\n", .{ floor.sound, low });
         return error.TestUnexpectedResult;
     }
 }
 
 // the share of a sound's energy in one narrow tone over 700 hz, frame by frame (1024 samples,
 // hann, half overlap): what the user heard as a squeak (round 3's charge ping 0.51)
-fn narrow_tone(s: recipes.Id) f32 {
+fn narrow_tone(sound: recipes.Id) f32 {
     const n = 1024;
-    const x = sfx.decoded(s);
+    const x = sfx.decoded(sound);
     var re: [n]f32 = undefined;
     var im: [n]f32 = undefined;
     var tone: f32 = 0;
@@ -205,9 +206,9 @@ test "the cyborg's charge holds no narrow high tone" {
 // by a fall under a fifth of it) and when the first one lands, in seconds
 const Strikes = struct { n: usize, first: f32 };
 
-fn strikes(s: recipes.Id) Strikes {
+fn strikes(sound: recipes.Id) Strikes {
     const frame = engine.synth.rate / 200;
-    const x = sfx.decoded(s);
+    const x = sfx.decoded(sound);
     var steps: [engine.synth.rate * 11 / 10 / frame]f32 = undefined;
     const frames = x.len / frame;
     var top: f32 = 0;
@@ -266,12 +267,12 @@ test "the overdrive punch's levels are each their own event, level 5 two blows" 
     for (punch_levels[0..4], punch_levels[1..]) |a, b| {
         try t.expect(sfx.decoded(b).len > sfx.decoded(a).len + engine.synth.rate / 20);
     }
-    for (punch_levels, 0..) |s, k| {
-        const hit = strikes(s);
+    for (punch_levels, 0..) |sound, k| {
+        const hit = strikes(sound);
         const lead = k >= 3;
         const blows: usize = if (k == 4) 2 else 1;
         if (hit.n == blows and (hit.first > 0.06) == lead and hit.first < 0.12) continue;
-        std.debug.print("{t}: {d} strikes, first at {d:.3} s\n", .{ s, hit.n, hit.first });
+        std.debug.print("{t}: {d} strikes, first at {d:.3} s\n", .{ sound, hit.n, hit.first });
         return error.TestUnexpectedResult;
     }
 }
@@ -284,14 +285,14 @@ test "the cyborg's sabers: blue quick and light, red torn and green smooth, both
     const t = std.testing;
     try t.expect(@abs(lufs_of(.cyborg_saber_1) - lufs_of(.swing_glowy)) < 1);
     try t.expect(sfx.decoded(.cyborg_saber_1).len < engine.synth.rate * 3 / 10);
-    for ([_]recipes.Id{ .cyborg_saber_2, .cyborg_saber_3 }) |s| {
-        const over = lufs_of(s) - lufs_of(.cyborg_saber_1);
+    for ([_]recipes.Id{ .cyborg_saber_2, .cyborg_saber_3 }) |sound| {
+        const over = lufs_of(sound) - lufs_of(.cyborg_saber_1);
         const blue = sfx.decoded(.cyborg_saber_1).len;
-        const longer = sfx.decoded(s).len > blue + engine.synth.rate / 5;
-        const sub = low_share(s, 150) > 3 * low_share(.cyborg_saber_1, 150);
+        const longer = sfx.decoded(sound).len > blue + engine.synth.rate / 5;
+        const sub = low_share(sound, 150) > 3 * low_share(.cyborg_saber_1, 150);
         if (over > 1.5 and over < 3 and longer and sub) continue;
         std.debug.print("{t}: {d:.1} lu over blue, {d:.2} under 150 hz\n", .{
-            s, over, low_share(s, 150),
+            sound, over, low_share(sound, 150),
         });
         return error.TestUnexpectedResult;
     }
@@ -304,21 +305,21 @@ test "the cyborg's sabers: blue quick and light, red torn and green smooth, both
 // feet under the player's steps, the burst well over a lunge, the death over the scrap
 test "the tripod's sounds sit where they should beside the mob sounds" {
     try pinned(&.{
-        .{ .s = .tripod_step, .like = .step, .over = -4.5 },
-        .{ .s = .tripod_step_b, .like = .step, .over = -4.5 },
-        .{ .s = .tripod_spot, .like = .mob_beep, .over = -1 },
-        .{ .s = .tripod_plant, .like = .mob_lunge, .over = -7 },
-        .{ .s = .tripod_tick, .like = .mob_beep, .over = -5 },
-        .{ .s = .tripod_whine, .like = .mob_whine, .over = 0 },
-        .{ .s = .tripod_crack, .like = .mob_lunge, .over = 6 },
-        .{ .s = .tripod_lost, .like = .mob_beep, .over = -6.5 },
-        .{ .s = .tripod_cool, .like = .mob_whine, .over = -6 },
-        .{ .s = .tripod_cock, .like = .mob_whine, .over = -4 },
-        .{ .s = .tripod_stab, .like = .mob_lunge, .over = 0 },
-        .{ .s = .tripod_fold, .like = .clink, .over = -4 },
-        .{ .s = .tripod_unfold, .like = .clink, .over = -5 },
-        .{ .s = .tripod_wake, .like = .mob_whine, .over = 2 },
-        .{ .s = .tripod_death, .like = .scrap, .over = 4 },
+        .{ .sound = .tripod_step, .like = .step, .over = -4.5 },
+        .{ .sound = .tripod_step_b, .like = .step, .over = -4.5 },
+        .{ .sound = .tripod_spot, .like = .mob_beep, .over = -1 },
+        .{ .sound = .tripod_plant, .like = .mob_lunge, .over = -7 },
+        .{ .sound = .tripod_tick, .like = .mob_beep, .over = -5 },
+        .{ .sound = .tripod_whine, .like = .mob_whine, .over = 0 },
+        .{ .sound = .tripod_crack, .like = .mob_lunge, .over = 6 },
+        .{ .sound = .tripod_lost, .like = .mob_beep, .over = -6.5 },
+        .{ .sound = .tripod_cool, .like = .mob_whine, .over = -6 },
+        .{ .sound = .tripod_cock, .like = .mob_whine, .over = -4 },
+        .{ .sound = .tripod_stab, .like = .mob_lunge, .over = 0 },
+        .{ .sound = .tripod_fold, .like = .clink, .over = -4 },
+        .{ .sound = .tripod_unfold, .like = .clink, .over = -5 },
+        .{ .sound = .tripod_wake, .like = .mob_whine, .over = 2 },
+        .{ .sound = .tripod_death, .like = .scrap, .over = 4 },
     });
 }
 
@@ -327,19 +328,19 @@ test "the tripod's sounds sit where they should beside the mob sounds" {
 // loudest mob sound, over the tripod's burst, the hiss a clear tell over a wind up
 test "the collie's and the banger's sounds sit where they should beside the mob sounds" {
     try pinned(&.{
-        .{ .s = .collie_whistle, .like = .mob_beep, .over = 1 },
-        .{ .s = .collie_tell, .like = .mob_whine, .over = -4 },
-        .{ .s = .collie_snap, .like = .mob_lunge },
-        .{ .s = .collie_gather, .like = .mob_whine },
-        .{ .s = .collie_gallop, .like = .mob_lunge, .over = -2 },
-        .{ .s = .collie_trot, .like = .step, .over = -5 },
-        .{ .s = .collie_trot_b, .like = .step, .over = -5 },
-        .{ .s = .banger_hiss, .like = .mob_whine, .over = 1 },
-        .{ .s = .banger_bang, .like = .tripod_crack, .over = 1 },
-        .{ .s = .banger_vent, .like = .mob_whine, .over = -3 },
-        .{ .s = .banger_kick, .like = .mob_whine, .over = -3 },
-        .{ .s = .banger_stomp, .like = .mob_lunge, .over = -1 },
-        .{ .s = .banger_ring, .like = .nova, .over = -1 },
+        .{ .sound = .collie_whistle, .like = .mob_beep, .over = 1 },
+        .{ .sound = .collie_tell, .like = .mob_whine, .over = -4 },
+        .{ .sound = .collie_snap, .like = .mob_lunge },
+        .{ .sound = .collie_gather, .like = .mob_whine },
+        .{ .sound = .collie_gallop, .like = .mob_lunge, .over = -2 },
+        .{ .sound = .collie_trot, .like = .step, .over = -5 },
+        .{ .sound = .collie_trot_b, .like = .step, .over = -5 },
+        .{ .sound = .banger_hiss, .like = .mob_whine, .over = 1 },
+        .{ .sound = .banger_bang, .like = .tripod_crack, .over = 1 },
+        .{ .sound = .banger_vent, .like = .mob_whine, .over = -3 },
+        .{ .sound = .banger_kick, .like = .mob_whine, .over = -3 },
+        .{ .sound = .banger_stomp, .like = .mob_lunge, .over = -1 },
+        .{ .sound = .banger_ring, .like = .nova, .over = -1 },
     });
 }
 
@@ -348,8 +349,8 @@ const voice_brightness = 0.05;
 
 // how bright a sound is: the energy of its sample to sample steps over its energy (a low
 // tone near 0, white noise near 2): hiss under a voice shows here, not in its loudness
-fn brightness(s: recipes.Id) f32 {
-    const x = sfx.decoded(s);
+fn brightness(sound: recipes.Id) f32 {
+    const x = sfx.decoded(sound);
     var steps: f64 = 0;
     var energy: f64 = 0;
     for (x[1..], x[0 .. x.len - 1]) |a, b| {
@@ -361,9 +362,9 @@ fn brightness(s: recipes.Id) f32 {
 }
 
 test "a voice carries no hiss: the roar and the growl stay dark" {
-    for ([_]recipes.Id{ .wolf_roar, .wolf_growl }) |s| {
-        if (brightness(s) < voice_brightness) continue;
-        std.debug.print("{t}: brightness {d:.3}\n", .{ s, brightness(s) });
+    for ([_]recipes.Id{ .wolf_roar, .wolf_growl }) |sound| {
+        if (brightness(sound) < voice_brightness) continue;
+        std.debug.print("{t}: brightness {d:.3}\n", .{ sound, brightness(sound) });
         return error.TestUnexpectedResult;
     }
 }
@@ -376,7 +377,7 @@ test "level up: a second long, nearly as loud as a pickup, no clipping, the knoc
     var peak: u16 = 0;
     for (x) |v| peak = @max(peak, @abs(v));
     try std.testing.expect(peak < 30000);
-    try pinned(&.{.{ .s = .level_up, .like = .pickup, .over = -1.5 }});
+    try pinned(&.{.{ .sound = .level_up, .like = .pickup, .over = -1.5 }});
     try std.testing.expect(lufs_of(.skilltree_knock) < lufs_of(.level_up) - 6);
 }
 

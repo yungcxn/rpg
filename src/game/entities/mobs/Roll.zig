@@ -18,9 +18,9 @@ pub fn travelled(speed: i32, gap: i32, ticks: i32) i32 {
     var total: i32 = 0;
     var k: i32 = 0;
     while (k < ticks) : (k += 1) {
-        const s = step(speed, left);
-        total += s.moved;
-        left -= s.moved;
+        const moved_by = step(speed, left);
+        total += moved_by.moved;
+        left -= moved_by.moved;
     }
     return total;
 }

@@ -33,8 +33,8 @@ pub const roll_reach = 7.0;
 pub const roll_lean = 0.3;
 
 // the swings the stone's weight carries the player along with, knocking sideways
-pub fn pendulum(m: combat.Move) bool {
-    return switch (m) {
+pub fn pendulum(move: combat.Move) bool {
+    return switch (move) {
         .light1, .light2, .roll_attack => true,
         else => false,
     };

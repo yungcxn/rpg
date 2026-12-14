@@ -55,16 +55,16 @@ comptime {
     }
 }
 
-pub fn marker(ch: u8) ?Style {
-    return switch (ch) {
+pub fn marker(letter: u8) ?Style {
+    return switch (letter) {
         '*' => .bold,
         '_' => .cursive,
         else => null,
     };
 }
 
-pub fn glyph_index(ch: u8) ?u8 {
-    return art_font.glyph_index(ch);
+pub fn glyph_index(letter: u8) ?u8 {
+    return art_font.glyph_index(letter);
 }
 
 pub fn width(glyph: u8, style: Style) u8 {
@@ -110,8 +110,8 @@ const inked = blk: {
     for (std.enums.values(font_faces.Face)) |face| {
         var row: [glyph_count]Inked = undefined;
         for (&row, 0..) |*box_of, i| {
-            const t = art_ink.tile(i, art_font.rows.get(face));
-            box_of.* = .{ .x0 = t.x0, .x1 = t.x1, .y0 = t.y0, .y1 = t.y1 };
+            const ink = art_ink.tile(i, art_font.rows.get(face));
+            box_of.* = .{ .x0 = ink.x0, .x1 = ink.x1, .y0 = ink.y0, .y1 = ink.y1 };
         }
         table.set(face, row);
     }
@@ -123,20 +123,20 @@ pub fn box(face: font_faces.Face, glyph: usize) Inked {
 }
 
 test "words: markers take no px, styles carry over to the next word" {
-    var s: Style = .plain;
-    const a = art_font.glyph_index('a').?;
-    try std.testing.expectEqual(@as(u16, art_font.upright[a]), layout.word_px("a", &s));
-    try std.testing.expectEqual(@as(u16, art_font.bold[a]), layout.word_px("*a", &s));
-    try std.testing.expectEqual(Style.bold, s);
-    try std.testing.expectEqual(@as(u16, art_font.bold[a]), layout.word_px("a*", &s));
-    try std.testing.expectEqual(Style.plain, s);
-    const two = 2 * @as(u16, art_font.upright[a]) + space;
+    var style: Style = .plain;
+    const letter_a = art_font.glyph_index('a').?;
+    try std.testing.expectEqual(@as(u16, art_font.upright[letter_a]), layout.word_px("a", &style));
+    try std.testing.expectEqual(@as(u16, art_font.bold[letter_a]), layout.word_px("*a", &style));
+    try std.testing.expectEqual(Style.bold, style);
+    try std.testing.expectEqual(@as(u16, art_font.bold[letter_a]), layout.word_px("a*", &style));
+    try std.testing.expectEqual(Style.plain, style);
+    const two = 2 * @as(u16, art_font.upright[letter_a]) + space;
     try std.testing.expectEqual(two, layout.line_px("a a"));
 }
 
 test "extent: a shadow face reaches one px past the pen, a dark one does not" {
-    const a = art_font.glyph_index('A').?;
-    const pen: i32 = width(a, .plain);
+    const letter_a = art_font.glyph_index('A').?;
+    const pen: i32 = width(letter_a, .plain);
     try std.testing.expectEqual(pen + 1, layout.extent("A", .{}).right);
     try std.testing.expectEqual(pen, layout.extent("A", .{ .plain = .dark }).right);
 }

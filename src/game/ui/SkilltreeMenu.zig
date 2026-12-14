@@ -54,14 +54,14 @@ pub const Events = struct {
 };
 
 pub fn spot_of(node: nodes.Id) [2]f32 {
-    const s = spots.spots.get(node);
-    return .{ @floatFromInt(s.x), @floatFromInt(s.y) };
+    const spot = spots.spots.get(node);
+    return .{ @floatFromInt(spot.x), @floatFromInt(spot.y) };
 }
 
 pub fn status(skilltree: *const Skilltree, node: nodes.Id) Status {
-    const i = nodes.info(node);
-    if (!skilltree.branch_open(i.branch)) return .dark;
-    if (!skilltree.needs_met(i.needs)) return .no_tool;
+    const about = nodes.info(node);
+    if (!skilltree.branch_open(about.branch)) return .dark;
+    if (!skilltree.needs_met(about.needs)) return .no_tool;
     switch (skilltree.can_buy(node)) {
         .owned => return .owned,
         .locked => return .locked,
@@ -102,8 +102,8 @@ pub fn eased(t: f32) f32 {
     return t * t * (3 - 2 * t);
 }
 
-fn rise(self: *Menu, in: Input) void {
-    const pressed = in.dir[0] != 0 or in.dir[1] != 0 or in.confirm;
+fn rise(self: *Menu, input: Input) void {
+    const pressed = input.dir[0] != 0 or input.dir[1] != 0 or input.confirm;
     if (pressed and self.rise_t < rise_ticks) {
         self.rise_t = open_ticks;
         self.focus = spot_of(self.node);
@@ -117,53 +117,53 @@ fn rise(self: *Menu, in: Input) void {
     }
 }
 
-pub fn step(self: *Menu, skilltree: *Skilltree, in: Input) Events {
-    var ev: Events = .{};
+pub fn step(self: *Menu, skilltree: *Skilltree, input: Input) Events {
+    var events: Events = .{};
     self.ticks +%= 1;
     if (self.rise_t < open_ticks) {
-        self.rise(in);
-        if (self.rising()) return ev;
+        self.rise(input);
+        if (self.rising()) return events;
     }
     self.glide();
-    if (self.anim) |*a| {
-        a.t += 1;
-        if (a.t >= anim_ticks) self.anim = null;
+    if (self.anim) |*anim| {
+        anim.t += 1;
+        if (anim.t >= anim_ticks) self.anim = null;
     }
     self.note_t +|= 1;
     if (self.note != null and self.note_t >= note_ticks) self.note = null;
 
-    if (in.dir[0] != 0 or in.dir[1] != 0) {
-        if (neighbor(self.node, in.dir)) |next| {
+    if (input.dir[0] != 0 or input.dir[1] != 0) {
+        if (neighbor(self.node, input.dir)) |next| {
             self.node = next;
-            ev.moved = true;
+            events.moved = true;
         }
         self.hold = 0;
         self.note = null;
     }
-    if (!in.confirm) {
+    if (!input.confirm) {
         self.hold = 0;
-        return ev;
+        return events;
     }
     const state = status(skilltree, self.node);
     switch (state) {
         .owned => {},
-        .dark, .locked, .no_tool, .too_dear => if (in.confirm_edge) {
+        .dark, .locked, .no_tool, .too_dear => if (input.confirm_edge) {
             self.note = state;
             self.note_t = 0;
-            ev.refused = true;
+            events.refused = true;
         },
-        .buyable => if (self.anim == null and !ev.moved) {
+        .buyable => if (self.anim == null and !events.moved) {
             self.hold += 1;
             if (self.hold >= hold_ticks) {
                 self.hold = 0;
                 _ = skilltree.buy(self.node);
                 self.anim = .{ .node = self.node };
                 self.note = null;
-                ev.bought = self.node;
+                events.bought = self.node;
             }
         },
     }
-    return ev;
+    return events;
 }
 
 fn glide(self: *Menu) void {
@@ -178,38 +178,40 @@ fn glide(self: *Menu) void {
     }
 }
 
-pub fn stage_of(a: Anim) ?u3 {
-    if (a.t < light_ticks) return null;
-    return @intCast(@min((a.t - light_ticks) / stage_ticks, stages - 1));
+pub fn stage_of(anim: Anim) ?u3 {
+    if (anim.t < light_ticks) return null;
+    return @intCast(@min((anim.t - light_ticks) / stage_ticks, stages - 1));
 }
 
-pub fn light_of(a: Anim) ?f32 {
-    if (a.t >= light_ticks) return null;
-    return @as(f32, @floatFromInt(a.t)) / light_ticks;
+pub fn light_of(anim: Anim) ?f32 {
+    if (anim.t >= light_ticks) return null;
+    return @as(f32, @floatFromInt(anim.t)) / light_ticks;
 }
 
-pub fn burst_of(a: Anim) ?f32 {
-    if (a.t < burst_from) return null;
-    return @as(f32, @floatFromInt(a.t - burst_from)) / burst_ticks;
+pub fn burst_of(anim: Anim) ?f32 {
+    if (anim.t < burst_from) return null;
+    return @as(f32, @floatFromInt(anim.t - burst_from)) / burst_ticks;
 }
 
-pub fn waking(a: Anim, child: nodes.Id) ?f32 {
-    const i = nodes.info(child);
-    if (i.parent != a.node and i.alt != a.node) return null;
-    if (a.t < bloom_ticks or a.t >= bloom_ticks + wake_ticks) return null;
-    return @as(f32, @floatFromInt(a.t - bloom_ticks)) / wake_ticks;
+pub fn waking(anim: Anim, child: nodes.Id) ?f32 {
+    const about = nodes.info(child);
+    if (about.parent != anim.node and about.alt != anim.node) return null;
+    if (anim.t < bloom_ticks or anim.t >= bloom_ticks + wake_ticks) return null;
+    return @as(f32, @floatFromInt(anim.t - bloom_ticks)) / wake_ticks;
 }
 
 pub fn linked(a: nodes.Id, b: nodes.Id) bool {
-    const ia = nodes.info(a);
-    const ib = nodes.info(b);
-    return ia.parent == b or ia.alt == b or ib.parent == a or ib.alt == a;
+    const about_a = nodes.info(a);
+    const about_b = nodes.info(b);
+    const a_on_b = about_a.parent == b or about_a.alt == b;
+    const b_on_a = about_b.parent == a or about_b.alt == a;
+    return a_on_b or b_on_a;
 }
 
 const dirs = [4][2]i8{ .{ 0, -1 }, .{ 0, 1 }, .{ -1, 0 }, .{ 1, 0 } };
 
 fn dir_index(dir: [2]i8) ?usize {
-    for (dirs, 0..) |d, i| if (d[0] == dir[0] and d[1] == dir[1]) return i;
+    for (dirs, 0..) |candidate, i| if (candidate[0] == dir[0] and candidate[1] == dir[1]) return i;
     return null;
 }
 
@@ -217,17 +219,17 @@ const table = blk: {
     @setEvalBranchQuota(1_000_000);
     var out: std.EnumArray(nodes.Id, [4]?nodes.Id) = .initUndefined();
     for (std.enums.values(nodes.Id)) |from| {
-        const a = spot_of(from);
+        const from_spot = spot_of(from);
         var row: [4]?nodes.Id = @splat(null);
-        for (dirs, 0..) |d, k| {
+        for (dirs, 0..) |dir, k| {
             var best: f32 = std.math.inf(f32);
             for (std.enums.values(nodes.Id)) |to| {
                 if (to == from) continue;
-                const b = spot_of(to);
-                const dx = b[0] - a[0];
-                const dy = b[1] - a[1];
-                const ux: f32 = @floatFromInt(d[0]);
-                const uy: f32 = @floatFromInt(d[1]);
+                const to_spot = spot_of(to);
+                const dx = to_spot[0] - from_spot[0];
+                const dy = to_spot[1] - from_spot[1];
+                const ux: f32 = @floatFromInt(dir[0]);
+                const uy: f32 = @floatFromInt(dir[1]);
                 const along = dx * ux + dy * uy;
                 const across = @abs(dx * uy - dy * ux);
                 if (along <= 0 or across > along * 1.2) continue;
@@ -245,8 +247,8 @@ const table = blk: {
 };
 
 pub fn neighbor(from: nodes.Id, dir: [2]i8) ?nodes.Id {
-    const k = dir_index(dir) orelse return null;
-    return table.get(from)[k];
+    const index = dir_index(dir) orelse return null;
+    return table.get(from)[index];
 }
 
 test "the cursor walks every node from the trunk's first bud" {
@@ -256,7 +258,7 @@ test "the cursor walks every node from the trunk's first bud" {
     var head: usize = 0;
     var tail: usize = 1;
     while (head < tail) : (head += 1) {
-        for (dirs) |d| if (neighbor(todo[head], d)) |next| {
+        for (dirs) |dir| if (neighbor(todo[head], dir)) |next| {
             if (seen.contains(next)) continue;
             seen.insert(next);
             todo[tail] = next;
@@ -269,7 +271,7 @@ test "the cursor walks every node from the trunk's first bud" {
 test "every node has a way on, and a step sideways never lands on itself" {
     for (std.enums.values(nodes.Id)) |from| {
         var any = false;
-        for (dirs) |d| if (neighbor(from, d)) |to| {
+        for (dirs) |dir| if (neighbor(from, dir)) |to| {
             any = true;
             try std.testing.expect(to != from);
         };
@@ -281,16 +283,17 @@ test "every node has a way on, and a step sideways never lands on itself" {
 test "a step goes the way pressed, and a node's parent is one step back toward the trunk" {
     for (std.enums.values(nodes.Id)) |node| {
         const parent = nodes.info(node).parent orelse continue;
-        const a = spot_of(node);
-        const b = spot_of(parent);
-        const away: [2]i8 = if (@abs(b[0] - a[0]) > @abs(b[1] - a[1]))
-            .{ if (b[0] > a[0]) 1 else -1, 0 }
+        const node_spot = spot_of(node);
+        const parent_spot = spot_of(parent);
+        const offset = [2]f32{ parent_spot[0] - node_spot[0], parent_spot[1] - node_spot[1] };
+        const away: [2]i8 = if (@abs(offset[0]) > @abs(offset[1]))
+            .{ if (parent_spot[0] > node_spot[0]) 1 else -1, 0 }
         else
-            .{ 0, if (b[1] > a[1]) 1 else -1 };
+            .{ 0, if (parent_spot[1] > node_spot[1]) 1 else -1 };
         if (neighbor(node, away)) |to| {
-            const c = spot_of(to);
-            const along = (c[0] - a[0]) * @as(f32, @floatFromInt(away[0])) +
-                (c[1] - a[1]) * @as(f32, @floatFromInt(away[1]));
+            const step_spot = spot_of(to);
+            const along = (step_spot[0] - node_spot[0]) * @as(f32, @floatFromInt(away[0])) +
+                (step_spot[1] - node_spot[1]) * @as(f32, @floatFromInt(away[1]));
             try std.testing.expect(along > 0);
         }
     }
@@ -299,31 +302,31 @@ test "a step goes the way pressed, and a node's parent is one step back toward t
 test "buying: a held confirm takes the cost on the 20th tick and starts the bloom" {
     const t = std.testing;
     var skilltree: Skilltree = .{ .enhancers = 3 };
-    var m: Menu = .{ .node = .blade_root };
+    var menu: Menu = .{ .node = .blade_root };
     const hold: Input = .{ .confirm = true, .confirm_edge = true };
     for (0..hold_ticks - 1) |_| {
-        const ev = m.step(&skilltree, hold);
-        try t.expectEqual(@as(?nodes.Id, null), ev.bought);
+        const events = menu.step(&skilltree, hold);
+        try t.expectEqual(@as(?nodes.Id, null), events.bought);
     }
     try t.expectEqual(@as(u16, 3), skilltree.enhancers);
-    const ev = m.step(&skilltree, hold);
-    try t.expectEqual(@as(?nodes.Id, .blade_root), ev.bought);
+    const events = menu.step(&skilltree, hold);
+    try t.expectEqual(@as(?nodes.Id, .blade_root), events.bought);
     try t.expectEqual(@as(u16, 2), skilltree.enhancers);
     try t.expect(skilltree.owned.contains(.blade_root));
-    try t.expect(m.anim != null);
+    try t.expect(menu.anim != null);
 }
 
 test "buying: letting go resets the hold, moving too" {
     const t = std.testing;
     var skilltree: Skilltree = .{ .enhancers = 3 };
-    var m: Menu = .{ .node = .blade_root };
-    for (0..10) |_| _ = m.step(&skilltree, .{ .confirm = true });
-    try t.expectEqual(@as(u8, 10), m.hold);
-    _ = m.step(&skilltree, .{});
-    try t.expectEqual(@as(u8, 0), m.hold);
-    for (0..10) |_| _ = m.step(&skilltree, .{ .confirm = true });
-    _ = m.step(&skilltree, .{ .confirm = true, .dir = .{ 0, -1 } });
-    try t.expectEqual(@as(u8, 0), m.hold);
+    var menu: Menu = .{ .node = .blade_root };
+    for (0..10) |_| _ = menu.step(&skilltree, .{ .confirm = true });
+    try t.expectEqual(@as(u8, 10), menu.hold);
+    _ = menu.step(&skilltree, .{});
+    try t.expectEqual(@as(u8, 0), menu.hold);
+    for (0..10) |_| _ = menu.step(&skilltree, .{ .confirm = true });
+    _ = menu.step(&skilltree, .{ .confirm = true, .dir = .{ 0, -1 } });
+    try t.expectEqual(@as(u8, 0), menu.hold);
     try t.expect(skilltree.owned.count() == 0);
 }
 
@@ -341,8 +344,8 @@ test "a form's branch stays dark until its ring is owned; any ring opens the for
     try t.expectEqual(Status.buyable, status(&skilltree, .claws_1));
     try t.expectEqual(Status.dark, status(&skilltree, .red_eyes));
     try t.expect(status(&skilltree, .change_fast) != .no_tool);
-    var m: Menu = .{ .node = .red_eyes };
-    try t.expect(m.step(&skilltree, .{ .confirm = true, .confirm_edge = true }).refused);
+    var menu: Menu = .{ .node = .red_eyes };
+    try t.expect(menu.step(&skilltree, .{ .confirm = true, .confirm_edge = true }).refused);
     try t.expect(!skilltree.owned.contains(.red_eyes));
 }
 
@@ -354,15 +357,15 @@ test "refusals name what is missing, once per press, for every node and state" {
             .tools = .initMany(std.enums.values(nodes.Tool)),
             .strains = .full,
         };
-        var m: Menu = .{ .node = node };
+        var menu: Menu = .{ .node = node };
         const state = status(&skilltree, node);
-        const ev = m.step(&skilltree, .{ .confirm = true, .confirm_edge = true });
+        const events = menu.step(&skilltree, .{ .confirm = true, .confirm_edge = true });
         try t.expect(state == .locked or state == .too_dear);
-        try t.expect(ev.refused);
-        try t.expectEqual(@as(?Status, state), m.note);
-        const held = m.step(&skilltree, .{ .confirm = true });
+        try t.expect(events.refused);
+        try t.expectEqual(@as(?Status, state), menu.note);
+        const held = menu.step(&skilltree, .{ .confirm = true });
         try t.expect(!held.refused);
-        try t.expectEqual(@as(u8, 0), m.hold);
+        try t.expectEqual(@as(u8, 0), menu.hold);
     }
 }
 
@@ -398,26 +401,26 @@ test "status: every node in every reachable state of its chain" {
 test "the view glides to the cursor's node without a snap and settles" {
     const t = std.testing;
     var skilltree: Skilltree = .{};
-    var m: Menu = .{ .node = .blade_root };
-    m.open();
-    m.rise_t = open_ticks;
-    m.focus = spot_of(.blade_root);
-    m.node = .cannon_5;
+    var menu: Menu = .{ .node = .blade_root };
+    menu.open();
+    menu.rise_t = open_ticks;
+    menu.focus = spot_of(.blade_root);
+    menu.node = .cannon_5;
     const goal = spot_of(.cannon_5);
     var last = std.math.inf(f32);
     var biggest_step: f32 = 0;
-    var before = m.focus;
+    var before = menu.focus;
     for (0..120) |_| {
-        _ = m.step(&skilltree, .{});
-        const left = @abs(goal[0] - m.focus[0]) + @abs(goal[1] - m.focus[1]);
+        _ = menu.step(&skilltree, .{});
+        const left = @abs(goal[0] - menu.focus[0]) + @abs(goal[1] - menu.focus[1]);
         try t.expect(left <= last);
         last = left;
-        const moved = @abs(m.focus[0] - before[0]) + @abs(m.focus[1] - before[1]);
+        const moved = @abs(menu.focus[0] - before[0]) + @abs(menu.focus[1] - before[1]);
         biggest_step = @max(biggest_step, moved);
-        before = m.focus;
+        before = menu.focus;
     }
-    try t.expectEqual(goal, m.focus);
-    try t.expectEqual(goal, m.cursor);
+    try t.expectEqual(goal, menu.focus);
+    try t.expectEqual(goal, menu.cursor);
     const total = @abs(goal[0] - spot_of(.blade_root)[0]) + @abs(goal[1] - spot_of(.blade_root)[1]);
     try t.expect(biggest_step < total / 4);
 }
@@ -425,59 +428,61 @@ test "the view glides to the cursor's node without a snap and settles" {
 test "the bloom runs light, then seven stages, then the burst, and the children wake" {
     const t = std.testing;
     var skilltree: Skilltree = .{ .enhancers = 3 };
-    var m: Menu = .{ .node = .blade_root };
-    for (0..hold_ticks) |_| _ = m.step(&skilltree, .{ .confirm = true, .confirm_edge = true });
+    var menu: Menu = .{ .node = .blade_root };
+    for (0..hold_ticks) |_| _ = menu.step(&skilltree, .{ .confirm = true, .confirm_edge = true });
     var seen_light = false;
     var top_stage: u3 = 0;
     var woke = false;
     var burst = false;
-    while (m.anim) |a| {
-        seen_light = seen_light or light_of(a) != null;
-        if (stage_of(a)) |s| top_stage = @max(top_stage, s);
-        burst = burst or burst_of(a) != null;
-        woke = woke or waking(a, .hedgecutter_rule) != null;
-        try t.expect((light_of(a) == null) != (stage_of(a) == null));
-        _ = m.step(&skilltree, .{});
+    while (menu.anim) |anim| {
+        seen_light = seen_light or light_of(anim) != null;
+        if (stage_of(anim)) |stage| top_stage = @max(top_stage, stage);
+        burst = burst or burst_of(anim) != null;
+        woke = woke or waking(anim, .hedgecutter_rule) != null;
+        try t.expect((light_of(anim) == null) != (stage_of(anim) == null));
+        _ = menu.step(&skilltree, .{});
     }
-    try t.expect(seen_light and burst and woke);
+    try t.expect(seen_light);
+    try t.expect(burst);
+    try t.expect(woke);
     try t.expectEqual(@as(u3, stages - 1), top_stage);
 }
 
 test "the rise: eased from the roots, lands on the node, then the slide, input skips it" {
     const t = std.testing;
     var skilltree: Skilltree = .{};
-    var m: Menu = .{ .node = .punch_2 };
-    m.open();
+    var menu: Menu = .{ .node = .punch_2 };
+    menu.open();
     const to = spot_of(.blade_root);
-    try t.expectEqual(nodes.Id.blade_root, m.node);
-    try t.expect(m.rising() and m.slide_of() == 0);
-    try t.expectEqual(@as(f32, rise_from_y), m.focus[1]);
-    var last = m.focus[1];
+    try t.expectEqual(nodes.Id.blade_root, menu.node);
+    try t.expect(menu.rising() and menu.slide_of() == 0);
+    try t.expectEqual(@as(f32, rise_from_y), menu.focus[1]);
+    var last = menu.focus[1];
     var first_step: f32 = 0;
     var biggest: f32 = 0;
     for (0..rise_ticks) |k| {
-        _ = m.step(&skilltree, .{});
-        const d = last - m.focus[1];
-        try t.expect(d > 0);
-        if (k == 0) first_step = d;
-        biggest = @max(biggest, d);
-        last = m.focus[1];
+        _ = menu.step(&skilltree, .{});
+        const rose = last - menu.focus[1];
+        try t.expect(rose > 0);
+        if (k == 0) first_step = rose;
+        biggest = @max(biggest, rose);
+        last = menu.focus[1];
     }
     try t.expect(first_step < biggest / 2);
-    try t.expect(!m.rising() and m.rise_of() == 1);
-    try t.expectEqual(to, m.focus);
-    try t.expectEqual(@as(f32, 0), m.slide_of());
-    for (0..slide_ticks) |_| _ = m.step(&skilltree, .{});
-    try t.expectEqual(@as(f32, 1), m.slide_of());
-    try t.expectEqual(to, m.focus);
+    try t.expect(!menu.rising() and menu.rise_of() == 1);
+    try t.expectEqual(to, menu.focus);
+    try t.expectEqual(@as(f32, 0), menu.slide_of());
+    for (0..slide_ticks) |_| _ = menu.step(&skilltree, .{});
+    try t.expectEqual(@as(f32, 1), menu.slide_of());
+    try t.expectEqual(to, menu.focus);
 
-    m.open();
-    for (0..5) |_| _ = m.step(&skilltree, .{});
-    try t.expect(m.rising());
-    _ = m.step(&skilltree, .{ .dir = .{ 1, 0 } });
-    try t.expect(!m.rising() and m.slide_of() == 1);
-    try t.expectEqual(to, m.focus);
-    try t.expect(m.node != .blade_root);
+    menu.open();
+    for (0..5) |_| _ = menu.step(&skilltree, .{});
+    try t.expect(menu.rising());
+    _ = menu.step(&skilltree, .{ .dir = .{ 1, 0 } });
+    try t.expect(!menu.rising() and menu.slide_of() == 1);
+    try t.expectEqual(to, menu.focus);
+    try t.expect(menu.node != .blade_root);
 
     var fresh: Menu = .{};
     try t.expect(!fresh.rising() and fresh.slide_of() == 1);

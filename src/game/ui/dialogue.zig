@@ -18,8 +18,8 @@ pub const Speech = struct {
     speaker: *const speakers.Row,
     pages: []const []const u8,
 
-    pub fn pace(s: Speech) speakers.Pace {
-        return s.speaker.pace;
+    pub fn pace(self: Speech) speakers.Pace {
+        return self.speaker.pace;
     }
 };
 
@@ -38,29 +38,29 @@ const sign_speakers = std.EnumArray(interactables.Text, *const speakers.Row).ini
 });
 
 /// what each of the world's texts says in a language (interactables.Text names them)
-pub fn signs_of(comptime l: *const Strings) std.EnumArray(interactables.Text, Speech) {
+pub fn signs_of(comptime strings: *const Strings) std.EnumArray(interactables.Text, Speech) {
     var out: std.EnumArray(interactables.Text, Speech) = undefined;
-    for (std.enums.values(interactables.Text)) |t| {
-        out.set(t, speech(l.signs.get(t), .machine, sign_speakers.get(t)));
+    for (std.enums.values(interactables.Text)) |sign| {
+        out.set(sign, speech(strings.signs.get(sign), .machine, sign_speakers.get(sign)));
     }
     return out;
 }
 
-fn signs_and_people(comptime l: *const Strings) struct { princess: Speech, vending: Speech } {
+fn signs_and_people(comptime strings: *const Strings) struct { princess: Speech, vending: Speech } {
     return .{
-        .princess = speech(l.replies.get(.princess).get(.human).?, .person, &speakers.person),
-        .vending = speech(l.replies.get(.vending).get(.human).?, .machine, &speakers.machine),
+        .princess = speech(strings.replies.get(.princess).get(.human).?, .person, &speakers.person),
+        .vending = speech(strings.replies.get(.vending).get(.human).?, .machine, &speakers.machine),
     };
 }
 
 pub const letter_ticks = (speakers.Pace{}).letter;
 
-pub fn cost(ch: u8, pace: speakers.Pace) u16 {
-    return if (text.marker(ch) != null) 0 else pace.letter;
+pub fn cost(letter: u8, pace: speakers.Pace) u16 {
+    return if (text.marker(letter) != null) 0 else pace.letter;
 }
 
-pub fn pause(ch: u8, pace: speakers.Pace) u16 {
-    return switch (ch) {
+pub fn pause(letter: u8, pace: speakers.Pace) u16 {
+    return switch (letter) {
         ',' => pace.comma,
         '.', '!', '?' => pace.stop,
         else => 0,
@@ -69,18 +69,18 @@ pub fn pause(ch: u8, pace: speakers.Pace) u16 {
 
 pub fn shown(page: []const u8, ticks: u32, pace: speakers.Pace) usize {
     var elapsed: u32 = 0;
-    for (page, 0..) |ch, i| {
-        elapsed += cost(ch, pace);
+    for (page, 0..) |letter, i| {
+        elapsed += cost(letter, pace);
         if (elapsed > ticks) return i;
-        elapsed += pause(ch, pace);
+        elapsed += pause(letter, pace);
     }
     return page.len;
 }
 
 pub fn type_ticks(page: []const u8, pace: speakers.Pace) u16 {
     var total: u16 = 0;
-    for (page, 0..) |ch, i| {
-        total += cost(ch, pace) + if (i + 1 < page.len) pause(ch, pace) else 0;
+    for (page, 0..) |letter, i| {
+        total += cost(letter, pace) + if (i + 1 < page.len) pause(letter, pace) else 0;
     }
     return total;
 }
@@ -109,35 +109,35 @@ const forbidden = [_][]const u8{
     "heaven",     "priest",    "priests", "pantheon",
 };
 
-pub fn banned(t: []const u8) ?[]const u8 {
+pub fn banned(said: []const u8) ?[]const u8 {
     @setEvalBranchQuota(100_000);
-    var words = std.mem.tokenizeAny(u8, t, " \n*_.,!?:-'+");
+    var words = std.mem.tokenizeAny(u8, said, " \n*_.,!?:-'+");
     while (words.next()) |word| {
         if (word.len > 16) continue;
         var low: [16]u8 = undefined;
-        for (word, 0..) |ch, i| low[i] = std.ascii.toLower(ch);
+        for (word, 0..) |letter, i| low[i] = std.ascii.toLower(letter);
         for (forbidden) |bad| if (std.mem.eql(u8, low[0..word.len], bad)) return bad;
     }
     return null;
 }
 
-fn wrap(comptime t: []const u8) []const []const u8 {
+fn wrap(comptime said: []const u8) []const []const u8 {
     comptime {
         @setEvalBranchQuota(100_000);
         var laid: []const u8 = "";
-        var r: text.layout.Rows = .{ .limit = width, .max_rows = rows };
-        var s: text.Style = .plain;
-        var words = std.mem.tokenizeScalar(u8, t, ' ');
+        var placer: text.layout.Rows = .{ .limit = width, .max_rows = rows };
+        var style: text.Style = .plain;
+        var words = std.mem.tokenizeScalar(u8, said, ' ');
         while (words.next()) |word| {
-            const before = s;
-            const w = text.layout.word_px(word, &s);
-            if (w > width) @compileError("word wider than a row in: " ++ t);
-            switch (r.place(w)) {
+            const before = style;
+            const word_width = text.layout.word_px(word, &style);
+            if (word_width > width) @compileError("word wider than a row in: " ++ said);
+            switch (placer.place(word_width)) {
                 .first => {},
                 .space => laid = laid ++ " ",
                 .row => laid = laid ++ "\n",
                 .page => {
-                    if (before != .plain) @compileError("a style run over a page in: " ++ t);
+                    if (before != .plain) @compileError("a style run over a page in: " ++ said);
                     laid = laid ++ [_]u8{page_break};
                 },
             }
@@ -145,8 +145,8 @@ fn wrap(comptime t: []const u8) []const []const u8 {
         }
         const fixed = laid[0..laid.len].*;
         var pages: []const []const u8 = &.{};
-        var it = std.mem.splitScalar(u8, &fixed, page_break);
-        while (it.next()) |page| pages = pages ++ .{page};
+        var split = std.mem.splitScalar(u8, &fixed, page_break);
+        while (split.next()) |page| pages = pages ++ .{page};
         return pages;
     }
 }
@@ -157,22 +157,22 @@ test "wrap: rows fit the width, words stay whole and in order, pages hold three 
         "twenty-one twenty-two twenty-three twenty-four twenty-five twenty-six");
     try std.testing.expect(long.len >= 2);
     var joined: [512]u8 = undefined;
-    var n: usize = 0;
+    var count: usize = 0;
     for (long) |page| {
-        var it = std.mem.splitScalar(u8, page, '\n');
-        var k: usize = 0;
-        while (it.next()) |row| : (k += 1) {
+        var split = std.mem.splitScalar(u8, page, '\n');
+        var row_count: usize = 0;
+        while (split.next()) |row| : (row_count += 1) {
             try std.testing.expect(text.layout.line_px(row) <= width);
-            for (row) |ch| {
-                joined[n] = ch;
-                n += 1;
+            for (row) |letter| {
+                joined[count] = letter;
+                count += 1;
             }
-            joined[n] = ' ';
-            n += 1;
+            joined[count] = ' ';
+            count += 1;
         }
-        try std.testing.expect(k <= rows);
+        try std.testing.expect(row_count <= rows);
     }
-    try std.testing.expectStringStartsWith(joined[0..n], "one two three four");
+    try std.testing.expectStringStartsWith(joined[0..count], "one two three four");
     try std.testing.expectEqualStrings("Hey, how are _you_?", princess.pages[0]);
 }
 
@@ -214,7 +214,7 @@ test "the hard rule: a forbidden word is found in any case and style, others pas
     try std.testing.expectEqualStrings("gods", banned("_GODS_ above").?);
     try std.testing.expect(banned("Goodness, a godly rod. Honest folk don't pray-") != null);
     try std.testing.expect(banned("Goodness, a godly rod.") == null);
-    for (signs.values ++ [_]Speech{ princess, vending_empty }) |s| {
-        for (s.pages) |page| try std.testing.expect(banned(page) == null);
+    for (signs.values ++ [_]Speech{ princess, vending_empty }) |said| {
+        for (said.pages) |page| try std.testing.expect(banned(page) == null);
     }
 }

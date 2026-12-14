@@ -47,8 +47,8 @@ pub const Air = packed struct(u8) {
     chaff: u4 = 0,
     _: u2 = 0,
 
-    pub fn chaffed(a: Air) bool {
-        return a.chaff >= chaffed_at;
+    pub fn chaffed(self: Air) bool {
+        return self.chaff >= chaffed_at;
     }
 };
 
@@ -84,8 +84,8 @@ pub fn tile_at(at: [2]f32) ?usize {
 }
 
 pub fn density_at(self: *const Clouds, kind: Kind, spot: [2]f32) u4 {
-    const t = tile_at(spot) orelse return 0;
-    return density(self.cells[t], kind);
+    const tile = tile_at(spot) orelse return 0;
+    return density(self.cells[tile], kind);
 }
 
 // a source: `amount` more of `kind` at the tile under `spot` (none into cover or off the map)
@@ -96,10 +96,10 @@ pub fn add(
     spot: [2]f32,
     amount: u4,
 ) void {
-    const t = tile_at(spot) orelse return;
-    if (cover[t]) return;
+    const tile = tile_at(spot) orelse return;
+    if (cover[tile]) return;
     const more = @as(u32, amount) << @as(u5, @backingInt(kind)) * 4;
-    self.cells[t] = pack(add_lanes(unpack(self.cells[t]), unpack(more)));
+    self.cells[tile] = pack(add_lanes(unpack(self.cells[tile]), unpack(more)));
 }
 
 // a kind's density at a world px, bilinear between the tile middles (none off the map): what
@@ -125,7 +125,8 @@ pub fn any_near(self: *const Clouds, spot: [2]f32) bool {
 }
 
 fn cell_at(self: *const Clouds, tx: i32, ty: i32) u32 {
-    if (tx < 0 or ty < 0 or tx >= grid.w or ty >= grid.h) return 0;
+    const off_map = tx < 0 or ty < 0 or tx >= grid.w or ty >= grid.h;
+    if (off_map) return 0;
     return self.cells[index_of(@intCast(tx), @intCast(ty))];
 }
 
@@ -137,22 +138,22 @@ fn lerp(a: f32, b: f32, t: f32) f32 {
     return a + (b - a) * t;
 }
 
-pub fn clear_tile(self: *Clouds, t: usize) void {
-    self.cells[t] = 0;
+pub fn clear_tile(self: *Clouds, tile: usize) void {
+    self.cells[tile] = 0;
 }
 
 pub fn air(self: *const Clouds, spot: [2]f32) Air {
-    const t = tile_at(spot) orelse return .{};
-    const d = unpack(self.cells[t]);
+    const tile = tile_at(spot) orelse return .{};
+    const lanes = unpack(self.cells[tile]);
     const haze = @max(
-        d[@backingInt(Kind.smoke)],
-        d[@backingInt(Kind.dust)],
-        d[@backingInt(Kind.mist)],
+        lanes[@backingInt(Kind.smoke)],
+        lanes[@backingInt(Kind.dust)],
+        lanes[@backingInt(Kind.mist)],
     );
     return .{
         .smoked = haze >= smoked_at,
-        .tracked = d[@backingInt(Kind.scent)] >= tracked_at,
-        .chaff = @intCast(d[@backingInt(Kind.chaff)]),
+        .tracked = lanes[@backingInt(Kind.scent)] >= tracked_at,
+        .chaff = @intCast(lanes[@backingInt(Kind.chaff)]),
     };
 }
 
@@ -161,15 +162,15 @@ pub fn air(self: *const Clouds, spot: [2]f32) Air {
 // exact and small densities still move
 pub const Split = struct { stay: Lanes, west: Lanes, east: Lanes, north: Lanes, south: Lanes };
 
-pub fn split(d: Lanes, carry_256: u16, r: u32) Split {
-    const kept = d - share(d, thin_256, r);
-    const carried = share(kept, @splat(carry_256), r >> 8);
+pub fn split(lanes: Lanes, carry_256: u16, bits: u32) Split {
+    const kept = lanes - share(lanes, thin_256, bits);
+    const carried = share(kept, @splat(carry_256), bits >> 8);
     const left = kept - carried;
-    const side = share(left, spread_256, r >> 16);
-    const upright = half(side, r >> 24);
+    const side = share(left, spread_256, bits >> 16);
+    const upright = half(side, bits >> 24);
     const across = side - upright;
-    const north = half(upright, r >> 25);
-    const east = half(across, r >> 26);
+    const north = half(upright, bits >> 25);
+    const east = half(across, bits >> 26);
     return .{
         .stay = left - side,
         .west = carried + across - east,
@@ -180,13 +181,13 @@ pub fn split(d: Lanes, carry_256: u16, r: u32) Split {
 }
 
 // `x` times `k` / 256, rounded up when the draw's low byte says so
-pub fn share(x: Lanes, k: Lanes, r: u32) Lanes {
-    const draw: Lanes = @splat(@intCast(r & 255));
+pub fn share(x: Lanes, k: Lanes, bits: u32) Lanes {
+    const draw: Lanes = @splat(@intCast(bits & 255));
     return (x * k + draw) >> @splat(8);
 }
 
-pub fn half(x: Lanes, r: u32) Lanes {
-    const odd: Lanes = @splat(@intCast(r & 1));
+pub fn half(x: Lanes, bits: u32) Lanes {
+    const odd: Lanes = @splat(@intCast(bits & 1));
     return (x + odd) >> @splat(1);
 }
 
@@ -214,56 +215,59 @@ pub fn step(self: *Clouds, now: Now) void {
     if (now.tick % engine.wind.wind_ticks != 0) return;
     var next: Cells = @splat(0);
     const beat = now.tick / engine.wind.wind_ticks;
-    for (self.cells, 0..) |cell, t| {
+    for (self.cells, 0..) |cell, tile| {
         if (cell == 0) continue;
-        const tx = t % grid.w;
-        const ty = t / grid.w;
+        const tx = tile % grid.w;
+        const ty = tile / grid.w;
         const mid = [2]f32{
             @as(f32, @floatFromInt(tx)) * engine.layout.tile_px + engine.layout.tile_px / 2,
             @as(f32, @floatFromInt(ty)) * engine.layout.tile_px + engine.layout.tile_px / 2,
         };
         const carry = carry_of(engine.particles.blown(now.tick, mid, now.strength));
-        const s = split(unpack(cell), carry, hash(beat, @intCast(t)));
-        spill(&next, now, t, s);
+        const parts = split(unpack(cell), carry, hash(beat, @intCast(tile)));
+        spill(&next, now, tile, parts);
     }
     self.cells = next;
 }
 
 // a split into the next grid: cover and the map's north, south and east edges send a share
 // back, the west edge lets it go, a body sends the westward share round itself
-fn spill(next: *Cells, now: Now, t: usize, s: Split) void {
-    const tx = t % grid.w;
-    const ty = t / grid.w;
-    var stay = s.stay;
-    var north = s.north;
-    var south = s.south;
-    if (now.bodies.isSet(t)) {
-        const round = half(s.west, @intCast(t));
+fn spill(next: *Cells, now: Now, tile: usize, parts: Split) void {
+    const tx = tile % grid.w;
+    const ty = tile / grid.w;
+    var stay = parts.stay;
+    var north = parts.north;
+    var south = parts.south;
+    if (now.bodies.isSet(tile)) {
+        const round = half(parts.west, @intCast(tile));
         north += round;
-        south += s.west - round;
+        south += parts.west - round;
     } else if (tx > 0) {
-        if (now.cover[t - 1]) stay += s.west else put(next, t - 1, s.west);
+        if (now.cover[tile - 1]) stay += parts.west else put(next, tile - 1, parts.west);
     }
-    if (tx == grid.w - 1 or now.cover[t + 1]) stay += s.east else put(next, t + 1, s.east);
-    if (ty == 0 or now.cover[t - grid.w]) stay += north else put(next, t - grid.w, north);
-    if (ty == grid.h - 1 or now.cover[t + grid.w]) stay += south else put(next, t + grid.w, south);
-    put(next, t, stay);
+    const east_blocked = tx == grid.w - 1 or now.cover[tile + 1];
+    if (east_blocked) stay += parts.east else put(next, tile + 1, parts.east);
+    const north_blocked = ty == 0 or now.cover[tile - grid.w];
+    if (north_blocked) stay += north else put(next, tile - grid.w, north);
+    const south_blocked = ty == grid.h - 1 or now.cover[tile + grid.w];
+    if (south_blocked) stay += south else put(next, tile + grid.w, south);
+    put(next, tile, stay);
 }
 
-fn put(next: *Cells, t: usize, more: Lanes) void {
-    next[t] = pack(add_lanes(unpack(next[t]), more));
+fn put(next: *Cells, tile: usize, more: Lanes) void {
+    next[tile] = pack(add_lanes(unpack(next[tile]), more));
 }
 
 // lowbias32 (Wellons) of the step and the tile: the rounding draws
-fn hash(beat: u32, t: u32) u32 {
-    return engine.hash.lowbias32((beat *% engine.hash.golden) ^ (t *% 0x85EBCA77));
+fn hash(beat: u32, tile: u32) u32 {
+    return engine.hash.lowbias32((beat *% engine.hash.golden) ^ (tile *% 0x85EBCA77));
 }
 
 pub fn total(cells: *const Cells) [slots]u32 {
     var sum: [slots]u32 = @splat(0);
     for (cells) |cell| {
-        const d = unpack(cell);
-        inline for (0..slots) |k| sum[k] += d[k];
+        const lanes = unpack(cell);
+        inline for (0..slots) |k| sum[k] += lanes[k];
     }
     return sum;
 }

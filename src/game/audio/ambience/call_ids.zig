@@ -13,17 +13,17 @@ const names = blk: {
 
 pub const table = blk: {
     var out: [names.len]engine.call.Call = undefined;
-    for (names, &out) |n, *c| c.* = @field(calls, n);
+    for (names, &out) |field, *call| call.* = @field(calls, field);
     break :blk out;
 };
 
-pub fn id(c: *const engine.call.Call) u16 {
-    inline for (names, 0..) |n, i| if (&@field(calls, n) == c) return i;
+pub fn id(call: *const engine.call.Call) u16 {
+    inline for (names, 0..) |field, i| if (&@field(calls, field) == call) return i;
     unreachable;
 }
 
-pub fn name(of: u16) []const u8 {
-    return names[of];
+pub fn name(index: u16) []const u8 {
+    return names[index];
 }
 
 test "every call is in the table once, its id finds it, and its name" {

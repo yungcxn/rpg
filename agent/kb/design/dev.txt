@@ -290,6 +290,10 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   renames byte identical, the chains 288 bytes smaller, no function grew.
   A function whose whole body is one test keeps it whole, its name is the name (cull: split
   halves grew view.scene.sprites by 236 bytes, 2026-12-14).
-  A hoist out of a guard is no rename: a lookup moved before its `used and` read past the
+  A hoist out of a guard is no rename: a lookup moved before its "used and" read past the
   bag (Inventory.sound, 2026-12-14); pull out only what the guard never protects. A function
   that grows by padding alone (sorted instructions same, a flipped jump) passes the proof.
+  A named condition is evaluated at once: name the whole and/or chain in its order, never
+  its tail apart from its head (Onlooker's startle, Herd.whistle, Fatigue's reverses grew
+  step_tick, hit_by and spots, 2026-12-14); a float range flipped (x >= 0 vs x < 0) is NaN
+  unsafe, keep its sense.

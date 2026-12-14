@@ -23,11 +23,18 @@ const nudge_span = 7;
 const hatch_radius_salt = 7919;
 const hatch_gap_salt = 104729;
 
-pub fn flower_field(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, m: art_ground.flora.Mix) void {
+pub fn flower_field(
+    builder: *Builder,
+    x0: i32,
+    y0: i32,
+    x1: i32,
+    y1: i32,
+    mix: art_ground.flora.Mix,
+) void {
     var ty = y0;
     while (ty <= y1) : (ty += 1) {
         var tx = x0;
-        while (tx <= x1) : (tx += 1) b.require_free(tx, ty);
+        while (tx <= x1) : (tx += 1) builder.require_free(tx, ty);
     }
     const left = x0 * engine.layout.tile_px;
     const right = (x1 + 1) * engine.layout.tile_px;
@@ -40,32 +47,26 @@ pub fn flower_field(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, m: art_grou
     }) {
         var x = left - @as(i32, @intCast(row % 2)) * engine.layout.tile_px;
         while (x < right) {
-            const r = bake.hash(@bitCast(x), @bitCast(y));
-            const i = r % art_ground.flora.patch_w.len;
-            const pw = @as(i32, art_ground.flora.patch_w[i]) * engine.layout.tile_px;
-            const jx = @as(i32, @intCast(r / 4 % jitter_span)) - jitter_span / 2;
-            const jy = @as(i32, @intCast(r / 36 % 5)) - 2;
-            const px = std.math.clamp(x + jx, left, right - pw);
-            const py = std.math.clamp(y + jy, y0 * engine.layout.tile_px, bottom_px - patch_h);
-            if (pw <= right - left) {
-                b.prop(
-                    0,
-                    0,
-                    art_ground.flora.patch(m, i),
-                    @intCast(@divTrunc(pw, engine.layout.tile_px)),
-                    2,
-                );
-                b.props[b.n_props - 1] = engine.cell.flat(b.props[b.n_props - 1]);
-                b.props[b.n_props - 1].x = @floatFromInt(px);
-                b.props[b.n_props - 1].y = @floatFromInt(py);
+            const roll = bake.hash(@bitCast(x), @bitCast(y));
+            const patch = roll % art_ground.flora.patch_w.len;
+            const patch_width = @as(i32, art_ground.flora.patch_w[patch]) * engine.layout.tile_px;
+            const jitter_x = @as(i32, @intCast(roll / 4 % jitter_span)) - jitter_span / 2;
+            const jitter_y = @as(i32, @intCast(roll / 36 % 5)) - 2;
+            const patch_x = std.math.clamp(x + jitter_x, left, right - patch_width);
+            const top = y0 * engine.layout.tile_px;
+            const patch_y = std.math.clamp(y + jitter_y, top, bottom_px - patch_h);
+            if (patch_width <= right - left) {
+                const tiles_wide = @divTrunc(patch_width, engine.layout.tile_px);
+                builder.prop(0, 0, art_ground.flora.patch(mix, patch), @intCast(tiles_wide), 2);
+                flat_at(builder, patch_x, patch_y);
             }
-            x += pw - patch_overlap;
+            x += patch_width - patch_overlap;
         }
     }
 }
 
 pub fn tall_field(
-    b: *Builder,
+    builder: *Builder,
     x0: i32,
     y0: i32,
     x1: i32,
@@ -75,35 +76,33 @@ pub fn tall_field(
     var y = y0;
     while (y <= y1) : (y += 1) {
         var x = x0;
-        while (x <= x1) : (x += 1) tall_plant(b, x, y, kind);
+        while (x <= x1) : (x += 1) tall_plant(builder, x, y, kind);
     }
 }
 
-pub fn tall_plant(b: *Builder, x: i32, y: i32, kind: art_ground.flora.Plant) void {
-    b.require_free(x, y);
-    b.tall[@intCast(y)][@intCast(x)] = kind;
-    if (b.n_props == Builder.max_props) Builder.fail("too many props", .{});
-    b.props[b.n_props] = flora.stand(kind, x, y);
-    b.n_props += 1;
+pub fn tall_plant(builder: *Builder, x: i32, y: i32, kind: art_ground.flora.Plant) void {
+    builder.require_free(x, y);
+    builder.tall[@intCast(y)][@intCast(x)] = kind;
+    if (builder.n_props == Builder.max_props) Builder.fail("too many props", .{});
+    builder.props[builder.n_props] = flora.stand(kind, x, y);
+    builder.n_props += 1;
 }
 
-pub fn ramp_tree(b: *Builder, x: i32, y: i32, r: art_ground.flora.Ramp) void {
-    rooted(b, x, y, art_ground.flora.trees.get(r), 2, 4);
+pub fn ramp_tree(builder: *Builder, x: i32, y: i32, ramp: art_ground.flora.Ramp) void {
+    rooted(builder, x, y, art_ground.flora.trees.get(ramp), 2, 4);
 }
 
-pub fn rooted(b: *Builder, x: i32, y: i32, c: u32, tw: u8, th: u8) void {
-    for (0..tw) |i| for (0..th) |j| {
-        b.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
-    };
-    b.prop(x, y, c, tw, th);
-    for (0..tw) |i| b.set_solid(x + @as(i32, @intCast(i)), y + th - 1);
+pub fn rooted(builder: *Builder, x: i32, y: i32, cell: u32, tiles_wide: u8, tiles_high: u8) void {
+    builder.require_free_box(x, y, tiles_wide, tiles_high);
+    builder.prop(x, y, cell, tiles_wide, tiles_high);
+    for (0..tiles_wide) |i| builder.set_solid(x + @as(i32, @intCast(i)), y + tiles_high - 1);
 }
 
-pub fn forest(b: *Builder) void {
+pub fn forest(builder: *Builder) void {
     for (0..grid.h) |y| for (0..grid.w) |x| {
         const edge = x < grid.forest_band or y < grid.forest_band or
             x >= grid.w - grid.forest_band or y >= grid.h - grid.forest_band;
-        if (edge) b.solid[y][x] = true;
+        if (edge) builder.solid[y][x] = true;
     };
     var y: i32 = -2;
     while (y + 3 < grid.h) : (y += 2) {
@@ -112,11 +111,11 @@ pub fn forest(b: *Builder) void {
             const trunk = y + 3;
             const edge = x < grid.forest_band or trunk < grid.forest_band or
                 x >= grid.w - grid.forest_band or trunk >= grid.h - grid.forest_band;
-            const south = trunk >= grid.h - grid.forest_band and x >= grid.forest_band and x <
-                grid.w - grid.forest_band;
-            if (edge and !south) b.prop(x, y, art_ground.props.forest, 2, 4);
+            const inside_x = x >= grid.forest_band and x < grid.w - grid.forest_band;
+            const south = trunk >= grid.h - grid.forest_band and inside_x;
+            if (edge and !south) builder.prop(x, y, art_ground.props.forest, 2, 4);
         }
-        if (y + 3 >= grid.h - grid.forest_band) south_row(b, y);
+        if (y + 3 >= grid.h - grid.forest_band) south_row(builder, y);
     }
 }
 
@@ -141,20 +140,20 @@ const inner_groups = edge_groups ++ [_]Group{
 };
 
 // a group steps one column less than its width, so its crown runs into the next one
-fn south_row(b: *Builder, y: i32) void {
+fn south_row(builder: *Builder, y: i32) void {
     const odd_row = @mod(@divFloor(y, 2), 2) == 1;
     const edge_row = y + 3 == grid.h - grid.forest_band;
     const groups: []const Group = if (edge_row) &edge_groups else &inner_groups;
     var x: i32 = if (odd_row) grid.forest_band - 1 else grid.forest_band;
     while (x + 2 <= grid.w - grid.forest_band) {
-        const r = bake.hash(@intCast(x), @intCast(y + 2));
-        var g = groups[(r >> species_shift) % groups.len];
-        if (x + g.w > grid.w - grid.forest_band) g = groups[0];
-        b.prop(x, y + 4 - g.h, g.cell, g.w, g.h);
-        const nudge = @as(i32, @intCast(r % nudge_span)) - nudge_span / 2;
-        b.props[b.n_props - 1].x += @floatFromInt(nudge);
-        b.props[b.n_props - 1].y -= @floatFromInt((r / 7) % 6);
-        x += if (g.w > 2) g.w - 1 else 2;
+        const roll = bake.hash(@intCast(x), @intCast(y + 2));
+        var group = groups[(roll >> species_shift) % groups.len];
+        if (x + group.w > grid.w - grid.forest_band) group = groups[0];
+        builder.prop(x, y + 4 - group.h, group.cell, group.w, group.h);
+        const nudge = @as(i32, @intCast(roll % nudge_span)) - nudge_span / 2;
+        builder.props[builder.n_props - 1].x += @floatFromInt(nudge);
+        builder.props[builder.n_props - 1].y -= @floatFromInt((roll / 7) % 6);
+        x += if (group.w > 2) group.w - 1 else 2;
     }
 }
 const species_shift = 11;
@@ -165,102 +164,121 @@ const log_pct = 25;
 // the undergrowth margin at the band's foot: their brambles, stumps and fallen logs, each
 // solid, on the first row the band's crowns leave in sight
 const crown_overhang = 2;
-pub fn undergrowth(b: *Builder) void {
+pub fn undergrowth(builder: *Builder) void {
     const y: i32 = grid.h - grid.forest_band - 1 - crown_overhang;
     var x: i32 = grid.forest_band;
     while (x < grid.w - grid.forest_band) : (x += 1) {
-        const r = bake.hash(@intCast(x), @intCast(y)) % 100;
-        const wide: i32 = if (r >= stump_pct and r < log_pct) 2 else 1;
-        if (r >= log_pct or x + wide > grid.w - grid.forest_band) continue;
-        if (b.occupied(x, y) or b.solid[@intCast(y)][@intCast(x)]) continue;
-        if (wide == 2 and (b.occupied(x + 1, y) or b.solid[@intCast(y)][@intCast(x + 1)])) continue;
+        const roll = bake.hash(@intCast(x), @intCast(y)) % 100;
+        const wide: i32 = if (roll >= stump_pct and roll < log_pct) 2 else 1;
+        if (roll >= log_pct or x + wide > grid.w - grid.forest_band) continue;
+        if (taken(builder, x, y)) continue;
+        if (wide == 2 and taken(builder, x + 1, y)) continue;
         const brambles = art_ground.flora.brambles;
-        const c = c: {
-            if (r < bramble_pct) break :c brambles[r % brambles.len];
-            if (r < stump_pct) break :c art_ground.flora.stump;
-            break :c art_ground.flora.log;
+        const cell = cell: {
+            if (roll < bramble_pct) break :cell brambles[roll % brambles.len];
+            if (roll < stump_pct) break :cell art_ground.flora.stump;
+            break :cell art_ground.flora.log;
         };
-        b.prop(x, y, c, @intCast(wide), 1);
-        b.set_solid(x, y);
-        if (wide == 2) b.set_solid(x + 1, y);
+        builder.prop(x, y, cell, @intCast(wide), 1);
+        builder.set_solid(x, y);
+        if (wide == 2) builder.set_solid(x + 1, y);
         x += wide - 1;
     }
 }
 
-pub fn decorate(b: *Builder) void {
-    hatch_clusters(b);
+fn taken(builder: *const Builder, x: i32, y: i32) bool {
+    return builder.occupied(x, y) or builder.solid[@intCast(y)][@intCast(x)];
+}
+
+// the prop just placed lies flat, its top left at px `x`, `y`
+fn flat_at(builder: *Builder, x: i32, y: i32) void {
+    builder.flatten_last();
+    const placed = &builder.props[builder.n_props - 1];
+    placed.x = @floatFromInt(x);
+    placed.y = @floatFromInt(y);
+}
+
+pub fn decorate(builder: *Builder) void {
+    hatch_clusters(builder);
     for (0..grid.h) |y| for (0..grid.w) |x| {
-        if (b.kind[y][x] != .grass or b.solid[y][x] or b.over[y][x] != engine.cell.empty) continue;
-        if (b.occupied(@intCast(x), @intCast(y))) continue;
-        const r = bake.hash(@intCast(x), @intCast(y)) % 100;
-        const c = c: {
-            if (r < hatch_lone) break :c art_ground.decor.tall_grass;
-            if (r < 6) continue;
-            if (r < 10) break :c art_ground.decor.sprout;
-            if (r < 13) break :c art_ground.decor.flowers[r % art_ground.decor.flowers.len];
+        if (!builder.bare_grass(x, y)) continue;
+        if (builder.occupied(@intCast(x), @intCast(y))) continue;
+        const roll = bake.hash(@intCast(x), @intCast(y)) % 100;
+        const cell = cell: {
+            if (roll < hatch_lone) break :cell art_ground.decor.tall_grass;
+            if (roll < 6) continue;
+            if (roll < 10) break :cell art_ground.decor.sprout;
+            const flowers = art_ground.decor.flowers;
+            if (roll < 13) break :cell flowers[roll % flowers.len];
             continue;
         };
-        b.prop(@intCast(x), @intCast(y), c, 1, 1);
-        b.props[b.n_props - 1] = engine.cell.flat(b.props[b.n_props - 1]);
+        builder.prop(@intCast(x), @intCast(y), cell, 1, 1);
+        builder.flatten_last();
     };
 }
 
-pub fn hatch_clusters(b: *Builder) void {
+pub fn hatch_clusters(builder: *Builder) void {
     var under_patch: [grid.h][grid.w]bool = @splat(@splat(false));
-    for (b.props[0..b.n_props]) |s| {
-        const size: engine.layout.Size = @bitCast(s.size);
-        if (!size.flat or (size.w == 1 and size.h == 1)) continue;
-        const x0: usize = @intFromFloat(@max(0, s.x / engine.layout.tile_px));
-        const y0: usize = @intFromFloat(@max(0, s.y / engine.layout.tile_px));
-        for (y0..@min(grid.h, y0 + size.h + 1)) |ty| for (x0..@min(grid.w, x0 + size.w + 1)) |tx| {
+    for (builder.props[0..builder.n_props]) |prop| {
+        const size: engine.layout.Size = @bitCast(prop.size);
+        const single = size.w == 1 and size.h == 1;
+        if (!size.flat or single) continue;
+        const x0: usize = @intFromFloat(@max(0, prop.x / engine.layout.tile_px));
+        const y0: usize = @intFromFloat(@max(0, prop.y / engine.layout.tile_px));
+        const y1 = @min(grid.h, y0 + size.h + 1);
+        const x1 = @min(grid.w, x0 + size.w + 1);
+        for (y0..y1) |ty| for (x0..x1) |tx| {
             under_patch[ty][tx] = true;
         };
     }
     const span = hatch_cell * engine.layout.tile_px;
-    var cy: i32 = 0;
-    while (cy * hatch_cell < grid.h) : (cy += 1) {
-        var cx: i32 = 0;
-        while (cx * hatch_cell < grid.w) : (cx += 1) {
-            const r = bake.hash(@intCast(cx + 101), @intCast(cy + 211));
-            if (r % 100 >= hatch_chance) continue;
-            const mx = cx * span + @as(i32, @intCast(r / 100 % span));
-            const my = cy * span + @as(i32, @intCast(r / 100 / span % span));
-            const size = hatch_radius[r / hatch_radius_salt % hatch_radius.len];
-            const gap = hatch_gap[r / hatch_gap_salt % hatch_gap.len];
-            hatch_cluster(b, &under_patch, mx, my, size, gap);
+    var cell_y: i32 = 0;
+    while (cell_y * hatch_cell < grid.h) : (cell_y += 1) {
+        var cell_x: i32 = 0;
+        while (cell_x * hatch_cell < grid.w) : (cell_x += 1) {
+            const roll = bake.hash(@intCast(cell_x + 101), @intCast(cell_y + 211));
+            if (roll % 100 >= hatch_chance) continue;
+            const middle_x = cell_x * span + @as(i32, @intCast(roll / 100 % span));
+            const middle_y = cell_y * span + @as(i32, @intCast(roll / 100 / span % span));
+            const size = hatch_radius[roll / hatch_radius_salt % hatch_radius.len];
+            const gap = hatch_gap[roll / hatch_gap_salt % hatch_gap.len];
+            hatch_cluster(builder, &under_patch, middle_x, middle_y, size, gap);
         }
     }
 }
 
 pub fn hatch_cluster(
-    b: *Builder,
+    builder: *Builder,
     under: *const [grid.h][grid.w]bool,
-    mx: i32,
-    my: i32,
+    middle_x: i32,
+    middle_y: i32,
     radius: i32,
     gap: i32,
 ) void {
     var row: i32 = 0;
-    var y = my - radius;
-    while (y <= my + radius) : ({
+    var y = middle_y - radius;
+    while (y <= middle_y + radius) : ({
         y += gap;
         row += 1;
     }) {
-        var x = mx - radius + @mod(row, 2) * @divTrunc(gap, 2);
-        while (x <= mx + radius) : (x += gap) {
-            const r = bake.hash(@bitCast(x), @bitCast(y +% 4441));
-            const px = x + @as(i32, @intCast(r % 3)) - 1;
-            const py = y + @as(i32, @intCast(r / 3 % 3)) - 1;
-            const d2 = (px - mx) * (px - mx) + (py - my) * (py - my);
-            if (d2 > radius * radius) continue;
-            const keep = 100 - @divTrunc(d2 * hatch_rim_thin, radius * radius);
-            if (@as(i32, @intCast(r / 9 % 100)) >= keep) continue;
-            hatch_at(b, under, px - engine.layout.tile_px / 2, py - engine.layout.tile_px / 2);
+        var x = middle_x - radius + @mod(row, 2) * @divTrunc(gap, 2);
+        while (x <= middle_x + radius) : (x += gap) {
+            const roll = bake.hash(@bitCast(x), @bitCast(y +% 4441));
+            const spot_x = x + @as(i32, @intCast(roll % 3)) - 1;
+            const spot_y = y + @as(i32, @intCast(roll / 3 % 3)) - 1;
+            const dx = spot_x - middle_x;
+            const dy = spot_y - middle_y;
+            const distance_sq = dx * dx + dy * dy;
+            if (distance_sq > radius * radius) continue;
+            const keep = 100 - @divTrunc(distance_sq * hatch_rim_thin, radius * radius);
+            if (@as(i32, @intCast(roll / 9 % 100)) >= keep) continue;
+            const half_tile = engine.layout.tile_px / 2;
+            hatch_at(builder, under, spot_x - half_tile, spot_y - half_tile);
         }
     }
 }
 
-pub fn hatch_at(b: *Builder, under: *const [grid.h][grid.w]bool, x: i32, y: i32) void {
+pub fn hatch_at(builder: *Builder, under: *const [grid.h][grid.w]bool, x: i32, y: i32) void {
     if (x < 0 or y < 0) return;
     const tx0 = @divFloor(x, engine.layout.tile_px);
     const ty0 = @divFloor(y, engine.layout.tile_px);
@@ -268,14 +286,12 @@ pub fn hatch_at(b: *Builder, under: *const [grid.h][grid.w]bool, x: i32, y: i32)
         const tx = tx0 + @as(i32, @intCast(i));
         const ty = ty0 + @as(i32, @intCast(j));
         if (tx >= grid.w or ty >= grid.h) return;
-        const ux: usize = @intCast(tx);
-        const uy: usize = @intCast(ty);
-        if (b.kind[uy][ux] != .grass or b.solid[uy][ux] or b.over[uy][ux] != engine.cell.empty or
-            b.tall[uy][ux] != .none or under[uy][ux]) return;
-        if (b.occupied(tx, ty)) return;
+        const column: usize = @intCast(tx);
+        const row: usize = @intCast(ty);
+        if (!builder.bare_grass(column, row)) return;
+        if (builder.tall[row][column] != .none or under[row][column]) return;
+        if (builder.occupied(tx, ty)) return;
     };
-    b.prop(0, 0, art_ground.decor.tall_grass, 1, 1);
-    b.props[b.n_props - 1] = engine.cell.flat(b.props[b.n_props - 1]);
-    b.props[b.n_props - 1].x = @floatFromInt(x);
-    b.props[b.n_props - 1].y = @floatFromInt(y);
+    builder.prop(0, 0, art_ground.decor.tall_grass, 1, 1);
+    flat_at(builder, x, y);
 }

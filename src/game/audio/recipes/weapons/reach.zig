@@ -308,8 +308,8 @@ fn struck(
     comptime ring: f32,
 ) []const synth.Segment {
     var out = parts.at_gain(bell[0..bell.len].*, force);
-    for (&out) |*s| {
-        if (s.dur > click_s) s.dur *= ring;
+    for (&out) |*segment| {
+        if (segment.dur > click_s) segment.dur *= ring;
     }
     const final = out;
     return &final;

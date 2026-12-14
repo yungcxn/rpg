@@ -43,8 +43,8 @@ pub const List = struct {
     items: [max_per_move]Branch = undefined,
     len: u8 = 0,
 
-    pub fn slice(l: *const List) []const Branch {
-        return l.items[0..l.len];
+    pub fn slice(self: *const List) []const Branch {
+        return self.items[0..self.len];
     }
 };
 
@@ -55,8 +55,8 @@ pub const targets = [_]combat.Move{
 
 // the rows per class, the order is the priority: the first row that fits wins, and no row
 // fits means the plain chain
-fn rows(w: combat.Weapon) []const Row {
-    return switch (w) {
+fn rows(weapon: combat.Weapon) []const Row {
+    return switch (weapon) {
         // Hedgecutter: stick tricks on the lights, a late chop, a finisher after a landed heavy
         .hedgecutter => &.{
             .{ .from = .lights, .press = .light, .want = .back, .to = .back_cut },
@@ -90,92 +90,100 @@ fn rows(w: combat.Weapon) []const Row {
     };
 }
 
-fn in_group(comptime w: combat.Weapon, g: Group, m: combat.Move) bool {
-    const n = combat.classes.getPtrConst(w).lights;
-    const light = std.mem.indexOfScalar(combat.Move, &combat.lights, m);
-    return switch (g) {
-        .lights => light != null and light.? < n,
-        .early_lights => light != null and light.? + 1 < n,
-        .last_light => light != null and light.? + 1 == n,
-        .heavies => m == .heavy or m == .heavy2,
+fn in_group(comptime weapon: combat.Weapon, group: Group, move: combat.Move) bool {
+    const light_count = combat.classes.getPtrConst(weapon).lights;
+    const light_index = std.mem.indexOfScalar(combat.Move, &combat.lights, move);
+    return switch (group) {
+        .lights => light_index != null and light_index.? < light_count,
+        .early_lights => light_index != null and light_index.? + 1 < light_count,
+        .last_light => light_index != null and light_index.? + 1 == light_count,
+        .heavies => move == .heavy or move == .heavy2,
     };
 }
 
-fn build(comptime w: combat.Weapon) std.enums.EnumArray(combat.Move, List) {
+fn build(comptime weapon: combat.Weapon) std.enums.EnumArray(combat.Move, List) {
     @setEvalBranchQuota(100_000);
     var out = std.enums.EnumArray(combat.Move, List).initFill(.{});
-    for (rows(w)) |r| {
-        if (r.press != .light and r.press != .heavy) @compileError("a row on a light or heavy");
-        if (std.mem.indexOfScalar(combat.Move, &targets, r.to) == null)
-            @compileError(@tagName(r.to) ++ ": a row's target is a branch move");
+    for (rows(weapon)) |row| {
+        if (row.press != .light and row.press != .heavy) @compileError("a row on a light or heavy");
+        if (std.mem.indexOfScalar(combat.Move, &targets, row.to) == null)
+            @compileError(@tagName(row.to) ++ ": a row's target is a branch move");
+
         var hit = false;
-        for (std.enums.values(combat.Move)) |m| {
-            if (!in_group(w, r.from, m)) continue;
+        for (std.enums.values(combat.Move)) |move| {
+            if (!in_group(weapon, row.from, move)) continue;
             hit = true;
-            const s = combat.spec(w, m);
-            const list = out.getPtr(m);
-            if (list.len == max_per_move) @compileError(@tagName(m) ++ ": too many branches");
-            const from = s.chain_from + r.at;
-            if (from + min_window > s.total())
-                @compileError(@tagName(m) ++ ": a branch window shorter than its minimum");
-            const b: Branch = .{
-                .press = r.press,
-                .want = r.want,
+
+            const spec = combat.spec(weapon, move);
+            const list = out.getPtr(move);
+            if (list.len == max_per_move) @compileError(@tagName(move) ++ ": too many branches");
+            const from = spec.chain_from + row.at;
+            if (from + min_window > spec.total())
+                @compileError(@tagName(move) ++ ": a branch window shorter than its minimum");
+
+            const branch: Branch = .{
+                .press = row.press,
+                .want = row.want,
                 .from_tick = from,
-                .hit = r.hit,
-                .to = r.to,
-                .turn = r.turn,
+                .hit = row.hit,
+                .to = row.to,
+                .turn = row.turn,
             };
-            for (list.slice()) |earlier| if (shadows(earlier, b))
-                @compileError(@tagName(m) ++ ": a row never fires, " ++ @tagName(earlier.to) ++
-                    " fits wherever " ++ @tagName(b.to) ++ " does");
-            list.items[list.len] = b;
+            for (list.slice()) |earlier| if (shadows(earlier, branch))
+                @compileError(@tagName(move) ++ ": a row never fires, " ++ @tagName(earlier.to) ++
+                    " fits wherever " ++ @tagName(branch.to) ++ " does");
+            list.items[list.len] = branch;
             list.len += 1;
         }
-        if (!hit) @compileError(@tagName(r.to) ++ ": a row on no move of the class");
+        if (!hit) @compileError(@tagName(row.to) ++ ": a row on no move of the class");
     }
     return out;
 }
 
-// `a`, before `b`, fits whenever `b` fits
-fn shadows(a: Branch, b: Branch) bool {
-    const stick = a.want == .any or a.want == b.want;
-    return a.press == b.press and stick and a.from_tick <= b.from_tick and (!a.hit or b.hit);
+// `earlier` fits whenever `later` fits
+fn shadows(earlier: Branch, later: Branch) bool {
+    const same_press = earlier.press == later.press;
+    const stick = earlier.want == .any or earlier.want == later.want;
+    const sooner = earlier.from_tick <= later.from_tick;
+    const hit = !earlier.hit or later.hit;
+    return same_press and stick and sooner and hit;
 }
 
 pub const table = blk: {
-    var t = std.enums.EnumArray(
+    var by_weapon = std.enums.EnumArray(
         combat.Weapon,
         std.enums.EnumArray(combat.Move, List),
     ).initUndefined();
-    for (std.enums.values(combat.Weapon)) |w| t.set(w, build(w));
-    break :blk t;
+    for (std.enums.values(combat.Weapon)) |w| by_weapon.set(w, build(w));
+    break :blk by_weapon;
 };
 
-pub fn of(w: combat.Weapon, m: combat.Move) []const Branch {
-    return table.getPtrConst(w).getPtrConst(m).slice();
+pub fn of(weapon: combat.Weapon, move: combat.Move) []const Branch {
+    return table.getPtrConst(weapon).getPtrConst(move).slice();
 }
 
-pub fn fits(b: Branch, press: combat.Press, stick: Stick, ticks: u32, landed: bool) bool {
-    const stick_ok = switch (b.want) {
+pub fn fits(branch: Branch, press: combat.Press, stick: Stick, ticks: u32, landed: bool) bool {
+    const stick_ok = switch (branch.want) {
         .any => true,
         .forward => stick == .forward,
         .back => stick == .back,
         .side => stick == .side,
     };
-    return b.press == press and stick_ok and ticks >= b.from_tick and (landed or !b.hit);
+    const in_window = ticks >= branch.from_tick;
+    const hit_ok = landed or !branch.hit;
+    return branch.press == press and stick_ok and in_window and hit_ok;
 }
 
 // the first row of the move that fits the press, stick, tick and hit; null: the plain chain
 pub fn pick(
-    w: combat.Weapon,
-    m: combat.Move,
+    weapon: combat.Weapon,
+    move: combat.Move,
     press: combat.Press,
     stick: Stick,
     ticks: u32,
     landed: bool,
 ) ?Branch {
-    for (of(w, m)) |b| if (fits(b, press, stick, ticks, landed)) return b;
+    for (of(weapon, move)) |branch| if (fits(branch, press, stick, ticks, landed)) return branch;
     return null;
 }
 

@@ -32,38 +32,39 @@ pub const Plate = struct {
 
     pub const gone: Plate = .{ .snapped = true };
 
-    pub fn crazed(p: Plate) bool {
-        return p.cracks == crazed_at;
+    pub fn crazed(self: Plate) bool {
+        return self.cracks == crazed_at;
     }
 
-    pub fn hit(p: *Plate, b: Blow) Mark {
-        if (b.way == .none) return .none;
-        if (p.snapped) return .bare;
-        if (p.crazed()) {
-            if (!b.heavy) return .none;
-            p.* = gone;
+    pub fn hit(self: *Plate, blow: Blow) Mark {
+        if (blow.way == .none) return .none;
+        if (self.snapped) return .bare;
+        if (self.crazed()) {
+            if (!blow.heavy) return .none;
+            self.* = gone;
             return .snapped;
         }
-        if (reverses(p.last, b.way)) {
-            p.last = .none;
-            if (p.hard) {
-                p.hard = false;
+        if (reverses(self.last, blow.way)) {
+            self.last = .none;
+            if (self.hard) {
+                self.hard = false;
                 return .softened;
             }
-            p.cracks += 1;
-            return if (p.crazed()) .crazed else .cracked;
+            self.cracks += 1;
+            return if (self.crazed()) .crazed else .cracked;
         }
-        if (b.way == p.last) {
-            p.hard = true;
+        if (blow.way == self.last) {
+            self.hard = true;
             return .hardened;
         }
-        p.last = b.way;
+        self.last = blow.way;
         return .loaded;
     }
 };
 
 fn reverses(last: Way, way: Way) bool {
-    return way == .cross or (last == .left and way == .right) or (last == .right and way == .left);
+    if (way == .cross) return true;
+    return (last == .left and way == .right) or (last == .right and way == .left);
 }
 
 plates: std.EnumArray(Face, Plate) = .initFill(.{}),
@@ -73,38 +74,38 @@ news: Mark = .none,
 ago: u8 = std.math.maxInt(u8),
 
 /// the hp a blow takes: `snap_damage` more on a face whose plate is already gone
-pub fn land(f: *Fatigue, face: Face, b: Blow, damage: u16) u16 {
-    if (b.way == .none) return damage;
-    const p = f.plates.getPtr(face);
-    const taken = if (p.snapped) damage +| snap_damage else damage;
-    f.news = p.hit(b);
-    f.last_face = face;
-    f.ago = 0;
+pub fn land(self: *Fatigue, face: Face, blow: Blow, damage: u16) u16 {
+    if (blow.way == .none) return damage;
+    const plate = self.plates.getPtr(face);
+    const taken = if (plate.snapped) damage +| snap_damage else damage;
+    self.news = plate.hit(blow);
+    self.last_face = face;
+    self.ago = 0;
     return taken;
 }
 
-pub fn tick(f: *Fatigue) void {
-    f.ago +|= 1;
+pub fn tick(self: *Fatigue) void {
+    self.ago +|= 1;
 }
 
 /// any blow left a trace: the pips show from the first one
-pub fn marked(f: Fatigue) bool {
-    for (f.plates.values) |p| if (!std.meta.eql(p, Plate{})) return true;
+pub fn marked(self: Fatigue) bool {
+    for (self.plates.values) |plate| if (!std.meta.eql(plate, Plate{})) return true;
     return false;
 }
 
 /// the plated face with the most cracks, the last struck one among equals; null once all are gone
-pub fn shown(f: Fatigue) ?Face {
+pub fn shown(self: Fatigue) ?Face {
     var best: ?Face = null;
     for (std.enums.values(Face)) |face| {
-        const p = f.plates.get(face);
-        if (p.snapped) continue;
-        const b = best orelse {
+        const plate = self.plates.get(face);
+        if (plate.snapped) continue;
+        const current = best orelse {
             best = face;
             continue;
         };
-        const most = f.plates.get(b).cracks;
-        if (p.cracks > most or (p.cracks == most and face == f.last_face)) best = face;
+        const most = self.plates.get(current).cracks;
+        if (plate.cracks > most or (plate.cracks == most and face == self.last_face)) best = face;
     }
     return best;
 }
@@ -188,44 +189,44 @@ const ways = std.enums.values(Way);
 
 fn all_blows() [ways.len * 2]Blow {
     var out: [ways.len * 2]Blow = undefined;
-    for (ways, 0..) |w, k| {
-        out[k * 2] = .{ .way = w };
-        out[k * 2 + 1] = .{ .way = w, .heavy = true };
+    for (ways, 0..) |way, k| {
+        out[k * 2] = .{ .way = way };
+        out[k * 2 + 1] = .{ .way = way, .heavy = true };
     }
     return out;
 }
 
-fn check_plate(p: Plate) !void {
+fn check_plate(plate: Plate) !void {
     const t = std.testing;
-    if (p.snapped) return t.expectEqual(Plate.gone, p);
-    if (p.crazed()) try t.expect(p.last == .none and !p.hard);
-    try t.expect(p.last != .cross);
+    if (plate.snapped) return t.expectEqual(Plate.gone, plate);
+    if (plate.crazed()) try t.expect(plate.last == .none and !plate.hard);
+    try t.expect(plate.last != .cross);
 }
 
-fn check_hit(before: Plate, b: Blow, after: Plate, mark: Mark) !void {
+fn check_hit(before: Plate, blow: Blow, after: Plate, mark: Mark) !void {
     const t = std.testing;
-    if (b.way == .none) return t.expect(mark == .none and std.meta.eql(before, after));
+    if (blow.way == .none) return t.expect(mark == .none and std.meta.eql(before, after));
     if (before.snapped) return t.expect(mark == .bare and std.meta.eql(before, after));
-    try t.expectEqual(before.crazed() and b.heavy, after.snapped);
+    try t.expectEqual(before.crazed() and blow.heavy, after.snapped);
     try t.expectEqual(after.snapped, mark == .snapped);
     if (after.snapped) return;
     try t.expect(after.cracks >= before.cracks and after.cracks <= @as(u8, before.cracks) + 1);
-    const flips = reverses(before.last, b.way) and !before.crazed();
+    const flips = reverses(before.last, blow.way) and !before.crazed();
     try t.expectEqual(flips and !before.hard, after.cracks > before.cracks);
     try t.expectEqual(flips and before.hard, mark == .softened);
     try t.expectEqual(after.cracks > before.cracks and after.crazed(), mark == .crazed);
     try t.expectEqual(after.cracks > before.cracks and !after.crazed(), mark == .cracked);
-    const same = b.way == before.last and !before.crazed();
+    const same = blow.way == before.last and !before.crazed();
     try t.expectEqual(same, mark == .hardened);
     if (same) try t.expect(after.hard and after.cracks == before.cracks);
     if (before.crazed()) try t.expect(mark == .none and std.meta.eql(before, after));
 }
 
-fn plate_index(p: Plate) usize {
-    var i: usize = @backingInt(p.last);
-    i = i * 2 + @intFromBool(p.hard);
-    i = i * (crazed_at + 1) + p.cracks;
-    return i * 2 + @intFromBool(p.snapped);
+fn plate_index(plate: Plate) usize {
+    var i: usize = @backingInt(plate.last);
+    i = i * 2 + @intFromBool(plate.hard);
+    i = i * (crazed_at + 1) + plate.cracks;
+    return i * 2 + @intFromBool(plate.snapped);
 }
 
 const plate_states = ways.len * 2 * (crazed_at + 1) * 2;
@@ -234,8 +235,8 @@ const Reached = struct {
     plates: [plate_states]Plate = undefined,
     len: usize = 0,
 
-    fn slice(r: *const Reached) []const Plate {
-        return r.plates[0..r.len];
+    fn slice(self: *const Reached) []const Plate {
+        return self.plates[0..self.len];
     }
 };
 
@@ -247,36 +248,36 @@ fn reachable_plates() !Reached {
     seen[plate_index(.{})] = true;
     var k: usize = 0;
     while (k < found.len) : (k += 1) {
-        const p = found.plates[k];
-        try check_plate(p);
-        for (all_blows()) |b| {
-            var n = p;
-            const mark = n.hit(b);
-            try check_hit(p, b, n, mark);
-            if (seen[plate_index(n)]) continue;
-            seen[plate_index(n)] = true;
-            found.plates[found.len] = n;
+        const plate = found.plates[k];
+        try check_plate(plate);
+        for (all_blows()) |blow| {
+            var after = plate;
+            const mark = after.hit(blow);
+            try check_hit(plate, blow, after, mark);
+            if (seen[plate_index(after)]) continue;
+            seen[plate_index(after)] = true;
+            found.plates[found.len] = after;
             found.len += 1;
         }
     }
     return found;
 }
 
-// the shortest blows from `p` to a snapped plate: a reversal per crack (one more to soften a
+// the shortest blows from `start` to a snapped plate: a reversal per crack (one more to soften a
 // hard face), then a heavy
-fn snaps_within(p: Plate, steps: usize) bool {
-    var q = p;
+fn snaps_within(start: Plate, steps: usize) bool {
+    var plate = start;
     for (0..steps) |_| {
-        if (q.snapped) return true;
-        const way: Way = if (q.last == .left) .right else .left;
-        _ = q.hit(.{ .way = if (q.crazed()) .in else way, .heavy = q.crazed() });
+        if (plate.snapped) return true;
+        const way: Way = if (plate.last == .left) .right else .left;
+        _ = plate.hit(.{ .way = if (plate.crazed()) .in else way, .heavy = plate.crazed() });
     }
-    return q.snapped;
+    return plate.snapped;
 }
 
 test "every reachable plate steps by the rules and can still be snapped" {
     const found = try reachable_plates();
-    for (found.slice()) |p| try std.testing.expect(snaps_within(p, 2 * crazed_at + 3));
+    for (found.slice()) |plate| try std.testing.expect(snaps_within(plate, 2 * crazed_at + 3));
     // a last way (or none, never hard) x hard x the cracks below crazed, then crazed and gone
     const lasts = 4;
     try std.testing.expectEqual((lasts * 2 - 1) * crazed_at + 2, found.len);
@@ -284,17 +285,18 @@ test "every reachable plate steps by the rules and can still be snapped" {
 
 test "a blow changes only the face it lands on and adds the snap's hp only past the snap" {
     const found = try reachable_plates();
-    for (found.slice()) |p| for (found.slice()) |other| for (std.enums.values(Face)) |face| {
-        for (all_blows()) |b| for ([_]u16{ 0, 1, std.math.maxInt(u16) }) |damage| {
-            var f: Fatigue = .{ .plates = .initFill(other) };
-            f.plates.set(face, p);
-            const taken = f.land(face, b, damage);
-            for (std.enums.values(Face)) |o| {
-                if (o != face) try std.testing.expectEqual(other, f.plates.get(o));
+    for (found.slice()) |plate| for (found.slice()) |other| for (std.enums.values(Face)) |face| {
+        for (all_blows()) |blow| for ([_]u16{ 0, 1, std.math.maxInt(u16) }) |damage| {
+            var fatigue: Fatigue = .{ .plates = .initFill(other) };
+            fatigue.plates.set(face, plate);
+            const taken = fatigue.land(face, blow, damage);
+            for (std.enums.values(Face)) |untouched| {
+                if (untouched == face) continue;
+                try std.testing.expectEqual(other, fatigue.plates.get(untouched));
             }
-            const more = b.way != .none and p.snapped;
+            const more = blow.way != .none and plate.snapped;
             try std.testing.expectEqual(if (more) damage +| snap_damage else damage, taken);
-            try std.testing.expectEqual(b.way != .none, f.ago == 0);
+            try std.testing.expectEqual(blow.way != .none, fatigue.ago == 0);
         };
     };
 }
@@ -303,24 +305,26 @@ test "the pips show the most cracked plated face, the last struck among equals" 
     const t = std.testing;
     const summaries = crazed_at + 2;
     for (0..std.math.pow(usize, summaries, 4)) |code| for (std.enums.values(Face)) |last| {
-        var f: Fatigue = .{ .last_face = last };
+        var fatigue: Fatigue = .{ .last_face = last };
         var rest = code;
         var most: ?u2 = null;
         for (std.enums.values(Face)) |face| {
-            const s = rest % summaries;
+            const summary = rest % summaries;
             rest /= summaries;
-            const p: Plate = if (s == crazed_at + 1) .gone else .{ .cracks = @intCast(s) };
-            f.plates.set(face, p);
-            if (!p.snapped) most = @max(most orelse 0, p.cracks);
+            const gone = summary == crazed_at + 1;
+            const plate: Plate = if (gone) .gone else .{ .cracks = @intCast(summary) };
+            fatigue.plates.set(face, plate);
+            if (!plate.snapped) most = @max(most orelse 0, plate.cracks);
         }
-        try t.expectEqual(code != 0, f.marked());
-        const face = f.shown() orelse {
+        try t.expectEqual(code != 0, fatigue.marked());
+        const face = fatigue.shown() orelse {
             try t.expect(most == null);
             continue;
         };
-        const p = f.plates.get(face);
-        try t.expect(!p.snapped and p.cracks == most.?);
-        if (!f.plates.get(last).snapped and f.plates.get(last).cracks == most.?) {
+        const plate = fatigue.plates.get(face);
+        try t.expect(!plate.snapped and plate.cracks == most.?);
+        const last_plate = fatigue.plates.get(last);
+        if (!last_plate.snapped and last_plate.cracks == most.?) {
             try t.expectEqual(last, face);
         }
     };
@@ -338,33 +342,33 @@ test "a blow from in front, behind or either side lands on that face" {
 
 test "forehand then backhand cracks, three cycles craze, a heavy snaps, the bare face takes more" {
     const t = std.testing;
-    var f: Fatigue = .{};
+    var fatigue: Fatigue = .{};
     const fore: Blow = .{ .way = .left };
     const back: Blow = .{ .way = .right };
     for (0..crazed_at) |k| {
-        try t.expectEqual(@as(u16, 20), f.land(.front, fore, 20));
-        try t.expectEqual(Mark.loaded, f.news);
-        _ = f.land(.front, back, 20);
-        try t.expectEqual(if (k + 1 == crazed_at) Mark.crazed else Mark.cracked, f.news);
+        try t.expectEqual(@as(u16, 20), fatigue.land(.front, fore, 20));
+        try t.expectEqual(Mark.loaded, fatigue.news);
+        _ = fatigue.land(.front, back, 20);
+        try t.expectEqual(if (k + 1 == crazed_at) Mark.crazed else Mark.cracked, fatigue.news);
     }
-    _ = f.land(.front, fore, 20);
-    try t.expectEqual(Mark.none, f.news);
-    _ = f.land(.front, .{ .way = .in, .heavy = true }, 30);
-    try t.expectEqual(Mark.snapped, f.news);
-    try t.expectEqual(@as(u16, 10 + snap_damage), f.land(.front, fore, 10));
-    try t.expectEqual(Mark.bare, f.news);
-    try t.expectEqual(@as(u16, 10), f.land(.back, fore, 10));
+    _ = fatigue.land(.front, fore, 20);
+    try t.expectEqual(Mark.none, fatigue.news);
+    _ = fatigue.land(.front, .{ .way = .in, .heavy = true }, 30);
+    try t.expectEqual(Mark.snapped, fatigue.news);
+    try t.expectEqual(@as(u16, 10 + snap_damage), fatigue.land(.front, fore, 10));
+    try t.expectEqual(Mark.bare, fatigue.news);
+    try t.expectEqual(@as(u16, 10), fatigue.land(.back, fore, 10));
 }
 
 test "the same way twice hardens a face, and a hard face spends its next reversal softening" {
     const t = std.testing;
-    var p: Plate = .{};
-    try t.expectEqual(Mark.loaded, p.hit(Blow.push));
-    try t.expectEqual(Mark.hardened, p.hit(Blow.push));
-    try t.expectEqual(Mark.hardened, p.hit(Blow.push));
-    try t.expectEqual(Mark.loaded, p.hit(.{ .way = .left }));
-    try t.expectEqual(Mark.softened, p.hit(.{ .way = .right }));
-    try t.expectEqual(Mark.cracked, p.hit(.{ .way = .cross }));
+    var plate: Plate = .{};
+    try t.expectEqual(Mark.loaded, plate.hit(Blow.push));
+    try t.expectEqual(Mark.hardened, plate.hit(Blow.push));
+    try t.expectEqual(Mark.hardened, plate.hit(Blow.push));
+    try t.expectEqual(Mark.loaded, plate.hit(.{ .way = .left }));
+    try t.expectEqual(Mark.softened, plate.hit(.{ .way = .right }));
+    try t.expectEqual(Mark.cracked, plate.hit(.{ .way = .cross }));
 }
 
 test "blows by motion: the Hedgecutter chain swaps sides, the wolf's paws alternate, heavies snap" {

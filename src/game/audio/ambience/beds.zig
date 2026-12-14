@@ -156,23 +156,23 @@ pub fn room_of(near: overworld_types.Near) engine.Mixer.Room {
         },
     };
     var sum: f32 = 0;
-    for (parts) |p| sum += p[1];
+    for (parts) |part| sum += part[1];
     const scale = if (sum > 1) 1 / sum else 1;
     const open = 1 - @min(sum, 1);
-    var r: engine.Mixer.Room = .{
+    var room: engine.Mixer.Room = .{
         .delay_ms = meadow_room.delay_ms * open,
         .feedback = meadow_room.feedback * open,
         .wet = meadow_room.wet * open,
         .damp = meadow_room.damp * open,
     };
-    for (parts) |p| {
-        const k = p[1] * scale;
-        r.delay_ms += p[0].delay_ms * k;
-        r.feedback += p[0].feedback * k;
-        r.wet += p[0].wet * k;
-        r.damp += p[0].damp * k;
+    for (parts) |part| {
+        const weight = part[1] * scale;
+        room.delay_ms += part[0].delay_ms * weight;
+        room.feedback += part[0].feedback * weight;
+        room.wet += part[0].wet * weight;
+        room.damp += part[0].damp * weight;
     }
-    return r;
+    return room;
 }
 
 pub fn set_beds(out: *Heard, where: ambience.Where, blow: f32) void {
@@ -181,7 +181,7 @@ pub fn set_beds(out: *Heard, where: ambience.Where, blow: f32) void {
     const water = Heard.closeness(near[@backingInt(overworld_types.Place.water)], water_bed_heard);
     const cliff = Heard.closeness(near[@backingInt(overworld_types.Place.cliff)], cliff_heard);
     const relic = Heard.closeness(near[@backingInt(overworld_types.Place.relic)], hum_heard);
-    const water_pan = if (where.water) |d| sfx.pan_of(d[0]) else 0;
+    const water_pan = if (where.water) |offset| sfx.pan_of(offset[0]) else 0;
     const dry = 1 - std.math.clamp(rain / quiet_in_rain, 0, 1);
     const drive = wind_drive(blow);
     const whistle = (blow - whistle_from) / (gust_full - whistle_from);
@@ -199,12 +199,12 @@ pub fn wind_drive(blow: f32) u8 {
     return Heard.gain_of(@sqrt(@min(blow, gust_full) / gust_full));
 }
 
-pub fn rustle(c: air.Crowns, blow: f32) engine.Mixer.Level {
+pub fn rustle(crowns: air.Crowns, blow: f32) engine.Mixer.Level {
     const wind_share = std.math.clamp((blow - calm_blow) / (rustle_full - calm_blow), 0, 1);
-    const swell = @min(1, c.tipped * tip_swell) * tip_drive;
+    const swell = @min(1, crowns.tipped * tip_swell) * tip_drive;
     return .{
-        .gain = Heard.gain_of(c.around),
-        .pan = @intFromFloat(std.math.clamp(c.side, -1, 1) * sfx.widest * engine.pan.side),
+        .gain = Heard.gain_of(crowns.around),
+        .pan = @intFromFloat(std.math.clamp(crowns.side, -1, 1) * sfx.widest * engine.pan.side),
         .drive = Heard.gain_of(wind_share * wind_share + swell),
     };
 }

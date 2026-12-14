@@ -19,8 +19,8 @@ pub const Placed = union(Interactable) {
     dish: Text,
     door: Text,
 
-    pub fn arg(p: Placed) u8 {
-        return switch (p) {
+    pub fn arg(self: Placed) u8 {
+        return switch (self) {
             .vending => 0,
             .chest => |apples| apples,
             .sign, .well, .dish, .door => |text| @backingInt(text),
@@ -31,9 +31,9 @@ pub const Placed = union(Interactable) {
         return switch (kind) {
             .vending => .vending,
             .chest => .{ .chest = held },
-            inline .sign, .well, .dish, .door => |k| {
+            inline .sign, .well, .dish, .door => |tag| {
                 const text: Text = @fromBackingInt(held);
-                return @unionInit(Placed, @tagName(k), text);
+                return @unionInit(Placed, @tagName(tag), text);
             },
         };
     }

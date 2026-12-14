@@ -5,9 +5,9 @@ const combat = @import("combat.zig");
 
 // a class's version of a move: `base` with the fields of `delta` replaced
 pub fn tuned(comptime base: combat.Spec, comptime delta: anytype) combat.Spec {
-    var s = base;
-    for (std.meta.fieldNames(@TypeOf(delta))) |f| @field(s, f) = @field(delta, f);
-    return s;
+    var spec = base;
+    for (std.meta.fieldNames(@TypeOf(delta))) |field| @field(spec, field) = @field(delta, field);
+    return spec;
 }
 
 // a light pressed late in a chain's recover: out of a held coil, a chop that starts the chain

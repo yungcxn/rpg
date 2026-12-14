@@ -12,188 +12,192 @@ pub const stray_dot_ticks = 3;
 
 pub const Ring = struct { center: @Vector(2, f32), radius: f32 };
 
-pub fn lawn(r: anytype, i: usize) Ring {
-    const l = r.row(i).lawn.?;
-    const lead = r.herd.leader(r, i) orelse return .{
-        .center = home_middle(r, i),
-        .radius = l.lone_px,
+pub fn lawn(mobs: anytype, i: usize) Ring {
+    const lawn_rules = mobs.row(i).lawn.?;
+    const lead = mobs.herd.leader(mobs, i) orelse return .{
+        .center = home_middle(mobs, i),
+        .radius = lawn_rules.lone_px,
     };
-    return .{ .center = home_middle(r, lead), .radius = l.herd_px };
+    return .{ .center = home_middle(mobs, lead), .radius = lawn_rules.herd_px };
 }
 
-pub fn home_middle(r: anytype, i: usize) @Vector(2, f32) {
-    const half = r.row(i).size / 2;
-    return .{ r.home[i][0] + half, r.home[i][1] + half };
+pub fn home_middle(mobs: anytype, i: usize) @Vector(2, f32) {
+    const half = mobs.row(i).size / 2;
+    return .{ mobs.home[i][0] + half, mobs.home[i][1] + half };
 }
 
-pub fn outside(r: anytype, i: usize) bool {
-    const ring = lawn(r, i);
-    return engine.vecmath.distance(r.middle(i), ring.center) > ring.radius;
+pub fn outside(mobs: anytype, i: usize) bool {
+    const ring = lawn(mobs, i);
+    return engine.vecmath.distance(mobs.middle(i), ring.center) > ring.radius;
 }
 
-pub fn lawn_blocks(r: anytype, i: usize, v: @Vector(2, f32)) bool {
-    const ring = lawn(r, i);
-    const m = r.middle(i);
-    const next = engine.vecmath.distance(m + v, ring.center);
-    return next > ring.radius and next > engine.vecmath.distance(m, ring.center);
+pub fn lawn_blocks(mobs: anytype, i: usize, step: @Vector(2, f32)) bool {
+    const ring = lawn(mobs, i);
+    const mid = mobs.middle(i);
+    const next = engine.vecmath.distance(mid + step, ring.center);
+    return next > ring.radius and next > engine.vecmath.distance(mid, ring.center);
 }
 
-pub fn brake(r: anytype, i: usize, l: kinds.Lawn) types.Event {
-    r.state[i] = .open;
-    r.timer[i] = l.brake;
-    r.aim[i] = .{ 0, 0 };
+pub fn brake(mobs: anytype, i: usize, lawn_rules: kinds.Lawn) types.Event {
+    mobs.state[i] = .open;
+    mobs.timer[i] = lawn_rules.brake;
+    mobs.aim[i] = .{ 0, 0 };
     return .brake;
 }
 
-pub fn knocked_out(r: anytype, i: usize, l: kinds.Lawn) ?types.Event {
-    if (!outside(r, i)) return null;
-    r.state[i] = .blind;
-    r.timer[i] = l.blind;
-    if (r.herd.leader(r, i) != null) r.herd.set_stray(i, true);
+pub fn knocked_out(mobs: anytype, i: usize, lawn_rules: kinds.Lawn) ?types.Event {
+    if (!outside(mobs, i)) return null;
+    mobs.state[i] = .blind;
+    mobs.timer[i] = lawn_rules.blind;
+    if (mobs.herd.leader(mobs, i) != null) mobs.herd.set_stray(i, true);
     return .blind;
 }
 
-pub fn blind(r: anytype, i: usize, l: kinds.Lawn, solid: *const grid.Tiles.Solid) void {
-    r.move(i, r.aim[i], solid);
-    r.aim[i] = engine.vecmath.scale(r.aim[i], push_fade);
-    if (r.timer[i] % l.turn_ticks == 0) r.face[i] = .{ -r.face[i][1], r.face[i][0] };
-    if (r.timer[i] == 0) r.state[i] = .patrol;
+pub fn blind(mobs: anytype, i: usize, lawn_rules: kinds.Lawn, solid: *const grid.Tiles.Solid) void {
+    mobs.move(i, mobs.aim[i], solid);
+    mobs.aim[i] = engine.vecmath.scale(mobs.aim[i], push_fade);
+    if (mobs.timer[i] % lawn_rules.turn_ticks == 0) {
+        mobs.face[i] = .{ -mobs.face[i][1], mobs.face[i][0] };
+    }
+    if (mobs.timer[i] == 0) mobs.state[i] = .patrol;
 }
 
-pub fn homecoming(r: anytype, i: usize) void {
-    if (r.herd.is_stray(i) and !outside(r, i)) r.herd.set_stray(i, false);
+pub fn homecoming(mobs: anytype, i: usize) void {
+    if (mobs.herd.is_stray(i) and !outside(mobs, i)) mobs.herd.set_stray(i, false);
 }
 
-pub fn fetch_start(r: anytype, i: usize, d: kinds.Shed, stray: usize) types.Event {
-    r.herd.release_others(i, stray);
-    r.state[i] = .fetch;
-    r.timer[i] = d.ticks;
-    r.aim[i] = .{ 0, 0 };
+pub fn fetch_start(mobs: anytype, i: usize, shed: kinds.Shed, stray: usize) types.Event {
+    mobs.herd.release_others(i, stray);
+    mobs.state[i] = .fetch;
+    mobs.timer[i] = shed.ticks;
+    mobs.aim[i] = .{ 0, 0 };
     return .fetch;
 }
 
 pub fn fetching(
-    r: anytype,
+    mobs: anytype,
     i: usize,
-    d: kinds.Shed,
+    shed: kinds.Shed,
     solid: *const grid.Tiles.Solid,
 ) ?types.Event {
-    const stray = r.herd.nearest_stray(r, i) orelse {
-        r.state[i] = .chase;
+    const stray = mobs.herd.nearest_stray(mobs, i) orelse {
+        mobs.state[i] = .chase;
         return null;
     };
-    const m = r.middle(i);
-    const sm = r.middle(stray);
-    r.face[i] = engine.vecmath.unit(sm - m);
-    if (engine.vecmath.distance(m, sm) > d.reach) {
-        if (r.timer[i] == 0) {
-            r.herd.release(stray);
-            r.state[i] = .chase;
+    const mid = mobs.middle(i);
+    const stray_mid = mobs.middle(stray);
+    mobs.face[i] = engine.vecmath.unit(stray_mid - mid);
+    if (engine.vecmath.distance(mid, stray_mid) > shed.reach) {
+        if (mobs.timer[i] == 0) {
+            mobs.herd.release(stray);
+            mobs.state[i] = .chase;
             return null;
         }
-        r.move(i, engine.vecmath.scale(r.face[i], d.speed), solid);
+        mobs.move(i, engine.vecmath.scale(mobs.face[i], shed.speed), solid);
         return null;
     }
-    const ring = lawn(r, stray);
-    r.bump[i] = @intCast(stray);
-    _ = r.hit(stray, m, d.stray_harm, 0);
-    if (r.alive(stray)) {
-        r.herd.set_stray(stray, false);
-        const over = engine.vecmath.distance(sm, ring.center) - ring.radius + home_margin;
-        const run = r.row(stray).run;
-        r.state[stray] = .patrol;
-        r.timer[stray] = 0;
-        r.aim[stray] = engine.vecmath.unit(ring.center - sm);
-        r.herd.drive(stray, @intFromFloat(@min(255, @ceil(@max(over, 0) / run))));
+    const ring = lawn(mobs, stray);
+    mobs.bump[i] = @intCast(stray);
+    _ = mobs.hit(stray, mid, shed.stray_harm, 0);
+    if (mobs.alive(stray)) {
+        mobs.herd.set_stray(stray, false);
+        const over = engine.vecmath.distance(stray_mid, ring.center) - ring.radius + home_margin;
+        const run = mobs.row(stray).run;
+        mobs.state[stray] = .patrol;
+        mobs.timer[stray] = 0;
+        mobs.aim[stray] = engine.vecmath.unit(ring.center - stray_mid);
+        const drive_ticks = @ceil(@max(over, 0) / run);
+        mobs.herd.drive(stray, @intFromFloat(@min(255, drive_ticks)));
     }
-    if (r.hit(i, sm, d.self_harm, 0) != .down) {
-        r.state[i] = .recover;
-        r.timer[i] = d.recover;
-        r.aim[i] = .{ 0, 0 };
+    if (mobs.hit(i, stray_mid, shed.self_harm, 0) != .down) {
+        mobs.state[i] = .recover;
+        mobs.timer[i] = shed.recover;
+        mobs.aim[i] = .{ 0, 0 };
     }
     return .bump;
 }
 
 pub fn gap_ahead(
-    r: anytype,
+    mobs: anytype,
     i: usize,
     axis: usize,
     sign: f32,
     speed: i32,
     solid: *const grid.Tiles.Solid,
 ) i32 {
-    const base = r.base_of(i);
+    const base = mobs.base_of(i);
     var reach = speed;
     while (reach > 0) : (reach -= 1) {
-        var b = base;
-        b[axis] += sign * @as(f32, @floatFromInt(reach));
-        if (grid.Tiles.first_solid_in(solid, b) == null) return reach;
+        var moved = base;
+        moved[axis] += sign * @as(f32, @floatFromInt(reach));
+        if (grid.Tiles.first_solid_in(solid, moved) == null) return reach;
     }
     return 0;
 }
 
-pub fn roll_start(r: anytype, i: usize, f: kinds.Freewheel, away: @Vector(2, f32)) void {
+pub fn roll_start(mobs: anytype, i: usize, freewheel: kinds.Freewheel, away: @Vector(2, f32)) void {
     const axis: usize = if (@abs(away[0]) >= @abs(away[1])) 0 else 1;
     const ahead: [2]f32 = away;
     var dir = [2]f32{ 0, 0 };
-    dir[axis] = if (ahead[axis] >= 0) f.speed else -f.speed;
-    r.state[i] = .roll;
-    r.timer[i] = f.ticks;
-    r.aim[i] = dir;
+    dir[axis] = if (ahead[axis] >= 0) freewheel.speed else -freewheel.speed;
+    mobs.state[i] = .roll;
+    mobs.timer[i] = freewheel.ticks;
+    mobs.aim[i] = dir;
 }
 
 pub fn rolling(
-    r: anytype,
+    mobs: anytype,
     i: usize,
-    f: kinds.Freewheel,
+    freewheel: kinds.Freewheel,
     recover: u16,
     solid: *const grid.Tiles.Solid,
 ) ?types.Event {
-    const aim: [2]f32 = r.aim[i];
+    const aim: [2]f32 = mobs.aim[i];
     const axis: usize = if (aim[0] != 0) 0 else 1;
     const sign: f32 = if (aim[axis] > 0) 1 else -1;
-    const speed: i32 = @intFromFloat(f.speed);
-    const s = Roll.step(speed, gap_ahead(r, i, axis, sign, speed, solid));
-    const moved = sign * @as(f32, @floatFromInt(s.moved));
-    if (axis == 0) r.pos[i][0] += moved else r.pos[i][1] += moved;
-    r.walked[i] = s.moved > 0;
-    const m = r.middle(i);
-    for (0..r.n) |j| {
-        if (j == i or !r.alive(j) or !engine.vecmath.overlaps(r.body_of(i), r.body_of(j))) continue;
-        r.bump[i] = @intCast(j);
-        _ = r.hit(j, m, f.slam_harm, f.slam_poise);
-        return stop(r, i, f, m, f.stun, .bump);
+    const speed: i32 = @intFromFloat(freewheel.speed);
+    const roll_step = Roll.step(speed, gap_ahead(mobs, i, axis, sign, speed, solid));
+    const moved = sign * @as(f32, @floatFromInt(roll_step.moved));
+    if (axis == 0) mobs.pos[i][0] += moved else mobs.pos[i][1] += moved;
+    mobs.walked[i] = roll_step.moved > 0;
+    const mid = mobs.middle(i);
+    for (0..mobs.n) |j| {
+        if (j == i or !mobs.alive(j)) continue;
+        if (!engine.vecmath.overlaps(mobs.body_of(i), mobs.body_of(j))) continue;
+        mobs.bump[i] = @intCast(j);
+        _ = mobs.hit(j, mid, freewheel.slam_harm, freewheel.slam_poise);
+        return stop(mobs, i, freewheel, mid, freewheel.stun, .bump);
     }
-    if (s.stopped) return stop(r, i, f, m, f.stun, .slam);
-    if (r.timer[i] == 0) {
-        r.state[i] = .recover;
-        r.timer[i] = recover;
-        r.aim[i] = .{ 0, 0 };
+    if (roll_step.stopped) return stop(mobs, i, freewheel, mid, freewheel.stun, .slam);
+    if (mobs.timer[i] == 0) {
+        mobs.state[i] = .recover;
+        mobs.timer[i] = recover;
+        mobs.aim[i] = .{ 0, 0 };
     }
     return null;
 }
 
 fn stop(
-    r: anytype,
+    mobs: anytype,
     i: usize,
-    f: kinds.Freewheel,
-    m: @Vector(2, f32),
+    freewheel: kinds.Freewheel,
+    mid: @Vector(2, f32),
     ticks: u16,
-    e: types.Event,
+    event: types.Event,
 ) types.Event {
-    r.state[i] = .open;
-    if (r.hit(i, m, f.slam_harm, 0) != .down) {
-        r.state[i] = .open;
-        r.timer[i] = ticks;
-        r.aim[i] = .{ 0, 0 };
+    mobs.state[i] = .open;
+    if (mobs.hit(i, mid, freewheel.slam_harm, 0) != .down) {
+        mobs.state[i] = .open;
+        mobs.timer[i] = ticks;
+        mobs.aim[i] = .{ 0, 0 };
     }
-    return e;
+    return event;
 }
 
-pub fn rolled_into(r: anytype, i: usize, recover: u16) void {
-    r.state[i] = .recover;
-    r.timer[i] = recover;
-    r.aim[i] = .{ 0, 0 };
+pub fn rolled_into(mobs: anytype, i: usize, recover: u16) void {
+    mobs.state[i] = .recover;
+    mobs.timer[i] = recover;
+    mobs.aim[i] = .{ 0, 0 };
 }
 
 pub fn side_of(away: @Vector(2, f32), face: @Vector(2, f32), limit: f32) bool {
@@ -201,51 +205,51 @@ pub fn side_of(away: @Vector(2, f32), face: @Vector(2, f32), limit: f32) bool {
 }
 
 pub fn turnabout(
-    r: anytype,
+    mobs: anytype,
     i: usize,
-    t: kinds.Turnabout,
-    b: kinds.Blast,
+    turn_rules: kinds.Turnabout,
+    blast: kinds.Blast,
     away: @Vector(2, f32),
 ) bool {
-    if (r.state[i] != .brace and r.state[i] != .hiss) return false;
-    const cone = r.blasters.cone(i);
-    if (!side_of(away, cone, t.side)) return false;
+    if (mobs.state[i] != .brace and mobs.state[i] != .hiss) return false;
+    const cone = mobs.blasters.cone(i);
+    if (!side_of(away, cone, turn_rules.side)) return false;
     const from = @Vector(2, f32){ -away[0], -away[1] };
     const turn_left = @Vector(2, f32){ -cone[1], cone[0] };
     const dot = @reduce(.Add, turn_left * from);
     const to = if (dot < 0) turn_left else @Vector(2, f32){ cone[1], -cone[0] };
-    r.blasters.face_toward(i, to);
-    r.face[i] = to;
-    r.state[i] = .turn;
-    r.timer[i] = b.turn;
+    mobs.blasters.face_toward(i, to);
+    mobs.face[i] = to;
+    mobs.state[i] = .turn;
+    mobs.timer[i] = blast.turn;
     return true;
 }
 
 pub fn footing(
-    r: anytype,
+    mobs: anytype,
     i: usize,
-    f: kinds.Footing,
-    c: *const kinds.KindRow,
+    foot_rules: kinds.Footing,
+    kind: *const kinds.KindRow,
     away: @Vector(2, f32),
 ) ?types.Hit {
-    if (!r.walked[i]) return null;
-    const row = r.tripods.at(i);
+    if (!mobs.walked[i]) return null;
+    const row = mobs.tripods.at(i);
     row.legs += 1;
-    row.leg_clock = f.window;
-    if (row.legs < f.legs) return .slipped;
+    row.leg_clock = foot_rules.window;
+    if (row.legs < foot_rules.legs) return .slipped;
     row.legs = 0;
     row.leg_clock = 0;
-    r.state[i] = .flipped;
-    r.timer[i] = c.flip;
-    r.poise[i] = c.poise;
-    r.poise_rest[i] = 0;
-    r.aim[i] = engine.vecmath.scale(away, 1.8);
-    r.drop_count(i);
+    mobs.state[i] = .flipped;
+    mobs.timer[i] = kind.flip;
+    mobs.poise[i] = kind.poise;
+    mobs.poise_rest[i] = 0;
+    mobs.aim[i] = engine.vecmath.scale(away, 1.8);
+    mobs.drop_count(i);
     return .toppled;
 }
 
-pub fn tick_legs(r: anytype, i: usize) void {
-    const row = r.tripods.at(i);
+pub fn tick_legs(mobs: anytype, i: usize) void {
+    const row = mobs.tripods.at(i);
     if (row.leg_clock == 0) return;
     row.leg_clock -= 1;
     if (row.leg_clock == 0) row.legs = 0;

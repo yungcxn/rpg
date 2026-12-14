@@ -7,7 +7,7 @@ pub const Object = enum(u8) {
     rock,
     bush,
 
-    pub fn liftable(o: Object) bool {
-        return o != .bush;
+    pub fn liftable(self: Object) bool {
+        return self != .bush;
     }
 };

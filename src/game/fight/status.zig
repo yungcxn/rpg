@@ -31,10 +31,10 @@ pub const Resist = std.EnumArray(Kind, Affinity);
 
 /// normal to every status but mend (the player's own), with the given ones changed
 pub fn resist(comptime changed: anytype) Resist {
-    var r: Resist = .initFill(.normal);
-    r.set(.mend, .immune);
+    var out: Resist = .initFill(.normal);
+    out.set(.mend, .immune);
     for (std.meta.fieldNames(@TypeOf(changed))) |name| {
-        r.set(@field(Kind, name), @field(changed, name));
+        out.set(@field(Kind, name), @field(changed, name));
     }
-    return r;
+    return out;
 }

@@ -45,11 +45,11 @@ pub fn wreck_sound(kind: types.Kind) recipes.Id {
 pub fn crab_sound(
     mobs: *const Mobs,
     i: usize,
-    e: ?types.Event,
+    happened: ?types.Event,
     tick: u32,
 ) ?recipes.Id {
     const move: kinds.CrabMove = @fromBackingInt(@intCast(mobs.pick[i]));
-    const event = e orelse {
+    const event = happened orelse {
         if (mobs.state[i] != .chase or tick % crab_chase_ticks != 0) return null;
         return if (tick / crab_chase_ticks % 2 == 0) .crab_skitter else .crab_skitter_b;
     };
@@ -71,12 +71,12 @@ pub fn crab_sound(
 pub fn collie_sound(
     mobs: *const Mobs,
     i: usize,
-    e: ?types.Event,
+    happened: ?types.Event,
     tick: u32,
 ) ?recipes.Id {
     const move: kinds.CollieMove = @fromBackingInt(@intCast(mobs.pick[i]));
     const foot_ticks = 2 * collie_run_ticks;
-    const event = e orelse {
+    const event = happened orelse {
         if (mobs.state[i] != .chase or tick % foot_ticks != 0) return null;
         return if (tick / foot_ticks % 2 == 0) .collie_trot else .collie_trot_b;
     };
@@ -92,8 +92,8 @@ pub fn collie_sound(
     };
 }
 
-pub fn banger_sound(e: ?types.Event) ?recipes.Id {
-    const event = e orelse return null;
+pub fn banger_sound(happened: ?types.Event) ?recipes.Id {
+    const event = happened orelse return null;
     return switch (event) {
         .windup => .banger_kick,
         .lunge => .banger_stomp,
@@ -102,25 +102,25 @@ pub fn banger_sound(e: ?types.Event) ?recipes.Id {
 }
 
 // the filing shuffle sounds halfway through the filing, when the thing goes into its slot
-pub fn pigeon_sound(r: *const Mobs, i: usize, e: ?types.Event) ?recipes.Id {
-    if (e) |ev| return mob_sounds.get(ev);
-    const filed_at = r.row(i).decoy.?.file / 2;
-    return if (r.state[i] == .file and r.timer[i] == filed_at) .pigeon_file else null;
+pub fn pigeon_sound(mobs: *const Mobs, i: usize, event: ?types.Event) ?recipes.Id {
+    if (event) |happened| return mob_sounds.get(happened);
+    const filed_at = mobs.row(i).decoy.?.file / 2;
+    return if (mobs.state[i] == .file and mobs.timer[i] == filed_at) .pigeon_file else null;
 }
 
 pub fn mob_sound(
-    r: *const Mobs,
+    mobs: *const Mobs,
     i: usize,
-    e: ?types.Event,
+    event: ?types.Event,
     tick: u32,
 ) ?tripod.Heard {
-    const s = switch (r.kind[i]) {
-        .tripod => return tripod.sound(r, i, e, tick),
-        .crab => crab_sound(r, i, e, tick),
-        .collie => collie_sound(r, i, e, tick),
-        .banger => banger_sound(e),
-        .grazer, .kite => if (e) |ev| mob_sounds.get(ev) else null,
-        .pigeonhole => pigeon_sound(r, i, e),
+    const sound = switch (mobs.kind[i]) {
+        .tripod => return tripod.sound(mobs, i, event, tick),
+        .crab => crab_sound(mobs, i, event, tick),
+        .collie => collie_sound(mobs, i, event, tick),
+        .banger => banger_sound(event),
+        .grazer, .kite => if (event) |happened| mob_sounds.get(happened) else null,
+        .pigeonhole => pigeon_sound(mobs, i, event),
     } orelse return null;
-    return .{ .s = s };
+    return .{ .sound = sound };
 }

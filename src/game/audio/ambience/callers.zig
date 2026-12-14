@@ -137,9 +137,9 @@ pub fn habitats(where: ambience.Where) std.enums.EnumArray(Habitat, f32) {
 
 pub fn side_of(habitat: Habitat, where: ambience.Where, bits: u32) i8 {
     if (habitat != .forest or where.forest_pan == 0) return Heard.scatter(bits);
-    const off: i32 = @as(i32, @intCast(bits % 41)) - 20;
+    const pan_off: i32 = @as(i32, @intCast(bits % 41)) - 20;
     return @intCast(
-        std.math.clamp(@as(i32, where.forest_pan) + off, -engine.pan.side, engine.pan.side),
+        std.math.clamp(@as(i32, where.forest_pan) + pan_off, -engine.pan.side, engine.pan.side),
     );
 }
 

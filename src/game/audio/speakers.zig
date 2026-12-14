@@ -30,9 +30,9 @@ pub const Row = struct {
     steps: ?[4]f32 = null,
     gain: u8,
 
-    fn of(row: Row, c: Class) recipes.Id {
-        return switch (c) {
-            .a, .e, .i, .o, .u => row.vowels[@backingInt(c)],
+    fn of(row: Row, class: Class) recipes.Id {
+        return switch (class) {
+            .a, .e, .i, .o, .u => row.vowels[@backingInt(class)],
             .stop => row.stop,
             .hiss => row.hiss,
             .hum => row.hum,
@@ -95,12 +95,12 @@ pub const rows = [_]*const Row{ &person, &sign, &dish, &machine };
 
 // every sound a voice may make
 pub const sounds: sfx.Set = blk: {
-    var s: sfx.Set = .empty;
-    for (rows) |r| {
-        for (r.vowels) |v| s.insert(v);
-        for ([_]recipes.Id{ r.stop, r.hiss, r.hum }) |c| s.insert(c);
+    var set: sfx.Set = .empty;
+    for (rows) |row| {
+        for (row.vowels) |vowel| set.insert(vowel);
+        for ([_]recipes.Id{ row.stop, row.hiss, row.hum }) |sound| set.insert(sound);
     }
-    break :blk s;
+    break :blk set;
 };
 
 pub const Blip = struct { sound: recipes.Id, gain: u8, pitch: i8 };
@@ -108,7 +108,7 @@ pub const Blip = struct { sound: recipes.Id, gain: u8, pitch: i8 };
 // the blip of letter `i` of `page` (the one that just typed), null when it rests
 pub fn blip(row: *const Row, page: []const u8, i: usize) ?Blip {
     if (!std.ascii.isAlphabetic(page[i])) return null;
-    const w = word_at(page, i);
+    const word = word_at(page, i);
     const said = switch (row.on) {
         .letter => row.of(switch (std.ascii.toLower(page[i])) {
             'a' => .a,
@@ -116,22 +116,22 @@ pub fn blip(row: *const Row, page: []const u8, i: usize) ?Blip {
             'i' => .i,
             'o' => .o,
             'u' => .u,
-            'y' => if (i == w.first) .hum else .i,
+            'y' => if (i == word.first) .hum else .i,
             'b', 'c', 'd', 'g', 'k', 'p', 'q', 't' => .stop,
             'f', 'h', 'j', 's', 'v', 'x', 'z' => .hiss,
             else => .hum,
         }),
-        .word => if (w.first == i) row.vowels[0] else return null,
+        .word => if (word.first == i) row.vowels[0] else return null,
     };
-    const s = sentence_at(page, i);
+    const sentence = sentence_at(page, i);
     var gain: f32 = @floatFromInt(row.gain);
-    if (s.mark == '!') gain *= 1.25;
+    if (sentence.mark == '!') gain *= 1.25;
     const style = style_at(page, i);
     if (style == .bold) gain *= 1.15;
     const semis = if (row.steps) |steps|
         row.semis + steps[engine.hash.scramble(page[i]) & 3]
     else
-        row.semis + lilt(row, page, w, s, i, style);
+        row.semis + lilt(row, page, word, sentence, i, style);
     return .{
         .sound = said,
         .gain = @intFromFloat(@min(@round(gain), engine.Mixer.full)),
@@ -141,21 +141,29 @@ pub fn blip(row: *const Row, page: []const u8, i: usize) ?Blip {
 
 // a person's pitch in semitones: the word's level by its hash, a small step per letter, the
 // fall over the sentence, the shape its punctuation gives, emphasis up
-fn lilt(row: *const Row, page: []const u8, w: Word, s: Sentence, i: usize, style: text.Style) f32 {
+fn lilt(
+    row: *const Row,
+    page: []const u8,
+    word: Word,
+    sentence: Sentence,
+    i: usize,
+    style: text.Style,
+) f32 {
     const levels = [4]f32{ -1, -1.0 / 3.0, 1.0 / 3.0, 1 };
-    const h = w.hash;
-    const k: u32 = @intCast(i - w.first);
-    const step = @as(f32, @floatFromInt(engine.hash.scramble(h +% k) & 3)) / 3 - 0.5;
-    const span: f32 = @floatFromInt(@max(s.end - s.start, 1));
-    const pos = @as(f32, @floatFromInt(i - s.start)) / span;
-    var semis = row.contour * (levels[h & 3] + 0.25 * step + 0.5 - pos);
-    const along: f32 = if (w.last > w.first)
-        @as(f32, @floatFromInt(i - w.first)) / @as(f32, @floatFromInt(w.last - w.first))
+    const hash = word.hash;
+    const letter_in_word: u32 = @intCast(i - word.first);
+    const step_bits = engine.hash.scramble(hash +% letter_in_word) & 3;
+    const step = @as(f32, @floatFromInt(step_bits)) / 3 - 0.5;
+    const span: f32 = @floatFromInt(@max(sentence.end - sentence.start, 1));
+    const pos = @as(f32, @floatFromInt(i - sentence.start)) / span;
+    var semis = row.contour * (levels[hash & 3] + 0.25 * step + 0.5 - pos);
+    const along: f32 = if (word.last > word.first)
+        @as(f32, @floatFromInt(i - word.first)) / @as(f32, @floatFromInt(word.last - word.first))
     else
         1;
     var end_mark: u8 = 0;
-    for (page[w.start..w.end]) |ch| switch (ch) {
-        ',', '.', '!', '?' => end_mark = ch,
+    for (page[word.start..word.end]) |letter| switch (letter) {
+        ',', '.', '!', '?' => end_mark = letter,
         else => {},
     };
     const shape: f32 = switch (end_mark) {
@@ -164,7 +172,7 @@ fn lilt(row: *const Row, page: []const u8, w: Word, s: Sentence, i: usize, style
         '.' => -1.5 * along,
         else => 0,
     };
-    semis += row.lilt * (shape + @as(f32, if (s.mark == '!') 2 else 0));
+    semis += row.lilt * (shape + @as(f32, if (sentence.mark == '!') 2 else 0));
     semis += switch (style) {
         .plain => 0,
         .bold => 1,
@@ -181,16 +189,16 @@ const Word = struct { start: usize, end: usize, first: usize, last: usize, hash:
 fn word_at(page: []const u8, i: usize) Word {
     const start = if (std.mem.findLastAny(u8, page[0..i], " \n")) |gap| gap + 1 else 0;
     const end = std.mem.findAnyPos(u8, page, i, " \n") orelse page.len;
-    var w: Word = .{ .start = start, .end = end, .first = i, .last = i, .hash = 2166136261 };
+    var word: Word = .{ .start = start, .end = end, .first = i, .last = i, .hash = 2166136261 };
     var seen = false;
-    for (page[start..end], start..) |ch, k| {
-        if (!std.ascii.isAlphabetic(ch)) continue;
-        if (!seen) w.first = k;
+    for (page[start..end], start..) |letter, index| {
+        if (!std.ascii.isAlphabetic(letter)) continue;
+        if (!seen) word.first = index;
         seen = true;
-        w.last = k;
-        w.hash = (w.hash ^ std.ascii.toLower(ch)) *% 16777619;
+        word.last = index;
+        word.hash = (word.hash ^ std.ascii.toLower(letter)) *% 16777619;
     }
-    return w;
+    return word;
 }
 
 const Sentence = struct { start: usize, end: usize, mark: u8 };
@@ -204,18 +212,18 @@ fn sentence_at(page: []const u8, i: usize) Sentence {
 }
 
 fn style_at(page: []const u8, i: usize) text.Style {
-    var s: text.Style = .plain;
-    for (page[0..i]) |ch| if (text.marker(ch)) |m| {
-        s = text.layout.toggle(s, m);
+    var style: text.Style = .plain;
+    for (page[0..i]) |letter| if (text.marker(letter)) |mark| {
+        style = text.layout.toggle(style, mark);
     };
-    return s;
+    return style;
 }
 
 // playback speed for `semis` in the mixer's pitch steps, clamped to what a voice can play
 fn pitch_of(semis: f32) i8 {
     const speed = @exp2(semis / 12);
-    const p = @round((speed - 1) * engine.Mixer.pitch_unit);
-    return @intFromFloat(std.math.clamp(p, -128, 127));
+    const steps = @round((speed - 1) * engine.Mixer.pitch_unit);
+    return @intFromFloat(std.math.clamp(steps, -128, 127));
 }
 
 const t = std.testing;
@@ -223,15 +231,15 @@ const t = std.testing;
 test "letters speak, spaces and punctuation rest" {
     const page = "Hey, how are _you_?";
     for (rows) |row| {
-        for (page, 0..) |ch, i| {
-            const b = blip(row, page, i);
-            if (!std.ascii.isAlphabetic(ch)) try t.expect(b == null);
-            if (b) |x| try t.expect(sounds.contains(x.sound));
+        for (page, 0..) |letter, i| {
+            const blipped = blip(row, page, i);
+            if (!std.ascii.isAlphabetic(letter)) try t.expect(blipped == null);
+            if (blipped) |got| try t.expect(sounds.contains(got.sound));
         }
     }
     // a babble speaks every letter, vowels open in their own color
-    for (page, 0..) |ch, i| {
-        if (std.ascii.isAlphabetic(ch)) try t.expect(blip(&person, page, i) != null);
+    for (page, 0..) |letter, i| {
+        if (std.ascii.isAlphabetic(letter)) try t.expect(blip(&person, page, i) != null);
     }
     try t.expectEqual(recipes.Id.voice_e, blip(&person, page, 1).?.sound);
     try t.expectEqual(recipes.Id.voice_hiss, blip(&person, page, 0).?.sound);
@@ -240,13 +248,13 @@ test "letters speak, spaces and punctuation rest" {
 
 test "a sign reads a tick a word, on its first letter" {
     const page = "*East:* the old road.";
-    var n: usize = 0;
-    for (page, 0..) |_, i| if (blip(&sign, page, i)) |b| {
-        try t.expectEqual(recipes.Id.read, b.sound);
+    var count: usize = 0;
+    for (page, 0..) |_, i| if (blip(&sign, page, i)) |blipped| {
+        try t.expectEqual(recipes.Id.read, blipped.sound);
         try t.expect(i == 1 or page[i - 1] == ' ');
-        n += 1;
+        count += 1;
     };
-    try t.expectEqual(@as(usize, 4), n);
+    try t.expectEqual(@as(usize, 4), count);
 }
 
 test "pitch: a question rises into its end, an ! lifts and swells, a full stop falls" {
@@ -265,17 +273,17 @@ test "pitch: a question rises into its end, an ! lifts and swells, a full stop f
 }
 
 test "same word, same mumble; a machine steps through its four pitches evenly" {
-    const a = blip(&person, "the old road and the pond", 2).?;
-    const b = blip(&person, "the old road and the pond", 2).?;
-    try t.expectEqual(a, b);
+    const first = blip(&person, "the old road and the pond", 2).?;
+    const second = blip(&person, "the old road and the pond", 2).?;
+    try t.expectEqual(first, second);
     const row = &machine;
     var seen: [4]bool = @splat(false);
-    for ("sold out, *clunk* the coins") |ch| {
-        const s = [1]u8{ch};
-        const x = blip(&machine, &s, 0) orelse continue;
+    for ("sold out, *clunk* the coins") |letter| {
+        const single = [1]u8{letter};
+        const got = blip(&machine, &single, 0) orelse continue;
         var hit = false;
-        for (row.steps.?, 0..) |st, k| {
-            if (x.pitch != pitch_of(row.semis + st)) continue;
+        for (row.steps.?, 0..) |step, k| {
+            if (got.pitch != pitch_of(row.semis + step)) continue;
             seen[k] = true;
             hit = true;
         }
@@ -294,20 +302,20 @@ test "pitch steps: an octave down is half speed, up clamps at the mixer's limit"
 test "a person's vowels sing at e5 (i and u a little higher), a chirp at a6, a dish at c6" {
     const rate = engine.synth.rate;
     const e5 = recipes.voice_hz;
-    const Note = struct { s: recipes.Id, hz: f64 };
+    const Note = struct { sound: recipes.Id, hz: f64 };
     const notes = [_]Note{
-        .{ .s = .voice_a, .hz = e5 * 0.985 }, .{ .s = .voice_e, .hz = e5 * 1.015 },
-        .{ .s = .voice_i, .hz = e5 * 1.103 }, .{ .s = .voice_u, .hz = e5 * 1.044 },
-        .{ .s = .voice_o, .hz = e5 * 0.955 }, .{ .s = .chirp, .hz = 1760 },
-        .{ .s = .dish_tone, .hz = 1046.5 },
+        .{ .sound = .voice_a, .hz = e5 * 0.985 }, .{ .sound = .voice_e, .hz = e5 * 1.015 },
+        .{ .sound = .voice_i, .hz = e5 * 1.103 }, .{ .sound = .voice_u, .hz = e5 * 1.044 },
+        .{ .sound = .voice_o, .hz = e5 * 0.955 }, .{ .sound = .chirp, .hz = 1760 },
+        .{ .sound = .dish_tone, .hz = 1046.5 },
     };
     const semitone = std.math.pow(f64, 2, 1.0 / 12.0);
-    for (notes) |n| {
-        const x = sfx.decoded(n.s);
-        const part = x[x.len / 8 .. x.len * 7 / 8];
-        const at = engine.Meter.tone_power(part, n.hz, rate);
-        const up = engine.Meter.tone_power(part, n.hz * semitone, rate);
-        const down = engine.Meter.tone_power(part, n.hz / semitone, rate);
+    for (notes) |note| {
+        const samples = sfx.decoded(note.sound);
+        const part = samples[samples.len / 8 .. samples.len * 7 / 8];
+        const at = engine.Meter.tone_power(part, note.hz, rate);
+        const up = engine.Meter.tone_power(part, note.hz * semitone, rate);
+        const down = engine.Meter.tone_power(part, note.hz / semitone, rate);
         try t.expect(at > 2 * @max(up, down));
     }
 }

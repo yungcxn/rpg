@@ -14,9 +14,11 @@ comptime {
     const tick = 1.0 / 60.0;
     const rise = @as(f32, beam.blink - beam.snow - 1) * tick;
     const last = @as(f32, beam.count - beam.blink - beam.blink_ticks) * tick;
-    if (@abs(recipes.tripod_whine_rise - rise) > 1e-4 or
-        @abs(recipes.tripod_blink - @as(f32, beam.blink_ticks) * tick) > 1e-4 or
-        @abs(recipes.tripod_whine_last - last) > 1e-4)
+    const blink = @as(f32, beam.blink_ticks) * tick;
+    const rise_off = @abs(recipes.tripod_whine_rise - rise) > 1e-4;
+    const blink_off = @abs(recipes.tripod_blink - blink) > 1e-4;
+    const last_off = @abs(recipes.tripod_whine_last - last) > 1e-4;
+    if (rise_off or blink_off or last_off)
         @compileError("the tripod's whine no longer matches its beam's blink and burst");
 }
 
@@ -32,24 +34,24 @@ const lens_behind = @Vector(2, f32){ 23, 5 };
 
 pub const Phase = enum { sight, focus, snow, blink, burst };
 
-pub fn phase(r: *const Mobs, i: usize) ?Phase {
-    if (r.state[i] == .burst) return .burst;
-    if (r.state[i] != .count or r.tripods.of(i).count == 0) return null;
-    const c = r.tripods.of(i).count;
-    if (c >= beam.blink and c < beam.blink + beam.blink_ticks) return .blink;
-    if (c >= beam.snow) return .snow;
-    return if (c >= beam.focus) .focus else .sight;
+pub fn phase(mobs: *const Mobs, i: usize) ?Phase {
+    if (mobs.state[i] == .burst) return .burst;
+    if (mobs.state[i] != .count or mobs.tripods.of(i).count == 0) return null;
+    const count = mobs.tripods.of(i).count;
+    if (count >= beam.blink and count < beam.blink + beam.blink_ticks) return .blink;
+    if (count >= beam.snow) return .snow;
+    return if (count >= beam.focus) .focus else .sight;
 }
 
-pub fn lens_at(r: *const Mobs, i: usize) @Vector(2, f32) {
-    const core = lens_px.get(engine.Strip.facing(r.face[i]))[0] orelse lens_behind;
-    return r.pos[i] + core;
+pub fn lens_at(mobs: *const Mobs, i: usize) @Vector(2, f32) {
+    const core = lens_px.get(engine.Strip.facing(mobs.face[i]))[0] orelse lens_behind;
+    return mobs.pos[i] + core;
 }
 
-pub const Heard = struct { s: recipes.Id, pitch: i8 = 0 };
-pub fn sound(r: *const Mobs, i: usize, e: ?types.Event, tick: u32) ?Heard {
-    if (e) |ev| return .{
-        .s = switch (ev) {
+pub const Heard = struct { sound: recipes.Id, pitch: i8 = 0 };
+pub fn sound(mobs: *const Mobs, i: usize, event: ?types.Event, tick: u32) ?Heard {
+    if (event) |happened| return .{
+        .sound = switch (happened) {
             .alert => .tripod_spot,
             .windup => .tripod_cock,
             .lunge => .tripod_stab,
@@ -63,23 +65,24 @@ pub fn sound(r: *const Mobs, i: usize, e: ?types.Event, tick: u32) ?Heard {
             .brake, .blind, .slam, .bump, .fetch, .caught, .jammed, .scent => unreachable,
         },
     };
-    const c = r.tripods.of(i).count;
-    if (r.state[i] == .count and r.tripods.of(i).lost == 0 and c > 0) {
-        if (c == beam.snow + 1) return .{ .s = .tripod_whine };
-        if (c >= beam.snow) return null;
-        const every: u8 = if (c >= beam.focus) 8 else 15;
-        if (c % every != 0) return null;
-        const up: i32 = @divTrunc(@as(i32, c) * max_pitch, beam.count);
-        return .{ .s = .tripod_tick, .pitch = @intCast(up) };
+    const count = mobs.tripods.of(i).count;
+    const counting = mobs.state[i] == .count and mobs.tripods.of(i).lost == 0;
+    if (counting and count > 0) {
+        if (count == beam.snow + 1) return .{ .sound = .tripod_whine };
+        if (count >= beam.snow) return null;
+        const every: u8 = if (count >= beam.focus) 8 else 15;
+        if (count % every != 0) return null;
+        const up: i32 = @divTrunc(@as(i32, count) * max_pitch, beam.count);
+        return .{ .sound = .tripod_tick, .pitch = @intCast(up) };
     }
-    const leg = stepped(r, i, tick) orelse return null;
-    return .{ .s = if (leg == 1) .tripod_step_b else .tripod_step };
+    const leg = stepped(mobs, i, tick) orelse return null;
+    return .{ .sound = if (leg == 1) .tripod_step_b else .tripod_step };
 }
 
 pub const feet_px = [3]@Vector(2, f32){ .{ 0, 3 }, .{ 13, -3 }, .{ -13, -3 } };
-pub fn stepped(r: *const Mobs, i: usize, tick: u32) ?usize {
-    if (!r.walked[i] or tick == 0) return null;
-    const swing: u32 = if (r.state[i] == .chase) seek_swing else wander_swing;
+pub fn stepped(mobs: *const Mobs, i: usize, tick: u32) ?usize {
+    if (!mobs.walked[i] or tick == 0) return null;
+    const swing: u32 = if (mobs.state[i] == .chase) seek_swing else wander_swing;
     if (tick % swing != 0) return null;
     return (tick / swing + 2) % 3;
 }

@@ -62,8 +62,8 @@ test "a dawn chorus, a midday lull" {
     const ten = 10 * 60 * engine.layout.ticks_per_second;
     const at = struct {
         fn birds(hour: f32) u32 {
-            const w = probe.at_hour(hour, probe.near_to(.forest, 3));
-            return probe.total(probe.called(0, ten, w), &probe.day_birds);
+            const where = probe.at_hour(hour, probe.near_to(.forest, 3));
+            return probe.total(probe.called(0, ten, where), &probe.day_birds);
         }
     }.birds;
     const dawn = at(6);
@@ -75,7 +75,7 @@ test "a dawn chorus, a midday lull" {
 
 test "callers start at random ticks: gaps short and long (poisson), some answered" {
     const t = std.testing;
-    const w: ambience.Where = .{
+    const where: ambience.Where = .{
         .tick = 0,
         .hour = 9,
         .near = probe.near_to(.forest, 0),
@@ -87,23 +87,25 @@ test "callers start at random ticks: gaps short and long (poisson), some answere
     var spans: u32 = 0;
     var gaps: u32 = 0;
     var answered: u32 = 0;
-    var x = w;
+    var moment = where;
     for (0..60 * 60 * engine.layout.ticks_per_second) |i| {
-        x.tick = @intCast(i);
-        for (ambience.sounds(x).calls.slice()) |e| {
-            if (e.call != call_ids.id(&calls.wren)) continue;
-            answered += @intFromBool(e.answers > 0);
-            if (last) |l| {
-                shortest = @min(shortest, x.tick - l);
-                longest = @max(longest, x.tick - l);
-                spans += x.tick - l;
+        moment.tick = @intCast(i);
+        for (ambience.sounds(moment).calls.slice()) |played| {
+            if (played.call != call_ids.id(&calls.wren)) continue;
+            answered += @intFromBool(played.answers > 0);
+            if (last) |previous| {
+                shortest = @min(shortest, moment.tick - previous);
+                longest = @max(longest, moment.tick - previous);
+                spans += moment.tick - previous;
                 gaps += 1;
             }
-            last = x.tick;
+            last = moment.tick;
         }
     }
     const mean = spans / gaps;
-    try t.expect(gaps >= 30 and shortest < mean / 4 and longest > 2 * mean);
+    try t.expect(gaps >= 30);
+    try t.expect(shortest < mean / 4);
+    try t.expect(longest > 2 * mean);
     try t.expect(answered > gaps / 5 and answered < gaps * 3 / 4);
 }
 
@@ -135,20 +137,20 @@ test "the night: owl pairs and steps by the forest, a nightjar over the field, a
     for (0..half_hour) |i| {
         x.tick = @intCast(i);
         const fox_id = call_ids.id(&calls.fox);
-        for (ambience.sounds(x).calls.slice()) |e| if (e.call == fox_id) try t.expect(
-            e.far >= 170,
+        for (ambience.sounds(x).calls.slice()) |played| if (played.call == fox_id) try t.expect(
+            played.far >= 170,
         );
     }
 }
 
 test "far calls are quieter: the gain falls with how far" {
-    var h: Heard = .{};
-    h.call_from(&calls.crow, 1, 0, 0, 0);
-    h.call_from(&calls.crow, 1, 0, 255, 0);
-    try std.testing.expectEqual(@as(u8, Heard.near_loud), h.calls.items[0].gain);
+    var heard: Heard = .{};
+    heard.call_from(&calls.crow, 1, 0, 0, 0);
+    heard.call_from(&calls.crow, 1, 0, 255, 0);
+    try std.testing.expectEqual(@as(u8, Heard.near_loud), heard.calls.items[0].gain);
     try std.testing.expectEqual(
         @as(u8, Heard.near_loud - Heard.far_quiet),
-        h.calls.items[1].gain,
+        heard.calls.items[1].gain,
     );
 }
 
@@ -159,13 +161,13 @@ test "one shots wander a little in pitch and loudness" {
     var gains = std.AutoHashMapUnmanaged(u8, void).empty;
     defer gains.deinit(t.allocator);
     for (0..5 * 60 * engine.layout.ticks_per_second) |i| {
-        const h = ambience.sounds(
+        const heard = ambience.sounds(
             .{ .tick = @intCast(i), .hour = 23, .water = .{ 0, 0 }, .at = .{ 0, 0 } },
         );
-        const water = h.shots.of(.water) orelse continue;
-        const p = water.pitch;
-        try t.expect(@abs(p) <= Heard.pitch_jitter);
-        try pitches.put(t.allocator, p, {});
+        const water = heard.shots.of(.water) orelse continue;
+        const pitch = water.pitch;
+        try t.expect(@abs(pitch) <= Heard.pitch_jitter);
+        try pitches.put(t.allocator, pitch, {});
         try gains.put(t.allocator, water.gain, {});
     }
     try t.expect(pitches.count() >= 8 and gains.count() >= 8);
@@ -178,8 +180,8 @@ test "cicadas sing in choruses by day, never as a drone, the higurashi at dusk" 
     var last: u32 = 0;
     for (0..ten_minutes) |i| {
         const tick: u32 = @intCast(i);
-        const c = ambience.cicada(tick, 12) orelse continue;
-        try t.expect(c == &calls.cicada or c == &calls.cicada_abura);
+        const call = ambience.cicada(tick, 12) orelse continue;
+        try t.expect(call == &calls.cicada or call == &calls.cicada_abura);
         noon_calls += 1;
         longest_quiet = @max(longest_quiet, tick - last);
         last = tick;
@@ -188,8 +190,8 @@ test "cicadas sing in choruses by day, never as a drone, the higurashi at dusk" 
     try t.expect(longest_quiet >= ambience.chorus_ticks);
     var dusk: u32 = 0;
     for (0..ten_minutes) |i| {
-        const c = ambience.cicada(@intCast(i), 18) orelse continue;
-        try t.expectEqual(&calls.higurashi, c);
+        const call = ambience.cicada(@intCast(i), 18) orelse continue;
+        try t.expectEqual(&calls.higurashi, call);
         dusk += 1;
     }
     try t.expect(dusk > 0);
@@ -288,17 +290,18 @@ test "sounds from a place come from its side, louder nearer" {
     for (0..10 * 60 * engine.layout.ticks_per_second) |i| {
         const tick: u32 = @intCast(i);
         const far_left: [2]f32 = .{ -60, 0 };
-        const l = ambience.sounds(
+        const from_left = ambience.sounds(
             .{ .tick = tick, .hour = 22, .water = far_left, .at = .{ 0, 0 } },
         );
-        if (l.shots.of(.water) != null) left = l;
+        if (from_left.shots.of(.water) != null) left = from_left;
         const near_right: [2]f32 = .{ 20, 10 };
-        const r = ambience.sounds(
+        const from_right = ambience.sounds(
             .{ .tick = tick, .hour = 22, .water = near_right, .at = .{ 0, 0 } },
         );
-        if (r.shots.of(.water) != null) right = r;
+        if (from_right.shots.of(.water) != null) right = from_right;
     }
-    try t.expect(left.?.shots.of(.water).?.pan < 0 and right.?.shots.of(.water).?.pan > 0);
+    try t.expect(left.?.shots.of(.water).?.pan < 0);
+    try t.expect(right.?.shots.of(.water).?.pan > 0);
     try t.expect(left.?.shots.of(.water).?.gain < right.?.shots.of(.water).?.gain);
 }
 
@@ -388,11 +391,11 @@ test "relics: each tile away duller, wetter and quieter, every call its own sing
         .near = probe.near_to(.relic, 0),
         .at = .{ 0, 0 },
     };
-    var w = by;
+    var where = by;
     for (0..ten_minutes) |i| {
-        w.tick = @intCast(i);
-        const h = ambience.sounds(w);
-        for (h.calls.slice()) |c| {
+        where.tick = @intCast(i);
+        const heard = ambience.sounds(where);
+        for (heard.calls.slice()) |c| {
             const slot: usize = slot: {
                 if (c.call == call_ids.id(&calls.relic_ping)) break :slot 0;
                 if (c.call == call_ids.id(&calls.relic_creak)) break :slot 1;
@@ -432,18 +435,19 @@ fn takes_lufs(s: ambience.RelicSound, tiles: u8, is_live: bool) !f32 {
         const tick: u32 = @intCast(k * seed_stride);
         mixer.* = .init(tables.no_beds);
         mixer.set_room(room);
-        var h: Heard = .{ .tick = tick };
+        var heard: Heard = .{ .tick = tick };
         const pan = Heard.scatter(engine.Rng.mix(tick, 2));
         if (is_live) {
-            h.call_from(live(s), engine.Rng.hash(tick, 1), pan, ambience.relic_away(s, tiles), 0);
-            mixer.play_call(h.calls.items[0]);
+            const away = ambience.relic_away(s, tiles);
+            heard.call_from(live(s), engine.Rng.hash(tick, 1), pan, away, 0);
+            mixer.play_call(heard.calls.items[0]);
         } else {
-            h.add(
+            heard.add(
                 baked(s),
                 Heard.falloff(@floatFromInt(tiles), ambience.relic_heard),
                 pan,
             );
-            const shot = h.shots.slice()[0];
+            const shot = heard.shots.slice()[0];
             mixer.play(@backingInt(shot.sound), shot.gain, shot.pan, shot.pitch);
         }
         mixer.mix(out);

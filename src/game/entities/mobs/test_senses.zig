@@ -25,12 +25,12 @@ fn patrol_once(
     state: types.State,
     event: ?types.Event,
 } {
-    var r = lone(kind);
-    r.air[0] = own;
-    r.target_air = target;
-    const m = r.middle(0);
-    const e = r.update(0, .{ m[0] + dx, m[1] }, 0, &open_ground);
-    return .{ .state = r.state[0], .event = e };
+    var mobs = lone(kind);
+    mobs.air[0] = own;
+    mobs.target_air = target;
+    const mid = mobs.middle(0);
+    const event = mobs.update(0, .{ mid[0] + dx, mid[1] }, 0, &open_ground);
+    return .{ .state = mobs.state[0], .event = event };
 }
 
 const smoked: Clouds.Air = .{ .smoked = true };
@@ -63,33 +63,33 @@ test "a nose in the player's scent knows where they are, far past its spot; no n
 }
 
 test "a tracked nose keeps the chase past its give up; out of the scent it lets go" {
-    var r = lone(.grazer);
-    r.state[0] = .chase;
-    r.air[0] = tracked;
-    const m = r.middle(0);
-    const far = @Vector(2, f32){ m[0] + kinds.table.get(.grazer).senses.give_up * 2, m[1] };
-    _ = r.update(0, far, 0, &open_ground);
-    try t.expectEqual(types.State.chase, r.state[0]);
-    r.air[0] = .{};
-    _ = r.update(0, far, 1, &open_ground);
-    try t.expectEqual(types.State.patrol, r.state[0]);
+    var mobs = lone(.grazer);
+    mobs.state[0] = .chase;
+    mobs.air[0] = tracked;
+    const mid = mobs.middle(0);
+    const far = @Vector(2, f32){ mid[0] + kinds.table.get(.grazer).senses.give_up * 2, mid[1] };
+    _ = mobs.update(0, far, 0, &open_ground);
+    try t.expectEqual(types.State.chase, mobs.state[0]);
+    mobs.air[0] = .{};
+    _ = mobs.update(0, far, 1, &open_ground);
+    try t.expectEqual(types.State.patrol, mobs.state[0]);
 }
 
 // a counting tripod's beam over `ticks` with the target still: how far it ends from it
 fn lock_miss(chaff: u4, ticks: u32) f32 {
-    var r = lone(.tripod);
-    r.state[0] = .count;
-    r.face[0] = .{ 1, 0 };
-    r.air[0] = .{ .chaff = chaff };
-    const f = r.feet(0);
-    const target = @Vector(2, f32){ f[0] + 60, f[1] };
-    r.tripods.at(0).beam = target;
+    var mobs = lone(.tripod);
+    mobs.state[0] = .count;
+    mobs.face[0] = .{ 1, 0 };
+    mobs.air[0] = .{ .chaff = chaff };
+    const feet = mobs.feet(0);
+    const target = @Vector(2, f32){ feet[0] + 60, feet[1] };
+    mobs.tripods.at(0).beam = target;
     var most: f32 = 0;
     for (0..ticks) |k| {
-        r.tripods.at(0).count = 1;
-        _ = r.update(0, target, @intCast(k), &open_ground);
-        const b = r.tripods.of(0).beam;
-        most = @max(most, @abs(b[0] - target[0]) + @abs(b[1] - target[1]));
+        mobs.tripods.at(0).count = 1;
+        _ = mobs.update(0, target, @intCast(k), &open_ground);
+        const beam_end = mobs.tripods.of(0).beam;
+        most = @max(most, @abs(beam_end[0] - target[0]) + @abs(beam_end[1] - target[1]));
     }
     return most;
 }
@@ -100,7 +100,7 @@ test "chaff scatters a counting tripod's lock round the target; clear air holds 
     const thick = lock_miss(Clouds.most, 60);
     try t.expect(thick > 8);
     try t.expect(thick <= Clouds.most * 2 * 2);
-    var r = lone(.grazer);
-    r.air[0] = .{ .chaff = Clouds.most };
-    try t.expect(!r.chaffed(0));
+    var mobs = lone(.grazer);
+    mobs.air[0] = .{ .chaff = Clouds.most };
+    try t.expect(!mobs.chaffed(0));
 }

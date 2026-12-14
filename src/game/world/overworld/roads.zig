@@ -7,80 +7,85 @@ const Builder = @import("Builder.zig");
 const bake = @import("bake.zig");
 const art_ground = @import("../../art/ground.zig");
 
-pub fn way(b: *Builder, x0: i32, y0: i32, x1: i32, y1: i32) void {
+pub fn way(builder: *Builder, x0: i32, y0: i32, x1: i32, y1: i32) void {
     var y = y0;
     while (y <= y1) : (y += 1) {
         var x = x0;
         while (x <= x1) : (x += 1) {
             const band = x < grid.forest_band or y < grid.forest_band or
                 x >= grid.w - grid.forest_band or y >= grid.h - grid.forest_band;
-            if (!band) b.require_free(x, y);
-            b.kind[@intCast(y)][@intCast(x)] = .path;
+            if (!band) builder.require_free(x, y);
+            builder.kind[@intCast(y)][@intCast(x)] = .path;
         }
     }
 }
 
-pub fn road_at(b: *const Builder, x: i32, y: i32) bool {
-    const cx: usize = @intCast(std.math.clamp(x, 0, grid.w - 1));
-    const cy: usize = @intCast(std.math.clamp(y, 0, grid.h - 1));
-    return b.kind[cy][cx] == .path;
+pub fn road_at(builder: *const Builder, x: i32, y: i32) bool {
+    const column: usize = @intCast(std.math.clamp(x, 0, grid.w - 1));
+    const row: usize = @intCast(std.math.clamp(y, 0, grid.h - 1));
+    return builder.kind[row][column] == .path;
 }
 
-pub fn wide(b: *const Builder, x: i32, y: i32) bool {
-    const across_y = road_at(b, x, y - 1) or road_at(b, x, y + 1);
-    const across_x = road_at(b, x - 1, y) or road_at(b, x + 1, y);
+pub fn wide(builder: *const Builder, x: i32, y: i32) bool {
+    const across_y = road_at(builder, x, y - 1) or road_at(builder, x, y + 1);
+    const across_x = road_at(builder, x - 1, y) or road_at(builder, x + 1, y);
     return across_y and across_x;
 }
 
-pub fn quad(b: *const Builder, x: i32, y: i32, dx: i32, dy: i32) art_ground.way.Quad {
-    const vertical = road_at(b, x, y + dy);
-    const horizontal = road_at(b, x + dx, y);
+pub fn quad(builder: *const Builder, x: i32, y: i32, dx: i32, dy: i32) art_ground.way.Quad {
+    const vertical = road_at(builder, x, y + dy);
+    const horizontal = road_at(builder, x + dx, y);
     if (!vertical and !horizontal) return .convex;
     if (!vertical) return .along_x;
     if (!horizontal) return .along_y;
-    return if (road_at(b, x + dx, y + dy)) .inside else .concave;
+    return if (road_at(builder, x + dx, y + dy)) .inside else .concave;
 }
 
-pub fn run(b: *const Builder, x: i32, y: i32, dx: i32, dy: i32) i32 {
-    var n: i32 = 0;
-    var cx = x + dx;
-    var cy = y + dy;
-    while (cx >= 0 and cy >= 0 and cx < grid.w and cy < grid.h and road_at(b, cx, cy)) : ({
-        cx += dx;
-        cy += dy;
-        n += 1;
+pub fn run(builder: *const Builder, x: i32, y: i32, dx: i32, dy: i32) i32 {
+    var length: i32 = 0;
+    var column = x + dx;
+    var row = y + dy;
+    while (Builder.in_map(column, row) and road_at(builder, column, row)) : ({
+        column += dx;
+        row += dy;
+        length += 1;
     }) {}
-    return n;
+    return length;
 }
 
-pub fn way_cell(b: *const Builder, x: i32, y: i32) u32 {
-    const q = [4]art_ground.way.Quad{
-        quad(b, x, y, -1, -1), quad(b, x, y, 1, -1), quad(b, x, y, -1, 1), quad(b, x, y, 1, 1),
+pub fn way_cell(builder: *const Builder, x: i32, y: i32) u32 {
+    const quads = [4]art_ground.way.Quad{
+        quad(builder, x, y, -1, -1),
+        quad(builder, x, y, 1, -1),
+        quad(builder, x, y, -1, 1),
+        quad(builder, x, y, 1, 1),
     };
-    if (std.mem.allEqual(art_ground.way.Quad, &q, .inside)) {
-        const along_x = run(b, x, y, -1, 0) + run(b, x, y, 1, 0) >=
-            run(b, x, y, 0, -1) + run(b, x, y, 0, 1);
+    if (std.mem.allEqual(art_ground.way.Quad, &quads, .inside)) {
+        const along_x = run(builder, x, y, -1, 0) + run(builder, x, y, 1, 0) >=
+            run(builder, x, y, 0, -1) + run(builder, x, y, 0, 1);
         const middle = if (along_x) &art_ground.way.middle_x else &art_ground.way.middle_y;
         return middle[bake.hash(@intCast(x), @intCast(y)) % middle.len];
     }
-    for (art_ground.way.tiles) |t| if (std.mem.eql(art_ground.way.Quad, &t[0], &q)) return t[1];
-    Builder.fail("no way tile for {d},{d}: {any}", .{ x, y, q });
+    for (art_ground.way.tiles) |tile| {
+        if (std.mem.eql(art_ground.way.Quad, &tile[0], &quads)) return tile[1];
+    }
+    Builder.fail("no way tile for {d},{d}: {any}", .{ x, y, quads });
 }
 
-pub fn ground_cell(b: *const Builder, x: i32, y: i32) u32 {
-    switch (b.kind[@intCast(y)][@intCast(x)]) {
+pub fn ground_cell(builder: *const Builder, x: i32, y: i32) u32 {
+    switch (builder.kind[@intCast(y)][@intCast(x)]) {
         .path => {
-            if (wide(b, x, y)) return way_cell(b, x, y);
+            if (wide(builder, x, y)) return way_cell(builder, x, y);
             var sides: usize = 0;
-            if (is(b, x, y - 1, .path)) sides |= 1;
-            if (is(b, x + 1, y, .path)) sides |= 2;
-            if (is(b, x, y + 1, .path)) sides |= 4;
-            if (is(b, x - 1, y, .path)) sides |= 8;
+            if (is(builder, x, y - 1, .path)) sides |= 1;
+            if (is(builder, x + 1, y, .path)) sides |= 2;
+            if (is(builder, x, y + 1, .path)) sides |= 4;
+            if (is(builder, x - 1, y, .path)) sides |= 8;
             return art_ground.path_by_sides[sides];
         },
         .sand => {
-            const row = slice_index(is(b, x, y - 1, .sand), is(b, x, y + 1, .sand));
-            const col = slice_index(is(b, x - 1, y, .sand), is(b, x + 1, y, .sand));
+            const row = slice_index(is(builder, x, y - 1, .sand), is(builder, x, y + 1, .sand));
+            const col = slice_index(is(builder, x - 1, y, .sand), is(builder, x + 1, y, .sand));
             return art_ground.sand[row][col];
         },
         .grass => return grass_cell(x, y),
@@ -97,9 +102,9 @@ fn grass_cell(x: i32, y: i32) u32 {
     return art_ground.floor[pick];
 }
 
-pub fn is(b: *const Builder, x: i32, y: i32, k: Builder.Kind) bool {
-    if (x < 0 or y < 0 or x >= grid.w or y >= grid.h) return false;
-    return b.kind[@intCast(y)][@intCast(x)] == k;
+pub fn is(builder: *const Builder, x: i32, y: i32, kind: Builder.Kind) bool {
+    if (!Builder.in_map(x, y)) return false;
+    return builder.kind[@intCast(y)][@intCast(x)] == kind;
 }
 
 pub fn slice_index(has_before: bool, has_after: bool) usize {

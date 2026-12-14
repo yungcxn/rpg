@@ -54,60 +54,60 @@ const voicing = std.enums.EnumArray(Person, Voicing).init(.{
 });
 
 fn said(
-    comptime l: *const Strings,
+    comptime strings: *const Strings,
     comptime who: Person,
     comptime form: Form.FormId,
 ) dialogue.Speech {
-    const v = voicing.get(who);
-    const words = l.replies.get(who).get(form) orelse
+    const voiced = voicing.get(who);
+    const words = strings.replies.get(who).get(form) orelse
         @compileError(@tagName(who) ++ " as " ++ @tagName(form) ++ " has no words");
-    return dialogue.speech(words, v.voice, v.speaker);
+    return dialogue.speech(words, voiced.voice, voiced.speaker);
 }
 
 /// every words cell of a language as a speech, for fit checks
-pub fn replies_of(comptime l: *const Strings) []const dialogue.Speech {
+pub fn replies_of(comptime strings: *const Strings) []const dialogue.Speech {
     var out: []const dialogue.Speech = &.{};
     for (std.enums.values(Person)) |who| for (std.enums.values(Form.FormId)) |form| {
-        if (l.replies.get(who).get(form) != null) out = out ++ .{said(l, who, form)};
+        if (strings.replies.get(who).get(form) != null) out = out ++ .{said(strings, who, form)};
     };
     return out;
 }
 
 /// the table in a language: who says what is the same in every one, only the words differ
-pub fn table_of(comptime l: *const Strings) std.enums.EnumArray(Person, Row) {
+pub fn table_of(comptime strings: *const Strings) std.enums.EnumArray(Person, Row) {
     return .init(.{
         .princess = .init(.{
-            .human = .{ .knows = .{ .says = said(l, .princess, .human) } },
+            .human = .{ .knows = .{ .says = said(strings, .princess, .human) } },
             .wolf = .{ .knows = .{
-                .says = said(l, .princess, .wolf),
+                .says = said(strings, .princess, .wolf),
                 .stance = .{ .back_px = 5 },
             } },
             .cyborg = .{ .mistakes = .{
                 .as = "the peddler's robot, come round to sell again",
-                .reaction = .{ .says = said(l, .princess, .cyborg) },
+                .reaction = .{ .says = said(strings, .princess, .cyborg) },
             } },
             .vampire = .{ .mistakes = .{
                 .as = "a night thing at her window",
                 .reaction = .{
-                    .says = said(l, .princess, .vampire),
+                    .says = said(strings, .princess, .vampire),
                     .stance = .{ .back_px = 3, .turns = true, .flinch = true },
                 },
             } },
             .leopard = .{ .mistakes = .{
                 .as = "a big cat run off from the fair",
                 .reaction = .{
-                    .says = said(l, .princess, .leopard),
+                    .says = said(strings, .princess, .leopard),
                     .stance = .{ .back_px = 8, .flinch = true },
                     .gift = .apple,
                 },
             } },
         }),
         .vending = .init(.{
-            .human = .{ .knows = .{ .says = said(l, .vending, .human) } },
+            .human = .{ .knows = .{ .says = said(strings, .vending, .human) } },
             .wolf = .same,
             .cyborg = .{ .mistakes = .{
                 .as = "its restock unit, back at last",
-                .reaction = .{ .says = said(l, .vending, .cyborg) },
+                .reaction = .{ .says = said(strings, .vending, .cyborg) },
             } },
             .vampire = .same,
             .leopard = .same,
@@ -118,8 +118,8 @@ pub fn table_of(comptime l: *const Strings) std.enums.EnumArray(Person, Row) {
 pub fn reaction(who: Person, form: Form.FormId) *const Reaction {
     return switch (table.getPtrConst(who).getPtrConst(form).*) {
         .same => &table.getPtrConst(who).getPtrConst(.human).knows,
-        .knows => |*r| r,
-        .mistakes => |*m| &m.reaction,
+        .knows => |*known| known,
+        .mistakes => |*mistaken| &mistaken.reaction,
     };
 }
 
@@ -136,52 +136,53 @@ pub fn most_back(who: Person) u8 {
 
 fn same_words(a: dialogue.Speech, b: dialogue.Speech) bool {
     if (a.pages.len != b.pages.len) return false;
-    for (a.pages, b.pages) |x, y| if (!std.mem.eql(u8, x, y)) return false;
+    for (a.pages, b.pages) |page_a, page_b| if (!std.mem.eql(u8, page_a, page_b)) return false;
     return true;
 }
 
-fn changes_nothing(r: Reaction, human: Reaction) bool {
-    return same_words(r.says, human.says) and std.meta.eql(r.stance, human.stance) and
-        r.gift == human.gift;
+fn changes_nothing(answer: Reaction, human: Reaction) bool {
+    const same_acts = std.meta.eql(answer.stance, human.stance) and answer.gift == human.gift;
+    return same_words(answer.says, human.says) and same_acts;
 }
 
 // the walk over every person and form: the human column knows the player, every other cell
 // is a deliberate same or a reaction that changes something, a mistake says what it takes the
 // player for, a bodiless speaker never moves, and a speaker keeps its own name and voice
-fn check(comptime l: *const Strings, comptime who: Person) void {
-    const row = table_of(l).get(who);
+fn check(comptime strings: *const Strings, comptime who: Person) void {
+    const row = table_of(strings).get(who);
     const human = switch (row.get(.human)) {
-        .knows => |r| r,
+        .knows => |answer| answer,
         else => @compileError(@tagName(who) ++ " must know the player in human form"),
     };
     for (std.enums.values(Form.FormId)) |form| {
         const where = @tagName(who) ++ " as " ++ @tagName(form);
-        const worded = l.replies.get(who).get(form) != null;
+        const worded = strings.replies.get(who).get(form) != null;
         if (worded == (row.get(form) == .same)) {
             @compileError(where ++ ": words for a .same cell, or none for a reaction");
         }
-        const r = switch (row.get(form)) {
+        const answer = switch (row.get(form)) {
             .same => continue,
-            .knows => |r| r,
-            .mistakes => |m| blk: {
-                if (m.as.len == 0) @compileError(where ++ ": a mistake names what they see");
-                break :blk m.reaction;
+            .knows => |answer| answer,
+            .mistakes => |mistake| blk: {
+                if (mistake.as.len == 0) @compileError(where ++ ": a mistake names what they see");
+                break :blk mistake.reaction;
             },
         };
-        if (form != .human and changes_nothing(r, human)) {
+        if (form != .human and changes_nothing(answer, human)) {
             @compileError(where ++ ": changes nothing, write .same");
         }
-        if (!has_body.get(who) and !std.meta.eql(r.stance, Stance{})) {
+        if (!has_body.get(who) and !std.meta.eql(answer.stance, Stance{})) {
             @compileError(where ++ ": has no body to move");
         }
-        if (!std.mem.eql(u8, r.says.who, human.says.who) or r.says.speaker != human.says.speaker) {
+        const same_name = std.mem.eql(u8, answer.says.who, human.says.who);
+        if (!same_name or answer.says.speaker != human.says.speaker) {
             @compileError(where ++ ": speaks with another name or voice");
         }
     }
 }
 
 comptime {
-    for (text.languages) |l| for (std.enums.values(Person)) |who| check(l, who);
+    for (text.languages) |strings| for (std.enums.values(Person)) |who| check(strings, who);
 }
 
 test "every person and form has a reaction, the same ones fall back to the human one" {
@@ -189,10 +190,10 @@ test "every person and form has a reaction, the same ones fall back to the human
     for (std.enums.values(Person)) |who| {
         const human = reaction(who, .human);
         for (std.enums.values(Form.FormId)) |form| {
-            const r = reaction(who, form);
-            try std.testing.expect(r.says.pages.len > 0);
+            const answer = reaction(who, form);
+            try std.testing.expect(answer.says.pages.len > 0);
             const same = table.get(who).get(form) == .same;
-            try std.testing.expectEqual(same or form == .human, r == human);
+            try std.testing.expectEqual(same or form == .human, answer == human);
             cells += 1;
         }
     }

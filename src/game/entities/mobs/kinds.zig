@@ -153,9 +153,9 @@ pub const KindRow = struct {
     winding: bool = false,
     decoy: ?Decoy = null,
 
-    pub fn attack(c: *const KindRow, k: u8) *const Attack {
-        if (k < c.attacks.len) return &c.attacks[k];
-        return &c.guard.?.then;
+    pub fn attack(self: *const KindRow, pick: u8) *const Attack {
+        if (pick < self.attacks.len) return &self.attacks[pick];
+        return &self.guard.?.then;
     }
 };
 
@@ -472,113 +472,146 @@ const banger_blast: Blast = .{
 };
 
 pub fn kind_row(comptime deltas: anytype) KindRow {
-    const c = over(KindRow, grazer, deltas);
-    if (c.hp == 0) @compileError("born down: hp 0");
-    if (c.poise == 0 or c.rest == 0) @compileError("a poise bar or a rest of 0");
-    if (c.back == 0) @compileError("a back that takes no poise");
-    if (c.run <= 0) @compileError("a chase that never moves");
-    const s = c.senses;
+    const kind = over(KindRow, grazer, deltas);
+    if (kind.hp == 0) @compileError("born down: hp 0");
+    if (kind.poise == 0 or kind.rest == 0) @compileError("a poise bar or a rest of 0");
+    if (kind.back == 0) @compileError("a back that takes no poise");
+    if (kind.run <= 0) @compileError("a chase that never moves");
+
+    const senses = kind.senses;
     var near: f32 = 0;
-    for (c.attacks) |a| {
-        if (!(near < a.reach)) @compileError("reaches out of order: 0 < reach < the next");
-        near = a.reach;
-        check(a);
-        if (!a.parry and a.windup < roll_only_told) @compileError("a roll only attack told short");
+    for (kind.attacks) |attack| {
+        if (!(near < attack.reach)) @compileError("reaches out of order: 0 < reach < the next");
+        near = attack.reach;
+        check(attack);
+        const told_short = !attack.parry and attack.windup < roll_only_told;
+        if (told_short) @compileError("a roll only attack told short");
     }
-    const ordered = near < s.spot and s.spot < s.give_up and s.give_up <= Mobs.band_padding_px;
-    if (!(c.attacks.len > 0 and ordered))
+    const in_padding = senses.give_up <= Mobs.band_padding_px;
+    const ordered = near < senses.spot and senses.spot < senses.give_up and in_padding;
+    if (!(kind.attacks.len > 0 and ordered))
         @compileError("ranges out of order: reach < spot < give up <= the load padding");
-    if (c.guard) |g| {
-        if (g.ticks == 0 or g.holds == 0) @compileError("a guard that holds nothing");
-        check(g.then);
+    if (kind.guard) |guard| {
+        if (guard.ticks == 0 or guard.holds == 0) @compileError("a guard that holds nothing");
+        check(guard.then);
     }
-    for ([_][4]f32{ c.body, c.base }) |b| {
-        if (b[2] <= 0 or b[3] <= 0 or b[0] < 0 or b[1] < 0 or
-            b[0] + b[2] > c.size or b[1] + b[3] > c.size)
+    for ([_][4]f32{ kind.body, kind.base }) |box| {
+        const empty = box[2] <= 0 or box[3] <= 0;
+        const before_sprite = box[0] < 0 or box[1] < 0;
+        const past_sprite = box[0] + box[2] > kind.size or box[1] + box[3] > kind.size;
+        if (empty or before_sprite or past_sprite)
             @compileError("a box empty or outside the sprite");
     }
-    if (c.blast) |b| {
-        if (b.hiss == 0 or b.active == 0 or b.vent == 0 or b.turn == 0 or b.wait == 0)
-            @compileError("a blast without its telegraph, bang, vent, turn or wait");
-        if (b.harm == 0 or b.soft == 0 or !(b.cone > 0 and b.cone < 360 and b.depth > 0))
-            @compileError("a blast that never hurts or a cone out of range");
-        if (b.ring_harm > 0 and !(c.death > 0 and b.ring > 0)) @compileError("a ring untold");
-        if (c.guard != null) @compileError("a blast kind braces, it does not tuck");
+
+    if (kind.blast) |blast| check_blast(kind, blast);
+    if (kind.beam) |beam| check_beam(kind, beam);
+    if (kind.lawn) |lawn| {
+        const lawns_ordered = lawn.lone_px > 0 and lawn.lone_px < lawn.herd_px and
+            lawn.herd_px < Mobs.band_padding_px;
+        if (!lawns_ordered) @compileError("lawns out of order: lone < herd < the load padding");
+        const timed = lawn.brake > 0 and lawn.blind > 0 and lawn.turn_ticks > 0;
+        if (!timed) @compileError("a lawn without its brake, blind or turn time");
+        if (lawn.blind < roll_only_told) @compileError("a blind opening told short");
     }
-    if (c.beam) |b| {
-        if (c.blast != null or c.guard != null) @compileError("a beam kind only counts");
-        if (!(b.focus < b.snow and b.snow < b.count and b.count - b.snow >= roll_only_told))
-            @compileError("a burst told short: roll only from the snow, 20 ticks or more");
-        if (!(b.blink > b.snow and b.blink + b.blink_ticks + 3 <= b.count))
-            @compileError("the blink outside the snow or too late to roll on");
-        if (!(b.grace > 0 and b.grace < b.count - b.snow)) @compileError("a grace past the snow");
-        if (!(c.attacks[0].reach < b.near and b.near < b.prefer and b.prefer < b.range and
-            b.range <= c.senses.give_up and c.senses.spot <= b.range))
-            @compileError("beam ranges out of order: kick < near < prefer < range");
-        if (b.range > grid.Sight.reach * 16 + 16) @compileError("a lock past what the search sees");
-        if (b.active == 0 or b.cool == 0 or b.harm == 0 or b.plan == 0 or b.plant == 0)
-            @compileError("a beam that never plants, bursts, hurts, cools or plans");
-    }
-    if (c.lawn) |l| {
-        if (!(l.lone_px > 0 and l.lone_px < l.herd_px and l.herd_px < Mobs.band_padding_px))
-            @compileError("lawns out of order: lone < herd < the load padding");
-        if (l.brake == 0 or l.blind == 0 or l.turn_ticks == 0)
-            @compileError("a lawn without its brake, blind or turn time");
-        if (l.blind < roll_only_told) @compileError("a blind opening told short");
-    }
-    if (c.freewheel) |f| {
-        if (c.guard == null) @compileError("a freewheel needs a tucked shell");
-        if (f.speed <= 0 or f.ticks == 0 or !(f.side > 0 and f.side < 1))
+    if (kind.freewheel) |freewheel| {
+        if (kind.guard == null) @compileError("a freewheel needs a tucked shell");
+        const side_in_range = freewheel.side > 0 and freewheel.side < 1;
+        const moves = freewheel.speed > 0 and freewheel.ticks > 0;
+        if (!moves or !side_in_range)
             @compileError("a roll that never moves or a side out of range");
-        if (f.slam_harm == 0 or f.hit_harm <= f.slam_harm or f.stun == 0)
+        const hit_hurts_more = freewheel.hit_harm > freewheel.slam_harm;
+        if (freewheel.slam_harm == 0 or !hit_hurts_more or freewheel.stun == 0)
             @compileError("a roll into the player must hurt more than a slam");
     }
-    if (c.shed) |d| {
-        if (c.herd != .leader) @compileError("only a herd leader sheds");
-        if (d.speed <= c.run or d.reach <= 0 or d.ticks == 0 or d.recover == 0)
+    if (kind.shed) |shed| {
+        if (kind.herd != .leader) @compileError("only a herd leader sheds");
+        const outruns = shed.speed > kind.run and shed.reach > 0;
+        const timed = shed.ticks > 0 and shed.recover > 0;
+        if (!outruns or !timed)
             @compileError("a fetch slower than the chase or without reach, time or recover");
-        if (d.stray_harm == 0 or d.self_harm == 0) @compileError("a drive that hurts no one");
-        if (c.back < 2) @compileError("a fetching collie shows its back: back must be 2 or more");
+        if (shed.stray_harm == 0 or shed.self_harm == 0) @compileError("a drive that hurts no one");
+        if (kind.back < 2) @compileError("a fetching collie shows its back: back 2 or more");
     }
-    if (c.footing) |f| {
-        if (c.beam == null or f.legs < 2 or f.window == 0)
-            @compileError("footing needs legs to knock: 2 or more in a window");
+    if (kind.footing) |footing| {
+        const knockable = kind.beam != null and footing.legs >= 2 and footing.window > 0;
+        if (!knockable) @compileError("footing needs legs to knock: 2 or more in a window");
     }
-    if (c.decoy) |d| {
-        if (c.attacks.len != 1 or c.attacks[0].parry or c.guard != null)
+    if (kind.decoy) |decoy| {
+        const one_post = kind.attacks.len == 1 and !kind.attacks[0].parry;
+        if (!one_post or kind.guard != null)
             @compileError("a decoy kind has one post, told roll only, and no tuck");
-        const reach = c.attacks[0].reach;
-        if (!(d.mouth_px > 0 and d.mouth_out >= 0 and d.mouth_out + d.mouth_px <= reach))
-            @compileError("the V past the post's reach or empty");
-        if (d.file < roll_only_told or d.jam < roll_only_told or d.weak < 2 or c.back < 2)
+        const reach = kind.attacks[0].reach;
+        const mouth_ok = decoy.mouth_px > 0 and decoy.mouth_out >= 0 and
+            decoy.mouth_out + decoy.mouth_px <= reach;
+        if (!mouth_ok) @compileError("the V past the post's reach or empty");
+        const openings_told = decoy.file >= roll_only_told and decoy.jam >= roll_only_told;
+        const weak_slots = decoy.weak >= 2 and kind.back >= 2;
+        if (!openings_told or !weak_slots)
             @compileError("a filing or jam opening told short or a slot grid not weak");
-        if (d.knocked <= 0) @compileError("a jam that every drift sets off");
+        if (decoy.knocked <= 0) @compileError("a jam that every drift sets off");
     }
-    if (c.turnabout) |t| {
-        if (c.blast == null or !(t.side > 0 and t.side < 1))
+    if (kind.turnabout) |turnabout| {
+        const side_in_range = turnabout.side > 0 and turnabout.side < 1;
+        if (kind.blast == null or !side_in_range)
             @compileError("turnabout needs a blast and a side in range");
     }
-    return c;
+    return kind;
 }
 
-fn check(comptime a: Attack) void {
-    if (a.windup == 0 or a.lock > a.windup) @compileError("an attack without its telegraph");
-    if (a.active == 0 or a.speed <= 0 or a.harm == 0) @compileError("an attack that never hurts");
-    if ((a.gap == 0) != (a.again == 0)) @compileError("a second snap without its gap");
-    if (a.recover == 0) @compileError("an attack without its opening");
+fn check_blast(comptime kind: KindRow, comptime blast: Blast) void {
+    const told = blast.hiss > 0 and blast.active > 0 and blast.vent > 0;
+    const paced = blast.turn > 0 and blast.wait > 0;
+    if (!told or !paced) @compileError("a blast without its telegraph, bang, vent, turn or wait");
+    const hurts = blast.harm > 0 and blast.soft > 0;
+    const cone_ok = blast.cone > 0 and blast.cone < 360 and blast.depth > 0;
+    if (!hurts or !cone_ok) @compileError("a blast that never hurts or a cone out of range");
+    const ring_told = kind.death > 0 and blast.ring > 0;
+    if (blast.ring_harm > 0 and !ring_told) @compileError("a ring untold");
+    if (kind.guard != null) @compileError("a blast kind braces, it does not tuck");
+}
+
+fn check_beam(comptime kind: KindRow, comptime beam: Beam) void {
+    if (kind.blast != null or kind.guard != null) @compileError("a beam kind only counts");
+    const snow_told = beam.count - beam.snow >= roll_only_told;
+    if (!(beam.focus < beam.snow and beam.snow < beam.count and snow_told))
+        @compileError("a burst told short: roll only from the snow, 20 ticks or more");
+    const blink_in_time = beam.blink + beam.blink_ticks + 3 <= beam.count;
+    if (!(beam.blink > beam.snow and blink_in_time))
+        @compileError("the blink outside the snow or too late to roll on");
+    const grace_ok = beam.grace > 0 and beam.grace < beam.count - beam.snow;
+    if (!grace_ok) @compileError("a grace past the snow");
+    const kick_first = kind.attacks[0].reach < beam.near;
+    const ranges_ordered = beam.near < beam.prefer and beam.prefer < beam.range;
+    const seen_in_range = beam.range <= kind.senses.give_up and kind.senses.spot <= beam.range;
+    if (!(kick_first and ranges_ordered and seen_in_range))
+        @compileError("beam ranges out of order: kick < near < prefer < range");
+    if (beam.range > grid.Sight.reach * 16 + 16) @compileError("a lock past what the search sees");
+    const fires = beam.active > 0 and beam.cool > 0 and beam.harm > 0;
+    const plans = beam.plan > 0 and beam.plant > 0;
+    if (!fires or !plans) @compileError("a beam that never plants, bursts, hurts, cools or plans");
+}
+
+fn check(comptime attack: Attack) void {
+    const told = attack.windup > 0 and attack.lock <= attack.windup;
+    if (!told) @compileError("an attack without its telegraph");
+    const hurts = attack.active > 0 and attack.speed > 0 and attack.harm > 0;
+    if (!hurts) @compileError("an attack that never hurts");
+    if ((attack.gap == 0) != (attack.again == 0)) @compileError("a second snap without its gap");
+    if (attack.recover == 0) @compileError("an attack without its opening");
 }
 
 fn over(comptime T: type, comptime from: T, comptime deltas: anytype) T {
     var out = from;
-    for (std.meta.fieldNames(@TypeOf(deltas))) |f| {
-        const d = @field(deltas, f);
-        const F = @FieldType(T, f);
-        @field(out, f) = if (@typeInfo(F) == .@"struct") over(F, @field(from, f), d) else d;
+    for (std.meta.fieldNames(@TypeOf(deltas))) |field| {
+        const delta = @field(deltas, field);
+        const Field = @FieldType(T, field);
+        const nested = @typeInfo(Field) == .@"struct";
+        @field(out, field) = if (nested) over(Field, @field(from, field), delta) else delta;
     }
     return out;
 }
 
-pub fn pick_for(comptime c: KindRow, dist: f32) ?u8 {
-    inline for (c.attacks, 0..) |a, k| if (dist < a.reach) return k;
+pub fn pick_for(comptime kind: KindRow, dist: f32) ?u8 {
+    inline for (kind.attacks, 0..) |attack, k| if (dist < attack.reach) return k;
     return null;
 }

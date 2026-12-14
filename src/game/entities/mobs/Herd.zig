@@ -27,90 +27,92 @@ const Row = struct {
 
 slots: engine.Slots(Row, types.max) = .{},
 
-pub fn join(h: *Herd, i: usize, lead: usize) void {
-    h.slots.add(i);
-    h.slots.at(i).* = .{ .mob = @intCast(i), .lead = @intCast(lead) };
+pub fn join(self: *Herd, i: usize, lead: usize) void {
+    self.slots.add(i);
+    self.slots.at(i).* = .{ .mob = @intCast(i), .lead = @intCast(lead) };
 }
 
-pub fn call_of(h: *const Herd, i: usize) u8 {
-    return h.slots.of(i).call;
+pub fn call_of(self: *const Herd, i: usize) u8 {
+    return self.slots.of(i).call;
 }
 
-pub fn set_call(h: *Herd, i: usize, ticks: u8) void {
-    if (h.slots.has(i)) h.slots.at(i).call = ticks;
+pub fn set_call(self: *Herd, i: usize, ticks: u8) void {
+    if (self.slots.has(i)) self.slots.at(i).call = ticks;
 }
 
-pub fn tick_call(h: *Herd, i: usize) void {
-    if (h.slots.has(i) and h.slots.at(i).call > 1) h.slots.at(i).call -= 1;
+pub fn tick_call(self: *Herd, i: usize) void {
+    if (self.slots.has(i) and self.slots.at(i).call > 1) self.slots.at(i).call -= 1;
 }
 
-pub fn scatter_of(h: *const Herd, i: usize) u8 {
-    return h.slots.of(i).scatter;
+pub fn scatter_of(self: *const Herd, i: usize) u8 {
+    return self.slots.of(i).scatter;
 }
 
-pub fn tick_scatter(h: *Herd, i: usize) void {
-    h.slots.at(i).scatter -= 1;
+pub fn tick_scatter(self: *Herd, i: usize) void {
+    self.slots.at(i).scatter -= 1;
 }
 
-pub fn reset(h: *Herd, i: usize) void {
-    if (!h.slots.has(i)) return;
-    const row = h.slots.at(i);
+pub fn reset(self: *Herd, i: usize) void {
+    if (!self.slots.has(i)) return;
+    const row = self.slots.at(i);
     row.* = .{ .mob = row.mob, .lead = row.lead };
 }
 
-pub fn set_stray(h: *Herd, i: usize, on: bool) void {
-    if (h.slots.has(i)) h.slots.at(i).stray = on;
+pub fn set_stray(self: *Herd, i: usize, on: bool) void {
+    if (self.slots.has(i)) self.slots.at(i).stray = on;
 }
 
-pub fn is_stray(h: *const Herd, i: usize) bool {
-    return h.slots.of(i).stray;
+pub fn is_stray(self: *const Herd, i: usize) bool {
+    return self.slots.of(i).stray;
 }
 
-pub fn drive(h: *Herd, i: usize, ticks: u8) void {
-    if (h.slots.has(i)) h.slots.at(i).scatter = ticks;
+pub fn drive(self: *Herd, i: usize, ticks: u8) void {
+    if (self.slots.has(i)) self.slots.at(i).scatter = ticks;
 }
 
-pub fn release(h: *Herd, i: usize) void {
-    if (!h.slots.has(i)) return;
-    h.slots.at(i).stray = false;
-    h.slots.at(i).lone = true;
+pub fn release(self: *Herd, i: usize) void {
+    if (!self.slots.has(i)) return;
+    self.slots.at(i).stray = false;
+    self.slots.at(i).lone = true;
 }
 
-pub fn nearest_stray(h: *const Herd, r: anytype, l: usize) ?usize {
+pub fn nearest_stray(self: *const Herd, mobs: anytype, lead: usize) ?usize {
     var pick: ?usize = null;
     var near: f32 = std.math.floatMax(f32);
-    for (h.slots.used()) |row| {
+    for (self.slots.used()) |row| {
         const j = row.mob;
-        if (row.lead != l or !row.stray or !r.alive(j)) continue;
-        const d = engine.vecmath.distance(r.middle(j), r.middle(l));
-        if (d >= near) continue;
-        near = d;
+        if (row.lead != lead or !row.stray) continue;
+        if (!mobs.alive(j)) continue;
+        const distance = engine.vecmath.distance(mobs.middle(j), mobs.middle(lead));
+        if (distance >= near) continue;
+        near = distance;
         pick = j;
     }
     return pick;
 }
 
-pub fn release_others(h: *Herd, l: usize, keep: usize) void {
-    for (h.slots.used()) |row| {
-        if (row.lead == l and row.stray and row.mob != keep) h.release(row.mob);
+pub fn release_others(self: *Herd, lead: usize, keep: usize) void {
+    for (self.slots.used()) |row| {
+        if (row.lead == lead and row.stray and row.mob != keep) self.release(row.mob);
     }
 }
 
-pub fn leader(h: *const Herd, r: anytype, i: usize) ?usize {
-    if (!h.slots.has(i) or h.slots.of(i).lone) return null;
-    const l = h.slots.of(i).lead;
-    return if (r.alive(l)) l else null;
+pub fn leader(self: *const Herd, mobs: anytype, i: usize) ?usize {
+    if (!self.slots.has(i) or self.slots.of(i).lone) return null;
+    const lead = self.slots.of(i).lead;
+    return if (mobs.alive(lead)) lead else null;
 }
 
-fn member(r: anytype, row: *const Row, l: usize) bool {
-    return row.lead == l and r.alive(row.mob) and row.scatter == 0 and !row.lone;
+fn member(mobs: anytype, row: *const Row, lead: usize) bool {
+    const ours = row.lead == lead and mobs.alive(row.mob);
+    return ours and row.scatter == 0 and !row.lone;
 }
 
-pub fn busy(h: *const Herd, r: anytype, l: usize) bool {
-    for (h.slots.used()) |*row| {
-        if (!member(r, row, l)) continue;
+pub fn busy(self: *const Herd, mobs: anytype, lead: usize) bool {
+    for (self.slots.used()) |*row| {
+        if (!member(mobs, row, lead)) continue;
         if (row.call > 0) return true;
-        switch (r.state[row.mob]) {
+        switch (mobs.state[row.mob]) {
             .windup, .lunge, .gap, .again, .recover => return true,
             else => {},
         }
@@ -118,68 +120,74 @@ pub fn busy(h: *const Herd, r: anytype, l: usize) bool {
     return false;
 }
 
-pub fn spot(h: *const Herd, r: anytype, l: usize, target: @Vector(2, f32)) ?@Vector(2, f32) {
+pub fn spot(
+    self: *const Herd,
+    mobs: anytype,
+    lead: usize,
+    target: @Vector(2, f32),
+) ?@Vector(2, f32) {
     var sum = @Vector(2, f32){ 0, 0 };
-    var n: f32 = 0;
-    for (h.slots.used()) |*row| if (member(r, row, l)) {
-        const m = r.middle(row.mob);
-        sum = sum + m;
-        n += 1;
+    var count: f32 = 0;
+    for (self.slots.used()) |*row| if (member(mobs, row, lead)) {
+        const mid = mobs.middle(row.mob);
+        sum = sum + mid;
+        count += 1;
     };
-    if (n == 0) return null;
-    const away = engine.vecmath.unit(.{ target[0] - sum[0] / n, target[1] - sum[1] / n });
+    if (count == 0) return null;
+    const away = engine.vecmath.unit(.{ target[0] - sum[0] / count, target[1] - sum[1] / count });
     return .{ target[0] + away[0] * circle_px, target[1] + away[1] * circle_px };
 }
 
-pub fn whistle(h: *Herd, r: anytype, l: usize, target: @Vector(2, f32)) bool {
+pub fn whistle(self: *Herd, mobs: anytype, lead: usize, target: @Vector(2, f32)) bool {
     var pick: ?*Row = null;
     var near: f32 = std.math.floatMax(f32);
-    for (h.slots.used()) |*row| {
+    for (self.slots.used()) |*row| {
         const j = row.mob;
-        if (!member(r, row, l) or (r.state[j] != .patrol and r.state[j] != .chase)) continue;
-        const d = engine.vecmath.distance(r.middle(j), target);
-        if (d >= r.spot_px(j) or d >= near) continue;
-        near = d;
+        if (!member(mobs, row, lead)) continue;
+        if (mobs.state[j] != .patrol and mobs.state[j] != .chase) continue;
+        const distance = engine.vecmath.distance(mobs.middle(j), target);
+        if (distance >= mobs.spot_px(j) or distance >= near) continue;
+        near = distance;
         pick = row;
     }
     const row = pick orelse return false;
     row.call = call_ticks + 1;
-    r.state[l] = .alert;
-    r.timer[l] = call_ticks;
+    mobs.state[lead] = .alert;
+    mobs.timer[lead] = call_ticks;
     return true;
 }
 
-pub fn scatter_from(h: *Herd, r: anytype, l: usize) void {
-    const from = r.middle(l);
-    for (h.slots.used()) |*row| if (member(r, row, l)) {
+pub fn scatter_from(self: *Herd, mobs: anytype, lead: usize) void {
+    const from = mobs.middle(lead);
+    for (self.slots.used()) |*row| if (member(mobs, row, lead)) {
         const j = row.mob;
-        const m = r.middle(j);
-        r.state[j] = .patrol;
+        const mid = mobs.middle(j);
+        mobs.state[j] = .patrol;
         row.call = 0;
         row.scatter = scatter_ticks;
-        r.aim[j] = engine.vecmath.unit(m - from);
+        mobs.aim[j] = engine.vecmath.unit(mid - from);
     };
 }
 
 // the night: the herd beds in a ring behind its leader's home, the leader at the edge watching
-pub fn bed(h: *const Herd, r: anytype, i: usize) ?@Vector(2, f32) {
-    if (r.row(i).herd == .leader) return r.home[i];
-    const l = h.leader(r, i) orelse return null;
-    if (r.state[l] != .patrol) return null;
-    var k: f32 = 0;
-    var n: f32 = 0;
-    for (h.slots.used()) |row| {
-        if (row.lead != l or row.lone) continue;
-        if (row.mob == i) k = n;
-        n += 1;
+pub fn bed(self: *const Herd, mobs: anytype, i: usize) ?@Vector(2, f32) {
+    if (mobs.row(i).herd == .leader) return mobs.home[i];
+    const lead = self.leader(mobs, i) orelse return null;
+    if (mobs.state[lead] != .patrol) return null;
+    var place: f32 = 0;
+    var count: f32 = 0;
+    for (self.slots.used()) |row| {
+        if (row.lead != lead or row.lone) continue;
+        if (row.mob == i) place = count;
+        count += 1;
     }
-    const half = r.row(l).size / 2;
+    const half = mobs.row(lead).size / 2;
     const ring = @Vector(2, f32){
-        r.home[l][0] + half - watch[0] * bed_behind_px,
-        r.home[l][1] + half - watch[1] * bed_behind_px,
+        mobs.home[lead][0] + half - watch[0] * bed_behind_px,
+        mobs.home[lead][1] + half - watch[1] * bed_behind_px,
     };
-    const angle = 2 * std.math.pi * (k + 0.5) / n;
-    const own = r.row(i).size / 2;
+    const angle = 2 * std.math.pi * (place + 0.5) / count;
+    const own = mobs.row(i).size / 2;
     return .{
         ring[0] + @cos(angle) * bed_ring_px - own,
         ring[1] + @sin(angle) * bed_ring_px - own,

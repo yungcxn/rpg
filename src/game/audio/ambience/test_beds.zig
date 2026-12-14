@@ -26,13 +26,13 @@ test "crickets: faster when warm, near ones hush for a moving player, all after 
     var quiet_still: u32 = 0;
     var quiet_moving: u32 = 0;
     for (0..20) |k| {
-        var a = still;
-        a.tick = @intCast(k * beds.cricket_epoch);
-        var b = moving;
-        b.tick = a.tick;
-        for (beds.crickets) |c| {
-            quiet_still += @intFromBool(probe.bed_gain(ambience.sounds(a), c) == 0);
-            quiet_moving += @intFromBool(probe.bed_gain(ambience.sounds(b), c) == 0);
+        var still_at = still;
+        still_at.tick = @intCast(k * beds.cricket_epoch);
+        var moving_at = moving;
+        moving_at.tick = still_at.tick;
+        for (beds.crickets) |bed| {
+            quiet_still += @intFromBool(probe.bed_gain(ambience.sounds(still_at), bed) == 0);
+            quiet_moving += @intFromBool(probe.bed_gain(ambience.sounds(moving_at), bed) == 0);
         }
     }
     try t.expectEqual(@as(u32, 0), quiet_still);
@@ -42,22 +42,22 @@ test "crickets: faster when warm, near ones hush for a moving player, all after 
     var snaps: u32 = 0;
     for (0..30 * 60 * engine.layout.ticks_per_second) |i| {
         woods.tick = @intCast(i);
-        const h = ambience.sounds(woods);
-        const snap = for (h.calls.slice()) |e| {
-            if (e.call == call_ids.id(&calls.twig)) break true;
+        const heard = ambience.sounds(woods);
+        const snap = for (heard.calls.slice()) |played| {
+            if (played.call == call_ids.id(&calls.twig)) break true;
         } else false;
         if (!snap) continue;
         snaps += 1;
-        for (beds.crickets) |c| try t.expectEqual(@as(u8, 0), probe.bed_gain(h, c));
+        for (beds.crickets) |bed| try t.expectEqual(@as(u8, 0), probe.bed_gain(heard, bed));
         woods.tick += ambience.twig_hush;
-        for (beds.crickets) |c| try t.expect(probe.bed_gain(ambience.sounds(woods), c) > 0);
+        for (beds.crickets) |bed| try t.expect(probe.bed_gain(ambience.sounds(woods), bed) > 0);
     }
     try t.expect(snaps >= 4);
 }
 
 test "trunks creak only in the gusts, bubbles only close to the water" {
     const t = std.testing;
-    var w: ambience.Where = .{
+    var where: ambience.Where = .{
         .tick = 0,
         .hour = 14,
         .near = probe.near_to(.forest, 1),
@@ -65,10 +65,12 @@ test "trunks creak only in the gusts, bubbles only close to the water" {
     };
     var creaks: u32 = 0;
     for (0..30 * 60 * engine.layout.ticks_per_second) |i| {
-        w.tick = @intCast(i);
-        for (ambience.sounds(w).calls.slice()) |e| if (e.call == call_ids.id(&calls.trunk)) {
+        where.tick = @intCast(i);
+        const trunk = call_ids.id(&calls.trunk);
+        for (ambience.sounds(where).calls.slice()) |played| if (played.call == trunk) {
             creaks += 1;
-            try t.expect(@abs(engine.wind.blow(w.tick, w.at[0], w.at[1], 1)) > beds.calm_blow);
+            const blow = engine.wind.blow(where.tick, where.at[0], where.at[1], 1);
+            try t.expect(@abs(blow) > beds.calm_blow);
         };
     }
     try t.expect(creaks >= 10 and creaks <= 40);
@@ -104,8 +106,8 @@ test "a minute of night and day never repeats: no two 5 s windows alike, no clic
         shore,
         gusty,
     };
-    for (scenes) |w| {
-        const pcm = try probe.render(t.allocator, w, 60);
+    for (scenes) |where| {
+        const pcm = try probe.render(t.allocator, where, 60);
         defer t.allocator.free(pcm);
         try t.expect(try Meter.likeness(t.allocator, pcm, engine.synth.rate, 2, 5000) < 0.9);
         try t.expectEqual(@as(u64, 0), Meter.measure(pcm, engine.synth.rate, 2).clicks);
@@ -117,26 +119,26 @@ test "beds: air always, swelling with the gusts; the rest by place, night and ra
     var lo: u8 = 255;
     var hi: u8 = 0;
     for (0..60 * engine.layout.ticks_per_second) |i| {
-        const h = ambience.sounds(.{ .tick = @intCast(i), .hour = 12, .at = .{ 400, 300 } });
-        try t.expect(probe.bed_gain(h, .air) > 0);
-        lo = @min(lo, h.beds.get(.air).drive);
-        hi = @max(hi, h.beds.get(.air).drive);
+        const heard = ambience.sounds(.{ .tick = @intCast(i), .hour = 12, .at = .{ 400, 300 } });
+        try t.expect(probe.bed_gain(heard, .air) > 0);
+        lo = @min(lo, heard.beds.get(.air).drive);
+        hi = @max(hi, heard.beds.get(.air).drive);
         for ([_]beds.Bed{ .rustle, .water, .insects, .cliff, .hum, .rain }) |b|
-            try t.expectEqual(@as(u8, 0), probe.bed_gain(h, b));
+            try t.expectEqual(@as(u8, 0), probe.bed_gain(heard, b));
     }
     try t.expect(hi > lo + 60);
     const noon: ambience.Where = .{ .tick = 0, .hour = 12, .at = .{ 0, 0 } };
-    var w = noon;
-    w.crowns = .{ .around = 0.5 };
-    try t.expect(probe.bed_gain(ambience.sounds(w), .rustle) > 0);
-    w.near = probe.near_to(.water, 0);
-    w.water = .{ -40, 0 };
-    const pond = ambience.sounds(w);
+    var where = noon;
+    where.crowns = .{ .around = 0.5 };
+    try t.expect(probe.bed_gain(ambience.sounds(where), .rustle) > 0);
+    where.near = probe.near_to(.water, 0);
+    where.water = .{ -40, 0 };
+    const pond = ambience.sounds(where);
     try t.expect(probe.bed_gain(pond, .water) > 200 and pond.beds.get(.water).pan < 0);
-    w.near = probe.near_to(.cliff, 2);
-    try t.expect(probe.bed_gain(ambience.sounds(w), .cliff) > 0);
-    w.near = probe.near_to(.relic, 1);
-    try t.expect(probe.bed_gain(ambience.sounds(w), .hum) > 0);
+    where.near = probe.near_to(.cliff, 2);
+    try t.expect(probe.bed_gain(ambience.sounds(where), .cliff) > 0);
+    where.near = probe.near_to(.relic, 1);
+    try t.expect(probe.bed_gain(ambience.sounds(where), .hum) > 0);
     var dark = noon;
     dark.hour = 23;
     try t.expect(probe.bed_gain(ambience.sounds(dark), .insects) > 100);
@@ -174,16 +176,16 @@ test "weather: rain hushes the birds and hisses, storms thunder, fog muffles" {
     try t.expect(rainy.get(.drip) >= 20);
     var stormy = noon;
     stormy.weather = .{ .kind = .storm, .strength = 1 };
-    const s = probe.heard(0, 3 * minute, stormy);
-    try t.expect(s.get(.thunder) + s.get(.thunder_near) >= 6);
+    const counts = probe.heard(0, 3 * minute, stormy);
+    try t.expect(counts.get(.thunder) + counts.get(.thunder_near) >= 6);
     var foggy = noon;
     foggy.weather = .{ .kind = .fog, .strength = 1 };
     for (0..minute) |i| {
         foggy.tick = @intCast(i);
-        const h = ambience.sounds(foggy);
-        for (h.shots.slice()) |x| try t.expect(x.gain < engine.Mixer.full);
-        for (h.calls.slice()) |e| try t.expect(e.gain < engine.Mixer.full);
-        try t.expect(probe.bed_gain(h, .air) <= Heard.gain_of(1 - ambience.fog_muffle));
+        const heard = ambience.sounds(foggy);
+        for (heard.shots.slice()) |x| try t.expect(x.gain < engine.Mixer.full);
+        for (heard.calls.slice()) |played| try t.expect(played.gain < engine.Mixer.full);
+        try t.expect(probe.bed_gain(heard, .air) <= Heard.gain_of(1 - ambience.fog_muffle));
     }
 }
 
@@ -194,29 +196,30 @@ test "the wind's beds follow the one wind: the whistle only in strong gusts, mor
     var windy = calm;
     windy.weather = .{ .kind = .windy, .strength = 1 };
     var whistles = [2]u32{ 0, 0 };
-    for ([_]ambience.Where{ calm, windy }, &whistles) |w0, *n| {
-        var w = w0;
+    for ([_]ambience.Where{ calm, windy }, &whistles) |weather_at, *count| {
+        var where = weather_at;
         for (0..10 * 60 * engine.layout.ticks_per_second) |i| {
-            w.tick = @intCast(i);
-            const h = ambience.sounds(w);
-            const blow = @abs(engine.wind.blow(w.tick, w.at[0], w.at[1], w.weather.gusts()));
-            try t.expectEqual(beds.wind_drive(blow), h.beds.get(.air).drive);
-            try t.expectEqual(h.beds.get(.air).drive, h.beds.get(.cliff).drive);
-            const sings = h.beds.get(.whistle).drive > 0;
+            where.tick = @intCast(i);
+            const heard = ambience.sounds(where);
+            const gusts = where.weather.gusts();
+            const blow = @abs(engine.wind.blow(where.tick, where.at[0], where.at[1], gusts));
+            try t.expectEqual(beds.wind_drive(blow), heard.beds.get(.air).drive);
+            try t.expectEqual(heard.beds.get(.air).drive, heard.beds.get(.cliff).drive);
+            const sings = heard.beds.get(.whistle).drive > 0;
             if (blow <= beds.whistle_from) try t.expect(!sings);
-            n.* += @intFromBool(sings);
+            count.* += @intFromBool(sings);
         }
     }
     try t.expect(whistles[0] > 0 and whistles[1] > 4 * whistles[0]);
 }
 
 fn crown_leaves(kinds: []const particle_kinds.Id) u32 {
-    var n: u32 = 0;
-    for (kinds) |k| n += @intFromBool(switch (k) {
+    var count: u32 = 0;
+    for (kinds) |k| count += @intFromBool(switch (k) {
         .leaf_lime, .leaf_sand, .leaf_orange, .leaf_rust => true,
         else => false,
     });
-    return n;
+    return count;
 }
 
 test "leaves rustle only near crowns, never in still air, swelling the tick a crown sheds" {
@@ -237,22 +240,27 @@ test "leaves rustle only near crowns, never in still air, swelling the tick a cr
     }
     for ([_][2]f32{ .{ 46, 27 }, .{ 6, 30 } }) |tile| for ([_]f32{ 0, 1 }) |windy| {
         var p: particles.Pool = .{};
-        var w = probe.at_hour(12, @splat(overworld_types.far));
-        w.at = .{ tile[0] * 16, tile[1] * 16 };
-        w.weather = .{ .kind = .windy, .strength = windy };
+        var where = probe.at_hour(12, @splat(overworld_types.far));
+        where.at = .{ tile[0] * 16, tile[1] * 16 };
+        where.weather = .{ .kind = .windy, .strength = windy };
         var shed: u32 = 0;
         for (0..60 * engine.layout.ticks_per_second) |i| {
-            w.tick = @intCast(i);
-            p.seed(w.tick);
+            where.tick = @intCast(i);
+            p.seed(where.tick);
             _ = p.step();
             const kept = p.n;
-            const now: air.Now = .{ .tick = w.tick, .at = w.at, .hour = 12, .weather = w.weather };
-            w.crowns = air.spawn(&p, &overworld.baked, now);
+            const now: air.Now = .{
+                .tick = where.tick,
+                .at = where.at,
+                .hour = 12,
+                .weather = where.weather,
+            };
+            where.crowns = air.spawn(&p, &overworld.baked, now);
             if (crown_leaves(p.kind[kept..p.n]) == 0) continue;
             shed += 1;
-            var wind_alone = w;
+            var wind_alone = where;
             wind_alone.crowns.tipped = 0;
-            const swelled = ambience.sounds(w).beds.get(.rustle).drive;
+            const swelled = ambience.sounds(where).beds.get(.rustle).drive;
             const steady = ambience.sounds(wind_alone).beds.get(.rustle).drive;
             try t.expect(swelled > steady or steady == engine.Mixer.full);
         }

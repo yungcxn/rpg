@@ -54,11 +54,11 @@ pub const Kind = enum { blade, scroll, form, arm };
 // the classes of a kind, the bag's or not, in enum order
 fn listed(comptime kind: ?Kind, comptime in_bag: ?bool) []const Weapon {
     var out: []const Weapon = &.{};
-    for (std.enums.values(Weapon)) |w| {
-        const c = classes.get(w);
-        if (kind) |k| if (c.kind != k) continue;
-        if (in_bag) |b| if (c.bag != b) continue;
-        out = out ++ .{w};
+    for (std.enums.values(Weapon)) |weapon| {
+        const about = classes.get(weapon);
+        if (kind) |want_kind| if (about.kind != want_kind) continue;
+        if (in_bag) |want_bag| if (about.bag != want_bag) continue;
+        out = out ++ .{weapon};
     }
     return out;
 }
@@ -70,8 +70,8 @@ pub const blades: comptime_int = all_blades.len;
 pub const in_hand: comptime_int = listed(null, true).len;
 pub const blade_arms: Arms = .initMany(all_blades);
 
-pub fn is_scroll(w: Weapon) bool {
-    return classes.getPtrConst(w).kind == .scroll;
+pub fn is_scroll(weapon: Weapon) bool {
+    return classes.getPtrConst(weapon).kind == .scroll;
 }
 
 /// the right hand's slots, as many as the left hand's
@@ -82,17 +82,17 @@ pub const right_slots = 3;
 pub const Cycle = struct {
     slots: [right_slots]?Weapon = .{ .hedgecutter, .moon, null },
 
-    pub fn holds(self: *const Cycle, w: Weapon) bool {
-        return std.mem.indexOfScalar(?Weapon, &self.slots, w) != null;
+    pub fn holds(self: *const Cycle, weapon: Weapon) bool {
+        return std.mem.indexOfScalar(?Weapon, &self.slots, weapon) != null;
     }
 
     // the class in the filled slot after `w`'s, round to the first; one not held: the first
-    pub fn next(self: *const Cycle, w: Weapon) Weapon {
-        const k = std.mem.indexOfScalar(?Weapon, &self.slots, w) orelse right_slots - 1;
+    pub fn next(self: *const Cycle, weapon: Weapon) Weapon {
+        const slot = std.mem.indexOfScalar(?Weapon, &self.slots, weapon) orelse right_slots - 1;
         for (1..right_slots + 1) |step| {
-            if (self.slots[(k + step) % right_slots]) |out| return out;
+            if (self.slots[(slot + step) % right_slots]) |out| return out;
         }
-        return w;
+        return weapon;
     }
 
     pub fn filled(self: *const Cycle) usize {
@@ -149,15 +149,15 @@ pub const Move = enum(u8) {
 pub const lights = [_]Move{ .light1, .light2, .light3, .light4 };
 
 // the heavy key's moves: what a class's guard break opens with
-pub fn is_heavy(m: Move) bool {
-    return switch (m) {
+pub fn is_heavy(move: Move) bool {
+    return switch (move) {
         .heavy, .heavy2, .charged, .late_heavy => true,
         else => false,
     };
 }
 
-pub fn is_light(m: Move) bool {
-    return switch (m) {
+pub fn is_light(move: Move) bool {
+    return switch (move) {
         .light1, .light2, .light3, .light4 => true,
         else => false,
     };
@@ -167,8 +167,8 @@ pub fn is_light(m: Move) bool {
 // taken (kb/design/combat.txt playtest round 1); graze: a repeat that must not stall the hand
 pub const Weight = enum(u2) { graze, light, heavy, big };
 
-pub fn weight(m: Move) Weight {
-    return switch (m) {
+pub fn weight(move: Move) Weight {
+    return switch (move) {
         .flurry => .graze,
         .light1, .light2, .light3, .light4, .late_light, .roll_attack, .sprint_attack => .light,
         .back_cut, .side_cut, .whirl, .reel, .level, .level1, .level2 => .light,
@@ -342,42 +342,44 @@ pub const Spec = struct {
     // what only some classes use (Spec.niche)
     niche: Niche = .{},
 
-    pub fn total(s: Spec) u16 {
-        return s.windup + s.active + s.recover;
+    pub fn total(self: Spec) u16 {
+        return self.windup + self.active + self.recover;
     }
 
-    pub fn out(s: Spec, ticks: u32) bool {
-        return ticks >= s.windup and ticks < s.windup + s.active;
+    pub fn out(self: Spec, ticks: u32) bool {
+        return ticks >= self.windup and ticks < self.windup + self.active;
     }
 
     /// the blade whirls round on its turns (a whirl's time out)
-    pub fn whirling(s: Spec, ticks: u32) bool {
-        return s.niche.whirls > 0 and s.out(ticks);
+    pub fn whirling(self: Spec, ticks: u32) bool {
+        return self.niche.whirls > 0 and self.out(ticks);
     }
 
     // the tick a roll or parry may cut the move
-    pub fn cancel_at(s: Spec, landed: bool) u16 {
-        return if (landed) @min(s.cancel_hit, s.cancel_from) else s.cancel_from;
+    pub fn cancel_at(self: Spec, landed: bool) u16 {
+        return if (landed) @min(self.cancel_hit, self.cancel_from) else self.cancel_from;
     }
 
     // ticks into its hop back, null while it stands
-    pub fn hopped(s: Spec, ticks: u32) ?u32 {
-        const from = s.windup + s.active + hop_wait;
-        if (s.niche.back_hop == 0 or ticks < from or ticks >= from + back_hop_ticks) return null;
+    pub fn hopped(self: Spec, ticks: u32) ?u32 {
+        const from = self.windup + self.active + hop_wait;
+        if (self.niche.back_hop == 0 or ticks < from or ticks >= from + back_hop_ticks) return null;
         return ticks - from;
     }
 
-    pub fn blade(s: Spec) bool {
-        return s.damage > 0 and s.cast == .none;
+    pub fn blade(self: Spec) bool {
+        return self.damage > 0 and self.cast == .none;
     }
 
     // px the lance carries the body from tick `ticks` of the move to the next
-    pub fn lance_step(s: Spec, ticks: u32) f32 {
-        if (s.niche.lance == 0 or !s.out(ticks)) return 0;
-        const k: f32 = @floatFromInt(ticks - s.windup);
-        const n: f32 = @floatFromInt(s.active);
-        const e = s.niche.ease;
-        return s.niche.lance * (ease_out(e, (k + 1) / n) - ease_out(e, k / n));
+    pub fn lance_step(self: Spec, ticks: u32) f32 {
+        if (self.niche.lance == 0 or !self.out(ticks)) return 0;
+        const tick_out: f32 = @floatFromInt(ticks - self.windup);
+        const active_ticks: f32 = @floatFromInt(self.active);
+        const ease = self.niche.ease;
+        const carried = ease_out(ease, (tick_out + 1) / active_ticks);
+        const carried_before = ease_out(ease, tick_out / active_ticks);
+        return self.niche.lance * (carried - carried_before);
     }
 };
 
@@ -426,12 +428,12 @@ const sprint_roll_length = 1.3;
 const sprint_roll_pace = 1.4;
 const sprint_roll_stamina = 2;
 
-pub fn sprinted(r: Roll) Roll {
-    const ticks: f32 = @floatFromInt(r.ticks);
+pub fn sprinted(roll: Roll) Roll {
+    const ticks: f32 = @floatFromInt(roll.ticks);
     return .{
         .ticks = @intFromFloat(@round(ticks * sprint_roll_length)),
-        .speed = r.speed * sprint_roll_pace,
-        .stamina = r.stamina + sprint_roll_stamina,
+        .speed = roll.speed * sprint_roll_pace,
+        .stamina = roll.stamina + sprint_roll_stamina,
     };
 }
 
@@ -441,34 +443,36 @@ pub const momentum_px = 2;
 
 // a light at `steps` of momentum: its wind up and every window after it that many ticks
 // sooner, its reach further
-pub fn hastened(s: Spec, steps: u2) Spec {
-    const k: u16 = @as(u16, steps) * momentum_ticks;
-    var out = s;
-    out.windup -= k;
-    out.chain_from -|= if (s.chain_from == never) 0 else k;
-    out.cancel_from -|= if (s.cancel_from == never) 0 else k;
-    out.cancel_hit -|= if (s.cancel_hit == never) 0 else k;
+pub fn hastened(light: Spec, steps: u2) Spec {
+    const sooner: u16 = @as(u16, steps) * momentum_ticks;
+    var out = light;
+    out.windup -= sooner;
+    out.chain_from -|= if (light.chain_from == never) 0 else sooner;
+    out.cancel_from -|= if (light.cancel_from == never) 0 else sooner;
+    out.cancel_hit -|= if (light.cancel_hit == never) 0 else sooner;
     out.reach += @as(f32, @floatFromInt(steps)) * momentum_px;
     return out;
 }
 
 /// a whirl `more` turns longer at the same pace, its carry `Niche.turn_px` further a turn
-pub fn whirled(s: Spec, more: u2) Spec {
-    const quarter_ticks = s.active / (whirl_turn_quarters * s.niche.whirls + 1);
+pub fn whirled(whirl: Spec, more: u2) Spec {
+    const quarter_ticks = whirl.active / (whirl_turn_quarters * whirl.niche.whirls + 1);
     const added: u16 = @intCast(whirl_turn_quarters * more * quarter_ticks);
-    const carry = s.step * @as(f32, @floatFromInt(s.active)) + s.niche.turn_px * @as(f32, more);
-    var out = s;
+    const active: f32 = @floatFromInt(whirl.active);
+    const carry = whirl.step * active + whirl.niche.turn_px * @as(f32, more);
+
+    var out = whirl;
     out.niche.whirls += more;
     out.active += added;
     out.step = carry / @as(f32, @floatFromInt(out.active));
-    out.cancel_from +|= if (s.cancel_from == never) 0 else added;
-    out.cancel_hit +|= if (s.cancel_hit == never) 0 else added;
-    out.chain_from +|= if (s.chain_from == never) 0 else added;
+    out.cancel_from +|= if (whirl.cancel_from == never) 0 else added;
+    out.cancel_hit +|= if (whirl.cancel_hit == never) 0 else added;
+    out.chain_from +|= if (whirl.chain_from == never) 0 else added;
     return out;
 }
 
 test "a whirl a level longer: a turn more at the same pace, carried a turn's px further" {
-    const s: Spec = .{
+    const whirl: Spec = .{
         .windup = 12,
         .active = 18,
         .recover = 22,
@@ -477,33 +481,36 @@ test "a whirl a level longer: a turn more at the same pace, carried a turn's px 
         .cancel_from = 36,
         .niche = .{ .whirls = 2, .turn_px = 20 },
     };
-    try std.testing.expectEqual(s, whirled(s, 0));
+    try std.testing.expectEqual(whirl, whirled(whirl, 0));
     for ([_]u2{ 1, 2 }, [_]u16{ 26, 34 }, [_]f32{ 100, 120 }) |more, active, px| {
-        const w = whirled(s, more);
-        try std.testing.expectEqual(active, w.active);
-        try std.testing.expectEqual(2 + @as(u8, more), w.niche.whirls);
-        try std.testing.expectApproxEqAbs(px, w.step * @as(f32, @floatFromInt(w.active)), 1e-3);
-        try std.testing.expectEqual(s.cancel_from + active - s.active, w.cancel_from);
+        const longer = whirled(whirl, more);
+        try std.testing.expectEqual(active, longer.active);
+        try std.testing.expectEqual(2 + @as(u8, more), longer.niche.whirls);
+        const active_ticks: f32 = @floatFromInt(longer.active);
+        try std.testing.expectApproxEqAbs(px, longer.step * active_ticks, 1e-3);
+        try std.testing.expectEqual(whirl.cancel_from + active - whirl.active, longer.cancel_from);
         var turns: u32 = 0;
-        for (0..w.windup + w.active) |k| turns += @intFromBool(whirl_turn(w, @intCast(k)) != null);
-        try std.testing.expectEqual(@as(u32, w.niche.whirls), turns);
+        for (0..longer.windup + longer.active) |k| {
+            turns += @intFromBool(whirl_turn(longer, @intCast(k)) != null);
+        }
+        try std.testing.expectEqual(@as(u32, longer.niche.whirls), turns);
     }
 }
 
 // the lance's curves: fast first, slower after, at 1 the whole way
 pub const Ease = enum(u8) { cubic, quart, expo };
 
-pub fn ease_out(e: Ease, p: f32) f32 {
-    const q = std.math.clamp(p, 0, 1);
-    return switch (e) {
-        .cubic => 1 - std.math.pow(f32, 1 - q, 3),
-        .quart => 1 - std.math.pow(f32, 1 - q, 4),
-        .expo => if (q >= 1) 1 else 1 - std.math.pow(f32, 2, -10 * q),
+pub fn ease_out(ease: Ease, progress: f32) f32 {
+    const clamped = std.math.clamp(progress, 0, 1);
+    return switch (ease) {
+        .cubic => 1 - std.math.pow(f32, 1 - clamped, 3),
+        .quart => 1 - std.math.pow(f32, 1 - clamped, 4),
+        .expo => if (clamped >= 1) 1 else 1 - std.math.pow(f32, 2, -10 * clamped),
     };
 }
 
-pub fn spec(w: Weapon, m: Move) Spec {
-    return classes.getPtrConst(w).moves.get(m);
+pub fn spec(weapon: Weapon, move: Move) Spec {
+    return classes.getPtrConst(weapon).moves.get(move);
 }
 
 /// `damage` a blade `gain` levels over its first deals: +10% of it a level, rounded
@@ -512,8 +519,8 @@ pub fn leveled(damage: u16, gain: u2) u16 {
 }
 
 // the last light of a class's chain: the finisher, the chain starts over after it
-pub fn last_light(w: Weapon) Move {
-    return lights[classes.getPtrConst(w).lights - 1];
+pub fn last_light(weapon: Weapon) Move {
+    return lights[classes.getPtrConst(weapon).lights - 1];
 }
 
 pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
@@ -549,21 +556,24 @@ pub const classes = std.enums.EnumArray(Weapon, Class).init(.{
 // class identity: Glowy quickest and lightest, Bridgebreaker slowest, hardest, widest and the
 // only armored blade
 comptime {
-    for ([_]Move{ .light1, .heavy, .heavy2, .charged, .roll_attack, .sprint_attack }) |m| {
-        const s = spec(.glowy, m);
-        const r = spec(.hedgecutter, m);
-        const g = spec(.bridgebreaker, m);
-        const quick = s.total() < r.total() and r.total() < g.total() and
-            s.recover <= r.recover and r.recover < g.recover;
-        const hard = s.damage <= r.damage and r.damage < g.damage and
-            s.poise <= r.poise and r.poise < g.poise;
+    for ([_]Move{ .light1, .heavy, .heavy2, .charged, .roll_attack, .sprint_attack }) |move| {
+        const light = spec(.glowy, move);
+        const sword = spec(.hedgecutter, move);
+        const heavy = spec(.bridgebreaker, move);
+        const quick = light.total() < sword.total() and sword.total() < heavy.total() and
+            light.recover <= sword.recover and sword.recover < heavy.recover;
+        const hard = light.damage <= sword.damage and sword.damage < heavy.damage and
+            light.poise <= sword.poise and sword.poise < heavy.poise;
         const order = ": Glowy, sword, Bridgebreaker unordered";
-        if (!quick or !hard) @compileError(@tagName(m) ++ order);
+        if (!quick or !hard) @compileError(@tagName(move) ++ order);
     }
-    const r = spec(.hedgecutter, .light1);
-    const g = spec(.bridgebreaker, .light1);
-    const s = spec(.glowy, .light1);
-    if (!(g.reach > r.reach and s.stamina < r.stamina and g.armor and !r.armor and !s.armor))
+
+    const sword = spec(.hedgecutter, .light1);
+    const heavy = spec(.bridgebreaker, .light1);
+    const light = spec(.glowy, .light1);
+    const wide_and_armored = heavy.reach > sword.reach and heavy.armor;
+    const only_heavy_armored = !sword.armor and !light.armor;
+    if (!(wide_and_armored and only_heavy_armored and light.stamina < sword.stamina))
         @compileError("light1: Bridgebreaker wide and armored, Glowy cheap");
     if (spec(.bridgebreaker, .parry).armor) @compileError("Bridgebreaker's parry is armored");
 }
@@ -584,144 +594,158 @@ const moon_shorter = 2;
 // the held heavy key charges the class's charged move and a held light only swings (the user
 // 2026-12-13, kb/design/combat.txt weapon key map); Reach, Well Chain, Dreck, the scrolls and
 // the forms keep their own holds
-fn heavy_charges(comptime c: Class) Class {
-    var out = c;
-    for (lights) |m| out.moves.getPtr(m).charges = false;
+fn heavy_charges(comptime base: Class) Class {
+    var out = base;
+    for (lights) |move| out.moves.getPtr(move).charges = false;
     const heavy = out.moves.getPtr(.heavy);
     if (heavy.windup >= charge_full) @compileError("a heavy that charges past its start");
     heavy.charges = true;
     return out;
 }
 
-fn moon_heavies(comptime c: Class) Class {
-    var out = c;
-    for ([_]Move{ .heavy, .charge, .charged }) |m| out.moves.getPtr(m).motion = .cleave;
+fn moon_heavies(comptime base: Class) Class {
+    var out = base;
+    for ([_]Move{ .heavy, .charge, .charged }) |move| out.moves.getPtr(move).motion = .cleave;
     out.moves.getPtr(.heavy2).motion = .broad_sweep;
-    for ([_]Move{ .heavy, .heavy2, .charged }) |m| {
-        const s = out.moves.getPtr(m);
-        const later = s.windup / 2 + s.active / 4;
-        s.windup += s.windup / 2;
-        s.active += s.active / 4;
-        s.chain_from += later;
-        s.cancel_from += later;
-        if (s.cancel_hit != never) s.cancel_hit += later;
-        s.step *= moon_carry;
+    for ([_]Move{ .heavy, .heavy2, .charged }) |move| {
+        const move_spec = out.moves.getPtr(move);
+        const later = move_spec.windup / 2 + move_spec.active / 4;
+        move_spec.windup += move_spec.windup / 2;
+        move_spec.active += move_spec.active / 4;
+        move_spec.chain_from += later;
+        move_spec.cancel_from += later;
+        if (move_spec.cancel_hit != never) move_spec.cancel_hit += later;
+        move_spec.step *= moon_carry;
     }
     return out;
 }
 
 const moon_carry = 1.5;
 
-fn slower(comptime c: Class) Class {
+fn slower(comptime base: Class) Class {
     const at = struct {
-        fn tick(t: u16) u16 {
-            if (t == never) return never;
-            return @intFromFloat(@round(@as(f32, @floatFromInt(t)) * moon_pace));
+        fn tick(ticks: u16) u16 {
+            if (ticks == never) return never;
+            return @intFromFloat(@round(@as(f32, @floatFromInt(ticks)) * moon_pace));
         }
     }.tick;
-    var out = c;
-    for (std.enums.values(Move)) |m| {
-        const s = out.moves.getPtr(m);
-        if (!used(c, m) or !s.blade()) continue;
-        const blade_in = s.windup + s.active;
-        const ends = blade_in + s.recover;
+    var out = base;
+    for (std.enums.values(Move)) |move| {
+        const slowed = out.moves.getPtr(move);
+        if (!used(base, move) or !slowed.blade()) continue;
+        const blade_in = slowed.windup + slowed.active;
+        const ends = blade_in + slowed.recover;
         // a first light still winds up inside a tap, before a held press turns into a charge
-        s.windup = if (m == .light1) @min(at(s.windup), charge_min - 1) else at(s.windup);
-        s.active = at(blade_in) - s.windup;
-        s.recover = at(ends) - at(blade_in);
-        s.chain_from = at(s.chain_from);
-        s.cancel_from = at(s.cancel_from);
-        s.cancel_hit = at(s.cancel_hit);
-        s.reach -= moon_shorter;
+        const windup = at(slowed.windup);
+        slowed.windup = if (move == .light1) @min(windup, charge_min - 1) else windup;
+        slowed.active = at(blade_in) - slowed.windup;
+        slowed.recover = at(ends) - at(blade_in);
+        slowed.chain_from = at(slowed.chain_from);
+        slowed.cancel_from = at(slowed.cancel_from);
+        slowed.cancel_hit = at(slowed.cancel_hit);
+        slowed.reach -= moon_shorter;
     }
     return out;
 }
 
-// `c` with its `deltas` (per move, the fields that differ) over its moves, its light chain,
+// `base` with its `deltas` (per move, the fields that differ) over its moves, its light chain,
 // the riposte's damage, the spell key links and armor on its blade moves; every move in use
 // checked (windows, costs, chain targets, poise), the finisher against the opener
-fn class(comptime c: Class, comptime deltas: anytype) Class {
+fn class(comptime base: Class, comptime deltas: anytype) Class {
     @setEvalBranchQuota(30_000);
-    if (c.lights < 2 or c.lights > lights.len) @compileError("a light chain of 2 to 4");
-    var out = c;
-    for (std.meta.fieldNames(@TypeOf(deltas))) |move| {
-        const d = @field(deltas, move);
-        const s = out.moves.getPtr(@field(Move, move));
-        for (std.meta.fieldNames(@TypeOf(d))) |field| {
+    if (base.lights < 2 or base.lights > lights.len) @compileError("a light chain of 2 to 4");
+    var out = base;
+    for (std.meta.fieldNames(@TypeOf(deltas))) |move_name| {
+        const delta = @field(deltas, move_name);
+        const move_spec = out.moves.getPtr(@field(Move, move_name));
+        for (std.meta.fieldNames(@TypeOf(delta))) |field| {
             if (comptime std.mem.eql(u8, field, "niche")) {
-                for (std.meta.fieldNames(@TypeOf(d.niche))) |n| {
-                    @field(s.niche, n) = @field(d.niche, n);
+                for (std.meta.fieldNames(@TypeOf(delta.niche))) |niche_field| {
+                    @field(move_spec.niche, niche_field) = @field(delta.niche, niche_field);
                 }
-            } else @field(s, field) = @field(d, field);
+            } else @field(move_spec, field) = @field(delta, field);
         }
     }
-    const own = lights[0..c.lights];
-    for (own, 0..) |m, k| out.moves.getPtr(m).chain = own[(k + 1) % own.len];
-    if (c.momentum) for (own) |m| if (out.moves.get(m).windup <= momentum_steps * momentum_ticks)
-        @compileError(@tagName(m) ++ ": no wind up left at full momentum");
+
+    const own = lights[0..base.lights];
+    for (own, 0..) |move, index| out.moves.getPtr(move).chain = own[(index + 1) % own.len];
+    const full_momentum = momentum_steps * momentum_ticks;
+    if (base.momentum) for (own) |move| if (out.moves.get(move).windup <= full_momentum)
+        @compileError(@tagName(move) ++ ": no wind up left at full momentum");
     const last = own[own.len - 1];
     out.moves.getPtr(.riposte).damage = riposte_heavies * out.moves.get(.heavy).damage;
-    for (std.enums.values(Move)) |m| {
-        if (!used(c, m)) continue;
-        const s = out.moves.getPtr(m);
-        if (s.blade() and m != .riposte) {
-            const finisher = m == last or m == .heavy or m == .heavy2 or m == .charged or
-                m == .late_heavy or m == .lunge or m == .finisher;
-            s.spell = if (finisher) c.finale else c.spell;
-            if (s.chain_from == never) s.chain_from = s.cancel_from;
-            s.armor = c.armor;
-            if (s.cancel_from != never) {
-                const blade_end = s.windup + s.active;
-                s.cancel_hit = blade_end + (s.cancel_from - blade_end) / 2;
+
+    for (std.enums.values(Move)) |move| {
+        if (!used(base, move)) continue;
+        const move_spec = out.moves.getPtr(move);
+        const name = @tagName(move);
+        if (move_spec.blade() and move != .riposte) {
+            const finisher = switch (move) {
+                .heavy, .heavy2, .charged, .late_heavy, .lunge, .finisher => true,
+                else => move == last,
+            };
+            move_spec.spell = if (finisher) base.finale else base.spell;
+            if (move_spec.chain_from == never) move_spec.chain_from = move_spec.cancel_from;
+            move_spec.armor = base.armor;
+            if (move_spec.cancel_from != never) {
+                const blade_end = move_spec.windup + move_spec.active;
+                move_spec.cancel_hit = blade_end + (move_spec.cancel_from - blade_end) / 2;
             }
-            if (s.poise == 0) @compileError(@tagName(m) ++ ": a blade that chips no poise");
+            if (move_spec.poise == 0) @compileError(name ++ ": a blade that chips no poise");
         }
-        if ((s.chain != null or s.spell != null) and !after_blade(s.*, s.chain_from))
-            @compileError(@tagName(m) ++ ": its chain opens outside it or with the blade out");
-        if (s.cancel_from != never and !after_blade(s.*, s.cancel_from))
-            @compileError(@tagName(m) ++ ": its cancel opens outside it or with the blade out");
-        if (s.cancel_hit != never and !after_blade(s.*, s.cancel_hit))
-            @compileError(@tagName(m) ++ ": its hit cancel opens outside it or with the blade out");
+
+        const links = move_spec.chain != null or move_spec.spell != null;
+        if (links and !after_blade(move_spec.*, move_spec.chain_from))
+            @compileError(name ++ ": its chain opens outside it or with the blade out");
+        if (move_spec.cancel_from != never and !after_blade(move_spec.*, move_spec.cancel_from))
+            @compileError(name ++ ": its cancel opens outside it or with the blade out");
+        if (move_spec.cancel_hit != never and !after_blade(move_spec.*, move_spec.cancel_hit))
+            @compileError(name ++ ": its hit cancel opens outside it or with the blade out");
+
         // a release before `charge_full` must still be able to come out as the heavy
-        if (s.charges and ((!s.blade() and s.cast == .none) or s.windup >= charge_full))
-            @compileError(@tagName(m) ++ ": charges with no blade or cast, or past its start");
-        if (s.charges and s.windup == 0)
-            @compileError(@tagName(m) ++ ": charges with no wind up to hold through");
-        for ([_]?Move{ s.chain, s.chain_heavy }) |to| if (to) |t| if (!used(c, t))
-            @compileError(@tagName(m) ++ ": chains into " ++ @tagName(t) ++ ", not in the class");
+        const goes_off = move_spec.blade() or move_spec.cast != .none;
+        if (move_spec.charges and (!goes_off or move_spec.windup >= charge_full))
+            @compileError(name ++ ": charges with no blade or cast, or past its start");
+        if (move_spec.charges and move_spec.windup == 0)
+            @compileError(name ++ ": charges with no wind up to hold through");
+        for ([_]?Move{ move_spec.chain, move_spec.chain_heavy }) |to| {
+            if (to) |target| if (!used(base, target))
+                @compileError(name ++ ": chains into " ++ @tagName(target) ++ ", not in the class");
+        }
+
         // blade moves cost stamina, spells mana (the howl costs wolf time, `Game`)
-        if (s.cast != .none and s.stamina != 0)
-            @compileError(@tagName(m) ++ ": a cast for stamina");
-        const spell = switch (s.cast) {
+        if (move_spec.cast != .none and move_spec.stamina != 0)
+            @compileError(name ++ ": a cast for stamina");
+        const spell = switch (move_spec.cast) {
             .none, .howl, .shot => false,
             .fork, .fork_big, .twin_balls, .fire_circle, .inferno => true,
             .strike, .strike_big => true,
         };
-        if (spell and s.mana <= 0)
-            @compileError(@tagName(m) ++ ": a spell for free");
+        if (spell and move_spec.mana <= 0) @compileError(name ++ ": a spell for free");
     }
+
     const opener = out.moves.get(.light1);
-    const fin = out.moves.get(last);
-    if (fin.total() <= opener.total() or fin.damage < opener.damage)
+    const finisher_spec = out.moves.get(last);
+    if (finisher_spec.total() <= opener.total() or finisher_spec.damage < opener.damage)
         @compileError(@tagName(last) ++ ": a finisher no bigger than the opener");
     return out;
 }
 
 // a light past the class's chain is never reached
-fn used(comptime c: Class, m: Move) bool {
-    const k = std.mem.indexOfScalar(Move, &lights, m) orelse return true;
-    return k < c.lights;
+fn used(comptime about: Class, move: Move) bool {
+    const light_index = std.mem.indexOfScalar(Move, &lights, move) orelse return true;
+    return light_index < about.lights;
 }
 
 // a light of the class held into the charge stance
-pub fn charges(w: Weapon) bool {
-    const c = classes.getPtrConst(w);
-    for (lights[0..c.lights]) |m| if (c.moves.get(m).charges) return true;
+pub fn charges(weapon: Weapon) bool {
+    const about = classes.getPtrConst(weapon);
+    for (lights[0..about.lights]) |move| if (about.moves.get(move).charges) return true;
     return false;
 }
 
-fn after_blade(s: Spec, tick: u16) bool {
-    return tick >= s.windup + s.active and tick < s.total();
+fn after_blade(move_spec: Spec, tick: u16) bool {
+    return tick >= move_spec.windup + move_spec.active and tick < move_spec.total();
 }
 
 // a move the class never starts: a release with no arm, another class's own
@@ -745,8 +769,8 @@ pub const Press = enum(u8) { none, light, heavy, roll, parry, spell };
 
 /// the mana a cast takes as it goes off (kb/design/combat.txt spell costs): a charged cast its
 /// whole price, never the pressed one's too; putting the lit fire circle out is free
-pub fn mana_price(s: Spec, circle_lit: bool) f32 {
-    return if (s.cast == .fire_circle and circle_lit) 0 else s.mana;
+pub fn mana_price(move_spec: Spec, circle_lit: bool) f32 {
+    return if (move_spec.cast == .fire_circle and circle_lit) 0 else move_spec.mana;
 }
 // seconds the start's mana bar takes to fill by itself from empty (a bigger vessel the same
 // rate, so longer); blade hits give none
@@ -761,18 +785,18 @@ const follow_ticks = 5;
 const whirl_quarters = [4]u32{ 1, 3, 4, 0 };
 const whirl_turn_quarters: u32 = whirl_quarters.len;
 
-pub fn phase(s: Spec, ticks: u32) u32 {
-    const slash_end = s.windup + s.active / 2;
-    const out_end = s.windup + s.active;
-    if (ticks < s.windup) return 0;
-    if (s.whirling(ticks)) {
-        return whirl_quarters[whirl_quarter(s, ticks) % whirl_turn_quarters];
+pub fn phase(move_spec: Spec, ticks: u32) u32 {
+    const slash_end = move_spec.windup + move_spec.active / 2;
+    const out_end = move_spec.windup + move_spec.active;
+    if (ticks < move_spec.windup) return 0;
+    if (move_spec.whirling(ticks)) {
+        return whirl_quarters[whirl_quarter(move_spec, ticks) % whirl_turn_quarters];
     }
     if (ticks < slash_end) return 1;
     if (ticks < out_end) return 2;
-    if (s.niche.back_hop > 0) {
+    if (move_spec.niche.back_hop > 0) {
         if (ticks < out_end + hop_wait) return 2;
-        if (s.hopped(ticks) != null) return 3;
+        if (move_spec.hopped(ticks) != null) return 3;
         return 4;
     }
     if (ticks < out_end + follow_ticks) return 3;
@@ -780,22 +804,24 @@ pub fn phase(s: Spec, ticks: u32) u32 {
 }
 
 // the quarter turn a whirl is on, counted from the blade coming out
-fn whirl_quarter(s: Spec, ticks: u32) u32 {
-    const quarters = whirl_turn_quarters * s.niche.whirls + 1;
-    return (ticks - s.windup) * quarters / s.active;
+fn whirl_quarter(move_spec: Spec, ticks: u32) u32 {
+    const quarters = whirl_turn_quarters * move_spec.niche.whirls + 1;
+    return (ticks - move_spec.windup) * quarters / move_spec.active;
 }
 
 /// the turn of a whirl that begins on this tick, past the first (that one is the move's swing);
 /// null on every other tick
-pub fn whirl_turn(s: Spec, ticks: u32) ?u32 {
-    if (!s.whirling(ticks) or ticks == s.windup) return null;
-    const quarter = whirl_quarter(s, ticks);
-    if (quarter % whirl_turn_quarters != 0 or whirl_quarter(s, ticks - 1) == quarter) return null;
+pub fn whirl_turn(move_spec: Spec, ticks: u32) ?u32 {
+    if (!move_spec.whirling(ticks) or ticks == move_spec.windup) return null;
+    const quarter = whirl_quarter(move_spec, ticks);
+    const turn_starts = quarter % whirl_turn_quarters == 0 and
+        whirl_quarter(move_spec, ticks - 1) != quarter;
+    if (!turn_starts) return null;
     return quarter / whirl_turn_quarters;
 }
 
 test "a whirl steps a quarter turn a frame, its turns spread over the blade's time out" {
-    const s: Spec = .{
+    const whirl: Spec = .{
         .windup = 4,
         .active = 9,
         .recover = 9,
@@ -803,18 +829,18 @@ test "a whirl steps a quarter turn a frame, its turns spread over the blade's ti
         .niche = .{ .whirls = 2 },
     };
     var seen: [9]u32 = undefined;
-    for (&seen, 0..) |*f, k| f.* = phase(s, @intCast(s.windup + k));
+    for (&seen, 0..) |*frame_phase, k| frame_phase.* = phase(whirl, @intCast(whirl.windup + k));
     try std.testing.expectEqualSlices(u32, &.{ 1, 3, 4, 0, 1, 3, 4, 0, 1 }, &seen);
-    try std.testing.expectEqual(0, phase(s, 0));
-    try std.testing.expectEqual(3, phase(s, s.windup + s.active));
+    try std.testing.expectEqual(0, phase(whirl, 0));
+    try std.testing.expectEqual(3, phase(whirl, whirl.windup + whirl.active));
 
     var turns: [2]u32 = undefined;
-    var n: usize = 0;
-    for (0..s.windup + s.active + 4) |k| if (whirl_turn(s, @intCast(k))) |turn| {
-        turns[n] = turn;
-        n += 1;
+    var count: usize = 0;
+    for (0..whirl.windup + whirl.active + 4) |k| if (whirl_turn(whirl, @intCast(k))) |turn| {
+        turns[count] = turn;
+        count += 1;
     };
-    try std.testing.expectEqualSlices(u32, &.{ 1, 2 }, turns[0..n]);
+    try std.testing.expectEqualSlices(u32, &.{ 1, 2 }, turns[0..count]);
 }
 
 test "a riposte never needs a cancel, a whiffed parry is punished in full" {
@@ -827,19 +853,20 @@ test "a riposte never needs a cancel, a whiffed parry is punished in full" {
 }
 
 test "heavier moves wind up and recover longer, hit harder and chip more poise" {
-    for (std.enums.values(Weapon)) |w| {
-        if (is_scroll(w) or classes.get(w).released) continue;
-        const l = spec(w, .light1);
-        const h = spec(w, .heavy);
-        const c = spec(w, .charged);
-        try std.testing.expect(l.windup < h.windup and l.recover < h.recover);
-        try std.testing.expect(l.damage <= h.damage and l.poise < h.poise);
-        try std.testing.expectEqual(h.poise, spec(w, .heavy2).poise);
-        if (!charges(w)) continue;
+    for (std.enums.values(Weapon)) |weapon| {
+        if (is_scroll(weapon) or classes.get(weapon).released) continue;
+        const light = spec(weapon, .light1);
+        const heavy = spec(weapon, .heavy);
+        const charged = spec(weapon, .charged);
+        try std.testing.expect(light.windup < heavy.windup and light.recover < heavy.recover);
+        try std.testing.expect(light.damage <= heavy.damage and light.poise < heavy.poise);
+        try std.testing.expectEqual(heavy.poise, spec(weapon, .heavy2).poise);
+        if (!charges(weapon)) continue;
         // Reach's held heavy gathers a herd alive instead of felling it
-        try std.testing.expect(h.damage < c.damage or w == .reach);
-        try std.testing.expect(h.poise < c.poise);
-        try std.testing.expect(h.reach <= @max(c.reach, c.niche.area) and h.stamina < c.stamina);
+        try std.testing.expect(heavy.damage < charged.damage or weapon == .reach);
+        try std.testing.expect(heavy.poise < charged.poise);
+        try std.testing.expect(heavy.reach <= @max(charged.reach, charged.niche.area));
+        try std.testing.expect(heavy.stamina < charged.stamina);
     }
 }
 
@@ -866,19 +893,20 @@ test "light chains per class: Glowy 4, sword 3, Bridgebreaker 2, the last one st
         .boulderhead = 2,
         .wellchain = 3,
     });
-    for (std.enums.values(Weapon)) |w| {
-        const n = want.get(w);
-        try t.expectEqual(lights[n - 1], last_light(w));
-        for (lights[0..n], 0..) |m, k| {
-            const next = if (k + 1 == n) Move.light1 else lights[k + 1];
-            try t.expectEqual(@as(?Move, next), spec(w, m).chain);
-            const finale: ?Move = if (k + 1 == n) classes.get(w).finale else classes.get(w).spell;
-            try t.expectEqual(finale, spec(w, m).spell);
+    for (std.enums.values(Weapon)) |weapon| {
+        const count = want.get(weapon);
+        try t.expectEqual(lights[count - 1], last_light(weapon));
+        for (lights[0..count], 0..) |m, k| {
+            const next = if (k + 1 == count) Move.light1 else lights[k + 1];
+            try t.expectEqual(@as(?Move, next), spec(weapon, m).chain);
+            const about = classes.get(weapon);
+            const finale: ?Move = if (k + 1 == count) about.finale else about.spell;
+            try t.expectEqual(finale, spec(weapon, m).spell);
         }
         // the finisher hits at least as hard and takes longer than the opener
-        const fin = spec(w, last_light(w));
-        try t.expect(fin.total() > spec(w, .light1).total());
-        try t.expect(fin.damage >= spec(w, .light1).damage);
+        const finisher_spec = spec(weapon, last_light(weapon));
+        try t.expect(finisher_spec.total() > spec(weapon, .light1).total());
+        try t.expect(finisher_spec.damage >= spec(weapon, .light1).damage);
     }
 }
 
@@ -895,9 +923,11 @@ test "a heavy chains into the second heavy and back; the light key goes to the o
 
 test "a riposte deals three of the class's heavies, untouchable and free" {
     for (std.enums.values(Weapon)) |w| {
-        const r = spec(w, .riposte);
-        try std.testing.expectEqual(riposte_heavies * spec(w, .heavy).damage, r.damage);
-        try std.testing.expect(r.invulnerable and r.stamina == 0 and r.blade());
+        const riposte = spec(w, .riposte);
+        try std.testing.expectEqual(riposte_heavies * spec(w, .heavy).damage, riposte.damage);
+        try std.testing.expect(riposte.invulnerable);
+        try std.testing.expect(riposte.stamina == 0);
+        try std.testing.expect(riposte.blade());
     }
     try std.testing.expectEqual(@as(u16, 60), spec(.hedgecutter, .riposte).damage);
     try std.testing.expectEqual(@as(u16, 90), spec(.bridgebreaker, .riposte).damage);
@@ -914,8 +944,8 @@ test "a blade level adds a tenth of the move's damage, rounded" {
 }
 
 test "the claws: quick, the spell key howls, more stamina for less, a pounce" {
-    const w = spec(.claws, .light1);
-    try std.testing.expect(w.total() < spec(.hedgecutter, .light1).total());
+    const claw = spec(.claws, .light1);
+    try std.testing.expect(claw.total() < spec(.hedgecutter, .light1).total());
     try std.testing.expectEqual(@as(?Move, .howl), spec(.claws, .light1).spell);
     try std.testing.expectEqual(@as(?Move, .howl), spec(.claws, .light3).spell);
     try std.testing.expectEqual(Cast.howl, spec(.claws, .howl).cast);
@@ -926,12 +956,12 @@ test "the claws: quick, the spell key howls, more stamina for less, a pounce" {
 }
 
 test "a class takes the hedgecutter.moves where its deltas are silent" {
-    const a = hedgecutter.moves.get(.light1);
-    const s = spec(.glowy, .light1);
-    try std.testing.expectEqual(a.sweep, s.sweep);
-    try std.testing.expectEqual(a.poise, s.poise);
-    try std.testing.expectEqual(a.motion, s.motion);
-    try std.testing.expect(s.windup != a.windup);
+    const base = hedgecutter.moves.get(.light1);
+    const glowy_light = spec(.glowy, .light1);
+    try std.testing.expectEqual(base.sweep, glowy_light.sweep);
+    try std.testing.expectEqual(base.poise, glowy_light.poise);
+    try std.testing.expectEqual(base.motion, glowy_light.motion);
+    try std.testing.expect(glowy_light.windup != base.windup);
 }
 
 test "spells only from scrolls: the attack keys cast, blades have no spell link" {
@@ -953,12 +983,15 @@ test "spells only from scrolls: the attack keys cast, blades have no spell link"
     try t.expectEqual(Cast.inferno, spec(.fire, .charged).cast);
     try t.expect(spec(.fire, .light2).damage > spec(.fire, .light1).damage);
     for ([_]Weapon{ .thunder, .fire }) |w| {
-        try t.expect(is_scroll(w) and @backingInt(w) >= blades and @backingInt(w) < in_hand);
+        try t.expect(is_scroll(w));
+        try t.expect(@backingInt(w) >= blades);
+        try t.expect(@backingInt(w) < in_hand);
         try t.expectEqual(@as(?Move, .light1), spec(w, last_light(w)).chain);
         for (lights[0..classes.get(w).lights]) |m| {
-            const s = spec(w, m);
-            try t.expect(s.cast != .none and s.mana > 0 and s.stamina == 0 and !s.blade());
-            try t.expectEqual(@as(?Move, null), s.spell);
+            const move_spec = spec(w, m);
+            try t.expect(move_spec.cast != .none and move_spec.mana > 0);
+            try t.expect(move_spec.stamina == 0 and !move_spec.blade());
+            try t.expectEqual(@as(?Move, null), move_spec.spell);
         }
         try t.expect(spec(w, .heavy).cast == .strike or spec(w, .heavy).cast == .fire_circle);
     }
@@ -986,18 +1019,19 @@ test {
 }
 
 test "the bag holds the blades, then the scrolls, first in the enum; the forms' own after" {
-    for (std.enums.values(Weapon), 0..) |w, i| {
-        const c = classes.get(w);
-        try std.testing.expectEqual(i < in_hand, c.bag);
-        try std.testing.expectEqual(i < blades, c.bag and c.kind == .blade);
+    for (std.enums.values(Weapon), 0..) |weapon, i| {
+        const about = classes.get(weapon);
+        try std.testing.expectEqual(i < in_hand, about.bag);
+        try std.testing.expectEqual(i < blades, about.bag and about.kind == .blade);
     }
 }
 
 test "swing phases follow the move's own timing" {
-    const s = spec(.hedgecutter, .light1);
-    try std.testing.expectEqual(@as(u32, 0), phase(s, 0));
-    try std.testing.expectEqual(@as(u32, 1), phase(s, s.windup));
-    try std.testing.expectEqual(@as(u32, 2), phase(s, s.windup + s.active / 2));
-    try std.testing.expectEqual(@as(u32, 3), phase(s, s.windup + s.active));
-    try std.testing.expectEqual(@as(u32, 4), phase(s, s.total() - 1));
+    const move_spec = spec(.hedgecutter, .light1);
+    try std.testing.expectEqual(@as(u32, 0), phase(move_spec, 0));
+    try std.testing.expectEqual(@as(u32, 1), phase(move_spec, move_spec.windup));
+    const contact = move_spec.windup + move_spec.active / 2;
+    try std.testing.expectEqual(@as(u32, 2), phase(move_spec, contact));
+    try std.testing.expectEqual(@as(u32, 3), phase(move_spec, move_spec.windup + move_spec.active));
+    try std.testing.expectEqual(@as(u32, 4), phase(move_spec, move_spec.total() - 1));
 }

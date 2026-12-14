@@ -72,7 +72,7 @@ pub fn ground_of(surface: overworld_types.Surface, wet: bool, shallow: bool) Gro
     if (shallow) return .shallow;
     if (wet and surface != .wood) return .wet;
     return switch (surface) {
-        inline else => |s| @field(Ground, @tagName(s)),
+        inline else => |tag| @field(Ground, @tagName(tag)),
     };
 }
 
@@ -187,18 +187,21 @@ fn paws(layer: recipes.Id) Cue {
 }
 
 test "the leopard's steps stay under the human's and every strike has its own sound" {
-    for (leopard.step.values) |c| try std.testing.expect(c.gain < engine.Mixer.full);
-    for (combat.lights) |m| try std.testing.expect(leopard.strike.get(m).layer != null);
+    for (leopard.step.values) |cue| try std.testing.expect(cue.gain < engine.Mixer.full);
+    for (combat.lights) |move| try std.testing.expect(leopard.strike.get(move).layer != null);
     try std.testing.expect(leopard.strike.get(.light3).layer.? == .leo_kick);
     try std.testing.expect(leopard.strike.get(.light2).layer.? == .leo_jab);
 }
 
 test "the human's kit changes nothing" {
-    const h = human;
-    for (h.step.values) |c| try std.testing.expectEqual(Cue{}, c);
-    for (h.strike.values) |c| try std.testing.expectEqual(Cue{}, c);
-    for (h.hit.values) |c| try std.testing.expectEqual(Cue{}, c);
-    try std.testing.expect(!h.lands and !h.pants and h.growl == null and h.torn == null);
+    const kit = human;
+    for (kit.step.values) |cue| try std.testing.expectEqual(Cue{}, cue);
+    for (kit.strike.values) |cue| try std.testing.expectEqual(Cue{}, cue);
+    for (kit.hit.values) |cue| try std.testing.expectEqual(Cue{}, cue);
+    try std.testing.expect(!kit.lands);
+    try std.testing.expect(!kit.pants);
+    try std.testing.expect(kit.growl == null);
+    try std.testing.expect(kit.torn == null);
 }
 
 test "semitones: an octave down halves the speed, 3 down is 0.84" {

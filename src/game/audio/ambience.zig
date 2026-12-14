@@ -72,9 +72,9 @@ const fox_wait = [2]u32{ 90, 190 };
 const fox_far = [2]u32{ 200, 240 };
 
 pub fn fox_answer(howl_tick: u32) ?u32 {
-    const v = engine.Rng.hash(howl_tick, @backingInt(Salt.fox));
-    if (v % fox_odds != 0) return null;
-    return fox_wait[0] + (v >> 8) % (fox_wait[1] - fox_wait[0] + 1);
+    const roll = engine.Rng.hash(howl_tick, @backingInt(Salt.fox));
+    if (roll % fox_odds != 0) return null;
+    return fox_wait[0] + (roll >> 8) % (fox_wait[1] - fox_wait[0] + 1);
 }
 const Salt = enum(u32) {
     water = 3,
@@ -111,9 +111,9 @@ pub const RelicSound = enum { ping, creak };
 const relic_near = std.enums.EnumArray(RelicSound, u8).init(.{ .ping = 20, .creak = 150 });
 const relic_step = std.enums.EnumArray(RelicSound, u8).init(.{ .ping = 40, .creak = 20 });
 
-pub fn relic_away(s: RelicSound, tiles: u8) u8 {
-    return @intCast(@as(u32, relic_near.get(s)) + @as(u32, @min(tiles, relic_heard - 1)) *
-        relic_step.get(s));
+pub fn relic_away(sound: RelicSound, tiles: u8) u8 {
+    const steps: u32 = @min(tiles, relic_heard - 1);
+    return @intCast(@as(u32, relic_near.get(sound)) + steps * relic_step.get(sound));
 }
 
 pub fn call_name(id: u16) []const u8 {
@@ -179,11 +179,11 @@ pub fn sounds(where: Where) Heard {
         callers.callers(&out, where, &callers.night_callers, 1, night_salt);
     }
 
-    if (!hushed) if (cicada(tick, where.hour)) |c| {
+    if (!hushed) if (cicada(tick, where.hour)) |cicada_call| {
         const bits = engine.Rng.mix(tick / chorus_ticks, @backingInt(Salt.cicada_pan));
         const away: u8 = @intCast(cicada_far[0] + (bits >> 8) % (cicada_far[1] - cicada_far[0]));
         const call_seed = engine.Rng.hash(tick, @backingInt(Salt.cicada_call));
-        out.call_from(c, call_seed, Heard.scatter(bits), away, 0);
+        out.call_from(cicada_call, call_seed, Heard.scatter(bits), away, 0);
     };
 
     if (Heard.within(where.water, water_heard)) |offset| {
@@ -213,8 +213,8 @@ pub fn sounds(where: Where) Heard {
 
     if (Heard.within(where.buzz, buzz_heard)) |offset| {
         if (tick % buzz_ticks == 0) {
-            const g = Heard.falloff(engine.vecmath.len(offset), buzz_heard);
-            out.shots.put(.buzz, g, sfx.pan_of(offset[0]), 0);
+            const gain = Heard.falloff(engine.vecmath.len(offset), buzz_heard);
+            out.shots.put(.buzz, gain, sfx.pan_of(offset[0]), 0);
         }
 
         if (cable_spark(tick)) out.add_at(.spark, offset, buzz_heard);
@@ -318,7 +318,7 @@ pub fn sounds(where: Where) Heard {
         const keep = 1 - fog_muffle * fog;
         for (out.shots.entries[0..out.shots.len]) |*s| s.gain = muffled(s.gain, keep);
         for (&out.beds.values) |*l| l.gain = muffled(l.gain, keep);
-        for (out.calls.items[0..out.calls.len]) |*c| c.gain = muffled(c.gain, keep);
+        for (out.calls.items[0..out.calls.len]) |*call| call.gain = muffled(call.gain, keep);
     }
     return out;
 }

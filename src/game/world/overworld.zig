@@ -9,15 +9,15 @@ const engine = @import("engine");
 /// the camera over the map: centered on the target, clamped to the map, centered when wider
 pub fn camera(target: [2]f32, view: [2]f32) [2]f32 {
     const map_px = [2]f32{ grid.w * engine.layout.tile_px, grid.h * engine.layout.tile_px };
-    var cam: [2]f32 = undefined;
+    var corner: [2]f32 = undefined;
     inline for (0..2) |i| {
-        cam[i] = if (view[i] >= map_px[i])
+        corner[i] = if (view[i] >= map_px[i])
             (map_px[i] - view[i]) / 2
         else
             std.math.clamp(target[i] - view[i] / 2, 0, map_px[i] - view[i]);
     }
 
-    return cam;
+    return corner;
 }
 
 /// tools/overworld.zig runs it natively: the map at comptime cost 10 s of every game compile
@@ -43,9 +43,9 @@ test {
 }
 
 /// the map tile under a world point, clamped onto the map
-pub fn tile_index(p: [2]f32) usize {
-    const tx: usize = @intFromFloat(@max(p[0], 0) / engine.layout.tile_px);
-    const ty: usize = @intFromFloat(@max(p[1], 0) / engine.layout.tile_px);
+pub fn tile_index(pos: [2]f32) usize {
+    const tx: usize = @intFromFloat(@max(pos[0], 0) / engine.layout.tile_px);
+    const ty: usize = @intFromFloat(@max(pos[1], 0) / engine.layout.tile_px);
     const row: usize = @min(ty, grid.h - 1);
     const col: usize = @min(tx, grid.w - 1);
     return row * grid.w + col;

@@ -85,13 +85,13 @@ pub fn step(game: *Game) void {
 
 // mob i's sound this tick, fading with distance unless its kind rings at full; a bang's blast
 fn voice(game: *Game, i: usize, e: ?mob_types.Event, me: @Vector(2, f32)) void {
-    if (mob_cues.mob_sound(&game.mobs, i, e, game.tick + 1)) |hd| {
+    if (mob_cues.mob_sound(&game.mobs, i, e, game.tick + 1)) |heard| {
         const m = game.mobs.middle(i);
         const d = m - me;
         const falls = game.mobs.row(i).sound_falls_off;
         const gain = if (falls) sfx.gain_of(engine.vecmath.len(d)) else engine.Mixer.full;
         if (gain > 0) {
-            game.sounds.put(hd.s, gain, sfx.pan_of(d[0]), hd.pitch);
+            game.sounds.put(heard.sound, gain, sfx.pan_of(d[0]), heard.pitch);
         }
         if (e) |ev| if (ev == .bang or ev == .ring) blast(game, i, ev == .ring);
     }
