@@ -115,23 +115,25 @@ fn check_reply(
     const cwd = std.Io.Dir.cwd();
     const dirs = setup.dirs;
     const bytes = try capture.encode(arena, frame, setup.view, setup.assets);
-    const cap_path = try std.fmt.allocPrint(arena, "{s}/{s}.bin", .{ dirs.frames, name });
+    const capture_path = try std.fmt.allocPrint(arena, "{s}/{s}.bin", .{ dirs.frames, name });
     if (write == .bless) {
         const path = try std.fmt.allocPrint(arena, "{s}/{s}.png", .{ dirs.images, name });
         try cwd.createDirPath(io, dirs.images);
         try cwd.createDirPath(io, dirs.frames);
         try write_png(io, path, pixels);
-        try cwd.writeFile(io, .{ .sub_path = cap_path, .data = bytes });
+        try cwd.writeFile(io, .{ .sub_path = capture_path, .data = bytes });
         return std.fmt.bufPrint(buf, "ok golden {s} written", .{name});
     }
+
     const image = try image_check(io, arena, dirs, name, pixels);
     if (write == .capture and image == null) {
         try cwd.createDirPath(io, dirs.frames);
-        try cwd.writeFile(io, .{ .sub_path = cap_path, .data = bytes });
+        try cwd.writeFile(io, .{ .sub_path = capture_path, .data = bytes });
         return std.fmt.bufPrint(buf, "ok golden {s} capture written", .{name});
     }
+
     var note: std.Io.Writer.Allocating = .init(arena);
-    if (cwd.readFileAlloc(io, cap_path, arena, .unlimited)) |stored| {
+    if (cwd.readFileAlloc(io, capture_path, arena, .unlimited)) |stored| {
         if (!std.mem.eql(u8, stored, bytes)) {
             try note.writer.writeAll("differs:");
             const want = try capture.decode(arena, stored);
@@ -142,6 +144,7 @@ fn check_reply(
         error.FileNotFound => try note.writer.writeAll("none"),
         else => return err,
     }
+
     const captured = note.written();
     if (image == null and captured.len == 0) return std.fmt.bufPrint(buf, "ok golden {s}", .{name});
     return std.fmt.bufPrint(buf, "fail golden {s} image={s} capture={s}", .{
@@ -167,24 +170,26 @@ fn image_check(
         else => return err,
     };
     const want = try png.decode(arena, bytes);
-    const r = compare(want.px, .{ want.w, want.h }, pixels.bgra, .{ pixels.w, pixels.h });
-    if (r.changed == 0) return null;
+    const result = compare(want.px, .{ want.w, want.h }, pixels.bgra, .{ pixels.w, pixels.h });
+    if (result.changed == 0) return null;
+
     try cwd.createDirPath(io, out_dir);
     const stem = try std.fmt.allocPrint(arena, out_dir ++ "/{d}-{s}", .{
         std.os.linux.getpid(), name,
     });
     const got_path = try std.fmt.allocPrint(arena, "{s}-got.png", .{stem});
     try write_png(io, got_path, pixels);
+
     var diff_path: []const u8 = "-";
-    if (r.same_size) {
-        const d = try arena.alloc(u8, pixels.bgra.len);
-        diff(want.px, pixels.bgra, d);
+    if (result.same_size) {
+        const marked = try arena.alloc(u8, pixels.bgra.len);
+        diff(want.px, pixels.bgra, marked);
         diff_path = try std.fmt.allocPrint(arena, "{s}-diff.png", .{stem});
-        const data = try png.encode(arena, .{ .w = pixels.w, .h = pixels.h, .px = d });
+        const data = try png.encode(arena, .{ .w = pixels.w, .h = pixels.h, .px = marked });
         try cwd.writeFile(io, .{ .sub_path = diff_path, .data = data });
     }
     return try std.fmt.allocPrint(arena, "changed={d} max_delta={d} got={s} diff={s}", .{
-        r.changed, r.max_delta, got_path, diff_path,
+        result.changed, result.max_delta, got_path, diff_path,
     });
 }
 
@@ -195,9 +200,9 @@ pub fn replay(io: std.Io, renderer: *Renderer, setup: Setup, buf: []u8) []const 
     const arena = arena_state.allocator();
     const text = replay_all(io, arena, renderer, setup) catch |err|
         return std.fmt.bufPrint(buf, "err replay: {s}", .{@errorName(err)}) catch "err replay";
-    const n = @min(text.len, buf.len);
-    @memcpy(buf[0..n], text[0..n]);
-    return buf[0..n];
+    const length = @min(text.len, buf.len);
+    @memcpy(buf[0..length], text[0..length]);
+    return buf[0..length];
 }
 
 fn replay_all(
@@ -209,13 +214,15 @@ fn replay_all(
     const frames_dir = setup.dirs.frames;
     var dir = try std.Io.Dir.cwd().openDir(io, frames_dir, .{ .iterate = true });
     defer dir.close(io);
+
     var names: std.ArrayList([]const u8) = .empty;
-    var it = dir.iterate();
-    while (try it.next(io)) |e| if (std.mem.endsWith(u8, e.name, ".bin"))
-        try names.append(arena, try arena.dupe(u8, e.name[0 .. e.name.len - 4]));
+    var entries = dir.iterate();
+    while (try entries.next(io)) |entry| if (std.mem.endsWith(u8, entry.name, ".bin"))
+        try names.append(arena, try arena.dupe(u8, entry.name[0 .. entry.name.len - 4]));
     if (names.items.len == 0) return std.fmt.allocPrint(arena, "fail replay: no captures " ++
         "in {s}", .{frames_dir});
     std.mem.sortUnstable([]const u8, names.items, {}, name_before);
+
     var fails: std.Io.Writer.Allocating = .init(arena);
     var failed: usize = 0;
     for (names.items) |name| {
@@ -224,6 +231,7 @@ fn replay_all(
         const brief = why[0 .. std.mem.indexOf(u8, why, " got=") orelse why.len];
         try fails.writer.print("; {s} {s}", .{ name, brief });
     }
+
     if (failed == 0) return std.fmt.allocPrint(arena, "ok replay {d} frames", .{names.items.len});
     return std.fmt.allocPrint(arena, "fail replay {d} of {d}{s} (got, diff: " ++
         out_dir ++ "/{d}-<name>-*.png)", .{
@@ -241,12 +249,15 @@ fn replay_one(
 ) !?[]const u8 {
     const file = try std.fmt.allocPrint(arena, "{s}.bin", .{name});
     const bytes = try dir.readFileAlloc(io, file, arena, .unlimited);
-    const cap = try capture.decode(arena, bytes);
-    if (!std.meta.eql(cap.head.view, setup.view)) return "view (another window size)";
-    if (!std.meta.eql(cap.head.assets, setup.assets)) return "assets changed since the capture";
+    const captured = try capture.decode(arena, bytes);
+    if (!std.meta.eql(captured.head.view, setup.view)) return "view (another window size)";
+    if (!std.meta.eql(captured.head.assets, setup.assets)) {
+        return "assets changed since the capture";
+    }
+
     for (0..replay_tries) |_| {
         renderer.request_probe();
-        try renderer.render(cap.frame());
+        try renderer.render(captured.frame());
         if (renderer.take_probe()) |_| {
             return image_check(io, arena, setup.dirs, name, renderer.last_frame());
         }

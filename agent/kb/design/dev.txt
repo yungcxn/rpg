@@ -288,3 +288,5 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   (ranges for unsigned thresholds), else a labeled block of plain ifs, one branch a line
   (kind: { if (a) break :kind .x; ... }); proof: ReleaseFast -Ddev=false .text vs HEAD, the
   renames byte identical, the chains 288 bytes smaller, no function grew.
+  A function whose whole body is one test keeps it whole, its name is the name (cull: split
+  halves grew view.scene.sprites by 236 bytes, 2026-12-14).

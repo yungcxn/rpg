@@ -64,8 +64,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-14 11:04",
-      "secs": 99.857914414,
+      "at": "2026-12-14 11:42",
+      "secs": 99.123844852,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -150,6 +150,13 @@
     {
       "at": "2026-12-12 18:14",
       "what": "shortcut: F2 or ctl restore during --record leaves the recording replaying wrong (the Recorder logs inputs, not the restore); record the restore or refuse it when a recording needs it",
+      "note": ""
+    },
+    {
+      "at": "2026-12-14 11:39",
+      "secs": 88.7,
+      "budget": 10,
+      "cmd": "zig fmt",
       "note": ""
     }
   ]

@@ -49,8 +49,9 @@ comptime {
     // every Frame field is captured: a Head or Flags field of its name, a slice by its count
     for (@typeInfo(engine_frame.Frame).@"struct".field_names) |name| {
         const count = name[0 .. name.len - 1] ++ "_count";
-        if (@hasField(Head, name) or @hasField(Flags, name) or @hasField(Head, count)) continue;
-        @compileError("the capture misses Frame." ++ name);
+        const captured = @hasField(Head, name) or @hasField(Flags, name) or
+            @hasField(Head, count);
+        if (!captured) @compileError("the capture misses Frame." ++ name);
     }
 }
 
@@ -69,27 +70,27 @@ pub const Capture = struct {
 
     // the frame to render; points into `self`
     pub fn frame(self: *const Capture) engine_frame.Frame {
-        const h = &self.head;
+        const head = &self.head;
         return .{
-            .cam = h.cam,
-            .time = h.time,
-            .palette = &h.palette,
-            .ramps = &h.ramps,
-            .glow = h.glow,
+            .cam = head.cam,
+            .time = head.time,
+            .palette = &head.palette,
+            .ramps = &head.ramps,
+            .glow = head.glow,
             .warm = &self.warm,
-            .clear_color = @intCast(h.clear_color),
+            .clear_color = @intCast(head.clear_color),
             .sprites = self.sprites,
-            .ambient = h.ambient,
-            .sun = h.sun,
-            .sun_shadow = h.sun_shadow,
+            .ambient = head.ambient,
+            .sun = head.sun,
+            .sun_shadow = head.sun_shadow,
             .lights = self.lights,
-            .shadows = h.flags.shadows,
-            .normals = h.flags.normals,
-            .clouds = h.flags.clouds,
-            .wind = h.flags.wind,
-            .impact = h.flags.impact,
-            .fog = h.fog,
-            .gust = h.gust,
+            .shadows = head.flags.shadows,
+            .normals = head.flags.normals,
+            .clouds = head.flags.clouds,
+            .wind = head.flags.wind,
+            .impact = head.flags.impact,
+            .fog = head.fog,
+            .gust = head.gust,
         };
     }
 };
@@ -98,44 +99,50 @@ pub const Assets = [engine_frame.Atlases.len]u64;
 
 pub fn assets(atlases: *const engine_frame.Atlases) Assets {
     var out: Assets = undefined;
-    for (&out, &atlases.values) |*o, img| {
-        var h = std.hash.Wyhash.init(0);
-        h.update(std.mem.asBytes(&[2]u32{ img.w, img.h }));
-        h.update(std.mem.sliceAsBytes(img.texels));
-        o.* = h.final();
+    for (&out, &atlases.values) |*hash, image| {
+        var hasher = std.hash.Wyhash.init(0);
+        hasher.update(std.mem.asBytes(&[2]u32{ image.w, image.h }));
+        hasher.update(std.mem.sliceAsBytes(image.texels));
+        hash.* = hasher.final();
     }
     return out;
 }
 
-pub fn encode(gpa: std.mem.Allocator, f: engine_frame.Frame, view: [2]f32, hashes: Assets) ![]u8 {
+pub fn encode(
+    gpa: std.mem.Allocator,
+    frame: engine_frame.Frame,
+    view: [2]f32,
+    hashes: Assets,
+) ![]u8 {
     var head: Head = .{
         .assets = hashes,
         .view = view,
-        .cam = f.cam,
-        .time = f.time,
-        .palette = f.palette.*,
-        .ambient = f.ambient,
-        .sun = f.sun,
-        .sun_shadow = f.sun_shadow,
-        .fog = f.fog,
-        .gust = f.gust,
-        .sprite_count = @intCast(f.sprites.len),
-        .light_count = @intCast(f.lights.len),
-        .glow = f.glow,
-        .clear_color = f.clear_color,
+        .cam = frame.cam,
+        .time = frame.time,
+        .palette = frame.palette.*,
+        .ambient = frame.ambient,
+        .sun = frame.sun,
+        .sun_shadow = frame.sun_shadow,
+        .fog = frame.fog,
+        .gust = frame.gust,
+        .sprite_count = @intCast(frame.sprites.len),
+        .light_count = @intCast(frame.lights.len),
+        .glow = frame.glow,
+        .clear_color = frame.clear_color,
         .flags = .{
-            .shadows = f.shadows,
-            .normals = f.normals,
-            .clouds = f.clouds,
-            .wind = f.wind,
-            .impact = f.impact,
+            .shadows = frame.shadows,
+            .normals = frame.normals,
+            .clouds = frame.clouds,
+            .wind = frame.wind,
+            .impact = frame.impact,
         },
-        .ramps = f.ramps.*,
+        .ramps = frame.ramps.*,
         .warm = undefined,
     };
-    for (&head.warm, f.warm) |*o, w| o.* = w;
-    const sprites = std.mem.sliceAsBytes(f.sprites);
-    const lights = std.mem.sliceAsBytes(f.lights);
+    for (&head.warm, frame.warm) |*out, warm| out.* = warm;
+
+    const sprites = std.mem.sliceAsBytes(frame.sprites);
+    const lights = std.mem.sliceAsBytes(frame.lights);
     return std.mem.concat(gpa, u8, &.{ std.mem.asBytes(&head), sprites, lights });
 }
 
@@ -150,53 +157,61 @@ pub fn decode(gpa: std.mem.Allocator, bytes: []const u8) !Capture {
     if (head.version != version) return error.OtherVersion;
     if (head.sprite_count > layout.max_sprites or head.light_count > layout.max_lights)
         return error.BadCounts;
+
     const sprite_bytes = head.sprite_count * @sizeOf(layout.Sprite);
     const light_bytes = head.light_count * @sizeOf(layout.Light);
     if (bytes.len != @sizeOf(Head) + sprite_bytes + light_bytes) return error.BadLength;
-    for (head.warm) |w| if (w > 15) return error.NotACapture;
+    for (head.warm) |warm| if (warm > 15) return error.NotACapture;
     if (head.clear_color > 15) return error.NotACapture;
+
     const sprites = try gpa.alloc(layout.Sprite, head.sprite_count);
     const lights = try gpa.alloc(layout.Light, head.light_count);
     const rest = bytes[@sizeOf(Head)..];
     @memcpy(std.mem.sliceAsBytes(sprites), rest[0..sprite_bytes]);
     @memcpy(std.mem.sliceAsBytes(lights), rest[sprite_bytes..][0..light_bytes]);
     var warm: [16]u4 = undefined;
-    for (&warm, head.warm) |*o, w| o.* = @intCast(w);
+    for (&warm, head.warm) |*out, stored| out.* = @intCast(stored);
     return .{ .head = head, .sprites = sprites, .lights = lights, .warm = warm };
 }
 
 // names what differs between two captures, briefly: head fields, then per list its count
 // and how many items differ, with the first differing item and its fields
-pub fn diff(a: *const Capture, b: *const Capture, w: *std.Io.Writer) !void {
+pub fn diff(a: *const Capture, b: *const Capture, writer: *std.Io.Writer) !void {
     inline for (comptime std.meta.fieldNames(Head)) |name| {
-        if (!bit_eql(@field(a.head, name), @field(b.head, name))) try w.print(" {s}", .{name});
+        if (!bit_eql(@field(a.head, name), @field(b.head, name))) {
+            try writer.print(" {s}", .{name});
+        }
     }
-    try list_diff("sprites", a.sprites, b.sprites, w);
-    try list_diff("lights", a.lights, b.lights, w);
+    try list_diff("sprites", a.sprites, b.sprites, writer);
+    try list_diff("lights", a.lights, b.lights, writer);
 }
 
 fn bit_eql(x: anytype, y: @TypeOf(x)) bool {
     return std.mem.eql(u8, std.mem.asBytes(&x), std.mem.asBytes(&y));
 }
 
-fn list_diff(comptime list: []const u8, a: anytype, b: @TypeOf(a), w: *std.Io.Writer) !void {
+fn list_diff(comptime list: []const u8, a: anytype, b: @TypeOf(a), writer: *std.Io.Writer) !void {
+    const shared = @min(a.len, b.len);
     var count: usize = 0;
     var first: ?usize = null;
-    for (a[0..@min(a.len, b.len)], b[0..@min(a.len, b.len)], 0..) |x, y, i| {
+    for (a[0..shared], b[0..shared], 0..) |x, y, i| {
         if (bit_eql(x, y)) continue;
         count += 1;
         if (first == null) first = i;
     }
     if (count == 0 and a.len == b.len) return;
-    try w.print(" " ++ list ++ "({d}->{d}, {d} differ", .{ a.len, b.len, count });
+
+    try writer.print(" " ++ list ++ "({d}->{d}, {d} differ", .{ a.len, b.len, count });
     if (first) |i| {
-        try w.print(", first #{d}:", .{i});
+        try writer.print(", first #{d}:", .{i});
         const T = @TypeOf(a[0]);
         inline for (comptime std.meta.fieldNames(T)) |name| {
-            if (!bit_eql(@field(a[i], name), @field(b[i], name))) try w.print(" {s}", .{name});
+            if (!bit_eql(@field(a[i], name), @field(b[i], name))) {
+                try writer.print(" {s}", .{name});
+            }
         }
     }
-    try w.writeAll(")");
+    try writer.writeAll(")");
 }
 
 test "a capture reads back as the frame it was made of, diffs name the changed fields" {
@@ -207,17 +222,17 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
     var palette: [16]u32 = undefined;
     var ramps: [16]layout.Ramp = undefined;
     var warm: [16]u4 = undefined;
-    for (&palette, &ramps, &warm, 0..) |*p, *r, *wm, i| {
-        p.* = @intCast(i * 0x10101);
-        r.* = .{ .down = @intCast(i), .up = @intCast(15 - i) };
-        wm.* = @intCast((i + 3) % 16);
+    for (&palette, &ramps, &warm, 0..) |*color, *ramp, *warm_index, i| {
+        color.* = @intCast(i * 0x10101);
+        ramp.* = .{ .down = @intCast(i), .up = @intCast(15 - i) };
+        warm_index.* = @intCast((i + 3) % 16);
     }
     const sprites = [_]layout.Sprite{
         .{ .x = 1.5, .y = 2, .cell = 7, .size = 9 },
         .{ .x = -3, .y = 4, .cell = 8, .size = 10 },
     };
     const lights = [_]layout.Light{.{ .x = 5, .y = 6, .radius = 40, .color = 0xffaa00 }};
-    const f: engine_frame.Frame = .{
+    const made: engine_frame.Frame = .{
         .cam = .{ 10, 20 },
         .time = 77,
         .palette = &palette,
@@ -230,18 +245,18 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
         .fog = 0.5,
         .impact = true,
     };
-    const bytes = try encode(arena, f, .{ 320, 180 }, .{ 1, 2, 3, 4 });
+    const bytes = try encode(arena, made, .{ 320, 180 }, .{ 1, 2, 3, 4 });
     try t.expectEqual(@sizeOf(Head) + 2 * 16 + 20, bytes.len);
-    const c = try decode(arena, bytes);
-    const g = c.frame();
-    try t.expectEqualDeep(f.palette.*, g.palette.*);
-    try t.expectEqualDeep(f.ramps.*, g.ramps.*);
-    try t.expectEqualDeep(f.warm.*, g.warm.*);
-    try t.expectEqualSlices(layout.Sprite, f.sprites, g.sprites);
-    try t.expectEqualSlices(layout.Light, f.lights, g.lights);
-    try t.expectEqual(f.cam, g.cam);
-    try t.expect(g.impact and g.shadows and g.fog == 0.5 and g.clear_color == 3);
-    try t.expectEqualSlices(u8, bytes, try encode(arena, g, .{ 320, 180 }, .{ 1, 2, 3, 4 }));
+    const decoded = try decode(arena, bytes);
+    const back = decoded.frame();
+    try t.expectEqualDeep(made.palette.*, back.palette.*);
+    try t.expectEqualDeep(made.ramps.*, back.ramps.*);
+    try t.expectEqualDeep(made.warm.*, back.warm.*);
+    try t.expectEqualSlices(layout.Sprite, made.sprites, back.sprites);
+    try t.expectEqualSlices(layout.Light, made.lights, back.lights);
+    try t.expectEqual(made.cam, back.cam);
+    try t.expect(back.impact and back.shadows and back.fog == 0.5 and back.clear_color == 3);
+    try t.expectEqualSlices(u8, bytes, try encode(arena, back, .{ 320, 180 }, .{ 1, 2, 3, 4 }));
 
     try t.expectError(error.BadLength, decode(arena, bytes[0 .. bytes.len - 1]));
     try t.expectError(error.NotACapture, decode(arena, bytes[0..8]));
@@ -251,21 +266,22 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
 
     var moved = sprites;
     moved[1].y += 1;
-    var f2 = f;
-    f2.sprites = &moved;
-    f2.time = 78;
-    const c2 = try decode(arena, try encode(arena, f2, .{ 320, 180 }, .{ 1, 2, 3, 4 }));
+    var later = made;
+    later.sprites = &moved;
+    later.time = 78;
+    const later_bytes = try encode(arena, later, .{ 320, 180 }, .{ 1, 2, 3, 4 });
+    const decoded_later = try decode(arena, later_bytes);
     var buf: [256]u8 = undefined;
-    var w: std.Io.Writer = .fixed(&buf);
-    try diff(&c, &c2, &w);
-    try t.expectEqualStrings(" time sprites(2->2, 1 differ, first #1: y)", w.buffered());
+    var writer: std.Io.Writer = .fixed(&buf);
+    try diff(&decoded, &decoded_later, &writer);
+    try t.expectEqualStrings(" time sprites(2->2, 1 differ, first #1: y)", writer.buffered());
 }
 
 test "each atlas has its own hash: another menu image is another capture" {
     const a: [1]u32 = .{1};
     const b: [1]u32 = .{2};
-    const img = engine_frame.Image{ .w = 1, .h = 1, .texels = &a };
-    var atlases: engine_frame.Atlases = .initFill(img);
+    const image = engine_frame.Image{ .w = 1, .h = 1, .texels = &a };
+    var atlases: engine_frame.Atlases = .initFill(image);
     const same = assets(&atlases);
     atlases.set(.menu, .{ .w = 1, .h = 1, .texels = &b });
     const changed = assets(&atlases);

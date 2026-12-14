@@ -9,11 +9,11 @@ pub fn find_type(
     type_bits: u32,
     props: c.VkMemoryPropertyFlags,
 ) vk_result.Error!u32 {
-    var mp: c.VkPhysicalDeviceMemoryProperties = undefined;
-    c.vkGetPhysicalDeviceMemoryProperties(phys, &mp);
-    for (0..mp.memoryTypeCount) |i| {
+    var memory: c.VkPhysicalDeviceMemoryProperties = undefined;
+    c.vkGetPhysicalDeviceMemoryProperties(phys, &memory);
+    for (0..memory.memoryTypeCount) |i| {
         const fits = type_bits & (@as(u32, 1) << @intCast(i)) != 0;
-        if (fits and mp.memoryTypes[i].propertyFlags & props == props) return @intCast(i);
+        if (fits and memory.memoryTypes[i].propertyFlags & props == props) return @intCast(i);
     }
     return vk_result.Error.ErrorOutOfDeviceMemory;
 }
@@ -54,6 +54,7 @@ pub const Buffer = struct {
         var buf: c.VkBuffer = null;
         try vk_result.require_success(c.vkCreateBuffer(device, &create_info, null, &buf));
         errdefer c.vkDestroyBuffer(device, buf, null);
+
         var req: c.VkMemoryRequirements = undefined;
         c.vkGetBufferMemoryRequirements(device, buf, &req);
         const mem = try alloc_mem(device, phys, req, props);
@@ -63,9 +64,10 @@ pub const Buffer = struct {
     }
 
     pub fn map(self: Buffer, device: c.VkDevice) vk_result.Error![*]u8 {
-        var p: ?*anyopaque = null;
-        try vk_result.require_success(c.vkMapMemory(device, self.mem, 0, c.VK_WHOLE_SIZE, 0, &p));
-        return @ptrCast(p.?);
+        var mapped: ?*anyopaque = null;
+        const result = c.vkMapMemory(device, self.mem, 0, c.VK_WHOLE_SIZE, 0, &mapped);
+        try vk_result.require_success(result);
+        return @ptrCast(mapped.?);
     }
 
     pub fn deinit(self: Buffer, device: c.VkDevice) void {
@@ -103,12 +105,14 @@ pub const Image = struct {
         var img: c.VkImage = null;
         try vk_result.require_success(c.vkCreateImage(device, &create_info, null, &img));
         errdefer c.vkDestroyImage(device, img, null);
+
         var req: c.VkMemoryRequirements = undefined;
         c.vkGetImageMemoryRequirements(device, img, &req);
         const mem = try alloc_mem(device, phys, req, c.VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
         errdefer c.vkFreeMemory(device, mem, null);
         try vk_result.require_success(c.vkBindImageMemory(device, img, mem, 0));
-        const vci = c.VkImageViewCreateInfo{
+
+        const view_info = c.VkImageViewCreateInfo{
             .sType = c.VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
             .image = img,
             .viewType = c.VK_IMAGE_VIEW_TYPE_2D,
@@ -120,7 +124,7 @@ pub const Image = struct {
             },
         };
         var view: c.VkImageView = null;
-        try vk_result.require_success(c.vkCreateImageView(device, &vci, null, &view));
+        try vk_result.require_success(c.vkCreateImageView(device, &view_info, null, &view));
         return .{ .img = img, .mem = mem, .view = view };
     }
 
@@ -162,19 +166,19 @@ pub const FrameUbo = struct {
         return .{ .buf = buf, .mapped = mapped, .size = size, .slot_bytes = slot_bytes };
     }
 
-    // copies as many items as fit into the slot of `frame_idx`, returns offset and count
-    pub fn write(self: FrameUbo, frame_idx: u32, comptime T: type, items: []const T) [2]u32 {
-        const n = @min(items.len, self.size / @sizeOf(T));
-        const off = frame_idx * self.slot_bytes;
-        const bytes = std.mem.sliceAsBytes(items[0..n]);
-        @memcpy(self.mapped[off..][0..bytes.len], bytes);
-        return .{ off, @intCast(n) };
+    // copies as many items as fit into the slot of `frame_index`, returns offset and count
+    pub fn write(self: FrameUbo, frame_index: u32, comptime T: type, items: []const T) [2]u32 {
+        const count = @min(items.len, self.size / @sizeOf(T));
+        const offset = frame_index * self.slot_bytes;
+        const bytes = std.mem.sliceAsBytes(items[0..count]);
+        @memcpy(self.mapped[offset..][0..bytes.len], bytes);
+        return .{ offset, @intCast(count) };
     }
 
     // raw bytes at an offset inside the frame's slot
-    pub fn write_at(self: FrameUbo, frame_idx: u32, offset: usize, bytes: []const u8) void {
+    pub fn write_at(self: FrameUbo, frame_index: u32, offset: usize, bytes: []const u8) void {
         std.debug.assert(offset + bytes.len <= self.size);
-        @memcpy(self.mapped[frame_idx * self.slot_bytes + offset ..][0..bytes.len], bytes);
+        @memcpy(self.mapped[frame_index * self.slot_bytes + offset ..][0..bytes.len], bytes);
     }
 
     pub fn deinit(self: FrameUbo, device: c.VkDevice) void {

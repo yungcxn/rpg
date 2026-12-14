@@ -11,20 +11,20 @@ draw_fences: [Command.max_flightframes]c.VkFence,
 device: c.VkDevice, // not needed inherently, but for helpers
 swap_chain_image_count: u32,
 
-pub fn draw_fence_wait(self: @This(), frame_idx: u32) vk_result.Error!void {
+pub fn draw_fence_wait(self: @This(), frame_index: u32) vk_result.Error!void {
     try vk_result.require_success(
         c.vkWaitForFences(
             self.device,
             1,
-            &self.draw_fences[frame_idx],
+            &self.draw_fences[frame_index],
             c.VK_TRUE, // wait \forall
             std.math.maxInt(u64), // inf timeout
         ),
     );
 }
 
-pub fn draw_fence_reset(self: @This(), frame_idx: u32) vk_result.Error!void {
-    try vk_result.require_success(c.vkResetFences(self.device, 1, &self.draw_fences[frame_idx]));
+pub fn draw_fence_reset(self: @This(), frame_index: u32) vk_result.Error!void {
+    try vk_result.require_success(c.vkResetFences(self.device, 1, &self.draw_fences[frame_index]));
 }
 
 pub fn init(

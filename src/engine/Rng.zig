@@ -33,17 +33,18 @@ pub fn chance(tick: u32, salt: u32, every_seconds: u32) bool {
 }
 
 pub fn poisson(tick: u32, salt: u32, per_minute: f32) bool {
-    const p = per_minute / (60 * layout.ticks_per_second);
-    return @as(f32, @floatFromInt(hash(tick, salt))) < p * 4294967296.0;
+    const per_tick = per_minute / (60 * layout.ticks_per_second);
+    return @as(f32, @floatFromInt(hash(tick, salt))) < per_tick * 4294967296.0;
 }
 
 pub fn since_slotted(tick: u32, salt: u32, slot: u32, percent: u32) ?u32 {
     const now = tick / slot;
-    for ([2]u32{ now, now -% 1 }) |k| {
-        if (k > now) continue;
-        const bits = hash(k, salt);
+    for ([2]u32{ now, now -% 1 }) |slot_index| {
+        if (slot_index > now) continue;
+        const bits = hash(slot_index, salt);
         if (bits % 100 >= percent) continue;
-        const at = k * slot + (bits >> 8) % slot;
+
+        const at = slot_index * slot + (bits >> 8) % slot;
         if (at <= tick) return tick - at;
     }
     return null;

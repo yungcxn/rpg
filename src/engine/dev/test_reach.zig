@@ -16,13 +16,16 @@ pub fn check(
     defer root.close(io);
     var walker = try root.walk(gpa);
     defer walker.deinit();
+
     var missing: usize = 0;
     while (try walker.next(io)) |entry| {
         if (entry.kind != .file) continue;
         const stem = std.mem.cutSuffix(u8, entry.path, ".zig") orelse continue;
-        if (for (elsewhere) |e| {
-            if (std.mem.startsWith(u8, entry.path, e)) break true;
-        } else false) continue;
+        const compiled_elsewhere = for (elsewhere) |prefix| {
+            if (std.mem.startsWith(u8, entry.path, prefix)) break true;
+        } else false;
+        if (compiled_elsewhere) continue;
+
         const text = try root.readFileAlloc(io, entry.path, gpa, .unlimited);
         defer gpa.free(text);
         if (!declares_test(text) or compiled(names, stem)) continue;
@@ -44,12 +47,15 @@ fn declares_test(text: []const u8) bool {
 // a test of the file at `stem` (its path, folders by '/') is in `names`: named
 // <stem with dots>.test.<name>, .test_<n> or .decltest.<name>
 fn compiled(names: []const std.lang.TestFn, stem: []const u8) bool {
-    for (names) |t| {
-        if (t.name.len <= stem.len or t.name[stem.len] != '.') continue;
-        const same = for (stem, t.name[0..stem.len]) |s, n| {
-            if (s != n and !(s == '/' and n == '.')) break false;
+    for (names) |test_fn| {
+        const name = test_fn.name;
+        if (name.len <= stem.len or name[stem.len] != '.') continue;
+
+        const same = for (stem, name[0..stem.len]) |path_char, name_char| {
+            const folder_dot = path_char == '/' and name_char == '.';
+            if (path_char != name_char and !folder_dot) break false;
         } else true;
-        const rest = t.name[stem.len + 1 ..];
+        const rest = name[stem.len + 1 ..];
         const unnamed = std.mem.startsWith(u8, rest, "test_") and rest.len > 5 and
             std.ascii.isDigit(rest[5]);
         const a_test = unnamed or std.mem.startsWith(u8, rest, "test.") or

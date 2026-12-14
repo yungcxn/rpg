@@ -22,45 +22,58 @@ pub fn Sight(comptime G: type) type {
         // where the segment from `a` to `b` (world px) first touches a tile of `cover`, as a
         // share of its length (0: it starts in one); null: it sees through. outside the map blocks
         pub fn cast(cover: *const Grid, a: [2]f32, b: [2]f32) ?f32 {
-            const p = half(a);
-            const q = half(b);
-            var t = tile_of(p);
-            const end = tile_of(q);
-            if (G.is_solid_in(cover, t[0], t[1])) return 0;
-            const d = [2]i64{ q[0] - p[0], q[1] - p[1] };
-            const n = [2]i64{ @intCast(@abs(d[0])), @intCast(@abs(d[1])) };
-            const s = [2]i32{ @intCast(std.math.sign(d[0])), @intCast(std.math.sign(d[1])) };
+            const from = half(a);
+            const to = half(b);
+            var tile = tile_of(from);
+            const end = tile_of(to);
+            if (G.is_solid_in(cover, tile[0], tile[1])) return 0;
+
+            const delta = [2]i64{ to[0] - from[0], to[1] - from[1] };
+            const length = [2]i64{ @intCast(@abs(delta[0])), @intCast(@abs(delta[1])) };
+            const sign = [2]i32{
+                @intCast(std.math.sign(delta[0])),
+                @intCast(std.math.sign(delta[1])),
+            };
             // half px along each axis from the start to the next tile border the ray crosses
             var next: [2]i64 = undefined;
             inline for (0..2) |k| {
-                const t0: i64 = t[k];
-                next[k] = if (s[k] > 0) (t0 + 1) * span_half - p[k] else p[k] - t0 * span_half;
+                const tile_edge: i64 = tile[k];
+                next[k] = if (sign[k] > 0)
+                    (tile_edge + 1) * span_half - from[k]
+                else
+                    from[k] - tile_edge * span_half;
             }
-            const most = @abs(end[0] - t[0]) + @abs(end[1] - t[1]);
+
+            const most = @abs(end[0] - tile[0]) + @abs(end[1] - tile[1]);
             var steps: u32 = 0;
-            while (t[0] != end[0] or t[1] != end[1]) {
+            while (tile[0] != end[0] or tile[1] != end[1]) {
                 steps += 1;
                 std.debug.assert(steps <= most);
-                // the border met first: next x / n x against next y / n y, cross multiplied
+                // the border met first: next x / length x against next y / length y, cross
+                // multiplied
                 const order: std.math.Order = order: {
-                    if (n[0] == 0) break :order .gt;
-                    if (n[1] == 0) break :order .lt;
-                    break :order std.math.order(next[0] * n[1], next[1] * n[0]);
+                    if (length[0] == 0) break :order .gt;
+                    if (length[1] == 0) break :order .lt;
+                    break :order std.math.order(next[0] * length[1], next[1] * length[0]);
                 };
-                const at: f32 = if (order == .gt) share(next[1], n[1]) else share(next[0], n[0]);
+                const at: f32 = if (order == .gt)
+                    share(next[1], length[1])
+                else
+                    share(next[0], length[0]);
                 switch (order) {
-                    .lt => t[0] += s[0],
-                    .gt => t[1] += s[1],
+                    .lt => tile[0] += sign[0],
+                    .gt => tile[1] += sign[1],
                     .eq => {
                         // an exact corner: both tiles beside it touch the ray
-                        if (G.is_solid_in(cover, t[0] + s[0], t[1]) or
-                            G.is_solid_in(cover, t[0], t[1] + s[1])) return at;
-                        t = .{ t[0] + s[0], t[1] + s[1] };
+                        const side_blocks = G.is_solid_in(cover, tile[0] + sign[0], tile[1]) or
+                            G.is_solid_in(cover, tile[0], tile[1] + sign[1]);
+                        if (side_blocks) return at;
+                        tile = .{ tile[0] + sign[0], tile[1] + sign[1] };
                     },
                 }
                 if (order != .gt) next[0] += span_half;
                 if (order != .lt) next[1] += span_half;
-                if (G.is_solid_in(cover, t[0], t[1])) return at;
+                if (G.is_solid_in(cover, tile[0], tile[1])) return at;
             }
             return null;
         }
@@ -78,59 +91,72 @@ pub fn Sight(comptime G: type) type {
             steps[start] = 0;
             first[start] = start;
             queue[0] = start;
-            var len: usize = 1;
+            var queued: usize = 1;
             var best: ?Pick = null;
-            if (out) |o| o.n = 0;
+            if (out) |scores| scores.n = 0;
+
             for (0..nodes) |head| {
-                if (head == len) break;
+                if (head == queued) break;
                 const at = queue[head];
-                const t = [2]i32{ origin[0] + at % side, origin[1] + at / side };
-                if (score.cell(t, steps[at])) |v| {
-                    if (out) |o| {
-                        o.tile[o.n] = t;
-                        o.score[o.n] = v;
-                        o.n += 1;
+                const tile = [2]i32{ origin[0] + at % side, origin[1] + at / side };
+                if (score.cell(tile, steps[at])) |value| {
+                    if (out) |scores| {
+                        scores.tile[scores.n] = tile;
+                        scores.score[scores.n] = value;
+                        scores.n += 1;
                     }
-                    if (best == null or v > best.?.score) {
-                        const f = first[at];
-                        const step = [2]i32{ origin[0] + f % side, origin[1] + f / side };
-                        best = .{ .goal = t, .first = step, .score = v };
+                    if (best == null or value > best.?.score) {
+                        const first_node = first[at];
+                        const step = [2]i32{
+                            origin[0] + first_node % side,
+                            origin[1] + first_node / side,
+                        };
+                        best = .{ .goal = tile, .first = step, .score = value };
                     }
                 }
                 if (steps[at] == reach) continue;
-                for (dirs) |d| {
-                    const x = t[0] + d[0];
-                    const y = t[1] + d[1];
-                    const wx = x - origin[0];
-                    const wy = y - origin[1];
-                    if (wx < 0 or wy < 0 or wx >= side or wy >= side) continue;
-                    const k: u16 = @intCast(wy * side + wx);
-                    if (steps[k] != unseen or G.is_solid_in(walk, x, y)) continue;
-                    if (d[0] != 0 and d[1] != 0 and (G.is_solid_in(walk, x, t[1]) or
-                        G.is_solid_in(walk, t[0], y))) continue;
-                    steps[k] = steps[at] + 1;
-                    first[k] = if (at == start) k else first[at];
-                    queue[len] = k;
-                    len += 1;
+
+                for (dirs) |dir| {
+                    const x = tile[0] + dir[0];
+                    const y = tile[1] + dir[1];
+                    const local_x = x - origin[0];
+                    const local_y = y - origin[1];
+                    const outside = local_x < 0 or local_y < 0 or local_x >= side or
+                        local_y >= side;
+                    if (outside) continue;
+
+                    const node: u16 = @intCast(local_y * side + local_x);
+                    if (steps[node] != unseen or G.is_solid_in(walk, x, y)) continue;
+
+                    const diagonal = dir[0] != 0 and dir[1] != 0;
+                    const corner_cut = diagonal and (G.is_solid_in(walk, x, tile[1]) or
+                        G.is_solid_in(walk, tile[0], y));
+                    if (corner_cut) continue;
+
+                    steps[node] = steps[at] + 1;
+                    first[node] = if (at == start) node else first[at];
+                    queue[queued] = node;
+                    queued += 1;
                 }
             }
             return best;
         }
     };
 }
+
 fn share(part: i64, whole: i64) f32 {
     return @as(f32, @floatFromInt(part)) / @as(f32, @floatFromInt(whole));
 }
 
 // a world px point in half px: the middle of its px, an odd number
-fn half(v: [2]f32) [2]i64 {
-    const x: i64 = @intFromFloat(@floor(v[0]));
-    const y: i64 = @intFromFloat(@floor(v[1]));
+fn half(point: [2]f32) [2]i64 {
+    const x: i64 = @intFromFloat(@floor(point[0]));
+    const y: i64 = @intFromFloat(@floor(point[1]));
     return .{ 2 * x + 1, 2 * y + 1 };
 }
 
-fn tile_of(p: [2]i64) [2]i32 {
-    return .{ @intCast(@divFloor(p[0], span_half)), @intCast(@divFloor(p[1], span_half)) };
+fn tile_of(point: [2]i64) [2]i32 {
+    return .{ @intCast(@divFloor(point[0], span_half)), @intCast(@divFloor(point[1], span_half)) };
 }
 
 // where the segment from `a` to `b` enters `box` (x, y, w, h, closed), as a share of its
@@ -139,16 +165,16 @@ fn segment_enters(a: [2]f32, b: [2]f32, box: [4]f32) ?f32 {
     var lo: f32 = 0;
     var hi: f32 = 1;
     inline for (0..2) |k| {
-        const d = b[k] - a[k];
+        const delta = b[k] - a[k];
         const min = box[k];
         const max = box[k] + box[k + 2];
-        if (d == 0) {
+        if (delta == 0) {
             if (a[k] < min or a[k] > max) return null;
         } else {
-            const t0 = (min - a[k]) / d;
-            const t1 = (max - a[k]) / d;
-            lo = @max(lo, @min(t0, t1));
-            hi = @min(hi, @max(t0, t1));
+            const at_min = (min - a[k]) / delta;
+            const at_max = (max - a[k]) / delta;
+            lo = @max(lo, @min(at_min, at_max));
+            hi = @min(hi, @max(at_min, at_max));
         }
     }
     return if (lo <= hi) lo else null;
@@ -183,12 +209,12 @@ fn open_grid() tested.Grid {
     return @splat(false);
 }
 
-fn block(g: *tested.Grid, x: usize, y: usize) void {
-    g[y * test_grid.w + x] = true;
+fn block(grid: *tested.Grid, x: usize, y: usize) void {
+    grid[y * test_grid.w + x] = true;
 }
 
-fn mid(tx: f32, ty: f32) [2]f32 {
-    return .{ tx * layout.tile_px + 8, ty * layout.tile_px + 8 };
+fn mid(tile_x: f32, tile_y: f32) [2]f32 {
+    return .{ tile_x * layout.tile_px + 8, tile_y * layout.tile_px + 8 };
 }
 
 test "sight: open ground sees, a tile on the line blocks, one beside it does not" {
@@ -312,10 +338,10 @@ const Near = struct {
     cover: *const tested.Grid,
     to: [2]f32,
     goal: ?[2]i32 = null,
-    fn cell(s: Near, tile: [2]i32, steps: u8) ?i32 {
+    fn cell(self: Near, tile: [2]i32, steps: u8) ?i32 {
         const at = mid(@floatFromInt(tile[0]), @floatFromInt(tile[1]));
-        if (!tested.clear(s.cover, at, s.to)) return null;
-        const kept = if (s.goal) |g| std.meta.eql(g, tile) else false;
+        if (!tested.clear(self.cover, at, self.to)) return null;
+        const kept = if (self.goal) |goal| std.meta.eql(goal, tile) else false;
         return 10 * @as(i32, @intFromBool(kept)) - steps;
     }
 };

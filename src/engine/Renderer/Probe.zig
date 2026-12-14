@@ -76,10 +76,12 @@ pub fn finish(
 
     const cam_px = [2]f32{ cam[0] * scale, cam[1] * scale };
     var earlier: [2]?frame_stats.Earlier = undefined;
-    for (&earlier, self.history) |*e, seen| e.* = if (seen.pixels.len == bytes) .{
-        .px = seen.pixels,
-        .shift = shift_since(seen.cam, cam_px),
-    } else null;
+    for (&earlier, self.history) |*slot, seen| {
+        slot.* = if (seen.pixels.len == bytes)
+            .{ .px = seen.pixels, .shift = shift_since(seen.cam, cam_px) }
+        else
+            null;
+    }
     self.stats = frame_stats.compute(pixels, size[0], size[1], palette, earlier[0], earlier[1]);
 
     // the oldest slot takes this frame and moves to the front; a new size starts over

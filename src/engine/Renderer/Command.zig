@@ -74,6 +74,7 @@ pub fn begin_one_shot(self: @This()) vk_result.Error!c.VkCommandBuffer {
     };
     var cmd: c.VkCommandBuffer = null;
     try vk_result.require_success(c.vkAllocateCommandBuffers(self.device, &alloc_info, &cmd));
+
     const begin_info = c.VkCommandBufferBeginInfo{
         .sType = c.VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
         .flags = c.VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT,
@@ -85,6 +86,7 @@ pub fn begin_one_shot(self: @This()) vk_result.Error!c.VkCommandBuffer {
 pub fn end_one_shot(self: @This(), cmd: c.VkCommandBuffer, queue: c.VkQueue) vk_result.Error!void {
     defer c.vkFreeCommandBuffers(self.device, self.cmd_pool, 1, &cmd);
     try vk_result.require_success(c.vkEndCommandBuffer(cmd));
+
     const submit = c.VkSubmitInfo{
         .sType = c.VK_STRUCTURE_TYPE_SUBMIT_INFO,
         .commandBufferCount = 1,
@@ -96,31 +98,32 @@ pub fn end_one_shot(self: @This(), cmd: c.VkCommandBuffer, queue: c.VkQueue) vk_
 
 pub fn record_command_buffer(
     self: @This(),
-    frame_idx: u32,
+    frame_index: u32,
     img: c.VkImage,
     img_view: c.VkImageView,
     extent: c.VkExtent2D,
     draw: Draw,
 ) vk_result.Error!void {
-    const cmd = self.cmd_bufs[frame_idx];
+    const cmd = self.cmd_bufs[frame_index];
     const begin_info = c.VkCommandBufferBeginInfo{
         .sType = c.VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
     };
     try vk_result.require_success(c.vkBeginCommandBuffer(cmd, &begin_info));
     c.vkCmdResetQueryPool(cmd, draw.queries, draw.query_first, 2);
     c.vkCmdWriteTimestamp2(cmd, c.VK_PIPELINE_STAGE_2_NONE, draw.queries, draw.query_first);
+    const none = [4]f32{ 0, 0, 0, 0 };
 
     barriers(cmd, &.{image_barrier(draw.shadow_img, to_attachment)});
     const shadow_extent = c.VkExtent2D{
         .width = shaders_layout.shadow_w,
         .height = shaders_layout.shadow_h,
     };
-    const none = [4]f32{ 0, 0, 0, 0 };
     const shadow_attachments = [_]c.VkRenderingAttachmentInfo{attachment(draw.shadow_view, none)};
     begin(cmd, shadow_extent, &shadow_attachments);
     bind(cmd, draw.shadow, draw, .{ 0, 0, shaders_layout.shadow_w, shaders_layout.shadow_h });
     if (draw.instances > 1) c.vkCmdDraw(cmd, 6, draw.instances - 1, 0, 1);
     c.vkCmdEndRendering(cmd);
+
     barriers(cmd, &.{
         image_barrier(draw.shadow_img, to_sampled),
         image_barrier(draw.gbuf.img, to_attachment),
@@ -149,18 +152,16 @@ pub fn record_command_buffer(
     );
     if (draw.readback) |buf| {
         copy_to_buffer(cmd, img, extent, buf, draw.present);
-    } else if (draw.present) transition_image_layout(
-        cmd,
-        img,
-        .{
+    } else if (draw.present) {
+        transition_image_layout(cmd, img, .{
             .old_layout = c.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
             .new_layout = c.VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
             .src_access = c.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
             .dst_access = 0,
             .src_stage = c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
             .dst_stage = c.VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT,
-        },
-    );
+        });
+    }
     try vk_result.require_success(c.vkEndCommandBuffer(cmd));
 }
 
@@ -199,38 +200,40 @@ fn attachment(view: c.VkImageView, clear: [4]f32) c.VkRenderingAttachmentInfo {
 fn begin(
     cmd: c.VkCommandBuffer,
     extent: c.VkExtent2D,
-    atts: []const c.VkRenderingAttachmentInfo,
+    attachments: []const c.VkRenderingAttachmentInfo,
 ) void {
     const info = c.VkRenderingInfo{
         .sType = c.VK_STRUCTURE_TYPE_RENDERING_INFO,
         .renderArea = .{ .extent = extent },
         .layerCount = 1,
-        .colorAttachmentCount = @intCast(atts.len),
-        .pColorAttachments = atts.ptr,
+        .colorAttachmentCount = @intCast(attachments.len),
+        .pColorAttachments = attachments.ptr,
     };
     c.vkCmdBeginRendering(cmd, &info);
 }
 
-fn bind(cmd: c.VkCommandBuffer, pipeline: c.VkPipeline, draw: Draw, vp: [4]f32) void {
+fn bind(cmd: c.VkCommandBuffer, pipeline: c.VkPipeline, draw: Draw, area: [4]f32) void {
     c.vkCmdBindPipeline(cmd, c.VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
     const viewport = c.VkViewport{
-        .x = vp[0],
-        .y = vp[1],
-        .width = vp[2],
-        .height = vp[3],
+        .x = area[0],
+        .y = area[1],
+        .width = area[2],
+        .height = area[3],
         .maxDepth = 1.0,
     };
     c.vkCmdSetViewport(cmd, 0, 1, &viewport);
-    const x = @max(vp[0], 0);
-    const y = @max(vp[1], 0);
+
+    const x = @max(area[0], 0);
+    const y = @max(area[1], 0);
     const scissor = c.VkRect2D{
         .offset = .{ .x = @intFromFloat(x), .y = @intFromFloat(y) },
         .extent = .{
-            .width = @intFromFloat(vp[2] + vp[0] - x),
-            .height = @intFromFloat(vp[3] + vp[1] - y),
+            .width = @intFromFloat(area[2] + area[0] - x),
+            .height = @intFromFloat(area[3] + area[1] - y),
         },
     };
     c.vkCmdSetScissor(cmd, 0, 1, &scissor);
+
     c.vkCmdBindDescriptorSets(
         cmd,
         c.VK_PIPELINE_BIND_POINT_GRAPHICS,
@@ -253,42 +256,38 @@ fn bind(cmd: c.VkCommandBuffer, pipeline: c.VkPipeline, draw: Draw, vp: [4]f32) 
 }
 
 fn copy_to_buffer(
-    cmd_buf: c.VkCommandBuffer,
+    cmd: c.VkCommandBuffer,
     img: c.VkImage,
     extent: c.VkExtent2D,
     buf: c.VkBuffer,
     present: bool,
 ) void {
-    transition_image_layout(
-        cmd_buf,
-        img,
-        .{
-            .old_layout = c.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-            .new_layout = c.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-            .src_access = c.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-            .dst_access = c.VK_ACCESS_2_TRANSFER_READ_BIT,
-            .src_stage = c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-            .dst_stage = c.VK_PIPELINE_STAGE_2_TRANSFER_BIT,
-        },
-    );
+    transition_image_layout(cmd, img, .{
+        .old_layout = c.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+        .new_layout = c.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+        .src_access = c.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+        .dst_access = c.VK_ACCESS_2_TRANSFER_READ_BIT,
+        .src_stage = c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+        .dst_stage = c.VK_PIPELINE_STAGE_2_TRANSFER_BIT,
+    });
+
     const region = c.VkBufferImageCopy{
         .imageSubresource = .{ .aspectMask = c.VK_IMAGE_ASPECT_COLOR_BIT, .layerCount = 1 },
         .imageExtent = .{ .width = extent.width, .height = extent.height, .depth = 1 },
     };
-    const src = c.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
-    c.vkCmdCopyImageToBuffer(cmd_buf, img, src, buf, 1, &region);
-    if (present) transition_image_layout(
-        cmd_buf,
-        img,
-        .{
+    const src_layout = c.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+    c.vkCmdCopyImageToBuffer(cmd, img, src_layout, buf, 1, &region);
+
+    if (present) {
+        transition_image_layout(cmd, img, .{
             .old_layout = c.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
             .new_layout = c.VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
             .src_access = c.VK_ACCESS_2_TRANSFER_READ_BIT,
             .dst_access = 0,
             .src_stage = c.VK_PIPELINE_STAGE_2_TRANSFER_BIT,
             .dst_stage = c.VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT,
-        },
-    );
+        });
+    }
 }
 
 pub const Transition = struct {
@@ -300,31 +299,35 @@ pub const Transition = struct {
     dst_stage: c.VkPipelineStageFlags2,
 };
 
-pub fn transition_image_layout(cmd_buf: c.VkCommandBuffer, img: c.VkImage, t: Transition) void {
-    barriers(cmd_buf, &.{image_barrier(img, t)});
+pub fn transition_image_layout(
+    cmd: c.VkCommandBuffer,
+    img: c.VkImage,
+    transition: Transition,
+) void {
+    barriers(cmd, &.{image_barrier(img, transition)});
 }
 
 // one dependency for several images
-fn barriers(cmd_buf: c.VkCommandBuffer, images: []const c.VkImageMemoryBarrier2) void {
+fn barriers(cmd: c.VkCommandBuffer, images: []const c.VkImageMemoryBarrier2) void {
     const dep_info = c.VkDependencyInfo{
         .sType = c.VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
         .dependencyFlags = 0,
         .imageMemoryBarrierCount = @intCast(images.len),
         .pImageMemoryBarriers = images.ptr,
     };
-    c.vkCmdPipelineBarrier2(cmd_buf, &dep_info);
+    c.vkCmdPipelineBarrier2(cmd, &dep_info);
 }
 
-fn image_barrier(img: c.VkImage, t: Transition) c.VkImageMemoryBarrier2 {
+fn image_barrier(img: c.VkImage, transition: Transition) c.VkImageMemoryBarrier2 {
     return .{
         .sType = c.VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2,
         .pNext = null,
-        .srcStageMask = t.src_stage,
-        .dstStageMask = t.dst_stage,
-        .srcAccessMask = t.src_access,
-        .dstAccessMask = t.dst_access,
-        .oldLayout = t.old_layout,
-        .newLayout = t.new_layout,
+        .srcStageMask = transition.src_stage,
+        .dstStageMask = transition.dst_stage,
+        .srcAccessMask = transition.src_access,
+        .dstAccessMask = transition.dst_access,
+        .oldLayout = transition.old_layout,
+        .newLayout = transition.new_layout,
         .srcQueueFamilyIndex = c.VK_QUEUE_FAMILY_IGNORED,
         .dstQueueFamilyIndex = c.VK_QUEUE_FAMILY_IGNORED,
         .image = img,

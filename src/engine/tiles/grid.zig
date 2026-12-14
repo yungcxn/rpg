@@ -10,21 +10,24 @@ pub fn Grid(comptime width: u32, comptime height: u32) type {
         pub const Solid = [w * h]bool;
 
         pub fn first_solid_in(solid: *const Solid, box: [4]f32) ?[2]i32 {
-            const tx0 = tile_of(box[0]);
-            const ty0 = tile_of(box[1]);
-            const tx1 = tile_of(box[0] + box[2] - edge_epsilon);
-            const ty1 = tile_of(box[1] + box[3] - edge_epsilon);
-            var ty = ty0;
-            while (ty <= ty1) : (ty += 1) {
-                var tx = tx0;
-                while (tx <= tx1) : (tx += 1) if (is_solid_in(solid, tx, ty)) return .{ tx, ty };
+            const left = tile_of(box[0]);
+            const top = tile_of(box[1]);
+            const right = tile_of(box[0] + box[2] - edge_epsilon);
+            const bottom = tile_of(box[1] + box[3] - edge_epsilon);
+            var tile_y = top;
+            while (tile_y <= bottom) : (tile_y += 1) {
+                var tile_x = left;
+                while (tile_x <= right) : (tile_x += 1) {
+                    if (is_solid_in(solid, tile_x, tile_y)) return .{ tile_x, tile_y };
+                }
             }
             return null;
         }
 
-        pub fn is_solid_in(solid: *const Solid, tx: i32, ty: i32) bool {
-            if (tx < 0 or ty < 0 or tx >= w or ty >= h) return true;
-            return solid[@as(usize, @intCast(ty)) * w + @as(usize, @intCast(tx))];
+        pub fn is_solid_in(solid: *const Solid, tile_x: i32, tile_y: i32) bool {
+            const outside = tile_x < 0 or tile_y < 0 or tile_x >= w or tile_y >= h;
+            if (outside) return true;
+            return solid[@as(usize, @intCast(tile_y)) * w + @as(usize, @intCast(tile_x))];
         }
     };
 }

@@ -36,7 +36,7 @@ pub const Error = error{ NoLibrary, NoEntry, EngineChanged };
 /// loads `path` from a copy; `serial` names the copy apart from earlier ones
 pub fn open(io: std.Io, path: []const u8, serial: u32) Error!Reload {
     const cwd = std.Io.Dir.cwd();
-    const st = cwd.statFile(io, path, .{}) catch return error.NoLibrary;
+    const stat = cwd.statFile(io, path, .{}) catch return error.NoLibrary;
     var name_buf: [128]u8 = undefined;
     const pid = std.c.getpid();
     const copy = std.fmt.bufPrint(&name_buf, copies ++ "/rpg_{d}_{d}.so", .{ pid, serial }) catch
@@ -49,19 +49,21 @@ pub fn open(io: std.Io, path: []const u8, serial: u32) Error!Reload {
         return error.NoLibrary;
     };
     errdefer lib.close();
+
     var api: Host.Api = undefined;
-    inline for (@typeInfo(Host.Api).@"struct".field_names) |n| {
-        @field(api, n) = lib.lookup(@FieldType(Host.Api, n), "rpg_" ++ n) orelse {
-            std.log.err("reload: {s} has no rpg_" ++ n, .{path});
+    inline for (@typeInfo(Host.Api).@"struct".field_names) |name| {
+        @field(api, name) = lib.lookup(@FieldType(Host.Api, name), "rpg_" ++ name) orelse {
+            std.log.err("reload: {s} has no rpg_" ++ name, .{path});
             return error.NoEntry;
         };
     }
     if (api.stamp() != Host.stamp) return error.EngineChanged;
+
     return .{
         .path = path,
         .lib = lib,
         .api = api,
-        .loaded = .{ .mtime = st.mtime.nanoseconds, .size = st.size },
+        .loaded = .{ .mtime = stat.mtime.nanoseconds, .size = stat.size },
     };
 }
 
@@ -79,8 +81,8 @@ pub fn close(self: *Reload) void {
 pub fn changed(self: *Reload, io: std.Io, now: f64) bool {
     if (now - self.checked_at < check_every_s) return false;
     self.checked_at = now;
-    const st = std.Io.Dir.cwd().statFile(io, self.path, .{}) catch return false;
-    const file: Stamp = .{ .mtime = st.mtime.nanoseconds, .size = st.size };
+    const stat = std.Io.Dir.cwd().statFile(io, self.path, .{}) catch return false;
+    const file: Stamp = .{ .mtime = stat.mtime.nanoseconds, .size = stat.size };
     if (file.eql(self.loaded) or file.eql(self.refused)) {
         self.seen_at = null;
         return false;
@@ -101,21 +103,21 @@ test "a rewrite counts once it held still; a refused file waits for the next cha
     try cwd.createDirPath(io, ".zig-cache");
     try cwd.writeFile(io, .{ .sub_path = path, .data = "one" });
     defer cwd.deleteFile(io, path) catch {};
-    const st = try cwd.statFile(io, path, .{});
-    var r: Reload = .{
+    const stat = try cwd.statFile(io, path, .{});
+    var reload: Reload = .{
         .path = path,
         .lib = undefined,
         .api = undefined,
-        .loaded = .{ .mtime = st.mtime.nanoseconds, .size = st.size },
+        .loaded = .{ .mtime = stat.mtime.nanoseconds, .size = stat.size },
     };
-    try t.expect(!r.changed(io, 1));
+    try t.expect(!reload.changed(io, 1));
     try cwd.writeFile(io, .{ .sub_path = path, .data = "two!" });
-    try t.expect(!r.changed(io, 2));
-    try t.expect(!r.changed(io, 2.1));
-    try t.expect(r.changed(io, 2.4));
-    r.refuse();
-    try t.expect(!r.changed(io, 3));
+    try t.expect(!reload.changed(io, 2));
+    try t.expect(!reload.changed(io, 2.1));
+    try t.expect(reload.changed(io, 2.4));
+    reload.refuse();
+    try t.expect(!reload.changed(io, 3));
     try cwd.writeFile(io, .{ .sub_path = path, .data = "three" });
-    try t.expect(!r.changed(io, 4));
-    try t.expect(r.changed(io, 4.5));
+    try t.expect(!reload.changed(io, 4));
+    try t.expect(reload.changed(io, 4.5));
 }

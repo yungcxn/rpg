@@ -20,12 +20,12 @@ pub fn init(path: [:0]const u8) error{ PathTooLong, SocketFailed }!Ctl {
     @memcpy(addr.path[0..path.len], path);
     _ = c.unlink(path);
 
-    const fd = c.socket(c.AF.UNIX, c.SOCK.STREAM | c.SOCK.NONBLOCK | c.SOCK.CLOEXEC, 0);
-    if (fd < 0) return error.SocketFailed;
-    errdefer _ = c.close(fd);
-    if (c.bind(fd, @ptrCast(&addr), @sizeOf(c.sockaddr.un)) != 0) return error.SocketFailed;
-    if (c.listen(fd, 1) != 0) return error.SocketFailed;
-    return .{ .listener = fd, .path = path };
+    const listener = c.socket(c.AF.UNIX, c.SOCK.STREAM | c.SOCK.NONBLOCK | c.SOCK.CLOEXEC, 0);
+    if (listener < 0) return error.SocketFailed;
+    errdefer _ = c.close(listener);
+    if (c.bind(listener, @ptrCast(&addr), @sizeOf(c.sockaddr.un)) != 0) return error.SocketFailed;
+    if (c.listen(listener, 1) != 0) return error.SocketFailed;
+    return .{ .listener = listener, .path = path };
 }
 
 pub fn deinit(self: *Ctl) void {
@@ -37,24 +37,25 @@ pub fn deinit(self: *Ctl) void {
 // the next complete command line without its newline, or null if none is pending
 pub fn next(self: *Ctl) ?[]const u8 {
     if (self.client < 0) {
-        const fd = c.accept4(self.listener, null, null, c.SOCK.NONBLOCK | c.SOCK.CLOEXEC);
-        if (fd < 0) return null;
-        self.client = fd;
+        const client = c.accept4(self.listener, null, null, c.SOCK.NONBLOCK | c.SOCK.CLOEXEC);
+        if (client < 0) return null;
+        self.client = client;
         self.in_len = 0;
     }
-    if (self.take_line()) |l| return l;
+    if (self.take_line()) |line| return line;
     if (self.in_len == self.in.len) {
         self.reply("err line too long");
         self.in_len = 0;
     }
+
     const free = self.in[self.in_len..];
-    const n = c.recv(self.client, free.ptr, free.len, 0);
-    if (n == 0) {
+    const received = c.recv(self.client, free.ptr, free.len, 0);
+    if (received == 0) {
         self.drop_client();
         return null;
     }
-    if (n < 0) return null;
-    self.in_len += @intCast(n);
+    if (received < 0) return null;
+    self.in_len += @intCast(received);
     return self.take_line();
 }
 
@@ -63,22 +64,23 @@ pub fn reply(self: *Ctl, text: []const u8) void {
     for ([_][]const u8{ text, "\n" }) |part| {
         var sent: usize = 0;
         while (sent < part.len) {
-            const n = c.send(self.client, part[sent..].ptr, part.len - sent, c.MSG.NOSIGNAL);
-            if (n <= 0) return self.drop_client();
-            sent += @intCast(n);
+            const count = c.send(self.client, part[sent..].ptr, part.len - sent, c.MSG.NOSIGNAL);
+            if (count <= 0) return self.drop_client();
+            sent += @intCast(count);
         }
     }
 }
 
 fn take_line(self: *Ctl) ?[]const u8 {
-    const nl = std.mem.indexOfScalar(u8, self.in[0..self.in_len], '\n') orelse return null;
-    const raw = std.mem.trimEnd(u8, self.in[0..nl], "\r");
-    const n = @min(raw.len, max_line);
-    @memcpy(self.line[0..n], raw[0..n]);
-    const rest = self.in_len - (nl + 1);
-    std.mem.copyForwards(u8, self.in[0..rest], self.in[nl + 1 .. self.in_len]);
+    const newline = std.mem.indexOfScalar(u8, self.in[0..self.in_len], '\n') orelse return null;
+    const raw = std.mem.trimEnd(u8, self.in[0..newline], "\r");
+    const length = @min(raw.len, max_line);
+    @memcpy(self.line[0..length], raw[0..length]);
+
+    const rest = self.in_len - (newline + 1);
+    std.mem.copyForwards(u8, self.in[0..rest], self.in[newline + 1 .. self.in_len]);
     self.in_len = rest;
-    return self.line[0..n];
+    return self.line[0..length];
 }
 
 fn drop_client(self: *Ctl) void {
@@ -105,8 +107,8 @@ test "lines in, replies out" {
     defer ctl.deinit();
     try t.expect(ctl.next() == null);
 
-    const ua = try std.Io.net.UnixAddress.init(path);
-    const stream = try ua.connect(t.io);
+    const address = try std.Io.net.UnixAddress.init(path);
+    const stream = try address.connect(t.io);
     defer stream.close(t.io);
     var wbuf: [64]u8 = undefined;
     var w = stream.writer(t.io, &wbuf);

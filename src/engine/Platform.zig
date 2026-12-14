@@ -64,24 +64,24 @@ pub fn windowless(self: *const Platform) bool {
 
 pub fn framebuffer_size(self: *const Platform) [2]u32 {
     if (self.window == null) return self.size;
-    var wh: [2]c_int = .{ 0, 0 };
-    c.glfwGetFramebufferSize(self.window, &wh[0], &wh[1]);
-    return .{ @intCast(wh[0]), @intCast(wh[1]) };
+    var size: [2]c_int = .{ 0, 0 };
+    c.glfwGetFramebufferSize(self.window, &size[0], &size[1]);
+    return .{ @intCast(size[0]), @intCast(size[1]) };
 }
 
 /// blocks while the window is minimized (a zero sized framebuffer)
 pub fn wait_while_minimized(self: *const Platform) void {
     while (true) {
-        const wh = self.framebuffer_size();
-        if (wh[0] != 0 and wh[1] != 0) return;
+        const size = self.framebuffer_size();
+        if (size[0] != 0 and size[1] != 0) return;
         c.glfwWaitEvents();
     }
 }
 
 pub fn seconds(self: *const Platform) f64 {
     if (self.window != null) return c.glfwGetTime();
-    const ns = std.Io.Clock.awake.now(self.io).nanoseconds;
-    return @as(f64, @floatFromInt(ns)) / std.time.ns_per_s;
+    const awake_ns = std.Io.Clock.awake.now(self.io).nanoseconds;
+    return @as(f64, @floatFromInt(awake_ns)) / std.time.ns_per_s;
 }
 
 const key_codes = blk: {
@@ -129,18 +129,21 @@ const pad_axes = std.enums.EnumArray(input.PadAxis, c_int).init(.{
 /// the first connected gamepad, triggers 0..1
 pub fn pad(self: *const Platform) ?input.Pad {
     if (self.window == null) return null;
-    var st: c.GLFWgamepadstate = undefined;
-    for (c.GLFW_JOYSTICK_1..c.GLFW_JOYSTICK_LAST + 1) |jid| {
-        if (c.glfwGetGamepadState(@intCast(jid), &st) != c.GLFW_TRUE) continue;
-        var p: input.Pad = .{};
-        for (std.enums.values(input.PadButton)) |b| {
-            p.buttons.setPresent(b, st.buttons[@intCast(pad_buttons.get(b))] == c.GLFW_PRESS);
+    var state: c.GLFWgamepadstate = undefined;
+    for (c.GLFW_JOYSTICK_1..c.GLFW_JOYSTICK_LAST + 1) |joystick| {
+        if (c.glfwGetGamepadState(@intCast(joystick), &state) != c.GLFW_TRUE) continue;
+
+        var read: input.Pad = .{};
+        for (std.enums.values(input.PadButton)) |button| {
+            const down = state.buttons[@intCast(pad_buttons.get(button))] == c.GLFW_PRESS;
+            read.buttons.setPresent(button, down);
         }
-        for (std.enums.values(input.PadAxis)) |a| {
-            const v = st.axes[@intCast(pad_axes.get(a))];
-            p.axes.set(a, if (a == .l2 or a == .r2) (v + 1) / 2 else v);
+        for (std.enums.values(input.PadAxis)) |axis| {
+            const value = state.axes[@intCast(pad_axes.get(axis))];
+            const trigger = axis == .l2 or axis == .r2;
+            read.axes.set(axis, if (trigger) (value + 1) / 2 else value);
         }
-        return p;
+        return read;
     }
     return null;
 }

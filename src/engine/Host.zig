@@ -77,35 +77,35 @@ pub const stamp: u64 = blk: {
 
 // fields, widths and sizes, never type names: an anonymous type's name counts up per build
 fn layout(comptime T: type, comptime seen: []const type) []const u8 {
-    for (seen) |S| if (S == T) return "cycle";
+    for (seen) |Seen| if (Seen == T) return "cycle";
     const more = seen ++ [_]type{T};
     const size = if (@typeInfo(T) == .@"opaque" or @typeInfo(T) == .@"fn")
         ""
     else
         std.fmt.comptimePrint("({d})", .{@sizeOf(T)});
     return size ++ switch (@typeInfo(T)) {
-        .@"struct" => |s| blk: {
+        .@"struct" => |info| blk: {
             var out: []const u8 = "{";
-            for (s.field_names, s.field_types) |n, F| {
-                out = out ++ n ++ ":" ++ layout(F, more) ++ ";";
+            for (info.field_names, info.field_types) |name, Field| {
+                out = out ++ name ++ ":" ++ layout(Field, more) ++ ";";
             }
             break :blk out ++ "}";
         },
-        .@"union" => |u| blk: {
+        .@"union" => |info| blk: {
             var out: []const u8 = "|";
-            for (u.field_names, u.field_types) |n, F| {
-                out = out ++ n ++ ":" ++ layout(F, more) ++ ";";
+            for (info.field_names, info.field_types) |name, Field| {
+                out = out ++ name ++ ":" ++ layout(Field, more) ++ ";";
             }
             break :blk out ++ "|";
         },
-        .@"enum" => |e| blk: {
+        .@"enum" => |info| blk: {
             var out: []const u8 = "enum";
-            for (e.field_names) |n| out = out ++ " " ++ n;
+            for (info.field_names) |name| out = out ++ " " ++ name;
             break :blk out;
         },
-        .pointer => |p| "*" ++ layout(p.child, more),
-        .optional => |o| "?" ++ layout(o.child, more),
-        .array => |a| std.fmt.comptimePrint("[{d}]", .{a.len}) ++ layout(a.child, more),
+        .pointer => |pointer| "*" ++ layout(pointer.child, more),
+        .optional => |optional| "?" ++ layout(optional.child, more),
+        .array => |array| std.fmt.comptimePrint("[{d}]", .{array.len}) ++ layout(array.child, more),
         .@"opaque" => "opaque",
         .@"fn" => "fn",
         else => @tagName(@typeInfo(T)),

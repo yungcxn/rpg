@@ -2,38 +2,40 @@
 
 const layout = @import("Renderer/shaders/layout.zig");
 
-pub fn visible(s: layout.Sprite, cam: [2]f32, view: [2]f32) bool {
-    return overlaps(s, .{ cam[0], cam[1], cam[0] + view[0], cam[1] + view[1] });
+pub fn visible(sprite: layout.Sprite, cam: [2]f32, view: [2]f32) bool {
+    return overlaps(sprite, .{ cam[0], cam[1], cam[0] + view[0], cam[1] + view[1] });
 }
 
-pub fn casts_in(s: layout.Sprite, cam: [2]f32, view: [2]f32) bool {
-    const r = layout.cast_reach;
-    const right = cam[0] + view[0] + r[0];
-    return overlaps(s, .{ cam[0] - r[0], cam[1] - r[1], right, cam[1] + view[1] + r[1] });
+pub fn casts_in(sprite: layout.Sprite, cam: [2]f32, view: [2]f32) bool {
+    const reach = layout.cast_reach;
+    const right = cam[0] + view[0] + reach[0];
+    const lowest = cam[1] + view[1] + reach[1];
+    return overlaps(sprite, .{ cam[0] - reach[0], cam[1] - reach[1], right, lowest });
 }
 
-pub fn block_casts_in(b: layout.Sprite, cam: [2]f32, view: [2]f32) bool {
-    const k: layout.Block = @bitCast(b.cell);
-    const r = layout.cast_reach;
-    const right = b.x + @as(f32, @floatFromInt(k.w));
-    const lowest = b.y + @as(f32, @floatFromInt(k.h));
-    return right > cam[0] - r[0] and lowest > cam[1] - r[1] and
-        b.x < cam[0] + view[0] + r[0] and b.y < cam[1] + view[1] + r[1];
+pub fn block_casts_in(block: layout.Sprite, cam: [2]f32, view: [2]f32) bool {
+    const block_size: layout.Block = @bitCast(block.cell);
+    const reach = layout.cast_reach;
+    const right = block.x + @as(f32, @floatFromInt(block_size.w));
+    const lowest = block.y + @as(f32, @floatFromInt(block_size.h));
+    return right > cam[0] - reach[0] and lowest > cam[1] - reach[1] and
+        block.x < cam[0] + view[0] + reach[0] and block.y < cam[1] + view[1] + reach[1];
 }
 
-pub fn overlaps(s: layout.Sprite, r: [4]f32) bool {
-    const size: layout.Size = @bitCast(s.size);
-    const right = s.x + @as(f32, @floatFromInt(@as(u32, size.w) * layout.tile_px));
-    return right > r[0] and bottom(s) > r[1] and s.x < r[2] and s.y < r[3];
+pub fn overlaps(sprite: layout.Sprite, rect: [4]f32) bool {
+    const size: layout.Size = @bitCast(sprite.size);
+    const right = sprite.x + @as(f32, @floatFromInt(@as(u32, size.w) * layout.tile_px));
+    return right > rect[0] and bottom(sprite) > rect[1] and
+        sprite.x < rect[2] and sprite.y < rect[3];
 }
 
-pub fn is_flat(s: layout.Sprite) bool {
-    return @as(layout.Size, @bitCast(s.size)).flat;
+pub fn is_flat(sprite: layout.Sprite) bool {
+    return @as(layout.Size, @bitCast(sprite.size)).flat;
 }
 
-pub fn feet(s: layout.Sprite) f32 {
-    const size: layout.Size = @bitCast(s.size);
-    return bottom(s) - @as(f32, @floatFromInt(size.feet_up));
+pub fn feet(sprite: layout.Sprite) f32 {
+    const size: layout.Size = @bitCast(sprite.size);
+    return bottom(sprite) - @as(f32, @floatFromInt(size.feet_up));
 }
 
 pub inline fn near(x: f32, y: f32, margin: f32, cam: [2]f32, view: [2]f32) bool {
@@ -52,16 +54,18 @@ pub inline fn near_below(
         y > cam[1] - margin and y < cam[1] + view[1] + margin + below;
 }
 
-pub fn bottom(s: layout.Sprite) f32 {
-    const size: layout.Size = @bitCast(s.size);
-    return s.y + @as(f32, @floatFromInt(@as(u32, size.h) * layout.tile_px));
+pub fn bottom(sprite: layout.Sprite) f32 {
+    const size: layout.Size = @bitCast(sprite.size);
+    return sprite.y + @as(f32, @floatFromInt(@as(u32, size.h) * layout.tile_px));
 }
 
-pub fn sort_by_bottom(a: []layout.Sprite) void {
-    for (1..a.len) |i| {
-        const v = a[i];
+pub fn sort_by_bottom(sprites: []layout.Sprite) void {
+    for (1..sprites.len) |i| {
+        const held = sprites[i];
         var j = i;
-        while (j > 0 and bottom(a[j - 1]) > bottom(v)) : (j -= 1) a[j] = a[j - 1];
-        a[j] = v;
+        while (j > 0 and bottom(sprites[j - 1]) > bottom(held)) : (j -= 1) {
+            sprites[j] = sprites[j - 1];
+        }
+        sprites[j] = held;
     }
 }

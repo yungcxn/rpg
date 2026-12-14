@@ -18,19 +18,12 @@ pub const SupportDetails = struct {
         physdevice: c.VkPhysicalDevice,
         surface: c.VkSurfaceKHR,
     ) vk_result.Error!@This() {
-        var details = @This(){
-            .capabilities = undefined,
-        };
-
+        var details = @This(){ .capabilities = undefined };
         try vk_result.require_success(
-            c.vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
-                physdevice,
-                surface,
-                &details.capabilities,
-            ),
+            c.vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physdevice, surface, &details.capabilities),
         );
-        var format_count: u32 = 0;
 
+        var format_count: u32 = 0;
         try vk_result.require_success(
             c.vkGetPhysicalDeviceSurfaceFormatsKHR(
                 physdevice,
@@ -55,27 +48,27 @@ pub const SupportDetails = struct {
             );
         }
 
-        var present_modec: u32 = 0;
+        var present_mode_count: u32 = 0;
         try vk_result.require_success(
             c.vkGetPhysicalDeviceSurfacePresentModesKHR(
                 physdevice,
                 surface,
-                &present_modec,
+                &present_mode_count,
                 null,
             ),
         );
 
-        if (present_modec != 0) {
+        if (present_mode_count != 0) {
             details.present_modes = alloc.alloc(
                 c.VkPresentModeKHR,
-                present_modec,
+                present_mode_count,
             ) catch return vk_result.Error.ErrorOutOfHostMemory;
             errdefer alloc.free(details.present_modes.?);
             try vk_result.require_success(
                 c.vkGetPhysicalDeviceSurfacePresentModesKHR(
                     physdevice,
                     surface,
-                    &present_modec,
+                    &present_mode_count,
                     details.present_modes.?.ptr,
                 ),
             );
@@ -85,13 +78,13 @@ pub const SupportDetails = struct {
     }
 
     pub fn deinit(self: *@This(), alloc: std.mem.Allocator) void {
-        if (self.formats) |f| {
-            alloc.free(f);
+        if (self.formats) |formats| {
+            alloc.free(formats);
             self.formats = null;
         }
 
-        if (self.present_modes) |pm| {
-            alloc.free(pm);
+        if (self.present_modes) |present_modes| {
+            alloc.free(present_modes);
             self.present_modes = null;
         }
     }
@@ -264,12 +257,9 @@ test "the present mode prefers mailbox, then immediate, and falls back to vsync"
 fn choose_swap_surface_format(
     available_formats: []c.VkSurfaceFormatKHR,
 ) c.VkSurfaceFormatKHR {
-    for (available_formats) |f| {
-        if (f.format == c.VK_FORMAT_B8G8R8A8_UNORM and
-            f.colorSpace == c.VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
-        {
-            return f;
-        }
+    for (available_formats) |format| {
+        const srgb = format.colorSpace == c.VK_COLOR_SPACE_SRGB_NONLINEAR_KHR;
+        if (format.format == c.VK_FORMAT_B8G8R8A8_UNORM and srgb) return format;
     }
     return available_formats[0];
 }
@@ -278,23 +268,19 @@ fn choose_swap_extent(
     caps: c.VkSurfaceCapabilitiesKHR,
     platform: *const Platform,
 ) c.VkExtent2D {
-    if (caps.currentExtent.width != std.math.maxInt(u32)) {
-        return caps.currentExtent;
-    } else {
-        const framebuffer = platform.framebuffer_size();
+    if (caps.currentExtent.width != std.math.maxInt(u32)) return caps.currentExtent;
 
-        const actual_extent2d = c.VkExtent2D{
-            .width = std.math.clamp(
-                framebuffer[0],
-                caps.minImageExtent.width,
-                caps.maxImageExtent.width,
-            ),
-            .height = std.math.clamp(
-                framebuffer[1],
-                caps.minImageExtent.height,
-                caps.maxImageExtent.height,
-            ),
-        };
-        return actual_extent2d;
-    }
+    const framebuffer = platform.framebuffer_size();
+    return .{
+        .width = std.math.clamp(
+            framebuffer[0],
+            caps.minImageExtent.width,
+            caps.maxImageExtent.width,
+        ),
+        .height = std.math.clamp(
+            framebuffer[1],
+            caps.minImageExtent.height,
+            caps.maxImageExtent.height,
+        ),
+    };
 }

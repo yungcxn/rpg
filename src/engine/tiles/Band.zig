@@ -19,21 +19,23 @@ pub fn of_view(cam: [2]f32, view: [2]f32, padding_px: f32) Band {
     };
 }
 
-pub fn holds(b: Band, p: [2]f32) bool {
-    return p[0] >= b.lo[0] and p[0] <= b.hi[0] and p[1] >= b.lo[1] and p[1] <= b.hi[1];
+pub fn holds(self: Band, point: [2]f32) bool {
+    const within_x = point[0] >= self.lo[0] and point[0] <= self.hi[0];
+    const within_y = point[1] >= self.lo[1] and point[1] <= self.hi[1];
+    return within_x and within_y;
 }
 
 test "anything outside the band is farther than the padding from every point of the view" {
     const view = 40;
     const cam = 7;
     const padding_px: f32 = 9;
-    const b = of_view(.{ cam, 0 }, .{ view, 1 }, padding_px);
+    const band = of_view(.{ cam, 0 }, .{ view, 1 }, padding_px);
     const pad: i32 = @intFromFloat(padding_px);
     var px: i32 = cam;
     while (px <= cam + view) : (px += 1) {
         var ax: i32 = cam - 3 * pad;
         while (ax <= cam + view + 3 * pad) : (ax += 1) {
-            const held = b.holds(.{ @floatFromInt(ax), 0 });
+            const held = band.holds(.{ @floatFromInt(ax), 0 });
             if (!held) try std.testing.expect(@abs(ax - px) > pad);
         }
     }

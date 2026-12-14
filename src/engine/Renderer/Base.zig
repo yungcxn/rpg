@@ -96,18 +96,12 @@ fn supports_dev_extensions(
         ),
     );
 
-    for (device_exts(mode)) |d| {
-        var is_supported = false;
-        for (supported_exts) |s| {
-            if (std.mem.eql(
-                u8,
-                std.mem.sliceTo(&s.extensionName, 0),
-                std.mem.sliceTo(d, 0),
-            )) {
-                is_supported = true;
-                break;
-            }
-        }
+    for (device_exts(mode)) |wanted| {
+        const wanted_name = std.mem.sliceTo(wanted, 0);
+        const is_supported = for (supported_exts) |supported| {
+            const name = std.mem.sliceTo(&supported.extensionName, 0);
+            if (std.mem.eql(u8, name, wanted_name)) break true;
+        } else false;
         if (!is_supported) return false;
     }
     return true;
@@ -293,16 +287,14 @@ fn pick_device(
     var best: ?usize = null;
     var best_rank: u32 = std.math.maxInt(u32);
     for (physdevices, family_lists, 0..) |candidate, family_ids, i| {
-        if (!family_ids.complete() or !try supports_dev_extensions(
-            alloc,
-            candidate,
-            mode,
-        )) continue;
+        if (!family_ids.complete()) continue;
+        if (!try supports_dev_extensions(alloc, candidate, mode)) continue;
         if (surface != null) {
             var support = try SwapChain.SupportDetails.init(alloc, candidate, surface);
             defer support.deinit(alloc);
             if (!support.adequate()) continue;
         }
+
         var props: c.VkPhysicalDeviceProperties = undefined;
         c.vkGetPhysicalDeviceProperties(candidate, &props);
         const rank = device_rank(props.deviceType);
@@ -350,17 +342,9 @@ const debug = struct {
         debug_messenger: c.VkDebugUtilsMessengerEXT,
         p_allocator: ?*c.VkAllocationCallbacks,
     ) void {
-        const voidfptr: c.PFN_vkVoidFunction = c.vkGetInstanceProcAddr(
-            instance,
-            "vkDestroyDebugUtilsMessengerEXT",
-        );
-        const fptr: c.PFN_vkDestroyDebugUtilsMessengerEXT = @ptrCast(voidfptr);
-
-        if (fptr) |f| f(
-            instance,
-            debug_messenger,
-            p_allocator,
-        );
+        const proc = c.vkGetInstanceProcAddr(instance, "vkDestroyDebugUtilsMessengerEXT");
+        const destroy: c.PFN_vkDestroyDebugUtilsMessengerEXT = @ptrCast(proc);
+        if (destroy) |destroy_fn| destroy_fn(instance, debug_messenger, p_allocator);
     }
 
     pub fn check_validation_layer_support(
@@ -378,24 +362,13 @@ const debug = struct {
         _ = c.vkEnumerateInstanceLayerProperties(&layers, available_layers.ptr);
 
         for (validation_layers) |layer_name| {
-            var layer_found = false;
-
-            for (available_layers) |layer_properties| {
-                if (std.mem.eql(
-                    u8,
-                    std.mem.sliceTo(&layer_properties.layerName, 0),
-                    std.mem.sliceTo(layer_name, 0),
-                )) {
-                    layer_found = true;
-                    break;
-                }
-            }
-
-            if (!layer_found) {
-                return false;
-            }
+            const wanted_name = std.mem.sliceTo(layer_name, 0);
+            const layer_found = for (available_layers) |layer_properties| {
+                const name = std.mem.sliceTo(&layer_properties.layerName, 0);
+                if (std.mem.eql(u8, name, wanted_name)) break true;
+            } else false;
+            if (!layer_found) return false;
         }
-
         return true;
     }
 
@@ -419,18 +392,10 @@ const debug = struct {
         p_allocator: ?*c.VkAllocationCallbacks,
         p_debug_messenger: *c.VkDebugUtilsMessengerEXT,
     ) c.VkResult {
-        const voidfptr: c.PFN_vkVoidFunction = c.vkGetInstanceProcAddr(
-            instance,
-            "vkCreateDebugUtilsMessengerEXT",
-        );
-        const fptr: c.PFN_vkCreateDebugUtilsMessengerEXT = @ptrCast(voidfptr);
-
-        return if (fptr) |f| f(
-            instance,
-            p_create_info,
-            p_allocator,
-            p_debug_messenger,
-        ) else c.VK_ERROR_EXTENSION_NOT_PRESENT;
+        const proc = c.vkGetInstanceProcAddr(instance, "vkCreateDebugUtilsMessengerEXT");
+        const create: c.PFN_vkCreateDebugUtilsMessengerEXT = @ptrCast(proc);
+        const create_fn = create orelse return c.VK_ERROR_EXTENSION_NOT_PRESENT;
+        return create_fn(instance, p_create_info, p_allocator, p_debug_messenger);
     }
 
     pub fn debug_callback(

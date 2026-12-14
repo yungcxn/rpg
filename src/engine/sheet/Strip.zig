@@ -45,9 +45,9 @@ pub const Dir = enum(u2) {
 };
 
 /// the facing a direction vector shows: its larger axis
-pub fn facing(v: [2]f32) Dir {
-    if (@abs(v[0]) > @abs(v[1])) return if (v[0] > 0) .right else .left;
-    return if (v[1] > 0) .down else .up;
+pub fn facing(direction: [2]f32) Dir {
+    if (@abs(direction[0]) > @abs(direction[1])) return if (direction[0] > 0) .right else .left;
+    return if (direction[1] > 0) .down else .up;
 }
 
 pub const Strips = std.enums.EnumArray(Dir, Strip);

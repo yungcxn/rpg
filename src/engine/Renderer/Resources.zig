@@ -224,7 +224,7 @@ fn init_gbuf(
 }
 
 fn write_set(self: @This()) void {
-    const ro = c.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+    const read_only = c.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
     var images: [atlas_bindings.values.len + 2]struct { u32, c.VkImageView } = undefined;
     for (images[0..atlas_bindings.values.len], atlas_bindings.values, self.atlases.values) |
         *entry,
@@ -235,18 +235,15 @@ fn write_set(self: @This()) void {
         .{ layout.binding_gbuf, self.gbuf.view },
         .{ layout.binding_shadow_map, self.shadow_map.view },
     };
+
     var image_infos: [images.len]c.VkDescriptorImageInfo = undefined;
     var writes: [images.len + 2]c.VkWriteDescriptorSet = undefined;
-    for (images, 0..) |img, i| {
-        image_infos[i] = .{ .imageView = img[1], .imageLayout = ro };
-        writes[i] = write(
-            self.set,
-            img[0],
-            c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
-            &image_infos[i],
-            null,
-        );
+    for (images, 0..) |image, i| {
+        const slot, const view = image;
+        image_infos[i] = .{ .imageView = view, .imageLayout = read_only };
+        writes[i] = write(self.set, slot, sampled, &image_infos[i], null);
     }
+
     const sprites_info = c.VkDescriptorBufferInfo{
         .buffer = self.sprites.buf.buf,
         .range = self.sprites.size,
@@ -289,11 +286,11 @@ fn upload(
     phys: c.VkPhysicalDevice,
     queue: c.VkQueue,
     command: Command,
-    imgs: []const mem.Image,
-    srcs: []const frame.Image,
+    images: []const mem.Image,
+    sources: []const frame.Image,
 ) vk_result.Error!void {
     var total: u64 = 0;
-    for (srcs) |s| total += s.texels.len * 4;
+    for (sources) |source| total += source.texels.len * 4;
     const staging = try mem.Buffer.init(
         device,
         phys,
@@ -302,17 +299,18 @@ fn upload(
         c.VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | c.VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
     );
     defer staging.deinit(device);
-    const dst = try staging.map(device);
-    var off: u64 = 0;
-    for (srcs) |s| {
-        const bytes = std.mem.sliceAsBytes(s.texels);
-        @memcpy(dst[off..][0..bytes.len], bytes);
-        off += bytes.len;
+
+    const mapped = try staging.map(device);
+    var offset: u64 = 0;
+    for (sources) |source| {
+        const bytes = std.mem.sliceAsBytes(source.texels);
+        @memcpy(mapped[offset..][0..bytes.len], bytes);
+        offset += bytes.len;
     }
 
     const cmd = try command.begin_one_shot();
-    off = 0;
-    for (imgs, srcs) |img, s| {
+    offset = 0;
+    for (images, sources) |img, source| {
         Command.transition_image_layout(
             cmd,
             img.img,
@@ -326,9 +324,9 @@ fn upload(
             },
         );
         const region = c.VkBufferImageCopy{
-            .bufferOffset = off,
+            .bufferOffset = offset,
             .imageSubresource = .{ .aspectMask = c.VK_IMAGE_ASPECT_COLOR_BIT, .layerCount = 1 },
-            .imageExtent = .{ .width = s.w, .height = s.h, .depth = 1 },
+            .imageExtent = .{ .width = source.w, .height = source.h, .depth = 1 },
         };
         const dst_layout = c.VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
         c.vkCmdCopyBufferToImage(cmd, staging.buf, img.img, dst_layout, 1, &region);
@@ -344,7 +342,7 @@ fn upload(
                 .dst_stage = c.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
             },
         );
-        off += s.texels.len * 4;
+        offset += source.texels.len * 4;
     }
     try command.end_one_shot(cmd, queue);
 }

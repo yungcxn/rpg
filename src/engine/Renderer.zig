@@ -61,7 +61,7 @@ pub fn init(config: engine_frame.Config, platform: *const Platform) vk_result.Er
     else
         .{ .chain = try SwapChain.init(alloc, &base) };
     const out_images = switch (output) {
-        inline else => |o| o.images,
+        inline else => |target| target.images,
     };
 
     const command = try Command.init(base.device, base.family_ids);
@@ -135,7 +135,7 @@ pub fn deinit(self: *@This()) vk_result.Error!void {
     self.shadow_pipeline.deinit();
     self.resources.deinit();
     switch (self.output) {
-        inline else => |*o| o.deinit(alloc, self.base.device),
+        inline else => |*target| target.deinit(alloc, self.base.device),
     }
     self.base.deinit();
 }
@@ -153,6 +153,7 @@ fn init_timestamp_pool(
     var pool: c.VkQueryPool = null;
     try vk_result.require_success(c.vkCreateQueryPool(device, &create_info, null, &pool));
     errdefer c.vkDestroyQueryPool(device, pool, null);
+
     const cmd = try command.begin_one_shot();
     c.vkCmdResetQueryPool(cmd, pool, 0, create_info.queryCount);
     try command.end_one_shot(cmd, queue);
@@ -174,8 +175,8 @@ fn read_queries(self: *@This()) void {
             timestamps_per_frame * @sizeOf(u64),
             flags,
         );
-        if (result != c.VK_SUCCESS or stamps[1] == 0 or stamps[3] == 0) continue;
-        if (stamps[2] < stamps[0]) continue;
+        const available = result == c.VK_SUCCESS and stamps[1] != 0 and stamps[3] != 0;
+        if (!available or stamps[2] < stamps[0]) continue;
 
         const ms = @as(f32, @floatFromInt(stamps[2] - stamps[0])) * self.ms_per_timestamp_tick;
         self.gpu_ms = if (self.gpu_ms == 0) ms else self.gpu_ms * gpu_keep + ms * gpu_blend;
@@ -200,7 +201,7 @@ pub fn gpu_frame_ms(self: *const @This()) f32 {
 
 fn images(self: *const @This()) *const SwapChain.Images {
     return switch (self.output) {
-        inline else => |*o| &o.images,
+        inline else => |*target| &target.images,
     };
 }
 
@@ -236,23 +237,23 @@ fn draw_frame(
     clear: [4]f32,
     readback: ?c.VkBuffer,
 ) vk_result.Error!bool {
-    const frame_idx = self.frame_counter;
+    const frame_index = self.frame_counter;
     const fence_from = perf.now();
-    try self.sync.draw_fence_wait(frame_idx);
+    try self.sync.draw_fence_wait(frame_index);
     perf.waited_since(fence_from);
 
     const offscreen = self.output == .offscreen;
-    var img_idx: u32 = 0;
+    var image_index: u32 = 0;
     const acquire_from = perf.now();
     if (offscreen) {
-        img_idx = frame_idx;
+        image_index = frame_index;
     } else if (vk_result.check(c.vkAcquireNextImageKHR(
         self.sync.device,
         self.output.chain.handle,
         std.math.maxInt(u64),
-        self.sync.present_complete_sems[frame_idx],
+        self.sync.present_complete_sems[frame_index],
         null,
-        &img_idx,
+        &image_index,
     ))) |ok| switch (ok) {
         .Success, .SuboptimalKHR => {},
         else => return vk_result.Error.Unhandled,
@@ -266,22 +267,22 @@ fn draw_frame(
     }
 
     perf.waited_since(acquire_from);
-    try self.sync.draw_fence_reset(frame_idx);
+    try self.sync.draw_fence_reset(frame_index);
 
     const resources = &self.resources;
-    const sprite_slot = resources.sprites.write(frame_idx, layout.Sprite, sprites);
+    const sprite_slot = resources.sprites.write(frame_index, layout.Sprite, sprites);
     var packed_lights: [layout.max_lights]layout.PackedLight = undefined;
     const capped = packed_lights[0..@min(lights.len, layout.max_lights)];
     for (capped, lights[0..capped.len]) |*packed_light, light| packed_light.* = .of(light);
-    const light_slot = resources.lights.write(frame_idx, layout.PackedLight, capped);
-    const at = @offsetOf(layout.Lights, "remaps");
-    resources.lights.write_at(frame_idx, at, std.mem.asBytes(&remaps));
+    const light_slot = resources.lights.write(frame_index, layout.PackedLight, capped);
+    const remaps_at = @offsetOf(layout.Lights, "remaps");
+    resources.lights.write_at(frame_index, remaps_at, std.mem.asBytes(&remaps));
     push.light_count = light_slot[1];
 
     try self.command.record_command_buffer(
-        frame_idx,
-        self.images().imgs[img_idx],
-        self.images().views[img_idx],
+        frame_index,
+        self.images().imgs[image_index],
+        self.images().views[image_index],
         self.images().extent,
         .{
             .shadow = self.shadow_pipeline.pipeline,
@@ -295,7 +296,7 @@ fn draw_frame(
             .viewport = viewport,
             .clear = clear,
             .queries = self.timestamp_pool,
-            .query_first = frame_idx * timestamps_per_frame,
+            .query_first = frame_index * timestamps_per_frame,
             .readback = readback,
             .present = !offscreen,
             .gbuf = resources.gbuf,
@@ -308,28 +309,28 @@ fn draw_frame(
     const submit_info = c.VkSubmitInfo{
         .sType = c.VK_STRUCTURE_TYPE_SUBMIT_INFO,
         .waitSemaphoreCount = @intFromBool(!offscreen),
-        .pWaitSemaphores = &self.sync.present_complete_sems[frame_idx],
+        .pWaitSemaphores = &self.sync.present_complete_sems[frame_index],
         .pWaitDstStageMask = &wait_mask,
         .commandBufferCount = 1,
-        .pCommandBuffers = &self.command.cmd_bufs[frame_idx],
+        .pCommandBuffers = &self.command.cmd_bufs[frame_index],
         .signalSemaphoreCount = @intFromBool(!offscreen),
-        .pSignalSemaphores = &self.sync.render_finished_sems[img_idx],
+        .pSignalSemaphores = &self.sync.render_finished_sems[image_index],
     };
     try vk_result.require_success(
-        c.vkQueueSubmit(self.queue.graphics, 1, &submit_info, self.sync.draw_fences[frame_idx]),
+        c.vkQueueSubmit(self.queue.graphics, 1, &submit_info, self.sync.draw_fences[frame_index]),
     );
     if (offscreen) {
-        self.frame_counter = (frame_idx + 1) % Command.max_flightframes;
+        self.frame_counter = (frame_index + 1) % Command.max_flightframes;
         return true;
     }
 
     const present_info = c.VkPresentInfoKHR{
         .sType = c.VK_STRUCTURE_TYPE_PRESENT_INFO_KHR,
         .waitSemaphoreCount = 1,
-        .pWaitSemaphores = &self.sync.render_finished_sems[img_idx],
+        .pWaitSemaphores = &self.sync.render_finished_sems[image_index],
         .swapchainCount = 1,
         .pSwapchains = &self.output.chain.handle,
-        .pImageIndices = &img_idx,
+        .pImageIndices = &image_index,
     };
 
     var resize = self.resized;
@@ -356,7 +357,7 @@ fn draw_frame(
         try self.recreate_swap_chain();
     }
 
-    self.frame_counter = (frame_idx + 1) % Command.max_flightframes;
+    self.frame_counter = (frame_index + 1) % Command.max_flightframes;
     return true;
 }
 
@@ -382,8 +383,8 @@ pub fn render(self: *@This(), frame: engine_frame.Frame) vk_result.Error!void {
     const framebuffer = self.base.platform.framebuffer_size();
     const swap_extent = self.extent();
     if (framebuffer[0] != swap_extent[0] or framebuffer[1] != swap_extent[1]) self.resized = true;
-
     self.read_queries();
+
     const fit_now = self.fit();
     const probing = self.probe.wanted and self.images().readable;
     const readback: ?c.VkBuffer = if (probing)
@@ -394,6 +395,7 @@ pub fn render(self: *@This(), frame: engine_frame.Frame) vk_result.Error!void {
         )
     else
         null;
+
     var palette: [16]u32 = undefined;
     for (&palette, frame.palette, frame.ramps) |*entry, rgb, ramp| {
         entry.* = rgb & rgb_mask | @as(u32, @as(u8, @bitCast(ramp))) << layout.ramp_shift;
@@ -440,7 +442,7 @@ pub fn render(self: *@This(), frame: engine_frame.Frame) vk_result.Error!void {
         clear,
         readback,
     );
-    if (probing and submitted)
+    if (probing and submitted) {
         try self.probe.finish(
             self.base.device,
             swap_extent,
@@ -448,6 +450,7 @@ pub fn render(self: *@This(), frame: engine_frame.Frame) vk_result.Error!void {
             frame.cam,
             fit_now.scale,
         );
+    }
 }
 
 test "rgb word" {

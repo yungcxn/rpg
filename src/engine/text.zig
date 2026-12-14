@@ -64,6 +64,7 @@ pub fn Layout(comptime Font: type) type {
                 if (self.i == self.chars.len) return null;
                 const ch = self.chars[self.i];
                 self.i += 1;
+
                 if (ch == '\n' or ch == ' ') {
                     self.word_x += self.pen.right + Font.space;
                     if (ch == '\n') {
@@ -131,7 +132,11 @@ pub fn Layout(comptime Font: type) type {
                         @compileError("a style run inside another in: " ++ words);
                     }
                     style = toggle(style, marked);
-                } else if (ch != ' ' and ch != '\n' and Font.glyph_index(ch) == null) {
+                    continue;
+                }
+
+                const lacks_glyph = ch != ' ' and ch != '\n' and Font.glyph_index(ch) == null;
+                if (lacks_glyph) {
                     @compileError("no glyph for '" ++ [_]u8{ch} ++ "' in: " ++ words);
                 }
             }
@@ -170,10 +175,12 @@ pub fn Layout(comptime Font: type) type {
             var walk: Walk = .{ .chars = block, .look = look };
             while (walk.next()) |at| {
                 const glyph = at.glyph orelse continue;
+
                 const x = at.x - Font.lead(at.style);
                 const y = @as(i32, at.row) * look.line;
                 const rise = Font.rise(at.style);
                 const fall = Font.drop(look);
+
                 for (Font.faces(at.style, look)) |maybe| {
                     const face = maybe orelse continue;
                     const box = Font.box(face, glyph);
@@ -191,6 +198,7 @@ pub fn Layout(comptime Font: type) type {
             var right: i32 = 0;
             for (std.enums.values(Style)) |style| {
                 if (!used.contains(style)) continue;
+
                 const lead = Font.lead(style);
                 const lean: i32 = Font.lean(style);
                 for (0..Font.glyph_count) |glyph| {
@@ -215,46 +223,49 @@ pub fn Layout(comptime Font: type) type {
 
             // the px a row may take from `from` (else the left edge) to the right edge
             pub fn limit(self: Space, look: Look, used: std.EnumSet(Style), from: ?u16) u16 {
-                const b = bleed(look, used);
-                const start: i32 = if (from) |x| x else self.edge + b.left;
-                return @intCast(@max(0, @as(i32, self.w) - self.edge - b.right - start));
+                const reach = bleed(look, used);
+                const start: i32 = if (from) |x| x else self.edge + reach.left;
+                return @intCast(@max(0, @as(i32, self.w) - self.edge - reach.right - start));
             }
 
-            pub fn x_at(self: Space, e: Extent, how: Align) i32 {
+            pub fn x_at(self: Space, drawn: Extent, how: Align) i32 {
                 const room: i32 = self.w;
                 return switch (how) {
-                    .left => self.edge - e.left,
-                    .center => @divFloor(room - e.width(), 2) - e.left,
-                    .right => room - self.edge - e.right,
+                    .left => self.edge - drawn.left,
+                    .center => @divFloor(room - drawn.width(), 2) - drawn.left,
+                    .right => room - self.edge - drawn.right,
                 };
             }
 
             pub fn x_of(self: Space, row: []const u8, look: Look, how: Align) i32 {
-                const e = extent(row, look);
-                if (e.empty()) return 0;
-                return self.x_at(e, how);
+                const drawn = extent(row, look);
+                if (drawn.empty()) return 0;
+                return self.x_at(drawn, how);
             }
 
-            pub fn y_at(self: Space, e: Extent) i32 {
-                return @divFloor(@as(i32, self.h) - e.height(), 2) - e.top;
+            pub fn y_at(self: Space, drawn: Extent) i32 {
+                return @divFloor(@as(i32, self.h) - drawn.height(), 2) - drawn.top;
             }
 
             pub fn y_of(self: Space, block: []const u8, look: Look) i32 {
-                const e = extent(block, look);
-                if (e.empty()) return 0;
-                return self.y_at(e);
+                const drawn = extent(block, look);
+                if (drawn.empty()) return 0;
+                return self.y_at(drawn);
             }
 
             pub fn fits_at(self: Space, x: i32, y: i32, block: []const u8, look: Look) bool {
-                const e = extent(block, look);
-                if (e.empty()) return true;
-                if (!self.across(x, e)) return false;
+                const drawn = extent(block, look);
+                if (drawn.empty()) return true;
+                if (!self.across(x, drawn)) return false;
                 if (self.h == 0) return true;
-                return y + e.top >= self.edge and y + e.bottom <= @as(i32, self.h) - self.edge;
+
+                const bottom_limit = @as(i32, self.h) - self.edge;
+                return y + drawn.top >= self.edge and y + drawn.bottom <= bottom_limit;
             }
 
-            pub fn across(self: Space, x: i32, e: Extent) bool {
-                return x + e.left >= self.edge and x + e.right <= @as(i32, self.w) - self.edge;
+            pub fn across(self: Space, x: i32, drawn: Extent) bool {
+                const right_limit = @as(i32, self.w) - self.edge;
+                return x + drawn.left >= self.edge and x + drawn.right <= right_limit;
             }
 
             // rows placed one under another: each within the box across, none overlapping
@@ -264,24 +275,24 @@ pub fn Layout(comptime Font: type) type {
                 index: i32 = 0,
                 whole: Extent = .{},
 
-                pub fn push(self: *Stack, space: Space, e: Extent, how: Align, line: i32) bool {
-                    const x = if (e.empty()) 0 else space.x_at(e, how);
-                    const placed: Extent = if (e.empty()) .{} else .{
-                        .left = e.left,
-                        .right = e.right,
-                        .top = e.top + self.index * line,
-                        .bottom = e.bottom + self.index * line,
-                    };
-                    const apart = if (self.above) |prev|
-                        e.empty() or prev.bottom <= placed.top
-                    else
-                        true;
-                    self.above = if (e.empty()) null else placed;
+                pub fn push(self: *Stack, space: Space, row: Extent, how: Align, line: i32) bool {
+                    const shift = self.index * line;
                     self.index += 1;
-                    if (!e.empty()) {
-                        self.whole.take(placed.left, placed.right, placed.top, placed.bottom);
+                    if (row.empty()) {
+                        self.above = null;
+                        return true;
                     }
-                    return space.across(x, e) and apart;
+
+                    const placed: Extent = .{
+                        .left = row.left,
+                        .right = row.right,
+                        .top = row.top + shift,
+                        .bottom = row.bottom + shift,
+                    };
+                    const apart = if (self.above) |above| above.bottom <= placed.top else true;
+                    self.above = placed;
+                    self.whole.take(placed.left, placed.right, placed.top, placed.bottom);
+                    return space.across(space.x_at(row, how), row) and apart;
                 }
 
                 pub fn done(self: Stack, space: Space) bool {
@@ -292,11 +303,11 @@ pub fn Layout(comptime Font: type) type {
             pub fn fits(self: Space, block: []const u8, look: Look, how: Align) bool {
                 var rows = std.mem.splitScalar(u8, block, '\n');
                 var stack: Stack = .{};
-                var ok = true;
+                var all_fit = true;
                 while (rows.next()) |row| {
-                    ok = stack.push(self, extent(row, look), how, look.line) and ok;
+                    all_fit = stack.push(self, extent(row, look), how, look.line) and all_fit;
                 }
-                return ok and stack.done(self);
+                return all_fit and stack.done(self);
             }
 
             pub fn require(
@@ -308,11 +319,11 @@ pub fn Layout(comptime Font: type) type {
             ) void {
                 if (self.fits(block, look, how)) return;
 
-                const e = extent(block, look);
+                const drawn = extent(block, look);
                 const msg = "{s}: text over its box ({d}x{d} drawn px, box {d}x{d}, " ++
                     "margin {d}): {s}";
                 @compileError(std.fmt.comptimePrint(msg, .{
-                    what, e.width(), e.height(), self.w, self.h, self.edge, block,
+                    what, drawn.width(), drawn.height(), self.w, self.h, self.edge, block,
                 }));
             }
 
@@ -326,11 +337,12 @@ pub fn Layout(comptime Font: type) type {
             ) void {
                 if (self.fits_at(x, y, block, look)) return;
 
-                const e = extent(block, look);
+                const drawn = extent(block, look);
                 const msg = "{s}: text over its box (drawn x {d} to {d}, y {d} to {d} " ++
                     "from origin {d},{d}, box {d}x{d}, margin {d}): {s}";
                 @compileError(std.fmt.comptimePrint(msg, .{
-                    what, e.left, e.right, e.top, e.bottom, x, y, self.w, self.h, self.edge, block,
+                    what,   drawn.left, drawn.right, drawn.top, drawn.bottom, x, y,
+                    self.w, self.h,     self.edge,   block,
                 }));
             }
 
@@ -352,12 +364,12 @@ pub fn Layout(comptime Font: type) type {
                     var laid: []const u8 = "";
                     var rows: Rows = .{ .limit = px_limit, .max_rows = max_rows };
                     var style = Font.pen_style(.plain, look);
-                    var it = std.mem.tokenizeScalar(u8, words, ' ');
-                    while (it.next()) |word| {
-                        const w = word_px(word, &style);
-                        if (w > px_limit) return error.WordTooWide;
+                    var tokens = std.mem.tokenizeScalar(u8, words, ' ');
+                    while (tokens.next()) |word| {
+                        const word_width = word_px(word, &style);
+                        if (word_width > px_limit) return error.WordTooWide;
 
-                        switch (rows.place(w)) {
+                        switch (rows.place(word_width)) {
                             .first => {},
                             .space => laid = laid ++ " ",
                             .row => laid = laid ++ "\n",
@@ -395,20 +407,22 @@ pub fn Layout(comptime Font: type) type {
             limit: u16,
             max_rows: u8,
 
-            pub fn place(r: *Rows, w: u16) Break {
-                if (!r.open) {
-                    r.open = true;
-                    r.px = w;
+            pub fn place(self: *Rows, word_width: u16) Break {
+                if (!self.open) {
+                    self.open = true;
+                    self.px = word_width;
                     return .first;
                 }
-                if (r.px + Font.space + w <= r.limit) {
-                    r.px += Font.space + w;
+                if (self.px + Font.space + word_width <= self.limit) {
+                    self.px += Font.space + word_width;
                     return .space;
                 }
-                r.px = w;
-                r.done += 1;
-                if (r.done < r.max_rows) return .row;
-                r.done = 0;
+
+                self.px = word_width;
+                self.done += 1;
+                if (self.done < self.max_rows) return .row;
+
+                self.done = 0;
                 return .page;
             }
         };
@@ -468,10 +482,10 @@ const TestFont = struct {
     }
 
     pub fn box(face: Face, glyph: usize) struct { x0: i32, x1: i32, y0: i32, y1: i32 } {
-        const w: i32 = width(@intCast(glyph), .plain);
+        const glyph_width: i32 = width(@intCast(glyph), .plain);
         const deep: i32 = if (glyph == 1) 8 else 6;
         const shade: i32 = @intFromBool(face == .shadow);
-        return .{ .x0 = shade, .x1 = w + shade, .y0 = 1 + shade, .y1 = deep + shade };
+        return .{ .x0 = shade, .x1 = glyph_width + shade, .y0 = 1 + shade, .y1 = deep + shade };
     }
 };
 const test_layout = Layout(TestFont);
@@ -489,16 +503,16 @@ test "pen: gaps between glyphs, a kern after a leaning run, its lean past the la
 
 test "words: markers take no px, styles carry over to the next word, words a space apart" {
     const t = std.testing;
-    var s: TestFont.Style = .plain;
-    try t.expectEqual(@as(u16, 4), test_layout.word_px("a", &s));
-    try t.expectEqual(@as(u16, 6), test_layout.word_px("_a", &s));
-    try t.expectEqual(TestFont.Style.lean, s);
-    try t.expectEqual(@as(u16, 6), test_layout.word_px("a_", &s));
-    try t.expectEqual(TestFont.Style.plain, s);
+    var style: TestFont.Style = .plain;
+    try t.expectEqual(@as(u16, 4), test_layout.word_px("a", &style));
+    try t.expectEqual(@as(u16, 6), test_layout.word_px("_a", &style));
+    try t.expectEqual(TestFont.Style.lean, style);
+    try t.expectEqual(@as(u16, 6), test_layout.word_px("a_", &style));
+    try t.expectEqual(TestFont.Style.plain, style);
     try t.expectEqual(@as(u16, 4 + 3 + 4), test_layout.line_px("a a"));
     var walk: test_layout.Walk = .{ .chars = "a _j\na", .look = .{} };
-    const xs = [_]?i32{ 0, null, null, 7, null, 0 };
-    for (xs) |want| {
+    const want_xs = [_]?i32{ 0, null, null, 7, null, 0 };
+    for (want_xs) |want| {
         const at = walk.next().?;
         if (want) |x| try t.expectEqual(x, at.x) else try t.expectEqual(@as(?u8, null), at.glyph);
     }
@@ -508,11 +522,11 @@ test "words: markers take no px, styles carry over to the next word, words a spa
 
 test "extent: the inked px of every face, a leaning glyph drawn left of its pen" {
     const t = std.testing;
-    const e = test_layout.extent("ag", .{});
-    try t.expectEqual(@as(i32, 0), e.left);
-    try t.expectEqual(@as(i32, 4 + 1 + 4 + 1), e.right);
-    try t.expectEqual(@as(i32, 1), e.top);
-    try t.expectEqual(@as(i32, 9), e.bottom);
+    const drawn = test_layout.extent("ag", .{});
+    try t.expectEqual(@as(i32, 0), drawn.left);
+    try t.expectEqual(@as(i32, 4 + 1 + 4 + 1), drawn.right);
+    try t.expectEqual(@as(i32, 1), drawn.top);
+    try t.expectEqual(@as(i32, 9), drawn.bottom);
     try t.expectEqual(@as(i32, 9), test_layout.extent("ag", .{ .shadow = false }).right);
     try t.expectEqual(@as(i32, -1), test_layout.extent("_a_", .{ .shadow = false }).left);
     try t.expect(test_layout.extent("", .{}).empty());
@@ -532,14 +546,14 @@ test "space: the margin on every side, left center right, rows apart, wrap and i
     try t.expect((Space{ .w = 99, .h = @intCast(tall + 2) }).fits("aa", look, .left));
 
     const box: Space = .{ .w = 40, .h = 20 };
-    const e = test_layout.extent("aj", look);
-    try t.expectEqual(@as(i32, margin), box.x_of("aj", look, .left) + e.left);
-    try t.expectEqual(@as(i32, 40 - margin), box.x_of("aj", look, .right) + e.right);
-    const gap_left = box.x_of("aj", look, .center) + e.left;
-    const gap_right = 40 - (box.x_of("aj", look, .center) + e.right);
+    const aj = test_layout.extent("aj", look);
+    try t.expectEqual(@as(i32, margin), box.x_of("aj", look, .left) + aj.left);
+    try t.expectEqual(@as(i32, 40 - margin), box.x_of("aj", look, .right) + aj.right);
+    const gap_left = box.x_of("aj", look, .center) + aj.left;
+    const gap_right = 40 - (box.x_of("aj", look, .center) + aj.right);
     try t.expect(gap_left == gap_right or gap_left + 1 == gap_right);
-    const room_top = box.y_of("aj", look) + e.top;
-    const room_bottom = 20 - (box.y_of("aj", look) + e.bottom);
+    const room_top = box.y_of("aj", look) + aj.top;
+    const room_bottom = 20 - (box.y_of("aj", look) + aj.bottom);
     try t.expect(room_top == room_bottom or room_top + 1 == room_bottom);
 
     // g reaches 9 px down: on a 7 px pitch it meets the row under it

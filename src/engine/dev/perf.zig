@@ -7,9 +7,9 @@ const window_frames = 120;
 const ns_per_ms = 1_000_000.0;
 
 pub fn now() u64 {
-    var ts: std.os.linux.timespec = undefined;
-    _ = std.os.linux.clock_gettime(.MONOTONIC, &ts);
-    return @as(u64, @intCast(ts.sec)) * std.time.ns_per_s + @as(u64, @intCast(ts.nsec));
+    var time: std.os.linux.timespec = undefined;
+    _ = std.os.linux.clock_gettime(.MONOTONIC, &time);
+    return @as(u64, @intCast(time.sec)) * std.time.ns_per_s + @as(u64, @intCast(time.nsec));
 }
 
 // time the renderer sat waiting (frame pacing, vsync, the gpu's fence), not cost
@@ -46,22 +46,23 @@ pub fn Laps(comptime Part: type) type {
 
         pub fn lap(self: *Self, part: Part) void {
             if (!self.on) return;
-            const t = now();
-            self.frame[@backingInt(part)] += t - self.mark;
-            self.mark = t;
+            const lap_end = now();
+            self.frame[@backingInt(part)] += lap_end - self.mark;
+            self.mark = lap_end;
         }
 
         // folds the frame's laps into the rolling numbers; `audio` takes the mix thread's time
         // since the last frame (Audio.take_mixed_ns)
         pub fn end_frame(self: *Self, audio: ?Part, mixed_ns: u64) void {
             if (!self.on) return;
-            if (audio) |a| self.frame[@backingInt(a)] += mixed_ns;
-            for (&self.frame, &self.avg, &self.window) |*f, *a, *w| {
-                const ms: f32 = @as(f32, @floatFromInt(f.*)) / ns_per_ms;
-                a.* = if (self.frames == 0) ms else a.* + (ms - a.*) * follow;
-                w.* = @max(w.*, ms);
-                f.* = 0;
+            if (audio) |part| self.frame[@backingInt(part)] += mixed_ns;
+            for (&self.frame, &self.avg, &self.window) |*spent_ns, *avg, *window_max| {
+                const ms: f32 = @as(f32, @floatFromInt(spent_ns.*)) / ns_per_ms;
+                avg.* = if (self.frames == 0) ms else avg.* + (ms - avg.*) * follow;
+                window_max.* = @max(window_max.*, ms);
+                spent_ns.* = 0;
             }
+
             self.frames += 1;
             self.seen += 1;
             if (self.seen == window_frames) {
@@ -72,8 +73,8 @@ pub fn Laps(comptime Part: type) type {
         }
 
         pub fn row(self: *const Self, part: Part) Row {
-            const i = @backingInt(part);
-            return .{ .avg = self.avg[i], .max = @max(self.peak[i], self.window[i]) };
+            const index = @backingInt(part);
+            return .{ .avg = self.avg[index], .max = @max(self.peak[index], self.window[index]) };
         }
 
         pub fn reset(self: *Self) void {
@@ -84,18 +85,19 @@ pub fn Laps(comptime Part: type) type {
 
 test "laps fold a frame into average and max, and cost nothing off" {
     const P = enum { a, b };
-    var l: Laps(P) = .{};
-    l.begin();
-    l.lap(.a);
-    try std.testing.expectEqual(@as(u64, 0), l.frame[0]);
-    l.on = true;
-    l.begin();
-    const t = now();
-    while (now() - t < 2 * std.time.ns_per_ms) {}
-    l.lap(.b);
-    l.end_frame(null, 0);
-    try std.testing.expect(l.row(.b).avg >= 1.5);
-    try std.testing.expect(l.row(.b).max >= l.row(.b).avg);
-    try std.testing.expectEqual(@as(f32, 0), l.row(.a).avg);
-    try std.testing.expectEqual(@as(u64, 0), l.frame[1]);
+    var laps: Laps(P) = .{};
+    laps.begin();
+    laps.lap(.a);
+    try std.testing.expectEqual(@as(u64, 0), laps.frame[0]);
+
+    laps.on = true;
+    laps.begin();
+    const start = now();
+    while (now() - start < 2 * std.time.ns_per_ms) {}
+    laps.lap(.b);
+    laps.end_frame(null, 0);
+    try std.testing.expect(laps.row(.b).avg >= 1.5);
+    try std.testing.expect(laps.row(.b).max >= laps.row(.b).avg);
+    try std.testing.expectEqual(@as(f32, 0), laps.row(.a).avg);
+    try std.testing.expectEqual(@as(u64, 0), laps.frame[1]);
 }
