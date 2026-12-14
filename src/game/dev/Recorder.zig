@@ -4,6 +4,7 @@ const std = @import("std");
 const controls = @import("../input/controls.zig");
 const Game = @import("../Game.zig");
 const Control = @import("Control.zig");
+const Player = @import("../Player.zig");
 
 const Recorder = @This();
 
@@ -41,10 +42,10 @@ pub fn command(self: *Recorder, line: []const u8) !void {
     try self.out.print("{s}\n", .{std.mem.trim(u8, line, " \t\r")});
 }
 
-pub fn finish(self: *Recorder, game: *const Game) !void {
+pub fn finish(self: *Recorder, player: *const Player, at_tick: u32) !void {
     try self.steps();
-    const pos = game.player.pos;
-    try self.out.print("expect tick={d} x={d:.1} y={d:.1}\n", .{ game.tick, pos[0], pos[1] });
+    const pos = player.pos;
+    try self.out.print("expect tick={d} x={d:.1} y={d:.1}\n", .{ at_tick, pos[0], pos[1] });
     try self.out.flush();
 }
 
@@ -68,7 +69,7 @@ test "held actions become hold, release and step lines; sim commands are kept" {
     try recorder.tick(.empty);
 
     var game = Game.init();
-    try recorder.finish(&game);
+    try recorder.finish(&game.player, game.tick);
     try t.expectEqualStrings(
         "step 3\ntp 40 30\nrelease\nhold right run\nstep 5\nrelease\nstep 1\n" ++
             "expect tick=0 x=640.0 y=464.0\n",
@@ -100,8 +101,8 @@ pub const ToFile = struct {
         if (self.recorder) |*recorder| self.check(recorder.command(line));
     }
 
-    pub fn finish(self: *ToFile, game: *const Game) void {
-        if (self.recorder) |*recorder| self.check(recorder.finish(game));
+    pub fn finish(self: *ToFile, player: *const Player, at_tick: u32) void {
+        if (self.recorder) |*recorder| self.check(recorder.finish(player, at_tick));
         self.file.close(self.io);
     }
 

@@ -1,10 +1,11 @@
 //! Boulderhead's spikes and its rolling stone as drawn
-const Game = @import("../../Game.zig");
 const wellchain = @import("wellchain.zig");
 const Sorted = @import("../Sorted.zig");
 const art_props = @import("../../art/props.zig");
 const engine = @import("engine");
 const boulderhead = @import("../../fight/weapons/boulderhead.zig");
+const SystemsWeaponsBoulderhead = @import("../../systems/weapons/Boulderhead.zig");
+const Player = @import("../../Player.zig");
 
 // px from a spike cell's top down to its foot (the drawn cells stand on it)
 const spike_foot = 30;
@@ -20,8 +21,13 @@ const rope_hand_up = 8;
 const roll_over_spikes = 2 * boulderhead.spike_side;
 
 // the drop's rock spikes, each 1x2 tiles standing on its foot (systems/weapons/Boulderhead.zig)
-pub fn add_spikes(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
-    for (game.runs.boulder.spikes.items) |spike| {
+pub fn add_spikes(
+    sorted: *Sorted,
+    boulder: *const SystemsWeaponsBoulderhead,
+    cam: [2]f32,
+    view: [2]f32,
+) void {
+    for (boulder.spikes.items) |spike| {
         if (!spike.up()) continue;
         const frame, const lift = spike.frame();
         const look = art_props.things.spike(spike.level, spike.size, frame);
@@ -35,8 +41,14 @@ pub fn add_spikes(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32)
 }
 
 // Millstone roll: the stone rolling on the ground, its rope from the hands to its eye
-pub fn add_roll(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
-    const roll = game.runs.boulder.roll orelse return;
+pub fn add_roll(
+    sorted: *Sorted,
+    boulder: *const SystemsWeaponsBoulderhead,
+    player: *const Player,
+    cam: [2]f32,
+    view: [2]f32,
+) void {
+    const roll = boulder.roll orelse return;
     const at = roll.at();
     const turn: usize = @intFromFloat(@abs(roll.out) / roll_turn_px);
     const across = roll.way[0] != 0;
@@ -51,7 +63,7 @@ pub fn add_roll(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) v
     const key = roll.from[1] + @max(0, roll.way[1]) * boulderhead.crack_px + roll_over_spikes;
     if (engine.cull.casts_in(sprite, cam, view)) sorted.add_keyed(sprite, key);
 
-    const feet = game.player.feet_middle();
+    const feet = player.feet_middle();
     const hands = [2]f32{ feet[0] + roll.way[0] * rope_hand_px, feet[1] - rope_hand_up };
     const eye = [2]f32{ at[0], at[1] - roll_eye_up };
     const slack: f32 = if (roll.back) 0 else 1;

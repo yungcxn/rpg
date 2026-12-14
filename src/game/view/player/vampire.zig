@@ -11,6 +11,7 @@ const art_vampire = @import("../../art/forms/vampire.zig");
 const engine = @import("engine");
 const Form = @import("../../player/Form.zig");
 const player_look = @import("../../player/look.zig");
+const Skilltree = @import("../../Skilltree.zig");
 
 // its share of the dynamic sprites (a test walks every frame, pulse and facing)
 pub const max_sprites = 112;
@@ -111,8 +112,8 @@ fn kind_of(face: art_vampire.Face) Kind {
     return if (face.mid[0] == @floor(face.mid[0])) .side else .front;
 }
 
-fn glows(game: *const Game) bool {
-    return game.skilltree.level(.eyes) >= 1;
+fn glows(skilltree: *const Skilltree) bool {
+    return skilltree.level(.eyes) >= 1;
 }
 
 // a 1 px dot at a px of the body's cell (mirrored with the body), unlit
@@ -210,7 +211,7 @@ pub fn add(sorted: *Sorted, game: *const Game, body: engine.layout.Sprite, feet_
     const face = art_vampire.face_of(body.cell) orelse return;
     const night = lighting.is_night(game.hour());
     var buf: [max_sprites]Placed = undefined;
-    const n = place(face, body.cell, glows(game), night, pulse_step(game.tick), &buf);
+    const n = place(face, body.cell, glows(&game.skilltree), night, pulse_step(game.tick), &buf);
     for (buf[0..@min(n, buf.len)]) |placed| {
         const key = feet_key + if (placed.over) face_over else glow_behind;
         sorted.add_keyed(dot(body, placed.at, placed.color), key);

@@ -3,7 +3,6 @@
 const std = @import("std");
 const Player = @import("../Player.zig");
 const Form = @import("Form.zig");
-const cyborg = @import("../fight/forms/cyborg.zig");
 const overworld = &@import("../world/overworld.zig").baked;
 
 test "no ring in the left hand: the morph key changes nothing and says so" {

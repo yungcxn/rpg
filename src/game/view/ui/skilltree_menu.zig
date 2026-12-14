@@ -5,7 +5,6 @@ const skilltree_words = @import("../../skilltree/words.zig");
 const skilltree_spots = @import("../../skilltree/spots.zig");
 const nodes = @import("../../skilltree/nodes.zig");
 const SkilltreeMenu = @import("../../ui/SkilltreeMenu.zig");
-const Game = @import("../../Game.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const text = @import("../../ui/text.zig");
 const Strings = @import("../../ui/text/Strings.zig");
@@ -107,29 +106,37 @@ fn lead_at(lead: []const [2]u16, along: f32) [2]f32 {
     return .{ @floatFromInt(last[0]), @floatFromInt(last[1]) };
 }
 
-pub fn draw(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
-    const menu = &game.windows.skilltree;
-    const skilltree = &game.skilltree;
+pub fn draw(
+    out: []engine.layout.Sprite,
+    menu: *const SkilltreeMenu,
+    skilltree: *const Skilltree,
+    view: [2]f32,
+) usize {
     const cam = camera(menu, view);
     var n: usize = 0;
     out[n] = engine.cell.menu_atlas(-cam[0], -cam[1], atlas_w, atlas_h);
     n += 1;
-    n += buds(out[n..], game, cam, view);
+    n += buds(out[n..], menu, skilltree, cam, view);
     if (menu.anim) |anim| n += bloom(out[n..], anim, cam);
-    n += hold_ring(out[n..], game, cam);
-    if (!menu.rising()) n += cursor(out[n..], game, cam);
+    n += hold_ring(out[n..], menu, cam);
+    if (!menu.rising()) n += cursor(out[n..], menu, cam);
     const slide = menu.slide_of();
     if (slide > 0) {
         const tag_rise = art_menu_skilltree.tag_size[1] + tag_at[1];
         n += tag(out[n..], skilltree, menu.node, @round((slide - 1) * tag_rise));
         const board_drop = art_menu_skilltree.board_size[1] + board_gap;
-        n += board(out[n..], game, view, @round((1 - slide) * board_drop));
+        n += board(out[n..], menu, skilltree, view, @round((1 - slide) * board_drop));
     }
     return n;
 }
 
-fn buds(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
-    const menu = &game.windows.skilltree;
+fn buds(
+    out: []engine.layout.Sprite,
+    menu: *const SkilltreeMenu,
+    skilltree: *const Skilltree,
+    cam: [2]f32,
+    view: [2]f32,
+) usize {
     const breathe = menu.ticks / 15 % 2 == 0;
     var n: usize = 0;
     for (std.enums.values(nodes.Id)) |node| {
@@ -139,7 +146,7 @@ fn buds(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32, view: [2]f3
         const off_x = screen_x < -20 or screen_x > view[0] + 20;
         if (off_x or screen_y < -30 or screen_y > view[1] + 20) continue;
         const branch = branch_of(node);
-        if (SkilltreeMenu.status(&game.skilltree, node) == .dark) continue;
+        if (SkilltreeMenu.status(skilltree, node) == .dark) continue;
         const slot: u8 = blk: {
             const ring = ring_of(node);
             const settled = if (ring == 0)
@@ -151,7 +158,7 @@ fn buds(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32, view: [2]f3
                 if (stage == SkilltreeMenu.stages - 1) break :blk settled;
                 break :blk art_menu_skilltree.stage_slot(stage);
             };
-            break :blk switch (SkilltreeMenu.status(&game.skilltree, node)) {
+            break :blk switch (SkilltreeMenu.status(skilltree, node)) {
                 .owned => settled,
                 .dark, .locked, .no_tool => art_menu_skilltree.slot_locked,
                 .too_dear => art_menu_skilltree.slot_dear,
@@ -228,8 +235,7 @@ fn bloom(out: []engine.layout.Sprite, anim: SkilltreeMenu.Anim, cam: [2]f32) usi
     return n;
 }
 
-fn hold_ring(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32) usize {
-    const menu = &game.windows.skilltree;
+fn hold_ring(out: []engine.layout.Sprite, menu: *const SkilltreeMenu, cam: [2]f32) usize {
     if (menu.hold == 0) return 0;
     const middle = bud_middle(SkilltreeMenu.spot_of(menu.node), cam);
     const frame = @min(menu.hold, art_menu_skilltree.arc_frames);
@@ -242,8 +248,7 @@ fn bud_middle(spot: [2]f32, cam: [2]f32) [2]f32 {
     return .{ spot[0] - cam[0], spot[1] + bud_dy - cam[1] - cursor_dy };
 }
 
-fn cursor(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32) usize {
-    const menu = &game.windows.skilltree;
+fn cursor(out: []engine.layout.Sprite, menu: *const SkilltreeMenu, cam: [2]f32) usize {
     const breathe: f32 = @floatFromInt(menu.ticks / 20 % 2);
     return cursor_corners(out, bud_middle(menu.cursor, cam), breathe);
 }
@@ -323,9 +328,13 @@ fn tag(out: []engine.layout.Sprite, skilltree: *const Skilltree, node: nodes.Id,
     return n;
 }
 
-fn board(out: []engine.layout.Sprite, game: *const Game, view: [2]f32, dy: f32) usize {
-    const menu = &game.windows.skilltree;
-    const skilltree = &game.skilltree;
+fn board(
+    out: []engine.layout.Sprite,
+    menu: *const SkilltreeMenu,
+    skilltree: *const Skilltree,
+    view: [2]f32,
+    dy: f32,
+) usize {
     const board_x = @floor((view[0] - art_menu_skilltree.board_size[0]) / 2);
     const board_y = view[1] - art_menu_skilltree.board_size[1] - board_gap + dy;
     out[0] = art_menu_skilltree.board(board_x, board_y);

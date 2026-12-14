@@ -6,13 +6,16 @@ const Mobs = @import("../../entities/Mobs.zig");
 const combat = @import("../../fight/combat.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const grid = @import("../../world/overworld/grid.zig");
-const Game = @import("../../Game.zig");
 const FightScene = @import("../fight/Scene.zig");
 const hits = @import("../fight/hits.zig");
 const Knocks = @import("Knocks.zig");
 const Player = @import("../../Player.zig");
 const Dummy = @import("../../entities/Dummy.zig");
 const particles = @import("../fx/particles.zig");
+const overworld = @import("../../world/overworld.zig");
+const engine = @import("engine");
+const boulderhead = @import("../../fight/weapons/boulderhead.zig");
+const particle_kinds = @import("../../fx/particles/kinds.zig");
 
 const Boulderhead = @This();
 
@@ -67,7 +70,7 @@ pub const Spike = struct {
 const spike_full = 2;
 const spike_hits = 3;
 const sink_from = 30;
-const spike_life = sink_from + 4;
+pub const spike_life = sink_from + 4;
 const max_spikes = 24;
 
 /// Millstone roll (the class's level 3 perk, kb/design/weapons.txt class perks): the drop lets the
@@ -192,7 +195,7 @@ const toppling: Fatigue.Blow = .{ .way = .in, .heavy = true };
 // the crack's front runs on until its length or a wall, raising spikes as it passes their
 // spots (up to the wall's foot, where the ground heaves); the rising spikes strike, the crack
 // ends once its last ones are up
-fn run_crack(self: *Boulderhead, scene: FightScene) void {
+pub fn run_crack(self: *Boulderhead, scene: FightScene) void {
     const crack = &(self.crack orelse return);
     defer {
         const spent = crack.run >= boulderhead.crack_px and crack.tail == 0;
@@ -449,211 +452,4 @@ fn lay_crack(scene: FightScene, crack: Crack, to: f32) void {
         2,
     );
     if (k % 2 == 0) scene.parts.burst(.clod, front, 1, 1, 0.8, 1.0);
-}
-
-const t = std.testing;
-const overworld = @import("../../world/overworld.zig");
-const test_util = @import("../test_util.zig");
-const engine = @import("engine");
-const recipes = @import("recipes");
-const boulderhead = @import("../../fight/weapons/boulderhead.zig");
-const particle_kinds = @import("../../fx/particles/kinds.zig");
-
-// Boulderhead in hand on open ground, mob 0 `dx` px right of the player, facing left at it
-fn boulderhead_at(game: *Game, dx: f32) void {
-    game.solid = @splat(false);
-    _ = test_util.mob_target(game, dx);
-    game.player.weapon = .boulderhead;
-    game.mobs.hp[0] = 2000;
-    game.mobs.face[0] = .{ -1, 0 };
-}
-
-fn run(game: *Game, ticks: usize) void {
-    for (0..ticks) |_| game.step(.empty);
-}
-
-// a row of wall tiles just above mob 0's base, the gap under a tile
-fn wall_above(game: *Game) void {
-    const base = game.mobs.base_of(0);
-    const row = @floor(base[1] / engine.layout.tile_px) - 1;
-    for ([_]f32{ -1, 0, 1, 2 }) |k| {
-        const x = base[0] + k * engine.layout.tile_px;
-        game.solid[overworld.tile_index(.{ x, row * engine.layout.tile_px })] = true;
-    }
-}
-
-// steps until the swing is over; true when mob 0 stood open on some tick
-fn swing_opens(game: *Game) bool {
-    game.step(test_util.press(.attack));
-    var opened = false;
-    for (0..40) |_| {
-        game.step(.empty);
-        opened = opened or game.mobs.open(0);
-    }
-    return opened;
-}
-
-// steps `ticks` empty ticks; true when `sound` played on one of them
-fn heard(game: *Game, ticks: usize, sound: recipes.Id) bool {
-    var played = false;
-    for (0..ticks) |_| {
-        game.step(.empty);
-        played = played or game.sounds.contains(sound);
-    }
-    return played;
-}
-
-test "boulderhead: the forehand swing throws a mob sideways and drags the player with it" {
-    var game = Game.init_plain();
-    boulderhead_at(&game, 30);
-    const at = game.mobs.middle(0);
-    const feet = game.player.feet_middle();
-    game.step(test_util.press(.attack));
-    run(&game, 40);
-    try t.expect(game.mobs.hp[0] < 2000);
-    const moved = game.mobs.middle(0) - at;
-    try t.expect(moved[1] < -10 and @abs(moved[1]) > @abs(moved[0]));
-    try t.expect(game.player.feet_middle()[1] < feet[1] - boulderhead.drag_px / 2);
-}
-
-test "boulderhead: a mob thrown into a wall takes the slam and stands open" {
-    var hit_only = Game.init_plain();
-    boulderhead_at(&hit_only, 30);
-    var walled = Game.init_plain();
-    boulderhead_at(&walled, 30);
-    wall_above(&walled);
-    _ = swing_opens(&hit_only);
-    walled.step(test_util.press(.attack));
-    var opened = false;
-    var crunched = false;
-    for (0..40) |_| {
-        walled.step(.empty);
-        opened = opened or walled.mobs.open(0);
-        crunched = crunched or walled.sounds.contains(.wall_slam);
-    }
-    try t.expect(opened and crunched);
-    const slam = Knocks.slam_harm(combat.spec(.boulderhead, .light1).damage);
-    try t.expectEqual(hit_only.mobs.hp[0] - slam, walled.mobs.hp[0]);
-}
-
-test "boulderhead: the crush shoves a mob near its impact outward, unhurt outside the blow" {
-    var game = Game.init_plain();
-    boulderhead_at(&game, 60);
-    const spec = combat.spec(.boulderhead, .heavy);
-    const impact_x = game.player.feet_middle()[0] + spec.reach;
-    game.mobs.pos[0][0] += impact_x + boulderhead.crush_radius - 4 - game.mobs.middle(0)[0];
-    const at = game.mobs.middle(0);
-    game.step(test_util.press(.heavy));
-    try t.expect(heard(&game, spec.total() + 10, .boulderhead_crush_land));
-    try t.expectEqual(@as(u16, 2000), game.mobs.hp[0]);
-    try t.expect(game.mobs.middle(0)[0] > at[0] + 8);
-}
-
-test "boulderhead: the drop's crack topples what stands on its line ahead, not beside it" {
-    var game = Game.init_plain();
-    boulderhead_at(&game, 56);
-    game.mobs.n = 2;
-    game.mobs.pos[1] = .{ game.mobs.pos[0][0], game.mobs.pos[0][1] + 40 };
-    test_util.still(&game, 1);
-    game.mobs.hp[1] = 2000;
-    for (0..combat.charge_full + 4) |_| game.step(test_util.press(.heavy));
-    try t.expect(heard(&game, 61, .boulderhead_quake));
-    try t.expect(game.mobs.hp[0] < 2000);
-    try t.expect(game.mobs.state[0] == .open or game.mobs.state[0] == .flipped);
-    try t.expectEqual(@as(u16, 2000), game.mobs.hp[1]);
-    try t.expect(game.runs.boulder.crack == null);
-    try t.expect(game.parts.count(.crack) > 0 and game.parts.count(.crack_up) > 0);
-}
-
-test "boulderhead: the crack stops at a wall: a mob past it stands" {
-    var game = Game.init_plain();
-    boulderhead_at(&game, 56);
-    test_util.wall_by(&game, .{ -1, 0 }, 1);
-    for (0..combat.charge_full + 4) |_| game.step(test_util.press(.heavy));
-    game.step(.empty);
-    run(&game, 60);
-    try t.expectEqual(@as(u16, 2000), game.mobs.hp[0]);
-}
-
-test "boulderhead: the crack runs up to a wall's foot a step short of it, heaves, is heard" {
-    var game = Game.init_plain();
-    game.solid = @splat(false);
-    game.mobs.n = 0;
-    const tile = engine.layout.tile_px;
-    const at = @Vector(2, f32){ 21 * tile - 3, 20 * tile + 8 };
-    game.solid[overworld.tile_index(.{ 21 * tile, at[1] })] = true;
-    game.runs.boulder.crack = .{
-        .at = at,
-        .way = .{ 1, 0 },
-        .damage = 10,
-        .gain = 0,
-        .poise = 0,
-        .struck = .empty,
-        .level = 0,
-    };
-    game.runs.boulder.run_crack(game.make_scene());
-    try t.expect(game.parts.count(.crack) > 0 and game.parts.count(.clod) > 0);
-    try t.expect(game.sounds.contains(.boulderhead_crack_wall));
-    try t.expectEqual(boulderhead.crack_px, game.runs.boulder.crack.?.run);
-}
-
-test "boulderhead: the drop raises spikes along the crack from short of the stone, gone after" {
-    var game = Game.init_plain();
-    boulderhead_at(&game, 90);
-    game.mobs.n = 0;
-    for (0..combat.charge_full + 4) |_| game.step(test_util.press(.heavy));
-    run(&game, 20);
-    var up: usize = 0;
-    var nearest = std.math.floatMax(f32);
-    const feet = game.player.feet_middle();
-    for (game.runs.boulder.spikes.items) |spike| if (spike.up()) {
-        up += 1;
-        nearest = @min(nearest, spike.at[0] - feet[0]);
-        try t.expect(@abs(spike.at[1] - feet[1]) <= boulderhead.spike_side + 1);
-    };
-    try t.expect(up >= 9);
-    const spec = combat.spec(.boulderhead, .charged);
-    try t.expect(
-        nearest < spec.reach - boulderhead.crack_back + boulderhead.spike_first + 1,
-    );
-    run(&game, spike_life + 1);
-    for (game.runs.boulder.spikes.items) |sunk| try t.expect(!sunk.up());
-}
-
-test "boulderhead: Millstone roll throws a mob on the line aside, then is reeled back" {
-    for ([_]u2{ 3, 1 }) |level| {
-        var game = Game.init_plain();
-        boulderhead_at(&game, 70);
-        game.skilltree.set_blade_level(.boulderhead, level);
-        const at = game.mobs.middle(0);
-        for (0..combat.charge_full + 4) |_| game.step(test_util.press(.heavy));
-        game.step(.empty);
-        const rolled = game.runs.boulder.roll != null;
-        try t.expectEqual(level == 3, rolled);
-        var moved: f32 = 0;
-        for (0..40) |_| {
-            game.step(.empty);
-            moved = @max(moved, @abs(game.mobs.middle(0)[1] - at[1]));
-        }
-        try t.expect(game.runs.boulder.roll == null);
-        if (rolled) try t.expect(moved > 8);
-        try t.expect(!game.runs.boulder.rolling(&game.player));
-    }
-}
-
-test "boulderhead: dying while the millstone rolls leaves no stone or rope behind" {
-    var game = Game.init_plain();
-    boulderhead_at(&game, 90);
-    game.mobs.n = 0;
-    game.skilltree.set_blade_level(.boulderhead, 3);
-    for (0..combat.charge_full + 4) |_| game.step(test_util.press(.heavy));
-    var ticks: usize = 0;
-    while (!game.runs.boulder.rolling(
-        &game.player,
-    ) and ticks < 40) : (ticks += 1) game.step(.empty);
-    try t.expect(game.runs.boulder.rolling(&game.player));
-    game.player.weapon = .hedgecutter;
-    try t.expect(!game.runs.boulder.rolling(&game.player));
-    game.hurt(game.vitals.health, game.player.feet_middle());
-    try t.expect(game.runs.boulder.roll == null);
 }

@@ -6,7 +6,6 @@
 const std = @import("std");
 const FxJuice = @import("../../fx/Juice.zig");
 const Mobs = @import("../../entities/Mobs.zig");
-const Game = @import("../../Game.zig");
 const FightScene = @import("../fight/Scene.zig");
 const Dummy = @import("../../entities/Dummy.zig");
 const hits = @import("../fight/hits.zig");
@@ -15,6 +14,9 @@ const Zaps = @import("Zaps.zig");
 const Player = @import("../../Player.zig");
 const world_weather = @import("../../world/weather.zig");
 const combat = @import("../../fight/combat.zig");
+const overworld = @import("../../world/overworld.zig");
+const engine = @import("engine");
+const thunder = @import("../../fight/weapons/thunder.zig");
 
 const echo_salt = 0x200;
 
@@ -28,9 +30,9 @@ const fork_cone = 0.55;
 const fizzle_px = 40;
 // the strike: how far ahead and how wide, from a tap to a full hold (`combat.charge_full`, where
 // the charged strike is ready)
-const reach_least = 24;
-const reach_most = 88;
-const radius_least = 12;
+pub const reach_least = 24;
+pub const reach_most = 88;
+pub const radius_least = 12;
 const radius_most = 32;
 pub const delay = 18;
 // px a bolt's jump reaches from the mob it hit
@@ -45,9 +47,9 @@ const mark_every = 5;
 
 // a charged strike's echoes: more bolts on the spot, a little apart in place and time (none for
 // a tap, two at a full charge); they hurt nothing
-const echo_most = 2;
-const echo_stray = 6;
-const echo_late = [_]u8{ 1, 3 };
+pub const echo_most = 2;
+pub const echo_stray = 6;
+pub const echo_late = [_]u8{ 1, 3 };
 
 pub const Echo = struct {
     at: @Vector(2, f32) = .{ 0, 0 },
@@ -318,135 +320,4 @@ pub fn marker(
     if (!charging) return null;
     const held = self.held;
     return .{ .at = mark(player, held), .radius = radius(weather, held) };
-}
-
-const t = std.testing;
-const overworld = @import("../../world/overworld.zig");
-const test_util = @import("../test_util.zig");
-const engine = @import("engine");
-const thunder = @import("../../fight/weapons/thunder.zig");
-
-// the thunder scroll in hand, facing right, grazers at `dx` px right of the feet (and a second
-// `gap` px beyond the first when gap > 0), mana full
-fn scroll_with(dx: f32, gap: f32) Game {
-    var game = Game.init_plain();
-    const two = gap > 0;
-    test_util.arena(&game, overworld.baked.mob_homes[0..2], &.{ .grazer, .grazer });
-    game.mobs.n = if (two) 2 else 1;
-    game.player.dir = .right;
-    const feet = game.player.feet_middle();
-    for (0..game.mobs.n) |i| {
-        const mob_feet = game.mobs.feet(i);
-        const target_x = feet[0] + dx + @as(f32, @floatFromInt(i)) * gap;
-        game.mobs.pos[i][0] += target_x - mob_feet[0];
-        game.mobs.pos[i][1] += feet[1] - mob_feet[1];
-        game.mobs.hp[i] = 1000;
-        test_util.still(&game, i);
-    }
-    game.player.weapon = .thunder;
-    game.vitals.mana = @floatFromInt(game.skilltree.vessel);
-    return game;
-}
-
-fn charge_of_mob(game: *const Game, i: usize) u3 {
-    return game.statuses.stacks(Status.Carrier.mob(i), .charge);
-}
-
-test "thunder: a fork leaps at once to the mob ahead, charges it, jumps on to a charged one" {
-    var game = scroll_with(40, 40);
-    charge(game.make_scene(), 1, 1);
-    fork(game.make_scene(), &game.runs.zaps, 1);
-    try t.expect(game.mobs.hp[0] < 1000 and charge_of_mob(&game, 0) >= 1);
-    try t.expect(game.mobs.hp[1] < 1000);
-    var lone = scroll_with(40, 40);
-    fork(lone.make_scene(), &lone.runs.zaps, 1);
-    try t.expectEqual(@as(u16, 1000), lone.mobs.hp[1]);
-    var behind = scroll_with(-40, 0);
-    fork(behind.make_scene(), &behind.runs.zaps, 1);
-    try t.expectEqual(@as(u16, 1000), behind.mobs.hp[0]);
-}
-
-test "thunder: a fork with only the dummy ahead strikes it" {
-    var game = Game.init_plain();
-    game.mobs.n = 0;
-    game.player.weapon = .thunder;
-    test_util.feet_at(&game, Dummy.feet(overworld.baked.dummy) - @Vector(2, f32){ 40, 0 });
-    game.player.dir = .right;
-    fork(game.make_scene(), &game.runs.zaps, 1);
-    try t.expectEqual(@as(u32, 1), game.dummy.hits);
-}
-
-test "thunder: the charge pushes the mark out and widens it; the strike lands after its beat" {
-    var game = scroll_with(reach_most, 0);
-    try t.expect(mark(&game.player, 0)[0] < mark(&game.player, 1)[0]);
-    try t.expect(radius(game.weather(), 0) < radius(game.weather(), 1));
-    game.runs.thunder.held = 1;
-    game.runs.thunder.call(game.make_scene(), true);
-    for (0..delay - 1) |_| game.runs.thunder.step(game.make_scene(), &game.runs.zaps);
-    try t.expectEqual(@as(u16, 1000), game.mobs.hp[0]);
-    game.sounds = .empty;
-    game.runs.thunder.step(game.make_scene(), &game.runs.zaps);
-    try t.expect(game.mobs.hp[0] < 1000 and game.sounds.contains(.lightning_strike));
-    try t.expectEqual(2, charge_of_mob(&game, 0));
-    var tap = scroll_with(reach_most, 0);
-    tap.runs.thunder.held = 0;
-    tap.runs.thunder.call(tap.make_scene(), false);
-    for (0..delay) |_| tap.runs.thunder.step(tap.make_scene(), &tap.runs.zaps);
-    try t.expectEqual(@as(u16, 1000), tap.mobs.hp[0]);
-}
-
-test "thunder: the held heavy's charge is full, ready and charged on the one tick, charge_full" {
-    var game = scroll_with(reach_most, 0);
-    const hold = test_util.press(.heavy);
-    game.step(hold);
-    while (game.player.mode_ticks < combat.charge_full) {
-        try t.expect(game.runs.thunder.held < 1 and !game.sounds.contains(.thunder_ready));
-        game.step(hold);
-    }
-    try t.expectEqual(@as(f32, 1), game.runs.thunder.held);
-    try t.expect(game.sounds.contains(.thunder_ready));
-    game.step(.empty);
-    try t.expectEqual(combat.Move.charged, game.player.move);
-    var called = game.sounds.contains(.strike_call);
-    for (0..80) |_| {
-        game.step(.empty);
-        called = called or game.sounds.contains(.strike_call);
-    }
-    try t.expect(called and game.mobs.hp[0] < 1000);
-    try t.expectEqual(2, charge_of_mob(&game, 0));
-}
-
-test "thunder: the strike reaches wider in rain, wider still in a storm" {
-    var game = scroll_with(reach_least, 0);
-    game.weather_forced = .{ .kind = .clear, .strength = 1 };
-    const dry = radius(game.weather(), 0);
-    game.weather_forced = .{ .kind = .rain, .strength = 1 };
-    const wet = radius(game.weather(), 0);
-    game.weather_forced = .{ .kind = .storm, .strength = 1 };
-    const storm = radius(game.weather(), 0);
-    try t.expect(dry < wet and wet < storm);
-    try t.expectEqual(@as(f32, radius_least * 2), storm);
-}
-
-test "thunder: a full charge brings two echo bolts a little apart and later, a tap none" {
-    var game = scroll_with(reach_most, 0);
-    game.runs.thunder.held = 1;
-    game.runs.thunder.call(game.make_scene(), true);
-    for (0..delay) |_| game.runs.thunder.step(game.make_scene(), &game.runs.zaps);
-    var queued: usize = 0;
-    for (game.runs.thunder.echoes.items) |pending| if (pending.left != 0) {
-        queued += 1;
-        const spot = mark(&game.player, 1);
-        try t.expect(@abs(pending.at[0] - spot[0]) <= echo_stray);
-        try t.expect(@abs(pending.at[1] - spot[1]) <= echo_stray);
-    };
-    try t.expectEqual(echo_most, queued);
-    const hp = game.mobs.hp[0];
-    for (0..echo_late[1]) |_| game.runs.thunder.step(game.make_scene(), &game.runs.zaps);
-    try t.expectEqual(hp, game.mobs.hp[0]);
-    for (game.runs.thunder.echoes.items) |pending| try t.expectEqual(@as(u8, 0), pending.left);
-    var tap = scroll_with(reach_most, 0);
-    tap.runs.thunder.call(tap.make_scene(), false);
-    for (0..delay) |_| tap.runs.thunder.step(tap.make_scene(), &tap.runs.zaps);
-    for (tap.runs.thunder.echoes.items) |pending| try t.expectEqual(@as(u8, 0), pending.left);
 }

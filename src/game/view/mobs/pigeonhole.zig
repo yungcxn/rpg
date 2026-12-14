@@ -1,11 +1,11 @@
 //! the pigeonhole as a sprite: its frames by what it does, the catch and the filing
 
 const std = @import("std");
-const Game = @import("../../Game.zig");
 const timings = @import("../timings.zig");
 const Grip = @import("../../systems/fight/Grip.zig");
 const art_pigeonhole = @import("../../art/mobs/pigeonhole.zig");
 const engine = @import("engine");
+const EntitiesMobs = @import("../../entities/Mobs.zig");
 
 const catch_ticks = 6;
 const shake_ticks = 2;
@@ -32,16 +32,19 @@ fn body_rows(strips: engine.Strip.Strips) engine.Strip.Strips {
     return out;
 }
 
-pub fn sprite(game: *const Game, i: usize) engine.layout.Sprite {
-    const mobs = &game.mobs;
+pub fn sprite(
+    mobs: *const EntitiesMobs,
+    tick: u32,
+    grip: ?Grip,
+    i: usize,
+) engine.layout.Sprite {
     const dir = engine.Strip.facing(mobs.face[i]);
-    const tick = game.tick;
     const timer = mobs.timer[i];
     const anim: engine.Strip, const frame: u32 = switch (mobs.state[i]) {
         .patrol, .alert, .chase => .{ art_pigeonhole.roll.get(dir), tick / timings.walk_ticks },
         .windup => .{ art_pigeonhole.spread.get(dir), 0 },
         .lunge => .{ art_pigeonhole.catch_.get(dir), 0 },
-        .recover => gripping(game, i, dir),
+        .recover => gripping(grip, i, dir),
         .file => filing(mobs.row(i).decoy.?.file, timer, dir),
         .open, .stagger => .{ art_pigeonhole.jam.get(dir), 0 },
         .down => .{ art_pigeonhole.shut, 0 },
@@ -72,8 +75,8 @@ const grip_shake_ticks = 3;
 const release_ticks = 6;
 
 // holding the player the tongs shudder with the body, open at the throw, then shut again
-fn gripping(game: *const Game, i: usize, dir: engine.Strip.Dir) struct { engine.Strip, u32 } {
-    const grip = game.grip orelse return .{ art_pigeonhole.catch_.get(dir), 1 };
+fn gripping(held: ?Grip, i: usize, dir: engine.Strip.Dir) struct { engine.Strip, u32 } {
+    const grip = held orelse return .{ art_pigeonhole.catch_.get(dir), 1 };
     if (grip.by != i) return .{ art_pigeonhole.catch_.get(dir), 1 };
     return switch (grip.beat()) {
         .lift => .{ art_pigeonhole.catch_.get(dir), 1 },

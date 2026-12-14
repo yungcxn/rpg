@@ -7,7 +7,6 @@ const Mobs = @import("../../entities/Mobs.zig");
 const tripod = @import("../../entities/mobs/tripod.zig");
 const lighting = @import("../../world/lighting.zig");
 const timings = @import("../timings.zig");
-const Game = @import("../../Game.zig");
 const art_chunk = @import("../../art/base/chunk.zig");
 const art_tripod = @import("../../art/mobs/tripod.zig");
 const engine = @import("engine");
@@ -38,9 +37,7 @@ pub const Drawn = struct {
     lens: ?engine.layout.Sprite,
 };
 
-pub fn drawn(game: *const Game, i: usize) Drawn {
-    const mobs = &game.mobs;
-    const tick = game.tick;
+pub fn drawn(mobs: *const Mobs, tick: u32, i: usize) Drawn {
     const dir = engine.Strip.facing(mobs.face[i]);
     var nod = [2]f32{ 0, 0 };
     var head: ?art_tripod.Head = .idle;

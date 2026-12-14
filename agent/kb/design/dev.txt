@@ -58,6 +58,10 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   a small system that plays sounds takes Scene.
   Progress (q and a 2026-12-14) is entities/Progress.zig, one struct; its entities to world
   and to ui lines ride the cycles 3c breaks (allow-list +1 each).
+  Outside systems (q and a 2026-12-14, 3b): a view or dev function reading 1 to 3 Game fields
+  takes those pieces; Game stays in view entry points fanning out over 4+ fields and in the
+  ctl cmd_* table (one signature); a part's own type (Player, Mobs, Skilltree, View) is no
+  wide parent.
   The rules hold for human code too: every lint prints file:line: message, and a pre-commit
   hook runs the fast lints and refuses with "you code wrong" plus the rule broken (the full
   gate stays the session's, rules.txt every task 7).

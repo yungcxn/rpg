@@ -79,7 +79,7 @@ test "a recorded session replays headless to the same tick and place" {
             try rec.tick(held);
             game.step(held);
         }
-        try rec.finish(&game);
+        try rec.finish(&game.player, game.tick);
         const replay = try runner.run(gpa, "recorded", out.written());
         gpa.free(replay.trace);
     }
@@ -110,7 +110,7 @@ test "every sim command a live session uses replays to the same state" {
             game.step(right);
         }
     }
-    try rec.finish(&game);
+    try rec.finish(&game.player, game.tick);
     const live = sim.Control.state(&game, &control, view_of(&game), &reply_buf);
     const replay = try runner.run(gpa, "recorded commands", out.written());
     defer gpa.free(replay.trace);
@@ -121,7 +121,7 @@ test "every sim command a live session uses replays to the same state" {
 
 fn view_of(game: *const sim.Game) sim.Control.View {
     const view = runner.view;
-    return .{ .cam = sim.overworld.camera(sim.scene.focus(game, .{}), view), .size = view };
+    return .{ .cam = sim.overworld.camera(sim.scene.focus(&game.player, .{}), view), .size = view };
 }
 
 test "random walk keeps every invariant" {

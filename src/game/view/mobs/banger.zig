@@ -1,9 +1,9 @@
 //! the banger as a sprite: its frames by what it does, its lamp and flash
-const Game = @import("../../Game.zig");
 const timings = @import("../timings.zig");
 const art_banger = @import("../../art/mobs/banger.zig");
 const engine = @import("engine");
 const art_crab = @import("../../art/mobs/crab.zig");
+const EntitiesMobs = @import("../../entities/Mobs.zig");
 
 pub const snow_ticks = 20;
 pub const snow_color = 0xd8e8ff;
@@ -20,10 +20,8 @@ pub const on_feet = timings.feet_cells(
     &.{ art_banger.walk, art_banger.hiss, art_banger.bang, art_banger.shove, art_banger.hurt },
 );
 
-pub fn sprite(game: *const Game, i: usize) engine.layout.Sprite {
-    const mobs = &game.mobs;
+pub fn sprite(mobs: *const EntitiesMobs, tick: u32, i: usize) engine.layout.Sprite {
     const dir = engine.Strip.facing(mobs.face[i]);
-    const tick = game.tick;
     const timer = mobs.timer[i];
     const braced = @backingInt(art_banger.Hiss.braced);
     const vent = @backingInt(art_banger.Bang.vent);

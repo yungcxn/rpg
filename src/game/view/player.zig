@@ -317,10 +317,10 @@ test "every blade frame's box lies in the blade cell at its place, the left faci
 const blink_ticks = 4;
 const Stance = struct { figure: engine.layout.Sprite, feet_key: f32 };
 
-fn stance(game: *const Game, look: View) Stance {
-    const on_ground = player_look.sprite_at(&game.player, look.draw_t);
+fn stance(player: *const Player, look: View) Stance {
+    const on_ground = player_look.sprite_at(player, look.draw_t);
     var figure = on_ground;
-    figure.y -= game.player.hop_lift();
+    figure.y -= player.hop_lift();
     return .{ .figure = figure, .feet_key = engine.cull.bottom(on_ground) };
 }
 
@@ -328,8 +328,7 @@ const behind_player = 0.01;
 
 // the dash's afterimages as picked: tinted silhouettes of the lean where the body was, drawn
 // between ticks like the body; the dither that thins the older ones is baked in their cells
-fn add_afterimages(sorted: *Sorted, game: *const Game, draw_t: f32, feet_key: f32) void {
-    const player = &game.player;
+fn add_afterimages(sorted: *Sorted, player: *const Player, draw_t: f32, feet_key: f32) void {
     if (player.form != .cyborg) return;
     var found: [Player.trail_ticks / Player.trail_gap]@Vector(2, f32) = undefined;
     const width = art_cyborg.afterimage_w;
@@ -351,7 +350,7 @@ fn add_afterimages(sorted: *Sorted, game: *const Game, draw_t: f32, feet_key: f3
 
 pub fn add(sorted: *Sorted, game: *const Game, look: View) flora.Wade {
     const bias = Sorted.key_bias;
-    const here = stance(game, look);
+    const here = stance(&game.player, look);
     const figure = here.figure;
     const feet_key = here.feet_key;
     // the hurt blink stops with the world: the body rides the rewind seen
@@ -376,8 +375,12 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View) flora.Wade {
     if (game.worn.soul.shown()) |soul| sorted.add_keyed(soul, engine.cull.bottom(soul));
     rewind.add(sorted, &game.worn.rewind, look.draw_t);
     if (shown) {
-        add_afterimages(sorted, game, look.draw_t, feet_key);
-        const body = carry.body(game, figure) orelse player_look.drawn(&game.player, figure);
+        add_afterimages(sorted, &game.player, look.draw_t, feet_key);
+        const body = carry.body(
+            &game.player,
+            &game.carry,
+            figure,
+        ) orelse player_look.drawn(&game.player, figure);
         sorted.add_keyed(body, feet_key);
         vampire.add(sorted, game, body, feet_key);
         const dir = player_look.shown_dir(&game.player);
@@ -409,7 +412,14 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View) flora.Wade {
             sorted.add_keyed(blade, feet_key + if (far) bias.sword_behind else bias.sword_front);
         }
         if (lantern.held(&game.player, &game.inventory, figure)) |lamp| sorted.add(lamp);
-        if (game.carry.held) |object| carry.add_object(sorted, game, figure, feet_key, object);
+        if (game.carry.held) |object| carry.add_object(
+            sorted,
+            &game.player,
+            &game.carry,
+            figure,
+            feet_key,
+            object,
+        );
     }
 
     return wade;
@@ -493,10 +503,10 @@ fn grip_at(
     };
 }
 
-pub fn add_ripple(sorted: *Sorted, game: *const Game, look: View) void {
+pub fn add_ripple(sorted: *Sorted, player: *const Player, look: View) void {
     const bias = Sorted.key_bias;
-    const figure = stance(game, look).figure;
-    const feet_box = game.player.feet();
+    const figure = stance(player, look).figure;
+    const feet_box = player.feet();
     const max_tile = [2]f32{ grid.w - 1, grid.h - 1 };
     const middle = [2]f32{ feet_box[0] + feet_box[2] / 2, feet_box[1] + feet_box[3] / 2 };
     const feet_tile = [2]usize{
@@ -505,7 +515,7 @@ pub fn add_ripple(sorted: *Sorted, game: *const Game, look: View) void {
     };
     const wading = overworld.baked.shallow[feet_tile[1] * grid.w + feet_tile[0]];
 
-    if (wading and game.player.ledge_hop == null) {
+    if (wading and player.ledge_hop == null) {
         const ripple = engine.cell.sprite(
             figure.x,
             figure.y + engine.layout.tile_px,
@@ -513,7 +523,7 @@ pub fn add_ripple(sorted: *Sorted, game: *const Game, look: View) void {
             1,
             1,
         );
-        sorted.add_keyed(ripple, stance(game, look).feet_key + bias.ripple);
+        sorted.add_keyed(ripple, stance(player, look).feet_key + bias.ripple);
     }
 }
 

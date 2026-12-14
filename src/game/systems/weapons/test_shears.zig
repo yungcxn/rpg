@@ -1,0 +1,139 @@
+//! tests: Shears: the second snip, back hits, grip, the run through
+
+const EntitiesDummy = @import("../../entities/Dummy.zig");
+const EntitiesStatus = @import("../../entities/Status.zig");
+const Game = @import("../../Game.zig");
+const fight_combat = @import("../../fight/combat.zig");
+const fight_weapons_shears = @import("../../fight/weapons/shears.zig");
+const std = @import("std");
+const test_util = @import("../test_util.zig");
+const world_overworld = @import("../../world/overworld.zig");
+
+const t = std.testing;
+
+fn shears_at(game: *Game, dx: f32, mob_faces: @Vector(2, f32)) void {
+    _ = test_util.mob_target(game, dx);
+    game.player.weapon = .shears;
+    game.mobs.hp[0] = 2000;
+    game.mobs.face[0] = mob_faces;
+}
+
+fn swing(game: *Game, key: @import("../../input/controls.zig").Action, ticks: usize) void {
+    game.step(test_util.press(key));
+    for (0..ticks) |_| game.step(.empty);
+}
+
+test "shears: a snip cuts twice, one blade then the other" {
+    var game = Game.init_plain();
+    shears_at(&game, 18, .{ -1, 0 });
+    swing(&game, .attack, 40);
+    const first = fight_combat.spec(.shears, .light1).damage;
+    try t.expect(fight_weapons_shears.second(first) < first);
+    try t.expectEqual(2000 - first - fight_weapons_shears.second(first), game.mobs.hp[0]);
+}
+
+test "shears: a blow into a mob's back cuts twice as deep, its front as plain" {
+    var front = Game.init_plain();
+    shears_at(&front, 18, .{ -1, 0 });
+    var back = Game.init_plain();
+    shears_at(&back, 18, .{ 1, 0 });
+    swing(&front, .attack, 40);
+    swing(&back, .attack, 40);
+    try t.expectEqual(2 * (2000 - front.mobs.hp[0]), 2000 - back.mobs.hp[0]);
+}
+
+test "shears: the scissor snap grips a mob: it stands still for the grip" {
+    var game = Game.init_plain();
+    shears_at(&game, 18, .{ -1, 0 });
+    game.mobs.state[0] = .chase;
+    const spec = fight_combat.spec(.shears, .heavy);
+    game.step(test_util.press(.heavy));
+    var caught: usize = 0;
+    for (0..spec.total()) |k| {
+        game.step(.empty);
+        if (game.mobs.hp[0] < 2000) {
+            caught = k;
+            break;
+        }
+    }
+    try t.expect(caught > 0);
+    const at = game.mobs.middle(0);
+    for (0..fight_weapons_shears.grip_ticks - 1) |_| game.step(.empty);
+    try t.expect(game.mobs.state[0] == .stagger or game.mobs.state[0] == .open);
+    try t.expectEqual(at, game.mobs.middle(0));
+}
+
+// holds the heavy key into the charged heavy, then steps to the end of the run's active part
+fn charged_run(game: *Game) void {
+    for (0..fight_combat.charge_full + 4) |_| game.step(test_util.press(.heavy));
+    const spec = fight_combat.spec(.shears, .charged);
+    game.step(.empty);
+    while (game.player.move == .charged and game.player.mode_ticks <= spec.windup + spec.active)
+        game.step(.empty);
+}
+
+// px the player's back edge ended past mob 0's far edge, run toward the right
+fn beyond(game: *const Game) f32 {
+    const feet = game.player.feet();
+    const body = game.mobs.body_of(0);
+    return feet[0] - (body[0] + body[2]);
+}
+
+test "shears: the run through ends just past the mob ahead, however wide, and turns round" {
+    for ([_]@import("../../entities/mobs/types.zig").Kind{ .grazer, .crab }) |kind| {
+        var game = Game.init_plain();
+        game.mobs.kind[0] = kind;
+        shears_at(&game, 30, .{ -1, 0 });
+        charged_run(&game);
+        try t.expectApproxEqAbs(fight_weapons_shears.run_past, beyond(&game), 1);
+        try t.expectEqual(.left, game.player.dir);
+        try t.expect(game.mobs.hp[0] < 2000);
+    }
+}
+
+test "shears: the run through takes the dummy like a mob: past it, turned round, struck" {
+    var game = Game.init_plain();
+    game.mobs.n = 0;
+    game.player.weapon = .shears;
+    const body = EntitiesDummy.body(world_overworld.baked.dummy);
+    test_util.feet_at(&game, .{ body[0] - 30, body[1] + body[3] - 4 });
+    game.player.dir = .right;
+    charged_run(&game);
+    const feet = game.player.feet();
+    try t.expectApproxEqAbs(fight_weapons_shears.run_past, feet[0] - (body[0] + body[2]), 1);
+    try t.expectEqual(.left, game.player.dir);
+    try t.expect(game.dummy.hits >= 1);
+    const dummy_foot = world_overworld.baked.dummy + EntitiesDummy.foot_tile;
+    try t.expect(game.solid[world_overworld.tile_index(dummy_foot)]);
+}
+
+test "shears: with no mob in reach the run through is a plain dash, no turn" {
+    var game = Game.init_plain();
+    shears_at(&game, 30, .{ -1, 0 });
+    game.mobs.n = 0;
+    const start_x = game.player.pos[0];
+    charged_run(&game);
+    try t.expectApproxEqAbs(start_x + fight_weapons_shears.run_px, game.player.pos[0], 1);
+    try t.expectEqual(.right, game.player.dir);
+}
+
+test "shears: with Snap shut a back cut stuns the mob, lamp out; a front cut or level 1 none" {
+    const levels = [_]u2{ 3, 3, 1 };
+    const faces = [_]@Vector(2, f32){ .{ 1, 0 }, .{ -1, 0 }, .{ 1, 0 } };
+    const stuns = [_]bool{ true, false, false };
+    for (levels, faces, stuns) |level, face, want| {
+        var game = Game.init_plain();
+        shears_at(&game, 18, face);
+        game.skilltree.set_blade_level(.shears, level);
+        game.step(test_util.press(.attack));
+        var stunned = false;
+        var heard = false;
+        for (0..14) |_| {
+            game.step(.empty);
+            stunned = stunned or game.statuses.is_stunned(EntitiesStatus.Carrier.mob(0));
+            heard = heard or game.sounds.contains(.shears_stun);
+        }
+        try t.expectEqual(want, stunned);
+        try t.expectEqual(want, heard);
+    }
+}

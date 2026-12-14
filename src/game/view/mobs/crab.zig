@@ -1,12 +1,12 @@
 //! the crab as a sprite: its frames by what it does
 
 const std = @import("std");
-const Game = @import("../../Game.zig");
 const timings = @import("../timings.zig");
 const mob_cues = @import("../../entities/mobs/cues.zig");
 const art_crab = @import("../../art/mobs/crab.zig");
 const engine = @import("engine");
 const mob_kinds = @import("../../entities/mobs/kinds.zig");
+const EntitiesMobs = @import("../../entities/Mobs.zig");
 
 const idle_ticks = 30;
 const spin_ticks = 2;
@@ -33,10 +33,8 @@ pub const on_feet = timings.feet_cells(&.{art_crab.spin}, &.{
     art_crab.walk, art_crab.idle, art_crab.jab, art_crab.clamp, art_crab.hurt,
 });
 
-pub fn sprite(game: *const Game, i: usize) engine.layout.Sprite {
-    const mobs = &game.mobs;
+pub fn sprite(mobs: *const EntitiesMobs, tick: u32, i: usize) engine.layout.Sprite {
     const dir = engine.Strip.facing(mobs.face[i]);
-    const tick = game.tick;
     const move: mob_kinds.CrabMove = @fromBackingInt(@intCast(mobs.pick[i]));
     const shiver = tick / timings.shiver_ticks % 2;
     const anim: engine.Strip, const frame: u32 = switch (mobs.state[i]) {

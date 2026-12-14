@@ -117,20 +117,24 @@ fn corners(
     return 4;
 }
 
-pub fn draw(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
-    const menu = &game.windows.cards;
+pub fn draw(
+    out: []engine.layout.Sprite,
+    menu: *const CardsMenu,
+    binder: *const Binder,
+    view: [2]f32,
+) usize {
     const at = origin(view);
     var n: usize = 0;
     out[n] = art_menu_cards.folio(at[0], at[1]);
     n += 1;
-    n += band(out[n..], game, at);
-    n += belt(out[n..], game, at);
-    n += pockets(out[n..], game, at);
-    n += words(out[n..], game, at);
+    n += band(out[n..], menu, binder, at);
+    n += belt(out[n..], menu, binder, at);
+    n += pockets(out[n..], menu, binder, at);
+    n += words(out[n..], menu, binder, at);
     const page_line = pages_line(menu.page());
     n += centered(out[n..], page_line, at[0] + 178, at[1] + page_y, .{});
     if (menu.anim) |anim| n += flying(out[n..], anim, at);
-    n += cursor(out[n..], game, at);
+    n += cursor(out[n..], menu, at);
     return n;
 }
 
@@ -145,26 +149,34 @@ fn pages_line(page: u8) []const u8 {
     return lines[page];
 }
 
-fn band(out: []engine.layout.Sprite, game: *const Game, at: [2]f32) usize {
-    const menu = &game.windows.cards;
+fn band(
+    out: []engine.layout.Sprite,
+    menu: *const CardsMenu,
+    binder: *const Binder,
+    at: [2]f32,
+) usize {
     var buf: [32]u8 = undefined;
     const line = if (menu.note) |note|
         note_line(note)
     else
         std.fmt.bufPrint(&buf, text.lang.binder.worn, .{
-            game.cards.worn_count(),
+            binder.worn_count(),
             Binder.slots,
         }) catch unreachable;
     const x = at[0] + band_at[0];
     return lettering.text_at(out, line, x, at[1] + band_at[1], .{ .plain = .gild });
 }
 
-fn belt(out: []engine.layout.Sprite, game: *const Game, at: [2]f32) usize {
-    const menu = &game.windows.cards;
+fn belt(
+    out: []engine.layout.Sprite,
+    menu: *const CardsMenu,
+    binder: *const Binder,
+    at: [2]f32,
+) usize {
     var n: usize = 0;
     for (0..Binder.slots) |slot| {
         const spot = slot_pos(at, slot);
-        const card = game.cards.worn[slot] orelse continue;
+        const card = binder.worn[slot] orelse continue;
         out[n] = art_menu_cards.thumb(@backingInt(card), spot[0] + 1, spot[1] + 1);
         n += 1;
     }
@@ -180,8 +192,12 @@ fn belt(out: []engine.layout.Sprite, game: *const Game, at: [2]f32) usize {
     return n;
 }
 
-fn pockets(out: []engine.layout.Sprite, game: *const Game, at: [2]f32) usize {
-    const menu = &game.windows.cards;
+fn pockets(
+    out: []engine.layout.Sprite,
+    menu: *const CardsMenu,
+    binder: *const Binder,
+    at: [2]f32,
+) usize {
     const first = @as(usize, menu.page()) * CardsMenu.per_page;
     var n: usize = 0;
     for (0..CardsMenu.per_page) |nth| {
@@ -191,7 +207,7 @@ fn pockets(out: []engine.layout.Sprite, game: *const Game, at: [2]f32) usize {
         var buf: [4]u8 = undefined;
         const num = std.fmt.bufPrint(&buf, "{d}", .{index + 1}) catch unreachable;
         n += lettering.text_at(out[n..], num, spot[0] + 2, spot[1] - 10, .{ .plain = .gild });
-        if (!game.cards.owned.contains(card)) continue;
+        if (!binder.owned.contains(card)) continue;
         if (menu.anim) |anim| if (anim.card == card) continue;
         const lifted: f32 = if (index == menu.pocket and menu.picking == null) -2 else 0;
         n += face_with_name(out[n..], card, spot[0] + 1, spot[1] + 1 + lifted);
@@ -199,13 +215,17 @@ fn pockets(out: []engine.layout.Sprite, game: *const Game, at: [2]f32) usize {
     return n;
 }
 
-fn words(out: []engine.layout.Sprite, game: *const Game, at: [2]f32) usize {
-    const menu = &game.windows.cards;
+fn words(
+    out: []engine.layout.Sprite,
+    menu: *const CardsMenu,
+    binder: *const Binder,
+    at: [2]f32,
+) usize {
     const x = at[0] + about_at[0];
     var y = at[1] + about_at[1];
     const card = CardsMenu.card_at(menu.pocket) orelse return 0;
     var n: usize = 0;
-    if (!game.cards.owned.contains(card)) {
+    if (!binder.owned.contains(card)) {
         var buf: [16]u8 = undefined;
         const line = std.fmt.bufPrint(&buf, text.lang.binder.pocket, .{menu.pocket + 1}) catch
             unreachable;
@@ -294,8 +314,7 @@ fn eased(t: f32) f32 {
     return t * t * (3 - 2 * t);
 }
 
-fn cursor(out: []engine.layout.Sprite, game: *const Game, at: [2]f32) usize {
-    const menu = &game.windows.cards;
+fn cursor(out: []engine.layout.Sprite, menu: *const CardsMenu, at: [2]f32) usize {
     const breathe: f32 = @floatFromInt(menu.ticks / 20 % 2);
     if (menu.picking != null) {
         const spot = slot_pos(at, menu.slot);
@@ -354,7 +373,7 @@ test "the binder draws every state inside the narrowest view" {
     var buf: [1024]engine.layout.Sprite = undefined;
     for (0..cards.count) |i| {
         game.windows.cards.pocket = @intCast(i);
-        const n = draw(&buf, &game, narrowest);
+        const n = draw(&buf, &game.windows.cards, &game.cards, narrowest);
         try t.expect(n > 10 and n < 700);
         for (buf[0..n]) |sprite| {
             try t.expect(sprite.x < narrowest[0] + 8 and sprite.y < narrowest[1] + 8);
@@ -362,12 +381,12 @@ test "the binder draws every state inside the narrowest view" {
     }
     for (0..CardsMenu.anim_ticks) |tick| {
         game.windows.cards.anim = .{ .card = .haki, .slot = 1, .t = @intCast(tick) };
-        const n = draw(&buf, &game, narrowest);
+        const n = draw(&buf, &game.windows.cards, &game.cards, narrowest);
         try t.expect(n > 10);
     }
     for (0..CardsMenu.off_ticks) |tick| {
         game.windows.cards.anim = .{ .card = .haki, .slot = 1, .t = @intCast(tick), .way = .off };
-        const n = draw(&buf, &game, narrowest);
+        const n = draw(&buf, &game.windows.cards, &game.cards, narrowest);
         try t.expect(n > 10);
         for (buf[0..n]) |sprite| {
             try t.expect(sprite.x < narrowest[0] + 8 and sprite.y < narrowest[1] + 8);
@@ -417,7 +436,7 @@ test "the card words keep a px to the left page, every card" {
     var worst: f32 = 1e9;
     for (std.enums.values(cards.Id)) |card| {
         game.windows.cards.pocket = @intCast(@backingInt(card));
-        const n = words(&buf, &game, .{ 0, 0 });
+        const n = words(&buf, &game.windows.cards, &game.cards, .{ 0, 0 });
         const bounds = glyph_bounds(buf[0..n]);
         const bottom: f32 = @floatFromInt(box.y + box.h);
         const right: f32 = @floatFromInt(box.x + box.w);

@@ -26,7 +26,7 @@ pub fn all(game: *const sim.Game) Error!void {
 
 pub fn finite(game: *const sim.Game) Error!void {
     try finite_xy(game.player.pos);
-    try finite_xy(sim.scene.focus(game, .{}));
+    try finite_xy(sim.scene.focus(&game.player, .{}));
     for (game.carry.drops.items) |drop| try finite_xy(drop.pos);
 }
 
@@ -107,7 +107,7 @@ pub fn mobs(game: *const sim.Game) Error!void {
 pub fn lights(game: *const sim.Game) Error!void {
     var buf: [engine.layout.max_lights]engine.layout.Light = undefined;
     const view = [2]f32{ 320, 180 };
-    const focus = sim.scene.focus(game, .{});
+    const focus = sim.scene.focus(&game.player, .{});
     const cam = [2]f32{ focus[0] - view[0] / 2, focus[1] - view[1] / 2 };
     for (sim.lights.lights(&buf, game, .{}, cam, view)) |light| {
         const all_finite = std.math.isFinite(light.x) and std.math.isFinite(light.y) and

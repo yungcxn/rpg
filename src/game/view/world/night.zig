@@ -1,5 +1,4 @@
 //! the night: fireflies, the lit window glass and the colours of lamps and windows
-const Game = @import("../../Game.zig");
 const View = @import("../../View.zig");
 const lighting = @import("../../world/lighting.zig");
 const engine = @import("engine");
@@ -30,10 +29,9 @@ pub const lamp_color = 0xffb060;
 pub const window_color = 0xffd070;
 const glass_from = 0x80;
 
-pub fn fireflies(game: *const Game, look: View, out: *[max_fireflies][2]f32) [][2]f32 {
-    const hour = game.hour();
+pub fn fireflies(hour: f32, tick: u32, look: View, out: *[max_fireflies][2]f32) [][2]f32 {
     if (hour < night_from and hour >= night_to) return out[0..0];
-    const ticks = @as(f32, @floatFromInt(game.tick)) + look.world_t;
+    const ticks = @as(f32, @floatFromInt(tick)) + look.world_t;
     const seconds = ticks / engine.layout.ticks_per_second;
     var n: usize = 0;
     const flies = overworld.baked.fireflies;
@@ -52,11 +50,11 @@ pub fn fireflies(game: *const Game, look: View, out: *[max_fireflies][2]f32) [][
 
 pub fn window_glass(
     out: []engine.layout.Sprite,
-    game: *const Game,
+    hour: f32,
     cam: [2]f32,
     view: [2]f32,
 ) usize {
-    if (lighting.by_night(0xff, game.hour()) < glass_from) return 0;
+    if (lighting.by_night(0xff, hour) < glass_from) return 0;
     var n: usize = 0;
     for (overworld.baked.houses) |house| for (house.windows) |window| {
         if (window.tiles == 0) continue;

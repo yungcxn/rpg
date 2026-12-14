@@ -137,9 +137,11 @@ pub const menu_size: motion.Size = .{
 pub fn draw(out: []engine.layout.Sprite, game: *const Game, look: View, view: [2]f32) usize {
     var n: usize = 0;
     if (game.ui.bag.shape(bag_size) != null) n += ui_bag.bag(out[n..], game, view);
-    if (game.ui.talk.shape(talk_size) != null) n += ui_talk.talk_box(out[n..], game, view);
+    if (game.ui.talk.shape(talk_size) != null) {
+        n += ui_talk.talk_box(out[n..], game.talk, &game.ui.talk, game.tick, view);
+    }
     if (game.ui.menu.shape(menu_size) != null) {
-        n += ui_controls.controls_menu(out[n..], game, look, view);
+        n += ui_controls.controls_menu(out[n..], &game.ui.menu, look, view);
     }
     return n;
 }
@@ -151,7 +153,7 @@ test "talking: every glyph of the page and the label inside the 320 view" {
     game.ui.talk = .{ .open = true };
     var buf: [2048]engine.layout.Sprite = undefined;
     const view = [2]f32{ talk_w + 2 * talk_edge, scene.view_h };
-    const cam = overworld.camera(scene.focus(&game, .{}), view);
+    const cam = overworld.camera(scene.focus(&game.player, .{}), view);
     const list = scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     var want: usize = 0;
     for (dialogue.princess.pages[0] ++ dialogue.princess.who) |ch| {
@@ -251,7 +253,13 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
             talk.ticks = @intCast(tick);
             talk.wait = 0;
             game.tick = @intCast(tick);
-            const n = ui_talk.box(&buf, &game, view, .{ .talk = talk, .speech = entry.speech });
+            const n = ui_talk.box(
+                &buf,
+                &game.ui.talk,
+                game.tick,
+                view,
+                .{ .talk = talk, .speech = entry.speech },
+            );
             try text_inside(buf[0..n], &inks);
         }
     };
@@ -282,7 +290,7 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
     game.ui.hud.toast_n = 9;
     for (std.enums.values(items.Id)) |item| {
         game.ui.hud.toast_item = @backingInt(item);
-        try text_inside(buf[0..hud.toast(&buf, &game, scene.view_h)], &inks);
+        try text_inside(buf[0..hud.toast(&buf, &game.ui, game.tick, scene.view_h)], &inks);
     }
 }
 
@@ -294,7 +302,7 @@ test "the toast with the bag out sits below the bag's slots, clear of the whole 
     game.ui.bag = .{ .open = true };
     var buf: [64]engine.layout.Sprite = undefined;
     for ([_]f32{ engine.frame.min_view_h, scene.view_h }) |view_h| {
-        const list = buf[0..hud.toast(&buf, &game, view_h)];
+        const list = buf[0..hud.toast(&buf, &game.ui, game.tick, view_h)];
         var top: f32 = view_h;
         for (list) |sprite| top = @min(top, sprite.y);
         const bag_h: f32 = @floatFromInt(bag_size.h);
@@ -304,7 +312,12 @@ test "the toast with the bag out sits below the bag's slots, clear of the whole 
     }
     game.ui.bag = .{};
     var top: f32 = scene.view_h;
-    for (buf[0..hud.toast(&buf, &game, scene.view_h)]) |sprite| top = @min(top, sprite.y);
+    for (buf[0..hud.toast(
+        &buf,
+        &game.ui,
+        game.tick,
+        scene.view_h,
+    )]) |sprite| top = @min(top, sprite.y);
     try t.expect(top < scene.view_h / 2);
 }
 

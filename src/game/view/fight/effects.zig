@@ -12,6 +12,8 @@ const Ring = @import("../../fx/Ring.zig");
 const fire = @import("../../systems/scrolls/fire.zig");
 const art_player = @import("../../art/player.zig");
 const blade_room = @import("blade_room");
+const Skilltree = @import("../../Skilltree.zig");
+const Player = @import("../../Player.zig");
 
 const nova_lift = 10;
 const shot_frame_ticks = 4;
@@ -27,15 +29,15 @@ pub fn add_shots(sorted: *Sorted, game: *const Game) void {
     const shots = &game.shots;
     for (0..shots.n) |i| {
         if (Shots.specs.get(shots.kind[i]).cloud) {
-            add_cloud(sorted, game, i);
+            add_cloud(sorted, shots, i);
             continue;
         }
         if (shots.kind[i] == .moon) {
-            add_crescent(sorted, game, i);
+            add_crescent(sorted, shots, i);
             continue;
         }
         if (shots.kind[i] == .glowy) {
-            add_thrown(sorted, game, i);
+            add_thrown(sorted, shots, i, &game.runs.glowy, &game.skilltree);
             continue;
         }
         const frames = shot_frames.get(shots.kind[i]);
@@ -58,8 +60,7 @@ pub fn add_shots(sorted: *Sorted, game: *const Game) void {
 }
 
 // the moon slash: its crescent leading with the convex side, a cell turned per heading
-pub fn add_crescent(sorted: *Sorted, game: *const Game, i: usize) void {
-    const shots = &game.shots;
+pub fn add_crescent(sorted: *Sorted, shots: *const Shots, i: usize) void {
     const up = Shots.specs.get(.moon).up;
     const dir = shots.dir[i];
     const at = shots.pos[i];
@@ -81,16 +82,21 @@ pub fn add_crescent(sorted: *Sorted, game: *const Game, i: usize) void {
 // Glowy thrown: its turns about the middle drawn by the px it has flown (Glowy.flown), so it
 // spins with its speed, slowly at rest and not at all stuck in a body; flying fast its tip's
 // path trails it
-fn add_thrown(sorted: *Sorted, game: *const Game, i: usize) void {
-    const shots = &game.shots;
+fn add_thrown(
+    sorted: *Sorted,
+    shots: *const Shots,
+    i: usize,
+    glowy: *const Glowy,
+    skilltree: *const Skilltree,
+) void {
     const spec = Shots.specs.get(.glowy);
     const turn_px = Glowy.turn_px / @as(f32, thrown_turns);
-    const turn = @as(u32, @intFromFloat(game.runs.glowy.flown / turn_px)) % thrown_turns;
+    const turn = @as(u32, @intFromFloat(glowy.flown / turn_px)) % thrown_turns;
     const resting = shots.age[i] >= spec.speeds.len and !shots.homing(i);
 
     const facings = [_]engine.Strip.Dir{ .right, .down, .up };
     const per_facing: u32 = thrown_turns / facings.len;
-    const look = game.skilltree.blade_gain(.glowy);
+    const look = skilltree.blade_gain(.glowy);
     const sword = art_player.sword;
     const facing = facings[turn / per_facing];
     const fast = !resting and Shots.speed_at(spec, shots.age[i]) >= thrown_fast_px;
@@ -112,8 +118,7 @@ const thrown_middle = 24;
 
 // the moon sword's mist: puffs spread across the cloud, sinking a little; they go from snow to
 // sky to a dithered blue with a purple underside, the outer ones fading out first
-pub fn add_cloud(sorted: *Sorted, game: *const Game, i: usize) void {
-    const shots = &game.shots;
+pub fn add_cloud(sorted: *Sorted, shots: *const Shots, i: usize) void {
     const spec = Shots.specs.get(shots.kind[i]);
     const age = @as(f32, @floatFromInt(shots.age[i])) / @as(f32, @floatFromInt(spec.speeds.len));
     const box = shots.box(i);
@@ -143,28 +148,33 @@ pub fn add_cloud(sorted: *Sorted, game: *const Game, i: usize) void {
     }
 }
 
-pub fn add_nova(sorted: *Sorted, game: *const Game) void {
-    if (game.ring.age >= Ring.ticks) return;
+pub fn add_nova(sorted: *Sorted, ring: *const Ring) void {
+    if (ring.age >= Ring.ticks) return;
 
-    const frame = @as(usize, game.ring.age) * art_fx.nova.len / Ring.ticks;
-    const center = game.ring.at;
+    const frame = @as(usize, ring.age) * art_fx.nova.len / Ring.ticks;
+    const center = ring.at;
     const at = [2]f32{
         center[0] - 1.5 * engine.layout.tile_px,
         center[1] - 1.5 * engine.layout.tile_px - nova_lift,
     };
-    const nova_frames = if (game.ring.kind == .howl) art_fx.howl else art_fx.nova;
+    const nova_frames = if (ring.kind == .howl) art_fx.howl else art_fx.nova;
     var cell: engine.layout.Cell = @bitCast(nova_frames[frame]);
-    if (game.ring.kind == .fire) cell.tint = @backingInt(palette.Tint.burn);
-    const ring = engine.cell.sprite(at[0], at[1], @bitCast(cell), 3, 3);
-    sorted.add_keyed(engine.cell.flat(ring), center[1] + engine.layout.tile_px);
+    if (ring.kind == .fire) cell.tint = @backingInt(palette.Tint.burn);
+    const sprite = engine.cell.sprite(at[0], at[1], @bitCast(cell), 3, 3);
+    sorted.add_keyed(engine.cell.flat(sprite), center[1] + engine.layout.tile_px);
 }
 
 // Back To Ashes' fire circle: a ring of flames standing on the ground round the player, each
 // flickering out of step, sorted with what stands near it
-pub fn add_fire_circle(sorted: *Sorted, game: *const Game) void {
-    if (!game.runs.fire_circle.on) return;
-    for (fire.flames(&game.runs.fire_circle, game.player.feet_middle()), 0..) |flame, index| {
-        const frame = art_fx.flame[(game.tick / circle_frame_ticks + index) % art_fx.flame.len];
+pub fn add_fire_circle(
+    sorted: *Sorted,
+    circle: *const fire.Circle,
+    player: *const Player,
+    tick: u32,
+) void {
+    if (!circle.on) return;
+    for (fire.flames(circle, player.feet_middle()), 0..) |flame, index| {
+        const frame = art_fx.flame[(tick / circle_frame_ticks + index) % art_fx.flame.len];
         const sprite = engine.cell.sprite(
             @round(flame[0] - engine.layout.tile_px / 2),
             @round(flame[1] - 14),

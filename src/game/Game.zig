@@ -51,7 +51,6 @@ const Status = @import("entities/Status.zig");
 const Shots = @import("entities/Shots.zig");
 const world_clouds = @import("systems/world/clouds.zig");
 const Glowy = @import("systems/weapons/Glowy.zig");
-const fire = @import("systems/scrolls/fire.zig");
 const Talk = @import("ui/dialogue/Talk.zig");
 const ui_hint = @import("ui/hint.zig");
 const dialogue = @import("ui/dialogue.zig");
@@ -752,6 +751,21 @@ test {
     _ = @import("systems/audio/test_particle_sounds.zig");
     _ = @import("systems/world/test_clouds.zig");
     _ = @import("systems/test_dump.zig");
+    _ = @import("systems/scrolls/test_thunder.zig");
+    _ = @import("systems/scrolls/test_zaps.zig");
+    _ = @import("systems/scrolls/test_fire.zig");
+    _ = @import("systems/fight/test_shots.zig");
+    _ = @import("systems/weapons/test_boulderhead.zig");
+    _ = @import("systems/weapons/test_glowy.zig");
+    _ = @import("systems/weapons/test_hedge.zig");
+    _ = @import("systems/weapons/test_knocks.zig");
+    _ = @import("systems/weapons/test_reach.zig");
+    _ = @import("systems/weapons/test_wellchain.zig");
+    _ = @import("systems/weapons/test_dreck.zig");
+    _ = @import("systems/weapons/test_fallow.zig");
+    _ = @import("systems/weapons/test_moon.zig");
+    _ = @import("systems/weapons/test_perks.zig");
+    _ = @import("systems/weapons/test_shears.zig");
 }
 
 test "same inputs, same game: every field of the whole state, particles, sounds and all" {

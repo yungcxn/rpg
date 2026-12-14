@@ -16,6 +16,8 @@ const control_mobs = @import("Control/mobs.zig");
 const control_frames = @import("Control/frames.zig");
 const engine = @import("engine");
 const player_look = @import("../player/look.zig");
+const EntitiesMobs = @import("../entities/Mobs.zig");
+const Player = @import("../Player.zig");
 
 pub const max_taps = 16;
 
@@ -210,7 +212,7 @@ pub fn state(game: *const Game, control: *const Control, view: View, buf: []u8) 
 pub fn state_line(game: *const Game, control: *const Control, view: View, buf: []u8) []const u8 {
     const line = state(game, control, view, buf);
     if (line.ptr != buf.ptr) return line;
-    const mob = nearest_awake_mob(game) orelse return line;
+    const mob = nearest_awake_mob(&game.mobs, &game.player) orelse return line;
     const mobs = &game.mobs;
     const mob_format = " mob={t}:{d} rstate={t} rtimer={d} rhp={d} rpoise={d}";
     const fields = std.fmt.bufPrint(buf[line.len..], mob_format, .{
@@ -219,13 +221,13 @@ pub fn state_line(game: *const Game, control: *const Control, view: View, buf: [
     return buf[0 .. line.len + fields.len];
 }
 
-fn nearest_awake_mob(game: *const Game) ?usize {
-    const feet = game.player.feet_middle();
+fn nearest_awake_mob(mobs: *const EntitiesMobs, player: *const Player) ?usize {
+    const feet = player.feet_middle();
     var best: ?usize = null;
     var best_distance: f32 = std.math.inf(f32);
-    for (0..game.mobs.n) |i| {
-        if (game.mobs.asleep(i)) continue;
-        const middle = game.mobs.middle(i);
+    for (0..mobs.n) |i| {
+        if (mobs.asleep(i)) continue;
+        const middle = mobs.middle(i);
         const distance = (middle[0] - feet[0]) * (middle[0] - feet[0]) +
             (middle[1] - feet[1]) * (middle[1] - feet[1]);
         if (distance < best_distance) {
@@ -508,7 +510,7 @@ test "the state line names the nearest awake mob's kind, state, timer, hp and po
     const view: View = .{ .cam = .{ 0, 0 }, .size = .{ 320, 180 } };
     game.player.pos = game.mobs.pos[0];
     game.step(control.actions());
-    const mob = nearest_awake_mob(&game).?;
+    const mob = nearest_awake_mob(&game.mobs, &game.player).?;
     var command_buf: [32]u8 = undefined;
     const put = try std.fmt.bufPrint(&command_buf, "mob {d} open 30", .{mob});
     try t.expectEqualStrings("ok", control.command(put, &game, view, &buf).?);

@@ -1,5 +1,4 @@
 //! the collie as a sprite: its frames by what it does
-const Game = @import("../../Game.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const timings = @import("../timings.zig");
 const mob_cues = @import("../../entities/mobs/cues.zig");
@@ -26,10 +25,8 @@ pub fn lamp_open(mobs: *const Mobs, i: usize) bool {
     return mobs.kind[i] == .collie and mobs.quiet and mobs.state[i] == .patrol;
 }
 
-pub fn sprite(game: *const Game, i: usize) engine.layout.Sprite {
-    const mobs = &game.mobs;
+pub fn sprite(mobs: *const Mobs, tick: u32, i: usize) engine.layout.Sprite {
     const dir = engine.Strip.facing(mobs.face[i]);
-    const tick = game.tick;
     const move: mob_kinds.CollieMove = @fromBackingInt(@intCast(mobs.pick[i]));
     const blink = (Herd.call_ticks -| mobs.timer[i]) / timings.call_blink_ticks % 2;
     const gallop = tick / gallop_ticks % 2;

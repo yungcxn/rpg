@@ -524,11 +524,13 @@ fn code_count(data: []const u8, word: []const u8) usize {
     return n;
 }
 
+// a field or an enum literal (.moon) is no use of the name; a range's end (0..moon.x) is
 fn word_count(data: []const u8, word: []const u8) usize {
     var n: usize = 0;
     var from: usize = 0;
     while (std.mem.indexOfPos(u8, data, from, word)) |at| : (from = at + word.len) {
-        const before = at == 0 or !is_word(data[at - 1]);
+        const member = at >= 1 and data[at - 1] == '.' and (at < 2 or data[at - 2] != '.');
+        const before = at == 0 or (!is_word(data[at - 1]) and !member);
         const end = at + word.len;
         const after = end == data.len or !is_word(data[end]);
         if (before and after) n += 1;
@@ -675,8 +677,11 @@ test "unused: an alias no code names is reported (paths and comments are no use)
     const text = "const std = @import(\"std\");\nconst Vec2 = @import(\"engine\").vec.Vec2;\n" ++
         "const max = types.max;\npub const Kept = @import(\"k.zig\");\nconst n = 3;\n" ++
         "const grid = @import(\"grid.zig\");\nconst cells = @import(\"grid/cells.zig\");\n" ++
-        "// grid and cells in a comment\nfn f() void { _ = std; _ = cells.x; }\n";
-    try t.expectEqual(@as(usize, 3), try unused(&w.writer, "x.zig", text));
+        "// grid and cells in a comment\nfn f() void { _ = std; _ = cells.x; }\n" ++
+        "const moon = @import(\"moon.zig\");\nconst low = @import(\"low.zig\");\n" ++
+        "fn g() void { _ = .moon; _ = game.moon; for (0..low.n) |_| {} }\n";
+    try t.expectEqual(@as(usize, 4), try unused(&w.writer, "x.zig", text));
+    try t.expect(std.mem.indexOf(u8, w.written(), "moon is never used") != null);
     try t.expect(std.mem.indexOf(u8, w.written(), "x.zig:6: grid is never used") != null);
     try t.expect(std.mem.indexOf(u8, w.written(), "Vec2 is never used") != null);
 }

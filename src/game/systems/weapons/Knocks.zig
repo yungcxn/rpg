@@ -4,7 +4,6 @@ const std = @import("std");
 const combat = @import("../../fight/combat.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const grid = @import("../../world/overworld/grid.zig");
-const Game = @import("../../Game.zig");
 const FightScene = @import("../fight/Scene.zig");
 const hits = @import("../fight/hits.zig");
 const mob_turn = @import("../fight/mob_turn.zig");
@@ -120,42 +119,4 @@ fn into_wall(scene: FightScene, i: usize) ?@Vector(2, f32) {
         }
     }
     return null;
-}
-
-const t = std.testing;
-const test_util = @import("../test_util.zig");
-
-// mob 0 `dx` px right of the player on open ground, at 2000 hp
-fn mob_ahead(game: *Game, dx: f32) void {
-    game.solid = @splat(false);
-    _ = test_util.mob_target(game, dx);
-    game.mobs.hp[0] = 2000;
-}
-
-test "knocks: a mob thrown into another: both take the slam, at speed only" {
-    for ([_]f32{ 6, 0.5 }, [_]bool{ true, false }) |speed, slams| {
-        var game = Game.init_plain();
-        mob_ahead(&game, 60);
-        game.mobs.n = 2;
-        game.mobs.kind[1] = game.mobs.kind[0];
-        game.mobs.pos[1] = .{ game.mobs.pos[0][0], game.mobs.pos[0][1] - 20 };
-        test_util.still(&game, 1);
-        game.mobs.hp[1] = 2000;
-        game.runs.knocks.hurl(game.make_scene(), 0, .{ 0, -1 }, speed, 70);
-        for (0..20) |_| game.step(.empty);
-        const want: u16 = if (slams) 2000 - 70 else 2000;
-        try t.expectEqual(want, game.mobs.hp[0]);
-        try t.expectEqual(want, game.mobs.hp[1]);
-    }
-}
-
-test "knocks: a plain stagger push into a wall never slams" {
-    var game = Game.init_plain();
-    mob_ahead(&game, 18);
-    game.player.weapon = .hedgecutter;
-    test_util.wall_by(&game, .{ 1, 0 }, 1);
-    game.step(test_util.press(.attack));
-    for (0..40) |_| game.step(.empty);
-    try t.expectEqual(2000 - combat.spec(.hedgecutter, .light1).damage, game.mobs.hp[0]);
-    try t.expectEqual(0, game.runs.knocks.flying.count());
 }

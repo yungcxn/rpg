@@ -6,6 +6,7 @@ const Clouds = @import("../../world/Clouds.zig");
 const Game = @import("../../Game.zig");
 const engine = @import("engine");
 const grid = @import("../../world/overworld/grid.zig");
+const Player = @import("../../Player.zig");
 
 // each kind's patches: smoke and mist share the haze patches; scent shows to nobody
 const looks = std.EnumArray(Clouds.Kind, ?art_clouds.Look).init(.{
@@ -20,10 +21,15 @@ const looks = std.EnumArray(Clouds.Kind, ?art_clouds.Look).init(.{
 // a patch shows from this density on, so a cloud's rim thins out instead of ending square
 const faint = 1.0;
 
-pub fn draw(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
-    const clouds = &game.clouds;
+pub fn draw(
+    out: []engine.layout.Sprite,
+    clouds: *const Clouds,
+    player: *const Player,
+    cam: [2]f32,
+    view: [2]f32,
+) usize {
     const frame: u8 = @intFromFloat(@floor(clouds.slide / art_clouds.slide_px));
-    const wolf = game.player.form == .wolf;
+    const wolf = player.form == .wolf;
     const patch: f32 = art_clouds.patch_px;
     var n: usize = 0;
     var y = @floor(cam[1] / patch) * patch;
@@ -64,7 +70,7 @@ fn tinted(sprite: engine.layout.Sprite, color: @import("palette").Color) engine.
 fn drawn(game: *const Game, buf: []engine.layout.Sprite) []engine.layout.Sprite {
     const at = game.player.feet_middle();
     const view = [2]f32{ 320, 180 };
-    return buf[0..draw(buf, game, .{ at[0] - 160, at[1] - 90 }, view)];
+    return buf[0..draw(buf, &game.clouds, &game.player, .{ at[0] - 160, at[1] - 90 }, view)];
 }
 
 fn count_tint(list: []const engine.layout.Sprite, color: @import("palette").Color) usize {

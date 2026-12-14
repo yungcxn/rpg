@@ -1,5 +1,4 @@
 //! the controls menu: every action with its keys or pad glyphs, the footer
-const Game = @import("../../Game.zig");
 const View = @import("../../View.zig");
 const text = @import("../../ui/text.zig");
 const controls = @import("../../input/controls.zig");
@@ -9,14 +8,14 @@ const keycaps = @import("keycaps.zig");
 const pad = @import("../../input/pad.zig");
 const windows = @import("windows.zig");
 const engine = @import("engine");
+const ui_motion = @import("../../ui/motion.zig");
 
 pub fn controls_menu(
     out: []engine.layout.Sprite,
-    game: *const Game,
+    window: *const ui_motion.Window,
     look: View,
     view: [2]f32,
 ) usize {
-    const window = &game.ui.menu;
     const at = plate.window(out, window.*, windows.menu_size, view, @floor(view[1] / 2));
     var n = at.n;
     if (!window.ready()) return n;

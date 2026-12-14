@@ -93,12 +93,12 @@ pub fn splashes(
     return n;
 }
 
-pub fn puddles(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
+pub fn puddles(out: []engine.layout.Sprite, wetness: f32, cam: [2]f32, view: [2]f32) usize {
     var n: usize = 0;
     const baked = &overworld.baked;
     for (baked.puddle_pos, baked.puddle_fill, 0..) |pos, fill, i| {
         if (n == out.len) break;
-        if (game.vitals.wetness < fill) continue;
+        if (wetness < fill) continue;
         const cell = art_props.weather.puddle[i % art_props.weather.puddle.len];
         const sprite = engine.cell.flat(engine.cell.sprite(pos[0], pos[1], cell, 1, 1));
         if (!engine.cull.visible(sprite, cam, view)) continue;
@@ -137,7 +137,7 @@ test "rain falls as drops over the view and splashes on the ground, none when cl
     var game = Game.init();
     var buf: [2048]engine.layout.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
-    const cam = overworld.camera(scene.focus(&game, .{}), view);
+    const cam = overworld.camera(scene.focus(&game.player, .{}), view);
     const count = struct {
         fn cells_in(list: []const engine.layout.Sprite, cell: u32) usize {
             var found: usize = 0;

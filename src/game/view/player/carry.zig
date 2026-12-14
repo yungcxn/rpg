@@ -1,5 +1,4 @@
 //! the human's lift, carry and throw: its body frames and the carried object held at the chest
-const Game = @import("../../Game.zig");
 const carry = @import("../../systems/fight/carry.zig");
 const timings = @import("../timings.zig");
 const Sorted = @import("../Sorted.zig");
@@ -7,6 +6,7 @@ const art_player = @import("../../art/player.zig");
 const engine = @import("engine");
 const player_look = @import("../../player/look.zig");
 const overworld = @import("../../world/overworld.zig");
+const Player = @import("../../Player.zig");
 
 const Pose = enum { squat, hold, walk, throw };
 const Frame = struct { pose: Pose, at: u32 };
@@ -25,47 +25,51 @@ const squat_reach = 7;
 const squat_ground = 14;
 const squat_up_ground = 10;
 
-fn frame(game: *const Game) ?Frame {
-    const player = &game.player;
+fn frame(player: *const Player, carrying: *const carry.State) ?Frame {
     if (player.form != .human or player.flinching()) return null;
     const on_feet = switch (player.mode) {
         .idle, .walk, .run => true,
         else => false,
     };
     if (!on_feet) return null;
-    const throw = game.carry.hold.throw;
+    const throw = carrying.hold.throw;
     if (throw > 0) return .{ .pose = .throw, .at = @intFromBool(throw <= carry.throw_ticks / 2) };
-    if (game.carry.held == null) return null;
-    if (game.carry.hold.lift > carry.lift_ticks / 2) return .{ .pose = .squat, .at = 0 };
+    if (carrying.held == null) return null;
+    if (carrying.hold.lift > carry.lift_ticks / 2) return .{ .pose = .squat, .at = 0 };
     if (player.mode == .idle) return .{ .pose = .hold, .at = 1 };
     return .{ .pose = .walk, .at = player_look.frame(player) % @as(u32, walk_head_top.len) };
 }
 
-pub fn body(game: *const Game, figure: engine.layout.Sprite) ?engine.layout.Sprite {
-    const carry_frame = frame(game) orelse return null;
+pub fn body(
+    player: *const Player,
+    carrying: *const carry.State,
+    figure: engine.layout.Sprite,
+) ?engine.layout.Sprite {
+    const carry_frame = frame(player, carrying) orelse return null;
     const strips = switch (carry_frame.pose) {
         .squat, .hold => art_player.lift,
         .walk => art_player.carry,
         .throw => art_player.throw,
     };
-    const cell = strips.get(game.player.dir).cell(carry_frame.at);
+    const cell = strips.get(player.dir).cell(carry_frame.at);
     return engine.cell.sprite(figure.x, figure.y, cell, 1, 2);
 }
 
 pub fn add_object(
     sorted: *Sorted,
-    game: *const Game,
+    player: *const Player,
+    carrying: *const carry.State,
     figure: engine.layout.Sprite,
     feet_key: f32,
     object: usize,
 ) void {
     const key = feet_key + Sorted.key_bias.carried;
     const cell = timings.object_cell(overworld.baked.obj_kind[object]);
-    const carry_frame = frame(game) orelse {
+    const carry_frame = frame(player, carrying) orelse {
         sorted.add_keyed(engine.cell.sprite(figure.x, figure.y - float_dy, cell, 1, 1), key);
         return;
     };
-    const dir = game.player.dir;
+    const dir = player.dir;
     const ahead: f32 = switch (dir) {
         .left => -1,
         .right => 1,

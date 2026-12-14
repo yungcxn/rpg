@@ -5,7 +5,6 @@
 const std = @import("std");
 const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
-const Game = @import("../../Game.zig");
 const Sorted = @import("../Sorted.zig");
 const engine = @import("engine");
 const Zaps = @import("../../systems/scrolls/Zaps.zig");
@@ -24,8 +23,8 @@ const branch_px = 4;
 const light_radius = 28;
 const light_color = 0xa8d8ff;
 
-pub fn add(sorted: *Sorted, game: *const Game) void {
-    for (game.runs.zaps.arcs.items) |arc| {
+pub fn add(sorted: *Sorted, zaps: *const Zaps) void {
+    for (zaps.arcs.items) |arc| {
         if (!arc.live() or !lit[arc.age]) continue;
         var joints: [most_joints + 1][2]f32 = undefined;
         const segments = path(arc, &joints);

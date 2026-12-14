@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const fight_hp = @import("../fight/hp.zig");
-const cards = @import("../cards.zig");
 const SkilltreeMenu = @import("../ui/SkilltreeMenu.zig");
 const Player = @import("../Player.zig");
 const controls = @import("../input/controls.zig");

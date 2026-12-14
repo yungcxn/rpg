@@ -1,13 +1,13 @@
 //! the kite and its reel: the reel crawling, winding, hauled or stalled; the kite in its gust
 
 const std = @import("std");
-const Game = @import("../../Game.zig");
 const particles = @import("../../fx/particles.zig");
 const timings = @import("../timings.zig");
 const Sorted = @import("../Sorted.zig");
 const art_kite = @import("../../art/mobs/kite.zig");
 const engine = @import("engine");
 const Reel = @import("../../entities/mobs/Reel.zig");
+const EntitiesMobs = @import("../../entities/Mobs.zig");
 
 pub const wind_ticks = 6;
 
@@ -16,10 +16,8 @@ pub const on_feet = timings.feet_cells(
     &.{ art_kite.crawl, art_kite.wind, art_kite.haul, art_kite.stall },
 );
 
-pub fn sprite(game: *const Game, i: usize) engine.layout.Sprite {
-    const mobs = &game.mobs;
+pub fn sprite(mobs: *const EntitiesMobs, tick: u32, i: usize) engine.layout.Sprite {
     const dir = engine.Strip.facing(mobs.face[i]);
-    const tick = game.tick;
     const anim: engine.Strip, const frame: u32 = switch (mobs.state[i]) {
         .windup, .lunge, .recover => .{ art_kite.wind.get(dir), tick / wind_ticks },
         .open, .stagger => if (mobs.reels[i].hold == .tangled)
@@ -48,17 +46,16 @@ pub const max_wire_dots = 48;
 
 /// the flying kite (the gust pose only), its shadow under it and the taut wire to the reel;
 /// tangled on the drum or wrecked it is the reel's own frame
-pub fn add_flight(sorted: *Sorted, game: *const Game, i: usize) void {
-    const mobs = &game.mobs;
+pub fn add_flight(sorted: *Sorted, mobs: *const EntitiesMobs, tick: u32, i: usize) void {
     const reel = mobs.reels[i];
     if (!mobs.alive(i) or reel.hold == .tangled) return;
     const phase, const progress = Reel.phase_of(mobs, i);
     const from = mobs.middle(i);
     const flight = reel.flight(from, Reel.wire_angle(Reel.face_angle(mobs, i), phase, progress));
-    const tick: f32 = @floatFromInt(game.tick);
+    const time: f32 = @floatFromInt(tick);
     const still = reel.hold == .stalled;
-    const height = flight.z + if (still) 0 else @sin(tick * gust_rate) * gust_bob;
-    const frame = if (still) 0 else game.tick / gust_frame_ticks;
+    const height = flight.z + if (still) 0 else @sin(time * gust_rate) * gust_bob;
+    const frame = if (still) 0 else tick / gust_frame_ticks;
     const cell = art_kite.gust.cell(frame);
     const shadow = flight.shadow;
     const top = [2]f32{ shadow[0] - kite_root[0], shadow[1] - height - kite_root[1] };

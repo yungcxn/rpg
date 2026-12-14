@@ -1,30 +1,39 @@
 //! the talk box: a speaker's page typed out on its plate, the arrow when it waits
-const Game = @import("../../Game.zig");
 const Talk = @import("../../ui/dialogue/Talk.zig");
 const dialogue = @import("../../ui/dialogue.zig");
 const motion = @import("../../ui/motion.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
-const hud = @import("hud.zig");
 const windows = @import("windows.zig");
 const art_hud = @import("../../art/hud.zig");
 const engine = @import("engine");
 const arrow_blink_ticks = 20;
 const arrow_dx = 6;
 
-pub fn talk_box(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
-    const shown: ?Shown = if (game.talk) |talk|
+pub fn talk_box(
+    out: []engine.layout.Sprite,
+    talk_now: ?Talk,
+    window: *const motion.Window,
+    tick: u32,
+    view: [2]f32,
+) usize {
+    const shown: ?Shown = if (talk_now) |talk|
         .{ .talk = talk, .speech = talk.speech() }
     else
         null;
-    return box(out, game, view, shown);
+    return box(out, window, tick, view, shown);
 }
 
 /// a talk with its speech given apart, so a test can type out a speech the game has not
 pub const Shown = struct { talk: Talk, speech: *const dialogue.Speech };
 
-pub fn box(out: []engine.layout.Sprite, game: *const Game, view: [2]f32, shown: ?Shown) usize {
-    const window = &game.ui.talk;
+pub fn box(
+    out: []engine.layout.Sprite,
+    window: *const motion.Window,
+    tick: u32,
+    view: [2]f32,
+    shown: ?Shown,
+) usize {
     const size = windows.talk_size;
     const mid = view[1] - windows.talk_edge - @as(f32, @floatFromInt(size.h / 2));
     const at = plate.window(out, window.*, size, view, mid);
@@ -42,7 +51,7 @@ pub fn box(out: []engine.layout.Sprite, game: *const Game, view: [2]f32, shown: 
             0
         else
             (turn_tick - motion.dip_ticks + 1) * motion.scroll_px;
-        const style: lettering.Ink = .{ .tick = game.tick, .scroll = scroll };
+        const style: lettering.Ink = .{ .tick = tick, .scroll = scroll };
         n += lettering.text_at(out[n..], old, text_x, text_y, style);
         n += arrow(out[n..], at, size.w, @intFromBool(turn_tick < motion.dip_ticks));
         return n;
@@ -55,10 +64,10 @@ pub fn box(out: []engine.layout.Sprite, game: *const Game, view: [2]f32, shown: 
         .pace = speech.pace(),
     };
 
-    const style: lettering.Ink = .{ .tick = game.tick, .typing = typing };
+    const style: lettering.Ink = .{ .tick = tick, .typing = typing };
     n += lettering.text_at(out[n..], page, text_x, text_y, style);
 
-    const arrow_lit = game.tick / arrow_blink_ticks % 2 == 0;
+    const arrow_lit = tick / arrow_blink_ticks % 2 == 0;
     const waits_on_next = talk.done(speech) and !talk.last_page(speech);
     if (waits_on_next and arrow_lit) n += arrow(out[n..], at, size.w, 0);
 

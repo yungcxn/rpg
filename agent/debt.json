@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-14 22:14",
-      "secs": 105.300238026,
+      "at": "2026-12-14 23:10",
+      "secs": 23.986,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -141,8 +141,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-14 16:20",
-      "secs": 87.583,
+      "at": "2026-12-14 23:04",
+      "secs": 23.157,
       "budget": 10,
       "cmd": "zig fmt",
       "note": ""
@@ -155,6 +155,13 @@
     {
       "at": "2026-12-14 23:50",
       "what": "perf: debug world lap +0.007 ms (0.013-0.016 to 0.022) since 3a passes Scene by value (~240 bytes a call); release fast same; upgrade: *const Scene if it matters",
+      "note": ""
+    },
+    {
+      "at": "2026-12-14 23:10",
+      "secs": 61.211228513,
+      "budget": 30,
+      "cmd": "/home/can/.elan/bin/lake -d proofs",
       "note": ""
     }
   ]

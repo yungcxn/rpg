@@ -6,7 +6,6 @@ const air = @import("../../world/air.zig");
 const calls = @import("calls.zig");
 const call_ids = @import("call_ids.zig");
 const particles = @import("../../fx/particles.zig");
-const weather = @import("../../world/weather.zig");
 const overworld = @import("../../world/overworld.zig");
 const ambience = @import("../ambience.zig");
 const probe = @import("probe.zig");

@@ -99,7 +99,7 @@ pub fn init(self: *Session, host: *engine.Host, options: *const Options) Error!v
 
 /// the recording closed with the game's end state
 pub fn finish(self: *Session) void {
-    if (self.recording) |*r| r.finish(&self.game);
+    if (self.recording) |*r| r.finish(&self.game.player, self.game.tick);
     self.recording = null;
 }
 
@@ -164,7 +164,7 @@ fn slot_put_back(self: *Session, host: *engine.Host) []const u8 {
 
 fn remote_view(self: *const Session, view: [2]f32) sim.Control.View {
     return .{
-        .cam = sim.overworld.camera(sim.scene.focus(&self.game, self.look), view),
+        .cam = sim.overworld.camera(sim.scene.focus(&self.game.player, self.look), view),
         .size = view,
     };
 }
@@ -285,7 +285,7 @@ fn draw(
 ) error{RenderFailed}!void {
     const renderer = host.renderer;
     if (self.remote.probe != null) renderer.request_probe();
-    const cam = sim.scene.frame_cam(&self.game, self.look, view);
+    const cam = sim.scene.frame_cam(&self.game.player, &self.game.juice, self.look, view);
     const load = stress.sprites(&stress_buf, self.remote.stress.sprites, cam, view);
     var sprites = sim.scene.sprites(
         &sprite_buf,

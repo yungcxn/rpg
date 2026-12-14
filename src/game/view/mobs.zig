@@ -34,6 +34,7 @@ const mob_types = @import("../entities/mobs/types.zig");
 const mob_kinds = @import("../entities/mobs/kinds.zig");
 const Herd = @import("../entities/mobs/Herd.zig");
 const test_util = @import("../systems/test_util.zig");
+const EntitiesStatus = @import("../entities/Status.zig");
 pub const eye_radius = 18;
 pub const eye_color = 0xff7040;
 
@@ -88,13 +89,13 @@ pub const fade_ticks = 16;
 
 pub fn sprite(game: *const Game, i: usize) engine.layout.Sprite {
     const mobs = &game.mobs;
-    if (mobs.kind[i] == .crab) return crab.sprite(game, i);
-    if (mobs.kind[i] == .collie) return collie.sprite(game, i);
-    if (mobs.kind[i] == .banger) return banger.sprite(game, i);
-    if (mobs.kind[i] == .pigeonhole) return pigeonhole.sprite(game, i);
-    if (mobs.kind[i] == .tripod) return tripod.drawn(game, i).legs;
-    if (mobs.kind[i] == .kite) return kite.sprite(game, i);
-    return grazer.sprite(game, i);
+    if (mobs.kind[i] == .crab) return crab.sprite(mobs, game.tick, i);
+    if (mobs.kind[i] == .collie) return collie.sprite(mobs, game.tick, i);
+    if (mobs.kind[i] == .banger) return banger.sprite(mobs, game.tick, i);
+    if (mobs.kind[i] == .pigeonhole) return pigeonhole.sprite(mobs, game.tick, game.grip, i);
+    if (mobs.kind[i] == .tripod) return tripod.drawn(mobs, game.tick, i).legs;
+    if (mobs.kind[i] == .kite) return kite.sprite(mobs, game.tick, i);
+    return grazer.sprite(mobs, &game.player, game.tick, i);
 }
 
 // lost its wire's signal, the lamp only catches a short flicker of every blink
@@ -336,9 +337,13 @@ test "the whirr spans the spin's wind up and turn, the hubcap lands on the death
     try t.expect(timings.death_frame(row.death, row.death - lands + 1, death_frames) < last);
 }
 
-pub fn eye_light(game: *const Game, i: usize) ?engine.layout.Light {
-    if (game.statuses.is_stunned(.mob(i))) return null;
-    const mobs = &game.mobs;
+pub fn eye_light(
+    mobs: *const Mobs,
+    statuses: *const EntitiesStatus,
+    hour: f32,
+    i: usize,
+) ?engine.layout.Light {
+    if (statuses.is_stunned(.mob(i))) return null;
     const winding = mobs.state[i] == .windup;
     const snow = mobs.state[i] == .hiss and mobs.timer[i] <= banger.snow_ticks;
     const flash = mobs.state[i] == .bang;
@@ -350,8 +355,8 @@ pub fn eye_light(game: *const Game, i: usize) ?engine.layout.Light {
     const at = eye.get(mobs.kind[i]);
     const lamp: u32 = if (flash) banger.flash_color else banger.snow_color;
     const color: u32 = color: {
-        if (snow or flash) break :color lighting.by_night(lamp, game.hour());
-        if (watching) break :color lighting.by_night(eye_color, game.hour());
+        if (snow or flash) break :color lighting.by_night(lamp, hour);
+        if (watching) break :color lighting.by_night(eye_color, hour);
         if (winding and !mobs.strike(i).parry) break :color snow_color;
         break :color eye_color;
     };
