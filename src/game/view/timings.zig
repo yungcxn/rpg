@@ -13,12 +13,12 @@ fn feet_count(
     comptime lone: []const engine.Strip,
     comptime sets: []const engine.Strip.Strips,
 ) usize {
-    var n: usize = 0;
-    for (lone) |s| n += s.frames;
-    for (sets) |m| for (feet_dirs) |d| {
-        n += m.get(d).frames;
+    var count: usize = 0;
+    for (lone) |strip| count += strip.frames;
+    for (sets) |strips| for (feet_dirs) |dir| {
+        count += strips.get(dir).frames;
     };
-    return n;
+    return count;
 }
 
 // every cell the strips show on feet (left mirrors right), for the sprite's top ink row
@@ -28,14 +28,14 @@ pub fn feet_cells(
 ) [feet_count(lone, sets)]u32 {
     @setEvalBranchQuota(100_000);
     var out: [feet_count(lone, sets)]u32 = undefined;
-    var n: usize = 0;
-    for (lone) |s| for (0..s.frames) |f| {
-        out[n] = s.cell(f);
-        n += 1;
+    var count: usize = 0;
+    for (lone) |strip| for (0..strip.frames) |frame| {
+        out[count] = strip.cell(frame);
+        count += 1;
     };
-    for (sets) |m| for (feet_dirs) |d| for (0..m.get(d).frames) |f| {
-        out[n] = m.get(d).cell(f);
-        n += 1;
+    for (sets) |strips| for (feet_dirs) |dir| for (0..strips.get(dir).frames) |frame| {
+        out[count] = strips.get(dir).cell(frame);
+        count += 1;
     };
     return out;
 }
@@ -51,8 +51,8 @@ pub fn death_frame(ticks: u16, timer: u16, frames: u32) u32 {
     return @min(frames - 1, @as(u32, ticks - timer) * frames / ticks);
 }
 
-pub fn object_cell(k: objects.Object) u32 {
-    return switch (k) {
+pub fn object_cell(object: objects.Object) u32 {
+    return switch (object) {
         .pot => art_props.objects.pot,
         .rock => art_props.objects.rock,
         .bush => art_props.objects.bush,

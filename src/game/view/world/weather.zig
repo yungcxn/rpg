@@ -32,16 +32,16 @@ fn rain_hash(i: usize, salt: u32) u32 {
     return engine.Rng.mix(@intCast(i), salt);
 }
 
-pub fn drops(out: []engine.layout.Sprite, rain: f32, t: f32, cam: [2]f32, view: [2]f32) usize {
+pub fn drops(out: []engine.layout.Sprite, rain: f32, time: f32, cam: [2]f32, view: [2]f32) usize {
     const count = @min(out.len, @as(usize, @intFromFloat(@round(rain * max_drops))));
     const span = [2]f32{ view[0] + 2 * rain_margin, view[1] + 2 * rain_margin };
-    for (out[0..count], 0..) |*s, i| {
-        const x0: f32 = @floatFromInt(rain_hash(i, 1) % rain_spread);
-        const y0: f32 = @floatFromInt(rain_hash(i, 2) % rain_spread);
-        const x = @mod(x0 - t * fall_px / rain_sideways, span[0]);
-        const y = @mod(y0 + t * fall_px, span[1]);
+    for (out[0..count], 0..) |*sprite, i| {
+        const start_x: f32 = @floatFromInt(rain_hash(i, 1) % rain_spread);
+        const start_y: f32 = @floatFromInt(rain_hash(i, 2) % rain_spread);
+        const x = @mod(start_x - time * fall_px / rain_sideways, span[0]);
+        const y = @mod(start_y + time * fall_px, span[1]);
         const at = [2]f32{ cam[0] - rain_margin + x, cam[1] - rain_margin + y };
-        s.* = engine.cell.flat(engine.cell.sprite(at[0], at[1], art_props.weather.drop, 1, 1));
+        sprite.* = engine.cell.flat(engine.cell.sprite(at[0], at[1], art_props.weather.drop, 1, 1));
     }
 
     return count;
@@ -55,34 +55,34 @@ pub fn splashes(
     view: [2]f32,
 ) usize {
     if (rain <= 0) return 0;
-    const cell: f32 = splash_cell;
+    const cell_px: f32 = splash_cell;
     const first = [2]i32{
-        @intFromFloat(@floor((cam[0] - engine.layout.tile_px) / cell)),
-        @intFromFloat(@floor((cam[1] - engine.layout.tile_px) / cell)),
+        @intFromFloat(@floor((cam[0] - engine.layout.tile_px) / cell_px)),
+        @intFromFloat(@floor((cam[1] - engine.layout.tile_px) / cell_px)),
     };
 
     const last = [2]i32{
-        @intFromFloat(@floor((cam[0] + view[0]) / cell)),
-        @intFromFloat(@floor((cam[1] + view[1]) / cell)),
+        @intFromFloat(@floor((cam[0] + view[0]) / cell_px)),
+        @intFromFloat(@floor((cam[1] + view[1]) / cell_px)),
     };
 
     const share: u32 = @intFromFloat(rain * splash_share * splash_scale);
     var n: usize = 0;
-    var cy = first[1];
-    while (cy <= last[1]) : (cy += 1) {
-        var cx = first[0];
-        while (cx <= last[0]) : (cx += 1) {
+    var row = first[1];
+    while (row <= last[1]) : (row += 1) {
+        var column = first[0];
+        while (column <= last[0]) : (column += 1) {
             if (n == out.len) return n;
-            const id_x = @as(u32, @bitCast(cx)) *% cell_id_x;
-            const id: usize = id_x +% @as(u32, @bitCast(cy)) *% cell_id_y;
+            const id_x = @as(u32, @bitCast(column)) *% cell_id_x;
+            const id: usize = id_x +% @as(u32, @bitCast(row)) *% cell_id_y;
             const life = tick + rain_hash(id, 6) % splash_ticks;
             const spot = life / splash_ticks;
             if (rain_hash(id, spot +% 13) % splash_scale >= share) continue;
             const x: f32 = @floatFromInt(rain_hash(id, spot) % splash_cell);
             const y: f32 = @floatFromInt(rain_hash(id, spot +% 7) % splash_cell);
             const phase = life % splash_ticks * art_props.weather.splash.len / splash_ticks;
-            const corner = [2]f32{ @floatFromInt(cx), @floatFromInt(cy) };
-            const at = [2]f32{ corner[0] * cell + x, corner[1] * cell + y };
+            const corner = [2]f32{ @floatFromInt(column), @floatFromInt(row) };
+            const at = [2]f32{ corner[0] * cell_px + x, corner[1] * cell_px + y };
             out[n] = engine.cell.flat(
                 engine.cell.sprite(at[0], at[1], art_props.weather.splash[phase], 1, 1),
             );
@@ -95,41 +95,38 @@ pub fn splashes(
 
 pub fn puddles(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
     var n: usize = 0;
-    const w = &overworld.baked;
-    for (w.puddle_pos, w.puddle_fill, 0..) |p, fill, i| {
+    const baked = &overworld.baked;
+    for (baked.puddle_pos, baked.puddle_fill, 0..) |pos, fill, i| {
         if (n == out.len) break;
         if (game.vitals.wetness < fill) continue;
-        const c = art_props.weather.puddle[i % art_props.weather.puddle.len];
-        const s = engine.cell.flat(engine.cell.sprite(p[0], p[1], c, 1, 1));
-        if (!engine.cull.visible(s, cam, view)) continue;
-        out[n] = s;
+        const cell = art_props.weather.puddle[i % art_props.weather.puddle.len];
+        const sprite = engine.cell.flat(engine.cell.sprite(pos[0], pos[1], cell, 1, 1));
+        if (!engine.cull.visible(sprite, cam, view)) continue;
+        out[n] = sprite;
         n += 1;
     }
 
     return n;
 }
 
-pub fn leaves(out: []engine.layout.Sprite, windy: f32, t: f32, cam: [2]f32, view: [2]f32) usize {
+pub fn leaves(out: []engine.layout.Sprite, windy: f32, time: f32, cam: [2]f32, view: [2]f32) usize {
     const count = @min(out.len, @as(usize, @intFromFloat(@round(windy * max_leaves))));
     const span = [2]f32{ view[0] + 2 * rain_margin, view[1] + 2 * rain_margin };
-    for (out[0..count], 0..) |*s, i| {
-        const fi: f32 = @floatFromInt(i);
-        const x0: f32 = @floatFromInt(rain_hash(i, 3) % rain_spread);
-        const y0: f32 = @floatFromInt(rain_hash(i, 4) % rain_spread);
-        const x = @mod(x0 - t * leaf_px, span[0]);
-        const fall = @mod(y0 + t * leaf_px / leaf_fall_ratio, span[1]);
-        const y = fall + @sin(t * leaf_bob_rate + fi) * leaf_bob;
-        const turn = (@as(
-            usize,
-            @intFromFloat(t),
-        ) / tumble_ticks + i) % art_props.weather.leaf_frames;
-        const tx = art_props.weather.leaf[i % 2] + turn;
-        var c: engine.layout.Cell = @bitCast(
-            engine.cell.at(@intCast(tx), art_props.weather.leaf_ty),
-        );
-        c.flip = i % 3 == 0;
+    for (out[0..count], 0..) |*sprite, i| {
+        const phase: f32 = @floatFromInt(i);
+        const start_x: f32 = @floatFromInt(rain_hash(i, 3) % rain_spread);
+        const start_y: f32 = @floatFromInt(rain_hash(i, 4) % rain_spread);
+        const x = @mod(start_x - time * leaf_px, span[0]);
+        const fall = @mod(start_y + time * leaf_px / leaf_fall_ratio, span[1]);
+        const y = fall + @sin(time * leaf_bob_rate + phase) * leaf_bob;
+        const tumble = @as(usize, @intFromFloat(time)) / tumble_ticks;
+        const turn = (tumble + i) % art_props.weather.leaf_frames;
+        const column = art_props.weather.leaf[i % 2] + turn;
+        const leaf = engine.cell.at(@intCast(column), art_props.weather.leaf_ty);
+        var cell: engine.layout.Cell = @bitCast(leaf);
+        cell.flip = i % 3 == 0;
         const at = [2]f32{ @floor(cam[0] - rain_margin + x), @floor(cam[1] - rain_margin + y) };
-        s.* = engine.cell.flat(engine.cell.sprite(at[0], at[1], @bitCast(c), 1, 1));
+        sprite.* = engine.cell.flat(engine.cell.sprite(at[0], at[1], @bitCast(cell), 1, 1));
     }
 
     return count;
@@ -137,81 +134,82 @@ pub fn leaves(out: []engine.layout.Sprite, windy: f32, t: f32, cam: [2]f32, view
 
 test "rain falls as drops over the view and splashes on the ground, none when clear" {
     const t = std.testing;
-    var g = Game.init();
+    var game = Game.init();
     var buf: [2048]engine.layout.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
-    const cam = overworld.camera(scene.focus(&g, .{}), view);
+    const cam = overworld.camera(scene.focus(&game, .{}), view);
     const count = struct {
-        fn f(list: []const engine.layout.Sprite, c: u32) usize {
-            var n: usize = 0;
-            for (list) |s| n += @intFromBool(s.cell == c);
-            return n;
+        fn cells_in(list: []const engine.layout.Sprite, cell: u32) usize {
+            var found: usize = 0;
+            for (list) |sprite| found += @intFromBool(sprite.cell == cell);
+            return found;
         }
-    }.f;
-    g.weather_forced = .{};
-    const dry = scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{});
+    }.cells_in;
+    game.weather_forced = .{};
+    const dry = scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     try t.expectEqual(@as(usize, 0), count(dry, art_props.weather.drop));
-    g.weather_forced = .{ .kind = .rain, .strength = 1 };
-    const wet = scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{});
+    game.weather_forced = .{ .kind = .rain, .strength = 1 };
+    const wet = scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     try t.expectEqual(@as(usize, max_drops), count(wet, art_props.weather.drop));
     var splashed: usize = 0;
-    for (art_props.weather.splash) |c| splashed += count(wet, c);
+    for (art_props.weather.splash) |cell| splashed += count(wet, cell);
     try t.expect(splashed > 20 and splashed < 100);
-    for (wet) |s| if (s.cell == art_props.weather.drop) {
-        try t.expect(s.x >= cam[0] - rain_margin and s.x < cam[0] + view[0] + rain_margin);
-        try t.expect(engine.cull.is_flat(s));
+    for (wet) |sprite| if (sprite.cell == art_props.weather.drop) {
+        const past_left = sprite.x >= cam[0] - rain_margin;
+        try t.expect(past_left and sprite.x < cam[0] + view[0] + rain_margin);
+        try t.expect(engine.cull.is_flat(sprite));
     };
-    var a: [256]engine.layout.Sprite = undefined;
-    var b: [256]engine.layout.Sprite = undefined;
-    const here = a[0..splashes(&a, 1, 50, .{ 300, 300 }, view)];
-    const there = b[0..splashes(&b, 1, 50, .{ 307, 296 }, view)];
+    var here_buf: [256]engine.layout.Sprite = undefined;
+    var there_buf: [256]engine.layout.Sprite = undefined;
+    const here = here_buf[0..splashes(&here_buf, 1, 50, .{ 300, 300 }, view)];
+    const there = there_buf[0..splashes(&there_buf, 1, 50, .{ 307, 296 }, view)];
     var kept: usize = 0;
-    for (here) |s| for (there) |o| {
-        kept += @intFromBool(s.x == o.x and s.y == o.y and s.cell == o.cell);
+    for (here) |sprite| for (there) |other| {
+        const same_spot = sprite.x == other.x and sprite.y == other.y;
+        kept += @intFromBool(same_spot and sprite.cell == other.cell);
     };
     try t.expect(kept + 12 > here.len and kept > 20);
 }
 
 test "puddles fill with the wet, leaves fly only in a windy spell" {
     const t = std.testing;
-    var g = Game.init();
-    g.weather_forced = .{};
+    var game = Game.init();
+    game.weather_forced = .{};
     var buf: [2432]engine.layout.Sprite = undefined;
     const view = [2]f32{ 4000, 4000 };
     const cam = [2]f32{ 0, 0 };
     const count = struct {
-        fn f(list: []const engine.layout.Sprite) usize {
-            var n: usize = 0;
-            for (list) |s| for (art_props.weather.puddle) |c| {
-                n += @intFromBool(s.cell == c);
+        fn puddles_in(list: []const engine.layout.Sprite) usize {
+            var found: usize = 0;
+            for (list) |sprite| for (art_props.weather.puddle) |cell| {
+                found += @intFromBool(sprite.cell == cell);
             };
-            return n;
+            return found;
         }
-    }.f;
-    const dry = scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{});
+    }.puddles_in;
+    const count_leaves = struct {
+        fn leaves_in(list: []const engine.layout.Sprite) usize {
+            var found: usize = 0;
+            for (list) |sprite| {
+                const cell: engine.layout.Cell = @bitCast(sprite.cell);
+                const leaf_row = cell.ty == art_props.weather.leaf_ty;
+                const in_strip = cell.tx >= art_props.weather.leaf[0] and
+                    cell.tx < art_props.weather.leaf[1] + art_props.weather.leaf_frames;
+                found += @intFromBool(leaf_row and in_strip);
+            }
+            return found;
+        }
+    }.leaves_in;
+    const dry = scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     try t.expectEqual(@as(usize, 0), count(dry));
-    g.vitals.wetness = 0.5;
-    const some = count(scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{}));
-    g.vitals.wetness = 1;
-    const all = count(scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{}));
+    game.vitals.wetness = 0.5;
+    const some = count(scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
+    game.vitals.wetness = 1;
+    const all = count(scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
     try t.expect(some > 0 and some < all and all == overworld.baked.puddle_pos.len);
-    var leaves_seen: usize = 0;
-    for (scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{})) |s| {
-        const c: engine.layout.Cell = @bitCast(s.cell);
-        const leaf_row = c.ty == art_props.weather.leaf_ty;
-        const in_strip = c.tx >= art_props.weather.leaf[0] and
-            c.tx < art_props.weather.leaf[1] + art_props.weather.leaf_frames;
-        leaves_seen += @intFromBool(leaf_row and in_strip);
-    }
-    try t.expectEqual(@as(usize, 0), leaves_seen);
-    g.weather_forced = .{ .kind = .windy, .strength = 1 };
-    leaves_seen = 0;
-    for (scene.sprites(&buf, &g, .{}, cam, view, &.{}, &.{})) |s| {
-        const c: engine.layout.Cell = @bitCast(s.cell);
-        const leaf_row = c.ty == art_props.weather.leaf_ty;
-        const in_strip = c.tx >= art_props.weather.leaf[0] and
-            c.tx < art_props.weather.leaf[1] + art_props.weather.leaf_frames;
-        leaves_seen += @intFromBool(leaf_row and in_strip);
-    }
-    try t.expectEqual(@as(usize, max_leaves), leaves_seen);
+    const calm = count_leaves(scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
+    try t.expectEqual(@as(usize, 0), calm);
+    game.weather_forced = .{ .kind = .windy, .strength = 1 };
+    const windy = count_leaves(scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
+    try t.expectEqual(@as(usize, max_leaves), windy);
 }

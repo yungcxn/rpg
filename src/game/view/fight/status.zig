@@ -57,26 +57,26 @@ pub const tint_ticks = 30;
 
 /// mob i's status tint: its statuses' tints in turn, none without one
 pub fn tint(game: *const Game, i: usize) palette.Tint {
-    const c = Status.Carrier.mob(i);
-    if (game.statuses.is_stunned(c)) return .dark;
+    const carrier = Status.Carrier.mob(i);
+    if (game.statuses.is_stunned(carrier)) return .dark;
     var shown: [std.enums.values(status.Kind).len]palette.Tint = undefined;
-    var n: usize = 0;
+    var tints: usize = 0;
     for (std.enums.values(status.Kind)) |kind| {
-        if (tint_of(kind) == .none or game.statuses.stacks(c, kind) == 0) continue;
-        shown[n] = tint_of(kind);
-        n += 1;
+        if (tint_of(kind) == .none or game.statuses.stacks(carrier, kind) == 0) continue;
+        shown[tints] = tint_of(kind);
+        tints += 1;
     }
-    if (n == 0) return .none;
-    return shown[game.tick / tint_ticks % n];
+    if (tints == 0) return .none;
+    return shown[game.tick / tint_ticks % tints];
 }
 
 /// mob i's sprite in its status tint
-pub fn tinted(game: *const Game, i: usize, s: engine.layout.Sprite) engine.layout.Sprite {
-    const t = tint(game, i);
-    if (t == .none) return s;
-    var out = s;
-    var cell: engine.layout.Cell = @bitCast(s.cell);
-    cell.tint = @backingInt(t);
+pub fn tinted(game: *const Game, i: usize, sprite: engine.layout.Sprite) engine.layout.Sprite {
+    const mob_tint = tint(game, i);
+    if (mob_tint == .none) return sprite;
+    var out = sprite;
+    var cell: engine.layout.Cell = @bitCast(sprite.cell);
+    cell.tint = @backingInt(mob_tint);
     out.cell = @bitCast(cell);
     return out;
 }
@@ -85,18 +85,17 @@ pub fn tinted(game: *const Game, i: usize, s: engine.layout.Sprite) engine.layou
 // part burnt off shows the end px darker)
 fn hp_bar(sorted: *Sorted, game: *const Game, i: usize, key: f32) void {
     const mobs = &game.mobs;
-    const c = Status.Carrier.mob(i);
-    if (game.statuses.stacks(c, .burn) == 0) return;
-    const hp = @as(f32, @floatFromInt(mobs.hp[i])) - game.statuses.burning(c);
+    const carrier = Status.Carrier.mob(i);
+    if (game.statuses.stacks(carrier, .burn) == 0) return;
+    const hp = @as(f32, @floatFromInt(mobs.hp[i])) - game.statuses.burning(carrier);
     const most: f32 = @floatFromInt(mobs.row(i).hp);
     const fill = @min(view_mobs.bar_w * hp / most, view_mobs.bar_w);
     const pos = mobs.pos[i];
     const left = pos[0] + (mobs.row(i).size - view_mobs.bar_w) / 2 - particles.origin[0];
-    const top = pos[1] + view_mobs.tops.get(
-        mobs.kind[i],
-    ) - view_mobs.bar_dy + 1 - particles.origin[1];
-    for (0..view_mobs.bar_w) |x| {
-        const at: f32 = @floatFromInt(x);
+    const kind_top = view_mobs.tops.get(mobs.kind[i]);
+    const top = pos[1] + kind_top - view_mobs.bar_dy + 1 - particles.origin[1];
+    for (0..view_mobs.bar_w) |column| {
+        const at: f32 = @floatFromInt(column);
         const color: palette.Color = color: {
             if (at + 1 <= fill) break :color .red;
             if (at < fill) break :color .wine;
@@ -111,15 +110,16 @@ fn hp_bar(sorted: *Sorted, game: *const Game, i: usize, key: f32) void {
 // a burning mob's flames: a flame a stack standing on its body, spread over it, flickering
 // out of step, drawn over it
 fn flames(sorted: *Sorted, game: *const Game, i: usize, key: f32) void {
-    const n = game.statuses.stacks(Status.Carrier.mob(i), .burn);
-    if (n == 0) return;
-    const b = game.mobs.body_of(i);
-    for (0..n) |k| {
-        const share = (@as(f32, @floatFromInt(k)) + 0.5) / @as(f32, @floatFromInt(n));
-        const x = b[0] + b[2] * share - 8;
-        const sway: f32 = if ((game.tick / 6 + k) % 2 == 0) 0 else 1;
-        const y = b[1] + b[3] * flame_on_body - 14 - sway;
-        const frame = art_fx.flame[(game.tick / flame_frame_ticks + k * 2 + i) % art_fx.flame.len];
+    const stacks = game.statuses.stacks(Status.Carrier.mob(i), .burn);
+    if (stacks == 0) return;
+    const body = game.mobs.body_of(i);
+    for (0..stacks) |flame| {
+        const share = (@as(f32, @floatFromInt(flame)) + 0.5) / @as(f32, @floatFromInt(stacks));
+        const x = body[0] + body[2] * share - 8;
+        const sway: f32 = if ((game.tick / 6 + flame) % 2 == 0) 0 else 1;
+        const y = body[1] + body[3] * flame_on_body - 14 - sway;
+        const flicker = game.tick / flame_frame_ticks + flame * 2 + i;
+        const frame = art_fx.flame[flicker % art_fx.flame.len];
         sorted.add_keyed(engine.cell.sprite(@round(x), @round(y), frame, 1, 1), key + flame_over);
     }
 }
@@ -138,23 +138,23 @@ pub fn add(sorted: *Sorted, game: *const Game, i: usize, key: f32) void {
         mobs.pos[i][0] + mobs.row(i).size / 2,
         mobs.pos[i][1] + view_mobs.tops.get(mobs.kind[i]) - view_mobs.bar_dy - fatigue.lift_px,
     };
-    const c = Status.Carrier.mob(i);
+    const carrier = Status.Carrier.mob(i);
     var count: f32 = 0;
     for (std.enums.values(status.Kind)) |kind| {
-        if (cell_of(kind) != null) count += @floatFromInt(game.statuses.stacks(c, kind));
+        if (cell_of(kind) != null) count += @floatFromInt(game.statuses.stacks(carrier, kind));
     }
-    const f = mobs.fatigue[i];
-    const beside = f.marked() and f.shown() != null;
+    const mob_fatigue = mobs.fatigue[i];
+    const beside = mob_fatigue.marked() and mob_fatigue.shown() != null;
     const left = if (beside) mid[0] + first_dx else mid[0] - (count - 1) * gap_px / 2;
-    var n: f32 = 0;
+    var pip: f32 = 0;
     for (std.enums.values(status.Kind)) |kind| {
         const cell = cell_of(kind) orelse continue;
-        for (0..game.statuses.stacks(c, kind)) |_| {
-            const x = @round(left + n * gap_px) - fatigue.mid_px;
+        for (0..game.statuses.stacks(carrier, kind)) |_| {
+            const x = @round(left + pip * gap_px) - fatigue.mid_px;
             const y = @round(mid[1]) - fatigue.mid_px;
-            const k = key + Sorted.key_bias.poise_bar;
-            sorted.add_keyed(engine.cell.flat(engine.cell.sprite(x, y, cell, 1, 1)), k);
-            n += 1;
+            const pip_key = key + Sorted.key_bias.poise_bar;
+            sorted.add_keyed(engine.cell.flat(engine.cell.sprite(x, y, cell, 1, 1)), pip_key);
+            pip += 1;
         }
     }
 }
@@ -167,45 +167,45 @@ test "a pip per stack, slow, annoying and poison, none for the player's mend" {
     try t.expectEqual(null, cell_of(.mend));
 }
 
-test "a view_mobs's tint: cold slowed, green poisoned, both in turn, none annoying" {
+test "a mob's tint: cold slowed, green poisoned, both in turn, none annoying" {
     const t = std.testing;
-    var g = Game.init_plain();
-    const c = Status.Carrier.mob(0);
-    try t.expectEqual(palette.Tint.none, tint(&g, 0));
-    g.statuses.add(c, .annoying, 60, 1);
-    try t.expectEqual(palette.Tint.none, tint(&g, 0));
-    g.statuses.clear(c);
-    g.statuses.add(c, .slow, 60, 1);
-    try t.expectEqual(palette.Tint.cold, tint(&g, 0));
-    g.statuses.add(c, .poison, 60, 1);
+    var game = Game.init_plain();
+    const carrier = Status.Carrier.mob(0);
+    try t.expectEqual(palette.Tint.none, tint(&game, 0));
+    game.statuses.add(carrier, .annoying, 60, 1);
+    try t.expectEqual(palette.Tint.none, tint(&game, 0));
+    game.statuses.clear(carrier);
+    game.statuses.add(carrier, .slow, 60, 1);
+    try t.expectEqual(palette.Tint.cold, tint(&game, 0));
+    game.statuses.add(carrier, .poison, 60, 1);
     var seen: std.EnumSet(palette.Tint) = .empty;
-    for (0..2 * tint_ticks) |k| {
-        g.tick = @intCast(k);
-        seen.insert(tint(&g, 0));
+    for (0..2 * tint_ticks) |tick| {
+        game.tick = @intCast(tick);
+        seen.insert(tint(&game, 0));
     }
     try t.expect(seen.eql(.initMany(&.{ .cold, .poison })));
-    const cell: engine.layout.Cell = @bitCast(tinted(&g, 0, view_mobs.sprite(&g, 0)).cell);
+    const cell: engine.layout.Cell = @bitCast(tinted(&game, 0, view_mobs.sprite(&game, 0)).cell);
     try t.expect(cell.tint != 0);
 }
 
-test "a burning view_mobs's hp bar: red to its hp, the burning px darker, none unburnt" {
+test "a burning mob's hp bar: red to its hp, the burning px darker, none unburnt" {
     const t = std.testing;
-    var g = Game.init_plain();
-    const c = Status.Carrier.mob(0);
+    var game = Game.init_plain();
+    const carrier = Status.Carrier.mob(0);
     var sorted: Sorted = .{};
-    hp_bar(&sorted, &g, 0, 0);
+    hp_bar(&sorted, &game, 0, 0);
     try t.expectEqual(0, sorted.n);
-    g.statuses.add(c, .burn, 600, 3);
-    const most = g.mobs.row(0).hp;
-    g.mobs.hp[0] = most / 2;
-    for (0..30) |_| _ = g.statuses.burn(c);
-    hp_bar(&sorted, &g, 0, 0);
+    game.statuses.add(carrier, .burn, 600, 3);
+    const most = game.mobs.row(0).hp;
+    game.mobs.hp[0] = most / 2;
+    for (0..30) |_| _ = game.statuses.burn(carrier);
+    hp_bar(&sorted, &game, 0, 0);
     try t.expectEqual(view_mobs.bar_w, sorted.n);
     var reds: usize = 0;
     var wines: usize = 0;
-    for (sorted.items[0..sorted.n]) |k| {
-        reds += @intFromBool(k.s.cell == particles.shape_cell(.dot, .red, true));
-        wines += @intFromBool(k.s.cell == particles.shape_cell(.dot, .wine, true));
+    for (sorted.items[0..sorted.n]) |keyed| {
+        reds += @intFromBool(keyed.s.cell == particles.shape_cell(.dot, .red, true));
+        wines += @intFromBool(keyed.s.cell == particles.shape_cell(.dot, .wine, true));
     }
     try t.expect(reds >= 3 and reds <= view_mobs.bar_w / 2);
     try t.expect(wines <= 1);

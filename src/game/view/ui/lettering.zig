@@ -92,15 +92,15 @@ test "text: words where the pen puts them, cursive leaning left, markers drawn a
     var buf: [16]engine.layout.Sprite = undefined;
     const n = text_at(&buf, "Ab _cd_ e", 10, 20, .{});
     try t.expectEqual(@as(usize, 5), n);
-    const a = art_font.glyph_index('A').?;
-    const b = art_font.glyph_index('b').?;
-    const c = art_font.glyph_index('c').?;
+    const upper_a = art_font.glyph_index('A').?;
+    const lower_b = art_font.glyph_index('b').?;
+    const lower_c = art_font.glyph_index('c').?;
     try t.expectEqual(@as(f32, 10), buf[0].x);
-    try t.expectEqual(10 + @as(f32, @floatFromInt(art_font.upright[a] + text.gap)), buf[1].x);
+    try t.expectEqual(10 + @as(f32, @floatFromInt(art_font.upright[upper_a] + text.gap)), buf[1].x);
     const word2 = 10 + @as(f32, @floatFromInt(text.layout.line_px("Ab") + text.space));
     try t.expectEqual(word2 - art_font.cursive_lead, buf[2].x);
-    try t.expectEqual(art_font.glyph(c, .cursive), buf[2].cell);
-    try t.expectEqual(art_font.glyph(b, .plain), buf[1].cell);
+    try t.expectEqual(art_font.glyph(lower_c, .cursive), buf[2].cell);
+    try t.expectEqual(art_font.glyph(lower_b, .plain), buf[1].cell);
     const word3 = word2 + @as(f32, @floatFromInt(text.layout.line_px("_cd_") + text.space));
     try t.expectEqual(word3, buf[4].x);
 }
@@ -116,7 +116,9 @@ test "text: a person's letters drop in, a mob's static runs ahead, a turn scroll
     const mob: Ink = .{ .typing = .{ .ticks = dialogue.letter_ticks, .voice = .machine } };
     const n = text_at(&buf, "Clunk sold", 0, 0, mob);
     try t.expectEqual(@as(usize, 1 + static_ahead), n);
-    for (buf[1..n]) |s| try t.expect(std.mem.indexOfScalar(u32, &art_hud.static, s.cell) != null);
+    for (buf[1..n]) |sprite| {
+        try t.expect(std.mem.indexOfScalar(u32, &art_hud.static, sprite.cell) != null);
+    }
     const page = "One\nTwo\nSix";
     try t.expectEqual(@as(usize, 9), text_at(&buf, page, 0, 0, .{ .scroll = 2 }));
     try t.expectEqual(@as(usize, 6), text_at(&buf, page, 0, 0, .{ .scroll = 4 }));
@@ -133,17 +135,17 @@ test "fit's extent of every look matches the px these sprites draw" {
         const setting: Ink = .{ .plain = look.plain, .bold = look.bold };
         const n = text_at(&buf, sample, 0, 0, setting);
         var want = [4]f32{ 1e9, 1e9, -1e9, -1e9 };
-        for (buf[0..n]) |s| {
-            const b = @import("../../art/base/measure.zig").px_bounds(s);
-            want[0] = @min(want[0], b[0]);
-            want[1] = @min(want[1], b[1]);
-            want[2] = @max(want[2], b[2]);
-            want[3] = @max(want[3], b[3]);
+        for (buf[0..n]) |sprite| {
+            const bounds = @import("../../art/base/measure.zig").px_bounds(sprite);
+            want[0] = @min(want[0], bounds[0]);
+            want[1] = @min(want[1], bounds[1]);
+            want[2] = @max(want[2], bounds[2]);
+            want[3] = @max(want[3], bounds[3]);
         }
-        const e = text.layout.extent(sample, look);
-        try std.testing.expectEqual(@as(i32, @intFromFloat(want[0])), e.left);
-        try std.testing.expectEqual(@as(i32, @intFromFloat(want[2])), e.right);
-        try std.testing.expect(e.top <= @as(i32, @intFromFloat(want[1])));
-        try std.testing.expect(e.bottom >= @as(i32, @intFromFloat(want[3])));
+        const extent = text.layout.extent(sample, look);
+        try std.testing.expectEqual(@as(i32, @intFromFloat(want[0])), extent.left);
+        try std.testing.expectEqual(@as(i32, @intFromFloat(want[2])), extent.right);
+        try std.testing.expect(extent.top <= @as(i32, @intFromFloat(want[1])));
+        try std.testing.expect(extent.bottom >= @as(i32, @intFromFloat(want[3])));
     };
 }

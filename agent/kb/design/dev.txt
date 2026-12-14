@@ -296,4 +296,6 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   A named condition is evaluated at once: name the whole and/or chain in its order, never
   its tail apart from its head (Onlooker's startle, Herd.whistle, Fatigue's reverses grew
   step_tick, hit_by and spots, 2026-12-14); a float range flipped (x >= 0 vs x < 0) is NaN
-  unsafe, keep its sense.
+  unsafe, keep its sense. A chain of early returns on one kind stays a chain (view mobs.sprite
+  as a switch grew view.scene.sprites by 535 bytes), and a returned struct stays a literal in
+  the return, not a local (grip_at grew 8 bytes; 2026-12-14).

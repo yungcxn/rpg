@@ -3,21 +3,19 @@ const Game = @import("../../Game.zig");
 const Mobs = @import("../../entities/Mobs.zig");
 const timings = @import("../timings.zig");
 const mob_cues = @import("../../entities/mobs/cues.zig");
-
-const gallop_ticks = 3;
-
-comptime {
-    const a = mob_kinds.table.get(.collie).attacks;
-    if (a.len != 2 or !a[0].parry or a[1].parry) {
-        @compileError("Move no longer matches the collie row's attacks");
-    }
-}
-
 const art_collie = @import("../../art/mobs/collie.zig");
 const engine = @import("engine");
 const mob_kinds = @import("../../entities/mobs/kinds.zig");
 const Herd = @import("../../entities/mobs/Herd.zig");
 const art_crab = @import("../../art/mobs/crab.zig");
+
+const gallop_ticks = 3;
+
+comptime {
+    const attacks = mob_kinds.table.get(.collie).attacks;
+    const nip_then_drive = attacks.len == 2 and attacks[0].parry and !attacks[1].parry;
+    if (!nip_then_drive) @compileError("Move no longer matches the collie row's attacks");
+}
 
 pub const on_feet = timings.feet_cells(&.{}, &.{
     art_collie.trot,    art_collie.crouch, art_collie.nip, art_collie.drive, art_collie.hurt,

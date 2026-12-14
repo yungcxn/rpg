@@ -18,8 +18,8 @@ const laid_foot = [2]f32{ engine.layout.tile_px / 2, 13 };
 pub fn add_objects(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (overworld.baked.obj_pos, overworld.baked.obj_kind, 0..) |pos, kind, i| {
         if (game.progress.gone.isSet(i)) continue;
-        const sp = engine.cell.sprite(pos[0], pos[1], timings.object_cell(kind), 1, 1);
-        if (engine.cull.casts_in(sp, cam, view)) sorted.add(sp);
+        const sprite = engine.cell.sprite(pos[0], pos[1], timings.object_cell(kind), 1, 1);
+        if (engine.cull.casts_in(sprite, cam, view)) sorted.add(sprite);
     }
 
     if (game.carry.shot) |shot| {
@@ -28,16 +28,16 @@ pub fn add_objects(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32
             shot.pos[0] - engine.layout.tile_px / 2,
             shot.pos[1] - engine.layout.tile_px - shot.z,
         };
-        const sp = engine.cell.sprite(at[0], at[1], cell, 1, 1);
-        sorted.add_keyed(sp, shot.pos[1] + Sorted.key_bias.shot);
+        const sprite = engine.cell.sprite(at[0], at[1], cell, 1, 1);
+        sorted.add_keyed(sprite, shot.pos[1] + Sorted.key_bias.shot);
     }
 }
 
 pub fn add_loose(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     const parts = &game.parts;
     for (0..parts.n) |i| {
-        const s = particles.sprite(parts, i);
-        if (engine.cull.visible(s, cam, view)) sorted.add_keyed(s, parts.ground(i)[1]);
+        const sprite = particles.sprite(parts, i);
+        if (engine.cull.visible(sprite, cam, view)) sorted.add_keyed(sprite, parts.ground(i)[1]);
     }
 
     for (game.carry.drops.items) |dropped| if (dropped.alive) {
@@ -50,10 +50,11 @@ pub fn add_interactables(sorted: *Sorted, game: *const Game, cam: [2]f32, view: 
     for (overworld.baked.interactable_pos, overworld.baked.interactable_kind, 0..) |pos, kind, i| {
         const s = switch (kind) {
             .sign => engine.cell.sprite(pos[0], pos[1], art_props.things.sign, 1, 1),
-            .chest => engine.cell.sprite(pos[0], pos[1], if (game.progress.used.isSet(i))
-                art_props.things.chest_open
-            else
-                art_props.things.chest, 1, 1),
+            .chest => chest: {
+                const opened = game.progress.used.isSet(i);
+                const cell = if (opened) art_props.things.chest_open else art_props.things.chest;
+                break :chest engine.cell.sprite(pos[0], pos[1], cell, 1, 1);
+            },
             .vending => engine.cell.sprite(pos[0], pos[1], art_props.things.vending, 1, 2),
             .well, .dish, .door => continue,
         };
@@ -63,34 +64,34 @@ pub fn add_interactables(sorted: *Sorted, game: *const Game, cam: [2]f32, view: 
 }
 
 pub fn add_pickups(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
-    for (overworld.baked.pickup_pos, overworld.baked.pickup_item, 0..) |pos, it, i| {
+    for (overworld.baked.pickup_pos, overworld.baked.pickup_item, 0..) |pos, item, i| {
         if (game.progress.taken.isSet(i)) continue;
-        const s = engine.cell.sprite(pos[0], pos[1], catalog.table.get(it).icon, 1, 1);
-        if (!engine.cull.casts_in(s, cam, view)) continue;
-        sorted.add(s);
+        const sprite = engine.cell.sprite(pos[0], pos[1], catalog.table.get(item).icon, 1, 1);
+        if (!engine.cull.casts_in(sprite, cam, view)) continue;
+        sorted.add(sprite);
     }
 }
 
 // the burning flares and the bait lie on the ground as their icons, the icon's foot at the spot
 pub fn add_laid(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
-    const u = &game.uses;
-    for (u.flares.items) |f| {
-        if (f.live()) add_laid_one(sorted, f.at, art_props.items.scare_em, cam, view);
+    const uses = &game.uses;
+    for (uses.flares.items) |flare| {
+        if (flare.live()) add_laid_one(sorted, flare.at, art_props.items.scare_em, cam, view);
     }
-    if (u.bait.left > 0) add_laid_one(sorted, u.bait.at, art_props.items.ragebait, cam, view);
+    if (uses.bait.left > 0) add_laid_one(sorted, uses.bait.at, art_props.items.ragebait, cam, view);
 }
 
 pub fn add_laid_one(sorted: *Sorted, at: [2]f32, icon: u32, cam: [2]f32, view: [2]f32) void {
-    const s = engine.cell.sprite(at[0] - laid_foot[0], at[1] - laid_foot[1], icon, 1, 1);
-    if (engine.cull.casts_in(s, cam, view)) sorted.add(s);
+    const sprite = engine.cell.sprite(at[0] - laid_foot[0], at[1] - laid_foot[1], icon, 1, 1);
+    if (engine.cull.casts_in(sprite, cam, view)) sorted.add(sprite);
 }
 
 pub fn add_heart_pieces(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (overworld.baked.heart_piece_pos, 0..) |pos, i| {
         if (game.progress.pieces_taken.isSet(i)) continue;
-        const s = engine.cell.sprite(pos[0], pos[1], art_hud.heart_full, 1, 1);
-        if (!engine.cull.casts_in(s, cam, view)) continue;
-        sorted.add(s);
+        const sprite = engine.cell.sprite(pos[0], pos[1], art_hud.heart_full, 1, 1);
+        if (!engine.cull.casts_in(sprite, cam, view)) continue;
+        sorted.add(sprite);
     }
 }
 
@@ -104,6 +105,6 @@ pub fn add_dummy(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) 
         cell = @bitCast(art_dummy.lean_back);
         cell.flip = game.dummy.side < 0;
     }
-    const sp = engine.cell.sprite(dummy_at[0], dummy_at[1], @bitCast(cell), 1, 2);
-    if (engine.cull.casts_in(sp, cam, view)) sorted.add(sp);
+    const sprite = engine.cell.sprite(dummy_at[0], dummy_at[1], @bitCast(cell), 1, 2);
+    if (engine.cull.casts_in(sprite, cam, view)) sorted.add(sprite);
 }

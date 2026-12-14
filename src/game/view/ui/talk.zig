@@ -13,7 +13,10 @@ const arrow_blink_ticks = 20;
 const arrow_dx = 6;
 
 pub fn talk_box(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
-    const shown: ?Shown = if (game.talk) |t| .{ .talk = t, .speech = t.speech() } else null;
+    const shown: ?Shown = if (game.talk) |talk|
+        .{ .talk = talk, .speech = talk.speech() }
+    else
+        null;
     return box(out, game, view, shown);
 }
 
@@ -21,15 +24,15 @@ pub fn talk_box(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) us
 pub const Shown = struct { talk: Talk, speech: *const dialogue.Speech };
 
 pub fn box(out: []engine.layout.Sprite, game: *const Game, view: [2]f32, shown: ?Shown) usize {
-    const w = &game.ui.talk;
+    const window = &game.ui.talk;
     const size = windows.talk_size;
     const mid = view[1] - windows.talk_edge - @as(f32, @floatFromInt(size.h / 2));
-    const at = plate.window(out, w.*, size, view, mid);
+    const at = plate.window(out, window.*, size, view, mid);
     var n = at.n;
     const on = shown orelse return n;
     const talk = on.talk;
     const speech = on.speech;
-    if (!w.ready()) return n;
+    if (!window.ready()) return n;
     n += plate.tab(out[n..], at.x, at.y, speech.who, speech.voice == .person);
     const text_x = at.x + plate.inset;
     const text_y = at.y + windows.talk_text_dy;
@@ -55,9 +58,9 @@ pub fn box(out: []engine.layout.Sprite, game: *const Game, view: [2]f32, shown: 
     const style: lettering.Ink = .{ .tick = game.tick, .typing = typing };
     n += lettering.text_at(out[n..], page, text_x, text_y, style);
 
-    if (talk.done(speech) and !talk.last_page(speech) and game.tick / arrow_blink_ticks % 2 == 0) {
-        n += arrow(out[n..], at, size.w, 0);
-    }
+    const arrow_lit = game.tick / arrow_blink_ticks % 2 == 0;
+    const waits_on_next = talk.done(speech) and !talk.last_page(speech);
+    if (waits_on_next and arrow_lit) n += arrow(out[n..], at, size.w, 0);
 
     return n;
 }

@@ -47,13 +47,13 @@ pub fn add_shots(sorted: *Sorted, game: *const Game) void {
             if (spec.bounce) break :arc Shots.hop(age, life);
             break :arc 0;
         };
-        const b = shots.pos[i];
+        const center = shots.pos[i];
         const at = [2]f32{
-            b[0] - engine.layout.tile_px / 2,
-            b[1] - engine.layout.tile_px / 2 - arc,
+            center[0] - engine.layout.tile_px / 2,
+            center[1] - engine.layout.tile_px / 2 - arc,
         };
         const frame = frames[game.tick / shot_frame_ticks % frames.len];
-        sorted.add_keyed(engine.cell.sprite(at[0], at[1], frame, 1, 1), b[1] + spec.up);
+        sorted.add_keyed(engine.cell.sprite(at[0], at[1], frame, 1, 1), center[1] + spec.up);
     }
 }
 
@@ -61,22 +61,20 @@ pub fn add_shots(sorted: *Sorted, game: *const Game) void {
 pub fn add_crescent(sorted: *Sorted, game: *const Game, i: usize) void {
     const shots = &game.shots;
     const up = Shots.specs.get(.moon).up;
-    const d = shots.dir[i];
+    const dir = shots.dir[i];
     const at = shots.pos[i];
-    const level = @abs(d[0]) >= @abs(d[1]);
+    const level = @abs(dir[0]) >= @abs(dir[1]);
     const crescent = art_fx.moon_crescent;
-    const sprite = if (level) blk: {
-        var c: engine.layout.Cell = @bitCast(crescent.right);
-        c.flip = d[0] < 0;
+    const sprite = if (level) level: {
+        var cell: engine.layout.Cell = @bitCast(crescent.right);
+        cell.flip = dir[0] < 0;
         const x = at[0] - engine.layout.tile_px / 2;
-        break :blk engine.cell.sprite(x, at[1] - engine.layout.tile_px, @bitCast(c), 1, 2);
-    } else engine.cell.sprite(
-        at[0] - engine.layout.tile_px,
-        at[1] - engine.layout.tile_px / 2,
-        if (d[1] > 0) crescent.down else crescent.up,
-        2,
-        1,
-    );
+        break :level engine.cell.sprite(x, at[1] - engine.layout.tile_px, @bitCast(cell), 1, 2);
+    } else upright: {
+        const cell = if (dir[1] > 0) crescent.down else crescent.up;
+        const x = at[0] - engine.layout.tile_px;
+        break :upright engine.cell.sprite(x, at[1] - engine.layout.tile_px / 2, cell, 2, 1);
+    };
     sorted.add_keyed(sprite, at[1] + up);
 }
 
@@ -112,41 +110,36 @@ const thrown_fast_px = 4;
 // the blade's middle in its spec frames (assets/blades/glowy/thrown_<facing>.txt)
 const thrown_middle = 24;
 
+// the moon sword's mist: puffs spread across the cloud, sinking a little; they go from snow to
+// sky to a dithered blue with a purple underside, the outer ones fading out first
 pub fn add_cloud(sorted: *Sorted, game: *const Game, i: usize) void {
     const shots = &game.shots;
     const spec = Shots.specs.get(shots.kind[i]);
     const age = @as(f32, @floatFromInt(shots.age[i])) / @as(f32, @floatFromInt(spec.speeds.len));
-    const b = shots.box(i);
-    const wide = b[2] >= b[3];
+    const box = shots.box(i);
+    const wide = box[2] >= box[3];
     const wake = shots.kind[i] == .wake;
     const puffs: usize = if (wake) wake_specks else mist_puffs;
     const sizes: usize = if (wake) 2 else 3;
     const spot: u32 = @bitCast(shots.pos[i][0] + shots.pos[i][1]);
     const seed: u32 = if (wake) engine.hash.lowbias32(spot) else 0;
-    const d = shots.dir[i];
+    const dir = shots.dir[i];
     const count: f32 = @floatFromInt(puffs);
-    for (0..puffs) |k| {
-        const fk: f32 = @floatFromInt(k);
-        const from_middle = @abs(fk - (count - 1) / 2);
+    for (0..puffs) |puff| {
+        const place: f32 = @floatFromInt(puff);
+        const from_middle = @abs(place - (count - 1) / 2);
         if (age > 1 - from_middle * 0.08) continue;
-        const t = (fk + 0.5) / count;
-        const off = @as(f32, @floatFromInt((k * 5 + seed) % 7)) - 3;
+        const share = (place + 0.5) / count;
+        const scatter = @as(f32, @floatFromInt((puff * 5 + seed) % 7)) - 3;
         const trail: f32 = if (wake) wake_curve * from_middle * from_middle else 0;
-        const x = (if (wide) b[0] + t * b[2] else b[0] + b[2] / 2 + off) - d[0] * trail;
-        const y = (if (wide) b[1] + b[3] / 2 + off else b[1] + t * b[3]) - d[1] * trail +
-            age * mist_sink;
+        const x_on_box = if (wide) box[0] + share * box[2] else box[0] + box[2] / 2 + scatter;
+        const y_on_box = if (wide) box[1] + box[3] / 2 + scatter else box[1] + share * box[3];
+        const x = x_on_box - dir[0] * trail;
+        const y = y_on_box - dir[1] * trail + age * mist_sink;
         const stage: usize = @intFromFloat(@min(2, age * 3 + from_middle * 0.1));
-        const cell = art_fx.moon_mist[stage][(k + seed) % sizes];
-        sorted.add_keyed(
-            engine.cell.sprite(
-                x - engine.layout.tile_px / 2,
-                y - engine.layout.tile_px / 2,
-                cell,
-                1,
-                1,
-            ),
-            y + spec.up,
-        );
+        const cell = art_fx.moon_mist[stage][(puff + seed) % sizes];
+        const half = engine.layout.tile_px / 2;
+        sorted.add_keyed(engine.cell.sprite(x - half, y - half, cell, 1, 1), y + spec.up);
     }
 }
 
@@ -170,16 +163,16 @@ pub fn add_nova(sorted: *Sorted, game: *const Game) void {
 // flickering out of step, sorted with what stands near it
 pub fn add_fire_circle(sorted: *Sorted, game: *const Game) void {
     if (!game.fire_circle.on) return;
-    for (fire.flames(game), 0..) |f, k| {
-        const frame = art_fx.flame[(game.tick / circle_frame_ticks + k) % art_fx.flame.len];
-        const sp = engine.cell.sprite(
-            @round(f[0] - engine.layout.tile_px / 2),
-            @round(f[1] - 14),
+    for (fire.flames(game), 0..) |flame, index| {
+        const frame = art_fx.flame[(game.tick / circle_frame_ticks + index) % art_fx.flame.len];
+        const sprite = engine.cell.sprite(
+            @round(flame[0] - engine.layout.tile_px / 2),
+            @round(flame[1] - 14),
             frame,
             1,
             1,
         );
-        sorted.add_keyed(sp, f[1]);
+        sorted.add_keyed(sprite, flame[1]);
     }
 }
 
@@ -195,20 +188,21 @@ const shot_frames = std.EnumArray(Shots.Kind, []const u32).init(.{
 });
 
 test "effects: a flying shot is drawn on its box, every heading (the crescent sat 8 px over it)" {
-    var g = Game.init_plain();
+    var game = Game.init_plain();
     const headings = [_]@Vector(2, f32){ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } };
     for ([_]Shots.Kind{ .moon, .fire_ball, .inferno }) |kind| for (headings) |dir| {
-        g.shots.n = 0;
-        g.shots.spawn(kind, .player, .{ 200, 200 }, dir, 10);
+        game.shots.n = 0;
+        game.shots.spawn(kind, .player, .{ 200, 200 }, dir, 10);
         var sorted: Sorted = .{};
-        add_shots(&sorted, &g);
-        const s = sorted.items[0].s;
-        const size: engine.layout.Size = @bitCast(s.size);
+        add_shots(&sorted, &game);
+        const sprite = sorted.items[0].s;
+        const size: engine.layout.Size = @bitCast(sprite.size);
         const tile: f32 = engine.layout.tile_px;
-        const drawn = [2]f32{ s.x + tile * @as(f32, @floatFromInt(size.w)) / 2, s.y + tile *
-            @as(f32, @floatFromInt(size.h)) / 2 };
-        const b = g.shots.box(0);
-        try std.testing.expectEqual(b[0] + b[2] / 2, drawn[0]);
-        try std.testing.expectEqual(b[1] + b[3] / 2, drawn[1]);
+        const width: f32 = @floatFromInt(size.w);
+        const height: f32 = @floatFromInt(size.h);
+        const drawn = [2]f32{ sprite.x + tile * width / 2, sprite.y + tile * height / 2 };
+        const box = game.shots.box(0);
+        try std.testing.expectEqual(box[0] + box[2] / 2, drawn[0]);
+        try std.testing.expectEqual(box[1] + box[3] / 2, drawn[1]);
     };
 }

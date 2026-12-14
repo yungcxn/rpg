@@ -26,67 +26,74 @@ const squat_ground = 14;
 const squat_up_ground = 10;
 
 fn frame(game: *const Game) ?Frame {
-    const p = &game.player;
-    if (p.form != .human or p.flinching()) return null;
-    if (p.mode != .idle and p.mode != .walk and p.mode != .run) return null;
+    const player = &game.player;
+    if (player.form != .human or player.flinching()) return null;
+    const on_feet = switch (player.mode) {
+        .idle, .walk, .run => true,
+        else => false,
+    };
+    if (!on_feet) return null;
     const throw = game.carry.hold.throw;
     if (throw > 0) return .{ .pose = .throw, .at = @intFromBool(throw <= carry.throw_ticks / 2) };
     if (game.carry.held == null) return null;
     if (game.carry.hold.lift > carry.lift_ticks / 2) return .{ .pose = .squat, .at = 0 };
-    if (p.mode == .idle) return .{ .pose = .hold, .at = 1 };
-    return .{ .pose = .walk, .at = player_look.frame(p) % @as(u32, walk_head_top.len) };
+    if (player.mode == .idle) return .{ .pose = .hold, .at = 1 };
+    return .{ .pose = .walk, .at = player_look.frame(player) % @as(u32, walk_head_top.len) };
 }
 
-pub fn body(game: *const Game, me: engine.layout.Sprite) ?engine.layout.Sprite {
-    const f = frame(game) orelse return null;
-    const strips = switch (f.pose) {
+pub fn body(game: *const Game, figure: engine.layout.Sprite) ?engine.layout.Sprite {
+    const carry_frame = frame(game) orelse return null;
+    const strips = switch (carry_frame.pose) {
         .squat, .hold => art_player.lift,
         .walk => art_player.carry,
         .throw => art_player.throw,
     };
-    return engine.cell.sprite(me.x, me.y, strips.get(game.player.dir).cell(f.at), 1, 2);
+    const cell = strips.get(game.player.dir).cell(carry_frame.at);
+    return engine.cell.sprite(figure.x, figure.y, cell, 1, 2);
 }
 
 pub fn add_object(
     sorted: *Sorted,
     game: *const Game,
-    me: engine.layout.Sprite,
+    figure: engine.layout.Sprite,
     feet_key: f32,
-    i: usize,
+    object: usize,
 ) void {
     const key = feet_key + Sorted.key_bias.carried;
-    const cell = timings.object_cell(overworld.baked.obj_kind[i]);
-    const f = frame(game) orelse {
-        sorted.add_keyed(engine.cell.sprite(me.x, me.y - float_dy, cell, 1, 1), key);
+    const cell = timings.object_cell(overworld.baked.obj_kind[object]);
+    const carry_frame = frame(game) orelse {
+        sorted.add_keyed(engine.cell.sprite(figure.x, figure.y - float_dy, cell, 1, 1), key);
         return;
     };
-    const d = game.player.dir;
-    const ahead: f32 = switch (d) {
+    const dir = game.player.dir;
+    const ahead: f32 = switch (dir) {
         .left => -1,
         .right => 1,
         else => 0,
     };
-    if (f.pose == .squat) {
-        const up = d == .up;
+    if (carry_frame.pose == .squat) {
+        const up = dir == .up;
         const ground: f32 = if (up) squat_up_ground else squat_ground;
-        const on_ground = engine.cell.sprite(me.x + ahead * squat_reach, me.y + ground, cell, 1, 1);
+        const x = figure.x + ahead * squat_reach;
+        const on_ground = engine.cell.sprite(x, figure.y + ground, cell, 1, 1);
         sorted.add_keyed(on_ground, if (up) feet_key - 1 else key);
         return;
     }
-    const top = if (f.pose == .walk) walk_head_top[f.at] else hold_head_top;
-    const y = me.y + top + chest_below_head_top - object_top;
-    if (d == .down) {
-        sorted.add_keyed(engine.cell.sprite(me.x, y, cell, 1, 1), key);
+    const top = if (carry_frame.pose == .walk) walk_head_top[carry_frame.at] else hold_head_top;
+    const y = figure.y + top + chest_below_head_top - object_top;
+    if (dir == .down) {
+        sorted.add_keyed(engine.cell.sprite(figure.x, y, cell, 1, 1), key);
         sorted.add_keyed(
-            engine.cell.sprite(me.x, y, art_player.grip, 1, 1),
+            engine.cell.sprite(figure.x, y, art_player.grip, 1, 1),
             key + grip_over_object,
         );
         return;
     }
     const behind = feet_key + carried_behind;
-    if (d == .up) {
-        sorted.add_keyed(engine.cell.sprite(me.x - up_side_peek, y - up_depth, cell, 1, 1), behind);
+    if (dir == .up) {
+        const peek = engine.cell.sprite(figure.x - up_side_peek, y - up_depth, cell, 1, 1);
+        sorted.add_keyed(peek, behind);
         return;
     }
-    sorted.add_keyed(engine.cell.sprite(me.x + ahead * side_reach, y, cell, 1, 1), behind);
+    sorted.add_keyed(engine.cell.sprite(figure.x + ahead * side_reach, y, cell, 1, 1), behind);
 }

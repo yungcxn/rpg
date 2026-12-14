@@ -26,7 +26,7 @@ pub const Run = struct { hand: [2]f32, head: [2]f32, sag: f32 };
 /// the links of `run` in `look`, at the blade's sort key
 pub fn add(sorted: *Sorted, run: Run, look: u2, key: f32) void {
     var out: [max_sprites]engine.layout.Sprite = undefined;
-    for (sprites(run, look, &out)) |s| sorted.add_keyed(s, key);
+    for (sprites(run, look, &out)) |sprite| sorted.add_keyed(sprite, key);
 }
 
 /// the sprites, outlines first so no outline covers a link
@@ -45,35 +45,35 @@ pub fn sprites(
     if (links < 2) return out[0..0];
     var at: [max_links][2]f32 = undefined;
     var shapes: [max_links]particles.Shape = undefined;
-    for (1..links) |k| {
-        const t = @as(f32, @floatFromInt(k)) / @as(f32, @floatFromInt(links));
-        at[k] = curve(run.hand, bend, run.head, t);
-        const flat = k % 2 == 0;
-        shapes[k] = if (flat) shape_along(tangent(run.hand, bend, run.head, t)) else .dot;
+    for (1..links) |link| {
+        const share = @as(f32, @floatFromInt(link)) / @as(f32, @floatFromInt(links));
+        at[link] = curve(run.hand, bend, run.head, share);
+        const flat = link % 2 == 0;
+        shapes[link] = if (flat) shape_along(tangent(run.hand, bend, run.head, share)) else .dot;
     }
     const ink = particles.shape_cell(.plus, .ink, false);
     var n: usize = 0;
-    for (1..links) |k| {
-        const both = pixels(at[k], shapes[k]);
+    for (1..links) |link| {
+        const both = pixels(at[link], shapes[link]);
         out[n] = dot(both[0], ink);
         n += 1;
-        if (shapes[k] == .dot) continue;
+        if (shapes[link] == .dot) continue;
         out[n] = dot(both[1], ink);
         n += 1;
     }
     const tone = tones[look];
-    for (1..links) |k| {
-        const color = if (shapes[k] == .dot) tone[1] else tone[0];
-        out[n] = dot(at[k], particles.shape_cell(shapes[k], color, false));
+    for (1..links) |link| {
+        const color = if (shapes[link] == .dot) tone[1] else tone[0];
+        out[n] = dot(at[link], particles.shape_cell(shapes[link], color, false));
         n += 1;
     }
     return out[0..n];
 }
 
-fn dot(p: [2]f32, cell: u32) engine.layout.Sprite {
-    const o = particles.origin;
+fn dot(at: [2]f32, cell: u32) engine.layout.Sprite {
+    const origin = particles.origin;
     return engine.cell.flat(
-        engine.cell.sprite(@floor(p[0]) - o[0], @floor(p[1]) - o[1], cell, 1, 1),
+        engine.cell.sprite(@floor(at[0]) - origin[0], @floor(at[1]) - origin[1], cell, 1, 1),
     );
 }
 
@@ -93,22 +93,22 @@ fn tangent(a: [2]f32, b: [2]f32, c: [2]f32, t: f32) [2]f32 {
 }
 
 // a flat ring's 2 px shape along the chain: across, upright or on either diagonal
-fn shape_along(d: [2]f32) particles.Shape {
-    const ax = @abs(d[0]);
-    const ay = @abs(d[1]);
-    if (ax >= 2 * ay) return .wide;
-    if (ay >= 2 * ax) return .tall;
-    return if (d[0] * d[1] > 0) .slash else .lash;
+fn shape_along(direction: [2]f32) particles.Shape {
+    const run_x = @abs(direction[0]);
+    const run_y = @abs(direction[1]);
+    if (run_x >= 2 * run_y) return .wide;
+    if (run_y >= 2 * run_x) return .tall;
+    return if (direction[0] * direction[1] > 0) .slash else .lash;
 }
 
 // the px a shape inks put at `p` (particles' shape cells, from their origin px)
-fn pixels(p: [2]f32, shape: particles.Shape) [2][2]f32 {
+fn pixels(at: [2]f32, shape: particles.Shape) [2][2]f32 {
     return switch (shape) {
-        .wide => .{ p, .{ p[0] + 1, p[1] } },
-        .tall => .{ p, .{ p[0], p[1] - 1 } },
-        .slash => .{ .{ p[0], p[1] - 1 }, .{ p[0] + 1, p[1] } },
-        .lash => .{ p, .{ p[0] + 1, p[1] - 1 } },
-        else => .{ p, p },
+        .wide => .{ at, .{ at[0] + 1, at[1] } },
+        .tall => .{ at, .{ at[0], at[1] - 1 } },
+        .slash => .{ .{ at[0], at[1] - 1 }, .{ at[0] + 1, at[1] } },
+        .lash => .{ at, .{ at[0] + 1, at[1] - 1 } },
+        else => .{ at, at },
     };
 }
 
@@ -116,14 +116,14 @@ test "chain: links run from the hand to the head, outlines first, a hanging run 
     var out: [max_sprites]engine.layout.Sprite = undefined;
     const taut = sprites(.{ .hand = .{ 0, 0 }, .head = .{ 20, 0 }, .sag = 0 }, 0, &out);
     try std.testing.expect(taut.len >= 7 * 2);
-    const o = particles.origin;
+    const origin = particles.origin;
     var lowest: f32 = 0;
-    for (taut) |s| lowest = @max(lowest, s.y + o[1]);
+    for (taut) |sprite| lowest = @max(lowest, sprite.y + origin[1]);
     try std.testing.expect(lowest <= 1);
     var hung: [max_sprites]engine.layout.Sprite = undefined;
     const sag = sprites(.{ .hand = .{ 0, 0 }, .head = .{ 20, 0 }, .sag = 4 }, 1, &hung);
     lowest = 0;
-    for (sag) |s| lowest = @max(lowest, s.y + o[1]);
+    for (sag) |sprite| lowest = @max(lowest, sprite.y + origin[1]);
     try std.testing.expect(lowest >= 3);
     try std.testing.expectEqual(particles.shape_cell(.plus, .ink, false), sag[0].cell);
 }

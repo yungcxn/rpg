@@ -32,10 +32,14 @@ const hedge = @import("fight/hedge.zig");
 const boulderhead = @import("fight/boulderhead.zig");
 const things = @import("world/things.zig");
 const onlooker = @import("world/onlooker.zig");
-
 const View = @import("../View.zig");
+const art_props = @import("../art/props.zig");
+const art_sheet = @import("../art/base/sheet.zig");
+const grid = @import("../world/overworld/grid.zig");
+const player_look = @import("../player/look.zig");
+const player_health = @import("../player/health.zig");
 
-pub const min_view_w = @import("engine").frame.base_view[0];
+pub const min_view_w = engine.frame.base_view[0];
 pub const view_h = 180;
 
 pub const max_ui = 980;
@@ -47,8 +51,8 @@ pub fn shake(game: *const Game) [2]f32 {
 }
 
 pub fn focus(game: *const Game, look: View) [2]f32 {
-    const p = player_look.sprite_at(&game.player, look.draw_t);
-    return .{ p.x + engine.layout.tile_px / 2, p.y + engine.layout.tile_px };
+    const figure = player_look.sprite_at(&game.player, look.draw_t);
+    return .{ figure.x + engine.layout.tile_px / 2, figure.y + engine.layout.tile_px };
 }
 
 pub fn sprites(
@@ -107,47 +111,32 @@ pub fn sprites(
     return out[0..n];
 }
 
-// the moon sword's mist: puffs spread across the cloud, sinking a little; they go from snow to
-// sky to a dithered blue with a purple underside, the outer ones fading out first
-
-// px from a spike cell's top down to its foot (the drawn cells stand on it)
-
-// px the stone rolls a furrow turn, its cell's top over its foot, its eye over the ground, the
-// hands ahead of and over the feet
-// the stone rolls along the spikes' line: it and its rope sort over every one of the run's,
-// the tall ones nearest the viewer too, read in front
-const art_props = @import("../art/props.zig");
-const art_sheet = @import("../art/base/sheet.zig");
-const grid = @import("../world/overworld/grid.zig");
-const player_look = @import("../player/look.zig");
-const player_health = @import("../player/health.zig");
-
 fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (0..game.mobs.n) |i| {
         if (game.mobs.kind[i] == .tripod) {
             var chunks: [tripod.max_sprites]engine.layout.Sprite = undefined;
-            const r = &game.mobs;
-            const n_chunks, const beam_key = tripod.beam_sprites(&chunks, r, i, game.tick);
-            for (chunks[0..n_chunks]) |s| sorted.add_keyed(s, beam_key);
+            const n_chunks, const beam_key = tripod.beam_sprites(&chunks, &game.mobs, i, game.tick);
+            for (chunks[0..n_chunks]) |chunk| sorted.add_keyed(chunk, beam_key);
             const drawn = tripod.drawn(game, i);
             if (!engine.cull.casts_in(drawn.legs, cam, view)) continue;
             const key = engine.cull.feet(drawn.legs);
             sorted.add_keyed(status.tinted(game, i, drawn.legs), key);
-            if (drawn.head) |h| {
-                sorted.add_keyed(status.tinted(game, i, h), key + Sorted.key_bias.tripod_head);
+            if (drawn.head) |head| {
+                sorted.add_keyed(status.tinted(game, i, head), key + Sorted.key_bias.tripod_head);
             }
-            if (drawn.lens) |l| sorted.add_keyed(l, key + Sorted.key_bias.tripod_lens);
+            if (drawn.lens) |lens| sorted.add_keyed(lens, key + Sorted.key_bias.tripod_lens);
             mobs.poise_bar(sorted, &game.mobs, i, key);
             fatigue.add(sorted, &game.mobs, i, key, game.tick);
             status.add(sorted, game, i, key);
             continue;
         }
-        const sp = status.tinted(game, i, mobs.sprite(game, i));
-        if (!engine.cull.casts_in(sp, cam, view)) continue;
-        sorted.add_keyed(sp, engine.cull.feet(sp));
-        mobs.poise_bar(sorted, &game.mobs, i, engine.cull.feet(sp));
-        fatigue.add(sorted, &game.mobs, i, engine.cull.feet(sp), game.tick);
-        status.add(sorted, game, i, engine.cull.feet(sp));
+        const sprite = status.tinted(game, i, mobs.sprite(game, i));
+        if (!engine.cull.casts_in(sprite, cam, view)) continue;
+        const key = engine.cull.feet(sprite);
+        sorted.add_keyed(sprite, key);
+        mobs.poise_bar(sorted, &game.mobs, i, key);
+        fatigue.add(sorted, &game.mobs, i, key, game.tick);
+        status.add(sorted, game, i, key);
         if (game.mobs.kind[i] == .kite) kite.add_flight(sorted, game, i);
     }
 }
@@ -169,15 +158,15 @@ fn merge_world(
     view: [2]f32,
 ) usize {
     var n: usize = 0;
-    var dyn_next: usize = 0;
+    var next_sorted: usize = 0;
     for (overworld.baked.props) |prop| {
         if (n == out.len) break;
         if (!engine.cull.is_flat(prop) or !engine.cull.casts_in(prop, cam, view)) continue;
         out[n] = prop;
         n += 1;
     }
-    for (sorted.ground[0..@min(sorted.n_ground, out.len - n)]) |s| {
-        out[n] = s;
+    for (sorted.ground[0..@min(sorted.n_ground, out.len - n)]) |sprite| {
+        out[n] = sprite;
         n += 1;
     }
 
@@ -189,20 +178,20 @@ fn merge_world(
         if (n == out.len) break;
         if (engine.cull.is_flat(prop) or !engine.cull.casts_in(prop, cam, view)) continue;
         const drawn = flora.shown(prop, wade) orelse continue;
-        while (dyn_next < sorted.n and n < out.len and
-            sorted.items[dyn_next].key <= engine.cull.bottom(prop))
+        while (next_sorted < sorted.n and n < out.len and
+            sorted.items[next_sorted].key <= engine.cull.bottom(prop))
         {
-            out[n] = sorted.items[dyn_next].s;
+            out[n] = sorted.items[next_sorted].s;
             n += 1;
-            dyn_next += 1;
+            next_sorted += 1;
         }
         if (n == out.len) break;
         out[n] = drawn;
         n += 1;
     }
 
-    while (dyn_next < sorted.n and n < out.len) : (dyn_next += 1) {
-        out[n] = sorted.items[dyn_next].s;
+    while (next_sorted < sorted.n and n < out.len) : (next_sorted += 1) {
+        out[n] = sorted.items[next_sorted].s;
         n += 1;
     }
     return n;
@@ -215,10 +204,10 @@ fn add_blocks(
     view: [2]f32,
 ) usize {
     var n: usize = 0;
-    for (blocks) |b| {
+    for (blocks) |block| {
         if (n == out.len) break;
-        if (!engine.cull.block_casts_in(b, cam, view)) continue;
-        out[n] = b;
+        if (!engine.cull.block_casts_in(block, cam, view)) continue;
+        out[n] = block;
         n += 1;
     }
     return n;
@@ -228,24 +217,24 @@ fn add_markers(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32, view
     var n: usize = 0;
     for (0..game.mobs.n) |i| {
         if (n == out.len or game.mobs.kind[i] != .tripod) continue;
-        const s = tripod.marker(&game.mobs, i, cam, view, game.tick) orelse continue;
-        out[n] = s;
+        const marker = tripod.marker(&game.mobs, i, cam, view, game.tick) orelse continue;
+        out[n] = marker;
         n += 1;
     }
     return n;
 }
 
 test "props just outside the view stay in the list for their sun shadows" {
-    var g = Game.init();
-    g.teleport(56, 24);
+    var game = Game.init();
+    game.teleport(56, 24);
     var buf: [2048]engine.layout.Sprite = undefined;
     const view = [2]f32{ 329, 180 };
-    const cam = overworld.camera(focus(&g, .{}), view);
+    const cam = overworld.camera(focus(&game, .{}), view);
     var off_screen: usize = 0;
-    for (sprites(&buf, &g, .{}, cam, view, &.{}, &.{})) |s| {
-        if (@as(engine.layout.Size, @bitCast(s.size)).screen) continue;
-        try std.testing.expect(engine.cull.casts_in(s, cam, view));
-        off_screen += @intFromBool(!engine.cull.visible(s, cam, view));
+    for (sprites(&buf, &game, .{}, cam, view, &.{}, &.{})) |sprite| {
+        if (@as(engine.layout.Size, @bitCast(sprite.size)).screen) continue;
+        try std.testing.expect(engine.cull.casts_in(sprite, cam, view));
+        off_screen += @intFromBool(!engine.cull.visible(sprite, cam, view));
     }
     try std.testing.expect(off_screen > 0);
 }
@@ -266,28 +255,29 @@ fn expect_flat_first(
     list: []const engine.layout.Sprite,
 ) !struct { flats: usize, world_part: usize } {
     var world_part: usize = 0;
-    for (list) |s| {
-        const size: engine.layout.Size = @bitCast(s.size);
+    for (list) |sprite| {
+        const size: engine.layout.Size = @bitCast(sprite.size);
         if (size.screen) break;
         world_part += 1;
     }
     var flats: usize = 0;
     while (flats < world_part and engine.cull.is_flat(list[flats])) flats += 1;
     try std.testing.expect(flats > 0);
-    for (list[flats..world_part]) |sp| try std.testing.expect(!engine.cull.is_flat(sp));
+    for (list[flats..world_part]) |sprite| try std.testing.expect(!engine.cull.is_flat(sprite));
     return .{ .flats = flats, .world_part = world_part };
 }
 
 test "sprites: flat ground first, standing back to front, the hud last" {
-    var g = Game.init();
-    g.weather_forced = .{};
+    var game = Game.init();
+    game.weather_forced = .{};
     var buf: [2048]engine.layout.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
-    const list = sprites(&buf, &g, .{}, overworld.camera(focus(&g, .{}), view), view, &.{}, &.{});
+    const cam = overworld.camera(focus(&game, .{}), view);
+    const list = sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     const order = try expect_flat_first(list);
     const flats, const world_part = .{ order.flats, order.world_part };
-    const hearts = g.skilltree.max_health / player_health.heart;
-    const hud_count = hearts + 6 * hud.bar_pieces(g.skilltree.vessel) + 4 +
+    const hearts = game.skilltree.max_health / player_health.heart;
+    const hud_count = hearts + 6 * hud.bar_pieces(game.skilltree.vessel) + 4 +
         art_props.items.pips.len;
     try std.testing.expectEqual(list.len - hud_count, world_part);
     for (flats + 1..world_part) |i|
@@ -295,41 +285,44 @@ test "sprites: flat ground first, standing back to front, the hud last" {
 }
 
 test "sprites: a kite in the cast reach keeps its shadow and wire dots in the order" {
-    var g = Game.init();
-    g.weather_forced = .{};
+    var game = Game.init();
+    game.weather_forced = .{};
     const kite_at = for (overworld.baked.mob_kinds, 0..) |kind, i| {
-        if (kind == .kite) break g.mobs.middle(i);
+        if (kind == .kite) break game.mobs.middle(i);
     } else return error.NoKite;
-    g.player.place(.{ kite_at[0] + 20, kite_at[1] - 26 });
+    game.player.place(.{ kite_at[0] + 20, kite_at[1] - 26 });
     var buf: [2048]engine.layout.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
-    const list = sprites(&buf, &g, .{}, overworld.camera(focus(&g, .{}), view), view, &.{}, &.{});
+    const cam = overworld.camera(focus(&game, .{}), view);
+    const list = sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     const flats = (try expect_flat_first(list)).flats;
     const wire: engine.layout.Cell = @bitCast(particles.shape_cell(.dot, .snow, false));
     var wire_dots: usize = 0;
-    for (list[0..flats]) |sp| {
-        const c: engine.layout.Cell = @bitCast(sp.cell);
-        wire_dots += @intFromBool(engine.cull.is_flat(sp) and c.tx == wire.tx and c.ty == wire.ty);
+    for (list[0..flats]) |sprite| {
+        const cell: engine.layout.Cell = @bitCast(sprite.cell);
+        const wire_cell = cell.tx == wire.tx and cell.ty == wire.ty;
+        wire_dots += @intFromBool(engine.cull.is_flat(sprite) and wire_cell);
     }
     try std.testing.expect(wire_dots > 0);
 }
 
 test "particles draw with the world, keyed by their ground y, inside the view" {
-    var g = Game.init();
-    g.weather_forced = .{};
-    g.teleport(24, 30);
+    var game = Game.init();
+    game.weather_forced = .{};
+    game.teleport(24, 30);
     var run: controls.Actions = .empty;
     run.insert(.right);
     run.insert(.run);
-    for (0..40) |_| g.step(run);
-    try std.testing.expect(g.parts.n > 0);
+    for (0..40) |_| game.step(run);
+    try std.testing.expect(game.parts.n > 0);
     var buf: [2048]engine.layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
-    const cam = overworld.camera(focus(&g, .{}), view);
+    const cam = overworld.camera(focus(&game, .{}), view);
     var drawn: usize = 0;
-    for (sprites(&buf, &g, .{}, cam, view, &.{}, &.{})) |s| {
-        const c: engine.layout.Cell = @bitCast(s.cell);
-        if (c.ty < 6 or c.ty > 9 or @as(engine.layout.Size, @bitCast(s.size)).screen) continue;
+    for (sprites(&buf, &game, .{}, cam, view, &.{}, &.{})) |sprite| {
+        const cell: engine.layout.Cell = @bitCast(sprite.cell);
+        const size: engine.layout.Size = @bitCast(sprite.size);
+        if (cell.ty < 6 or cell.ty > 9 or size.screen) continue;
         drawn += 1;
     }
     try std.testing.expect(drawn > 0);
@@ -362,9 +355,9 @@ pub fn frame(
     light_list: []const engine.layout.Light,
     fx: Fx,
 ) engine.frame.Frame {
-    const wx = game.weather();
+    const sky = game.weather();
     const day = .{ lighting.ambient(game.hour()), lighting.sun(game.hour()) };
-    const lit = world_weather.light(wx, game.tick, day[0], day[1]);
+    const lit = world_weather.light(sky, game.tick, day[0], day[1]);
     return .{
         .cam = cam,
         .time = game.tick,
@@ -383,8 +376,8 @@ pub fn frame(
         .clouds = fx.clouds,
         .wind = fx.wind,
         .impact = fx.impact and game.impact > 0,
-        .fog = wx.of(.fog),
-        .gust = wx.gusts(),
+        .fog = sky.of(.fog),
+        .gust = sky.gusts(),
     };
 }
 

@@ -28,30 +28,30 @@ n_ground: usize = 0,
 
 /// a flat sprite lying on the ground or standing for it: drawn with the flat props, under
 /// every standing sprite, whatever its y
-pub fn add_ground(d: *Sorted, s: engine.layout.Sprite) void {
-    std.debug.assert(@as(engine.layout.Size, @bitCast(s.size)).flat);
-    if (d.n_ground == ground_max) return;
-    d.ground[d.n_ground] = s;
-    d.n_ground += 1;
+pub fn add_ground(sorted: *Sorted, sprite: engine.layout.Sprite) void {
+    std.debug.assert(@as(engine.layout.Size, @bitCast(sprite.size)).flat);
+    if (sorted.n_ground == ground_max) return;
+    sorted.ground[sorted.n_ground] = sprite;
+    sorted.n_ground += 1;
 }
 
-pub fn add(d: *Sorted, s: engine.layout.Sprite) void {
-    d.add_keyed(s, engine.cull.bottom(s));
+pub fn add(sorted: *Sorted, sprite: engine.layout.Sprite) void {
+    sorted.add_keyed(sprite, engine.cull.bottom(sprite));
 }
 
-pub fn add_keyed(d: *Sorted, s: engine.layout.Sprite, key: f32) void {
-    if (d.n == max) return;
-    d.items[d.n] = .{ .s = s, .key = key };
-    d.n += 1;
+pub fn add_keyed(sorted: *Sorted, sprite: engine.layout.Sprite, key: f32) void {
+    if (sorted.n == max) return;
+    sorted.items[sorted.n] = .{ .s = sprite, .key = key };
+    sorted.n += 1;
 }
 
 // an insertion sort: the whole scene build, this sort in it, measured 0.085 ms a frame (perf.txt)
-pub fn sort(d: *Sorted) void {
-    std.sort.insertion(Keyed, d.items[0..d.n], {}, by_key);
+pub fn sort(sorted: *Sorted) void {
+    std.sort.insertion(Keyed, sorted.items[0..sorted.n], {}, by_key);
 }
 
-fn by_key(_: void, a: Keyed, b: Keyed) bool {
-    return a.key < b.key;
+fn by_key(_: void, left: Keyed, right: Keyed) bool {
+    return left.key < right.key;
 }
 
 pub const key_bias = struct {

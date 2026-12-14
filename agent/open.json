@@ -64,8 +64,8 @@
           "state": "running",
           "notes": [
             "done: src/engine, src/game parts (art..ui, systems/view/dev not yet); tools, tests next",
-            "src/game/systems done (2026-12-14); next view, dev, top files, tools, agent/tools, tests",
-            "kept: one letter fields (Mobs.n, Blasters.n, CardsMenu Anim.t): a cross part rename"
+            "systems, view done (2026-12-14); next dev, top files, tools, agent/tools, tests",
+            "kept: one letter fields (Mobs.n, Anim.t), n as the out[n..] sprite cursor in view"
           ]
         },
         {

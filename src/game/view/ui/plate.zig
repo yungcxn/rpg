@@ -9,16 +9,16 @@ const engine = @import("engine");
 pub const Rims = struct { left: u16, top: u16, right: u16, bottom: u16 };
 
 pub const rim: Rims = blk: {
-    const P = art_hud.plate;
+    const plate_art = art_hud.plate;
     const mid = engine.layout.tile_px / 2;
-    const left = measure.flat_rect(.sheet, P.middle[0][0], engine.layout.tile_px - 1, mid);
-    const right = measure.flat_rect(.sheet, P.middle[0][2], 0, mid);
-    const top = measure.flat_rect(.sheet, P.top[0], mid - 1, mid - 3);
-    const bottom = measure.flat_rect(.sheet, P.bottom[0], mid, mid);
+    const left = measure.flat_rect(.sheet, plate_art.middle[0][0], engine.layout.tile_px - 1, mid);
+    const right = measure.flat_rect(.sheet, plate_art.middle[0][2], 0, mid);
+    const top = measure.flat_rect(.sheet, plate_art.top[0], mid - 1, mid - 3);
+    const bottom = measure.flat_rect(.sheet, plate_art.bottom[0], mid, mid);
     break :blk .{
         .left = left.x,
         .top = top.y,
-        .right = P.right_in - (right.x + right.w),
+        .right = plate_art.right_in - (right.x + right.w),
         .bottom = engine.layout.tile_px - 2 - (bottom.y + bottom.h),
     };
 };
@@ -42,69 +42,69 @@ pub const tab_dx = 6;
 const tab_overlap = 6;
 const tab_rise = art_hud.plate.tab_h - tab_overlap;
 
-pub fn even(v: u32) u32 {
-    return (v + 1) & ~@as(u32, 1);
+pub fn even(value: u32) u32 {
+    return (value + 1) & ~@as(u32, 1);
 }
 
 pub const Placed = struct { x: f32, y: f32, n: usize };
 
 pub fn window(
     out: []engine.layout.Sprite,
-    w: motion.Window,
+    window_motion: motion.Window,
     full: motion.Size,
     view: [2]f32,
     mid: f32,
 ) Placed {
-    const size = w.shape(full).?;
-    const x0 = @floor((view[0] - @as(f32, @floatFromInt(full.w))) / 2);
-    const y0 = @floor(mid - @as(f32, @floatFromInt(full.h / 2)));
+    const size = window_motion.shape(full).?;
+    const full_x = @floor((view[0] - @as(f32, @floatFromInt(full.w))) / 2);
+    const full_y = @floor(mid - @as(f32, @floatFromInt(full.h / 2)));
     const x = @floor((view[0] - @as(f32, @floatFromInt(size.w))) / 2);
     const y = @floor(mid - @as(f32, @floatFromInt(size.h / 2)));
-    const ly = if (size.h == 0) y - 1 else y;
-    return .{ .x = x0, .y = y0, .n = draw(out, x, ly, size, w.glint()) };
+    const drawn_y = if (size.h == 0) y - 1 else y;
+    return .{ .x = full_x, .y = full_y, .n = draw(out, x, drawn_y, size, window_motion.glint()) };
 }
 
 pub fn draw(out: []engine.layout.Sprite, x: f32, y: f32, size: motion.Size, glint: bool) usize {
-    const P = art_hud.plate;
-    const w: f32 = @floatFromInt(size.w);
+    const plate_art = art_hud.plate;
+    const width: f32 = @floatFromInt(size.w);
     if (size.h == 0) return stretch(
         out,
-        P.line,
+        plate_art.line,
         x,
         y,
-        w,
+        width,
         engine.layout.tile_px,
         engine.layout.tile_px,
     );
-    const h: f32 = @floatFromInt(size.h);
+    const height: f32 = @floatFromInt(size.h);
     var n: usize = 0;
-    const middle = size.h - P.min_h;
+    const middle = size.h - plate_art.min_h;
     if (middle > 0) {
-        const k: usize = for (P.middle_px, 0..) |px, i| {
-            if (middle >= px) break i;
-        } else P.middle_px.len - 1;
-        const px: f32 = @floatFromInt(P.middle_px[k]);
-        const end = y + P.band + @as(f32, @floatFromInt(middle));
-        var my = y + P.band;
-        while (true) : (my += px) {
-            const row_y = @min(my, end - px);
-            n += band(out[n..], P.middle[k], x, row_y, w);
-            if (row_y + px >= end) break;
+        const size_index: usize = for (plate_art.middle_px, 0..) |size_px, i| {
+            if (middle >= size_px) break i;
+        } else plate_art.middle_px.len - 1;
+        const row_px: f32 = @floatFromInt(plate_art.middle_px[size_index]);
+        const end = y + plate_art.band + @as(f32, @floatFromInt(middle));
+        var row_top = y + plate_art.band;
+        while (true) : (row_top += row_px) {
+            const row_y = @min(row_top, end - row_px);
+            n += band(out[n..], plate_art.middle[size_index], x, row_y, width);
+            if (row_y + row_px >= end) break;
         }
     }
 
-    n += band(out[n..], if (glint) P.glint else P.top, x, y, w);
-    n += band(out[n..], P.bottom, x, y + h - engine.layout.tile_px + 2, w);
+    n += band(out[n..], if (glint) plate_art.glint else plate_art.top, x, y, width);
+    n += band(out[n..], plate_art.bottom, x, y + height - engine.layout.tile_px + 2, width);
     return n;
 }
 
-fn band(out: []engine.layout.Sprite, cells: [3]u32, x: f32, y: f32, w: f32) usize {
+fn band(out: []engine.layout.Sprite, cells: [3]u32, x: f32, y: f32, width: f32) usize {
     out[0] = engine.cell.hud(x, y, cells[0]);
     var n: usize = 1;
-    const right = x + w - art_hud.plate.right_in;
-    var fx = x + engine.layout.tile_px;
-    while (fx < right) : (fx += engine.layout.tile_px) {
-        out[n] = engine.cell.hud(@min(fx, right - engine.layout.tile_px), y, cells[1]);
+    const right = x + width - art_hud.plate.right_in;
+    var tile_x = x + engine.layout.tile_px;
+    while (tile_x < right) : (tile_x += engine.layout.tile_px) {
+        out[n] = engine.cell.hud(@min(tile_x, right - engine.layout.tile_px), y, cells[1]);
         n += 1;
     }
 
@@ -117,16 +117,16 @@ fn stretch(
     cells: [3]u32,
     x: f32,
     y: f32,
-    w: f32,
+    width: f32,
     end: f32,
-    mid: f32,
+    step: f32,
 ) usize {
     out[0] = engine.cell.hud(x, y, cells[0]);
     var n: usize = 1;
-    const right = x + w - end;
-    var mx = x + end;
-    while (mx < right) : (mx += mid) {
-        out[n] = engine.cell.hud(@min(mx, right - mid), y, cells[1]);
+    const right = x + width - end;
+    var tile_x = x + end;
+    while (tile_x < right) : (tile_x += step) {
+        out[n] = engine.cell.hud(@min(tile_x, right - step), y, cells[1]);
         n += 1;
     }
 
@@ -134,26 +134,27 @@ fn stretch(
     return n + 1;
 }
 
-pub fn strip(out: []engine.layout.Sprite, cells: [3]u32, x: f32, y: f32, w: u16) usize {
-    return stretch(out, cells, x, y, @floatFromInt(w), art_hud.plate.end_px, art_hud.plate.mid_px);
+pub fn strip(out: []engine.layout.Sprite, cells: [3]u32, x: f32, y: f32, width: u16) usize {
+    const width_px: f32 = @floatFromInt(width);
+    return stretch(out, cells, x, y, width_px, art_hud.plate.end_px, art_hud.plate.mid_px);
 }
 
 pub fn tab(out: []engine.layout.Sprite, x: f32, y: f32, label: []const u8, person: bool) usize {
     const label_px = text.layout.line_px_from(label, if (person) .plain else .bold);
-    const w = label_px + 2 * tab_pad;
+    const width = label_px + 2 * tab_pad;
     const cells = if (person) art_hud.plate.tab_red else art_hud.plate.tab;
-    var n = strip(out, cells, x + tab_dx, y - tab_rise, w);
+    var n = strip(out, cells, x + tab_dx, y - tab_rise, width);
     const setting: lettering.Ink = .{ .plain = if (person) .plain else .gild };
     n += lettering.text_at(out[n..], label, x + tab_dx + tab_pad, y - tab_rise + 2, setting);
     return n;
 }
 
-pub fn rule(out: []engine.layout.Sprite, x: f32, y: f32, w: u32) usize {
+pub fn rule(out: []engine.layout.Sprite, x: f32, y: f32, width: u32) usize {
     var n: usize = 0;
-    var px: u32 = 0;
-    while (px < w) : (px += engine.layout.tile_px) {
+    var done_px: u32 = 0;
+    while (done_px < width) : (done_px += engine.layout.tile_px) {
         out[n] = engine.cell.hud(
-            x + @as(f32, @floatFromInt(@min(px, w - engine.layout.tile_px))),
+            x + @as(f32, @floatFromInt(@min(done_px, width - engine.layout.tile_px))),
             y,
             art_hud.separator,
         );

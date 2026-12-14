@@ -4,6 +4,8 @@ const std = @import("std");
 const art_clouds = @import("../../art/clouds.zig");
 const Clouds = @import("../../world/Clouds.zig");
 const Game = @import("../../Game.zig");
+const engine = @import("engine");
+const grid = @import("../../world/overworld/grid.zig");
 
 // each kind's patches: smoke and mist share the haze patches; scent shows to nobody
 const looks = std.EnumArray(Clouds.Kind, ?art_clouds.Look).init(.{
@@ -19,26 +21,26 @@ const looks = std.EnumArray(Clouds.Kind, ?art_clouds.Look).init(.{
 const faint = 1.0;
 
 pub fn draw(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32, view: [2]f32) usize {
-    const d = &game.clouds;
-    const frame: u8 = @intFromFloat(@floor(d.slide / art_clouds.slide_px));
+    const clouds = &game.clouds;
+    const frame: u8 = @intFromFloat(@floor(clouds.slide / art_clouds.slide_px));
     const wolf = game.player.form == .wolf;
-    const p: f32 = art_clouds.patch_px;
+    const patch: f32 = art_clouds.patch_px;
     var n: usize = 0;
-    var y = @floor(cam[1] / p) * p;
-    while (y < cam[1] + view[1]) : (y += p) {
-        var x = @floor(cam[0] / p) * p;
-        while (x < cam[0] + view[0]) : (x += p) {
-            const mid = [2]f32{ x + p / 2, y + p / 2 };
-            if (!d.any_near(mid)) continue;
+    var y = @floor(cam[1] / patch) * patch;
+    while (y < cam[1] + view[1]) : (y += patch) {
+        var x = @floor(cam[0] / patch) * patch;
+        while (x < cam[0] + view[0]) : (x += patch) {
+            const mid = [2]f32{ x + patch / 2, y + patch / 2 };
+            if (!clouds.any_near(mid)) continue;
             for (std.enums.values(Clouds.Kind)) |kind| {
                 const look = looks.get(kind) orelse continue;
                 if (kind == .musk and !wolf) continue;
-                const v = d.sample(kind, mid);
-                if (v < faint) continue;
+                const density = clouds.sample(kind, mid);
+                if (density < faint) continue;
                 if (n == out.len) return n;
-                const c = art_clouds.patch(look, level_of(v, look.levels), frame);
-                const s = engine.cell.sprite(x, y, c, 1, 1);
-                out[n] = tinted(engine.cell.flat(s), look.tint);
+                const cell = art_clouds.patch(look, level_of(density, look.levels), frame);
+                const sprite = engine.cell.sprite(x, y, cell, 1, 1);
+                out[n] = tinted(engine.cell.flat(sprite), look.tint);
                 n += 1;
             }
         }
@@ -46,60 +48,57 @@ pub fn draw(out: []engine.layout.Sprite, game: *const Game, cam: [2]f32, view: [
     return n;
 }
 
-fn level_of(v: f32, levels: u8) u8 {
-    const l: u8 = @intFromFloat(@ceil(v * @as(f32, @floatFromInt(levels)) / Clouds.most));
-    return std.math.clamp(l, 1, levels);
+fn level_of(density: f32, levels: u8) u8 {
+    const level: u8 = @intFromFloat(@ceil(density * @as(f32, @floatFromInt(levels)) / Clouds.most));
+    return std.math.clamp(level, 1, levels);
 }
 
-fn tinted(s: engine.layout.Sprite, color: @import("palette").Color) engine.layout.Sprite {
-    var out = s;
-    var size: engine.layout.Size = @bitCast(s.size);
+fn tinted(sprite: engine.layout.Sprite, color: @import("palette").Color) engine.layout.Sprite {
+    var out = sprite;
+    var size: engine.layout.Size = @bitCast(sprite.size);
     size.tint = @backingInt(color);
     out.size = @bitCast(size);
     return out;
 }
 
-const engine = @import("engine");
-const grid = @import("../../world/overworld/grid.zig");
-
-fn drawn(g: *const Game, buf: []engine.layout.Sprite) []engine.layout.Sprite {
-    const at = g.player.feet_middle();
+fn drawn(game: *const Game, buf: []engine.layout.Sprite) []engine.layout.Sprite {
+    const at = game.player.feet_middle();
     const view = [2]f32{ 320, 180 };
-    return buf[0..draw(buf, g, .{ at[0] - 160, at[1] - 90 }, view)];
+    return buf[0..draw(buf, game, .{ at[0] - 160, at[1] - 90 }, view)];
 }
 
 fn count_tint(list: []const engine.layout.Sprite, color: @import("palette").Color) usize {
     var n: usize = 0;
-    for (list) |s| n += @intFromBool(
-        @as(engine.layout.Size, @bitCast(s.size)).tint == @backingInt(color),
+    for (list) |sprite| n += @intFromBool(
+        @as(engine.layout.Size, @bitCast(sprite.size)).tint == @backingInt(color),
     );
     return n;
 }
 
 test "each cloud kind draws flat patches in its own tint; scent never, musk only to the wolf" {
     const t = std.testing;
-    var g = Game.init_plain();
-    g.clouds = .{};
-    const me = g.player.feet_middle();
+    var game = Game.init_plain();
+    game.clouds = .{};
+    const feet = game.player.feet_middle();
     const open: grid.Tiles.Solid = @splat(false);
     var buf: [1024]engine.layout.Sprite = undefined;
     for (std.enums.values(Clouds.Kind)) |kind| {
-        g.clouds = .{};
-        g.clouds.add(&open, kind, .{ me[0] + 32, me[1] }, Clouds.most);
-        g.player.form = .human;
-        const list = drawn(&g, &buf);
+        game.clouds = .{};
+        game.clouds.add(&open, kind, .{ feet[0] + 32, feet[1] }, Clouds.most);
+        game.player.form = .human;
+        const list = drawn(&game, &buf);
         const look = looks.get(kind) orelse {
             try t.expectEqual(@as(usize, 0), list.len);
             continue;
         };
         if (kind == .musk) {
             try t.expectEqual(@as(usize, 0), list.len);
-            g.player.form = .wolf;
+            game.player.form = .wolf;
         }
-        const shown = drawn(&g, &buf);
+        const shown = drawn(&game, &buf);
         try t.expect(shown.len >= 4);
         try t.expectEqual(shown.len, count_tint(shown, look.tint));
-        for (shown) |s| try t.expect(@as(engine.layout.Size, @bitCast(s.size)).flat);
+        for (shown) |sprite| try t.expect(@as(engine.layout.Size, @bitCast(sprite.size)).flat);
     }
 }
 
@@ -114,14 +113,14 @@ test "a thick cloud draws its thickest patch at the middle, thinner ones at the 
 const Source = struct { kind: Clouds.Kind, amount: u4, ticks: u32, most: usize };
 
 // drawn 8 px patches of a kind round `at` (the view's rule: the sampled density at least faint)
-fn footprint(d: *const Clouds, kind: Clouds.Kind, at: [2]f32) usize {
-    const p: f32 = art_clouds.patch_px;
+fn footprint(clouds: *const Clouds, kind: Clouds.Kind, at: [2]f32) usize {
+    const patch: f32 = art_clouds.patch_px;
     var n: usize = 0;
-    var y = @floor((at[1] - 160) / p) * p;
-    while (y < at[1] + 160) : (y += p) {
-        var x = @floor((at[0] - 240) / p) * p;
-        while (x < at[0] + 80) : (x += p) {
-            n += @intFromBool(d.sample(kind, .{ x + p / 2, y + p / 2 }) >= faint);
+    var y = @floor((at[1] - 160) / patch) * patch;
+    while (y < at[1] + 160) : (y += patch) {
+        var x = @floor((at[0] - 240) / patch) * patch;
+        while (x < at[0] + 80) : (x += patch) {
+            n += @intFromBool(clouds.sample(kind, .{ x + patch / 2, y + patch / 2 }) >= faint);
         }
     }
     return n;
@@ -140,21 +139,21 @@ test "a single source's cloud covers little ground, calm or windy, and still sho
         .{ .kind = .dust, .amount = 5, .ticks = 1, .most = 8 },
         .{ .kind = .mist, .amount = 2, .ticks = 12, .most = 32 },
     };
-    for (sources) |s| for ([_]f32{ 1, 2 }) |strength| {
-        var d: Clouds = .{};
+    for (sources) |source| for ([_]f32{ 1, 2 }) |strength| {
+        var clouds: Clouds = .{};
         var most: usize = 0;
         for (1..481) |tick| {
             const trail = [2]f32{ at[0] - @as(f32, @floatFromInt(tick)) * 3, at[1] };
-            if (tick <= s.ticks) d.add(&open, s.kind, trail, s.amount);
-            d.step(.{
+            if (tick <= source.ticks) clouds.add(&open, source.kind, trail, source.amount);
+            clouds.step(.{
                 .tick = @intCast(tick),
                 .strength = strength,
                 .at = at,
                 .cover = &open,
                 .bodies = &bodies,
             });
-            most = @max(most, footprint(&d, s.kind, at));
+            most = @max(most, footprint(&clouds, source.kind, at));
         }
-        try std.testing.expect(most > 0 and most <= s.most);
+        try std.testing.expect(most > 0 and most <= source.most);
     };
 }

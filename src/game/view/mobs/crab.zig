@@ -4,6 +4,9 @@ const std = @import("std");
 const Game = @import("../../Game.zig");
 const timings = @import("../timings.zig");
 const mob_cues = @import("../../entities/mobs/cues.zig");
+const art_crab = @import("../../art/mobs/crab.zig");
+const engine = @import("engine");
+const mob_kinds = @import("../../entities/mobs/kinds.zig");
 
 const idle_ticks = 30;
 const spin_ticks = 2;
@@ -12,15 +15,12 @@ pub const kick_ticks = 8;
 
 comptime {
     const row = mob_kinds.table.get(.crab);
-    const a = row.attacks;
-    if (a.len != 2 or a[0].again == 0 or a[1].again != 0 or row.guard.?.then.parry) {
+    const attacks = row.attacks;
+    const clamp_then_jab = attacks.len == 2 and attacks[0].again != 0 and attacks[1].again == 0;
+    if (!clamp_then_jab or row.guard.?.then.parry) {
         @compileError("Move no longer matches the crab row's attacks");
     }
 }
-
-const art_crab = @import("../../art/mobs/crab.zig");
-const engine = @import("engine");
-const mob_kinds = @import("../../entities/mobs/kinds.zig");
 
 const guard_frame = std.EnumArray(engine.Strip.Dir, u32).init(.{
     .down = 0,
@@ -34,42 +34,41 @@ pub const on_feet = timings.feet_cells(&.{art_crab.spin}, &.{
 });
 
 pub fn sprite(game: *const Game, i: usize) engine.layout.Sprite {
-    const crab_art = art_crab;
     const mobs = &game.mobs;
     const dir = engine.Strip.facing(mobs.face[i]);
     const tick = game.tick;
     const move: mob_kinds.CrabMove = @fromBackingInt(@intCast(mobs.pick[i]));
     const shiver = tick / timings.shiver_ticks % 2;
     const anim: engine.Strip, const frame: u32 = switch (mobs.state[i]) {
-        .patrol => .{ crab_art.walk.get(dir), tick / timings.walk_ticks },
-        .chase => .{ crab_art.walk.get(dir), tick / mob_cues.crab_chase_ticks },
-        .alert => .{ crab_art.idle.get(dir), tick / idle_ticks },
+        .patrol => .{ art_crab.walk.get(dir), tick / timings.walk_ticks },
+        .chase => .{ art_crab.walk.get(dir), tick / mob_cues.crab_chase_ticks },
+        .alert => .{ art_crab.idle.get(dir), tick / idle_ticks },
         .windup => switch (move) {
-            .clamp => .{ crab_art.clamp.get(dir), @backingInt(crab_art.Clamp.wind) },
-            .jab => .{ crab_art.jab.get(dir), @backingInt(crab_art.Jab.wind) + shiver },
-            .spin => .{ crab_art.spin, guard_frame.get(dir) },
+            .clamp => .{ art_crab.clamp.get(dir), @backingInt(art_crab.Clamp.wind) },
+            .jab => .{ art_crab.jab.get(dir), @backingInt(art_crab.Jab.wind) + shiver },
+            .spin => .{ art_crab.spin, guard_frame.get(dir) },
         },
         .lunge, .again => switch (move) {
-            .clamp => .{ crab_art.clamp.get(dir), @backingInt(crab_art.Clamp.snap) },
-            .jab => .{ crab_art.jab.get(dir), @backingInt(crab_art.Jab.snap) },
-            .spin => .{ crab_art.spin, tick / spin_ticks },
+            .clamp => .{ art_crab.clamp.get(dir), @backingInt(art_crab.Clamp.snap) },
+            .jab => .{ art_crab.jab.get(dir), @backingInt(art_crab.Jab.snap) },
+            .spin => .{ art_crab.spin, tick / spin_ticks },
         },
-        .gap => .{ crab_art.clamp.get(dir), @backingInt(crab_art.Clamp.gap) },
+        .gap => .{ art_crab.clamp.get(dir), @backingInt(art_crab.Clamp.gap) },
         .recover => switch (move) {
-            .clamp => .{ crab_art.clamp.get(dir), @backingInt(crab_art.Clamp.recover) },
-            .jab, .spin => .{ crab_art.jab.get(dir), @backingInt(crab_art.Jab.recover) },
+            .clamp => .{ art_crab.clamp.get(dir), @backingInt(art_crab.Clamp.recover) },
+            .jab, .spin => .{ art_crab.jab.get(dir), @backingInt(art_crab.Jab.recover) },
         },
-        .stagger => .{ crab_art.hurt.get(dir), @backingInt(crab_art.Hurt.hit) },
+        .stagger => .{ art_crab.hurt.get(dir), @backingInt(art_crab.Hurt.hit) },
         .open => .{
-            crab_art.hurt.get(dir),
-            @backingInt(crab_art.Hurt.dazed) + tick / sway_ticks % 2,
+            art_crab.hurt.get(dir),
+            @backingInt(art_crab.Hurt.dazed) + tick / sway_ticks % 2,
         },
-        .guard => .{ crab_art.spin, guard_frame.get(dir) },
-        .roll => .{ crab_art.spin, tick / spin_ticks },
-        .flipped => .{ timings.mirrored(crab_art.back, dir), tick / kick_ticks },
+        .guard => .{ art_crab.spin, guard_frame.get(dir) },
+        .roll => .{ art_crab.spin, tick / spin_ticks },
+        .flipped => .{ timings.mirrored(art_crab.back, dir), tick / kick_ticks },
         .down => .{
-            timings.mirrored(crab_art.death, dir),
-            timings.death_frame(mobs.row(i).death, mobs.timer[i], crab_art.death.frames),
+            timings.mirrored(art_crab.death, dir),
+            timings.death_frame(mobs.row(i).death, mobs.timer[i], art_crab.death.frames),
         },
         .brace, .hiss, .bang, .vent, .turn, .plant, .count, .burst, .cool, .fold => unreachable,
         .blind, .fetch, .file => unreachable,
@@ -79,11 +78,11 @@ pub fn sprite(game: *const Game, i: usize) engine.layout.Sprite {
     const spin_tell = mobs.state[i] == .windup and move == .spin;
     const side: f32 = if (shiver == 0) -spin_shiver_px else spin_shiver_px;
     const dx: f32 = if (spin_tell) side else 0;
-    const x = pos[0] + mobs.row(i).size / 2 - crab_art.w * engine.layout.tile_px / 2 + dx;
+    const x = pos[0] + mobs.row(i).size / 2 - art_crab.w * engine.layout.tile_px / 2 + dx;
     const cell = anim.cell(frame);
     return engine.cell.feet_up(
-        engine.cell.sprite(x, pos[1], cell, crab_art.w, 2),
-        crab_art.feet_up,
+        engine.cell.sprite(x, pos[1], cell, art_crab.w, 2),
+        art_crab.feet_up,
     );
 }
 

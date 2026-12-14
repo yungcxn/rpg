@@ -25,103 +25,107 @@ const light_radius = 28;
 const light_color = 0xa8d8ff;
 
 pub fn add(sorted: *Sorted, game: *const Game) void {
-    for (game.zaps.arcs.items) |a| {
-        if (!a.live() or !lit[a.age]) continue;
+    for (game.zaps.arcs.items) |arc| {
+        if (!arc.live() or !lit[arc.age]) continue;
         var joints: [most_joints + 1][2]f32 = undefined;
-        const n = path(a, &joints);
-        const fresh = a.age < fresh_ticks or (a.bold and a.age < 2 * fresh_ticks);
+        const segments = path(arc, &joints);
+        const fresh = arc.age < fresh_ticks or (arc.bold and arc.age < 2 * fresh_ticks);
         const color: palette.Color = if (fresh) .snow else .sky;
         const cell = particles.shape_cell(.dot, color, true);
-        const key = @max(a.from[1], a.to[1]) + over_px;
+        const key = @max(arc.from[1], arc.to[1]) + over_px;
         var dots: usize = 0;
-        for (joints[0..n], joints[1 .. n + 1], 0..) |p, q, k| {
-            line(sorted, p, q, cell, key, &dots);
-            if (!a.bold) continue;
+        for (joints[0..segments], joints[1 .. segments + 1], 0..) |from, to, segment| {
+            line(sorted, from, to, cell, key, &dots);
+            if (!arc.bold) continue;
             // a strike's column: thick at the top where it leaves the sky, thinning to the ground
-            const wide = width(k, n);
-            for (1..wide) |w| {
-                const side: f32 = if (w % 2 == 1) 1 else -1;
-                const off = side * @as(f32, @floatFromInt((w + 1) / 2));
-                line(sorted, .{ p[0] + off, p[1] }, .{ q[0] + off, q[1] }, cell, key, &dots);
+            const wide = width(segment, segments);
+            for (1..wide) |strand| {
+                const side: f32 = if (strand % 2 == 1) 1 else -1;
+                const off = side * @as(f32, @floatFromInt((strand + 1) / 2));
+                const strand_from = [2]f32{ from[0] + off, from[1] };
+                line(sorted, strand_from, .{ to[0] + off, to[1] }, cell, key, &dots);
             }
         }
-        line(sorted, joints[n / 2], branch(a, joints[n / 2]), cell, key, &dots);
+        line(sorted, joints[segments / 2], branch(arc, joints[segments / 2]), cell, key, &dots);
     }
 }
 
 // px across a bold column's k-th of n segments: 4 at the top, down to 1 near the ground
-fn width(k: usize, n: usize) usize {
-    return bold_top - (bold_top - 1) * k / @max(n - 1, 1);
+fn width(segment: usize, segments: usize) usize {
+    return bold_top - (bold_top - 1) * segment / @max(segments - 1, 1);
 }
 
 const bold_top = 4;
 
-fn line(sorted: *Sorted, p: [2]f32, q: [2]f32, cell: u32, key: f32, dots: *usize) void {
-    const steps: usize = @intFromFloat(@max(@abs(q[0] - p[0]), @abs(q[1] - p[1]), 1));
-    for (0..steps) |s| {
+fn line(sorted: *Sorted, from: [2]f32, to: [2]f32, cell: u32, key: f32, dots: *usize) void {
+    const steps: usize = @intFromFloat(@max(@abs(to[0] - from[0]), @abs(to[1] - from[1]), 1));
+    for (0..steps) |step| {
         if (dots.* == most_dots) return;
-        const f = @as(f32, @floatFromInt(s)) / @as(f32, @floatFromInt(steps));
-        const x = @round(p[0] + (q[0] - p[0]) * f) - particles.origin[0];
-        const y = @round(p[1] + (q[1] - p[1]) * f) - particles.origin[1];
+        const share = @as(f32, @floatFromInt(step)) / @as(f32, @floatFromInt(steps));
+        const x = @round(from[0] + (to[0] - from[0]) * share) - particles.origin[0];
+        const y = @round(from[1] + (to[1] - from[1]) * share) - particles.origin[1];
         sorted.add_keyed(engine.cell.sprite(x, y, cell, 1, 1), key);
         dots.* += 1;
     }
 }
 
 // a short side fork off the arc's middle joint, to one side or the other by the fork's hash
-fn branch(a: Zaps.Arc, from: [2]f32) [2]f32 {
-    const d = [2]f32{ a.to[0] - a.from[0], a.to[1] - a.from[1] };
-    const len = @max(std.math.hypot(d[0], d[1]), 1);
-    const side: f32 = if ((a.seed +% a.age / 2) & 1 == 0) 1 else -1;
-    const u = [2]f32{ d[0] / len, d[1] / len };
+fn branch(arc: Zaps.Arc, from: [2]f32) [2]f32 {
+    const along = [2]f32{ arc.to[0] - arc.from[0], arc.to[1] - arc.from[1] };
+    const len = @max(std.math.hypot(along[0], along[1]), 1);
+    const side: f32 = if ((arc.seed +% arc.age / 2) & 1 == 0) 1 else -1;
+    const unit = [2]f32{ along[0] / len, along[1] / len };
     return .{
-        from[0] + (u[0] - side * u[1]) * branch_px,
-        from[1] + (u[1] + side * u[0]) * branch_px,
+        from[0] + (unit[0] - side * unit[1]) * branch_px,
+        from[1] + (unit[1] + side * unit[0]) * branch_px,
     };
 }
 
 /// the light a fresh arc throws where it lands, none once it fades
-pub fn light(a: Zaps.Arc) ?engine.layout.Light {
-    if (!a.live() or a.age >= fresh_ticks) return null;
-    return .{ .x = a.to[0], .y = a.to[1], .radius = light_radius, .color = light_color };
+pub fn light(arc: Zaps.Arc) ?engine.layout.Light {
+    if (!arc.live() or arc.age >= fresh_ticks) return null;
+    return .{ .x = arc.to[0], .y = arc.to[1], .radius = light_radius, .color = light_color };
 }
 
 // the arc's joints, its ends fixed, the ones between strayed off the line by a hash of its seed
 // and age (a new fork every other tick); the joint count
-fn path(a: Zaps.Arc, out: *[most_joints + 1][2]f32) usize {
-    const d = [2]f32{ a.to[0] - a.from[0], a.to[1] - a.from[1] };
-    const len = @max(std.math.hypot(d[0], d[1]), 1);
-    const across = [2]f32{ -d[1] / len, d[0] / len };
-    const n: usize = std.math.clamp(@as(usize, @intFromFloat(len / joint_px)), 2, most_joints);
+fn path(arc: Zaps.Arc, out: *[most_joints + 1][2]f32) usize {
+    const along = [2]f32{ arc.to[0] - arc.from[0], arc.to[1] - arc.from[1] };
+    const len = @max(std.math.hypot(along[0], along[1]), 1);
+    const across = [2]f32{ -along[1] / len, along[0] / len };
+    const fit: usize = @intFromFloat(len / joint_px);
+    const segments = std.math.clamp(fit, 2, most_joints);
     // a short bolt strays less: a crawl, not a scribble
     const reach: u32 = if (len < 2 * joint_px) 1 else stray;
-    const fork: u32 = a.seed +% a.age / 2;
-    for (0..n + 1) |k| {
-        const f = @as(f32, @floatFromInt(k)) / @as(f32, @floatFromInt(n));
-        const h = (fork *% 0x9E3779B1) ^ (@as(u32, @intCast(k)) *% 0x85EBCA6B);
-        const wobble: i32 = @intCast((h >> 7) % (2 * reach + 1));
+    const fork: u32 = arc.seed +% arc.age / 2;
+    for (0..segments + 1) |joint| {
+        const share = @as(f32, @floatFromInt(joint)) / @as(f32, @floatFromInt(segments));
+        const hash = (fork *% 0x9E3779B1) ^ (@as(u32, @intCast(joint)) *% 0x85EBCA6B);
+        const wobble: i32 = @intCast((hash >> 7) % (2 * reach + 1));
         const strayed = wobble - @as(i32, @intCast(reach));
-        const off: f32 = if (k == 0 or k == n) 0 else @floatFromInt(strayed);
-        const at = [2]f32{ a.from[0] + d[0] * f, a.from[1] + d[1] * f };
-        out[k] = .{ at[0] + across[0] * off, at[1] + across[1] * off };
+        const off: f32 = if (joint == 0 or joint == segments) 0 else @floatFromInt(strayed);
+        const at = [2]f32{ arc.from[0] + along[0] * share, arc.from[1] + along[1] * share };
+        out[joint] = .{ at[0] + across[0] * off, at[1] + across[1] * off };
     }
-    return n;
+    return segments;
 }
 
 test "an arc's ends sit on the two mobs, its joints stray at most 3 px, it re-forks as it ages" {
     const t = std.testing;
     var joints: [most_joints + 1][2]f32 = undefined;
-    const a: Zaps.Arc = .{ .from = .{ 100, 100 }, .to = .{ 160, 100 }, .age = 0, .seed = 77 };
-    const n = path(a, &joints);
-    try t.expectEqual(@as(usize, 10), n);
-    try t.expectEqual(a.from, joints[0]);
-    try t.expectEqual(a.to, joints[n]);
-    for (joints[0 .. n + 1]) |j| try t.expect(@abs(j[1] - 100) <= stray);
-    var later = a;
+    const arc: Zaps.Arc = .{ .from = .{ 100, 100 }, .to = .{ 160, 100 }, .age = 0, .seed = 77 };
+    const segments = path(arc, &joints);
+    try t.expectEqual(@as(usize, 10), segments);
+    try t.expectEqual(arc.from, joints[0]);
+    try t.expectEqual(arc.to, joints[segments]);
+    for (joints[0 .. segments + 1]) |joint| try t.expect(@abs(joint[1] - 100) <= stray);
+    var later = arc;
     later.age = 2;
     var moved: [most_joints + 1][2]f32 = undefined;
     _ = path(later, &moved);
     var differs = false;
-    for (joints[1..n], moved[1..n]) |p, q| differs = differs or p[1] != q[1];
+    for (joints[1..segments], moved[1..segments]) |before, after| {
+        differs = differs or before[1] != after[1];
+    }
     try t.expect(differs);
 }

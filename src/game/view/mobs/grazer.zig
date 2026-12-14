@@ -10,13 +10,13 @@ const grazer_center = 8;
 pub fn sprite(game: *const Game, i: usize) engine.layout.Sprite {
     const mobs = &game.mobs;
     const pos = mobs.pos[i];
-    const me = game.player.feet();
+    const feet = game.player.feet();
     const lunge_left = mobs.aim[i][0] < 0;
     const turning = game.tick / mobs.row(i).lawn.?.turn_ticks % 2 == 0;
     const left = switch (mobs.state[i]) {
         .lunge => lunge_left,
         .blind => turning,
-        else => me[0] + me[2] / 2 < pos[0] + grazer_center,
+        else => feet[0] + feet[2] / 2 < pos[0] + grazer_center,
     };
     const step = game.tick / timings.walk_ticks % art_mobs.walk.len;
     const shiver = game.tick / timings.shiver_ticks % art_mobs.windup.len;

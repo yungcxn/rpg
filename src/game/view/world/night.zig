@@ -33,16 +33,17 @@ const glass_from = 0x80;
 pub fn fireflies(game: *const Game, look: View, out: *[max_fireflies][2]f32) [][2]f32 {
     const hour = game.hour();
     if (hour < night_from and hour >= night_to) return out[0..0];
-    const t = (@as(f32, @floatFromInt(game.tick)) + look.world_t) / engine.layout.ticks_per_second;
+    const ticks = @as(f32, @floatFromInt(game.tick)) + look.world_t;
+    const seconds = ticks / engine.layout.ticks_per_second;
     var n: usize = 0;
     const flies = overworld.baked.fireflies;
-    for (flies[0..@min(flies.len, max_fireflies)], 0..) |a, i| {
-        const fi: f32 = @floatFromInt(i);
-        if (@sin(t * firefly_fade_rate + fi * firefly_fade_phase) < firefly_fade_below) continue;
-        out[n] = .{
-            a[0] + @sin(t * firefly_drift_rate[0] + fi * firefly_drift_phase[0]) * firefly_drift[0],
-            a[1] + @sin(t * firefly_drift_rate[1] + fi * firefly_drift_phase[1]) * firefly_drift[1],
-        };
+    for (flies[0..@min(flies.len, max_fireflies)], 0..) |spot, i| {
+        const index: f32 = @floatFromInt(i);
+        const fade = @sin(seconds * firefly_fade_rate + index * firefly_fade_phase);
+        if (fade < firefly_fade_below) continue;
+        const drift_x = @sin(seconds * firefly_drift_rate[0] + index * firefly_drift_phase[0]);
+        const drift_y = @sin(seconds * firefly_drift_rate[1] + index * firefly_drift_phase[1]);
+        out[n] = .{ spot[0] + drift_x * firefly_drift[0], spot[1] + drift_y * firefly_drift[1] };
         n += 1;
     }
 
@@ -57,15 +58,15 @@ pub fn window_glass(
 ) usize {
     if (lighting.by_night(0xff, game.hour()) < glass_from) return 0;
     var n: usize = 0;
-    for (overworld.baked.houses) |house| for (house.windows) |win| {
-        if (win.tiles == 0) continue;
-        const x = house.at[0] + @as(f32, @floatFromInt(win.x));
-        const y = house.at[1] + @as(f32, @floatFromInt(win.y));
-        const cell = engine.cell.glowing(engine.cell.at(win.tx, win.ty));
-        const s = engine.cell.flat(engine.cell.sprite(x, y, cell, 1, win.tiles));
-        if (!engine.cull.visible(s, cam, view)) continue;
+    for (overworld.baked.houses) |house| for (house.windows) |window| {
+        if (window.tiles == 0) continue;
+        const x = house.at[0] + @as(f32, @floatFromInt(window.x));
+        const y = house.at[1] + @as(f32, @floatFromInt(window.y));
+        const cell = engine.cell.glowing(engine.cell.at(window.tx, window.ty));
+        const sprite = engine.cell.flat(engine.cell.sprite(x, y, cell, 1, window.tiles));
+        if (!engine.cull.visible(sprite, cam, view)) continue;
         if (n == out.len) return n;
-        out[n] = s;
+        out[n] = sprite;
         n += 1;
     };
 
