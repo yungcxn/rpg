@@ -10,7 +10,7 @@ This file keeps the plan until each part is done, then its lines go.
   bottom up, callees first; many fields: a small context struct below systems, or a split
 - Game.zig passes the pieces in (&game.player, &game.mobs, &game.vitals, &game.sounds, ...)
 - types and constants systems read from Game move to their owners: Vitals to player/, Progress
-  to world/, Windows to ui/; hurt_ticks, wolf_max, mana_per_tick and the like to their users
+  to entities/, Windows to ui/; hurt_ticks, wolf_max, mana_per_tick and the like to their users
 - Game methods systems call move down into systems or parts: hurt, mob_hit, spend, regen_*,
   hazards, ledge_hop, blade_gain
 - results systems write back become explicit outputs: sounds, calls, hit_stop, shake, statuses

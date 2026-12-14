@@ -88,9 +88,9 @@
           "title": "3a Game one way: systems take the pieces, types and methods move down, outputs explicit",
           "state": "running",
           "notes": [
-            "decided (dev.txt structure): Scene ctx, death flag at tick end, run states to parts",
-            "done: Vitals Juice Windows Progress axis; Status Shots->entities, Ring fx, Hush audio, fight/hp",
-            "next: rest of states down (Grip carry Swing Uses Worn weapons), Scene, fns; scratch/mv.py"
+            "decided (dev.txt structure): Scene ctx, death flag at tick end",
+            "done: Vitals Juice Windows Ring Hush hp; Status Shots Progress to entities",
+            "next: Scene, each fn *Game to the pieces it needs (wide ones Scene); scratch/mv.py"
           ]
         },
         {

@@ -15,7 +15,7 @@ cycle src/engine dev frame.zig 2
 cycle src/engine frame.zig Renderer 1
 cycle src/engine/audio Mixer.zig makers 4
 cycle src/engine/audio makers Mixer.zig 2
-cycle src/game Game.zig systems 34
+cycle src/game Game.zig systems 33
 cycle src/game Player.zig player 3
 cycle src/game Player.zig world 1
 cycle src/game Skilltree.zig player 1
@@ -25,8 +25,8 @@ cycle src/game audio ui 1
 cycle src/game audio world 8
 cycle src/game cards ui 1
 cycle src/game entities player 1
-cycle src/game entities ui 1
-cycle src/game entities world 6
+cycle src/game entities ui 2
+cycle src/game entities world 7
 cycle src/game input ui 2
 cycle src/game items player 1
 cycle src/game items skilltree 1

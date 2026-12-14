@@ -29,7 +29,7 @@ const Worn = @import("systems/cards/Worn.zig");
 
 const Game = @This();
 const UiWindows = @import("ui/Windows.zig");
-const SystemsWorldProgress = @import("systems/world/Progress.zig");
+const EntitiesProgress = @import("entities/Progress.zig");
 const FxJuice = @import("fx/Juice.zig");
 const world_interact = @import("systems/world/interact.zig");
 const world_onlooker = @import("systems/world/onlooker.zig");
@@ -112,7 +112,7 @@ inventory: Inventory = .{},
 skilltree: Skilltree = .{},
 cards: Binder = .{},
 worn: Worn = .{},
-progress: SystemsWorldProgress = .{},
+progress: EntitiesProgress = .{},
 
 carry: fight_carry.State = .{},
 grip: ?Grip = null,
