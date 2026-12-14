@@ -137,9 +137,9 @@ fn start(self: *Mixer, gain: u8, pan: i8, pitch: i8) usize {
 pub fn mix(self: *Mixer, out: []i16) void {
     var at: usize = 0;
     while (at < out.len) {
-        const n = @min(block_frames * channels, out.len - at);
-        self.mix_block(out[at..][0..n]);
-        at += n;
+        const count = @min(block_frames * channels, out.len - at);
+        self.mix_block(out[at..][0..count]);
+        at += count;
     }
 }
 
@@ -167,12 +167,14 @@ fn mix_block(self: *Mixer, out: []i16) void {
             pos.* += speed;
         }
     }
+
     var send: [block_frames]i32 = @splat(0);
     var wild: [block_frames * channels]i32 = @splat(0);
     var wild_send: [block_frames]i32 = @splat(0);
     for (&self.calls) |*voice| {
         if (voice.on) voice.add(self.tables.calls, wild[0..out.len], wild_send[0..frames]);
     }
+
     var beds: [block_frames * channels]f32 = @splat(0);
     const bed_count = self.tables.beds.len;
     for (self.tables.beds, self.bed_state[0..bed_count], self.bed_level[0..bed_count]) |
@@ -194,8 +196,9 @@ fn mix_block(self: *Mixer, out: []i16) void {
             state.rustle.add(spec_rustle, wild[0..out.len], gain, level.pan, level.drive);
         },
     };
-    for (dry[0..out.len], wild[0..out.len]) |*d, w| d.* += scaled(w);
-    for (send[0..frames], wild_send[0..frames]) |*d, w| d.* += scaled(w);
+    for (dry[0..out.len], wild[0..out.len]) |*mixed, voice| mixed.* += scaled(voice);
+    for (send[0..frames], wild_send[0..frames]) |*mixed, voice| mixed.* += scaled(voice);
+
     const want = self.glide_room(frames);
     const room = self.room_now;
     for (0..frames) |frame| {
@@ -203,6 +206,7 @@ fn mix_block(self: *Mixer, out: []i16) void {
             const input: f32 = @floatFromInt(dry[frame * channels + channel]);
             state.* += lowpass * (input - state.*);
         }
+
         const glide = std.math.clamp(
             want - self.echo_delay_samples,
             -delay_glide,
@@ -215,6 +219,7 @@ fn mix_block(self: *Mixer, out: []i16) void {
             @as(f32, @floatFromInt(send[frame]));
         self.echo[self.echo_write_at] = mid + room.feedback * self.echo_lowpass;
         self.echo_write_at = (self.echo_write_at + 1) % echo_cap;
+
         var pair: [channels]f32 = undefined;
         for (self.lowpass_state, &pair, 0..) |state, *slot, channel| {
             const mixed = state + room.wet * delayed + beds[frame * channels + channel];
@@ -232,8 +237,8 @@ fn mix_block(self: *Mixer, out: []i16) void {
     }
 }
 
-fn scaled(v: i32) i32 {
-    return @intFromFloat(@round(@as(f32, @floatFromInt(v)) * ambience_gain));
+fn scaled(value: i32) i32 {
+    return @intFromFloat(@round(@as(f32, @floatFromInt(value)) * ambience_gain));
 }
 
 // the echo `echo_delay_samples` back, linear in between

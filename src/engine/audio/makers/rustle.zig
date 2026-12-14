@@ -52,72 +52,81 @@ pub const State = struct {
     pub fn add(st: *State, spec: Spec, dry: []i32, gain: u8, pan: i8, drive: u8) void {
         const frames: u32 = @intCast(dry.len / 2);
         const want: u32 = @as(u32, drive) << 8;
-        if (want >= st.pace) st.pace = @intCast(want) else {
+        if (want >= st.pace) {
+            st.pace = @intCast(want);
+        } else {
             const gap = (st.pace - want) * frames >> ease_shift;
             st.pace -= @intCast(@max(gap, 1));
         }
-        const busy = for (st.left) |l| {
-            if (l > 0) break true;
+
+        const busy = for (st.left) |left| {
+            if (left > 0) break true;
         } else false;
         if (!busy and (st.pace == 0 or gain == 0)) return;
+
         // a start a sample with this chance in 2^32
-        const per_s = @as(u64, st.pace) * spec.most;
-        const chance: u32 = @intCast((per_s << 32) / (255 * 256 * @as(u64, synth.rate)));
-        for (0..frames) |k| {
+        const per_second = @as(u64, st.pace) * spec.most;
+        const chance: u32 = @intCast((per_second << 32) / (255 * 256 * @as(u64, synth.rate)));
+        for (0..frames) |frame| {
             if (gain > 0 and st.rng.next() < chance) st.start(spec, gain, pan);
-            for (0..grains) |g| if (st.left[g] > 0) {
-                const v = st.sample(g);
-                dry[2 * k] += v * st.gain[g][0] >> 16;
-                dry[2 * k + 1] += v * st.gain[g][1] >> 16;
+            for (0..grains) |grain| if (st.left[grain] > 0) {
+                const value = st.sample(grain);
+                dry[2 * frame] += value * st.gain[grain][0] >> 16;
+                dry[2 * frame + 1] += value * st.gain[grain][1] >> 16;
             };
         }
     }
 
     fn start(st: *State, spec: Spec, gain: u8, pan: i8) void {
-        const g = for (st.left, 0..) |l, i| {
-            if (l == 0) break i;
+        const grain = for (st.left, 0..) |left, i| {
+            if (left == 0) break i;
         } else return;
-        const r = st.rng.next();
+        const roll = st.rng.next();
+
         const short = @as(u32, spec.short_ms) * synth.rate / 1000;
         const long = @as(u32, spec.long_ms) * synth.rate / 1000;
-        const len = short + r % (long - short + 1);
-        st.left[g] = @intCast(len);
-        st.age[g] = 0;
-        st.fall[g] = @intCast((1 << 16) / (len - attack));
+        const len = short + roll % (long - short + 1);
+        st.left[grain] = @intCast(len);
+        st.age[grain] = 0;
+        st.fall[grain] = @intCast((1 << 16) / (len - attack));
+
         // the sine table's step for the band: 2 sin(pi fc / rate) is 2 sine[128 fc / rate]
-        const lo = @as(u32, spec.lo_hz) * 128 / synth.rate;
-        const hi = @as(u32, spec.hi_hz) * 128 / synth.rate;
-        const step = lo + (r >> 10) % (hi - lo + 1);
-        st.tune[g] = @intCast(2 * @as(i32, synth.sine[step]));
-        st.low[g] = 0;
-        st.band[g] = 0;
+        const low_step = @as(u32, spec.lo_hz) * 128 / synth.rate;
+        const high_step = @as(u32, spec.hi_hz) * 128 / synth.rate;
+        const step = low_step + (roll >> 10) % (high_step - low_step + 1);
+        st.tune[grain] = @intCast(2 * @as(i32, synth.sine[step]));
+        st.low[grain] = 0;
+        st.band[grain] = 0;
+
         // most grains quiet, a few loud (near leaves)
-        const loud: u32 = r >> 16 & 255;
-        const vol = @as(u32, spec.level) * gain / 255 * (32 + (loud * loud >> 8) * 223 / 255);
-        const side_off: i32 = @intCast((r >> 24 & 255) * 2 * spread / 255);
+        const loud: u32 = roll >> 16 & 255;
+        const loudness = 32 + (loud * loud >> 8) * 223 / 255;
+        const volume = @as(u32, spec.level) * gain / 255 * loudness;
+        const side_off: i32 = @intCast((roll >> 24 & 255) * 2 * spread / 255);
         const spread_pan = std.math.clamp(
             @as(i32, pan) + side_off - spread,
             -audio_pan.side,
             audio_pan.side,
         );
-        const split = audio_pan.gains(@intCast(vol), @intCast(spread_pan));
-        st.gain[g] = .{ @intCast(split[0]), @intCast(split[1]) };
+        const split = audio_pan.gains(@intCast(volume), @intCast(spread_pan));
+        st.gain[grain] = .{ @intCast(split[0]), @intCast(split[1]) };
     }
 
     // the next sample of grain `g`: its noise through its band pass, under its envelope
-    fn sample(st: *State, g: usize) i32 {
+    fn sample(st: *State, grain: usize) i32 {
         const drawn: u32 = st.rng.next();
         const noise: i32 = @as(i32, @intCast(drawn >> (31 - noise_bits))) - (1 << noise_bits);
-        const f: i32 = st.tune[g];
-        st.low[g] += f * st.band[g] >> 15;
-        const high = noise - st.low[g] - (damp * st.band[g] >> 15);
-        st.band[g] += f * high >> 15;
-        st.left[g] -= 1;
-        const env: i32 = if (st.age[g] < attack) blk: {
-            st.age[g] += 1;
-            break :blk @as(i32, st.age[g]) * ((1 << 16) / attack);
-        } else @min(1 << 16, @as(i32, st.left[g]) * st.fall[g]);
-        return st.band[g] * env >> 16;
+        const tune: i32 = st.tune[grain];
+        st.low[grain] += tune * st.band[grain] >> 15;
+        const high = noise - st.low[grain] - (damp * st.band[grain] >> 15);
+        st.band[grain] += tune * high >> 15;
+        st.left[grain] -= 1;
+
+        const envelope: i32 = if (st.age[grain] < attack) rising: {
+            st.age[grain] += 1;
+            break :rising @as(i32, st.age[grain]) * ((1 << 16) / attack);
+        } else @min(1 << 16, @as(i32, st.left[grain]) * st.fall[grain]);
+        return st.band[grain] * envelope >> 16;
     }
 };
 

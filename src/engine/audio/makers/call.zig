@@ -174,17 +174,17 @@ pub const Voice = struct {
 
     // a new singer
     fn begin(v: *Voice, specs: []const Call) void {
-        const c = v.now(specs);
-        v.pitch = @intCast(v.off(c.pitch));
-        v.tempo = @intCast(v.off(c.tempo));
-        v.songs = v.within(c.songs);
-        v.again(c);
+        const call = v.now(specs);
+        v.pitch = @intCast(v.off(call.pitch));
+        v.tempo = @intCast(v.off(call.tempo));
+        v.songs = v.within(call.songs);
+        v.again(call);
     }
 
-    fn again(v: *Voice, c: *const Call) void {
-        v.draws = if (c.draws[1] == 0) 0 else v.within(c.draws);
-        v.phrase = if (v.draws == 0) 0 else @intCast(v.rng.next() % c.phrases.len);
-        v.times = v.within(c.phrases[v.phrase].times);
+    fn again(v: *Voice, call: *const Call) void {
+        v.draws = if (call.draws[1] == 0) 0 else v.within(call.draws);
+        v.phrase = if (v.draws == 0) 0 else @intCast(v.rng.next() % call.phrases.len);
+        v.times = v.within(call.phrases[v.phrase].times);
         v.at = 0;
     }
 
@@ -192,54 +192,63 @@ pub const Voice = struct {
         return samples_of(ms) * v.tempo / 256 * v.off(jitter) / 256;
     }
 
-    fn sound(v: *Voice, level: u8, n: Note) void {
-        v.note = n;
-        const pitch = @as(u64, v.pitch) * v.off(n.spread);
-        const from: u32 = @intCast(n.hz * pitch >> 16);
-        const to: u32 = @intCast(@as(u64, if (n.to == 0) n.hz else n.to) * pitch >> 16);
-        v.left = @max(v.scaled(n.ms, n.jitter), release_n);
-        v.gap = v.scaled(n.gap, n.jitter);
+    fn sound(v: *Voice, level: u8, note: Note) void {
+        v.note = note;
+        const pitch = @as(u64, v.pitch) * v.off(note.spread);
+        const end_hz: u64 = if (note.to == 0) note.hz else note.to;
+        const from: u32 = @intCast(note.hz * pitch >> 16);
+        const to: u32 = @intCast(end_hz * pitch >> 16);
+        v.left = @max(v.scaled(note.ms, note.jitter), release_n);
+        v.gap = v.scaled(note.gap, note.jitter);
         v.inc = inc_of(from);
         const sweep = @as(i64, inc_of(to)) - v.inc;
         v.step = @intCast(@divTrunc(sweep, @as(i64, v.left)));
-        v.lfo_inc = @intCast(@as(u32, n.lfo) * 65536 / synth.rate);
+        v.lfo_inc = @intCast(@as(u32, note.lfo) * 65536 / synth.rate);
+
+        const attack: i32 = @intCast(@max(samples_of(note.attack), 1));
         v.amp = 0;
-        v.rise = @divTrunc(one, @as(i32, @intCast(@max(samples_of(n.attack), 1))));
-        v.fall = if (n.decay == 0) 0 else @intCast(65536 / @max(samples_of(n.decay), 1));
+        v.rise = @divTrunc(one, attack);
+        v.fall = if (note.decay == 0) 0 else @intCast(65536 / @max(samples_of(note.decay), 1));
         v.lp = 0;
-        const vol: i32 = @intCast(@as(u32, level) * n.level / 255 * v.gain / 255);
+
+        const volume: i32 = @intCast(@as(u32, level) * note.level / 255 * v.gain / 255);
         const shares = audio_pan.sides(v.pan);
-        for (&v.dry, shares) |*d, s| d.* = @divTrunc(vol * s * v.dry_share, audio_pan.side);
-        v.send = @divTrunc(vol * (shares[0] + shares[1]) * (256 - v.dry_share), 2 * audio_pan.side);
+        for (&v.dry, shares) |*dry, share| {
+            dry.* = @divTrunc(volume * share * v.dry_share, audio_pan.side);
+        }
+        const wet = volume * (shares[0] + shares[1]) * (256 - v.dry_share);
+        v.send = @divTrunc(wet, 2 * audio_pan.side);
     }
 
     // the next note or silence; false when the call and its answers are over
     fn next(v: *Voice, specs: []const Call) bool {
-        const c = v.now(specs);
-        const ph = &c.phrases[v.phrase];
-        if (v.at < ph.notes.len) {
-            v.sound(c.level, ph.notes[v.at]);
+        const call = v.now(specs);
+        const phrase = &call.phrases[v.phrase];
+        if (v.at < phrase.notes.len) {
+            v.sound(call.level, phrase.notes[v.at]);
             v.at += 1;
             return true;
         }
+
         v.at = 0;
         if (v.times > 1) {
             v.times -= 1;
             return true;
         }
-        v.gap += samples_of(ph.rest) * v.tempo / 256;
+
+        v.gap += samples_of(phrase.rest) * v.tempo / 256;
         if (v.draws > 1) {
             v.draws -= 1;
-            v.phrase = @intCast(v.rng.next() % c.phrases.len);
-        } else if (v.draws == 0 and v.phrase + 1 < c.phrases.len) {
+            v.phrase = @intCast(v.rng.next() % call.phrases.len);
+        } else if (v.draws == 0 and v.phrase + 1 < call.phrases.len) {
             v.phrase += 1;
         } else if (v.songs > 1) {
             v.songs -= 1;
-            v.gap += samples_of(c.pause) * v.tempo / 256;
-            v.again(c);
+            v.gap += samples_of(call.pause) * v.tempo / 256;
+            v.again(call);
             return true;
         } else return v.answer(specs);
-        v.times = v.within(c.phrases[v.phrase].times);
+        v.times = v.within(call.phrases[v.phrase].times);
         return true;
     }
 
@@ -279,26 +288,29 @@ pub const Voice = struct {
     }
 
     fn render(v: *Voice, dry: []i32, send: []i32) void {
-        const n = &v.note;
+        const note = &v.note;
         const peak = one - v.rise;
-        for (send, 0..) |*s_out, i| {
+        for (send, 0..) |*send_out, i| {
             v.lfo +%= v.lfo_inc;
-            var w: i32 = synth.sine[v.lfo >> 8];
-            if (n.square) w = std.math.clamp(w * 4, -one, one);
-            const shade = one + 1 - (@as(i32, n.am) * (one - w) >> 9);
-            const bend = @as(i64, v.inc) * n.fm * w >> 23;
+            var wobble: i32 = synth.sine[v.lfo >> 8];
+            if (note.square) wobble = std.math.clamp(wobble * 4, -one, one);
+            const shade = one + 1 - (@as(i32, note.am) * (one - wobble) >> 9);
+            const bend = @as(i64, v.inc) * note.fm * wobble >> 23;
+
             const before = v.phase;
-            v.phase +%= @truncate(@as(u64, @intCast(@as(i64, v.inc) + bend)));
-            if (n.wave == .noise) {
+            const advance: u64 = @intCast(@as(i64, v.inc) + bend);
+            v.phase +%= @truncate(advance);
+            if (note.wave == .noise) {
                 if (v.phase < before) v.lfsr = synth.noise_step(v.lfsr);
-            } else if (n.rasp > 0) v.lfsr = synth.noise_step(v.lfsr);
+            } else if (note.rasp > 0) v.lfsr = synth.noise_step(v.lfsr);
             const noise: i32 = if (v.lfsr & 1 == 0) one else -one;
-            var tone: i32 = switch (n.wave) {
+            var tone: i32 = switch (note.wave) {
                 .sine => synth.sine[v.phase >> 24],
-                .pulse => if (v.phase >> 24 < n.duty) one else -one,
+                .pulse => if (v.phase >> 24 < note.duty) one else -one,
                 .noise => noise,
             };
-            tone += (noise - tone) * n.rasp >> 8;
+            tone += (noise - tone) * note.rasp >> 8;
+
             if (v.rise > 0) {
                 v.amp += v.rise;
                 if (v.amp >= peak) v.rise = 0;
@@ -307,11 +319,12 @@ pub const Voice = struct {
                 v.amp * @as(i32, @intCast(v.left)) >> release_bits
             else
                 v.amp;
-            const x = (tone * env >> 15) * shade >> 15;
-            v.lp += (x - v.lp) * v.k >> 8;
+            const shaped = (tone * env >> 15) * shade >> 15;
+            v.lp += (shaped - v.lp) * v.k >> 8;
+
             dry[2 * i] += v.lp * v.dry[0] >> 16;
             dry[2 * i + 1] += v.lp * v.dry[1] >> 16;
-            s_out.* += v.lp * v.send >> 16;
+            send_out.* += v.lp * v.send >> 16;
             v.inc = @intCast(@as(i64, v.inc) + v.step);
             v.left -= 1;
         }

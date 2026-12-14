@@ -62,31 +62,36 @@ pub const State = struct {
     // adds this bed to `out` (left, right pairs), heading for `gain` (0..1), `pan` (-1 left,
     // 1 right) and, driven, the swell `drive` (0..255)
     pub fn add(st: *State, spec: Spec, out: []f32, gain: f32, pan: f32, drive: u8) void {
-        const n = out.len / channels;
-        const nf: f32 = @floatFromInt(n);
-        const k = 1 - @exp(-nf / (glide_s * synth.rate));
-        const g0 = st.gain;
-        st.gain += (gain - g0) * k;
-        st.pan += (pan - st.pan) * k;
-        if (g0 < 1e-4 and st.gain < 1e-4) return;
-        const s0 = st.swell_at;
+        const frames = out.len / channels;
+        const frames_float: f32 = @floatFromInt(frames);
+        const glide = 1 - @exp(-frames_float / (glide_s * synth.rate));
+        const gain_from = st.gain;
+        st.gain += (gain - gain_from) * glide;
+        st.pan += (pan - st.pan) * glide;
+        if (gain_from < 1e-4 and st.gain < 1e-4) return;
+
+        const swell_from = st.swell_at;
         if (spec.driven) {
             const to = @as(f32, @floatFromInt(drive)) / 255;
-            st.swell_at += (to - s0) * (1 - @exp(-nf / (drive_glide_s * synth.rate)));
+            const follow = 1 - @exp(-frames_float / (drive_glide_s * synth.rate));
+            st.swell_at += (to - swell_from) * follow;
         } else {
             if (st.swell_left == 0) {
                 st.swell_to = st.unit();
                 const hold = (0.5 + st.unit()) * synth.rate / @max(spec.swell_hz, 0.01);
                 st.swell_left = @intFromFloat(hold);
             }
-            const step = @min(n, st.swell_left);
-            st.swell_at += (st.swell_to - s0) * @as(f32, @floatFromInt(step)) /
-                @as(f32, @floatFromInt(st.swell_left));
+            const step = @min(frames, st.swell_left);
+            const step_float: f32 = @floatFromInt(step);
+            const left_float: f32 = @floatFromInt(st.swell_left);
+            st.swell_at += (st.swell_to - swell_from) * step_float / left_float;
             st.swell_left -= step;
         }
+
         // a driven bed at the bottom of a full swell (a whistle in still air) is silent
-        const quiet = 1 - spec.swell * (1 - @max(s0, st.swell_at));
-        if (spec.driven and quiet * @max(g0, st.gain) < 1e-4) return;
+        const quiet = 1 - spec.swell * (1 - @max(swell_from, st.swell_at));
+        if (spec.driven and quiet * @max(gain_from, st.gain) < 1e-4) return;
+
         const bend = 1 + spec.sweep * (st.swell_at - 0.5) * 2;
         const fc = std.math.clamp(spec.freq * bend, 10, top_hz);
         const g = @tan(std.math.pi * fc / synth.rate);
@@ -94,31 +99,34 @@ pub const State = struct {
         const a1 = 1 / (1 + g * (g + damp));
         const a2 = g * a1;
         const a3 = g * a2;
+
         const sides: [channels]f32 = .{ @min(1, 1 - st.pan), @min(1, 1 + st.pan) };
         const own = spec.width;
         const shared = 1 - own;
         const norm = 1 / @sqrt(own * own + shared * shared);
         const flutter_step = spec.flutter_hz / synth.rate;
-        for (0..n) |i| {
-            const t = @as(f32, @floatFromInt(i)) / nf;
-            const swell = s0 + (st.swell_at - s0) * t;
-            const amp = (g0 + (st.gain - g0) * t) * spec.level * (1 - spec.swell * (1 - swell));
+
+        for (0..frames) |i| {
+            const t = @as(f32, @floatFromInt(i)) / frames_float;
+            const swell = swell_from + (st.swell_at - swell_from) * t;
+            const level = (gain_from + (st.gain - gain_from) * t) * spec.level;
+            const amp = level * (1 - spec.swell * (1 - swell));
             st.phase = @mod(st.phase + flutter_step, 1);
             const common = st.noise();
-            for (0..channels) |c| {
+            for (0..channels) |channel| {
                 const v0 = (common * shared + st.noise() * own) * norm;
-                const v3 = v0 - st.ic2[c];
-                const v1 = a1 * st.ic1[c] + a2 * v3;
-                const v2 = st.ic2[c] + a2 * st.ic1[c] + a3 * v3;
-                st.ic1[c] = 2 * v1 - st.ic1[c];
-                st.ic2[c] = 2 * v2 - st.ic2[c];
+                const v3 = v0 - st.ic2[channel];
+                const v1 = a1 * st.ic1[channel] + a2 * v3;
+                const v2 = st.ic2[channel] + a2 * st.ic1[channel] + a3 * v3;
+                st.ic1[channel] = 2 * v1 - st.ic1[channel];
+                st.ic2[channel] = 2 * v2 - st.ic2[channel];
                 const shaped = if (spec.low) v2 else v1 * damp;
                 const flutter = if (spec.flutter == 0) 1 else blk: {
-                    const off: f32 = @floatFromInt(c);
+                    const off: f32 = @floatFromInt(channel);
                     const wave = @cos((st.phase + off * 0.37) * std.math.tau);
                     break :blk 1 - spec.flutter * (0.5 - 0.5 * wave);
                 };
-                out[i * channels + c] += shaped * amp * flutter * sides[c] * 32767;
+                out[i * channels + channel] += shaped * amp * flutter * sides[channel] * 32767;
             }
         }
     }

@@ -95,6 +95,7 @@ pub fn render(segments: []const Segment, out: []i16) void {
     // the throat's resonators (state variable filters): low and band per formant
     var throat_low: [2]f32 = .{ 0, 0 };
     var throat_band: [2]f32 = .{ 0, 0 };
+
     for (segments, 0..) |segment, segment_index| {
         const length: usize = @intFromFloat(@round(segment.dur * rate));
         const length_f: f32 = @floatFromInt(length);
@@ -106,6 +107,7 @@ pub fn render(segments: []const Segment, out: []i16) void {
         var tuning: [2]f32 = undefined;
         for (&tuning, segment.formants) |*tune, hz| tune.* = 2 * @sin(std.math.pi * hz / rate);
         const damping = 1 / segment.formant_q;
+
         for (0..length) |step| {
             const step_f: f32 = @floatFromInt(step);
             const progress = step_f / length_f;

@@ -23,7 +23,7 @@
       "title": "readability: enum literals, blank lines, no inline tangles",
       "topic": "code-style",
       "state": "running",
-      "at": "2026-12-14 04:40",
+      "at": "2026-12-14 05:30",
       "after": [],
       "notes": [
         "the user 2026-12-14: EnumLiteral overuse, no spacing, inline complex logic; reconsider",
@@ -63,8 +63,8 @@
           "title": "apply folder by folder: same tests, goldens, perf; no behavior change",
           "state": "running",
           "notes": [
-            "done: self renamed (154, .text same), 86 if values to switch or block (smaller)",
-            "left by eye: literal types, full local names, steps, 3+ term conds, tangled lines",
+            "done: self, if values; by eye: engine args, audio (.text same size, regs only)",
+            "next: engine dev, dump, particles, Renderer, text, tiles; finder scratch/style/find.awk",
             "noticed: pub const weapon sits between cut's doc comment and cut (Reach, dreck)"
           ]
         },

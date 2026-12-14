@@ -73,14 +73,13 @@ pub fn Sounds(comptime Sound: type) type {
 
         pub fn iterator(self: *const Self) Iterator {
             var it: Iterator = .{ .n = self.len };
-            for (self.entries[0..self.len], 0..) |e, i| {
+            for (self.entries[0..self.len], 0..) |placed, i| {
+                const sound = @backingInt(placed.sound);
                 var j = i;
-                while (j > 0 and @backingInt(
-                    it.order[j - 1].sound,
-                ) > @backingInt(e.sound)) : (j -= 1) {
+                while (j > 0 and @backingInt(it.order[j - 1].sound) > sound) : (j -= 1) {
                     it.order[j] = it.order[j - 1];
                 }
-                it.order[j] = e;
+                it.order[j] = placed;
             }
             return it;
         }

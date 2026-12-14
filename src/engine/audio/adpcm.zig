@@ -30,41 +30,47 @@ pub const Clip = struct {
 // last two decoded samples, newest first; zero at the start of a sound
 pub const History = [2]i32;
 
-fn predict(filter: u2, h: History) i32 {
-    const f = filters[filter];
-    return (h[0] * f[0] - h[1] * f[1]) >> 6;
+fn predict(filter: u2, history: History) i32 {
+    const weights = filters[filter];
+    return (history[0] * weights[0] - history[1] * weights[1]) >> 6;
 }
 
-fn step(filter: u2, shift: u4, nibble: i4, h: *History) i16 {
+fn step(filter: u2, shift: u4, nibble: i4, history: *History) i16 {
     const delta = (@as(i32, nibble) << shift) >> 1;
-    const s: i16 = @intCast(std.math.clamp(predict(filter, h.*) + delta, -32768, 32767));
-    h.* = .{ s, h[0] };
-    return s;
+    const predicted = predict(filter, history.*);
+    const sample: i16 = @intCast(std.math.clamp(predicted + delta, -32768, 32767));
+    history.* = .{ sample, history[0] };
+    return sample;
 }
 
-pub fn decode_block(bytes: *const [block_bytes]u8, h: *History, out: *[block_samples]i16) void {
+pub fn decode_block(
+    bytes: *const [block_bytes]u8,
+    history: *History,
+    out: *[block_samples]i16,
+) void {
     const filter: u2 = @truncate(bytes[0]);
     const shift: u4 = @min(max_shift, bytes[0] >> 2);
-    for (out, 0..) |*s, i| {
+    for (out, 0..) |*sample, i| {
         const byte = bytes[1 + i / 2];
         const raw: u4 = @truncate(if (i % 2 == 0) byte >> 4 else byte);
-        s.* = step(filter, shift, @bitCast(raw), h);
+        sample.* = step(filter, shift, @bitCast(raw), history);
     }
 }
 
 fn nibble_for(want: i32, shift: u4) i4 {
     const twice = want * 2;
-    const q = if (shift == 0) twice else (twice + (@as(i32, 1) << (shift - 1))) >> shift;
-    return @intCast(std.math.clamp(q, -8, 7));
+    const rounded = if (shift == 0) twice else (twice + (@as(i32, 1) << (shift - 1))) >> shift;
+    return @intCast(std.math.clamp(rounded, -8, 7));
 }
 
 // the shift whose nibble range just holds the block's largest open loop residual
-fn fitting_shift(filter: u2, in: *const [block_samples]i16, h: History) u4 {
-    var past = h;
+fn fitting_shift(filter: u2, in: *const [block_samples]i16, history: History) u4 {
+    var past = history;
     var most: i32 = 0;
-    for (in) |s| {
-        most = @max(most, @as(i32, @intCast(@abs(s - predict(filter, past)))));
-        past = .{ s, past[0] };
+    for (in) |sample| {
+        const residual: i32 = @intCast(@abs(sample - predict(filter, past)));
+        most = @max(most, residual);
+        past = .{ sample, past[0] };
     }
     var shift: u4 = 0;
     while (shift < max_shift and @as(i32, 7) << shift >> 1 < most) shift += 1;
@@ -74,48 +80,51 @@ fn fitting_shift(filter: u2, in: *const [block_samples]i16, h: History) u4 {
 // one block, the pick of filter and shift with the least squared error (closed loop); per
 // filter only the shifts next to the fitting one (all 14: a 1.8 s bake, these 0.5 s, the same
 // snr, 2026-12-06)
-fn encode_block(in: *const [block_samples]i16, h: *History, out: *[block_bytes]u8) void {
-    var best_err: u64 = std.math.maxInt(u64);
+fn encode_block(in: *const [block_samples]i16, history: *History, out: *[block_bytes]u8) void {
+    var best_error: u64 = std.math.maxInt(u64);
     var best: [block_bytes]u8 = undefined;
-    var best_h = h.*;
-    for (0..4) |f| {
-        const filter: u2 = @intCast(f);
-        const fit = fitting_shift(filter, in, h.*);
-        for (fit -| 1..@min(max_shift, fit + 1) + 1) |sh| {
-            const shift: u4 = @intCast(sh);
-            var trial = h.*;
+    var best_history = history.*;
+
+    for (0..4) |filter_index| {
+        const filter: u2 = @intCast(filter_index);
+        const fit = fitting_shift(filter, in, history.*);
+        for (fit -| 1..@min(max_shift, fit + 1) + 1) |shift_index| {
+            const shift: u4 = @intCast(shift_index);
+            var trial = history.*;
             var bytes: [block_bytes]u8 = @splat(0);
             bytes[0] = @as(u8, shift) << 2 | filter;
-            var err: u64 = 0;
+
+            var squared_error: u64 = 0;
             for (in, 0..) |target, i| {
-                const n = nibble_for(target - predict(filter, trial), shift);
-                const s = step(filter, shift, n, &trial);
-                const d: i64 = @as(i64, target) - s;
-                err += @intCast(d * d);
-                const raw: u8 = @as(u4, @bitCast(n));
+                const nibble = nibble_for(target - predict(filter, trial), shift);
+                const decoded = step(filter, shift, nibble, &trial);
+                const miss: i64 = @as(i64, target) - decoded;
+                squared_error += @intCast(miss * miss);
+                const raw: u8 = @as(u4, @bitCast(nibble));
                 bytes[1 + i / 2] |= if (i % 2 == 0) raw << 4 else raw;
             }
-            if (err < best_err) {
-                best_err = err;
+
+            if (squared_error < best_error) {
+                best_error = squared_error;
                 best = bytes;
-                best_h = trial;
+                best_history = trial;
             }
         }
     }
     out.* = best;
-    h.* = best_h;
+    history.* = best_history;
 }
 
 // one sound, its history starting at zero; the last block padded with silence
 pub fn encode(pcm: []const i16, out: []u8) void {
     std.debug.assert(out.len == bytes_of(pcm.len));
-    var h: History = .{ 0, 0 };
-    for (0..blocks_of(pcm.len)) |b| {
+    var history: History = .{ 0, 0 };
+    for (0..blocks_of(pcm.len)) |block_index| {
         var block: [block_samples]i16 = @splat(0);
-        const from = b * block_samples;
-        const n = @min(block_samples, pcm.len - from);
-        @memcpy(block[0..n], pcm[from..][0..n]);
-        encode_block(&block, &h, out[b * block_bytes ..][0..block_bytes]);
+        const from = block_index * block_samples;
+        const count = @min(block_samples, pcm.len - from);
+        @memcpy(block[0..count], pcm[from..][0..count]);
+        encode_block(&block, &history, out[block_index * block_bytes ..][0..block_bytes]);
     }
 }
 
@@ -129,10 +138,10 @@ pub const Stream = struct {
     history: History = .{ 0, 0 },
 
     pub fn init(clip: Clip) Stream {
-        var s: Stream = .{ .len = clip.len };
-        s.fill(clip.data, 0, s.window[0..block_samples]);
-        s.fill(clip.data, 1, s.window[block_samples..]);
-        return s;
+        var stream: Stream = .{ .len = clip.len };
+        stream.fill(clip.data, 0, stream.window[0..block_samples]);
+        stream.fill(clip.data, 1, stream.window[block_samples..]);
+        return stream;
     }
 
     fn fill(self: *Stream, data: []const u8, block: u32, out: *[block_samples]i16) void {
@@ -149,20 +158,21 @@ pub const Stream = struct {
             self.base += 1;
             self.fill(data, self.base + 1, self.window[block_samples..]);
         }
-        const k = i - self.base * block_samples;
-        const now: i32 = if (i < self.len) self.window[k] else 0;
-        const next: i32 = if (i + 1 < self.len) self.window[k + 1] else 0;
+
+        const at = i - self.base * block_samples;
+        const now: i32 = if (i < self.len) self.window[at] else 0;
+        const next: i32 = if (i + 1 < self.len) self.window[at + 1] else 0;
         return .{ now, next };
     }
 };
 
 pub fn decode_all(data: []const u8, out: []i16) void {
-    var h: History = .{ 0, 0 };
+    var history: History = .{ 0, 0 };
     var block: [block_samples]i16 = undefined;
-    for (0..blocks_of(out.len)) |b| {
-        decode_block(data[b * block_bytes ..][0..block_bytes], &h, &block);
-        const n = @min(block_samples, out.len - b * block_samples);
-        @memcpy(out[b * block_samples ..][0..n], block[0..n]);
+    for (0..blocks_of(out.len)) |block_index| {
+        decode_block(data[block_index * block_bytes ..][0..block_bytes], &history, &block);
+        const count = @min(block_samples, out.len - block_index * block_samples);
+        @memcpy(out[block_index * block_samples ..][0..count], block[0..count]);
     }
 }
 

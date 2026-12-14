@@ -67,37 +67,41 @@ pub const State = struct {
             st.hushed = false;
             st.until = st.between(back_ms) * (synth.rate / 1000);
         }
+
         const on: u16 = @intCast(@as(u32, spec.on_ms) * synth.rate / 1000);
         const every: u16 = @intCast(@as(u32, spec.every_ms) * synth.rate / 1000);
         const chirp: u32 = @as(u32, spec.syllables - 1) * every + on;
         const inc: u32 = @intCast((@as(u64, spec.hz) << 32) / synth.rate);
         const frames: u32 = @intCast(dry.len / 2);
-        var k: u32 = 0;
-        while (k < frames) {
+
+        var frame: u32 = 0;
+        while (frame < frames) {
             if (!st.sounding) {
                 if (st.hushed) return;
-                const skip = @min(st.until, frames - k);
+                const skip = @min(st.until, frames - frame);
                 st.until -= skip;
-                k += skip;
+                frame += skip;
                 if (st.until > 0) continue;
-                const vol: i32 = @as(i32, spec.level) * gain;
-                st.gain = audio_pan.gains(vol, pan);
+
+                const volume: i32 = @as(i32, spec.level) * gain;
+                st.gain = audio_pan.gains(volume, pan);
                 st.sounding = true;
                 st.syllable = 0;
                 st.at = 0;
                 st.until = st.period(spec, per_minute) -| chirp;
                 continue;
             }
-            const s = st.sine(inc, on);
-            dry[2 * k] += s * st.gain[0] >> 16;
-            dry[2 * k + 1] += s * st.gain[1] >> 16;
+
+            const sample = st.sine(inc, on);
+            dry[2 * frame] += sample * st.gain[0] >> 16;
+            dry[2 * frame + 1] += sample * st.gain[1] >> 16;
             st.at += 1;
             if (st.at == every) {
                 st.at = 0;
                 st.syllable += 1;
             }
             if (st.syllable == spec.syllables - 1 and st.at == on) st.sounding = false;
-            k += 1;
+            frame += 1;
         }
     }
 
