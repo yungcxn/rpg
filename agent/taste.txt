@@ -761,3 +761,8 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   somehow, spin length?" (q and a: turns and dash grow, 2 3 4 turns over 80 100 120 px)
 2026-12-14 fallow-spin-levels page (the spin 2, 3, 4 turns over 80, 100, 120 px; its sound a
   level): "review is nice, done".
+2026-12-14 cracked-half page (1 crack a b c on a half heart under 10 hp, 2 the bars on the 25
+  scale): "ink crack. bars are nice." (a: the ink crack) "id like to align hud a little, less
+  space between hearts id like and more to top all"
+2026-12-14 hud-align page (a 1 px heart gap and the row 1 px from the top, b also top aligned,
+  c touching, d now): "gap 1 pls. review done" (a)

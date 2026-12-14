@@ -1,7 +1,3 @@
-{"at":"2026-12-12 16:57","id":"as-exits","title":"agent/tools: one exit per tool in main; helpers return errors or fail counts","how":"built in main: tools return error.Failed or error.Usage, main calls shell.end (hook maps error.Blocked to its exit 2); same_frame's lost flush on a difference fixed; nothing to build"}
-{"at":"2026-12-12 16:57","id":"as-usage","title":"agent/tools: usage from one printed const; headers to the //! line and a why","how":"built in main: a usage const per tool printed on bad args (exit 2) or --help; headers keep the //! line and the why; nothing to build"}
-{"at":"2026-12-12 16:57","id":"agent-style","title":"code style in agent/: adjust it with the user via q and a","how":"subs done"}
-{"at":"2026-12-12 17:37","id":"princess-startle-sound","title":"the princess's startle and step back have no sound","how":"built in main: the user took gasp b and the swish and steps; the others deleted; nothing to build"}
 {"at":"2026-12-12 17:37","id":"particle-sounds","title":"particle sounds: leaf shed ticks, spark and splash drops","how":"built in main: the user took all four, leaves raised 8 lu (not hearable), no new review; nothing to build"}
 {"at":"2026-12-12 17:37","id":"small-sounds","title":"missing small sounds: the princess's startle, particle sounds","how":"subs done"}
 {"at":"2026-12-12 17:49","id":"state-qa","title":"Q&A with the user first: how detailed the state is, format, extensibility","how":"answered: all four recommended, confirmed; kb/design/dev.txt state dump; next: state-handles"}
@@ -98,3 +94,7 @@
 {"at":"2026-12-14 01:56","id":"stamina-quarter","title":"stamina and mana: 25 start, vessels +10 both bars, cap 145, costs x0.25","how":"built in main: vessel 25 +10 to 145 for stamina and mana, costs x0.25, rolls x0.2, mana bar per px"}
 {"at":"2026-12-14 01:56","id":"hp-vectors","title":"lean vectors: random hp cases cover only half of u16 (high s < 32768)","how":"built in main: high16 draws cover all of u16 for a, b, c"}
 {"at":"2026-12-14 01:56","id":"shears-second","title":"Shears' second cut a bit weaker (on the x10 scale)","how":"built in main: the second cut 7 tenths (fight/weapons/shears.zig second)"}
+{"at":"2026-12-14 02:09","id":"cracked-half","title":"a half heart under 10 hp draws cracked: hud art, review page","how":"answered: a, the ink crack; next: crack-ink"}
+{"at":"2026-12-14 02:10","id":"hud-align","title":"hud row: hearts tighter, the row closer to the top (review page)","how":"answered: a, gap 1 and row 1 px from the top; next: crack-ink"}
+{"at":"2026-12-14 02:13","id":"crack-ink","title":"put crack a (ink) at tx 3 and 7 row 22, hud heart gap 1 and row 1 px from the top, rebless","how":"built in main: ink crack in the sheet, hud heart pitch 12, row_y 1, goldens reblessed"}
+{"at":"2026-12-14 02:13","id":"vitals-rest","title":"numbers redo, step 2: stamina and mana from 25, cracked half heart","how":"subs done"}

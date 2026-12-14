@@ -26,11 +26,11 @@ const Form = @import("../../player/Form.zig");
 
 pub const max_hearts = Skilltree.heart_cap / player_health.heart;
 pub const hud_margin = 4;
-// the row sits 2 px over the margin: less empty screen above it (the user 2026-12-06)
-const row_y = hud_margin - 2;
+// the row sits 3 px over the margin: less empty screen above it (the user 2026-12-06, -14)
+const row_y = hud_margin - 3;
 const heart_w = 11;
 const heart_h = 10;
-const heart_pitch = 13;
+const heart_pitch = 12;
 const heart_bar_gap = 3;
 const bar_pitch = 6;
 const bar_count = 3;
