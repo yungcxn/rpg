@@ -269,19 +269,24 @@ test "level up: a second long, nearly as loud as a pickup, no clipping, the knoc
     try std.testing.expect(lufs_of(.skilltree_knock) < lufs_of(.level_up) - 6);
 }
 
+// each Glowy move's hum and its fire at levels 2 and 3, the hit and its gleams
+// (recipe/weapon/glowy.zig)
+const glowy_fires = [_][3]recipe.Id{
+    .{ .swing_glowy, .glowy_fire_swing_2, .glowy_fire_swing_3 },
+    .{ .glowy_flick, .glowy_fire_flick_2, .glowy_fire_flick_3 },
+    .{ .glowy_whirl, .glowy_fire_whirl_2, .glowy_fire_whirl_3 },
+    .{ .glowy_late, .glowy_fire_late_2, .glowy_fire_late_3 },
+    .{ .glowy_throw, .glowy_fire_throw_2, .glowy_fire_throw_3 },
+    .{ .glowy_spin, .glowy_fire_spin_2, .glowy_fire_spin_3 },
+    .{ .sizzle_hit, .glowy_gleam_2, .glowy_gleam_3 },
+};
+
 // the user 2026-12-14 ("you miss the sounds still"): the flare under each swing was 9 lu under
-// its hum, lost in play; level 2 burns about as loud as the hum, level 3 well over it
+// its hum, lost in play; level 2 about as loud as the hum, level 3 well over it (2026-12-15:
+// "exaggerate level 3 more")
 test "Glowy's fire is heard: level 2 by its hum, level 3 well over level 2" {
-    const fires = [_][3]recipe.Id{
-        .{ .swing_glowy, .glowy_fire_swing_2, .glowy_fire_swing_3 },
-        .{ .glowy_flick, .glowy_fire_flick_2, .glowy_fire_flick_3 },
-        .{ .glowy_whirl, .glowy_fire_whirl_2, .glowy_fire_whirl_3 },
-        .{ .glowy_late, .glowy_fire_late_2, .glowy_fire_late_3 },
-        .{ .glowy_throw, .glowy_fire_throw_2, .glowy_fire_throw_3 },
-        .{ .glowy_spin, .glowy_fire_spin_2, .glowy_fire_spin_3 },
-    };
     var bad = false;
-    for (fires) |row| {
+    for (glowy_fires) |row| {
         const by_hum = lufs_of(row[1]) - lufs_of(row[0]);
         const hotter = lufs_of(row[2]) - lufs_of(row[1]);
         if (by_hum > -2 and hotter > 3) continue;
@@ -295,24 +300,16 @@ test "Glowy's fire is heard: level 2 by its hum, level 3 well over level 2" {
 // 0.22 of its energy under 200 hz (a crack over a falling thump); a layer of the light blade
 // stays near its swing or hit and carries no boom
 test "Glowy's level layers hold no boom: near their swing or hit, little under 200 hz" {
-    const layers = [_][2]recipe.Id{
-        .{ .swing_glowy, .glowy_a_swing_2 }, .{ .swing_glowy, .glowy_a_swing_3 },
-        .{ .swing_glowy, .glowy_b_swing_2 }, .{ .swing_glowy, .glowy_b_swing_3 },
-        .{ .swing_glowy, .glowy_c_swing_2 }, .{ .swing_glowy, .glowy_c_swing_3 },
-        .{ .sizzle_hit, .glowy_a_hit_2 },    .{ .sizzle_hit, .glowy_a_hit_3 },
-        .{ .sizzle_hit, .glowy_b_hit_2 },    .{ .sizzle_hit, .glowy_b_hit_3 },
-        .{ .sizzle_hit, .glowy_c_hit_2 },    .{ .sizzle_hit, .glowy_c_hit_3 },
-    };
     var bad = false;
-    for (layers) |row| {
-        const over = lufs_of(row[1]) - lufs_of(row[0]);
-        const low = low_share(row[1], 200);
+    for (glowy_fires) |row| for (row[1..]) |layer| {
+        const over = lufs_of(layer) - lufs_of(row[0]);
+        const low = low_share(layer, 200);
         if (over < glowy_most_over and low < glowy_boom) continue;
         std.debug.print("{t}: {d:.1} lu over {t}, {d:.3} under 200 hz\n", .{
-            row[1], over, row[0], low,
+            layer, over, row[0], low,
         });
         bad = true;
-    }
+    };
     try std.testing.expect(!bad);
 }
 
@@ -343,7 +340,7 @@ test "Reach's smaller bells: a tap under the ring under the heavies' bell, by le
 }
 
 // the blade levels' layers under the class's own swing and hit (fight/weapon/<class>.zig
-// sounds.levels; Glowy's fire and Reach's bells above)
+// sounds.levels; Glowy's fire and gleams above)
 // most: lu level 3 may ring over its base (Reach's dong: the user 2026-12-15, "a huge DONG")
 const LevelRow = struct { base: recipe.Id, layers: [3]?recipe.Id, most: f32 = 2 };
 const level_rows = [_]LevelRow{
@@ -363,8 +360,7 @@ const level_rows = [_]LevelRow{
     .{ .base = .boulderhead_hit, .layers = .{ null, .boulder_hoop_clang, .boulder_mill_crunch } },
     .{ .base = .wellchain_lash, .layers = .{ null, .chain_tines_jingle, .chain_magnet_hum } },
     .{ .base = .wellchain_hit, .layers = .{ null, .chain_tines_bite, .chain_magnet_clunk } },
-    .{ .base = .sizzle_hit, .layers = .{ null, .glowy_gleam_2, .glowy_gleam_3 } },
-    .{ .base = .reach_jab, .layers = .{ .reach_ding, .reach_dang, .reach_dong }, .most = 9 },
+    .{ .base = .reach_jab, .layers = .{ .reach_ding, .reach_dang, .reach_dong }, .most = 6 },
 };
 
 // the user 2026-12-14 (Glowy's fire lost in play): a layer is heard, level 2 at most 5 lu under its

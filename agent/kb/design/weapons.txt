@@ -87,12 +87,12 @@ design weapons: the user's decisions on each weapon, its looks, levels, moves an
   under every swing and every blow taking hp, told from the look (fight Sounds.levels); level 1
   too for Hedgecutter and Bridgebreaker (the billhook's hook tear, the girder's rivet), the rest
   have their own level 1 sounds. Mix: level 2 at most 5 lu under its base, each level louder.
-  The user ("well done", "the rest? like glowy"): Glowy's hits by level, Reach's swings by level;
-  round 2 (2026-12-15: the fire flare "does not fit at all", "way more elegant and satisfying"):
-  Glowy's hit gleams (a tick, a warm glow, a clear note; a rising chord at 3); Reach's swing bell
-  grows "from a ding to a huge DONG" (level 3 8 lu over the jab, test_mix most).
-  Round 3 (2026-12-15: Glowy "cannon like", "glowy redo"; Reach 3 "horrible"): Glowy's level
-  layers a flame breath, b light sings, c glint into flame, Reach's great bell a b c, on a page.
+  The user ("well done", "the rest? like glowy"): Glowy's hits by level, Reach's swings by level.
+  Round 3 (2026-12-15, after the flare "does not fit at all", then the fire "cannon like" and the
+  dong "horrible"; picked on a page, then "ill trust you" with the rest): Glowy c over every
+  move, a glint of the lamp lighting a rounded breath of flame, 3 exaggerated (two glints, a lower
+  fuller flame, embers), its hit a sear blooming into a warm note; Reach's three great bells one
+  a level (1 the heavies' bell lower, 2 a great bell, 3 the deepest), each over the last.
 - class perks (the user 2026-12-09, q and a; the first options were "not creative enough", "way
   crazier"): each class's level 3 node (its _art node: the level 3 look, +1 damage) adds one
   perk that deepens the class's own specialty, no new move. Hedgecutter Hedge wall: a honed

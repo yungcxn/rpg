@@ -422,21 +422,6 @@ pub const Id = enum {
     reach_ding,
     reach_dang,
     reach_dong,
-    glowy_a_swing_2,
-    glowy_a_swing_3,
-    glowy_a_hit_2,
-    glowy_a_hit_3,
-    glowy_b_swing_2,
-    glowy_b_swing_3,
-    glowy_b_hit_2,
-    glowy_b_hit_3,
-    glowy_c_swing_2,
-    glowy_c_swing_3,
-    glowy_c_hit_2,
-    glowy_c_hit_3,
-    reach_dong_a,
-    reach_dong_b,
-    reach_dong_c,
 };
 
 const families = .{

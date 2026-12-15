@@ -788,3 +788,7 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   glowy redo, also shepherd level 3 is horrible. the others also i cant hear clearly". Cause:
   the fire's level 3 crack (noise over a 130 to 70 hz thump, x1.86) is the chip explosion; the
   dong a 196 hz pulse buzz peaking -0.8 dbfs; the clips carried the crab and the body.
+2026-12-15 glowy-reach-level-sounds-3 page: "for glowy: both glint flames, but exaggerate level 3
+  more, no extra review round thats done ill trust you with that one. and shepherd i love the
+  reach level 3 sounds you proposed. lets only use those 3 for the 3 levels. liked bell, lower is
+  level 1, great ball is level 2 and deepest is level 3" (c at 2 and 3; bells a b c as 1 2 3)
