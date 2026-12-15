@@ -25,6 +25,7 @@ const EntitiesMobs = @import("../../entities/Mobs.zig");
 const EntitiesMobsFatigue = @import("../../entities/mobs/Fatigue.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
+const FightSounds = @import("../../fight/Sounds.zig");
 const entities_mobs_tripod = @import("../../entities/mobs/tripod.zig");
 const fx_particles = @import("../fx/particles.zig");
 const carry = @import("carry.zig");
@@ -54,16 +55,16 @@ const soda_every_mob = 2;
 pub const crack_sparks = 3;
 const snap_scrap = 6;
 
-// the sounds of each weapon class (audio/recipes/weapons.zig, a row by the class's name)
+// the sounds of each weapon class (its fight file's `sounds`)
 const weapon_sounds = blk: {
-    var table: std.enums.EnumArray(fight_combat.Weapon, recipes.WeaponSounds) = undefined;
+    var table: std.enums.EnumArray(fight_combat.Weapon, FightSounds) = undefined;
     for (std.enums.values(fight_combat.Weapon)) |weapon| {
-        table.set(weapon, @field(recipes.weapon_sounds, @tagName(weapon)));
+        table.set(weapon, fight_classes.files.get(weapon).sounds);
     }
     break :blk table;
 };
 
-pub fn sounds_of(weapon: fight_combat.Weapon) recipes.WeaponSounds {
+pub fn sounds_of(weapon: fight_combat.Weapon) FightSounds {
     return weapon_sounds.get(weapon);
 }
 

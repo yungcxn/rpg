@@ -1,5 +1,8 @@
 //! Well Chain, the chain: momentum lashes, the whirl, the cast
 const combat = @import("../combat.zig");
+const Sounds = @import("../Sounds.zig");
+const FxSpray = @import("../../fx/Spray.zig");
+const BranchRow = @import("../BranchRow.zig");
 // kb/design/weapons.txt Well Chain moves
 
 // stamina each turn of the held whirl
@@ -11,6 +14,25 @@ pub const cast_speed = 6;
 // overhead while the player walks slowly; the heavy casts the hook along a thin line, the
 // second heavy swings a full round, the charged one slams the hook down far ahead
 pub const class: combat.Class = .{ .momentum = true, .bag = true };
+pub const finish = combat.Class.as_built;
+pub const branches: []const BranchRow = &.{};
+pub const sounds: Sounds = .{
+    .swing = .wellchain_lash,
+    .hit = .wellchain_hit,
+    .clink = .wellchain_clink,
+    .motions = .{
+        .wellchain_back = .wellchain_back,
+        .wellchain_whirl = .wellchain_whirl,
+        .wellchain_cast = .wellchain_cast,
+        .wellchain_slam = .wellchain_slam,
+    },
+};
+// the bucket hook splashes well water, the grapnel sheds rust, the magnet sparks
+pub const hit_sprays: [3][]const FxSpray = .{
+    &.{FxSpray.of(.drop, 4, 1.0, 0.8, 1.2)},
+    &.{FxSpray.of(.scrap, 4, 1.0, 1.0, 1.2)},
+    &.{FxSpray.of(.spark, 3, 0.8, 1.4, 1.0)},
+};
 pub const moves = .{
     .light1 = .{
         .windup = 6,

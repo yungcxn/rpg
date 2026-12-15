@@ -1,14 +1,41 @@
 //! Hedgecutter, the plain sword: the moves every class starts from
 
 const combat = @import("../combat.zig");
+const Sounds = @import("../Sounds.zig");
+const FxSpray = @import("../../fx/Spray.zig");
+const BranchRow = @import("../BranchRow.zig");
 const forms_wolf = @import("../forms/wolf.zig");
 const dreck = @import("dreck.zig");
 const branch_moves = @import("../branch_moves.zig");
 
+pub const class: combat.Class = .{ .hone = 10, .bag = true };
+pub const finish = combat.Class.heavy_charges;
+// its moves are the base every class starts from
+pub const moves = .{};
+// stick tricks on the lights, a late chop, a finisher after a landed heavy; the order is the
+// priority: the first row that fits wins, and no row fits means the plain chain
+pub const branches: []const BranchRow = &.{
+    .{ .from = .lights, .press = .light, .want = .back, .to = .back_cut },
+    .{ .from = .lights, .press = .light, .want = .side, .to = .side_cut, .turn = true },
+    .{ .from = .lights, .press = .heavy, .want = .forward, .to = .lunge },
+    .{ .from = .heavies, .press = .light, .hit = true, .to = .finisher },
+    .{ .from = .early_lights, .press = .light, .at = 4, .to = .late_light },
+};
+pub const sounds: Sounds = .{ .swing = .swing, .hit = .clank, .motions = .{
+    .back_cut = .swing_flick,
+    .turn = .swing_whirl,
+    .held = .swing_late,
+} };
+pub const hit_sprays: [3][]const FxSpray = .{
+    &.{FxSpray.of(.spark, 3, 0.6, 1.4, 1.2)},
+    &.{},
+    &.{.{ .kind = .spark, .count = 3, .spread = 0.5, .speed = 0.8, .lift = 0.4, .up = true }},
+};
+
 // the plain sword (Hedgecutter): damage, poise and motions every class starts from
 // lights chip 1 poise, heavies 4, the charged swing 8; a heavy chains into the second heavy
 // and back
-pub const moves = combat.Table.init(.{
+pub const base_moves = combat.Table.init(.{
     .light1 = .{
         .windup = 5,
         .active = 6,

@@ -2,6 +2,10 @@
 
 const std = @import("std");
 const combat = @import("../combat.zig");
+const recipes = @import("recipes");
+const BranchRow = @import("../BranchRow.zig");
+const Sounds = @import("../Sounds.zig");
+const FxSpray = @import("../../fx/Spray.zig");
 
 // the swap key cycles them in this order (kb/design/forms.txt cyborg 2026-12-04)
 pub const Arm = enum(u8) { saber, cannon, punch };
@@ -97,7 +101,7 @@ pub fn rock_tier(level: u3) u2 {
 // of 2026-12-05: 14 px cubic, 22 quartic, 32 expo); quick and good on mobs like the relic
 // Light chop then thrust; the heavy key thrusts, a second heavy chops; out of a roll, a run
 // and into an open mob the lance; no charge stance (the hold charges only cannon and punch)
-pub const beam_class: combat.Class = .{ .kind = .arm, .lights = 2, .mob_bonus = 10 };
+const beam_class: combat.Class = .{ .kind = .arm, .lights = 2, .mob_bonus = 10 };
 
 const Beam = struct {
     windup: u16,
@@ -149,9 +153,21 @@ const green: Beam = .{
     .stamina = 5,
 };
 
-pub const beam_blue = beam_moves(blue);
-pub const beam_red = beam_moves(red);
-pub const beam_green = beam_moves(green);
+pub const beam_blue = Saber(blue, .cyborg_saber_1);
+pub const beam_red = Saber(red, .cyborg_saber_2);
+pub const beam_green = Saber(green, .cyborg_saber_3);
+
+// a saber level's class (fight/classes.zig files)
+fn Saber(comptime beam: Beam, comptime swing: recipes.Id) type {
+    return struct {
+        pub const class = beam_class;
+        pub const moves = beam_moves(beam);
+        pub const finish = combat.Class.as_built;
+        pub const branches: []const BranchRow = &.{};
+        pub const sounds: Sounds = .{ .swing = swing, .hit = .sizzle_hit };
+        pub const hit_sprays = FxSpray.none;
+    };
+}
 
 fn chop(beam: Beam, more: u8) combat.Spec {
     return .{
@@ -231,8 +247,16 @@ fn beam_moves(comptime beam: Beam) struct {
 // the cannon: the shot leaves as the muzzle has opened (the page's open frames at 50 ms:
 // 2, 2, 3, 3, 4), the recoil holds longer each level; free (no stamina, no mana), it
 // costs the form's gauge only by time
-pub const cannon_class: combat.Class = .{ .kind = .arm, .released = true };
-pub const cannon = blk: {
+// each release its level's own sound (systems/forms/cyborg.zig), not a swing
+pub const cannon = struct {
+    pub const class: combat.Class = .{ .kind = .arm, .released = true };
+    pub const moves = cannon_moves;
+    pub const finish = combat.Class.as_built;
+    pub const branches: []const BranchRow = &.{};
+    pub const sounds: Sounds = .{ .swing = .cyborg_cannon_1, .hit = .clank_heavy };
+    pub const hit_sprays = FxSpray.none;
+};
+const cannon_moves = blk: {
     var out: struct {
         level1: combat.Spec,
         level2: combat.Spec,
@@ -261,9 +285,16 @@ pub const cannon = blk: {
 
 // the punch: a wind up, then the fist lunges `lance` px (the page's lunge 10 to 54 px over 2
 // to 6 frames at 50 ms), eased out; it hits harder and reaches further each level
-pub const punch_class: combat.Class = .{ .kind = .arm, .released = true };
-pub const punch = blk: {
-    var out: @TypeOf(cannon) = undefined;
+pub const punch = struct {
+    pub const class: combat.Class = .{ .kind = .arm, .released = true };
+    pub const moves = punch_moves;
+    pub const finish = combat.Class.as_built;
+    pub const branches: []const BranchRow = &.{};
+    pub const sounds: Sounds = .{ .swing = .cyborg_punch_1, .hit = .clank_heavy };
+    pub const hit_sprays = FxSpray.none;
+};
+const punch_moves = blk: {
+    var out: @TypeOf(cannon_moves) = undefined;
     const lunge = [charge_levels]f32{ 10, 18, 28, 40, 54 };
     const lunge_ticks = [charge_levels]u16{ 6, 9, 12, 15, 18 };
     const windup = [charge_levels]u16{ 3, 4, 5, 6, 8 };

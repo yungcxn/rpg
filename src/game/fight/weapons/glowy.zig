@@ -1,6 +1,32 @@
 //! Glowy, the light blade: quick and light; its charged heavy throws it (systems/weapons/Glowy.zig)
 
 const branch_moves = @import("../branch_moves.zig");
+const combat = @import("../combat.zig");
+const Sounds = @import("../Sounds.zig");
+const FxSpray = @import("../../fx/Spray.zig");
+const BranchRow = @import("../BranchRow.zig");
+
+pub const class: combat.Class = .{ .bag = true, .lights = 4 };
+pub const finish = combat.Class.heavy_charges;
+// quick stick tricks on the lights, a late cut, the lunge as the sword's
+pub const branches: []const BranchRow = &.{
+    .{ .from = .lights, .press = .light, .want = .back, .to = .back_cut },
+    .{ .from = .lights, .press = .light, .want = .side, .to = .side_cut, .turn = true },
+    .{ .from = .lights, .press = .heavy, .want = .forward, .to = .lunge },
+    .{ .from = .last_light, .press = .heavy, .hit = true, .to = .finisher },
+    .{ .from = .early_lights, .press = .light, .at = 4, .to = .late_light },
+};
+pub const sounds: Sounds = .{ .swing = .swing_glowy, .hit = .sizzle_hit, .motions = .{
+    .back_cut = .glowy_flick,
+    .turn = .glowy_whirl,
+    .held = .glowy_late,
+    .glowy_throw = .glowy_throw,
+} };
+pub const hit_sprays: [3][]const FxSpray = .{
+    &.{},
+    &.{},
+    &.{FxSpray.of(.ember, 3, 0.8, 0.5, 0.6)},
+};
 
 // quick, light and short to recover, little damage and poise; a chain of four: swing,
 // backhand, swing, a stab to finish; the full charge throws the blade instead of swinging,

@@ -2,6 +2,9 @@
 // kb/design/weapons.txt
 
 const combat = @import("../combat.zig");
+const Sounds = @import("../Sounds.zig");
+const FxSpray = @import("../../fx/Spray.zig");
+const BranchRow = @import("../BranchRow.zig");
 
 // px short of its full reach a thrust's point holds a light mob off at
 pub const bay_short = 4.0;
@@ -32,6 +35,27 @@ pub const ram_stamina = 1;
 // thrust, or a hop back just short of a heavy body; the heavy strikes one with the bell, the
 // held heavy rakes a slow full round into one heap, both hopping back out off a heavy body
 pub const class: combat.Class = .{ .bag = true };
+pub const finish = combat.Class.as_built;
+pub const branches: []const BranchRow = &.{};
+// the hits by move and level: systems/weapons/Reach.zig hit_sound
+pub const sounds: Sounds = .{
+    .swing = .reach_jab,
+    .hit = .reach_stab,
+    .clink = .reach_clink,
+    .motions = .{
+        .reach_thrust = .reach_thrust,
+        .reach_level = .reach_level,
+        .reach_hook = .reach_hook,
+        .reach_rake = .reach_rake,
+    },
+};
+// the plain crook kicks up dust, the bell's sparks of brass, the leaf blade steel and the
+// ribbon's flecks
+pub const hit_sprays: [3][]const FxSpray = .{
+    &.{FxSpray.of(.dust, 3, 1.2, 0.8, 0.6)},
+    &.{FxSpray.of(.spark, 3, 1.4, 1.0, 1.2)},
+    &.{ FxSpray.of(.spark, 3, 0.6, 1.8, 1.0), FxSpray.of(.paint, 3, 1.2, 1.0, 1.2) },
+};
 pub const moves = .{
     .light1 = .{
         .windup = 6,

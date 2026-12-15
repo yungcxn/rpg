@@ -200,7 +200,7 @@
         {
           "id": "scatter-mobs",
           "title": "scatter mobs: kind files per layer, rosters, Kind derived, hubs derive tables and dispatch",
-          "state": "running",
+          "state": "done",
           "notes": [
             "built: kind files, rosters (types, view/mobs, art/catalog), Seen; cues, tops derived",
             "after: a new plain mob = its 4 files + 8 one-liners (rosters, map, walks, debug prong)",
@@ -209,20 +209,63 @@
         },
         {
           "id": "scatter-weapons",
-          "title": "scatter weapons: blade, scroll, arm classes by rosters keyed by combat.Weapon",
+          "title": "scatter weapons (fight): fight/weapons roster, class + branches per file, moon.zig, forms",
+          "state": "done",
+          "notes": [
+            "by_weapon and branches.rows derive; form classes as namespaces in their form file",
+            "before: wellchain 19 files (~14 hubs); decisions kb/design/dev.txt rosters (2026-12-15)",
+            "proof: a throwaway test, class and rows per weapon equal the old tables"
+          ]
+        },
+        {
+          "id": "weapons-picks",
+          "title": "weapon sound picks and hit sprays into each fight weapon file; hits, particles derive",
+          "state": "done"
+        },
+        {
+          "id": "sound-owners",
+          "title": "bystanders: ambience to world/, audio ranked 1, player and particle sounds to owners",
           "state": "ready",
           "notes": [
-            "Weapon stays in combat.zig (weapon files import it); hubs: classes, branches, particles",
-            "before: wellchain 19 files (~14 hubs)",
-            "picks leave recipes: each weapon file names its sounds (q and a 2026-12-15)"
+            "kb/design/dev.txt bystanders (the user 2026-12-15); form kits go with scatter-forms",
+            "cable_spark leaves ambience with it (fx and lights read it)"
           ]
+        },
+        {
+          "id": "engine-generic",
+          "title": "sweep src/game for generic audio and graphics code no game names; move it to engine",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-15: a lot of audio is generic and could live in engine, same graphics",
+            "candidates: recipes/parts.zig helpers, sfx pan and gain, mixer tables, view helpers",
+            "with sound-owners: audio/ keeps game sources only; measure, list, ask, move"
+          ]
+        },
+        {
+          "id": "weapons-systems",
+          "title": "systems/weapons roster: Run, blade, step, cut, reset a file; Runs derived; Hedge, Zaps in",
+          "state": "ready",
+          "notes": [
+            "step order today differs from the enum (well, glowy, boulder, reach...): goldens prove it"
+          ]
+        },
+        {
+          "id": "weapons-view",
+          "title": "view/fight roster: the per weapon draw hooks of scene.zig and view/player.zig if chains",
+          "state": "ready"
+        },
+        {
+          "id": "weapons-keyed",
+          "title": "hud weapon_sign and en bag.blades keyed by tag instead of @backingInt",
+          "state": "ready"
         },
         {
           "id": "scatter-forms",
           "title": "scatter forms: the forms by roster (nodes.Form, art, view, player Form)",
           "state": "ready",
           "notes": [
-            "before: leopard 28 files, cyborg 45"
+            "before: leopard 28 files, cyborg 45",
+            "audio/kit.zig wolf, cyborg, leopard kits into the form files (bystanders rule)"
           ]
         },
         {
@@ -240,6 +283,15 @@
           "notes": [
             "rule: rules.txt style, kb/design/dev.txt readability (the user 2026-12-15)",
             "a lint has no types: ratchet else prongs per file, a new one asks for the enum check"
+          ]
+        },
+        {
+          "id": "release-dev-code",
+          "title": "the -Ddev=false exe still holds dev.Control (35 syms: cmd_mob, cmd_kind): strip it",
+          "state": "ready",
+          "notes": [
+            "code.txt dev mode: the release has none; Session.remote and host.ctl compile in",
+            "seen 2026-12-15 with nm on a ReleaseFast -Ddev=false build (scatter-mobs proof)"
           ]
         },
         {

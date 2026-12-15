@@ -20,8 +20,17 @@ what the code cannot say by itself.
 - rosters here (2026-12-15): mobs: entities/mobs/types.zig's roster derives Kind, each kind file
   holds its row and sound; view/mobs.zig keys the sprite files (context mobs/Seen.zig);
   art/catalog.zig lists the art files the checks walk. Weapons: Weapon stays in combat.zig (the
-  weapon files import it), the rosters key by it. kind == .tripod style checks stay until
-  touched (open.json kind-capabilities).
+  weapon files import it), the rosters key by it. The form classes enter them by a namespace
+  per class in their form file (cyborg: beam_blue to punch) with the weapon contract; each
+  fight/weapons file holds its sound picks and hit sprays; hud weapon_sign and the bag's blade
+  names are keyed by tag, never by @backingInt (the user 2026-12-15). kind == .tripod style
+  checks stay until touched (open.json kind-capabilities).
+- bystanders (the user 2026-12-15: "a system that is only a bystander to a lot of things
+  should not exist on its own"; consistent, never half here half there): what plays or shows
+  for a thing lives with that thing. audio/ is only sources and playback like art (recipes, sfx,
+  the Kit vocabulary), ranked low beside fight and fx; the ambience, its mixer tables, probe and
+  Hush live in world/ambience/; form kits in the form files, the human's steps with the player,
+  player sounds in systems/player/, particle touch sounds in systems/fx/.
 - engine here: tools/engine.zig registers every src/engine file as module engine:<path> from
   its imports, in two tables (the game's: target, libc, vulkan, shaders; a target-less one for
   the host tools and the spirv shaders). Platform.zig owns the glfw window, input and clock, the

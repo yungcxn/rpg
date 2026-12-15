@@ -1,10 +1,23 @@
 //! the leopard's strike chain: jab, jab, kick; a big kick for heavy and charged, the bound's kick
 
 const combat = @import("../combat.zig");
+const BranchRow = @import("../BranchRow.zig");
+const Sounds = @import("../Sounds.zig");
+const FxSpray = @import("../../fx/Spray.zig");
+
+// the strikes, the leopard's class (fight/classes.zig files)
+pub const strikes = struct {
+    pub const class: combat.Class = .{ .kind = .form };
+    pub const moves = strike_moves;
+    pub const finish = combat.Class.as_built;
+    pub const branches: []const BranchRow = &.{};
+    pub const sounds: Sounds = .{ .swing = .claw, .hit = .thwack };
+    pub const hit_sprays = FxSpray.none;
+};
 
 // fists and feet, no blade (claws stay in until a later level): quick and cheap, the most
 // hits a second of the forms; jab bodies on thrust, kick bodies on sweep (Form.Cells.bodies)
-pub const moves = .{
+const strike_moves = .{
     .light1 = jab(18),
     .light2 = jab(20),
     .light3 = .{

@@ -2,6 +2,9 @@
 // (kb/design/combat.txt magic)
 
 const combat = @import("../combat.zig");
+const Sounds = @import("../Sounds.zig");
+const FxSpray = @import("../../fx/Spray.zig");
+const BranchRow = @import("../BranchRow.zig");
 
 // A Billion Volt's forks: a bolt chips `bolt_poise` where it lands
 pub const bolt_poise = 1;
@@ -29,6 +32,12 @@ const fork2: combat.Spec = .{
     .chain_from = 7,
     .cancel_from = 12,
 };
+pub const class: combat.Class = .{ .casts = true, .kind = .scroll, .bag = true };
+pub const finish = combat.Class.as_built;
+pub const branches: []const BranchRow = &.{};
+pub const sounds: Sounds = .{ .swing = .claw, .hit = .rake };
+pub const hit_sprays = FxSpray.none;
+
 // A Billion Volt, the thunder scroll: two forked bolts and a bigger one that jumps twice on the
 // attack key; heavy a called strike a beat after, held past `charge_full` the big strike
 // (kb/design/combat.txt magic)

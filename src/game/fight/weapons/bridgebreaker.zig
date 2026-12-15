@@ -1,6 +1,36 @@
 //! Bridgebreaker: slow and wide, hits hard and breaks bars
 
 const branch_moves = @import("../branch_moves.zig");
+const combat = @import("../combat.zig");
+const Sounds = @import("../Sounds.zig");
+const FxSpray = @import("../../fx/Spray.zig");
+const BranchRow = @import("../BranchRow.zig");
+
+pub const class: combat.Class = .{
+    .lights = 2,
+    .armor = true,
+    .guard_break = true,
+    .bag = true,
+    .roll = combat.heavy_roll,
+};
+pub const finish = combat.Class.heavy_charges;
+// the lunge, a late second heavy, a finisher after any landed blow
+pub const branches: []const BranchRow = &.{
+    .{ .from = .lights, .press = .heavy, .want = .forward, .to = .lunge },
+    .{ .from = .heavies, .press = .light, .hit = true, .to = .finisher },
+    .{ .from = .last_light, .press = .heavy, .hit = true, .to = .finisher },
+    .{ .from = .heavies, .press = .heavy, .at = 6, .to = .late_heavy },
+};
+pub const sounds: Sounds = .{ .swing = .swing_bridgebreaker, .hit = .clank_heavy, .motions = .{
+    .long_lunge = .lunge_bridgebreaker,
+} };
+// the painted span's flakes: its hit stronger than the others (the user 2026-12-07)
+const span_flakes = 8;
+pub const hit_sprays: [3][]const FxSpray = .{
+    &.{FxSpray.of(.clod, 4, 1.0, 1.0, 1.6)},
+    &.{FxSpray.of(.spark, 2, 1.2, 1.6, 1.0)},
+    &.{ FxSpray.of(.paint, span_flakes, 1.4, 1.2, 1.4), FxSpray.of(.spark, 3, 0.8, 1.6, 1.2) },
+};
 
 // slow and wide, hits hard and breaks bars (lights 2 poise, heavies 6, charged 12), armored
 // while the blade comes; a chain of two: a sweep, then the backhand finisher

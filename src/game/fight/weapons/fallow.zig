@@ -1,5 +1,26 @@
 //! Fallow, the scythe: low wide reaps, the hook and the reaping dash
 
+const combat = @import("../combat.zig");
+const Sounds = @import("../Sounds.zig");
+const FxSpray = @import("../../fx/Spray.zig");
+const BranchRow = @import("../BranchRow.zig");
+
+pub const class: combat.Class = .{ .bag = true };
+pub const finish = combat.Class.heavy_charges;
+pub const branches: []const BranchRow = &.{};
+pub const sounds: Sounds = .{
+    .swing = .fallow_reap,
+    .hit = .fallow_hit,
+    .clink = .fallow_clink,
+    .motions = .{
+        .back = .fallow_back,
+        .chop = .fallow_hook,
+        .thrust = .fallow_dash,
+    },
+};
+// its poison spurts out of the body instead (systems/fx/particles.zig poison_spurts)
+pub const hit_sprays = FxSpray.none;
+
 // Fallow, the scythe (kb/design/weapons.txt Fallow): the reaper; low wide reaps (the widest sweep,
 // short reach), the hook last (the tip reaches, the drag: systems/weapons/fallow.zig); the heavy is
 // the reaping dash, the whole player carried along the facing with the blade out, the second

@@ -379,6 +379,29 @@ pub const Class = struct {
     momentum: bool = false,
     // a heavy class's own roll; null rolls as the form does
     roll: ?Roll = null,
+
+    // a light past the class's chain is never reached
+    pub fn uses(self: Class, move: Move) bool {
+        const light_index = std.mem.indexOfScalar(Move, &lights, move) orelse return true;
+        return light_index < self.lights;
+    }
+
+    // the held heavy key charges the class's charged move and a held light only swings (the
+    // user 2026-12-13, kb/design/combat.txt weapon key map); Reach, Well Chain, Dreck, the
+    // scrolls and the forms keep their own holds
+    pub fn heavy_charges(comptime built: Class) Class {
+        var out = built;
+        for (lights) |move| out.moves.getPtr(move).charges = false;
+        const heavy = out.moves.getPtr(.heavy);
+        if (heavy.windup >= charge_full) @compileError("a heavy that charges past its start");
+        heavy.charges = true;
+        return out;
+    }
+
+    // a class that keeps its holds as its moves set them
+    pub fn as_built(comptime built: Class) Class {
+        return built;
+    }
 };
 
 pub const Roll = struct { ticks: u16, speed: f32, stamina: f32 };

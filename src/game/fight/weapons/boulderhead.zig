@@ -1,5 +1,8 @@
 //! Boulderhead, the maul: pendulum swings, crush, spin, drop
 const combat = @import("../combat.zig");
+const Sounds = @import("../Sounds.zig");
+const FxSpray = @import("../../fx/Spray.zig");
+const BranchRow = @import("../BranchRow.zig");
 // kb/design/weapons.txt Boulderhead moves
 
 // px the stone's weight drags the player along a pendulum swing over its active part
@@ -48,6 +51,25 @@ pub const class: combat.Class = .{
     .armor = true,
     .bag = true,
     .roll = combat.heavy_roll,
+};
+pub const finish = combat.Class.heavy_charges;
+pub const branches: []const BranchRow = &.{};
+pub const sounds: Sounds = .{
+    .swing = .boulderhead_swing,
+    .hit = .boulderhead_hit,
+    .clink = .boulderhead_clink,
+    .motions = .{
+        .boulderhead_back = .boulderhead_back,
+        .boulderhead_slam = .boulderhead_crush,
+        .boulderhead_spin = .boulderhead_spin,
+        .boulderhead_drop = .boulderhead_drop,
+    },
+};
+// the field stone throws earth, the hoops spark and chip stone, the millstone blows flour
+pub const hit_sprays: [3][]const FxSpray = .{
+    &.{FxSpray.of(.clod, 5, 1.2, 1.0, 1.6)},
+    &.{ FxSpray.of(.spark, 3, 1.0, 1.6, 1.2), FxSpray.of(.shard, 3, 1.2, 1.0, 1.4) },
+    &.{ FxSpray.of(.tuft, 5, 1.6, 0.8, 1.0), FxSpray.of(.dust, 4, 1.4, 0.6, 0.4) },
 };
 pub const moves = .{
     .light1 = .{

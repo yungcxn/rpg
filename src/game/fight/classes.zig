@@ -3,16 +3,6 @@
 const std = @import("std");
 const combat = @import("combat.zig");
 const weapons_hedgecutter = @import("weapons/hedgecutter.zig");
-const weapons_bridgebreaker = @import("weapons/bridgebreaker.zig");
-const weapons_glowy = @import("weapons/glowy.zig");
-const weapons_dreck = @import("weapons/dreck.zig");
-const weapons_fallow = @import("weapons/fallow.zig");
-const weapons_thunder = @import("weapons/thunder.zig");
-const weapons_fire = @import("weapons/fire.zig");
-const weapons_reach = @import("weapons/reach.zig");
-const weapons_shears = @import("weapons/shears.zig");
-const weapons_boulderhead = @import("weapons/boulderhead.zig");
-const weapons_wellchain = @import("weapons/wellchain.zig");
 const forms_wolf = @import("forms/wolf.zig");
 const forms_leopard = @import("forms/leopard.zig");
 const forms_cyborg = @import("forms/cyborg.zig");
@@ -49,44 +39,39 @@ pub fn last_light(weapon: combat.Weapon) combat.Move {
     return combat.lights[by_weapon.getPtrConst(weapon).lights - 1];
 }
 
-pub const by_weapon = std.enums.EnumArray(combat.Weapon, combat.Class).init(.{
-    .hedgecutter = heavy_charges(class(.{ .hone = 10, .bag = true }, .{})),
-    .bridgebreaker = heavy_charges(class(
-        .{
-            .lights = 2,
-            .armor = true,
-            .guard_break = true,
-            .bag = true,
-            .roll = combat.heavy_roll,
-        },
-        weapons_bridgebreaker.moves,
-    )),
-    .glowy = heavy_charges(class(.{ .bag = true, .lights = 4 }, weapons_glowy.moves)),
-    .moon = heavy_charges(
-        moon_heavies(slower(class(
-            .{ .lights = 2, .bag = true, .roll = combat.heavy_roll },
-            weapons_bridgebreaker.moves,
-        ))),
-    ),
-    .fallow = heavy_charges(class(.{ .bag = true }, weapons_fallow.moves)),
-    .dreck = class(.{ .lights = 4, .bag = true }, weapons_dreck.moves),
-    .thunder = class(.{ .casts = true, .kind = .scroll, .bag = true }, weapons_thunder.moves),
-    .fire = class(
-        .{ .lights = 2, .casts = true, .kind = .scroll, .bag = true },
-        weapons_fire.moves,
-    ),
-    .claws = class(.{ .spell = .howl, .finale = .howl, .kind = .form }, forms_wolf.moves),
-    .strikes = class(.{ .kind = .form }, forms_leopard.moves),
-    .beam_blue = class(forms_cyborg.beam_class, forms_cyborg.beam_blue),
-    .beam_red = class(forms_cyborg.beam_class, forms_cyborg.beam_red),
-    .beam_green = class(forms_cyborg.beam_class, forms_cyborg.beam_green),
-    .cannon = class(forms_cyborg.cannon_class, forms_cyborg.cannon),
-    .punch = class(forms_cyborg.punch_class, forms_cyborg.punch),
-    .reach = class(weapons_reach.class, weapons_reach.moves),
-    .shears = heavy_charges(class(weapons_shears.class, weapons_shears.moves)),
-    .boulderhead = heavy_charges(class(weapons_boulderhead.class, weapons_boulderhead.moves)),
-    .wellchain = class(weapons_wellchain.class, weapons_wellchain.moves),
+// the fight file of each class: its `class` flags, its `moves` over the hedgecutter's, the
+// `finish` laid over the built class and its `branches` rows (fight/BranchRow.zig), in
+// priority order: the first row that fits wins, none fitting means the plain chain
+pub const files = std.EnumArray(combat.Weapon, type).init(.{
+    .hedgecutter = weapons_hedgecutter,
+    .bridgebreaker = @import("weapons/bridgebreaker.zig"),
+    .glowy = @import("weapons/glowy.zig"),
+    .moon = @import("weapons/moon.zig"),
+    .fallow = @import("weapons/fallow.zig"),
+    .dreck = @import("weapons/dreck.zig"),
+    .reach = @import("weapons/reach.zig"),
+    .shears = @import("weapons/shears.zig"),
+    .boulderhead = @import("weapons/boulderhead.zig"),
+    .wellchain = @import("weapons/wellchain.zig"),
+    .thunder = @import("weapons/thunder.zig"),
+    .fire = @import("weapons/fire.zig"),
+    .claws = forms_wolf.claws,
+    .strikes = forms_leopard.strikes,
+    .beam_blue = forms_cyborg.beam_blue,
+    .beam_red = forms_cyborg.beam_red,
+    .beam_green = forms_cyborg.beam_green,
+    .cannon = forms_cyborg.cannon,
+    .punch = forms_cyborg.punch,
 });
+
+pub const by_weapon = by_weapon: {
+    var out: std.enums.EnumArray(combat.Weapon, combat.Class) = .initUndefined();
+    for (std.enums.values(combat.Weapon)) |weapon| {
+        const file = files.get(weapon);
+        out.set(weapon, file.finish(class(file.class, file.moves)));
+    }
+    break :by_weapon out;
+};
 
 // class identity: Glowy quickest and lightest, Bridgebreaker slowest, hardest, widest and the
 // only armored blade
@@ -116,73 +101,6 @@ comptime {
     if (spec(.bridgebreaker, .parry).armor) @compileError("Bridgebreaker's parry is armored");
 }
 
-// the moon sword: Bridgebreaker's chain a quarter slower and 2 px shorter (broad, not long),
-// no armor and no guard break: its mist slows, not its hits (kb/design/weapons.txt moon sword)
-const moon_pace = 1.25;
-const moon_shorter = 2;
-
-// the moon sword's heavies in its own bodies: the charge and its release and the first heavy
-// cleave, the second sweeps broad; the stone hangs longer overhead, lands later and carries the
-// body further (the user 2026-12-08: a bigger difference, a slower hit)
-// the held heavy key charges the class's charged move and a held light only swings (the user
-// 2026-12-13, kb/design/txt weapon key map); Reach, Well Chain, Dreck, the scrolls and
-// the forms keep their own holds
-fn heavy_charges(comptime base: combat.Class) combat.Class {
-    var out = base;
-    for (combat.lights) |move| out.moves.getPtr(move).charges = false;
-    const heavy = out.moves.getPtr(.heavy);
-    if (heavy.windup >= combat.charge_full) @compileError("a heavy that charges past its start");
-    heavy.charges = true;
-    return out;
-}
-
-fn moon_heavies(comptime base: combat.Class) combat.Class {
-    var out = base;
-    for ([_]combat.Move{ .heavy, .charge, .charged }) |move| out.moves.getPtr(
-        move,
-    ).motion = .cleave;
-    out.moves.getPtr(.heavy2).motion = .broad_sweep;
-    for ([_]combat.Move{ .heavy, .heavy2, .charged }) |move| {
-        const move_spec = out.moves.getPtr(move);
-        const later = move_spec.windup / 2 + move_spec.active / 4;
-        move_spec.windup += move_spec.windup / 2;
-        move_spec.active += move_spec.active / 4;
-        move_spec.chain_from += later;
-        move_spec.cancel_from += later;
-        if (move_spec.cancel_hit != combat.never) move_spec.cancel_hit += later;
-        move_spec.step *= moon_carry;
-    }
-    return out;
-}
-
-const moon_carry = 1.5;
-
-fn slower(comptime base: combat.Class) combat.Class {
-    const at = struct {
-        fn tick(ticks: u16) u16 {
-            if (ticks == combat.never) return combat.never;
-            return @intFromFloat(@round(@as(f32, @floatFromInt(ticks)) * moon_pace));
-        }
-    }.tick;
-    var out = base;
-    for (std.enums.values(combat.Move)) |move| {
-        const slowed = out.moves.getPtr(move);
-        if (!used(base, move) or !slowed.blade()) continue;
-        const blade_in = slowed.windup + slowed.active;
-        const ends = blade_in + slowed.recover;
-        // a first light still winds up inside a tap, before a held press turns into a charge
-        const windup = at(slowed.windup);
-        slowed.windup = if (move == .light1) @min(windup, combat.charge_min - 1) else windup;
-        slowed.active = at(blade_in) - slowed.windup;
-        slowed.recover = at(ends) - at(blade_in);
-        slowed.chain_from = at(slowed.chain_from);
-        slowed.cancel_from = at(slowed.cancel_from);
-        slowed.cancel_hit = at(slowed.cancel_hit);
-        slowed.reach -= moon_shorter;
-    }
-    return out;
-}
-
 // `base` with its `deltas` (per move, the fields that differ) over its moves, its light chain,
 // the riposte's damage, the spell key links and armor on its blade moves; every move in use
 // checked (windows, costs, chain targets, poise), the finisher against the opener
@@ -191,7 +109,7 @@ fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
     const chain_fits = base.lights >= 2 and base.lights <= combat.lights.len;
     if (!chain_fits) @compileError("a light chain of 2 to 4");
     var out = base;
-    out.moves = weapons_hedgecutter.moves;
+    out.moves = weapons_hedgecutter.base_moves;
     for (std.meta.fieldNames(@TypeOf(deltas))) |move_name| {
         const delta = @field(deltas, move_name);
         const move_spec = out.moves.getPtr(@field(combat.Move, move_name));
@@ -213,7 +131,7 @@ fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
     out.moves.getPtr(.riposte).damage = combat.riposte_heavies * out.moves.get(.heavy).damage;
 
     for (std.enums.values(combat.Move)) |move| {
-        if (!used(base, move)) continue;
+        if (!base.uses(move)) continue;
         const move_spec = out.moves.getPtr(move);
         const name = @tagName(move);
         if (move_spec.blade() and move != .riposte) {
@@ -252,7 +170,7 @@ fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
         if (move_spec.charges and move_spec.windup == 0)
             @compileError(name ++ ": charges with no wind up to hold through");
         for ([_]?combat.Move{ move_spec.chain, move_spec.chain_heavy }) |to| {
-            if (to) |target| if (!used(base, target))
+            if (to) |target| if (!base.uses(target))
                 @compileError(name ++ ": chains into " ++ @tagName(target) ++ ", not in the class");
         }
 
@@ -272,12 +190,6 @@ fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
     if (finisher_spec.total() <= opener.total() or finisher_spec.damage < opener.damage)
         @compileError(@tagName(last) ++ ": a finisher no bigger than the opener");
     return out;
-}
-
-// a light past the class's chain is never reached
-fn used(comptime about: combat.Class, move: combat.Move) bool {
-    const light_index = std.mem.indexOfScalar(combat.Move, &combat.lights, move) orelse return true;
-    return light_index < about.lights;
 }
 
 // a light of the class held into the charge stance
@@ -398,8 +310,8 @@ test "the claws: quick, the spell key howls, more stamina for less, a pounce" {
     }
 }
 
-test "a class takes the weapons_hedgecutter.moves where its deltas are silent" {
-    const base = weapons_hedgecutter.moves.get(.light1);
+test "a class takes the hedgecutter's base moves where its deltas are silent" {
+    const base = weapons_hedgecutter.base_moves.get(.light1);
     const glowy_light = spec(.glowy, .light1);
     try std.testing.expectEqual(base.sweep, glowy_light.sweep);
     try std.testing.expectEqual(base.poise, glowy_light.poise);
@@ -441,7 +353,7 @@ test "spells only from scrolls: the attack keys cast, blades have no spell link"
         }
         try t.expect(spec(w, .heavy).cast == .strike or spec(w, .heavy).cast == .fire_circle);
     }
-    try t.expectEqual(weapons_thunder.bolt_poise, spec(.thunder, .light2).poise);
+    try t.expectEqual(@import("weapons/thunder.zig").bolt_poise, spec(.thunder, .light2).poise);
 }
 
 test "the bag holds the blades, then the scrolls, first in the enum; the forms' own after" {

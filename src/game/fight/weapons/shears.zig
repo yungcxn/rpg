@@ -2,6 +2,9 @@
 // kb/design/weapons.txt Shears moves
 
 const combat = @import("../combat.zig");
+const Sounds = @import("../Sounds.zig");
+const FxSpray = @import("../../fx/Spray.zig");
+const BranchRow = @import("../BranchRow.zig");
 
 // ticks into a snip's active part the off hand's blade cuts again, a bit weaker: tenths of
 // the first cut's damage
@@ -34,6 +37,24 @@ pub fn snips(move: combat.Move) bool {
 // heavy snaps again; the charged heavy runs through the mob in front and turns round
 // behind it
 pub const class: combat.Class = .{ .lights = 4, .bag = true };
+pub const finish = combat.Class.heavy_charges;
+pub const branches: []const BranchRow = &.{};
+pub const sounds: Sounds = .{
+    .swing = .shears_snip,
+    .hit = .shears_hit,
+    .clink = .shears_clink,
+    .motions = .{
+        .shears_snap = .shears_snap,
+        .shears_shear = .shears_shear,
+        .shears_run = .shears_run,
+    },
+};
+// the split half throws steel slivers, the needle and spring shears fleece
+pub const hit_sprays: [3][]const FxSpray = .{
+    &.{FxSpray.of(.spark, 2, 0.6, 1.2, 1.0)},
+    &.{FxSpray.of(.tuft, 3, 1.0, 0.8, 0.8)},
+    &.{ FxSpray.of(.tuft, 4, 1.2, 0.9, 1.0), FxSpray.of(.spark, 2, 0.6, 1.4, 1.0) },
+};
 pub const moves = .{
     .light1 = .{
         .windup = 4,

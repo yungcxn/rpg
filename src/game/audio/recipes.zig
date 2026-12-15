@@ -51,8 +51,6 @@ pub const tripod_whine_last = mobs_tripod.tripod_whine_last;
 pub const crab_spin_windup = mobs_crab.crab_spin_windup;
 pub const crab_spin_active = mobs_crab.crab_spin_active;
 pub const crab_cap_lands = mobs_crab.crab_cap_lands;
-pub const WeaponSounds = weapons.Pick;
-pub const weapon_sounds = weapons.picks;
 
 // every sound by name; its recipe is a decl of that name in one family file (segments checks
 // both ways); kept by hand: the ambience's jitter seeds by an Id's index (kb sound)

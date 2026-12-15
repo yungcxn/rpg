@@ -3,33 +3,15 @@
 const std = @import("std");
 const combat = @import("combat.zig");
 const classes = @import("classes.zig");
+const BranchRow = @import("BranchRow.zig");
 
 // the stick against the player's facing; a diagonal counts by its part along the facing
 pub const Stick = enum(u8) { none, forward, back, side };
 
-// what a row asks of the stick: `any` takes every stick, even none
-pub const Want = enum(u8) { any, forward, back, side };
-
-// the moves a row applies to; the chain's lights are the class's first `Class.lights`
-pub const Group = enum(u8) { lights, early_lights, last_light, heavies };
-
-// a row: from a move of `from`, a `press` (light or heavy) `at` ticks after the move's
-// chain window opens (0: the window itself, later: a late press), with the stick `want`ed
-// and, if `hit`, only after the blade landed, starts `to`; `turn` faces the stick first
-pub const Row = struct {
-    from: Group,
-    press: combat.Press,
-    want: Want = .any,
-    at: u16 = 0,
-    hit: bool = false,
-    to: combat.Move,
-    turn: bool = false,
-};
-
 // one row seen from a single move: its tick is absolute
 pub const Branch = struct {
     press: combat.Press,
-    want: Want,
+    want: BranchRow.Want,
     from_tick: u16,
     hit: bool,
     to: combat.Move,
@@ -54,44 +36,7 @@ pub const targets = [_]combat.Move{
     .late_light, .late_heavy, .lunge, .back_cut, .side_cut, .finisher,
 };
 
-// the rows per class, the order is the priority: the first row that fits wins, and no row
-// fits means the plain chain
-fn rows(weapon: combat.Weapon) []const Row {
-    return switch (weapon) {
-        // Hedgecutter: stick tricks on the lights, a late chop, a finisher after a landed heavy
-        .hedgecutter => &.{
-            .{ .from = .lights, .press = .light, .want = .back, .to = .back_cut },
-            .{ .from = .lights, .press = .light, .want = .side, .to = .side_cut, .turn = true },
-            .{ .from = .lights, .press = .heavy, .want = .forward, .to = .lunge },
-            .{ .from = .heavies, .press = .light, .hit = true, .to = .finisher },
-            .{ .from = .early_lights, .press = .light, .at = 4, .to = .late_light },
-        },
-        // Bridgebreaker: the lunge, a late second heavy, a finisher after any landed blow
-        // the moon sword swings the Bridgebreaker's chain, slower
-        .bridgebreaker, .moon => &.{
-            .{ .from = .lights, .press = .heavy, .want = .forward, .to = .lunge },
-            .{ .from = .heavies, .press = .light, .hit = true, .to = .finisher },
-            .{ .from = .last_light, .press = .heavy, .hit = true, .to = .finisher },
-            .{ .from = .heavies, .press = .heavy, .at = 6, .to = .late_heavy },
-        },
-        // Glowy: quick stick tricks on the lights, a late cut, the lunge as the sword's
-        .glowy => &.{
-            .{ .from = .lights, .press = .light, .want = .back, .to = .back_cut },
-            .{ .from = .lights, .press = .light, .want = .side, .to = .side_cut, .turn = true },
-            .{ .from = .lights, .press = .heavy, .want = .forward, .to = .lunge },
-            .{ .from = .last_light, .press = .heavy, .hit = true, .to = .finisher },
-            .{ .from = .early_lights, .press = .light, .at = 4, .to = .late_light },
-        },
-        .thunder, .fire, .claws, .strikes => &.{},
-        .fallow, .dreck, .reach => &.{},
-        .beam_blue, .beam_red, .beam_green, .cannon, .punch => &.{},
-        .shears => &.{},
-        .boulderhead => &.{},
-        .wellchain => &.{},
-    };
-}
-
-fn in_group(comptime weapon: combat.Weapon, group: Group, move: combat.Move) bool {
+fn in_group(comptime weapon: combat.Weapon, group: BranchRow.Group, move: combat.Move) bool {
     const light_count = classes.by_weapon.getPtrConst(weapon).lights;
     const light_index = std.mem.indexOfScalar(combat.Move, &combat.lights, move);
     return switch (group) {
@@ -105,7 +50,7 @@ fn in_group(comptime weapon: combat.Weapon, group: Group, move: combat.Move) boo
 fn build(comptime weapon: combat.Weapon) std.enums.EnumArray(combat.Move, List) {
     @setEvalBranchQuota(100_000);
     var out = std.enums.EnumArray(combat.Move, List).initFill(.{});
-    for (rows(weapon)) |row| {
+    for (classes.files.get(weapon).branches) |row| {
         if (row.press != .light and row.press != .heavy) @compileError("a row on a light or heavy");
         if (std.mem.indexOfScalar(combat.Move, &targets, row.to) == null)
             @compileError(@tagName(row.to) ++ ": a row's target is a branch move");

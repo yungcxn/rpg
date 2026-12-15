@@ -1,6 +1,9 @@
 //! the wolf's moves: claws, the pounce and the howl
 
 const combat = @import("../combat.zig");
+const BranchRow = @import("../BranchRow.zig");
+const Sounds = @import("../Sounds.zig");
+const FxSpray = @import("../../fx/Spray.zig");
 
 // the werewolf's howl: mobs around it stagger (it breaks a grazer's bar); it costs wolf
 // time, no mana
@@ -16,10 +19,20 @@ pub const howl: combat.Spec = .{
     .cancel_from = 20,
 };
 
+// the claws, the wolf's class (fight/classes.zig files)
+pub const claws = struct {
+    pub const class: combat.Class = .{ .spell = .howl, .finale = .howl, .kind = .form };
+    pub const moves = claw_moves;
+    pub const finish = combat.Class.as_built;
+    pub const branches: []const BranchRow = &.{};
+    pub const sounds: Sounds = .{ .swing = .claw, .hit = .rake, .clink = .wolf_scrape };
+    pub const hit_sprays = FxSpray.none;
+};
+
 // the werewolf: claws (swipe, swipe, maul), a long pounce for heavy and charged (a second
 // pounce after the first; its weight costs: 35, charged 45), the claws quick and cheap; no
 // parry (its form cannot) and no mana spells, the howl instead
-pub const moves = .{
+const claw_moves = .{
     .light1 = .{
         .windup = 3,
         .active = 5,

@@ -5,6 +5,8 @@ const half_tile = engine_shaders_layout.tile_px / 2;
 const audio_ambience = @import("../../audio/ambience.zig");
 const fx_particles = @import("../../fx/particles.zig");
 const fight_combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
+const FxSpray = @import("../../fx/Spray.zig");
 const world_lantern = @import("../world/lantern.zig");
 const Scene = @import("../Scene.zig");
 const Player = @import("../../Player.zig");
@@ -150,81 +152,18 @@ pub fn poison_spurts(
     }
 }
 
-/// a spray of bits a blade look throws on a hit; up: straight down the screen, not away
-const Spray = struct {
-    kind: fx_particles_kinds.Id,
-    count: usize,
-    spread: f32,
-    speed: f32,
-    lift: f32,
-    up: bool = false,
+/// per weapon, per blade look (0, 1, 2 and up) the bits its hit throws (its fight file's
+/// `hit_sprays`, kb/design/weapons.txt blade levels); one without its own blade art throws none
+const hit_sprays = blk: {
+    var table: std.enums.EnumArray(fight_combat.Weapon, [3][]const FxSpray) = undefined;
+    for (std.enums.values(fight_combat.Weapon)) |weapon| {
+        table.set(weapon, fight_classes.files.get(weapon).hit_sprays);
+    }
+    break :blk table;
 };
-
-fn spray(kind: fx_particles_kinds.Id, count: usize, spread: f32, speed: f32, lift: f32) Spray {
-    return .{ .kind = kind, .count = count, .spread = spread, .speed = speed, .lift = lift };
-}
-
-const no_sprays: [3][]const Spray = .{ &.{}, &.{}, &.{} };
-
-/// per weapon, per blade look (0, 1, 2 and up) the bits its hit throws (kb/design/weapons.txt
-/// blade levels); a weapon without its own blade art throws none
-const hit_sprays = std.EnumArray(fight_combat.Weapon, [3][]const Spray).init(.{
-    .hedgecutter = .{
-        &.{spray(.spark, 3, 0.6, 1.4, 1.2)},
-        &.{},
-        &.{.{ .kind = .spark, .count = 3, .spread = 0.5, .speed = 0.8, .lift = 0.4, .up = true }},
-    },
-    .bridgebreaker = .{
-        &.{spray(.clod, 4, 1.0, 1.0, 1.6)},
-        &.{spray(.spark, 2, 1.2, 1.6, 1.0)},
-        &.{ spray(.paint, span_flakes, 1.4, 1.2, 1.4), spray(.spark, 3, 0.8, 1.6, 1.2) },
-    },
-    .glowy = .{ &.{}, &.{}, &.{spray(.ember, 3, 0.8, 0.5, 0.6)} },
-    // the split half throws steel slivers, the needle and spring shears fleece
-    .shears = .{
-        &.{spray(.spark, 2, 0.6, 1.2, 1.0)},
-        &.{spray(.tuft, 3, 1.0, 0.8, 0.8)},
-        &.{ spray(.tuft, 4, 1.2, 0.9, 1.0), spray(.spark, 2, 0.6, 1.4, 1.0) },
-    },
-    // the plain crook kicks up dust, the bell's sparks of brass, the leaf blade steel and the
-    // ribbon's flecks
-    .reach = .{
-        &.{spray(.dust, 3, 1.2, 0.8, 0.6)},
-        &.{spray(.spark, 3, 1.4, 1.0, 1.2)},
-        &.{ spray(.spark, 3, 0.6, 1.8, 1.0), spray(.paint, 3, 1.2, 1.0, 1.2) },
-    },
-    // the field stone throws earth, the hoops spark and chip stone, the millstone blows flour
-    .boulderhead = .{
-        &.{spray(.clod, 5, 1.2, 1.0, 1.6)},
-        &.{ spray(.spark, 3, 1.0, 1.6, 1.2), spray(.shard, 3, 1.2, 1.0, 1.4) },
-        &.{ spray(.tuft, 5, 1.6, 0.8, 1.0), spray(.dust, 4, 1.4, 0.6, 0.4) },
-    },
-    // the bucket hook splashes well water, the grapnel sheds rust, the magnet sparks
-    .wellchain = .{
-        &.{spray(.drop, 4, 1.0, 0.8, 1.2)},
-        &.{spray(.scrap, 4, 1.0, 1.0, 1.2)},
-        &.{spray(.spark, 3, 0.8, 1.4, 1.0)},
-    },
-    // its poison spurts out of the body instead (poison_spurts)
-    .fallow = no_sprays,
-    .moon = no_sprays,
-    .dreck = no_sprays,
-    .thunder = no_sprays,
-    .fire = no_sprays,
-    .claws = no_sprays,
-    .strikes = no_sprays,
-    .beam_blue = no_sprays,
-    .beam_red = no_sprays,
-    .beam_green = no_sprays,
-    .cannon = no_sprays,
-    .punch = no_sprays,
-});
 
 // Reach level whose hit is the bell's ring rolling out
 const bell_look = 1;
-
-// the painted span's flakes: its hit stronger than the others (the user 2026-12-07)
-const span_flakes = 8;
 
 pub fn kick_up_ground(
     parts: *fx_particles.Pool,

@@ -2,6 +2,15 @@
 // (kb/design/combat.txt magic round 2)
 
 const combat = @import("../combat.zig");
+const Sounds = @import("../Sounds.zig");
+const FxSpray = @import("../../fx/Spray.zig");
+const BranchRow = @import("../BranchRow.zig");
+
+pub const class: combat.Class = .{ .lights = 2, .casts = true, .kind = .scroll, .bag = true };
+pub const finish = combat.Class.as_built;
+pub const branches: []const BranchRow = &.{};
+pub const sounds: Sounds = .{ .swing = .claw, .hit = .rake };
+pub const hit_sprays = FxSpray.none;
 
 // Back To Ashes, the fire scroll: the attack key throws two small fireballs, held past
 // `charge_full` the inferno bomb; the heavy lights or puts out the fire circle round the player,
