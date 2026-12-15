@@ -22,8 +22,8 @@
       "id": "player-frames",
       "title": "player frames: strips cut by the cell floor, 3d weak spots",
       "topic": "weapons",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
+      "state": "review",
+      "at": "2026-12-15 19:30",
       "after": [],
       "notes": [],
       "est": 270,
@@ -40,13 +40,14 @@
         },
         {
           "id": "player-3d",
-          "title": "player 3d weak spots",
-          "state": "ready",
+          "title": "player 3d defects: swing_down frame jump, up facing hides the hand",
+          "state": "review",
           "notes": [
-            "seen 12-15 at 8x: down torso murky (arms lost in wine/rust), thrust wind back weak",
-            "swing_down frame 2 jumps; up facing hides the hand; rows 35-38 already clear",
-            "blender rig (agent/workfiles/blender/player) re-render; px patch keeps hand fixes"
-          ]
+            "the user 12-15: defects only; follow-through lean cut (rig front_swing key 3)",
+            "up facing hand behind the head kept: correct occlusion, blade reads as held",
+            "answer: right closes it (nothing more to build); left: git checkout the 13 files"
+          ],
+          "page": "2026-12-15-player-swing"
         }
       ]
     },

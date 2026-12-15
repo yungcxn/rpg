@@ -5,5 +5,5 @@ size 48 48
 frame hand 30 28 ang 12
 frame hand 28 25 ang -60 smear 28 25 14 12 -60 5
 frame hand 26 24 ang -115
-frame hand 21 32 ang -160
+frame hand 22 31 ang -160
 frame hand 26 31 ang -120 len 10

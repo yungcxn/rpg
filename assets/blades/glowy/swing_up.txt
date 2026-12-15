@@ -4,5 +4,5 @@ size 48 48
 frame hand 30 28 ang 12 style glowy
 frame hand 28 25 ang -60 style glowy smear 28 25 14 12 -60 5
 frame hand 26 24 ang -115 style glowy
-frame hand 21 32 ang -160 style glowy
+frame hand 22 31 ang -160 style glowy
 frame hand 26 31 ang -120 len 8 style glowy

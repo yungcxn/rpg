@@ -209,8 +209,9 @@ def front_swing(at, mid):
              thigh_L=(-14, 0, 0), shin_L=(20, 0, 0), cape=(-6, 12, 0)),
         dict(mid, root=("loc", 0, 0, -0.3), upperarm_L=(30, 0, -20), thigh_R=(-34, 0, 0),
              thigh_L=(26, 0, 0), shin_L=(18, 0, 0), cape=(14, -12, 0), cape_low=(10, 0, 0)),
-        dict(LOW, root=("loc", 0.6, 0, -0.5), upperarm_L=(36, 0, -20), thigh_R=(-30, 0, 0),
-             thigh_L=(24, 0, 0), shin_L=(16, 0, 0), cape=(18, -16, 0), cape_low=(14, 0, 0)),
+        dict(LOW, spine=(16, 50, 2), root=("loc", 0, 0, -0.5), upperarm_L=(36, 0, -20),
+             thigh_R=(-30, 0, 0), thigh_L=(24, 0, 0), shin_L=(16, 0, 0), cape=(18, -16, 0),
+             cape_low=(14, 0, 0)),
         dict(spine=(6, 16, 0), upperarm_R=(-30, 0, -20), forearm_R=(-30, 0, 0),
              thigh_R=(-10, 0, 0), thigh_L=(8, 0, 0), cape=(6, 0, 0)),
     ])
