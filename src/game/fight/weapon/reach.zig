@@ -45,6 +45,11 @@ pub const sounds: Sounds = .{
         .reach_hook = .reach_hook,
         .reach_rake = .reach_rake,
     },
+    .levels = .{
+        .{ .swing = .reach_ding },
+        .{ .swing = .reach_dang },
+        .{ .swing = .reach_dong },
+    },
 };
 // the plain crook kicks up dust, the bell's sparks of brass, the leaf blade steel and the
 // ribbon's flecks

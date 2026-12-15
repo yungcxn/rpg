@@ -19,6 +19,8 @@ const classes = [_]Class{
     .{ .weapon = "shears", .mob = 22 },
     .{ .weapon = "boulderhead", .mob = 22 },
     .{ .weapon = "wellchain", .mob = 26 },
+    .{ .weapon = "glowy", .mob = 16 },
+    .{ .weapon = "reach", .mob = 22 },
 };
 
 // every level layer, muted for the clips of the class before its layers

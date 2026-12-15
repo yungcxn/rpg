@@ -316,7 +316,8 @@ test "Reach's smaller bells: a tap under the ring under the heavies' bell, by le
 
 // the blade levels' layers under the class's own swing and hit (fight/weapon/<class>.zig
 // sounds.levels; Glowy's fire and Reach's bells above)
-const LevelRow = struct { base: recipe.Id, layers: [3]?recipe.Id };
+// most: lu level 3 may ring over its base (Reach's dong: the user 2026-12-15, "a huge DONG")
+const LevelRow = struct { base: recipe.Id, layers: [3]?recipe.Id, most: f32 = 2 };
 const level_rows = [_]LevelRow{
     .{ .base = .swing, .layers = .{ null, .hedge_wire_whine, .hedge_saw_rasp } },
     .{ .base = .clank, .layers = .{ .hedge_hook_tear, .hedge_wire_twang, .hedge_saw_tear } },
@@ -334,11 +335,13 @@ const level_rows = [_]LevelRow{
     .{ .base = .boulderhead_hit, .layers = .{ null, .boulder_hoop_clang, .boulder_mill_crunch } },
     .{ .base = .wellchain_lash, .layers = .{ null, .chain_tines_jingle, .chain_magnet_hum } },
     .{ .base = .wellchain_hit, .layers = .{ null, .chain_tines_bite, .chain_magnet_clunk } },
+    .{ .base = .sizzle_hit, .layers = .{ null, .glowy_gleam_2, .glowy_gleam_3 } },
+    .{ .base = .reach_jab, .layers = .{ .reach_ding, .reach_dang, .reach_dong }, .most = 9 },
 };
 
 // the user 2026-12-14 (Glowy's fire lost in play): a layer is heard, level 2 at most 5 lu under its
 // swing or hit (a run of short drops sits that far down, kb/sound.txt touchdowns), each level over
-// the one before, level 3 at most 2 lu over it
+// the one before, level 3 at most its row's most over it
 test "the blade levels' layers are heard under their swing and hit, each level louder" {
     var bad = false;
     for (level_rows) |row| {
@@ -347,7 +350,7 @@ test "the blade levels' layers are heard under their swing and hit, each level l
             const id = layer orelse continue;
             const by_base = lufs_of(id) - lufs_of(row.base);
             const heard = level != 2 or by_base > -5;
-            const capped = level != 3 or by_base < 2;
+            const capped = level != 3 or by_base < row.most;
             if (heard and capped and by_base > last + 1) {
                 last = by_base;
                 continue;

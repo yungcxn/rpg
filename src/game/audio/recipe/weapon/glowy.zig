@@ -382,3 +382,53 @@ fn spin(comptime hot: bool) []const engine_audio_synth.Segment {
     const final = engine_audio_segment.at_gain(flame(hot, spin_fire)[0..].*, spin_gain);
     return &final;
 }
+
+// the blade's light gleams on what it strikes, by level (fight/weapon/glowy.zig levels; the user
+// 2026-12-15: elegant and satisfying, the flare "does not fit at all"): a tick, a warm glow
+// swelling up, then a clear note; level 3 rises through a chord, d6 g6 d7
+pub const glowy_gleam_2: []const engine_audio_synth.Segment = &.{
+    gleam_tick,
+    .{
+        .wave = .triangle,
+        .dur = 0.035,
+        .freq = 220,
+        .freq_end = 440,
+        .vol = 0.076,
+        .vol_end = 0.167,
+        .detune = 12,
+        .attack = 0.004,
+    },
+    gleam_note(1568, 0.22, 0.167),
+};
+pub const glowy_gleam_3: []const engine_audio_synth.Segment = &.{
+    gleam_tick,
+    .{
+        .wave = .triangle,
+        .dur = 0.05,
+        .freq = 165,
+        .freq_end = 495,
+        .vol = 0.065,
+        .vol_end = 0.14,
+        .detune = 12,
+        .attack = 0.004,
+    },
+    .{ .wave = .triangle, .dur = 0.03, .freq = 1175, .vol = 0.14, .vol_end = 0.14, .detune = 7 },
+    .{ .wave = .triangle, .dur = 0.03, .freq = 1568, .vol = 0.14, .vol_end = 0.14, .detune = 7 },
+    gleam_note(2349, 0.3, 0.14),
+};
+
+const gleam_tick: engine_audio_synth.Segment =
+    .{ .wave = .noise, .dur = 0.003, .freq = 11000, .vol = 0.2, .attack = 0.0008 };
+
+fn gleam_note(comptime hz: f32, comptime dur: f32, comptime vol: f32) engine_audio_synth.Segment {
+    return .{
+        .wave = .triangle,
+        .dur = dur,
+        .freq = hz,
+        .freq_end = hz * 0.997,
+        .vol = vol,
+        .detune = 7,
+        .vibrato_hz = 5,
+        .vibrato = 0.004,
+    };
+}

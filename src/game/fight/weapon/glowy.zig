@@ -21,7 +21,7 @@ pub const sounds: Sounds = .{ .swing = .swing_glowy, .hit = .sizzle_hit, .motion
     .turn = .glowy_whirl,
     .held = .glowy_late,
     .glowy_throw = .glowy_throw,
-} };
+}, .levels = .{ .{}, .{ .hit = .glowy_gleam_2 }, .{ .hit = .glowy_gleam_3 } } };
 pub const hit_sprays: [3][]const FxSpray = .{
     &.{},
     &.{},

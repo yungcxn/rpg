@@ -777,3 +777,8 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 2026-12-14 reach-bells-rake page (1 the level's bell tapped on lights before | after, 2 the
   rake's four rounds seen and heard) and glowy-swing-fx page (1 glints, flames, embers off the
   arc at levels 1 2 3, 2 the throw's flame trail): "both reviews nice" (after kept).
+2026-12-15 weapon-level-sounds page (8 classes, a layer a blade level under the swing and the
+  hit, levels 1 2 3 in a crab fight): "well done", all as built; then "the rest? like glowy".
+2026-12-15 glowy-reach-level-sounds page: "glowy must be changed it does not fit at all. make it
+  way more elegant and satisfying. shepheards reach dongs are nice but can be made way more
+  powerful, through levels from a ding to a huge DONG".

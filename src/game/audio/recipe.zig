@@ -417,6 +417,11 @@ pub const Id = enum {
     chain_tines_bite,
     chain_magnet_hum,
     chain_magnet_clunk,
+    glowy_gleam_2,
+    glowy_gleam_3,
+    reach_ding,
+    reach_dang,
+    reach_dong,
 };
 
 const families = .{

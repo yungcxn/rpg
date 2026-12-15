@@ -357,3 +357,57 @@ pub const reach_clink: []const engine_audio_synth.Segment = &.{
         .vibrato = 0.004,
     },
 };
+
+// the bell on the crook rung by every swing, growing by blade level from a ding to a huge dong
+// (fight/weapon/reach.zig levels; the user 2026-12-15: "from a ding to a huge DONG"): 1 a small
+// bell's ding, 2 the brass bell's dang, 3 a great bell's dong, struck hard, beating long
+pub const reach_ding: []const engine_audio_synth.Segment = &.{
+    engine_audio_segment.rest(0.04),
+    .{ .wave = .noise, .dur = 0.004, .freq = 9000, .vol = 0.106, .attack = 0.001 },
+    .{
+        .wave = .triangle,
+        .dur = 0.16,
+        .freq = 2637,
+        .freq_end = 2630,
+        .vol = 0.128,
+        .detune = 1516,
+        .attack = 0.001,
+    },
+};
+pub const reach_dang: []const engine_audio_synth.Segment = &.{
+    engine_audio_segment.rest(0.04),
+    .{ .wave = .noise, .dur = 0.006, .freq = 6000, .vol = 0.12, .attack = 0.001 },
+    .{
+        .wave = .triangle,
+        .dur = 0.4,
+        .freq = 1320,
+        .freq_end = 1314,
+        .vol = 0.156,
+        .detune = 1516,
+        .vibrato_hz = 6,
+        .vibrato = 0.002,
+        .attack = 0.001,
+    },
+};
+pub const reach_dong: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
+    engine_audio_segment.rest(0.04),
+    .{
+        .wave = .noise,
+        .dur = 0.012,
+        .freq = 2500,
+        .freq_end = 800,
+        .vol = 0.28,
+        .soft = 0.5,
+        .attack = 0.001,
+    },
+    .{ .wave = .triangle, .dur = 0.03, .freq = 140, .freq_end = 100, .vol = 0.32, .vol_end = 0.32 },
+} ++ engine_audio_segment.tremolo(.{
+    .wave = .pulse,
+    .duty = 0.25,
+    .dur = 0.85,
+    .freq = 196,
+    .freq_end = 194,
+    .vol = 0.32,
+    .detune = 1516,
+    .soft = 0.5,
+}, 3.5, 0.3));
