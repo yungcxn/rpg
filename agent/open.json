@@ -244,15 +244,38 @@
         {
           "id": "weapons-systems",
           "title": "systems/weapons roster: Run, blade, step, cut, reset a file; Runs derived; Hedge, Zaps in",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "step order today differs from the enum (well, glowy, boulder, reach...): goldens prove it"
+            "decided 2026-12-15 (dev.txt rosters): full contract, plain.zig, scrolls into weapons/",
+            "roster step order checked: gate goldens equal to the old order"
           ]
         },
         {
           "id": "weapons-view",
           "title": "view/fight roster: the per weapon draw hooks of scene.zig and view/player.zig if chains",
-          "state": "ready"
+          "state": "ready",
+          "notes": [
+            "decided 2026-12-15 (dev.txt rosters): hooks add and hand, plain.zig; fixes glowy-switch",
+            "hand today: wellchain chain, glowy thrown bare, boulder rolling hidden, else the blade"
+          ]
+        },
+        {
+          "id": "singular-names",
+          "title": "singular folder and file names, roots too (system/, mob/, weapon/, item.zig + item/)",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-15 (kb/design/code.txt files and names); clashing locals per case",
+            "after the scatter subjobs: one sweep, names listed for a veto before the rename"
+          ]
+        },
+        {
+          "id": "glowy-switch",
+          "title": "a bag switch while Glowy flies: the new class's blade is hidden (view/player.zig if chain)",
+          "state": "ready",
+          "notes": [
+            "2026-12-15: the hand draw asks Glowy.thrown, not the held class; no switch is blocked",
+            "check the flight and catch after a switch, then decide the look (with weapons-view)"
+          ]
         },
         {
           "id": "weapons-keyed",
@@ -1134,7 +1157,7 @@
           "title": "perks waiting on systems: Bank Shot, Short Fuse, Tinder, Grain, more",
           "state": "idea",
           "notes": [
-            "fire is in (systems/scrolls/fire.zig); check cannon, charge levels, Fatigue faces",
+            "fire is in (systems/weapons/Fire.zig); check cannon, charge levels, Fatigue faces",
             "Nose: a head turn pose and how near; Parasol: shade known to the sim"
           ]
         }

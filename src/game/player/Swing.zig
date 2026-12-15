@@ -1,5 +1,5 @@
 //! what the current swing has already hit, so a blade out for many ticks hits each thing once;
-// second: Shears' off hand cutting again (systems/weapons/shears.zig)
+// second: Shears' off hand cutting again (systems/weapons/Shears.zig)
 
 const EntitiesMobs = @import("../entities/Mobs.zig");
 

@@ -16,6 +16,11 @@ const EntitiesDummy = @import("../../entities/Dummy.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const overworld = @import("../../overworld.zig");
 const entities_mobs_types = @import("../../entities/mobs/types.zig");
+const Bite = @import("Bite.zig");
+const Blow = @import("Blow.zig");
+const Context = @import("Context.zig");
+
+const Fire = @This();
 
 const bomb_out = 8;
 const gather_every = 4;
@@ -33,14 +38,23 @@ const circle_turn = 240;
 const circle_mana_s = 3;
 const circle_again = 40;
 
-/// the fire circle's state: lit or not, how far it has turned, the tick each mob and the dummy
-/// may next be caught
-pub const Circle = struct {
-    on: bool = false,
-    turn: u16 = 0,
-    caught: [entities_mobs_types.max]u32 = @splat(0),
-    dummy_caught: u32 = 0,
-};
+// the fire circle: lit or not, how far it has turned, the tick each mob and the dummy may next
+// be caught
+on: bool = false,
+turn: u16 = 0,
+caught: [entities_mobs_types.max]u32 = @splat(0),
+dummy_caught: u32 = 0,
+
+pub fn blade(_: *Fire, _: Context, box: ?[4]f32) ?[4]f32 {
+    return box;
+}
+pub fn bite(_: *Fire, _: Context, base: u16, _: ?usize, _: @Vector(2, f32)) Bite {
+    return .{ .damage = base };
+}
+pub fn cut(_: *Fire, _: Context, _: Blow) void {}
+pub fn landed(_: *Fire, _: Context, _: [4]f32) void {}
+pub fn after_mobs(_: *Fire, _: Context) void {}
+pub fn reset(_: *Fire, _: Context) void {}
 
 /// the attack key: two small fireballs out of the hands in a narrow V the way the player faces
 pub fn twin(scene: Scene) void {
@@ -70,7 +84,7 @@ pub fn throw(scene: Scene) void {
 }
 
 /// the heavy: the fire circle lit, or put out
-pub fn toggle(circle: *Circle, scene: Scene) void {
+pub fn toggle(circle: *Fire, scene: Scene) void {
     circle.on = !circle.on;
     const mid = scene.player.feet_middle();
     scene.play_at(if (circle.on) .circle_on else .circle_off, mid[0]);
@@ -78,7 +92,7 @@ pub fn toggle(circle: *Circle, scene: Scene) void {
 }
 
 /// the ring's flames on the ground round the feet this tick, turning slowly
-pub fn flames(circle: *const Circle, mid: @Vector(2, f32)) [circle_flames]@Vector(2, f32) {
+pub fn flames(circle: *const Fire, mid: @Vector(2, f32)) [circle_flames]@Vector(2, f32) {
     const turn: f32 = @floatFromInt(circle.turn);
     var out: [circle_flames]@Vector(2, f32) = undefined;
     for (&out, 0..) |*flame, k| {
@@ -100,7 +114,8 @@ fn in_ring(mid: @Vector(2, f32), feet: @Vector(2, f32)) bool {
 /// each tick: the held charge draws embers into the hands and snaps ready when full; the lit
 /// circle turns, draws its mana (out when the scroll leaves the hand or the mana runs dry),
 /// sheds flames and catches what it passes; the bomb in flight burns
-pub fn step(circle: *Circle, scene: Scene) void {
+pub fn step(circle: *Fire, context: Context, _: ?[4]f32) void {
+    const scene = context.scene;
     charging(scene);
     trail(scene);
     bounces(scene);

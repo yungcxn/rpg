@@ -115,7 +115,7 @@ fn the_world(canvas: *Canvas, game: *const Game) void {
     canvas.edges(&world.ledge, ledge);
     for (world.hazards) |box| canvas.rect(box, hazard);
     clouds(canvas, &game.clouds);
-    hedges(canvas, &game.runs.hedge);
+    hedges(canvas, &game.runs.hedgecutter);
     for (world.interactable_pos, world.interactable_kind) |pos, kind| {
         canvas.rect(entities_interactables.foot(kind, pos), reach);
     }
@@ -130,21 +130,22 @@ fn the_world(canvas: *Canvas, game: *const Game) void {
 
 // the Hedgecutter's brambles: bold while they hold mobs, thin at the stubs, a waiting tile
 // in sand, the ticks the wall still stands over its middle
-fn hedges(canvas: *Canvas, hedge: *const SystemsWeaponsHedge) void {
+fn hedges(canvas: *Canvas, hedge: *const SystemsWeaponsHedgecutter) void {
     for (hedge.walls.items) |hedge_wall| {
         if (!hedge_wall.stands()) continue;
         var up = hedge_wall.up.iterator(.{});
         while (up.next()) |tile_index| {
-            const box = SystemsWeaponsHedge.tile_box(hedge_wall.at[tile_index]);
+            const box = SystemsWeaponsHedgecutter.tile_box(hedge_wall.at[tile_index]);
             if (hedge_wall.holds()) canvas.bold(box, hazard) else canvas.rect(box, hazard);
         }
         var waiting = hedge_wall.waiting.iterator(.{});
         while (waiting.next()) |tile_index| {
-            canvas.rect(SystemsWeaponsHedge.tile_box(hedge_wall.at[tile_index]), spots);
+            canvas.rect(SystemsWeaponsHedgecutter.tile_box(hedge_wall.at[tile_index]), spots);
         }
-        const box = SystemsWeaponsHedge.tile_box(hedge_wall.at[SystemsWeaponsHedge.tiles / 2]);
+        const middle_tile = hedge_wall.at[SystemsWeaponsHedgecutter.tiles / 2];
+        const box = SystemsWeaponsHedgecutter.tile_box(middle_tile);
         var row: [16]u8 = undefined;
-        const left = SystemsWeaponsHedge.ticks - hedge_wall.age;
+        const left = SystemsWeaponsHedgecutter.ticks - hedge_wall.age;
         const words = std.fmt.bufPrint(&row, "hedge {d}", .{left}) catch "hedge";
         canvas.label(.{ box[0] + box[2] / 2, box[1] - 2 }, &.{words});
     }
@@ -735,7 +736,7 @@ const world_grid = @import("../world/grid.zig");
 const View = @import("../View.zig");
 const EntitiesDummy = @import("../entities/Dummy.zig");
 const entities_interactables = @import("../entities/interactables.zig");
-const SystemsWeaponsHedge = @import("../systems/weapons/Hedge.zig");
+const SystemsWeaponsHedgecutter = @import("../systems/weapons/Hedgecutter.zig");
 const EntitiesStatus = @import("../entities/Status.zig");
 const view_ui_lettering = @import("../view/ui/lettering.zig");
 const entities_mobs_types = @import("../entities/mobs/types.zig");
@@ -830,13 +831,13 @@ test "drawn every tick in every layer, the overlay changes nothing in the game" 
     const t = std.testing;
     var drawn = Game.init();
     drawn.teleport(21, 23);
-    var hedge: SystemsWeaponsHedge.Wall = .{
+    var hedge: SystemsWeaponsHedgecutter.Wall = .{
         .age = 0,
         .at = .{ .{ 23, 22 }, .{ 23, 23 }, .{ 23, 24 } },
     };
     hedge.up.set(0);
     hedge.waiting.set(2);
-    drawn.runs.hedge.walls.items[0] = hedge;
+    drawn.runs.hedgecutter.walls.items[0] = hedge;
     var plain = drawn;
     var buf: [4096]engine_shaders_layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };

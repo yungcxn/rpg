@@ -15,14 +15,23 @@ const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
 const recipes = @import("recipes");
 
+const Bite = @import("Bite.zig");
+const Blow = @import("Blow.zig");
+const Context = @import("Context.zig");
+
 const Reach = @This();
 
 // the light mobs the rake has caught this round
 caught: EntitiesMobs.Set = .empty,
 
+pub fn landed(_: *Reach, _: Context, _: [4]f32) void {}
+pub fn after_mobs(_: *Reach, _: Context) void {}
+pub fn reset(_: *Reach, _: Context) void {}
+
 /// the rake strikes by the slice it passes this tick, as wide as the blade level's ring; every
 /// other blow keeps its box
-pub fn blade(self: *Reach, scene: Scene, box: ?[4]f32) ?[4]f32 {
+pub fn blade(self: *Reach, context: Context, box: ?[4]f32) ?[4]f32 {
+    const scene = context.scene;
     const player = scene.player;
     const no_rake = box == null or player.fighter() != .reach or player.move != .charged;
     if (no_rake) return box;
@@ -50,7 +59,12 @@ fn rake_angle(scene: Scene, passed: u32) f32 {
 /// a Reach blow landed on mob i: a thrust holds a light one off at the point, the run throws
 /// it aside, the bell makes it annoying, the rake catches it; a heavy one is only struck, and
 /// a heavy or the rake landed on it hops back out after
-pub fn cut(self: *Reach, scene: Scene, knocks: *Knocks, i: usize) void {
+pub fn cut(self: *Reach, context: Context, blow: Blow) void {
+    if (blow.taken == 0) return;
+    const scene = context.scene;
+    const knocks = context.knocks;
+    const i = blow.mob;
+    if (bell_under(scene)) |bell| scene.play_at(bell, scene.mobs.middle(i)[0]);
     const light = scene.mobs.row(i).heft == .small;
     const hopping = scene.player.move == .heavy or scene.player.move == .heavy2 or
         scene.player.move == .charged;
@@ -79,9 +93,12 @@ const later_stop = 1;
 
 /// what a Reach blow sounds on a mob: the thrust drives the point in, the run shoulders with
 /// the haft, the heavies ring the crook's bell by blade level, the rake's crook catches; null
-/// for the jabs (the class's own hit) and every other class
-pub fn hit_sound(scene: Scene) ?recipes.Id {
-    if (scene.player.fighter() != .reach) return null;
+/// for the jabs (the class's own hit)
+pub fn bite(_: *Reach, context: Context, base: u16, _: ?usize, _: @Vector(2, f32)) Bite {
+    return .{ .damage = base, .sound = hit_sound(context.scene) };
+}
+
+fn hit_sound(scene: Scene) ?recipes.Id {
     return switch (scene.player.move) {
         .light3, .sprint_attack, .riposte => .reach_pierce,
         .ram => .reach_shove,
@@ -93,11 +110,10 @@ pub fn hit_sound(scene: Scene) ?recipes.Id {
 
 const bells = [3]recipes.Id{ .reach_bell_1, .reach_bell_2, .reach_bell_3 };
 
-/// the bell struck smaller under every other Reach blow on a mob, by blade level: a tap under
-/// the jabs, the run and the rake's catch, a ring under the thrusts; null under the heavies
-/// (their own bell) and for every other class
-pub fn bell_under(scene: Scene) ?recipes.Id {
-    if (scene.player.fighter() != .reach) return null;
+// the bell struck smaller under every other Reach blow on a mob, by blade level: a tap under
+// the jabs, the run and the rake's catch, a ring under the thrusts; null under the heavies
+// (their own bell)
+fn bell_under(scene: Scene) ?recipes.Id {
     const level = scene.skilltree.blade_gain(.reach);
     return switch (scene.player.move) {
         .light1, .light2, .roll_attack, .ram, .charged => taps[level],
@@ -157,7 +173,8 @@ fn harm_of(scene: Scene) u16 {
 /// after the blade's hits: the run stops short of a heavy body, the rake carries its catch round
 /// into one heap ahead and makes all it struck annoying, then a heavy that met a heavy body
 /// hops back out of reach
-pub fn step(self: *Reach, scene: Scene) void {
+pub fn step(self: *Reach, context: Context, _: ?[4]f32) void {
+    const scene = context.scene;
     const player = scene.player;
     if (player.fighter() != .reach or player.mode != .attack) return;
     if (player.move == .ram and heavy_ahead(scene)) {

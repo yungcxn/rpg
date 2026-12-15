@@ -1,7 +1,7 @@
 //! tests: the plain blades' level 3 perks
 
 const Game = @import("../../Game.zig");
-const perks = @import("perks.zig");
+const bridgebreaker = @import("bridgebreaker.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
 const overworld = @import("../../overworld.zig");
@@ -30,5 +30,5 @@ test "Long collapse: a guard the Bridgebreaker's heavy breaks stays open twice a
     const long, const long_heard = try broken_open_ticks(3);
     try t.expect(!plain_heard and long_heard);
     // the mob's own tick runs one off after the hit set it
-    try t.expectEqual((plain + 1) * perks.collapse_hold, long + 1);
+    try t.expectEqual((plain + 1) * bridgebreaker.collapse_hold, long + 1);
 }

@@ -49,7 +49,7 @@ const stray_dots = 12;
 const crab_roll = entities_mobs_kinds.table.get(.crab).freewheel.?;
 
 /// the mobs' turn: each awake one acts, sounds, sheds its kind's effects, then its blows land;
-/// `solid` the walls as the mobs meet them (weapons/Hedge.zig fenced)
+/// `solid` the walls as the mobs meet them (weapons/Hedgecutter.zig fenced)
 pub fn step(scene: Scene, solid: *const world_grid.Tiles.Solid) void {
     const player_at = scene.player.feet_middle();
     const hour = scene.hour;

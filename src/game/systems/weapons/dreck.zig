@@ -1,9 +1,11 @@
 //! Dreck, the never washed knife (kb/design/weapons.txt Dreck): gunk on its cuts, the stuck twist
 
-const Scene = @import("../Scene.zig");
 const EntitiesStatus = @import("../../entities/Status.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const EngineRng = @import("engine:Rng.zig");
+const Bite = @import("Bite.zig");
+const Blow = @import("Blow.zig");
+const Context = @import("Context.zig");
 
 const gunk_salt = 0x400;
 
@@ -13,6 +15,16 @@ const gunk_salt = 0x400;
 const stab_percent = 20;
 const rip_back_percent = 35;
 const smear_percent = 50;
+
+pub fn blade(_: *@This(), _: Context, box: ?[4]f32) ?[4]f32 {
+    return box;
+}
+pub fn bite(_: *@This(), _: Context, base: u16, _: ?usize, _: @Vector(2, f32)) Bite {
+    return .{ .damage = base };
+}
+pub fn landed(_: *@This(), _: Context, _: [4]f32) void {}
+pub fn after_mobs(_: *@This(), _: Context) void {}
+pub fn reset(_: *@This(), _: Context) void {}
 
 fn percent_of(move: fight_combat.Move) u32 {
     return switch (move) {
@@ -24,7 +36,10 @@ fn percent_of(move: fight_combat.Move) u32 {
 
 /// a cut landed on mob i: by chance a gunk stack up to the level (one more on a weak mob, none
 /// on an immune one); the smear rolls twice, the rip out of the twist fills it
-pub fn cut(scene: Scene, i: usize) void {
+pub fn cut(_: *@This(), context: Context, blow: Blow) void {
+    if (blow.taken == 0) return;
+    const scene = context.scene;
+    const i = blow.mob;
     if (!scene.mobs.alive(i)) return;
     const level = 1 + @as(u3, scene.skilltree.blade_gain(.dreck));
     const most = EntitiesStatus.max_of(scene.mobs.kind[i], .gunk, level);
@@ -45,7 +60,8 @@ pub fn cut(scene: Scene, i: usize) void {
 }
 
 /// the twist stuck in its mobs: each struck one stands pinned on the blade while it waits
-pub fn step(scene: Scene) void {
+pub fn step(_: *@This(), context: Context, _: ?[4]f32) void {
+    const scene = context.scene;
     const player = scene.player;
     if (player.mode != .attack or !player.stuck_in(player.spec())) return;
     for (0..scene.mobs.n) |i| {

@@ -40,14 +40,14 @@ fn charge_of_mob(game: *const Game, i: usize) u3 {
 test "thunder: a fork leaps at once to the mob ahead, charges it, jumps on to a charged one" {
     var game = scroll_with(40, 40);
     Thunder.charge(game.make_scene(), 1, 1);
-    Thunder.fork(game.make_scene(), &game.runs.zaps, 1);
+    Thunder.fork(game.make_scene(), &game.runs.thunder.zaps, 1);
     try t.expect(game.mobs.hp[0] < 1000 and charge_of_mob(&game, 0) >= 1);
     try t.expect(game.mobs.hp[1] < 1000);
     var lone = scroll_with(40, 40);
-    Thunder.fork(lone.make_scene(), &lone.runs.zaps, 1);
+    Thunder.fork(lone.make_scene(), &lone.runs.thunder.zaps, 1);
     try t.expectEqual(@as(u16, 1000), lone.mobs.hp[1]);
     var behind = scroll_with(-40, 0);
-    Thunder.fork(behind.make_scene(), &behind.runs.zaps, 1);
+    Thunder.fork(behind.make_scene(), &behind.runs.thunder.zaps, 1);
     try t.expectEqual(@as(u16, 1000), behind.mobs.hp[0]);
 }
 
@@ -58,7 +58,7 @@ test "thunder: a fork with only the dummy ahead strikes it" {
     const dummy = EntitiesDummy.feet(overworld.baked.dummy);
     test_util.feet_at(&game, dummy - @Vector(2, f32){ 40, 0 });
     game.player.dir = .right;
-    Thunder.fork(game.make_scene(), &game.runs.zaps, 1);
+    Thunder.fork(game.make_scene(), &game.runs.thunder.zaps, 1);
     try t.expectEqual(@as(u32, 1), game.dummy.hits);
 }
 
@@ -68,16 +68,16 @@ test "thunder: the charge pushes the mark out and widens it; the strike lands af
     try t.expect(Thunder.radius(game.weather(), 0) < Thunder.radius(game.weather(), 1));
     game.runs.thunder.held = 1;
     game.runs.thunder.call(game.make_scene(), true);
-    for (0..Thunder.delay - 1) |_| game.runs.thunder.step(game.make_scene(), &game.runs.zaps);
+    for (0..Thunder.delay - 1) |_| game.runs.thunder.step(test_util.context(&game), null);
     try t.expectEqual(@as(u16, 1000), game.mobs.hp[0]);
     game.sounds = .empty;
-    game.runs.thunder.step(game.make_scene(), &game.runs.zaps);
+    game.runs.thunder.step(test_util.context(&game), null);
     try t.expect(game.mobs.hp[0] < 1000 and game.sounds.contains(.lightning_strike));
     try t.expectEqual(2, charge_of_mob(&game, 0));
     var tap = scroll_with(Thunder.reach_most, 0);
     tap.runs.thunder.held = 0;
     tap.runs.thunder.call(tap.make_scene(), false);
-    for (0..Thunder.delay) |_| tap.runs.thunder.step(tap.make_scene(), &tap.runs.zaps);
+    for (0..Thunder.delay) |_| tap.runs.thunder.step(test_util.context(&tap), null);
     try t.expectEqual(@as(u16, 1000), tap.mobs.hp[0]);
 }
 
@@ -118,7 +118,7 @@ test "thunder: a full charge brings two echo bolts a little apart and later, a t
     var game = scroll_with(Thunder.reach_most, 0);
     game.runs.thunder.held = 1;
     game.runs.thunder.call(game.make_scene(), true);
-    for (0..Thunder.delay) |_| game.runs.thunder.step(game.make_scene(), &game.runs.zaps);
+    for (0..Thunder.delay) |_| game.runs.thunder.step(test_util.context(&game), null);
     var queued: usize = 0;
     for (game.runs.thunder.echoes.items) |pending| if (pending.left != 0) {
         queued += 1;
@@ -128,11 +128,11 @@ test "thunder: a full charge brings two echo bolts a little apart and later, a t
     };
     try t.expectEqual(Thunder.echo_most, queued);
     const hp = game.mobs.hp[0];
-    for (0..Thunder.echo_late[1]) |_| game.runs.thunder.step(game.make_scene(), &game.runs.zaps);
+    for (0..Thunder.echo_late[1]) |_| game.runs.thunder.step(test_util.context(&game), null);
     try t.expectEqual(hp, game.mobs.hp[0]);
     for (game.runs.thunder.echoes.items) |pending| try t.expectEqual(@as(u8, 0), pending.left);
     var tap = scroll_with(Thunder.reach_most, 0);
     tap.runs.thunder.call(tap.make_scene(), false);
-    for (0..Thunder.delay) |_| tap.runs.thunder.step(tap.make_scene(), &tap.runs.zaps);
+    for (0..Thunder.delay) |_| tap.runs.thunder.step(test_util.context(&tap), null);
     for (tap.runs.thunder.echoes.items) |pending| try t.expectEqual(@as(u8, 0), pending.left);
 }

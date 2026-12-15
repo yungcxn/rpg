@@ -42,7 +42,8 @@ test "fallow: a cut spurts poison out of the body, more a level, most away from 
         _ = test_util.mob_target(&game, 20);
         game.mobs.kind[0] = kind;
         game.skilltree.set_blade_level(.fallow, @intCast(level));
-        fallow.cut(game.make_scene(), 0, game.player.feet_middle());
+        const blow = test_util.blow(0, game.player.feet_middle());
+        game.runs.fallow.cut(test_util.context(&game), blow);
         const drops = game.parts.count(.poison_spurt);
         if (kind == .crab) {
             try t.expectEqual(0, drops);
@@ -67,7 +68,7 @@ test "fallow: the hook drags a staggered mob its px toward the player" {
     const feet = game.player.feet_middle();
     try t.expect(game.mobs.stagger(0, feet));
     const before = @abs(game.mobs.middle(0)[0] - feet[0]);
-    fallow.cut(game.make_scene(), 0, .{ 0, 0 });
+    game.runs.fallow.cut(test_util.context(&game), test_util.blow(0, .{ 0, 0 }));
     for (0..@import("../../entities/Mobs.zig").stagger_ticks) |_| game.step(.empty);
     const after = @abs(game.mobs.middle(0)[0] - game.player.feet_middle()[0]);
     try t.expect(before - after > fallow.hook_px - 2 and before - after < fallow.hook_px + 2);

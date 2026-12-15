@@ -152,7 +152,7 @@ pub fn lights(
         });
     }
     // the ring burns on: its glow fades in daylight as a lamp's does (at noon it dithered dots)
-    if (game.runs.fire_circle.on) {
+    if (game.runs.fire.on) {
         const feet = game.player.feet_middle();
         const color = world_lighting.by_night(fire_color, game.hour());
         lit.add(.{ .x = feet[0], .y = feet[1], .radius = circle_light_radius, .color = color });
@@ -165,7 +165,7 @@ pub fn lights(
             .color = strike_color,
         });
     }
-    for (game.runs.zaps.arcs.items) |arc| if (fight_zaps.light(arc)) |light| lit.add(light);
+    for (game.runs.thunder.zaps.arcs.items) |arc| if (fight_zaps.light(arc)) |light| lit.add(light);
     if (systems_forms_vampire_change.light(
         &game.player,
         game.hour(),
@@ -325,7 +325,7 @@ test "lights: the fire circle glows by night, not at noon (it dithered dots on t
     for ([_]f32{ 0, 12 }, &colors) |hour, *color| {
         var game = Game.init_plain();
         game.set_hour(hour);
-        game.runs.fire_circle.on = true;
+        game.runs.fire.on = true;
         const cam = overworld.camera(camera.focus(&game.player, .{}), view);
         const at = game.player.feet_middle();
         for (lights(&buf, &game, .{}, cam, view)) |light| {

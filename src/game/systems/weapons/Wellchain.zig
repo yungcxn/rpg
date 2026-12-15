@@ -18,6 +18,10 @@ const overworld = @import("../../overworld.zig");
 const Player = @import("../../Player.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
 
+const Bite = @import("Bite.zig");
+const Blow = @import("Blow.zig");
+const Context = @import("Context.zig");
+
 const Wellchain = @This();
 
 // what a hooked thing does: a small one is reeled to the feet, a big one draws the player in
@@ -40,9 +44,18 @@ set: bool = false,
 struck: EntitiesMobs.Set = .empty,
 flight: u8 = 0,
 
+pub fn bite(_: *Wellchain, _: Context, base: u16, _: ?usize, _: @Vector(2, f32)) Bite {
+    return .{ .damage = base };
+}
+pub fn cut(_: *Wellchain, _: Context, _: Blow) void {}
+pub fn landed(_: *Wellchain, _: Context, _: [4]f32) void {}
+pub fn after_mobs(_: *Wellchain, _: Context) void {}
+pub fn reset(_: *Wellchain, _: Context) void {}
+
 /// the cast's line out to where the hook flies this tick, stopped at the first thing on it;
 /// every other blow keeps its box
-pub fn blade(self: *Wellchain, scene: Scene, box: ?[4]f32) ?[4]f32 {
+pub fn blade(self: *Wellchain, context: Context, box: ?[4]f32) ?[4]f32 {
+    const scene = context.scene;
     const player = scene.player;
     const line = box orelse return null;
     if (player.fighter() != .wellchain or player.move != .heavy) return line;
@@ -105,7 +118,8 @@ pub fn out_to(scene: Scene, box: [4]f32) f32 {
 
 /// after the blade's hits: the hook takes hold where it reached, the reel draws its catch
 /// in, the leap carries the player, the slam lands
-pub fn step(self: *Wellchain, scene: Scene, box: ?[4]f32) void {
+pub fn step(self: *Wellchain, context: Context, box: ?[4]f32) void {
+    const scene = context.scene;
     const player = scene.player;
     if (self.flight > 0) return self.fly(scene);
     if (player.fighter() != .wellchain or player.mode != .attack) {

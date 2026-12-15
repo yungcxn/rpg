@@ -41,10 +41,12 @@ Decided 2026-12-02 to 2026-12-15.
   returning a type is TitleCase. A file whose main content is one struct is that struct, its
   side decls become members or go to their owner. No stutter (a.A, x/x.zig). An enum naming
   each single thing of a set is <set>.Id, a category enum is Kind (in a file not named kind);
-  plural file names so locals never shadow the import. Full descriptive local names, single
+  folder and file names singular, roots too (the user 2026-12-15: imports read WeaponGlowy, not
+  WeaponsGlowy): system/, entity/, mob/, weapon/, item.zig + item/; a local that would shadow
+  an import is renamed for what it holds. Full descriptive local names, single
   letters only in short loops and math; snake_case functions. The game's own vocabulary is a
   glossary (kb/design/dev.txt): code, files, tests and comments use it; player visible text may
-  keep lore words. Folders say what they hold in the genre's common word (systems, entities,
+  keep lore words. Folders say what they hold in the genre's common word (system, entity,
   overworld), never an ambiguous one.
 - kind rosters (scatter, 2026-12-15: "mimic popular code bases, no performance cost, zig's
   comptime at its best"): a family of kinds keeps one file per kind in each layer folder it

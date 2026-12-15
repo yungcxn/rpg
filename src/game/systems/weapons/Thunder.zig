@@ -21,6 +21,10 @@ const fight_weapons_thunder = @import("../../fight/weapons/thunder.zig");
 
 const echo_salt = 0x200;
 
+const Bite = @import("Bite.zig");
+const Blow = @import("Blow.zig");
+const Context = @import("Context.zig");
+
 const Thunder = @This();
 
 pub const max = 4;
@@ -83,6 +87,23 @@ flash_at: @Vector(2, f32) = .{ 0, 0 },
 flash_left: u8 = 0,
 // the held heavy's charge so far, 0 to 1 (kept through the release for the call)
 held: f32 = 0,
+// the charged mobs' zaps and every arc drawn
+zaps: Zaps = .{},
+
+pub fn blade(_: *Thunder, _: Context, box: ?[4]f32) ?[4]f32 {
+    return box;
+}
+pub fn bite(_: *Thunder, _: Context, base: u16, _: ?usize, _: @Vector(2, f32)) Bite {
+    return .{ .damage = base };
+}
+pub fn cut(_: *Thunder, _: Context, _: Blow) void {}
+pub fn landed(_: *Thunder, _: Context, _: [4]f32) void {}
+pub fn reset(_: *Thunder, _: Context) void {}
+
+/// after the mobs moved: the charged ones zap
+pub fn after_mobs(self: *Thunder, context: Context) void {
+    self.zaps.step(context.scene);
+}
 
 /// a fork: lightning leaps from the hands to the nearest mob ahead in reach (or the dummy), then
 /// jumps on to charged mobs near it (`jumps` times); with nobody ahead it crackles into the ground
@@ -237,7 +258,9 @@ pub fn call(self: *Thunder, scene: Scene, big: bool) void {
 
 /// each tick: the called strikes count down and land; the heavy held, its charge grows, the
 /// mark crackles and the charge full snaps ready
-pub fn step(self: *Thunder, scene: Scene, zaps: *Zaps) void {
+pub fn step(self: *Thunder, context: Context, _: ?[4]f32) void {
+    const scene = context.scene;
+    const zaps = &self.zaps;
     self.flash_left -|= 1;
     // the echoes count first: one a strike queues this tick comes down at the earliest the next
     for (&self.echoes.items) |*pending| {

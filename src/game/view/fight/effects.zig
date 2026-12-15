@@ -12,7 +12,7 @@ const palette = @import("palette");
 const EntitiesShots = @import("../../entities/Shots.zig");
 const SystemsWeaponsGlowy = @import("../../systems/weapons/Glowy.zig");
 const FxRing = @import("../../fx/Ring.zig");
-const systems_scrolls_fire = @import("../../systems/scrolls/fire.zig");
+const SystemsWeaponsFire = @import("../../systems/weapons/Fire.zig");
 const art_player = @import("../../art/player.zig");
 const blade_room = @import("blade_room");
 const Skilltree = @import("../../Skilltree.zig");
@@ -183,12 +183,12 @@ pub fn add_nova(sorted: *Sorted, ring: *const FxRing) void {
 // flickering out of step, sorted with what stands near it
 pub fn add_fire_circle(
     sorted: *Sorted,
-    circle: *const systems_scrolls_fire.Circle,
+    circle: *const SystemsWeaponsFire,
     player: *const Player,
     tick: u32,
 ) void {
     if (!circle.on) return;
-    for (systems_scrolls_fire.flames(circle, player.feet_middle()), 0..) |flame, index| {
+    for (SystemsWeaponsFire.flames(circle, player.feet_middle()), 0..) |flame, index| {
         const frame = art_fx.flame[(tick / circle_frame_ticks + index) % art_fx.flame.len];
         const sprite = engine_sheet_cell.sprite(
             @round(flame[0] - engine_shaders_layout.tile_px / 2),

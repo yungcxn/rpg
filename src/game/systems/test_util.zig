@@ -15,6 +15,18 @@ const Game = @import("../Game.zig");
 const entities_mobs_kinds = @import("../entities/mobs/kinds.zig");
 const entities_mobs_types = @import("../entities/mobs/types.zig");
 const items = @import("../items.zig");
+const WeaponsBlow = @import("weapons/Blow.zig");
+const WeaponsContext = @import("weapons/Context.zig");
+
+/// what a weapon system's hook reads of `game`
+pub fn context(game: *Game) WeaponsContext {
+    return .{ .scene = game.make_scene(), .knocks = &game.runs.knocks };
+}
+
+/// a plain blow landed on mob `mob` from `from`, as a cut hook gets it
+pub fn blow(mob: usize, from: @Vector(2, f32)) WeaponsBlow {
+    return .{ .mob = mob, .from = from, .back = false, .taken = 1, .breaks = false };
+}
 
 pub fn press(action: input_controls.Action) input_controls.Actions {
     var acts: input_controls.Actions = .empty;

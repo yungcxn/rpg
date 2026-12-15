@@ -8,7 +8,7 @@ const Game = @import("../../Game.zig");
 const entities_mobs_types = @import("../../entities/mobs/types.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
-const fire = @import("fire.zig");
+const Fire = @import("Fire.zig");
 const fight_burn = @import("../fight/burn.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
@@ -94,26 +94,26 @@ test "fire: held past a full charge the attack throws the bomb; it bursts, two b
     const mid = attack_held(&half, (fight_combat.charge_min + fight_combat.charge_full) / 2);
     try t.expect(mid.balls);
     try t.expect(!mid.bomb);
-    try t.expect(!half.runs.fire_circle.on);
+    try t.expect(!half.runs.fire.on);
 }
 
 test "fire: the heavy lights the ring; it draws mana, catches a mob in it, goes out" {
     var game = scroll_at(24, .grazer);
     game.step(test_util.press(.heavy));
     for (0..30) |_| game.step(.empty);
-    try t.expect(game.runs.fire_circle.on);
+    try t.expect(game.runs.fire.on);
     const before = game.vitals.mana;
     for (0..60) |_| game.step(.empty);
     try t.expect(game.vitals.mana < before);
     try t.expect(burn_of(&game) >= 1 and game.mobs.hp[0] < 1000);
     game.step(test_util.press(.heavy));
     for (0..30) |_| game.step(.empty);
-    try t.expect(!game.runs.fire_circle.on);
+    try t.expect(!game.runs.fire.on);
     game.step(test_util.press(.heavy));
     for (0..30) |_| game.step(.empty);
     game.vitals.mana = 0.01;
     game.step(.empty);
-    try t.expect(!game.runs.fire_circle.on);
+    try t.expect(!game.runs.fire.on);
 }
 
 test "fire: the ring catches the dummy standing in it, then not again for a while" {
@@ -122,11 +122,11 @@ test "fire: the ring catches the dummy standing in it, then not again for a whil
     game.player.weapon = .fire;
     game.vitals.mana = @floatFromInt(game.skilltree.vessel);
     const dummy = EntitiesDummy.feet(overworld.baked.dummy);
-    test_util.feet_at(&game, dummy - @Vector(2, f32){ fire.circle_px, 0 });
-    game.runs.fire_circle.on = true;
-    fire.step(&game.runs.fire_circle, game.make_scene());
+    test_util.feet_at(&game, dummy - @Vector(2, f32){ Fire.circle_px, 0 });
+    game.runs.fire.on = true;
+    game.runs.fire.step(test_util.context(&game), null);
     try t.expectEqual(@as(u32, 1), game.dummy.hits);
-    fire.step(&game.runs.fire_circle, game.make_scene());
+    game.runs.fire.step(test_util.context(&game), null);
     try t.expectEqual(@as(u32, 1), game.dummy.hits);
 }
 

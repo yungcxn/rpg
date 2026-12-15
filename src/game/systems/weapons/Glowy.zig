@@ -15,6 +15,10 @@ const recipes = @import("recipes");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
 
+const Bite = @import("Bite.zig");
+const Blow = @import("Blow.zig");
+const Context = @import("Context.zig");
+
 const Glowy = @This();
 
 // a light pressed at most this many ticks before the blade reaches the hand arms the catch's
@@ -57,9 +61,16 @@ pub fn fire(scene: Scene, swing: recipes.Id) ?recipes.Id {
     return row[gain - 1];
 }
 
-cut: Cut = .open,
+catch_cut: Cut = .open,
 // px flown so far plus the slow turn at rest; it stands while the blade is stuck in a body
 flown: f32 = 0,
+
+pub fn bite(_: *Glowy, _: Context, base: u16, _: ?usize, _: @Vector(2, f32)) Bite {
+    return .{ .damage = base };
+}
+pub fn cut(_: *Glowy, _: Context, _: Blow) void {}
+pub fn landed(_: *Glowy, _: Context, _: [4]f32) void {}
+pub fn after_mobs(_: *Glowy, _: Context) void {}
 
 /// the blade in flight, null while it is in the hand
 pub fn thrown(shots: *const EntitiesShots) ?usize {
@@ -75,7 +86,8 @@ pub fn hand(player: *const Player) @Vector(2, f32) {
 }
 
 /// the charged heavy throws the blade as its blade would come out; it strikes nothing itself
-pub fn blade(self: *Glowy, scene: Scene, box: ?[4]f32) ?[4]f32 {
+pub fn blade(self: *Glowy, context: Context, box: ?[4]f32) ?[4]f32 {
+    const scene = context.scene;
     const player = scene.player;
     const throwing = player.fighter() == .glowy and player.mode == .attack and
         player.move == .charged;
@@ -111,13 +123,14 @@ pub fn bare(self: *Glowy, scene: Scene, press: fight_combat.Press) fight_combat.
         scene.play_at(.glowy_recall, shots.pos[i][0]);
         return .none;
     }
-    if (self.cut == .open) self.cut = if (near_hand(scene, i)) .armed else .missed;
+    if (self.catch_cut == .open) self.catch_cut = if (near_hand(scene, i)) .armed else .missed;
     return .none;
 }
 
 /// the homing blade turns to the hand, caught once it would reach it this tick; from level 2
 /// the stick steers it: going out it turns toward the stick, homing it bows that way
-pub fn step(self: *Glowy, scene: Scene, blade_box: ?[4]f32) void {
+pub fn step(self: *Glowy, context: Context, blade_box: ?[4]f32) void {
+    const scene = context.scene;
     if (blade_box) |box| shed(scene, box);
     const i = thrown(scene.shots) orelse return;
     self.spin(scene, i);
@@ -237,7 +250,8 @@ fn turned(dir: @Vector(2, f32), way: @Vector(2, f32), most: f32) @Vector(2, f32)
 }
 
 /// a respawn puts the blade back in the hand
-pub fn reset(self: *Glowy, scene: Scene) void {
+pub fn reset(self: *Glowy, context: Context) void {
+    const scene = context.scene;
     if (thrown(scene.shots)) |i| scene.shots.kill(i);
     self.* = .{};
 }
@@ -261,11 +275,11 @@ fn near_hand(scene: Scene, i: usize) bool {
 fn catch_it(self: *Glowy, scene: Scene, i: usize) void {
     const at = scene.shots.pos[i][0];
     scene.shots.kill(i);
-    const cut = self.cut == .armed;
-    self.cut = .open;
+    const cut_armed = self.catch_cut == .armed;
+    self.catch_cut = .open;
     const player = scene.player;
     const busy = player.mode == .morph or player.ledge_hop != null or scene.grip.* != null;
-    const cuts = cut and player.fighter() == .glowy and !busy;
+    const cuts = cut_armed and player.fighter() == .glowy and !busy;
     scene.play_at(if (cuts) .glowy_catch_cut else .glowy_catch, at);
     fx_particles.burst_off(
         scene.parts,

@@ -410,7 +410,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View) world_flora.Wade {
         {
             // the blade flies (view/fight/effects.zig add_thrown): the hand is bare; the throw's
             // own frames past the coil hold only the hand's whip
-        } else if (game.runs.boulder.rolling(&game.player)) {
+        } else if (game.runs.boulderhead.rolling(&game.player)) {
             // shortcut: the mast is not drawn while its millstone rolls on the rope (the look is
             // mast and stone in one), a mast alone look when Boulderhead gets one
         } else if (sword_sprite(&game.player, game.blade_look(), figure)) |blade| {
@@ -465,7 +465,7 @@ fn add_chain(
     var shift = [2]f32{ 0, 0 };
     var head_phase = phase;
     if (SystemsWeaponsWellchain.head(
-        &game.runs.well,
+        &game.runs.wellchain,
         &game.player,
         &game.mobs,
         &game.skilltree,

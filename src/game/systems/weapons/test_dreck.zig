@@ -2,7 +2,6 @@
 
 const EntitiesStatus = @import("../../entities/Status.zig");
 const Game = @import("../../Game.zig");
-const dreck = @import("dreck.zig");
 const fight_classes = @import("../../fight/classes.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
@@ -23,7 +22,7 @@ test "dreck: a stab gunks by chance, never past the level; many stabs gunk at le
     var cuts: u32 = 0;
     for (0..40) |k| {
         game.tick = @intCast(k * 13);
-        dreck.cut(game.make_scene(), 0);
+        game.runs.dreck.cut(test_util.context(&game), test_util.blow(0, .{ 0, 0 }));
         cuts += gunked(&game);
         try t.expect(gunked(&game) <= 1);
         _ = game.statuses.spend(EntitiesStatus.Carrier.mob(0));
@@ -36,11 +35,11 @@ test "dreck: the rip out of the twist fills the gunk to the max, none on the imm
     _ = test_util.mob_target(&game, 12);
     game.player.weapon = .dreck;
     game.player.move = .rip;
-    dreck.cut(game.make_scene(), 0);
+    game.runs.dreck.cut(test_util.context(&game), test_util.blow(0, .{ 0, 0 }));
     try t.expectEqual(1, gunked(&game));
     game.mobs.kind[0] = .kite;
     _ = game.statuses.spend(EntitiesStatus.Carrier.mob(0));
-    dreck.cut(game.make_scene(), 0);
+    game.runs.dreck.cut(test_util.context(&game), test_util.blow(0, .{ 0, 0 }));
     try t.expectEqual(0, gunked(&game));
 }
 

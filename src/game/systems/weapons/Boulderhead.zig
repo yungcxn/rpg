@@ -18,6 +18,10 @@ const engine_vecmath = @import("engine:vecmath.zig");
 const fight_weapons_boulderhead = @import("../../fight/weapons/boulderhead.zig");
 const fx_particles_kinds = @import("../../fx/particles/kinds.zig");
 
+const Bite = @import("Bite.zig");
+const Blow = @import("Blow.zig");
+const Context = @import("Context.zig");
+
 const Boulderhead = @This();
 
 /// the earthquake drop's crack running ahead from just short of the stone along `way`: px its
@@ -101,15 +105,27 @@ crack: ?Crack = null,
 roll: ?Roll = null,
 spikes: @import("engine:data/Pool.zig").Pool(Spike, max_spikes) = .{},
 
+pub fn blade(_: *Boulderhead, _: Context, box: ?[4]f32) ?[4]f32 {
+    return box;
+}
+pub fn bite(_: *Boulderhead, _: Context, base: u16, _: ?usize, _: @Vector(2, f32)) Bite {
+    return .{ .damage = base };
+}
+pub fn cut(_: *Boulderhead, _: Context, _: Blow) void {}
+pub fn landed(_: *Boulderhead, _: Context, _: [4]f32) void {}
+pub fn after_mobs(_: *Boulderhead, _: Context) void {}
+
 /// the stone's weight carries the player along a pendulum swing; the crush's first tick shoves
 /// all around its impact outward, the drop's lets the crack run; the crack runs on after the
 /// move
 /// a respawn stops a rolling boulder
-pub fn reset(self: *Boulderhead) void {
+pub fn reset(self: *Boulderhead, _: Context) void {
     self.roll = null;
 }
 
-pub fn step(self: *Boulderhead, scene: Scene, knocks: *Knocks, box: ?[4]f32) void {
+pub fn step(self: *Boulderhead, context: Context, box: ?[4]f32) void {
+    const scene = context.scene;
+    const knocks = context.knocks;
     self.age_spikes(scene);
     self.run_crack(scene);
     self.roll_on(scene, knocks);

@@ -118,7 +118,7 @@ test "wellchain: the slam's dust wave rings the claw's bite, not the blow's midd
     game.player.mode = .attack;
     game.player.mode_ticks = fight_classes.spec(.wellchain, .charged).windup;
     const middle = engine_vecmath.middle(game.player.sword_box().?);
-    game.runs.well.step(game.make_scene(), game.player.sword_box());
+    game.runs.wellchain.step(test_util.context(&game), game.player.sword_box());
     var sum = @Vector(2, f32){ 0, 0 };
     var motes: f32 = 0;
     for (0..game.parts.n) |i| if (game.parts.kind[i] == .dust) {
@@ -199,13 +199,15 @@ test "wellchain: the hook the game holds flies out along the line, then rides th
     var game = wellchain_game(.grazer, 44);
     try t.expectEqual(
         @as(?@Vector(2, f32), null),
-        game.runs.well.head(&game.player, &game.mobs, &game.skilltree, &game.carry),
+        game.runs.wellchain.head(&game.player, &game.mobs, &game.skilltree, &game.carry),
     );
     hold_heavy(&game);
     var last: f32 = game.player.feet_middle()[0];
     var flew = false;
     while (game.player.move == .heavy) {
-        if (game.runs.well.head(&game.player, &game.mobs, &game.skilltree, &game.carry)) |tip| {
+        const chain = &game.runs.wellchain;
+        const head = chain.head(&game.player, &game.mobs, &game.skilltree, &game.carry);
+        if (head) |tip| {
             try t.expect(tip[0] >= last);
             last = tip[0];
             flew = true;
@@ -215,7 +217,7 @@ test "wellchain: the hook the game holds flies out along the line, then rides th
     try t.expect(flew and game.player.move == .reel);
     try t.expectApproxEqAbs(
         game.mobs.middle(0)[0],
-        game.runs.well.head(&game.player, &game.mobs, &game.skilltree, &game.carry).?[0],
+        game.runs.wellchain.head(&game.player, &game.mobs, &game.skilltree, &game.carry).?[0],
         0.01,
     );
 }
@@ -245,7 +247,7 @@ test "wellchain: its own sounds: the lash and its clank, the hook taking hold, t
     game.player.mode = .attack;
     game.player.mode_ticks = fight_classes.spec(.wellchain, .charged).windup;
     game.blade_was_out = false;
-    game.runs.well.step(game.make_scene(), game.player.sword_box());
+    game.runs.wellchain.step(test_util.context(&game), game.player.sword_box());
     try t.expect(game.sounds.contains(.wellchain_slam_land));
 }
 
@@ -306,7 +308,7 @@ test "wrecking ball: the round swings the reeled catch into a mob, then flings i
         if (@abs(now[0] - last[0]) + @abs(now[1] - last[1]) > 4) angles += 1;
         last = now;
     }
-    try t.expect(clashed and game.runs.well.struck.isSet(1));
+    try t.expect(clashed and game.runs.wellchain.struck.isSet(1));
     try t.expect(angles >= 4);
     run(&game, 20);
     try t.expect(game.mobs.middle(0)[0] - game.player.feet_middle()[0] > released.? + 8);

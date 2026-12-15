@@ -1,4 +1,4 @@
-//! Hedge wall, the Hedgecutter's level 3 perk: brambles a honing finisher raises across its swing
+//! Hedgecutter in play: Hedge wall, its level 3 perk, brambles a honing finisher raises
 
 // kb/design/weapons.txt class perks: the brambles stand 5 s, mobs cannot pass them and snag on them
 // for thorn damage once a wall; the player walks through (the agent's pick, 2026-12-09)
@@ -14,8 +14,11 @@ const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_tiles_grid = @import("engine:tiles/grid.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
 const world_grid = @import("../../world/grid.zig");
+const Bite = @import("Bite.zig");
+const Blow = @import("Blow.zig");
+const Context = @import("Context.zig");
 
-const Hedge = @This();
+const Hedgecutter = @This();
 
 pub const max = 4;
 pub const tiles = 3;
@@ -54,13 +57,29 @@ pub const Wall = struct {
 
 walls: @import("engine:data/Pool.zig").Pool(Wall, max) = .{},
 
-pub fn holding(self: *const Hedge) bool {
+pub fn blade(_: *Hedgecutter, _: Context, box: ?[4]f32) ?[4]f32 {
+    return box;
+}
+pub fn bite(_: *Hedgecutter, _: Context, base: u16, _: ?usize, _: @Vector(2, f32)) Bite {
+    return .{ .damage = base };
+}
+pub fn cut(_: *Hedgecutter, _: Context, _: Blow) void {}
+pub fn step(_: *Hedgecutter, _: Context, _: ?[4]f32) void {}
+pub fn reset(_: *Hedgecutter, _: Context) void {}
+
+/// the swing's first blow landed: with the level 3 node a honing finisher raises the wall
+pub fn landed(self: *Hedgecutter, context: Context, box: [4]f32) void {
+    const scene = context.scene;
+    if (scene.edge.honed and scene.skilltree.has_class_art(.hedgecutter)) self.raise(scene, box);
+}
+
+pub fn holding(self: *const Hedgecutter) bool {
     for (self.walls.items) |wall| if (wall.holds()) return true;
     return false;
 }
 
 /// `solid` with every holding bramble tile set
-pub fn fence(self: *const Hedge, solid: *world_grid.Tiles.Solid) void {
+pub fn fence(self: *const Hedgecutter, solid: *world_grid.Tiles.Solid) void {
     for (self.walls.items) |wall| {
         if (!wall.holds()) continue;
         var up_tiles = wall.up.iterator(.{});
@@ -70,7 +89,7 @@ pub fn fence(self: *const Hedge, solid: *world_grid.Tiles.Solid) void {
 
 /// `solid` as the mobs meet it: while a wall holds, a copy in `out` with its brambles set
 pub fn fenced(
-    self: *const Hedge,
+    self: *const Hedgecutter,
     solid: *const world_grid.Tiles.Solid,
     out: *world_grid.Tiles.Solid,
 ) *const world_grid.Tiles.Solid {
@@ -82,7 +101,7 @@ pub fn fenced(
 
 /// a honing finisher's blade `box` lays the line across the way the player faces, on the free
 /// tiles; a bramble whose tile has a mob on it snags it and rises once it is knocked clear
-pub fn raise(self: *Hedge, scene: Scene, box: [4]f32) void {
+pub fn raise(self: *Hedgecutter, scene: Scene, box: [4]f32) void {
     const mid = @Vector(2, f32){ box[0] + box[2] / 2, box[1] + box[3] / 2 };
     const center = [2]i32{ engine_tiles_grid.tile_of(mid[0]), engine_tiles_grid.tile_of(mid[1]) };
     const across: [2]i32 = switch (scene.player.dir) {
@@ -108,7 +127,8 @@ pub fn raise(self: *Hedge, scene: Scene, box: [4]f32) void {
 
 /// each tick: the walls age, waiting brambles rise on cleared tiles, a mob pressing on a
 /// holding bramble snags on it, once a wall
-pub fn step(self: *Hedge, scene: Scene) void {
+pub fn after_mobs(self: *Hedgecutter, context: Context) void {
+    const scene = context.scene;
     for (&self.walls.items) |*wall| {
         if (!wall.stands()) continue;
         wall.age += 1;

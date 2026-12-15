@@ -24,7 +24,13 @@ what the code cannot say by itself.
   per class in their form file (cyborg: beam_blue to punch) with the weapon contract; each
   fight/weapons file holds its sound picks and hit sprays; hud weapon_sign and the bag's blade
   names are keyed by tag, never by @backingInt (the user 2026-12-15). kind == .tripod style
-  checks stay until touched (open.json kind-capabilities).
+  checks stay until touched (open.json kind-capabilities). Systems (the user 2026-12-15):
+  systems/weapons/ holds a file per class with a run (the scrolls too); the file struct is its
+  run state, Runs derives from the roster; every file has the hooks blade, bite, cut, landed,
+  step, after_mobs, reset over one Context (unused: a one line no-op); classes with no system
+  share plain.zig; the hub steps in roster order (goldens equal to the old order). View (the
+  user 2026-12-15): view/fight/ a file per class with add (its world sprites) and hand (claims
+  the hand or leaves the blade, asked of the held class only); plain.zig for the rest.
 - bystanders (the user 2026-12-15: "a system that is only a bystander to a lot of things
   should not exist on its own"; consistent, never half here half there): what plays or shows
   for a thing lives with that thing. audio/ is only sources and playback like art (recipes, sfx,

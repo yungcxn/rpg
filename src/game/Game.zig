@@ -424,7 +424,7 @@ fn hands(self: *Game, actions: input_controls.Actions) Player.Input {
     if (self.carry.hold.lift > 0) input = .{ .x = 0, .y = 0, .wade = input.wade };
     input.tired = self.vitals.stamina <= 0;
     input.mana = self.vitals.mana;
-    input.circle_lit = self.runs.fire_circle.on;
+    input.circle_lit = self.runs.fire.on;
     input.riposte_ok = systems_fight_hits.riposte_target(self.make_scene()) != null;
     return input;
 }
@@ -584,7 +584,7 @@ fn step_weapons(self: *Game) void {
     systems_forms_cyborg.hold(scene);
     const cast = self.player.cast_now();
     if (cast != .none) {
-        const price = fight_combat.mana_price(self.player.spec(), self.runs.fire_circle.on);
+        const price = fight_combat.mana_price(self.player.spec(), self.runs.fire.on);
         self.vitals.mana = @max(0, self.vitals.mana - price);
     }
     systems_weapons.cast(scene, &self.runs, cast);
@@ -600,9 +600,8 @@ fn step_mobs(self: *Game) void {
     const runs = &self.runs;
     runs.knocks.step(scene);
     var fenced: world_grid.Tiles.Solid = undefined;
-    systems_fight_mob_turn.step(scene, runs.hedge.fenced(scene.solid, &fenced));
-    runs.hedge.step(scene);
-    runs.zaps.step(scene);
+    systems_fight_mob_turn.step(scene, runs.hedgecutter.fenced(scene.solid, &fenced));
+    systems_weapons.after_mobs(scene, runs);
     systems_laps.lap(.mobs);
     systems_world_clouds.step(self.make_scene());
     systems_laps.lap(.particles);
@@ -785,20 +784,20 @@ test {
     _ = @import("systems/audio/test_particle_sounds.zig");
     _ = @import("systems/world/test_clouds.zig");
     _ = @import("systems/test_dump.zig");
-    _ = @import("systems/scrolls/test_thunder.zig");
-    _ = @import("systems/scrolls/test_zaps.zig");
-    _ = @import("systems/scrolls/test_fire.zig");
+    _ = @import("systems/weapons/test_thunder.zig");
+    _ = @import("systems/weapons/test_zaps.zig");
+    _ = @import("systems/weapons/test_fire.zig");
     _ = @import("systems/fight/test_shots.zig");
     _ = @import("systems/weapons/test_boulderhead.zig");
     _ = @import("systems/weapons/test_glowy.zig");
-    _ = @import("systems/weapons/test_hedge.zig");
+    _ = @import("systems/weapons/test_hedgecutter.zig");
     _ = @import("systems/weapons/test_knocks.zig");
     _ = @import("systems/weapons/test_reach.zig");
     _ = @import("systems/weapons/test_wellchain.zig");
     _ = @import("systems/weapons/test_dreck.zig");
     _ = @import("systems/weapons/test_fallow.zig");
     _ = @import("systems/weapons/test_moon.zig");
-    _ = @import("systems/weapons/test_perks.zig");
+    _ = @import("systems/weapons/test_bridgebreaker.zig");
     _ = @import("systems/weapons/test_shears.zig");
 }
 

@@ -91,12 +91,12 @@ pub fn sprites(
     fight_effects.add_nova(&sorted, &game.ring);
     player.add_ripple(&sorted, &game.player, look);
     world_things.add_objects(&sorted, &game.progress, &game.carry, cam, view);
-    fight_hedge.add_hedges(&sorted, &game.runs.hedge, cam, view);
-    fight_boulderhead.add_spikes(&sorted, &game.runs.boulder, cam, view);
-    fight_boulderhead.add_roll(&sorted, &game.runs.boulder, &game.player, cam, view);
-    fight_zaps.add(&sorted, &game.runs.zaps);
+    fight_hedge.add_hedges(&sorted, &game.runs.hedgecutter, cam, view);
+    fight_boulderhead.add_spikes(&sorted, &game.runs.boulderhead, cam, view);
+    fight_boulderhead.add_roll(&sorted, &game.runs.boulderhead, &game.player, cam, view);
+    fight_zaps.add(&sorted, &game.runs.thunder.zaps);
     fight_thunder.add(&sorted, game);
-    fight_effects.add_fire_circle(&sorted, &game.runs.fire_circle, &game.player, game.tick);
+    fight_effects.add_fire_circle(&sorted, &game.runs.fire, &game.player, game.tick);
     world_things.add_dummy(&sorted, &game.dummy, cam, view);
     add_mobs(&sorted, game, cam, view);
     world_things.add_loose(&sorted, &game.parts, &game.carry, cam, view);

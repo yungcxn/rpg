@@ -1,24 +1,16 @@
-//! the weapon and scroll systems in their step order: each tick, the blade's strike, a landed
-// blow, a cast, a respawn; a new weapon is its file, its run state in Runs, its lines in step,
-// strike, cut and reset
+//! the weapon and scroll systems: each class's file (the roster) holds its run state and its
+// hooks; each tick the blade's strike, a landed blow, a cast, a respawn run them in roster order
 
+const std = @import("std");
 const Scene = @import("Scene.zig");
 const fight_combat = @import("../fight/combat.zig");
 const fight_hits = @import("fight/hits.zig");
-const weapons_shears = @import("weapons/shears.zig");
-const WeaponsWellchain = @import("weapons/Wellchain.zig");
-const WeaponsGlowy = @import("weapons/Glowy.zig");
-const WeaponsBoulderhead = @import("weapons/Boulderhead.zig");
-const WeaponsReach = @import("weapons/Reach.zig");
-const WeaponsHedge = @import("weapons/Hedge.zig");
 const WeaponsKnocks = @import("weapons/Knocks.zig");
-const weapons_moon = @import("weapons/moon.zig");
-const weapons_fallow = @import("weapons/fallow.zig");
-const weapons_dreck = @import("weapons/dreck.zig");
-const scrolls_fire = @import("scrolls/fire.zig");
-const ScrollsThunder = @import("scrolls/Thunder.zig");
-const ScrollsZaps = @import("scrolls/Zaps.zig");
-const weapons_perks = @import("weapons/perks.zig");
+const WeaponsContext = @import("weapons/Context.zig");
+const WeaponsBlow = @import("weapons/Blow.zig");
+const WeaponsThunder = @import("weapons/Thunder.zig");
+const WeaponsFire = @import("weapons/Fire.zig");
+const weapons_plain = @import("weapons/plain.zig");
 const forms_howl = @import("forms/howl.zig");
 const fx_particles = @import("fx/particles.zig");
 const world_clouds = @import("world/clouds.zig");
@@ -31,42 +23,70 @@ const engine_vecmath = @import("engine:vecmath.zig");
 
 const half_tile = engine_shaders_layout.tile_px / 2;
 
-/// the run state of each weapon and scroll system
-pub const Runs = struct {
-    shears: weapons_shears.Run = .{},
-    well: WeaponsWellchain = .{},
-    glowy: WeaponsGlowy = .{},
-    boulder: WeaponsBoulderhead = .{},
-    reach: WeaponsReach = .{},
-    hedge: WeaponsHedge = .{},
-    knocks: WeaponsKnocks = .{},
-    fire_circle: scrolls_fire.Circle = .{},
-    thunder: ScrollsThunder = .{},
-    zaps: ScrollsZaps = .{},
+// the system file of each class: its fields are its run state; its hooks blade, bite, cut,
+// landed, step, after_mobs and reset take a Context (weapons/plain.zig: the classes with none)
+pub const files = std.EnumArray(fight_combat.Weapon, type).init(.{
+    .hedgecutter = @import("weapons/Hedgecutter.zig"),
+    .bridgebreaker = @import("weapons/bridgebreaker.zig"),
+    .glowy = @import("weapons/Glowy.zig"),
+    .moon = @import("weapons/moon.zig"),
+    .fallow = @import("weapons/fallow.zig"),
+    .dreck = @import("weapons/dreck.zig"),
+    .reach = @import("weapons/Reach.zig"),
+    .shears = @import("weapons/Shears.zig"),
+    .boulderhead = @import("weapons/Boulderhead.zig"),
+    .wellchain = @import("weapons/Wellchain.zig"),
+    .thunder = WeaponsThunder,
+    .fire = WeaponsFire,
+    .claws = weapons_plain,
+    .strikes = weapons_plain,
+    .beam_blue = weapons_plain,
+    .beam_red = weapons_plain,
+    .beam_green = weapons_plain,
+    .cannon = weapons_plain,
+    .punch = weapons_plain,
+});
+
+const weapons = std.enums.values(fight_combat.Weapon);
+
+/// the run state of every class's system, one field a class named by its tag, and the bodies
+/// knocked flying
+pub const Runs = runs: {
+    var names: [weapons.len + 1][]const u8 = undefined;
+    var types: [weapons.len + 1]type = undefined;
+    var attrs: [weapons.len + 1]std.lang.Type.Struct.FieldAttributes = undefined;
+    for (weapons, 0..) |weapon, i| {
+        const Run = files.get(weapon);
+        const default: Run = .{};
+        names[i] = @tagName(weapon);
+        types[i] = Run;
+        attrs[i] = .{ .default_value_ptr = &default };
+    }
+    const knocks: WeaponsKnocks = .{};
+    names[weapons.len] = "knocks";
+    types[weapons.len] = WeaponsKnocks;
+    attrs[weapons.len] = .{ .default_value_ptr = &knocks };
+    break :runs @Struct(.auto, null, &names, &types, &attrs);
 };
 
-/// the blade the player's swing holds out this tick, struck before the systems step
+fn context(scene: Scene, runs: *Runs) WeaponsContext {
+    return .{ .scene = scene, .knocks = &runs.knocks };
+}
+
+/// the blade the player's swing holds out this tick (each class may move or reshape it), struck
+/// before the systems step
 pub fn step(scene: Scene, runs: *Runs) ?[4]f32 {
-    weapons_shears.lead(&runs.shears, scene);
+    const hooks = context(scene, runs);
     var blade = scene.player.sword_box();
-    blade = runs.well.blade(scene, blade);
-    blade = runs.glowy.blade(scene, blade);
-    blade = runs.reach.blade(scene, blade);
+    inline for (weapons) |weapon| blade = @field(runs, @tagName(weapon)).blade(hooks, blade);
     if (blade) |box| strike(scene, runs, box);
-    runs.well.step(scene, blade);
-    runs.glowy.step(scene, blade);
-    runs.boulder.step(scene, &runs.knocks, blade);
-    runs.reach.step(scene);
-    weapons_moon.step(scene, blade);
-    weapons_fallow.step(scene);
-    weapons_dreck.step(scene);
-    scrolls_fire.step(&runs.fire_circle, scene);
-    runs.thunder.step(scene, &runs.zaps);
+    inline for (weapons) |weapon| @field(runs, @tagName(weapon)).step(hooks, blade);
     return blade;
 }
 
 /// the blade `box` out this tick lands on the dummy, the mobs and the objects it meets
 pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
+    const hooks = context(scene, runs);
     const spec = scene.player.spec();
     const weapon = scene.player.fighter();
     const had = scene.swing.landed or scene.swing.mobs.count() != 0;
@@ -87,7 +107,10 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
             .right => 1,
             else => if (scene.dummy.hits % 2 == 0) -1 else 1,
         };
-        const damage = weapons_shears.damage(honed, false, scene.swing.second);
+        const from = scene.player.feet_middle();
+        const damage = switch (weapon) {
+            inline else => |held| @field(runs, @tagName(held)).bite(hooks, honed, null, from),
+        }.damage;
         fight_hits.hit_dummy(scene, side, damage, fight_combat.weight(scene.player.move));
         const dummy = overworld.baked.dummy;
         const at = dummy + EntitiesDummy.hit_at;
@@ -98,34 +121,42 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
     var met = scene.mobs.meet(box, .body, &scene.swing.mobs);
     while (met.next()) |i| {
         const from = scene.player.feet_middle();
-        const back = weapons_shears.behind(scene, i, from);
         const base = honed + fight_classes.by_weapon.get(weapon).mob_bonus;
-        const damage = weapons_shears.damage(base, back, scene.swing.second);
+        const bite = switch (weapon) {
+            inline else => |held| @field(runs, @tagName(held)).bite(hooks, base, i, from),
+        };
         const breaks = fight_hits.breaks_guard(weapon, scene.player.move, scene.mobs.state[i]);
         const poise = fight_hits.guard_break(scene, i, breaks, spec.poise);
-        const sound = WeaponsReach.hit_sound(scene) orelse fight_hits.sounds_of(weapon).hit;
+        const sound = bite.sound orelse fight_hits.sounds_of(weapon).hit;
         const blow = EntitiesMobsFatigue.blow_of(spec.motion, scene.player.move);
         const middle = scene.mobs.middle(i);
         fx_particles.blade_hit(scene, middle, scene.mobs.foot_y(i), from);
         const weight = fight_combat.weight(scene.player.move);
-        const taken = fight_hits.hit_mob_plain(scene, i, blow, weight, damage, poise, from, sound);
-        if (taken > 0) if (WeaponsReach.bell_under(scene)) |bell| scene.play_at(bell, middle[0]);
+        const taken =
+            fight_hits.hit_mob_plain(scene, i, blow, weight, bite.damage, poise, from, sound);
         if (scene.player.move == .riposte) {
             const left: u16 = @intCast(spec.total() - scene.player.mode_ticks);
             scene.mobs.keep_down(i, left + fight_combat.riposte_lead);
         }
-        const collapses = breaks and scene.mobs.open(i) and
-            weapons_perks.long_collapse(scene, weapon);
-        if (collapses) weapons_perks.collapse(scene, i);
         scene.player.landed = true;
-        if (taken > 0) cut(scene, runs, weapon, i, from, back);
+        const landed_blow: WeaponsBlow = .{
+            .mob = i,
+            .from = from,
+            .back = bite.back,
+            .taken = taken,
+            .breaks = breaks,
+        };
+        switch (weapon) {
+            inline else => |held| @field(runs, @tagName(held)).cut(hooks, landed_blow),
+        }
         if (taken > 0) runs.knocks.struck(scene, i, spec, from);
     }
     const first_landed = !had and (scene.swing.landed or scene.swing.mobs.count() != 0);
     if (first_landed) {
         scene.edge.landed(weapon, scene.player.move);
-        const walls = scene.edge.honed and weapons_perks.hedge_wall(scene, weapon);
-        if (walls) runs.hedge.raise(scene, box);
+        switch (weapon) {
+            inline else => |held| @field(runs, @tagName(held)).landed(hooks, box),
+        }
     }
     for (overworld.baked.obj_pos, 0..) |spot, i| {
         const missed = scene.progress.gone.isSet(i) or
@@ -142,27 +173,14 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
     }
 }
 
-/// mob i took a landed blow of `weapon`: that weapon's own cut
-pub fn cut(
-    scene: Scene,
-    runs: *Runs,
-    weapon: fight_combat.Weapon,
-    i: usize,
-    from: @Vector(2, f32),
-    back: bool,
-) void {
-    switch (weapon) {
-        .shears => weapons_shears.cut(scene, i, from, back),
-        .reach => runs.reach.cut(scene, &runs.knocks, i),
-        .fallow => weapons_fallow.cut(scene, i, from),
-        .dreck => weapons_dreck.cut(scene, i),
-        else => {},
-    }
+/// a respawn: every class's system starts over
+pub fn reset(scene: Scene, runs: *Runs) void {
+    inline for (weapons) |weapon| @field(runs, @tagName(weapon)).reset(context(scene, runs));
 }
 
-pub fn reset(scene: Scene, runs: *Runs) void {
-    runs.glowy.reset(scene);
-    runs.boulder.reset();
+/// after the mobs moved: what each class's system leaves standing in the world ages
+pub fn after_mobs(scene: Scene, runs: *Runs) void {
+    inline for (weapons) |weapon| @field(runs, @tagName(weapon)).after_mobs(context(scene, runs));
 }
 
 /// a spell cast this tick: its scroll or form plays it
@@ -170,12 +188,12 @@ pub fn cast(scene: Scene, runs: *Runs, spell: fight_combat.Cast) void {
     switch (spell) {
         // the cannon's shot flies with its art (forms/cyborg.zig drawn); until then no arm casts it
         .none, .shot => {},
-        .fork => ScrollsThunder.fork(scene, &runs.zaps, 1),
-        .fork_big => ScrollsThunder.fork(scene, &runs.zaps, 2),
+        .fork => WeaponsThunder.fork(scene, &runs.thunder.zaps, 1),
+        .fork_big => WeaponsThunder.fork(scene, &runs.thunder.zaps, 2),
         .strike, .strike_big => runs.thunder.call(scene, spell == .strike_big),
-        .twin_balls => scrolls_fire.twin(scene),
-        .fire_circle => scrolls_fire.toggle(&runs.fire_circle, scene),
-        .inferno => scrolls_fire.throw(scene),
+        .twin_balls => WeaponsFire.twin(scene),
+        .fire_circle => runs.fire.toggle(scene),
+        .inferno => WeaponsFire.throw(scene),
         .howl => forms_howl.cast(scene),
     }
 }

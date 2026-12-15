@@ -117,7 +117,7 @@ test "boulderhead: the drop's crack topples what stands on its line ahead, not b
     try t.expect(game.mobs.hp[0] < 2000);
     try t.expect(game.mobs.state[0] == .open or game.mobs.state[0] == .flipped);
     try t.expectEqual(@as(u16, 2000), game.mobs.hp[1]);
-    try t.expect(game.runs.boulder.crack == null);
+    try t.expect(game.runs.boulderhead.crack == null);
     try t.expect(game.parts.count(.crack) > 0 and game.parts.count(.crack_up) > 0);
 }
 
@@ -138,7 +138,7 @@ test "boulderhead: the crack runs up to a wall's foot a step short of it, heaves
     const tile = engine_shaders_layout.tile_px;
     const at = @Vector(2, f32){ 21 * tile - 3, 20 * tile + 8 };
     game.solid[overworld.tile_index(.{ 21 * tile, at[1] })] = true;
-    game.runs.boulder.crack = .{
+    game.runs.boulderhead.crack = .{
         .at = at,
         .way = .{ 1, 0 },
         .damage = 10,
@@ -147,10 +147,10 @@ test "boulderhead: the crack runs up to a wall's foot a step short of it, heaves
         .struck = .empty,
         .level = 0,
     };
-    game.runs.boulder.run_crack(game.make_scene());
+    game.runs.boulderhead.run_crack(game.make_scene());
     try t.expect(game.parts.count(.crack) > 0 and game.parts.count(.clod) > 0);
     try t.expect(game.sounds.contains(.boulderhead_crack_wall));
-    try t.expectEqual(fight_weapons_boulderhead.crack_px, game.runs.boulder.crack.?.run);
+    try t.expectEqual(fight_weapons_boulderhead.crack_px, game.runs.boulderhead.crack.?.run);
 }
 
 test "boulderhead: the drop raises spikes along the crack from short of the stone, gone after" {
@@ -162,7 +162,7 @@ test "boulderhead: the drop raises spikes along the crack from short of the ston
     var up: usize = 0;
     var nearest = std.math.floatMax(f32);
     const feet = game.player.feet_middle();
-    for (game.runs.boulder.spikes.items) |spike| if (spike.up()) {
+    for (game.runs.boulderhead.spikes.items) |spike| if (spike.up()) {
         up += 1;
         nearest = @min(nearest, spike.at[0] - feet[0]);
         try t.expect(@abs(spike.at[1] - feet[1]) <= fight_weapons_boulderhead.spike_side + 1);
@@ -172,7 +172,7 @@ test "boulderhead: the drop raises spikes along the crack from short of the ston
     const crack_from = spec.reach - fight_weapons_boulderhead.crack_back;
     try t.expect(nearest < crack_from + fight_weapons_boulderhead.spike_first + 1);
     run(&game, Boulderhead.spike_life + 1);
-    for (game.runs.boulder.spikes.items) |sunk| try t.expect(!sunk.up());
+    for (game.runs.boulderhead.spikes.items) |sunk| try t.expect(!sunk.up());
 }
 
 test "boulderhead: Millstone roll throws a mob on the line aside, then is reeled back" {
@@ -183,16 +183,16 @@ test "boulderhead: Millstone roll throws a mob on the line aside, then is reeled
         const at = game.mobs.middle(0);
         for (0..fight_combat.charge_full + 4) |_| game.step(test_util.press(.heavy));
         game.step(.empty);
-        const rolled = game.runs.boulder.roll != null;
+        const rolled = game.runs.boulderhead.roll != null;
         try t.expectEqual(level == 3, rolled);
         var moved: f32 = 0;
         for (0..40) |_| {
             game.step(.empty);
             moved = @max(moved, @abs(game.mobs.middle(0)[1] - at[1]));
         }
-        try t.expect(game.runs.boulder.roll == null);
+        try t.expect(game.runs.boulderhead.roll == null);
         if (rolled) try t.expect(moved > 8);
-        try t.expect(!game.runs.boulder.rolling(&game.player));
+        try t.expect(!game.runs.boulderhead.rolling(&game.player));
     }
 }
 
@@ -203,12 +203,12 @@ test "boulderhead: dying while the millstone rolls leaves no stone or rope behin
     game.skilltree.set_blade_level(.boulderhead, 3);
     for (0..fight_combat.charge_full + 4) |_| game.step(test_util.press(.heavy));
     var ticks: usize = 0;
-    while (!game.runs.boulder.rolling(
+    while (!game.runs.boulderhead.rolling(
         &game.player,
     ) and ticks < 40) : (ticks += 1) game.step(.empty);
-    try t.expect(game.runs.boulder.rolling(&game.player));
+    try t.expect(game.runs.boulderhead.rolling(&game.player));
     game.player.weapon = .hedgecutter;
-    try t.expect(!game.runs.boulder.rolling(&game.player));
+    try t.expect(!game.runs.boulderhead.rolling(&game.player));
     game.hurt(game.vitals.health, game.player.feet_middle());
-    try t.expect(game.runs.boulder.roll == null);
+    try t.expect(game.runs.boulderhead.roll == null);
 }
