@@ -127,7 +127,16 @@ const Step = struct {
 fn ticks(in: Input) bool {
     return switch (in) {
         .none, .roll, .hit, .roll_hit, .parry => true,
-        else => false,
+        .wear_soul,
+        .wear_home,
+        .soul_off,
+        .home_off,
+        .other_on_soul,
+        .other_on_home,
+        .wear_ring,
+        .ring_off,
+        .other_on_ring,
+        => false,
     };
 }
 

@@ -3,7 +3,7 @@
 const std = @import("std");
 const png = @import("png");
 const capture = @import("engine:dev/capture.zig");
-const frame = @import("engine:frame.zig");
+const draw = @import("engine:draw.zig");
 const Renderer = @import("engine:Renderer.zig");
 
 const bytes_per_pixel = 4;
@@ -75,7 +75,7 @@ pub const Write = enum { check, bless, capture };
 pub const Setup = struct { view: [2]f32, assets: capture.Assets, dirs: Dirs };
 
 // the frame as a png (a ctl shot)
-pub fn write_png(io: std.Io, path: []const u8, pixels: frame.FramePixels) !void {
+pub fn write_png(io: std.Io, path: []const u8, pixels: draw.Pixels) !void {
     var arena_state: std.heap.ArenaAllocator = .init(std.heap.page_allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
@@ -89,8 +89,8 @@ pub fn write_png(io: std.Io, path: []const u8, pixels: frame.FramePixels) !void 
 pub fn check(
     io: std.Io,
     name: []const u8,
-    pixels: frame.FramePixels,
-    drawn: frame.Frame,
+    pixels: draw.Pixels,
+    drawn: draw.Frame,
     setup: Setup,
     write: Write,
     buf: []u8,
@@ -106,8 +106,8 @@ fn check_reply(
     io: std.Io,
     arena: std.mem.Allocator,
     name: []const u8,
-    pixels: frame.FramePixels,
-    drawn: frame.Frame,
+    pixels: draw.Pixels,
+    drawn: draw.Frame,
     setup: Setup,
     write: Write,
     buf: []u8,
@@ -160,7 +160,7 @@ fn image_check(
     arena: std.mem.Allocator,
     dirs: Dirs,
     name: []const u8,
-    pixels: frame.FramePixels,
+    pixels: draw.Pixels,
 ) !?[]const u8 {
     const cwd = std.Io.Dir.cwd();
     const path = try std.fmt.allocPrint(arena, "{s}/{s}.png", .{ dirs.images, name });

@@ -32,8 +32,8 @@ what the code cannot say by itself.
   user 2026-12-15): view/fight/ a file per class with add (its world sprites) and hand (claims
   the hand or leaves the blade, asked of the held class only); plain.zig for the rest.
   Forms (the user 2026-12-15): one enum, fight/form.zig Id with human (the tree, rings and the
-  owned set key by it, never holding human; no strain word); system/form/ and view/forms/
-  mirror the weapons (a file per form, fixed hooks, a roster, plain.zig); player/forms/ holds
+  owned set key by it, never holding human; no strain word); system/form/ and view/form/
+  mirror the weapons (a file per form, fixed hooks, a roster, plain.zig); player/form/ holds
   each form's Form row and its kit; the gauge every form drains is form_time.
 - bystanders (the user 2026-12-15: "a system that is only a bystander to a lot of things
   should not exist on its own"; consistent, never half here half there): what plays or shows

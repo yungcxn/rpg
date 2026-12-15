@@ -45,7 +45,7 @@ const ring_table = blk: {
     var tops = std.EnumArray(skilltree_node.Track, u8).initFill(0);
     for (std.enums.values(skilltree_node.Id)) |node| switch (skilltree_node.info(node).unlocks) {
         .level => |level| tops.set(level.track, @max(tops.get(level.track), level.at)),
-        else => {},
+        .rule, .class_rule, .class_art => {},
     };
     for (std.enums.values(skilltree_node.Id)) |node| switch (skilltree_node.info(node).unlocks) {
         .level => |level| {
@@ -53,7 +53,7 @@ const ring_table = blk: {
             const step: u8 = if (count <= 3) 2 else 1;
             rings.set(node, art_menu_skilltree.level_rings - step * (count - level.at));
         },
-        else => {},
+        .rule, .class_rule, .class_art => {},
     };
     break :blk rings;
 };

@@ -85,7 +85,7 @@ fn check(about: combat.Class, before: Edge, event: anytype, after: Edge) !void {
     if (after.streak >= about.lights) return error.StreakPastTheChain;
     const finished = switch (event) {
         .land => |m| m == combat.lights[about.lights - 1] and before.streak + 1 == about.lights,
-        else => false,
+        .start, .hurt => false,
     };
     const newly_honed = after.honed and !before.honed;
     if (newly_honed and !(finished and about.hone > 0)) return error.HonedWithoutChain;

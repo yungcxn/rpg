@@ -10,11 +10,11 @@ const engine_shader_layout = @import("engine:shader/layout.zig");
 // the drawing file of each form: add (its sprites beside the drawn body, every form each frame)
 // and light (its light on the world, every form each frame; null: none)
 const files = std.EnumArray(fight_form.Id, type).init(.{
-    .human = @import("forms/plain.zig"),
-    .wolf = @import("forms/plain.zig"),
-    .cyborg = @import("forms/cyborg.zig"),
-    .vampire = @import("forms/vampire.zig"),
-    .leopard = @import("forms/leopard.zig"),
+    .human = @import("form/plain.zig"),
+    .wolf = @import("form/plain.zig"),
+    .cyborg = @import("form/cyborg.zig"),
+    .vampire = @import("form/vampire.zig"),
+    .leopard = @import("form/leopard.zig"),
 });
 
 /// every form's sprites beside the drawn `body` whose feet sort at `feet_key`, in roster order

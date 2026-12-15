@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const engine_cull = @import("engine:cull.zig");
-const engine_frame = @import("engine:frame.zig");
+const engine_draw = @import("engine:draw.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const palette = @import("palette");
@@ -19,11 +19,12 @@ const fight_thunder = @import("fight/thunder.zig");
 const EngineSorted = @import("engine:Sorted.zig");
 const key_bias = @import("key_bias.zig");
 const camera = @import("camera.zig");
-const forms_vampire = @import("forms/vampire.zig");
+const form_vampire = @import("form/vampire.zig");
 const fight_wellchain = @import("fight/wellchain.zig");
 const fight_rewind = @import("fight/rewind.zig");
 const entity_mob = @import("../entity/mob.zig");
-const weather = @import("world/weather.zig");
+const world_rain = @import("world/rain.zig");
+const world_leaf = @import("world/leaf.zig");
 const mob_kite = @import("mob/kite.zig");
 const mob = @import("mob.zig");
 const fight_fatigue = @import("fight/fatigue.zig");
@@ -55,7 +56,7 @@ pub const max_ui = 980;
 // over a kite's wire
 const most_sorted = 192 + fx_particle.max + entity_mob.max * (2 * mob.bar_w + 2) +
     entity_mob.max * fight_fatigue.sprites_most + mob_tripod.max_sprites +
-    forms_vampire.max_sprites + fight_zap.max_sprites + fight_wellchain.max_sprites;
+    form_vampire.max_sprites + fight_zap.max_sprites + fight_wellchain.max_sprites;
 const most_ground = 192 + fight_thunder.max_sprites;
 
 comptime {
@@ -119,10 +120,10 @@ pub fn sprites(
     );
     n += world_cloud.draw(out[n..room], &game.clouds, &game.player, cam, view);
 
-    const pour = sky.of(.rain) + sky.of(.storm) * weather.storm_pour;
+    const pour = sky.of(.rain) + sky.of(.storm) * world_rain.storm_pour;
     const now = @as(f32, @floatFromInt(game.tick)) + look.world_t;
-    n += weather.drops(out[n..room], pour, now, cam, view);
-    n += weather.leaves(out[n..room], sky.of(.windy), now, cam, view);
+    n += world_rain.drops(out[n..room], pour, now, cam, view);
+    n += world_leaf.leaves(out[n..room], sky.of(.windy), now, cam, view);
     n += add_blocks(out[n..room], blocks, cam, view);
     const laid = @min(extra.len, room - n);
     @memcpy(out[n..][0..laid], extra[0..laid]);
@@ -205,8 +206,8 @@ fn merge_world(
     }
 
     n += world_night.window_glass(out[n..], hour, cam, view);
-    n += weather.splashes(out[n..], rain, tick, cam, view);
-    n += weather.puddles(out[n..], wetness, cam, view);
+    n += world_rain.splashes(out[n..], rain, tick, cam, view);
+    n += world_rain.puddles(out[n..], wetness, cam, view);
 
     for (overworld.baked.props) |prop| {
         if (n == out.len) break;
@@ -399,7 +400,7 @@ pub fn frame(
     sprite_list: []const engine_shader_layout.Sprite,
     light_list: []const engine_shader_layout.Light,
     fx: Fx,
-) engine_frame.Frame {
+) engine_draw.Frame {
     const sky = game.weather();
     const day = .{ world_lighting.ambient(game.hour()), world_lighting.sun(game.hour()) };
     const lit = world_weather.light(sky, game.tick, day[0], day[1]);

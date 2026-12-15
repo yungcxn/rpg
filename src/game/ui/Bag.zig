@@ -335,7 +335,7 @@ const Walk = struct {
             },
             .put_back => try t.expect(same and from.bag.lift != null and to.bag.lift == null),
             .close => try t.expect(same and from.bag.lift == null and input == .back),
-            else => try t.expect(same),
+            .none, .moved, .lifted, .refused, .use => try t.expect(same),
         }
         if (input == .back) try t.expect(to.bag.lift == null);
     }

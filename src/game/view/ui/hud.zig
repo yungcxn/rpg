@@ -23,7 +23,7 @@ const art_font = @import("../../art/font.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_menu_card = @import("../../art/menu/card.zig");
 const art_prop = @import("../../art/prop.zig");
-const engine_frame = @import("engine:frame.zig");
+const engine_draw = @import("engine:draw.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const EngineSheetRun = @import("engine:sheet/Run.zig");
@@ -432,7 +432,7 @@ pub fn stack(
 comptime {
     @setEvalBranchQuota(1_000_000);
     const bottom = hint_y + toast_h + hud_margin;
-    if (bottom > engine_frame.min_view_h) {
+    if (bottom > engine_draw.min_view_h) {
         @compileError("the hud under the smallest view");
     }
     var hearts: usize = 3;

@@ -5,7 +5,7 @@ const fight_hp = @import("../../fight/hp.zig");
 const t = std.testing;
 const Game = @import("../../Game.zig");
 const player_bound = @import("../../player/bound.zig");
-const view_forms_leopard = @import("../../view/forms/leopard.zig");
+const view_form_leopard = @import("../../view/form/leopard.zig");
 const test_util = @import("../test_util.zig");
 const fight_form = @import("../../fight/form.zig");
 const player_look = @import("../../player/look.zig");
@@ -54,12 +54,12 @@ test "a jab plays the punch and draws no sword; a hit taken hisses" {
 test "the eyes light only as the leopard, and only by night" {
     var game = ring_worn();
     const sprite = player_look.sprite(&game.player);
-    const light = view_forms_leopard.light(&game.player, game.hour(), sprite);
+    const light = view_form_leopard.light(&game.player, game.hour(), sprite);
     const eyes = light orelse return error.NoLight;
     try t.expect(eyes.radius > 0);
     var human_game = Game.init_plain();
     try t.expect(
-        view_forms_leopard.light(
+        view_form_leopard.light(
             &human_game.player,
             human_game.hour(),
             player_look.sprite(&human_game.player),

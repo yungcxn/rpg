@@ -4,7 +4,7 @@ const std = @import("std");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const EngineHost = @import("engine:Host.zig");
 const engine_dump = @import("engine:dump.zig");
-const engine_frame = @import("engine:frame.zig");
+const engine_draw = @import("engine:draw.zig");
 const Session = @import("Session.zig");
 const Options = @import("Options.zig");
 
@@ -89,7 +89,7 @@ pub export fn rpg_put_back(
 }
 
 pub export fn rpg_renderer_config(out: *anyopaque) callconv(.c) void {
-    const config: *engine_frame.Config = @ptrCast(@alignCast(out));
+    const config: *engine_draw.Config = @ptrCast(@alignCast(out));
     config.* = Session.renderer_config();
 }
 

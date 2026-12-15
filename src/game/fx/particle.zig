@@ -331,7 +331,7 @@ test "every shape cell holds its shape, every color in the palette's place" {
         const second: u8 = switch (shape) {
             .seed => @backingInt(palette.warm[color_index]),
             .leaf, .tilt, .edge => @backingInt(palette.ramps[color_index].down),
-            else => @intCast(color_index),
+            .dot, .wide, .tall, .blob, .slash, .lash, .plus, .star => @intCast(color_index),
         };
         var count: u8 = 0;
         for (0..engine_shader_layout.tile_px) |y| for (0..engine_shader_layout.tile_px) |x| {

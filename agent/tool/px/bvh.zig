@@ -125,7 +125,7 @@ fn rotation(axis: Channel, deg: f64) Mat {
         .xrot => .{ .{ 1, 0, 0 }, .{ 0, c, -s }, .{ 0, s, c } },
         .yrot => .{ .{ c, 0, s }, .{ 0, 1, 0 }, .{ -s, 0, c } },
         .zrot => .{ .{ c, -s, 0 }, .{ s, c, 0 }, .{ 0, 0, 1 } },
-        else => identity,
+        .xpos, .ypos, .zpos => identity,
     };
 }
 
@@ -155,7 +155,7 @@ fn solve(gpa: std.mem.Allocator, motion: Motion, v: []const f64) ![][3]f64 {
                 .xpos => shift[0] += x,
                 .ypos => shift[1] += x,
                 .zpos => shift[2] += x,
-                else => local = mul(local, rotation(c, x)),
+                .xrot, .yrot, .zrot => local = mul(local, rotation(c, x)),
             }
         }
         const p = j.parent orelse {

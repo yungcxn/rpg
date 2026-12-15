@@ -101,7 +101,7 @@ fn start_of(k: sim.entity_mob.Kind) sim.EntityMobs {
     return switch (k) {
         .crab => sim.EntityMobs.init(&.{ mob_home, partner }, &.{ .crab, .grazer }),
         .collie => sim.EntityMobs.init(&.{ mob_home, herded }, &.{ .collie, .grazer }),
-        else => sim.EntityMobs.init(&.{mob_home}, &.{k}),
+        .grazer, .banger, .tripod, .kite, .pigeonhole => sim.EntityMobs.init(&.{mob_home}, &.{k}),
     };
 }
 

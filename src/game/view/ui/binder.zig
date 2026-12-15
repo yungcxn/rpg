@@ -14,7 +14,7 @@ const art_font = @import("../../art/font.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_menu_card = @import("../../art/menu/card.zig");
 const art_menu_card_row = @import("../../art/menu/card_row.zig");
-const engine_frame = @import("engine:frame.zig");
+const engine_draw = @import("engine:draw.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const engine_text = @import("engine:text.zig");
@@ -375,7 +375,7 @@ comptime {
     }
 }
 
-const narrowest = [2]f32{ engine_frame.base_view[0], 180 };
+const narrowest = [2]f32{ engine_draw.base_view[0], 180 };
 
 test "the folio fits the narrowest view and the pockets sit inside it" {
     const t = std.testing;

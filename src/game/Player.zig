@@ -212,7 +212,7 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
             self.set_mode(.idle);
             return;
         },
-        else => {},
+        .idle, .walk, .run => {},
     }
     self.free(input, solid);
 }

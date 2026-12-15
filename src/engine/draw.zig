@@ -41,7 +41,7 @@ pub const Frame = struct {
     gust: f32 = 1,
 };
 
-pub const FramePixels = struct { bgra: []const u8, w: u32, h: u32 };
+pub const Pixels = struct { bgra: []const u8, w: u32, h: u32 };
 
 pub const Fit = struct {
     scale: f32,

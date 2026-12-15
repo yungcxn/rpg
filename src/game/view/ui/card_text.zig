@@ -140,7 +140,7 @@ pub fn kind_lines_of(comptime lang: *const UiTextStrings) std.EnumArray(card.Id,
         const rule: []const u8 = switch (card_info.rule) {
             .field => |field| lang.binder.rule_join ++ lang.binder.fields.get(field),
             .bound => |bound| lang.binder.rule_join ++ lang.binder.bounds.get(bound),
-            else => "",
+            .fires, .always => "",
         };
         const first = if (card_info.gold)
             std.fmt.comptimePrint(lang.binder.gold, .{head[1]})

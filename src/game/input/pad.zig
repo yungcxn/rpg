@@ -98,7 +98,7 @@ fn in_window(back: control.Action) Binds {
         for (window.get(action)) |pad_control| {
             const keeps = switch (pad_control) {
                 .circle, .dpad_up, .dpad_down, .dpad_left, .dpad_right => false,
-                else => true,
+                .cross, .square, .triangle, .l1, .r1, .l2, .r2, .share, .options, .stick => true,
             };
             if (keeps) kept = kept ++ .{pad_control};
         }

@@ -225,7 +225,7 @@ fn stretch(game: *const sim.Game, ground: Ground) [2]usize {
             const ok = !game.solid[i] and switch (ground) {
                 .shallow => shallow,
                 .wet => !shallow and world.surface[i] == .grass,
-                inline else => |tag| !shallow and
+                inline .grass, .path, .sand, .wood => |tag| !shallow and
                     world.surface[i] == @field(sim.world_ground.Surface, @tagName(tag)),
             };
             run = if (ok) run + 1 else 0;

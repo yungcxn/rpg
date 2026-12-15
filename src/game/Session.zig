@@ -6,7 +6,7 @@ const EngineHost = @import("engine:Host.zig");
 const engine_dev_capture = @import("engine:dev/capture.zig");
 const engine_dev_golden = @import("engine:dev/golden.zig");
 const engine_dump = @import("engine:dump.zig");
-const engine_frame = @import("engine:frame.zig");
+const engine_draw = @import("engine:draw.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const build_options = @import("build_options");
 const sim = @import("sim.zig");
@@ -56,11 +56,11 @@ reply_buf: [1024]u8 = undefined,
 pub const Error = error{ BadGive, RecordFailed };
 
 /// the renderer's atlases and tints from the game's art
-pub fn renderer_config() engine_frame.Config {
+pub fn renderer_config() engine_draw.Config {
     return .{ .atlases = atlases(), .tints = sim.art_base_sheet.tints };
 }
 
-fn atlases() engine_frame.Atlases {
+fn atlases() engine_draw.Atlases {
     return .init(.{
         .sheet = sim.art_base_sheet.colors,
         .material = sim.art_base_sheet.material,

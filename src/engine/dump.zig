@@ -231,7 +231,7 @@ fn signature(comptime T: type) []const u8 {
             }
             break :blk out ++ "}";
         },
-        else => unreachable,
+        else => @compileError("dump: no signature for " ++ @typeName(T)),
     };
 }
 

@@ -105,7 +105,7 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
         const side: i8 = switch (scene.player.dir) {
             .left => -1,
             .right => 1,
-            else => if (scene.dummy.hits % 2 == 0) -1 else 1,
+            .down, .up => if (scene.dummy.hits % 2 == 0) -1 else 1,
         };
         const from = scene.player.feet_middle();
         const damage = switch (weapon) {

@@ -147,7 +147,7 @@ pub fn bake(glyph: Glyph, style: font_face.Face) [cell * cell]u8 {
     const body: u8 = switch (style) {
         .dark => navy,
         .gild => sand,
-        else => snow,
+        .plain, .bold, .cursive => snow,
     };
     for (0..glyph.h) |y| for (0..cell) |x| {
         const xi: isize = @intCast(x);

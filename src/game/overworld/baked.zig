@@ -1,6 +1,6 @@
 //! the baked map and what is placed on it
 
-const engine_frame = @import("engine:frame.zig");
+const engine_draw = @import("engine:draw.zig");
 
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const item = @import("../item.zig");
@@ -56,7 +56,7 @@ pub const Overworld = struct {
     pickup_item: []const item.Id,
     heart_piece_pos: []const [2]f32,
 
-    pub fn map_image(self: *const Overworld) engine_frame.Image {
+    pub fn map_image(self: *const Overworld) engine_draw.Image {
         const flat: [*]const u32 = @ptrCast(&self.cells);
         const texels = flat[0 .. world_grid.w * world_grid.h * 2];
         return .{ .w = world_grid.w, .h = world_grid.h, .texels = texels };

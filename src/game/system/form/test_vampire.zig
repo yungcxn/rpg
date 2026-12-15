@@ -4,7 +4,7 @@ const std = @import("std");
 const t = std.testing;
 const Game = @import("../../Game.zig");
 const vampire = @import("vampire.zig");
-const view_forms_vampire = @import("../../view/forms/vampire.zig");
+const view_form_vampire = @import("../../view/form/vampire.zig");
 const test_util = @import("../test_util.zig");
 const art_form_vampire = @import("../../art/form/vampire.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
@@ -30,7 +30,7 @@ fn watch(game: *Game) Seen {
         seen.ticks += 1;
         for (game.sounds.entries[0..game.sounds.len]) |entry| seen.sounds.insert(entry.sound);
         seen.frames.set(player_look.frame(&game.player));
-        if (view_forms_vampire.light(
+        if (view_form_vampire.light(
             &game.player,
             game.hour(),
             player_look.sprite(&game.player),
@@ -92,7 +92,7 @@ test "the vampire's change is untouchable and the wolf's change keeps its own cu
         with_ring.sounds.contains(.morph_in) and !vampire.own_change(&with_ring.player),
     );
     try t.expect(
-        view_forms_vampire.light(
+        view_form_vampire.light(
             &with_ring.player,
             with_ring.hour(),
             player_look.sprite(&with_ring.player),

@@ -25,7 +25,7 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   per file, engine:<path> (tool/engine.zig, kb/design/dev.txt engine here): Platform.zig (the glfw
   window, keys, pad, clock), the vulkan Renderer (Renderer/), shader/ (the gpu code and its layout;
   hash.zig and dither.zig the u32 hashes and the 4x4 bayer cpu and gpu share), perf.zig and
-  frame_stats.zig (the clock and frame numbers it ships), frame.zig and input.zig (what the game
+  frame_stats.zig (the clock and frame numbers it ships), draw.zig and input.zig (what the game
   hands it, what the platform reports), cull.zig and Sorted.zig (the frame's y sorted sprites),
   daylight.zig, vecmath.zig, ease.zig, Bresenham.zig and Rng.zig,
   particle.zig (the pool's motion over a game's kinds), text.zig (pen, fit and wrap over a game's
@@ -191,8 +191,9 @@ sound/ (refsound zig run, loud zig build loud).
   left): import names by path, no Game import or *Game below Game, no shipped import of a test
   file, no import cycle between two branches (two children of one folder, x.zig and x/ one).
   A gate step, exit 1 on any.
-- style: a self parameter of a type not its container's, an if-else value of 3+ branches
-  (kb/design/code.txt readability); a gate step, exit 1 on either.
+- style [--lower]: a self parameter of a type not its container's, an if-else value of 3+
+  branches (kb/design/code.txt readability), an else in a switch over an enum (switches;
+  ratcheted per file in agent/tool/style/allow.txt like layer's, Ratchet.zig); a gate step.
 - ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless]
   [--offscreen] [--size WxH] [--no-build] [--stay] [--sound file] [--arg x] builds (zig build
   install; --no-build when the caller built, as gate and perf), starts the game paused, checks

@@ -148,7 +148,7 @@ pub fn hit_mob_plain(
         .rolled => .wheel_roll,
         .turned => .banger_turn,
         .slipped, .toppled => .tripod_slip,
-        else => null,
+        .none, .clink, .chip, .broke, .down, .wound, .cracked, .hauled => null,
     };
     if (heard) |heard_id| scene.play_at(heard_id, middle[0]);
     if (hit == .rolled) {
@@ -218,7 +218,7 @@ fn plate_off(
             scene.play_at(.plate_snap, middle[0]);
             fx_particle.burst_off(scene.parts, .scrap, middle, foot, snap_scrap, 1.3);
         },
-        else => {},
+        .none, .loaded, .hardened, .softened, .bare => {},
     }
 }
 

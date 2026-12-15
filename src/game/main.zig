@@ -14,7 +14,7 @@ const EngineRenderer = @import("engine:Renderer.zig");
 const engine_args = @import("engine:args.zig");
 const engine_dev_capture = @import("engine:dev/capture.zig");
 const engine_dump = @import("engine:dump.zig");
-const engine_frame = @import("engine:frame.zig");
+const engine_draw = @import("engine:draw.zig");
 const build_options = @import("build_options");
 const Options = @import("Options.zig");
 
@@ -67,7 +67,7 @@ pub fn main(init: std.process.Init) !void {
     };
     const api = if (build_options.dev) lib.api else in_place.api;
 
-    var config: engine_frame.Config = undefined;
+    var config: engine_draw.Config = undefined;
     api.renderer_config(&config);
     var renderer = EngineRenderer.init(config, &platform) catch |err| crash(err);
     var tables: EngineAudioMixer.Tables = undefined;
@@ -158,7 +158,7 @@ fn swap(running: *Running, host: *EngineHost, options: *const Options) []const u
         next.close();
         return "err reload: the new library refused the state (logged)";
     }
-    var config: engine_frame.Config = undefined;
+    var config: engine_draw.Config = undefined;
     next.api.renderer_config(&config);
     const assets = engine_dev_capture.assets(&config.atlases);
     const art = !std.mem.eql(u64, &assets, &running.assets);

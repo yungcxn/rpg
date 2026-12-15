@@ -1,4 +1,4 @@
-//! rain streaks and splashes, puddles and windblown leaves over the view
+//! rain streaks and splashes, and puddles over the view
 
 const std = @import("std");
 const overworld = @import("../../overworld.zig");
@@ -23,13 +23,6 @@ const splash_cell = 32;
 const splash_share = 0.7;
 const splash_ticks = 8;
 const fall_px = 5.0;
-
-pub const max_leaves = 36;
-const leaf_px = 2.5;
-const leaf_bob = 6.0;
-const tumble_ticks = 5;
-const leaf_fall_ratio = 6;
-const leaf_bob_rate = 0.08;
 
 fn rain_hash(i: usize, salt: u32) u32 {
     return EngineRng.mix(@intCast(i), salt);
@@ -124,36 +117,6 @@ pub fn puddles(out: []engine_shader_layout.Sprite, wetness: f32, cam: [2]f32, vi
     return n;
 }
 
-pub fn leaves(
-    out: []engine_shader_layout.Sprite,
-    windy: f32,
-    time: f32,
-    cam: [2]f32,
-    view: [2]f32,
-) usize {
-    const count = @min(out.len, @as(usize, @intFromFloat(@round(windy * max_leaves))));
-    const span = [2]f32{ view[0] + 2 * rain_margin, view[1] + 2 * rain_margin };
-    for (out[0..count], 0..) |*sprite, i| {
-        const phase: f32 = @floatFromInt(i);
-        const start_x: f32 = @floatFromInt(rain_hash(i, 3) % rain_spread);
-        const start_y: f32 = @floatFromInt(rain_hash(i, 4) % rain_spread);
-        const x = @mod(start_x - time * leaf_px, span[0]);
-        const fall = @mod(start_y + time * leaf_px / leaf_fall_ratio, span[1]);
-        const y = fall + @sin(time * leaf_bob_rate + phase) * leaf_bob;
-        const tumble = @as(usize, @intFromFloat(time)) / tumble_ticks;
-        const turn = (tumble + i) % art_prop.weather.leaf_frames;
-        const column = art_prop.weather.leaf[i % 2] + turn;
-        const leaf = engine_sheet_cell.at(@intCast(column), art_prop.weather.leaf_ty);
-        var cell: engine_shader_layout.Cell = @bitCast(leaf);
-        cell.flip = i % 3 == 0;
-        const at = [2]f32{ @floor(cam[0] - rain_margin + x), @floor(cam[1] - rain_margin + y) };
-        sprite.* =
-            engine_sheet_cell.flat(engine_sheet_cell.sprite(at[0], at[1], @bitCast(cell), 1, 1));
-    }
-
-    return count;
-}
-
 test "rain falls as drops over the view and splashes on the ground, none when clear" {
     const scene = @import("../scene.zig");
     const t = std.testing;
@@ -194,7 +157,7 @@ test "rain falls as drops over the view and splashes on the ground, none when cl
     try t.expect(kept + 12 > here.len and kept > 20);
 }
 
-test "puddles fill with the wet, leaves fly only in a windy spell" {
+test "puddles fill with the wet" {
     const scene = @import("../scene.zig");
     const t = std.testing;
     var game = Game.init();
@@ -211,19 +174,6 @@ test "puddles fill with the wet, leaves fly only in a windy spell" {
             return found;
         }
     }.puddles_in;
-    const count_leaves = struct {
-        fn leaves_in(list: []const engine_shader_layout.Sprite) usize {
-            var found: usize = 0;
-            for (list) |sprite| {
-                const cell: engine_shader_layout.Cell = @bitCast(sprite.cell);
-                const leaf_row = cell.ty == art_prop.weather.leaf_ty;
-                const in_strip = cell.tx >= art_prop.weather.leaf[0] and
-                    cell.tx < art_prop.weather.leaf[1] + art_prop.weather.leaf_frames;
-                found += @intFromBool(leaf_row and in_strip);
-            }
-            return found;
-        }
-    }.leaves_in;
     const dry = scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     try t.expectEqual(@as(usize, 0), count(dry));
     game.vitals.wetness = 0.5;
@@ -231,9 +181,4 @@ test "puddles fill with the wet, leaves fly only in a windy spell" {
     game.vitals.wetness = 1;
     const all = count(scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
     try t.expect(some > 0 and some < all and all == overworld.baked.puddle_pos.len);
-    const calm = count_leaves(scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
-    try t.expectEqual(@as(usize, 0), calm);
-    game.weather_forced = .{ .kind = .windy, .strength = 1 };
-    const windy = count_leaves(scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
-    try t.expectEqual(@as(usize, max_leaves), windy);
 }

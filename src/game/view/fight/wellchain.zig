@@ -193,7 +193,7 @@ fn pixels(at: [2]f32, shape: fx_particle_kind.Shape) [2][2]f32 {
         .tall => .{ at, .{ at[0], at[1] - 1 } },
         .slash => .{ .{ at[0], at[1] - 1 }, .{ at[0] + 1, at[1] } },
         .lash => .{ at, .{ at[0] + 1, at[1] - 1 } },
-        else => .{ at, at },
+        .dot, .blob, .plus, .seed, .leaf, .tilt, .edge, .star => .{ at, at },
     };
 }
 

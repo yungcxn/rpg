@@ -419,7 +419,7 @@ test "Knock.step, travelled and slam_tick match the proven lean model of the rol
 }
 
 test "frame.fit matches the proven lean model of the view fit" {
-    const fit = @import("engine:frame.zig").fit;
+    const fit = @import("engine:draw.zig").fit;
     var lines = std.mem.splitScalar(u8, view_cases, '\n');
     _ = lines.next().?;
     var n: usize = 0;

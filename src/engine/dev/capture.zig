@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const builtin = @import("builtin");
-const frame = @import("engine:frame.zig");
+const draw = @import("engine:draw.zig");
 const shader_layout = @import("engine:shader/layout.zig");
 
 pub const version: u32 = 4;
@@ -16,7 +16,7 @@ comptime {
 pub const Head = extern struct {
     magic: [4]u8 = magic,
     version: u32 = version,
-    // wyhash of each atlas (frame.Atlas)
+    // wyhash of each atlas (draw.Atlas)
     assets: Assets,
     view: [2]f32,
     cam: [2]f32,
@@ -47,7 +47,7 @@ pub const Flags = packed struct(u8) {
 
 comptime {
     // every Frame field is captured: a Head or Flags field of its name, a slice by its count
-    for (@typeInfo(frame.Frame).@"struct".field_names) |name| {
+    for (@typeInfo(draw.Frame).@"struct".field_names) |name| {
         const count = name[0 .. name.len - 1] ++ "_count";
         const captured = @hasField(Head, name) or @hasField(Flags, name) or
             @hasField(Head, count);
@@ -69,7 +69,7 @@ pub const Capture = struct {
     warm: [16]u4,
 
     // the frame to render; points into `self`
-    pub fn to_frame(self: *const Capture) frame.Frame {
+    pub fn to_frame(self: *const Capture) draw.Frame {
         const head = &self.head;
         return .{
             .cam = head.cam,
@@ -95,9 +95,9 @@ pub const Capture = struct {
     }
 };
 
-pub const Assets = [frame.Atlases.len]u64;
+pub const Assets = [draw.Atlases.len]u64;
 
-pub fn assets(atlases: *const frame.Atlases) Assets {
+pub fn assets(atlases: *const draw.Atlases) Assets {
     var out: Assets = undefined;
     for (&out, &atlases.values) |*hash, image| {
         var hasher = std.hash.Wyhash.init(0);
@@ -110,7 +110,7 @@ pub fn assets(atlases: *const frame.Atlases) Assets {
 
 pub fn encode(
     gpa: std.mem.Allocator,
-    drawn: frame.Frame,
+    drawn: draw.Frame,
     view: [2]f32,
     hashes: Assets,
 ) ![]u8 {
@@ -233,7 +233,7 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
         .{ .x = -3, .y = 4, .cell = 8, .size = 10 },
     };
     const lights = [_]shader_layout.Light{.{ .x = 5, .y = 6, .radius = 40, .color = 0xffaa00 }};
-    const made: frame.Frame = .{
+    const made: draw.Frame = .{
         .cam = .{ 10, 20 },
         .time = 77,
         .palette = &palette,
@@ -281,13 +281,13 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
 test "each atlas has its own hash: another menu image is another capture" {
     const a: [1]u32 = .{1};
     const b: [1]u32 = .{2};
-    const image = frame.Image{ .w = 1, .h = 1, .texels = &a };
-    var atlases: frame.Atlases = .initFill(image);
+    const image = draw.Image{ .w = 1, .h = 1, .texels = &a };
+    var atlases: draw.Atlases = .initFill(image);
     const same = assets(&atlases);
     atlases.set(.menu, .{ .w = 1, .h = 1, .texels = &b });
     const changed = assets(&atlases);
-    const map = @backingInt(frame.Atlas.map);
-    const menu = @backingInt(frame.Atlas.menu);
+    const map = @backingInt(draw.Atlas.map);
+    const menu = @backingInt(draw.Atlas.menu);
     try std.testing.expectEqual(same[map], changed[map]);
     try std.testing.expect(same[menu] != changed[menu]);
 }

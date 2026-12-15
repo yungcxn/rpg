@@ -224,7 +224,7 @@ comptime {
             .level => |unlock| {
                 if (unlock.at <= base_level.get(unlock.track)) @compileError("level at base");
             },
-            else => {},
+            .rule, .class_rule, .class_art => {},
         }
     }
 }

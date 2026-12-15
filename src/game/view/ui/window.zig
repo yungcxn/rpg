@@ -30,7 +30,7 @@ const control = @import("control.zig");
 const art_font = @import("../../art/font.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_base_sheet = @import("../../art/base/sheet.zig");
-const engine_frame = @import("engine:frame.zig");
+const engine_draw = @import("engine:draw.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const item = @import("../../item.zig");
 
@@ -322,7 +322,7 @@ test "the toast with the bag out sits below the bag's slots, clear of the whole 
     game.ui.hud.toast_n = 9;
     game.ui.bag = .{ .open = true };
     var buf: [64]engine_shader_layout.Sprite = undefined;
-    for ([_]f32{ engine_frame.min_view_h, camera.view_h }) |view_h| {
+    for ([_]f32{ engine_draw.min_view_h, camera.view_h }) |view_h| {
         const list = buf[0..hud.toast(&buf, &game.ui, game.tick, view_h)];
         var top: f32 = view_h;
         for (list) |sprite| top = @min(top, sprite.y);
@@ -453,11 +453,11 @@ comptime {
     }
     for ([_]ui_motion.Size{ bag_size, menu_size }) |size| {
         const too_wide = size.w + 2 > camera.min_view_w;
-        if (too_wide or size.h + tab_overhang + 2 > engine_frame.min_view_h) {
+        if (too_wide or size.h + tab_overhang + 2 > engine_draw.min_view_h) {
             @compileError("a window bigger than the smallest view");
         }
     }
-    if (talk_size.h + tab_overhang + 2 > engine_frame.min_view_h) {
+    if (talk_size.h + tab_overhang + 2 > engine_draw.min_view_h) {
         @compileError("the talk window too high");
     }
 

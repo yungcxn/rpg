@@ -14,7 +14,7 @@ const Cue = struct { tick: u32, sfx: recipe.Id };
 const flare_tick = 40;
 const sink_flash_tick = 14;
 
-// on the beats of art_forms_vampire.change_in: heart and breath from the first curl, the creak
+// on the beats of art_form_vampire.change_in: heart and breath from the first curl, the creak
 // in the deep one, the shimmer on the first white, the coat's snap and swell at the flare
 pub const in_cues = [_]Cue{
     .{ .tick = 0, .sfx = .vamp_in_heart },

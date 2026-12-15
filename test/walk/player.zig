@@ -171,7 +171,7 @@ fn input_at(i: usize) sim.Player.Input {
             .morph_wolf => .wolf,
             .morph_cyborg => .cyborg,
             .morph_leopard => .leopard,
-            else => null,
+            .none, .swap, .morph => null,
         },
     };
 }

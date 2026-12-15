@@ -1,19 +1,38 @@
-//! checks the mechanical readability rules: self only for its own type, no 3+ branch if value
-// kb/design/code.txt readability; the rest of the style is the reviewer's eye
+//! checks the readability rules: self of its own type, no 3+ branch if value, no enum else
+// kb/design/code.txt readability and switches (the enum elses of wide enums ratchet against
+// allow_path); the rest of the style is the reviewer's eye
 
 const std = @import("std");
 const Ast = std.zig.Ast;
+const Ratchet = @import("Ratchet.zig");
 
 const roots = [_][]const u8{ "src", "tool", "test", "agent/tool" };
+const allow_path = "agent/tool/style/allow.txt";
+const usage = "usage: zig run agent/tool/style.zig [-- --lower]\n" ++
+    "--lower: writes the allow-list counts down to the hits left (never up)\n";
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const gpa = init.gpa;
+    const arena = init.arena.allocator();
     var buffer: [4096]u8 = undefined;
     var stdout = std.Io.File.stdout().writerStreaming(io, &buffer);
     const out = &stdout.interface;
 
+    var lower = false;
+    var args = init.minimal.args.iterate();
+    _ = args.skip();
+    while (args.next()) |arg| {
+        if (!std.mem.eql(u8, arg, "--lower")) {
+            try out.writeAll(usage);
+            try out.flush();
+            std.process.exit(2);
+        }
+        lower = true;
+    }
+
     var hits: usize = 0;
+    var elses: std.ArrayList(Ratchet.Hit) = .empty;
     for (roots) |top| {
         var dir = try std.Io.Dir.cwd().openDir(io, top, .{ .iterate = true });
         defer dir.close(io);
@@ -25,20 +44,25 @@ pub fn main(init: std.process.Init) !void {
             const limit: std.Io.Limit = .unlimited;
             const source = try dir.readFileAllocOptions(io, entry.path, gpa, limit, .of(u8), 0);
             defer gpa.free(source);
-            const path = try std.fs.path.join(gpa, &.{ top, entry.path });
-            defer gpa.free(path);
-            hits += try check(gpa, out, path, source);
+            const path = try std.fs.path.join(arena, &.{ top, entry.path });
+            hits += try check(gpa, arena, out, path, source, &elses);
         }
     }
+    const ratchet = try Ratchet.load(io, arena, allow_path, "style.zig");
+    hits += try ratchet.check(arena, out, elses.items, lower);
+    if (lower) try ratchet.write_lowered(io, arena, elses.items);
     try out.flush();
     if (hits != 0) std.process.exit(1);
 }
 
+// the hard rules print and count; the enum elses go to the ratchet
 fn check(
     gpa: std.mem.Allocator,
+    arena: std.mem.Allocator,
     out: *std.Io.Writer,
     path: []const u8,
     source: [:0]const u8,
+    elses: *std.ArrayList(Ratchet.Hit),
 ) !usize {
     var tree = try Ast.parse(gpa, source, .{});
     defer tree.deinit(gpa);
@@ -47,6 +71,7 @@ fn check(
     const names = try container_names(gpa, &tree);
     defer gpa.free(names);
     const hits = try self_types(out, path, &tree, names);
+    try enum_elses(arena, path, &tree, elses);
     return hits + try if_values(gpa, out, path, &tree);
 }
 
@@ -216,8 +241,48 @@ fn branch_count(tree: *const Ast, node: Ast.Node.Index) usize {
     return if (branches == 0) 0 else branches + 1;
 }
 
+// kb/design/code.txt switches: an enum literal prong marks a switch over an enum or a union
+// without types; its else (inline or not) hides a new tag; a lone inline else is a dispatch
+fn enum_elses(
+    arena: std.mem.Allocator,
+    path: []const u8,
+    tree: *const Ast,
+    elses: *std.ArrayList(Ratchet.Hit),
+) !void {
+    const key = try std.fmt.allocPrint(arena, "else {s}", .{path});
+    for (0..tree.nodes.len) |index| {
+        const node: Ast.Node.Index = @fromBackingInt(@intCast(index));
+        const full = tree.fullSwitch(node) orelse continue;
+        var else_token: ?Ast.TokenIndex = null;
+        var named = false;
+        for (full.ast.cases) |case_node| {
+            const case = tree.fullSwitchCase(case_node).?;
+            const fallback = case.ast.values.len == 0 and !refuses(tree, case.ast.target_expr);
+            if (fallback) else_token = case.ast.arrow_token;
+            for (case.ast.values) |value| named = named or tree.nodeTag(value) == .enum_literal;
+        }
+
+        const token = else_token orelse continue;
+        if (!named) continue;
+        const line = tree.tokenLocation(0, token).line + 1;
+        const text = try std.fmt.allocPrint(arena, "{s}:{d}: else in a switch over an enum: " ++
+            "name every tag (a membership check over a wide enum may keep it)", .{ path, line });
+        try elses.append(arena, .{ .key = key, .text = text });
+    }
+}
+
+// an else that fails the build (@compileError) already stops a new tag
+fn refuses(tree: *const Ast, node: Ast.Node.Index) bool {
+    const tag = tree.nodeTag(node);
+    if (tag != .builtin_call_two and tag != .builtin_call_two_comma) return false;
+    return std.mem.eql(u8, tree.tokenSlice(tree.nodeMainToken(node)), "@compileError");
+}
+
 test "self of a free function and a 3+ branch if value are reported, statements are not" {
     const gpa = std.testing.allocator;
+    var state: std.heap.ArenaAllocator = .init(gpa);
+    defer state.deinit();
+    var elses: std.ArrayList(Ratchet.Hit) = .empty;
     var buffer: [1024]u8 = undefined;
     var out: std.Io.Writer = .fixed(&buffer);
     const source =
@@ -235,14 +300,43 @@ test "self of a free function and a 3+ branch if value are reported, statements 
         \\    return m + two;
         \\}
     ;
-    try std.testing.expectEqual(2, try check(gpa, &out, "x/play.zig", source));
+    const arena = state.allocator();
+    try std.testing.expectEqual(2, try check(gpa, arena, &out, "x/play.zig", source, &elses));
     try std.testing.expect(std.mem.indexOf(u8, out.buffered(), "play.zig:2: self") != null);
     try std.testing.expect(std.mem.indexOf(u8, out.buffered(), "play.zig:10: if-else") != null);
 }
 
 test "a TitleCase file's root functions may take self of the file's type" {
+    const gpa = std.testing.allocator;
+    var state: std.heap.ArenaAllocator = .init(gpa);
+    defer state.deinit();
+    var elses: std.ArrayList(Ratchet.Hit) = .empty;
     var buffer: [256]u8 = undefined;
     var out: std.Io.Writer = .fixed(&buffer);
     const source = "x: u8,\nfn get(self: Pool) u8 { return self.x; }\n";
-    try std.testing.expectEqual(0, try check(std.testing.allocator, &out, "a/Pool.zig", source));
+    const arena = state.allocator();
+    try std.testing.expectEqual(0, try check(gpa, arena, &out, "a/Pool.zig", source, &elses));
+}
+
+test "an else beside an enum literal prong is ratcheted; compile errors, ints, dispatch are not" {
+    var state: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer state.deinit();
+    const arena = state.allocator();
+    var elses: std.ArrayList(Ratchet.Hit) = .empty;
+    const source =
+        \\fn f(e: E, n: u8, u: U) u8 {
+        \\    const a: u8 = switch (e) { .a => 1, else => 2 };
+        \\    const b: u8 = switch (e) { .a => 1, inline else => |t| @intFromEnum(t) };
+        \\    const c: u8 = switch (e) { .a => 1, else => @compileError("no") };
+        \\    const d: u8 = switch (n) { 0 => 1, else => 2 };
+        \\    const g: u8 = switch (u) { inline else => |x| x };
+        \\    return a + b + c + d + g;
+        \\}
+    ;
+    var tree = try Ast.parse(arena, source, .{});
+    try enum_elses(arena, "x/f.zig", &tree, &elses);
+    try std.testing.expectEqual(2, elses.items.len);
+    try std.testing.expectEqualStrings("else x/f.zig", elses.items[0].key);
+    try std.testing.expect(std.mem.startsWith(u8, elses.items[0].text, "x/f.zig:2: else"));
+    try std.testing.expect(std.mem.startsWith(u8, elses.items[1].text, "x/f.zig:3: else"));
 }

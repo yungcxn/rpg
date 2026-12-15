@@ -22,7 +22,7 @@
       "id": "advanced-refactor",
       "title": "advanced refactor: readability, layers, import names, tools, pointers",
       "topic": "code-style",
-      "state": "waits",
+      "state": "ready",
       "at": "2026-12-15 15:00",
       "after": [],
       "notes": [
@@ -327,7 +327,7 @@
         {
           "id": "exhaustive-switches",
           "title": "audit the else prongs over enums (118 in src and tests), then a ratcheted lint",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "rule: rules.txt style, kb/design/dev.txt readability (the user 2026-12-15)",
             "a lint has no types: ratchet else prongs per file, a new one asks for the enum check"
@@ -345,12 +345,26 @@
         {
           "id": "unique-names",
           "title": "relook: x/y.zig twice (26 pairs, the layer mirror), after scatter",
-          "state": "waits",
+          "state": "done",
           "notes": [
             "the user: x/y.zig twice irritates readers; combine per thing? not happy yet",
             "session: combining breaks ranks, module walls, bake rebuilds; asked again after scatter",
             "also: engine frame.zig reads frame.Frame (a stutter); view/scene.zig weather name"
           ]
+        },
+        {
+          "id": "clash-names",
+          "title": "engine frame.zig to draw.zig (draw.Frame, draw.Pixels); view weather to rain + leaf",
+          "state": "done",
+          "notes": [
+            "the user 2026-12-15: mirror stays; rename both clashes (kb/design/code.txt kind rosters)",
+            "pixels equal: leaf.zig keeps the margin, spread and hash salts of the rain file"
+          ]
+        },
+        {
+          "id": "view-form-folder",
+          "title": "view/forms/ missed by the singular sweep: view/form/ beside view/form.zig",
+          "state": "done"
         },
         {
           "id": "import-graph",

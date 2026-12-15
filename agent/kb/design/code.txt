@@ -71,10 +71,19 @@ Decided 2026-12-02 to 2026-12-15.
   re-export: it serves only loops over every kind; code naming one kind imports its file. Why:
   @import takes a literal path, so one line a layer is the floor. A uniform context gives every
   kind the union of what any reads: the known cost, taken over injecting arguments by type.
+  The mirror stays (the user 2026-12-15): form/wolf.zig in each layer folder is wanted, the
+  folder names the layer and the import name (art_form_wolf) tells them apart; combining per
+  thing would break the folder ranks, module walls and bake caching. Two names that still
+  clash at one importer are renamed for what each holds (engine draw.zig, view/world rain.zig
+  and leaf.zig beside world/weather.zig).
 - switches (the user 2026-12-15, a rule for good): a switch over an enum names every tag, a
   shared prong lists its tags; never else, never inline else as a fallback, so a new tag fails
   to compile wherever it must be decided. inline else only as roster dispatch. else stays for
-  integers, ranges and error sets.
+  integers, ranges and error sets, and as else => @compileError (a new tag fails anyway). A
+  membership check over a wide enum (a few of mob State, Move, particle Kind, sfx Id, std's
+  enums) keeps else (the user 2026-12-15: naming 20 to 325 tags is noise, a new tag's answer is
+  plainly no): style.zig finds an else beside an enum literal prong without types and ratchets
+  them per file (agent/tool/style/allow.txt, only down; a new one is a conscious choice).
 - readability: an enum literal spells its type where the reader cannot see it (a call's bare
   argument), not in a switch prong, a compare with a typed value or a typed field. An if-else
   value of 3+ branches is a switch when one value is matched (ranges for unsigned thresholds),

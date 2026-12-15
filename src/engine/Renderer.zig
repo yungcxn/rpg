@@ -2,7 +2,7 @@
 
 const c = @import("c_vk_glfw");
 const std = @import("std");
-const frame = @import("engine:frame.zig");
+const draw = @import("engine:draw.zig");
 const Platform = @import("engine:Platform.zig");
 const alloc = std.heap.page_allocator;
 const renderer_vk_result = @import("engine:Renderer/vk_result.zig");
@@ -52,7 +52,7 @@ gpu_ms: f32 = 0,
 probe: RendererProbe = .{},
 tints: [shader_layout.tints_max][16]u4,
 
-pub fn init(config: frame.Config, platform: *const Platform) renderer_vk_result.Error!@This() {
+pub fn init(config: draw.Config, platform: *const Platform) renderer_vk_result.Error!@This() {
     const base = try RendererBase.init(alloc, platform, platform.title);
     const queue = try RendererQueue.init(&base);
 
@@ -191,7 +191,7 @@ pub fn take_probe(self: *@This()) ?frame_stats.Stats {
     return self.probe.take();
 }
 
-pub fn last_frame(self: *const @This()) frame.FramePixels {
+pub fn last_frame(self: *const @This()) draw.Pixels {
     return self.probe.last_frame();
 }
 
@@ -210,8 +210,8 @@ fn extent(self: *const @This()) [2]u32 {
     return .{ swap_extent.width, swap_extent.height };
 }
 
-fn fit(self: *const @This()) frame.Fit {
-    return frame.fit(self.extent());
+fn fit(self: *const @This()) draw.Fit {
+    return draw.fit(self.extent());
 }
 
 pub fn view(self: *const @This()) [2]f32 {
@@ -381,7 +381,7 @@ fn pace_offscreen(self: *@This()) void {
     self.next_frame_s = @max(self.next_frame_s + offscreen_frame_s, now);
 }
 
-pub fn render(self: *@This(), drawn: frame.Frame) renderer_vk_result.Error!void {
+pub fn render(self: *@This(), drawn: draw.Frame) renderer_vk_result.Error!void {
     defer if (self.output == .offscreen) self.pace_offscreen();
     const framebuffer = self.base.platform.framebuffer_size();
     const swap_extent = self.extent();

@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const Strip = @This();
-const frame = @import("engine:frame.zig");
 const shader_layout = @import("engine:shader/layout.zig");
 
 tx: u8,

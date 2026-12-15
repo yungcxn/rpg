@@ -109,7 +109,7 @@ pub fn level(self: *const Skilltree, track: skilltree_node.Track) u3 {
             .level => |unlock| if (unlock.track == track) {
                 best = @max(best, unlock.at);
             },
-            else => {},
+            .rule, .class_rule, .class_art => {},
         }
     }
     return best;
@@ -277,7 +277,7 @@ test "the table: blade is a root plus 14, chains are contiguous, costs sum" {
                 try t.expectEqual(l.track, p.unlocks.level.track);
                 try t.expectEqual(l.at - 1, p.unlocks.level.at);
             },
-            else => {},
+            .rule, .class_rule, .class_art => {},
         }
     }
     try t.expectEqual(@as(usize, 21), blade);

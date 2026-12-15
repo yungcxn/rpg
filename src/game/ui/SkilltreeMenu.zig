@@ -71,7 +71,7 @@ pub fn status(skilltree: *const Skilltree, node: skilltree_node.Id) Status {
     }
     switch (skilltree_node.info(node).needs) {
         .tool => |tool| if (!skilltree.tools.contains(tool)) return .no_tool,
-        else => {},
+        .none, .any_form => {},
     }
     return if (skilltree.can_buy(node) == .too_dear) .too_dear else .buyable;
 }

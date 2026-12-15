@@ -43,7 +43,7 @@ pub const Api = struct {
         bytes: *const anyopaque,
         report: *anyopaque,
     ) callconv(.c) bool,
-    // the renderer's frame.Config, the mixer's Mixer.Tables
+    // the renderer's draw.Config, the mixer's Mixer.Tables
     renderer_config: *const fn (out: *anyopaque) callconv(.c) void,
     mixer_tables: *const fn (out: *anyopaque) callconv(.c) void,
 };

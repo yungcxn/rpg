@@ -31,7 +31,7 @@ fn frame(player: *const Player, carrying: *const PlayerCarry) ?Frame {
     if (player.form != .human or player.flinching()) return null;
     const on_feet = switch (player.mode) {
         .idle, .walk, .run => true,
-        else => false,
+        .roll, .attack, .morph => false,
     };
     if (!on_feet) return null;
     const throw = carrying.hold.throw;
@@ -76,7 +76,7 @@ pub fn add_object(
     const ahead: f32 = switch (dir) {
         .left => -1,
         .right => 1,
-        else => 0,
+        .down, .up => 0,
     };
     if (carry_frame.pose == .squat) {
         const up = dir == .up;

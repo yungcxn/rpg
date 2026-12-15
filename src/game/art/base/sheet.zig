@@ -1,7 +1,7 @@
 //! the baked sheet, material and menu images embedded as renderer images
 
 const std = @import("std");
-const engine_frame = @import("engine:frame.zig");
+const engine_draw = @import("engine:draw.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const blob = @import("blob");
 const palette = @import("palette");
@@ -26,7 +26,7 @@ fn w_texels(bytes: []const u8) u32 {
 fn image_of(
     comptime bytes: []align(@alignOf(u32)) const u8,
     comptime Texel: type,
-) engine_frame.Image {
+) engine_draw.Image {
     if (std.mem.readInt(u64, bytes[0..blob.stamp_bytes], .little) != blob.stamp(Texel)) {
         @compileError("a texel layout other than the one tool/sheet.zig baked");
     }
@@ -62,7 +62,7 @@ pub const warm: [palette.warm.len]u4 = blk: {
     break :blk out;
 };
 
-// the renderer's status tint maps (engine_frame.Config.tints), by `palette.Tint`
+// the renderer's status tint maps (engine_draw.Config.tints), by `palette.Tint`
 pub const tints: [1 << @bitSizeOf(palette.Tint)][16]u4 = blk: {
     var out: [1 << @bitSizeOf(palette.Tint)][16]u4 = @splat(std.simd.iota(u4, 16));
     for (std.enums.values(palette.Tint)) |t| {

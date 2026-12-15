@@ -102,7 +102,7 @@ pub fn write(gpa: std.mem.Allocator, out: *std.ArrayList(u8), value: anytype) !v
         .@"struct" => |info| inline for (info.field_names) |field| {
             try write(gpa, out, @field(value, field));
         },
-        else => comptime unreachable,
+        else => @compileError("blob: cannot write " ++ @typeName(@TypeOf(value))),
     }
 }
 
@@ -177,7 +177,7 @@ fn value_of(comptime T: type, bytes: []const u8, at: *usize, gpa: ?std.mem.Alloc
             }
             return value;
         },
-        else => comptime unreachable,
+        else => @compileError("blob: cannot read " ++ @typeName(T)),
     }
 }
 

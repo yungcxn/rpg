@@ -287,7 +287,7 @@ pub fn marker(
     const y = std.math.clamp(on_screen[1], edge, view[1] - edge);
     const color: palette.Color = switch (phase) {
         .sight, .focus => .red,
-        else => .snow,
+        .snow, .blink, .burst => .snow,
     };
     const origin = fx_particle.origin;
     return engine_sheet_cell.hud(
@@ -316,14 +316,14 @@ pub fn lights(
     const glow: u32 = switch (phase) {
         .sight, .focus => lens_glow,
         .snow => snow_glow,
-        else => flash_glow,
+        .blink, .burst => flash_glow,
     };
     const color = world_lighting.by_night(glow, hour);
     if (color == 0 or out.len == 0) return 0;
     const radius: f32 = switch (phase) {
         .sight, .focus => lens_radius,
         .snow => snow_radius,
-        else => flash_radius,
+        .blink, .burst => flash_radius,
     };
     out[0] = .{
         .x = feet[0],

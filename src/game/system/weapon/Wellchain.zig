@@ -160,7 +160,7 @@ fn swinging(
     const hold = self.target orelse return null;
     const i = switch (hold) {
         .mob => |i| i,
-        else => return null,
+        .dummy, .object => return null,
     };
     return if (mobs.alive(i)) i else null;
 }
@@ -201,7 +201,7 @@ fn fly(self: *Wellchain, scene: Scene) void {
     const hold = self.target orelse return;
     const i = switch (hold) {
         .mob => |i| i,
-        else => return,
+        .dummy, .object => return,
     };
     if (scene.mobs.alive(i)) self.strike_near(
         scene,
@@ -280,7 +280,7 @@ fn reel(self: *Wellchain, scene: Scene) void {
     const hold = self.target orelse return;
     const i = switch (hold) {
         .mob => |i| i,
-        else => return,
+        .dummy, .object => return,
     };
     if (!scene.mobs.alive(i) or !spec.out(player.mode_ticks)) return;
     const feet = player.feet_middle();
@@ -368,7 +368,7 @@ fn caught_at(
             const shot = carrying.shot orelse return player.feet_middle();
             return .{ shot.pos[0], shot.pos[1] - shot.z };
         },
-        else => hold.middle(mobs),
+        .dummy, .mob => hold.middle(mobs),
     };
 }
 

@@ -5,6 +5,7 @@
 // file case; the newer rules (Kind) ratchet against allow_path (kb/design/code.txt)
 
 const std = @import("std");
+const Ratchet = @import("Ratchet.zig");
 
 const root = "src";
 const game = "src/game/";
@@ -56,9 +57,6 @@ const game_rank = 12;
 // the rules that ratchet: a count per file (per folder edge for cycle) may only drop
 const Kind = enum { name, game, @"test", cycle };
 
-// key: the allow-list line without its count; text: the file:line: message printed
-const Hit = struct { key: []const u8, text: []const u8 };
-
 // an import between two children (files or subfolders) of the folder both sit in
 const Edge = struct {
     from: []const u8,
@@ -69,11 +67,11 @@ const Edge = struct {
 
 const Scan = struct {
     arena: std.mem.Allocator,
-    hits: std.ArrayList(Hit) = .empty,
+    hits: std.ArrayList(Ratchet.Hit) = .empty,
     // keyed "folder from to": the cycle key without its kind
     edges: std.StringArrayHashMapUnmanaged(Edge) = .empty,
     // the edge key and file:line: message of each import a cycle may run through
-    imports: std.ArrayList(Hit) = .empty,
+    imports: std.ArrayList(Ratchet.Hit) = .empty,
 
     fn hit(scan: *Scan, kind: Kind, key: []const u8, text: []const u8) !void {
         const full_key = try std.fmt.allocPrint(scan.arena, "{t} {s}", .{ kind, key });
@@ -119,9 +117,9 @@ pub fn main(init: std.process.Init) !void {
         }
     }
     try cycles(&scan);
-    const allowed = try load_allowed(io, arena);
-    hits += try ratchet(arena, out, scan.hits.items, allowed, lower);
-    if (lower) try write_lowered(io, arena, scan.hits.items, allowed);
+    const ratchet = try Ratchet.load(io, arena, allow_path, "layer.zig");
+    hits += try ratchet.check(arena, out, scan.hits.items, lower);
+    if (lower) try ratchet.write_lowered(io, arena, scan.hits.items);
     try out.flush();
     if (hits != 0) std.process.exit(1);
 }
@@ -383,88 +381,6 @@ fn reaches(
     return false;
 }
 
-const Allowed = struct { count: usize, line: usize };
-
-// allow_path: one "kind key count" a line; a missing file allows nothing
-fn load_allowed(io: std.Io, arena: std.mem.Allocator) !std.StringArrayHashMapUnmanaged(Allowed) {
-    var allowed: std.StringArrayHashMapUnmanaged(Allowed) = .empty;
-    const limit: std.Io.Limit = .unlimited;
-    const data = std.Io.Dir.cwd().readFileAlloc(io, allow_path, arena, limit) catch |err|
-        switch (err) {
-            error.FileNotFound => return allowed,
-            else => return err,
-        };
-    try parse_allowed(arena, data, &allowed);
-    return allowed;
-}
-
-fn parse_allowed(
-    arena: std.mem.Allocator,
-    data: []const u8,
-    allowed: *std.StringArrayHashMapUnmanaged(Allowed),
-) !void {
-    var line_number: usize = 0;
-    var lines = std.mem.splitScalar(u8, data, '\n');
-    while (lines.next()) |line| {
-        line_number += 1;
-        const space = std.mem.lastIndexOfScalar(u8, line, ' ') orelse continue;
-        const count = try std.fmt.parseInt(usize, line[space + 1 ..], 10);
-        try allowed.put(arena, line[0..space], .{ .count = count, .line = line_number });
-    }
-}
-
-// a key over its allowed count prints its hits; one under it asks to lower the list
-fn ratchet(
-    arena: std.mem.Allocator,
-    out: *std.Io.Writer,
-    hits: []const Hit,
-    allowed: std.StringArrayHashMapUnmanaged(Allowed),
-    lower: bool,
-) !usize {
-    var fails: usize = 0;
-    var counted: std.StringArrayHashMapUnmanaged(usize) = .empty;
-    for (hits) |hit| {
-        const entry = try counted.getOrPut(arena, hit.key);
-        entry.value_ptr.* = if (entry.found_existing) entry.value_ptr.* + 1 else 1;
-    }
-
-    for (counted.keys(), counted.values()) |key, count| {
-        const limit = if (allowed.get(key)) |entry| entry.count else 0;
-        if (count <= limit) continue;
-        for (hits) |hit| if (std.mem.eql(u8, hit.key, key)) try out.print("{s}\n", .{hit.text});
-        try out.print("{s}: {s}: {d} hits, {d} allowed (counts only go down; a new one needs " ++
-            "the user's OK)\n", .{ allow_path, key, count, limit });
-        fails += 1;
-    }
-    if (lower) return fails;
-    for (allowed.keys(), allowed.values()) |key, entry| {
-        const count = counted.get(key) orelse 0;
-        if (count >= entry.count) continue;
-        try out.print("{s}:{d}: {s} is down to {d}: lower it (layer.zig -- --lower)\n", .{
-            allow_path, entry.line, key, count,
-        });
-        fails += 1;
-    }
-    return fails;
-}
-
-fn write_lowered(
-    io: std.Io,
-    arena: std.mem.Allocator,
-    hits: []const Hit,
-    allowed: std.StringArrayHashMapUnmanaged(Allowed),
-) !void {
-    var text: std.ArrayList(u8) = .empty;
-    for (allowed.keys(), allowed.values()) |key, entry| {
-        var count: usize = 0;
-        for (hits) |hit| count += @intFromBool(std.mem.eql(u8, hit.key, key));
-        const kept = @min(count, entry.count);
-        if (kept == 0) continue;
-        try text.print(arena, "{s} {d}\n", .{ key, kept });
-    }
-    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = allow_path, .data = text.items });
-}
-
 // kb/design/code.txt layout: x.zig sits beside x/, never inside it (a module's root folder
 // aside: game/Game.zig)
 fn nested(out: *std.Io.Writer, path: []const u8) !usize {
@@ -702,25 +618,6 @@ test "import names: the path below the folder importer and file share" {
     const grid = "pub const Grid = @import(\"art/Grid.zig\");";
     try std.testing.expect(try misnamed(arena, "tool/art.zig", grid) == null);
     try std.testing.expect(try misnamed(arena, "tool/derive.zig", grid) != null);
-}
-
-test "ratchet: over the list fails with its hits, under it asks to lower, lower never raises" {
-    var state: std.heap.ArenaAllocator = .init(std.testing.allocator);
-    defer state.deinit();
-    const arena = state.allocator();
-    var allowed: std.StringArrayHashMapUnmanaged(Allowed) = .empty;
-    try parse_allowed(arena, "name a.zig 2\ngame b.zig 3\n", &allowed);
-    const hits = [_]Hit{
-        .{ .key = "name a.zig", .text = "a.zig:1: x" },
-        .{ .key = "name a.zig", .text = "a.zig:2: y" },
-        .{ .key = "name a.zig", .text = "a.zig:3: z" },
-        .{ .key = "game b.zig", .text = "b.zig:1: g" },
-    };
-    var w: std.Io.Writer.Allocating = .init(arena);
-    try std.testing.expectEqual(2, try ratchet(arena, &w.writer, &hits, allowed, false));
-    try std.testing.expect(std.mem.indexOf(u8, w.written(), "a.zig:3: z") != null);
-    try std.testing.expect(std.mem.indexOf(u8, w.written(), "down to 1") != null);
-    try std.testing.expectEqual(1, try ratchet(arena, &w.writer, &hits, allowed, true));
 }
 
 test "unused: an alias no code names is reported (paths and comments are no use), pub kept" {

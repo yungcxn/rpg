@@ -7,7 +7,7 @@ const mem = @import("engine:Renderer/mem.zig");
 const shader_layout = @import("engine:shader/layout.zig");
 const Base = @import("engine:Renderer/Base.zig");
 const Command = @import("engine:Renderer/Command.zig");
-const frame = @import("engine:frame.zig");
+const draw = @import("engine:draw.zig");
 
 pub const gbuf_format = c.VK_FORMAT_R16G16B16A16_UNORM;
 pub const shadow_format = c.VK_FORMAT_R16G16_UNORM;
@@ -29,13 +29,13 @@ const dynamic_ubo = c.VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
 const sampled = c.VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
 const fragment = c.VK_SHADER_STAGE_FRAGMENT_BIT;
 
-const atlas_formats = std.EnumArray(frame.Atlas, c.VkFormat).init(.{
+const atlas_formats = std.EnumArray(draw.Atlas, c.VkFormat).init(.{
     .sheet = c.VK_FORMAT_R32_UINT,
     .material = c.VK_FORMAT_R32_UINT,
     .map = c.VK_FORMAT_R32G32_UINT,
     .menu = c.VK_FORMAT_R32_UINT,
 });
-const atlas_bindings = std.EnumArray(frame.Atlas, u32).init(.{
+const atlas_bindings = std.EnumArray(draw.Atlas, u32).init(.{
     .sheet = shader_layout.binding_sheet,
     .material = shader_layout.binding_material,
     .map = shader_layout.binding_map,
@@ -67,7 +67,7 @@ fn count_of(kind: c.VkDescriptorType) u32 {
     return n;
 }
 
-atlases: std.EnumArray(frame.Atlas, mem.Image),
+atlases: std.EnumArray(draw.Atlas, mem.Image),
 map_size: [2]u32,
 gbuf: mem.Image,
 shadow_map: mem.Image,
@@ -85,13 +85,13 @@ pub fn init(
     base: *const Base,
     queue: c.VkQueue,
     command: Command,
-    sources: *const frame.Atlases,
+    sources: *const draw.Atlases,
     extent: c.VkExtent2D,
 ) vk_result.Error!@This() {
     const device = base.device;
     const phys = base.phys_device;
     try require_targets(phys);
-    var atlases: std.EnumArray(frame.Atlas, mem.Image) = undefined;
+    var atlases: std.EnumArray(draw.Atlas, mem.Image) = undefined;
     var made: usize = 0;
     errdefer for (atlases.values[0..made]) |img| img.deinit(device);
     for (&atlases.values, sources.values, atlas_formats.values) |*img, src, format| {
@@ -208,7 +208,7 @@ fn static_image(
     device: c.VkDevice,
     phys: c.VkPhysicalDevice,
     format: c.VkFormat,
-    src: frame.Image,
+    src: draw.Image,
 ) vk_result.Error!mem.Image {
     const usage = c.VK_IMAGE_USAGE_SAMPLED_BIT | c.VK_IMAGE_USAGE_TRANSFER_DST_BIT;
     return mem.Image.init(device, phys, format, src.w, src.h, usage);
@@ -293,7 +293,7 @@ fn upload(
     queue: c.VkQueue,
     command: Command,
     images: []const mem.Image,
-    sources: []const frame.Image,
+    sources: []const draw.Image,
 ) vk_result.Error!void {
     var total: u64 = 0;
     for (sources) |source| total += source.texels.len * 4;

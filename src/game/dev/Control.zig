@@ -313,7 +313,7 @@ pub fn wear_card(binder: *CardBinder, args: *Args) []const u8 {
     return switch (binder.wear(id, slot, true)) {
         .worn, .already => "ok",
         .gold_taken => "err a gold card is worn",
-        else => "err slot 0..2",
+        .not_owned, .not_here, .no_slot => "err slot 0..2",
     };
 }
 

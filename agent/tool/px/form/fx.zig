@@ -40,7 +40,7 @@ pub fn rank(color: palette.Color) usize {
         .wine, .navy, .purple => 1,
         .rust, .red, .blue, .green => 2,
         .pink, .orange, .sky, .lime => 3,
-        else => 4,
+        .clear, .sand, .peach, .snow => 4,
     };
 }
 

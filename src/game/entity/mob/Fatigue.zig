@@ -180,7 +180,7 @@ pub fn blow_of(motion: fight_combat.Motion, move: fight_combat.Move) Blow {
     const even = move == .light2 or move == .light4;
     const way: Way = if (alternates and even) switch (base) {
         .left => .right,
-        else => base,
+        .none, .right, .in, .cross => base,
     } else base;
     return .{ .way = way, .heavy = fight_combat.is_heavy(move) or move == .riposte };
 }

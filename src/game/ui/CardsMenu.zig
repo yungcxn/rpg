@@ -143,7 +143,12 @@ pub fn step(self: *Menu, binder: *CardBinder, may_swap: bool, input: Input) Even
                 self.anim = .{ .card = id, .slot = worn_at, .way = .off };
                 events.took_off = true;
             },
-            else => self.refuse(.not_here, &events),
+            .not_owned,
+            .not_here,
+            .already,
+            .gold_taken,
+            .no_slot,
+            => self.refuse(.not_here, &events),
         }
         return events;
     }
@@ -155,7 +160,7 @@ pub fn step(self: *Menu, binder: *CardBinder, may_swap: bool, input: Input) Even
         switch (binder.can_wear(id, free, may_swap)) {
             .worn => self.begin(id, free, &events),
             .gold_taken => self.begin_pick(id, binder.gold_slot().?),
-            else => self.refuse(.not_here, &events),
+            .not_owned, .not_here, .already, .no_slot => self.refuse(.not_here, &events),
         }
         return events;
     }
@@ -197,7 +202,7 @@ fn step_pick(
             self.begin(id, self.slot, events);
         },
         .gold_taken => self.refuse(.gold_taken, events),
-        else => self.refuse(.not_here, events),
+        .not_owned, .not_here, .already, .no_slot => self.refuse(.not_here, events),
     }
 }
 
