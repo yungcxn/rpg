@@ -30,4 +30,4 @@ never again: facing down a whole haft cuts the face in two (from <u>); an orange
 the hands (pale ash, sand and rust); a rule on every frame's own smear turned the scythe's spin
 over (an explicit word instead); concentric rings read as a target (a cross flash in the first).
 The rake's left facing is the right one mirrored: its trail comes from below, so the blade shows
-frame 2 there (sword_sprite). The room is full: the point at 68 of 70 right, 67 of 68 down.
+frame 2 there (view/fight/blade.zig held). The room is full: the point at 68 of 70 right, 67 of 68 down.

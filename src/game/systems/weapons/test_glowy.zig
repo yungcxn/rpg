@@ -136,6 +136,26 @@ test "glowy: while it flies the hands are bare, a light calls it home at once" {
     try t.expect(game.shots.homing(Glowy.thrown(&game.shots).?) and game.player.mode != .attack);
 }
 
+test "glowy: switched away while it flies, a light still calls it home, the catch only lands" {
+    var game = field();
+    try throw(&game);
+    const throw_spec = fight_classes.spec(.glowy, .charged);
+    for (0..throw_spec.total() - throw_spec.windup) |_| game.step(.empty);
+    game.player.weapon = .hedgecutter;
+    game.step(test_util.press(.attack));
+    try t.expect(game.player.mode != .attack);
+    try t.expect(game.shots.homing(Glowy.thrown(&game.shots).?));
+    var landed = false;
+    while (Glowy.thrown(&game.shots) != null) {
+        game.step(.empty);
+        landed = landed or game.sounds.contains(.glowy_catch);
+        try t.expect(!game.sounds.contains(.glowy_catch_cut));
+    }
+    try t.expect(landed and game.player.mode != .attack);
+    game.step(test_util.press(.attack));
+    try t.expect(game.player.mode == .attack and game.player.fighter() == .hedgecutter);
+}
+
 // caught after a light `before` ticks ahead of the catch (null: none): the move it lands in, the
 // stamina it gains on the catch and whether the catch rang the cut's chime
 fn caught_after(before: ?usize) !struct { fight_combat.Move, f32, bool } {

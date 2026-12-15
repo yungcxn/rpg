@@ -36,8 +36,7 @@ const world_night = @import("world/night.zig");
 const world_lights = @import("world/lights.zig");
 const world_clouds = @import("world/clouds.zig");
 const fight_effects = @import("fight/effects.zig");
-const fight_hedge = @import("fight/hedge.zig");
-const fight_boulderhead = @import("fight/boulderhead.zig");
+const fight = @import("fight.zig");
 const world_things = @import("world/things.zig");
 const world_onlooker = @import("world/onlooker.zig");
 const View = @import("../View.zig");
@@ -86,17 +85,13 @@ pub fn sprites(
     }
     var buffers: Sorted.Buffers(most_sorted, most_ground) = .{};
     var sorted = buffers.sorted();
-    const wade = player.add(&sorted, game, look);
+    const fight_seen = fight.seen(game, cam, view);
+    const wade = player.add(&sorted, game, look, fight_seen);
     fight_effects.add_shots(&sorted, game);
     fight_effects.add_nova(&sorted, &game.ring);
     player.add_ripple(&sorted, &game.player, look);
     world_things.add_objects(&sorted, &game.progress, &game.carry, cam, view);
-    fight_hedge.add_hedges(&sorted, &game.runs.hedgecutter, cam, view);
-    fight_boulderhead.add_spikes(&sorted, &game.runs.boulderhead, cam, view);
-    fight_boulderhead.add_roll(&sorted, &game.runs.boulderhead, &game.player, cam, view);
-    fight_zaps.add(&sorted, &game.runs.thunder.zaps);
-    fight_thunder.add(&sorted, game);
-    fight_effects.add_fire_circle(&sorted, &game.runs.fire, &game.player, game.tick);
+    fight.add(&sorted, fight_seen);
     world_things.add_dummy(&sorted, &game.dummy, cam, view);
     add_mobs(&sorted, game, cam, view);
     world_things.add_loose(&sorted, &game.parts, &game.carry, cam, view);
@@ -379,7 +374,7 @@ test {
     _ = mobs;
     _ = fight_fatigue;
     _ = @import("player/vampire.zig");
-    _ = @import("fight/wellchain.zig");
+    _ = fight;
     _ = world_lights;
 }
 

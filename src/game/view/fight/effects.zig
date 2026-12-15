@@ -1,4 +1,4 @@
-//! fight effects on the world: shots, crescents and their mist, the nova ring, the fire circle
+//! fight effects on the world: shots, crescents and their mist, the nova ring
 
 const std = @import("std");
 const Game = @import("../../Game.zig");
@@ -12,11 +12,9 @@ const palette = @import("palette");
 const EntitiesShots = @import("../../entities/Shots.zig");
 const SystemsWeaponsGlowy = @import("../../systems/weapons/Glowy.zig");
 const FxRing = @import("../../fx/Ring.zig");
-const SystemsWeaponsFire = @import("../../systems/weapons/Fire.zig");
 const art_player = @import("../../art/player.zig");
 const blade_room = @import("blade_room");
 const Skilltree = @import("../../Skilltree.zig");
-const Player = @import("../../Player.zig");
 
 const nova_lift = 10;
 const shot_frame_ticks = 4;
@@ -26,7 +24,6 @@ const mist_puffs = 7;
 const wake_specks = 4;
 const wake_curve = 2;
 const mist_sink = 4;
-const circle_frame_ticks = 4;
 
 pub fn add_shots(sorted: *Sorted, game: *const Game) void {
     const shots = &game.shots;
@@ -177,28 +174,6 @@ pub fn add_nova(sorted: *Sorted, ring: *const FxRing) void {
     if (ring.kind == .fire) cell.tint = @backingInt(palette.Tint.burn);
     const sprite = engine_sheet_cell.sprite(at[0], at[1], @bitCast(cell), 3, 3);
     sorted.add_keyed(engine_sheet_cell.flat(sprite), center[1] + engine_shaders_layout.tile_px);
-}
-
-// Back To Ashes' fire circle: a ring of flames standing on the ground round the player, each
-// flickering out of step, sorted with what stands near it
-pub fn add_fire_circle(
-    sorted: *Sorted,
-    circle: *const SystemsWeaponsFire,
-    player: *const Player,
-    tick: u32,
-) void {
-    if (!circle.on) return;
-    for (SystemsWeaponsFire.flames(circle, player.feet_middle()), 0..) |flame, index| {
-        const frame = art_fx.flame[(tick / circle_frame_ticks + index) % art_fx.flame.len];
-        const sprite = engine_sheet_cell.sprite(
-            @round(flame[0] - engine_shaders_layout.tile_px / 2),
-            @round(flame[1] - 14),
-            frame,
-            1,
-            1,
-        );
-        sorted.add_keyed(sprite, flame[1]);
-    }
 }
 
 // a cloud shows as its puffs and the moon slash as its crescent (add_crescent): no frames

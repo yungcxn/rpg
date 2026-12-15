@@ -41,12 +41,22 @@ pub const Bag = struct {
     tab: []const u8,
     left_hand: []const u8,
     right_hand: []const u8,
-    blades: [fight_classes.blades][]const u8,
+    blades: Blades,
     // formats: the slot number; the ordinal of the right hand's place
     left_slot: []const u8,
     right_slot: []const u8,
     // a pickup: the count taken and the item's name
     toast: []const u8,
+};
+
+/// a blade's name by its tag: a field per blade, so a missing or extra one fails
+pub const Blades = blades: {
+    const all = fight_classes.all_blades;
+    var names: [all.len][]const u8 = undefined;
+    const attrs: [all.len]std.lang.Type.Struct.FieldAttributes = @splat(.{});
+    for (all, 0..) |blade, i| names[i] = @tagName(blade);
+    const types: [all.len]type = @splat([]const u8);
+    break :blades @Struct(.auto, null, &names, &types, &attrs);
 };
 
 pub const Binder = struct {

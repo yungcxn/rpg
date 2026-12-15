@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const items = @import("../items.zig");
+const fight_combat = @import("../fight/combat.zig");
 const fight_hp = @import("../fight/hp.zig");
 
 pub const line_ticks = 4;
@@ -145,11 +146,11 @@ pub const Hud = struct {
     health: u16 = health_unseen,
     heart: u8 = 0,
     heart_t: u8 = long_ago,
-    toast_item: u8 = 0,
+    toast_item: items.Id = .lantern,
     toast_n: u8 = 0,
     toast_t: u8 = long_ago,
-    weapon: u8 = unseen,
-    old_weapon: u8 = 0,
+    weapon: ?fight_combat.Weapon = null,
+    old_weapon: fight_combat.Weapon = .hedgecutter,
     flip_t: u8 = long_ago,
 
     pub fn stamina(self: *Hud, px: u8, max: u16, denied: bool) void {
@@ -192,11 +193,11 @@ pub const Hud = struct {
 
     pub fn stock(self: *Hud, item: items.Id, count: u8) void {
         const was = self.counts.get(item);
-        if (count > was) self.got(@backingInt(item), count - was);
+        if (count > was) self.got(item, count - was);
         self.counts.set(item, count);
     }
 
-    pub fn got(self: *Hud, item: u8, count: u8) void {
+    pub fn got(self: *Hud, item: items.Id, count: u8) void {
         if (self.toast_t < toast_ticks and self.toast_item == item) {
             self.toast_n +|= count;
             self.toast_t = @min(self.toast_t, toast_in);
@@ -211,21 +212,25 @@ pub const Hud = struct {
         self.toast_t +|= 1;
     }
 
-    pub fn wield(self: *Hud, class: u8) void {
+    pub fn wield(self: *Hud, class: fight_combat.Weapon) void {
         self.flip_t +|= 1;
-        if (self.weapon != unseen and class != self.weapon) {
-            self.old_weapon = self.weapon;
+        if (self.weapon) |was| if (class != was) {
+            self.old_weapon = was;
             self.flip_t = 0;
-        }
+        };
         self.weapon = class;
     }
 
-    pub fn sign(self: Hud, now: u8) struct { class: u8, pose: Pose } {
+    pub fn sign(self: Hud, now: fight_combat.Weapon) struct {
+        class: fight_combat.Weapon,
+        pose: Pose,
+    } {
         const ticks = self.flip_t;
+        const wielded = self.weapon orelse return .{ .class = now, .pose = .full };
         if (ticks >= flip_ticks) return .{ .class = now, .pose = .full };
 
         const old = ticks < flip_ticks / 2;
-        return .{ .class = if (old) self.old_weapon else self.weapon, .pose = flip_pose(ticks) };
+        return .{ .class = if (old) self.old_weapon else wielded, .pose = flip_pose(ticks) };
     }
 
     pub fn toast_out_px(self: Hud, width: u32) ?u32 {
@@ -403,11 +408,11 @@ test "hearts: a lost half marks its heart; the toast slides in, holds, slides ou
     try t.expectEqual(@as(u8, 0), hud.heart_t);
     hud.hearts(fight_hp.heart + fight_hp.half_heart);
     try t.expectEqual(@as(u8, 1), hud.heart);
-    hud.got(1, 1);
+    hud.got(.apple, 1);
     try t.expectEqual(@as(?u32, 40), hud.toast_out_px(40));
     for (0..toast_in) |_| hud.step_toast();
     try t.expectEqual(@as(?u32, 0), hud.toast_out_px(40));
-    hud.got(1, 2);
+    hud.got(.apple, 2);
     try t.expectEqual(@as(u8, 3), hud.toast_n);
     for (0..toast_ticks) |_| hud.step_toast();
     try t.expectEqual(@as(?u32, null), hud.toast_out_px(40));
@@ -416,19 +421,20 @@ test "hearts: a lost half marks its heart; the toast slides in, holds, slides ou
 test "the weapon sign flips on a swap: old half 2, edges 2, new half 2, then whole" {
     const t = std.testing;
     var hud: Hud = .{};
-    try t.expectEqual(@as(u8, 2), hud.sign(2).class);
-    hud.wield(0);
-    try t.expectEqual(Pose.full, hud.sign(0).pose);
-    hud.wield(0);
-    try t.expectEqual(@as(u8, 0), hud.sign(0).class);
-    hud.wield(1);
-    const want = [flip_ticks + 1]struct { u8, Pose }{
-        .{ 0, .half }, .{ 0, .half }, .{ 0, .edge }, .{ 1, .edge },
-        .{ 1, .half }, .{ 1, .half }, .{ 1, .full },
+    try t.expectEqual(fight_combat.Weapon.glowy, hud.sign(.glowy).class);
+    hud.wield(.hedgecutter);
+    try t.expectEqual(Pose.full, hud.sign(.hedgecutter).pose);
+    hud.wield(.hedgecutter);
+    try t.expectEqual(fight_combat.Weapon.hedgecutter, hud.sign(.hedgecutter).class);
+    hud.wield(.moon);
+    const want = [flip_ticks + 1]struct { fight_combat.Weapon, Pose }{
+        .{ .hedgecutter, .half }, .{ .hedgecutter, .half }, .{ .hedgecutter, .edge },
+        .{ .moon, .edge },        .{ .moon, .half },        .{ .moon, .half },
+        .{ .moon, .full },
     };
     for (want) |window| {
-        try t.expectEqual(window[0], hud.sign(1).class);
-        try t.expectEqual(window[1], hud.sign(1).pose);
-        hud.wield(1);
+        try t.expectEqual(window[0], hud.sign(.moon).class);
+        try t.expectEqual(window[1], hud.sign(.moon).pose);
+        hud.wield(.moon);
     }
 }

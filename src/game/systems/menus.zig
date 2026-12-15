@@ -191,7 +191,7 @@ pub fn ui(context: Context) void {
     screen.hud.stamina(fill, bar_max, context.player.events.denied);
     screen.hud.mana(context.player.events.no_mana);
     screen.hud.hearts(context.vitals.health);
-    screen.hud.wield(@backingInt(context.player.weapon));
+    screen.hud.wield(context.player.weapon);
     context.hint_t.* +|= 1;
     sync_strains(context.skilltree, context.inventory);
     for (std.enums.values(items.Id)) |item| screen.hud.stock(

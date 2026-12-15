@@ -310,7 +310,7 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
     game.ui.hud.toast_t = ui_motion.toast_in;
     game.ui.hud.toast_n = 9;
     for (std.enums.values(items.Id)) |item| {
-        game.ui.hud.toast_item = @backingInt(item);
+        game.ui.hud.toast_item = item;
         try text_inside(buf[0..hud.toast(&buf, &game.ui, game.tick, camera.view_h)], &inks);
     }
 }
@@ -510,7 +510,9 @@ fn bag_fits(comptime lang: *const UiTextStrings) void {
     const line_y = bag_pen[1] + UiBag.grid_y + 2;
     var lines: []const Line = &.{};
     for (item_lines_of(lang).values) |line| lines = lines ++ .{line};
-    for (lang.bag.blades) |name| lines = lines ++ .{Line{ .name = name }};
+    for (std.meta.fieldNames(@TypeOf(lang.bag.blades))) |name| {
+        lines = lines ++ .{Line{ .name = @field(lang.bag.blades, name) }};
+    }
     for (lines) |line| {
         bag_space.require_at(line_x, line_y, line.name, gild, "item name");
         bag_space.require_at(line_x, line_y + bag_about_dy, line.about, .{}, "item about");

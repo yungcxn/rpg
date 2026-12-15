@@ -58,46 +58,30 @@ pub const static = [4]u32{
 pub const separator = engine_sheet_cell.at(79, 45);
 pub const heart_flash = engine_sheet_cell.at(80, 45);
 pub const heart_chips = [2]u32{ engine_sheet_cell.at(81, 45), engine_sheet_cell.at(82, 45) };
-// a sign per class the bag holds, in the classes' order (the blades, then the scrolls): full,
-// half and edge on
-pub const weapon_sign = [12][3]u32{
-    .{ engine_sheet_cell.at(83, 45), engine_sheet_cell.at(84, 45), engine_sheet_cell.at(85, 45) },
-    .{ engine_sheet_cell.at(86, 45), engine_sheet_cell.at(87, 45), engine_sheet_cell.at(88, 45) },
-    .{ engine_sheet_cell.at(89, 45), engine_sheet_cell.at(90, 45), engine_sheet_cell.at(91, 45) },
-    .{ engine_sheet_cell.at(98, 45), engine_sheet_cell.at(99, 45), engine_sheet_cell.at(100, 45) },
-    .{
-        engine_sheet_cell.at(101, 45),
-        engine_sheet_cell.at(102, 45),
-        engine_sheet_cell.at(103, 45),
-    },
-    .{
-        engine_sheet_cell.at(104, 45),
-        engine_sheet_cell.at(105, 45),
-        engine_sheet_cell.at(106, 45),
-    },
-    .{
-        engine_sheet_cell.at(107, 45),
-        engine_sheet_cell.at(108, 45),
-        engine_sheet_cell.at(109, 45),
-    },
-    .{
-        engine_sheet_cell.at(110, 45),
-        engine_sheet_cell.at(111, 45),
-        engine_sheet_cell.at(112, 45),
-    },
-    .{
-        engine_sheet_cell.at(113, 45),
-        engine_sheet_cell.at(114, 45),
-        engine_sheet_cell.at(115, 45),
-    },
-    .{
-        engine_sheet_cell.at(116, 45),
-        engine_sheet_cell.at(117, 45),
-        engine_sheet_cell.at(118, 45),
-    },
-    .{ engine_sheet_cell.at(92, 45), engine_sheet_cell.at(93, 45), engine_sheet_cell.at(94, 45) },
-    .{ engine_sheet_cell.at(95, 45), engine_sheet_cell.at(96, 45), engine_sheet_cell.at(97, 45) },
+// a sign per class the bag holds, by its tag (view/ui/hud.zig signs): full, half and edge on
+pub const weapon_sign = .{
+    .hedgecutter = sign_at(83),
+    .bridgebreaker = sign_at(86),
+    .glowy = sign_at(89),
+    .moon = sign_at(98),
+    .fallow = sign_at(101),
+    .dreck = sign_at(104),
+    .reach = sign_at(107),
+    .shears = sign_at(110),
+    .boulderhead = sign_at(113),
+    .wellchain = sign_at(116),
+    .thunder = sign_at(92),
+    .fire = sign_at(95),
 };
+
+// a sign's three cells side by side on row 45 from column `x`
+fn sign_at(x: u8) [3]u32 {
+    return .{
+        engine_sheet_cell.at(x, 45),
+        engine_sheet_cell.at(x + 1, 45),
+        engine_sheet_cell.at(x + 2, 45),
+    };
+}
 pub const pad = struct {
     pub const cross = engine_sheet_cell.at(90, 84);
     pub const circle = engine_sheet_cell.at(91, 84);

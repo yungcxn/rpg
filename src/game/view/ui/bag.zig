@@ -5,6 +5,8 @@ const Game = @import("../../Game.zig");
 const ui_text = @import("../../ui/text.zig");
 const ui_motion = @import("../../ui/motion.zig");
 const UiBag = @import("../../ui/Bag.zig");
+const fight_combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const PlayerInventory = @import("../../player/Inventory.zig");
 const items_catalog = @import("../../items/catalog.zig");
 const lettering = @import("lettering.zig");
@@ -149,12 +151,21 @@ fn thing_px(
             );
         },
         .weapon => |weapon| {
-            const sign = art_hud.weapon_sign[@backingInt(weapon)][@backingInt(pose)];
+            const sign = hud.signs.get(weapon).?[@backingInt(pose)];
             out[0] = engine_sheet_cell.hud(x, y - lift, sign);
             return 1;
         },
     }
 }
+
+// each blade's name by its tag (ui/text/Strings.zig Blades); the scrolls are items
+const blade_names = names: {
+    var out: std.EnumArray(fight_combat.Weapon, ?[]const u8) = .initFill(null);
+    for (fight_classes.all_blades) |blade| {
+        out.set(blade, @field(ui_text.lang.bag.blades, @tagName(blade)));
+    }
+    break :names out;
+};
 
 pub fn line_of(thing: PlayerInventory.Thing) windows.Line {
     return switch (thing) {
@@ -162,7 +173,7 @@ pub fn line_of(thing: PlayerInventory.Thing) windows.Line {
         .weapon => |weapon| if (items_catalog.scroll_of(weapon)) |item|
             windows.item_lines.get(item)
         else
-            .{ .name = ui_text.lang.bag.blades[@backingInt(weapon)] },
+            .{ .name = blade_names.get(weapon).? },
     };
 }
 

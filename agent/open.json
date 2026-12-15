@@ -253,7 +253,7 @@
         {
           "id": "weapons-view",
           "title": "view/fight roster: the per weapon draw hooks of scene.zig and view/player.zig if chains",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "decided 2026-12-15 (dev.txt rosters): hooks add and hand, plain.zig; fixes glowy-switch",
             "hand today: wellchain chain, glowy thrown bare, boulder rolling hidden, else the blade"
@@ -271,7 +271,7 @@
         {
           "id": "glowy-switch",
           "title": "a bag switch while Glowy flies: the new class's blade is hidden (view/player.zig if chain)",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "2026-12-15: the hand draw asks Glowy.thrown, not the held class; no switch is blocked",
             "check the flight and catch after a switch, then decide the look (with weapons-view)"
@@ -280,7 +280,7 @@
         {
           "id": "weapons-keyed",
           "title": "hud weapon_sign and en bag.blades keyed by tag instead of @backingInt",
-          "state": "ready"
+          "state": "done"
         },
         {
           "id": "scatter-forms",

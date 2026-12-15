@@ -11,6 +11,7 @@ const items_catalog = @import("../../items/catalog.zig");
 const input_controls = @import("../../input/controls.zig");
 const ui_controls_menu = @import("../../ui/controls_menu.zig");
 const fight_combat = @import("../../fight/combat.zig");
+const fight_classes = @import("../../fight/classes.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
 const camera = @import("../camera.zig");
@@ -105,6 +106,17 @@ pub fn fps(out: []engine_shaders_layout.Sprite, view_w: f32, rate: f32) usize {
     return lettering.text_at(out, line, view_w - hud_margin - width, hud_margin, .{});
 }
 
+/// each bag class's sign by its tag (art/hud.zig weapon_sign): full, half and edge on; the
+/// forms' own classes have none
+pub const signs = signs: {
+    const bag = std.enums.values(fight_combat.Weapon)[0..fight_classes.in_hand];
+    const drawn = std.meta.fieldNames(@TypeOf(art_hud.weapon_sign)).len;
+    if (drawn != bag.len) @compileError("art/hud.zig weapon_sign: a sign per bag class");
+    var out: std.EnumArray(fight_combat.Weapon, ?[3]u32) = .initFill(null);
+    for (bag) |weapon| out.set(weapon, @field(art_hud.weapon_sign, @tagName(weapon)));
+    break :signs out;
+};
+
 pub fn draw(
     out: []engine_shaders_layout.Sprite,
     game: *const Game,
@@ -166,9 +178,10 @@ pub fn draw(
 
     const left_x: f32 = @floatFromInt(left_x_for(hearts, vessel));
     n += left_hand(out[n..], &game.inventory, game.hint, game.hint_t, left_x);
-    const sign = hud.sign(@backingInt(game.player.weapon));
-    if (shows_sign(game.player.shape()) and sign.class < art_hud.weapon_sign.len) {
-        const sign_cell = art_hud.weapon_sign[sign.class][@backingInt(sign.pose)];
+    const sign = hud.sign(game.player.weapon);
+    const cells = if (shows_sign(game.player.shape())) signs.get(sign.class) else null;
+    if (cells) |shown| {
+        const sign_cell = shown[@backingInt(sign.pose)];
         const sign_x: f32 = @floatFromInt(sign_x_for(hearts, vessel));
         out[n] = engine_sheet_cell.hud(sign_x, row_y + shadow_dy, art_hud.ground_shadow[0]);
         out[n + 1] = engine_sheet_cell.hud(sign_x, row_y, sign_cell);
@@ -479,7 +492,7 @@ pub fn toast(
     view_h: f32,
 ) usize {
     const hud = &ui.hud;
-    const item: items.Id = @fromBackingInt(@intCast(hud.toast_item));
+    const item = hud.toast_item;
     var buf: [32]u8 = undefined;
     const name = ui_text.lang.item_texts.get(item).name;
     const line = std.fmt.bufPrint(
@@ -521,8 +534,8 @@ test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks
         }
     }.of;
     const first = buf[0..draw(&buf, &game, false, camera.view_h)];
-    const sword = art_hud.weapon_sign[@backingInt(fight_combat.Weapon.hedgecutter)];
-    const moon = art_hud.weapon_sign[@backingInt(fight_combat.Weapon.moon)];
+    const sword = art_hud.weapon_sign.hedgecutter;
+    const moon = art_hud.weapon_sign.moon;
     try t.expectEqual(sword[0], sign_cell(first, at));
     var swap: input_controls.Actions = .empty;
     swap.insert(.swap);

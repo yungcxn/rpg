@@ -6,7 +6,10 @@ const std = @import("std");
 const palette = @import("palette");
 const fx_particles = @import("../../fx/particles.zig");
 const Game = @import("../../Game.zig");
+const Seen = @import("Seen.zig");
 const Sorted = @import("../Sorted.zig");
+const zaps = @import("zaps.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const SystemsWeaponsThunder = @import("../../systems/weapons/Thunder.zig");
 
@@ -18,22 +21,28 @@ const dots_most = 96;
 pub const max_sprites = (SystemsWeaponsThunder.max + 1) * dots_most;
 const flicker_ticks = 3;
 
-pub fn add(sorted: *Sorted, game: *const Game) void {
-    for (game.runs.thunder.strikes.items) |strike| {
+pub fn add(sorted: *Sorted, seen: Seen) void {
+    const thunder = &seen.runs.thunder;
+    zaps.add(sorted, &thunder.zaps);
+    for (thunder.strikes.items) |strike| {
         if (strike.left == 0) continue;
         // let go, the ring goes on from where and how wide the charge left it, then tightens
         // toward the beat, flickering faster as it closes
-        const radius = SystemsWeaponsThunder.radius(game.weather(), strike.charge);
+        const radius = SystemsWeaponsThunder.radius(seen.weather, strike.charge);
         const closing = @as(f32, @floatFromInt(strike.left)) / SystemsWeaponsThunder.delay;
         const beat: u32 = if (strike.left > SystemsWeaponsThunder.delay / 2) flicker_ticks else 1;
-        ring(sorted, strike.at, radius * (tight + (1 - tight) * closing), lit_at(game.tick, beat));
+        ring(sorted, strike.at, radius * (tight + (1 - tight) * closing), lit_at(seen.tick, beat));
     }
-    if (game.runs.thunder.marker(&game.player, game.weather())) |mark| ring(
+    if (thunder.marker(seen.player, seen.weather)) |mark| ring(
         sorted,
         mark.at,
         mark.radius,
-        lit_at(game.tick, flicker_ticks),
+        lit_at(seen.tick, flicker_ticks),
     );
+}
+
+pub fn hand(_: *Sorted, _: Seen, _: engine_shaders_layout.Sprite, _: f32) bool {
+    return false;
 }
 
 fn lit_at(tick: u32, beat: u32) palette.Color {
