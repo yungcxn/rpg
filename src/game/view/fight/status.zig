@@ -1,7 +1,8 @@
 //! status pips over a mob: a pip per stack, beside the fatigue pips or centred alone
 
 const std = @import("std");
-const Sorted = @import("../Sorted.zig");
+const EngineSorted = @import("engine:Sorted.zig");
+const key_bias = @import("../key_bias.zig");
 const fatigue = @import("fatigue.zig");
 const mobs = @import("../mobs.zig");
 const palette = @import("palette");
@@ -91,7 +92,7 @@ pub fn tinted(
 // a burning mob's hp: a thin bar the row under the mob bar's, its end draining smoothly (a
 // part burnt off shows the end px darker)
 fn hp_bar(
-    sorted: *Sorted,
+    sorted: *EngineSorted,
     mob_table: *const EntitiesMobs,
     statuses: *const EntitiesStatus,
     i: usize,
@@ -115,14 +116,14 @@ fn hp_bar(
         };
         const cell = fx_particles.shape_cell(.dot, color, color != .ink);
         const dot = engine_sheet_cell.flat(engine_sheet_cell.sprite(left + at, top, cell, 1, 1));
-        sorted.add_keyed(dot, key + Sorted.key_bias.poise_bar);
+        sorted.add_keyed(dot, key + key_bias.poise_bar);
     }
 }
 
 // a burning mob's flames: a flame a stack standing on its body, spread over it, flickering
 // out of step, drawn over it
 fn flames(
-    sorted: *Sorted,
+    sorted: *EngineSorted,
     mob_table: *const EntitiesMobs,
     statuses: *const EntitiesStatus,
     tick: u32,
@@ -152,7 +153,7 @@ const flame_over = 2;
 const flame_frame_ticks = 5;
 
 pub fn add(
-    sorted: *Sorted,
+    sorted: *EngineSorted,
     mob_table: *const EntitiesMobs,
     statuses: *const EntitiesStatus,
     tick: u32,
@@ -180,7 +181,7 @@ pub fn add(
         for (0..statuses.stacks(carrier, kind)) |_| {
             const x = @round(left + pip * gap_px) - fatigue.mid_px;
             const y = @round(mid[1]) - fatigue.mid_px;
-            const pip_key = key + Sorted.key_bias.poise_bar;
+            const pip_key = key + key_bias.poise_bar;
             sorted.add_keyed(
                 engine_sheet_cell.flat(engine_sheet_cell.sprite(x, y, cell, 1, 1)),
                 pip_key,
@@ -225,7 +226,7 @@ test "a burning mob's hp bar: red to its hp, the burning px darker, none unburnt
     const t = std.testing;
     var game = Game.init_plain();
     const carrier = EntitiesStatus.Carrier.mob(0);
-    var buffers: Sorted.Buffers(2 * mobs.bar_w + 2, 0) = .{};
+    var buffers: EngineSorted.Buffers(2 * mobs.bar_w + 2, 0) = .{};
     var sorted = buffers.sorted();
     hp_bar(&sorted, &game.mobs, &game.statuses, 0, 0);
     try t.expectEqual(0, sorted.n);

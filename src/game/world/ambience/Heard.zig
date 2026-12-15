@@ -1,7 +1,7 @@
 //! what is heard this tick: sounds with gain, pan and pitch from their distance
 
 const std = @import("std");
-const sfx = @import("../sfx.zig");
+const audio_sfx = @import("../../audio/sfx.zig");
 const recipes = @import("recipes");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const EngineRng = @import("engine:Rng.zig");
@@ -27,17 +27,18 @@ pub fn add_pitched(self: *Heard, sound: recipes.Id, gain: u8, pan: i8, pitch: i3
     const bits = EngineRng.mix(self.tick, @as(u32, @backingInt(sound)) + 100);
     const pitch_off: i32 = @as(i32, @intCast(bits % (2 * pitch_jitter + 1))) - pitch_jitter;
     const down = @as(f32, @floatFromInt(bits >> 8 & 255)) / 255 * gain_jitter;
-    const jittered = gain_of(@as(f32, @floatFromInt(gain)) / EngineAudioMixer.full * (1 - down));
+    const share = @as(f32, @floatFromInt(gain)) / EngineAudioMixer.full;
+    const jittered = EngineAudioMixer.gain_of(share * (1 - down));
     self.shots.put(sound, jittered, pan, @intCast(std.math.clamp(pitch + pitch_off, -127, 127)));
 }
 
 pub fn add_at(self: *Heard, sound: recipes.Id, offset: [2]f32, reach: f32) void {
     const distance = engine_vecmath.len(offset);
-    self.add(sound, falloff(distance, reach), sfx.pan_of(offset[0]));
+    self.add(sound, EngineAudioMixer.falloff(distance, reach), audio_sfx.pan_of(offset[0]));
 }
 
 pub fn bed(self: *Heard, which: beds.Bed, share: f32, pan: i8) void {
-    self.levels.set(which, .{ .gain = gain_of(share), .pan = pan });
+    self.levels.set(which, .{ .gain = EngineAudioMixer.gain_of(share), .pan = pan });
 }
 
 pub fn call_from(
@@ -67,10 +68,6 @@ pub const pitch_jitter = 6;
 pub const gain_jitter = 0.25;
 pub const calls_per_tick_most = 4;
 
-pub fn gain_of(share: f32) u8 {
-    return @intFromFloat(@round(std.math.clamp(share, 0, 1) * EngineAudioMixer.full));
-}
-
 pub const Calls = struct {
     items: [calls_per_tick_most]engine_audio_makers_call.Event = undefined,
     len: u8 = 0,
@@ -81,7 +78,7 @@ pub const Calls = struct {
 };
 
 pub fn scatter(bits: u32) i8 {
-    const spread: i32 = @intFromFloat(sfx.widest * engine_audio_panning.side);
+    const spread: i32 = @intFromFloat(audio_sfx.widest * engine_audio_panning.side);
     const width: u32 = @intCast(2 * spread + 1);
     const offset: i32 = @intCast(bits % width);
     return @intCast(offset - spread);
@@ -92,11 +89,7 @@ pub fn within(offset: ?@Vector(2, f32), reach: f32) ?@Vector(2, f32) {
     return if (@reduce(.Add, near_offset * near_offset) < reach * reach) near_offset else null;
 }
 
-pub fn falloff(distance: f32, reach: f32) u8 {
-    const near = std.math.clamp(1 - distance / reach, 0, 1);
-    return @intFromFloat(@round(near * near * EngineAudioMixer.full));
-}
-
 pub fn closeness(tiles: u8, reach: f32) f32 {
-    return @as(f32, @floatFromInt(falloff(@floatFromInt(tiles), reach))) / EngineAudioMixer.full;
+    const gain = EngineAudioMixer.falloff(@floatFromInt(tiles), reach);
+    return @as(f32, @floatFromInt(gain)) / EngineAudioMixer.full;
 }

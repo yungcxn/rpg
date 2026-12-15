@@ -1,6 +1,7 @@
 //! the skill tree menu's state: cursor, view glide, confirm hold, bloom and info line
 
 const std = @import("std");
+const engine_ease = @import("engine:ease.zig");
 const skilltree_nodes = @import("../skilltree/nodes.zig");
 const skilltree_spots = @import("../skilltree/spots.zig");
 const Skilltree = @import("../Skilltree.zig");
@@ -89,17 +90,13 @@ pub fn rising(self: *const Menu) bool {
 
 pub fn rise_of(self: *const Menu) f32 {
     if (self.rise_t >= rise_ticks) return 1;
-    return eased(@as(f32, @floatFromInt(self.rise_t)) / rise_ticks);
+    return engine_ease.smoothstep(@as(f32, @floatFromInt(self.rise_t)) / rise_ticks);
 }
 
 pub fn slide_of(self: *const Menu) f32 {
     if (self.rise_t <= rise_ticks) return 0;
     if (self.rise_t >= open_ticks) return 1;
-    return eased(@as(f32, @floatFromInt(self.rise_t - rise_ticks)) / slide_ticks);
-}
-
-pub fn eased(t: f32) f32 {
-    return t * t * (3 - 2 * t);
+    return engine_ease.smoothstep(@as(f32, @floatFromInt(self.rise_t - rise_ticks)) / slide_ticks);
 }
 
 fn rise(self: *Menu, input: Input) void {
@@ -113,7 +110,7 @@ fn rise(self: *Menu, input: Input) void {
     if (self.rise_t <= rise_ticks) {
         const t = @as(f32, @floatFromInt(self.rise_t)) / rise_ticks;
         const to = spot_of(self.node);
-        self.focus = .{ to[0], rise_from_y + (to[1] - rise_from_y) * eased(t) };
+        self.focus = .{ to[0], rise_from_y + (to[1] - rise_from_y) * engine_ease.smoothstep(t) };
     }
 }
 

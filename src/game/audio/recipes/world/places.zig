@@ -1,7 +1,7 @@
 //! chip recipes of places: sparks, water, creaks, drips, thunder
 
 const engine_audio_synth = @import("engine:audio/synth.zig");
-const parts = @import("../parts.zig");
+const engine_audio_segments = @import("engine:audio/segments.zig");
 
 pub const spark: []const engine_audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.03, .freq = 12000, .vol = 0.16 },
@@ -56,11 +56,11 @@ const rumble: engine_audio_synth.Segment = .{
     .soft = 0.1,
     .attack = 0.15,
 };
-pub const thunder: []const engine_audio_synth.Segment = &parts.tremolo(
-    parts.with(rumble, .{ .vol = 0.16, .soft = 0.07 }),
+pub const thunder: []const engine_audio_synth.Segment = &engine_audio_segments.tremolo(
+    engine_audio_segments.with(rumble, .{ .vol = 0.16, .soft = 0.07 }),
     4,
     0.5,
 );
 pub const thunder_near: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
     .{ .wave = .noise, .dur = 0.08, .freq = 3000, .freq_end = 1200, .vol = 0.3, .soft = 0.5 },
-} ++ parts.tremolo(rumble, 5, 0.5));
+} ++ engine_audio_segments.tremolo(rumble, 5, 0.5));

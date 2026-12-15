@@ -26,10 +26,12 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   window, keys, pad, clock), the vulkan Renderer (Renderer/), shaders/ (the gpu code and its layout;
   hash.zig and dither.zig the u32 hashes and the 4x4 bayer cpu and gpu share), perf.zig and
   frame_stats.zig (the clock and frame numbers it ships), frame.zig and input.zig (what the game
-  hands it, what the platform reports), cull.zig, daylight.zig, vecmath.zig and Rng.zig,
+  hands it, what the platform reports), cull.zig and Sorted.zig (the frame's y sorted sprites),
+  daylight.zig, vecmath.zig, ease.zig, Bresenham.zig and Rng.zig,
   particles.zig (the pool's motion over a game's kinds), text.zig (pen, fit and wrap over a game's
-  font), sheet/ (cells, strips), tiles/ (grid, band, sight), data/, audio/ (makers/: the live sound
-  makers; the per tick sound set), dump.zig (the state dump by reflection), Host.zig (what an exe
+  font), sheet/ (cells, strips, three slice runs), tiles/ (grid, band, sight), data/, audio/
+  (makers/: the live sound makers; the per tick sound set, segments.zig the recipe shapes, Bank.zig
+  a game's encoded sounds), dump.zig (the state dump by reflection), Host.zig (what an exe
   hands a game library, its Api and layout stamp), dev/ (captures, meter, golden, exhaustive, test
   reach: what only checks; Reload.zig the library swap).
   Never imports game code (zig rejects a path outside a module); the shaders' spirv builds
@@ -42,8 +44,9 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   (Player, View, items, cards, skilltree) stay at the top (a module imports only below its
   root's folder); never x/x.zig (layers checks); every file
   lives in its layer's folder (kb/design/code.txt layout): art at the bottom (sheet cells,
-  palette, Dir), then the parts in their order (agent/tools/layers.zig ranks): fight fx, world
-  (terrain), entities, overworld (the map), audio, skilltree, items, player, cards, input, ui;
+  palette, Dir), then the parts in their order (agent/tools/layers.zig ranks): fight fx audio
+  (sources and playback), world (terrain, ambience), entities, overworld (the map), skilltree,
+  items, player, cards, input, ui;
   systems/ beside the Game.zig hub (what works on the whole run; its folders mirror the parts),
   then view (drawing) and dev on top. A part never imports Game, systems, view or a part above
   it; test blocks and test files may.

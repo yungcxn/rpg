@@ -12,7 +12,7 @@ const fight_combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
 const entities_mobs_tripod = @import("../../entities/mobs/tripod.zig");
 const Game = @import("../../Game.zig");
-const audio_listener = @import("../audio/listener.zig");
+const world_listener = @import("../world/listener.zig");
 const hits = @import("hits.zig");
 const start_vessel: f32 = Skilltree.start_vessel;
 const test_util = @import("../test_util.zig");
@@ -304,12 +304,12 @@ test "a bang breaks the bar of a mob in its cone and hurts it; the birds keep qu
     game.mobs.timer[0] = 1;
     test_util.still(&game, 1);
     const hp = game.mobs.hp[1];
-    try t.expect(!audio_listener.scared(&game.hush, game.player.feet_middle()));
+    try t.expect(!world_listener.scared(&game.hush, game.player.feet_middle()));
     bang(&game, false);
     try t.expect(game.mobs.open(1) and game.mobs.hp[1] == hp - banger_harm);
-    try t.expect(audio_listener.scared(&game.hush, game.player.feet_middle()));
+    try t.expect(world_listener.scared(&game.hush, game.player.feet_middle()));
     game.hush.age = entities_mobs_kinds.table.get(.banger).blast.?.hush_ticks;
-    try t.expect(!audio_listener.scared(&game.hush, game.player.feet_middle()));
+    try t.expect(!world_listener.scared(&game.hush, game.player.feet_middle()));
 }
 
 test "at night a banger holds its fire" {

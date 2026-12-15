@@ -225,7 +225,7 @@
         {
           "id": "sound-owners",
           "title": "bystanders: ambience to world/, audio ranked 1, player and particle sounds to owners",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "kb/design/dev.txt bystanders (the user 2026-12-15); form kits go with scatter-forms",
             "cable_spark leaves ambience with it (fx and lights read it)"
@@ -234,11 +234,35 @@
         {
           "id": "engine-generic",
           "title": "sweep src/game for generic audio and graphics code no game names; move it to engine",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "the user 2026-12-15: a lot of audio is generic and could live in engine, same graphics",
-            "candidates: recipes/parts.zig helpers, sfx pan and gain, mixer tables, view helpers",
-            "with sound-owners: audio/ keeps game sources only; measure, list, ask, move"
+            "audio listed (agent/scratch/engine_generic.txt a1-a9); graphics scan running",
+            "then: list, ask, move"
+          ]
+        },
+        {
+          "id": "engine-dupes",
+          "title": "engine home for duplicates: semitone pitch, pitch margin, falloff, smoothstep, lerp",
+          "state": "done",
+          "notes": [
+            "scratch/engine_generic.txt a1-a3, g1; the user 2026-12-15: fits engine, lands there"
+          ]
+        },
+        {
+          "id": "engine-audio",
+          "title": "engine: segment transforms, the sound bank, fft and brightness, pan_of",
+          "state": "done",
+          "notes": [
+            "agent/scratch/engine_generic.txt a4-a7; timbres and tuning stay game"
+          ]
+        },
+        {
+          "id": "engine-graphics",
+          "title": "engine: Sorted, Strip helpers, 3-slice, tinted, bezier, polyline, pixel line, small ones",
+          "state": "done",
+          "notes": [
+            "agent/scratch/engine_generic.txt g2-g8, a8, a9 and the small list; key_bias stays game"
           ]
         },
         {
@@ -338,7 +362,8 @@
           "state": "ready",
           "notes": [
             "also: overworld.camera(view_camera.focus(player, look), view) in ~15 places",
-            "engine: root.zig's refAllDecls went; an engine decl nothing uses compiles nowhere"
+            "engine: root.zig's refAllDecls went; an engine decl nothing uses compiles nowhere",
+            "tools/art Grid.seg is engine Bresenham.zig again (libs.art is built before engine)"
           ]
         },
         {

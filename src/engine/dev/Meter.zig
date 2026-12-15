@@ -231,6 +231,146 @@ pub fn tone_power(samples: []const i16, freq: f64, rate: u32) f64 {
     return tone.power();
 }
 
+/// the goertzel power at `freq` over the louder semitone neighbour: a held note reads high
+pub fn pitch_margin(samples: []const i16, freq: f64, rate: u32) f64 {
+    const semitone = comptime std.math.pow(f64, 2, 1.0 / 12.0);
+    const up = tone_power(samples, freq * semitone, rate);
+    const down = tone_power(samples, freq / semitone, rate);
+    return tone_power(samples, freq, rate) / @max(up, down);
+}
+
+/// the share of the energy under `hz` (the dc taken out first: a pulse's mean is no body)
+pub fn low_share(samples: []const i16, hz: f32, rate: u32) f32 {
+    const rate_hz: f32 = @floatFromInt(rate);
+    const dc_pole = 1 - @exp(-std.math.tau * 30 / rate_hz);
+    const pole = 1 - @exp(-std.math.tau * hz / rate_hz);
+    var dc: f32 = 0;
+    var once: f32 = 0;
+    var twice: f32 = 0;
+    var low: f64 = 0;
+    var all: f64 = 0;
+    for (samples) |sample| {
+        dc += dc_pole * (@as(f32, @floatFromInt(sample)) - dc);
+        const level = @as(f32, @floatFromInt(sample)) - dc;
+        once += pole * (level - once);
+        twice += pole * (once - twice);
+        low += twice * twice;
+        all += level * level;
+    }
+    return @floatCast(low / all);
+}
+
+/// the share of the energy in one narrow tone inside the band `low_hz` to `high_hz`, frame by
+/// frame (1024 samples, hann, half overlap): what reads as a squeak
+pub fn narrow_tone(samples: []const i16, rate: u32, low_hz: f32, high_hz: f32) f32 {
+    const n = 1024;
+    var re: [n]f32 = undefined;
+    var im: [n]f32 = undefined;
+    var tone: f32 = 0;
+    var all: f32 = 0;
+    var at: usize = 0;
+    while (at + n / 2 < samples.len) : (at += n / 2) {
+        for (&re, &im, 0..) |*real, *imaginary, k| {
+            const v: f32 = if (at + k < samples.len) @floatFromInt(samples[at + k]) else 0;
+            const window = 0.5 - 0.5 * @cos(std.math.tau * @as(f32, @floatFromInt(k)) / n);
+            real.* = v * window;
+            imaginary.* = 0;
+        }
+        fft(&re, &im);
+        var best: usize = 3;
+        var energy: f32 = 0;
+        for (3..n / 2) |k| {
+            const power = re[k] * re[k] + im[k] * im[k];
+            energy += power;
+            if (power > re[best] * re[best] + im[best] * im[best]) best = k;
+        }
+        var near: f32 = 0;
+        for (best - 1..@min(best + 2, n / 2)) |k| near += re[k] * re[k] + im[k] * im[k];
+        const hz = @as(f32, @floatFromInt(best)) * @as(f32, @floatFromInt(rate)) / n;
+        if (hz > low_hz and hz < high_hz) tone += near;
+        all += energy;
+    }
+    return tone / @max(all, 1);
+}
+
+/// in place radix 2 fft, `re.len` a power of two
+pub fn fft(re: []f32, im: []f32) void {
+    const n = re.len;
+    var j: usize = 0;
+    for (1..n) |i| {
+        var bit = n >> 1;
+        while (j & bit != 0) : (bit >>= 1) j ^= bit;
+        j ^= bit;
+        if (i < j) {
+            std.mem.swap(f32, &re[i], &re[j]);
+            std.mem.swap(f32, &im[i], &im[j]);
+        }
+    }
+    var len: usize = 2;
+    while (len <= n) : (len <<= 1) {
+        const turn = -std.math.tau / @as(f32, @floatFromInt(len));
+        var i: usize = 0;
+        while (i < n) : (i += len) {
+            for (0..len / 2) |k| {
+                const wr = @cos(turn * @as(f32, @floatFromInt(k)));
+                const wi = @sin(turn * @as(f32, @floatFromInt(k)));
+                const h = i + k + len / 2;
+                const vr = re[h] * wr - im[h] * wi;
+                const vi = re[h] * wi + im[h] * wr;
+                re[h] = re[i + k] - vr;
+                im[h] = im[i + k] - vi;
+                re[i + k] += vr;
+                im[i + k] += vi;
+            }
+        }
+    }
+}
+
+/// the cracks a sound strikes: 5 ms frames whose step energy passes half the loudest, apart by
+/// a fall under a fifth of it; `first` when the first lands, in seconds
+pub const Strikes = struct { n: usize, first: f32 };
+
+pub fn strikes(samples: []const i16, rate: u32) Strikes {
+    const frame = rate / 200;
+    const frames = samples.len / frame;
+    var top: f32 = 0;
+    for (0..frames) |f| top = @max(top, step_energy(samples, f, frame));
+    var out: Strikes = .{ .n = 0, .first = 0 };
+    var quiet = true;
+    for (0..frames) |f| {
+        const energy = step_energy(samples, f, frame);
+        if (quiet and energy > top / 2) {
+            if (out.n == 0) out.first =
+                @as(f32, @floatFromInt(f * frame)) / @as(f32, @floatFromInt(rate));
+            out.n += 1;
+            quiet = false;
+        } else if (energy < top / 5) quiet = true;
+    }
+    return out;
+}
+
+fn step_energy(samples: []const i16, f: usize, frame: usize) f32 {
+    var energy: f32 = 0;
+    for (@max(f * frame, 1)..(f + 1) * frame) |i| {
+        const step: f32 = @floatFromInt(@as(i32, samples[i]) - samples[i - 1]);
+        energy += step * step;
+    }
+    return energy;
+}
+
+/// the energy of the sample to sample steps over the energy (a low tone near 0, white noise
+/// near 2): hiss under a voice shows here, not in its loudness
+pub fn brightness(samples: []const i16) f32 {
+    var steps: f64 = 0;
+    var energy: f64 = 0;
+    for (samples[1..], samples[0 .. samples.len - 1]) |sample, before| {
+        const step: f64 = @as(f64, @floatFromInt(sample)) - @as(f64, @floatFromInt(before));
+        steps += step * step;
+        energy += @as(f64, @floatFromInt(sample)) * @as(f64, @floatFromInt(sample));
+    }
+    return @floatCast(steps / energy);
+}
+
 // one filter stage, b over a normalized to a0 = 1
 pub const Biquad = struct { b: [3]f64, a: [2]f64 };
 
@@ -519,4 +659,32 @@ test "loudness: gates drop a stretch under -70 lufs and one 10 lu under the rest
     sine_into(&loudness, -36, 5, &at);
     sine_into(&loudness, -23, 20, &at);
     try std.testing.expectApproxEqAbs(@as(f32, -23), loudness.integrated().?, 0.1);
+}
+
+test "fft: a sine on bin 8 puts its power there; brightness: a hum is dark, a buzz bright" {
+    const n = 64;
+    var re: [n]f32 = undefined;
+    var im: [n]f32 = @splat(0);
+    for (&re, 0..) |*real, i| real.* = @sin(std.math.tau * 8 * @as(f32, @floatFromInt(i)) / n);
+    fft(&re, &im);
+    for (1..n / 2) |k| if (k != 8) try std.testing.expect(@abs(re[k]) + @abs(im[k]) < 0.01);
+    try std.testing.expectApproxEqAbs(@as(f32, n / 2), @abs(im[8]), 0.01);
+
+    var hum: [800]i16 = undefined;
+    var buzz: [800]i16 = undefined;
+    for (&hum, &buzz, 0..) |*low, *high, i| {
+        low.* = @intFromFloat(8000 * @sin(std.math.tau * @as(f32, @floatFromInt(i)) / 160));
+        high.* = if (i % 2 == 0) 8000 else -8000;
+    }
+    try std.testing.expect(brightness(&hum) < 0.01 and brightness(&buzz) > 3.9);
+}
+
+test "strikes: two cracks apart by silence are two, the first at its time" {
+    const rate = 32000;
+    var samples: [rate / 2]i16 = @splat(0);
+    samples[rate / 10] = 20000;
+    samples[rate * 3 / 10] = -20000;
+    const found = strikes(&samples, rate);
+    try std.testing.expectEqual(@as(usize, 2), found.n);
+    try std.testing.expectApproxEqAbs(@as(f32, 0.1), found.first, 0.006);
 }

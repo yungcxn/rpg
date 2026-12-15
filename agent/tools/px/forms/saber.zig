@@ -10,6 +10,7 @@ const fx = @import("fx.zig");
 const slash = @import("slash.zig");
 const art = @import("art");
 const engine_vecmath = @import("engine:vecmath.zig");
+const engine_ease = @import("engine:ease.zig");
 
 const floor = fx.ground - 1;
 const rad = std.math.pi / 180.0;
@@ -19,17 +20,6 @@ pub const Move = enum { chop, thrust };
 pub const frames = 26;
 pub const width = 150;
 
-pub const Ease = enum { cubic, quart, expo };
-
-pub fn ease_out(ease: Ease, p: f64) f64 {
-    const q = std.math.clamp(p, 0, 1);
-    return switch (ease) {
-        .cubic => 1 - std.math.pow(f64, 1 - q, 3),
-        .quart => 1 - std.math.pow(f64, 1 - q, 4),
-        .expo => if (q >= 1) 1 else 1 - std.math.pow(f64, 2, -10 * q),
-    };
-}
-
 const Level = struct {
     style: art.blade_saber.Style,
     len: usize,
@@ -37,7 +27,7 @@ const Level = struct {
     ignite: usize,
     dash: f64,
     dash_frames: usize,
-    ease: Ease,
+    ease: engine_ease.Curve,
     bands: []const palette.Color,
     lance: []const palette.Color,
     tip_round: usize,
@@ -124,7 +114,7 @@ fn timeline(level: Level, move: Move) [frames]Pose {
     }
     var dx: f64 = 0;
     if (move == .thrust) for (1..level.dash_frames) |i| {
-        dx = level.dash * ease_out(level.ease, fx.float(i) / fx.float(level.dash_frames));
+        dx = level.dash * engine_ease.out(level.ease, fx.float(i) / fx.float(level.dash_frames));
         out[t] = .{ .arc = true, .frame = 1, .phase = 1, .beam = 1, .smear = 0, .dash = dx };
         t += 1;
     };
@@ -518,15 +508,6 @@ fn ignite(canvas: Canvas, level_index: usize, i: usize, hand: [2]f64, deg: f64) 
             );
             fx.star(canvas, at[0], at[1], 4, 4, &.{ .snow, .lime });
         },
-    }
-}
-
-test "the dash eases out: fast first, slower after, ends at its distance" {
-    for ([_]Ease{ .cubic, .quart, .expo }) |e| {
-        try std.testing.expectApproxEqAbs(@as(f64, 1), ease_out(e, 1), 1e-9);
-        const first = ease_out(e, 0.25) - ease_out(e, 0);
-        const last = ease_out(e, 1) - ease_out(e, 0.75);
-        try std.testing.expect(first > 3 * last);
     }
 }
 

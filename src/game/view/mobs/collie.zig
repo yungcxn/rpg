@@ -70,8 +70,12 @@ pub fn sprite(seen: Seen, i: usize) engine_shaders_layout.Sprite {
         .stagger => .{ art_mobs_collie.hurt.get(dir), @backingInt(art_mobs_collie.Hurt.hit) },
         .open => .{ art_mobs_collie.hurt.get(dir), @backingInt(art_mobs_collie.Hurt.dazed) },
         .down => .{
-            timings.mirrored(art_mobs_collie.death, dir),
-            timings.death_frame(mobs.row(i).death, mobs.timer[i], art_mobs_collie.death.frames),
+            EngineSheetStrip.mirrored(art_mobs_collie.death, dir),
+            EngineSheetStrip.countdown_frame(
+                mobs.row(i).death,
+                mobs.timer[i],
+                art_mobs_collie.death.frames,
+            ),
         },
         .gap, .again, .guard, .flipped, .brace, .hiss, .bang, .vent, .turn => unreachable,
         .plant, .count, .burst, .cool, .fold, .blind, .roll, .file => unreachable,

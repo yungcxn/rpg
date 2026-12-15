@@ -1,6 +1,8 @@
 //! the skill tree menu: the atlas as a view through the tree, nodes, bloom, cursor, board
 
 const std = @import("std");
+const engine_vecmath = @import("engine:vecmath.zig");
+const engine_ease = @import("engine:ease.zig");
 const ui_skilltree_words = @import("../../ui/skilltree_words.zig");
 const skilltree_spots = @import("../../skilltree/spots.zig");
 const skilltree_nodes = @import("../../skilltree/nodes.zig");
@@ -73,38 +75,6 @@ fn owned_in(skilltree: *const Skilltree, branch: skilltree_nodes.Branch) [2]u32 
         have += @intFromBool(skilltree.owned.contains(node));
     }
     return .{ have, all };
-}
-
-fn lead_len(lead: []const [2]u16) f32 {
-    var total: f32 = 0;
-    for (lead[0 .. lead.len - 1], lead[1..]) |from, to| total += dist(from, to);
-    return total;
-}
-
-fn dist(from: [2]u16, to: [2]u16) f32 {
-    const dx = @as(f32, @floatFromInt(to[0])) - @as(f32, @floatFromInt(from[0]));
-    const dy = @as(f32, @floatFromInt(to[1])) - @as(f32, @floatFromInt(from[1]));
-    return @sqrt(dx * dx + dy * dy);
-}
-
-fn lead_at(lead: []const [2]u16, along: f32) [2]f32 {
-    var acc: f32 = 0;
-    for (lead[0 .. lead.len - 1], lead[1..]) |from, to| {
-        const length = dist(from, to);
-        if (acc + length >= along and length > 0) {
-            const share = (along - acc) / length;
-            const from_x: f32 = @floatFromInt(from[0]);
-            const from_y: f32 = @floatFromInt(from[1]);
-            const to_x: f32 = @floatFromInt(to[0]);
-            const to_y: f32 = @floatFromInt(to[1]);
-            const x = from_x + (to_x - from_x) * share;
-            const y = from_y + (to_y - from_y) * share;
-            return .{ @round(x), @round(y) };
-        }
-        acc += length;
-    }
-    const last = lead[lead.len - 1];
-    return .{ @floatFromInt(last[0]), @floatFromInt(last[1]) };
 }
 
 pub fn draw(
@@ -182,11 +152,11 @@ fn bloom(out: []engine_shaders_layout.Sprite, anim: UiSkilltreeMenu.Anim, cam: [
     const middle_x, const middle_y = bud_middle(at, cam);
     if (UiSkilltreeMenu.light_of(anim)) |progress| {
         const lead = skilltree_spots.spots.get(anim.node).twig;
-        const head = UiSkilltreeMenu.eased(progress) * lead_len(lead);
+        const head = engine_ease.smoothstep(progress) * engine_vecmath.path_len(lead);
         for (trail) |step| {
             const along = head - @as(f32, @floatFromInt(step)) * twig_step;
             if (along < 0) break;
-            const spot = lead_at(lead, along);
+            const spot = engine_vecmath.path_at(lead, along);
             const which: art_menu_skilltree.Small = which: {
                 if (step < 3) break :which .light_big;
                 if (step < 9) break :which .light_mid;

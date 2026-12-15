@@ -9,10 +9,10 @@ const engine_audio_synth = @import("engine:audio/synth.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const calls = @import("calls.zig");
 const call_ids = @import("call_ids.zig");
-const tables = @import("../tables.zig");
+const tables = @import("tables.zig");
 const ambience = @import("../ambience.zig");
 const Where = @import("Where.zig");
-const probe = @import("../probe.zig");
+const probe = @import("probe.zig");
 const recipes = @import("recipes");
 const beds = @import("beds.zig");
 const Heard = @import("Heard.zig");
@@ -285,19 +285,6 @@ test "places: frogs and water louder nearer the pond, woodpecker by day" {
     );
 }
 
-test "falloff: full at the source, quieter away, silent at the reach" {
-    const t = std.testing;
-    try t.expectEqual(@as(u8, EngineAudioMixer.full), Heard.falloff(0, 6));
-    try t.expect(
-        Heard.falloff(
-            2,
-            6,
-        ) < EngineAudioMixer.full and Heard.falloff(2, 6) > Heard.falloff(4, 6),
-    );
-    try t.expectEqual(@as(u8, 0), Heard.falloff(6, 6));
-    try t.expectEqual(@as(u8, 0), Heard.falloff(9, 6));
-}
-
 test "sounds from a place come from its side, louder nearer" {
     const t = std.testing;
     var left: ?Heard = null;
@@ -459,7 +446,7 @@ fn takes_lufs(s: ambience.RelicSound, tiles: u8, is_live: bool) !f32 {
         } else {
             heard.add(
                 baked(s),
-                Heard.falloff(@floatFromInt(tiles), ambience.relic_heard),
+                EngineAudioMixer.falloff(@floatFromInt(tiles), ambience.relic_heard),
                 pan,
             );
             const shot = heard.shots.slice()[0];

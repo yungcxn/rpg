@@ -1,4 +1,4 @@
-//! building blocks of chip sound recipes: tremolo, relay, gust, rest and more
+//! the game's chip timbres the recipes share: relay, ting, spool, gust and the note pitches
 
 const std = @import("std");
 const engine_audio_synth = @import("engine:audio/synth.zig");
@@ -7,64 +7,6 @@ pub const a5 = 880.0;
 pub const c6 = 1046.5;
 pub const a6 = 1760.0;
 pub const e6 = 1318.5;
-
-pub fn tremolo(
-    comptime base: engine_audio_synth.Segment,
-    comptime hz: f32,
-    comptime depth: f32,
-) [pieces_of(base, hz)]engine_audio_synth.Segment {
-    const count = pieces_of(base, hz);
-    var out: [count]engine_audio_synth.Segment = undefined;
-    const freq_last = base.freq_end orelse base.freq;
-    const duty_last = base.duty_end orelse base.duty;
-    for (&out, 0..) |*piece, i| {
-        const start_share = @as(f32, @floatFromInt(i)) / count;
-        const end_share = @as(f32, @floatFromInt(i + 1)) / count;
-        const low = 1 - depth;
-        const volume_scale_start: f32 = if (i % 2 == 0) 1 else low;
-        const volume_scale_end: f32 = if (i % 2 == 0) low else 1;
-        piece.* = base;
-        piece.dur = base.dur / count;
-        piece.freq = base.freq + (freq_last - base.freq) * start_share;
-        piece.freq_end = base.freq + (freq_last - base.freq) * end_share;
-        piece.duty = base.duty + (duty_last - base.duty) * start_share;
-        piece.duty_end = base.duty + (duty_last - base.duty) * end_share;
-        piece.vol = (base.vol + (base.vol_end - base.vol) * start_share) * volume_scale_start;
-        piece.vol_end = (base.vol + (base.vol_end - base.vol) * end_share) * volume_scale_end;
-        piece.attack = if (i == 0) base.attack else 0;
-    }
-    return out;
-}
-
-pub fn pieces_of(comptime base: engine_audio_synth.Segment, comptime hz: f32) usize {
-    return pieces_in(base.dur, hz);
-}
-
-pub fn pieces_in(comptime dur: f32, comptime hz: f32) usize {
-    return @max(1, @as(usize, @intFromFloat(@round(dur * hz * 2))));
-}
-
-pub fn with(
-    comptime base: engine_audio_synth.Segment,
-    comptime changes: anytype,
-) engine_audio_synth.Segment {
-    var out = base;
-    for (std.meta.fieldNames(@TypeOf(changes))) |name| @field(out, name) = @field(changes, name);
-    return out;
-}
-
-// every segment's loudness times `g`
-pub fn at_gain(
-    comptime segments: anytype,
-    comptime gain: f32,
-) [segments.len]engine_audio_synth.Segment {
-    var out = segments;
-    for (&out) |*each| {
-        each.vol *= gain;
-        each.vol_end *= gain;
-    }
-    return out;
-}
 
 pub fn relay(comptime hz: f32, comptime vol: f32) [2]engine_audio_synth.Segment {
     return .{
@@ -86,9 +28,6 @@ pub fn relay(comptime hz: f32, comptime vol: f32) [2]engine_audio_synth.Segment 
             .attack = 0.001,
         },
     };
-}
-pub fn rest(comptime dur: f32) engine_audio_synth.Segment {
-    return .{ .wave = .noise, .dur = dur, .freq = 3000, .vol = 0 };
 }
 pub fn ting(comptime hz: f32, comptime vol: f32) engine_audio_synth.Segment {
     return .{

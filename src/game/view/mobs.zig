@@ -1,6 +1,7 @@
 //! a mob as a sprite: the grazer, the dispatch to the kinds, the poise bar
 
 const std = @import("std");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const world_lighting = @import("../world/lighting.zig");
 const overworld = @import("../overworld.zig");
 const Game = @import("../Game.zig");
@@ -17,7 +18,8 @@ const mobs_crab = @import("mobs/crab.zig");
 const mobs_collie = @import("mobs/collie.zig");
 const mobs_banger = @import("mobs/banger.zig");
 const mobs_lamp = @import("mobs/lamp.zig");
-const Sorted = @import("Sorted.zig");
+const EngineSorted = @import("engine:Sorted.zig");
+const key_bias = @import("key_bias.zig");
 const MobsSeen = @import("mobs/Seen.zig");
 const art_mobs_banger = @import("../art/mobs/banger.zig");
 const art_mobs_collie = @import("../art/mobs/collie.zig");
@@ -102,7 +104,7 @@ pub fn sprite(game: *const Game, i: usize) engine_shaders_layout.Sprite {
     };
 }
 
-pub fn poise_bar(sorted: *Sorted, mobs: *const EntitiesMobs, i: usize, key: f32) void {
+pub fn poise_bar(sorted: *EngineSorted, mobs: *const EntitiesMobs, i: usize, key: f32) void {
     const rest = mobs.poise_rest[i];
     if (rest == 0 or !mobs.alive(i)) return;
     const fill = bar_w * @as(u32, mobs.poise[i]) / mobs.row(i).poise;
@@ -120,7 +122,7 @@ pub fn poise_bar(sorted: *Sorted, mobs: *const EntitiesMobs, i: usize, key: f32)
         const cell = fx_particles.shape_cell(.dot, if (lit) color else .ink, lit);
         const at = left + @as(f32, @floatFromInt(column));
         const bar = engine_sheet_cell.flat(engine_sheet_cell.sprite(at, top, cell, 1, 1));
-        sorted.add_keyed(bar, key + Sorted.key_bias.poise_bar);
+        sorted.add_keyed(bar, key + key_bias.poise_bar);
     }
 }
 
@@ -337,13 +339,15 @@ test "the whirr spans the spin's wind up and turn, the hubcap lands on the death
     try t.expectEqual(@as(f32, @floatFromInt(spin.windup)) / tps, recipes.crab_spin_windup);
     try t.expectEqual(@as(f32, @floatFromInt(spin.active)) / tps, recipes.crab_spin_active);
     const turn: f32 = @floatFromInt(spin.windup + spin.active);
-    const whirr: f32 = @floatFromInt(audio_sfx.clip(.crab_whirr).len);
+    const whirr: f32 = @floatFromInt(audio_sfx.bank.clip(.crab_whirr).len);
     try t.expect(whirr / engine_audio_synth.rate > turn / tps);
     const lands: u16 = @intFromFloat(@round(recipes.crab_cap_lands * tps));
     const last = art_mobs_crab.death.frames - 1;
     const death_frames = art_mobs_crab.death.frames;
-    try t.expectEqual(last, timings.death_frame(row.death, row.death - lands, death_frames));
-    try t.expect(timings.death_frame(row.death, row.death - lands + 1, death_frames) < last);
+    const landed = EngineSheetStrip.countdown_frame(row.death, row.death - lands, death_frames);
+    const before = EngineSheetStrip.countdown_frame(row.death, row.death - lands + 1, death_frames);
+    try t.expectEqual(last, landed);
+    try t.expect(before < last);
 }
 
 pub fn eye_light(

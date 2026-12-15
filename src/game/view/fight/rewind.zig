@@ -1,12 +1,13 @@
 //! Homesick's rewind line: the trail traced home in bright pixels on the ground, then fading
 
 const std = @import("std");
+const EngineBresenham = @import("engine:Bresenham.zig");
 const palette = @import("palette");
 const fx_particles = @import("../../fx/particles.zig");
 const fx_particles_kinds = @import("../../fx/particles/kinds.zig");
 const CardsHomesickRewind = @import("../../cards/Homesick/Rewind.zig");
 const CardsHomesick = @import("../../cards/Homesick.zig");
-const Sorted = @import("../Sorted.zig");
+const EngineSorted = @import("engine:Sorted.zig");
 const art_base_sheet = @import("../../art/base/sheet.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
@@ -21,7 +22,7 @@ pub const max_sprites = 2 * max_pairs + 1;
 // px behind the head drawn white hot, cooler after
 const hot_px = 40;
 
-pub fn add(sorted: *Sorted, rewind: *const CardsHomesickRewind, draw_t: f32) void {
+pub fn add(sorted: *EngineSorted, rewind: *const CardsHomesickRewind, draw_t: f32) void {
     var out: [max_sprites]engine_shaders_layout.Sprite = undefined;
     for (sprites(rewind, draw_t, &out)) |sprite| sorted.add_ground(sprite);
 }
@@ -94,24 +95,11 @@ fn to_px(point: [2]f32, feet: [2]f32) Px {
 // appends the px from the last one in `out` to `to`, the last one not again
 fn bresenham(out: *[max_px]Px, start: usize, to: Px) usize {
     var n = start;
-    var pen = out[n - 1];
-    const dx: i32 = @intCast(@abs(to[0] - pen[0]));
-    const dy: i32 = -@as(i32, @intCast(@abs(to[1] - pen[1])));
-    const sx: i32 = if (pen[0] < to[0]) 1 else -1;
-    const sy: i32 = if (pen[1] < to[1]) 1 else -1;
-    var err = dx + dy;
-    while (pen[0] != to[0] or pen[1] != to[1]) {
+    var line: EngineBresenham = .init(out[n - 1], to);
+    _ = line.next();
+    while (line.next()) |point| {
         if (n == max_px) return n;
-        const doubled_err = 2 * err;
-        if (doubled_err >= dy) {
-            err += dy;
-            pen[0] += sx;
-        }
-        if (doubled_err <= dx) {
-            err += dx;
-            pen[1] += sy;
-        }
-        out[n] = pen;
+        out[n] = point;
         n += 1;
     }
     return n;

@@ -283,6 +283,38 @@ pub fn tick_frames(tick: u64) usize {
     return @intCast(end - begin);
 }
 
+/// a share 0..1 of the full gain, clamped
+pub fn gain_of(share: f32) u8 {
+    return @intFromFloat(@round(std.math.clamp(share, 0, 1) * full));
+}
+
+/// the gain of a source `distance` away that is heard to `reach`: a squared fall to 0 there
+pub fn falloff(distance: f32, reach: f32) u8 {
+    const nearness = std.math.clamp(1 - distance / reach, 0, 1);
+    return gain_of(nearness * nearness);
+}
+
+/// the `pitch` that plays `semis` semitones off, clamped to what a voice can play
+pub fn pitch_of(semis: f32) i8 {
+    const speed = @exp2(semis / 12);
+    const steps = @round((speed - 1) * pitch_unit);
+    return @intFromFloat(std.math.clamp(steps, -128, 127));
+}
+
+test "falloff: full at the source, quieter away, silent at the reach" {
+    try std.testing.expectEqual(@as(u8, full), falloff(0, 6));
+    try std.testing.expect(falloff(2, 6) < full and falloff(2, 6) > falloff(4, 6));
+    try std.testing.expectEqual(@as(u8, 0), falloff(6, 6));
+    try std.testing.expectEqual(@as(u8, 0), falloff(9, 6));
+}
+
+test "pitch steps: an octave down is half speed, up clamps at the voice's limit" {
+    try std.testing.expectEqual(@as(i8, 0), pitch_of(0));
+    try std.testing.expectEqual(@as(i8, -128), pitch_of(-12));
+    try std.testing.expectEqual(@as(i8, 127), pitch_of(12));
+    try std.testing.expectEqual(@as(i8, 31), pitch_of(2));
+}
+
 test "a second of ticks renders exactly a second of sound" {
     var count: usize = 0;
     for (1..shaders_layout.ticks_per_second + 1) |tick| count += tick_frames(tick);

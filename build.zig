@@ -370,7 +370,7 @@ fn engine_tables(
 fn recipes_module(b: *std.Build, engine: tools_engine.Table) *std.Build.Module {
     return b.createModule(.{
         .root_source_file = b.path("src/game/audio/recipes.zig"),
-        .imports = &.{engine.get("audio/synth.zig")},
+        .imports = &.{ engine.get("audio/synth.zig"), engine.get("audio/segments.zig") },
     });
 }
 
@@ -473,6 +473,7 @@ fn tools(
         .{ .name = "art", .module = libs.art },
         .{ .name = "blade_room", .module = libs.blade_room },
         engine.host.get("vecmath.zig"),
+        engine.host.get("ease.zig"),
         .{ .name = "swing_frames", .module = file_module(b, "src/game/art/base/swing_frames.zig") },
         engine.host.get("shaders/dither.zig"),
         .{ .name = "menu_atlas", .module = file_module(b, "src/game/art/menu/atlas.zig") },

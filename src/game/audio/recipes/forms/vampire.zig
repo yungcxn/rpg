@@ -1,7 +1,7 @@
 //! the vampire's change in and back as layered cues (systems/forms/vampire_change.zig plays them)
 
 const engine_audio_synth = @import("engine:audio/synth.zig");
-const parts = @import("../parts.zig");
+const engine_audio_segments = @import("engine:audio/segments.zig");
 
 fn lub(hz: f32, vol: f32) engine_audio_synth.Segment {
     return .{
@@ -17,13 +17,13 @@ fn lub(hz: f32, vol: f32) engine_audio_synth.Segment {
 
 // two heartbeats, the second the last: it falls on the white flash, then none
 pub const vamp_in_heart: []const engine_audio_synth.Segment = &.{
-    lub(72, 0.5),     parts.rest(0.07),
+    lub(72, 0.5),                     engine_audio_segments.rest(0.07),
     lub(
         60,
         0.36,
     ),
-    parts.rest(0.42), lub(72, 0.42),
-    parts.rest(0.07), lub(58, 0.3),
+    engine_audio_segments.rest(0.42), lub(72, 0.42),
+    engine_audio_segments.rest(0.07), lub(58, 0.3),
 };
 // a cold breath drawn in through the curl and cut at the flare: no breath out
 pub const vamp_in_breath: []const engine_audio_synth.Segment = &.{
@@ -40,7 +40,7 @@ pub const vamp_in_breath: []const engine_audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.025, .freq = 3200, .vol = 0.16, .soft = 0.35, .attack = 0 },
 };
 // sinew and cloth drawn tight in the deep curl: a low ratcheting creak
-pub const vamp_in_creak: []const engine_audio_synth.Segment = &(parts.tremolo(.{
+pub const vamp_in_creak: []const engine_audio_synth.Segment = &(engine_audio_segments.tremolo(.{
     .wave = .triangle,
     .dur = 0.3,
     .freq = 58,
@@ -98,7 +98,7 @@ pub const vamp_in_flare: []const engine_audio_synth.Segment = &([_]engine_audio_
         .soft = 0.3,
         .attack = 0,
     },
-} ++ parts.tremolo(.{
+} ++ engine_audio_segments.tremolo(.{
     .wave = .noise,
     .dur = 0.26,
     .freq = 1200,
@@ -138,7 +138,7 @@ pub const vamp_in_swell: []const engine_audio_synth.Segment = &.{
 // the red eyes catching: two tiny high blips, the second a semitone sour
 pub const vamp_in_eyes: []const engine_audio_synth.Segment = &.{
     .{ .wave = .pulse, .duty = 0.125, .dur = 0.04, .freq = 2093, .vol = 0.06, .attack = 0.004 },
-    parts.rest(0.03),
+    engine_audio_segments.rest(0.03),
     .{
         .wave = .pulse,
         .duty = 0.125,
@@ -165,7 +165,7 @@ pub const vamp_in_hiss: []const engine_audio_synth.Segment = &.{
 };
 
 // back: the coat drawn in around the body in flaps
-pub const vamp_out_fold: []const engine_audio_synth.Segment = &(parts.tremolo(.{
+pub const vamp_out_fold: []const engine_audio_synth.Segment = &(engine_audio_segments.tremolo(.{
     .wave = .noise,
     .dur = 0.4,
     .freq = 1200,
@@ -217,5 +217,9 @@ pub const vamp_out_sigh: []const engine_audio_synth.Segment = &.{.{
 }};
 // the heart comes back: one beat, a wait, then two
 pub const vamp_out_heart: []const engine_audio_synth.Segment = &.{
-    lub(66, 0.34), parts.rest(0.38), lub(72, 0.5), parts.rest(0.07), lub(60, 0.38),
+    lub(66, 0.34),
+    engine_audio_segments.rest(0.38),
+    lub(72, 0.5),
+    engine_audio_segments.rest(0.07),
+    lub(60, 0.38),
 };

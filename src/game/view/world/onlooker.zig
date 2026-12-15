@@ -1,7 +1,7 @@
 //! the princess, the onlooker, as drawn: facing the player or away
 
 const overworld = @import("../../overworld.zig");
-const Sorted = @import("../Sorted.zig");
+const EngineSorted = @import("engine:Sorted.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_onlooker = @import("../../art/onlooker.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
@@ -16,7 +16,7 @@ const ui_dialogue_reactions = @import("../../ui/dialogue/reactions.zig");
 const bubble_dy = 4;
 
 pub fn add_princess(
-    sorted: *Sorted,
+    sorted: *EngineSorted,
     looker: *const EntitiesOnlooker,
     player: *const Player,
     talk_open: bool,

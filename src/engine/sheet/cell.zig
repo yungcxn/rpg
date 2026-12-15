@@ -75,8 +75,30 @@ pub fn unlit(s: shaders_layout.Sprite) shaders_layout.Sprite {
     return out;
 }
 
+/// every inked px of `s` in palette color `tint` (0: its own colors)
+pub fn tinted(s: shaders_layout.Sprite, tint: u4) shaders_layout.Sprite {
+    var out = s;
+    var size: shaders_layout.Size = @bitCast(s.size);
+    size.tint = tint;
+    out.size = @bitCast(size);
+    return out;
+}
+
 pub fn hud(x: f32, y: f32, c: u32) shaders_layout.Sprite {
     return .{ .x = x, .y = y, .cell = c, .size = @bitCast(shaders_layout.Size{ .screen = true }) };
+}
+
+/// one hud cell repeated across `width` px from `x`, the last pulled in to end there
+pub fn hud_row(out: []shaders_layout.Sprite, x: f32, y: f32, width: u32, c: u32) usize {
+    var n: usize = 0;
+    var done_px: u32 = 0;
+    while (done_px < width) : (done_px += shaders_layout.tile_px) {
+        const at_px = @min(done_px, width - shaders_layout.tile_px);
+        out[n] = hud(x + @as(f32, @floatFromInt(at_px)), y, c);
+        n += 1;
+    }
+
+    return n;
 }
 
 // the whole menu atlas as one unlit screen sprite, its top left at screen x, y

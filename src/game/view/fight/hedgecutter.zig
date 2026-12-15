@@ -1,12 +1,12 @@
 //! Hedgecutter's wall of brambles as drawn
 const Seen = @import("Seen.zig");
-const Sorted = @import("../Sorted.zig");
+const EngineSorted = @import("engine:Sorted.zig");
 const engine_cull = @import("engine:cull.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const SystemsWeaponsHedgecutter = @import("../../systems/weapons/Hedgecutter.zig");
 
-pub fn add(sorted: *Sorted, seen: Seen) void {
+pub fn add(sorted: *EngineSorted, seen: Seen) void {
     for (seen.runs.hedgecutter.walls.items) |wall| {
         if (!wall.stands()) continue;
         var up_tiles = wall.up.iterator(.{});
@@ -24,6 +24,6 @@ pub fn add(sorted: *Sorted, seen: Seen) void {
     }
 }
 
-pub fn hand(_: *Sorted, _: Seen, _: engine_shaders_layout.Sprite, _: f32) bool {
+pub fn hand(_: *EngineSorted, _: Seen, _: engine_shaders_layout.Sprite, _: f32) bool {
     return false;
 }

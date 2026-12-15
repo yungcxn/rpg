@@ -2,6 +2,7 @@
 
 const layout = @import("engine:shaders/layout.zig");
 const hash = @import("engine:shaders/hash.zig");
+const ease = @import("engine:ease.zig");
 
 // a lean past this tips a row one art pixel
 const lean_tip = 0.45;
@@ -63,7 +64,7 @@ fn span(steps: u32, ahead: f32, comptime every: u32) Span {
 fn drift(steps: u32, ahead: f32) f32 {
     const at = span(steps, ahead, knot_steps);
     const a = knot(at.index);
-    return a + (knot(at.index +% 1) - a) * smooth(at.into / knot_s);
+    return a + (knot(at.index +% 1) - a) * ease.smoothstep(at.into / knot_s);
 }
 
 fn knot(n: u32) f32 {
@@ -84,7 +85,7 @@ fn gusts(steps: u32, ahead: f32, across: f32) f32 {
             const down = fall[0] + (fall[1] - fall[0]) * unit(h, 20, 15);
             const p = unit(h, 24, 15);
             const top = peak[0] + (peak[1] - peak[0]) * p * p;
-            const env = if (since < up) smooth(since / up) else fade((since - up) / down);
+            const env = if (since < up) ease.smoothstep(since / up) else fade((since - up) / down);
             most = @max(most, top * env * band(across, h));
         }
     }
@@ -94,12 +95,6 @@ fn gusts(steps: u32, ahead: f32, across: f32) f32 {
 // 0..1 from `mask` bits of `h` at `shift`
 fn unit(h: u32, comptime shift: u5, comptime mask: u32) f32 {
     return @as(f32, @floatFromInt(h >> shift & mask)) / mask;
-}
-
-// a rise with no corner at either end, 0 before 0
-fn smooth(x0: f32) f32 {
-    const x = @max(0.0, @min(x0, 1.0));
-    return x * x * (3 - 2 * x);
 }
 
 // a fall fast at first, easing out to 0 at 1

@@ -3,7 +3,7 @@
 const std = @import("std");
 const overworld = @import("../../overworld.zig");
 const world_lighting = @import("../../world/lighting.zig");
-const audio_ambience = @import("../../audio/ambience.zig");
+const world_ambience = @import("../../world/ambience.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fx_particles = @import("../../fx/particles.zig");
 const Game = @import("../../Game.zig");
@@ -80,7 +80,7 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
     cable_game.weather_forced = .{};
     test_util.feet_at(&cable_game, overworld.baked.buzz[0]);
     cable_game.mobs.n = 0;
-    while (!audio_ambience.cable_spark(cable_game.tick)) cable_game.step(.empty);
+    while (!world_ambience.cable_spark(cable_game.tick)) cable_game.step(.empty);
     cable_game.step(.empty);
     try t.expect(cable_game.sounds.contains(.spark));
     try t.expectEqual(@as(usize, 1), cable_game.parts.count(.arc));

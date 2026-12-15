@@ -146,9 +146,29 @@ pub fn start_of(beats: []const Beat, index: usize) u32 {
     return ticks_of(beats[0..index]);
 }
 
+/// the strip as drawn facing `dir`: left is the right one mirrored
+pub fn mirrored(s: Strip, dir: Dir) Strip {
+    var out = s;
+    out.flip = dir == .left;
+    return out;
+}
+
+/// the frame a countdown from `ticks` shows with `left` to go, the last once it ran out
+pub fn countdown_frame(ticks: u16, left: u16, frames: u32) u32 {
+    if (ticks == 0) return frames - 1;
+    return @min(frames - 1, @as(u32, ticks - left) * frames / ticks);
+}
+
 pub fn cell(s: Strip, at: u32) u32 {
     const f: u8 = @intCast(at % s.frames);
     return @bitCast(
         shaders_layout.Cell{ .tx = s.tx + f * s.w, .ty = s.ty, .flip = s.flip, .glow = s.glow },
     );
+}
+
+test "countdown frame: the first at the start, the last as it runs out and once it is over" {
+    try std.testing.expectEqual(@as(u32, 0), countdown_frame(40, 40, 4));
+    try std.testing.expectEqual(@as(u32, 2), countdown_frame(40, 20, 4));
+    try std.testing.expectEqual(@as(u32, 3), countdown_frame(40, 0, 4));
+    try std.testing.expectEqual(@as(u32, 3), countdown_frame(0, 0, 4));
 }

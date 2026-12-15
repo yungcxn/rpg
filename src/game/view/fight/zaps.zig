@@ -5,7 +5,7 @@
 const std = @import("std");
 const palette = @import("palette");
 const fx_particles = @import("../../fx/particles.zig");
-const Sorted = @import("../Sorted.zig");
+const EngineSorted = @import("engine:Sorted.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const SystemsWeaponsZaps = @import("../../systems/weapons/Zaps.zig");
@@ -24,7 +24,7 @@ const branch_px = 4;
 const light_radius = 28;
 const light_color = 0xa8d8ff;
 
-pub fn add(sorted: *Sorted, zaps: *const SystemsWeaponsZaps) void {
+pub fn add(sorted: *EngineSorted, zaps: *const SystemsWeaponsZaps) void {
     for (zaps.arcs.items) |arc| {
         if (!arc.live() or !lit[arc.age]) continue;
         var joints: [most_joints + 1][2]f32 = undefined;
@@ -57,7 +57,7 @@ fn width(segment: usize, segments: usize) usize {
 
 const bold_top = 4;
 
-fn line(sorted: *Sorted, from: [2]f32, to: [2]f32, cell: u32, key: f32, dots: *usize) void {
+fn line(sorted: *EngineSorted, from: [2]f32, to: [2]f32, cell: u32, key: f32, dots: *usize) void {
     const steps: usize = @intFromFloat(@max(@abs(to[0] - from[0]), @abs(to[1] - from[1]), 1));
     for (0..steps) |step| {
         if (dots.* == most_dots) return;

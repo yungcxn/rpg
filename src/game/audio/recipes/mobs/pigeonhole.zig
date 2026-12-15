@@ -2,6 +2,7 @@
 
 const engine_audio_synth = @import("engine:audio/synth.zig");
 const parts = @import("../parts.zig");
+const engine_audio_segments = @import("engine:audio/segments.zig");
 
 // the tongs bite shut on the thing: a dry double clack, then the bell's one ding
 pub const pigeon_catch: []const engine_audio_synth.Segment = &.{
@@ -14,7 +15,7 @@ pub const pigeon_catch: []const engine_audio_synth.Segment = &.{
         .vol_end = 0.01,
         .attack = 0.004,
     },
-    parts.rest(0.04),
+    engine_audio_segments.rest(0.04),
     .{
         .wave = .noise,
         .dur = 0.03,
@@ -38,9 +39,9 @@ pub const pigeon_catch: []const engine_audio_synth.Segment = &.{
 // paper and card slid into a slot: three soft brushes and the drum's notch clicking round
 pub const pigeon_file: []const engine_audio_synth.Segment = &.{
     parts.gust(2400, 0.07, 0.18, 0.05),
-    parts.rest(0.03),
+    engine_audio_segments.rest(0.03),
     parts.gust(2800, 0.06, 0.16, 0.04),
-    parts.rest(0.02),
+    engine_audio_segments.rest(0.02),
     parts.gust(2100, 0.09, 0.2, 0.03),
     .{
         .wave = .pulse,
@@ -51,7 +52,7 @@ pub const pigeon_file: []const engine_audio_synth.Segment = &.{
         .vol_end = 0.01,
         .attack = 0.004,
     },
-    parts.rest(0.05),
+    engine_audio_segments.rest(0.05),
     .{
         .wave = .pulse,
         .dur = 0.02,

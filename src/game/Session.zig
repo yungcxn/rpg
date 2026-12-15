@@ -15,7 +15,7 @@ const Options = @import("Options.zig");
 const dev_stress = @import("dev/stress.zig");
 const overworld_terrain = @import("overworld/terrain.zig");
 const view_world_lights = @import("view/world/lights.zig");
-const audio_tables = @import("audio/tables.zig");
+const world_ambience_tables = @import("world/ambience/tables.zig");
 
 const Session = @This();
 
@@ -69,7 +69,7 @@ fn atlases() engine_frame.Atlases {
     });
 }
 
-pub const mixer_tables = audio_tables.played;
+pub const mixer_tables = world_ambience_tables.played;
 
 /// a game started as the options say, in place (the recorder's writer points into it)
 pub fn init(self: *Session, host: *EngineHost, options: *const Options) Error!void {

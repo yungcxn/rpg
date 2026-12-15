@@ -3,6 +3,7 @@
 const std = @import("std");
 const grid = @import("grid.zig");
 const engine_particles = @import("engine:particles.zig");
+const engine_ease = @import("engine:ease.zig");
 const engine_shaders_hash = @import("engine:shaders/hash.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_shaders_wind = @import("engine:shaders/wind.zig");
@@ -114,9 +115,13 @@ pub fn sample(self: *const Clouds, kind: Kind, spot: [2]f32) f32 {
     const ty: i32 = @intFromFloat(@floor(v));
     const fx = u - @floor(u);
     const fy = v - @floor(v);
-    const top = lerp(self.corner(kind, tx, ty), self.corner(kind, tx + 1, ty), fx);
-    const bottom = lerp(self.corner(kind, tx, ty + 1), self.corner(kind, tx + 1, ty + 1), fx);
-    return lerp(top, bottom, fy);
+    const top = engine_ease.lerp(self.corner(kind, tx, ty), self.corner(kind, tx + 1, ty), fx);
+    const bottom = engine_ease.lerp(
+        self.corner(kind, tx, ty + 1),
+        self.corner(kind, tx + 1, ty + 1),
+        fx,
+    );
+    return engine_ease.lerp(top, bottom, fy);
 }
 
 // any cloud in the four tiles round a world px
@@ -135,10 +140,6 @@ fn cell_at(self: *const Clouds, tx: i32, ty: i32) u32 {
 
 fn corner(self: *const Clouds, kind: Kind, tx: i32, ty: i32) f32 {
     return @floatFromInt(density(self.cell_at(tx, ty), kind));
-}
-
-fn lerp(a: f32, b: f32, t: f32) f32 {
-    return a + (b - a) * t;
 }
 
 pub fn clear_tile(self: *Clouds, tile: usize) void {

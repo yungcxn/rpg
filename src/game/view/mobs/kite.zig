@@ -3,7 +3,7 @@
 const std = @import("std");
 const fx_particles = @import("../../fx/particles.zig");
 const timings = @import("../timings.zig");
-const Sorted = @import("../Sorted.zig");
+const EngineSorted = @import("engine:Sorted.zig");
 const art_mobs_kite = @import("../../art/mobs/kite.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
@@ -54,7 +54,7 @@ pub const max_wire_dots = 48;
 
 /// the flying kite (the gust pose only), its shadow under it and the taut wire to the reel;
 /// tangled on the drum or wrecked it is the reel's own frame
-pub fn add_flight(sorted: *Sorted, mobs: *const EntitiesMobs, tick: u32, i: usize) void {
+pub fn add_flight(sorted: *EngineSorted, mobs: *const EntitiesMobs, tick: u32, i: usize) void {
     const reel = mobs.reels[i];
     if (!mobs.alive(i) or reel.hold == .tangled) return;
     const phase, const progress = EntitiesMobsReel.phase_of(mobs, i);

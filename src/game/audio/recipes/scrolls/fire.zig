@@ -3,7 +3,7 @@
 // the user 2026-12-09: "the sounds can be way more exaggerated": deep thumps under the roars,
 // long tails, crackle that keeps going
 const engine_audio_synth = @import("engine:audio/synth.zig");
-const parts = @import("../parts.zig");
+const engine_audio_segments = @import("engine:audio/segments.zig");
 
 // two fireballs leave the hands: a whumph, a ripping rush of flame, a crackle trailing
 pub const fire_ball_throw: []const engine_audio_synth.Segment = &.{
@@ -55,7 +55,7 @@ pub const ignite: []const engine_audio_synth.Segment = &.{
 // the bomb leaves the hands: a heavy heave, a deep fluttering roar going away
 pub const inferno_throw: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
     .{ .wave = .triangle, .dur = 0.06, .freq = 110, .freq_end = 70, .vol = 0.1, .vol_end = 0.38 },
-} ++ parts.tremolo(.{
+} ++ engine_audio_segments.tremolo(.{
     .wave = .noise,
     .dur = 0.24,
     .freq = 600,
@@ -79,7 +79,7 @@ pub const inferno_blast: []const engine_audio_synth.Segment = &([_]engine_audio_
         .attack = 0.0008,
     },
     .{ .wave = .triangle, .dur = 0.3, .freq = 95, .freq_end = 32, .vol = 0.45, .vol_end = 0.26 },
-} ++ parts.tremolo(.{
+} ++ engine_audio_segments.tremolo(.{
     .wave = .noise,
     .dur = 0.42,
     .freq = 1700,
@@ -114,7 +114,7 @@ pub const inferno_ready: []const engine_audio_synth.Segment = &.{
 // the fire circle lit: a whoosh spinning up round the player
 pub const circle_on: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
     .{ .wave = .noise, .dur = 0.08, .freq = 600, .freq_end = 2400, .vol = 0.04, .vol_end = 0.26 },
-} ++ parts.tremolo(.{
+} ++ engine_audio_segments.tremolo(.{
     .wave = .noise,
     .dur = 0.26,
     .freq = 2400,
@@ -130,7 +130,7 @@ pub const circle_off: []const engine_audio_synth.Segment = &.{
 };
 
 // the circle burning on: a low roar swelling as the flames pass
-pub const circle_burn: []const engine_audio_synth.Segment = &(parts.tremolo(.{
+pub const circle_burn: []const engine_audio_synth.Segment = &(engine_audio_segments.tremolo(.{
     .wave = .noise,
     .dur = 0.14,
     .freq = 700,

@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const Game = @import("../../Game.zig");
-const Sorted = @import("../Sorted.zig");
+const EngineSorted = @import("engine:Sorted.zig");
 const art_fx = @import("../../art/fx.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shaders_hash = @import("engine:shaders/hash.zig");
@@ -25,7 +25,7 @@ const wake_specks = 4;
 const wake_curve = 2;
 const mist_sink = 4;
 
-pub fn add_shots(sorted: *Sorted, game: *const Game) void {
+pub fn add_shots(sorted: *EngineSorted, game: *const Game) void {
     const shots = &game.shots;
     for (0..shots.n) |i| {
         if (EntitiesShots.specs.get(shots.kind[i]).cloud) {
@@ -60,7 +60,7 @@ pub fn add_shots(sorted: *Sorted, game: *const Game) void {
 }
 
 // the moon slash: its crescent leading with the convex side, a cell turned per heading
-pub fn add_crescent(sorted: *Sorted, shots: *const EntitiesShots, i: usize) void {
+pub fn add_crescent(sorted: *EngineSorted, shots: *const EntitiesShots, i: usize) void {
     const up = EntitiesShots.specs.get(.moon).up;
     const dir = shots.dir[i];
     const at = shots.pos[i];
@@ -95,7 +95,7 @@ pub fn add_crescent(sorted: *Sorted, shots: *const EntitiesShots, i: usize) void
 // (SystemsWeaponsGlowy.flown), so it spins with its speed, slowly at rest and not at all stuck
 // in a body; flying fast its tip's path trails it
 fn add_thrown(
-    sorted: *Sorted,
+    sorted: *EngineSorted,
     shots: *const EntitiesShots,
     i: usize,
     glowy: *const SystemsWeaponsGlowy,
@@ -130,7 +130,7 @@ const thrown_middle = 24;
 
 // the moon sword's mist: puffs spread across the cloud, sinking a little; they go from snow to
 // sky to a dithered blue with a purple underside, the outer ones fading out first
-pub fn add_cloud(sorted: *Sorted, shots: *const EntitiesShots, i: usize) void {
+pub fn add_cloud(sorted: *EngineSorted, shots: *const EntitiesShots, i: usize) void {
     const spec = EntitiesShots.specs.get(shots.kind[i]);
     const age = @as(f32, @floatFromInt(shots.age[i])) / @as(f32, @floatFromInt(spec.speeds.len));
     const box = shots.box(i);
@@ -160,7 +160,7 @@ pub fn add_cloud(sorted: *Sorted, shots: *const EntitiesShots, i: usize) void {
     }
 }
 
-pub fn add_nova(sorted: *Sorted, ring: *const FxRing) void {
+pub fn add_nova(sorted: *EngineSorted, ring: *const FxRing) void {
     if (ring.age >= FxRing.ticks) return;
 
     const frame = @as(usize, ring.age) * art_fx.nova.len / FxRing.ticks;
@@ -193,7 +193,7 @@ test "effects: a flying shot is drawn on its box, every heading (the crescent sa
     for ([_]EntitiesShots.Kind{ .moon, .fire_ball, .inferno }) |kind| for (headings) |dir| {
         game.shots.n = 0;
         game.shots.spawn(kind, .player, .{ 200, 200 }, dir, 10);
-        var buffers: Sorted.Buffers(64, 0) = .{};
+        var buffers: EngineSorted.Buffers(64, 0) = .{};
         var sorted = buffers.sorted();
         add_shots(&sorted, &game);
         const sprite = sorted.items[0].s;

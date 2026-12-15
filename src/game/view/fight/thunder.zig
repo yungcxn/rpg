@@ -7,7 +7,7 @@ const palette = @import("palette");
 const fx_particles = @import("../../fx/particles.zig");
 const Game = @import("../../Game.zig");
 const Seen = @import("Seen.zig");
-const Sorted = @import("../Sorted.zig");
+const EngineSorted = @import("engine:Sorted.zig");
 const zaps = @import("zaps.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
@@ -21,7 +21,7 @@ const dots_most = 96;
 pub const max_sprites = (SystemsWeaponsThunder.max + 1) * dots_most;
 const flicker_ticks = 3;
 
-pub fn add(sorted: *Sorted, seen: Seen) void {
+pub fn add(sorted: *EngineSorted, seen: Seen) void {
     const thunder = &seen.runs.thunder;
     zaps.add(sorted, &thunder.zaps);
     for (thunder.strikes.items) |strike| {
@@ -41,7 +41,7 @@ pub fn add(sorted: *Sorted, seen: Seen) void {
     );
 }
 
-pub fn hand(_: *Sorted, _: Seen, _: engine_shaders_layout.Sprite, _: f32) bool {
+pub fn hand(_: *EngineSorted, _: Seen, _: engine_shaders_layout.Sprite, _: f32) bool {
     return false;
 }
 
@@ -55,7 +55,7 @@ const tight = 0.45;
 const flat = 0.6;
 
 // a ring of dots lying flat on the ground around `at`, as dense at every width
-fn ring(sorted: *Sorted, at: [2]f32, radius: f32, color: palette.Color) void {
+fn ring(sorted: *EngineSorted, at: [2]f32, radius: f32, color: palette.Color) void {
     const cell = fx_particles.shape_cell(.dot, color, true);
     const dots = dots_of(radius);
     for (0..dots) |dot| {

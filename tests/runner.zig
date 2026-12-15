@@ -101,9 +101,9 @@ pub fn run_into(
     var places: std.Io.Writer.Allocating = .init(gpa);
     errdefer places.deinit();
     var place: Place = .{ .loudness = .init(engine_audio_synth.rate, EngineAudioMixer.channels) };
-    var mixer: EngineAudioMixer = .init(sim.audio_tables.all);
-    var amb_mixer: EngineAudioMixer = .init(sim.audio_tables.all);
-    var fg_mixer: EngineAudioMixer = .init(sim.audio_tables.no_beds);
+    var mixer: EngineAudioMixer = .init(sim.world_ambience_tables.all);
+    var amb_mixer: EngineAudioMixer = .init(sim.world_ambience_tables.all);
+    var fg_mixer: EngineAudioMixer = .init(sim.world_ambience_tables.no_beds);
     var split_pcm: [frames_per_tick_max * EngineAudioMixer.channels]i16 = undefined;
     var meter: EngineDevMeter = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
     var hash: std.hash.Wyhash = .init(0);
@@ -155,7 +155,7 @@ pub fn run_into(
             if (sink) |out_sink| if (out_sink.calls) |writer| for (game.calls.slice()) |call| {
                 const seconds =
                     @as(f32, @floatFromInt(game.tick)) / engine_shaders_layout.ticks_per_second;
-                const what = sim.audio_ambience.call_name(call.call);
+                const what = sim.world_ambience.call_name(call.call);
                 try writer.print("{d:.1} {s} far={d} answers={d}\n", .{
                     seconds, what, call.far, call.answers,
                 });

@@ -2,6 +2,7 @@
 
 const engine_audio_synth = @import("engine:audio/synth.zig");
 const parts = @import("parts.zig");
+const engine_audio_segments = @import("engine:audio/segments.zig");
 
 pub const voice_hz = 659.3;
 fn vowel(
@@ -27,10 +28,10 @@ pub const voice_a: []const engine_audio_synth.Segment = &.{vowel(0.5, 0.25, 1, 0
 pub const voice_e: []const engine_audio_synth.Segment = &.{vowel(0.25, 0.25, 1.03, 0.2)};
 pub const voice_i: []const engine_audio_synth.Segment = &.{vowel(0.125, 0.125, 1.12, 0.24)};
 pub const voice_o: []const engine_audio_synth.Segment = &.{
-    parts.with(vowel(0.5, 0.5, 0.97, 0.22), .{ .soft = 0.45 }),
+    engine_audio_segments.with(vowel(0.5, 0.5, 0.97, 0.22), .{ .soft = 0.45 }),
 };
 pub const voice_u: []const engine_audio_synth.Segment = &.{
-    parts.with(vowel(0.5, 0.5, 1.06, 0.3), .{ .wave = .triangle }),
+    engine_audio_segments.with(vowel(0.5, 0.5, 1.06, 0.3), .{ .wave = .triangle }),
 };
 pub const voice_stop: []const engine_audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.005, .freq = 9000, .vol = 0.16, .vol_end = 0.1, .attack = 0.001 },

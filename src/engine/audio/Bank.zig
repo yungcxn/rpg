@@ -1,0 +1,74 @@
+//! a game's sounds as one adpcm blob by an id enum: the clips the mixer plays, decoded on demand
+
+const std = @import("std");
+const adpcm = @import("engine:audio/adpcm.zig");
+
+/// `offsets`: each sound's first sample by its id's index, the total last; `data`: the sounds
+/// encoded one after another in id order
+pub fn Bank(comptime Id: type, comptime offsets: []const usize, comptime data: []const u8) type {
+    return struct {
+        // where each sound's bytes start in `data`, one past the end last
+        const starts = blk: {
+            @setEvalBranchQuota(10_000);
+            var out: [offsets.len]usize = undefined;
+            out[0] = 0;
+            for (out[1..], offsets[0 .. out.len - 1], offsets[1..], 0..) |*next, start, end, i| {
+                next.* = out[i] + adpcm.bytes_of(end - start);
+            }
+            break :blk out;
+        };
+        comptime {
+            const stale = data.len != starts[starts.len - 1];
+            if (stale) @compileError("the sound blob is stale: rebuild");
+        }
+
+        pub fn clip(sound: Id) adpcm.Clip {
+            const index: usize = @backingInt(sound);
+            const len: u32 = @intCast(offsets[index + 1] - offsets[index]);
+            return .init(data[starts[index]..starts[index + 1]], len);
+        }
+
+        /// every sound by id, the table the mixer plays sounds from
+        pub const clips = blk: {
+            @setEvalBranchQuota(100_000);
+            var out: [offsets.len - 1]adpcm.Clip = undefined;
+            for (std.enums.values(Id)) |sound| out[@backingInt(sound)] = clip(sound);
+            break :blk out;
+        };
+
+        // every sound decoded once, on the first call, for the tests and tools that read samples
+        var all_decoded: [offsets[offsets.len - 1]]i16 = undefined;
+        var decoded_yet = false;
+
+        pub fn decoded(sound: Id) []const i16 {
+            if (!decoded_yet) for (std.enums.values(Id)) |each| {
+                const index: usize = @backingInt(each);
+                adpcm.decode_all(clip(each).data, all_decoded[offsets[index]..offsets[index + 1]]);
+            };
+            decoded_yet = true;
+            const index: usize = @backingInt(sound);
+            return all_decoded[offsets[index]..offsets[index + 1]];
+        }
+    };
+}
+
+test "a bank cuts its blob at the offsets and decodes each sound to its length" {
+    const Id = enum { low, high };
+    const offsets = [_]usize{ 0, 20, 60 };
+    const low_bytes = comptime adpcm.bytes_of(20);
+    const data = comptime blk: {
+        @setEvalBranchQuota(100_000);
+        var pcm: [60]i16 = undefined;
+        for (&pcm, 0..) |*sample, i| sample.* = @intCast(i * 100);
+        var out: [low_bytes + adpcm.bytes_of(40)]u8 = undefined;
+        adpcm.encode(pcm[0..20], out[0..low_bytes]);
+        adpcm.encode(pcm[20..], out[low_bytes..]);
+        break :blk out;
+    };
+    const Sounds = Bank(Id, &offsets, &data);
+    try std.testing.expectEqual(@as(u32, 20), Sounds.clips[0].len);
+    try std.testing.expectEqual(@as(u32, 40), Sounds.clip(.high).len);
+    var high: [40]i16 = undefined;
+    adpcm.decode_all(data[low_bytes..], &high);
+    try std.testing.expectEqualSlices(i16, &high, Sounds.decoded(.high));
+}

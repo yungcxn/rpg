@@ -8,7 +8,7 @@ const Scene = @import("../Scene.zig");
 const fx_particles = @import("../fx/particles.zig");
 const Knocks = @import("Knocks.zig");
 const EntitiesStatus = @import("../../entities/Status.zig");
-const audio_player_sounds = @import("../audio/player_sounds.zig");
+const player_sounds = @import("../player/sounds.zig");
 const Wellchain = @import("Wellchain.zig");
 const fight_weapons_reach = @import("../../fight/weapons/reach.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
@@ -220,7 +220,7 @@ fn heavy_ahead(scene: Scene) bool {
 
 // both feet come down together out of the hop, a puff of dust round them
 fn land(scene: Scene) void {
-    audio_player_sounds.step_sound(scene, 0, EngineAudioMixer.full);
+    player_sounds.step_sound(scene, 0, EngineAudioMixer.full);
     scene.sounds.insert(.reach_land);
     fx_particles.kick_up_ground(
         scene.parts,

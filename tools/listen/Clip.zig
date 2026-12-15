@@ -88,7 +88,7 @@ const Dry = struct {
     pub fn set_levels(_: Dry, _: anytype) void {}
     pub fn set_room(_: Dry, _: anytype) void {}
     pub fn play_call(self: Dry, call: anytype) void {
-        const fox = std.mem.eql(u8, sim.audio_ambience.call_name(call.call), "fox");
+        const fox = std.mem.eql(u8, sim.world_ambience.call_name(call.call), "fox");
         if (fox) self.mixer.play_call(call);
     }
 };
@@ -97,7 +97,7 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
     var game = sim.Game.init();
     game.set_hour(clip.hour);
     if (!clip.human) game.player.form = clip.form;
-    if (clip.answered) while (sim.audio_ambience.fox_answer(game.tick + howl_in) == null) {
+    if (clip.answered) while (sim.world_ambience.fox_answer(game.tick + howl_in) == null) {
         game.tick += 1;
     };
     game.mobs.n = 0;
@@ -108,7 +108,7 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
     place(&game, clip.at);
     var ctl: sim.DevControl = .{};
     var buf: [512]u8 = undefined;
-    var mixer: EngineAudioMixer = .init(sim.audio_tables.no_beds);
+    var mixer: EngineAudioMixer = .init(sim.world_ambience_tables.no_beds);
     var meter: EngineDevMeter = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
     var loud: EngineDevMeter.Loudness = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
     var pcm: [EngineAudioMixer.tick_frames_most * EngineAudioMixer.channels]i16 = undefined;
@@ -151,7 +151,7 @@ fn log(game: *const sim.Game, writer: *std.Io.Writer) !void {
         game.tick, entry.sound, entry.gain, entry.pitch, entry.pan,
     });
     for (game.calls.slice()) |call| {
-        if (!std.mem.eql(u8, sim.audio_ambience.call_name(call.call), "fox")) continue;
+        if (!std.mem.eql(u8, sim.world_ambience.call_name(call.call), "fox")) continue;
         try writer.print("{d} fox far={d}\n", .{ game.tick, call.far });
     }
 }

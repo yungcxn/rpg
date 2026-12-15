@@ -26,6 +26,7 @@ const art_props = @import("../../art/props.zig");
 const engine_frame = @import("engine:frame.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const EngineSheetRun = @import("engine:sheet/Run.zig");
 const items = @import("../../items.zig");
 const PlayerForm = @import("../../player/Form.zig");
 const fight_forms = @import("../../fight/forms.zig");
@@ -55,7 +56,7 @@ pub fn bar_pieces(vessel: u16) usize {
 fn bars_w_for(vessel: u16) u32 {
     const pieces = bar_pieces(vessel);
     var width: u32 = 0;
-    for (0..pieces) |i| width += art_hud.stamina.width[piece_kind(i, pieces)];
+    for (0..pieces) |i| width += art_hud.stamina.width[EngineSheetRun.slot(i, pieces)];
     return width;
 }
 
@@ -352,18 +353,12 @@ fn bar_boxes(
 ) usize {
     var x = left_x;
     for (0..pieces) |i| {
-        const kind = piece_kind(i, pieces);
+        const kind = EngineSheetRun.slot(i, pieces);
         out[i] = engine_sheet_cell.hud(x, y, box[kind]);
         x += @floatFromInt(art_hud.stamina.width[kind]);
     }
 
     return pieces;
-}
-
-fn piece_kind(i: usize, pieces: usize) usize {
-    if (i == 0) return 0;
-    if (i + 1 == pieces) return 2;
-    return 1;
 }
 
 fn bar_px(
@@ -379,7 +374,7 @@ fn bar_px(
     var x = left_x;
     var at: u8 = 0;
     for (0..pieces) |i| {
-        const kind = piece_kind(i, pieces);
+        const kind = EngineSheetRun.slot(i, pieces);
         const fill_w = art_hud.stamina.fill_px[kind];
         if (px <= at) break;
         const cell = if (px >= at + fill_w) whole[kind] else cuts[kind][px - at - 1];
@@ -405,7 +400,7 @@ fn gauge_in(
     var n: usize = 0;
     var x: f32 = @floatFromInt(bars_x);
     for (0..pieces) |i| {
-        const kind = piece_kind(i, pieces);
+        const kind = EngineSheetRun.slot(i, pieces);
         out[n] = engine_sheet_cell.hud(x, y, box[kind]);
         n += 1;
         if (share * pieces_f >= @as(f32, @floatFromInt(i)) + 0.5) {

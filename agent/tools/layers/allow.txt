@@ -1,6 +1,6 @@
 name src/game/view/scene.zig 1
 test src/game/Game.zig 1
 test src/game/dev/debug.zig 1
-test src/game/systems/audio/player_sounds.zig 1
+test src/game/systems/player/sounds.zig 1
 test src/game/systems/fight/hits.zig 1
 test src/game/view/mobs.zig 1

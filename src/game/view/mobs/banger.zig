@@ -57,9 +57,12 @@ pub fn sprite(seen: Seen, i: usize) engine_shaders_layout.Sprite {
         .lunge => .{ art_mobs_banger.shove.get(dir), @backingInt(art_mobs_banger.Shove.kick) },
         .recover => .{ art_mobs_banger.hiss.get(dir), braced },
         .stagger => .{ art_mobs_banger.hurt.get(dir), 0 },
-        .open, .flipped => .{ timings.mirrored(art_mobs_banger.topple, dir), tick / kick_ticks },
+        .open, .flipped => .{
+            EngineSheetStrip.mirrored(art_mobs_banger.topple, dir),
+            tick / kick_ticks,
+        },
         .down => .{
-            timings.mirrored(art_mobs_banger.death, dir),
+            EngineSheetStrip.mirrored(art_mobs_banger.death, dir),
             if (timer > 0) tick / flicker_ticks % 2 else art_mobs_banger.death.frames - 1,
         },
         .gap, .again, .guard, .plant, .count, .burst, .cool, .fold => unreachable,
@@ -86,8 +89,8 @@ fn turn(ticks: u16, timer: u16, dir: EngineSheetStrip.Dir) struct { EngineSheetS
     };
     const frame = step - 1;
     return switch (dir) {
-        .down => .{ timings.mirrored(art_mobs_banger.turn_down_right, .left), frame },
-        .left => .{ timings.mirrored(art_mobs_banger.turn_right_up, .left), frame },
+        .down => .{ EngineSheetStrip.mirrored(art_mobs_banger.turn_down_right, .left), frame },
+        .left => .{ EngineSheetStrip.mirrored(art_mobs_banger.turn_right_up, .left), frame },
         .up => .{ art_mobs_banger.turn_right_up, turn_frames - 1 - frame },
         .right => .{ art_mobs_banger.turn_down_right, turn_frames - 1 - frame },
     };

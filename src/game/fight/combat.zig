@@ -1,6 +1,7 @@
 //! the player's moves as data in ticks: wind up, active, recover, chains and weapon classes
 
 const std = @import("std");
+const engine_ease = @import("engine:ease.zig");
 
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 
@@ -260,7 +261,7 @@ pub const Niche = struct {
     // px per tick the body steps while the blade is out, in place of `step`, when the move
     // before it hopped back (Reach's heavy2 springs in over the hop's ground); 0: `step`
     spring: f32 = 0,
-    ease: Ease = .cubic,
+    ease: engine_ease.Curve = .cubic,
     // whole turns the body and blade make while the blade is out, through the facing's own
     // strip a quarter a frame (Fallow's spin); 0: the plain slash and contact
     whirls: u8 = 0,
@@ -339,8 +340,8 @@ pub const Spec = struct {
         const tick_out: f32 = @floatFromInt(ticks - self.windup);
         const active_ticks: f32 = @floatFromInt(self.active);
         const ease = self.niche.ease;
-        const carried = ease_out(ease, (tick_out + 1) / active_ticks);
-        const carried_before = ease_out(ease, tick_out / active_ticks);
+        const carried = engine_ease.out(ease, (tick_out + 1) / active_ticks);
+        const carried_before = engine_ease.out(ease, tick_out / active_ticks);
         return self.niche.lance * (carried - carried_before);
     }
 };
@@ -481,18 +482,6 @@ test "a whirl a level longer: a turn more at the same pace, carried a turn's px 
         }
         try std.testing.expectEqual(@as(u32, longer.niche.whirls), turns);
     }
-}
-
-// the lance's curves: fast first, slower after, at 1 the whole way
-pub const Ease = enum(u8) { cubic, quart, expo };
-
-pub fn ease_out(ease: Ease, progress: f32) f32 {
-    const clamped = std.math.clamp(progress, 0, 1);
-    return switch (ease) {
-        .cubic => 1 - std.math.pow(f32, 1 - clamped, 3),
-        .quart => 1 - std.math.pow(f32, 1 - clamped, 4),
-        .expo => if (clamped >= 1) 1 else 1 - std.math.pow(f32, 2, -10 * clamped),
-    };
 }
 
 /// `damage` a blade `gain` levels over its first deals: +10% of it a level, rounded

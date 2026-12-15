@@ -1,7 +1,7 @@
 //! chip recipes of Glowy: a courier's light blade, its hum, the boomerang throw and its catch
 
 const engine_audio_synth = @import("engine:audio/synth.zig");
-const parts = @import("../parts.zig");
+const engine_audio_segments = @import("engine:audio/segments.zig");
 
 // the swing: the hum, low and bending down as the blade passes
 pub const swing_glowy: []const engine_audio_synth.Segment = &.{
@@ -302,7 +302,7 @@ fn fire(
         out = out ++ flame(hot, .{ .rise = @max(pass.rise - cut, 0.01), .fall = pass.fall });
     }
     if (hot) out = out ++ &embers;
-    const final = parts.at_gain(out[0..out.len].*, gain);
+    const final = engine_audio_segments.at_gain(out[0..out.len].*, gain);
     return &final;
 }
 
@@ -312,7 +312,8 @@ fn flame(comptime hot: bool, comptime pass: Pass) []const engine_audio_synth.Seg
     const pop_share = 0.7;
     const top: f32 = if (hot) hot_gain * flame_vol else flame_vol;
     const rise = body(hot, pass.rise, .{ 0.4, 1 }, .{ 0.15 * top, top });
-    var out: []const engine_audio_synth.Segment = &parts.tremolo(rise, flutter(hot), flutter_depth);
+    var out: []const engine_audio_synth.Segment =
+        &engine_audio_segments.tremolo(rise, flutter(hot), flutter_depth);
     const piece = (pass.fall - pops * pop_s) / pops;
     for (0..pops) |k| {
         const from = 1 - @as(f32, @floatFromInt(k)) / pops;
@@ -327,7 +328,7 @@ fn flame(comptime hot: bool, comptime pass: Pass) []const engine_audio_synth.Seg
             .soft = 0.2,
         };
         const fall = body(hot, piece, .{ from, to }, .{ top * from, top * to });
-        out = out ++ [_]engine_audio_synth.Segment{pop} ++ &parts.tremolo(
+        out = out ++ [_]engine_audio_synth.Segment{pop} ++ &engine_audio_segments.tremolo(
             fall,
             flutter(hot),
             flutter_depth,
@@ -379,6 +380,6 @@ pub const glowy_fire_spin_2 = spin(false);
 pub const glowy_fire_spin_3 = spin(true);
 
 fn spin(comptime hot: bool) []const engine_audio_synth.Segment {
-    const final = parts.at_gain(flame(hot, spin_fire)[0..].*, spin_gain);
+    const final = engine_audio_segments.at_gain(flame(hot, spin_fire)[0..].*, spin_gain);
     return &final;
 }

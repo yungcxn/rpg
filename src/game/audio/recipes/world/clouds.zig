@@ -2,6 +2,7 @@
 
 const engine_audio_synth = @import("engine:audio/synth.zig");
 const parts = @import("../parts.zig");
+const engine_audio_segments = @import("engine:audio/segments.zig");
 
 // dry stalks giving way under the blade: a papery whisk, two small snaps in it
 pub const chaff_whisk: []const engine_audio_synth.Segment = &.{
@@ -16,7 +17,7 @@ pub const chaff_whisk: []const engine_audio_synth.Segment = &.{
 pub const sniff: []const engine_audio_synth.Segment = &.{
     parts.gust(1900, 0.07, 0.01, 0.1),
     parts.gust(2100, 0.02, 0.1, 0.02),
-    parts.rest(0.045),
+    engine_audio_segments.rest(0.045),
     parts.gust(2000, 0.05, 0.01, 0.08),
     parts.gust(2200, 0.03, 0.08, 0),
 };

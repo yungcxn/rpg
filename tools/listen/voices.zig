@@ -80,8 +80,8 @@ fn play(
     const pr = sim.overworld.baked.princess;
     game.player.pos = .{ pr[0] - 13, pr[1] };
     game.player.dir = .right;
-    var mixer: EngineAudioMixer = .init(sim.audio_tables.all);
-    var alone: EngineAudioMixer = .init(sim.audio_tables.no_beds);
+    var mixer: EngineAudioMixer = .init(sim.world_ambience_tables.all);
+    var alone: EngineAudioMixer = .init(sim.world_ambience_tables.no_beds);
     var meter: EngineDevMeter = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
     var loud: EngineDevMeter.Loudness = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
     var voice_loud: EngineDevMeter.Loudness =

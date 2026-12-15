@@ -1,6 +1,7 @@
 //! the cyborg's arms: the beam saber at its three levels, the arm cannon, the overdrive punch
 
 const std = @import("std");
+const engine_ease = @import("engine:ease.zig");
 const combat = @import("../combat.zig");
 const recipes = @import("recipes");
 const BranchRow = @import("../BranchRow.zig");
@@ -112,7 +113,7 @@ const Beam = struct {
     reach: f32,
     sweep: f32,
     lance: f32,
-    ease: combat.Ease,
+    ease: engine_ease.Curve,
     stamina: f32,
 };
 

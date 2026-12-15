@@ -1,6 +1,6 @@
 //! Boulderhead's spikes and its rolling stone as drawn
 const wellchain = @import("wellchain.zig");
-const Sorted = @import("../Sorted.zig");
+const EngineSorted = @import("engine:Sorted.zig");
 const art_props = @import("../../art/props.zig");
 const engine_cull = @import("engine:cull.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
@@ -23,20 +23,20 @@ const rope_hand_up = 8;
 // the tall ones nearest the viewer too, read in front
 const roll_over_spikes = 2 * fight_weapons_boulderhead.spike_side;
 
-pub fn add(sorted: *Sorted, seen: Seen) void {
+pub fn add(sorted: *EngineSorted, seen: Seen) void {
     add_spikes(sorted, &seen.runs.boulderhead, seen.cam, seen.view);
     add_roll(sorted, &seen.runs.boulderhead, seen.player, seen.cam, seen.view);
 }
 
 // shortcut: the mast is not drawn while its millstone rolls on the rope (the look is mast and
 // stone in one), a mast alone look when Boulderhead gets one
-pub fn hand(_: *Sorted, seen: Seen, _: engine_shaders_layout.Sprite, _: f32) bool {
+pub fn hand(_: *EngineSorted, seen: Seen, _: engine_shaders_layout.Sprite, _: f32) bool {
     return seen.runs.boulderhead.rolling(seen.player);
 }
 
 // the drop's rock spikes, each 1x2 tiles standing on its foot (systems/weapons/Boulderhead.zig)
 fn add_spikes(
-    sorted: *Sorted,
+    sorted: *EngineSorted,
     boulder: *const SystemsWeaponsBoulderhead,
     cam: [2]f32,
     view: [2]f32,
@@ -56,7 +56,7 @@ fn add_spikes(
 
 // Millstone roll: the stone rolling on the ground, its rope from the hands to its eye
 fn add_roll(
-    sorted: *Sorted,
+    sorted: *EngineSorted,
     boulder: *const SystemsWeaponsBoulderhead,
     player: *const Player,
     cam: [2]f32,

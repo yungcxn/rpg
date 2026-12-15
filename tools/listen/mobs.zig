@@ -138,7 +138,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
     mobs.timer[0] = move.timer;
     const middle = mobs.middle(0);
     const at = [2]f32{ middle[0] + move.dx, middle[1] };
-    var mixer: EngineAudioMixer = .init(sim.audio_tables.no_beds);
+    var mixer: EngineAudioMixer = .init(sim.world_ambience_tables.no_beds);
     var meter: EngineDevMeter = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
     var loud: EngineDevMeter.Loudness = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
     var pcm: [EngineAudioMixer.tick_frames_most * EngineAudioMixer.channels]i16 = undefined;

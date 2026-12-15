@@ -6,17 +6,16 @@ const EngineDevMeter = @import("engine:dev/Meter.zig");
 const engine_audio_synth = @import("engine:audio/synth.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_shaders_wind = @import("engine:shaders/wind.zig");
-const world_air = @import("../../world/air.zig");
+const air = @import("../air.zig");
 const calls = @import("calls.zig");
 const call_ids = @import("call_ids.zig");
 const fx_particles = @import("../../fx/particles.zig");
 const overworld = @import("../../overworld.zig");
 const ambience = @import("../ambience.zig");
 const Where = @import("Where.zig");
-const probe = @import("../probe.zig");
+const probe = @import("probe.zig");
 const beds = @import("beds.zig");
-const world_ground = @import("../../world/ground.zig");
-const Heard = @import("Heard.zig");
+const ground = @import("../ground.zig");
 const fx_particles_kinds = @import("../../fx/particles/kinds.zig");
 
 test "crickets: faster when warm, near ones hush for a moving player, all after a snap" {
@@ -104,7 +103,7 @@ test "a minute of night and day never repeats: no two 5 s windows alike, no clic
     gusty.weather = .{ .kind = .windy, .strength = 1 };
     gusty.crowns = .{ .around = 1, .side = -0.6 };
     const scenes = [_]Where{
-        probe.at_hour(23, @splat(world_ground.far)),
+        probe.at_hour(23, @splat(ground.far)),
         woods,
         probe.at_hour(5.5, probe.near_to(.forest, 2)),
         shore,
@@ -153,7 +152,7 @@ test "beds: air always, swelling with the gusts; the rest by place, night and ra
 
 test "the room follows the place: long by the relics, short and damped in the forest" {
     const t = std.testing;
-    const open = beds.room_of(@splat(world_ground.far));
+    const open = beds.room_of(@splat(ground.far));
     try t.expectEqual(beds.meadow_room.delay_ms, open.delay_ms);
     const relic = beds.room_of(probe.near_to(.relic, 0));
     try t.expect(relic.delay_ms > open.delay_ms and relic.feedback > open.feedback);
@@ -189,7 +188,8 @@ test "weather: rain hushes the birds and hisses, storms thunder, fog muffles" {
         const heard = ambience.sounds(foggy);
         for (heard.shots.slice()) |x| try t.expect(x.gain < EngineAudioMixer.full);
         for (heard.calls.slice()) |played| try t.expect(played.gain < EngineAudioMixer.full);
-        try t.expect(probe.bed_gain(heard, .air) <= Heard.gain_of(1 - ambience.fog_muffle));
+        const muffled = EngineAudioMixer.gain_of(1 - ambience.fog_muffle);
+        try t.expect(probe.bed_gain(heard, .air) <= muffled);
     }
 }
 
@@ -229,7 +229,7 @@ fn crown_leaves(kinds: []const fx_particles_kinds.Id) u32 {
 
 test "leaves rustle only near crowns, never in still air, swelling the tick a crown sheds" {
     const t = std.testing;
-    var still = probe.at_hour(12, @splat(world_ground.far));
+    var still = probe.at_hour(12, @splat(ground.far));
     still.crowns = .{ .around = 1 };
     var bare = still;
     bare.crowns = .{};
@@ -245,7 +245,7 @@ test "leaves rustle only near crowns, never in still air, swelling the tick a cr
     }
     for ([_][2]f32{ .{ 46, 27 }, .{ 6, 30 } }) |tile| for ([_]f32{ 0, 1 }) |windy| {
         var p: fx_particles.Pool = .{};
-        var where = probe.at_hour(12, @splat(world_ground.far));
+        var where = probe.at_hour(12, @splat(ground.far));
         where.at = .{ tile[0] * 16, tile[1] * 16 };
         where.weather = .{ .kind = .windy, .strength = windy };
         var shed: u32 = 0;
@@ -254,13 +254,13 @@ test "leaves rustle only near crowns, never in still air, swelling the tick a cr
             p.seed(where.tick);
             _ = p.step();
             const kept = p.n;
-            const now: world_air.Now = .{
+            const now: air.Now = .{
                 .tick = where.tick,
                 .at = where.at,
                 .hour = 12,
                 .weather = where.weather,
             };
-            where.crowns = world_air.spawn(&p, overworld.baked.air_land(), now);
+            where.crowns = air.spawn(&p, overworld.baked.air_land(), now);
             if (crown_leaves(p.kind[kept..p.n]) == 0) continue;
             shed += 1;
             var wind_alone = where;

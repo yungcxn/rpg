@@ -1,6 +1,7 @@
 //! the card binder menu: folio, worn slots, pockets, the lift and turn of a card, the cursor
 
 const std = @import("std");
+const engine_ease = @import("engine:ease.zig");
 const card_text = @import("card_text.zig");
 const cards = @import("../../cards.zig");
 const UiCardsMenu = @import("../../ui/CardsMenu.zig");
@@ -263,7 +264,8 @@ fn flying(out: []engine_shaders_layout.Sprite, anim: UiCardsMenu.Anim, at: [2]f3
     const code = @backingInt(anim.card);
     switch (anim.phase()) {
         .lift => {
-            const up = lift_px * eased(@as(f32, @floatFromInt(anim.t)) / UiCardsMenu.lift_ticks);
+            const lifted = @as(f32, @floatFromInt(anim.t)) / UiCardsMenu.lift_ticks;
+            const up = lift_px * engine_ease.smoothstep(lifted);
             return face_with_name(out, anim.card, start_x, start_y - 2 - up);
         },
         .turn => {
@@ -284,7 +286,7 @@ fn flying(out: []engine_shaders_layout.Sprite, anim: UiCardsMenu.Anim, at: [2]f3
         .slide => {
             const slid = anim.t - UiCardsMenu.lift_ticks - UiCardsMenu.turn_ticks;
             const share = @as(f32, @floatFromInt(slid)) / UiCardsMenu.slide_ticks;
-            const ease = eased(share);
+            const ease = engine_ease.smoothstep(share);
             const from_x = start_x + 11;
             const from_y = start_y - 2 - lift_px + 15;
             const x = from_x + (slot[0] + 1 - from_x) * ease;
@@ -296,13 +298,14 @@ fn flying(out: []engine_shaders_layout.Sprite, anim: UiCardsMenu.Anim, at: [2]f3
         .pull, .beat => {
             const ticks: f32 = @floatFromInt(@min(anim.t + 1, UiCardsMenu.pull_ticks));
             const share = ticks / UiCardsMenu.pull_ticks;
-            out[0] = art_menu_cards.thumb(code, slot[0] + 1, slot[1] + 1 - pull_px * eased(share));
+            const pulled = pull_px * engine_ease.smoothstep(share);
+            out[0] = art_menu_cards.thumb(code, slot[0] + 1, slot[1] + 1 - pulled);
             return 1;
         },
         .fly => {
             const tick = anim.t - UiCardsMenu.pull_ticks - UiCardsMenu.beat_ticks;
             const share = @as(f32, @floatFromInt(tick + 1)) / UiCardsMenu.fly_ticks;
-            const ease = eased(share);
+            const ease = engine_ease.smoothstep(share);
             const from_y = slot[1] + 1 - pull_px;
             const x = slot[0] + 1 + (start_x + 11 - slot[0] - 1) * ease;
             const flown_y = from_y + (start_y - 2 + 15 - from_y) * ease;
@@ -321,10 +324,6 @@ fn flying(out: []engine_shaders_layout.Sprite, anim: UiCardsMenu.Anim, at: [2]f3
             return 1;
         },
     }
-}
-
-fn eased(t: f32) f32 {
-    return t * t * (3 - 2 * t);
 }
 
 fn cursor(out: []engine_shaders_layout.Sprite, menu: *const UiCardsMenu, at: [2]f32) usize {

@@ -3,6 +3,7 @@
 const std = @import("std");
 const engine_audio_synth = @import("engine:audio/synth.zig");
 const parts = @import("../parts.zig");
+const engine_audio_segments = @import("engine:audio/segments.zig");
 
 fn pressure(comptime n: usize, comptime seconds: f32, comptime r: f32, comptime tick_hz: f32) [
     3 * n
@@ -24,7 +25,7 @@ pub const banger_hiss: []const engine_audio_synth.Segment = &(pressure(
     0.854,
     0.78,
     480,
-) ++ [_]engine_audio_synth.Segment{parts.rest(0.05)});
+) ++ [_]engine_audio_synth.Segment{engine_audio_segments.rest(0.05)});
 
 pub const banger_bang: []const engine_audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.006, .freq = 12000, .vol = 0.5, .vol_end = 0.45, .attack = 0.0008 },
@@ -69,23 +70,24 @@ pub const banger_bang: []const engine_audio_synth.Segment = &.{
     },
 };
 
-pub const banger_vent: []const engine_audio_synth.Segment = &(parts.tremolo(
+pub const banger_vent: []const engine_audio_synth.Segment = &(engine_audio_segments.tremolo(
     parts.gust(3000, 0.2, 0.13, 0.09),
     26,
     0.7,
 ) ++
-    parts.tremolo(parts.gust(2400, 0.2, 0.09, 0.055), 17, 0.7) ++
-    parts.tremolo(parts.gust(1900, 0.24, 0.055, 0.02), 9, 0.7) ++ parts.relay(420, 0.3));
+    engine_audio_segments.tremolo(parts.gust(2400, 0.2, 0.09, 0.055), 17, 0.7) ++
+    engine_audio_segments.tremolo(parts.gust(1900, 0.24, 0.055, 0.02), 9, 0.7) ++
+    parts.relay(420, 0.3));
 
 pub const banger_kick: []const engine_audio_synth.Segment =
     &(parts.relay(300, 0.38) ++ [_]engine_audio_synth.Segment{
-        parts.rest(0.06),
+        engine_audio_segments.rest(0.06),
     } ++ parts.relay(300, 0.38) ++
-        [_]engine_audio_synth.Segment{parts.rest(0.05)} ++ parts.relay(
+        [_]engine_audio_synth.Segment{engine_audio_segments.rest(0.05)} ++ parts.relay(
         300,
         0.42,
     ) ++ [_]engine_audio_synth.Segment{
-        parts.rest(0.03),
+        engine_audio_segments.rest(0.03),
         parts.gust(2000, 0.07, 0.03, 0.12),
     });
 pub const banger_stomp: []const engine_audio_synth.Segment = &[_]engine_audio_synth.Segment{
@@ -108,7 +110,7 @@ pub const banger_ring: []const engine_audio_synth.Segment = &[_]engine_audio_syn
     .{ .wave = .triangle, .dur = 0.14, .freq = 120, .freq_end = 58, .vol = 0.5, .detune = 1758 },
     .{ .wave = .triangle, .dur = 0.22, .freq = 190, .vol = 0.24, .vol_end = 0.16, .detune = 1758 },
     .{ .wave = .triangle, .dur = 0.4, .freq = 188, .freq_end = 184, .vol = 0.16, .detune = 35 },
-    parts.rest(0.02),
+    engine_audio_segments.rest(0.02),
     parts.ting(2050, 0.05),
     parts.ting(1720, 0.035),
 };

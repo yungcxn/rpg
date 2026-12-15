@@ -2,10 +2,11 @@
 
 const engine_audio_synth = @import("engine:audio/synth.zig");
 const parts = @import("parts.zig");
+const engine_audio_segments = @import("engine:audio/segments.zig");
 
 pub const mob_beep: []const engine_audio_synth.Segment =
     &(parts.relay(1500, 0.373) ++ [_]engine_audio_synth.Segment{
-        parts.rest(0.025),
+        engine_audio_segments.rest(0.025),
         .{
             .wave = .noise,
             .dur = 0.08,

@@ -94,13 +94,14 @@ pub fn drawn(mobs: *const EntitiesMobs, tick: u32, i: usize) Drawn {
         },
         .flipped => blk: {
             head = null;
-            break :blk .{ timings.mirrored(art_mobs_tripod.topple, dir), tick / kick_ticks };
+            const topple = EngineSheetStrip.mirrored(art_mobs_tripod.topple, dir);
+            break :blk .{ topple, tick / kick_ticks };
         },
         .down => blk: {
             head = null;
             break :blk .{
-                timings.mirrored(art_mobs_tripod.death, dir),
-                timings.death_frame(entities_mobs_tripod.row.death, mobs.timer[i], 3),
+                EngineSheetStrip.mirrored(art_mobs_tripod.death, dir),
+                EngineSheetStrip.countdown_frame(entities_mobs_tripod.row.death, mobs.timer[i], 3),
             };
         },
         .fold => blk: {

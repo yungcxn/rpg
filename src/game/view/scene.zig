@@ -16,7 +16,8 @@ const world_flora = @import("../world/flora.zig");
 const mobs_tripod = @import("mobs/tripod.zig");
 const fight_zaps = @import("fight/zaps.zig");
 const fight_thunder = @import("fight/thunder.zig");
-const Sorted = @import("Sorted.zig");
+const EngineSorted = @import("engine:Sorted.zig");
+const key_bias = @import("key_bias.zig");
 const camera = @import("camera.zig");
 const player_vampire = @import("player/vampire.zig");
 const fight_wellchain = @import("fight/wellchain.zig");
@@ -83,7 +84,7 @@ pub fn sprites(
     if (game.windows.open(.cards)) {
         return out[0..ui_binder.draw(out, &game.windows.cards, &game.cards, view)];
     }
-    var buffers: Sorted.Buffers(most_sorted, most_ground) = .{};
+    var buffers: EngineSorted.Buffers(most_sorted, most_ground) = .{};
     var sorted = buffers.sorted();
     const fight_seen = fight.seen(game, cam, view);
     const wade = player.add(&sorted, game, look, fight_seen);
@@ -134,7 +135,7 @@ pub fn sprites(
     return out[0..n];
 }
 
-fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
+fn add_mobs(sorted: *EngineSorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (0..game.mobs.n) |i| {
         if (game.mobs.kind[i] == .tripod) {
             var chunks: [mobs_tripod.max_sprites]engine_shaders_layout.Sprite = undefined;
@@ -152,10 +153,10 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
             if (drawn.head) |head| {
                 sorted.add_keyed(
                     fight_status.tinted(&game.statuses, game.tick, i, head),
-                    key + Sorted.key_bias.tripod_head,
+                    key + key_bias.tripod_head,
                 );
             }
-            if (drawn.lens) |lens| sorted.add_keyed(lens, key + Sorted.key_bias.tripod_lens);
+            if (drawn.lens) |lens| sorted.add_keyed(lens, key + key_bias.tripod_lens);
             mobs.poise_bar(sorted, &game.mobs, i, key);
             fight_fatigue.add(sorted, &game.mobs, i, key, game.tick);
             fight_status.add(sorted, &game.mobs, &game.statuses, game.tick, i, key);
@@ -172,7 +173,7 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
     }
 }
 
-fn add_fireflies(sorted: *Sorted, hour: f32, tick: u32, look: View) void {
+fn add_fireflies(sorted: *EngineSorted, hour: f32, tick: u32, look: View) void {
     var flies: [world_night.max_fireflies][2]f32 = undefined;
     for (world_night.fireflies(hour, tick, look, &flies)) |fly| {
         sorted.add(engine_sheet_cell.sprite(fly[0], fly[1], art_props.things.firefly, 1, 1));
@@ -181,7 +182,7 @@ fn add_fireflies(sorted: *Sorted, hour: f32, tick: u32, look: View) void {
 
 fn merge_world(
     out: []engine_shaders_layout.Sprite,
-    sorted: *const Sorted,
+    sorted: *const EngineSorted,
     hour: f32,
     tick: u32,
     wetness: f32,

@@ -2,6 +2,7 @@
 
 const engine_audio_synth = @import("engine:audio/synth.zig");
 const parts = @import("../parts.zig");
+const engine_audio_segments = @import("engine:audio/segments.zig");
 
 /// recipes kept unwired (no Id names them; recipes.zig checks every family's own)
 pub const spare = struct {
@@ -279,12 +280,16 @@ fn cannon(comptime level: u8) []const engine_audio_synth.Segment {
     } else [_]engine_audio_synth.Segment{crack(240, 0.45)};
     const body = if (level >= 2) shot ++ low_boom else shot;
     const end = switch (level) {
-        5 => parts.tremolo(parts.with(tail, .{ .vol_end = 0.2 }), 18, 0.5) ++
-            parts.tremolo(orbit, 13, 0.6),
-        3, 4 => parts.tremolo(tail, 24 - 4 * t, 0.45),
+        5 => engine_audio_segments.tremolo(
+            engine_audio_segments.with(tail, .{ .vol_end = 0.2 }),
+            18,
+            0.5,
+        ) ++
+            engine_audio_segments.tremolo(orbit, 13, 0.6),
+        3, 4 => engine_audio_segments.tremolo(tail, 24 - 4 * t, 0.45),
         else => [_]engine_audio_synth.Segment{tail},
     };
-    return &parts.at_gain(start ++ body ++ end, cannon_gain[level - 1]);
+    return &engine_audio_segments.at_gain(start ++ body ++ end, cannon_gain[level - 1]);
 }
 pub const cyborg_cannon_1 = cannon(1);
 pub const cyborg_cannon_2 = cannon(2);
@@ -366,7 +371,7 @@ const breaker = parts.relay(540, 0.22) ++ [_]engine_audio_synth.Segment{
     [_]engine_audio_synth.Segment{boom(
         110,
         0.13,
-    )} ++ parts.tremolo(rubble(0.18, 2000, 0.34), 22, 0.45) ++
+    )} ++ engine_audio_segments.tremolo(rubble(0.18, 2000, 0.34), 22, 0.45) ++
     [_]engine_audio_synth.Segment{ring(520, 0.15, 0.14)};
 const drive = [_]engine_audio_synth.Segment{.{
     .wave = .noise,
@@ -379,7 +384,7 @@ const drive = [_]engine_audio_synth.Segment{.{
     .attack = 0.01,
 }} ++ parts.relay(500, 0.24) ++ parts.relay(440, 0.26) ++
     [_]engine_audio_synth.Segment{ crack(190, 0.45), blow(180, 0.09, 0.45), boom(100, 0.16) } ++
-    parts.tremolo(.{
+    engine_audio_segments.tremolo(.{
         .wave = .pulse,
         .dur = 0.15,
         .freq = 140,
@@ -389,12 +394,12 @@ const drive = [_]engine_audio_synth.Segment{.{
         .detune = 40,
         .breath = 0.3,
         .soft = 0.45,
-    }, 15, 0.6) ++ parts.tremolo(rubble(0.2, 1500, 0.3), 18, 0.5);
+    }, 15, 0.6) ++ engine_audio_segments.tremolo(rubble(0.2, 1500, 0.3), 18, 0.5);
 // its boom dies out quickly, so the second blow strikes on its own
 const first_blow = [_]engine_audio_synth.Segment{
     crack(200, 0.45),
     blow(200, 0.07, 0.4),
-    parts.with(boom(110, 0.08), .{ .vol_end = 0.08 }),
+    engine_audio_segments.with(boom(110, 0.08), .{ .vol_end = 0.08 }),
 };
 const cave_in = [_]engine_audio_synth.Segment{.{
     .wave = .pulse,
@@ -409,18 +414,21 @@ const cave_in = [_]engine_audio_synth.Segment{.{
     .attack = 0.008,
 }} ++ parts.relay(460, 0.26) ++ first_blow ++
     [_]engine_audio_synth.Segment{ crack(130, 0.45), blow(150, 0.1, 0.5), boom(85, 0.3) } ++
-    parts.tremolo(
+    engine_audio_segments.tremolo(
         rubble(0.26, 1300, 0.26),
         11,
         0.5,
     ) ++ [_]engine_audio_synth.Segment{ring(330, 0.15, 0.12)};
-pub const cyborg_punch_1: []const engine_audio_synth.Segment = &parts.at_gain(jab, punch_gain[0]);
-pub const cyborg_punch_2: []const engine_audio_synth.Segment = &parts.at_gain(hook, punch_gain[1]);
+pub const cyborg_punch_1: []const engine_audio_synth.Segment =
+    &engine_audio_segments.at_gain(jab, punch_gain[0]);
+pub const cyborg_punch_2: []const engine_audio_synth.Segment =
+    &engine_audio_segments.at_gain(hook, punch_gain[1]);
 pub const cyborg_punch_3: []const engine_audio_synth.Segment =
-    &parts.at_gain(breaker, punch_gain[2]);
-pub const cyborg_punch_4: []const engine_audio_synth.Segment = &parts.at_gain(drive, punch_gain[3]);
+    &engine_audio_segments.at_gain(breaker, punch_gain[2]);
+pub const cyborg_punch_4: []const engine_audio_synth.Segment =
+    &engine_audio_segments.at_gain(drive, punch_gain[3]);
 pub const cyborg_punch_5: []const engine_audio_synth.Segment =
-    &parts.at_gain(cave_in, punch_gain[4]);
+    &engine_audio_segments.at_gain(cave_in, punch_gain[4]);
 
 // the beam saber's swing (16 bit saber direction, own design): the blade is a square with
 // noise riding on it (breath), so the swish and the beam's buzz sound at once; it whips up,
@@ -462,29 +470,30 @@ fn whip(comptime w: Whip, comptime breath: f32, comptime vol: f32) [2]engine_aud
 }
 // blue by the human saber's swing, red and green over it (sfx.zig tests)
 const saber_gain = [3]f32{ 0.53, 0.45, 0.51 };
-pub const cyborg_saber_1: []const engine_audio_synth.Segment = &parts.at_gain(whip(.{
-    .low = 360,
-    .high = 900,
-    .rise = 0.035,
-    .fall = 0.08,
-    .duty = 0.25,
-    .under = 0,
-}, 0.6, 0.3) ++ [_]engine_audio_synth.Segment{
-    .{
-        .wave = .pulse,
-        .dur = 0.14,
-        .freq = 180,
-        .freq_end = 172,
-        .vol = 0.12,
-        .detune = 14,
-        .breath = 0.15,
-        .soft = 0.6,
-        .vibrato_hz = 30,
-        .vibrato = 0.02,
-    },
-}, saber_gain[0]);
+pub const cyborg_saber_1: []const engine_audio_synth.Segment =
+    &engine_audio_segments.at_gain(whip(.{
+        .low = 360,
+        .high = 900,
+        .rise = 0.035,
+        .fall = 0.08,
+        .duty = 0.25,
+        .under = 0,
+    }, 0.6, 0.3) ++ [_]engine_audio_synth.Segment{
+        .{
+            .wave = .pulse,
+            .dur = 0.14,
+            .freq = 180,
+            .freq_end = 172,
+            .vol = 0.12,
+            .detune = 14,
+            .breath = 0.15,
+            .soft = 0.6,
+            .vibrato_hz = 30,
+            .vibrato = 0.02,
+        },
+    }, saber_gain[0]);
 pub const cyborg_saber_2: []const engine_audio_synth.Segment =
-    &parts.at_gain([_]engine_audio_synth.Segment{
+    &engine_audio_segments.at_gain([_]engine_audio_synth.Segment{
         crack(150, 0.4),
     } ++ whip(.{
         .low = 170,
@@ -493,20 +502,21 @@ pub const cyborg_saber_2: []const engine_audio_synth.Segment =
         .fall = 0.12,
         .duty = 0.125,
         .under = -octave + 25,
-    }, 0.75, 0.34) ++ [_]engine_audio_synth.Segment{boom(95, 0.08)} ++ parts.tremolo(.{
-        .wave = .pulse,
-        .duty = 0.125,
-        .duty_end = 0.25,
-        .dur = 0.3,
-        .freq = 112,
-        .freq_end = 100,
-        .vol = 0.2,
-        .detune = 45,
-        .breath = 0.35,
-        .soft = 0.45,
-    }, 13, 0.55), saber_gain[1]);
+    }, 0.75, 0.34) ++ [_]engine_audio_synth.Segment{boom(95, 0.08)} ++
+        engine_audio_segments.tremolo(.{
+            .wave = .pulse,
+            .duty = 0.125,
+            .duty_end = 0.25,
+            .dur = 0.3,
+            .freq = 112,
+            .freq_end = 100,
+            .vol = 0.2,
+            .detune = 45,
+            .breath = 0.35,
+            .soft = 0.45,
+        }, 13, 0.55), saber_gain[1]);
 pub const cyborg_saber_3: []const engine_audio_synth.Segment =
-    &parts.at_gain([_]engine_audio_synth.Segment{.{
+    &engine_audio_segments.at_gain([_]engine_audio_synth.Segment{.{
         .wave = .triangle,
         .dur = 0.04,
         .freq = 880,
@@ -532,7 +542,7 @@ pub const cyborg_saber_3: []const engine_audio_synth.Segment =
         .vol_end = 0.3,
         .detune = -octave + 15,
         .soft = 0.7,
-    }} ++ parts.tremolo(.{
+    }} ++ engine_audio_segments.tremolo(.{
         .wave = .pulse,
         .duty = 0.5,
         .duty_end = 0.3,

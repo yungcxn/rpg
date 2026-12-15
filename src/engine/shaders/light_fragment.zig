@@ -9,6 +9,7 @@ const normals = @import("engine:shaders/normals.zig");
 const sun = @import("engine:shaders/sun.zig");
 const push = @import("engine:shaders/push.zig");
 const dither = @import("engine:shaders/dither.zig");
+const ease = @import("engine:ease.zig");
 
 const surface = @extern(*addrspace(.constant) fetch.Image(f32), .{
     .name = "surface",
@@ -140,16 +141,12 @@ fn hash(x: f32, y: f32) f32 {
     return @as(f32, @floatFromInt(h & 0xffff)) / 65535.0;
 }
 
-fn smooth(t: f32) f32 {
-    return t * t * (3.0 - 2.0 * t);
-}
-
 // value noise 0..1
 fn noise(x: f32, y: f32) f32 {
     const ix = @floor(x);
     const iy = @floor(y);
-    const fx = smooth(x - ix);
-    const fy = smooth(y - iy);
+    const fx = ease.smoothstep(x - ix);
+    const fy = ease.smoothstep(y - iy);
     const a = hash(ix, iy);
     const b = hash(ix + 1.0, iy);
     const c = hash(ix, iy + 1.0);

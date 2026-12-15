@@ -1,7 +1,7 @@
 //! the leopard's own sounds: soft pads, bound thumps, punches, kicks, a cat hiss, a saw rasp
 
 const engine_audio_synth = @import("engine:audio/synth.zig");
-const parts = @import("../parts.zig");
+const engine_audio_segments = @import("engine:audio/segments.zig");
 
 fn puff(hz: f32, dur: f32, vol: f32, soft: f32) engine_audio_synth.Segment {
     return .{
@@ -73,7 +73,7 @@ pub const leo_hiss: []const engine_audio_synth.Segment = &.{
 };
 // tired: a chuff pair, two soft puffs through the nose
 pub const leo_chuff: []const engine_audio_synth.Segment = &.{
-    puff(1000, 0.06, 0.16, 0.2), parts.rest(0.07), puff(1000, 0.05, 0.12, 0.2),
+    puff(1000, 0.06, 0.16, 0.2), engine_audio_segments.rest(0.07), puff(1000, 0.05, 0.12, 0.2),
 };
 
 fn stroke(hz: f32, vol: f32) engine_audio_synth.Segment {
@@ -92,5 +92,9 @@ fn stroke(hz: f32, vol: f32) engine_audio_synth.Segment {
 
 // the leopard's sawing call, quiet, three strokes: the rare idle sound
 pub const leo_rasp: []const engine_audio_synth.Segment = &.{
-    stroke(95, 0.12), parts.rest(0.06), stroke(92, 0.1), parts.rest(0.06), stroke(88, 0.08),
+    stroke(95, 0.12),
+    engine_audio_segments.rest(0.06),
+    stroke(92, 0.1),
+    engine_audio_segments.rest(0.06),
+    stroke(88, 0.08),
 };

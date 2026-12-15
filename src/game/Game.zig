@@ -1,6 +1,7 @@
 //! the whole game state of one run: player, world, mobs, menus and the tick that steps them
 
 const std = @import("std");
+const engine_vecmath = @import("engine:vecmath.zig");
 const systems_fight_shots = @import("systems/fight/shots.zig");
 const overworld = @import("overworld.zig");
 const Player = @import("Player.zig");
@@ -10,7 +11,7 @@ const input_pad = @import("input/pad.zig");
 const world_lighting = @import("world/lighting.zig");
 const items_catalog = @import("items/catalog.zig");
 const PlayerInventory = @import("player/Inventory.zig");
-const audio_ambience = @import("audio/ambience.zig");
+const world_ambience = @import("world/ambience.zig");
 const world_weather = @import("world/weather.zig");
 const EntitiesMobs = @import("entities/Mobs.zig");
 const fight_combat = @import("fight/combat.zig");
@@ -36,8 +37,8 @@ const EntitiesProgress = @import("entities/Progress.zig");
 const FxJuice = @import("fx/Juice.zig");
 const systems_world_interact = @import("systems/world/interact.zig");
 const systems_world_onlooker = @import("systems/world/onlooker.zig");
-const systems_audio_player_sounds = @import("systems/audio/player_sounds.zig");
-const systems_audio_listener = @import("systems/audio/listener.zig");
+const systems_player_sounds = @import("systems/player/sounds.zig");
+const systems_world_listener = @import("systems/world/listener.zig");
 const systems_menus = @import("systems/menus.zig");
 const systems_weapons = @import("systems/weapons.zig");
 const systems_forms_vampire_change = @import("systems/forms/vampire_change.zig");
@@ -47,7 +48,7 @@ const systems_fight_hits = @import("systems/fight/hits.zig");
 const SystemsScene = @import("systems/Scene.zig");
 const systems_fight_hurt = @import("systems/fight/hurt.zig");
 const systems_fx_particles = @import("systems/fx/particles.zig");
-const systems_audio_particle_sounds = @import("systems/audio/particle_sounds.zig");
+const systems_fx_particle_sounds = @import("systems/fx/particle_sounds.zig");
 const systems_fight_carry = @import("systems/fight/carry.zig");
 const PlayerGrip = @import("player/Grip.zig");
 const systems_world_heart_pieces = @import("systems/world/heart_pieces.zig");
@@ -63,7 +64,7 @@ const ui_hint = @import("ui/hint.zig");
 const ui_dialogue = @import("ui/dialogue.zig");
 const Sounds = @import("engine:audio/Sounds.zig").Sounds(recipes.Id);
 const FxRing = @import("fx/Ring.zig");
-const AudioHush = @import("audio/Hush.zig");
+const WorldAmbienceHush = @import("world/ambience/Hush.zig");
 const EntitiesDummy = @import("entities/Dummy.zig");
 const EntitiesOnlooker = @import("entities/Onlooker.zig");
 const art_player = @import("art/player.zig");
@@ -75,9 +76,9 @@ const recipes = @import("recipes");
 const items = @import("items.zig");
 const world_grid = @import("world/grid.zig");
 const FightEdge = @import("fight/Edge.zig");
-const AudioAmbienceHeard = @import("audio/ambience/Heard.zig");
-const audio_ambience_beds = @import("audio/ambience/beds.zig");
-const AudioAmbienceWhere = @import("audio/ambience/Where.zig");
+const WorldAmbienceHeard = @import("world/ambience/Heard.zig");
+const world_ambience_beds = @import("world/ambience/beds.zig");
+const WorldAmbienceWhere = @import("world/ambience/Where.zig");
 const player_look = @import("player/look.zig");
 
 const soak_per_tick = 1.0 / 600.0;
@@ -126,7 +127,7 @@ uses: ItemsUses = .{},
 shots: EntitiesShots = .{},
 runs: systems_weapons.Runs = .{},
 ring: FxRing = .{},
-hush: AudioHush = .{},
+hush: WorldAmbienceHush = .{},
 
 mobs: EntitiesMobs = .{},
 dummy: EntitiesDummy = .{},
@@ -144,9 +145,9 @@ hint_t: u8 = ui_motion.toast_ticks,
 taught: std.EnumSet(ui_hint.Hint) = .empty,
 
 sounds: Sounds = .empty,
-beds: audio_ambience_beds.Levels = .initFill(.{}),
+beds: world_ambience_beds.Levels = .initFill(.{}),
 room: EngineAudioMixer.Room = .{},
-calls: AudioAmbienceHeard.Calls = .{},
+calls: WorldAmbienceHeard.Calls = .{},
 
 /// what the menus act on this tick
 pub fn menu_context(self: *Game) systems_menus.Context {
@@ -350,7 +351,7 @@ fn step_props(self: *Game) void {
     systems_world_onlooker.step(self.make_scene(), &self.princess);
     self.parts.seed(self.tick);
     const touches = self.parts.step();
-    systems_audio_particle_sounds.hear(self.make_scene(), touches.slice());
+    systems_fx_particle_sounds.hear(self.make_scene(), touches.slice());
     systems_laps.lap(.particles);
 }
 
@@ -478,7 +479,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     const dash_over = rolling and (self.player.mode != .roll or self.player.events.rolled);
     const hop_over = hopping and self.player.ledge_hop == null;
     const landed = dash_over or hop_over;
-    if (kit.lands and landed) systems_audio_player_sounds.step_sound(
+    if (kit.lands and landed) systems_player_sounds.step_sound(
         scene,
         1,
         EngineAudioMixer.full,
@@ -573,14 +574,14 @@ fn step_weapons(self: *Game) void {
         );
         self.parts.burst(.clod, paws, 1, 5, 1.3, 1.3);
         if (kit.landing) |landing| scene.cue(.thud, landing, 0);
-        if (kit.lands) systems_audio_player_sounds.step_sound(scene, 0, EngineAudioMixer.full);
+        if (kit.lands) systems_player_sounds.step_sound(scene, 0, EngineAudioMixer.full);
         const charged = self.player.move == .charged;
         const jolt: u8 = if (charged) FxJuice.leap_shake_charged else FxJuice.leap_shake;
         self.juice.shake = @max(self.juice.shake, jolt);
     }
     self.blade_was_out = blade != null;
-    systems_audio_player_sounds.charge_growl(scene);
-    systems_audio_player_sounds.charge_ready(scene);
+    systems_player_sounds.charge_growl(scene);
+    systems_player_sounds.charge_ready(scene);
     systems_forms_cyborg.hold(scene);
     const cast = self.player.cast_now();
     if (cast != .none) {
@@ -614,8 +615,8 @@ fn step_body(self: *Game, stride: Stride) world_air.Crowns {
     self.vitals.regen_stamina(busy, self.skilltree.vessel);
     self.vitals.regen_mana(self.skilltree.vessel);
     const scene = self.make_scene();
-    systems_audio_player_sounds.breathe(scene, stride.ran);
-    systems_audio_player_sounds.footfalls(scene, stride.frame, stride.strode, stride.was_facing);
+    systems_player_sounds.breathe(scene, stride.ran);
+    systems_player_sounds.footfalls(scene, stride.frame, stride.strode, stride.was_facing);
     const feet = self.player.feet_middle();
     systems_fx_particles.spawn_cable_sparks(&self.parts, &self.clouds, feet, self.tick);
     const wet = @max(scene.weather.rain(), self.vitals.wetness);
@@ -644,20 +645,20 @@ fn step_ambience(self: *Game, crowns: world_air.Crowns) void {
     );
     const ear = self.player.feet_middle();
     if (self.ring.kind == .howl and self.ring.age == echo_ticks)
-        scene.put(.howl, echo_gain, systems_audio_listener.forest_side(tile_x, tile_y), echo_pitch);
-    const heard = audio_ambience.sounds(.{
+        scene.put(.howl, echo_gain, systems_world_listener.forest_side(tile_x, tile_y), echo_pitch);
+    const heard = world_ambience.sounds(.{
         .tick = self.tick,
         .hour = self.hour(),
-        .water = systems_audio_listener.nearest(overworld.baked.water, ear),
-        .buzz = systems_audio_listener.nearest(overworld.baked.buzz, ear),
+        .water = engine_vecmath.nearest_offset(overworld.baked.water, ear),
+        .buzz = engine_vecmath.nearest_offset(overworld.baked.buzz, ear),
         .near = overworld.baked.near[tile_y * world_grid.w + tile_x],
-        .forest_pan = systems_audio_listener.forest_side(tile_x, tile_y),
+        .forest_pan = systems_world_listener.forest_side(tile_x, tile_y),
         .weather = self.weather(),
         .at = .{ feet[0], feet[1] },
         .still = self.player.mode == .idle,
         .crowns = crowns,
-        .scared = systems_audio_listener.scared(&self.hush, ear),
-        .howled = if (self.ring.kind == .howl) self.ring.age else AudioAmbienceWhere.long_ago,
+        .scared = systems_world_listener.scared(&self.hush, ear),
+        .howled = if (self.ring.kind == .howl) self.ring.age else WorldAmbienceWhere.long_ago,
     });
     for (heard.shots.slice()) |shot| {
         scene.put(shot.sound, shot.gain, shot.pan, shot.pitch);
@@ -765,7 +766,7 @@ test {
     _ = @import("systems/world/test_onlooker.zig");
     _ = @import("systems/world/test_interact.zig");
     _ = @import("systems/world/test_ground.zig");
-    _ = @import("systems/audio/test_player_sounds.zig");
+    _ = @import("systems/player/test_sounds.zig");
     _ = @import("systems/fight/test_carry.zig");
     _ = @import("systems/test_menus.zig");
     _ = @import("systems/forms/test_vampire.zig");
@@ -781,7 +782,7 @@ test {
     _ = @import("systems/forms/test_wolf.zig");
     _ = @import("systems/forms/test_cyborg.zig");
     _ = @import("systems/fx/test_particles.zig");
-    _ = @import("systems/audio/test_particle_sounds.zig");
+    _ = @import("systems/fx/test_particle_sounds.zig");
     _ = @import("systems/world/test_clouds.zig");
     _ = @import("systems/test_dump.zig");
     _ = @import("systems/weapons/test_thunder.zig");

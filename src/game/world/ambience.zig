@@ -1,21 +1,22 @@
 //! the sound of the land as the sim fires it: beds, calls and the room, by place and hour
 
 const std = @import("std");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const EngineRng = @import("engine:Rng.zig");
 const engine_audio_makers_call = @import("engine:audio/makers/call.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_shaders_wind = @import("engine:shaders/wind.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
 const ambience_calls = @import("ambience/calls.zig");
-const sfx = @import("sfx.zig");
-const world_weather = @import("../world/weather.zig");
+const audio_sfx = @import("../audio/sfx.zig");
+const weather = @import("weather.zig");
 
 const ambience_beds = @import("ambience/beds.zig");
 const ambience_callers = @import("ambience/callers.zig");
 
 const AmbienceHeard = @import("ambience/Heard.zig");
 const recipes = @import("recipes");
-const world_ground = @import("../world/ground.zig");
+const ground = @import("ground.zig");
 const ambience_call_ids = @import("ambience/call_ids.zig");
 const AmbienceWhere = @import("ambience/Where.zig");
 const ambience_hours = @import("ambience/hours.zig");
@@ -171,7 +172,7 @@ pub fn sounds(where: AmbienceWhere) AmbienceHeard {
             const kind =
                 if (tick / 11 % 3 == 0) &ambience_calls.frog_trill else &ambience_calls.frog;
             const seed = EngineRng.hash(tick, @backingInt(Salt.frog_call));
-            out.call_from(kind, seed, sfx.pan_of(offset[0]), away, 0);
+            out.call_from(kind, seed, audio_sfx.pan_of(offset[0]), away, 0);
         }
     }
 
@@ -183,7 +184,7 @@ pub fn sounds(where: AmbienceWhere) AmbienceHeard {
             out.call_from(
                 &ambience_calls.bubbles,
                 seed,
-                sfx.pan_of(offset[0]),
+                audio_sfx.pan_of(offset[0]),
                 @intFromFloat(away),
                 0,
             );
@@ -192,14 +193,14 @@ pub fn sounds(where: AmbienceWhere) AmbienceHeard {
 
     if (AmbienceHeard.within(where.buzz, buzz_heard)) |offset| {
         if (tick % buzz_ticks == 0) {
-            const gain = AmbienceHeard.falloff(engine_vecmath.len(offset), buzz_heard);
-            out.shots.put(.buzz, gain, sfx.pan_of(offset[0]), 0);
+            const gain = EngineAudioMixer.falloff(engine_vecmath.len(offset), buzz_heard);
+            out.shots.put(.buzz, gain, audio_sfx.pan_of(offset[0]), 0);
         }
 
         if (cable_spark(tick)) out.add_at(.spark, offset, buzz_heard);
     }
 
-    const forest_tiles = where.near[@backingInt(world_ground.Place.forest)];
+    const forest_tiles = where.near[@backingInt(ground.Place.forest)];
 
     const pecking_hours = where.hour >= ambience_hours.woodpecker_from and
         where.hour < ambience_hours.woodpecker_to;
@@ -261,7 +262,7 @@ pub fn sounds(where: AmbienceWhere) AmbienceHeard {
         );
     }
 
-    const relic_tiles = where.near[@backingInt(world_ground.Place.relic)];
+    const relic_tiles = where.near[@backingInt(ground.Place.relic)];
     if (relic_tiles < relic_heard) {
         if (EngineRng.chance(tick, @backingInt(Salt.ping), ping_every)) {
             const pan = AmbienceHeard.scatter(EngineRng.mix(tick, @backingInt(Salt.ping_pan)));
@@ -291,12 +292,12 @@ pub fn sounds(where: AmbienceWhere) AmbienceHeard {
         @backingInt(Salt.drip),
         drip_every,
     ))
-        out.add(.drip, AmbienceHeard.gain_of(rain), around);
+        out.add(.drip, EngineAudioMixer.gain_of(rain), around);
 
-    if (world_weather.thunder(where.weather, tick)) |near| {
+    if (weather.thunder(where.weather, tick)) |near| {
         const s: recipes.Id = if (near > near_strike) .thunder_near else .thunder;
         const pan = AmbienceHeard.scatter(EngineRng.mix(tick, @backingInt(Salt.thunder_pan)));
-        out.add(s, AmbienceHeard.gain_of(0.5 + near * 0.5), pan);
+        out.add(s, EngineAudioMixer.gain_of(0.5 + near * 0.5), pan);
     }
 
     ambience_beds.set_beds(&out, where, blow);

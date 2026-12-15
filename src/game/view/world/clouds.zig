@@ -47,7 +47,8 @@ pub fn draw(
                 if (n == out.len) return n;
                 const cell = art_clouds.patch(look, level_of(density, look.levels), frame);
                 const sprite = engine_sheet_cell.sprite(x, y, cell, 1, 1);
-                out[n] = tinted(engine_sheet_cell.flat(sprite), look.tint);
+                const flat = engine_sheet_cell.flat(sprite);
+                out[n] = engine_sheet_cell.tinted(flat, @backingInt(look.tint));
                 n += 1;
             }
         }
@@ -61,17 +62,6 @@ fn level_of(density: f32, levels: u8) u8 {
         @floatFromInt(levels),
     ) / WorldClouds.most));
     return std.math.clamp(level, 1, levels);
-}
-
-fn tinted(
-    sprite: engine_shaders_layout.Sprite,
-    color: @import("palette").Color,
-) engine_shaders_layout.Sprite {
-    var out = sprite;
-    var size: engine_shaders_layout.Size = @bitCast(sprite.size);
-    size.tint = @backingInt(color);
-    out.size = @bitCast(size);
-    return out;
 }
 
 fn drawn(game: *const Game, buf: []engine_shaders_layout.Sprite) []engine_shaders_layout.Sprite {

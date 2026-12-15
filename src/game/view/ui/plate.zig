@@ -6,6 +6,7 @@ const lettering = @import("lettering.zig");
 const art_hud = @import("../../art/hud.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const EngineSheetRun = @import("engine:sheet/Run.zig");
 
 pub const Rims = struct { left: u16, top: u16, right: u16, bottom: u16 };
 
@@ -80,15 +81,15 @@ pub fn draw(
 ) usize {
     const plate_art = art_hud.plate;
     const width: f32 = @floatFromInt(size.w);
-    if (size.h == 0) return stretch(
-        out,
-        plate_art.line,
-        x,
-        y,
-        width,
-        engine_shaders_layout.tile_px,
-        engine_shaders_layout.tile_px,
-    );
+    if (size.h == 0) {
+        const line: EngineSheetRun = .{
+            .cells = plate_art.line,
+            .left_px = engine_shaders_layout.tile_px,
+            .right_px = engine_shaders_layout.tile_px,
+            .step_px = engine_shaders_layout.tile_px,
+        };
+        return line.draw(out, x, y, width);
+    }
     const height: f32 = @floatFromInt(size.h);
     var n: usize = 0;
     const middle = size.h - plate_art.min_h;
@@ -112,45 +113,23 @@ pub fn draw(
 }
 
 fn band(out: []engine_shaders_layout.Sprite, cells: [3]u32, x: f32, y: f32, width: f32) usize {
-    out[0] = engine_sheet_cell.hud(x, y, cells[0]);
-    var n: usize = 1;
-    const right = x + width - art_hud.plate.right_in;
-    var tile_x = x + engine_shaders_layout.tile_px;
-    while (tile_x < right) : (tile_x += engine_shaders_layout.tile_px) {
-        out[n] =
-            engine_sheet_cell.hud(@min(tile_x, right - engine_shaders_layout.tile_px), y, cells[1]);
-        n += 1;
-    }
-
-    out[n] = engine_sheet_cell.hud(right, y, cells[2]);
-    return n + 1;
-}
-
-fn stretch(
-    out: []engine_shaders_layout.Sprite,
-    cells: [3]u32,
-    x: f32,
-    y: f32,
-    width: f32,
-    end: f32,
-    step: f32,
-) usize {
-    out[0] = engine_sheet_cell.hud(x, y, cells[0]);
-    var n: usize = 1;
-    const right = x + width - end;
-    var tile_x = x + end;
-    while (tile_x < right) : (tile_x += step) {
-        out[n] = engine_sheet_cell.hud(@min(tile_x, right - step), y, cells[1]);
-        n += 1;
-    }
-
-    out[n] = engine_sheet_cell.hud(right, y, cells[2]);
-    return n + 1;
+    const run: EngineSheetRun = .{
+        .cells = cells,
+        .left_px = engine_shaders_layout.tile_px,
+        .right_px = art_hud.plate.right_in,
+        .step_px = engine_shaders_layout.tile_px,
+    };
+    return run.draw(out, x, y, width);
 }
 
 pub fn strip(out: []engine_shaders_layout.Sprite, cells: [3]u32, x: f32, y: f32, width: u16) usize {
-    const width_px: f32 = @floatFromInt(width);
-    return stretch(out, cells, x, y, width_px, art_hud.plate.end_px, art_hud.plate.mid_px);
+    const run: EngineSheetRun = .{
+        .cells = cells,
+        .left_px = art_hud.plate.end_px,
+        .right_px = art_hud.plate.end_px,
+        .step_px = art_hud.plate.mid_px,
+    };
+    return run.draw(out, x, y, @floatFromInt(width));
 }
 
 pub fn tab(
@@ -170,18 +149,7 @@ pub fn tab(
 }
 
 pub fn rule(out: []engine_shaders_layout.Sprite, x: f32, y: f32, width: u32) usize {
-    var n: usize = 0;
-    var done_px: u32 = 0;
-    while (done_px < width) : (done_px += engine_shaders_layout.tile_px) {
-        out[n] = engine_sheet_cell.hud(
-            x + @as(f32, @floatFromInt(@min(done_px, width - engine_shaders_layout.tile_px))),
-            y,
-            art_hud.separator,
-        );
-        n += 1;
-    }
-
-    return n;
+    return engine_sheet_cell.hud_row(out, x, y, width, art_hud.separator);
 }
 
 test "plate: the ink inside sits 5 px from every side, inside the wine hairline" {

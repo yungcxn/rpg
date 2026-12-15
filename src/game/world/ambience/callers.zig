@@ -6,7 +6,7 @@ const EngineRng = @import("engine:Rng.zig");
 const engine_audio_makers_call = @import("engine:audio/makers/call.zig");
 const engine_audio_panning = @import("engine:audio/panning.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
-const world_ground = @import("../../world/ground.zig");
+const ground = @import("../ground.zig");
 const Heard = @import("Heard.zig");
 const Where = @import("Where.zig");
 const hours = @import("hours.zig");
@@ -129,11 +129,11 @@ pub const night_callers = [_]Caller{
 
 pub fn habitats(where: Where) std.enums.EnumArray(Habitat, f32) {
     const forest = Heard.closeness(
-        where.near[@backingInt(world_ground.Place.forest)],
+        where.near[@backingInt(ground.Place.forest)],
         forest_callers_heard,
     );
     const pond = Heard.closeness(
-        where.near[@backingInt(world_ground.Place.water)],
+        where.near[@backingInt(ground.Place.water)],
         pond_callers_heard,
     );
     return .init(.{ .field = 1 - @max(forest, pond), .forest = forest, .pond = pond, .any = 1 });

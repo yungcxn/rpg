@@ -1,0 +1,12 @@
+//! the nudges to a sprite's sort key that put it just behind or in front of its neighbour
+
+pub const wade_back: f32 = -0.1;
+pub const wade_front: f32 = 0.3;
+pub const sword_behind: f32 = -0.5;
+pub const sword_front: f32 = 0.5;
+pub const carried: f32 = 0.1;
+pub const ripple: f32 = 0.2;
+pub const shot: f32 = 2;
+pub const poise_bar: f32 = 0.1;
+pub const tripod_head: f32 = 0.01;
+pub const tripod_lens: f32 = 0.02;

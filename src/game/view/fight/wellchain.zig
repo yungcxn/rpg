@@ -5,7 +5,7 @@ const std = @import("std");
 const palette = @import("palette");
 const fx_particles = @import("../../fx/particles.zig");
 const fx_particles_kinds = @import("../../fx/particles/kinds.zig");
-const Sorted = @import("../Sorted.zig");
+const EngineSorted = @import("engine:Sorted.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
@@ -34,12 +34,12 @@ pub const rope_look = 3;
 pub const Run = struct { hand: [2]f32, head: [2]f32, sag: f32 };
 
 /// the links of `run` in `look`, at the blade's sort key
-pub fn add_links(sorted: *Sorted, run: Run, look: u2, key: f32) void {
+pub fn add_links(sorted: *EngineSorted, run: Run, look: u2, key: f32) void {
     var out: [max_sprites]engine_shaders_layout.Sprite = undefined;
     for (sprites(run, look, &out)) |sprite| sorted.add_keyed(sprite, key);
 }
 
-pub fn add(_: *Sorted, _: Seen) void {}
+pub fn add(_: *EngineSorted, _: Seen) void {}
 
 // the hand in a swing: the links from the hand along the frame's angle to the head, or to the
 // head the game holds (the cast's line, the catch, the leap's hold, the slam's ring), the
@@ -51,7 +51,7 @@ const slack = [_]f32{ 3, 1, 0, 2, 5 };
 const slam_rest_slack = 3;
 
 pub fn hand(
-    sorted: *Sorted,
+    sorted: *EngineSorted,
     seen: Seen,
     figure: engine_shaders_layout.Sprite,
     key: f32,
@@ -144,9 +144,12 @@ pub fn sprites(
     var shapes: [max_links]fx_particles_kinds.Shape = undefined;
     for (1..links) |link| {
         const share = @as(f32, @floatFromInt(link)) / @as(f32, @floatFromInt(links));
-        at[link] = curve(run.hand, bend, run.head, share);
+        at[link] = engine_vecmath.bezier(run.hand, bend, run.head, share);
         const flat = link % 2 == 0;
-        shapes[link] = if (flat) shape_along(tangent(run.hand, bend, run.head, share)) else .dot;
+        shapes[link] = if (flat)
+            shape_along(engine_vecmath.bezier_tangent(run.hand, bend, run.head, share))
+        else
+            .dot;
     }
     const ink = fx_particles.shape_cell(.plus, .ink, false);
     var n: usize = 0;
@@ -172,21 +175,6 @@ fn dot(at: [2]f32, cell: u32) engine_shaders_layout.Sprite {
     return engine_sheet_cell.flat(
         engine_sheet_cell.sprite(@floor(at[0]) - origin[0], @floor(at[1]) - origin[1], cell, 1, 1),
     );
-}
-
-fn curve(a: [2]f32, b: [2]f32, c: [2]f32, t: f32) [2]f32 {
-    const u = 1 - t;
-    return .{
-        u * u * a[0] + 2 * u * t * b[0] + t * t * c[0],
-        u * u * a[1] + 2 * u * t * b[1] + t * t * c[1],
-    };
-}
-
-fn tangent(a: [2]f32, b: [2]f32, c: [2]f32, t: f32) [2]f32 {
-    return .{
-        (1 - t) * (b[0] - a[0]) + t * (c[0] - b[0]),
-        (1 - t) * (b[1] - a[1]) + t * (c[1] - b[1]),
-    };
 }
 
 // a flat ring's 2 px shape along the chain: across, upright or on either diagonal

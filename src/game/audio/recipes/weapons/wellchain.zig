@@ -1,7 +1,7 @@
 //! chip recipes of the Well Chain: air cut by a heavy head, links rattling, iron meeting iron
 
 const engine_audio_synth = @import("engine:audio/synth.zig");
-const parts = @import("../parts.zig");
+const engine_audio_segments = @import("engine:audio/segments.zig");
 
 // the links run through the hand: a bright noise band the tremolo chops into a rattle
 fn rattle(comptime dur: f32, comptime vol: f32, comptime vol_end: f32) engine_audio_synth.Segment {
@@ -28,7 +28,7 @@ pub const wellchain_lash: []const engine_audio_synth.Segment = &([_]engine_audio
         .soft = 0.35,
     },
     .{ .wave = .noise, .dur = 0.08, .freq = 2600, .freq_end = 1200, .vol = 0.17, .soft = 0.3 },
-} ++ parts.tremolo(rattle(0.12, 0.08, 0.01), 34, 0.8));
+} ++ engine_audio_segments.tremolo(rattle(0.12, 0.08, 0.01), 34, 0.8));
 
 // the back lash: the same whoosh a fifth lower, coming back across
 pub const wellchain_back: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
@@ -42,7 +42,7 @@ pub const wellchain_back: []const engine_audio_synth.Segment = &([_]engine_audio
         .soft = 0.3,
     },
     .{ .wave = .noise, .dur = 0.08, .freq = 1800, .freq_end = 850, .vol = 0.17, .soft = 0.28 },
-} ++ parts.tremolo(rattle(0.1, 0.07, 0.01), 30, 0.8));
+} ++ engine_audio_segments.tremolo(rattle(0.1, 0.07, 0.01), 30, 0.8));
 
 // a turn of the whirl: the head swinging past the ear, rising and falling once
 pub const wellchain_whirl: []const engine_audio_synth.Segment = &.{
@@ -79,11 +79,11 @@ pub const wellchain_cast: []const engine_audio_synth.Segment = &([_]engine_audio
         .vol_end = 0.15,
         .soft = 0.45,
     },
-} ++ parts.tremolo(rattle(0.1, 0.12, 0.08), 45, 0.85) ++
-    parts.tremolo(rattle(0.14, 0.08, 0.01), 28, 0.85));
+} ++ engine_audio_segments.tremolo(rattle(0.1, 0.12, 0.08), 45, 0.85) ++
+    engine_audio_segments.tremolo(rattle(0.14, 0.08, 0.01), 28, 0.85));
 
 // the reel: drawn in hand over hand, three hauls of rattling links
-pub const wellchain_reel: []const engine_audio_synth.Segment = &(parts.tremolo(
+pub const wellchain_reel: []const engine_audio_synth.Segment = &(engine_audio_segments.tremolo(
     rattle(0.07, 0.1, 0.04),
     40,
     0.8,
@@ -95,7 +95,7 @@ pub const wellchain_reel: []const engine_audio_synth.Segment = &(parts.tremolo(
         .vol = 0,
         .soft = 0.5,
     }} ++
-    parts.tremolo(rattle(0.07, 0.1, 0.04), 40, 0.8) ++
+    engine_audio_segments.tremolo(rattle(0.07, 0.1, 0.04), 40, 0.8) ++
     [_]engine_audio_synth.Segment{.{
         .wave = .noise,
         .dur = 0.04,
@@ -103,7 +103,7 @@ pub const wellchain_reel: []const engine_audio_synth.Segment = &(parts.tremolo(
         .vol = 0,
         .soft = 0.5,
     }} ++
-    parts.tremolo(rattle(0.08, 0.09, 0.01), 36, 0.8));
+    engine_audio_segments.tremolo(rattle(0.08, 0.09, 0.01), 36, 0.8));
 
 // the slam lets go: the charge already holds the head up, so its release is the chain snapping
 // over the top, a short whip crack the landing thump follows at once
@@ -125,7 +125,7 @@ pub const wellchain_slam_land: []const engine_audio_synth.Segment = &([_]engine_
         .detune = 30,
         .attack = 0.004,
     },
-} ++ parts.tremolo(rattle(0.16, 0.1, 0.01), 32, 0.85));
+} ++ engine_audio_segments.tremolo(rattle(0.16, 0.1, 0.01), 32, 0.85));
 
 // the hook takes hold: a hard bite of iron and the chain snapping taut with a short ring
 pub const wellchain_hook: []const engine_audio_synth.Segment = &.{
@@ -190,7 +190,7 @@ pub const wellchain_hit: []const engine_audio_synth.Segment = &([_]engine_audio_
         .attack = 0.002,
     },
     .{ .wave = .triangle, .dur = 0.06, .freq = 140, .freq_end = 90, .vol = 0.14 },
-} ++ parts.tremolo(rattle(0.08, 0.06, 0.01), 30, 0.8));
+} ++ engine_audio_segments.tremolo(rattle(0.08, 0.06, 0.01), 30, 0.8));
 
 // a blow a guard turns: the head glancing off iron, a bright ring that dies quick
 pub const wellchain_clink: []const engine_audio_synth.Segment = &.{

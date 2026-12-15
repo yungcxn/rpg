@@ -6,12 +6,12 @@ const player_health = @import("../../player/health.zig");
 const fight_hp = @import("../../fight/hp.zig");
 const overworld = @import("../../overworld.zig");
 const Player = @import("../../Player.zig");
-const audio_ambience_calls = @import("../../audio/ambience/calls.zig");
+const world_ambience_calls = @import("../../world/ambience/calls.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
 const audio_kit = @import("../../audio/kit.zig");
 const Game = @import("../../Game.zig");
-const audio_player_sounds = @import("../audio/player_sounds.zig");
+const player_sounds = @import("../player/sounds.zig");
 const fight_hits = @import("../fight/hits.zig");
 const weapons = @import("../weapons.zig");
 const test_util = @import("../test_util.zig");
@@ -19,7 +19,7 @@ const recipes = @import("recipes");
 const PlayerForm = @import("../../player/Form.zig");
 const entities_mobs_types = @import("../../entities/mobs/types.zig");
 const player_look = @import("../../player/look.zig");
-const audio_ambience_call_ids = @import("../../audio/ambience/call_ids.zig");
+const world_ambience_call_ids = @import("../../world/ambience/call_ids.zig");
 
 test "wolf time: a change needs a quarter, drains as a wolf, forces the change back" {
     const t = std.testing;
@@ -65,7 +65,7 @@ test "the wolf's kit: two paws a lope on its contact frames, each over the step 
         const paw = audio_kit.wolf.step.get(ground);
         try t.expect(game.sounds.contains(paw.layer.?));
         try t.expect(@abs(game.sounds.of(foot).?.pitch - paw.pitch) <=
-            audio_player_sounds.step_wander);
+            player_sounds.step_wander);
         try t.expect(PlayerForm.forms.get(.wolf).look.steps[0] == player_look.frame(&game.player) or
             PlayerForm.forms.get(.wolf).look.steps[1] == player_look.frame(&game.player));
         if (foot == audio_kit.steps.get(ground)[0]) cycles += 1;
@@ -74,11 +74,11 @@ test "the wolf's kit: two paws a lope on its contact frames, each over the step 
     try t.expect(steps <= 8);
     try t.expect(cycles >= 3);
     var human_game = Game.init_plain();
-    var pitches: std.StaticBitSet(2 * audio_player_sounds.step_wander + 1) = .empty;
+    var pitches: std.StaticBitSet(2 * player_sounds.step_wander + 1) = .empty;
     for (0..600) |_| {
         human_game.step(test_util.press(.right));
         if (human_game.sounds.contains(.step)) pitches.set(
-            @intCast(human_game.sounds.of(.step).?.pitch + audio_player_sounds.step_wander),
+            @intCast(human_game.sounds.of(.step).?.pitch + player_sounds.step_wander),
         );
     }
     try t.expect(pitches.count() >= 3);
@@ -146,7 +146,7 @@ test "the wolf's kit: the pounce growls, rushes and lands; the charge growls ris
         try t.expect(second.sounds.of(.wolf_growl).?.pitch >= last);
         last = second.sounds.of(.wolf_growl).?.pitch;
     }
-    try t.expect(growls >= 3 and last == audio_player_sounds.growl_top);
+    try t.expect(growls >= 3 and last == player_sounds.growl_top);
 }
 
 test "the wolf's weight: the pounce lands with a jolt, the charged one roars" {
@@ -208,7 +208,7 @@ test "the howl comes back off the trees; at night a far fox answers one in three
                 .howl,
             ) and game.sounds.of(.howl).?.gain == Game.echo_gain);
             for (game.calls.slice()) |heard| fox =
-                fox or heard.call == audio_ambience_call_ids.id(&audio_ambience_calls.fox);
+                fox or heard.call == world_ambience_call_ids.id(&world_ambience_calls.fox);
         }
         try t.expect(echo);
         howls += 1;
@@ -221,7 +221,7 @@ test "the howl comes back off the trees; at night a far fox answers one in three
     noon.player.form = .wolf;
     noon.mobs.n = 0;
     noon.step(test_util.press(.parry));
-    const fox = audio_ambience_call_ids.id(&audio_ambience_calls.fox);
+    const fox = world_ambience_call_ids.id(&world_ambience_calls.fox);
     for (0..240) |_| {
         noon.step(.empty);
         for (noon.calls.slice()) |heard| try t.expect(heard.call != fox);

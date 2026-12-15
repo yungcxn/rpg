@@ -3,11 +3,11 @@
 
 const std = @import("std");
 const cards = @import("../cards.zig");
-const Binder = @import("../cards/Binder.zig");
+const Binder = @import("Binder.zig");
 const Player = @import("../Player.zig");
-const SlowSoul = @import("../cards/SlowSoul.zig");
-const Homesick = @import("../cards/Homesick.zig");
-const HomesickRewind = @import("../cards/Homesick/Rewind.zig");
+const SlowSoul = @import("SlowSoul.zig");
+const Homesick = @import("Homesick.zig");
+const HomesickRewind = @import("Homesick/Rewind.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const PlayerInventory = @import("../player/Inventory.zig");
 const world_flora = @import("../world/flora.zig");

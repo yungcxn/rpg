@@ -15,6 +15,7 @@ const player_look = @import("../../player/look.zig");
 const player_health = @import("../../player/health.zig");
 const test_util = @import("../test_util.zig");
 const overworld = @import("../../overworld.zig");
+const world_ground = @import("../../world/ground.zig");
 
 const growl_salt = 0x600;
 const step_pan = 6;
@@ -36,12 +37,21 @@ pub const step_quiet = 6;
 pub const winded_ticks = 3 * engine_shaders_layout.ticks_per_second;
 pub const winded_after = 3 * engine_shaders_layout.ticks_per_second;
 
+// the ground a step sounds on: water first, then wet ground (boards stay dry), else the surface
+fn ground_of(surface: world_ground.Surface, wet: bool, shallow: bool) audio_kit.Ground {
+    if (shallow) return .shallow;
+    if (wet and surface != .wood) return .wet;
+    return switch (surface) {
+        inline else => |tag| @field(audio_kit.Ground, @tagName(tag)),
+    };
+}
+
 pub fn step_sound(scene: Scene, foot: u1, scale: u8) void {
     scene.steps.at = scene.tick;
     scene.steps.next = ~foot;
     const tile = overworld.tile_index(scene.player.feet_middle());
     const wet = scene.vitals.wetness > player_health.wet_ground;
-    const ground = audio_kit.ground_of(
+    const ground = ground_of(
         overworld.baked.surface[tile],
         wet,
         overworld.baked.shallow[tile],
@@ -176,4 +186,11 @@ test "a blade's charge rings once, on the tick it comes full; a scroll's hold ne
         scroll.step(test_util.press(.attack));
         try t.expect(!scroll.sounds.contains(.blade_ready));
     }
+}
+
+test "ground: water first, then wet ground (boards stay dry), else the surface" {
+    try std.testing.expectEqual(audio_kit.Ground.shallow, ground_of(.path, true, true));
+    try std.testing.expectEqual(audio_kit.Ground.wet, ground_of(.grass, true, false));
+    try std.testing.expectEqual(audio_kit.Ground.wood, ground_of(.wood, true, false));
+    try std.testing.expectEqual(audio_kit.Ground.sand, ground_of(.sand, false, false));
 }

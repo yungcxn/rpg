@@ -4,7 +4,8 @@ const std = @import("std");
 const fx_particles = @import("../../fx/particles.zig");
 const EntitiesMobs = @import("../../entities/Mobs.zig");
 const EntitiesMobsFatigue = @import("../../entities/mobs/Fatigue.zig");
-const Sorted = @import("../Sorted.zig");
+const EngineSorted = @import("engine:Sorted.zig");
+const key_bias = @import("../key_bias.zig");
 const mobs = @import("../mobs.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 
@@ -33,7 +34,7 @@ const chip_gravity = 0.04;
 pub const sprites_most = cells.split.len + EntitiesMobsFatigue.crazed_at * chips_per_pip;
 
 pub fn add(
-    sorted: *Sorted,
+    sorted: *EngineSorted,
     mob_table: *const EntitiesMobs,
     i: usize,
     key: f32,
@@ -45,7 +46,7 @@ pub fn add(
         mob_table.pos[i][0] + mob_table.row(i).size / 2,
         mob_table.pos[i][1] + mobs.tops.get(mob_table.kind[i]) - mobs.bar_dy - lift_px,
     };
-    const pips_key = key + Sorted.key_bias.poise_bar;
+    const pips_key = key + key_bias.poise_bar;
     const splitting = fatigue.news == .snapped and fatigue.ago < split_ticks;
     if (splitting) return split(sorted, fatigue.ago, mid, pips_key);
     if (!fatigue.marked()) return;
@@ -72,7 +73,7 @@ pub fn cell_of(
 }
 
 // the two halves of a plate drift apart and blink out; each pip bursts into snow chips
-fn split(sorted: *Sorted, ago: u8, mid: [2]f32, key: f32) void {
+fn split(sorted: *EngineSorted, ago: u8, mid: [2]f32, key: f32) void {
     const fading = ago + split_fade_ticks >= split_ticks;
     if (!fading or ago / split_blink_ticks % 2 == 0) {
         const apart = 2 + @as(f32, @floatFromInt(@min(3, ago / pop_ticks))) * 0.5;
@@ -95,7 +96,7 @@ fn split(sorted: *Sorted, ago: u8, mid: [2]f32, key: f32) void {
     };
 }
 
-fn put(sorted: *Sorted, cell: u32, at: [2]f32, key: f32) void {
+fn put(sorted: *EngineSorted, cell: u32, at: [2]f32, key: f32) void {
     const x = @round(at[0]) - mid_px;
     const y = @round(at[1]) - mid_px;
     sorted.add_keyed(engine_sheet_cell.flat(engine_sheet_cell.sprite(x, y, cell, 1, 1)), key);
@@ -128,7 +129,7 @@ test "the pips fill per crack, blink crazed, pop on the fresh crack and glint on
 test "the pips stand over a hit mob only, the split plate and its chips after a snap" {
     const t = std.testing;
     var mob_table = EntitiesMobs.init(&.{.{ 64, 64 }}, &.{.banger});
-    var buffers: Sorted.Buffers(4 * sprites_most, 0) = .{};
+    var buffers: EngineSorted.Buffers(4 * sprites_most, 0) = .{};
     var sorted = buffers.sorted();
     add(&sorted, &mob_table, 0, 0, 0);
     try t.expectEqual(@as(usize, 0), sorted.n);

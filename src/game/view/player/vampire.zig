@@ -5,7 +5,7 @@ const palette = @import("palette");
 const Game = @import("../../Game.zig");
 const world_lighting = @import("../../world/lighting.zig");
 const fx_particles = @import("../../fx/particles.zig");
-const Sorted = @import("../Sorted.zig");
+const EngineSorted = @import("engine:Sorted.zig");
 const art_base_sheet = @import("../../art/base/sheet.zig");
 const art_forms_vampire = @import("../../art/forms/vampire.zig");
 const engine_shaders_dither = @import("engine:shaders/dither.zig");
@@ -214,7 +214,7 @@ fn put(out: []Placed, n: usize, placed: Placed) usize {
 }
 
 pub fn add(
-    sorted: *Sorted,
+    sorted: *EngineSorted,
     game: *const Game,
     body: engine_shaders_layout.Sprite,
     feet_key: f32,
@@ -230,7 +230,7 @@ pub fn add(
     }
 }
 
-fn count_unlit(sorted: *const Sorted) usize {
+fn count_unlit(sorted: *const EngineSorted) usize {
     var count: usize = 0;
     for (sorted.items[0..sorted.n]) |keyed| {
         const size: engine_shaders_layout.Size = @bitCast(keyed.s.size);
@@ -253,7 +253,7 @@ test "every form, node and hour: the face on any vampire, its glows with red_eye
                 game.player.form = form;
                 game.skilltree.owned.setPresent(.red_eyes, owned);
                 game.set_hour(hour);
-                var buffers: Sorted.Buffers(max_sprites, 0) = .{};
+                var buffers: EngineSorted.Buffers(max_sprites, 0) = .{};
                 var sorted = buffers.sorted();
                 const figure = player_look.sprite_at(&game.player, 0);
                 add(&sorted, &game, player_look.drawn(&game.player, figure), 0);

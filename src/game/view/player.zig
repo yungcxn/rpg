@@ -6,7 +6,8 @@ const Game = @import("../Game.zig");
 const View = @import("../View.zig");
 const Player = @import("../Player.zig");
 const world_flora = @import("../world/flora.zig");
-const Sorted = @import("Sorted.zig");
+const EngineSorted = @import("engine:Sorted.zig");
+const key_bias = @import("key_bias.zig");
 const fight = @import("fight.zig");
 const FightSeen = @import("fight/Seen.zig");
 const fight_blade = @import("fight/blade.zig");
@@ -37,7 +38,7 @@ const behind_player = 0.01;
 
 // the dash's afterimages as picked: tinted silhouettes of the lean where the body was, drawn
 // between ticks like the body; the dither that thins the older ones is baked in their cells
-fn add_afterimages(sorted: *Sorted, player: *const Player, draw_t: f32, feet_key: f32) void {
+fn add_afterimages(sorted: *EngineSorted, player: *const Player, draw_t: f32, feet_key: f32) void {
     if (player.form != .cyborg) return;
     var found: [Player.trail_ticks / Player.trail_gap]@Vector(2, f32) = undefined;
     const width = art_forms_cyborg.afterimage_w;
@@ -57,8 +58,7 @@ fn add_afterimages(sorted: *Sorted, player: *const Player, draw_t: f32, feet_key
     }
 }
 
-pub fn add(sorted: *Sorted, game: *const Game, look: View, seen: FightSeen) world_flora.Wade {
-    const bias = Sorted.key_bias;
+pub fn add(sorted: *EngineSorted, game: *const Game, look: View, seen: FightSeen) world_flora.Wade {
     const here = stance(&game.player, look);
     const figure = here.figure;
     const feet_key = here.feet_key;
@@ -68,7 +68,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View, seen: FightSeen) worl
     const wade = CardsWorn.wade(&game.player);
 
     if (wade.kind != .none) {
-        sorted.add_keyed(world_flora.parted(wade), feet_key + bias.wade_back);
+        sorted.add_keyed(world_flora.parted(wade), feet_key + key_bias.wade_back);
         const body: engine_shaders_layout.Size = @bitCast(figure.size);
         const player = &game.player;
         const stepping = player.mode == .walk or player.mode == .run;
@@ -77,7 +77,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View, seen: FightSeen) worl
         if (shown) for (0..body.w) |object| {
             const x = figure.x + @as(f32, @floatFromInt(object * engine_shaders_layout.tile_px));
             const front = world_flora.front(wade, x, feet_key, rustle);
-            sorted.add_keyed(front, feet_key + bias.wade_front);
+            sorted.add_keyed(front, feet_key + key_bias.wade_front);
         };
     }
 
@@ -100,7 +100,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View, seen: FightSeen) worl
             .before => false,
             .behind => true,
         });
-        const blade_key = feet_key + if (behind) bias.sword_behind else bias.sword_front;
+        const blade_key = feet_key + if (behind) key_bias.sword_behind else key_bias.sword_front;
         const claimed = fight.hand(sorted, seen, figure, blade_key);
         if (!claimed) if (fight_blade.held(&game.player, seen.blade_look, figure)) |blade| {
             sorted.add_keyed(blade, blade_key);
@@ -109,7 +109,8 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View, seen: FightSeen) worl
         };
         if (fight_blade.off_hand(&game.player, seen.blade_look, figure)) |blade| {
             const far = game.player.dir != .down;
-            sorted.add_keyed(blade, feet_key + if (far) bias.sword_behind else bias.sword_front);
+            const bias = if (far) key_bias.sword_behind else key_bias.sword_front;
+            sorted.add_keyed(blade, feet_key + bias);
         }
         if (systems_world_lantern.held(
             &game.player,
@@ -129,8 +130,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View, seen: FightSeen) worl
     return wade;
 }
 
-pub fn add_ripple(sorted: *Sorted, player: *const Player, look: View) void {
-    const bias = Sorted.key_bias;
+pub fn add_ripple(sorted: *EngineSorted, player: *const Player, look: View) void {
     const figure = stance(player, look).figure;
     const feet_box = player.feet();
     const max_tile = [2]f32{ world_grid.w - 1, world_grid.h - 1 };
@@ -149,7 +149,7 @@ pub fn add_ripple(sorted: *Sorted, player: *const Player, look: View) void {
             1,
             1,
         );
-        sorted.add_keyed(ripple, stance(player, look).feet_key + bias.ripple);
+        sorted.add_keyed(ripple, stance(player, look).feet_key + key_bias.ripple);
     }
 }
 

@@ -12,7 +12,7 @@ const systems_fx_particles = @import("../../systems/fx/particles.zig");
 const fight_zaps = @import("../fight/zaps.zig");
 const world_lighting = @import("../../world/lighting.zig");
 const items_catalog = @import("../../items/catalog.zig");
-const audio_ambience = @import("../../audio/ambience.zig");
+const world_ambience = @import("../../world/ambience.zig");
 const mobs_tripod = @import("../mobs/tripod.zig");
 const mobs = @import("../mobs.zig");
 const night = @import("night.zig");
@@ -61,7 +61,7 @@ const flare_rate = 0.23;
 const flare_phase = 37;
 
 fn arc_flash(tick: u32) ?f32 {
-    for (1..arc_flash_ticks + 1) |ago| if (audio_ambience.cable_spark(tick -% @as(
+    for (1..arc_flash_ticks + 1) |ago| if (world_ambience.cable_spark(tick -% @as(
         u32,
         @intCast(ago),
     ))) {
@@ -339,7 +339,7 @@ test "lights: the fire circle glows by night, not at noon (it dithered dots on t
 
 test "lights: the cable's crackle flashes its end, shrinking, then goes out" {
     var tick: u32 = 0;
-    while (!audio_ambience.cable_spark(tick)) tick += 1;
+    while (!world_ambience.cable_spark(tick)) tick += 1;
     try std.testing.expectEqual(null, arc_flash(tick));
     try std.testing.expectEqual(@as(?f32, arc_light_radius), arc_flash(tick + 1));
     try std.testing.expect(arc_flash(tick + arc_flash_ticks).? < arc_light_radius / 2);

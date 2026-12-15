@@ -138,7 +138,7 @@ pub fn blip(row: *const Row, page: []const u8, i: usize) ?Blip {
     return .{
         .sound = said,
         .gain = @intFromFloat(@min(@round(gain), EngineAudioMixer.full)),
-        .pitch = pitch_of(semis),
+        .pitch = EngineAudioMixer.pitch_of(semis),
     };
 }
 
@@ -222,13 +222,6 @@ fn style_at(page: []const u8, i: usize) text.Style {
     return style;
 }
 
-// playback speed for `semis` in the mixer's pitch steps, clamped to what a voice can play
-fn pitch_of(semis: f32) i8 {
-    const speed = @exp2(semis / 12);
-    const steps = @round((speed - 1) * EngineAudioMixer.pitch_unit);
-    return @intFromFloat(std.math.clamp(steps, -128, 127));
-}
-
 const t = std.testing;
 
 test "letters speak, spaces and punctuation rest" {
@@ -286,20 +279,13 @@ test "same word, same mumble; a machine steps through its four pitches evenly" {
         const got = blip(&machine, &single, 0) orelse continue;
         var hit = false;
         for (row.steps.?, 0..) |step, k| {
-            if (got.pitch != pitch_of(row.semis + step)) continue;
+            if (got.pitch != EngineAudioMixer.pitch_of(row.semis + step)) continue;
             seen[k] = true;
             hit = true;
         }
         try t.expect(hit);
     }
     try t.expectEqual([4]bool{ true, true, true, true }, seen);
-}
-
-test "pitch steps: an octave down is half speed, up clamps at the mixer's limit" {
-    try t.expectEqual(@as(i8, 0), pitch_of(0));
-    try t.expectEqual(@as(i8, -128), pitch_of(-12));
-    try t.expectEqual(@as(i8, 127), pitch_of(12));
-    try t.expectEqual(@as(i8, 31), pitch_of(2));
 }
 
 test "a person's vowels sing at e5 (i and u a little higher), a chirp at a6, a dish at c6" {
@@ -312,13 +298,9 @@ test "a person's vowels sing at e5 (i and u a little higher), a chirp at a6, a d
         .{ .sound = .voice_o, .hz = e5 * 0.955 }, .{ .sound = .chirp, .hz = 1760 },
         .{ .sound = .dish_tone, .hz = 1046.5 },
     };
-    const semitone = std.math.pow(f64, 2, 1.0 / 12.0);
     for (notes) |note| {
-        const samples = audio_sfx.decoded(note.sound);
+        const samples = audio_sfx.bank.decoded(note.sound);
         const part = samples[samples.len / 8 .. samples.len * 7 / 8];
-        const at = EngineDevMeter.tone_power(part, note.hz, rate);
-        const up = EngineDevMeter.tone_power(part, note.hz * semitone, rate);
-        const down = EngineDevMeter.tone_power(part, note.hz / semitone, rate);
-        try t.expect(at > 2 * @max(up, down));
+        try t.expect(EngineDevMeter.pitch_margin(part, note.hz, rate) > 2);
     }
 }

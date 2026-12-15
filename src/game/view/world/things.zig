@@ -2,7 +2,8 @@
 // heart pieces and the dummy
 const overworld = @import("../../overworld.zig");
 const items_catalog = @import("../../items/catalog.zig");
-const Sorted = @import("../Sorted.zig");
+const EngineSorted = @import("engine:Sorted.zig");
+const key_bias = @import("../key_bias.zig");
 const timings = @import("../timings.zig");
 const art_dummy = @import("../../art/dummy.zig");
 const fx_particles = @import("../../fx/particles.zig");
@@ -21,7 +22,7 @@ const dummy_still_from = 4;
 const laid_foot = [2]f32{ engine_shaders_layout.tile_px / 2, 13 };
 
 pub fn add_objects(
-    sorted: *Sorted,
+    sorted: *EngineSorted,
     progress: *const EntitiesProgress,
     carry: *const PlayerCarry,
     cam: [2]f32,
@@ -40,12 +41,12 @@ pub fn add_objects(
             shot.pos[1] - engine_shaders_layout.tile_px - shot.z,
         };
         const sprite = engine_sheet_cell.sprite(at[0], at[1], cell, 1, 1);
-        sorted.add_keyed(sprite, shot.pos[1] + Sorted.key_bias.shot);
+        sorted.add_keyed(sprite, shot.pos[1] + key_bias.shot);
     }
 }
 
 pub fn add_loose(
-    sorted: *Sorted,
+    sorted: *EngineSorted,
     parts: *const fx_particles.Pool,
     carry: *const PlayerCarry,
     cam: [2]f32,
@@ -63,7 +64,7 @@ pub fn add_loose(
 }
 
 pub fn add_interactables(
-    sorted: *Sorted,
+    sorted: *EngineSorted,
     progress: *const EntitiesProgress,
     cam: [2]f32,
     view: [2]f32,
@@ -85,7 +86,7 @@ pub fn add_interactables(
 }
 
 pub fn add_pickups(
-    sorted: *Sorted,
+    sorted: *EngineSorted,
     progress: *const EntitiesProgress,
     cam: [2]f32,
     view: [2]f32,
@@ -105,20 +106,20 @@ pub fn add_pickups(
 }
 
 // the burning flares and the bait lie on the ground as their icons, the icon's foot at the spot
-pub fn add_laid(sorted: *Sorted, uses: *const ItemsUses, cam: [2]f32, view: [2]f32) void {
+pub fn add_laid(sorted: *EngineSorted, uses: *const ItemsUses, cam: [2]f32, view: [2]f32) void {
     for (uses.flares.items) |flare| {
         if (flare.live()) add_laid_one(sorted, flare.at, art_props.items.scare_em, cam, view);
     }
     if (uses.bait.left > 0) add_laid_one(sorted, uses.bait.at, art_props.items.ragebait, cam, view);
 }
 
-pub fn add_laid_one(sorted: *Sorted, at: [2]f32, icon: u32, cam: [2]f32, view: [2]f32) void {
+pub fn add_laid_one(sorted: *EngineSorted, at: [2]f32, icon: u32, cam: [2]f32, view: [2]f32) void {
     const sprite = engine_sheet_cell.sprite(at[0] - laid_foot[0], at[1] - laid_foot[1], icon, 1, 1);
     if (engine_cull.casts_in(sprite, cam, view)) sorted.add(sprite);
 }
 
 pub fn add_heart_pieces(
-    sorted: *Sorted,
+    sorted: *EngineSorted,
     progress: *const EntitiesProgress,
     cam: [2]f32,
     view: [2]f32,
@@ -131,7 +132,12 @@ pub fn add_heart_pieces(
     }
 }
 
-pub fn add_dummy(sorted: *Sorted, dummy: *const EntitiesDummy, cam: [2]f32, view: [2]f32) void {
+pub fn add_dummy(
+    sorted: *EngineSorted,
+    dummy: *const EntitiesDummy,
+    cam: [2]f32,
+    view: [2]f32,
+) void {
     const dummy_at = overworld.baked.dummy;
     var cell: engine_shaders_layout.Cell = @bitCast(art_dummy.stand);
     if (dummy.wobble >= dummy_back_from) {

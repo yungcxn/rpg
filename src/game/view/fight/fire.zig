@@ -2,7 +2,7 @@
 // player, each flickering out of step, sorted with what stands near it
 
 const Seen = @import("Seen.zig");
-const Sorted = @import("../Sorted.zig");
+const EngineSorted = @import("engine:Sorted.zig");
 const art_fx = @import("../../art/fx.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
@@ -12,7 +12,7 @@ const circle_frame_ticks = 4;
 // px from a flame cell's top down to its foot
 const flame_foot = 14;
 
-pub fn add(sorted: *Sorted, seen: Seen) void {
+pub fn add(sorted: *EngineSorted, seen: Seen) void {
     const circle = &seen.runs.fire;
     if (!circle.on) return;
     for (SystemsWeaponsFire.flames(circle, seen.player.feet_middle()), 0..) |flame, index| {
@@ -28,6 +28,6 @@ pub fn add(sorted: *Sorted, seen: Seen) void {
     }
 }
 
-pub fn hand(_: *Sorted, _: Seen, _: engine_shaders_layout.Sprite, _: f32) bool {
+pub fn hand(_: *EngineSorted, _: Seen, _: engine_shaders_layout.Sprite, _: f32) bool {
     return false;
 }

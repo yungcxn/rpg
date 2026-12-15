@@ -7,7 +7,7 @@ const Game = @import("../../Game.zig");
 const test_util = @import("../test_util.zig");
 const items = @import("../../items.zig");
 const input_controls = @import("../../input/controls.zig");
-const player_sounds = @import("player_sounds.zig");
+const sounds = @import("sounds.zig");
 const Scene = @import("../Scene.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 
@@ -50,12 +50,12 @@ test "a turn on the move plants a foot (the wolf's claws dig in), a stop the tra
     var up: input_controls.Actions = .empty;
     up.insert(.up);
     for (0..40) |_| game.step(right);
-    while (game.tick -% game.steps.at < player_sounds.step_quiet) game.step(right);
+    while (game.tick -% game.steps.at < sounds.step_quiet) game.step(right);
     game.step(up);
     try t.expect(game.sounds.contains(.wolf_scrabble));
     try t.expectEqual(game.tick - 1, game.steps.at);
     for (0..20) |_| game.step(up);
-    while (game.tick -% game.steps.at < player_sounds.step_quiet) game.step(up);
+    while (game.tick -% game.steps.at < sounds.step_quiet) game.step(up);
     const before = game.steps.at;
     for (0..3) |_| game.step(.empty);
     try t.expect(game.steps.at != before);
@@ -85,8 +85,8 @@ test "the wolf breathes at rest, pants after a long run; the human is silent" {
     var run = input_controls.Actions.empty;
     run.insert(.right);
     run.insert(.run);
-    _ = test_util.heard_over(&game, run, player_sounds.winded_after + 10);
-    const after = test_util.heard_over(&game, .empty, player_sounds.winded_ticks);
+    _ = test_util.heard_over(&game, run, sounds.winded_after + 10);
+    const after = test_util.heard_over(&game, .empty, sounds.winded_ticks);
     try t.expect(after.get(.wolf_pant) >= 8 and after.get(.wolf_breath_out) == 0);
     var human_game = Game.init_plain();
     const human =

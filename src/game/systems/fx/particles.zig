@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const half_tile = engine_shaders_layout.tile_px / 2;
-const audio_ambience = @import("../../audio/ambience.zig");
+const world_ambience = @import("../../world/ambience.zig");
 const fx_particles = @import("../../fx/particles.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
@@ -247,7 +247,7 @@ pub fn spawn_cable_sparks(
     player_at: @Vector(2, f32),
     tick: u32,
 ) void {
-    if (!audio_ambience.cable_spark(tick)) return;
+    if (!world_ambience.cable_spark(tick)) return;
     for (overworld.baked.buzz) |buzz| {
         if (!close_by(buzz, player_at, drip_reach)) continue;
         const end = buzz + cable_end;

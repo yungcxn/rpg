@@ -14,6 +14,9 @@ Decided 2026-12-02 to 2026-12-15.
   named by its path, imported by that name everywhere (one file, one module), with no root
   re-exporting it; each with tests is its own test root. Rejected: one root module (loses the
   compiler's wall between engine and game). Tick seeded rolls hash (tick, salt), a salt each.
+  The engine is a standalone game engine and the game stays slim (the user 2026-12-15): code
+  that names nothing of this game and keeps the import rules lands in the engine, the game
+  keeps its content, tuning numbers and timbres, handed in as parameters.
 - cycles: in each folder its files and subfolders are its children, x.zig and its x/ one child.
   Inside one branch cycles are fine: files of one folder may loop, a file anywhere under x/ may
   import x.zig. Between two branches (two children of one folder, at any level) imports run one

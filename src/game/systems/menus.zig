@@ -8,7 +8,7 @@ const Player = @import("../Player.zig");
 const PlayerInventory = @import("../player/Inventory.zig");
 const CardsBinder = @import("../cards/Binder.zig");
 const ui_motion = @import("../ui/motion.zig");
-const AudioAmbienceHeard = @import("../audio/ambience/Heard.zig");
+const WorldAmbienceHeard = @import("../world/ambience/Heard.zig");
 const skilltree_nodes = @import("../skilltree/nodes.zig");
 const world_interact = @import("world/interact.zig");
 const recipes = @import("recipes");
@@ -32,7 +32,7 @@ pub const Context = struct {
     player: *Player,
     vitals: *player_health.Vitals,
     sounds: *Sounds,
-    calls: *AudioAmbienceHeard.Calls,
+    calls: *WorldAmbienceHeard.Calls,
     hint_t: *u8,
     talking: bool,
 };

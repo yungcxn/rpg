@@ -43,7 +43,6 @@ pub const Seg = engine_audio_synth.Segment;
 pub const a5 = parts.a5;
 pub const c6 = parts.c6;
 pub const e6 = parts.e6;
-pub const tremolo = parts.tremolo;
 pub const voice_hz = speech.voice_hz;
 pub const tripod_whine_rise = mobs_tripod.tripod_whine_rise;
 pub const tripod_blink = mobs_tripod.tripod_blink;

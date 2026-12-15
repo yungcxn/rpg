@@ -2,6 +2,7 @@
 
 const engine_audio_synth = @import("engine:audio/synth.zig");
 const parts = @import("../parts.zig");
+const engine_audio_segments = @import("engine:audio/segments.zig");
 
 pub const grazer_skid: []const engine_audio_synth.Segment = &.{
     .{
@@ -18,9 +19,9 @@ pub const grazer_skid: []const engine_audio_synth.Segment = &.{
 
 pub const grazer_lost: []const engine_audio_synth.Segment = &.{
     .{ .wave = .pulse, .dur = 0.07, .freq = 1500, .freq_end = 1480, .vol = 0.22, .duty = 0.25 },
-    parts.rest(0.03),
+    engine_audio_segments.rest(0.03),
     .{ .wave = .pulse, .dur = 0.07, .freq = 1100, .freq_end = 1080, .vol = 0.2, .duty = 0.25 },
-    parts.rest(0.03),
+    engine_audio_segments.rest(0.03),
     .{
         .wave = .pulse,
         .dur = 0.16,
@@ -75,20 +76,21 @@ pub const banger_turn: []const engine_audio_synth.Segment = &.{
 
 pub const tripod_slip: []const engine_audio_synth.Segment =
     &(parts.relay(1500, 0.3) ++ [_]engine_audio_synth.Segment{
-        parts.rest(0.03),
+        engine_audio_segments.rest(0.03),
     } ++
         parts.relay(1150, 0.34) ++
-        [_]engine_audio_synth.Segment{parts.rest(0.02)} ++ [_]engine_audio_synth.Segment{
-        .{
-            .wave = .noise,
-            .dur = 0.14,
-            .freq = 5200,
-            .freq_end = 1400,
-            .vol = 0.2,
-            .vol_end = 0.02,
-            .soft = 0.5,
-        },
-    });
+        [_]engine_audio_synth.Segment{engine_audio_segments.rest(0.02)} ++
+        [_]engine_audio_synth.Segment{
+            .{
+                .wave = .noise,
+                .dur = 0.14,
+                .freq = 5200,
+                .freq_end = 1400,
+                .vol = 0.2,
+                .vol_end = 0.02,
+                .soft = 0.5,
+            },
+        });
 
 pub const collie_bump: []const engine_audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.004, .freq = 8000, .vol = 0.4, .attack = 0.0008 },

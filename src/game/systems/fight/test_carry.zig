@@ -33,7 +33,7 @@ test "lift a pot: its tile opens; throw it: it flies, shatters, the sound plays"
 
 test "a throw leaves the hands at mouth height and lands as far out as the head height throw" {
     const t = std.testing;
-    const carry = @import("../fight/carry.zig");
+    const carry = @import("carry.zig");
     var game = Game.init_plain();
     const spot = overworld.baked.obj_pos[test_util.first_object(.pot)];
     test_util.face_from_below(&game, spot);

@@ -14,7 +14,7 @@ const Spot = struct { name: []const u8, tiles: u8 };
 const spots = [_]Spot{ .{ .name = "near", .tiles = 0 }, .{ .name = "far", .tiles = 3 } };
 const takes = 3;
 const take_seconds = std.enums.EnumArray(
-    sim.audio_ambience.RelicSound,
+    sim.world_ambience.RelicSound,
     u32,
 ).init(.{ .ping = 2, .creak = 3 });
 const Side = enum { baked, live };
@@ -22,7 +22,7 @@ const Side = enum { baked, live };
 pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
     const mixer = try gpa.create(EngineAudioMixer);
     defer gpa.destroy(mixer);
-    for ([_]sim.audio_ambience.RelicSound{ .ping, .creak }) |relic| for (spots) |spot| {
+    for ([_]sim.world_ambience.RelicSound{ .ping, .creak }) |relic| for (spots) |spot| {
         const where = by_relic(spot.tiles);
         var ticks: [takes]u32 = undefined;
         var from: u32 = 0;
@@ -61,27 +61,27 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
     };
 }
 
-fn by_relic(tiles: u8) sim.AudioAmbienceWhere {
+fn by_relic(tiles: u8) sim.WorldAmbienceWhere {
     var near: sim.world_ground.Near = @splat(sim.world_ground.far);
     near[@backingInt(sim.world_ground.Place.relic)] = tiles;
     return .{ .tick = 0, .hour = 12, .near = near, .at = .{ 0, 0 } };
 }
 
-fn live_call(relic: sim.audio_ambience.RelicSound) *const engine_audio_makers_call.Call {
+fn live_call(relic: sim.world_ambience.RelicSound) *const engine_audio_makers_call.Call {
     return switch (relic) {
-        .ping => &sim.audio_ambience_calls.relic_ping,
-        .creak => &sim.audio_ambience_calls.relic_creak,
+        .ping => &sim.world_ambience_calls.relic_ping,
+        .creak => &sim.world_ambience_calls.relic_creak,
     };
 }
 
 // the first tick from `from` on that the game plays `s` at `where`
-fn next_event(relic: sim.audio_ambience.RelicSound, where: sim.AudioAmbienceWhere, from: u32) u32 {
+fn next_event(relic: sim.world_ambience.RelicSound, where: sim.WorldAmbienceWhere, from: u32) u32 {
     var place = where;
     var tick = from;
-    const wanted = sim.audio_ambience_call_ids.id(live_call(relic));
+    const wanted = sim.world_ambience_call_ids.id(live_call(relic));
     while (true) : (tick += 1) {
         place.tick = tick;
-        for (sim.audio_ambience.sounds(place).calls.slice()) |call| if (call.call ==
+        for (sim.world_ambience.sounds(place).calls.slice()) |call| if (call.call ==
             wanted) return tick;
     }
 }
@@ -96,30 +96,30 @@ const Out = struct {
 // baked as it was (the old clip at the old falloff, the same pan, add's own jitter)
 fn play(
     mixer: *EngineAudioMixer,
-    s: sim.audio_ambience.RelicSound,
+    s: sim.world_ambience.RelicSound,
     side: Side,
-    where: sim.AudioAmbienceWhere,
+    where: sim.WorldAmbienceWhere,
     tick: u32,
     out: Out,
 ) !void {
     var place = where;
     place.tick = tick;
-    const heard = sim.audio_ambience.sounds(place);
-    const wanted = sim.audio_ambience_call_ids.id(live_call(s));
+    const heard = sim.world_ambience.sounds(place);
+    const wanted = sim.world_ambience_call_ids.id(live_call(s));
     var event: engine_audio_makers_call.Event = undefined;
     for (heard.calls.slice()) |call| if (call.call == wanted) {
         event = call;
     };
-    mixer.* = .init(sim.audio_tables.no_beds);
+    mixer.* = .init(sim.world_ambience_tables.no_beds);
     mixer.set_room(heard.room);
     switch (side) {
         .live => mixer.play_call(event),
         .baked => {
-            var old: sim.AudioAmbienceHeard = .{ .tick = tick };
+            var old: sim.WorldAmbienceHeard = .{ .tick = tick };
             const tiles = where.near[@backingInt(sim.world_ground.Place.relic)];
-            const gain = sim.AudioAmbienceHeard.falloff(
+            const gain = EngineAudioMixer.falloff(
                 @floatFromInt(tiles),
-                sim.audio_ambience.relic_heard,
+                sim.world_ambience.relic_heard,
             );
             const sound: sim.recipes.Id = switch (s) {
                 .ping => .ping,

@@ -40,17 +40,6 @@ pub fn feet_cells(
     return out;
 }
 
-pub fn mirrored(anim: EngineSheetStrip, dir: EngineSheetStrip.Dir) EngineSheetStrip {
-    var out = anim;
-    out.flip = dir == .left;
-    return out;
-}
-
-pub fn death_frame(ticks: u16, timer: u16, frames: u32) u32 {
-    if (ticks == 0) return frames - 1;
-    return @min(frames - 1, @as(u32, ticks - timer) * frames / ticks);
-}
-
 pub fn object_cell(object: entities_objects.Object) u32 {
     return switch (object) {
         .pot => art_props.objects.pot,

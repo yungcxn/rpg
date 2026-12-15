@@ -4,6 +4,7 @@
 // and on to charged mobs near it; the held heavy pushes the mark out and widens it as the charge
 // grows, lightning strikes it a beat after the release, wider in rain and wider still in a storm
 const std = @import("std");
+const engine_ease = @import("engine:ease.zig");
 const FxJuice = @import("../../fx/Juice.zig");
 const EntitiesMobs = @import("../../entities/Mobs.zig");
 const Scene = @import("../Scene.zig");
@@ -218,22 +219,18 @@ pub fn charge(scene: Scene, i: usize, stacks: u3) void {
     );
 }
 
-fn lerp(a: f32, b: f32, f: f32) f32 {
-    return a + (b - a) * f;
-}
-
 /// the spot a strike of charge `f` lands on: further ahead of the feet the longer the hold
 pub fn mark(player: *const Player, held: f32) @Vector(2, f32) {
     const way = player.dir.ahead();
     const feet = player.feet_middle();
-    const distance = lerp(reach_least, reach_most, held);
+    const distance = engine_ease.lerp(reach_least, reach_most, held);
     return .{ feet[0] + way[0] * distance, feet[1] + way[1] * distance };
 }
 
 /// a strike's width: by its charge, wider in rain, wider still in a storm
 pub fn radius(weather: world_weather.State, held: f32) f32 {
     const wet = 1 + 0.5 * weather.rain() + 0.5 * weather.of(.storm);
-    return lerp(radius_least, radius_most, held) * wet;
+    return engine_ease.lerp(radius_least, radius_most, held) * wet;
 }
 
 /// the heavy let go: the strike called on the mark the charge reached, a beat to come (four at

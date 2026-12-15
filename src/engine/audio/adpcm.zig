@@ -88,7 +88,9 @@ fn encode_block(in: *const [block_samples]i16, history: *History, out: *[block_b
     for (0..4) |filter_index| {
         const filter: u2 = @intCast(filter_index);
         const fit = fitting_shift(filter, in, history.*);
-        for (fit -| 1..@min(max_shift, fit + 1) + 1) |shift_index| {
+        // usize bounds: a comptime encode narrows a known u4 sum and overflows
+        const widest: usize = @min(max_shift, @as(usize, fit) + 1);
+        for (fit -| 1..widest + 1) |shift_index| {
             const shift: u4 = @intCast(shift_index);
             var trial = history.*;
             var bytes: [block_bytes]u8 = @splat(0);

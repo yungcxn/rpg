@@ -33,7 +33,7 @@ const ranks = [_]struct { []const u8, u8 }{
     .{ "world", 2 },
     .{ "entities", 3 },
     .{ "overworld", 4 },
-    .{ "audio", 5 },
+    .{ "audio", 1 },
     .{ "skilltree", 6 },
     .{ "items", 7 },
     .{ "player", 8 },

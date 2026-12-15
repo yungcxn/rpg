@@ -11,8 +11,8 @@ const fx_particles = @import("../fx/particles.zig");
 const recipes = @import("recipes");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const player_look = @import("../../player/look.zig");
-const AudioAmbienceHeard = @import("../../audio/ambience/Heard.zig");
-const audio_ambience_beds = @import("../../audio/ambience/beds.zig");
+const WorldAmbienceHeard = @import("../../world/ambience/Heard.zig");
+const world_ambience_beds = @import("../../world/ambience/beds.zig");
 
 const clang_reach_px = 24;
 const soak_sparks = 10;
@@ -50,8 +50,8 @@ pub fn moved(scene: Scene) void {
 // particle and clock, the ambience hushed), the player riding the line home
 pub fn rewinding(
     scene: Scene,
-    calls: *AudioAmbienceHeard.Calls,
-    beds: *audio_ambience_beds.Levels,
+    calls: *WorldAmbienceHeard.Calls,
+    beds: *world_ambience_beds.Levels,
 ) bool {
     const rewind = &scene.worn.rewind;
     if (rewind.beat() == .none) return false;

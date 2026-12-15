@@ -2,6 +2,7 @@
 
 const engine_audio_synth = @import("engine:audio/synth.zig");
 const parts = @import("../parts.zig");
+const engine_audio_segments = @import("engine:audio/segments.zig");
 
 fn pole(comptime hz: f32, comptime rattle: f32) []const engine_audio_synth.Segment {
     return &.{
@@ -29,7 +30,7 @@ pub const tripod_step_b = pole(205, 1720);
 
 pub const tripod_spot: []const engine_audio_synth.Segment =
     &(parts.relay(1400, 0.423) ++ [_]engine_audio_synth.Segment{
-        parts.rest(0.03),
+        engine_audio_segments.rest(0.03),
     } ++
         parts.relay(1900, 0.465) ++
         [_]engine_audio_synth.Segment{
@@ -67,9 +68,9 @@ const foot_gap: engine_audio_synth.Segment =
 pub const tripod_plant: []const engine_audio_synth.Segment = &.{
     foot_set,
     foot_gap,
-    parts.with(foot_set, .{ .freq = 185, .vol = 0.17 }),
+    engine_audio_segments.with(foot_set, .{ .freq = 185, .vol = 0.17 }),
     foot_gap,
-    parts.with(foot_set, .{ .freq = 160, .vol = 0.19 }),
+    engine_audio_segments.with(foot_set, .{ .freq = 160, .vol = 0.19 }),
     foot_gap,
     bob_ting,
 };
@@ -123,7 +124,7 @@ pub const tripod_whine: []const engine_audio_synth.Segment = &[_]engine_audio_sy
     whine_hum,
     .{ .wave = .triangle, .dur = tripod_blink, .freq = 262, .vol = 0 },
     .{ .wave = .noise, .dur = 0.004, .freq = 6000, .vol = 0.25, .soft = 0.7, .attack = 0.001 },
-    parts.with(whine_hum, .{
+    engine_audio_segments.with(whine_hum, .{
         .dur = tripod_whine_last - 0.004,
         .freq = 275,
         .freq_end = 345,
@@ -168,7 +169,7 @@ pub const tripod_lost: []const engine_audio_synth.Segment =
             .soft = 0.6,
             .attack = 0.005,
         },
-        parts.rest(0.03),
+        engine_audio_segments.rest(0.03),
     } ++ parts.relay(600, 0.133));
 
 const steam: engine_audio_synth.Segment = .{
@@ -181,11 +182,16 @@ const steam: engine_audio_synth.Segment = .{
     .soft = 0.35,
 };
 pub const tripod_cool: []const engine_audio_synth.Segment = &[_]engine_audio_synth.Segment{
-    parts.with(steam, .{ .vol = 0.023, .vol_end = 0.088, .attack = 0.03 }),
+    engine_audio_segments.with(steam, .{ .vol = 0.023, .vol_end = 0.088, .attack = 0.03 }),
     parts.ting(2100, 0.059),
-    parts.with(steam, .{ .vol = 0.059, .vol_end = 0.047 }),
+    engine_audio_segments.with(steam, .{ .vol = 0.059, .vol_end = 0.047 }),
     parts.ting(1750, 0.047),
-    parts.with(steam, .{ .dur = 0.16, .freq = 4500, .freq_end = 3000, .vol = 0.041 }),
+    engine_audio_segments.with(steam, .{
+        .dur = 0.16,
+        .freq = 4500,
+        .freq_end = 3000,
+        .vol = 0.041,
+    }),
     parts.ting(2450, 0.035),
     .{ .wave = .triangle, .dur = 0.07, .freq = 150, .freq_end = 105, .vol = 0.117, .detune = 1758 },
 };
@@ -267,7 +273,7 @@ pub const tripod_fold: []const engine_audio_synth.Segment = &(pole_click(
         lens_power,
     });
 pub const tripod_unfold: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
-    parts.with(lens_power, .{
+    engine_audio_segments.with(lens_power, .{
         .freq = 200,
         .freq_end = 1200,
         .vol = 0.02,

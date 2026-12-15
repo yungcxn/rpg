@@ -1,7 +1,7 @@
 //! chip recipes of Boulderhead: a stone on a mast, low heavy air, the ground taking the blow
 
 const engine_audio_synth = @import("engine:audio/synth.zig");
-const parts = @import("../parts.zig");
+const engine_audio_segments = @import("engine:audio/segments.zig");
 
 // the mast creaks under the stone's weight as it is hauled round: a low wavering groan
 fn creak(comptime dur: f32, comptime pitch: f32, comptime vol: f32) engine_audio_synth.Segment {
@@ -106,7 +106,7 @@ pub const boulderhead_crush_land: []const engine_audio_synth.Segment = &thump(10
 // the spin: the stone hauled round at arm's length, its air wavering as it turns
 pub const boulderhead_spin: []const engine_audio_synth.Segment =
     &([_]engine_audio_synth.Segment{creak(0.08, 140, 0.08)} ++
-        parts.tremolo(.{
+        engine_audio_segments.tremolo(.{
             .wave = .noise,
             .dur = 0.4,
             .freq = 600,
@@ -132,7 +132,7 @@ pub const boulderhead_drop: []const engine_audio_synth.Segment = &.{
 // the drop lands and the ground splits: the thump, then the crack tearing away ahead, a
 // rumble rolling out under it
 pub const boulderhead_quake: []const engine_audio_synth.Segment =
-    &(thump(90, 0.4, 0.05) ++ parts.tremolo(.{
+    &(thump(90, 0.4, 0.05) ++ engine_audio_segments.tremolo(.{
         .wave = .noise,
         .dur = 0.42,
         .freq = 1400,
@@ -196,7 +196,7 @@ pub const wall_slam: []const engine_audio_synth.Segment = &([_]engine_audio_synt
         .detune = 30,
         .attack = 0.003,
     },
-} ++ parts.tremolo(.{
+} ++ engine_audio_segments.tremolo(.{
     .wave = .noise,
     .dur = 0.12,
     .freq = 6500,
@@ -236,7 +236,7 @@ pub const boulderhead_crack_wall: []const engine_audio_synth.Segment =
             .detune = 20,
             .attack = 0.004,
         },
-    } ++ parts.tremolo(.{
+    } ++ engine_audio_segments.tremolo(.{
         .wave = .noise,
         .dur = 0.16,
         .freq = 3200,
@@ -247,7 +247,7 @@ pub const boulderhead_crack_wall: []const engine_audio_synth.Segment =
     }, 30, 0.8));
 
 // Millstone roll: the stone let off the mast rolls away on its rope, grinding over the ground
-pub const boulderhead_grind: []const engine_audio_synth.Segment = &(parts.tremolo(.{
+pub const boulderhead_grind: []const engine_audio_synth.Segment = &(engine_audio_segments.tremolo(.{
     .wave = .noise,
     .dur = 0.36,
     .freq = 1100,
@@ -260,7 +260,7 @@ pub const boulderhead_grind: []const engine_audio_synth.Segment = &(parts.tremol
 // the rope snaps taut at the run's end and the stone is hauled back: a hemp creak, a rattle
 pub const boulderhead_reel: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
     creak(0.12, 190, 0.08),
-} ++ parts.tremolo(.{
+} ++ engine_audio_segments.tremolo(.{
     .wave = .noise,
     .dur = 0.18,
     .freq = 2600,

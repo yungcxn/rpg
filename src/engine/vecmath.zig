@@ -51,6 +51,71 @@ pub fn turn(from_deg: anytype, to_deg: @TypeOf(from_deg)) @TypeOf(from_deg) {
     return @mod(to_deg - from_deg + 540, 360) - 180;
 }
 
+/// the point at `t` along the quadratic bezier from `a` bent toward `b` to `c`
+pub fn bezier(a: @Vector(2, f32), b: @Vector(2, f32), c: @Vector(2, f32), t: f32) @Vector(2, f32) {
+    const u = 1 - t;
+    return scale(a, u * u) + scale(b, 2 * u * t) + scale(c, t * t);
+}
+
+/// the direction of that bezier at `t` (half its derivative)
+pub fn bezier_tangent(
+    a: @Vector(2, f32),
+    b: @Vector(2, f32),
+    c: @Vector(2, f32),
+    t: f32,
+) @Vector(2, f32) {
+    return scale(b - a, 1 - t) + scale(c - b, t);
+}
+
+/// the length of a path through whole px points
+pub fn path_len(points: []const [2]u16) f32 {
+    var total: f32 = 0;
+    for (points[0 .. points.len - 1], points[1..]) |from, to| total += px_distance(from, to);
+    return total;
+}
+
+/// the whole px `along` px down a path through whole px points, its end past that
+pub fn path_at(points: []const [2]u16, along: f32) [2]f32 {
+    var walked: f32 = 0;
+    for (points[0 .. points.len - 1], points[1..]) |from, to| {
+        const length = px_distance(from, to);
+        if (walked + length >= along and length > 0) {
+            const share = (along - walked) / length;
+            const from_x: f32 = @floatFromInt(from[0]);
+            const from_y: f32 = @floatFromInt(from[1]);
+            const to_x: f32 = @floatFromInt(to[0]);
+            const to_y: f32 = @floatFromInt(to[1]);
+            const x = from_x + (to_x - from_x) * share;
+            const y = from_y + (to_y - from_y) * share;
+            return .{ @round(x), @round(y) };
+        }
+        walked += length;
+    }
+    const last = points[points.len - 1];
+    return .{ @floatFromInt(last[0]), @floatFromInt(last[1]) };
+}
+
+fn px_distance(from: [2]u16, to: [2]u16) f32 {
+    const dx = @as(f32, @floatFromInt(to[0])) - @as(f32, @floatFromInt(from[0]));
+    const dy = @as(f32, @floatFromInt(to[1])) - @as(f32, @floatFromInt(from[1]));
+    return @sqrt(dx * dx + dy * dy);
+}
+
+/// the offset from `from` to the nearest of `points`, null with none
+pub fn nearest_offset(points: []const [2]f32, from: @Vector(2, f32)) ?@Vector(2, f32) {
+    var best: ?@Vector(2, f32) = null;
+    var best_squared: f32 = std.math.floatMax(f32);
+    for (points) |point| {
+        const offset = point - from;
+        const squared = @reduce(.Add, offset * offset);
+        if (squared < best_squared) {
+            best_squared = squared;
+            best = offset;
+        }
+    }
+    return best;
+}
+
 /// the unit vector at an angle in degrees
 pub fn heading(deg: f32) @Vector(2, f32) {
     const rad = deg * std.math.pi / 180;

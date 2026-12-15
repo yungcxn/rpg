@@ -1,7 +1,7 @@
 //! chip recipes of Shepherd's Reach: a long ash haft, a narrow point, the crook's bell
 
 const engine_audio_synth = @import("engine:audio/synth.zig");
-const parts = @import("../parts.zig");
+const engine_audio_segments = @import("engine:audio/segments.zig");
 
 // the haft slid through the hands: a dry knock of wood on the grip
 fn grip(comptime pitch: f32, comptime vol: f32) engine_audio_synth.Segment {
@@ -131,7 +131,7 @@ pub const reach_rake: []const engine_audio_synth.Segment = &([_]engine_audio_syn
     .vol = 0.04,
     .vol_end = 0.15,
     .soft = 0.4,
-}} ++ parts.tremolo(.{
+}} ++ engine_audio_segments.tremolo(.{
     .wave = .noise,
     .dur = 0.18,
     .freq = 2600,
@@ -275,7 +275,7 @@ pub const reach_bell_3: []const engine_audio_synth.Segment = &([_]engine_audio_s
         .vol_end = 0.06,
         .detune = 18,
     },
-} ++ parts.tremolo(.{
+} ++ engine_audio_segments.tremolo(.{
     .wave = .triangle,
     .dur = 0.44,
     .freq = 1760,
@@ -308,7 +308,7 @@ fn struck(
     comptime force: f32,
     comptime ring: f32,
 ) []const engine_audio_synth.Segment {
-    var out = parts.at_gain(bell[0..bell.len].*, force);
+    var out = engine_audio_segments.at_gain(bell[0..bell.len].*, force);
     for (&out) |*segment| {
         if (segment.dur > click_s) segment.dur *= ring;
     }

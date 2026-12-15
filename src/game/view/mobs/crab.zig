@@ -72,10 +72,14 @@ pub fn sprite(seen: Seen, i: usize) engine_shaders_layout.Sprite {
         },
         .guard => .{ art_mobs_crab.spin, guard_frame.get(dir) },
         .roll => .{ art_mobs_crab.spin, tick / spin_ticks },
-        .flipped => .{ timings.mirrored(art_mobs_crab.back, dir), tick / kick_ticks },
+        .flipped => .{ EngineSheetStrip.mirrored(art_mobs_crab.back, dir), tick / kick_ticks },
         .down => .{
-            timings.mirrored(art_mobs_crab.death, dir),
-            timings.death_frame(mobs.row(i).death, mobs.timer[i], art_mobs_crab.death.frames),
+            EngineSheetStrip.mirrored(art_mobs_crab.death, dir),
+            EngineSheetStrip.countdown_frame(
+                mobs.row(i).death,
+                mobs.timer[i],
+                art_mobs_crab.death.frames,
+            ),
         },
         .brace, .hiss, .bang, .vent, .turn, .plant, .count, .burst, .cool, .fold => unreachable,
         .blind, .fetch, .file => unreachable,

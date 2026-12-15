@@ -3,7 +3,7 @@
 
 const std = @import("std");
 const Game = @import("../Game.zig");
-const Sorted = @import("Sorted.zig");
+const EngineSorted = @import("engine:Sorted.zig");
 const FightSeen = @import("fight/Seen.zig");
 const fight_plain = @import("fight/plain.zig");
 const fight_combat = @import("../fight/combat.zig");
@@ -51,7 +51,7 @@ pub fn seen(game: *const Game, cam: [2]f32, view: [2]f32) FightSeen {
 }
 
 /// every class's world sprites, in roster order
-pub fn add(sorted: *Sorted, fight_seen: FightSeen) void {
+pub fn add(sorted: *EngineSorted, fight_seen: FightSeen) void {
     inline for (comptime std.enums.values(fight_combat.Weapon)) |weapon| {
         files.get(weapon).add(sorted, fight_seen);
     }
@@ -59,7 +59,7 @@ pub fn add(sorted: *Sorted, fight_seen: FightSeen) void {
 
 /// the held class draws the hand at `key` or leaves it bare (true), or leaves the blade (false)
 pub fn hand(
-    sorted: *Sorted,
+    sorted: *EngineSorted,
     fight_seen: FightSeen,
     figure: engine_shaders_layout.Sprite,
     key: f32,
