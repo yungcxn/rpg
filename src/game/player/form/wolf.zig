@@ -10,7 +10,7 @@ const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 
 pub const row: Form = .{
     .weapon = .claws,
-    .look = art_form_wolf.level_1.look,
+    .look = art_form_wolf.levels[0].look,
     .levels = &levels,
     .tiles_wide = 2,
     .walk = 1.4,

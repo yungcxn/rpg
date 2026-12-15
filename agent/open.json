@@ -27,11 +27,12 @@
       "after": [],
       "notes": [],
       "est": 270,
+      "begun": "2026-12-05 00:00",
       "subs": [
         {
           "id": "floor-cuts",
           "title": "37 older strips cut by the cell floor (lift, stab, lunge, robot)",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "the clip ratchet counts the floor row since 12-08: test/grade/clipped.txt lists them",
             "sort real cuts (legs, cloak) from flashes and rolls; fix by hand, lower the counts"
@@ -40,10 +41,11 @@
         {
           "id": "player-3d",
           "title": "player 3d weak spots",
-          "state": "idea",
+          "state": "ready",
           "notes": [
-            "murky front body, weak thrust wind back, up facing hides the hand",
-            "swing_down's contact frame jumps; old drawn rows 35-40 to clear"
+            "seen 12-15 at 8x: down torso murky (arms lost in wine/rust), thrust wind back weak",
+            "swing_down frame 2 jumps; up facing hides the hand; rows 35-38 already clear",
+            "blender rig (agent/workfiles/blender/player) re-render; px patch keeps hand fixes"
           ]
         }
       ]

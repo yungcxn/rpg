@@ -1,4 +1,3 @@
-{"at":"2026-12-13 17:30","id":"combat-fix","title":"combat fixes and playtest rounds: ring, mana, charge, round 1","how":"subs done"}
 {"at":"2026-12-13 18:03","id":"roll-weight","title":"rolls: weight by class, sprint roll, sprint on Shift","how":"built in main: heavy classes roll 30t 2.1px 30st; sprint roll; sprint on Shift; no backstep"}
 {"at":"2026-12-13 19:13","id":"hp-ten","title":"hp x10: player health u16 hp, mob hp, harm, damage, burn, zap, level +10%","how":"built in main: hp x10 (a half heart 10 hp), u16 hp and damage, a level +10%; walks unchanged; next: charge-move"}
 {"at":"2026-12-13 19:13","id":"vitals-scale","title":"numbers redo, step 1: hp x10 everywhere","how":"subs done"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-15 17:23","id":"lean-readme","title":"README tools: one line a tool, usage only in the tool; doc provenance cut","how":"built in main (README tools one line a tool, --help the usage; dated provenance cut in rules and README)"}
 {"at":"2026-12-15 17:23","id":"convention-rule","title":"a convention change: decided whole, one mechanical commit, fixes apart","how":"built in main (kb/design/code.txt convention changes)"}
 {"at":"2026-12-15 17:23","id":"retro-fixes","title":"refactor retro: its findings fixed before player-frames","how":"subs done"}
+{"at":"2026-12-15 17:39","id":"floor-cuts","title":"37 older strips cut by the cell floor (lift, stab, lunge, robot)","how":"built in main (37 cut strips inked at the floor row, lift squat boots by hand; grade walk reaches wolf.levels, ratchet fails on an ungraded strip)"}

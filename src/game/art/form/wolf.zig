@@ -103,18 +103,6 @@ fn level_cells(comptime level: usize) Cells {
     };
 }
 
-fn Level(comptime level: usize) type {
-    const cells = level_cells(level);
-    return struct {
-        pub const look = cells.look;
-        pub const pounce = cells.pounce;
-        pub const howl = cells.howl;
-        pub const morph = cells.morph;
-    };
-}
-
-pub const level_1 = Level(0);
-
 pub const levels = [level_count]Cells{ level_cells(0), level_cells(1), level_cells(2) };
 
 pub fn at(scariness: u3) *const Cells {

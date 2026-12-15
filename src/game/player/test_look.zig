@@ -45,7 +45,7 @@ test "the run shows its own strip, six frames at five ticks, the walk its own" {
     try testing.expectEqual(art_player.move.get(.right), look.strip(&player));
     player.form = .wolf;
     player.update(.{ .x = 1, .run = true }, &overworld.solid);
-    try testing.expectEqual(art_form_wolf.level_1.look.run.get(.right), look.strip(&player));
+    try testing.expectEqual(art_form_wolf.levels[0].look.run.get(.right), look.strip(&player));
 }
 
 test "the wolf idles slower than the traveler" {
@@ -153,7 +153,7 @@ test "the chain shows its own arcs: swing, backhand, chop; the wolf keeps its cl
         );
     }
     player.form = .wolf;
-    try testing.expectEqual(art_form_wolf.level_1.look.swing.get(.right), look.strip(&player));
+    try testing.expectEqual(art_form_wolf.levels[0].look.swing.get(.right), look.strip(&player));
 }
 
 test "own frames: the second heavy sweeps wide, Glowy's stab lunges" {
@@ -395,7 +395,7 @@ test "a parry holds the overlay's wind up; a cast reads, flares; the howl rears,
     player.mode_ticks = player.spec().windup;
     try testing.expectEqual(@as(u32, 0), player.swing_phase());
     try testing.expectEqual(@as(u32, 1), look.frame(&player));
-    try testing.expectEqual(art_form_wolf.level_1.howl.get(.down), look.strip(&player));
+    try testing.expectEqual(art_form_wolf.levels[0].howl.get(.down), look.strip(&player));
 }
 
 test "the wolf's overlays: claws for its claws and howl, a two paw rake for the pounce" {

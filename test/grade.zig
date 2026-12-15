@@ -66,37 +66,44 @@ fn walk(
 ) !void {
     inline for (comptime std.meta.declarations(T)) |name| {
         const value = @field(T, name);
-        const V = @TypeOf(value);
         const at = path ++ "." ++ name;
-        if (V == EngineSheetStrip.Look) {
-            inline for (comptime std.meta.fieldNames(EngineSheetStrip.Look)) |field| {
-                if (@TypeOf(@field(value, field)) != EngineSheetStrip.Strips) continue;
-                for (std.enums.values(EngineSheetStrip.Dir)) |dir| {
-                    const format = at ++ "." ++ field ++ ".{t}";
-                    const full_path = try std.fmt.allocPrint(gpa, format, .{dir});
-                    try out.append(gpa, try entry(gpa, full_path, @field(value, field).get(dir)));
-                }
-            }
-        } else if (V == EngineSheetStrip) {
-            try out.append(gpa, try entry(gpa, at, value));
-        } else if (V == EngineSheetStrip.Strips) {
+        if (@TypeOf(value) == type) {
+            const is_art = @typeInfo(value) == .@"struct" and value != EngineSheetStrip and
+                value != engine_shader_layout.Cell;
+            if (is_art) try walk(gpa, out, value, at);
+        } else try walk_value(gpa, out, value, at);
+    }
+}
+
+// a value's strips; a struct value (wolf.Cells) by its fields, an array of them by index
+fn walk_value(
+    gpa: std.mem.Allocator,
+    out: *std.ArrayList(Graded),
+    comptime value: anytype,
+    comptime at: []const u8,
+) !void {
+    const V = @TypeOf(value);
+    if (V == EngineSheetStrip) {
+        try out.append(gpa, try entry(gpa, at, value));
+    } else if (V == EngineSheetStrip.Strips) {
+        for (std.enums.values(EngineSheetStrip.Dir)) |dir| {
+            const full_path = try std.fmt.allocPrint(gpa, at ++ ".{t}", .{dir});
+            try out.append(gpa, try entry(gpa, full_path, value.get(dir)));
+        }
+    } else if (V == std.enums.EnumArray(EngineSheetStrip.Arc, EngineSheetStrip.Strips)) {
+        for (std.enums.values(EngineSheetStrip.Arc)) |arc| {
             for (std.enums.values(EngineSheetStrip.Dir)) |dir| {
-                const full_path = try std.fmt.allocPrint(gpa, at ++ ".{t}", .{dir});
-                try out.append(gpa, try entry(gpa, full_path, value.get(dir)));
-            }
-        } else if (V == std.enums.EnumArray(EngineSheetStrip.Arc, EngineSheetStrip.Strips)) {
-            for (
-                std.enums.values(
-                    EngineSheetStrip.Arc,
-                ),
-            ) |arc| for (std.enums.values(EngineSheetStrip.Dir)) |dir| {
                 const full_path = try std.fmt.allocPrint(gpa, at ++ ".{t}.{t}", .{ arc, dir });
                 try out.append(gpa, try entry(gpa, full_path, value.get(arc).get(dir)));
-            };
-        } else if (V == type and @typeInfo(value) == .@"struct" and value != EngineSheetStrip and
-            value != engine_shader_layout.Cell)
-        {
-            try walk(gpa, out, value, at);
+            }
+        }
+    } else if (@typeInfo(V) == .@"struct") {
+        inline for (comptime std.meta.fieldNames(V)) |field| {
+            try walk_value(gpa, out, @field(value, field), at ++ "." ++ field);
+        }
+    } else if (@typeInfo(V) == .array and @typeInfo(@typeInfo(V).array.child) == .@"struct") {
+        inline for (value, 0..) |item, index| {
+            try walk_value(gpa, out, item, at ++ std.fmt.comptimePrint(".{d}", .{index}));
         }
     }
 }
@@ -203,6 +210,16 @@ test "grade ratchet: no strip of the art catalog grades lower than its stored sc
             std.debug.print("grades: {s} dropped {d} -> {d}\n", .{ line[0..space], was, now });
             dropped = true;
         }
+    }
+    var stored = std.mem.splitScalar(u8, want, '\n');
+    while (stored.next()) |line| {
+        if (line.len == 0 or line[0] == '#') continue;
+        const space = std.mem.lastIndexOfScalar(u8, line, ' ') orelse continue;
+        if (score_of(got, line[0..space]) != null) continue;
+        std.debug.print("grades: {s} is no longer graded (a renamed strip: bless)\n", .{
+            line[0..space],
+        });
+        dropped = true;
     }
     try std.testing.expect(!dropped);
 }
