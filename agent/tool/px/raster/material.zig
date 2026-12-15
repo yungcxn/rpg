@@ -434,6 +434,14 @@ pub const table = [_]Material{
     // a scroll's roll and sheet (the casting kits), and a sheet lit by thunder
     .{ .name = "paper", .ramp = tones(&.{ .sand, .sand, .snow }), .base = 0.55 },
     .{ .name = "spark_cold", .ramp = tones(&.{ .blue, .sky, .snow }), .base = 0.7, .free = true },
+    // Kittygun's coats (kb/design/weapons.txt Kittygun), its eyes, nose and open mouth
+    .{ .name = "cat_blue", .ramp = tones(&.{ .navy, .blue, .blue, .sky }), .base = 0.5 },
+    .{ .name = "cat_ginger", .ramp = tones(&.{ .wine, .rust, .orange, .sand }), .base = 0.5 },
+    .{ .name = "cat_black", .ramp = tones(&.{ .ink, .ink, .navy, .blue }), .base = 0.45 },
+    .{ .name = "cat_snow", .ramp = tones(&.{ .sky, .snow, .snow }), .base = 0.55 },
+    .{ .name = "cat_eye", .ramp = tones(&.{.lime}), .detail = true },
+    .{ .name = "cat_nose", .ramp = tones(&.{.pink}), .detail = true },
+    .{ .name = "cat_mouth", .ramp = tones(&.{ .ink, .wine }), .base = 0.5, .detail = true },
 };
 
 const by_name = blk: {

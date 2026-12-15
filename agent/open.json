@@ -20,15 +20,57 @@
   "jobs": [
     {
       "id": "cat-gun",
-      "title": "the cat that shoots: bursts, a shotgun heavy, shrinks to a kitten",
+      "title": "Kittygun: a held cat that shoots: bursts, a shotgun heavy, the pounce",
       "topic": "weapons",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
+      "state": "review",
+      "at": "2026-12-15 23:50",
       "after": [],
       "notes": [
+        "q and a 2026-12-15 in kb/design/weapons.txt Kittygun",
         "levels change color or shrink it; concept page first"
       ],
-      "est": 300
+      "est": 900,
+      "begun": "2026-12-15 23:37",
+      "subs": [
+        {
+          "id": "cat-concept",
+          "title": "concept page: the held cat per level (coat, shrink, both), firing in game",
+          "state": "review",
+          "notes": [
+            "which level line: a coat, b shrink, c both",
+            "model: agent/workfiles/blender/player/cat.py; log rounds/kittygun.txt"
+          ],
+          "page": "2026-12-15-kittygun"
+        },
+        {
+          "id": "cat-class",
+          "title": "the class: burst, full auto, shotgun, pounce; bullet and pellet Shots kinds; tests",
+          "state": "ready",
+          "notes": [
+            "moves q and a 2026-12-15 in kb/design/weapons.txt Kittygun (all recommended: confirm)",
+            "stamina per hp by ground covered (fight/balance.zig); range is paid for",
+            "checklist: commit 38b9a4bb (Dreck) touched 105 files; map them to today's layout"
+          ]
+        },
+        {
+          "id": "cat-art",
+          "title": "the cat in the atlas per facing and level; muzzle flash, hits, pounce frames",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "cat-sounds",
+          "title": "Kittygun sounds per level: burst, auto, shotgun, pounce; listen page",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "cat-wire",
+          "title": "owned at dev start, hand cycle, words, bag icon, goldens, kb",
+          "state": "ready",
+          "notes": []
+        }
+      ]
     },
     {
       "id": "hands-scroll",

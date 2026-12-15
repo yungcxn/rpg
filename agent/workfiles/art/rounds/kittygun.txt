@@ -1,0 +1,14 @@
+kittygun round log (art.txt step 0), open while cat-gun's art waits on its pages
+
+round 1 (2026-12-15, concept, page 2026-12-15-kittygun):
+- model: agent/workfiles/blender/player/cat.py on the player rig (kits.py's way), the cat on
+  the spine at the chest, rump against it, head forward; CAT_HOLD=shoulder tried and dropped
+  (it muddled the face, still hidden facing up). Looks: size adult, young, kitten (a bigger
+  head on a shorter body) x coat blue, ginger, black, snow (material.zig cat_*).
+- scratch: agent/scratch/cat/ (render.sh, pane.sh composes 3 levels on grass with a muzzle
+  flash on the muzzle_<look> mark and a tracer).
+- critic: ginger merges with the skin and hair ramps; snow and black read strongest; the
+  profile reads by its ear and eye, the tail hanging under the cat is lost on the legs; up
+  hides the cat behind the cape (top down rule), only the flash shows.
+- kept list: (none yet)
+- never again: a held prop at hip height on the chibi body (read as a lump, round 1 try 1)
