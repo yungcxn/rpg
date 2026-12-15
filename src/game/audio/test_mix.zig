@@ -291,6 +291,34 @@ test "Glowy's fire is heard: level 2 by its hum, level 3 well over level 2" {
     try std.testing.expect(!bad);
 }
 
+// the user 2026-12-15: Glowy's fire "cannon like": its level 3 swing was 8 lu over its hum with
+// 0.22 of its energy under 200 hz (a crack over a falling thump); a layer of the light blade
+// stays near its swing or hit and carries no boom
+test "Glowy's level layers hold no boom: near their swing or hit, little under 200 hz" {
+    const layers = [_][2]recipe.Id{
+        .{ .swing_glowy, .glowy_a_swing_2 }, .{ .swing_glowy, .glowy_a_swing_3 },
+        .{ .swing_glowy, .glowy_b_swing_2 }, .{ .swing_glowy, .glowy_b_swing_3 },
+        .{ .swing_glowy, .glowy_c_swing_2 }, .{ .swing_glowy, .glowy_c_swing_3 },
+        .{ .sizzle_hit, .glowy_a_hit_2 },    .{ .sizzle_hit, .glowy_a_hit_3 },
+        .{ .sizzle_hit, .glowy_b_hit_2 },    .{ .sizzle_hit, .glowy_b_hit_3 },
+        .{ .sizzle_hit, .glowy_c_hit_2 },    .{ .sizzle_hit, .glowy_c_hit_3 },
+    };
+    var bad = false;
+    for (layers) |row| {
+        const over = lufs_of(row[1]) - lufs_of(row[0]);
+        const low = low_share(row[1], 200);
+        if (over < glowy_most_over and low < glowy_boom) continue;
+        std.debug.print("{t}: {d:.1} lu over {t}, {d:.3} under 200 hz\n", .{
+            row[1], over, row[0], low,
+        });
+        bad = true;
+    }
+    try std.testing.expect(!bad);
+}
+
+const glowy_most_over = 7;
+const glowy_boom = 0.15;
+
 // the user 2026-12-14: the heavies' bell under every Reach blow, smaller: the tap well under
 // the bell, the thrusts' ring between them, each level louder than the one before
 test "Reach's smaller bells: a tap under the ring under the heavies' bell, by level" {

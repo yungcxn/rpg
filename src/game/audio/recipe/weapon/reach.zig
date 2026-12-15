@@ -363,26 +363,26 @@ pub const reach_clink: []const engine_audio_synth.Segment = &.{
 // bell's ding, 2 the brass bell's dang, 3 a great bell's dong, struck hard, beating long
 pub const reach_ding: []const engine_audio_synth.Segment = &.{
     engine_audio_segment.rest(0.04),
-    .{ .wave = .noise, .dur = 0.004, .freq = 9000, .vol = 0.106, .attack = 0.001 },
+    .{ .wave = .noise, .dur = 0.004, .freq = 9000, .vol = 0.14, .attack = 0.001 },
     .{
         .wave = .triangle,
         .dur = 0.16,
         .freq = 2637,
         .freq_end = 2630,
-        .vol = 0.128,
+        .vol = 0.17,
         .detune = 1516,
         .attack = 0.001,
     },
 };
 pub const reach_dang: []const engine_audio_synth.Segment = &.{
     engine_audio_segment.rest(0.04),
-    .{ .wave = .noise, .dur = 0.006, .freq = 6000, .vol = 0.12, .attack = 0.001 },
+    .{ .wave = .noise, .dur = 0.006, .freq = 6000, .vol = 0.135, .attack = 0.001 },
     .{
         .wave = .triangle,
         .dur = 0.4,
         .freq = 1320,
         .freq_end = 1314,
-        .vol = 0.156,
+        .vol = 0.175,
         .detune = 1516,
         .vibrato_hz = 6,
         .vibrato = 0.002,
@@ -411,3 +411,51 @@ pub const reach_dong: []const engine_audio_synth.Segment = &([_]engine_audio_syn
     .detune = 1516,
     .soft = 0.5,
 }, 3.5, 0.3));
+
+// round 3 (the user 2026-12-15: the dong "horrible", a 196 hz pulse buzz): three great bells on
+// a page, each a triangle struck and left to ring (segment ring), a beat as it fades
+// a: the heavies' bell the user likes, an octave and more lower; b: a great bell's hum, its
+// strike note bright over it; c: the deepest, a low hum its x3 partial carries
+fn strike(comptime partial: f32, comptime vol: f32) [2]engine_audio_synth.Segment {
+    return .{
+        .{ .wave = .noise, .dur = 0.008, .freq = 7000, .vol = vol, .soft = 0.6, .attack = 0.001 },
+        .{
+            .wave = .triangle,
+            .dur = 0.035,
+            .freq = partial,
+            .freq_end = partial * 0.995,
+            .vol = vol,
+            .vol_end = 0.5 * vol,
+            .detune = 1516,
+        },
+    };
+}
+
+fn great_bell(
+    comptime hum: f32,
+    comptime partial_cents: f32,
+    comptime dur: f32,
+    comptime beat: f32,
+    comptime vol: f32,
+) []const engine_audio_synth.Segment {
+    const out = engine_audio_segment.ring(.{
+        .wave = .triangle,
+        .dur = dur,
+        .freq = hum,
+        .freq_end = hum * 0.997,
+        .vol = vol,
+        .detune = partial_cents,
+        .attack = 0.002,
+    }, beat, 0.3);
+    return &out;
+}
+
+pub const reach_dong_a: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
+    engine_audio_segment.rest(0.04),
+} ++ strike(3520, 0.24)) ++ great_bell(880, 1516, 0.8, 5, 0.42);
+pub const reach_dong_b: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
+    engine_audio_segment.rest(0.04),
+} ++ strike(1568, 0.28)) ++ great_bell(392, 1516, 0.95, 2.5, 0.44);
+pub const reach_dong_c: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
+    engine_audio_segment.rest(0.04),
+} ++ strike(784, 0.3)) ++ great_bell(196, 1902, 1.0, 1.8, 0.44);

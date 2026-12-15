@@ -47,6 +47,13 @@ const ambient: std.EnumSet(sim.recipe.Id) = .initMany(&.{
     .spark, .water, .creak, .ping, .drip, .thunder, .thunder_near, .buzz,
 });
 
+/// what a weapon page leaves out (the user 2026-12-15: the crab and the body "mixed with
+/// environment" hid the weapon): the struck mob's voice and plates, the player's body, drops
+pub const not_the_weapon: std.EnumSet(sim.recipe.Id) = .initMany(&.{
+    .plate_crack, .mob_whine, .mob_lunge, .crab_skitter, .crab_skitter_b, .crab_clack,
+    .hurt,        .step,      .step_b,    .spark_land,   .leaf_land,      .drop_land,
+});
+
 /// each clip as <prefix>_<name>.wav and its sounds.txt, a lufs line each
 pub fn write_clips(
     gpa: std.mem.Allocator,
@@ -76,6 +83,59 @@ pub fn write_clips(
         std.debug.print("{s}", .{lines.buffered()[at..]});
     }
 }
+
+/// each sound alone as <prefix>_solo_<sound>.wav (mono doubled), a line each: lufs, the share
+/// under 200 hz (a boom), brightness (hiss), the cracks it strikes
+pub fn write_solos(
+    gpa: std.mem.Allocator,
+    io: std.Io,
+    out: std.Io.Dir,
+    lines: *std.Io.Writer,
+    prefix: []const u8,
+    sounds: []const sim.recipe.Id,
+) !void {
+    const rate = engine_audio_synth.rate;
+    for (sounds) |sound| {
+        const mono = sim.audio_sfx.bank.decoded(sound);
+        // padded to one length: a page loops its panes at the shortest one
+        const frames = @max(mono.len, solo_frames);
+        const data = try gpa.alloc(i16, frames * EngineAudioMixer.channels);
+        defer gpa.free(data);
+        @memset(data, 0);
+        for (mono, 0..) |v, i| @memset(
+            data[i * EngineAudioMixer.channels ..][0..EngineAudioMixer.channels],
+            v,
+        );
+        const bytes = std.mem.sliceAsBytes(data);
+        var name_buf: [64]u8 = undefined;
+        const name = try std.fmt.bufPrint(&name_buf, "{s}_solo_{t}.wav", .{ prefix, sound });
+        var file = try out.createFile(io, name, .{});
+        defer file.close(io);
+        var buf: [4096]u8 = undefined;
+        var w = file.writer(io, &buf);
+        try w.interface.writeAll(&wav.header(bytes.len));
+        try w.interface.writeAll(bytes);
+        try w.interface.flush();
+
+        // a shorter one padded to one 400 ms block (momentary loudness, as test_mix)
+        var loud: EngineDevMeter.Loudness = .init(rate, 1);
+        loud.add(mono);
+        const silence: [rate * 2 / 5]i16 = @splat(0);
+        loud.add(silence[0..silence.len -| mono.len]);
+        const at = lines.end;
+        try lines.print("{s} lufs={d:.1} low200={d:.3} bright={d:.3} strikes={d} s={d:.2}\n", .{
+            name,
+            loud.integrated() orelse -std.math.inf(f32),
+            EngineDevMeter.low_share(mono, 200, rate),
+            EngineDevMeter.brightness(mono),
+            EngineDevMeter.strikes(mono, rate).n,
+            @as(f32, @floatFromInt(mono.len)) / rate,
+        });
+        std.debug.print("{s}", .{lines.buffered()[at..]});
+    }
+}
+
+const solo_frames = engine_audio_synth.rate * 3 / 2;
 
 pub const Result = struct { lufs: f32, sound: EngineDevMeter.Stretch };
 

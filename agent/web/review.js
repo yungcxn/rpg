@@ -10,8 +10,9 @@
 // (frames per strip row; strips wrap into rows) and zoom (a fixed integer zoom, 1 or the
 // game's; panes too wide to sit side by side stack). A sound pane is { label, audio: a wav,
 // text } (text: its lufs): the step's clips start together and loop, one heard at a time,
-// the flip swaps them at one instant. A sound pane may set typing: a json file (zig build
-// listen writes voice_<name>.typing.json): its text types under the clip, in time with it.
+// the flip swaps them at one instant; tabs swap the clips. A sound pane may set typing: a json
+// file (zig build listen writes voice_<name>.typing.json): its text types under the clip, in
+// time with it.
 const speeds = [['normal', 170], ['game speed', 100], ['slow', 400]];
 const hold_ms = 350, flip_ms = 600;
 const stage_w = () => Math.max(1020, Math.min(window.innerWidth - 112, 1800));
@@ -173,7 +174,21 @@ function show(si) {
   const controls = el('div', 'controls');
   main.append(stage, controls);
   if (qtabs[0].panes[0].audio) {
-    const a = listen(qtabs[0].panes, stage, controls);
+    // a tab swaps the clips heard (a fight, each sound alone: kb/sound.txt)
+    let a = null;
+    const hear_tab = (i) => {
+      stop_sound();
+      stage.replaceChildren();
+      controls.replaceChildren();
+      tabs.querySelectorAll('button').forEach((x, j) => x.classList.toggle('on', j === i));
+      a = listen(qtabs[i].panes, stage, controls);
+    };
+    qtabs.forEach((t, i) => {
+      const b = el('button', '', t.name);
+      b.onclick = () => hear_tab(i);
+      tabs.append(b);
+    });
+    hear_tab(0);
     const count = qtabs[0].panes.length;
     const hint = count > 2 ? `answer in chat: "${si + 1} b" (or several) · click one to ` +
       'hear it · f cycle · ' : count === 2 ? `answer in chat: "${si + 1} left" or ` +

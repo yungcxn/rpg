@@ -91,6 +91,8 @@ design weapons: the user's decisions on each weapon, its looks, levels, moves an
   round 2 (2026-12-15: the fire flare "does not fit at all", "way more elegant and satisfying"):
   Glowy's hit gleams (a tick, a warm glow, a clear note; a rising chord at 3); Reach's swing bell
   grows "from a ding to a huge DONG" (level 3 8 lu over the jab, test_mix most).
+  Round 3 (2026-12-15: Glowy "cannon like", "glowy redo"; Reach 3 "horrible"): Glowy's level
+  layers a flame breath, b light sings, c glint into flame, Reach's great bell a b c, on a page.
 - class perks (the user 2026-12-09, q and a; the first options were "not creative enough", "way
   crazier"): each class's level 3 node (its _art node: the level 3 look, +1 damage) adds one
   perk that deepens the class's own specialty, no new move. Hedgecutter Hedge wall: a honed

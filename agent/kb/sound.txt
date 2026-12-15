@@ -17,6 +17,13 @@ checking without ears
   not; a 7 ms pop of bare noise right after a formant voice clicks (keep it in the throat, the
   mouth opened bright); a pulse thump falling to 55 hz clicks, a triangle does not. The sfx
   click test lists every clicking sound; where: feed Meter 1 ms blocks, print where it counts.
+- a cannon (the user 2026-12-15, Glowy's fire): a noise crack over a falling low thump, the layer 8
+  lu over its hum, 0.22 of it under 200 hz; a "horrible" bell: a low pulse wave held (the dong, 196
+  hz at 25 %, peaking -0.8 dbfs). A bell or chime is a triangle struck and left to ring (segment
+  ring: a constant share quieter a piece), its partial the detune voice, a beat on the ring.
+- a weapon page plays the weapon alone (Clip.not_the_weapon: the crab's voice and plates, the body
+  and drops were 3.4 lu of a Glowy clip, the user "mixed with environment") and each layer alone
+  in a tab beside the fight (Clip.write_solos: lufs, share under 200 hz, brightness, strikes).
 - a layer riding on another sound (a level's fire under a swing) is pinned in lu against the
   sound it rides on, never judged only in a clip beside its rival options: Glowy's fire was picked
   on a page (2026-12-13) at 3 to 8 lu under its hum and the user never heard it in play.

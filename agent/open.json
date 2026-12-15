@@ -72,12 +72,22 @@
         {
           "id": "ws-glowy-reach",
           "title": "the rest: Glowy's hits and Reach's swings by level (layers)",
-          "state": "review",
+          "state": "done",
           "notes": [
             "round 2 (the user: Glowy \"does not fit at all\", Reach a ding to a huge DONG)",
             "Glowy's hit gleams (tick, glow, clear note); Reach's swing bell ding, dang, dong"
+          ]
+        },
+        {
+          "id": "ws-glowy-reach-3",
+          "title": "round 3: Glowy's levels redone (options a b c), Reach's level 3 bell, weapon only clips",
+          "state": "review",
+          "notes": [
+            "the user: Glowy a cannon, Reach 3 horrible, 1 and 2 not heard; clips carried the crab",
+            "page: Glowy 2 and 3 a breath b sings c glint; Reach 3 a b c bells; Reach 1 2 louder",
+            "answered: the pick over every move (fire generator), losers' Ids cut, test_mix rows"
           ],
-          "page": "2026-12-15-glowy-reach-level-sounds-2"
+          "page": "2026-12-15-glowy-reach-level-sounds-3"
         }
       ]
     },

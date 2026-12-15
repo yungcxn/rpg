@@ -782,3 +782,9 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 2026-12-15 glowy-reach-level-sounds page: "glowy must be changed it does not fit at all. make it
   way more elegant and satisfying. shepheards reach dongs are nice but can be made way more
   powerful, through levels from a ding to a huge DONG".
+2026-12-15 glowy-reach-level-sounds-2 page (1 Glowy gleams, 2 Reach ding to DONG): "glowy has a
+  cannon like sound, and the review shows sounds mixed with environment here thats a bit
+  misleading. and they dont fit the satisfying sound that would fit the weapon looks and lore,
+  glowy redo, also shepherd level 3 is horrible. the others also i cant hear clearly". Cause:
+  the fire's level 3 crack (noise over a 130 to 70 hz thump, x1.86) is the chip explosion; the
+  dong a 196 hz pulse buzz peaking -0.8 dbfs; the clips carried the crab and the body.

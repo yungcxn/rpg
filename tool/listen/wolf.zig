@@ -1,10 +1,8 @@
 //! the werewolf's moments as clips for zig build listen
 
 const std = @import("std");
-const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const sim = @import("sim");
 const Clip = @import("Clip.zig");
-const wav = @import("wav.zig");
 
 fn walk(comptime leg: u32) []const u8 {
     const way = std.fmt.comptimePrint("step {d}\nrelease\n", .{leg});
@@ -50,7 +48,7 @@ const three_swipes = Clip.times("tap attack\nstep 30\n", 3);
 
 pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
     try Clip.write_clips(gpa, io, out, lines, "wolf", &clips);
-    try write_solos(gpa, io, out);
+    try Clip.write_solos(gpa, io, out, lines, "wolf", &solos);
 }
 
 const solos = [_]sim.recipe.Id{
@@ -59,25 +57,3 @@ const solos = [_]sim.recipe.Id{
     .cyborg_cannon_5, .cyborg_punch_1,  .cyborg_punch_2,  .cyborg_punch_3,  .cyborg_punch_4,
     .cyborg_punch_5,  .cyborg_saber_1,  .cyborg_saber_2,  .cyborg_saber_3,
 };
-
-fn write_solos(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir) !void {
-    for (solos) |s| {
-        const mono = sim.audio_sfx.bank.decoded(s);
-        const data = try gpa.alloc(i16, mono.len * EngineAudioMixer.channels);
-        defer gpa.free(data);
-        for (mono, 0..) |v, i| @memset(
-            data[i * EngineAudioMixer.channels ..][0..EngineAudioMixer.channels],
-            v,
-        );
-        const bytes = std.mem.sliceAsBytes(data);
-        var name_buf: [64]u8 = undefined;
-        const name = try std.fmt.bufPrint(&name_buf, "solo_{t}.wav", .{s});
-        var file = try out.createFile(io, name, .{});
-        defer file.close(io);
-        var buf: [4096]u8 = undefined;
-        var w = file.writer(io, &buf);
-        try w.interface.writeAll(&wav.header(bytes.len));
-        try w.interface.writeAll(bytes);
-        try w.interface.flush();
-    }
-}
