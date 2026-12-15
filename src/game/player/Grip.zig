@@ -1,9 +1,9 @@
 //! the player in a pigeonhole post's tongs: lifted to them, shaken, thrown along its facing
-// (the mob's grab attack: its decoy in entities/mobs)
+// (the mob's grab attack: its decoy in entity/mob)
 
 const std = @import("std");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 
 const Grip = @This();
 
@@ -24,7 +24,7 @@ pub const land_cool = 30;
 pub const most_step = 4;
 
 comptime {
-    const tile_px = engine_shaders_layout.tile_px;
+    const tile_px = engine_shader_layout.tile_px;
     std.debug.assert(throw_px / fly_ticks <= most_step and most_step < tile_px / 2);
 }
 

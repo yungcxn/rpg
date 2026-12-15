@@ -41,9 +41,9 @@ design weapons: the user's decisions on each weapon, its looks, levels, moves an
   Glowy round 2026-12-08 (the user: "nice"): glow blades shaded by a darker rim on the side away
   from the light, a white hot root fading to the tint, an edge glint sliding per frame, a tip
   sparkle on contact; the fire swift's tongues rise up the screen (fire rises), its smear a
-  sickle wing of fire with teeth licking back (tools/art/blade/glowy.zig).
+  sickle wing of fire with teeth licking back (tool/art/blade/glowy.zig).
   The four new classes too (the user 2026-12-07, page weapon-look-4), levels a b c as drawn
-  (tools/art/blade/<weapon>.zig): Shepherd's Reach crook, bell crook, reach; Shears split, needle,
+  (tool/art/blade/<weapon>.zig): Shepherd's Reach crook, bell crook, reach; Shears split, needle,
   spring shear; Boulderhead field stone, hooped stone, millstone; Well Chain bucket hook,
   grapnel, crane magnet. Shears' off hand gets its own body frames (no stand-in; agent's call).
   Hit feel (the user 2026-12-07, q and a; by weight since 2026-12-12, combat.txt round 1): hit
@@ -211,7 +211,7 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   a machine whose near edge is within 40 px ahead in the run's lane is run past to 4 px beyond
   its far edge where it stands each tick (a knocked one is followed; at most 112 px), and the
   turn round comes only when the run got past it; with none in reach a plain 48 px dash, no
-  turn (fight/weapons/shears.zig run_reach, run_past, run_most). Shears owns back hits: every
+  turn (fight/weapon/shears.zig run_reach, run_past, run_most). Shears owns back hits: every
   Shears hit from behind deals x2 damage (poise as normal); Dreck round 2's slip and shank keeps
   its slide and Gunk to max but no x2.
 - Shepherd's Reach moves (the user 2026-12-10, page spear-sets and q and a): lights are two jabs

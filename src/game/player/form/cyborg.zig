@@ -3,12 +3,12 @@
 const Form = @import("../Form.zig");
 const pace = @import("../pace.zig");
 const audio_kit = @import("../../audio/kit.zig");
-const art_forms_cyborg = @import("../../art/forms/cyborg.zig");
+const art_form_cyborg = @import("../../art/form/cyborg.zig");
 
 pub const row: Form = .{
     .weapon = null,
     .arms = true,
-    .look = art_forms_cyborg.look,
+    .look = art_form_cyborg.look,
     .levels = &levels,
     .tiles_wide = 1,
     .walk = 1.1,
@@ -24,7 +24,7 @@ pub const row: Form = .{
     .kit = &kit,
 };
 
-const levels = [1]Form.Cells{.{ .look = art_forms_cyborg.look, .morph = art_forms_cyborg.morph }};
+const levels = [1]Form.Cells{.{ .look = art_form_cyborg.look, .morph = art_form_cyborg.morph }};
 
 // the cyborg (plans/forms.txt sound signature): the dash a relay clack and a thruster jet
 // with the servo spinning up on it, the boots coming down small; the rest the human's for now

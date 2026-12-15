@@ -13,7 +13,7 @@ pub const cell_px = [2]u32{ frame_px + room.left + room.right, frame_px + room.u
 // the body's feet in the right facing cell, px from its corner: mid frame, 8 px over its bottom
 pub const feet = [2]i32{ room.left + frame_px / 2, room.up + frame_px - 8 };
 // Well Chain's head starts this far from the hand along a frame's angle; the links between are
-// drawn live (tools/art/blade/wellchain.zig, view/fight/wellchain.zig)
+// drawn live (tool/art/blade/wellchain.zig, view/fight/wellchain.zig)
 pub const wellchain_len = 21;
 
 comptime {

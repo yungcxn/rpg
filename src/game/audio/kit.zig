@@ -5,7 +5,7 @@
 // (plans/forms.txt)
 const std = @import("std");
 const fight_combat = @import("../fight/combat.zig");
-const recipes = @import("recipes");
+const recipe = @import("recipe");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 
 pub const Cue = struct {
@@ -15,8 +15,8 @@ pub const Cue = struct {
     gain: u8 = EngineAudioMixer.full,
     // toward the body's right side; the game turns it to the screen by the facing
     pan: i8 = 0,
-    own: ?recipes.Id = null,
-    layer: ?recipes.Id = null,
+    own: ?recipe.Id = null,
+    layer: ?recipe.Id = null,
 };
 
 // what is under the feet: the surface, or wet ground after rain, or shallow water
@@ -41,20 +41,20 @@ pub const Kit = struct {
     hit: std.enums.EnumArray(Target, Cue) = .initFill(.{}),
     hurt: Cue = .{},
     // the layer of a hit that leaves the last heart
-    hurt_last: ?recipes.Id = null,
+    hurt_last: ?recipe.Id = null,
     tired: Cue = .{},
     // the charge held (rising each time), the idle's rare growl
-    growl: ?recipes.Id = null,
+    growl: ?recipe.Id = null,
     // at rest, on the idle's frame swaps: in, out
-    breath: [2]?recipes.Id = .{ null, null },
+    breath: [2]?recipe.Id = .{ null, null },
     // after a long run it stands panting its tired sound
     pants: bool = false,
     // the change back when the gauge ran dry, in place of the form's change sound
-    torn: ?recipes.Id = null,
+    torn: ?recipe.Id = null,
     // over the turn's footfall: the claws digging in
-    pivot: ?recipes.Id = null,
+    pivot: ?recipe.Id = null,
     // on the charged leap
-    roar: ?recipes.Id = null,
+    roar: ?recipe.Id = null,
 };
 
 // a sound with a layer on it plays 3 db down, so the two together stay at or under the

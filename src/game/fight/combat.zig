@@ -81,7 +81,7 @@ pub const Move = enum(u8) {
     flurry,
     rip,
     // Well Chain's: held light after the chain whirls on; a landed cast reels a small thing
-    // in, or leaps the player to a big one (systems/weapons/Wellchain.zig)
+    // in, or leaps the player to a big one (system/weapon/Wellchain.zig)
     whirl,
     reel,
     leap,
@@ -90,17 +90,17 @@ pub const Move = enum(u8) {
     level,
     ram,
     ram_hop,
-    // only a branch reaches these (branches.zig)
+    // only a branch reaches these (branch.zig)
     late_light,
     late_heavy,
     lunge,
     back_cut,
     side_cut,
     finisher,
-    // Glowy's: the thrown blade caught plain, or caught into a cut (systems/weapons/Glowy.zig)
+    // Glowy's: the thrown blade caught plain, or caught into a cut (system/weapon/Glowy.zig)
     caught,
     catch_cut,
-    // the cyborg's cannon and punch let go at each charge level (fight/forms/cyborg.zig)
+    // the cyborg's cannon and punch let go at each charge level (fight/form/cyborg.zig)
     level1,
     level2,
     level3,
@@ -126,7 +126,7 @@ pub fn is_light(move: Move) bool {
     };
 }
 
-// how hard a landed hit feels (hit stop, shake, flash: felt in systems/fight/hits.zig), not by hp
+// how hard a landed hit feels (hit stop, shake, flash: felt in system/fight/hit.zig), not by hp
 // taken (kb/design/combat.txt playtest round 1); graze: a repeat that must not stall the hand
 pub const Weight = enum(u2) { graze, light, heavy, big };
 
@@ -360,7 +360,7 @@ pub const Class = struct {
     kind: Kind = .blade,
     // the bag holds it (the first six blades and the scrolls; the newer blades only by a test)
     bag: bool = false,
-    // every class starts from the hedgecutter's (fight/classes.zig class)
+    // every class starts from the hedgecutter's (fight/class.zig class)
     moves: Table = .initFill(unreleased),
     lights: u8 = 3,
     spell: ?Move = null,

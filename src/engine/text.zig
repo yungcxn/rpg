@@ -1,7 +1,7 @@
 //! text layout over a game's font: the pen, the walk, drawn extents, boxes that fit and wrap
 
 // the pen and the row breaks over its widths are proven in proofs/Proofs/Wrap.lean
-// (tests/vectors.zig ties the model to this code)
+// (test/vector.zig ties the model to this code)
 const std = @import("std");
 
 pub const Align = enum { left, center, right };

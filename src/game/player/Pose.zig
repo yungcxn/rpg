@@ -2,18 +2,18 @@
 
 const std = @import("std");
 const fight_combat = @import("../fight/combat.zig");
-const fight_weapons_reach = @import("../fight/weapons/reach.zig");
+const fight_weapon_reach = @import("../fight/weapon/reach.zig");
 const art_player = @import("../art/player.zig");
-const art_forms_wolf = @import("../art/forms/wolf.zig");
+const art_form_wolf = @import("../art/form/wolf.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const art_base_swing_frames = @import("../art/base/swing_frames.zig");
+const art_base_swing_frame = @import("../art/base/swing_frame.zig");
 
 const Pose = @This();
 
 body: EngineSheetStrip.Strips,
 // the strip frame per swing phase: a 4 frame strip holds its slash through the contact, a 5
 // frame strip draws each phase
-frames: [fight_combat.phases]u8 = art_base_swing_frames.four,
+frames: [fight_combat.phases]u8 = art_base_swing_frame.four,
 arc: EngineSheetStrip.Arc = .swing,
 held: bool = false,
 // the strip's first frame stands, the rest run while the stick moves the body (Reach's run)
@@ -50,13 +50,13 @@ const others = struct {
         .frames = reading,
         .held = true,
     };
-    pub const claw: Pose = .{ .body = art_forms_wolf.level_1.look.swing };
+    pub const claw: Pose = .{ .body = art_form_wolf.level_1.look.swing };
     pub const pounce: Pose = .{
-        .body = art_forms_wolf.level_1.pounce,
+        .body = art_form_wolf.level_1.pounce,
         .frames = .{ 0, 1, 1, 2, 2 },
     };
     pub const howl: Pose = .{
-        .body = art_forms_wolf.level_1.howl,
+        .body = art_form_wolf.level_1.howl,
         .frames = .{ 0, 1, 1, 1, 1 },
         .held = true,
     };
@@ -89,17 +89,17 @@ const others = struct {
         .body = art_player.arcs.get(.reach_rake),
         .frames = hauled,
         .arc = .reach_rake,
-        .rounds = fight_weapons_reach.rake_rounds,
+        .rounds = fight_weapon_reach.rake_rounds,
         .wound = .behind,
     };
     pub const shears_cross: Pose = .{
         .body = art_player.arcs.get(.shears_cross),
-        .frames = art_base_swing_frames.snips,
+        .frames = art_base_swing_frame.snips,
         .arc = .shears_cross,
     };
     pub const shears_back: Pose = .{
         .body = art_player.arcs.get(.shears_back),
-        .frames = art_base_swing_frames.snips,
+        .frames = art_base_swing_frame.snips,
         .arc = .shears_back,
     };
     pub const boulderhead_guard: Pose = .{

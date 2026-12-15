@@ -1,25 +1,25 @@
 //! every player string of one language; a language file is one value: a missing string fails
 
 const std = @import("std");
-const items = @import("../../items.zig");
-const cards = @import("../../cards.zig");
-const skilltree_nodes = @import("../../skilltree/nodes.zig");
-const entities_interactables = @import("../../entities/interactables.zig");
-const EntitiesOnlooker = @import("../../entities/Onlooker.zig");
-const fight_forms = @import("../../fight/forms.zig");
-const input_controls = @import("../../input/controls.zig");
-const fight_classes = @import("../../fight/classes.zig");
+const item = @import("../../item.zig");
+const card = @import("../../card.zig");
+const skilltree_node = @import("../../skilltree/node.zig");
+const entity_interactable = @import("../../entity/interactable.zig");
+const EntityOnlooker = @import("../../entity/Onlooker.zig");
+const fight_form = @import("../../fight/form.zig");
+const input_control = @import("../../input/control.zig");
+const fight_class = @import("../../fight/class.zig");
 const hint = @import("../hint.zig");
 
-item_texts: std.EnumArray(items.Id, Named),
+item_texts: std.EnumArray(item.Id, Named),
 bag: Bag,
-card_texts: std.EnumArray(cards.Id, Card),
+card_texts: std.EnumArray(card.Id, Card),
 binder: Binder,
-tree: std.EnumArray(skilltree_nodes.Id, Named),
+tree: std.EnumArray(skilltree_node.Id, Named),
 tree_menu: TreeMenu,
-signs: std.EnumArray(entities_interactables.Text, Said),
+signs: std.EnumArray(entity_interactable.Text, Said),
 // each person's words to the player in a form; null where the human column's words stand
-replies: std.EnumArray(EntitiesOnlooker.Person, std.EnumArray(fight_forms.Id, ?Said)),
+replies: std.EnumArray(EntityOnlooker.Person, std.EnumArray(fight_form.Id, ?Said)),
 controls: Controls,
 hints: std.EnumArray(hint.Hint, []const u8),
 
@@ -51,7 +51,7 @@ pub const Bag = struct {
 
 /// a blade's name by its tag: a field per blade, so a missing or extra one fails
 pub const Blades = blades: {
-    const all = fight_classes.all_blades;
+    const all = fight_class.all_blades;
     var names: [all.len][]const u8 = undefined;
     const attrs: [all.len]std.lang.Type.Struct.FieldAttributes = @splat(.{});
     for (all, 0..) |blade, i| names[i] = @tagName(blade);
@@ -69,16 +69,16 @@ pub const Binder = struct {
     worn: []const u8,
     pocket: []const u8,
     // a card's kind line: the kind capitalised and inside a gold line, then where it holds
-    kinds: std.EnumArray(cards.Kind, [2][]const u8),
+    kinds: std.EnumArray(card.Kind, [2][]const u8),
     gold: []const u8,
-    fields: std.EnumArray(cards.Field, []const u8),
-    bounds: std.EnumArray(cards.Bound, []const u8),
+    fields: std.EnumArray(card.Field, []const u8),
+    bounds: std.EnumArray(card.Bound, []const u8),
     rule_join: []const u8,
 };
 
 pub const TreeMenu = struct {
-    branches: std.EnumArray(skilltree_nodes.Branch, []const u8),
-    tools: std.EnumArray(skilltree_nodes.Tool, []const u8),
+    branches: std.EnumArray(skilltree_node.Branch, []const u8),
+    tools: std.EnumArray(skilltree_node.Tool, []const u8),
     unknown: []const u8,
     // formats: a branch's name, owned and all nodes; the enhancers held
     count: []const u8,
@@ -95,7 +95,7 @@ pub const TreeMenu = struct {
 
 pub const Controls = struct {
     tab: []const u8,
-    labels: std.EnumArray(input_controls.Action, []const u8),
+    labels: std.EnumArray(input_control.Action, []const u8),
     move: []const u8,
     fight: []const u8,
     bag_lift: []const u8,

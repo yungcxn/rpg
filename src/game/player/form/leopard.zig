@@ -5,12 +5,12 @@ const Form = @import("../Form.zig");
 const pace = @import("../pace.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const audio_kit = @import("../../audio/kit.zig");
-const art_forms_leopard = @import("../../art/forms/leopard.zig");
+const art_form_leopard = @import("../../art/form/leopard.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 
 pub const row: Form = .{
     .weapon = .strikes,
-    .look = art_forms_leopard.look,
+    .look = art_form_leopard.look,
     .levels = &levels,
     .tiles_wide = 1,
     .walk = 1.15,
@@ -27,9 +27,9 @@ pub const row: Form = .{
 };
 
 fn leopard_level() Form.Cells {
-    var level: Form.Cells = .{ .look = art_forms_leopard.look, .morph = art_forms_leopard.morph };
-    level.bodies.set(.thrust, art_forms_leopard.jab);
-    level.bodies.set(.sweep, art_forms_leopard.kick);
+    var level: Form.Cells = .{ .look = art_form_leopard.look, .morph = art_form_leopard.morph };
+    level.bodies.set(.thrust, art_form_leopard.jab);
+    level.bodies.set(.sweep, art_form_leopard.kick);
     return level;
 }
 const levels = [1]Form.Cells{leopard_level()};

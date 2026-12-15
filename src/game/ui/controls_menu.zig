@@ -4,7 +4,7 @@ const std = @import("std");
 const engine_input = @import("engine:input.zig");
 const text = @import("text.zig");
 const TextStrings = @import("text/Strings.zig");
-const input_controls = @import("../input/controls.zig");
+const input_control = @import("../input/control.zig");
 
 pub fn key_name(comptime strings: *const TextStrings, comptime key: engine_input.Key) []const u8 {
     return switch (key) {
@@ -21,25 +21,25 @@ pub fn key_name(comptime strings: *const TextStrings, comptime key: engine_input
 
 pub fn keys_of(
     comptime strings: *const TextStrings,
-    comptime action: input_controls.Action,
+    comptime action: input_control.Action,
 ) []const []const u8 {
     comptime var out: []const []const u8 = &.{};
     if (comptime std.mem.indexOfScalar(
-        input_controls.Action,
-        &input_controls.moves,
+        input_control.Action,
+        &input_control.moves,
         action,
     ) != null) {
-        inline for (0..input_controls.bindings.get(.left).len) |slot| {
+        inline for (0..input_control.bindings.get(.left).len) |slot| {
             comptime var word: []const u8 = "";
-            inline for (input_controls.moves) |move| {
-                word = word ++ comptime key_name(strings, input_controls.bindings.get(move)[slot]);
+            inline for (input_control.moves) |move| {
+                word = word ++ comptime key_name(strings, input_control.bindings.get(move)[slot]);
             }
             const arrows = comptime std.mem.eql(u8, word, "UpLeftDownRight");
             out = out ++ .{if (arrows) strings.controls.arrows else word};
         }
         return out;
     }
-    inline for (input_controls.bindings.get(action)) |key| {
+    inline for (input_control.bindings.get(action)) |key| {
         const name = comptime key_name(strings, key);
         const seen = comptime for (out) |known| {
             if (std.mem.eql(u8, known, name)) break true;
@@ -52,20 +52,20 @@ pub fn keys_of(
 pub const Entry = struct {
     label: []const u8,
     keys: []const []const u8,
-    act: ?input_controls.Action = null,
+    act: ?input_control.Action = null,
 };
 pub const Group = struct { title: []const u8, entries: []const Entry };
 
 fn entries(
     comptime strings: *const TextStrings,
-    comptime actions: []const input_controls.Action,
+    comptime actions: []const input_control.Action,
 ) []const Entry {
     comptime var out: []const Entry = &.{};
     inline for (actions) |action| out = out ++ .{entry(strings, action)};
     return out;
 }
 
-pub fn entry(comptime strings: *const TextStrings, comptime action: input_controls.Action) Entry {
+pub fn entry(comptime strings: *const TextStrings, comptime action: input_control.Action) Entry {
     return .{
         .label = strings.controls.labels.get(action),
         .keys = keys_of(strings, action),
@@ -112,7 +112,7 @@ pub fn menu_footer_of(comptime strings: *const TextStrings) [3]Entry {
         entry(strings, .quit),
         .{ .label = strings.controls.debug, .keys = &.{key_name(
             strings,
-            input_controls.debug_key,
+            input_control.debug_key,
         )} },
     };
 }
@@ -123,10 +123,10 @@ test "the menu lists every action with its bound keys" {
     try t.expectEqual(@as(usize, 1), menu_groups[0].entries[0].keys.len);
     try t.expectEqualStrings("Right", menu_groups[1].entries[3].keys[0]);
     try t.expectEqualStrings("Left", menu_groups[1].entries[4].keys[0]);
-    for (std.enums.values(input_controls.Action)) |action| {
+    for (std.enums.values(input_control.Action)) |action| {
         if (std.mem.indexOfScalar(
-            input_controls.Action,
-            &input_controls.moves,
+            input_control.Action,
+            &input_control.moves,
             action,
         ) != null) continue;
         var found = false;

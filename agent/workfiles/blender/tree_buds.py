@@ -6,7 +6,7 @@
 # frames: the bud, two swells, opening, open with overshoot, settled = the owned flower),
 # level_<kind> (5 frames, ring steps 1 to 5), burst_<kind> (4 flying petals), board, tag.
 # run: blender -b --factory-startup -P agent/workfiles/blender/export.py -- agent/workfiles/blender/tree_buds.py
-#      <out.tri>, then zig build px -- treebuds <out.tri> (agent/tools/px/tree_buds.zig).
+#      <out.tri>, then zig build px -- treebuds <out.tri> (agent/tool/px/tree_bud.zig).
 
 import math
 

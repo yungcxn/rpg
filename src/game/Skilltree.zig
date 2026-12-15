@@ -1,13 +1,13 @@
 //! the skill tree: nodes, branches, costs and what the player has bought
 
 const std = @import("std");
-const skilltree_nodes = @import("skilltree/nodes.zig");
-const fight_forms = @import("fight/forms.zig");
-const skilltree_spots = @import("skilltree/spots.zig");
+const skilltree_node = @import("skilltree/node.zig");
+const fight_form = @import("fight/form.zig");
+const skilltree_spot = @import("skilltree/spot.zig");
 
 const Skilltree = @This();
 
-pub const Owned = std.EnumSet(skilltree_nodes.Id);
+pub const Owned = std.EnumSet(skilltree_node.Id);
 
 /// the dev start (zig build -Ddev-start, on by default)
 const art_base_sheet = @import("art/base/sheet.zig");
@@ -24,9 +24,9 @@ pub const vessel_step = 10;
 pub const Buy = enum { bought, owned, locked, too_dear };
 
 owned: Owned = .empty,
-tools: std.EnumSet(skilltree_nodes.Tool) = .empty,
+tools: std.EnumSet(skilltree_node.Tool) = .empty,
 // the forms whose ring is owned: their branches open, the rest stay blacked out
-owned_forms: std.EnumSet(fight_forms.Id) = .empty,
+owned_forms: std.EnumSet(fight_form.Id) = .empty,
 enhancers: u16 = 0,
 max_health: u16 = start_health,
 heart_pieces: u8 = 0,
@@ -46,13 +46,13 @@ fn dev_items(self: *Skilltree) void {
     for (0..20) |_| self.add_heart_piece();
     const vessels = (vessel_cap - start_vessel) / vessel_step;
     for (0..vessels * pieces_per) |_| self.add_vessel_piece();
-    self.tools = .initMany(std.enums.values(skilltree_nodes.Tool));
-    self.owned_forms = .initMany(fight_forms.non_human);
+    self.tools = .initMany(std.enums.values(skilltree_node.Tool));
+    self.owned_forms = .initMany(fight_form.non_human);
 }
 
 // a branch of a form stays blacked out (no name, no nodes) until its ring is owned
-pub fn branch_open(self: *const Skilltree, branch: skilltree_nodes.Branch) bool {
-    const form: fight_forms.Id = switch (branch) {
+pub fn branch_open(self: *const Skilltree, branch: skilltree_node.Branch) bool {
+    const form: fight_form.Id = switch (branch) {
         .cyborg => .cyborg,
         .vampire => .vampire,
         .wolf => .wolf,
@@ -61,16 +61,16 @@ pub fn branch_open(self: *const Skilltree, branch: skilltree_nodes.Branch) bool 
     return self.owned_forms.contains(form);
 }
 
-pub fn needs_met(self: *const Skilltree, needs: skilltree_nodes.Needs) bool {
+pub fn needs_met(self: *const Skilltree, needs: skilltree_node.Needs) bool {
     return switch (needs) {
         .any_form => self.owned_forms.count() > 0,
         .none, .tool => true,
     };
 }
 
-pub fn can_buy(self: *const Skilltree, node: skilltree_nodes.Id) Buy {
+pub fn can_buy(self: *const Skilltree, node: skilltree_node.Id) Buy {
     if (self.owned.contains(node)) return .owned;
-    const i = skilltree_nodes.info(node);
+    const i = skilltree_node.info(node);
     if (i.parent) |p| {
         const alt = if (i.alt) |a| self.owned.contains(a) else false;
         if (!self.owned.contains(p) and !alt) return .locked;
@@ -79,10 +79,10 @@ pub fn can_buy(self: *const Skilltree, node: skilltree_nodes.Id) Buy {
     return .bought;
 }
 
-pub fn buy(self: *Skilltree, node: skilltree_nodes.Id) Buy {
+pub fn buy(self: *Skilltree, node: skilltree_node.Id) Buy {
     const result = self.can_buy(node);
     if (result != .bought) return result;
-    self.enhancers -= skilltree_nodes.info(node).cost;
+    self.enhancers -= skilltree_node.info(node).cost;
     self.owned.insert(node);
     return .bought;
 }
@@ -101,11 +101,11 @@ pub fn add_vessel_piece(self: *Skilltree) void {
     self.vessel = @min(self.vessel + vessel_step, vessel_cap);
 }
 
-pub fn level(self: *const Skilltree, track: skilltree_nodes.Track) u3 {
-    var best = skilltree_nodes.base_level.get(track);
+pub fn level(self: *const Skilltree, track: skilltree_node.Track) u3 {
+    var best = skilltree_node.base_level.get(track);
     var owned_nodes = self.owned.iterator();
     while (owned_nodes.next()) |node| {
-        switch (skilltree_nodes.info(node).unlocks) {
+        switch (skilltree_node.info(node).unlocks) {
             .level => |unlock| if (unlock.track == track) {
                 best = @max(best, unlock.at);
             },
@@ -118,20 +118,20 @@ pub fn level(self: *const Skilltree, track: skilltree_nodes.Track) u3 {
 /// each levelled weapon's twig, its nodes <weapon>_rule (blade level 2) and <weapon>_art (3);
 /// null: no levels (scrolls, the forms' own)
 pub const twigs = blk: {
-    var out: std.EnumArray(fight_combat.Weapon, ?[2]skilltree_nodes.Id) = .initFill(null);
+    var out: std.EnumArray(fight_combat.Weapon, ?[2]skilltree_node.Id) = .initFill(null);
     var count = 0;
     for (std.enums.values(fight_combat.Weapon)) |weapon| {
         const name = @tagName(weapon);
-        if (!@hasField(skilltree_nodes.Id, name ++ "_rule")) continue;
+        if (!@hasField(skilltree_node.Id, name ++ "_rule")) continue;
         out.set(
             weapon,
-            .{ @field(skilltree_nodes.Id, name ++ "_rule"), @field(skilltree_nodes.Id, name ++
+            .{ @field(skilltree_node.Id, name ++ "_rule"), @field(skilltree_node.Id, name ++
                 "_art") },
         );
         count += 1;
     }
-    for (std.enums.values(skilltree_nodes.Id)) |node| {
-        if (skilltree_nodes.info(node).unlocks == .class_rule) count -= 1;
+    for (std.enums.values(skilltree_node.Id)) |node| {
+        if (skilltree_node.info(node).unlocks == .class_rule) count -= 1;
     }
     if (count != 0) @compileError("a <name>_rule node whose name is no weapon");
     break :blk out;
@@ -166,8 +166,8 @@ pub fn has_class_art(self: *const Skilltree, class: fight_combat.Weapon) bool {
     return self.owned.contains(twig[1]);
 }
 
-fn reaches(owned: Owned, node: skilltree_nodes.Id) bool {
-    const about = skilltree_nodes.info(node);
+fn reaches(owned: Owned, node: skilltree_node.Id) bool {
+    const about = skilltree_node.info(node);
     const parent = about.parent orelse return true;
     const by_alt = if (about.alt) |alt| owned.contains(alt) else false;
     return owned.contains(parent) or by_alt;
@@ -244,36 +244,36 @@ test "the development start holds every upgrade item" {
     try t.expectEqual(heart_cap, skilltree.max_health);
     try t.expectEqual(@as(u16, vessel_cap), skilltree.vessel);
     try t.expectEqual(
-        @as(usize, std.enums.values(skilltree_nodes.Tool).len),
+        @as(usize, std.enums.values(skilltree_node.Tool).len),
         skilltree.tools.count(),
     );
 }
 
 test "the world's count buys the whole skill tree, parents first" {
     const t = std.testing;
-    try t.expect(skilltree_nodes.total_cost <= world_enhancers);
+    try t.expect(skilltree_node.total_cost <= world_enhancers);
     var skilltree: Skilltree = .{ .enhancers = world_enhancers };
-    for (std.enums.values(skilltree_nodes.Id)) |node| {
+    for (std.enums.values(skilltree_node.Id)) |node| {
         try t.expect(reaches(skilltree.owned, node));
         try t.expectEqual(Buy.bought, skilltree.buy(node));
     }
     try t.expectEqual(
-        @as(usize, std.enums.values(skilltree_nodes.Id).len),
+        @as(usize, std.enums.values(skilltree_node.Id).len),
         skilltree.owned.count(),
     );
-    try t.expectEqual(@as(u16, world_enhancers - skilltree_nodes.total_cost), skilltree.enhancers);
+    try t.expectEqual(@as(u16, world_enhancers - skilltree_node.total_cost), skilltree.enhancers);
     try t.expectEqual(@as(u3, 5), skilltree.level(.punch));
 }
 
 test "the table: blade is a root plus 14, chains are contiguous, costs sum" {
     const t = std.testing;
     var blade: usize = 0;
-    for (std.enums.values(skilltree_nodes.Id)) |node| {
-        const i = skilltree_nodes.info(node);
+    for (std.enums.values(skilltree_node.Id)) |node| {
+        const i = skilltree_node.info(node);
         blade += @intFromBool(i.branch == .blade);
         switch (i.unlocks) {
-            .level => |l| if (l.at > skilltree_nodes.base_level.get(l.track) + 1) {
-                const p = skilltree_nodes.info(i.parent.?);
+            .level => |l| if (l.at > skilltree_node.base_level.get(l.track) + 1) {
+                const p = skilltree_node.info(i.parent.?);
                 try t.expectEqual(l.track, p.unlocks.level.track);
                 try t.expectEqual(l.at - 1, p.unlocks.level.at);
             },
@@ -281,13 +281,13 @@ test "the table: blade is a root plus 14, chains are contiguous, costs sum" {
         }
     }
     try t.expectEqual(@as(usize, 21), blade);
-    try t.expectEqual(@as(u32, 102), skilltree_nodes.total_cost);
-    try t.expectEqual(@as(usize, 61), std.enums.values(skilltree_nodes.Id).len);
+    try t.expectEqual(@as(u32, 102), skilltree_node.total_cost);
+    try t.expectEqual(@as(usize, 61), std.enums.values(skilltree_node.Id).len);
 }
 
 test "every node has a spot inside the atlas, on its twig's end" {
-    for (std.enums.values(skilltree_nodes.Id)) |node| {
-        const s = skilltree_spots.spots.get(node);
+    for (std.enums.values(skilltree_node.Id)) |node| {
+        const s = skilltree_spot.spots.get(node);
         try std.testing.expect(s.x < art_base_sheet.menu.w * 8 and s.y < art_base_sheet.menu.h);
         try std.testing.expect(s.twig.len >= 2);
         const end = s.twig[s.twig.len - 1];
@@ -296,7 +296,7 @@ test "every node has a spot inside the atlas, on its twig's end" {
 }
 
 test {
-    _ = skilltree_spots;
+    _ = skilltree_spot;
     _ = @import("ui/SkilltreeMenu.zig");
-    _ = @import("ui/skilltree_words.zig");
+    _ = @import("ui/skilltree_word.zig");
 }

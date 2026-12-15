@@ -1,14 +1,14 @@
 //! tests: the mix by family: each sound's loudness beside the sounds it stands in for, its tone
 
 const std = @import("std");
-const recipes = @import("recipes");
+const recipe = @import("recipe");
 const EngineDevMeter = @import("engine:dev/Meter.zig");
 const engine_audio_synth = @import("engine:audio/synth.zig");
 const sfx = @import("sfx.zig");
 
 // how loud a sound is alone: lufs over its 400 ms blocks, a shorter one padded with silence
 // to one block (its momentary loudness)
-fn lufs_of(sound: recipes.Id) f32 {
+fn lufs_of(sound: recipe.Id) f32 {
     const block = engine_audio_synth.rate * 2 / 5;
     const x = sfx.bank.decoded(sound);
     const silence: [block]i16 = @splat(0);
@@ -19,7 +19,7 @@ fn lufs_of(sound: recipes.Id) f32 {
 }
 
 // a sound pinned `over` lu above the sound it sits beside, within 1 lu
-const Pin = struct { sound: recipes.Id, like: recipes.Id, over: f32 = 0 };
+const Pin = struct { sound: recipe.Id, like: recipe.Id, over: f32 = 0 };
 fn pinned(pins: []const Pin) !void {
     var bad = false;
     for (pins) |pin| {
@@ -92,7 +92,7 @@ test "the cyborg's sounds sit by the human's they stand in for" {
     });
 }
 
-fn low_share(sound: recipes.Id, hz: f32) f32 {
+fn low_share(sound: recipe.Id, hz: f32) f32 {
     return EngineDevMeter.low_share(sfx.bank.decoded(sound), hz, engine_audio_synth.rate);
 }
 
@@ -100,7 +100,7 @@ fn low_share(sound: recipes.Id, hz: f32) f32 {
 // body under 400 hz (dash 0.28, servo 0.01, charge 0.05); the charge ships an octave up (the
 // user's pick of round 4): 0.13 under 400 hz, its weight is a narrow tone cap (below)
 test "the cyborg's dash, its servo and the charge carry their weight under 400 hz" {
-    const floors = [_]struct { sound: recipes.Id, least: f32 }{
+    const floors = [_]struct { sound: recipe.Id, least: f32 }{
         .{ .sound = .cyborg_dash, .least = 0.34 },
         .{ .sound = .cyborg_servo, .least = 0.5 },
         .{ .sound = .cyborg_charge, .least = 0.1 },
@@ -114,7 +114,7 @@ test "the cyborg's dash, its servo and the charge carry their weight under 400 h
 }
 
 // what the user heard as a squeak (round 3's charge ping 0.51)
-fn narrow_tone(sound: recipes.Id) f32 {
+fn narrow_tone(sound: recipe.Id) f32 {
     const samples = sfx.bank.decoded(sound);
     return EngineDevMeter.narrow_tone(samples, engine_audio_synth.rate, 700, 5000);
 }
@@ -126,7 +126,7 @@ test "the cyborg's charge holds no narrow high tone" {
     return error.TestUnexpectedResult;
 }
 
-fn strikes(sound: recipes.Id) EngineDevMeter.Strikes {
+fn strikes(sound: recipe.Id) EngineDevMeter.Strikes {
     return EngineDevMeter.strikes(sfx.bank.decoded(sound), engine_audio_synth.rate);
 }
 
@@ -135,10 +135,10 @@ fn strikes(sound: recipes.Id) EngineDevMeter.Strikes {
 // (built 1.4 to 2), level 1 at most a few lu over the human's bolt and blow
 test "the cyborg's cannon and punch grow louder each level" {
     const t = std.testing;
-    for ([2][5]recipes.Id{
+    for ([2][5]recipe.Id{
         cannon_levels,
         punch_levels,
-    }, [2]recipes.Id{ .bolt, .thwack }) |levels, like| {
+    }, [2]recipe.Id{ .bolt, .thwack }) |levels, like| {
         const over = lufs_of(levels[0]) - lufs_of(like);
         try t.expect(over > -4 and over < 7);
         for (levels[0..4], levels[1..]) |a, b| {
@@ -148,11 +148,11 @@ test "the cyborg's cannon and punch grow louder each level" {
     }
 }
 
-const cannon_levels = [5]recipes.Id{
+const cannon_levels = [5]recipe.Id{
     .cyborg_cannon_1, .cyborg_cannon_2, .cyborg_cannon_3, .cyborg_cannon_4, .cyborg_cannon_5,
 };
 
-const punch_levels = [5]recipes.Id{
+const punch_levels = [5]recipe.Id{
     .cyborg_punch_1, .cyborg_punch_2, .cyborg_punch_3, .cyborg_punch_4, .cyborg_punch_5,
 };
 
@@ -184,7 +184,7 @@ test "the cyborg's sabers: blue quick and light, red torn and green smooth, both
     const t = std.testing;
     try t.expect(@abs(lufs_of(.cyborg_saber_1) - lufs_of(.swing_glowy)) < 1);
     try t.expect(sfx.bank.decoded(.cyborg_saber_1).len < engine_audio_synth.rate * 3 / 10);
-    for ([_]recipes.Id{ .cyborg_saber_2, .cyborg_saber_3 }) |sound| {
+    for ([_]recipe.Id{ .cyborg_saber_2, .cyborg_saber_3 }) |sound| {
         const over = lufs_of(sound) - lufs_of(.cyborg_saber_1);
         const blue = sfx.bank.decoded(.cyborg_saber_1).len;
         const longer = sfx.bank.decoded(sound).len > blue + engine_audio_synth.rate / 5;
@@ -246,12 +246,12 @@ test "the collie's and the banger's sounds sit where they should beside the mob 
 // a throat (roar, growl) under this; the roar read as a brush at 0.73 (the user 2026-12-04)
 const voice_brightness = 0.05;
 
-fn brightness(sound: recipes.Id) f32 {
+fn brightness(sound: recipe.Id) f32 {
     return EngineDevMeter.brightness(sfx.bank.decoded(sound));
 }
 
 test "a voice carries no hiss: the roar and the growl stay dark" {
-    for ([_]recipes.Id{ .wolf_roar, .wolf_growl }) |sound| {
+    for ([_]recipe.Id{ .wolf_roar, .wolf_growl }) |sound| {
         if (brightness(sound) < voice_brightness) continue;
         std.debug.print("{t}: brightness {d:.3}\n", .{ sound, brightness(sound) });
         return error.TestUnexpectedResult;
@@ -273,7 +273,7 @@ test "level up: a second long, nearly as loud as a pickup, no clipping, the knoc
 // the user 2026-12-14 ("you miss the sounds still"): the flare under each swing was 9 lu under
 // its hum, lost in play; level 2 burns about as loud as the hum, level 3 well over it
 test "Glowy's fire is heard: level 2 by its hum, level 3 well over level 2" {
-    const fires = [_][3]recipes.Id{
+    const fires = [_][3]recipe.Id{
         .{ .swing_glowy, .glowy_fire_swing_2, .glowy_fire_swing_3 },
         .{ .glowy_flick, .glowy_fire_flick_2, .glowy_fire_flick_3 },
         .{ .glowy_whirl, .glowy_fire_whirl_2, .glowy_fire_whirl_3 },
@@ -296,7 +296,7 @@ test "Glowy's fire is heard: level 2 by its hum, level 3 well over level 2" {
 // the bell, the thrusts' ring between them, each level louder than the one before
 test "Reach's smaller bells: a tap under the ring under the heavies' bell, by level" {
     const t = std.testing;
-    const levels = [_][3]recipes.Id{
+    const levels = [_][3]recipe.Id{
         .{ .reach_tap_1, .reach_ring_1, .reach_bell_1 },
         .{ .reach_tap_2, .reach_ring_2, .reach_bell_2 },
         .{ .reach_tap_3, .reach_ring_3, .reach_bell_3 },

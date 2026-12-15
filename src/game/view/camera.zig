@@ -2,7 +2,7 @@
 
 const engine_frame = @import("engine:frame.zig");
 
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 const Player = @import("../Player.zig");
 const View = @import("../View.zig");
 const player_look = @import("../player/look.zig");
@@ -13,7 +13,7 @@ pub const view_h = 180;
 pub fn focus(the_player: *const Player, look: View) [2]f32 {
     const figure = player_look.sprite_at(the_player, look.draw_t);
     return .{
-        figure.x + engine_shaders_layout.tile_px / 2,
-        figure.y + engine_shaders_layout.tile_px,
+        figure.x + engine_shader_layout.tile_px / 2,
+        figure.y + engine_shader_layout.tile_px,
     };
 }

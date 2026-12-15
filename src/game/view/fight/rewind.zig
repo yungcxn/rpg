@@ -3,13 +3,13 @@
 const std = @import("std");
 const EngineBresenham = @import("engine:Bresenham.zig");
 const palette = @import("palette");
-const fx_particles = @import("../../fx/particles.zig");
-const fx_particles_kinds = @import("../../fx/particles/kinds.zig");
-const CardsHomesickRewind = @import("../../cards/Homesick/Rewind.zig");
-const CardsHomesick = @import("../../cards/Homesick.zig");
+const fx_particle = @import("../../fx/particle.zig");
+const fx_particle_kind = @import("../../fx/particle/kind.zig");
+const CardHomesickRewind = @import("../../card/Homesick/Rewind.zig");
+const CardHomesick = @import("../../card/Homesick.zig");
 const EngineSorted = @import("engine:Sorted.zig");
 const art_base_sheet = @import("../../art/base/sheet.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 
 const Px = [2]i32;
@@ -22,8 +22,8 @@ pub const max_sprites = 2 * max_pairs + 1;
 // px behind the head drawn white hot, cooler after
 const hot_px = 40;
 
-pub fn add(sorted: *EngineSorted, rewind: *const CardsHomesickRewind, draw_t: f32) void {
-    var out: [max_sprites]engine_shaders_layout.Sprite = undefined;
+pub fn add(sorted: *EngineSorted, rewind: *const CardHomesickRewind, draw_t: f32) void {
+    var out: [max_sprites]engine_shader_layout.Sprite = undefined;
     for (sprites(rewind, draw_t, &out)) |sprite| sorted.add_ground(sprite);
 }
 
@@ -32,11 +32,11 @@ const Tone = struct { core: palette.Color, glow: ?palette.Color };
 // the core one px wide, its glow beside it (under a flat run, right of a steep one), drawn
 // first so the core lies over it
 fn sprites(
-    rewind: *const CardsHomesickRewind,
+    rewind: *const CardHomesickRewind,
     draw_t: f32,
-    out: *[max_sprites]engine_shaders_layout.Sprite,
-) []const engine_shaders_layout.Sprite {
-    var points: CardsHomesickRewind.Line = undefined;
+    out: *[max_sprites]engine_shader_layout.Sprite,
+) []const engine_shader_layout.Sprite {
+    var points: CardHomesickRewind.Line = undefined;
     const line = rewind.line(&points, draw_t);
     if (line.len == 0) return out[0..0];
     var px: [max_px]Px = undefined;
@@ -52,12 +52,12 @@ fn sprites(
             const beside: Px = if (covered.shape == .tall) .{ 1, 0 } else .{ 0, 1 };
             const side: Px = if (glow) beside else .{ 0, 0 };
             const origin_px = Px{ covered.origin[0] + side[0], covered.origin[1] + side[1] };
-            out[n] = at(origin_px, fx_particles.shape_cell(covered.shape, color, true));
+            out[n] = at(origin_px, fx_particle.shape_cell(covered.shape, color, true));
             n += 1;
         }
     }
     if (fade == 0) {
-        out[n] = at(trail[0], fx_particles.shape_cell(.plus, .snow, true));
+        out[n] = at(trail[0], fx_particle.shape_cell(.plus, .snow, true));
         n += 1;
     }
     return out[0..n];
@@ -65,7 +65,7 @@ fn sprites(
 
 // the colors `i` px behind the head, stepping down the cool ramp in thirds of the fade
 fn tone(i: usize, fade: u8) Tone {
-    return switch (@as(usize, fade) * 3 / (CardsHomesickRewind.fade_ticks + 1)) {
+    return switch (@as(usize, fade) * 3 / (CardHomesickRewind.fade_ticks + 1)) {
         0 => if (i < hot_px) .{ .core = .snow, .glow = .sky } else .{ .core = .sky, .glow = .blue },
         1 => .{ .core = .sky, .glow = .blue },
         else => .{ .core = .blue, .glow = null },
@@ -105,7 +105,7 @@ fn bresenham(out: *[max_px]Px, start: usize, to: Px) usize {
     return n;
 }
 
-const Cover = struct { shape: fx_particles_kinds.Shape, origin: Px };
+const Cover = struct { shape: fx_particle_kind.Shape, origin: Px };
 
 // the particle shape over one px or two neighbors; each 2 px shape has its origin on the
 // pair's left column and lower row (the sheet, `covers`)
@@ -113,7 +113,7 @@ fn cover(pair: []const Px) Cover {
     const first = pair[0];
     if (pair.len == 1) return .{ .shape = .dot, .origin = first };
     const second = pair[1];
-    const shape: fx_particles_kinds.Shape = shape: {
+    const shape: fx_particle_kind.Shape = shape: {
         if (first[1] == second[1]) break :shape .wide;
         if (first[0] == second[0]) break :shape .tall;
         if ((second[0] - first[0]) * (second[1] - first[1]) > 0) break :shape .slash;
@@ -122,32 +122,32 @@ fn cover(pair: []const Px) Cover {
     return .{ .shape = shape, .origin = .{ @min(first[0], second[0]), @max(first[1], second[1]) } };
 }
 
-fn at(px: Px, cell: u32) engine_shaders_layout.Sprite {
-    const origin = fx_particles.origin;
+fn at(px: Px, cell: u32) engine_shader_layout.Sprite {
+    const origin = fx_particle.origin;
     const x = @as(f32, @floatFromInt(px[0])) - origin[0];
     const y = @as(f32, @floatFromInt(px[1])) - origin[1];
     return engine_sheet_cell.flat(engine_sheet_cell.sprite(x, y, cell, 1, 1));
 }
 
 // the px each 2 px shape draws, off its origin px
-const covers = [_]struct { fx_particles_kinds.Shape, [2]Px }{
+const covers = [_]struct { fx_particle_kind.Shape, [2]Px }{
     .{ .wide, .{ .{ 0, 0 }, .{ 1, 0 } } },
     .{ .tall, .{ .{ 0, -1 }, .{ 0, 0 } } },
     .{ .slash, .{ .{ 0, -1 }, .{ 1, 0 } } },
     .{ .lash, .{ .{ 1, -1 }, .{ 0, 0 } } },
 };
 
-fn begun(trail: []const [2]f32) CardsHomesickRewind {
-    var homesick: CardsHomesick = .{};
+fn begun(trail: []const [2]f32) CardHomesickRewind {
+    var homesick: CardHomesick = .{};
     for (trail) |point| homesick.step(point, false);
-    var rewind: CardsHomesickRewind = .{};
+    var rewind: CardHomesickRewind = .{};
     rewind.begin(&homesick, .{ 0, 0 });
     return rewind;
 }
 
-fn whole_line(rewind: *CardsHomesickRewind, px: *[max_px]Px) []const Px {
+fn whole_line(rewind: *CardHomesickRewind, px: *[max_px]Px) []const Px {
     while (rewind.beat() != .fade) rewind.step();
-    var points: CardsHomesickRewind.Line = undefined;
+    var points: CardHomesickRewind.Line = undefined;
     return raster(rewind.line(&points, 1), rewind.feet, px);
 }
 
@@ -177,16 +177,16 @@ test "a trail longer than the budget keeps the px nearest the head" {
 test "the sheet draws each 2 px shape's px where covers says, nothing else" {
     const t = std.testing;
     for (covers) |entry| {
-        const cell: engine_shaders_layout.Cell =
-            @bitCast(fx_particles.shape_cell(entry[0], .snow, false));
-        const tile_x = @as(usize, cell.tx) * engine_shaders_layout.tile_px;
-        const tile_y = @as(usize, cell.ty) * engine_shaders_layout.tile_px;
+        const cell: engine_shader_layout.Cell =
+            @bitCast(fx_particle.shape_cell(entry[0], .snow, false));
+        const tile_x = @as(usize, cell.tx) * engine_shader_layout.tile_px;
+        const tile_y = @as(usize, cell.ty) * engine_shader_layout.tile_px;
         var lit: usize = 0;
-        for (0..engine_shaders_layout.tile_px) |y| for (0..engine_shaders_layout.tile_px) |x| {
+        for (0..engine_shader_layout.tile_px) |y| for (0..engine_shader_layout.tile_px) |x| {
             if (art_base_sheet.pixel(tile_x + x, tile_y + y) == 0) continue;
             lit += 1;
-            const origin_x: i32 = @intFromFloat(fx_particles.origin[0]);
-            const origin_y: i32 = @intFromFloat(fx_particles.origin[1]);
+            const origin_x: i32 = @intFromFloat(fx_particle.origin[0]);
+            const origin_y: i32 = @intFromFloat(fx_particle.origin[1]);
             const off = Px{ @as(i32, @intCast(x)) - origin_x, @as(i32, @intCast(y)) - origin_y };
             try t.expect(std.meta.eql(off, entry[1][0]) or std.meta.eql(off, entry[1][1]));
         };
@@ -216,7 +216,7 @@ test "every neighbor pair gets the shape that draws exactly those two px" {
 test "the sprites: a shape a pair and its glow, the head's star while tracing, gone once faded" {
     const t = std.testing;
     var rewind = begun(&.{ .{ 0, 0 }, .{ 40, 0 } });
-    var out: [max_sprites]engine_shaders_layout.Sprite = undefined;
+    var out: [max_sprites]engine_shader_layout.Sprite = undefined;
     try t.expectEqual(@as(usize, 0), sprites(&rewind, 1, &out).len);
     // 41 px from 40 back to 0
     const pairs = (41 + 1) / 2;
@@ -237,6 +237,6 @@ test "the most px make no more sprites than the budget" {
     const t = std.testing;
     var rewind = begun(&.{ .{ 0, 0 }, .{ 37, 300 } });
     while (!rewind.landed()) rewind.step();
-    var out: [max_sprites]engine_shaders_layout.Sprite = undefined;
+    var out: [max_sprites]engine_shader_layout.Sprite = undefined;
     try t.expectEqual(@as(usize, max_sprites), sprites(&rewind, 1, &out).len + 2);
 }

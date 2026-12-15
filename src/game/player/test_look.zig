@@ -2,20 +2,20 @@
 
 const std = @import("std");
 const fight_combat = @import("../fight/combat.zig");
-const fight_classes = @import("../fight/classes.zig");
+const fight_class = @import("../fight/class.zig");
 const Player = @import("../Player.zig");
 const pace = @import("pace.zig");
 const art_base_ink = @import("../art/base/ink.zig");
 const art_player = @import("../art/player.zig");
 const blade_room = @import("blade_room");
 const art_base_sheet = @import("../art/base/sheet.zig");
-const art_forms_wolf = @import("../art/forms/wolf.zig");
+const art_form_wolf = @import("../art/form/wolf.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 const Pose = @import("Pose.zig");
 const Form = @import("Form.zig");
-const fight_forms = @import("../fight/forms.zig");
-const fight_branches = @import("../fight/branches.zig");
+const fight_form = @import("../fight/form.zig");
+const fight_branch = @import("../fight/branch.zig");
 const look = @import("look.zig");
 const overworld = &@import("../overworld.zig").baked;
 
@@ -45,7 +45,7 @@ test "the run shows its own strip, six frames at five ticks, the walk its own" {
     try testing.expectEqual(art_player.move.get(.right), look.strip(&player));
     player.form = .wolf;
     player.update(.{ .x = 1, .run = true }, &overworld.solid);
-    try testing.expectEqual(art_forms_wolf.level_1.look.run.get(.right), look.strip(&player));
+    try testing.expectEqual(art_form_wolf.level_1.look.run.get(.right), look.strip(&player));
 }
 
 test "the wolf idles slower than the traveler" {
@@ -94,7 +94,7 @@ test "a hit flashes white for its first ticks, then the flinch pose shows" {
 test "a swing shows wind up, then the lunge through slash and contact, then recovers" {
     var player = Player.init(.{ 100, 100 });
     player.mode = .attack;
-    const move_spec = fight_classes.spec(.hedgecutter, .light1);
+    const move_spec = fight_class.spec(.hedgecutter, .light1);
     const out_end = move_spec.windup + move_spec.active;
     const mid_out = move_spec.windup + move_spec.active / 2;
     const want = [_][2]u32{
@@ -114,27 +114,27 @@ test "a wide or tall strip's body grows around the same feet and center" {
     player.dir = .right;
     const sprite = look.sprite(&player);
     const b = look.drawn(&player, sprite);
-    const w = @as(engine_shaders_layout.Size, @bitCast(b.size)).w;
+    const w = @as(engine_shader_layout.Size, @bitCast(b.size)).w;
     try testing.expectEqual(art_player.swing.get(.right).w, w);
     try testing.expect(w > 1);
     const wf: f32 = @floatFromInt(w);
-    const drawn_middle = b.x + wf * engine_shaders_layout.tile_px / 2;
-    try testing.expectEqual(sprite.x + engine_shaders_layout.tile_px / 2, drawn_middle);
+    const drawn_middle = b.x + wf * engine_shader_layout.tile_px / 2;
+    try testing.expectEqual(sprite.x + engine_shader_layout.tile_px / 2, drawn_middle);
     try testing.expectEqual(sprite.y, b.y);
     player.mode = .idle;
     try testing.expectEqual(look.sprite(&player), look.drawn(&player, look.sprite(&player)));
     player.form = .wolf;
     const ws = look.sprite(&player);
     const wb = look.drawn(&player, ws);
-    const size: engine_shaders_layout.Size = @bitCast(wb.size);
+    const size: engine_shader_layout.Size = @bitCast(wb.size);
     try testing.expectEqual(look.strip(&player).h, size.h);
     try testing.expectEqual(
-        ws.y + 2 * engine_shaders_layout.tile_px,
-        wb.y + @as(f32, @floatFromInt(size.h)) * engine_shaders_layout.tile_px,
+        ws.y + 2 * engine_shader_layout.tile_px,
+        wb.y + @as(f32, @floatFromInt(size.h)) * engine_shader_layout.tile_px,
     );
     try testing.expectEqual(
-        ws.x + engine_shaders_layout.tile_px,
-        wb.x + @as(f32, @floatFromInt(size.w)) * engine_shaders_layout.tile_px / 2,
+        ws.x + engine_shader_layout.tile_px,
+        wb.x + @as(f32, @floatFromInt(size.w)) * engine_shader_layout.tile_px / 2,
     );
 }
 
@@ -153,7 +153,7 @@ test "the chain shows its own arcs: swing, backhand, chop; the wolf keeps its cl
         );
     }
     player.form = .wolf;
-    try testing.expectEqual(art_forms_wolf.level_1.look.swing.get(.right), look.strip(&player));
+    try testing.expectEqual(art_form_wolf.level_1.look.swing.get(.right), look.strip(&player));
 }
 
 test "own frames: the second heavy sweeps wide, Glowy's stab lunges" {
@@ -246,8 +246,8 @@ test "the old blades' branch moves: their own bodies, blades and crescents" {
 // the moves a class reaches: every plain move, and the branch moves its rows lead to
 fn reached(w: fight_combat.Weapon) std.EnumSet(fight_combat.Move) {
     var out: std.EnumSet(fight_combat.Move) = .full;
-    for (fight_branches.targets) |target| out.remove(target);
-    for (std.enums.values(fight_combat.Move)) |m| for (fight_branches.of(
+    for (fight_branch.targets) |target| out.remove(target);
+    for (std.enums.values(fight_combat.Move)) |m| for (fight_branch.of(
         w,
         m,
     )) |b| out.insert(b.to);
@@ -259,7 +259,7 @@ test "every own crescent a reachable blade move shows is drawn, on the slash and
     for ([_]fight_combat.Weapon{ .hedgecutter, .bridgebreaker, .glowy }) |w| {
         var moves = reached(w).iterator();
         while (moves.next()) |m| {
-            const move_spec = fight_classes.spec(w, m);
+            const move_spec = fight_class.spec(w, m);
             if (move_spec.smear == .baked or !move_spec.blade()) continue;
             const own = art_player.sword.smeared(
                 @backingInt(w),
@@ -277,7 +277,7 @@ test "every own crescent a reachable blade move shows is drawn, on the slash and
                         return error.NoBlade;
                     const smeared = phase >= 1 and phase <= 2;
                     try testing.expectEqual(smeared, shown.cell != plain.cell);
-                    const cell: engine_shaders_layout.Cell = @bitCast(shown.cell);
+                    const cell: engine_shader_layout.Cell = @bitCast(shown.cell);
                     var drawn: u8 = 0;
                     for (0..shown.w) |x| for (0..shown.h) |y| {
                         if (!art_base_sheet.tile_empty(cell.tx + x, cell.ty + y)) drawn += 1;
@@ -291,29 +291,29 @@ test "every own crescent a reachable blade move shows is drawn, on the slash and
 
 test "every move of every form and class shows frames its body strip has" {
     for (std.enums.values(fight_combat.Weapon)) |w| for (std.enums.values(fight_combat.Move)) |m| {
-        const move_spec = fight_classes.spec(w, m);
+        const move_spec = fight_class.spec(w, m);
         const move_pose = Pose.poses.get(move_spec.motion);
         for (std.enums.values(EngineSheetStrip.Dir)) |d| for (move_pose.frames) |frame_index| {
             try std.testing.expect(frame_index < move_pose.body.get(d).frames);
         };
     };
-    for (std.enums.values(fight_forms.Id)) |id| {
+    for (std.enums.values(fight_form.Id)) |id| {
         const form = Form.forms.get(id);
-        if (form.weapon) |w| try std.testing.expect(@backingInt(w) >= fight_classes.in_hand);
+        if (form.weapon) |w| try std.testing.expect(@backingInt(w) >= fight_class.in_hand);
     }
 }
 
 // a blade or smear inked on its blade cell's outer px row or column was cut there when drawn:
 // its packed box at its place in the cell, the tiles on the cell's border checked
 fn cut_sides(shown: art_player.sword.Shown) [4]bool {
-    const cell: engine_shaders_layout.Cell = @bitCast(shown.cell);
+    const cell: engine_shader_layout.Cell = @bitCast(shown.cell);
     const cell_tile = [2]usize{
-        shown.at[0] / engine_shaders_layout.tile_px,
-        shown.at[1] / engine_shaders_layout.tile_px,
+        shown.at[0] / engine_shader_layout.tile_px,
+        shown.at[1] / engine_shader_layout.tile_px,
     };
     const cell_tiles = [2]usize{
-        blade_room.cell_px[0] / engine_shaders_layout.tile_px,
-        blade_room.cell_px[1] / engine_shaders_layout.tile_px,
+        blade_room.cell_px[0] / engine_shader_layout.tile_px,
+        blade_room.cell_px[1] / engine_shader_layout.tile_px,
     };
     var sides = [4]bool{ false, false, false, false };
     for (0..shown.w) |x| for (0..shown.h) |y| {
@@ -321,10 +321,10 @@ fn cut_sides(shown: art_player.sword.Shown) [4]bool {
         if (tile.x1 == 0) continue;
         if (cell_tile[0] + x == 0 and tile.x0 == 0) sides[0] = true;
         const right_edge = cell_tile[0] + x == cell_tiles[0] - 1;
-        if (right_edge and tile.x1 == engine_shaders_layout.tile_px) sides[1] = true;
+        if (right_edge and tile.x1 == engine_shader_layout.tile_px) sides[1] = true;
         if (cell_tile[1] + y == 0 and tile.y0 == 0) sides[2] = true;
         const bottom_edge = cell_tile[1] + y == cell_tiles[1] - 1;
-        if (bottom_edge and tile.y1 == engine_shaders_layout.tile_px) sides[3] = true;
+        if (bottom_edge and tile.y1 == engine_shader_layout.tile_px) sides[3] = true;
     };
     return sides;
 }
@@ -333,7 +333,7 @@ test "no blade or smear any form or class shows is cut at its overlay cell's edg
     var hits: usize = 0;
     var player = Player.init(.{ 100, 100 });
     player.mode = .attack;
-    for (std.enums.values(fight_forms.Id)) |id| for (std.enums.values(fight_combat.Weapon)) |w| {
+    for (std.enums.values(fight_form.Id)) |id| for (std.enums.values(fight_combat.Weapon)) |w| {
         player.form = id;
         player.weapon = w;
         const armed = Form.forms.get(id).weapon != null and w != .hedgecutter;
@@ -354,7 +354,7 @@ test "no blade or smear any form or class shows is cut at its overlay cell's edg
                         phase,
                     ) orelse
                         continue;
-                    const cell: engine_shaders_layout.Cell = @bitCast(shown.cell);
+                    const cell: engine_shader_layout.Cell = @bitCast(shown.cell);
                     const sides = cut_sides(shown);
                     if (std.mem.allEqual(bool, &sides, false)) continue;
                     hits += 1;
@@ -395,7 +395,7 @@ test "a parry holds the overlay's wind up; a cast reads, flares; the howl rears,
     player.mode_ticks = player.spec().windup;
     try testing.expectEqual(@as(u32, 0), player.swing_phase());
     try testing.expectEqual(@as(u32, 1), look.frame(&player));
-    try testing.expectEqual(art_forms_wolf.level_1.howl.get(.down), look.strip(&player));
+    try testing.expectEqual(art_form_wolf.level_1.howl.get(.down), look.strip(&player));
 }
 
 test "the wolf's overlays: claws for its claws and howl, a two paw rake for the pounce" {
@@ -422,7 +422,7 @@ test "the wolf's overlays: claws for its claws and howl, a two paw rake for the 
 
 test "the wolf draws the cells of the skill tree's scariness level in every action" {
     inline for (0..8) |scariness| {
-        const cells = art_forms_wolf.at(scariness);
+        const cells = art_form_wolf.at(scariness);
         var player = Player.init(overworld.spawn);
         player.form = .wolf;
         player.scariness = scariness;
@@ -443,7 +443,7 @@ test "the wolf draws the cells of the skill tree's scariness level in every acti
 }
 
 test "every mode of every form shows a frame its strip has, the whole dash through" {
-    for (std.enums.values(fight_forms.Id)) |id| {
+    for (std.enums.values(fight_form.Id)) |id| {
         var player = Player.init(overworld.spawn);
         player.form = id;
         player.update(.{ .press = .roll, .x = 1 }, &overworld.solid);

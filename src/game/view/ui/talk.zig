@@ -4,17 +4,17 @@ const ui_dialogue = @import("../../ui/dialogue.zig");
 const ui_motion = @import("../../ui/motion.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
-const windows = @import("windows.zig");
+const window = @import("window.zig");
 const art_hud = @import("../../art/hud.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const arrow_blink_ticks = 20;
 const arrow_dx = 6;
 
 pub fn talk_box(
-    out: []engine_shaders_layout.Sprite,
+    out: []engine_shader_layout.Sprite,
     talk_now: ?UiDialogueTalk,
-    window: *const ui_motion.Window,
+    talk_window: *const ui_motion.Window,
     tick: u32,
     view: [2]f32,
 ) usize {
@@ -22,30 +22,30 @@ pub fn talk_box(
         .{ .talk = talk, .speech = talk.speech() }
     else
         null;
-    return box(out, window, tick, view, shown);
+    return box(out, talk_window, tick, view, shown);
 }
 
 /// a talk with its speech given apart, so a test can type out a speech the game has not
 pub const Shown = struct { talk: UiDialogueTalk, speech: *const ui_dialogue.Speech };
 
 pub fn box(
-    out: []engine_shaders_layout.Sprite,
-    window: *const ui_motion.Window,
+    out: []engine_shader_layout.Sprite,
+    talk_window: *const ui_motion.Window,
     tick: u32,
     view: [2]f32,
     shown: ?Shown,
 ) usize {
-    const size = windows.talk_size;
-    const mid = view[1] - windows.talk_edge - @as(f32, @floatFromInt(size.h / 2));
-    const at = plate.window(out, window.*, size, view, mid);
+    const size = window.talk_size;
+    const mid = view[1] - window.talk_edge - @as(f32, @floatFromInt(size.h / 2));
+    const at = plate.window(out, talk_window.*, size, view, mid);
     var n = at.n;
     const on = shown orelse return n;
     const talk = on.talk;
     const speech = on.speech;
-    if (!window.ready()) return n;
+    if (!talk_window.ready()) return n;
     n += plate.tab(out[n..], at.x, at.y, speech.who, speech.voice == .person);
     const text_x = at.x + plate.inset;
-    const text_y = at.y + windows.talk_text_dy;
+    const text_y = at.y + window.talk_text_dy;
     if (talk.turning()) |turn_tick| {
         const old = speech.pages[talk.page - 1];
         const scroll: u8 = if (turn_tick < ui_motion.dip_ticks)
@@ -75,9 +75,9 @@ pub fn box(
     return n;
 }
 
-pub fn arrow(out: []engine_shaders_layout.Sprite, at: plate.Placed, width: u32, dip: u1) usize {
+pub fn arrow(out: []engine_shader_layout.Sprite, at: plate.Placed, width: u32, dip: u1) usize {
     const x = at.x + @as(f32, @floatFromInt(width)) - plate.inset - arrow_dx;
-    const y = at.y + @as(f32, windows.talk_size.h) - plate.inset + @as(f32, @floatFromInt(dip));
+    const y = at.y + @as(f32, window.talk_size.h) - plate.inset + @as(f32, @floatFromInt(dip));
     out[0] = engine_sheet_cell.hud(x, y, art_hud.next_arrow);
     return 1;
 }

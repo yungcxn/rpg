@@ -1,4 +1,4 @@
-//! where the sheet has ink, per tile and per pixel column: written by tools/ink.zig, read here
+//! where the sheet has ink, per tile and per pixel column: written by tool/ink.zig, read here
 
 // the mob tops, the glyph boxes and widths were pixel scans at comptime (12 s of every
 // compile, kb/perf.txt 2026-12-06); the tool scans once per sheet change
@@ -28,7 +28,7 @@ pub const Ink = struct {
 const ink: Ink = blk: {
     @setEvalBranchQuota(100_000);
     break :blk blob.read(Ink, @embedFile("ink"), null) catch |e|
-        @compileError("ink.bin: " ++ @errorName(e) ++ ", rebuild tools/ink.zig");
+        @compileError("ink.bin: " ++ @errorName(e) ++ ", rebuild tool/ink.zig");
 };
 
 pub fn tile(tx: usize, ty: usize) Tile {

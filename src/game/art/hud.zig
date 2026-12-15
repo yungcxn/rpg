@@ -1,12 +1,12 @@
 //! sheet cells of the hud: hearts, gauges, hand signs and the menu pieces
 
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const std = @import("std");
 const base_sheet = @import("base/sheet.zig");
 const font = @import("font.zig");
-const base_font_faces = @import("base/font_faces.zig");
+const base_font_face = @import("base/font_face.zig");
 
 const base_ink = @import("base/ink.zig");
 
@@ -100,7 +100,7 @@ pub const pad = struct {
     pub const dpad_right = engine_sheet_cell.at(96, 85);
 
     pub fn width(cell_bits: u32) u8 {
-        const cell: engine_shaders_layout.Cell = @bitCast(cell_bits);
+        const cell: engine_shader_layout.Cell = @bitCast(cell_bits);
         return base_ink.tile(cell.tx, cell.ty).x1;
     }
 };
@@ -165,7 +165,7 @@ pub const talk_bubble = engine_sheet_cell.glowing(engine_sheet_cell.at(9, 45));
 
 test "every face draws every glyph, every ui piece is drawn" {
     @setEvalBranchQuota(1_000_000);
-    for (std.enums.values(base_font_faces.Face)) |f| for (0..font.chars.len) |i| {
+    for (std.enums.values(base_font_face.Face)) |f| for (0..font.chars.len) |i| {
         try std.testing.expect(!base_sheet.tile_empty(i, font.rows.get(f)));
     };
     for (41..92) |tx| try std.testing.expect(!base_sheet.tile_empty(tx, 45));

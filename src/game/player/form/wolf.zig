@@ -1,16 +1,16 @@
 //! the wolf: its cells per scariness level, speeds and gauge, and its sounds
 
 const std = @import("std");
-const recipes = @import("recipes");
+const recipe = @import("recipe");
 const Form = @import("../Form.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const audio_kit = @import("../../audio/kit.zig");
-const art_forms_wolf = @import("../../art/forms/wolf.zig");
+const art_form_wolf = @import("../../art/form/wolf.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 
 pub const row: Form = .{
     .weapon = .claws,
-    .look = art_forms_wolf.level_1.look,
+    .look = art_form_wolf.level_1.look,
     .levels = &levels,
     .tiles_wide = 2,
     .walk = 1.4,
@@ -27,9 +27,9 @@ pub const row: Form = .{
 
 const levels = wolf_levels();
 
-fn wolf_levels() [art_forms_wolf.level_count]Form.Cells {
-    var out: [art_forms_wolf.level_count]Form.Cells = undefined;
-    for (&out, art_forms_wolf.levels) |*level, wolf| {
+fn wolf_levels() [art_form_wolf.level_count]Form.Cells {
+    var out: [art_form_wolf.level_count]Form.Cells = undefined;
+    for (&out, art_form_wolf.levels) |*level, wolf| {
         level.* = .{ .look = wolf.look, .morph = wolf.morph };
         level.bodies.set(.claw, wolf.look.swing);
         level.bodies.set(.pounce, wolf.pounce);
@@ -104,6 +104,6 @@ const paw_side = 20;
 // heavy: the step under the paws at full (the user 2026-12-04 wants it hard)
 const paw_step = EngineAudioMixer.full;
 
-fn paws(layer: recipes.Id) audio_kit.Cue {
+fn paws(layer: recipe.Id) audio_kit.Cue {
     return .{ .pitch = EngineAudioMixer.pitch_of(-5), .gain = paw_step, .layer = layer };
 }

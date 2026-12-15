@@ -49,7 +49,7 @@ on it); a finished one is ticked by work done <id> <how>.
 1. plan in the planner role, a few lines; matching playbook (art, sound, verify, 3d-pixel).
 2. build; verify per playbooks/verify.txt when logic changed.
 3. reviewer role on the diff (rules.txt roles), critic role on anything seen or heard.
-4. zig run agent/tools/gate.zig (--gpu after render changes); red: fix, never hand back.
+4. zig run agent/tool/gate.zig (--gpu after render changes); red: fix, never hand back.
 5. a review entry when the user's eye or ear decides (art, sound); feel (timing, reach, how a
    move plays) the session checks itself with ctl runs, never a play test for the user
    (the user 2026-12-08: "i dont like playtests").

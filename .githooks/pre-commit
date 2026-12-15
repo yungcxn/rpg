@@ -21,9 +21,9 @@ lint() {
 }
 zig_files=$(git diff --cached --name-only --diff-filter=AM -- '*.zig')
 [ -z "$zig_files" ] || lint zig fmt --check $zig_files
-lint zig run agent/tools/textlint.zig -- src tools build.zig agent cdeps tests
-lint zig run agent/tools/layers.zig
-lint zig run agent/tools/style.zig
+lint zig run agent/tool/textlint.zig -- src tool build.zig agent cdeps test
+lint zig run agent/tool/layer.zig
+lint zig run agent/tool/style.zig
 if [ -n "$hits" ]; then
     printf 'you code wrong (fix it, or ask why the rule is there):\n%s' "$hits"
     exit 1

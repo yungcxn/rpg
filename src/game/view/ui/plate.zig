@@ -4,7 +4,7 @@ const art_base_measure = @import("../../art/base/measure.zig");
 const ui_motion = @import("../../ui/motion.zig");
 const lettering = @import("lettering.zig");
 const art_hud = @import("../../art/hud.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const EngineSheetRun = @import("engine:sheet/Run.zig");
 
@@ -12,12 +12,12 @@ pub const Rims = struct { left: u16, top: u16, right: u16, bottom: u16 };
 
 pub const rim: Rims = blk: {
     const plate_art = art_hud.plate;
-    const mid = engine_shaders_layout.tile_px / 2;
+    const mid = engine_shader_layout.tile_px / 2;
     const left =
         art_base_measure.flat_rect(
             .sheet,
             plate_art.middle[0][0],
-            engine_shaders_layout.tile_px - 1,
+            engine_shader_layout.tile_px - 1,
             mid,
         );
     const right = art_base_measure.flat_rect(.sheet, plate_art.middle[0][2], 0, mid);
@@ -27,7 +27,7 @@ pub const rim: Rims = blk: {
         .left = left.x,
         .top = top.y,
         .right = plate_art.right_in - (right.x + right.w),
-        .bottom = engine_shaders_layout.tile_px - 2 - (bottom.y + bottom.h),
+        .bottom = engine_shader_layout.tile_px - 2 - (bottom.y + bottom.h),
     };
 };
 
@@ -57,7 +57,7 @@ pub fn even(value: u32) u32 {
 pub const Placed = struct { x: f32, y: f32, n: usize };
 
 pub fn window(
-    out: []engine_shaders_layout.Sprite,
+    out: []engine_shader_layout.Sprite,
     window_motion: ui_motion.Window,
     full: ui_motion.Size,
     view: [2]f32,
@@ -73,7 +73,7 @@ pub fn window(
 }
 
 pub fn draw(
-    out: []engine_shaders_layout.Sprite,
+    out: []engine_shader_layout.Sprite,
     x: f32,
     y: f32,
     size: ui_motion.Size,
@@ -84,9 +84,9 @@ pub fn draw(
     if (size.h == 0) {
         const line: EngineSheetRun = .{
             .cells = plate_art.line,
-            .left_px = engine_shaders_layout.tile_px,
-            .right_px = engine_shaders_layout.tile_px,
-            .step_px = engine_shaders_layout.tile_px,
+            .left_px = engine_shader_layout.tile_px,
+            .right_px = engine_shader_layout.tile_px,
+            .step_px = engine_shader_layout.tile_px,
         };
         return line.draw(out, x, y, width);
     }
@@ -108,21 +108,21 @@ pub fn draw(
     }
 
     n += band(out[n..], if (glint) plate_art.glint else plate_art.top, x, y, width);
-    n += band(out[n..], plate_art.bottom, x, y + height - engine_shaders_layout.tile_px + 2, width);
+    n += band(out[n..], plate_art.bottom, x, y + height - engine_shader_layout.tile_px + 2, width);
     return n;
 }
 
-fn band(out: []engine_shaders_layout.Sprite, cells: [3]u32, x: f32, y: f32, width: f32) usize {
+fn band(out: []engine_shader_layout.Sprite, cells: [3]u32, x: f32, y: f32, width: f32) usize {
     const run: EngineSheetRun = .{
         .cells = cells,
-        .left_px = engine_shaders_layout.tile_px,
+        .left_px = engine_shader_layout.tile_px,
         .right_px = art_hud.plate.right_in,
-        .step_px = engine_shaders_layout.tile_px,
+        .step_px = engine_shader_layout.tile_px,
     };
     return run.draw(out, x, y, width);
 }
 
-pub fn strip(out: []engine_shaders_layout.Sprite, cells: [3]u32, x: f32, y: f32, width: u16) usize {
+pub fn strip(out: []engine_shader_layout.Sprite, cells: [3]u32, x: f32, y: f32, width: u16) usize {
     const run: EngineSheetRun = .{
         .cells = cells,
         .left_px = art_hud.plate.end_px,
@@ -133,7 +133,7 @@ pub fn strip(out: []engine_shaders_layout.Sprite, cells: [3]u32, x: f32, y: f32,
 }
 
 pub fn tab(
-    out: []engine_shaders_layout.Sprite,
+    out: []engine_shader_layout.Sprite,
     x: f32,
     y: f32,
     label: []const u8,
@@ -148,7 +148,7 @@ pub fn tab(
     return n;
 }
 
-pub fn rule(out: []engine_shaders_layout.Sprite, x: f32, y: f32, width: u32) usize {
+pub fn rule(out: []engine_shader_layout.Sprite, x: f32, y: f32, width: u32) usize {
     return engine_sheet_cell.hud_row(out, x, y, width, art_hud.separator);
 }
 

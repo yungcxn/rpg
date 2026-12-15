@@ -1,4 +1,4 @@
-testing: knowledge, findings and measurements behind the test setup (tests/, README)
+testing: knowledge, findings and measurements behind the test setup (test/, README)
 
 setup facts:
 - lavapipe (mesa 26.0.5) with VK_EXT_headless_surface renders with no window, gpu or focus

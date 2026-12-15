@@ -2,10 +2,10 @@
 
 const std = @import("std");
 const AudioMixer = @import("engine:audio/Mixer.zig");
-const audio_makers_call = @import("engine:audio/makers/call.zig");
+const audio_maker_call = @import("engine:audio/maker/call.zig");
 const perf = @import("engine:perf.zig");
 const audio_synth = @import("engine:audio/synth.zig");
-const audio_makers_bed = @import("engine:audio/makers/bed.zig");
+const audio_maker_bed = @import("engine:audio/maker/bed.zig");
 
 const Audio = @This();
 
@@ -37,8 +37,8 @@ pcm: ?*Pcm = null,
 thread: ?std.Thread = null,
 quit: std.atomic.Value(bool) = .init(false),
 played: Ring(Played, queue_len) = .{},
-calls: Ring(audio_makers_call.Event, call_queue_len) = .{},
-bed_level: [audio_makers_bed.max]std.atomic.Value(u32) = @splat(.init(0)),
+calls: Ring(audio_maker_call.Event, call_queue_len) = .{},
+bed_level: [audio_maker_bed.max]std.atomic.Value(u32) = @splat(.init(0)),
 room: std.atomic.Value(u32) = .init(pack_room(.{})),
 mixer: AudioMixer = .{},
 trade: std.atomic.Value(Trade) = .init(.none),
@@ -159,12 +159,12 @@ fn trade_with(self: *Audio, slot: *AudioMixer, ask: Trade) void {
     }
 }
 
-pub fn play_call(self: *Audio, e: audio_makers_call.Event) void {
+pub fn play_call(self: *Audio, e: audio_maker_call.Event) void {
     if (self.thread == null) return;
     self.calls.push(e);
 }
 
-pub fn set_levels(self: *Audio, levels: *const [audio_makers_bed.max]AudioMixer.Level) void {
+pub fn set_levels(self: *Audio, levels: *const [audio_maker_bed.max]AudioMixer.Level) void {
     for (levels, &self.bed_level) |l, *a| a.store(pack_level(l), .monotonic);
 }
 

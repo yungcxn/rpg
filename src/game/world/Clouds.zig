@@ -2,11 +2,11 @@
 
 const std = @import("std");
 const grid = @import("grid.zig");
-const engine_particles = @import("engine:particles.zig");
+const engine_particle = @import("engine:particle.zig");
 const engine_ease = @import("engine:ease.zig");
-const engine_shaders_hash = @import("engine:shaders/hash.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
-const engine_shaders_wind = @import("engine:shaders/wind.zig");
+const engine_shader_hash = @import("engine:shader/hash.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
+const engine_shader_wind = @import("engine:shader/wind.zig");
 
 const Clouds = @This();
 
@@ -81,8 +81,8 @@ pub fn index_of(tx: usize, ty: usize) usize {
 // the tile under a world px, null off the map
 pub fn tile_at(at: [2]f32) ?usize {
     if (!(at[0] >= 0 and at[1] >= 0)) return null;
-    const tx: usize = @intFromFloat(at[0] / engine_shaders_layout.tile_px);
-    const ty: usize = @intFromFloat(at[1] / engine_shaders_layout.tile_px);
+    const tx: usize = @intFromFloat(at[0] / engine_shader_layout.tile_px);
+    const ty: usize = @intFromFloat(at[1] / engine_shader_layout.tile_px);
     if (tx >= grid.w or ty >= grid.h) return null;
     return index_of(tx, ty);
 }
@@ -109,8 +109,8 @@ pub fn add(
 // a kind's density at a world px, bilinear between the tile middles (none off the map): what
 // the clouds' patches are drawn by
 pub fn sample(self: *const Clouds, kind: Kind, spot: [2]f32) f32 {
-    const u = spot[0] / engine_shaders_layout.tile_px - 0.5;
-    const v = spot[1] / engine_shaders_layout.tile_px - 0.5;
+    const u = spot[0] / engine_shader_layout.tile_px - 0.5;
+    const v = spot[1] / engine_shader_layout.tile_px - 0.5;
     const tx: i32 = @intFromFloat(@floor(u));
     const ty: i32 = @intFromFloat(@floor(v));
     const fx = u - @floor(u);
@@ -126,8 +126,8 @@ pub fn sample(self: *const Clouds, kind: Kind, spot: [2]f32) f32 {
 
 // any cloud in the four tiles round a world px
 pub fn any_near(self: *const Clouds, spot: [2]f32) bool {
-    const tx: i32 = @intFromFloat(@floor(spot[0] / engine_shaders_layout.tile_px - 0.5));
-    const ty: i32 = @intFromFloat(@floor(spot[1] / engine_shaders_layout.tile_px - 0.5));
+    const tx: i32 = @intFromFloat(@floor(spot[0] / engine_shader_layout.tile_px - 0.5));
+    const ty: i32 = @intFromFloat(@floor(spot[1] / engine_shader_layout.tile_px - 0.5));
     return self.cell_at(tx, ty) | self.cell_at(tx + 1, ty) | self.cell_at(tx, ty + 1) |
         self.cell_at(tx + 1, ty + 1) != 0;
 }
@@ -198,7 +198,7 @@ pub fn half(x: Lanes, bits: u32) Lanes {
 // the wind's carry at a tile as a share of the tile a step, in 256ths: none under `hold_px`
 pub fn carry_of(blown: f32) u16 {
     const speed = @max(0, -blown - hold_px);
-    const part = speed * engine_shaders_wind.wind_ticks / engine_shaders_layout.tile_px * 256;
+    const part = speed * engine_shader_wind.wind_ticks / engine_shader_layout.tile_px * 256;
     return @intFromFloat(@min(part, share_most));
 }
 
@@ -214,11 +214,11 @@ pub const Now = struct {
 };
 
 pub fn step(self: *Clouds, now: Now) void {
-    const blown_here = engine_particles.blown(now.tick, now.at, now.strength);
+    const blown_here = engine_particle.blown(now.tick, now.at, now.strength);
     self.slide = @mod(self.slide - @min(0, blown_here + hold_px), slide_period);
-    if (now.tick % engine_shaders_wind.wind_ticks != 0) return;
+    if (now.tick % engine_shader_wind.wind_ticks != 0) return;
     var next: Cells = @splat(0);
-    const beat = now.tick / engine_shaders_wind.wind_ticks;
+    const beat = now.tick / engine_shader_wind.wind_ticks;
     for (self.cells, 0..) |cell, tile| {
         if (cell == 0) continue;
         const tx = tile % grid.w;
@@ -227,13 +227,13 @@ pub fn step(self: *Clouds, now: Now) void {
             @as(
                 f32,
                 @floatFromInt(tx),
-            ) * engine_shaders_layout.tile_px + engine_shaders_layout.tile_px / 2,
+            ) * engine_shader_layout.tile_px + engine_shader_layout.tile_px / 2,
             @as(
                 f32,
                 @floatFromInt(ty),
-            ) * engine_shaders_layout.tile_px + engine_shaders_layout.tile_px / 2,
+            ) * engine_shader_layout.tile_px + engine_shader_layout.tile_px / 2,
         };
-        const carry = carry_of(engine_particles.blown(now.tick, mid, now.strength));
+        const carry = carry_of(engine_particle.blown(now.tick, mid, now.strength));
         const parts = split(unpack(cell), carry, hash(beat, @intCast(tile)));
         spill(&next, now, tile, parts);
     }
@@ -270,7 +270,7 @@ fn put(next: *Cells, tile: usize, more: Lanes) void {
 
 // lowbias32 (Wellons) of the step and the tile: the rounding draws
 fn hash(beat: u32, tile: u32) u32 {
-    return engine_shaders_hash.lowbias32((beat *% engine_shaders_hash.golden) ^
+    return engine_shader_hash.lowbias32((beat *% engine_shader_hash.golden) ^
         (tile *% 0x85EBCA77));
 }
 

@@ -3,8 +3,8 @@
 const Game = @import("../../Game.zig");
 const Player = @import("../../Player.zig");
 const EngineSorted = @import("engine:Sorted.zig");
-const art_forms_cyborg = @import("../../art/forms/cyborg.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const art_form_cyborg = @import("../../art/form/cyborg.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 
 const behind_player = 0.01;
@@ -15,19 +15,19 @@ pub fn add(
     sorted: *EngineSorted,
     game: *const Game,
     draw_t: f32,
-    _: engine_shaders_layout.Sprite,
+    _: engine_shader_layout.Sprite,
     feet_key: f32,
 ) void {
     const player = &game.player;
     if (player.form != .cyborg) return;
     var found: [Player.trail_ticks / Player.trail_gap]@Vector(2, f32) = undefined;
-    const width = art_forms_cyborg.afterimage_w;
-    const centered = @as(f32, @floatFromInt(width - 1)) * engine_shaders_layout.tile_px / 2;
+    const width = art_form_cyborg.afterimage_w;
+    const centered = @as(f32, @floatFromInt(width - 1)) * engine_shader_layout.tile_px / 2;
     for (player.afterimages(&found, draw_t), 0..) |was, i| {
-        const cell = art_forms_cyborg.afterimage(player.dir, i);
+        const cell = art_form_cyborg.afterimage(player.dir, i);
         const ghost = engine_sheet_cell.sprite(
             was[0] - centered,
-            was[1] - engine_shaders_layout.tile_px,
+            was[1] - engine_shader_layout.tile_px,
             cell,
             width,
             width,
@@ -41,7 +41,7 @@ pub fn add(
 pub fn light(
     _: *const Player,
     _: f32,
-    _: engine_shaders_layout.Sprite,
-) ?engine_shaders_layout.Light {
+    _: engine_shader_layout.Sprite,
+) ?engine_shader_layout.Light {
     return null;
 }

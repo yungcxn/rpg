@@ -9,30 +9,30 @@ what the code cannot say by itself.
   sound recipes are recipes (the engine keeps Sounds); walk, not explore, for a test visiting
   every state. Weapons: one stem each, the item name (hedgecutter bridgebreaker glowy moon fallow
   dreck reach shears boulderhead wellchain), no class word beside it.
-- layers here: the order is agent/tools/layers.zig's ranks; the hub is Game.zig, the tick
-  context systems/Scene.zig, the weapon and scroll run states Game.runs (systems/weapons.zig
+- layers here: the order is agent/tool/layer.zig's ranks; the hub is Game.zig, the tick
+  context system/Scene.zig, the weapon and scroll run states Game.runs (system/weapon.zig
   Runs); a state Scene holds is a part file (player/Grip.zig), its Scene taking functions a lower
   case systems file of the same name; Game stays only in view entry points over 4+ of its fields
   and in the ctl cmd_* table (one signature). x.zig with its x/: Mobs.zig, Player.zig, View.zig,
-  Control.zig, Skilltree.zig, items.zig, cards.zig, recipes.zig (rejected 2026-12-15: the parent
+  Control.zig, Skilltree.zig, item.zig, card.zig, recipe.zig (rejected 2026-12-15: the parent
   moved into its folder under a forced name, Table or Commands). Fight: combat.zig keeps the move
-  vocabulary and imports no weapon or form; fight/classes.zig builds the class table above them.
-- rosters here (2026-12-15): mobs: entities/mobs/types.zig's roster derives Kind, each kind file
-  holds its row and sound; view/mobs.zig keys the sprite files (context mobs/Seen.zig);
+  vocabulary and imports no weapon or form; fight/class.zig builds the class table above them.
+- rosters here (2026-12-15): mobs: entity/mob.zig's roster derives Kind, each kind file
+  holds its row and sound; view/mob.zig keys the sprite files (context mob/Seen.zig);
   art/catalog.zig lists the art files the checks walk. Weapons: Weapon stays in combat.zig (the
   weapon files import it), the rosters key by it. The form classes enter them by a namespace
   per class in their form file (cyborg: beam_blue to punch) with the weapon contract; each
-  fight/weapons file holds its sound picks and hit sprays; hud weapon_sign and the bag's blade
+  fight/weapon file holds its sound picks and hit sprays; hud weapon_sign and the bag's blade
   names are keyed by tag, never by @backingInt (the user 2026-12-15). kind == .tripod style
   checks stay until touched (open.json kind-capabilities). Systems (the user 2026-12-15):
-  systems/weapons/ holds a file per class with a run (the scrolls too); the file struct is its
+  system/weapon/ holds a file per class with a run (the scrolls too); the file struct is its
   run state, Runs derives from the roster; every file has the hooks blade, bite, cut, landed,
   step, after_mobs, reset over one Context (unused: a one line no-op); classes with no system
   share plain.zig; the hub steps in roster order (goldens equal to the old order). View (the
   user 2026-12-15): view/fight/ a file per class with add (its world sprites) and hand (claims
   the hand or leaves the blade, asked of the held class only); plain.zig for the rest.
-  Forms (the user 2026-12-15): one enum, fight/forms.zig Id with human (the tree, rings and the
-  owned set key by it, never holding human; no strain word); systems/forms/ and view/forms/
+  Forms (the user 2026-12-15): one enum, fight/form.zig Id with human (the tree, rings and the
+  owned set key by it, never holding human; no strain word); system/form/ and view/forms/
   mirror the weapons (a file per form, fixed hooks, a roster, plain.zig); player/forms/ holds
   each form's Form row and its kit; the gauge every form drains is form_time.
 - bystanders (the user 2026-12-15: "a system that is only a bystander to a lot of things
@@ -40,8 +40,8 @@ what the code cannot say by itself.
   for a thing lives with that thing. audio/ is only sources and playback like art (recipes, sfx,
   the Kit vocabulary), ranked low beside fight and fx; the ambience, its mixer tables, probe and
   Hush live in world/ambience/; form kits in the form files, the human's steps with the player,
-  player sounds in systems/player/, particle touch sounds in systems/fx/.
-- engine here: tools/engine.zig registers every src/engine file as module engine:<path> from
+  player sounds in system/player/, particle touch sounds in system/fx/.
+- engine here: tool/engine.zig registers every src/engine file as module engine:<path> from
   its imports, in two tables (the game's: target, libc, vulkan, shaders; a target-less one for
   the host tools and the spirv shaders). Platform.zig owns the glfw window, input and clock, the
   Renderer only draws; one ranked gpu pick (discrete first) for window and offscreen; the golden
@@ -54,6 +54,6 @@ what the code cannot say by itself.
 - dump here: Game, View, the dev toggles and the mixer (voices, echo, beds, limiter: sounds go
   on mid note; the game hands Audio its clip and call tables, voices hold ids); the overworld and
   cover read as module data (overworld.baked), Talk a dialogue id and page.
-- game sources: the png is the single source of drawn art; tools/derive.zig makes every derived
+- game sources: the png is the single source of drawn art; tool/derive.zig makes every derived
   form at build; blender renders and the font styles stay png source: before a rerun px patch
   records the hand edits against a fresh render; a grid only copying its png is deleted.

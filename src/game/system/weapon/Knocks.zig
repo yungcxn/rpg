@@ -1,0 +1,126 @@
+//! knock slams (kb/design/weapons.txt): a mob a knock hurls into a wall, rock or mob is slammed
+
+const std = @import("std");
+const fight_combat = @import("../../fight/combat.zig");
+const EntityMobs = @import("../../entity/Mobs.zig");
+const world_grid = @import("../../world/grid.zig");
+const Scene = @import("../Scene.zig");
+const fight_hit = @import("../fight/hit.zig");
+const fight_mob_turn = @import("../fight/mob_turn.zig");
+const Boulderhead = @import("Boulderhead.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
+const entity_mob = @import("../../entity/mob.zig");
+const fight_hp = @import("../../fight/hp.zig");
+
+const Knocks = @This();
+
+// px a tick a hurled mob must still fly at for what it meets to slam it
+const slam_speed = 1.0;
+
+// the mobs in flight and the hp the slam each one meets takes
+flying: EntityMobs.Set = .empty,
+harm: [entity_mob.max]u16 = @splat(0),
+
+/// mob i struck from `from` by the player's move `s`: its knock hurls it straight away from
+/// the blow, or along Boulderhead's pendulum swing
+pub fn struck(
+    self: *Knocks,
+    scene: Scene,
+    i: usize,
+    spec: fight_combat.Spec,
+    from: @Vector(2, f32),
+) void {
+    if (spec.knock == 0) return;
+    self.hurl(scene, i, Boulderhead.knock_way(scene, i, from), spec.knock, slam_harm(spec.damage));
+}
+
+/// mob i thrown along the unit `way` at `speed` px a tick; what it meets in flight takes
+/// `harm`
+pub fn hurl(
+    self: *Knocks,
+    scene: Scene,
+    i: usize,
+    way: @Vector(2, f32),
+    speed: f32,
+    harm: u16,
+) void {
+    if (!scene.mobs.hurl(i, .{ way[0] * speed, way[1] * speed })) return;
+    self.flying.set(i);
+    self.harm[i] = harm;
+}
+
+// a slam takes half the blow's own hp, at least a half heart
+pub fn slam_harm(damage: u16) u16 {
+    return @max(fight_hp.half_heart, (damage + 1) / 2);
+}
+
+/// before the mobs move: one flying into another mob this tick slams both, one flying
+/// into a wall or rock slams itself and bounces off; a slowed or fallen one lands
+pub fn step(self: *Knocks, scene: Scene) void {
+    const mobs = scene.mobs;
+    var left = self.flying.iterator(.{});
+    while (left.next()) |i| {
+        const velocity = mobs.aim[i];
+        if (!in_flight(mobs, i) or engine_vecmath.len(velocity) < slam_speed) {
+            self.flying.unset(i);
+            continue;
+        }
+        if (into_mob(mobs, i)) |j| {
+            self.flying.unset(i);
+            const at = mobs.middle(i);
+            fight_hit.mob_blow(scene, j, self.harm[i], at, 0);
+            fight_hit.mob_blow(scene, i, self.harm[i], mobs.middle(j), 0);
+            fight_mob_turn.bumped(scene, i, false);
+            scene.play_at(.mob_clash, at[0]);
+        } else if (into_wall(scene, i)) |wall| {
+            self.flying.unset(i);
+            fight_hit.mob_blow(scene, i, self.harm[i], wall, 0);
+            fight_mob_turn.bumped(scene, i, false);
+            scene.play_at(.wall_slam, wall[0]);
+        }
+    }
+}
+
+fn in_flight(mobs: *const EntityMobs, i: usize) bool {
+    if (!mobs.alive(i)) return false;
+    return switch (mobs.state[i]) {
+        .stagger, .open, .flipped => true,
+        else => false,
+    };
+}
+
+// the first other live mob mob i's body meets on this tick's flight
+fn into_mob(mobs: *const EntityMobs, i: usize) ?usize {
+    const velocity = mobs.aim[i];
+    const body = mobs.body_of(i);
+    const next = [4]f32{ body[0] + velocity[0], body[1] + velocity[1], body[2], body[3] };
+    for (0..mobs.n) |j| {
+        if (j == i or !mobs.alive(j)) continue;
+        if (engine_vecmath.overlaps(body, mobs.body_of(j))) continue;
+        if (engine_vecmath.overlaps(next, mobs.body_of(j))) return j;
+    }
+    return null;
+}
+
+// where mob i's base meets a wall or rock on this tick's flight, on either axis
+fn into_wall(scene: Scene, i: usize) ?@Vector(2, f32) {
+    const mobs = scene.mobs;
+    const velocity = mobs.aim[i];
+    const middle = mobs.middle(i);
+    inline for (0..2) |axis| {
+        if (@abs(velocity[axis]) >= slam_speed) {
+            var base = mobs.base_of(i);
+            base[axis] += velocity[axis];
+            if (world_grid.Tiles.first_solid_in(scene.solid, base) != null) {
+                var at = middle;
+                at[axis] += std.math.sign(velocity[axis]) * @as(
+                    f32,
+                    engine_shader_layout.tile_px,
+                ) / 2;
+                return at;
+            }
+        }
+    }
+    return null;
+}

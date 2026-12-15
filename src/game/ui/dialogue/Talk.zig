@@ -2,11 +2,11 @@
 
 const dialogue = @import("../dialogue.zig");
 const motion = @import("../motion.zig");
-const reactions = @import("reactions.zig");
-const EntitiesOnlooker = @import("../../entities/Onlooker.zig");
-const entities_interactables = @import("../../entities/interactables.zig");
-const fight_forms = @import("../../fight/forms.zig");
-const speakers = @import("../speakers.zig");
+const reaction = @import("reaction.zig");
+const EntityOnlooker = @import("../../entity/Onlooker.zig");
+const entity_interactable = @import("../../entity/interactable.zig");
+const fight_form = @import("../../fight/form.zig");
+const speaker = @import("../speaker.zig");
 
 const Talk = @This();
 
@@ -18,14 +18,14 @@ wait: u8 = motion.open_ticks,
 /// which speech is said: a handle, so the talk state holds no pointer; only speech() reads it,
 /// the rest takes the speech, so a test or tool can type out one the game has not
 pub const Said = union(enum) {
-    sign: entities_interactables.Text,
-    reply: struct { who: EntitiesOnlooker.Person, form: fight_forms.Id },
+    sign: entity_interactable.Text,
+    reply: struct { who: EntityOnlooker.Person, form: fight_form.Id },
 };
 
 pub fn speech(self: Talk) *const dialogue.Speech {
     return switch (self.said) {
         .sign => |text_id| dialogue.signs.getPtrConst(text_id),
-        .reply => |reply| &reactions.reaction(reply.who, reply.form).says,
+        .reply => |reply| &reaction.reaction(reply.who, reply.form).says,
     };
 }
 
@@ -52,7 +52,7 @@ pub fn turning(self: Talk) ?u8 {
 }
 
 /// one tick of typing: the blip of the letter typed now, when it sounds
-pub fn step(self: *Talk, spoken: *const dialogue.Speech) ?speakers.Blip {
+pub fn step(self: *Talk, spoken: *const dialogue.Speech) ?speaker.Blip {
     if (self.wait > 0) {
         self.wait -= 1;
         return null;
@@ -60,7 +60,7 @@ pub fn step(self: *Talk, spoken: *const dialogue.Speech) ?speakers.Blip {
     const before = self.text(spoken).len;
     self.ticks +|= 1;
     if (self.text(spoken).len == before) return null;
-    return speakers.blip(spoken.speaker, self.full_text(spoken), before);
+    return speaker.blip(spoken.speaker, self.full_text(spoken), before);
 }
 
 pub fn press(self: *Talk, spoken: *const dialogue.Speech) bool {

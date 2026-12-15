@@ -29,19 +29,19 @@
       "at": "2026-12-13 17:03",
       "secs": 383.812,
       "budget": 90,
-      "cmd": "zig run agent/tools/ctl.zig -- --launch",
+      "cmd": "zig run agent/tool/ctl.zig -- --launch",
       "note": ""
     },
     {
       "at": "2026-12-10 15:09",
       "secs": 63.74,
       "budget": 60,
-      "cmd": "zig run agent/tools/ctl.zig -- --launch --headless",
+      "cmd": "zig run agent/tool/ctl.zig -- --launch --headless",
       "note": ""
     },
     {
-      "at": "2026-12-15 13:18",
-      "secs": 105.297,
+      "at": "2026-12-15 14:25",
+      "secs": 189.739,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-15 13:22",
-      "secs": 107.123531719,
+      "at": "2026-12-15 14:19",
+      "secs": 26.362398385,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -62,7 +62,7 @@
       "at": "2026-12-11 15:20",
       "secs": 69.713985484,
       "budget": 30,
-      "cmd": "zig run agent/tools/decls.zig",
+      "cmd": "zig run agent/tool/decl.zig",
       "note": ""
     },
     {
@@ -71,8 +71,8 @@
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-15 13:14",
-      "secs": 50.289,
+      "at": "2026-12-15 14:21",
+      "secs": 102.335,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -91,7 +91,7 @@
       "at": "2026-12-13 20:32",
       "secs": 188.334,
       "budget": 180,
-      "cmd": "zig run agent/tools/gate.zig -- --gpu",
+      "cmd": "zig run agent/tool/gate.zig -- --gpu",
       "note": ""
     },
     {
@@ -110,7 +110,7 @@
       "at": "2026-12-13 01:31",
       "secs": 157.368,
       "budget": 60,
-      "cmd": "zig run agent/tools/gate.zig",
+      "cmd": "zig run agent/tool/gate.zig",
       "note": ""
     },
     {

@@ -4,33 +4,33 @@
 // pulses on the mark, growing with the charge
 const std = @import("std");
 const palette = @import("palette");
-const fx_particles = @import("../../fx/particles.zig");
+const fx_particle = @import("../../fx/particle.zig");
 const Game = @import("../../Game.zig");
 const Seen = @import("Seen.zig");
 const EngineSorted = @import("engine:Sorted.zig");
-const zaps = @import("zaps.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const zap = @import("zap.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const SystemsWeaponsThunder = @import("../../systems/weapons/Thunder.zig");
+const SystemWeaponThunder = @import("../../system/weapon/Thunder.zig");
 
 // a ring's dots: one every `dot_gap` px of its length, never fewer than `dots_least` (a storm's
 // full ring reaches `dots_most`)
 const dot_gap = 4;
 const dots_least = 24;
 const dots_most = 96;
-pub const max_sprites = (SystemsWeaponsThunder.max + 1) * dots_most;
+pub const max_sprites = (SystemWeaponThunder.max + 1) * dots_most;
 const flicker_ticks = 3;
 
 pub fn add(sorted: *EngineSorted, seen: Seen) void {
     const thunder = &seen.runs.thunder;
-    zaps.add(sorted, &thunder.zaps);
+    zap.add(sorted, &thunder.zaps);
     for (thunder.strikes.items) |strike| {
         if (strike.left == 0) continue;
         // let go, the ring goes on from where and how wide the charge left it, then tightens
         // toward the beat, flickering faster as it closes
-        const radius = SystemsWeaponsThunder.radius(seen.weather, strike.charge);
-        const closing = @as(f32, @floatFromInt(strike.left)) / SystemsWeaponsThunder.delay;
-        const beat: u32 = if (strike.left > SystemsWeaponsThunder.delay / 2) flicker_ticks else 1;
+        const radius = SystemWeaponThunder.radius(seen.weather, strike.charge);
+        const closing = @as(f32, @floatFromInt(strike.left)) / SystemWeaponThunder.delay;
+        const beat: u32 = if (strike.left > SystemWeaponThunder.delay / 2) flicker_ticks else 1;
         ring(sorted, strike.at, radius * (tight + (1 - tight) * closing), lit_at(seen.tick, beat));
     }
     if (thunder.marker(seen.player, seen.weather)) |mark| ring(
@@ -41,7 +41,7 @@ pub fn add(sorted: *EngineSorted, seen: Seen) void {
     );
 }
 
-pub fn hand(_: *EngineSorted, _: Seen, _: engine_shaders_layout.Sprite, _: f32) bool {
+pub fn hand(_: *EngineSorted, _: Seen, _: engine_shader_layout.Sprite, _: f32) bool {
     return false;
 }
 
@@ -56,12 +56,12 @@ const flat = 0.6;
 
 // a ring of dots lying flat on the ground around `at`, as dense at every width
 fn ring(sorted: *EngineSorted, at: [2]f32, radius: f32, color: palette.Color) void {
-    const cell = fx_particles.shape_cell(.dot, color, true);
+    const cell = fx_particle.shape_cell(.dot, color, true);
     const dots = dots_of(radius);
     for (0..dots) |dot| {
         const angle = std.math.tau * @as(f32, @floatFromInt(dot)) / @as(f32, @floatFromInt(dots));
-        const x = @round(at[0] + @cos(angle) * radius) - fx_particles.origin[0];
-        const y = @round(at[1] + @sin(angle) * radius * flat) - fx_particles.origin[1];
+        const x = @round(at[0] + @cos(angle) * radius) - fx_particle.origin[0];
+        const y = @round(at[1] + @sin(angle) * radius * flat) - fx_particle.origin[1];
         sorted.add_ground(engine_sheet_cell.flat(engine_sheet_cell.sprite(x, y, cell, 1, 1)));
     }
 }
@@ -81,5 +81,5 @@ test "a ring keeps its dots about a gap apart at every width, the widest within 
     try std.testing.expect(wide > dots_least);
     var storm = Game.init();
     storm.weather_forced = .{ .kind = .storm, .strength = 1 };
-    try std.testing.expect(dots_of(SystemsWeaponsThunder.radius(storm.weather(), 1)) < dots_most);
+    try std.testing.expect(dots_of(SystemWeaponThunder.radius(storm.weather(), 1)) < dots_most);
 }

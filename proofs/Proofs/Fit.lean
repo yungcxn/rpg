@@ -2,7 +2,7 @@
 text placement (src/engine/text.zig Space.x_at, y_at, across, Stack): a text's drawn px are an
 extent (left, right, top, bottom, right and bottom exclusive) read from the font; the box is
 `w` wide and `h` high with a margin of `edge` px; every theorem holds for any box, margin and
-extent. Integer model: zig's i32 never wraps on the px sizes of a box (tests/vectors.zig
+extent. Integer model: zig's i32 never wraps on the px sizes of a box (test/vector.zig
 replays values up to 2^20). `/ 2` on Int is the floor for a positive divisor, like @divFloor.
 What the model leaves to the zig side: the extent itself (read from the font sheet, finite,
 checked at comptime) and an empty extent, which x_of, y_of and Stack.push special case.

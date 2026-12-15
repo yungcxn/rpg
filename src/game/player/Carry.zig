@@ -1,6 +1,6 @@
 //! the player's carrying: the object in the hands, the one thrown, the lift and throw poses, the
 // apples lying about
-const items = @import("../items.zig");
+const item = @import("../item.zig");
 
 pub const Shot = struct {
     obj: usize,
@@ -12,7 +12,7 @@ pub const Shot = struct {
 
 pub const Drop = struct {
     pos: @Vector(2, f32) = .{ 0, 0 },
-    item: items.Id = .apple,
+    item: item.Id = .apple,
     alive: bool = false,
 
     pub fn live(self: Drop) bool {

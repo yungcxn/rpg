@@ -1,12 +1,12 @@
 //! the fatigue pips over a mob: its most cracked face as three diamonds, the snap's split
 
 const std = @import("std");
-const fx_particles = @import("../../fx/particles.zig");
-const EntitiesMobs = @import("../../entities/Mobs.zig");
-const EntitiesMobsFatigue = @import("../../entities/mobs/Fatigue.zig");
+const fx_particle = @import("../../fx/particle.zig");
+const EntityMobs = @import("../../entity/Mobs.zig");
+const EntityMobFatigue = @import("../../entity/mob/Fatigue.zig");
 const EngineSorted = @import("engine:Sorted.zig");
 const key_bias = @import("../key_bias.zig");
-const mobs = @import("../mobs.zig");
+const mob = @import("../mob.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 
 pub const cells = struct {
@@ -31,11 +31,11 @@ pub const split_blink_ticks = 3;
 pub const chips_per_pip = 3;
 pub const chip_ticks = 24;
 const chip_gravity = 0.04;
-pub const sprites_most = cells.split.len + EntitiesMobsFatigue.crazed_at * chips_per_pip;
+pub const sprites_most = cells.split.len + EntityMobFatigue.crazed_at * chips_per_pip;
 
 pub fn add(
     sorted: *EngineSorted,
-    mob_table: *const EntitiesMobs,
+    mob_table: *const EntityMobs,
     i: usize,
     key: f32,
     tick: u32,
@@ -44,22 +44,22 @@ pub fn add(
     const fatigue = mob_table.fatigue[i];
     const mid = [2]f32{
         mob_table.pos[i][0] + mob_table.row(i).size / 2,
-        mob_table.pos[i][1] + mobs.tops.get(mob_table.kind[i]) - mobs.bar_dy - lift_px,
+        mob_table.pos[i][1] + mob.tops.get(mob_table.kind[i]) - mob.bar_dy - lift_px,
     };
     const pips_key = key + key_bias.poise_bar;
     const splitting = fatigue.news == .snapped and fatigue.ago < split_ticks;
     if (splitting) return split(sorted, fatigue.ago, mid, pips_key);
     if (!fatigue.marked()) return;
     const face = fatigue.shown() orelse return;
-    for (0..EntitiesMobsFatigue.crazed_at) |pip| {
+    for (0..EntityMobFatigue.crazed_at) |pip| {
         const x = mid[0] + (@as(f32, @floatFromInt(pip)) - 1) * gap_px;
         put(sorted, cell_of(fatigue, face, pip, tick), .{ x, mid[1] }, pips_key);
     }
 }
 
 pub fn cell_of(
-    fatigue: EntitiesMobsFatigue,
-    face: EntitiesMobsFatigue.Face,
+    fatigue: EntityMobFatigue,
+    face: EntityMobFatigue.Face,
     pip: usize,
     tick: u32,
 ) u32 {
@@ -82,13 +82,13 @@ fn split(sorted: *EngineSorted, ago: u8, mid: [2]f32, key: f32) void {
     }
     if (ago >= chip_ticks) return;
     const age_ticks: f32 = @floatFromInt(ago);
-    const chip = fx_particles.shape_cell(.dot, .snow, true);
-    for (0..EntitiesMobsFatigue.crazed_at) |pip| for (0..chips_per_pip) |spray| {
+    const chip = fx_particle.shape_cell(.dot, .snow, true);
+    for (0..EntityMobFatigue.crazed_at) |pip| for (0..chips_per_pip) |spray| {
         const side = @as(f32, @floatFromInt(spray)) - 1;
         const x = mid[0] + (@as(f32, @floatFromInt(pip)) - 1) * gap_px + side * 0.2 * age_ticks;
         const rise = 0.5 + @as(f32, @floatFromInt(spray)) * 0.1;
         const y = mid[1] - rise * age_ticks + chip_gravity * age_ticks * age_ticks / 2;
-        const at = [2]f32{ @round(x) - fx_particles.origin[0], @round(y) - fx_particles.origin[1] };
+        const at = [2]f32{ @round(x) - fx_particle.origin[0], @round(y) - fx_particle.origin[1] };
         sorted.add_keyed(
             engine_sheet_cell.flat(engine_sheet_cell.sprite(at[0], at[1], chip, 1, 1)),
             key,
@@ -104,10 +104,10 @@ fn put(sorted: *EngineSorted, cell: u32, at: [2]f32, key: f32) void {
 
 test "the pips fill per crack, blink crazed, pop on the fresh crack and glint on a hard face" {
     const t = std.testing;
-    var fatigue: EntitiesMobsFatigue = .{};
+    var fatigue: EntityMobFatigue = .{};
     try t.expectEqual(cells.empty, cell_of(fatigue, .front, 0, 0));
-    _ = fatigue.land(.front, EntitiesMobsFatigue.Blow.push, 1);
-    _ = fatigue.land(.front, EntitiesMobsFatigue.Blow.push, 1);
+    _ = fatigue.land(.front, EntityMobFatigue.Blow.push, 1);
+    _ = fatigue.land(.front, EntityMobFatigue.Blow.push, 1);
     try t.expectEqual(cells.hard, cell_of(fatigue, .front, 0, 0));
     _ = fatigue.land(.front, .{ .way = .left }, 1);
     _ = fatigue.land(.front, .{ .way = .right }, 1);
@@ -117,7 +117,7 @@ test "the pips fill per crack, blink crazed, pop on the fresh crack and glint on
     try t.expectEqual(cells.empty, cell_of(fatigue, .front, 1, 0));
     for (0..pop_ticks) |_| fatigue.tick();
     try t.expectEqual(engine_sheet_cell.glowing(cells.cracked), cell_of(fatigue, .front, 0, 0));
-    for (0..EntitiesMobsFatigue.crazed_at - 1) |_| {
+    for (0..EntityMobFatigue.crazed_at - 1) |_| {
         _ = fatigue.land(.front, .{ .way = .left }, 1);
         _ = fatigue.land(.front, .{ .way = .right }, 1);
     }
@@ -128,15 +128,15 @@ test "the pips fill per crack, blink crazed, pop on the fresh crack and glint on
 
 test "the pips stand over a hit mob only, the split plate and its chips after a snap" {
     const t = std.testing;
-    var mob_table = EntitiesMobs.init(&.{.{ 64, 64 }}, &.{.banger});
+    var mob_table = EntityMobs.init(&.{.{ 64, 64 }}, &.{.banger});
     var buffers: EngineSorted.Buffers(4 * sprites_most, 0) = .{};
     var sorted = buffers.sorted();
     add(&sorted, &mob_table, 0, 0, 0);
     try t.expectEqual(@as(usize, 0), sorted.n);
-    _ = mob_table.fatigue[0].land(.front, EntitiesMobsFatigue.Blow.push, 1);
+    _ = mob_table.fatigue[0].land(.front, EntityMobFatigue.Blow.push, 1);
     add(&sorted, &mob_table, 0, 0, 0);
-    try t.expectEqual(@as(usize, EntitiesMobsFatigue.crazed_at), sorted.n);
-    mob_table.fatigue[0].plates.set(.front, .{ .cracks = EntitiesMobsFatigue.crazed_at });
+    try t.expectEqual(@as(usize, EntityMobFatigue.crazed_at), sorted.n);
+    mob_table.fatigue[0].plates.set(.front, .{ .cracks = EntityMobFatigue.crazed_at });
     _ = mob_table.fatigue[0].land(.front, .{ .way = .in, .heavy = true }, 1);
     sorted = buffers.sorted();
     add(&sorted, &mob_table, 0, 0, 0);
@@ -144,6 +144,6 @@ test "the pips stand over a hit mob only, the split plate and its chips after a 
     for (0..split_ticks) |_| mob_table.fatigue[0].tick();
     sorted = buffers.sorted();
     add(&sorted, &mob_table, 0, 0, 0);
-    try t.expectEqual(@as(usize, EntitiesMobsFatigue.crazed_at), sorted.n);
+    try t.expectEqual(@as(usize, EntityMobFatigue.crazed_at), sorted.n);
     try t.expectEqual(cells.empty, sorted.items[0].s.cell);
 }

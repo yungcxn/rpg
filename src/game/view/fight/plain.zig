@@ -2,9 +2,9 @@
 
 const Seen = @import("Seen.zig");
 const EngineSorted = @import("engine:Sorted.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 
 pub fn add(_: *EngineSorted, _: Seen) void {}
-pub fn hand(_: *EngineSorted, _: Seen, _: engine_shaders_layout.Sprite, _: f32) bool {
+pub fn hand(_: *EngineSorted, _: Seen, _: engine_shader_layout.Sprite, _: f32) bool {
     return false;
 }

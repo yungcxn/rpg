@@ -3,7 +3,7 @@ verify: logic the tests can only sample gets checked for all cases
 reading a test run: judge it by the exit code and the Build Summary line, never by a grep for
 failing tests (2026-12-13: a grep for "^error: '" hid a compile error, so new tests never ran).
 
-Decided by the user 2026-12-02: zig walks (tests/walks/) + lean 4 core (no mathlib), floats by
+Decided by the user 2026-12-02: zig walks (test/walk/) + lean 4 core (no mathlib), floats by
 property and fuzz tests. Rocq and TLA+: no.
 
 standing rule (the user 2026-12-05, permanent): as much as possible verified in lean wherever
@@ -20,7 +20,7 @@ when: new or changed logic where a wrong case would ship unnoticed: state machin
 integer math on any input (wrap, packing, raster rules, mixing bounds), save formats.
 Not for: drawing, tuning numbers, code a scenario test already covers in full.
 
-tier 1, finite logic: tests/walks.zig (own test artifact, ReleaseSafe).
+tier 1, finite logic: test/walk.zig (own test artifact, ReleaseSafe).
 - a Key of the logic state: drop what the logic never reads (position, drawing clocks),
   clamp counters where the logic stops telling them apart, zero fields unused in a mode;
   write each reduction's reason in one line next to it. A wrong reduction hides states:
@@ -28,7 +28,7 @@ tier 1, finite logic: tests/walks.zig (own test artifact, ReleaseSafe).
 - inputs as classes (one direction stands for all when the logic reads only "moving").
 - checks: per transition invariants, settles with no input, presses never dropped from a
   free stance. Add a property for every bug fixed in that logic.
-- done: the player and the robots per kind (tests/walks.zig prints the state counts): the
+- done: the player and the robots per kind (test/walk.zig prints the state counts): the
   telegraph, the opening after a lunge, the bar never empty and chipped only while it rests, calming
   down whole, per kind guards (a crab's second snap only after its whole gap, roll only attacks only
   out of a whole guard); distance bands as inputs (one under each attack's reach), hits as damage
@@ -62,7 +62,7 @@ tier 1, finite logic: tests/walks.zig (own test artifact, ReleaseSafe).
   more and written to constants or one less (the tripod's leg clock) are pinned to their slowest
   value like the poise rest, with a refill variant for the tick they run out; tied to the code by
   an exact walk over the counter's own machine (explore_legs: legs x clock, 91 pairs). The
-  roll's integer step is lean (proofs/Proofs/Roll.lean, vectors tests/vectors/roll.txt).
+  roll's integer step is lean (proofs/Proofs/Roll.lean, vectors test/vector/roll.txt).
   Found by the walks: a fetch that gave up on its last tick while touching the stray, a banger turn
   flag left over after a broken turn.
 
@@ -74,19 +74,19 @@ no sorry and no deprecated names pass). Facts and gotchas: kb/lean.txt.
   over styled glyph widths, glyph boxes apart inside the word; rows fit, no word lost or
   reordered, greedy breaks, pages of 1 to 3 rows).
 - the link to the code: proofs/Vectors.lean renders cases from the model into
-  tests/vectors/<name>.txt (edge cases + seeded random), tests/vectors.zig replays them
+  test/vector/<name>.txt (edge cases + seeded random), test/vector.zig replays them
   against the real zig function at runtime (comptime only code gets a runtime twin that
   the comptime api calls, as the text layout's Pen and Rows under wrap: a comptime replay
   cost 17 s a compile). A proof about a model that drifted from the code is worthless; the replay
   catches drift, a tampered case fails the tests (checked 2026-12-02).
 - build: ~/.elan/bin/lake -d proofs build; new vectors after a model change:
-  proofs/.lake/build/bin/vectors tests/vectors (look at the diff: it is the behavior
-  change). The gate runs the build and vectors check tests/vectors.
+  proofs/.lake/build/bin/vectors test/vector (look at the diff: it is the behavior
+  change). The gate runs the build and vectors check test/vector.
 - a long proof search the session runs itself, lake build in the loop; a subagent only per
   rules.txt agents (a search whose dead ends would flood the context).
 
 tier 3, floats: property tests and std.testing.fuzz (bounded in zig build test, deep
-with --fuzz) against invariants (tests/verify.zig).
+with --fuzz) against invariants (test/verify.zig).
 
 findings: a broken invariant in game logic is a bug (fix with a test); one that is a
 design gap (the rules allow something odd) goes to open.json as a waits entry.

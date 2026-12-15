@@ -6,7 +6,7 @@ agent/workfiles/blender/export.py, zig build px -- raster | rasterize | free | v
 
 1. A character module in agent/workfiles/blender/<name>.py (see player/rig.py): CELL, GROUND, TILT,
    BONES (rest, px units, z up, facing -y, its left is +x), PARTS (primitives on bones,
-   materials from px/raster/materials.zig, proxy shade centers per mass), ACTIONS (poses
+   materials from px/raster/material.zig, proxy shade centers per mass), ACTIONS (poses
    keyed in game ticks, 60 fps; rotation (deg, bone local: rx + leans a bone pointing up
    forward, swings a bone pointing down back), ("loc", x, y, z), ("scale", s)),
    SHOTS (action, facing, the ticks the game shows, parts hidden per shot or per frame;
@@ -20,13 +20,13 @@ agent/workfiles/blender/export.py, zig build px -- raster | rasterize | free | v
    agent/scratch/s.txt && zig build px -- view agent/scratch/s.txt agent/scratch/s.png 8, read
    the png; compare with the frames it replaces at the same scale before deciding anything.
 4. Tune in this order: silhouettes (shape sizes, cape shells), proportions against the
-   drawn heads, poses (keys, timing), then materials (ramps and base in px/raster/materials.zig),
+   drawn heads, poses (keys, timing), then materials (ramps and base in px/raster/material.zig),
    lines (inked pairs). Fix the tool when a rule is wrong for every frame, the model
    when one shape is wrong.
 5. Sheet: zig build px -- free <w> <h> for space, a spec like agent/workfiles/art/player/
    sheet.txt (<shot> <tx> <ty> [options]), zig build px -- rasterize agent/scratch/<name>.tri
    <spec>, then the strips in the actor's src/game/art/ file. A pose past its cell (the clip
-   ratchet, tests/grades/clipped.txt) gets a wider or taller strip (EngineSheetStrip w, h; offsets
+   ratchet, test/grade/clipped.txt) gets a wider or taller strip (EngineSheetStrip w, h; offsets
    in whole tiles), never a moved figure: either wide 3 or tall 3 on the spec line (the export's
    cell padded at the sides or on top, agent/workfiles/art/player/sheet.txt) or a bigger export cell
    cut per strip with cell <w> <h> (same ground point, agent/workfiles/art/wolf/sheet.txt).

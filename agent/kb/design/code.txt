@@ -1,5 +1,5 @@
 design code: the user's code rules, general for any zig game project; this project's names and
-mapping are in kb/design/dev.txt, the lints (layers, style, textlint) check what they can.
+mapping are in kb/design/dev.txt, the lints (layer, style, textlint) check what they can.
 Decided 2026-12-02 to 2026-12-15.
 
 - layout: never a flat tree. Folders are layers in one fixed rank order, base to top: the art
@@ -17,11 +17,13 @@ Decided 2026-12-02 to 2026-12-15.
   The engine is a standalone game engine and the game stays slim (the user 2026-12-15): code
   that names nothing of this game and keeps the import rules lands in the engine, the game
   keeps its content, tuning numbers and timbres, handed in as parameters.
-- cycles: in each folder its files and subfolders are its children, x.zig and its x/ one child.
-  Inside one branch cycles are fine: files of one folder may loop, a file anywhere under x/ may
-  import x.zig. Between two branches (two children of one folder, at any level) imports run one
-  way; a back edge is cut by moving the type down, never allow-listed. No generic or anytype
-  parameter to hide a dependency the lint would see.
+- cycles: in each folder its files and subfolders are its children, x.zig and its x/ one child;
+  a collection struct Xs.zig and x/ are one child too (Mobs.zig with mob/, the user 2026-12-15:
+  layer.zig unit drops a TitleCase name's closing s). Inside one branch cycles are fine: files
+  of one folder may loop, a file anywhere under x/ may import x.zig. Between two branches (two
+  children of one folder, at any level) imports run one way; a back edge is cut by moving the
+  type down, never allow-listed. No generic or anytype parameter to hide a dependency the lint
+  would see.
 - the hub: the run's state type is imported by nothing below it; what lower code reads from it
   moves to its owner, what it writes back is an explicit output. Systems acting on many pieces
   take one tick context (pointers to the pieces plus the tick's outputs: sounds, shake, hits)
@@ -48,7 +50,9 @@ Decided 2026-12-02 to 2026-12-15.
   WeaponsGlowy): system/, entity/, mob/, weapon/, item.zig + item/, test/, tool/,
   agent/tool/ (agent doc folders stay); a struct holding many of one thing stays plural (Mobs,
   Shots, Windows), as do args, frame_stats, normals and names (Shears); a local that would
-  shadow an import is renamed for what it holds. Full descriptive local names, single
+  shadow an import is renamed for what it holds; a file name is never a zig primitive (type);
+  a build module is named as its file (recipe, card); a roster member (an indented pub import)
+  is named for its tag, not its path. Full descriptive local names, single
   letters only in short loops and math; snake_case functions. The game's own vocabulary is a
   glossary (kb/design/dev.txt): code, files, tests and comments use it; player visible text may
   keep lore words. Folders say what they hold in the genre's common word (system, entity,
@@ -92,7 +96,7 @@ Decided 2026-12-02 to 2026-12-15.
   one line @reduce forms inline. Constraints are performance (the user 2026-12-02): pack to the
   constraint (palette indices, ramps, small synth state, integer samples), never a loose 8 bits.
 - tests: units in the file they test; tests driving the hub through its internals beside the
-  part they drive (test_<topic>.zig, names unique game wide); tests/ holds only what the
+  part they drive (test_<topic>.zig, names unique game wide); test/ holds only what the
   headless api reaches, a folder per runner; a walk over every state runs optimized only.
 - tools: one file per build step; one lib the bakes, tools and tests share; agent tools std only,
   one exit in main (helpers return errors or counts), usage from one const on bad args.

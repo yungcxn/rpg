@@ -4,11 +4,11 @@ const std = @import("std");
 const ui_dialogue = @import("../../ui/dialogue.zig");
 const ui_text = @import("../../ui/text.zig");
 const art_font = @import("../../art/font.zig");
-const art_base_font_faces = @import("../../art/base/font_faces.zig");
+const art_base_font_face = @import("../../art/base/font_face.zig");
 const art_hud = @import("../../art/hud.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const ui_speakers = @import("../../ui/speakers.zig");
+const ui_speaker = @import("../../ui/speaker.zig");
 
 const drop_ticks = 2;
 
@@ -24,17 +24,17 @@ const wave_len = 2;
 pub const wave_every = 16;
 
 pub const Ink = struct {
-    plain: art_base_font_faces.Face = .plain,
-    bold: art_base_font_faces.Face = .bold,
+    plain: art_base_font_face.Face = .plain,
+    bold: art_base_font_face.Face = .bold,
     tick: u32 = 0,
     typing: ?Typing = null,
     scroll: u8 = 0,
 };
 
-pub const Typing = struct { ticks: u32, voice: ui_dialogue.Voice, pace: ui_speakers.Pace = .{} };
+pub const Typing = struct { ticks: u32, voice: ui_dialogue.Voice, pace: ui_speaker.Pace = .{} };
 
 pub fn text_at(
-    out: []engine_shaders_layout.Sprite,
+    out: []engine_shader_layout.Sprite,
     words: []const u8,
     x: f32,
     y: f32,
@@ -96,7 +96,7 @@ pub fn text_at(
 
 test "text: words where the pen puts them, cursive leaning left, markers drawn as nothing" {
     const t = std.testing;
-    var buf: [16]engine_shaders_layout.Sprite = undefined;
+    var buf: [16]engine_shader_layout.Sprite = undefined;
     const n = text_at(&buf, "Ab _cd_ e", 10, 20, .{});
     try t.expectEqual(@as(usize, 5), n);
     const upper_a = art_font.glyph_index('A').?;
@@ -117,7 +117,7 @@ test "text: words where the pen puts them, cursive leaning left, markers drawn a
 
 test "text: a person's letters drop in, a mob's static runs ahead, a turn scrolls out" {
     const t = std.testing;
-    var buf: [32]engine_shaders_layout.Sprite = undefined;
+    var buf: [32]engine_shader_layout.Sprite = undefined;
     const person: Ink = .{ .typing = .{ .ticks = 2 * ui_dialogue.letter_ticks, .voice = .person } };
     const shown = text_at(&buf, "Hello", 0, 0, person);
     try t.expectEqual(@as(usize, 2), shown);
@@ -145,7 +145,7 @@ test "fit's extent of every look matches the px these sprites draw" {
         .{ .plain = .dark },
         .{ .drop = true },
     };
-    var buf: [64]engine_shaders_layout.Sprite = undefined;
+    var buf: [64]engine_shader_layout.Sprite = undefined;
     for (looks) |look| for (samples) |sample| {
         const setting: Ink = .{ .plain = look.plain, .bold = look.bold };
         const n = text_at(&buf, sample, 0, 0, setting);

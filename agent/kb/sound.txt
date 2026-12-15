@@ -98,7 +98,7 @@ character sounds (lessons from the crab, wolf and cyborg passes)
 - texture variance (the user: the fire like sound "overused"): low clocked noise (150-600 hz)
   crackles like fire: keep it to fire, thunder and the change; a throat (growl, roar) is tonal, a
   low triangle or square with a beating second voice and a rattle in its loudness (tremolo 19-32
-  hz); one texture never carries many sounds (grep audio/recipes/ for the same wave and clock range
+  hz); one texture never carries many sounds (grep audio/recipe/ for the same wave and clock range
   first).
 - a roar: short (a quarter second), explosive (a bright blast first), a fast pitch drop; a slow
   wobble or long slide reads goofy. A voice needs a mouth: formants (two band passes) and breath
@@ -124,7 +124,7 @@ chip references (sfxr: jsfxr unlicense, sfxr mit; snes s-dsp and gbatek; techniq
   cli for parameter search), furnace tracker (gpl).
 
 reference recordings (agent/reference/sounds, manifest agent/reference/sounds.txt; freesound cc0
-previews by agent/tools/sound/refsound.zig, 2026-12-07; never shipped, nobody listened yet).
+previews by agent/tool/sound/refsound.zig, 2026-12-07; never shipped, nobody listened yet).
 Decoded mono 44.1 khz, first 10 s, measured by zig build loud and ffmpeg band rms. Two lines an
 entry: id seconds: what it teaches; then rms pk silent% lufs, loudest band, band rms (lo <200 hz,
 mid1 200-800, mid2 0.8-3k, hi 3-8k, air >8k). lufs under 0.4 s is unreliable. Weak picks: 740144

@@ -7,7 +7,7 @@ const EngineSorted = @import("engine:Sorted.zig");
 const FightSeen = @import("fight/Seen.zig");
 const fight_plain = @import("fight/plain.zig");
 const fight_combat = @import("../fight/combat.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 
 // the drawing file of each class: add (its world sprites, every class each frame) and hand (asked
 // of the held class only: true when it drew the hand itself or left it bare)
@@ -61,7 +61,7 @@ pub fn add(sorted: *EngineSorted, fight_seen: FightSeen) void {
 pub fn hand(
     sorted: *EngineSorted,
     fight_seen: FightSeen,
-    figure: engine_shaders_layout.Sprite,
+    figure: engine_shader_layout.Sprite,
     key: f32,
 ) bool {
     return switch (fight_seen.player.fighter()) {

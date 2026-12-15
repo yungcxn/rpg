@@ -3,7 +3,7 @@
 const std = @import("std");
 const Strip = @This();
 const frame = @import("engine:frame.zig");
-const shaders_layout = @import("engine:shaders/layout.zig");
+const shader_layout = @import("engine:shader/layout.zig");
 
 tx: u8,
 ty: u8,
@@ -162,7 +162,7 @@ pub fn countdown_frame(ticks: u16, left: u16, frames: u32) u32 {
 pub fn cell(s: Strip, at: u32) u32 {
     const f: u8 = @intCast(at % s.frames);
     return @bitCast(
-        shaders_layout.Cell{ .tx = s.tx + f * s.w, .ty = s.ty, .flip = s.flip, .glow = s.glow },
+        shader_layout.Cell{ .tx = s.tx + f * s.w, .ty = s.ty, .flip = s.flip, .glow = s.glow },
     );
 }
 

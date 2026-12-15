@@ -7,7 +7,7 @@ import Proofs.Flat
 import Proofs.Roll
 import Proofs.View
 
-/-! test vectors for tests/vectors.zig: `vectors <dir>` writes one file per model,
+/-! test vectors for test/vector.zig: `vectors <dir>` writes one file per model,
 `vectors check <dir>` fails when a file differs (the model or the cases changed without
 the files). wrap.txt: a header with the constants, then one case per line: the words
 (glyph tokens joined by `,`: px width in its style, then `b` bold or `c` cursive), ` => `,

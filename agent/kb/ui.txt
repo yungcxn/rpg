@@ -14,7 +14,7 @@ our frame:
   and color of a glyph is its own cell, a window of any size is overlapping pieces, and
   transitions are geometry (unroll, slide, glide), palette swaps and checker dither, never fades.
 - the ui sprite budget (scene.max_ui) is set by talk and menu together (929 measured 2026-12-07
-  with the dish's 3 row page); the bag excludes both; windows.zig tests hold it.
+  with the dish's 3 row page); the bag excludes both; window.zig tests hold it.
 
 the font (cap 7, x-height 5, line 10, the user's verdicts in taste.txt):
 - x-height 4 cannot hold three horizontal strokes with gaps (5 rows): e a s g z ran together. A

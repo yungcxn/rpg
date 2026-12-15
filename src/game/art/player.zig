@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 
 const blade_room = @import("blade_room");
@@ -393,7 +393,7 @@ pub const sword = struct {
     pub const hit_frames = blade_room.hit_frames;
     pub const hit_cell_px = blade_room.hit_cell_px;
 
-    /// a look's hit frame f (tools/art/blade/looks.zig hit): its box and the box's offset in the
+    /// a look's hit frame f (tool/art/blade/look.zig hit): its box and the box's offset in the
     /// hit cell
     pub fn hit(weapon: u4, blade_look: BladeLook, frame_index: usize) Shown {
         return shown(base_blade_pack.hit(weapon, blade_look, frame_index));
@@ -405,8 +405,8 @@ pub const sword = struct {
             .w = box.w,
             .h = box.h,
             .at = .{
-                @as(u32, box.cell_tx) * engine_shaders_layout.tile_px,
-                @as(u32, box.cell_ty) * engine_shaders_layout.tile_px,
+                @as(u32, box.cell_tx) * engine_shader_layout.tile_px,
+                @as(u32, box.cell_ty) * engine_shader_layout.tile_px,
             },
         };
     }
@@ -485,7 +485,7 @@ test "every arc has drawn bodies and blades for every facing and weapon" {
                 const bare = a == .glowy_throw and f > 0;
                 const shown = sword.frame(b, null, @intCast(blade_look), d, @intCast(f)) orelse
                     if (bare) continue else return error.NoBlade;
-                const c: engine_shaders_layout.Cell = @bitCast(shown.cell);
+                const c: engine_shader_layout.Cell = @bitCast(shown.cell);
                 try std.testing.expect(base_sheet.block_drawn(c.tx, c.ty, shown.w, shown.h));
             }
         };

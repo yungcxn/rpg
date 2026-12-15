@@ -2,14 +2,14 @@
 // comptime (rows, lines, breaking and gilding), drawn by binder.zig
 
 const std = @import("std");
-const cards = @import("../../cards.zig");
+const card = @import("../../card.zig");
 const ui_text = @import("../../ui/text.zig");
 const UiTextStrings = @import("../../ui/text/Strings.zig");
 const art_base_measure = @import("../../art/base/measure.zig");
 const engine_text = @import("engine:text.zig");
 const art_font = @import("../../art/font.zig");
-const art_menu_cards = @import("../../art/menu/cards.zig");
-const art_menu_card_rows = @import("../../art/menu/card_rows.zig");
+const art_menu_card = @import("../../art/menu/card.zig");
+const art_menu_card_row = @import("../../art/menu/card_row.zig");
 
 pub const max_name_rows = 2;
 pub const about_rows = 8;
@@ -18,19 +18,19 @@ pub const gold_name_line = art_font.cap + 3;
 pub const name_line = art_font.cap + 4;
 
 const card_in_sprite = 2;
-const belt_bottom = art_menu_card_rows.belt_at[1] + art_menu_card_rows.slot_h;
+const belt_bottom = art_menu_card_row.belt_at[1] + art_menu_card_row.slot_h;
 const folio_seed = [2]u16{
-    art_menu_card_rows.pocket_at[0] / 2,
-    belt_bottom + (art_menu_card_rows.folio_h - belt_bottom) / 2,
+    art_menu_card_row.pocket_at[0] / 2,
+    belt_bottom + (art_menu_card_row.folio_h - belt_bottom) / 2,
 };
 const plate_seed = [2]u16{
-    art_menu_card_rows.plate_at[0] + card_in_sprite + art_menu_card_rows.plate_size[0] / 2,
-    art_menu_card_rows.plate_at[1] + card_in_sprite + art_menu_card_rows.plate_size[1] / 2,
+    art_menu_card_row.plate_at[0] + card_in_sprite + art_menu_card_row.plate_size[0] / 2,
+    art_menu_card_row.plate_at[1] + card_in_sprite + art_menu_card_row.plate_size[1] / 2,
 };
 
 pub const about_box = art_base_measure.flat_rect(
     .menu,
-    art_menu_cards.folio(0, 0).cell,
+    art_menu_card.folio(0, 0).cell,
     folio_seed[0],
     folio_seed[1],
 );
@@ -38,13 +38,13 @@ pub const about_space: ui_text.layout.Space = .{ .w = about_box.w, .h = about_bo
 pub const about_at = [2]u16{ about_box.x + about_pad, about_box.y + 1 };
 
 pub const plates = blk: {
-    var table: std.EnumArray(cards.Id, art_base_measure.Rect) = .initUndefined();
-    for (std.enums.values(cards.Id)) |card| {
-        const cell = art_menu_cards.face(@backingInt(card), 0, 0).cell;
+    var table: std.EnumArray(card.Id, art_base_measure.Rect) = .initUndefined();
+    for (std.enums.values(card.Id)) |id| {
+        const cell = art_menu_card.face(@backingInt(id), 0, 0).cell;
         var rect = art_base_measure.flat_rect(.menu, cell, plate_seed[0], plate_seed[1]);
         rect.x -= card_in_sprite;
         rect.y -= card_in_sprite;
-        table.set(card, rect);
+        table.set(id, rect);
     }
     break :blk table;
 };
@@ -54,14 +54,14 @@ pub const plates = blk: {
 comptime {
     for (plates.values) |plate| {
         const empty = plate.w == 0 or plate.h == 0;
-        const wide = plate.x + plate.w > art_menu_card_rows.card_w or plate.y + plate.h >
-            art_menu_card_rows.card_h;
+        const wide = plate.x + plate.w > art_menu_card_row.card_w or plate.y + plate.h >
+            art_menu_card_row.card_h;
         if (empty or wide) @compileError("a card's name plate runs off its card");
     }
     const box = about_box;
     const box_empty = box.w == 0 or box.h == 0;
     const box_wide =
-        box.x + box.w > art_menu_card_rows.folio_w or box.y + box.h > art_menu_card_rows.folio_h;
+        box.x + box.w > art_menu_card_row.folio_w or box.y + box.h > art_menu_card_row.folio_h;
     if (box_empty or box_wide) @compileError("the about box runs off the folio");
 }
 
@@ -74,27 +74,27 @@ pub fn name_look(gold: bool) ui_text.Look {
 
 pub const name_gild = blk: {
     @setEvalBranchQuota(1_000_000);
-    var table: std.EnumArray(cards.Id, bool) = .initUndefined();
-    for (std.enums.values(cards.Id)) |card| table.set(card, cards.info(card).gold);
+    var table: std.EnumArray(card.Id, bool) = .initUndefined();
+    for (std.enums.values(card.Id)) |id| table.set(id, card.info(id).gold);
     break :blk table;
 };
 
 pub const name_lines = name_lines_of(ui_text.lang);
 
-fn name_lines_of(comptime lang: *const UiTextStrings) std.EnumArray(cards.Id, []const u8) {
+fn name_lines_of(comptime lang: *const UiTextStrings) std.EnumArray(card.Id, []const u8) {
     @setEvalBranchQuota(10_000_000);
-    var table: std.EnumArray(cards.Id, []const u8) = .initUndefined();
+    var table: std.EnumArray(card.Id, []const u8) = .initUndefined();
     var bad: []const u8 = "";
-    for (std.enums.values(cards.Id)) |card| {
-        const words = lang.card_texts.get(card);
-        const plate = plates.get(card);
-        const look = name_look(cards.info(card).gold);
+    for (std.enums.values(card.Id)) |id| {
+        const words = lang.card_texts.get(id);
+        const plate = plates.get(id);
+        const look = name_look(card.info(id).gold);
         const strict: ui_text.layout.Space = .{ .w = plate.w, .h = plate.h };
         if (break_name(words.name, words.name_break, strict, look)) |laid| {
-            table.set(card, laid);
+            table.set(id, laid);
         } else {
             bad = bad ++ words.name ++ " (no margin), ";
-            table.set(card, words.name);
+            table.set(id, words.name);
         }
     }
     if (bad.len > 0) @compileError("card names against their plates: " ++ bad);
@@ -131,11 +131,11 @@ fn break_name(
 
 pub const kind_lines = kind_lines_of(ui_text.lang);
 
-pub fn kind_lines_of(comptime lang: *const UiTextStrings) std.EnumArray(cards.Id, []const u8) {
+pub fn kind_lines_of(comptime lang: *const UiTextStrings) std.EnumArray(card.Id, []const u8) {
     @setEvalBranchQuota(1_000_000);
-    var table: std.EnumArray(cards.Id, []const u8) = .initUndefined();
-    for (std.enums.values(cards.Id)) |card| {
-        const card_info = cards.info(card);
+    var table: std.EnumArray(card.Id, []const u8) = .initUndefined();
+    for (std.enums.values(card.Id)) |id| {
+        const card_info = card.info(id);
         const head = lang.binder.kinds.get(card_info.kind);
         const rule: []const u8 = switch (card_info.rule) {
             .field => |field| lang.binder.rule_join ++ lang.binder.fields.get(field),
@@ -146,27 +146,27 @@ pub fn kind_lines_of(comptime lang: *const UiTextStrings) std.EnumArray(cards.Id
             std.fmt.comptimePrint(lang.binder.gold, .{head[1]})
         else
             head[0];
-        table.set(card, first ++ rule);
+        table.set(id, first ++ rule);
     }
     return table;
 }
 
 pub const about_lines = about_lines_of(ui_text.lang);
 
-fn about_lines_of(comptime lang: *const UiTextStrings) std.EnumArray(cards.Id, []const u8) {
+fn about_lines_of(comptime lang: *const UiTextStrings) std.EnumArray(card.Id, []const u8) {
     @setEvalBranchQuota(10_000_000);
-    var table: std.EnumArray(cards.Id, []const u8) = .initUndefined();
+    var table: std.EnumArray(card.Id, []const u8) = .initUndefined();
     const from: u16 = about_pad;
     const about_y = about_at[1] - about_box.y + 2 * art_font.line;
-    for (std.enums.values(cards.Id)) |card| {
-        const words = lang.card_texts.get(card);
+    for (std.enums.values(card.Id)) |id| {
+        const words = lang.card_texts.get(id);
         const body = about_space.wrap(words.about, .{}, from, about_rows);
-        const full = if (cards.info(card).gold)
+        const full = if (card.info(id).gold)
             body ++ "\n" ++ about_space.wrap(words.catch_line, .{}, from, about_rows)
         else
             body;
         about_space.require_at(from, about_y, full, .{}, "card about " ++ words.name);
-        table.set(card, full);
+        table.set(id, full);
     }
     return table;
 }
@@ -186,13 +186,13 @@ test "a hyphen stopgap goes once the plate holds the hyphenated name with its ma
 // every language's card words: present, a catch line on gold cards only, each against its box
 comptime {
     for (ui_text.languages) |lang| {
-        for (std.enums.values(cards.Id)) |card| {
-            const words = lang.card_texts.get(card);
-            const where = @tagName(card);
+        for (std.enums.values(card.Id)) |id| {
+            const words = lang.card_texts.get(id);
+            const where = @tagName(id);
             const wordless = words.name.len == 0 or words.about.len == 0;
             if (wordless) @compileError(where ++ " has no words");
             const has_catch = words.catch_line.len > 0;
-            if (cards.info(card).gold != has_catch) @compileError(where ++ ": catch");
+            if (card.info(id).gold != has_catch) @compileError(where ++ ": catch");
         }
         _ = name_lines_of(lang);
         _ = about_lines_of(lang);

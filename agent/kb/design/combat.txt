@@ -2,7 +2,7 @@ design combat: the user's decisions on combat systems, statuses, magic and shots
 
 - a full modern soulslike overhaul, stamina, i frames on rolls, hit stop and shake kept
   subtle ("dont exaggerate"), rich but readable juice (2026-11-29); numbers live in the
-  comptime table, src/game/fight/combat.zig (stamina, ticks, mana, hit stop), and tests/walks.zig.
+  comptime table, src/game/fight/combat.zig (stamina, ticks, mana, hit stop), and test/walk.zig.
 - moves are a comptime table, a weapon class its deltas on a shared archetype flattened at
   comptime, a Form (human, wolf, cyborg, vampire, leopard) is data (m1 architecture B,
   2026-12-03); all classes get full move sets from the start; classes: rusty sword,

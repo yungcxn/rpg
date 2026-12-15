@@ -76,7 +76,7 @@ agent/workfiles/art/rounds/<asset>.txt
   eyes, glow), never a raw model render (leopard round 6 showed a faceless vampire, the
   user 2026-12-05). Motion: the references' frame count per cycle, still parts pixel still,
   changed px per frame step at most the references' median: px churn <strip> --cell WxH
-  says pass or over against agent/tools/px/churn-refs.txt, our numbers kb/art.txt (round 6 read as a
+  says pass or over against agent/tool/px/churn-refs.txt, our numbers kb/art.txt (round 6 read as a
   3d render).
 - before any art job (the user 2026-12-05, after the old wolf was polished while a newer pick
   waited): check the asset is the one the game shows and still the latest pick
@@ -116,7 +116,7 @@ agent/workfiles/art/rounds/<asset>.txt
 - zig build px -- grade <area|grid> <cw> <ch> [ground] 90 [props]: must pass 90 (catches
   technique: outline, noise, pillow, lumps, volume drift, stiff frames; not ideas).
   zig build test holds every catalog strip at or over its score in
-  tests/grades/floors.txt (-Dbless after a look).
+  test/grade/floors.txt (-Dbless after a look).
 - self critique, a score 1-5 each, fix anything under 4: reads at 1x on grass; poses
   intentional and distinct; arcs and spacing; weight and volume; clean pixels; style
   match next to the user's art.
@@ -166,15 +166,15 @@ tools while drawing:
 
 sounds (a chip sound effect; the critic role judges by ear on a listen page, kb/sound.txt
 techniques only):
-1. a name in recipes.Id (src/game/audio/recipes.zig) and its recipe in audio/recipes/<topic>.zig
-   (blocks in recipes/parts.zig): synth segments (pulse duty 0.125/0.25/0.5, triangle, noise;
-   pitch and volume slide linearly per segment); tools/sfx.zig renders them at build. Every
+1. a name in recipes.Id (src/game/audio/recipe.zig) and its recipe in audio/recipe/<topic>.zig
+   (blocks in recipe/part.zig): synth segments (pulse duty 0.125/0.25/0.5, triangle, noise;
+   pitch and volume slide linearly per segment); tool/sfx.zig renders them at build. Every
    sound reads 0 clicks (meter), held notes hit their pitch.
 2. punch: a short first segment louder than the next; arpeggio: a second segment at a pitch
    factor (fourth x1.335, fifth x1.5); swell: rising volume first. Under 0.5 s; repeats in 2
    variants a few % apart; each segment vol <= 0.45 so 3-4 at once stay below clipping.
 3. fire it where the event happens (Game.sounds.insert); ambient one shots through
    ambience Heard.add (pitch and gain wander); a sound that should never repeat is a bed
-   (ambience/beds.zig, its level per tick in set_beds).
+   (ambience/bed.zig, its level per tick in set_beds).
 4. hear it without ears first: a sim scene recording (zig build listen, zig build loud for rms,
    peak, lufs, clicks; kb/sound.txt), then the listen page.

@@ -1,7 +1,7 @@
 perf: knowledge, measurements (rtx 3070 ti, nvidia 550.163; gpu_ms = ctl probe timestamps)
 
-how: ctl perf <frames> (systems/laps.zig, engine/perf.zig) per part, the F3 view the same;
-tests/perf/ scenes, agent/tools/perf.zig the check (gate --perf). wait (offscreen pace, vsync,
+how: ctl perf <frames> (system/lap.zig, engine/perf.zig) per part, the F3 view the same;
+test/perf/ scenes, agent/tool/perf.zig the check (gate --perf). wait (offscreen pace, vsync,
 fence) is not cost. No stress run (a heavy one crashed the user's system): plain scenes only;
 they keep the gpu at low clocks, so small gpu_ms gains are unmeasurable without the user's OK.
 
@@ -66,17 +66,17 @@ compile loop (zig 0.17.1, 20 cpus; numbers under load, +-10 %):
   @bitCast of a copied byte array per plain array 0.37 s (bool arrays: compare each byte).
 - after the host tool blobs (2026-12-06): whole sema 2.4 s; a one line edit: debug 3 s, release
   fast ~21 s (the llvm floor; llvm re-emits the whole module); a map edit ~1 s more (the world
-  tool's debug compile, map.build runs natively in 16 ms). Measure decls: agent/tools/decls.zig.
+  tool's debug compile, map.build runs natively in 16 ms). Measure decls: agent/tool/decl.zig.
 - -fincremental helps only inside one running watcher (the state lives in the compiler
   process); release fast --watch works too: sema incremental, llvm 20 s, 13 compiler processes.
 - the zig cache key holds the absolute path: two checkouts never share it.
-- items.zig reaches sfx.zig (FormId), so the world tool recompiles on a sound, kit or form edit.
+- item.zig reaches sfx.zig (FormId), so the world tool recompiles on a sound, kit or form edit.
 - hooks run debug: -O ReleaseFast hook.zig recompiled through llvm on every tool edit (74 s
   wall at load 30); debug 2.2 s cold, 0.01 s warm.
 
 build time decisions (the user 2026-12-06): the user plays ReleaseFast, so the target is the
 release fast edit to play time. Comptime data lives as host tool blobs in .zig-cache
-(tools/blob.zig), nothing derived committed; decls.zig fails the gate past 2 s for one decl.
+(tool/blob.zig), nothing derived committed; decl.zig fails the gate past 2 s for one decl.
 
 gate (2026-12-07): one debug test walking the bag's right row through every order (9!) took
 665 s of a 716 s test run: exhaustive walks skip in debug and run filtered ("exhaustive: ") in

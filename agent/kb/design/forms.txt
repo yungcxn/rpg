@@ -33,7 +33,7 @@ design forms: the user's decisions on the forms (morphs)
   level, a level also sets range; no laser: an exaggerated projectile that moves non linearly
   (slow to fast: weight); no pip bar over the head; loading animations kept. Saber: chop the
   ribbon (a tapering crescent), thrust the lance dash, the body dashing with the stab (ease out:
-  level 1 14 px cubic, 2 22 px quartic, 3 32 px expo; tip 1, 1, 2 px; agent/tools/px/forms/
+  level 1 14 px cubic, 2 22 px quartic, 3 32 px expo; tip 1, 1, 2 px; agent/tool/px/form/
   saber.zig).
   2026-12-09: a change into the cyborg keeps the arm last in hand (plays smoother); the cannon
   costs stamina per release, growing with its level like the punch (charge time alone was too

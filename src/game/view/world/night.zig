@@ -2,7 +2,7 @@
 const View = @import("../../View.zig");
 const world_lighting = @import("../../world/lighting.zig");
 const engine_cull = @import("engine:cull.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const overworld = @import("../../overworld.zig");
 
@@ -34,7 +34,7 @@ const glass_from = 0x80;
 pub fn fireflies(hour: f32, tick: u32, look: View, out: *[max_fireflies][2]f32) [][2]f32 {
     if (hour < night_from and hour >= night_to) return out[0..0];
     const ticks = @as(f32, @floatFromInt(tick)) + look.world_t;
-    const seconds = ticks / engine_shaders_layout.ticks_per_second;
+    const seconds = ticks / engine_shader_layout.ticks_per_second;
     var n: usize = 0;
     const flies = overworld.baked.fireflies;
     for (flies[0..@min(flies.len, max_fireflies)], 0..) |spot, i| {
@@ -51,7 +51,7 @@ pub fn fireflies(hour: f32, tick: u32, look: View, out: *[max_fireflies][2]f32) 
 }
 
 pub fn window_glass(
-    out: []engine_shaders_layout.Sprite,
+    out: []engine_shader_layout.Sprite,
     hour: f32,
     cam: [2]f32,
     view: [2]f32,

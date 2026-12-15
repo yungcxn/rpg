@@ -1,13 +1,13 @@
 //! the sound effects: chip voices rendered at build time into one embedded file
 
 const std = @import("std");
-const recipes = @import("recipes");
+const recipe = @import("recipe");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const EngineAudioBank = @import("engine:audio/Bank.zig");
 const engine_audio_panning = @import("engine:audio/panning.zig");
 const engine_audio_synth = @import("engine:audio/synth.zig");
 
-pub const Set = std.EnumSet(recipes.Id);
+pub const Set = std.EnumSet(recipe.Id);
 // a sound's volume as rendered (far sources are quieter)
 // pan runs -`side` hard left to `side` hard right; pitch in 1/`pitch_unit` of the speed
 // a world px offset this far to the side pans as far as sounds go (`widest`)
@@ -49,10 +49,10 @@ test "pan: middle at the listener, sides grow with the offset, capped" {
 }
 
 /// the rendered sounds: clips for the mixer, decoded samples for the tests and tools
-pub const bank = EngineAudioBank.Bank(recipes.Id, &recipes.offsets, @embedFile("sfx_adpcm"));
+pub const bank = EngineAudioBank.Bank(recipe.Id, &recipe.offsets, @embedFile("sfx_adpcm"));
 
 test "every sound has samples, all short but thunder and the tripod's wake" {
-    for (std.enums.values(recipes.Id)) |sound| {
+    for (std.enums.values(recipe.Id)) |sound| {
         const count = bank.decoded(sound).len;
         const long = switch (sound) {
             .thunder, .thunder_near, .tripod_wake, .lightning_strike => true,
@@ -66,13 +66,13 @@ test "every sound has samples, all short but thunder and the tripod's wake" {
 
 test "held notes play at their pitch: goertzel power beats a semitone either side" {
     const EngineDevMeter = @import("engine:dev/Meter.zig");
-    const Note = struct { sound: recipes.Id, from: f32, to: f32, hz: f32 };
+    const Note = struct { sound: recipe.Id, from: f32, to: f32, hz: f32 };
     const notes = [_]Note{
-        .{ .sound = .pickup, .from = 0.06, .to = 0.3, .hz = recipes.c6 * 1.335 },
-        .{ .sound = .bag_open, .from = 0, .to = 0.04, .hz = recipes.a5 },
-        .{ .sound = .bag_open, .from = 0.04, .to = 0.11, .hz = recipes.e6 },
-        .{ .sound = .bag_close, .from = 0, .to = 0.04, .hz = recipes.e6 },
-        .{ .sound = .bag_close, .from = 0.04, .to = 0.11, .hz = recipes.a5 },
+        .{ .sound = .pickup, .from = 0.06, .to = 0.3, .hz = recipe.c6 * 1.335 },
+        .{ .sound = .bag_open, .from = 0, .to = 0.04, .hz = recipe.a5 },
+        .{ .sound = .bag_open, .from = 0.04, .to = 0.11, .hz = recipe.e6 },
+        .{ .sound = .bag_close, .from = 0, .to = 0.04, .hz = recipe.e6 },
+        .{ .sound = .bag_close, .from = 0.04, .to = 0.11, .hz = recipe.a5 },
         .{ .sound = .respawn, .from = 0, .to = 0.08, .hz = 660 },
         .{ .sound = .respawn, .from = 0.08, .to = 0.16, .hz = 440 },
         .{ .sound = .respawn, .from = 0.24, .to = 0.44, .hz = 880 },
@@ -100,7 +100,7 @@ test "every sound is click free by the meter, its tail into silence too, the cra
     const EngineDevMeter = @import("engine:dev/Meter.zig");
     const silence: [engine_audio_synth.rate / 50]i16 = @splat(0);
     var clicking: usize = 0;
-    for (std.enums.values(recipes.Id)) |sound| {
+    for (std.enums.values(recipe.Id)) |sound| {
         // low clocked noise steps (the change, rumble) read as clicks to the meter: lone steps,
         // not pulses; the user wants the crackle (2026-12-03), so those read at most its count
         // as decoded (2026-12-06) and one more click there fails like anywhere else
@@ -127,8 +127,8 @@ const snr_floor_db = 21.0;
 test "every sound survives the codec: snr against its render above the floor" {
     const gpa = std.testing.allocator;
     var worst: f64 = std.math.inf(f64);
-    for (std.enums.values(recipes.Id)) |sound| {
-        const segs = recipes.segments.get(sound);
+    for (std.enums.values(recipe.Id)) |sound| {
+        const segs = recipe.segments.get(sound);
         const pcm = try gpa.alloc(i16, engine_audio_synth.samples_of(segs));
         defer gpa.free(pcm);
         engine_audio_synth.render(segs, pcm);

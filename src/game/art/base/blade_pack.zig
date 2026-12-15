@@ -126,8 +126,8 @@ pub const specs = blk: {
 
 pub const Source = std.math.IntFittingRange(0, names.len - 1);
 
-/// each look's hit (tools/art/blade/looks.zig hit, its cell blade_room.hit_cell_px), one per
-/// weapon look (tools/art/blade/looks.zig Weapon, art_player.sword's weapons: both check it)
+/// each look's hit (tool/art/blade/look.zig hit, its cell blade_room.hit_cell_px), one per
+/// weapon look (tool/art/blade/look.zig Weapon, art_player.sword's weapons: both check it)
 pub const weapons = 10;
 
 pub fn has(comptime name: []const u8) bool {
@@ -174,7 +174,7 @@ pub const Grip = struct { x: i8, y: i8, ang: i16 };
 pub const Grips = [wellchain_specs.len][facings.len][max_frames]Grip;
 pub const Pack = struct { blades: Table, hits: Hits, grips: Grips };
 
-// a lazy decl, not a comptime block: tools/derive/blade_pack.zig imports this for the names and
+// a lazy decl, not a comptime block: tool/derive/blade_pack.zig imports this for the names and
 // the layout alone
 const pack: Pack = blk: {
     @setEvalBranchQuota(1_000_000);

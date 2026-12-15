@@ -2,12 +2,12 @@
 
 const std = @import("std");
 const fight_combat = @import("../fight/combat.zig");
-const fight_classes = @import("../fight/classes.zig");
+const fight_class = @import("../fight/class.zig");
 const Player = @import("../Player.zig");
 const pace = @import("pace.zig");
 const art_player = @import("../art/player.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 const look = @import("look.zig");
 const Form = @import("Form.zig");
 const overworld = &@import("../overworld.zig").baked;
@@ -127,7 +127,7 @@ test "collision stops at the forest edge" {
     var player = Player.init(overworld.spawn);
     run_ticks(&player, .{ .y = -1, .run = true }, 2000);
     const feet_top = player.pos[1] + Player.box_y;
-    try testing.expect(feet_top >= 4 * engine_shaders_layout.tile_px - 0.001);
+    try testing.expect(feet_top >= 4 * engine_shader_layout.tile_px - 0.001);
     try testing.expect(player.pos[1] < overworld.spawn[1]);
 }
 
@@ -143,7 +143,7 @@ test "light chain: a press late in a swing starts the next hit, the third starts
     player.update(.{ .press = .light }, &overworld.solid);
     try testing.expectEqual(fight_combat.Move.light1, player.move);
     try testing.expectEqual(@as(?fight_combat.Move, .light1), player.events.started);
-    const light1_spec = fight_classes.spec(.hedgecutter, .light1);
+    const light1_spec = fight_class.spec(.hedgecutter, .light1);
     run_ticks(&player, .{}, light1_spec.windup + 1);
     player.update(.{ .press = .light }, &overworld.solid);
     var n: usize = 0;
@@ -160,7 +160,7 @@ test "light chain: a press late in a swing starts the next hit, the third starts
 
 test "a press once the blade is out waits for the chain, one in the wind up ages out" {
     const testing = std.testing;
-    const heavy = fight_classes.spec(.reach, .heavy);
+    const heavy = fight_class.spec(.reach, .heavy);
     try testing.expect(heavy.chain_from - heavy.windup > fight_combat.buffer_ticks);
     for ([_]u16{ heavy.windup, 1 }) |at| {
         var player = Player.init(overworld.spawn);
@@ -184,15 +184,15 @@ fn chain_press(player: *Player, press: fight_combat.Press) fight_combat.Move {
 
 test "each class chains its own number of lights, then starts over; heavy into heavy" {
     const testing = std.testing;
-    for (std.enums.values(fight_combat.Weapon)[0..fight_classes.blades]) |w| {
+    for (std.enums.values(fight_combat.Weapon)[0..fight_class.blades]) |w| {
         var player = Player.init(overworld.spawn);
         player.weapon = w;
         player.update(.{ .press = .light }, &overworld.solid);
         var n: u8 = 1;
-        while (player.move != fight_classes.last_light(w)) : (n += 1) {
+        while (player.move != fight_class.last_light(w)) : (n += 1) {
             try testing.expectEqual(fight_combat.lights[n], chain_press(&player, .light));
         }
-        try testing.expectEqual(fight_classes.by_weapon.get(w).lights, n);
+        try testing.expectEqual(fight_class.by_weapon.get(w).lights, n);
         try testing.expectEqual(fight_combat.Move.light1, chain_press(&player, .light));
         try testing.expectEqual(fight_combat.Move.heavy, chain_press(&player, .heavy));
         try testing.expectEqual(fight_combat.Move.heavy2, chain_press(&player, .heavy));
@@ -208,14 +208,14 @@ test "a press too early is gone by the time the move could take it" {
     const used = until_free(&player, .{}, 200);
     try std.testing.expectEqual(fight_combat.Move.light1, player.move);
     try std.testing.expectEqual(
-        @as(usize, fight_classes.spec(.hedgecutter, .light1).total() - 1),
+        @as(usize, fight_class.spec(.hedgecutter, .light1).total() - 1),
         used,
     );
 }
 
 test "a roll cuts a swing only late in its recovery, a parry recovers in full" {
     const testing = std.testing;
-    const light1_spec = fight_classes.spec(.hedgecutter, .light1);
+    const light1_spec = fight_class.spec(.hedgecutter, .light1);
     var player = Player.init(overworld.spawn);
     player.update(.{ .press = .light }, &overworld.solid);
     run_ticks(&player, .{}, light1_spec.windup + light1_spec.active);
@@ -232,7 +232,7 @@ test "a roll cuts a swing only late in its recovery, a parry recovers in full" {
     try testing.expect(player.parrying() or player.mode_ticks == 0);
     player.update(.{ .press = .roll }, &overworld.solid);
     const used = until_free(&player, .{}, 200);
-    try testing.expectEqual(@as(usize, fight_classes.spec(.hedgecutter, .parry).total() - 1), used);
+    try testing.expectEqual(@as(usize, fight_class.spec(.hedgecutter, .parry).total() - 1), used);
 }
 
 test "a parry stands: the guard never steps the player on, whatever the class" {
@@ -249,7 +249,7 @@ test "a parry stands: the guard never steps the player on, whatever the class" {
 test "holding heavy: held past the wind up still the heavy, long a charged swing" {
     const testing = std.testing;
     const cases = [_]struct { hold: u32, want: fight_combat.Move }{
-        .{ .hold = fight_classes.spec(.hedgecutter, .heavy).windup + 4, .want = .heavy },
+        .{ .hold = fight_class.spec(.hedgecutter, .heavy).windup + 4, .want = .heavy },
         .{ .hold = fight_combat.charge_full + 4, .want = .charged },
     };
     for (cases) |c| {
@@ -260,10 +260,10 @@ test "holding heavy: held past the wind up still the heavy, long a charged swing
         try testing.expectEqual(fight_combat.Move.charge, player.move);
         player.update(.{}, &overworld.solid);
         try testing.expectEqual(c.want, player.move);
-        const windup = fight_classes.spec(.hedgecutter, c.want).windup;
+        const windup = fight_class.spec(.hedgecutter, c.want).windup;
         try testing.expectEqual(@as(u32, windup), player.mode_ticks);
-        const paid = fight_classes.spec(.hedgecutter, .heavy).stamina;
-        const extra = fight_classes.spec(.hedgecutter, c.want).stamina - paid;
+        const paid = fight_class.spec(.hedgecutter, .heavy).stamina;
+        const extra = fight_class.spec(.hedgecutter, c.want).stamina - paid;
         try testing.expectEqual(if (c.want == .heavy) @as(f32, 0) else extra, player.events.spend);
     }
 }
@@ -276,7 +276,7 @@ test "a charge walks slowly with its facing kept and steps up; a heavy class sta
         player.weapon = w;
         player.dir = .up;
         player.update(.{ .press = .heavy, .heavy_held = true }, &overworld.solid);
-        run_ticks(&player, .{ .heavy_held = true }, fight_classes.spec(w, .heavy).windup);
+        run_ticks(&player, .{ .heavy_held = true }, fight_class.spec(w, .heavy).windup);
         try testing.expectEqual(fight_combat.Move.charge, player.move);
         const from = player.pos;
         var lifted = false;
@@ -474,7 +474,7 @@ test "a spell without the mana for it is turned down; the cast comes as the wind
     const testing = std.testing;
     var player = Player.init(overworld.spawn);
     player.weapon = .thunder;
-    const price = fight_classes.spec(.thunder, .light1).mana;
+    const price = fight_class.spec(.thunder, .light1).mana;
     player.update(.{ .press = .light, .mana = price - 1 }, &overworld.solid);
     try testing.expect(player.events.no_mana and !player.events.denied and player.mode != .attack);
     player.update(.{ .press = .light, .mana = price }, &overworld.solid);
@@ -488,7 +488,7 @@ test "a spell without the mana for it is turned down; the cast comes as the wind
         }
     }
     try testing.expectEqual(@as(u32, 1), casts);
-    try testing.expectEqual(@as(u32, fight_classes.spec(.thunder, .light1).windup), at);
+    try testing.expectEqual(@as(u32, fight_class.spec(.thunder, .light1).windup), at);
 }
 
 test "a blade has no spell: the spell press alone does nothing" {
@@ -524,8 +524,8 @@ test "morph: the change plays out untouchable, then the wolf fights with its own
     try testing.expect(player.fighter() == .claws);
     player.update(.{ .press = .light }, &overworld.solid);
     try testing.expectEqual(fight_combat.Move.light1, player.move);
-    try testing.expectEqual(fight_classes.spec(.claws, .light1).windup, player.spec().windup);
-    const size: engine_shaders_layout.Size = @bitCast(look.sprite(&player).size);
+    try testing.expectEqual(fight_class.spec(.claws, .light1).windup, player.spec().windup);
+    const size: engine_shader_layout.Size = @bitCast(look.sprite(&player).size);
     try testing.expectEqual(@as(u8, 2), size.w);
 }
 
@@ -566,14 +566,14 @@ test "a press held into the charge never shows its blade, its hit box or its sla
         .{ .press = .heavy, .move = .heavy, .held = heavy },
     };
     for (std.enums.values(fight_combat.Weapon)) |w| for (presses) |c| {
-        if (!fight_classes.spec(w, c.move).charges) continue;
+        if (!fight_class.spec(w, c.move).charges) continue;
         var player = Player.init(overworld.spawn);
         player.weapon = w;
         var press = c.held;
         press.press = c.press;
         player.update(press, &overworld.solid);
         try testing.expectEqual(c.move, player.move);
-        for (0..fight_classes.spec(w, c.move).windup + 3) |_| {
+        for (0..fight_class.spec(w, c.move).windup + 3) |_| {
             try testing.expect(player.sword_box() == null and player.swing_phase() == 0);
             player.update(c.held, &overworld.solid);
         }
@@ -639,7 +639,7 @@ test "a finisher branch waits for a landed blow, a landed blow opens the roll ca
     player.update(.{ .press = .light }, &overworld.solid);
     try t.expectEqual(fight_combat.Move.finisher, player.move);
 
-    const light1_spec = fight_classes.spec(.hedgecutter, .light1);
+    const light1_spec = fight_class.spec(.hedgecutter, .light1);
     try t.expect(light1_spec.cancel_hit < light1_spec.cancel_from);
     for ([_]bool{ false, true }) |landed| {
         player = Player.init(overworld.spawn);

@@ -2,28 +2,28 @@
 
 const std = @import("std");
 const audio_sfx = @import("../../audio/sfx.zig");
-const recipes = @import("recipes");
+const recipe = @import("recipe");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const EngineRng = @import("engine:Rng.zig");
-const engine_audio_makers_call = @import("engine:audio/makers/call.zig");
+const engine_audio_maker_call = @import("engine:audio/maker/call.zig");
 const engine_audio_panning = @import("engine:audio/panning.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
-const beds = @import("beds.zig");
-const call_ids = @import("call_ids.zig");
+const bed = @import("bed.zig");
+const call_id = @import("call_id.zig");
 
 const Heard = @This();
 
-shots: @import("engine:audio/Sounds.zig").Sounds(recipes.Id) = .empty,
-levels: beds.Levels = .initFill(.{}),
+shots: @import("engine:audio/Sounds.zig").Sounds(recipe.Id) = .empty,
+levels: bed.Levels = .initFill(.{}),
 room: EngineAudioMixer.Room = .{},
 calls: Calls = .{},
 tick: u32 = 0,
 
-pub fn add(self: *Heard, sound: recipes.Id, gain: u8, pan: i8) void {
+pub fn add(self: *Heard, sound: recipe.Id, gain: u8, pan: i8) void {
     self.add_pitched(sound, gain, pan, 0);
 }
 
-pub fn add_pitched(self: *Heard, sound: recipes.Id, gain: u8, pan: i8, pitch: i32) void {
+pub fn add_pitched(self: *Heard, sound: recipe.Id, gain: u8, pan: i8, pitch: i32) void {
     const bits = EngineRng.mix(self.tick, @as(u32, @backingInt(sound)) + 100);
     const pitch_off: i32 = @as(i32, @intCast(bits % (2 * pitch_jitter + 1))) - pitch_jitter;
     const down = @as(f32, @floatFromInt(bits >> 8 & 255)) / 255 * gain_jitter;
@@ -32,18 +32,18 @@ pub fn add_pitched(self: *Heard, sound: recipes.Id, gain: u8, pan: i8, pitch: i3
     self.shots.put(sound, jittered, pan, @intCast(std.math.clamp(pitch + pitch_off, -127, 127)));
 }
 
-pub fn add_at(self: *Heard, sound: recipes.Id, offset: [2]f32, reach: f32) void {
+pub fn add_at(self: *Heard, sound: recipe.Id, offset: [2]f32, reach: f32) void {
     const distance = engine_vecmath.len(offset);
     self.add(sound, EngineAudioMixer.falloff(distance, reach), audio_sfx.pan_of(offset[0]));
 }
 
-pub fn bed(self: *Heard, which: beds.Bed, share: f32, pan: i8) void {
+pub fn set_bed(self: *Heard, which: bed.Bed, share: f32, pan: i8) void {
     self.levels.set(which, .{ .gain = EngineAudioMixer.gain_of(share), .pan = pan });
 }
 
 pub fn call_from(
     self: *Heard,
-    c: *const engine_audio_makers_call.Call,
+    c: *const engine_audio_maker_call.Call,
     seed: u32,
     pan: i8,
     away: u8,
@@ -52,7 +52,7 @@ pub fn call_from(
     if (self.calls.len == calls_per_tick_most) return;
     const gain: u8 = @intCast(near_loud - @as(u32, away) * far_quiet / 255);
     self.calls.items[self.calls.len] = .{
-        .call = call_ids.id(c),
+        .call = call_id.id(c),
         .seed = seed,
         .gain = gain,
         .pan = pan,
@@ -69,10 +69,10 @@ pub const gain_jitter = 0.25;
 pub const calls_per_tick_most = 4;
 
 pub const Calls = struct {
-    items: [calls_per_tick_most]engine_audio_makers_call.Event = undefined,
+    items: [calls_per_tick_most]engine_audio_maker_call.Event = undefined,
     len: u8 = 0,
 
-    pub fn slice(self: *const Calls) []const engine_audio_makers_call.Event {
+    pub fn slice(self: *const Calls) []const engine_audio_maker_call.Event {
         return self.items[0..self.len];
     }
 };

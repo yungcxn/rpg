@@ -2,18 +2,18 @@
 // weather, the tick, the camera's cull
 
 const art_player = @import("../../art/player.zig");
-const systems_weapons = @import("../../systems/weapons.zig");
+const system_weapon = @import("../../system/weapon.zig");
 const world_weather = @import("../../world/weather.zig");
-const EntitiesMobs = @import("../../entities/Mobs.zig");
-const EntitiesShots = @import("../../entities/Shots.zig");
+const EntityMobs = @import("../../entity/Mobs.zig");
+const EntityShots = @import("../../entity/Shots.zig");
 const Player = @import("../../Player.zig");
 const PlayerCarry = @import("../../player/Carry.zig");
 const Skilltree = @import("../../Skilltree.zig");
 
-runs: *const systems_weapons.Runs,
+runs: *const system_weapon.Runs,
 player: *const Player,
-shots: *const EntitiesShots,
-mobs: *const EntitiesMobs,
+shots: *const EntityShots,
+mobs: *const EntityMobs,
 skilltree: *const Skilltree,
 carry: *const PlayerCarry,
 blade_look: art_player.sword.BladeLook,

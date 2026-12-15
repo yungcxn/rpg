@@ -1,7 +1,7 @@
 //! sheet art measured at compile time: the run of one colour around a seed, a sprite's ink
 
 const std = @import("std");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 const sheet = @import("sheet.zig");
 
 pub const Rect = struct { x: u16, y: u16, w: u16, h: u16 };
@@ -42,7 +42,7 @@ pub fn flat_rect(
     comptime seed_y: u16,
 ) Rect {
     @setEvalBranchQuota(1_000_000);
-    const origin: engine_shaders_layout.Cell = @bitCast(cell);
+    const origin: engine_shader_layout.Cell = @bitCast(cell);
     const Pixels = struct {
         left: usize,
         top: usize,
@@ -52,18 +52,18 @@ pub fn flat_rect(
         }
     };
     const pixels: Pixels = .{
-        .left = @as(usize, origin.tx) * engine_shaders_layout.tile_px,
-        .top = @as(usize, origin.ty) * engine_shaders_layout.tile_px,
+        .left = @as(usize, origin.tx) * engine_shader_layout.tile_px,
+        .top = @as(usize, origin.ty) * engine_shader_layout.tile_px,
     };
     return runs_around(pixels, seed_x, seed_y);
 }
 
-pub fn px_bounds(sprite: engine_shaders_layout.Sprite) [4]f32 {
-    const cell: engine_shaders_layout.Cell = @bitCast(sprite.cell);
-    const left = @as(usize, cell.tx) * engine_shaders_layout.tile_px;
-    const top = @as(usize, cell.ty) * engine_shaders_layout.tile_px;
-    var bounds = [4]f32{ engine_shaders_layout.tile_px, engine_shaders_layout.tile_px, 0, 0 };
-    for (0..engine_shaders_layout.tile_px) |y| for (0..engine_shaders_layout.tile_px) |x| {
+pub fn px_bounds(sprite: engine_shader_layout.Sprite) [4]f32 {
+    const cell: engine_shader_layout.Cell = @bitCast(sprite.cell);
+    const left = @as(usize, cell.tx) * engine_shader_layout.tile_px;
+    const top = @as(usize, cell.ty) * engine_shader_layout.tile_px;
+    var bounds = [4]f32{ engine_shader_layout.tile_px, engine_shader_layout.tile_px, 0, 0 };
+    for (0..engine_shader_layout.tile_px) |y| for (0..engine_shader_layout.tile_px) |x| {
         if (sheet.pixel(left + x, top + y) == 0) continue;
         const fx: f32 = @floatFromInt(x);
         const fy: f32 = @floatFromInt(y);

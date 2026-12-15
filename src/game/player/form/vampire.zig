@@ -3,12 +3,12 @@
 const Form = @import("../Form.zig");
 const pace = @import("../pace.zig");
 const human = @import("human.zig");
-const art_forms_vampire = @import("../../art/forms/vampire.zig");
+const art_form_vampire = @import("../../art/form/vampire.zig");
 
 pub const row: Form = .{
     .weapon = null,
     .armed = false,
-    .look = art_forms_vampire.look,
+    .look = art_form_vampire.look,
     .levels = &levels,
     .tiles_wide = 1,
     .walk = 1.1,
@@ -24,8 +24,8 @@ pub const row: Form = .{
 };
 
 const levels = [1]Form.Cells{.{
-    .look = art_forms_vampire.look,
-    .morph = art_forms_vampire.morph,
-    .change_in = &art_forms_vampire.change_in,
-    .change_out = &art_forms_vampire.change_out,
+    .look = art_form_vampire.look,
+    .morph = art_form_vampire.morph,
+    .change_in = &art_form_vampire.change_in,
+    .change_out = &art_form_vampire.change_out,
 }};

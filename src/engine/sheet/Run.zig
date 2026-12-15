@@ -1,7 +1,7 @@
 //! a three slice row of hud cells: a left cap, the middle repeated across, a right cap
 
 const std = @import("std");
-const shaders_layout = @import("engine:shaders/layout.zig");
+const shader_layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
 
 const Run = @This();
@@ -15,7 +15,7 @@ right_px: f32,
 step_px: f32,
 
 /// the row across `width` px from `x`, the sprites it wrote
-pub fn draw(run: Run, out: []shaders_layout.Sprite, x: f32, y: f32, width: f32) usize {
+pub fn draw(run: Run, out: []shader_layout.Sprite, x: f32, y: f32, width: f32) usize {
     out[0] = cell.hud(x, y, run.cells[0]);
     var n: usize = 1;
     const right = x + width - run.right_px;
@@ -38,7 +38,7 @@ pub fn slot(i: usize, count: usize) usize {
 
 test "a run: caps at both ends, middles between, the last pulled in to the right cap" {
     const run: Run = .{ .cells = .{ 1, 2, 3 }, .left_px = 8, .right_px = 8, .step_px = 8 };
-    var out: [8]shaders_layout.Sprite = undefined;
+    var out: [8]shader_layout.Sprite = undefined;
     const n = run.draw(&out, 0, 0, 36);
     try std.testing.expectEqual(@as(usize, 5), n);
     try std.testing.expectEqual(@as(u32, 1), out[0].cell);

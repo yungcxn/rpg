@@ -3,7 +3,7 @@
 const std = @import("std");
 const engine_text = @import("engine:text.zig");
 const art_font = @import("../art/font.zig");
-const art_base_font_faces = @import("../art/base/font_faces.zig");
+const art_base_font_face = @import("../art/base/font_face.zig");
 const art_base_ink = @import("../art/base/ink.zig");
 const TextStrings = @import("text/Strings.zig");
 const build_options = @import("build_options");
@@ -41,8 +41,8 @@ pub const glyph_count = art_font.chars.len;
 
 // the faces a box draws its plain and bold runs in; drop: letters may sink a px as they type
 pub const Look = struct {
-    plain: art_base_font_faces.Face = .plain,
-    bold: art_base_font_faces.Face = .bold,
+    plain: art_base_font_face.Face = .plain,
+    bold: art_base_font_face.Face = .bold,
     drop: bool = false,
     line: u8 = art_font.line,
 };
@@ -94,7 +94,7 @@ pub fn drop(look: Look) i32 {
 }
 
 // bold in the bold face glints gild along the run
-pub fn faces(style: Style, look: Look) [2]?art_base_font_faces.Face {
+pub fn faces(style: Style, look: Look) [2]?art_base_font_face.Face {
     return switch (style) {
         .plain => .{ look.plain, null },
         .bold => .{ look.bold, if (look.bold == .bold) .gild else null },
@@ -106,8 +106,8 @@ const Inked = struct { x0: u8, x1: u8, y0: u8, y1: u8 };
 
 const inked = blk: {
     @setEvalBranchQuota(100_000);
-    var table: std.EnumArray(art_base_font_faces.Face, [glyph_count]Inked) = .initUndefined();
-    for (std.enums.values(art_base_font_faces.Face)) |face| {
+    var table: std.EnumArray(art_base_font_face.Face, [glyph_count]Inked) = .initUndefined();
+    for (std.enums.values(art_base_font_face.Face)) |face| {
         var row: [glyph_count]Inked = undefined;
         for (&row, 0..) |*box_of, i| {
             const ink = art_base_ink.tile(i, art_font.rows.get(face));
@@ -118,7 +118,7 @@ const inked = blk: {
     break :blk table;
 };
 
-pub fn box(face: art_base_font_faces.Face, glyph: usize) Inked {
+pub fn box(face: art_base_font_face.Face, glyph: usize) Inked {
     return inked.get(face)[glyph];
 }
 

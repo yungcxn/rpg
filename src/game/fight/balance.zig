@@ -4,8 +4,8 @@
 // balance
 const std = @import("std");
 const combat = @import("combat.zig");
-const classes = @import("classes.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const class = @import("class.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 
 pub const Row = struct {
     weapon: combat.Weapon,
@@ -17,7 +17,7 @@ pub const Row = struct {
     chain_area: f32 = 0,
 
     pub fn chain_dps(self: Row) f32 {
-        return self.chain_damage / self.chain_ticks * engine_shaders_layout.ticks_per_second;
+        return self.chain_damage / self.chain_ticks * engine_shader_layout.ticks_per_second;
     }
 
     pub fn stamina_per_hp(self: Row) f32 {
@@ -30,22 +30,22 @@ fn float(x: anytype) f32 {
 }
 
 pub fn row(comptime weapon: combat.Weapon) Row {
-    const class = classes.by_weapon.getPtrConst(weapon);
+    const class_row = class.by_weapon.getPtrConst(weapon);
     var out: Row = .{ .weapon = weapon };
-    for (combat.lights[0..class.lights], 0..) |move, index| {
-        const spec = class.moves.get(move);
-        const last = index == class.lights - 1;
+    for (combat.lights[0..class_row.lights], 0..) |move, index| {
+        const spec = class_row.moves.get(move);
+        const last = index == class_row.lights - 1;
         // a light goes on at its chain point; the finisher plays out whole
-        out.chain_damage += float(cut_damage(weapon, move, spec.damage + class.mob_bonus));
+        out.chain_damage += float(cut_damage(weapon, move, spec.damage + class_row.mob_bonus));
         out.chain_ticks += if (last) float(spec.total()) else float(spec.chain_from);
         out.chain_stamina += spec.stamina;
-        out.chain_area += spec.reach * spec.sweep / float(class.lights);
+        out.chain_area += spec.reach * spec.sweep / float(class_row.lights);
     }
     return out;
 }
 
 pub const rows = blk: {
-    const blades = classes.all_blades;
+    const blades = class.all_blades;
     var out: [blades.len]Row = undefined;
     for (blades, 0..) |w, i| out[i] = row(w);
     break :blk out;
@@ -90,7 +90,7 @@ test "balance: the classes off the band and off the reach rule are the known one
 
 // what a move lands on each thing in its reach: Shears' snips cut twice, the second weaker
 fn cut_damage(weapon: combat.Weapon, move: combat.Move, damage: u16) u16 {
-    const weapons_shears = @import("weapons/shears.zig");
-    return if (weapon == .shears and weapons_shears.snips(move)) damage +
-        weapons_shears.second(damage) else damage;
+    const weapon_shears = @import("weapon/shears.zig");
+    return if (weapon == .shears and weapon_shears.snips(move)) damage +
+        weapon_shears.second(damage) else damage;
 }

@@ -34,7 +34,7 @@ clip (a page's own helpers must not reuse review.js names: clip, steps, show: a 
 const stops review.js, the page stays empty). One step, its clips (left | right, or the
 options a b c): all start together and loop at the shortest's length (two paces: render the
 faster one on in ambience to the slower's length, or the slower loses its end), one heard
-at a time; tools/listen/Clip.zig mute and swap make an option's clip from the game's; a
+at a time; tool/listen/Clip.zig mute and swap make an option's clip from the game's; a
 file:// screenshot shows the layout only, its clips "could not load"; f (or a click on a
 side) swaps the gains at one instant (3 ms glide, no click); a click on
 a side starts playing it, on the side playing stops (no play button: the user 2026-12-04);
@@ -61,6 +61,6 @@ the class, level <class> n, then kind 0 crab and mob 0 recover 6000 (robot 0's h
 tp 21 23: stand at 22 23 facing left). The crab is low (the player stays visible), melee, 10 hp;
 the grazer dies in a chain, the banger is drawn over the player. A shot every 2 ticks (ms 33),
 crop 128x80 around the player; the page url ends in index.html#n (a dir url lists subdirs).
-listen clips (tools/listen/<class>.zig): an opened mob turns the next light into the riposte and the
+listen clips (tool/listen/<class>.zig): an opened mob turns the next light into the riposte and the
 chain stops: mob 0 recover 60000 before each press keeps it standing; knockback carries the
 still mob past a short reach, so a later twist misses: show it in another clip.

@@ -14,7 +14,7 @@ const RendererPipeline = @import("engine:Renderer/Pipeline.zig");
 const RendererSync = @import("engine:Renderer/Sync.zig");
 const RendererCommand = @import("engine:Renderer/Command.zig");
 const RendererResources = @import("engine:Renderer/Resources.zig");
-const shaders_layout = @import("engine:shaders/layout.zig");
+const shader_layout = @import("engine:shader/layout.zig");
 const RendererProbe = @import("engine:Renderer/Probe.zig");
 const frame_stats = @import("engine:frame_stats.zig");
 const perf = @import("engine:perf.zig");
@@ -50,7 +50,7 @@ timestamp_pool: c.VkQueryPool,
 ms_per_timestamp_tick: f32,
 gpu_ms: f32 = 0,
 probe: RendererProbe = .{},
-tints: [shaders_layout.tints_max][16]u4,
+tints: [shader_layout.tints_max][16]u4,
 
 pub fn init(config: frame.Config, platform: *const Platform) renderer_vk_result.Error!@This() {
     const base = try RendererBase.init(alloc, platform, platform.title);
@@ -229,10 +229,10 @@ fn rgb_word(rgb: [3]f32) u32 {
 
 fn draw_frame(
     self: *@This(),
-    push: *shaders_layout.Push,
-    sprites: []const shaders_layout.Sprite,
-    lights: []const shaders_layout.Light,
-    remaps: shaders_layout.Remaps,
+    push: *shader_layout.Push,
+    sprites: []const shader_layout.Sprite,
+    lights: []const shader_layout.Light,
+    remaps: shader_layout.Remaps,
     viewport: [4]f32,
     clear: [4]f32,
     readback: ?c.VkBuffer,
@@ -270,12 +270,12 @@ fn draw_frame(
     try self.sync.draw_fence_reset(frame_index);
 
     const resources = &self.resources;
-    const sprite_slot = resources.sprites.write(frame_index, shaders_layout.Sprite, sprites);
-    var packed_lights: [shaders_layout.max_lights]shaders_layout.PackedLight = undefined;
-    const capped = packed_lights[0..@min(lights.len, shaders_layout.max_lights)];
+    const sprite_slot = resources.sprites.write(frame_index, shader_layout.Sprite, sprites);
+    var packed_lights: [shader_layout.max_lights]shader_layout.PackedLight = undefined;
+    const capped = packed_lights[0..@min(lights.len, shader_layout.max_lights)];
     for (capped, lights[0..capped.len]) |*packed_light, light| packed_light.* = .of(light);
-    const light_slot = resources.lights.write(frame_index, shaders_layout.PackedLight, capped);
-    const remaps_at = @offsetOf(shaders_layout.Lights, "remaps");
+    const light_slot = resources.lights.write(frame_index, shader_layout.PackedLight, capped);
+    const remaps_at = @offsetOf(shader_layout.Lights, "remaps");
     resources.lights.write_at(frame_index, remaps_at, std.mem.asBytes(&remaps));
     push.light_count = light_slot[1];
 
@@ -401,28 +401,28 @@ pub fn render(self: *@This(), drawn: frame.Frame) renderer_vk_result.Error!void 
 
     var palette: [16]u32 = undefined;
     for (&palette, drawn.palette, drawn.ramps) |*entry, rgb, ramp| {
-        entry.* = rgb & rgb_mask | @as(u32, @as(u8, @bitCast(ramp))) << shaders_layout.ramp_shift;
+        entry.* = rgb & rgb_mask | @as(u32, @as(u8, @bitCast(ramp))) << shader_layout.ramp_shift;
     }
-    var push = shaders_layout.Push{
+    var push = shader_layout.Push{
         .palette = palette,
         .cam = drawn.cam,
         .view = fit_now.view,
         .map_size = self.resources.map_size,
         .time = drawn.time,
         .scale = fit_now.scale,
-        .ambient = shaders_layout.luma_of(rgb_word(drawn.ambient)),
-        .sun = shaders_layout.luma_of(rgb_word(drawn.sun)),
+        .ambient = shader_layout.luma_of(rgb_word(drawn.ambient)),
+        .sun = shader_layout.luma_of(rgb_word(drawn.sun)),
         .sun_shadow = drawn.sun_shadow,
         .light_count = 0,
-        .flags = @bitCast(shaders_layout.Flags{
+        .flags = @bitCast(shader_layout.Flags{
             .impact = drawn.impact,
             .no_shadows = !drawn.shadows,
             .no_normals = !drawn.normals,
             .no_clouds = !drawn.clouds,
             .no_wind = !drawn.wind,
-            .gust = @intCast(level(drawn.gust - 1, shaders_layout.gust_levels)),
+            .gust = @intCast(level(drawn.gust - 1, shader_layout.gust_levels)),
             .clear = drawn.clear_color,
-            .fog = @intCast(level(drawn.fog, shaders_layout.fog_levels)),
+            .fog = @intCast(level(drawn.fog, shader_layout.fog_levels)),
             .glow = drawn.glow,
         }),
         .viewport_x = fit_now.viewport[0],
@@ -440,7 +440,7 @@ pub fn render(self: *@This(), drawn: frame.Frame) renderer_vk_result.Error!void 
         &push,
         drawn.sprites,
         drawn.lights,
-        shaders_layout.Remaps.of(drawn.warm, &self.tints),
+        shader_layout.Remaps.of(drawn.warm, &self.tints),
         fit_now.viewport,
         clear,
         readback,

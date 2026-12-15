@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const fight_combat = @import("../fight/combat.zig");
-const fight_forms = @import("../fight/forms.zig");
+const fight_form = @import("../fight/form.zig");
 const audio_kit = @import("../audio/kit.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 
@@ -19,12 +19,12 @@ pub const Cells = struct {
     bodies: std.enums.EnumArray(fight_combat.Motion, ?EngineSheetStrip.Strips) = .initFill(null),
 };
 
-// what a dash leaves behind: afterimages of the body (the landing ring: systems/forms/cyborg.zig)
+// what a dash leaves behind: afterimages of the body (the landing ring: system/form/cyborg.zig)
 pub const Trail = struct { images: u8 = 0 };
 
 weapon: ?fight_combat.Weapon,
 armed: bool = true,
-// the swap key cycles the cyborg's own arms (fight/forms/cyborg.zig), not the right hand's
+// the swap key cycles the cyborg's own arms (fight/form/cyborg.zig), not the right hand's
 arms: bool = false,
 look: EngineSheetStrip.Look,
 levels: []const Cells,
@@ -48,7 +48,7 @@ pub fn cells(self: *const Form, scariness: u3) *const Cells {
 }
 
 // the file of each form: its `row` (the cells, speeds, gauge and sound kit of the body)
-pub const files = std.EnumArray(fight_forms.Id, type).init(.{
+pub const files = std.EnumArray(fight_form.Id, type).init(.{
     .human = @import("form/human.zig"),
     .wolf = @import("form/wolf.zig"),
     .cyborg = @import("form/cyborg.zig"),
@@ -57,13 +57,13 @@ pub const files = std.EnumArray(fight_forms.Id, type).init(.{
 });
 
 pub const forms = blk: {
-    var out: std.EnumArray(fight_forms.Id, Form) = undefined;
-    for (std.enums.values(fight_forms.Id)) |id| out.set(id, files.get(id).row);
+    var out: std.EnumArray(fight_form.Id, Form) = undefined;
+    for (std.enums.values(fight_form.Id)) |id| out.set(id, files.get(id).row);
     break :blk out;
 };
 
 comptime {
-    for (std.enums.values(fight_forms.Id)) |id| {
+    for (std.enums.values(fight_form.Id)) |id| {
         const f = forms.get(id);
         if (f.levels.len == 0) @compileError(@tagName(id) ++ " has no level");
         if (id != .human) for (f.levels) |level| {

@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const text = @import("text.zig");
-const speakers = @import("speakers.zig");
+const speaker = @import("speaker.zig");
 const TextStrings = @import("text/Strings.zig");
 
 pub const width = 298;
@@ -10,15 +10,15 @@ pub const rows = 3;
 pub const page_break = '\x0c';
 
 pub const Voice = enum { person, machine };
-const entities_interactables = @import("../entities/interactables.zig");
+const entity_interactable = @import("../entity/interactable.zig");
 
 pub const Speech = struct {
     who: []const u8,
     voice: Voice,
-    speaker: *const speakers.Row,
+    speaker: *const speaker.Row,
     pages: []const []const u8,
 
-    pub fn pace(self: Speech) speakers.Pace {
+    pub fn pace(self: Speech) speaker.Pace {
         return self.speaker.pace;
     }
 };
@@ -28,22 +28,22 @@ pub const vending_empty = signs_and_people(text.lang).vending;
 pub const signs = signs_of(text.lang);
 
 // whose voice each of the world's texts is read in
-const sign_speakers = std.EnumArray(entities_interactables.Text, *const speakers.Row).init(.{
-    .east_road = &speakers.sign,
-    .live_cable = &speakers.sign,
-    .thorns = &speakers.sign,
-    .dish = &speakers.dish,
-    .locked_door = &speakers.sign,
-    .well = &speakers.sign,
+const sign_speakers = std.EnumArray(entity_interactable.Text, *const speaker.Row).init(.{
+    .east_road = &speaker.sign,
+    .live_cable = &speaker.sign,
+    .thorns = &speaker.sign,
+    .dish = &speaker.dish,
+    .locked_door = &speaker.sign,
+    .well = &speaker.sign,
 });
 
 /// what each of the world's texts says in a language (entities_interactables.Text names them)
 pub fn signs_of(comptime strings: *const TextStrings) std.EnumArray(
-    entities_interactables.Text,
+    entity_interactable.Text,
     Speech,
 ) {
-    var out: std.EnumArray(entities_interactables.Text, Speech) = undefined;
-    for (std.enums.values(entities_interactables.Text)) |sign| {
+    var out: std.EnumArray(entity_interactable.Text, Speech) = undefined;
+    for (std.enums.values(entity_interactable.Text)) |sign| {
         out.set(sign, speech(strings.signs.get(sign), .machine, sign_speakers.get(sign)));
     }
     return out;
@@ -54,18 +54,18 @@ fn signs_and_people(comptime strings: *const TextStrings) struct {
     vending: Speech,
 } {
     return .{
-        .princess = speech(strings.replies.get(.princess).get(.human).?, .person, &speakers.person),
-        .vending = speech(strings.replies.get(.vending).get(.human).?, .machine, &speakers.machine),
+        .princess = speech(strings.replies.get(.princess).get(.human).?, .person, &speaker.person),
+        .vending = speech(strings.replies.get(.vending).get(.human).?, .machine, &speaker.machine),
     };
 }
 
-pub const letter_ticks = (speakers.Pace{}).letter;
+pub const letter_ticks = (speaker.Pace{}).letter;
 
-pub fn cost(letter: u8, pace: speakers.Pace) u16 {
+pub fn cost(letter: u8, pace: speaker.Pace) u16 {
     return if (text.marker(letter) != null) 0 else pace.letter;
 }
 
-pub fn pause(letter: u8, pace: speakers.Pace) u16 {
+pub fn pause(letter: u8, pace: speaker.Pace) u16 {
     return switch (letter) {
         ',' => pace.comma,
         '.', '!', '?' => pace.stop,
@@ -73,7 +73,7 @@ pub fn pause(letter: u8, pace: speakers.Pace) u16 {
     };
 }
 
-pub fn shown(page: []const u8, ticks: u32, pace: speakers.Pace) usize {
+pub fn shown(page: []const u8, ticks: u32, pace: speaker.Pace) usize {
     var elapsed: u32 = 0;
     for (page, 0..) |letter, i| {
         elapsed += cost(letter, pace);
@@ -83,7 +83,7 @@ pub fn shown(page: []const u8, ticks: u32, pace: speakers.Pace) usize {
     return page.len;
 }
 
-pub fn type_ticks(page: []const u8, pace: speakers.Pace) u16 {
+pub fn type_ticks(page: []const u8, pace: speaker.Pace) u16 {
     var total: u16 = 0;
     for (page, 0..) |letter, i| {
         total += cost(letter, pace) + if (i + 1 < page.len) pause(letter, pace) else 0;
@@ -91,7 +91,7 @@ pub fn type_ticks(page: []const u8, pace: speakers.Pace) u16 {
     return total;
 }
 
-pub fn speech(comptime words: TextStrings.Said, ink: Voice, speaker: *const speakers.Row) Speech {
+pub fn speech(comptime words: TextStrings.Said, ink: Voice, person: *const speaker.Row) Speech {
     const who = words.who;
     const said = words.said;
     @setEvalBranchQuota(1_000_000);
@@ -103,7 +103,7 @@ pub fn speech(comptime words: TextStrings.Said, ink: Voice, speaker: *const spea
         if (banned(t)) |word| @compileError("\"" ++ word ++ "\" breaks the hard rule in: " ++ t);
         out = out ++ wrap(t);
     }
-    return .{ .who = who, .voice = ink, .speaker = speaker, .pages = out };
+    return .{ .who = who, .voice = ink, .speaker = person, .pages = out };
 }
 
 // the hard rule (kb/hard-rules.txt): no gods, worship, shrines or rites, no angels, in any line
@@ -191,7 +191,7 @@ test "the dish speaks long enough to turn a page, each page within the rows" {
 }
 
 test "typing: two ticks a letter, pauses after commas and sentence ends" {
-    const p: speakers.Pace = .{};
+    const p: speaker.Pace = .{};
     const page = "Hi, a.b";
     try std.testing.expectEqual(@as(usize, 0), shown(page, 1, p));
     try std.testing.expectEqual(@as(usize, 1), shown(page, 2, p));
@@ -207,7 +207,7 @@ test "typing: two ticks a letter, pauses after commas and sentence ends" {
 
 test "typing: each speaker at its own pace, a machine faster than the princess" {
     const page = "Hi, a.b";
-    const slow: speakers.Pace = .{ .letter = 3, .comma = 9, .stop = 18 };
+    const slow: speaker.Pace = .{ .letter = 3, .comma = 9, .stop = 18 };
     try std.testing.expectEqual(@as(usize, 1), shown(page, 3, slow));
     try std.testing.expectEqual(@as(u16, 7 * 3 + 9 + 18), type_ticks(page, slow));
     const fast = vending_empty.pace();

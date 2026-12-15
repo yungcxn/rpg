@@ -2,21 +2,21 @@
 
 const std = @import("std");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
-const engine_audio_makers_call = @import("engine:audio/makers/call.zig");
+const engine_audio_maker_call = @import("engine:audio/maker/call.zig");
 const engine_audio_synth = @import("engine:audio/synth.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
-const calls = @import("calls.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
+const call = @import("call.zig");
 const ambience = @import("../ambience.zig");
 const Where = @import("Where.zig");
-const recipes = @import("recipes");
-const beds = @import("beds.zig");
+const recipe = @import("recipe");
+const bed = @import("bed.zig");
 const ground = @import("../ground.zig");
 const Heard = @import("Heard.zig");
-const call_ids = @import("call_ids.zig");
-const tables = @import("tables.zig");
+const call_id = @import("call_id.zig");
+const table = @import("table.zig");
 
-pub fn heard(from: u32, ticks: u32, where: Where) std.enums.EnumArray(recipes.Id, u32) {
-    var counts = std.enums.EnumArray(recipes.Id, u32).initFill(0);
+pub fn heard(from: u32, ticks: u32, where: Where) std.enums.EnumArray(recipe.Id, u32) {
+    var counts = std.enums.EnumArray(recipe.Id, u32).initFill(0);
     var moment = where;
     for (from..from + ticks) |t| {
         moment.tick = @intCast(t);
@@ -25,10 +25,10 @@ pub fn heard(from: u32, ticks: u32, where: Where) std.enums.EnumArray(recipes.Id
     return counts;
 }
 
-pub const Counts = [call_ids.table.len]u32;
+pub const Counts = [call_id.table.len]u32;
 
-pub fn index_of(call: *const engine_audio_makers_call.Call) usize {
-    return call_ids.id(call);
+pub fn index_of(animal_call: *const engine_audio_maker_call.Call) usize {
+    return call_id.id(animal_call);
 }
 
 pub fn called(from: u32, ticks: u32, where: Where) Counts {
@@ -42,22 +42,22 @@ pub fn called(from: u32, ticks: u32, where: Where) Counts {
     return counts;
 }
 
-pub fn total(counts: Counts, of: []const *const engine_audio_makers_call.Call) u32 {
+pub fn total(counts: Counts, of: []const *const engine_audio_maker_call.Call) u32 {
     var sum: u32 = 0;
-    for (of) |call| sum += counts[index_of(call)];
+    for (of) |animal_call| sum += counts[index_of(animal_call)];
     return sum;
 }
 
 pub fn render(gpa: std.mem.Allocator, where: Where, seconds: u32) ![]i16 {
     const Mixer = EngineAudioMixer;
-    const frames = engine_audio_synth.rate / engine_shaders_layout.ticks_per_second;
+    const frames = engine_audio_synth.rate / engine_shader_layout.ticks_per_second;
     const out = try gpa.alloc(
         i16,
-        seconds * engine_shaders_layout.ticks_per_second * frames * Mixer.channels,
+        seconds * engine_shader_layout.ticks_per_second * frames * Mixer.channels,
     );
-    var mixer: Mixer = .init(tables.all);
+    var mixer: Mixer = .init(table.all);
     var moment = where;
-    for (0..seconds * engine_shaders_layout.ticks_per_second) |i| {
+    for (0..seconds * engine_shader_layout.ticks_per_second) |i| {
         moment.tick = @intCast(i);
         const heard_now = ambience.sounds(moment);
         for (heard_now.shots.slice()) |shot| {
@@ -81,17 +81,17 @@ pub fn at_hour(hour: f32, near: ground.Near) Where {
     return .{ .tick = 0, .hour = hour, .near = near, .at = @splat(0) };
 }
 
-pub fn bed_gain(sounds: Heard, which: beds.Bed) u8 {
+pub fn bed_gain(sounds: Heard, which: bed.Bed) u8 {
     return sounds.levels.get(which).gain;
 }
 
-pub const day_birds = [_]*const engine_audio_makers_call.Call{
-    &calls.lark,      &calls.yellowhammer,
-    &calls.wren,      &calls.chaffinch,
-    &calls.great_tit, &calls.blackbird,
-    &calls.pigeon,    &calls.reed_warbler,
-    &calls.coot,      &calls.crow,
+pub const day_birds = [_]*const engine_audio_maker_call.Call{
+    &call.lark,      &call.yellowhammer,
+    &call.wren,      &call.chaffinch,
+    &call.great_tit, &call.blackbird,
+    &call.pigeon,    &call.reed_warbler,
+    &call.coot,      &call.crow,
 };
-pub const night_calls = [_]*const engine_audio_makers_call.Call{
-    &calls.owl, &calls.ke_wick, &calls.fox, &calls.nightjar,
+pub const night_calls = [_]*const engine_audio_maker_call.Call{
+    &call.owl, &call.ke_wick, &call.fox, &call.nightjar,
 };

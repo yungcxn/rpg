@@ -71,7 +71,7 @@ every task:
    the session ends, /clear) or after several subjobs, never per step; between them keep
    working. Only with a green gate and code or tool changes: the user commits (one author a
    commit, the org's co-author trailer would add a second); never commit or push. The session
-   runs the full gate (zig run agent/tools/gate.zig -- --gpu --full, green) whenever work
+   runs the full gate (zig run agent/tool/gate.zig -- --gpu --full, green) whenever work
    finishes, always before the line (the user 2026-12-12; the commit hook no longer gates, it
    only refuses files of 50 MB or more). The line:
    ! bash -ic 'cd ~/Documents/rpg && xgit "<terse message>"' 2>&1 | tail -3
@@ -149,7 +149,7 @@ layering: no import cycle between two branches (two children of one folder, x.zi
 one child), a file may import up its own branch; a function takes the state it needs, never a
 much wider parent (kb/design/code.txt).
 
-tests: units in the file they test; integration and end to end in tests/ with reusable
+tests: units in the file they test; integration and end to end in test/ with reusable
 verifiers, except tests needing game internals: test_<topic>.zig beside the part they drive.
 Headless, scripted, fixed timestep and seed, deterministic, parallel (no shared globals, fixed
 paths or ports). New logic ships with tests; every bug fix adds one that fails

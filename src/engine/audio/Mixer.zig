@@ -1,14 +1,14 @@
 //! sums the voices and beds into one stereo stream with a gliding room echo, pure, no allocation
 
-const shaders_layout = @import("engine:shaders/layout.zig");
+const shader_layout = @import("engine:shader/layout.zig");
 const std = @import("std");
 const synth = @import("engine:audio/synth.zig");
-const makers_bed = @import("engine:audio/makers/bed.zig");
-const makers_cricket = @import("engine:audio/makers/cricket.zig");
-const makers_rustle = @import("engine:audio/makers/rustle.zig");
+const maker_bed = @import("engine:audio/maker/bed.zig");
+const maker_cricket = @import("engine:audio/maker/cricket.zig");
+const maker_rustle = @import("engine:audio/maker/rustle.zig");
 const Limiter = @import("engine:audio/Limiter.zig");
 const panning = @import("engine:audio/panning.zig");
-const makers_call = @import("engine:audio/makers/call.zig");
+const maker_call = @import("engine:audio/maker/call.zig");
 const adpcm = @import("engine:audio/adpcm.zig");
 
 const Mixer = @This();
@@ -16,7 +16,7 @@ const Mixer = @This();
 pub const voices = 16;
 pub const channels = 2;
 // the most frames one fixed tick renders (tick_frames), a buffer's size
-pub const tick_frames_most = synth.rate / shaders_layout.ticks_per_second + 1;
+pub const tick_frames_most = synth.rate / shader_layout.ticks_per_second + 1;
 const lowpass_hz = 7000;
 const lowpass = 1 - @exp(-std.math.tau * lowpass_hz / @as(f32, synth.rate));
 const longest_echo_ms = 250;
@@ -38,20 +38,20 @@ const frac_bits = 8;
 pub const Level = struct { gain: u8 = 0, pan: i8 = 0, drive: u8 = 0 };
 
 pub const Bed = union(enum) {
-    noise: makers_bed.Spec,
-    cricket: makers_cricket.Spec,
-    rustle: makers_rustle.Spec,
+    noise: maker_bed.Spec,
+    cricket: maker_cricket.Spec,
+    rustle: maker_rustle.Spec,
 };
 const BedState = union(enum) {
-    noise: makers_bed.State,
-    cricket: makers_cricket.State,
-    rustle: makers_rustle.State,
+    noise: maker_bed.State,
+    cricket: maker_cricket.State,
+    rustle: maker_rustle.State,
 };
 
 /// what a game hands its mixer once: sounds and calls a voice names by id, the beds by slot
 pub const Tables = struct {
     clips: []const adpcm.Clip = &.{},
-    calls: []const makers_call.Call = &.{},
+    calls: []const maker_call.Call = &.{},
     beds: []const Bed = &.{},
     // the master bus level ahead of the limiter
     volume: f32 = 1,
@@ -81,9 +81,9 @@ echo_lowpass: f32 = 0,
 room: Room = .{},
 room_now: Room = .{},
 echo_delay_samples: f32 = 80.0 * synth.rate / 1000,
-bed_state: [makers_bed.max]BedState = undefined,
-bed_level: [makers_bed.max]Level = @splat(.{}),
-calls: [makers_call.voices]makers_call.Voice = @splat(.{}),
+bed_state: [maker_bed.max]BedState = undefined,
+bed_level: [maker_bed.max]Level = @splat(.{}),
+calls: [maker_call.voices]maker_call.Voice = @splat(.{}),
 // the master bus level ahead of the limiter, 1 = as mixed (the game sets its own)
 volume: f32 = 1,
 limiter: Limiter = .{},
@@ -92,7 +92,7 @@ limiter: Limiter = .{},
 pub const dump_skip = .{ .tables = "the game's tables, handed over at start, outlive a load" };
 
 pub fn init(tables: Tables) Mixer {
-    std.debug.assert(tables.beds.len <= makers_bed.max);
+    std.debug.assert(tables.beds.len <= maker_bed.max);
     var m: Mixer = .{ .tables = tables, .volume = tables.volume };
     const states = m.bed_state[0..tables.beds.len];
     for (tables.beds, states, 0..) |spec, *state, index| state.* = switch (spec) {
@@ -103,12 +103,12 @@ pub fn init(tables: Tables) Mixer {
     return m;
 }
 
-pub fn set_levels(self: *Mixer, levels: *const [makers_bed.max]Level) void {
+pub fn set_levels(self: *Mixer, levels: *const [maker_bed.max]Level) void {
     self.bed_level = levels.*;
 }
 
 // a live call takes a free call voice; with none free it is not heard
-pub fn play_call(self: *Mixer, event: makers_call.Event) void {
+pub fn play_call(self: *Mixer, event: maker_call.Event) void {
     for (&self.calls) |*voice| if (!voice.on) return voice.start(self.tables.calls, event);
 }
 
@@ -278,8 +278,8 @@ fn encoded(pcm: []const i16, data: []u8) adpcm.Clip {
 
 // the whole frames fixed tick `tick` (from 1) renders: a second of ticks sums to the rate
 pub fn tick_frames(tick: u64) usize {
-    const end = tick * synth.rate / shaders_layout.ticks_per_second;
-    const begin = (tick - 1) * synth.rate / shaders_layout.ticks_per_second;
+    const end = tick * synth.rate / shader_layout.ticks_per_second;
+    const begin = (tick - 1) * synth.rate / shader_layout.ticks_per_second;
     return @intCast(end - begin);
 }
 
@@ -317,9 +317,9 @@ test "pitch steps: an octave down is half speed, up clamps at the voice's limit"
 
 test "a second of ticks renders exactly a second of sound" {
     var count: usize = 0;
-    for (1..shaders_layout.ticks_per_second + 1) |tick| count += tick_frames(tick);
+    for (1..shader_layout.ticks_per_second + 1) |tick| count += tick_frames(tick);
     try std.testing.expectEqual(@as(usize, synth.rate), count);
-    for (1..shaders_layout.ticks_per_second + 1) |tick| try std.testing.expect(
+    for (1..shader_layout.ticks_per_second + 1) |tick| try std.testing.expect(
         tick_frames(tick) <= tick_frames_most,
     );
 }
@@ -523,7 +523,7 @@ test "a mixer dumped mid note mixes on sample for sample: voices, calls, beds an
     for (&tone, 0..) |*s, i| s.* = @intFromFloat(9000 * @sin(@as(f32, @floatFromInt(i)) * 0.03));
     var data: [adpcm.bytes_of(tone.len)]u8 = undefined;
     const clips = [_]adpcm.Clip{encoded(&tone, &data)};
-    const calls = [_]makers_call.Call{.{
+    const calls = [_]maker_call.Call{.{
         .phrases = &.{.{ .notes = &.{
             .{ .hz = 1500, .ms = 90, .gap = 30 },
             .{ .hz = 900, .ms = 60 },

@@ -1,16 +1,16 @@
 zig-spirv: knowledge, what the zig 0.17.1 spir-v backend does for shaders (CodeGen.zig and the
-khronos validation layer, 2026-11-28; src/engine/shaders/ shows the working forms)
+khronos validation layer, 2026-11-28; src/engine/shader/ shows the working forms)
 
 works:
 - push constants: @extern(*addrspace(.push_constant) T, .{ .name = .. }) with an extern struct.
-  Declare it once (shaders/push.zig) and import it: passing the pointer into a function emits a
+  Declare it once (shader/push.zig) and import it: passing the pointer into a function emits a
   mistyped OpFunctionCall argument.
 - ubo: @extern(*addrspace(.uniform) T, .{ .decoration = .{ .descriptor = .{ .set, .binding } } }),
   offsets from the extern layout, ArrayStride = elem size: use 16 byte elements for std140. An
   array member must start at a 16 byte offset: pad with scalar fields, not _: [3]f32.
 - images: @SpirvType(.{ .image = ... .sampled = u32, .format = .unknown }) in
   addrspace(.constant) with a descriptor decoration, fetched with inline asm OpImageFetch
-  (shaders/fetch.zig); descriptor type SAMPLED_IMAGE, no sampler.
+  (shader/fetch.zig); descriptor type SAMPLED_IMAGE, no sampler.
 - flat inputs: .decoration = .{ .flat = <location> }. @sin lowers to GLSL.std.450.
 - shaders build with the project's optimize mode, so debug safety checks land in them.
 

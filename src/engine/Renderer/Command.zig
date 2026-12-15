@@ -3,7 +3,7 @@
 const c = @import("c_vk_glfw");
 const vk_result = @import("engine:Renderer/vk_result.zig");
 const QueueFamilyIds = @import("engine:Renderer/QueueFamilyIds.zig");
-const shaders_layout = @import("engine:shaders/layout.zig");
+const shader_layout = @import("engine:shader/layout.zig");
 const mem = @import("engine:Renderer/mem.zig");
 
 pub const max_flightframes = 2;
@@ -53,7 +53,7 @@ pub const Draw = struct {
     set: c.VkDescriptorSet,
     ubo_offsets: [2]u32,
     instances: u32,
-    push: *const shaders_layout.Push,
+    push: *const shader_layout.Push,
     viewport: [4]f32,
     clear: [4]f32,
     gbuf: mem.Image,
@@ -115,12 +115,12 @@ pub fn record_command_buffer(
 
     barriers(cmd, &.{image_barrier(draw.shadow_img, to_attachment)});
     const shadow_extent = c.VkExtent2D{
-        .width = shaders_layout.shadow_w,
-        .height = shaders_layout.shadow_h,
+        .width = shader_layout.shadow_w,
+        .height = shader_layout.shadow_h,
     };
     const shadow_attachments = [_]c.VkRenderingAttachmentInfo{attachment(draw.shadow_view, none)};
     begin(cmd, shadow_extent, &shadow_attachments);
-    bind(cmd, draw.shadow, draw, .{ 0, 0, shaders_layout.shadow_w, shaders_layout.shadow_h });
+    bind(cmd, draw.shadow, draw, .{ 0, 0, shader_layout.shadow_w, shader_layout.shadow_h });
     if (draw.instances > 1) c.vkCmdDraw(cmd, 6, draw.instances - 1, 0, 1);
     c.vkCmdEndRendering(cmd);
 
@@ -250,7 +250,7 @@ fn bind(cmd: c.VkCommandBuffer, pipeline: c.VkPipeline, draw: Draw, area: [4]f32
         draw.pipeline_layout,
         stages,
         0,
-        @sizeOf(shaders_layout.Push),
+        @sizeOf(shader_layout.Push),
         draw.push,
     );
 }

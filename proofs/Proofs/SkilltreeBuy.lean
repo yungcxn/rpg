@@ -1,6 +1,6 @@
-/-! skilltree.buy over any node table that passes the comptime checks of skilltree/nodes.zig
+/-! skilltree.buy over any node table that passes the comptime checks of skilltree/node.zig
 (parents and alts before their children, an alt only with a parent, no free node). Nodes are
-indices into the table; tests/vectors.zig replays the real table against the zig Skilltree. -/
+indices into the table; test/vector.zig replays the real table against the zig Skilltree. -/
 
 set_option linter.unusedSimpArgs false
 

@@ -10,7 +10,7 @@ project:
   fix errors a batch at a time against the new std source, leave deprecated aliases, run every
   test (analysis is lazy) and the gates; findings to kb/zig-<version>.txt.
 - dependencies: vulkan, glfw, libc. Nothing else.
-- tool language for agent/tools: zig std only. Exceptions (the user): python for blender
+- tool language for agent/tool: zig std only. Exceptions (the user): python for blender
   only (agent/workfiles/blender/, 2026-11-30); lean 4 core for proofs (proofs/, 2026-12-02).
 - agent docs are plain .txt: no headings, bold, tables or backticks, 100 cols (textlint
   checks). Only what costs time to find again; no history (that is the log).
@@ -22,15 +22,15 @@ project:
 
 layout (the code says the rest; each .zig opens with one //! line, textlint checks):
 - src/engine/: the reusable base for any 2d top down game (kb/design/code.txt engine), a module
-  per file, engine:<path> (tools/engine.zig, kb/design/dev.txt engine here): Platform.zig (the glfw
-  window, keys, pad, clock), the vulkan Renderer (Renderer/), shaders/ (the gpu code and its layout;
+  per file, engine:<path> (tool/engine.zig, kb/design/dev.txt engine here): Platform.zig (the glfw
+  window, keys, pad, clock), the vulkan Renderer (Renderer/), shader/ (the gpu code and its layout;
   hash.zig and dither.zig the u32 hashes and the 4x4 bayer cpu and gpu share), perf.zig and
   frame_stats.zig (the clock and frame numbers it ships), frame.zig and input.zig (what the game
   hands it, what the platform reports), cull.zig and Sorted.zig (the frame's y sorted sprites),
   daylight.zig, vecmath.zig, ease.zig, Bresenham.zig and Rng.zig,
-  particles.zig (the pool's motion over a game's kinds), text.zig (pen, fit and wrap over a game's
-  font), sheet/ (cells, strips, three slice runs), tiles/ (grid, band, sight), data/, audio/
-  (makers/: the live sound makers; the per tick sound set, segments.zig the recipe shapes, Bank.zig
+  particle.zig (the pool's motion over a game's kinds), text.zig (pen, fit and wrap over a game's
+  font), sheet/ (cells, strips, three slice runs), tile/ (grid, band, sight), data/, audio/
+  (maker/: the live sound makers; the per tick sound set, segment.zig the recipe shapes, Bank.zig
   a game's encoded sounds), dump.zig (the state dump by reflection), Host.zig (what an exe
   hands a game library, its Api and layout stamp), dev/ (captures, meter, golden, exhaustive, test
   reach: what only checks; Reload.zig the library swap).
@@ -42,51 +42,51 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   lib.zig (the library's entry points), Session.zig (the running game a frame at a time),
   Options.zig (the command line), sim.zig, the Game.zig hub and the x.zig of a top folder
   (Player, View, items, cards, skilltree) stay at the top (a module imports only below its
-  root's folder); never x/x.zig (layers checks); every file
+  root's folder); never x/x.zig (layer checks); every file
   lives in its layer's folder (kb/design/code.txt layout): art at the bottom (sheet cells,
-  palette, Dir), then the parts in their order (agent/tools/layers.zig ranks): fight fx audio
+  palette, Dir), then the parts in their order (agent/tool/layer.zig ranks): fight fx audio
   (sources and playback), world (terrain, ambience), entities, overworld (the map), skilltree,
   items, player, cards, input, ui;
-  systems/ beside the Game.zig hub (what works on the whole run; its folders mirror the parts),
+  system/ beside the Game.zig hub (what works on the whole run; its folders mirror the parts),
   then view (drawing) and dev on top. A part never imports Game, systems, view or a part above
   it; test blocks and test files may.
 - assets/: the game's sources, one place per asset (kb/design/dev.txt game sources): the pngs are
-  the drawn art. sheet.png, normals.png, elevation.png, menu.png; tools/derive.zig adds the art
+  the drawn art. sheet.png, normals.png, elevation.png, menu.png; tool/derive.zig adds the art
   made from them or from code (afterimages, beam chunks, plateau elevation, flat normals of
   derived.txt, the card rows; those regions stay empty in the pngs, a drawn px fails the
-  build), then tools/sheet.zig and tools/menu.zig bake them.
-  blades/: the blade, claw and smear specs; tools/derive.zig renders and packs them under
-  the sheet at build (kb/blade-atlas.txt). tools/ top: one file per build step, plus
-  shaders.zig (the build's spirv helper) and blob.zig; derive/ the derive step's parts.
-  tools/art/ (module art): what the bakes, px and tests share (Grid, cli, the grader, blade.zig
+  build), then tool/sheet.zig and tool/menu.zig bake them.
+  blades/: the blade, claw and smear specs; tool/derive.zig renders and packs them under
+  the sheet at build (kb/blade-atlas.txt). tool/ top: one file per build step, plus
+  shader.zig (the build's spirv helper) and blob.zig; derive/ the derive step's parts.
+  tool/art/ (module art): what the bakes, px and tests share (Grid, cli, the grader, blade.zig
   + blade/: the spec renderer, a file per weapon with its looks and hits, paint, saber);
-  tools/image/ (module image; png its own module the game imports): codecs, files, palette
+  tool/image/ (module image; png its own module the game imports): codecs, files, palette
   lookup. agent/ imports them, never back. agent/ is only tooling: agent/workfiles/ the art
   working files behind the pngs (models, recipes, grids; the pngs stay the source).
-  menu.png (the skill tree art) is the second atlas: tools/menu.zig bakes it, a Size.menu
-  sprite samples it; menu_spots.txt the node spots (tools/spots.zig parses it into a blob
-  src/game/skilltree/spots.zig reads; model: agent/workfiles/blender/tree_menu.py; layout:
+  menu.png (the skill tree art) is the second atlas: tool/menu.zig bakes it, a Size.menu
+  sprite samples it; menu_spots.txt the node spots (tool/spot.zig parses it into a blob
+  src/game/skilltree/spot.zig reads; model: agent/workfiles/blender/tree_menu.py; layout:
   src/game/art/menu/skilltree.zig, a test checks).
-  tools/sfx.zig renders src/game/audio/recipes.zig and encodes it adpcm in a build step (only on
+  tool/sfx.zig renders src/game/audio/recipe.zig and encodes it adpcm in a build step (only on
   a sound change); the mixer decodes each voice as it plays.
-  Comptime data as blobs (tools/blob.zig: a layout stamp in the header the game checks):
-  tools/ink.zig writes the sheet's ink per tile and pixel column (mob tops, glyph boxes and
-  widths, key widths read it, src/game/art/base/ink.zig); tools/overworld.zig runs
+  Comptime data as blobs (tool/blob.zig: a layout stamp in the header the game checks):
+  tool/ink.zig writes the sheet's ink per tile and pixel column (mob tops, glyph boxes and
+  widths, key widths read it, src/game/art/base/ink.zig); tool/overworld.zig runs
   src/game/overworld/map.zig at run time (map checks fail its run, so the build) and
   writes the overworld the game reads at comptime (overworld.zig). A map edit costs about 1 s
   of tool compile.
-- tests/: only tests, each file's header says it; a scene folder per runner: sim/ (runner.zig,
+- test/: only tests, each file's header says it; a scene folder per runner: sim/ (runner.zig,
   headless, goldens in golden/; the build lists the folder, a new file is tested), ctl/ (the live
   game; golden.txt on lavapipe: golden/img/<name>.png plus the frame's render input
-  golden/frames/<name>.bin; ctl --launch --headless replay renders those captures alone against the
-  images), perf/ (agent/tools/perf.zig); grades/ the ratchet floors of grades.zig; walks/ every
+  golden/frame/<name>.bin; ctl --launch --headless replay renders those captures alone against the
+  images), perf/ (agent/tool/perf.zig); grade/ the ratchet floors of grade.zig; walk/ every
   exhaustive walk sim reaches (each names every field of what it walks: keyed or left out with the
-  reason, walks.covers). Each test root (src/game, tests) fails on a file whose tests none
+  reason, walks.covers). Each test root (src/game, test) fails on a file whose tests none
   compiles (engine/dev/test_reach.zig: analysis is lazy; each engine file with tests is a root); the
-  game tests share systems/test_util.zig.
-- proofs/: lean 4 models and theorems, Vectors.lean writes tests/vectors/ (verify.txt).
-- goldens: zig build test -Dbless rewrites tests/golden/*.txt; ctl --launch --headless
-  --arg --bless @tests/ctl/golden.txt rewrites the images and captures (--arg --capture:
+  game tests share system/test_util.zig.
+- proofs/: lean 4 models and theorems, Vectors.lean writes test/vector/ (verify.txt).
+- goldens: zig build test -Dbless rewrites test/golden/*.txt; ctl --launch --headless
+  --arg --bless @test/ctl/golden.txt rewrites the images and captures (--arg --capture:
   only captures whose image still matches). Look at the diff first. Image red with the
   capture same is a renderer change, a capture diff (fields named) a game change.
 
@@ -100,12 +100,12 @@ never replace them with a lower form for build speed, never commit or hand sync 
 form. A derived form exists only as a zig build run step output in .zig-cache (as
 colors.bin, menu.bin, sfx.adpcm: addFileArg inputs, addDepFileOutputArg for files a tool
 finds itself), rebuilt by the cache on change. A slow comptime moves to a host tool that
-runs the same zig source natively (recipes module shared by tools/sfx.zig), never to a new
+runs the same zig source natively (recipes module shared by tool/sfx.zig), never to a new
 format. Measure first: zig build --time-report (webui on loopback).
 
 verify (the user 2026-12-05, permanent): every logic change is verified per
 playbooks/verify.txt before it counts as done: lean wherever zig tests do not hold (unbounded
-input), a walk (tests/walks/) or comptime only for finite logic walked whole.
+input), a walk (test/walk/) or comptime only for finite logic walked whole.
 
 play: zig build run is a debug build (vulkan validation layers on, safety checks); the user
 always plays zig build run -Doptimize=ReleaseFast (kb/perf.txt build time decisions). Both are
@@ -114,16 +114,16 @@ the dev start (weapons, upgrades, rings, scrolls, lantern, cards); -- --bare sta
 -- --give apple=9,haki adds more. -Ddev=false is the player release: no dev code, a bare start.
 -Dlang=<code> picks the language shown (src/game/ui/text/<code>.zig; en by default).
 
-gates (all green before done): zig run agent/tools/gate.zig
+gates (all green before done): zig run agent/tool/gate.zig
 - runs in parallel, each step only when its inputs changed: zig build install test-quick (no
   check: install does the same analysis) when compiled files changed, zig fmt --check,
-  textlint, work lint, layers, style, the tests of changed agent tools, lake build only on
-  proofs/ or tests/vectors/, px structure only on menu.png or px; then the lean vectors check,
+  textlint, work lint, layer, style, the tests of changed agent tools, lake build only on
+  proofs/ or test/vector/, px structure only on menu.png or px; then the lean vectors check,
   the headless golden run and its replay when src, assets or tests changed.
-- every test in the full gate, gate --gpu --full (zig build test: test-quick plus tests/walks.zig in
+- every test in the full gate, gate --gpu --full (zig build test: test-quick plus test/walk.zig in
   three shards and the exhaustive walks optimized), run by the session whenever work finishes (the
   user 2026-12-12, rules.txt every task 7). .githooks/pre-commit refuses a staged file of 50 MB
-  or more and any hit of the fast lints (zig fmt on the staged .zig files, textlint, layers,
+  or more and any hit of the fast lints (zig fmt on the staged .zig files, textlint, layer,
   style; about 2 s) with "you code wrong" and the hits; on with git config core.hooksPath
   .githooks. .githooks/post-commit clears .zig-cache and
   .zig-cache-decls once .zig-cache passes 10 GB (the stamps stay; the next build is cold). A test
@@ -151,24 +151,24 @@ gates (all green before done): zig run agent/tools/gate.zig
   tree, so a full run on it again is skipped. Run it into agent/scratch/gate.log and read the
   lines not starting ok (a tail over its output hid the failing step, 2026-12-13). Over budget
   (budgets.json): a debt entry by itself.
-- never run tests/ctl/stress.txt or big stress loads unless the user asks (a heavy run
+- never run test/ctl/stress.txt or big stress loads unless the user asks (a heavy run
   crashed the user's system, 2026-11-28).
 
-hooks (.claude/settings.json, agent/tools/hook.zig): SessionStart prints work tree --short,
+hooks (.claude/settings.json, agent/tool/hook.zig): SessionStart prints work tree --short,
 debt and the last done lines and brings up the board; PostToolUse notes slow Bash calls as debt;
 Stop sends the agent back while a review page in agent/pages has no open.json entry (the user
 2026-12-05, pages were forgotten); no gate check there (the user 2026-12-13: the session runs
 the gate itself when work finishes, rules.txt every task 7).
 
-tools (kb/design/code.txt tools): the dev loop at the top (zig run agent/tools/<tool>.zig --
-..., test: zig test agent/tools/<tool>.zig, a tool's folder by its tool; shell.zig and store.zig,
+tools (kb/design/code.txt tools): the dev loop at the top (zig run agent/tool/<tool>.zig --
+..., test: zig test agent/tool/<tool>.zig, a tool's folder by its tool; shell.zig and store.zig,
 the json files' load and print, the libs they share), the art in px/ (zig build px -- <cmd>),
 sound/ (refsound zig run, loud zig build loud).
-- decls: [--max-ms n] [--top n]: the rpg compile alone with --time-report (its own cache
+- decl: [--max-ms n] [--top n]: the rpg compile alone with --time-report (its own cache
   .zig-cache-decls), the slowest decls; exit 1 when one passes 2000 ms (a gate step, run alone
   after the parallel steps: beside them it measured their load).
 - perf: check|bless|show [--mode fast|debug] [--runs N]: builds both modes, runs the
-  tests/perf scenes (ctl perf), compares to tests/perf/baseline.txt; gate --perf runs it.
+  test/perf scenes (ctl perf), compares to test/perf/baseline.txt; gate --perf runs it.
 - gate: above. debt: <secs> <cmd>, notes a slow run by hand.
 - board: <dir>: serves a dir on 127.0.0.1:47320 (a path ending in / lists its subdirs; a
   post to <path>/answer appends to <path>/answers.txt); the hook runs it for agent/: the
@@ -179,15 +179,15 @@ sound/ (refsound zig run, loud zig build loud).
   SessionStart hook opens it once when it was down.
 - work: lint | fmt | tree [--short] | done <id> <how> (a judged entry names "next: <id>" or
   "nothing to build") | now: the worklog (status below). lint also holds the agent docs
-  (work/docs.zig): every doc in this index, a kb file's kind in its first line, drafts named.
+  (work/doc.zig): every doc in this index, a kb file's kind in its first line, drafts named.
 - sound/refsound: search <words> | fetch: real cc0 recordings to study (freesound api, the
   user's token in ~/.config/rpg/freesound.token, never printed); manifest
   agent/reference/sounds.txt (committed), files agent/reference/sounds/ (ignored).
 - textlint: lines over 100 cols, markdown in agent docs (top, kb, playbooks, plans), merge
   markers, the //! line of every .zig file; exit 1 on hits.
-- layers [--lower]: src/game imports run one way by folder rank, no file in src keeps an unused
+- layer [--lower]: src/game imports run one way by folder rank, no file in src keeps an unused
   top level import or alias, file case; ratcheted (kb/design/code.txt, counts per file
-  or folder edge in agent/tools/layers/allow.txt, only down; --lower writes them down to the hits
+  or folder edge in agent/tool/layer/allow.txt, only down; --lower writes them down to the hits
   left): import names by path, no Game import or *Game below Game, no shipped import of a test
   file, no import cycle between two branches (two children of one folder, x.zig and x/ one).
   A gate step, exit 1 on any.
@@ -209,22 +209,22 @@ sound/ (refsound zig run, loud zig build loud).
   rakespec raster rasterize free shots pair diff churn page structure kitframes flora
   (playbooks/pixel-art.txt, art.txt, 3d-pixel.txt). structure: islands and seams of a png
   region; naming wood colors adds the botany checks (hole, pole, tip:
-  agent/tools/px/raster/botany.zig, also in every px raster render with bark); the gate runs
+  agent/tool/px/raster/botany.zig, also in every px raster render with bark); the gate runs
   it on the tree (assets/menu.png rows 0 to 470).
   page <grid dir> <out dir> [name ...]: the review strips s_<name>.txt of the forms kits from
-  the blender kit frames r_<name>.txt (px view makes the png; drawn by px/forms/); kitframes
+  the blender kit frames r_<name>.txt (px view makes the png; drawn by px/form/); kitframes
   [names...] renders those r_<name>.txt (vampire looks, wolf levels) into
   agent/reference/kitframes (ignored).
   churn <strip --cell WxH | frames... | sheet --rect x,y,w,h --frames N | --refs>: changed px per
   frame step of a cycle, min, median, max; pass or over (exit 1) against the median of the
-  reference cycles (agent/tools/px/churn-refs.txt; numbers kb/art.txt; playbooks/art.txt motion).
+  reference cycles (agent/tool/px/churn-refs.txt; numbers kb/art.txt; playbooks/art.txt motion).
   flora patch | spikes | bend | front: flower patches from the user's heads, tall plant cells,
   as px grids (agent/workfiles/art/flora/patches/recipe.sh builds every flora grid, sheet.txt places
   them).
 - sound/loud (zig build loud -- <file.raw> <rate> <channels> [secs]): rms, peak, silence, lufs,
-  clicks. listen (zig build listen [-- <dir>]): tools/listen/scenes/*.txt and the clip files
-  tools/listen/*.zig as wav clips (kb/sound.txt).
-- same_frame: the offscreen frame equals the window's, pixel for pixel (tests/ctl/
+  clicks. listen (zig build listen [-- <dir>]): tool/listen/scene/*.txt and the clip files
+  tool/listen/*.zig as wav clips (kb/sound.txt).
+- same_frame: the offscreen frame equals the window's, pixel for pixel (test/ctl/
   same_frame.txt, a window once; --driver <icd json> for another vulkan driver).
 - blender: agent/workfiles/blender/export.py + one module per character (playbooks/3d-pixel.txt).
 

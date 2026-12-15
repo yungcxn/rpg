@@ -56,7 +56,7 @@ composition
   birds lifting off wires, insects over flowers); light (prop shadows, warm windows with a pool at
   night, lamps along the road, dappled shade); sound tied to place (bees, frogs and reeds, a barn
   creak, the cable hum); a skyline of landmarks so places are found by sight.
-- a map change: scenarios teleport to fixed tiles (tests/sim/*.txt): check them; every golden
+- a map change: scenarios teleport to fixed tiles (test/sim/*.txt): check them; every golden
   image changes, one planned bless round; world tests: every road end meets a road, a door or the
   map edge, places stay reachable, the commonest colour under ~45 %.
 

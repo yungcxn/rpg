@@ -9,7 +9,7 @@ pub const start_hour = 8;
 
 const engine_daylight = @import("engine:daylight.zig");
 
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 
 const engine_vecmath = @import("engine:vecmath.zig");
 const night: engine_daylight.Rgb = .{ 0.22, 0.25, 0.45 };
@@ -34,7 +34,7 @@ const sun_path: engine_daylight.SunPath = .{
     .sunrise = 6,
     .sunset = 20,
     .noon_elevation = 55.0 * std.math.rad_per_deg,
-    .max_shadow = engine_shaders_layout.max_sun_shadow,
+    .max_shadow = engine_shader_layout.max_sun_shadow,
     .north_squash = 0.5,
 };
 

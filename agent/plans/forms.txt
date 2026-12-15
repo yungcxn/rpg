@@ -1,6 +1,6 @@
 plan forms: what the open form jobs still need (morph scores, resources, art lessons). The
 user's picks: kb/design/forms.txt; built: player/Form.zig and player/form/ (rows, kits),
-fight/forms/, systems/forms/, view/forms/ (the code wins where this differs).
+fight/form/, system/form/, view/forms/ (the code wins where this differs).
 
 what keeps the forms apart (the concept round 2026-12-04; the user picked along it)
 - movement: wolf all fours, fast, a long dash; cyborg a dash that hits; vampire a dash that

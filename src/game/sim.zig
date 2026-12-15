@@ -4,29 +4,29 @@
 const std = @import("std");
 
 pub const art_base_sheet = @import("art/base/sheet.zig");
-pub const art_menu_cards = @import("art/menu/cards.zig");
-pub const art_mobs = @import("art/mobs.zig");
+pub const art_menu_card = @import("art/menu/card.zig");
+pub const art_mob = @import("art/mob.zig");
 pub const art_catalog = @import("art/catalog.zig");
 
 pub const Player = @import("Player.zig");
-pub const items = @import("items.zig");
-pub const items_catalog = @import("items/catalog.zig");
+pub const item = @import("item.zig");
+pub const item_catalog = @import("item/catalog.zig");
 pub const PlayerInventory = @import("player/Inventory.zig");
 pub const player_health = @import("player/health.zig");
 pub const Skilltree = @import("Skilltree.zig");
-pub const skilltree_nodes = @import("skilltree/nodes.zig");
-pub const cards = @import("cards.zig");
-pub const CardsBinder = @import("cards/Binder.zig");
+pub const skilltree_node = @import("skilltree/node.zig");
+pub const card = @import("card.zig");
+pub const CardBinder = @import("card/Binder.zig");
 
 pub const fight_combat = @import("fight/combat.zig");
-pub const fight_classes = @import("fight/classes.zig");
+pub const fight_class = @import("fight/class.zig");
 pub const fight_hp = @import("fight/hp.zig");
 
-pub const EntitiesMobs = @import("entities/Mobs.zig");
-pub const entities_mobs_kinds = @import("entities/mobs/kinds.zig");
-pub const EntitiesMobsRoll = @import("entities/mobs/Roll.zig");
-pub const entities_mobs_decoy = @import("entities/mobs/decoy.zig");
-pub const entities_mobs_specials = @import("entities/mobs/specials.zig");
+pub const EntityMobs = @import("entity/Mobs.zig");
+pub const entity_mob_kind = @import("entity/mob/kind.zig");
+pub const EntityMobRoll = @import("entity/mob/Roll.zig");
+pub const entity_mob_decoy = @import("entity/mob/decoy.zig");
+pub const entity_mob_special = @import("entity/mob/special.zig");
 
 pub const overworld = @import("overworld.zig");
 pub const world_lighting = @import("world/lighting.zig");
@@ -34,32 +34,32 @@ pub const world_weather = @import("world/weather.zig");
 pub const world_flora = @import("world/flora.zig");
 pub const WorldClouds = @import("world/Clouds.zig");
 
-pub const fx_particles = @import("fx/particles.zig");
+pub const fx_particle = @import("fx/particle.zig");
 
-pub const input_controls = @import("input/controls.zig");
+pub const input_control = @import("input/control.zig");
 pub const input_pad = @import("input/pad.zig");
 
 pub const audio_sfx = @import("audio/sfx.zig");
-pub const recipes = @import("recipes");
+pub const recipe = @import("recipe");
 pub const world_ambience = @import("world/ambience.zig");
-pub const ui_speakers = @import("ui/speakers.zig");
+pub const ui_speaker = @import("ui/speaker.zig");
 pub const audio_kit = @import("audio/kit.zig");
 
 pub const ui_dialogue = @import("ui/dialogue.zig");
-pub const ui_dialogue_reactions = @import("ui/dialogue/reactions.zig");
-pub const EntitiesOnlooker = @import("entities/Onlooker.zig");
+pub const ui_dialogue_reaction = @import("ui/dialogue/reaction.zig");
+pub const EntityOnlooker = @import("entity/Onlooker.zig");
 pub const UiDialogueTalk = @import("ui/dialogue/Talk.zig");
-pub const world_ambience_tables = @import("world/ambience/tables.zig");
-pub const world_ambience_call_ids = @import("world/ambience/call_ids.zig");
-pub const entities_mobs_types = @import("entities/mobs/types.zig");
+pub const world_ambience_table = @import("world/ambience/table.zig");
+pub const world_ambience_call_id = @import("world/ambience/call_id.zig");
+pub const entity_mob = @import("entity/mob.zig");
 pub const ui_text = @import("ui/text.zig");
 pub const art_base_measure = @import("art/base/measure.zig");
 pub const ui_motion = @import("ui/motion.zig");
 pub const UiCardsMenu = @import("ui/CardsMenu.zig");
 
 pub const Game = @import("Game.zig");
-pub const systems_laps = @import("systems/laps.zig");
-pub const systems_world_heart_pieces = @import("systems/world/heart_pieces.zig");
+pub const system_lap = @import("system/lap.zig");
+pub const system_world_heart_piece = @import("system/world/heart_piece.zig");
 
 pub const view_scene = @import("view/scene.zig");
 pub const view_camera = @import("view/camera.zig");
@@ -69,24 +69,24 @@ pub const DevRecorder = @import("dev/Recorder.zig");
 pub const dev_give = @import("dev/give.zig");
 pub const dev_debug = @import("dev/debug.zig");
 pub const PlayerForm = @import("player/Form.zig");
-pub const fight_forms = @import("fight/forms.zig");
-pub const world_ambience_beds = @import("world/ambience/beds.zig");
-pub const overworld_types = @import("overworld/types.zig");
+pub const fight_form = @import("fight/form.zig");
+pub const world_ambience_bed = @import("world/ambience/bed.zig");
+pub const overworld_baked = @import("overworld/baked.zig");
 pub const world_ground = @import("world/ground.zig");
 pub const world_grid = @import("world/grid.zig");
-pub const view_world_lights = @import("view/world/lights.zig");
-pub const fight_forms_cyborg = @import("fight/forms/cyborg.zig");
-pub const fight_branches = @import("fight/branches.zig");
+pub const view_world_light = @import("view/world/light.zig");
+pub const fight_form_cyborg = @import("fight/form/cyborg.zig");
+pub const fight_branch = @import("fight/branch.zig");
 pub const PlayerGrip = @import("player/Grip.zig");
-pub const CardsWorn = @import("cards/Worn.zig");
-pub const entities_objects = @import("entities/objects.zig");
-pub const entities_mobs_cues = @import("entities/mobs/cues.zig");
-pub const world_ambience_calls = @import("world/ambience/calls.zig");
+pub const CardWorn = @import("card/Worn.zig");
+pub const entity_object = @import("entity/object.zig");
+pub const entity_mob_cue = @import("entity/mob/cue.zig");
+pub const world_ambience_call = @import("world/ambience/call.zig");
 pub const WorldAmbienceHeard = @import("world/ambience/Heard.zig");
 pub const WorldAmbienceWhere = @import("world/ambience/Where.zig");
 pub const overworld_map = @import("overworld/map.zig");
-pub const CardsSlowSoul = @import("cards/SlowSoul.zig");
-pub const CardsHomesick = @import("cards/Homesick.zig");
+pub const CardSlowSoul = @import("card/SlowSoul.zig");
+pub const CardHomesick = @import("card/Homesick.zig");
 
 test {
     std.testing.refAllDecls(@This());

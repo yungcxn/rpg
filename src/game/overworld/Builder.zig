@@ -1,30 +1,30 @@
 //! the overworld under construction: a stamp board of tiles, props and interactables
 
 const std = @import("std");
-const items = @import("../items.zig");
-const entities_mobs_types = @import("../entities/mobs/types.zig");
-const entities_mobs_kinds = @import("../entities/mobs/kinds.zig");
+const item = @import("../item.zig");
+const entity_mob = @import("../entity/mob.zig");
+const entity_mob_kind = @import("../entity/mob/kind.zig");
 const world_grid = @import("../world/grid.zig");
-const types = @import("types.zig");
-const entities_interactables = @import("../entities/interactables.zig");
-const entities_objects = @import("../entities/objects.zig");
-const EntitiesProgress = @import("../entities/Progress.zig");
+const baked = @import("baked.zig");
+const entity_interactable = @import("../entity/interactable.zig");
+const entity_object = @import("../entity/object.zig");
+const EntityProgress = @import("../entity/Progress.zig");
 const art_ground = @import("../art/ground.zig");
-const art_props = @import("../art/props.zig");
+const art_prop = @import("../art/prop.zig");
 const art_base_sheet = @import("../art/base/sheet.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const engine_tiles_grid = @import("engine:tiles/grid.zig");
-const art_base_stamps = @import("../art/base/stamps.zig");
+const engine_tile_grid = @import("engine:tile/grid.zig");
+const art_base_stamp = @import("../art/base/stamp.zig");
 
 const Builder = @This();
 
-const max_interactables = entities_interactables.max;
-const max_objects = entities_objects.max;
+const max_interactables = entity_interactable.max;
+const max_objects = entity_object.max;
 
 pub const max_props = 2048;
 const max_placed = 32;
-const max_mobs = entities_mobs_types.max;
+const max_mobs = entity_mob.max;
 const max_lamps = 16;
 const max_buzz = 8;
 const hazard_pad = 2;
@@ -36,24 +36,24 @@ kind: [world_grid.h][world_grid.w]Kind = @splat(@splat(.grass)),
 over: [world_grid.h][world_grid.w]u32 = @splat(@splat(engine_sheet_cell.empty)),
 solid: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
 low: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
-props: [max_props]engine_shaders_layout.Sprite = undefined,
+props: [max_props]engine_shader_layout.Sprite = undefined,
 n_props: usize = 0,
-placed: [max_placed]types.Placed = undefined,
+placed: [max_placed]baked.Placed = undefined,
 n_placed: usize = 0,
-houses: [types.max_houses]types.PlacedHouse = undefined,
+houses: [baked.max_houses]baked.PlacedHouse = undefined,
 n_houses: usize = 0,
 dummy_at: [2]i32 = .{ 0, 0 },
 mob_at: [max_mobs][2]f32 = undefined,
-mob_kind: [max_mobs]entities_mobs_types.Kind = undefined,
+mob_kind: [max_mobs]entity_mob.Kind = undefined,
 n_mobs: usize = 0,
 obj_pos: [max_objects][2]f32 = undefined,
-obj_kind: [max_objects]entities_objects.Object = undefined,
+obj_kind: [max_objects]entity_object.Object = undefined,
 n_objs: usize = 0,
 ledge: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
 shallow: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
 wood: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
 interactable_pos: [max_interactables][2]f32 = undefined,
-interactable_kind: [max_interactables]entities_interactables.Interactable = undefined,
+interactable_kind: [max_interactables]entity_interactable.Interactable = undefined,
 interactable_arg: [max_interactables]u8 = undefined,
 n_interactables: usize = 0,
 lamp: [max_lamps][2]f32 = undefined,
@@ -62,10 +62,10 @@ buzz: [max_buzz][2]f32 = undefined,
 n_buzz: usize = 0,
 hazard: [max_hazards][4]f32 = undefined,
 n_hazards: usize = 0,
-pickup_tile: [EntitiesProgress.max_pickups][2]i32 = undefined,
-pickup_item: [EntitiesProgress.max_pickups]items.Id = undefined,
+pickup_tile: [EntityProgress.max_pickups][2]i32 = undefined,
+pickup_item: [EntityProgress.max_pickups]item.Id = undefined,
 n_pickups: usize = 0,
-heart_piece_tile: [EntitiesProgress.max_heart_pieces][2]i32 = undefined,
+heart_piece_tile: [EntityProgress.max_heart_pieces][2]i32 = undefined,
 n_heart_pieces: usize = 0,
 cliff: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
 relic: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
@@ -130,7 +130,7 @@ pub fn area(self: *Builder, x0: i32, y0: i32, x1: i32, y1: i32, kind: Kind) void
     }
 }
 
-pub fn stamp(self: *Builder, comptime pattern: art_base_stamps.Stamp, x: i32, y: i32) void {
+pub fn stamp(self: *Builder, comptime pattern: art_base_stamp.Stamp, x: i32, y: i32) void {
     for (0..pattern.h) |j| for (0..pattern.w) |i| {
         const tx = pattern.tx + i;
         const ty = pattern.ty + j;
@@ -139,13 +139,13 @@ pub fn stamp(self: *Builder, comptime pattern: art_base_stamps.Stamp, x: i32, y:
         const map_y = y + @as(i32, @intCast(j));
         self.require_free(map_x, map_y);
         const water = art_ground.pond_water;
-        const pond_column = pattern.tx == art_base_stamps.pond.tx and tx == water.tx;
+        const pond_column = pattern.tx == art_base_stamp.pond.tx and tx == water.tx;
         const pond_water = pond_column and ty >= water.ty_first and ty <= water.ty_last;
         const drawn = engine_sheet_cell.at(@intCast(tx), @intCast(ty));
         const cell = if (pond_water) art_ground.water else drawn;
         self.over[@intCast(map_y)][@intCast(map_x)] = cell;
         self.set_solid(map_x, map_y);
-        self.cliff[@intCast(map_y)][@intCast(map_x)] = pattern.tx != art_base_stamps.pond.tx;
+        self.cliff[@intCast(map_y)][@intCast(map_x)] = pattern.tx != art_base_stamp.pond.tx;
     };
     if (self.n_placed == max_placed) fail("too many art_base_stamps", .{});
     self.placed[self.n_placed] = .{ .stamp = pattern, .x = x, .y = y };
@@ -155,8 +155,8 @@ pub fn stamp(self: *Builder, comptime pattern: art_base_stamps.Stamp, x: i32, y:
 pub fn prop(self: *Builder, x: i32, y: i32, cell: u32, tiles_wide: u8, tiles_high: u8) void {
     if (self.n_props == max_props) fail("too many props", .{});
     self.props[self.n_props] = engine_sheet_cell.sprite(
-        engine_tiles_grid.tile_pos(x),
-        engine_tiles_grid.tile_pos(y),
+        engine_tile_grid.tile_pos(x),
+        engine_tile_grid.tile_pos(y),
         cell,
         tiles_wide,
         tiles_high,
@@ -177,25 +177,25 @@ pub fn flower(self: *Builder, x: i32, y: i32, cell: u32) void {
     self.prop(x, y, cell, 1, 2);
 }
 
-pub fn pickup(self: *Builder, x: i32, y: i32, item: items.Id) void {
-    if (self.n_pickups == EntitiesProgress.max_pickups) fail("too many pickups", .{});
+pub fn pickup(self: *Builder, x: i32, y: i32, id: item.Id) void {
+    if (self.n_pickups == EntityProgress.max_pickups) fail("too many pickups", .{});
     self.require_free(x, y);
     self.pickup_tile[self.n_pickups] = .{ x, y };
-    self.pickup_item[self.n_pickups] = item;
+    self.pickup_item[self.n_pickups] = id;
     self.n_pickups += 1;
 }
 
 pub fn heart_piece(self: *Builder, x: i32, y: i32) void {
-    const full = self.n_heart_pieces == EntitiesProgress.max_heart_pieces;
+    const full = self.n_heart_pieces == EntityProgress.max_heart_pieces;
     if (full) fail("too many heart pieces", .{});
     self.require_free(x, y);
     self.heart_piece_tile[self.n_heart_pieces] = .{ x, y };
     self.n_heart_pieces += 1;
 }
 
-pub fn interactable(self: *Builder, x: i32, y: i32, placed: entities_interactables.Placed) void {
+pub fn interactable(self: *Builder, x: i32, y: i32, placed: entity_interactable.Placed) void {
     if (self.n_interactables == max_interactables) fail("too many entities_interactables", .{});
-    const pos: [2]f32 = .{ engine_tiles_grid.tile_pos(x), engine_tiles_grid.tile_pos(y) };
+    const pos: [2]f32 = .{ engine_tile_grid.tile_pos(x), engine_tile_grid.tile_pos(y) };
     self.interactable_pos[self.n_interactables] = pos;
     self.interactable_kind[self.n_interactables] = placed;
     self.interactable_arg[self.n_interactables] = placed.arg();
@@ -206,7 +206,7 @@ pub fn low_interactable(
     self: *Builder,
     x: i32,
     y: i32,
-    placed: entities_interactables.Placed,
+    placed: entity_interactable.Placed,
 ) void {
     self.require_free(x, y);
     self.set_low(x, y);
@@ -224,11 +224,11 @@ pub fn lamp_at(self: *Builder, x: i32, foot: i32) void {
     if (self.n_lamps == max_lamps) fail("too many lamps", .{});
     self.require_free(x, foot);
     self.set_low(x, foot);
-    self.prop(x, foot - 2, art_props.things.lamp, 1, 3);
+    self.prop(x, foot - 2, art_prop.things.lamp, 1, 3);
     self.mark_relic(x, foot);
     self.lamp[self.n_lamps] = .{
-        engine_tiles_grid.tile_pos(x) + 8,
-        engine_tiles_grid.tile_pos(foot) + engine_shaders_layout.tile_px - 1,
+        engine_tile_grid.tile_pos(x) + 8,
+        engine_tile_grid.tile_pos(foot) + engine_shader_layout.tile_px - 1,
     };
     self.n_lamps += 1;
 }
@@ -237,20 +237,20 @@ pub fn pole_with_cable(self: *Builder, x: i32, foot: i32) void {
     if (self.n_buzz == max_buzz) fail("too many cables", .{});
     self.require_free(x, foot);
     self.set_low(x, foot);
-    self.prop(x, foot - 3, art_props.things.pole, 1, 4);
+    self.prop(x, foot - 3, art_prop.things.pole, 1, 4);
     self.mark_relic(x, foot);
     self.require_free(x + 1, foot);
-    self.prop(x + 1, foot, art_props.things.cable, 1, 1);
+    self.prop(x + 1, foot, art_prop.things.cable, 1, 1);
     self.flatten_last();
     self.hazard_tile(x + 1, foot);
     self.buzz[self.n_buzz] =
-        .{ engine_tiles_grid.tile_pos(x + 1) + 8, engine_tiles_grid.tile_pos(foot) + 8 };
+        .{ engine_tile_grid.tile_pos(x + 1) + 8, engine_tile_grid.tile_pos(foot) + 8 };
     self.n_buzz += 1;
 }
 
 pub fn car(self: *Builder, x: i32, y: i32) void {
     self.require_free_box(x, y, 3, 2);
-    self.prop(x, y, art_props.things.car, 3, 2);
+    self.prop(x, y, art_prop.things.car, 3, 2);
     self.mark_relic(x + 1, y + 1);
     for (0..3) |i| self.set_solid(x + @as(i32, @intCast(i)), y + 1);
 }
@@ -258,13 +258,13 @@ pub fn car(self: *Builder, x: i32, y: i32) void {
 pub fn thorns(self: *Builder, x: i32, y: i32) void {
     self.require_free(x, y);
     self.set_low(x, y);
-    self.prop(x, y, art_props.things.thorns, 1, 1);
+    self.prop(x, y, art_prop.things.thorns, 1, 1);
     self.hazard_tile(x, y);
 }
 
 pub fn mushrooms(self: *Builder, x: i32, y: i32) void {
     self.require_free(x, y);
-    self.prop(x, y, art_props.things.mushrooms, 1, 1);
+    self.prop(x, y, art_prop.things.mushrooms, 1, 1);
     self.flatten_last();
 }
 
@@ -272,21 +272,21 @@ pub fn hazard_tile(self: *Builder, x: i32, y: i32) void {
     if (self.n_hazards == max_hazards) fail("too many hazards", .{});
     const pad = hazard_pad;
     self.hazard[self.n_hazards] = .{
-        engine_tiles_grid.tile_pos(x) - pad,
-        engine_tiles_grid.tile_pos(y) - pad,
-        engine_shaders_layout.tile_px + 2 * pad,
-        engine_shaders_layout.tile_px + 2 * pad,
+        engine_tile_grid.tile_pos(x) - pad,
+        engine_tile_grid.tile_pos(y) - pad,
+        engine_shader_layout.tile_px + 2 * pad,
+        engine_shader_layout.tile_px + 2 * pad,
     };
     self.n_hazards += 1;
 }
 
-pub fn mob(self: *Builder, kind: entities_mobs_types.Kind, x: i32, y: i32) void {
+pub fn mob(self: *Builder, kind: entity_mob.Kind, x: i32, y: i32) void {
     if (self.n_mobs == max_mobs) fail("too many mobs", .{});
     const tiles: usize = @intFromFloat(
-        entities_mobs_kinds.table.get(kind).size / engine_shaders_layout.tile_px,
+        entity_mob_kind.table.get(kind).size / engine_shader_layout.tile_px,
     );
     self.require_free_box(x, y, tiles, tiles);
-    self.mob_at[self.n_mobs] = .{ engine_tiles_grid.tile_pos(x), engine_tiles_grid.tile_pos(y) };
+    self.mob_at[self.n_mobs] = .{ engine_tile_grid.tile_pos(x), engine_tile_grid.tile_pos(y) };
     self.mob_kind[self.n_mobs] = kind;
     self.n_mobs += 1;
 }
@@ -303,10 +303,10 @@ pub fn dummy(self: *Builder, x: i32, y: i32) void {
     self.dummy_at = .{ x, y };
 }
 
-pub fn object(self: *Builder, x: i32, y: i32, kind: entities_objects.Object) void {
+pub fn object(self: *Builder, x: i32, y: i32, kind: entity_object.Object) void {
     if (self.n_objs == max_objects) fail("too many entities_objects", .{});
     self.require_free(x, y);
-    self.obj_pos[self.n_objs] = .{ engine_tiles_grid.tile_pos(x), engine_tiles_grid.tile_pos(y) };
+    self.obj_pos[self.n_objs] = .{ engine_tile_grid.tile_pos(x), engine_tile_grid.tile_pos(y) };
     self.obj_kind[self.n_objs] = kind;
     self.n_objs += 1;
 }
@@ -320,14 +320,14 @@ pub fn ledge_row(self: *Builder, x0: i32, x1: i32, y: i32) void {
             if (x == x1) break :piece 2;
             break :piece 1;
         };
-        self.over[@intCast(y)][@intCast(x)] = art_props.objects.ledge[piece];
+        self.over[@intCast(y)][@intCast(x)] = art_prop.objects.ledge[piece];
         self.set_low(x, y);
         self.ledge[@intCast(y)][@intCast(x)] = true;
     }
 }
 
 pub fn puddle(self: *Builder, x: i32, y: i32) void {
-    const pattern = art_base_stamps.puddle;
+    const pattern = art_base_stamp.puddle;
     for (0..pattern.h) |j| for (0..pattern.w) |i| {
         const map_x = x + @as(i32, @intCast(i));
         const map_y = y + @as(i32, @intCast(j));
@@ -341,7 +341,7 @@ pub fn puddle(self: *Builder, x: i32, y: i32) void {
 pub fn bridge(self: *Builder, x0: i32, y: i32) void {
     for (0..3) |i| {
         const x = x0 + @as(i32, @intCast(i));
-        self.over[@intCast(y)][@intCast(x)] = art_props.objects.bridge[i];
+        self.over[@intCast(y)][@intCast(x)] = art_prop.objects.bridge[i];
         self.solid[@intCast(y)][@intCast(x)] = false;
         self.wood[@intCast(y)][@intCast(x)] = true;
     }
@@ -352,7 +352,7 @@ pub fn used_2x2(
     x: i32,
     y: i32,
     cell: u32,
-    placed: entities_interactables.Placed,
+    placed: entity_interactable.Placed,
 ) void {
     self.require_free_box(x, y, 2, 2);
     self.prop(x, y, cell, 2, 2);
@@ -364,17 +364,17 @@ pub fn used_2x2(
 
 pub fn house(
     self: *Builder,
-    comptime design: art_props.House,
+    comptime design: art_prop.House,
     x: i32,
     y: i32,
-    text: entities_interactables.Text,
+    text: entity_interactable.Text,
 ) void {
     const x0 = x - design.door;
     const y0 = y - (design.stamp.h - 1);
     self.stamp(design.stamp, x0, y0);
-    if (self.n_houses == types.max_houses) fail("too many houses", .{});
+    if (self.n_houses == baked.max_houses) fail("too many houses", .{});
     self.houses[self.n_houses] = .{
-        .at = .{ engine_tiles_grid.tile_pos(x0), engine_tiles_grid.tile_pos(y0) },
+        .at = .{ engine_tile_grid.tile_pos(x0), engine_tile_grid.tile_pos(y0) },
         .windows = design.windows,
         .stamp = @intCast(self.n_placed - 1),
     };
@@ -397,7 +397,7 @@ pub fn fence(self: *Builder, x0: i32, x1: i32, y: i32) void {
             if (x == x1) break :piece 2;
             break :piece 1;
         };
-        self.prop(x, y, art_props.objects.fence[piece], 1, 1);
+        self.prop(x, y, art_prop.objects.fence[piece], 1, 1);
     }
 }
 
@@ -407,10 +407,10 @@ pub fn occupied(self: *const Builder, x: i32, y: i32) bool {
     for (self.heart_piece_tile[0..self.n_heart_pieces]) |tile| {
         if (std.meta.eql(tile, here)) return true;
     }
-    const at = [2]f32{ engine_tiles_grid.tile_pos(x), engine_tiles_grid.tile_pos(y) };
+    const at = [2]f32{ engine_tile_grid.tile_pos(x), engine_tile_grid.tile_pos(y) };
     const count = self.n_interactables;
     for (self.interactable_pos[0..count], self.interactable_kind[0..count]) |pos, kind| {
-        const below: f32 = if (kind == .vending) engine_shaders_layout.tile_px else 0;
+        const below: f32 = if (kind == .vending) engine_shader_layout.tile_px else 0;
         const on_row = pos[1] + below == at[1] or pos[1] == at[1];
         if (pos[0] == at[0] and on_row) return true;
     }

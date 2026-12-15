@@ -55,7 +55,7 @@ powerhoof; budgetpixel)
   wedge); close a turned head's chin side with an outline pass; hands touching a face read as a
   beak.
 
-grading (px grade, tools/art/grade.zig; numbers catch technique, not ideas)
+grading (px grade, tool/art/grade.zig; numbers catch technique, not ideas)
 - the user's sprites: orphans 0.5-3.9 per 100 px, specks 3-12 %, edge dark 95-100 %, contrast
   0.47-0.49 on grass, pillow - lit <= 0.1, colours 5-8, jaggies 0-4 per 16x32, solidity 0.6-0.9;
   walk frames change 5-60 %, contact holds 5-8 %, roll balls 87-90 %. grade.Limits sit just
@@ -63,7 +63,7 @@ grading (px grade, tools/art/grade.zig; numbers catch technique, not ideas)
   grades as pillow (judge beams by eye).
 - churn (px churn: changed px per step of a closed cycle, aligned by the best shift within 2 px,
   held frames once; the bar a median step): references illusion of gaia hero walks (36 px tall)
-  280 down, 346 up, 272 right, bar 280 (agent/tools/px/churn-refs.txt); for 30-40 px sprites, a
+  280 down, 346 up, 272 right, bar 280 (agent/tool/px/churn-refs.txt); for 30-40 px sprites, a
   smaller one against its own references. Ours: werewolf (32x48) idle 107 / 118 / 177, walk 191 /
   150 / 255; player (16x32) idle 46 / 28 / 33, walk 55 / 39 / 44; leopard round 7 takes 97-182.
   Unaligned reads far higher on a bobbing body (297 against 172).
@@ -159,7 +159,7 @@ tools
   a 1 px dip at stance, +1.5 in flight. A flat sweep is a high centred arc from the side, a U under
   the feet from the front, two arcs over the shoulders from behind.
 - poses past the cell: the raster clips at the export's cell, so a hand past it ends flat with no
-  outline (tests/grades.zig counts them): render wide <tiles> (whole tiles, so per tile normals
+  outline (test/grade.zig counts them): render wide <tiles> (whole tiles, so per tile normals
   stay); the clip check skips the feet row, keep poses above it.
 - a player frame holds at most 9 colours; a darker leather ramp dropped the roll grades 88 -> 78.
 - houses as terrain: px rasterize ... relief makes a stamp (height per px from the nearest sample,

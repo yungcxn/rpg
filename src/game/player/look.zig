@@ -3,12 +3,12 @@
 
 const std = @import("std");
 const fight_combat = @import("../fight/combat.zig");
-const fight_classes = @import("../fight/classes.zig");
+const fight_class = @import("../fight/class.zig");
 const Player = @import("../Player.zig");
 const Pose = @import("Pose.zig");
 const art_player = @import("../art/player.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 
 // a knock this hard flashes the hurt body
@@ -74,7 +74,7 @@ pub fn blade_class(player: *const Player) u8 {
 const blade_rows = blk: {
     var rows: std.EnumArray(fight_combat.Weapon, u8) = .initFill(art_player.sword.claws);
     for (std.enums.values(fight_combat.Weapon)) |weapon| {
-        const name = if (fight_classes.is_scroll(weapon)) "hedgecutter" else @tagName(weapon);
+        const name = if (fight_class.is_scroll(weapon)) "hedgecutter" else @tagName(weapon);
         for (art_player.sword.weapons, 0..) |row, i| {
             if (std.mem.eql(u8, row, name)) rows.set(weapon, i);
         }
@@ -90,7 +90,7 @@ pub fn off_blade(player: *const Player) ?art_player.sword.Source {
 
 /// the fighter draws its own blade art (its level looks and hits), not a borrowed one
 pub fn own_blade(player: *const Player) bool {
-    return fight_classes.by_weapon.get(player.fighter()).kind == .blade;
+    return fight_class.by_weapon.get(player.fighter()).kind == .blade;
 }
 
 // the move's own crescent, when its class has one drawn
@@ -126,11 +126,11 @@ pub fn frame(player: *const Player) u32 {
     return (player.mode_ticks / per) % strip(player).frames;
 }
 
-pub fn sprite(player: *const Player) engine_shaders_layout.Sprite {
+pub fn sprite(player: *const Player) engine_shader_layout.Sprite {
     return sprite_at(player, 1);
 }
 
-pub fn sprite_at(player: *const Player, alpha: f32) engine_shaders_layout.Sprite {
+pub fn sprite_at(player: *const Player, alpha: f32) engine_shader_layout.Sprite {
     const x = player.prev_pos[0] + (player.pos[0] - player.prev_pos[0]) * alpha;
     const y = player.prev_pos[1] + (player.pos[1] - player.prev_pos[1]) * alpha;
 
@@ -148,17 +148,17 @@ pub fn overhang(player: *const Player) f32 {
     return @as(
         f32,
         @floatFromInt(player.drawn_form().tiles_wide - 1),
-    ) * engine_shaders_layout.tile_px / 2;
+    ) * engine_shader_layout.tile_px / 2;
 }
 
 pub fn drawn(
     player: *const Player,
-    placed: engine_shaders_layout.Sprite,
-) engine_shaders_layout.Sprite {
+    placed: engine_shader_layout.Sprite,
+) engine_shader_layout.Sprite {
     const body = strip(player);
-    const size: engine_shaders_layout.Size = @bitCast(placed.size);
+    const size: engine_shader_layout.Size = @bitCast(placed.size);
     const dx =
-        @as(f32, @floatFromInt(@as(i32, body.w) - size.w)) * engine_shaders_layout.tile_px / 2;
-    const dy = @as(f32, @floatFromInt(@as(i32, body.h) - size.h)) * engine_shaders_layout.tile_px;
+        @as(f32, @floatFromInt(@as(i32, body.w) - size.w)) * engine_shader_layout.tile_px / 2;
+    const dy = @as(f32, @floatFromInt(@as(i32, body.h) - size.h)) * engine_shader_layout.tile_px;
     return engine_sheet_cell.sprite(placed.x - dx, placed.y - dy, placed.cell, body.w, body.h);
 }

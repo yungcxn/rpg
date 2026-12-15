@@ -6,13 +6,13 @@ re-scan, change a line only with a new number.
 rules:
 - never read an embedded blob through a comptime slice view (std.mem.bytesAsSlice): readInt on
   the bytes, or one @bitCast of a copied byte array per plain array (the texels trap, perf.txt).
-- a comptime cost is its eval count times its data: measure by stubbing the thing out (decls.zig
+- a comptime cost is its eval count times its data: measure by stubbing the thing out (decl.zig
   or zig build check), never guess from the quota size (the 1e8 map quota was 11 s).
 - a slow comptime table moves to a host tool running the same zig source, its output a cached
-  build step file (tools/blob.zig), never a new format.
+  build step file (tool/blob.zig), never a new format.
 - a comptime assert that fails the compile is worth it when the data is finite and the check
   cheap (text fit, tree words, card info); a check on unbounded input stays a test or a lean
-  proof (verify.txt). A test the gate runs for free (frame counts in art/forms) stays a test.
+  proof (verify.txt). A test the gate runs for free (frame counts in art/form) stays a test.
 
 not built, and why:
 - reflection for the ctl state line (dev/Control.zig) and debug rows: they print computed values,
@@ -21,7 +21,7 @@ not built, and why:
   MultiArrayList spells r.hp[i] as r.list.items(.hp)[i] at ~400 sites for the same layout, and
   mobs cost 0.017 ms a frame.
 - Blasters onto engine data/Slots.zig (Herd and tripod use it): ~8 lines, the cone methods stay.
-- view/mobs.zig sprite() as one switch: the grazer body needs its own function, no gain.
-- per kind allowed State and Event sets instead of the unreachable lists (entities/mobs/cues.zig,
-  view/mobs/): ~12 lines less but a set to keep.
+- view/mob.zig sprite() as one switch: the grazer body needs its own function, no gain.
+- per kind allowed State and Event sets instead of the unreachable lists (entity/mob/cue.zig,
+  view/mob/): ~12 lines less but a set to keep.
 - pad_buttons in engine/Renderer.zig: the names are not mechanical (l1 is LEFT_BUMPER).

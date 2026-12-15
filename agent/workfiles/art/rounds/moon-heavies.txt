@@ -21,4 +21,4 @@ cleanup (2026-12-08, after the user's 'moon sword got nice'): the cleave and bro
 sink the feet under the cell's floor (the root lowered, legs not bent): the cleave's slam frames
 got planted boots by hand, the broad sweep's frames 0-2 a closed floor row. A re-raster from
 player/rig.py cuts them again: bend the legs in the pose first. Grades: cleave right 96, down 90,
-broad sweep down 92. tests/grades.zig now counts the floor row as a cut (clipped.txt ratchet).
+broad sweep down 92. test/grade.zig now counts the floor row as a cut (clipped.txt ratchet).

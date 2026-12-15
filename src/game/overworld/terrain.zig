@@ -1,7 +1,7 @@
 //! the raised pixels of the placed stamps as terrain blocks, and the y sort of the props
 
 const std = @import("std");
-const types = @import("types.zig");
+const baked = @import("baked.zig");
 
 pub const max_blocks = 1024;
 
@@ -19,19 +19,19 @@ pub fn coarse_profile(col: []u8) void {
 }
 
 pub fn terrain_blocks(
-    world: *const types.Overworld,
-    out: *[max_blocks]engine_shaders_layout.Sprite,
-) []engine_shaders_layout.Sprite {
+    world: *const baked.Overworld,
+    out: *[max_blocks]engine_shader_layout.Sprite,
+) []engine_shader_layout.Sprite {
     var count: usize = 0;
     for (world.stamps, 0..) |placed, index| {
         const coarse = world.coarse(index);
         const stamp = placed.stamp;
         const group: u32 = if (coarse) coarse_px else 1;
-        const cols = @as(u32, stamp.w) * engine_shaders_layout.tile_px / group;
-        const rows = @as(u32, stamp.h) * engine_shaders_layout.tile_px;
+        const cols = @as(u32, stamp.w) * engine_shader_layout.tile_px / group;
+        const rows = @as(u32, stamp.h) * engine_shader_layout.tile_px;
         std.debug.assert(rows <= max_stamp_rows);
-        const stamp_x = @as(u32, stamp.tx) * engine_shaders_layout.tile_px;
-        const stamp_y = @as(u32, stamp.ty) * engine_shaders_layout.tile_px;
+        const stamp_x = @as(u32, stamp.tx) * engine_shader_layout.tile_px;
+        const stamp_y = @as(u32, stamp.ty) * engine_shader_layout.tile_px;
         var run: [max_stamp_rows]u8 = undefined;
         var run_x0: u32 = 0;
         var run_w: u32 = 0;
@@ -51,8 +51,8 @@ pub fn terrain_blocks(
                 continue;
             }
             if (run_w > 0) {
-                const x0 = placed.x * engine_shaders_layout.tile_px + @as(i32, @intCast(run_x0));
-                const y0 = placed.y * engine_shaders_layout.tile_px;
+                const x0 = placed.x * engine_shader_layout.tile_px + @as(i32, @intCast(run_x0));
+                const y0 = placed.y * engine_shader_layout.tile_px;
                 count += emit_column(out[count..], run[0..rows], x0, y0, run_w);
                 if (count == out.len) return out;
             }
@@ -86,7 +86,7 @@ fn column_heights(heights: []u8, sx: u32, sy: u32) void {
 }
 
 fn emit_column(
-    out: []engine_shaders_layout.Sprite,
+    out: []engine_shader_layout.Sprite,
     heights: []const u8,
     x0: i32,
     y0: i32,
@@ -111,5 +111,5 @@ fn emit_column(
 }
 
 const art_base_sheet = @import("../art/base/sheet.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");

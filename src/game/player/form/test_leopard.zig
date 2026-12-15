@@ -4,9 +4,9 @@ const std = @import("std");
 const fight_combat = @import("../../fight/combat.zig");
 const Player = @import("../../Player.zig");
 const bound = @import("../bound.zig");
-const art_forms_leopard = @import("../../art/forms/leopard.zig");
+const art_form_leopard = @import("../../art/form/leopard.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const fight_forms = @import("../../fight/forms.zig");
+const fight_form = @import("../../fight/form.zig");
 const look = @import("../look.zig");
 
 const overworld = &@import("../../overworld.zig").baked;
@@ -24,7 +24,7 @@ fn run(player: *Player, input: Player.Input, n: usize) void {
 
 test "the animal ring's tap changes into the leopard, who fights with strikes and no blade" {
     const player = leopard();
-    try std.testing.expectEqual(fight_forms.Id.leopard, player.form);
+    try std.testing.expectEqual(fight_form.Id.leopard, player.form);
     try std.testing.expectEqual(fight_combat.Weapon.strikes, player.fighter());
     try std.testing.expect(!player.shape().can_parry and player.shape().bounds);
 }
@@ -32,10 +32,10 @@ test "the animal ring's tap changes into the leopard, who fights with strikes an
 test "the strike chain: jab, jab, kick, then a jab again, each its own body" {
     var player = leopard();
     const want = [_]struct { fight_combat.Move, EngineSheetStrip.Strips }{
-        .{ .light1, art_forms_leopard.jab },
-        .{ .light2, art_forms_leopard.jab },
-        .{ .light3, art_forms_leopard.kick },
-        .{ .light1, art_forms_leopard.jab },
+        .{ .light1, art_form_leopard.jab },
+        .{ .light2, art_form_leopard.jab },
+        .{ .light3, art_form_leopard.kick },
+        .{ .light1, art_form_leopard.jab },
     };
     for (want) |w| {
         player.update(.{ .press = .light }, &overworld.solid);
@@ -64,13 +64,13 @@ test "the roll: gather, two bounds, the stance; the strip walks its frames in or
     var last: u32 = 0;
     while (player.mode == .roll) {
         const frame = look.frame(&player);
-        try std.testing.expect(frame >= last and frame < art_forms_leopard.frames_of(.roll));
-        const roll_tx = art_forms_leopard.look.roll.get(player.dir).tx;
+        try std.testing.expect(frame >= last and frame < art_form_leopard.frames_of(.roll));
+        const roll_tx = art_form_leopard.look.roll.get(player.dir).tx;
         try std.testing.expectEqual(roll_tx, look.strip(&player).tx);
         last = frame;
         player.update(.{ .x = 1 }, &overworld.solid);
     }
-    try std.testing.expectEqual(@as(u32, art_forms_leopard.frames_of(.roll) - 1), last);
+    try std.testing.expectEqual(@as(u32, art_form_leopard.frames_of(.roll) - 1), last);
 }
 
 test "the second bound turns toward the stick, at most 45 degrees, and nowhere else" {

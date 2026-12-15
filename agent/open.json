@@ -23,7 +23,7 @@
       "title": "advanced refactor: readability, layers, import names, tools, pointers",
       "topic": "code-style",
       "state": "waits",
-      "at": "2026-12-15 01:30",
+      "at": "2026-12-15 15:00",
       "after": [],
       "notes": [
         "the user 2026-12-14: literal overuse, no spacing, inline logic; then the refactor brief",
@@ -54,7 +54,7 @@
           "title": "rules.txt style updated; a lint for what is mechanical (blank lines, literal reach)",
           "state": "done",
           "notes": [
-            "rules.txt style and dev.txt readability written; agent/tools/style.zig",
+            "rules.txt style and dev.txt readability written; agent/tool/style.zig",
             "(self own type, 3+ branch if value), its gate line once the pass clears its 86 if hits"
           ]
         },
@@ -64,7 +64,7 @@
           "state": "done",
           "notes": [
             "done: src/engine, src/game parts, systems, view, dev, top files, tools (2026-12-14)",
-            "next agent/tools, tests; proof: textcheck (DEV=1 for dev code; data = baked assets)",
+            "next agent/tool, tests; proof: textcheck (DEV=1 for dev code; data = baked assets)",
             "kept: one letter fields (Mobs.n, Anim.t), n as the out[n..] sprite cursor in view"
           ]
         },
@@ -75,7 +75,7 @@
         },
         {
           "id": "refactor-lints",
-          "title": "layers.zig lints: no *Game below Game, folder cycles + allow-list ratchet, import names",
+          "title": "layer.zig lints: no *Game below Game, folder cycles + allow-list ratchet, import names",
           "state": "done",
           "notes": [
             "decided: ratchet all new lints; cycles per folder level, files and subfolders nodes",
@@ -125,7 +125,7 @@
         },
         {
           "id": "cycles-engine",
-          "title": "3c engine: shaders/ to engine/shaders/, perf and frame_stats out of dev/, Mixer leaf",
+          "title": "3c engine: shader/ to engine/shader/, perf and frame_stats out of dev/, Mixer leaf",
           "state": "done"
         },
         {
@@ -135,7 +135,7 @@
         },
         {
           "id": "cycles-parts",
-          "title": "3c rank 1 order in layers.zig, back edges cut; the map to src/game/overworld/",
+          "title": "3c rank 1 order in layer.zig, back edges cut; the map to src/game/overworld/",
           "state": "done",
           "notes": [
             "map: overworld.zig+overworld/ to src/game top; grid, Surface/Place/Near to world/",
@@ -145,12 +145,12 @@
         },
         {
           "id": "cycles-systems",
-          "title": "3c systems: Scene at the top over parts, states down, hit base, weapons.zig dispatch",
+          "title": "3c systems: Scene at the top over parts, states down, hit base, weapon.zig dispatch",
           "state": "done",
           "notes": [
-            "order: Scene < world < fx < cards < fight < audio < forms scrolls weapons < weapons.zig",
-            "states down: Swing Steps Carry Grip to player/, Worn to cards/, Uses to items/",
-            "strike cast to weapons.zig; mob_turn takes solid (Hedge.fenced); blast ignite to burn"
+            "order: Scene < world < fx < cards < fight < audio < forms scrolls weapons < weapon.zig",
+            "states down: Swing Steps Carry Grip to player/, Worn to card/, Uses to item/",
+            "strike cast to weapon.zig; mob_turn takes solid (Hedge.fenced); blast ignite to burn"
           ]
         },
         {
@@ -174,7 +174,7 @@
           "state": "done",
           "notes": [
             "decided 2026-12-15 (dev.txt Engine); a test root per engine file with tests",
-            "built: tools/engine.zig tables, 304 files rewritten, layers reads engine:, docs",
+            "built: tool/engine.zig tables, 304 files rewritten, layers reads engine:, docs",
             "test-quick 49 binaries green; full gate --gpu --full running"
           ]
         },
@@ -202,14 +202,14 @@
           "title": "scatter mobs: kind files per layer, rosters, Kind derived, hubs derive tables and dispatch",
           "state": "done",
           "notes": [
-            "built: kind files, rosters (types, view/mobs, art/catalog), Seen; cues, tops derived",
+            "built: kind files, rosters (types, view/mob, art/catalog), Seen; cues, tops derived",
             "after: a new plain mob = its 4 files + 8 one-liners (rosters, map, walks, debug prong)",
             "left: cold review vs HEAD (fresh session); .text of view.scene.sprites vs HEAD"
           ]
         },
         {
           "id": "scatter-weapons",
-          "title": "scatter weapons (fight): fight/weapons roster, class + branches per file, moon.zig, forms",
+          "title": "scatter weapons (fight): fight/weapon roster, class + branches per file, moon.zig, forms",
           "state": "done",
           "notes": [
             "by_weapon and branches.rows derive; form classes as namespaces in their form file",
@@ -267,10 +267,10 @@
         },
         {
           "id": "weapons-systems",
-          "title": "systems/weapons roster: Run, blade, step, cut, reset a file; Runs derived; Hedge, Zaps in",
+          "title": "system/weapon roster: Run, blade, step, cut, reset a file; Runs derived; Hedge, Zaps in",
           "state": "done",
           "notes": [
-            "decided 2026-12-15 (dev.txt rosters): full contract, plain.zig, scrolls into weapons/",
+            "decided 2026-12-15 (dev.txt rosters): full contract, plain.zig, scrolls into weapon/",
             "roster step order checked: gate goldens equal to the old order"
           ]
         },
@@ -286,11 +286,11 @@
         {
           "id": "singular-names",
           "title": "singular folder and file names, roots too (system/, mob/, weapon/, item.zig + item/)",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "rules and veto: code.txt files and names (2026-12-15); clashing locals per case",
-            "map: agent/scratch/singular-names.txt (374 paths; drop the kept plurals and terms)",
-            "layers pairs x.zig with x/ by lower stem: Mobs.zig + mob/ needs a rule; player/form/ done"
+            "swept 2026-12-15: 606 moves, roots test/ tool/ agent/tool/, modules recipe card",
+            "Mobs.zig pairs with mob/ (code.txt cycles); mob roster entity/mob.zig, overworld/baked",
+            "proof left: full gate, release -Ddev=false .text vs HEAD, goldens equal"
           ]
         },
         {
@@ -364,7 +364,7 @@
           "notes": [
             "also: overworld.camera(view_camera.focus(player, look), view) in ~15 places",
             "engine: root.zig's refAllDecls went; an engine decl nothing uses compiles nowhere",
-            "tools/art Grid.seg is engine Bresenham.zig again (libs.art is built before engine)"
+            "tool/art Grid.seg is engine Bresenham.zig again (libs.art is built before engine)"
           ]
         },
         {
@@ -382,8 +382,8 @@
           "title": "src comment pass: ~1177 comment lines in 139 files",
           "state": "ready",
           "notes": [
-            "ui.zig 33, tools/listen/wolf.zig 23, tools/listen/voices.zig 13, debug.zig 5",
-            "//! headers done (headers-1); 14 agent/tools keep usage docs under it: trim?",
+            "ui.zig 33, tool/listen/wolf.zig 23, tool/listen/voice.zig 13, debug.zig 5",
+            "//! headers done (headers-1); 14 agent/tool keep usage docs under it: trim?",
             "why lines allowed (the user 2026-12-06)"
           ]
         }
@@ -404,7 +404,7 @@
           "title": "37 older strips cut by the cell floor (lift, stab, lunge, robot)",
           "state": "ready",
           "notes": [
-            "the clip ratchet counts the floor row since 12-08: tests/grades/clipped.txt lists them",
+            "the clip ratchet counts the floor row since 12-08: test/grade/clipped.txt lists them",
             "sort real cuts (legs, cloak) from flashes and rolls; fix by hand, lower the counts"
           ]
         },
@@ -428,7 +428,7 @@
       "after": [],
       "notes": [
         "the user 12-07: \"really nice and fitting and satisfying sounds\" for the weapon levels",
-        "7 classes x 3 levels, from the picked looks (tools/art/blade/<weapon>.zig); sound playbook",
+        "7 classes x 3 levels, from the picked looks (tool/art/blade/<weapon>.zig); sound playbook",
         "a listen page before | after; wire with weapon-levels and weapon-levels-4"
       ],
       "est": 180
@@ -505,7 +505,7 @@
         },
         {
           "id": "class-copy-cold",
-          "title": "hits.zig and Edge.zig read combat classes by value",
+          "title": "hit.zig and Edge.zig read combat classes by value",
           "state": "idea",
           "notes": [
             "classes.get(w) copies a whole Class on cold paths; getPtrConst like Player now",
@@ -664,7 +664,7 @@
           "title": "the leopard has no tree branch or nodes (55 menu spots all taken)",
           "state": "idea",
           "notes": [
-            "nodes.zig Form has leopard but Branch has none; needs menu spots and art first"
+            "node.zig Form has leopard but Branch has none; needs menu spots and art first"
           ]
         },
         {
@@ -782,7 +782,7 @@
       "at": "2026-12-09 02:05",
       "after": [],
       "notes": [
-        "kit punch cells, loading fx per level (px/forms/punch.zig); .punch into drawn",
+        "kit punch cells, loading fx per level (px/form/punch.zig); .punch into drawn",
         "rock tiers in world types, Hits breaks tier when cyborg.rock_tier(level) >= tier",
         "merged rock-tiers; page beside cyborg-levels-4 and saber-6 mockups (rebuilt)"
       ],
@@ -797,7 +797,7 @@
       "after": [],
       "notes": [
         "bodies from kits_cyborg sab_chop/sab_thrust into free rows; beams via px bladespec",
-        "ribbon, lance, ghosts 2/3/5, ignite, sparks, hit stop (px/forms/saber.zig); .saber drawn",
+        "ribbon, lance, ghosts 2/3/5, ignite, sparks, hit stop (px/form/saber.zig); .saber drawn",
         "accepted pages lost (trash emptied): rebuild mockups with px page tools as the bar"
       ],
       "est": 300
@@ -1025,7 +1025,7 @@
           "notes": [
             "design/combat.txt 2026-12-05; Ballast: weight sets knockback and wind push",
             "audit agent/drafts/lost-work.txt",
-            "12-10: systems/weapons/Knocks.zig slams what a Spec.knock hurls; left: into you, Billardo"
+            "12-10: system/weapon/Knocks.zig slams what a Spec.knock hurls; left: into you, Billardo"
           ]
         },
         {
@@ -1077,7 +1077,7 @@
       "at": "2026-12-12 16:07",
       "after": [],
       "notes": [
-        "tests/walks/mobs.zig covers(): aim face bend herd fatigue walked bump drift was quiet",
+        "test/walk/mob.zig covers(): aim face bend herd fatigue walked bump drift was quiet",
         "each: key it (states grow) or show the logic never tells it apart; kb verify note"
       ],
       "est": 240
@@ -1183,7 +1183,7 @@
           "title": "perks waiting on systems: Bank Shot, Short Fuse, Tinder, Grain, more",
           "state": "idea",
           "notes": [
-            "fire is in (systems/weapons/Fire.zig); check cannon, charge levels, Fatigue faces",
+            "fire is in (system/weapon/Fire.zig); check cannon, charge levels, Fatigue faces",
             "Nose: a head turn pose and how near; Parasol: shade known to the sim"
           ]
         }
@@ -1298,7 +1298,7 @@
           "notes": [
             "recipes play one segment at a time: a noise burst over a pitch drop needs breath",
             "breath noise is always white (lfsr per sample): no low crushed noise under a tone",
-            "found by cyborg-3-4 (cannon, punch, saber layering); tools/sfx.zig could sum two"
+            "found by cyborg-3-4 (cannon, punch, saber layering); tool/sfx.zig could sum two"
           ]
         },
         {
@@ -1586,7 +1586,7 @@
           "state": "idea",
           "notes": [
             "the 665 s bag walk sat in debt 'slow zig build install test' unnoticed for a day",
-            "port agent/drafts/time_tests.py to agent/tools (std only)",
+            "port agent/drafts/time_tests.py to agent/tool (std only)",
             "a debug test over ~5 s fails the full gate: make it faster or mark it exhaustive"
           ]
         },
@@ -1694,7 +1694,7 @@
           "title": "plans/forms.txt: plans vs the built cyborg, vampire, leopard kits",
           "state": "idea",
           "notes": [
-            "the plans (2026-12-04) predate the built kits (player/form/, systems/forms/vampire.zig)",
+            "the plans (2026-12-04) predate the built kits (player/form/, system/form/vampire.zig)",
             "cut what the code says, keep the unbuilt cues as plans or move them to an entry"
           ]
         },
@@ -1703,7 +1703,7 @@
           "title": "follow up: open items and questions from the 2026-12-06 lanes",
           "state": "ready",
           "notes": [
-            "tap-queue: replay tests/ctl/cards.txt step 1 case; px raster crisp word (q1)",
+            "tap-queue: replay test/ctl/cards.txt step 1 case; px raster crisp word (q1)",
             "lane results noticed and q; verify gaps: Game.hurt, dialogue, weather, worldgen"
           ]
         },
@@ -1764,7 +1764,7 @@
           "state": "idea",
           "notes": [
             "human-round-1: carry frames are human only; forms keep the old float",
-            "also: tests/grades/floors.txt wolf hurt_flash.down stored 90, grades 100 now"
+            "also: test/grade/floors.txt wolf hurt_flash.down stored 90, grades 100 now"
           ]
         },
         {

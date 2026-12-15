@@ -25,27 +25,27 @@
       "secs": 10
     },
     {
-      "prefix": "zig run -O ReleaseFast agent/tools/textlint.zig",
+      "prefix": "zig run -O ReleaseFast agent/tool/textlint.zig",
       "secs": 10
     },
     {
-      "prefix": "zig run agent/tools/ctl.zig -- --launch --headless",
+      "prefix": "zig run agent/tool/ctl.zig -- --launch --headless",
       "secs": 60
     },
     {
-      "prefix": "zig run agent/tools/ctl.zig -- --launch",
+      "prefix": "zig run agent/tool/ctl.zig -- --launch",
       "secs": 90
     },
     {
-      "prefix": "zig run agent/tools/gate.zig -- --gpu",
+      "prefix": "zig run agent/tool/gate.zig -- --gpu",
       "secs": 180
     },
     {
-      "prefix": "zig run agent/tools/gate.zig",
+      "prefix": "zig run agent/tool/gate.zig",
       "secs": 60
     },
     {
-      "prefix": "zig run agent/tools/perf.zig",
+      "prefix": "zig run agent/tool/perf.zig",
       "secs": 900
     },
     {

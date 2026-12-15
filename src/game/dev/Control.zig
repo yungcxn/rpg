@@ -3,26 +3,26 @@
 const std = @import("std");
 const Control = @This();
 const stress = @import("stress.zig");
-const cards = @import("../cards.zig");
-const CardsBinder = @import("../cards/Binder.zig");
-const input_controls = @import("../input/controls.zig");
+const card = @import("../card.zig");
+const CardBinder = @import("../card/Binder.zig");
+const input_control = @import("../input/control.zig");
 const Game = @import("../Game.zig");
 const view_scene = @import("../view/scene.zig");
-const systems_laps = @import("../systems/laps.zig");
+const system_lap = @import("../system/lap.zig");
 const control_input = @import("Control/input.zig");
 const control_world = @import("Control/world.zig");
 const control_player = @import("Control/player.zig");
-const control_mobs = @import("Control/mobs.zig");
-const control_frames = @import("Control/frames.zig");
+const control_mob = @import("Control/mob.zig");
+const control_frame = @import("Control/frame.zig");
 const engine_input = @import("engine:input.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 const player_look = @import("../player/look.zig");
-const EntitiesMobs = @import("../entities/Mobs.zig");
+const EntityMobs = @import("../entity/Mobs.zig");
 const Player = @import("../Player.zig");
 
 pub const max_taps = 16;
 
-fn shares(a: input_controls.Actions, b: input_controls.Actions) bool {
+fn shares(a: input_control.Actions, b: input_control.Actions) bool {
     return a.intersectWith(b).count() > 0;
 }
 
@@ -35,16 +35,16 @@ pub fn script_command(raw: []const u8) ?[]const u8 {
     return line;
 }
 
-pub const tick_seconds = 1.0 / @as(f64, engine_shaders_layout.ticks_per_second);
+pub const tick_seconds = 1.0 / @as(f64, engine_shader_layout.ticks_per_second);
 pub const max_catchup_ticks = 5;
 
 paused: bool = false,
 steps_left: u32 = 0,
-held: input_controls.Actions = .empty,
-taps: [max_taps]input_controls.Actions = undefined,
+held: input_control.Actions = .empty,
+taps: [max_taps]input_control.Actions = undefined,
 taps_len: u8 = 0,
 // what the last tick pressed by tap: the next tap sharing an action waits a release tick
-tapped: input_controls.Actions = .empty,
+tapped: input_control.Actions = .empty,
 // `pad`: a fake pad standing in for a real one (tests: the headless game has none)
 pad: ?engine_input.Pad = null,
 quit: bool = false,
@@ -57,7 +57,7 @@ stress_load: stress.Stress = .{},
 fx: view_scene.Fx = .{},
 debug: @import("debug.zig").Toggle = .{},
 probe_buf: [max_state]u8 = undefined,
-perf_buf: [systems_laps.max_line]u8 = undefined,
+perf_buf: [system_lap.max_line]u8 = undefined,
 probe_len: usize = 0,
 last_center: ?f32 = null,
 
@@ -138,12 +138,12 @@ pub fn probed(self: *Control, stats: anytype, gpu_ms: f32) []const u8 {
 }
 
 // actions for the next tick, consumes taps
-pub fn actions(self: *Control) input_controls.Actions {
-    var tap: input_controls.Actions = .empty;
+pub fn actions(self: *Control) input_control.Actions {
+    var tap: input_control.Actions = .empty;
     if (self.taps_len > 0 and !shares(self.taps[0], self.tapped)) {
         tap = self.taps[0];
         const rest = self.taps[1..self.taps_len];
-        std.mem.copyForwards(input_controls.Actions, self.taps[0..rest.len], rest);
+        std.mem.copyForwards(input_control.Actions, self.taps[0..rest.len], rest);
         self.taps_len -= 1;
     }
     self.tapped = tap;
@@ -174,8 +174,8 @@ pub fn state(game: *const Game, control: *const Control, view: View, buf: []u8) 
     const player = &game.player;
     const sprite = player_look.sprite(player);
     const feet = [2]f32{
-        sprite.x + engine_shaders_layout.tile_px / 2,
-        sprite.y + engine_shaders_layout.tile_px * 1.5,
+        sprite.x + engine_shader_layout.tile_px / 2,
+        sprite.y + engine_shader_layout.tile_px * 1.5,
     };
     return fmt(buf, "tick={d} hour={d:.2} x={d:.1} y={d:.1} tile={d},{d} dir={t} mode={t} " ++
         "move={t} weapon={t} mana={d:.1} form={t} form_time={d:.0} " ++
@@ -185,8 +185,8 @@ pub fn state(game: *const Game, control: *const Control, view: View, buf: []u8) 
         game.hour(),
         player.pos[0],
         player.pos[1],
-        @floor(feet[0] / engine_shaders_layout.tile_px),
-        @floor(feet[1] / engine_shaders_layout.tile_px),
+        @floor(feet[0] / engine_shader_layout.tile_px),
+        @floor(feet[1] / engine_shader_layout.tile_px),
         player.dir,
         player.mode,
         player.move,
@@ -222,7 +222,7 @@ pub fn state_line(game: *const Game, control: *const Control, view: View, buf: [
     return buf[0 .. line.len + fields.len];
 }
 
-fn nearest_awake_mob(mobs: *const EntitiesMobs, player: *const Player) ?usize {
+fn nearest_awake_mob(mobs: *const EntityMobs, player: *const Player) ?usize {
     const feet = player.feet_middle();
     var best: ?usize = null;
     var best_distance: f32 = std.math.inf(f32);
@@ -287,30 +287,30 @@ pub fn eql(a: []const u8, b: []const u8) bool {
     return std.mem.eql(u8, a, b);
 }
 
-pub fn own_cards(binder: *CardsBinder, args: *Args) []const u8 {
+pub fn own_cards(binder: *CardBinder, args: *Args) []const u8 {
     const first = args.peek() orelse return "err cards all, none or card names";
     if (eql(first, "all")) {
-        binder.owned = CardsBinder.full();
+        binder.owned = CardBinder.full();
         return "ok";
     }
     if (eql(first, "none")) {
         binder.* = .{};
         return "ok";
     }
-    var named: CardsBinder.Set = .empty;
+    var named: CardBinder.Set = .empty;
     while (args.next()) |name| {
-        named.insert(std.meta.stringToEnum(cards.Id, name) orelse return "err no such card");
+        named.insert(std.meta.stringToEnum(card.Id, name) orelse return "err no such card");
     }
     binder.owned.setUnion(named);
     return "ok";
 }
 
-pub fn wear_card(binder: *CardsBinder, args: *Args) []const u8 {
+pub fn wear_card(binder: *CardBinder, args: *Args) []const u8 {
     const name = args.next() orelse return "err wear <card> [slot]";
-    const card = std.meta.stringToEnum(cards.Id, name) orelse return "err no such card";
+    const id = std.meta.stringToEnum(card.Id, name) orelse return "err no such card";
     const slot = std.fmt.parseInt(u8, args.next() orelse "0", 10) catch return "err slot 0..2";
-    binder.owned.insert(card);
-    return switch (binder.wear(card, slot, true)) {
+    binder.owned.insert(id);
+    return switch (binder.wear(id, slot, true)) {
         .worn, .already => "ok",
         .gold_taken => "err a gold card is worn",
         else => "err slot 0..2",
@@ -328,9 +328,9 @@ test "wear puts a card on a slot anywhere, hit lands a mob's hit; bad words chan
     var buf: [512]u8 = undefined;
     const view: View = .{ .cam = .{ 0, 0 }, .size = .{ 320, 180 } };
     try t.expectEqualStrings("ok", control.command("wear ring_true 2", &game, view, &buf).?);
-    try t.expectEqual(@as(?cards.Id, .ring_true), game.cards.worn[2]);
+    try t.expectEqual(@as(?card.Id, .ring_true), game.cards.worn[2]);
     try t.expectEqualStrings("ok", control.command("wear slow_soul", &game, view, &buf).?);
-    try t.expectEqual(@as(?cards.Id, .slow_soul), game.cards.worn[0]);
+    try t.expectEqual(@as(?card.Id, .slow_soul), game.cards.worn[0]);
     try t.expect(refused(control.command("wear joker", &game, view, &buf)));
     try t.expect(refused(control.command("wear haki 3", &game, view, &buf)));
     try t.expectEqual(@as(u8, 2), game.cards.worn_count());
@@ -372,8 +372,8 @@ test "cards owns every card, none, or the named ones; a bad name changes nothing
     _ = game.cards.wear(.short_fuse, 0, true);
     game.cards.fire(.short_fuse);
     try t.expectEqualStrings("ok", control.command("cards all", &game, view, &buf).?);
-    try t.expectEqual(cards.count, game.cards.owned.count());
-    try t.expectEqual(@as(?cards.Id, .short_fuse), game.cards.worn[0]);
+    try t.expectEqual(card.count, game.cards.owned.count());
+    try t.expectEqual(@as(?card.Id, .short_fuse), game.cards.worn[0]);
     try t.expectEqualStrings("ok", control.command("cards none", &game, view, &buf).?);
     try t.expectEqual(@as(u8, 0), game.cards.worn_count());
     try t.expectEqual(@as(usize, 0), game.cards.down.count());
@@ -529,7 +529,7 @@ test "taps run one per tick in order, a release tick between taps sharing an act
     for ([_][]const u8{ "tap attack", "tap attack", "tap roll", "tap up down" }) |line| {
         try t.expectEqualStrings("ok", control.command(line, &game, view, &buf).?);
     }
-    const Action = input_controls.Action;
+    const Action = input_control.Action;
     const want = [_][]const Action{
         &.{.attack},
         &.{},
@@ -564,7 +564,7 @@ test "a full tap queue refuses the tap, every queued tap still runs" {
 }
 
 test "every tap queue state is walked: presses never lost, never two in a row on one action" {
-    const Action = input_controls.Action;
+    const Action = input_control.Action;
     const action_count = @typeInfo(Action).@"enum".field_names.len;
     // all sequences of 4 single-action taps (a set is no new class: `shares` reads any one
     // action); each run presses every entry in order, none twice in a row without a release
@@ -579,13 +579,13 @@ test "every tap queue state is walked: presses never lost, never two in a row on
             for (&sequence) |*slot| {
                 slot.* = @fromBackingInt(@intCast(rest % action_count));
                 rest /= action_count;
-                var one: input_controls.Actions = .empty;
+                var one: input_control.Actions = .empty;
                 one.insert(slot.*);
                 control.taps[control.taps_len] = one;
                 control.taps_len += 1;
             }
             var next: usize = 0;
-            var prev: input_controls.Actions = .empty;
+            var prev: input_control.Actions = .empty;
             for (0..2 * depth) |_| {
                 const got = control.actions();
                 if (got.count() > 1) return error.TwoPressesInOneTick;
@@ -789,7 +789,7 @@ pub const commands = [_]Command{
             "in its attack k (mobs.KindRow.attack), down: no hp left; it goes on by its " ++
             "own rules (review pages, frame tests)",
         .sim = true,
-        .run = control_mobs.cmd_mob,
+        .run = control_mob.cmd_mob,
     },
     .{
         .name = "cloud",
@@ -802,7 +802,7 @@ pub const commands = [_]Command{
         .usage = "kind <i> <kind> [hp] mob i becomes that kind where it stands (review captures " ++
             "of a kind no world places yet), with its row's hp or the given",
         .sim = true,
-        .run = control_mobs.cmd_kind,
+        .run = control_mob.cmd_kind,
     },
     .{
         .name = "stress",
@@ -819,50 +819,50 @@ pub const commands = [_]Command{
         .name = "debug",
         .usage = "debug [on|off|all|actors|world] the debug view (F3, debug.zig): on (the last " ++
             "layer, `debug` alone too), off, or on with that layer",
-        .run = control_frames.cmd_debug,
+        .run = control_frame.cmd_debug,
     },
     .{
         .name = "perf",
         .usage = "perf [frames|off] cost per system: frames runs that many unpaced frames (a " ++
             "tick, scene and render each) then replies one line avg/max ms per part; none: " ++
             "the line now",
-        .run = control_frames.cmd_perf,
+        .run = control_frame.cmd_perf,
     },
     .{
         .name = "probe",
         .usage = "probe stats of the next rendered frame (live game only): palette %, " ++
             "brightness overall, center, sides, % changed, center change since the last " ++
             "probe, gpu ms",
-        .run = control_frames.cmd_probe,
+        .run = control_frame.cmd_probe,
     },
     .{
         .name = "shot",
         .usage = "shot <path> probe, and write the frame as a png image (works with the window " ++
             "hidden: the game copies it, not the window manager)",
-        .run = control_frames.cmd_shot,
+        .run = control_frame.cmd_shot,
     },
     .{
         .name = "golden",
-        .usage = "golden <name> probe, and hold the frame against tests/golden/img/<name>.png " ++
-            "and its render input against tests/golden/frames/<name>.bin (headless runs on " ++
+        .usage = "golden <name> probe, and hold the frame against test/golden/img/<name>.png " ++
+            "and its render input against test/golden/frame/<name>.bin (headless runs on " ++
             "lavapipe only, `rpg --bless` rewrites both)",
-        .run = control_frames.cmd_golden,
+        .run = control_frame.cmd_golden,
     },
     .{
         .name = "expect",
         .usage = "expect <k=v|k<n|k>n..> check fields of the state line or the last probe, ok " ++
             "or fail",
-        .run = control_frames.cmd_expect,
+        .run = control_frame.cmd_expect,
     },
     .{
         .name = "quit",
         .usage = "quit close the game",
-        .run = control_frames.cmd_quit,
+        .run = control_frame.cmd_quit,
     },
     .{
         .name = "help",
         .usage = "help",
-        .run = control_frames.cmd_help,
+        .run = control_frame.cmd_help,
     },
 };
 

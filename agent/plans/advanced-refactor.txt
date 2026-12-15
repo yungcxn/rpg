@@ -1,13 +1,13 @@
 plan advanced-refactor: the user's brief (2026-12-14), the subjobs of open.json advanced-refactor in
 order. The rules (part 1) are in kb/design/code.txt and dev.txt, rules.txt design and
-style; the lints (part 2) in agent/tools/layers.zig, its ratchet layers/allow.txt (baseline
+style; the lints (part 2) in agent/tool/layer.zig, its ratchet layer/allow.txt (baseline
 2026-12-14: 127 cycle edges of 464 imports, 39 files with Game, 1112 names, 22 test imports).
 This file keeps the plan until each part is done, then its lines go.
 
 3 scatter (the design: kb/design/code.txt kind rosters): mobs, weapons, forms by roster, then
 the enum switch audit (exhaustive-switches) and kind capabilities where code is touched
 
-4 tools in agent/tools
+4 tools in agent/tool
 - import-graph (no zls): an svg and a js file in agent/pages/, not committed; collapse folders,
   a node's edges with file:line, cycles highlighted, filter by rank, edges new since the last
   commit in red
@@ -23,7 +23,7 @@ the enum switch audit (exhaustive-switches) and kind capabilities where code is 
   &game.player)
 - pointer-audit: a tool lists every stored pointer ([N]*T, []*T, ArrayList(*T), ?*T fields,
   pointer fields in hot structs) with file:line, struct size, hot (per frame or entity) or
-  cold; baseline frame time and hot struct sizes with agent/tools/perf.zig before any change
+  cold; baseline frame time and hot struct sizes with agent/tool/perf.zig before any change
 - pointer-indices: arrays of pointers to indices, then pointer fields in hot structs to indices
   or handles, then index widths (u64/usize to u32/u16 where the count fits); each step measured
   against the baseline, results in kb/perf.txt; then a lint: a new stored pointer in a hot

@@ -6,7 +6,7 @@ const engine_sheet_cell = @import("engine:sheet/cell.zig");
 
 pub const oil = engine_sheet_cell.at(14, 42);
 pub const scrap = engine_sheet_cell.at(15, 42);
-// Fallow's poison drop, picked by its motion (fx/particles.zig drop_cell): per aim up, up
+// Fallow's poison drop, picked by its motion (fx/particle.zig drop_cell): per aim up, up
 // right, right, down right, down a long and a short streak, the round drop, the splash's droplet
 pub const poison_drop: EngineSheetStrip = .{ .tx = 40, .ty = 41, .frames = 12, .h = 1 };
 // Back To Ashes' inferno bomb in flight: a ball of flame, flickering

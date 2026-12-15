@@ -2,21 +2,21 @@
 
 const std = @import("std");
 const fight_combat = @import("fight/combat.zig");
-const fight_classes = @import("fight/classes.zig");
+const fight_class = @import("fight/class.zig");
 
 const Player = @This();
 const player_look = @import("player/look.zig");
 
 pub const Mode = enum { idle, walk, run, roll, attack, morph };
 const PlayerForm = @import("player/Form.zig");
-const fight_forms = @import("fight/forms.zig");
+const fight_form = @import("fight/form.zig");
 const player_bound = @import("player/bound.zig");
 const art_player = @import("art/player.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
-const fight_forms_cyborg = @import("fight/forms/cyborg.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
+const fight_form_cyborg = @import("fight/form/cyborg.zig");
 const world_grid = @import("world/grid.zig");
-const fight_branches = @import("fight/branches.zig");
+const fight_branch = @import("fight/branch.zig");
 const player_pace = @import("player/pace.zig");
 
 pub const morph_in_ticks = 40;
@@ -66,7 +66,7 @@ pub const Input = struct {
     morph: bool = false,
     // the form the ring in the active left quickslot allows, none: the morph key only
     // changes back
-    ring: ?fight_forms.Id = null,
+    ring: ?fight_form.Id = null,
     // px a tick the wind adds along x to a dash (the vampire's mist step rides it)
     carry: f32 = 0,
 };
@@ -80,8 +80,8 @@ const Hop = struct { ticks: u8, from: f32, to: f32 };
 /// the cyborg's arms: the one in hand and the level of each (the skill tree's, set by the game;
 /// 0: not owned), the ticks the attack key has charged the cannon or punch, the release waiting
 pub const Arms = struct {
-    held: fight_forms_cyborg.Arm = .saber,
-    levels: fight_forms_cyborg.Levels = fight_forms_cyborg.base,
+    held: fight_form_cyborg.Arm = .saber,
+    levels: fight_form_cyborg.Levels = fight_form_cyborg.base,
     charge: u16 = 0,
     release_level: u3 = 0,
 };
@@ -126,9 +126,9 @@ knock: @Vector(2, f32) = .{ 0, 0 },
 ledge_hop: ?Hop = null,
 // held by a mob (player/Grip.zig): the height it holds the body at; no input acts
 grip: ?f32 = null,
-form: fight_forms.Id = .human,
+form: fight_form.Id = .human,
 scariness: u3 = 0,
-morph_to: fight_forms.Id = .human,
+morph_to: fight_form.Id = .human,
 trail: [trail_ticks]@Vector(2, f32) = @splat(.{ 0, 0 }),
 trail_len: u8 = 0,
 weapon: fight_combat.Weapon = .hedgecutter,
@@ -247,14 +247,14 @@ pub fn afterimages(
 // a class that goes off on release takes no attack press (the hold charges it)
 fn own_press(self: *const Player, press: fight_combat.Press) fight_combat.Press {
     if (self.releases() and (press == .light or press == .heavy)) return .none;
-    const spell = fight_classes.by_weapon.getPtrConst(self.fighter()).spell != null;
+    const spell = fight_class.by_weapon.getPtrConst(self.fighter()).spell != null;
     return if (press == .heavy and spell and self.mode != .run) .spell else press;
 }
 
 // only the cyborg's arms go off on release: every other form answers without a lookup
 pub fn releases(self: *const Player) bool {
     if (!self.shape().arms) return false;
-    return fight_classes.by_weapon.getPtrConst(self.fighter()).released;
+    return fight_class.by_weapon.getPtrConst(self.fighter()).released;
 }
 
 // the hold charges in any mode but a change; letting go makes the press of the level reached
@@ -265,11 +265,11 @@ fn charge_step(self: *Player, input: Input) bool {
     }
     const cap = self.arms.levels.get(self.in_hand().?);
     if (input.attack_held) {
-        self.arms.charge = @min(self.arms.charge + 1, fight_forms_cyborg.charge_top(cap));
+        self.arms.charge = @min(self.arms.charge + 1, fight_form_cyborg.charge_top(cap));
         return false;
     }
     if (self.arms.charge == 0) return false;
-    self.arms.release_level = fight_forms_cyborg.level_of(self.arms.charge, cap);
+    self.arms.release_level = fight_form_cyborg.level_of(self.arms.charge, cap);
     self.arms.charge = 0;
     return true;
 }
@@ -277,7 +277,7 @@ fn charge_step(self: *Player, input: Input) bool {
 // the level the hold has reached so far, 0: not charging
 pub fn charge_level(self: *const Player) u3 {
     const arm = self.in_hand() orelse return 0;
-    return fight_forms_cyborg.level_of(self.arms.charge, self.arms.levels.get(arm));
+    return fight_form_cyborg.level_of(self.arms.charge, self.arms.levels.get(arm));
 }
 
 fn remember(self: *Player, press: fight_combat.Press) void {
@@ -299,7 +299,7 @@ fn next_move(
     self: *const Player,
     input: Input,
     move_spec: fight_combat.Spec,
-    branch: ?fight_branches.Branch,
+    branch: ?fight_branch.Branch,
     let_go: ?fight_combat.Move,
     cancel: u16,
 ) ?fight_combat.Move {
@@ -397,8 +397,8 @@ pub fn stuck_in(self: *const Player, move_spec: fight_combat.Spec) bool {
     return move_spec.niche.stick > 0 and self.landed and at_end and twists_left;
 }
 
-fn branch_row(self: *const Player, input: Input) ?fight_branches.Branch {
-    return fight_branches.pick(
+fn branch_row(self: *const Player, input: Input) ?fight_branch.Branch {
+    return fight_branch.pick(
         self.fighter(),
         self.move,
         self.buffered,
@@ -409,7 +409,7 @@ fn branch_row(self: *const Player, input: Input) ?fight_branches.Branch {
 }
 
 // the stick against the facing, by the part of the stick along the facing
-pub fn stick(self: *const Player, input: Input) fight_branches.Stick {
+pub fn stick(self: *const Player, input: Input) fight_branch.Stick {
     if (input.x == 0 and input.y == 0) return .none;
     const ahead = self.dir.ahead();
     const along = ahead[0] * @as(f32, @floatFromInt(input.x)) +
@@ -469,15 +469,15 @@ fn charging(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) b
 
     if (into != self.charge_from) {
         self.events.started = into;
-        const paid = fight_classes.spec(self.fighter(), self.charge_from).stamina;
-        self.events.spend = @max(0, fight_classes.spec(self.fighter(), into).stamina - paid);
+        const paid = fight_class.spec(self.fighter(), self.charge_from).stamina;
+        self.events.spend = @max(0, fight_class.spec(self.fighter(), into).stamina - paid);
     }
     return true;
 }
 
 // the heavy classes (their own heavy roll) stand rooted while a charge builds
 fn rooted(self: *const Player) bool {
-    return fight_classes.by_weapon.getPtrConst(self.fighter()).roll != null;
+    return fight_class.by_weapon.getPtrConst(self.fighter()).roll != null;
 }
 
 fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void {
@@ -485,7 +485,7 @@ fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void 
     if (moving) self.dir = facing(self.dir, input.x, input.y);
 
     if (input.morph) {
-        const into: ?fight_forms.Id = if (self.form != .human) .human else input.ring;
+        const into: ?fight_form.Id = if (self.form != .human) .human else input.ring;
         if (into) |form| {
             self.set_mode(.morph);
             self.mode_ticks = 1;
@@ -500,7 +500,7 @@ fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void 
     const swaps_weapon = self.shape().weapon == null and self.shape().armed;
     if (input.swap and self.shape().arms) {
         if (self.in_hand()) |at| {
-            self.arms.held = fight_forms_cyborg.next(at, self.arms.levels).?;
+            self.arms.held = fight_form_cyborg.next(at, self.arms.levels).?;
             self.arms.charge = 0;
             self.arms.release_level = 0;
             self.buffered = .none;
@@ -536,7 +536,7 @@ fn pick(self: *const Player, input: Input) ?fight_combat.Move {
         .light => light: {
             if (self.releases()) {
                 if (self.arms.release_level == 0) break :light null;
-                break :light fight_forms_cyborg.release(self.arms.release_level);
+                break :light fight_form_cyborg.release(self.arms.release_level);
             }
             if (self.casts()) break :light .light1;
             if (input.riposte_ok) break :light .riposte;
@@ -547,7 +547,7 @@ fn pick(self: *const Player, input: Input) ?fight_combat.Move {
         },
         .heavy => .heavy,
         .parry => .parry,
-        .spell => fight_classes.by_weapon.getPtrConst(self.fighter()).spell,
+        .spell => fight_class.by_weapon.getPtrConst(self.fighter()).spell,
         .roll, .none => null,
     };
 }
@@ -586,7 +586,7 @@ fn begin(
     const riposte = light and input.riposte_ok and !self.casts() and !held_on and
         !self.releases();
     const chosen_move = if (riposte) fight_combat.Move.riposte else forced_move;
-    const chosen_spec = if (chosen_move) |move| fight_classes.spec(self.fighter(), move) else null;
+    const chosen_spec = if (chosen_move) |move| fight_class.spec(self.fighter(), move) else null;
     const roll_costs = 1;
     const cost = if (chosen_spec) |chosen| chosen.stamina else roll_costs;
     const mana = if (chosen_spec) |chosen| fight_combat.mana_price(chosen, input.circle_lit) else 0;
@@ -613,7 +613,7 @@ fn begin(
     };
 
     const in_row = self.mode == .attack and fight_combat.is_light(self.move);
-    const class = fight_classes.by_weapon.getPtrConst(self.fighter());
+    const class = fight_class.by_weapon.getPtrConst(self.fighter());
     const quickens = class.momentum and fight_combat.is_light(move);
     const step_up = @min(fight_combat.momentum_steps, self.niche.momentum +| 1);
     self.niche.momentum = if (quickens and in_row) step_up else 0;
@@ -625,7 +625,7 @@ fn begin(
 
     const heavy_charge = press == .heavy and input.heavy_held and
         (self.casts() or self.spec().charges);
-    const light_charge = !self.casts() or fight_classes.charges(self.fighter());
+    const light_charge = !self.casts() or fight_class.charges(self.fighter());
     self.hold = (light and input.attack_held and light_charge) or heavy_charge;
     self.hold_heavy = heavy_charge;
     self.landed = false;
@@ -644,7 +644,7 @@ fn begin(
 }
 
 fn charged_price(self: *const Player, input: Input) f32 {
-    return fight_combat.mana_price(fight_classes.spec(self.fighter(), .charged), input.circle_lit);
+    return fight_combat.mana_price(fight_class.spec(self.fighter(), .charged), input.circle_lit);
 }
 
 fn carries(move: fight_combat.Move) bool {
@@ -664,7 +664,7 @@ fn carry_on(
 }
 
 pub fn spec(self: *const Player) fight_combat.Spec {
-    var move_spec = fight_classes.spec(self.fighter(), self.move);
+    var move_spec = fight_class.spec(self.fighter(), self.move);
     if (!self.niche.hops) move_spec.niche.back_hop = 0;
     if (self.niche.sprung and move_spec.niche.spring > 0) move_spec.step = move_spec.niche.spring;
     if (move_spec.niche.whirls > 0) move_spec = fight_combat.whirled(
@@ -686,7 +686,7 @@ pub fn follow(self: *Player, move: fight_combat.Move) void {
 
 pub fn fighter(self: *const Player) fight_combat.Weapon {
     const own_form = self.shape();
-    if (own_form.arms) return fight_forms_cyborg.weapon(
+    if (own_form.arms) return fight_form_cyborg.weapon(
         self.in_hand() orelse .saber,
         self.arms.levels,
     );
@@ -702,7 +702,7 @@ fn next_roll(self: *const Player) fight_combat.Roll {
         .stamina = own_form.dash_cost,
     };
     // an unarmed form keeps the human's blade in its fighter, not in its hands
-    const class = fight_classes.by_weapon.getPtrConst(self.fighter());
+    const class = fight_class.by_weapon.getPtrConst(self.fighter());
     const held = if (own_form.armed) class.roll else null;
     const roll = held orelse own;
     const sprint = self.form == .human and self.since_run <= fight_combat.sprint_roll_grace;
@@ -710,9 +710,9 @@ fn next_roll(self: *const Player) fight_combat.Roll {
 }
 
 // the cyborg's arm in hand (null: none owned, or another form)
-pub fn in_hand(self: *const Player) ?fight_forms_cyborg.Arm {
+pub fn in_hand(self: *const Player) ?fight_form_cyborg.Arm {
     if (!self.shape().arms) return null;
-    return fight_forms_cyborg.owned(self.arms.held, self.arms.levels);
+    return fight_form_cyborg.owned(self.arms.held, self.arms.levels);
 }
 
 // the form fights: its own weapon or the hand's, or for the cyborg an owned arm
@@ -723,7 +723,7 @@ pub fn armed(self: *const Player) bool {
 
 // a scroll in hand: the attack keys cast its spells
 pub fn casts(self: *const Player) bool {
-    return fight_classes.is_scroll(self.fighter());
+    return fight_class.is_scroll(self.fighter());
 }
 
 pub fn shape(self: *const Player) *const PlayerForm {
@@ -815,9 +815,9 @@ fn resolve(
     const box_offset: f32 = if (axis == 0) box_x else box_y;
     const box_len: f32 = if (axis == 0) box_w else box_h;
     self.pos[axis] = if (vel > 0)
-        hit_tile * engine_shaders_layout.tile_px - box_len - box_offset
+        hit_tile * engine_shader_layout.tile_px - box_len - box_offset
     else
-        (hit_tile + 1) * engine_shaders_layout.tile_px - box_offset;
+        (hit_tile + 1) * engine_shader_layout.tile_px - box_offset;
 }
 
 pub fn feet(self: *const Player) [4]f32 {
@@ -897,7 +897,7 @@ pub fn invulnerable(self: *const Player) bool {
 /// ticks since a blade's held charge came full (let go now, it swings charged); null while it
 /// fills and for a cast's, a form's or an arm's hold
 pub fn charge_full_for(self: *const Player) ?u32 {
-    const blade = fight_classes.by_weapon.getPtrConst(self.fighter()).kind == .blade;
+    const blade = fight_class.by_weapon.getPtrConst(self.fighter()).kind == .blade;
     const blade_charging = self.mode == .attack and self.move == .charge and blade;
     if (!blade_charging) return null;
     if (self.mode_ticks < fight_combat.charge_full) return null;

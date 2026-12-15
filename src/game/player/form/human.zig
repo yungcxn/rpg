@@ -1,7 +1,7 @@
 //! the human: the body the player starts in, its speeds and gauge, its footfalls
 
 const std = @import("std");
-const recipes = @import("recipes");
+const recipe = @import("recipe");
 const Form = @import("../Form.zig");
 const pace = @import("../pace.zig");
 const audio_kit = @import("../../audio/kit.zig");
@@ -30,7 +30,7 @@ const levels = [1]Form.Cells{.{ .look = art_player.look }};
 pub const kit: audio_kit.Kit = .{};
 
 // the human's footfalls by ground, the two feet
-pub const steps = std.enums.EnumArray(audio_kit.Ground, [2]recipes.Id).init(.{
+pub const steps = std.enums.EnumArray(audio_kit.Ground, [2]recipe.Id).init(.{
     .grass = .{ .step, .step_b },
     .path = .{ .step_path, .step_path_b },
     .sand = .{ .step_sand, .step_sand_b },

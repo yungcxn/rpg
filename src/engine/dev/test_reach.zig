@@ -78,7 +78,7 @@ test "compiled: a file's tests by its dotted path, named, unnamed or decltest" {
     try t.expect(compiled(&names, "systems/fx/test_particles"));
     try t.expect(compiled(&names, "audio/Mixer"));
     try t.expect(compiled(&names, "args"));
-    try t.expect(!compiled(&names, "systems/fx"));
+    try t.expect(!compiled(&names, "system/fx"));
     try t.expect(!compiled(&names, "audio/Mix"));
     try t.expect(declares_test("const x = 1;\ntest \"a\" {\n}\n"));
     try t.expect(declares_test("test {\n    _ = x;\n}\n"));

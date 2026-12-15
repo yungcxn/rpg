@@ -4,7 +4,7 @@ const std = @import("std");
 const t = std.testing;
 const Clouds = @import("Clouds.zig");
 const grid = @import("grid.zig");
-const engine_shaders_wind = @import("engine:shaders/wind.zig");
+const engine_shader_wind = @import("engine:shader/wind.zig");
 
 const no_cover: grid.Tiles.Solid = @splat(false);
 const no_bodies: Clouds.Bodies = .empty;
@@ -91,7 +91,7 @@ test "random grids a minute of steps, calm to windy: no mass made, cover and fre
         const rand = prng.random();
         var fill = random_fill(seed, rand.int(u8) / 4, rand.int(u8) / 8, rand.int(u8));
         const strength = 1 + @as(f32, @floatFromInt(rand.uintAtMost(u8, 10))) / 10;
-        var tick = rand.int(u32) / engine_shaders_wind.wind_ticks * engine_shaders_wind.wind_ticks;
+        var tick = rand.int(u32) / engine_shader_wind.wind_ticks * engine_shader_wind.wind_ticks;
         for (0..600) |_| {
             try expect_step_holds(&fill, tick, strength);
             tick +%= 1;
@@ -144,7 +144,7 @@ test "the wind carries a puff west, a windy spell far, a calm day holds it near;
     var calm_far: f32 = 0;
     var windy_far: f32 = 0;
     for (0..8) |k| {
-        const start: u32 = @intCast(k * 7919 * engine_shaders_wind.wind_ticks);
+        const start: u32 = @intCast(k * 7919 * engine_shader_wind.wind_ticks);
         const calm = carried(start, 1, 5);
         const windy = carried(start, 2, 5);
         try t.expect(calm[1].x <= calm[0].x + 0.5 and windy[1].x <= windy[0].x + 0.5);
@@ -182,7 +182,7 @@ fn fed(
     var reached: u32 = 0;
     for (0..20 * 60) |i| {
         const tick: u32 = @intCast(i);
-        if (tick % engine_shaders_wind.wind_ticks == 0) clouds.add(
+        if (tick % engine_shader_wind.wind_ticks == 0) clouds.add(
             cover,
             .smoke,
             mid_of(source[0], source[1]),

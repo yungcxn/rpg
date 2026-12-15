@@ -1,10 +1,10 @@
 //! the human's lift, carry and throw: its body frames and the carried object held at the chest
 const PlayerCarry = @import("../../player/Carry.zig");
-const timings = @import("../timings.zig");
+const timing = @import("../timing.zig");
 const EngineSorted = @import("engine:Sorted.zig");
 const key_bias = @import("../key_bias.zig");
 const art_player = @import("../../art/player.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const player_look = @import("../../player/look.zig");
 const overworld = @import("../../overworld.zig");
@@ -46,8 +46,8 @@ fn frame(player: *const Player, carrying: *const PlayerCarry) ?Frame {
 pub fn body(
     player: *const Player,
     carrying: *const PlayerCarry,
-    figure: engine_shaders_layout.Sprite,
-) ?engine_shaders_layout.Sprite {
+    figure: engine_shader_layout.Sprite,
+) ?engine_shader_layout.Sprite {
     const carry_frame = frame(player, carrying) orelse return null;
     const strips = switch (carry_frame.pose) {
         .squat, .hold => art_player.lift,
@@ -62,12 +62,12 @@ pub fn add_object(
     sorted: *EngineSorted,
     player: *const Player,
     carrying: *const PlayerCarry,
-    figure: engine_shaders_layout.Sprite,
+    figure: engine_shader_layout.Sprite,
     feet_key: f32,
     object: usize,
 ) void {
     const key = feet_key + key_bias.carried;
-    const cell = timings.object_cell(overworld.baked.obj_kind[object]);
+    const cell = timing.object_cell(overworld.baked.obj_kind[object]);
     const carry_frame = frame(player, carrying) orelse {
         sorted.add_keyed(engine_sheet_cell.sprite(figure.x, figure.y - float_dy, cell, 1, 1), key);
         return;
